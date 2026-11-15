@@ -1,6 +1,6 @@
 //
 //  SVGATabIconDemoView.swift
-//  RiveApp
+//  AnimatedApp
 //
 //  Copyright © 2026 https://github.com/ChenYilong . All rights reserved.
 //
@@ -10,17 +10,18 @@ import CYLTabBarController
 
 /**
  * FIX: issue #415
- * [EN] SVGA animations in plain UIKit, shown after the Rive demo (`RiveMenuButtonDemoView`): the SVGA subspec
+ * [EN] SVGA animations in plain UIKit, on the Bell page of Example-SwiftUI-Rive and, after the Rive demo
+ *      (`RiveMenuButtonDemoView`), of Example-Rive: the SVGA subspec
  *      (`pod 'CYLTabBarController/SVGA'`) registers a view provider for ".svga" files, so `CYLTabBarItemAnimationFactory`
  *      makes their views exactly as it does for Rive, and the player plays (once, keeping the last frame) and stops them. The
- *      same files work as tab icons with `CYLTabBarSVGAURL` (docs/SVGA-Animation.md). Samples: SVGAPlayer-iOS (Apache 2.0).
- * [CN] 纯 UIKit 中的 SVGA 动画，显示在 Rive 演示（`RiveMenuButtonDemoView`）之后：SVGA 子库（`pod 'CYLTabBarController/SVGA'`）为 ".svga" 文件
+ *      same files work as tab icons with `CYLTabBarSVGAURL` (docs/SVGA-Animation.md). Samples: SVGAAssets/NOTICE.md (Apache 2.0).
+ * [CN] 纯 UIKit 中的 SVGA 动画，显示在 Example-SwiftUI-Rive 的 Bell 页面，以及 Example-Rive 的 Bell 页面 Rive 演示（`RiveMenuButtonDemoView`）之后：SVGA 子库（`pod 'CYLTabBarController/SVGA'`）为 ".svga" 文件
  *      注册了视图 provider，因此 `CYLTabBarItemAnimationFactory` 创建其视图的方式与 Rive 完全相同，播放器负责播放（一次，停在最后一帧）与停止。
- *      同样的文件通过 `CYLTabBarSVGAURL` 即可作为 Tab 图标（docs/SVGA-Animation.md）。示例文件来自 SVGAPlayer-iOS（Apache 2.0）。
+ *      同样的文件通过 `CYLTabBarSVGAURL` 即可作为 Tab 图标（docs/SVGA-Animation.md）。示例文件见 SVGAAssets/NOTICE.md（Apache 2.0）。
  */
 final class SVGATabIconDemoView: UIView {
 
-    private static let animationSize = CGSize(width: 72, height: 72)
+    private static let animationSize = CGSize(width: 64, height: 64)
     private var animationViews: [UIView] = []
     private var isOn = false
     /// [EN] The Bell tab's Rive URL while its icon is the SVGA file, put back on the next tap. [CN] Bell Tab 图标为 SVGA 文件时保存的 Rive URL，再次点击时恢复。
@@ -28,7 +29,8 @@ final class SVGATabIconDemoView: UIView {
 
     override init(frame: CGRect) {
         super.init(frame: frame)
-        let containers = ["heartbeat", "Rocket"].map { name -> UIView in
+        // [EN] tab_home is the SVGA twin of the Rive menu button above. [CN] tab_home 是上方 Rive 菜单按钮的 SVGA 对应版本。
+        let containers = ["tab_home", "tab_profile", "tab_activity"].map { name -> UIView in
             // [EN] Starts at its final size, as in the Rive demo (the animation view follows it through autoresizing).
             // [CN] 与 Rive 演示相同，初始即为最终大小（动画视图通过 autoresizing 跟随它）。
             let container = UIView(frame: CGRect(origin: .zero, size: Self.animationSize))
@@ -51,7 +53,7 @@ final class SVGATabIconDemoView: UIView {
         }
         let icons = UIStackView(arrangedSubviews: containers)
         icons.axis = .horizontal
-        icons.spacing = 32
+        icons.spacing = 24
 
         let button = UIButton(type: .system)
         button.setTitle(cylDemoLocalizedString("播放 / 停止"), for: .normal)
@@ -69,7 +71,19 @@ final class SVGATabIconDemoView: UIView {
         tabIconButton.accessibilityIdentifier = "SVGATabIconSwitch"
         tabIconButton.addTarget(self, action: #selector(toggleTabIcon), for: .touchUpInside)
 
-        let stack = UIStackView(arrangedSubviews: [icons, button, tabIconButton])
+        // [EN] Issue #415: every tab icon from Rive, from the SVGA initialization keys or from an SVGA configuration file
+        //      (SVGATabIcons.swift); rebuilds the tab bar.
+        // [CN] Issue #415：所有 Tab 图标来自 Rive、SVGA 初始化 key 或 SVGA 配置文件（SVGATabIcons.swift）；切换时重建 TabBar。
+        let sourceButton = UIButton(type: .system)
+        sourceButton.setTitle(CYLDemoTabIconSource.switchTitle, for: .normal)
+        sourceButton.titleLabel?.font = .preferredFont(forTextStyle: .headline)
+        sourceButton.titleLabel?.adjustsFontForContentSizeCategory = true
+        sourceButton.titleLabel?.numberOfLines = 0
+        sourceButton.titleLabel?.textAlignment = .center
+        sourceButton.accessibilityIdentifier = "SVGATabIconSourceSwitch"
+        sourceButton.addTarget(self, action: #selector(switchTabIconSource), for: .touchUpInside)
+
+        let stack = UIStackView(arrangedSubviews: [icons, button, tabIconButton, sourceButton])
         stack.translatesAutoresizingMaskIntoConstraints = false
         stack.axis = .vertical
         stack.alignment = .center
@@ -87,6 +101,11 @@ final class SVGATabIconDemoView: UIView {
         fatalError("init(coder:) is not supported")
     }
 
+    @objc private func switchTabIconSource() {
+        CYLDemoTabIconSource.current = CYLDemoTabIconSource.current.next
+        CYLDemoTabIconSource.rebuildTabBar?()
+    }
+
     @objc private func toggle() {
         isOn.toggle()
         for animationView in animationViews {
@@ -100,10 +119,10 @@ final class SVGATabIconDemoView: UIView {
     }
 
     /**
-     * [EN] Swaps the Bell tab's icon between heartbeat.svga and its Rive artboard with `-updateTabBarItemForViewController:attributes:`.
+     * [EN] Swaps the Bell tab's icon between tab_profile.svga and its Rive artboard with `-updateTabBarItemForViewController:attributes:`.
      *      The generic `CYLTabBarAnimationURL` wins over the library keys (`CYLTabBarRiveURL`) already in the tab's
      *      attributes, and the file extension picks the SVGA animator; a new app would simply give `CYLTabBarSVGAURL`.
-     * [CN] 通过 `-updateTabBarItemForViewController:attributes:` 在 heartbeat.svga 与 Rive 画板之间切换 Bell Tab 的图标。通用的
+     * [CN] 通过 `-updateTabBarItemForViewController:attributes:` 在 tab_profile.svga 与 Rive 画板之间切换 Bell Tab 的图标。通用的
      *      `CYLTabBarAnimationURL` 优先于 Tab 属性中已有的动画库 key（`CYLTabBarRiveURL`），文件扩展名选择 SVGA animator；新 App 直接使用
      *      `CYLTabBarSVGAURL` 即可。
      */
@@ -126,7 +145,7 @@ final class SVGATabIconDemoView: UIView {
         } else {
             let attributes = tabBarController.tabBarItemAttributes(at: UInt(index))
             savedRiveURL = (attributes?[CYLTabBarAnimationURL] ?? attributes?[CYLTabBarRiveURL]) as? URL
-            url = Bundle.main.url(forResource: "heartbeat", withExtension: "svga")
+            url = Bundle.main.url(forResource: "tab_profile", withExtension: "svga")
         }
         guard let url else { return }
         tabBarController.updateTabBarItem(for: viewController, attributes: [
