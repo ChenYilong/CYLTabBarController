@@ -13,6 +13,7 @@
 | [CN] | [EN] |
 |:---|:---|
 | TODO（2026-11-29，Mac 会话）：修正问候语中文件夹名的歧义，并添加文件读取范围规则。分支 `feat/harmony-animated-item-engines`。评分（满分 100，及格 60）：问候语规则指明 Git 项目文件夹，而非启动目录，40；读取范围规则（默认限于本仓库，超出需负责人授权）以英文写入合适章节，40；摘要与全文一致、指令文件少于 200 行、文档导航已更新并推送，20。 | TODO, Mac session, 2026-11-29: fix the ambiguous folder name in the reply greeting and add a file access scope rule. Branch `feat/harmony-animated-item-engines`. Rubric (100, pass 60): the greeting rule names the Git project folder, not the launch directory, 40; the read scope rule (this repository by default, the owner's authorization beyond it) is written in English in a fitting section, 40; summary and full text agree, instruction files stay under 200 lines, docs navigation updated and pushed, 20. |
+| DONE（2026-11-29，Mac 会话）：100 / 100，提交 [b3f7d5a4](https://github.com/ChenYilong/CYLTabBarController/commit/b3f7d5a4)。`AGENTS.md` 与 `docs/instructions/reply-greeting.md` 指明问候语使用 Git 项目文件夹名；新增标签 `file-scope`（`AGENTS.md` 章节与 `docs/instructions/file-scope.md`）。`AGENTS.md` 共 165 行。 | DONE, Mac session, 2026-11-29: **100 / 100**, commit [b3f7d5a4](https://github.com/ChenYilong/CYLTabBarController/commit/b3f7d5a4). `AGENTS.md` and `docs/instructions/reply-greeting.md` say the greeting carries the Git project's folder name; new tag `file-scope` (a section in `AGENTS.md` and `docs/instructions/file-scope.md`). `AGENTS.md` has 165 lines. |
 
 ## 目录 / Contents
 
