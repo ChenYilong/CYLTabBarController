@@ -22,11 +22,11 @@ pod 'CYLBadge', :path => './'
 pod 'CYLAnimatedItem', :path => './'
 # [EN] The demo sections are a ClassifyMenu tag list (docs/instructions/examples.md, "Demo lists that need sections use a ClassifyMenu tag list"). Pinned by commit; no copy of its sources.
 # [CN] 演示 section 使用 ClassifyMenu 的 TagList（docs/instructions/examples.md）。按 commit 固定；不复制其源码。
-# [EN] iOS pins 6bb6e2b8 (feat/harmony, 2026-11-29: the tag list style API the badge demos use). HarmonyOS, Android and the mini program read
+# [EN] iOS pins f85cf7d9 (feat/harmony, 2026-11-29: the tag list style API the badge demos use; badged tags keep the title clear and mirror right-to-left). HarmonyOS, Android and the mini program read
 #      CrossPlatform/harmonyos-cyltabbar/classifymenu.pin (9a4c1908). TODO: neither commit contains the other; return to one pin when ClassifyMenu has a commit with both.
-# [CN] iOS 固定 6bb6e2b8（feat/harmony，2026-11-29：角标 Demo 使用的标签列表样式 API）。鸿蒙、Android、小程序读取
+# [CN] iOS 固定 f85cf7d9（feat/harmony，2026-11-29：角标 Demo 使用的标签列表样式 API；带角标的标签不遮挡标题，从右到左时镜像）。鸿蒙、Android、小程序读取
 #      CrossPlatform/harmonyos-cyltabbar/classifymenu.pin（9a4c1908）。TODO：两个提交互不包含；待 ClassifyMenu 提供同时包含两者的提交后恢复为同一个 pin。
-pod 'CollectionViewClassifyMenu', :git => 'https://github.com/ChenYilong/CollectionViewClassifyMenu.git', :commit => '6bb6e2b895f0698133d90af1362d5b5344b54ddf'
+pod 'CollectionViewClassifyMenu', :git => 'https://github.com/ChenYilong/CollectionViewClassifyMenu.git', :commit => 'f85cf7d9ecf6cb53c8a17eee6ac5d9ea1b6311da'
 
 #only for test
 #pod 'CYLTabBarController/CYLFlatDesignTabBar', :git => 'https://github.com/ChenYilong/CYLTabBarController.git', :branch => 'fix/flatdesign-tabbar-position-during-transition'

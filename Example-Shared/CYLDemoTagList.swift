@@ -98,7 +98,7 @@ final class CYLDemoTagList: NSObject, CYLMenuDelegate {
         list.cell.list.menuDelegate = list
         // [EN] A skin picked from the menu or the sheet changes the rows' subtitles. [CN] 从菜单或弹出列表选择皮肤会改变各行的副标题。
         host.view.cyl_themeDidChangeBlock = { [weak list] in list?.reload() }
-        // [EN] The badge images are drawn once per appearance: draw them again in light / dark. [CN] 角标图片按外观绘制一次：浅色 / 深色切换时重新绘制。
+        // [EN] Row icons depend on the appearance: build the tags again in light / dark. [CN] 行图标取决于外观：浅色 / 深色切换时重新生成 Tag。
         list.cell.colorAppearanceDidChange = { [weak list] in list?.reload() }
         list.reload()
         return list
@@ -119,11 +119,11 @@ final class CYLDemoTagList: NSObject, CYLMenuDelegate {
             sections.append([CYLTagSectionKey.title: source.demoTitle(forSection: section) ?? "", CYLTagSectionKey.items: items])
         }
         let traits = tableView?.traitCollection ?? UITraitCollection(userInterfaceStyle: .light)
-        // [EN] The badge samples are tags too (docs/instructions/examples.md): the sample's title, its page and a badge image before the title. [CN] 角标样例也是 Tag（docs/instructions/examples.md）：样例的标题、页面，以及标题前的角标图片。
+        // [EN] The badge samples are tags too (docs/instructions/examples.md): the sample's title, its page, its icon and its badge. [CN] 角标样例也是 Tag（docs/instructions/examples.md）：样例的标题、页面、图标与角标。
         if let badgeCell, badgeRowCount > 0 {
             counts.append(badgeRowCount)
             sections.append([CYLTagSectionKey.title: cylDemoLocalizedString("角标"),
-                             CYLTagSectionKey.items: (0..<badgeRowCount).map { Self.badgeItem(from: badgeCell($0), row: $0, cleared: clearedBadgeRows.contains($0), traits: traits) }])
+                             CYLTagSectionKey.items: (0..<badgeRowCount).map { Self.badgeItem(from: badgeCell($0), row: $0, cleared: clearedBadgeRows.contains($0)) }])
         }
         let newSignature = sections.map { section in
             let items = (section[CYLTagSectionKey.items] as? [[String: Any]]) ?? []
@@ -157,10 +157,12 @@ final class CYLDemoTagList: NSObject, CYLMenuDelegate {
      [CN] 角标样例的 Tag：旧行的标题与副标题、原图标，以及作为值的角标（`badgeValue`、`badgeAttributes`）：角标由 Tag 自己绘制，因此图标居中、尺寸不变，
           `cleared` 后也一样。这里不渲染任何图片。
      */
-    private static func badgeItem(from cell: UITableViewCell, row: Int, cleared: Bool, traits: UITraitCollection) -> [String: Any] {
+    private static func badgeItem(from cell: UITableViewCell, row: Int, cleared: Bool) -> [String: Any] {
         var result = item(from: cell, identifier: "badge-\(row)")
         let sample = UITableViewCell.cylBadgeSampleItem(forRow: row)
         result[CYLTagItemKey.image] = sample.icon
+        // [EN] The sample's own icon size, as on the old row, with or without its badge. [CN] 与旧行相同，按样例图标自身尺寸显示，有无角标都一样。
+        result[CYLTagItemKey.keepsImageSize] = true
         if !cleared {
             result[CYLTagItemKey.badgeValue] = sample.value
             result[CYLTagItemKey.badgeAttributes] = sample.attributes
