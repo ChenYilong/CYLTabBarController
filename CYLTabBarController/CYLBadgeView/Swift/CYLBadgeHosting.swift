@@ -29,4 +29,6 @@ import CYLUtilsKit
     @objc optional var cylBadgeAccessibilityHost: NSObject { get }
     /** [EN] true while the host adds the badge description to its own `accessibilityValue`; the badge component then writes none. [CN] 宿主自行把角标描述加到自己的 `accessibilityValue` 时为 true；此时角标组件不再写入。 */
     @objc optional var cylBadgeHostDescribesBadge: Bool { get }
+    /** [EN] true when the badge belongs at the anchor's top left corner while the host lays out right-to-left; false (also when not implemented) keeps the top right corner. [CN] 为 true 时，宿主从右到左布局时角标位于锚点左上角；false（未实现时同此）保持右上角。 */
+    @objc optional var cylBadgeMirrorsInRightToLeft: Bool { get }
 }

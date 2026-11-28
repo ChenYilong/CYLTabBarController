@@ -144,6 +144,21 @@ final class CYLAnimatedItemBadgeTests: XCTestCase {
         XCTAssertEqual(try XCTUnwrap(plain.cyl_badge).center.x, 40 + 2, accuracy: 0.5)
     }
 
+    /// [EN] AC11: a FlatDesign tab button keeps its badge at the top right corner in right-to-left. [CN] AC11：扁平样式 Tab 按钮在从右到左时角标仍位于右上角。
+    func testRightToLeftKeepsAFlatDesignTabButtonBadgeAtTheTopRight() throws {
+        let icon = UIGraphicsImageRenderer(size: CGSize(width: 24, height: 24)).image { _ in }
+        let button = CYLFlatDesignTabBarButton(tabBarItem: CYLFlatDesignTabBarItem(title: "Home", image: icon))
+        button.frame = CGRect(x: 0, y: 0, width: 80, height: 50)
+        button.semanticContentAttribute = .forceRightToLeft
+        button.layoutIfNeeded()
+        button.badgeValue = "3"
+        button.setNeedsLayout()
+        button.layoutIfNeeded()
+        XCTAssertGreaterThan(button.badgeAnchorView.bounds.width, 0)
+        let anchor = button.badgeAnchorView
+        XCTAssertEqual(try XCTUnwrap(anchor.cyl_badge).center.x, anchor.bounds.width + 2, accuracy: 0.5)
+    }
+
     /// [EN] AC6: before, during and after an animated icon plays, the badge is visible at the same frame. [CN] AC6：动画图标播放前、播放中、播放后，角标可见且 frame 不变。
     func testBadgeStaysVisibleWhileAnAnimatedIconPlays() throws {
         let item = makeItem()

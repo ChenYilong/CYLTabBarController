@@ -876,7 +876,8 @@ extension UIView {
         // [EN] On the anchor of a badge host (an animated item) the badge sits at the top TRAILING corner: mirrored when the host lays out
         //      right-to-left. Every other view keeps the top right corner. [CN] 在角标宿主（动效 item）的锚点上，角标位于后缘上角：宿主从右到左布局时镜像。
         //      其他视图仍使用右上角。
-        let mirrored = superview is CYLBadgeHosting && superview?.effectiveUserInterfaceLayoutDirection == .rightToLeft
+        let host = superview as? CYLBadgeHosting
+        let mirrored = host?.cylBadgeMirrorsInRightToLeft == true && superview?.effectiveUserInterfaceLayoutDirection == .rightToLeft
         badge.autoresizingMask = [mirrored ? .flexibleRightMargin : .flexibleLeftMargin, .flexibleBottomMargin]
         badge.center = CGPoint(x: mirrored ? -2 - offsetX : bounds.width + 2 + offsetX, y: offsetY)
     }

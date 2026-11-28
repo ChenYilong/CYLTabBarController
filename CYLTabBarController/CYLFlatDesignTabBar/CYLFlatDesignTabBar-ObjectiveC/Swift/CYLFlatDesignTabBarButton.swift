@@ -93,6 +93,9 @@ open class CYLFlatDesignTabBarButton: CYLAnimatedItemView {
         tabBarItem.tabBarButton = self
     }
 
+    /// [EN] false: a tab's badge stays at the top right corner in right-to-left layouts, as before. [CN] false：与以前相同，Tab 角标在从右到左布局时仍位于右上角。
+    open override var mirrorsBadgeInRightToLeft: Bool { false }
+
     public override init(frame: CGRect) {
         super.init(frame: frame)
         addTabSubviews()

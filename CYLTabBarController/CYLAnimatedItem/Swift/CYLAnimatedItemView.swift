@@ -1708,6 +1708,7 @@ open class CYLAnimatedItemView: UIControl, CYLAnimatedItemContent, CYLAnimatedIt
             return
         }
         layoutContent(in: bounds.inset(by: effectiveContentInsets))
+        cylRelayoutBadge()
         applyCountdownAppearance()
         layoutItemBackground()
     }
@@ -3060,15 +3061,26 @@ open class CYLAnimatedItemView: UIControl, CYLAnimatedItemContent, CYLAnimatedIt
         #endif
     }
 
+    /// [EN] After every layout, whoever placed the anchor (a subclass may lay out on its own): the badge goes back to its corner, which depends on the layout direction. [CN] 每次布局之后（子类可能自行摆放锚点）：把角标放回它的角上，位置取决于布局方向。
+    private func cylRelayoutBadge() {
+        #if canImport(CYLBadge)
+        // [EN] Only for a host that mirrors: any other keeps the badge exactly where it already is. [CN] 仅用于会镜像的宿主：其他宿主的角标保持原位不动。
+        if mirrorsBadgeInRightToLeft { storedBadgeAnchor?.cylLayoutBadgeAtTopRightCorner() }
+        #endif
+    }
+
+    /**
+     [EN] Whether the badge moves to the icon's top left corner when the item lays out right-to-left. True for an animated item;
+          a subclass returns false to keep the top right corner (`CYLFlatDesignTabBarButton`: tab bar badges stay where they were).
+     [CN] item 从右到左布局时角标是否移到图标左上角。动效 item 为 true；子类返回 false 则保持右上角（`CYLFlatDesignTabBarButton`：Tab 栏角标位置不变）。
+     */
+    @objc open var mirrorsBadgeInRightToLeft: Bool { true }
+
     private func layoutBadgeAnchor(glyphFrame: CGRect) {
         guard let anchor = storedBadgeAnchor else { return }
         anchor.frame = glyphFrame
         anchor.isHidden = cylIsDivider || isIconHidden || !cylShowsIcon
         bringSubviewToFront(anchor)
-        #if canImport(CYLBadge)
-        // [EN] The layout direction may have changed: place the badge at the trailing corner again. [CN] 布局方向可能已改变：重新把角标放到后缘上角。
-        anchor.cylLayoutBadgeAtTopRightCorner()
-        #endif
     }
 
     private func updateBadge() {
@@ -3197,5 +3209,6 @@ extension CYLAnimatedItemView: CYLBadgeHosting {
     @objc public var cylBadgeAnchorView: UIView { badgeAnchorView }
     /** [EN] true while `badgeValue` is set: the item's `accessibilityValue` then includes the description itself. [CN] 设置了 `badgeValue` 时为 true：此时 item 的 `accessibilityValue` 自行包含角标描述。 */
     @objc public var cylBadgeHostDescribesBadge: Bool { badgeValue != nil }
+    @objc public var cylBadgeMirrorsInRightToLeft: Bool { mirrorsBadgeInRightToLeft }
 }
 #endif
