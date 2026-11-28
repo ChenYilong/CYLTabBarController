@@ -83,6 +83,100 @@ final class CYLAnimatedItemBadgeTests: XCTestCase {
         XCTAssertGreaterThan(reserved.width, plain.width)
     }
 
+    /// [EN] AC2, AC7: a dot, a number and a word leave the icon frame as it is; showing again puts the badge back. [CN] AC2、AC7：红点、数字、单词都不改变图标 frame；再次显示时角标回到原处。
+    func testEveryValueKeepsTheIconFrameAndShowingAgainRestoresTheBadgeFrame() throws {
+        let item = makeItem()
+        let before = item.imageView.frame
+        for value in ["", "3", "new"] {
+            item.badgeValue = value
+            item.layoutIfNeeded()
+            XCTAssertEqual(item.imageView.frame, before, "value '\(value)'")
+        }
+        item.badgeValue = "3"
+        item.layoutIfNeeded()
+        let first = try badgeFrame(of: item)
+        item.badgeValue = nil
+        item.badgeValue = "3"
+        item.layoutIfNeeded()
+        XCTAssertEqual(try badgeFrame(of: item), first)
+    }
+
+    /// [EN] AC3, AC10: the badge centre is the anchor's top trailing corner plus `centerOffset`; the badge is no accessibility element. [CN] AC3、AC10：角标中心为锚点后缘上角加 `centerOffset`；角标不是无障碍元素。
+    func testBadgeCentreIsTheTopTrailingCornerPlusTheOffset() throws {
+        let item = makeItem()
+        item.badgeAttributes = [CYLBadgeAttributeKey.centerOffset: "{4, -2}"]
+        item.badgeValue = "3"
+        item.layoutIfNeeded()
+        let anchor = item.badgeAnchorView
+        let badge = try XCTUnwrap(anchor.cyl_badge)
+        XCTAssertTrue(badge.superview === anchor)
+        XCTAssertEqual(badge.center.x, anchor.bounds.width + 2 + 4, accuracy: 0.5)
+        XCTAssertEqual(badge.center.y, -2, accuracy: 0.5)
+        XCTAssertFalse(anchor.clipsToBounds)
+        XCTAssertFalse(item.clipsToBounds)
+        XCTAssertTrue(anchor.accessibilityElementsHidden)
+    }
+
+    /// [EN] AC8: right-to-left mirrors the badge to the icon's top left and the icon stays vertically centred; back again restores it; a plain view is not mirrored. [CN] AC8：从右到左时角标镜像到图标左上角，图标仍垂直居中；切回后复原；普通视图不镜像。
+    func testRightToLeftMirrorsTheBadgeOfAnItemOnly() throws {
+        let item = makeItem()
+        item.badgeAttributes = [CYLBadgeAttributeKey.centerOffset: "{4, -2}"]
+        item.badgeValue = "3"
+        item.layoutIfNeeded()
+        let leftToRight = try badgeFrame(of: item)
+        item.semanticContentAttribute = .forceRightToLeft
+        item.setNeedsLayout()
+        item.layoutIfNeeded()
+        let anchor = item.badgeAnchorView
+        let badge = try XCTUnwrap(anchor.cyl_badge)
+        XCTAssertEqual(badge.center.x, -2 - 4, accuracy: 0.5)
+        XCTAssertEqual(badge.center.y, -2, accuracy: 0.5)
+        XCTAssertEqual(anchor.frame, item.imageView.frame)
+        XCTAssertEqual(item.imageView.frame.midY, item.bounds.midY, accuracy: 1)
+        item.semanticContentAttribute = .forceLeftToRight
+        item.setNeedsLayout()
+        item.layoutIfNeeded()
+        XCTAssertEqual(try badgeFrame(of: item), leftToRight)
+
+        let plain = UIView(frame: CGRect(x: 0, y: 0, width: 40, height: 40))
+        plain.semanticContentAttribute = .forceRightToLeft
+        plain.cyl_showBadgeValue("3", animationType: .none)
+        XCTAssertEqual(try XCTUnwrap(plain.cyl_badge).center.x, 40 + 2, accuracy: 0.5)
+    }
+
+    /// [EN] AC6: before, during and after an animated icon plays, the badge is visible at the same frame. [CN] AC6：动画图标播放前、播放中、播放后，角标可见且 frame 不变。
+    func testBadgeStaysVisibleWhileAnAnimatedIconPlays() throws {
+        let item = makeItem()
+        let frames = [UIColor.black, UIColor.gray].map { color in
+            UIGraphicsImageRenderer(size: CGSize(width: 20, height: 20)).image { context in
+                color.setFill()
+                context.fill(CGRect(x: 0, y: 0, width: 20, height: 20))
+            }
+        }
+        item.respectsReduceMotion = false
+        item.image = UIImage.animatedImage(with: frames, duration: 0.2)
+        item.badgeValue = "3"
+        item.layoutIfNeeded()
+        let before = try badgeFrame(of: item)
+        for step in [{ item.playAnimation() }, { item.stopAnimation() }] {
+            step()
+            item.layoutIfNeeded()
+            let badge = try XCTUnwrap(item.badgeAnchorView.cyl_badge)
+            XCTAssertFalse(badge.isHidden)
+            XCTAssertFalse(item.badgeAnchorView.isHidden)
+            XCTAssertEqual(badge.alpha, 1)
+            XCTAssertEqual(try badgeFrame(of: item), before)
+            XCTAssertEqual(item.subviews.last, item.badgeAnchorView)
+        }
+    }
+
+    /// [EN] The badge's laid-out frame in the item (centre and bounds, so an animation's transform does not count). [CN] 角标在 item 中的布局 frame（按中心与 bounds 计算，不受动画 transform 影响）。
+    private func badgeFrame(of item: CYLAnimatedItemView) throws -> CGRect {
+        let badge = try XCTUnwrap(item.badgeAnchorView.cyl_badge)
+        let centre = item.badgeAnchorView.convert(badge.center, to: item)
+        return CGRect(x: centre.x - badge.bounds.width / 2, y: centre.y - badge.bounds.height / 2, width: badge.bounds.width, height: badge.bounds.height)
+    }
+
     func testAttributeParserAcceptsStringsAndIgnoresUnknownTypes() {
         let view = UIView()
         view.cylApplyBadgeAttributes([

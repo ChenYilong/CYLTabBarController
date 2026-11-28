@@ -3065,6 +3065,10 @@ open class CYLAnimatedItemView: UIControl, CYLAnimatedItemContent, CYLAnimatedIt
         anchor.frame = glyphFrame
         anchor.isHidden = cylIsDivider || isIconHidden || !cylShowsIcon
         bringSubviewToFront(anchor)
+        #if canImport(CYLBadge)
+        // [EN] The layout direction may have changed: place the badge at the trailing corner again. [CN] 布局方向可能已改变：重新把角标放到后缘上角。
+        anchor.cylLayoutBadgeAtTopRightCorner()
+        #endif
     }
 
     private func updateBadge() {

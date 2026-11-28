@@ -960,4 +960,10 @@ extension UIViewController {
  [EN] The `CYLBadgeProtocol` conformance, declared in Swift since step 115 (it was in the Objective-C category header).
  [CN] `CYLBadgeProtocol` 遵循关系，自第 115 步起在 Swift 中声明（原在 Objective-C 类别头文件中）。
  */
+#if canImport(CYLBadge)
+// [EN] With CYLBadge as a module of its own, both names are module-qualified: that states the conformance of a UIKit type to a protocol of
+//      another module on purpose, so the compiler does not warn. [CN] CYLBadge 是独立模块时两个名称都带模块名：明确声明 UIKit 类型遵循另一模块的协议是有意为之，编译器不再告警。
+extension UIKit.UIViewController: CYLBadge.CYLBadgeProtocol {}
+#else
 extension UIViewController: CYLBadgeProtocol {}
+#endif
