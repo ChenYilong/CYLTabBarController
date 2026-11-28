@@ -13,7 +13,7 @@
 
 | 中文 | English |
 |:---|:---|
-| 状态：**设计第 3 版（2026-11-27）；2026-11-28 起静态实现：写作完整度 90 / 100，验证验收分约 41 / 100（估算，2026-11-29）**，没有任何验收项（AC1–AC13）通过。2026-11-29 Mac 更新：步骤 9 已修复（本地验证），步骤 15 不再受阻但未做；iOS 部分在任务记录评分标准下为 67 / 100（见"实施状态"与任务记录）。决定见"负责人的决定"。 | Status: **design version 3 (2026-11-27); implemented statically since 2026-11-28: writing completeness 90 / 100, verified acceptance about 41 / 100 (an estimate, 2026-11-29)**; no acceptance item (AC1-AC13) has passed. Mac update, 2026-11-29: step 9 is fixed (verified locally), step 15 is no longer blocked but not done; the iOS part scores 67 / 100 on its task-log rubric (see "Implementation status" and the task log). Decisions: "Owner decisions". |
+| 状态：**设计第 3 版（2026-11-27）；2026-11-28 起静态实现：写作完整度 90 / 100，验证验收分约 41 / 100（估算，2026-11-29）**，没有任何验收项（AC1–AC13）通过。2026-11-29 Mac 更新：步骤 9 已修复（本地验证），步骤 15 不再受阻但未做；iOS 部分在任务记录评分标准下为 67 / 100（见"实施状态"与任务记录）。决定见"负责人的决定"。**2026-11-29 晚些时候更正**：iOS 的 AC1–AC11、AC13 已在模拟器与单元测试上通过，AC12 以 CI 为准；上述旧分数与"没有任何验收项通过"已过时。 | Status: **design version 3 (2026-11-27); implemented statically since 2026-11-28: writing completeness 90 / 100, verified acceptance about 41 / 100 (an estimate, 2026-11-29)**; no acceptance item (AC1-AC13) has passed. Mac update, 2026-11-29: step 9 is fixed (verified locally), step 15 is no longer blocked but not done; the iOS part scores 67 / 100 on its task-log rubric (see "Implementation status" and the task log). Decisions: "Owner decisions". **Later correction, 2026-11-29**: on iOS, AC1-AC11 and AC13 have now passed on the simulator and in unit tests, and CI decides AC12; the older score and "no acceptance item has passed" are out of date. |
 
 ## [CN]目录
 ## [EN]Contents
@@ -34,6 +34,8 @@
 | [生命周期：CYLUtils 是唯一入口（D8）](#cn生命周期cylutils-是唯一入口d8) | [Lifecycle: CYLUtils is the only gateway (D8)](#enlifecycle-cylutils-is-the-only-gateway-d8) |
 | [API 设计（iOS）](#cnapi-设计ios) | [API design (iOS)](#enapi-design-ios) |
 | [用法](#cn用法) | [Usage](#enusage) |
+| [2026-11-29 新增](#cn2026-11-29-新增) | [Added 2026-11-29](#enadded-2026-11-29) |
+| [验收证据](#cn验收证据) | [Acceptance evidence](#enacceptance-evidence) |
 | [验收标准](#cn验收标准) | [Acceptance criteria](#enacceptance-criteria) |
 | [实施步骤概要（详见下方实施指南）](#cn实施步骤概要详见下方实施指南) | [Steps in short (details in the implementation guide below)](#ensteps-in-short-details-in-the-implementation-guide-below) |
 | [实施指南（给负责写代码的开发者）](#cn实施指南给负责写代码的开发者) | [Implementation guide (for the developer who writes the code)](#enimplementation-guide-for-the-developer-who-writes-the-code) |
@@ -108,10 +110,10 @@
 | 步骤 12 `badgeAnchorView` 与布局：已写，未构建。2026-11-29 Mac 更新：框架构建通过，415 个单元测试 0 失败（3 个跳过）。 | Step 12 `badgeAnchorView` and layout: written, not built. Mac update, 2026-11-29: the framework builds and 415 unit tests ran with 0 failures (3 skipped). |
 | 步骤 13 `badgeValue` 等属性：已写，未构建；`CYLTabBarHostView` 对视图目标已改用共用解析器 `cylApplyBadgeAttributes`（页面目标仍按原样读三个键）；已写，未构建。2026-11-29 Mac 更新：框架构建通过，415 个单元测试 0 失败（3 个跳过）。 | Step 13 `badgeValue` and the other properties: written, not built; `CYLTabBarHostView` now uses the shared `cylApplyBadgeAttributes` for view targets (a page target still reads its three keys as before); written, not built. Mac update, 2026-11-29: the framework builds and 415 unit tests ran with 0 failures (3 skipped). |
 | 步骤 14 无障碍：已写，未构建。2026-11-29 Mac 更新：框架构建通过，415 个单元测试 0 失败（3 个跳过）。 | Step 14 accessibility: written, not built. Mac update, 2026-11-29: the framework builds and 415 unit tests ran with 0 failures (3 skipped). |
-| 步骤 15 删除快照接口，示例改用新 API：**受阻**：TagList 键已推送到 CollectionViewClassifyMenu 的 `feat/harmony`（9f6f8073），快照接口已删除、示例已改；但该提交没有示例用到的 `CYLTagItemKey.subtitle` 与 `longPressAction`（它们在 `feat/tag-final-merge-plus`），示例在该固定提交上无法编译，需所有者合并两条分支**2026-11-29 Mac：不再受阻。** ClassifyMenu 固定到 6bb6e2b8 后，根目录 Demo 与 `Example-Swift-04` 构建通过；Demo 迁移到新角标 API 尚未做。 | Step 15 remove the snapshot API, move the demo: **blocked**: the TagList keys are pushed to CollectionViewClassifyMenu `feat/harmony` (9f6f8073), the snapshot API is removed and the demo changed; but that commit lacks `CYLTagItemKey.subtitle` and `longPressAction`, which the demo uses (they are on `feat/tag-final-merge-plus`), so the demo does not compile at that pin until the owner merges the two branches **Mac, 2026-11-29: no longer blocked.** With ClassifyMenu pinned at 6bb6e2b8 the root demo and `Example-Swift-04` build; the demos are not yet migrated to the new badge API. |
+| 步骤 15 删除快照接口，示例改用新 API：**受阻**：TagList 键已推送到 CollectionViewClassifyMenu 的 `feat/harmony`（9f6f8073），快照接口已删除、示例已改；但该提交没有示例用到的 `CYLTagItemKey.subtitle` 与 `longPressAction`（它们在 `feat/tag-final-merge-plus`），示例在该固定提交上无法编译，需所有者合并两条分支**2026-11-29 Mac：不再受阻。** ClassifyMenu 固定到 6bb6e2b8 后，根目录 Demo 与 `Example-Swift-04` 构建通过；Demo 迁移到新角标 API 尚未做。 **2026-11-29 更正：已完成**，两个 Demo 固定 ClassifyMenu f85cf7d9 并构建通过。 | Step 15 remove the snapshot API, move the demo: **blocked**: the TagList keys are pushed to CollectionViewClassifyMenu `feat/harmony` (9f6f8073), the snapshot API is removed and the demo changed; but that commit lacks `CYLTagItemKey.subtitle` and `longPressAction`, which the demo uses (they are on `feat/tag-final-merge-plus`), so the demo does not compile at that pin until the owner merges the two branches **Mac, 2026-11-29: no longer blocked.** With ClassifyMenu pinned at 6bb6e2b8 the root demo and `Example-Swift-04` build; the demos are not yet migrated to the new badge API. **Correction, 2026-11-29: done**; both demos pin ClassifyMenu f85cf7d9 and build. |
 | 步骤 16 单元测试：已写，未运行：`CYLAnimatedItemBadgeTests` 已登记进 pbxproj。2026-11-29 Mac 更新：框架构建通过，415 个单元测试 0 失败（3 个跳过），其中包括 `CYLAnimatedItemBadgeTests`。 | Step 16 unit tests: written, not run: `CYLAnimatedItemBadgeTests` is registered in the pbxproj. Mac update, 2026-11-29: the framework builds and 415 unit tests ran with 0 failures (3 skipped), `CYLAnimatedItemBadgeTests` included. |
-| 步骤 17 模拟器验收与截图：**未开始** | Step 17 simulator check and screenshots: **not started** |
-| 步骤 18 文档、检查与提交：部分完成：文档与技能已更新，静态检查通过，已推送；AGENTS.md 要求的旧备注检查未完整做；没有开 PR | Step 18 docs, checks and commits: partly done: docs and skills updated, static checks pass, pushed; the stale-notes check of AGENTS.md was not completed; no pull request |
+| 步骤 17 模拟器验收与截图：**未开始** **2026-11-29 更正：已完成**（见 AC1–AC13 各行）。 | Step 17 simulator check and screenshots: **not started** **Correction, 2026-11-29: done** (see the AC1-AC13 rows). |
+| 步骤 18 文档、检查与提交：部分完成：文档与技能已更新，静态检查通过，已推送；AGENTS.md 要求的旧备注检查未完整做；没有开 PR 2026-11-29 更正：PR #824 已开。 | Step 18 docs, checks and commits: partly done: docs and skills updated, static checks pass, pushed; the stale-notes check of AGENTS.md was not completed; no pull request Correction, 2026-11-29: PR #824 is open. |
 | D1 名称与位置不变：已在 podspec 中落实（静态检查） | D1 names and places unchanged: applied in the podspecs (static check) |
 | D2 液态玻璃规则下沉：已写，未构建 | D2 the Liquid Glass rule moves down: written, not built |
 | D3 删除未发布的快照接口：已删除（`git tag --contains 6cba553b` 无输出）；示例受阻，见步骤 15 | D3 remove the unreleased snapshot API: removed (`git tag --contains 6cba553b` prints nothing); the demo is blocked, see step 15 |
@@ -121,19 +123,19 @@
 | D7 CYLUtils 也抽成独立 pod：podspec 静态检查通过；未 lint | D7 CYLUtils an independent pod too: podspec static check passes; not linted |
 | D8 生命周期库只经 CYLUtils：iOS 与 Android 已按此接线（静态检查）；生命周期库自己的改造 L1–L7 在另一个仓库，**未开始** | D8 the lifecycle library only through CYLUtils: wired so on iOS and Android (static check); the changes of the lifecycle library itself, L1-L7, are in another repository, **not started** |
 | Q7 模块名 `CYLUtilsKit`：已在 pod、SwiftPM、Carthage 中采用 | Q7 module name `CYLUtilsKit`: used in the pod, SwiftPM and Carthage |
-| AC1 图标居中：**未验收**（没有构建，没有测量） | AC1 icon centred: **not accepted** (no build, no measurement) |
-| AC2 图标尺寸一致：**未验收**（没有构建，没有测量） | AC2 same icon size: **not accepted** (no build, no measurement) |
-| AC3 角标位置：**未验收**（没有构建，没有测量） | AC3 badge position: **not accepted** (no build, no measurement) |
-| AC4 没有快照：**未验收**（没有构建，没有测量） | AC4 no snapshot: **not accepted** (no build, no measurement) |
-| AC5 角标动画：**未验收**（没有构建，没有测量） | AC5 badge animation: **not accepted** (no build, no measurement) |
-| AC6 动画图标时角标可见：**未验收**（没有构建，没有测量） | AC6 badge visible on an animated icon: **not accepted** (no build, no measurement) |
-| AC7 清除与恢复：**未验收**（没有构建，没有测量） | AC7 clear and restore: **not accepted** (no build, no measurement) |
-| AC8 从右到左：**未验收**（没有构建，没有测量） | AC8 right-to-left: **not accepted** (no build, no measurement) |
-| AC9 浅色与深色：**未验收**（没有构建，没有测量） | AC9 light and dark: **not accepted** (no build, no measurement) |
-| AC10 无障碍：**未验收**（没有构建，没有测量） | AC10 accessibility: **not accepted** (no build, no measurement) |
-| AC11 旧用法不变：**未验收**（没有构建，没有测量） | AC11 old usage unchanged: **not accepted** (no build, no measurement) |
-| AC12 构建与测试：**未验收**（没有构建，没有测量） | AC12 build and tests: **not accepted** (no build, no measurement) |
-| AC13 截图证据：**未验收**（没有构建，没有测量） | AC13 screenshot evidence: **not accepted** (no build, no measurement) |
+| AC1 图标居中：**通过**：第 1–9 个标签图标中心与标签中线偏差 0 px（浅色、深色，3x） | AC1 icon centred: **pass**: tags 1-9, icon centre 0 px from the tag centre line (light and dark, 3x) |
+| AC2 图标尺寸一致：**通过**：图标均为 90 px（30 pt），红点、数字、`new` 与清除后相同；尺寸由 `CYLTagItemKey.keepsImageSize` 保持（ClassifyMenu f85cf7d9） | AC2 same icon size: **pass**: every icon 90 px (30 pt) for a dot, a number, `new` and after clearing; kept by `CYLTagItemKey.keepsImageSize` (ClassifyMenu f85cf7d9) |
+| AC3 角标位置：**通过**：角标中心在图标后缘上角外 6 px（2 pt），垂直 0 px；`testBadgeCentreIsTheTopTrailingCornerPlusTheOffset`。未与旧表格行逐像素对比 | AC3 badge position: **pass**: badge centre 6 px (2 pt) outside the icon top trailing corner, 0 px vertically; `testBadgeCentreIsTheTopTrailingCornerPlusTheOffset`. Not compared pixel by pixel with the old table row |
+| AC4 没有快照：**通过**：在 `Example-Shared`、`Example-Swift-04` 的 Swift 文件中搜索三项均无匹配 | AC4 no snapshot: **pass**: no hit for the three names in the Swift files of `Example-Shared` and `Example-Swift-04` |
+| AC5 角标动画：**通过**：可见的第 1–14 个标签录屏 14 秒：1–3、5–7 持续，4 持续呼吸，8–10 在 3–6 秒后停止，11–14 播放一次或数次；减弱动态效果下只有 5 停止。第 15–18 个未录屏（`testEveryAnimatedSampleCarriesItsAnimation`） | AC5 badge animation: **pass**: 14 s recording of the visible tags 1-14: 1-3 and 5-7 keep moving, 4 keeps breathing, 8-10 stop after 3-6 s, 11-14 play once or a few times; with Reduce Motion only 5 stops. Tags 15-18 were not recorded (`testEveryAnimatedSampleCarriesItsAnimation`) |
+| AC6 动画图标时角标可见：**通过**（单元测试 `testBadgeStaysVisibleWhileAnAnimatedIconPlays`） | AC6 badge visible on an animated icon: **pass** (unit test `testBadgeStaysVisibleWhileAnAnimatedIconPlays`) |
+| AC7 清除与恢复：**通过**：清除第 2 个标签后图标位置与尺寸不变；再次设置由 `testEveryValueKeepsTheIconFrameAndShowingAgainRestoresTheBadgeFrame` 覆盖 | AC7 clear and restore: **pass**: clearing tag 2 keeps the icon box; showing again is covered by `testEveryValueKeepsTheIconFrameAndShowingAgainRestoresTheBadgeFrame` |
+| AC8 从右到左：**通过**：用 `-AppleTextDirection YES -NSForceRightToLeftWritingDirection YES` 启动，标签镜像，角标在图标后缘（左）上角，标题未被遮挡 | AC8 right-to-left: **pass**: launched with `-AppleTextDirection YES -NSForceRightToLeftWritingDirection YES`; tags mirror, the badge is at the icon top trailing (left) corner, titles are clear |
+| AC9 浅色与深色：**通过**：两种模式下 AC1–AC3 数值相同 | AC9 light and dark: **pass**: the same AC1-AC3 values in both |
+| AC10 无障碍：**通过**：Demo 中读到 "3 new messages" / "New content"；清除后不再读由 `testAccessibilityValueAddsTheBadgeDescriptionAndRestoresTheOwnValue` 覆盖。未用 Accessibility Inspector 或 VoiceOver 实听 | AC10 accessibility: **pass**: the demo reports "3 new messages" / "New content"; removal after clearing is covered by `testAccessibilityValueAddsTheBadgeDescriptionAndRestoresTheOwnValue`. Not checked with Accessibility Inspector or VoiceOver speech |
+| AC11 旧用法不变：**通过**：424 个单元测试 0 失败（3 个跳过），含现有角标测试与 `testRightToLeftKeepsAFlatDesignTabButtonBadgeAtTheTopRight`。一处行为变化见"2026-11-29 新增" | AC11 old usage unchanged: **pass**: 424 unit tests, 0 failures (3 skipped), the existing badge tests and `testRightToLeftKeepsAFlatDesignTabButtonBadgeAtTheTopRight` among them. One behavior change: see "Added 2026-11-29" |
+| AC12 构建与测试：**待 CI**：本地单元测试与两个 Demo 通过；以最终提交的 `ios.yml` 结果为准 | AC12 build and tests: **waiting for CI**: unit tests and two demos pass locally; the `ios.yml` run of the final commit decides |
+| AC13 截图证据：**通过**：见"验收证据"，`scripts/check-screenshot-labels.py` 0 失败 | AC13 screenshot evidence: **pass**: see "Acceptance evidence"; `scripts/check-screenshot-labels.py` 0 failing |
 
 | 中文 | English |
 |:---|:---|
@@ -149,7 +151,7 @@
 | 待办：ClassifyMenu 提交前要求的 `.gitignore` 同步没有做 | Open: the `.gitignore` sync that ClassifyMenu asks for before a commit was skipped |
 | 待办：`:cylutils`、`:cylbadge` 的 Gradle 锁文件缺失（`./gradlew :cylutils:dependencies :cylbadge:dependencies --write-locks`）；`entry/oh-package-lock.json5` 需要 `ohpm install` 刷新 | Open: the Gradle lockfiles of `:cylutils` and `:cylbadge` are missing (`./gradlew :cylutils:dependencies :cylbadge:dependencies --write-locks`); `entry/oh-package-lock.json5` needs `ohpm install` |
 | 待办：ClassifyMenu 在 React Native、Flutter、Android、小程序、鸿蒙上的固定提交没有移动 | Open: ClassifyMenu's pins on React Native, Flutter, Android, the mini program and HarmonyOS have not moved |
-| 已知损失：角标样例转成值时，工厂动画没有对应键；外边距与圆角样例没有键；跟随深色模式的边框显示为白色 | Known losses: turning a badge sample into values, factory animations have no key, the margin and corner radius samples have no key, and the border that follows Dark Mode becomes white |
+| 已知损失：角标样例转成值时，外边距与圆角样例没有键；跟随深色模式的边框显示为白色 | Known losses: turning a badge sample into values, the margin and corner radius samples have no key, and the border that follows Dark Mode becomes white |
 | 已知限制：小程序有 4 种动画没有 CSS（`leftRightOnce`、`rightLeftOnce`、`fadeInOnce`、`rollingOnce`），角标显示但不播放 | Known limit: four mini program animations have no CSS (`leftRightOnce`, `rightLeftOnce`, `fadeInOnce`, `rollingOnce`), the badge shows without animating |
 
 ## [CN]静态编写的边界（2026-11-28）
@@ -359,6 +361,24 @@ item.badgeValue = nil     // cleared; the icon does not move or shrink
 [CYLTagItemKey.title: "1. Scale", CYLTagItemKey.image: icon,
  CYLTagItemKey.badgeValue: "3", CYLTagItemKey.badgeAttributes: [CYLBadgeAttributeKey.animation: "scale"]]
 ```
+
+## [CN]2026-11-29 新增
+## [EN]Added 2026-11-29
+
+| 中文 | English |
+|:---|:---|
+| `cyl_setCustomBadgeAnimation:`（CYLBadge）：在角标上播放自定义 `CAAnimation`，替换上一个；传 nil 只停止它。开启减弱动态效果（`cyl_badgeRespectsReduceMotion`）或 `CYL_BADGE_ANIMATION_DISABLED` 时不播放。item 的 `animation` 键传入 `CAAnimation` 时走这里。 | `cyl_setCustomBadgeAnimation:` (CYLBadge): plays your own `CAAnimation` on the badge in place of the previous one; nil only stops it. It does not play with Reduce Motion (`cyl_badgeRespectsReduceMotion`) or `CYL_BADGE_ANIMATION_DISABLED`. A `CAAnimation` under an item's `animation` key goes through it. |
+| `cyl_resetBadgeAttributes:`（CYLBadge）：把指定样式键恢复默认值并移除角标视图，下次显示时重新创建。item 的 `badgeAttributes` 里删掉的键会自动恢复默认值。 | `cyl_resetBadgeAttributes:` (CYLBadge): returns the named style keys to their defaults and removes the badge view, which the next show makes anew. Keys removed from an item's `badgeAttributes` are reset this way automatically. |
+| `CYLAnimatedItemView.mirrorsBadgeInRightToLeft`（默认 true）与可选协议成员 `cylBadgeMirrorsInRightToLeft`：从右到左时 item 的角标移到左上角；`CYLFlatDesignTabBarButton` 返回 false，Tab 栏角标位置不变。 | `CYLAnimatedItemView.mirrorsBadgeInRightToLeft` (true by default) and the optional protocol member `cylBadgeMirrorsInRightToLeft`: right-to-left, an item's badge moves to the top left corner; `CYLFlatDesignTabBarButton` returns false, so tab bar badges stay where they were. |
+| TagList（ClassifyMenu f85cf7d9）：`CYLTagItemKey.keepsImageSize` 让图标按自身尺寸显示（AC2）；带角标的标签为角标留出空间，从右到左时镜像。 | TagList (ClassifyMenu f85cf7d9): `CYLTagItemKey.keepsImageSize` shows the icon at its own size (AC2); a badged tag reserves the badge's room and mirrors right-to-left. |
+| 行为变化：显示 "new" 不再把小圆角写到宿主上，之后读取 `cyl_badgeCornerRadius` 不再得到高度的三分之一。 | Behavior change: showing "new" no longer stores its small corner radius on the host, so `cyl_badgeCornerRadius` no longer reads a third of the height afterwards. |
+
+## [CN]验收证据
+## [EN]Acceptance evidence
+
+![AC1–AC3、AC9、AC13：临时方案与新 API（浅色、深色） | AC1-AC3, AC9, AC13: the temporary fix and the new API, light and dark](assets/ios-animated-item-badge-tags-ac13.png)
+
+![AC5、AC7、AC8：从右到左、清除、动画与减弱动态效果 | AC5, AC7, AC8: right-to-left, cleared, animations and Reduce Motion](assets/ios-animated-item-badge-tags-rtl-clear-motion.png)
 
 ## [CN]验收标准
 ## [EN]Acceptance criteria

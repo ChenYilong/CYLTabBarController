@@ -474,7 +474,9 @@ docs/
 │   ├── ios-27.2-iphone-18-pro-swiftmanager-flatdesign-flat-selected-icon-tint-light-9d2b9e7b-2026-11-26-2122.png
 │   ├── ios-27.2-iphone-18-pro-swiftmanager-flatdesign-normal-title-dark-d5f1b436-2026-11-27.png
 │   ├── ios-27.2-iphone-18-pro-swiftmanager-flatdesign-tint-optin-9d2b9e7b-2026-11-26-2240.png
+│   ├── ios-animated-item-badge-tags-ac13.png
 │   ├── ios-animated-item-badge-tags-before-after-6baaf74e.png
+│   ├── ios-animated-item-badge-tags-rtl-clear-motion.png
 │   ├── ios-animated-item-engine-api.png
 │   ├── ios-badge-breathe-not-under-icon.png
 │   ├── ios-badges-follow-swapped-animation-skin.png
