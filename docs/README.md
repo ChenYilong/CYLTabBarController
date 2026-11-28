@@ -355,6 +355,7 @@ docs/
 │   ├── gif-tint-or-original-colors.png
 │   ├── glass-shared-edge-android-harmonyos.png
 │   ├── harmonyos-android-taglist-fold-tag-pin-9a4c1908.png
+│   ├── harmonyos-animated-item-badge-animated-icon.png
 │   ├── harmonyos-animated-item-badge-tags-auto-tint.png
 │   ├── harmonyos-animated-item-badge-tags-before-after.png
 │   ├── harmonyos-animated-item-badge-tags-clear-reshow.png
@@ -363,6 +364,8 @@ docs/
 │   ├── harmonyos-animated-item-still-image-after-end-lottie-a7f8a3c7.png
 │   ├── harmonyos-animated-item-sys-symbol-b30.png
 │   ├── harmonyos-badge-bounce-around-place.png
+│   ├── harmonyos-badge-extraction-p1-6.png
+│   ├── harmonyos-badge-once-animations.png
 │   ├── harmonyos-bundle-image-row-localized.png
 │   ├── harmonyos-classifymenu-dark-animations-x86-9dc1f761.png
 │   ├── harmonyos-configuration-localization-bundle.png

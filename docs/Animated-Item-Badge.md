@@ -139,6 +139,7 @@
 |:---|:---|
 | **写作完整度：90 / 100**（所有者的尺度，最后 10 分留给编译验收） | **Writing completeness: 90 / 100** (the owner's scale, the last 10 reserved for the compile check) |
 | **验证验收分：约 41 / 100**（估算，2026-11-29；advisor 的标准：只写 0、静态检查通过 0.3、本地单元测试通过 0.6、目标工具链构建 0.8、AC 验收并有截图 1.0。iOS 部分仍按约 7 / 55 计；非 iOS 的约 45 分中约 34 分。没有任何 AC 通过。在没有 iOS 进展时上限约为 7 + 45 = 52） | **Verified acceptance: about 41 / 100** (an estimate, 2026-11-29; the advisor's standard: written only 0, static check passed 0.3, unit tests run here and passing 0.6, built on the target toolchain 0.8, AC accepted with screenshots 1.0. The iOS part still counts about 7 / 55; about 34 of the other 45 points. No AC has passed. Without iOS progress the ceiling is about 7 + 45 = 52) |
+| 非 iOS 部分（Windows 会话注，2026-11-29）：上一行里的"非 iOS 约 34 / 45"已过时。非 iOS 现在按 [CrossPlatform 文档](Animated-Item-Badge-CrossPlatform.md)自己的细则计分：78 / 100（不含 iOS，与本行不是同一口径）。iOS 分数以本文 `Mac` 会话的记录为准，本注不改动它 | Non-iOS part (note by the Windows session, 2026-11-29): the "non-iOS about 34 / 45" in the row above is out of date. The non-iOS platforms are now scored on the [CrossPlatform document](Animated-Item-Badge-CrossPlatform.md)'s own rubric: 78 / 100 (iOS excluded, not the same scale as this row). The iOS score stays as the `Mac` session records it here; this note does not change it |
 | 两个数字不同的原因：写完了大量代码与文档，但几乎没有任何东西在目标工具链上构建或运行过；验证分只数被验证过的东西 | Why they differ: a lot of code and documentation is written, but almost nothing was built or run on a target toolchain; the verified score counts only what was verified |
 
 | 中文 | English |
