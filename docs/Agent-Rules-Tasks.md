@@ -26,6 +26,8 @@
 
 <!-- navigation:end -->
 
+| TODO（2026-11-29，Mac 会话）：用 hook 强制执行读取范围；仓库有 `.git/NO_AUTO_SYNC` 时不再注入上级 `instructions.md`。评分（满分 100，及格 60）：存在标记时不注入仓库之外的 `instructions.md`，35；读取仓库外内容时 hook 请求负责人授权（Read、Glob、Grep、Bash），35；合成输入测试通过且在真实会话中确认，20；规则文档写明强制方式及其局限，10。 | TODO, Mac session, 2026-11-29: enforce the read scope with a hook, and stop injecting parent `instructions.md` files when the repository has `.git/NO_AUTO_SYNC`. Rubric (100, pass 60): with the marker, no `instructions.md` above or outside the repository is injected, 35; a read outside the repository makes the hook ask for the owner's authorization (Read, Glob, Grep, Bash), 35; synthetic-input tests pass and the guard is confirmed in a live session, 20; the rule document states how it is enforced and its limits, 10. |
+
 ## Prompts, verbatim | 提示词原文
 
 1. Greeting | 问候语:
@@ -48,6 +50,15 @@ In this case,
   本agent文件中打招呼时候追加的文件夹， 项目名为准。 全英文写入agent 合适章节
 ```
 
-English: write, entirely in English, in a fitting section of the agent document: file reads are limited by default to files under this
+3. Enforcement | 强制执行:
+
+```text
+fix 添加用来强制限制读取的 hook 或权限设置。笔记库现有的 hook 还可能自动把上级 instructions.md 送进对话。 根据 .git/NO_AUTO_SYNC; 来进行判断， 如果有 该文件，就禁止 自动把上级 instructions.md 送进对话
+```
+
+English: fix: add a hook or permission setting that enforces the read limit. The vault's hook can also send parent `instructions.md`
+files into the conversation; decide by `.git/NO_AUTO_SYNC`: when that file exists, that automatic injection is forbidden.
+
+Prompt 2 in English: write, entirely in English, in a fitting section of the agent document: file reads are limited by default to files under this
 repository's path, not beyond this project; going beyond needs the owner's authorization. Reading files outside the owner's Git repository
 without permission is forbidden. The repository is the one named by the folder / project name added to the greeting in this agent file.
