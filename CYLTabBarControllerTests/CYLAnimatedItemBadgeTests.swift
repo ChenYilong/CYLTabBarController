@@ -186,6 +186,31 @@ final class CYLAnimatedItemBadgeTests: XCTestCase {
         }
     }
 
+    /// [EN] AC3: for every sample, the badge sits at the same place from the icon's top right corner as on the old table row. [CN] AC3：每个样例的角标相对图标右上角的位置与原表格行一致。
+    func testEverySampleSitsWhereTheOldTableRowPutIt() throws {
+        for row in 0..<18 {
+            let cell = UITableViewCell(style: .default, reuseIdentifier: nil)
+            cell.frame = CGRect(x: 0, y: 0, width: 320, height: 64)
+            cell.cylShowBadge(forRow: row)
+            cell.layoutIfNeeded()
+            let rowIcon: UIView = try XCTUnwrap(cell.imageView)
+            let rowBadge = try XCTUnwrap(rowIcon.cyl_badge, "row \(row)")
+
+            let sample = UITableViewCell.cylBadgeSampleItem(forRow: row)
+            let item = makeItem()
+            item.image = sample.icon
+            item.badgeAttributes = sample.attributes
+            item.badgeValue = sample.value
+            item.layoutIfNeeded()
+            let anchor = item.badgeAnchorView
+            let badge = try XCTUnwrap(anchor.cyl_badge, "row \(row)")
+
+            XCTAssertEqual(anchor.bounds.width, rowIcon.bounds.width, accuracy: 0.5, "icon width, row \(row)")
+            XCTAssertEqual(badge.center.x - anchor.bounds.width, rowBadge.center.x - rowIcon.bounds.width, accuracy: 1, "x, row \(row)")
+            XCTAssertEqual(badge.center.y, rowBadge.center.y, accuracy: 1, "y, row \(row)")
+        }
+    }
+
     /// [EN] A custom animation plays on the badge, and stops when a reused item no longer has one. [CN] 自定义动画在角标上播放；复用的 item 不再带它时停止。
     func testACustomAnimationStopsOnAReusedItem() throws {
         let item = CYLAnimatedItemView(frame: CGRect(x: 0, y: 0, width: 80, height: 60))
