@@ -267,10 +267,10 @@ extension UITableViewCell {
     /**
      * [EN] The badge sample of `row` as the item API takes it (docs/Animated-Item-Badge.md): the plain icon, the value ("" for a dot) and the style
      *      keys of `CYLBadgeAttributeKey`, to set on an animated item or a tag (`badgeValue`, `badgeAttributes`) instead of drawing the badge into an
-     *      image. The `CAAnimation` factory samples keep their text and have no animation key (a factory animation is an object, not a name), the
+     *      image. A `CAAnimation` factory sample's `animation` value is the `CAAnimation` itself, the
      *      margin and corner radius samples have no key, and a border that follows Dark Mode is white. Built on macOS, 2026-11-29.
      * [CN] 第 `row` 行角标样例，按 item API 的方式给出（docs/Animated-Item-Badge.md）：原图标、值（"" 为红点）和 `CYLBadgeAttributeKey` 的样式键，
-     *      设置到动效 item 或 Tag 上（`badgeValue`、`badgeAttributes`），而不是把角标画进图片。`CAAnimation` 工厂样例保留文字、没有动画键（工厂动画是对象，不是名称），
+     *      设置到动效 item 或 Tag 上（`badgeValue`、`badgeAttributes`），而不是把角标画进图片。`CAAnimation` 工厂样例的 `animation` 值就是该 `CAAnimation` 对象，
      *      外边距与圆角样例没有对应的键，跟随深色模式的边框为白色。 已于 2026-11-29 在 macOS 上构建。
      */
     public class func cylBadgeSampleItem(forRow row: Int) -> (icon: UIImage?, value: String, attributes: [String: Any]) {
@@ -291,6 +291,12 @@ extension UITableViewCell {
         }
         if let position = sample.position {
             attributes[CYLBadgeAttributeKey.centerOffset] = "{\(position.centerOffset.x), \(position.centerOffset.y)}"
+        }
+        if let factoryAnimation = sample.factoryAnimation {
+            // [EN] A factory animation is sized from its badge: made on a badge of this value, as on the old row. [CN] 工厂动画按角标尺寸创建：与旧行相同，用显示该值的角标来创建。
+            let host = UIView(frame: CGRect(x: 0, y: 0, width: CYLBadgeSample.iconSide, height: CYLBadgeSample.iconSide))
+            host.cyl_showBadgeValue(sample.value, animationType: .none)
+            if let badge = host.cyl_badge { attributes[CYLBadgeAttributeKey.animation] = factoryAnimation.animation(for: badge) }
         }
         if let radius = sample.radius { attributes[CYLBadgeAttributeKey.radius] = radius }
         if let maximum = sample.maximum { attributes[CYLBadgeAttributeKey.maximumNumber] = maximum }

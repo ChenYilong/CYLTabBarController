@@ -30,6 +30,7 @@ enum CYLBadgeViewKeys {
     static let animationType = CYLUtilsKeys.key("cyl_badgeAnimationType")
     static let frame = CYLUtilsKeys.key("cyl_badgeFrame")
     static let cornerRadius = CYLUtilsKeys.key("cyl_badgeCornerRadius")
+    static let customAnimationKey = "cyl.badge.custom"
     static let centerOffset = CYLUtilsKeys.key("cyl_badgeCenterOffset")
     static let radius = CYLUtilsKeys.key("cyl_badgeRadius")
     static let margin = CYLUtilsKeys.key("cyl_badgeMargin")
@@ -967,6 +968,10 @@ extension UIView {
             return
         }
         cylApplyBadgeBorder()
+        // [EN] A custom animation has no type, so it is stopped here. [CN] 自定义动画没有动画类型，因此在这里停止。
+        if cylShouldReduceBadgeMotion() {
+            badge.layer.removeAnimation(forKey: CYLBadgeViewKeys.customAnimationKey)
+        }
         let animationType = cyl_badgeAnimationType
         guard cylBadgeAnimationTypeRepeats(animationType), let key = cylBadgeAnimationKeyForType(animationType),
               badge.window != nil, !badge.isHidden, badge.alpha > 0.01 else {
@@ -1039,6 +1044,25 @@ extension UIView {
         badge.textColor = cyl_badgeTextColor
         badge.font = cyl_badgeFont
         cylApplyBadgeBorder()
+    }
+
+    /**
+     * [EN] Plays an app-made animation on the badge in place of the previous one; nil only stops that one. Like the animation types, it
+     *      does not play with Reduce Motion (`cyl_badgeRespectsReduceMotion`) or with `CYL_BADGE_ANIMATION_DISABLED`.
+     * [CN] 在角标上播放 App 自定义的动画，替换之前的自定义动画；nil 只停止它。与动画类型一样，开启减弱动态效果
+     *      （`cyl_badgeRespectsReduceMotion`）或编译选项 `CYL_BADGE_ANIMATION_DISABLED` 时不播放。
+     */
+    @objc(cyl_setCustomBadgeAnimation:)
+    public func cylSetCustomBadgeAnimation(_ animation: CAAnimation?) {
+        guard let layer = cyl_badge?.layer else {
+            return
+        }
+        layer.removeAnimation(forKey: CYLBadgeViewKeys.customAnimationKey)
+        #if !CYL_BADGE_ANIMATION_DISABLED
+        if let animation, !cylShouldReduceBadgeMotion() {
+            layer.add(animation, forKey: CYLBadgeViewKeys.customAnimationKey)
+        }
+        #endif
     }
 
     private func cylShouldReduceBadgeMotion() -> Bool {

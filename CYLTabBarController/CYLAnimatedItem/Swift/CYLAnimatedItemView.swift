@@ -3111,9 +3111,8 @@ open class CYLAnimatedItemView: UIControl, CYLAnimatedItemContent, CYLAnimatedIt
         anchor.cyl_showBadgeValue(value, animationType: animation)
         // [EN] The border is a property of the badge view, which exists only now. [CN] 边框是角标视图的属性，它到现在才存在。
         anchor.cylApplyBadgeAttributes(attributes)
-        if let custom = animationValue as? CAAnimation {
-            anchor.cyl_badge?.layer.add(custom, forKey: "cyl.badge.custom")
-        }
+        // [EN] Also with no custom animation: a reused item must stop the previous one. [CN] 没有自定义动画时也要调用：复用的 item 必须停止之前的动画。
+        anchor.cylSetCustomBadgeAnimation(animationValue as? CAAnimation)
         contentDidChange()
         setNeedsLayout()
         #endif

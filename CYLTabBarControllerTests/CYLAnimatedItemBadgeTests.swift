@@ -178,6 +178,29 @@ final class CYLAnimatedItemBadgeTests: XCTestCase {
         XCTAssertEqual(try XCTUnwrap(reused.cyl_badge).layer.cornerRadius, try XCTUnwrap(fresh.cyl_badge).layer.cornerRadius, accuracy: 0.01)
     }
 
+    /// [EN] AC5: every animated sample row hands its animation to the item, factory animations as objects. [CN] AC5：每个带动画的样例行都把动画交给 item，工厂动画以对象传递。
+    func testEveryAnimatedSampleCarriesItsAnimation() {
+        for row in 0..<18 {
+            let value = UITableViewCell.cylBadgeSampleItem(forRow: row).attributes[CYLBadgeAttributeKey.animation]
+            XCTAssertTrue(value is String || value is CAAnimation, "row \(row)")
+        }
+    }
+
+    /// [EN] A custom animation plays on the badge, and stops when a reused item no longer has one. [CN] 自定义动画在角标上播放；复用的 item 不再带它时停止。
+    func testACustomAnimationStopsOnAReusedItem() throws {
+        let item = CYLAnimatedItemView(frame: CGRect(x: 0, y: 0, width: 80, height: 60))
+        item.image = UIGraphicsImageRenderer(size: CGSize(width: 24, height: 24)).image { $0.fill(CGRect(x: 0, y: 0, width: 24, height: 24)) }
+        item.layoutIfNeeded()
+        item.badgeAttributes = [CYLBadgeAttributeKey.animation: CABasicAnimation(keyPath: "opacity")]
+        item.badgeValue = "3"
+        let badge = try XCTUnwrap(item.badgeAnchorView.cyl_badge)
+        #if !CYL_BADGE_ANIMATION_DISABLED
+        XCTAssertNotNil(badge.layer.animation(forKey: "cyl.badge.custom"))
+        #endif
+        item.badgeAttributes = [:]
+        XCTAssertNil(item.badgeAnchorView.cyl_badge?.layer.animation(forKey: "cyl.badge.custom"))
+    }
+
     /// [EN] AC11: a FlatDesign tab button keeps its badge at the top right corner in right-to-left. [CN] AC11：扁平样式 Tab 按钮在从右到左时角标仍位于右上角。
     func testRightToLeftKeepsAFlatDesignTabButtonBadgeAtTheTopRight() throws {
         let icon = UIGraphicsImageRenderer(size: CGSize(width: 24, height: 24)).image { _ in }
