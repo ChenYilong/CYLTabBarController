@@ -17,6 +17,12 @@ When code and `docs/` disagree, code wins, then `docs/`. Fix the wrong one in th
 
 Every rule has a tag. Each tag has a visible heading with its summary; the full text is in `docs/instructions/<tag>.md`, linked in the final table as `reference` (not required; do not read by default): open it only when a task touches the tag (a keyword of the tag appears in the task). Instruction files (this file, `instructions.md`, `docs/instructions.md`, `CLAUDE.md`) stay under 200 lines; what does not fit goes into the tag's file in `docs/instructions/`. Except for the final table, no other part of this file may contain links.
 
+## File access scope (tag: `file-scope`)
+
+- By default, read files only under the path of this Git repository: the project whose folder name the reply greeting carries (`<folder>` in the `reply-greeting` tag). Never go beyond this project.
+- Reading anything outside it needs the owner's authorization. Without that permission, reading files outside the repository is forbidden.
+- Full rule: at reference of this tag (not required; do not read by default).
+
 ## Task workflow and sessions (tag: `task-workflow`)
 
 - Before any task: list the other sessions (`ListAgents`), avoid duplicate work, tell them the files you change; `Mac*` sessions take iOS, `Win*` sessions the other platforms.
@@ -123,8 +129,8 @@ Every rule has a tag. Each tag has a visible heading with its summary; the full 
 
 ## Reply greeting (tag: `reply-greeting`)
 
-- Start every reply with `Hi, <OS>/<folder>:`, then answer. `<OS>` is the session's operating system; `<folder>` is the name of the session's working folder.
-- Example: a macOS session in `/Volumes/obsidian/chenyilong/chenyilong/CYLTabBarController` starts with `Hi, macOS/CYLTabBarController:`.
+- Start every reply with `Hi, <OS>/<folder>:`, then answer. `<OS>` is the session's operating system; `<folder>` is the folder name of the Git project the session works on (its repository root, which the session `cd`s into), never the directory the agent process was launched in.
+- Example: an agent launched in `/Volumes/obsidian/chenyilong/chenyilong` that works in its `CYLTabBarController` Git project starts with `Hi, macOS/CYLTabBarController:`; `Hi, macOS/chenyilong:` is wrong.
 - Full rule: at reference of this tag (not required; do not read by default).
 
 ## How this file is organized (tag: `instructions`)
@@ -138,6 +144,7 @@ Every rule has a tag. Each tag has a visible heading with its summary; the full 
 | Tag | Heading | Reference (not required; do not read by default) |
 |:---|:---|:---|
 | `behavioral` | Behavioral guidelines: read in full first | [reference](docs/instructions/behavioral.md) (not required; do not read by default) |
+| `file-scope` | File access scope | [reference](docs/instructions/file-scope.md) (not required; do not read by default) |
 | `task-workflow` | Task workflow and sessions | [reference](docs/instructions/task-workflow.md) (not required; do not read by default) |
 | `documentation` | Documentation and skills | [reference](docs/instructions/documentation.md) (not required; do not read by default) |
 | `code` | Code rules | [reference](docs/instructions/code.md) (not required; do not read by default) |

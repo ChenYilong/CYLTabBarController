@@ -832,6 +832,7 @@ docs/
 │   ├── docs-lookup.md
 │   ├── documentation.md
 │   ├── examples.md
+│   ├── file-scope.md
 │   ├── git.md
 │   ├── instructions.md
 │   ├── macos.md
