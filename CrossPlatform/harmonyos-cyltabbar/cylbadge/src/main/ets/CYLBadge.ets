@@ -151,7 +151,11 @@ export class CYLBadge {
    * [CN] 没有对应 CYLBadgeAnimationType 的 CAAnimation+CYLBadgeExtention 动画：'rotation'（每 2 秒绕 z 轴一圈）或 'flip'（绕 y 轴半圈）。优先于 animationType。
    */
   customAnimation?: string;
-  /** [EN] badgeRespectsReduceMotion: no animation while the system reduces motion. [CN] 系统减少动态效果时不播放动画。 */
+  /**
+   * [EN] badgeRespectsReduceMotion, kept for API parity and NOT applied: the HarmonyOS SDK used here has no public API that reads
+   *      the system's reduce-motion setting, so the animation still plays.
+   * [CN] badgeRespectsReduceMotion：为 API 一致性保留，当前不生效。所用 HarmonyOS SDK 没有读取系统“减弱动态效果”设置的公开 API，动画照常播放。
+   */
   respectsReduceMotion: boolean = false;
   /** [EN] Localized "new" / "NEW" (CYLLocalization). [CN] 本地化的 "new" / "NEW"。 */
   newText: string = 'new';
@@ -259,6 +263,9 @@ export class CYLBadge {
   }
 }
 
+/** [EN] The wait before a one-time animation starts, so its start value is drawn first (ms). [CN] 单次动画开始前的等待（毫秒），保证起始值先被绘制。 */
+const CYL_BADGE_FIRST_FRAME_DELAY: number = 50;
+
 /**
  * [EN] CYLBadgeView: draws a CYLBadge at the top-right corner of its parent (center 2 vp right of the corner, as iOS),
  *      moved by centerOffset; plays its animation type (CYLBadgeView.play of CYLBadge.kt).
@@ -363,28 +370,46 @@ export struct CYLBadgeView {
           () => { this.opacityValue = 0.1; });
         break;
       case CYLBadgeAnimationType.LeftRightOnce:
-        this.translateX = -10;
-        animateTo({ duration: 400, iterations: once }, () => { this.translateX = 0; });
+        this.cylPlayOnce(() => { this.translateX = -10; }, { duration: 400, iterations: once }, () => { this.translateX = 0; });
         break;
       case CYLBadgeAnimationType.RightLeftOnce:
-        this.translateX = 10;
-        animateTo({ duration: 400, iterations: once }, () => { this.translateX = 0; });
+        this.cylPlayOnce(() => { this.translateX = 10; }, { duration: 400, iterations: once }, () => { this.translateX = 0; });
         break;
       case CYLBadgeAnimationType.FadeInOnce:
-        this.opacityValue = 0;
-        animateTo({ duration: 400, iterations: once }, () => { this.opacityValue = 1; });
+        this.cylPlayOnce(() => { this.opacityValue = 0; }, { duration: 400, iterations: once }, () => { this.opacityValue = 1; });
         break;
       case CYLBadgeAnimationType.RollingOnce:
-        this.rotateX = 90;
-        animateTo({ duration: 400, iterations: once }, () => { this.rotateX = 0; });
+        this.cylPlayOnce(() => { this.rotateX = 90; }, { duration: 400, iterations: once }, () => { this.rotateX = 0; });
         break;
       case CYLBadgeAnimationType.ScaleOnce:
-        this.scaleValue = 0;
-        animateTo({ duration: 300, iterations: once, curve: curves.springMotion() }, () => { this.scaleValue = 1; });
+        this.cylPlayOnce(() => { this.scaleValue = 0; }, { duration: 300, iterations: once, curve: curves.springMotion() },
+          () => { this.scaleValue = 1; });
         break;
       default:
         break;
     }
+  }
+
+  /**
+   * [EN] A one-time animation, in two later steps: the start value is applied after the view's first frame, then animated to
+   *      the resting value. A value assigned while the view is still being attached is never drawn, so the animation had
+   *      nothing to move from: RollingOnce and ScaleOnce did not play (the other "once" types share this path). A newer badge value in between plays its own animation.
+   * [CN] 单次动画分两步延后执行：首帧之后应用起始值，再动画到静止值。视图挂载过程中赋的值不会被绘制，动画没有可见的起点，
+   *      实测 RollingOnce 与 ScaleOnce 不播放（其他 "once" 类型走同一路径）。期间角标值变化时改由新值播放自己的动画。
+   */
+  private cylPlayOnce(start: () => void, params: AnimateParam, end: () => void): void {
+    const generation = this.badge.generation;
+    setTimeout(() => {
+      if (this.playedGeneration !== generation) {
+        return;
+      }
+      this.getUIContext().animateTo({ duration: 0 }, start);
+      setTimeout(() => {
+        if (this.playedGeneration === generation) {
+          this.getUIContext().animateTo(params, end);
+        }
+      }, CYL_BADGE_FIRST_FRAME_DELAY);
+    }, CYL_BADGE_FIRST_FRAME_DELAY);
   }
 
   /** [EN] The badge's height: a dot's diameter, or a text badge's height. [CN] 角标高度：红点直径或文字角标高度。 */
@@ -459,6 +484,17 @@ export struct CYLBadgeView {
     }
   }
 
+  /** [EN] The rotation of the badge's animation, around its one axis. [CN] 角标动画的旋转（单一轴）。 */
+  private cylRotation(): RotateOptions {
+    if (this.badge.customAnimation === 'flip') {
+      return { x: 0, y: 1, z: 0, angle: this.rotateY };
+    }
+    if (this.badge.customAnimation !== 'rotation' && this.badge.animationType === CYLBadgeAnimationType.RollingOnce) {
+      return { x: 1, y: 0, z: 0, angle: this.rotateX };
+    }
+    return { x: 0, y: 0, z: 1, angle: this.rotateZ };
+  }
+
   build() {
     if (this.badge.value !== null) {
       Stack() {
@@ -498,9 +534,9 @@ export struct CYLBadgeView {
       .scale({ x: this.scaleValue, y: this.scaleValue })
       .translate({ x: this.translateX, y: this.translateY })
       .opacity(this.opacityValue)
-      .rotate({ x: 1, y: 0, z: 0, angle: this.rotateX })
-      .rotate({ x: 0, y: this.rotateY !== 0 ? 1 : 0, z: this.rotateZ !== 0 ? 1 : 0,
-        angle: this.rotateY !== 0 ? this.rotateY : this.rotateZ })
+      // [EN] One rotate only: a second .rotate() replaces the first, so RollingOnce (the x axis) never showed.
+      // [CN] 只能有一个 rotate：第二个 .rotate() 会替换第一个，RollingOnce（x 轴）因此从未生效。
+      .rotate(this.cylRotation())
       // [EN] Read as part of its host (badgeAccessibilityText), not on its own. [CN] 作为宿主的一部分读出，不单独读出。
       .accessibilityLevel('no-hide-descendants')
       // [EN] An overlay: never takes a touch, and is drawn above its siblings, also while an animation takes it past the host's
