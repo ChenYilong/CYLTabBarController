@@ -13,6 +13,7 @@
 
 | 中文 | English |
 |:---|:---|
+| [Agent rules: task log \| Agent 规则任务记录](Agent-Rules-Tasks.md) | [Agent rules: task log \| Agent 规则任务记录](Agent-Rules-Tasks.md) |
 | [AI 工具的 Skill：快速基于本库创建项目](Agent-Skills.md) | [Skills for AI tools: start a project on this library quickly](Agent-Skills.md) |
 | [Android API 对照表](Android-API-Map.md) | [The Android API map](Android-API-Map.md) |
 | [Android 演示迁移](Android-Demo-Migration.md) | [Android demo migration](Android-Demo-Migration.md) |
@@ -121,6 +122,7 @@
 
 ```text
 docs/
+├── Agent-Rules-Tasks.md
 ├── Agent-Skills.md
 ├── Android-API-Map.md
 ├── Android-Demo-Migration.md

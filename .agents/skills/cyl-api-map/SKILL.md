@@ -128,6 +128,7 @@ Read the document for the feature before using its API. The public API is in the
 | CI and releases | [Mac-CI-CD](../../../docs/Mac-CI-CD.md) |
 | Bilingual documents | [Bilingual-Documentation](../../../docs/Bilingual-Documentation.md) |
 | Agent skills in this repository | [Agent-Skills](../../../docs/Agent-Skills.md) |
+| Tasks that changed the agent rules (reply greeting, file access scope) | [Agent-Rules-Tasks](../../../docs/Agent-Rules-Tasks.md) |
 | Documentation folder rules | [instructions](../../../docs/instructions.md) |
 | Commit readiness and pre-commit TODO tracking | [Commit-Readiness-2026-11-09](../../../docs/commit-readiness-2026-11-09.md) |
 

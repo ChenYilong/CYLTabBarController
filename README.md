@@ -163,6 +163,7 @@ Analyst.ai [App Store Link](https://itunes.apple.com/us/app/analyst-ai/id1345754
 | 中文 | English |
 |:---|:---|
 | [文档导航（全部文档与目录结构）](docs/README.md) | [Documentation index (all documents and folder layout)](docs/README.md) |
+| [Agent rules: task log \| Agent 规则任务记录](docs/Agent-Rules-Tasks.md) | [Agent rules: task log \| Agent 规则任务记录](docs/Agent-Rules-Tasks.md) |
 | [AI 工具的 Skill：快速基于本库创建项目](docs/Agent-Skills.md) | [Skills for AI tools: start a project on this library quickly](docs/Agent-Skills.md) |
 | [Android API 对照表](docs/Android-API-Map.md) | [The Android API map](docs/Android-API-Map.md) |
 | [Android 演示迁移](docs/Android-Demo-Migration.md) | [Android demo migration](docs/Android-Demo-Migration.md) |
