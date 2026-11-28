@@ -355,6 +355,7 @@ docs/
 │   ├── gif-tint-or-original-colors.png
 │   ├── glass-shared-edge-android-harmonyos.png
 │   ├── harmonyos-android-taglist-fold-tag-pin-9a4c1908.png
+│   ├── harmonyos-animated-item-badge-ac13.png
 │   ├── harmonyos-animated-item-badge-animated-icon.png
 │   ├── harmonyos-animated-item-badge-tags-auto-tint.png
 │   ├── harmonyos-animated-item-badge-tags-before-after.png
