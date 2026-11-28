@@ -195,7 +195,7 @@ function cylAnimatedItemFontWeight(weight) {
  */
 function cylAnimatedItemSpacingStyle(p) {
   if (Number(p.titleSpacing) >= 0 && p.titleSpacing !== null && p.titleSpacing !== undefined && p.titleSpacing !== '') {
-    const property = p.axis === 'vertical' ? 'margin-top' : 'margin-left'
+    const property = p.axis === 'vertical' ? 'margin-top' : 'margin-inline-start' // logical: mirrored right to left
     return `${property}: ${Number(p.titleSpacing)}px;`
   }
   return ''
@@ -830,7 +830,9 @@ function cylAnimatedItemModel(input) {
     showsIcon: !!(fallbackImage || usesEngine || gifShows),
     iconStyle: `width: ${iconWidth}px; height: ${iconHeight}px;` + (badgeReserve ? ` margin: ${badgeReserve}px;` : ''),
     badgeShows: badge.showsBadge,
-    badgeAnchorStyle: `transform: translate(calc(50% + ${badge.offset.x}px), calc(-50% + ${badge.offset.y}px));`,
+    // [EN] The anchor is a point on the icon's top trailing corner and centres the badge on itself, so right to left needs no other sign;
+    //      `centerOffset` x runs towards the trailing side. [CN] 锚点是图标后缘上角的一个点，角标以它为中心，因此从右到左无需改变符号；`centerOffset` 的 x 指向后缘一侧。
+    badgeAnchorStyle: `margin-inline-start: ${badge.offset.x}px; margin-top: ${badge.offset.y}px;`,
     // [EN] `itemDisabledAnimationAlpha` (0...1; -1 = not set = 1): the alpha of the animation (engine, GIF) while disabled. [CN] `itemDisabledAnimationAlpha`（0...1；-1 为未设置，即 1）：禁用时动画（引擎、GIF）的透明度。
     animationStyle: cylAnimatedItemDisabledAnimationStyle(p),
     // [EN] A tint applies to the static image only; an animation keeps its own colors. [CN] 着色只作用于静态图片。

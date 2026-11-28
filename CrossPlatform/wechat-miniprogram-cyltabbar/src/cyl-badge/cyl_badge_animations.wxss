@@ -49,6 +49,43 @@
   30% { transform: translateY(-4px); }
 }
 
+/* [EN] The play-once entrances, with the iOS durations (cylBadgeOnce… of CAAnimation). [CN] 只播放一次的入场动画，时长与 iOS 相同。 */
+.cyl-badge-leftRightOnce {
+  animation: cyl-badge-left-right-once 0.5s ease-in-out 1;
+}
+
+.cyl-badge-rightLeftOnce {
+  animation: cyl-badge-right-left-once 0.5s ease-in-out 1;
+}
+
+.cyl-badge-fadeInOnce {
+  animation: cyl-badge-fade-in-once 1.5s ease-in-out 1;
+}
+
+.cyl-badge-rollingOnce {
+  animation: cyl-badge-rolling-once 0.5s ease-in-out 1;
+}
+
+@keyframes cyl-badge-left-right-once {
+  from { transform: translateX(-10px); }
+  to { transform: translateX(0); }
+}
+
+@keyframes cyl-badge-right-left-once {
+  from { transform: translateX(10px); }
+  to { transform: translateX(0); }
+}
+
+@keyframes cyl-badge-fade-in-once {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes cyl-badge-rolling-once {
+  from { transform: rotateX(90deg); }
+  to { transform: rotateX(0deg); }
+}
+
 @keyframes cyl-badge-scale-once {
   0%, 100% { transform: scale(1); }
   50% { transform: scale(1.4); }

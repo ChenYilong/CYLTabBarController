@@ -230,7 +230,7 @@ function cylItemModel(p) {
     showsBadge,
     badgeIsDot: badgeValue === '•' || (badgeValue === '' && Boolean(badgeSize)),
     badgeText: badgeValue === '•' ? '' : badgeValue,
-    badgeClass: /^(breathe|scale|shake|bounce|scaleOnce)$/.test(String(p.badgeAnimation || ''))
+    badgeClass: /^(breathe|scale|shake|bounce|scaleOnce|leftRightOnce|rightLeftOnce|fadeInOnce|rollingOnce)$/.test(String(p.badgeAnimation || ''))
       ? cylBadgeAnimationClass(p.badgeAnimation) : '',
     badgeStyle: cylBadgeStyle(p, appearance, { inset: badgeInset, offset: badgeOffset, size: badgeSize, attributes: badgeAttributes }),
     badgeHostStyle: cylBadgeStyleParts(p, appearance, { inset: badgeInset, offset: badgeOffset, size: badgeSize, attributes: badgeAttributes }).host,

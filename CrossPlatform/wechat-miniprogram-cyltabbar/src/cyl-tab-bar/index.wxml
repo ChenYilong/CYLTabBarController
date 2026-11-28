@@ -24,8 +24,7 @@
         <image wx:if="{{item.backgroundImage}}" class="cyl-plus-background" src="{{item.backgroundImage}}" mode="aspectFit" aria-hidden="true" />
         <view class="cyl-plus-image-box">
           <image wx:if="{{item.image}}" class="cyl-plus-image" src="{{item.image}}" style="{{item.imageStyle}}" mode="aspectFit" aria-hidden="true" />
-          <text wx:if="{{item.badge && !item.badge.isDot}}" class="cyl-plus-badge {{item.badge.className}}" style="{{item.badge.style}}" aria-hidden="true">{{item.badge.text}}</text>
-          <view wx:if="{{item.badge && item.badge.isDot}}" class="cyl-plus-badge-dot {{item.badge.className}}" style="{{item.badge.style}}" aria-hidden="true"></view>
+          <cyl-badge wx:if="{{item.badge}}" class="{{item.badge.isDot ? 'cyl-plus-badge-dot' : 'cyl-plus-badge'}}" variant="plus" dot="{{item.badge.isDot}}" value-text="{{item.badge.text}}" style-text="{{item.badge.style}}" class-text="{{item.badge.className}}" aria-hidden="true" />
         </view>
         <text wx:if="{{item.title}}" class="cyl-title" style="{{item.titleStyle}}" aria-hidden="true">{{item.title}}</text>
       </view>

@@ -49,10 +49,18 @@
 .cyl-animated-item-badge-anchor {
   position: absolute;
   top: 0;
-  right: 0;
+  inset-inline-end: 0;
+  width: 0;
+  height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   z-index: 2;
   pointer-events: none;
   overflow: visible;
+}
+.cyl-animated-item-badge {
+  flex: none;
 }
 .cyl-animated-item-image,
 .cyl-animated-item-animation {
@@ -72,7 +80,7 @@
   visibility: hidden;
 }
 .cyl-animated-item-horizontal .cyl-animated-item-title {
-  margin-left: 4px;
+  margin-inline-start: 4px;
 }
 .cyl-animated-item-vertical .cyl-animated-item-title {
   margin-top: 2px;

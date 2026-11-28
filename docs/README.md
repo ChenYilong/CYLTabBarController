@@ -718,6 +718,7 @@ docs/
 │   ├── update-tab-plus-page-navigation-title-changed.png
 │   ├── update-tab-plus-page-navigation-title.png
 │   ├── wechat-devtools-demo-taglist-0e5a788b.png
+│   ├── wechat-miniprogram-animated-item-badge-ac.png
 │   ├── wechat-miniprogram-animated-item-stack-axis-tint.png
 │   ├── wechat-miniprogram-animated-item-stack.png
 │   ├── wechat-miniprogram-animated-item-still-image-after-end-devtools-sdk3.17.6.png
@@ -788,6 +789,8 @@ docs/
 │   ├── wechat-miniprogram-api-49-home-table-top.png
 │   ├── wechat-miniprogram-api-50-milestone-regular.png
 │   ├── wechat-miniprogram-api-50-milestone-skeuomorphic.png
+│   ├── wechat-miniprogram-badge-extraction-p1-6.png
+│   ├── wechat-miniprogram-badge-once-animations.png
 │   ├── wechat-miniprogram-badges.png
 │   ├── wechat-miniprogram-cell-taps-devtools-sdk3.17.6-e00babf.png
 │   ├── wechat-miniprogram-christmas-glass.png

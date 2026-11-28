@@ -4,7 +4,7 @@
 // [CN] cyl-badge 模型及其在 cyl-animated-item 中的使用：iOS 的取值语义、唯一的属性解析函数、无障碍文字。
 const test = require('node:test')
 const assert = require('node:assert/strict')
-const { cylBadgeAnimationName, cylBadgeParseAttributes, cylBadgeText, cylBadgeViewModel } = require('../src/cyl-badge/cyl_badge_model')
+const { CYL_BADGE_ANIMATION_NAMES, cylBadgeAnimationName, cylBadgeParseAttributes, cylBadgeText, cylBadgeViewModel } = require('../src/cyl-badge/cyl_badge_model')
 const { cylAnimatedItemModel: model } = require('../src/cyl-animated-item/cyl_animated_item_model')
 
 test('value: null none, empty string a dot, numbers above the maximum show 99+, zero and below show nothing', () => {
@@ -52,8 +52,23 @@ test('view model: a dot, a text, the animation class, the debug switch, Reduce M
   assert.equal(cylBadgeViewModel(7, { animation: 'scale' }, { reduceMotion: true }).className, '')
   assert.equal(cylBadgeViewModel(7, { animation: 'scale', respectsReduceMotion: false }, { reduceMotion: true }).className, 'cyl-badge-scale')
   assert.equal(cylBadgeViewModel(null, {}).showsBadge, false)
-  // an animation without a CSS class (leftRightOnce, rollingOnce...) draws the badge without animating
-  assert.equal(cylBadgeViewModel(7, { animation: 'rollingOnce' }).className, '')
+  assert.equal(cylBadgeViewModel(7, { animation: 'none' }).className, '')
+  // every other animation name has its class and keyframes in cyl_badge_animations.wxss
+  const wxss = require('node:fs').readFileSync(require('node:path').join(__dirname, '../src/cyl-badge/cyl_badge_animations.wxss'), 'utf8')
+  for (const name of CYL_BADGE_ANIMATION_NAMES.slice(1)) {
+    assert.equal(cylBadgeViewModel(7, { animation: name }).className, `cyl-badge-${name}`)
+    assert.ok(wxss.includes(`.cyl-badge-${name} {`), name)
+  }
+})
+
+test('AC6: the badge stays, in the same place, before, during and after an animated icon plays', () => {
+  const states = [{}, { animationLoaded: true }, { animationLoaded: true, gifPlaying: true }, { animationLoaded: true, animationEnded: true }, { animationFailed: true }]
+  const models = states.map((state) => model({ title: 'A', image: 'a.png', animationUrl: '/icons/home.json', badgeValue: '3', ...state }))
+  for (const m of models) {
+    assert.equal(m.badgeShows, true)
+    assert.equal(m.badgeAnchorStyle, models[0].badgeAnchorStyle)
+    assert.equal(m.iconStyle, models[0].iconStyle)
+  }
 })
 
 test('the item: no badge by default; the badge never changes the icon box; reservesBadgeSpace reserves the overhang; the label carries the badge', () => {
@@ -64,7 +79,7 @@ test('the item: no badge by default; the badge never changes the icon box; reser
   assert.equal(badged.badgeShows, true)
   assert.equal(badged.iconStyle, plain.iconStyle, 'not measured')
   assert.equal(badged.ariaLabel, 'Inbox, 3')
-  assert.match(badged.badgeAnchorStyle, /calc\(50% \+ 2px\), calc\(-50% \+ -1px\)/)
+  assert.match(badged.badgeAnchorStyle, /^margin-inline-start: 2px; margin-top: -1px;$/)
   const reserved = model({ title: 'Inbox', image: 'a.png', badgeValue: '3', reservesBadgeSpace: true, badgeAttributes: { radius: 6 } })
   assert.match(reserved.iconStyle, /margin: 6px;/)
   const described = model({ title: 'Inbox', image: 'a.png', badgeValue: '3', badgeAccessibilityLabel: '3 new items' })

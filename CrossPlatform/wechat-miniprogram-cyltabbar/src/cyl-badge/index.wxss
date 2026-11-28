@@ -2,8 +2,11 @@
 
 /* [EN] Defaults of the iOS appearance: red, white text, a 8 px dot. [CN] iOS 外观的默认值：红色、白字、8 px 红点。 */
 .cyl-badge-text {
-  display: inline-block;
+  /* [EN] block, not inline-block: in a line box the badge sat about 5 px low (found by the P1-6 pixel comparison). [CN] 使用 block 而非 inline-block：在行框中角标会下移约 5 px（由 P1-6 像素比较发现）。 */
+  display: block;
   box-sizing: border-box;
+  /* [EN] "99+" keeps its order right to left. [CN] 从右到左时 "99+" 保持顺序。 */
+  direction: ltr;
   min-width: 16px;
   height: 16px;
   padding: 0 4px;
@@ -33,5 +36,20 @@
   width: 9px;
   height: 9px;
   padding: 0 !important;
+  border-radius: 5px;
+}
+
+/* [EN] The plus button's badge, the values it always had (`.cyl-plus-badge` and `.cyl-plus-badge-dot` of cyl-tab-bar, minus the position, which the tab bar keeps). [CN] PlusButton 的角标，保持它一直使用的数值（cyl-tab-bar 的 `.cyl-plus-badge` 与 `.cyl-plus-badge-dot`，不含位置，位置仍由 TabBar 决定）。 */
+.cyl-badge-plus {
+  display: block;
+  min-width: 18px;
+  height: 18px;
+  padding: 1px 6px;
+  border-radius: 9px;
+  line-height: 16px;
+}
+.cyl-badge-dot-plus {
+  width: 9px;
+  height: 9px;
   border-radius: 5px;
 }

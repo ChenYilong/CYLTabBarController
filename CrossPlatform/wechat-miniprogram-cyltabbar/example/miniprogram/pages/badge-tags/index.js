@@ -27,6 +27,7 @@ Page({
     image: cylImage('light'),
     capsule: CAPSULE,
     shows: true,
+    rtl: false,
     tags: SAMPLES.map(([value, animation, reduce], index) => ({
       id: `cyl-badge-tag-${index + 1}`,
       title: `${index + 1}. ${animation}${reduce ? ', Reduce Motion' : ''}`,
@@ -35,10 +36,11 @@ Page({
     })),
   },
   // [EN] The mini program tints no static image by itself, so the dark theme takes the dark skin's icon. [CN] 小程序不会自动着色静态图片，因此深色主题使用深色皮肤的图标。
-  onLoad() {
+  // [EN] `?rtl=1` or an Arabic, Hebrew or Persian system language shows the page right to left. [CN] `?rtl=1` 或系统语言为阿拉伯语、希伯来语、波斯语时页面从右到左。
+  onLoad(options) {
     if (typeof wx === 'undefined') return;
     const info = wx.getAppBaseInfo ? wx.getAppBaseInfo() : wx.getSystemInfoSync();
-    this.setData({ image: cylImage(info.theme) });
+    this.setData({ image: cylImage(info.theme), rtl: (options && options.rtl === '1') || /^(ar|he|fa)/.test(info.language || '') });
     this.cylThemeListener = ({ theme }) => this.setData({ image: cylImage(theme) });
     if (wx.onThemeChange) wx.onThemeChange(this.cylThemeListener);
   },

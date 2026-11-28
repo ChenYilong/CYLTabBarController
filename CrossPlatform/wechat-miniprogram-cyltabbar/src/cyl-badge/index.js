@@ -26,7 +26,8 @@ Component({
   data: { m: { showsBadge: false, isDot: false, text: '', className: '', style: '' } },
   observers: {
     'value, attributes, reduceMotion, variant, valueText, dot, styleText, classText': function (value, attributes, reduceMotion, variant, valueText, dot, styleText, classText) {
-      if (variant === 'tab') {
+      // [EN] "plus" is the same for the tab bar's plus button, with its sizes. [CN] "plus" 同理，用于 TabBar 的 PlusButton，使用其尺寸。
+      if (variant === 'tab' || variant === 'plus') {
         // [EN] The item computed everything: show it as it is. [CN] item 已经算好全部内容：原样显示。
         this.setData({ m: { showsBadge: true, isDot: dot, text: valueText, className: classText, style: styleText, variant } });
         return;

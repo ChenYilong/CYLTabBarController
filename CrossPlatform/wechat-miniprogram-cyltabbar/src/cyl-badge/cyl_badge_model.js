@@ -13,7 +13,7 @@ const { cylBadgeAnimationClass } = require('./cyl_badge_debug');
 
 const CYL_BADGE_ANIMATION_NAMES = ['none', 'scale', 'shake', 'bounce', 'breathe', 'leftRightOnce', 'rightLeftOnce', 'fadeInOnce', 'rollingOnce', 'scaleOnce'];
 // [EN] The animations with a CSS class in `cyl_badge_animations.wxss`. [CN] 在 `cyl_badge_animations.wxss` 中有 CSS 类的动画。
-const CYL_BADGE_CSS_ANIMATIONS = ['scale', 'shake', 'bounce', 'breathe', 'scaleOnce'];
+const CYL_BADGE_CSS_ANIMATIONS = CYL_BADGE_ANIMATION_NAMES.filter((name) => name !== 'none');
 
 /** [EN] The keys, the same strings as iOS. [CN] 键，与 iOS 相同的字符串。 */
 const CYLBadgeAttributeKey = {
