@@ -144,6 +144,40 @@ final class CYLAnimatedItemBadgeTests: XCTestCase {
         XCTAssertEqual(try XCTUnwrap(plain.cyl_badge).center.x, 40 + 2, accuracy: 0.5)
     }
 
+    /// [EN] A reused item: attributes that are gone leave nothing behind (colour, radius, border, offset). [CN] 复用的 item：消失的属性不留任何痕迹（颜色、半径、边框、偏移）。
+    func testRemovedBadgeAttributesGoBackToTheDefaults() throws {
+        let fresh = makeItem()
+        fresh.badgeValue = "3"
+        fresh.layoutIfNeeded()
+        let expected = try XCTUnwrap(fresh.badgeAnchorView.cyl_badge)
+        let reused = makeItem()
+        reused.badgeAttributes = [CYLBadgeAttributeKey.color: "#800080", CYLBadgeAttributeKey.radius: 3, CYLBadgeAttributeKey.borderWidth: 2,
+                                  CYLBadgeAttributeKey.centerOffset: "{4, -2}"]
+        reused.badgeValue = "3"
+        reused.layoutIfNeeded()
+        reused.badgeAttributes = [:]
+        reused.layoutIfNeeded()
+        let badge = try XCTUnwrap(reused.badgeAnchorView.cyl_badge)
+        XCTAssertFalse(badge.isHidden)
+        XCTAssertEqual(badge.backgroundColor, expected.backgroundColor)
+        XCTAssertEqual(badge.layer.cornerRadius, expected.layer.cornerRadius)
+        XCTAssertEqual(badge.layer.borderWidth, expected.layer.borderWidth)
+        XCTAssertEqual(try badgeFrame(of: reused), try badgeFrame(of: fresh))
+        XCTAssertEqual(reused.badgeAnchorView.subviews.count, fresh.badgeAnchorView.subviews.count)
+    }
+
+    /// [EN] A view that showed "new" shows a round number badge next, as a view that never showed "new". [CN] 显示过 "new" 的视图再显示数字时为圆形角标，与从未显示过 "new" 的视图相同。
+    func testANumberAfterNewIsRoundAgain() throws {
+        let fresh = UIView(frame: CGRect(x: 0, y: 0, width: 40, height: 40))
+        fresh.cyl_showBadgeValue("3", animationType: .none)
+        let reused = UIView(frame: CGRect(x: 0, y: 0, width: 40, height: 40))
+        reused.cyl_showBadgeValue("new", animationType: .none)
+        let new = try XCTUnwrap(reused.cyl_badge)
+        XCTAssertEqual(new.layer.cornerRadius, new.bounds.height / 3, accuracy: 0.5)
+        reused.cyl_showBadgeValue("3", animationType: .none)
+        XCTAssertEqual(try XCTUnwrap(reused.cyl_badge).layer.cornerRadius, try XCTUnwrap(fresh.cyl_badge).layer.cornerRadius, accuracy: 0.01)
+    }
+
     /// [EN] AC11: a FlatDesign tab button keeps its badge at the top right corner in right-to-left. [CN] AC11：扁平样式 Tab 按钮在从右到左时角标仍位于右上角。
     func testRightToLeftKeepsAFlatDesignTabButtonBadgeAtTheTopRight() throws {
         let icon = UIGraphicsImageRenderer(size: CGSize(width: 24, height: 24)).image { _ in }

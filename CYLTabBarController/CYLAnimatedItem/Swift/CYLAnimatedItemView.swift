@@ -3004,7 +3004,12 @@ open class CYLAnimatedItemView: UIControl, CYLAnimatedItemContent, CYLAnimatedIt
      [EN] Badge style, keys `CYLBadgeAttributeKey`. nil: CYLBadge's defaults (`CYLBadgeAppearance`).
      [CN] 角标样式，键为 `CYLBadgeAttributeKey`。nil：CYLBadge 的默认值（`CYLBadgeAppearance`）。
      */
-    @objc public dynamic var badgeAttributes: [String: Any]? { didSet { updateBadge() } }
+    @objc public dynamic var badgeAttributes: [String: Any]? {
+        didSet {
+            cylResetRemovedBadgeAttributes(oldValue)
+            updateBadge()
+        }
+    }
 
     /**
      [EN] NO (default): the badge is not measured. YES: measuring reserves its overhang on both sides (D6).
@@ -3081,6 +3086,14 @@ open class CYLAnimatedItemView: UIControl, CYLAnimatedItemContent, CYLAnimatedIt
         anchor.frame = glyphFrame
         anchor.isHidden = cylIsDivider || isIconHidden || !cylShowsIcon
         bringSubviewToFront(anchor)
+    }
+
+    /// [EN] A key that is gone from `badgeAttributes` goes back to its default (a reused item must not keep another badge's style). [CN] 从 `badgeAttributes` 中消失的键恢复默认值（复用的 item 不能保留另一个角标的样式）。
+    private func cylResetRemovedBadgeAttributes(_ oldValue: [String: Any]?) {
+        #if canImport(CYLBadge)
+        let removed = (oldValue ?? [:]).keys.filter { badgeAttributes?[$0] == nil }
+        if !removed.isEmpty { storedBadgeAnchor?.cylResetBadgeAttributes(removed) }
+        #endif
     }
 
     private func updateBadge() {

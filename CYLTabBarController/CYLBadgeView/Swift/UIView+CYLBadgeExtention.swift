@@ -693,9 +693,6 @@ extension UIView {
         }
         // [EN] "new" / "NEW" are tokens; show them in the app's language. [CN] "new" / "NEW" 是标记，按 App 的语言显示。
         let localized = cylLocalizedString(value)
-        let size = (localized as NSString).size(withAttributes: [.font: cyl_badgeFont as UIFont])
-        let labelHeight = ceil(size.height) + cyl_badgeMargin
-        cyl_badgeCornerRadius = labelHeight / 3
         cylShowTextBadge(localized)
     }
 
@@ -859,6 +856,30 @@ extension UIView {
     }
 
     /**
+     * [EN] Gives the badge settings of `names` (`CYLBadgeAttributeKey` strings) their defaults back and removes the badge view, so
+     *      the next show makes it anew. For a host whose attribute dictionary no longer has those keys (a reused view).
+     * [CN] 将 `names`（`CYLBadgeAttributeKey` 字符串）对应的角标设置恢复默认值，并移除角标视图，下次显示时重新创建。用于属性字典中
+     *      不再包含这些键的宿主（例如复用的视图）。
+     */
+    @objc(cyl_resetBadgeAttributes:)
+    public func cylResetBadgeAttributes(_ names: [String]) {
+        let storage = [
+            CYLBadgeAttributeKey.color: CYLBadgeViewKeys.backgroundColor, CYLBadgeAttributeKey.textColor: CYLBadgeViewKeys.textColor,
+            CYLBadgeAttributeKey.font: CYLBadgeViewKeys.font, CYLBadgeAttributeKey.radius: CYLBadgeViewKeys.radius,
+            CYLBadgeAttributeKey.centerOffset: CYLBadgeViewKeys.centerOffset, CYLBadgeAttributeKey.maximumNumber: CYLBadgeViewKeys.maximumBadgeNumber,
+            CYLBadgeAttributeKey.respectsReduceMotion: CYLBadgeViewKeys.respectsReduceMotion,
+        ]
+        for name in names {
+            if let key = storage[name] {
+                objc_setAssociatedObject(self, key, nil, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
+            }
+        }
+        cyl_clearBadge()
+        cyl_badge?.removeFromSuperview()
+        cyl_badge = nil
+    }
+
+    /**
      * [EN] Centers the badge on the host's top-right corner (plus `cyl_badgeCenterOffset`) and keeps it there: the flexible
      *      left and bottom margins move it with the right edge when the host is resized later. `bounds`, not `frame`: a
      *      transform on the host (e.g. a tab image animation) must not move the badge.
@@ -889,12 +910,15 @@ extension UIView {
      */
     private func cylTextBadgeCornerRadius() -> CGFloat {
         let size = cyl_badge?.bounds.size ?? .zero
+        // [EN] "new" has small corners of its own. Decided from the text each time, never stored on the host: a host that shows a number
+        //      next gets the capsule back. [CN] "new" 使用自己的小圆角。每次按文字判断，不写到宿主上：宿主随后显示数字时恢复胶囊形。
+        let isNew = ["new", "NEW"].contains { cylLocalizedString($0) == cyl_badge?.text }
         let maximumRadius = max(0, min(size.width, size.height) / 2)
         let customRadius = cyl_badgeCornerRadius
         if customRadius > 0 && customRadius.isFinite {
             return min(customRadius, maximumRadius)
         }
-        return max(0, size.height / 2)
+        return max(0, isNew ? size.height / 3 : size.height / 2)
     }
 
     // MARK: Border, environment, refresh
