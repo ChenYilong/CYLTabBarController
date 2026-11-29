@@ -115,6 +115,16 @@ export default function cylAnimatedItemFlatContrastTest() {
       expect(CYLAnimatedItemColorResolver.resolvedTitleColor(input)).assertEqual(MID_GREY);
     });
 
+    it('a lifted colour meets the floor after rounding to bytes (no slack)', 0, () => {
+      const teals: string[] = ['#FF004D4D', '#FF005A5A', '#FF003C3C', '#FF1A3A5C', '#FF5C1A1A', '#FF2E2E00'];
+      for (const teal of teals) {
+        const icon: ResourceColor = CYLAnimatedItemContrast.adaptedForContrastState(teal, CYLAnimatedItemContrastKindIcon, false, true, undefined, undefined, DARK_FILL);
+        expect(contrastOn(icon, DARK_FILL) >= ICON).assertTrue();
+        const title: ResourceColor = CYLAnimatedItemContrast.adaptedForContrastState(teal, CYLAnimatedItemContrastKindText, false, true, undefined, undefined, DARK_FILL);
+        expect(contrastOn(title, DARK_FILL) >= TEXT).assertTrue();
+      }
+    });
+
     it('glass keeps the glass reference (the flat fill is ignored)', 0, () => {
       const glass: ResourceColor = CYLAnimatedItemContrast.adaptedForContrastState(GREY, CYLAnimatedItemContrastKindText, true, true, undefined, undefined, WHITE_FILL);
       expect(glass).assertEqual(CYLAnimatedItemContrast.adaptedOnGlassState(GREY, CYLAnimatedItemContrastKindText, true, true, undefined, undefined));
