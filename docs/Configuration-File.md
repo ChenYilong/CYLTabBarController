@@ -39,6 +39,12 @@
 | &nbsp;&nbsp;&nbsp;&nbsp;↳ [错误码](#cn错误码) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Error codes](#enerror-codes) |
 | [边界情况与评分](#cn边界情况与评分) | [Edge cases and score](#enedge-cases-and-score) |
 | [Firebase Remote Config（TODO）](#cnfirebase-remote-configtodo) | [Firebase Remote Config (TODO)](#enfirebase-remote-config-todo) |
+| [远程配置：缺失的键、角标支持、评分与下一步（2026-11-30）](#cn远程配置缺失的键角标支持评分与下一步2026-11-30) | [Remote configuration: missing keys, badge support, score and next steps (2026-11-30)](#enremote-configuration-missing-keys-badge-support-score-and-next-steps-2026-11-30) |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ [结论](#cn结论) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Findings](#enfindings) |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ [缺失的键](#cn缺失的键) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Missing keys](#enmissing-keys) |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ [初始化时指定角标（拟定，未实现）](#cn初始化时指定角标拟定未实现) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Setting badges at initialization (proposed, not built)](#ensetting-badges-at-initialization-proposed-not-built) |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ [评分标准](#cn评分标准) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Scoring rubric](#enscoring-rubric) |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ [下一步步骤](#cn下一步步骤) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Next steps](#ennext-steps) |
 | [限制](#cn限制) | [Limits](#enlimits) |
 | [测试与截图](#cn测试与截图) | [Testing and screenshots](#entesting-and-screenshots) |
 
@@ -613,6 +619,137 @@ Our file and Remote Config, one to one (2026-11-20). Every row is what the code 
 | Parameters that are not `CYL…` | The app's other parameters | Ignored, so one template serves the app and the tab bar. |
 | A whole configuration file in one parameter | A JSON parameter | `CYLTabBarConfiguration`; the flat parameters replace its keys. |
 | Another service's shape | Not applicable | Its own `CYLRemoteConfigMapper` maps it onto our keys. |
+
+## [CN]远程配置：缺失的键、角标支持、评分与下一步（2026-11-30）
+## [EN]Remote configuration: missing keys, badge support, score and next steps (2026-11-30)
+
+| 中文 | English |
+|:---|:---|
+| 需求原话（2026-11-30，原文照录）："合并当前分支到https://github.com/ChenYilong/CYLTabBarController/pull/813 所在分支，并切换到 https://github.com/ChenYilong/CYLTabBarController/pull/813所在分支，请advisor 更新远程配置文件功能文档 如果没有就新建文档，给出评分标准，并给出详细下一步步骤，至少10个步骤。并指出目前存在的参数缺少哪些配置文件缺失的对应key重点关注新增的key以及cylbadge新的api的适配情况，配置文件应支持初始化时指定tabbaritem的badge值z"。其余内容按本节约定使用英文（见右列）。 | The owner's words (2026-11-30, quoted as written, left column). In English: merge the current branch into the branch of pull request 813 and switch to it; with the advisor, update the remote configuration document (or create one), give a scoring rubric and at least 10 detailed next steps; say which parameters have no matching configuration key, above all the new keys and the new `CYLBadge` API; **a configuration file must be able to set the badge value of a tab bar item at initialization**. |
+| 本节按用户要求使用英文（见右列）。 | **How this was checked** (merge `455cf2c2`, which holds `6764a4e1` of `feat/harmony-animated-item-engines`): the key names declared as `public let … = "CYL…"` in the iOS library (76) were searched for in the library sources of iOS, Android, HarmonyOS and the Mini Program (tests and examples left out), in the key tables at the top of this document (everything above "From a file or a URL") and in `cyl_tabbar_configuration.proto`. This is a **search by name**: "not found" means the platform's library source never names the key; "found" does not prove the behaviour. Keys that a platform cannot take from a file (objects, blocks) are not counted as gaps. |
+
+### [CN]结论
+### [EN]Findings
+
+| 中文 | English |
+|:---|:---|
+| 本节按用户要求使用英文（见右列）。 | **F1. No platform can set a badge from a configuration.** No configuration parser reads a key that sets a badge (the configuration code only imports `CYLBadge`, positions the badge of Android's configuration plus button, and, on the Mini Program, reads the two theme keys of F3), and no `CYLTabBarItem…Badge…Value` or `…BadgeAttributes` key exists on any platform. |
+| 本节按用户要求使用英文（见右列）。 | **F2. The runtime API already exists.** iOS and Android `CYLTabBarHostView` have `badgeValues`, `plusButtonBadgeValue`, `badgeAnimationType`, `badgeAttributes` and `plusButtonBadgeAttributes`; React Native has props for the same. The new keys should feed this existing code path; no new drawing code is needed. These properties belong to the host view: a tab bar built from a configuration file does not get them from the file. |
+| 本节按用户要求使用英文（见右列）。 | **F3. Two theme badge keys work only in the Mini Program.** `CYLTabBarItemBadgeBackgroundColor` and `CYLTabBarItemBadgePositionAdjustment` are read by `cyl_configuration.js` only; the iOS, Android and HarmonyOS library sources never name them, and this document did not list them before today. |
+| 本节按用户要求使用英文（见右列）。 | **F4. The new `CYLBadge` API is a design, not code.** Commit `6764a4e1` records it in [Animated-Item-Badge-CrossPlatform.md](Animated-Item-Badge-CrossPlatform.md) (state TODO, 0/100); no iOS source has it yet, and `scripts/check-badge-keys.py` passes on all five other platforms with the eleven earlier keys only. |
+| 本节按用户要求使用英文（见右列）。 | **F5. The one configuration key added since the two branches diverged (2026-11-20)** is `CYLTabBarControllerConfigurationVersion` (pull request 813). Android reads it; iOS, HarmonyOS and the Mini Program never name it. |
+
+### [CN]缺失的键
+### [EN]Missing keys
+
+Keys the library reads that the key tables above did not list. "Proto" is whether `cyl_tabbar_configuration.proto` has the field.
+
+| Key | iOS | Android | HarmonyOS | Mini Program | Proto | Gap to close |
+|:---|:---:|:---:|:---:|:---:|:---:|:---|
+| `CYLTabBarControllerConfigurationVersion` (**new**) | no | yes | no | no | no | Only in the "Versions and routes" table (Q1): add to the key table; build outside Android |
+| `CYLTabBarControllerConfigurationRoute` | yes | yes | no | no | no | Key table; Q3 records the ordered route list as Android only |
+| `CYLTabBarControllerManifestRoute` | yes | yes | no | no | no | Only in [Configuration-Manifest.md](Configuration-Manifest.md): add to the key table |
+| `CYLTabBarControllerLocalization` | yes | yes | yes | yes | no | Described under "Localized texts", not in the key table; no proto field |
+| `CYLTabBarControllerLoggedIn` | yes | yes | no | no | no | Not in this document. First decide whether a file may set it or it is runtime state only |
+| `CYLTabBarItemImageURL`, `CYLTabBarItemSelectedImageURL` | yes | yes | yes | no | yes | Item key table (only `CYLTabBarItemImageURLSize` is listed) |
+| `CYLTabBarItemDarkImage` | yes | yes | yes | no | yes | Item key table |
+| `CYLTabBarItemSelectedDarkImage` | yes | yes | no | no | yes | Item key table; HarmonyOS parity |
+| `CYLTabBarItemImagePositionAdjustment` | yes | yes | no | no | yes | Item key table |
+| `CYLTabBarItemTitlePositionAdjustment` | yes | yes | yes | yes | yes | Named in the document, not in the item key table |
+
+`CYLTabBarControllerShowsAllTabs` is read by Android only (no iOS key of that name): list it as Android only, or give iOS the key.
+
+| 中文 | English |
+|:---|:---|
+| 本节按用户要求使用英文（见右列）。 | **Documented keys with no Protocol Buffers field** (code-only keys left out): `CYLTabBarControllerAutomaticPageRegistration`, `CYLTabBarControllerPageLookupOrder`, `CYLTabBarControllerLoginRequiredTabBarItemIdentifiers`, `CYLTabBarControllerKeepsLoadedTabBarItemIdentifiers`, `CYLTabBarControllerUnloadsUnselectedViewsOnMemoryWarning`, `CYLTabBarControllerSwipeToSwitchTab`, `CYLTabBarControllerTabButtonTapAnimation`, `CYLTabBarControllerUserInterfaceStyle`, and the nine `CYLPlusButton…` keys (field 12 is a `CYLTabBarItem` message, which has no place for them). Highest field in use: 15 in `CYLTabBarConfiguration`, 62 in `CYLTabBarItem`. |
+| 本节按用户要求使用英文（见右列）。 | **HarmonyOS** never names these documented keys (to verify one by one, some may be iOS only by nature): the generic animation keys (`CYLTabBarAnimationURL`, `…DarkURL`, `…FilePath`, `…DarkFilePath`, `…Size`, `…Colors`, `…DarkColors`), the three item accessibility keys, `CYLTabBarItemTitleFont`, `CYLTabBarItemSelectedTitleFont`, `CYLTabBarItemImageURLSize`, `CYLPlusButtonCenterYMultiplier`, `CYLPlusButtonKeepsTitleVisible`, `CYLTabBarThemeIdentifier`, `CYLTabBarThemeValues`, and the controller keys `…ImageInsets`, `…UserInterfaceStyle`, `…TabButtonTapAnimation`, `…SwipeToSwitchTab`, `…LoginRequiredTabBarItemIdentifiers`, `…ThemeManagerName`, `…UnloadsUnselectedViewsOnMemoryWarning`, `…KeepsLoadedTabBarItemIdentifiers`. |
+| 本节按用户要求使用英文（见右列）。 | **Mini Program**: the names it lacks are the page registry keys, `CYLTabBarControllerPlusButtonAction`, `CYLTabBarControllerThemeManagerName` and the two memory warning keys, which the key table marks as not applicable or which have an event instead. |
+| 本节按用户要求使用英文（见右列）。 | **Flutter and React Native** were not in the name search: they pass a configuration or props to the native cores. Whether each can pass a whole configuration file is step 8. |
+
+### [CN]初始化时指定角标（拟定，未实现）
+### [EN]Setting badges at initialization (proposed, not built)
+
+| 中文 | English |
+|:---|:---|
+| 本节按用户要求使用英文（见右列）。 | The names and rules below are a **proposal** for the owner to confirm (step 3). They are not in the key tables above, because no code reads them yet. |
+
+| Proposed key | Where | Value | Maps to the existing runtime API |
+|:---|:---|:---|:---|
+| `CYLTabBarItemBadgeValue` | A tab item | String: missing or `""` no badge, `"dot"` a red dot, anything else the text | `badgeValues` |
+| `CYLTabBarItemBadgeAttributes` | A tab item | Dictionary with the eleven `CYLBadgeAttributeKey` keys (`value`, `color`, `animation`, `radius`, `centerOffset`, `textColor`, `font`, `borderColor`, `borderWidth`, `maximumNumber`, `respectsReduceMotion`) | `badgeAttributes` |
+| The same two keys | Inside `CYLTabBarControllerPlusButton` | As above | `plusButtonBadgeValue`, `plusButtonBadgeAttributes` |
+| `CYLTabBarControllerBadgeAnimationType` | Top level | Name of a `CYLBadgeAnimationType`; default `none`; an item's own `animation` wins | `badgeAnimationType` |
+
+| 中文 | English |
+|:---|:---|
+| 本节按用户要求使用英文（见右列）。 | **Rules.** (1) When both item keys are set, the badge's style is the attributes, and a present `CYLTabBarItemBadgeValue` replaces their `value`. This differs from the host view, where non-empty attributes replace `badgeValues` entirely, so that a Remote Config edit of one value does not drop the style. (2) A number is turned into a string (`5` → `"5"`, never `"5.0"`). (3) The badge belongs to the **item, not to an index**: a tab left out by `CYLTabBarItemPlatforms`, `CYLTabBarItemMinimumAppVersion` or a missing page must not move badges to its neighbours. (4) It is applied once the tab buttons exist, as the host view does. (5) A badge the app sets or clears at run time wins afterwards: a skin switch, `updateTabBarItem` of another attribute or a live re-apply must not restore the file's value. (6) A tab under "More" keeps its badge. (7) An invalid style value is ignored with a warning; the tab bar is still built. |
+| 本节按用户要求使用英文（见右列）。 | **Remote Config.** A top-level empty value is left out (Progress, rule 3), so a badge is cleared inside the items JSON (`""`), and the top-level animation key cannot be cleared by an empty string. A badge text such as `"12"` must stay a string: the converter writes it so. Remote Config is fetched rarely and chosen by audience: it suits a fixed badge (a "new" dot on a feature), **not a live count** such as unread messages, which stays on the runtime API. |
+| 本节按用户要求使用英文（见右列）。 | **"Since" record** (decision Q2): each new key is written down with the library version it first appears in. An older app ignores the keys. |
+| 本节按用户要求使用英文（见右列）。 | **Protocol Buffers**: `CYLTabBarItemBadgeValue` and `CYLTabBarItemBadgeAttributes` take `CYLTabBarItem` fields 63 and 64; `CYLTabBarControllerBadgeAnimationType` takes `CYLTabBarConfiguration` field 16. Check the numbers again before building. |
+
+```json
+{
+  "CYLTabBarControllerBadgeAnimationType": "none",
+  "CYLTabBarControllerTabBarItemsAttributes": [
+    { "CYLTabBarItemTitle": "Home", "CYLTabBarItemIdentifier": "home", "CYLTabBarItemBadgeValue": "dot" },
+    { "CYLTabBarItemTitle": "Message", "CYLTabBarItemIdentifier": "message", "CYLTabBarItemBadgeValue": "12",
+      "CYLTabBarItemBadgeAttributes": { "color": "#FF3B30", "textColor": "#FFFFFF", "maximumNumber": 99, "animation": "scale" } }
+  ]
+}
+```
+
+New `CYLBadge` API (design of `6764a4e1`) and the configuration. **All rows wait for the Mac session's iOS commit**, whose names and behaviour are the reference.
+
+| iOS API | Style key in `CYLTabBarItemBadgeAttributes` | Value in a file | Adaptation in the configuration today |
+|:---|:---|:---|:---|
+| `cylBadgeMinimumSize` | `minimumSize` | The size forms of the other size keys; `[width, height]` for Remote Config (audit A1) | Not adapted |
+| `cylBadgeContentInsets` | `contentInsets` | `[top, left, bottom, right]`; replaces the margin once set | Not adapted. Note: the margin has no style key, so a file cannot set it either |
+| `cylBadgeAccessibilityDescription` | `accessibilityDescription` | String; missing keeps the default wording, `""` writes nothing. Localizable like the other accessibility texts | Not adapted. `""` has a meaning here, so it must survive parsing |
+| `cylBadgeTextAttributes` | none (native iOS only, by design) | Not in a file | Not applicable |
+
+### [CN]评分标准
+### [EN]Scoring rubric
+
+| 中文 | English |
+|:---|:---|
+| 本节按用户要求使用英文（见右列）。 | This rubric scores **key coverage and badge support** (100, pass 60). It is separate from the Remote Config integration score above (an equal share per platform once that platform is done and verified with screenshots), which stays 0/100. A row counts only when built, tested and, where it is visible, shown in a labeled screenshot; documenting it is not enough, except in row R1. |
+
+| # | Criterion | Points | Now |
+|:---|:---|:---:|:---:|
+| R1 | Every key a library reads is in the key tables with its platforms (verified in code, not only by name) | 10 | 0 (the gap table above is a name search) |
+| R2 | Initial badge on iOS: value, style, plus button, animation, rules (1)–(7), tests | 15 | 0 |
+| R3 | The same on Android | 15 | 0 |
+| R4 | The same on HarmonyOS | 10 | 0 |
+| R5 | The same on the Mini Program, with the two theme badge keys on every platform or marked Mini Program only | 10 | 0 |
+| R6 | React Native and Flutter pass the badge keys to the native cores (5 each) | 10 | 0 |
+| R7 | Protocol Buffers fields, sample files and converter round trips | 10 | 0 |
+| R8 | The three new `CYLBadge` style keys read from a configuration on every platform | 10 | 0 (waits for iOS) |
+| R9 | Edge-case tests of step 12 on every platform that has the keys | 5 | 0 |
+| R10 | Labeled screenshots of a tab bar whose badges come only from a configuration | 5 | 0 |
+| | **Total** | **100** | **0** |
+
+### [CN]下一步步骤
+### [EN]Next steps
+
+Windows sessions do Android, HarmonyOS, the Mini Program and the wrappers; Mac sessions do iOS. Each build step starts with a failing test.
+
+| # | Step | Owner | Done when |
+|:---:|:---|:---|:---|
+| 1 | Verify the gap table in code: for each row, how each platform reads the key; decide `LoggedIn` and `ShowsAllTabs` | Windows; Mac checks iOS | Each cell is backed by a test or a code reference |
+| 2 | Add the verified keys to the key tables, with the "since" version | Windows | R1 |
+| 3 | The owner confirms the badge key names, the merge rule (1) and whether the two theme badge keys go to every platform | Owner | Decision recorded here |
+| 4 | iOS: constants, parser normalization (all formats), initializer and `configurationWithRemoteConfigValues` apply the badges once the items exist; public API only grows | Mac | iOS tests pass; R2 |
+| 5 | Android: the same in `CYLConstants`, `CYLTabBarConfigurationParser` and `CYLTabBarController`, sharing `CYLTabBarHostView`'s badge code in one place in the core | Windows | Unit tests pass; R3 |
+| 6 | HarmonyOS: the same keys in `CYLTabBarConfigurationParser.ets` and the tab bar | Windows | Build and host tests; R4 |
+| 7 | Mini Program: the same keys in `cyl_configuration.js` and the component; port or mark the theme badge keys | Windows | `node` tests; R5 |
+| 8 | React Native and Flutter: check how each passes a configuration; pass the keys through; define which wins when a prop and the file both set a badge (proposal: the prop) | Windows | Both build and their tests pass; R6 |
+| 9 | Add the proto fields, the badge example to the files in `Example-Shared/Configurations/` (every format) and to the configuration demo | Windows; Mac for the iOS demo | Every format reads to the same dictionary |
+| 10 | `scripts/remote-config.py`: keep badge texts strings, arrays for `centerOffset`; extend `--self-test` | Windows | Self-test passes; R7 |
+| 11 | After the iOS commit: `minimumSize`, `contentInsets`, `accessibilityDescription` on every platform; extend `scripts/check-badge-keys.py` to fourteen keys | Mac first, then Windows | The check passes; R8 |
+| 12 | Edge-case tests: number to string; `""` and `"dot"`; both item keys; filtered tabs keep badges on the right item; "More"; skin switch and `updateTabBarItem` keep a run-time badge; invalid style; Remote Config empty and invalid values; manifest configuration | Each platform's owner | R9 |
+| 13 | Close the other gaps by priority: generic animation keys and accessibility keys on HarmonyOS; `ConfigurationVersion` and the route list outside Android; the missing proto fields | Windows; Mac for iOS | Gap table has no open row without a recorded decision |
+| 14 | Regenerate the API maps (note: `android-api-map.py --check` already fails on `feat/harmony-animated-item-engines` because the committed badge rows differ from the generator's output; fix that first), update this section's score | Windows | Checks pass |
+| 15 | Screenshots on iOS, Android, HarmonyOS and the Mini Program, labeled as the screenshot rules require | Each platform's owner | R10 |
 
 ## [CN]限制
 ## [EN]Limits
