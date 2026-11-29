@@ -122,7 +122,8 @@ for (const [name, mount] of [['cyl-tab-bar', cylMountTabBar], ['cyl-animated-ite
     global.wx = { getSystemInfoSync: () => ({ theme: 'light' }) }
     try {
       const { definition, component } = mount()
-      definition.lifetimes.detached.call(component)
+      assert.equal(component.cylMemoryWarningListener, undefined, 'no listener without the API')
+      assert.doesNotThrow(() => definition.lifetimes.detached.call(component))
     } finally {
       delete global.wx
     }

@@ -760,6 +760,19 @@ function cylAnimatedItemDisabledAnimationStyle(p) {
   return p.enabled === false && p.itemDisabledAnimationAlpha !== null && p.itemDisabledAnimationAlpha !== undefined && alpha >= 0 && alpha <= 1 ? `opacity: ${alpha};` : ''
 }
 
+function cylAnimatedItemBadgeState(p, title) {
+  // [EN] The badge (iOS `badgeValue` / `badgeAttributes` / `reservesBadgeSpace`): drawn by cyl-badge on an anchor at the icon's
+  //      top-trailing corner, never measured unless `reservesBadgeSpace` is on; read after the item's own label. The description
+  //      text comes from the host (`badgeAccessibilityLabel`, localized by the app); without it the badge text is read, a dot adds nothing.
+  // [CN] 角标（iOS `badgeValue` / `badgeAttributes` / `reservesBadgeSpace`）：由 cyl-badge 画在图标右上角的锚点上，除非开启 `reservesBadgeSpace`
+  //      否则不参与测量；在 item 自身的标签之后朗读。描述文字由宿主给出（`badgeAccessibilityLabel`，由 App 本地化）；没有时朗读角标文字，红点不追加内容。
+  const badge = cylBadgeViewModel(p.badgeValue, p.badgeAttributes)
+  const badgeReserve = p.reservesBadgeSpace === true && badge.showsBadge ? (cylBadgeParseAttributes(p.badgeAttributes).radius || 8) : 0
+  const badgeDescription = badge.showsBadge ? (p.badgeAccessibilityLabel || badge.text) : ''
+  const label = [p.accessibilityLabel || title, badgeDescription].filter(Boolean).join(', ')
+  return { badge, badgeReserve, label }
+}
+
 function cylAnimatedItemModel(input) {
   if (input?.cylInternalDivider) {
     // [EN] The divider mode shows no icon, title, animation or badge, only the line, and no screen reader element. [CN] 分割线模式不显示图标、标题、动画与角标，只有一条线，读屏也不朗读。
@@ -787,15 +800,7 @@ function cylAnimatedItemModel(input) {
   const iconWidth = cylAnimatedItemDimension(p.iconWidth, iconSize)
   const iconHeight = cylAnimatedItemDimension(p.iconHeight, iconSize)
   const title = p.title || ''
-  // [EN] The badge (iOS `badgeValue` / `badgeAttributes` / `reservesBadgeSpace`): drawn by cyl-badge on an anchor at the icon's
-  //      top-trailing corner, never measured unless `reservesBadgeSpace` is on; read after the item's own label. The description
-  //      text comes from the host (`badgeAccessibilityLabel`, localized by the app); without it the badge text is read, a dot adds nothing.
-  // [CN] 角标（iOS `badgeValue` / `badgeAttributes` / `reservesBadgeSpace`）：由 cyl-badge 画在图标右上角的锚点上，除非开启 `reservesBadgeSpace`
-  //      否则不参与测量；在 item 自身的标签之后朗读。描述文字由宿主给出（`badgeAccessibilityLabel`，由 App 本地化）；没有时朗读角标文字，红点不追加内容。
-  const badge = cylBadgeViewModel(p.badgeValue, p.badgeAttributes)
-  const badgeReserve = p.reservesBadgeSpace === true && badge.showsBadge ? (cylBadgeParseAttributes(p.badgeAttributes).radius || 8) : 0
-  const badgeDescription = badge.showsBadge ? (p.badgeAccessibilityLabel || badge.text) : ''
-  const label = [p.accessibilityLabel || title, badgeDescription].filter(Boolean).join(', ')
+  const { badge, badgeReserve, label } = cylAnimatedItemBadgeState(p, title)
   // [EN] Title look: color, font size (px) and line count (1: one line with an ellipsis, the default; 0: no limit;
   //      n > 1: up to n lines, then an ellipsis). [CN] 标题外观：颜色、字号（px）与行数（1：单行省略，默认；0：不限；n > 1：最多 n 行后省略）。
   const titleLines = cylAnimatedItemTitleLines(p.titleLines)
