@@ -564,6 +564,8 @@ open class CYLAnimatedItemView @JvmOverloads constructor(
 
     private var playing = false
     private var pausedByUser = false
+    /** [EN] The host started the current run on the player itself. [CN] 当前这次播放由宿主直接在播放器上启动。 */
+    private var hostDriven = false
 
     /**
      * [EN] The view's alpha while disabled (0.5 by default; 1 lets `onItemStateChanged` draw the disabled look).
@@ -1579,6 +1581,7 @@ open class CYLAnimatedItemView @JvmOverloads constructor(
         showAnimationAgain()
         playing = true
         pausedByUser = false
+        hostDriven = false
         player.loops = animationLoops
         if (animationSpeed > 0f) player.animationSpeed = animationSpeed
         player.play()
@@ -1594,6 +1597,9 @@ open class CYLAnimatedItemView @JvmOverloads constructor(
     fun pauseAnimation() {
         val player = animationPlayer ?: return
         if (!playing || pausedByUser) return
+        // [EN] A host's play-once run has no end watch: an ended one is skipped, because resuming it could replay it.
+        // [CN] 宿主启动的单次播放没有结束检测：已结束的跳过，因为对它调用恢复可能会重播。
+        if (hostDriven && !isPassRunning(player)) return
         pausedByUser = true
         player.pause()
         postAnimationEvent(AnimationEvents.didPause, null)
@@ -1616,6 +1622,28 @@ open class CYLAnimatedItemView @JvmOverloads constructor(
      */
     private fun postAnimationEvent(name: String, userInfo: Map<String, Any?>?) {
         LifecycleRegistry.of(this).postLifecycleEvent(name, userInfo)
+    }
+
+    /**
+     * [EN] For a host that calls `play()` on [animationPlayer] itself (the tab bar's button): the view counts as playing, so [pauseAllAnimations]
+     *      and `pausesAnimationsWhileUserScrolls` reach it.
+     * [CN] 供直接调用 [animationPlayer] 的 `play()` 的宿主（TabBar 按钮）使用：本视图记为正在播放，[pauseAllAnimations] 与 `pausesAnimationsWhileUserScrolls` 才能作用到它。
+     */
+    @RestrictTo(RestrictTo.Scope.LIBRARY_GROUP)
+    fun cyl_hostDidPlayAnimation() {
+        playing = true
+        pausedByUser = false
+        hostDriven = true
+        endWatchGeneration++
+        PlayingViews.add(this)
+    }
+
+    /** [EN] The host stopped the animation, or shows a still frame. [CN] 宿主已停止动画，或显示静止帧。 */
+    @RestrictTo(RestrictTo.Scope.LIBRARY_GROUP)
+    fun cyl_hostDidStopAnimation() {
+        playing = false
+        pausedByUser = false
+        PlayingViews.remove(this)
     }
 
     override fun restartAnimation() {

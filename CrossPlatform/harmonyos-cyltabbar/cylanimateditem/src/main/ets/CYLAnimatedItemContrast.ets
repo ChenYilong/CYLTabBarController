@@ -267,9 +267,15 @@ export class CYLAnimatedItemContrast {
     return '#' + pad(alphaByte) + pad(redByte) + pad(greenByte) + pad(blueByte);
   }
 
+  /**
+   * [EN] The ratio of the colour as drawn (whole bytes, as `adjustedToReference` writes it), so rounding never lands a lift just under the floor (2.9977:1 for
+   *      `#FF007373` on `#FF1C1C1E`, found by the ClassifyMenu session 2026-11-28).
+   * [CN] 按实际绘制的颜色（整字节，与 `adjustedToReference` 写出的一致）计算对比度，舍入不会让提亮结果刚好低于下限（ClassifyMenu 会话 2026-11-28 发现 `#FF007373` 在 `#FF1C1C1E` 上为 2.9977:1）。
+   */
   private static ratio(hsl: CYLAnimatedItemContrastHSL, lightness: number, reference: number): number {
     const rgb: CYLAnimatedItemContrastRGBA = CYLAnimatedItemContrast.rgbFromHSL(hsl.hue, hsl.saturation, lightness);
-    return CYLAnimatedItemContrast.contrastRatio(CYLAnimatedItemContrast.relativeLuminance(rgb.red, rgb.green, rgb.blue), reference);
+    const byte = (value: number): number => Math.round(Math.min(1, Math.max(0, value)) * BYTE_MAX) / BYTE_MAX;
+    return CYLAnimatedItemContrast.contrastRatio(CYLAnimatedItemContrast.relativeLuminance(byte(rgb.red), byte(rgb.green), byte(rgb.blue)), reference);
   }
 
   /** [EN] HSL of an sRGB colour (components 0...1). [CN] sRGB 颜色（分量 0...1）的 HSL。 */

@@ -98,9 +98,12 @@ internal object CYLAnimatedItemContrast {
      */
     fun adjusted(color: Int, glassLuminance: Double, minimumContrast: Double): Int {
         val hsl = hslFromRGB(redOf(color) / CHANNEL_MAX.toFloat(), greenOf(color) / CHANNEL_MAX.toFloat(), blueOf(color) / CHANNEL_MAX.toFloat())
+        // [EN] Judged on the colour as drawn (whole bytes), so rounding never lands it just under the floor (2.9977:1 seen on HarmonyOS, 2026-11-28).
+        // [CN] 按实际绘制的颜色（整字节）判断，舍入不会让结果刚好低于下限（2026-11-28 在鸿蒙上出现 2.9977:1）。
+        fun byte(value: Float) = Math.round(value * CHANNEL_MAX.toFloat()).coerceIn(0, 255) / CHANNEL_MAX.toDouble()
         fun passes(): Boolean {
             val rgb = rgbFromHSL(hsl[0], hsl[1], hsl[2])
-            return contrastRatio(relativeLuminance(rgb[0].toDouble(), rgb[1].toDouble(), rgb[2].toDouble()), glassLuminance) >= minimumContrast
+            return contrastRatio(relativeLuminance(byte(rgb[0]), byte(rgb[1]), byte(rgb[2])), glassLuminance) >= minimumContrast
         }
         if (passes()) return color
         while (hsl[2] < 1f && !passes()) hsl[2] = minOf(1f, hsl[2] + LIGHTNESS_STEP)

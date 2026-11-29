@@ -169,4 +169,16 @@ class CYLAnimatedItemFlatContrastTest {
         assertNull("glass is not a flat fill", item.flatFill)
         assertEquals(CYLAnimatedItemContrast.adjustedTitle(grey, darkFill, null), item.titleView.currentTextColor)
     }
+
+    @Test
+    fun aLiftedColourMeetsTheFloorAfterRoundingToBytes() {
+        // [EN] Judged on whole bytes: no slack (ClassifyMenu found 2.9977:1 for a teal lifted to #007373 on HarmonyOS, 2026-11-28).
+        val reference = CYLAnimatedItemContrast.flatReferenceLuminance(darkFill)
+        for (hue in 0 until 360 step 7) for (minimum in listOf(3.0, 4.5)) {
+            val color = Color.HSVToColor(floatArrayOf(hue.toFloat(), 1f, 0.3f))
+            val lifted = CYLAnimatedItemContrast.adjusted(color, reference, minimum)
+            assertTrue("hue $hue lifted to ${Integer.toHexString(lifted)} for $minimum", contrastOn(lifted, darkFill) >= minimum)
+        }
+    }
 }
+
