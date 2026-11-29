@@ -149,6 +149,7 @@
 | 中文 | English |
 |:---|:---|
 | 待办（所有者操作）：删除我误推的两条远端分支 `claude/badge-tag-keys`、`claude/badge-tag-keys-on-pin`，以及已废弃的 `claude/tender-galileo-0swydc`（本会话的代理禁止删除远端分支） | Open (owner action): delete the two remote branches I pushed by mistake, `claude/badge-tag-keys` and `claude/badge-tag-keys-on-pin`, and the abandoned `claude/tender-galileo-0swydc` (this session's proxy refuses deleting remote branches) |
+| 已完成（2026-11-29，Windows 会话注）：上一行的三条远端分支都已不存在（`claude/tender-galileo-0swydc` 在负责人选择"都删除"后删除） | Done (2026-11-29, note by the Windows session): none of the three remote branches in the row above exists any more (`claude/tender-galileo-0swydc` was deleted after the owner chose to delete it) |
 | 待办：没有开任何 PR（会话规则：你明确要求才开） **2026-11-29 更正：PR #824 已开。** | Open: no pull request was opened (session rule: only when asked) **Correction, 2026-11-29: PR #824 is open.** |
 | 待办：ClassifyMenu 提交前要求的 `.gitignore` 同步没有做 **2026-11-29 更正：提交 f85cf7d9 前已核对：只差本库专用的条目。** | Open: the `.gitignore` sync that ClassifyMenu asks for before a commit was skipped **Correction, 2026-11-29: checked before commit f85cf7d9: only this library's own entries differ.** |
 | 待办：`:cylutils`、`:cylbadge` 的 Gradle 锁文件缺失（`./gradlew :cylutils:dependencies :cylbadge:dependencies --write-locks`）；`entry/oh-package-lock.json5` 需要 `ohpm install` 刷新 | Open: the Gradle lockfiles of `:cylutils` and `:cylbadge` are missing (`./gradlew :cylutils:dependencies :cylbadge:dependencies --write-locks`); `entry/oh-package-lock.json5` needs `ohpm install` |
