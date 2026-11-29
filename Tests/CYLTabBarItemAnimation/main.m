@@ -465,6 +465,25 @@ int main(void) {
         CHECK(seekable.speedValue == 2.5, "a speed that is not positive is ignored");
         seekPlayer.loops = YES;
         CHECK(seekable.loopsValue, "loops reach the view");
+
+        printf("\n# A tab's speed through the engine: 0 or less is the file's own speed\n");
+        CYLTabBarItemAnimatorRegistry *seekOnly = [[CYLTabBarItemAnimatorRegistry alloc] init];
+        [seekOnly registerAnimator:svga];
+        CYLTabBarItemAnimationEngine *speedEngine =
+            [[CYLTabBarItemAnimationEngine alloc] initWithRegistry:seekOnly
+                                                           factory:[[CYLTabBarItemAnimationFactory alloc] initWithRegistry:seekOnly]
+                                                       styleSource:[[CYLTestStyleSource alloc] init]
+                                                              host:[[CYLTestHost alloc] init]];
+        UIControl *speedTab = [[UIControl alloc] init];
+        [speedEngine addAnimationWithURL:CYLTestFile(@"cyl-engine-speed.svga") size:CGSizeZero contentMode:UIViewContentModeScaleAspectFit animationSpeed:0 toControl:speedTab];
+        CYLTestSeekableView *speedView = (CYLTestSeekableView *)[speedEngine animationViewInControl:speedTab];
+        CHECK([speedView isKindOfClass:[CYLTestSeekableView class]], "the tab has a view with a rate");
+        for (NSNumber *speed in @[ @0, @(-1), @(NAN), @(INFINITY) ]) {
+            [speedEngine setAnimationSpeed:2 inControl:speedTab];
+            CHECK(speedView.speedValue == 2, "the tab's speed reaches the view");
+            [speedEngine setAnimationSpeed:speed.doubleValue inControl:speedTab];
+            CHECK(speedView.speedValue == 1, "then 0, negative or not finite: the file's own speed");
+        }
         id<CYLTabBarItemAnimationPlayer> plainPlayer = [rive playerForAnimationView:[[CYLTestRiveView alloc] init]];
         CHECK(![(id)plainPlayer respondsToSelector:@selector(setProgress:)] && ![(id)plainPlayer respondsToSelector:@selector(setAnimationSpeed:)],
               "a view without them keeps the host's fallback (no progress, no speed)");

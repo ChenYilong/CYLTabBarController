@@ -397,8 +397,9 @@ static NSInteger CYLTabBarItemAnimationDefaultRenderingModeOfOwner(id owner) {
 }
 
 - (void)setAnimationSpeed:(CGFloat)animationSpeed inControl:(UIControl *)control {
-    if (animationSpeed <= 0) {
-        return;
+    // [EN] 0, negative or not finite: the file's own speed, as on Android. [CN] 0、负数或非有限值：使用文件自身的速度（与 Android 一致）。
+    if (!(animationSpeed > 0) || !isfinite(animationSpeed)) {
+        animationSpeed = 1;
     }
     id<CYLTabBarItemAnimationPlayer> player = [self.factory playerForView:[self animationViewInControl:control]];
     // Libraries without a playback speed (PAG) do not implement it. 没有播放速度的动画库（PAG）不实现该方法。

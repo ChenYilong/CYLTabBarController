@@ -254,8 +254,8 @@ extension UIControl {
     }
 
     /**
-     * [EN] Changes the speed of this control's animation.
-     * [CN] 修改本控件动画的速度。
+     * [EN] Changes the speed of this control's animation; 0 or less (or not finite) is the file's own speed.
+     * [CN] 修改本控件动画的速度；0、负数或非有限值使用文件自身的速度。
      */
     @objc(cyl_setTabBarItemAnimationSpeed:)
     public func cylSetTabBarItemAnimationSpeed(_ animationSpeed: CGFloat) {
