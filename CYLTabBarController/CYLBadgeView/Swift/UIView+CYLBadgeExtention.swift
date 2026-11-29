@@ -44,6 +44,11 @@ enum CYLBadgeViewKeys {
     static let pendingGeneration = CYLUtilsKeys.key("cyl_pendingBadgeGeneration")
     static let originalAccessibilityValue = CYLUtilsKeys.key("cyl_badgeOriginalAccessibilityValue")
     static let overlayToken = CYLUtilsKeys.key("cyl_badgeHostOverlayToken")
+    static let minimumSize = CYLUtilsKeys.key("cyl_badgeMinimumSize")
+    static let contentInsets = CYLUtilsKeys.key("cyl_badgeContentInsets")
+    static let textAttributes = CYLUtilsKeys.key("cyl_badgeTextAttributes")
+    static let accessibilityDescription = CYLUtilsKeys.key("cyl_badgeAccessibilityDescription")
+    static let appliedTextAttributes = CYLUtilsKeys.key("cyl_badgeAppliedTextAttributes")
 
     static let defaultRedDotRadius: CGFloat = 4
     static let defaultDelayIfNeededForSeconds: CGFloat = 0.5
@@ -59,6 +64,15 @@ enum CYLBadgeViewKeys {
  */
 @objc(CYLBadgeLabel)
 final class CYLBadgeLabel: UILabel {
+
+    // [EN] Shifts the text for unequal content insets. [CN] 内边距不对称时平移文字。
+    var cylTextOffset: CGPoint = .zero {
+        didSet { setNeedsDisplay() }
+    }
+
+    override func drawText(in rect: CGRect) {
+        super.drawText(in: rect.offsetBy(dx: cylTextOffset.x, dy: cylTextOffset.y))
+    }
 
     override func didMoveToWindow() {
         super.didMoveToWindow()
@@ -619,6 +633,7 @@ extension UIView {
         newHost.cyl_badgeRadiusValue = cyl_badgeRadiusValue
         newHost.cyl_badgeMarginValue = cyl_badgeMarginValue
         newHost.cyl_badgeCornerRadiusValue = cyl_badgeCornerRadiusValue
+        cylCopyBadgeOptions(to: newHost)
         let value = badge.text ?? ""
         let animationTypeValue = cyl_badgeAnimationTypeValue
         cyl_clearBadge()
@@ -663,12 +678,74 @@ extension UIView {
             return
         }
         var frame = badge.frame
-        frame.size.width += cyl_badgeMargin
-        frame.size.height += cyl_badgeMargin
+        var textOffset = CGPoint.zero
+        // [EN] Content insets, once set, replace the single margin. [CN] 一旦设置内边距，即取代单一的 margin。
+        if objc_getAssociatedObject(self, CYLBadgeViewKeys.contentInsets) != nil {
+            let insets = cylBadgeContentInsets
+            let top = Self.cylBadgeLength(insets.top), left = Self.cylBadgeLength(insets.left)
+            let bottom = Self.cylBadgeLength(insets.bottom), right = Self.cylBadgeLength(insets.right)
+            frame.size.width += left + right
+            frame.size.height += top + bottom
+            textOffset = CGPoint(x: (left - right) / 2, y: (top - bottom) / 2)
+        } else {
+            frame.size.width += cyl_badgeMargin
+            frame.size.height += cyl_badgeMargin
+        }
+        let minimumSize = cylBadgeMinimumSize
+        frame.size.width = max(frame.width, Self.cylBadgeLength(minimumSize.width))
+        frame.size.height = max(frame.height, Self.cylBadgeLength(minimumSize.height))
+        cylSetBadgeTextOffset(textOffset)
         if frame.width < frame.height {
             frame.size.width = frame.height
         }
         badge.frame = frame
+    }
+
+    // [EN] A negative or non-finite length counts as 0. [CN] 负数或非有限长度按 0 处理。
+    private static func cylBadgeLength(_ value: CGFloat) -> CGFloat {
+        value.isFinite ? max(0, value) : 0
+    }
+
+    private func cylSetBadgeTextOffset(_ offset: CGPoint) {
+        (cyl_badge as? CYLBadgeLabel)?.cylTextOffset = offset
+        (cyl_badge as? CYLTabBarBadgeView)?.cylTextOffset = offset
+    }
+
+    /**
+     * [EN] Lays `cylBadgeTextAttributes` over the badge's font and text color; without them, gives a label that had them its
+     *      plain text back.
+     * [CN] 将 `cylBadgeTextAttributes` 叠加到角标的字体与文字颜色之上；未设置时，让之前应用过它们的 label 恢复纯文本。
+     */
+    private func cylApplyBadgeTextAttributes(_ badge: UIView & CYLBadgeTextDisplaying) {
+        guard let label = (badge as? UILabel) ?? (badge as? CYLTabBarBadgeView)?.badgeLabel, let text = badge.text else {
+            return
+        }
+        if let custom = cylBadgeTextAttributes, !custom.isEmpty {
+            let paragraph = NSMutableParagraphStyle()
+            paragraph.alignment = .center
+            let base: [NSAttributedString.Key: Any] = [.font: cyl_badgeFont as Any, .foregroundColor: cyl_badgeTextColor as Any,
+                                                       .paragraphStyle: paragraph]
+            label.attributedText = NSAttributedString(string: text, attributes: base.merging(custom) { $1 })
+            objc_setAssociatedObject(label, CYLBadgeViewKeys.appliedTextAttributes, true, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
+        } else if objc_getAssociatedObject(label, CYLBadgeViewKeys.appliedTextAttributes) != nil {
+            objc_setAssociatedObject(label, CYLBadgeViewKeys.appliedTextAttributes, nil, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
+            label.attributedText = nil
+            label.text = text
+            label.font = cyl_badgeFont
+            label.textColor = cyl_badgeTextColor
+            label.textAlignment = .center
+        }
+    }
+
+    // [EN] Only the options set on this view are copied, so unset content insets stay unset.
+    // [CN] 只复制本视图上设置过的选项，未设置的内边距保持未设置。
+    func cylCopyBadgeOptions(to newHost: UIView) {
+        for key in [CYLBadgeViewKeys.minimumSize, CYLBadgeViewKeys.contentInsets, CYLBadgeViewKeys.textAttributes,
+                    CYLBadgeViewKeys.accessibilityDescription] {
+            if let value = objc_getAssociatedObject(self, key) {
+                objc_setAssociatedObject(newHost, key, value, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
+            }
+        }
     }
 
     private func cylShowRedDotBadge() {
@@ -680,6 +757,7 @@ extension UIView {
         if let badge = cyl_badge, badge.tag != Int(CYLBadgeStyle.redDot.rawValue) {
             badge.text = ""
             badge.tag = Int(CYLBadgeStyle.redDot.rawValue)
+            cylSetBadgeTextOffset(.zero)
             cylResetRedDotBadgeFrame()
             badge.layer.cornerRadius = badge.frame.width / 2
         }
@@ -713,6 +791,7 @@ extension UIView {
         badge.tag = Int(CYLBadgeStyle.other.rawValue)
         badge.text = value
         badge.font = cyl_badgeFont
+        cylApplyBadgeTextAttributes(badge)
         cylAdjustLabelWidth(badge)
         cylAddMargin()
         cylLayoutBadgeAtTopRightCorner()
@@ -738,6 +817,10 @@ extension UIView {
         if let badge, !badge.cylIsHidden() {
             let text = badge.tag == Int(CYLBadgeStyle.redDot.rawValue) ? "" : (badge.text ?? "")
             description = cylBadgeAccessibilityDescriptionEntryPoint(text as NSString) as String?
+        }
+        // [EN] The app's own wording; an empty string keeps VoiceOver silent about the badge. [CN] App 自定义的描述；空字符串表示不朗读角标。
+        if description != nil, let custom = cylBadgeAccessibilityDescription {
+            description = custom.isEmpty ? nil : custom
         }
         var element: UIView? = isAccessibilityElement ? self : nil
         var view = superview
@@ -869,6 +952,9 @@ extension UIView {
             CYLBadgeAttributeKey.font: CYLBadgeViewKeys.font, CYLBadgeAttributeKey.radius: CYLBadgeViewKeys.radius,
             CYLBadgeAttributeKey.centerOffset: CYLBadgeViewKeys.centerOffset, CYLBadgeAttributeKey.maximumNumber: CYLBadgeViewKeys.maximumBadgeNumber,
             CYLBadgeAttributeKey.respectsReduceMotion: CYLBadgeViewKeys.respectsReduceMotion,
+            CYLBadgeAttributeKey.minimumSize: CYLBadgeViewKeys.minimumSize,
+            CYLBadgeAttributeKey.contentInsets: CYLBadgeViewKeys.contentInsets,
+            CYLBadgeAttributeKey.accessibilityDescription: CYLBadgeViewKeys.accessibilityDescription,
         ]
         for name in names {
             if let key = storage[name] {
@@ -1119,7 +1205,10 @@ extension UIView {
         guard let text = label.text, !text.isEmpty, let font = label.font else {
             return .zero
         }
-        let size = (text as NSString).size(withAttributes: [.font: font])
+        var size = (text as NSString).size(withAttributes: [.font: font])
+        if objc_getAssociatedObject(label, CYLBadgeViewKeys.appliedTextAttributes) != nil, let attributed = label.attributedText {
+            size = attributed.size()
+        }
         return CGSize(width: ceil(size.width), height: ceil(size.height))
     }
 
@@ -1379,6 +1468,84 @@ extension UIView {
         }
         @objc(cyl_setBadgeMarginValue:) set {
             cyl_badgeMargin = CGFloat(newValue.doubleValue)
+        }
+    }
+
+    /**
+     * [EN] The smallest size of a text badge; width and height are floors, and the width is still at least the height. A dot ignores it. Applied at the next show. Default `.zero`.
+     * [CN] 文字角标的最小尺寸；宽高为下限，且宽度仍不小于高度。红点忽略此值。下次显示时生效。默认 `.zero`。
+     */
+    @objc(cyl_badgeMinimumSize) open dynamic var cylBadgeMinimumSize: CGSize {
+        @objc(cyl_badgeMinimumSize) get {
+            (objc_getAssociatedObject(self, CYLBadgeViewKeys.minimumSize) as? NSValue)?.cgSizeValue ?? .zero
+        }
+        @objc(cyl_setBadgeMinimumSize:) set {
+            objc_setAssociatedObject(self, CYLBadgeViewKeys.minimumSize, NSValue(cgSize: newValue), .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
+        }
+    }
+
+    /**
+     * [EN] The space around a text badge's text, per edge. Once set, even to `.zero`, it replaces `cyl_badgeMargin`; unequal sides move the text. A dot ignores it. Applied at the next show. `cylResetBadgeAttributes` unsets it.
+     * [CN] 文字角标中文字四周的内边距。一旦设置（即使为 `.zero`）即取代 `cyl_badgeMargin`；两侧不相等时文字随之偏移。红点忽略此值。下次显示时生效。`cylResetBadgeAttributes` 可取消设置。
+     */
+    @objc(cyl_badgeContentInsets) open dynamic var cylBadgeContentInsets: UIEdgeInsets {
+        @objc(cyl_badgeContentInsets) get {
+            (objc_getAssociatedObject(self, CYLBadgeViewKeys.contentInsets) as? NSValue)?.uiEdgeInsetsValue ?? .zero
+        }
+        @objc(cyl_setBadgeContentInsets:) set {
+            objc_setAssociatedObject(self, CYLBadgeViewKeys.contentInsets, NSValue(uiEdgeInsets: newValue), .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
+        }
+    }
+
+    /**
+     * [EN] Text attributes laid over the badge's font and text color (their keys win), used for drawing and sizing. Applied at the next show. Default nil.
+     * [CN] 叠加在角标字体与文字颜色之上的文字属性（同名键以它为准），用于绘制与计算尺寸。下次显示时生效。默认 nil。
+     */
+    @objc(cyl_badgeTextAttributes) open dynamic var cylBadgeTextAttributes: [NSAttributedString.Key: Any]? {
+        @objc(cyl_badgeTextAttributes) get {
+            objc_getAssociatedObject(self, CYLBadgeViewKeys.textAttributes) as? [NSAttributedString.Key: Any]
+        }
+        @objc(cyl_setBadgeTextAttributes:) set {
+            objc_setAssociatedObject(self, CYLBadgeViewKeys.textAttributes, newValue, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
+        }
+    }
+
+    /**
+     * [EN] What VoiceOver says for the badge instead of the built-in wording. An empty string: the badge is not announced. nil (default): the built-in wording. Applied at once.
+     * [CN] VoiceOver 对角标的朗读内容，取代内置描述。空字符串：不朗读角标。nil（默认）：使用内置描述。立即生效。
+     */
+    @objc(cyl_badgeAccessibilityDescription) open dynamic var cylBadgeAccessibilityDescription: String? {
+        @objc(cyl_badgeAccessibilityDescription) get {
+            objc_getAssociatedObject(self, CYLBadgeViewKeys.accessibilityDescription) as? String
+        }
+        @objc(cyl_setBadgeAccessibilityDescription:) set {
+            objc_setAssociatedObject(self, CYLBadgeViewKeys.accessibilityDescription, newValue, .OBJC_ASSOCIATION_COPY_NONATOMIC)
+            // [EN] Without a badge, an ancestor's value may belong to another badge. [CN] 没有角标时，祖先的值可能属于另一个角标。
+            if cyl_badge != nil {
+                cylUpdateBadgeAccessibility()
+            }
+        }
+    }
+
+    // [EN] One selector pair that lets bar items, tab items and view controllers pass these four options to the badge's view.
+    // [CN] 一对 selector，供 bar item、tab item 与视图控制器把这四个选项传给显示角标的视图。
+    @objc(cyl_badgeOptionForKey:)
+    dynamic func cylBadgeOption(forKey key: String) -> Any? {
+        switch key {
+        case CYLBadgeAttributeKey.minimumSize: return NSValue(cgSize: cylBadgeMinimumSize)
+        case CYLBadgeAttributeKey.contentInsets: return NSValue(uiEdgeInsets: cylBadgeContentInsets)
+        case CYLBadgeAttributeKey.accessibilityDescription: return cylBadgeAccessibilityDescription
+        default: return cylBadgeTextAttributes
+        }
+    }
+
+    @objc(cyl_setBadgeOption:forKey:)
+    dynamic func cylSetBadgeOption(_ value: Any?, forKey key: String) {
+        switch key {
+        case CYLBadgeAttributeKey.minimumSize: cylBadgeMinimumSize = (value as? NSValue)?.cgSizeValue ?? .zero
+        case CYLBadgeAttributeKey.contentInsets: cylBadgeContentInsets = (value as? NSValue)?.uiEdgeInsetsValue ?? .zero
+        case CYLBadgeAttributeKey.accessibilityDescription: cylBadgeAccessibilityDescription = value as? String
+        default: cylBadgeTextAttributes = value as? [NSAttributedString.Key: Any]
         }
     }
 
