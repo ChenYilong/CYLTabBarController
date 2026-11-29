@@ -32,6 +32,7 @@
 | [与 iOS 的差异（第 0 步更新）](#cn与-ios-的差异第-0-步更新) | [Differences from iOS (updated in step 0)](#endifferences-from-ios-updated-in-step-0) |
 | [依赖仓库报告的 CYLBadge 缺口（2026-11-30 核对源码）](#cn依赖仓库报告的-cylbadge-缺口2026-11-30-核对源码) | [CYLBadge gaps reported by dependents (checked against the sources, 2026-11-30)](#encylbadge-gaps-reported-by-dependents-checked-against-the-sources-2026-11-30) |
 | [规则：每个平台一样](#cn规则每个平台一样) | [Rules: the same on every platform](#enrules-the-same-on-every-platform) |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ [边界准则：没有图标时锚定在标题上](#cn边界准则没有图标时锚定在标题上) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Edge case: with no icon, the badge anchors on the title](#enedge-case-with-no-icon-the-badge-anchors-on-the-title) |
 | [命名：哪里需要 cyl 前缀（按平台重新评估）](#cn命名哪里需要-cyl-前缀按平台重新评估) | [Naming: where a cyl prefix is needed (reassessed per platform)](#ennaming-where-a-cyl-prefix-is-needed-reassessed-per-platform) |
 | [生命周期：CYLUtils 是唯一入口（D8）](#cn生命周期cylutils-是唯一入口d8) | [Lifecycle: CYLUtils is the only gateway (D8)](#enlifecycle-cylutils-is-the-only-gateway-d8) |
 | [阶段 1 验收标准（抽离）](#cn阶段-1-验收标准抽离) | [Phase 1 acceptance criteria (extraction)](#enphase-1-acceptance-criteria-extraction) |
@@ -225,6 +226,30 @@
 | 中文 | English |
 |:---|:---|
 | 1. **同名（按命名规则翻译）**：每个平台使用"统一 API"表中的名字；前缀与拼写按"命名：哪里需要 cyl 前缀"决定。2. **同语义**：空值（nil / null / undefined）表示没有角标，空字符串表示红点，其他为文字。3. **同样的键**：`badgeAttributes` 的键字符串与 iOS `CYLBadgeAttributeKey` 完全相同；`animation` 的值是 10 个 `CYLBadgeAnimationType` 名字之一，或平台自己的动画对象（iOS `CAAnimation`、Android `Animator`、鸿蒙 `customAnimation` 名字），用于示例的 Rotation、Spring、×3 等行。4. **同样的策略**（"统一策略"）。5. **同样的验收标准**：阶段 1 的 P1-1–P1-9，阶段 2 的 AC1–AC13。6. **差异先记录再问**：写进"与 iOS 的差异"或"平台差异"，负责人同意后才能合并。7. **不删除、不修改已发布的公开 API**（只有 iOS 已发布）：iOS 抽离后旧的导入路径与方法照常可用；其他平台未发布，不符合规则的名字直接改名，但模块抽离后旧的导入路径仍要可用（重新导出），以免示例与下游项目同时失败。 | 1. **Same names, translated by the naming rule**: every platform uses the names in "The common API"; prefix and spelling follow "Naming: where a cyl prefix is needed". 2. **Same meaning**: an empty value (nil / null / undefined) means no badge, an empty string a dot, anything else the text. 3. **Same keys**: the key strings of `badgeAttributes` are exactly iOS `CYLBadgeAttributeKey`'s; the `animation` value is one of the 10 `CYLBadgeAnimationType` names, or the platform's own animation object (iOS `CAAnimation`, Android `Animator`, a HarmonyOS `customAnimation` name), used by the demo's Rotation, Spring and ×3 rows. 4. **Same strategy** ("The common strategy"). 5. **Same acceptance criteria**: P1-1–P1-9 for phase 1, AC1–AC13 for phase 2. 6. **Record a difference, then ask**: in "Differences from iOS" or "Platform differences"; merge only after the owner agrees. 7. **Never remove or change a released public API** (only iOS is released): on iOS, old import paths and methods keep working after extraction; the other platforms are unreleased, so rule-breaking names are renamed directly, but old import paths still work after a module is extracted (re-exports), so the demo and downstream projects do not all break at once. |
+
+### [CN]边界准则：没有图标时锚定在标题上
+### [EN]Edge case: with no icon, the badge anchors on the title
+
+| 中文 | English |
+|:---|:---|
+| 需求原话（2026-11-30，原文照录）："更新cylbadge文档，英文新增一条边界准则确认没有图标时 CYLBadge 会锚定在标题上" | The owner's words (2026-11-30, quoted as written, left column): update the CYLBadge document, adding in English an edge-case criterion that confirms that with no icon, `CYLBadge` anchors on the title. |
+| 本节按用户要求使用英文（见右列）。 | **Rule (every platform):** when the badged item has no icon and has a title (a title-only `CYLAnimatedItemView` or tab button, FlatDesign tabs included), setting a badge shows it, anchored on the title: the same corner and `centerOffset` as on an icon (top right; the mirrored corner where the host mirrors its badge right to left), measured from the visible text, not from the icon box or the whole item. When an icon appears the badge moves to the icon, and when it goes the badge moves back to the title, without setting the badge again. A hidden title with no icon, or a divider: no badge. |
+| 本节按用户要求使用英文（见右列）。 | **Confirm by:** on each platform, a failing test first: a title-only item with a badge has a visible badge whose anchor is the title's frame (within 1 pt / dp / vp / px), for a dot, a number and a text; then the icon added and removed again; then a labeled screenshot. |
+| 本节按用户要求使用英文（见右列）。 | **State (2026-11-30): NOT MET on any platform checked.** From reading the sources at `5e819ca9`; nothing was run. The table says what each does today. React Native and Flutter draw through the native cores and were not checked separately. |
+
+| Platform and host | With no icon today | Where |
+|:---|:---|:---|
+| iOS `CYLAnimatedItemView` (FlatDesign tab buttons included) | The badge is **hidden**: the badge anchor is hidden unless an animation view or an image shows | `CYLAnimatedItemView.swift`, `layoutBadgeAnchor`, `cylShowsIcon` |
+| iOS UIKit tab button | From the code, no host view is found when neither an animation nor an image view is visible; under Liquid Glass the item returns the tab button itself. What then shows was not traced | `UIControl+CYLBadgeExtention.swift`, `cyl_getActualBadgeSuperView`; `UITabBarItem+CYLBadgeExtention.swift` |
+| Android `CYLAnimatedItemView` | The badge is **hidden**: the anchor is `GONE` without an icon | `CYLAnimatedItemView.kt`, `placeIcon` |
+| Android tab button | The badge is placed from the **icon view's** box, never from the title | `CYLTabBar.kt`, `cyl_badgeAnchorRect` |
+| HarmonyOS `CYLAnimatedItemView` | The badge is **not drawn**: it sits inside the icon, which is only built when there is one | `CYLAnimatedItemView.ets`, `cylIcon`, `cylShowsIcon` |
+| Mini Program `cyl-animated-item` | The badge is **not rendered**: its anchor is inside the `wx:if="{{m.showsIcon}}"` view | `cyl-animated-item/index.wxml` |
+| HarmonyOS and Mini Program tab bars, plus buttons, plain views | Not checked | |
+
+| 中文 | English |
+|:---|:---|
+| 本节按用户要求使用英文（见右列）。 | **TODO:** iOS (Mac session), then the same behaviour on the other platforms (Windows sessions), including the unchecked hosts above. Score 0/100: iOS 30, Android 25, HarmonyOS 15, Mini Program 15, React Native and Flutter verified through their cores 5, labeled screenshots 10. |
 
 ## [CN]命名：哪里需要 cyl 前缀（按平台重新评估）
 ## [EN]Naming: where a cyl prefix is needed (reassessed per platform)
