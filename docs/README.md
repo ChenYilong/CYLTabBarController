@@ -367,6 +367,7 @@ docs/
 │   ├── harmonyos-badge-bounce-around-place.png
 │   ├── harmonyos-badge-extraction-p1-6.png
 │   ├── harmonyos-badge-once-animations.png
+│   ├── harmonyos-badge-tags-rotation-spring-repeats.png
 │   ├── harmonyos-bundle-image-row-localized.png
 │   ├── harmonyos-classifymenu-dark-animations-x86-9dc1f761.png
 │   ├── harmonyos-configuration-localization-bundle.png

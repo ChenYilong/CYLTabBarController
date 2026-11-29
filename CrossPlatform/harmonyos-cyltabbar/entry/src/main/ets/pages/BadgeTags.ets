@@ -1,5 +1,6 @@
 import { CYLAnimatedItemView, CYLAnimatedItemBackgroundStyle, CYLAnimatedItemCornerRadiusCapsule } from 'cylanimateditem';
 import { LengthMetrics } from '@kit.ArkUI';
+import { CYLBadge } from 'cyltabbar';
 
 /**
  * [EN] docs/Animated-Item-Badge-CrossPlatform.md, step H10: badges on tags that are a CYLAnimatedItemView. A tag only passes badgeValue
@@ -11,15 +12,27 @@ interface CYLBadgeTagSample {
   value: string;
   animation: string;
   reduce: boolean;
+  /** [EN] The title when it is not the animation's name. [CN] 与动画名称不同时的标题。 */
+  title?: string;
+  /** [EN] CYLBadge.repeatCount (-1: forever). [CN] CYLBadge.repeatCount（-1：无限）。 */
+  repeats?: number;
+  /** [EN] CYLBadge.customAnimation. [CN] CYLBadge.customAnimation。 */
+  custom?: string;
 }
 
-// [EN] The first nine badge samples; repeat counts have no attribute key. [CN] 前九个角标示例；重复次数没有对应的属性键。
+// [EN] The nine iOS badge tags first, then the HarmonyOS extras. Repeat counts and the rotation have no attribute key: the page sets them
+//      on the item's badge (`onBadgeWillShow`). [CN] 前九个与 iOS 角标标签相同，之后是鸿蒙额外示例。重复次数与旋转没有属性键：页面在条目的
+//      角标上设置（`onBadgeWillShow`）。
 const CYL_BADGE_TAG_SAMPLES: CYLBadgeTagSample[] = [
   { value: '3', animation: 'Scale', reduce: false },
   { value: '3', animation: 'Shake', reduce: false },
   { value: '3', animation: 'Bounce', reduce: false },
   { value: '', animation: 'Breathe', reduce: false },
   { value: '3', animation: 'Shake', reduce: true },
+  { value: 'new', animation: 'None', reduce: false, title: 'Rotation', custom: 'rotation' },
+  { value: '3', animation: 'ScaleOnce', reduce: false, title: 'Spring', repeats: -1 },
+  { value: '3', animation: 'Shake', reduce: false, title: 'Shake ×3', repeats: 3 },
+  { value: '3', animation: 'Bounce', reduce: false, title: 'Bounce ×3', repeats: 3 },
   { value: 'new', animation: 'RollingOnce', reduce: false },
   { value: '3', animation: 'ScaleOnce', reduce: false },
   { value: '8', animation: 'None', reduce: false },
@@ -63,6 +76,10 @@ struct CYLBadgeTag {
       reservesBadgeSpace: true,
       badgeValue: this.shows ? this.sample?.value : undefined,
       badgeAttributes: this.attributes(),
+      onBadgeWillShow: (badge: CYLBadge) => {
+        badge.repeatCount = this.sample?.repeats;
+        badge.customAnimation = this.sample?.custom;
+      },
       sizesToContent: true,
       itemBackgroundStyle: CYLAnimatedItemBackgroundStyle.liquidGlass,
       itemCornerRadius: CYLAnimatedItemCornerRadiusCapsule,
@@ -98,7 +115,7 @@ struct BadgeTags {
         }) {
           ForEach(CYL_BADGE_TAG_SAMPLES, (sample: CYLBadgeTagSample, index: number) => {
             CYLBadgeTag({
-              title: `${index + 1}. ${sample.animation}${sample.reduce ? ', Reduce Motion' : ''}`,
+              title: `${index + 1}. ${sample.title ?? sample.animation}${sample.reduce ? ', Reduce Motion' : ''}`,
               sample: sample,
               shows: this.shows,
               tagId: `cyl-badge-tag-${index + 1}`,

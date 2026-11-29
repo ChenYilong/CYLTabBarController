@@ -557,6 +557,13 @@ export struct CYLAnimatedItemView {
   @Prop reservesBadgeSpace: boolean = false;
   @Prop badgeAccessibilityLabel: string = '';
   @State cylBadge: CYLBadge = new CYLBadge();
+  /**
+   * [EN] Called with the item's badge before it shows a `badgeValue`, for what `badgeAttributes` has no key for
+   *      (`repeatCount`, `customAnimation`), as iOS and Android apps set it on the badge itself.
+   * [CN] 条目的角标显示 `badgeValue` 之前调用，用于 `badgeAttributes` 没有对应键的设置（`repeatCount`、`customAnimation`），
+   *      与 iOS、Android 的应用直接设置角标一致。
+   */
+  onBadgeWillShow?: (badge: CYLBadge) => void;
   @Prop isItemEnabled: boolean = true;
   @Prop axis: CYLAnimatedItemAxis = CYLAnimatedItemAxis.Horizontal;
   @Prop iconSize: number = 24;
@@ -1606,6 +1613,7 @@ export struct CYLAnimatedItemView {
       return;
     }
     cylApplyBadgeAttributes(this.cylBadge, this.badgeAttributes);
+    this.onBadgeWillShow?.(this.cylBadge);
     this.cylBadge.showBadgeValue(this.badgeValue, cylBadgeAnimationType(this.badgeAttributes));
   }
 
