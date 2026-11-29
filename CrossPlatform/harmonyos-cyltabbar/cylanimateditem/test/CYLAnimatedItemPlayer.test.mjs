@@ -149,3 +149,28 @@ test('GIF timing: default delays, the frame at a progress, the last frame at 1',
 test('GIF timing: a delay of 10 ms or less shows for 100 ms, as browsers and the iOS / Android engines do', () => {
   assert.deepEqual(G.cylGIFDelays(5, [10, 1, 11, 20, -5]), [100, 100, 11, 20, 100]);
 });
+
+test('playback speed 0 (paused by scrolling) holds the frame; resuming continues at the item speed', () => {
+  const player = timed();
+  const driver = new P.CYLAnimatedItemPlaybackDriver();
+  driver.attach(player, playback({ selected: true, speed: 2 }));
+  player.clock.advance(100);
+  driver.update(playback({ selected: true, speed: 0 }));
+  player.clock.advance(400);
+  assert.ok(Math.abs(player.progress - 0.2) < 1e-9, 'held while paused: ' + player.progress);
+  assert.equal(player.speed, 2, 'the speed itself is kept');
+  driver.update(playback({ selected: true, speed: 2 }));
+  player.clock.advance(100);
+  assert.ok(Math.abs(player.progress - 0.4) < 1e-9, 'continues: ' + player.progress);
+});
+
+test('a player attached while paused does not advance until resumed', () => {
+  const player = timed();
+  const driver = new P.CYLAnimatedItemPlaybackDriver();
+  driver.attach(player, playback({ selected: true, speed: 0 }));
+  player.clock.advance(300);
+  assert.equal(player.progress, 0);
+  driver.update(playback({ selected: true, speed: 1 }));
+  player.clock.advance(300);
+  assert.ok(Math.abs(player.progress - 0.3) < 1e-9, 'resumed: ' + player.progress);
+});

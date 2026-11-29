@@ -14,6 +14,7 @@ import lottie, { AnimationItem } from '@ohos/lottie';
 import { image } from '@kit.ImageKit';
 import { BusinessError } from '@kit.BasicServicesKit';
 import { util } from '@kit.ArkTS';
+import { http } from '@kit.NetworkKit';
 import { LifecycleController } from 'cylutils';
 import {
   CYLAnimatedItemEngineBinding, CYLAnimatedItemEngineState, CYLAnimatedItemEngineViews, CYLAnimatedItemPlayer,
@@ -31,6 +32,8 @@ export class CYLAnimatedItemLottiePlayer extends CYLAnimatedItemPlayer {
   readonly lottieItem: AnimationItem;
   /** [EN] The animation's name, for `destroy(name)`. [CN] 动画名称，用于 `destroy(name)`。 */
   readonly name: string;
+  /** [EN] `paused` stopped a pass in progress: continue it afterwards. [CN] `paused` 停下了正在进行的一遍：之后继续播放。 */
+  private heldByPause: boolean = false;
   /** [EN] A progress asked for before the file finished loading, applied once it has. [CN] 文件加载完成前请求的进度，加载后应用。 */
   private pendingProgress?: number;
   /** [EN] The colors applied (re-applied once the file has loaded). [CN] 已应用的颜色（文件加载完成后重新应用）。 */
@@ -104,10 +107,16 @@ export class CYLAnimatedItemLottiePlayer extends CYLAnimatedItemPlayer {
     this.pendingProgress = undefined;
     this.lottieItem.loop = this.loopsValue;
     this.lottieItem.setSpeed(this.speedValue);
-    this.lottieItem.goToAndPlay(0, true);
+    this.heldByPause = this.paused;
+    if (this.paused) {
+      this.lottieItem.goToAndStop(0, true);
+    } else {
+      this.lottieItem.goToAndPlay(0, true);
+    }
   }
 
   stopAtProgress(progress: number): void {
+    this.heldByPause = false;
     if (this.lottieItem.totalFrames <= 0) {
       this.pendingProgress = progress;
       return;
@@ -123,11 +132,37 @@ export class CYLAnimatedItemLottiePlayer extends CYLAnimatedItemPlayer {
   }
 
   protected applySpeed(): void {
+    // [EN] lottie-ohos at speed 0 pauses itself and does not continue at 1 (seen on the emulator): pause and play instead.
+    // [CN] lottie-ohos 速度为 0 时会自行暂停，设回 1 也不会继续（模拟器实测）：改用 pause 与 play。
+    if (this.paused) {
+      if (!this.lottieItem.isPaused) {
+        this.heldByPause = true;
+        this.lottieItem.pause();
+      }
+      return;
+    }
     this.lottieItem.setSpeed(this.speedValue);
+    if (this.heldByPause) {
+      this.heldByPause = false;
+      this.lottieItem.play();
+    }
   }
 
   protected applyLoops(): void {
     this.lottieItem.loop = this.loopsValue;
+  }
+}
+
+/** [EN] The Lottie JSON at an http(s) URL, or undefined (needs ohos.permission.INTERNET). [CN] http(s) 地址的 Lottie JSON，失败时为 undefined（需要 ohos.permission.INTERNET）。 */
+async function cylRemoteLottieData(url: string): Promise<Object | undefined> {
+  const request = http.createHttp();
+  try {
+    const response = await request.request(url, { expectDataType: http.HttpDataType.STRING });
+    return response.responseCode === 200 ? JSON.parse(response.result as string) as Object : undefined;
+  } catch (e) {
+    return undefined;
+  } finally {
+    request.destroy();
   }
 }
 
@@ -157,6 +192,8 @@ export struct CYLAnimatedItemLottieView {
   private context2D: CanvasRenderingContext2D = new CanvasRenderingContext2D(this.settings);
   private binding: CYLAnimatedItemEngineBinding = new CYLAnimatedItemEngineBinding();
   private loadedUrl: string = '';
+  /** [EN] Counts releases: a download that finishes after one is dropped. [CN] 释放次数：释放之后才完成的下载会被丢弃。 */
+  private loadGeneration: number = 0;
   private canvasReady: boolean = false;
 
   aboutToAppear(): void {
@@ -173,13 +210,19 @@ export struct CYLAnimatedItemLottieView {
   // [EN] The teardown block (CYLDeallocBlockExecutor), run by `aboutToDisappear`. [CN] 销毁块（CYLDeallocBlockExecutor），由 `aboutToDisappear` 运行。
   private cylTeardown(): void {
     this.unlisten?.();
+    this.cylRelease();
+  }
+
+  /** [EN] Releases the handed-out player and drops a download in progress. [CN] 释放已交出的播放器，并丢弃进行中的下载。 */
+  private cylRelease(): void {
+    this.loadGeneration += 1;
     this.binding.release();
   }
 
   cylStateChanged(): void {
     if (this.state.source.url !== this.loadedUrl) {
       // [EN] A new file (e.g. the dark one after a color mode change). [CN] 新文件（如切换深色模式后的文件）。
-      this.binding.release();
+      this.cylRelease();
       this.cylLoad();
       return;
     }
@@ -196,13 +239,25 @@ export struct CYLAnimatedItemLottieView {
     cylLottieCount += 1;
     const name = `cyl-animated-item-lottie-${cylLottieCount}`;
     if (/^https?:\/\//i.test(source.path)) {
-      // [EN] A remote file: @ohos/lottie downloads it (cyltabbar's CYLLottieIcon passed every path this way).
-      // [CN] 远程文件：由 @ohos/lottie 下载（cyltabbar 的 CYLLottieIcon 以这种方式传入所有路径）。
-      const remote: AnimationItem = lottie.loadAnimation({
-        container: this.context2D, renderer: 'canvas', loop: false, autoplay: false, name: name, path: source.path
+      // [EN] A remote file: @ohos/lottie reads `path` as a local asset only (seen on the emulator: "GetAsset failed", no
+      //      request sent), so the item downloads the JSON itself. Until it arrives the item keeps its still image.
+      // [CN] 远程文件：@ohos/lottie 只把 `path` 当本地资源读取（模拟器上为 "GetAsset failed"，没有发出请求），因此由本组件下载 JSON。
+      //      下载完成前条目保留静态图片。
+      const generation = this.loadGeneration;
+      cylRemoteLottieData(source.path).then((remote: Object | undefined) => {
+        if (generation !== this.loadGeneration) {
+          return;
+        }
+        if (remote === undefined) {
+          this.binding.failed(this.state, CYL_RESOURCE_NOT_FOUND);
+          return;
+        }
+        const item: AnimationItem = lottie.loadAnimation({
+          container: this.context2D, renderer: 'canvas', loop: false, autoplay: false, name: name, animationData: remote
+        });
+        item.addEventListener('data_failed', () => this.binding.failed(this.state, CYL_RESOURCE_DECODE_FAILED));
+        this.cylReady(new CYLAnimatedItemLottiePlayer(source, item, name));
       });
-      remote.addEventListener('data_failed', () => this.binding.failed(this.state, CYL_RESOURCE_NOT_FOUND));
-      this.cylReady(new CYLAnimatedItemLottiePlayer(source, remote, name));
       return;
     }
     const data = context === undefined ? undefined : cylLottieData(context, source);
@@ -243,7 +298,7 @@ export struct CYLAnimatedItemLottieView {
   /** [EN] Hands the player out; restoring colors reloads the file through it. [CN] 交出播放器；恢复颜色时通过它重新加载文件。 */
   private cylReady(player: CYLAnimatedItemLottiePlayer): void {
     player.reload = () => {
-      this.binding.release();
+      this.cylRelease();
       this.cylLoad();
     };
     this.binding.ready(this.state, player);

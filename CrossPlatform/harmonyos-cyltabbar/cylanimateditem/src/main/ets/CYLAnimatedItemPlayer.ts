@@ -40,6 +40,7 @@ export class CYLAnimatedItemPlayer {
   onEnded?: () => void;
   protected speedValue: number = 1;
   protected loopsValue: boolean = false;
+  private pausedValue: boolean = false;
 
   constructor(type: string, source: CYLAnimatedItemSource) {
     this.type = type;
@@ -66,6 +67,26 @@ export class CYLAnimatedItemPlayer {
   set speed(value: number) {
     this.speedValue = value > 0 ? value : 1;
     this.applySpeed();
+  }
+
+  /**
+   * [EN] Holds the current frame without changing `speed` (an item paused by scrolling).
+   * [CN] 保持当前帧且不改变 `speed`（条目因滚动而暂停）。
+   */
+  get paused(): boolean {
+    return this.pausedValue;
+  }
+
+  set paused(value: boolean) {
+    if (value !== this.pausedValue) {
+      this.pausedValue = value;
+      this.applySpeed();
+    }
+  }
+
+  /** [EN] The rate an engine plays at now: 0 while paused, else `speed`. [CN] 引擎当前的播放速率：暂停时为 0，否则为 `speed`。 */
+  protected get playbackRate(): number {
+    return this.pausedValue ? 0 : this.speedValue;
   }
 
   get loops(): boolean {
@@ -213,7 +234,7 @@ export class CYLAnimatedItemTimedPlayer extends CYLAnimatedItemPlayer {
     const now = this.clock.now();
     const elapsed = now - this.lastTick;
     this.lastTick = now;
-    let p = this.progressValue + elapsed * this.speedValue / this.durationMs;
+    let p = this.progressValue + elapsed * this.playbackRate / this.durationMs;
     let ended = false;
     if (p >= 1) {
       if (this.loopsValue) {
@@ -265,7 +286,7 @@ export class CYLAnimatedItemPlaybackDriver {
 
   attach(player: CYLAnimatedItemPlayer, playback: CYLAnimatedItemPlayback): void {
     this.player = player;
-    player.speed = playback.speed;
+    CYLAnimatedItemPlaybackDriver.applySpeed(player, playback.speed);
     player.loops = playback.loops;
     if (playback.selected) {
       CYLAnimatedItemPlaybackDriver.playSelected(player, playback);
@@ -283,7 +304,7 @@ export class CYLAnimatedItemPlaybackDriver {
     }
     this.last = CYLAnimatedItemPlaybackDriver.copy(playback);
     if (playback.speed !== last.speed) {
-      player.speed = playback.speed;
+      CYLAnimatedItemPlaybackDriver.applySpeed(player, playback.speed);
     }
     if (playback.loops !== last.loops) {
       player.loops = playback.loops;
@@ -304,6 +325,17 @@ export class CYLAnimatedItemPlaybackDriver {
     } else if (playback.selected && (playback.showsLastFrameWhenSelected === true) !== (last.showsLastFrameWhenSelected === true)) {
       CYLAnimatedItemPlaybackDriver.playSelected(player, playback);
     }
+  }
+
+  /**
+   * [EN] An item's playback speed 0 means paused (by scrolling): the player holds its frame and keeps its speed.
+   * [CN] 条目播放速度 0 表示（因滚动而）暂停：播放器保持当前帧并保留原速度。
+   */
+  private static applySpeed(player: CYLAnimatedItemPlayer, speed: number): void {
+    if (speed !== 0) {
+      player.speed = speed;
+    }
+    player.paused = speed === 0;
   }
 
   /** [EN] A selected item plays, or rests on the last frame. [CN] 选中的条目播放，或停在最后一帧。 */
