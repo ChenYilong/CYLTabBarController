@@ -8,6 +8,12 @@
 
 import UIKit
 
+#if canImport(CYLUtilsKit)
+import CYLUtilsKit
+#endif
+#if canImport(CYLBadge)
+import CYLBadge
+#endif
 /**
  [EN] A view controller that applies its navigation settings (`cyl_navigationBarHidden`, `cyl_disablePopGestureRecognizer`, …)
       as it appears and disappears. An `open` Swift class since docs/Swift-Migration.md step 113 (phase ②): subclasses are
@@ -25,25 +31,25 @@ open class CYLBaseViewController: UIViewController {
 
     open override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
-        cyl_viewWillAppearNavigationSetting(animated)
+        cylViewWillAppearNavigationSetting(animated)
     }
 
     open override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
-        cyl_viewDidAppearNavigationSetting(animated)
+        cylViewDidAppearNavigationSetting(animated)
     }
 
     open override func viewWillDisappear(_ animated: Bool) {
         super.viewWillDisappear(animated)
-        cyl_viewWillDisappearNavigationSetting(animated)
+        cylViewWillDisappearNavigationSetting(animated)
     }
 
     open override func viewDidDisappear(_ animated: Bool) {
         super.viewDidDisappear(animated)
-        cyl_viewDidDisappearNavigationSetting(animated)
+        cylViewDidDisappearNavigationSetting(animated)
     }
 
     deinit {
-        cyl_deallocNavigationSetting()
+        cylDeallocNavigationSetting()
     }
 }

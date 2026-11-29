@@ -35,6 +35,8 @@ Page({
     fits: ['contain', 'cover', 'fill'],
     colors: null,
     events: [],
+    endImage: true,
+    endCount: 0,
   },
 
   onLoad() {
@@ -75,21 +77,21 @@ Page({
     const pag = this.cylPAGFiles.find((candidate) => candidate.endsWith(`/${file}.bin`));
     this.setData({ file, path: pag || `/shared/lottie/${file}.json`, isPAG: Boolean(pag) });
   },
-  cyl_play() {
-    // [EN] cyl-rive's cyl_play only resumes; a play from the start sets the next Rooms value of house.riv.
-    // [CN] cyl-rive 的 cyl_play 只是继续播放；从头播放才会设置 house.riv 的下一个 Rooms 值。
+  cylPlay() {
+    // [EN] cyl-rive's cylPlay only resumes; a play from the start sets the next Rooms value of house.riv.
+    // [CN] cyl-rive 的 cylPlay 只是继续播放；从头播放才会设置 house.riv 的下一个 Rooms 值。
     const view = this.cyl_lottie();
-    if (this.data.isRive && typeof view.cyl_playFromStart === 'function') {
-      view.cyl_playFromStart();
+    if (this.data.isRive && typeof view.cylPlayFromStart === 'function') {
+      view.cylPlayFromStart();
     } else {
-      view.cyl_play();
+      view.cylPlay();
     }
   },
-  cyl_pause() {
-    this.cyl_lottie().cyl_pause();
+  cylPause() {
+    this.cyl_lottie().cylPause();
   },
-  cyl_stop() {
-    this.cyl_lottie().cyl_stop();
+  cylStop() {
+    this.cyl_lottie().cylStop();
   },
   cyl_speed(event) {
     this.setData({ speed: Number(event.currentTarget.dataset.value) });
@@ -102,6 +104,17 @@ Page({
   },
   cyl_recolor(event) {
     this.setData({ colors: event.detail.value ? { '**': '#FF3B30' } : null });
+  },
+  // [EN] showsImageWhenAnimationEnds: Play from the start, the switch, and the count of ended passes.
+  // [CN] showsImageWhenAnimationEnds：从头播放、开关，以及已结束的播放次数。
+  cyl_endItemPlay() {
+    this.selectComponent('#cyl-end-item').playAnimation();
+  },
+  cyl_endImage(event) {
+    this.setData({ endImage: event.detail.value });
+  },
+  cyl_endItemComplete() {
+    this.setData({ endCount: this.data.endCount + 1 });
   },
   // [EN] Tapping an event row copies it. [CN] 点击事件行复制该事件。
   cyl_copyEvent(event) {

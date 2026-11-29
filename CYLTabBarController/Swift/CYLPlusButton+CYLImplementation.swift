@@ -8,6 +8,12 @@
 
 import UIKit
 
+#if canImport(CYLUtilsKit)
+import CYLUtilsKit
+#endif
+#if canImport(CYLBadge)
+import CYLBadge
+#endif
 // [EN] The implementation of `CYLPlusButton`, translated from Objective-C (docs/Swift-Migration.md, step 52), like `CYLTabBar`
 //      in step 51. The class stays declared in Objective-C: apps subclass it in Objective-C, and `CYLTabBarController.h`
 //      names it. CYLPlusButton.m keeps the C globals of CYLTabBarController.h, the overrides and the public methods, each a
@@ -69,26 +75,26 @@ import UIKit
     func mirrorLegacyGlobals(plusButton: CYLPlusButton?, plusChildViewController: UIViewController?, width: CGFloat)
 }
 
-private func CYLPlusButtonClass(_ cls: AnyClass) -> CYLPlusButtonClassAPI {
+private func cylPlusButtonClass(_ cls: AnyClass) -> CYLPlusButtonClassAPI {
     unsafeBitCast(cls as AnyObject, to: CYLPlusButtonClassAPI.self)
 }
 
-private let CYLPlusButtonImageStates: [UIControl.State] = [.normal, .highlighted, .selected, [.selected, .highlighted], .disabled]
+private let cylPlusButtonImageStates: [UIControl.State] = [.normal, .highlighted, .selected, [.selected, .highlighted], .disabled]
 
 /**
  * [EN] The states UIKit draws from another state's image when they have none, darkened (highlighted) or faded (disabled), mapped
  *      to the state whose image they show instead.
  * [CN] 没有图片时，系统会用其他状态的图片并加暗（高亮）或变淡（禁用）绘制的状态，以及改为显示其图片的状态。
  */
-private let CYLPlusButtonDerivedImageStates: [(derived: UIControl.State, source: UIControl.State)] = [
+private let cylPlusButtonDerivedImageStates: [(derived: UIControl.State, source: UIControl.State)] = [
     (.highlighted, .normal), (.disabled, .normal), ([.selected, .highlighted], .selected),
 ]
 
 /** [EN] Between the image and the title it sits above. [CN] 图片与其下方标题之间的间距。 */
-private let CYLPlusButtonImageToTitleSpacing: CGFloat = 2
+private let cylPlusButtonImageToTitleSpacing: CGFloat = 2
 
 /** [EN] The name of the lens mask layer. [CN] 放大镜遮罩图层的名称。 */
-private let CYLPlusButtonLensMaskName = "CYLPlusButtonLensMask"
+private let cylPlusButtonLensMaskName = "CYLPlusButtonLensMask"
 
 // MARK: - Registry: context -> plus button
 
@@ -148,7 +154,7 @@ private final class CYLPlusButtonRegistry: @unchecked Sendable {
 }
 
 /** [EN] Points the globals at `registration` (nil clears them). [CN] 让全局变量指向 `registration`（nil 时清空）。 */
-private func CYLPlusButtonMirrorLegacyGlobals(_ registration: CYLPlusButtonRegistration?) {
+private func cylPlusButtonMirrorLegacyGlobals(_ registration: CYLPlusButtonRegistration?) {
     CYLPlusButtonRegistry.shared.latestContext = registration?.context
     // [EN] The globals are nonnull in CYLTabBarController.h, so Swift cannot clear them: CYLPlusButton.m sets them.
     // [CN] 这些全局变量在 CYLTabBarController.h 中为 nonnull，Swift 无法将其置空：由 CYLPlusButton.m 设置。
@@ -162,14 +168,14 @@ private func CYLPlusButtonMirrorLegacyGlobals(_ registration: CYLPlusButtonRegis
  *      and Flat tab bars lay the tabs out with it.
  * [CN] PlusButton 尺寸变化后（例如图片之后才加载）更新其 context 登记的宽度：经典与扁平样式的 TabBar 用它布局各 Tab。
  */
-private func CYLPlusButtonUpdateRegisteredWidth(_ plusButton: CYLPlusButton) {
+private func cylPlusButtonUpdateRegisteredWidth(_ plusButton: CYLPlusButton) {
     let registry = CYLPlusButtonRegistry.shared
     registry.withLock { registrations in
         for registration in registrations.values
         where registration.plusButton === plusButton || registration.boundCopies.contains(plusButton) {
             registration.plusButtonWidth = plusButton.bounds.width
             if registration.context == registry.latestContext {
-                CYLPlusButtonWidth = registration.plusButtonWidth
+                cylPlusButtonWidthValue = registration.plusButtonWidth
             }
         }
     }
@@ -183,7 +189,7 @@ private func CYLPlusButtonUpdateRegisteredWidth(_ plusButton: CYLPlusButton) {
  * [CN] 加载给 PlusButton 的所有图片在所有样式下都按原图绘制（`UIImageRenderingModeAlwaysOriginal`）：不会被 TabBar、液态玻璃的选中图层或按钮
  *      configuration 染色，按下时也不会变暗。
  */
-private func CYLPlusButtonOriginalImage(_ image: UIImage?) -> UIImage? {
+private func cylPlusButtonOriginalImage(_ image: UIImage?) -> UIImage? {
     guard let image, image.renderingMode != .alwaysOriginal else { return image }
     return image.withRenderingMode(.alwaysOriginal)
 }
@@ -192,7 +198,7 @@ private func CYLPlusButtonOriginalImage(_ image: UIImage?) -> UIImage? {
  * [EN] Whether two images draw the same picture: the same object, the same bitmap at the same size, or equal (e.g. the same symbol).
  * [CN] 两张图片是否绘制相同的内容：同一对象、相同尺寸的同一位图，或相等（例如同一 SF Symbol）。
  */
-private func CYLPlusButtonImagesDrawTheSame(_ image: UIImage?, _ otherImage: UIImage?) -> Bool {
+private func cylPlusButtonImagesDrawTheSame(_ image: UIImage?, _ otherImage: UIImage?) -> Bool {
     if image === otherImage {
         return true
     }
@@ -207,13 +213,13 @@ private func CYLPlusButtonImagesDrawTheSame(_ image: UIImage?, _ otherImage: UII
  * [EN] Draws the images a button already has as is: a stand-in returned by `+selectedContentView` may be any UIButton.
  * [CN] 让按钮已有的图片按原图绘制：`+selectedContentView` 返回的替身可能是任意 UIButton。
  */
-private func CYLPlusButtonDrawImagesAsIs(_ button: UIButton) {
-    for state in CYLPlusButtonImageStates {
+private func cylPlusButtonDrawImagesAsIs(_ button: UIButton) {
+    for state in cylPlusButtonImageStates {
         if let image = button.image(for: state), image.renderingMode != .alwaysOriginal {
-            button.setImage(CYLPlusButtonOriginalImage(image), for: state)
+            button.setImage(cylPlusButtonOriginalImage(image), for: state)
         }
         if let backgroundImage = button.backgroundImage(for: state), backgroundImage.renderingMode != .alwaysOriginal {
-            button.setBackgroundImage(CYLPlusButtonOriginalImage(backgroundImage), for: state)
+            button.setBackgroundImage(cylPlusButtonOriginalImage(backgroundImage), for: state)
         }
     }
 }
@@ -223,7 +229,7 @@ private func CYLPlusButtonDrawImagesAsIs(_ button: UIButton) {
  *      image view keeps its old frame.
  * [CN] `button` 的图标中心在 `view` 中的坐标；图标尚未布局或已隐藏时返回 nil：图片移除后，隐藏的 imageView 仍保留旧 frame。
  */
-private func CYLPlusButtonIconCenter(_ button: UIButton, in view: UIView?) -> CGPoint? {
+private func cylPlusButtonIconCenter(_ button: UIButton, in view: UIView?) -> CGPoint? {
     guard let imageView = button.imageView, let superview = imageView.superview, !imageView.isHidden, !imageView.frame.isEmpty else {
         return nil
     }
@@ -238,11 +244,11 @@ private func CYLPlusButtonIconCenter(_ button: UIButton, in view: UIView?) -> CG
  * [CN] 替身在其父视图中的中心。App 要求标题与 Tab 标题对齐时（`+alignsTitleWithTabBarItemTitles`），替身与 PlusButton 只对齐图标；其他布局，或图标
  *      尚未布局时，使用 PlusButton 的中心。以背景图为图片的按钮没有可对齐的图标。
  */
-private func CYLPlusButtonCenterOfStandIn(_ plusButton: CYLPlusButton, _ standIn: UIButton) -> CGPoint {
+private func cylPlusButtonCenterOfStandIn(_ plusButton: CYLPlusButton, _ standIn: UIButton) -> CGPoint {
     let container = standIn.superview
     if !plusButton.cylDrawsTitleOverBackgroundImage(), plusButton.cylAlignsTitleWithTabBarItemTitles(),
-       let plusIcon = CYLPlusButtonIconCenter(plusButton, in: container),
-       let standInIcon = CYLPlusButtonIconCenter(standIn, in: standIn) {
+       let plusIcon = cylPlusButtonIconCenter(plusButton, in: container),
+       let standInIcon = cylPlusButtonIconCenter(standIn, in: standIn) {
         return CGPoint(x: plusIcon.x - (standInIcon.x - standIn.bounds.midX), y: plusIcon.y - (standInIcon.y - standIn.bounds.midY))
     }
     return container?.convert(plusButton.center, from: plusButton.superview) ?? plusButton.center
@@ -254,10 +260,10 @@ private func CYLPlusButtonCenterOfStandIn(_ plusButton: CYLPlusButton, _ standIn
  * [CN] `plusButton` 位于液态玻璃 TabBar 中时为 YES：液态玻璃处于活动状态，且其 TabBarController 不是扁平样式（iOS 26 上使用扁平样式 TabBar 时
  *      `+isLiquidGlassActive` 也为 YES）。找不到 TabBarController 时为 NO。
  */
-private func CYLPlusButtonIsInLiquidGlassTabBar(_ plusButton: CYLPlusButton) -> Bool {
+private func cylPlusButtonIsInLiquidGlassTabBar(_ plusButton: CYLPlusButton) -> Bool {
     guard CYLConstants.isLiquidGlassActive() else { return false }
-    let tabBarController = plusButton.cyl_owningTabBarController()
-        ?? CYLTabBarController.cyl_tabBarController(forContext: CYLPlusButton.cylPlusButtonTabBarContext(forOwner: plusButton))
+    let tabBarController = plusButton.cylOwningTabBarController()
+        ?? CYLTabBarController.cylTabBarController(forContext: CYLPlusButton.cylPlusButtonTabBarContext(forOwner: plusButton))
     guard let tabBarController else { return false }
     return tabBarController.tabBarStyleType != .flatDesign
 }
@@ -266,7 +272,7 @@ private func CYLPlusButtonIsInLiquidGlassTabBar(_ plusButton: CYLPlusButton) -> 
  * [EN] YES when `view`, or a superview of it below `plusButton`, takes touches itself (issue #202).
  * [CN] `view` 或它在 `plusButton` 之下的某个父视图自己接收触摸时为 YES（issue #202）。
  */
-private func CYLPlusButtonSubviewTakesTouches(_ view: UIView, _ plusButton: UIView) -> Bool {
+private func cylPlusButtonSubviewTakesTouches(_ view: UIView, _ plusButton: UIView) -> Bool {
     var current: UIView? = view
     while let candidate = current, candidate !== plusButton {
         if let control = candidate as? UIControl, control.isEnabled {
@@ -285,14 +291,14 @@ private func CYLPlusButtonSubviewTakesTouches(_ view: UIView, _ plusButton: UIVi
  *      is the accessibility element. Hidden from accessibility.
  * [CN] 替身（`-selectedContentView`）是 PlusButton 在液态玻璃选中图层中的画面；真实 PlusButton 是无障碍元素。这里对无障碍隐藏。
  */
-private func CYLPlusButtonHideStandInFromAccessibility(_ plusButton: UIButton, _ standIn: UIButton) {
+private func cylPlusButtonHideStandInFromAccessibility(_ plusButton: UIButton, _ standIn: UIButton) {
     guard standIn !== plusButton else { return }
     standIn.isAccessibilityElement = false
     standIn.accessibilityElementsHidden = true
 }
 
 /** [EN] The first `UITabBar` among `view` and its superviews. [CN] `view` 及其父视图中的第一个 `UITabBar`。 */
-private func CYLPlusButtonSystemTabBar(of view: UIView?) -> UITabBar? {
+private func cylPlusButtonSystemTabBar(of view: UIView?) -> UITabBar? {
     var current = view
     while let candidate = current {
         if let tabBar = candidate as? UITabBar {
@@ -386,7 +392,7 @@ extension CYLPlusButton {
      * [CN] 运行时看到的本按钮的类（`object_getClass`），运行时创建的类因此由其自身回答。
      */
     private var cylClass: CYLPlusButtonClassAPI {
-        CYLPlusButtonClass(object_getClass(self) ?? type(of: self))
+        cylPlusButtonClass(object_getClass(self) ?? type(of: self))
     }
 
     /** [EN] The stand-in, unless it is this button itself. [CN] 替身（不是本按钮自身时）。 */
@@ -412,7 +418,7 @@ extension CYLPlusButton {
         if let title, !title.isEmpty {
             return title
         }
-        return CYLLocalizedString("加号按钮")
+        return cylLocalizedString("加号按钮")
     }
 
     @objc(cyl_plusButtonSetAccessibilityLabel:)
@@ -482,9 +488,9 @@ extension CYLPlusButton {
         }
         titleLabel?.textAlignment = .center
         titleLabel?.font = UIFont.systemFont(ofSize: 10)
-        setTitle(CYLLocalizedString(title ?? ""), for: .normal)
+        setTitle(cylLocalizedString(title ?? ""), for: .normal)
         setTitleColor(.gray, for: .normal)
-        setTitle(CYLLocalizedString(selectedTitle ?? title ?? ""), for: .selected)
+        setTitle(cylLocalizedString(selectedTitle ?? title ?? ""), for: .selected)
         setTitleColor(selectedTitleColor ?? .blue, for: .selected)
         cylPlusButtonStorage.isMadeWithImageAndTitle = true
         sizeToFit()
@@ -501,8 +507,8 @@ extension CYLPlusButton {
     private func cylSetImage(_ image: UIImage?, for state: UIControl.State, explicitStates: inout Set<UInt>,
                              getter: (UIControl.State) -> UIImage?, setter: (UIImage?, UIControl.State) -> Void) {
         explicitStates.insert(state.rawValue)
-        setter(CYLPlusButtonOriginalImage(image), state)
-        for (derived, source) in CYLPlusButtonDerivedImageStates where !explicitStates.contains(derived.rawValue) {
+        setter(cylPlusButtonOriginalImage(image), state)
+        for (derived, source) in cylPlusButtonDerivedImageStates where !explicitStates.contains(derived.rawValue) {
             // [EN] `getter` falls back like UIKit (e.g. no selected image: the normal one). [CN] `getter` 与系统一样回退。
             setter(getter(source), derived)
         }
@@ -531,7 +537,7 @@ extension CYLPlusButton {
     @objc(cyl_removeImage)
     func cylRemoveImage() {
         let standIn = cylStandIn
-        for state in CYLPlusButtonImageStates {
+        for state in cylPlusButtonImageStates {
             setImage(nil, for: state)
             standIn?.setImage(nil, for: state)
         }
@@ -548,7 +554,7 @@ extension CYLPlusButton {
 
     /** [EN] Liquid Glass with a plus child view controller. [CN] 液态玻璃且有 PlusButton 子控制器。 */
     private func cylStandInShowsNormalImageOnly() -> Bool {
-        CYLPlusButtonIsInLiquidGlassTabBar(self) && CYLPlusButton.cylPlusChildViewController(forOwner: self) != nil
+        cylPlusButtonIsInLiquidGlassTabBar(self) && CYLPlusButton.cylPlusChildViewControllerValue(forOwner: self) != nil
     }
 
     /**
@@ -574,11 +580,11 @@ extension CYLPlusButton {
         if image == nil && !removingIfEmpty {
             return
         }
-        if var configuration = standIn.configuration, !CYLPlusButtonImagesDrawTheSame(configuration.image, image) {
+        if var configuration = standIn.configuration, !cylPlusButtonImagesDrawTheSame(configuration.image, image) {
             configuration.image = image
             standIn.configuration = configuration
         }
-        for state in CYLPlusButtonImageStates where !CYLPlusButtonImagesDrawTheSame(standIn.image(for: state), image) {
+        for state in cylPlusButtonImageStates where !cylPlusButtonImagesDrawTheSame(standIn.image(for: state), image) {
             standIn.setImage(image, for: state)
         }
         // [EN] The real button is selected while the stand-in shows, so it draws the same picture too; its own selected image
@@ -586,7 +592,7 @@ extension CYLPlusButton {
         // [CN] 显示替身时真实按钮处于选中状态，因此也绘制同一张图片；它自己的选中图片仍可通过 `-imageForState:` 读取。
         let storage = cylPlusButtonStorage
         for state: UIControl.State in [.selected, [.selected, .highlighted]] {
-            guard let drawnImage = cylSuper.superImage(for: state), !CYLPlusButtonImagesDrawTheSame(drawnImage, image) else {
+            guard let drawnImage = cylSuper.superImage(for: state), !cylPlusButtonImagesDrawTheSame(drawnImage, image) else {
                 continue
             }
             if storage.keptSelectedImages[state.rawValue] == nil {
@@ -631,7 +637,7 @@ extension CYLPlusButton {
             let center = self.center
             bounds = CGRect(origin: .zero, size: CGSize(width: max(size.width, fittingSize.width), height: max(size.height, fittingSize.height)))
             self.center = center
-            CYLPlusButtonUpdateRegisteredWidth(self)
+            cylPlusButtonUpdateRegisteredWidth(self)
         }
         setNeedsLayout()
         superview?.setNeedsLayout()
@@ -643,8 +649,8 @@ extension CYLPlusButton {
         if var newConfiguration = configuration,
            (newConfiguration.image.map { $0.renderingMode != .alwaysOriginal } ?? false) ||
            (newConfiguration.background.image.map { $0.renderingMode != .alwaysOriginal } ?? false) {
-            newConfiguration.image = CYLPlusButtonOriginalImage(newConfiguration.image)
-            newConfiguration.background.image = CYLPlusButtonOriginalImage(newConfiguration.background.image)
+            newConfiguration.image = cylPlusButtonOriginalImage(newConfiguration.image)
+            newConfiguration.background.image = cylPlusButtonOriginalImage(newConfiguration.background.image)
             configuration = newConfiguration
         }
         let oldConfiguration = self.configuration
@@ -652,8 +658,8 @@ extension CYLPlusButton {
         // [EN] Only a new picture: the plus button sets its configuration too (e.g. without the title, #636), and treating that
         //      as a new picture moved the title back and forth forever. Images are compared by what they draw.
         // [CN] 仅在图片变化时处理：PlusButton 自己也会设置 configuration（例如去掉标题，#636），把它当作新图片会让标题来回移动、无限循环。按绘制内容比较图片。
-        if !CYLPlusButtonImagesDrawTheSame(configuration?.image, oldConfiguration?.image) ||
-            !CYLPlusButtonImagesDrawTheSame(configuration?.background.image, oldConfiguration?.background.image) {
+        if !cylPlusButtonImagesDrawTheSame(configuration?.image, oldConfiguration?.image) ||
+            !cylPlusButtonImagesDrawTheSame(configuration?.background.image, oldConfiguration?.background.image) {
             cylUpdateSelectedContentViewImage()
             cylContentImageDidChange()
         }
@@ -687,7 +693,7 @@ extension CYLPlusButton {
         cylRestoreOriginalTitleFontBeforeTitleMoves()
         cylGrowToFitContentIfNeeded()
         if objc_getAssociatedObject(self, unsafeBitCast(NSSelectorFromString("cyl_badgeAnchorViewAlignedToView:"), to: UnsafeRawPointer.self)) != nil {
-            cyl_refreshBadge()
+            cylRefreshBadge()
         }
         cylShowRequestedBadgeIfNeeded()
     }
@@ -719,7 +725,7 @@ extension CYLPlusButton {
         guard let value = storage.requestedBadgeValue else { return }
         let animationType = storage.requestedBadgeAnimationType ?? NSNumber(value: 0)
         for control in cylPlusButtonBadgeLayerControls() where control.cyl_badge?.superview == nil {
-            control.cyl_showBadgeValueInThisLayer(value, animationTypeValue: animationType)
+            control.cylShowBadgeValueInThisLayer(value, animationTypeValue: animationType)
         }
     }
 
@@ -731,7 +737,7 @@ extension CYLPlusButton {
      */
     @objc(cyl_plusButtonBadgeLayerControls)
     func cylPlusButtonBadgeLayerControls() -> [UIControl] {
-        if let standIn = cylStandIn, CYLPlusButtonIsInLiquidGlassTabBar(self) {
+        if let standIn = cylStandIn, cylPlusButtonIsInLiquidGlassTabBar(self) {
             return [self, standIn]
         }
         return [self]
@@ -761,7 +767,15 @@ extension CYLPlusButton {
 
     @objc(cyl_alignsTitleWithTabBarItemTitles)
     func cylAlignsTitleWithTabBarItemTitles() -> Bool {
-        cylClass.alignsTitleWithTabBarItemTitles?() ?? false
+        if let aligns = cylClass.alignsTitleWithTabBarItemTitles?() {
+            return aligns
+        }
+        // [EN] Not implemented: the core's default. A plus button with a title (and not one whose title is part of its background image) lines
+        //      its title up with the tab titles, so no app has to implement the method; implementing it can still return NO.
+        // [CN] 未实现：核心的默认值。有标题的 PlusButton（标题不是背景图的一部分）使其标题与 Tab 标题对齐，App 无需实现该方法；
+        //      实现后仍可返回 NO。
+        let title = title(for: .normal) ?? configuration?.title ?? ""
+        return !title.isEmpty && !cylDrawsTitleOverBackgroundImage()
     }
 
     @objc(cyl_plusButtonSetNeedsTitleAlignment)
@@ -841,10 +855,10 @@ extension CYLPlusButton {
     private func cylCenterOfStandIn(forCenter center: CGPoint) -> CGPoint {
         guard superview != nil, CYLConstants.isLiquidGlassActive(), cylIsInPlatterSelectedLayer(),
               let plusButton = CYLPlusButton.cylPlusButton(forOwner: self), plusButton !== self, plusButton.superview != nil,
-              CYLPlusButton.cylPlusChildViewController(forOwner: self) != nil, plusButton.cylStandInFollowsPlusButton() else {
+              CYLPlusButton.cylPlusChildViewControllerValue(forOwner: self) != nil, plusButton.cylStandInFollowsPlusButton() else {
             return center
         }
-        return CYLPlusButtonCenterOfStandIn(plusButton, self)
+        return cylPlusButtonCenterOfStandIn(plusButton, self)
     }
 
     /**
@@ -875,7 +889,7 @@ extension CYLPlusButton {
         if (cylPlusButtonStorage.movedTitle ?? "").isEmpty && (currentTitle ?? "").isEmpty {
             return false
         }
-        return CYLPlusButtonSystemTabBar(of: superview) != nil
+        return cylPlusButtonSystemTabBar(of: superview) != nil
     }
 
     /**
@@ -902,10 +916,10 @@ extension CYLPlusButton {
      * [CN] PlusButton 下方 TabBarItem 的控制器：PlusButton 的子控制器，没有时为占位控制器。
      */
     private func cylViewControllerOfTabBarItem() -> UIViewController? {
-        if let plusChildViewController = CYLPlusButton.cylPlusChildViewController(forOwner: self) {
+        if let plusChildViewController = CYLPlusButton.cylPlusChildViewControllerValue(forOwner: self) {
             return plusChildViewController
         }
-        return cyl_owningTabBarController()?.viewControllers?.first { $0.cyl_isPlaceholder }
+        return cylOwningTabBarController()?.viewControllers?.first { $0.cyl_isPlaceholder }
     }
 
     private func cylLayOutForTitleInTabBarItem() {
@@ -1059,7 +1073,7 @@ extension CYLPlusButton {
      */
     private func cylOwnTitleLabelInTabBarItem(nearX x: CGFloat, in container: UIView) -> UILabel? {
         guard let movedTitle = cylPlusButtonStorage.movedTitle, !movedTitle.isEmpty,
-              let systemTabBar = CYLPlusButtonSystemTabBar(of: superview) else {
+              let systemTabBar = cylPlusButtonSystemTabBar(of: superview) else {
             return nil
         }
         if let slotLabel = cylTitleLabel(movedTitle, inSlotTabButtonNearX: x, in: container) {
@@ -1071,7 +1085,7 @@ extension CYLPlusButton {
         while !views.isEmpty {
             let view = views.removeFirst()
             // [EN] Not the plus button, nor anything in the selected layer. [CN] 跳过 PlusButton 及选中图层中的一切。
-            if view === self || view.cyl_isPlatterSelectedContentView() {
+            if view === self || view.cylIsPlatterSelectedContentView() {
                 continue
             }
             if let label = view as? UILabel {
@@ -1101,13 +1115,13 @@ extension CYLPlusButton {
               slotTabButton !== self else {
             return nil
         }
-        if CYLConstants.isLiquidGlassActive() && !slotTabButton.cyl_isPlatterNormalControl() {
+        if CYLConstants.isLiquidGlassActive() && !slotTabButton.cylIsPlatterNormalControl() {
             return nil
         }
         var views: [UIView] = [slotTabButton]
         while !views.isEmpty {
             let view = views.removeFirst()
-            if view === self || view.cyl_isPlatterSelectedContentView() {
+            if view === self || view.cylIsPlatterSelectedContentView() {
                 continue
             }
             if let label = view as? UILabel {
@@ -1132,12 +1146,12 @@ extension CYLPlusButton {
         guard CYLConstants.isLiquidGlassActive() else { return true }
         var ancestor = view.superview
         while let candidate = ancestor {
-            if candidate.cyl_isPlatterSelectedContentView() {
+            if candidate.cylIsPlatterSelectedContentView() {
                 return false
             }
             ancestor = candidate.superview
         }
-        return cylTabButton(ofTabBarItemTitleLabel: view)?.cyl_isPlatterNormalControl() ?? false
+        return cylTabButton(ofTabBarItemTitleLabel: view)?.cylIsPlatterNormalControl() ?? false
     }
 
     /**
@@ -1153,7 +1167,7 @@ extension CYLPlusButton {
         cylUpdateLiquidGlassMask()
     }
 
-    /** [EN] Puts the stand-in in place (`CYLPlusButtonCenterOfStandIn()`). [CN] 放置替身。 */
+    /** [EN] Puts the stand-in in place (`cylPlusButtonCenterOfStandIn()`). [CN] 放置替身。 */
     @objc(cyl_placeSelectedContentView)
     func cylPlaceSelectedContentView() {
         guard let selectedContentView = cylPlusButtonStorage.selectedContentView, selectedContentView.superview != nil,
@@ -1161,7 +1175,7 @@ extension CYLPlusButton {
             return
         }
         selectedContentView.layoutIfNeeded()
-        let center = CYLPlusButtonCenterOfStandIn(self, selectedContentView)
+        let center = cylPlusButtonCenterOfStandIn(self, selectedContentView)
         if center != selectedContentView.center {
             selectedContentView.center = center
         }
@@ -1225,7 +1239,7 @@ extension CYLPlusButton {
 
     private func cylApplyLiquidGlassLensMask() {
         if cylPlusButtonStorage.isLensMaskSuspended {
-            if layer.mask?.name == CYLPlusButtonLensMaskName {
+            if layer.mask?.name == cylPlusButtonLensMaskName {
                 layer.mask = nil
             }
             return
@@ -1234,11 +1248,11 @@ extension CYLPlusButton {
         let standInTabButton = standIn?.cyl_insertedForTabControl ?? (standIn?.superview as? UIControl)
         // [EN] The plus button's own `selected` flag stays NO while its page is selected: ask the tab bar controller.
         // [CN] PlusButton 的页面被选中时，按钮自身的 `selected` 仍为 NO：以 TabBarController 的选中为准。
-        let plusPage = CYLPlusButton.cylPlusChildViewController(forOwner: self)
-        let selectedPage = cyl_owningTabBarController()?.selectedViewController
+        let plusPage = CYLPlusButton.cylPlusChildViewControllerValue(forOwner: self)
+        let selectedPage = cylOwningTabBarController()?.selectedViewController
         let plusPageSelected = plusPage != nil && (selectedPage === plusPage || (selectedPage != nil && selectedPage === plusPage?.navigationController))
         var masks = plusPageSelected && standIn != nil && standIn !== self && standIn?.window != nil && standIn?.window === window &&
-            standIn?.isHidden == false && standInTabButton != nil && !cylIsInPlatterSelectedLayer() && CYLPlusButtonIsInLiquidGlassTabBar(self)
+            standIn?.isHidden == false && standInTabButton != nil && !cylIsInPlatterSelectedLayer() && cylPlusButtonIsInLiquidGlassTabBar(self)
         // [EN] Only mask once the lens sits on the plus slot; until then check again every 0.1 s.
         // [CN] 只有放大镜停在 PlusButton 的位置上时才遮住；在此之前每 0.1 秒重新判断。
         if masks, let standInTabButton, !cylLensIsOnTabButton(standInTabButton) {
@@ -1248,7 +1262,7 @@ extension CYLPlusButton {
             }
         }
         // [EN] A mask the app set itself is kept. [CN] 保留 App 自己设置的遮罩。
-        let ownsMask = layer.mask == nil || layer.mask?.name == CYLPlusButtonLensMaskName
+        let ownsMask = layer.mask == nil || layer.mask?.name == cylPlusButtonLensMaskName
         var hidden = CGRect.null
         if masks && ownsMask {
             layoutIfNeeded()
@@ -1271,7 +1285,7 @@ extension CYLPlusButton {
         path.append(UIBezierPath(rect: hidden))
         let mask = (layer.mask as? CAShapeLayer) ?? {
             let newMask = CAShapeLayer()
-            newMask.name = CYLPlusButtonLensMaskName
+            newMask.name = cylPlusButtonLensMaskName
             newMask.fillRule = .evenOdd
             layer.mask = newMask
             return newMask
@@ -1421,9 +1435,9 @@ extension CYLPlusButton {
      *      选中颜色取所在按钮为选中状态的标题颜色，否则取其他颜色。无法判断时为 nil。
      */
     private func cylTitleColors(ofTabBarItemTitleLabels labels: [UILabel]) -> (normal: UIColor?, selected: UIColor?) {
-        if CYLConstants.isLiquidGlassActive(), CYLPlusButtonSystemTabBar(of: superview) != nil {
+        if CYLConstants.isLiquidGlassActive(), cylPlusButtonSystemTabBar(of: superview) != nil {
             let normalColor = cylColor(.label, resolvedFor: labels.first)
-            let selectedLabel = labels.first { cylTabButton(ofTabBarItemTitleLabel: $0)?.cyl_isPlatterSelectedControl() ?? false }
+            let selectedLabel = labels.first { cylTabButton(ofTabBarItemTitleLabel: $0)?.cylIsPlatterSelectedControl() ?? false }
             return (normalColor, selectedLabel.flatMap { cylShownTextColor(of: $0) })
         }
         let colors = NSCountedSet()
@@ -1490,7 +1504,7 @@ extension CYLPlusButton {
     private func cylIsInPlatterSelectedLayer() -> Bool {
         var view = superview
         while let candidate = view {
-            if candidate.cyl_isPlatterSelectedContentView() {
+            if candidate.cylIsPlatterSelectedContentView() {
                 return true
             }
             view = candidate.superview
@@ -1500,7 +1514,7 @@ extension CYLPlusButton {
 
     /** [EN] The tab button a tab item title belongs to. [CN] TabBarItem 标题所属的 Tab 按钮。 */
     private func cylTabButton(ofTabBarItemTitleLabel label: UIView) -> UIControl? {
-        label.superview?.cyl_nearestControl(below: nil)
+        label.superview?.cylNearestControl(below: nil)
     }
 
     /**
@@ -1514,7 +1528,7 @@ extension CYLPlusButton {
         if !(labelSuperview is UIControl), label === labelSuperview.cyl_badge {
             return false
         }
-        guard let tabButton = labelSuperview.cyl_nearestControl(below: tabBar) else { return false }
+        guard let tabButton = labelSuperview.cylNearestControl(below: tabBar) else { return false }
         return !tabButton.cyl_isPlaceholder && !CYLPlusButton.cylPlusButtonIsPlusButtonView(tabButton)
     }
 
@@ -1574,7 +1588,7 @@ extension CYLPlusButton {
         var titleCenterY = imageHeight + verticalMargin * 2 + lineHeight * 0.5 + 10
         if let alignedTitleCenterY = cylPlusButtonStorage.alignedTitleCenterY, !cylShowsTitleInTabBarItem() {
             titleCenterY = alignedTitleCenterY
-            imageCenter.y = titleCenterY - lineHeight * 0.5 - CYLPlusButtonImageToTitleSpacing - imageSize.height * 0.5
+            imageCenter.y = titleCenterY - lineHeight * 0.5 - cylPlusButtonImageToTitleSpacing - imageSize.height * 0.5
         }
         let imageFrame = CGRect(x: imageCenter.x - imageSize.width * 0.5, y: imageCenter.y - imageSize.height * 0.5,
                                 width: imageSize.width, height: imageSize.height)
@@ -1586,7 +1600,7 @@ extension CYLPlusButton {
     @objc(cyl_plusButtonRegister)
     class func cylPlusButtonRegister() {
         guard (self as AnyClass).conforms(to: CYLPlusButtonSubclassing.self) else { return }
-        let classAPI = CYLPlusButtonClass(self)
+        let classAPI = cylPlusButtonClass(self)
         let registration = CYLPlusButtonRegistration()
         registration.context = cylPlusButtonMatchedTabBarContext()
         registration.plusButtonClass = self
@@ -1606,7 +1620,7 @@ extension CYLPlusButton {
                 CYLPlusButtonIndex = UInt(index)
             } else {
                 #if DEBUG
-                assertionFailure(CYLLocalizedString("[DEBUG INFO] 如果你想使用 PlusChildViewController 样式，你必须同时在你自定义的 plusButton 中实现 `+indexOfPlusButtonInTabBar`，来指定 plusButton 的位置。"))
+                assertionFailure(cylLocalizedString("[DEBUG INFO] 如果你想使用 PlusChildViewController 样式，你必须同时在你自定义的 plusButton 中实现 `+indexOfPlusButtonInTabBar`，来指定 plusButton 的位置。"))
                 #endif
             }
         } else {
@@ -1615,7 +1629,7 @@ extension CYLPlusButton {
         }
         CYLPlusButtonRegistry.shared.withLock { registrations in
             registrations[registration.context] = registration
-            CYLPlusButtonMirrorLegacyGlobals(registration)
+            cylPlusButtonMirrorLegacyGlobals(registration)
         }
     }
 
@@ -1638,7 +1652,7 @@ extension CYLPlusButton {
         let removedRegistration: CYLPlusButtonRegistration? = registry.withLock { registrations in
             guard let registration = registrations.removeValue(forKey: tabBarContext) else { return nil }
             if registry.latestContext == tabBarContext {
-                CYLPlusButtonMirrorLegacyGlobals(nil)
+                cylPlusButtonMirrorLegacyGlobals(nil)
             }
             return registration
         }
@@ -1675,13 +1689,13 @@ extension CYLPlusButton {
             return
         }
         let context = CYLPlusButton.cylPlusButtonTabBarContext(forOwner: sender)
-        var tabBarController = sender.cyl_owningTabBarController()
+        var tabBarController = sender.cylOwningTabBarController()
         if tabBarController?.cyl_context != context {
-            tabBarController = CYLTabBarController.cyl_tabBarController(forContext: context)
+            tabBarController = CYLTabBarController.cylTabBarController(forContext: context)
         }
         // [EN] That controller's own plus child view controller. [CN] 该控制器自己的 PlusButton 子控制器。
         guard let tabBarController,
-              let plusChildViewController = CYLPlusButton.cylPlusChildViewController(forOwner: tabBarController),
+              let plusChildViewController = CYLPlusButton.cylPlusChildViewControllerValue(forOwner: tabBarController),
               let index = tabBarController.viewControllers?.firstIndex(of: plusChildViewController) else {
             return
         }
@@ -1725,8 +1739,8 @@ extension CYLPlusButton {
 
     @objc(isLayoutCentered)
     func cylIsLayoutCentered() -> Bool {
-        cylConstantOfPlusButtonCenterYOffset(forTabBarHeight: cyl_tabBarController?.tabBar.cylBoundsSize().height ?? 0) == 0 &&
-            cylMultiplierOfTabBarHeight(cyl_tabBarController?.tabBar.cylBoundsSize().height ?? 0, plusButtonHeight: frame.height) == 0.5
+        cylConstantOfPlusButtonCenterYOffset(forTabBarHeight: cylTabBarController?.tabBar.cylBoundsSize().height ?? 0) == 0 &&
+            cylMultiplierOfTabBarHeight(cylTabBarController?.tabBar.cylBoundsSize().height ?? 0, plusButtonHeight: frame.height) == 0.5
     }
 
     @objc(cyl_plusButtonMultiplierOfTabBarHeight:)
@@ -1812,7 +1826,7 @@ extension CYLPlusButton {
         // [EN] Front to back; each subview hit-tests in its own bounds. [CN] 从前往后；每个子视图在自身范围内做 hitTest。
         for subview in subviews.reversed() {
             if let hitView = subview.hitTest(subview.convert(point, from: self), with: event),
-               CYLPlusButtonSubviewTakesTouches(hitView, self) {
+               cylPlusButtonSubviewTakesTouches(hitView, self) {
                 return hitView
             }
         }
@@ -1955,18 +1969,18 @@ extension CYLPlusButton {
 
     @objc(cyl_tabButtonHighlightTouchDown)
     func cylTabButtonHighlightTouchDown() {
-        cyl_owningTabBarController()?.cylTabButtonTouchDown(self)
+        cylOwningTabBarController()?.cylTabButtonTouchDown(self)
     }
 
     @objc(cyl_tabButtonHighlightTouchUp)
     func cylTabButtonHighlightTouchUp() {
-        cyl_owningTabBarController()?.cylTabButtonTouchUp(self)
+        cylOwningTabBarController()?.cylTabButtonTouchUp(self)
     }
 
     @objc(cyl_tabBarItemGestureTouchDown)
     func cylTabBarItemGestureTouchDown() {
         let storage = cylPlusButtonStorage
-        storage.selectedViewControllerAtTouchDown = cyl_owningTabBarController()?.selectedViewController
+        storage.selectedViewControllerAtTouchDown = cylOwningTabBarController()?.selectedViewController
         storage.hasTouchDownForTabBarItemGesture = true
     }
 
@@ -1976,7 +1990,7 @@ extension CYLPlusButton {
         let selectedViewController = storage.hasTouchDownForTabBarItemGesture ? storage.selectedViewControllerAtTouchDown : nil
         storage.hasTouchDownForTabBarItemGesture = false
         storage.selectedViewControllerAtTouchDown = nil
-        cyl_owningTabBarController()?.cylRecognizePlusButtonTap(self, selectedViewControllerAtTouchDown: selectedViewController)
+        cylOwningTabBarController()?.cylRecognizePlusButtonTap(self, selectedViewControllerAtTouchDown: selectedViewController)
     }
 
     // MARK: The stand-in in the selected layer
@@ -1987,7 +2001,7 @@ extension CYLPlusButton {
         if let snapshot = storage.snapshot, let cgImage = snapshot.cgImage {
             return UIImage(cgImage: cgImage, scale: snapshot.scale, orientation: snapshot.imageOrientation)
         }
-        storage.snapshot = cyl_takeSnapshot()
+        storage.snapshot = cylTakeSnapshot()
         return storage.snapshot
     }
 
@@ -1999,7 +2013,7 @@ extension CYLPlusButton {
      */
     @objc(cyl_plusButtonClassSelectedContentView)
     class func cylPlusButtonClassSelectedContentView() -> UIButton? {
-        let plusButton = CYLPlusButtonClass(self).plusButton?() as? UIButton
+        let plusButton = cylPlusButtonClass(self).plusButton?() as? UIButton
         if let plusButton, cylControlReportsTapsEntryPoint(plusButton) {
             plusButton.isHighlighted = true
         }
@@ -2013,8 +2027,8 @@ extension CYLPlusButton {
             return selectedContentView
         }
         if let button = cylClass.selectedContentView?() {
-            CYLPlusButtonDrawImagesAsIs(button)
-            CYLPlusButtonHideStandInFromAccessibility(self, button)
+            cylPlusButtonDrawImagesAsIs(button)
+            cylPlusButtonHideStandInFromAccessibility(self, button)
             storage.selectedContentView = button
             // FIX: the plus button's stand-in kept the original image after a theme
             // [EN] Liquid Glass only. The class makes a new plus button with the app's original images: give it the images set since
@@ -2022,7 +2036,7 @@ extension CYLPlusButton {
             // [CN] 仅液态玻璃。类方法新建的 PlusButton 使用 App 原来的图片：为它设置之后更新过的图片（启动时恢复的主题曾让替身保持旧图片）。
             if cylStandInShowsNormalImageOnly() {
                 cylUpdateSelectedContentViewImage()
-            } else if button !== self && CYLPlusButtonIsInLiquidGlassTabBar(self) {
+            } else if button !== self && cylPlusButtonIsInLiquidGlassTabBar(self) {
                 if let image = storage.updatedImage {
                     button.setImage(image, for: .normal)
                     button.setImage(storage.updatedSelectedImage ?? image, for: .highlighted)
@@ -2037,8 +2051,8 @@ extension CYLPlusButton {
         }
         let selectedContentView = UIButton(type: .custom)
         let classAPI = cylClass
-        selectedContentView.setImage(CYLPlusButtonOriginalImage(classAPI.contentImage?() ?? cylPlusButtonContentImage() ?? UIImage()), for: .normal)
-        selectedContentView.setImage(CYLPlusButtonOriginalImage(classAPI.selectedContentImage?() ?? cylPlusButtonSelectedContentImage() ?? UIImage()),
+        selectedContentView.setImage(cylPlusButtonOriginalImage(classAPI.contentImage?() ?? cylPlusButtonContentImage() ?? UIImage()), for: .normal)
+        selectedContentView.setImage(cylPlusButtonOriginalImage(classAPI.selectedContentImage?() ?? cylPlusButtonSelectedContentImage() ?? UIImage()),
                                      for: .highlighted)
         selectedContentView.frame.size = bounds.size
         selectedContentView.contentMode = .center
@@ -2051,7 +2065,7 @@ extension CYLPlusButton {
             // [EN] Not selected, to avoid the selected background. [CN] 不使用 selected 以避免选中背景。
             selectedContentView.isHighlighted = true
         }
-        CYLPlusButtonHideStandInFromAccessibility(self, selectedContentView)
+        cylPlusButtonHideStandInFromAccessibility(self, selectedContentView)
         storage.selectedContentView = selectedContentView
         cylUpdateSelectedContentViewImage()
         cylShowRequestedBadgeIfNeeded()
@@ -2077,8 +2091,8 @@ extension CYLPlusButton {
     @objc(cyl_plusButtonUpdateTitle:image:selectedImage:)
     func cylPlusButtonUpdate(title: String?, image: UIImage?, selectedImage: UIImage?) {
         // [EN] Also for the stand-in, which may be a plain UIButton. [CN] 替身可能是普通 UIButton，同样按原图绘制。
-        let image = CYLPlusButtonOriginalImage(image)
-        let selectedImage = CYLPlusButtonOriginalImage(selectedImage)
+        let image = cylPlusButtonOriginalImage(image)
+        let selectedImage = cylPlusButtonOriginalImage(selectedImage)
         let storage = cylPlusButtonStorage
         if let title {
             if storage.movedTitle != nil {
@@ -2138,13 +2152,13 @@ extension CYLPlusButton {
     func cylPlusButtonSetTabLabelHidden(_ hidden: Bool) {
         guard CYLConstants.isLiquidGlassActive(),
               let plusButton = CYLPlusButton.cylPlusButton(forOwner: self),   // the plus button of this button's own context
-              CYLPlusButton.cylPlusChildViewController(forOwner: self) != nil,
+              CYLPlusButton.cylPlusChildViewControllerValue(forOwner: self) != nil,
               !plusButton.cyl_keepShowingPlusButtonLabel,
-              let tabLabel = plusButton.cyl_tabLabel(), !(tabLabel.text ?? "").isEmpty else {
+              let tabLabel = plusButton.cylTabLabel(), !(tabLabel.text ?? "").isEmpty else {
             return
         }
-        tabLabel.cyl_setHidden(hidden)
-        plusButton.cylPlusButtonSelectedContentView()?.cyl_tabLabel()?.cyl_setHidden(!hidden)
+        tabLabel.cylSetHidden(hidden)
+        plusButton.cylPlusButtonSelectedContentView()?.cylTabLabel()?.cylSetHidden(!hidden)
     }
 
     @objc(cyl_plusButtonSelectedContentImage)
@@ -2183,7 +2197,7 @@ extension CYLPlusButton {
     }
 
     @objc(cyl_plusChildViewControllerForTabBarContext:)
-    class func cylPlusChildViewController(forTabBarContext tabBarContext: String?) -> UIViewController? {
+    class func cylPlusChildViewControllerValue(forTabBarContext tabBarContext: String?) -> UIViewController? {
         CYLPlusButtonRegistry.shared.registration(for: tabBarContext)?.plusChildViewController
     }
 
@@ -2227,7 +2241,7 @@ extension CYLPlusButton {
 
     private class func cylRegistration(ofPlusChildViewController viewController: UIViewController?) -> CYLPlusButtonRegistration? {
         guard let viewController else { return nil }
-        let inner = viewController.cyl_getViewControllerInsteadOfNavigation()
+        let inner = viewController.cylGetViewControllerInsteadOfNavigation()
         return CYLPlusButtonRegistry.shared.withLock { registrations in
             registrations.values.first { registration in
                 guard let child = registration.plusChildViewController else { return false }
@@ -2257,9 +2271,9 @@ extension CYLPlusButton {
             return context
         }
         guard let owner = owner as? NSObject else {
-            return CYLTabBarController.cyl_active()?.cyl_context ?? CYLPlusButtonRegistry.shared.latestContext
+            return CYLTabBarController.cylActive()?.cyl_context ?? CYLPlusButtonRegistry.shared.latestContext
         }
-        if let tabBarController = owner.cyl_owningTabBarController() {
+        if let tabBarController = owner.cylOwningTabBarController() {
             return tabBarController.cyl_context
         }
         // [EN] A tab bar that is not attached to its controller yet carries the context the controller copied to it.
@@ -2270,23 +2284,23 @@ extension CYLPlusButton {
         }
         // [EN] Nothing to go by: the most recently active controller, else the context registered last.
         // [CN] 无从判断：取最近活跃的控制器，否则取最后注册的 context。
-        return CYLTabBarController.cyl_active()?.cyl_context ?? CYLPlusButtonRegistry.shared.latestContext
+        return CYLTabBarController.cylActive()?.cyl_context ?? CYLPlusButtonRegistry.shared.latestContext
     }
 
     @objc(cyl_plusButtonForOwner:)
     class func cylPlusButton(forOwner owner: Any?) -> CYLPlusButton? {
-        if let tabBarController = (owner as? NSObject)?.cyl_owningTabBarController() {
+        if let tabBarController = (owner as? NSObject)?.cylOwningTabBarController() {
             return cylBinding(for: tabBarController)?.plusButton
         }
         return cylPlusButton(forTabBarContext: cylPlusButtonTabBarContext(forOwner: owner))
     }
 
     @objc(cyl_plusChildViewControllerForOwner:)
-    class func cylPlusChildViewController(forOwner owner: Any?) -> UIViewController? {
-        if let tabBarController = (owner as? NSObject)?.cyl_owningTabBarController() {
+    class func cylPlusChildViewControllerValue(forOwner owner: Any?) -> UIViewController? {
+        if let tabBarController = (owner as? NSObject)?.cylOwningTabBarController() {
             return cylBinding(for: tabBarController)?.plusChildViewController
         }
-        return cylPlusChildViewController(forTabBarContext: cylPlusButtonTabBarContext(forOwner: owner))
+        return cylPlusChildViewControllerValue(forTabBarContext: cylPlusButtonTabBarContext(forOwner: owner))
     }
 
     /**
@@ -2330,7 +2344,7 @@ extension CYLPlusButton {
      */
     private class func cylMakeOwnPlusButton(for binding: CYLPlusButtonBinding, registration: CYLPlusButtonRegistration) {
         guard let plusButtonClass = registration.plusButtonClass else { return }
-        let classAPI = CYLPlusButtonClass(plusButtonClass)
+        let classAPI = cylPlusButtonClass(plusButtonClass)
         guard let plusButton = classAPI.plusButton?() as? CYLPlusButton, plusButton !== registration.plusButton else {
             binding.plusButton = registration.plusButton
             binding.plusChildViewController = registration.plusChildViewController
@@ -2359,7 +2373,7 @@ extension CYLPlusButton {
 
     @objc(cyl_plusButtonMatchedTabBarContext)
     class func cylPlusButtonMatchedTabBarContext() -> String {
-        if let context = CYLPlusButtonClass(self).tabBarContext?(), !context.isEmpty {
+        if let context = cylPlusButtonClass(self).tabBarContext?(), !context.isEmpty {
             return context
         }
         return NSStringFromClass(CYLTabBarController.self)
@@ -2367,12 +2381,12 @@ extension CYLPlusButton {
 
     @objc(cyl_plusButtonIndexForTabbarItemsCount:)
     class func cylPlusButtonIndex(forTabbarItemsCount tabbarItemsCount: UInt) -> UInt {
-        if let index = CYLPlusButtonClass(self).indexOfPlusButtonInTabBar?() {
+        if let index = cylPlusButtonClass(self).indexOfPlusButtonInTabBar?() {
             return index
         }
         if tabbarItemsCount % 2 != 0 {
             #if DEBUG
-            assertionFailure(CYLLocalizedString("[DEBUG INFO] 如果 CYLTabBarController 的子控制器个数是奇数，你必须在你自定义的 plusButton 中实现 `+indexOfPlusButtonInTabBar`，来指定 plusButton 的位置。"))
+            assertionFailure(cylLocalizedString("[DEBUG INFO] 如果 CYLTabBarController 的子控制器个数是奇数，你必须在你自定义的 plusButton 中实现 `+indexOfPlusButtonInTabBar`，来指定 plusButton 的位置。"))
             #endif
             return UInt(NSNotFound)
         }
@@ -2395,7 +2409,7 @@ extension CYLPlusButton {
  * [EN] `CYLPlusButtonImageSize`: `image` drawn aspect fit in `size`, keeping its rendering mode; `image` itself without a size.
  * [CN] `CYLPlusButtonImageSize`：把 `image` 等比绘制到 `size` 中，保留其渲染模式；没有尺寸时返回 `image` 本身。
  */
-private func CYLPlusButtonImageFittingSize(_ image: Any, _ size: Any?) -> Any {
+private func cylPlusButtonImageFittingSize(_ image: Any, _ size: Any?) -> Any {
     let target = (size as? NSValue)?.cgSizeValue ?? .zero
     guard let source = image as? UIImage, target.width > 0, target.height > 0, source.size.width > 0, source.size.height > 0 else {
         return image
@@ -2423,13 +2437,13 @@ extension CYLPlusButton {
     @objc(cyl_configurationPlusButtonSetUpWithAttributes:)
     func cylConfigurationPlusButtonSetUp(attributes configurationAttributes: [String: Any]?) {
         var attributes = configurationAttributes ?? [:]
-        for key in [CYLTabBarItemImage, CYLTabBarItemSelectedImage] {
+        for key in [cylTabBarItemImage, cylTabBarItemSelectedImage] {
             if let image = attributes[key] {
-                attributes[key] = CYLPlusButtonImageFittingSize(image, attributes[CYLPlusButtonImageSize])
+                attributes[key] = cylPlusButtonImageFittingSize(image, attributes[cylPlusButtonImageSize])
             }
         }
-        let title = attributes[CYLTabBarItemTitle] as? String ?? ""
-        if let backgroundImage = attributes[CYLPlusButtonBackgroundImage] as? UIImage {
+        let title = attributes[cylTabBarItemTitle] as? String ?? ""
+        if let backgroundImage = attributes[cylPlusButtonBackgroundImage] as? UIImage {
             // [EN] A title drawn on a background image, the button the size of the image (Example-PAG's "Menu"); the same image when
             //      highlighted, so the button does not darken on touch.
             // [CN] 画在背景图上的标题，按钮与图片同样大小（Example-PAG 的「菜单」）；高亮时使用同一图片，按下时按钮不会变暗。
@@ -2437,26 +2451,26 @@ extension CYLPlusButton {
             setBackgroundImage(backgroundImage, for: .highlighted)
             titleLabel?.textAlignment = .center
             setTitle(title, for: .normal)
-            setTitle(attributes[CYLTabBarItemSelectedTitle] as? String ?? title, for: .selected)
+            setTitle(attributes[cylTabBarItemSelectedTitle] as? String ?? title, for: .selected)
             sizeToFit()
         } else {
             cylConfigure(attributes: attributes, title: title)
         }
-        if let titleColor = attributes[CYLTabBarItemTitleColor] as? UIColor {
+        if let titleColor = attributes[cylTabBarItemTitleColor] as? UIColor {
             setTitleColor(titleColor, for: .normal)
-            setTitleColor(attributes[CYLTabBarItemSelectedTitleColor] as? UIColor ?? titleColor, for: .selected)
+            setTitleColor(attributes[cylTabBarItemSelectedTitleColor] as? UIColor ?? titleColor, for: .selected)
         }
-        if let font = attributes[CYLTabBarItemTitleFont] as? UIFont, configuration == nil {
+        if let font = attributes[cylTabBarItemTitleFont] as? UIFont, configuration == nil {
             titleLabel?.font = font
         }
-        if let size = attributes[CYLPlusButtonSize] as? NSValue {
+        if let size = attributes[cylPlusButtonSize] as? NSValue {
             bounds = CGRect(origin: .zero, size: size.cgSizeValue)
         }
-        if (attributes[CYLPlusButtonKeepsTitleVisible] as? NSNumber)?.boolValue == true {
+        if (attributes[cylPlusButtonKeepsTitleVisible] as? NSNumber)?.boolValue == true {
             cyl_keepShowingPlusButtonLabel = true
         }
-        // [EN] Taps reach `cyl_configurationPlusButtonTapped` through the tab bar controller's tap report, once per tap in every style.
-        // [CN] 点击通过 TabBarController 的点击上报到达 `cyl_configurationPlusButtonTapped`：所有样式下每次点击一次。
+        // [EN] Taps reach `configurationPlusButtonTapped` through the tab bar controller's tap report, once per tap in every style.
+        // [CN] 点击通过 TabBarController 的点击上报到达 `configurationPlusButtonTapped`：所有样式下每次点击一次。
     }
 
     /**
@@ -2466,20 +2480,20 @@ extension CYLPlusButton {
     @objc(cyl_configurationPlusButtonAlignsTitleWithAttributes:)
     class func cylConfigurationPlusButtonAlignsTitle(attributes: [String: Any]?) -> Bool {
         let attributes = attributes ?? [:]
-        if let aligns = attributes[CYLPlusButtonAlignsTitle] as? NSNumber {
+        if let aligns = attributes[cylPlusButtonAlignsTitle] as? NSNumber {
             return aligns.boolValue
         }
-        return !((attributes[CYLTabBarItemTitle] as? String) ?? "").isEmpty && attributes[CYLPlusButtonBackgroundImage] == nil
+        return !((attributes[cylTabBarItemTitle] as? String) ?? "").isEmpty && attributes[cylPlusButtonBackgroundImage] == nil
     }
 
     private func cylConfigure(attributes: [String: Any], title: String) {
         let button = self
-        let image = attributes[CYLTabBarItemImage] as? UIImage
+        let image = attributes[cylTabBarItemImage] as? UIImage
         if let image {
             button.setImage(image, for: .normal)
             button.setImage(image, for: .highlighted)
         }
-        if let selectedImage = attributes[CYLTabBarItemSelectedImage] as? UIImage {
+        if let selectedImage = attributes[cylTabBarItemSelectedImage] as? UIImage {
             button.setImage(selectedImage, for: .selected)
             button.setImage(selectedImage, for: [.selected, .highlighted])
         } else if let image, CYLConstants.isLiquidGlassActive(), !title.isEmpty {
@@ -2487,9 +2501,9 @@ extension CYLPlusButton {
             button.setImage(image, for: .selected)
             button.setImage(image, for: [.selected, .highlighted])
         }
-        let font = attributes[CYLTabBarItemTitleFont] as? UIFont ?? UIFont.systemFont(ofSize: 10)
-        let normalColor = attributes[CYLTabBarItemTitleColor] as? UIColor ?? .gray
-        let selectedColor = attributes[CYLTabBarItemSelectedTitleColor] as? UIColor ?? .blue
+        let font = attributes[cylTabBarItemTitleFont] as? UIFont ?? UIFont.systemFont(ofSize: 10)
+        let normalColor = attributes[cylTabBarItemTitleColor] as? UIColor ?? .gray
+        let selectedColor = attributes[cylTabBarItemSelectedTitleColor] as? UIColor ?? .blue
         var configuration = UIButton.Configuration.plain()
         configuration.baseBackgroundColor = .clear
         configuration.imagePlacement = .top
@@ -2499,13 +2513,19 @@ extension CYLPlusButton {
         configuration.titleLineBreakMode = .byClipping
         button.configuration = configuration
         button.titleLabel?.textAlignment = .center
-        button.setTitle(CYLLocalizedString(title), for: .normal)
-        button.setTitle(CYLLocalizedString(attributes[CYLTabBarItemSelectedTitle] as? String ?? title), for: .selected)
+        button.setTitle(cylLocalizedString(title), for: .normal)
+        button.setTitle(cylLocalizedString(attributes[cylTabBarItemSelectedTitle] as? String ?? title), for: .selected)
         // [EN] The font and the state's color on every state change, as `-setTitleColor:forState:` would without a configuration.
         // [CN] 每次状态变化时设置字体与该状态的颜色，与没有 configuration 时 `-setTitleColor:forState:` 的效果相同。
         button.configurationUpdateHandler = { plusButton in
             guard var updated = plusButton.configuration else { return }
-            let color = (plusButton.isSelected ? plusButton.titleColor(for: .selected) : plusButton.titleColor(for: .normal))
+            // [EN] The colors of the tab item titles, once the title follows them (`+alignsTitleWithTabBarItemTitles`, kept in `titleStyle`
+            //      by `cylApplyTitleFont`, light and dark appearance resolved), win over the configuration's own colors: the update this
+            //      configuration change causes ran this handler again and put the default gray back in dark mode.
+            // [CN] 标题跟随 Tab 标题（`+alignsTitleWithTabBarItemTitles`）之后，Tab 标题的颜色（由 `cylApplyTitleFont` 保存在 `titleStyle` 中，
+            //      已按浅色与深色外观解析）优先于配置自己的颜色：该配置变化触发的更新会再次执行本回调，深色模式下又把默认的灰色放了回去。
+            let followedColor = (plusButton as? CYLPlusButton)?.cylPlusButtonStorage.titleStyle?[plusButton.isSelected ? "selected" : "normal"] as? UIColor
+            let color = followedColor ?? (plusButton.isSelected ? plusButton.titleColor(for: .selected) : plusButton.titleColor(for: .normal))
                 ?? (plusButton.isSelected ? selectedColor : normalColor)
             updated.baseForegroundColor = color
             updated.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { textAttributes in

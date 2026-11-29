@@ -6,6 +6,14 @@
 //
 
 import UIKit
+#if canImport(CYLUtilsKit)
+import CYLUtilsKit
+#endif
+#if canImport(CYLBadge)
+import CYLBadge
+#endif
+// [EN] Internal: CYLTabBarController's public interface does not expose the library. [CN] internal：公开接口不暴露该库。
+internal import CYLDeallocBlockExecutor
 
 /**
  * [EN] The FlatDesign side of the life cycle, implemented in the FlatDesign subspec (CYLTabBarController+CYLFlatDesign.swift).
@@ -90,7 +98,7 @@ extension CYLTabBarController {
                 page = navigationController.topViewController
             }
             page?.view.layoutIfNeeded()
-            page?.cyl_runScrollHideSelfTest()
+            page?.cylRunScrollHideSelfTest()
         }
     }
 
@@ -131,6 +139,39 @@ extension CYLTabBarController {
         cylTabBarMinimizeLifecycleEvent()
     }
 
+    // MARK: - [EN] The appearance events through CYLDeallocBlockExecutor [CN] 通过 CYLDeallocBlockExecutor 派发的出现与消失事件
+
+    /**
+     [EN] The four appearance overrides of `CYLTabBarController` register (replace, by key) a `.afterSuper` block and then call
+          `super`, where the library's hook fires it: the order is the same as `super` followed by the body, and blocks an app
+          adds for the same events run after the core's, as before. The functions above keep their selectors and bodies.
+     [CN] `CYLTabBarController` 的四个出现与消失重写先登记（按 key 替换）一个 `.afterSuper` block，再调用 `super`，由库的 hook 在其中触发：
+          顺序与“`super` 之后执行主体”相同，App 为同一事件添加的 block 仍在核心之后执行。上面的函数保持原来的 selector 与实现。
+     */
+    func cylRegisterViewWillAppearCallback() {
+        cylAddLifecycleCallback(for: .viewWillAppear, key: "cyl.core.viewWillAppear") { controller, _, info in
+            controller.cylViewWillAppear(info.animated ?? false)
+        }
+    }
+
+    func cylRegisterViewDidAppearCallback() {
+        cylAddLifecycleCallback(for: .viewDidAppear, key: "cyl.core.viewDidAppear") { controller, _, info in
+            controller.cylViewDidAppear(info.animated ?? false)
+        }
+    }
+
+    func cylRegisterViewWillDisappearCallback() {
+        cylAddLifecycleCallback(for: .viewWillDisappear, key: "cyl.core.viewWillDisappear") { controller, _, info in
+            controller.cylViewWillDisappear(info.animated ?? false)
+        }
+    }
+
+    func cylRegisterViewDidDisappearCallback() {
+        cylAddLifecycleCallback(for: .viewDidDisappear, key: "cyl.core.viewDidDisappear") { controller, _, info in
+            controller.cylViewDidDisappear(info.animated ?? false)
+        }
+    }
+
     // MARK: - Tab change (not FlatDesign)
 
     /**
@@ -148,7 +189,7 @@ extension CYLTabBarController {
         //      tab that needs login must not be marked selected or play its animation here.
         // [CN] 该事件在 UIKit 询问 `-tabBarController:shouldSelectViewController:` 之后执行，即使被拒绝也会执行：需要登录的 Tab 不能在这里被设为选中或播放动画。
         let tappedIndex = tappedControl.cyl_tabBarChildViewControllerIndex
-        let tappedViewController = !tappedControl.cyl_isPlusControl() && tappedIndex >= 0 && tappedIndex < viewControllers.count
+        let tappedViewController = !tappedControl.cylIsPlusControl() && tappedIndex >= 0 && tappedIndex < viewControllers.count
             ? viewControllers[tappedIndex] : nil
         if let tappedViewController, cyl_interceptLoginIfNeeded(for: tappedViewController) {
             return
@@ -157,7 +198,7 @@ extension CYLTabBarController {
         //      gesture delegate when a touch begins, and checks the tap in `-tabBarController:shouldSelectViewController:`.
         // [CN] 使用自定义点击操作的 Tab（CYLCustomTabAction）改为执行对应操作（每次点击一次）。液态玻璃在手指按下时从手势代理调用本方法，点击本身在
         //      `-tabBarController:shouldSelectViewController:` 中检查。
-        if !CYLConstants.isLiquidGlassActive(), let candidate = cyl_viewController(forTabControl: tappedControl),
+        if !CYLConstants.isLiquidGlassActive(), let candidate = cylViewController(forTabControl: tappedControl),
            cyl_performCustomTabActionIfNeeded(for: candidate) {
             return
         }
@@ -198,7 +239,7 @@ extension CYLTabBarController {
             return
         }
         let viewController = viewController ?? selectedViewController
-        let control = control ?? viewController?.cyl_getViewControllerInsteadOfNavigation().cyl_tabButton ?? viewController?.cyl_tabButton
+        let control = control ?? viewController?.cylGetViewControllerInsteadOfNavigation().cyl_tabButton ?? viewController?.cyl_tabButton
         if let viewController {
             updateSelectionStatusIfNeeded(for: nil, shouldSelect: viewController)
         }
@@ -209,7 +250,7 @@ extension CYLTabBarController {
         // [EN] Classic taps come here, not always through `-setSelectedViewController:`.
         // [CN] 经典样式的点击会到这里，不一定经过 `-setSelectedViewController:`。
         cylSetNeedsUpdateTabBarItemSelectedTitles(self)
-        let isChildViewControllerPlusButton = control?.cyl_isChildViewControllerPlusButton() ?? false
+        let isChildViewControllerPlusButton = control?.cylIsChildViewControllerPlusButton() ?? false
         // [EN] Shared by Liquid Glass and the other styles: the Lottie playback lives here.
         // [CN] 液态玻璃与其他样式共用：Lottie 播放逻辑都在这里。
         if cylIsLottieEnabled(), !isChildViewControllerPlusButton, selectedViewController?.cyl_isPlaceholder != true,
@@ -232,7 +273,7 @@ extension CYLTabBarController {
             if CYLConstants.isLiquidGlassActive() {
                 for (index, viewController) in (self.viewControllers ?? []).enumerated() {
                     guard let control = viewController.cyl_tabButton, let url = viewController.tabBarItem.cyl_tabBarItemAnimationURL,
-                          viewController.cyl_embedInTabBarController, !control.cyl_isPlusControl() else {
+                          viewController.cyl_embedInTabBarController, !control.cylIsPlusControl() else {
                         continue
                     }
                     let defaultSelected = index == self.selectedIndex
@@ -287,7 +328,9 @@ extension CYLTabBarController {
     @objc(cyl_rearmViewDidLayoutSubviewsBlockInvokeOnce)
     func cylRearmViewDidLayoutSubviewsBlockInvokeOnce() {
         cylPrivate.cylSetInvokeOnceViewDidLayoutSubViewsBlock(true)
-        objc_setAssociatedObject(self, CYLUtilsKeys.key("viewDidLayoutSubviews"), nil, .OBJC_ASSOCIATION_RETAIN)
+        // [EN] Only the core's keyed block is re-armed; the app's own invoke-once blocks keep their state.
+        // [CN] 只重新启用核心带 key 的 block；App 自己的只执行一次 block 保持原状态。
+        _ = cylRearmLifecycleCallback(key: Self.cylLayoutBlockKey)
         if isViewLoaded {
             view.setNeedsLayout()
         }

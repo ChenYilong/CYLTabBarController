@@ -1,5 +1,12 @@
 #import "CyltabbarView.h"
 
+// [EN] Objective-C++ has no `@import`, so the generated Swift header of CYLAnimatedItem cannot import SVGAPlayerLite itself: its
+//      `SVGAPlayer` class must be declared first (the SVGA subspec only).
+// [CN] Objective-C++ 没有 `@import`，CYLAnimatedItem 生成的 Swift 头文件无法自行导入 SVGAPlayerLite：必须先声明 `SVGAPlayer` 类（仅 SVGA 子库）。
+#if __has_include(<SVGAPlayerLite/SVGAPlayer.h>)
+#import <SVGAPlayerLite/SVGAPlayer.h>
+#endif
+
 #import <CYLTabBarController/CYLTabBarController.h>
 // [EN] The classes translated to Swift (CYLTabBarHostView, step 36; the animation factory): the umbrella header does not
 //      import the generated Swift header (docs/Swift-Migration.md).
@@ -22,6 +29,7 @@ static id CYLRNJSONObject(NSString *JSON);
 @implementation CyltabbarView {
   CYLTabBarHostView *_hostView;
   NSString *_configurationJSON;
+  NSString *_manifestURL;
   NSString *_badgeStylesJSON;
   NSString *_plusButtonBadgeStyleJSON;
   /// [EN] The last memory warning request handled. [CN] 最近处理的内存警告请求。
@@ -59,6 +67,15 @@ static id CYLRNJSONObject(NSString *JSON);
     _hostView.loginStateDidChange = ^(BOOL loggedIn) {
       [weakSelf emitLoginStateChange:loggedIn];
     };
+    _hostView.didPostLifecycleEvent = ^(NSString *name, NSString *userInfo) {
+      [weakSelf emitLifecycleEventNamed:name userInfo:userInfo];
+    };
+    _hostView.didApplyManifest = ^(NSString *source) {
+      [weakSelf emitManifestApplyWithSource:source];
+    };
+    _hostView.didFailManifest = ^(NSString *message) {
+      [weakSelf emitManifestFailWithMessage:message];
+    };
     // React Native does not clip: the plus button may rise above the bar. React Native 不裁剪：PlusButton 可以高出 TabBar。
     self.contentView = _hostView;
   }
@@ -76,6 +93,12 @@ static id CYLRNJSONObject(NSString *JSON);
   if (![configuration isEqualToString:_configurationJSON ?: @""]) {
     _configurationJSON = configuration;
     [_hostView setConfigurationJSON:configuration];
+  }
+  // [EN] The manifest to download; a new URL downloads it again. [CN] 要下载的清单；新的 URL 会重新下载。
+  NSString *manifestURL = [NSString stringWithUTF8String:newViewProps.manifestURL.c_str()];
+  if (![manifestURL isEqualToString:_manifestURL ?: @""]) {
+    _manifestURL = manifestURL;
+    _hostView.manifestURL = manifestURL.length > 0 ? manifestURL : nil;
   }
   _hostView.selectedIndex = newViewProps.selectedIndex;
   _hostView.tabBarHidden = newViewProps.tabBarHidden;
@@ -100,6 +123,7 @@ static id CYLRNJSONObject(NSString *JSON);
     [_hostView playAllAnimations];
   }
   _playAllRequest = newViewProps.playAllRequest;
+  _hostView.animationsPaused = newViewProps.animationsPaused;
   // [EN] After the selection: logging out may move it away from a tab that needs login. [CN] 在选中之后：退出登录可能使选中离开需要登录的 Tab。
   // [EN] -1: not set, the host uses the cached state. [CN] -1：未设置，宿主使用缓存的状态。
   if (newViewProps.loginState >= 0) {
@@ -153,7 +177,9 @@ static id CYLRNJSONObject(NSString *JSON)
 {
   [super prepareForRecycle];
   _configurationJSON = nil;
+  _manifestURL = nil;
   _hostView.configuration = nil;
+  _hostView.manifestURL = nil;
   _hostView.badgeValues = @[];
   _hostView.plusButtonBadgeValue = nil;
   _hostView.badgeAttributes = nil;
@@ -252,6 +278,34 @@ static id CYLRNJSONObject(NSString *JSON)
   }
   std::static_pointer_cast<CyltabbarViewEventEmitter const>(_eventEmitter)
       ->onTabBarLayout(CyltabbarViewEventEmitter::OnTabBarLayout{.height = height});
+}
+
+- (void)emitLifecycleEventNamed:(NSString *)name userInfo:(NSString *)userInfo
+{
+  if (!_eventEmitter) {
+    return;
+  }
+  std::static_pointer_cast<CyltabbarViewEventEmitter const>(_eventEmitter)
+      ->onLifecycleEvent(CyltabbarViewEventEmitter::OnLifecycleEvent{
+          .name = std::string(name.UTF8String), .userInfo = std::string(userInfo.UTF8String)});
+}
+
+- (void)emitManifestApplyWithSource:(NSString *)source
+{
+  if (!_eventEmitter) {
+    return;
+  }
+  std::static_pointer_cast<CyltabbarViewEventEmitter const>(_eventEmitter)
+      ->onManifestApply(CyltabbarViewEventEmitter::OnManifestApply{.source = std::string(source.UTF8String)});
+}
+
+- (void)emitManifestFailWithMessage:(NSString *)message
+{
+  if (!_eventEmitter) {
+    return;
+  }
+  std::static_pointer_cast<CyltabbarViewEventEmitter const>(_eventEmitter)
+      ->onManifestFail(CyltabbarViewEventEmitter::OnManifestFail{.message = std::string(message.UTF8String)});
 }
 
 @end

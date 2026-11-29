@@ -6,9 +6,16 @@
 //  Copyright © 2026 https://github.com/ChenYilong . All rights reserved.
 //
 
+internal import CYLDeallocBlockExecutor
 import ObjectiveC
 import UIKit
 
+#if canImport(CYLUtilsKit)
+import CYLUtilsKit
+#endif
+#if canImport(CYLBadge)
+import CYLBadge
+#endif
 /**
  * [EN] Helpers of `CYLTabBarHostView`: colors, badge animations, and what the host view shows as a badge. Translated from
  *      Objective-C (docs/Swift-Migration.md, step 36).
@@ -72,25 +79,33 @@ enum CYLTabBarHostSupport {
      *      文字角标），与 `cyl_showBadgeValue:@""` 相同。
      */
     static func showBadge(on target: CYLBadgeProtocol, _ attributes: [String: Any], animationType: CYLBadgeAnimationType) {
-        let value = attributes[CYLTabBarHostBadgeValue]
+        let value = attributes[cylTabBarHostBadgeValue]
         let text = (value as? String) ?? (value as? NSNumber)?.stringValue ?? ""
-        if let color = color(attributes[CYLTabBarHostBadgeColor]) {
-            target.cyl_badgeBackgroundColor = color
+        // [EN] The one parser of CYLBadge (S7, docs/Animated-Item-Badge.md): colors, radius, offset, font, border and the rest, for a view. A page (not a view)
+        //      keeps the three keys it always read. Built on macOS, 2026-11-29.
+        // [CN] CYLBadge 唯一的解析函数（S7，docs/Animated-Item-Badge.md）：视图上的颜色、半径、偏移、字体、边框等。页面（不是视图）仍只读它一直读取的三个键。
+        //      已于 2026-11-29 在 macOS 上构建。
+        if let view = target as? UIView {
+            view.cylApplyBadgeAttributes(attributes)
+        } else {
+            if let color = color(attributes[cylTabBarHostBadgeColor]) {
+                target.cyl_badgeBackgroundColor = color
+            }
+            if let radius = attributes[cylTabBarHostBadgeRadius] as? NSNumber {
+                target.cyl_badgeRadius = CGFloat(radius.doubleValue)
+            }
+            let offset = attributes[cylTabBarHostBadgeCenterOffset]
+            if let pair = offset as? [Any], pair.count == 2 {
+                target.cyl_badgeCenterOffset = CGPoint(x: (pair[0] as? NSNumber)?.doubleValue ?? 0, y: (pair[1] as? NSNumber)?.doubleValue ?? 0)
+            } else if let point = offset as? NSValue, String(cString: point.objCType) == String(cString: NSValue(cgPoint: .zero).objCType) {
+                target.cyl_badgeCenterOffset = point.cgPointValue
+            }
         }
-        if let radius = attributes[CYLTabBarHostBadgeRadius] as? NSNumber {
-            target.cyl_badgeRadius = CGFloat(radius.doubleValue)
-        }
-        let offset = attributes[CYLTabBarHostBadgeCenterOffset]
-        if let pair = offset as? [Any], pair.count == 2 {
-            target.cyl_badgeCenterOffset = CGPoint(x: (pair[0] as? NSNumber)?.doubleValue ?? 0, y: (pair[1] as? NSNumber)?.doubleValue ?? 0)
-        } else if let point = offset as? NSValue, String(cString: point.objCType) == String(cString: NSValue(cgPoint: .zero).objCType) {
-            target.cyl_badgeCenterOffset = point.cgPointValue
-        }
-        let animation = animation(attributes[CYLTabBarHostBadgeAnimation], fallback: animationType)
+        let animation = animation(attributes[cylTabBarHostBadgeAnimation], fallback: animationType)
         if text.isEmpty {
             target.cyl_clearBadge()
         } else if text == "dot" {
-            if attributes[CYLTabBarHostBadgeAnimation] == nil || animation == .none {
+            if attributes[cylTabBarHostBadgeAnimation] == nil || animation == .none {
                 target.cyl_showBadge()
             } else {
                 target.cyl_showBadgeValue("", animationType: animation)
@@ -158,22 +173,130 @@ open class CYLTabBarHostView: UIView {
      */
     @objc open var configuration: [String: Any]? {
         didSet {
-            generation += 1
-            pendingConfiguration = nil
-            guard let source = configuration else {
-                removeTabBarController()
-                return
-            }
-            let generation = generation
-            let resolver = imageResolver
-            // [EN] Image loads can be slow (a dev server, a big file): never on the main queue. [CN] 图片加载可能较慢（开发服务器、大文件）：不在主队列进行。
-            DispatchQueue.global(qos: .userInitiated).async { [weak self] in
-                let resolved = CYLTabBarHostView.configuration(withImagesOf: source, resolver: resolver)
-                DispatchQueue.main.async {
-                    guard let self, generation == self.generation else { return }
-                    self.pendingConfiguration = resolved
-                    self.buildTabBarControllerIfReady()
+            appConfiguration = configuration
+            reloadConfiguration()
+        }
+    }
+
+    /**
+     * [EN] The URL of a tab bar manifest to download (docs/Configuration-Manifest.md); setting it downloads the manifest and
+     *      applies its configuration under the app's own configuration, which wins.
+     * [CN] 要下载的 TabBar 配置清单的 URL（docs/Configuration-Manifest.md）；设置后下载清单，并把它的配置放在 App 自己的配置
+     *      之下，App 的配置优先。
+     */
+    @objc open var manifestURL: String? {
+        didSet { loadManifest() }
+    }
+
+    /**
+     * [EN] The route of the manifest shipped with the app, used when the download fails (else the manifest's own
+     *      `fallback.embeddedRoute`).
+     * [CN] 随 App 发布的清单的路由，下载失败时使用（否则使用清单自身的 `fallback.embeddedRoute`）。
+     */
+    @objc open var embeddedManifestRoute: String?
+
+    /**
+     * [EN] The source of the manifest that was applied: "remote", "cache" or "embedded".
+     * [CN] 已应用的清单的来源："remote"、"cache" 或 "embedded"。
+     */
+    @objc open var didApplyManifest: ((String) -> Void)?
+
+    /**
+     * [EN] The message of the failure that made the loader fall back to another source.
+     * [CN] 导致加载器回退到其他来源的失败原因。
+     */
+    @objc open var didFailManifest: ((String) -> Void)?
+
+    private static let relayNames = [
+        "cyl.animation.didStart", "cyl.animation.didPause", "cyl.animation.didResume", "cyl.animation.didStop",
+        "cyl.badge.didShow", "cyl.badge.didClear", "cyl.badge.didBecomeReady",
+        "cyl.badge.animationDidStart", "cyl.badge.animationDidStop",
+    ]
+    private var relayKeyPrefix: String { "cyl.hostview.relay.\(UInt(bitPattern: ObjectIdentifier(self).hashValue))." }
+
+    /**
+     [EN] Every animation (`cyl.animation.*`) and badge (`cyl.badge.*`) moment of any view: the event name and the posted info as a
+          JSON object string. Set by the React Native and Flutter wrappers; native code uses `CYLLifecycleCenter` directly.
+     [CN] 任意视图的所有动画（`cyl.animation.*`）与角标（`cyl.badge.*`）时机：事件名与以 JSON 对象字符串表示的附带信息。
+          由 React Native 与 Flutter 包装层设置；原生代码请直接使用 `CYLLifecycleCenter`。
+     */
+    @objc open var didPostLifecycleEvent: ((String, String) -> Void)? {
+        didSet {
+            let prefix = relayKeyPrefix
+            for name in Self.relayNames { CYLLifecycleCenter.cancelCallback(key: prefix + name) }
+            guard didPostLifecycleEvent != nil else { return }
+            for name in Self.relayNames {
+                CYLLifecycleCenter.addCallback(forCustomEvent: name, key: prefix + name) { [weak self] _, _, info in
+                    var json = "{}"
+                    if let userInfo = info.userInfo {
+                        let printable = userInfo.mapValues { "\($0)" }
+                        if let data = try? JSONSerialization.data(withJSONObject: printable),
+                           let text = String(data: data, encoding: .utf8) { json = text }
+                    }
+                    self?.didPostLifecycleEvent?(name, json)
                 }
+            }
+        }
+    }
+
+    /**
+     * [EN] Builds the tab bar again from the effective configuration (the manifest's first, the app's over it).
+     * [CN] 由生效的配置（先取清单的配置，再由 App 的配置覆盖）重新创建 TabBar。
+     */
+    private func reloadConfiguration() {
+        generation += 1
+        pendingConfiguration = nil
+        guard let source = effectiveConfiguration() else {
+            removeTabBarController()
+            return
+        }
+        let generation = generation
+        let resolver = imageResolver
+        // [EN] Image loads can be slow (a dev server, a big file): never on the main queue. [CN] 图片加载可能较慢（开发服务器、大文件）：不在主队列进行。
+        DispatchQueue.global(qos: .userInitiated).async { [weak self] in
+            let resolved = CYLTabBarHostView.configuration(withImagesOf: source, resolver: resolver)
+            DispatchQueue.main.async {
+                guard let self, generation == self.generation else { return }
+                self.pendingConfiguration = resolved
+                self.buildTabBarControllerIfReady()
+            }
+        }
+    }
+
+    /**
+     * [EN] The manifest's configuration first, the app's own configuration over it, as the `CYLTabBarControllerManifestRoute`
+     *      key does.
+     * [CN] 先取清单的配置，再由 App 自己的配置覆盖，与 `CYLTabBarControllerManifestRoute` 键相同。
+     */
+    private func effectiveConfiguration() -> [String: Any]? {
+        guard let app = appConfiguration else { return manifestConfiguration }
+        guard let manifest = manifestConfiguration else { return app }
+        return manifest.merging(app) { $1 }
+    }
+
+    /**
+     * [EN] Downloads the manifest at `manifestURL` and applies its configuration; a failure falls back to the cached or the
+     *      embedded manifest, as `CYLTabBarManifestLoader` does.
+     * [CN] 下载 `manifestURL` 处的清单并应用它的配置；失败时按 `CYLTabBarManifestLoader` 的规则回退到缓存或内置清单。
+     */
+    private func loadManifest() {
+        guard let text = manifestURL, !text.isEmpty, let url = URL(string: text) else { return }
+        let loader = CYLTabBarManifestLoader()
+        loader.embeddedManifestRoute = embeddedManifestRoute
+        loader.loadManifest(with: url) { [weak self] manifest, source, error in
+            guard let self else { return }
+            if let error {
+                self.didFailManifest?(error.localizedDescription)
+            }
+            if let manifest {
+                self.manifestConfiguration = manifest.configuration()
+                self.reloadConfiguration()
+            }
+            switch source {
+            case .remote: self.didApplyManifest?("remote")
+            case .cache: self.didApplyManifest?("cache")
+            case .embedded: self.didApplyManifest?("embedded")
+            case .none: break
             }
         }
     }
@@ -324,13 +447,26 @@ open class CYLTabBarHostView: UIView {
     }
 
     /**
+     [EN] True pauses every playing tab icon animation, false resumes them (`cyl.animation.didPause` / `didResume`). A React Native
+          or Flutter list sets it from its own scroll events, as those do not reach the native registry.
+     [CN] 为 true 时暂停所有正在播放的 Tab 图标动画，为 false 时恢复。React Native 或 Flutter 的列表据自己的滚动事件设置它，
+          因为这些事件到不了原生注册表。
+     */
+    @objc open var animationsPaused = false {
+        didSet {
+            guard animationsPaused != oldValue else { return }
+            CYLAnimationEventBridge.setAnimationsPaused(animationsPaused)
+        }
+    }
+
+    /**
      * [EN] The library's language (`CYLSetLocalizationLanguage`); the controller is built again. [CN] 库的语言
      *      （`CYLSetLocalizationLanguage`）；重新创建 controller。
      */
     @objc open var language: String? {
         didSet {
             guard language != oldValue else { return }
-            CYLSetLocalizationLanguage(language)
+            cylSetLocalizationLanguage(language)
             // [EN] Built again: the library's texts and the layout direction are set when the tab bar is created.
             // [CN] 重新创建：库的文字与布局方向在创建 TabBar 时设置。
             if tabBarController != nil, let configuration {
@@ -353,7 +489,7 @@ open class CYLTabBarHostView: UIView {
      */
     @discardableResult
     @objc open func simulateMemoryWarning() -> String {
-        CYLSimulateMemoryWarningReport(tabBarController)
+        cylSimulateMemoryWarningReport(tabBarController)
     }
 
     @objc open var titlePositionAdjustment: NSValue? {
@@ -382,6 +518,10 @@ open class CYLTabBarHostView: UIView {
     private var generation = 0
     /// [EN] The configuration with its images loaded, waiting for a window and a width. [CN] 已加载图片、等待 window 与宽度的配置。
     private var pendingConfiguration: [String: Any]?
+    /// [EN] The app's own configuration; the manifest's configuration is under it. [CN] App 自己的配置；清单的配置在它之下。
+    private var appConfiguration: [String: Any]?
+    /// [EN] The configuration of the manifest that was downloaded. [CN] 已下载清单的配置。
+    private var manifestConfiguration: [String: Any]?
     /// [EN] `tabCoverImages` loaded (UIImage or NSNull), and the tab buttons now covered. [CN] 已加载的 `tabCoverImages`（UIImage 或 NSNull），以及当前被覆盖的 Tab 按钮。
     private var loadedTabCoverImages: [Any]?
     private var coveredTabButtons: [(button: UIControl, cover: UIView, selectedCover: UIView)] = []
@@ -403,6 +543,8 @@ open class CYLTabBarHostView: UIView {
     }
 
     deinit {
+        let prefix = relayKeyPrefix
+        for name in Self.relayNames { CYLLifecycleCenter.cancelCallback(key: prefix + name) }
         removeTabBarController()
     }
 
@@ -427,8 +569,8 @@ open class CYLTabBarHostView: UIView {
 
     class func attributes(_ attributes: [String: Any], withImagesResolvedBy resolver: ((Any) -> UIImage?)?) -> [String: Any] {
         var result = attributes
-        for key in [CYLTabBarItemImage, CYLTabBarItemSelectedImage, CYLTabBarItemDarkImage, CYLTabBarItemSelectedDarkImage,
-                    CYLPlusButtonBackgroundImage] {
+        for key in [cylTabBarItemImage, cylTabBarItemSelectedImage, cylTabBarItemDarkImage, cylTabBarItemSelectedDarkImage,
+                    cylPlusButtonBackgroundImage] {
             if let value = result[key] {
                 result[key] = image(forValue: value, resolver: resolver)
             }
@@ -438,22 +580,22 @@ open class CYLTabBarHostView: UIView {
 
     class func configuration(withImagesOf configuration: [String: Any], resolver: ((Any) -> UIImage?)?) -> [String: Any] {
         var result = configuration
-        if let items = configuration[CYLTabBarControllerTabBarItemsAttributes] as? [Any] {
-            result[CYLTabBarControllerTabBarItemsAttributes] = items.enumerated().map { index, item -> Any in
+        if let items = configuration[cylTabBarControllerTabBarItemsAttributes] as? [Any] {
+            result[cylTabBarControllerTabBarItemsAttributes] = items.enumerated().map { index, item -> Any in
                 guard let dictionary = item as? [String: Any] else { return item }
                 var attributes = self.attributes(dictionary, withImagesResolvedBy: resolver)
                 // [EN] Pages are looked up by page ID: a tab with neither a page ID nor an identifier would get no page, and no tab.
                 //      The host's pages are empty anyway, so it gets one of its own; the identifier reported stays empty.
                 // [CN] 页面按页面 ID 查找：既没有页面 ID 也没有 identifier 的 Tab 得不到页面，也就不会显示。宿主的页面本来就是空的，因此为它
                 //      指定一个页面 ID；回调中的 identifier 仍为空。
-                if ((attributes[CYLTabBarItemPageIdentifier] as? String) ?? "").isEmpty && ((attributes[CYLTabBarItemIdentifier] as? String) ?? "").isEmpty {
-                    attributes[CYLTabBarItemPageIdentifier] = "CYLTabBarHostView-tab-\(index)"
+                if ((attributes[cylTabBarItemPageIdentifier] as? String) ?? "").isEmpty && ((attributes[cylTabBarItemIdentifier] as? String) ?? "").isEmpty {
+                    attributes[cylTabBarItemPageIdentifier] = "CYLTabBarHostView-tab-\(index)"
                 }
                 return attributes
             }
         }
-        if let plusButton = configuration[CYLTabBarControllerPlusButton] as? [String: Any] {
-            result[CYLTabBarControllerPlusButton] = attributes(plusButton, withImagesResolvedBy: resolver)
+        if let plusButton = configuration[cylTabBarControllerPlusButton] as? [String: Any] {
+            result[cylTabBarControllerPlusButton] = attributes(plusButton, withImagesResolvedBy: resolver)
         }
         return result
     }
@@ -488,8 +630,8 @@ open class CYLTabBarHostView: UIView {
         removeTabBarController()
         // [EN] Every tab bar keeps its own plus button: a context of its own unless the configuration gives one.
         // [CN] 每个 TabBar 保留自己的 PlusButton：配置没有给出 context 时使用自己的 context。
-        if !(configuration[CYLTabBarControllerContext] is String) {
-            configuration[CYLTabBarControllerContext] = "CYLTabBarHostView-\(Unmanaged.passUnretained(self).toOpaque())"
+        if !(configuration[cylTabBarControllerContext] is String) {
+            configuration[cylTabBarControllerContext] = "CYLTabBarHostView-\(Unmanaged.passUnretained(self).toOpaque())"
         }
         // [EN] The pages belong to the host: each tab gets an empty, transparent one. [CN] 页面由宿主绘制：每个 Tab 得到一个透明的空页面。
         // [EN] `@convention(block)`: a plain Swift closure in a `[String: Any]` is not an Objective-C block for the controller.
@@ -499,11 +641,11 @@ open class CYLTabBarHostView: UIView {
             page.view.backgroundColor = .clear
             return page
         }
-        configuration[CYLTabBarControllerPageResolver] = resolver
-        configuration[CYLTabBarControllerPageLookupOrder] = [CYLTabBarPageSourceResolver]
-        if configuration[CYLTabBarControllerPlusButton] is [String: Any] {
+        configuration[cylTabBarControllerPageResolver] = resolver
+        configuration[cylTabBarControllerPageLookupOrder] = [cylTabBarPageSourceResolver]
+        if configuration[cylTabBarControllerPlusButton] is [String: Any] {
             let action: @convention(block) (CYLPlusButton) -> Void = { [weak self] _ in self?.didTapPlusButton?() }
-            configuration[CYLTabBarControllerPlusButtonAction] = action
+            configuration[cylTabBarControllerPlusButtonAction] = action
         }
         let tabBarController = CYLTabBarController(configuration: configuration)
         guard let pageCount = tabBarController.viewControllers?.count, pageCount > 0 else { return }
@@ -579,7 +721,7 @@ open class CYLTabBarHostView: UIView {
      * [CN] 从右到左的语言（如阿拉伯语）使用从右到左布局，与 Objective-C 示例的 `[UIView appearance]` 相同。
      */
     private func applyLayoutDirection(to tabBarController: CYLTabBarController) {
-        let rightToLeft = NSLocale.characterDirection(forLanguage: CYLLocalizationLanguage()) == .rightToLeft
+        let rightToLeft = NSLocale.characterDirection(forLanguage: cylLocalizationLanguage()) == .rightToLeft
         let attribute: UISemanticContentAttribute = rightToLeft ? .forceRightToLeft : .unspecified
         tabBarController.view.semanticContentAttribute = attribute
         tabBarController.tabBar.semanticContentAttribute = attribute
@@ -656,11 +798,11 @@ open class CYLTabBarHostView: UIView {
             guard let host = self else { return }
             let animationType = CYLBadgeAnimationType(rawValue: UInt(max(host.badgeAnimationType, 0))) ?? .none
             let plusAttributes = host.plusButtonBadgeAttributes.flatMap { $0.isEmpty ? nil : $0 }
-                ?? [CYLTabBarHostBadgeValue: host.plusButtonBadgeValue ?? ""]
+                ?? [cylTabBarHostBadgeValue: host.plusButtonBadgeValue ?? ""]
             for (index, page) in CYLTabBarHostSupport.pages(of: tabBarController).enumerated() {
                 var attributes = (host.badgeAttributes.flatMap { index < $0.count ? $0[index] : nil }) as? [String: Any]
                 if attributes?.isEmpty ?? true {
-                    attributes = [CYLTabBarHostBadgeValue: index < host.badgeValues.count ? host.badgeValues[index] : ""]
+                    attributes = [cylTabBarHostBadgeValue: index < host.badgeValues.count ? host.badgeValues[index] : ""]
                 }
                 CYLTabBarHostSupport.showBadge(on: page, attributes ?? [:], animationType: animationType)
             }
@@ -683,7 +825,7 @@ open class CYLTabBarHostView: UIView {
             for covered in host.coveredTabButtons {
                 covered.cover.removeFromSuperview()
                 covered.selectedCover.removeFromSuperview()
-                covered.button.cyl_coverVisiableTabImageViewOrTabButton(true, contentNewView: covered.cover, seclectContentNewView: covered.selectedCover,
+                covered.button.cylCoverVisiableTabImageViewOrTabButton(true, contentNewView: covered.cover, seclectContentNewView: covered.selectedCover,
                                                                          offset: .zero, show: false, delayIfNeededForSeconds: 0, completion: nil)
             }
             host.coveredTabButtons = []
@@ -706,7 +848,7 @@ open class CYLTabBarHostView: UIView {
                 }
                 let contentCover = cover()
                 let selectedCover = cover()
-                button.cyl_coverVisiableTabImageViewOrTabButton(true, contentNewView: contentCover, seclectContentNewView: selectedCover,
+                button.cylCoverVisiableTabImageViewOrTabButton(true, contentNewView: contentCover, seclectContentNewView: selectedCover,
                                                                  offset: .zero, show: true, delayIfNeededForSeconds: 0.1, completion: nil)
                 host.coveredTabButtons.append((button, contentCover, selectedCover))
             }
@@ -717,7 +859,7 @@ open class CYLTabBarHostView: UIView {
         guard let didLongPressTab else { return }
         let identifier = control.cyl_tabBarItemIdentifier ?? ""
         var index = -1
-        if !control.cyl_isPlusControl(), !identifier.isEmpty {
+        if !control.cylIsPlusControl(), !identifier.isEmpty {
             index = CYLTabBarHostSupport.pages(of: tabBarController).firstIndex { $0.cyl_tabBarItemIdentifier == identifier } ?? -1
         }
         didLongPressTab(index, identifier, control.cyl_tabBarItemDisplayName)
@@ -778,7 +920,7 @@ open class CYLTabBarHostView: UIView {
 extension CYLTabBarHostView {
 
     @objc(tabBarController:shouldSelectViewController:)
-    func cyl_tabBarController(_ tabBarController: UITabBarController, shouldSelectViewController viewController: UIViewController) -> Bool {
+    func cylTabBarController(_ tabBarController: UITabBarController, shouldSelectViewController viewController: UIViewController) -> Bool {
         guard let controller = self.tabBarController else { return true }
         // [EN] The plus button's own page is selected by the plus button (its page key), which the controller's check, made for
         //      tabs, refuses as the plus slot. [CN] PlusButton 自己的页面由 PlusButton 选中（其页面键）；controller 为 Tab 设计的检查会把它当作
@@ -796,7 +938,7 @@ extension CYLTabBarHostView {
      */
     @objc(tabBarController:didSelectControl:)
     func cyl_tabBarController(_: UITabBarController, didSelectControl control: UIControl) {
-        guard let controller = self.tabBarController, control.cyl_isTabButton(), !control.cyl_isPlusControl() else { return }
+        guard let controller = self.tabBarController, control.cylIsTabButton(), !control.cylIsPlusControl() else { return }
         if let selected = controller.selectedViewController, let index = CYLTabBarHostSupport.pages(of: controller).firstIndex(of: selected) {
             didSelectTab?(index, selected.cyl_tabBarItemIdentifier ?? "")
         }
@@ -808,7 +950,7 @@ extension CYLTabBarHostView {
      * [CN] Tab 由 `-tabBarController:didSelectControl:` 上报；这里只处理 PlusButton 自己的页面：下标 -1 与 PlusButton 的标识。
      */
     @objc(tabBarController:didSelectViewController:)
-    func cyl_tabBarController(_: UITabBarController, didSelectViewController viewController: UIViewController) {
+    func cylTabBarController(_: UITabBarController, didSelectViewController viewController: UIViewController) {
         guard let controller = self.tabBarController,
               viewController === CYLPlusButton.plusChildViewController(forTabBarContext: controller.context) else {
             return

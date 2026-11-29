@@ -8,6 +8,12 @@
 
 import UIKit
 
+#if canImport(CYLUtilsKit)
+import CYLUtilsKit
+#endif
+#if canImport(CYLBadge)
+import CYLBadge
+#endif
 /**
  [EN] A navigation controller that hides the tab bar for a pushed page and shows it again at the root
       (`UINavigationController+CYLBaseNavigation.swift`). An `open` Swift class since docs/Swift-Migration.md step 113 (phase ②;
@@ -19,30 +25,30 @@ import UIKit
 open class CYLBaseNavigationController: UINavigationController {
 
     open override func pushViewController(_ viewController: UIViewController, animated: Bool) {
-        cyl_baseNavigationWillPush(viewController)
+        cylBaseNavigationWillPush(viewController)
         super.pushViewController(viewController, animated: animated)
     }
 
     open override func setViewControllers(_ viewControllers: [UIViewController], animated: Bool) {
         super.setViewControllers(viewControllers, animated: animated)
-        cyl_baseNavigationToggleTabBarHidden()
+        cylBaseNavigationToggleTabBarHidden()
     }
 
     open override func popToRootViewController(animated: Bool) -> [UIViewController]? {
         let viewControllers = super.popToRootViewController(animated: animated)
-        cyl_baseNavigationToggleTabBarHidden()
+        cylBaseNavigationToggleTabBarHidden()
         return viewControllers
     }
 
     open override func popViewController(animated: Bool) -> UIViewController? {
         let viewController = super.popViewController(animated: animated)
-        cyl_baseNavigationToggleTabBarHidden()
+        cylBaseNavigationToggleTabBarHidden()
         return viewController
     }
 
     open override func popToViewController(_ viewController: UIViewController, animated: Bool) -> [UIViewController]? {
         let viewControllers = super.popToViewController(viewController, animated: animated)
-        cyl_baseNavigationToggleTabBarHidden()
+        cylBaseNavigationToggleTabBarHidden()
         return viewControllers
     }
 }

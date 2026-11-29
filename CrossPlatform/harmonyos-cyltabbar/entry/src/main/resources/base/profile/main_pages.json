@@ -9,6 +9,14 @@
     "pages/ConfigurationFailures",
     "pages/Gallery",
     "pages/GalleryScene",
-    "pages/LiquidGlassDock"
+    "pages/LiquidGlassDock",
+    "pages/AnimatedItemEnd",
+    "pages/DefaultTint",
+    "pages/RiveAndPag",
+    "pages/ContentInset",
+    "pages/RiveColors",
+    "pages/Released",
+    "pages/ResourceMissing",
+    "pages/BadgeTags"
   ]
 }

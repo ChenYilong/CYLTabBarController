@@ -6,10 +6,17 @@
 //
 
 import UIKit
+#if canImport(CYLUtilsKit)
+import CYLUtilsKit
+#endif
+#if canImport(CYLBadge)
+import CYLBadge
+#endif
+internal import CYLDeallocBlockExecutor
 
 /// [EN] The blocks of `-reloadBadgesWithBlock:` / `-performWhenTabBarItemsReady:` that wait for the tab buttons (#404).
 /// [CN] `-reloadBadgesWithBlock:` / `-performWhenTabBarItemsReady:` 中等待 Tab 按钮创建的 block（#404）。
-private let CYLPendingReloadBadgesBlocksKey = CYLUtilsKeys.key("cyl_pendingReloadBadgesBlocks")
+private let cylPendingReloadBadgesBlocksKey = CYLUtilsKeys.key("cyl_pendingReloadBadgesBlocks")
 
 /**
  * FIX: issue #404, issue #605, issue #610
@@ -27,11 +34,11 @@ private let CYLPendingReloadBadgesBlocksKey = CYLUtilsKeys.key("cyl_pendingReloa
 extension CYLTabBarController {
 
     private var cylPendingReloadBadgesBlocks: NSMutableArray {
-        if let blocks = objc_getAssociatedObject(self, CYLPendingReloadBadgesBlocksKey) as? NSMutableArray {
+        if let blocks = objc_getAssociatedObject(self, cylPendingReloadBadgesBlocksKey) as? NSMutableArray {
             return blocks
         }
         let blocks = NSMutableArray()
-        objc_setAssociatedObject(self, CYLPendingReloadBadgesBlocksKey, blocks, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
+        objc_setAssociatedObject(self, cylPendingReloadBadgesBlocksKey, blocks, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
         return blocks
     }
 
@@ -82,6 +89,10 @@ extension CYLTabBarController {
         for case let block as CYLViewDidLayoutSubViewsBlock in blocks {
             block(self)
         }
+        // [EN] The tab buttons are ready: `cyl.core.tabBarItemsReady` (CYLDeallocBlockExecutor), for blocks added with
+        //      `cylAddLifecycleCallback(forCustomEvent:)` on this controller or `CYLLifecycleCenter`. [CN] Tab 按钮已就绪的事件。
+        CYLAnimationEventBridge.install()
+        cylPostLifecycleEvent("cyl.core.tabBarItemsReady")
     }
 
     /// [EN] Adds a target-action once: the first event of `events` decides whether it is already there (#610).
@@ -100,11 +111,18 @@ extension CYLTabBarController {
     @objc(cyl_adoptTabButton:forTabBarItem:)
     func cylAdoptTabButton(_ tabButton: UIControl?, forTabBarItem item: UITabBarItem?) {
         guard let tabButton = tabButton, let item = item else { return }
+        // [EN] The tab button forwards its window, screen, scroll and badge events to its `UITabBarItem` (an item is not a view), so
+        //      `item.cylAddLifecycleCallback(for: .didEnterScreen)` and the `cyl.badge.*` events work on the item. Replaced by
+        //      each rebinding, so UIKit replacing the button (#610) keeps one forward. (CYLDeallocBlockExecutor, design v5.)
+        // [CN] Tab 按钮把窗口、屏幕、滚动与角标事件转发给其 `UITabBarItem`（item 不是视图）；每次重新绑定都会替换转发，因此 UIKit 替换
+        //      按钮（#610）后仍只有一个转发。
+        tabButton.cylForwardLifecycleEvents([.willMoveToWindow, .didMoveToWindow, .didEnterScreen, .didLeaveScreen,
+                                             .scrollWillBeginDragging, .scrollDidEndDragging, .scrollDidEndScrolling], to: item)
         for viewController in viewControllers ?? [] where viewController.tabBarItem === item && viewController.cyl_tabButton !== tabButton {
             viewController.cyl_tabButton = tabButton
         }
         guard isTabBarItemAnimationViewAdded, let animationURL = item.cyl_tabBarItemAnimationURL,
-              tabButton.cyl_tabBarItemAnimationView() == nil else { return }
+              tabButton.cylTabBarItemAnimationView() == nil else { return }
         let isSelected = item === selectedViewController?.tabBarItem
         cylAddLottieImage(withControl: tabButton, lottieURL: animationURL,
                                      lottieSizeValue: item.cyl_tabBarItemAnimationSizeValue,
@@ -116,7 +134,7 @@ extension CYLTabBarController {
     /// [CN] #605：点击后继续使用的按钮；在经典 TabBar 上，UIKit 可能已替换被点击的按钮（页面在加载时修改了 Tab 标题）；布局 TabBar 时接管新按钮。
     @objc(cyl_tabButtonReplacingTappedControl:)
     func cylTabButtonReplacingTappedControl(_ control: UIControl?) -> UIControl? {
-        guard let control = control, control.superview == nil, control.cyl_isTabButton(), !CYLConstants.isLiquidGlassActive() else {
+        guard let control = control, control.superview == nil, control.cylIsTabButton(), !CYLConstants.isLiquidGlassActive() else {
             return control
         }
         cyl_tabBar?.layoutIfNeeded()
@@ -132,17 +150,17 @@ extension CYLTabBarController {
         let action = #selector(CYLTabBarController.tabChanged(to:))
         var tabIndex = 0
         for control in tabBar.cylVisibleControls() ?? [] {
-            let isTabButton = control.cyl_isTabButton()
+            let isTabButton = control.cylIsTabButton()
             let controlTabIndex = isTabButton ? tabIndex : NSNotFound
             if isTabButton {
                 tabIndex += 1
                 control.cyl_tabBarChildViewControllerIndex = controlTabIndex
             }
-            if control.cyl_isChildViewControllerPlusButton() {
+            if control.cylIsChildViewControllerPlusButton() {
                 control.removeTarget(self, action: action, for: .touchUpInside)
                 continue
             }
-            control.cyl_tabLabel()?.textAlignment = .center
+            control.cylTabLabel()?.textAlignment = .center
             cylAddTabControlActionOnce(control, action, .touchUpInside)
             if isTabButton {
                 cylAdoptTabButton(control, forTabBarItem: cylTabBarItem(forTabButton: control))

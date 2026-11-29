@@ -8,6 +8,12 @@
 
 import UIKit
 
+#if canImport(CYLUtilsKit)
+import CYLUtilsKit
+#endif
+#if canImport(CYLBadge)
+import CYLBadge
+#endif
 /**
  [EN] Posted with the item as its object whenever a shown value of a `CYLFlatDesignTabBarItem` changes. Swift since
       docs/Swift-Migration.md step 118 (it was the only content of CYLFlatDesignTabBar.m); Objective-C reads the same string
@@ -15,7 +21,7 @@ import UIKit
  [CN] `CYLFlatDesignTabBarItem` 显示的值每次变化时发送，object 为该 item。自第 118 步起为 Swift（原为 CYLFlatDesignTabBar.m 的唯一内容）；
       Objective-C 通过 CYLFlatDesignTabBarItem.h 中的宏读取同一字符串。
  */
-public let CYLFlatDesignTabBarItemDidChange = "CYLFlatDesignTabBarItemDidChange"
+public let cylFlatDesignTabBarItemDidChange = "CYLFlatDesignTabBarItemDidChange"
 
 // [EN] The item of a FlatDesign tab, translated from Objective-C together with its button (docs/Swift-Migration.md,
 //      step 49): each interface names the other. Objective-C names, selectors and Swift names are kept;
@@ -39,7 +45,7 @@ open class CYLFlatDesignTabBarItem: NSObject {
      * [CN] 显示本 item 的按钮；由按钮设置。
      */
     @objc open var tabBarButton: CYLFlatDesignTabBarButton? {
-        didSet { cyl_linkSystemTabBarItem() }
+        didSet { linkSystemTabBarItem() }
     }
 
     /// [EN] Makes this item's button the system item's button (`UITabBarItem.cyl_replacementTabButton`), so a badge set on the
@@ -47,7 +53,7 @@ open class CYLFlatDesignTabBarItem: NSObject {
     ///      the page is set, whichever comes last.
     /// [CN] 把本 item 的按钮设为系统 item 的按钮（`UITabBarItem.cyl_replacementTabButton`），使设置在页面 `tabBarItem` 上的角标到达可见的扁平样式
     ///      按钮，而不是 UIKit 隐藏的按钮。在设置按钮或页面时运行，以后设置的一方为准。
-    private func cyl_linkSystemTabBarItem() {
+    private func linkSystemTabBarItem() {
         guard let button = tabBarButton, let page = childViewController else { return }
         page.tabBarItem?.cyl_replacementTabButton = button
         if let navigation = page as? UINavigationController, let root = navigation.viewControllers.first {
@@ -114,7 +120,7 @@ open class CYLFlatDesignTabBarItem: NSObject {
     @objc open weak var childViewController: UIViewController? {
         didSet {
             childViewController?.cylflatdesign_tabBarController = cylflatdesign_tabBarController
-            cyl_linkSystemTabBarItem()
+            linkSystemTabBarItem()
         }
     }
 
@@ -362,7 +368,7 @@ open class CYLFlatDesignTabBarItem: NSObject {
     // MARK: - [EN] Change notification [CN] 变化通知
 
     private func postDidChange() {
-        NotificationCenter.default.post(name: NSNotification.Name(CYLFlatDesignTabBarItemDidChange), object: self)
+        NotificationCenter.default.post(name: NSNotification.Name(cylFlatDesignTabBarItemDidChange), object: self)
     }
 
     /// [EN] As before: a change from nil always posts. [CN] 与以前相同：从 nil 变化时总会发送。

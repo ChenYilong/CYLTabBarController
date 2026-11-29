@@ -6,6 +6,12 @@
 //
 
 import UIKit
+#if canImport(CYLUtilsKit)
+import CYLUtilsKit
+#endif
+#if canImport(CYLBadge)
+import CYLBadge
+#endif
 #if canImport(CYLAnimatedItem)
 import CYLAnimatedItem
 #endif
@@ -40,7 +46,10 @@ open class CYLTabBar: UITabBar, UIGestureRecognizerDelegate {
     // [EN] Spelled out, not `CYLTabBarDidLayoutSubViewsBlock`: the generated header may be read before that typedef; the
     //      types are the same for Objective-C callers. [CN] 写出完整类型而非 `CYLTabBarDidLayoutSubViewsBlock`：生成的头文件可能在该 typedef
     //      之前被读取；对 Objective-C 调用方而言类型相同。
-    @objc public var didLayoutSubViewsBlock: (@convention(block) (CYLTabBar) -> Void)?
+    @objc public var didLayoutSubViewsBlock: (@convention(block) (CYLTabBar) -> Void)? {
+        // [EN] Registered as a keyed `.end` block of CYLDeallocBlockExecutor (see `cylRegisterDidLayoutSubViewsBlock`). [CN] 登记为 CYLDeallocBlockExecutor 中带 key 的 `.end` block（见 `cylRegisterDidLayoutSubViewsBlock`）。
+        didSet { cylRegisterDidLayoutSubViewsBlock() }
+    }
 
     /**
      [EN] The plus button's state: registered and its context matches. [CN] PlusButton 的状态：已注册且 context 一致。
@@ -264,7 +273,7 @@ open class CYLTabBar: UITabBar, UIGestureRecognizerDelegate {
      [EN] Space kept free at the two ends of the classic tab bar (`left` / `right`; docs/Tab-Item-Positioning.md).
      [CN] 经典 TabBar 两端留出的空白（`left` / `right`；docs/Tab-Item-Positioning.md）。
      */
-    @objc(cyl_itemEdgeInsets) public var cyl_itemEdgeInsets: UIEdgeInsets {
+    @objc(cyl_itemEdgeInsets) public var cylItemEdgeInsets: UIEdgeInsets {
         @objc(cyl_itemEdgeInsets) get { cylTabBarItemEdgeInsets() }
         @objc(setCyl_itemEdgeInsets:) set { cylTabBarSetItemEdgeInsets(newValue) }
     }
@@ -287,7 +296,7 @@ open class CYLTabBar: UITabBar, UIGestureRecognizerDelegate {
     /**
      [EN] Lays the tab buttons out again on the next run loop and 0.5 s later (merged). [CN] 在下一个 run loop 与 0.5 秒后重新布局 Tab 按钮（会合并）。
      */
-    @objc(cyl_reloadTabButtons) public func cyl_reloadTabButtons() {
+    @objc(cyl_reloadTabButtons) public func reloadTabButtons() {
         cylTabBarReloadTabButtons()
     }
 

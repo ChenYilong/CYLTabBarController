@@ -2,6 +2,7 @@
   "component": true,
   "usingComponents": {
     "cyl-tab-bar-item": "../cyl-tab-bar-item/index",
+    "cyl-badge": "../cyl-badge/index",
     "cyl-glass-lens": "../cyl-glass-lens/index"
   },
   "componentGenerics": {

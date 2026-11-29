@@ -1,5 +1,5 @@
 # [EN] CYLAnimatedItem: the animated icon + title component (CYLAnimatedItemView), its animation engine and one subspec per
-#      animation type, as a pod and module of its own. It depends on no other pod of this repository: not on
+#      animation type, as a pod and module of its own. It depends on CYLBadge and CYLUtils below it, never on
 #      CYLTabBarController. Apps write `import CYLAnimatedItem` (Objective-C: `@import CYLAnimatedItem;`).
 #      CYLTabBarController depends on it (its Core on `CYLAnimatedItem/Core`, its animation subspecs on the matching
 #      `CYLAnimatedItem/<Type>`), never the other way round. Guide: docs/Animated-Item.md.
@@ -46,6 +46,8 @@ Pod::Spec.new do |s|
     core.public_header_files = 'CYLTabBarController/CYLAnimatedItem/*.h', 'CYLTabBarController/CYLUtils/CYLAnimationKeys.h'
     core.resources = ['CYLTabBarController/CYLAnimatedItem/Resources/CYLAnimatedItem.bundle']
     core.frameworks = 'UIKit'
+    # [EN] D7: CYLAnimatedItem sits on CYLBadge (which brings CYLUtils); it never depends on CYLTabBarController. [CN] D7：CYLAnimatedItem 位于 CYLBadge（带入 CYLUtils）之上；从不依赖 CYLTabBarController。
+    core.dependency 'CYLBadge', s.version.to_s
   end
 
   # [EN] The animation engine: animators, players, the registry and the factory. With it `CYL_ANIMATION_ENGINE_AVAILABLE` is 1.
@@ -53,7 +55,7 @@ Pod::Spec.new do |s|
   s.subspec 'Engine' do |engine|
     engine.dependency 'CYLAnimatedItem/Core'
     files = %w[CYLTabBarItemAnimator CYLTabBarItemAnimationPlayer CYLTabBarItemAnimatorRegistry CYLTabBarItemAnimationFactory
-               CYLTabBarItemAnimationPlayableView CYLTabBarItemViewAnimator]
+               CYLTabBarItemAnimationTint CYLTabBarItemAnimationColorCount CYLTabBarItemAnimationPlayableView CYLTabBarItemViewAnimator]
     engine.source_files = files.map { |name| "CYLTabBarController/CYLTabBarItemAnimation/#{name}.{h,m}" } +
                           ['CYLTabBarController/CYLTabBarItemAnimation/Swift/*.swift']
     engine.public_header_files = files.map { |name| "CYLTabBarController/CYLTabBarItemAnimation/#{name}.h" }
@@ -87,7 +89,7 @@ Pod::Spec.new do |s|
 
   s.subspec 'PAG' do |pag|
     pag.dependency 'CYLAnimatedItem/Engine'
-    pag.source_files = 'CYLTabBarController/CYLTabBarItemAnimation/PAG/*.{h,m}'
+    pag.source_files = 'CYLTabBarController/CYLTabBarItemAnimation/PAG/*.{h,m,swift}'
     pag.public_header_files = 'CYLTabBarController/CYLTabBarItemAnimation/PAG/*.h'
     pag.dependency 'libpag', '>= 4.0'
     pag.pod_target_xcconfig = { 'GCC_PREPROCESSOR_DEFINITIONS' => '$(inherited) GLES_SILENCE_DEPRECATION=1' }
@@ -95,10 +97,15 @@ Pod::Spec.new do |s|
 
   s.subspec 'PAGEnterprise' do |pagenterprise|
     pagenterprise.dependency 'CYLAnimatedItem/Engine'
+    # [EN] No Swift here: Swift cannot import libpag-enterprise's module (its umbrella header includes a missing header,
+    #      hence -fno-modules); CYLPAGTabBarItemAnimator.m has the Objective-C player behind CYL_PAG_OBJC_PLAYER.
+    # [CN] 此处不含 Swift：Swift 无法导入 libpag-enterprise 的模块（其 umbrella 头文件引用了缺失的头文件，因此使用 -fno-modules）；
+    #      CYLPAGTabBarItemAnimator.m 在 CYL_PAG_OBJC_PLAYER 下提供 Objective-C 播放器。
     pagenterprise.source_files = 'CYLTabBarController/CYLTabBarItemAnimation/PAG/*.{h,m}'
     pagenterprise.public_header_files = 'CYLTabBarController/CYLTabBarItemAnimation/PAG/*.h'
     pagenterprise.dependency 'libpag-enterprise', '>= 4.0'
     pagenterprise.compiler_flags = '-fno-modules'
+    pagenterprise.pod_target_xcconfig = { 'GCC_PREPROCESSOR_DEFINITIONS' => '$(inherited) CYL_PAG_OBJC_PLAYER=1' }
   end
 
   s.subspec 'Rive' do |rive|
@@ -111,14 +118,14 @@ Pod::Spec.new do |s|
 
   s.subspec 'SVGA' do |svga|
     svga.dependency 'CYLAnimatedItem/Engine'
-    svga.source_files = 'CYLTabBarController/CYLTabBarItemAnimation/SVGA/*.{h,m}'
+    svga.source_files = 'CYLTabBarController/CYLTabBarItemAnimation/SVGA/*.{h,m,swift}'
     svga.public_header_files = 'CYLTabBarController/CYLTabBarItemAnimation/SVGA/*.h'
     svga.dependency 'SVGAPlayerLite', '~> 1.0', '>= 1.0.8'
   end
 
   s.subspec 'GIF' do |gif|
     gif.dependency 'CYLAnimatedItem/Engine'
-    gif.source_files = 'CYLTabBarController/CYLTabBarItemAnimation/GIF/*.{h,m}'
+    gif.source_files = 'CYLTabBarController/CYLTabBarItemAnimation/GIF/*.{h,m,swift}'
     gif.public_header_files = 'CYLTabBarController/CYLTabBarItemAnimation/GIF/*.h'
     gif.frameworks = 'ImageIO', 'QuartzCore'
   end

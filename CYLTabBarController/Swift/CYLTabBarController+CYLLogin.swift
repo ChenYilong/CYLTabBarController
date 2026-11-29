@@ -7,6 +7,12 @@
 
 import UIKit
 
+#if canImport(CYLUtilsKit)
+import CYLUtilsKit
+#endif
+#if canImport(CYLBadge)
+import CYLBadge
+#endif
 /**
  * [EN] The login settings of a tab bar controller (issue #19), kept in one object that is attached to it: the login state
  *      provider, the identifiers and the block that tell which tabs need login, and the handler that shows the login screen.
@@ -72,7 +78,7 @@ extension CYLTabBarController {
         if !loggedIn {
             leaveTabRequiringLoginIfNeeded()
         }
-        NotificationCenter.default.post(name: .CYLTabBarLoginStateDidChange, object: self)
+        NotificationCenter.default.post(name: .cylTabBarLoginStateDidChange, object: self)
     }
 
     @objc(cyl_loginStateProvider)
@@ -177,8 +183,8 @@ extension CYLTabBarController {
             return present
         }
 #if DEBUG
-        NSLog(CYLLocalizedString("🔴类名与方法名：%@（在第%@行）, 描述：%@"), "\(type(of: self)) \(#function)" as NSString, "\(#line)" as NSString,
-              CYLLocalizedString("需要登录的 Tab 被点击，但没有设置 cyl_loginHandler 或代理方法 -tabBarController:presentLoginForViewController:completion:。") as NSString)
+        NSLog(cylLocalizedString("🔴类名与方法名：%@（在第%@行）, 描述：%@"), "\(type(of: self)) \(#function)" as NSString, "\(#line)" as NSString,
+              cylLocalizedString("需要登录的 Tab 被点击，但没有设置 cyl_loginHandler 或代理方法 -tabBarController:presentLoginForViewController:completion:。") as NSString)
 #endif
     }
 

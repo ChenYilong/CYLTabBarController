@@ -7,6 +7,11 @@
 //
 
 import UIKit
+#if canImport(CYLUtilsKit)
+import CYLUtilsKit
+#endif
+// [EN] The lifecycle library is linked by CYLUtils only (D8): events are posted through `CYLUtils.postLifecycleEvent`.
+// [CN] 生命周期库只由 CYLUtils 链接（D8）：事件通过 `CYLUtils.postLifecycleEvent` 发出。
 
 /**
  * [EN] Badges on any view (`UIView (CYLBadgeExtention)`, `CYLBadgeProtocol`), the default badge view, the overlay used when
@@ -25,6 +30,7 @@ enum CYLBadgeViewKeys {
     static let animationType = CYLUtilsKeys.key("cyl_badgeAnimationType")
     static let frame = CYLUtilsKeys.key("cyl_badgeFrame")
     static let cornerRadius = CYLUtilsKeys.key("cyl_badgeCornerRadius")
+    static let customAnimationKey = "cyl.badge.custom"
     static let centerOffset = CYLUtilsKeys.key("cyl_badgeCenterOffset")
     static let radius = CYLUtilsKeys.key("cyl_badgeRadius")
     static let margin = CYLUtilsKeys.key("cyl_badgeMargin")
@@ -56,13 +62,13 @@ final class CYLBadgeLabel: UILabel {
 
     override func didMoveToWindow() {
         super.didMoveToWindow()
-        cyl_notifyBadgeHostOfEnvironmentChange()
+        cylNotifyBadgeHostOfEnvironmentChange()
     }
 
     @available(iOS, deprecated: 17.0)
     override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
         super.traitCollectionDidChange(previousTraitCollection)
-        cyl_notifyBadgeHostOfEnvironmentChange()
+        cylNotifyBadgeHostOfEnvironmentChange()
     }
 }
 
@@ -79,30 +85,30 @@ public func cylBadgeAnimationForTypeEntryPoint(_ animationType: CYLBadgeAnimatio
     let moveDistance = badgeSize.width * 1.5
     switch animationType {
     case .breathe:
-        return CAAnimation.cyl_opacityForeverAnimation(withDuration: 1.4)
+        return CAAnimation.cylOpacityForeverAnimation(withDuration: 1.4)
     case .shake:
         // [EN] Relative (`transform.translation.x`), so an anchored badge can still move with its host while shaking.
         // [CN] 相对位移（`transform.translation.x`），因此固定位置的角标抖动时仍可随宿主移动。
-        let animation = CAAnimation.cyl_shakeAnimationRepeatTimes(.infinity, duration: 1, offset: badgeSize.width / 4)
+        let animation = CAAnimation.cylShakeAnimationRepeatTimes(.infinity, duration: 1, offset: badgeSize.width / 4)
         animation.isRemovedOnCompletion = false
         return animation
     case .scale:
-        return CAAnimation.cyl_scale(fromScale: 1.4, toScale: 0.6, duration: 1, repeatTimes: .greatestFiniteMagnitude)
+        return CAAnimation.cylScale(fromScale: 1.4, toScale: 0.6, duration: 1, repeatTimes: .greatestFiniteMagnitude)
     case .bounce:
         // [EN] Relative (`transform.translation.y`), see Shake. [CN] 相对位移，见 Shake。
-        let animation = CAAnimation.cyl_bounceRepeatTimes(.infinity, duration: 1, offset: badgeSize.height / 4)
+        let animation = CAAnimation.cylBounceRepeatTimes(.infinity, duration: 1, offset: badgeSize.height / 4)
         animation.isRemovedOnCompletion = false
         return animation
     case .leftRightOnce:
-        return CAAnimation.cyl_badge_once_leftRight_AnimationMoveDistance(moveDistance, repeatTimes: 1, duration: 0.5)
+        return CAAnimation.cylBadgeOnceLeftRightAnimationMoveDistance(moveDistance, repeatTimes: 1, duration: 0.5)
     case .rightLeftOnce:
-        return CAAnimation.cyl_badge_once_rightLeft_AnimationMoveDistance(moveDistance, repeatTimes: 1, duration: 0.5)
+        return CAAnimation.cylBadgeOnceRightLeftAnimationMoveDistance(moveDistance, repeatTimes: 1, duration: 0.5)
     case .fadeInOnce:
-        return CAAnimation.cyl_badge_once_fade(in_AnimationRepeatTimes: 1, duration: 1.5)
+        return CAAnimation.cylBadgeOnceFade(inAnimationRepeatTimes: 1, duration: 1.5)
     case .rollingOnce:
-        return CAAnimation.cyl_badge_once_rolling_AnimationRepeatTimes(1, duration: 0.5)
+        return CAAnimation.cylBadgeOnceRollingAnimationRepeatTimes(1, duration: 0.5)
     case .scaleOnce:
-        return CAAnimation.cyl_badge_once_scale_AnimationRepeatTimes(1, duration: 0.5)
+        return CAAnimation.cylBadgeOnceScaleAnimationRepeatTimes(1, duration: 0.5)
     default:
         return nil
     }
@@ -120,13 +126,13 @@ public func cylBadgeAccessibilityDescriptionEntryPoint(_ value: NSString?) -> NS
         return nil
     }
     if value.isEmpty {
-        return CYLLocalizedString("有新内容") as NSString
+        return cylLocalizedString("有新内容") as NSString
     }
     if value.range(of: "^[0-9]+\\+?$", options: .regularExpression) != nil {
         let number = (value as NSString).integerValue
-        return number > 0 ? String(format: CYLLocalizedString("%@ 条新消息"), value) as NSString : nil
+        return number > 0 ? String(format: cylLocalizedString("%@ 条新消息"), value) as NSString : nil
     }
-    return CYLLocalizedString(value) as NSString
+    return cylLocalizedString(value) as NSString
 }
 
 // MARK: - The overlay above a host that clips
@@ -169,12 +175,12 @@ final class CYLBadgeHostOverlayView: UIView {
         fatalError("init(coder:) is not supported")
     }
 
-    func cyl_attach(toHost host: UIView) {
+    func cylAttach(toHost host: UIView) {
         guard let container = host.superview else {
             return
         }
         if self.host !== host || superview !== container || !(hostConstraints.first?.isActive ?? false) {
-            cyl_detach()
+            cylDetach()
             self.host = host
             container.insertSubview(self, aboveSubview: host)
             hostConstraints = [
@@ -191,10 +197,10 @@ final class CYLBadgeHostOverlayView: UIView {
             container.insertSubview(self, aboveSubview: host)
         }
         frame = host.frame
-        cyl_followHostVisibility()
+        followHostVisibility()
     }
 
-    private func cyl_followHostVisibility() {
+    private func followHostVisibility() {
         let hostLayer = observedLayer
         // [EN] FIX: issue #601 — a host hidden for the view shown in its place keeps its badge visible, above that view too,
         //      which is added to the tab button later.
@@ -210,7 +216,7 @@ final class CYLBadgeHostOverlayView: UIView {
         alpha = CGFloat(hostLayer?.opacity ?? 1)
     }
 
-    func cyl_detach() {
+    func cylDetach() {
         if let observedLayer {
             observedLayer.removeObserver(self, forKeyPath: "hidden", context: &CYLBadgeHostOverlayView.kvoContext)
             observedLayer.removeObserver(self, forKeyPath: "opacity", context: &CYLBadgeHostOverlayView.kvoContext)
@@ -226,7 +232,7 @@ final class CYLBadgeHostOverlayView: UIView {
             super.observeValue(forKeyPath: keyPath, of: object, change: change, context: context)
             return
         }
-        cyl_followHostVisibility()
+        followHostVisibility()
     }
 
     deinit {
@@ -245,7 +251,7 @@ private final class CYLBadgeHostOverlayToken: NSObject {
     weak var overlay: CYLBadgeHostOverlayView?
 
     deinit {
-        overlay?.cyl_detach()
+        overlay?.cylDetach()
         overlay?.removeFromSuperview()
     }
 }
@@ -287,7 +293,7 @@ private func cylBadgeContainer(forHost host: UIView) -> UIView {
     let needsOverlay = hostClips || host.cyl_badgeHostReplacedByIconView || cylBadgeHostDrawsAsTemplate(host)
     if !needsOverlay || host.superview == nil {
         if let overlay = token?.overlay {
-            overlay.cyl_detach()
+            overlay.cylDetach()
             overlay.removeFromSuperview()
             token?.overlay = nil
         }
@@ -299,7 +305,7 @@ private func cylBadgeContainer(forHost host: UIView) -> UIView {
     }
     let overlay = token?.overlay ?? CYLBadgeHostOverlayView(frame: host.frame)
     token?.overlay = overlay
-    overlay.cyl_attach(toHost: host)
+    overlay.cylAttach(toHost: host)
     return overlay.superview != nil ? overlay : host
 }
 
@@ -317,8 +323,8 @@ extension UIView {
     // MARK: Public methods
 
     @objc(cyl_isReady)
-    public dynamic func cyl_isReady() -> Bool {
-        if cyl_badgeClass() == nil {
+    open dynamic func cyl_isReady() -> Bool {
+        if cylBadgeClass() == nil {
             return false
         }
         // [EN] No root view controller check: a bar button is not ready then, and its red dot could never be added.
@@ -333,21 +339,21 @@ extension UIView {
      * [EN] Shows a red dot badge, with no animation. [CN] 显示红点角标，无动画。
      */
     @objc(cyl_showBadge)
-    public dynamic func cyl_showBadge() {
+    open dynamic func cyl_showBadge() {
         cyl_showBadgeValue("", animationType: .none)
     }
 
     @objc(cyl_showBadgeValue:animationTypeValue:)
-    public dynamic func cyl_showBadgeValue(_ value: String, animationTypeValue: NSNumber) {
-        if cyl_forwardBadgeToAnimatedItemIcon(#selector(UIView.cyl_showBadgeValue(_:animationTypeValue:)), value, animationTypeValue) {
+    open dynamic func cyl_showBadgeValue(_ value: String, animationTypeValue: NSNumber) {
+        if cylForwardBadgeToAnimatedItemIcon(#selector(UIView.cyl_showBadgeValue(_:animationTypeValue:)), value, animationTypeValue) {
             return
         }
-        let generation = cyl_invalidatePendingBadgeValue()
-        if cyl_shouldWaitForLayoutBeforeShowingBadgeValue(value) {
-            cyl_showBadgeValue(value, animationTypeValue: animationTypeValue, afterLayoutWithGeneration: generation, attempt: 0)
+        let generation = cylInvalidatePendingBadgeValue()
+        if cylShouldWaitForLayoutBeforeShowingBadgeValue(value) {
+            cylShowBadgeValue(value, animationTypeValue: animationTypeValue, afterLayoutWithGeneration: generation, attempt: 0)
             return
         }
-        cyl_showBadgeValueNow(value, animationTypeValue: animationTypeValue)
+        cylShowBadgeValueNow(value, animationTypeValue: animationTypeValue)
     }
 
     /**
@@ -361,8 +367,8 @@ extension UIView {
      *      先在下一个 run loop、再按 `cyl_delayIfNeededForSeconds` 延迟重试，最多三次，只显示最新的值；（2）角标固定在宿主右上角，宿主尺寸
      *      之后改变时跟随。范围：所有 TabBar 样式中的角标，以及其他任意视图。
      */
-    private func cyl_shouldWaitForLayoutBeforeShowingBadgeValue(_ value: String?) -> Bool {
-        guard let value, cyl_badgeClass() != nil else {
+    private func cylShouldWaitForLayoutBeforeShowingBadgeValue(_ value: String?) -> Bool {
+        guard let value, cylBadgeClass() != nil else {
             return false
         }
         // [EN] A number <= 0 hides the badge, which needs no layout. [CN] 小于等于 0 的数字隐藏角标，无需布局。
@@ -372,23 +378,38 @@ extension UIView {
         return !cyl_isReady()
     }
 
-    private func cyl_showBadgeValue(_ value: String, animationTypeValue: NSNumber, afterLayoutWithGeneration generation: UInt,
+    private func cylShowBadgeValue(_ value: String, animationTypeValue: NSNumber, afterLayoutWithGeneration generation: UInt,
                                     attempt: Int) {
         let delay = attempt == 0 ? 0 : max(Double(cyl_delayIfNeededForSeconds), 0.1)
         DispatchQueue.main.asyncAfter(deadline: .now() + delay) { [weak self] in
-            guard let self, self.cyl_pendingBadgeGeneration() == generation else {
+            guard let self, self.cylPendingBadgeGeneration() == generation else {
                 return
             }
-            if attempt + 1 < CYLBadgeViewKeys.maximumLayoutRetryCount && self.cyl_shouldWaitForLayoutBeforeShowingBadgeValue(value) {
-                self.cyl_showBadgeValue(value, animationTypeValue: animationTypeValue, afterLayoutWithGeneration: generation,
+            if attempt + 1 < CYLBadgeViewKeys.maximumLayoutRetryCount && self.cylShouldWaitForLayoutBeforeShowingBadgeValue(value) {
+                self.cylShowBadgeValue(value, animationTypeValue: animationTypeValue, afterLayoutWithGeneration: generation,
                                         attempt: attempt + 1)
                 return
             }
-            self.cyl_showBadgeValueNow(value, animationTypeValue: animationTypeValue)
+            // [EN] The host is laid out now: the badge becomes ready (CYLDeallocBlockExecutor event `cyl.badge.didBecomeReady`).
+            // [CN] 宿主已布局：角标就绪（CYLDeallocBlockExecutor 事件 `cyl.badge.didBecomeReady`）。
+            self.cylPostBadgeEvent("cyl.badge.didBecomeReady")
+            self.cylShowBadgeValueNow(value, animationTypeValue: animationTypeValue)
         }
     }
 
-    private func cyl_pendingBadgeGeneration() -> UInt {
+    /**
+     * [EN] Posts a badge moment through CYLDeallocBlockExecutor (`cylAddLifecycleCallback(forCustomEvent:)` on this view, on the
+     *      tab button's `UITabBarItem` through the forward, or `CYLLifecycleCenter.addCallback(forCustomEvent:)` for every badge):
+     *      `cyl.badge.didShow`, `cyl.badge.didClear`, `cyl.badge.didBecomeReady`, `cyl.badge.animationDidStart`,
+     *      `cyl.badge.animationDidStop`. `userInfo` holds `value`, `animationType` (raw value) or `finished`.
+     * [CN] 通过 CYLDeallocBlockExecutor 发出角标时机事件（可在本视图、经转发在 Tab 按钮对应的 `UITabBarItem` 上监听，或用
+     *      `CYLLifecycleCenter.addCallback(forCustomEvent:)` 监听所有角标）。
+     */
+    func cylPostBadgeEvent(_ name: String, _ userInfo: [String: Any]? = nil) {
+        CYLUtils.postLifecycleEvent(name, userInfo: userInfo, on: self)
+    }
+
+    private func cylPendingBadgeGeneration() -> UInt {
         (objc_getAssociatedObject(self, CYLBadgeViewKeys.pendingGeneration) as? NSNumber)?.uintValue ?? 0
     }
 
@@ -396,34 +417,35 @@ extension UIView {
      * [EN] Cancels a badge value waiting for layout; returns the new generation. [CN] 取消等待布局的角标值；返回新的代数。
      */
     @discardableResult
-    private func cyl_invalidatePendingBadgeValue() -> UInt {
-        let generation = cyl_pendingBadgeGeneration() + 1
+    private func cylInvalidatePendingBadgeValue() -> UInt {
+        let generation = cylPendingBadgeGeneration() + 1
         objc_setAssociatedObject(self, CYLBadgeViewKeys.pendingGeneration, NSNumber(value: generation),
                                  .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
         return generation
     }
 
-    private func cyl_showBadgeValueNow(_ value: String, animationTypeValue: NSNumber) {
+    private func cylShowBadgeValueNow(_ value: String, animationTypeValue: NSNumber) {
         cyl_badge?.subviews.forEach { $0.removeFromSuperview() }
-        if cyl_shouldUpdateBadgeSubviews() {
+        if cylShouldUpdateBadgeSubviews() {
             cyl_badge?.removeFromSuperview()
             cyl_badge = nil
         }
         let animationType = CYLBadgeAnimationType(rawValue: animationTypeValue.uintValue) ?? .none
         cyl_badgeAnimationTypeValue = NSNumber(value: animationType.rawValue)
-        cyl_showBadge(withValue: value)
+        cylShowBadge(withValue: value)
+        cylPostBadgeEvent("cyl.badge.didShow", ["value": value, "animationType": animationType.rawValue])
         if animationType != .none {
-            cyl_beginAnimation()
+            cylBeginAnimation()
         }
     }
 
     @objc(cyl_showBadgeValue:animationType:)
-    public dynamic func cyl_showBadgeValue(_ value: String, animationType: CYLBadgeAnimationType) {
+    open dynamic func cyl_showBadgeValue(_ value: String, animationType: CYLBadgeAnimationType) {
         cyl_showBadgeValue(value, animationTypeValue: NSNumber(value: animationType.rawValue))
     }
 
     @objc(cyl_showBadgeValue:)
-    public dynamic func cyl_showBadgeValue(_ value: String) {
+    public dynamic func cylShowBadgeValue(_ value: String) {
         cyl_showBadgeValue(value, animationType: .none)
     }
 
@@ -449,91 +471,92 @@ extension UIView {
      * [CN] 与 `-willMoveToSuperview:` 交换（UIBarButtonItem+CYLBadgeExtention.m）：每次父视图出现时把角标移到兄弟视图之上。
      */
     @objc(cyl_willMoveToSuperview:)
-    dynamic func cyl_willMove(toSuperview newSuperview: UIView?) {
-        cyl_willMove(toSuperview: newSuperview)
+    dynamic func cylWillMove(toSuperview newSuperview: UIView?) {
+        cylWillMove(toSuperview: newSuperview)
         if newSuperview != nil, let badge = cyl_badge {
-            cyl_bringBadge(toFront: badge)
+            cylBringBadge(toFront: badge)
         }
     }
 
     @objc(cyl_showBadgeWithValue:)
-    public dynamic func cyl_showBadge(withValue value: String?) {
+    public dynamic func cylShowBadge(withValue value: String?) {
         guard let value else {
             return
         }
         if !value.isEmpty && value.trimmingCharacters(in: .decimalDigits).isEmpty {
-            cyl_showNumberBadge(withValue: (value as NSString).integerValue)
+            cylShowNumberBadge(withValue: (value as NSString).integerValue)
             return
         }
         if value.isEmpty {
-            cyl_showRedDotBadge()
+            cylShowRedDotBadge()
             return
         }
         // [EN] Only spaces or line breaks: nothing to read, so hide instead of showing an empty pill.
         // [CN] 只有空格或换行：没有内容可读，因此隐藏，而不是显示空的胶囊。
         if value.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-            cyl_badge?.cyl_setHidden(true)
+            cyl_badge?.cylSetHidden(true)
             return
         }
         if value == "new" || value == "NEW" {
-            cyl_showNewBadge(value)
+            cylShowNewBadge(value)
             return
         }
-        cyl_showTextBadge(value)
+        cylShowTextBadge(value)
     }
 
     /**
      * [EN] Clears the badge. [CN] 清除角标。
      */
     @objc(cyl_clearBadge)
-    public dynamic func cyl_clearBadge() {
-        if cyl_forwardBadgeToAnimatedItemIcon(#selector(UIView.cyl_clearBadge)) {
+    open dynamic func cyl_clearBadge() {
+        if cylForwardBadgeToAnimatedItemIcon(#selector(UIView.cyl_clearBadge)) {
             return
         }
-        cyl_invalidatePendingBadgeValue()
-        cyl_badge?.cyl_setHidden(true)
-        cyl_updateBadgeAccessibility()
+        cylInvalidatePendingBadgeValue()
+        cyl_badge?.cylSetHidden(true)
+        cylUpdateBadgeAccessibility()
+        cylPostBadgeEvent("cyl.badge.didClear")
     }
 
     @objc(cyl_isShowBadge)
-    public dynamic func cyl_isShowBadge() -> Bool {
+    open dynamic func cyl_isShowBadge() -> Bool {
         // [EN] An animated item's badge is on its icon subview. [CN] 动效 item 的角标在其图标子视图上。
-        if let icon = cyl_animatedItemBadgeHost(), icon !== self {
+        if let icon = cylAnimatedItemBadgeHost(), icon !== self {
             return icon.cyl_isShowBadge()
         }
         guard let badge = cyl_badge else {
             return false
         }
-        return !badge.cyl_isHidden()
+        return !badge.cylIsHidden()
     }
 
     /**
      * [EN] Shows the badge again if it exists and is hidden. [CN] 角标存在且被隐藏时重新显示。
      */
     @objc(cyl_resumeBadge)
-    public dynamic func cyl_resumeBadge() {
-        if cyl_forwardBadgeToAnimatedItemIcon(#selector(UIView.cyl_resumeBadge)) {
+    open dynamic func cyl_resumeBadge() {
+        if cylForwardBadgeToAnimatedItemIcon(#selector(UIView.cyl_resumeBadge)) {
             return
         }
         if cyl_isPauseBadge() {
-            cyl_badge?.cyl_setHidden(false)
-            cyl_badgeEnvironmentDidChange()
+            cyl_badge?.cylSetHidden(false)
+            cylBadgeEnvironmentDidChange()
         }
     }
 
     @objc(cyl_isPauseBadge)
-    public dynamic func cyl_isPauseBadge() -> Bool {
-        if let icon = cyl_animatedItemBadgeHost(), icon !== self {
+    open dynamic func cyl_isPauseBadge() -> Bool {
+        if let icon = cylAnimatedItemBadgeHost(), icon !== self {
             return icon.cyl_isPauseBadge()
         }
         guard let badge = cyl_badge else {
             return false
         }
-        return badge.cyl_isHidden()
+        return badge.cylIsHidden()
     }
 
     @objc(cyl_getActualBadgeSuperView)
-    public dynamic func cyl_getActualBadgeSuperView() -> Any? {
+    open dynamic func cyl_getActualBadgeSuperView() -> Any? {
         // [EN] Auto Layout cells must call `-layoutIfNeeded` for the frame to have a value, so the badge can find its
         //      position; make sure a view's badge is shown after that.
         // [CN] 自动布局的 cell 需要调用 `-layoutIfNeeded` frame 才有值，角标才能找到对应位置；请确保在此之后显示角标。
@@ -560,8 +583,8 @@ extension UIView {
      * [CN] 直接发给动效 item 的角标消息（例如没有 Core 的角标子库，此时 `UIControl` 不会转发）：通过常规的 `-cyl_performSelector:withObject:withObject:`
      *      转发给其图标子视图，角标添加在那里。已转发时返回 true；其他视图及图标本身返回 false。
      */
-    private func cyl_forwardBadgeToAnimatedItemIcon(_ selector: Selector, _ object1: Any? = nil, _ object2: Any? = nil) -> Bool {
-        guard let icon = cyl_animatedItemBadgeHost(), icon !== self else {
+    private func cylForwardBadgeToAnimatedItemIcon(_ selector: Selector, _ object1: Any? = nil, _ object2: Any? = nil) -> Bool {
+        guard let icon = cylAnimatedItemBadgeHost(), icon !== self else {
             return false
         }
         icon.clipsToBounds = false
@@ -580,7 +603,7 @@ extension UIView {
      *      新视图替换时（另一个文件、深色文件、皮肤），旧视图承载着角标。
      */
     @objc(cyl_moveBadgeToView:)
-    public func cyl_moveBadge(to newHost: UIView) {
+    public func cylMoveBadge(to newHost: UIView) {
         guard newHost !== self, let badge = cyl_badge, cyl_isShowBadge() else {
             return
         }
@@ -604,7 +627,11 @@ extension UIView {
     }
 
     @objc(cyl_animatedItemBadgeHost)
-    public func cyl_animatedItemBadgeHost() -> UIView? {
+    public func cylAnimatedItemBadgeHost() -> UIView? {
+        // [EN] A view that adopts `CYLBadgeHosting` names its badge view itself (step 11, docs/Animated-Item-Badge.md); the class-name
+        //      lookup below stays for older component versions. [CN] 遵守 `CYLBadgeHosting` 的视图自己给出角标视图（第 11 步）；下面按类名
+        //      查找的做法保留给旧版本组件。
+        if let host = self as? CYLBadgeHosting { return host.cylBadgeAnchorView }
         guard let componentClass = NSClassFromString("CYLAnimatedItemView"), isKind(of: componentClass) else {
             return nil
         }
@@ -617,21 +644,21 @@ extension UIView {
     }
 
     @objc(cyl_performSelector:)
-    public dynamic func cyl_perform(_ aSelector: Selector) {
+    open dynamic func cyl_perform(_ aSelector: Selector) {
         cyl_perform(aSelector, with: nil, with: nil)
     }
 
     @objc(cyl_performSelector:withObject:)
-    public dynamic func cyl_perform(_ aSelector: Selector, with object: Any?) {
+    open dynamic func cyl_perform(_ aSelector: Selector, with object: Any?) {
         cyl_perform(aSelector, with: object, with: nil)
     }
 
     @objc(cyl_performSelector:withObject:withObject:)
-    public dynamic func cyl_perform(_ aSelector: Selector, with object1: Any?, with object2: Any?) {
+    open dynamic func cyl_perform(_ aSelector: Selector, with object1: Any?, with object2: Any?) {
         _ = perform(aSelector, with: object1, with: object2)
     }
 
-    private func cyl_addMargin() {
+    private func cylAddMargin() {
         guard let badge = cyl_badge else {
             return
         }
@@ -644,58 +671,55 @@ extension UIView {
         badge.frame = frame
     }
 
-    private func cyl_showRedDotBadge() {
+    private func cylShowRedDotBadge() {
         if !cyl_isReady() {
             return
         }
-        cyl_badgeInit()
+        cylBadgeInit()
         // [EN] A badge already shown in another style must be updated. [CN] 已经以其他样式显示的角标需要更新。
         if let badge = cyl_badge, badge.tag != Int(CYLBadgeStyle.redDot.rawValue) {
             badge.text = ""
             badge.tag = Int(CYLBadgeStyle.redDot.rawValue)
-            cyl_resetRedDotBadgeFrame()
+            cylResetRedDotBadgeFrame()
             badge.layer.cornerRadius = badge.frame.width / 2
         }
-        cyl_applyBadgeBorder()
-        cyl_badge?.cyl_setHidden(false)
-        cyl_updateBadgeAccessibility()
+        cylApplyBadgeBorder()
+        cyl_badge?.cylSetHidden(false)
+        cylUpdateBadgeAccessibility()
     }
 
-    private func cyl_showNewBadge(_ value: String) {
-        if cyl_badgeClass() == nil {
+    private func cylShowNewBadge(_ value: String) {
+        if cylBadgeClass() == nil {
             return
         }
         // [EN] "new" / "NEW" are tokens; show them in the app's language. [CN] "new" / "NEW" 是标记，按 App 的语言显示。
-        let localized = CYLLocalizedString(value)
-        let size = (localized as NSString).size(withAttributes: [.font: cyl_badgeFont as UIFont])
-        let labelHeight = ceil(size.height) + cyl_badgeMargin
-        cyl_badgeCornerRadius = labelHeight / 3
-        cyl_showTextBadge(localized)
+        let localized = cylLocalizedString(value)
+        cylShowTextBadge(localized)
     }
 
-    private func cyl_showTextBadge(_ value: String?) {
+    private func cylShowTextBadge(_ value: String?) {
         if !cyl_isReady() {
             return
         }
         guard let value, !value.isEmpty else {
-            cyl_badge?.cyl_setHidden(true)
-            cyl_updateBadgeAccessibility()
+            cyl_badge?.cylSetHidden(true)
+            cylUpdateBadgeAccessibility()
             return
         }
-        cyl_badgeInit()
+        cylBadgeInit()
         guard let badge = cyl_badge else {
             return
         }
         badge.tag = Int(CYLBadgeStyle.other.rawValue)
         badge.text = value
         badge.font = cyl_badgeFont
-        cyl_adjustLabelWidth(badge)
-        cyl_addMargin()
-        cyl_layoutBadgeAtTopRightCorner()
-        badge.layer.cornerRadius = cyl_textBadgeCornerRadius()
-        cyl_applyBadgeBorder()
-        badge.cyl_setHidden(false)
-        cyl_updateBadgeAccessibility()
+        cylAdjustLabelWidth(badge)
+        cylAddMargin()
+        cylLayoutBadgeAtTopRightCorner()
+        badge.layer.cornerRadius = cylTextBadgeCornerRadius()
+        cylApplyBadgeBorder()
+        badge.cylSetHidden(false)
+        cylUpdateBadgeAccessibility()
     }
 
     /**
@@ -708,10 +732,10 @@ extension UIView {
      *      label 自身作为元素。
      */
     @objc(cyl_updateBadgeAccessibility)
-    dynamic func cyl_updateBadgeAccessibility() {
+    dynamic func cylUpdateBadgeAccessibility() {
         let badge = cyl_badge
         var description: String?
-        if let badge, !badge.cyl_isHidden() {
+        if let badge, !badge.cylIsHidden() {
             let text = badge.tag == Int(CYLBadgeStyle.redDot.rawValue) ? "" : (badge.text ?? "")
             description = cylBadgeAccessibilityDescriptionEntryPoint(text as NSString) as String?
         }
@@ -729,6 +753,15 @@ extension UIView {
             return
         }
         let saved = objc_getAssociatedObject(element, CYLBadgeViewKeys.originalAccessibilityValue)
+        // [EN] A host that describes its own badge: writing here too would repeat the description, and keep it after clearing.
+        //      A value written earlier is given back. [CN] 宿主自行描述角标：这里再写会重复描述，且清除后仍残留。之前写入的值予以还原。
+        if let host = element as? CYLBadgeHosting, host.cylBadgeHostDescribesBadge == true, host.cylBadgeAnchorView === self {
+            if saved != nil {
+                objc_setAssociatedObject(element, CYLBadgeViewKeys.originalAccessibilityValue, nil, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
+                element.accessibilityValue = saved as? String
+            }
+            return
+        }
         if let description {
             if saved == nil {
                 // [EN] NSNull marks "had no value", so the original nil can be restored too.
@@ -743,20 +776,20 @@ extension UIView {
         }
     }
 
-    private func cyl_showNumberBadge(withValue value: Int) {
-        if cyl_badgeClass() == nil {
+    private func cylShowNumberBadge(withValue value: Int) {
+        if cylBadgeClass() == nil {
             return
         }
         if value <= 0 {
-            cyl_badge?.cyl_setHidden(true)
+            cyl_badge?.cylSetHidden(true)
             return
         }
-        cyl_badgeInit()
-        cyl_badge?.cyl_setHidden(value == 0)
+        cylBadgeInit()
+        cyl_badge?.cylSetHidden(value == 0)
         cyl_badge?.tag = Int(CYLBadgeStyle.number.rawValue)
         // [EN] A maximum below 1 would turn every number into "0+". [CN] 小于 1 的上限会把所有数字变成 "0+"。
         let maximumBadgeNumber = max(1, cyl_badgeMaximumBadgeNumber)
-        cyl_showTextBadge(value > maximumBadgeNumber ? "\(maximumBadgeNumber)+" : "\(value)")
+        cylShowTextBadge(value > maximumBadgeNumber ? "\(maximumBadgeNumber)+" : "\(value)")
     }
 
     /**
@@ -765,7 +798,7 @@ extension UIView {
      * [CN] 延迟创建角标视图。颜色不写回对象：未设置时每次都从 `CYLBadgeAppearance` 取值（#425）；已存在的角标同步之后修改过的全局颜色。
      */
     @objc(cyl_badgeInit)
-    dynamic func cyl_badgeInit() {
+    dynamic func cylBadgeInit() {
         if !cyl_isReady() {
             return
         }
@@ -774,29 +807,29 @@ extension UIView {
             badge.textColor = cyl_badgeTextColor
             return
         }
-        guard let badgeClass = cyl_badgeClass(),
+        guard let badgeClass = cylBadgeClass(),
               let badge = badgeClass.init(frame: frame) as? UIView & CYLBadgeTextDisplaying else {
             return
         }
         cyl_badge = badge
-        cyl_resetRedDotBadgeFrame()
+        cylResetRedDotBadgeFrame()
         badge.textAlignment = .center
         badge.textColor = cyl_badgeTextColor
         badge.text = ""
         badge.layer.cornerRadius = badge.frame.width / 2
         badge.layer.masksToBounds = true
-        badge.cyl_setHidden(true)
+        badge.cylSetHidden(true)
         badge.isAccessibilityElement = false
         badge.backgroundColor = cyl_badgeBackgroundColor
-        cyl_applyBadgeBorder()
-        cyl_bringBadge(toFront: badge)
+        cylApplyBadgeBorder()
+        cylBringBadge(toFront: badge)
     }
 
     /**
      * [EN] Above everything in the host, or in an overlay above the host when the host clips (`CYLBadgeHostOverlayView`).
      * [CN] 位于宿主所有内容之上；宿主会裁剪时放在宿主之上的浮层中（`CYLBadgeHostOverlayView`）。
      */
-    private func cyl_bringBadge(toFront view: UIView) {
+    private func cylBringBadge(toFront view: UIView) {
         if !cyl_isReady() {
             return
         }
@@ -805,10 +838,10 @@ extension UIView {
             container.addSubview(view)
         }
         container.bringSubviewToFront(view)
-        view.layer.zPosition = .cyl_topZPosition
+        view.layer.zPosition = .cylTopZPosition
     }
 
-    private func cyl_resetRedDotBadgeFrame() {
+    private func cylResetRedDotBadgeFrame() {
         var redDotWidth = CYLBadgeViewKeys.defaultRedDotRadius * 2
         let badgeRadius = cyl_badgeRadius
         if badgeRadius > 0 && badgeRadius.isFinite {
@@ -819,8 +852,32 @@ extension UIView {
         }
         badge.frame = CGRect(x: bounds.width, y: -redDotWidth, width: redDotWidth, height: redDotWidth)
         badge.layoutIfNeeded()
-        cyl_layoutBadgeAtTopRightCorner()
+        cylLayoutBadgeAtTopRightCorner()
         badge.layer.masksToBounds = true
+    }
+
+    /**
+     * [EN] Gives the badge settings of `names` (`CYLBadgeAttributeKey` strings) their defaults back and removes the badge view, so
+     *      the next show makes it anew. For a host whose attribute dictionary no longer has those keys (a reused view).
+     * [CN] 将 `names`（`CYLBadgeAttributeKey` 字符串）对应的角标设置恢复默认值，并移除角标视图，下次显示时重新创建。用于属性字典中
+     *      不再包含这些键的宿主（例如复用的视图）。
+     */
+    @objc(cyl_resetBadgeAttributes:)
+    public func cylResetBadgeAttributes(_ names: [String]) {
+        let storage = [
+            CYLBadgeAttributeKey.color: CYLBadgeViewKeys.backgroundColor, CYLBadgeAttributeKey.textColor: CYLBadgeViewKeys.textColor,
+            CYLBadgeAttributeKey.font: CYLBadgeViewKeys.font, CYLBadgeAttributeKey.radius: CYLBadgeViewKeys.radius,
+            CYLBadgeAttributeKey.centerOffset: CYLBadgeViewKeys.centerOffset, CYLBadgeAttributeKey.maximumNumber: CYLBadgeViewKeys.maximumBadgeNumber,
+            CYLBadgeAttributeKey.respectsReduceMotion: CYLBadgeViewKeys.respectsReduceMotion,
+        ]
+        for name in names {
+            if let key = storage[name] {
+                objc_setAssociatedObject(self, key, nil, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
+            }
+        }
+        cyl_clearBadge()
+        cyl_badge?.removeFromSuperview()
+        cyl_badge = nil
     }
 
     /**
@@ -831,15 +888,20 @@ extension UIView {
      *      `bounds` 而不是 `frame`：宿主上的 transform（如 Tab 图片动画）不应移动角标。
      */
     @objc(cyl_layoutBadgeAtTopRightCorner)
-    dynamic func cyl_layoutBadgeAtTopRightCorner() {
+    public dynamic func cylLayoutBadgeAtTopRightCorner() {
         guard let badge = cyl_badge else {
             return
         }
-        badge.autoresizingMask = [.flexibleLeftMargin, .flexibleBottomMargin]
         let offset = cyl_badgeCenterOffset
         let offsetX = offset.x.isFinite ? offset.x : 0
         let offsetY = offset.y.isFinite ? offset.y : 0
-        badge.center = CGPoint(x: bounds.width + 2 + offsetX, y: offsetY)
+        // [EN] On the anchor of a badge host (an animated item) the badge sits at the top TRAILING corner: mirrored when the host lays out
+        //      right-to-left. Every other view keeps the top right corner. [CN] 在角标宿主（动效 item）的锚点上，角标位于后缘上角：宿主从右到左布局时镜像。
+        //      其他视图仍使用右上角。
+        let host = superview as? CYLBadgeHosting
+        let mirrored = host?.cylBadgeMirrorsInRightToLeft == true && superview?.effectiveUserInterfaceLayoutDirection == .rightToLeft
+        badge.autoresizingMask = [mirrored ? .flexibleRightMargin : .flexibleLeftMargin, .flexibleBottomMargin]
+        badge.center = CGPoint(x: mirrored ? -2 - offsetX : bounds.width + 2 + offsetX, y: offsetY)
     }
 
     /**
@@ -847,14 +909,17 @@ extension UIView {
      *      automatic: half the height.
      * [CN] 自定义的 `cyl_badgeCornerRadius` 不超过角标短边的一半；0、负数或非有限值表示自动：高度的一半。
      */
-    private func cyl_textBadgeCornerRadius() -> CGFloat {
+    private func cylTextBadgeCornerRadius() -> CGFloat {
         let size = cyl_badge?.bounds.size ?? .zero
+        // [EN] "new" has small corners of its own. Decided from the text each time, never stored on the host: a host that shows a number
+        //      next gets the capsule back. [CN] "new" 使用自己的小圆角。每次按文字判断，不写到宿主上：宿主随后显示数字时恢复胶囊形。
+        let isNew = ["new", "NEW"].contains { cylLocalizedString($0) == cyl_badge?.text }
         let maximumRadius = max(0, min(size.width, size.height) / 2)
         let customRadius = cyl_badgeCornerRadius
         if customRadius > 0 && customRadius.isFinite {
             return min(customRadius, maximumRadius)
         }
-        return max(0, size.height / 2)
+        return max(0, isNew ? size.height / 3 : size.height / 2)
     }
 
     // MARK: Border, environment, refresh
@@ -865,7 +930,7 @@ extension UIView {
      * [CN] 应用 `cyl_badgeBorderWidth` / `cyl_badgeBorderColor`。`CALayer.borderColor` 不会自动跟随深色模式，因此在这里按角标的 trait
      *      解析动态颜色，并在 trait 改变时重新解析。
      */
-    private func cyl_applyBadgeBorder() {
+    private func cylApplyBadgeBorder() {
         guard let badge = cyl_badge else {
             return
         }
@@ -882,13 +947,13 @@ extension UIView {
      * [CN] 由角标视图自身（`CYLBadgeLabel`、`CYLTabBarBadgeView`）在进入 window 或 trait 改变时调用。
      */
     @objc(cyl_notifyBadgeHostOfEnvironmentChange)
-    dynamic func cyl_notifyBadgeHostOfEnvironmentChange() {
+    dynamic func cylNotifyBadgeHostOfEnvironmentChange() {
         var host = superview
         if let overlay = host as? CYLBadgeHostOverlayView {
             host = overlay.host
         }
         if let host, host.cyl_badge === self {
-            host.cyl_badgeEnvironmentDidChange()
+            host.cylBadgeEnvironmentDidChange()
         }
     }
 
@@ -898,22 +963,26 @@ extension UIView {
      * [CN] 重新解析边框颜色，并使循环动画与环境保持一致：被 UIKit 移除时恢复，开启“减弱动态效果”时移除。一次性动画不会在这里重播。
      */
     @objc(cyl_badgeEnvironmentDidChange)
-    dynamic func cyl_badgeEnvironmentDidChange() {
+    dynamic func cylBadgeEnvironmentDidChange() {
         guard let badge = cyl_badge else {
             return
         }
-        cyl_applyBadgeBorder()
+        cylApplyBadgeBorder()
+        // [EN] A custom animation has no type, so it is stopped here. [CN] 自定义动画没有动画类型，因此在这里停止。
+        if cylShouldReduceBadgeMotion() {
+            badge.layer.removeAnimation(forKey: CYLBadgeViewKeys.customAnimationKey)
+        }
         let animationType = cyl_badgeAnimationType
-        guard CYLBadgeAnimationTypeRepeats(animationType), let key = CYLBadgeAnimationKeyForType(animationType),
+        guard cylBadgeAnimationTypeRepeats(animationType), let key = cylBadgeAnimationKeyForType(animationType),
               badge.window != nil, !badge.isHidden, badge.alpha > 0.01 else {
             return
         }
-        if cyl_shouldReduceBadgeMotion() {
-            cyl_removeBadgeAnimations()
+        if cylShouldReduceBadgeMotion() {
+            cylRemoveBadgeAnimations()
             return
         }
         if badge.layer.animation(forKey: key) == nil {
-            cyl_beginAnimation()
+            cylBeginAnimation()
         }
     }
 
@@ -921,8 +990,8 @@ extension UIView {
      * [EN] Puts the badge back on top of its host and lays it out again. [CN] 把角标重新放到宿主最上层并重新布局。
      */
     @objc(cyl_refreshBadge)
-    public dynamic func cyl_refreshBadge() {
-        if cyl_forwardBadgeToAnimatedItemIcon(#selector(UIView.cyl_refreshBadge)) {
+    open dynamic func cylRefreshBadge() {
+        if cylForwardBadgeToAnimatedItemIcon(#selector(UIView.cylRefreshBadge)) {
             return
         }
         guard let badge = cyl_badge else {
@@ -937,8 +1006,8 @@ extension UIView {
             container.addSubview(badge)
         }
         container.bringSubviewToFront(badge)
-        cyl_layoutBadgeAtTopRightCorner()
-        cyl_badgeEnvironmentDidChange()
+        cylLayoutBadgeAtTopRightCorner()
+        cylBadgeEnvironmentDidChange()
     }
 
     /**
@@ -961,7 +1030,7 @@ extension UIView {
      * [CN] 移除本视图上设置的所有外观，使其重新跟随 `CYLBadgeAppearance`。
      */
     @objc(cyl_resetBadgeAppearance)
-    public dynamic func cyl_resetBadgeAppearance() {
+    public dynamic func cylResetBadgeAppearance() {
         for key in [CYLBadgeViewKeys.font, CYLBadgeViewKeys.backgroundColor, CYLBadgeViewKeys.textColor,
                     CYLBadgeViewKeys.centerOffset, CYLBadgeViewKeys.radius, CYLBadgeViewKeys.margin,
                     CYLBadgeViewKeys.cornerRadius, CYLBadgeViewKeys.maximumBadgeNumber, CYLBadgeViewKeys.borderColor,
@@ -974,18 +1043,41 @@ extension UIView {
         badge.backgroundColor = cyl_badgeBackgroundColor
         badge.textColor = cyl_badgeTextColor
         badge.font = cyl_badgeFont
-        cyl_applyBadgeBorder()
+        cylApplyBadgeBorder()
     }
 
-    private func cyl_shouldReduceBadgeMotion() -> Bool {
-        cyl_badgeRespectsReduceMotion && UIAccessibility.isReduceMotionEnabled
-    }
-
-    private func cyl_removeBadgeAnimations() {
+    /**
+     * [EN] Plays an app-made animation on the badge in place of the previous one; nil only stops that one. Like the animation types, it
+     *      does not play with Reduce Motion (`cyl_badgeRespectsReduceMotion`) or with `CYL_BADGE_ANIMATION_DISABLED`.
+     * [CN] 在角标上播放 App 自定义的动画，替换之前的自定义动画；nil 只停止它。与动画类型一样，开启减弱动态效果
+     *      （`cyl_badgeRespectsReduceMotion`）或编译选项 `CYL_BADGE_ANIMATION_DISABLED` 时不播放。
+     */
+    @objc(cyl_setCustomBadgeAnimation:)
+    public func cylSetCustomBadgeAnimation(_ animation: CAAnimation?) {
         guard let layer = cyl_badge?.layer else {
             return
         }
-        CYLBadgeAllAnimationKeys().forEach { layer.removeAnimation(forKey: $0) }
+        layer.removeAnimation(forKey: CYLBadgeViewKeys.customAnimationKey)
+        #if !CYL_BADGE_ANIMATION_DISABLED
+        if let animation, !cylShouldReduceBadgeMotion() {
+            layer.add(animation, forKey: CYLBadgeViewKeys.customAnimationKey)
+        }
+        #endif
+    }
+
+    private func cylShouldReduceBadgeMotion() -> Bool {
+        cyl_badgeRespectsReduceMotion && UIAccessibility.isReduceMotionEnabled
+    }
+
+    private func cylRemoveBadgeAnimations() {
+        guard let layer = cyl_badge?.layer else {
+            return
+        }
+        let wasAnimating = !(layer.animationKeys() ?? []).isEmpty
+        cylBadgeAllAnimationKeys().forEach { layer.removeAnimation(forKey: $0) }
+        if wasAnimating {
+            cylPostBadgeEvent("cyl.badge.animationDidStop", ["finished": false])
+        }
     }
 
     // MARK: Other private methods
@@ -994,7 +1086,7 @@ extension UIView {
      * [EN] Sizes the badge to its text (the label of a `CYLTabBarBadgeView`, or the badge itself when it is a label).
      * [CN] 按文本确定角标尺寸（`CYLTabBarBadgeView` 的 label，或角标本身为 label 时）。
      */
-    private func cyl_adjustLabelWidth(_ badge: UIView & CYLBadgeTextDisplaying) {
+    private func cylAdjustLabelWidth(_ badge: UIView & CYLBadgeTextDisplaying) {
         let label: UILabel?
         if let badgeLabel = badge as? UILabel {
             label = badgeLabel
@@ -1004,7 +1096,7 @@ extension UIView {
         guard let label, let text = label.text, !text.isEmpty else {
             return
         }
-        let size = cyl_getLabelSize(label)
+        let size = cylGetLabelSize(label)
         if size == .zero {
             return
         }
@@ -1022,7 +1114,7 @@ extension UIView {
      * [CN] 角标只有一行：按单行测量文本并让 label 保持单行（`numberOfLines` 为 1），宽度稍有不足也不会换出被裁掉的第二行。含换行符的文本
      *      只显示第一行。
      */
-    private func cyl_getLabelSize(_ label: UILabel) -> CGSize {
+    private func cylGetLabelSize(_ label: UILabel) -> CGSize {
         label.numberOfLines = 1
         guard let text = label.text, !text.isEmpty, let font = label.font else {
             return .zero
@@ -1041,12 +1133,12 @@ extension UIView {
      *      （CYLBadgeProtocol.h），在 `CAAnimation+CYLBadgeExtention` 中添加动画，并在 `CYLBadgeAnimationForType()` 中添加分支。
      */
     @objc(cyl_beginAnimation)
-    dynamic func cyl_beginAnimation() {
+    dynamic func cylBeginAnimation() {
         guard let badge = cyl_badge else {
             return
         }
-        cyl_removeBadgeAnimations()
-        if cyl_shouldReduceBadgeMotion() {
+        cylRemoveBadgeAnimations()
+        if cylShouldReduceBadgeMotion() {
             return
         }
         #if CYL_BADGE_ANIMATION_DISABLED
@@ -1057,14 +1149,28 @@ extension UIView {
         #endif
         let animationType = cyl_badgeAnimationType
         if let animation = cylBadgeAnimationForTypeEntryPoint(animationType, badge.bounds.size),
-           let key = CYLBadgeAnimationKeyForType(animationType) {
+           let key = cylBadgeAnimationKeyForType(animationType) {
+            // [EN] A finite animation reports its end through the transaction's completion block; a repeating one ends when it is removed.
+            // [CN] 有限次动画通过 transaction 的完成回调报告结束；循环动画在被移除时结束。
+            CATransaction.begin()
+            if !cylBadgeAnimationTypeRepeats(animationType) {
+                CATransaction.setCompletionBlock { [weak self] in
+                    self?.cylPostBadgeEvent("cyl.badge.animationDidStop", ["finished": true])
+                }
+            }
             badge.layer.add(animation, forKey: key)
+            CATransaction.commit()
+            cylPostBadgeEvent("cyl.badge.animationDidStart", ["animationType": animationType.rawValue])
         }
     }
 
     @objc(cyl_removeAnimation)
-    dynamic func cyl_removeAnimation() {
+    dynamic func cylRemoveAnimation() {
+        let wasAnimating = !(cyl_badge?.layer.animationKeys() ?? []).isEmpty
         cyl_badge?.layer.removeAllAnimations()
+        if wasAnimating {
+            cylPostBadgeEvent("cyl.badge.animationDidStop", ["finished": false])
+        }
     }
 
     // MARK: Setters and getters
@@ -1073,7 +1179,7 @@ extension UIView {
      * [EN] The badge view (a `CYLBadgeLabel`, or a `CYLTabBarBadgeView` on iOS 27 Liquid Glass). [CN] 角标视图。
      */
     @objc(cyl_badge)
-    public dynamic var cyl_badge: (UIView & CYLBadgeTextDisplaying)? {
+    open dynamic var cyl_badge: (UIView & CYLBadgeTextDisplaying)? {
         @objc(cyl_badge) get {
             objc_getAssociatedObject(self, CYLBadgeViewKeys.badge) as? UIView & CYLBadgeTextDisplaying
         }
@@ -1082,47 +1188,47 @@ extension UIView {
         }
     }
 
-    @objc(cyl_badgeFont) public dynamic var cyl_badgeFont: UIFont! {
+    @objc(cyl_badgeFont) open dynamic var cyl_badgeFont: UIFont! {
         @objc(cyl_badgeFont) get {
             objc_getAssociatedObject(self, CYLBadgeViewKeys.font) as? UIFont ?? CYLBadgeAppearance.global.font
         }
         @objc(cyl_setBadgeFont:) set {
             objc_setAssociatedObject(self, CYLBadgeViewKeys.font, newValue, .OBJC_ASSOCIATION_RETAIN)
             if cyl_badge == nil {
-                cyl_badgeInit()
+                cylBadgeInit()
             }
             // [EN] nil restores the global font. [CN] nil 恢复全局字体。
             cyl_badge?.font = cyl_badgeFont
         }
     }
 
-    @objc(cyl_badgeBackgroundColor) public dynamic var cyl_badgeBackgroundColor: UIColor! {
+    @objc(cyl_badgeBackgroundColor) open dynamic var cyl_badgeBackgroundColor: UIColor! {
         @objc(cyl_badgeBackgroundColor) get {
             objc_getAssociatedObject(self, CYLBadgeViewKeys.backgroundColor) as? UIColor ?? CYLBadgeAppearance.global.backgroundColor
         }
         @objc(cyl_setBadgeBackgroundColor:) set {
             objc_setAssociatedObject(self, CYLBadgeViewKeys.backgroundColor, newValue, .OBJC_ASSOCIATION_RETAIN)
             if cyl_badge == nil {
-                cyl_badgeInit()
+                cylBadgeInit()
             }
             cyl_badge?.backgroundColor = cyl_badgeBackgroundColor
         }
     }
 
-    @objc(cyl_badgeTextColor) public dynamic var cyl_badgeTextColor: UIColor! {
+    @objc(cyl_badgeTextColor) open dynamic var cyl_badgeTextColor: UIColor! {
         @objc(cyl_badgeTextColor) get {
             objc_getAssociatedObject(self, CYLBadgeViewKeys.textColor) as? UIColor ?? CYLBadgeAppearance.global.textColor
         }
         @objc(cyl_setBadgeTextColor:) set {
             objc_setAssociatedObject(self, CYLBadgeViewKeys.textColor, newValue, .OBJC_ASSOCIATION_RETAIN)
             if cyl_badge == nil {
-                cyl_badgeInit()
+                cylBadgeInit()
             }
             cyl_badge?.textColor = cyl_badgeTextColor
         }
     }
 
-    @objc(cyl_badgeAnimationType) public dynamic var cyl_badgeAnimationType: CYLBadgeAnimationType {
+    @objc(cyl_badgeAnimationType) open dynamic var cyl_badgeAnimationType: CYLBadgeAnimationType {
         @objc(cyl_badgeAnimationType) get {
             (objc_getAssociatedObject(self, CYLBadgeViewKeys.animationType) as? NSNumber)
                 .flatMap { CYLBadgeAnimationType(rawValue: $0.uintValue) } ?? .none
@@ -1130,14 +1236,14 @@ extension UIView {
         @objc(cyl_setBadgeAnimationType:) set {
             objc_setAssociatedObject(self, CYLBadgeViewKeys.animationType, NSNumber(value: newValue.rawValue), .OBJC_ASSOCIATION_RETAIN)
             if cyl_badge == nil {
-                cyl_badgeInit()
+                cylBadgeInit()
             }
-            cyl_removeAnimation()
-            cyl_beginAnimation()
+            cylRemoveAnimation()
+            cylBeginAnimation()
         }
     }
 
-    @objc(cyl_badgeAnimationTypeValue) public dynamic var cyl_badgeAnimationTypeValue: NSNumber {
+    @objc(cyl_badgeAnimationTypeValue) open dynamic var cyl_badgeAnimationTypeValue: NSNumber {
         @objc(cyl_badgeAnimationTypeValue) get {
             NSNumber(value: cyl_badgeAnimationType.rawValue)
         }
@@ -1146,7 +1252,7 @@ extension UIView {
         }
     }
 
-    @objc(cyl_badgeFrame) public dynamic var cyl_badgeFrame: CGRect {
+    @objc(cyl_badgeFrame) open dynamic var cyl_badgeFrame: CGRect {
         @objc(cyl_badgeFrame) get {
             guard let info = objc_getAssociatedObject(self, CYLBadgeViewKeys.frame) as? [String: NSNumber], info.count == 4 else {
                 return .zero
@@ -1168,13 +1274,13 @@ extension UIView {
                                             "height": NSNumber(value: Double(newValue.height))]
             objc_setAssociatedObject(self, CYLBadgeViewKeys.frame, info, .OBJC_ASSOCIATION_RETAIN)
             if cyl_badge == nil {
-                cyl_badgeInit()
+                cylBadgeInit()
             }
             cyl_badge?.frame = newValue
         }
     }
 
-    @objc(cyl_badgeFrameValue) public dynamic var cyl_badgeFrameValue: NSValue {
+    @objc(cyl_badgeFrameValue) open dynamic var cyl_badgeFrameValue: NSValue {
         @objc(cyl_badgeFrameValue) get {
             NSValue(cgRect: cyl_badgeFrame)
         }
@@ -1183,7 +1289,7 @@ extension UIView {
         }
     }
 
-    @objc(cyl_badgeCornerRadius) public dynamic var cyl_badgeCornerRadius: CGFloat {
+    @objc(cyl_badgeCornerRadius) open dynamic var cyl_badgeCornerRadius: CGFloat {
         @objc(cyl_badgeCornerRadius) get {
             (objc_getAssociatedObject(self, CYLBadgeViewKeys.cornerRadius) as? NSNumber).map { CGFloat($0.doubleValue) }
                 ?? CYLBadgeAppearance.global.cornerRadius
@@ -1194,7 +1300,7 @@ extension UIView {
         }
     }
 
-    @objc(cyl_badgeCornerRadiusValue) public dynamic var cyl_badgeCornerRadiusValue: NSNumber {
+    @objc(cyl_badgeCornerRadiusValue) open dynamic var cyl_badgeCornerRadiusValue: NSNumber {
         @objc(cyl_badgeCornerRadiusValue) get {
             NSNumber(value: Double(cyl_badgeCornerRadius))
         }
@@ -1203,7 +1309,7 @@ extension UIView {
         }
     }
 
-    @objc(cyl_badgeCenterOffset) public dynamic var cyl_badgeCenterOffset: CGPoint {
+    @objc(cyl_badgeCenterOffset) open dynamic var cyl_badgeCenterOffset: CGPoint {
         @objc(cyl_badgeCenterOffset) get {
             guard let info = objc_getAssociatedObject(self, CYLBadgeViewKeys.centerOffset) as? [String: NSNumber], info.count == 2 else {
                 return CYLBadgeAppearance.global.centerOffset
@@ -1213,17 +1319,17 @@ extension UIView {
         @objc(cyl_setBadgeCenterOffset:) set {
             let info: [String: NSNumber] = ["x": NSNumber(value: Double(newValue.x)), "y": NSNumber(value: Double(newValue.y))]
             objc_setAssociatedObject(self, CYLBadgeViewKeys.centerOffset, info, .OBJC_ASSOCIATION_RETAIN)
-            if cyl_shouldUpdateBadgeSubviews() {
+            if cylShouldUpdateBadgeSubviews() {
                 return
             }
             if cyl_badge == nil {
-                cyl_badgeInit()
+                cylBadgeInit()
             }
-            cyl_layoutBadgeAtTopRightCorner()
+            cylLayoutBadgeAtTopRightCorner()
         }
     }
 
-    @objc(cyl_badgeCenterOffsetValue) public dynamic var cyl_badgeCenterOffsetValue: NSValue {
+    @objc(cyl_badgeCenterOffsetValue) open dynamic var cyl_badgeCenterOffsetValue: NSValue {
         @objc(cyl_badgeCenterOffsetValue) get {
             NSValue(cgPoint: cyl_badgeCenterOffset)
         }
@@ -1232,7 +1338,7 @@ extension UIView {
         }
     }
 
-    @objc(cyl_badgeRadius) public dynamic var cyl_badgeRadius: CGFloat {
+    @objc(cyl_badgeRadius) open dynamic var cyl_badgeRadius: CGFloat {
         @objc(cyl_badgeRadius) get {
             (objc_getAssociatedObject(self, CYLBadgeViewKeys.radius) as? NSNumber).map { CGFloat($0.doubleValue) }
                 ?? CYLBadgeAppearance.global.radius
@@ -1240,12 +1346,12 @@ extension UIView {
         @objc(cyl_setBadgeRadius:) set {
             objc_setAssociatedObject(self, CYLBadgeViewKeys.radius, NSNumber(value: Double(newValue)), .OBJC_ASSOCIATION_RETAIN)
             if cyl_badge == nil {
-                cyl_badgeInit()
+                cylBadgeInit()
             }
         }
     }
 
-    @objc(cyl_badgeRadiusValue) public dynamic var cyl_badgeRadiusValue: NSNumber {
+    @objc(cyl_badgeRadiusValue) open dynamic var cyl_badgeRadiusValue: NSNumber {
         @objc(cyl_badgeRadiusValue) get {
             NSNumber(value: Double(cyl_badgeRadius))
         }
@@ -1254,7 +1360,7 @@ extension UIView {
         }
     }
 
-    @objc(cyl_badgeMargin) public dynamic var cyl_badgeMargin: CGFloat {
+    @objc(cyl_badgeMargin) open dynamic var cyl_badgeMargin: CGFloat {
         @objc(cyl_badgeMargin) get {
             (objc_getAssociatedObject(self, CYLBadgeViewKeys.margin) as? NSNumber).map { CGFloat($0.doubleValue) }
                 ?? CYLBadgeAppearance.global.margin
@@ -1262,12 +1368,12 @@ extension UIView {
         @objc(cyl_setBadgeMargin:) set {
             objc_setAssociatedObject(self, CYLBadgeViewKeys.margin, NSNumber(value: Double(newValue)), .OBJC_ASSOCIATION_RETAIN)
             if cyl_badge == nil {
-                cyl_badgeInit()
+                cylBadgeInit()
             }
         }
     }
 
-    @objc(cyl_badgeMarginValue) public dynamic var cyl_badgeMarginValue: NSNumber {
+    @objc(cyl_badgeMarginValue) open dynamic var cyl_badgeMarginValue: NSNumber {
         @objc(cyl_badgeMarginValue) get {
             NSNumber(value: Double(cyl_badgeMargin))
         }
@@ -1276,7 +1382,7 @@ extension UIView {
         }
     }
 
-    @objc(cyl_badgeMaximumBadgeNumber) public dynamic var cyl_badgeMaximumBadgeNumber: Int {
+    @objc(cyl_badgeMaximumBadgeNumber) open dynamic var cyl_badgeMaximumBadgeNumber: Int {
         @objc(cyl_badgeMaximumBadgeNumber) get {
             (objc_getAssociatedObject(self, CYLBadgeViewKeys.maximumBadgeNumber) as? NSNumber)?.intValue
                 ?? CYLBadgeAppearance.global.maximumBadgeNumber
@@ -1284,12 +1390,12 @@ extension UIView {
         @objc(cyl_setBadgeMaximumBadgeNumber:) set {
             objc_setAssociatedObject(self, CYLBadgeViewKeys.maximumBadgeNumber, NSNumber(value: newValue), .OBJC_ASSOCIATION_RETAIN)
             if cyl_badge == nil {
-                cyl_badgeInit()
+                cylBadgeInit()
             }
         }
     }
 
-    @objc(cyl_badgeMaximumBadgeNumberValue) public dynamic var cyl_badgeMaximumBadgeNumberValue: NSNumber {
+    @objc(cyl_badgeMaximumBadgeNumberValue) open dynamic var cyl_badgeMaximumBadgeNumberValue: NSNumber {
         @objc(cyl_badgeMaximumBadgeNumberValue) get {
             NSNumber(value: cyl_badgeMaximumBadgeNumber)
         }
@@ -1302,13 +1408,13 @@ extension UIView {
      * [EN] The border color of the badge (nil: `CYLBadgeAppearance`). [CN] 角标的边框颜色（nil：`CYLBadgeAppearance`）。
      */
     @objc(cyl_badgeBorderColor)
-    public dynamic var cyl_badgeBorderColor: UIColor? {
+    open dynamic var cyl_badgeBorderColor: UIColor? {
         @objc(cyl_badgeBorderColor) get {
             objc_getAssociatedObject(self, CYLBadgeViewKeys.borderColor) as? UIColor ?? CYLBadgeAppearance.global.borderColor
         }
         @objc(cyl_setBadgeBorderColor:) set {
             objc_setAssociatedObject(self, CYLBadgeViewKeys.borderColor, newValue, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
-            cyl_applyBadgeBorder()
+            cylApplyBadgeBorder()
         }
     }
 
@@ -1316,7 +1422,7 @@ extension UIView {
      * [EN] The border width of the badge (negative or non-finite: 0). [CN] 角标的边框宽度（负数或非有限值：0）。
      */
     @objc(cyl_badgeBorderWidth)
-    public dynamic var cyl_badgeBorderWidth: CGFloat {
+    open dynamic var cyl_badgeBorderWidth: CGFloat {
         @objc(cyl_badgeBorderWidth) get {
             (objc_getAssociatedObject(self, CYLBadgeViewKeys.borderWidth) as? NSNumber).map { CGFloat($0.doubleValue) }
                 ?? CYLBadgeAppearance.global.borderWidth
@@ -1325,7 +1431,7 @@ extension UIView {
             let borderWidth = newValue.isFinite ? max(0, newValue) : 0
             objc_setAssociatedObject(self, CYLBadgeViewKeys.borderWidth, NSNumber(value: Double(borderWidth)),
                                      .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
-            cyl_applyBadgeBorder()
+            cylApplyBadgeBorder()
         }
     }
 
@@ -1334,7 +1440,7 @@ extension UIView {
      *      时移除循环角标动画。
      */
     @objc(cyl_badgeRespectsReduceMotion)
-    public dynamic var cyl_badgeRespectsReduceMotion: Bool {
+    open dynamic var cyl_badgeRespectsReduceMotion: Bool {
         @objc(cyl_badgeRespectsReduceMotion) get {
             (objc_getAssociatedObject(self, CYLBadgeViewKeys.respectsReduceMotion) as? NSNumber)?.boolValue ?? true
         }
@@ -1344,7 +1450,7 @@ extension UIView {
         }
     }
 
-    @objc(cyl_delayIfNeededForSeconds) public dynamic var cyl_delayIfNeededForSeconds: CGFloat {
+    @objc(cyl_delayIfNeededForSeconds) open dynamic var cyl_delayIfNeededForSeconds: CGFloat {
         @objc(cyl_delayIfNeededForSeconds) get {
             (objc_getAssociatedObject(self, CYLBadgeViewKeys.delayIfNeededForSeconds) as? NSNumber).map { CGFloat($0.doubleValue) }
                 ?? CYLBadgeViewKeys.defaultDelayIfNeededForSeconds
@@ -1357,7 +1463,7 @@ extension UIView {
         }
     }
 
-    @objc(cyl_delayIfNeededForSecondsValue) public dynamic var cyl_delayIfNeededForSecondsValue: NSNumber {
+    @objc(cyl_delayIfNeededForSecondsValue) open dynamic var cyl_delayIfNeededForSecondsValue: NSNumber {
         @objc(cyl_delayIfNeededForSecondsValue) get {
             NSNumber(value: Double(cyl_delayIfNeededForSeconds))
         }
@@ -1367,8 +1473,8 @@ extension UIView {
     }
 
     @objc(cyl_isHidden)
-    public dynamic func cyl_isHidden() -> Bool {
-        cyl_isInvisiable()
+    public dynamic func cylIsHidden() -> Bool {
+        cylIsInvisiable()
     }
 
     /**
@@ -1377,7 +1483,7 @@ extension UIView {
      * [CN] 导航栏或 Tab 按钮的角标所在的视图：Tab 按钮的图片视图、导航栏按钮内部的按钮，否则为本视图。
      */
     @objc(cyl_findBarButtonContentView)
-    public dynamic func cyl_findBarButtonContentView() -> UIView {
+    public dynamic func cylFindBarButtonContentView() -> UIView {
         let className = NSStringFromClass(type(of: self))
         if className == "UITabBarButton" || className == "_UITabButton" {
             // [EN] With Core, the tab image view it tracks (`-cyl_tabImageView`, called by selector: CYLBadgeView builds without
@@ -1403,12 +1509,12 @@ extension UIView {
      *      `CYLBadgeLabel`（否则为 nil，与以前相同）。
      */
     @objc(cyl_badgeClass)
-    dynamic func cyl_badgeClass() -> UIView.Type? {
+    dynamic func cylBadgeClass() -> UIView.Type? {
         // [EN] `CYL_IS_IOS_27` in Objective-C. [CN] Objective-C 中的 `CYL_IS_IOS_27`。
         if (UIDevice.current.systemVersion as NSString).floatValue < 27 {
             return CYLBadgeLabel.self
         }
-        if cyl_isCYLTabBarStyleTypeLiquidGlass() {
+        if cylIsCYLTabBarStyleTypeLiquidGlass() {
             return CYLTabBarBadgeView.self
         }
         // [EN] `CYL_FLATDESIGN_AVAILABLE` in Objective-C: FlatDesign is part of the build.
@@ -1416,12 +1522,12 @@ extension UIView {
         return NSClassFromString("CYLFlatDesignTabBar") != nil ? CYLBadgeLabel.self : nil
     }
 
-    private func cyl_isCYLTabBarStyleTypeLiquidGlass() -> Bool {
+    private func cylIsCYLTabBarStyleTypeLiquidGlass() -> Bool {
         CYLUtils.isLiquidGlassActive()
     }
 
     @objc(cyl_shouldUpdateBadgeSubviews)
-    dynamic func cyl_shouldUpdateBadgeSubviews() -> Bool {
+    dynamic func cylShouldUpdateBadgeSubviews() -> Bool {
         CYLUtils.isLiquidGlassActive()
     }
 }
@@ -1431,3 +1537,4 @@ extension UIView {
  [CN] `CYLBadgeProtocol` 遵循关系，自第 115 步起在 Swift 中声明（原在 Objective-C 类别头文件中）。
  */
 extension UIView: CYLBadgeProtocol {}
+

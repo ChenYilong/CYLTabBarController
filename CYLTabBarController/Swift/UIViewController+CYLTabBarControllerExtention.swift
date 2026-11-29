@@ -8,6 +8,12 @@
 
 import UIKit
 
+#if canImport(CYLUtilsKit)
+import CYLUtilsKit
+#endif
+#if canImport(CYLBadge)
+import CYLBadge
+#endif
 /**
  * [EN] `UIViewController (CYLTabBarControllerExtention)` and `(CYLTabBarControllerExtentionDeprecated)`: what a page knows
  *      about its tab (index, identifier, tab button), selecting another tab with its stack popped, pushing or popping to a
@@ -78,7 +84,7 @@ extension UIViewController {
      * [CN] `self` 为使用系统 TabBar（经典或液态玻璃）的 CYLTabBarController 时为 YES。
      */
     @objc(cyl_isSystemStyleTabBar)
-    public func cyl_isSystemStyleTabBar() -> Bool {
+    public func cylIsSystemStyleTabBar() -> Bool {
         guard let tabBarController = self as? CYLTabBarController else { return false }
         return tabBarController.tabBarStyleType != .flatDesign
     }
@@ -88,7 +94,7 @@ extension UIViewController {
      * [CN] `self` 为使用扁平样式 TabBar 的 CYLTabBarController 时为 YES。
      */
     @objc(cyl_isFlatDesignStyleTabBar)
-    public func cyl_isFlatDesignStyleTabBar() -> Bool {
+    public func cylIsFlatDesignStyleTabBar() -> Bool {
         (self as? CYLTabBarController)?.tabBarStyleType == .flatDesign
     }
 
@@ -102,11 +108,11 @@ extension UIViewController {
     @objc(cyl_embedInTabBarController)
     public var cyl_embedInTabBarController: Bool {
         @objc(cyl_isEmbedInTabBarController) get {
-            let contentViewController = cyl_getViewControllerInsteadOfNavigation()
-            guard cyl_tabBarController != nil || contentViewController.cyl_tabBarController != nil,
+            let contentViewController = cylGetViewControllerInsteadOfNavigation()
+            guard cylTabBarController != nil || contentViewController.cylTabBarController != nil,
                   !cyl_isPlusChildViewController, !cyl_isPlaceholder, !contentViewController.cyl_isPlaceholder,
-                  let viewControllers = cyl_tabBarController?.viewControllers,
-                  let index = viewControllers.firstIndex(where: { $0.cyl_getViewControllerInsteadOfNavigation() === contentViewController }) else {
+                  let viewControllers = cylTabBarController?.viewControllers,
+                  let index = viewControllers.firstIndex(where: { $0.cylGetViewControllerInsteadOfNavigation() === contentViewController }) else {
                 return false
             }
             objc_setAssociatedObject(self, CYLViewControllerTabBarKeys.tabIndex, NSNumber(value: index), .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
@@ -137,11 +143,11 @@ extension UIViewController {
             if let identifier = objc_getAssociatedObject(self, CYLViewControllerTabBarKeys.tabBarItemIdentifier) as? String {
                 return identifier
             }
-            return cyl_owningTabBarController()?.cyl_defaultTabBarItemIdentifier(for: self)
+            return cylOwningTabBarController()?.cyl_defaultTabBarItemIdentifier(for: self)
         }
         @objc(cyl_setTabBarItemIdentifier:) set {
             objc_setAssociatedObject(self, CYLViewControllerTabBarKeys.tabBarItemIdentifier, newValue, .OBJC_ASSOCIATION_COPY_NONATOMIC)
-            let contentViewController = cyl_getViewControllerInsteadOfNavigation()
+            let contentViewController = cylGetViewControllerInsteadOfNavigation()
             if contentViewController !== self {
                 objc_setAssociatedObject(contentViewController, CYLViewControllerTabBarKeys.tabBarItemIdentifier, newValue,
                                          .OBJC_ASSOCIATION_COPY_NONATOMIC)
@@ -163,24 +169,24 @@ extension UIViewController {
             //      title changes): look up the current one below.
             // [CN] 已离开 TabBar 的已存储按钮被 UIKit 替换了（经典 TabBar 在 Tab 标题变化时会这样）：在下面查找当前按钮。
             if let stored {
-                let isReplaced = stored.superview == nil && stored.cyl_isTabButton() && !CYLConstants.isLiquidGlassActive()
-                    && cyl_tabBarController?.tabBarStyleType != .flatDesign
+                let isReplaced = stored.superview == nil && stored.cylIsTabButton() && !CYLConstants.isLiquidGlassActive()
+                    && cylTabBarController?.tabBarStyleType != .flatDesign
                 if !isReplaced {
                     return stored
                 }
             }
-            return cyl_lookUpTabButton()
+            return cylLookUpTabButton()
         }
         @objc(cyl_setTabButton:) set {
             objc_setAssociatedObject(self, CYLViewControllerTabBarKeys.tabButton, newValue, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
-            objc_setAssociatedObject(cyl_getViewControllerInsteadOfNavigation(), CYLViewControllerTabBarKeys.tabButton, newValue,
+            objc_setAssociatedObject(cylGetViewControllerInsteadOfNavigation(), CYLViewControllerTabBarKeys.tabButton, newValue,
                                      .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
             // [EN] A button that is not UIKit's own (the FlatDesign tab button) also becomes the item's button, so badges set on
             //      `tabBarItem` reach it: UIKit's button is hidden then (iOS 27, every FlatDesign tab).
             // [CN] 不是 UIKit 自身的按钮（扁平样式的 Tab 按钮）同时成为 item 的按钮，使设置在 `tabBarItem` 上的角标到达它：此时 UIKit 的按钮是隐藏的
             //      （iOS 27，扁平样式的每个 Tab）。
-            for item in [tabBarItem, cyl_getViewControllerInsteadOfNavigation().tabBarItem].compactMap({ $0 }) {
-                let systemButton = item.cyl_view()
+            for item in [tabBarItem, cylGetViewControllerInsteadOfNavigation().tabBarItem].compactMap({ $0 }) {
+                let systemButton = item.cylView()
                 item.cyl_replacementTabButton = (newValue != nil && newValue !== systemButton) ? newValue : nil
             }
         }
@@ -206,7 +212,7 @@ extension UIViewController {
      * [CN] 当前显示页面所在 Tab 的按钮：液态玻璃下为选中态按钮，否则为 `cyl_tabButton`。
      */
     @objc(cyl_visiableTabButton)
-    public func cyl_visiableTabButton() -> UIControl? {
+    public func cylVisiableTabButton() -> UIControl? {
         if CYLConstants.isLiquidGlassActive() {
             return tabBarItem.cyl_selectedTabButton
         }
@@ -218,9 +224,9 @@ extension UIViewController {
      * [CN] 两个页面相同，或内容页面相同（导航控制器比较其根页面）时为 YES。
      */
     @objc(cyl_isEqualToViewController:)
-    public func cyl_isEqual(to compairedViewController: UIViewController) -> Bool {
+    public func cylIsEqual(to compairedViewController: UIViewController) -> Bool {
         self == compairedViewController
-            || cyl_getViewControllerInsteadOfNavigation() == compairedViewController.cyl_getViewControllerInsteadOfNavigation()
+            || cylGetViewControllerInsteadOfNavigation() == compairedViewController.cylGetViewControllerInsteadOfNavigation()
     }
 
     /**
@@ -228,9 +234,9 @@ extension UIViewController {
      * [CN] 忽略非页面对象与占位页面的 `-addChildViewController:`。
      */
     @objc(cyl_addChildViewController:)
-    public func cyl_addChildViewController(_ childController: Any) {
+    public func cylAddChildViewController(_ childController: Any) {
         guard let viewController = childController as? UIViewController, !viewController.cyl_isPlaceholder,
-              !viewController.cyl_getViewControllerInsteadOfNavigation().cyl_isPlaceholder else {
+              !viewController.cylGetViewControllerInsteadOfNavigation().cyl_isPlaceholder else {
             return
         }
         addChild(viewController)
@@ -269,8 +275,8 @@ extension UIViewController {
      */
     @objc(cyl_popSelectTabBarChildViewControllerAtIndex:)
     @discardableResult
-    public func cyl_popSelectTabBarChildViewController(at index: UInt) -> UIViewController? {
-        cyl_popSelectTabBarChildViewController(at: index, animated: false)
+    public func cylPopSelectTabBarChildViewController(at index: UInt) -> UIViewController? {
+        cylPopSelectTabBarChildViewController(at: index, animated: false)
     }
 
     /**
@@ -284,15 +290,15 @@ extension UIViewController {
      */
     @objc(cyl_popSelectTabBarChildViewControllerAtIndex:animated:)
     @discardableResult
-    public func cyl_popSelectTabBarChildViewController(at index: UInt, animated: Bool) -> UIViewController? {
-        let viewController = cyl_getViewControllerInsteadOfNavigation()
+    public func cylPopSelectTabBarChildViewController(at index: UInt, animated: Bool) -> UIViewController? {
+        let viewController = cylGetViewControllerInsteadOfNavigation()
         guard let tabBarController = viewController.cyl_popSelectTabBarController,
               let viewControllers = tabBarController.viewControllers, index < viewControllers.count else {
-            cyl_logInvalidTabIndex()
+            cylLogInvalidTabIndex()
             return nil
         }
-        viewController.cyl_deselectPlusButtonIfNeeded(in: tabBarController, forIndex: Int(index))
-        let navigationController = viewController.cyl_popSelectNavigationController(in: tabBarController)
+        viewController.cylDeselectPlusButtonIfNeeded(in: tabBarController, forIndex: Int(index))
+        let navigationController = viewController.cylPopSelectNavigationController(in: tabBarController)
         tabBarController.selectedIndex = Int(index)
         navigationController?.popToRootViewController(animated: animated)
         navigationController?.view.setNeedsLayout()
@@ -300,7 +306,7 @@ extension UIViewController {
         let selectedViewController = tabBarController.selectedViewController
         selectedViewController?.view.setNeedsLayout()
         selectedViewController?.view.layoutIfNeeded()
-        return selectedViewController?.cyl_getViewControllerInsteadOfNavigation()
+        return selectedViewController?.cylGetViewControllerInsteadOfNavigation()
     }
 
     /**
@@ -308,10 +314,10 @@ extension UIViewController {
      * [CN] 同上，在下一次主队列循环中以选中的页面调用 `completion`。
      */
     @objc(cyl_popSelectTabBarChildViewControllerAtIndex:completion:)
-    public func cyl_popSelectTabBarChildViewController(at index: UInt,
+    public func cylPopSelectTabBarChildViewController(at index: UInt,
                                                         completion: CYLPopSelectCompletion?) {
-        let selected = cyl_popSelectTabBarChildViewController(at: index)
-        cyl_callOnMainQueue(completion, with: selected)
+        let selected = cylPopSelectTabBarChildViewController(at: index)
+        cylCallOnMainQueue(completion, with: selected)
     }
 
     /**
@@ -320,13 +326,13 @@ extension UIViewController {
      */
     @objc(cyl_popSelectTabBarChildViewControllerForClassType:)
     @discardableResult
-    public func cyl_popSelectTabBarChildViewController(forClassType classType: AnyClass) -> UIViewController? {
-        let viewControllers = cyl_getViewControllerInsteadOfNavigation().cyl_popSelectTabBarController?.viewControllers ?? []
-        guard let index = viewControllers.firstIndex(where: { $0.cyl_getViewControllerInsteadOfNavigation().isKind(of: classType) }) else {
-            cyl_logInvalidTabIndex()
+    public func cylPopSelectTabBarChildViewController(forClassType classType: AnyClass) -> UIViewController? {
+        let viewControllers = cylGetViewControllerInsteadOfNavigation().cyl_popSelectTabBarController?.viewControllers ?? []
+        guard let index = viewControllers.firstIndex(where: { $0.cylGetViewControllerInsteadOfNavigation().isKind(of: classType) }) else {
+            cylLogInvalidTabIndex()
             return nil
         }
-        return cyl_popSelectTabBarChildViewController(at: UInt(index))
+        return cylPopSelectTabBarChildViewController(at: UInt(index))
     }
 
     /**
@@ -334,10 +340,10 @@ extension UIViewController {
      * [CN] 同上，在下一次主队列循环中以选中的页面调用 `completion`。
      */
     @objc(cyl_popSelectTabBarChildViewControllerForClassType:completion:)
-    public func cyl_popSelectTabBarChildViewController(forClassType classType: AnyClass,
+    public func cylPopSelectTabBarChildViewController(forClassType classType: AnyClass,
                                                         completion: CYLPopSelectCompletion?) {
-        let selected = cyl_popSelectTabBarChildViewController(forClassType: classType)
-        cyl_callOnMainQueue(completion, with: selected)
+        let selected = cylPopSelectTabBarChildViewController(forClassType: classType)
+        cylCallOnMainQueue(completion, with: selected)
     }
 
     /**
@@ -349,8 +355,8 @@ extension UIViewController {
      */
     @objc(cyl_popSelectTabBarChildViewControllerForTabBarItemIdentifier:)
     @discardableResult
-    public func cyl_popSelectTabBarChildViewController(forTabBarItemIdentifier identifier: String) -> UIViewController? {
-        cyl_popSelectTabBarChildViewController(forTabBarItemIdentifier: identifier, animated: false)
+    public func cylPopSelectTabBarChildViewController(forTabBarItemIdentifier identifier: String) -> UIViewController? {
+        cylPopSelectTabBarChildViewController(forTabBarItemIdentifier: identifier, animated: false)
     }
 
     /**
@@ -359,13 +365,13 @@ extension UIViewController {
      */
     @objc(cyl_popSelectTabBarChildViewControllerForTabBarItemIdentifier:animated:)
     @discardableResult
-    public func cyl_popSelectTabBarChildViewController(forTabBarItemIdentifier identifier: String,
+    public func cylPopSelectTabBarChildViewController(forTabBarItemIdentifier identifier: String,
                                                         animated: Bool) -> UIViewController? {
         // [EN] NSNotFound for an unknown identifier: rejected by the index version. [CN] 标识不存在时为 NSNotFound，由 index 版本拒绝。
-        guard let tabBarController = cyl_getViewControllerInsteadOfNavigation().cyl_popSelectTabBarController else {
+        guard let tabBarController = cylGetViewControllerInsteadOfNavigation().cyl_popSelectTabBarController else {
             return nil
         }
-        return cyl_popSelectTabBarChildViewController(at: tabBarController.cyl_index(ofTabBarItemIdentifier: identifier),
+        return cylPopSelectTabBarChildViewController(at: tabBarController.cyl_index(ofTabBarItemIdentifier: identifier),
                                                       animated: animated)
     }
 
@@ -374,10 +380,10 @@ extension UIViewController {
      * [CN] 同上，在下一次主队列循环中以选中的页面调用 `completion`。
      */
     @objc(cyl_popSelectTabBarChildViewControllerForTabBarItemIdentifier:completion:)
-    public func cyl_popSelectTabBarChildViewController(forTabBarItemIdentifier identifier: String,
+    public func cylPopSelectTabBarChildViewController(forTabBarItemIdentifier identifier: String,
                                                         completion: CYLPopSelectCompletion?) {
-        let selected = cyl_popSelectTabBarChildViewController(forTabBarItemIdentifier: identifier)
-        cyl_callOnMainQueue(completion, with: selected)
+        let selected = cylPopSelectTabBarChildViewController(forTabBarItemIdentifier: identifier)
+        cylCallOnMainQueue(completion, with: selected)
     }
 
     // MARK: Pushing or popping to a page
@@ -390,8 +396,8 @@ extension UIViewController {
      *      回的页面、是否先选中某个 Tab 及其下标）。`callback` 为 nil 时直接 push。
      */
     @objc(cyl_pushOrPopToViewController:animated:callback:)
-    public func cyl_pushOrPop(to viewController: UIViewController, animated: Bool, callback: CYLPushOrPopDecision?) {
-        cyl_pushOrPop(to: viewController, animated: animated, popSelectIdentifier: nil, callback: callback)
+    public func cylPushOrPop(to viewController: UIViewController, animated: Bool, callback: CYLPushOrPopDecision?) {
+        cylPushOrPop(to: viewController, animated: animated, popSelectIdentifier: nil, callback: callback)
     }
 
     /**
@@ -400,9 +406,9 @@ extension UIViewController {
      * [CN] 同上，按 `identifier` 选中 Tab，而不是 completion handler 传入的下标。
      */
     @objc(cyl_pushOrPopToViewController:animated:tabBarItemIdentifier:callback:)
-    public func cyl_pushOrPop(to viewController: UIViewController, animated: Bool, tabBarItemIdentifier identifier: String,
+    public func cylPushOrPop(to viewController: UIViewController, animated: Bool, tabBarItemIdentifier identifier: String,
                               callback: CYLPushOrPopDecision?) {
-        cyl_pushOrPop(to: viewController, animated: animated, popSelectIdentifier: identifier, callback: callback)
+        cylPushOrPop(to: viewController, animated: animated, popSelectIdentifier: identifier, callback: callback)
     }
 
     /**
@@ -411,8 +417,8 @@ extension UIViewController {
      * [CN] push `viewController`，除非它已在栈中，或栈顶已是同类页面（同一实例重复 push 时 UIKit 会抛异常）。
      */
     @objc(cyl_pushViewController:animated:)
-    public func cyl_push(_ viewController: UIViewController, animated: Bool) {
-        let navigationController = cyl_getViewControllerInsteadOfNavigation().navigationController
+    public func cylPush(_ viewController: UIViewController, animated: Bool) {
+        let navigationController = cylGetViewControllerInsteadOfNavigation().navigationController
         let stack = navigationController?.children ?? []
         if stack.contains(viewController) || stack.last?.isKind(of: type(of: viewController)) == true {
             return
@@ -425,8 +431,8 @@ extension UIViewController {
      * [CN] 返回（带动画）：pop；以模态方式显示且为栈底的页面则 dismiss。
      */
     @objc(cyl_handleNavigationBackAction)
-    public func cyl_handleNavigationBackAction() {
-        cyl_handleNavigationBackAction(withAnimated: true)
+    public func cylHandleNavigationBackAction() {
+        cylHandleNavigationBackAction(withAnimated: true)
     }
 
     /**
@@ -434,7 +440,7 @@ extension UIViewController {
      * [CN] 同上，带 `animated`。
      */
     @objc(cyl_handleNavigationBackActionWithAnimated:)
-    public func cyl_handleNavigationBackAction(withAnimated animated: Bool) {
+    public func cylHandleNavigationBackAction(withAnimated animated: Bool) {
         if presentationController == nil || (navigationController?.viewControllers.count ?? 0) > 1 {
             navigationController?.popViewController(animated: animated)
         } else {
@@ -455,7 +461,7 @@ extension UIViewController {
      * [CN] `cyl_popSelect…` 切换的 TabBarController：`self` 所在的那个（任意样式），否则取 `cyl_tabBarController`（它只能找到系统样式）。
      */
     private var cyl_popSelectTabBarController: CYLTabBarController? {
-        cyl_owningTabBarController() ?? cyl_tabBarController
+        cylOwningTabBarController() ?? cylTabBarController
     }
 
     /**
@@ -464,7 +470,7 @@ extension UIViewController {
      * [CN] `cyl_popSelect…` 要 pop 的导航栈：`self` 所在的那个，且必须在 `tabBarController` 之内（pop 外层导航栈会移除整个 TabBarController）；
      *      否则为当前选中 Tab 的导航栈。需要在切换 Tab 之前调用。
      */
-    private func cyl_popSelectNavigationController(in tabBarController: CYLTabBarController) -> UINavigationController? {
+    private func cylPopSelectNavigationController(in tabBarController: CYLTabBarController) -> UINavigationController? {
         if let navigationController, navigationController !== tabBarController.navigationController {
             return navigationController
         }
@@ -475,27 +481,27 @@ extension UIViewController {
      * [EN] Deselects the plus button when another tab than the plus child view controller's is selected.
      * [CN] 选中的不是 PlusButton 子控制器所在的 Tab 时，取消 PlusButton 的选中状态。
      */
-    private func cyl_deselectPlusButtonIfNeeded(in tabBarController: CYLTabBarController, forIndex index: Int) {
+    private func cylDeselectPlusButtonIfNeeded(in tabBarController: CYLTabBarController, forIndex index: Int) {
         guard let plusChildViewController = CYLPlusButton.plusChildViewController(forOwner: tabBarController),
               let viewControllers = tabBarController.viewControllers, index < viewControllers.count else {
             return
         }
-        let plusButtonIndex = (tabBarController.cyl_tabBar as UIView?)?.cyl_plusButtonIndex() ?? 0
+        let plusButtonIndex = (tabBarController.cyl_tabBar as UIView?)?.cylPlusButtonIndex() ?? 0
         if UInt(index) != plusButtonIndex && viewControllers[index] !== plusChildViewController {
             CYLPlusButton(forOwner: tabBarController)?.isSelected = false
         }
     }
 
-    private func cyl_logInvalidTabIndex() {
+    private func cylLogInvalidTabIndex() {
 #if DEBUG
         let reason = "The class type, index or navigation controller passed to `-cyl_popSelectTabBarChildViewController…` "
             + "is not a tab of the CYLTabBarController."
-        NSLog(CYLLocalizedString("🔴类名与方法名：%@（在第%@行）, 描述：%@"), "\(type(of: self)) \(#function)" as NSString,
+        NSLog(cylLocalizedString("🔴类名与方法名：%@（在第%@行）, 描述：%@"), "\(type(of: self)) \(#function)" as NSString,
               "\(#line)" as NSString, reason as NSString)
 #endif
     }
 
-    private func cyl_callOnMainQueue(_ completion: CYLPopSelectCompletion?, with selected: UIViewController?) {
+    private func cylCallOnMainQueue(_ completion: CYLPopSelectCompletion?, with selected: UIViewController?) {
         DispatchQueue.main.async {
             completion?(selected)
         }
@@ -505,11 +511,11 @@ extension UIViewController {
      * [EN] The shared push-or-pop: `identifier` nil selects by the index the completion handler passes, else by identifier.
      * [CN] 共用的 push 或 pop 实现：`identifier` 为 nil 时按 completion handler 传入的下标选中，否则按标识。
      */
-    private func cyl_pushOrPop(to viewController: UIViewController, animated: Bool, popSelectIdentifier identifier: String?,
+    private func cylPushOrPop(to viewController: UIViewController, animated: Bool, popSelectIdentifier identifier: String?,
                                callback: CYLPushOrPopDecision?) {
         // [EN] `self` may be the navigation controller itself, whose `navigationController` is nil: nothing is pushed then.
         // [CN] `self` 可能就是导航控制器本身，它的 `navigationController` 为 nil，此时什么都不会 push。
-        let currentNavigationController = cyl_getViewControllerInsteadOfNavigation().navigationController
+        let currentNavigationController = cylGetViewControllerInsteadOfNavigation().navigationController
         guard let callback else {
             currentNavigationController?.pushViewController(viewController, animated: animated)
             return
@@ -521,7 +527,7 @@ extension UIViewController {
             let navigationController = selected?.navigationController ?? currentNavigationController
             navigationController?.pushViewController(viewController, animated: animated)
         }
-        let sameClassViewControllers = cyl_otherViewControllersInStack(ofClassOf: viewController)
+        let sameClassViewControllers = cylOtherViewControllersInStack(ofClassOf: viewController)
         let completionHandler: CYLPushOrPopHandler = { shouldPop, viewControllerPopTo, shouldPopSelect, index in
             DispatchQueue.main.async {
                 // [EN] `-popToViewController:animated:` raises for a page that is not in the stack: push then.
@@ -536,9 +542,9 @@ extension UIViewController {
                     return
                 }
                 if let identifier {
-                    self.cyl_popSelectTabBarChildViewController(forTabBarItemIdentifier: identifier, completion: pushAfterSelecting)
+                    self.cylPopSelectTabBarChildViewController(forTabBarItemIdentifier: identifier, completion: pushAfterSelecting)
                 } else {
-                    self.cyl_popSelectTabBarChildViewController(at: index, completion: pushAfterSelecting)
+                    self.cylPopSelectTabBarChildViewController(at: index, completion: pushAfterSelecting)
                 }
             }
         }
@@ -549,8 +555,8 @@ extension UIViewController {
      * [EN] The pages of the current stack, other than this page, that are of `viewController`'s class.
      * [CN] 当前导航栈中除本页面以外、与 `viewController` 同类的页面。
      */
-    private func cyl_otherViewControllersInStack(ofClassOf viewController: UIViewController) -> [UIViewController] {
-        let contentViewController = cyl_getViewControllerInsteadOfNavigation()
+    private func cylOtherViewControllersInStack(ofClassOf viewController: UIViewController) -> [UIViewController] {
+        let contentViewController = cylGetViewControllerInsteadOfNavigation()
         let stack = contentViewController.navigationController?.children ?? []
         guard stack.count >= 2 else { return [] }
         return stack.filter { $0 !== contentViewController && $0.isKind(of: type(of: viewController)) }
@@ -561,23 +567,23 @@ extension UIViewController {
      *      the button of the page's (or its content page's) `tabBarItem`.
      * [CN] 查找 Tab 按钮：依次按 Tab 下标、占位页面对应的 PlusButton、扁平样式 item 的按钮、页面（或其内容页面）`tabBarItem` 的按钮。
      */
-    private func cyl_lookUpTabButton() -> UIControl? {
+    private func cylLookUpTabButton() -> UIControl? {
         let tabIndex = cyl_tabIndex
-        if tabIndex != NSNotFound, let items = cyl_tabBarController?.tabBar.items, tabIndex < items.count,
+        if tabIndex != NSNotFound, let items = cylTabBarController?.tabBar.items, tabIndex < items.count,
            let control = items[tabIndex].cyl_tabButton {
             return control
         }
         // [EN] The plus child view controller: its tab button is the plus button.
         // [CN] PlusButton 子控制器：其 Tab 按钮为 PlusButton。
-        if tabIndex == NSNotFound || (cyl_tabBarController?.tabBar.items?.count ?? 0) <= tabIndex,
-           cyl_isPlaceholder || cyl_getViewControllerInsteadOfNavigation().cyl_isPlaceholder,
+        if tabIndex == NSNotFound || (cylTabBarController?.tabBar.items?.count ?? 0) <= tabIndex,
+           cyl_isPlaceholder || cylGetViewControllerInsteadOfNavigation().cyl_isPlaceholder,
            let plusButton = CYLPlusButton(forOwner: self) {
             return plusButton
         }
         if let control = CYLFlatDesignLookup.object(CYLFlatDesignLookup.tabBarItem(of: self), "tabBarButton") as? UIControl {
             return control
         }
-        return tabBarItem.cyl_tabButton ?? cyl_getViewControllerInsteadOfNavigation().tabBarItem.cyl_tabButton
+        return tabBarItem.cyl_tabButton ?? cylGetViewControllerInsteadOfNavigation().tabBarItem.cyl_tabButton
     }
 }
 
@@ -591,7 +597,7 @@ extension UIViewController {
      */
     @available(*, deprecated, message: "Deprecated in 1.19.0. Use method in <CYLBadgeProtocol>, such as `-[UIViewController cyl_showBadgeValue:animationType:]` instead.")
     @objc(cyl_showTabBadgePoint)
-    public func cyl_showTabBadgePoint() {
+    public func cylShowTabBadgePoint() {
         if !cyl_isPlusChildViewController {
             cyl_showBadge()
         }
@@ -603,7 +609,7 @@ extension UIViewController {
      */
     @available(*, deprecated, message: "Deprecated in 1.19.0. Use method in <CYLBadgeProtocol>, such as `-[UIViewController cyl_clearBadge]` instead.")
     @objc(cyl_removeTabBadgePoint)
-    public func cyl_removeTabBadgePoint() {
+    public func cylRemoveTabBadgePoint() {
         if !cyl_isPlusChildViewController {
             cyl_clearBadge()
         }
@@ -615,7 +621,7 @@ extension UIViewController {
      */
     @available(*, deprecated, message: "Deprecated in 1.19.0. Use method in <CYLBadgeProtocol>, such as `-[UIViewController cyl_isShowBadge]` instead.")
     @objc(cyl_isShowTabBadgePoint)
-    public func cyl_isShowTabBadgePoint() -> Bool {
+    public func cylIsShowTabBadgePoint() -> Bool {
         !cyl_isPlusChildViewController && cyl_isShowBadge()
     }
 
@@ -667,18 +673,18 @@ extension UIViewController {
      * [CN] 承载页面所在 Tab 角标的视图或 item（Objective-C 中的 `kActualView`）。
      */
     private var cyl_badgeHost: NSObject? {
-        cyl_getViewControllerInsteadOfNavigation().cyl_getActualBadgeSuperView() as? NSObject
+        cylGetViewControllerInsteadOfNavigation().cyl_getActualBadgeSuperView() as? NSObject
     }
 
-    private func cyl_forwardToBadgeHost(_ selectorName: String, _ object: Any? = nil) {
+    private func cylForwardToBadgeHost(_ selectorName: String, _ object: Any? = nil) {
         cyl_badgeHost?.perform(NSSelectorFromString(selectorName), with: object)
     }
 
-    private func cyl_badgeHostNumber(_ selectorName: String) -> NSNumber? {
+    private func cylBadgeHostNumber(_ selectorName: String) -> NSNumber? {
         CYLFlatDesignLookup.object(cyl_badgeHost, selectorName) as? NSNumber
     }
 
-    private func cyl_badgeHostValue(_ selectorName: String) -> NSValue? {
+    private func cylBadgeHostValue(_ selectorName: String) -> NSValue? {
         CYLFlatDesignLookup.object(cyl_badgeHost, selectorName) as? NSValue
     }
 
@@ -688,7 +694,7 @@ extension UIViewController {
      * [CN] VoiceOver 根据 `UITabBarItem` 朗读 Tab（液态玻璃据此生成无障碍元素），而不是角标所在的按钮，因此角标也写入该 item 的
      *      `accessibilityValue`；传 nil 清除。
      */
-    private func cyl_setBadgeAccessibilityValue(_ value: String?) {
+    private func cylSetBadgeAccessibilityValue(_ value: String?) {
         let tabViewController: UIViewController = navigationController?.viewControllers.first === self ? navigationController ?? self : self
         tabViewController.tabBarItem.accessibilityValue = cylBadgeAccessibilityDescriptionEntryPoint(value as NSString?) as String?
     }
@@ -703,8 +709,8 @@ extension UIViewController {
         if cyl_isPlaceholder {
             return nil
         }
-        let viewController = cyl_getViewControllerInsteadOfNavigation()
-        if let flatDesignHost = cyl_flatDesignBadgeHost(of: viewController) {
+        let viewController = cylGetViewControllerInsteadOfNavigation()
+        if let flatDesignHost = cylFlatDesignBadgeHost(of: viewController) {
             return flatDesignHost
         }
         let control = viewController.tabBarItem.cyl_tabButton
@@ -726,7 +732,7 @@ extension UIViewController {
      * [CN] 扁平样式绘制自己的按钮：即使 item 仍有系统 Tab 按钮（不在屏幕上，例如不在导航控制器中的 React Native 或 Flutter 宿主页面），
      *      角标也由扁平按钮承载。
      */
-    private func cyl_flatDesignBadgeHost(of viewController: UIViewController) -> Any? {
+    private func cylFlatDesignBadgeHost(of viewController: UIViewController) -> Any? {
         let tabBarController = CYLFlatDesignLookup.object(viewController, "cylflatdesign_tabBarController") as? CYLTabBarController
         guard CYLFlatDesignLookup.isKind(tabBarController?.cyl_tabBar, CYLFlatDesignLookup.tabBarClass) else {
             return nil
@@ -769,14 +775,14 @@ extension UIViewController {
      */
     @objc(cyl_showBadge)
     public func cyl_showBadge() {
-        cyl_forwardToBadgeHost("cyl_showBadge")
-        cyl_setBadgeAccessibilityValue("")
+        cylForwardToBadgeHost("cyl_showBadge")
+        cylSetBadgeAccessibilityValue("")
     }
 
     @objc(cyl_showBadgeValue:animationTypeValue:)
     func cyl_showBadgeValue(_ value: String, animationTypeValue: NSNumber) {
         cyl_badgeHost?.perform(NSSelectorFromString("cyl_showBadgeValue:animationTypeValue:"), with: value, with: animationTypeValue)
-        cyl_setBadgeAccessibilityValue(value)
+        cylSetBadgeAccessibilityValue(value)
     }
 
     @objc(cyl_showBadgeValue:animationType:)
@@ -786,13 +792,13 @@ extension UIViewController {
 
     @objc(cyl_clearBadge)
     public func cyl_clearBadge() {
-        cyl_forwardToBadgeHost("cyl_clearBadge")
-        cyl_setBadgeAccessibilityValue(nil)
+        cylForwardToBadgeHost("cyl_clearBadge")
+        cylSetBadgeAccessibilityValue(nil)
     }
 
     @objc(cyl_resumeBadge)
     public func cyl_resumeBadge() {
-        cyl_forwardToBadgeHost("cyl_resumeBadge")
+        cylForwardToBadgeHost("cyl_resumeBadge")
     }
 
     @objc(cyl_isShowBadge)
@@ -814,34 +820,34 @@ extension UIViewController {
             let host = cyl_badgeHost
             return (host as? UIView)?.cyl_badge ?? (host as? UITabBarItem)?.cyl_badge
         }
-        @objc(cyl_setBadge:) set { cyl_forwardToBadgeHost("cyl_setBadge:", newValue) }
+        @objc(cyl_setBadge:) set { cylForwardToBadgeHost("cyl_setBadge:", newValue) }
     }
 
     @objc(cyl_badgeFont)
     public var cyl_badgeFont: UIFont! {
         @objc(cyl_badgeFont) get { CYLFlatDesignLookup.object(cyl_badgeHost, "cyl_badgeFont") as? UIFont }
-        @objc(cyl_setBadgeFont:) set { cyl_forwardToBadgeHost("cyl_setBadgeFont:", newValue) }
+        @objc(cyl_setBadgeFont:) set { cylForwardToBadgeHost("cyl_setBadgeFont:", newValue) }
     }
 
     @objc(cyl_badgeBackgroundColor)
     public var cyl_badgeBackgroundColor: UIColor! {
         @objc(cyl_badgeBackgroundColor) get { CYLFlatDesignLookup.object(cyl_badgeHost, "cyl_badgeBackgroundColor") as? UIColor }
-        @objc(cyl_setBadgeBackgroundColor:) set { cyl_forwardToBadgeHost("cyl_setBadgeBackgroundColor:", newValue) }
+        @objc(cyl_setBadgeBackgroundColor:) set { cylForwardToBadgeHost("cyl_setBadgeBackgroundColor:", newValue) }
     }
 
     @objc(cyl_badgeTextColor)
     public var cyl_badgeTextColor: UIColor! {
         @objc(cyl_badgeTextColor) get { CYLFlatDesignLookup.object(cyl_badgeHost, "cyl_badgeTextColor") as? UIColor }
-        @objc(cyl_setBadgeTextColor:) set { cyl_forwardToBadgeHost("cyl_setBadgeTextColor:", newValue) }
+        @objc(cyl_setBadgeTextColor:) set { cylForwardToBadgeHost("cyl_setBadgeTextColor:", newValue) }
     }
 
     @objc(cyl_badgeAnimationType)
     public var cyl_badgeAnimationType: CYLBadgeAnimationType {
         @objc(cyl_badgeAnimationType) get {
-            CYLBadgeAnimationType(rawValue: cyl_badgeHostNumber("cyl_badgeAnimationTypeValue")?.uintValue ?? 0) ?? .none
+            CYLBadgeAnimationType(rawValue: cylBadgeHostNumber("cyl_badgeAnimationTypeValue")?.uintValue ?? 0) ?? .none
         }
         @objc(cyl_setBadgeAnimationType:) set {
-            cyl_forwardToBadgeHost("cyl_setBadgeAnimationTypeValue:", NSNumber(value: newValue.rawValue))
+            cylForwardToBadgeHost("cyl_setBadgeAnimationTypeValue:", NSNumber(value: newValue.rawValue))
         }
     }
 
@@ -855,8 +861,8 @@ extension UIViewController {
 
     @objc(cyl_badgeFrame)
     public var cyl_badgeFrame: CGRect {
-        @objc(cyl_badgeFrame) get { cyl_badgeHostValue("cyl_badgeFrameValue")?.cgRectValue ?? .zero }
-        @objc(cyl_setBadgeFrame:) set { cyl_forwardToBadgeHost("cyl_setBadgeFrameValue:", NSValue(cgRect: newValue)) }
+        @objc(cyl_badgeFrame) get { cylBadgeHostValue("cyl_badgeFrameValue")?.cgRectValue ?? .zero }
+        @objc(cyl_setBadgeFrame:) set { cylForwardToBadgeHost("cyl_setBadgeFrameValue:", NSValue(cgRect: newValue)) }
     }
 
     @objc(cyl_badgeFrameValue)
@@ -867,9 +873,9 @@ extension UIViewController {
 
     @objc(cyl_badgeCenterOffset)
     public var cyl_badgeCenterOffset: CGPoint {
-        @objc(cyl_badgeCenterOffset) get { cyl_badgeHostValue("cyl_badgeCenterOffsetValue")?.cgPointValue ?? .zero }
+        @objc(cyl_badgeCenterOffset) get { cylBadgeHostValue("cyl_badgeCenterOffsetValue")?.cgPointValue ?? .zero }
         @objc(cyl_setBadgeCenterOffset:) set {
-            cyl_forwardToBadgeHost("cyl_setBadgeCenterOffsetValue:", NSValue(cgPoint: newValue))
+            cylForwardToBadgeHost("cyl_setBadgeCenterOffsetValue:", NSValue(cgPoint: newValue))
         }
     }
 
@@ -881,9 +887,9 @@ extension UIViewController {
 
     @objc(cyl_badgeMaximumBadgeNumber)
     public var cyl_badgeMaximumBadgeNumber: Int {
-        @objc(cyl_badgeMaximumBadgeNumber) get { cyl_badgeHostNumber("cyl_badgeMaximumBadgeNumberValue")?.intValue ?? 0 }
+        @objc(cyl_badgeMaximumBadgeNumber) get { cylBadgeHostNumber("cyl_badgeMaximumBadgeNumberValue")?.intValue ?? 0 }
         @objc(cyl_setBadgeMaximumBadgeNumber:) set {
-            cyl_forwardToBadgeHost("cyl_setBadgeMaximumBadgeNumberValue:", NSNumber(value: newValue))
+            cylForwardToBadgeHost("cyl_setBadgeMaximumBadgeNumberValue:", NSNumber(value: newValue))
         }
     }
 
@@ -895,8 +901,8 @@ extension UIViewController {
 
     @objc(cyl_badgeMargin)
     public var cyl_badgeMargin: CGFloat {
-        @objc(cyl_badgeMargin) get { CGFloat(cyl_badgeHostNumber("cyl_badgeMarginValue")?.doubleValue ?? 0) }
-        @objc(cyl_setBadgeMargin:) set { cyl_forwardToBadgeHost("cyl_setBadgeMarginValue:", NSNumber(value: Double(newValue))) }
+        @objc(cyl_badgeMargin) get { CGFloat(cylBadgeHostNumber("cyl_badgeMarginValue")?.doubleValue ?? 0) }
+        @objc(cyl_setBadgeMargin:) set { cylForwardToBadgeHost("cyl_setBadgeMarginValue:", NSNumber(value: Double(newValue))) }
     }
 
     @objc(cyl_badgeMarginValue)
@@ -907,8 +913,8 @@ extension UIViewController {
 
     @objc(cyl_badgeRadius)
     public var cyl_badgeRadius: CGFloat {
-        @objc(cyl_badgeRadius) get { CGFloat(cyl_badgeHostNumber("cyl_badgeRadiusValue")?.doubleValue ?? 0) }
-        @objc(cyl_setBadgeRadius:) set { cyl_forwardToBadgeHost("cyl_setBadgeRadiusValue:", NSNumber(value: Double(newValue))) }
+        @objc(cyl_badgeRadius) get { CGFloat(cylBadgeHostNumber("cyl_badgeRadiusValue")?.doubleValue ?? 0) }
+        @objc(cyl_setBadgeRadius:) set { cylForwardToBadgeHost("cyl_setBadgeRadiusValue:", NSNumber(value: Double(newValue))) }
     }
 
     @objc(cyl_badgeRadiusValue)
@@ -919,9 +925,9 @@ extension UIViewController {
 
     @objc(cyl_badgeCornerRadius)
     public var cyl_badgeCornerRadius: CGFloat {
-        @objc(cyl_badgeCornerRadius) get { CGFloat(cyl_badgeHostNumber("cyl_badgeCornerRadiusValue")?.doubleValue ?? 0) }
+        @objc(cyl_badgeCornerRadius) get { CGFloat(cylBadgeHostNumber("cyl_badgeCornerRadiusValue")?.doubleValue ?? 0) }
         @objc(cyl_setBadgeCornerRadius:) set {
-            cyl_forwardToBadgeHost("cyl_setBadgeCornerRadiusValue:", NSNumber(value: Double(newValue)))
+            cylForwardToBadgeHost("cyl_setBadgeCornerRadiusValue:", NSNumber(value: Double(newValue)))
         }
     }
 
@@ -937,9 +943,9 @@ extension UIViewController {
      */
     @objc(cyl_delayIfNeededForSeconds)
     public var cyl_delayIfNeededForSeconds: CGFloat {
-        @objc(cyl_delayIfNeededForSeconds) get { CGFloat(cyl_badgeHostNumber("cyl_delayIfNeededForSecondsValue")?.doubleValue ?? 0) }
+        @objc(cyl_delayIfNeededForSeconds) get { CGFloat(cylBadgeHostNumber("cyl_delayIfNeededForSecondsValue")?.doubleValue ?? 0) }
         @objc(cyl_setDelayIfNeededForSeconds:) set {
-            cyl_forwardToBadgeHost("cyl_setDelayIfNeededForSecondsValue:", NSNumber(value: Double(newValue)))
+            cylForwardToBadgeHost("cyl_setDelayIfNeededForSecondsValue:", NSNumber(value: Double(newValue)))
         }
     }
 
@@ -954,4 +960,10 @@ extension UIViewController {
  [EN] The `CYLBadgeProtocol` conformance, declared in Swift since step 115 (it was in the Objective-C category header).
  [CN] `CYLBadgeProtocol` 遵循关系，自第 115 步起在 Swift 中声明（原在 Objective-C 类别头文件中）。
  */
+#if canImport(CYLBadge)
+// [EN] With CYLBadge as a module of its own, both names are module-qualified: that states the conformance of a UIKit type to a protocol of
+//      another module on purpose, so the compiler does not warn. [CN] CYLBadge 是独立模块时两个名称都带模块名：明确声明 UIKit 类型遵循另一模块的协议是有意为之，编译器不再告警。
+extension UIKit.UIViewController: CYLBadge.CYLBadgeProtocol {}
+#else
 extension UIViewController: CYLBadgeProtocol {}
+#endif

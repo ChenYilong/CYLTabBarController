@@ -7,6 +7,12 @@
 //
 
 import UIKit
+#if canImport(CYLUtilsKit)
+import CYLUtilsKit
+#endif
+#if canImport(CYLBadge)
+import CYLBadge
+#endif
 import ObjectiveC
 
 // MARK: - The legacy globals 旧的全局变量
@@ -16,48 +22,48 @@ import ObjectiveC
       step 109; Objective-C reads it through the macro of CYLPlusButton.h (`CYLPlusButtonCurrentExternPlusButton()`).
  [CN] 已注册的 PlusButton（有多个 context 时为最后注册的）。自第 109 步起为 Swift；Objective-C 通过 CYLPlusButton.h 的宏读取。
  */
-public var CYLExternPlusButton: (CYLPlusButton & CYLPlusButtonSubclassing)!
+public var cylExternPlusButton: (CYLPlusButton & CYLPlusButtonSubclassing)!
 
 /**
  [EN] The plus button's child view controller, if any. [CN] PlusButton 的子控制器（如有）。
  */
-public var CYLPlusChildViewController: UIViewController!
+public var cylPlusChildViewController: UIViewController!
 
 /**
  [EN] The plus button's width. [CN] PlusButton 的宽度。
  */
-public var CYLPlusButtonWidth: CGFloat = 0
+public var cylPlusButtonWidthValue: CGFloat = 0
 
 /**
  [EN] Objective-C's `CYLExternPlusButton` (a macro of CYLPlusButton.h). [CN] Objective-C 的 `CYLExternPlusButton`（CYLPlusButton.h 中的宏）。
  */
 @_cdecl("CYLPlusButtonCurrentExternPlusButton")
-public func CYLPlusButtonCurrentExternPlusButton() -> CYLPlusButton? {
-    CYLExternPlusButton
+public func cylPlusButtonCurrentExternPlusButton() -> CYLPlusButton? {
+    cylExternPlusButton
 }
 
 /**
  [EN] Objective-C's `CYLPlusChildViewController` (a macro of CYLPlusButton.h). [CN] Objective-C 的 `CYLPlusChildViewController`（宏）。
  */
 @_cdecl("CYLPlusButtonCurrentPlusChildViewController")
-public func CYLPlusButtonCurrentPlusChildViewController() -> UIViewController? {
-    CYLPlusChildViewController
+public func cylPlusButtonCurrentPlusChildViewController() -> UIViewController? {
+    cylPlusChildViewController
 }
 
 /**
  [EN] Objective-C's `CYLPlusButtonWidth` (a macro of CYLTabBarController.h). [CN] Objective-C 的 `CYLPlusButtonWidth`（宏）。
  */
 @_cdecl("CYLPlusButtonCurrentWidth")
-public func CYLPlusButtonCurrentWidth() -> CGFloat {
-    CYLPlusButtonWidth
+public func cylPlusButtonCurrentWidth() -> CGFloat {
+    cylPlusButtonWidthValue
 }
 
 /**
  [EN] A plus button a configuration's `CYLTabBarControllerPlusButton` entry chooses as its page
-      (`CYLConfigurationPlusButtonPageKey`, a macro of CYLPlusButton.h with the same string).
+      (`cylConfigurationPlusButtonPageKey`, a macro of CYLPlusButton.h with the same string).
  [CN] 配置中 `CYLTabBarControllerPlusButton` 选作页面的键（CYLPlusButton.h 中同名宏，字符串相同）。
  */
-let CYLConfigurationPlusButtonPageKey = "CYLConfigurationPlusButtonPage"
+let cylConfigurationPlusButtonPageKey = "CYLConfigurationPlusButtonPage"
 
 /**
  [EN] `+cyl_plusButtonClassSelectedContentView` sent to the runtime class (it may be a class made at run time).
@@ -67,8 +73,8 @@ let CYLConfigurationPlusButtonPageKey = "CYLConfigurationPlusButtonPage"
     @objc(cyl_plusButtonClassSelectedContentView) func cylPlusButtonClassSelectedContentView() -> UIButton?
 }
 
-private let CYLPlusButtonSetConfigurationSelector = NSSelectorFromString("setConfiguration:")
-private let CYLPlusButtonClearBadgeSelector = NSSelectorFromString("cyl_clearBadge")
+private let cylPlusButtonSetConfigurationSelector = NSSelectorFromString("setConfiguration:")
+private let cylPlusButtonClearBadgeSelector = NSSelectorFromString("cyl_clearBadge")
 
 /**
  [EN] `+[cls new]` through the Objective-C runtime: a class made at run time (`objc_allocateClassPair`) has no Swift metadata,
@@ -76,7 +82,7 @@ private let CYLPlusButtonClearBadgeSelector = NSSelectorFromString("cyl_clearBad
  [CN] 通过 Objective-C 运行时调用 `+[cls new]`：运行时创建的类（`objc_allocateClassPair`）没有 Swift 元数据，对其元类型调用 Swift 的
       `init()` 会创建最近的 Swift 类的实例。
  */
-func CYLPlusButtonNewInstance(of cls: AnyClass) -> AnyObject {
+func cylPlusButtonNewInstance(of cls: AnyClass) -> AnyObject {
     (cls as AnyObject).perform(NSSelectorFromString("new")).takeRetainedValue()
 }
 
@@ -120,11 +126,11 @@ open class CYLPlusButton: UIButton {
         let setConfiguration: @convention(block) (CYLPlusButton, AnyObject?) -> Void = { button, configuration in
             button.cylPlusButtonSetConfiguration(configuration as? UIButton.Configuration)
         }
-        class_addMethod(CYLPlusButton.self, CYLPlusButtonSetConfigurationSelector, imp_implementationWithBlock(setConfiguration), "v@:@")
+        class_addMethod(CYLPlusButton.self, cylPlusButtonSetConfigurationSelector, imp_implementationWithBlock(setConfiguration), "v@:@")
         let clearBadge: @convention(block) (CYLPlusButton) -> Void = { button in
             button.cylPlusButtonClearBadge()
         }
-        class_addMethod(CYLPlusButton.self, CYLPlusButtonClearBadgeSelector, imp_implementationWithBlock(clearBadge), "v@:")
+        class_addMethod(CYLPlusButton.self, cylPlusButtonClearBadgeSelector, imp_implementationWithBlock(clearBadge), "v@:")
         // [EN] The default `+selectedContentView` (a new plus button of the class), added at run time so a Swift subclass can
         //      still declare its own (`CYLPlusButtonSubclassing`) without a selector conflict. `+contentImage` /
         //      `+selectedContentImage` have no default: the Objective-C class returned nil, which is what a missing one gives.
@@ -166,7 +172,7 @@ open class CYLPlusButton: UIButton {
     open class func cyl_plusButton(with image: UIImage, title: String, selectedTitle: String?, selectedTitleColor: UIColor?) -> Self {
         // [EN] `-init` through the runtime: a class method cannot call a non-required initializer on `self`.
         // [CN] 通过运行时调用 `-init`：类方法不能对 `self` 调用非 required 的初始化方法。
-        let button = unsafeDowncast(CYLPlusButtonNewInstance(of: self), to: self)
+        let button = unsafeDowncast(cylPlusButtonNewInstance(of: self), to: self)
         button.cylPlusButtonSetUp(image: image, title: title, selectedTitle: selectedTitle, selectedTitleColor: selectedTitleColor)
         return button
     }
@@ -258,9 +264,9 @@ open class CYLPlusButton: UIButton {
 
     @objc(cyl_mirrorLegacyGlobalsWithPlusButton:plusChildViewController:width:)
     class func cylMirrorLegacyGlobals(plusButton: CYLPlusButton?, plusChildViewController: UIViewController?, width: CGFloat) {
-        CYLExternPlusButton = plusButton as? (CYLPlusButton & CYLPlusButtonSubclassing)
-        CYLPlusChildViewController = plusChildViewController
-        CYLPlusButtonWidth = width
+        cylExternPlusButton = plusButton as? (CYLPlusButton & CYLPlusButtonSubclassing)
+        cylPlusChildViewController = plusChildViewController
+        cylPlusButtonWidthValue = width
     }
 
     @objc(cyl_superImageForState:)
@@ -278,8 +284,8 @@ open class CYLPlusButton: UIButton {
     @objc(cyl_superSetConfiguration:)
     func cylSuperSetConfiguration(_ configuration: UIButton.Configuration?) {
         typealias Setter = @convention(c) (AnyObject, Selector, AnyObject?) -> Void
-        guard let imp = class_getMethodImplementation(UIButton.self, CYLPlusButtonSetConfigurationSelector) else { return }
-        unsafeBitCast(imp, to: Setter.self)(self, CYLPlusButtonSetConfigurationSelector, configuration.map { $0 as AnyObject })
+        guard let imp = class_getMethodImplementation(UIButton.self, cylPlusButtonSetConfigurationSelector) else { return }
+        unsafeBitCast(imp, to: Setter.self)(self, cylPlusButtonSetConfigurationSelector, configuration.map { $0 as AnyObject })
     }
 
     @objc(cyl_superShowBadgeValue:animationTypeValue:)
@@ -290,8 +296,8 @@ open class CYLPlusButton: UIButton {
     @objc(cyl_superClearBadge)
     func cylSuperClearBadge() {
         typealias Clear = @convention(c) (AnyObject, Selector) -> Void
-        guard let imp = class_getMethodImplementation(UIControl.self, CYLPlusButtonClearBadgeSelector) else { return }
-        unsafeBitCast(imp, to: Clear.self)(self, CYLPlusButtonClearBadgeSelector)
+        guard let imp = class_getMethodImplementation(UIControl.self, cylPlusButtonClearBadgeSelector) else { return }
+        unsafeBitCast(imp, to: Clear.self)(self, cylPlusButtonClearBadgeSelector)
     }
 
     // MARK: Public API 公开 API
@@ -406,7 +412,7 @@ open class CYLPlusButton: UIButton {
      */
     @objc(plusChildViewControllerForTabBarContext:)
     open class func plusChildViewController(forTabBarContext tabBarContext: String?) -> UIViewController? {
-        cylPlusChildViewController(forTabBarContext: tabBarContext)
+        cylPlusChildViewControllerValue(forTabBarContext: tabBarContext)
     }
 
     /**
@@ -436,7 +442,7 @@ open class CYLPlusButton: UIButton {
      [EN] The plus child view controller of `owner`'s tab bar controller. [CN] `owner` 所属 TabBarController 的 PlusButton 子控制器。
      */
     @objc(plusChildViewControllerForOwner:)
-    open class func plusChildViewController(forOwner owner: Any?) -> UIViewController? { cylPlusChildViewController(forOwner: owner) }
+    open class func plusChildViewController(forOwner owner: Any?) -> UIViewController? { cylPlusChildViewControllerValue(forOwner: owner) }
 
     /**
      [EN] The plus button's width in `owner`'s tab bar controller. [CN] `owner` 所属 TabBarController 中 PlusButton 的宽度。
@@ -566,7 +572,7 @@ extension CYLPlusButton {
      [EN] `+indexForTabbarItemsCount:` of the runtime class, sent through the Objective-C runtime.
      [CN] 通过 Objective-C 运行时调用运行时类的 `+indexForTabbarItemsCount:`。
      */
-    func cyl_index(forTabbarItemsCount tabbarItemsCount: UInt) -> UInt {
+    func cylIndex(forTabbarItemsCount tabbarItemsCount: UInt) -> UInt {
         typealias Index = @convention(c) (AnyObject, Selector, UInt) -> UInt
         let selector = NSSelectorFromString("indexForTabbarItemsCount:")
         let cls: AnyClass = cylRuntimeClass
@@ -610,12 +616,12 @@ extension CYLPlusButtonRegisteredInstance {
 
 // MARK: - Registering a plus button from attributes (CYLTabBarControllerPlusButton)
 
-private var CYLConfigurationPlusButtonEntryKey: UInt8 = 0
-private let CYLConfigurationPlusButtonAttributesKey = "attributes"
-private let CYLConfigurationPlusButtonActionKey = "action"
-private let CYLConfigurationPlusButtonContextKey = "context"
-private let CYLConfigurationPlusButtonDefaultContext = "CYLTabBarController"
-private var CYLConfigurationPlusButtonCounter = 0
+private var cylConfigurationPlusButtonEntryKey: UInt8 = 0
+private let cylConfigurationPlusButtonAttributesKey = "attributes"
+private let cylConfigurationPlusButtonActionKey = "action"
+private let cylConfigurationPlusButtonContextKey = "context"
+private let cylConfigurationPlusButtonDefaultContext = "CYLTabBarController"
+private var cylConfigurationPlusButtonCounter = 0
 
 extension CYLPlusButton {
 
@@ -627,18 +633,18 @@ extension CYLPlusButton {
      */
     @objc(cyl_registerPlusButtonWithAttributes:action:context:)
     open class func cyl_register(attributes: [String: Any] = [:], action: ((CYLPlusButton) -> Void)?, context: String?) {
-        let hasImage = attributes[CYLTabBarItemImage] is UIImage || attributes[CYLPlusButtonBackgroundImage] is UIImage
+        let hasImage = attributes[cylTabBarItemImage] is UIImage || attributes[cylPlusButtonBackgroundImage] is UIImage
         guard hasImage else { return }
-        CYLConfigurationPlusButtonCounter += 1
-        let className = "CYLConfigurationPlusButton_\(CYLConfigurationPlusButtonCounter)"
+        cylConfigurationPlusButtonCounter += 1
+        let className = "CYLConfigurationPlusButton_\(cylConfigurationPlusButtonCounter)"
         guard let cls = objc_allocateClassPair(CYLConfigurationPlusButton.self, className, 0) else { return }
         objc_registerClassPair(cls)
-        var entry: [String: Any] = [CYLConfigurationPlusButtonAttributesKey: attributes]
-        entry[CYLConfigurationPlusButtonContextKey] = (context?.isEmpty == false) ? context : CYLConfigurationPlusButtonDefaultContext
+        var entry: [String: Any] = [cylConfigurationPlusButtonAttributesKey: attributes]
+        entry[cylConfigurationPlusButtonContextKey] = (context?.isEmpty == false) ? context : cylConfigurationPlusButtonDefaultContext
         if let action {
-            entry[CYLConfigurationPlusButtonActionKey] = action
+            entry[cylConfigurationPlusButtonActionKey] = action
         }
-        objc_setAssociatedObject(cls, &CYLConfigurationPlusButtonEntryKey, entry as NSDictionary, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
+        objc_setAssociatedObject(cls, &cylConfigurationPlusButtonEntryKey, entry as NSDictionary, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
         CYLConfigurationPlusButton.cylAddClassMethods(to: cls, attributes: attributes)
         // [EN] By selector: Swift's metatype dispatch would see the nearest Swift class, not the class made at run time.
         // [CN] 通过 selector 调用：Swift 的元类型派发看到的是最近的 Swift 类，而不是运行时创建的类。
@@ -657,26 +663,26 @@ extension CYLPlusButton {
 final class CYLConfigurationPlusButton: CYLPlusButton, CYLPlusButtonSubclassing {
 
     private class var cylConfigurationEntry: [String: Any] {
-        (objc_getAssociatedObject(self, &CYLConfigurationPlusButtonEntryKey) as? [String: Any]) ?? [:]
+        (objc_getAssociatedObject(self, &cylConfigurationPlusButtonEntryKey) as? [String: Any]) ?? [:]
     }
 
     static func plusButton() -> Any {
         // [EN] The runtime class (`self` may be a class made at run time). [CN] 运行时的类（`self` 可能是运行时创建的类）。
-        let button = unsafeDowncast(CYLPlusButtonNewInstance(of: self), to: CYLPlusButton.self)
-        button.cylConfigurationPlusButtonSetUp(attributes: cylConfigurationEntry[CYLConfigurationPlusButtonAttributesKey] as? [String: Any])
+        let button = unsafeDowncast(cylPlusButtonNewInstance(of: self), to: CYLPlusButton.self)
+        button.cylConfigurationPlusButtonSetUp(attributes: cylConfigurationEntry[cylConfigurationPlusButtonAttributesKey] as? [String: Any])
         return button
     }
 
     @objc static func tabBarContext() -> String {
-        (cylConfigurationEntry[CYLConfigurationPlusButtonContextKey] as? String) ?? CYLConfigurationPlusButtonDefaultContext
+        (cylConfigurationEntry[cylConfigurationPlusButtonContextKey] as? String) ?? cylConfigurationPlusButtonDefaultContext
     }
 
     static func alignsTitleWithTabBarItemTitles() -> Bool {
-        cylConfigurationPlusButtonAlignsTitle(attributes: cylConfigurationEntry[CYLConfigurationPlusButtonAttributesKey] as? [String: Any])
+        cylConfigurationPlusButtonAlignsTitle(attributes: cylConfigurationEntry[cylConfigurationPlusButtonAttributesKey] as? [String: Any])
     }
 
-    @objc func cyl_configurationPlusButtonTapped() {
-        let action = (object_getClass(self) as? CYLConfigurationPlusButton.Type)?.cylConfigurationEntry[CYLConfigurationPlusButtonActionKey]
+    @objc(cyl_configurationPlusButtonTapped) func configurationPlusButtonTapped() {
+        let action = (object_getClass(self) as? CYLConfigurationPlusButton.Type)?.cylConfigurationEntry[cylConfigurationPlusButtonActionKey]
         (action as? (CYLPlusButton) -> Void)?(self)
     }
 
@@ -685,24 +691,24 @@ final class CYLConfigurationPlusButton: CYLPlusButton, CYLPlusButtonSubclassing 
      */
     fileprivate class func cylAddClassMethods(to cls: AnyClass, attributes: [String: Any]) {
         guard let metaClass = object_getClass(cls) else { return }
-        if let index = (attributes[CYLPlusButtonIndexInTabBar] as? NSNumber)?.uintValue {
+        if let index = (attributes[cylPlusButtonIndexInTabBar] as? NSNumber)?.uintValue {
             let block: @convention(block) (AnyObject) -> UInt = { _ in index }
             class_addMethod(metaClass, NSSelectorFromString("indexOfPlusButtonInTabBar"), imp_implementationWithBlock(block), "Q@:")
         }
-        if let multiplier = (attributes[CYLPlusButtonCenterYMultiplier] as? NSNumber)?.doubleValue {
+        if let multiplier = (attributes[cylPlusButtonCenterYMultiplier] as? NSNumber)?.doubleValue {
             let block: @convention(block) (AnyObject, CGFloat) -> CGFloat = { _, _ in CGFloat(multiplier) }
             class_addMethod(metaClass, NSSelectorFromString("multiplierOfTabBarHeight:"), imp_implementationWithBlock(block), "d@:d")
         }
-        if let offset = (attributes[CYLPlusButtonCenterYOffset] as? NSNumber)?.doubleValue {
+        if let offset = (attributes[cylPlusButtonCenterYOffset] as? NSNumber)?.doubleValue {
             let block: @convention(block) (AnyObject, CGFloat) -> CGFloat = { _, _ in CGFloat(offset) }
             class_addMethod(metaClass, NSSelectorFromString("constantOfPlusButtonCenterYOffsetForTabBarHeight:"),
                             imp_implementationWithBlock(block), "d@:d")
         }
-        if let identifier = attributes[CYLTabBarItemIdentifier] as? String, !identifier.isEmpty {
+        if let identifier = attributes[cylTabBarItemIdentifier] as? String, !identifier.isEmpty {
             let block: @convention(block) (AnyObject) -> NSString = { _ in identifier as NSString }
             class_addMethod(metaClass, NSSelectorFromString("tabBarItemIdentifier"), imp_implementationWithBlock(block), "@@:")
         }
-        if let page = attributes[CYLConfigurationPlusButtonPageKey] as? UIViewController {
+        if let page = attributes[cylConfigurationPlusButtonPageKey] as? UIViewController {
             let block: @convention(block) (AnyObject) -> UIViewController = { _ in page }
             class_addMethod(metaClass, NSSelectorFromString("plusChildViewController"), imp_implementationWithBlock(block), "@@:")
         }

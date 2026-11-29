@@ -7,6 +7,12 @@
 
 import UIKit
 
+#if canImport(CYLUtilsKit)
+import CYLUtilsKit
+#endif
+#if canImport(CYLBadge)
+import CYLBadge
+#endif
 /**
  * FIX: issue #13
  * [EN] Scroll hiding: rows that simulate the interruptions the tab bar must come back from. Each row turns scroll hiding on
@@ -137,17 +143,17 @@ enum CYLScrollHideSimulation {
         case .drawer: return ("tabBarController.view slides away and back (side menu / drawer)", .restore)
         case .safeAreaTop: return ("additionalSafeAreaInsets.top + 20 (in-call / hotspot status bar)", .restore)
         case .sceneDeactivate: return ("UISceneWillDeactivateNotification (this scene)", .restore)
-        case .manualLongPress: return (String(format: CYLLocalizedString("手动：%@"), "long press a row (context menu, drag, text selection)"), .manual)
-        case .manualTapOutside: return (String(format: CYLLocalizedString("手动：%@"), "tap a navigation bar button (UIMenu, action)"), .manual)
-        case .manualKeepDragging: return (String(format: CYLLocalizedString("手动：%@"), "after a restore, fling on without lifting; only a new drag hides it"), .manual)
-        case .realBackground: return (String(format: CYLLocalizedString("实测：%@"), "open Settings (the app really goes to the background; come back)"), .restore)
-        case .realSystemAlert: return (String(format: CYLLocalizedString("实测：%@"), "system alert: tel:// call prompt (iPhone; tap Cancel)"), .restore)
+        case .manualLongPress: return (String(format: cylLocalizedString("手动：%@"), "long press a row (context menu, drag, text selection)"), .manual)
+        case .manualTapOutside: return (String(format: cylLocalizedString("手动：%@"), "tap a navigation bar button (UIMenu, action)"), .manual)
+        case .manualKeepDragging: return (String(format: cylLocalizedString("手动：%@"), "after a restore, fling on without lifting; only a new drag hides it"), .manual)
+        case .realBackground: return (String(format: cylLocalizedString("实测：%@"), "open Settings (the app really goes to the background; come back)"), .restore)
+        case .realSystemAlert: return (String(format: cylLocalizedString("实测：%@"), "system alert: tel:// call prompt (iPhone; tap Cancel)"), .restore)
         case .otherAppKeyboard: return ("UIKeyboardWillShow of another app (UIKeyboardIsLocalUserInfoKey = NO)", .keep)
         case .guidedAccess: return ("UIAccessibilityGuidedAccessStatusDidChangeNotification", .restore)
         case .sameTabAgain: return ("selectedIndex = the same tab (no change)", .keep)
         case .turnOnAgain: return ("cyl_hidesTabBarOnScroll = YES again (no change)", .keep)
         case .appShowsTabBar: return ("App: setTabBarHidden:NO", .restore)
-        case .selfTest: return (CYLLocalizedString("自测：依次运行所有自动模拟，报告 PASS / FAIL"), .selfTest)
+        case .selfTest: return (cylLocalizedString("自测：依次运行所有自动模拟，报告 PASS / FAIL"), .selfTest)
         default: preconditionFailure("every row has a title")
         }
     }
@@ -173,7 +179,7 @@ extension UIViewController {
      * [EN] Number of simulations. [CN] 模拟的数量。
      */
     @objc(cyl_scrollHideSimulationRowCount)
-    public func cyl_scrollHideSimulationRowCount() -> Int {
+    public func cylScrollHideSimulationRowCount() -> Int {
         CYLScrollHideSimulation.Row.allCases.count
     }
 
@@ -181,7 +187,7 @@ extension UIViewController {
      * [EN] The cell of simulation `row`. [CN] 第 `row` 个模拟的 cell。
      */
     @objc(cyl_scrollHideSimulationCellForTableView:row:)
-    public func cyl_scrollHideSimulationCell(for tableView: UITableView, row: Int) -> UITableViewCell {
+    public func cylScrollHideSimulationCell(for tableView: UITableView, row: Int) -> UITableViewCell {
         let identifier = "CYLScrollHideSimulationCell"
         let cell = tableView.dequeueReusableCell(withIdentifier: identifier) ?? {
             let cell = UITableViewCell(style: .subtitle, reuseIdentifier: identifier)
@@ -197,13 +203,13 @@ extension UIViewController {
         cell.textLabel?.text = title
         switch kind {
         case .restore:
-            cell.detailTextLabel?.text = CYLLocalizedString("点击后 1.5 秒触发。请先向下滚动隐藏 TabBar。预期：TabBar 立即恢复显示，惯性滚动不会再次隐藏。")
+            cell.detailTextLabel?.text = cylLocalizedString("点击后 1.5 秒触发。请先向下滚动隐藏 TabBar。预期：TabBar 立即恢复显示，惯性滚动不会再次隐藏。")
         case .keep:
-            cell.detailTextLabel?.text = CYLLocalizedString("点击后 1.5 秒触发。预期：TabBar 的状态不因此改变（不会被隐藏，App 隐藏的也不会被显示）。")
+            cell.detailTextLabel?.text = cylLocalizedString("点击后 1.5 秒触发。预期：TabBar 的状态不因此改变（不会被隐藏，App 隐藏的也不会被显示）。")
         case .manual:
-            cell.detailTextLabel?.text = CYLLocalizedString("手动操作：点击开启滚动隐藏，向下滚动隐藏 TabBar 后按标题操作。预期：TabBar 立即恢复显示。")
+            cell.detailTextLabel?.text = cylLocalizedString("手动操作：点击开启滚动隐藏，向下滚动隐藏 TabBar 后按标题操作。预期：TabBar 立即恢复显示。")
         case .selfTest:
-            cell.detailTextLabel?.text = CYLLocalizedString("自动依次运行所有可自动化的模拟并报告通过 / 失败（约 2 分钟），结果同时打印到控制台。也可以用启动参数 -CYLScrollHideSelfTest YES 运行。")
+            cell.detailTextLabel?.text = cylLocalizedString("自动依次运行所有可自动化的模拟并报告通过 / 失败（约 2 分钟），结果同时打印到控制台。也可以用启动参数 -CYLScrollHideSelfTest YES 运行。")
         }
         return cell
     }
@@ -213,8 +219,8 @@ extension UIViewController {
      * [CN] 1.5 秒后执行第 `row` 个模拟（手动行只开启滚动隐藏，其余由用户操作）。
      */
     @objc(cyl_didSelectScrollHideSimulationRow:)
-    public func cyl_didSelectScrollHideSimulationRow(_ row: Int) {
-        guard let tabBarController = cyl_owningTabBarController() ?? cyl_tabBarController,
+    public func cylDidSelectScrollHideSimulationRow(_ row: Int) {
+        guard let tabBarController = cylOwningTabBarController() ?? cylTabBarController,
               let simulation = CYLScrollHideSimulation.Row(rawValue: row) else {
             return
         }
@@ -223,10 +229,10 @@ extension UIViewController {
         case .manual:
             return
         case .selfTest:
-            cyl_runScrollHideSelfTest()
+            cylRunScrollHideSelfTest()
         case .restore, .keep:
             CYLScrollHideSimulation.after(CYLScrollHideSimulation.delay) { [weak self] in
-                self?.cyl_runScrollHideSimulation(simulation, tabBarController: tabBarController)
+                self?.cylRunScrollHideSimulation(simulation, tabBarController: tabBarController)
             }
         }
     }
@@ -236,21 +242,21 @@ extension UIViewController {
      * [CN] 用操作表列出全部模拟，所选模拟在 1.5 秒后触发。
      */
     @objc(cyl_presentScrollHideSimulationMenu)
-    public func cyl_presentScrollHideSimulationMenu() {
-        let menu = UIAlertController(title: CYLLocalizedString("滚动隐藏：模拟意外情况（issue #13）"),
-                                     message: CYLLocalizedString("选择一种意外情况，1.5 秒后触发。请先向下滚动隐藏 TabBar。"),
+    public func cylPresentScrollHideSimulationMenu() {
+        let menu = UIAlertController(title: cylLocalizedString("滚动隐藏：模拟意外情况（issue #13）"),
+                                     message: cylLocalizedString("选择一种意外情况，1.5 秒后触发。请先向下滚动隐藏 TabBar。"),
                                      preferredStyle: .actionSheet)
         for simulation in CYLScrollHideSimulation.Row.allCases {
             menu.addAction(UIAlertAction(title: CYLScrollHideSimulation.title(of: simulation).0, style: .default) { [weak self] _ in
-                self?.cyl_didSelectScrollHideSimulationRow(simulation.rawValue)
+                self?.cylDidSelectScrollHideSimulationRow(simulation.rawValue)
             })
         }
-        menu.addAction(UIAlertAction(title: CYLLocalizedString("取消"), style: .cancel))
-        cyl_anchorPopover(menu.popoverPresentationController)
+        menu.addAction(UIAlertAction(title: cylLocalizedString("取消"), style: .cancel))
+        cylAnchorPopover(menu.popoverPresentationController)
         present(menu, animated: true)
     }
 
-    private func cyl_anchorPopover(_ popover: UIPopoverPresentationController?) {
+    private func cylAnchorPopover(_ popover: UIPopoverPresentationController?) {
         popover?.sourceView = view
         popover?.sourceRect = CGRect(x: view.bounds.midX, y: view.bounds.midY, width: 1, height: 1)
     }
@@ -265,13 +271,13 @@ extension UIViewController {
     /**
      * [EN] A plain page that leaves by itself. [CN] 一个会自行离开的普通页面。
      */
-    private func cyl_scrollHideSimulationPage() -> UIViewController {
+    private func cylScrollHideSimulationPage() -> UIViewController {
         let page = UIViewController()
         page.view.backgroundColor = UIColor(red: 0.35, green: 0.78, blue: 0.98, alpha: 1)
         return page
     }
 
-    private func cyl_presentThenDismiss(_ page: UIViewController, completion: (() -> Void)? = nil) {
+    private func cylPresentThenDismiss(_ page: UIViewController, completion: (() -> Void)? = nil) {
         present(page, animated: true) {
             CYLScrollHideSimulation.after(CYLScrollHideSimulation.hold) {
                 page.dismiss(animated: true, completion: completion)
@@ -279,7 +285,7 @@ extension UIViewController {
         }
     }
 
-    private func cyl_showKeyboard(for seconds: TimeInterval) {
+    private func cylShowKeyboard(for seconds: TimeInterval) {
         let textField = UITextField(frame: CGRect(x: 0, y: -100, width: 10, height: 10))
         view.addSubview(textField)
         textField.becomeFirstResponder()
@@ -290,7 +296,7 @@ extension UIViewController {
     }
 
     // swiftlint:disable:next cyclomatic_complexity function_body_length
-    private func cyl_runScrollHideSimulation(_ simulation: CYLScrollHideSimulation.Row, tabBarController: CYLTabBarController) {
+    private func cylRunScrollHideSimulation(_ simulation: CYLScrollHideSimulation.Row, tabBarController: CYLTabBarController) {
         let center = NotificationCenter.default
         let application = UIApplication.shared
         let hold = CYLScrollHideSimulation.hold
@@ -298,19 +304,19 @@ extension UIViewController {
         switch simulation {
         case .alert, .actionSheet:
             let alert = UIAlertController(title: "CYLTabBarController", message: "#13", preferredStyle: simulation == .alert ? .alert : .actionSheet)
-            alert.addAction(UIAlertAction(title: CYLLocalizedString("OK"), style: .cancel))
-            cyl_anchorPopover(alert.popoverPresentationController)
+            alert.addAction(UIAlertAction(title: cylLocalizedString("OK"), style: .cancel))
+            cylAnchorPopover(alert.popoverPresentationController)
             present(alert, animated: true)
         case .fullScreenModal, .pageSheet:
-            let page = cyl_scrollHideSimulationPage()
+            let page = cylScrollHideSimulationPage()
             page.modalPresentationStyle = simulation == .fullScreenModal ? .fullScreen : .pageSheet
-            cyl_presentThenDismiss(page)
+            cylPresentThenDismiss(page)
         case .pushThenPop, .pushHidesBottomBar, .notificationTapPush:
             if simulation == .notificationTapPush {
                 center.post(name: UIApplication.willEnterForegroundNotification, object: application)
                 center.post(name: UIApplication.didBecomeActiveNotification, object: application)
             }
-            let page = cyl_scrollHideSimulationPage()
+            let page = cylScrollHideSimulationPage()
             page.hidesBottomBarWhenPushed = simulation == .pushHidesBottomBar
             navigationController?.pushViewController(page, animated: true)
             after(hold) { [weak self] in self?.navigationController?.popViewController(animated: true) }
@@ -336,7 +342,7 @@ extension UIViewController {
             let mainWindow = view.window
             let overlay = mainWindow?.windowScene.map { UIWindow(windowScene: $0) } ?? UIWindow(frame: mainWindow?.bounds ?? .zero)
             overlay.windowLevel = .alert
-            overlay.rootViewController = cyl_scrollHideSimulationPage()
+            overlay.rootViewController = cylScrollHideSimulationPage()
             overlay.rootViewController?.view.alpha = 0.6
             overlay.makeKeyAndVisible()
             after(hold) {
@@ -344,12 +350,12 @@ extension UIViewController {
                 mainWindow?.makeKey()
             }
         case .keyboard:
-            cyl_showKeyboard(for: hold)
+            cylShowKeyboard(for: hold)
         case .keyboardWhileScrolling:
-            cyl_showKeyboard(for: 4)
+            cylShowKeyboard(for: 4)
         case .shareSheet:
             let share = UIActivityViewController(activityItems: ["https://github.com/ChenYilong/CYLTabBarController/issues/13"], applicationActivities: nil)
-            cyl_anchorPopover(share.popoverPresentationController)
+            cylAnchorPopover(share.popoverPresentationController)
             present(share, animated: true)
         case .scrollToTopInCode:
             if let scrollView = cyl_scrollHideSimulationScrollView {
@@ -381,18 +387,18 @@ extension UIViewController {
         case .overCurrentContext:
             let definedPresentationContext = definesPresentationContext
             definesPresentationContext = true
-            let page = cyl_scrollHideSimulationPage()
+            let page = cylScrollHideSimulationPage()
             page.view.alpha = 0.7
             page.modalPresentationStyle = .overCurrentContext
-            cyl_presentThenDismiss(page) { [weak self] in self?.definesPresentationContext = definedPresentationContext }
+            cylPresentThenDismiss(page) { [weak self] in self?.definesPresentationContext = definedPresentationContext }
         case .popover:
-            let page = cyl_scrollHideSimulationPage()
+            let page = cylScrollHideSimulationPage()
             page.modalPresentationStyle = .popover
             page.preferredContentSize = CGSize(width: 240, height: 160)
-            cyl_anchorPopover(page.popoverPresentationController)
-            cyl_presentThenDismiss(page)
+            cylAnchorPopover(page.popoverPresentationController)
+            cylPresentThenDismiss(page)
         default:
-            cyl_runLaterScrollHideSimulation(simulation, tabBarController: tabBarController)
+            cylRunLaterScrollHideSimulation(simulation, tabBarController: tabBarController)
         }
     }
 
@@ -400,12 +406,12 @@ extension UIViewController {
      * [EN] The simulations from `.drawer` on (a second switch keeps each under 30 cases). [CN] 从 `.drawer` 起的模拟（第二个 switch 使每个 switch 不超过 30 个分支）。
      */
     /// [EN] The drawer simulation's way back (a separate function: closures nest at most two deep). [CN] 抽屉模拟的返回动画（单独的函数：闭包最多嵌套两层）。
-    private static func cyl_slideDrawerBack(_ controllerView: UIView) {
+    private static func cylSlideDrawerBack(_ controllerView: UIView) {
         UIView.animate(withDuration: 0.3) { controllerView.transform = .identity }
     }
 
     // swiftlint:disable:next cyclomatic_complexity function_body_length
-    private func cyl_runLaterScrollHideSimulation(_ simulation: CYLScrollHideSimulation.Row, tabBarController: CYLTabBarController) {
+    private func cylRunLaterScrollHideSimulation(_ simulation: CYLScrollHideSimulation.Row, tabBarController: CYLTabBarController) {
         let center = NotificationCenter.default
         let application = UIApplication.shared
         let hold = CYLScrollHideSimulation.hold
@@ -416,7 +422,7 @@ extension UIViewController {
             UIView.animate(withDuration: 0.3, animations: {
                 controllerView.transform = CGAffineTransform(translationX: controllerView.bounds.width * 0.6, y: 0)
             }, completion: { _ in
-                after(hold) { Self.cyl_slideDrawerBack(controllerView) }
+                after(hold) { Self.cylSlideDrawerBack(controllerView) }
             })
         case .safeAreaTop:
             let insets = tabBarController.additionalSafeAreaInsets
@@ -474,11 +480,11 @@ extension UIViewController {
      *      最后显示汇总。液态玻璃无法用代码隐藏，因此其中每一行都为 SKIP。以 `-CYLScrollHideSelfTest YES` 启动 App 时会在第一个页面上运行一次。
      */
     @objc(cyl_runScrollHideSelfTest)
-    public func cyl_runScrollHideSelfTest() {
-        guard let tabBarController = cyl_owningTabBarController() ?? cyl_tabBarController else { return }
+    public func cylRunScrollHideSelfTest() {
+        guard let tabBarController = cylOwningTabBarController() ?? cylTabBarController else { return }
         tabBarController.cyl_hidesTabBarOnScroll = true
         NSLog("[CYLTabBarController] scroll hiding self-test: start (%@ simulations)", NSNumber(value: CYLScrollHideSimulation.Row.allCases.count))
-        cyl_runScrollHideSelfTestRow(0, tabBarController: tabBarController, results: [], attempt: 0)
+        cylRunScrollHideSelfTestRow(0, tabBarController: tabBarController, results: [], attempt: 0)
     }
 
     /**
@@ -488,14 +494,14 @@ extension UIViewController {
      * [CN] 每一行开始前，显示遗留的隐藏（不是滚动隐藏）TabBar，并关闭上一个模拟遗留的页面（模拟器上分享面板可能在几秒后才出现，而有页面
      *      present 时滚动隐藏会拒绝隐藏）。每 0.5 秒尝试一次，最多 10 秒。
      */
-    private func cyl_runScrollHideSelfTestRow(_ row: Int, tabBarController: CYLTabBarController, results: [String], attempt: Int) {
+    private func cylRunScrollHideSelfTestRow(_ row: Int, tabBarController: CYLTabBarController, results: [String], attempt: Int) {
         guard let simulation = CYLScrollHideSimulation.Row(rawValue: row) else {
-            cyl_finishScrollHideSelfTest(results)
+            cylFinishScrollHideSelfTest(results)
             return
         }
         let retry = { [weak self] in
             CYLScrollHideSimulation.after(0.5) {
-                self?.cyl_runScrollHideSelfTestRow(row, tabBarController: tabBarController, results: results, attempt: attempt + 1)
+                self?.cylRunScrollHideSelfTestRow(row, tabBarController: tabBarController, results: results, attempt: attempt + 1)
             }
         }
         if tabBarController.isTabBarHidden && !tabBarController.cyl_isTabBarHiddenByScroll && attempt < 20 {
@@ -514,7 +520,7 @@ extension UIViewController {
         let title = CYLScrollHideSimulation.title(of: simulation).0
         let expectation = CYLScrollHideSimulation.expectation(of: simulation)
         let next: ([String]) -> Void = { [weak self] results in
-            self?.cyl_runScrollHideSelfTestRow(row + 1, tabBarController: tabBarController, results: results, attempt: 0)
+            self?.cylRunScrollHideSelfTestRow(row + 1, tabBarController: tabBarController, results: results, attempt: 0)
         }
         // [EN] Scroll into the content (in code: does not hide by itself), then hide as a downward scroll would.
         // [CN] 先滚入内容（代码滚动本身不会隐藏），再像向下滚动一样隐藏。
@@ -534,9 +540,9 @@ extension UIViewController {
         // [CN] 隐藏之后稍等片刻再执行模拟，与真实的打断在用户滚动之后发生一致：0.5 秒内重复最近一次隐藏的 App 请求会被当作扁平样式对它的
         //      重放而忽略。
         CYLScrollHideSimulation.after(CYLScrollHideSimulation.hideSettleDelay) { [weak self] in
-            self?.cyl_runScrollHideSimulation(simulation, tabBarController: tabBarController)
+            self?.cylRunScrollHideSimulation(simulation, tabBarController: tabBarController)
             CYLScrollHideSimulation.after(CYLScrollHideSimulation.checkDelay) {
-                self?.cyl_checkScrollHideSelfTest(title: title, expectation: expectation, tabBarController: tabBarController,
+                self?.cylCheckScrollHideSelfTest(title: title, expectation: expectation, tabBarController: tabBarController,
                                                   results: results, next: next, waited: 0)
             }
         }
@@ -547,13 +553,13 @@ extension UIViewController {
      *      before it fails; the other expectations are checked once. Then cleans up and goes on.
      * [CN] 检查一行。期望 TabBar 恢复的行在判为失败前，每 0.5 秒再检查一次，最多再等 `restoreExtraWait` 秒；其他期望只检查一次。然后清理并继续。
      */
-    private func cyl_checkScrollHideSelfTest(title: String, expectation: CYLScrollHideSimulation.Expectation,
+    private func cylCheckScrollHideSelfTest(title: String, expectation: CYLScrollHideSimulation.Expectation,
                                              tabBarController: CYLTabBarController, results: [String],
                                              next: @escaping ([String]) -> Void, waited: TimeInterval) {
         let hiddenByScroll = tabBarController.cyl_isTabBarHiddenByScroll
         if expectation == .restored && hiddenByScroll && waited < CYLScrollHideSimulation.restoreExtraWait {
             CYLScrollHideSimulation.after(0.5) { [weak self] in
-                self?.cyl_checkScrollHideSelfTest(title: title, expectation: expectation, tabBarController: tabBarController,
+                self?.cylCheckScrollHideSelfTest(title: title, expectation: expectation, tabBarController: tabBarController,
                                                   results: results, next: next, waited: waited + 0.5)
             }
             return
@@ -581,14 +587,14 @@ extension UIViewController {
         CYLScrollHideSimulation.after(wait) { next(results + [line]) }
     }
 
-    private func cyl_finishScrollHideSelfTest(_ results: [String]) {
+    private func cylFinishScrollHideSelfTest(_ results: [String]) {
         let passed = results.filter { $0.hasPrefix("PASS") }.count
         let failed = results.filter { $0.hasPrefix("FAIL") }.count
         let summary = "\(passed) passed, \(failed) failed, \(results.count - passed - failed) skipped"
         NSLog("[CYLTabBarController] scroll hiding self-test: done: %@", summary as NSString)
         let alert = UIAlertController(title: "Scroll hiding self-test (#13)", message: summary + "\n\n" + results.joined(separator: "\n"),
                                       preferredStyle: .alert)
-        alert.addAction(UIAlertAction(title: CYLLocalizedString("OK"), style: .cancel))
+        alert.addAction(UIAlertAction(title: cylLocalizedString("OK"), style: .cancel))
         present(alert, animated: true)
     }
 }

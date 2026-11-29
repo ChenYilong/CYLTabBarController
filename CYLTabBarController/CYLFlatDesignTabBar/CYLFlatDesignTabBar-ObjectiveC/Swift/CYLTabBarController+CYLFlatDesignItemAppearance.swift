@@ -7,6 +7,12 @@
 
 import UIKit
 
+#if canImport(CYLUtilsKit)
+import CYLUtilsKit
+#endif
+#if canImport(CYLBadge)
+import CYLBadge
+#endif
 // [EN] The FlatDesign part of block 2 (docs/Swift-Migration.md, step 125): title offsets and image insets of the FlatDesign
 //      items (`CYLFlatDesignItemAppearance`, called by the core), the item colors and fonts of the tab attributes, and the
 //      mirroring of `tabBar.standardAppearance` onto the FlatDesign tab bar. FlatDesign subspec only.
@@ -49,7 +55,7 @@ extension CYLTabBarController {
     func cylFlatDesignApplyTitlePositionAdjustment(_ offset: UIOffset) -> Bool {
         guard let tabBar = cylFlatDesignTabBarIfShown else { return false }
         for (_, item) in cylFlatDesignItems() {
-            item.titlePositionAdjustment = CYLTitlePositionAdjustment(forItem: item, controllerOffset: offset)
+            item.titlePositionAdjustment = cylTitlePositionAdjustment(forItem: item, controllerOffset: offset)
         }
         cylRelayOutFlatDesignTabBar(tabBar)
         return true
@@ -61,7 +67,7 @@ extension CYLTabBarController {
     func cylFlatDesignApplyImageInsets(_ insets: UIEdgeInsets) -> Bool {
         guard let tabBar = cylFlatDesignTabBarIfShown else { return false }
         for (_, item) in cylFlatDesignItems() {
-            item.imageInsets = CYLImageInsets(forItem: item, controllerInsets: insets)
+            item.imageInsets = cylImageInsets(forItem: item, controllerInsets: insets)
         }
         cylRelayOutFlatDesignTabBar(tabBar)
         return true
@@ -77,11 +83,11 @@ extension CYLTabBarController {
         for (index, viewController) in viewControllers.enumerated() {
             guard let attributes = tabBarItemAttributes(at: UInt(index)),
                   let item = objc_getAssociatedObject(viewController, cylFlatDesignTabBarItemKey) as? CYLFlatDesignTabBarItem else { continue }
-            let titleFont = attributes[CYLTabBarItemTitleFont] as? UIFont
-            let selectedTitleFont = attributes[CYLTabBarItemSelectedTitleFont] as? UIFont ?? titleFont
+            let titleFont = attributes[cylTabBarItemTitleFont] as? UIFont
+            let selectedTitleFont = attributes[cylTabBarItemSelectedTitleFont] as? UIFont ?? titleFont
             let values: [(UIControl.State, NSAttributedString.Key, Any?)] = [
-                (.normal, .foregroundColor, attributes[CYLTabBarItemTitleColor] as? UIColor),
-                (.selected, .foregroundColor, attributes[CYLTabBarItemSelectedTitleColor] as? UIColor),
+                (.normal, .foregroundColor, attributes[cylTabBarItemTitleColor] as? UIColor),
+                (.selected, .foregroundColor, attributes[cylTabBarItemSelectedTitleColor] as? UIColor),
                 (.normal, .font, titleFont),
                 (.selected, .font, selectedTitleFont),
             ]
@@ -93,10 +99,10 @@ extension CYLTabBarController {
                 textAttributes[key] = value
                 item.setTitleTextAttributes(textAttributes, for: state)
             }
-            if let color = attributes[CYLTabBarItemBackgroundColor] as? UIColor, item.backgroundColor != color {
+            if let color = attributes[cylTabBarItemBackgroundColor] as? UIColor, item.backgroundColor != color {
                 item.backgroundColor = color
             }
-            if let color = attributes[CYLTabBarItemSelectedBackgroundColor] as? UIColor, item.selectedBackgroundColor != color {
+            if let color = attributes[cylTabBarItemSelectedBackgroundColor] as? UIColor, item.selectedBackgroundColor != color {
                 item.selectedBackgroundColor = color
             }
         }

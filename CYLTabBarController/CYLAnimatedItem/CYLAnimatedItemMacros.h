@@ -4,12 +4,13 @@
 //
 //  Copyright © 2026 https://github.com/ChenYilong . All rights reserved.
 //
-//  [EN] The CYLAnimatedItem pod's own macros. It depends on no other pod (not on CYLTabBarController), so it does not
-//       import CYLUtils; CYLTabBarController's `CYLUtilsMacros.h` imports this file for the shared ones.
-//  [CN] CYLAnimatedItem pod 自己的宏。它不依赖任何其他 pod（不依赖 CYLTabBarController），因此不导入 CYLUtils；CYLTabBarController 的
-//       `CYLUtilsMacros.h` 导入本文件以获得共用的宏。
+//  [EN] The CYLAnimatedItem pod's own macros. It depends on the bottom pod CYLUtils only (never on CYLTabBarController) and
+//       imports its `CYLUtilsMacros.h` for the shared macros.
+//  [CN] CYLAnimatedItem pod 自己的宏。它只依赖最底层的 CYLUtils pod（从不依赖 CYLTabBarController），并导入其 `CYLUtilsMacros.h` 以获得共用的宏。
 //
 
+
+// CYL-SWIFT-MIGRATION: objc-required — [EN] C macros (the engine switches `CYL_*_AVAILABLE`, `@try` wrappers) and the prototype of the C function `CYLAnimatedItemResourceBundle()`, now defined in Swift (Swift/CYLAnimatedItemResources.swift): Swift cannot export macros or C prototypes. [CN] C 宏（引擎开关 `CYL_*_AVAILABLE`、`@try` 包装）与 C 函数 `CYLAnimatedItemResourceBundle()` 的原型（定义已改为 Swift）：Swift 无法导出宏或 C 原型。
 #ifndef CYLAnimatedItemMacros_h
 #define CYLAnimatedItemMacros_h
 
@@ -109,33 +110,36 @@
 #endif
 
 /*!
- * [EN] Runs `Stuff` without the performSelector-leaks warning and logs an exception instead of crashing. CYLTabBarController
- *      uses this definition too (`CYLUtilsMacros.h` defines it only when the component is missing), so there is one
- *      definition and no "ambiguous expansion of macro" warning across the two modules.
- * [CN] 执行 `Stuff`，屏蔽 performSelector 泄漏警告，并在发生异常时记录日志而不是崩溃。CYLTabBarController 也使用这个定义
- *      （`CYLUtilsMacros.h` 只在缺少组件时定义），因此只有一个定义，两个 module 之间不会出现 "ambiguous expansion of macro" 警告。
+ * [EN] `CYL_SUPPRESS_ARC_PERFORM_SELECTOR_LEAKS` has one definition, in the bottom pod's `CYLUtilsMacros.h`, imported here (D7).
+ * [CN] `CYL_SUPPRESS_ARC_PERFORM_SELECTOR_LEAKS` 只有一个定义，位于最底层 pod 的 `CYLUtilsMacros.h`，在此导入（D7）。
  */
-#ifndef CYL_SUPPRESS_ARC_PERFORM_SELECTOR_LEAKS
-#define CYL_SUPPRESS_ARC_PERFORM_SELECTOR_LEAKS(Stuff) \
-do { \
-_Pragma("clang diagnostic push") \
-_Pragma("clang diagnostic ignored \"-Warc-performSelector-leaks\"") \
-@try { \
-Stuff; \
-} @catch (NSException *exception) { \
-NSLog(@"🔴 %@ (line %@): %@", @(__PRETTY_FUNCTION__), @(__LINE__), exception.reason); \
-} \
-_Pragma("clang diagnostic pop") \
-} while (0);
+#if __has_include(<CYLUtilsKit/CYLUtilsMacros.h>)
+#import <CYLUtilsKit/CYLUtilsMacros.h>
+#elif __has_include(<CYLUtils/CYLUtilsMacros.h>)
+#import <CYLUtils/CYLUtilsMacros.h>
+#elif __has_include("CYLUtilsMacros.h")
+#import "CYLUtilsMacros.h"
+#else
+#import "../CYLUtils/CYLUtilsMacros.h"
 #endif
 
 NS_ASSUME_NONNULL_BEGIN
+
+/*
+ * [EN] Swift exports this function as `noexcept` in C++ (`SWIFT_NOEXCEPT` in CYLAnimatedItem-Swift.h): the prototype must match, or an Objective-C++ file (React Native's .mm) fails with "exception specification in declaration does not match previous declaration".
+ * [CN] Swift 在 C++ 中把此函数导出为 `noexcept`（CYLAnimatedItem-Swift.h 的 `SWIFT_NOEXCEPT`）：原型必须一致，否则 Objective-C++ 文件（React Native 的 .mm）报 "exception specification in declaration does not match previous declaration"。
+ */
+#if defined(__cplusplus) && __cplusplus >= 201103L
+#define CYL_ANIMATEDITEM_NOEXCEPT noexcept
+#else
+#define CYL_ANIMATEDITEM_NOEXCEPT
+#endif
 
 /*!
  * [EN] The component's resource bundle, `CYLAnimatedItem.bundle` (the placeholder, its LICENSE and POLICY.md), or nil.
  * [CN] 组件的资源包 `CYLAnimatedItem.bundle`（占位图及其 LICENSE 与 POLICY.md），找不到时为 nil。
  */
-FOUNDATION_EXPORT NSBundle *_Nullable CYLAnimatedItemResourceBundle(void);
+FOUNDATION_EXPORT NSBundle *_Nullable CYLAnimatedItemResourceBundle(void) CYL_ANIMATEDITEM_NOEXCEPT;
 
 NS_ASSUME_NONNULL_END
 

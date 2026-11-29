@@ -7,6 +7,12 @@
 
 import Foundation
 
+#if canImport(CYLUtilsKit)
+import CYLUtilsKit
+#endif
+#if canImport(CYLBadge)
+import CYLBadge
+#endif
 /**
  * [EN] The shared helpers of the configuration parsers: errors, nesting checks, text decoding, scalars, quoted strings,
  *      dotted paths and JSON5. Translated from Objective-C (docs/Swift-Migration.md) with the same rules: text is read as
@@ -22,12 +28,12 @@ enum CYLConfigurationText {
      * [EN] `CYLTabBarConfigurationMaximumDepth` as an `Int`, for the depth checks.
      * [CN] 以 `Int` 表示的 `CYLTabBarConfigurationMaximumDepth`，用于嵌套检查。
      */
-    static let maximumDepth = Int(CYLTabBarConfigurationMaximumDepth)
+    static let maximumDepth = Int(cylTabBarConfigurationMaximumDepth)
 
     // MARK: - Errors
 
     static func error(_ code: CYLTabBarConfigurationErrorCode, _ description: String) -> NSError {
-        NSError(domain: CYLTabBarConfigurationErrorDomain, code: code.rawValue,
+        NSError(domain: cylTabBarConfigurationErrorDomain, code: code.rawValue,
                 userInfo: [NSLocalizedDescriptionKey: description])
     }
 

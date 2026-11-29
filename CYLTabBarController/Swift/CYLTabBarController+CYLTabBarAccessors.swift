@@ -7,6 +7,12 @@
 
 import UIKit
 
+#if canImport(CYLUtilsKit)
+import CYLUtilsKit
+#endif
+#if canImport(CYLBadge)
+import CYLBadge
+#endif
 /// [EN] The system tab bar height, the default of `tabBarHeight`. [CN] 系统 TabBar 的高度，`tabBarHeight` 的默认值。
 private let cylDefaultTabBarHeight: CGFloat = 49
 
@@ -103,7 +109,7 @@ extension CYLTabBarController {
             return
         }
         cyl_context = context
-        cyl_tabBar?.cyl_setValue(cyl_context, forKey: "context")
+        cyl_tabBar?.cylSetValue(cyl_context, forKey: "context")
     }
 
     /// [EN] The `tabBarHeight` getter: the system height until one is set. [CN] `tabBarHeight` 的 getter：未设置时为系统高度。

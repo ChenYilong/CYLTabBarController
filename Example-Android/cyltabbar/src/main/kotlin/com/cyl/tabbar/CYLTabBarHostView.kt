@@ -22,6 +22,7 @@ import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentActivity
 import org.json.JSONArray
 import org.json.JSONObject
+import com.chenyilong.cyldeallocblockexecutor.LifecycleCenter
 import java.net.URI
 import java.util.concurrent.Executors
 
@@ -74,13 +75,106 @@ open class CYLTabBarHostView @JvmOverloads constructor(context: Context, attrs: 
         }
 
     /**
+     * [EN] The URL of a tab bar manifest to download (docs/Configuration-Manifest.md); setting it downloads the manifest and
+     *      applies its configuration under the app's own configuration, which wins. [CN] 要下载的 TabBar 配置清单的 URL
+     *      （docs/Configuration-Manifest.md）；设置后下载清单，并把它的配置放在 App 自己的配置之下，App 的配置优先。
+     */
+    var manifestURL: String? = null
+        set(value) {
+            field = value
+            loadManifest()
+        }
+
+    /**
+     * [EN] The route of the manifest shipped with the app, used when the download fails (else the manifest's own
+     *      `fallback.embeddedRoute`). [CN] 随 App 发布的清单的路由，下载失败时使用（否则使用清单自身的
+     *      `fallback.embeddedRoute`）。
+     */
+    var embeddedManifestRoute: String? = null
+
+    /**
+     * [EN] The source of the manifest that was applied: "remote", "cache" or "embedded". [CN] 已应用的清单的来源：
+     *      "remote"、"cache" 或 "embedded"。
+     */
+    var didApplyManifest: ((String) -> Unit)? = null
+
+    /**
+     * [EN] The message of the failure that made the loader fall back to another source. [CN] 导致加载器回退到其他来源的失败原因。
+     */
+    var didFailManifest: ((String) -> Unit)? = null
+
+    /**
+     * [EN] Every animation (`cyl.animation.*`) and badge (`cyl.badge.*`) moment of any view, with the event name and the
+     *      posted info as a JSON object string. Set by the React Native and Flutter wrappers; observers on the core
+     *      library ([com.chenyilong.cyldeallocblockexecutor.LifecycleCenter]) are the way for native code.
+     * [CN] 任意视图的所有动画（`cyl.animation.*`）与角标（`cyl.badge.*`）时机，参数为事件名与以 JSON 对象字符串表示的附带信息。
+     *      由 React Native 与 Flutter 包装层设置；原生代码请直接使用核心库的 LifecycleCenter 观察者。
+     */
+    var didPostLifecycleEvent: ((name: String, userInfoJSON: String) -> Unit)? = null
+        set(value) {
+            field = value
+            relayLifecycleEvents()
+        }
+
+    /** [EN] (Re)subscribes the relay: only while a listener is set and the view is attached. [CN] （重新）订阅：仅在设置了监听且视图已附加时。 */
+    private fun relayLifecycleEvents() {
+        lifecycleRelayNames.forEach { LifecycleCenter.cancelCallback(key = lifecycleRelayKey + it) }
+        if (didPostLifecycleEvent == null || !isAttachedToWindow) return
+        lifecycleRelayNames.forEach { name ->
+            LifecycleCenter.addCustomCallback<Any>(name, key = lifecycleRelayKey + name) { _, _, info ->
+                val json = JSONObject()
+                info.userInfo?.forEach { (k, v) -> json.put(k, v?.toString()) }
+                didPostLifecycleEvent?.invoke(name, json.toString())
+            }
+        }
+    }
+
+    private val lifecycleRelayKey = "cyl.hostview.relay.${System.identityHashCode(this)}."
+    private val lifecycleRelayNames = listOf(
+        "cyl.animation.didStart", "cyl.animation.didPause", "cyl.animation.didResume", "cyl.animation.didStop",
+        "cyl.badge.didShow", "cyl.badge.didClear", "cyl.badge.didBecomeReady",
+        "cyl.badge.animationDidStart", "cyl.badge.animationDidStop",
+    )
+
+    /**
      * [EN] Builds the controller again from `configuration` (images first). [CN] 由 `configuration` 重新创建控制器（先加载图片）。
      */
     private fun reloadConfiguration() {
         generation++
         pendingConfiguration = null
-        val current = configuration
+        val current = effectiveConfiguration()
         if (current == null) removeController() else loadImages(current, generation)
+    }
+
+    /**
+     * [EN] The manifest's configuration first, the app's own configuration over it, as the `CYLTabBarControllerManifestRoute`
+     *      key does. [CN] 先取清单的配置，再由 App 自己的配置覆盖，与 `CYLTabBarControllerManifestRoute` 键相同。
+     */
+    private fun effectiveConfiguration(): Map<String, Any?>? {
+        val own = configuration ?: return manifestConfiguration
+        val manifest = manifestConfiguration ?: return own
+        return manifest + own
+    }
+
+    /**
+     * [EN] Downloads the manifest at [manifestURL] and applies its configuration; a failure falls back to the cached or the
+     *      embedded manifest, as `CYLTabBarManifestLoader` does. [CN] 下载 [manifestURL] 处的清单并应用它的配置；失败时按
+     *      `CYLTabBarManifestLoader` 的规则回退到缓存或内置清单。
+     */
+    private fun loadManifest() {
+        val url = manifestURL
+        if (url.isNullOrEmpty()) return
+        val loader = CYLTabBarManifestLoader(context)
+        loader.embeddedManifestRoute = embeddedManifestRoute
+        loader.loadManifestWithURL(url) { manifest, source, error ->
+            if (error != null) didFailManifest?.invoke(error.message.orEmpty())
+            val applied = manifest?.configuration()
+            if (applied != null) {
+                manifestConfiguration = applied
+                reloadConfiguration()
+            }
+            if (source != CYLTabBarManifest.CYLTabBarManifestSource.None) didApplyManifest?.invoke(source.name.lowercase())
+        }
     }
 
     /**
@@ -239,6 +333,19 @@ open class CYLTabBarHostView @JvmOverloads constructor(context: Context, attrs: 
     fun playAllAnimations() {
         tabBarController?.cyl_playAllTabBarItemAnimations()
     }
+
+    /**
+     * [EN] True pauses every playing tab icon animation, false resumes them (`cyl.animation.didPause` / `didResume`). A React
+     *      Native or Flutter list sets it from its own scroll events, as those do not reach the native registry.
+     * [CN] 为 true 时暂停所有正在播放的 Tab 图标动画，为 false 时恢复（`cyl.animation.didPause` / `didResume`）。React Native 或 Flutter 的列表据自己的滚动事件设置它，因为这些事件到不了原生注册表。
+     */
+    var animationsPaused: Boolean = false
+        set(value) {
+            if (field == value) return
+            field = value
+            if (value) com.cyl.animateditem.CYLAnimatedItemView.pauseAllAnimations()
+            else com.cyl.animateditem.CYLAnimatedItemView.resumeAllAnimations()
+        }
     /**
      * [EN] The login state the tab bar uses, reported once it is built: until the app sets [loggedIn], the state the library
      *      cached (`cyl_loggedIn`, kept across launches), so the app can start from it.
@@ -342,6 +449,12 @@ open class CYLTabBarHostView @JvmOverloads constructor(context: Context, attrs: 
 
     private var generation = 0
     private var pendingConfiguration: Map<String, Any?>? = null
+
+    /**
+     * [EN] The configuration of the manifest that was downloaded, under the app's own configuration. [CN] 已下载清单的配置，
+     *      位于 App 自己的配置之下。
+     */
+    private var manifestConfiguration: Map<String, Any?>? = null
     private val mainHandler = Handler(Looper.getMainLooper())
 
     init {
@@ -439,6 +552,7 @@ open class CYLTabBarHostView @JvmOverloads constructor(context: Context, attrs: 
 
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()
+        relayLifecycleEvents()
         buildIfReady()
     }
 
@@ -449,8 +563,9 @@ open class CYLTabBarHostView @JvmOverloads constructor(context: Context, attrs: 
 
     override fun onDetachedFromWindow() {
         super.onDetachedFromWindow()
+        lifecycleRelayNames.forEach { LifecycleCenter.cancelCallback(key = lifecycleRelayKey + it) }
         // [EN] Rebuilt when attached again: the fragments cannot outlive the view tree. [CN] 再次附加时重新创建：Fragment 不能比视图树存活更久。
-        if (tabBarController != null && configuration != null) {
+        if (tabBarController != null && effectiveConfiguration() != null) {
             // [EN] Loading the same configuration again builds the controller on the next attach.
             // [CN] 再次加载同一配置，在下次附加时重新创建控制器。
             removeController()
@@ -606,29 +721,15 @@ open class CYLTabBarHostView @JvmOverloads constructor(context: Context, attrs: 
      */
     private fun showBadge(target: View, style: Map<String, Any?>, fallback: CYLEnums.CYLBadgeAnimationType) {
         val text = when (val value = style[BADGE_VALUE]) { is String -> value; is Number -> value.toString(); else -> "" }
-        when (val color = style[BADGE_COLOR]) {
-            is Int -> target.cyl_badgeBackgroundColor = color
-            is String -> CYLTabBarConfiguration.colorValue(color)?.let { target.cyl_badgeBackgroundColor = it }
-        }
-        (style[BADGE_RADIUS] as? Number)?.let { target.cyl_badgeRadius = it.toFloat() }
-        (style[BADGE_CENTER_OFFSET] as? List<*>)?.takeIf { it.size == 2 }?.let { offset ->
-            val x = (offset[0] as? Number)?.toFloat(); val y = (offset[1] as? Number)?.toFloat()
-            if (x != null && y != null) target.cyl_badgeCenterOffset = CYLOffset(x, y)
-        }
-        val animation = badgeAnimation(style[BADGE_ANIMATION]) ?: fallback
+        // [EN] The one parser of `:cylbadge` (S7): colors, radius, offset, font, border and the rest. [CN] `:cylbadge` 唯一的解析函数（S7）：颜色、半径、偏移、字体、边框等。
+        target.cylApplyBadgeAttributes(style)
+        val animation = if (style[BADGE_ANIMATION] != null) CYLBadgeAttributeKey.animationType(style) else fallback
         when (text) {
-            "" -> target.cyl_clearBadge()
+            "" -> target.cylClearBadge()
             // [EN] A dot animates only with an animation of its own, as on iOS. [CN] 红点仅在自身指定动画时播放，与 iOS 相同。
-            "dot" -> if (style[BADGE_ANIMATION] == null) target.cyl_showBadge() else target.cyl_showBadgeValue("", animation)
-            else -> target.cyl_showBadgeValue(text, animation)
+            "dot" -> if (style[BADGE_ANIMATION] == null) target.cylShowBadge() else target.cylShowBadgeValue("", animation)
+            else -> target.cylShowBadgeValue(text, animation)
         }
-    }
-
-    private fun badgeAnimation(value: Any?): CYLEnums.CYLBadgeAnimationType? = when (value) {
-        is CYLEnums.CYLBadgeAnimationType -> value
-        is Number -> CYLEnums.CYLBadgeAnimationType.entries.firstOrNull { it.rawValue == value.toInt() }
-        is String -> CYLEnums.CYLBadgeAnimationType.entries.firstOrNull { it.name.equals(value, ignoreCase = true) }
-        else -> null
     }
 
     /**

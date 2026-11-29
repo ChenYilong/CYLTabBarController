@@ -1,6 +1,6 @@
 /**
  * [EN] The countdown of cyl-animated-item (`itemStyle` 'countdown'), the mini program counterpart of iOS
- *      `CYLAnimatedItemView.style = .countdown` and Android `CYLAnimatedItemView.style = COUNTDOWN`: the "Get code" button of
+ *      `CYLAnimatedItemView.itemStyle = .countdown` and Android `CYLAnimatedItemView.itemStyle = CYLAnimatedItemStyle.Countdown`: the "Get code" button of
  *      an SMS login. A state machine without any wx API (the clock and the storage are given), tested in Node
  *      (test/cyl_animated_item_countdown.test.js). The same rules as on the other platforms:
  *      - the end is a time, not a counter: the seconds spent in the background count, because the time left is read from the
@@ -10,8 +10,8 @@
  *        the state is `finished` and a new countdown can start;
  *      - with a cache key the running countdown is kept in the storage, so a new item with the same key takes it up again
  *        after the mini program was ended in the background (no start callback).
- * [CN] cyl-animated-item 的倒计时（`itemStyle` 为 'countdown'），对应 iOS 的 `CYLAnimatedItemView.style = .countdown` 与 Android 的
- *      `CYLAnimatedItemView.style = COUNTDOWN`：短信登录的「获取验证码」按钮。不使用任何 wx API 的状态机（时钟与存储由外部传入），在 Node 中测试
+ * [CN] cyl-animated-item 的倒计时（`itemStyle` 为 'countdown'），对应 iOS 的 `CYLAnimatedItemView.itemStyle = .countdown` 与 Android 的
+ *      `CYLAnimatedItemView.itemStyle = CYLAnimatedItemStyle.Countdown`：短信登录的「获取验证码」按钮。不使用任何 wx API 的状态机（时钟与存储由外部传入），在 Node 中测试
  *      （test/cyl_animated_item_countdown.test.js）。规则与其他平台相同：
  *      - 结束是一个时间点，而不是计数器：后台度过的秒数计入，因为每次 tick 与小程序再次显示时都从本地时钟读取剩余时间（修复 SMSCodeButton 的 issue #1）；
  *      - 记录开始时间、结束时间与最长时长；本地时钟超过结束时间，或被调回到开始之前（剩余时间超过最长时长，允许 1 秒误差）时关闭倒计时：
@@ -83,9 +83,9 @@ class CYLAnimatedItemCountdown {
   setCacheKey(key) {
     const next = key ? String(key) : ''
     if (next === this.cacheKey) return
-    if (this.cacheKey) this.cyl_remove()
+    if (this.cacheKey) this.cylRemove()
     this.cacheKey = next
-    if (this.state === 'running') this.cyl_save()
+    if (this.state === 'running') this.cylSave()
     else this.restore()
   }
 
@@ -97,7 +97,7 @@ class CYLAnimatedItemCountdown {
       return
     }
     const start = this.now()
-    this.cyl_begin(start, start + duration, duration, true)
+    this.cylBegin(start, start + duration, duration, true)
   }
 
   /** [EN] Stops and goes idle, with no finish callback. [CN] 停止并回到待机，不触发结束回调。 */
@@ -105,7 +105,7 @@ class CYLAnimatedItemCountdown {
     this.state = 'idle'
     this.start_ = 0
     this.end = 0
-    this.cyl_remove()
+    this.cylRemove()
     this.onChange()
   }
 
@@ -119,7 +119,7 @@ class CYLAnimatedItemCountdown {
     const now = this.now()
     const left = this.end - now
     if (Number.isNaN(left) || left <= 0 || now - this.start_ < -CYL_COUNTDOWN_TOLERANCE || left > this.duration + CYL_COUNTDOWN_TOLERANCE) {
-      this.cyl_finish()
+      this.cylFinish()
       return
     }
     const seconds = Math.min(Math.ceil(left / 1000), Math.ceil(this.duration / 1000))
@@ -142,40 +142,40 @@ class CYLAnimatedItemCountdown {
     const valid = [start, end, duration].every((n) => Number.isFinite(n)) && duration > 0 && end - now > 0 &&
       now - start >= -CYL_COUNTDOWN_TOLERANCE && end - now <= duration + CYL_COUNTDOWN_TOLERANCE
     if (!valid) {
-      this.cyl_remove()
+      this.cylRemove()
       return
     }
-    this.cyl_begin(start, end, duration, false)
+    this.cylBegin(start, end, duration, false)
   }
 
-  cyl_begin(start, end, duration, announcesStart) {
+  cylBegin(start, end, duration, announcesStart) {
     this.start_ = start
     this.end = end
     this.duration = duration
     this.state = 'running'
     this.shownSeconds = -1
-    this.cyl_save()
+    this.cylSave()
     this.onChange()
     if (announcesStart) this.onStart()
     this.refresh()
   }
 
-  cyl_finish() {
+  cylFinish() {
     this.state = 'finished'
     this.start_ = 0
     this.end = 0
-    this.cyl_remove()
+    this.cylRemove()
     this.onChange()
     this.onFinish()
   }
 
-  cyl_save() {
+  cylSave() {
     if (this.cacheKey && this.storage) {
       this.storage.set(cylCountdownCacheName(this.cacheKey), { start: this.start_, end: this.end, duration: this.duration })
     }
   }
 
-  cyl_remove() {
+  cylRemove() {
     if (this.cacheKey && this.storage) this.storage.remove(cylCountdownCacheName(this.cacheKey))
   }
 }

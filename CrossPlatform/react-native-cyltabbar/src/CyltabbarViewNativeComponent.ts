@@ -32,6 +32,19 @@ type TabBarLayoutEvent = Readonly<{
   height: CodegenTypes.Double;
 }>;
 
+type ManifestApplyEvent = Readonly<{
+  source: string;
+}>;
+
+type ManifestFailEvent = Readonly<{
+  message: string;
+}>;
+
+type LifecycleMomentEvent = Readonly<{
+  name: string;
+  userInfo: string;
+}>;
+
 export interface NativeProps extends ViewProps {
   /**
    * The configuration of CYLTabBarController, as JSON (docs/Configuration-File.md).
@@ -94,9 +107,31 @@ export interface NativeProps extends ViewProps {
    */
   playAllRequest?: CodegenTypes.WithDefault<CodegenTypes.Int32, 0>;
   /**
+   * True pauses every playing tab icon animation, false resumes them. Set it from the `onScrollBeginDrag` and
+   * `onMomentumScrollEnd` of your list (`useLifecycle` gives `scrollHandlers`).
+   */
+  animationsPaused?: CodegenTypes.WithDefault<boolean, false>;
+  /**
    * The title offset of every tab, [horizontal, vertical], set at runtime; empty keeps the configuration's.
    */
   titlePositionAdjustment?: ReadonlyArray<CodegenTypes.Double>;
+  /**
+   * The URL of a tab bar manifest to download (docs/Configuration-Manifest.md); its configuration is applied under the
+   * configuration above, and the other props and `configuration` win over it.
+   */
+  manifestURL?: string;
+  /**
+   * The manifest was applied; the source is "remote", "cache" or "embedded".
+   */
+  onManifestApply?: CodegenTypes.DirectEventHandler<ManifestApplyEvent>;
+  /**
+   * The manifest could not be downloaded; the message says why, and another source was used if there was one.
+   */
+  onManifestFail?: CodegenTypes.DirectEventHandler<ManifestFailEvent>;
+  /**
+   * An animation (`cyl.animation.*`) or badge (`cyl.badge.*`) moment of any view; `userInfo` is a JSON object string.
+   */
+  onLifecycleEvent?: CodegenTypes.DirectEventHandler<LifecycleMomentEvent>;
   onTabLongPress?: CodegenTypes.DirectEventHandler<TabLongPressEvent>;
   /**
    * A tab that needs login was tapped while logged out; it is not selected.

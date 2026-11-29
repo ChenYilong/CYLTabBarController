@@ -8,6 +8,9 @@
 
 import UIKit
 
+#if canImport(CYLUtilsKit)
+import CYLUtilsKit
+#endif
 /**
  * [EN] Badges on a bar button item (`UIBarButtonItem (CYLBadgeExtention)`). The item is not a view: the badge goes on the
  *      image or title inside its button. Translated from Objective-C (docs/Swift-Migration.md, step 24); every selector is
@@ -72,7 +75,7 @@ enum CYLBarButtonItemBadgeSupport {
         if value.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
             return nil
         }
-        return .string(value == "new" || value == "NEW" ? CYLLocalizedString(value) : value)
+        return .string(value == "new" || value == "NEW" ? cylLocalizedString(value) : value)
     }
 
     /**
@@ -108,7 +111,7 @@ enum CYLBarButtonItemBadgeSupport {
             return
         }
         DispatchQueue.main.async { [weak item] in
-            let itemView = item?.cyl_view()
+            let itemView = item?.cylView()
             // [EN] The bar that holds the item; its badge may be outside the item's own view.
             // [CN] item 所在的 bar；系统角标可能不在 item 自身的视图中。
             var barView = itemView
@@ -121,9 +124,9 @@ enum CYLBarButtonItemBadgeSupport {
                     ?? barView.flatMap({ systemBadgeView(in: $0, itemFrameInWindow: itemFrameInWindow) }) else {
                 return
             }
-            CYLBadgeAllAnimationKeys().forEach { badgeView.layer.removeAnimation(forKey: $0) }
+            cylBadgeAllAnimationKeys().forEach { badgeView.layer.removeAnimation(forKey: $0) }
             if let animation = cylBadgeAnimationForTypeEntryPoint(animationType, badgeView.bounds.size),
-               let key = CYLBadgeAnimationKeyForType(animationType) {
+               let key = cylBadgeAnimationKeyForType(animationType) {
                 badgeView.layer.add(animation, forKey: key)
             }
         }
@@ -161,7 +164,7 @@ extension UIBarButtonItem {
             cyl_showBadgeValue("", animationType: .none)
             return
         }
-        swizzling_willMoveToSuperview()
+        swizzlingWillMoveToSuperview()
         DispatchQueue.main.asyncAfter(deadline: .now() + (cyl_isReady() ? 0 : 0.5)) { [self] in
             cyl_actualBadgeView?.cyl_showBadge()
         }
@@ -188,7 +191,7 @@ extension UIBarButtonItem {
             }
             return
         }
-        swizzling_willMoveToSuperview()
+        swizzlingWillMoveToSuperview()
         DispatchQueue.main.asyncAfter(deadline: .now() + (cyl_isReady() ? 0 : 0.5)) { [self] in
             cyl_actualBadgeView?.cyl_showBadgeValue(value, animationType: animationType)
         }
@@ -202,7 +205,7 @@ extension UIBarButtonItem {
      *      Objective-C enum). [CN] 自第 115 步起为 public（`CYLBadgeAnimationType` 为 Objective-C 枚举时声明在 UIBarButtonItem+CYLBadgeExtention.h 中）。
      */
     @objc(cyl_showBadgeValue:animationType:backgroundColor:)
-    public dynamic func cyl_showBadgeValue(_ value: String, animationType: CYLBadgeAnimationType, backgroundColor: UIColor?) {
+    public dynamic func cylShowBadgeValue(_ value: String, animationType: CYLBadgeAnimationType, backgroundColor: UIColor?) {
         if let backgroundColor {
             cyl_badgeBackgroundColor = backgroundColor
         }
@@ -258,7 +261,7 @@ extension UIBarButtonItem {
      * [CN] 用显示角标的视图执行 `block`：bar button 已布局时立即执行，否则与 `-cyl_showBadgeValue:animationType:` 一样延迟 0.5 秒，
      *      因此在 `-viewDidLoad` 中设置的样式不会丢失，并在角标显示之前生效。
      */
-    private func cyl_performWithBadgeSuperView(_ block: @escaping (UIView) -> Void) {
+    private func cylPerformWithBadgeSuperView(_ block: @escaping (UIView) -> Void) {
         if cyl_isReady() {
             if let view = cyl_actualBadgeView {
                 block(view)
@@ -281,12 +284,12 @@ extension UIBarButtonItem {
         // [EN] A custom view that is, or holds, an animated item (`CYLAnimatedItemView`): the badge goes on its icon.
         // [CN] 自定义视图是或包含动效 item（`CYLAnimatedItemView`）：角标放在其图标上。
         if let custom = customView,
-           let iconHost = custom.cyl_animatedItemBadgeHost() ?? custom.subviews.lazy.compactMap({ $0.cyl_animatedItemBadgeHost() }).first {
+           let iconHost = custom.cylAnimatedItemBadgeHost() ?? custom.subviews.lazy.compactMap({ $0.cylAnimatedItemBadgeHost() }).first {
             iconHost.clipsToBounds = false
             iconHost.layoutIfNeeded()
             return iconHost
         }
-        let contentView = cyl_view()?.cyl_findBarButtonContentView()
+        let contentView = cylView()?.cylFindBarButtonContentView()
         var actualBadgeSuperView: UIView? = contentView
         if let button = contentView as? UIButton {
             if let imageView = button.imageView, imageView.frame.size.width > 10 {
@@ -340,7 +343,7 @@ extension UIBarButtonItem {
     @objc(cyl_badge)
     public dynamic var cyl_badge: (UIView & CYLBadgeTextDisplaying)? {
         @objc(cyl_badge) get { cyl_actualBadgeView?.cyl_badge }
-        @objc(cyl_setBadge:) set { cyl_performWithBadgeSuperView { $0.cyl_badge = newValue } }
+        @objc(cyl_setBadge:) set { cylPerformWithBadgeSuperView { $0.cyl_badge = newValue } }
     }
 
     // [EN] The font and colors are remembered on the item too, for the system badge (iOS 26+) and before the bar button is
@@ -354,7 +357,7 @@ extension UIBarButtonItem {
         }
         @objc(cyl_setBadgeFont:) set {
             objc_setAssociatedObject(self, CYLBarButtonItemBadgeSupport.font, newValue, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
-            cyl_performWithBadgeSuperView { $0.cyl_badgeFont = newValue }
+            cylPerformWithBadgeSuperView { $0.cyl_badgeFont = newValue }
         }
     }
 
@@ -366,7 +369,7 @@ extension UIBarButtonItem {
         }
         @objc(cyl_setBadgeBackgroundColor:) set {
             objc_setAssociatedObject(self, CYLBarButtonItemBadgeSupport.backgroundColor, newValue, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
-            cyl_performWithBadgeSuperView { $0.cyl_badgeBackgroundColor = newValue }
+            cylPerformWithBadgeSuperView { $0.cyl_badgeBackgroundColor = newValue }
         }
     }
 
@@ -378,7 +381,7 @@ extension UIBarButtonItem {
         }
         @objc(cyl_setBadgeTextColor:) set {
             objc_setAssociatedObject(self, CYLBarButtonItemBadgeSupport.textColor, newValue, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
-            cyl_performWithBadgeSuperView { $0.cyl_badgeTextColor = newValue }
+            cylPerformWithBadgeSuperView { $0.cyl_badgeTextColor = newValue }
         }
     }
 
@@ -395,7 +398,7 @@ extension UIBarButtonItem {
         @objc(cyl_setBadgeAnimationType:) set {
             objc_setAssociatedObject(self, CYLBarButtonItemBadgeSupport.animationType, NSNumber(value: newValue.rawValue),
                                      .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
-            cyl_performWithBadgeSuperView { $0.cyl_badgeAnimationType = newValue }
+            cylPerformWithBadgeSuperView { $0.cyl_badgeAnimationType = newValue }
         }
     }
 
@@ -410,7 +413,7 @@ extension UIBarButtonItem {
     @objc(cyl_badgeFrame)
     public dynamic var cyl_badgeFrame: CGRect {
         @objc(cyl_badgeFrame) get { cyl_actualBadgeView?.cyl_badgeFrame ?? .zero }
-        @objc(cyl_setBadgeFrame:) set { cyl_performWithBadgeSuperView { $0.cyl_badgeFrame = newValue } }
+        @objc(cyl_setBadgeFrame:) set { cylPerformWithBadgeSuperView { $0.cyl_badgeFrame = newValue } }
     }
 
     @objc(cyl_badgeFrameValue)
@@ -422,7 +425,7 @@ extension UIBarButtonItem {
     @objc(cyl_badgeCenterOffset)
     public dynamic var cyl_badgeCenterOffset: CGPoint {
         @objc(cyl_badgeCenterOffset) get { cyl_actualBadgeView?.cyl_badgeCenterOffset ?? .zero }
-        @objc(cyl_setBadgeCenterOffset:) set { cyl_performWithBadgeSuperView { $0.cyl_badgeCenterOffset = newValue } }
+        @objc(cyl_setBadgeCenterOffset:) set { cylPerformWithBadgeSuperView { $0.cyl_badgeCenterOffset = newValue } }
     }
 
     @objc(cyl_badgeCenterOffsetValue)
@@ -434,7 +437,7 @@ extension UIBarButtonItem {
     @objc(cyl_badgeMaximumBadgeNumber)
     public dynamic var cyl_badgeMaximumBadgeNumber: Int {
         @objc(cyl_badgeMaximumBadgeNumber) get { cyl_actualBadgeView?.cyl_badgeMaximumBadgeNumber ?? 0 }
-        @objc(cyl_setBadgeMaximumBadgeNumber:) set { cyl_performWithBadgeSuperView { $0.cyl_badgeMaximumBadgeNumber = newValue } }
+        @objc(cyl_setBadgeMaximumBadgeNumber:) set { cylPerformWithBadgeSuperView { $0.cyl_badgeMaximumBadgeNumber = newValue } }
     }
 
     @objc(cyl_badgeMaximumBadgeNumberValue)
@@ -446,7 +449,7 @@ extension UIBarButtonItem {
     @objc(cyl_badgeMargin)
     public dynamic var cyl_badgeMargin: CGFloat {
         @objc(cyl_badgeMargin) get { cyl_actualBadgeView?.cyl_badgeMargin ?? 0 }
-        @objc(cyl_setBadgeMargin:) set { cyl_performWithBadgeSuperView { $0.cyl_badgeMargin = newValue } }
+        @objc(cyl_setBadgeMargin:) set { cylPerformWithBadgeSuperView { $0.cyl_badgeMargin = newValue } }
     }
 
     @objc(cyl_badgeMarginValue)
@@ -458,7 +461,7 @@ extension UIBarButtonItem {
     @objc(cyl_badgeRadius)
     public dynamic var cyl_badgeRadius: CGFloat {
         @objc(cyl_badgeRadius) get { cyl_actualBadgeView?.cyl_badgeRadius ?? 0 }
-        @objc(cyl_setBadgeRadius:) set { cyl_performWithBadgeSuperView { $0.cyl_badgeRadius = newValue } }
+        @objc(cyl_setBadgeRadius:) set { cylPerformWithBadgeSuperView { $0.cyl_badgeRadius = newValue } }
     }
 
     @objc(cyl_badgeRadiusValue)
@@ -470,7 +473,7 @@ extension UIBarButtonItem {
     @objc(cyl_badgeCornerRadius)
     public dynamic var cyl_badgeCornerRadius: CGFloat {
         @objc(cyl_badgeCornerRadius) get { cyl_actualBadgeView?.cyl_badgeCornerRadius ?? 0 }
-        @objc(cyl_setBadgeCornerRadius:) set { cyl_performWithBadgeSuperView { $0.cyl_badgeCornerRadius = newValue } }
+        @objc(cyl_setBadgeCornerRadius:) set { cylPerformWithBadgeSuperView { $0.cyl_badgeCornerRadius = newValue } }
     }
 
     @objc(cyl_badgeCornerRadiusValue)
@@ -488,7 +491,7 @@ extension UIBarButtonItem {
      *      与 `UIView` 的方法交换会影响所有视图。
      */
     @objc(swizzling_willMoveToSuperview)
-    dynamic func swizzling_willMoveToSuperview() {
+    dynamic func swizzlingWillMoveToSuperview() {
         _ = CYLBarButtonItemBadgeSupport.willMoveToSuperviewSwizzle
     }
 }

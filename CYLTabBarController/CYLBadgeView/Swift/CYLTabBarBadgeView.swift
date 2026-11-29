@@ -7,6 +7,9 @@
 
 import UIKit
 
+#if canImport(CYLUtilsKit)
+import CYLUtilsKit
+#endif
 /**
  * [EN] What a badge's text view offers (a `UILabel` or a `CYLTabBarBadgeView`). Translated from Objective-C
  *      (docs/Swift-Migration.md).
@@ -70,7 +73,7 @@ open class CYLTabBarBadgeView: UIView, CYLBadgeTextDisplaying {
         badgeLabel.textColor = .white
         addSubview(badgeLabel)
         bringSubviewToFront(badgeLabel)
-        badgeLabel.layer.zPosition = .cyl_topZPosition
+        badgeLabel.layer.zPosition = .cylTopZPosition
     }
 
     @available(*, unavailable)

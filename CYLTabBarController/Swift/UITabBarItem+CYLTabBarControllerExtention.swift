@@ -6,6 +6,13 @@
 //
 
 import UIKit
+#if canImport(CYLUtilsKit)
+import CYLUtilsKit
+#endif
+#if canImport(CYLBadge)
+import CYLBadge
+#endif
+internal import CYLDeallocBlockExecutor
 
 /**
  * [EN] The tab button of an item, its animation file and size, its image position and its double tap and layout blocks.
@@ -87,8 +94,8 @@ extension UITabBarItem {
      * [CN] TabBarItem 的 Tab 按钮中的图片视图。
      */
     @objc(cyl_imageView)
-    public func cyl_imageView() -> UIImageView? {
-        cyl_view()?.cyl_tabImageView()
+    public func cylImageView() -> UIImageView? {
+        cylView()?.cylTabImageView()
     }
 
     /**
@@ -96,8 +103,8 @@ extension UITabBarItem {
      * [CN] 与 `cyl_imageView()` 相同。
      */
     @objc(cyl_imageViewInTabBarButton)
-    public func cyl_imageViewInTabBarButton() -> UIImageView? {
-        cyl_view()?.cyl_tabImageView()
+    public func cylImageViewInTabBarButton() -> UIImageView? {
+        cylView()?.cylTabImageView()
     }
 
     // MARK: - Tab buttons
@@ -107,10 +114,10 @@ extension UITabBarItem {
      * [CN] 液态玻璃下，TabBarItem 在 platter 选中层中的按钮；否则为 nil。
      */
     @objc public var cyl_selectedTabButton: UIControl? {
-        guard CYLConstants.isLiquidGlassActive(), let view = cyl_view(),
+        guard CYLConstants.isLiquidGlassActive(), let view = cylView(),
               let index = view.superview?.subviews.firstIndex(of: view),
-              let platterView = cyl_tabBarController?.tabBar.cyl_platterView, platterView.cyl_isPlatterView(),
-              let selectedContentView = platterView.subviews.first, selectedContentView.cyl_isPlatterSelectedContentView(),
+              let platterView = cylTabBarController?.tabBar.cyl_platterView, platterView.cylIsPlatterView(),
+              let selectedContentView = platterView.subviews.first, selectedContentView.cylIsPlatterSelectedContentView(),
               index < selectedContentView.subviews.count else {
             return nil
         }
@@ -156,7 +163,28 @@ extension UITabBarItem {
         @objc(cyl_setViewDidLayoutSubviewsBlock:) set {
             objc_setAssociatedObject(self, UITabBarItem.layoutKey, newValue.map { unsafeBitCast($0, to: AnyObject.self) },
                                      .OBJC_ASSOCIATION_COPY_NONATOMIC)
+            cylRegisterLayoutBlock()
             cyl_tabButton?.superview?.setNeedsLayout()
+        }
+    }
+
+    private static let layoutCallbackKey = "cyl.core.itemLayoutBlock"
+
+    /// [EN] The block runs through CYLDeallocBlockExecutor: a keyed `.end` block of `viewDidLayoutSubviews`, dispatched by the
+    ///      tab bar after each layout (`cylRunItemLayoutBlocks`); it needs the item's tab button, as before. Replaced on a new
+    ///      block, removed on nil.
+    /// [CN] block 通过 CYLDeallocBlockExecutor 执行：`viewDidLayoutSubviews` 上带 key 的 `.end` block，由 TabBar 在每次布局后派发
+    ///      （`cylRunItemLayoutBlocks`）；与之前一样需要 item 的 Tab 按钮。设置新 block 时替换，设置为 nil 时移除。
+    private func cylRegisterLayoutBlock() {
+        cylSetManualLifecycleDispatch(true, for: [.viewDidLayoutSubviews], timings: [.end])
+        guard cyl_viewDidLayoutSubviewsBlock != nil else {
+            _ = cylCancelLifecycleCallback(key: Self.layoutCallbackKey)
+            return
+        }
+        cylAddLifecycleCallback(for: .viewDidLayoutSubviews, timing: .end, key: Self.layoutCallbackKey) { item, _, _ in
+            if let block = item.cyl_viewDidLayoutSubviewsBlock, let view = item.cyl_tabButton {
+                block(item, view)
+            }
         }
     }
 
@@ -177,7 +205,7 @@ extension UITabBarAppearance {
      * [CN] 依次以 stacked、inline 与 compact inline 三种 item 外观调用 `block`。
      */
     @objc(cyl_applyItemAppearanceWithBlock:)
-    public func cyl_applyItemAppearance(_ block: (UITabBarItemAppearance) -> Void) {
+    public func cylApplyItemAppearance(_ block: (UITabBarItemAppearance) -> Void) {
         block(stackedLayoutAppearance)
         block(inlineLayoutAppearance)
         block(compactInlineLayoutAppearance)

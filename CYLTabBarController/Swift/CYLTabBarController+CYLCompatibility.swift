@@ -7,6 +7,12 @@
 
 import UIKit
 
+#if canImport(CYLUtilsKit)
+import CYLUtilsKit
+#endif
+#if canImport(CYLBadge)
+import CYLBadge
+#endif
 /**
  * [EN] The deprecated Lottie names kept for compatibility (they forward to the neutral animation API) and `-rootWindow`,
  *      declared in `CYLTabBarController (CYLTabBarControllerDeprecated)` and `CYLTabBarController (CYLRootWindow)`. Internal
@@ -42,6 +48,6 @@ extension CYLTabBarController {
     //      非可选的返回值曾使 Objective-C 示例启动即崩溃（第 104 步引入，第 109 步修复）。
     @objc(rootWindow)
     open func rootWindow() -> UIWindow! {
-        CYLGetRootWindow()
+        cylGetRootWindow()
     }
 }

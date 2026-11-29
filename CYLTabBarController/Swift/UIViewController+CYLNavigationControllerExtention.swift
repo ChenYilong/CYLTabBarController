@@ -8,6 +8,12 @@
 
 import UIKit
 
+#if canImport(CYLUtilsKit)
+import CYLUtilsKit
+#endif
+#if canImport(CYLBadge)
+import CYLBadge
+#endif
 /**
  * [EN] `UIViewController (CYLNavigationControllerExtention)`: per page navigation settings (hidden navigation bar, hidden
  *      separator, disabled pop gesture, hidden outer navigation bars), applied by CYLBaseViewController /
@@ -45,10 +51,10 @@ enum CYLNavigationSettingKeys {
      */
     static let installAutomaticNavigationSetting: Void = {
         let pairs: [(Selector, Selector)] = [
-            (#selector(UIViewController.viewWillAppear(_:)), #selector(UIViewController.cyl_automaticNavigationViewWillAppear(_:))),
-            (#selector(UIViewController.viewDidAppear(_:)), #selector(UIViewController.cyl_automaticNavigationViewDidAppear(_:))),
-            (#selector(UIViewController.viewWillDisappear(_:)), #selector(UIViewController.cyl_automaticNavigationViewWillDisappear(_:))),
-            (#selector(UIViewController.viewDidDisappear(_:)), #selector(UIViewController.cyl_automaticNavigationViewDidDisappear(_:))),
+            (#selector(UIViewController.viewWillAppear(_:)), #selector(UIViewController.cylAutomaticNavigationViewWillAppear(_:))),
+            (#selector(UIViewController.viewDidAppear(_:)), #selector(UIViewController.cylAutomaticNavigationViewDidAppear(_:))),
+            (#selector(UIViewController.viewWillDisappear(_:)), #selector(UIViewController.cylAutomaticNavigationViewWillDisappear(_:))),
+            (#selector(UIViewController.viewDidDisappear(_:)), #selector(UIViewController.cylAutomaticNavigationViewDidDisappear(_:))),
         ]
         for (original, swizzled) in pairs {
             if let originalMethod = class_getInstanceMethod(UIViewController.self, original),
@@ -76,11 +82,11 @@ extension UIViewController {
 
     // MARK: Settings
 
-    private func cyl_bool(_ key: UnsafeRawPointer) -> Bool {
+    private func cylBool(_ key: UnsafeRawPointer) -> Bool {
         (objc_getAssociatedObject(self, key) as? NSNumber)?.boolValue ?? false
     }
 
-    private func cyl_setBool(_ value: Bool, _ key: UnsafeRawPointer) {
+    private func cylSetBool(_ value: Bool, _ key: UnsafeRawPointer) {
         objc_setAssociatedObject(self, key, NSNumber(value: value), .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
     }
 
@@ -90,8 +96,8 @@ extension UIViewController {
      */
     @objc(cyl_disablePopGestureRecognizer)
     public var cyl_disablePopGestureRecognizer: Bool {
-        @objc(cyl_disablePopGestureRecognizer) get { cyl_bool(CYLNavigationSettingKeys.disablePopGestureRecognizer) }
-        @objc(cyl_setDisablePopGestureRecognizer:) set { cyl_setBool(newValue, CYLNavigationSettingKeys.disablePopGestureRecognizer) }
+        @objc(cyl_disablePopGestureRecognizer) get { cylBool(CYLNavigationSettingKeys.disablePopGestureRecognizer) }
+        @objc(cyl_setDisablePopGestureRecognizer:) set { cylSetBool(newValue, CYLNavigationSettingKeys.disablePopGestureRecognizer) }
     }
 
     /**
@@ -100,8 +106,8 @@ extension UIViewController {
      */
     @objc(cyl_hideNavigationBarSeparator)
     public var cyl_hideNavigationBarSeparator: Bool {
-        @objc(cyl_hideNavigationBarSeparator) get { cyl_bool(CYLNavigationSettingKeys.hideNavigationBarSeparator) }
-        @objc(cyl_setHideNavigationBarSeparator:) set { cyl_setBool(newValue, CYLNavigationSettingKeys.hideNavigationBarSeparator) }
+        @objc(cyl_hideNavigationBarSeparator) get { cylBool(CYLNavigationSettingKeys.hideNavigationBarSeparator) }
+        @objc(cyl_setHideNavigationBarSeparator:) set { cylSetBool(newValue, CYLNavigationSettingKeys.hideNavigationBarSeparator) }
     }
 
     /**
@@ -110,8 +116,8 @@ extension UIViewController {
      */
     @objc(cyl_navigationBarHidden)
     public var cyl_navigationBarHidden: Bool {
-        @objc(cyl_navigationBarHidden) get { cyl_bool(CYLNavigationSettingKeys.navigationBarHidden) }
-        @objc(cyl_setNavigationBarHidden:) set { cyl_setBool(newValue, CYLNavigationSettingKeys.navigationBarHidden) }
+        @objc(cyl_navigationBarHidden) get { cylBool(CYLNavigationSettingKeys.navigationBarHidden) }
+        @objc(cyl_setNavigationBarHidden:) set { cylSetBool(newValue, CYLNavigationSettingKeys.navigationBarHidden) }
     }
 
     /**
@@ -119,10 +125,10 @@ extension UIViewController {
      */
     @objc(cyl_hidesBottomBarWhenPushed)
     public var cyl_hidesBottomBarWhenPushed: Bool {
-        @objc(cyl_hidesBottomBarWhenPushed) get { cyl_bool(CYLNavigationSettingKeys.hidesBottomBarWhenPushed) }
+        @objc(cyl_hidesBottomBarWhenPushed) get { cylBool(CYLNavigationSettingKeys.hidesBottomBarWhenPushed) }
         @objc(cyl_setHidesBottomBarWhenPushed:) set {
             hidesBottomBarWhenPushed = newValue
-            cyl_setBool(newValue, CYLNavigationSettingKeys.hidesBottomBarWhenPushed)
+            cylSetBool(newValue, CYLNavigationSettingKeys.hidesBottomBarWhenPushed)
         }
     }
 
@@ -134,8 +140,8 @@ extension UIViewController {
      */
     @objc(cyl_hidesAncestorNavigationBars)
     public var cyl_hidesAncestorNavigationBars: Bool {
-        @objc(cyl_hidesAncestorNavigationBars) get { cyl_bool(CYLNavigationSettingKeys.hidesAncestorNavigationBars) }
-        @objc(cyl_setHidesAncestorNavigationBars:) set { cyl_setBool(newValue, CYLNavigationSettingKeys.hidesAncestorNavigationBars) }
+        @objc(cyl_hidesAncestorNavigationBars) get { cylBool(CYLNavigationSettingKeys.hidesAncestorNavigationBars) }
+        @objc(cyl_setHidesAncestorNavigationBars:) set { cylSetBool(newValue, CYLNavigationSettingKeys.hidesAncestorNavigationBars) }
     }
 
     /**
@@ -161,7 +167,7 @@ extension UIViewController {
 
     // MARK: The pop gesture
 
-    private func cyl_setPopGestureDelegate(_ delegate: Any?, enabled: Bool?) {
+    private func cylSetPopGestureDelegate(_ delegate: Any?, enabled: Bool?) {
         guard let navigationController else { return }
         var recognizers: [UIGestureRecognizer] = [navigationController.interactivePopGestureRecognizer].compactMap { $0 }
         if #available(iOS 26.0, *) {
@@ -182,8 +188,8 @@ extension UIViewController {
      * [CN] 在左滑返回的过渡期间禁用 interactivePopGestureRecognizer，请在 viewWillDisappear / dealloc 中调用。
      */
     @objc(cyl_disableInteractivePopGestureRecognizer)
-    public func cyl_disableInteractivePopGestureRecognizer() {
-        cyl_setPopGestureDelegate(nil, enabled: nil)
+    public func cylDisableInteractivePopGestureRecognizer() {
+        cylSetPopGestureDelegate(nil, enabled: nil)
     }
 
     /**
@@ -191,8 +197,8 @@ extension UIViewController {
      * [CN] 左滑返回结束后重新启用 interactivePopGestureRecognizer，请在 viewDidDisappear 中调用。
      */
     @objc(cyl_enableInteractivePopGestureRecognizer)
-    public func cyl_enableInteractivePopGestureRecognizer() {
-        cyl_setPopGestureDelegate(self, enabled: true)
+    public func cylEnableInteractivePopGestureRecognizer() {
+        cylSetPopGestureDelegate(self, enabled: true)
     }
 
     /**
@@ -201,7 +207,7 @@ extension UIViewController {
      * [CN] 重新设置返回手势：cyl_disablePopGestureRecognizer 为 YES 或当前为栈底页面时禁用，否则启用。请在 viewDidAppear 中调用。
      */
     @objc(cyl_resetInteractivePopGestureRecognizer)
-    public func cyl_resetInteractivePopGestureRecognizer() {
+    public func cylResetInteractivePopGestureRecognizer() {
         guard let navigationController else { return }
         let enabled = !cyl_disablePopGestureRecognizer && navigationController.viewControllers.count != 1
         navigationController.interactivePopGestureRecognizer?.isEnabled = enabled
@@ -217,7 +223,7 @@ extension UIViewController {
      * [CN] 当 cyl_hideNavigationBarSeparator 为 YES 时隐藏导航栏底部分割线，请在 viewWillAppear 中调用。
      */
     @objc(cyl_hideNavigationBarSeparatorIfNeeded)
-    public func cyl_hideNavigationBarSeparatorIfNeeded() {
+    public func cylHideNavigationBarSeparatorIfNeeded() {
         guard cyl_hideNavigationBarSeparator, let navigationBar = navigationController?.navigationBar else { return }
         navigationBar.shadowImage = UIImage()
         navigationBar.isTranslucent = false
@@ -229,7 +235,7 @@ extension UIViewController {
      * [CN] 本页面消失时是否应恢复显示导航栏：push 时下一个页面已在栈中，pop 时本页面已被移除；接下来显示的页面同样隐藏导航栏时为 NO。
      */
     @objc(cyl_shouldNavigationBarVisible)
-    public func cyl_shouldNavigationBarVisible() -> Bool {
+    public func cylShouldNavigationBarVisible() -> Bool {
         guard let viewControllers = navigationController?.viewControllers, !viewControllers.isEmpty else { return true }
         let nextViewController: UIViewController
         if let index = viewControllers.firstIndex(of: self) {
@@ -247,8 +253,8 @@ extension UIViewController {
      * [CN] 若本页面隐藏了导航栏且需要恢复，则重新显示导航栏，请在 viewWillDisappear 中调用。
      */
     @objc(cyl_setNavigationBarVisibleIfNeeded:)
-    public func cyl_setNavigationBarVisibleIfNeeded(_ animated: Bool) {
-        if cyl_navigationBarHidden && cyl_shouldNavigationBarVisible() {
+    public func cylSetNavigationBarVisibleIfNeeded(_ animated: Bool) {
+        if cyl_navigationBarHidden && cylShouldNavigationBarVisible() {
             navigationController?.setNavigationBarHidden(false, animated: animated)
         }
     }
@@ -258,7 +264,7 @@ extension UIViewController {
      * [CN] 当 cyl_navigationBarHidden 为 YES 时隐藏导航栏，请在 viewWillAppear 中调用。
      */
     @objc(cyl_setNavigationBarHiddenIfNeeded:)
-    public func cyl_setNavigationBarHiddenIfNeeded(_ animated: Bool) {
+    public func cylSetNavigationBarHiddenIfNeeded(_ animated: Bool) {
         if cyl_navigationBarHidden {
             navigationController?.setNavigationBarHidden(true, animated: animated)
         }
@@ -271,10 +277,10 @@ extension UIViewController {
      * [CN] viewWillAppear 中的一站式设置：按需隐藏分割线、导航栏与外层导航栏。
      */
     @objc(cyl_viewWillAppearNavigationSetting:)
-    public func cyl_viewWillAppearNavigationSetting(_ animated: Bool) {
-        cyl_hideNavigationBarSeparatorIfNeeded()
-        cyl_setNavigationBarHiddenIfNeeded(animated)
-        cyl_hideAncestorNavigationBarsIfNeeded(animated)
+    public func cylViewWillAppearNavigationSetting(_ animated: Bool) {
+        cylHideNavigationBarSeparatorIfNeeded()
+        cylSetNavigationBarHiddenIfNeeded(animated)
+        cylHideAncestorNavigationBarsIfNeeded(animated)
     }
 
     /**
@@ -282,9 +288,9 @@ extension UIViewController {
      * [CN] viewWillDisappear 中的一站式设置：禁用返回手势，并按需恢复导航栏。
      */
     @objc(cyl_viewWillDisappearNavigationSetting:)
-    public func cyl_viewWillDisappearNavigationSetting(_ animated: Bool) {
-        cyl_disableInteractivePopGestureRecognizer()
-        cyl_setNavigationBarVisibleIfNeeded(animated)
+    public func cylViewWillDisappearNavigationSetting(_ animated: Bool) {
+        cylDisableInteractivePopGestureRecognizer()
+        cylSetNavigationBarVisibleIfNeeded(animated)
     }
 
     /**
@@ -292,9 +298,9 @@ extension UIViewController {
      * [CN] viewDidDisappear 中的一站式设置：重新启用返回手势，并按需恢复外层导航栏。
      */
     @objc(cyl_viewDidDisappearNavigationSetting:)
-    public func cyl_viewDidDisappearNavigationSetting(_ animated: Bool) {
-        cyl_enableInteractivePopGestureRecognizer()
-        cyl_showAncestorNavigationBarsIfNeeded(animated)
+    public func cylViewDidDisappearNavigationSetting(_ animated: Bool) {
+        cylEnableInteractivePopGestureRecognizer()
+        cylShowAncestorNavigationBarsIfNeeded(animated)
     }
 
     /**
@@ -302,8 +308,8 @@ extension UIViewController {
      * [CN] viewDidAppear 中的一站式设置：重置返回手势状态。
      */
     @objc(cyl_viewDidAppearNavigationSetting:)
-    public func cyl_viewDidAppearNavigationSetting(_: Bool) {
-        cyl_resetInteractivePopGestureRecognizer()
+    public func cylViewDidAppearNavigationSetting(_: Bool) {
+        cylResetInteractivePopGestureRecognizer()
     }
 
     /**
@@ -311,8 +317,8 @@ extension UIViewController {
      * [CN] dealloc 中的一站式设置：禁用返回手势。
      */
     @objc(cyl_deallocNavigationSetting)
-    public func cyl_deallocNavigationSetting() {
-        cyl_disableInteractivePopGestureRecognizer()
+    public func cylDeallocNavigationSetting() {
+        cylDisableInteractivePopGestureRecognizer()
     }
 
     // MARK: Outer navigation bars (FIX: issue #535)
@@ -331,7 +337,7 @@ extension UIViewController {
         return result
     }
 
-    private func cyl_hideAncestorNavigationBarsIfNeeded(_ animated: Bool) {
+    private func cylHideAncestorNavigationBarsIfNeeded(_ animated: Bool) {
         guard cyl_hidesAncestorNavigationBars else { return }
         for navigationController in cyl_ancestorNavigationControllers where !navigationController.isNavigationBarHidden {
             // [EN] Remember that this bar was hidden here, so only it is shown again. [CN] 记录该导航栏是在这里隐藏的，之后只恢复它。
@@ -341,7 +347,7 @@ extension UIViewController {
         }
     }
 
-    private func cyl_showAncestorNavigationBarsIfNeeded(_ animated: Bool) {
+    private func cylShowAncestorNavigationBarsIfNeeded(_ animated: Bool) {
         guard cyl_hidesAncestorNavigationBars else { return }
         for navigationController in cyl_ancestorNavigationControllers {
             let hiddenHere = (objc_getAssociatedObject(navigationController, CYLNavigationSettingKeys.ancestorBarHiddenHere) as? NSNumber)?.boolValue ?? false
@@ -378,34 +384,34 @@ extension UIViewController {
     // [CN] 交换后它们作为 UIViewController 的方法执行；调用同名 selector（dynamic）即调用原实现。
 
     @objc(cyl_automaticNavigationViewWillAppear:)
-    dynamic func cyl_automaticNavigationViewWillAppear(_ animated: Bool) {
-        cyl_automaticNavigationViewWillAppear(animated)
+    dynamic func cylAutomaticNavigationViewWillAppear(_ animated: Bool) {
+        cylAutomaticNavigationViewWillAppear(animated)
         if cyl_needsAutomaticNavigationSetting {
-            cyl_viewWillAppearNavigationSetting(animated)
+            cylViewWillAppearNavigationSetting(animated)
         }
     }
 
     @objc(cyl_automaticNavigationViewDidAppear:)
-    dynamic func cyl_automaticNavigationViewDidAppear(_ animated: Bool) {
-        cyl_automaticNavigationViewDidAppear(animated)
+    dynamic func cylAutomaticNavigationViewDidAppear(_ animated: Bool) {
+        cylAutomaticNavigationViewDidAppear(animated)
         if cyl_needsAutomaticNavigationSetting {
-            cyl_viewDidAppearNavigationSetting(animated)
+            cylViewDidAppearNavigationSetting(animated)
         }
     }
 
     @objc(cyl_automaticNavigationViewWillDisappear:)
-    dynamic func cyl_automaticNavigationViewWillDisappear(_ animated: Bool) {
-        cyl_automaticNavigationViewWillDisappear(animated)
+    dynamic func cylAutomaticNavigationViewWillDisappear(_ animated: Bool) {
+        cylAutomaticNavigationViewWillDisappear(animated)
         if cyl_needsAutomaticNavigationSetting {
-            cyl_viewWillDisappearNavigationSetting(animated)
+            cylViewWillDisappearNavigationSetting(animated)
         }
     }
 
     @objc(cyl_automaticNavigationViewDidDisappear:)
-    dynamic func cyl_automaticNavigationViewDidDisappear(_ animated: Bool) {
-        cyl_automaticNavigationViewDidDisappear(animated)
+    dynamic func cylAutomaticNavigationViewDidDisappear(_ animated: Bool) {
+        cylAutomaticNavigationViewDidDisappear(animated)
         if cyl_needsAutomaticNavigationSetting {
-            cyl_viewDidDisappearNavigationSetting(animated)
+            cylViewDidDisappearNavigationSetting(animated)
         }
     }
 }

@@ -4,23 +4,34 @@
 export {
   CYLTabBarItemAttributes, CYLTabBarItemTitle, CYLTabBarItemSelectedTitle, CYLTabBarItemImage, CYLTabBarItemSelectedImage,
   CYLTabBarItemIdentifier, CYLTitleOffset, CYLTabBarItemTitleColor, CYLTabBarItemSelectedTitleColor,
-  CYLTabBarItemIconColor, CYLTabBarItemSelectedIconColor,
+  CYLTabBarItemIconColor, CYLTabBarItemSelectedIconColor, CYLTabBarItemIconRenderingMode,
   CYLTabBarItemBackgroundColor, CYLTabBarItemSelectedBackgroundColor, CYLTabBarItemImageInsets
 } from './src/main/ets/CYLTabBarItem';
 export { CYLPlusButton, CYLPlusButtonInsets, cyl_plusButtonOverhang, cyl_liquidGlassContentDy } from './src/main/ets/CYLPlusButton';
 export {
   CYLTabBarController, CYLPlusButtonPageIndex, CYLEdgeInsets, CYLTabButtonTapAnimationType, CYLImpactFeedbackStyle, CYLColorModeStorageKey, cyl_updateColorMode,
-  CYLTabBarMinimizeBehavior, CYLScrollStorageKey, cyl_reportScroll, cyl_restoreTabBar, CYLRestoreTabBarStorageKey, CYLSelectRequestStorageKey,
+  CYLTabBarMinimizeBehavior, CYLScrollStorageKey, cyl_reportScroll, cyl_reportScrollStarted, cyl_pausesAnimationsWhileUserScrolls, cyl_reportScrollStopped, cyl_restoreTabBar, CYLRestoreTabBarStorageKey, CYLSelectRequestStorageKey,
   cyl_popSelectTabBarChildViewControllerAtIndex, cyl_popSelectTabBarChildViewControllerForTabBarItemIdentifier,
   cyl_pushViewController, cyl_pushOrPopToViewController, cyl_selectTabBarItemWithIdentifier, cyl_tabBarItemIdentifiers,
-  cyl_indexOfTabBarItemWithIdentifier, cyl_simulateMemoryWarning, CYLMemoryWarningStorageKey
+  cyl_indexOfTabBarItemWithIdentifier, cyl_simulateMemoryWarning, CYLMemoryWarningStorageKey, cyl_addTabBarControllerDeallocCallback
 } from './src/main/ets/CYLTabBarController';
-export { CYLBadgeSample, cyl_badgeTitleForRow, cyl_badgeStyleCount, cyl_applyBadgeSample } from './src/main/ets/CYLBadgeSamples';
+export { CYLBadgeSample, cylBadgeTitleForRow, cylBadgeStyleCount, cylApplyBadgeSample } from './src/main/ets/CYLBadgeSamples';
 export { CYLLottieIcon } from './src/main/ets/CYLLottieIcon';
+/**
+ * [EN] The animated item component, for apps that place one outside the tab bar (they import only cyltabbar).
+ * [CN] 动效条目组件，供在 TabBar 之外放置它的 App 使用（App 只导入 cyltabbar）。
+ */
+export { CYLAnimatedItemView, CYLAnimatedItemAnimationContext, CYLAnimatedItemEngines } from 'cylanimateditem';
+/**
+ * [EN] Rive for those apps: the loop policy, a ready `animationBuilder` and the engine registration (module `cylanimateditemrive`;
+ *      `CYLRiveIcon` and the Rive options below are re-exported from it too).
+ * [CN] 供这些 App 使用的 Rive：循环策略、可直接使用的 `animationBuilder` 与引擎注册（模块 `cylanimateditemrive`；下方的 `CYLRiveIcon` 与 Rive 选项也从它重新导出）。
+ */
+export { CYLRiveLoopPolicy, CYLRiveAnimationBuilder, cylRegisterRiveEngine } from 'cylanimateditemrive';
 export { CYLSVGAView } from './src/main/ets/svga/CYLSVGAView';
 export { CYLSVGAMovie, cylLoadSVGAMovie, cylDecodeSVGAMovie } from './src/main/ets/svga/CYLSVGAMovie';
 export { cylDrawSVGAFrame, cylParseSVGAPath } from './src/main/ets/svga/CYLSVGARenderer';
-export { CYLBadge, CYLBadgeView, CYLBadgeAppearance, CYLBadgeAnimationType, CYLOffset } from './src/main/ets/CYLBadge';
+export { CYLBadge, CYLBadgeView, CYLBadgeAppearance, CYLBadgeAnimationType, CYLOffset } from 'cylbadge';
 export {
   CYLTabBarConfigurationParser, CYLTabBarConfigurationFormat, CYLTabBarConfigurationErrorCode, CYLTabBarConfigurationError,
   CYLTabBarConfigurationErrorDomain, CYLTabBarConfigurationMaximumLength, CYLTabBarConfigurationMaximumDepth
@@ -33,9 +44,9 @@ export {
 } from './src/main/ets/CYLThemeManager';
 export {
   CYLLocalizedString, cyl_localizationKey, cyl_setLocalizationContext, cyl_textOf, CYLLocalizationLanguage,
-  CYLSetLocalizationLanguage, cyl_addLocalizationLanguageListener, cyl_removeLocalizationLanguageListener, cyl_pickerLanguages
+  CYLSetLocalizationLanguage, cylAddLocalizationLanguageListener, cylRemoveLocalizationLanguageListener, cyl_pickerLanguages
 } from './src/main/ets/CYLLocalization';
-export { cyl_badgeAccessibilityText } from './src/main/ets/CYLTabBarController';
+export { badgeAccessibilityText, cylIconRenderingMode, cylStaticIconTintColor, cylIconFillColorOf, cylTabBarBackgroundColor } from './src/main/ets/CYLTabBarController';
 export {
   CYLTabBarStyleType,
   CYLFlatDesignTintColor,
@@ -50,7 +61,8 @@ export {
   cyl_flatDesignTabBarItem,
   cyl_flatDesignTabBarItemWithOffset,
   cyl_flatDesignHasPlusButton,
-  cyl_flatDesignHasPlusChildViewController
+  cyl_flatDesignHasPlusChildViewController,
+  CYLFlatDesignDarkBackgroundColor
 } from './src/main/ets/CYLFlatDesignTabBar';
 export { CYLColor } from './src/main/ets/CYLColor';
 export {
@@ -59,15 +71,15 @@ export {
   CYLTabBarAnimationOptionRiveArtboard, CYLTabBarAnimationOptionRiveStateMachine, CYLTabBarAnimationOptionRiveActiveProperty,
   CYLTabBarAnimationOptionRiveActiveDuration, CYLTabBarAnimationOptionRiveTriggerProperty, CYLTabBarAnimationOptionRiveInput,
   CYLTabBarAnimationOptionRiveTriggerInput, CYLTabBarAnimationOptionRiveAnimation, CYLTabBarAnimationOptionRiveLegacyRuntime,
-  CYLTabBarAnimationOptionRiveNumberInput, CYLTabBarAnimationOptionRiveNumberValues, cylRiveNextNumber,
-  CYLTabBarAnimationURLWithOptions, cylRiveFileAndOptions, cylRiveRendererType, cylEnsureRiveInitialized, cylRiveIsSupported
+  CYLTabBarAnimationOptionRiveNumberInput, CYLTabBarAnimationOptionRiveNumberValues, CYLTabBarAnimationOptionRiveColor,
+  cylRiveNextNumber, CYLTabBarAnimationURLWithOptions, cylRiveFileAndOptions, cylRiveRendererType, cylEnsureRiveInitialized, cylRiveIsSupported
 } from './src/main/ets/CYLRiveTabBarItemAnimator';
 export {
   CYLTabBarPageRegistry, CYLTabBarPageRequest, CYLTabBarPage, CYLTabBarAsyncPageFactory, CYLTabBarPageResolver, CYLTabBarPageSource,
   CYLTabBarPageSkipReason, CYLTabBarSkippedTab, CYLTabBarResolvedPage, CYLTabBarPagesResult, CYLTabBarPageProviding
 } from './src/main/ets/CYLTabBarPageRegistry';
 export {
-  CYLConstants, CYLSize, CYLTabBarItemImagePlaceholderWidth, CYLTabBarItemImagePlaceholderHeight,
+  CYLConstants, CYLSize, CYLTabBarDefaultHeight, CYLTabBarItemImagePlaceholderWidth, CYLTabBarItemImagePlaceholderHeight,
   cyl_setTabBarItemImagePlaceholderSize
 } from './src/main/ets/CYLConstants';
 export { CYLThemeColor, CYLThemeColorProvider } from './src/main/ets/CYLThemeColor';
@@ -81,3 +93,4 @@ export {
   CYLTabButtonFumeAnimation, CYLTabButtonPressAnimation, CYLTabButtonBlockAnimation, CYLTabButtonFlipAnimation,
   CYLTabButtonFrameAnimation
 } from './src/main/ets/CYLTabButtonAnimation';
+export { CYLLiquidGlassCapsuleEdge } from './src/main/ets/CYLLiquidGlass';

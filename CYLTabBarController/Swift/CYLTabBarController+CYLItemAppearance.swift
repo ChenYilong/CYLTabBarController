@@ -7,6 +7,12 @@
 
 import UIKit
 
+#if canImport(CYLUtilsKit)
+import CYLUtilsKit
+#endif
+#if canImport(CYLBadge)
+import CYLBadge
+#endif
 // [EN] Block 2 of the sections handed over by Mac-CYLTabBarController文件夹 (docs/Swift-Migration.md, step 125): the title offset
 //      (issue #475) and image insets (issue #95) of the tabs at run time, the looping Lottie tabs, and the image helper. The
 //      property setters `-setTitlePositionAdjustment:` / `-updateImageInsets:` stay in CYLTabBarController.m (they store the
@@ -32,7 +38,7 @@ private let cylImageOnlyTabAdjustmentKey = CYLUtilsKeys.key("cyl_imageOnlyTabAdj
  [CN] 记住 Tab 自身设置的标题偏移，使控制器的偏移不会覆盖它（为零时清除）。CYLTabBarController.m 以此 C 名称调用。
  */
 @_cdecl("CYLRememberItemTitlePositionAdjustment")
-public func CYLRememberItemTitlePositionAdjustment(_ item: AnyObject?, _ offset: UIOffset) {
+public func cylRememberItemTitlePositionAdjustment(_ item: AnyObject?, _ offset: UIOffset) {
     guard let item else { return }
     let value: NSValue? = offset == .zero ? nil : NSValue(uiOffset: offset)
     objc_setAssociatedObject(item, cylTitlePositionAdjustmentItemOffsetKey, value, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
@@ -43,14 +49,14 @@ public func CYLRememberItemTitlePositionAdjustment(_ item: AnyObject?, _ offset:
  [CN] 记住 Tab 自身设置的图片内边距（为零时清除）。CYLTabBarController.m 以此 C 名称调用。
  */
 @_cdecl("CYLRememberItemImageInsets")
-public func CYLRememberItemImageInsets(_ item: AnyObject?, _ insets: UIEdgeInsets) {
+public func cylRememberItemImageInsets(_ item: AnyObject?, _ insets: UIEdgeInsets) {
     guard let item else { return }
     let value: NSValue? = insets == .zero ? nil : NSValue(uiEdgeInsets: insets)
     objc_setAssociatedObject(item, cylImageInsetsItemKey, value, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
 }
 
 /// [EN] The title offset of a tab: its own, else the controller's. [CN] Tab 的标题偏移：自身的，否则为控制器的。
-func CYLTitlePositionAdjustment(forItem item: AnyObject?, controllerOffset: UIOffset) -> UIOffset {
+func cylTitlePositionAdjustment(forItem item: AnyObject?, controllerOffset: UIOffset) -> UIOffset {
     guard let item, let value = objc_getAssociatedObject(item, cylTitlePositionAdjustmentItemOffsetKey) as? NSValue else {
         return controllerOffset
     }
@@ -58,7 +64,7 @@ func CYLTitlePositionAdjustment(forItem item: AnyObject?, controllerOffset: UIOf
 }
 
 /// [EN] The image insets of a tab: its own, else the controller's. [CN] Tab 的图片内边距：自身的，否则为控制器的。
-func CYLImageInsets(forItem item: AnyObject?, controllerInsets: UIEdgeInsets) -> UIEdgeInsets {
+func cylImageInsets(forItem item: AnyObject?, controllerInsets: UIEdgeInsets) -> UIEdgeInsets {
     guard let item, let value = objc_getAssociatedObject(item, cylImageInsetsItemKey) as? NSValue else {
         return controllerInsets
     }
@@ -94,7 +100,7 @@ extension CYLTabBarController {
         }
         for viewController in viewControllers ?? [] {
             let item = viewController.tabBarItem
-            cylApplyTitlePositionAdjustment(CYLTitlePositionAdjustment(forItem: item, controllerOffset: offset), to: item)
+            cylApplyTitlePositionAdjustment(cylTitlePositionAdjustment(forItem: item, controllerOffset: offset), to: item)
         }
     }
 
@@ -143,12 +149,12 @@ extension CYLTabBarController {
                   (attributes["CYLTabBarLottieLoopsWhenUnselected"] as? NSNumber)?.boolValue == true,
                   let control = viewController.tabBarItem.cyl_tabButton ?? viewController.cyl_tabButton else { continue }
             var controls = [control]
-            if CYLConstants.isLiquidGlassActive(), let selectedLayer = control.cyl_platterSelected(), selectedLayer !== control {
+            if CYLConstants.isLiquidGlassActive(), let selectedLayer = control.cylPlatterSelected(), selectedLayer !== control {
                 controls.append(selectedLayer)
             }
             let selected = viewController === selectedViewController
             for each in controls {
-                guard let lottieView = each.cyl_tabBarItemAnimationView() else { continue }
+                guard let lottieView = each.cylTabBarItemAnimationView() else { continue }
                 if selected {
                     cylCallIfImplemented(lottieView, "pause")
                     continue
@@ -178,6 +184,6 @@ extension CYLTabBarController {
     @objc(getImageFromImageInfo:)
     func cylGetImage(fromImageInfo imageInfo: Any?) -> UIImage? {
         guard let imageInfo else { return nil }
-        return UIImage.cyl_getImage(fromImageInfo: imageInfo)
+        return UIImage.cylGetImage(fromImageInfo: imageInfo)
     }
 }

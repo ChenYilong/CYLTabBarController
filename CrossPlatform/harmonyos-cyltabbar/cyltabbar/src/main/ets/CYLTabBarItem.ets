@@ -1,4 +1,4 @@
-import { CYLOffset } from './CYLBadge';
+import { CYLOffset } from 'cylbadge';
 
 /**
  * [EN] The attributes of one tab, the CYLTabBarItem* keys of the iOS library (CYLTabBarController.h) as typed fields:
@@ -57,10 +57,11 @@ export interface CYLTabBarItemAttributes {
   /** [EN] CYLTabBarSVGASize (vp); the image size when unset. [CN] SVGA 尺寸（vp）；未设置时用图片尺寸。 */
   svgaSize?: number;
   /**
-   * [EN] CYLTabBarRiveFilePath: a rawfile path of a .riv file, with Rive options in its query
-   *      (`CYLTabBarAnimationURLWithOptions`), e.g. "rive/icons.riv?artboard=CHAT&stateMachine=CHAT_Interactivity&input=active".
+   * [EN] CYLTabBarRiveFilePath: a rawfile path of a .riv file, with Rive options in its fragment
+   *      (`CYLTabBarAnimationURLWithOptions`), e.g. "rive/icons.riv#artboard=CHAT&stateMachine=CHAT_Interactivity&input=active"
+   *      (a "?" query is read too).
    *      Shown instead of the image and played when the tab is selected (`CYLRiveIcon`); the image when it cannot load.
-   * [CN] .riv 文件的 rawfile 路径，Rive 选项放在查询参数中。代替图片显示，Tab 选中时播放（`CYLRiveIcon`）；无法加载时显示图片。
+   * [CN] .riv 文件的 rawfile 路径，Rive 选项放在 fragment 中（也读取 "?" 查询参数）。代替图片显示，Tab 选中时播放（`CYLRiveIcon`）；无法加载时显示图片。
    */
   riveFilePath?: string;
   /**
@@ -86,6 +87,14 @@ export interface CYLTabBarItemAttributes {
    * [CN] 选中时此 Tab 的图标颜色。
    */
   selectedIconColor?: ResourceColor;
+  /**
+   * [EN] CYLTabBarItemIconRenderingMode: how this tab's static icon is drawn (docs/Tab-Item-Colors.md, #787, as iOS and Android): 'template'
+   *      tints it (unselected: iconColor, else the title color; selected: selectedIconColor, else the selected title color), 'original'
+   *      never tints it, 'automatic' (default, also unset) tints only when an icon color is set. Case-insensitive; other values act as 'automatic'.
+   * [CN] 此 Tab 静态图标的渲染方式（与 iOS、Android 一致）：'template' 着色（未选中：iconColor，否则标题色；选中：selectedIconColor，否则选中标题色），
+   *      'original' 从不着色，'automatic'（默认，未设置时同）只有设置了图标颜色才着色。不区分大小写；其他值按 'automatic' 处理。
+   */
+  iconRenderingMode?: string;
   /** [EN] CYLTabBarItemBackgroundColor: the tab's background while not selected. [CN] 未选中时此 Tab 的背景色。 */
   backgroundColor?: ResourceColor;
   /** [EN] CYLTabBarItemSelectedBackgroundColor: the tab's background while selected. [CN] 选中时此 Tab 的背景色。 */
@@ -126,6 +135,7 @@ export const CYLTabBarItemTitleColor: string = 'titleColor';
 export const CYLTabBarItemSelectedTitleColor: string = 'selectedTitleColor';
 export const CYLTabBarItemIconColor: string = 'iconColor';
 export const CYLTabBarItemSelectedIconColor: string = 'selectedIconColor';
+export const CYLTabBarItemIconRenderingMode: string = 'iconRenderingMode';
 export const CYLTabBarItemBackgroundColor: string = 'backgroundColor';
 export const CYLTabBarItemSelectedBackgroundColor: string = 'selectedBackgroundColor';
 

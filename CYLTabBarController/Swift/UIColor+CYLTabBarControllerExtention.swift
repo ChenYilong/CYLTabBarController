@@ -7,6 +7,12 @@
 
 import UIKit
 
+#if canImport(CYLUtilsKit)
+import CYLUtilsKit
+#endif
+#if canImport(CYLBadge)
+import CYLBadge
+#endif
 /**
  * [EN] Semantic and system colors, a light / dark color pair and a random color. Translated from Objective-C
  *      (docs/Swift-Migration.md): every color is the UIKit one (the library needs iOS 13, so the old fallbacks for
@@ -303,7 +309,7 @@ extension UIColor {
      * [CN] 浅色模式下为 `lightColor`、深色模式下为 `darkColor` 的颜色；`darkColor` 为 nil 时直接返回 `lightColor`。
      */
     @objc(cyl_colorWithLightColor:darkColor:)
-    public class func cyl_color(withLight lightColor: UIColor, dark darkColor: UIColor?) -> UIColor {
+    public class func cylColor(withLight lightColor: UIColor, dark darkColor: UIColor?) -> UIColor {
         guard let darkColor else {
             return lightColor
         }
