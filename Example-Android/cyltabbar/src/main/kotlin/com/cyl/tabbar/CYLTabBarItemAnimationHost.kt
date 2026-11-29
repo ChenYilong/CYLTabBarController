@@ -180,6 +180,7 @@ fun View.cyl_restartTabBarItemAnimation() {
     val player = cyl_tabBarItemAnimationPlayer ?: return
     state.playing = true
     player.play()
+    (this as? CYLTabBarItemButton)?.cyl_hostDidPlayAnimation()
 }
 
 /**
@@ -204,6 +205,7 @@ fun View.cyl_replaceTabBarItemAnimationWithURL(url: String?, size: CYLSize?, con
     if (url.isNullOrBlank()) {
         previous?.view?.let { (this as? ViewGroup)?.removeView(it) }
         animationStates.remove(this)
+        (this as? CYLTabBarItemButton)?.cyl_hostDidStopAnimation()
         (this as? CYLTabBarItemButton)?.cyl_setTabBarItemAnimationView(null)
         when (this) {
             is CYLTabBarItemButton -> iconView.visibility = View.VISIBLE
@@ -237,7 +239,13 @@ fun View.cyl_playTabBarItemAnimationWithURL(url: String?, size: CYLSize?, defaul
     val state = animationStates[this] ?: return
     val player = cyl_tabBarItemAnimationPlayer ?: return
     state.playing = true
-    if (defaultSelected) player.showLastFrame() else player.play()
+    if (defaultSelected) {
+        player.showLastFrame()
+        (this as? CYLTabBarItemButton)?.cyl_hostDidStopAnimation()
+    } else {
+        player.play()
+        (this as? CYLTabBarItemButton)?.cyl_hostDidPlayAnimation()
+    }
 }
 
 /**
@@ -247,6 +255,7 @@ fun View.cyl_stopTabBarItemAnimation() {
     val state = animationStates[this] ?: return
     state.playing = false
     cyl_tabBarItemAnimationPlayer?.stop()
+    (this as? CYLTabBarItemButton)?.cyl_hostDidStopAnimation()
 }
 
 // MARK: - The Lottie-named methods (deprecated on iOS) Lottie 命名的方法（iOS 上已废弃）
