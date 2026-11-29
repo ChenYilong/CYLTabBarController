@@ -122,7 +122,12 @@ export class CYLAnimatedItemAnimationContext {
    * [EN] The playback the engine applies (the item's `animationSpeed`, `animationLoops`, and `restartToken`, which grows
    *      on every restart: the engine plays from progress 0 when it changes). The item hands a new context to the builder
    *      whenever one of them changes, so the engine view gets them as props and needs no state of the host.
+   *      `speed` is 0 only while scrolling pauses the item: pause then, and resume when it is above 0 again (some libraries,
+   *      lottie-ohos among them, do not resume from speed 0 by themselves; `CYLAnimatedItemLottieView` handles it). An item
+   *      `animationSpeed` of 0 or less arrives as 1.
    * [CN] 引擎应用的播放设置（条目的 `animationSpeed`、`animationLoops`，以及每次重播都会增长的 `restartToken`：变化时引擎从进度 0 播放）。
+   *      `speed` 只在滚动暂停条目时为 0：此时应暂停，大于 0 时恢复（有些库，包括 lottie-ohos，不会自行从速度 0 恢复；
+   *      `CYLAnimatedItemLottieView` 已处理）。条目的 `animationSpeed` 为 0 或负数时传入 1。
    *      其中任一项变化时条目都会把新的 context 交给 builder，因此引擎视图通过 prop 获得它们，不需要宿主的状态。
    */
   speed: number = 1;

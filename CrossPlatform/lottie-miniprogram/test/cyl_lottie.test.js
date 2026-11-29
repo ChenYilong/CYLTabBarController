@@ -381,3 +381,17 @@ test('cyl-lottie loads the same inputs again after a failed load (a retry)', () 
   observer.call(component, 'https://x/a.json', null, null, 'contain')
   assert.equal(loads, 2, 'once loaded, the same file does not reload')
 })
+
+test('a speed of 0 or less returns the animation to the file\'s own speed (cyl-lottie component)', () => {
+  let definition
+  global.Component = (d) => { definition = d }
+  const file = require.resolve('../miniprogram_dist/cyl-lottie/index.js')
+  delete require.cache[file]
+  require(file)
+  delete global.Component
+  const speeds = []
+  const view = { cylAnimation: { setSpeed: (value) => speeds.push(value) } }
+  for (const value of [2, 0, -1]) definition.observers.speed.call(view, value)
+  for (const value of [2, 0]) definition.methods.cyl_setSpeed.call(view, value)
+  assert.deepEqual(speeds, [2, 1, 1, 2, 1])
+})

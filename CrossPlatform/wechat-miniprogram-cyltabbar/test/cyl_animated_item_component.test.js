@@ -383,3 +383,19 @@ test('a deselected, host-stopped or failed item no longer counts as playing', ()
   assert.equal(item.pauseAnimation(), false, 'failed')
   detach()
 })
+
+test('with autoplay (the default) a play-once item that is deselected stops its engine and rests', () => {
+  const engine = cylEngine((r) => ({ cylSetProgress: r('setProgress'), cylPause: r('pause') }))
+  const { item } = cylMount({ animationUrl: 'a.pag', restingProgress: 0.5 }, engine)
+  item.cylOnAnimationReady()
+  item.set({ restingProgress: 0.5, selected: false })
+  assert.deepEqual(engine.calls, [])
+  item.set({ selected: true })
+  engine.calls.length = 0
+  item.set({ selected: false })
+  assert.deepEqual(engine.calls, [['pause'], ['setProgress', 0.5]])
+  assert.equal(item.cylAnimatedItemPlayer().isPlaying, false)
+  engine.calls.length = 0
+  item.set({ selected: true })
+  assert.deepEqual(engine.calls, [['setProgress', 1]], 'selected again shows the last frame, as without autoplay')
+})

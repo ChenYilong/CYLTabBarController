@@ -459,9 +459,18 @@ Component({
         this.cylUpdate()
         return
       }
+      // [EN] Deselected after being selected: "unselected rests" holds for a play-once item with `autoplay` too. A looping one
+      //      keeps looping (the tab bar's loop while unselected), and an item never selected keeps what `autoplay` started.
+      // [CN] 选中后取消选中："未选中时静止"对开启 `autoplay` 的单次播放条目同样适用。循环条目继续循环（Tab 栏的未选中时循环），
+      //      从未选中的条目保持 `autoplay` 开始的播放。
+      const deselected = this.cylWasSelected === true && !this.data.selected && !this.data.loop
+      this.cylWasSelected = !!this.data.selected
       this.cylShowAnimationAgain()
       this.cylUpdate()
-      if (!this.data.autoplay || this.data.gifFirstFrame || this.data.gifLastFrame) {
+      // [EN] Selected again after that halt: the last frame, as without `autoplay`. [CN] 停下后再次选中：显示末帧，与未开启 `autoplay` 时相同。
+      const reselected = this.cylRestedByDeselect === true && !!this.data.selected
+      this.cylRestedByDeselect = deselected
+      if (deselected || reselected || !this.data.autoplay || this.data.gifFirstFrame || this.data.gifLastFrame) {
         // [EN] No longer selected: stop the engine (and any play still waiting for it) before showing the resting frame, so
         //      two tabs never look selected (the iOS contract: a switch stops and resets the other tabs).
         // [CN] 不再被选中：先停止引擎（以及仍在等待它的播放），再显示静止帧，避免两个 Tab 同时看起来是选中的（iOS 约定：切换时停止并重置其他 Tab）。
