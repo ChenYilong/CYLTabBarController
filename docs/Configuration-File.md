@@ -42,6 +42,7 @@
 | [远程配置：缺失的键、角标支持、评分与下一步（2026-11-30）](#cn远程配置缺失的键角标支持评分与下一步2026-11-30) | [Remote configuration: missing keys, badge support, score and next steps (2026-11-30)](#enremote-configuration-missing-keys-badge-support-score-and-next-steps-2026-11-30) |
 | &nbsp;&nbsp;&nbsp;&nbsp;↳ [结论](#cn结论) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Findings](#enfindings) |
 | &nbsp;&nbsp;&nbsp;&nbsp;↳ [缺失的键](#cn缺失的键) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Missing keys](#enmissing-keys) |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ [缺少对应配置键的现有参数](#cn缺少对应配置键的现有参数) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Existing parameters that have no configuration key](#enexisting-parameters-that-have-no-configuration-key) |
 | &nbsp;&nbsp;&nbsp;&nbsp;↳ [初始化时指定角标（拟定，未实现）](#cn初始化时指定角标拟定未实现) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Setting badges at initialization (proposed, not built)](#ensetting-badges-at-initialization-proposed-not-built) |
 | &nbsp;&nbsp;&nbsp;&nbsp;↳ [评分标准](#cn评分标准) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Scoring rubric](#enscoring-rubric) |
 | &nbsp;&nbsp;&nbsp;&nbsp;↳ [下一步步骤](#cn下一步步骤) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Next steps](#ennext-steps) |
