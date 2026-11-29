@@ -274,6 +274,70 @@ FOUNDATION_EXTERN BOOL CYLTabBarItemAnimationURLMayBeLottie(NSURL *_Nullable URL
     XCTAssertEqual(player.progress, 0.5);
 }
 
+- (CYLAnimatedItemView *)itemWithAFakeAnimationFromSource:(CYLAnimatedItemFakeSource *)source {
+    CYLAnimatedItemView *item = [[CYLAnimatedItemView alloc] initWithFrame:CGRectMake(0, 0, 200, 44)];
+    item.animationSource = source;
+    item.animationURL = [NSURL URLWithString:@"https://example.com/home.fake"];
+    return item;
+}
+
+- (void)testASpeedOfZeroOrLessGoesBackToTheFilesOwnSpeed {
+    CYLAnimatedItemFakeSource *source = [[CYLAnimatedItemFakeSource alloc] init];
+    CYLAnimatedItemView *item = [self itemWithAFakeAnimationFromSource:source];
+    CYLAnimatedItemFakePlayer *player = (CYLAnimatedItemFakePlayer *)item.animationPlayer;
+    for (NSNumber *speed in @[ @0, @(-1), @(NAN), @(INFINITY) ]) {
+        item.animationSpeed = 2;
+        XCTAssertEqual(player.animationSpeed, 2);
+        item.animationSpeed = speed.doubleValue;
+        XCTAssertEqual(player.animationSpeed, 1, @"speed %@ keeps the file's own speed", speed);
+    }
+}
+
+- (void)testSettingsChangedDuringAPauseDoNotResumeTheAnimation {
+    CYLAnimatedItemFakeSource *source = [[CYLAnimatedItemFakeSource alloc] init];
+    CYLAnimatedItemView *item = [self itemWithAFakeAnimationFromSource:source];
+    CYLAnimatedItemFakePlayer *player = (CYLAnimatedItemFakePlayer *)item.animationPlayer;
+    item.animationSpeed = 2;
+    [item playAnimation];
+    [item pauseAnimation];
+    XCTAssertEqual(player.animationSpeed, 0);
+    item.animationLoops = YES;
+    XCTAssertEqual(player.animationSpeed, 0, @"loops changed while paused");
+    item.animationSpeed = 3;
+    XCTAssertEqual(player.animationSpeed, 0, @"speed changed while paused");
+    [item resumeAnimation];
+    XCTAssertEqual(player.animationSpeed, 3, @"the new speed applies on resume");
+    [item pauseAnimation];
+    item.animationSpeed = 0;
+    XCTAssertEqual(player.animationSpeed, 0);
+    [item resumeAnimation];
+    XCTAssertEqual(player.animationSpeed, 1, @"0 set while paused is the file's own speed on resume");
+}
+
+- (void)testPlayingEndsAPause {
+    CYLAnimatedItemFakeSource *source = [[CYLAnimatedItemFakeSource alloc] init];
+    CYLAnimatedItemView *item = [self itemWithAFakeAnimationFromSource:source];
+    CYLAnimatedItemFakePlayer *player = (CYLAnimatedItemFakePlayer *)item.animationPlayer;
+    item.animationSpeed = 2;
+    [item playAnimation];
+    [item pauseAnimation];
+    [item playAnimation];
+    XCTAssertEqual(player.animationSpeed, 2, @"an explicit play is not left frozen");
+    item.animationSpeed = 3;
+    XCTAssertEqual(player.animationSpeed, 3);
+}
+
+- (void)testANewAnimationDuringAPauseGetsTheItemsSpeed {
+    CYLAnimatedItemFakeSource *source = [[CYLAnimatedItemFakeSource alloc] init];
+    CYLAnimatedItemView *item = [self itemWithAFakeAnimationFromSource:source];
+    item.animationSpeed = 2;
+    [item playAnimation];
+    [item pauseAnimation];
+    item.animationURL = [NSURL URLWithString:@"https://example.com/other.fake"];
+    CYLAnimatedItemFakePlayer *player = (CYLAnimatedItemFakePlayer *)item.animationPlayer;
+    XCTAssertEqual(player.animationSpeed, 2, @"the pause belonged to the replaced player");
+}
+
 - (void)testOnAnimationEndComesFromThePlayersEnd {
     CYLAnimatedItemFakeSource *source = [[CYLAnimatedItemFakeSource alloc] init];
     CYLAnimatedItemView *item = [[CYLAnimatedItemView alloc] initWithFrame:CGRectMake(0, 0, 200, 44)];

@@ -1254,7 +1254,7 @@ open class CYLAnimatedItemView: UIControl, CYLAnimatedItemContent, CYLAnimatedIt
             #endif
         }
     }
-    /** [EN] Speed, 1 by default. [CN] 速度，默认 1。 */
+    /** [EN] Speed, 1 by default; 0 or less (or not a finite number) keeps the file's own speed. [CN] 速度，默认 1；0、负数或非有限值使用文件自身的速度。 */
     open var animationSpeed: CGFloat = 1 {
         didSet {
             #if CYL_ANIMATION_ENGINE_AVAILABLE
@@ -1455,6 +1455,8 @@ open class CYLAnimatedItemView: UIControl, CYLAnimatedItemContent, CYLAnimatedIt
     private var pausedByScroll = false
     private var pausedAnimatedImage = false
     private var speedBeforePause: CGFloat = 1
+    /// [EN] The player `pauseAnimation()` set to speed 0; a player made later is not paused. [CN] 被 `pauseAnimation()` 设为速度 0 的播放器；之后新建的播放器不处于暂停。
+    private weak var pausedPlayer: NSObject?
     /// [EN] The title color this item applied last (explicit or built-in); a title color someone else set (a subclass, the countdown) is left alone. [CN] 本条目最近应用的标题颜色（显式或内置）；他人（子类、倒计时）设置的标题颜色不会被覆盖。
     private var appliedTitleColor: UIColor?
 
@@ -2503,6 +2505,7 @@ open class CYLAnimatedItemView: UIControl, CYLAnimatedItemContent, CYLAnimatedIt
         guard let player = animationPlayer else { playAnimatedImage(); return }
         showAnimationAgain()
         playing = true
+        if pausedByScroll { endPlayerPause() }
         applyPlayerSettings()
         player.play()
         startLoopTimerIfNeeded()
@@ -2531,6 +2534,7 @@ open class CYLAnimatedItemView: UIControl, CYLAnimatedItemContent, CYLAnimatedIt
         #if CYL_ANIMATION_ENGINE_AVAILABLE
         guard playing, !pausedByScroll, let player = animationPlayer as? NSObject else { return }
         pausedByScroll = true
+        pausedPlayer = player
         // [EN] `animationSpeed` is an optional protocol requirement: read and set it by key. [CN] `animationSpeed` 是可选协议要求：按 key 读取与设置。
         speedBeforePause = player.responds(to: NSSelectorFromString("animationSpeed"))
             ? ((player.value(forKey: "animationSpeed") as? CGFloat) ?? animationSpeed) : animationSpeed
@@ -2551,8 +2555,7 @@ open class CYLAnimatedItemView: UIControl, CYLAnimatedItemContent, CYLAnimatedIt
         }
         #if CYL_ANIMATION_ENGINE_AVAILABLE
         guard pausedByScroll, animationPlayer != nil else { return }
-        pausedByScroll = false
-        setPlayerValue(speedBeforePause, for: "animationSpeed")
+        endPlayerPause()
         startLoopTimerIfNeeded()
         postAnimationEvent("cyl.animation.didResume")
         #endif
@@ -2667,8 +2670,22 @@ open class CYLAnimatedItemView: UIControl, CYLAnimatedItemContent, CYLAnimatedIt
 
     private func applyPlayerSettings() {
         guard drivesAnimationPlayback, animationPlayer != nil else { return }
-        if animationSpeed > 0 { setPlayerValue(animationSpeed, for: "animationSpeed") }
+        let speed = animationSpeed > 0 && animationSpeed.isFinite ? animationSpeed : 1
+        // [EN] A paused player stays at 0: the new speed is the one the pause gives back. [CN] 暂停中的播放器保持 0：新速度在暂停结束时生效。
+        if isPlayerPaused { speedBeforePause = speed } else { setPlayerValue(speed, for: "animationSpeed") }
         setPlayerValue(animationLoops, for: "loops")
+    }
+
+    private var isPlayerPaused: Bool {
+        pausedByScroll && pausedPlayer != nil && pausedPlayer === (animationPlayer as? NSObject)
+    }
+
+    /// [EN] Ends the pause of the player, giving back its speed; a player made during the pause keeps its own. [CN] 结束播放器的暂停并恢复其速度；暂停期间新建的播放器保持自身速度。
+    private func endPlayerPause() {
+        let wasPaused = isPlayerPaused
+        pausedByScroll = false
+        pausedPlayer = nil
+        if wasPaused { setPlayerValue(speedBeforePause, for: "animationSpeed") }
     }
 
     /// [EN] A player without `loops` (or with a `loops` it ignores) is restarted when it reaches the end, as
