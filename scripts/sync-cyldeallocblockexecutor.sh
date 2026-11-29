@@ -54,7 +54,7 @@ vendored_md() {
 | TODO：库发布后改用 ohpm / npm 包（需要所有者同意）。 | TODO: replace this copy with the ohpm / npm package after the library is published (the owner's OK is needed). |
 
 - Library: https://github.com/ChenYilong/CYLDeallocBlockExecutor
-- Branch: \`$branch\` (merge of pull request #26)
+- Branch: \`$branch\` (merge of pull request #33)
 - Folder in the library: \`$1\`
 - Commit: \`$full\`
 EOF
