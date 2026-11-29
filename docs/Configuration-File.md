@@ -627,7 +627,7 @@ Our file and Remote Config, one to one (2026-11-20). Every row is what the code 
 | 中文 | English |
 |:---|:---|
 | 需求原话（2026-11-30，原文照录）："合并当前分支到https://github.com/ChenYilong/CYLTabBarController/pull/813 所在分支，并切换到 https://github.com/ChenYilong/CYLTabBarController/pull/813所在分支，请advisor 更新远程配置文件功能文档 如果没有就新建文档，给出评分标准，并给出详细下一步步骤，至少10个步骤。并指出目前存在的参数缺少哪些配置文件缺失的对应key重点关注新增的key以及cylbadge新的api的适配情况，配置文件应支持初始化时指定tabbaritem的badge值z"。其余内容按本节约定使用英文（见右列）。 | The owner's words (2026-11-30, quoted as written, left column). In English: merge the current branch into the branch of pull request 813 and switch to it; with the advisor, update the remote configuration document (or create one), give a scoring rubric and at least 10 detailed next steps; say which parameters have no matching configuration key, above all the new keys and the new `CYLBadge` API; **a configuration file must be able to set the badge value of a tab bar item at initialization**. |
-| 本节按用户要求使用英文（见右列）。 | **How this was checked** (merge `455cf2c2`, which holds `6764a4e1` of `feat/harmony-animated-item-engines`): the key names declared as `public let … = "CYL…"` in the iOS library (76) were searched for in the library sources of iOS, Android, HarmonyOS and the Mini Program (tests and examples left out), in the key tables at the top of this document (everything above "From a file or a URL") and in `cyl_tabbar_configuration.proto`. The HarmonyOS list below covers every library module, `CYLConstants.ets` included. This is a **search by name**: "not found" means the platform's library source never names the key; "found" does not prove the behaviour. Keys that a platform cannot take from a file (objects, blocks) are not counted as gaps. |
+| 本节按用户要求使用英文（见右列）。 | **How this was checked** (merge `455cf2c2`, which holds `6764a4e1` of `feat/harmony-animated-item-engines`): the key names declared as `public let … = "CYL…"` in the iOS library (76) were searched for in the library sources of iOS, Android, HarmonyOS and the Mini Program (tests and examples left out), in the key tables at the top of this document (everything above "From a file or a URL") and in `cyl_tabbar_configuration.proto`. The HarmonyOS list below covers every library module, `CYLConstants.ets` included. This is a **search by name**: "not found" means the platform's library source never names the key; "found" does not prove the behaviour. Table A was then checked line by line in the code (see its code references), which corrected three HarmonyOS cells that had matched comments only. Keys that a platform cannot take from a file (objects, blocks) are not counted as gaps. |
 
 ### [CN]结论
 ### [EN]Findings
@@ -651,19 +651,31 @@ Our file and Remote Config, one to one (2026-11-20). Every row is what the code 
 | `CYLTabBarControllerConfigurationRoute` | yes | yes | no | no | no | Key table; Q3 records the ordered route list as Android only |
 | `CYLTabBarControllerManifestRoute` | yes | yes | no | no | no | Only in [Configuration-Manifest.md](Configuration-Manifest.md): add to the key table |
 | `CYLTabBarControllerLocalization` | yes | yes | yes | yes | no | Described under "Localized texts", not in the key table; no proto field |
-| `CYLTabBarControllerLoggedIn` | yes | yes | no | no | no | Not in this document. First decide whether a file may set it or it is runtime state only |
-| `CYLTabBarItemImageURL`, `CYLTabBarItemSelectedImageURL` | yes | yes | yes | no | yes | Item key table (only `CYLTabBarItemImageURLSize` is listed) |
-| `CYLTabBarItemDarkImage` | yes | yes | yes | no | yes | Item key table |
+| `CYLTabBarItemImageURL`, `CYLTabBarItemSelectedImageURL` | yes | yes | no | no | yes | Item key table (only `CYLTabBarItemImageURLSize` is listed); HarmonyOS parity |
+| `CYLTabBarItemDarkImage` | yes | yes | no | no | yes | Item key table; HarmonyOS parity |
 | `CYLTabBarItemSelectedDarkImage` | yes | yes | no | no | yes | Item key table; HarmonyOS parity |
 | `CYLTabBarItemImagePositionAdjustment` | yes | yes | no | no | yes | Item key table |
 | `CYLTabBarItemTitlePositionAdjustment` | yes | yes | yes | yes | yes | Named in the document, not in the item key table |
 
-`CYLTabBarControllerShowsAllTabs` is read by Android only (no iOS key of that name): list it as Android only, or give iOS the key.
+`CYLTabBarControllerShowsAllTabs` is read by Android only (no iOS key of that name): list it as Android only, or give iOS the key. `CYLTabBarControllerLoggedIn` is not a configuration key (see table B).
+
+**Code references for table A** (step 1, 2026-11-30; lines at merge `455cf2c2`; read in the code, not run). Android: `Example-Android/cyltabbar/src/main/kotlin/com/cyl/tabbar/`; iOS: `CYLTabBarController/Swift/`.
+
+| Key | iOS reads it in | Android reads it in |
+|:---|:---|:---|
+| `CYLTabBarControllerConfigurationVersion` | not read | `CYLTabBarConfiguration.kt:165` |
+| `CYLTabBarControllerConfigurationRoute` | `CYLTabBarController+CYLConfiguration.swift:1234` | `CYLTabBarConfiguration.kt:243` |
+| `CYLTabBarControllerManifestRoute` | `CYLTabBarController+CYLConfiguration.swift:1225` | `CYLTabBarConfiguration.kt:262` |
+| `CYLTabBarItemImageURL`, `…SelectedImageURL` | `CYLTabBarController+CYLConfiguration.swift:852` | `CYLTabBarController.kt:741`–`742` |
+| `CYLTabBarItemDarkImage`, `…SelectedDarkImage` | `CYLTabBarController+CYLConfiguration.swift:830` | `CYLTabBarController.kt:707`–`708` |
+| `CYLTabBarItemImagePositionAdjustment` | `CYLTabBarController+CYLTabBarItemSetup.swift:122` | `CYLTabBarController.kt:713` |
+
+HarmonyOS: the item keys its configuration parser reads (`CYLTabBarConfiguration.ets`, lines 336–392) are `CYLTabBarItemPlatforms`, `…MinimumAppVersion`, `…Identifier`, `…Image`, `…SelectedImage`, `…Title`, `…SelectedTitle`, `…PageIdentifier`, `…PageParameters`, `…TitlePositionAdjustment`, `…IconColor`, `…SelectedIconColor`, `…IconRenderingMode`, `CYLTabBarLottieFilePath`, the SVGA keys (`FilePath`, `URL`, `DarkFilePath`, `DarkURL`, `Size`) and the Rive keys (`URL`, `FilePath`, `DarkURL`, `DarkFilePath`, `Size`). Every other item key, the generic `CYLTabBarAnimationURL` included, is not read by that parser (it can still be set in code). `CYLTabBarControllerLocalization` is read at line 99.
 
 | 中文 | English |
 |:---|:---|
 | 本节按用户要求使用英文（见右列）。 | **Documented keys with no Protocol Buffers field** (code-only keys left out): `CYLTabBarControllerAutomaticPageRegistration`, `CYLTabBarControllerPageLookupOrder`, `CYLTabBarControllerLoginRequiredTabBarItemIdentifiers`, `CYLTabBarControllerKeepsLoadedTabBarItemIdentifiers`, `CYLTabBarControllerUnloadsUnselectedViewsOnMemoryWarning`, `CYLTabBarControllerSwipeToSwitchTab`, `CYLTabBarControllerTabButtonTapAnimation`, `CYLTabBarControllerUserInterfaceStyle`, and the nine `CYLPlusButton…` keys (field 12 is a `CYLTabBarItem` message, which has no place for them). Highest field in use: 15 in `CYLTabBarConfiguration`, 62 in `CYLTabBarItem`. |
-| 本节按用户要求使用英文（见右列）。 | **HarmonyOS** never names these documented keys (to verify one by one, some may be iOS only by nature): the generic animation keys `CYLTabBarAnimationDarkURL`, `…DarkFilePath`, `…Size`, `…Colors`, `…DarkColors` (the generic `…URL` and `…FilePath` are named, in the key list of `CYLConstants.ets`; the per-engine dark keys of SVGA and Rive are read), the three item accessibility keys, `CYLTabBarItemTitleFont`, `CYLTabBarItemSelectedTitleFont`, `CYLTabBarItemImageURLSize`, `CYLPlusButtonCenterYMultiplier`, `CYLPlusButtonKeepsTitleVisible`, `CYLTabBarThemeIdentifier`, `CYLTabBarThemeValues`, and the controller keys `…ImageInsets`, `…UserInterfaceStyle`, `…TabButtonTapAnimation`, `…SwipeToSwitchTab`, `…LoginRequiredTabBarItemIdentifiers`, `…ThemeManagerName`, `…UnloadsUnselectedViewsOnMemoryWarning`, `…KeepsLoadedTabBarItemIdentifiers`. |
+| 本节按用户要求使用英文（见右列）。 | **HarmonyOS** never names these documented keys (to verify one by one, some may be iOS only by nature): the generic animation keys `CYLTabBarAnimationDarkURL`, `…DarkFilePath`, `…Size`, `…Colors`, `…DarkColors` (the generic `…URL` and `…FilePath` appear in a key list of `CYLConstants.ets` but the configuration parser does not read them, see the code references above; the per-engine dark keys of SVGA and Rive are read), the three item accessibility keys, `CYLTabBarItemTitleFont`, `CYLTabBarItemSelectedTitleFont`, `CYLTabBarItemImageURLSize`, `CYLPlusButtonCenterYMultiplier`, `CYLPlusButtonKeepsTitleVisible`, `CYLTabBarThemeIdentifier`, `CYLTabBarThemeValues`, and the controller keys `…ImageInsets`, `…UserInterfaceStyle`, `…TabButtonTapAnimation`, `…SwipeToSwitchTab`, `…LoginRequiredTabBarItemIdentifiers`, `…ThemeManagerName`, `…UnloadsUnselectedViewsOnMemoryWarning`, `…KeepsLoadedTabBarItemIdentifiers`. |
 | 本节按用户要求使用英文（见右列）。 | **Mini Program**: the names it lacks are the page registry keys, `CYLTabBarControllerPlusButtonAction`, `CYLTabBarControllerThemeManagerName` and the two memory warning keys, which the key table marks as not applicable or which have an event instead. |
 | 本节按用户要求使用英文（见右列）。 | **Flutter and React Native** were not in the name search: they pass a configuration or props to the native cores. Whether each can pass a whole configuration file is step 8. |
 
@@ -687,7 +699,7 @@ Our file and Remote Config, one to one (2026-11-20). Every row is what the code 
 | `language` | **none** | `CYLTabBarControllerLocalization` names the text tables, not the language |
 | `animationSpeed` | `CYLTabBarControllerTabBarItemAnimationSpeed` | |
 | `titlePositionAdjustment` | `CYLTabBarControllerTitlePositionAdjustment` | |
-| `loggedIn` | `CYLTabBarControllerLoggedIn` | Read by iOS and Android; not documented (table A) |
+| `loggedIn` | **none** | Runtime state. `CYLTabBarControllerLoggedIn` is the name under which iOS and Android save it on the device, not a configuration key |
 | `manifestURL`, `embeddedManifestRoute` | Related: `CYLTabBarControllerManifestRoute` | Equivalence not checked |
 | `configuration` | Not applicable | It is the configuration itself |
 
@@ -762,7 +774,7 @@ Windows sessions do Android, HarmonyOS, the Mini Program and the wrappers; Mac s
 
 | # | Step | Owner | Done when |
 |:---:|:---|:---|:---|
-| 1 | Verify the gap table in code: for each row, how each platform reads the key; decide `LoggedIn`, `ShowsAllTabs` and each "none" row of tables B and C | Windows; Mac checks iOS | Each cell is backed by a test or a code reference |
+| 1 | Verify the gap table in code. **Done for table A (2026-11-30)**: see the code references; `LoggedIn` is not a configuration key, `ShowsAllTabs` is Android only (`CYLTabBarController.kt:577`). Open: decide each "none" row of tables B and C | Windows; Mac checks iOS | Each cell is backed by a test or a code reference, and each "none" row has a decision |
 | 2 | Add the verified keys to the key tables, with the "since" version | Windows | R1 |
 | 3 | The owner confirms the badge key names, the merge rule (1) and whether the two theme badge keys go to every platform | Owner | Decision recorded here |
 | 4 | iOS: constants, parser normalization (all formats), initializer and `configurationWithRemoteConfigValues` apply the badges once the items exist; public API only grows | Mac | iOS tests pass; R2 |
