@@ -42,6 +42,10 @@ PODSPEC=CYLTabBarController.podspec
 # [EN] The animated item component, a pod of its own that CYLTabBarController depends on: linted and pushed first, same version.
 # [CN] 动效组件，CYLTabBarController 依赖的独立 pod：先检查、先发布，版本相同。
 COMPONENT_PODSPEC=CYLAnimatedItem.podspec
+# [EN] Every published pod, bottom layer first. They share one version (each depends on the ones below it with
+#      s.version.to_s), so `bump` and `check-tag` cover all of them.
+# [CN] 所有发布的 pod，最底层在前。它们使用同一版本（每层以 s.version.to_s 依赖下层），因此 `bump` 与 `check-tag` 覆盖全部。
+ALL_PODSPECS="CYLUtils.podspec CYLBadge.podspec $COMPONENT_PODSPEC $PODSPEC"
 CARTFILE=Example-Swift-Carthage/Cartfile
 CARTHAGE_SPEC=CYLTabBarController.json
 CARTHAGE_SPEC_URL='https://raw.githubusercontent.com/ChenYilong/CYLTabBarController/master/CYLTabBarController.json'
@@ -51,9 +55,9 @@ RELEASE_DOWNLOAD_URL='https://github.com/ChenYilong/CYLTabBarController/releases
 
 SPM_URL='https://github.com/ChenYilong/CYLTabBarController.git'
 
-# The version in the podspec, e.g. 1.99.73. podspec 中的版本号，例如 1.99.73。
+# The version in a podspec (default: this library's), e.g. 1.99.73. 某个 podspec（默认是本库）中的版本号，例如 1.99.73。
 pod_version() {
-  sed -n 's/^[[:space:]]*s\.version[[:space:]]*=[[:space:]]*["'\'']\([^"'\'']*\)["'\''].*/\1/p' "$PODSPEC" | head -n 1
+  sed -n 's/^[[:space:]]*s\.version[[:space:]]*=[[:space:]]*["'\'']\([^"'\'']*\)["'\''].*/\1/p' "${1:-$PODSPEC}" | head -n 1
 }
 
 release_version() {
@@ -152,10 +156,16 @@ check_tag() {
     echo "error: the tag '$tag' does not match s.version $version in $PODSPEC. Bump it first (scripts/pod-lint.sh bump $tag), merge, then tag that commit." >&2
     exit 1
   fi
-  echo "Tag $tag matches s.version in $PODSPEC"
+  for spec in $ALL_PODSPECS; do
+    if [ "$(pod_version "$spec")" != "$tag" ]; then
+      echo "error: the tag '$tag' does not match s.version $(pod_version "$spec") in $spec. All the pods share one version (scripts/pod-lint.sh bump $tag)." >&2
+      exit 1
+    fi
+  done
+  echo "Tag $tag matches s.version in $ALL_PODSPECS"
 }
 
-# Set s.version (only the first s.version line). 设置 s.version（只改第一行 s.version）。
+# Set s.version in every podspec (only the first s.version line of each). 设置每个 podspec 的 s.version（各只改第一行）。
 bump_version() {
   new_version="$1"
   case "$new_version" in
@@ -167,15 +177,17 @@ bump_version() {
     exit 1
   fi
   release_version
-  sed "1,/^[[:space:]]*s\.version[[:space:]]*=/s|^\([[:space:]]*s\.version[[:space:]]*=[[:space:]]*[\"']\)[^\"']*\([\"']\)|\1$new_version\2|" "$PODSPEC" > "$PODSPEC.tmp"
-  mv "$PODSPEC.tmp" "$PODSPEC"
-  sed "1,/^[[:space:]]*s\.version[[:space:]]*=/s|^\([[:space:]]*s\.version[[:space:]]*=[[:space:]]*[\"']\)[^\"']*\([\"']\)|\1$new_version\2|" "$COMPONENT_PODSPEC" > "$COMPONENT_PODSPEC.tmp"
-  mv "$COMPONENT_PODSPEC.tmp" "$COMPONENT_PODSPEC"
-  if [ "$(pod_version)" != "$new_version" ]; then
-    echo "error: could not set s.version in $PODSPEC" >&2
-    exit 1
-  fi
-  echo "Podspec: s.version $version → $new_version (commit this change, then tag the merged commit $new_version)"
+  old_version=$version
+  for spec in $ALL_PODSPECS; do
+    sed "1,/^[[:space:]]*s\.version[[:space:]]*=/s|^\([[:space:]]*s\.version[[:space:]]*=[[:space:]]*[\"']\)[^\"']*\([\"']\)|\1$new_version\2|" "$spec" > "$spec.tmp"
+    mv "$spec.tmp" "$spec"
+    if [ "$(pod_version "$spec")" != "$new_version" ]; then
+      echo "error: could not set s.version in $spec" >&2
+      exit 1
+    fi
+  done
+  version=$old_version
+  echo "Podspecs ($ALL_PODSPECS): s.version $version → $new_version (commit this change, then tag the merged commit $new_version)"
 }
 
 # [EN] Pending: remove after CYLDeallocBlockExecutor 1.4.0 is published (docs/Lifecycle-Library.md). The core subspec needs
@@ -196,7 +208,11 @@ lint_external_podspecs() {
 }
 
 case "$1" in
-  push)      shift; pod trunk push CYLUtils.podspec --allow-warnings "$@"; pod trunk push CYLBadge.podspec --allow-warnings "$@"; pod trunk push "$COMPONENT_PODSPEC" --allow-warnings "$@"; pod trunk push "$PODSPEC" --allow-warnings "$@"; update_carthage; update_spm; update_navigation ;;
+  push)      shift
+            # [EN] Bottom-up; --synchronous: each pod depends on the one pushed just before it, which the CDN does not list yet.
+            # [CN] 自下而上发布；--synchronous：每个 pod 依赖刚刚发布的下层 pod，CDN 上此时还查不到它。
+            for spec in $ALL_PODSPECS; do pod trunk push "$spec" --allow-warnings --synchronous "$@"; done
+            update_carthage; update_spm; update_navigation ;;
   version)   release_version; echo "$version" ;;
   check-tag) check_tag "${2:?usage: $0 check-tag <tag>}" ;;
   bump)      bump_version "${2:-}"; update_carthage; update_spm; update_navigation ;;
