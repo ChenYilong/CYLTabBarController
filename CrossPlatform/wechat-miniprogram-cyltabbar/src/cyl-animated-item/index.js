@@ -416,6 +416,7 @@ Component({
       clearTimeout(this.cylGifTimer)
       this.cylPendingPlay = false
       this.cylIsPlaying = false
+      cylAnimationDidStop(this, false)
       // cyl-lottie keeps the data it gets and changes it while playing: every item gets its own copy.
       const lottieData = animationData && typeof animationData === 'object' ? JSON.parse(JSON.stringify(animationData)) : null // NOSONAR: `structuredClone` is not in every mini program runtime
       this.setData({ animationLoaded: false, animationFailed: false, gifPlaying: false, animationEnded: false, lottieData })
@@ -789,6 +790,7 @@ Component({
       } else if (this.data.autoplay && this.data.drivesAnimationPlayback && this.data.m.usesEngine) {
         // [EN] The engine plays by itself on ready (`autoplay`). [CN] 引擎在就绪时自行播放（`autoplay`）。
         this.cylIsPlaying = true
+        cylAnimationDidStart(this, { type: this.data.m.animationType, loop: !!this.data.loop })
       }
     },
 
@@ -860,6 +862,8 @@ Component({
     cylHalt() {
       this.cylPendingPlay = false
       this.cylIsPlaying = false
+      // [EN] Halted is no longer playing: a scroll must not pause it, nor resume it afterwards. [CN] 停止后不再算播放中：滚动既不能暂停它，之后也不能恢复它。
+      cylAnimationDidStop(this, false)
       clearTimeout(this.cylGifTimer)
       if (this.data.gifImagePlaying) this.cylRestGIFImage()
       if (!this.data.m.usesEngine || !this.data.animationLoaded) return
@@ -960,6 +964,7 @@ Component({
      */
     cylOnAnimationError(event) {
       this.cylIsPlaying = false
+      cylAnimationDidStop(this, false)
       this.setData({ animationFailed: true })
       this.cylUpdate()
       // [EN] Forwarded as `animationerror` with the engine's detail (`message`); the item still falls back to its image.

@@ -358,3 +358,28 @@ test('the drawn glass has the default tint of the current mode: white 0.04 in da
     delete global.wx
   }
 })
+
+test('an engine that autoplays on ready counts as playing, so scrolling can pause it', () => {
+  const engine = cylEngine((r) => ({ cylPause: r('pause'), cylPlay: r('play'), cylSetProgress: r('setProgress') }))
+  const { item, detach } = cylMount({ animationUrl: 'a.pag' }, engine)
+  item.cylOnAnimationReady()
+  assert.equal(item.pauseAnimation(), true)
+  assert.equal(item.resumeAnimation(), true)
+  detach()
+})
+
+test('a deselected, host-stopped or failed item no longer counts as playing', () => {
+  const engine = cylEngine((r) => ({ cylPause: r('pause'), cylPlay: r('play'), cylSetProgress: r('setProgress') }))
+  const { item, detach } = cylMount({ animationUrl: 'a.pag', autoplay: false, selected: true }, engine)
+  item.cylOnAnimationReady()
+  item.playAnimation()
+  item.set({ selected: false })
+  assert.equal(item.pauseAnimation(), false, 'deselected')
+  item.playAnimation()
+  item.cylStopAtProgress(0.5)
+  assert.equal(item.pauseAnimation(), false, 'stopped at a progress')
+  item.playAnimation()
+  item.cylOnAnimationError({ detail: { message: 'bad' } })
+  assert.equal(item.pauseAnimation(), false, 'failed')
+  detach()
+})
