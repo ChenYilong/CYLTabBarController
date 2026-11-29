@@ -288,3 +288,146 @@ final class CYLAnimatedItemBadgeTests: XCTestCase {
         XCTAssertNil(CYLBadgeAnimationType(attributeValue: "unknown"))
     }
 }
+
+/**
+ * [EN] The four options added on 2026-11-30 (docs/Animated-Item-Badge-CrossPlatform.md, "CYLBadge gaps reported by dependents"): minimum size,
+ *      per-edge content insets, text attributes, and the VoiceOver description. Unset, each keeps the earlier behaviour.
+ * [CN] 2026-11-30 新增的四个选项（docs/Animated-Item-Badge-CrossPlatform.md，"依赖仓库报告的 CYLBadge 缺口"）：最小尺寸、四边内边距、文字属性与
+ *      VoiceOver 描述。未设置时各自保持原有行为。
+ */
+final class CYLBadgeOptionTests: XCTestCase {
+    private func makeHost() -> UIView {
+        let host = UIView(frame: CGRect(x: 0, y: 0, width: 80, height: 40))
+        host.isAccessibilityElement = true
+        host.cyl_badgeFont = UIFont.systemFont(ofSize: 10)
+        return host
+    }
+
+    private func shownBadge(_ host: UIView, _ value: String = "12") throws -> UIView {
+        host.cyl_showBadgeValue(value, animationType: .none)
+        return try XCTUnwrap(host.cyl_badge)
+    }
+
+    private func textSize(_ text: String, _ attributes: [NSAttributedString.Key: Any]) -> CGSize {
+        let size = (text as NSString).size(withAttributes: attributes)
+        return CGSize(width: ceil(size.width), height: ceil(size.height))
+    }
+
+    func testMinimumSizeIsAFloorForATextBadgeAndLeavesADotAlone() throws {
+        let host = makeHost()
+        host.cylBadgeMinimumSize = CGSize(width: 40, height: 24)
+        let badge = try shownBadge(host, "1")
+        XCTAssertEqual(badge.frame.size, CGSize(width: 40, height: 24))
+        let dotHost = makeHost()
+        let plainDot = try shownBadge(makeHost(), "").frame.size
+        dotHost.cylBadgeMinimumSize = CGSize(width: 40, height: 24)
+        XCTAssertEqual(try shownBadge(dotHost, "").frame.size, plainDot)
+    }
+
+    func testMinimumSizeDoesNotShrinkALargerBadge() throws {
+        let plain = try shownBadge(makeHost(), "a long badge").frame.size
+        let host = makeHost()
+        host.cylBadgeMinimumSize = CGSize(width: 4, height: 4)
+        XCTAssertEqual(try shownBadge(host, "a long badge").frame.size, plain)
+    }
+
+    func testContentInsetsReplaceTheMarginOnAllFourEdges() throws {
+        let host = makeHost()
+        host.cyl_badgeMargin = 30
+        host.cylBadgeContentInsets = UIEdgeInsets(top: 3, left: 10, bottom: 5, right: 6)
+        let badge = try shownBadge(host, "a long badge")
+        let text = textSize("a long badge", [.font: UIFont.systemFont(ofSize: 10)])
+        XCTAssertEqual(badge.frame.width, text.width + 16, accuracy: 0.5)
+        XCTAssertEqual(badge.frame.height, text.height + 8, accuracy: 0.5)
+        let label = try XCTUnwrap((badge as? CYLTabBarBadgeView)?.badgeLabel)
+        badge.layoutIfNeeded()
+        XCTAssertEqual(label.center.x, badge.bounds.midX + 2, accuracy: 0.5)
+        XCTAssertEqual(label.center.y, badge.bounds.midY - 1, accuracy: 0.5)
+    }
+
+    func testTextAttributesAreAppliedAndMeasured() throws {
+        let plainWidth = try shownBadge(makeHost(), "kerned").frame.width
+        let host = makeHost()
+        host.cylBadgeTextAttributes = [.kern: 5]
+        let badge = try shownBadge(host, "kerned")
+        XCTAssertGreaterThan(badge.frame.width, plainWidth + 20)
+        let label = try XCTUnwrap((badge as? CYLTabBarBadgeView)?.badgeLabel)
+        XCTAssertEqual(label.attributedText?.attribute(.kern, at: 0, effectiveRange: nil) as? Int, 5)
+        XCTAssertEqual(label.attributedText?.attribute(.font, at: 0, effectiveRange: nil) as? UIFont, UIFont.systemFont(ofSize: 10))
+        host.cylBadgeTextAttributes = nil
+        let again = try shownBadge(host, "plain")
+        let againLabel = try XCTUnwrap((again as? CYLTabBarBadgeView)?.badgeLabel)
+        XCTAssertNil(againLabel.attributedText?.attribute(.kern, at: 0, effectiveRange: nil))
+    }
+
+    func testAccessibilityDescriptionReplacesOrSilencesTheDefault() throws {
+        let host = makeHost()
+        _ = try shownBadge(host, "5")
+        let usual = host.accessibilityValue
+        XCTAssertNotNil(usual)
+        host.cylBadgeAccessibilityDescription = "Five"
+        XCTAssertEqual(host.accessibilityValue, "Five")
+        host.cylBadgeAccessibilityDescription = ""
+        XCTAssertNil(host.accessibilityValue)
+        host.cylBadgeAccessibilityDescription = nil
+        XCTAssertEqual(host.accessibilityValue, usual)
+    }
+
+    func testStyleKeysSetAndResetTheNewOptions() {
+        let host = makeHost()
+        host.cylApplyBadgeAttributes([CYLBadgeAttributeKey.minimumSize: [30, 20],
+                                      CYLBadgeAttributeKey.contentInsets: [1, 2, 3, 4],
+                                      CYLBadgeAttributeKey.accessibilityDescription: "Unread"])
+        XCTAssertEqual(host.cylBadgeMinimumSize, CGSize(width: 30, height: 20))
+        XCTAssertEqual(host.cylBadgeContentInsets, UIEdgeInsets(top: 1, left: 2, bottom: 3, right: 4))
+        XCTAssertEqual(host.cylBadgeAccessibilityDescription, "Unread")
+        host.cylResetBadgeAttributes([CYLBadgeAttributeKey.minimumSize, CYLBadgeAttributeKey.contentInsets,
+                                      CYLBadgeAttributeKey.accessibilityDescription])
+        XCTAssertEqual(host.cylBadgeMinimumSize, .zero)
+        XCTAssertEqual(host.cylBadgeContentInsets, .zero)
+        XCTAssertNil(host.cylBadgeAccessibilityDescription)
+    }
+
+    // [EN] A control and an animated item hand the badge to another view; the options must reach that view, as the margin does.
+    // [CN] 控件与动效 item 把角标交给另一个视图；这些选项必须像 margin 一样到达该视图。
+    func testOptionsReachTheBadgeOfAControlAndOfAnAnimatedItem() throws {
+        let button = UIButton(frame: CGRect(x: 0, y: 0, width: 60, height: 30))
+        let item = CYLAnimatedItemView(frame: CGRect(x: 0, y: 0, width: 60, height: 48))
+        item.imageView.image = UIGraphicsImageRenderer(size: CGSize(width: 24, height: 24)).image { $0.fill(CGRect(x: 0, y: 0, width: 24, height: 24)) }
+        item.layoutIfNeeded()
+        for host in [button as UIView, item as UIView] {
+            host.cylBadgeMinimumSize = CGSize(width: 40, height: 24)
+            XCTAssertEqual(host.cylBadgeMinimumSize, CGSize(width: 40, height: 24), "\(type(of: host))")
+            host.cyl_showBadgeValue("1", animationType: .none)
+            RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.8))
+            XCTAssertEqual(try XCTUnwrap(host.cyl_badge, "\(type(of: host))").frame.size, CGSize(width: 40, height: 24), "\(type(of: host))")
+        }
+    }
+
+    func testStringForms() {
+        let host = makeHost()
+        host.cylApplyBadgeAttributes([CYLBadgeAttributeKey.minimumSize: "{30, 20}", CYLBadgeAttributeKey.contentInsets: "{1, 2, 3, 4}"])
+        XCTAssertEqual(host.cylBadgeMinimumSize, CGSize(width: 30, height: 20))
+        XCTAssertEqual(host.cylBadgeContentInsets, UIEdgeInsets(top: 1, left: 2, bottom: 3, right: 4))
+    }
+
+    func testMovingABadgeKeepsTheNewOptionsAndKeepsUnsetInsetsUnset() throws {
+        let from = makeHost()
+        from.cylBadgeMinimumSize = CGSize(width: 40, height: 24)
+        from.cylBadgeAccessibilityDescription = "Forty"
+        _ = try shownBadge(from, "1")
+        let to = makeHost()
+        to.cyl_badgeMargin = 12
+        from.cylMoveBadge(to: to)
+        let moved = try XCTUnwrap(to.cyl_badge)
+        XCTAssertEqual(moved.frame.size, CGSize(width: 40, height: 24))
+        XCTAssertEqual(to.accessibilityValue, "Forty")
+        let plain = makeHost()
+        plain.cyl_badgeMargin = 8
+        _ = try shownBadge(plain, "a long badge")
+        let target = makeHost()
+        let expected = try XCTUnwrap(plain.cyl_badge).frame.size
+        plain.cylMoveBadge(to: target)
+        XCTAssertEqual(try XCTUnwrap(target.cyl_badge).frame.size, expected)
+    }
+}

@@ -262,6 +262,7 @@ extension UITabBarItem {
         newHost.cyl_badgeRadiusValue = oldHost.cyl_badgeRadiusValue
         newHost.cyl_badgeMarginValue = oldHost.cyl_badgeMarginValue
         newHost.cyl_badgeCornerRadiusValue = oldHost.cyl_badgeCornerRadiusValue
+        oldHost.cylCopyBadgeOptions(to: newHost)
         let animationTypeValue = oldHost.cyl_badgeAnimationTypeValue
         oldHost.cyl_clearBadge()
         cyl_showBadgeValue(badge.text ?? "", animationTypeValue: animationTypeValue)
@@ -373,6 +374,46 @@ extension UITabBarItem {
     public dynamic var cyl_badgeMaximumBadgeNumberValue: NSNumber {
         @objc(cyl_badgeMaximumBadgeNumberValue) get { NSNumber(value: cyl_badgeMaximumBadgeNumber) }
         @objc(cyl_setBadgeMaximumBadgeNumberValue:) set { cyl_badgeMaximumBadgeNumber = newValue.intValue }
+    }
+
+    /**
+     * [EN] See `UIView.cylBadgeMinimumSize`: passed to the view that shows the badge.
+     * [CN] 见 `UIView.cylBadgeMinimumSize`：传给显示角标的视图。
+     */
+    @objc(cyl_badgeMinimumSize)
+    public dynamic var cylBadgeMinimumSize: CGSize {
+        @objc(cyl_badgeMinimumSize) get { (cyl_actualBadgeView?.cylBadgeOption(forKey: CYLBadgeAttributeKey.minimumSize) as? NSValue)?.cgSizeValue ?? .zero }
+        @objc(cyl_setBadgeMinimumSize:) set { cyl_perform(NSSelectorFromString("cyl_setBadgeOption:forKey:"), with: NSValue(cgSize: newValue), with: CYLBadgeAttributeKey.minimumSize) }
+    }
+
+    /**
+     * [EN] See `UIView.cylBadgeContentInsets`: passed to the view that shows the badge.
+     * [CN] 见 `UIView.cylBadgeContentInsets`：传给显示角标的视图。
+     */
+    @objc(cyl_badgeContentInsets)
+    public dynamic var cylBadgeContentInsets: UIEdgeInsets {
+        @objc(cyl_badgeContentInsets) get { (cyl_actualBadgeView?.cylBadgeOption(forKey: CYLBadgeAttributeKey.contentInsets) as? NSValue)?.uiEdgeInsetsValue ?? .zero }
+        @objc(cyl_setBadgeContentInsets:) set { cyl_perform(NSSelectorFromString("cyl_setBadgeOption:forKey:"), with: NSValue(uiEdgeInsets: newValue), with: CYLBadgeAttributeKey.contentInsets) }
+    }
+
+    /**
+     * [EN] See `UIView.cylBadgeTextAttributes`: passed to the view that shows the badge.
+     * [CN] 见 `UIView.cylBadgeTextAttributes`：传给显示角标的视图。
+     */
+    @objc(cyl_badgeTextAttributes)
+    public dynamic var cylBadgeTextAttributes: [NSAttributedString.Key: Any]? {
+        @objc(cyl_badgeTextAttributes) get { cyl_actualBadgeView?.cylBadgeOption(forKey: "textAttributes") as? [NSAttributedString.Key: Any] }
+        @objc(cyl_setBadgeTextAttributes:) set { cyl_perform(NSSelectorFromString("cyl_setBadgeOption:forKey:"), with: newValue, with: "textAttributes") }
+    }
+
+    /**
+     * [EN] See `UIView.cylBadgeAccessibilityDescription`: passed to the view that shows the badge.
+     * [CN] 见 `UIView.cylBadgeAccessibilityDescription`：传给显示角标的视图。
+     */
+    @objc(cyl_badgeAccessibilityDescription)
+    public dynamic var cylBadgeAccessibilityDescription: String? {
+        @objc(cyl_badgeAccessibilityDescription) get { cyl_actualBadgeView?.cylBadgeOption(forKey: CYLBadgeAttributeKey.accessibilityDescription) as? String }
+        @objc(cyl_setBadgeAccessibilityDescription:) set { cyl_perform(NSSelectorFromString("cyl_setBadgeOption:forKey:"), with: newValue, with: CYLBadgeAttributeKey.accessibilityDescription) }
     }
 
     @objc(cyl_badgeMargin)

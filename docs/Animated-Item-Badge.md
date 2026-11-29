@@ -61,6 +61,7 @@
 | &nbsp;&nbsp;&nbsp;&nbsp;↳ [步骤 18：文档、检查与提交](#cn步骤-18文档检查与提交) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Step 18: Docs, checks and the commit](#enstep-18-docs-checks-and-the-commit) |
 | &nbsp;&nbsp;&nbsp;&nbsp;↳ [常见错误速查](#cn常见错误速查) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Common mistakes at a glance](#encommon-mistakes-at-a-glance) |
 | [其他平台（同名）](#cn其他平台同名) | [Other platforms (same names)](#enother-platforms-same-names) |
+| [徽标选项：最小尺寸、内边距、文字属性、VoiceOver 描述（2026-11-30）](#cn徽标选项最小尺寸内边距文字属性voiceover-描述2026-11-30) | [Badge options: minimum size, insets, text attributes, VoiceOver description (2026-11-30)](#enbadge-options-minimum-size-insets-text-attributes-voiceover-description-2026-11-30) |
 | [与 6cba553b 的关系](#cn与-6cba553b-的关系) | [Relation to 6cba553b](#enrelation-to-6cba553b) |
 | [负责人的决定](#cn负责人的决定) | [Owner decisions](#enowner-decisions) |
 | [待负责人决定（已决定，见上）](#cn待负责人决定已决定见上) | [Questions for the owner (decided, see above)](#enquestions-for-the-owner-decided-see-above) |
@@ -908,6 +909,24 @@ git log -1 --format=%B | python3 -c "import re,sys; sys.exit(1 if re.search('[�
 | 中文 | English |
 |:---|:---|
 | 同样的分层：Android 新模块 `:cylbadge`（`:cylanimateditem` 与 `:cyltabbar` 依赖它），`CYLAnimatedItemView.badgeValue` / `badgeAttributes` / `badgeAnchorView`；鸿蒙新模块 `cylbadge`（ohpm），`cylanimateditem` 的 `badgeValue` / `badgeAttributes`；小程序 `cyl-badge` 组件，`cyl-animated-item` 的 `badge-value` / `badge-attributes`；React Native 与 Flutter 的 `CYLAnimationView` 增加 `badgeValue` / `badgeAttributes`。 | The same layering: Android, a new module `:cylbadge` (`:cylanimateditem` and `:cyltabbar` depend on it), `CYLAnimatedItemView.badgeValue` / `badgeAttributes` / `badgeAnchorView`; HarmonyOS, a new module `cylbadge` (ohpm), `cylanimateditem`'s `badgeValue` / `badgeAttributes`; mini program, a `cyl-badge` component and `cyl-animated-item`'s `badge-value` / `badge-attributes`; React Native and Flutter `CYLAnimationView` get `badgeValue` / `badgeAttributes`. |
+
+## [CN]徽标选项：最小尺寸、内边距、文字属性、VoiceOver 描述（2026-11-30）
+## [EN]Badge options: minimum size, insets, text attributes, VoiceOver description (2026-11-30)
+
+| 中文 | English |
+|:---|:---|
+| `UIView`（以及 `UITabBarItem`、`UIBarButtonItem`、`UIViewController`）上的四个可选属性。未设置时行为与以前相同。除描述立即生效外，下次显示角标时生效。 | Four optional properties on `UIView` (and on `UITabBarItem`, `UIBarButtonItem`, `UIViewController`). Unset, nothing changes. Apart from the description, which applies at once, they apply the next time the badge is shown. |
+| `cylBadgeMinimumSize`（样式键 `minimumSize`）：文字角标宽高下限。红点忽略。 | `cylBadgeMinimumSize` (style key `minimumSize`): floors for a text badge's width and height. A dot ignores it. |
+| `cylBadgeContentInsets`（样式键 `contentInsets`，`[上, 左, 下, 右]`）：设置后取代 `cyl_badgeMargin`；两侧不等时文字偏移。红点忽略。用 `cylResetBadgeAttributes` 取消。 | `cylBadgeContentInsets` (style key `contentInsets`, `[top, left, bottom, right]`): once set it replaces `cyl_badgeMargin`; unequal sides move the text. A dot ignores it. Unset it with `cylResetBadgeAttributes`. |
+| `cylBadgeTextAttributes`：叠加在字体与文字颜色之上，按它量尺寸；没有样式键。 | `cylBadgeTextAttributes`: laid over the font and text color and used for sizing; no style key. |
+| `cylBadgeAccessibilityDescription`（样式键 `accessibilityDescription`）：替换 VoiceOver 描述；`""` 表示不朗读。 | `cylBadgeAccessibilityDescription` (style key `accessibilityDescription`): replaces what VoiceOver says; `""` announces nothing. |
+
+```swift
+tagButton.cylBadgeMinimumSize = CGSize(width: 16, height: 16)
+tagButton.cylBadgeContentInsets = UIEdgeInsets(top: 0, left: 4, bottom: 0, right: 4)
+tagButton.cylBadgeTextAttributes = [.kern: 0.5]
+tagButton.cylBadgeAccessibilityDescription = ""   // the button's own label already says it
+```
 
 ## [CN]与 6cba553b 的关系
 ## [EN]Relation to 6cba553b
