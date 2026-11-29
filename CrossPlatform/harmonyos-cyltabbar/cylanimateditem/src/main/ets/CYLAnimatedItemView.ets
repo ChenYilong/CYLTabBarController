@@ -1259,8 +1259,10 @@ export struct CYLAnimatedItemView {
     context.url = this.animationUrl;
     context.size = this.iconSize;
     context.selected = this.isItemSelected;
-    // [EN] Speed 0 while paused by scrolling: every engine already applies the context's speed. [CN] 滚动暂停时速度为 0：各引擎本来就应用 context 的速度。
-    context.speed = this.cylScrollPaused ? 0 : this.animationSpeed;
+    // [EN] Speed 0 only while paused by scrolling: every engine already applies the context's speed. An app's speed of 0 or less keeps the
+    //      file's own speed, as on iOS and Android. [CN] 只有滚动暂停时速度为 0：各引擎本来就应用 context 的速度。应用设置 0 或负数时按文件自身速度播放，与 iOS、Android 相同。
+    const speed: number = this.animationSpeed > 0 ? this.animationSpeed : 1;
+    context.speed = this.cylScrollPaused ? 0 : speed;
     context.loops = this.animationLoops;
     context.restartToken = this.animationRestartToken + this.cylControllerRestarts;
     context.setRestartHandler = this.cylSetRestartHandler;
