@@ -720,21 +720,20 @@ extension UIView {
         guard let label = (badge as? UILabel) ?? (badge as? CYLTabBarBadgeView)?.badgeLabel, let text = badge.text else {
             return
         }
-        if let custom = cylBadgeTextAttributes, !custom.isEmpty {
-            let paragraph = NSMutableParagraphStyle()
-            paragraph.alignment = .center
-            let base: [NSAttributedString.Key: Any] = [.font: cyl_badgeFont as Any, .foregroundColor: cyl_badgeTextColor as Any,
-                                                       .paragraphStyle: paragraph]
-            label.attributedText = NSAttributedString(string: text, attributes: base.merging(custom) { $1 })
-            objc_setAssociatedObject(label, CYLBadgeViewKeys.appliedTextAttributes, true, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
-        } else if objc_getAssociatedObject(label, CYLBadgeViewKeys.appliedTextAttributes) != nil {
-            objc_setAssociatedObject(label, CYLBadgeViewKeys.appliedTextAttributes, nil, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
-            label.attributedText = nil
-            label.text = text
-            label.font = cyl_badgeFont
-            label.textColor = cyl_badgeTextColor
-            label.textAlignment = .center
+        let custom = cylBadgeTextAttributes ?? [:]
+        let wasApplied = objc_getAssociatedObject(label, CYLBadgeViewKeys.appliedTextAttributes) != nil
+        guard !custom.isEmpty || wasApplied else {
+            return
         }
+        let paragraph = NSMutableParagraphStyle()
+        paragraph.alignment = .center
+        let base: [NSAttributedString.Key: Any] = [.font: cyl_badgeFont as Any, .foregroundColor: cyl_badgeTextColor as Any,
+                                                   .paragraphStyle: paragraph]
+        // [EN] Written in full also when the attributes are gone: before iOS 27 a label keeps the old ones when only its text changes.
+        // [CN] 属性取消后也完整写入：iOS 27 之前，label 只换文字时会保留原有属性。
+        label.attributedText = NSAttributedString(string: text, attributes: base.merging(custom) { $1 })
+        objc_setAssociatedObject(label, CYLBadgeViewKeys.appliedTextAttributes, custom.isEmpty ? nil : true,
+                                 .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
     }
 
     // [EN] Only the options set on this view are copied, so unset content insets stay unset.

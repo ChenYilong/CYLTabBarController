@@ -308,6 +308,39 @@ final class CYLBadgeOptionTests: XCTestCase {
         return try XCTUnwrap(host.cyl_badge)
     }
 
+    private func badgeLabel(_ badge: UIView) throws -> UILabel {
+        try XCTUnwrap((badge as? UILabel) ?? (badge as? CYLTabBarBadgeView)?.badgeLabel)
+    }
+
+    // [EN] Equal insets with the same totals as the unequal ones: the same size, text in the middle. [CN] 总量相同的对称内边距：尺寸相同，文字居中。
+    private func makeSymmetricHost() -> UIView {
+        let host = makeHost()
+        host.cylBadgeContentInsets = UIEdgeInsets(top: 4, left: 8, bottom: 4, right: 8)
+        return host
+    }
+
+    // [EN] The middle of the white text pixels of a drawn label. [CN] 已绘制 label 中白色文字像素的中心。
+    private func inkCentre(of badge: UIView) throws -> CGPoint {
+        let label = try badgeLabel(badge)
+        let (background, color, corner) = (label.backgroundColor, label.textColor, label.layer.cornerRadius)
+        defer { (label.backgroundColor, label.textColor, label.layer.cornerRadius) = (background, color, corner) }
+        (label.backgroundColor, label.textColor, label.layer.cornerRadius) = (.black, .white, 0)
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        format.preferredRange = .standard
+        let image = UIGraphicsImageRenderer(size: label.bounds.size, format: format).image { label.layer.render(in: $0.cgContext) }
+        let cgImage = try XCTUnwrap(image.cgImage)
+        let (width, height) = (cgImage.width, cgImage.height)
+        var pixels = [UInt8](repeating: 0, count: width * height)
+        let context = try XCTUnwrap(CGContext(data: &pixels, width: width, height: height, bitsPerComponent: 8, bytesPerRow: width,
+                                              space: CGColorSpaceCreateDeviceGray(), bitmapInfo: CGImageAlphaInfo.none.rawValue))
+        context.draw(cgImage, in: CGRect(x: 0, y: 0, width: width, height: height))
+        let lit = pixels.indices.filter { pixels[$0] > 128 }
+        let columns = lit.map { $0 % width }, rows = lit.map { $0 / width }
+        return CGPoint(x: CGFloat(try XCTUnwrap(columns.min()) + (columns.max() ?? 0) + 1) / 2,
+                       y: CGFloat(try XCTUnwrap(rows.min()) + (rows.max() ?? 0) + 1) / 2)
+    }
+
     private func textSize(_ text: String, _ attributes: [NSAttributedString.Key: Any]) -> CGSize {
         let size = (text as NSString).size(withAttributes: attributes)
         return CGSize(width: ceil(size.width), height: ceil(size.height))
@@ -339,10 +372,17 @@ final class CYLBadgeOptionTests: XCTestCase {
         let text = textSize("a long badge", [.font: UIFont.systemFont(ofSize: 10)])
         XCTAssertEqual(badge.frame.width, text.width + 16, accuracy: 0.5)
         XCTAssertEqual(badge.frame.height, text.height + 8, accuracy: 0.5)
-        let label = try XCTUnwrap((badge as? CYLTabBarBadgeView)?.badgeLabel)
+        // [EN] From iOS 27 the badge is a view with a label inside, which moves. Before, the badge is the label and shifts what it draws.
+        // [CN] iOS 27 起角标是内含 label 的视图，label 平移。之前角标本身就是 label，平移的是绘制内容。
         badge.layoutIfNeeded()
-        XCTAssertEqual(label.center.x, badge.bounds.midX + 2, accuracy: 0.5)
-        XCTAssertEqual(label.center.y, badge.bounds.midY - 1, accuracy: 0.5)
+        if let label = (badge as? CYLTabBarBadgeView)?.badgeLabel {
+            XCTAssertEqual(label.center.x, badge.bounds.midX + 2, accuracy: 0.5)
+            XCTAssertEqual(label.center.y, badge.bounds.midY - 1, accuracy: 0.5)
+        } else {
+            let ink = try inkCentre(of: badge)
+            let plain = try inkCentre(of: try shownBadge(makeSymmetricHost(), "a long badge"))
+            XCTAssertEqual((ink.x - badge.bounds.midX) - (plain.x - (badge.bounds.width / 2)), 2, accuracy: 1)
+        }
     }
 
     func testTextAttributesAreAppliedAndMeasured() throws {
@@ -351,12 +391,12 @@ final class CYLBadgeOptionTests: XCTestCase {
         host.cylBadgeTextAttributes = [.kern: 5]
         let badge = try shownBadge(host, "kerned")
         XCTAssertGreaterThan(badge.frame.width, plainWidth + 20)
-        let label = try XCTUnwrap((badge as? CYLTabBarBadgeView)?.badgeLabel)
+        let label = try badgeLabel(badge)
         XCTAssertEqual(label.attributedText?.attribute(.kern, at: 0, effectiveRange: nil) as? Int, 5)
         XCTAssertEqual(label.attributedText?.attribute(.font, at: 0, effectiveRange: nil) as? UIFont, UIFont.systemFont(ofSize: 10))
         host.cylBadgeTextAttributes = nil
         let again = try shownBadge(host, "plain")
-        let againLabel = try XCTUnwrap((again as? CYLTabBarBadgeView)?.badgeLabel)
+        let againLabel = try badgeLabel(again)
         XCTAssertNil(againLabel.attributedText?.attribute(.kern, at: 0, effectiveRange: nil))
     }
 
