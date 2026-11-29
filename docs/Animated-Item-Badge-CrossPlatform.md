@@ -30,6 +30,7 @@
 | [各平台现状（2026-11-27 查得）](#cn各平台现状2026-11-27-查得) | [What each platform has today (checked 2026-11-27)](#enwhat-each-platform-has-today-checked-2026-11-27) |
 | [对齐的目标：iOS 角标 API](#cn对齐的目标ios-角标-api) | [What to align with: the iOS badge API](#enwhat-to-align-with-the-ios-badge-api) |
 | [与 iOS 的差异（第 0 步更新）](#cn与-ios-的差异第-0-步更新) | [Differences from iOS (updated in step 0)](#endifferences-from-ios-updated-in-step-0) |
+| [依赖仓库报告的 CYLBadge 缺口（2026-11-30 核对源码）](#cn依赖仓库报告的-cylbadge-缺口2026-11-30-核对源码) | [CYLBadge gaps reported by dependents (checked against the sources, 2026-11-30)](#encylbadge-gaps-reported-by-dependents-checked-against-the-sources-2026-11-30) |
 | [规则：每个平台一样](#cn规则每个平台一样) | [Rules: the same on every platform](#enrules-the-same-on-every-platform) |
 | [命名：哪里需要 cyl 前缀（按平台重新评估）](#cn命名哪里需要-cyl-前缀按平台重新评估) | [Naming: where a cyl prefix is needed (reassessed per platform)](#ennaming-where-a-cyl-prefix-is-needed-reassessed-per-platform) |
 | [生命周期：CYLUtils 是唯一入口（D8）](#cn生命周期cylutils-是唯一入口d8) | [Lifecycle: CYLUtils is the only gateway (D8)](#enlifecycle-cylutils-is-the-only-gateway-d8) |
@@ -199,6 +200,17 @@
 | HarmonyOS | a state object (`CYLBadge`) with unprefixed fields (`backgroundColor`, `fontSize`…) instead of `cyl_badge…` properties; extra `cyl_showNewBadge` | keep the object model (natural for ArkUI); unprefixed fields are right here (members of our own class, see "Naming"); rename the unreleased `cyl_showBadge`… methods to `showBadge`… (N2); record each field ↔ iOS property in this table; consider `font` next to `fontSize` |
 | 小程序 / Mini Program | unreleased `cyl_*` method names; `cyl-tab-bar-item`'s internal `badgeValue` uses "•" for a dot and "" for hidden; the tab bar's `cyl_showBadgeDot` / `cyl_removeBadge` instead of `cyl_showBadge` / `cyl_clearBadge` | the new `cyl-badge` follows iOS (null none, "" dot); the unreleased tab bar methods are renamed to `cylFoo` (N3): `cylShowBadgeValue`, `cylShowBadge` (was `cyl_showBadgeDot`), `cylClearBadge` (was `cyl_removeBadge`) |
 | React Native, Flutter | the host's `badgeValues` uses "" for none and "dot" for a dot | released, stays; the new item props follow iOS |
+
+## [CN]依赖仓库报告的 CYLBadge 缺口（2026-11-30 核对源码）
+## [EN]CYLBadge gaps reported by dependents (checked against the sources, 2026-11-30)
+
+| 中文 | English |
+|:---|:---|
+| 来源：`CYLSearchViewController` 与 `CYLTableViewPlaceHolder` 会话的报告。下列结论只来自阅读 `CYLTabBarController/CYLBadgeView/Swift` 的代码，未在设备上复现。本次没有新增或修改公开 API。`CYLTableViewPlaceHolder` 的任务日志记录：负责人在其 Windows 会话中回答"全部接受"（接受各平台的 CYLBadge 行为）；本会话没有直接收到该回答。 | Source: reports from the `CYLSearchViewController` and `CYLTableViewPlaceHolder` sessions. The findings come only from reading `CYLTabBarController/CYLBadgeView/Swift`; nothing was reproduced on a device. No public API was added or changed. The `CYLTableViewPlaceHolder` task log records that the owner answered "全部接受" (accept all: CYLBadge's behaviour on every platform) in its Windows session; this session did not receive that answer itself. |
+| 1. 固定或最小尺寸：**确认没有**对应属性（`CYLBadge` 中没有 `badgeSize`）。文字角标按文字量尺寸，再加边距；`cyl_badgeFrame` 可写，但显示文字时尺寸会被重新计算。 | 1. Fixed or minimum size: **confirmed missing** (`CYLBadge` has no `badgeSize`). A text badge is sized to its text plus the margin; `cyl_badgeFrame` is writable, but showing text computes the size again. |
+| 2. 四边内边距：**确认**只有一个数 `cyl_badgeMargin`，同时加到宽和高（`cylAddMargin`），之后宽不小于高。没有 `contentInsets`。 | 2. Per-edge insets: **confirmed**, there is one number, `cyl_badgeMargin`, added to both the width and the height (`cylAddMargin`); the width is then at least the height. There is no `contentInsets`. |
+| 3. 文字样式：**确认**样式字典的键只有 `CYLBadgeAttributeKey` 的 11 个；文字方面只有 `textColor` 与 `font`，不接受富文本属性字典。 | 3. Text style: **confirmed**, the style dictionary has only the 11 keys of `CYLBadgeAttributeKey`; for text only `textColor` and `font`; it takes no attributed-string dictionary. |
+| 4. VoiceOver：组件把角标描述写到最近的无障碍元素的 `accessibilityValue`。**已有退出方式**：宿主实现 `CYLBadgeHosting`，让 `cylBadgeHostDescribesBadge` 为 true 且 `cylBadgeAnchorView` 是该视图时，组件不写，由宿主自己描述（例如只读数字）。 | 4. VoiceOver: the component writes the badge description to the `accessibilityValue` of the nearest accessibility element. **There is already an opt-out**: when the host implements `CYLBadgeHosting` with `cylBadgeHostDescribesBadge` true and `cylBadgeAnchorView` is that view, the component writes nothing and the host describes the badge itself (for example the bare count). |
 
 ## [CN]规则：每个平台一样
 ## [EN]Rules: the same on every platform
