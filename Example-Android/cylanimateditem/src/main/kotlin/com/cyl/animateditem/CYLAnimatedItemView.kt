@@ -443,7 +443,8 @@ open class CYLAnimatedItemView @JvmOverloads constructor(
         set(value) { if (field != value) { field = value; reloadAnimation() } }
 
     override var animationSpeed: Float = 1f
-        set(value) { field = value; animationPlayer?.let { if (value > 0f) it.animationSpeed = value } }
+        // [EN] 0 or less keeps the file's own speed: a player already given another speed goes back to 1. [CN] 0 或负数使用文件自身速度：已设置过其他速度的播放器回到 1。
+        set(value) { field = value; animationPlayer?.animationSpeed = if (value > 0f) value else 1f }
 
     override var animationLoops: Boolean = false
         set(value) { field = value; animationPlayer?.loops = value }

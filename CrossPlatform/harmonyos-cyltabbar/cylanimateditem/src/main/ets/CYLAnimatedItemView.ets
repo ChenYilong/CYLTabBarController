@@ -1680,7 +1680,7 @@ export struct CYLAnimatedItemView {
             url: this.animationUrl,
             size: this.iconSize,
             selected: this.isItemSelected,
-            speed: this.animationSpeed,
+            speed: this.animationContext.speed,
             loops: this.animationLoops,
             restartToken: this.animationRestartToken + this.cylControllerRestarts,
             onLoaded: this.animationContext.onLoaded,

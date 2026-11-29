@@ -98,6 +98,18 @@ class CYLAnimatedItemPlayerTest {
     }
 
     @Test
+    fun aSpeedOfZeroOrLessReturnsTheEngineToTheFilesOwnSpeed() {
+        val (view, source) = make("a.json", false)
+        val engine = enginePlayer(view, source)
+        for (ownSpeed in listOf(0f, -1f)) {
+            view.animationSpeed = 2f
+            assertEquals(2f, engine.animationSpeed, 0f)
+            view.animationSpeed = ownSpeed
+            assertEquals(1f, engine.animationSpeed, 0f)
+        }
+    }
+
+    @Test
     fun onEndedFiresWhenAPlayOncePassEndsAndNullRemovesIt() {
         val (view, source) = make("a.json", false)
         val engine = enginePlayer(view, source)
