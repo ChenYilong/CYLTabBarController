@@ -989,11 +989,7 @@ struct Index {
 
   private sections(page: string): DemoSection[] {
     return [
-      { title: CYLLocalizedString('通用'), rows: page === DEMO_HOME ? [{
-        // [EN] docs/Animated-Item-Badge-CrossPlatform.md, step H10. [CN] 步骤 H10。
-        id: 'badge-tags', title: 'CYLAnimatedItemView badges', subtitle: 'badgeValue · badgeAttributes',
-        action: () => this.push('pages/BadgeTags', {} as DemoPushParams),
-      } as DemoRow, ...this.generalRows()] : this.generalRows() },
+      { title: CYLLocalizedString('通用'), rows: this.generalRows() },
       { title: CYLLocalizedString('TabBar 外观'), rows: this.appearanceRows() },
       { title: CYLLocalizedString('滚动隐藏：模拟意外情况（issue #13）'), rows: this.scrollSimulationRows() },
       { title: CYLLocalizedString('原地更新 Tab'), rows: this.tabItemUpdateRows(page) },
@@ -1240,6 +1236,23 @@ struct Index {
           // [EN] The sections are one tag list (a titled header per section, More / Less after 3 rows, long press shows the subtitle);
           //      the badge samples stay rows, because a badge is drawn over a row's icon, which a tag has no place for.
           // [CN] 分组共用一个 TagList（每组带标题，超过 3 行出现 More / Less，长按显示副标题）；角标样例仍是行，因为角标画在行图标上，Tag 没有对应位置。
+          if (identifier === DEMO_HOME) {
+            // [EN] The entry of the CYLBadge demo: a large button at the top of the first page, not a tag among the others.
+            // [CN] CYLBadge 演示入口：首页顶部的醒目大按钮，而不是混在其他 Tag 中。
+            ListItem() {
+              Button(`CYLBadge ${CYLLocalizedString('角标')}  ›`)
+                .type(ButtonType.Capsule)
+                .width('100%')
+                .height(56)
+                .fontSize(19)
+                .fontWeight(FontWeight.Bold)
+                .fontColor(Color.White)
+                .backgroundColor('#FF3B30')
+                .id('cyl-badge-entry')
+                .onClick(() => this.push('pages/BadgeTags', {} as DemoPushParams))
+            }
+            .padding({ left: 16, right: 16, top: 12, bottom: 4 })
+          }
           ListItem() {
             CYLTagListView({ tagList: this.cylTagLists.listFor(identifier, this.cylTagSections(identifier)) })
               .height(this.cylTagHeights.get(identifier) ?? 0)

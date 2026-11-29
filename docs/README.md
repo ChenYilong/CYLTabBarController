@@ -365,6 +365,7 @@ docs/
 │   ├── harmonyos-animated-item-still-image-after-end-lottie-a7f8a3c7.png
 │   ├── harmonyos-animated-item-sys-symbol-b30.png
 │   ├── harmonyos-badge-bounce-around-place.png
+│   ├── harmonyos-badge-demo-home-button.png
 │   ├── harmonyos-badge-extraction-p1-6.png
 │   ├── harmonyos-badge-once-animations.png
 │   ├── harmonyos-badge-tags-rotation-spring-repeats.png
