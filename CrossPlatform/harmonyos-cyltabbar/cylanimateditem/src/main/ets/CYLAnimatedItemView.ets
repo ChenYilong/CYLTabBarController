@@ -1,4 +1,4 @@
-import { CYLAnimatedItemTypeRegistry } from './CYLAnimatedItemTypes';
+import { CYLAnimatedItemTypeRegistry, CYLAnimatedItemBadgeAnchorPlace, cylAnimatedItemBadgeAnchor } from './CYLAnimatedItemTypes';
 import { CYLLiquidGlass } from './CYLLiquidGlass';
 import { CYLAnimatedItemBackgroundStyle, CYLAnimatedItemBackgroundModifier } from './CYLAnimatedItemBackground';
 import { CYLAnimatedItemContrast, CYLAnimatedItemContrastKindIcon } from './CYLAnimatedItemContrast';
@@ -1772,16 +1772,43 @@ export struct CYLAnimatedItemView {
   @Builder
   cylTitle() {
     if (this.cylTitleText().length > 0) {
-      Text(this.cylTitleText())
-        .fontSize(this.titleFontSize)
-        .fontColor(this.cylIsRunning() ? this.countdownRunningTitleColor : this.cylEffectiveTitleColor())
-        .constraintSize({ minWidth: this.cylCountdownMinWidth() })
-        .maxLines(this.titleLines > 0 ? Math.floor(this.titleLines) : CYL_UNLIMITED_LINES)
-        .textOverflow({ overflow: this.titleLines > 0 ? TextOverflow.Ellipsis : TextOverflow.None })
-        .textAlign(this.axis === CYLAnimatedItemAxis.Vertical || this.cylIsCountdown() ? TextAlign.Center : TextAlign.Start)
-        .margin(this.cylShowsIcon() ? this.cylLeadingGap(this.spacing) : 0)
-        .accessibilityLevel('no')
+      if (this.cylBadgeIsOnTitle()) {
+        // [EN] No icon: the badge sits on the title's top trailing corner, through a zero-size anchor there. The title has no leading gap without an icon.
+        // [CN] 没有图标：角标通过位于标题右上角的零尺寸锚点显示在该角上。没有图标时标题没有前导间距。
+        Stack() {
+          this.cylTitleLabel()
+          Stack() {
+            CYLBadgeView({ badge: this.cylBadge, anchorWidth: 0, mirrorsInRightToLeft: true })
+          }
+          .width(0)
+          .height(0)
+        }
+        .alignContent(Alignment.TopEnd)
+        .margin(this.cylBadgeReserve())
+        .zIndex(1)
+      } else {
+        this.cylTitleLabel()
+      }
     }
+  }
+
+  /** [EN] A badge shows and the item has a title and no icon. [CN] 有角标，且 item 有标题、没有图标。 */
+  private cylBadgeIsOnTitle(): boolean {
+    return this.cylBadge.value !== null &&
+      cylAnimatedItemBadgeAnchor(this.cylShowsIcon(), this.cylTitleText(), this.cylInternalDivider) === CYLAnimatedItemBadgeAnchorPlace.title;
+  }
+
+  @Builder
+  cylTitleLabel() {
+    Text(this.cylTitleText())
+      .fontSize(this.titleFontSize)
+      .fontColor(this.cylIsRunning() ? this.countdownRunningTitleColor : this.cylEffectiveTitleColor())
+      .constraintSize({ minWidth: this.cylCountdownMinWidth() })
+      .maxLines(this.titleLines > 0 ? Math.floor(this.titleLines) : CYL_UNLIMITED_LINES)
+      .textOverflow({ overflow: this.titleLines > 0 ? TextOverflow.Ellipsis : TextOverflow.None })
+      .textAlign(this.axis === CYLAnimatedItemAxis.Vertical || this.cylIsCountdown() ? TextAlign.Center : TextAlign.Start)
+      .margin(this.cylShowsIcon() ? this.cylLeadingGap(this.spacing) : 0)
+      .accessibilityLevel('no')
   }
 
   /**

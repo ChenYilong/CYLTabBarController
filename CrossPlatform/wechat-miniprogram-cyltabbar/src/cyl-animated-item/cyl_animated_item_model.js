@@ -816,6 +816,7 @@ function cylAnimatedItemModel(input) {
   const countdownWidth = cylAnimatedItemCountdownTitleWidth(p)
   const titleStyle = cylAnimatedItemTitleStyle(p, titleColor, titleLines) + (countdownWidth > 0 ? `min-width: ${countdownWidth}px; text-align: center;` : '')
   const titleLinesClass = cylAnimatedItemTitleLinesClass(titleLines)
+  const showsIcon = !!(fallbackImage || usesEngine || gifShows)
   return {
     title,
     titleStyle,
@@ -834,9 +835,15 @@ function cylAnimatedItemModel(input) {
     //      it is played (docs/GIF-Animation.md). [CN] 作为图片传入的 GIF（没有动画或动画失败）：在被播放之前停在第一帧（绘制在 canvas 上）。
     gifImage: cylGIFImageOf(p, hasSource, fallbackImage),
     gifImageStill: cylGIFImageStillShows(p, hasSource, fallbackImage),
-    showsIcon: !!(fallbackImage || usesEngine || gifShows),
+    showsIcon,
     iconStyle: `width: ${iconWidth}px; height: ${iconHeight}px;` + (badgeReserve ? ` margin: ${badgeReserve}px;` : ''),
     badgeShows: badge.showsBadge,
+    // [EN] The badge anchors on the icon slot, whatever shows in it; with no icon it anchors on the title; with neither there is none.
+    // [CN] 角标锚定在图标位（无论其中显示什么）；没有图标时锚定在标题上；两者都没有时不显示。
+    badgeOnIcon: badge.showsBadge && showsIcon,
+    badgeOnTitle: badge.showsBadge && !showsIcon && !!title,
+    // [EN] The title box takes the title's spacing and the reserved room, so its corner is the corner of the text. [CN] 标题盒子承担标题间距与预留空间，使其角点就是文字的角点。
+    titleBoxStyle: (badgeReserve ? `margin: ${badgeReserve}px;` : '') + cylAnimatedItemSpacingStyle(p),
     // [EN] The anchor is a point on the icon's top trailing corner and centres the badge on itself, so right to left needs no other sign;
     //      `centerOffset` x runs towards the trailing side. [CN] 锚点是图标后缘上角的一个点，角标以它为中心，因此从右到左无需改变符号；`centerOffset` 的 x 指向后缘一侧。
     badgeAnchorStyle: `margin-inline-start: ${badge.offset.x}px; margin-top: ${badge.offset.y}px;`,

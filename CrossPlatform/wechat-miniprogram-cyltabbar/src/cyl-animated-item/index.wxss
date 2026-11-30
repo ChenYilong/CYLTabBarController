@@ -87,6 +87,23 @@
   /* [EN] Wrapped lines are centred under the icon. [CN] 换行后的每一行在图标下方居中。 */
   text-align: center;
 }
+.cyl-animated-item-title-box {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  max-width: 100%;
+}
+.cyl-animated-item-horizontal .cyl-animated-item-title-box {
+  margin-inline-start: 4px;
+}
+.cyl-animated-item-vertical .cyl-animated-item-title-box {
+  margin-top: 2px;
+}
+/* [EN] The box carries the title's spacing, so the badge's corner is the text's corner. [CN] 间距由盒子承担，使角标的角点就是文字的角点。 */
+.cyl-animated-item-title-box > .cyl-animated-item-title {
+  margin: 0 !important;
+}
 .cyl-animated-item-title {
   font-size: 14px;
   white-space: nowrap;

@@ -82,6 +82,7 @@ class CYLTabBarItemButton(context: Context, val item: CYLTabBarItem, val index: 
      * [CN] iOS 放置角标的视图：Tab 的图片视图。液态玻璃（UIKit 的悬浮 TabBar）中为 22 pt 的正方形；其他样式中为图片尺寸（不超过图标区域）。居中于图标。
      */
     internal fun cyl_badgeAnchorRect(): android.graphics.Rect {
+        cyl_titleOnlyBadgeRect()?.let { return it }
         val density = resources.displayMetrics.density
         val liquidGlass = (parent as? CYLTabBar)?.styleRenderer is CYLLiquidGlassTabBarStyle
         val drawable = iconView.drawable
@@ -98,6 +99,17 @@ class CYLTabBarItemButton(context: Context, val item: CYLTabBarItem, val index: 
         val centerX = (iconView.left + iconView.right) / 2
         val centerY = (iconView.top + iconView.bottom) / 2
         return android.graphics.Rect(centerX - anchorWidth / 2, centerY - anchorHeight / 2, centerX + anchorWidth / 2, centerY + anchorHeight / 2)
+    }
+
+    /** [EN] The title's visible text, for a tab with no icon of any kind; else null. [CN] 没有任何图标的 Tab 返回标题可见文字区域，否则为 null。 */
+    private fun cyl_titleOnlyBadgeRect(): android.graphics.Rect? {
+        if (iconView.drawable != null || cyl_tabBarItemAnimationView != null || cyl_customIconView != null) return null
+        val text = titleLabel.layout ?: return null
+        if (titleLabel.text.isNullOrEmpty() || titleLabel.visibility != View.VISIBLE || text.lineCount == 0) return null
+        val origin = titleLabel.left + titleLabel.totalPaddingLeft - titleLabel.scrollX
+        val left = maxOf(titleLabel.left, origin + kotlin.math.floor(text.getLineLeft(0)).toInt())
+        val right = minOf(titleLabel.right, origin + kotlin.math.ceil(text.getLineRight(0)).toInt())
+        return android.graphics.Rect(left, titleLabel.top, right, titleLabel.bottom)
     }
 
     internal var onTap: (() -> Unit)? = null
