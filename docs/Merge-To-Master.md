@@ -37,6 +37,8 @@
 |:---|:---|
 | 用户原话（2026-11-30，原文照录）："请advisor在本分支对应文档，没有就新建文档，评估目前是否达到合并master分支要求 重点查看cylbadge repin适配情况，给出合并master的评分标准以及验收标准，支持gap missing point 并给出修复建议，给出详细步骤至少十条。全英文文档<br>sonnet根据advisor建议以及修复步骤完成分数提升，一直到100分<br>将你刚刚修复的bug 转发给windows session排查crossplatform是否也存在该问题，并排查，对齐实现逻辑。修复类似bug<br>更新cylbadge文档，英文新增一条边界准则确认没有图标时 CYLBadge 会锚定在标题上<br>请advisor 更新cylbadge文档，英文新增一条边界准则，评估基于目前cemanimateditemview代码实现，是否存在icon具有多个icon图标时 ，CYLBadge 会锚定在具体哪一个icon上，并且首先要确认是否存在该场景以及如何处理。还有一个边界场景icon被替换比如通过网络加载或者本地资源替换后，如何通知cylbadge重新恢复显示到新icon上，如何在适合情况下触发重新加载，请advisor完成该边界场景方案设计以及具体步骤。全英文文档，该问题涉及iOS以及crossplatform两个文档更新，并请sonnet完成代码实现" | The owner's words (2026-11-30, quoted as written in the left column). In English: (1) the advisor assesses, in a document of this branch (a new one if none fits), whether the branch meets the bar for merging to `master`, with the focus on the CYLBadge re-pin, with a scoring rubric, acceptance criteria, the missing points, fixes and at least ten steps, all in English; (2) Sonnet follows those steps until the score is 100; (3) forward the bug just fixed to the Windows session so it checks the other platforms, aligns the logic and fixes similar bugs; (4) add to the CYLBadge document the edge rule that with no icon the badge anchors on the title; (5) the advisor adds the edge rules for several icons and for a replaced icon (network or local) to the iOS and cross-platform documents, with a design and steps, and Sonnet implements them. |
 | 本节按用户要求使用英文（见右列）。 | Rubric of this task (100, pass 60): this document: 15; the three edge rules with designs in both badge documents: 15; the bug relayed to Windows: 5; the title anchor on iOS, failing tests first: 15; badge set before the icon exists, and icon replacement, on iOS: 15; multiple-icon tests: 5; this repository's own rows of the merge rubric closed (iOS below 27, `pod lib lint`, forwarding tests, screenshots, one CI head): 30. State: TODO, 5 / 100 (the relay). |
+| 用户原话（2026-11-30，第二个任务，原文照录）："A<br>核查crossplatform 是否需要对标修复 并继续修复 保持一致性4 个角标缺口（80/100，iOS 已实现）： 新增最小尺寸、四边内边距、文字属性、VoiceOver 描述。不设置时沿用原有行为。<br>多端启动图统一 与iOS保持一致并继续完成本pr合并master评分标准中的missing point为合并到master做准备" | The owner's words (2026-11-30, second task, quoted as written in the left column). In English: choice **A** for PR #788; check whether the other platforms need fixes to match iOS on the four badge options (minimum size, per-edge insets, text attributes, VoiceOver wording; unchanged behaviour when unset) and keep fixing until consistent; make the launch images of all platforms the same, consistent with iOS; keep closing the missing points of this merge rubric. |
+| 本节按用户要求使用英文（见右列）。 | Rubric of the second task (100, pass 60): choice A carried out: 10; parity audit of the four options against iOS, with findings fixed by the platform's owner session: 30; one launch image on every platform, iOS included, each seen on a simulator or emulator: 30; missing points of this document that belong to this session closed: 30. State: TODO, 10 / 100 (choice A: #824 targets `master`, #788 is closed, its branch is kept). |
 
 ## [CN]结论
 ## [EN]Verdict
@@ -54,7 +56,7 @@
 |:---|:---|
 | 本节按用户要求使用英文（见右列）。 | Merge only when every gate holds, or the owner waives it in writing. |
 | 本节按用户要求使用英文（见右列）。 | **G1** Every workflow is green on one head, and nothing is pushed after it. |
-| 本节按用户要求使用英文（见右列）。 | **G2** The owner has chosen what happens to PR #788, the only open PR to `master`. |
+| 本节按用户要求使用英文（见右列）。 | **G2** The owner has chosen what happens to PR #788. **Met 2026-11-30:** closed; #824 targets `master`. |
 | 本节按用户要求使用英文（见右列）。 | **G3** No Critical or Major bug is open. |
 | 本节按用户要求使用英文（见右列）。 | **G4** The dependency pins converge (rows C1–C5). |
 | 本节按用户要求使用英文（见右列）。 | **G5** The publish chain is decided: CYLDeallocBlockExecutor 1.4.0, and the CYLUtils, CYLBadge and CYLAnimatedItem pods on CocoaPods trunk. `CYLTableViewPlaceHolder` `ab5fd16e` already depends on a CYLBadge pod that is not published. |
@@ -132,7 +134,7 @@
 
 | 中文 | English |
 |:---|:---|
-| 本节按用户要求使用英文（见右列）。 | 1. PR #788: retarget #824 to `master` and then close #788 (keeping its branch, which #813 targets), or only close it and reopen it for the release? |
+| 本节按用户要求使用英文（见右列）。 | 1. PR #788: **answered 2026-11-30 (choice A).** #824 now targets `master`; #788 is closed; `feat/cross-platform-components` is kept because #813 targets it. |
 | 本节按用户要求使用英文（见右列）。 | 2. Publish chain: when are CYLDeallocBlockExecutor 1.4.0 and the CYLUtils, CYLBadge and CYLAnimatedItem pods published, and in what order? |
 | 本节按用户要求使用英文（见右列）。 | 3. The flat tint commit `a868d237` is marked unfinished and unreviewed: who reviews it, and are its visible changes accepted? |
 | 本节按用户要求使用英文（见右列）。 | 4. The open decisions in sections 4 and 8.6 of the handover document. |
