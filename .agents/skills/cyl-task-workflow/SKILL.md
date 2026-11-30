@@ -103,7 +103,7 @@ Before any git operation (commit, push, pull, rebase, merge, branch, tag, reset,
 
 ## Reading outside the repository (updated 2026-11-30, owner)
 
-One project-related file outside the repository may be read without asking. For two or more (counted per task; a listing or search counts as two or more), ask the advisor with the paths and the reason: read if it says needed; if it cannot decide, the owner authorizes. Reads only; never credentials or unrelated folders; the advisor grants no tool permission. Name the outside files read in the reply. Full rule: `docs/instructions/file-scope.md`.
+One project-related file outside the repository may be read without asking. For two or more (counted per task; a listing or search counts as two or more), ask the advisor with the paths and the reason: read if it says needed; if it cannot decide, the owner authorizes. Reads only; never credentials or unrelated folders; the advisor grants no tool permission. Name the outside files read in the reply. Since 2026-11-30 the hook does not check shell commands (owner): follow these rules for shell reads yourself. Full rule: `docs/instructions/file-scope.md`.
 
 ## Review a question before asking the owner (added 2026-11-30, owner)
 

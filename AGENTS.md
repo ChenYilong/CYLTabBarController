@@ -21,7 +21,7 @@ Every rule has a tag. Each tag has a visible heading with its summary; the full 
 
 - By default, read files only under the path of this Git repository: the project whose folder name the reply greeting carries (`<folder>` in the `reply-greeting` tag). Never go beyond this project.
 - Outside it, one project-related file may be read without asking. Two or more (counted per task; any listing or search counts): ask the advisor; read if it says needed; if it cannot decide, the owner authorizes.
-- Reads only. Never credentials or unrelated folders; the advisor grants no tool permission.
+- Reads only. Never credentials or unrelated folders; the advisor grants no tool permission. The hook no longer checks shell commands (owner, 2026-11-30): follow these rules for them yourself.
 - Full rule: at reference of this tag (not required; do not read by default).
 
 ## Task workflow and sessions (tag: `task-workflow`)

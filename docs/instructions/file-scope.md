@@ -35,8 +35,14 @@ The owner's vault hook `.claude/hooks/file_scope.py` (not part of this repositor
 
 - The Read tool reads the first outside file of a task without a prompt; reading it again also passes. An owner's
   prompt starts a new task; wrapped notifications and peer messages do not.
-- A second file, a folder, Grep, Glob, an edit, a shell command that names an outside path, and a sensitive file
+- A second file, a folder, Grep, Glob, an edit and a sensitive file
   (credentials, settings, hidden folders under the home folder, `~/Library` except `Developer`) still prompt.
 - **Rule 5's advisor step is not enforced by the hook:** the session transcript keeps advisor answers encrypted
   (`advisor_redacted_result`), so the hook cannot tell a yes from a no. When it prompts for two or more files, the
   owner still answers the prompt, also after the advisor said the read is needed.
+
+**Shell commands (changed 2026-11-30 by the owner: authorize the `PreToolUse:Bash` hook without asking).** The vault
+settings no longer run this hook for Bash, so it never prompts for a shell command and does not check what one reads.
+Rules 4 to 8 still apply to shell reads and the agent follows them itself: outside files are counted per task, two or
+more go to the advisor, reads only, no credential files, no unrelated folders, and the files read are named in the reply.
+The tool's own permission prompts and the sandbox are unchanged.
