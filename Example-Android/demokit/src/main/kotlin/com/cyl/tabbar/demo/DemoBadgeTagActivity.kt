@@ -26,6 +26,8 @@ import com.cyl.tabbar.cylBadge
 import com.cyl.tabbar.cylBadgeIcon
 import com.cyl.tabbar.cylBadgeTitleForRow
 
+private const val CLEAR_LABEL = "badgeValue = nil"
+
 /**
  * [EN] docs/Animated-Item-Badge.md, step A12: badges on tags made of CYLAnimatedItemView. A tag only sets `badgeValue` and
  *      `badgeAttributes`; its image is the plain icon. Repeat counts and the rotation have no attribute key, so those tags
@@ -188,10 +190,10 @@ class DemoBadgeTagActivity : AppCompatActivity() {
         }
         add(Button(this).apply {
             isAllCaps = false
-            text = "badgeValue = nil"
+            text = CLEAR_LABEL
             setOnClickListener {
                 showsBadges = !showsBadges
-                text = if (showsBadges) "badgeValue = nil" else "badgeValue"
+                text = if (showsBadges) CLEAR_LABEL else "badgeValue"
                 tags.take(samples.size).forEachIndexed { index, item -> apply(item, samples[index]) }
                 column.postDelayed(::logFrames, 500)
             }
@@ -210,7 +212,7 @@ class DemoBadgeTagActivity : AppCompatActivity() {
             apply(item, sample)
         }
         // [EN] The reference without a badge (AC1). [CN] 没有角标的对照（AC1）。
-        tag("badgeValue = nil").also { tags += it; flow.addView(it) }
+        tag(CLEAR_LABEL).also { tags += it; flow.addView(it) }
         // [EN] A badge on an animated icon (AC6): a tap plays it. [CN] 动画图标上的角标（AC6）：点按播放。
         tag("GIF · badgeValue = \"8\"").also { item ->
             item.animationURL = "file:///android_asset/cyl_tab_sample_animated.gif"

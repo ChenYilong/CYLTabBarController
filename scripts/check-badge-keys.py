@@ -45,30 +45,45 @@ BRIDGES = [
 ]
 
 
-def main():
-    failed = False
+def read(path):
+    with open(os.path.join(ROOT, path), encoding='utf-8') as source:
+        return source.read()
+
+
+# [EN] Sources that list the keys in one object literal: the literal's opening line. [CN] 把键写在一个对象字面量里的源文件：该字面量的开头。
+LITERALS = {
+    'mini program': ('const CYLBadgeAttributeKey = {', '};'),
+    'React Native': ('export const CYLBadgeAttributeKey = {', '} as const;'),
+}
+
+
+def source_keys(name, path, pattern):
+    if name not in LITERALS:
+        return keys_of(path, pattern)
+    start, end = LITERALS[name]
+    block = read(path).split(start, 1)[1].split(end, 1)[0]
+    return [value for _, value in re.findall(r"(\w+): '(\w+)'", block)]
+
+
+def bridges_match():
+    matched = True
     for name, names, files in BRIDGES:
+        complete = True
         for path in files:
-            text = open(os.path.join(ROOT, path), encoding='utf-8').read()
+            text = read(path)
             missing = [n for n in names if n not in text]
             if missing:
-                failed = True
+                complete = matched = False
                 print(f'FAIL  {name}: {path} lacks {missing}')
-        else:
-            pass
-        if not failed:
+        if complete:
             print(f'PASS  {name}: {", ".join(names)} on both sides')
+    return matched
+
+
+def main():
+    failed = not bridges_match()
     for name, path, pattern in SOURCES:
-        keys = keys_of(path, pattern)
-        if name == 'mini program':
-            text = open(os.path.join(ROOT, path), encoding='utf-8').read()
-            block = re.search(r'const CYLBadgeAttributeKey = \{(.*?)\};', text, re.S).group(1)
-            keys = re.findall(r"(\w+): '(\w+)'", block)
-            keys = [v for k, v in keys]
-        if name == 'React Native':
-            text = open(os.path.join(ROOT, path), encoding='utf-8').read()
-            block = re.search(r'export const CYLBadgeAttributeKey = \{(.*?)\} as const;', text, re.S).group(1)
-            keys = re.findall(r"\w+: '(\w+)'", block)
+        keys = source_keys(name, path, pattern)
         if keys == EXPECTED:
             print(f'PASS  {name}: the eleven keys')
         else:

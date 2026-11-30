@@ -849,6 +849,7 @@ docs/
 │   ├── macos.md
 │   ├── plus-button.md
 │   ├── reply-greeting.md
+│   ├── resources.md
 │   ├── screenshots.md
 │   ├── task-workflow.md
 │   ├── testing.md
