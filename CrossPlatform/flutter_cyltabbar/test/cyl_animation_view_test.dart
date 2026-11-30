@@ -170,8 +170,10 @@ void tintTests() {
         CYLBadgeAttributeKey.value, CYLBadgeAttributeKey.color, CYLBadgeAttributeKey.animation, CYLBadgeAttributeKey.radius,
         CYLBadgeAttributeKey.centerOffset, CYLBadgeAttributeKey.textColor, CYLBadgeAttributeKey.font, CYLBadgeAttributeKey.borderColor,
         CYLBadgeAttributeKey.borderWidth, CYLBadgeAttributeKey.maximumNumber, CYLBadgeAttributeKey.respectsReduceMotion,
+        CYLBadgeAttributeKey.minimumSize, CYLBadgeAttributeKey.contentInsets, CYLBadgeAttributeKey.accessibilityDescription,
       ],
-      ['value', 'color', 'animation', 'radius', 'centerOffset', 'textColor', 'font', 'borderColor', 'borderWidth', 'maximumNumber', 'respectsReduceMotion'],
+      ['value', 'color', 'animation', 'radius', 'centerOffset', 'textColor', 'font', 'borderColor', 'borderWidth', 'maximumNumber', 'respectsReduceMotion',
+        'minimumSize', 'contentInsets', 'accessibilityDescription'],
     );
   });
 }

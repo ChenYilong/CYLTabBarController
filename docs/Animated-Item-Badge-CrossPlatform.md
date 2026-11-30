@@ -222,7 +222,19 @@
 | `cylBadgeTextAttributes`（`[NSAttributedString.Key: Any]?`，默认 nil）：叠加在 `font` 与 `textColor` 之上，同名键以它为准，并按它量尺寸。只有 iOS 原生接口，没有样式键（值类型依赖平台）。 | `cylBadgeTextAttributes` (`[NSAttributedString.Key: Any]?`, default nil): laid over `font` and `textColor` (its keys win) and used to measure the text. Native iOS API only, no style key (the value types are platform specific). |
 | `cylBadgeAccessibilityDescription`（`String?`，默认 nil；样式键 `accessibilityDescription`）：nil 用现有描述；非空字符串替换它；`""` 表示组件什么都不写。任何宿主都能用，不需要实现 `CYLBadgeHosting`。 | `cylBadgeAccessibilityDescription` (`String?`, default nil; style key `accessibilityDescription`): nil keeps the current wording; a non-empty string replaces it; `""` makes the component write nothing. Any host can use it, without implementing `CYLBadgeHosting`. |
 | **iOS 状态（2026-11-30，`Mac`）**：四项已实现。`UITabBarItem`、`UIBarButtonItem`、`UIViewController` 与 Tab 按钮（`UIControl`）上同名属性会转给显示角标的视图。测试 `CYLBadgeOptionTests`（9 个）；全部单元测试 438 个，3 个跳过，0 失败（iOS 27.2 模拟器）。iOS 17.5 模拟器（旧角标类 `CYLBadgeLabel`）上只跑角标相关的 25 个测试，0 失败；首次在 17.5 上运行时发现取消 `cylBadgeTextAttributes` 后旧属性仍保留，已修复。测试先于实现写好，但在旧代码上无法编译，没有单独得到断言失败。未验证：`UITabBarItem`、`UIBarButtonItem`、`UIViewController` 三条转发没有专门的测试；iOS 26 以上导航栏的系统角标不使用这些选项；没有截图，没有用 VoiceOver 实听。 | **iOS state (2026-11-30, `Mac`)**: all four are implemented. The same properties on `UITabBarItem`, `UIBarButtonItem`, `UIViewController` and tab buttons (`UIControl`) pass to the view that shows the badge. Tests: `CYLBadgeOptionTests` (9); all unit tests 438, 3 skipped, 0 failures (iOS 27.2 simulator). On an iOS 17.5 simulator (the earlier badge class, `CYLBadgeLabel`) only the 25 badge tests ran, 0 failures; the first run there showed that removed `cylBadgeTextAttributes` stayed on the label, which is fixed. The tests were written first, but they did not compile against the old code, so no assertion failure was seen on its own. Not verified: the `UITabBarItem`, `UIBarButtonItem` and `UIViewController` forwarding has no test of its own; the system badge of navigation bars on iOS 26 and later does not use these options; no screenshot, and nothing was heard in VoiceOver. |
-| TODO（`Win`）：其他平台按同名实现；移植完成前 `scripts/check-badge-keys.py` 只比对原有 11 个键。 | TODO (`Win`): the other platforms add the same names; until then `scripts/check-badge-keys.py` compares only the eleven earlier keys. |
+| **其他平台状态（2026-11-30，`Win`）**：四个选项与三个样式键已移植，见下表；`scripts/check-badge-keys.py` 现在比对 14 个键。 | **State of the other platforms (2026-11-30, `Win`):** the four options and the three style keys are ported, see the table below; `scripts/check-badge-keys.py` now compares 14 keys. |
+
+| Platform | Names | Text attributes (no style key) | Checked |
+|:---|:---|:---|:---|
+| Android | `View.cylBadgeMinimumSize`, `cylBadgeContentInsets`, `cylBadgeTextAttributes`, `cylBadgeAccessibilityDescription`, `cylResetBadgeAttributes` | `List<CharacterStyle>` spans | unit tests (Robolectric) and demo app compile; not looked at on a device |
+| HarmonyOS | `CYLBadge.minimumSize`, `contentInsets`, `textAttributes`, `accessibilityDescription`, `resetBadgeAttributes` | `CYLBadgeTextAttributes`: color, size, weight, family, style, letter spacing, decoration | parsing and sizing by `node --test`; the ArkUI code is not built yet |
+| Mini Program | the three style keys in `badgeAttributes`; `badgeTextStyle` (`cyl-animated-item`), `textStyle` (`cyl-badge`) | CSS declarations, sized by the page layout | `node --test`; not run in the developer tools |
+| React Native | the three keys of `CYLBadgeAttributeKey` (arrays allowed) | none: no style key, and the wrapper has no native text-attributes prop | `tsc`, `jest`; the wrapper's Android and iOS code is not compiled |
+| Flutter | the three keys of `CYLBadgeAttributeKey` | none, as React Native | `flutter test`; no app build |
+
+| 中文 | English |
+|:---|:---|
+| 与 iOS 的差异：Mini Program 与鸿蒙的角标默认尺寸本来就与 iOS 不同，只有设置内边距或最小尺寸时才按上述规则计算。Mini Program 的样式键 `accessibilityDescription` 优先于 `badgeAccessibilityLabel`，鸿蒙相同。Android 标签栏宿主的复原没有单独测试。 | Differences: the default badge sizes of the Mini Program and HarmonyOS were never those of iOS; the rules above apply once insets or a minimum size is set. In the Mini Program and HarmonyOS the style key `accessibilityDescription` wins over `badgeAccessibilityLabel`. The reset in the Android tab bar host view has no test of its own. |
 
 ## [CN]规则：每个平台一样
 ## [EN]Rules: the same on every platform
@@ -281,7 +293,7 @@
 |:---|:---|
 | 本节按用户要求使用英文（见右列）。 | **Rule (every platform):** keep the badge on an anchor that outlives the icon views, so a replacement (local or from the network) only lays the anchor out again; do not show the badge again. If a badge was set while there was nothing to anchor on, show it once when the anchor first gets a size. Where a badge sits on the icon view itself, move it to the new view with its settings. |
 | 本节按用户要求使用英文（见右列）。 | **Confirm by:** a badge set before a slow icon arrives is visible afterwards; replacing the icon, and an animation that fails to load, keep the same badge. |
-| 本节按用户要求使用英文（见右列）。 | **State:** TODO for Android, HarmonyOS, Mini Program, React Native and Flutter (Win, not checked). |
+| 本节按用户要求使用英文（见右列）。 | **State (2026-11-30, Win), only the "set while there was nothing to anchor on" case:** with no icon and no title it did **not reproduce** on Android `CYLAnimatedItemView` (Robolectric test, passed without a code change). Mini Program: the model keeps the badge (`node --test`); its layout was not run. HarmonyOS: from reading the source the badge state outlives the icon; not run. A slow network icon, a replaced icon and a failed animation were not checked: TODO. |
 
 ### [CN]复用角标时复原已删除的样式
 ### [EN]Reused badges: removed style goes back to the default
@@ -289,8 +301,8 @@
 | 中文 | English |
 |:---|:---|
 | 本节按用户要求使用英文（见右列）。 | **Rule:** every show writes the complete style, and a style key that is no longer set goes back to its default. Source: the iOS bug fixed in `7c68defa` (removed text attributes stayed on a label before iOS 27). iOS resets removed keys of `badgeAttributes` (`cylResetRemovedBadgeAttributes`). |
-| 本节按用户要求使用英文（见右列）。 | **Reported by the Windows session from reading the sources (nothing run, not fixed):** Android `CYLAnimatedItemView.updateBadge` (and likely `CYLTabBarHostView.showBadge`) and HarmonyOS `cylBadgeDidChange` apply only the keys present, so a removed key keeps its old value; React Native and Flutter inherit Android's case. Android `CYLBadgeView` and the Mini Program rewrite the whole style. |
-| 本节按用户要求使用英文（见右列）。 | **State:** TODO (Win). |
+| 本节按用户要求使用英文（见右列）。 | **Found and fixed by the Windows session (2026-11-30):** Android `CYLAnimatedItemView` kept a removed key (reproduced by a failing test, then fixed); `CYLTabBarHostView` applied styles the same way and now resets too (no test of its own); HarmonyOS `cylBadgeDidChange` had the same pattern (fixed; the removed-key rule is covered by `node --test`). React Native and Flutter use the Android core. Android `CYLBadgeView` and the Mini Program already rewrote the whole style. |
+| 本节按用户要求使用英文（见右列）。 | **State (2026-11-30):** done on Android and HarmonyOS; see "Checked" in the table of "CYLBadge gaps reported by dependents" for what was run. |
 
 ## [CN]命名：哪里需要 cyl 前缀（按平台重新评估）
 ## [EN]Naming: where a cyl prefix is needed (reassessed per platform)

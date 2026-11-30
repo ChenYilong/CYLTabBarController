@@ -931,6 +931,10 @@ tagButton.cylBadgeTextAttributes = [.kern: 0.5]
 tagButton.cylBadgeAccessibilityDescription = ""   // the button's own label already says it
 ```
 
+| 中文 | English |
+|:---|:---|
+| 其他平台的名称、限制与验证范围见 [Animated-Item-Badge-CrossPlatform.md](Animated-Item-Badge-CrossPlatform.md)，"依赖仓库报告的 CYLBadge 缺口"。 | Names, limits and what was verified on the other platforms: [Animated-Item-Badge-CrossPlatform.md](Animated-Item-Badge-CrossPlatform.md), "CYLBadge gaps reported by dependents". |
+
 ## [CN]边界准则：没有图标时锚定在标题上
 ## [EN]Edge case: with no icon, the badge anchors on the title
 

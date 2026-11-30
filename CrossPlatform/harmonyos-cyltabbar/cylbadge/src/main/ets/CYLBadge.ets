@@ -2,6 +2,7 @@ import BuildProfile from '../../../BuildProfile';
 import { curves } from '@kit.ArkUI';
 import { i18n } from '@kit.LocalizationKit';
 import { BadgeEvents } from './CYLBadgeEvents';
+import { CYLBadgeAttributeKey, CYLBadgeInsets, CYLBadgeSize, CYLBadgeTextBox, cylBadgeTextBox } from './CYLBadgeAttributeParser';
 
 /**
  * [EN] Badges, ported from the Android sources (CYLBadge.kt, CYLBadgeExtensions.kt) with the iOS names
@@ -36,6 +37,20 @@ export interface CYLOffset {
 const CYL_DEFAULT_RADIUS: number = 4;
 const CYL_DEFAULT_MARGIN: number = 8;
 const CYL_DEFAULT_FONT_SIZE: number = 9;
+
+/**
+ * [EN] The text attributes of a badge, HarmonyOS's form of iOS' rich-text attributes: each one set wins over the badge's font and
+ *      text color, for drawing and sizing. [CN] 角标的文字属性（iOS 富文本属性的鸿蒙写法）：设置的每一项覆盖角标的字体与文字颜色，用于绘制与量尺寸。
+ */
+export interface CYLBadgeTextAttributes {
+  fontColor?: ResourceColor;
+  fontSize?: number;
+  fontWeight?: FontWeight;
+  fontFamily?: string;
+  fontStyle?: FontStyle;
+  letterSpacing?: number;
+  decoration?: TextDecorationType;
+}
 
 /**
  * [EN] CYLBadgeAppearance: the defaults of every badge (globalAppearance); a value set on a badge wins (#425).
@@ -138,6 +153,13 @@ export class CYLBadge {
   cornerRadius?: number;
   borderColor?: ResourceColor;
   borderWidth?: number;
+  /** [EN] A text badge's smallest size (vp); a dot ignores it. [CN] 文字角标的最小尺寸（vp）；红点忽略。 */
+  minimumSize?: CYLBadgeSize;
+  /** [EN] The space around the text (vp); once set it replaces `margin`. [CN] 文字四周的内边距（vp）；一旦设置即取代 `margin`。 */
+  contentInsets?: CYLBadgeInsets;
+  textAttributes?: CYLBadgeTextAttributes;
+  /** [EN] What a screen reader says for the badge; '': nothing; undefined: the built-in wording. [CN] 屏幕阅读器朗读内容；''：不朗读；undefined：内置描述。 */
+  accessibilityDescription?: string;
   /**
    * [EN] How many times the animation plays: undefined uses the type's default (forever for Scale / Shake / Bounce /
    *      Breathe, once for the *Once types), -1 forever, n > 0 n times (shakeAnimationRepeatTimes,
@@ -221,6 +243,40 @@ export class CYLBadge {
 
   isPauseBadge(): boolean {
     return this.paused;
+  }
+
+  /**
+   * [EN] -cylResetBadgeAttributes: the named style keys go back to their defaults on this badge.
+   * [CN] 让指定的样式键在本角标上恢复默认值。
+   */
+  resetBadgeAttributes(names: string[]): void {
+    for (const name of names) {
+      if (name === CYLBadgeAttributeKey.color) {
+        this.backgroundColor = undefined;
+      } else if (name === CYLBadgeAttributeKey.textColor) {
+        this.textColor = undefined;
+      } else if (name === CYLBadgeAttributeKey.font) {
+        this.fontSize = undefined;
+      } else if (name === CYLBadgeAttributeKey.radius) {
+        this.radius = undefined;
+      } else if (name === CYLBadgeAttributeKey.centerOffset) {
+        this.centerOffset = undefined;
+      } else if (name === CYLBadgeAttributeKey.maximumNumber) {
+        this.maximumBadgeNumber = undefined;
+      } else if (name === CYLBadgeAttributeKey.borderColor) {
+        this.borderColor = undefined;
+      } else if (name === CYLBadgeAttributeKey.borderWidth) {
+        this.borderWidth = undefined;
+      } else if (name === CYLBadgeAttributeKey.respectsReduceMotion) {
+        this.respectsReduceMotion = false;
+      } else if (name === CYLBadgeAttributeKey.minimumSize) {
+        this.minimumSize = undefined;
+      } else if (name === CYLBadgeAttributeKey.contentInsets) {
+        this.contentInsets = undefined;
+      } else if (name === CYLBadgeAttributeKey.accessibilityDescription) {
+        this.accessibilityDescription = undefined;
+      }
+    }
   }
 
   /** [EN] -resetBadgeAppearance: back to the global appearance. [CN] 恢复为全局外观。 */
@@ -417,7 +473,7 @@ export struct CYLBadgeView {
     if (this.badge.displayText() === null) {
       return (this.badge.radius ?? this.appearance().radius) * 2;
     }
-    return (this.badge.fontSize ?? this.appearance().fontSize) * 1.2 + (this.badge.margin ?? this.appearance().margin);
+    return this.cylTextBox().height;
   }
 
   /** [EN] The badge's width: a dot's diameter, or a text badge's width. [CN] 角标宽度：红点直径或文字角标宽度。 */
@@ -452,23 +508,30 @@ export struct CYLBadgeView {
    * [CN] 文字角标宽度：测量的文字宽度加边距，至少为角标高度（一位数字为圆形）。不写死，"NEW" 保持单行。
    */
   cylTextBadgeWidth(): number {
-    const fontSize = this.badge.fontSize ?? this.appearance().fontSize;
+    return this.cylTextBox().width;
+  }
+
+  private cylFontSize(): number {
+    return this.badge.textAttributes?.fontSize ?? this.badge.fontSize ?? this.appearance().fontSize;
+  }
+
+  private cylTextBox(): CYLBadgeTextBox {
+    const fontSize = this.cylFontSize();
     const margin = this.badge.margin ?? this.appearance().margin;
-    const height = fontSize * 1.2 + margin;
     const text = this.badge.displayText() ?? '';
     let textWidth = text.length * fontSize * 0.62;
     try {
       const px = this.getUIContext().getMeasureUtils().measureText({
-        textContent: text, fontSize: fontSize, fontWeight: FontWeight.Bold,
+        textContent: text, fontSize: fontSize, fontWeight: this.badge.textAttributes?.fontWeight ?? FontWeight.Bold,
+        fontFamily: this.badge.textAttributes?.fontFamily, fontStyle: this.badge.textAttributes?.fontStyle,
+        letterSpacing: this.badge.textAttributes?.letterSpacing ?? 0,
       });
       textWidth = this.getUIContext().px2vp(px);
     } catch (e) {
       // [EN] Estimate when measuring is not available. [CN] 无法测量时估算。
     }
-    // [EN] The border is drawn inside the width, so it is added on both sides or a bordered badge clips its text.
-    // [CN] 描边绘制在宽度之内，因此两侧都要加上，否则带描边的角标会裁切文字。
     const border = this.badge.borderWidth ?? this.appearance().borderWidth;
-    return Math.max(height, Math.ceil(textWidth) + margin + border * 2);
+    return cylBadgeTextBox(textWidth, fontSize * 1.2, margin, border, this.badge.contentInsets, this.badge.minimumSize);
   }
 
   /** [EN] The badge centre's x in the anchor. [CN] 角标中心在锚点中的 x。 */
@@ -504,17 +567,23 @@ export struct CYLBadgeView {
             .height((this.badge.radius ?? this.appearance().radius) * 2)
             .fill(this.badge.backgroundColor ?? this.appearance().backgroundColor)
         } else {
+          // [EN] Every text attribute is written each time, with its default when unset, so a removed one leaves nothing behind. [CN] 每次写入全部文字属性（未设置时写默认值），取消后不残留。
           Text(this.badge.displayText())
-            .fontSize(this.badge.fontSize ?? this.appearance().fontSize)
-            .fontWeight(FontWeight.Bold)
-            .fontColor(this.badge.textColor ?? this.appearance().textColor)
+            .fontSize(this.cylFontSize())
+            .fontWeight(this.badge.textAttributes?.fontWeight ?? FontWeight.Bold)
+            .fontColor(this.badge.textAttributes?.fontColor ?? this.badge.textColor ?? this.appearance().textColor)
+            .fontFamily(this.badge.textAttributes?.fontFamily ?? 'HarmonyOS Sans')
+            .fontStyle(this.badge.textAttributes?.fontStyle ?? FontStyle.Normal)
+            .letterSpacing(this.badge.textAttributes?.letterSpacing ?? 0)
+            .decoration({ type: this.badge.textAttributes?.decoration ?? TextDecorationType.None })
             .textAlign(TextAlign.Center)
             // [EN] One line: the badge grows with its text (iOS sizeToFit, Android wrap_content), never wraps (issue list #1).
             // [CN] 单行：角标随文字变宽，不换行（问题 #1）。
             .maxLines(1)
-            .padding({ left: (this.badge.margin ?? this.appearance().margin) / 2, right: (this.badge.margin ?? this.appearance().margin) / 2 })
-            .height((this.badge.fontSize ?? this.appearance().fontSize) * 1.2 + (this.badge.margin ?? this.appearance().margin))
-            .width(this.cylTextBadgeWidth())
+            .padding({ left: this.cylTextBox().paddingLeft, right: this.cylTextBox().paddingRight,
+              top: this.cylTextBox().paddingTop, bottom: this.cylTextBox().paddingBottom })
+            .height(this.cylTextBox().height)
+            .width(this.cylTextBox().width)
             .backgroundColor(this.badge.backgroundColor ?? this.appearance().backgroundColor)
             .borderRadius((this.badge.cornerRadius ?? this.appearance().cornerRadius) > 0
               ? (this.badge.cornerRadius ?? this.appearance().cornerRadius) : 100)

@@ -453,7 +453,7 @@ PlusButton.register()
 | 自定义 TabBar 外观、液态玻璃与扁平样式 / Tab bar appearance, Liquid Glass and FlatDesign | [使用指南](docs/Usage-Guide.md)、[扁平样式外观](docs/FlatDesign-StandardAppearance.md) |
 | 点击动画、声音、触感与手势 / Tap animations, sounds, haptics and gestures | [使用指南](docs/Usage-Guide.md)、[Tab 交互](docs/TabBarItem-Gestures.md) |
 | Lottie、PAG、Rive、SVGA、GIF 动画图标 / Lottie, PAG, Rive, SVGA and GIF animated icons | [动画图标快速上手](docs/Tab-Icon-Animation-Quick-Start.md) |
-| 角标（CYLBadgeView）/ Badges (CYLBadgeView) | [使用指南](docs/Usage-Guide.md)；最小尺寸、内边距、文字属性、VoiceOver 描述 / minimum size, insets, text attributes, VoiceOver wording：[角标选项 / badge options](docs/Animated-Item-Badge.md) |
+| 角标（CYLBadgeView）/ Badges (CYLBadgeView) | [使用指南](docs/Usage-Guide.md)；最小尺寸、内边距、文字属性、VoiceOver 描述 / minimum size, insets, text attributes, VoiceOver wording：[角标选项 / badge options](docs/Animated-Item-Badge.md)；其他平台 / other platforms：[跨平台 / cross-platform](docs/Animated-Item-Badge-CrossPlatform.md) |
 | 深色模式、本地化、横竖屏 / Dark Mode, localization, orientation | [使用指南](docs/Usage-Guide.md) |
 | 换肤 / Skins | [换肤](docs/Theme-Switching.md) |
 | 滚动时缩小或隐藏 TabBar / Minimize or hide the bar on scroll | [滚动隐藏](docs/TabBar-Minimize-On-Scroll.md) |

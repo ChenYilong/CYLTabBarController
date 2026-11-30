@@ -767,8 +767,10 @@ function cylAnimatedItemBadgeState(p, title) {
   // [CN] 角标（iOS `badgeValue` / `badgeAttributes` / `reservesBadgeSpace`）：由 cyl-badge 画在图标右上角的锚点上，除非开启 `reservesBadgeSpace`
   //      否则不参与测量；在 item 自身的标签之后朗读。描述文字由宿主给出（`badgeAccessibilityLabel`，由 App 本地化）；没有时朗读角标文字，红点不追加内容。
   const badge = cylBadgeViewModel(p.badgeValue, p.badgeAttributes)
-  const badgeReserve = p.reservesBadgeSpace === true && badge.showsBadge ? (cylBadgeParseAttributes(p.badgeAttributes).radius || 8) : 0
-  const badgeDescription = badge.showsBadge ? (p.badgeAccessibilityLabel || badge.text) : ''
+  const parsed = cylBadgeParseAttributes(p.badgeAttributes)
+  const badgeReserve = p.reservesBadgeSpace === true && badge.showsBadge ? (parsed.radius || 8) : 0
+  // [EN] The style key `accessibilityDescription` wins over `badgeAccessibilityLabel`; '' reads nothing. [CN] 样式键 `accessibilityDescription` 优先于 `badgeAccessibilityLabel`；'' 不朗读。
+  const badgeDescription = badge.showsBadge ? (parsed.accessibilityDescription ?? (p.badgeAccessibilityLabel || badge.text)) : ''
   const label = [p.accessibilityLabel || title, badgeDescription].filter(Boolean).join(', ')
   return { badge, badgeReserve, label }
 }

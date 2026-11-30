@@ -179,6 +179,7 @@ Component({
     badgeAttributes: { type: Object, value: null },
     reservesBadgeSpace: { type: Boolean, value: false },
     badgeAccessibilityLabel: { type: String, value: '' },
+    badgeTextStyle: { type: String, value: '' },
     // [EN] For a host that draws the icon with this component (the tab bar item): Lottie / Rive colors (keypath -> color),
     //      autoplay, a tint for the static image, a non-square icon, the embedded layout and hiding it from screen
     //      readers (the host is the accessibility element). [CN] 供用本组件绘制图标的宿主（TabBar Item）使用：Lottie / Rive

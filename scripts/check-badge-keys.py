@@ -1,21 +1,22 @@
 #!/usr/bin/env python3
-"""[EN] The badge style keys (docs/Animated-Item-Badge-CrossPlatform.md, "The common API") must be the same eleven strings, in the same order, on every
+"""[EN] The badge style keys (docs/Animated-Item-Badge-CrossPlatform.md, "The common API") must be the same fourteen strings, in the same order, on every
 platform: iOS Swift, Android Kotlin, HarmonyOS ArkTS, the mini program, React Native and Flutter. Reads each source and compares; runs anywhere, needs no
 toolchain of the platforms. Exit code 1 on a difference.
-[CN] 角标样式键（docs/Animated-Item-Badge-CrossPlatform.md，"统一接口"）在所有平台上必须是同样的十一个字符串、同样的顺序：iOS Swift、Android Kotlin、
+[CN] 角标样式键（docs/Animated-Item-Badge-CrossPlatform.md，"统一接口"）在所有平台上必须是同样的十四个字符串、同样的顺序：iOS Swift、Android Kotlin、
 鸿蒙 ArkTS、小程序、React Native 与 Flutter。读取每个源文件并比较；任何环境都能运行，不需要各平台的工具链。有差异时退出码为 1。"""
 import os
 import re
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-EXPECTED = ['value', 'color', 'animation', 'radius', 'centerOffset', 'textColor', 'font', 'borderColor', 'borderWidth', 'maximumNumber', 'respectsReduceMotion']
+EXPECTED = ['value', 'color', 'animation', 'radius', 'centerOffset', 'textColor', 'font', 'borderColor', 'borderWidth', 'maximumNumber', 'respectsReduceMotion',
+            'minimumSize', 'contentInsets', 'accessibilityDescription']
 
 SOURCES = [
     ('iOS', 'CYLTabBarController/CYLBadgeView/Swift/CYLBadgeAttributeKey.swift', r'static let \w+ = "(\w+)"'),
     ('Android', 'Example-Android/cylbadge/src/main/kotlin/com/cyl/tabbar/CYLBadgeAttributeKey.kt', r'const val [A-Z_]+ = "(\w+)"'),
     ('HarmonyOS', 'CrossPlatform/harmonyos-cyltabbar/cylbadge/src/main/ets/CYLBadgeAttributeParser.ts', r"static readonly \w+: string = '(\w+)'"),
-    ('mini program', 'CrossPlatform/wechat-miniprogram-cyltabbar/src/cyl-badge/cyl_badge_model.js', r"^\s+(?:value|color|animation|radius|centerOffset|textColor|font|borderColor|borderWidth|maximumNumber|respectsReduceMotion): '(\w+)'"),
+    ('mini program', 'CrossPlatform/wechat-miniprogram-cyltabbar/src/cyl-badge/cyl_badge_model.js', r"^\s+(?:value|color|animation|radius|centerOffset|textColor|font|borderColor|borderWidth|maximumNumber|respectsReduceMotion|minimumSize|contentInsets|accessibilityDescription): '(\w+)'"),
     ('React Native', 'CrossPlatform/react-native-cyltabbar/src/CYLAnimationView.native.tsx', r"^\s+\w+: '(\w+)',?$"),
     ('Flutter', 'CrossPlatform/flutter_cyltabbar/lib/src/cyl_badge_attribute_key.dart', r"static const \w+ = '(\w+)';"),
 ]
@@ -85,7 +86,7 @@ def main():
     for name, path, pattern in SOURCES:
         keys = source_keys(name, path, pattern)
         if keys == EXPECTED:
-            print(f'PASS  {name}: the eleven keys')
+            print(f'PASS  {name}: the fourteen keys')
         else:
             failed = True
             print(f'FAIL  {name}: {keys}')

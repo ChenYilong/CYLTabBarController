@@ -82,7 +82,7 @@ export function cylBadgeNativeProps(badgeValue?: string | null, badgeAttributes?
 /**
  * [EN] The style keys of a badge, the same strings as iOS' `CYLBadgeAttributeKey` and the host view's `badgeAttributes`: `value`, `color`,
  *      `animation` (one of the 10 names), `radius`, `centerOffset`, `textColor`, `font`, `borderColor`, `borderWidth`, `maximumNumber`,
- *      `respectsReduceMotion`.
+ *      `respectsReduceMotion`, `minimumSize` (`[w, h]`), `contentInsets` (`[t, l, b, r]`), `accessibilityDescription` ('' reads nothing).
  * [CN] 角标的样式键，与 iOS 的 `CYLBadgeAttributeKey` 和宿主视图的 `badgeAttributes` 相同的字符串。
  */
 export const CYLBadgeAttributeKey = {
@@ -97,10 +97,13 @@ export const CYLBadgeAttributeKey = {
   borderWidth: 'borderWidth',
   maximumNumber: 'maximumNumber',
   respectsReduceMotion: 'respectsReduceMotion',
+  minimumSize: 'minimumSize',
+  contentInsets: 'contentInsets',
+  accessibilityDescription: 'accessibilityDescription',
 } as const;
 
-/** The values are strings or numbers (`#RRGGBB` colors, `{x, y}` offsets); unknown keys and types are ignored by the native side. */
-export type CYLBadgeAttributes = Record<string, string | number | boolean | null | undefined>;
+/** The values are strings, numbers or number arrays (`#RRGGBB` colors, `{x, y}` offsets, `minimumSize: [30, 20]`); unknown keys and types are ignored by the native side. */
+export type CYLBadgeAttributes = Record<string, string | number | number[] | boolean | null | undefined>;
 
 export type CYLAnimationViewProps = ViewProps & {
   /**
