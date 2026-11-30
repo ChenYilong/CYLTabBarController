@@ -27,8 +27,11 @@ At the end of a turn, when the default model has a question or wants a confirmat
    decision out. In the reply, cite the source and list each question decided this way, so the owner can overrule it.
 4. **Ask the owner** when the records do not cover it, or the advisor cannot decide or is unavailable.
 5. **Always the owner's:** destructive, irreversible or outward actions (merging to master, tags, pod publish,
-   force-push, messages to outside services), credentials, permission prompts, anything the owner refused, and the
-   release and owner decision items of a merge rubric. The advisor's answer is never a permission.
+   force-push, deleting branches, messages to outside services), merging a pull request, credentials and money,
+   permissions, sandbox and settings, permission prompts, anything the owner refused, facts only the owner knows (such as
+   an app ID), and the release and owner decision items of a merge rubric. The advisor's answer is never a permission.
+6. **Record it** in the task log: "decided by the advisor, basis: …". This repository is public: name the basis, never
+   copy memory or `Context/` content into it.
 
 **What the hook enforces.** The owner's vault hook `.claude/hooks/owner_question_gate.py` (not part of this repository)
 runs when a turn ends. A hook cannot call the advisor. When the last reply asks something, it stops the turn from ending
