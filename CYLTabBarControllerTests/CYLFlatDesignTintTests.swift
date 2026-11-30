@@ -21,6 +21,29 @@ import CYLTabBarController
  */
 final class CYLFlatDesignTintTests: XCTestCase {
 
+    /// [EN] A player with custom colors and its own tint entry, as the LottieSwift player. [CN] 与 LottieSwift 播放器相同：有自定义颜色接口与独立的着色入口。
+    private final class ColorChannelPlayer: NSObject, CYLTabBarItemAnimationPlayer {
+        var customCalls: [[String: UIColor]?] = []
+        var tintCalls: [UIColor?] = []
+        weak var animationView: UIView?
+        func play() {}
+        func showLastFrame() {}
+        func stop() {}
+        func applyColors(_ colors: [String: UIColor]?, traitCollection _: UITraitCollection) { customCalls.append(colors) }
+        @objc(cyl_applyAnimationTintLayerColor:) func applyTintLayer(_ color: UIColor?) { tintCalls.append(color) }
+    }
+
+    func testATintNeverReplacesTheCustomColorsOfAPlayerWithATintEntry() throws {
+        let view = UIView(frame: CGRect(x: 0, y: 0, width: 23, height: 23))
+        let player = ColorChannelPlayer()
+        _ = CYLTabBarItemAnimationPrepareTabTint(view, try withFragment(try oneColorGIF(), ["tint": "#FF0000"]), player,
+                                                 CYLAnimatedItemRenderingMode.automatic.rawValue)
+        XCTAssertEqual(player.tintCalls.count, 1, "the tint goes through the tint entry")
+        CYLTabBarItemAnimationResetTint(view)
+        XCTAssertEqual(player.tintCalls.last ?? .black, nil, "clearing the tint clears the tint only")
+        XCTAssertTrue(player.customCalls.isEmpty, "the custom colors are not touched: \(player.customCalls)")
+    }
+
     private var windows: [UIWindow] = []
     private var temporaryFiles: [URL] = []
 
@@ -351,6 +374,43 @@ final class CYLFlatDesignTintTests: XCTestCase {
     /// [EN] The tint overlays in the system tab bar (Liquid Glass on iOS 26 and later, else classic). [CN] 系统 TabBar（iOS 26 及以上为液态玻璃，否则为经典样式）中的着色叠加图层。
     private func tintOverlays(in view: UIView) -> [CALayer] {
         (view.layer.sublayers?.filter { $0.name == "CYLTabBarItemAnimationTintOverlay" } ?? []) + view.subviews.flatMap { tintOverlays(in: $0) }
+    }
+
+    func testASelectedTitleFontKeepsTheNormalTitleColor() throws {
+        // [EN] A state that sets only a font still takes the normal title color. [CN] 只设置了字体的状态仍使用普通状态的标题颜色。
+        let bar = try makeBar()
+        let item = try tabItem(bar, 0)
+        item.setTitleTextAttributes([.foregroundColor: UIColor.red], for: .normal)
+        settle(bar.controller.view)
+        assertColor(titleColor(bar.buttons[0]), .red, in: bar.bar, "the selected title takes the normal color")
+        item.setTitleTextAttributes([.font: UIFont.boldSystemFont(ofSize: 11)], for: .selected)
+        settle(bar.controller.view)
+        assertColor(titleColor(bar.buttons[0]), .red, in: bar.bar, "adding a selected font keeps the color")
+        XCTAssertEqual(bar.buttons[0].titleLabel.font, UIFont.boldSystemFont(ofSize: 11), "and applies the font")
+    }
+
+    /// [EN] A system tab bar in Dark Mode whose tabs have a light and a dark animation file. [CN] 深色模式下的系统 TabBar，每个 Tab 带浅色与深色动画文件。
+    private func overlaysInDarkMode(light: URL, dark: URL) -> [CALayer] {
+        let attributes: [[AnyHashable: Any]] = (0..<2).map { index in
+            [cylTabBarItemTitle: "D\(index)", cylTabBarItemImage: icon(), cylTabBarAnimationURL: light, cylTabBarAnimationDarkURL: dark]
+        }
+        let controller = CYLTabBarController(viewControllers: [UIViewController(), UIViewController()],
+                                             tabBarItemsAttributes: attributes, styleType: .default, context: UUID().uuidString)
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
+        window.overrideUserInterfaceStyle = .dark
+        window.rootViewController = controller
+        window.isHidden = false
+        windows.append(window)
+        settle(controller.view)
+        return tintOverlays(in: controller.view)
+    }
+
+    func testAMultiColorDarkFileKeepsItsColorsThoughTheLightFileHasOne() throws {
+        XCTAssertTrue(overlaysInDarkMode(light: try oneColorGIF(), dark: try multiColorGIF()).isEmpty, "the dark file shown has several colors")
+    }
+
+    func testAOneColorDarkFileIsTintedThoughTheLightFileHasSeveral() throws {
+        XCTAssertFalse(overlaysInDarkMode(light: try multiColorGIF(), dark: try oneColorGIF()).isEmpty, "the dark file shown has one color")
     }
 
     func testTheBarDefaultReachesTheSystemTabBar() throws {

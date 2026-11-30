@@ -956,6 +956,7 @@ tagButton.cylBadgeAccessibilityDescription = ""   // the button's own label alre
 | 本节按用户要求使用英文（见右列）。 | **Overlap:** with `accessoryPlacement == .topTrailing` the accessory sits on the badge's corner; the anchor is brought to the front at every layout, so the badge is on top. Whether either should move is an owner question. |
 | 本节按用户要求使用英文（见右列）。 | **Steps:** tests with an image, an animation and a top-trailing accessory together: the anchor equals the glyph rectangle and lies above the accessory. No behaviour change. |
 | 本节按用户要求使用英文（见右列）。 | **State (2026-11-30): confirmed by test and screenshot.** No behaviour change. The screenshot shows that the badge covers an 18 pt top-trailing accessory **completely**; the last row is the same item without a badge. See owner question 5 in [Merge-To-Master.md](Merge-To-Master.md). |
+| 本节按用户要求使用英文（见右列）。 | **Restriction (owner, 2026-11-30):** one `CYLAnimatedItemView` has one icon, and so does the plus button; a badge is never on a title and an icon at the same time. The plus button and the tab under it are one item. Found that day: `082a5bc2` let that tab, which has a title and no icon, show a badge on its title beside the plus button's badge. Fixed; `CYLTitleOnlyTabBadgeTests.testThePlusButtonAndItsTabShowOneBadge`. Screenshots of `eebb6bf9` show the double badge. Full rule: [animation](instructions/animation.md). |
 
 ## [CN]边界准则：图标被替换后角标如何回到新图标上
 ## [EN]Edge case: the icon is replaced (network or local), and how the badge follows

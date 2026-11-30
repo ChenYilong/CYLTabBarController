@@ -748,6 +748,59 @@ final class CYLTitleOnlyTabBadgeTests: XCTestCase {
         return controller
     }
 
+    /// [EN] The plus button and the tab under it are one item: a badge set on both shows once, over the plus button's icon.
+    /// [CN] PlusButton 与其下方的 Tab 是同一个项目：两处都设置角标时只显示一个，位于 PlusButton 图标上。
+    func testThePlusButtonAndItsTabShowOneBadge() throws {
+        let context = UUID().uuidString
+        let page = UIViewController()
+        // [EN] `@convention(block)`: a plain Swift closure in the dictionary is not an Objective-C block for the controller. [CN] 字典中的普通 Swift 闭包对 controller 而言不是 Objective-C block。
+        let resolver: @convention(block) (String, [String: Any]) -> UIViewController? = { identifier, _ in identifier == "menu" ? page : UIViewController() }
+        let controller = CYLTabBarController(configuration: [
+            cylTabBarControllerContext: context,
+            cylTabBarControllerTabBarItemsAttributes: [[cylTabBarItemTitle: "Messages", cylTabBarItemPageIdentifier: "a"],
+                                                       [cylTabBarItemTitle: "Second", cylTabBarItemImage: icon(), cylTabBarItemPageIdentifier: "b"]],
+            cylTabBarControllerPageResolver: resolver,
+            cylTabBarControllerPageLookupOrder: [cylTabBarPageSourceResolver],
+            cylTabBarControllerPlusButton: [cylTabBarItemTitle: "Post", cylTabBarItemImage: icon(), cylTabBarItemPageIdentifier: "menu"],
+        ])
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
+        window.rootViewController = controller
+        window.isHidden = false
+        windows.append(window)
+        settle(controller.view)
+        let plusButton = try XCTUnwrap(CYLPlusButton(forTabBarContext: context))
+        try XCTSkipUnless(CYLConstants.isLiquidGlassActive(), "the tab under the plus button shows only with Liquid Glass")
+        let child = try XCTUnwrap(controller.viewControllers?.first { $0 === page || $0.cylGetViewControllerInsteadOfNavigation() === page },
+                                  "the resolver's page is the plus child: \(controller.viewControllers ?? [])")
+        plusButton.cyl_showBadgeValue("3", animationType: .none)
+        child.cyl_showBadgeValue("3", animationType: .none)
+        settle(controller.view)
+        // [EN] The badge class depends on the system (`CYLBadgeLabel` before iOS 27): count the outermost badge views, not one class.
+        // [CN] 角标类型随系统版本而定（iOS 27 之前为 `CYLBadgeLabel`）：按最外层角标视图计数，不限定某个类。
+        func outermostBadges() -> [UIView] {
+            let all = badges(controller, "3")
+            return all.filter { badge in !all.contains { $0 !== badge && badge.isDescendant(of: $0) } }
+        }
+        let found = outermostBadges()
+        // [EN] The selected layer is a copy for the lens; outside it there is one badge, on the plus button. [CN] 选中图层是放大镜使用的副本；除它之外只有一个角标，位于 PlusButton 上。
+        let outsideLens = found.filter { badge in !sequence(first: badge, next: { $0.superview }).contains { String(describing: type(of: $0)) == "SelectedContentView" } }
+        XCTAssertEqual(outsideLens.count, 1)
+        XCTAssertTrue(found.allSatisfy { badge in badge.isDescendant(of: plusButton) || sequence(first: badge, next: { $0.superview }).contains { $0 is CYLPlusButton } },
+                      "no badge on the tab under the plus button")
+        // [EN] Also after the plus page was selected once. [CN] PlusButton 页面被选中过一次之后同样如此。
+        controller.selectedViewController = child
+        settle(controller.view)
+        let onTabUnderPlus = outermostBadges().filter { badge in
+            !sequence(first: badge, next: { $0.superview }).contains { $0 is CYLPlusButton || String(describing: type(of: $0)) == "SelectedContentView" }
+        }
+        XCTAssertTrue(onTabUnderPlus.isEmpty, "selected once: \(onTabUnderPlus)")
+        // [EN] Another tab with a title only still shows its own badge. [CN] 其他只有标题的 Tab 仍显示自己的角标。
+        let first = try XCTUnwrap(controller.viewControllers?.first)
+        first.cyl_showBadgeValue("7", animationType: .none)
+        settle(controller.view)
+        XCTAssertFalse(badges(controller, "7").isEmpty, "the title-only tab keeps its badge")
+    }
+
     private func visibleViews(in root: UIView) -> [UIView] {
         var result: [UIView] = []
         var queue: [UIView] = [root]

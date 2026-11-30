@@ -562,6 +562,7 @@ docs/
 │   ├── login-required-tabs-flutter-ios-logged-in.png
 │   ├── login-required-tabs-react-native-android-alert.png
 │   ├── lottie-swift-players-ios.png
+│   ├── lottie-tint-and-custom-colors-ios.png
 │   ├── miniprogram-tab-tap-previous-tab-frame-before-after.png
 │   ├── more-editing-done-star-comes-back-liquid-glass-ios.png
 │   ├── more-tab-eight-tabs-liquid-glass-ios.png
@@ -585,6 +586,7 @@ docs/
 │   ├── plus-button-lens-mask-drag-ios.png
 │   ├── plus-button-long-titles-liquid-glass-ios.png
 │   ├── plus-button-mask-off-first-display-ios.png
+│   ├── plus-button-one-badge-ios.png
 │   ├── plus-button-title-color-mask-on-off-ios.png
 │   ├── plus-button-title-color-mask-report-ios.png
 │   ├── plus-button-title-only-mask-drag-ios.png

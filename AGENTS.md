@@ -21,7 +21,7 @@ Every rule has a tag. Each tag has a visible heading with its summary; the full 
 
 - By default, read files only under the path of this Git repository: the project whose folder name the reply greeting carries (`<folder>` in the `reply-greeting` tag). Never go beyond this project.
 - Outside it, one project-related file may be read without asking. Two or more (counted per task; any listing or search counts): ask the advisor; read if it says needed; if it cannot decide, the owner authorizes.
-- Reads only. Never credentials or unrelated folders; the advisor grants no tool permission.
+- Reads only. Never credentials or unrelated folders; the advisor grants no tool permission. The hook no longer checks shell commands (owner, 2026-11-30): follow these rules for them yourself.
 - Full rule: at reference of this tag (not required; do not read by default).
 
 ## Task workflow and sessions (tag: `task-workflow`)
@@ -29,6 +29,7 @@ Every rule has a tag. Each tag has a visible heading with its summary; the full 
 - Before any task: list the other sessions (`ListAgents`), avoid duplicate work, tell them the files you change; `Mac*` sessions take iOS, `Win*` sessions the other platforms.
 - Start with a `TODO` list and the branch; record the task in memory with the prompt verbatim and a 100 / 60 rubric; score after each step, never stop below 60; print missing points as `TODO` at the end, only on substantial progress, a score change or a new missing point (changed rows only; none for a pure notification); `DONE` only at 100.
 - A hung emulator: tell the sessions that use it, restart it, then tell all sessions it is back.
+- Before ending a turn with a question for the owner: check the task log, memory and `Context/`, then ask the advisor. A written instruction or past owner decision covers it: decide, cite it, list it. Else ask the owner.
 - Full rule: at reference of this tag (not required; do not read by default).
 
 ## Documentation and skills (tag: `documentation`)
@@ -55,6 +56,7 @@ Every rule has a tag. Each tag has a visible heading with its summary; the full 
 
 ## Animated items and optional components (tag: `animation`)
 
+- One `CYLAnimatedItemView` has one icon, and so does the plus button. The badge goes on the icon; on the title only without an icon; never both. The plus button and the tab under it count as one item.
 - `CYLAnimatedItemView` (iOS pod `CYLAnimatedItem`, Android `:cylanimateditem`, HarmonyOS `cylanimateditem`) never depends on CYLTabBarController.
 - Optional engines are isolated with guards (`CYL_LOTTIE_AVAILABLE`, `CYL_PAG_AVAILABLE`, …, in `CYLAnimatedItemMacros.h`); every key exists, without its engine it warns and shows the still image. FlatDesign code behind `CYL_FLATDESIGN_AVAILABLE`.
 - Full rule: at reference of this tag (not required; do not read by default).
@@ -112,7 +114,7 @@ Every rule has a tag. Each tag has a visible heading with its summary; the full 
 
 ## Testing, CI and commands (tag: `testing`)
 
-- Verify before pushing (`pod lib lint … --quick` plus a build or static check) and say what could not be verified.
+- Verify before pushing (`pod lib lint … --quick` plus a build or static check) and say what could not be verified. **A CI result (owner, 2026-12-01):** first the CI job's command on this machine; if it cannot run here, the platform's session (`mac*` iOS, `win*` others); only then wait for GitHub CI, the last choice.
 - iOS CI runs on macOS 26 (read `.github/workflows/ios.yml`); local runs use macOS 27 / Xcode 27 and keep the environment comment current (`scripts/local-run-environment.sh`). Run scripts with bash, not zsh. Commands list in the full text.
 - Full rule: at reference of this tag (not required; do not read by default).
 
