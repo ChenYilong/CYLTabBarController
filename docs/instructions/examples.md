@@ -19,7 +19,10 @@ by tag and kept under 200 lines: see [instructions.md](instructions.md)).
   of the one `home_select_cover` image set, Any and Dark). So it is right on the first frame and follows a mode switch while the app runs. On iOS this is an
   asset catalog image with a Dark appearance. This project's dark app icon is the owner's GitHub
   avatar (`github.com/ChenYilong.png`, avatar user 2911921, 460 × 460, downloaded 2026-12-01 at the owner's request),
-  in the same round crop with a 1 pt ring in its own border color. Only for an app that has no dark icon at all, derive
+  cut to the same circle as the light
+  image and anchored on the large "C" crescent (owner, 2026-12-01): scale and move the dark image so the four outer
+  edges of its C land on those of the light icon, fill what that leaves empty with the avatar's background color, leave
+  out its square border, and add a 1 pt ring in its border color. Only for an app that has no dark icon at all, derive
   one by a fixed, recorded rule and say so. Do not put
   a third-party mark (a platform vendor's logo or symbol, a framework's default icon) in the repository or in a
   screenshot without the owner's go, and record where the image comes from. One image with a tint per mode: build it
