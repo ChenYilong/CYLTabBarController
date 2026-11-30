@@ -327,6 +327,7 @@ docs/
 │   ├── docs-navigation-index.png
 │   ├── example-day-night-gradient-android-harmonyos.png
 │   ├── example-day-night-gradient-glass-flat-ios.png
+│   ├── example-gradient-behind-nav-bar-ios.png
 │   ├── example-gradient-wave-ios.png
 │   ├── examples-dark-mode-default-tint-09bb7bec.png
 │   ├── examples-taglist-liquid-glass-903d0443.png
