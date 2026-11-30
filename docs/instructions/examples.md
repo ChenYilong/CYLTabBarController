@@ -12,6 +12,16 @@ by tag and kept under 200 lines: see [instructions.md](instructions.md)).
 - **Examples**: they import only `#import <CYLTabBarController/CYLTabBarController.h>` (Swift: `import CYLTabBarController`),
   and their Podfiles must not need changes. **One explicit exception (owner, 2026-11-25):** the `Example/` Podfile adds `CollectionViewClassifyMenu` by commit for the
   tag list (see "Demo lists that need sections use a ClassifyMenu tag list" below); no other pod is added for it.
+- **The first tab's cover image (owner, 2026-12-01, relayed by another Mac session).** The cover is the example's own
+  app icon, round, 37 × 37 pt, with at least two images, one for light and one for dark mode. The resource the code loads stays
+  `home_select_cover`; the image files are named (owner, 2026-12-01) `home_select_cover_ios_light`,
+  `home_select_cover_ios_dark`, `home_select_cover_android_light` and `home_select_cover_android_dark` (on iOS, the files
+  of the one `home_select_cover` image set, Any and Dark). So it is right on the first frame and follows a mode switch while the app runs. On iOS this is an
+  asset catalog image with a Dark appearance. When the app icon has no dark version, derive one from it by a fixed,
+  recorded rule (iOS: colors times 0.55 plus a 1 pt light ring, so the edge stays visible on a dark tab bar). Do not put
+  a third-party mark (a platform vendor's logo or symbol, a framework's default icon) in the repository or in a
+  screenshot without the owner's go, and record where the image comes from. One image with a tint per mode: build it
+  with `UIImage.cylImage(withTemplate:tintColor:)`; on iOS 27.2 a view's tint is ignored inside the tab button.
 - **Demo behavior: the first tab's cover is added by the demo, later.** In the Objective-C example the big icon over
   the first tab (the "淘" cover, `-setSelectedCoverShow:`) is put on by the example itself, 1.5 s after launch
   (`-cyl_demo_decorateTabBarController:`), not by the library. Icons are replaced the normal way (skins, network icons,
