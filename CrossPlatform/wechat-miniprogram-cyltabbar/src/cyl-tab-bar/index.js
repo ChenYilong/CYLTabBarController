@@ -13,7 +13,7 @@
  */
 const { cylReadConfiguration } = require('./cyl_configuration');
 const { cylBadgeAnimationClass } = require('./cyl_debug');
-const { cylBadgeParseAttributes } = require('../cyl-badge/cyl_badge_model');
+const { cylBadgeBoxStyle, cylBadgeParseAttributes } = require('../cyl-badge/cyl_badge_model');
 const { cylTabBarItemStyle, cylTabBarItemStyleForStyleType, cylGlassLensStyle } = require('./cyl_tab_bar_item_style');
 // Pending: replace the vendored copy with the npm package after the library is published (owner's OK): see ../cyl-dealloc-block-executor/VENDORED.md.
 const { LifecycleController, BadgeEvents } = require('../cyl-utils/index');
@@ -755,6 +755,8 @@ Component({
         animation: attributes.animation || '',
         size: isDot && radius > 0 ? `{${radius * 2}, ${radius * 2}}` : null,
         positionAdjustment: offset ? `{${Number(offset[0]) || 0}, ${Number(offset[1]) || 0}}` : (model.badgePositionAdjustment || null),
+        // [EN] `minimumSize` and `contentInsets` of a text badge, sized as cyl-badge does; a dot ignores both. [CN] 文字角标的 `minimumSize` 与 `contentInsets`，尺寸算法同 cyl-badge；红点两者都忽略。
+        box: isDot ? '' : cylBadgeBoxStyle(cylBadgeParseAttributes(attributes)),
       };
     },
 
@@ -786,7 +788,8 @@ Component({
         className: cylBadgeAnimationClass(badge.animation),
         style: (badge.color ? `background-color: ${badge.color};` : '')
           + (offset ? ` margin-left: ${offset[1]}px; margin-top: ${offset[2]}px;` : '')
-          + (size ? ` width: ${size[1]}px; height: ${size[1]}px; border-radius: ${Number(size[1]) / 2}px;` : ''),
+          + (size ? ` width: ${size[1]}px; height: ${size[1]}px; border-radius: ${Number(size[1]) / 2}px;` : '')
+          + (badge.box ? ` ${badge.box}` : ''),
       };
     },
 

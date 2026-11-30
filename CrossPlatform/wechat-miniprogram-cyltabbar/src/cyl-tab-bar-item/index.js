@@ -14,7 +14,7 @@ const { CYLTabBarItemStyle, cylTabBarItemStyle } = require('../cyl-tab-bar/cyl_t
 
 const CYL_PROPERTIES = ['title', 'image', 'selectedImage', 'index', 'titlePositionAdjustment', 'imagePositionAdjustment',
   'imageInsets', 'lottieFilePath', 'lottieURL', 'lottieSizeValue', 'enabled', 'selected', 'badgeValue', 'badgeColor',
-  'badgeSize', 'badgeContentInset', 'badgePositionAdjustment', 'badgeAnimation', 'layoutCentered', 'backgroundColor',
+  'badgeSize', 'badgeContentInset', 'badgePositionAdjustment', 'badgeAnimation', 'badgeBoxStyle', 'layoutCentered', 'backgroundColor',
   'selectedBackgroundColor', 'titleTextAttributes', 'badgeTextAttributes', 'standardAppearance', 'animationPath',
   'animationSize', 'imageSize', 'iconTint', 'selectedIconTint', 'animationTint', 'animationDarkTint', 'animationRenderingMode', 'label', 'animationColors', 'loopsWhenUnselected',
   'animationClass', 'animationDuration', 'itemStyle', 'glassLensStyle', 'isDark', 'animationSpeed', 'animationLoop'];
@@ -61,6 +61,8 @@ Component({
      * [CN] 角标动画，对应 CYLBadgeAnimationType："breathe"、"scale"、"shake"、"bounce"（重复）或 "scaleOnce"；"" 为无。
      */
     badgeAnimation: { type: String, value: '' },
+    /** [EN] The box of `minimumSize` / `contentInsets` as CSS (cyl-tab-bar sets it); it wins over `badgeContentInset` and `badgeSize`. [CN] `minimumSize` / `contentInsets` 的尺寸 CSS（由 cyl-tab-bar 设置）；优先于 `badgeContentInset` 与 `badgeSize`。 */
+    badgeBoxStyle: { type: String, value: '' },
     /** [EN] `layoutCentered`: centers the title without an image, or the image without a title. [CN] 无图片时标题居中，或无标题时图片居中。 */
     layoutCentered: { type: Boolean, value: false },
     /** [EN] `backgroundColor`. [CN] 背景色。 */

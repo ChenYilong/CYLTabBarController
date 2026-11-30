@@ -182,4 +182,4 @@ function cylBadgeViewModel(value, attributes, options = {}) {
   };
 }
 
-module.exports = { CYL_BADGE_ANIMATION_NAMES, CYLBadgeAttributeKey, cylBadgeAnimationName, cylBadgeParseAttributes, cylBadgeText, cylBadgeViewModel };
+module.exports = { CYL_BADGE_ANIMATION_NAMES, CYLBadgeAttributeKey, cylBadgeAnimationName, cylBadgeBoxStyle, cylBadgeParseAttributes, cylBadgeText, cylBadgeViewModel };
