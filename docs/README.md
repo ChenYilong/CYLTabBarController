@@ -323,6 +323,7 @@ docs/
 │   ├── demo-second-tap-refresh-ios.png
 │   ├── demo-test-list-objc-classic.png
 │   ├── docs-navigation-index.png
+│   ├── example-day-night-gradient-android-harmonyos.png
 │   ├── examples-dark-mode-default-tint-09bb7bec.png
 │   ├── examples-taglist-liquid-glass-903d0443.png
 │   ├── examples-taglist-short-titles-6e5e67ec.png
@@ -548,6 +549,7 @@ docs/
 │   ├── iphone-duo-objc-vs-swift-side-bar.png
 │   ├── iphone-duo-tab-bar-ios27-2-b356c1e6.png
 │   ├── issue-561-ipad-tab-bars-ios.png
+│   ├── launch-screen-logo-android-harmonyos.png
 │   ├── liquid-glass-plus-stand-in-landscape-ios.png
 │   ├── liquid-glass-robustness-more-ios.png
 │   ├── liquid-glass-robustness-plus-stand-in-ios.png

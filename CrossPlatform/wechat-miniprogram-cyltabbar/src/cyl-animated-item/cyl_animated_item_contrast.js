@@ -35,6 +35,8 @@ const CYL_DEFAULT_GLASS_TINT_SHARE = 0.75
  *      所用的深色背板渐变（示例 pages/home：#5B2A3C、#1F4A63、#3B2D5C）：三个色标的内部为 rgb(138,67,93)、rgb(44,107,143)、rgb(93,73,141)，
  *      Rec.601 Y 为 91.4、92.1、86.7，白色占比 0.358、0.361、0.340（均值 0.353；黑底上只有 0.14，即模型值，所以不用黑底）。常量为该均值 0.353 加
  *      0.02 的余量并取整：0.37（iOS：实测 0.26，设为 0.28；这个数字是本平台自己的）。降低它之前请用真机构建重新测量。
+ *      [EN] Since 2026-11-30 the demo plate is darker (#00033F to #005B6B), so this floor, kept by the owner, lifts a little more than needed there.
+ *      [CN] 自 2026-11-30 起示例背板更暗（#00033F 到 #005B6B），因此这个（负责人保留的）下限在其上会比所需略多提亮一些。
  */
 const cylAnimatedItemRenderedDarkGlassWhiteShare = 0.37
 const LIGHTNESS_STEP = 0.005

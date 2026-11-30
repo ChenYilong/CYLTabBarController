@@ -15,6 +15,11 @@ Rules: [resources](../../../docs/instructions/resources.md) (tag `resources`). T
 4. List new files in the package's `POLICY.md`.
 5. Run `python3 scripts/check-resource-parity.py`.
 
+## Launch picture
+
+The non-iOS examples show the iOS asset `CYLTabBar`. After it changes, run `python3 scripts/sync-launch-screens.py` and the same command with
+`--check`. Platform limits: the "Launch screen" section of the rules.
+
 ## Limits
 
 - React Native and Flutter have no copies: their Android builds compile the Android resources and their iOS builds use the pods.

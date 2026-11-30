@@ -20,7 +20,7 @@ struct ContentInset {
         iconSize: 24,
         isItemSelected: selected,
         itemBackgroundStyle: style,
-        itemBackgroundColor: style === CYLAnimatedItemBackgroundStyle.flat ? '#E5E5EA' : '',
+        itemBackgroundColor: style === CYLAnimatedItemBackgroundStyle.flat ? $r('app.color.cyl_inset_flat_item') : '',
         itemCornerRadius: 22,
       })
         .id(id)
@@ -52,7 +52,7 @@ struct ContentInset {
 
       Text(CYLLocalizedString('Flat: itemContentHorizontalInset unset'))
         .fontSize(13)
-        .fontColor('#3C3C43')
+        .fontColor($r('app.color.cyl_inset_caption'))
         .margin({ top: 24, bottom: 12 })
       Row() {
         this.cell('cyl-inset-flat-normal', CYLAnimatedItemBackgroundStyle.flat, false, CYLLocalizedString('Normal'))
@@ -62,7 +62,7 @@ struct ContentInset {
 
       Text(CYLLocalizedString('Liquid Glass: itemContentHorizontalInset unset'))
         .fontSize(13)
-        .fontColor('#3C3C43')
+        .fontColor($r('app.color.cyl_inset_caption'))
         .margin({ top: 32, bottom: 12 })
       Row() {
         this.cell('cyl-inset-glass-normal', CYLAnimatedItemBackgroundStyle.liquidGlass, false, CYLLocalizedString('Normal'))
@@ -72,6 +72,7 @@ struct ContentInset {
     }
     .width('100%')
     .height('100%')
-    .linearGradient({ angle: 160, colors: [['#FFB199', 0], ['#7EC8E3', 0.5], ['#C3AED6', 1]] })
+    .linearGradient({ direction: GradientDirection.RightBottom, colors: [[$r('app.color.cyl_plate_start'), 0],
+      [$r('app.color.cyl_plate_mid'), 0.5], [$r('app.color.cyl_plate_end'), 1]] })
   }
 }

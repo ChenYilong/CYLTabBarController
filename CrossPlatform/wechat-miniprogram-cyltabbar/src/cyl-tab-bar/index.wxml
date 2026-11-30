@@ -62,6 +62,7 @@
         badge-size="{{item.badgeItem.size}}"
         badge-position-adjustment="{{item.badgeItem.positionAdjustment}}"
         badge-animation="{{item.badgeItem.animation}}"
+        badge-box-style="{{item.badgeItem.box}}"
         animation-class="{{cylAnimatingIdentifier === item.key ? 'cyl-animate-' + cylAnimatingName + ' cyl-flip-' + cylFlipDirection : ''}}"
         animation-duration="{{cylAnimationDuration}}"
         item-style="{{cylItemStyle}}"

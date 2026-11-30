@@ -87,16 +87,16 @@ export function cylPresentBadgeKeys(attributes: Record<string, Object> | undefin
 /** [EN] The keys applied before that `attributes` no longer sets. [CN] 之前应用过、`attributes` 不再设置的键。 */
 export function cylRemovedBadgeKeys(applied: string[], attributes: Record<string, Object> | undefined): string[] {
   const present: string[] = cylPresentBadgeKeys(attributes);
-  return applied.filter((key: string) => present.indexOf(key) < 0);
+  return applied.filter((key: string) => !present.includes(key));
 }
 
 // [EN] Exactly `count` numbers, as a list or a `{a, b}` string. [CN] 恰好 `count` 个数字：列表或 `{a, b}` 字符串。
 function cylBadgeNumbers(value: Object | undefined, count: number): number[] | undefined {
   let items: number[] = [];
   if (Array.isArray(value)) {
-    items = (value as Object[]).map((item: Object) => typeof item === 'number' ? item as number : NaN);
+    items = (value as Object[]).map((item: Object) => typeof item === 'number' ? item as number : Number.NaN);
   } else if (typeof value === 'string' && value.trim().startsWith('{') && value.trim().endsWith('}')) {
-    items = value.trim().slice(1, -1).split(',').map((part: string) => part.trim().length > 0 ? Number(part) : NaN);
+    items = value.trim().slice(1, -1).split(',').map((part: string) => part.trim().length > 0 ? Number(part) : Number.NaN);
   }
   return items.length === count && items.every((item: number) => Number.isFinite(item)) ? items : undefined;
 }

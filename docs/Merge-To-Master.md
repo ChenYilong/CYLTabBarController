@@ -27,6 +27,7 @@
 | [缺项与修复建议](#cn缺项与修复建议) | [Missing points and fixes](#enmissing-points-and-fixes) |
 | [未解决的缺陷与未验证项](#cn未解决的缺陷与未验证项) | [Open defects and unverified items](#enopen-defects-and-unverified-items) |
 | [Sonar 分类（iOS）](#cnsonar-分类ios) | [Sonar triage (iOS)](#ensonar-triage-ios) |
+| [Sonar 分类（非 iOS）](#cnsonar-分类非-ios) | [Sonar triage (non-iOS)](#ensonar-triage-non-ios) |
 | [修复步骤](#cn修复步骤) | [Steps](#ensteps) |
 | [待负责人决定](#cn待负责人决定) | [Questions for the owner](#enquestions-for-the-owner) |
 
@@ -100,7 +101,7 @@
 | Row | Criterion | State on 2026-11-30 | Evidence |
 |:---|:---|:---|:---|
 | C1 | One SHA per dependency in every file of this repository, reachable from that dependency's active branch | **Met** | ClassifyMenu `fd5b804a` only (two Podfiles and `classifymenu.pin`), an ancestor of `origin/feat/harmony`; CYLTableViewPlaceHolder `ab5fd16e` only (five lines of `Podfile`), on its active branch; no older SHA outside `docs/`. |
-| C2 | Every consumer of a pin builds; HarmonyOS also runs | **Partly** | On a Mac: ObjC demo with both new pins; Example-Swift-04 with the new ClassifyMenu pin only; Mini Program 278/278; Android tests and app build. Windows: HarmonyOS compiled, **not run**. |
+| C2 | Every consumer of a pin builds; HarmonyOS also runs | **Partly** | On a Mac: ObjC demo with both new pins; Example-Swift-04 with the new ClassifyMenu pin only; Mini Program 278/278; Android tests and app build. Windows: HarmonyOS ohosTest **run** on the x86_64 emulator (6.0.0.112) on 2026-11-30: 78 run, 78 pass (`CYLAnimatedItemBadgeAnchor`: dx 0, dy 0 px). Not re-read here: whether each dependent consumer runs. |
 | C3 | Each dependent pins one CYLTabBarController commit for all its pods, and it contains `b4be370c` and `7c68defa` | **Not met** (1 of 3 verified) | 2026-11-30 17:00: ClassifyMenu `origin/feat/harmony` `c3cc304c` bundles `a5cba35c`, which contains `b4be370c`, `7c68defa` and the title anchor `7e257853`, but not the header fix `a2bb8681`. Not re-read in their repositories, as their sessions reported today: CYLSearchViewController pins `e7bb672e`; CYLTableViewPlaceHolder pins `5ef485a5`, which lacks `b4be370c` and `7c68defa`. |
 | C4 | Dependents use the new options instead of their own workarounds | **Not met** | They cannot before C3. |
 | C5 | CI is green on each pinned dependency commit | **Unknown** | CI of `ab5fd16e` had not finished when its session last reported; the dependency heads have moved since. |
@@ -140,8 +141,9 @@
 | FlatDesign tab button with no icon | Not traced. `CYLFlatDesignTabBarButton.layoutContent` replaces the component's layout and places `badgeAnchorView` from the image view only, so the title anchor rule does not run there. |
 | Other subclasses with their own layout | CYLTableViewPlaceHolder's `CYLPlaceholderView` (active branch) places the anchor on the icon, or on the title without one, itself. No `layoutContent` override or `badgeAnchorView` use was found in tracked Swift or Objective-C files of CYLSearchViewController; ClassifyMenu was not searched. |
 | `CYLAnimatedItem.h` in Objective-C++ without Clang modules | Fixed in `a2bb8681`: a syntax-only clang compile failed before and passes after. No React Native build yet. |
-| Launch screens | Per the owner (2026-11-30), this repository keeps the CYLTabBar logo. `fd86840d` gives it to seven iOS apps that had a template or blank screen. Seen on an iOS 27.2 simulator with signed builds: the Objective-C demo, the Swift Gallery and the Flutter example. Not seen: the other iOS apps, including React Native (not built). `Example-Rive` and `Example-Swift-SwiftManager` take the storyboard from a sibling example's folder. Non-iOS launch screens are not pushed. |
-| Four badge options, parity with iOS | Read in code and tests. Fixed by the Windows session in `f2318ade`: the Mini Program tab and plus labels now read `accessibilityDescription` (305/305 reported; no screen reader check). **Open:** Mini Program tab bar badges drop `minimumSize` and `contentInsets`. No other difference found; non-iOS UI was not run by the Mac session. |
+| Launch screens | Per the owner (2026-11-30), this repository keeps the CYLTabBar logo. `fd86840d` gives it to seven iOS apps that had a template or blank screen. Seen on an iOS 27.2 simulator with signed builds: the Objective-C demo, the Swift Gallery and the Flutter example. Not seen: the other iOS apps, including React Native (not built). `Example-Rive` and `Example-Swift-SwiftManager` take the storyboard from a sibling example's folder. Non-iOS (Windows, 2026-11-30): the CYLTabBar logo on every Android and HarmonyOS example start window, seen on the four native Android examples (API 37) and the HarmonyOS entry; [screenshot](assets/launch-screen-logo-android-harmonyos.png). Not seen: React Native, Flutter. React Native Android `assembleDebug` fails on this Windows machine at the arm64 C++ link (undefined libc++ symbols); resources and Kotlin compile, Flutter debug APKs build. |
+| Four badge options, parity with iOS | Read in code and tests. Fixed by the Windows session in `f2318ade`: the Mini Program tab and plus labels now read `accessibilityDescription` (305/305 reported; no screen reader check). Fixed by the Windows session (2026-11-30): Mini Program tab and plus text badges apply `minimumSize` and `contentInsets` (`node --test` 308/308; not seen in the developer tools). No other difference found; non-iOS UI was not run by the Mac session. |
+| HarmonyOS plus button: taps above the bar | **Reported by the CYLTableViewPlaceHolder session (2026-11-30, cyltabbar `b3ac9633`, x86_64 emulator), not reproduced here.** With `imageSize` 66 and `centerYOffset` -24 the part above the bar takes no taps; `touchableAreaOutsets` had no effect (their reading: `cylPlusResponseRegion` uses only `touchableAreaScale`); in a strip of about 5 vp over the left neighbour a tap reaches the page below. Whether it blocks the merge: owner. |
 
 ## [CN]Sonar 分类（iOS）
 ## [EN]Sonar triage (iOS)
@@ -159,6 +161,22 @@
 |:---|:---|
 | 本节按用户要求使用英文（见右列）。 | Source: SonarCloud, project `ChenYilong_CYLTabBarController`, pull request 824, unresolved issues, read 2026-11-30: 349 in all, 256 in Swift or Objective-C. The quality gate passed. `git blame` puts all 256 on lines added or changed since `origin/master`, because the Swift port is on this branch, so blame does not separate old names from new code. |
 
+## [CN]Sonar 分类（非 iOS）
+## [EN]Sonar triage (non-iOS)
+
+Windows session, 2026-11-30: SonarCloud, pull request #824, open issues outside the iOS sources: 74, all code smells; the quality gate passed.
+
+| Rule (count) | What it is | Decision |
+|:---|:---|:---|
+| JS/TS S7773, S7765, S1481, S1854 (9) | `NaN` / `parseInt` without `Number.`, an `indexOf` test, an unused variable | **Fixed** (same behaviour): Mini Program `npm test` 308/308, HarmonyOS node tests 178/178. |
+| kotlin:S6531 (1) | "Useless cast" in `CYLGlassBehind.kt` | False positive: without the cast the file does not compile (tried 2026-11-30). Keep. |
+| shell:S7688, S7679 (30) | `[` instead of `[[`, positional parameters, in repository scripts | TODO: mechanical, in one pass with a run of each script; no library code. |
+| S107 (6), kotlin:S100 (2) | More than seven parameters; `cyl_` function names | Keep: signatures and the `cyl_` naming rule; renaming breaks public API. |
+| S1940 (3) | "Use the opposite operator" | Keep until each is checked for `NaN`: `!(a > b)` and `a <= b` differ there. |
+| S6582, S7755, S7776 (6) | Optional chaining, `.at()`, a `Set` | Keep for now: not changed in this pass (`.at()` and `Set` support in ArkTS and on the oldest Mini Program base library was not checked). |
+| S3776 (8), S3358 (3), S8786 (3), S5843 (2) | Complex functions, nested ternaries, complex or backtracking regular expressions | TODO: refactors that need their own tests. |
+| typescript:S2933 (1) | Other single findings | TODO: not reviewed in detail. |
+
 ## [CN]修复步骤
 ## [EN]Steps
 
@@ -173,7 +191,7 @@
 | 7 | Tests that confirm which icon holds the badge when an item has several. | See "Edge case: several icons". | Mac | DONE 2026-11-30 |
 | 8 | Forwarding tests for `UITabBarItem`, `UIBarButtonItem` and `UIViewController`. | Each option reaches the view that shows the badge. | Mac | DONE 2026-11-30 |
 | 9 | Screenshots of the four options and the title anchor, labeled with `scripts/stitch-screenshots.py`; shut the simulator down. | `scripts/check-screenshot-labels.py` passes. | Mac | DONE 2026-11-30: [anchor](assets/badge-anchor-ios.png), [options](assets/badge-options-ios.png) |
-| 10 | Windows: reset of removed style keys, ports of the four options, the three edge rules, and an ohosTest **run**. | SHAs reported and recorded here. | Win | PARTLY 2026-11-30: reset and the four options pushed (`680bd75b`, `c6e00670`); HarmonyOS ArkUI not built; edge rules mostly TODO |
+| 10 | Windows: reset of removed style keys, ports of the four options, the three edge rules, and an ohosTest **run**. | SHAs reported and recorded here. | Win | PARTLY 2026-11-30: reset and the four options pushed (`680bd75b`, `c6e00670`); title anchor without an icon pushed (`9d86cabe`); HarmonyOS ohosTest **run** on the x86_64 emulator (6.0.0.112) on 2026-11-30: 78 run, 78 pass (`CYLAnimatedItemBadgeAnchor`: dx 0, dy 0 px); the anchor test now reads the component tree, because the item is one accessibility node. Mini Program tab and plus badge box (`node --test` only). Late and failed icons are tested on Android (`1321a543`); TODO: the same on HarmonyOS and the Mini Program, badge option screenshots on non-iOS screens |
 | 11 | Update both badge documents, README, `cyl-api-map` and the task logs. | `update-docs-navigation.py --check` passes. | Mac + Win | PARTLY 2026-11-30: stale scores replaced, badge rows extended, defects recorded |
 | 12 | One-head CI: agree the last push with Windows, push nothing until the six workflows finish. | Run IDs recorded here. | Mac + Win | TODO |
 | 13 | Put the owner questions below to the owner; act on none of them before an answer. | Answers recorded. | Mac | TODO |

@@ -2,7 +2,7 @@
   min-height: 100vh;
   padding: 24px 16px;
   box-sizing: border-box;
-  background: linear-gradient(160deg, #FFB199 0%, #7EC8E3 50%, #C3AED6 100%);
+  background: linear-gradient(to bottom right, #a6ffe8 0%, #afdcd9 50%, #b8b8c9 100%);
 }
 
 .cyl-inset-caption {
@@ -19,4 +19,14 @@
 
 .cyl-inset-item {
   display: block;
+}
+
+@media (prefers-color-scheme: dark) {
+  .cyl-inset-page {
+    background: linear-gradient(to bottom right, #00033f 0%, #002f55 50%, #005b6b 100%);
+  }
+
+  .cyl-inset-caption {
+    color: #ebebf5;
+  }
 }

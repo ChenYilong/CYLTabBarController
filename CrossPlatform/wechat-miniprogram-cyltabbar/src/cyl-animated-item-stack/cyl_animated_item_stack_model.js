@@ -76,7 +76,6 @@ function cylStackModel(p) {
     const label = String(item.accessibilityLabel || '')
     const button = interactive || actsOnBackground
     const spacing = index === firstVisible ? 0 : cylStackLength(item.spacingBefore, stackSpacing)
-    const spacingProperty = horizontal ? 'margin-left' : 'margin-top'
     // [EN] A hidden item is display none; `alpha` (0 to 1) fades it, its space stays. [CN] 隐藏的条目为 display none；`alpha`（0 到 1）使其淡出，但仍占位。
     const alpha = item.alpha === undefined || item.alpha === null || item.alpha === '' ? 1 : Math.min(1, Math.max(0, Number(item.alpha)))
     const fade = Number.isFinite(alpha) && alpha < 1 ? ` opacity: ${alpha};` : ''

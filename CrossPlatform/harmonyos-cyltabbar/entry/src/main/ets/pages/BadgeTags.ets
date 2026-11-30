@@ -138,6 +138,6 @@ struct BadgeTags {
     .height('100%')
     .padding(16)
     // [EN] The gradient plate of the example's tag lists: the glass tags need colors behind them to show. [CN] 示例 TagList 的渐变背景板：玻璃标签需要背后有颜色才能看出来。
-    .linearGradient({ angle: 160, colors: [[$r('app.color.cyl_plate_start'), 0], [$r('app.color.cyl_plate_mid'), 0.5], [$r('app.color.cyl_plate_end'), 1]] })
+    .linearGradient({ direction: GradientDirection.RightBottom, colors: [[$r('app.color.cyl_plate_start'), 0], [$r('app.color.cyl_plate_mid'), 0.5], [$r('app.color.cyl_plate_end'), 1]] })
   }
 }
