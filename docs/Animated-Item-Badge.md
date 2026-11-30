@@ -62,6 +62,9 @@
 | &nbsp;&nbsp;&nbsp;&nbsp;↳ [常见错误速查](#cn常见错误速查) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Common mistakes at a glance](#encommon-mistakes-at-a-glance) |
 | [其他平台（同名）](#cn其他平台同名) | [Other platforms (same names)](#enother-platforms-same-names) |
 | [徽标选项：最小尺寸、内边距、文字属性、VoiceOver 描述（2026-11-30）](#cn徽标选项最小尺寸内边距文字属性voiceover-描述2026-11-30) | [Badge options: minimum size, insets, text attributes, VoiceOver description (2026-11-30)](#enbadge-options-minimum-size-insets-text-attributes-voiceover-description-2026-11-30) |
+| [边界准则：没有图标时锚定在标题上](#cn边界准则没有图标时锚定在标题上) | [Edge case: with no icon, the badge anchors on the title](#enedge-case-with-no-icon-the-badge-anchors-on-the-title) |
+| [边界准则：多个图标时锚定在哪一个](#cn边界准则多个图标时锚定在哪一个) | [Edge case: several icons, which one holds the badge](#enedge-case-several-icons-which-one-holds-the-badge) |
+| [边界准则：图标被替换后角标如何回到新图标上](#cn边界准则图标被替换后角标如何回到新图标上) | [Edge case: the icon is replaced (network or local), and how the badge follows](#enedge-case-the-icon-is-replaced-network-or-local-and-how-the-badge-follows) |
 | [与 6cba553b 的关系](#cn与-6cba553b-的关系) | [Relation to 6cba553b](#enrelation-to-6cba553b) |
 | [负责人的决定](#cn负责人的决定) | [Owner decisions](#enowner-decisions) |
 | [待负责人决定（已决定，见上）](#cn待负责人决定已决定见上) | [Questions for the owner (decided, see above)](#enquestions-for-the-owner-decided-see-above) |
@@ -927,6 +930,41 @@ tagButton.cylBadgeContentInsets = UIEdgeInsets(top: 0, left: 4, bottom: 0, right
 tagButton.cylBadgeTextAttributes = [.kern: 0.5]
 tagButton.cylBadgeAccessibilityDescription = ""   // the button's own label already says it
 ```
+
+## [CN]边界准则：没有图标时锚定在标题上
+## [EN]Edge case: with no icon, the badge anchors on the title
+
+| 中文 | English |
+|:---|:---|
+| 本节按用户要求使用英文（见右列）。 | **Rule:** an item with no icon and a visible title shows its badge anchored on the title: the same corner and `centerOffset` as on an icon (top right; mirrored where the host mirrors right to left), measured from the visible text, not the icon slot or the whole item. When an icon appears the badge moves to it, and back when it goes, without being set again. A divider, or neither icon nor title: no badge. |
+| 本节按用户要求使用英文（见右列）。 | **Design (`CYLAnimatedItemView`, FlatDesign tab buttons included):** the one `badgeAnchorView` gets the title's text rectangle when there is no icon. The rectangle comes from the label's text rectangle, not from `titleLabel.frame`, which `countdownTitleWidth` can widen. When the anchor's size changes the badge is laid out again, also on hosts that do not mirror. |
+| 本节按用户要求使用英文（见右列）。 | **Steps:** (1) failing tests: dot, "3" and "new" on a title-only item within 1 pt of the text; image added and removed; right to left; divider and empty item; the badge view stays the same instance. (2) pass the title frame to `layoutBadgeAnchor`. (3) labeled screenshot. |
+| 本节按用户要求使用英文（见右列）。 | **Not covered yet:** the UIKit tab button without an icon. |
+| 本节按用户要求使用英文（见右列）。 | **State:** TODO. |
+
+## [CN]边界准则：多个图标时锚定在哪一个
+## [EN]Edge case: several icons, which one holds the badge
+
+| 中文 | English |
+|:---|:---|
+| 本节按用户要求使用英文（见右列）。 | **Does the scenario exist? Yes**, in two forms. (a) One **icon slot** with two views in it: `imageView` (image, selected image, placeholder, countdown image, animated-image frames) and `animationView`; they share the glyph rectangle and one of them shows at a time. (b) **Separate icons:** `accessoryView`, and icons a subclass adds itself (for example ClassifyMenu's editing icons). In `CYLAnimatedItemStackView` each item has its own badge. |
+| 本节按用户要求使用英文（见右列）。 | **Rule:** the badge anchors on the icon slot, whichever view shows there. The accessory and a subclass's own icons are never the anchor. A subclass that wants another icon calls `super.layoutContent(in:)` and then sets `badgeAnchorView.frame`; this hook exists already, so no new API. |
+| 本节按用户要求使用英文（见右列）。 | **Overlap:** with `accessoryPlacement == .topTrailing` the accessory sits on the badge's corner; the anchor is brought to the front at every layout, so the badge is on top. Whether either should move is an owner question. |
+| 本节按用户要求使用英文（见右列）。 | **Steps:** tests with an image, an animation and a top-trailing accessory together: the anchor equals the glyph rectangle and lies above the accessory. No behaviour change. |
+| 本节按用户要求使用英文（见右列）。 | **State:** TODO (tests). |
+
+## [CN]边界准则：图标被替换后角标如何回到新图标上
+## [EN]Edge case: the icon is replaced (network or local), and how the badge follows
+
+| 中文 | English |
+|:---|:---|
+| 本节按用户要求使用英文（见右列）。 | **No notification is needed in `CYLAnimatedItemView`:** the badge is not on the icon view. It is on `badgeAnchorView`, created once and never replaced. Every supported way to change the icon (`image`, selected and placeholder images, `iconSize`, `reloadAnimation()`, `cylAnimationViewDidLoad` / `DidFail`) ends in a layout, which places the anchor on the new glyph and brings it to the front. The badge is **not** shown again on a replacement: that would replay its animation and post `didShow` again. |
+| 本节按用户要求使用英文（见右列）。 | **Risk:** CYLBadge shows a badge only on a host that has a size, and retries only a few times. A badge set before there is anything to anchor on (an icon still downloading, no title) can be lost, because the item shows it again only when `badgeValue` changes. |
+| 本节按用户要求使用英文（见右列）。 | **When to show again:** in the anchor's layout, only when the anchor becomes non-empty and visible while `badgeValue` is set and no badge shows. It cannot repeat: once the badge shows, the condition is false. |
+| 本节按用户要求使用英文（见右列）。 | **Loading from the network:** assign the result to `item.image`. Writing `item.imageView.image` directly causes no layout by itself and is overwritten at the next icon update. No such write was found in the three dependent repositories. |
+| 本节按用户要求使用英文（见右列）。 | **Plain views and UIKit tab buttons**, where the badge is on the icon view itself: `cylMoveBadge(to:)` moves it to the new view with its settings, including the four new options; the tab path for in-place icon replacement already calls it (`UIControl+CYLTabBarControllerExtention.swift`). |
+| 本节按用户要求使用英文（见右列）。 | **Steps:** (1) failing test: set `badgeValue` on an item without icon or title, wait past the retries, then set `image`: the badge shows. (2) tests: the animation fails with a badge showing (same badge instance, still visible); an animation of another size loads (the badge follows). (3) add the trigger only if test 1 fails. |
+| 本节按用户要求使用英文（见右列）。 | **State:** TODO. |
 
 ## [CN]与 6cba553b 的关系
 ## [EN]Relation to 6cba553b

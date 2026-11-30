@@ -33,6 +33,9 @@
 | [依赖仓库报告的 CYLBadge 缺口（2026-11-30 核对源码）](#cn依赖仓库报告的-cylbadge-缺口2026-11-30-核对源码) | [CYLBadge gaps reported by dependents (checked against the sources, 2026-11-30)](#encylbadge-gaps-reported-by-dependents-checked-against-the-sources-2026-11-30) |
 | [规则：每个平台一样](#cn规则每个平台一样) | [Rules: the same on every platform](#enrules-the-same-on-every-platform) |
 | &nbsp;&nbsp;&nbsp;&nbsp;↳ [边界准则：没有图标时锚定在标题上](#cn边界准则没有图标时锚定在标题上) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Edge case: with no icon, the badge anchors on the title](#enedge-case-with-no-icon-the-badge-anchors-on-the-title) |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ [边界准则：多个图标时锚定在哪一个](#cn边界准则多个图标时锚定在哪一个) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Edge case: several icons, which one holds the badge](#enedge-case-several-icons-which-one-holds-the-badge) |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ [边界准则：图标被替换后角标如何回到新图标上](#cn边界准则图标被替换后角标如何回到新图标上) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Edge case: the icon is replaced, and how the badge follows](#enedge-case-the-icon-is-replaced-and-how-the-badge-follows) |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ [复用角标时复原已删除的样式](#cn复用角标时复原已删除的样式) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Reused badges: removed style goes back to the default](#enreused-badges-removed-style-goes-back-to-the-default) |
 | [命名：哪里需要 cyl 前缀（按平台重新评估）](#cn命名哪里需要-cyl-前缀按平台重新评估) | [Naming: where a cyl prefix is needed (reassessed per platform)](#ennaming-where-a-cyl-prefix-is-needed-reassessed-per-platform) |
 | [生命周期：CYLUtils 是唯一入口（D8）](#cn生命周期cylutils-是唯一入口d8) | [Lifecycle: CYLUtils is the only gateway (D8)](#enlifecycle-cylutils-is-the-only-gateway-d8) |
 | [阶段 1 验收标准（抽离）](#cn阶段-1-验收标准抽离) | [Phase 1 acceptance criteria (extraction)](#enphase-1-acceptance-criteria-extraction) |
@@ -250,7 +253,44 @@
 
 | 中文 | English |
 |:---|:---|
+| 本节按用户要求使用英文（见右列）。 | iOS design and steps (Mac session, 2026-11-30): [Animated-Item-Badge.md](Animated-Item-Badge.md), "Edge case: with no icon, the badge anchors on the title". |
 | 本节按用户要求使用英文（见右列）。 | **TODO:** iOS (Mac session), then the same behaviour on the other platforms (Windows sessions), including the unchecked hosts above. Score 0/100: iOS 30, Android 25, HarmonyOS 15, Mini Program 15, React Native and Flutter verified through their cores 5, labeled screenshots 10. |
+
+### [CN]边界准则：多个图标时锚定在哪一个
+### [EN]Edge case: several icons, which one holds the badge
+
+| 中文 | English |
+|:---|:---|
+| 本节按用户要求使用英文（见右列）。 | **Rule (every platform):** the badge anchors on the item's icon slot, whatever shows in it (static image, placeholder, animation). An accessory or an icon a subclass adds is never the anchor. First confirm on each platform which icon views an item can have, and record it in the table below. |
+
+| Platform | Icon views confirmed | State |
+|:---|:---|:---|
+| Android | not checked (Win) | TODO |
+| HarmonyOS | not checked (Win) | TODO |
+| Mini Program | not checked (Win) | TODO |
+| React Native and Flutter (through the native cores) | not checked (Win) | TODO |
+
+| 中文 | English |
+|:---|:---|
+| 本节按用户要求使用英文（见右列）。 | iOS: confirmed, see [Animated-Item-Badge.md](Animated-Item-Badge.md). |
+
+### [CN]边界准则：图标被替换后角标如何回到新图标上
+### [EN]Edge case: the icon is replaced, and how the badge follows
+
+| 中文 | English |
+|:---|:---|
+| 本节按用户要求使用英文（见右列）。 | **Rule (every platform):** keep the badge on an anchor that outlives the icon views, so a replacement (local or from the network) only lays the anchor out again; do not show the badge again. If a badge was set while there was nothing to anchor on, show it once when the anchor first gets a size. Where a badge sits on the icon view itself, move it to the new view with its settings. |
+| 本节按用户要求使用英文（见右列）。 | **Confirm by:** a badge set before a slow icon arrives is visible afterwards; replacing the icon, and an animation that fails to load, keep the same badge. |
+| 本节按用户要求使用英文（见右列）。 | **State:** TODO for Android, HarmonyOS, Mini Program, React Native and Flutter (Win, not checked). |
+
+### [CN]复用角标时复原已删除的样式
+### [EN]Reused badges: removed style goes back to the default
+
+| 中文 | English |
+|:---|:---|
+| 本节按用户要求使用英文（见右列）。 | **Rule:** every show writes the complete style, and a style key that is no longer set goes back to its default. Source: the iOS bug fixed in `7c68defa` (removed text attributes stayed on a label before iOS 27). iOS resets removed keys of `badgeAttributes` (`cylResetRemovedBadgeAttributes`). |
+| 本节按用户要求使用英文（见右列）。 | **Reported by the Windows session from reading the sources (nothing run, not fixed):** Android `CYLAnimatedItemView.updateBadge` (and likely `CYLTabBarHostView.showBadge`) and HarmonyOS `cylBadgeDidChange` apply only the keys present, so a removed key keeps its old value; React Native and Flutter inherit Android's case. Android `CYLBadgeView` and the Mini Program rewrite the whole style. |
+| 本节按用户要求使用英文（见右列）。 | **State:** TODO (Win). |
 
 ## [CN]命名：哪里需要 cyl 前缀（按平台重新评估）
 ## [EN]Naming: where a cyl prefix is needed (reassessed per platform)

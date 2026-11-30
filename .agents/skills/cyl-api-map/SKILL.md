@@ -129,6 +129,7 @@ Read the document for the feature before using its API. The public API is in the
 | CI and releases | [Mac-CI-CD](../../../docs/Mac-CI-CD.md) |
 | Bilingual documents | [Bilingual-Documentation](../../../docs/Bilingual-Documentation.md) |
 | Badge on an item: own `CAAnimation` (`cyl_setCustomBadgeAnimation:`), resetting style keys (`cyl_resetBadgeAttributes:`), right-to-left mirroring (`mirrorsBadgeInRightToLeft`) | [Animated-Item-Badge](../../../docs/Animated-Item-Badge.md) |
+| Merge to `master`: readiness score, hard gates, rubric, CYLBadge re-pin rows, steps and owner questions | [Merge-To-Master](../../../docs/Merge-To-Master.md) |
 | Agent skills in this repository | [Agent-Skills](../../../docs/Agent-Skills.md) |
 | Tasks that changed the agent rules (reply greeting, file access scope) | [Agent-Rules-Tasks](../../../docs/Agent-Rules-Tasks.md) |
 | Documentation folder rules | [instructions](../../../docs/instructions.md) |
