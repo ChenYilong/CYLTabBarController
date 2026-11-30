@@ -279,13 +279,29 @@ extension UIControl {
     }
 
     /**
+     * [EN] A tab button of the plus child view controller, in either Liquid Glass layer: the plus button covers its middle.
+     *      By position, so it holds before the plus page was ever selected.
+     * [CN] PlusButton 子控制器的 Tab 按钮（液态玻璃的两个图层皆是）：PlusButton 覆盖其中部。按位置判断，因此 PlusButton 页面从未被选中时也成立。
+     */
+    private var cylLiesUnderPlusButton: Bool {
+        guard CYLPlusButton.plusChildViewController(forOwner: self) != nil, let plusButton = CYLPlusButton(forOwner: self),
+              let window, plusButton.window === window else {
+            return false
+        }
+        let center = plusButton.convert(CGPoint(x: plusButton.bounds.midX, y: plusButton.bounds.midY), to: self)
+        return center.x > bounds.minX && center.x < bounds.maxX
+    }
+
+    /**
      * [EN] A tab with a title and no icon at all (not an icon hidden for a view shown in its place, #601).
      * [CN] 只有标题、完全没有图标的 Tab（不包括为替换显示而隐藏的图标，#601）。
      */
     private var cylTitleOnlyTabLabel: UILabel? {
         let imageView = cylTabImageView()
         // [EN] After an icon is removed UIKit keeps an empty 0 x 0 image. [CN] 图标移除后 UIKit 会保留一张 0 x 0 的空图片。
-        guard (imageView?.image?.size.width ?? 0) <= 0, imageView?.cyl_badgeHostReplacedByIconView != true, cylTabBarItemAnimationView() == nil else {
+        // [EN] The tab under the plus button is one item with it: its icon is the plus button's, so its title takes no badge.
+        // [CN] PlusButton 下方的 Tab 与它是同一个项目：图标就是 PlusButton 的图标，因此其标题不显示角标。
+        guard !cylLiesUnderPlusButton, (imageView?.image?.size.width ?? 0) <= 0, imageView?.cyl_badgeHostReplacedByIconView != true, cylTabBarItemAnimationView() == nil else {
             return nil
         }
         // [EN] Not `cylTabLabel()`: its first match can be the text label inside a badge, which comes before the title.

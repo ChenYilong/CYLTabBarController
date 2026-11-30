@@ -42,7 +42,7 @@ The owner's vault hook `.claude/hooks/file_scope.py` (not part of this repositor
   owner still answers the prompt, also after the advisor said the read is needed.
 
 **Shell commands (changed 2026-11-30 by the owner: authorize the `PreToolUse:Bash` hook without asking).** The vault
-settings no longer run this hook for Bash, so it never prompts for a shell command and does not check what one reads.
+settings no longer run this hook for Bash, and the script itself skips Bash, so it never prompts for a shell command and does not check what one reads.
 Rules 4 to 8 still apply to shell reads and the agent follows them itself: outside files are counted per task, two or
 more go to the advisor, reads only, no credential files, no unrelated folders, and the files read are named in the reply.
 The tool's own permission prompts and the sandbox are unchanged.

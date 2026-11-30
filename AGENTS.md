@@ -56,6 +56,7 @@ Every rule has a tag. Each tag has a visible heading with its summary; the full 
 
 ## Animated items and optional components (tag: `animation`)
 
+- One `CYLAnimatedItemView` has one icon, and so does the plus button. The badge goes on the icon; on the title only without an icon; never both. The plus button and the tab under it count as one item.
 - `CYLAnimatedItemView` (iOS pod `CYLAnimatedItem`, Android `:cylanimateditem`, HarmonyOS `cylanimateditem`) never depends on CYLTabBarController.
 - Optional engines are isolated with guards (`CYL_LOTTIE_AVAILABLE`, `CYL_PAG_AVAILABLE`, …, in `CYLAnimatedItemMacros.h`); every key exists, without its engine it warns and shows the still image. FlatDesign code behind `CYL_FLATDESIGN_AVAILABLE`.
 - Full rule: at reference of this tag (not required; do not read by default).
