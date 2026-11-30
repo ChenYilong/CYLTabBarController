@@ -28,6 +28,8 @@ class MainActivity : AppCompatActivity() {
     private var controller: CYLTabBarController? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        // [EN] The launch theme showed the launch picture; the app's own theme from here on. [CN] 启动主题显示启动图；此后使用应用自身主题。
+        setTheme(R.style.Theme_CYLTabBarPages)
         super.onCreate(savedInstanceState)
         DemoText.attach(this)
         DemoPages.registerOnce()

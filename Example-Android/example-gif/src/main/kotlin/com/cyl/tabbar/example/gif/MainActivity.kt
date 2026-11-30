@@ -1,6 +1,7 @@
 package com.cyl.tabbar.example.gif
 
 import android.graphics.Color
+import android.os.Bundle
 import com.cyl.tabbar.CYLConstants
 import com.cyl.tabbar.CYLEnums
 import com.cyl.tabbar.CYLPlusButton
@@ -25,6 +26,12 @@ import com.cyl.tabbar.demo.TextPageFragment
  *      第一个 Tab 是设置列表（iOS `CYLSettingsDemoTableViewController`）；PlusButton 只改变角标。
  */
 class MainActivity : DemoTabBarActivity() {
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        // [EN] The launch theme showed the launch picture; the app's own theme from here on. [CN] 启动主题显示启动图；此后使用应用自身主题。
+        setTheme(R.style.Theme_CYLTabBarExample)
+        super.onCreate(savedInstanceState)
+    }
 
     override fun makeTabBarController(style: CYLEnums.CYLTabBarStyleType): CYLTabBarController {
         CYLPlusButton.registerPlusButton(DemoPublishPlusButton)

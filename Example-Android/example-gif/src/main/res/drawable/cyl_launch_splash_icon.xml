@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- [EN] Written by scripts/sync-launch-screens.py: edit the script, not this file. [CN] 由 scripts/sync-launch-screens.py 生成：请修改脚本，不要修改本文件。 -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:width="240dp" android:height="240dp">
+        <shape><solid android:color="@android:color/transparent" /></shape>
+    </item>
+    <item android:width="104dp" android:height="42dp" android:gravity="center">
+        <bitmap android:gravity="fill" android:src="@drawable/cyl_launch_logo" />
+    </item>
+</layer-list>

@@ -26,6 +26,8 @@ class MainActivity : DemoTabBarActivity() {
     private val themeListener = CYLThemeManager.Listener { _, _, _ -> applySkinAnimations() }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        // [EN] The launch theme showed the launch picture; the app's own theme from here on. [CN] 启动主题显示启动图；此后使用应用自身主题。
+        setTheme(R.style.Theme_CYLTabBarExample)
         super.onCreate(savedInstanceState)
         // [EN] `RootNavigationController`: an opaque 3A57ED bar with white titles and buttons. [CN] `RootNavigationController`：不透明的 3A57ED 导航栏，白色标题与按钮。
         supportActionBar?.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(NAVIGATION_BAR_COLOR))

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- [EN] Written by scripts/sync-launch-screens.py: edit the script, not this file. [CN] 由 scripts/sync-launch-screens.py 生成：请修改脚本，不要修改本文件。 -->
+<resources>
+    <color name="cyl_launch_background_color">#FFFFFF</color>
+</resources>
