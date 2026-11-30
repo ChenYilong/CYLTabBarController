@@ -59,3 +59,27 @@ test('the title box is positioned, so its anchor sits on the title text', () => 
   const wxss = fs.readFileSync(path.join(DIR, 'index.wxss'), 'utf8')
   assert.match(wxss, /\.cyl-animated-item-title-box \{[^}]*position: relative/)
 })
+
+test('a failed animation keeps the badge on the still image', () => {
+  const base = { title: 'Inbox', badgeValue: '3', animationType: 'lottie', animationUrl: 'a.json', image: 'a.png' }
+  const playing = model(base)
+  assert.deepEqual([playing.usesEngine, playing.badgeOnIcon, playing.badgeOnTitle], [true, true, false])
+  const failed = model({ ...base, animationFailed: true })
+  assert.deepEqual([failed.usesEngine, failed.fallbackImage, failed.badgeOnIcon, failed.badgeOnTitle], [false, 'a.png', true, false])
+})
+
+test('a failed animation with no still image keeps the badge on the placeholder, or on the title when there is none', () => {
+  const base = { title: 'Inbox', badgeValue: '3', animationType: 'lottie', animationUrl: 'a.json', animationFailed: true }
+  const placeholder = model(base)
+  assert.deepEqual([placeholder.showsIcon, placeholder.badgeOnIcon, placeholder.badgeOnTitle], [true, true, false])
+  const none = model({ ...base, placeholderImage: '' })
+  assert.deepEqual([none.showsIcon, none.badgeOnIcon, none.badgeOnTitle], [false, false, true])
+})
+
+test('a badge set before the image arrives shows on the image when it does', () => {
+  const properties = { title: 'Inbox', badgeValue: '3', image: '' }
+  const before = model(properties)
+  assert.deepEqual([before.badgeShows, before.badgeOnTitle], [true, true])
+  const after = model({ ...properties, image: 'https://example.com/late.png' })
+  assert.deepEqual([after.badgeShows, after.badgeOnIcon, after.badgeOnTitle], [true, true, false])
+})
