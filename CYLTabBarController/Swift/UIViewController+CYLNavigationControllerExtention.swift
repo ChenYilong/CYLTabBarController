@@ -101,9 +101,14 @@ extension UIViewController {
     }
 
     /**
-     * [EN] Hides the navigation bar's bottom separator on this page. Applied by `-cyl_viewWillAppearNavigationSetting:`.
-     * [CN] 在本页面隐藏导航栏底部分割线。由 `-cyl_viewWillAppearNavigationSetting:` 执行。
+     * [EN] Deprecated. Hides the navigation bar's bottom separator on this page, applied by `-cyl_viewWillAppearNavigationSetting:`.
+     *      It does nothing with Liquid Glass (`CYLUtils.isLiquidGlassActive()`) unless the page's tab bar is flat design. Set
+     *      `UINavigationBarAppearance.shadowColor = .clear` instead.
+     * [CN] 已废弃。在本页面隐藏导航栏底部分割线，由 `-cyl_viewWillAppearNavigationSetting:` 执行。使用液态玻璃时
+     *      （`CYLUtils.isLiquidGlassActive()`）不起任何作用，扁平样式 TabBar 的页面除外。请改为设置
+     *      `UINavigationBarAppearance.shadowColor = .clear`。
      */
+    @available(*, deprecated, message: "Does nothing with Liquid Glass. Set UINavigationBarAppearance.shadowColor = .clear instead.")
     @objc(cyl_hideNavigationBarSeparator)
     public var cyl_hideNavigationBarSeparator: Bool {
         @objc(cyl_hideNavigationBarSeparator) get { cylBool(CYLNavigationSettingKeys.hideNavigationBarSeparator) }
@@ -219,12 +224,31 @@ extension UIViewController {
     // MARK: The navigation bar
 
     /**
-     * [EN] Hides the navigation bar's bottom separator when `cyl_hideNavigationBarSeparator` is YES. Call in `viewWillAppear`.
-     * [CN] 当 cyl_hideNavigationBarSeparator 为 YES 时隐藏导航栏底部分割线，请在 viewWillAppear 中调用。
+     * [EN] Deprecated. Hides the navigation bar's bottom separator when `cyl_hideNavigationBarSeparator` is YES; call in
+     *      `viewWillAppear`. It does nothing with Liquid Glass unless the page's tab bar is flat design: it made the bar opaque,
+     *      which hid the page behind the glass. Set `UINavigationBarAppearance.shadowColor = .clear` instead.
+     * [CN] 已废弃。当 cyl_hideNavigationBarSeparator 为 YES 时隐藏导航栏底部分割线，请在 viewWillAppear 中调用。使用液态玻璃时
+     *      不起任何作用，扁平样式 TabBar 的页面除外：它会使导航栏不透明，遮住玻璃之后的页面。请改为设置
+     *      `UINavigationBarAppearance.shadowColor = .clear`。
      */
+    @available(*, deprecated, message: "Does nothing with Liquid Glass. Set UINavigationBarAppearance.shadowColor = .clear instead.")
     @objc(cyl_hideNavigationBarSeparatorIfNeeded)
     public func cylHideNavigationBarSeparatorIfNeeded() {
-        guard cyl_hideNavigationBarSeparator, let navigationBar = navigationController?.navigationBar else { return }
+        cylApplyHiddenNavigationBarSeparator()
+    }
+
+    /// [EN] The flag, read without the deprecated property. [CN] 不经由已废弃属性读取开关。
+    private var cylWantsHiddenNavigationBarSeparator: Bool { cylBool(CYLNavigationSettingKeys.hideNavigationBarSeparator) }
+
+    /// [EN] The work of the deprecated `-cyl_hideNavigationBarSeparatorIfNeeded`, for the library's own calls.
+    /// [CN] 已废弃的 `-cyl_hideNavigationBarSeparatorIfNeeded` 的实现，供库内部调用。
+    func cylApplyHiddenNavigationBarSeparator() {
+        // [EN] Liquid Glass (iOS 26 and later without the compatibility mode) keeps its bar. The page's own tab bar controller
+        //      decides flat design: `cylTabBarController` skips flat design controllers and falls back to others.
+        // [CN] 液态玻璃（iOS 26 及以上且未开启兼容模式）保留其导航栏。是否扁平样式由页面实际所在的 TabBar 控制器决定：
+        //      `cylTabBarController` 会跳过扁平样式控制器并回退到其他控制器。
+        guard !CYLUtils.isLiquidGlassActive() || tabBarController?.cylIsFlatDesignStyleTabBar() == true else { return }
+        guard cylWantsHiddenNavigationBarSeparator, let navigationBar = navigationController?.navigationBar else { return }
         navigationBar.shadowImage = UIImage()
         navigationBar.isTranslucent = false
     }
@@ -278,7 +302,7 @@ extension UIViewController {
      */
     @objc(cyl_viewWillAppearNavigationSetting:)
     public func cylViewWillAppearNavigationSetting(_ animated: Bool) {
-        cylHideNavigationBarSeparatorIfNeeded()
+        cylApplyHiddenNavigationBarSeparator()
         cylSetNavigationBarHiddenIfNeeded(animated)
         cylHideAncestorNavigationBarsIfNeeded(animated)
     }
@@ -373,7 +397,7 @@ extension UIViewController {
               !(self is CYLBaseViewController), !(self is CYLBaseTableViewController) else {
             return false
         }
-        guard cyl_navigationBarHidden || cyl_hideNavigationBarSeparator || cyl_disablePopGestureRecognizer
+        guard cyl_navigationBarHidden || cylWantsHiddenNavigationBarSeparator || cyl_disablePopGestureRecognizer
                 || cyl_hidesAncestorNavigationBars else {
             return false
         }

@@ -131,7 +131,6 @@ class MainTabBarController: CYLTabBarController, CYLFlatDesignUITabBarController
         let pages: [UIViewController] = [CYLHomeViewController(), CYLSameCityViewController(), CYLMessageViewController(), CYLMineViewController()]
         let viewControllers = pages.map { page -> UIViewController in
             let navigationController = CYLBaseNavigationController(rootViewController: page)
-            page.cyl_hideNavigationBarSeparator = true
             // [EN] The navigation bar title is the tab title, also after it changes in place.
             // [CN] 导航栏标题即 Tab 标题，原地修改后也会同步。
             page.cyl_navigationTitleFollowsTabBarItemTitle = true

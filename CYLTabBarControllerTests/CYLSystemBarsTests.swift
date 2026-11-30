@@ -60,3 +60,61 @@ final class CYLSystemBarsTests: XCTestCase {
         XCTAssertEqual(controller.childForStatusBarStyle?.preferredStatusBarStyle, .lightContent)
     }
 }
+
+/**
+ [EN] The deprecated `cyl_hideNavigationBarSeparator` does nothing with Liquid Glass; a flat design tab bar and systems without
+      Liquid Glass keep the old behavior (it also makes the navigation bar opaque).
+ [CN] 已废弃的 `cyl_hideNavigationBarSeparator` 在液态玻璃下不起任何作用；扁平样式 TabBar 与无液态玻璃的系统保持原行为（同时使导航栏不透明）。
+ */
+@MainActor
+final class CYLNavigationBarSeparatorTests: XCTestCase {
+
+    override func tearDown() {
+        CYLUtils.liquidGlassActiveOverride = nil
+        super.tearDown()
+    }
+
+    /// [EN] The navigation bar after the deprecated call on a tab's root page. [CN] 对 Tab 根页面调用废弃方法后的导航栏。
+    @available(*, deprecated)
+    private func navigationBar(glass: Bool, style: CYLTabBarStyleType, throughAllInOne: Bool = false) -> UINavigationBar {
+        CYLUtils.liquidGlassActiveOverride = glass
+        let page = UIViewController()
+        let navigation = UINavigationController(rootViewController: page)
+        let controller = CYLTabBarController(viewControllers: [navigation, UIViewController()],
+                                             tabBarItemsAttributes: [[CYLTabBarItemTitle: "First"], [CYLTabBarItemTitle: "Second"]],
+                                             styleType: style, context: "separator-\(UUID().uuidString)")
+        XCTAssertTrue(page.tabBarController === controller, "the page is in the tab bar controller")
+        page.cyl_hideNavigationBarSeparator = true
+        if throughAllInOne {
+            page.cylViewWillAppearNavigationSetting(false)
+        } else {
+            page.cylHideNavigationBarSeparatorIfNeeded()
+        }
+        return navigation.navigationBar
+    }
+
+    @available(*, deprecated)
+    func testItDoesNothingWithLiquidGlass() {
+        for throughAllInOne in [false, true] {
+            let bar = navigationBar(glass: true, style: .default, throughAllInOne: throughAllInOne)
+            XCTAssertTrue(bar.isTranslucent, "the glass bar stays translucent")
+            XCTAssertNil(bar.shadowImage)
+        }
+    }
+
+    @available(*, deprecated)
+    func testAFlatDesignTabBarKeepsTheOldBehaviorWithLiquidGlass() {
+        let bar = navigationBar(glass: true, style: .flatDesign)
+        XCTAssertFalse(bar.isTranslucent)
+        XCTAssertNotNil(bar.shadowImage)
+    }
+
+    @available(*, deprecated)
+    func testWithoutLiquidGlassTheOldBehaviorStays() {
+        for style in [CYLTabBarStyleType.default, .flatDesign] {
+            let bar = navigationBar(glass: false, style: style)
+            XCTAssertFalse(bar.isTranslucent)
+            XCTAssertNotNil(bar.shadowImage)
+        }
+    }
+}
