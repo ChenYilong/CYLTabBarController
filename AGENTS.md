@@ -20,8 +20,8 @@ Every rule has a tag. Each tag has a visible heading with its summary; the full 
 ## File access scope (tag: `file-scope`)
 
 - By default, read files only under the path of this Git repository: the project whose folder name the reply greeting carries (`<folder>` in the `reply-greeting` tag). Never go beyond this project.
-- Reading anything outside it needs the owner's authorization. Without that permission, reading files outside the repository is forbidden.
-- A project-related read outside it: the advisor's check stands in for asking (reads only; never a tool permission, never for writes or unrelated folders).
+- Outside it, one project-related file may be read without asking. Two or more (counted per task; any listing or search counts): ask the advisor; read if it says needed; if it cannot decide, the owner authorizes.
+- Reads only. Never credentials or unrelated folders; the advisor grants no tool permission.
 - Full rule: at reference of this tag (not required; do not read by default).
 
 ## Task workflow and sessions (tag: `task-workflow`)

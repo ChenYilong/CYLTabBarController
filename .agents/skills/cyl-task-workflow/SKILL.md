@@ -101,6 +101,6 @@ Before any task in this repository, read `docs/instructions/behavioral.md` in fu
 
 Before any git operation (commit, push, pull, rebase, merge, branch, tag, reset, pull request), read `docs/instructions/git.md` in full, every line, then run the git command (`docs/instructions/instructions.md`, rule 6).
 
-## Reading outside the repository (added 2026-11-30, owner)
+## Reading outside the repository (updated 2026-11-30, owner)
 
-Read only this repository by default. For a project-related read outside it, ask the advisor first with the exact paths and the reason; its check stands in for asking the owner. It grants no tool permission, covers no write, outward or destructive action and no credentials, and unrelated folders are never read. Full rule: `docs/instructions/file-scope.md`.
+One project-related file outside the repository may be read without asking. For two or more (counted per task; a listing or search counts as two or more), ask the advisor with the paths and the reason: read if it says needed; if it cannot decide, the owner authorizes. Reads only; never credentials or unrelated folders; the advisor grants no tool permission. Name the outside files read in the reply. Full rule: `docs/instructions/file-scope.md`.
