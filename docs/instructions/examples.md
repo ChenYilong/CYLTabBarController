@@ -38,6 +38,11 @@ Unless a task says otherwise, every CYLTabBarController in the example layer is 
 A demo that shows another setup on purpose (no plus button, a plus button without a page, attributes built in code, a
 `CYLPlusButtonSubclassing` subclass) says so in its title or comment.
 3. **A raised plus button (added 2026-11-12)**: when an example demonstrates the plus button, always prefer the raised look: the top of the plus button reaches above the top edge of the tab bar (an image taller than the bar, and/or `+multiplierOfTabBarHeight:` below 0.5 or a negative `+constantOfPlusButtonCenterYOffsetForTabBarHeight:`), in every style (classic, Liquid Glass, FlatDesign). A demo that needs a flat plus button (inside the bar) says so in its title or comment.
+- **Liquid Glass first, a flat switch, over the iTerm2 gradient (owner, 2026-11-30).** Every example:
+  - shows its tag lists in the Liquid Glass style first, and starts every CYLTabBarController tab bar in the Liquid Glass style (a system that cannot draw glass, such as iOS below 26, shows its own fallback);
+  - offers a tap control that switches between flat and Liquid Glass, with Liquid Glass shown first;
+  - draws a gradient behind the CYLTabBarController tab bar: on the page or list background, never on the bar itself, so the glass shows it through. The gradient is made of the two custom colors of the iTerm2 profile in use on the owner's Mac: **`#00033F`** (its background color) and **`#00FFBC`** (its foreground color), read on 2026-11-30. These colors are read on macOS; a Windows session that needs them read again asks a macOS session to do it.
+  Check headers and other text in light and dark mode. If text cannot be read over one end of the gradient, show the owner screenshots with one proposed fix; do not invent other colors.
 - **Demo lists that need sections use a ClassifyMenu tag list (added 2026-11-25).** Where an example needs a table-view-like list
   with section grouping, use CollectionViewClassifyMenu's tag list instead of a table, taking the main title and the icon from each
   row. Rules, on every platform that has the library:
@@ -68,7 +73,7 @@ A demo that shows another setup on purpose (no plus button, a plus button withou
     shared place per example (HarmonyOS `cyl_plate_*` colors, Android `DemoList` gradient, mini program `pages/home/index.wxss`). Anything of these that a platform
     cannot show is reported to the CollectionViewClassifyMenu repository at once, and the example is re-pinned when it is fixed.
   - Liquid Glass style: every tag list in an example uses the library's Liquid Glass tag style (`backgroundStyle` `liquidGlass`: a glass background
-    behind each tag, with the library's own border, corner radius and content inset), never the flat style, on every platform. It is set in the code that
+    behind each tag, with the library's own border, corner radius and content inset), on every platform; the flat style appears only when the user switches to it (see "Liquid Glass first, a flat switch" above). It is set in the code that
     builds the tag list's configuration (HarmonyOS `demo/DemoTagList.ets`, Android `demo/DemoTagList.kt`, mini program `utils/cyl_demo_tags.js`), together with
     `titleMaxLines`. Where the platform cannot draw glass (the mini program outside a glass-capable view), the library falls back to its flat look; do not
     add example-only drawing to imitate it.
@@ -98,7 +103,7 @@ A demo that shows another setup on purpose (no plus button, a plus button withou
     sections from a `CYLDemoTagSectionSource` (the Objective-C example: an adapter over `UIViewController (CYLDemoSections)` in `CYLDemoBadgeTableViewController.swift`; Example-Swift-04: the page itself; title, subtitle and icon of each row's cell), builds the tag list from the configuration dictionary
     (`titleMaxLines` 3, `defaultVisibleRows` 3, `foldControl` tail + icon, `backgroundStyle` `liquidGlass`, `sectionBackgroundStyle` `liquidGlass` with `sectionStyle` `insetGrouped`,
     `backgroundColor` `#00000000`, `longPressAction` `callout`, `selectionMode` none), the badge samples as one more section (each has its badge as the round image before the title: `CYLTag.badgeText` / `badgeColor` / `badgeAccessibilityLabel` through `CYLTagDataSource.menuImageForItem(at:)`, the same texts the old badge rows showed; "" for a dot is drawn as nothing by the library, see the task log),
-    a gradient page behind (`CYLDemoGradientView`, light and dark, the colors of the Android example),, and shows it as the only row of the table's first section (a clear cell), so the page's own rows (the tab bar gallery, Default tint) stay rows below it. A tap runs the
+    a gradient page behind (`CYLDemoGradientView`, light and dark; its colors follow "Liquid Glass first, a flat switch" above),, and shows it as the only row of the table's first section (a clear cell), so the page's own rows (the tab bar gallery, Default tint) stay rows below it. A tap runs the
     old row's action (`cyl_demoDidSelectRow`) and builds the tags again. `Example-Swift/` has no sectioned list (its pages are the library's badge helper table:
     badge rows only), so the rule does not apply there and its Podfile is unchanged. **Corrected 2026-11-26 (owner): `Example-Swift-04` does have one.** Its "Badge" page (the
     library's `CYLBadgeHelperTableViewController`) is a sectioned list of settings rows (Language, Simulate memory warning, Title offset, standardAppearance theme, Login state,
