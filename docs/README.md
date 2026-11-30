@@ -304,7 +304,9 @@ docs/
 │   ├── b14-language-row-emoji-ios27.2.png
 │   ├── b18-example-gif-static-image-house-after.png
 │   ├── b18-example-gif-static-image-like-placeholder-before.png
+│   ├── badge-anchor-ios.png
 │   ├── badge-debugging-animations-off-harmonyos.png
+│   ├── badge-options-ios.png
 │   ├── carthage-example-ios.png
 │   ├── carthage-example-two-frameworks-ios27.png
 │   ├── configuration-demo-json-zh-hans.png

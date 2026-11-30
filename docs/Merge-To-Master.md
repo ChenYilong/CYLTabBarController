@@ -114,15 +114,15 @@
 | # | Step | Check | Owner | State |
 |:---|:---|:---|:---|:---|
 | 1 | Verify the pins (checks of C1–C3). | One SHA per dependency; each passes `merge-base --is-ancestor`. | Mac | DONE 2026-11-30 |
-| 2 | Send each dependent session the re-pin request and the API mapping; their sessions change their own repositories. | Each session reports its new SHA. | Mac, dependents | TODO |
-| 3 | Check for hand-written Objective-C declarations of `UIView` badge members; run `pod lib lint --quick` for every podspec. | Lint passes. Headers: checked 2026-11-30, none declare badge members by hand. | Mac | TODO (lint) |
-| 4 | Run the full iOS suite on an iOS 26.x simulator created for this repository. | 0 failures; the CI iOS run of the same SHA agrees. | Mac | TODO |
-| 5 | Title anchor on iOS, failing tests first. | See "Edge case: with no icon" in the badge documents. | Mac | TODO |
-| 6 | Badge set before the icon exists, and icon replacement, failing tests first. | See "Edge case: the icon is replaced". | Mac | TODO |
-| 7 | Tests that confirm which icon holds the badge when an item has several. | See "Edge case: several icons". | Mac | TODO |
-| 8 | Forwarding tests for `UITabBarItem`, `UIBarButtonItem` and `UIViewController`. | Each option reaches the view that shows the badge. | Mac | TODO |
-| 9 | Screenshots of the four options and the title anchor, labeled with `scripts/stitch-screenshots.py`; shut the simulator down. | `scripts/check-screenshot-labels.py` passes. | Mac | TODO |
-| 10 | Windows: reset of removed style keys, ports of the four options, the three edge rules, and an ohosTest **run**. | SHAs reported and recorded here. | Win | TODO (relayed 2026-11-30) |
+| 2 | Send each dependent session the re-pin request and the API mapping; their sessions change their own repositories. | Each session reports its new SHA. | Mac, dependents | SENT 2026-11-30 to the three Mac dependent sessions; no new SHA yet |
+| 3 | Check for hand-written Objective-C declarations of `UIView` badge members; run `pod lib lint --quick` for every podspec. | Lint passes. Headers: checked 2026-11-30, none declare badge members by hand. | Mac | DONE 2026-11-30: lint `--quick` passed for all four podspecs, 0 warnings |
+| 4 | Run the full iOS suite on an iOS 26.x simulator created for this repository. | 0 failures; the CI iOS run of the same SHA agrees. | Mac | DONE locally 2026-11-30: iOS 26.3, 447 tests, 3 skipped, 0 failures (iOS 27.2: the same). CI iOS run: TODO |
+| 5 | Title anchor on iOS, failing tests first. | See "Edge case: with no icon" in the badge documents. | Mac | DONE 2026-11-30 (`CYLBadgeAnchorEdgeCaseTests`; UIKit tab button without an icon still open) |
+| 6 | Badge set before the icon exists, and icon replacement, failing tests first. | See "Edge case: the icon is replaced". | Mac | DONE 2026-11-30: a badge set before the icon was lost; fixed |
+| 7 | Tests that confirm which icon holds the badge when an item has several. | See "Edge case: several icons". | Mac | DONE 2026-11-30 |
+| 8 | Forwarding tests for `UITabBarItem`, `UIBarButtonItem` and `UIViewController`. | Each option reaches the view that shows the badge. | Mac | DONE 2026-11-30 |
+| 9 | Screenshots of the four options and the title anchor, labeled with `scripts/stitch-screenshots.py`; shut the simulator down. | `scripts/check-screenshot-labels.py` passes. | Mac | DONE 2026-11-30: [anchor](assets/badge-anchor-ios.png), [options](assets/badge-options-ios.png) |
+| 10 | Windows: reset of removed style keys, ports of the four options, the three edge rules, and an ohosTest **run**. | SHAs reported and recorded here. | Win | PARTLY 2026-11-30: reset and the four options pushed (`680bd75b`, `c6e00670`); HarmonyOS ArkUI not built; edge rules mostly TODO |
 | 11 | Update both badge documents, README, `cyl-api-map` and the task logs. | `update-docs-navigation.py --check` passes. | Mac + Win | TODO |
 | 12 | One-head CI: agree the last push with Windows, push nothing until the six workflows finish. | Run IDs recorded here. | Mac + Win | TODO |
 | 13 | Put the owner questions below to the owner; act on none of them before an answer. | Answers recorded. | Mac | TODO |

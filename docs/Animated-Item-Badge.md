@@ -944,7 +944,7 @@ tagButton.cylBadgeAccessibilityDescription = ""   // the button's own label alre
 | 本节按用户要求使用英文（见右列）。 | **Design (`CYLAnimatedItemView`, FlatDesign tab buttons included):** the one `badgeAnchorView` gets the title's text rectangle when there is no icon. The rectangle comes from the label's text rectangle, not from `titleLabel.frame`, which `countdownTitleWidth` can widen. When the anchor's size changes the badge is laid out again, also on hosts that do not mirror. |
 | 本节按用户要求使用英文（见右列）。 | **Steps:** (1) failing tests: dot, "3" and "new" on a title-only item within 1 pt of the text; image added and removed; right to left; divider and empty item; the badge view stays the same instance. (2) pass the title frame to `layoutBadgeAnchor`. (3) labeled screenshot. |
 | 本节按用户要求使用英文（见右列）。 | **Not covered yet:** the UIKit tab button without an icon. |
-| 本节按用户要求使用英文（见右列）。 | **State:** TODO. |
+| 本节按用户要求使用英文（见右列）。 | **State (2026-11-30): DONE on iOS, not for the UIKit tab button.** Failing tests first (`CYLBadgeAnchorEdgeCaseTests`), then `layoutBadgeAnchor` in `CYLAnimatedItemView.swift`. Dot, "3" and "new", title → icon → title with the same badge view, right to left, and neither icon nor title pass. A divider was not tested separately. Screenshot below. |
 
 ## [CN]边界准则：多个图标时锚定在哪一个
 ## [EN]Edge case: several icons, which one holds the badge
@@ -955,7 +955,7 @@ tagButton.cylBadgeAccessibilityDescription = ""   // the button's own label alre
 | 本节按用户要求使用英文（见右列）。 | **Rule:** the badge anchors on the icon slot, whichever view shows there. The accessory and a subclass's own icons are never the anchor. A subclass that wants another icon calls `super.layoutContent(in:)` and then sets `badgeAnchorView.frame`; this hook exists already, so no new API. |
 | 本节按用户要求使用英文（见右列）。 | **Overlap:** with `accessoryPlacement == .topTrailing` the accessory sits on the badge's corner; the anchor is brought to the front at every layout, so the badge is on top. Whether either should move is an owner question. |
 | 本节按用户要求使用英文（见右列）。 | **Steps:** tests with an image, an animation and a top-trailing accessory together: the anchor equals the glyph rectangle and lies above the accessory. No behaviour change. |
-| 本节按用户要求使用英文（见右列）。 | **State:** TODO (tests). |
+| 本节按用户要求使用英文（见右列）。 | **State (2026-11-30): confirmed by test and screenshot.** No behaviour change. The screenshot shows that the badge covers an 18 pt top-trailing accessory **completely**; the last row is the same item without a badge. See owner question 5 in [Merge-To-Master.md](Merge-To-Master.md). |
 
 ## [CN]边界准则：图标被替换后角标如何回到新图标上
 ## [EN]Edge case: the icon is replaced (network or local), and how the badge follows
@@ -968,7 +968,11 @@ tagButton.cylBadgeAccessibilityDescription = ""   // the button's own label alre
 | 本节按用户要求使用英文（见右列）。 | **Loading from the network:** assign the result to `item.image`. Writing `item.imageView.image` directly causes no layout by itself and is overwritten at the next icon update. No such write was found in the three dependent repositories. |
 | 本节按用户要求使用英文（见右列）。 | **Plain views and UIKit tab buttons**, where the badge is on the icon view itself: `cylMoveBadge(to:)` moves it to the new view with its settings, including the four new options; the tab path for in-place icon replacement already calls it (`UIControl+CYLTabBarControllerExtention.swift`). |
 | 本节按用户要求使用英文（见右列）。 | **Steps:** (1) failing test: set `badgeValue` on an item without icon or title, wait past the retries, then set `image`: the badge shows. (2) tests: the animation fails with a badge showing (same badge instance, still visible); an animation of another size loads (the badge follows). (3) add the trigger only if test 1 fails. |
-| 本节按用户要求使用英文（见右列）。 | **State:** TODO. |
+| 本节按用户要求使用英文（见右列）。 | **State (2026-11-30): DONE on iOS. The risk was real:** test 1 failed before the change, a badge set while the item had nothing to anchor on never showed. The item now remembers that the anchor had no size at show time and shows the badge once when the anchor gets one. Tests also cover an item with no size, an icon of another size, and a failed animation (same badge view). An animation that loads later with another size was not tested separately. |
+
+![Where the badge anchors on iOS](assets/badge-anchor-ios.png)
+
+![The four badge options on iOS](assets/badge-options-ios.png)
 
 ## [CN]与 6cba553b 的关系
 ## [EN]Relation to 6cba553b
