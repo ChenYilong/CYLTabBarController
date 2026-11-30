@@ -57,3 +57,40 @@ test('null, unknown keys and unknown types are ignored', () => {
   assert.equal(parsed.animationIndex, 0);
   assert.deepEqual({ ...P.cylParseBadgeAttributes(undefined) }, { animationIndex: 0 });
 });
+
+test('minimumSize, contentInsets and accessibilityDescription: exact number lists or {…} strings', () => {
+  const K = P.CYLBadgeAttributeKey;
+  assert.deepEqual([K.minimumSize, K.contentInsets, K.accessibilityDescription], ['minimumSize', 'contentInsets', 'accessibilityDescription']);
+  for (const form of [[30, 20], '{30, 20}']) {
+    assert.deepEqual(P.cylParseBadgeAttributes({ minimumSize: form }).minimumSize, { width: 30, height: 20 });
+  }
+  assert.deepEqual(P.cylParseBadgeAttributes({ contentInsets: '{1, 2, 3, 4}' }).contentInsets, { top: 1, left: 2, bottom: 3, right: 4 });
+  assert.equal(P.cylParseBadgeAttributes({ accessibilityDescription: '' }).accessibilityDescription, '');
+  for (const bad of [[1], [1, 2, 3], ['1', '2'], '1,2', '{a, 2}', 5, {}]) {
+    assert.equal(P.cylParseBadgeAttributes({ minimumSize: bad }).minimumSize, undefined, JSON.stringify(bad));
+  }
+  assert.equal(P.cylParseBadgeAttributes({ accessibilityDescription: 3 }).accessibilityDescription, undefined);
+});
+
+test('the text badge box: unset keeps the old size', () => {
+  assert.deepEqual(P.cylBadgeTextBox(20, 12, 8, 0), { width: 28, height: 20, paddingLeft: 4, paddingRight: 4, paddingTop: 0, paddingBottom: 0 });
+  assert.equal(P.cylBadgeTextBox(5.2, 12, 8, 1).width, 20);
+});
+
+test('the text badge box: insets replace the margin, the minimum size is a floor, the width is at least the height', () => {
+  const zero = { top: 0, left: 0, bottom: 0, right: 0 };
+  assert.deepEqual(P.cylBadgeTextBox(20, 12, 8, 0, zero), { width: 20, height: 12, paddingLeft: 0, paddingRight: 0, paddingTop: 0, paddingBottom: 0 });
+  assert.deepEqual(P.cylBadgeTextBox(20, 12, 8, 0, { top: 2, left: 10, bottom: 0, right: 4 }),
+    { width: 34, height: 14, paddingLeft: 10, paddingRight: 4, paddingTop: 2, paddingBottom: 0 });
+  assert.deepEqual(P.cylBadgeTextBox(5, 12, 8, 0, { top: -1, left: NaN, bottom: 0, right: 0 }),
+    { width: 12, height: 12, paddingLeft: 0, paddingRight: 0, paddingTop: 0, paddingBottom: 0 });
+  assert.equal(P.cylBadgeTextBox(20, 12, 8, 0, undefined, { width: 60, height: 40 }).width, 60);
+  assert.equal(P.cylBadgeTextBox(20, 12, 8, 0, undefined, { width: 0, height: 50 }).width, 50);
+  assert.equal(P.cylBadgeTextBox(200, 12, 8, 0, undefined, { width: 60, height: 40 }).width, 208);
+});
+
+test('removed keys: those applied before that the new record lacks or sets to null', () => {
+  assert.deepEqual(P.cylRemovedBadgeKeys(['color', 'radius', 'font'], { color: '#000000', radius: null }), ['radius', 'font']);
+  assert.deepEqual(P.cylRemovedBadgeKeys(['color'], undefined), ['color']);
+  assert.deepEqual(P.cylPresentBadgeKeys({ color: '#000000', radius: null }), ['color']);
+});

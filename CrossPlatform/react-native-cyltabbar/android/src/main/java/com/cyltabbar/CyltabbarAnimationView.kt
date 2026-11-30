@@ -133,9 +133,12 @@ class CyltabbarAnimationView(context: Context) : FrameLayout(context) {
     val value = if (badgeHidden) null else badgeValue
     if (item.badgeValue != value) item.badgeValue = value
     val attributes = badgeAttributesJSON.takeIf { it.isNotEmpty() }?.let { runCatching { org.json.JSONObject(it) }.getOrNull() }
-      ?.let { json -> json.keys().asSequence().associateWith { key -> json.opt(key).takeIf { it !== org.json.JSONObject.NULL } } }
+      ?.let { json -> json.keys().asSequence().associateWith { key -> json.opt(key).takeIf { it !== org.json.JSONObject.NULL }.let(::listIfArray) } }
     if (item.badgeAttributes != attributes) item.badgeAttributes = attributes
   }
+
+  // A JSONArray compares by identity, which would re-apply an unchanged style on every prop change. JSONArray 按引用比较，会使未变化的样式在每次属性变化时重新应用。
+  private fun listIfArray(value: Any?): Any? = if (value is org.json.JSONArray) List(value.length()) { value.opt(it) } else value
 
   fun applyBadgeValue(value: String?) { badgeValue = value ?: ""; applyBadge() }
   fun applyBadgeHidden(value: Boolean) { badgeHidden = value; applyBadge() }

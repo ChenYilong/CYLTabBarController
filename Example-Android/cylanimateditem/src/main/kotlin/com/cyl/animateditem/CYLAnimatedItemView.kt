@@ -31,6 +31,8 @@ import com.cyl.tabbar.CYLBadgeAccessibilityDescription
 import com.cyl.tabbar.CYLBadgeAttributeKey
 import com.cyl.tabbar.CYLBadgeHosting
 import com.cyl.tabbar.cylApplyBadgeAttributes
+import com.cyl.tabbar.cylBadgeAccessibilityDescription
+import com.cyl.tabbar.cylResetBadgeAttributes
 import com.cyl.tabbar.cylBadgeState
 import com.cyl.tabbar.cylBadgeRadius
 import com.cyl.tabbar.cylClearBadge
@@ -1991,7 +1993,10 @@ open class CYLAnimatedItemView @JvmOverloads constructor(
      */
     var badgeAttributes: Map<String, Any?>? = null
         set(value) {
+            // [EN] A key that is gone goes back to its default: a reused item must not keep another badge's style. [CN] 消失的键恢复默认值：复用的 item 不能保留另一个角标的样式。
+            val removed = field.orEmpty().keys.filter { value?.get(it) == null }
             field = value
+            if (removed.isNotEmpty()) storedBadgeAnchor?.cylResetBadgeAttributes(removed)
             updateBadge()
         }
 
@@ -2048,7 +2053,10 @@ open class CYLAnimatedItemView @JvmOverloads constructor(
     }
 
     /** [EN] The badge description read after the title, from `:cylbadge`. [CN] 在标题之后朗读的角标描述，来自 `:cylbadge`。 */
-    private fun badgeAccessibilityText(): String? = badgeValue?.let { CYLBadgeAccessibilityDescription(context, it) }
+    private fun badgeAccessibilityText(): String? = badgeValue?.let { value ->
+        val custom = storedBadgeAnchor?.cylBadgeAccessibilityDescription
+        if (custom == null) CYLBadgeAccessibilityDescription(context, value) else custom.ifEmpty { null }
+    }
 
     /**
      * [EN] The extra room [reservesBadgeSpace] asks for when measuring: the badge's radius on each side, in px. Zero when off or without a badge.
@@ -2450,9 +2458,9 @@ open class CYLAnimatedItemView @JvmOverloads constructor(
         private const val END_PROGRESS = 0.999f
 
         /**
-         * [EN] The library's placeholder, `R.drawable.cyl_animated_item_placeholder` (25 dp, a tab icon's size; the images of
+         * [EN] The library's placeholder, `R.drawable.cyl_animated_item_placeholder` (24 dp, a tab icon's size; the images of
          *      iOS's `CYLAnimatedItem.bundle`, tinted). Copyright and policy: `META-INF/cylanimateditem/`.
-         * [CN] 本库的占位图 `R.drawable.cyl_animated_item_placeholder`（25 dp，Tab 图标尺寸；即 iOS 的 `CYLAnimatedItem.bundle` 图片，经着色）。版权与政策：
+         * [CN] 本库的占位图 `R.drawable.cyl_animated_item_placeholder`（24 dp，Tab 图标尺寸；即 iOS 的 `CYLAnimatedItem.bundle` 图片，经着色）。版权与政策：
          *      `META-INF/cylanimateditem/`。
          */
         @JvmStatic

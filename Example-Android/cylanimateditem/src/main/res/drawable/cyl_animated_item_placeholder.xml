@@ -1,13 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  [EN] The placeholder of CYLAnimatedItem (25 dp, as iOS's 25 pt): shown when there is no static image and the animation file cannot
+  [EN] The placeholder of CYLAnimatedItem (24 dp, a tab icon's size on Android): shown when there is no static image and the animation file cannot
        play. The pixels are iOS's CYLAnimatedItem.bundle images, byte for byte (drawable-xhdpi = @2x, drawable-xxhdpi = @3x;
-       scripts/check-resource-parity.py); this wrapper only tints them, as iOS draws them as a template. Copyright and policy:
+       scripts/check-resource-parity.py); this wrapper only sizes them and tints them, as iOS draws them as a template. Copyright and policy:
        META-INF/cylanimateditem/LICENSE and POLICY.md (MIT).
-  [CN] CYLAnimatedItem 的占位图（25 dp，与 iOS 的 25 pt 相同）：没有静态图片且动画文件无法播放时显示。像素与 iOS 的 CYLAnimatedItem.bundle
-       图片逐字节相同（drawable-xhdpi = @2x，drawable-xxhdpi = @3x；由 scripts/check-resource-parity.py 检查）；本文件只做着色，与 iOS 以模板图绘制相同。
+  [CN] CYLAnimatedItem 的占位图（24 dp，Android 的 Tab 图标尺寸）：没有静态图片且动画文件无法播放时显示。像素与 iOS 的 CYLAnimatedItem.bundle
+       图片逐字节相同（drawable-xhdpi = @2x，drawable-xxhdpi = @3x；由 scripts/check-resource-parity.py 检查）；本文件只设置尺寸并着色，着色与 iOS 以模板图绘制相同。
        版权与政策：META-INF/cylanimateditem/LICENSE 与 POLICY.md（MIT）。
 -->
-<bitmap xmlns:android="http://schemas.android.com/apk/res/android"
-    android:src="@drawable/cyl_animated_item_placeholder_art"
-    android:tint="?android:attr/textColorSecondary" />
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:width="24dp" android:height="24dp">
+        <bitmap
+            android:src="@drawable/cyl_animated_item_placeholder_art"
+            android:tint="?android:attr/textColorSecondary" />
+    </item>
+</layer-list>

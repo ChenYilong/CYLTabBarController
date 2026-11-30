@@ -11,7 +11,7 @@ Rules: [resources](../../../docs/instructions/resources.md) (tag `resources`). T
 
 1. Change the image in `CYLTabBarController/CYLAnimatedItem/Resources/CYLAnimatedItem.bundle` or `CYLTabBarController/Resources/CYLTabBarController.bundle`.
 2. Copy that file, byte for byte, to each platform's core package. The paths are the `COPIES` table of `scripts/check-resource-parity.py`; add a row for a new image.
-3. Keep tints outside the pixels: Android's placeholder is `drawable/cyl_animated_item_placeholder.xml`, a `<bitmap>` that tints the copied PNGs.
+3. Keep tints outside the pixels: Android's placeholder is `drawable/cyl_animated_item_placeholder.xml`, a wrapper that shows the copied PNGs tinted, at 24 dp.
 4. List new files in the package's `POLICY.md`.
 5. Run `python3 scripts/check-resource-parity.py`.
 
