@@ -15,6 +15,7 @@ import { CYLAnimatedItemLottie } from 'cylanimateditem_lottie';
 // TODO: replace the file: dependency (cyltabbar/oh-package.json5, a vendored copy) with the ohpm package after the library is published (owner's OK).
 import { LifecycleController } from 'cylutils';
 import { CYLLocalizedString, cyl_textOf } from './CYLLocalization';
+import { cylTabSlotWidths } from './CYLTabSlotWidths';
 import { CYLTabButtonAnimation, CYLTabButtonProperty, CYLTabButtonView, CYLTabButtonViewImpl } from './CYLTabButtonAnimation';
 
 import { vibrator } from '@kit.SensorServiceKit';
@@ -516,6 +517,8 @@ export struct CYLTabBarController {
   @State private glassCollapsed: boolean = false;
   /** [EN] The controller's width, for the Liquid Glass slots (vp). [CN] 控制器宽度，用于液态玻璃的槽位（vp）。 */
   @State private glassWidth: number = 0;
+  /** [EN] Title widths (vp) by text, cleared when the bar's width changes. A font scale change that keeps the width does not clear them. [CN] 按文字缓存的标题宽度（vp），TabBar 宽度变化时清空；仅系统字号变化而宽度不变时不会清空。 */
+  private titleWidths: Map<string, number> = new Map<string, number>();
   /** [EN] The gesture bar's height (vp), so the capsule floats 24 vp above the screen's bottom. [CN] 手势条高度（vp），使胶囊距屏幕底部 24 vp。 */
   @State private glassGestureBarHeight: number = 0;
   /**
@@ -774,8 +777,17 @@ export struct CYLTabBarController {
 
   /** [EN] The slot under a finger at x (vp, inside the capsule). [CN] 胶囊内 x 处（vp）手指下的槽位。 */
   private cylGlassSlotAt(x: number): number {
-    const position = (x - this.itemEdgeInsets.left) / this.cylGlassSlotWidth() - 0.5;
-    return Math.max(0, Math.min(this.cylSlots().length - 1, position));
+    const widths = this.cylSlotWidths();
+    const inRow = x - this.itemEdgeInsets.left;
+    let center = (widths[0] ?? 0) / 2;
+    for (let i = 0; i + 1 < widths.length; i++) {
+      const next = center + (widths[i] + widths[i + 1]) / 2;
+      if (inRow < next) {
+        return Math.max(0, i + (inRow - center) / Math.max(1, next - center));
+      }
+      center = next;
+    }
+    return Math.max(0, widths.length - 1);
   }
 
   /** [EN] The lens follows the finger, lifted, then snaps to the slot it ends on and selects it (iOS 26 drag). [CN] 镜片抬起并跟随手指，松手后吸附到所在槽位并选中（iOS 26 拖动）。 */
@@ -813,7 +825,7 @@ export struct CYLTabBarController {
       Row()
         // [EN] As iOS 26: a neutral, borderless lens 8 vp wider than its slot and 4 vp inside the capsule; darker glass in a
         //      light app, lighter glass in a dark one. [CN] 与 iOS 26 相同：中性无描边的镜片，比槽位宽 8 vp，距胶囊上下 4 vp；浅色 App 中偏暗，深色 App 中偏亮。
-        .width(this.cylGlassSlotWidth() + 8)
+        .width(this.cylSlotWidthAt(this.glassLensPosition) + 8)
         .height(this.cylGlassRowHeight() - 8)
         .borderRadius((this.cylGlassRowHeight() - 8) / 2)
         .backgroundColor(this.colorMode === 'dark'
@@ -825,9 +837,10 @@ export struct CYLTabBarController {
           y: (2 - this.glassLensStretch) * (1 + 0.18 * this.glassLensLift),
         })
         .position({
-          x: this.itemEdgeInsets.left + Math.max(0, this.glassLensPosition) * this.cylGlassSlotWidth() - 4,
+          x: this.itemEdgeInsets.left + this.cylSlotLeftAt(this.glassLensPosition) - 4,
           y: 4,
         })
+        .id('cyl-glass-lens')
     }
     .width('100%')
     .height('100%')
@@ -883,10 +896,69 @@ export struct CYLTabBarController {
       : Math.max(this.tabBarHeight, CYLLiquidGlassTokens.ROW_HEIGHT_EXPANDED);
   }
 
-  /** [EN] The width of one slot of the expanded capsule; slots keep it while the capsule narrows. [CN] 展开态胶囊中一个槽位的宽度；胶囊收窄时槽位保持此宽度。 */
-  private cylGlassSlotWidth(): number {
-    const capsule = this.glassWidth - 2 * CYLLiquidGlassTokens.BAR_SIDE_MARGIN - this.itemEdgeInsets.left - this.itemEdgeInsets.right;
-    return Math.max(1, capsule / Math.max(1, this.cylSlots().length));
+  /** [EN] The width the slots share: the expanded capsule's, or the bar's, less the item edge insets. [CN] 各槽位共享的宽度：展开态胶囊或 TabBar 宽度减去两端留白。 */
+  private cylRowWidth(): number {
+    const margins = this.tabBarStyleType === CYLTabBarStyleType.LiquidGlass ? 2 * CYLLiquidGlassTokens.BAR_SIDE_MARGIN : 0;
+    return this.glassWidth - margins - this.itemEdgeInsets.left - this.itemEdgeInsets.right;
+  }
+
+  /** [EN] A tab title's width (vp) on one line, the wider of its two states, so selecting never moves the slots. [CN] Tab 标题单行宽度（取两种状态中较宽者，选中时槽位不移动）。 */
+  private cylTabTitleWidth(index: number): number {
+    const item = this.tabBarItemsAttributes[index];
+    let width = 0;
+    for (const title of [item?.title, item?.selectedTitle]) {
+      const text = cyl_textOf(title);
+      if (text.length > 0) {
+        // [EN] Measured once per text: a render asks for the widths many times. [CN] 每个文字只测量一次：一次渲染会多次读取宽度。
+        let measured = this.titleWidths.get(text);
+        if (measured === undefined) {
+          const size = this.getUIContext().getMeasureUtils().measureText({ textContent: text, fontSize: 10 });
+          measured = this.getUIContext().px2vp(size);
+          this.titleWidths.set(text, measured);
+        }
+        width = Math.max(width, measured);
+      }
+    }
+    return width;
+  }
+
+  /** [EN] The slots' widths (CYLTabSlotWidths.ets). The slots keep them while the capsule narrows. [CN] 各槽位宽度；胶囊收窄时槽位保持此宽度。 */
+  private cylSlotWidths(): number[] {
+    const titles: number[] = this.cylSlots().map((slot: CYLSlot) => slot.tabIndex >= 0 ? this.cylTabTitleWidth(slot.tabIndex) : -1);
+    const icons: number[] = this.cylSlots().map((slot: CYLSlot) =>
+      slot.tabIndex >= 0 && !this.cylHidesIcon(slot.tabIndex) ? this.cylIconHeight(slot.tabIndex) : 0);
+    return cylTabSlotWidths(titles, icons, Math.max(1, this.cylRowWidth()));
+  }
+
+  /** [EN] The width at a slot position; between two slots (a dragged lens) in proportion. [CN] 槽位位置处的宽度；两槽位之间按比例插值。 */
+  private cylSlotWidthAt(position: number): number {
+    const widths = this.cylSlotWidths();
+    const at = Math.max(0, Math.min(widths.length - 1, position));
+    const low = Math.floor(at);
+    const high = Math.min(widths.length - 1, low + 1);
+    return (widths[low] ?? 0) + ((widths[high] ?? 0) - (widths[low] ?? 0)) * (at - low);
+  }
+
+  /** [EN] The left edge of a slot position, from the row's start. [CN] 槽位位置相对行起点的左边缘。 */
+  private cylSlotLeftAt(position: number): number {
+    const widths = this.cylSlotWidths();
+    const at = Math.max(0, Math.min(widths.length - 1, position));
+    const low = Math.floor(at);
+    let left = 0;
+    for (let i = 0; i < low; i++) {
+      left += widths[i];
+    }
+    return left + (widths[low] ?? 0) * (at - low);
+  }
+
+  /** [EN] A slot's fixed width once the bar is measured; before that the slots share the row equally. [CN] TabBar 测量后槽位的固定宽度；此前各槽位等分。 */
+  private cylSlotConstraint(slotTabIndex: number): ConstraintSizeOptions {
+    if (this.glassWidth <= 0) {
+      return { minWidth: 0, maxWidth: '100%' };
+    }
+    const position = this.cylSlots().findIndex((slot: CYLSlot) => slot.tabIndex === slotTabIndex);
+    const width = this.cylSlotWidths()[position] ?? 0;
+    return { minWidth: width, maxWidth: width };
   }
 
   /**
@@ -897,10 +969,13 @@ export struct CYLTabBarController {
     if (!this.cylGlassMinimized() || slotTabIndex !== this.selectedIndex) {
       return { x: 0, y: 0 };
     }
-    const slots = this.cylSlots();
-    const position = slots.findIndex((slot: CYLSlot) => slot.tabIndex === slotTabIndex);
+    const position = this.cylSlots().findIndex((slot: CYLSlot) => slot.tabIndex === slotTabIndex);
+    let total = 0;
+    this.cylSlotWidths().forEach((width: number) => {
+      total += width;
+    });
     return {
-      x: (slots.length / 2 - position - 0.5) * this.cylGlassSlotWidth(),
+      x: total / 2 - this.cylSlotLeftAt(position) - this.cylSlotWidthAt(position) / 2,
       y: CYLLiquidGlassTokens.COLLAPSED_ICON_DY,
     };
   }
@@ -1884,6 +1959,10 @@ export struct CYLTabBarController {
           ? (this.tabBarItemsAttributes[index].selectedTitle ?? this.tabBarItemsAttributes[index].title)
           : this.tabBarItemsAttributes[index].title)
           .fontSize(10)
+          // [EN] One line as on iOS: a title longer than its slot ends with an ellipsis; wrapped, it reached past the bar.
+          // [CN] 与 iOS 相同为单行：超出槽位的标题以省略号结尾；换行时会超出 TabBar。
+          .maxLines(1)
+          .textOverflow({ overflow: TextOverflow.Ellipsis })
           .margin({ top: 3 })
           // [EN] Liquid Glass minimized: the title fades out with the morph. [CN] 液态玻璃缩小时标题随形变淡出。
           .opacity(this.cylGlassMinimized() ? 0 : (this.tapTitleOpacity[index] ?? 1))
@@ -1902,8 +1981,7 @@ export struct CYLTabBarController {
     .padding({ top: this.cylGlassContentDy() })
     // [EN] Liquid Glass: each slot keeps the expanded width while the capsule narrows into a ball (CYLLiquidGlass.ets).
     // [CN] 液态玻璃：胶囊收窄成球时，每个槽位保持展开时的宽度（CYLLiquidGlass.ets）。
-    .constraintSize(this.tabBarStyleType === CYLTabBarStyleType.LiquidGlass && this.glassWidth > 0
-      ? { minWidth: this.cylGlassSlotWidth(), maxWidth: this.cylGlassSlotWidth() } : {})
+    .constraintSize(this.cylSlotConstraint(index))
     .translate(this.cylGlassSlotTranslate(index))
     .visibility(this.cylGlassSlotVisible(index) ? Visibility.Visible : Visibility.Hidden)
     .height('100%')
@@ -1980,6 +2058,24 @@ export struct CYLTabBarController {
     return this.plusButton?.title !== undefined && this.plusButton?.alignsTitle !== false;
   }
 
+  /** [EN] The plus button has a title and shows neither an image nor a background image. [CN] 加号按钮有标题，且没有显示图片或背景图。 */
+  private cylPlusBadgeIsOnTitle(): boolean {
+    const image = this.plusPressed || this.selectedIndex === CYLPlusButtonPageIndex
+      ? (this.plusButton?.selectedImage ?? this.plusButton?.image) : this.plusButton?.image;
+    return this.plusButton?.title !== undefined && image === undefined && this.plusButton?.backgroundImage === undefined;
+  }
+
+  @Builder
+  cylPlusTitle() {
+    Text(this.plusButton?.title ?? '')
+      .fontSize(10)
+      .fontColor(this.selectedIndex === CYLPlusButtonPageIndex
+        ? (this.plusButtonTitleSelectedColor ?? this.tintColor) : this.unselectedColor)
+      .maxLines(1)
+      .textOverflow({ overflow: TextOverflow.Ellipsis })
+      .textAlign(TextAlign.Center)
+  }
+
   @Builder
   cylPlus() {
     Column() {
@@ -2002,7 +2098,9 @@ export struct CYLTabBarController {
             .width(this.plusButton?.imageSize ?? 54)
             .height(this.plusButton?.imageSize ?? 54)
             .objectFit(ImageFit.Contain)
-          CYLBadgeView({ badge: this.plusButtonBadge, anchorWidth: this.plusButton?.imageSize ?? 54 })
+          if (!this.cylPlusBadgeIsOnTitle()) {
+            CYLBadgeView({ badge: this.plusButtonBadge, anchorWidth: this.plusButton?.imageSize ?? 54 })
+          }
         }
         .width(this.plusButton?.imageSize ?? 54)
         .height(this.plusButton?.imageSize ?? 54)
@@ -2015,18 +2113,37 @@ export struct CYLTabBarController {
       .offset({ y: this.cylPlusAlignsTitle() ? 0 : (this.plusButton?.centerYOffset ?? 0) })
 
       if (this.plusButton?.title !== undefined) {
-        Text(this.plusButton.title)
-          .fontSize(10)
-          .fontColor(this.selectedIndex === CYLPlusButtonPageIndex
-            ? (this.plusButtonTitleSelectedColor ?? this.tintColor) : this.unselectedColor)
+        if (this.cylPlusBadgeIsOnTitle()) {
+          // [EN] The one badge rule: no icon, so the badge sits on the title's top trailing corner, through a 1 vp anchor there (as
+          //      CYLAnimatedItemView). The title takes the width of its text, centred in the slot.
+          // [CN] 单一角标规则：没有图标，角标通过位于标题尾部上角的 1 vp 锚点显示在该角上（与 CYLAnimatedItemView 相同）。标题取文字宽度，在槽位中居中。
+          Row() {
+            Stack() {
+              this.cylPlusTitle()
+              Stack() {
+                CYLBadgeView({ badge: this.plusButtonBadge, anchorWidth: 1, mirrorsInRightToLeft: true })
+              }
+              .width(1)
+              .height(1)
+            }
+            .alignContent(Alignment.TopEnd)
+          }
+          .justifyContent(FlexAlign.Center)
           .position(this.plusButton?.alignsTitle === false ? undefined : { x: 0, y: this.cylGlassContentDy() + this.tabBarHeight - 17 })
           .width('100%')
-          .textAlign(TextAlign.Center)
+          .zIndex(1)
+        } else {
+          Row() {
+            this.cylPlusTitle()
+          }
+          .justifyContent(FlexAlign.Center)
+          .position(this.plusButton?.alignsTitle === false ? undefined : { x: 0, y: this.cylGlassContentDy() + this.tabBarHeight - 17 })
+          .width('100%')
+        }
       }
     }
     .layoutWeight(1)
-    .constraintSize(this.tabBarStyleType === CYLTabBarStyleType.LiquidGlass && this.glassWidth > 0
-      ? { minWidth: this.cylGlassSlotWidth(), maxWidth: this.cylGlassSlotWidth() } : {})
+    .constraintSize(this.cylSlotConstraint(CYLPlusButtonPageIndex))
     .translate(this.cylGlassSlotTranslate(CYLPlusButtonPageIndex))
     .visibility(this.cylGlassSlotVisible(CYLPlusButtonPageIndex) ? Visibility.Visible : Visibility.Hidden)
     .height('100%')
@@ -2233,6 +2350,9 @@ export struct CYLTabBarController {
     .width('100%')
     .height('100%')
     .onAreaChange((_old: Area, area: Area) => {
+      if (this.glassWidth !== Number(area.width)) {
+        this.titleWidths.clear();
+      }
       this.glassWidth = Number(area.width);
     })
   }

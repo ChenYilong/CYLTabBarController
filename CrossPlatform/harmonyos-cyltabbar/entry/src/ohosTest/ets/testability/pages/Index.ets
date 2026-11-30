@@ -1,4 +1,19 @@
-import { CYLAnimatedItemAnimationContext, CYLAnimatedItemEngines, CYLAnimatedItemView } from 'cyltabbar';
+import { CYLAnimatedItemAnimationContext, CYLAnimatedItemEngines, CYLAnimatedItemView, CYLBadge, CYLTabBarController,
+  CYLTabBarItemAttributes, CYLTabBarStyleType } from 'cyltabbar';
+
+/** [EN] Two tabs of CYLPlusButtonTitleBadgeAnchor.test; the second title is longer than its slot. [CN] 该测试的两个 Tab；第二个标题超出槽位宽度。 */
+const CYL_TEST_PLUS_TABS: CYLTabBarItemAttributes[] = [
+  { title: 'Home', image: $r('app.media.startIcon'), identifier: 'cylTestHome' },
+  { title: '收藏夹与历史浏览记录', image: $r('app.media.startIcon'), identifier: 'cylTestLong' },
+];
+
+/** [EN] The Liquid Glass tabs of CYLTabSlotWidths.test, the second with a short or a long title. [CN] 该测试的液态玻璃 Tab，第二个标题可短可长。 */
+function cylTestSlotTabs(longTitle: boolean): CYLTabBarItemAttributes[] {
+  return [
+    { title: 'Home', image: $r('app.media.startIcon'), identifier: 'cylTestSlotHome' },
+    { title: longTitle ? '场景二：搜索分类历史' : 'Me', image: $r('app.media.startIcon'), identifier: 'cylTestSlotOther' },
+  ];
+}
 
 /**
  * [EN] One item of the system tab bar whose height CYLTabBarHeight.test measures (it fills the bar's height).
@@ -25,7 +40,13 @@ function cylSystemTabBarItem(index: number) {
 @Entry
 @Component
 struct Index {
+  @State selectedIndex: number = 0;
+  private plusBadge: CYLBadge = new CYLBadge();
+  @State slotSelectedIndex: number = 1;
+  @StorageProp('cylTestLongSlotTitle') longSlotTitle: boolean = false;
+
   aboutToAppear(): void {
+    this.plusBadge.showBadgeValue('7');
     CYLAnimatedItemEngines.register('Rive');
     CYLAnimatedItemEngines.register('Lottie');
     // [EN] The x86_64 debug engine kit marker is a rawfile of the app module (entry), not of this test module.
@@ -45,7 +66,7 @@ struct Index {
   }
 
   build() {
-    Column({ space: 24 }) {
+    Column({ space: 8 }) {
       CYLAnimatedItemView({
         isBare: true,
         image: $r('app.media.startIcon'),
@@ -78,6 +99,31 @@ struct Index {
       }
       .padding(16)
       .id('cyl-test-title-badge-box')
+      // [EN] A narrow tab bar with a title-only plus button, for CYLPlusButtonTitleBadgeAnchor.test. [CN] 窄 TabBar 与只有标题的加号按钮。
+      Column() {
+        CYLTabBarController({
+          tabBarItemsAttributes: CYL_TEST_PLUS_TABS,
+          plusButton: { title: 'Publish', identifier: 'cylTestPlus' },
+          plusButtonBadge: this.plusBadge,
+          selectedIndex: $selectedIndex,
+        })
+      }
+      .width(200)
+      .height(96)
+      .id('cyl-test-plus-bar')
+      // [EN] A Liquid Glass bar for CYLTabSlotWidths.test. [CN] 用于 CYLTabSlotWidths.test 的液态玻璃 TabBar。
+      Column() {
+        CYLTabBarController({
+          tabBarStyleType: CYLTabBarStyleType.LiquidGlass,
+          tabBarItemsAttributes: cylTestSlotTabs(this.longSlotTitle),
+          plusButton: { title: 'Add', identifier: 'cylTestSlotPlus' },
+          // [EN] An icon wider than the 44 vp touch floor: its slot keeps room for it. [CN] 宽于 44 vp 下限的图标：槽位为其保留空间。
+          imageSize: 66,
+          selectedIndex: $slotSelectedIndex,
+        })
+      }
+      .width(280)
+      .height(90)
       // [EN] A system tab bar (ArkUI Tabs, bottom bar, default barHeight) for the default height test.
       // [CN] 系统 TabBar（ArkUI Tabs，底部 TabBar，默认 barHeight），用于默认高度测试。
       Tabs({ barPosition: BarPosition.End }) {
@@ -87,6 +133,6 @@ struct Index {
       .height(240)
       .width('100%')
     }
-    .padding(48)
+    .padding({ left: 40, right: 40, top: 32 })
   }
 }
