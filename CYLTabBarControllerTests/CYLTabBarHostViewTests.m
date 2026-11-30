@@ -587,6 +587,10 @@ static NSString *const CYLHostTestsLoggedInKey = @"CYLTabBarControllerLoggedIn";
     [hostView layoutIfNeeded];
     XCTAssertEqual(hostView.touchableRects.count, 2u);
     XCTAssertGreaterThan(changes, 0);
+    // [EN] Without both rects the lines below would crash the test process. [CN] 缺少任一矩形时，下面的代码会使测试进程崩溃。
+    if (hostView.touchableRects.count != 2) {
+        return;
+    }
     CGRect bar = hostView.touchableRects[0].CGRectValue;
     CGRect plus = hostView.touchableRects[1].CGRectValue;
     XCTAssertTrue(CGRectEqualToRect(bar, [hostView.tabBarController.tabBar convertRect:hostView.tabBarController.tabBar.bounds toView:hostView]));
