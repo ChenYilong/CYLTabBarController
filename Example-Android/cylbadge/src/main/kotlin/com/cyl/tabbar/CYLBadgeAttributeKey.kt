@@ -85,7 +85,8 @@ object CYLBadgeAttributeKey {
             return CYLOffset(x, y)
         }
         val text = (value as? String)?.trim() ?: return null
-        val match = Regex("""^\{\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*}$""").find(text) ?: return null
+        // [EN] Both braces are escaped: Android's ICU rejects a bare closing brace that the JVM accepts. [CN] 两个花括号都要转义：JVM 接受的裸右花括号会被 Android 的 ICU 拒绝。
+        val match = Regex("""^\{\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*\}$""").find(text) ?: return null
         val x = match.groupValues[1].toFloatOrNull() ?: return null
         val y = match.groupValues[2].toFloatOrNull() ?: return null
         return CYLOffset(x, y)

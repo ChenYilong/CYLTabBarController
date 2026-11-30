@@ -2581,7 +2581,9 @@ internal object CYLRemoteConfigReader {
      * [EN] The geometry strings of configuration files ("{0, -2}"): they start with "{" but are not JSON, and stay strings.
      * [CN] 配置文件中的几何字符串（"{0, -2}"）：以 "{" 开头但不是 JSON，保留为字符串。
      */
-    private val GEOMETRY = Regex("""^\{\s*-?[0-9.]+(\s*,\s*-?[0-9.]+)*\s*}$""")
+    // [EN] Both braces are escaped: Android's regex engine rejects a bare "}", which the desktop JVM of the unit tests accepts.
+    // [CN] 两个大括号都要转义：Android 的正则引擎拒绝裸写的 "}"，而单元测试使用的桌面 JVM 接受。
+    private val GEOMETRY = Regex("""^\{\s*-?[0-9.]+(\s*,\s*-?[0-9.]+)*\s*\}$""")
 
     /**
      * [EN] `dictionary` read back as a configuration when it is a Remote Config file (a template JSON, or a
