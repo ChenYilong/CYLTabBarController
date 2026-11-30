@@ -775,7 +775,13 @@ final class CYLTitleOnlyTabBadgeTests: XCTestCase {
         plusButton.cyl_showBadgeValue("3", animationType: .none)
         child.cyl_showBadgeValue("3", animationType: .none)
         settle(controller.view)
-        let found = badges(controller, "3").filter { $0 is CYLTabBarBadgeView }
+        // [EN] The badge class depends on the system (`CYLBadgeLabel` before iOS 27): count the outermost badge views, not one class.
+        // [CN] 角标类型随系统版本而定（iOS 27 之前为 `CYLBadgeLabel`）：按最外层角标视图计数，不限定某个类。
+        func outermostBadges() -> [UIView] {
+            let all = badges(controller, "3")
+            return all.filter { badge in !all.contains { $0 !== badge && badge.isDescendant(of: $0) } }
+        }
+        let found = outermostBadges()
         // [EN] The selected layer is a copy for the lens; outside it there is one badge, on the plus button. [CN] 选中图层是放大镜使用的副本；除它之外只有一个角标，位于 PlusButton 上。
         let outsideLens = found.filter { badge in !sequence(first: badge, next: { $0.superview }).contains { String(describing: type(of: $0)) == "SelectedContentView" } }
         XCTAssertEqual(outsideLens.count, 1)
@@ -784,8 +790,8 @@ final class CYLTitleOnlyTabBadgeTests: XCTestCase {
         // [EN] Also after the plus page was selected once. [CN] PlusButton 页面被选中过一次之后同样如此。
         controller.selectedViewController = child
         settle(controller.view)
-        let onTabUnderPlus = badges(controller, "3").filter { badge in
-            badge is CYLTabBarBadgeView && !sequence(first: badge, next: { $0.superview }).contains { $0 is CYLPlusButton || String(describing: type(of: $0)) == "SelectedContentView" }
+        let onTabUnderPlus = outermostBadges().filter { badge in
+            !sequence(first: badge, next: { $0.superview }).contains { $0 is CYLPlusButton || String(describing: type(of: $0)) == "SelectedContentView" }
         }
         XCTAssertTrue(onTabUnderPlus.isEmpty, "selected once: \(onTabUnderPlus)")
         // [EN] Another tab with a title only still shows its own badge. [CN] 其他只有标题的 Tab 仍显示自己的角标。
