@@ -17,8 +17,10 @@ by tag and kept under 200 lines: see [instructions.md](instructions.md)).
   `home_select_cover`; the image files are named (owner, 2026-12-01) `home_select_cover_ios_light`,
   `home_select_cover_ios_dark`, `home_select_cover_android_light` and `home_select_cover_android_dark` (on iOS, the files
   of the one `home_select_cover` image set, Any and Dark). So it is right on the first frame and follows a mode switch while the app runs. On iOS this is an
-  asset catalog image with a Dark appearance. When the app icon has no dark version, derive one from it by a fixed,
-  recorded rule (iOS: colors times 0.55 plus a 1 pt light ring, so the edge stays visible on a dark tab bar). Do not put
+  asset catalog image with a Dark appearance. This project's dark app icon is the owner's GitHub
+  avatar (`github.com/ChenYilong.png`, avatar user 2911921, 460 × 460, downloaded 2026-12-01 at the owner's request),
+  in the same round crop with a 1 pt ring in its own border color. Only for an app that has no dark icon at all, derive
+  one by a fixed, recorded rule and say so. Do not put
   a third-party mark (a platform vendor's logo or symbol, a framework's default icon) in the repository or in a
   screenshot without the owner's go, and record where the image comes from. One image with a tint per mode: build it
   with `UIImage.cylImage(withTemplate:tintColor:)`; on iOS 27.2 a view's tint is ignored inside the tab button.
