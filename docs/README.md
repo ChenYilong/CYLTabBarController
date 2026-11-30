@@ -551,6 +551,7 @@ docs/
 │   ├── iphone-duo-objc-vs-swift-side-bar.png
 │   ├── iphone-duo-tab-bar-ios27-2-b356c1e6.png
 │   ├── issue-561-ipad-tab-bars-ios.png
+│   ├── launch-screen-android-rn-flutter-pag-rive.png
 │   ├── launch-screen-android-rn-flutter.png
 │   ├── launch-screen-logo-android-harmonyos.png
 │   ├── liquid-glass-plus-stand-in-landscape-ios.png
