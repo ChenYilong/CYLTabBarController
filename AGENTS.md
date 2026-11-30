@@ -58,6 +58,12 @@ Every rule has a tag. Each tag has a visible heading with its summary; the full 
 - Optional engines are isolated with guards (`CYL_LOTTIE_AVAILABLE`, `CYL_PAG_AVAILABLE`, …, in `CYLAnimatedItemMacros.h`); every key exists, without its engine it warns and shows the still image. FlatDesign code behind `CYL_FLATDESIGN_AVAILABLE`.
 - Full rule: at reference of this tag (not required; do not read by default).
 
+## Resource files (tag: `resources`)
+
+- Creating or updating a resource file: resource images are the same on every platform. The iOS core bundles are the source; copy their images into each platform's core package resources, byte for byte, in the same change, and fix any mismatch.
+- Run `python3 scripts/check-resource-parity.py`.
+- Full rule: at reference of this tag (not required; do not read by default).
+
 ## Plus button (tag: `plus-button`)
 
 - Read `docs/PlusButton.md` before changing plus button images, its stand-in, or theming (Liquid Glass stand-in shows only the normal image).
@@ -150,6 +156,7 @@ Every rule has a tag. Each tag has a visible heading with its summary; the full 
 | `code` | Code rules | [reference](docs/instructions/code.md) (not required; do not read by default) |
 | `accessibility-localization` | Accessibility and localization | [reference](docs/instructions/accessibility-localization.md) (not required; do not read by default) |
 | `animation` | Animated items and optional components | [reference](docs/instructions/animation.md) (not required; do not read by default) |
+| `resources` | Resource files | [reference](docs/instructions/resources.md) (not required; do not read by default) |
 | `plus-button` | Plus button | [reference](docs/instructions/plus-button.md) (not required; do not read by default) |
 | `badges` | Badge debugging | [reference](docs/instructions/badges.md) (not required; do not read by default) |
 | `examples` | Examples and demos | [reference](docs/instructions/examples.md) (not required; do not read by default) |

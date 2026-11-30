@@ -2450,9 +2450,9 @@ open class CYLAnimatedItemView @JvmOverloads constructor(
         private const val END_PROGRESS = 0.999f
 
         /**
-         * [EN] The library's placeholder, `R.drawable.cyl_animated_item_placeholder` (24 dp, a tab icon's size; the same
-         *      drawing as iOS's `CYLAnimatedItem.bundle`). Copyright and policy: `META-INF/cylanimateditem/`.
-         * [CN] 本库的占位图 `R.drawable.cyl_animated_item_placeholder`（24 dp，Tab 图标尺寸；与 iOS 的 `CYLAnimatedItem.bundle` 图形相同）。版权与政策：
+         * [EN] The library's placeholder, `R.drawable.cyl_animated_item_placeholder` (25 dp, a tab icon's size; the images of
+         *      iOS's `CYLAnimatedItem.bundle`, tinted). Copyright and policy: `META-INF/cylanimateditem/`.
+         * [CN] 本库的占位图 `R.drawable.cyl_animated_item_placeholder`（25 dp，Tab 图标尺寸；即 iOS 的 `CYLAnimatedItem.bundle` 图片，经着色）。版权与政策：
          *      `META-INF/cylanimateditem/`。
          */
         @JvmStatic
