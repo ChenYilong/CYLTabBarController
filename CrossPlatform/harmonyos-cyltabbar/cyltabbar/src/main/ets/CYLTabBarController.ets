@@ -517,7 +517,7 @@ export struct CYLTabBarController {
   @State private glassCollapsed: boolean = false;
   /** [EN] The controller's width, for the Liquid Glass slots (vp). [CN] 控制器宽度，用于液态玻璃的槽位（vp）。 */
   @State private glassWidth: number = 0;
-  /** [EN] Title widths (vp) by text, cleared when the bar's width changes (rotation, a new font scale relayout). [CN] 按文字缓存的标题宽度（vp），TabBar 宽度变化时清空。 */
+  /** [EN] Title widths (vp) by text, cleared when the bar's width changes. A font scale change that keeps the width does not clear them. [CN] 按文字缓存的标题宽度（vp），TabBar 宽度变化时清空；仅系统字号变化而宽度不变时不会清空。 */
   private titleWidths: Map<string, number> = new Map<string, number>();
   /** [EN] The gesture bar's height (vp), so the capsule floats 24 vp above the screen's bottom. [CN] 手势条高度（vp），使胶囊距屏幕底部 24 vp。 */
   @State private glassGestureBarHeight: number = 0;

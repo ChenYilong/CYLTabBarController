@@ -262,7 +262,7 @@
   },
   {
     "id": 30,
-    "status": "DONE (by design, B1: tab titles stay 10 fp and shrink toward 8 fp, then ellipsize, only when a long title such as 场景一：评价筛选 would not fit; harmonyos-push-*.jpeg)",
+    "status": "DONE (by design, B1: tab titles stay 10 fp and shrink toward 8 fp, then ellipsize, only when a long title such as 场景一：评价筛选 would not fit; harmonyos-push-*.jpeg). Superseded in this repository by the owner request of 2026-12-01: cyltabbar sizes tab slots by title width, titles stay 10 fp on one line (1b7fc6dc); the other repository keeps its own state until it moves its pin",
     "scope": "ChenYilong/CollectionViewClassifyMenu (harmony port; other repository, tracker docs/harmony-verification.md)",
     "title": "Bottom tab bar titles are small (8 fp) after the B1 fix",
     "evidence": "harmonyos-push-*.jpeg on feat/harmony 98df838 (report of session chenyilong-de)",

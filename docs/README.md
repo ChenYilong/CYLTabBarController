@@ -405,6 +405,7 @@ docs/
 │   ├── harmonyos-liquid-glass-message-badge-before-after.png
 │   ├── harmonyos-liquid-glass-plus-raised.png
 │   ├── harmonyos-liquid-glass-reference-vs-ours.png
+│   ├── harmonyos-long-tab-titles.png
 │   ├── harmonyos-lottie-svga-loop-arm64.png
 │   ├── harmonyos-plus-button-liquid-glass-no-line.png
 │   ├── harmonyos-plus-button-top-line-before-after.png
