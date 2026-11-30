@@ -27,6 +27,7 @@
 | [缺项与修复建议](#cn缺项与修复建议) | [Missing points and fixes](#enmissing-points-and-fixes) |
 | [未解决的缺陷与未验证项](#cn未解决的缺陷与未验证项) | [Open defects and unverified items](#enopen-defects-and-unverified-items) |
 | [Sonar 分类（iOS）](#cnsonar-分类ios) | [Sonar triage (iOS)](#ensonar-triage-ios) |
+| [Sonar 分类（非 iOS）](#cnsonar-分类非-ios) | [Sonar triage (non-iOS)](#ensonar-triage-non-ios) |
 | [修复步骤](#cn修复步骤) | [Steps](#ensteps) |
 | [待负责人决定](#cn待负责人决定) | [Questions for the owner](#enquestions-for-the-owner) |
 
@@ -155,6 +156,22 @@
 | 中文 | English |
 |:---|:---|
 | 本节按用户要求使用英文（见右列）。 | Source: SonarCloud, project `ChenYilong_CYLTabBarController`, pull request 824, unresolved issues, read 2026-11-30: 349 in all, 256 in Swift or Objective-C. The quality gate passed. `git blame` puts all 256 on lines added or changed since `origin/master`, because the Swift port is on this branch, so blame does not separate old names from new code. |
+
+## [CN]Sonar 分类（非 iOS）
+## [EN]Sonar triage (non-iOS)
+
+Windows session, 2026-11-30: SonarCloud, pull request #824, open issues outside the iOS sources: 74, all code smells; the quality gate passed.
+
+| Rule (count) | What it is | Decision |
+|:---|:---|:---|
+| JS/TS S7773, S7765, S1481, S1854 (9) | `NaN` / `parseInt` without `Number.`, an `indexOf` test, an unused variable | **Fixed** (same behaviour): Mini Program `npm test` 308/308, HarmonyOS node tests 178/178. |
+| kotlin:S6531 (1) | "Useless cast" in `CYLGlassBehind.kt` | False positive: without the cast the file does not compile (tried 2026-11-30). Keep. |
+| shell:S7688, S7679 (30) | `[` instead of `[[`, positional parameters, in repository scripts | TODO: mechanical, in one pass with a run of each script; no library code. |
+| S107 (6), kotlin:S100 (2) | More than seven parameters; `cyl_` function names | Keep: signatures and the `cyl_` naming rule; renaming breaks public API. |
+| S1940 (3) | "Use the opposite operator" | Keep until each is checked for `NaN`: `!(a > b)` and `a <= b` differ there. |
+| S6582, S7755, S7776 (6) | Optional chaining, `.at()`, a `Set` | Keep for now: language features whose support on the oldest Mini Program base library and in ArkTS was not checked. |
+| S3776 (8), S3358 (3), S8786 (3), S5843 (2) | Complex functions, nested ternaries, complex or backtracking regular expressions | TODO: refactors that need their own tests. |
+| typescript:S2933 (1) | Other single findings | TODO: not reviewed in detail. |
 
 ## [CN]修复步骤
 ## [EN]Steps

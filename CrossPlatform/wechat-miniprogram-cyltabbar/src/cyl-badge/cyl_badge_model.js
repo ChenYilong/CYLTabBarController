@@ -51,8 +51,8 @@ function cylBadgeColor(value) {
   const match = /^#([0-9a-fA-F]{6})([0-9a-fA-F]{2})?$/.exec(text);
   if (!match) return text;
   if (!match[2]) return `#${match[1]}`;
-  const alpha = Math.round((parseInt(match[2], 16) / 255) * 1000) / 1000;
-  const [r, g, b] = [0, 2, 4].map((i) => parseInt(match[1].slice(i, i + 2), 16));
+  const alpha = Math.round((Number.parseInt(match[2], 16) / 255) * 1000) / 1000;
+  const [r, g, b] = [0, 2, 4].map((i) => Number.parseInt(match[1].slice(i, i + 2), 16));
   return `rgba(${r},${g},${b},${alpha})`;
 }
 
@@ -71,9 +71,9 @@ function cylBadgePoint(value) {
 function cylBadgeNumbers(value, count) {
   let items = [];
   if (Array.isArray(value)) {
-    items = value.map((item) => (typeof item === 'number' ? item : NaN));
+    items = value.map((item) => (typeof item === 'number' ? item : Number.NaN));
   } else if (typeof value === 'string' && value.trim().startsWith('{') && value.trim().endsWith('}')) {
-    items = value.trim().slice(1, -1).split(',').map((part) => (part.trim() === '' ? NaN : Number(part)));
+    items = value.trim().slice(1, -1).split(',').map((part) => (part.trim() === '' ? Number.NaN : Number(part)));
   }
   return items.length === count && items.every(Number.isFinite) ? items : null;
 }
