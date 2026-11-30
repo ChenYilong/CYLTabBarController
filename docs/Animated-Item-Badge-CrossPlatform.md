@@ -253,6 +253,7 @@
 | 本节按用户要求使用英文（见右列）。 | **Confirm by:** on each platform, a failing test first: a title-only item with a badge has a visible badge whose anchor is the title's frame (within 1 pt / dp / vp / px), for a dot, a number and a text; then the icon added and removed again; then a labeled screenshot. |
 | 本节按用户要求使用英文（见右列）。 | **State (2026-11-30): NOT MET on any platform checked.** From reading the sources at `5e819ca9`; nothing was run. The table says what each does today. React Native and Flutter draw through the native cores and were not checked separately. |
 | 本节按用户要求使用英文（见右列）。 | **iOS update (Mac, 2026-11-30): `CYLAnimatedItemView`, FlatDesign tab buttons included, now meets the rule** (tests; [screenshot](assets/badge-anchor-ios.png)). It also shows a badge that was set while there was nothing to anchor on. The UIKit tab button without an icon is still open. The table below describes `5e819ca9`. |
+| 本节按用户要求使用英文（见右列）。 | **Android, HarmonyOS and Mini Program item update (Win, 2026-11-30):** the table below still describes `5e819ca9`. **Android** `CYLAnimatedItemView` and tab buttons now meet the rule: Robolectric tests that failed first (`CYLAnimatedItemBadgeAnchorTest`, `CYLTabBarBadgeTitleAnchorTest`), then all unit tests, 534, 2 skipped, 0 failed. **HarmonyOS** `CYLAnimatedItemView`: `node --test` rule tests failed first, then 176 / 176; `harmonyos-build.sh --ohos-test` succeeds; right to left not checked. **Mini Program** `cyl-animated-item`: tests of the model and the markup failed first, then 300 / 300; the layout was not run. Not checked: the HarmonyOS and Mini Program tab bars, plus buttons on every platform, React Native and Flutter on their own. No screenshot yet. |
 
 | Platform and host | With no icon today | Where |
 |:---|:---|:---|
@@ -278,10 +279,10 @@
 
 | Platform | Icon views confirmed | State |
 |:---|:---|:---|
-| Android | not checked (Win) | TODO |
-| HarmonyOS | not checked (Win) | TODO |
-| Mini Program | not checked (Win) | TODO |
-| React Native and Flutter (through the native cores) | not checked (Win) | TODO |
+| Android | `CYLAnimatedItemView`: `iconView` and `animationView` share the icon slot; `accessoryView` is separate. Tab button: also `cyl_customIconView` and `cyl_tabBarItemAnimationView`. Plus button: `imageView` (from the source) | The anchor is the icon slot, above a top trailing accessory: tested, passed without a code change. A tab anchors on the `iconView` box also when an animation of another size shows (not changed) |
+| HarmonyOS | one icon `Stack`: symbol or image, and the animation; the accessory is separate, in the same `Stack` when top trailing (from the source) | The badge is on the icon slot. A top trailing accessory is drawn **above** the badge, unlike iOS and Android (not changed; the overlap is an owner question). Not run |
+| Mini Program | one icon view: still image layers, GIF image or canvas, engine view; the accessory is separate (from the markup) | The anchor is in the icon slot, never on the accessory: model test. Layout not run |
+| React Native and Flutter (through the native cores) | the native views | Not run separately |
 
 | 中文 | English |
 |:---|:---|
@@ -295,6 +296,7 @@
 | 本节按用户要求使用英文（见右列）。 | **Rule (every platform):** keep the badge on an anchor that outlives the icon views, so a replacement (local or from the network) only lays the anchor out again; do not show the badge again. If a badge was set while there was nothing to anchor on, show it once when the anchor first gets a size. Where a badge sits on the icon view itself, move it to the new view with its settings. |
 | 本节按用户要求使用英文（见右列）。 | **Confirm by:** a badge set before a slow icon arrives is visible afterwards; replacing the icon, and an animation that fails to load, keep the same badge. |
 | 本节按用户要求使用英文（见右列）。 | **State (2026-11-30, Win), only the "set while there was nothing to anchor on" case:** with no icon and no title it did **not reproduce** on Android `CYLAnimatedItemView` (Robolectric test, passed without a code change). Mini Program: the model keeps the badge (`node --test`); its layout was not run. HarmonyOS: from reading the source the badge state outlives the icon; not run. A slow network icon, a replaced icon and a failed animation were not checked: TODO. |
+| 本节按用户要求使用英文（见右列）。 | **Replaced icon (Win, 2026-11-30):** Android keeps the same badge instance on the new icon (test, passed without a code change). Mini Program: the model keeps the badge on the icon slot for another image; the node is only conditional on there being a badge and an icon. HarmonyOS: from the source the badge state outlives the icon views; not run. A slow network icon and a failed animation are still TODO. |
 
 ### [CN]复用角标时复原已删除的样式
 ### [EN]Reused badges: removed style goes back to the default
