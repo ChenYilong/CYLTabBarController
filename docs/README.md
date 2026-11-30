@@ -582,6 +582,7 @@ docs/
 │   ├── plus-button-lens-mask-drag-ios.png
 │   ├── plus-button-long-titles-liquid-glass-ios.png
 │   ├── plus-button-mask-off-first-display-ios.png
+│   ├── plus-button-one-badge-ios.png
 │   ├── plus-button-title-color-mask-on-off-ios.png
 │   ├── plus-button-title-color-mask-report-ios.png
 │   ├── plus-button-title-only-mask-drag-ios.png

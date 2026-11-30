@@ -114,7 +114,7 @@ Every rule has a tag. Each tag has a visible heading with its summary; the full 
 
 ## Testing, CI and commands (tag: `testing`)
 
-- Verify before pushing (`pod lib lint … --quick` plus a build or static check) and say what could not be verified.
+- Verify before pushing (`pod lib lint … --quick` plus a build or static check) and say what could not be verified. **A CI result (owner, 2026-12-01):** first the CI job's command on this machine; if it cannot run here, the platform's session (`mac*` iOS, `win*` others); only then wait for GitHub CI, the last choice.
 - iOS CI runs on macOS 26 (read `.github/workflows/ios.yml`); local runs use macOS 27 / Xcode 27 and keep the environment comment current (`scripts/local-run-environment.sh`). Run scripts with bash, not zsh. Commands list in the full text.
 - Full rule: at reference of this tag (not required; do not read by default).
 

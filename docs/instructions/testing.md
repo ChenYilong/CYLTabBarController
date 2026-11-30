@@ -56,3 +56,31 @@ scripts/publish-android.sh staging        # Android library: build and check the
     bash behavior; run a one-off multi-line command as `bash -c '…'` or a heredoc piped to `bash`;
   - in zsh, when bash is not possible, use arrays (`files=(a b)`, `"${files[@]}"`) or `${=var}` to split on purpose;
   - quote every expansion (`"$var"`) unless splitting is wanted.
+
+## Getting a CI result: local first, GitHub CI last (added 2026-12-01, owner)
+
+When a task needs the result of a CI job, get it in this order. Go to the next step only when the one before cannot give
+it.
+
+1. **This machine.** Run the same command the CI job runs, on the commit that will be pushed. Read a script before
+   running it; use only this session's simulators, by UDID; run scripts with `bash`.
+2. **Another session.** iOS jobs go to a session whose name starts with `mac`, every other platform to one starting with
+   `win` (case ignored), of the same repository; skip offline sessions (roles: [task-workflow](task-workflow.md)). Send the
+   commit and the exact job, and ask for the result line. A session never does what a permission refused here.
+3. **GitHub CI**, only when neither can replace the job. It is the worst choice. Do not poll it in short loops.
+
+| CI job (`ios.yml`) | Local command |
+|:---|:---|
+| shellcheck | `shellcheck scripts/*.sh` |
+| pod lib lint | `scripts/pod-lint.sh lib --verbose` (42 to 44 minutes on CI) |
+| Framework build and analyze | its two `xcodebuild` commands, then its warning count, which must be 0 |
+| Unit tests | `scripts/unit-tests.sh`, or `xcodebuild test` of the framework scheme on this session's simulator |
+| Carthage | `scripts/pod-lint.sh xcframework`, then the job's `unzip` and JSON checks |
+| Demo jobs | `scripts/ci-build-example.sh <demo>` for each demo (the SwiftPM demos may fail, as on CI) |
+
+- `animation-tests` and `plus-child-theme-test` run here when they are macOS jobs; the docs navigation check runs here.
+  Android and the Mini Program go to a `win*` session.
+- Record for each local result: commit, macOS and Xcode version, simulator, command, result. This machine is macOS 27 /
+  Xcode 27 while CI runs macOS 26: say so.
+- CI still runs on every push; never add skip markers. A merge rubric item that asks for green GitHub workflows is not
+  met by local results: record both.
