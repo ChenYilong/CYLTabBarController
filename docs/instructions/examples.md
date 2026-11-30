@@ -13,11 +13,15 @@ by tag and kept under 200 lines: see [instructions.md](instructions.md)).
   and their Podfiles must not need changes. **One explicit exception (owner, 2026-11-25):** the `Example/` Podfile adds `CollectionViewClassifyMenu` by commit for the
   tag list (see "Demo lists that need sections use a ClassifyMenu tag list" below); no other pod is added for it.
 - **The first tab's cover image (owner, 2026-12-01, relayed by another Mac session).** The cover is the example's own
-  app icon, round, 37 × 37 pt, with at least two images, one for light and one for dark mode. The resource the code loads stays
-  `home_select_cover`; the image files are named (owner, 2026-12-01) `home_select_cover_ios_light`,
-  `home_select_cover_ios_dark`, `home_select_cover_android_light` and `home_select_cover_android_dark` (on iOS, the files
-  of the one `home_select_cover` image set, Any and Dark). So it is right on the first frame and follows a mode switch while the app runs. On iOS this is an
-  asset catalog image with a Dark appearance. This project's dark app icon is the owner's GitHub
+  app icon, round, 37 × 37 pt, with at least two images, one for light and one for dark mode. The image files are named (owner, 2026-12-01)
+  `home_select_cover_ios_light`, `home_select_cover_ios_dark`, `home_select_cover_android_light` and
+  `home_select_cover_android_dark`. On iOS (owner, 2026-12-01) the demo's resources are the two image sets
+  `home_select_cover_light` and `home_select_cover_dark`, combined with
+  `UIImage.cylImage(withImageInfo:darkImageInfo:)`, so the cover is right on the first frame and follows a mode switch
+  while the app runs; this needs no new library API (it needed a bug fix in the library's pairing, 2026-12-01). Check a
+  cover with screenshots of the running demo after a system appearance switch: unit tests with drawn images passed while
+  the demo showed the wrong cover. `home_select_cover` keeps the light image.
+  This project's dark app icon is the owner's GitHub
   avatar (`github.com/ChenYilong.png`, avatar user 2911921, 460 × 460, downloaded 2026-12-01 at the owner's request),
   cut to the same circle as the light
   image and anchored on the large "C" crescent (owner, 2026-12-01): scale and move the dark image so the four outer

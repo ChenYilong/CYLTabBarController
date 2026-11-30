@@ -393,10 +393,7 @@ function cylGeneratedFiles() {
   const tabBarIcons = path.join(CYL_REPOSITORY_ROOT, 'Example', 'Images.xcassets', 'TabBarIcon');
   CYL_OBJC_TAB_BAR_IMAGES.forEach((name) => {
     const folder = name === 'home_select_cover' ? '' : name.split('_')[0];
-    // [EN] The cover's files carry the platform and appearance in their names; the mini program copies the light one.
-    // [CN] 封面的图片文件名带平台与外观；小程序复制浅色的一张。
-    const file = name === 'home_select_cover' ? `${name}_ios_light` : name;
-    files[path.join('objc', `${name}.png`)] = fs.readFileSync(path.join(tabBarIcons, folder, `${name}.imageset`, `${file}@3x.png`));
+    files[path.join('objc', `${name}.png`)] = fs.readFileSync(path.join(tabBarIcons, folder, `${name}.imageset`, `${name}@3x.png`));
   });
 
   // [EN] The holiday skins' icons (Example-Shared/Configurations/Skins/1.0.0, read by UIViewController+CYLThemeSettings),

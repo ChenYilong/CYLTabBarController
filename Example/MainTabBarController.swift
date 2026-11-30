@@ -249,7 +249,9 @@ class MainTabBarController: CYLTabBarController, CYLFlatDesignUITabBarController
     private func makeSelectedCover() -> UIButton {
         let cover = UIButton(type: .custom)
         cover.accessibilityElementsHidden = true
-        let image = UIImage(named: "home_select_cover")
+        // [EN] One image from the light and dark resources: right on the first frame, follows a mode switch.
+        // [CN] 由浅色与深色两个资源组合成一张图片：首帧即正确，切换外观时自动跟随。
+        let image = UIImage.cylImage(withImageInfo: "home_select_cover_light", darkImageInfo: "home_select_cover_dark")
         cover.setImage(image, for: .normal)
         cover.frame.size = image?.size ?? .zero
         cover.contentMode = .center
