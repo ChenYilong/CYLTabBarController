@@ -1771,15 +1771,18 @@ export struct CYLAnimatedItemView {
   cylTitle() {
     if (this.cylTitleText().length > 0) {
       if (this.cylBadgeIsOnTitle()) {
-        // [EN] No icon: the badge sits on the title's top trailing corner, through a zero-size anchor there. The title has no leading gap without an icon.
-        // [CN] 没有图标：角标通过位于标题右上角的零尺寸锚点显示在该角上。没有图标时标题没有前导间距。
+        // [EN] No icon: the badge sits on the title's top trailing corner, through a 1 vp anchor there (`anchorWidth` 1 keeps the centre 2 vp outside the
+        //      corner in both directions). Not zero-size: such an anchor was drawn at the title's leading corner although layout placed it right.
+        //      The title has no leading gap without an icon.
+        // [CN] 没有图标：角标通过位于标题尾部上角的 1 vp 锚点显示在该角上（`anchorWidth` 为 1，两种方向下中心都在角点外 2 vp）。不能用零尺寸：
+        //      布局位置正确，但画面上它出现在标题的前部上角。没有图标时标题没有前导间距。
         Stack() {
           this.cylTitleLabel()
           Stack() {
-            CYLBadgeView({ badge: this.cylBadge, anchorWidth: 0, mirrorsInRightToLeft: true })
+            CYLBadgeView({ badge: this.cylBadge, anchorWidth: 1, mirrorsInRightToLeft: true })
           }
-          .width(0)
-          .height(0)
+          .width(1)
+          .height(1)
         }
         .alignContent(Alignment.TopEnd)
         .margin(this.cylBadgeReserve())
