@@ -420,6 +420,7 @@ docs/
 │   ├── harmonyos-system-tab-bar-plus-before-after.png
 │   ├── harmonyos-tab-badge-animations-on.png
 │   ├── harmonyos-tab-badge-top-left-before-after.png
+│   ├── harmonyos-tab-icon-tint-fillcolor-fix.png
 │   ├── harmonyos-tab-taps-three-styles.png
 │   ├── harmonyos-verify-arabic.png
 │   ├── harmonyos-verify-configuration-svga-eba8c44.png
