@@ -29,6 +29,7 @@ Every rule has a tag. Each tag has a visible heading with its summary; the full 
 - Before any task: list the other sessions (`ListAgents`), avoid duplicate work, tell them the files you change; `Mac*` sessions take iOS, `Win*` sessions the other platforms.
 - Start with a `TODO` list and the branch; record the task in memory with the prompt verbatim and a 100 / 60 rubric; score after each step, never stop below 60; print missing points as `TODO` at the end, only on substantial progress, a score change or a new missing point (changed rows only; none for a pure notification); `DONE` only at 100.
 - A hung emulator: tell the sessions that use it, restart it, then tell all sessions it is back.
+- Before ending a turn with a question for the owner: check the task log, memory and `Context/`, then ask the advisor. A written instruction or past owner decision covers it: decide, cite it, list it. Else ask the owner.
 - Full rule: at reference of this tag (not required; do not read by default).
 
 ## Documentation and skills (tag: `documentation`)
