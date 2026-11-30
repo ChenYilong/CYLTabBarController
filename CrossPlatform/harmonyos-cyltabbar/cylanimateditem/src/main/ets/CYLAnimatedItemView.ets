@@ -1652,12 +1652,12 @@ export struct CYLAnimatedItemView {
           .height(this.iconSize)
           .opacity(this.cylAnimationShows() ? 0 : 1)
           .accessibilityLevel('no')
-      } else if (!this.cylIsEmpty(this.cylFallbackImage()) && typeof this.cylStaticTintColor() === 'object') {
-        // [EN] A resource color (`$r(...)`): `cylIconColorFilter` reads only hex strings, which left a bitmap icon untinted (a black
-        //      icon on a dark background). The color is painted over the icon's alpha (source in), so ArkUI resolves it for the
-        //      current light / dark mode, as for the animation tint below.
-        // [CN] 资源颜色（`$r(...)`）：`cylIconColorFilter` 只读取十六进制字符串，位图图标因此没有着色（深色背景上出现黑色图标）。这里把颜色绘制在
-        //      图标的透明度之上（source in），由 ArkUI 按当前深浅色解析，与下面的动画着色相同。
+      } else if (!this.cylIsEmpty(this.cylFallbackImage()) && this.cylStaticTintColor() !== '') {
+        // [EN] A tinted still image: the color is painted over the icon's alpha (source in), as for the animation tint below. Fill,
+        //      stroke and bitmap icons all take it, their transparent parts stay transparent, and ArkUI resolves a resource color for
+        //      the current light / dark mode. Not Image.fillColor: it filled the fill="none" inside of an outline SVG.
+        // [CN] 着色的静态图片：把颜色绘制在图标的透明度之上（source in），与下面的动画着色相同。填充、线条与位图图标都能着色，透明部分保持透明，
+        //      资源颜色由 ArkUI 按当前深浅色解析。不使用 Image.fillColor：它会填实线条 SVG 的 fill="none" 内部。
         Stack() {
           Image(this.cylFallbackImage())
             .width(this.iconSize)
@@ -1678,8 +1678,6 @@ export struct CYLAnimatedItemView {
         Image(this.cylFallbackImage())
           .width(this.iconSize)
           .height(this.iconSize)
-          .fillColor(this.cylStaticTintColor() === '' ? undefined : this.cylStaticTintColor())
-          .colorFilter(new ColorFilter(cylIconColorFilter(this.cylStaticTintColor())))
           .objectFit(ImageFit.Contain)
           .opacity(this.cylAnimationShows() ? 0 : 1)
           .accessibilityLevel('no')

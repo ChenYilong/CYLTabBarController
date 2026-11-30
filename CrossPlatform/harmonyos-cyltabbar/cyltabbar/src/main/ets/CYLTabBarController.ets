@@ -1754,6 +1754,42 @@ export struct CYLTabBarController {
     }
   }
 
+  /**
+   * [EN] The picture of a static or GIF tab icon. A tinted static icon is drawn as it is, and the tint is painted over its alpha (source
+   *      in), as CYLAnimatedItemView does: fill, stroke and bitmap icons all take the color and their transparent parts stay transparent.
+   *      Image.fillColor is not used: it filled the fill="none" inside of an outline SVG, and `fillColor(undefined)` painted untinted
+   *      SVGs with the theme foreground color. A GIF keeps its color filter.
+   * [CN] 静态或 GIF Tab 图标的画面。需要着色的静态图标按原样绘制，再把颜色绘制在其透明度之上（source in），与 CYLAnimatedItemView 一致：
+   *      填充、线条与位图图标都能着色，透明部分保持透明。不使用 Image.fillColor：它会填实线条 SVG 的 fill="none" 内部，而
+   *      `fillColor(undefined)` 会用主题前景色绘制未着色的 SVG。GIF 继续使用颜色滤镜。
+   */
+  @Builder
+  cylTabIconImage(index: number) {
+    if (this.cylIconFillColor(index) === undefined) {
+      Image(this.tapFrameImages[index] ?? this.cylGIFImageSource(index) ?? this.cylIcon(index))
+        .width('100%')
+        .height('100%')
+        .objectFit(ImageFit.Contain)
+        // [EN] A GIF's `tint` option (identity otherwise). [CN] GIF 的 `tint` 选项（否则为单位矩阵）。
+        .colorFilter(this.cylIconColorFilter(index))
+    } else {
+      Stack() {
+        Image(this.tapFrameImages[index] ?? this.cylGIFImageSource(index) ?? this.cylIcon(index))
+          .width('100%')
+          .height('100%')
+          .objectFit(ImageFit.Contain)
+        Column()
+          .width('100%')
+          .height('100%')
+          .backgroundColor(this.cylIconFillColor(index)!)
+          .blendMode(BlendMode.SRC_IN)
+      }
+      .width('100%')
+      .height('100%')
+      .blendMode(BlendMode.SRC_OVER, BlendApplyType.OFFSCREEN)
+    }
+  }
+
   @Builder
   cylTab(index: number) {
     Column() {
@@ -1814,14 +1850,13 @@ export struct CYLTabBarController {
           })
           }
         } else {
-        Image(this.tapFrameImages[index] ?? this.cylGIFImageSource(index) ?? this.cylIcon(index))
+        // [EN] The tap effects sit on this box, so both branches of cylTabIconImage share them. [CN] 点击动效作用在外层容器上，
+        //      cylTabIconImage 的两个分支共用。
+        Stack() {
+          this.cylTabIconImage(index)
+        }
           .width(this.imageSize)
           .height(this.imageSize)
-          .objectFit(ImageFit.Contain)
-          // [EN] A GIF's `tint` option, or a static icon's icon color (identity otherwise). [CN] GIF 的 `tint` 选项，或静态图标的图标颜色（否则为单位矩阵）。
-          .colorFilter(this.cylIconColorFilter(index))
-          // [EN] An SVG with fill attributes is tinted by fillColor (colorFilter does not reach it). [CN] 使用 fill 的 SVG 由 fillColor 着色（colorFilter 对其无效）。
-          .fillColor(this.cylIconFillColor(index))
           .scale({ x: this.tapScale[index] ?? 1, y: this.tapScale[index] ?? 1 })
           .rotate({ z: 1, angle: this.tapAngle[index] ?? 0 })
           .rotate({ y: 1, angle: this.tapFlip[index] ?? 0 })
