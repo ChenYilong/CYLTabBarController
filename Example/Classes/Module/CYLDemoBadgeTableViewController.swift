@@ -57,9 +57,9 @@ class CYLDemoBadgeTableViewController: CYLBaseTableViewController {
         UITableViewCell.cylSetUpAutomaticRowHeight(for: tableView)
         // [EN] The grouped background, so the rounded sections stand out. [CN] 分组背景色，使圆角分组清晰可见。
         view.backgroundColor = .systemGroupedBackground
-        tableView.cyl_header = CYLRefreshNormalHeader(refreshingBlock: { [weak self] in
+        tableView.cylHeader = CYLRefreshNormalHeader(refreshingBlock: { [weak self] in
             DispatchQueue.main.asyncAfter(deadline: .now() + 1) {
-                self?.tableView.cyl_header?.endRefreshing()
+                self?.tableView.cylHeader?.endRefreshing()
             }
         })
         // [EN] Pull to refresh, empty / no-network placeholders and the offline red bar.
@@ -84,9 +84,9 @@ class CYLDemoBadgeTableViewController: CYLBaseTableViewController {
 
     /// [EN] Refreshes the list for a second. [CN] 刷新列表一秒钟。
     @objc func refresh() {
-        tableView.cyl_header?.beginRefreshing()
+        tableView.cylHeader?.beginRefreshing()
         DispatchQueue.main.asyncAfter(deadline: .now() + 1) { [weak self] in
-            self?.tableView.cyl_header?.endRefreshing()
+            self?.tableView.cylHeader?.endRefreshing()
         }
     }
 

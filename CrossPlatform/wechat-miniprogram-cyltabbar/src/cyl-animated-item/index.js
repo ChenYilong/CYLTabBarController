@@ -31,9 +31,9 @@ const {
 } = require('./cyl_animation_events')
 
 /**
- * [EN] What `detached` releases: the countdown timer, the app-show and theme listeners and the GIF timers. It runs as the keyed
+ * [EN] What `detached` releases: the countdown timer, the app-show, theme and memory warning listeners and the GIF timers. It runs as the keyed
  *      teardown block `cyl.animatedItem.teardown` of CYLDeallocBlockExecutor (see `lifetimes`).
- * [CN] `detached` 释放的内容：倒计时定时器、App 显示与主题监听、GIF 定时器。它作为 CYLDeallocBlockExecutor 中带 key 的销毁块
+ * [CN] `detached` 释放的内容：倒计时定时器、App 显示、主题与内存警告监听、GIF 定时器。它作为 CYLDeallocBlockExecutor 中带 key 的销毁块
  *      `cyl.animatedItem.teardown` 运行（见 `lifetimes`）。
  */
 function cylTeardown(item) {
@@ -44,6 +44,7 @@ function cylTeardown(item) {
   clearTimeout(item.cylGifTimer)
   clearTimeout(item.cylGIFImageTimer)
   if (typeof wx !== 'undefined' && typeof wx.offThemeChange === 'function' && item.cylThemeListener) wx.offThemeChange(item.cylThemeListener)
+  if (typeof wx !== 'undefined' && typeof wx.offMemoryWarning === 'function' && item.cylMemoryWarningListener) wx.offMemoryWarning(item.cylMemoryWarningListener)
 }
 
 /**
@@ -178,6 +179,7 @@ Component({
     badgeAttributes: { type: Object, value: null },
     reservesBadgeSpace: { type: Boolean, value: false },
     badgeAccessibilityLabel: { type: String, value: '' },
+    badgeTextStyle: { type: String, value: '' },
     // [EN] For a host that draws the icon with this component (the tab bar item): Lottie / Rive colors (keypath -> color),
     //      autoplay, a tint for the static image, a non-square icon, the embedded layout and hiding it from screen
     //      readers (the host is the accessibility element). [CN] 供用本组件绘制图标的宿主（TabBar Item）使用：Lottie / Rive
@@ -494,6 +496,16 @@ Component({
     },
   },
 
+  pageLifetimes: {
+    /**
+     * [EN] A page resize (rotation, a resizable window) reaches the lifecycle library: `viewWillTransition` with the new size.
+     * [CN] 页面尺寸变化（旋转、可调整大小的窗口）转发给生命周期库：带新尺寸的 `viewWillTransition`。
+     */
+    resize(size) {
+      if (this.cylLifecycle) this.cylLifecycle.onResize(size)
+    },
+  },
+
   lifetimes: {
     attached() {
       this.cylLifecycle = new LifecycleController(this)
@@ -513,12 +525,21 @@ Component({
       }
       this.data.systemTheme = theme
       this.cylRefreshBackground()
+      // [EN] The lifecycle library compares each theme with the last one it saw: the current one first, which fires nothing.
+      // [CN] 生命周期库把每次的主题与上一次比较：先告知当前主题，此次不触发任何事件。
+      this.cylLifecycle.themeChanged(theme)
       this.cylThemeListener = (result) => {
         this.data.systemTheme = result?.theme === 'dark' ? 'dark' : 'light'
+        this.cylLifecycle.themeChanged(this.data.systemTheme)
         this.cylRefreshBackground()
         this.cylUpdate()
       }
       if (typeof wx !== 'undefined' && typeof wx.onThemeChange === 'function') wx.onThemeChange(this.cylThemeListener)
+      // [EN] A system memory warning: `didReceiveMemoryWarning`. [CN] 系统内存警告：`didReceiveMemoryWarning`。
+      if (typeof wx !== 'undefined' && typeof wx.onMemoryWarning === 'function') {
+        this.cylMemoryWarningListener = () => this.cylLifecycle.memoryWarning()
+        wx.onMemoryWarning(this.cylMemoryWarningListener)
+      }
       // [EN] A countdown kept before a restart continues. [CN] 重启之前保存的倒计时继续。
       if (this.data.itemStyle === 'countdown') this.cylAnimatedItemCountdown().setCacheKey(this.data.countdownCacheKey)
       this.cylRestartToken = this.data.restartToken

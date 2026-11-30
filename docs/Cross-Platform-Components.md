@@ -227,7 +227,7 @@ bar.setConfigurationJSON(assets.open("tabbar.json").bufferedReader().readText())
 |:---|:---|
 | 鸿蒙模拟器验证（2026-11-16 12:41，提交 `f20bdff`）：新建专用模拟器实例 “CYL TabBar Test”（Mate 70 Pro 配置，HarmonyOS 6.0.1 API 21，`127.0.0.1:5559`），避免与其他会话共用。用 `uitest dumpLayout -b com.cyl.tabbar.harmony` 按 id 定位（`cyl-nav-flat-design`、`cyl-nav-liquid-glass`）后点按。结果：(1) 首页导航栏位于状态栏下方 ✅；(2) 「液态玻璃」不再压住「首页」标题 ✅；(3) 点「扁平样式」0.5 秒后 TabBar 已重建（角标与封面清空，1.5 秒后重新出现）✅；(4) 点「液态玻璃」出现悬浮胶囊，但胶囊位置过低，与系统手势条重叠、标题被遮挡，左侧没有边距（TODO）。截图 1：启动后首页；截图 2（从左到右）：点扁平样式后 0.5 秒、点液态玻璃后立即、3 秒后。 | HarmonyOS emulator check (2026-11-16 12:41, commit `f20bdff`): a dedicated emulator instance "CYL TabBar Test" (Mate 70 Pro profile, HarmonyOS 6.0.1 API 21, `127.0.0.1:5559`) so no other session shares it. Controls found by id with `uitest dumpLayout -b com.cyl.tabbar.harmony` (`cyl-nav-flat-design`, `cyl-nav-liquid-glass`), then tapped. Results: (1) the Home navigation bar is below the status bar ✅; (2) "液态玻璃" no longer overlaps the "首页" title ✅; (3) 0.5 s after a tap on "扁平样式" the tab bar is rebuilt (badges and cover cleared, back after 1.5 s) ✅; (4) a tap on "液态玻璃" shows the floating capsule, but it sits too low, over the system gesture bar with its titles hidden, and has no left margin (TODO). Picture 1: Home after launch; picture 2 (left to right): 0.5 s after FlatDesign, right after Liquid Glass, 3 s later. |
 
-![HarmonyOS Home, Mate 70 Pro emulator, API 21](assets/harmonyos-home-mate70pro-api21.jpeg)
+![HarmonyOS Home, Mate 70 Pro emulator, API 21](assets/harmonyos-home-mate70pro-api21.png)
 
 ![HarmonyOS FlatDesign then Liquid Glass taps](assets/harmonyos-flatdesign-liquidglass-taps-mate70pro.png)
 

@@ -125,7 +125,7 @@ flowchart LR
 | 中文 | English |
 |:---|:---|
 
-![First display of gallery 9.4: plus button offset (top right), then missing, then in place](assets/plus-button-first-display-glitch-ios.jpg)
+![First display of gallery 9.4: plus button offset (top right), then missing, then in place](assets/plus-button-first-display-glitch-ios.png)
 
 | 中文 | English |
 |:---|:---|

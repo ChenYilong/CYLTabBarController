@@ -43,6 +43,12 @@ import CYLUtilsKit
     @objc public static let maximumNumber = "maximumNumber"
     /** [EN] Whether Reduce Motion stops the animation. [CN] 减弱动态效果时是否停止动画。 */
     @objc public static let respectsReduceMotion = "respectsReduceMotion"
+    /** [EN] A text badge's smallest size: `[width, height]`, `"{w, h}"` or an `NSValue`. [CN] 文字角标的最小尺寸：`[宽, 高]`、`"{w, h}"` 或 `NSValue`。 */
+    @objc public static let minimumSize = "minimumSize"
+    /** [EN] Content insets: `[top, left, bottom, right]`, `"{t, l, b, r}"` or an `NSValue`. [CN] 内边距：`[上, 左, 下, 右]`、`"{t, l, b, r}"` 或 `NSValue`。 */
+    @objc public static let contentInsets = "contentInsets"
+    /** [EN] What VoiceOver says for the badge; empty: nothing. [CN] VoiceOver 对角标的朗读内容；空字符串：不朗读。 */
+    @objc public static let accessibilityDescription = "accessibilityDescription"
 }
 
 extension CYLBadgeAnimationType {
@@ -91,6 +97,9 @@ extension UIView {
         if let offset = Self.cylBadgePoint(attributes[CYLBadgeAttributeKey.centerOffset]) { cyl_badgeCenterOffset = offset }
         if let maximum = Self.cylBadgeNumber(attributes[CYLBadgeAttributeKey.maximumNumber]) { cyl_badgeMaximumBadgeNumber = Int(maximum) }
         if let respects = attributes[CYLBadgeAttributeKey.respectsReduceMotion] as? Bool { cyl_badgeRespectsReduceMotion = respects }
+        if let size = Self.cylBadgeSize(attributes[CYLBadgeAttributeKey.minimumSize]) { cylBadgeMinimumSize = size }
+        if let insets = Self.cylBadgeInsets(attributes[CYLBadgeAttributeKey.contentInsets]) { cylBadgeContentInsets = insets }
+        if let text = attributes[CYLBadgeAttributeKey.accessibilityDescription] as? String { cylBadgeAccessibilityDescription = text }
         // [EN] The border belongs to the badge view, which exists only after the badge is shown: the caller applies again then.
         // [CN] 边框属于角标视图，它在显示角标之后才存在：调用方在那时再应用一次。
         if let badge = cyl_badge {
@@ -115,6 +124,34 @@ extension UIView {
     private static func cylBadgeNumber(_ value: Any?) -> Double? {
         if let number = value as? NSNumber { return number.doubleValue }
         if let text = value as? String { return Double(text) }
+        return nil
+    }
+
+    private static func cylBadgeNumbers(_ value: Any?, count: Int) -> [CGFloat]? {
+        guard let array = value as? [Any], array.count == count else { return nil }
+        let numbers = array.compactMap { ($0 as? NSNumber).map { CGFloat($0.doubleValue) } }
+        return numbers.count == count ? numbers : nil
+    }
+
+    // [EN] An `NSValue` of another type (or a number) is ignored. [CN] 其他类型的 `NSValue`（或数字）被忽略。
+    private static func cylBadgeValue(_ value: Any?, type: String) -> NSValue? {
+        guard let boxed = value as? NSValue, String(cString: boxed.objCType).hasPrefix("{" + type) else { return nil }
+        return boxed
+    }
+
+    private static func cylBadgeSize(_ value: Any?) -> CGSize? {
+        if let pair = cylBadgeNumbers(value, count: 2) { return CGSize(width: pair[0], height: pair[1]) }
+        if let boxed = cylBadgeValue(value, type: "CGSize") { return boxed.cgSizeValue }
+        if let text = value as? String, text.hasPrefix("{") { return NSCoder.cgSize(for: text) }
+        return nil
+    }
+
+    private static func cylBadgeInsets(_ value: Any?) -> UIEdgeInsets? {
+        if let edges = cylBadgeNumbers(value, count: 4) {
+            return UIEdgeInsets(top: edges[0], left: edges[1], bottom: edges[2], right: edges[3])
+        }
+        if let boxed = cylBadgeValue(value, type: "UIEdgeInsets") { return boxed.uiEdgeInsetsValue }
+        if let text = value as? String, text.hasPrefix("{") { return NSCoder.uiEdgeInsets(for: text) }
         return nil
     }
 

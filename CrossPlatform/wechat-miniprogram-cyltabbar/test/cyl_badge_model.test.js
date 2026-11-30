@@ -87,3 +87,51 @@ test('the item: no badge by default; the badge never changes the icon box; reser
   assert.equal(model({ title: 'Inbox', image: 'a.png', badgeValue: '' }).ariaLabel, 'Inbox', 'a dot adds no text without a description')
   assert.equal(model({ title: 'Inbox', image: 'a.png', badgeValue: null }).badgeShows, false, 'cleared')
 })
+
+test('minimumSize, contentInsets and accessibilityDescription: exact number lists or {…} strings', () => {
+  assert.deepEqual(cylBadgeParseAttributes({ minimumSize: [30, 20] }).minimumSize, { width: 30, height: 20 })
+  assert.deepEqual(cylBadgeParseAttributes({ minimumSize: '{30, 20}' }).minimumSize, { width: 30, height: 20 })
+  assert.deepEqual(cylBadgeParseAttributes({ contentInsets: '{1, 2, 3, 4}' }).contentInsets, { top: 1, left: 2, bottom: 3, right: 4 })
+  assert.equal(cylBadgeParseAttributes({ accessibilityDescription: '' }).accessibilityDescription, '')
+  for (const bad of [[1], [1, 2, 3], ['1', '2'], '1,2', '{a, 2}', 5, {}]) {
+    assert.equal(cylBadgeParseAttributes({ minimumSize: bad }).minimumSize, undefined, JSON.stringify(bad))
+  }
+})
+
+test('unset options leave the style as before; a dot ignores size, insets and text style', () => {
+  assert.equal(cylBadgeViewModel('3', null).style, '')
+  const dot = cylBadgeViewModel('', { minimumSize: [60, 40], contentInsets: [9, 9, 9, 9] }, { textStyle: 'font-weight: 900;' })
+  assert.equal(dot.style, '')
+})
+
+test('a minimum size is a floor, the width stays at least the height, the corner radius is half the height', () => {
+  assert.equal(cylBadgeViewModel('3', { minimumSize: [60, 40] }).style, 'height: 40px; line-height: 40px; min-width: 60px; border-radius: 20px;')
+  assert.equal(cylBadgeViewModel('3', { minimumSize: [0, 50] }).style, 'height: 50px; line-height: 50px; min-width: 50px; border-radius: 25px;')
+  assert.equal(cylBadgeViewModel('3', { minimumSize: [30, 0] }).style, 'height: 16px; line-height: 16px; min-width: 30px; border-radius: 8px;')
+})
+
+test('content insets replace the padding and move the text; negative sides count as 0', () => {
+  assert.equal(cylBadgeViewModel('3', { contentInsets: [2, 10, 0, 4] }).style, 'height: 16px; line-height: 14px; min-width: 16px; border-radius: 8px; padding: 2px 4px 0px 10px;')
+  assert.equal(cylBadgeViewModel('3', { contentInsets: [0, 0, 0, 0] }).style, 'height: 14px; line-height: 14px; min-width: 14px; border-radius: 7px; padding: 0px 0px 0px 0px;')
+  assert.equal(cylBadgeViewModel('3', { contentInsets: [-5, 0, 0, 0], minimumSize: [0, 30], borderWidth: 1 }).style,
+    'border: 1px solid transparent; height: 30px; line-height: 28px; min-width: 30px; border-radius: 15px; padding: 0px 0px 0px 0px;')
+})
+
+test('the text style is laid over the other styles, and nothing stays after it is removed', () => {
+  assert.equal(cylBadgeViewModel('3', { textColor: '#ffffff' }, { textStyle: 'color: red' }).style, 'color: #ffffff; color: red')
+  assert.equal(cylBadgeViewModel('3', { textColor: '#ffffff' }).style, 'color: #ffffff;')
+})
+
+test('the item reads the badge description; an empty one reads nothing', () => {
+  const read = (badgeAttributes, badgeAccessibilityLabel) => model({ title: 'Home', badgeValue: '3', badgeAttributes, badgeAccessibilityLabel }).ariaLabel
+  assert.equal(read({ accessibilityDescription: 'three offers' }, ''), 'Home, three offers')
+  assert.equal(read({ accessibilityDescription: 'three offers' }, 'host label'), 'Home, three offers')
+  assert.equal(read({ accessibilityDescription: '' }, 'host label'), 'Home')
+  assert.equal(read(null, 'host label'), 'Home, host label')
+  assert.equal(model({ title: 'Home', badgeValue: null, badgeAttributes: { accessibilityDescription: 'x' } }).ariaLabel, 'Home')
+})
+
+test('a badge set with no icon and no title is kept and still shown once there is an icon', () => {
+  assert.equal(model({ badgeValue: '3' }).badgeShows, true)
+  assert.equal(model({ badgeValue: '3', image: '/icon.png' }).badgeShows, true)
+})

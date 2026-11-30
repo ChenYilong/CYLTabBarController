@@ -39,4 +39,13 @@ class CYLBadgeAttributeKey {
 
   /// Whether Reduce Motion stops the animation.
   static const respectsReduceMotion = 'respectsReduceMotion';
+
+  /// A text badge's smallest size: `[width, height]` or `{w, h}`. A dot ignores it.
+  static const minimumSize = 'minimumSize';
+
+  /// The space around the text: `[top, left, bottom, right]` or `{t, l, b, r}`.
+  static const contentInsets = 'contentInsets';
+
+  /// What the screen reader says for the badge; an empty string: nothing.
+  static const accessibilityDescription = 'accessibilityDescription';
 }

@@ -8,6 +8,15 @@ Working branch (PR #824, open): https://github.com/ChenYilong/CYLTabBarControlle
 
 ---
 
+## Update 2026-11-30 (supersedes the older statements about PR #823)
+
+- **TODO, owner's words (2026-11-30, as written):** "检查本地uncommitted code ，结合上下文继续完成，并整合进正在完成的任务中 提交到本分支。 除远程配置文件pr外，合并所有open pr到本pr所在分支，仅仅保留两个pr" (check the uncommitted local code, finish it and commit it to this branch with the running tasks; merge every open PR except the Remote Config one into this PR's branch, keeping only two PRs).
+- **Uncommitted code:** the re-pin and badge-gap work is committed. Two uncommitted edits in the main checkout held an older greeting rule than the branch's and were not brought in. A reorder-only `pbxproj` edit in an old worktree and `stash@{0}` (2026-11-16, HarmonyOS; only its file list was read) were left as they are.
+- **PR #823:** merged into `feat/harmony-animated-item-engines` (785be7c6) and closed. Its features were already on that branch through CYLUtils, so the tree changed by one documentation row. Its condition "wait for CYLDeallocBlockExecutor 1.4.0" still applies before a release.
+- **PR #788 (open, waiting for the owner):** its head `feat/cross-platform-components` is already contained in this branch. It is the only PR to `master`, and #824 and #813 target its head branch. Proposed: retarget #824 to `master`, then close #788. Not done.
+- **Merge to `master`:** assessed in [Merge-To-Master.md](../../Merge-To-Master.md): not ready (advisor's estimate 38 / 100 at 7c68defa).
+- **PR #813:** the Remote Config PR, kept open. The Windows session merged this branch up to 6764a4e1 into it.
+
 ## 0. What you do first (in this order)
 
 1. **Make PR #824 green.** One check fails: `check` / "Check the navigation": `docs/Dark-Mode-Adaptation.md` lacked the `<!-- bound-classes: ... -->` line. It is fixed in the commit that adds this handover, but you must run `py -3 scripts/update-docs-navigation.py` (it regenerates the navigation, binding and folder-tree blocks, including this new `docs/todo/` folder) and push, then watch the checks. The other checks of #824 were still pending when I wrote this (Carthage, 11 demo builds, framework build, unit tests, pod lib lint).

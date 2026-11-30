@@ -31,6 +31,8 @@ import com.cyl.tabbar.CYLBadgeAccessibilityDescription
 import com.cyl.tabbar.CYLBadgeAttributeKey
 import com.cyl.tabbar.CYLBadgeHosting
 import com.cyl.tabbar.cylApplyBadgeAttributes
+import com.cyl.tabbar.cylBadgeAccessibilityDescription
+import com.cyl.tabbar.cylResetBadgeAttributes
 import com.cyl.tabbar.cylBadgeState
 import com.cyl.tabbar.cylBadgeRadius
 import com.cyl.tabbar.cylClearBadge
@@ -684,6 +686,33 @@ open class CYLAnimatedItemView @JvmOverloads constructor(
         val reserve = badgeReservePx()
         val inset = contentInsetPx() + reserve
         layoutContent(paddingLeft + inset, paddingTop + reserve, r - l - paddingRight - inset, b - t - paddingBottom - reserve)
+        placeBadgeAnchorOnTitle()
+    }
+
+    /** [EN] No icon and a visible title: the badge anchors on the title. [CN] 没有图标且标题可见：角标锚定在标题上。 */
+    private fun anchorsBadgeOnTitle() = !showsIcon() && showsTitle() && titleView.visibility == View.VISIBLE
+
+    /**
+     * [EN] With no icon the badge anchor covers the title's visible text, after the title is laid out: the view can be wider than its text (a countdown
+     *      reserves room).
+     * [CN] 没有图标时，标题布局完成后角标锚点覆盖标题的可见文字：视图可能比文字宽（倒计时预留空间）。
+     */
+    private fun placeBadgeAnchorOnTitle() {
+        val anchor = storedBadgeAnchor ?: return
+        if (!anchorsBadgeOnTitle()) return
+        val text = titleView.layout ?: return
+        var start = Float.MAX_VALUE
+        var end = -Float.MAX_VALUE
+        for (line in 0 until text.lineCount) {
+            start = minOf(start, text.getLineLeft(line))
+            end = maxOf(end, text.getLineRight(line))
+        }
+        if (end <= start) return
+        val origin = titleView.left + titleView.totalPaddingLeft - titleView.scrollX
+        val left = max(titleView.left, origin + kotlin.math.floor(start).toInt())
+        val right = minOf(titleView.right, origin + ceil(end).toInt())
+        anchor.measure(MeasureSpec.makeMeasureSpec(max(0, right - left), MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(titleView.height, MeasureSpec.EXACTLY))
+        anchor.layout(left, titleView.top, right, titleView.bottom)
     }
 
     /**
@@ -759,11 +788,13 @@ open class CYLAnimatedItemView @JvmOverloads constructor(
             it.measure(MeasureSpec.makeMeasureSpec(width, MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(height, MeasureSpec.EXACTLY))
             it.layout(left, top, left + width, top + height)
         }
-        // [EN] The badge anchor sits on the icon itself, above the icon and the animation view; not measured. [CN] 角标锚点位于图标本身之上、图标与动画视图上方；不参与测量。
+        // [EN] The badge anchor sits on the icon slot, above the icon and the animation view (never on the accessory); not measured. With no icon,
+        //      `onLayout` moves it onto the title. [CN] 角标锚点位于图标位之上、图标与动画视图上方（从不在附加图标上）；不参与测量。没有图标时由 `onLayout` 移到标题上。
         storedBadgeAnchor?.let {
             it.measure(MeasureSpec.makeMeasureSpec(width, MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(height, MeasureSpec.EXACTLY))
             it.layout(left, top, left + width, top + height)
-            it.visibility = if (isDividerMode || !showsIcon()) View.GONE else View.VISIBLE
+            // [EN] Decided here only: changing it again after the title is laid out would request another layout. [CN] 只在这里决定：标题布局后再修改会触发新一轮布局。
+            it.visibility = if (isDividerMode || (!showsIcon() && !anchorsBadgeOnTitle())) View.GONE else View.VISIBLE
             it.bringToFront()
         }
     }
@@ -1991,7 +2022,10 @@ open class CYLAnimatedItemView @JvmOverloads constructor(
      */
     var badgeAttributes: Map<String, Any?>? = null
         set(value) {
+            // [EN] A key that is gone goes back to its default: a reused item must not keep another badge's style. [CN] 消失的键恢复默认值：复用的 item 不能保留另一个角标的样式。
+            val removed = field.orEmpty().keys.filter { value?.get(it) == null }
             field = value
+            if (removed.isNotEmpty()) storedBadgeAnchor?.cylResetBadgeAttributes(removed)
             updateBadge()
         }
 
@@ -2048,7 +2082,10 @@ open class CYLAnimatedItemView @JvmOverloads constructor(
     }
 
     /** [EN] The badge description read after the title, from `:cylbadge`. [CN] 在标题之后朗读的角标描述，来自 `:cylbadge`。 */
-    private fun badgeAccessibilityText(): String? = badgeValue?.let { CYLBadgeAccessibilityDescription(context, it) }
+    private fun badgeAccessibilityText(): String? = badgeValue?.let { value ->
+        val custom = storedBadgeAnchor?.cylBadgeAccessibilityDescription
+        if (custom == null) CYLBadgeAccessibilityDescription(context, value) else custom.ifEmpty { null }
+    }
 
     /**
      * [EN] The extra room [reservesBadgeSpace] asks for when measuring: the badge's radius on each side, in px. Zero when off or without a badge.
@@ -2450,9 +2487,9 @@ open class CYLAnimatedItemView @JvmOverloads constructor(
         private const val END_PROGRESS = 0.999f
 
         /**
-         * [EN] The library's placeholder, `R.drawable.cyl_animated_item_placeholder` (24 dp, a tab icon's size; the same
-         *      drawing as iOS's `CYLAnimatedItem.bundle`). Copyright and policy: `META-INF/cylanimateditem/`.
-         * [CN] 本库的占位图 `R.drawable.cyl_animated_item_placeholder`（24 dp，Tab 图标尺寸；与 iOS 的 `CYLAnimatedItem.bundle` 图形相同）。版权与政策：
+         * [EN] The library's placeholder, `R.drawable.cyl_animated_item_placeholder` (24 dp, a tab icon's size; the images of
+         *      iOS's `CYLAnimatedItem.bundle`, tinted). Copyright and policy: `META-INF/cylanimateditem/`.
+         * [CN] 本库的占位图 `R.drawable.cyl_animated_item_placeholder`（24 dp，Tab 图标尺寸；即 iOS 的 `CYLAnimatedItem.bundle` 图片，经着色）。版权与政策：
          *      `META-INF/cylanimateditem/`。
          */
         @JvmStatic

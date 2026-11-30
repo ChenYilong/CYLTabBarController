@@ -453,6 +453,13 @@ Component({
         this.cylSelect(recent);
       }
     },
+    /**
+     * [EN] A page resize (rotation, a resizable window) reaches the lifecycle library: `viewWillTransition` with the new size.
+     * [CN] 页面尺寸变化（旋转、可调整大小的窗口）转发给生命周期库：带新尺寸的 `viewWillTransition`。
+     */
+    resize(size) {
+      if (this.cylLifecycle) this.cylLifecycle.onResize(size);
+    },
   },
 
   lifetimes: {
@@ -466,8 +473,12 @@ Component({
       // [CN] CYLDeallocBlockExecutor：每个资源在创建处注册各自带 key 的清理；`detached` 时运行。
       this.cylLifecycle = new LifecycleController(this);
       this.cylLifecycle.onLoad();
+      // [EN] The lifecycle library compares each theme with the last one it saw: the current one first, which fires nothing.
+      // [CN] 生命周期库把每次的主题与上一次比较：先告知当前主题，此次不触发任何事件。
+      this.cylLifecycle.themeChanged(this.cylSystemTheme);
       this.cylThemeListener = (result) => {
         this.cylSystemTheme = result.theme === 'dark' ? 'dark' : 'light';
+        this.cylLifecycle.themeChanged(this.cylSystemTheme);
         this.cylRender();
       };
       if (typeof wx.onThemeChange === 'function') {
@@ -477,6 +488,16 @@ Component({
             wx.offThemeChange(bar.cylThemeListener);
           }
         }, { key: 'cyl.core.themeListener' });
+      }
+      // [EN] A system memory warning: `didReceiveMemoryWarning`. [CN] 系统内存警告：`didReceiveMemoryWarning`。
+      if (typeof wx.onMemoryWarning === 'function') {
+        this.cylMemoryWarningListener = () => this.cylLifecycle.memoryWarning();
+        wx.onMemoryWarning(this.cylMemoryWarningListener);
+        this.cylLifecycle.registry.addDeallocCallback((bar) => {
+          if (typeof wx.offMemoryWarning === 'function') {
+            wx.offMemoryWarning(bar.cylMemoryWarningListener);
+          }
+        }, { key: 'cyl.core.memoryWarningListener' });
       }
       cylLiveBars.add(this);
       this.cylLifecycle.registry.addDeallocCallback((bar) => cylLiveBars.delete(bar), { key: 'cyl.core.liveBar' });

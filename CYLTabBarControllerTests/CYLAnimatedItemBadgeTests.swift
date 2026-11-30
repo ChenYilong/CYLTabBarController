@@ -9,6 +9,8 @@
 //
 
 import UIKit
+import UniformTypeIdentifiers
+import ImageIO
 import XCTest
 import CYLAnimatedItem
 import CYLTabBarController
@@ -286,5 +288,422 @@ final class CYLAnimatedItemBadgeTests: XCTestCase {
         XCTAssertEqual(view.cyl_badgeRadius, 5)
         XCTAssertEqual(CYLBadgeAnimationType(attributeValue: "Scale"), .scale)
         XCTAssertNil(CYLBadgeAnimationType(attributeValue: "unknown"))
+    }
+}
+
+/**
+ * [EN] Where the badge anchors when the icon is missing, arrives late or changes, and when the item has several icons
+ *      (docs/Animated-Item-Badge.md, the three edge cases).
+ * [CN] 图标缺失、稍后到达、被替换，以及 item 有多个图标时角标锚定在哪里（docs/Animated-Item-Badge.md 的三条边界准则）。
+ */
+final class CYLBadgeAnchorEdgeCaseTests: XCTestCase {
+    private var window: UIWindow!
+
+    override func setUp() {
+        super.setUp()
+        window = UIWindow(frame: CGRect(x: 0, y: 0, width: 320, height: 480))
+        window.isHidden = false
+    }
+
+    override func tearDown() {
+        window.isHidden = true
+        window = nil
+        super.tearDown()
+    }
+
+    private func makeItem(title: String? = "Title", frame: CGRect = CGRect(x: 0, y: 100, width: 160, height: 44)) -> CYLAnimatedItemView {
+        let item = CYLAnimatedItemView(frame: frame)
+        item.title = title
+        window.addSubview(item)
+        item.layoutIfNeeded()
+        return item
+    }
+
+    private func icon(_ side: CGFloat = 20) -> UIImage {
+        UIGraphicsImageRenderer(size: CGSize(width: side, height: side)).image { context in
+            UIColor.black.setFill()
+            context.fill(CGRect(x: 0, y: 0, width: side, height: side))
+        }
+    }
+
+    private func spin(_ seconds: TimeInterval) {
+        RunLoop.main.run(until: Date(timeIntervalSinceNow: seconds))
+    }
+
+    /// [EN] The title's visible text, not a wider label frame. [CN] 标题的可见文字，而不是更宽的 label frame。
+    private func assertAnchorOnTitleText(_ item: CYLAnimatedItemView, _ message: String, line: UInt = #line) {
+        let label = item.titleLabel
+        let textWidth = ceil(((label.text ?? "") as NSString).size(withAttributes: [.font: label.font as Any]).width)
+        let anchor = item.badgeAnchorView
+        XCTAssertFalse(anchor.isHidden, message, line: line)
+        XCTAssertEqual(anchor.frame.width, textWidth, accuracy: 1, message, line: line)
+        XCTAssertEqual(anchor.frame.midX, label.frame.midX, accuracy: 1, message, line: line)
+        XCTAssertEqual(anchor.frame.minY, label.frame.minY, accuracy: 1, message, line: line)
+        XCTAssertEqual(anchor.frame.height, label.frame.height, accuracy: 1, message, line: line)
+    }
+
+    private func assertBadgeAtTopRight(_ item: CYLAnimatedItemView, _ message: String, line: UInt = #line) throws {
+        let anchor = item.badgeAnchorView
+        let badge = try XCTUnwrap(anchor.cyl_badge, message, line: line)
+        XCTAssertFalse(badge.isHidden, message, line: line)
+        XCTAssertGreaterThan(badge.bounds.width, 0, message, line: line)
+        XCTAssertEqual(badge.center.x, anchor.bounds.width + 2 + anchor.cyl_badgeCenterOffset.x, accuracy: 0.5, message, line: line)
+        XCTAssertEqual(badge.center.y, anchor.cyl_badgeCenterOffset.y, accuracy: 0.5, message, line: line)
+    }
+
+    func testWithNoIconTheBadgeAnchorsOnTheTitle() throws {
+        for value in ["", "3", "new"] {
+            let item = makeItem()
+            XCTAssertNil(item.imageView.image)
+            item.badgeValue = value
+            item.layoutIfNeeded()
+            spin(0.4)
+            assertAnchorOnTitleText(item, "value '\(value)'")
+            XCTAssertTrue(item.isShowingBadge, "value '\(value)'")
+            try assertBadgeAtTopRight(item, "value '\(value)'")
+        }
+    }
+
+    func testTheBadgeMovesBetweenTitleAndIconWithoutBeingShownAgain() throws {
+        let item = makeItem()
+        item.badgeValue = "3"
+        item.layoutIfNeeded()
+        spin(0.4)
+        let badge = try XCTUnwrap(item.badgeAnchorView.cyl_badge)
+        item.image = icon()
+        item.layoutIfNeeded()
+        XCTAssertEqual(item.badgeAnchorView.frame, item.imageView.frame)
+        XCTAssertTrue(item.badgeAnchorView.cyl_badge === badge)
+        try assertBadgeAtTopRight(item, "on the icon")
+        item.image = icon(32)
+        item.layoutIfNeeded()
+        XCTAssertEqual(item.badgeAnchorView.frame, item.imageView.frame, "a replaced icon of another size")
+        XCTAssertTrue(item.badgeAnchorView.cyl_badge === badge)
+        try assertBadgeAtTopRight(item, "on the replaced icon")
+        item.image = nil
+        item.layoutIfNeeded()
+        assertAnchorOnTitleText(item, "back on the title")
+        XCTAssertTrue(item.badgeAnchorView.cyl_badge === badge)
+        try assertBadgeAtTopRight(item, "back on the title")
+    }
+
+    func testRightToLeftMirrorsTheBadgeOnTheTitle() throws {
+        let item = makeItem()
+        item.semanticContentAttribute = .forceRightToLeft
+        item.badgeValue = "3"
+        item.setNeedsLayout()
+        item.layoutIfNeeded()
+        spin(0.4)
+        assertAnchorOnTitleText(item, "right to left")
+        let anchor = item.badgeAnchorView
+        XCTAssertEqual(try XCTUnwrap(anchor.cyl_badge).center.x, -2 - anchor.cyl_badgeCenterOffset.x, accuracy: 0.5)
+    }
+
+    func testWithNeitherIconNorTitleThereIsNoVisibleBadge() {
+        let item = makeItem(title: "")
+        item.badgeValue = "3"
+        item.layoutIfNeeded()
+        XCTAssertTrue(item.badgeAnchorView.isHidden)
+    }
+
+    /// [EN] An icon that is still loading: the badge is set while there is nothing to anchor on, longer than CYLBadge's retries. [CN] 图标仍在加载：在没有可锚定内容时设置角标，且等待时间超过 CYLBadge 的重试。
+    func testABadgeSetBeforeTheIconArrivesShowsOnIt() throws {
+        let item = makeItem(title: nil)
+        item.badgeValue = "3"
+        spin(1.5)
+        item.image = icon()
+        item.layoutIfNeeded()
+        spin(0.4)
+        XCTAssertEqual(item.badgeAnchorView.frame, item.imageView.frame)
+        XCTAssertTrue(item.isShowingBadge)
+        try assertBadgeAtTopRight(item, "late icon")
+    }
+
+    func testABadgeSetOnAnItemWithNoSizeShowsOnceItIsLaidOut() throws {
+        let item = makeItem(title: nil, frame: .zero)
+        item.badgeValue = "3"
+        spin(1.5)
+        item.frame = CGRect(x: 0, y: 100, width: 160, height: 44)
+        item.image = icon()
+        item.layoutIfNeeded()
+        spin(0.4)
+        XCTAssertTrue(item.isShowingBadge)
+        try assertBadgeAtTopRight(item, "late size")
+    }
+
+    /// [EN] An animation that fails to load (a download or a broken file) gives its place back to the still image; the badge stays. [CN] 动画加载失败（下载或文件损坏）后位置交还给静态图片，角标保持不变。
+    func testAFailedAnimationKeepsTheSameBadge() throws {
+        let data = NSMutableData()
+        let destination = try XCTUnwrap(CGImageDestinationCreateWithData(data, UTType.gif.identifier as CFString, 2, nil))
+        for side in [CGFloat(28), 28] {
+            CGImageDestinationAddImage(destination, try XCTUnwrap(icon(side).cgImage), nil)
+        }
+        XCTAssertTrue(CGImageDestinationFinalize(destination))
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("cyl-badge-anchor-\(UUID().uuidString).gif")
+        try (data as Data).write(to: url)
+        defer { try? FileManager.default.removeItem(at: url) }
+        let item = makeItem()
+        item.image = icon()
+        item.iconSize = CGSize(width: 28, height: 28)
+        item.animationURL = url
+        item.badgeValue = "3"
+        item.layoutIfNeeded()
+        spin(0.4)
+        let animation = try XCTUnwrap(item.animationView, "the GIF engine is part of the test build")
+        let badge = try XCTUnwrap(item.badgeAnchorView.cyl_badge)
+        XCTAssertEqual(item.badgeAnchorView.frame, animation.frame)
+        item.cylAnimationViewDidFail(animation, error: nil)
+        item.layoutIfNeeded()
+        XCTAssertNil(item.animationView)
+        XCTAssertEqual(item.badgeAnchorView.frame, item.imageView.frame)
+        XCTAssertTrue(item.badgeAnchorView.cyl_badge === badge)
+        try assertBadgeAtTopRight(item, "after the failure")
+    }
+
+    func testWithSeveralIconsTheBadgeAnchorsOnTheIconSlotAboveTheAccessory() throws {
+        let item = makeItem()
+        item.image = icon()
+        let accessory = UIImageView(image: icon(12))
+        item.accessoryView = accessory
+        item.accessoryPlacement = .topTrailing
+        item.badgeValue = "3"
+        item.layoutIfNeeded()
+        let anchor = item.badgeAnchorView
+        XCTAssertEqual(anchor.frame, item.imageView.frame)
+        XCTAssertNotEqual(anchor.frame, accessory.frame)
+        let order = item.subviews
+        XCTAssertGreaterThan(try XCTUnwrap(order.firstIndex(of: anchor)), try XCTUnwrap(order.firstIndex(of: accessory)))
+    }
+}
+
+/**
+ * [EN] The four options added on 2026-11-30 (docs/Animated-Item-Badge-CrossPlatform.md, "CYLBadge gaps reported by dependents"): minimum size,
+ *      per-edge content insets, text attributes, and the VoiceOver description. Unset, each keeps the earlier behaviour.
+ * [CN] 2026-11-30 新增的四个选项（docs/Animated-Item-Badge-CrossPlatform.md，"依赖仓库报告的 CYLBadge 缺口"）：最小尺寸、四边内边距、文字属性与
+ *      VoiceOver 描述。未设置时各自保持原有行为。
+ */
+final class CYLBadgeOptionTests: XCTestCase {
+    private func makeHost() -> UIView {
+        let host = UIView(frame: CGRect(x: 0, y: 0, width: 80, height: 40))
+        host.isAccessibilityElement = true
+        host.cyl_badgeFont = UIFont.systemFont(ofSize: 10)
+        return host
+    }
+
+    private func shownBadge(_ host: UIView, _ value: String = "12") throws -> UIView {
+        host.cyl_showBadgeValue(value, animationType: .none)
+        return try XCTUnwrap(host.cyl_badge)
+    }
+
+    private func badgeLabel(_ badge: UIView) throws -> UILabel {
+        try XCTUnwrap((badge as? UILabel) ?? (badge as? CYLTabBarBadgeView)?.badgeLabel)
+    }
+
+    // [EN] Equal insets with the same totals as the unequal ones: the same size, text in the middle. [CN] 总量相同的对称内边距：尺寸相同，文字居中。
+    private func makeSymmetricHost() -> UIView {
+        let host = makeHost()
+        host.cylBadgeContentInsets = UIEdgeInsets(top: 4, left: 8, bottom: 4, right: 8)
+        return host
+    }
+
+    // [EN] The middle of the white text pixels of a drawn label. [CN] 已绘制 label 中白色文字像素的中心。
+    private func inkCentre(of badge: UIView) throws -> CGPoint {
+        let label = try badgeLabel(badge)
+        let (background, color, corner) = (label.backgroundColor, label.textColor, label.layer.cornerRadius)
+        defer { (label.backgroundColor, label.textColor, label.layer.cornerRadius) = (background, color, corner) }
+        (label.backgroundColor, label.textColor, label.layer.cornerRadius) = (.black, .white, 0)
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        format.preferredRange = .standard
+        let image = UIGraphicsImageRenderer(size: label.bounds.size, format: format).image { label.layer.render(in: $0.cgContext) }
+        let cgImage = try XCTUnwrap(image.cgImage)
+        let (width, height) = (cgImage.width, cgImage.height)
+        var pixels = [UInt8](repeating: 0, count: width * height)
+        let context = try XCTUnwrap(CGContext(data: &pixels, width: width, height: height, bitsPerComponent: 8, bytesPerRow: width,
+                                              space: CGColorSpaceCreateDeviceGray(), bitmapInfo: CGImageAlphaInfo.none.rawValue))
+        context.draw(cgImage, in: CGRect(x: 0, y: 0, width: width, height: height))
+        let lit = pixels.indices.filter { pixels[$0] > 128 }
+        let columns = lit.map { $0 % width }, rows = lit.map { $0 / width }
+        return CGPoint(x: CGFloat(try XCTUnwrap(columns.min()) + (columns.max() ?? 0) + 1) / 2,
+                       y: CGFloat(try XCTUnwrap(rows.min()) + (rows.max() ?? 0) + 1) / 2)
+    }
+
+    private func textSize(_ text: String, _ attributes: [NSAttributedString.Key: Any]) -> CGSize {
+        let size = (text as NSString).size(withAttributes: attributes)
+        return CGSize(width: ceil(size.width), height: ceil(size.height))
+    }
+
+    func testMinimumSizeIsAFloorForATextBadgeAndLeavesADotAlone() throws {
+        let host = makeHost()
+        host.cylBadgeMinimumSize = CGSize(width: 40, height: 24)
+        let badge = try shownBadge(host, "1")
+        XCTAssertEqual(badge.frame.size, CGSize(width: 40, height: 24))
+        let dotHost = makeHost()
+        let plainDot = try shownBadge(makeHost(), "").frame.size
+        dotHost.cylBadgeMinimumSize = CGSize(width: 40, height: 24)
+        XCTAssertEqual(try shownBadge(dotHost, "").frame.size, plainDot)
+    }
+
+    func testMinimumSizeDoesNotShrinkALargerBadge() throws {
+        let plain = try shownBadge(makeHost(), "a long badge").frame.size
+        let host = makeHost()
+        host.cylBadgeMinimumSize = CGSize(width: 4, height: 4)
+        XCTAssertEqual(try shownBadge(host, "a long badge").frame.size, plain)
+    }
+
+    func testContentInsetsReplaceTheMarginOnAllFourEdges() throws {
+        let host = makeHost()
+        host.cyl_badgeMargin = 30
+        host.cylBadgeContentInsets = UIEdgeInsets(top: 3, left: 10, bottom: 5, right: 6)
+        let badge = try shownBadge(host, "a long badge")
+        let text = textSize("a long badge", [.font: UIFont.systemFont(ofSize: 10)])
+        XCTAssertEqual(badge.frame.width, text.width + 16, accuracy: 0.5)
+        XCTAssertEqual(badge.frame.height, text.height + 8, accuracy: 0.5)
+        // [EN] From iOS 27 the badge is a view with a label inside, which moves. Before, the badge is the label and shifts what it draws.
+        // [CN] iOS 27 起角标是内含 label 的视图，label 平移。之前角标本身就是 label，平移的是绘制内容。
+        badge.layoutIfNeeded()
+        if let label = (badge as? CYLTabBarBadgeView)?.badgeLabel {
+            XCTAssertEqual(label.center.x, badge.bounds.midX + 2, accuracy: 0.5)
+            XCTAssertEqual(label.center.y, badge.bounds.midY - 1, accuracy: 0.5)
+        } else {
+            let ink = try inkCentre(of: badge)
+            let plain = try inkCentre(of: try shownBadge(makeSymmetricHost(), "a long badge"))
+            XCTAssertEqual((ink.x - badge.bounds.midX) - (plain.x - (badge.bounds.width / 2)), 2, accuracy: 1)
+        }
+    }
+
+    func testTextAttributesAreAppliedAndMeasured() throws {
+        let plainWidth = try shownBadge(makeHost(), "kerned").frame.width
+        let host = makeHost()
+        host.cylBadgeTextAttributes = [.kern: 5]
+        let badge = try shownBadge(host, "kerned")
+        XCTAssertGreaterThan(badge.frame.width, plainWidth + 20)
+        let label = try badgeLabel(badge)
+        XCTAssertEqual(label.attributedText?.attribute(.kern, at: 0, effectiveRange: nil) as? Int, 5)
+        XCTAssertEqual(label.attributedText?.attribute(.font, at: 0, effectiveRange: nil) as? UIFont, UIFont.systemFont(ofSize: 10))
+        host.cylBadgeTextAttributes = nil
+        let again = try shownBadge(host, "plain")
+        let againLabel = try badgeLabel(again)
+        XCTAssertNil(againLabel.attributedText?.attribute(.kern, at: 0, effectiveRange: nil))
+    }
+
+    func testAccessibilityDescriptionReplacesOrSilencesTheDefault() throws {
+        let host = makeHost()
+        _ = try shownBadge(host, "5")
+        let usual = host.accessibilityValue
+        XCTAssertNotNil(usual)
+        host.cylBadgeAccessibilityDescription = "Five"
+        XCTAssertEqual(host.accessibilityValue, "Five")
+        host.cylBadgeAccessibilityDescription = ""
+        XCTAssertNil(host.accessibilityValue)
+        host.cylBadgeAccessibilityDescription = nil
+        XCTAssertEqual(host.accessibilityValue, usual)
+    }
+
+    func testStyleKeysSetAndResetTheNewOptions() {
+        let host = makeHost()
+        host.cylApplyBadgeAttributes([CYLBadgeAttributeKey.minimumSize: [30, 20],
+                                      CYLBadgeAttributeKey.contentInsets: [1, 2, 3, 4],
+                                      CYLBadgeAttributeKey.accessibilityDescription: "Unread"])
+        XCTAssertEqual(host.cylBadgeMinimumSize, CGSize(width: 30, height: 20))
+        XCTAssertEqual(host.cylBadgeContentInsets, UIEdgeInsets(top: 1, left: 2, bottom: 3, right: 4))
+        XCTAssertEqual(host.cylBadgeAccessibilityDescription, "Unread")
+        host.cylResetBadgeAttributes([CYLBadgeAttributeKey.minimumSize, CYLBadgeAttributeKey.contentInsets,
+                                      CYLBadgeAttributeKey.accessibilityDescription])
+        XCTAssertEqual(host.cylBadgeMinimumSize, .zero)
+        XCTAssertEqual(host.cylBadgeContentInsets, .zero)
+        XCTAssertNil(host.cylBadgeAccessibilityDescription)
+    }
+
+    // [EN] A control and an animated item hand the badge to another view; the options must reach that view, as the margin does.
+    // [CN] 控件与动效 item 把角标交给另一个视图；这些选项必须像 margin 一样到达该视图。
+    func testOptionsReachTheBadgeOfAControlAndOfAnAnimatedItem() throws {
+        let button = UIButton(frame: CGRect(x: 0, y: 0, width: 60, height: 30))
+        let item = CYLAnimatedItemView(frame: CGRect(x: 0, y: 0, width: 60, height: 48))
+        item.imageView.image = UIGraphicsImageRenderer(size: CGSize(width: 24, height: 24)).image { $0.fill(CGRect(x: 0, y: 0, width: 24, height: 24)) }
+        item.layoutIfNeeded()
+        for host in [button as UIView, item as UIView] {
+            host.cylBadgeMinimumSize = CGSize(width: 40, height: 24)
+            XCTAssertEqual(host.cylBadgeMinimumSize, CGSize(width: 40, height: 24), "\(type(of: host))")
+            host.cyl_showBadgeValue("1", animationType: .none)
+            RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.8))
+            XCTAssertEqual(try XCTUnwrap(host.cyl_badge, "\(type(of: host))").frame.size, CGSize(width: 40, height: 24), "\(type(of: host))")
+        }
+    }
+
+    /// [EN] The three objects that forward to another view: each new option reaches the view that shows the badge. [CN] 三个转发对象：每个新选项都到达实际显示角标的视图。
+    func testOptionsAreForwardedByBarButtonItemsTabBarItemsAndViewControllers() throws {
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 700))
+        let child = UIViewController()
+        child.tabBarItem = UITabBarItem(title: "One", image: UIImage(systemName: "star"), tag: 0)
+        let tabs = UITabBarController()
+        tabs.viewControllers = [child]
+        window.rootViewController = tabs
+        window.isHidden = false
+        defer { window.isHidden = true }
+        window.layoutIfNeeded()
+        RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.6))
+        let custom = UIView(frame: CGRect(x: 0, y: 0, width: 40, height: 30))
+        window.addSubview(custom)
+        let barItem = UIBarButtonItem(customView: custom)
+        let size = CGSize(width: 31, height: 19)
+        let insets = UIEdgeInsets(top: 1, left: 2, bottom: 3, right: 4)
+
+        barItem.cylBadgeMinimumSize = size
+        barItem.cylBadgeContentInsets = insets
+        barItem.cylBadgeAccessibilityDescription = "bar"
+        barItem.cylBadgeTextAttributes = [.kern: 2]
+        let barHost = try XCTUnwrap(barItem.cyl_getActualBadgeSuperView() as? UIView)
+        XCTAssertEqual(barHost.cylBadgeMinimumSize, size)
+        XCTAssertEqual(barHost.cylBadgeContentInsets, insets)
+        XCTAssertEqual(barHost.cylBadgeAccessibilityDescription, "bar")
+        XCTAssertEqual((barHost.cylBadgeTextAttributes?[.kern] as? NSNumber)?.intValue, 2)
+
+        child.tabBarItem.cylBadgeMinimumSize = size
+        child.tabBarItem.cylBadgeContentInsets = insets
+        child.tabBarItem.cylBadgeAccessibilityDescription = "tab"
+        child.tabBarItem.cylBadgeTextAttributes = [.kern: 3]
+        let tabHost = try XCTUnwrap(child.tabBarItem.cyl_getActualBadgeSuperView() as? UIView, "the tab button exists")
+        XCTAssertEqual(tabHost.cylBadgeMinimumSize, size)
+        XCTAssertEqual(tabHost.cylBadgeContentInsets, insets)
+        XCTAssertEqual(tabHost.cylBadgeAccessibilityDescription, "tab")
+        XCTAssertEqual((tabHost.cylBadgeTextAttributes?[.kern] as? NSNumber)?.intValue, 3)
+
+        child.cylBadgeMinimumSize = CGSize(width: 33, height: 21)
+        let controllerInsets = UIEdgeInsets(top: 5, left: 6, bottom: 7, right: 8)
+        child.cylBadgeContentInsets = controllerInsets
+        child.cylBadgeAccessibilityDescription = "controller"
+        child.cylBadgeTextAttributes = [.kern: 4]
+        XCTAssertEqual(tabHost.cylBadgeMinimumSize, CGSize(width: 33, height: 21))
+        XCTAssertEqual(tabHost.cylBadgeContentInsets, controllerInsets)
+        XCTAssertEqual(tabHost.cylBadgeAccessibilityDescription, "controller")
+        XCTAssertEqual((tabHost.cylBadgeTextAttributes?[.kern] as? NSNumber)?.intValue, 4)
+    }
+
+    func testStringForms() {
+        let host = makeHost()
+        host.cylApplyBadgeAttributes([CYLBadgeAttributeKey.minimumSize: "{30, 20}", CYLBadgeAttributeKey.contentInsets: "{1, 2, 3, 4}"])
+        XCTAssertEqual(host.cylBadgeMinimumSize, CGSize(width: 30, height: 20))
+        XCTAssertEqual(host.cylBadgeContentInsets, UIEdgeInsets(top: 1, left: 2, bottom: 3, right: 4))
+    }
+
+    func testMovingABadgeKeepsTheNewOptionsAndKeepsUnsetInsetsUnset() throws {
+        let from = makeHost()
+        from.cylBadgeMinimumSize = CGSize(width: 40, height: 24)
+        from.cylBadgeAccessibilityDescription = "Forty"
+        _ = try shownBadge(from, "1")
+        let to = makeHost()
+        to.cyl_badgeMargin = 12
+        from.cylMoveBadge(to: to)
+        let moved = try XCTUnwrap(to.cyl_badge)
+        XCTAssertEqual(moved.frame.size, CGSize(width: 40, height: 24))
+        XCTAssertEqual(to.accessibilityValue, "Forty")
+        let plain = makeHost()
+        plain.cyl_badgeMargin = 8
+        _ = try shownBadge(plain, "a long badge")
+        let target = makeHost()
+        let expected = try XCTUnwrap(plain.cyl_badge).frame.size
+        plain.cylMoveBadge(to: target)
+        XCTAssertEqual(try XCTUnwrap(target.cyl_badge).frame.size, expected)
     }
 }
