@@ -105,6 +105,11 @@ public final class CYLLottieSwiftTabBarItemAnimationPlayer: CYLTabBarItemAnimati
      */
     private var appliedColorKeypaths = Set<String>()
 
+    /// [EN] The two color channels: the tab's tint, and the colors of `applyColors`. Neither replaces the other.
+    /// [CN] 两个颜色通道：Tab 的着色，以及 `applyColors` 的颜色。两者互不替换。
+    private var tintLayerColor: UIColor?
+    private var customColors: [String: UIColor] = [:]
+
     private var lottieView: CYLCompatibleLOTAnimationView? {
         animationView as? CYLCompatibleLOTAnimationView
     }
@@ -197,16 +202,39 @@ public final class CYLLottieSwiftTabBarItemAnimationPlayer: CYLTabBarItemAnimati
         guard let lottieView else {
             return
         }
-        let colors = colors ?? [:]
-        for keypath in appliedColorKeypaths where colors[keypath] == nil {
-            lottieView.removeValueProvider(forKeypathString: keypath)
-        }
-        for (keypath, color) in colors {
-            lottieView.setColorValue(color, forKeypathString: keypath)
-        }
-        appliedColorKeypaths = Set(colors.keys)
+        customColors = colors ?? [:]
         // [EN] `applyColors` carries the dark colors itself. [CN] `applyColors` 自己带有深色颜色。
         darkColorsApplied = false
+        applyColorChannels(to: lottieView)
+    }
+
+    /**
+     * [EN] The tab's tint on every color, nil removes it. The colors of `applyColors` stay, and win where both name a shape.
+     * [CN] Tab 对所有颜色的着色，nil 表示移除。`applyColors` 的颜色保留，两者指向同一图形时以其为准。
+     */
+    @objc(cyl_applyAnimationTintLayerColor:)
+    public func applyTintLayer(color: UIColor?) {
+        tintLayerColor = color
+        if let lottieView {
+            applyColorChannels(to: lottieView)
+        }
+    }
+
+    /// [EN] Removes what was set, then sets the tint and, over it, the custom colors. [CN] 先移除已设置的内容，再设置着色，然后在其上设置自定义颜色。
+    private func applyColorChannels(to lottieView: CYLCompatibleLOTAnimationView) {
+        for keypath in appliedColorKeypaths {
+            lottieView.removeValueProvider(forKeypathString: keypath)
+        }
+        var applied = Set<String>()
+        if let tintLayerColor {
+            lottieView.setColorValue(tintLayerColor, forKeypathString: "**.Color")
+            applied.insert("**.Color")
+        }
+        for (keypath, color) in customColors {
+            lottieView.setColorValue(color, forKeypathString: keypath)
+            applied.insert(keypath)
+        }
+        appliedColorKeypaths = applied
         lottieView.forceDrawingUpdate()
     }
 }

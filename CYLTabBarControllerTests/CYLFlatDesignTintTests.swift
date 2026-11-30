@@ -21,6 +21,29 @@ import CYLTabBarController
  */
 final class CYLFlatDesignTintTests: XCTestCase {
 
+    /// [EN] A player with custom colors and its own tint entry, as the LottieSwift player. [CN] 与 LottieSwift 播放器相同：有自定义颜色接口与独立的着色入口。
+    private final class ColorChannelPlayer: NSObject, CYLTabBarItemAnimationPlayer {
+        var customCalls: [[String: UIColor]?] = []
+        var tintCalls: [UIColor?] = []
+        weak var animationView: UIView?
+        func play() {}
+        func showLastFrame() {}
+        func stop() {}
+        func applyColors(_ colors: [String: UIColor]?, traitCollection _: UITraitCollection) { customCalls.append(colors) }
+        @objc(cyl_applyAnimationTintLayerColor:) func applyTintLayer(_ color: UIColor?) { tintCalls.append(color) }
+    }
+
+    func testATintNeverReplacesTheCustomColorsOfAPlayerWithATintEntry() throws {
+        let view = UIView(frame: CGRect(x: 0, y: 0, width: 23, height: 23))
+        let player = ColorChannelPlayer()
+        _ = CYLTabBarItemAnimationPrepareTabTint(view, try withFragment(try oneColorGIF(), ["tint": "#FF0000"]), player,
+                                                 CYLAnimatedItemRenderingMode.automatic.rawValue)
+        XCTAssertEqual(player.tintCalls.count, 1, "the tint goes through the tint entry")
+        CYLTabBarItemAnimationResetTint(view)
+        XCTAssertEqual(player.tintCalls.last ?? .black, nil, "clearing the tint clears the tint only")
+        XCTAssertTrue(player.customCalls.isEmpty, "the custom colors are not touched: \(player.customCalls)")
+    }
+
     private var windows: [UIWindow] = []
     private var temporaryFiles: [URL] = []
 

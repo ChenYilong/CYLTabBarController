@@ -399,7 +399,7 @@ tag.restartAnimation()
 |:---|:---|:---|
 | 1：App 按 Tab 设置 / set by the app per tab | item 当前状态的 `titleTextAttributes` 前景色（含 `cylTabBarItemTitleColor` / `…SelectedTitleColor`）/ the item's `titleTextAttributes` foreground color for the state (`cylTabBarItemTitleColor` / `…SelectedTitleColor` included) | —（动画见上表）/ — (animations: table above) |
 | 2：栏 appearance（按状态）/ bar appearance (per state) | `titleTextAttributes` | `iconColor` |
-| 2b：item 普通状态颜色（仅当该状态没有任何 item 属性，与 ObjC 按钮相同）/ the item's normal-state color (only when it sets nothing for the state, as the ObjC button) | `titleTextAttributes(for: .normal)` | — |
+| 2b：item 普通状态颜色（该状态没有设置标题颜色时，只设置字体也算）/ the item's normal-state color (when the state sets no title color, also when it sets only a font) | `titleTextAttributes(for: .normal)` | — |
 | 3：栏颜色（共用，也是库默认值）/ bar colours (shared; also the library default) | 选中：`tintColor`（默认 `systemBlue`）；其他：`systemGray` / selected: `tintColor` (`systemBlue` by default); otherwise `systemGray` | 同左 / same |
 
 | 中文 | English |

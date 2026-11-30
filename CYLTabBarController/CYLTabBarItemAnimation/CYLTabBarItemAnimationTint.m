@@ -263,6 +263,13 @@ static void CYLTabBarItemAnimationApplyTint(UIView *view, UIColor *color) {
         && (![view conformsToProtocol:NSProtocolFromString(@"CYLTabBarItemAnimationPlayableView")]
             || [view respondsToSelector:NSSelectorFromString(@"cyl_applyAnimationViewColors:")]);
     if (takesColors) {
+        // [EN] A player with its own tint entry keeps the app's custom colors (`-applyColors:` replaces them all). By selector: that player is in
+        //      another module. [CN] 有独立着色入口的播放器会保留 App 的自定义颜色（`-applyColors:` 会整体替换）。按 selector 调用：该播放器在另一个模块。
+        SEL tintLayer = NSSelectorFromString(@"cyl_applyAnimationTintLayerColor:");
+        if ([(NSObject *)player respondsToSelector:tintLayer]) {
+            ((void (*)(id, SEL, UIColor *))[(NSObject *)player methodForSelector:tintLayer])(player, tintLayer, resolved);
+            return;
+        }
         [player applyColors:(resolved ? @{ @"**.Color" : resolved } : nil) traitCollection:view.traitCollection];
         return;
     }
