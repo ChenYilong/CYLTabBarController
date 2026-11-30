@@ -143,10 +143,12 @@
 }
 
 - (void)refreshTabBar:(id)sender {
+    [[NSUserDefaults standardUserDefaults] setBool:NO forKey:@"CYLDemoFlatStyle"];
     [self createNewTabBardynamically];
 }
 
 - (void)flatDesignTabBar:(id)sender {
+    [[NSUserDefaults standardUserDefaults] setBool:YES forKey:@"CYLDemoFlatStyle"];
     CYLMainRootViewController *rootController = [CYLMainRootViewController currentRootViewController];
     [rootController createFlatDesignTabBar];
 }

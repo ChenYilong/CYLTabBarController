@@ -143,7 +143,7 @@ Every example page that shows tab icon animations, on every platform, offers "Pl
 
 ## Liquid Glass first, a flat switch, over a moving day / night gradient (added 2026-11-30)
 
-Every example shows its tag lists and its CYLTabBarController tab bar in the Liquid Glass style first, with one tap switch (kept) that changes both to flat. Every page behind the bar (never the bar itself) has a gradient that moves in a wave and stands still under Reduce Motion. The owner's iTerm2 colors `#00033F` and `#00FFBC` are mixed into a light base in light mode (`#A6FFE8` → `#B8B8C9`) and into a dark base in dark mode (`#00033F` → `#005B6B`), and it switches by itself. Full rule with the mixing and the launch argument: `docs/instructions/examples.md`.
+Every example shows its tag lists and its CYLTabBarController tab bar in the Liquid Glass style first, with a tap control (the choice is kept) that changes both to flat. Every page behind the bar (never the bar itself) has a gradient that moves in a wave and stands still under Reduce Motion. The owner's iTerm2 colors `#00033F` and `#00FFBC` are mixed into a light base in light mode (`#A6FFE8` → `#B8B8C9`) and into a dark base in dark mode (`#00033F` → `#005B6B`), and it switches by itself. Full rule with the mixing and the launch argument: `docs/instructions/examples.md`.
 
 ## Demo lists with sections: use a ClassifyMenu tag list
 
