@@ -396,14 +396,28 @@ open class CYLPlusButton(context: Context) : FrameLayout(context), CYLBadgeHosti
         // [EN] Badges sit on the icon's top-right corner plus `cylBadgeCenterOffset`, as on the tab buttons. [CN] 角标位于图标右上角并加上 `cylBadgeCenterOffset`，与 Tab 按钮相同。
         val density = resources.displayMetrics.density
         val state = cylBadgeState
+        // [EN] The one badge rule: a title and no icon takes the badge on the title's top right corner. [CN] 单一角标规则：只有标题、没有图标时角标位于标题右上角。
+        val onTitle = titleHeight > 0 && showsOnlyItsTitle()
+        val anchorRight = if (onTitle) titleLabel.left + (titleLabel.width + titleTextWidth()) / 2f else imageView.right.toFloat()
+        val anchorTop = if (onTitle) titleLabel.top else imageView.top
         for (index in 0 until childCount) {
             val badge = getChildAt(index) as? CYLBadgeView ?: continue
             if (badge.measuredWidth == 0) badge.measure(MeasureSpec.UNSPECIFIED, MeasureSpec.UNSPECIFIED)
-            val badgeLeft = (imageView.right - badge.measuredWidth / 2 + state.centerOffset.horizontal * density).toInt()
-            val badgeTop = (imageView.top - badge.measuredHeight / 2 + state.centerOffset.vertical * density).toInt()
+            val badgeLeft = (anchorRight - badge.measuredWidth / 2 + state.centerOffset.horizontal * density).toInt()
+            val badgeTop = (anchorTop - badge.measuredHeight / 2 + state.centerOffset.vertical * density).toInt()
             badge.layout(badgeLeft, badgeTop, badgeLeft + badge.measuredWidth, badgeTop + badge.measuredHeight)
         }
     }
+
+    /**
+     * [EN] Nothing stands for an icon: no image, animation or background, and no view a subclass added. Anything else keeps the badge where the icon is.
+     * [CN] 没有任何东西充当图标：没有图片、动画或背景图，子类也没有添加视图。其他情况角标保持在图标位置。
+     */
+    private fun showsOnlyItsTitle(): Boolean =
+        imageView.drawable == null && background == null && cyl_tabBarItemAnimationView == null && titleLabel.text.isNotEmpty() &&
+            (0 until childCount).map { getChildAt(it) }.all { it === imageView || it === titleLabel || it === selectedContent || it is CYLBadgeView }
+
+    private fun titleTextWidth(): Float = minOf(titleLabel.paint.measureText(titleLabel.text.toString()), titleLabel.width.toFloat())
 
     companion object {
         const val INDEX_NOT_SET = -1
