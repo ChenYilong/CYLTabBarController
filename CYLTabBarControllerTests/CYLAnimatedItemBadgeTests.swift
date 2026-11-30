@@ -670,13 +670,14 @@ final class CYLBadgeOptionTests: XCTestCase {
         XCTAssertEqual((tabHost.cylBadgeTextAttributes?[.kern] as? NSNumber)?.intValue, 3)
 
         child.cylBadgeMinimumSize = CGSize(width: 33, height: 21)
-        child.cylBadgeContentInsets = .zero
+        let controllerInsets = UIEdgeInsets(top: 5, left: 6, bottom: 7, right: 8)
+        child.cylBadgeContentInsets = controllerInsets
         child.cylBadgeAccessibilityDescription = "controller"
-        child.cylBadgeTextAttributes = nil
-        XCTAssertEqual(child.cylBadgeMinimumSize, CGSize(width: 33, height: 21))
-        XCTAssertEqual(child.cylBadgeContentInsets, .zero)
-        XCTAssertEqual(child.cylBadgeAccessibilityDescription, "controller")
-        XCTAssertNil(child.cylBadgeTextAttributes)
+        child.cylBadgeTextAttributes = [.kern: 4]
+        XCTAssertEqual(tabHost.cylBadgeMinimumSize, CGSize(width: 33, height: 21))
+        XCTAssertEqual(tabHost.cylBadgeContentInsets, controllerInsets)
+        XCTAssertEqual(tabHost.cylBadgeAccessibilityDescription, "controller")
+        XCTAssertEqual((tabHost.cylBadgeTextAttributes?[.kern] as? NSNumber)?.intValue, 4)
     }
 
     func testStringForms() {
