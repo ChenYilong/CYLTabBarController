@@ -57,3 +57,7 @@ React Native 与 Flutter 主示例的启动页（第二个 Windows 会话拍摄�
 Android API 37 emulator (1080x2400, headless), Windows 11, CYLTabBarController e4647950, 2026-11-30. Purpose: React Native and Flutter Android launch screens
 
 ![Launch screens of the React Native and Flutter Android examples](../assets/launch-screen-android-rn-flutter.png)
+
+Android API 37 emulator (1080x2400, headless), Windows 11, CYLTabBarController b1836328, 2026-11-30. Purpose: launch screens of the PAG and Rive examples (React Native, Flutter)
+
+![Launch screens of the React Native and Flutter PAG and Rive examples on Android](../assets/launch-screen-android-rn-flutter-pag-rive.png)
