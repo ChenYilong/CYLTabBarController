@@ -11,6 +11,7 @@
 package com.cyl.tabbar
 
 import com.cyl.animateditem.CYLOffset
+import com.cyl.animateditem.CYLSize
 import android.graphics.Color
 import android.view.View
 
@@ -36,6 +37,12 @@ object CYLBadgeAttributeKey {
     const val BORDER_WIDTH = "borderWidth"
     const val MAXIMUM_NUMBER = "maximumNumber"
     const val RESPECTS_REDUCE_MOTION = "respectsReduceMotion"
+    /** A text badge's smallest size in dp: `[width, height]` or `{w, h}`. */
+    const val MINIMUM_SIZE = "minimumSize"
+    /** The space around the text in dp: `[top, left, bottom, right]` or `{t, l, b, r}`. */
+    const val CONTENT_INSETS = "contentInsets"
+    /** What TalkBack says for the badge; "": nothing. */
+    const val ACCESSIBILITY_DESCRIPTION = "accessibilityDescription"
 
     /**
      * [EN] The animation named in [attributes] (a name in any letter case, or 0...9); [CYLEnums.CYLBadgeAnimationType.None] for anything else.
@@ -69,6 +76,21 @@ object CYLBadgeAttributeKey {
             else -> null
         }
     }
+
+    /** [EN] Exactly [count] numbers: a list, a JSON array (React Native) or `{a, b, ...}`; else null. [CN] 恰好 [count] 个数字：列表、JSON 数组（React Native）或 `{a, b, ...}`；否则 null。 */
+    private fun numbers(value: Any?, count: Int): List<Float>? {
+        val items: List<Any?> = when (value) {
+            is List<*> -> value
+            is org.json.JSONArray -> (0 until value.length()).map { value.opt(it) }
+            is String -> value.trim().takeIf { it.startsWith("{") && it.endsWith("}") }?.drop(1)?.dropLast(1)?.split(",")?.map { it.trim().toFloatOrNull() }.orEmpty()
+            else -> emptyList()
+        }
+        return items.mapNotNull { (it as? Number)?.toFloat() }.takeIf { items.size == count && it.size == count }
+    }
+
+    internal fun size(value: Any?): CYLSize? = value as? CYLSize ?: numbers(value, 2)?.let { CYLSize(it[0], it[1]) }
+
+    internal fun insets(value: Any?): CYLEdgeInsets? = value as? CYLEdgeInsets ?: numbers(value, 4)?.let { CYLEdgeInsets(it[0], it[1], it[2], it[3]) }
 
     internal fun number(value: Any?): Double? = when (value) {
         is Number -> value.toDouble()
@@ -108,4 +130,7 @@ fun View.cylApplyBadgeAttributes(attributes: Map<String, Any?>) {
     (attributes[CYLBadgeAttributeKey.RESPECTS_REDUCE_MOTION] as? Boolean)?.let { cylBadgeRespectsReduceMotion = it }
     CYLBadgeAttributeKey.color(attributes[CYLBadgeAttributeKey.BORDER_COLOR])?.let { cylBadgeBorderColor = it }
     CYLBadgeAttributeKey.number(attributes[CYLBadgeAttributeKey.BORDER_WIDTH])?.let { cylBadgeBorderWidth = it.toFloat() }
+    CYLBadgeAttributeKey.size(attributes[CYLBadgeAttributeKey.MINIMUM_SIZE])?.let { cylBadgeMinimumSize = it }
+    CYLBadgeAttributeKey.insets(attributes[CYLBadgeAttributeKey.CONTENT_INSETS])?.let { cylBadgeContentInsets = it }
+    (attributes[CYLBadgeAttributeKey.ACCESSIBILITY_DESCRIPTION] as? String)?.let { cylBadgeAccessibilityDescription = it }
 }

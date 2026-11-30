@@ -4,6 +4,7 @@
 package com.cyl.tabbar
 
 import com.cyl.animateditem.CYLOffset
+import com.cyl.animateditem.CYLSize
 import android.animation.ObjectAnimator
 import com.chenyilong.cyldeallocblockexecutor.LifecycleRegistry
 import android.animation.PropertyValuesHolder
@@ -13,6 +14,8 @@ import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.RectF
 import android.graphics.Typeface
+import android.text.TextPaint
+import android.text.style.CharacterStyle
 import android.view.View
 import android.view.ViewGroup
 import android.view.animation.OvershootInterpolator
@@ -90,6 +93,15 @@ class CYLBadgeView(context: Context) : View(context), CYLBadgeTextDisplaying {
         set(value) { field = value; requestLayout(); invalidate() }
     var badgeMargin: Float = 8f
         set(value) { field = value; requestLayout(); invalidate() }
+    /** [EN] A text badge's smallest size (dp); a dot ignores it. [CN] 文字角标的最小尺寸（dp）；红点忽略。 */
+    var badgeMinimumSize: CYLSize = CYLSize.zero
+        set(value) { field = value; requestLayout(); invalidate() }
+    /** [EN] The space around the text (dp); once set it replaces `badgeMargin`, and unequal sides move the text. null: unset. [CN] 文字四周的内边距（dp）；一旦设置即取代 `badgeMargin`，两侧不等时文字偏移。null：未设置。 */
+    var badgeContentInsets: CYLEdgeInsets? = null
+        set(value) { field = value; requestLayout(); invalidate() }
+    /** [EN] Spans laid over the font and text color, for drawing and sizing. [CN] 叠加在字体与文字颜色之上的 span，用于绘制与量尺寸。 */
+    var badgeTextAttributes: List<CharacterStyle>? = null
+        set(value) { field = value; requestLayout(); invalidate() }
     private var refreshing = false
 
     /**
@@ -105,7 +117,21 @@ class CYLBadgeView(context: Context) : View(context), CYLBadgeTextDisplaying {
         try { host.cylRefreshBadge() } finally { refreshing = false }
     }
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
-    private val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { textAlign = Paint.Align.CENTER }
+    private val textPaint = TextPaint()
+
+    // [EN] The reused paint takes the complete style each time, so nothing stays from removed text attributes. [CN] 复用的画笔每次写入完整样式，取消的文字属性不会残留。
+    private fun styledTextPaint(): TextPaint = textPaint.apply {
+        reset()
+        isAntiAlias = true
+        textAlign = Paint.Align.CENTER
+        textSize = android.util.TypedValue.applyDimension(android.util.TypedValue.COMPLEX_UNIT_SP, badgeFont.size, resources.displayMetrics)
+        typeface = badgeFont.typeface ?: if (badgeFont.bold) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
+        color = badgeTextColor
+        badgeTextAttributes?.forEach { it.updateDrawState(this) }
+    }
+
+    // [EN] A negative or non-finite length counts as 0. [CN] 负数或非有限长度按 0 处理。
+    private fun px(dp: Float): Float = if (dp.isFinite()) maxOf(0f, dp) * density else 0f
     private val density get() = resources.displayMetrics.density
 
     /**
@@ -119,14 +145,17 @@ class CYLBadgeView(context: Context) : View(context), CYLBadgeTextDisplaying {
             setMeasuredDimension(size, size)
             return
         }
-        textPaint.textSize = android.util.TypedValue.applyDimension(android.util.TypedValue.COMPLEX_UNIT_SP, badgeFont.size, resources.displayMetrics)
-        textPaint.typeface = badgeFont.typeface ?: if (badgeFont.bold) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
+        val paint = styledTextPaint()
         // [EN] As iOS (`-cyl_adjustLabelWidth:` and `-cyl_addMargin`): the text's size plus `badgeMargin` once in each
         //      direction, never narrower than tall. [CN] 与 iOS 相同（`-cyl_adjustLabelWidth:` 与 `-cyl_addMargin`）：文字尺寸在两个方向各加一次
         //      `badgeMargin`，宽度不小于高度。
-        val height = (kotlin.math.ceil(textPaint.fontSpacing) + badgeMargin * density).toInt()
-        val width = maxOf(height, (kotlin.math.ceil(textPaint.measureText(text)) + badgeMargin * density).toInt())
-        setMeasuredDimension(width, height)
+        //      Content insets, once set, take the margin's place; the minimum size is a floor. [CN] 一旦设置内边距即取代边距；最小尺寸为下限。
+        val insets = badgeContentInsets
+        val horizontalSpace = if (insets == null) badgeMargin * density else px(insets.left) + px(insets.right)
+        val verticalSpace = if (insets == null) badgeMargin * density else px(insets.top) + px(insets.bottom)
+        val height = maxOf((kotlin.math.ceil(paint.fontSpacing) + verticalSpace).toInt(), px(badgeMinimumSize.height).toInt())
+        val textWidth = (kotlin.math.ceil(paint.measureText(text)) + horizontalSpace).toInt()
+        setMeasuredDimension(maxOf(height, textWidth, px(badgeMinimumSize.width).toInt()), height)
     }
 
     private val rect = RectF()
@@ -146,17 +175,27 @@ class CYLBadgeView(context: Context) : View(context), CYLBadgeTextDisplaying {
             canvas.drawRoundRect(rect, radius, radius, paint)
         }
         if (!isDot) {
-            textPaint.color = badgeTextColor
-            val y = height / 2f - (textPaint.descent() + textPaint.ascent()) / 2
-            val horizontal = textGravity and android.view.Gravity.HORIZONTAL_GRAVITY_MASK
-            val inset = badgeMargin * density / 2 + textPaint.measureText(text ?: "") / 2
-            val x = when (horizontal) {
-                android.view.Gravity.START, android.view.Gravity.LEFT -> inset
-                android.view.Gravity.END, android.view.Gravity.RIGHT -> width - inset
-                else -> width / 2f
-            }
+            val (x, y) = textOrigin()
             canvas.drawText(text ?: "", x, y, textPaint)
         }
+    }
+
+    /** [EN] The text's centre x and baseline y in px; it also styles the paint. [CN] 文字中心的 x 与基线 y（px）；同时设置画笔样式。 */
+    internal fun textOrigin(): Pair<Float, Float> {
+        val paint = styledTextPaint()
+        val insets = badgeContentInsets
+        val left = if (insets == null) badgeMargin * density / 2 else px(insets.left)
+        val right = if (insets == null) badgeMargin * density / 2 else px(insets.right)
+        val top = if (insets == null) 0f else px(insets.top)
+        val bottom = if (insets == null) 0f else px(insets.bottom)
+        val half = paint.measureText(text ?: "") / 2
+        val x = when (textGravity and android.view.Gravity.HORIZONTAL_GRAVITY_MASK) {
+            android.view.Gravity.START, android.view.Gravity.LEFT -> left + half
+            android.view.Gravity.END, android.view.Gravity.RIGHT -> width - right - half
+            else -> width / 2f + if (insets == null) 0f else (left - right) / 2
+        }
+        val y = height / 2f - (paint.descent() + paint.ascent()) / 2 + (top - bottom) / 2 + paint.baselineShift
+        return x to y
     }
 
     private var running: android.animation.Animator? = null
@@ -268,6 +307,10 @@ class CYLBadgeState internal constructor() {
     internal var explicitTextColor: Int? = null
     internal var explicitBorderColor: Int? = null
     internal var explicitBorderWidth: Float? = null
+    internal var minimumSize: CYLSize = CYLSize.zero
+    internal var contentInsets: CYLEdgeInsets? = null
+    internal var textAttributes: List<CharacterStyle>? = null
+    internal var accessibilityDescription: String? = null
     var maximumBadgeNumber: Int get() = explicitMaximumBadgeNumber ?: global.maximumBadgeNumber; set(value) { explicitMaximumBadgeNumber = value }
     var centerOffset: CYLOffset get() = explicitCenterOffset ?: global.centerOffset; set(value) { explicitCenterOffset = value }
     var margin: Float get() = explicitMargin ?: global.margin; set(value) { explicitMargin = value }
@@ -362,7 +405,10 @@ fun View.cylShowBadgeValue(value: String, animationType: CYLEnums.CYLBadgeAnimat
     badge.badgeCornerRadius = state.cornerRadius
     badge.badgeFont = state.font
     badge.badgeMargin = state.margin
-    badge.contentDescription = CYLBadgeAccessibilityDescription(context, value)
+    badge.badgeMinimumSize = state.minimumSize
+    badge.badgeContentInsets = state.contentInsets
+    badge.badgeTextAttributes = state.textAttributes
+    cylUpdateBadgeAccessibility(badge, value)
     badge.visibility = if (state.paused) View.INVISIBLE else View.VISIBLE
     cylRefreshBadge()
     val reduceMotion = state.respectsReduceMotion && android.provider.Settings.Global.getFloat(context.contentResolver, android.provider.Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f
@@ -375,6 +421,13 @@ fun View.cylShowBadgeValue(value: String, animationType: CYLEnums.CYLBadgeAnimat
             v.cylPostBadgeEvent(BadgeEvents.didBecomeReady)
         }
     })
+}
+
+// [EN] The app's own wording replaces the built-in one; "" writes nothing and takes the badge out of TalkBack. [CN] App 自定义描述取代内置描述；"" 不写任何内容，角标不参与朗读。
+private fun View.cylUpdateBadgeAccessibility(badge: CYLBadgeView, value: String?) {
+    val custom = cylBadgeState.accessibilityDescription
+    badge.contentDescription = if (custom == null) CYLBadgeAccessibilityDescription(context, value) else custom.ifEmpty { null }
+    badge.importantForAccessibility = if (custom == "") View.IMPORTANT_FOR_ACCESSIBILITY_NO else View.IMPORTANT_FOR_ACCESSIBILITY_AUTO
 }
 
 /**
@@ -570,7 +623,52 @@ fun View.cylResetBadgeAppearance() {
     state.value?.let { cylShowBadgeValue(it, CYLEnums.CYLBadgeAnimationType.None) }
 }
 
+/**
+ * [EN] `-cylResetBadgeAttributes:`: the named style keys ([CYLBadgeAttributeKey]) go back to their defaults on this view. Applied at the next show,
+ *      the description at once. [CN] 让指定的样式键在本视图上恢复默认值。下次显示时生效，描述立即生效。
+ */
+fun View.cylResetBadgeAttributes(names: Collection<String>) {
+    val state = cylBadgeState
+    for (name in names) {
+        when (name) {
+            CYLBadgeAttributeKey.COLOR -> state.explicitBackgroundColor = null
+            CYLBadgeAttributeKey.TEXT_COLOR -> state.explicitTextColor = null
+            CYLBadgeAttributeKey.FONT -> state.explicitFont = null
+            CYLBadgeAttributeKey.RADIUS -> state.explicitRadius = null
+            CYLBadgeAttributeKey.CENTER_OFFSET -> state.explicitCenterOffset = null
+            CYLBadgeAttributeKey.MAXIMUM_NUMBER -> state.explicitMaximumBadgeNumber = null
+            CYLBadgeAttributeKey.BORDER_COLOR -> state.explicitBorderColor = null
+            CYLBadgeAttributeKey.BORDER_WIDTH -> state.explicitBorderWidth = null
+            CYLBadgeAttributeKey.RESPECTS_REDUCE_MOTION -> state.respectsReduceMotion = true
+            CYLBadgeAttributeKey.MINIMUM_SIZE -> state.minimumSize = CYLSize.zero
+            CYLBadgeAttributeKey.CONTENT_INSETS -> state.contentInsets = null
+            CYLBadgeAttributeKey.ACCESSIBILITY_DESCRIPTION -> cylBadgeAccessibilityDescription = null
+        }
+    }
+}
+
 // MARK: - CYLBadgeProtocol properties 属性
+
+/** [EN] A text badge's smallest size (dp); zero: no limit. A dot ignores it. Applied at the next show. [CN] 文字角标的最小尺寸（dp）；零表示不限。红点忽略。下次显示时生效。 */
+var View.cylBadgeMinimumSize: CYLSize
+    get() = cylBadgeState.minimumSize
+    set(value) { cylBadgeState.minimumSize = value }
+/** [EN] The space around a text badge's text (dp); once set, even to zero, it replaces `cylBadgeMargin`. null: unset. Applied at the next show. [CN] 文字角标的内边距（dp）；一旦设置（即使为零）即取代 `cylBadgeMargin`。null：未设置。下次显示时生效。 */
+var View.cylBadgeContentInsets: CYLEdgeInsets?
+    get() = cylBadgeState.contentInsets
+    set(value) { cylBadgeState.contentInsets = value }
+/** [EN] Android's text attributes: spans laid over the font and text color (they win), used for drawing and sizing. No style key. Applied at the next show. [CN] Android 的文字属性：叠加在字体与文字颜色之上的 span（以它为准），用于绘制与量尺寸。没有样式键。下次显示时生效。 */
+var View.cylBadgeTextAttributes: List<CharacterStyle>?
+    get() = cylBadgeState.textAttributes
+    set(value) { cylBadgeState.textAttributes = value }
+/** [EN] What TalkBack says for the badge; "": nothing; null: the built-in wording. Applied at once. [CN] TalkBack 对角标的朗读内容；""：不朗读；null：内置描述。立即生效。 */
+var View.cylBadgeAccessibilityDescription: String?
+    get() = cylBadgeState.accessibilityDescription
+    set(value) {
+        val state = cylBadgeState
+        state.accessibilityDescription = value
+        state.badge?.let { cylUpdateBadgeAccessibility(it, state.value) }
+    }
 
 var View.cylBadgeBackgroundColor: Int
     get() = cylBadgeState.backgroundColor

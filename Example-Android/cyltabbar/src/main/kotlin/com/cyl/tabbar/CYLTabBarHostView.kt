@@ -700,6 +700,8 @@ open class CYLTabBarHostView @JvmOverloads constructor(context: Context, attrs: 
      */
     private var shownPlusButtonBadge: Pair<CYLPlusButton, Map<String, Any?>>? = null
 
+    private val appliedBadgeKeys = java.util.WeakHashMap<View, Set<String>>()
+
     /**
      * [EN] The plus button joins the tab bar during a layout, possibly after the tab buttons: applied then too, and only when
      *      the button or the value changed, so an animated badge is not restarted by every layout.
@@ -722,6 +724,10 @@ open class CYLTabBarHostView @JvmOverloads constructor(context: Context, attrs: 
     private fun showBadge(target: View, style: Map<String, Any?>, fallback: CYLEnums.CYLBadgeAnimationType) {
         val text = when (val value = style[BADGE_VALUE]) { is String -> value; is Number -> value.toString(); else -> "" }
         // [EN] The one parser of `:cylbadge` (S7): colors, radius, offset, font, border and the rest. [CN] `:cylbadge` 唯一的解析函数（S7）：颜色、半径、偏移、字体、边框等。
+        // [EN] A key this view applied before and the new style lacks goes back to its default. [CN] 本视图之前应用过、新样式中没有的键恢复默认值。
+        val removed = appliedBadgeKeys[target].orEmpty() - style.filterValues { it != null }.keys
+        if (removed.isNotEmpty()) target.cylResetBadgeAttributes(removed)
+        appliedBadgeKeys[target] = style.filterValues { it != null }.keys.toSet()
         target.cylApplyBadgeAttributes(style)
         val animation = if (style[BADGE_ANIMATION] != null) CYLBadgeAttributeKey.animationType(style) else fallback
         when (text) {
