@@ -9,6 +9,7 @@ import cylAnimatedItemColorResolverTest from './CYLAnimatedItemColorResolver.tes
 import cylIconRenderingModeTest from './CYLIconRenderingMode.test';
 import cylAnimatedItemFlatContrastTest from './CYLAnimatedItemFlatContrast.test';
 import cylAnimatedItemBadgeAnchorTest from './CYLAnimatedItemBadgeAnchor.test';
+import cylPlusButtonTitleBadgeAnchorTest from './CYLPlusButtonTitleBadgeAnchor.test';
 
 export default function testsuite() {
   cylAnimatedItemFallbackTest();
@@ -22,4 +23,5 @@ export default function testsuite() {
   cylIconRenderingModeTest();
   cylAnimatedItemFlatContrastTest();
   cylAnimatedItemBadgeAnchorTest();
+  cylPlusButtonTitleBadgeAnchorTest();
 }

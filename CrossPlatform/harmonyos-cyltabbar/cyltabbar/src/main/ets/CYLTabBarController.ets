@@ -1884,6 +1884,10 @@ export struct CYLTabBarController {
           ? (this.tabBarItemsAttributes[index].selectedTitle ?? this.tabBarItemsAttributes[index].title)
           : this.tabBarItemsAttributes[index].title)
           .fontSize(10)
+          // [EN] One line as on iOS: a title longer than its slot ends with an ellipsis; wrapped, it reached past the bar.
+          // [CN] 与 iOS 相同为单行：超出槽位的标题以省略号结尾；换行时会超出 TabBar。
+          .maxLines(1)
+          .textOverflow({ overflow: TextOverflow.Ellipsis })
           .margin({ top: 3 })
           // [EN] Liquid Glass minimized: the title fades out with the morph. [CN] 液态玻璃缩小时标题随形变淡出。
           .opacity(this.cylGlassMinimized() ? 0 : (this.tapTitleOpacity[index] ?? 1))
@@ -1980,6 +1984,24 @@ export struct CYLTabBarController {
     return this.plusButton?.title !== undefined && this.plusButton?.alignsTitle !== false;
   }
 
+  /** [EN] The plus button has a title and shows neither an image nor a background image. [CN] 加号按钮有标题，且没有显示图片或背景图。 */
+  private cylPlusBadgeIsOnTitle(): boolean {
+    const image = this.plusPressed || this.selectedIndex === CYLPlusButtonPageIndex
+      ? (this.plusButton?.selectedImage ?? this.plusButton?.image) : this.plusButton?.image;
+    return this.plusButton?.title !== undefined && image === undefined && this.plusButton?.backgroundImage === undefined;
+  }
+
+  @Builder
+  cylPlusTitle() {
+    Text(this.plusButton?.title ?? '')
+      .fontSize(10)
+      .fontColor(this.selectedIndex === CYLPlusButtonPageIndex
+        ? (this.plusButtonTitleSelectedColor ?? this.tintColor) : this.unselectedColor)
+      .maxLines(1)
+      .textOverflow({ overflow: TextOverflow.Ellipsis })
+      .textAlign(TextAlign.Center)
+  }
+
   @Builder
   cylPlus() {
     Column() {
@@ -2002,7 +2024,9 @@ export struct CYLTabBarController {
             .width(this.plusButton?.imageSize ?? 54)
             .height(this.plusButton?.imageSize ?? 54)
             .objectFit(ImageFit.Contain)
-          CYLBadgeView({ badge: this.plusButtonBadge, anchorWidth: this.plusButton?.imageSize ?? 54 })
+          if (!this.cylPlusBadgeIsOnTitle()) {
+            CYLBadgeView({ badge: this.plusButtonBadge, anchorWidth: this.plusButton?.imageSize ?? 54 })
+          }
         }
         .width(this.plusButton?.imageSize ?? 54)
         .height(this.plusButton?.imageSize ?? 54)
@@ -2015,13 +2039,33 @@ export struct CYLTabBarController {
       .offset({ y: this.cylPlusAlignsTitle() ? 0 : (this.plusButton?.centerYOffset ?? 0) })
 
       if (this.plusButton?.title !== undefined) {
-        Text(this.plusButton.title)
-          .fontSize(10)
-          .fontColor(this.selectedIndex === CYLPlusButtonPageIndex
-            ? (this.plusButtonTitleSelectedColor ?? this.tintColor) : this.unselectedColor)
+        if (this.cylPlusBadgeIsOnTitle()) {
+          // [EN] The one badge rule: no icon, so the badge sits on the title's top trailing corner, through a 1 vp anchor there (as
+          //      CYLAnimatedItemView). The title takes the width of its text, centred in the slot.
+          // [CN] 单一角标规则：没有图标，角标通过位于标题尾部上角的 1 vp 锚点显示在该角上（与 CYLAnimatedItemView 相同）。标题取文字宽度，在槽位中居中。
+          Row() {
+            Stack() {
+              this.cylPlusTitle()
+              Stack() {
+                CYLBadgeView({ badge: this.plusButtonBadge, anchorWidth: 1, mirrorsInRightToLeft: true })
+              }
+              .width(1)
+              .height(1)
+            }
+            .alignContent(Alignment.TopEnd)
+          }
+          .justifyContent(FlexAlign.Center)
           .position(this.plusButton?.alignsTitle === false ? undefined : { x: 0, y: this.cylGlassContentDy() + this.tabBarHeight - 17 })
           .width('100%')
-          .textAlign(TextAlign.Center)
+          .zIndex(1)
+        } else {
+          Row() {
+            this.cylPlusTitle()
+          }
+          .justifyContent(FlexAlign.Center)
+          .position(this.plusButton?.alignsTitle === false ? undefined : { x: 0, y: this.cylGlassContentDy() + this.tabBarHeight - 17 })
+          .width('100%')
+        }
       }
     }
     .layoutWeight(1)

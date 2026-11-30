@@ -1,4 +1,11 @@
-import { CYLAnimatedItemAnimationContext, CYLAnimatedItemEngines, CYLAnimatedItemView } from 'cyltabbar';
+import { CYLAnimatedItemAnimationContext, CYLAnimatedItemEngines, CYLAnimatedItemView, CYLBadge, CYLTabBarController,
+  CYLTabBarItemAttributes } from 'cyltabbar';
+
+/** [EN] Two tabs of CYLPlusButtonTitleBadgeAnchor.test; the second title is longer than its slot. [CN] 该测试的两个 Tab；第二个标题超出槽位宽度。 */
+const CYL_TEST_PLUS_TABS: CYLTabBarItemAttributes[] = [
+  { title: 'Home', image: $r('app.media.startIcon'), identifier: 'cylTestHome' },
+  { title: '收藏夹与历史浏览记录', image: $r('app.media.startIcon'), identifier: 'cylTestLong' },
+];
 
 /**
  * [EN] One item of the system tab bar whose height CYLTabBarHeight.test measures (it fills the bar's height).
@@ -25,7 +32,11 @@ function cylSystemTabBarItem(index: number) {
 @Entry
 @Component
 struct Index {
+  @State selectedIndex: number = 0;
+  private plusBadge: CYLBadge = new CYLBadge();
+
   aboutToAppear(): void {
+    this.plusBadge.showBadgeValue('7');
     CYLAnimatedItemEngines.register('Rive');
     CYLAnimatedItemEngines.register('Lottie');
     // [EN] The x86_64 debug engine kit marker is a rawfile of the app module (entry), not of this test module.
@@ -78,6 +89,18 @@ struct Index {
       }
       .padding(16)
       .id('cyl-test-title-badge-box')
+      // [EN] A narrow tab bar with a title-only plus button, for CYLPlusButtonTitleBadgeAnchor.test. [CN] 窄 TabBar 与只有标题的加号按钮。
+      Column() {
+        CYLTabBarController({
+          tabBarItemsAttributes: CYL_TEST_PLUS_TABS,
+          plusButton: { title: 'Publish', identifier: 'cylTestPlus' },
+          plusButtonBadge: this.plusBadge,
+          selectedIndex: $selectedIndex,
+        })
+      }
+      .width(200)
+      .height(96)
+      .id('cyl-test-plus-bar')
       // [EN] A system tab bar (ArkUI Tabs, bottom bar, default barHeight) for the default height test.
       // [CN] 系统 TabBar（ArkUI Tabs，底部 TabBar，默认 barHeight），用于默认高度测试。
       Tabs({ barPosition: BarPosition.End }) {
