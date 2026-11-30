@@ -542,6 +542,7 @@ docs/
 │   ├── ios-swift-main-tab-bar-controller.png
 │   ├── ios-swift-plus-button-lens-drag.png
 │   ├── ios-swift-plus-button.png
+│   ├── ios27.2-glass-style-comparison-6bb91067.png
 │   ├── iphone-duo-example-rive-bottom-bar.png
 │   ├── iphone-duo-objc-vs-swift-side-bar.png
 │   ├── iphone-duo-tab-bar-ios27-2-b356c1e6.png
