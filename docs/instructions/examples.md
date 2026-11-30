@@ -125,3 +125,9 @@ A demo that shows another setup on purpose (no plus button, a plus button withou
     (each needs a native ClassifyMenu build chain; their demo rows also have switches, arrows and buttons).
   - iOS status (2026-11-25): `Example/` (ObjC example's pages and the FlatDesign page) uses the tag list; see the task log in docs/Animated-Item.md for the screenshots and the open points.
   - iOS status (2026-11-26): `Example-Swift-04` (Badge page) converted to the tag list, same pin `a40c4ee4`; `Example-Swift-02`, `Example-Swift-03`, `Example-Swift`, `Example-Swift-SwiftManager-FlatDesign` reference `CYLBadgeHelperTableViewController` in code and are not converted (their running pages were not checked here); see the task log in docs/Animated-Item.md.
+
+React Native 与 Flutter 主示例启动后的页面（第二个 Windows 会话拍摄）。React Native and Flutter main examples after launch (taken by a second Windows session).
+
+Android API 37 emulator (1080x2400, headless), Windows 11, CYLTabBarController b1836328, 2026-11-30. Purpose: React Native and Flutter main examples after the launch screen
+
+![React Native and Flutter home and badge pages on Android](../assets/android-rn-flutter-ui-after-launch.png)
