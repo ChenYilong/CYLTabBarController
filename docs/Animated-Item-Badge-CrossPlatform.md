@@ -227,7 +227,7 @@
 | Platform | Names | Text attributes (no style key) | Checked |
 |:---|:---|:---|:---|
 | Android | `View.cylBadgeMinimumSize`, `cylBadgeContentInsets`, `cylBadgeTextAttributes`, `cylBadgeAccessibilityDescription`, `cylResetBadgeAttributes` | `List<CharacterStyle>` spans | unit tests (Robolectric) and demo app compile; not looked at on a device |
-| HarmonyOS | `CYLBadge.minimumSize`, `contentInsets`, `textAttributes`, `accessibilityDescription`, `resetBadgeAttributes` | `CYLBadgeTextAttributes`: color, size, weight, family, style, letter spacing, decoration | parsing and sizing by `node --test`; the ArkUI code is not built yet |
+| HarmonyOS | `CYLBadge.minimumSize`, `contentInsets`, `textAttributes`, `accessibilityDescription`, `resetBadgeAttributes` | `CYLBadgeTextAttributes`: color, size, weight, family, style, letter spacing, decoration | parsing and sizing by `node --test`; `harmonyos-build.sh --ohos-test` succeeds at `c6e00670` (2026-11-30, Windows), so the ArkUI code compiles; the ohosTest HAP was built, not run, and no badge was seen on a screen |
 | Mini Program | the three style keys in `badgeAttributes`; `badgeTextStyle` (`cyl-animated-item`), `textStyle` (`cyl-badge`) | CSS declarations, sized by the page layout | `node --test`; not run in the developer tools |
 | React Native | the three keys of `CYLBadgeAttributeKey` (arrays allowed) | none: no style key, and the wrapper has no native text-attributes prop | `tsc`, `jest`; the wrapper's Android and iOS code is not compiled |
 | Flutter | the three keys of `CYLBadgeAttributeKey` | none, as React Native | `flutter test`; no app build |
