@@ -1,7 +1,7 @@
 /* [EN] The look of the example's tag lists: a gradient plate, a glass section card, wrapping tags 10 px apart. [CN] 示例 TagList 的外观：渐变背景板、玻璃分组卡片、间距 10 px 的换行标签。 */
 page {
   min-height: 100%;
-  background: linear-gradient(160deg, #dbe7ff 0%, #f3e1ff 50%, #ffe8d9 100%);
+  background: linear-gradient(to bottom right, #a6ffe8 0%, #afdcd9 50%, #b8b8c9 100%);
 }
 .cyl-badge-tags-page {
   padding: 16px;
@@ -29,7 +29,7 @@ page {
 }
 @media (prefers-color-scheme: dark) {
   page {
-    background: linear-gradient(160deg, #141b33 0%, #261a38 50%, #33211c 100%);
+    background: linear-gradient(to bottom right, #00033f 0%, #002f55 50%, #005b6b 100%);
   }
   .cyl-badge-tags-header {
     color: #ffffff;

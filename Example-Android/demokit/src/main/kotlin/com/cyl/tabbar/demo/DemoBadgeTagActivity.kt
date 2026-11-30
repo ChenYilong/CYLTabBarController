@@ -229,8 +229,7 @@ class DemoBadgeTagActivity : AppCompatActivity() {
             fitsSystemWindows = true
             // [EN] The gradient plate of the example's tag lists: the glass tags need colors behind them to show.
             // [CN] 示例 TagList 的渐变背景板：玻璃标签需要背后有颜色才能看出来。
-            background = GradientDrawable(GradientDrawable.Orientation.TL_BR, (if (dark) listOf("#5B2A3C", "#1F4A63", "#3B2D5C")
-                else listOf("#FFB199", "#7EC8E3", "#C3AED6")).map(Color::parseColor).toIntArray())
+            background = cylDemoPlate(context)
             addView(column)
         })
         column.postDelayed(::logFrames, 1500)

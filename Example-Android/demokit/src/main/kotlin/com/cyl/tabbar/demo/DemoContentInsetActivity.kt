@@ -23,9 +23,13 @@ class DemoContentInsetActivity : AppCompatActivity() {
 
     private fun dp(value: Float) = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, value, resources.displayMetrics).toInt()
 
+    private val isNight: Boolean
+        get() = resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK == android.content.res.Configuration.UI_MODE_NIGHT_YES
+
     private fun caption(text: String) = TextView(this).apply {
         this.text = text
-        setTextColor(Color.parseColor("#3C3C43"))
+        // [EN] Dark text on the light page, light text on the dark one. [CN] 浅色页面用深色文字，深色页面用浅色文字。
+        setTextColor(Color.parseColor(if (isNight) "#EBEBF5" else "#3C3C43"))
         setPadding(dp(16f), dp(24f), dp(16f), dp(8f))
         setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
     }
@@ -36,7 +40,8 @@ class DemoContentInsetActivity : AppCompatActivity() {
         iconSizeDp = CYLSize(24f, 24f)
         image = androidx.core.content.ContextCompat.getDrawable(context, android.R.drawable.ic_menu_gallery)
         itemBackgroundStyle = style
-        if (style == CYLAnimatedItemBackgroundStyle.Flat) itemBackgroundColor = Color.parseColor("#E5E5EA")
+        // [EN] A dark flat background in dark mode: the item draws light content there. [CN] 深色模式用深色扁平底：此时条目内容为浅色。
+        if (style == CYLAnimatedItemBackgroundStyle.Flat) itemBackgroundColor = Color.parseColor(if (isNight) "#2C2C2E" else "#E5E5EA")
         itemCornerRadius = 22f
         itemContentHorizontalInset = null
         isSelected = selected
@@ -60,7 +65,7 @@ class DemoContentInsetActivity : AppCompatActivity() {
         title = cylDemoText("Content inset")
         val column = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(Color.parseColor("#FFB199"), Color.parseColor("#7EC8E3"), Color.parseColor("#C3AED6")))
+            background = cylDemoPlate(context)
         }
         column.addView(caption(cylDemoText("Flat: itemContentHorizontalInset unset")))
         column.addView(row(item(cylDemoText("Normal"), CYLAnimatedItemBackgroundStyle.Flat, false), item(cylDemoText("Selected"), CYLAnimatedItemBackgroundStyle.Flat, true)))

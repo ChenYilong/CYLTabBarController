@@ -21,16 +21,24 @@
       "value": "#FFFFFF"
     },
     {
+      "name": "cyl_inset_caption",
+      "value": "#EBEBF5"
+    },
+    {
+      "name": "cyl_inset_flat_item",
+      "value": "#2C2C2E"
+    },
+    {
       "name": "cyl_plate_start",
-      "value": "#5B2A3C"
+      "value": "#00033F"
     },
     {
       "name": "cyl_plate_mid",
-      "value": "#1F4A63"
+      "value": "#002F55"
     },
     {
       "name": "cyl_plate_end",
-      "value": "#3B2D5C"
+      "value": "#005B6B"
     }
   ]
 }

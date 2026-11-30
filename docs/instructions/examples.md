@@ -47,6 +47,12 @@ A demo that shows another setup on purpose (no plus button, a plus button withou
   - **Light colors (owner, 2026-11-30, replacing the app icon colors of earlier that day):** those of the owner's reference screenshot (CYLSearchViewController's example): the same two iTerm2 colors mixed into white, from 35% `#00FFBC` (`#A6FFE8`) to 28% `#00033F` (`#B8B8C9`). So the dark gradient is `#00033F` → `#005B6B` and the light one `#A6FFE8` → `#B8B8C9`.
   - **The gradient moves in a wave.** Animate its geometry, not its colors, so the light / dark change works during the animation. With Reduce Motion on, it stands still (and follows a change of that setting). It starts again when the page returns from the background. A launch argument stops it for screenshots and UI tests.
   Check headers and other text in light and dark mode.
+  - **Non-iOS status (2026-11-30, Windows session).** The owner there said (about the same reference picture): "需要暗黑模式与白天模式的背景保持区别，否则无法测试白天模式与暗黑模式的背景色与我们组件叠加后的效果。 白天要浅色低，暗黑要深色底。这个是原则". The non-iOS pages that already had a gradient now use these ends, with the middle stops `#AFDCD9` (light) and `#002F55` (dark): HarmonyOS `cyl_plate_*`, Android `DemoPlate.kt`, the mini program `home` / `badge-tags` / `inset` `index.wxss`, and the React Native and Flutter badge tags pages. Not done there: the wave, the flat switch, and pages without a gradient; the mini program `glass` page keeps its scene colors. On the content inset page the captions and the flat item background follow the mode too (HarmonyOS, Android, Mini Program). Seen on screen: Android `:app` home, badge and inset pages and the HarmonyOS home, badge and inset pages. Not seen: React Native, Flutter, Mini Program.
+
+  Android API 37 emulator (CYL_Second_API_37, assembleDebug) and HarmonyOS 6.0.0.112 Mate 70 Pro emulator (hvigor), Windows 11, CYLTabBarController 9cb6a1b3 with the uncommitted changes committed with this image, feat/harmony-animated-item-engines, 2026-11-30. Purpose: light and dark example page gradients
+
+  ![Light and dark example page gradients, Android and HarmonyOS](../assets/example-day-night-gradient-android-harmonyos.png)
+
 - **Demo lists that need sections use a ClassifyMenu tag list (added 2026-11-25).** Where an example needs a table-view-like list
   with section grouping, use CollectionViewClassifyMenu's tag list instead of a table, taking the main title and the icon from each
   row. Rules, on every platform that has the library:
