@@ -1782,7 +1782,7 @@ open class CYLAnimatedItemView: UIControl, CYLAnimatedItemContent, CYLAnimatedIt
         let offset = currentItemStateAppearance?.titlePositionAdjustment ?? .zero
         titleLabel.frame = titleFrame.offsetBy(dx: offset.horizontal, dy: offset.vertical)
         layoutAccessory(in: rect, iconFrame: glyphFrame, rightToLeft: rtl)
-        layoutBadgeAnchor(glyphFrame: glyphFrame)
+        layoutBadgeAnchor(glyphFrame: glyphFrame, titleFrame: titleLabel.frame)
     }
 
     private func layoutAccessory(in rect: CGRect, iconFrame: CGRect, rightToLeft rtl: Bool) {
@@ -3045,14 +3045,15 @@ open class CYLAnimatedItemView: UIControl, CYLAnimatedItemContent, CYLAnimatedIt
     }
 
     private var storedBadgeAnchor: UIView?
+    private var cylBadgeAwaitsAnchor = false
     private var ownAccessibilityValue: String?
 
     /**
      [EN] A transparent view kept on the icon itself (the image minus its `alignmentRectInsets`, or the animation) at every
-          layout, above the icon and the animation view. Created once, never replaced, so an image / animation switch never
+          layout, above the icon and the animation view; with no icon it is on the title's visible text. Created once, never replaced, so an image / animation switch never
           hides the badge. Not measured, not touchable, hidden from accessibility. A subclass that overrides
           `layoutContent(in:)` calls `super`, or sets this view's frame itself.
-     [CN] 在每次布局时保持在图标本身（图片减去其 `alignmentRectInsets`，或动画）之上的透明视图，位于图标与动画视图上方。只创建一次、从不替换，
+     [CN] 在每次布局时保持在图标本身（图片减去其 `alignmentRectInsets`，或动画）之上的透明视图，位于图标与动画视图上方；没有图标时位于标题的可见文字上。只创建一次、从不替换，
           因此切换图片 / 动画不会隐藏角标。不参与测量、不可点击、对无障碍隐藏。重写 `layoutContent(in:)` 的子类应调用 `super`，或自己设置它的 frame。
      */
     @objc public var badgeAnchorView: UIView {
@@ -3098,11 +3099,38 @@ open class CYLAnimatedItemView: UIControl, CYLAnimatedItemContent, CYLAnimatedIt
      */
     @objc open var mirrorsBadgeInRightToLeft: Bool { true }
 
-    private func layoutBadgeAnchor(glyphFrame: CGRect) {
+    /// [EN] The title's visible text in the item: the label can be wider than its text (a countdown reserves room). [CN] 标题可见文字在 item 中的区域：label 可能比文字宽（倒计时预留空间）。
+    private func cylTitleTextFrame(in labelFrame: CGRect) -> CGRect {
+        let width = min(ceil(titleLabel.sizeThatFits(labelFrame.size).width), labelFrame.width)
+        let rtl = effectiveUserInterfaceLayoutDirection == .rightToLeft
+        let x: CGFloat
+        switch titleLabel.textAlignment {
+        case .center: x = labelFrame.midX - width / 2
+        case .left: x = labelFrame.minX
+        case .right: x = labelFrame.maxX - width
+        default: x = rtl ? labelFrame.maxX - width : labelFrame.minX
+        }
+        return CGRect(x: x, y: labelFrame.minY, width: width, height: labelFrame.height)
+    }
+
+    /// [EN] The anchor is on the icon slot, whichever icon view shows there; with no icon it is on the title. It never moves to the accessory. [CN] 锚点位于图标位（无论其中显示哪个图标视图）；没有图标时位于标题上。它不会移到附加图标上。
+    private func layoutBadgeAnchor(glyphFrame: CGRect, titleFrame: CGRect) {
         guard let anchor = storedBadgeAnchor else { return }
-        anchor.frame = glyphFrame
-        anchor.isHidden = cylIsDivider || isIconHidden || !cylShowsIcon
+        let onTitle = !cylShowsIcon && cylShowsTitle && !titleLabel.isHidden
+        let frame = onTitle ? cylTitleTextFrame(in: titleFrame) : glyphFrame
+        let resized = anchor.bounds.size != frame.size
+        anchor.frame = frame
+        anchor.isHidden = cylIsDivider || isIconHidden || !(cylShowsIcon || onTitle)
         bringSubviewToFront(anchor)
+        #if canImport(CYLBadge)
+        // [EN] The anchor moved between icons, or between an icon and the title: the badge goes back to its corner; it is not shown again. [CN] 锚点在图标之间或图标与标题之间移动：角标回到其角上，不会重新显示。
+        if resized { anchor.cylLayoutBadgeAtTopRightCorner() }
+        // [EN] The badge was set while there was nothing to anchor on (an icon still loading): CYLBadge's few retries may be over, so it is shown once now. [CN] 设置角标时没有可锚定的内容（图标仍在加载）：CYLBadge 的有限重试可能已结束，因此现在显示一次。
+        if cylBadgeAwaitsAnchor && !anchor.bounds.isEmpty {
+            cylBadgeAwaitsAnchor = false
+            if badgeValue != nil && !anchor.cyl_isShowBadge() { updateBadge() }
+        }
+        #endif
     }
 
     /// [EN] A key that is gone from `badgeAttributes` goes back to its default (a reused item must not keep another badge's style). [CN] 从 `badgeAttributes` 中消失的键恢复默认值（复用的 item 不能保留另一个角标的样式）。
@@ -3116,6 +3144,7 @@ open class CYLAnimatedItemView: UIControl, CYLAnimatedItemContent, CYLAnimatedIt
     private func updateBadge() {
         #if canImport(CYLBadge)
         guard let value = badgeValue else {
+            cylBadgeAwaitsAnchor = false
             storedBadgeAnchor?.cyl_clearBadge()
             contentDidChange()
             return
@@ -3126,6 +3155,7 @@ open class CYLAnimatedItemView: UIControl, CYLAnimatedItemContent, CYLAnimatedIt
         let animationValue = attributes[CYLBadgeAttributeKey.animation]
         let animation = CYLBadgeAnimationType(attributeValue: animationValue) ?? .none
         anchor.cyl_showBadgeValue(value, animationType: animation)
+        cylBadgeAwaitsAnchor = anchor.bounds.isEmpty
         // [EN] The border is a property of the badge view, which exists only now. [CN] 边框是角标视图的属性，它到现在才存在。
         anchor.cylApplyBadgeAttributes(attributes)
         // [EN] Also with no custom animation: a reused item must stop the previous one. [CN] 没有自定义动画时也要调用：复用的 item 必须停止之前的动画。
