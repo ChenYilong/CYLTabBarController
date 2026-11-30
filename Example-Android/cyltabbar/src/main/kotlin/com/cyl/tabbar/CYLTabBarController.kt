@@ -28,6 +28,15 @@ import com.chenyilong.cyldeallocblockexecutor.LifecycleTiming
 import java.util.WeakHashMap
 
 /**
+ * [EN] Ids of the pages containers. The activity's FragmentManager looks a container up with `findViewById` over the whole window, so the id must
+ *      be unique there. `View.generateViewId()` counts up from 1, where a host numbers its own views too (React Native view tags), so these start
+ *      high, below the resource ids (0x01000000 and up).
+ * [CN] 页面容器的 id。Activity 的 FragmentManager 用 `findViewById` 在整个窗口中查找容器，因此该 id 在窗口内必须唯一。`View.generateViewId()` 从 1 递增，
+ *      宿主也在这个区间给自身视图编号（React Native 的视图 tag），所以这里从较大的值开始，且低于资源 id（0x01000000 起）。
+ */
+private val cylNextPagesContainerId = java.util.concurrent.atomic.AtomicInteger(0x00C00000)
+
+/**
  * [EN] `CYLTabBarController` for Android: the pages (Fragments) above a `CYLTabBar`, selected by index, with the
  *      plus button, badges, identifiers, login interception, themes, gestures, scroll hiding, the page registry and
  *      configurations of the iOS library. Create it, then show `view` (e.g. `activity.setContentView(controller.view)`).
@@ -75,7 +84,7 @@ open class CYLTabBarController(val activity: FragmentActivity) {
      * [EN] The container of the pages. [CN] 页面容器。
      */
     val pagesContainer: FrameLayout = CYLTabBarPagesContainer(activity, this).apply {
-        id = View.generateViewId()
+        id = cylNextPagesContainerId.getAndIncrement()
         // [EN] The root view does not clip (the plus button rises above the bar), so the pages clip themselves to their bounds. [CN] 根视图不裁剪（PlusButton 凸出 TabBar），因此页面自己按边界裁剪。
         outlineProvider = android.view.ViewOutlineProvider.BOUNDS
         clipToOutline = true
