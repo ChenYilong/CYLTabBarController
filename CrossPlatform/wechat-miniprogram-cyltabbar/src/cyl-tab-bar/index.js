@@ -13,6 +13,7 @@
  */
 const { cylReadConfiguration } = require('./cyl_configuration');
 const { cylBadgeAnimationClass } = require('./cyl_debug');
+const { cylBadgeParseAttributes } = require('../cyl-badge/cyl_badge_model');
 const { cylTabBarItemStyle, cylTabBarItemStyleForStyleType, cylGlassLensStyle } = require('./cyl_tab_bar_item_style');
 // Pending: replace the vendored copy with the npm package after the library is published (owner's OK): see ../cyl-dealloc-block-executor/VENDORED.md.
 const { LifecycleController, BadgeEvents } = require('../cyl-utils/index');
@@ -108,6 +109,19 @@ function cylBadgeText(value) {
   }
   const number = Number(value);
   return Number.isFinite(number) && number > 99 ? '99+' : String(value);
+}
+
+/**
+ * [EN] The spoken label of a tab or the plus button, as iOS: its own label, then the badge. The badge is read as its text (a dot adds
+ *      nothing); the badge style key `accessibilityDescription` replaces that, and '' says nothing about the badge. No badge adds nothing.
+ * [CN] Tab 或加号按钮的朗读标签，与 iOS 相同：自身标签，然后是角标。角标朗读其文字（红点不朗读）；角标样式键 `accessibilityDescription` 取代它，
+ *      '' 表示不朗读角标。没有角标时不追加内容。
+ */
+function cylSpokenLabel(label, badge, attributes) {
+  if (!badge) return label;
+  const custom = cylBadgeParseAttributes(attributes).accessibilityDescription;
+  const spoken = custom !== undefined ? custom : badge === '•' ? '' : badge;
+  return spoken ? `${label}, ${spoken}` : label;
 }
 
 /**
@@ -719,7 +733,7 @@ Component({
         showsDot: isDot,
         badgeItem: this.cylBadgeItem(item.identifier, isDot),
         cover: this.cylCovers[item.identifier] ? this.cylCover(this.cylCovers[item.identifier]) : null,
-        accessibilityLabel: badge && !isDot ? `${item.accessibilityLabel}, ${badge}` : item.accessibilityLabel,
+        accessibilityLabel: cylSpokenLabel(item.accessibilityLabel, badge, this.cylBadgeAttributes[item.identifier]),
         accessibilityIdentifier: item.accessibilityIdentifier,
       };
     },
@@ -814,7 +828,8 @@ Component({
         imageStyle: `width: ${imageWidth}px; height: ${imageHeight}px;`,
         titleStyle: `${cylDeclaration('color', color)}${(selected ? plus.selectedTitleFontStyle : plus.titleFontStyle) || ''}`,
         badge: this.cylPlusBadge(plus.identifier || 'cyl-plus-button'),
-        accessibilityLabel: plus.accessibilityLabel,
+        accessibilityLabel: cylSpokenLabel(plus.accessibilityLabel, cylBadgeText(this.cylBadges[plus.identifier || 'cyl-plus-button']),
+          this.cylBadgeAttributes[plus.identifier || 'cyl-plus-button']),
         accessibilityIdentifier: plus.accessibilityIdentifier,
       };
     },
