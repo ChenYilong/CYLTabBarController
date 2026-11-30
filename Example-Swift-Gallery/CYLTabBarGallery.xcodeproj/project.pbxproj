@@ -7,6 +7,8 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		C7A1000000000000000000C1 /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = C7A1000000000000000000C2 /* LaunchScreen.storyboard */; };
+		C7A1000000000000000000C3 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = C7A1000000000000000000C4 /* Assets.xcassets */; };
 		C7A1000000000000000000B1 /* CYLTabBarController in Frameworks */ = {isa = PBXBuildFile; productRef = C7A1000000000000000000A2 /* CYLTabBarController */; };
 		C1A5CE4E0000000000000011 /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1A5CE4E0000000000000012 /* SceneDelegate.swift */; };
 		8D66718AF9D0CA59FDFB2A8B /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 61081066C1DCBD98D54841FA /* AppDelegate.swift */; };
@@ -20,6 +22,8 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		C7A1000000000000000000C2 /* LaunchScreen.storyboard */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; path = LaunchScreen.storyboard; sourceTree = "<group>"; };
+		C7A1000000000000000000C4 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		C7A100000000000000000010 /* CYLTabBarGallery.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = CYLTabBarGallery.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		C1A5CE4E0000000000000012 /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
 		C1A5CE4E0000000000000013 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
@@ -74,6 +78,8 @@
 				2EEE15EF91D36EFD094C4A42 /* GallerySupport.swift */,
 				E2CBBBC5146FE09B9639B7BA /* GalleryViewController.swift */,
 				59D1AB041F1CF38103BF29E4 /* tab_search_animate.json */,
+				C7A1000000000000000000C2 /* LaunchScreen.storyboard */,
+				C7A1000000000000000000C4 /* Assets.xcassets */,
 			);
 			path = CYLTabBarGallery;
 			sourceTree = "<group>";
@@ -144,6 +150,8 @@
 			buildActionMask = 2147483647;
 			files = (
 				0F46A1857B4A4EF6BDECDBB8 /* tab_search_animate.json in Resources */,
+				C7A1000000000000000000C1 /* LaunchScreen.storyboard in Resources */,
+				C7A1000000000000000000C3 /* Assets.xcassets in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -221,7 +229,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = CYLTabBarGallery/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = "CYL Gallery";
-				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UILaunchStoryboardName = LaunchScreen;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -245,7 +253,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = CYLTabBarGallery/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = "CYL Gallery";
-				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UILaunchStoryboardName = LaunchScreen;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				LD_RUNPATH_SEARCH_PATHS = (
