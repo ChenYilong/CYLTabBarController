@@ -34,6 +34,15 @@ FOUNDATION_EXTERN BOOL CYLTabBarItemAnimationPrepareTabTint(UIView *view, NSURL 
                                                             NSInteger defaultRenderingMode);
 
 /*!
+ * [EN] The same for a view playing `shownURL`, another version of `sourceURL` (its Dark Mode file, #442): the options come from `sourceURL`, and
+ *      `automatic` counts the colors of `shownURL`, the file on screen.
+ * [CN] 同上，用于播放 `shownURL`（`sourceURL` 的另一版本，如深色模式文件，#442）的视图：选项取自 `sourceURL`，`automatic` 按屏幕上的文件
+ *      `shownURL` 判断颜色数量。
+ */
+FOUNDATION_EXTERN BOOL CYLTabBarItemAnimationPrepareShownTabTint(UIView *view, NSURL *sourceURL, NSURL *shownURL,
+                                                                 id<CYLTabBarItemAnimationPlayer> _Nullable player, NSInteger defaultRenderingMode);
+
+/*!
  * [EN] Removes the tint of an animation view and forgets its tint options, so it can be prepared again (the bar's default changed).
  * [CN] 移除动画视图的着色并忘记其着色选项，以便重新准备（TabBar 默认值变化时）。
  */

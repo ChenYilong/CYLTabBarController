@@ -391,6 +391,11 @@ BOOL CYLTabBarItemAnimationPrepareTint(UIView *view, NSURL *sourceURL, id<CYLTab
 }
 
 BOOL CYLTabBarItemAnimationPrepareTabTint(UIView *view, NSURL *sourceURL, id<CYLTabBarItemAnimationPlayer> player, NSInteger defaultRenderingMode) {
+    return CYLTabBarItemAnimationPrepareShownTabTint(view, sourceURL, sourceURL, player, defaultRenderingMode);
+}
+
+BOOL CYLTabBarItemAnimationPrepareShownTabTint(UIView *view, NSURL *sourceURL, NSURL *shownURL, id<CYLTabBarItemAnimationPlayer> player,
+                                               NSInteger defaultRenderingMode) {
     NSMutableDictionary<NSString *, NSString *> *options = [CYLTabBarItemAnimationTintOptionsFromURL(sourceURL) mutableCopy];
     // [EN] Without a tint option the tab flow's rendering mode is the URL's `renderingMode`, else the bar's default, else `automatic`: a ONE-color
     //      file (Lottie JSON, GIF) is tinted like "title", every other file (multi-color, Rive, PAG, SVGA) keeps its own colors (docs/Tint-Special.md).
@@ -405,7 +410,7 @@ BOOL CYLTabBarItemAnimationPrepareTabTint(UIView *view, NSURL *sourceURL, id<CYL
         mode = CYLTabBarItemAnimationRenderingModeFromString(options[@"renderingMode"], fallback);
         if (mode == CYLTabBarItemAnimationRenderingModeAutomatic) {
             // [EN] Decided here, once: an item showing this view has no URL to detect the file with. [CN] 在此一次判定：显示该视图的条目没有可用于检测文件的 URL。
-            mode = CYLTabBarItemAnimationColorKindOfURL(sourceURL) == CYLTabBarItemAnimationColorKindOneColor
+            mode = CYLTabBarItemAnimationColorKindOfURL(shownURL) == CYLTabBarItemAnimationColorKindOneColor
                 ? CYLTabBarItemAnimationRenderingModeAlwaysTemplate : CYLTabBarItemAnimationRenderingModeAlwaysOriginal;
         }
         if (mode == CYLTabBarItemAnimationRenderingModeAlwaysTemplate) {
@@ -427,7 +432,7 @@ BOOL CYLTabBarItemAnimationPrepareTabTint(UIView *view, NSURL *sourceURL, id<CYL
  *      file takes the effective icon color).
  * [CN] `CYLAnimatedItemView` 的动画视图的着色（条目路径不经过 Tab 流程）：来源 URL 的选项，由条目自己的 `animationTint` / `animationDarkTint`
  *      （与 Rive 的 `tint` / `darkTint` 取值相同："title" 或 "#RRGGBB(AA)"）覆盖；每次都重新准备，因此文件加载之后再设置或清除着色也有效。
- *      两者都没有时不处理视图：文件保持自己的颜色。
+ *      两者都没有时由渲染模式决定（automatic：单色文件使用图标的实际颜色）。
  */
 BOOL CYLTabBarItemAnimationPrepareItemTint(UIView *view, NSURL *sourceURL, id<CYLTabBarItemAnimationPlayer> player,
                                                                 NSString *tintOverride, NSString *darkTintOverride) {

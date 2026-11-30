@@ -353,6 +353,43 @@ final class CYLFlatDesignTintTests: XCTestCase {
         (view.layer.sublayers?.filter { $0.name == "CYLTabBarItemAnimationTintOverlay" } ?? []) + view.subviews.flatMap { tintOverlays(in: $0) }
     }
 
+    func testASelectedTitleFontKeepsTheNormalTitleColor() throws {
+        // [EN] A state that sets only a font still takes the normal title color. [CN] 只设置了字体的状态仍使用普通状态的标题颜色。
+        let bar = try makeBar()
+        let item = try tabItem(bar, 0)
+        item.setTitleTextAttributes([.foregroundColor: UIColor.red], for: .normal)
+        settle(bar.controller.view)
+        assertColor(titleColor(bar.buttons[0]), .red, in: bar.bar, "the selected title takes the normal color")
+        item.setTitleTextAttributes([.font: UIFont.boldSystemFont(ofSize: 11)], for: .selected)
+        settle(bar.controller.view)
+        assertColor(titleColor(bar.buttons[0]), .red, in: bar.bar, "adding a selected font keeps the color")
+        XCTAssertEqual(bar.buttons[0].titleLabel.font, UIFont.boldSystemFont(ofSize: 11), "and applies the font")
+    }
+
+    /// [EN] A system tab bar in Dark Mode whose tabs have a light and a dark animation file. [CN] 深色模式下的系统 TabBar，每个 Tab 带浅色与深色动画文件。
+    private func overlaysInDarkMode(light: URL, dark: URL) -> [CALayer] {
+        let attributes: [[AnyHashable: Any]] = (0..<2).map { index in
+            [cylTabBarItemTitle: "D\(index)", cylTabBarItemImage: icon(), cylTabBarAnimationURL: light, cylTabBarAnimationDarkURL: dark]
+        }
+        let controller = CYLTabBarController(viewControllers: [UIViewController(), UIViewController()],
+                                             tabBarItemsAttributes: attributes, styleType: .default, context: UUID().uuidString)
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
+        window.overrideUserInterfaceStyle = .dark
+        window.rootViewController = controller
+        window.isHidden = false
+        windows.append(window)
+        settle(controller.view)
+        return tintOverlays(in: controller.view)
+    }
+
+    func testAMultiColorDarkFileKeepsItsColorsThoughTheLightFileHasOne() throws {
+        XCTAssertTrue(overlaysInDarkMode(light: try oneColorGIF(), dark: try multiColorGIF()).isEmpty, "the dark file shown has several colors")
+    }
+
+    func testAOneColorDarkFileIsTintedThoughTheLightFileHasSeveral() throws {
+        XCTAssertFalse(overlaysInDarkMode(light: try multiColorGIF(), dark: try oneColorGIF()).isEmpty, "the dark file shown has one color")
+    }
+
     func testTheBarDefaultReachesTheSystemTabBar() throws {
         let urls = [try multiColorGIF(), try multiColorGIF()]
         let attributes: [[AnyHashable: Any]] = urls.enumerated().map { index, url in

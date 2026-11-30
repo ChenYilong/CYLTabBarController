@@ -192,8 +192,9 @@ static NSInteger CYLTabBarItemAnimationDefaultRenderingModeOfOwner(id owner) {
         return;
     }
     CYLTabBarItemAnimationResetTint(animationView);
-    CYLTabBarItemAnimationPrepareTabTint(animationView, sourceURL, [self.factory playerForView:animationView],
-                                         CYLTabBarItemAnimationDefaultRenderingModeOfOwner(control));
+    NSURL *shownURL = objc_getAssociatedObject(animationView, CYLTabBarItemAnimationShownURLKey) ?: sourceURL;
+    CYLTabBarItemAnimationPrepareShownTabTint(animationView, sourceURL, shownURL, [self.factory playerForView:animationView],
+                                              CYLTabBarItemAnimationDefaultRenderingModeOfOwner(control));
 }
 
 /*!
@@ -211,8 +212,8 @@ static NSInteger CYLTabBarItemAnimationDefaultRenderingModeOfOwner(id owner) {
     if (animationView) {
         objc_setAssociatedObject(animationView, CYLTabBarItemAnimationSourceURLKey, sourceURL, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
         objc_setAssociatedObject(animationView, CYLTabBarItemAnimationShownURLKey, shownURL, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
-        CYLTabBarItemAnimationPrepareTabTint(animationView, sourceURL, [self.factory playerForView:animationView],
-                                             CYLTabBarItemAnimationDefaultRenderingModeOfOwner(owner));
+        CYLTabBarItemAnimationPrepareShownTabTint(animationView, sourceURL, shownURL, [self.factory playerForView:animationView],
+                                                  CYLTabBarItemAnimationDefaultRenderingModeOfOwner(owner));
     } else {
         // [EN] No library made a view for the file: its resource is missing (or its engine is not in the build). [CN] 没有动画库为该文件创建视图：资源缺失（或其引擎未参与构建）。
         CYLTabBarItemAnimationReportTabNotMade(shownURL, owner);

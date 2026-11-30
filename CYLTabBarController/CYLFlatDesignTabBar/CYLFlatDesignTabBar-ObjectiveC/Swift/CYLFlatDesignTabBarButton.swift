@@ -464,7 +464,8 @@ open class CYLFlatDesignTabBarButton: CYLAnimatedItemView {
         let state = currentState
         let item = tabBarItemStorage
         let own = item?.titleTextAttributes(for: state)
-        let normal = own == nil ? item?.titleTextAttributes(for: .normal) : nil
+        let normalState = state == .normal ? nil : item?.titleTextAttributes(for: .normal)
+        let normal = own == nil ? normalState : nil
         let appearanceAttributes = currentStateAppearance?.titleTextAttributes ?? [:]
         // [EN] The appearance's other attributes (the font) override the item's, as on `UITabBar`; the color follows the resolver's tiers.
         // [CN] 外观的其他属性（字体）覆盖 item 的属性，与 `UITabBar` 相同；颜色按解析器的层级决定。
@@ -472,9 +473,10 @@ open class CYLFlatDesignTabBarButton: CYLAnimatedItemView {
         if result[.font] == nil {
             result[.font] = UIFont.systemFont(ofSize: 10, weight: .medium)
         }
+        // [EN] The color falls back by itself: a state that sets only a font keeps the normal color. [CN] 颜色单独回退：只设置了字体的状态保持普通状态颜色。
         result[.foregroundColor] = resolvedColor(itemColor: own?[.foregroundColor] as? UIColor,
                                                  appearanceColor: appearanceAttributes[.foregroundColor] as? UIColor,
-                                                 itemFallback: normal?[.foregroundColor] as? UIColor)
+                                                 itemFallback: normalState?[.foregroundColor] as? UIColor)
         return result
     }
 
