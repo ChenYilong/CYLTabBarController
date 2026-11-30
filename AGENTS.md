@@ -78,7 +78,7 @@ Every rule has a tag. Each tag has a visible heading with its summary; the full 
 ## Examples and demos (tag: `examples`)
 
 - Examples import only `CYLTabBarController`; tables use the inset grouped style; demo rows never on the first tab, spread over the others; the first tab mirrors the Objective-C example.
-- Tag lists and CYLTabBarController show Liquid Glass first, with a tap control to switch to flat; the page behind the bar is a `#00033F` to `#00FFBC` gradient (the owner's iTerm2 colors, read on macOS).
+- Tag lists and CYLTabBarController show Liquid Glass first, with one tap switch to flat; pages behind the bar have a waving gradient: `#A6FFE8` → `#B8B8C9` in light mode, `#00033F` → `#005B6B` in dark mode (the owner's iTerm2 colors on a light or dark base).
 - The demo adds the first tab's cover itself, later; animated icon pages offer Play all, speed, and loop; default setup: plus button with its own page, a local configuration file, a raised plus button. New demos follow `cyl-new-project`.
 - A demo list that needs sections uses a CollectionViewClassifyMenu tag list (title and icon per row, a titled section header, adaptive tag width, titles wrap up to 3 lines in an example, a More / Less toggle with its built-in icon, tap as the old cell, long press shows the subtitle in an arrow callout through the tag list's long-press API; what a title says in brackets moves into the subtitle, so tag titles stay short; tags use the library's Liquid Glass style).
 - Full rule: at reference of this tag (not required; do not read by default).

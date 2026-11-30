@@ -38,11 +38,15 @@ Unless a task says otherwise, every CYLTabBarController in the example layer is 
 A demo that shows another setup on purpose (no plus button, a plus button without a page, attributes built in code, a
 `CYLPlusButtonSubclassing` subclass) says so in its title or comment.
 3. **A raised plus button (added 2026-11-12)**: when an example demonstrates the plus button, always prefer the raised look: the top of the plus button reaches above the top edge of the tab bar (an image taller than the bar, and/or `+multiplierOfTabBarHeight:` below 0.5 or a negative `+constantOfPlusButtonCenterYOffsetForTabBarHeight:`), in every style (classic, Liquid Glass, FlatDesign). A demo that needs a flat plus button (inside the bar) says so in its title or comment.
-- **Liquid Glass first, a flat switch, over the iTerm2 gradient (owner, 2026-11-30).** Every example:
+- **Liquid Glass first, a flat switch, over a moving day / night gradient (owner, 2026-11-30).** Every example:
   - shows its tag lists in the Liquid Glass style first, and starts every CYLTabBarController tab bar in the Liquid Glass style (a system that cannot draw glass, such as iOS below 26, shows its own fallback);
-  - offers a tap control that switches between flat and Liquid Glass, with Liquid Glass shown first;
-  - draws a gradient behind the CYLTabBarController tab bar: on the page or list background, never on the bar itself, so the glass shows it through. The gradient is made of the two custom colors of the iTerm2 profile in use on the owner's Mac: **`#00033F`** (its background color) and **`#00FFBC`** (its foreground color), read on 2026-11-30. These colors are read on macOS; a Windows session that needs them read again asks a macOS session to do it.
-  Check headers and other text in light and dark mode. If text cannot be read over one end of the gradient, show the owner screenshots with one proposed fix; do not invent other colors.
+  - offers one tap switch that changes the tab bar and the tag lists together between flat and Liquid Glass, and keeps the choice;
+  - draws a gradient on every page behind the CYLTabBarController tab bar: on the page or list background, never on the bar itself, so the glass shows it through.
+  - **Principle: light mode has a light base, dark mode has a dark base, and the two look clearly different.** Without this the components cannot be tested over both. The gradient changes by itself when the system or the example switches between light and dark.
+  - **Dark colors:** the two custom colors of the iTerm2 profile on the owner's Mac, `#00033F` (background) and `#00FFBC` (foreground), read on 2026-11-30, laid on the dark base: from `#00033F` to 35% `#00FFBC` mixed into it. (These colors are read on macOS; a Windows session that needs them read again asks a macOS session.)
+  - **Light colors (owner, 2026-11-30, replacing the app icon colors of earlier that day):** those of the owner's reference screenshot (CYLSearchViewController's example): the same two iTerm2 colors mixed into white, from 35% `#00FFBC` (`#A6FFE8`) to 28% `#00033F` (`#B8B8C9`). So the dark gradient is `#00033F` → `#005B6B` and the light one `#A6FFE8` → `#B8B8C9`.
+  - **The gradient moves in a wave.** Animate its geometry, not its colors, so the light / dark change works during the animation. With Reduce Motion on, it stands still (and follows a change of that setting). It starts again when the page returns from the background. A launch argument stops it for screenshots and UI tests.
+  Check headers and other text in light and dark mode.
 - **Demo lists that need sections use a ClassifyMenu tag list (added 2026-11-25).** Where an example needs a table-view-like list
   with section grouping, use CollectionViewClassifyMenu's tag list instead of a table, taking the main title and the icon from each
   row. Rules, on every platform that has the library:

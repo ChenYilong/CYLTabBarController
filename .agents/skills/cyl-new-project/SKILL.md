@@ -141,9 +141,9 @@ Every example page that shows tab icon animations, on every platform, offers "Pl
 
 - **The iOS core is Swift; every new piece of code is Swift first (added 2026-11-19, owner)**: the core code of this project on iOS (the CocoaPods / Swift Package Manager / Carthage sources under `CYLTabBarController/`, including the `CYLAnimatedItem` module) is Swift. Write every new class, extension, test and example in Swift. Use Objective-C only where Swift cannot do the job (a header that must stay importable from Objective-C without modules, a `+load`-time hook, a C macro), and give the reason in a comment and in the task's document in `docs/`. Keep the public API usable from Objective-C (`@objc`, `@objcMembers`, `NS_SWIFT_NAME` counterparts) so existing Objective-C callers keep working. When you touch Objective-C code for a new feature, prefer adding the feature in a Swift file over growing the Objective-C file. Migration log: `docs/Swift-Migration.md`. Details: `AGENTS.md`, "Code rules".
 
-## Liquid Glass first, a flat switch, over the iTerm2 gradient (added 2026-11-30)
+## Liquid Glass first, a flat switch, over a moving day / night gradient (added 2026-11-30)
 
-Every example shows its tag lists and its CYLTabBarController tab bar in the Liquid Glass style first and offers a tap control that switches between flat and Liquid Glass. The page behind the bar (never the bar itself) is a gradient of `#00033F` and `#00FFBC`, the two custom colors of the owner's iTerm2 profile, read on macOS (a Windows session asks a macOS session to read them again). Check text in light and dark mode. Full rule: `docs/instructions/examples.md`.
+Every example shows its tag lists and its CYLTabBarController tab bar in the Liquid Glass style first, with one tap switch (kept) that changes both to flat. Every page behind the bar (never the bar itself) has a gradient that moves in a wave and stands still under Reduce Motion. The owner's iTerm2 colors `#00033F` and `#00FFBC` are mixed into a light base in light mode (`#A6FFE8` → `#B8B8C9`) and into a dark base in dark mode (`#00033F` → `#005B6B`), and it switches by itself. Full rule with the mixing and the launch argument: `docs/instructions/examples.md`.
 
 ## Demo lists with sections: use a ClassifyMenu tag list
 
