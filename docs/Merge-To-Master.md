@@ -25,6 +25,8 @@
 | [CYLBadge repin 适配情况](#cncylbadge-repin-适配情况) | [CYLBadge re-pin: current state](#encylbadge-re-pin-current-state) |
 | [收敛规则](#cn收敛规则) | [Convergence rule](#enconvergence-rule) |
 | [缺项与修复建议](#cn缺项与修复建议) | [Missing points and fixes](#enmissing-points-and-fixes) |
+| [未解决的缺陷与未验证项](#cn未解决的缺陷与未验证项) | [Open defects and unverified items](#enopen-defects-and-unverified-items) |
+| [Sonar 分类（iOS）](#cnsonar-分类ios) | [Sonar triage (iOS)](#ensonar-triage-ios) |
 | [修复步骤](#cn修复步骤) | [Steps](#ensteps) |
 | [待负责人决定](#cn待负责人决定) | [Questions for the owner](#enquestions-for-the-owner) |
 
@@ -36,18 +38,18 @@
 | 中文 | English |
 |:---|:---|
 | 用户原话（2026-11-30，原文照录）："请advisor在本分支对应文档，没有就新建文档，评估目前是否达到合并master分支要求 重点查看cylbadge repin适配情况，给出合并master的评分标准以及验收标准，支持gap missing point 并给出修复建议，给出详细步骤至少十条。全英文文档<br>sonnet根据advisor建议以及修复步骤完成分数提升，一直到100分<br>将你刚刚修复的bug 转发给windows session排查crossplatform是否也存在该问题，并排查，对齐实现逻辑。修复类似bug<br>更新cylbadge文档，英文新增一条边界准则确认没有图标时 CYLBadge 会锚定在标题上<br>请advisor 更新cylbadge文档，英文新增一条边界准则，评估基于目前cemanimateditemview代码实现，是否存在icon具有多个icon图标时 ，CYLBadge 会锚定在具体哪一个icon上，并且首先要确认是否存在该场景以及如何处理。还有一个边界场景icon被替换比如通过网络加载或者本地资源替换后，如何通知cylbadge重新恢复显示到新icon上，如何在适合情况下触发重新加载，请advisor完成该边界场景方案设计以及具体步骤。全英文文档，该问题涉及iOS以及crossplatform两个文档更新，并请sonnet完成代码实现" | The owner's words (2026-11-30, quoted as written in the left column). In English: (1) the advisor assesses, in a document of this branch (a new one if none fits), whether the branch meets the bar for merging to `master`, with the focus on the CYLBadge re-pin, with a scoring rubric, acceptance criteria, the missing points, fixes and at least ten steps, all in English; (2) Sonnet follows those steps until the score is 100; (3) forward the bug just fixed to the Windows session so it checks the other platforms, aligns the logic and fixes similar bugs; (4) add to the CYLBadge document the edge rule that with no icon the badge anchors on the title; (5) the advisor adds the edge rules for several icons and for a replaced icon (network or local) to the iOS and cross-platform documents, with a design and steps, and Sonnet implements them. |
-| 本节按用户要求使用英文（见右列）。 | Rubric of this task (100, pass 60): this document: 15; the three edge rules with designs in both badge documents: 15; the bug relayed to Windows: 5; the title anchor on iOS, failing tests first: 15; badge set before the icon exists, and icon replacement, on iOS: 15; multiple-icon tests: 5; this repository's own rows of the merge rubric closed (iOS below 27, `pod lib lint`, forwarding tests, screenshots, one CI head): 30. State: TODO, 5 / 100 (the relay). |
+| 本节按用户要求使用英文（见右列）。 | Rubric of this task (100, pass 60): this document: 15; the three edge rules with designs in both badge documents: 15; the bug relayed to Windows: 5; the title anchor on iOS, failing tests first: 15; badge set before the icon exists, and icon replacement, on iOS: 15; multiple-icon tests: 5; this repository's own rows of the merge rubric closed (iOS below 27, `pod lib lint`, forwarding tests, screenshots, one CI head): 30. State: TODO; advisor's estimate is in the high 80s, not re-measured. Of this repository's own rows, iOS below 27, `pod lib lint` and the forwarding tests are done, screenshots lack the old badge class below iOS 27, and no CI head is green yet. |
 | 用户原话（2026-11-30，第二个任务，原文照录）："A<br>核查crossplatform 是否需要对标修复 并继续修复 保持一致性4 个角标缺口（80/100，iOS 已实现）： 新增最小尺寸、四边内边距、文字属性、VoiceOver 描述。不设置时沿用原有行为。<br>多端启动图统一 与iOS保持一致并继续完成本pr合并master评分标准中的missing point为合并到master做准备" | The owner's words (2026-11-30, second task, quoted as written in the left column). In English: choice **A** for PR #788; check whether the other platforms need fixes to match iOS on the four badge options (minimum size, per-edge insets, text attributes, VoiceOver wording; unchanged behaviour when unset) and keep fixing until consistent; make the launch images of all platforms the same, consistent with iOS; keep closing the missing points of this merge rubric. |
-| 本节按用户要求使用英文（见右列）。 | Rubric of the second task (100, pass 60): choice A carried out: 10; parity audit of the four options against iOS, with findings fixed by the platform's owner session: 30; one launch image on every platform, iOS included, each seen on a simulator or emulator: 30; missing points of this document that belong to this session closed: 30. State: TODO, 10 / 100 (choice A: #824 targets `master`, #788 is closed, its branch is kept). |
+| 本节按用户要求使用英文（见右列）。 | Rubric of the second task (100, pass 60): choice A carried out: 10; parity audit of the four options against iOS, with findings fixed by the platform's owner session: 30; one launch image on every platform, iOS included, each seen on a simulator or emulator: 30; missing points of this document that belong to this session closed: 30. State: TODO, 60 / 100 (choice A 10 of 10; parity audit 24 of 30: one gap fixed by its owner in `f2318ade`, Mini Program tab badge sizes open; launch image 12 of 30: iOS set, three apps seen, non-iOS not pushed; this session's missing points 14 of 30). |
 
 ## [CN]结论
 ## [EN]Verdict
 
 | 中文 | English |
 |:---|:---|
-| 本节按用户要求使用英文（见右列）。 | **Not ready to merge to `master`.** Advisor's estimate: **38 / 100** (pass line 60, release line 100), from evidence at `7c68defa` on 2026-11-30. It is an estimate, not a measurement. |
-| 本节按用户要求使用英文（见右列）。 | Branch facts at `7c68defa`: 0 commits behind `origin/master`, a trial merge with `master` has no conflict; the difference is 3127 files (+303,938 / −76,790). |
-| 本节按用户要求使用英文（见右列）。 | CI at `7c68defa` when last read: Android, Animation tests, Docs navigation and WeChat Mini Program succeeded; iOS and Plus child theme test were still queued. |
+| 本节按用户要求使用英文（见右列）。 | **Not ready to merge to `master`.** Advisor's re-estimate: **48 / 100** (pass line 60, release line 100), made at `ea33be8d` on 2026-11-30. It is an estimate, not a measurement. The first estimate, at `7c68defa`, was 38. |
+| 本节按用户要求使用英文（见右列）。 | Branch facts at `ea33be8d`: 0 commits behind `origin/master`; #824 targets `master`. |
+| 本节按用户要求使用英文（见右列）。 | CI at `ea33be8d`: Android, Animation tests, Docs navigation and WeChat Mini Program succeeded; iOS (run 46342303866) and Plus child theme test stayed queued for about two hours, until a later push replaced them. No head has all workflows green yet. |
 
 ## [CN]硬性门槛
 ## [EN]Hard gates
@@ -67,14 +69,14 @@
 | Area / 领域 | Weight | Now | Owner | Acceptance criteria |
 |:---|:---|:---|:---|:---|
 | A. CI on one head | 15 | 5 | Mac + Win | All six workflows succeed on the final SHA. |
-| B. iOS core | 15 | 9 | Mac | Full unit suite on iOS 27.x and on one runtime below 27. `pod lib lint --quick` passes for every podspec. ObjC demo, Example-Swift-04, Gallery, Rive and SwiftManager build. No new warnings. |
+| B. iOS core | 15 | 12 | Mac | Full unit suite on iOS 27.x and on one runtime below 27. `pod lib lint --quick` passes for every podspec. ObjC demo, Example-Swift-04, Gallery, Rive and SwiftManager build. No new warnings. |
 | C. CYLBadge re-pin | 20 | 7 | Mac + dependents | C1–C5 below, 4 points each. |
-| D. Badge behaviour and edge cases | 15 | 4 | Mac + Win | The four options with screenshots: 5. The same names on the other platforms: 3. The reset of removed style aligned on every platform: 2. Title anchor, several icons and icon replacement documented, implemented on iOS and tested: 5. |
+| D. Badge behaviour and edge cases | 15 | 11 | Mac + Win | The four options with screenshots: 5. The same names on the other platforms: 3. The reset of removed style aligned on every platform: 2. Title anchor, several icons and icon replacement documented, implemented on iOS and tested: 5. |
 | E. Other platforms | 10 | 6 | Win | Android tests and app build, HarmonyOS build **and an ohosTest run**, Mini Program, React Native, Flutter. |
-| F. Static analysis | 5 | 3 | Mac (iOS), Win (rest) | The Sonar gate passes on the head; the 52 iOS issues are triaged. |
+| F. Static analysis | 5 | 3 | Mac (iOS), Win (rest) | The Sonar gate passes on the head; the iOS issues are triaged (256 on the pull request, not the 52 first counted). |
 | G. Documents | 5 | 4 | Mac + Win | The navigation check passes; README and `cyl-api-map` rows for each new API; no stale TODO note; task logs scored. |
 | H. Release and owner decisions | 15 | 0 | Owner | PR #788 route: 5. Handover decisions (sections 4 and 8.6): 4. Review of the flat tint commit `a868d237`: 2. Publish chain: 4. |
-| **Total** | **100** | **38** |  |  |
+| **Total** | **100** | **48** |  |  |
 
 ## [CN]CYLBadge repin 适配情况
 ## [EN]CYLBadge re-pin: current state
@@ -83,7 +85,7 @@
 |:---|:---|:---|:---|
 | C1 | One SHA per dependency in every file of this repository, reachable from that dependency's active branch | **Met** | ClassifyMenu `fd5b804a` only (two Podfiles and `classifymenu.pin`), an ancestor of `origin/feat/harmony`; CYLTableViewPlaceHolder `ab5fd16e` only (five lines of `Podfile`), on its active branch; no older SHA outside `docs/`. |
 | C2 | Every consumer of a pin builds; HarmonyOS also runs | **Partly** | On a Mac: ObjC demo with both new pins; Example-Swift-04 with the new ClassifyMenu pin only; Mini Program 278/278; Android tests and app build. Windows: HarmonyOS compiled, **not run**. |
-| C3 | Each dependent pins one CYLTabBarController commit for all its pods, and it contains `b4be370c` and `7c68defa` | **Not met** | Read at 2026-11-30 13:15: ClassifyMenu (`c5634164`) and CYLSearchViewController (`4a5ee02`) pin `e7bb672e`, 104 commits behind; CYLTableViewPlaceHolder (`cc93d542`) moved to `5ef485a5`, 90 commits behind. Neither commit has the four options or the iOS 17 fix. Their sessions are still moving these pins. |
+| C3 | Each dependent pins one CYLTabBarController commit for all its pods, and it contains `b4be370c` and `7c68defa` | **Not met** (1 of 3 verified) | 2026-11-30 17:00: ClassifyMenu `origin/feat/harmony` `c3cc304c` bundles `a5cba35c`, which contains `b4be370c`, `7c68defa` and the title anchor `7e257853`, but not the header fix `a2bb8681`. Not re-read in their repositories, as their sessions reported today: CYLSearchViewController pins `e7bb672e`; CYLTableViewPlaceHolder pins `5ef485a5`, which lacks `b4be370c` and `7c68defa`. |
 | C4 | Dependents use the new options instead of their own workarounds | **Not met** | They cannot before C3. |
 | C5 | CI is green on each pinned dependency commit | **Unknown** | CI of `ab5fd16e` had not finished when its session last reported; the dependency heads have moved since. |
 
@@ -106,9 +108,37 @@
 | Dependents behind (C3–C5), HarmonyOS not run | 13 | Send the re-pin request and the mapping; run ohosTest | Dependents, Win |
 | Badge options: no screenshots, no ports; edge cases open | 11 | Steps 5–10 | Mac, Win |
 | Other platforms not fully run | 4 | Device or emulator runs | Win |
-| 52 iOS Sonar issues not triaged | 2 | Triage on the final head | Mac |
+| iOS Sonar issues: attributed, not all fixed | 2 | See "Sonar triage (iOS)" | Mac, Owner |
 | Stale or unscored notes | 1 | Step 11 | Mac + Win |
 | Release and owner decisions | 15 | Step 13: the questions below | Owner |
+
+## [CN]未解决的缺陷与未验证项
+## [EN]Open defects and unverified items
+
+| Item | State on 2026-11-30 |
+|:---|:---|
+| **Open defect (core):** a UIKit tab button with a title and no icon shows no badge | Traced on iOS 26.3 and 27.2: `cyl_isShowBadge` is false and the host is the `_UITabButton`; the neighbouring tab with an icon shows its badge. `UIControl.cyl_getActualBadgeSuperView` finds no icon view to host it. A fix must also cover title/icon changes and the Liquid Glass button copies. Not fixed; whether it counts as Major for gate G3 is the owner's call. |
+| FlatDesign tab button with no icon | Not traced. `CYLFlatDesignTabBarButton.layoutContent` replaces the component's layout and places `badgeAnchorView` from the image view only, so the title anchor rule does not run there. |
+| Other subclasses with their own layout | CYLTableViewPlaceHolder's `CYLPlaceholderView` (active branch) places the anchor on the icon, or on the title without one, itself. No `layoutContent` override or `badgeAnchorView` use was found in tracked Swift or Objective-C files of CYLSearchViewController; ClassifyMenu was not searched. |
+| `CYLAnimatedItem.h` in Objective-C++ without Clang modules | Fixed in `a2bb8681`: a syntax-only clang compile failed before and passes after. No React Native build yet. |
+| Launch screens | Per the owner (2026-11-30), this repository keeps the CYLTabBar logo. `fd86840d` gives it to seven iOS apps that had a template or blank screen. Seen on an iOS 27.2 simulator with signed builds: the Objective-C demo, the Swift Gallery and the Flutter example. Not seen: the other iOS apps, including React Native (not built). `Example-Rive` and `Example-Swift-SwiftManager` take the storyboard from a sibling example's folder. Non-iOS launch screens are not pushed. |
+| Four badge options, parity with iOS | Read in code and tests. Fixed by the Windows session in `f2318ade`: the Mini Program tab and plus labels now read `accessibilityDescription` (305/305 reported; no screen reader check). **Open:** Mini Program tab bar badges drop `minimumSize` and `contentInsets`. No other difference found; non-iOS UI was not run by the Mac session. |
+
+## [CN]Sonar 分类（iOS）
+## [EN]Sonar triage (iOS)
+
+| Rule (count) | What it is | Decision |
+|:---|:---|:---|
+| S100 (179), S116 (2) | `cyl_` names, mostly public or `@objc` members | Keep: renaming breaks public API. A batch change is the owner's decision. |
+| S1659 (31) | Several variables on one line (colour components, insets), library and tests | TODO: mechanical split; no behaviour change. |
+| S1075 (19) | Literal URLs and paths in demos, samples and MIME checks; one is the public sample URL constant | Keep, apart from review of the parser hits (MIME suffixes, not paths). |
+| S107 (7), S2961 (1) | Initializers and methods with more than seven parameters; `case `default`` | Keep: signatures and a public case name. |
+| S1186 (5), S1172 (2), S2094 (2) | Empty closures, unused parameter, empty classes; mostly in tests | TODO for the test and demo hits. |
+| S1133 (5), S101 (3) | Reminders on deprecated declarations; `_CYL…` class names | Keep. |
+
+| 中文 | English |
+|:---|:---|
+| 本节按用户要求使用英文（见右列）。 | Source: SonarCloud, project `ChenYilong_CYLTabBarController`, pull request 824, unresolved issues, read 2026-11-30: 349 in all, 256 in Swift or Objective-C. The quality gate passed. `git blame` puts all 256 on lines added or changed since `origin/master`, because the Swift port is on this branch, so blame does not separate old names from new code. |
 
 ## [CN]修复步骤
 ## [EN]Steps
@@ -125,7 +155,7 @@
 | 8 | Forwarding tests for `UITabBarItem`, `UIBarButtonItem` and `UIViewController`. | Each option reaches the view that shows the badge. | Mac | DONE 2026-11-30 |
 | 9 | Screenshots of the four options and the title anchor, labeled with `scripts/stitch-screenshots.py`; shut the simulator down. | `scripts/check-screenshot-labels.py` passes. | Mac | DONE 2026-11-30: [anchor](assets/badge-anchor-ios.png), [options](assets/badge-options-ios.png) |
 | 10 | Windows: reset of removed style keys, ports of the four options, the three edge rules, and an ohosTest **run**. | SHAs reported and recorded here. | Win | PARTLY 2026-11-30: reset and the four options pushed (`680bd75b`, `c6e00670`); HarmonyOS ArkUI not built; edge rules mostly TODO |
-| 11 | Update both badge documents, README, `cyl-api-map` and the task logs. | `update-docs-navigation.py --check` passes. | Mac + Win | TODO |
+| 11 | Update both badge documents, README, `cyl-api-map` and the task logs. | `update-docs-navigation.py --check` passes. | Mac + Win | PARTLY 2026-11-30: stale scores replaced, badge rows extended, defects recorded |
 | 12 | One-head CI: agree the last push with Windows, push nothing until the six workflows finish. | Run IDs recorded here. | Mac + Win | TODO |
 | 13 | Put the owner questions below to the owner; act on none of them before an answer. | Answers recorded. | Mac | TODO |
 

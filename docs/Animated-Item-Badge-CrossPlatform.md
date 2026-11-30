@@ -269,7 +269,7 @@
 | 中文 | English |
 |:---|:---|
 | 本节按用户要求使用英文（见右列）。 | iOS design and steps (Mac session, 2026-11-30): [Animated-Item-Badge.md](Animated-Item-Badge.md), "Edge case: with no icon, the badge anchors on the title". |
-| 本节按用户要求使用英文（见右列）。 | **TODO:** iOS (Mac session), then the same behaviour on the other platforms (Windows sessions), including the unchecked hosts above. Score 0/100: iOS 30, Android 25, HarmonyOS 15, Mini Program 15, React Native and Flutter verified through their cores 5, labeled screenshots 10. |
+| 本节按用户要求使用英文（见右列）。 | **TODO:** iOS (Mac session), then the same behaviour on the other platforms (Windows sessions), including the unchecked hosts above. **Update 2026-11-30:** iOS is done on `CYLAnimatedItemView` (`7e257853`); a UIKit tab button without an icon still shows no badge, and the FlatDesign button is not traced ([open items](Merge-To-Master.md)). Android, HarmonyOS and the Mini Program items were ported in `9d86cabe` (no ohosTest run, no screenshots there). Rubric (100): iOS 30, Android 25, HarmonyOS 15, Mini Program 15, React Native and Flutter verified through their cores 5, labeled screenshots 10; not re-measured, so it stays TODO. |
 
 ### [CN]边界准则：多个图标时锚定在哪一个
 ### [EN]Edge case: several icons, which one holds the badge
