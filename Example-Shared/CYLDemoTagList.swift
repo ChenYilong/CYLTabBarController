@@ -170,15 +170,21 @@ final class CYLDemoTagList: NSObject, CYLMenuDelegate {
         return result
     }
 
-    private static let styleConfiguration: [String: Any] = [
+    /// [EN] true after the user switched the example to flat; unset is Liquid Glass. [CN] 用户把示例切换为扁平后为 true；未设置时为液态玻璃。
+    @objc static var usesFlatStyle: Bool { UserDefaults.standard.bool(forKey: "CYLDemoFlatStyle") }
+
+    private static var styleConfiguration: [String: Any] {
+        let background = usesFlatStyle ? "flat" : "liquidGlass"
+        return [
         // [EN] `leading`: a wrapped title starts at the leading margin, not centered. [CN] `leading`：换行的标题从起始边距开始，不居中。
-        CYLMenuStyleKey.titleMaxLines: titleMaxLines, CYLMenuStyleKey.contentAlignment: "leading", CYLMenuStyleKey.backgroundStyle: "liquidGlass",
+        CYLMenuStyleKey.titleMaxLines: titleMaxLines, CYLMenuStyleKey.contentAlignment: "leading", CYLMenuStyleKey.backgroundStyle: background,
         CYLMenuStyleKey.backgroundColor: "#00000000",
         // [EN] Each section is a Liquid Glass card (pin bbe56951 or newer). [CN] 每个分组是一张液态玻璃卡片（pin bbe56951 或更新）。
         CYLMenuStyleKey.sectionStyle: "insetGrouped",
         // [EN] No side inset: the cards line up with the table's own rounded sections (the cell is already inset). [CN] 左右无边距：卡片与表格自己的圆角分组对齐（cell 本身已有边距）。
-        CYLMenuStyleKey.sectionInsets: "{10, 0, 10, 0}", CYLMenuStyleKey.sectionBackgroundStyle: "liquidGlass",
-    ]
+        CYLMenuStyleKey.sectionInsets: "{10, 0, 10, 0}", CYLMenuStyleKey.sectionBackgroundStyle: background,
+        ]
+    }
 
     /// [EN] The tag list configuration of `sections`. [CN] `sections` 的 TagList 配置。
     static func configuration(sections: [[String: Any]]) -> [String: Any] {
@@ -265,16 +271,25 @@ final class CYLDemoTagListCell: UITableViewCell {
     }
 }
 
-/// [EN] The gradient page behind the tag list (light and dark variants), in one place for every page of the example. [CN] TagList 之后的渐变页面（浅色与深色），全部页面共用一处。
+/// [EN] The gradient page behind the tag list, in one place for every page of the example (docs/instructions/examples.md, "Liquid Glass first"):
+/// a light base in light mode, a dark base in dark mode, moving in a wave. It stands still with Reduce Motion or `-CYLDemoStaticGradient YES`.
+/// [CN] TagList 之后的渐变页面，示例的全部页面共用一处（docs/instructions/examples.md，“Liquid Glass first”）：浅色模式为浅色底，深色模式为深色底，
+/// 以波浪方式流动。开启“减弱动态效果”或使用 `-CYLDemoStaticGradient YES` 时静止。
 final class CYLDemoGradientView: UIView {
+    private static let waveKey = "cylDemoWave"
     private let gradient = CAGradientLayer()
 
     override init(frame: CGRect) {
         super.init(frame: frame)
         gradient.startPoint = CGPoint(x: 0, y: 0)
         gradient.endPoint = CGPoint(x: 1, y: 1)
+        gradient.locations = [0, 1]
         layer.addSublayer(gradient)
         updateColors()
+        // [EN] Core Animation drops animations in the background; Reduce Motion can change while the page is shown. [CN] 进入后台后 Core Animation 会移除动画；页面显示期间“减弱动态效果”可能改变。
+        for name in [UIApplication.willEnterForegroundNotification, UIAccessibility.reduceMotionStatusDidChangeNotification] {
+            NotificationCenter.default.addObserver(self, selector: #selector(updateWave), name: name, object: nil)
+        }
     }
 
     @available(*, unavailable)
@@ -285,13 +300,42 @@ final class CYLDemoGradientView: UIView {
         gradient.frame = bounds
     }
 
+    override func didMoveToWindow() {
+        super.didMoveToWindow()
+        updateWave()
+    }
+
     override func traitCollectionDidChange(_ previous: UITraitCollection?) {
         super.traitCollectionDidChange(previous)
         if traitCollection.hasDifferentColorAppearance(comparedTo: previous) { updateColors() }
     }
 
+    /// [EN] Only the geometry moves, so the light / dark change of the colors works during the animation. [CN] 只移动几何参数，因此动画期间颜色的浅色 / 深色切换仍然有效。
+    @objc private func updateWave() {
+        gradient.removeAnimation(forKey: Self.waveKey)
+        guard window != nil, !UIAccessibility.isReduceMotionEnabled, !UserDefaults.standard.bool(forKey: "CYLDemoStaticGradient") else { return }
+        let moves: [(String, Any, Any)] = [
+            ("locations", [0.0, 0.55], [0.45, 1.0]),
+            ("startPoint", CGPoint(x: 0, y: 0), CGPoint(x: 0.5, y: 0)),
+            ("endPoint", CGPoint(x: 1, y: 0.8), CGPoint(x: 0.6, y: 1)),
+        ]
+        let wave = CAAnimationGroup()
+        wave.animations = moves.map { keyPath, from, to in
+            let animation = CABasicAnimation(keyPath: keyPath)
+            animation.fromValue = from
+            animation.toValue = to
+            return animation
+        }
+        wave.duration = 4
+        wave.autoreverses = true
+        wave.repeatCount = .infinity
+        wave.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
+        gradient.add(wave, forKey: Self.waveKey)
+    }
+
     private func updateColors() {
-        let hexes = traitCollection.userInterfaceStyle == .dark ? [0x5B2A3C, 0x1F4A63, 0x3B2D5C] : [0xFFB199, 0x7EC8E3, 0xC3AED6]
+        // [EN] #00033F and #00FFBC (the owner's iTerm2 colors): into white in light mode, on the navy in dark mode. [CN] #00033F 与 #00FFBC（所有者的 iTerm2 颜色）：浅色模式混入白色，深色模式铺在深蓝底上。
+        let hexes = traitCollection.userInterfaceStyle == .dark ? [0x00033F, 0x005B6B] : [0xA6FFE8, 0xB8B8C9]
         gradient.colors = hexes.map { UIColor(red: CGFloat(($0 >> 16) & 0xFF) / 255, green: CGFloat(($0 >> 8) & 0xFF) / 255, blue: CGFloat($0 & 0xFF) / 255, alpha: 1).cgColor }
     }
 }

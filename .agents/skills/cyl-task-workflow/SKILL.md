@@ -100,3 +100,7 @@ Before any task in this repository, read `docs/instructions/behavioral.md` in fu
 ## Read the git tag file before any git operation (added 2026-11-22, owner)
 
 Before any git operation (commit, push, pull, rebase, merge, branch, tag, reset, pull request), read `docs/instructions/git.md` in full, every line, then run the git command (`docs/instructions/instructions.md`, rule 6).
+
+## Reading outside the repository (updated 2026-11-30, owner)
+
+One project-related file outside the repository may be read without asking. For two or more (counted per task; a listing or search counts as two or more), ask the advisor with the paths and the reason: read if it says needed; if it cannot decide, the owner authorizes. Reads only; never credentials or unrelated folders; the advisor grants no tool permission. Name the outside files read in the reply. Full rule: `docs/instructions/file-scope.md`.

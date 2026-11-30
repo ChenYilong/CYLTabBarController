@@ -88,11 +88,14 @@ class CYLHomeViewController: CYLDemoBadgeTableViewController, UITabBarController
 
     /// [EN] A new Liquid Glass tab bar with the registered plus button's context. [CN] 使用已注册 PlusButton 的 context 新建液态玻璃 TabBar。
     @objc private func refreshTabBar(_ _: Any?) {
+        UserDefaults.standard.set(false, forKey: "CYLDemoFlatStyle")
         CYLPlusButtonSubclass.register()
         CYLMainRootViewController.current()?.createNewTabBar(withContext: NSStringFromClass(CYLTabBarController.self))
     }
 
     @objc private func flatDesignTabBar(_ _: Any?) {
+        // [EN] The choice is kept, and the tag lists follow it. [CN] 记住选择，TagList 随之切换。
+        UserDefaults.standard.set(true, forKey: "CYLDemoFlatStyle")
         CYLMainRootViewController.current()?.createFlatDesignTabBar()
     }
 

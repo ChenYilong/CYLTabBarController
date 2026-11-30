@@ -38,6 +38,9 @@
         [self createFlatDesignTabBar];
     } else if (manifestTheme.length > 0 && [self createManifestTabBarWithTheme:manifestTheme]) {
         // [EN] Built from the manifest. [CN] 已由清单创建。
+    } else if ([[NSUserDefaults standardUserDefaults] boolForKey:@"CYLDemoFlatStyle"]) {
+        // [EN] The user switched to flat; Liquid Glass otherwise. [CN] 用户已切换为扁平；否则为液态玻璃。
+        [self createFlatDesignTabBar];
     } else {
         [self createLiquidGlassTabBar];
     }

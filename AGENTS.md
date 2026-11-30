@@ -20,7 +20,8 @@ Every rule has a tag. Each tag has a visible heading with its summary; the full 
 ## File access scope (tag: `file-scope`)
 
 - By default, read files only under the path of this Git repository: the project whose folder name the reply greeting carries (`<folder>` in the `reply-greeting` tag). Never go beyond this project.
-- Reading anything outside it needs the owner's authorization. Without that permission, reading files outside the repository is forbidden.
+- Outside it, one project-related file may be read without asking. Two or more (counted per task; any listing or search counts): ask the advisor; read if it says needed; if it cannot decide, the owner authorizes.
+- Reads only. Never credentials or unrelated folders; the advisor grants no tool permission.
 - Full rule: at reference of this tag (not required; do not read by default).
 
 ## Task workflow and sessions (tag: `task-workflow`)
@@ -78,7 +79,7 @@ Every rule has a tag. Each tag has a visible heading with its summary; the full 
 ## Examples and demos (tag: `examples`)
 
 - Examples import only `CYLTabBarController`; tables use the inset grouped style; demo rows never on the first tab, spread over the others; the first tab mirrors the Objective-C example.
-- Tag lists and CYLTabBarController show Liquid Glass first, with one tap switch to flat; pages behind the bar have a waving gradient: `#A6FFE8` → `#B8B8C9` in light mode, `#00033F` → `#005B6B` in dark mode (the owner's iTerm2 colors on a light or dark base).
+- Tag lists and CYLTabBarController show Liquid Glass first, with a tap control to switch to flat; pages behind the bar have a waving gradient: `#A6FFE8` → `#B8B8C9` in light mode, `#00033F` → `#005B6B` in dark mode (the owner's iTerm2 colors on a light or dark base).
 - Principle: in light mode an example page has a light background, in dark mode a dark one, clearly different, so components are tested over both.
 - The demo adds the first tab's cover itself, later; animated icon pages offer Play all, speed, and loop; default setup: plus button with its own page, a local configuration file, a raised plus button. New demos follow `cyl-new-project`.
 - A demo list that needs sections uses a CollectionViewClassifyMenu tag list (title and icon per row, a titled section header, adaptive tag width, titles wrap up to 3 lines in an example, a More / Less toggle with its built-in icon, tap as the old cell, long press shows the subtitle in an arrow callout through the tag list's long-press API; what a title says in brackets moves into the subtitle, so tag titles stay short; tags use the library's Liquid Glass style).

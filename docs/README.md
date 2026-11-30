@@ -324,6 +324,8 @@ docs/
 │   ├── demo-test-list-objc-classic.png
 │   ├── docs-navigation-index.png
 │   ├── example-day-night-gradient-android-harmonyos.png
+│   ├── example-day-night-gradient-glass-flat-ios.png
+│   ├── example-gradient-wave-ios.png
 │   ├── examples-dark-mode-default-tint-09bb7bec.png
 │   ├── examples-taglist-liquid-glass-903d0443.png
 │   ├── examples-taglist-short-titles-6e5e67ec.png
