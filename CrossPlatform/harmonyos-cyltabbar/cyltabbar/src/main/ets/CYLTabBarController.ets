@@ -432,8 +432,8 @@ export struct CYLTabBarController {
   @State private cylGifColorKindRevision: number = 0;
   /**
    * [EN] -cyl_coverVisiableTabImageViewOrTabButton:...: an image covering a whole tab button (index -> image), as the
-   *      Example's Taobao-style Home cover; undefined: none.
-   * [CN] 覆盖整个 Tab 按钮的图片（索引 -> 图片），如示例中仿淘宝的首页封面；undefined 表示无。
+   *      Example's round Home cover; undefined: none.
+   * [CN] 覆盖整个 Tab 按钮的图片（索引 -> 图片），如示例中的圆形首页封面；undefined 表示无。
    */
   @Prop tabCoverImages: (ResourceStr | undefined)[] = [];
   @State private replayTokens: number[] = [];

@@ -23,7 +23,7 @@ by tag and kept under 200 lines: see [instructions.md](instructions.md)).
   screenshot without the owner's go, and record where the image comes from. One image with a tint per mode: build it
   with `UIImage.cylImage(withTemplate:tintColor:)`; on iOS 27.2 a view's tint is ignored inside the tab button.
 - **Demo behavior: the first tab's cover is added by the demo, later.** In the Objective-C example the big icon over
-  the first tab (the "淘" cover, `-setSelectedCoverShow:`) is put on by the example itself, 1.5 s after launch
+  the first tab (the round app-icon cover, `-setSelectedCoverShow:`) is put on by the example itself, 1.5 s after launch
   (`-cyl_demo_decorateTabBarController:`), not by the library. Icons are replaced the normal way (skins, network icons,
   `-setTabBarItemIcon:…`), and a cover added after them stays on top. Every example (iOS, Android, React Native,
   Flutter) does the same: when the tab icons change (a new skin, icons downloaded from the network), the example adds

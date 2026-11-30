@@ -755,6 +755,13 @@ class _ExamplePageState extends State<CYLExamplePage> {
     );
   }
 
+  /// The Home tab's cover for this platform and appearance. 当前平台与外观下的首页封面。
+  String _coverAsset(BuildContext context) {
+    final platform = Theme.of(context).platform == TargetPlatform.iOS ? 'ios' : 'android';
+    final mode = MediaQuery.platformBrightnessOf(context) == Brightness.dark ? 'dark' : 'light';
+    return 'assets/home_select_cover_${platform}_$mode.png';
+  }
+
   @override
   Widget build(BuildContext context) {
     final dark = MediaQuery.platformBrightnessOf(context) == Brightness.dark;
@@ -1005,7 +1012,7 @@ class _ExamplePageState extends State<CYLExamplePage> {
               )
             : null,
         tabCoverImages: _decorated && _coverShown
-            ? const [CYLTabBarImage.asset('assets/home_select_cover.png')]
+            ? [CYLTabBarImage.asset(_coverAsset(context))]
             : const [],
         loggedIn: widget.loggedIn,
         onLoginStateChange: widget.onLoggedInChange,

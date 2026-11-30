@@ -630,7 +630,7 @@ function CYLMainTabBar({
         selectedIndex={plusPageSelected ? -1 : selectedIndex}
         badgeStyles={skinnedBadges}
         plusButtonBadge={decorated ? { value: '1', animation: 'bounce' } : undefined}
-        tabCoverImages={decorated && coverShown ? [require('./assets/home_select_cover.png')] : []}
+        tabCoverImages={decorated && coverShown ? [HOME_COVERS[Platform.OS === 'ios' ? 'ios' : 'android'][dark ? 'dark' : 'light']] : []}
         onTabSelect={(index) => {
           setPlusPageSelected(index < 0);
           if (index < 0) return;
@@ -708,6 +708,15 @@ const PLUS_BUTTON: CYLTabBarPlusButton = {
  * ObjC 示例的标题偏移（标题对齐的 PlusButton 随之移动）与 TabBar 外观：标题 10pt，未选中红色、选中绿色。整个 TabBar 的值写在皮肤的命名值中，
  * iOS 上生成同样的 `UITabBarAppearance`。
  */
+/**
+ * The Home tab's cover per platform and appearance (Metro needs literal require paths).
+ * 首页封面，按平台与外观区分（Metro 要求 require 路径为字面量）。
+ */
+const HOME_COVERS = {
+  ios: { light: require('./assets/home_select_cover_ios_light.png'), dark: require('./assets/home_select_cover_ios_dark.png') },
+  android: { light: require('./assets/home_select_cover_android_light.png'), dark: require('./assets/home_select_cover_android_dark.png') },
+};
+
 const CONFIGURATION = {
   CYLTabBarControllerTitlePositionAdjustment: [0, -3.5],
   // -[MainTabBarController setUpLoginRequiredTabs] (issue #19). 需要登录的 Tab。

@@ -83,7 +83,7 @@ const CYL_BADGE_ICON: number = 30;
 struct Index {
   @State selectedIndex: number = 0;
   @State plusBadge: number = 1;
-  // [EN] Item 2: the Taobao-style cover on Home after 1.5 s (setSelectedCoverShow:). [CN] 第 2 项：1.5 秒后首页的仿淘宝封面。
+  // [EN] Item 2: the round app-icon cover on Home after 1.5 s (setSelectedCoverShow:). [CN] 第 2 项：1.5 秒后首页的圆形应用图标封面。
   @State covers: (ResourceStr | undefined)[] = [];
   @State tabs: CYLTabBarItemAttributes[] = CYL_TABS.slice();
   @State titleOffset: CYLOffset = { horizontal: 0, vertical: 0 };
