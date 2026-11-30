@@ -451,8 +451,13 @@ open class CYLFlatDesignTabBarButton: CYLAnimatedItemView {
         applyIconTintColor(iconColorForCurrentState())
         // [EN] This layout replaces the component's, so it also keeps the badge view on the icon, above the animation view.
         // [CN] 本布局替代组件的布局，因此也要让角标视图保持在图标上、动画视图之上。
-        badgeAnchorView.frame = imageView.frame.inset(by: imageView.image?.alignmentRectInsets ?? .zero)
+        // [EN] With no icon it sits on the title, as in the component. [CN] 没有图标时与组件一样放在标题上。
+        let anchorFrame = showsImage ? imageView.frame.inset(by: imageView.image?.alignmentRectInsets ?? .zero) : titleLabel.frame
+        let anchorResized = badgeAnchorView.bounds.size != anchorFrame.size
+        badgeAnchorView.frame = anchorFrame
+        badgeAnchorView.isHidden = !(showsImage || showsTitle)
         bringSubviewToFront(badgeAnchorView)
+        if anchorResized { badgeAnchorView.cylLayoutBadgeAtTopRightCorner() }
     }
 
     private func titleTextAttributesForCurrentState() -> [NSAttributedString.Key: Any] {

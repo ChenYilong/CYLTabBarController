@@ -239,17 +239,31 @@ extension UITabBarItem {
      */
     @objc(cyl_moveBadgeToCurrentTabButtonIfNeeded)
     public dynamic func cylMoveBadgeToCurrentTabButtonIfNeeded() {
-        guard CYLTabBarItemBadgeSupport.isCoreAvailable,
-              let oldButton = objc_getAssociatedObject(self, CYLTabBarItemBadgeSupport.lastBadgeButton) as? UIControl,
-              let currentButton = cyl_tabButton, oldButton !== currentButton, !CYLUtils.isLiquidGlassActive(),
-              let oldHost = (oldButton as UIView).cyl_getActualBadgeSuperView() as? UIView,
-              let newHost = (currentButton as UIView).cyl_getActualBadgeSuperView() as? UIView else {
+        cylMoveBadgeToCurrentTabButton(retries: 3)
+    }
+
+    private func cylMoveBadgeToCurrentTabButton(retries: Int) {
+        guard CYLTabBarItemBadgeSupport.isCoreAvailable, !CYLUtils.isLiquidGlassActive(), let currentButton = cyl_tabButton else {
+            return
+        }
+        // [EN] The button is remembered on every call: a badge shown through the view controller or the button never passed the item.
+        // [CN] 每次调用都记录按钮：通过视图控制器或按钮显示的角标不经过 item。
+        let oldButton = objc_getAssociatedObject(self, CYLTabBarItemBadgeSupport.lastBadgeButton) as? UIControl
+        let oldHost = oldButton.flatMap { $0 === currentButton ? nil : cylViewShowingBadge(in: $0) }
+        guard let oldHost, let badge = oldHost.cyl_badge else {
+            objc_setAssociatedObject(self, CYLTabBarItemBadgeSupport.lastBadgeButton, currentButton, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
+            return
+        }
+        // [EN] A replaced button may not have placed its icon yet, and the tab bar may not be laid out again: keep the old
+        //      button's record and try again on the next turn of the main run loop, a few times.
+        // [CN] 新按钮可能尚未排好图标，TabBar 也可能不再布局：保留旧按钮记录，在主 run loop 的下一轮再试，次数有限。
+        guard let newHost = (currentButton as UIView).cyl_getActualBadgeSuperView() as? UIView else {
+            if retries > 0 {
+                DispatchQueue.main.async { [weak self] in self?.cylMoveBadgeToCurrentTabButton(retries: retries - 1) }
+            }
             return
         }
         objc_setAssociatedObject(self, CYLTabBarItemBadgeSupport.lastBadgeButton, currentButton, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
-        guard let badge = oldHost.cyl_badge, oldHost.cyl_isShowBadge() else {
-            return
-        }
         newHost.cyl_badgeFont = oldHost.cyl_badgeFont
         newHost.cyl_badgeBackgroundColor = oldHost.cyl_badgeBackgroundColor
         newHost.cyl_badgeTextColor = oldHost.cyl_badgeTextColor
@@ -266,6 +280,18 @@ extension UITabBarItem {
         let animationTypeValue = oldHost.cyl_badgeAnimationTypeValue
         oldHost.cyl_clearBadge()
         cyl_showBadgeValue(badge.text ?? "", animationTypeValue: animationTypeValue)
+    }
+
+    /**
+     * [EN] The view in a replaced button that still shows the badge. Looked up, not worked out again: off screen, the old
+     *      button may name another host (a title anchor, or none).
+     * [CN] 被替换按钮中仍在显示角标的视图。直接查找而不重新推算：离开界面后，旧按钮推算出的宿主可能不同（标题锚点或没有）。
+     */
+    private func cylViewShowingBadge(in view: UIView) -> UIView? {
+        for subview in view.subviews {
+            if let found = cylViewShowingBadge(in: subview) { return found }
+        }
+        return view is UIControl || !view.cyl_isShowBadge() ? nil : view
     }
 
     /**

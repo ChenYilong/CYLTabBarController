@@ -40,6 +40,10 @@ enum CYLControlBadgeKeys {
      * [CN] `-cylPerformOnBadgeLayers:` 执行期间大于 0（UIKit，只在主线程）。
      */
     static var layerPerformDepth = 0
+    /**
+     * [EN] The view the control showed its badge on last. [CN] 控件最近一次显示角标所在的视图。
+     */
+    static let lastHost = CYLUtilsKeys.key("cyl_followBadgeHost")
 }
 
 /**
@@ -251,7 +255,46 @@ extension UIControl {
      */
     @objc(cyl_showBadgeValueInThisLayer:animationTypeValue:)
     dynamic func cylShowBadgeValueInThisLayer(_ value: String, animationTypeValue: NSNumber) {
-        cyl_actualBadgeView?.cyl_showBadgeValue(value, animationType: CYLBadgeAnimationType(rawValue: animationTypeValue.uintValue) ?? .none)
+        let host = cyl_actualBadgeView
+        objc_setAssociatedObject(self, CYLControlBadgeKeys.lastHost, host, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
+        host?.cyl_showBadgeValue(value, animationType: CYLBadgeAnimationType(rawValue: animationTypeValue.uintValue) ?? .none)
+    }
+
+    /**
+     * [EN] Moves a shown badge when this tab button's badge host changed: from the title to an icon that arrived, or back to
+     *      the title when the icon was removed. Called on every layout of `CYLTabBar`.
+     * [CN] Tab 按钮的角标宿主改变时移动显示中的角标：从标题移到新出现的图标，或在图标移除后移回标题。`CYLTabBar` 每次布局时调用。
+     */
+    func cylFollowBadgeHost() {
+        guard let last = objc_getAssociatedObject(self, CYLControlBadgeKeys.lastHost) as? UIView,
+              let host = cyl_actualBadgeView, host !== last else {
+            return
+        }
+        objc_setAssociatedObject(self, CYLControlBadgeKeys.lastHost, host, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
+        guard last.cyl_isShowBadge() else { return }
+        // [EN] This layer only: the other layer's control follows its own host. [CN] 只处理本图层：另一图层的控件跟随它自己的宿主。
+        CYLControlBadgeKeys.layerPerformDepth += 1
+        defer { CYLControlBadgeKeys.layerPerformDepth -= 1 }
+        last.cylMoveBadge(to: host)
+    }
+
+    /**
+     * [EN] A tab with a title and no icon at all (not an icon hidden for a view shown in its place, #601).
+     * [CN] 只有标题、完全没有图标的 Tab（不包括为替换显示而隐藏的图标，#601）。
+     */
+    private var cylTitleOnlyTabLabel: UILabel? {
+        let imageView = cylTabImageView()
+        // [EN] After an icon is removed UIKit keeps an empty 0 x 0 image. [CN] 图标移除后 UIKit 会保留一张 0 x 0 的空图片。
+        guard (imageView?.image?.size.width ?? 0) <= 0, imageView?.cyl_badgeHostReplacedByIconView != true, cylTabBarItemAnimationView() == nil else {
+            return nil
+        }
+        // [EN] Not `cylTabLabel()`: its first match can be the text label inside a badge, which comes before the title.
+        // [CN] 不用 `cylTabLabel()`：它的第一个匹配可能是角标内部的文字 Label，排在标题之前。
+        return cylAllSubviews().compactMap { $0 as? UILabel }.first { label in
+            (label as UIView).cylIsTabLabel() && NSStringFromClass(type(of: label)).hasSuffix("CYLBadgeLabel") == false
+                && !(label.superview is CYLTabBarBadgeView)
+                && !(label.text ?? "").isEmpty
+        }
     }
 
     public override func cyl_isShowBadge() -> Bool {
@@ -311,6 +354,11 @@ extension UIControl {
         //      UIKit 的 Tab 按钮。
         if let iconHost = cylAnimatedItemBadgeHost() {
             actualBadgeSuperView = iconHost
+        } else if NSStringFromClass(type(of: self)).contains("TabButton") || NSStringFromClass(type(of: self)).contains("TabBarButton"),
+                  let label = cylTitleOnlyTabLabel {
+            // [EN] No icon: a transparent anchor over the title, so the badge sits at the top right of the text.
+            // [CN] 没有图标：在标题上放一个透明锚点，使角标位于文字右上角。
+            return cylBadgeAnchorViewAligned(to: label)
         } else if let animationView, !animationView.cylIsInvisiable() || animationView.cyl_badgeHostReplacedByIconView {
             actualBadgeSuperView = animationView
         } else if let tabImageView, !tabImageView.cylIsInvisiable() || tabImageView.cyl_badgeHostReplacedByIconView {

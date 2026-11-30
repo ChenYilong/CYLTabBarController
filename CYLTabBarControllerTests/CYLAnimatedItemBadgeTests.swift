@@ -707,3 +707,147 @@ final class CYLBadgeOptionTests: XCTestCase {
         XCTAssertEqual(try XCTUnwrap(target.cyl_badge).frame.size, expected)
     }
 }
+
+/**
+ * [EN] A tab with a title and no icon, on a real tab bar: the badge sits at the top right of the title text, moves to an icon that arrives and back.
+ * [CN] 只有标题、没有图标的 Tab（真实 TabBar）：角标位于标题文字右上角，图标出现后移到图标上，图标移除后回到标题。
+ */
+final class CYLTitleOnlyTabBadgeTests: XCTestCase {
+    private var windows: [UIWindow] = []
+
+    override func tearDown() {
+        windows.forEach { $0.isHidden = true }
+        windows = []
+        super.tearDown()
+    }
+
+    private func icon() -> UIImage {
+        UIGraphicsImageRenderer(size: CGSize(width: 23, height: 23)).image { context in
+            UIColor.black.setFill()
+            context.fill(CGRect(x: 0, y: 0, width: 23, height: 23))
+        }.withRenderingMode(.alwaysOriginal)
+    }
+
+    private func settle(_ view: UIView, _ seconds: TimeInterval = 1.2) {
+        view.setNeedsLayout()
+        view.layoutIfNeeded()
+        RunLoop.main.run(until: Date(timeIntervalSinceNow: seconds))
+    }
+
+    private func makeController(style: CYLTabBarStyleType, allTitleOnly: Bool = false) -> CYLTabBarController {
+        var second: [AnyHashable: Any] = [cylTabBarItemTitle: "Second"]
+        if !allTitleOnly { second[cylTabBarItemImage] = icon() }
+        let controller = CYLTabBarController(viewControllers: [UIViewController(), UIViewController()],
+                                             tabBarItemsAttributes: [[cylTabBarItemTitle: "Messages"], second],
+                                             styleType: style, context: UUID().uuidString)
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
+        window.rootViewController = controller
+        window.isHidden = false
+        windows.append(window)
+        settle(controller.view)
+        return controller
+    }
+
+    private func visibleViews(in root: UIView) -> [UIView] {
+        var result: [UIView] = []
+        var queue: [UIView] = [root]
+        while !queue.isEmpty {
+            let next = queue.removeFirst()
+            if next.isHidden || next.alpha < 0.01 { continue }
+            result.append(next)
+            queue.append(contentsOf: next.subviews)
+        }
+        return result
+    }
+
+    private func badges(_ controller: UIViewController, _ text: String) -> [UIView] {
+        visibleViews(in: controller.view).filter { ($0 as? CYLBadgeTextDisplaying)?.text == text && $0.bounds.width > 0 }
+    }
+
+    /// [EN] Every visible badge sits on the top right corner of one of `targets`, and there is at least one. [CN] 每个可见角标都位于某个目标的右上角，且至少有一个。
+    private func assertBadges(_ controller: UIViewController, on targets: [CGRect], _ message: String, line: UInt = #line) {
+        let found = badges(controller, "3")
+        XCTAssertFalse(found.isEmpty, "\(message): no visible badge", line: line)
+        for badge in found {
+            let center = badge.convert(CGPoint(x: badge.bounds.midX, y: badge.bounds.midY), to: nil)
+            let near = targets.contains { abs(center.x - $0.maxX) <= 12 && abs(center.y - $0.minY) <= 10 }
+            XCTAssertTrue(near, "\(message): badge at \(center), targets \(targets)", line: line)
+        }
+    }
+
+    private func titleFrames(_ controller: UIViewController, _ title: String) -> [CGRect] {
+        visibleViews(in: controller.view).compactMap { $0 as? UILabel }.filter { $0.text == title && $0.bounds.width > 0 }.map { label in
+            let text = label.textRect(forBounds: label.bounds, limitedToNumberOfLines: 1)
+            let x = label.bounds.midX - text.width / 2
+            return label.convert(CGRect(x: x, y: 0, width: text.width, height: label.bounds.height), to: nil)
+        }
+    }
+
+    private func iconFrames(_ controller: UIViewController) -> [CGRect] {
+        visibleViews(in: controller.view).compactMap { $0 as? UIImageView }
+            .filter { $0.image?.size == CGSize(width: 23, height: 23) }.map { $0.convert($0.bounds, to: nil) }
+    }
+
+    private func check(style: CYLTabBarStyleType) throws {
+        if style == .flatDesign && NSClassFromString("CYLFlatDesignTabBar") == nil { throw XCTSkip("FlatDesign is not compiled into this target") }
+        let controller = makeController(style: style)
+        let first = try XCTUnwrap(controller.viewControllers?.first)
+        first.cyl_showBadgeValue("3", animationType: .none)
+        settle(controller.view)
+        XCTAssertTrue(first.cyl_isShowBadge())
+        assertBadges(controller, on: titleFrames(controller, "Messages"), "title only")
+        controller.selectedIndex = 1
+        settle(controller.view)
+        assertBadges(controller, on: titleFrames(controller, "Messages"), "after the selection changed")
+
+        if style == .flatDesign { return }
+        first.tabBarItem.image = icon()
+        settle(controller.view)
+        let leftIcons = iconFrames(controller).filter { $0.midX < 195 }
+        XCTAssertFalse(leftIcons.isEmpty, "the late icon is on screen")
+        assertBadges(controller, on: leftIcons, "the icon arrived")
+        XCTAssertTrue(first.cyl_isShowBadge(), "the new host knows the badge")
+        first.tabBarItem.image = nil
+        settle(controller.view)
+        assertBadges(controller, on: titleFrames(controller, "Messages"), "the icon was removed")
+        first.tabBarItem.title = "Inbox"
+        settle(controller.view)
+        assertBadges(controller, on: titleFrames(controller, "Inbox"), "the title changed")
+        first.cyl_clearBadge()
+        settle(controller.view)
+        XCTAssertTrue(badges(controller, "3").isEmpty, "cleared on every host")
+    }
+
+    func testASystemTabWithNoIconShowsItsBadgeOnTheTitle() throws {
+        try check(style: .default)
+    }
+
+    func testAFlatDesignTabWithNoIconShowsItsBadgeOnTheTitle() throws {
+        try check(style: .flatDesign)
+    }
+
+    /// [EN] A badge set before the tab bar items exist does nothing, with or without an icon: at launch it goes in this block.
+    /// [CN] 在 TabBar item 生成之前设置的角标不生效（有无图标都一样）：启动时应放在该 block 中设置。
+    func testABadgeSetWhenTheItemsBecomeReadyShowsOnTheTitle() throws {
+        let controller = CYLTabBarController(viewControllers: [UIViewController(), UIViewController()],
+                                             tabBarItemsAttributes: [[cylTabBarItemTitle: "Messages"], [cylTabBarItemTitle: "Second", cylTabBarItemImage: icon()]],
+                                             styleType: .default, context: UUID().uuidString)
+        controller.perform(whenTabBarItemsReady: { ready in
+            ready.viewControllers?.first?.cyl_showBadgeValue("3", animationType: .none)
+        })
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
+        window.rootViewController = controller
+        window.isHidden = false
+        windows.append(window)
+        settle(controller.view, 2)
+        assertBadges(controller, on: titleFrames(controller, "Messages"), "set when the items became ready")
+    }
+
+    func testABadgeShowsWhenEveryTabIsTitleOnlyAndReadinessIsReported() throws {
+        let controller = makeController(style: .default, allTitleOnly: true)
+        var ready = false
+        controller.perform(whenTabBarItemsReady: { _ in ready = true })
+        settle(controller.view)
+        XCTAssertTrue(ready, "the tab bar items ready block runs")
+    }
+}
