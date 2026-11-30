@@ -770,8 +770,9 @@ Component({
 
     /**
      * [EN] Render data of the plus button's badge (cylShowBadgeValue with the plus button's identifier), at the top
-     *      right of its image, as the tabs' badges.
-     * [CN] PlusButton 角标（使用 PlusButton 标识调用 cylShowBadgeValue）的渲染数据，位于其图片右上角，与 Tab 的角标相同。
+     *      right of its image, as the tabs' badges; with a title only, on the title (`badgeOnTitle`).
+     * [CN] PlusButton 角标（使用 PlusButton 标识调用 cylShowBadgeValue）的渲染数据，位于其图片右上角，与 Tab 的角标相同；
+     *      只有标题时位于标题上（`badgeOnTitle`）。
      */
     cylPlusBadge(identifier) {
       const text = cylBadgeText(this.cylBadges[identifier]);
@@ -818,19 +819,25 @@ Component({
       const top = plus.alignsTitle && titleHeight ? alignedTop : centerY - imageHeight / 2;
       const color = selected ? plus.selectedTitleColor : plus.titleColor;
       const widthStyle = plus.width ? ` width: ${plus.width}px;` : '';
+      const title = cylPlusTitle(plus, selected);
+      const image = selected ? plus.selectedImage : plus.image;
+      const badge = this.cylPlusBadge(plus.identifier || 'cyl-plus-button');
       return {
         key: plus.key,
         isPlusButton: true,
         selected,
         showsSelection: selected && plus.showsSelection,
-        title: cylPlusTitle(plus, selected),
-        image: selected ? plus.selectedImage : plus.image,
+        title,
+        image,
         backgroundImage: plus.backgroundImage,
         buttonStyle: `top: ${top}px; height: ${height}px;${widthStyle}`,
         hitStyle: cylPlusHitStyle(plus),
         imageStyle: `width: ${imageWidth}px; height: ${imageHeight}px;`,
         titleStyle: `${cylDeclaration('color', color)}${(selected ? plus.selectedTitleFontStyle : plus.titleFontStyle) || ''}`,
-        badge: this.cylPlusBadge(plus.identifier || 'cyl-plus-button'),
+        badge,
+        // [EN] The one badge rule: with a title and neither an image nor a background image, the badge sits on the title.
+        // [CN] 单一角标规则：只有标题、没有图片也没有背景图时，角标位于标题上。
+        badgeOnTitle: !!(badge && title && !image && !plus.backgroundImage),
         accessibilityLabel: cylSpokenLabel(plus.accessibilityLabel, cylBadgeText(this.cylBadges[plus.identifier || 'cyl-plus-button']),
           this.cylBadgeAttributes[plus.identifier || 'cyl-plus-button']),
         accessibilityIdentifier: plus.accessibilityIdentifier,
