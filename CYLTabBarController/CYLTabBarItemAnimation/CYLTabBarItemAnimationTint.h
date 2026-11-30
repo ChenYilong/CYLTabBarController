@@ -66,10 +66,11 @@ typedef NS_ENUM(NSInteger, CYLTabBarItemAnimationRenderingMode) {
 FOUNDATION_EXTERN CYLTabBarItemAnimationRenderingMode CYLTabBarItemAnimationRenderingModeFromString(NSString * _Nullable text, CYLTabBarItemAnimationRenderingMode fallback);
 
 /*!
- * [EN] The rendering mode the tab flow gave `view` (`CYLTabBarItemAnimationPrepareTint`): the URL's `renderingMode` option, else alwaysOriginal when the
- *      tab URL has no tint option (tab bars keep the file's own colors). Automatic for a view the tab flow did not prepare.
- * [CN] Tab 流程为 `view` 给出的渲染模式（`CYLTabBarItemAnimationPrepareTint`）：URL 的 `renderingMode` 选项，Tab URL 没有着色选项时为 alwaysOriginal
- *      （TabBar 保持文件自己的颜色）。Tab 流程没有准备过的视图为 automatic。
+ * [EN] The rendering mode the tab flow gave `view` (`CYLTabBarItemAnimationPrepareTabTint`): the URL's `renderingMode`, else the bar's default;
+ *      `automatic` is decided there, once: alwaysTemplate for a one-color file, else alwaysOriginal. alwaysOriginal when the URL has a `tint`.
+ *      Automatic for a view the tab flow did not prepare.
+ * [CN] Tab 流程为 `view` 给出的渲染模式（`CYLTabBarItemAnimationPrepareTabTint`）：URL 的 `renderingMode`，否则为栏级默认值；`automatic` 在该处
+ *      一次判定：单色文件为 alwaysTemplate，否则为 alwaysOriginal。URL 带 `tint` 时为 alwaysOriginal。Tab 流程没有准备过的视图为 automatic。
  */
 FOUNDATION_EXTERN CYLTabBarItemAnimationRenderingMode CYLTabBarItemAnimationTabFlowRenderingMode(UIView * _Nullable view);
 
