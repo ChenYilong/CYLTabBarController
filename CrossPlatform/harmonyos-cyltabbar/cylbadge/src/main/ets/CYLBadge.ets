@@ -591,6 +591,10 @@ export struct CYLBadgeView {
               color: this.badge.borderColor ?? this.appearance().borderColor ?? Color.Transparent })
         }
       }
+      // [EN] The badge's own size. Without it, in an anchor smaller than the badge (the 1 vp anchor of a title) the text is drawn at the bottom of the
+      //      shape, partly outside it. [CN] 角标自身的尺寸。没有它时，在比角标小的锚点中（标题的 1 vp 锚点），文字会画在底色下部并部分超出。
+      .width(this.cylBadgeWidth())
+      .height(this.cylBadgeHeight())
       // [EN] Every badge (dot, number, text) is centred 2 vp right of the icon's top-right corner, plus centerOffset, as iOS
       //      (center 2 pt right of the host's right edge) and Android (badgeOrigin: anchorRight + 2 dp - width / 2):
       //      a wide badge grows to both sides of that point (issue list #25).

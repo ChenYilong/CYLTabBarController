@@ -62,5 +62,35 @@ export default function cylAnimatedItemBadgeAnchorTest() {
       expect(Math.abs(dy) <= 2 * density).assertTrue();
       done();
     });
+    // [EN] Layout rects once reported the right corner while the badge was drawn at the left, so the drawn pixels are checked too.
+    // [CN] 布局矩形曾报告角标在右上角，而画面上它在左侧，因此同时检查实际绘制的像素。
+    it('with no icon the badge is drawn on the trailing half of the title', 0, async (done: Function) => {
+      await Driver.create().delayMs(500);
+      const uiContext = AppStorage.get<UIContext>('cylTestUIContext');
+      expect(uiContext !== undefined).assertTrue();
+      const snapshot = await uiContext!.getComponentSnapshot().get('cyl-test-title-badge-box');
+      const size = (await snapshot.getImageInfo()).size;
+      const buffer = new ArrayBuffer(snapshot.getPixelBytesNumber());
+      await snapshot.readPixelsToBuffer(buffer);
+      const bytes = new Uint8Array(buffer);
+      const rowBytes = bytes.length / size.height;
+      let left = size.width;
+      let right = -1;
+      for (let y = 0; y < size.height; y++) {
+        for (let x = 0; x < size.width; x++) {
+          const at = y * rowBytes + x * 4;
+          // [EN] The badge's red, in either byte order (RGBA or BGRA). [CN] 角标红色，两种字节顺序（RGBA 或 BGRA）均可。
+          const red = bytes[at + 1] < 40 && Math.max(bytes[at], bytes[at + 2]) > 230 && Math.min(bytes[at], bytes[at + 2]) < 40;
+          if (red) {
+            left = Math.min(left, x);
+            right = Math.max(right, x);
+          }
+        }
+      }
+      console.info(`[CYLAnimatedItemBadgeAnchor] pixels red ${left}..${right} of width ${size.width}`);
+      expect(right >= 0).assertTrue();
+      expect((left + right) / 2 > size.width / 2).assertTrue();
+      done();
+    });
   });
 }

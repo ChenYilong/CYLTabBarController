@@ -307,6 +307,7 @@ docs/
 │   ├── b18-example-gif-static-image-like-placeholder-before.png
 │   ├── badge-anchor-ios.png
 │   ├── badge-debugging-animations-off-harmonyos.png
+│   ├── badge-options-android-harmonyos.png
 │   ├── badge-options-ios.png
 │   ├── carthage-example-ios.png
 │   ├── carthage-example-two-frameworks-ios27.png

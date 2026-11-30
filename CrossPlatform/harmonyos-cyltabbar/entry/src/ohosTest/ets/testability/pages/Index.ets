@@ -70,8 +70,14 @@ struct Index {
         .id('cyl-test-lottie-item')
       // [EN] A title-only item with a badge, for CYLAnimatedItemBadgeAnchor.test: no icon, so the badge is on the title.
       // [CN] 只有标题、带角标的条目，用于 CYLAnimatedItemBadgeAnchor.test：没有图标，角标位于标题上。
-      CYLAnimatedItemView({ itemTitle: 'Inbox', badgeValue: '7' })
-        .id('cyl-test-title-badge-item')
+      // [EN] The box is what the pixel test snapshots: the title is centred in it and the badge stays inside it.
+      // [CN] 像素测试对该容器截图：标题在其中居中，角标不超出容器。
+      Column() {
+        CYLAnimatedItemView({ itemTitle: 'Inbox', badgeValue: '7' })
+          .id('cyl-test-title-badge-item')
+      }
+      .padding(16)
+      .id('cyl-test-title-badge-box')
       // [EN] A system tab bar (ArkUI Tabs, bottom bar, default barHeight) for the default height test.
       // [CN] 系统 TabBar（ArkUI Tabs，底部 TabBar，默认 barHeight），用于默认高度测试。
       Tabs({ barPosition: BarPosition.End }) {

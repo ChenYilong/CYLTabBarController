@@ -975,6 +975,10 @@ tagButton.cylBadgeAccessibilityDescription = ""   // the button's own label alre
 
 ![The four badge options on iOS](assets/badge-options-ios.png)
 
+Badge options on Android and HarmonyOS, 2026-12-01, CYLTabBarController. Android: CYL_Second_API_37 emulator, at `9b1d278b`. HarmonyOS: Mate 70 Pro emulator, at `c262d60a`. Purpose: check each option on screen. Android has no built-in letter spacing span, so its text attribute row uses `ScaleXSpan(1.6)` and `UnderlineSpan` instead of the kern used on iOS. The accessibility description is not visible and was not read out in this check.
+
+![The badge options on Android and HarmonyOS](assets/badge-options-android-harmonyos.png)
+
 ## [CN]与 6cba553b 的关系
 ## [EN]Relation to 6cba553b
 
