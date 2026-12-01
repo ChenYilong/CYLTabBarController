@@ -214,12 +214,10 @@ jobs:
     needs: changes
     runs-on: ${{ vars.MACOS_RUNNER || 'macos-26' }}
     timeout-minutes: 60
-    # [EN] The SwiftPM demos still run, but may fail: SwiftPM cannot build the library while its core is part Swift, part
-    #      Objective-C (one target cannot mix them, and two targets would import each other). The maintainer accepted
-    #      SwiftPM being red until the core is all Swift (docs/Swift-Migration.md); remove `spm` then.
-    # [CN] SwiftPM Demo 仍会运行，但允许失败：核心层同时包含 Swift 与 Objective-C 时 SwiftPM 无法构建本库（一个 target 不能混用，两个
-    #      target 会互相导入）。维护者已接受核心全部迁移到 Swift 之前 SwiftPM 为红色（docs/Swift-Migration.md）；届时删除 `spm`。
-    continue-on-error: ${{ matrix.spm == true }}
+    # [EN] The SwiftPM demos block like the others since 2026-12-02: the split into Swift and C targets (docs/Swift-Migration.md) made
+    #      the package build, and all three passed on 73a0f774 and locally. Earlier they were allowed to fail until the core was all Swift.
+    # [CN] 自 2026-12-02 起 SwiftPM Demo 与其他 Demo 一样会阻塞：拆成 Swift 与 C target（docs/Swift-Migration.md）后本包可以编译，
+    #      三个 Demo 在 73a0f774 与本机上都通过。此前在核心全部迁移到 Swift 之前允许失败。
     strategy:
       fail-fast: false
       matrix:
@@ -235,13 +233,6 @@ jobs:
           - Example-network-download
           - Example-Swift-Gallery
           - Example-GIF
-        include:
-          - demo: Example-Swift-SwiftManager
-            spm: true
-          - demo: Example-Swift-SwiftManager-FlatDesign
-            spm: true
-          - demo: Example-Swift-Gallery
-            spm: true
     steps:
       - uses: actions/checkout@v4
       - name: CocoaPods
@@ -259,6 +250,11 @@ jobs:
       - name: Build
         if: needs.changes.outputs.code == 'true'
         run: scripts/ci-build-example.sh "${{ matrix.demo }}"
+      # [EN] Each library product of Package.swift must build alone (CYLUtilsKit, CYLBadge, CYLAnimatedItem, CYLTabBarController).
+      # [CN] Package.swift 的每个库产品都必须能单独编译（CYLUtilsKit、CYLBadge、CYLAnimatedItem、CYLTabBarController）。
+      - name: Each SwiftPM product alone
+        if: needs.changes.outputs.code == 'true' && matrix.demo == 'Example-Swift-SwiftManager'
+        run: scripts/ci-spm-products.sh
       - name: Summary
         if: always() && needs.changes.outputs.code == 'true'
         run: |
