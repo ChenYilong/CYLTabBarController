@@ -32,6 +32,7 @@ No file was removed, no history was rewritten, and nothing was force-pushed.
 | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Why does the project that uses the package download everything?](#why-does-the-project-that-uses-the-package-download-everything) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Why does the project that uses the package download everything?](#why-does-the-project-that-uses-the-package-download-everything) |
 | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Can SwiftPM's shallow clone be turned on?](#can-swiftpms-shallow-clone-be-turned-on) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Can SwiftPM's shallow clone be turned on?](#can-swiftpms-shallow-clone-be-turned-on) |
 | [Ways to make the repository smaller](#ways-to-make-the-repository-smaller) | [Ways to make the repository smaller](#ways-to-make-the-repository-smaller) |
+| [Owner's choice and results on 2026-12-02](#owners-choice-and-results-on-2026-12-02) | [Owner's choice and results on 2026-12-02](#owners-choice-and-results-on-2026-12-02) |
 
 <!-- navigation:end -->
 
@@ -145,3 +146,45 @@ read on 2026-12-01:
 
 Not tested: distributing the library another way (a Swift package registry, a small package that downloads a prebuilt binary, or a new
 repository without the old history). Each could avoid downloading the old files.
+
+## Owner's choice and results on 2026-12-02
+
+This section is newer than the status line at the top and the tables above. The owner chose both ways: stop the growth, and rewrite the
+history. The force push is not run; it needs one more confirmation.
+
+**Stop the growth: done** for the branches of pull requests 813, 824 and 825. Screenshots moved to
+[CYLTabBarController-assets](https://github.com/ChenYilong/CYLTabBarController-assets). On each of the three branches `docs/assets` is now
+16.7 MB (124 files).
+
+**Dry run of the rewrite** on a local mirror clone, with `git filter-repo`. It strips only images that were under `docs/assets` and are not
+reachable from `master` or any release tag, and that never appear outside that folder (978 file versions, about 583 MB).
+
+| Check | Result of the dry run |
+|:---|:---|
+| `master` and the 192 release tags | Same commit IDs as today |
+| References that change | 62: 31 branches, 29 `archive/*` tags, 2 `cvcm-pin-*` tags |
+| Files of the three open pull request branches | Identical before and after |
+| Other branches and tags | 28 branch tips and 4 tags lose images, or show an older version of one. Nothing outside `docs/assets` differs |
+| Signatures | 480 of the 2679 rewritten commits were signed and lose the signature. `master` is not rewritten |
+| Mirror clone after the push | **288.6 MB** (today about 703 MB) |
+| The same with tags that keep four pinned commits | 691.9 MB |
+| History of `master` alone | 90.0 MB |
+| Branch or tag rules on GitHub | None found |
+
+Old and new IDs of commits that other projects pin (they hold while `master` and the release tags do not move):
+
+| Pinned today | After the rewrite | Old ID still fetchable without a tag that keeps it |
+|:---|:---|:---|
+| `9cb6a1b3` | `bbff08e4` | No |
+| `a707c1ff` | `919d9d27` | No |
+| `b3ac9633` | `aed3c8cd` | No |
+| `d36c7080` | `9337abf1` | Yes: references of closed pull requests keep it |
+| `e4647950` | `f13dc2ca` | No |
+| `30d2b6f0` | `e1bf070c` | No |
+| `cvcm-pin-20261130` (`a5cba35c`) | `b133d1c6` | No |
+| `cvcm-pin-20261130-2` (`8ef055f0`) | `13dab913` | No |
+
+The image repository holds every stripped image that is at the head of this pull request, 632 of the 978 versions. The other 346 versions
+(about 173 MB) exist only in old commits. A bundle of the whole history from before the rewrite was made and verified on the maintainer's
+computer, in a temporary folder.
+
