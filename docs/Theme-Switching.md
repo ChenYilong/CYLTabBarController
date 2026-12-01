@@ -245,6 +245,10 @@ CYLThemeManagerCenter.defaultThemeManager.currentThemeIdentifier = "Spring Festi
 | `cyl_themeManager`：TabBar 跟随的管理器，默认为 `CYLThemeManagerCenter.defaultThemeManager`；测试或 TabBar 使用单独管理器的 App 可以注入。 | `cyl_themeManager`: the manager the tab bar follows, `CYLThemeManagerCenter.defaultThemeManager` by default; tests, or an app whose tab bar has a manager of its own, can inject one. |
 | 配置文件中的皮肤：`CYLTabBarControllerThemes` 让一个配置文件带多套皮肤，Tab 的值写成 `"@name"` 引用当前皮肤中的值（参照 QMUI 的换肤）；每个皮肤是一个 `CYLTabBarConfigurationTheme`（`CYLTabBarTheme`），因此切换与恢复与本节相同。见 [配置文件：皮肤](Configuration-File.md#cn皮肤)。 | Skins in a configuration file: `CYLTabBarControllerThemes` gives one configuration file several skins, and a tab value written `"@name"` refers to a value of the current skin (after QMUI's skins); each skin is a `CYLTabBarConfigurationTheme` (a `CYLTabBarTheme`), so switching and restoring work as in this section. See [configuration file: skins](Configuration-File.md#enskins). |
 
+| 中文 | English |
+|:---|:---|
+| 系统为浅色时的深色主题（仅 iOS）：`CYLTabBarTheme` 的可选方法 `cyl_userInterfaceStyle(for:)`（Objective-C：`cyl_userInterfaceStyleForTabBarController:`）返回 `.dark` 时，TabBar、扁平样式 TabBar 与 PlusButton 使用深色风格；控制器与页面保持 App 的风格，下一个主题恢复原值。自带的 `CYLDemoTheme` 深色皮肤返回 `.dark`。液态玻璃下（扁平样式除外）不应用：玻璃外观由系统决定。 | Dark themes while the system is light (iOS only so far): when the optional `CYLTabBarTheme` method `cyl_userInterfaceStyle(for:)` (Objective-C: `cyl_userInterfaceStyleForTabBarController:`) returns `.dark`, the tab bar, the FlatDesign bar and the plus button are shown in the dark style; the controller and the pages keep the app's style, and the next theme gives back what the views had. The shipped `CYLDemoTheme` Dark skin returns `.dark`. Not applied on Liquid Glass outside FlatDesign: the system picks the glass's look. |
+
 ## [CN]跟随系统深色模式
 ## [EN]Following the system Dark Mode
 

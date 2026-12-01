@@ -54,6 +54,15 @@ public protocol CYLTabBarTheme: NSObjectProtocol {
     @objc(cyl_tabBarAppearanceForTabBarController:)
     optional func cyl_tabBarAppearance(for tabBarController: CYLTabBarController) -> UITabBarAppearance?
     /**
+     [EN] The interface style the tab bar and the plus button are shown in with this theme. `.dark` gives them Dark Mode's images,
+          colors, tints and animations while the system is light; the pages keep the app's style. Not implemented or `.unspecified`:
+          the style the app had. Not applied on Liquid Glass outside FlatDesign: the system picks the glass's look there.
+     [CN] 该主题下 TabBar 与 PlusButton 使用的界面风格。`.dark` 让它们在系统为浅色时使用深色模式的图片、颜色、着色与动画；页面保持 App
+          的风格。未实现或返回 `.unspecified` 时使用 App 原有的风格。液态玻璃下（扁平样式除外）不应用：玻璃外观由系统决定。
+     */
+    @objc(cyl_userInterfaceStyleForTabBarController:)
+    optional func cyl_userInterfaceStyle(for tabBarController: CYLTabBarController) -> UIUserInterfaceStyle
+    /**
      [EN] Anything else, after the items, the plus button and the appearance (the tint of the pages...).
      [CN] 在 Tab、PlusButton 与外观之后的其他设置（页面的着色等）。
      */
@@ -93,6 +102,9 @@ open class CYLTabBarConfigurationTheme: NSObject, CYLTabBarTheme {
         self.references = references
         super.init()
     }
+
+    /// [EN] The skin of `CYLTabBarControllerDarkThemeIdentifier`, unless `CYLTabBarControllerThemeIdentifier` names it too: dark unless it says otherwise. [CN] `CYLTabBarControllerDarkThemeIdentifier` 指定的皮肤（`CYLTabBarControllerThemeIdentifier` 未同时指定它时）：未另行说明时为深色。
+    var cylIsDarkSkin = false
 
     @available(*, unavailable)
     override init() {
@@ -206,6 +218,16 @@ open class CYLTabBarConfigurationTheme: NSObject, CYLTabBarTheme {
             items.append(raw.isEmpty ? [:] : CYLTabBarController.cylNormalizedItemAttributes(raw as NSDictionary))
         }
         return themed ? items : nil
+    }
+
+    open func cyl_userInterfaceStyle(for _: CYLTabBarController) -> UIUserInterfaceStyle {
+        if let value = value(forName: cylTabBarUserInterfaceStyle) {
+            if let style = CYLTabBarController.cylConfigurationUserInterfaceStyle(value) {
+                return style
+            }
+            CYLTabBarController.cylLogInvalidConfigurationValue(value, forKey: cylTabBarUserInterfaceStyle)
+        }
+        return cylIsDarkSkin ? .dark : .unspecified
     }
 
     open func cyl_tabBarAppearance(for _: CYLTabBarController) -> UITabBarAppearance? {

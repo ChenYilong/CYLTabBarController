@@ -91,6 +91,8 @@ final class CYLThemeSettings: NSObject {
     var manager: CYLThemeManager?
     var originalStandardAppearance: UITabBarAppearance?
     var originalScrollEdgeAppearance: UITabBarAppearance?
+    /// [EN] The interface style each view had before the first theme that set one. [CN] 第一个设置界面风格的主题之前，各视图原有的风格。
+    let originalInterfaceStyles = NSMapTable<UIView, NSNumber>.weakToStrongObjects()
     var launchThemeApplied = false
     var generation = 0
     let attributeRestorables = NSMapTable<UIViewController, CYLThemeAttributeValues>.weakToStrongObjects()
@@ -237,6 +239,9 @@ extension CYLTabBarController {
         // [EN] The plus button's title and images (`-updatePlusButtonWithAttributes:`).
         // [CN] PlusButton 的标题与图片（`-updatePlusButtonWithAttributes:`）。
         applyThemePlusButtonAttributes(tabBarTheme?.cyl_plusButtonAttributes?(for: self), generation: generation)
+        // [EN] The interface style first, so what follows resolves in it.
+        // [CN] 先设置界面风格，之后的内容按该风格解析。
+        applyThemeInterfaceStyle(tabBarTheme?.cyl_userInterfaceStyle?(for: self) ?? .unspecified)
         // [EN] The appearance: a new object for every theme, so every style (FlatDesign included) applies it.
         // [CN] 外观：每个主题都是新对象，因此所有样式（包括扁平样式）都会应用。
         let tabBar = self.tabBar
@@ -292,6 +297,58 @@ extension CYLTabBarController {
             userInfo["CYLTabBarThemeKey"] = theme
         }
         NotificationCenter.default.post(name: NSNotification.Name("CYLTabBarControllerThemeDidApplyNotification"), object: self, userInfo: userInfo)
+    }
+
+    /**
+     * [EN] Sets `style` on the tab bar, the FlatDesign bar and a plus button outside them, remembering what each had;
+     *      `.unspecified` gives that back. Not on Liquid Glass (outside FlatDesign): the system picks the glass's look itself, so a
+     *      forced style reaches the icons and titles only and draws them for a glass that is not there (white titles on light
+     *      glass, seen on iOS 27.2); the bar follows the system there. Never on the controller or the window: the controller's traits are what following the
+     *      system reads (`cylTraitCollectionDidChange`), so a dark one there would keep the dark theme after the system turns light.
+     * [CN] 把 `style` 设到 TabBar、扁平样式 TabBar 以及不在它们之内的 PlusButton 上，并记录各自原有的风格；`.unspecified` 时恢复。
+     *      液态玻璃下（扁平样式除外）不设置：玻璃的外观由系统决定，强制风格只能改到图标与标题，使它们按并不存在的深色玻璃绘制
+     *      （iOS 27.2 上出现浅色玻璃配白色标题）；此时 TabBar 跟随系统。绝不设在控制器或 window 上：跟随系统读取的正是控制器的特征（`cylTraitCollectionDidChange`），若控制器为深色，系统变为浅色后
+     *      仍会停留在深色主题。
+     */
+    private func applyThemeInterfaceStyle(_ requested: UIUserInterfaceStyle) {
+        let systemPicksTheLook = tabBarStyleType != .flatDesign && CYLConstants.isLiquidGlassActive()
+        let style: UIUserInterfaceStyle = systemPicksTheLook ? .unspecified : requested
+        let originals = cyl_themeSettings.originalInterfaceStyles
+        var changed = false
+        if style == .unspecified {
+            for view in originals.keyEnumerator().allObjects.compactMap({ $0 as? UIView }) {
+                let original = originals.object(forKey: view).flatMap { UIUserInterfaceStyle(rawValue: $0.intValue) } ?? .unspecified
+                changed = changed || view.overrideUserInterfaceStyle != original
+                view.overrideUserInterfaceStyle = original
+            }
+            originals.removeAllObjects()
+        } else {
+            for view in themeInterfaceStyleViews() {
+                if originals.object(forKey: view) == nil {
+                    originals.setObject(NSNumber(value: view.overrideUserInterfaceStyle.rawValue), forKey: view)
+                }
+                changed = changed || view.overrideUserInterfaceStyle != style
+                view.overrideUserInterfaceStyle = style
+            }
+        }
+        guard changed else { return }
+        // [EN] The controller's traits did not change, so what its change reloads is reloaded here, once the views have the new ones.
+        // [CN] 控制器的特征没有变化，因此在这里（视图得到新特征之后）重新加载其特征变化时会重新加载的内容。
+        DispatchQueue.main.async { [weak self] in
+            self?.cylReloadLottieAnimationViewsForCurrentStyle()
+            self?.cylSetNeedsApplyTabBarItemAnimationTintColors()
+        }
+    }
+
+    private func themeInterfaceStyleViews() -> [UIView] {
+        var views: [UIView] = [tabBar]
+        if let stored = cylPrivate.cylStoredTabBar(), stored !== tabBar {
+            views.append(stored)
+        }
+        if let plusButton = cylPrivate.cylContextPlusButton(), !views.contains(where: { plusButton.isDescendant(of: $0) }) {
+            views.append(plusButton)
+        }
+        return views
     }
 
     /// [EN] YES while no other theme was applied after the one counted `generation`. [CN] 计数为 `generation` 的主题之后没有应用其他主题时为 YES。

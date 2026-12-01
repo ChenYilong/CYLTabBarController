@@ -177,6 +177,11 @@ final class CYLDemoTheme: NSObject, CYLTabBarTheme {
         return [cylTabBarItemImage: icon, cylTabBarItemSelectedImage: icon]
     }
 
+    /// [EN] The Dark skin looks as Dark Mode does, also while the system is light. [CN] “深色”皮肤在系统为浅色时也与深色模式一致。
+    func cyl_userInterfaceStyle(for _: CYLTabBarController) -> UIUserInterfaceStyle {
+        identifier == CYLDemoThemes.darkIdentifier ? .dark : .unspecified
+    }
+
     func cyl_tabBarAppearance(for _: CYLTabBarController) -> UITabBarAppearance? {
         guard let tintColor else { return nil }
         let appearance = UITabBarAppearance()

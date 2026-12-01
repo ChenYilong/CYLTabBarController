@@ -647,6 +647,7 @@ open class CYLTabBarHostView @JvmOverloads constructor(context: Context, attrs: 
             val index = tabBarController.viewControllers.indexOf(page)
             didRequestLogin?.invoke(index, tabBarController.cyl_tabBarItemIdentifiers.getOrNull(index).orEmpty(), tabBarController.tabBarItems.getOrNull(index)?.title.orEmpty())
         }
+        controller.cyl_backdropHost = this
         tabBarController = controller
         preferredHeight = 0f
         addView(controller.view, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))

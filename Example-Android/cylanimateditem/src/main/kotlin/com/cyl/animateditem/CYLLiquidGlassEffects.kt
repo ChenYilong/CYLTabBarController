@@ -216,6 +216,13 @@ class CYLGlassBackdrop {
     private var loggedFailure = false
 
     /**
+     * [EN] Set when the bar is hosted over someone else's content: the sample is then what is drawn behind this view
+     *      ([cyl_viewsBehind]); `source` only gives the coordinates.
+     * [CN] 当 TabBar 嵌在他人内容之上时设置：取样内容改为绘制在该视图后面的内容（[cyl_viewsBehind]），`source` 只用于提供坐标。
+     */
+    var viewsBehindOf: View? = null
+
+    /**
      * [EN] `source` is drawn so that its point (`sourceX`, `sourceY`) lands on `rect.left`, `rect.top`.
      * [CN] 绘制 `source` 时，其坐标（`sourceX`, `sourceY`）对齐 `rect.left`、`rect.top`。
      */
@@ -292,8 +299,9 @@ class CYLGlassBackdrop {
         // [EN] The window's background first: pages are usually transparent where they have no content (the white is the
         //      window's), so without it the glass would be clear there and the sharp page would show through it.
         // [CN] 先绘制窗口背景：页面在没有内容的地方通常是透明的（白色来自窗口），没有它，玻璃在这些地方是透明的，清晰的页面会透出来。
-        recording.drawColor(windowBackgroundColor(source))
-        source.draw(recording)
+        recording.drawColor(cyl_colorBehindPages(source))
+        val host = viewsBehindOf
+        if (host != null) cyl_drawViewsBehind(recording, host, source) else source.draw(recording)
         if (above.isNotEmpty()) {
             val sourceAt = IntArray(2)
             val at = IntArray(2)
@@ -336,16 +344,6 @@ class CYLGlassBackdrop {
         canvas.translate(rect.left, rect.top)
         canvas.drawRenderNode(shape)
         canvas.restore()
-    }
-
-    /**
-     * [EN] The color behind the pages: the window's background color, else the theme's `colorBackground`. [CN] 页面后面的颜色：窗口背景色，否则为主题的 `colorBackground`。
-     */
-    private fun windowBackgroundColor(source: View): Int {
-        (source.rootView.background as? android.graphics.drawable.ColorDrawable)?.let { return it.color or 0xFF000000.toInt() }
-        val value = android.util.TypedValue()
-        return if (source.context.theme.resolveAttribute(android.R.attr.colorBackground, value, true) && value.type >= android.util.TypedValue.TYPE_FIRST_COLOR_INT && value.type <= android.util.TypedValue.TYPE_LAST_COLOR_INT) value.data or 0xFF000000.toInt()
-               else android.graphics.Color.WHITE
     }
 
     /**
@@ -396,3 +394,84 @@ data class CYLGlassEffects(
     val chromaticAberration: Boolean = false,
     val brightness: Float = 1f,
 )
+
+/** [EN] Whether a window background had the theme's own color when first seen. [CN] 窗口背景首次出现时是否就是主题自身的颜色。 */
+private val themeBackgrounds = java.util.WeakHashMap<android.graphics.drawable.Drawable, Boolean>()
+
+private fun themeBackgroundColors(source: View): List<Int> = listOf(android.R.attr.colorBackground, android.R.attr.windowBackground).mapNotNull { attribute ->
+    val value = android.util.TypedValue()
+    if (source.context.theme.resolveAttribute(attribute, value, true) && value.type >= android.util.TypedValue.TYPE_FIRST_COLOR_INT &&
+        value.type <= android.util.TypedValue.TYPE_LAST_COLOR_INT) value.data or 0xFF000000.toInt() else null
+}
+
+/**
+ * [EN] Looks at the window background of `view` once, while it still matches the theme it came from. Bars and glass views call it
+ *      when attached, so that a later light/dark change is told apart from a color the app set itself.
+ * [CN] 在窗口背景仍与来源主题一致时查看一次 `view` 的窗口背景。TabBar 与玻璃视图在挂载时调用，以便把之后的浅色/深色切换与 App 自己设置的颜色区分开。
+ */
+fun cyl_noteWindowBackground(view: View) {
+    val background = view.rootView.background as? android.graphics.drawable.ColorDrawable ?: return
+    if (themeBackgrounds.containsKey(background)) return
+    themeBackgrounds[background] = (background.color or 0xFF000000.toInt()) in themeBackgroundColors(view)
+}
+
+/**
+ * [EN] The color behind the pages: the color the app gave the window, else the theme's `colorBackground`, else white. An activity
+ *      that handles `uiMode` itself keeps the window background it was created with, so a background that came from the theme is
+ *      read from the theme again.
+ * [CN] 页面后面的颜色：App 给窗口设置的颜色，否则为主题的 `colorBackground`，再否则为白色。自行处理 `uiMode` 的 Activity 保留创建时的窗口背景，
+ *      因此来自主题的背景会重新从主题读取。
+ */
+fun cyl_colorBehindPages(source: View): Int {
+    cyl_noteWindowBackground(source)
+    val background = source.rootView.background as? android.graphics.drawable.ColorDrawable
+    if (background != null && themeBackgrounds[background] != true) return background.color or 0xFF000000.toInt()
+    return themeBackgroundColors(source).firstOrNull() ?: android.graphics.Color.WHITE
+}
+
+/** [EN] From the root to `view`. [CN] 从根视图到 `view`。 */
+private fun chainTo(view: View): List<View> = generateSequence(view) { it.parent as? View }.toList().asReversed()
+
+private fun drawnBefore(parent: android.view.ViewGroup, child: View): List<View> =
+    (0 until parent.indexOfChild(child)).map { parent.getChildAt(it) }
+        .filter { it.visibility == View.VISIBLE && it.alpha > 0f && it !is android.view.SurfaceView }
+
+/**
+ * [EN] The views drawn behind `view`, back to front: at every level, the siblings drawn before the branch that holds it. A
+ *      `SurfaceView` is left out: it cannot be sampled, and drawing it clears what is already there (Flutter shows its frame in a
+ *      `FlutterImageView` beside it while a platform view is on screen). The view itself is never in the list.
+ * [CN] 绘制在 `view` 后面的视图，从后到前：在每一层中，位于包含它的分支之前绘制的兄弟视图。`SurfaceView` 除外：它无法取样，且绘制它会清除已有内容
+ *      （当屏幕上有平台视图时，Flutter 把画面显示在它旁边的 `FlutterImageView` 中）。`view` 自身永远不在列表中。
+ */
+fun cyl_viewsBehind(view: View): List<View> {
+    val chain = chainTo(view)
+    return (0 until chain.size - 1).flatMap { level -> (chain[level] as? android.view.ViewGroup)?.let { drawnBefore(it, chain[level + 1]) }.orEmpty() }
+}
+
+/**
+ * [EN] Draws [cyl_viewsBehind] of `view`, and the backgrounds of the views that hold it, at their places relative to `source`. The
+ *      window's own background is not drawn here: [cyl_colorBehindPages] gives it.
+ * [CN] 把 `view` 的 [cyl_viewsBehind] 以及包含它的各视图背景，按相对 `source` 的位置绘制出来。窗口自身的背景不在此绘制：由 [cyl_colorBehindPages] 给出。
+ */
+internal fun cyl_drawViewsBehind(canvas: Canvas, view: View, source: View) {
+    val origin = IntArray(2).also { source.getLocationInWindow(it) }
+    val at = IntArray(2)
+    fun place(target: View, scrolled: Boolean, block: () -> Unit) {
+        target.getLocationInWindow(at)
+        val save = canvas.save()
+        canvas.translate((at[0] - origin[0] - if (scrolled) target.scrollX else 0).toFloat(), (at[1] - origin[1] - if (scrolled) target.scrollY else 0).toFloat())
+        try {
+            block()
+        } finally {
+            canvas.restoreToCount(save)
+        }
+    }
+    val chain = chainTo(view)
+    for (level in 0 until chain.size - 1) {
+        val parent = chain[level] as? android.view.ViewGroup ?: continue
+        val background = parent.background
+        if (level > 0 && background != null) place(parent, scrolled = false) { background.draw(canvas) }
+        // [EN] `View.draw` expects the canvas already moved by the view's own scroll. [CN] `View.draw` 要求画布已按视图自身的滚动偏移。
+        for (child in drawnBefore(parent, chain[level + 1])) place(child, scrolled = true) { child.draw(canvas) }
+    }
+}

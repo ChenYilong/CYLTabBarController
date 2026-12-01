@@ -139,6 +139,12 @@ open class CYLTabBarController(val activity: FragmentActivity) {
     }
 
     /**
+     * [EN] The [CYLTabBarHostView] showing this bar: its pages are empty, so the glass samples what is behind the host.
+     * [CN] 显示本 TabBar 的 [CYLTabBarHostView]：其页面为空，因此玻璃取样宿主后面的内容。
+     */
+    internal var cyl_backdropHost: View? = null
+
+    /**
      * [EN] A bar that shows the pages through it (FlatDesign's blur, Liquid Glass) draws again when the pages changed in this
      *      frame (scrolling, an animation), and only then: invalidating it on every frame asked for the next frame forever
      *      (60 fps while idle), which kept the main thread busy and delayed switching pages.
@@ -146,7 +152,8 @@ open class CYLTabBarController(val activity: FragmentActivity) {
      *      使主线程一直忙碌，延迟页面切换。
      */
     private val backdropListener = android.view.ViewTreeObserver.OnPreDrawListener {
-        if (tabBar.styleRenderer.drawsPagesUnderTabBar && pagesContainer.isDirty) tabBar.invalidate()
+        if (tabBar.styleRenderer.drawsPagesUnderTabBar &&
+            (cyl_backdropHost?.let { host -> com.cyl.animateditem.cyl_viewsBehind(host).any { it.isDirty } } ?: pagesContainer.isDirty)) tabBar.invalidate()
         true
     }
 

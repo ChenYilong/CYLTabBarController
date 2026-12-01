@@ -55,6 +55,7 @@ enum CYLConfigurationValues {
     static let themesListKey = "themes"
     static let themesBaseKey = "base"
     static let themesDarkKey = "dark"
+    static let themesDarkStyleKey = "darkStyle"
     static let themesInitialKey = "initial"
     static let themesManagerKey = "manager"
     /** [EN] Private: the folder of the configuration file, set by the file loader. [CN] 私有：配置文件所在目录，由文件加载方法设置。 */
@@ -1092,6 +1093,9 @@ enum CYLConfigurationSkins {
         var info: [String: Any] = [Values.themesListKey: merged, Values.themesInitialKey: initial]
         info[Values.themesBaseKey] = base ?? identifiers.first
         info[Values.themesDarkKey] = dark
+        // [EN] A skin named as both themes is the one to keep in either system appearance: being listed as the dark one does not
+        //      make it a dark skin. [CN] 同时被指定为两种主题的皮肤是任一系统外观下都要保留的皮肤：仅被列为深色主题并不使它成为深色皮肤。
+        info[Values.themesDarkStyleKey] = dark == base ? nil : dark
         info[Values.themesManagerKey] = managerName
         return info
     }
@@ -1492,6 +1496,11 @@ extension CYLTabBarController {
 
     // MARK: Skins
 
+    /** [EN] "light", "dark", "system" or a number, as `CYLTabBarControllerUserInterfaceStyle`; nil when it is none of them. [CN] 与 `CYLTabBarControllerUserInterfaceStyle` 相同："light"、"dark"、"system" 或数字；都不是时为 nil。 */
+    class func cylConfigurationUserInterfaceStyle(_ value: Any) -> UIUserInterfaceStyle? {
+        Values.userInterfaceStyleValue(value).flatMap { UIUserInterfaceStyle(rawValue: $0.intValue) }
+    }
+
     @objc(cyl_applyConfigurationThemes:)
     func cylApplyConfigurationThemes(_ normalizedConfiguration: [String: Any]) {
         guard let info = normalizedConfiguration[Values.themesKey] as? [String: Any] else { return }
@@ -1501,6 +1510,7 @@ extension CYLTabBarController {
         let manager = cylThemeManager()
         let themes = info[Values.themesListKey] as? [CYLTabBarConfigurationTheme] ?? []
         for theme in themes {
+            theme.cylIsDarkSkin = theme.identifier == info[Values.themesDarkStyleKey] as? String
             manager.addThemeIdentifier(theme.identifier as NSString, theme: theme)
         }
         let base = info[Values.themesBaseKey] as? String
