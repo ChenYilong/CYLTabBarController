@@ -375,6 +375,27 @@ pod 'CYLTabBarController/Lottie', '~> 1.100.0'   # optional animated icons: /Lot
 |:---|:---|
 | Carthage、Swift Package Manager 与子库的完整说明见 [使用指南：安装](docs/Usage-Guide.md)。 | For Carthage, Swift Package Manager and the full list of subspecs, see the [usage guide: installation](docs/Usage-Guide.md). |
 
+**Swift Package Manager**（Xcode：File ▸ Add Package Dependencies…，或写进 `Package.swift`）/ **Swift Package Manager** (Xcode: File ▸ Add Package Dependencies…, or in `Package.swift`):
+
+```swift
+dependencies: [
+    .package(url: "https://github.com/ChenYilong/CYLTabBarController.git", branch: "master"),
+],
+targets: [
+    .target(name: "YourApp", dependencies: [
+        .product(name: "CYLTabBarController", package: "CYLTabBarController"),   // the tab bar, with badges and Lottie
+        // Or only a component, without the tab bar:
+        // .product(name: "CYLAnimatedItem", package: "CYLTabBarController"),   // import CYLAnimatedItemViews
+        // .product(name: "CYLBadge", package: "CYLTabBarController"),          // import CYLBadge
+        // .product(name: "CYLUtilsKit", package: "CYLTabBarController"),       // import CYLUtilsKit
+    ]),
+]
+```
+
+| 中文 | English |
+|:---|:---|
+| 四个产品依赖关系：`CYLTabBarController` 包含其余三个；`CYLAnimatedItem` 依赖 `CYLBadge`；`CYLBadge` 依赖 `CYLUtilsKit`。只依赖子组件产品时，TabBar 与 Lottie 不会被编译或链接（SwiftPM 解析时仍会下载 lottie-spm），同一个包里的每个子组件只有一份，不会重复。注意：SPM 的 `CYLTabBarController` 产品没有 CocoaPods 的“只有 Core”变体，总是带扁平样式与 Lottie。需要 iOS 15。三个子组件产品只在本分支的 `Package.swift` 里，合并到 master 前 `master` 只有 `CYLTabBarController` 一个产品。`from:` 版本号写法要等两件事：生命周期库 CYLDeallocBlockExecutor 打 1.4.0 标签，以及本库发布一个包含这份 `Package.swift` 的新版本（见 [使用指南](docs/Usage-Guide.md)）；在此之前请用 `branch:` 或 `revision:`。不要在同一个 App 里把本库既用 SPM 又用 CocoaPods 引入：两边各有一份同名类。 | The four products: `CYLTabBarController` includes the other three; `CYLAnimatedItem` depends on `CYLBadge`; `CYLBadge` depends on `CYLUtilsKit`. A component product alone neither builds nor links the tab bar or Lottie (SwiftPM still downloads lottie-spm when it resolves), and each component is in the package once, so nothing is duplicated. Note: the SPM `CYLTabBarController` product has no Core-only variant like CocoaPods; it always brings FlatDesign and Lottie. iOS 15 is required. The three component products exist only in this branch's `Package.swift`: until it is merged, `master` has the single `CYLTabBarController` product. The `from:` version form needs two things: the lifecycle library CYLDeallocBlockExecutor tagged 1.4.0, and a new release of this library that contains this `Package.swift` (see [docs/Animated-Item-Badge.md](docs/Animated-Item-Badge.md)); until then use `branch:` or `revision:`. Do not bring this library into one app through both SPM and CocoaPods: each has its own copy of the same classes. |
+
 ### [CN]第二步：创建 TabBarController
 ### [EN]Step 2: Create the tab bar controller
 
