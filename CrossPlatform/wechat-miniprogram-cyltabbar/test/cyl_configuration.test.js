@@ -55,7 +55,9 @@ test('a requested skin wins over the configured one; an unknown one is ignored',
   assert.equal(reader.cylReadConfiguration(configuration, { themeIdentifier: 'missing' }).themeIdentifier, 'light');
   const chosenDark = reader.cylReadConfiguration(configuration, { themeIdentifier: 'dark', systemTheme: 'light' });
   assert.equal(chosenDark.isDark, true);
-  assert.equal(reader.cylReadConfiguration(configuration, { themeIdentifier: 'light', systemTheme: 'dark' }).isDark, false);
+  // [EN] A skin without a style of its own follows the app, as on iOS (until 2026-12-01 a chosen light skin made the bar light).
+  // [CN] 没有自身样式的皮肤跟随应用，与 iOS 一致（2026-12-01 之前选中浅色皮肤会让 TabBar 变浅色）。
+  assert.equal(reader.cylReadConfiguration(configuration, { themeIdentifier: 'light', systemTheme: 'dark' }).isDark, true);
   assert.equal(reader.cylActiveThemeIdentifier({}, { b: {}, a: {} }, false, ''), 'a');
   assert.deepEqual(reader.cylThemes([{ CYLTabBarThemeIdentifier: 'x', CYLTabBarThemeValues: { k: 1 } }]), { x: { k: 1 } });
 });

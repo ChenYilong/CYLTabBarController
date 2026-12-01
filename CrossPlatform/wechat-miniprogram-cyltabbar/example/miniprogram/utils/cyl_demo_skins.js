@@ -16,7 +16,8 @@ const CYL_DEMO_SKINS = [
   { name: 'Grapefruit', tint: '#EF5362' },
   { name: 'Grass', tint: '#6EB43C' },
   { name: 'Pink Rose', tint: '#EE85C1' },
-  { name: 'Dark', tint: '#27C0F3', bar: '#121214', normal: '#8E8E93' },
+  // [EN] The dark skin is dark in a light system too (CYLTabBarUserInterfaceStyle). [CN] 深色皮肤在浅色系统下同样按深色显示。
+  { name: 'Dark', tint: '#27C0F3', bar: '#121214', normal: '#8E8E93', userInterfaceStyle: 'dark' },
   { name: 'Spring Festival', tint: '#FFD54F', bar: '#C41E3A', normal: '#FFCDD2', icons: ['red_envelope', 'firecracker', 'red_paper_lantern', 'dragon', 'fireworks'] },
   { name: 'Christmas', tint: '#FFD666', bar: '#166534', normal: '#C8E6C9', icons: ['christmas_tree', 'wrapped_gift', 'snowman', 'bell', 'star'] },
   { name: 'Halloween', tint: '#FF9100', bar: '#26143A', normal: '#B39DDB', icons: ['jack_o_lantern', 'ghost', 'bat', 'spider', 'candy'] },
@@ -118,7 +119,7 @@ function cylSkinnedConfiguration(configuration, skin, translate) {
     CYLTabBarItemSelectedTitleColor: skin.tint,
     CYLTabBarItemIconColor: normal,
     CYLTabBarItemSelectedIconColor: skin.tint,
-  });
+  }, skin.userInterfaceStyle ? { CYLTabBarUserInterfaceStyle: skin.userInterfaceStyle } : {});
   const items = (configuration.CYLTabBarControllerTabBarItemsAttributes || []).map((attributes, index) => {
     if (skin.icons) {
       const name = skin.icons[index % skin.icons.length];

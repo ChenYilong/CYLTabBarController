@@ -279,6 +279,34 @@ function cylIsDark(configuration, systemTheme) {
   return systemTheme === 'dark';
 }
 
+/** [EN] The skin value that styles the bar itself (iOS `CYLTabBarUserInterfaceStyle`). [CN] 设置 TabBar 自身样式的皮肤值（iOS 的 `CYLTabBarUserInterfaceStyle`）。 */
+const CYL_SKIN_USER_INTERFACE_STYLE = 'CYLTabBarUserInterfaceStyle';
+
+/**
+ * [EN] The interface style the skin gives the tab bar: 'light', 'dark', or '' (the bar follows the app). The skin's own value, else the
+ *      base skin's; without either, the skin named by `CYLTabBarControllerDarkThemeIdentifier` is dark. "system" or another value is ''.
+ *      It styles the bar only: which skin the system theme chooses does not change.
+ * [CN] 皮肤赋予 TabBar 的界面样式：'light'、'dark' 或 ''（TabBar 跟随应用）。取皮肤自身的值，否则取基础皮肤的值；两者都没有时，
+ *      `CYLTabBarControllerDarkThemeIdentifier` 指定的皮肤为深色。"system" 或其他值为 ''。只影响 TabBar：系统主题选择哪个皮肤不变。
+ */
+function cylSkinUserInterfaceStyle(configuration, themes, identifier) {
+  const theme = themes[identifier];
+  if (!theme) {
+    return '';
+  }
+  const identifiers = Object.keys(themes).sort((a, b) => String(a).localeCompare(String(b)));
+  const baseIdentifier = configuration.CYLTabBarControllerThemeIdentifier;
+  const base = themes[themes[baseIdentifier] ? baseIdentifier : identifiers[0]];
+  const value = theme[CYL_SKIN_USER_INTERFACE_STYLE] ?? base[CYL_SKIN_USER_INTERFACE_STYLE];
+  if (value === undefined || value === null) {
+    // [EN] One skin named as both the base and the dark one is kept in either system theme; that says nothing about its colors.
+    // [CN] 同时被指定为基础皮肤与深色皮肤的皮肤，用于任一系统主题；这并不说明它的配色是深色。
+    return identifier === configuration.CYLTabBarControllerDarkThemeIdentifier && identifier !== baseIdentifier ? 'dark' : '';
+  }
+  const style = String(value).toLowerCase();
+  return style === 'light' || style === 'dark' ? style : '';
+}
+
 /**
  * [EN] An animation file route as a path: http(s) URLs and absolute package paths ("/…") as they are, a file name
  *      or a relative path under `environment.animationBasePath` (the iOS "file name in the main bundle"); '' when empty.
@@ -545,7 +573,10 @@ function cylItem(attributes, environment, theme, defaults) {
   const pageIdentifier = String(attributes.CYLTabBarItemPageIdentifier || '') || identifier;
   const title = cylLocalizedTitle(attributes.CYLTabBarItemTitle, environment);
   const selectedTitle = cylLocalizedTitle(attributes.CYLTabBarItemSelectedTitle, environment) || title;
-  const image = cylImagePath(attributes.CYLTabBarItemImage, environment);
+  // [EN] While the bar is dark, `CYLTabBarItemDarkImage` / `CYLTabBarItemSelectedDarkImage` replace the images, as on iOS and Android.
+  // [CN] TabBar 为深色时，`CYLTabBarItemDarkImage` / `CYLTabBarItemSelectedDarkImage` 替换图片，与 iOS、Android 一致。
+  const styled = (light, dark) => cylImagePath((environment.isDark && attributes[dark]) || attributes[light], environment);
+  const image = styled('CYLTabBarItemImage', 'CYLTabBarItemDarkImage');
   const imageInsets = attributes.CYLTabBarItemImageInsets === undefined
     ? defaults.imageInsets
     : cylInsets(attributes.CYLTabBarItemImageInsets);
@@ -561,7 +592,7 @@ function cylItem(attributes, environment, theme, defaults) {
     title,
     selectedTitle,
     image,
-    selectedImage: cylImagePath(attributes.CYLTabBarItemSelectedImage, environment) || image,
+    selectedImage: styled('CYLTabBarItemSelectedImage', 'CYLTabBarItemSelectedDarkImage') || image,
     titleColor: cylColor(attributes.CYLTabBarItemTitleColor) || cylColor(theme.CYLTabBarItemTitleColor),
     selectedTitleColor: cylColor(attributes.CYLTabBarItemSelectedTitleColor)
       || cylColor(theme.CYLTabBarItemSelectedTitleColor),
@@ -682,8 +713,8 @@ function cylReadConfiguration(configuration, environment) {
   const themes = cylThemes(source.CYLTabBarControllerThemes);
   const followsDark = cylIsDark(source, env.systemTheme);
   const themeIdentifier = cylActiveThemeIdentifier(source, themes, followsDark, env.themeIdentifier);
-  const darkIdentifier = source.CYLTabBarControllerDarkThemeIdentifier;
-  const isDark = env.themeIdentifier ? Boolean(darkIdentifier) && themeIdentifier === darkIdentifier : followsDark;
+  const skinStyle = cylSkinUserInterfaceStyle(source, themes, themeIdentifier);
+  const isDark = skinStyle ? skinStyle === 'dark' : followsDark;
   const theme = themes[themeIdentifier] || {};
   const themedEnvironment = {
     ...env,
