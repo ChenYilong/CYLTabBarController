@@ -24,6 +24,17 @@ KEY = b'tEXtCYLScreenshot\x00'
 IMAGE_SUFFIXES = ('.png', '.jpg', '.jpeg', '.gif', '.webp')
 PENDING_FILE = os.path.join(ROOT, 'docs', 'assets', '.screenshot-labels-pending')
 EXEMPT = {'docs/assets/screenshot-guidelines-reference-example.png'}
+# [EN] New screenshots live in ChenYilong/CYLTabBarController-assets (issue 826). docs/assets must not grow past this.
+# [CN] 新截图放在 ChenYilong/CYLTabBarController-assets（issue 826）。docs/assets 不得超过此大小。
+SIZE_BUDGET = 20_000_000
+
+
+def tracked_size():
+    """The bytes of the docs/assets files in the index."""
+    ids = [line.split()[1] for line in git('ls-files', '-s', '--', 'docs/assets').split('\n') if line]
+    sizes = subprocess.run(['git', '-C', ROOT, 'cat-file', '--batch-check=%(objectsize)'], input='\n'.join(ids),
+                           capture_output=True, text=True, check=True).stdout
+    return sum(int(line) for line in sizes.split())
 
 
 def git(*args):
@@ -45,6 +56,15 @@ def history_images(since):
         sys.exit(f'--since must be a date (YYYY-MM-DD), not {since!r}')
     names = git('log', f'--since={since} 00:00', '--diff-filter=AM', '--name-only', '--format=', '--', 'docs/assets')
     return sorted({p for p in names.split('\n') if is_image(p)} | set(staged_images()))
+
+
+def as_before_the_rules(path, since):
+    """True when the index holds the very file `path` had before `since` (an image put back to its older version)."""
+    commit = git('log', '-1', f'--before={since} 00:00', '--format=%H', '--', path).strip()
+    if not commit:
+        return False
+    entry = git('ls-files', '-s', '--', path).split()
+    return bool(entry) and git('ls-tree', commit, '--', path).split()[2:3] == entry[1:2]
 
 
 def problem(path, staged):
@@ -71,11 +91,33 @@ def problem(path, staged):
     return None
 
 
+def check_files(files):
+    """The label check of image files outside docs/assets."""
+    failures = []
+    for path in files:
+        full = os.path.abspath(path)
+        reason = problem(full, False) if os.path.isfile(full) else 'no such file'
+        if reason:
+            failures.append(f'{path}: {reason}')
+    for line in failures:
+        print(line)
+    print(f'{len(files)} file(s) checked, {len(failures)} failing.')
+    return 1 if failures else 0
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('--staged', action='store_true', help='Check only the images staged for the next commit.')
     parser.add_argument('--since', default=CUTOFF)
+    parser.add_argument('files', nargs='*', help='Check these image files (before they go to the image repository).')
     options = parser.parse_args()
+    if options.files:
+        return check_files(options.files)
+    size = tracked_size()
+    if size > SIZE_BUDGET:
+        print(f'docs/assets holds {size / 1e6:.1f} MB, over the {SIZE_BUDGET / 1e6:.0f} MB budget: new screenshots go to '
+              'ChenYilong/CYLTabBarController-assets (docs/Screenshot-Guidelines.md).')
+        return 1
     pending = set()
     if os.path.exists(PENDING_FILE):
         with open(PENDING_FILE, encoding='utf-8') as handle:
@@ -86,7 +128,8 @@ def main():
         if path in EXEMPT:
             continue
         reason = problem(path, options.staged)
-        if reason is None:
+        # [EN] The history is asked only about a failing image: git log is slow. [CN] 只对不合格的图片查历史：git log 较慢。
+        if reason is None or as_before_the_rules(path, options.since):
             continue
         if not options.staged and path in pending:
             waiting.append(f'{path}: {reason} (pending relabel)')

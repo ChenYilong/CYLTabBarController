@@ -92,4 +92,4 @@ tabBarController.cyl_customTabActionHandler = { tabBarController, viewController
 |:---|:---|
 | 已验证（2026-11-10，iOS 26.1，iPhone 17 Pro Max 模拟器，ObjC Demo 图库「8.3 Custom action on a regular tab」）。上：点击 Photo 弹出「More features」，而不是切换页面（液态玻璃的选中效果在按下时移到 Photo，属系统行为）；下：关闭后仍选中 Home。 | Verified (2026-11-10, iOS 26.1, iPhone 17 Pro Max simulator, ObjC demo gallery "8.3 Custom action on a regular tab"). Top: tapping Photo shows "More features" instead of switching pages (Liquid Glass moves its selection under Photo while pressed, which is the system's); bottom: after closing it, Home is still selected. |
 
-![Tapping a custom action tab](assets/tab-custom-action-ios.png)
+![Tapping a custom action tab](https://raw.githubusercontent.com/ChenYilong/CYLTabBarController-assets/main/tab-custom-action-ios.png)

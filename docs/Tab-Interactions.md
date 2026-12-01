@@ -431,7 +431,7 @@ flowchart TD
 |:---|:---|
 | 扁平样式：「弹性 + 星星烟花」（`CYLTabButtonBounceAnimation.fireworksImage`，SF Symbol 粒子保持黄色）。 | FlatDesign: "Bounce + star fireworks" (`CYLTabButtonBounceAnimation.fireworksImage`; the SF Symbol particles keep their yellow). |
 
-![](assets/tab-interactions-star-fireworks-flatdesign.png)
+![](https://raw.githubusercontent.com/ChenYilong/CYLTabBarController-assets/main/tab-interactions-star-fireworks-flatdesign.png)
 
 ### [CN]长按
 ### [EN]Long press
@@ -440,7 +440,7 @@ flowchart TD
 |:---|:---|
 | 依次为扁平样式、液态玻璃、经典样式：长按弹出被长按 Tab 的名称，抬起手指后不会选中该 Tab。 | FlatDesign, Liquid Glass and the classic style: a long press shows the pressed tab's name, and lifting the finger does not select it. |
 
-![](assets/tab-interactions-long-press-flatdesign.png) ![](assets/tab-interactions-long-press-liquid-glass.png) ![](assets/tab-interactions-long-press-classic.png)
+![](https://raw.githubusercontent.com/ChenYilong/CYLTabBarController-assets/main/tab-interactions-long-press-flatdesign.png) ![](https://raw.githubusercontent.com/ChenYilong/CYLTabBarController-assets/main/tab-interactions-long-press-liquid-glass.png) ![](https://raw.githubusercontent.com/ChenYilong/CYLTabBarController-assets/main/tab-interactions-long-press-classic.png)
 
 ### [CN]左右滑动切换 Tab
 ### [EN]Swipe to switch tabs
@@ -449,14 +449,14 @@ flowchart TD
 |:---|:---|
 | 液态玻璃（滑动中，TabBar 保持显示）；经典样式 iOS 17（逐帧：旧页面滑出、新页面滑入）；经典样式中滑到需要登录的 Tab 时停下并发起登录。 | Liquid Glass (mid-swipe, the tab bar stays visible); the classic style on iOS 17 (frame by frame: the old page slides out, the new one in); in the classic style, a swipe to a tab that needs login stops there and starts the login. |
 
-![](assets/tab-interactions-swipe-liquid-glass.png) ![](assets/tab-interactions-swipe-login-classic.png)
+![](https://raw.githubusercontent.com/ChenYilong/CYLTabBarController-assets/main/tab-interactions-swipe-liquid-glass.png) ![](https://raw.githubusercontent.com/ChenYilong/CYLTabBarController-assets/main/tab-interactions-swipe-login-classic.png)
 
-![](assets/tab-interactions-swipe-classic.png)
+![](https://raw.githubusercontent.com/ChenYilong/CYLTabBarController-assets/main/tab-interactions-swipe-classic.png)
 
 ### [CN]滑动转场
 ### [EN]Slide transition
 
-![](assets/tab-interactions-slide-transition.png)
+![](https://raw.githubusercontent.com/ChenYilong/CYLTabBarController-assets/main/tab-interactions-slide-transition.png)
 
 ### [CN]超出父视图响应点击与不继承基类隐藏导航栏
 ### [EN]Touches outside the superview, and the navigation bar without a base class
@@ -465,7 +465,7 @@ flowchart TD
 |:---|:---|
 | 依次为液态玻璃与经典样式：打开开关后，点击灰框外的按钮部分也会计数；经典样式中 push 的普通 UIViewController 隐藏了导航栏。 | Liquid Glass and the classic style: with the switch on, taps on the part of the button outside the gray box count; in the classic style, the plain UIViewController pushed has no navigation bar. |
 
-![](assets/tab-interactions-outside-superview-liquid-glass.png) ![](assets/tab-interactions-outside-superview-classic.png) ![](assets/tab-interactions-navigation-bar-hidden-classic.png)
+![](https://raw.githubusercontent.com/ChenYilong/CYLTabBarController-assets/main/tab-interactions-outside-superview-liquid-glass.png) ![](https://raw.githubusercontent.com/ChenYilong/CYLTabBarController-assets/main/tab-interactions-outside-superview-classic.png) ![](https://raw.githubusercontent.com/ChenYilong/CYLTabBarController-assets/main/tab-interactions-navigation-bar-hidden-classic.png)
 
 ## [CN]待办
 ## [EN]To do
