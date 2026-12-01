@@ -119,6 +119,7 @@
 | 本节按用户要求使用英文（见右列）。 | **Still the owner's:** the order of 8-digit hex colour strings (handover 8.6 #2). No written instruction or earlier decision covers it. Needed before the first publish. |
 | 合并825到824 pr | Merge PR 825 into PR 824. |
 | 本节按用户要求使用英文（见右列）。 | **PR 825 against PR 824, checked 2026-12-01, before any merge.** PR 825's base is `feat/firebase-remote-config` (PR 813), and its text says it is not meant to be merged and that its branch must stay while CYLTableViewPlaceHolder pins it. Its head `b3ac9633` sits on the PR 813 line: merging that branch into `eda4275a` would bring 20 commits, 58 files, 2529 added lines (the whole Remote Config work, the iOS configuration code included), with conflicts in `docs/Animated-Item.md` and `docs/README.md`. PR 825's own fix is already here wherever it applies: `fef34696` escaped the badge offset regex; `CYLRemoteConfigReader` does not exist on this branch; no Kotlin or Java regex here has a bare closing brace (searched, not run on a device). So a cherry-pick would add only a documentation row about another base. **Decided by the owner (2026-12-01): do not merge.** Nothing changed on this branch for it; PR 825 stays open and its branch stays. |
+| 修复825的合并冲突 | Fix the merge conflicts of PR 825. |
 
 ## [CN]结论
 ## [EN]Verdict
