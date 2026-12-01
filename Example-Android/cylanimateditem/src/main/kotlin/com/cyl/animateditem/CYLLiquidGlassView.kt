@@ -158,7 +158,7 @@ internal class CYLLiquidGlassView @JvmOverloads constructor(context: Context, at
         // [CN] 没有采样的玻璃（列表中的标签）时，透明着色什么也画不出来：此时用默认磨砂着色填充形状，标签才看得见。
         val configured = glassTintColor
         val fill = if (!drawn && (configured == null || android.graphics.Color.alpha(configured) == 0)) {
-            CYLAnimatedItemBackgroundRenderer.defaultGlassTint(resources)
+            CYLAnimatedItemBackgroundRenderer.defaultGlassTint(cyl_styleConfiguration())
         } else {
             configured
         }
@@ -166,7 +166,7 @@ internal class CYLLiquidGlassView @JvmOverloads constructor(context: Context, at
             tintPaint.color = it
             canvas.drawRoundRect(rect, radius, radius, tintPaint)
         }
-        val dark = CYLGlassEdge.isDark(resources)
+        val dark = CYLGlassEdge.isDark(cyl_styleConfiguration())
         // [EN] The sheen over the tint, top to bottom, for sampled and non-sampled glass alike. [CN] 着色之上的高光，自上而下，采样与非采样玻璃相同。
         if (!withEdge) return
         CYLGlassEdge.drawSheen(canvas, rect, radius, dark)

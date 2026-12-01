@@ -30,8 +30,11 @@ object CYLGlassEdge {
     /**
      * [EN] Whether the night mode is on in `resources` (the rule of the rim and the sheen). [CN] `resources` 是否处于夜间模式（细边与高光的规则）。
      */
-    fun isDark(resources: Resources): Boolean =
-        resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
+    fun isDark(resources: Resources): Boolean = isDark(resources.configuration)
+
+    /** [EN] The same for a configuration, e.g. a view's `cyl_styleConfiguration()`. [CN] 针对配置对象，例如视图的 `cyl_styleConfiguration()`。 */
+    internal fun isDark(configuration: Configuration): Boolean =
+        configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
 
     /**
      * [EN] The rim of every glass, the same on all four edges: white 70% on light glass (0xB3FFFFFF), white 22% on dark glass (0x38FFFFFF);

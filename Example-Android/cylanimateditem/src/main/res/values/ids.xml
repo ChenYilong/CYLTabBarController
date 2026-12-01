@@ -13,4 +13,6 @@
     <item name="cyl_tab_bar_item_animation_failure_reason" type="id" />
     <item name="cyl_tab_bar_item_animation_resource" type="id" />
     <item name="cyl_tab_bar_item_animation_missing_reported" type="id" />
+    <!-- [EN] The interface style set on a view (cyl_setUserInterfaceStyle). [CN] 视图上设置的界面样式。 -->
+    <item name="cyl_user_interface_style" type="id" />
 </resources>

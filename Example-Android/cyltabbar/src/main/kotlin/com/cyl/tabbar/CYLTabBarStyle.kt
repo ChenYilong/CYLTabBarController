@@ -4,6 +4,7 @@ import com.cyl.animateditem.CYLGlassBackdrop
 import com.cyl.animateditem.CYLGlassEffects
 import com.cyl.animateditem.CYLGlassEdge
 import android.content.res.Configuration
+import com.cyl.animateditem.cyl_styleConfiguration
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
@@ -135,7 +136,7 @@ internal fun CYLTabBar.drawShadowImage(canvas: Canvas): Boolean {
  * [EN] Whether the app runs in Dark Mode. [CN] App 是否处于深色模式。
  */
 private fun View.isInDarkMode(): Boolean =
-    (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
+    (cyl_styleConfiguration().uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
 
 /**
  * [EN] The classic tab bar (`Default` / `System`): an opaque bar below the pages with a hairline on top, as `UITabBar`
@@ -452,7 +453,7 @@ internal class CYLLiquidGlassTabBarStyle : CYLTabBarStyleRenderer {
     override fun drawAboveItems(tabBar: CYLTabBar, canvas: Canvas) {
         // [EN] The shared glass edge (the same sheen and rim as tags and boards) on the dock and, while pressed, the bubble's rim. [CN] 共用的玻璃边缘（与标签、看板相同的高光与细边）：胶囊上绘制，按下时气泡绘制细边。
         val density = tabBar.resources.displayMetrics.density
-        val dark = CYLGlassEdge.isDark(tabBar.resources)
+        val dark = tabBar.isInDarkMode()
         if (!panelShape.isEmpty) {
             CYLGlassEdge.drawSheen(canvas, panelShape, panelShape.height() / 2f, dark)
             CYLGlassEdge.drawRim(canvas, panelShape, panelShape.height() / 2f, density, dark)
