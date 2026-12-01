@@ -292,7 +292,7 @@ class CYLGlassBackdrop {
         // [EN] The window's background first: pages are usually transparent where they have no content (the white is the
         //      window's), so without it the glass would be clear there and the sharp page would show through it.
         // [CN] 先绘制窗口背景：页面在没有内容的地方通常是透明的（白色来自窗口），没有它，玻璃在这些地方是透明的，清晰的页面会透出来。
-        recording.drawColor(windowBackgroundColor(source))
+        recording.drawColor(cyl_colorBehindPages(source))
         source.draw(recording)
         if (above.isNotEmpty()) {
             val sourceAt = IntArray(2)
@@ -336,16 +336,6 @@ class CYLGlassBackdrop {
         canvas.translate(rect.left, rect.top)
         canvas.drawRenderNode(shape)
         canvas.restore()
-    }
-
-    /**
-     * [EN] The color behind the pages: the window's background color, else the theme's `colorBackground`. [CN] 页面后面的颜色：窗口背景色，否则为主题的 `colorBackground`。
-     */
-    private fun windowBackgroundColor(source: View): Int {
-        (source.rootView.background as? android.graphics.drawable.ColorDrawable)?.let { return it.color or 0xFF000000.toInt() }
-        val value = android.util.TypedValue()
-        return if (source.context.theme.resolveAttribute(android.R.attr.colorBackground, value, true) && value.type >= android.util.TypedValue.TYPE_FIRST_COLOR_INT && value.type <= android.util.TypedValue.TYPE_LAST_COLOR_INT) value.data or 0xFF000000.toInt()
-               else android.graphics.Color.WHITE
     }
 
     /**
@@ -396,3 +386,37 @@ data class CYLGlassEffects(
     val chromaticAberration: Boolean = false,
     val brightness: Float = 1f,
 )
+
+/** [EN] Whether a window background had the theme's own color when first seen. [CN] 窗口背景首次出现时是否就是主题自身的颜色。 */
+private val themeBackgrounds = java.util.WeakHashMap<android.graphics.drawable.Drawable, Boolean>()
+
+private fun themeBackgroundColors(source: View): List<Int> = listOf(android.R.attr.colorBackground, android.R.attr.windowBackground).mapNotNull { attribute ->
+    val value = android.util.TypedValue()
+    if (source.context.theme.resolveAttribute(attribute, value, true) && value.type >= android.util.TypedValue.TYPE_FIRST_COLOR_INT &&
+        value.type <= android.util.TypedValue.TYPE_LAST_COLOR_INT) value.data or 0xFF000000.toInt() else null
+}
+
+/**
+ * [EN] Looks at the window background of `view` once, while it still matches the theme it came from. Bars and glass views call it
+ *      when attached, so that a later light/dark change is told apart from a color the app set itself.
+ * [CN] 在窗口背景仍与来源主题一致时查看一次 `view` 的窗口背景。TabBar 与玻璃视图在挂载时调用，以便把之后的浅色/深色切换与 App 自己设置的颜色区分开。
+ */
+fun cyl_noteWindowBackground(view: View) {
+    val background = view.rootView.background as? android.graphics.drawable.ColorDrawable ?: return
+    if (themeBackgrounds.containsKey(background)) return
+    themeBackgrounds[background] = (background.color or 0xFF000000.toInt()) in themeBackgroundColors(view)
+}
+
+/**
+ * [EN] The color behind the pages: the color the app gave the window, else the theme's `colorBackground`, else white. An activity
+ *      that handles `uiMode` itself keeps the window background it was created with, so a background that came from the theme is
+ *      read from the theme again.
+ * [CN] 页面后面的颜色：App 给窗口设置的颜色，否则为主题的 `colorBackground`，再否则为白色。自行处理 `uiMode` 的 Activity 保留创建时的窗口背景，
+ *      因此来自主题的背景会重新从主题读取。
+ */
+fun cyl_colorBehindPages(source: View): Int {
+    cyl_noteWindowBackground(source)
+    val background = source.rootView.background as? android.graphics.drawable.ColorDrawable
+    if (background != null && themeBackgrounds[background] != true) return background.color or 0xFF000000.toInt()
+    return themeBackgroundColors(source).firstOrNull() ?: android.graphics.Color.WHITE
+}

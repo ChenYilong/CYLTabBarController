@@ -475,6 +475,11 @@ class CYLTabBarItemButton(context: Context, val item: CYLTabBarItem, val index: 
  */
 class CYLTabBar(context: Context) : ViewGroup(context) {
 
+    override fun onAttachedToWindow() {
+        super.onAttachedToWindow()
+        com.cyl.animateditem.cyl_noteWindowBackground(this)
+    }
+
     /**
      * [EN] `tabBarController`: the owner. [CN] 所属控制器。
      */
