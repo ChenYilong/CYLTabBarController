@@ -399,6 +399,7 @@ docs/
 │   ├── harmonyos-gif-image-rest-then-play.png
 │   ├── harmonyos-gif-svga-tint-option.png
 │   ├── harmonyos-gif-svga-tint-x86_64.png
+│   ├── harmonyos-home-cover-light-dark-launch.png
 │   ├── harmonyos-home-mate70pro-api21.png
 │   ├── harmonyos-keyboard-moves-tab-bar-cylsearch.png
 │   ├── harmonyos-liquid-glass-badges-ios-vs-harmonyos.png
