@@ -35,8 +35,11 @@ internal class CYLAnimatedItemBackgroundRenderer(private val host: ViewGroup) {
          * [CN] 宿主未设置颜色时玻璃的着色：浅色模式为淡灰（[CYLAnimatedItemView.defaultGlassTintLight]，225, 222, 220，透明度 0.10），深色模式为淡白（[CYLAnimatedItemView.defaultGlassTintDark]，透明度 0.04）。
          *      以其自身透明度交给玻璃（不再乘以 [GLASS_TINT_ALPHA]）。
          */
-        fun defaultGlassTint(resources: android.content.res.Resources): Int {
-            val night = resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK ==
+        fun defaultGlassTint(resources: android.content.res.Resources): Int = defaultGlassTint(resources.configuration)
+
+        /** [EN] The same for a configuration, e.g. a view's `cyl_styleConfiguration()`. [CN] 针对配置对象。 */
+        internal fun defaultGlassTint(configuration: android.content.res.Configuration): Int {
+            val night = configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK ==
                 android.content.res.Configuration.UI_MODE_NIGHT_YES
             return if (night) CYLAnimatedItemView.defaultGlassTintDark else CYLAnimatedItemView.defaultGlassTintLight
         }
@@ -65,7 +68,7 @@ internal class CYLAnimatedItemBackgroundRenderer(private val host: ViewGroup) {
         //      （Color.TRANSPARENT）都表示「没有颜色」：使用默认磨砂着色。
         color?.takeIf { Color.alpha(it) != 0 }
             ?.let { Color.argb((Color.alpha(it) * (tintAlpha ?: GLASS_TINT_ALPHA)).roundToInt(), Color.red(it), Color.green(it), Color.blue(it)) }
-            ?: defaultGlassTint(host.resources)
+            ?: defaultGlassTint(host.cyl_styleConfiguration())
 
     fun apply(style: CYLAnimatedItemBackgroundStyle, color: Int?, cornerRadius: Float?, borderWidth: Float, borderColor: Int?, tintAlpha: Float? = null, backdropSource: View? = null) {
         val density = host.resources.displayMetrics.density

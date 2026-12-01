@@ -926,8 +926,7 @@ class CYLTabBar(context: Context) : ViewGroup(context) {
      */
     override fun onConfigurationChanged(newConfig: android.content.res.Configuration?) {
         super.onConfigurationChanged(newConfig)
-        for (button in buttons) button.cyl_reloadTabBarItemAnimationViewForCurrentStyle()
-        plusButton?.cyl_reloadTabBarItemAnimationViewForCurrentStyle()
+        cyl_reloadAnimationsForStyle()
         // [EN] A manager that follows Dark Mode (`identifierForTrait`, e.g. a dark skin of a configuration) switches now, as iOS does. [CN] 跟随深色模式的管理器（`identifierForTrait`，例如配置中的深色皮肤）立即切换，与 iOS 一致。
         newConfig?.let { configuration -> tabBarController?.cyl_themeManager?.takeIf { it.identifierForTrait != null }?.updateThemeForTraitCollection(configuration) }
         // [EN] A live light / dark switch (the app handles `uiMode` itself, as a Flutter or React Native host does): the style's mode-dependent colors are
@@ -935,11 +934,32 @@ class CYLTabBar(context: Context) : ViewGroup(context) {
         //      old mode's background under the new mode's icon colors (near-white icons on a light bar).
         // [CN] 运行中切换浅色 / 深色（App 自己处理 `uiMode`，如 Flutter 或 React Native 宿主）：重新解析样式随模式变化的颜色（TabBar 背景、各 Tab 标题与图标颜色所用的
         //      默认着色），并重绘 TabBar。否则 TabBar 会在新模式的图标颜色下保留旧模式的背景（浅色 TabBar 上近乎白色的图标）。
+        cyl_repaintForStyle()
+    }
+
+    private fun cyl_reloadAnimationsForStyle() {
+        for (button in buttons) button.cyl_reloadTabBarItemAnimationViewForCurrentStyle()
+        plusButton?.cyl_reloadTabBarItemAnimationViewForCurrentStyle()
+    }
+
+    private fun cyl_repaintForStyle() {
         tabBarController?.let { controller ->
             styleRenderer.applyBackgroundColor(this, controller.cyl_tabBarBackgroundColor)
             refreshSelection()
         }
         invalidate()
+    }
+
+    /**
+     * [EN] A skin changed the bar's interface style: its views resolve their colors again, as after a light / dark switch. It does
+     *      not run `onConfigurationChanged`, which also lets the system theme choose the skin and would undo the app's choice.
+     * [CN] 皮肤改变了 TabBar 的界面样式：各视图像切换浅色 / 深色后一样重新解析颜色。不调用 `onConfigurationChanged`，因为它还会按系统主题选择皮肤，
+     *      从而撤销应用的选择。
+     */
+    internal fun cyl_refreshForStyle() {
+        cyl_reloadAnimationsForStyle()
+        for (index in 0 until childCount) getChildAt(index).dispatchConfigurationChanged(resources.configuration)
+        cyl_repaintForStyle()
     }
 
     /**

@@ -209,6 +209,11 @@ export type CYLTabBarProps = ViewProps & {
    */
   tabCoverImages?: (CYLTabBarImage | null)[];
   /**
+   * The covers while the tab bar is dark (the skin's interface style first, else the system), by the same index as
+   * `tabCoverImages`. Without an entry the light cover shows in both; an entry without a light one shows no cover.
+   */
+  tabCoverDarkImages?: (CYLTabBarImage | null)[];
+  /**
    * A tab was tapped; the plus button's own page (`plusButton.pageIdentifier`) gives index -1.
    */
   onTabSelect?: (index: number, identifier: string) => void;
@@ -448,6 +453,7 @@ export function CYLTabBar(props: CYLTabBarProps) {
     badgeStyles,
     plusButtonBadge,
     tabCoverImages,
+    tabCoverDarkImages,
     ...rest
   } = props;
   const [height, setHeight] = useState<number | undefined>(undefined);
@@ -469,6 +475,7 @@ export function CYLTabBar(props: CYLTabBarProps) {
       badgeStyles={badgeStyles ? JSON.stringify(badgeStyles) : ''}
       plusButtonBadgeStyle={plusButtonBadge ? JSON.stringify(plusButtonBadge) : ''}
       tabCoverImages={(tabCoverImages ?? []).map(imageValue)}
+      tabCoverDarkImages={(tabCoverDarkImages ?? []).map(imageValue)}
       loginState={loginStateValue(loggedIn)}
       language={language ?? ''}
       tabBarHidden={tabBarHidden ?? false}

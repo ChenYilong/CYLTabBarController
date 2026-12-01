@@ -257,7 +257,7 @@ internal class CYLTabBarItemAnimationTintingPlayer(
             player.tintColor = value
             val view = animationView ?: return
             if (CYLTabBarItemAnimationTint.isManaged(view)) return
-            CYLTabBarItemAnimationTint.apply(view, CYLTabBarItemAnimationTint.resolvedTintColor(options, value, view.resources.configuration, tintSelected))
+            CYLTabBarItemAnimationTint.apply(view, CYLTabBarItemAnimationTint.resolvedTintColor(options, value, view.cyl_styleConfiguration(), tintSelected))
         }
     private var tintSelected: Boolean? = null
     private var tintTitleColor: Int? = null
@@ -267,7 +267,7 @@ internal class CYLTabBarItemAnimationTintingPlayer(
         player.setTintColor(color, selected)
         val view = animationView ?: return
         if (CYLTabBarItemAnimationTint.isManaged(view)) return
-        CYLTabBarItemAnimationTint.apply(view, CYLTabBarItemAnimationTint.resolvedTintColor(options, color, view.resources.configuration, selected))
+        CYLTabBarItemAnimationTint.apply(view, CYLTabBarItemAnimationTint.resolvedTintColor(options, color, view.cyl_styleConfiguration(), selected))
     }
     override fun applyColors(colors: Map<String, Int>?, configuration: Configuration) {
         player.applyColors(colors, configuration)

@@ -79,6 +79,10 @@ export interface NativeProps extends ViewProps {
    */
   tabCoverImages?: ReadonlyArray<string>;
   /**
+   * The covers while the tab bar is dark, by the same index, "" for none.
+   */
+  tabCoverDarkImages?: ReadonlyArray<string>;
+  /**
    * Whether the user is logged in (`cyl_loggedIn`, issue #19): 1 yes, 0 no, -1 not set (the state the library cached).
    */
   loginState?: CodegenTypes.WithDefault<CodegenTypes.Int32, -1>;

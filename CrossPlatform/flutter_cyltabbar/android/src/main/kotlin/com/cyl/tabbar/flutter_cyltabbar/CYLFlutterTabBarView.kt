@@ -76,6 +76,7 @@ internal class CYLFlutterTabBarView(
     hostView.badgeAttributes = badgeStyles(arguments["badgeStyles"])
     hostView.plusButtonBadgeAttributes = badgeStyle(arguments["plusButtonBadge"])
     hostView.tabCoverImages = (arguments["tabCoverImages"] as? List<*>).orEmpty()
+    hostView.tabCoverDarkImages = (arguments["tabCoverDarkImages"] as? List<*>).orEmpty()
     hostView.setConfigurationJSON(arguments["configuration"] as? String)
     // [EN] The manifest to download, after the configuration: the manifest's keys are under the app's own ones.
     // [CN] 要下载的清单，在配置之后：清单的键位于 App 自己的键之下。
@@ -99,6 +100,7 @@ internal class CYLFlutterTabBarView(
       "setBadgeStyles" -> hostView.badgeAttributes = badgeStyles(call.arguments)
       "setPlusButtonBadge" -> hostView.plusButtonBadgeAttributes = badgeStyle(call.arguments)
       "setTabCoverImages" -> hostView.tabCoverImages = (call.arguments as? List<*>).orEmpty()
+      "setTabCoverDarkImages" -> hostView.tabCoverDarkImages = (call.arguments as? List<*>).orEmpty()
       "setLoggedIn" -> applyLoggedIn(call.arguments)
       "setTabBarHidden" -> hostView.tabBarHidden = call.arguments == true
       "setPlaybackSpeed" -> hostView.animationSpeed = (call.arguments as? Number)?.toFloat() ?: 0f

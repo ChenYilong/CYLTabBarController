@@ -262,6 +262,8 @@ function skinnedConfiguration(skin: CYLSkin) {
     CYLTabBarControllerThemes: {
       [skin.name]: {
         ...(skin.bar ? { CYLTabBarBackgroundColor: skin.bar } : {}),
+        // The Dark skin keeps the bar dark in a light system too. Dark 皮肤在浅色系统下也让 TabBar 保持深色。
+        ...(skin.name === 'Dark' ? { CYLTabBarUserInterfaceStyle: 'dark' } : {}),
         CYLTabBarItemTitleColor: normal,
         CYLTabBarItemSelectedTitleColor: skin.tint,
         // Full color icons are drawn as they are (`UIImageRenderingModeAlwaysOriginal`). 全彩图标按原图绘制。
@@ -630,7 +632,8 @@ function CYLMainTabBar({
         selectedIndex={plusPageSelected ? -1 : selectedIndex}
         badgeStyles={skinnedBadges}
         plusButtonBadge={decorated ? { value: '1', animation: 'bounce' } : undefined}
-        tabCoverImages={decorated && coverShown ? [HOME_COVERS[Platform.OS === 'ios' ? 'ios' : 'android'][dark ? 'dark' : 'light']] : []}
+        tabCoverImages={decorated && coverShown ? [HOME_COVERS[Platform.OS === 'ios' ? 'ios' : 'android'].light] : []}
+        tabCoverDarkImages={decorated && coverShown ? [HOME_COVERS[Platform.OS === 'ios' ? 'ios' : 'android'].dark] : []}
         onTabSelect={(index) => {
           setPlusPageSelected(index < 0);
           if (index < 0) return;

@@ -888,7 +888,7 @@ open class CYLAnimatedItemView @JvmOverloads constructor(
      * [EN] The colour the rendering mode gives the shown static image when no explicit icon colour is set, or null (see [tintsStaticImageAutomatically]).
      * [CN] 没有显式图标颜色时渲染方式给显示中的静态图片的颜色，没有时为 null（见 [tintsStaticImageAutomatically]）。
      */
-    internal fun staticImageRenderingColor(configuration: Configuration = resources.configuration): Int? {
+    internal fun staticImageRenderingColor(configuration: Configuration = cyl_styleConfiguration()): Int? {
         if (!tintsStaticImageAutomatically) return null
         val shown = iconView.drawable ?: return null
         val tints = when (animationRenderingMode ?: stackAnimationRenderingMode ?: CYLAnimationRenderingMode.Automatic) {
@@ -1067,7 +1067,7 @@ open class CYLAnimatedItemView @JvmOverloads constructor(
      *      （含内置值，同 `resolvedIconColor`），用于动画着色；静态图片只使用显式颜色（着色规范 v2）。
      */
     fun resolvedColor(role: CYLAnimatedItemColorRole): CYLAnimatedItemResolvedColor {
-        val configuration = resources.configuration
+        val configuration = cyl_styleConfiguration()
         val (color, level, builtInOfSubclass) = when (role.id) {
             CYLAnimatedItemColorRole.title.id -> titleResolution(configuration).let { Triple(it?.first, it?.second, subclassBuiltInTitle) }
             CYLAnimatedItemColorRole.icon.id -> iconResolution(configuration).let { Triple(it?.first, it?.second, subclassBuiltInIcon) }
@@ -1138,14 +1138,14 @@ open class CYLAnimatedItemView @JvmOverloads constructor(
      *      built-in of the state (selected, disabled, normal); null without any.
      * [CN] 生效的标题颜色（未按玻璃适配）：`titleColor`，其次子类显式的，再次堆叠的，再次子类内置的，最后当前状态的内置值（选中、禁用、普通）；都没有时为 null。
      */
-    internal fun resolvedTitleColor(configuration: Configuration = resources.configuration): Int? = titleResolution(configuration)?.first
+    internal fun resolvedTitleColor(configuration: Configuration = cyl_styleConfiguration()): Int? = titleResolution(configuration)?.first
 
     /** [EN] Applies the title colour once, for an item nothing was set on (no state change ran). [CN] 为什么都没设置的条目（没有状态变化发生）应用一次标题颜色。 */
     private fun applyBuiltInTitleOnce() {
         if (!appliesTitleColor) applyTitleColor()
     }
 
-    private fun applyTitleColor(configuration: Configuration = resources.configuration) {
+    private fun applyTitleColor(configuration: Configuration = cyl_styleConfiguration()) {
         val color = titleResolution(configuration)?.let { (resolved, level) ->
             // [EN] Explicit and built-in colours (not the disabled look) are adapted where the contrast rule applies ([contrastApplies]). [CN] 显式与内置颜色（禁用外观除外）在对比度规则适用时（[contrastApplies]）才适配。
             if (level != ColorLevel.DisabledBuiltIn) contrastAdapted(resolved, CYLAnimatedItemColorKind.Title, configuration) else resolved
@@ -1189,7 +1189,7 @@ open class CYLAnimatedItemView @JvmOverloads constructor(
      *      未选中的条目为显式颜色，否则为内置普通色。什么都没设置的选中条目取内置选中色，所以选中会改变颜色。仅当该状态没有颜色且 `usesBuiltInColors` 为 false 时为 null。
      *      静态 `image` 不会被它重新着色（`effectiveIconColor` 仅为显式颜色）。
      */
-    fun resolvedIconColor(configuration: Configuration = resources.configuration): Int? = iconResolution(configuration)?.first
+    fun resolvedIconColor(configuration: Configuration = cyl_styleConfiguration()): Int? = iconResolution(configuration)?.first
 
     private fun iconResolution(configuration: Configuration): Pair<Int, ColorLevel>? {
         if (usesBuiltInColors && showsDisabledColor()) return CYLAnimatedItemBuiltInColors.disabled(context, configuration) to ColorLevel.DisabledBuiltIn
@@ -1199,7 +1199,7 @@ open class CYLAnimatedItemView @JvmOverloads constructor(
         return (if (isSelected) CYLAnimatedItemBuiltInColors.selected(context, configuration) else CYLAnimatedItemBuiltInColors.normal(context, configuration)) to ColorLevel.BuiltIn
     }
 
-        private fun applyIconColor(configuration: Configuration = resources.configuration) {
+        private fun applyIconColor(configuration: Configuration = cyl_styleConfiguration()) {
         // [EN] Explicit colour first (tints any image whole); else the rendering mode, unless the host put its own filter on the icon.
         // [CN] 先用显式颜色（整体着色任何图片）；否则按渲染方式，除非宿主在图标上设置了自己的滤镜。
         val foreignFilter = iconView.colorFilter != null && iconView.colorFilter !== appliedIconFilter
@@ -1245,7 +1245,7 @@ open class CYLAnimatedItemView @JvmOverloads constructor(
      *      不会被修复（白色是上限；白色 0.5 透明度填充上限为 3.98:1）。禁用外观从不调整。没有填充的扁平背景（Tab 栏条目、没有背景的标签）不调整：条目无法知道其后是什么。
      *      0.37 下限仅用于玻璃。固定的 `animationTint` 只在玻璃上调整。
      */
-    fun adaptedForContrast(color: Int, kind: CYLAnimatedItemColorKind): Int = contrastAdapted(color, kind, resources.configuration)
+    fun adaptedForContrast(color: Int, kind: CYLAnimatedItemColorKind): Int = contrastAdapted(color, kind, cyl_styleConfiguration())
 
     /**
      * [EN] The former name of [adaptedForContrast], kept (not deprecated, the other platforms use it); it forwards, so it now adapts on a flat fill too.
@@ -1296,7 +1296,7 @@ open class CYLAnimatedItemView @JvmOverloads constructor(
 
     /** [EN] Re-applies the colours when the reference (or whether the rule applies) changed: glass, fill, press, style. [CN] 对照（或规则是否适用）变化时重新应用颜色：玻璃、填充、按下、样式。 */
     private fun refreshContrastColorsIfNeeded() {
-        val configuration = resources.configuration
+        val configuration = cyl_styleConfiguration()
         val key = if (contrastApplies(configuration)) contrastReferenceLuminance() else null
         if (key == contrastKey) return
         contrastKey = key
@@ -1338,7 +1338,7 @@ open class CYLAnimatedItemView @JvmOverloads constructor(
     /**
      * [EN] The line color in effect for `configuration` (default: the item's own). [CN] 在 `configuration` 下生效的线颜色（默认：条目自身的）。
      */
-    internal fun resolvedDividerColor(configuration: Configuration = resources.configuration): Int {
+    internal fun resolvedDividerColor(configuration: Configuration = cyl_styleConfiguration()): Int {
         stackDividerColor?.let { return it }
         explicitIconColor?.let { return CYLAnimatedItemBuiltInColors.withAlpha(it, CYLAnimatedItemDividerAlpha) }
         return CYLAnimatedItemBuiltInColors.divider(context, configuration)
@@ -1427,7 +1427,7 @@ open class CYLAnimatedItemView @JvmOverloads constructor(
      *      选中的为 `selectedIconColor`，其次堆叠的，再次宿主的。什么都没设置：保持文件自身颜色，并移除之前的着色。自己创建动画视图的子类
      *      （Tab 按钮）在设置 `animationView` 后调用。
      */
-    fun refreshAnimationTint(configuration: Configuration = resources.configuration) {
+    fun refreshAnimationTint(configuration: Configuration = cyl_styleConfiguration()) {
         val view = animationView ?: return
         applyDisabledAnimationAlpha()
         CYLTabBarItemAnimationTint.setOverride(
@@ -1464,8 +1464,9 @@ open class CYLAnimatedItemView @JvmOverloads constructor(
     override fun onConfigurationChanged(newConfig: Configuration) {
         super.onConfigurationChanged(newConfig)
         applyItemBackground()
-        applyTitleColor(newConfig)
-        applyIconColor(newConfig)
+        val styled = cyl_styleConfiguration(newConfig)
+        applyTitleColor(styled)
+        applyIconColor(styled)
         invalidate()
     }
 

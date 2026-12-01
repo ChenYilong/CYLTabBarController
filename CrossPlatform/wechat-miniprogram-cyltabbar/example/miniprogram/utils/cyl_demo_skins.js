@@ -16,7 +16,8 @@ const CYL_DEMO_SKINS = [
   { name: 'Grapefruit', tint: '#EF5362' },
   { name: 'Grass', tint: '#6EB43C' },
   { name: 'Pink Rose', tint: '#EE85C1' },
-  { name: 'Dark', tint: '#27C0F3', bar: '#121214', normal: '#8E8E93' },
+  // [EN] The dark skin is dark in a light system too (CYLTabBarUserInterfaceStyle). [CN] 深色皮肤在浅色系统下同样按深色显示。
+  { name: 'Dark', tint: '#27C0F3', bar: '#121214', normal: '#8E8E93', userInterfaceStyle: 'dark' },
   { name: 'Spring Festival', tint: '#FFD54F', bar: '#C41E3A', normal: '#FFCDD2', icons: ['red_envelope', 'firecracker', 'red_paper_lantern', 'dragon', 'fireworks'] },
   { name: 'Christmas', tint: '#FFD666', bar: '#166534', normal: '#C8E6C9', icons: ['christmas_tree', 'wrapped_gift', 'snowman', 'bell', 'star'] },
   { name: 'Halloween', tint: '#FF9100', bar: '#26143A', normal: '#B39DDB', icons: ['jack_o_lantern', 'ghost', 'bat', 'spider', 'candy'] },
@@ -71,16 +72,6 @@ function cylEffectiveSkin(state) {
 }
 
 /**
- * [EN] The image of a cover in the system's appearance: its `darkImage` in Dark Mode when it has one. As the iOS example's
- *      light/dark image pair, it follows a switch while the app runs (`systemTheme` is part of the tab bar state).
- * [CN] 当前系统外观下的封面图：深色模式且有 `darkImage` 时使用它。与 iOS 示例的浅色/深色图片对一样，运行中切换会跟着更新
- *      （`systemTheme` 属于 TabBar 状态）。
- */
-function cylCoverImage(cover, systemTheme) {
-  return (systemTheme === 'dark' && cover?.darkImage) || cover?.image;
-}
-
-/**
  * [EN] The list row of a skin (cyl_themeListCell): its name, what it changes, its first icon or a swatch of its tint.
  * [CN] 皮肤的列表行（cyl_themeListCell）：名字、修改的内容、第一个图标或 tint 色块。
  */
@@ -118,7 +109,7 @@ function cylSkinnedConfiguration(configuration, skin, translate) {
     CYLTabBarItemSelectedTitleColor: skin.tint,
     CYLTabBarItemIconColor: normal,
     CYLTabBarItemSelectedIconColor: skin.tint,
-  });
+  }, skin.userInterfaceStyle ? { CYLTabBarUserInterfaceStyle: skin.userInterfaceStyle } : {});
   const items = (configuration.CYLTabBarControllerTabBarItemsAttributes || []).map((attributes, index) => {
     if (skin.icons) {
       const name = skin.icons[index % skin.icons.length];
@@ -176,7 +167,6 @@ function cylSkinReplacesIcons(skin) {
 module.exports = {
   CYL_DEMO_SKINS,
   cylEffectiveSkin,
-  cylCoverImage,
   cylSkinNamed,
   cylSkinSummary,
   cylSkinPreview,

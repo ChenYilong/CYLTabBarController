@@ -4,6 +4,9 @@
 
 package com.cyl.tabbar
 
+import com.cyl.animateditem.cyl_userInterfaceStyle
+import com.cyl.animateditem.cyl_setUserInterfaceStyle
+import com.cyl.animateditem.cyl_styleConfiguration
 import android.content.Context
 import android.os.Handler
 import android.os.Looper
@@ -735,14 +738,17 @@ open class CYLTabBarController(val activity: FragmentActivity) {
 
     private fun makeItem(attributes: Map<String, Any?>): CYLTabBarItem {
         val item = CYLTabBarItem(attributes)
-        (attributes[CYLConstants.CYLTabBarItemImage] as? String)?.let { item.image = CYLTabBarConfiguration.drawable(activity, it) }
-        (attributes[CYLConstants.CYLTabBarItemSelectedImage] as? String)?.let { item.selectedImage = CYLTabBarConfiguration.drawable(activity, it) }
+        val styled = tabBar.cyl_styleConfiguration()
+        // [EN] While a skin styles the bar, images are also looked up for its night mode (`drawable-night` resources). [CN] 皮肤设置 TabBar 样式时，图片也按其夜间模式查找（`drawable-night` 资源）。
+        val imageContext = cyl_imageContext(styled)
+        (attributes[CYLConstants.CYLTabBarItemImage] as? String)?.let { item.image = CYLTabBarConfiguration.drawable(imageContext, it) }
+        (attributes[CYLConstants.CYLTabBarItemSelectedImage] as? String)?.let { item.selectedImage = CYLTabBarConfiguration.drawable(imageContext, it) }
         (attributes[CYLConstants.CYLTabBarItemImage] as? android.graphics.drawable.Drawable)?.let { item.image = it }
         (attributes[CYLConstants.CYLTabBarItemSelectedImage] as? android.graphics.drawable.Drawable)?.let { item.selectedImage = it }
         // [EN] `CYLTabBarItemDarkImage` / `CYLTabBarItemSelectedDarkImage` in night mode, as iOS picks them in Dark Mode. [CN] 夜间模式下使用 `CYLTabBarItemDarkImage` / `CYLTabBarItemSelectedDarkImage`，与 iOS 深色模式一致。
-        if ((activity.resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) == android.content.res.Configuration.UI_MODE_NIGHT_YES) {
-            imageValue(attributes[CYLConstants.CYLTabBarItemDarkImage])?.let { item.image = it }
-            imageValue(attributes[CYLConstants.CYLTabBarItemSelectedDarkImage])?.let { item.selectedImage = it }
+        if ((styled.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) == android.content.res.Configuration.UI_MODE_NIGHT_YES) {
+            imageValue(attributes[CYLConstants.CYLTabBarItemDarkImage], imageContext)?.let { item.image = it }
+            imageValue(attributes[CYLConstants.CYLTabBarItemSelectedDarkImage], imageContext)?.let { item.selectedImage = it }
         }
         if (item.selectedImage == null) item.selectedImage = item.image
         item.cyl_imageInsets = CYLTabBarConfiguration.edgeInsetsValue(attributes[CYLConstants.CYLTabBarItemImageInsets]) ?: CYLEdgeInsets.zero
@@ -764,9 +770,13 @@ open class CYLTabBarController(val activity: FragmentActivity) {
         return item
     }
 
-    private fun imageValue(value: Any?): android.graphics.drawable.Drawable? = when (value) {
+    private fun cyl_imageContext(styled: android.content.res.Configuration): android.content.Context =
+        if (styled === activity.resources.configuration || styled.uiMode == activity.resources.configuration.uiMode) activity
+        else android.view.ContextThemeWrapper(activity.createConfigurationContext(styled), activity.theme)
+
+    private fun imageValue(value: Any?, context: android.content.Context): android.graphics.drawable.Drawable? = when (value) {
         is android.graphics.drawable.Drawable -> value
-        is String -> CYLTabBarConfiguration.drawable(activity, value)
+        is String -> CYLTabBarConfiguration.drawable(context, value)
         else -> null
     }
 
@@ -1745,7 +1755,13 @@ open class CYLTabBarController(val activity: FragmentActivity) {
     // MARK: - CYLTheme (#216) 主题
 
     var cyl_themeManager: CYLThemeManager = CYLThemeManager.defaultManager
-        set(value) { field.removeListener(themeListener); field = value; value.addListener(themeListener); cyl_applyTabBarTheme(value.currentTheme) }
+        // [EN] The default manager is always observed (its tab bar skins reach every bar, as on iOS). [CN] 默认管理器始终保持监听（与 iOS 一致，其 TabBar 皮肤对所有 TabBar 生效）。
+        set(value) {
+            if (field !== CYLThemeManager.defaultManager) field.removeListener(themeListener)
+            field = value
+            value.addListener(themeListener)
+            cyl_applyTabBarTheme(value.currentTheme)
+        }
     private var originalAttributes: List<Map<String, Any?>>? = null
     /** [EN] Undoes what the current skin wrote to the bar. [CN] 撤销当前皮肤写入 TabBar 的值。 */
     private val themeRestores = ArrayList<() -> Unit>()
@@ -1757,8 +1773,8 @@ open class CYLTabBarController(val activity: FragmentActivity) {
         themeRestores += { if (get() == value) set(replaced) }
     }
     private val themeListener = CYLThemeManager.Listener { manager, _, theme ->
-        // [EN] The default manager drives the tab bar; another manager only with a tab bar theme, or null (restore). [CN] 默认管理器决定 TabBar；其他管理器仅在主题为 TabBar 主题或为 null（恢复）时生效。
-        if (manager.name == CYLThemeManager.CYLThemeManagerNameDefault || theme is CYLTabBarTheme || theme == null) cyl_applyTabBarTheme(theme)
+        // [EN] As iOS: the bar's manager (`cyl_themeManager`) drives the tab bar; another manager only with a tab bar theme. [CN] 与 iOS 一致：TabBar 的管理器（`cyl_themeManager`）决定 TabBar；其他管理器仅在主题为 TabBar 主题时生效。
+        if (manager === cyl_themeManager || theme is CYLTabBarTheme) cyl_applyTabBarTheme(theme)
     }
     private var launchThemeApplied = false
 
@@ -1782,14 +1798,23 @@ open class CYLTabBarController(val activity: FragmentActivity) {
         // [EN] A new skin starts from what was there before the previous one: what it does not set must not keep the old skin's value. [CN] 新皮肤从上一套皮肤之前的状态开始：它未设置的值不能保留旧皮肤的值。
         themeRestores.forEach { it() }
         themeRestores.clear()
+        // [EN] The skin's interface style styles the bar and its views only, never what follows the system (`identifierForTrait`). It is set before the items are made, which pick their dark images with it.
+        // [CN] 皮肤的界面样式只作用于 TabBar 及其视图，从不影响跟随系统的部分（`identifierForTrait`）。在创建 item 之前设置，item 据此选择深色图片。
+        val style = tabBarTheme?.cyl_userInterfaceStyleForTabBarController(this) ?: android.content.res.Configuration.UI_MODE_NIGHT_UNDEFINED
+        val styleChanged = style != tabBar.cyl_userInterfaceStyle
+        if (styleChanged) tabBar.cyl_setUserInterfaceStyle(style)
         if (tabBarTheme == null) {
             originalAttributes?.let { setViewControllers(viewControllers, it) }
+            if (styleChanged) tabBar.cyl_refreshForStyle()
             cyl_postThemeDidApply(previous, null)
             return
         }
-        tabBarTheme.cyl_tabBarItemsAttributesForTabBarController(this)?.let { attributes ->
-            val merged = (originalAttributes ?: tabBarItemsAttributes).mapIndexed { index, original -> original + (attributes.getOrNull(index) ?: emptyMap()) }
+        val themedAttributes = tabBarTheme.cyl_tabBarItemsAttributesForTabBarController(this)
+        if (themedAttributes != null) {
+            val merged = (originalAttributes ?: tabBarItemsAttributes).mapIndexed { index, original -> original + (themedAttributes.getOrNull(index) ?: emptyMap()) }
             setViewControllers(viewControllers, merged)
+        } else if (styleChanged) {
+            setViewControllers(viewControllers, tabBarItemsAttributes)
         }
         tabBarTheme.cyl_plusButtonAttributesForTabBarController(this)?.let { updatePlusButtonWithAttributes(it) }
         tabBarTheme.cyl_tabBarAppearanceForTabBarController(this)?.let { appearance ->
@@ -1812,6 +1837,7 @@ open class CYLTabBarController(val activity: FragmentActivity) {
                 setByTheme(themed, { tabBar.standardAppearance }) { value -> tabBar.standardAppearance = value }
             }
         }
+        if (styleChanged) tabBar.cyl_refreshForStyle()
         tabBarTheme.cyl_customizeTabBarController(this)
         cyl_postThemeDidApply(previous, tabBarTheme)
     }

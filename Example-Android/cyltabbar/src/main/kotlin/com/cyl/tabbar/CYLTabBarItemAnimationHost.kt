@@ -4,6 +4,7 @@
 package com.cyl.tabbar
 
 import android.content.res.Configuration
+import com.cyl.animateditem.cyl_styleConfiguration
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
@@ -75,7 +76,7 @@ private fun View.cyl_iconSizePx(size: CYLSize?): Pair<Int, Int> {
 
 private fun View.cyl_insertAnimationView(state: CYLTabAnimationState) {
     val host = this as? ViewGroup ?: return
-    val url = CYLTabBarItemAnimationStyleSource.urlForStyle(state.url, resources.configuration)
+    val url = CYLTabBarItemAnimationStyleSource.urlForStyle(state.url, cyl_styleConfiguration())
     val view = CYLTabBarItemAnimationFactory.animationViewWithURL(context, url, state.size ?: CYLSize.zero, state.contentMode) ?: return
     state.view?.let { host.removeView(it) }
     val (width, height) = cyl_iconSizePx(state.size)
@@ -87,7 +88,7 @@ private fun View.cyl_insertAnimationView(state: CYLTabAnimationState) {
     val player = CYLTabBarItemAnimationFactory.playerForView(view)
     if (state.speed > 0 && state.speed.isFinite()) player?.animationSpeed = state.speed
     if (state.loops) player?.loops = true
-    player?.applyColors(CYLTabBarItemAnimationStyleSource.colorsForStyle(state.url, resources.configuration), resources.configuration)
+    player?.applyColors(CYLTabBarItemAnimationStyleSource.colorsForStyle(state.url, cyl_styleConfiguration()), cyl_styleConfiguration())
     // [EN] The tab's title colors go to the component, which resolves the tint (bug B12). [CN] Tab 的标题颜色交给组件，由组件解析着色（问题 B12）。
     (this as? CYLTabBarItemButton)?.cyl_passTitleColorsToAnimation()
     // [EN] The animation replaces the icon. [CN] 动画取代图标。
@@ -188,7 +189,7 @@ fun View.cyl_restartTabBarItemAnimation() {
  */
 fun View.cyl_reloadTabBarItemAnimationViewForCurrentStyle() {
     val state = animationStates[this] ?: return
-    val url = CYLTabBarItemAnimationStyleSource.urlForStyle(state.url, resources.configuration)
+    val url = CYLTabBarItemAnimationStyleSource.urlForStyle(state.url, cyl_styleConfiguration())
     if (url != state.loadedURL) {
         cyl_insertAnimationView(state)
         if (state.playing) cyl_tabBarItemAnimationPlayer?.showLastFrame()
@@ -225,7 +226,7 @@ fun View.cyl_replaceTabBarItemAnimationWithURL(url: String?, size: CYLSize?, con
  */
 fun View.cyl_refreshTabBarItemAnimationColors() {
     val state = animationStates[this] ?: return
-    cyl_tabBarItemAnimationPlayer?.applyColors(CYLTabBarItemAnimationStyleSource.colorsForStyle(state.url, resources.configuration), resources.configuration)
+    cyl_tabBarItemAnimationPlayer?.applyColors(CYLTabBarItemAnimationStyleSource.colorsForStyle(state.url, cyl_styleConfiguration()), cyl_styleConfiguration())
 }
 
 /**

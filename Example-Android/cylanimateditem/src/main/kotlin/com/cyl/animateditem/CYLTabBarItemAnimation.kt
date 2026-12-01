@@ -441,7 +441,7 @@ open class CYLTabBarItemAnimationFactory(val registry: CYLTabBarItemAnimatorRegi
     private fun tinting(player: CYLTabBarItemAnimationPlayer, view: View, options: Map<String, String>): CYLTabBarItemAnimationPlayer {
         if (!CYLTabBarItemAnimationTint.hasTint(options)) return player
         if ((view as? CYLTabBarItemAnimationPlayableView)?.cyl_drawsAnimationViewTint == true) return player
-        CYLTabBarItemAnimationTint.fixedTintColor(options, view.resources.configuration)?.let { CYLTabBarItemAnimationTint.apply(view, it) }
+        CYLTabBarItemAnimationTint.fixedTintColor(options, view.cyl_styleConfiguration())?.let { CYLTabBarItemAnimationTint.apply(view, it) }
         return CYLTabBarItemAnimationTintingPlayer(player, options)
     }
 
@@ -1246,7 +1246,7 @@ class CYLRiveTabBarItemAnimationView internal constructor(context: Context, priv
         // [EN] A tab icon is not a control: TalkBack reads the tab button. [CN] Tab 图标不是控件：TalkBack 读取 Tab 按钮。
         importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
         // [EN] A fixed tint ("#RRGGBB" / "#RRGGBBAA"), with its night-mode color (`darkTint`). [CN] 固定着色，及其夜间模式颜色（`darkTint`）。
-        fixedTintColor(resources.configuration)?.let { applyTint(it) }
+        fixedTintColor(cyl_styleConfiguration())?.let { applyTint(it) }
     }
 
     // [EN] The options with the item's `animationTint` / `animationDarkTint` on top. [CN] 选项，加上条目的 `animationTint` / `animationDarkTint`。
@@ -1268,6 +1268,7 @@ class CYLRiveTabBarItemAnimationView internal constructor(context: Context, priv
      */
     override fun onConfigurationChanged(newConfig: Configuration) {
         super.onConfigurationChanged(newConfig)
+        @Suppress("NAME_SHADOWING") val newConfig = cyl_styleConfiguration(newConfig)
         if (!CYLTabBarItemAnimationTint.isManaged(this) && fixedTintColor(newConfig) != null) applyTint(CYLTabBarItemAnimationTint.resolvedTintColor(tintOptions, tintTitleColor, newConfig, tintSelected))
         cyl_bindThemeInstance(newConfig)
     }
@@ -1297,7 +1298,7 @@ class CYLRiveTabBarItemAnimationView internal constructor(context: Context, priv
      *      `defaultViewModelForArtboard(getActiveArtboard())`、`createInstanceFromName`、`StateMachineInstance.setViewModelInstance`。
      *      文件加载后及夜间模式变化时调用；没有这些选项时不做任何事。
      */
-    internal fun cyl_bindThemeInstance(configuration: Configuration = resources.configuration) {
+    internal fun cyl_bindThemeInstance(configuration: Configuration = cyl_styleConfiguration()) {
         val darkName = darkInstanceName ?: return
         val controller = CYLReflection.call(rive, "getController") ?: return
         val file = CYLReflection.call(controller, "getFile") ?: return
@@ -1369,7 +1370,7 @@ class CYLRiveTabBarItemAnimationView internal constructor(context: Context, priv
         tintTitleColor = color
         tintSelected = selected
         if (CYLTabBarItemAnimationTint.isManaged(this)) return
-        if (tintOption != null) applyTint(CYLTabBarItemAnimationTint.resolvedTintColor(tintOptions, color, resources.configuration, selected))
+        if (tintOption != null) applyTint(CYLTabBarItemAnimationTint.resolvedTintColor(tintOptions, color, cyl_styleConfiguration(), selected))
     }
 
     /**

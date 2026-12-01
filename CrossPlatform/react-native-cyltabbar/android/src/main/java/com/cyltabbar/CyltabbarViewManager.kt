@@ -127,6 +127,11 @@ class CyltabbarViewManager : SimpleViewManager<CyltabbarView>(),
     view?.tabCoverImages = (0 until (value?.size() ?: 0)).map { value?.getString(it)?.takeIf { image -> image.isNotEmpty() } }
   }
 
+  @ReactProp(name = "tabCoverDarkImages")
+  override fun setTabCoverDarkImages(view: CyltabbarView?, value: ReadableArray?) {
+    view?.tabCoverDarkImages = (0 until (value?.size() ?: 0)).map { value?.getString(it)?.takeIf { image -> image.isNotEmpty() } }
+  }
+
   /** [EN] The URL of a tab bar manifest to download (docs/Configuration-Manifest.md). [CN] 要下载的 TabBar 配置清单的 URL（docs/Configuration-Manifest.md）。 */
   @ReactProp(name = "manifestURL")
   override fun setManifestURL(view: CyltabbarView?, value: String?) {

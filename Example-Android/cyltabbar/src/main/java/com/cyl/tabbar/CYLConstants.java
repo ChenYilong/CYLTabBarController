@@ -221,6 +221,8 @@ public final class CYLConstants {
     public static final String CYLTabBarThemeIdentifier = "CYLTabBarThemeIdentifier";
     public static final String CYLTabBarThemeValues = "CYLTabBarThemeValues";
     public static final String CYLTabBarBackgroundColor = "CYLTabBarBackgroundColor";
+    /** [EN] A skin value: the bar's interface style, "light", "dark" or "system", as on iOS. [CN] 皮肤值：TabBar 的界面样式，"light"、"dark" 或 "system"，与 iOS 相同。 */
+    public static final String CYLTabBarUserInterfaceStyle = "CYLTabBarUserInterfaceStyle";
     public static final String CYLTabBarShadowColor = "CYLTabBarShadowColor";
     /**
      * [EN] Skin value names of the bar's images and item layout, as on iOS (`UITabBarAppearance`). [CN] TabBar 图片与 Item 布局的皮肤值名称，与 iOS 相同（`UITabBarAppearance`）。

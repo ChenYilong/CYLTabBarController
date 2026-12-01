@@ -83,6 +83,6 @@ class CYLAnimatedItemPlayer internal constructor(private val item: CYLAnimatedIt
      * [EN] Recolors the animation by layer name where the engine can (`supportsColors`); null restores its colors. [CN] 引擎支持时（`supportsColors`）按图层名称给动画换色；null 恢复原色。
      */
     fun applyColors(colors: Map<String, Int>?) {
-        item.animationPlayer?.applyColors(colors, item.resources.configuration)
+        item.animationPlayer?.applyColors(colors, item.cyl_styleConfiguration())
     }
 }
