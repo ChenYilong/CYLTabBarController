@@ -264,6 +264,7 @@ docs/
 │   ├── android-rive-tab-tint-dark-light-93eca81f.png
 │   ├── android-rn-flutter-ui-after-launch.png
 │   ├── android-rn-image-end-rule.png
+│   ├── android-tab-bar-height-64dp.png
 │   ├── animated-icons-demo-controls-request-android.png
 │   ├── animated-item-android-demo-interaction.png
 │   ├── animated-item-android-demo-page.png
