@@ -26,20 +26,25 @@ static UIImage *CYLHostTestsColorImage(UIColor *color) {
     }];
 }
 
-/// [EN] The color of the middle pixel of the image `imageView` shows, resolved with the view's own traits, as "r g b" in tenths. [CN] `imageView` 所示图片（按视图自身特征解析）中心像素的颜色，以十分位的 "r g b" 表示。
-static NSString *CYLHostTestsPixelColor(UIImageView *imageView) {
-    UIImage *image = imageView.image;
-    if (!image) {
-        return @"no image";
+/// [EN] The color of the middle pixel the layer of `view` draws, as "r g b" in tenths: what is shown, not what the view's image could resolve to. [CN] `view` 的图层实际绘制的中心像素颜色，以十分位的 "r g b" 表示：即实际显示的内容，而非其图片可解析出的内容。
+static NSString *CYLHostTestsDrawnColor(UIView *view) {
+    if (!view || CGRectIsEmpty(view.bounds)) {
+        return @"nothing";
     }
-    UIImage *resolved = [image.imageAsset imageWithTraitCollection:imageView.traitCollection] ?: image;
     unsigned char pixel[4] = { 0 };
     CGColorSpaceRef space = CGColorSpaceCreateDeviceRGB();
     CGContextRef context = CGBitmapContextCreate(pixel, 1, 1, 8, 4, space, (CGBitmapInfo)kCGImageAlphaPremultipliedLast);
     CGColorSpaceRelease(space);
-    CGContextDrawImage(context, CGRectMake(0, 0, 1, 1), resolved.CGImage);
+    CGContextTranslateCTM(context, -CGRectGetMidX(view.bounds), -CGRectGetMidY(view.bounds));
+    [view.layer renderInContext:context];
     CGContextRelease(context);
     return [NSString stringWithFormat:@"%d %d %d", pixel[0] / 26, pixel[1] / 26, pixel[2] / 26];
+}
+
+/// [EN] What a view showing `color` draws. [CN] 显示 `color` 的视图所绘制的结果。
+static NSString *CYLHostTestsDrawnColorOf(UIColor *color) {
+    UIImageView *view = [[UIImageView alloc] initWithImage:CYLHostTestsColorImage(color)];
+    return CYLHostTestsDrawnColor(view);
 }
 
 @interface CYLTabBarHostView (CYLTabBarHostViewTests)
@@ -442,10 +447,16 @@ static NSString *const CYLHostTestsLoggedInKey = @"CYLTabBarControllerLoggedIn";
     };
     [self waitForTabBarControllerOf:hostView];
     CYLTabBarController *tabBarController = hostView.tabBarController;
+    XCTAssertNotNil(tabBarController);
+    if (!tabBarController) {
+        return;
+    }
     NSArray<UIViewController *> *pages = tabBarController.viewControllers;
     [self waitForCoverCount:1 ofButton:pages[1].cyl_tabButton in:tabBarController];
     [self waitForCoverCount:1 ofButton:pages[0].cyl_tabButton in:tabBarController];
 
+    // [EN] Covers are added one at a time, some after a delay: wait before asserting one is absent. [CN] 封面逐个添加，部分带延迟：断言某个封面不存在前先等待。
+    [NSRunLoop.currentRunLoop runUntilDate:[NSDate dateWithTimeIntervalSinceNow:0.5]];
     [self assertCovers:pages[0].cyl_tabButton show:UIColor.redColor message:@"light style, paired"];
     [self assertCovers:pages[1].cyl_tabButton show:UIColor.redColor message:@"light style, no dark half"];
     XCTAssertEqual([self coversOfButton:pages[2].cyl_tabButton].count, 0u, @"a dark half alone covers nothing");
@@ -503,20 +514,39 @@ static NSString *const CYLHostTestsLoggedInKey = @"CYLTabBarControllerLoggedIn";
 
 - (void)waitForCoverOfButton:(UIControl *)tabButton showing:(UIColor *)color {
     NSDate *deadline = [NSDate dateWithTimeIntervalSinceNow:5];
-    while (![CYLHostTestsPixelColor([self coversOfButton:tabButton].firstObject.imageView) isEqual:CYLHostTestsPixelColor([[UIImageView alloc] initWithImage:CYLHostTestsColorImage(color)])]
+    while (![CYLHostTestsDrawnColor([self coversOfButton:tabButton].firstObject.imageView) isEqual:CYLHostTestsDrawnColorOf(color)]
            && deadline.timeIntervalSinceNow > 0) {
         [NSRunLoop.currentRunLoop runUntilDate:[NSDate dateWithTimeIntervalSinceNow:0.05]];
     }
 }
 
-/// [EN] Every cover's image view draws `color`: the image its own traits resolve. [CN] 每个封面的图片视图都绘制 `color`：即按其自身特征解析出的图片。
+/// [EN] Every cover's image view draws `color`. [CN] 每个封面的图片视图实际绘制 `color`。
 - (void)assertCovers:(UIControl *)tabButton show:(UIColor *)color message:(NSString *)message {
     NSArray<UIButton *> *covers = [self coversOfButton:tabButton];
     XCTAssertGreaterThan(covers.count, 0u, @"%@: covered", message);
-    NSString *expected = CYLHostTestsPixelColor([[UIImageView alloc] initWithImage:CYLHostTestsColorImage(color)]);
     for (UIButton *cover in covers) {
-        XCTAssertEqualObjects(CYLHostTestsPixelColor(cover.imageView), expected, @"%@ (trait %ld)", message, (long)cover.traitCollection.userInterfaceStyle);
+        XCTAssertEqualObjects(CYLHostTestsDrawnColor(cover.imageView), CYLHostTestsDrawnColorOf(color), @"%@ (trait %ld)", message, (long)cover.traitCollection.userInterfaceStyle);
     }
+}
+
+/// [EN] The default style (Liquid Glass on iOS 26 and later), built while the window is dark: the paired cover draws its dark half. A later change is not checked here. [CN] 默认样式（iOS 26 及以上为液态玻璃），在窗口为深色时构建：配对的封面绘制深色版本。此处不检查之后的切换。
+- (void)testADarkCoverShowsInTheDefaultStyleBuiltWhileDark {
+    CYLTabBarHostView *hostView = [self hostViewInWindow];
+    self.window.overrideUserInterfaceStyle = UIUserInterfaceStyleDark;
+    hostView.tabCoverImages = @[ CYLHostTestsColorImage(UIColor.redColor) ];
+    hostView.tabCoverDarkImages = @[ CYLHostTestsColorImage(UIColor.blueColor) ];
+    hostView.configuration = @{ CYLTabBarControllerTabBarItemsAttributes : @[ @{ CYLTabBarItemTitle : @"A", CYLTabBarItemIdentifier : @"a", CYLTabBarItemImage : CYLHostTestsImage() },
+                                                                               @{ CYLTabBarItemTitle : @"B", CYLTabBarItemIdentifier : @"b", CYLTabBarItemImage : CYLHostTestsImage() } ] };
+    [self waitForTabBarControllerOf:hostView];
+    CYLTabBarController *tabBarController = hostView.tabBarController;
+    XCTAssertNotNil(tabBarController);
+    if (!tabBarController) {
+        return;
+    }
+    UIControl *first = tabBarController.viewControllers.firstObject.cyl_tabButton;
+    [self waitForCoverCount:1 ofButton:first in:tabBarController];
+    [self waitForCoverOfButton:first showing:UIColor.blueColor];
+    [self assertCovers:first show:UIColor.blueColor message:@"built while dark"];
 }
 
 - (void)testSelectedIndexAndTabCallbackCountTheConfigurationTabs {

@@ -361,11 +361,11 @@ open class CYLTabBarHostView: UIView {
 
     /**
      * [EN] The dark halves of `tabCoverImages`, by index (values of the same kinds). A cover with one shows it where the tab is
-     *      shown in the dark style (the system's Dark Mode, or a skin's `cyl_userInterfaceStyle(for:)`), and takes its size from
-     *      the light image. No value at an index (`NSNull`, a shorter list, or one that gives no image): the light image in both
+     *      shown in the dark style (the system's Dark Mode, or a skin's `cyl_userInterfaceStyle(for:)`; on Liquid Glass outside
+     *      FlatDesign a skin has no effect and the system's style decides), and takes its size from the light image. No value at an index (`NSNull`, a shorter list, or one that gives no image): the light image in both
      *      styles. A value without a light image at its index: no cover. Setting either list covers the tabs again.
      * [CN] `tabCoverImages` 的深色版本，按下标对应（值的类型相同）。带深色版本的封面在 Tab 以深色风格显示时（系统深色模式，或皮肤的
-     *      `cyl_userInterfaceStyle(for:)`）显示它，尺寸取自浅色图片。某下标没有值（`NSNull`、列表较短或取不到图片）时两种风格都用浅色图片；
+     *      `cyl_userInterfaceStyle(for:)`；非扁平样式的液态玻璃上皮肤不生效，由系统风格决定）显示它，尺寸取自浅色图片。某下标没有值（`NSNull`、列表较短或取不到图片）时两种风格都用浅色图片；
      *      某下标只有深色值而没有浅色图片时不显示封面。设置任一列表都会重新覆盖 Tab。
      */
     @objc open var tabCoverDarkImages: [Any]? {
