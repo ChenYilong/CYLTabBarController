@@ -17,6 +17,7 @@ import os
 import re
 import subprocess
 import sys
+import tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CUTOFF = '2026-11-18'
@@ -24,6 +25,10 @@ KEY = b'tEXtCYLScreenshot\x00'
 IMAGE_SUFFIXES = ('.png', '.jpg', '.jpeg', '.gif', '.webp')
 PENDING_FILE = os.path.join(ROOT, 'docs', 'assets', '.screenshot-labels-pending')
 EXEMPT = {'docs/assets/screenshot-guidelines-reference-example.png'}
+# [EN] Files named on the command line must be inside these folders (this repository and the temporary folders) and
+#      have plain characters only, as in scripts/stitch-screenshots.py. [CN] 命令行指定的文件必须位于这些目录内且只含普通字符，与 scripts/stitch-screenshots.py 相同。
+ALLOWED_FOLDERS = tuple(dict.fromkeys(os.path.realpath(folder) for folder in (ROOT, tempfile.gettempdir())))
+SAFE_PATH = re.compile(r'/[A-Za-z0-9._@+ /-]*')
 # [EN] New screenshots live in ChenYilong/CYLTabBarController-assets (issue 826). docs/assets must not grow past this.
 # [CN] 新截图放在 ChenYilong/CYLTabBarController-assets（issue 826）。docs/assets 不得超过此大小。
 SIZE_BUDGET = 20_000_000
@@ -58,9 +63,9 @@ def history_images(since):
     return sorted({p for p in names.split('\n') if is_image(p)} | set(staged_images()))
 
 
-def as_before_the_rules(path, since):
-    """True when the index holds the very file `path` had before `since` (an image put back to its older version)."""
-    commit = git('log', '-1', f'--before={since} 00:00', '--format=%H', '--', path).strip()
+def as_before_the_rules(path):
+    """True when the index holds the very file `path` had before the label rules (CUTOFF): an image put back to its older version."""
+    commit = git('log', '-1', f'--before={CUTOFF} 00:00', '--format=%H', '--', path).strip()
     if not commit:
         return False
     entry = git('ls-files', '-s', '--', path).split()
@@ -77,7 +82,12 @@ def problem(path, staged):
             return None
         with open(full, 'rb') as handle:
             data = handle.read()
-    if not path.lower().endswith('.png'):
+    return label_problem(data, path)
+
+
+def label_problem(data, name):
+    """The reason the image bytes `data` (of the file `name`) fail, or None. Reads nothing: it only parses the bytes."""
+    if not name.lower().endswith('.png'):
         return 'not a PNG built by scripts/stitch-screenshots.py'
     at = data.find(KEY)
     if at < 0:
@@ -91,14 +101,31 @@ def problem(path, staged):
     return None
 
 
+def checked_path(path):
+    """`path` resolved when it has plain characters and is inside ALLOWED_FOLDERS, else None."""
+    resolved = os.path.realpath(path)
+    plain = resolved.replace('\\', '/')
+    if os.name == 'nt' and len(plain) > 2 and plain[0].isalpha() and plain[1] == ':':
+        plain = plain[2:]
+    if not SAFE_PATH.fullmatch(plain) or not any(resolved.startswith(folder + os.sep) for folder in ALLOWED_FOLDERS):
+        return None
+    return resolved
+
+
 def check_files(files):
-    """The label check of image files outside docs/assets."""
+    """The label check of image files outside docs/assets (for example in the temporary folder, before they go to the image repository)."""
     failures = []
     for path in files:
-        full = os.path.abspath(path)
-        reason = problem(full, False) if os.path.isfile(full) else 'no such file'
-        if reason:
-            failures.append(f'{path}: {reason}')
+        full = checked_path(path)
+        if full is None:
+            failures.append(f'{path}: only files of plain characters inside this repository or the temporary folder')
+        elif not os.path.isfile(full):
+            failures.append(f'{path}: no such file')
+        else:
+            with open(full, 'rb') as handle:
+                reason = label_problem(handle.read(), full)
+            if reason:
+                failures.append(f'{path}: {reason}')
     for line in failures:
         print(line)
     print(f'{len(files)} file(s) checked, {len(failures)} failing.')
@@ -129,7 +156,7 @@ def main():
             continue
         reason = problem(path, options.staged)
         # [EN] The history is asked only about a failing image: git log is slow. [CN] 只对不合格的图片查历史：git log 较慢。
-        if reason is None or as_before_the_rules(path, options.since):
+        if reason is None or as_before_the_rules(path):
             continue
         if not options.staged and path in pending:
             waiting.append(f'{path}: {reason} (pending relabel)')
