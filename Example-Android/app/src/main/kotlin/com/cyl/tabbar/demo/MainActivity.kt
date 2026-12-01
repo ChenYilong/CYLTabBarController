@@ -6,7 +6,6 @@ import android.os.Bundle
 import android.view.Menu
 import android.view.MenuItem
 import android.view.View
-import android.view.ViewTreeObserver
 import android.widget.ImageView
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
@@ -82,33 +81,12 @@ class MainActivity : AppCompatActivity() {
         controller.tabBar.tabBarButtonArray.getOrNull(1)?.cylShowBadgeValue("12")
         controller.tabBar.tabBarButtonArray.getOrNull(3)?.cylShowBadgeValue("")
         applyAndroidExtras(controller)
-        controller.view.postDelayed({
-            showFirstTabCover(controller)
-            keepFirstTabCover(controller)
-        }, COVER_DELAY_MS)
+        controller.view.postDelayed({ showFirstTabCover(controller) }, COVER_DELAY_MS)
     }
 
     /** [EN] The cover's image for night mode or not: the iOS example's (tests replace it). [CN] 按是否夜间模式返回封面图：iOS 示例的图片（测试会替换）。 */
     internal var coverImage: (Boolean) -> Drawable? = { night ->
         (if (night) DemoAssets.drawable(this, "home_select_cover_dark") else null) ?: DemoAssets.drawable(this, "home_select_cover")
-    }
-
-    /** [EN] A skin or new pages rebuild the tab buttons; the new first button is covered again, as on iOS. [CN] 换肤或更换页面会重建 Tab 按钮；与 iOS 一样为新的第一个按钮重新加上封面。 */
-    private fun keepFirstTabCover(controller: CYLTabBarController) {
-        val observer = controller.view.viewTreeObserver
-        observer.addOnGlobalLayoutListener(object : ViewTreeObserver.OnGlobalLayoutListener {
-            override fun onGlobalLayout() {
-                // [EN] The observer is the window's: a replaced controller's listener removes itself. [CN] 该监听属于窗口：控制器被替换后监听器自行移除。
-                if (this@MainActivity.controller !== controller) {
-                    controller.view.viewTreeObserver.takeIf { it.isAlive }?.removeOnGlobalLayoutListener(this)
-                    if (observer.isAlive) observer.removeOnGlobalLayoutListener(this)
-                    return
-                }
-                if (controller.tabBar.tabBarButtonArray.getOrNull(0)?.let { it.cyl_coverView == null } == true) {
-                    controller.view.post { if (controller.tabBar.tabBarButtonArray.getOrNull(0)?.cyl_coverView == null) showFirstTabCover(controller) }
-                }
-            }
-        })
     }
 
     /**

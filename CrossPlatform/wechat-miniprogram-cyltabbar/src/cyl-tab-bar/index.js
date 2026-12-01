@@ -565,22 +565,12 @@ Component({
       // [CN] 在这里发生变化的选中项（首次渲染、父组件属性）不是本实例上的点击：透镜不弹入。
       const lensPatch = selected === this.cylSelectedKey ? {} : { cylLensAnimated: false };
       this.cylSelectedKey = selected;
-      const slots = model.items.map((item) => this.cylSlot(item, selected));
-      if (model.plusButton) {
-        slots.splice(model.plusButton.index, 0, this.cylPlusSlot(model.plusButton, selected,
-          this.cylTabBarItemStyle(model) === 'liquidGlass' ? CYL_LIQUID_GLASS_BAR_HEIGHT : cylBarHeight(this.data.tabBarHeight),
-          cylTitleLine(slots)));
-      }
-      slots.forEach((slot, index) => {
-        if (slot.item) {
-          slot.item.index = index;
-        }
-      });
+      const slots = this.cylBuildSlots(model, selected);
       // [EN] One enum for the bar and its items: the item style decides the glass capsule too.
       // [CN] TabBar 与 Item 共用一个枚举：Item 样式同时决定玻璃胶囊。
       const itemStyle = this.cylTabBarItemStyle(model);
       const styleType = cylBarStyleType(itemStyle, model.styleType);
-      this.cylWriteData({
+      this.cylWriteData(this.cylChangedData({
         ...this.cylSelectionMirror(model, selected),
         ...lensPatch,
         cylSlots: slots,
@@ -597,7 +587,52 @@ Component({
         cylFlipDirection: model.flipDirection,
         cylAnimationStyle: `animation-duration: ${model.animationDuration}ms;`,
         cylAnimationDuration: model.animationDuration,
-      }, () => this.cylSyncLottie(selected));
+      }), () => this.cylSyncLottie(selected));
+    },
+
+    /** [EN] Render data of every slot in order, the plus button included. [CN] 按顺序生成所有槽位（含 PlusButton）的渲染数据。 */
+    cylBuildSlots(model, selected) {
+      const slots = model.items.map((item) => this.cylSlot(item, selected));
+      if (model.plusButton) {
+        slots.splice(model.plusButton.index, 0, this.cylPlusSlot(model.plusButton, selected,
+          this.cylTabBarItemStyle(model) === 'liquidGlass' ? CYL_LIQUID_GLASS_BAR_HEIGHT : cylBarHeight(this.data.tabBarHeight),
+          cylTitleLine(slots)));
+      }
+      slots.forEach((slot, index) => {
+        if (slot.item) {
+          slot.item.index = index;
+        }
+      });
+      return slots;
+    },
+
+    /**
+     * [EN] The part of `patch` that differs from the current data, tab by tab for `cylSlots`. Writing equal data again redraws
+     *      the bar (it flickered: one tap made the app give the same badges and cover again, each a full redraw).
+     * [CN] `patch` 中与当前数据不同的部分，`cylSlots` 逐个 Tab 比较。重复写入相同数据会重绘 TabBar（出现闪动：一次点击使应用把
+     *      相同的角标与封面又设置一遍，每次都整体重绘）。
+     */
+    cylChangedData(patch) {
+      const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+      const changed = {};
+      Object.keys(patch).forEach((name) => {
+        const value = patch[name];
+        const old = this.data[name];
+        if (same(value, old)) {
+          return;
+        }
+        if (name === 'cylSlots' && Array.isArray(old) && old.length === value.length
+          && value.every((slot, index) => slot.key === old[index].key)) {
+          value.forEach((slot, index) => {
+            if (!same(slot, old[index])) {
+              changed[`cylSlots[${index}]`] = slot;
+            }
+          });
+          return;
+        }
+        changed[name] = value;
+      });
+      return changed;
     },
 
     /**
@@ -1174,7 +1209,14 @@ Component({
         // [EN] The lens springs in only for a tap on this instance (animateLens); every other selection (a followed tap, show,
         //      route sync) draws it in its final state. [CN] 只有本实例上的点击（animateLens）让透镜弹入；其他选中（被跟随的点击、
         //      show、路由同步）都以最终状态绘制。
-        this.cylWriteData({ ...this.cylSelectionMirror(model, key), cylLensAnimated: animateLens === true });
+        // [EN] The selected look of the two tabs that change is written with it: the template draws `slot.selected`, and a mirrored
+        //      write does not render again, so without this the tap showed only after the app gave new data. Then the icon plays.
+        // [CN] 同时写入两个发生变化的 Tab 的选中外观：模板按 `slot.selected` 绘制，而镜像写入不会再次渲染，否则要等应用给出新数据
+        //      才能看到点击结果。随后播放图标。
+        const slots = this.cylRendered && this.data.cylSlots?.length
+          ? this.cylChangedData({ cylSlots: this.cylBuildSlots(model, key) }) : null;
+        this.cylWriteData({ ...this.cylSelectionMirror(model, key), cylLensAnimated: animateLens === true, ...slots },
+          slots ? () => this.cylSyncLottie(key) : undefined);
       }
     },
 
@@ -1185,6 +1227,12 @@ Component({
      *      （observer 在 setData 内运行）。
      */
     cylWriteData(patch, callback) {
+      if (Object.keys(patch).length === 0) {
+        if (callback) {
+          callback();
+        }
+        return;
+      }
       this.cylWritingMirror = true;
       try {
         this.setData(patch, callback);

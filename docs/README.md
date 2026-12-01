@@ -264,6 +264,7 @@ docs/
 │   ├── android-rive-tab-tint-dark-light-93eca81f.png
 │   ├── android-rn-flutter-ui-after-launch.png
 │   ├── android-rn-image-end-rule.png
+│   ├── android-tab-bar-height-64dp.png
 │   ├── animated-icons-demo-controls-request-android.png
 │   ├── animated-item-android-demo-interaction.png
 │   ├── animated-item-android-demo-page.png
@@ -398,6 +399,7 @@ docs/
 │   ├── harmonyos-gif-image-rest-then-play.png
 │   ├── harmonyos-gif-svga-tint-option.png
 │   ├── harmonyos-gif-svga-tint-x86_64.png
+│   ├── harmonyos-home-cover-light-dark-launch.png
 │   ├── harmonyos-home-mate70pro-api21.png
 │   ├── harmonyos-keyboard-moves-tab-bar-cylsearch.png
 │   ├── harmonyos-liquid-glass-badges-ios-vs-harmonyos.png
@@ -834,6 +836,7 @@ docs/
 │   ├── wechat-miniprogram-feeds-ios-taps-devtools-sdk3.17.6-3dd395b.png
 │   ├── wechat-miniprogram-flat-login.png
 │   ├── wechat-miniprogram-gif-image-rest-then-play.png
+│   ├── wechat-miniprogram-home-cover-light-dark.png
 │   ├── wechat-miniprogram-home.png
 │   ├── wechat-miniprogram-objc-parity-batch1-launch-devtools-sdk3.17.6-4e2e327.png
 │   ├── wechat-miniprogram-objc-parity-batch2-skins-devtools-sdk3.17.6-b850f51.png

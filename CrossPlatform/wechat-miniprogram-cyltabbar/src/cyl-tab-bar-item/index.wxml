@@ -23,6 +23,7 @@
       selected-icon-tint="{{m.selectedStillTint}}"
       animation-url="{{m.animationPath}}"
       selected="{{m.selected}}"
+      plays-when-selected="{{true}}"
       icon-width="{{m.iconWidth}}"
       icon-height="{{m.iconHeight}}"
       icon-tint="{{m.normalStillTint}}"
