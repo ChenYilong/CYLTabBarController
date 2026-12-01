@@ -796,6 +796,8 @@ export struct CYLAnimatedItemView {
   @Prop cylInternalDividerColor: string = '';
   @Prop cylInternalDividerLength: number = CYL_ANIMATED_ITEM_DIVIDER_LENGTH;
   @Prop cylInternalDividerVertical: boolean = false;
+  /** [EN] 'dark' or 'light' draws this item that way whatever the color mode; '' follows it. [CN] 'dark' 或 'light' 使本条目无论颜色模式如何都按该样式绘制；'' 跟随颜色模式。 */
+  @Prop @Watch('cylTintDidChange') userInterfaceStyle: string = '';
   @StorageProp('cyl_colorMode') @Watch('cylTintDidChange') private cylExplicitColorMode: string = '';
   @StorageProp('colorMode') @Watch('cylTintDidChange') private cylSystemColorMode: number = ColorMode.LIGHT;
   private cylTintSource: CYLAnimatedItemSource | undefined = undefined;
@@ -932,7 +934,8 @@ export struct CYLAnimatedItemView {
   private cylIsDark(): boolean {
     CYLLiquidGlass.trackSystemColorMode();
     const live: number | undefined = AppStorage.get<number>('colorMode');
-    return CYLLiquidGlass.resolveDark(this.cylExplicitColorMode, live !== undefined ? live : this.cylSystemColorMode);
+    const explicit = this.userInterfaceStyle.length > 0 ? this.userInterfaceStyle : this.cylExplicitColorMode;
+    return CYLLiquidGlass.resolveDark(explicit, live !== undefined ? live : this.cylSystemColorMode);
   }
 
   /**

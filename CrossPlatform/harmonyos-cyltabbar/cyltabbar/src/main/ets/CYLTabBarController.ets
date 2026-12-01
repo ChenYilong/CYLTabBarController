@@ -437,6 +437,20 @@ export struct CYLTabBarController {
    * [CN] 覆盖整个 Tab 按钮的图片（索引 -> 图片），如示例中的圆形首页封面；undefined 表示无。
    */
   @Prop tabCoverImages: (ResourceStr | undefined)[] = [];
+  /**
+   * [EN] The covers while the bar is dark ([userInterfaceStyle] first, else the app's color mode), by the same index. No entry:
+   *      the light cover in both; an entry without a light one: no cover.
+   * [CN] TabBar 为深色时的封面（先看 [userInterfaceStyle]，否则看 App 颜色模式），下标相同。没有该项：两种外观都用浅色封面；只有深色没有浅色：不显示封面。
+   */
+  @Prop tabCoverDarkImages: (ResourceStr | undefined)[] = [];
+  /**
+   * [EN] The skin's own interface style (iOS `CYLTabBarUserInterfaceStyle`): 'dark' or 'light' makes the bar draw that way
+   *      whatever the system; '' follows the app's color mode. `CYLTabBarConfigurationResult.userInterfaceStyle` gives it. It
+   *      styles the bar only, never the pages or the choice of skin.
+   * [CN] 皮肤自己的界面样式（iOS `CYLTabBarUserInterfaceStyle`）：'dark' 或 'light' 使 TabBar 无论系统如何都按该样式绘制；'' 跟随 App 颜色模式。
+   *      可取自 `CYLTabBarConfigurationResult.userInterfaceStyle`。只影响 TabBar，不影响页面与皮肤选择。
+   */
+  @Prop userInterfaceStyle: string = '';
   @State private replayTokens: number[] = [];
   imageSize: number = 26;
   /**
@@ -828,7 +842,7 @@ export struct CYLTabBarController {
         .width(this.cylSlotWidthAt(this.glassLensPosition) + 8)
         .height(this.cylGlassRowHeight() - 8)
         .borderRadius((this.cylGlassRowHeight() - 8) / 2)
-        .backgroundColor(this.colorMode === 'dark'
+        .backgroundColor(this.cylIsDarkBar()
           ? (this.glassLensLift > 0.5 ? '#47FFFFFF' : '#33FFFFFF')
           : (this.glassLensLift > 0.5 ? '#1A000000' : '#0D000000'))
         .shadow({ radius: 8 + 10 * this.glassLensLift, color: '#1A000000', offsetY: 2 })
@@ -863,10 +877,10 @@ export struct CYLTabBarController {
       // [EN] The light is `cylanimateditem`'s (CYLLiquidGlass), the same as every tag and section card. [CN] 光来自 `cylanimateditem`（CYLLiquidGlass 的平板表面），与标签列表的分组卡片相同。
       .linearGradient({
         direction: GradientDirection.Bottom,
-        colors: CYLLiquidGlassCapsuleEdge.sheen(this.colorMode === 'dark'),
+        colors: CYLLiquidGlassCapsuleEdge.sheen(this.cylIsDarkBar()),
       })
       // [EN] The glass rim, under the tabs. [CN] 玻璃亮边，位于 Tab 之下。
-      .border({ width: CYLLiquidGlassCapsuleEdge.rimWidth(), color: CYLLiquidGlassCapsuleEdge.rim(this.colorMode === 'dark') })
+      .border({ width: CYLLiquidGlassCapsuleEdge.rimWidth(), color: CYLLiquidGlassCapsuleEdge.rim(this.cylIsDarkBar()) })
       .position({ x: 0, y: 0 })
       .hitTestBehavior(HitTestMode.None)
   }
@@ -1428,7 +1442,7 @@ export struct CYLTabBarController {
     if (item.imageURL !== undefined) {
       return selected ? (item.selectedImageURL ?? item.imageURL) : item.imageURL;
     }
-    if (this.colorMode === 'dark') {
+    if (this.cylIsDarkBar()) {
       if (selected && item.darkSelectedImage !== undefined) {
         return item.darkSelectedImage;
       }
@@ -1532,7 +1546,7 @@ export struct CYLTabBarController {
     if (item.gifFilePath !== undefined || item.imageURL !== undefined || this.cylSVGAFailures.includes(index)) {
       return undefined;
     }
-    const dark = this.colorMode === 'dark';
+    const dark = this.cylIsDarkBar();
     const darkPath = dark ? (item.svgaDarkURL ?? item.svgaDarkFilePath) : undefined;
     return darkPath ?? item.svgaURL ?? item.svgaFilePath;
   }
@@ -1554,7 +1568,7 @@ export struct CYLTabBarController {
       || this.cylRiveFailures.includes(index) || !cylRiveIsSupported()) {
       return undefined;
     }
-    const dark = this.colorMode === 'dark';
+    const dark = this.cylIsDarkBar();
     return (dark ? item.riveDarkFilePath : undefined) ?? item.riveFilePath;
   }
 
@@ -1592,10 +1606,18 @@ export struct CYLTabBarController {
   }
 
   /** [EN] The animation file of a tab (Lottie, Rive or SVGA), or undefined. [CN] Tab 的动画文件（Lottie、Rive 或 SVGA），没有时为 undefined。 */
+  private cylIsDarkBar(): boolean {
+    return this.userInterfaceStyle === 'dark' || (this.userInterfaceStyle !== 'light' && this.colorMode === 'dark');
+  }
+
+  private cylCoverImage(index: number): ResourceStr | undefined {
+    return (this.cylIsDarkBar() ? this.tabCoverDarkImages[index] : undefined) ?? this.tabCoverImages[index];
+  }
+
   cylTabAnimationPath(index: number): string | undefined {
     const item = this.tabBarItemsAttributes[index];
     if (item.lottieFilePath !== undefined && item.gifFilePath === undefined && item.imageURL === undefined) {
-      return this.colorMode === 'dark' && item.lottieDarkFilePath !== undefined ? item.lottieDarkFilePath : item.lottieFilePath;
+      return this.cylIsDarkBar() && item.lottieDarkFilePath !== undefined ? item.lottieDarkFilePath : item.lottieFilePath;
     }
     return this.cylRivePath(index) ?? this.cylSVGAPath(index);
   }
@@ -1695,7 +1717,7 @@ export struct CYLTabBarController {
     input.optionTint = this.cylTabTintOption(path, CYLTabBarAnimationOptionTint);
     input.optionDarkTint = this.cylTabTintOption(path, CYLTabBarAnimationOptionDarkTint);
     input.selected = this.selectedIndex === index;
-    input.dark = this.colorMode === 'dark';
+    input.dark = this.cylIsDarkBar();
     input.hasSelectedIconColor = true;
     // [EN] No option: automatic (owner decision 2026-11-27), so a ONE-colour GIF follows the tab color: the file's kind is detected like the item's.
     // [CN] 没有选项：automatic（负责人决定，2026-11-27），因此「单色」GIF 跟随 Tab 颜色：文件类型的检测与条目相同。
@@ -1869,7 +1891,7 @@ export struct CYLTabBarController {
   cylTab(index: number) {
     Column() {
       if (this.tabCoverImages[index] !== undefined) {
-        Image(this.tabCoverImages[index])
+        Image(this.cylCoverImage(index))
           .height(this.tabBarHeight - 4)
           .margin({ top: 2 })
           .objectFit(ImageFit.Contain)
@@ -1884,6 +1906,7 @@ export struct CYLTabBarController {
             // [EN] A Lottie or SVGA tab: the component's own engine view (no animationBuilder), with the same playback.
             // [CN] Lottie 或 SVGA Tab：组件自身的引擎视图（不传 animationBuilder），播放设置相同。
             CYLAnimatedItemView({
+              userInterfaceStyle: this.userInterfaceStyle,
               isBare: true,
               // [EN] The tab bar colors its own icons. [CN] TabBar 自行为图标着色。
               tintsStaticImageAutomatically: false,
@@ -1902,6 +1925,7 @@ export struct CYLTabBarController {
             })
           } else {
           CYLAnimatedItemView({
+            userInterfaceStyle: this.userInterfaceStyle,
             isBare: true,
             // [EN] The tab bar colors its own icons. [CN] TabBar 自行为图标着色。
             tintsStaticImageAutomatically: false,
@@ -2316,8 +2340,8 @@ export struct CYLTabBarController {
         // [EN] Liquid Glass: the glass capsule of CYLLiquidGlass.ets (blur, tint barTintColor or a light glass, shadow, rim).
         // [CN] 液态玻璃：CYLLiquidGlass.ets 的玻璃胶囊（模糊、barTintColor 或浅色玻璃着色、阴影、描边）。
         .attributeModifier(this.tabBarStyleType === CYLTabBarStyleType.LiquidGlass
-          ? new CYLLiquidGlassCapsuleModifier(this.barTintColor, this.cylGlassRowHeight(), 3, this.colorMode === 'dark')
-          : cyl_tabBarStyleModifier(this.tabBarStyleType, this.barTintColor, this.tabBarHeight, this.barBackgroundImage, this.colorMode === 'dark'))
+          ? new CYLLiquidGlassCapsuleModifier(this.barTintColor, this.cylGlassRowHeight(), 3, this.cylIsDarkBar())
+          : cyl_tabBarStyleModifier(this.tabBarStyleType, this.barTintColor, this.tabBarHeight, this.barBackgroundImage, this.cylIsDarkBar()))
         .padding({ left: this.itemEdgeInsets.left, right: this.itemEdgeInsets.right })
         .expandSafeArea(this.tabBarStyleType === CYLTabBarStyleType.LiquidGlass ? [] : [SafeAreaType.SYSTEM], [SafeAreaEdge.BOTTOM])
         .id('cyl-tab-bar')
@@ -2336,8 +2360,8 @@ export struct CYLTabBarController {
         // [EN] The bar color continues under the gesture bar (classic and FlatDesign); clear around the Liquid Glass capsule.
         // [CN] 经典与扁平样式的 TabBar 颜色延伸到手势条下方；液态玻璃胶囊四周透明。
         .backgroundColor(this.tabBarStyleType === CYLTabBarStyleType.LiquidGlass ? Color.Transparent
-          : (this.tabBarStyleType === CYLTabBarStyleType.FlatDesign ? (this.barTintColor ?? (this.colorMode === 'dark' ? CYLFlatDesignDarkBackgroundColor : '#F9F9F9'))
-            : cylTabBarBackgroundColor(this.tabBarBackgroundColor, this.colorMode === 'dark')))
+          : (this.tabBarStyleType === CYLTabBarStyleType.FlatDesign ? (this.barTintColor ?? (this.cylIsDarkBar() ? CYLFlatDesignDarkBackgroundColor : '#F9F9F9'))
+            : cylTabBarBackgroundColor(this.tabBarBackgroundColor, this.cylIsDarkBar())))
         .expandSafeArea(this.tabBarStyleType === CYLTabBarStyleType.LiquidGlass ? [] : [SafeAreaType.SYSTEM], [SafeAreaEdge.BOTTOM])
         // [EN] Issue list #31: out of the layout while a resizing keyboard is up, so it never moves above the keyboard.
         // [CN] 问题清单 #31：缩小页面的键盘弹出时退出布局，因此不会移到键盘上方。

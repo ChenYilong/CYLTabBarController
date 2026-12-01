@@ -303,7 +303,7 @@ struct Index {
       this.badges[3].centerOffset = { horizontal: -1, vertical: 3 };
       this.badges[3].showBadgeValue('NEW', CYLBadgeAnimationType.Breathe);
       // [EN] The cover replaces the Home button, so its badge is cleared (MainTabBarController.m). [CN] 封面替换首页按钮，因此清除其角标。
-      this.covers = [$r('app.media.home_select_cover')];
+      this.covers = [$r('app.media.home_select_cover_light')];
       this.badges[0].clearBadge();
     }, 1500);
   }
@@ -1365,6 +1365,8 @@ struct Index {
           }).catch(() => completion(false));
         },
         tabCoverImages: this.covers,
+        tabCoverDarkImages: this.covers.length > 0 ? [$r('app.media.home_select_cover_dark')] : [],
+        userInterfaceStyle: this.theme.userInterfaceStyle,
         plusButtonBadge: this.plusButtonBadge,
         tabBarHidden: this.tabBarHidden,
         tabBarHeight: this.tabBarHeight,
