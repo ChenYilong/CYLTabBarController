@@ -760,6 +760,21 @@ function cylAnimatedItemDisabledAnimationStyle(p) {
   return p.enabled === false && p.itemDisabledAnimationAlpha !== null && p.itemDisabledAnimationAlpha !== undefined && alpha >= 0 && alpha <= 1 ? `opacity: ${alpha};` : ''
 }
 
+function cylAnimatedItemBadgeState(p, title) {
+  // [EN] The badge (iOS `badgeValue` / `badgeAttributes` / `reservesBadgeSpace`): drawn by cyl-badge on an anchor at the icon's
+  //      top-trailing corner, never measured unless `reservesBadgeSpace` is on; read after the item's own label. The description
+  //      text comes from the host (`badgeAccessibilityLabel`, localized by the app); without it the badge text is read, a dot adds nothing.
+  // [CN] 角标（iOS `badgeValue` / `badgeAttributes` / `reservesBadgeSpace`）：由 cyl-badge 画在图标右上角的锚点上，除非开启 `reservesBadgeSpace`
+  //      否则不参与测量；在 item 自身的标签之后朗读。描述文字由宿主给出（`badgeAccessibilityLabel`，由 App 本地化）；没有时朗读角标文字，红点不追加内容。
+  const badge = cylBadgeViewModel(p.badgeValue, p.badgeAttributes)
+  const parsed = cylBadgeParseAttributes(p.badgeAttributes)
+  const badgeReserve = p.reservesBadgeSpace === true && badge.showsBadge ? (parsed.radius || 8) : 0
+  // [EN] The style key `accessibilityDescription` wins over `badgeAccessibilityLabel`; '' reads nothing. [CN] 样式键 `accessibilityDescription` 优先于 `badgeAccessibilityLabel`；'' 不朗读。
+  const badgeDescription = badge.showsBadge ? (parsed.accessibilityDescription ?? (p.badgeAccessibilityLabel || badge.text)) : ''
+  const label = [p.accessibilityLabel || title, badgeDescription].filter(Boolean).join(', ')
+  return { badge, badgeReserve, label }
+}
+
 function cylAnimatedItemModel(input) {
   if (input?.cylInternalDivider) {
     // [EN] The divider mode shows no icon, title, animation or badge, only the line, and no screen reader element. [CN] 分割线模式不显示图标、标题、动画与角标，只有一条线，读屏也不朗读。
@@ -787,15 +802,7 @@ function cylAnimatedItemModel(input) {
   const iconWidth = cylAnimatedItemDimension(p.iconWidth, iconSize)
   const iconHeight = cylAnimatedItemDimension(p.iconHeight, iconSize)
   const title = p.title || ''
-  // [EN] The badge (iOS `badgeValue` / `badgeAttributes` / `reservesBadgeSpace`): drawn by cyl-badge on an anchor at the icon's
-  //      top-trailing corner, never measured unless `reservesBadgeSpace` is on; read after the item's own label. The description
-  //      text comes from the host (`badgeAccessibilityLabel`, localized by the app); without it the badge text is read, a dot adds nothing.
-  // [CN] 角标（iOS `badgeValue` / `badgeAttributes` / `reservesBadgeSpace`）：由 cyl-badge 画在图标右上角的锚点上，除非开启 `reservesBadgeSpace`
-  //      否则不参与测量；在 item 自身的标签之后朗读。描述文字由宿主给出（`badgeAccessibilityLabel`，由 App 本地化）；没有时朗读角标文字，红点不追加内容。
-  const badge = cylBadgeViewModel(p.badgeValue, p.badgeAttributes)
-  const badgeReserve = p.reservesBadgeSpace === true && badge.showsBadge ? (cylBadgeParseAttributes(p.badgeAttributes).radius || 8) : 0
-  const badgeDescription = badge.showsBadge ? (p.badgeAccessibilityLabel || badge.text) : ''
-  const label = [p.accessibilityLabel || title, badgeDescription].filter(Boolean).join(', ')
+  const { badge, badgeReserve, label } = cylAnimatedItemBadgeState(p, title)
   // [EN] Title look: color, font size (px) and line count (1: one line with an ellipsis, the default; 0: no limit;
   //      n > 1: up to n lines, then an ellipsis). [CN] 标题外观：颜色、字号（px）与行数（1：单行省略，默认；0：不限；n > 1：最多 n 行后省略）。
   const titleLines = cylAnimatedItemTitleLines(p.titleLines)
@@ -809,6 +816,7 @@ function cylAnimatedItemModel(input) {
   const countdownWidth = cylAnimatedItemCountdownTitleWidth(p)
   const titleStyle = cylAnimatedItemTitleStyle(p, titleColor, titleLines) + (countdownWidth > 0 ? `min-width: ${countdownWidth}px; text-align: center;` : '')
   const titleLinesClass = cylAnimatedItemTitleLinesClass(titleLines)
+  const showsIcon = !!(fallbackImage || usesEngine || gifShows)
   return {
     title,
     titleStyle,
@@ -827,9 +835,15 @@ function cylAnimatedItemModel(input) {
     //      it is played (docs/GIF-Animation.md). [CN] 作为图片传入的 GIF（没有动画或动画失败）：在被播放之前停在第一帧（绘制在 canvas 上）。
     gifImage: cylGIFImageOf(p, hasSource, fallbackImage),
     gifImageStill: cylGIFImageStillShows(p, hasSource, fallbackImage),
-    showsIcon: !!(fallbackImage || usesEngine || gifShows),
+    showsIcon,
     iconStyle: `width: ${iconWidth}px; height: ${iconHeight}px;` + (badgeReserve ? ` margin: ${badgeReserve}px;` : ''),
     badgeShows: badge.showsBadge,
+    // [EN] The badge anchors on the icon slot, whatever shows in it; with no icon it anchors on the title; with neither there is none.
+    // [CN] 角标锚定在图标位（无论其中显示什么）；没有图标时锚定在标题上；两者都没有时不显示。
+    badgeOnIcon: badge.showsBadge && showsIcon,
+    badgeOnTitle: badge.showsBadge && !showsIcon && !!title,
+    // [EN] The title box takes the title's spacing and the reserved room, so its corner is the corner of the text. [CN] 标题盒子承担标题间距与预留空间，使其角点就是文字的角点。
+    titleBoxStyle: (badgeReserve ? `margin: ${badgeReserve}px;` : '') + cylAnimatedItemSpacingStyle(p),
     // [EN] The anchor is a point on the icon's top trailing corner and centres the badge on itself, so right to left needs no other sign;
     //      `centerOffset` x runs towards the trailing side. [CN] 锚点是图标后缘上角的一个点，角标以它为中心，因此从右到左无需改变符号；`centerOffset` 的 x 指向后缘一侧。
     badgeAnchorStyle: `margin-inline-start: ${badge.offset.x}px; margin-top: ${badge.offset.y}px;`,

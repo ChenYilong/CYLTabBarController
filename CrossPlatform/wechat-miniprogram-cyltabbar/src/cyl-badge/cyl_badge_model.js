@@ -19,7 +19,11 @@ const CYL_BADGE_CSS_ANIMATIONS = CYL_BADGE_ANIMATION_NAMES.filter((name) => name
 const CYLBadgeAttributeKey = {
   value: 'value', color: 'color', animation: 'animation', radius: 'radius', centerOffset: 'centerOffset', textColor: 'textColor',
   font: 'font', borderColor: 'borderColor', borderWidth: 'borderWidth', maximumNumber: 'maximumNumber', respectsReduceMotion: 'respectsReduceMotion',
+  minimumSize: 'minimumSize', contentInsets: 'contentInsets', accessibilityDescription: 'accessibilityDescription',
 };
+// [EN] The text badge's height, font size and text line of cyl-badge/index.wxss. [CN] cyl-badge/index.wxss 中文字角标的高度、字号与文字行高。
+const CYL_BADGE_HEIGHT = 16;
+const CYL_BADGE_FONT_SIZE = 11;
 
 /**
  * [EN] The canonical name of an animation (a number 0...9 or a name in any letter case); '' for anything else.
@@ -63,6 +67,43 @@ function cylBadgePoint(value) {
   return null;
 }
 
+// [EN] Exactly `count` numbers, as an array or a `{a, b}` string; else null. [CN] 恰好 `count` 个数字：数组或 `{a, b}` 字符串；否则 null。
+function cylBadgeNumbers(value, count) {
+  let items = [];
+  if (Array.isArray(value)) {
+    items = value.map((item) => (typeof item === 'number' ? item : NaN));
+  } else if (typeof value === 'string' && value.trim().startsWith('{') && value.trim().endsWith('}')) {
+    items = value.trim().slice(1, -1).split(',').map((part) => (part.trim() === '' ? NaN : Number(part)));
+  }
+  return items.length === count && items.every(Number.isFinite) ? items : null;
+}
+
+/**
+ * [EN] The inline style that sizes a text badge once `minimumSize` or `contentInsets` is set: insets replace the padding (the height
+ *      is the text line plus them, and unequal sides move the text), the minimum size is a floor, the width is at least the height,
+ *      and the corner radius is half the height. Negative sides count as 0.
+ * [CN] 设置 `minimumSize` 或 `contentInsets` 后决定文字角标尺寸的内联样式：内边距取代原 padding（高度为文字行高加内边距，两侧不等时文字偏移），
+ *      最小尺寸为下限，宽度不小于高度，圆角为高度的一半。负数按 0 处理。
+ */
+function cylBadgeBoxStyle(a) {
+  if (!a.minimumSize && !a.contentInsets) return '';
+  const length = (n) => Math.max(0, n);
+  const minimum = a.minimumSize || { width: 0, height: 0 };
+  const insets = a.contentInsets;
+  const border = 2 * length(a.borderWidth || 0);
+  const top = insets ? length(insets.top) : 0;
+  const bottom = insets ? length(insets.bottom) : 0;
+  const natural = insets ? Math.ceil((a.fontSize || CYL_BADGE_FONT_SIZE) * 1.2) + top + bottom + border : a.radius ? a.radius * 2 : CYL_BADGE_HEIGHT;
+  const height = Math.max(natural, length(minimum.height));
+  const line = insets ? height - top - bottom - border : height;
+  const style = [`height: ${height}px;`, `line-height: ${line}px;`, `min-width: ${Math.max(height, length(minimum.width))}px;`, `border-radius: ${height / 2}px;`];
+  if (insets) {
+    const side = (n) => `${length(n)}px`;
+    style.push(`padding: ${side(insets.top)} ${side(insets.right)} ${side(insets.bottom)} ${side(insets.left)};`);
+  }
+  return style.join(' ');
+}
+
 /**
  * [EN] The one parser of a badge style dictionary: the keys of `CYLBadgeAttributeKey`; values are native values or strings;
  *      null and unknown types are ignored, never a throw.
@@ -81,6 +122,9 @@ function cylBadgeParseAttributes(attributes) {
   const offset = cylBadgePoint(source.centerOffset); if (offset) out.centerOffset = offset;
   const animation = cylBadgeAnimationName(source.animation); if (animation) out.animation = animation;
   if (typeof source.respectsReduceMotion === 'boolean') out.respectsReduceMotion = source.respectsReduceMotion;
+  const size = cylBadgeNumbers(source.minimumSize, 2); if (size) out.minimumSize = { width: size[0], height: size[1] };
+  const insets = cylBadgeNumbers(source.contentInsets, 4); if (insets) out.contentInsets = { top: insets[0], left: insets[1], bottom: insets[2], right: insets[3] };
+  if (typeof source.accessibilityDescription === 'string') out.accessibilityDescription = source.accessibilityDescription;
   return out;
 }
 
@@ -120,6 +164,13 @@ function cylBadgeViewModel(value, attributes, options = {}) {
   if (a.fontSize && !isDot) style.push(`font-size: ${a.fontSize}px;`);
   if (a.borderWidth) style.push(`border: ${a.borderWidth}px solid ${a.borderColor || 'transparent'};`);
   if (a.radius) style.push(isDot ? `width: ${a.radius * 2}px; height: ${a.radius * 2}px;` : `min-width: ${a.radius * 2}px; height: ${a.radius * 2}px; border-radius: ${a.radius}px;`);
+  // [EN] The box comes after the radius so it wins; `textStyle` (CSS, the form of iOS' text attributes) comes last and wins over font and color. A dot ignores both.
+  // [CN] 尺寸样式放在半径之后以覆盖它；`textStyle`（CSS，即 iOS 文字属性的写法）放在最后，覆盖字号与颜色。红点两者都忽略。
+  if (shows && !isDot) {
+    const box = cylBadgeBoxStyle(a);
+    if (box) style.push(box);
+    if (options.textStyle) style.push(options.textStyle);
+  }
   const offset = a.centerOffset || { x: 0, y: 0 };
   return {
     showsBadge: shows,

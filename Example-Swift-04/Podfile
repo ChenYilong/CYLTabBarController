@@ -20,8 +20,8 @@ target 'CYLTabBarController-Swift' do
   # [EN] The Badge page is a ClassifyMenu tag list (docs/instructions/examples.md, "Demo lists that need sections use a ClassifyMenu tag list"). Pinned by commit,
   #      the same pin as the root Podfile (Example/); no copy of its sources.
   # [CN] Badge 页面使用 ClassifyMenu 的 TagList（docs/instructions/examples.md）。按 commit 固定，与根目录 Podfile（Example/）的 pin 相同；不复制其源码。
-# [EN] f85cf7d9 (feat/harmony, 2026-11-29): the tag list style API and `CYLTagItemKey.keepsImageSize`, which the badge demos use. [CN] f85cf7d9（feat/harmony，2026-11-29）：角标 Demo 使用的标签列表样式 API 与 `CYLTagItemKey.keepsImageSize`。
-  pod 'CollectionViewClassifyMenu', :git => 'https://github.com/ChenYilong/CollectionViewClassifyMenu.git', :commit => 'f85cf7d9ecf6cb53c8a17eee6ac5d9ea1b6311da'
+# [EN] fd5b804a (fix/shared-contrast-ios, 2026-11-30): the same commit as every other platform. [CN] fd5b804a（fix/shared-contrast-ios，2026-11-30）：与其他所有平台同一提交。
+  pod 'CollectionViewClassifyMenu', :git => 'https://github.com/ChenYilong/CollectionViewClassifyMenu.git', :commit => 'fd5b804a47283b67f40fc2428d7dcdd8352b8b25'
 
   # Pods for CYLTabBarController-Swift
 

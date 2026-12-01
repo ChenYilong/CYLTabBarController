@@ -229,3 +229,25 @@ export class CYLAnimatedItemTypeRegistry {
     CYLAnimatedItemTypeRegistry.deviceAbis = undefined;
   }
 }
+
+/** [EN] The places a badge can anchor in an item. [CN] 角标在 item 中可锚定的位置。 */
+export class CYLAnimatedItemBadgeAnchorPlace {
+  static readonly none: string = 'none';
+  static readonly icon: string = 'icon';
+  static readonly title: string = 'title';
+}
+
+/**
+ * [EN] The badge anchors on the icon slot, whatever shows in it; with no icon it anchors on the title; a divider, or neither, has no badge
+ *      (docs/Animated-Item-Badge-CrossPlatform.md, edge cases).
+ * [CN] 角标锚定在图标位（无论其中显示什么）；没有图标时锚定在标题上；分隔线或两者都没有时不显示角标。
+ */
+export function cylAnimatedItemBadgeAnchor(showsIcon: boolean, title: string, isDivider: boolean): string {
+  if (isDivider) {
+    return CYLAnimatedItemBadgeAnchorPlace.none;
+  }
+  if (showsIcon) {
+    return CYLAnimatedItemBadgeAnchorPlace.icon;
+  }
+  return title.length > 0 ? CYLAnimatedItemBadgeAnchorPlace.title : CYLAnimatedItemBadgeAnchorPlace.none;
+}

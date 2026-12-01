@@ -13,6 +13,9 @@ Component({
     value: { type: null, value: null },
     attributes: { type: Object, value: null },
     reduceMotion: { type: Boolean, value: false },
+    // [EN] CSS declarations for the text of a text badge, laid over the font and text color (iOS' badge text attributes; no style key).
+    // [CN] 文字角标文字的 CSS 声明，叠加在字号与文字颜色之上（即 iOS 的角标文字属性；没有样式键）。
+    textStyle: { type: String, value: '' },
     // [EN] The tab bar item's badge, drawn as it always was (phase 1: moved, not changed): `variant` "tab" takes the tab bar's sizes, `valueText`
     //      replaces `value`'s text, `dot` forces a dot, `styleText` and `classText` are the item's own inline style and animation class, used as given.
     // [CN] TabBar item 的角标，仍按原样绘制（阶段 1：移动，不改变）：`variant` 为 "tab" 时使用 TabBar 的尺寸；`valueText` 替代 `value` 的文字，`dot` 强制红点，
@@ -25,14 +28,14 @@ Component({
   },
   data: { m: { showsBadge: false, isDot: false, text: '', className: '', style: '' } },
   observers: {
-    'value, attributes, reduceMotion, variant, valueText, dot, styleText, classText': function (value, attributes, reduceMotion, variant, valueText, dot, styleText, classText) {
+    'value, attributes, reduceMotion, textStyle, variant, valueText, dot, styleText, classText': function (value, attributes, reduceMotion, textStyle, variant, valueText, dot, styleText, classText) {
       // [EN] "plus" is the same for the tab bar's plus button, with its sizes. [CN] "plus" 同理，用于 TabBar 的 PlusButton，使用其尺寸。
       if (variant === 'tab' || variant === 'plus') {
         // [EN] The item computed everything: show it as it is. [CN] item 已经算好全部内容：原样显示。
         this.setData({ m: { showsBadge: true, isDot: dot, text: valueText, className: classText, style: styleText, variant } });
         return;
       }
-      this.setData({ m: cylBadgeViewModel(value, attributes, { reduceMotion }) });
+      this.setData({ m: cylBadgeViewModel(value, attributes, { reduceMotion, textStyle }) });
     },
   },
 });

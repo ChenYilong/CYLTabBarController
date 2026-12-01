@@ -61,6 +61,10 @@
 | &nbsp;&nbsp;&nbsp;&nbsp;↳ [步骤 18：文档、检查与提交](#cn步骤-18文档检查与提交) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Step 18: Docs, checks and the commit](#enstep-18-docs-checks-and-the-commit) |
 | &nbsp;&nbsp;&nbsp;&nbsp;↳ [常见错误速查](#cn常见错误速查) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Common mistakes at a glance](#encommon-mistakes-at-a-glance) |
 | [其他平台（同名）](#cn其他平台同名) | [Other platforms (same names)](#enother-platforms-same-names) |
+| [徽标选项：最小尺寸、内边距、文字属性、VoiceOver 描述（2026-11-30）](#cn徽标选项最小尺寸内边距文字属性voiceover-描述2026-11-30) | [Badge options: minimum size, insets, text attributes, VoiceOver description (2026-11-30)](#enbadge-options-minimum-size-insets-text-attributes-voiceover-description-2026-11-30) |
+| [边界准则：没有图标时锚定在标题上](#cn边界准则没有图标时锚定在标题上) | [Edge case: with no icon, the badge anchors on the title](#enedge-case-with-no-icon-the-badge-anchors-on-the-title) |
+| [边界准则：多个图标时锚定在哪一个](#cn边界准则多个图标时锚定在哪一个) | [Edge case: several icons, which one holds the badge](#enedge-case-several-icons-which-one-holds-the-badge) |
+| [边界准则：图标被替换后角标如何回到新图标上](#cn边界准则图标被替换后角标如何回到新图标上) | [Edge case: the icon is replaced (network or local), and how the badge follows](#enedge-case-the-icon-is-replaced-network-or-local-and-how-the-badge-follows) |
 | [与 6cba553b 的关系](#cn与-6cba553b-的关系) | [Relation to 6cba553b](#enrelation-to-6cba553b) |
 | [负责人的决定](#cn负责人的决定) | [Owner decisions](#enowner-decisions) |
 | [待负责人决定（已决定，见上）](#cn待负责人决定已决定见上) | [Questions for the owner (decided, see above)](#enquestions-for-the-owner-decided-see-above) |
@@ -908,6 +912,67 @@ git log -1 --format=%B | python3 -c "import re,sys; sys.exit(1 if re.search('[�
 | 中文 | English |
 |:---|:---|
 | 同样的分层：Android 新模块 `:cylbadge`（`:cylanimateditem` 与 `:cyltabbar` 依赖它），`CYLAnimatedItemView.badgeValue` / `badgeAttributes` / `badgeAnchorView`；鸿蒙新模块 `cylbadge`（ohpm），`cylanimateditem` 的 `badgeValue` / `badgeAttributes`；小程序 `cyl-badge` 组件，`cyl-animated-item` 的 `badge-value` / `badge-attributes`；React Native 与 Flutter 的 `CYLAnimationView` 增加 `badgeValue` / `badgeAttributes`。 | The same layering: Android, a new module `:cylbadge` (`:cylanimateditem` and `:cyltabbar` depend on it), `CYLAnimatedItemView.badgeValue` / `badgeAttributes` / `badgeAnchorView`; HarmonyOS, a new module `cylbadge` (ohpm), `cylanimateditem`'s `badgeValue` / `badgeAttributes`; mini program, a `cyl-badge` component and `cyl-animated-item`'s `badge-value` / `badge-attributes`; React Native and Flutter `CYLAnimationView` get `badgeValue` / `badgeAttributes`. |
+
+## [CN]徽标选项：最小尺寸、内边距、文字属性、VoiceOver 描述（2026-11-30）
+## [EN]Badge options: minimum size, insets, text attributes, VoiceOver description (2026-11-30)
+
+| 中文 | English |
+|:---|:---|
+| `UIView`（以及 `UITabBarItem`、`UIBarButtonItem`、`UIViewController`）上的四个可选属性。未设置时行为与以前相同。除描述立即生效外，下次显示角标时生效。 | Four optional properties on `UIView` (and on `UITabBarItem`, `UIBarButtonItem`, `UIViewController`). Unset, nothing changes. Apart from the description, which applies at once, they apply the next time the badge is shown. |
+| `cylBadgeMinimumSize`（样式键 `minimumSize`）：文字角标宽高下限。红点忽略。 | `cylBadgeMinimumSize` (style key `minimumSize`): floors for a text badge's width and height. A dot ignores it. |
+| `cylBadgeContentInsets`（样式键 `contentInsets`，`[上, 左, 下, 右]`）：设置后取代 `cyl_badgeMargin`；两侧不等时文字偏移。红点忽略。用 `cylResetBadgeAttributes` 取消。 | `cylBadgeContentInsets` (style key `contentInsets`, `[top, left, bottom, right]`): once set it replaces `cyl_badgeMargin`; unequal sides move the text. A dot ignores it. Unset it with `cylResetBadgeAttributes`. |
+| `cylBadgeTextAttributes`：叠加在字体与文字颜色之上，按它量尺寸；没有样式键。 | `cylBadgeTextAttributes`: laid over the font and text color and used for sizing; no style key. |
+| `cylBadgeAccessibilityDescription`（样式键 `accessibilityDescription`）：替换 VoiceOver 描述；`""` 表示不朗读。 | `cylBadgeAccessibilityDescription` (style key `accessibilityDescription`): replaces what VoiceOver says; `""` announces nothing. |
+
+```swift
+tagButton.cylBadgeMinimumSize = CGSize(width: 16, height: 16)
+tagButton.cylBadgeContentInsets = UIEdgeInsets(top: 0, left: 4, bottom: 0, right: 4)
+tagButton.cylBadgeTextAttributes = [.kern: 0.5]
+tagButton.cylBadgeAccessibilityDescription = ""   // the button's own label already says it
+```
+
+| 中文 | English |
+|:---|:---|
+| 其他平台的名称、限制与验证范围见 [Animated-Item-Badge-CrossPlatform.md](Animated-Item-Badge-CrossPlatform.md)，"依赖仓库报告的 CYLBadge 缺口"。 | Names, limits and what was verified on the other platforms: [Animated-Item-Badge-CrossPlatform.md](Animated-Item-Badge-CrossPlatform.md), "CYLBadge gaps reported by dependents". |
+
+## [CN]边界准则：没有图标时锚定在标题上
+## [EN]Edge case: with no icon, the badge anchors on the title
+
+| 中文 | English |
+|:---|:---|
+| 本节按用户要求使用英文（见右列）。 | **Rule:** an item with no icon and a visible title shows its badge anchored on the title: the same corner and `centerOffset` as on an icon (top right; mirrored where the host mirrors right to left), measured from the visible text, not the icon slot or the whole item. When an icon appears the badge moves to it, and back when it goes, without being set again. A divider, or neither icon nor title: no badge. |
+| 本节按用户要求使用英文（见右列）。 | **Design (`CYLAnimatedItemView`, FlatDesign tab buttons included):** the one `badgeAnchorView` gets the title's text rectangle when there is no icon. The rectangle comes from the label's text rectangle, not from `titleLabel.frame`, which `countdownTitleWidth` can widen. When the anchor's size changes the badge is laid out again, also on hosts that do not mirror. |
+| 本节按用户要求使用英文（见右列）。 | **Steps:** (1) failing tests: dot, "3" and "new" on a title-only item within 1 pt of the text; image added and removed; right to left; divider and empty item; the badge view stays the same instance. (2) pass the title frame to `layoutBadgeAnchor`. (3) labeled screenshot. |
+| 本节按用户要求使用英文（见右列）。 | **Not covered yet:** the UIKit tab button without an icon. |
+| 本节按用户要求使用英文（见右列）。 | **State (2026-11-30): DONE on iOS, not for the UIKit tab button.** Failing tests first (`CYLBadgeAnchorEdgeCaseTests`), then `layoutBadgeAnchor` in `CYLAnimatedItemView.swift`. Dot, "3" and "new", title → icon → title with the same badge view, right to left, and neither icon nor title pass. A divider was not tested separately. Screenshot below. |
+
+## [CN]边界准则：多个图标时锚定在哪一个
+## [EN]Edge case: several icons, which one holds the badge
+
+| 中文 | English |
+|:---|:---|
+| 本节按用户要求使用英文（见右列）。 | **Does the scenario exist? Yes**, in two forms. (a) One **icon slot** with two views in it: `imageView` (image, selected image, placeholder, countdown image, animated-image frames) and `animationView`; they share the glyph rectangle and one of them shows at a time. (b) **Separate icons:** `accessoryView`, and icons a subclass adds itself (for example ClassifyMenu's editing icons). In `CYLAnimatedItemStackView` each item has its own badge. |
+| 本节按用户要求使用英文（见右列）。 | **Rule:** the badge anchors on the icon slot, whichever view shows there. The accessory and a subclass's own icons are never the anchor. A subclass that wants another icon calls `super.layoutContent(in:)` and then sets `badgeAnchorView.frame`; this hook exists already, so no new API. |
+| 本节按用户要求使用英文（见右列）。 | **Overlap:** with `accessoryPlacement == .topTrailing` the accessory sits on the badge's corner; the anchor is brought to the front at every layout, so the badge is on top. Whether either should move is an owner question. |
+| 本节按用户要求使用英文（见右列）。 | **Steps:** tests with an image, an animation and a top-trailing accessory together: the anchor equals the glyph rectangle and lies above the accessory. No behaviour change. |
+| 本节按用户要求使用英文（见右列）。 | **State (2026-11-30): confirmed by test and screenshot.** No behaviour change. The screenshot shows that the badge covers an 18 pt top-trailing accessory **completely**; the last row is the same item without a badge. See owner question 5 in [Merge-To-Master.md](Merge-To-Master.md). |
+
+## [CN]边界准则：图标被替换后角标如何回到新图标上
+## [EN]Edge case: the icon is replaced (network or local), and how the badge follows
+
+| 中文 | English |
+|:---|:---|
+| 本节按用户要求使用英文（见右列）。 | **No notification is needed in `CYLAnimatedItemView`:** the badge is not on the icon view. It is on `badgeAnchorView`, created once and never replaced. Every supported way to change the icon (`image`, selected and placeholder images, `iconSize`, `reloadAnimation()`, `cylAnimationViewDidLoad` / `DidFail`) ends in a layout, which places the anchor on the new glyph and brings it to the front. The badge is **not** shown again on a replacement: that would replay its animation and post `didShow` again. |
+| 本节按用户要求使用英文（见右列）。 | **Risk:** CYLBadge shows a badge only on a host that has a size, and retries only a few times. A badge set before there is anything to anchor on (an icon still downloading, no title) can be lost, because the item shows it again only when `badgeValue` changes. |
+| 本节按用户要求使用英文（见右列）。 | **When to show again:** in the anchor's layout, only when the anchor becomes non-empty and visible while `badgeValue` is set and no badge shows. It cannot repeat: once the badge shows, the condition is false. |
+| 本节按用户要求使用英文（见右列）。 | **Loading from the network:** assign the result to `item.image`. Writing `item.imageView.image` directly causes no layout by itself and is overwritten at the next icon update. No such write was found in the three dependent repositories. |
+| 本节按用户要求使用英文（见右列）。 | **Plain views and UIKit tab buttons**, where the badge is on the icon view itself: `cylMoveBadge(to:)` moves it to the new view with its settings, including the four new options; the tab path for in-place icon replacement already calls it (`UIControl+CYLTabBarControllerExtention.swift`). |
+| 本节按用户要求使用英文（见右列）。 | **Steps:** (1) failing test: set `badgeValue` on an item without icon or title, wait past the retries, then set `image`: the badge shows. (2) tests: the animation fails with a badge showing (same badge instance, still visible); an animation of another size loads (the badge follows). (3) add the trigger only if test 1 fails. |
+| 本节按用户要求使用英文（见右列）。 | **State (2026-11-30): DONE on iOS. The risk was real:** test 1 failed before the change, a badge set while the item had nothing to anchor on never showed. The item now remembers that the anchor had no size at show time and shows the badge once when the anchor gets one. Tests also cover an item with no size, an icon of another size, and a failed animation (same badge view). An animation that loads later with another size was not tested separately. |
+
+![Where the badge anchors on iOS](assets/badge-anchor-ios.png)
+
+![The four badge options on iOS](assets/badge-options-ios.png)
 
 ## [CN]与 6cba553b 的关系
 ## [EN]Relation to 6cba553b

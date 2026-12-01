@@ -1,4 +1,4 @@
-import { CYLAnimatedItemTypeRegistry } from './CYLAnimatedItemTypes';
+import { CYLAnimatedItemTypeRegistry, CYLAnimatedItemBadgeAnchorPlace, cylAnimatedItemBadgeAnchor } from './CYLAnimatedItemTypes';
 import { CYLLiquidGlass } from './CYLLiquidGlass';
 import { CYLAnimatedItemBackgroundStyle, CYLAnimatedItemBackgroundModifier } from './CYLAnimatedItemBackground';
 import { CYLAnimatedItemContrast, CYLAnimatedItemContrastKindIcon } from './CYLAnimatedItemContrast';
@@ -6,7 +6,8 @@ import { CYLAnimatedItemColorInput, CYLAnimatedItemColorResolver } from './CYLAn
 import { LifecycleCenter, LifecycleController } from 'cylutils';
 import { LengthMetrics } from '@kit.ArkUI';
 import { cylIsSymbolResource } from './CYLAnimatedItemResources';
-import { CYLBadge, CYLBadgeView, cylApplyBadgeAttributes, cylBadgeAnimationType, cylBadgeAccessibilityText } from 'cylbadge';
+import { CYLBadge, CYLBadgeView, cylApplyBadgeAttributes, cylBadgeAnimationType, cylBadgeAccessibilityText, cylPresentBadgeKeys,
+  cylRemovedBadgeKeys } from 'cylbadge';
 import {
   CYLAnimatedItemCountdown, CYLAnimatedItemCountdownListener, CYLAnimatedItemCountdownStorage, CYLCountdownRunning, CYLCountdownFinished,
   CYLCountdownTickIntervalMillis, cylCountdownText, cylCountdownTitleWidth
@@ -562,6 +563,7 @@ export struct CYLAnimatedItemView {
   @Prop reservesBadgeSpace: boolean = false;
   @Prop badgeAccessibilityLabel: string = '';
   @State cylBadge: CYLBadge = new CYLBadge();
+  private cylAppliedBadgeKeys: string[] = [];
   /**
    * [EN] Called with the item's badge before it shows a `badgeValue`, for what `badgeAttributes` has no key for
    *      (`repeatCount`, `customAnimation`), as iOS and Android apps set it on the badge itself.
@@ -1604,7 +1606,9 @@ export struct CYLAnimatedItemView {
   cylAccessibilityText(): string {
     const own: string = this.itemAccessibilityText.length > 0 ? this.itemAccessibilityText : this.cylTitleText();
     // [EN] The badge is read after the item's own text; a dot adds nothing without a description (the app supplies the localized one). [CN] 角标在 item 自身文字之后朗读；没有描述时红点不追加内容（本地化描述由 App 提供）。
-    const badgeText: string = this.badgeAccessibilityLabel.length > 0 && this.cylBadge.value !== null ?
+    // [EN] The badge's own `accessibilityDescription` wins over `badgeAccessibilityLabel`. [CN] 角标自身的 `accessibilityDescription` 优先于 `badgeAccessibilityLabel`。
+    const badgeText: string = this.badgeAccessibilityLabel.length > 0 && this.cylBadge.value !== null &&
+      this.cylBadge.accessibilityDescription === undefined ?
       this.badgeAccessibilityLabel : cylBadgeAccessibilityText(this.cylBadge);
     return [own, badgeText].filter((part: string) => part.length > 0).join(', ');
   }
@@ -1615,6 +1619,11 @@ export struct CYLAnimatedItemView {
    * [CN] 把 `badgeValue` 与 `badgeAttributes` 交给角标：undefined 清除，字符串显示。只有变化才会到这里（@Watch），因此动画不会重播。
    */
   cylBadgeDidChange(): void {
+    // [EN] A key that is gone goes back to its default: a reused item must not keep another badge's style. [CN] 消失的键恢复默认值：复用的 item 不能保留另一个角标的样式。
+    this.cylBadge.resetBadgeAttributes(cylRemovedBadgeKeys(this.cylAppliedBadgeKeys, this.badgeAttributes));
+    this.cylAppliedBadgeKeys = this.badgeValue === undefined ?
+      this.cylAppliedBadgeKeys.filter((key: string) => cylPresentBadgeKeys(this.badgeAttributes).indexOf(key) >= 0) :
+      cylPresentBadgeKeys(this.badgeAttributes);
     if (this.badgeValue === undefined) {
       this.cylBadge.clearBadge();
       return;
@@ -1763,16 +1772,43 @@ export struct CYLAnimatedItemView {
   @Builder
   cylTitle() {
     if (this.cylTitleText().length > 0) {
-      Text(this.cylTitleText())
-        .fontSize(this.titleFontSize)
-        .fontColor(this.cylIsRunning() ? this.countdownRunningTitleColor : this.cylEffectiveTitleColor())
-        .constraintSize({ minWidth: this.cylCountdownMinWidth() })
-        .maxLines(this.titleLines > 0 ? Math.floor(this.titleLines) : CYL_UNLIMITED_LINES)
-        .textOverflow({ overflow: this.titleLines > 0 ? TextOverflow.Ellipsis : TextOverflow.None })
-        .textAlign(this.axis === CYLAnimatedItemAxis.Vertical || this.cylIsCountdown() ? TextAlign.Center : TextAlign.Start)
-        .margin(this.cylShowsIcon() ? this.cylLeadingGap(this.spacing) : 0)
-        .accessibilityLevel('no')
+      if (this.cylBadgeIsOnTitle()) {
+        // [EN] No icon: the badge sits on the title's top trailing corner, through a zero-size anchor there. The title has no leading gap without an icon.
+        // [CN] 没有图标：角标通过位于标题右上角的零尺寸锚点显示在该角上。没有图标时标题没有前导间距。
+        Stack() {
+          this.cylTitleLabel()
+          Stack() {
+            CYLBadgeView({ badge: this.cylBadge, anchorWidth: 0, mirrorsInRightToLeft: true })
+          }
+          .width(0)
+          .height(0)
+        }
+        .alignContent(Alignment.TopEnd)
+        .margin(this.cylBadgeReserve())
+        .zIndex(1)
+      } else {
+        this.cylTitleLabel()
+      }
     }
+  }
+
+  /** [EN] A badge shows and the item has a title and no icon. [CN] 有角标，且 item 有标题、没有图标。 */
+  private cylBadgeIsOnTitle(): boolean {
+    return this.cylBadge.value !== null &&
+      cylAnimatedItemBadgeAnchor(this.cylShowsIcon(), this.cylTitleText(), this.cylInternalDivider) === CYLAnimatedItemBadgeAnchorPlace.title;
+  }
+
+  @Builder
+  cylTitleLabel() {
+    Text(this.cylTitleText())
+      .fontSize(this.titleFontSize)
+      .fontColor(this.cylIsRunning() ? this.countdownRunningTitleColor : this.cylEffectiveTitleColor())
+      .constraintSize({ minWidth: this.cylCountdownMinWidth() })
+      .maxLines(this.titleLines > 0 ? Math.floor(this.titleLines) : CYL_UNLIMITED_LINES)
+      .textOverflow({ overflow: this.titleLines > 0 ? TextOverflow.Ellipsis : TextOverflow.None })
+      .textAlign(this.axis === CYLAnimatedItemAxis.Vertical || this.cylIsCountdown() ? TextAlign.Center : TextAlign.Start)
+      .margin(this.cylShowsIcon() ? this.cylLeadingGap(this.spacing) : 0)
+      .accessibilityLevel('no')
   }
 
   /**

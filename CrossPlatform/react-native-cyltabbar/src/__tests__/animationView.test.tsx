@@ -162,7 +162,7 @@ describe('the item badge props (docs/Animated-Item-Badge-CrossPlatform.md, phase
   it('sends the style keys as JSON and keeps the iOS key names', () => {
     const json = cylBadgeNativeProps('3', { [CYLBadgeAttributeKey.animation]: 'scale', [CYLBadgeAttributeKey.color]: '#FF3B30' }).badgeAttributesJSON;
     expect(JSON.parse(json)).toEqual({ animation: 'scale', color: '#FF3B30' });
-    expect(Object.values(CYLBadgeAttributeKey)).toEqual(['value', 'color', 'animation', 'radius', 'centerOffset', 'textColor', 'font', 'borderColor', 'borderWidth', 'maximumNumber', 'respectsReduceMotion']);
+    expect(Object.values(CYLBadgeAttributeKey)).toEqual(['value', 'color', 'animation', 'radius', 'centerOffset', 'textColor', 'font', 'borderColor', 'borderWidth', 'maximumNumber', 'respectsReduceMotion', 'minimumSize', 'contentInsets', 'accessibilityDescription']);
   });
 
   it('declares the four internal props in the native spec, no badge by default', () => {

@@ -1,7 +1,7 @@
 import { CYLBadge, CYLBadgeAnimationType } from './CYLBadge';
 import { cylBadgeAnimationIndex, cylParseBadgeAttributes } from './CYLBadgeAttributeParser';
 
-export { CYLBadgeAttributeKey } from './CYLBadgeAttributeParser';
+export { CYLBadgeAttributeKey, cylPresentBadgeKeys, cylRemovedBadgeKeys } from './CYLBadgeAttributeParser';
 
 /**
  * [EN] The animation named in `attributes` (a name in any letter case, or 0...9); `None` for anything else.
@@ -44,6 +44,15 @@ export function cylApplyBadgeAttributes(badge: CYLBadge, attributes: Record<stri
   if (parsed.respectsReduceMotion !== undefined) {
     badge.respectsReduceMotion = parsed.respectsReduceMotion;
   }
+  if (parsed.minimumSize !== undefined) {
+    badge.minimumSize = parsed.minimumSize;
+  }
+  if (parsed.contentInsets !== undefined) {
+    badge.contentInsets = parsed.contentInsets;
+  }
+  if (parsed.accessibilityDescription !== undefined) {
+    badge.accessibilityDescription = parsed.accessibilityDescription;
+  }
 }
 
 /**
@@ -65,6 +74,9 @@ export class CYLBadgeAccessibility {
 export function cylBadgeAccessibilityText(badge: CYLBadge | undefined): string {
   if (badge === undefined || !badge.isShowBadge()) {
     return '';
+  }
+  if (badge.accessibilityDescription !== undefined) {
+    return badge.accessibilityDescription;
   }
   const text: string | null = badge.displayText();
   const provider = CYLBadgeAccessibility.textProvider;

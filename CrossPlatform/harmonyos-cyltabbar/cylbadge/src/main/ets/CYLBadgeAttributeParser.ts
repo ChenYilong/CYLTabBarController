@@ -24,6 +24,81 @@ export class CYLBadgeAttributeKey {
   static readonly borderWidth: string = 'borderWidth';
   static readonly maximumNumber: string = 'maximumNumber';
   static readonly respectsReduceMotion: string = 'respectsReduceMotion';
+  static readonly minimumSize: string = 'minimumSize';
+  static readonly contentInsets: string = 'contentInsets';
+  static readonly accessibilityDescription: string = 'accessibilityDescription';
+}
+
+/** [EN] CGSize in vp. [CN] 尺寸（vp）。 */
+export interface CYLBadgeSize {
+  width: number;
+  height: number;
+}
+
+/** [EN] UIEdgeInsets in vp. [CN] 四边内边距（vp）。 */
+export interface CYLBadgeInsets {
+  top: number;
+  left: number;
+  bottom: number;
+  right: number;
+}
+
+/** [EN] The size and padding of a text badge. [CN] 文字角标的尺寸与内边距。 */
+export interface CYLBadgeTextBox {
+  width: number;
+  height: number;
+  paddingLeft: number;
+  paddingRight: number;
+  paddingTop: number;
+  paddingBottom: number;
+}
+
+// [EN] A negative or non-finite length counts as 0. [CN] 负数或非有限长度按 0 处理。
+function cylBadgeLength(value: number): number {
+  return Number.isFinite(value) && value > 0 ? value : 0;
+}
+
+/**
+ * [EN] A text badge's box: the text plus the margin on each axis, or, once `insets` is set (even to zero), plus the insets, which
+ *      replace the margin and move the text when two sides differ. `minimumSize` is a floor, and the width is at least the height.
+ * [CN] 文字角标的盒子：文字在两个方向各加边距；一旦设置 `insets`（即使为零）则改为加内边距，它取代边距，两侧不等时文字偏移。
+ *      `minimumSize` 为下限，宽度不小于高度。
+ */
+export function cylBadgeTextBox(textWidth: number, textHeight: number, margin: number, borderWidth: number,
+  insets?: CYLBadgeInsets, minimumSize?: CYLBadgeSize): CYLBadgeTextBox {
+  const left: number = insets ? cylBadgeLength(insets.left) : margin / 2;
+  const right: number = insets ? cylBadgeLength(insets.right) : margin / 2;
+  const top: number = insets ? cylBadgeLength(insets.top) : 0;
+  const bottom: number = insets ? cylBadgeLength(insets.bottom) : 0;
+  const vertical: number = insets ? top + bottom : margin;
+  const height: number = Math.max(textHeight + vertical, minimumSize ? cylBadgeLength(minimumSize.height) : 0);
+  // [EN] The border is drawn inside the width, so it is added on both sides or a bordered badge clips its text. [CN] 描边绘制在宽度之内，两侧都要加上。
+  const width: number = Math.max(height, Math.ceil(textWidth) + left + right + borderWidth * 2,
+    minimumSize ? cylBadgeLength(minimumSize.width) : 0);
+  const box: CYLBadgeTextBox = { width: width, height: height, paddingLeft: left, paddingRight: right, paddingTop: top, paddingBottom: bottom };
+  return box;
+}
+
+/** [EN] The keys `attributes` sets (null counts as absent). [CN] `attributes` 设置的键（null 视为缺失）。 */
+export function cylPresentBadgeKeys(attributes: Record<string, Object> | undefined): string[] {
+  return attributes ? Object.keys(attributes).filter((key: string) => attributes[key] !== undefined && attributes[key] !== null) : [];
+}
+
+/** [EN] The keys applied before that `attributes` no longer sets. [CN] 之前应用过、`attributes` 不再设置的键。 */
+export function cylRemovedBadgeKeys(applied: string[], attributes: Record<string, Object> | undefined): string[] {
+  const present: string[] = cylPresentBadgeKeys(attributes);
+  return applied.filter((key: string) => present.indexOf(key) < 0);
+}
+
+// [EN] Exactly `count` numbers, as a list or a `{a, b}` string. [CN] 恰好 `count` 个数字：列表或 `{a, b}` 字符串。
+function cylBadgeNumbers(value: Object | undefined, count: number): number[] | undefined {
+  let items: number[] = [];
+  if (Array.isArray(value)) {
+    items = (value as Object[]).map((item: Object) => typeof item === 'number' ? item as number : NaN);
+  } else if (typeof value === 'string' && value.trim().startsWith('{') && value.trim().endsWith('}')) {
+    items = value.trim().slice(1, -1).split(',').map((part: string) => part.trim().length > 0 ? Number(part) : NaN);
+  }
+  return items.length === count && items.every((item: number) => Number.isFinite(item)) ? items : undefined;
 }
 
 const CYL_BADGE_ANIMATION_NAMES: string[] = ['none', 'scale', 'shake', 'bounce', 'breathe', 'leftrightonce', 'rightleftonce', 'fadeinonce', 'rollingonce', 'scaleonce'];
@@ -68,6 +143,9 @@ export interface CYLParsedBadgeAttributes {
   centerOffsetX?: number;
   centerOffsetY?: number;
   respectsReduceMotion?: boolean;
+  minimumSize?: CYLBadgeSize;
+  contentInsets?: CYLBadgeInsets;
+  accessibilityDescription?: string;
   /** 0...9, the index of `CYLBadgeAnimationType`; 0 (none) when the key is absent or unknown. */
   animationIndex: number;
 }
@@ -114,5 +192,17 @@ export function cylParseBadgeAttributes(attributes: Record<string, Object> | und
   }
   const respects: Object | undefined = attributes[CYLBadgeAttributeKey.respectsReduceMotion];
   parsed.respectsReduceMotion = typeof respects === 'boolean' ? respects : undefined;
+  const size = cylBadgeNumbers(attributes[CYLBadgeAttributeKey.minimumSize], 2);
+  if (size !== undefined) {
+    parsed.minimumSize = { width: size[0], height: size[1] };
+  }
+  const insets = cylBadgeNumbers(attributes[CYLBadgeAttributeKey.contentInsets], 4);
+  if (insets !== undefined) {
+    parsed.contentInsets = { top: insets[0], left: insets[1], bottom: insets[2], right: insets[3] };
+  }
+  const description: Object | undefined = attributes[CYLBadgeAttributeKey.accessibilityDescription];
+  if (typeof description === 'string') {
+    parsed.accessibilityDescription = description;
+  }
   return parsed;
 }

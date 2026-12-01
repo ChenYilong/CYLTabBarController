@@ -54,6 +54,7 @@
 | [需要登录的 Tab](Login-Required-Tabs.md) | [Tabs That Need Login](Login-Required-Tabs.md) |
 | [macOS CI/CD 调研报告：用 Mac 服务器构建本项目](Mac-CI-CD.md) | [macOS CI/CD research: building this project on Mac servers](Mac-CI-CD.md) |
 | [交给 macOS 会话的未满分项与待办（Windows 会话 chen-yilong-b6）](Mac-Handoff.md) | [Hand-off to macOS sessions: missing points and TODOs of Windows session chen-yilong-b6](Mac-Handoff.md) |
+| [合并到 master 的评估](Merge-To-Master.md) | [Merge to master readiness](Merge-To-Master.md) |
 | [PAG 动画 Tab 图标（与 Lottie 用法相同）](PAG-Animation.md) | [PAG animated tab icons (used like Lottie)](PAG-Animation.md) |
 | [只有部分 Tab 有动画（Lottie 或 PAG）](Per-Tab-Animation.md) | [Only some tabs animated (Lottie or PAG)](Per-Tab-Animation.md) |
 | [PlusButton 子控制器换肤测试](Plus-Child-Theme-Switching-Test.md) | [Plus child theme switching test](Plus-Child-Theme-Switching-Test.md) |
@@ -163,6 +164,7 @@ docs/
 ├── Login-Required-Tabs.md
 ├── Mac-CI-CD.md
 ├── Mac-Handoff.md
+├── Merge-To-Master.md
 ├── ObjC-Example-Parity/
 │   └── README.md
 ├── PAG-Animation.md
@@ -260,7 +262,7 @@ docs/
 │   ├── android-rive-rest-same-frame-every-launch.png
 │   ├── android-rive-tab-tint-dark-light-93eca81f.png
 │   ├── android-rn-image-end-rule.png
-│   ├── animated-icons-demo-controls-request-android.jpg
+│   ├── animated-icons-demo-controls-request-android.png
 │   ├── animated-item-android-demo-interaction.png
 │   ├── animated-item-android-demo-page.png
 │   ├── animated-item-android-demo.png
@@ -302,7 +304,9 @@ docs/
 │   ├── b14-language-row-emoji-ios27.2.png
 │   ├── b18-example-gif-static-image-house-after.png
 │   ├── b18-example-gif-static-image-like-placeholder-before.png
+│   ├── badge-anchor-ios.png
 │   ├── badge-debugging-animations-off-harmonyos.png
+│   ├── badge-options-ios.png
 │   ├── carthage-example-ios.png
 │   ├── carthage-example-two-frameworks-ios27.png
 │   ├── configuration-demo-json-zh-hans.png
@@ -372,10 +376,10 @@ docs/
 │   ├── harmonyos-bundle-image-row-localized.png
 │   ├── harmonyos-classifymenu-dark-animations-x86-9dc1f761.png
 │   ├── harmonyos-configuration-localization-bundle.png
-│   ├── harmonyos-cvcm-issue26-all.jpeg
-│   ├── harmonyos-cvcm-issue26-good.jpeg
-│   ├── harmonyos-cvcm-issue27-filter-open.jpeg
-│   ├── harmonyos-cvcm-issue27-plus.jpeg
+│   ├── harmonyos-cvcm-issue26-all.png
+│   ├── harmonyos-cvcm-issue26-good.png
+│   ├── harmonyos-cvcm-issue27-filter-open.png
+│   ├── harmonyos-cvcm-issue27-plus.png
 │   ├── harmonyos-default-tab-bar-height-system-56vp.png
 │   ├── harmonyos-emulator-demo-taglist-282a4635.png
 │   ├── harmonyos-emulator-glass-uniform-white-rim.png
@@ -387,7 +391,7 @@ docs/
 │   ├── harmonyos-gif-image-rest-then-play.png
 │   ├── harmonyos-gif-svga-tint-option.png
 │   ├── harmonyos-gif-svga-tint-x86_64.png
-│   ├── harmonyos-home-mate70pro-api21.jpeg
+│   ├── harmonyos-home-mate70pro-api21.png
 │   ├── harmonyos-keyboard-moves-tab-bar-cylsearch.png
 │   ├── harmonyos-liquid-glass-badges-ios-vs-harmonyos.png
 │   ├── harmonyos-liquid-glass-dock-example.png
@@ -417,22 +421,22 @@ docs/
 │   ├── harmonyos-tab-badge-animations-on.png
 │   ├── harmonyos-tab-badge-top-left-before-after.png
 │   ├── harmonyos-tab-taps-three-styles.png
-│   ├── harmonyos-verify-arabic.jpeg
-│   ├── harmonyos-verify-configuration-svga-eba8c44.jpeg
-│   ├── harmonyos-verify-home-eba8c44.jpeg
-│   ├── harmonyos-verify-home-end-eba8c44.jpeg
-│   ├── harmonyos-verify-keyboard-fixed-tab-bar.jpeg
+│   ├── harmonyos-verify-arabic.png
+│   ├── harmonyos-verify-configuration-svga-eba8c44.png
+│   ├── harmonyos-verify-home-eba8c44.png
+│   ├── harmonyos-verify-home-end-eba8c44.png
+│   ├── harmonyos-verify-keyboard-fixed-tab-bar.png
 │   ├── harmonyos-verify-l10n-mate70pro-api21.png
-│   ├── harmonyos-verify-language-picker.jpeg
+│   ├── harmonyos-verify-language-picker.png
 │   ├── harmonyos-verify-liquid-glass-eba8c44.png
 │   ├── harmonyos-verify-nav-title-mate70pro-api21.png
-│   ├── harmonyos-verify-pushed-page-eba8c44.jpeg
-│   ├── harmonyos-verify-replacement-page-eba8c44.jpeg
+│   ├── harmonyos-verify-pushed-page-eba8c44.png
+│   ├── harmonyos-verify-replacement-page-eba8c44.png
 │   ├── harmonyos-verify-rive-mate70pro-api21.png
-│   ├── harmonyos-verify-scroll-sim-labels-mate70pro-api21.jpeg
-│   ├── harmonyos-verify-skin-row-picker.jpeg
+│   ├── harmonyos-verify-scroll-sim-labels-mate70pro-api21.png
+│   ├── harmonyos-verify-skin-row-picker.png
 │   ├── harmonyos-verify-skins-eba8c44.png
-│   ├── harmonyos-verify-spanish.jpeg
+│   ├── harmonyos-verify-spanish.png
 │   ├── harmonyos-x86-64-emulator-target-rive-still-images.png
 │   ├── harmonyos-x86-64-pag-4.5.102-version-match.png
 │   ├── harmonyos-x86-64-pag-debug-engine-kit.png
@@ -565,7 +569,7 @@ docs/
 │   ├── pag-swift-player-ios.png
 │   ├── per-tab-animation-pag-ios.png
 │   ├── plus-button-first-display-fixed-ios.png
-│   ├── plus-button-first-display-glitch-ios.jpg
+│   ├── plus-button-first-display-glitch-ios.png
 │   ├── plus-button-follows-slot-long-titles-ios.png
 │   ├── plus-button-glitch-report-2-ios.png
 │   ├── plus-button-lens-crisp-ios.png
@@ -767,24 +771,24 @@ docs/
 │   ├── wechat-miniprogram-api-31-bug-lens-spacing.png
 │   ├── wechat-miniprogram-api-32-fix-lens-spacing.png
 │   ├── wechat-miniprogram-api-33-playback-controls-lottie.png
-│   ├── wechat-miniprogram-api-34-plus-before-dark.jpg
+│   ├── wechat-miniprogram-api-34-plus-before-dark.png
 │   ├── wechat-miniprogram-api-35-plus-selected-default.png
 │   ├── wechat-miniprogram-api-35-plus-selected-liquidGlass-dark.png
 │   ├── wechat-miniprogram-api-35-plus-selected-liquidGlass.png
-│   ├── wechat-miniprogram-api-36-bug-flat-plus-glass.jpg
+│   ├── wechat-miniprogram-api-36-bug-flat-plus-glass.png
 │   ├── wechat-miniprogram-api-37-default-liquidGlass-plus.png
 │   ├── wechat-miniprogram-api-37-default-liquidGlass-tab.png
 │   ├── wechat-miniprogram-api-37-default-plus.png
 │   ├── wechat-miniprogram-api-37-default-tab.png
 │   ├── wechat-miniprogram-api-37-flatDesign-plus.png
 │   ├── wechat-miniprogram-api-37-flatDesign-tab.png
-│   ├── wechat-miniprogram-api-38-tab-lens-reference.jpg
+│   ├── wechat-miniprogram-api-38-tab-lens-reference.png
 │   ├── wechat-miniprogram-api-39-lens-plus-dark.png
 │   ├── wechat-miniprogram-api-39-lens-plus.png
 │   ├── wechat-miniprogram-api-39-lens-tab-dark.png
 │   ├── wechat-miniprogram-api-39-lens-tab.png
-│   ├── wechat-miniprogram-api-40-lens-white-reference.jpg
-│   ├── wechat-miniprogram-api-41-lens-keep-reference.jpg
+│   ├── wechat-miniprogram-api-40-lens-white-reference.png
+│   ├── wechat-miniprogram-api-41-lens-keep-reference.png
 │   ├── wechat-miniprogram-api-42-lens-question-gallery.png
 │   ├── wechat-miniprogram-api-42-lens-question-plus.png
 │   ├── wechat-miniprogram-api-43-lens-plus.png
@@ -825,8 +829,8 @@ docs/
 │   ├── wechat-miniprogram-scroll-icons-devtools-sdk3.17.6-88dd149.png
 │   ├── wechat-miniprogram-scroll-icons-still-images-devtools-sdk3.17.6-a157c97.png
 │   ├── wechat-miniprogram-tab-item-badges.png
-│   ├── wechat-miniprogram-two-icon-layers-user-1-devtools.jpg
-│   ├── wechat-miniprogram-two-icon-layers-user-2-devtools.jpg
+│   ├── wechat-miniprogram-two-icon-layers-user-1-devtools.png
+│   ├── wechat-miniprogram-two-icon-layers-user-2-devtools.png
 │   ├── wechat-miniprogram-visibility-hidden-identifiers-devtools-sdk3.17.6-49df44f.png
 │   └── x86-64-emulators-pag-rive-display.png
 ├── commit-readiness-2026-11-09.md
@@ -847,6 +851,7 @@ docs/
 │   ├── macos.md
 │   ├── plus-button.md
 │   ├── reply-greeting.md
+│   ├── resources.md
 │   ├── screenshots.md
 │   ├── task-workflow.md
 │   ├── testing.md
