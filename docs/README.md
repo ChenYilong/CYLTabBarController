@@ -519,6 +519,7 @@ docs/
 │   ├── ios-flutter-host-driven.png
 │   ├── ios-gif-image-rest-then-play.png
 │   ├── ios-gif-svga-tint-option.png
+│   ├── ios-home-cover-light-dark-3bfcdf2a.png
 │   ├── ios-layout-block-dealloc-executor.png
 │   ├── ios-lifecycle-teardown-release-tab-bar-controller.png
 │   ├── ios-lottie-pag-tint-option.png
