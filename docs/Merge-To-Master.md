@@ -131,6 +131,7 @@
 | 制作表格， 对比瘦身前后对比， 以及做了什么。全英文文档， 新建文档。Swift安装包瘦身 | Make a table comparing before and after the slimming, and what was done. A new document, entirely in English. Swift package slimming. |
 | 并回答我的疑问， 为什么集成方要全量克隆？我理解直接使用Swift package Manager不就行了吗？ 为什么要全量？ | Also answer my question: why does an integrator have to clone everything? I understand that using Swift Package Manager directly should be enough. Why a full clone? |
 | 1. 开启 SPM 的浅克隆（Shallow Clone）功能 这个可行吗 | "1. Enable the shallow clone feature of SPM": is this feasible? (The numbered line was pasted; the question is the owner's.) |
+| 本节按用户要求使用英文（见右列）。 | **Issue 826, result (2026-12-01).** New English document [Swift-Package-Slimming.md](Swift-Package-Slimming.md): measured mirror clone 703 MB (671.67 MiB pack); simulated rewrite of branches, tags and open pull requests 288 MB, 690 MB if the pinned commits `9cb6a1b3`, `b3ac9633`, `a707c1ff` are kept, 140 MB only without the 196 closed pull request references, which GitHub documents it does not remove for data that is not sensitive. Merging pull request 824 as it is would make a release tag check out 499 MB instead of 62 MB (a point for the merge rubric). **The repository is not smaller:** nothing was removed, rewritten or force-pushed; those need the owner. Linked with `Refs #826`, not `Fixes`. The generated blocks of the new document contain Chinese headings: the generator has no switch for an English-only page. Not answered on the issue. |
 
 ## [CN]结论
 ## [EN]Verdict
