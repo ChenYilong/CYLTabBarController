@@ -107,3 +107,52 @@ test('a tab asked to play before its engine is ready plays from the start when r
   item.cylOnAnimationReady()
   assert.deepEqual(engine.calls, [['cyl_playFromStart']], 'played from the first frame; the frames before ready were never seen')
 })
+
+const cylSeeks = (engine) => engine.calls.filter(([name]) => ['cyl_goToAndStop', 'cyl_rest', 'cyl_setProgress'].includes(name))
+
+test('a tab item that becomes selected waits on its first frame for the play: no last frame flashes before it', () => {
+  const engine = cylPackageEngine('lottie')
+  const item = cylMountItem({ animationUrl: 'a.json', animationType: 'lottie', autoplay: false, selected: false, playsWhenSelected: true }, engine)
+  item.cylOnAnimationReady()
+  engine.calls.length = 0
+  item.set({ selected: true })
+  assert.equal(item.data.m.restingFrame, 'first', 'the engine is not given the last frame to rest on')
+  assert.deepEqual(cylSeeks(engine).filter((call) => call[1] !== 0), [], 'no seek to the last frame')
+  engine.calls.length = 0
+  item.cylPlayFromStart(0)
+  assert.deepEqual(engine.calls, [['cyl_playFromStart', 0]])
+  assert.equal(item.data.m.restingFrame, 'last', 'after the play it rests on the last frame again')
+})
+
+test('selected from the start, or without playsWhenSelected, a selected item still rests on the last frame', () => {
+  const launched = cylMountItem({ animationUrl: 'a.json', animationType: 'lottie', autoplay: false, selected: true, playsWhenSelected: true }, cylPackageEngine('lottie'))
+  launched.cylOnAnimationReady()
+  assert.equal(launched.data.m.restingFrame, 'last')
+  const alone = cylMountItem({ animationUrl: 'a.json', animationType: 'lottie', autoplay: false, selected: false }, cylPackageEngine('lottie'))
+  alone.cylOnAnimationReady()
+  alone.set({ selected: true })
+  assert.equal(alone.data.m.restingFrame, 'last')
+})
+
+test('a deselected tab item that never got its play does not keep waiting', () => {
+  const item = cylMountItem({ animationUrl: 'a.json', animationType: 'lottie', autoplay: false, selected: false, playsWhenSelected: true }, cylPackageEngine('lottie'))
+  item.cylOnAnimationReady()
+  item.set({ selected: true })
+  item.set({ selected: false })
+  assert.equal(item.data.cylAwaitingPlay, false)
+})
+
+test('cyl-tab-bar-item asks its icon to wait for the play', () => {
+  const template = require('node:fs').readFileSync(path.join(__dirname, '../src/cyl-tab-bar-item/index.wxml'), 'utf8')
+  assert.match(template, /<cyl-animated-item[\s\S]*?plays-when-selected="\{\{true\}\}"/)
+})
+
+test('a new tab item whose play waits for the engine loads on its first frame, not the last one', () => {
+  const engine = cylPackageEngine('lottie')
+  const item = cylMountItem({ animationUrl: 'a.json', animationType: 'lottie', autoplay: false, selected: true, playsWhenSelected: true }, engine)
+  item.cylPlayFromStart(0)
+  assert.equal(item.data.m.restingFrame, 'first', 'the engine loads and rests on the first frame')
+  item.cylOnAnimationReady()
+  assert.deepEqual(engine.calls.filter(([name]) => name === 'cyl_playFromStart'), [['cyl_playFromStart']])
+  assert.equal(item.data.m.restingFrame, 'last')
+})

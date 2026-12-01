@@ -293,6 +293,12 @@ Component({
      */
     showsLastFrameWhenSelected: { type: Boolean, value: false },
     /**
+     * [EN] The host plays the animation whenever it selects this item (the tab bar does): from becoming selected until that play the engine stays on its first
+     *      frame, so the last frame does not flash before the animation. An item selected from the start still rests on the last frame; default off.
+     * [CN] 宿主在选中本条目时一定会播放动画（TabBar 即如此）：从变为选中到开始播放之前，引擎停在首帧，末帧不会在动画前闪现。一开始就处于选中状态的条目仍停在末帧；默认关闭。
+     */
+    playsWhenSelected: { type: Boolean, value: false },
+    /**
      * [EN] Disabled wins the image (iOS `disabledWinsImage`): `selectedImage` shows only when selected AND enabled; default off.
      * [CN] 禁用优先于图片（iOS 的 `disabledWinsImage`）：`selectedImage` 仅在选中且可用时显示；默认关闭。
      */
@@ -382,6 +388,7 @@ Component({
     itemDrawsFlatBackground: true,
     itemPressed: false,
     animationLoaded: false,
+    cylAwaitingPlay: false,
     animationFailed: false,
     gifPlaying: false,
     gifImageReady: false,
@@ -467,7 +474,10 @@ Component({
       // [CN] 选中后取消选中："未选中时静止"对开启 `autoplay` 的单次播放条目同样适用。循环条目继续循环（Tab 栏的未选中时循环），
       //      从未选中的条目保持 `autoplay` 开始的播放。
       const deselected = this.cylWasSelected === true && !this.data.selected && !this.data.loop
+      const becameSelected = this.cylWasSelected === false && !!this.data.selected
       this.cylWasSelected = !!this.data.selected
+      if (!this.data.selected) this.cylSetAwaitingPlay(false)
+      else if (becameSelected) this.cylSetAwaitingPlay(true)
       this.cylShowAnimationAgain()
       this.cylUpdate()
       // [EN] Selected again after that halt: the last frame, as without `autoplay`. [CN] 停下后再次选中：显示末帧，与未开启 `autoplay` 时相同。
@@ -855,6 +865,7 @@ Component({
       const playFromStart = cylEngineMethod(engine, 'cylPlayFromStart')
       if (playFromStart) {
         playFromStart()
+        if (this.cylSetAwaitingPlay(false)) this.cylUpdate()
         cylAnimationDidStart(this, { type: m.animationType, loop: !!this.data.loop })
       }
     },
@@ -893,6 +904,7 @@ Component({
      */
     cylHalt() {
       this.cylPendingPlay = false
+      if (this.cylSetAwaitingPlay(false)) this.cylUpdate()
       this.cylIsPlaying = false
       // [EN] Halted is no longer playing: a scroll must not pause it, nor resume it afterwards. [CN] 停止后不再算播放中：滚动既不能暂停它，之后也不能恢复它。
       cylAnimationDidStop(this, false)
@@ -1110,6 +1122,14 @@ Component({
       this.cylRestAt(progress)
     },
 
+    /** [EN] Sets whether an engine animation waits for its host's play (`playsWhenSelected`); true when that changed. [CN] 设置引擎动画是否在等待宿主播放（`playsWhenSelected`）；有变化时返回 true。 */
+    cylSetAwaitingPlay(waits) {
+      const next = !!waits && !!this.data.playsWhenSelected && !!this.data.m.usesEngine && this.data.drivesAnimationPlayback !== false
+      if (next === !!this.data.cylAwaitingPlay) return false
+      this.setData({ cylAwaitingPlay: next })
+      return true
+    },
+
     /** [EN] The engine component, or null (no engine type, GIF, or not drawn yet). [CN] 引擎组件，没有时为 null。 */
     cylAnimationView() {
       return this.selectComponent(CYL_ENGINE_ID)
@@ -1131,11 +1151,14 @@ Component({
       //      否则就绪处理还会用静止帧盖掉这次播放。
       if (this.data.m.usesEngine && !this.data.animationLoaded) {
         this.cylPendingPlay = true
+        if (this.cylSetAwaitingPlay(true)) this.cylUpdate()
         return
       }
       const view = this.cylAnimationView()
       const playFromStart = cylEngineMethod(view, 'cylPlayFromStart')
       if (playFromStart) playFromStart(offset)
+      // [EN] After the engine started: a resting frame given to a playing engine moves nothing. [CN] 在引擎开始播放之后：向播放中的引擎传静止帧不会改变画面。
+      if (this.cylSetAwaitingPlay(false)) this.cylUpdate()
     },
 
     /** [EN] Stops the animation on its resting frame. [CN] 停止动画并显示静止帧。 */
