@@ -12,7 +12,9 @@
 #      以第一个失败步骤的状态码退出。
 set -euo pipefail
 
-ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+# [EN] `CYL_SPM_ROOT`: the folder with Package.swift to test (default: this repository); the SPM mirror is tested through it.
+# [CN] `CYL_SPM_ROOT`：要测试的、含 Package.swift 的目录（默认是本仓库）；SPM 镜像通过它测试。
+ROOT="${CYL_SPM_ROOT:-$(cd "$(dirname "$0")/.." && pwd)}"
 WORK="$(mktemp -d "${TMPDIR:-/tmp}/cyl-spm-products.XXXXXX")"
 trap 'rm -rf "$WORK"' EXIT
 
