@@ -886,6 +886,8 @@ class CYLTabBar(context: Context) : ViewGroup(context) {
      */
     fun cyl_reloadTabButtons() {
         val controller = tabBarController ?: return
+        // [EN] A cover belongs to its tab, not to one button view: it moves to the rebuilt button, as iOS puts it back. [CN] 封面属于 Tab 而非某个按钮视图：随重建移到新按钮上，与 iOS 放回封面一致。
+        val covers = buttons.map { button -> button.cyl_coverView.also { button.cyl_coverView = null } }
         for (button in buttons) removeView(button)
         buttons.clear()
         plusButton?.let { removeView(it) }
@@ -911,6 +913,7 @@ class CYLTabBar(context: Context) : ViewGroup(context) {
         cyl_moreButton?.let { removeView(it) }
         cyl_moreButton = null
         cyl_updateMoreButton()
+        covers.forEachIndexed { index, cover -> if (cover != null) buttons.getOrNull(index)?.cyl_coverView = cover }
     }
 
     /**
@@ -1134,7 +1137,7 @@ class CYLTabBar(context: Context) : ViewGroup(context) {
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         val width = MeasureSpec.getSize(widthMeasureSpec)
-        val tabBarHeight = ((tabBarController?.tabBarHeight ?: CYLConstants.cyl_systemTabBarHeight(context)) * resources.displayMetrics.density).toInt()
+        val tabBarHeight = ((tabBarController?.tabBarHeight ?: CYLConstants.CYLDefaultTabBarHeight) * resources.displayMetrics.density).toInt()
         val barHeight = styleRenderer.barHeight(this, tabBarHeight, cyl_safeAreaBottom)
         styleRenderer.itemsFrame(this, width, barHeight, tabBarHeight, cyl_safeAreaBottom, cyl_itemsFrame)
         val height = cyl_itemsFrame.height()
@@ -1215,7 +1218,7 @@ class CYLTabBar(context: Context) : ViewGroup(context) {
 
     override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) {
         val density = resources.displayMetrics.density
-        styleRenderer.itemsFrame(this, width, height, ((tabBarController?.tabBarHeight ?: CYLConstants.cyl_systemTabBarHeight(context)) * density).toInt(), cyl_safeAreaBottom, cyl_itemsFrame)
+        styleRenderer.itemsFrame(this, width, height, ((tabBarController?.tabBarHeight ?: CYLConstants.CYLDefaultTabBarHeight) * density).toInt(), cyl_safeAreaBottom, cyl_itemsFrame)
         if (slotWidths.size != slotCount()) slotWidths = computeSlotWidths(cyl_itemsFrame.width())
         val plusIndex = plusButtonIndex()
         var slot = 0
