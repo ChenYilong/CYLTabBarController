@@ -755,10 +755,9 @@ class _ExamplePageState extends State<CYLExamplePage> {
     );
   }
 
-  /// The Home tab's cover for this platform and appearance. 当前平台与外观下的首页封面。
-  String _coverAsset(BuildContext context) {
+  /// The Home tab's cover for this platform, `light` or `dark`. 当前平台的首页封面（浅色或深色）。
+  String _coverAsset(BuildContext context, String mode) {
     final platform = Theme.of(context).platform == TargetPlatform.iOS ? 'ios' : 'android';
-    final mode = MediaQuery.platformBrightnessOf(context) == Brightness.dark ? 'dark' : 'light';
     return 'assets/home_select_cover_${platform}_$mode.png';
   }
 
@@ -1012,7 +1011,10 @@ class _ExamplePageState extends State<CYLExamplePage> {
               )
             : null,
         tabCoverImages: _decorated && _coverShown
-            ? [CYLTabBarImage.asset(_coverAsset(context))]
+            ? [CYLTabBarImage.asset(_coverAsset(context, 'light'))]
+            : const [],
+        tabCoverDarkImages: _decorated && _coverShown
+            ? [CYLTabBarImage.asset(_coverAsset(context, 'dark'))]
             : const [],
         loggedIn: widget.loggedIn,
         onLoginStateChange: widget.onLoggedInChange,

@@ -630,7 +630,8 @@ function CYLMainTabBar({
         selectedIndex={plusPageSelected ? -1 : selectedIndex}
         badgeStyles={skinnedBadges}
         plusButtonBadge={decorated ? { value: '1', animation: 'bounce' } : undefined}
-        tabCoverImages={decorated && coverShown ? [HOME_COVERS[Platform.OS === 'ios' ? 'ios' : 'android'][dark ? 'dark' : 'light']] : []}
+        tabCoverImages={decorated && coverShown ? [HOME_COVERS[Platform.OS === 'ios' ? 'ios' : 'android'].light] : []}
+        tabCoverDarkImages={decorated && coverShown ? [HOME_COVERS[Platform.OS === 'ios' ? 'ios' : 'android'].dark] : []}
         onTabSelect={(index) => {
           setPlusPageSelected(index < 0);
           if (index < 0) return;

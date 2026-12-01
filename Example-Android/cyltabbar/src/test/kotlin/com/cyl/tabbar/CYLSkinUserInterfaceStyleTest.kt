@@ -126,6 +126,30 @@ class CYLSkinUserInterfaceStyleTest {
         assertBar(controller, true, "unstyled skin follows the system")
     }
 
+    @Test
+    fun aCoverDrawsItsDarkImageWhileTheBarIsDark() = withBar { controller, manager ->
+        val light = ColorDrawable(Color.YELLOW)
+        val dark = ColorDrawable(Color.BLUE)
+        val context = controller.activity
+        val paired = CYLTabBarCoverImageView(context, light, dark)
+        val single = CYLTabBarCoverImageView(context, light)
+        controller.tabBar.tabBarButtonArray[0].cyl_coverView = paired
+        controller.tabBar.tabBarButtonArray[1].cyl_coverView = single
+        idle()
+        assertSame("light system", light, paired.drawable)
+        manager.currentThemeIdentifier = "night"
+        idle()
+        assertSame("dark skin in a light system", dark, paired.drawable)
+        assertSame("no dark image", light, single.drawable)
+        manager.currentThemeIdentifier = "plain"
+        idle()
+        assertSame("unstyled skin", light, paired.drawable)
+        RuntimeEnvironment.setQualifiers("+night")
+        controller.tabBar.dispatchConfigurationChanged(context.resources.configuration)
+        idle()
+        assertSame("dark system", dark, paired.drawable)
+    }
+
     /** [EN] The style never feeds the choice of skin: a system change still switches it. [CN] 样式从不影响皮肤选择：系统变化时仍会切换皮肤。 */
     @Test
     fun aSystemChangeStillSwitchesTheSkin() = withBar(day = mapOf(CYLConstants.CYLTabBarUserInterfaceStyle to "dark"),

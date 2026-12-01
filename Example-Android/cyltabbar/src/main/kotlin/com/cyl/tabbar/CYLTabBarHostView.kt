@@ -258,7 +258,19 @@ open class CYLTabBarHostView @JvmOverloads constructor(context: Context, attrs: 
     var tabCoverImages: List<Any?> = emptyList()
         set(value) {
             field = value
-            loadTabCoverImages(value)
+            loadTabCoverImages()
+        }
+
+    /**
+     * [EN] The covers while the bar is dark ([CYLTabBarCoverImageView]), by the same index as [tabCoverImages] and with the same
+     *      kinds of values. No entry (null or a shorter list): the light image in both; an entry without a light one: no cover.
+     * [CN] TabBar 为深色时的封面（[CYLTabBarCoverImageView]），下标与 [tabCoverImages] 相同，取值类型相同。没有该项（null 或列表较短）：两种
+     *      外观都用浅色图；只有深色图没有浅色图：不显示封面。
+     */
+    var tabCoverDarkImages: List<Any?> = emptyList()
+        set(value) {
+            field = value
+            loadTabCoverImages()
         }
 
     /**
@@ -742,21 +754,25 @@ open class CYLTabBarHostView @JvmOverloads constructor(context: Context, attrs: 
      * [EN] [tabCoverImages] loaded (Drawable or null). [CN] 已加载的 [tabCoverImages]（Drawable 或 null）。
      */
     private var loadedTabCoverImages: List<Drawable?>? = null
+    private var loadedTabCoverDarkImages: List<Drawable?> = emptyList()
     private var coverGeneration = 0
 
-    private fun loadTabCoverImages(values: List<Any?>) {
+    private fun loadTabCoverImages() {
         val generation = ++coverGeneration
         val resolver = imageResolver
+        val light = tabCoverImages
+        val dark = tabCoverDarkImages
         imageLoader.execute {
-            val images = values.map { value ->
-                resolver?.invoke(value) ?: when (value) {
-                    is Drawable -> value
-                    is String -> if (value.contains("://")) urlImage(value) else CYLTabBarConfiguration.drawable(context, value)
-                    else -> null
-                }
+            fun load(value: Any?): Drawable? = resolver?.invoke(value) ?: when (value) {
+                is Drawable -> value
+                is String -> if (value.contains("://")) urlImage(value) else CYLTabBarConfiguration.drawable(context, value)
+                else -> null
             }
+            val images = light.map(::load)
+            val darkImages = dark.map(::load)
             mainHandler.post {
                 if (generation != coverGeneration) return@post
+                loadedTabCoverDarkImages = darkImages
                 loadedTabCoverImages = images
                 applyTabCoverImages()
             }
@@ -775,10 +791,8 @@ open class CYLTabBarHostView @JvmOverloads constructor(context: Context, attrs: 
             tabBarController.tabBarItems.forEachIndexed { index, item ->
                 val button = item.cyl_visiableTabButton ?: return@forEachIndexed
                 button.cyl_coverView = images.getOrNull(index)?.let { image ->
-                    android.widget.ImageView(context).apply {
-                        setImageDrawable(image.constantState?.newDrawable()?.mutate() ?: image)
-                        importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
-                    }
+                    fun own(drawable: Drawable) = drawable.constantState?.newDrawable()?.mutate() ?: drawable
+                    CYLTabBarCoverImageView(context, own(image), loadedTabCoverDarkImages.getOrNull(index)?.let(::own))
                 }
             }
         }
