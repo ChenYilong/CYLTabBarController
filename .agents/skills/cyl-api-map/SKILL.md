@@ -133,6 +133,7 @@ Read the document for the feature before using its API. The public API is in the
 | Badge on an item: own `CAAnimation` (`cyl_setCustomBadgeAnimation:`), resetting style keys (`cyl_resetBadgeAttributes:`), right-to-left mirroring (`mirrorsBadgeInRightToLeft`); with no icon the badge anchors on the title (`CYLAnimatedItemView`, not a UIKit tab button), and a badge set before the icon still shows | [Animated-Item-Badge](../../../docs/Animated-Item-Badge.md) |
 | Merge to `master`: readiness score, hard gates, rubric, CYLBadge re-pin rows, steps and owner questions | [Merge-To-Master](../../../docs/Merge-To-Master.md) |
 | Repository size and what a Swift Package Manager user downloads (issue 826): measured and simulated sizes, why SwiftPM clones everything, shallow clone status, ways to slim (none applied) | [Swift-Package-Slimming](../../../docs/Swift-Package-Slimming.md) |
+| Depending on one animation engine only with Swift Package Manager: why SwiftPM downloads every declared package, products vs traits (measured), which engine libraries have a manifest, proposed manifest changes (plan, not applied) | [Swift-Package-On-Demand-Engines](../../../docs/Swift-Package-On-Demand-Engines.md) |
 | Agent skills in this repository | [Agent-Skills](../../../docs/Agent-Skills.md) |
 | Tasks that changed the agent rules (reply greeting, file access scope) | [Agent-Rules-Tasks](../../../docs/Agent-Rules-Tasks.md) |
 | Documentation folder rules | [instructions](../../../docs/instructions.md) |

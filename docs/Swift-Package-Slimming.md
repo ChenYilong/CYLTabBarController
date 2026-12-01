@@ -85,7 +85,7 @@ Reference points:
 | 2 | Measured the references, the checked out files and `docs/assets` | The tables above. The branch head in this clone was `eda4275a`. |
 | 3 | Calculated the size of three sets of objects without rewriting anything | The simulated sizes, and the `master` only size. |
 | 4 | Read how SwiftPM downloads a package | See the first question below. |
-| 5 | Checked whether shallow clone can be turned on | No released switch was found. See the second question below. |
+| 5 | Checked whether shallow clone can be turned on | No released switch was found. See the second question below. For depending on one animation engine only, see [Swift package: on-demand engines](Swift-Package-On-Demand-Engines.md). |
 | 6 | Checked which pull requests are open, and read GitHub's documentation about pull request references | See "Ways to make the repository smaller". |
 | 7 | Recorded the requests and the results in [Merge-To-Master.md](Merge-To-Master.md) | Done. |
 
