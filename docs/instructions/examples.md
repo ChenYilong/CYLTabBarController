@@ -21,6 +21,11 @@ by tag and kept under 200 lines: see [instructions.md](instructions.md)).
   while the app runs; this needs no new library API (it needed a bug fix in the library's pairing, 2026-12-01). Check a
   cover with screenshots of the running demo after a system appearance switch: unit tests with drawn images passed while
   the demo showed the wrong cover. `home_select_cover` keeps the light image.
+  Which files each other example reads: Flutter and React Native, the four `home_select_cover_<ios|android>_<light|dark>`
+  files; HarmonyOS, `home_select_cover.png` under `base/media` and `dark/media`; the Mini Program,
+  `home_select_cover.png` and `home_select_cover_dark.png`, written by `cyl_sync_shared.js` from the iOS image sets; the
+  native Android example, copies of the iOS image sets `home_select_cover` and `home_select_cover_dark` (a test compares
+  them). Renaming the iOS sets or files breaks the last two.
   This project's dark app icon is the owner's GitHub
   avatar (`github.com/ChenYilong.png`, avatar user 2911921, 460 × 460, downloaded 2026-12-01 at the owner's request),
   cut to the same circle as the light

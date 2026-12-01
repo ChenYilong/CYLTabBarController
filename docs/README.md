@@ -247,6 +247,7 @@ docs/
 │   ├── android-gif-decoder-frame-clock.png
 │   ├── android-gif-image-rest-then-play.png
 │   ├── android-gif-tint-option.png
+│   ├── android-home-cover-light-dark.png
 │   ├── android-liquid-glass-surface-000.png
 │   ├── android-liquid-glass-surface-040.png
 │   ├── android-liquid-glass-surface-100.png

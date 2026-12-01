@@ -201,11 +201,31 @@ open class CYLTabBarController(val activity: FragmentActivity) {
         activity.lifecycle.addObserver(androidx.lifecycle.LifecycleEventObserver { _, event ->
             when (event) {
                 androidx.lifecycle.Lifecycle.Event.ON_PAUSE -> cyl_restoreTabBarHiddenByScroll()
-                androidx.lifecycle.Lifecycle.Event.ON_DESTROY -> cylLifecycleCallbacks.runDealloc()
+                androidx.lifecycle.Lifecycle.Event.ON_DESTROY -> {
+                    // [EN] The theme managers outlive the activity: a listener left behind keeps it alive and rebuilds its tabs at every skin change. [CN] 主题管理器的生命周期长于 Activity：残留的监听器会使其无法回收，并在每次换肤时重建它的 Tab。
+                    CYLThemeManager.defaultManager.removeListener(themeListener)
+                    cyl_themeManager.removeListener(themeListener)
+                    liveFragmentTags.remove(fragmentTag)
+                    cylLifecycleCallbacks.runDealloc()
+                }
                 else -> Unit
             }
         })
+        liveFragmentTags.add(fragmentTag)
         registerActive(this)
+    }
+
+    /**
+     * [EN] A recreated activity (a light / dark switch without `configChanges`) restores the pages of the destroyed controller; this controller
+     *      adds its own, so the restored ones are removed, or every recreation would stack one more set. A living controller's pages are kept.
+     * [CN] 重建的 Activity（切换深浅色且未声明 `configChanges`）会恢复已销毁控制器的页面；本控制器会添加自己的页面，因此移除恢复的页面，否则每次重建都会
+     *      多叠一套。仍存活的控制器的页面保持不变。
+     */
+    private fun cyl_removeRestoredPages(transaction: androidx.fragment.app.FragmentTransaction) {
+        for (page in fragmentManager.fragments) {
+            val owner = restoredPageTag.matchEntire(page.tag ?: continue)?.groupValues?.get(1) ?: continue
+            if (owner !in liveFragmentTags && page !in viewControllers) transaction.remove(page)
+        }
     }
 
     /**
@@ -248,6 +268,7 @@ open class CYLTabBarController(val activity: FragmentActivity) {
             return
         }
         val transaction = fragmentManager.beginTransaction()
+        cyl_removeRestoredPages(transaction)
         viewControllers.forEachIndexed { index, page ->
             if (!page.isAdded) transaction.add(pagesContainer.id, page, "$fragmentTag-$index")
             // [EN] A tab unloaded by a memory warning creates its view again when selected (#426). [CN] 被内存警告卸载的 Tab 在选中时重新创建视图（#426）。
@@ -1719,6 +1740,15 @@ open class CYLTabBarController(val activity: FragmentActivity) {
     var cyl_themeManager: CYLThemeManager = CYLThemeManager.defaultManager
         set(value) { field.removeListener(themeListener); field = value; value.addListener(themeListener); cyl_applyTabBarTheme(value.currentTheme) }
     private var originalAttributes: List<Map<String, Any?>>? = null
+    /** [EN] Undoes what the current skin wrote to the bar. [CN] 撤销当前皮肤写入 TabBar 的值。 */
+    private val themeRestores = ArrayList<() -> Unit>()
+
+    /** [EN] Writes a skin's value and remembers the replaced one; the restore leaves a value the app changed since. [CN] 写入皮肤的值并记住被替换的值；若 App 之后改过该值，恢复时保持不变。 */
+    private fun <T> setByTheme(value: T, get: () -> T, set: (T) -> Unit) {
+        val replaced = get()
+        set(value)
+        themeRestores += { if (get() == value) set(replaced) }
+    }
     private val themeListener = CYLThemeManager.Listener { manager, _, theme ->
         // [EN] The default manager drives the tab bar; another manager only with a tab bar theme, or null (restore). [CN] 默认管理器决定 TabBar；其他管理器仅在主题为 TabBar 主题或为 null（恢复）时生效。
         if (manager.name == CYLThemeManager.CYLThemeManagerNameDefault || theme is CYLTabBarTheme || theme == null) cyl_applyTabBarTheme(theme)
@@ -1742,6 +1772,9 @@ open class CYLTabBarController(val activity: FragmentActivity) {
         if (originalAttributes == null) originalAttributes = tabBarItemsAttributes
         val previous = tabBarItemsAttributes
         val tabBarTheme = theme as? CYLTabBarTheme
+        // [EN] A new skin starts from what was there before the previous one: what it does not set must not keep the old skin's value. [CN] 新皮肤从上一套皮肤之前的状态开始：它未设置的值不能保留旧皮肤的值。
+        themeRestores.forEach { it() }
+        themeRestores.clear()
         if (tabBarTheme == null) {
             originalAttributes?.let { setViewControllers(viewControllers, it) }
             cyl_postThemeDidApply(previous, null)
@@ -1753,22 +1786,23 @@ open class CYLTabBarController(val activity: FragmentActivity) {
         }
         tabBarTheme.cyl_plusButtonAttributesForTabBarController(this)?.let { updatePlusButtonWithAttributes(it) }
         tabBarTheme.cyl_tabBarAppearanceForTabBarController(this)?.let { appearance ->
-            appearance.backgroundColor?.let { cyl_tabBarBackgroundColor = it }
-            appearance.shadowColor?.let { cyl_tabBarShadowColor = it }
-            appearance.titleColor?.let { cyl_tabBarItemTitleColor = it }
-            appearance.selectedTitleColor?.let { cyl_tabBarItemSelectedTitleColor = it }
-            appearance.iconColor?.let { cyl_tabBarItemImageColor = it }
-            appearance.selectedIconColor?.let { cyl_tabBarItemSelectedImageColor = it }
+            appearance.backgroundColor?.let { setByTheme(it, { cyl_tabBarBackgroundColor }) { value -> cyl_tabBarBackgroundColor = value } }
+            appearance.shadowColor?.let { setByTheme(it, { cyl_tabBarShadowColor }) { value -> cyl_tabBarShadowColor = value } }
+            appearance.titleColor?.let { setByTheme(it, { cyl_tabBarItemTitleColor }) { value -> cyl_tabBarItemTitleColor = value } }
+            appearance.selectedTitleColor?.let { setByTheme(it, { cyl_tabBarItemSelectedTitleColor }) { value -> cyl_tabBarItemSelectedTitleColor = value } }
+            appearance.iconColor?.let { setByTheme(it, { cyl_tabBarItemImageColor }) { value -> cyl_tabBarItemImageColor = value } }
+            appearance.selectedIconColor?.let { setByTheme(it, { cyl_tabBarItemSelectedImageColor }) { value -> cyl_tabBarItemSelectedImageColor = value } }
             // [EN] The bar's images and item layout go to the bar's appearance, which the classic and FlatDesign styles draw. [CN] TabBar 的图片与 Item 布局写入 TabBar 的外观，由经典与扁平样式绘制。
             if (appearance.backgroundImage != null || appearance.shadowImage != null || appearance.stackedItemPositioningCentered) {
                 val current = tabBar.standardAppearance ?: CYLTabBarAppearance()
-                tabBar.standardAppearance = current.copy(
+                val themed = current.copy(
                     backgroundImage = appearance.backgroundImage ?: current.backgroundImage,
                     shadowImage = appearance.shadowImage ?: current.shadowImage,
                     stackedItemPositioningCentered = appearance.stackedItemPositioningCentered || current.stackedItemPositioningCentered,
                     stackedItemWidth = if (appearance.stackedItemPositioningCentered) appearance.stackedItemWidth else current.stackedItemWidth,
                     stackedItemSpacing = if (appearance.stackedItemPositioningCentered) appearance.stackedItemSpacing else current.stackedItemSpacing,
                 )
+                setByTheme(themed, { tabBar.standardAppearance }) { value -> tabBar.standardAppearance = value }
             }
         }
         tabBarTheme.cyl_customizeTabBarController(this)
@@ -1839,6 +1873,9 @@ open class CYLTabBarController(val activity: FragmentActivity) {
 
     companion object {
         private const val TAG = "CYLTabBarController"
+        /** [EN] The fragment tags of the controllers not destroyed yet, and the form of a page's tag. [CN] 尚未销毁的控制器的 Fragment 标签，以及页面标签的格式。 */
+        private val liveFragmentTags = java.util.Collections.synchronizedSet(HashSet<String>())
+        private val restoredPageTag = Regex("""(CYLTabBarController--?[0-9]+)-([0-9]+|plus|more)""")
         private val active = WeakHashMap<CYLTabBarController, Long>()
         private var created = 0L
 
