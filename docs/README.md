@@ -662,6 +662,7 @@ docs/
 │   ├── rive-flutter-rn-basic-examples-ios.png
 │   ├── rive-liquid-glass.png
 │   ├── rive-tab-taps-and-menu-button-android.png
+│   ├── rn-ios-tab-cover-dark-27.2.png
 │   ├── screenshot-guidelines-reference-example.png
 │   ├── svga-example-rive-bell.png
 │   ├── svga-example-rive-last-frame.png
