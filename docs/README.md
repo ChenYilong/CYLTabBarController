@@ -326,6 +326,7 @@ docs/
 │   ├── cyltableviewplaceholder-refresh-icons-2e748b7-ios.png
 │   ├── cyltableviewplaceholder-refresh-icons-40ec453-ios.png
 │   ├── cyltableviewplaceholder-refresh-icons-ios.png
+│   ├── dark-skin-in-light-cover.png
 │   ├── demo-second-tap-refresh-ios.png
 │   ├── demo-test-list-objc-classic.png
 │   ├── docs-navigation-index.png
