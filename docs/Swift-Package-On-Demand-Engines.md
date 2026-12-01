@@ -13,9 +13,9 @@
 This document is in English only, as requested. It answers one question: with Swift Package Manager (SwiftPM), can an app depend on one
 animation engine (Lottie, Rive, PAG, SVGA, GIF) instead of importing all of them, the way CocoaPods subspecs allow?
 
-**Status on 2026-12-02: a plan only.** `Package.swift` is not changed. Everything under "Measured" was run on this Mac (Xcode 27.2, Swift
-6.4.2) with a throwaway package, a local path dependency and a `Package.swift` consumer. Nothing was run from an Xcode project's package
-screen, and no remote URL consumer was run for the traits tests.
+**Status on 2026-12-02: the `Lottie` trait is applied** (commit `ef3fd7d0`); the other engines are not (see the rubric in [Swift package slimming](Swift-Package-Slimming.md)). Everything below was run on this Mac (Xcode 27.2, Swift 6.4.2) with throwaway packages, local path dependencies and `Package.swift` consumers. Nothing was run from an Xcode project's package screen, and no remote URL consumer was run for the traits tests.
+
+**Correction (2026-12-02, later):** the first trait tests of this document were contaminated by a `Package.resolved` file left in the consumer folder, which made SwiftPM fetch packages that the traits had switched off. The tables below are from the clean rerun (a new clone folder and no `Package.resolved` for every case).
 
 ## 目录 / Contents
 
@@ -66,30 +66,30 @@ CocoaPods subspecs. It would not change what is downloaded.
 
 SwiftPM 6.1 added package traits. A package declares traits, a dependency can be tied to a trait, and the consumer chooses the traits.
 
-Measured with a throwaway library with two traits (`Lottie`, `Rive`), each tied to a package dependency (lottie-spm, rive-ios):
+Measured with a throwaway library with the traits `Lottie`, `Rive` and `Minimal` (a trait that does nothing), `Lottie` and `Rive` each tied to a
+package dependency (lottie-spm, rive-ios). A new clone folder and no `Package.resolved` for every case:
 
-| Consumer asks for | Downloaded | Result |
-|:---|:---|:---|
-| no trait (the library has no default trait) | nothing | builds |
-| `traits: [.trait(name: "Lottie")]` | lottie-spm only | builds |
-| `traits: [.trait(name: "Rive")]` | rive-ios only | builds |
-| both | both | builds |
+| Library | Consumer asks for | Downloaded | Lottie linked | Builds |
+|:---|:---|:---|:---|:---|
+| no default trait | nothing | nothing | no | yes |
+| no default trait | `Lottie` | lottie-spm only | yes | yes |
+| no default trait | `Rive` | rive-ios only | no | yes |
+| default trait `Lottie` | nothing | lottie-spm only | yes | yes |
+| default trait `Lottie` | `traits: []` | **nothing** | no | yes |
+| default trait `Lottie` | `Minimal` | nothing | no | yes |
+| default trait `Lottie` | `Rive` | rive-ios only (naming a trait replaces the default) | no | yes |
+| default trait `Lottie`, consumer manifest at tools version 5.9 | nothing | lottie-spm only | yes | yes |
 
-Then a default trait `Lottie` was added to the library:
-
-| Consumer asks for | Downloaded |
-|:---|:---|
-| no `traits:` argument | lottie-spm, and linked |
-| `traits: []` | lottie-spm was downloaded but **not** linked (no Lottie XCFramework was processed), so the default trait was off and the package was still fetched |
-| `traits: [.trait(name: "Rive")]` | rive-ios only (naming a trait replaced the default) |
-| both traits | both |
+Also confirmed in the same runs: `.when(traits:)` works on a target dependency, on `swiftSettings` (`.define`) and on `cSettings`
+(`.define(..., to: "1")`), and `SWIFT_PACKAGE` is defined in both.
 
 Consequences:
 
-1. With a default trait declared, `traits: []` turns the code off but SwiftPM still downloads that package. So a trait that should save the download must **not** be a default trait.
-2. With no default trait, the consumer that names nothing gets no engine package. The code must compile and fall back to static images
-   then, as the CocoaPods core does.
-3. Consumer syntax: `.package(url: "https://github.com/ChenYilong/CYLTabBarController.git", branch: "master", traits: [.trait(name: "Rive")])`.
+1. **A default trait can be switched off:** `traits: []` drops its code and its package download. So an engine may be on by default (nothing
+   changes for existing users) and still be optional. An earlier version of this document said the opposite; that came from the contaminated runs.
+2. A consumer at tools version 5.9 and an Xcode project that names no traits get the default traits.
+3. Syntax: `.package(url: "https://github.com/ChenYilong/CYLTabBarController.git", branch: "master", traits: [])` for no engine, or
+   `traits: [.trait(name: "Rive")]` for Rive only.
 
 ### Which engines can get a trait
 
@@ -117,8 +117,7 @@ Consequences:
 
 SwiftPM clones with `git clone --mirror` and has no shallow switch (details and sources in [Swift package slimming](Swift-Package-Slimming.md)).
 
-The one real option is a **thin distribution repository** that holds only a `Package.swift` with `binaryTarget`s pointing to XCFramework zip files.
-No release has such files yet: the first release with an XCFramework (for Carthage) is the one after 1.100.0, and that framework holds only the core, badges, FlatDesign and the resource bundle, no engines. So this needs new release jobs that build one XCFramework per product or engine. A consumer then clones a few kilobytes and downloads only the zip files of the products it uses.
+The one real option is a **thin repository**. The plan is a source mirror, `ChenYilong/CYLTabBarController-SPM`, that holds only `Package.swift`, `CYLTabBarController/` and `LICENSE`, synced from this repository: traits and the compile-time engine switches keep working unchanged. Binary targets are not used for the core: the Carthage XCFramework (the first release with one is the one after 1.100.0) has no engines, and engine availability is fixed at compile time (`CYL_LOTTIE_AVAILABLE` comes from `__has_include`), so a prebuilt core could never see an engine added later. A consumer then clones a few kilobytes and downloads only the zip files of the products it uses.
 Creating a new repository is outward, so it is the owner's decision. Nothing was created.
 
 ## Open risks

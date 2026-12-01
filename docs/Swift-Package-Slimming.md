@@ -31,6 +31,7 @@ No file was removed, no history was rewritten, and nothing was force-pushed.
 | [Questions](#questions) | [Questions](#questions) |
 | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Why does the project that uses the package download everything?](#why-does-the-project-that-uses-the-package-download-everything) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Why does the project that uses the package download everything?](#why-does-the-project-that-uses-the-package-download-everything) |
 | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Can SwiftPM's shallow clone be turned on?](#can-swiftpms-shallow-clone-be-turned-on) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Can SwiftPM's shallow clone be turned on?](#can-swiftpms-shallow-clone-be-turned-on) |
+| [Scoring rubric: SwiftPM on par with CocoaPods (set 2026-12-02)](#scoring-rubric-swiftpm-on-par-with-cocoapods-set-2026-12-02) | [Scoring rubric: SwiftPM on par with CocoaPods (set 2026-12-02)](#scoring-rubric-swiftpm-on-par-with-cocoapods-set-2026-12-02) |
 | [Ways to make the repository smaller](#ways-to-make-the-repository-smaller) | [Ways to make the repository smaller](#ways-to-make-the-repository-smaller) |
 | [Owner's choice and results on 2026-12-02](#owners-choice-and-results-on-2026-12-02) | [Owner's choice and results on 2026-12-02](#owners-choice-and-results-on-2026-12-02) |
 | [Result after the force push (2026-12-02)](#result-after-the-force-push-2026-12-02) | [Result after the force push (2026-12-02)](#result-after-the-force-push-2026-12-02) |
@@ -121,6 +122,69 @@ Release notes and Xcode documentation were not checked.
 **What a user of the library can do today (not tested here):** run `git clone --depth 1 --branch <release tag> <repository URL>` and add that
 folder to the project as a local package. Updating to a new release is then manual. This does not work well when the library is a dependency
 of another package.
+
+## Scoring rubric: SwiftPM on par with CocoaPods (set 2026-12-02)
+
+Goal (from the owner, 2026-12-02): make SwiftPM match the CocoaPods integration, with on-demand download. An animation engine (Lottie, PAG,
+Rive, SVGA, GIF) that is not chosen is neither downloaded nor linked, and the library runs without it. What SwiftPM imports is as small as
+possible, so that the problem of [issue 826](https://github.com/ChenYilong/CYLTabBarController/issues/826) does not come back.
+The reporter's scenario (from the issue): a project that depends on this package through SwiftPM clones the whole 685 MB repository every
+time; the demo resources should not be part of what a dependent downloads.
+
+**Measurement rules (fixed now, not changed after seeing results):**
+
+- **Cold cache.** A new `-clonedSourcePackagesDirPath`, a new `-packageCachePath` (flag to be checked in `xcodebuild -help`) and no
+  `Package.resolved`. The shared SwiftPM cache is not cleared, because other sessions use it.
+- **Sizes are reported separately:** `du -sk` of `repositories/`, `artifacts/`, `checkouts/` and the cache folder.
+- **The final numbers come from a consumer of a remote URL.**
+- **Evidence:** a row scores only when its command and its output are in the documents.
+
+| # | Criterion | Points | Pass condition |
+|:--|:--|--:|:--|
+| 1 | **Engines** (Lottie, Rive, PAG, SVGA, GIF; 8 points each) | 40 | |
+| 1a | Off: the engine is neither downloaded nor linked | 2 | per engine |
+| 1b | On: only that engine's package or artifact is added | 2 | per engine |
+| 1c | On: the engine animates at runtime | 3 | a simulator test finds the engine's view class |
+| 1d | Works for the `CYLAnimatedItem` product too | 1 | parity with `CYLAnimatedItem/<Engine>` in CocoaPods |
+| 2 | **Runs with no engine** | 10 | |
+| 2a | A `traits: []` consumer builds every product | 3 | |
+| 2b | A configuration with keys for all five engines shows static images | 5 | simulator test, no crash |
+| 2c | The runtime engine table and `CYL_ANIMATION_ENGINE_AVAILABLE` match the enabled traits | 2 | |
+| 3 | **Download size** | 25 | |
+| 3a | This library, cold, for "tab bar, no engine" | 12 | at most 10 MB scores 12; at most 50 MB scores 6 |
+| 3b | The CYLDeallocBlockExecutor share | 5 | at most 10 MB |
+| 3c | Unused engines leave no repository and no binary artifact on disk | 5 | |
+| 3d | Documented side by side with CocoaPods for the same configuration | 3 | |
+| 4 | **Integration paths** | 15 | |
+| 4a | An Xcode project app gets the default traits | 3 | |
+| 4b | An Xcode project app can opt out | 3 | traits set in the project, or a proven local wrapper package |
+| 4c | A remote URL consumer, cold cache | 3 | |
+| 4d | An Objective-C app builds in Xcode | 3 | a real project, not the clang check |
+| 4e | One URL and one CYLDeallocBlockExecutor revision across CYLTableViewPlaceHolder, CYLSearchViewController and apps | 3 | a 5.9-manifest consumer also resolves |
+| 5 | **No regression, CI, documents** | 10 | |
+| 5a | CocoaPods Core and each engine subspec still build and link their player | 4 | |
+| 5b | `ci-spm-products.sh` covers every trait cell and asserts the size limits | 3 | the final heads of pull requests 824, 813 and 825 are green |
+| 5c | Documents in English, each number with its conditions, measured and untested results apart, wrong claims corrected | 3 | |
+
+**Accepted differences** (no deduction when documented): Lottie 2 (lottie-ios 2.5.3, Objective-C) is served by the Lottie 4 trait;
+PAGEnterprise if no binary of libpag-enterprise can be reached.
+
+**Decisions (made by the advisor on 2026-12-02; the owner can overrule them):**
+
+- The "thin repository" is a **source mirror**, not binary targets: engine availability is fixed at compile time and the Carthage XCFramework has
+  no engines. Binary targets are a second phase, only if measurements justify them.
+- The main repository keeps `Lottie` as a default trait so that existing SwiftPM users keep their animations.
+- No history rewrite of this repository or of CYLDeallocBlockExecutor, and no tags in either.
+
+**Score on 2026-12-02 (after the Lottie trait, before the mirror and the other engines): 21 / 100.**
+
+| Row | Points | Evidence and what is missing |
+|:--|--:|:--|
+| 1 | 6 | Lottie: 1a and 1b only (`traits: []` downloads and links nothing, default links it; runtime not tested; the `CYLAnimatedItem` product has no animators). GIF: 1b only (always on). Rive, PAG, SVGA: 0. |
+| 2 | 5 | 2a yes (`scripts/ci-spm-products.sh`, 6 builds). 2b and 2c not tested. |
+| 3 | 3 | The mirror clone of this repository is 267 MB; 3d partly documented. |
+| 4 | 4 | 4a yes: both Xcode-project demos process the Lottie XCFramework with default traits. 4c ran before the trait change. 4d clang only. 4b and 4e not done. |
+| 5 | 3 | 5a: the CocoaPods `Example-Swift` build succeeds and `nm` finds `CYLLottieSwiftTabBarItemAnimationPlayer` in the app (other subspecs not run). 5c partly. 5b not yet. |
 
 ## Ways to make the repository smaller
 
