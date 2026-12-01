@@ -33,6 +33,7 @@ No file was removed, no history was rewritten, and nothing was force-pushed.
 | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Can SwiftPM's shallow clone be turned on?](#can-swiftpms-shallow-clone-be-turned-on) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Can SwiftPM's shallow clone be turned on?](#can-swiftpms-shallow-clone-be-turned-on) |
 | [Ways to make the repository smaller](#ways-to-make-the-repository-smaller) | [Ways to make the repository smaller](#ways-to-make-the-repository-smaller) |
 | [Owner's choice and results on 2026-12-02](#owners-choice-and-results-on-2026-12-02) | [Owner's choice and results on 2026-12-02](#owners-choice-and-results-on-2026-12-02) |
+| [Result after the force push (2026-12-02)](#result-after-the-force-push-2026-12-02) | [Result after the force push (2026-12-02)](#result-after-the-force-push-2026-12-02) |
 
 <!-- navigation:end -->
 
@@ -187,4 +188,21 @@ Old and new IDs of commits that other projects pin (they hold while `master` and
 The image repository holds every stripped image that is at the head of this pull request, 632 of the 978 versions. The other 346 versions
 (about 173 MB) exist only in old commits. A bundle of the whole history from before the rewrite was made and verified on the maintainer's
 computer, in a temporary folder.
+
+## Result after the force push (2026-12-02)
+
+The owner chose the direct force push, without temporary tags. It ran once: 62 references (31 branches, 31 tags) in one atomic push, each
+with a check of its old value, from the filtered copy of the dry run. `master`, the 192 release tags and every other reference were not
+touched.
+
+| Measure | Before | After (measured) |
+|:---|---:|---:|
+| `git clone --mirror`, pack of a fresh clone | 703 MB | **291 MB** (278.6 MiB), 59% less |
+| Files of a release tag made from `master` after pull request 824 is merged | 499 MB | About 90 MB (`docs/assets` is 16.7 MB on the three pull request branches) |
+
+Checks after the push: the 62 references equal the dry run and the other 194 equal their old values; a fresh plain clone has each new ID
+of the pinned commits and none of the old ones; the three open pull request branches have the same files as before. The old IDs are no
+longer fetchable, including `d36c7080`: it was kept only by references of closed pull requests, which a plain clone (CocoaPods) does not
+fetch. Projects that pin an old ID repin to the new one in the table above. The image repository keeps the images of the three branch
+heads. A bundle of the full history from before the push is on the maintainer's computer in a temporary folder.
 
