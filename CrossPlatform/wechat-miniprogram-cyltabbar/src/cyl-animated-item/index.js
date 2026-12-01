@@ -19,6 +19,7 @@ const {
   cylAnimatedItemAdaptedColor, cylAnimatedItemBackground, cylAnimatedItemDrawsLiquidGlass, cylAnimatedItemIsAnimationEngineAvailable, cylAnimatedItemIsDark, cylAnimatedItemTintColor, cylAnimatedItemMissingReason, cylAnimatedItemModel, cylAnimatedItemPackage, cylAnimatedItemRenderingMode, cylAnimatedItemResource, cylAnimatedItemRestingProgress,
 } = require('./cyl_animated_item_model')
 const { cylGIFImageInfo } = require('./cyl_gif_image')
+const { cylEngineMethod } = require('./cyl_engine_methods')
 const { cylGIFColorKind } = require('./cyl_one_color_detector')
 // [EN] The one-color detection of a GIF animation, cached per URL. [CN] GIF 动画的单色检测结果，按 URL 缓存。
 const cylGIFColorKindCache = {}
@@ -851,8 +852,9 @@ Component({
       }
       this.cylPendingPlay = false
       const engine = this.selectComponent(CYL_ENGINE_ID)
-      if (engine && typeof engine.cylPlayFromStart === 'function') {
-        engine.cylPlayFromStart()
+      const playFromStart = cylEngineMethod(engine, 'cylPlayFromStart')
+      if (playFromStart) {
+        playFromStart()
         cylAnimationDidStart(this, { type: m.animationType, loop: !!this.data.loop })
       }
     },
@@ -898,7 +900,8 @@ Component({
       if (this.data.gifImagePlaying) this.cylRestGIFImage()
       if (!this.data.m.usesEngine || !this.data.animationLoaded) return
       const engine = this.selectComponent(CYL_ENGINE_ID)
-      if (engine && typeof engine.cylPause === 'function') engine.cylPause()
+      const pause = cylEngineMethod(engine, 'cylPause')
+      if (pause) pause()
     },
 
     /**
@@ -926,17 +929,18 @@ Component({
       if (!this.data.m.usesEngine || !this.data.animationLoaded) return
       const engine = this.selectComponent(CYL_ENGINE_ID)
       if (!engine) return
-      if (typeof engine.cylSetProgress === 'function') {
-        engine.cylSetProgress(progress)
-      } else if (typeof engine.cylGoToAndStop === 'function' && typeof engine.cylLottieAnimation === 'function') {
-        const player = engine.cylLottieAnimation()
-        const last = Math.max(0, (player?.totalFrames || 1) - 1)
-        engine.cylGoToAndStop(Math.round(last * progress), true)
-      } else if (typeof engine.cylRest === 'function') {
-        engine.cylRest()
-      } else if (typeof engine.cylStop === 'function') {
+      const setProgress = cylEngineMethod(engine, 'cylSetProgress')
+      const goToAndStop = cylEngineMethod(engine, 'cylGoToAndStop')
+      const lottie = cylEngineMethod(engine, 'cylLottieAnimation')
+      const rest = cylEngineMethod(engine, 'cylRest') || cylEngineMethod(engine, 'cylStop')
+      if (setProgress) {
+        setProgress(progress)
+      } else if (goToAndStop && lottie) {
+        const last = Math.max(0, (lottie()?.totalFrames || 1) - 1)
+        goToAndStop(Math.round(last * progress), true)
+      } else if (rest) {
         // [EN] Rive: stopping resets its input, which is its resting state. [CN] Rive：停止会重置其输入，即静止状态。
-        engine.cylStop()
+        rest()
       }
     },
 
@@ -1121,18 +1125,23 @@ Component({
         this.cylPlayGIFImage()
         return
       }
-      const view = this.cylAnimationView()
-      if (view && typeof view.cylPlayFromStart === 'function') {
-        view.cylPlayFromStart(offset)
+      // [EN] The engine is not ready (the first visit of a tab page): remember the play, and `cylOnAnimationReady` plays from the
+      //      first frame. The offset is dropped: those frames were never seen, and the ready handler would otherwise rest over the play.
+      // [CN] 引擎尚未就绪（首次访问 Tab 页面）：记下这次播放，由 `cylOnAnimationReady` 从首帧播放。丢弃偏移量：那些帧从未显示过，
+      //      否则就绪处理还会用静止帧盖掉这次播放。
+      if (this.data.m.usesEngine && !this.data.animationLoaded) {
+        this.cylPendingPlay = true
+        return
       }
+      const view = this.cylAnimationView()
+      const playFromStart = cylEngineMethod(view, 'cylPlayFromStart')
+      if (playFromStart) playFromStart(offset)
     },
 
     /** [EN] Stops the animation on its resting frame. [CN] 停止动画并显示静止帧。 */
     cylStop() {
-      const view = this.cylAnimationView()
-      if (view && typeof view.cylStop === 'function') {
-        view.cylStop()
-      }
+      const stop = cylEngineMethod(this.cylAnimationView(), 'cylStop')
+      if (stop) stop()
     },
 
     cylOnTap() {

@@ -8,6 +8,7 @@
  *      （`LifecycleCenter`：页面通过 `controller.onPageScroll`）滚动时暂停所有正在播放的条目，滚动结束后恢复。
  */
 const { AnimationEvents, LifecycleCenter } = require('../cyl-utils/index')
+const { cylEngineMethod } = require('./cyl_engine_methods')
 
 const cylPlayingItems = new Set()
 let cylStopScrollObserver = null
@@ -41,7 +42,8 @@ function cylPauseAnimation(item) {
   if (!cylPlayingItems.has(item) || item.cylPausedByUser) return false
   item.cylPausedByUser = true
   const engine = item.selectComponent ? item.selectComponent('#cyl-animated-item-engine') : null
-  if (engine && typeof engine.cylPause === 'function') engine.cylPause()
+  const pause = cylEngineMethod(engine, 'cylPause')
+  if (pause) pause()
   cylPostAnimationEvent(item, AnimationEvents.didPause)
   return true
 }
@@ -50,7 +52,8 @@ function cylResumeAnimation(item) {
   if (!item.cylPausedByUser) return false
   item.cylPausedByUser = false
   const engine = item.selectComponent ? item.selectComponent('#cyl-animated-item-engine') : null
-  if (engine && typeof engine.cylPlay === 'function') engine.cylPlay()
+  const play = cylEngineMethod(engine, 'cylPlay')
+  if (play) play()
   cylPostAnimationEvent(item, AnimationEvents.didResume)
   return true
 }

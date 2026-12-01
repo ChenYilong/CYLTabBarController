@@ -24,7 +24,12 @@ function cylBar(configuration, properties) {
   const bar = {
     data, events, cylBadges: {}, cylCovers: {}, cylBadgeAttributes: {},
     setData(patch, callback) {
-      Object.assign(this.data, patch)
+      // [EN] As in the mini program, `cylSlots[1]` writes that element. [CN] 与小程序相同，`cylSlots[1]` 写入该元素。
+      Object.entries(patch).forEach(([key, value]) => {
+        const slot = /^cylSlots\[(\d+)\]$/.exec(key)
+        if (slot) this.data.cylSlots = this.data.cylSlots.map((old, i) => (i === Number(slot[1]) ? value : old))
+        else this.data[key] = value
+      })
       if (observed.some((key) => key in patch)) this.cylRender()
       if (callback) callback()
     },
