@@ -444,6 +444,94 @@ static UIImage *CYLTestImage(CGFloat side, UIColor *color) {
     XCTAssertTrue([[manager themeForIdentifier:@"light"] isKindOfClass:[CYLTabBarConfigurationTheme class]]);
 }
 
+/// [EN] As the shared configuration file: only the dark skin sets the bar background, so the light skin gives back the app's own bar. Dark, light,
+///      dark, light, in the default and FlatDesign styles. The skin is picked by the core's `identifierForTrait` and delivered by hand: this target
+///      has no host app, so UIKit delivering a system appearance change is not covered here.
+/// [CN] 与共享配置文件相同：只有深色皮肤设置 TabBar 背景色，因此浅色皮肤要恢复 App 自己的 TabBar。默认样式与扁平样式下依次切换深、浅、深、浅。
+///      皮肤由核心设置的 `identifierForTrait` 选出，并手动下发：本测试目标没有宿主 App，因此不覆盖 UIKit 下发系统外观变化这一环节。
+- (void)testAConfigurationsDarkSkinIsUndoneByItsLightSkin {
+    UIColor *darkBar = [UIColor colorWithRed:28.0 / 255 green:28.0 / 255 blue:30.0 / 255 alpha:1];
+    for (NSString *style in @[ @"default", @"flatDesign" ]) {
+        NSString *name = [NSUUID UUID].UUIDString;
+        NSDictionary *themes = @{
+            @"light" : @{ @"homeTitle" : @"Home", @"accent" : @"#FF0000" },
+            @"dark" : @{ CYLTabBarBackgroundColor : @"#1C1C1E" },
+        };
+        NSMutableDictionary *configuration = [[self skinnedConfigurationWithManagerName:name themes:themes] mutableCopy];
+        configuration[CYLTabBarControllerStyleType] = style;
+        configuration[CYLTabBarControllerContext] = name;
+        configuration[CYLTabBarControllerDarkThemeIdentifier] = @"dark";
+        CYLTabBarController *tabBarController = [[CYLTabBarController alloc] initWithConfiguration:configuration];
+        UIWindow *window = [[UIWindow alloc] initWithFrame:CGRectMake(0, 0, 390, 844)];
+        window.overrideUserInterfaceStyle = UIUserInterfaceStyleLight;
+        window.rootViewController = tabBarController;
+        window.hidden = NO;
+        [tabBarController.view layoutIfNeeded];
+
+        CYLThemeManager *manager = [CYLThemeManagerCenter themeManagerWithName:name];
+        XCTAssertTrue(manager.respondsSystemStyleAutomatically, @"%@: a dark skin makes the bar follow the system", style);
+        if (!manager.identifierForTrait) {
+            XCTFail(@"%@: the core set no identifierForTrait", style);
+            return;
+        }
+        UIView *flatBar = nil;
+        NSMutableArray<UIView *> *queue = [NSMutableArray arrayWithObject:tabBarController.view];
+        while (queue.count > 0 && !flatBar) {
+            UIView *view = queue.firstObject;
+            [queue removeObjectAtIndex:0];
+            if ([NSStringFromClass(view.class) hasSuffix:@"CYLFlatDesignTabBar"]) {
+                flatBar = view;
+            }
+            [queue addObjectsFromArray:view.subviews];
+        }
+        BOOL isFlat = [style isEqualToString:@"flatDesign"];
+        XCTAssertEqual(flatBar != nil, isFlat, @"%@: the FlatDesign bar is there in its style only", style);
+        XCTAssertEqualObjects(manager.currentThemeIdentifier, @"light", @"%@: starts on the light skin", style);
+
+        UIColor *originalStandard = tabBarController.tabBar.standardAppearance.backgroundColor;
+        UIColor *originalScrollEdge = tabBarController.tabBar.scrollEdgeAppearance.backgroundColor;
+        UIColor *originalFlat = ((UITabBarAppearance *)[flatBar valueForKey:@"standardAppearance"]).backgroundColor;
+
+        NSArray<NSNumber *> *steps = @[ @(UIUserInterfaceStyleDark), @(UIUserInterfaceStyleLight), @(UIUserInterfaceStyleDark), @(UIUserInterfaceStyleLight) ];
+        [steps enumerateObjectsUsingBlock:^(NSNumber *step, NSUInteger index, BOOL *stop) {
+            BOOL dark = step.integerValue == UIUserInterfaceStyleDark;
+            NSString *where = [NSString stringWithFormat:@"%@, step %lu (%@)", style, (unsigned long)index + 1, dark ? @"dark" : @"light"];
+            UITraitCollection *trait = [UITraitCollection traitCollectionWithUserInterfaceStyle:step.integerValue];
+            id<NSObject, NSCopying> identifier = manager.identifierForTrait(trait);
+            XCTAssertEqualObjects(identifier, dark ? @"dark" : @"light", @"%@: the skin for the trait", where);
+            manager.currentThemeIdentifier = identifier;
+            [tabBarController cyl_themeDidChangeByManager:manager identifier:identifier theme:manager.currentTheme];
+            [tabBarController.view layoutIfNeeded];
+
+            UIColor *standard = tabBarController.tabBar.standardAppearance.backgroundColor;
+            UIColor *scrollEdge = tabBarController.tabBar.scrollEdgeAppearance.backgroundColor;
+            UIColor *flat = ((UITabBarAppearance *)[flatBar valueForKey:@"standardAppearance"]).backgroundColor;
+            if (dark) {
+                [self assertColor:standard isColor:darkBar message:[where stringByAppendingString:@": standard"]];
+                [self assertColor:scrollEdge isColor:darkBar message:[where stringByAppendingString:@": scroll edge"]];
+                if (isFlat) {
+                    [self assertColor:flat isColor:darkBar message:[where stringByAppendingString:@": FlatDesign bar"]];
+                }
+            } else {
+                XCTAssertEqualObjects(standard, originalStandard, @"%@: standard is the app's own again", where);
+                XCTAssertEqualObjects(scrollEdge, originalScrollEdge, @"%@: scroll edge is the app's own again", where);
+                XCTAssertEqualObjects(flat, originalFlat, @"%@: the FlatDesign bar is the app's own again", where);
+            }
+        }];
+        window.hidden = YES;
+        window.rootViewController = nil;
+    }
+}
+
+- (void)assertColor:(UIColor *)color isColor:(UIColor *)expected message:(NSString *)message {
+    CGFloat red = -1, green = -1, blue = -1, expectedRed = 0, expectedGreen = 0, expectedBlue = 0;
+    XCTAssertTrue([color getRed:&red green:&green blue:&blue alpha:NULL], @"%@: has a color (%@)", message, color);
+    [expected getRed:&expectedRed green:&expectedGreen blue:&expectedBlue alpha:NULL];
+    XCTAssertEqualWithAccuracy(red, expectedRed, 0.005, @"%@: red", message);
+    XCTAssertEqualWithAccuracy(green, expectedGreen, 0.005, @"%@: green", message);
+    XCTAssertEqualWithAccuracy(blue, expectedBlue, 0.005, @"%@: blue", message);
+}
+
 - (void)testWithoutSkinsAnAtSignIsPlainText {
     CYLTabBarController *tabBarController = [[CYLTabBarController alloc] initWithConfiguration:@{
         CYLTabBarControllerViewControllers : @[ [[UIViewController alloc] init] ],
