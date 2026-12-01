@@ -129,6 +129,8 @@
 | 关联 https://github.com/ChenYilong/CYLTabBarController/issues/826 修复 issue | Link https://github.com/ChenYilong/CYLTabBarController/issues/826 (to this pull request) and fix the issue. |
 | 本节按用户要求使用英文（见右列）。 | **Issue 826** asks to slim the repository: it is reported at 685 MB, and Swift Package Manager users clone all of it. It asks that new screenshots and GIFs no longer be committed (use GitHub Release attachments, issue attachments or an image host and link them from the README), or that they move to a `gh-pages` branch or Git LFS, to stop further growth. Started after the tabCoverDarkImages task is committed (tasks in instruction order). |
 | 制作表格， 对比瘦身前后对比， 以及做了什么。全英文文档， 新建文档。Swift安装包瘦身 | Make a table comparing before and after the slimming, and what was done. A new document, entirely in English. Swift package slimming. |
+| 并回答我的疑问， 为什么集成方要全量克隆？我理解直接使用Swift package Manager不就行了吗？ 为什么要全量？ | Also answer my question: why does an integrator have to clone everything? I understand that using Swift Package Manager directly should be enough. Why a full clone? |
+| 1. 开启 SPM 的浅克隆（Shallow Clone）功能 这个可行吗 | "1. Enable the shallow clone feature of SPM": is this feasible? (The numbered line was pasted; the question is the owner's.) |
 
 ## [CN]结论
 ## [EN]Verdict
