@@ -636,6 +636,17 @@ public let cylTabBarBackgroundColor = "CYLTabBarBackgroundColor"
 public let cylTabBarShadowColor = "CYLTabBarShadowColor"
 
 /**
+ [EN] A skin's value: "light", "dark" or "system", the interface style the tab bar and the plus button are shown in with that skin
+      (`cyl_userInterfaceStyleForTabBarController:`). The skin of `CYLTabBarControllerDarkThemeIdentifier` is "dark" without it,
+      unless `CYLTabBarControllerThemeIdentifier` names it too. On Liquid Glass outside FlatDesign the value has no effect: the
+      system picks the glass's look, and the bar follows the system.
+ [CN] 皮肤的值："light"、"dark" 或 "system"，即该皮肤下 TabBar 与 PlusButton 使用的界面风格（`cyl_userInterfaceStyleForTabBarController:`）。
+      `CYLTabBarControllerDarkThemeIdentifier` 指定的皮肤未给出时为 "dark"（`CYLTabBarControllerThemeIdentifier` 同时指定它时除外）。
+      液态玻璃下（扁平样式除外）该值无效：玻璃外观由系统决定，TabBar 跟随系统。
+ */
+public let cylTabBarUserInterfaceStyle = "CYLTabBarUserInterfaceStyle"
+
+/**
  * [EN] Skin value name: an image behind the whole tab bar (`UITabBarAppearance.backgroundImage`): a name, "system:<name>" or a path. [CN] 皮肤值名称：整个 TabBar 的背景图片（`UITabBarAppearance.backgroundImage`）：名称、"system:<名称>" 或路径。
  */
 public let cylTabBarBackgroundImage = "CYLTabBarBackgroundImage"
