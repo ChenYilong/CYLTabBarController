@@ -36,7 +36,15 @@ else
     git -C "$WORK/mirror" checkout -q -B "$BRANCH"
 fi
 rsync -a --delete --exclude '.git' "$WORK/archive/" "$WORK/mirror/"
-sed -e "s|@SHA@|$SHA|g" -e "s|@BRANCH@|$BRANCH|g" "$SRC/scripts/spm-mirror-README.md" > "$WORK/mirror/README.md"
+# [EN] The README describes this branch's own manifest: its products, and the traits only when it has them. [CN] README 描述本分支自己的清单：产品，以及（仅当有时）traits。
+PRODUCTS="$(grep -o 'library(name: "[^"]*"' "$WORK/archive/Package.swift" | sed 's/library(name: //' | tr -d '"' | paste -sd, - | sed 's/,/, /g')"
+README_SED=(-e "s|@SHA@|$SHA|g" -e "s|@BRANCH@|$BRANCH|g" -e "s|@PRODUCTS@|$PRODUCTS|g")
+if grep -q '\.trait(name:' "$WORK/archive/Package.swift"; then
+    README_SED+=(-e 's|// @TRAITS_BEGIN@ ||' -e '/@TRAITS_END@/d' -e 's|@TRAITS_NOTE@|The default trait `Lottie` can be switched off with `traits: []`. |')
+else
+    README_SED+=(-e '/@TRAITS_BEGIN@/,/@TRAITS_END@/d' -e 's|@TRAITS_NOTE@||')
+fi
+sed "${README_SED[@]}" "$SRC/scripts/spm-mirror-README.md" > "$WORK/mirror/README.md"
 cd "$WORK/mirror"
 git add -A
 if git diff --cached --quiet; then

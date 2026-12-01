@@ -381,7 +381,8 @@ pod 'CYLTabBarController/Lottie', '~> 1.100.0'   # optional animated icons: /Lot
 ```swift
 dependencies: [
     .package(url: "https://github.com/ChenYilong/CYLTabBarController.git", branch: "master"),
-    // Or the thin source mirror (a few MB, not the whole repository; the package name is then "CYLTabBarController-Swift"):
+    // Or the thin source mirror (a few MB, not the whole repository; the package name is then "CYLTabBarController-Swift").
+    // Until this branch is merged, its features (the four products, `traits: []`) are on the mirror branch "feat/harmony-animated-item-engines":
     // .package(url: "https://github.com/ChenYilong/CYLTabBarController-Swift.git", branch: "master"),
     // No animation library (lottie-spm is not downloaded): add `traits: []` to the package line.
 ],
