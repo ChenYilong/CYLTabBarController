@@ -218,6 +218,7 @@ internal class CYLFlatDesignTabBarStyle : CYLTabBarStyleRenderer {
             // [EN] `UIBlurEffectStyleProminent`: a strong blur under a near-opaque system background. [CN] `UIBlurEffectStyleProminent`：强模糊，上面是接近不透明的系统背景色。
             val pages = tabBar.tabBarController?.pagesContainer
             val dark = tabBar.isInDarkMode()
+            backdrop.viewsBehindOf = tabBar.tabBarController?.cyl_backdropHost
             val blurred = pages != null && backdrop.draw(canvas, pages, tabBar.x - pages.x, tabBar.y - pages.y, rect, 0f,
                 CYLGlassEffects(saturation = 1.8f, blurRadius = 30f * tabBar.resources.displayMetrics.density))
             fillPaint.color = when {
@@ -391,6 +392,8 @@ internal class CYLLiquidGlassTabBarStyle : CYLTabBarStyleRenderer {
         //      shape under the glass would show through as a white board wherever the glass is clear or not drawn.
         // [CN] Backdrop 默认的 `Shadow`（24 dp、向下 4 dp、10 % 黑色），与 Backdrop 一样只绘制在胶囊外部：若在玻璃下方绘制填充形状，玻璃透明或未绘制的地方会露出白板。
         drawShadowOutside(canvas, shape, radius, density, dark)
+        panelBackdrop.viewsBehindOf = tabBar.tabBarController?.cyl_backdropHost
+        bubbleBackdrop.viewsBehindOf = panelBackdrop.viewsBehindOf
         val glass = pages != null && panelBackdrop.draw(canvas, pages, tabBar.x - pages.x + shape.left, tabBar.y - pages.y + shape.top, shape, radius,
             CYLGlassEffects(blurRadius = 8f * density, refractionHeight = 24f * density, refractionAmount = 24f * density))
         // [EN] The surface tint: `cyl_liquidGlassSurfaceColor` (or the app's `cyl_tabBarBackgroundColor`, often opaque white)

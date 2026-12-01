@@ -216,6 +216,13 @@ class CYLGlassBackdrop {
     private var loggedFailure = false
 
     /**
+     * [EN] Set when the bar is hosted over someone else's content: the sample is then what is drawn behind this view
+     *      ([cyl_viewsBehind]); `source` only gives the coordinates.
+     * [CN] 当 TabBar 嵌在他人内容之上时设置：取样内容改为绘制在该视图后面的内容（[cyl_viewsBehind]），`source` 只用于提供坐标。
+     */
+    var viewsBehindOf: View? = null
+
+    /**
      * [EN] `source` is drawn so that its point (`sourceX`, `sourceY`) lands on `rect.left`, `rect.top`.
      * [CN] 绘制 `source` 时，其坐标（`sourceX`, `sourceY`）对齐 `rect.left`、`rect.top`。
      */
@@ -293,7 +300,8 @@ class CYLGlassBackdrop {
         //      window's), so without it the glass would be clear there and the sharp page would show through it.
         // [CN] 先绘制窗口背景：页面在没有内容的地方通常是透明的（白色来自窗口），没有它，玻璃在这些地方是透明的，清晰的页面会透出来。
         recording.drawColor(cyl_colorBehindPages(source))
-        source.draw(recording)
+        val host = viewsBehindOf
+        if (host != null) cyl_drawViewsBehind(recording, host, source) else source.draw(recording)
         if (above.isNotEmpty()) {
             val sourceAt = IntArray(2)
             val at = IntArray(2)
@@ -419,4 +427,51 @@ fun cyl_colorBehindPages(source: View): Int {
     val background = source.rootView.background as? android.graphics.drawable.ColorDrawable
     if (background != null && themeBackgrounds[background] != true) return background.color or 0xFF000000.toInt()
     return themeBackgroundColors(source).firstOrNull() ?: android.graphics.Color.WHITE
+}
+
+/** [EN] From the root to `view`. [CN] 从根视图到 `view`。 */
+private fun chainTo(view: View): List<View> = generateSequence(view) { it.parent as? View }.toList().asReversed()
+
+private fun drawnBefore(parent: android.view.ViewGroup, child: View): List<View> =
+    (0 until parent.indexOfChild(child)).map { parent.getChildAt(it) }
+        .filter { it.visibility == View.VISIBLE && it.alpha > 0f && it !is android.view.SurfaceView }
+
+/**
+ * [EN] The views drawn behind `view`, back to front: at every level, the siblings drawn before the branch that holds it. A
+ *      `SurfaceView` is left out: it cannot be sampled, and drawing it clears what is already there (Flutter shows its frame in a
+ *      `FlutterImageView` beside it while a platform view is on screen). The view itself is never in the list.
+ * [CN] 绘制在 `view` 后面的视图，从后到前：在每一层中，位于包含它的分支之前绘制的兄弟视图。`SurfaceView` 除外：它无法取样，且绘制它会清除已有内容
+ *      （当屏幕上有平台视图时，Flutter 把画面显示在它旁边的 `FlutterImageView` 中）。`view` 自身永远不在列表中。
+ */
+fun cyl_viewsBehind(view: View): List<View> {
+    val chain = chainTo(view)
+    return (0 until chain.size - 1).flatMap { level -> (chain[level] as? android.view.ViewGroup)?.let { drawnBefore(it, chain[level + 1]) }.orEmpty() }
+}
+
+/**
+ * [EN] Draws [cyl_viewsBehind] of `view`, and the backgrounds of the views that hold it, at their places relative to `source`. The
+ *      window's own background is not drawn here: [cyl_colorBehindPages] gives it.
+ * [CN] 把 `view` 的 [cyl_viewsBehind] 以及包含它的各视图背景，按相对 `source` 的位置绘制出来。窗口自身的背景不在此绘制：由 [cyl_colorBehindPages] 给出。
+ */
+internal fun cyl_drawViewsBehind(canvas: Canvas, view: View, source: View) {
+    val origin = IntArray(2).also { source.getLocationInWindow(it) }
+    val at = IntArray(2)
+    fun place(target: View, scrolled: Boolean, block: () -> Unit) {
+        target.getLocationInWindow(at)
+        val save = canvas.save()
+        canvas.translate((at[0] - origin[0] - if (scrolled) target.scrollX else 0).toFloat(), (at[1] - origin[1] - if (scrolled) target.scrollY else 0).toFloat())
+        try {
+            block()
+        } finally {
+            canvas.restoreToCount(save)
+        }
+    }
+    val chain = chainTo(view)
+    for (level in 0 until chain.size - 1) {
+        val parent = chain[level] as? android.view.ViewGroup ?: continue
+        val background = parent.background
+        if (level > 0 && background != null) place(parent, scrolled = false) { background.draw(canvas) }
+        // [EN] `View.draw` expects the canvas already moved by the view's own scroll. [CN] `View.draw` 要求画布已按视图自身的滚动偏移。
+        for (child in drawnBefore(parent, chain[level + 1])) place(child, scrolled = true) { child.draw(canvas) }
+    }
 }
