@@ -1,5 +1,6 @@
-// swift-tools-version:5.9
-// The swift-tools-version declares the minimum version of Swift required to build this package.
+// swift-tools-version:6.1
+// The swift-tools-version declares the minimum version of Swift required to build this package. 6.1 is needed for package traits
+// (docs/Swift-Package-On-Demand-Engines.md): the trait `Lottie` is on by default; `traits: []` drops lottie-spm from the download and the build.
 
 import PackageDescription
 
@@ -26,6 +27,14 @@ let package = Package(
         //      每一层的 Objective-C 声明是各自独立的 C target（CYLUtilsObjC、CYLBadgeObjC），都不依赖 TabBar。
         .library(name: "CYLUtilsKit", targets: ["CYLUtilsKit"]),
         .library(name: "CYLBadge", targets: ["CYLBadge"]),
+    ],
+    // [EN] `Lottie` (on by default): the Lottie 4 player and its package lottie-spm. A consumer that wants no Lottie writes `traits: []`; the tab bar then
+    //      shows static images and the other engines' animators stay inactive, as with the CocoaPods core without an animation subspec.
+    // [CN] `Lottie`（默认开启）：Lottie 4 播放器及其依赖包 lottie-spm。不要 Lottie 的使用方写 `traits: []`；TabBar 此时显示静态图片，
+    //      与 CocoaPods 不带动画子库的 Core 相同。
+    traits: [
+        .default(enabledTraits: ["Lottie"]),
+        .trait(name: "Lottie", description: "The Lottie 4 animation player (package lottie-spm)."),
     ],
     dependencies: [
         // Same requirement as the podspec's `LottieSwift` subspec: 'lottie-ios', '>= 4.5.1' (`removeValueProvider(for:)`).
@@ -125,9 +134,11 @@ let package = Package(
                 "CYLAnimatedItem",
                 "CYLBadge",
                 "CYLUtilsKit",
-                .product(name: "Lottie", package: "lottie-spm"),
+                .product(name: "Lottie", package: "lottie-spm", condition: .when(traits: ["Lottie"])),
             ],
-            path: "CYLTabBarController/LottieSwift"
+            path: "CYLTabBarController/LottieSwift",
+            // [EN] The two Swift files compile only with the trait (Swift Package Manager) or always (CocoaPods, Carthage). [CN] 这两个 Swift 文件只在开启 trait 时编译（Swift Package Manager），CocoaPods 与 Carthage 总是编译。
+            swiftSettings: [.define("CYL_LOTTIE", .when(traits: ["Lottie"]))]
         ),
         // [EN] Swift migration (docs/Swift-Migration.md): SwiftPM cannot mix Swift and Objective-C in one target, so the
         //      translated files (the `Swift/` folders) are a lower target the Objective-C target depends on.
@@ -166,7 +177,7 @@ let package = Package(
                 "CYLBadge",
                 "CYLUtilsKit",
                 "CYLTabBarControllerLottieSwift",
-                .product(name: "Lottie", package: "lottie-spm"),
+                .product(name: "Lottie", package: "lottie-spm", condition: .when(traits: ["Lottie"])),
             ],
             path: "CYLTabBarController",
             exclude: ["Package"],
@@ -208,5 +219,5 @@ let package = Package(
             ]
         ),
     ],
-    swiftLanguageVersions: [.v5]
+    swiftLanguageModes: [.v5]
 )

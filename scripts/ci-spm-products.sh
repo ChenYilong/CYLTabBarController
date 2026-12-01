@@ -2,58 +2,78 @@
 # Usage: scripts/ci-spm-products.sh
 #
 # [EN] CI helper (docs/Swift-Package-On-Demand-Engines.md): checks that every library product of Package.swift can be
-#      depended on alone. It writes a throwaway package in a temporary folder whose targets each depend on one product
-#      (CYLUtilsKit, CYLBadge, CYLAnimatedItem, CYLTabBarController) through a local path, imports the product's module and
-#      builds each one for the iOS Simulator, without code signing. Exits with the first failing build's status.
-# [CN] CI 辅助脚本（docs/Swift-Package-On-Demand-Engines.md）：检查 Package.swift 的每个库产品都能被单独依赖。它在临时目录写一个
-#      一次性的包，每个 target 通过本地路径只依赖一个产品（CYLUtilsKit、CYLBadge、CYLAnimatedItem、CYLTabBarController），导入该产品的
-#      模块，并为 iOS 模拟器逐个编译，不签名。以第一个失败的编译的状态码退出。
+#      depended on alone, and that the tab bar builds without Lottie. It writes throwaway packages in a temporary folder whose
+#      targets each depend on one product (CYLUtilsKit, CYLBadge, CYLAnimatedItem, CYLTabBarController) through a local path,
+#      import the product's module and are built for the iOS Simulator, without code signing. The second package asks for
+#      `traits: []` (no Lottie): lottie-spm must then not be downloaded. Exits with the first failing step's status.
+# [CN] CI 辅助脚本（docs/Swift-Package-On-Demand-Engines.md）：检查 Package.swift 的每个库产品都能被单独依赖，且 TabBar 不带 Lottie 也能编译。
+#      它在临时目录写一次性的包，每个 target 通过本地路径只依赖一个产品（CYLUtilsKit、CYLBadge、CYLAnimatedItem、CYLTabBarController），
+#      导入该产品的模块，并为 iOS 模拟器编译，不签名。第二个包使用 `traits: []`（不要 Lottie）：此时不得下载 lottie-spm。
+#      以第一个失败步骤的状态码退出。
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 WORK="$(mktemp -d "${TMPDIR:-/tmp}/cyl-spm-products.XXXXXX")"
 trap 'rm -rf "$WORK"' EXIT
-cd "$WORK"
 
 # [EN] name:product:module:expression. [CN] 名称:产品:模块:表达式。
-CASES=(
+ALL_CASES=(
     "OnlyUtils:CYLUtilsKit:CYLUtilsKit:CYLUtils.isLiquidGlassActive()"
     "OnlyBadge:CYLBadge:CYLBadge:CYLTabBarBadgeView() as UIView"
     "OnlyItem:CYLAnimatedItem:CYLAnimatedItemViews:CYLAnimatedItemView() as UIView"
     "Full:CYLTabBarController:CYLTabBarController:CYLTabBarController() as UIViewController"
 )
+NO_LOTTIE_CASES=(
+    "NoLottieBadge:CYLBadge:CYLBadge:CYLTabBarBadgeView() as UIView"
+    "NoLottieFull:CYLTabBarController:CYLTabBarController:CYLTabBarController() as UIViewController"
+)
 
-{
-    echo '// swift-tools-version:5.9'
-    echo 'import PackageDescription'
-    echo 'let package = Package(name: "Consumer", platforms: [.iOS(.v15)], products: ['
-    for entry in "${CASES[@]}"; do
-        name="${entry%%:*}"
-        echo "    .library(name: \"$name\", targets: [\"$name\"]),"
-    done
-    echo '], dependencies: [.package(name: "CYLTabBarController", path: "'"$ROOT"'")], targets: ['
-    for entry in "${CASES[@]}"; do
+# [EN] Writes the package of `dir` (traits argument, then the cases) and builds each target. [CN] 写入 `dir` 的包（traits 参数，然后是各个用例）并逐个编译 target。
+run_package() {
+    local dir="$1" traits="$2" key
+    key="$(basename "$dir")"
+    shift 2
+    mkdir -p "$dir"
+    {
+        echo '// swift-tools-version:6.1'
+        echo 'import PackageDescription'
+        echo 'let package = Package(name: "Consumer", platforms: [.iOS(.v15)], products: ['
+        local entry name product module expression
+        for entry in "$@"; do
+            echo "    .library(name: \"${entry%%:*}\", targets: [\"${entry%%:*}\"]),"
+        done
+        echo '], dependencies: [.package(name: "CYLTabBarController", path: "'"$ROOT"'"'"$traits"')], targets: ['
+        for entry in "$@"; do
+            IFS=: read -r name product module expression <<<"$entry"
+            echo "    .target(name: \"$name\", dependencies: [.product(name: \"$product\", package: \"CYLTabBarController\")]),"
+        done
+        echo '])'
+    } > "$dir/Package.swift"
+    for entry in "$@"; do
         IFS=: read -r name product module expression <<<"$entry"
-        echo "    .target(name: \"$name\", dependencies: [.product(name: \"$product\", package: \"CYLTabBarController\")]),"
+        mkdir -p "$dir/Sources/$name"
+        printf 'import UIKit\nimport %s\npublic func make() { _ = %s }\n' "$module" "$expression" > "$dir/Sources/$name/Make.swift"
     done
-    echo '])'
-} > Package.swift
+    for entry in "$@"; do
+        name="${entry%%:*}"
+        echo "=== $name (traits:${traits:- default})"
+        local status=0
+        (cd "$dir" && xcodebuild build -scheme "$name" -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath "$WORK/dd-$name" -clonedSourcePackagesDirPath "$WORK/sp-$key" CODE_SIGNING_ALLOWED=NO \
+            COMPILER_INDEX_STORE_ENABLE=NO 2>&1 | tail -n 5) || status=$?
+        if [[ "$status" -ne 0 ]]; then
+            echo "error: $name does not build" >&2
+            exit "$status"
+        fi
+    done
+}
 
-for entry in "${CASES[@]}"; do
-    IFS=: read -r name product module expression <<<"$entry"
-    mkdir -p "Sources/$name"
-    printf 'import UIKit\nimport %s\npublic func make() { _ = %s }\n' "$module" "$expression" > "Sources/$name/Make.swift"
-done
+run_package "$WORK/default" "" "${ALL_CASES[@]}"
+run_package "$WORK/nolottie" ", traits: []" "${NO_LOTTIE_CASES[@]}"
 
-for entry in "${CASES[@]}"; do
-    name="${entry%%:*}"
-    echo "=== product of target $name"
-    xcodebuild build -scheme "$name" -destination 'generic/platform=iOS Simulator' \
-        -derivedDataPath "$WORK/dd-$name" CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO 2>&1 | tail -n 5
-    status=${PIPESTATUS[0]}
-    if [[ "$status" -ne 0 ]]; then
-        echo "error: the product of $name does not build alone" >&2
-        exit "$status"
-    fi
-done
-echo "All products build alone."
+# [EN] With `traits: []` lottie-spm must not be downloaded. [CN] 使用 `traits: []` 时不得下载 lottie-spm。
+if compgen -G "$WORK/sp-nolottie/repositories/lottie-spm*" > /dev/null; then
+    echo "error: traits: [] still downloaded lottie-spm" >&2
+    exit 1
+fi
+echo "All products build alone, and the tab bar builds without Lottie."

@@ -1,3 +1,5 @@
+#if !SWIFT_PACKAGE || CYL_LOTTIE
+
 /*
  //  CYLTabBarController
  //  CYLTabBarController
@@ -453,3 +455,5 @@ public final class CYLCompatibleLOTAnimationView: UIView {
         addSubview(animationView)
     }
 }
+
+#endif

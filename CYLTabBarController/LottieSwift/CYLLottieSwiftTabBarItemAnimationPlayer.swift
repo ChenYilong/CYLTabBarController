@@ -13,6 +13,8 @@
 //      CYLLottieTabBarItemAnimator 作为组合根保留为 Objective-C：其 `+load` 注册 animator（Swift 没有 `+load`），并转发给下面的类型。
 //      声明为 public 只是为了让生成的头文件把它导出给那个 Objective-C 文件。
 
+#if !SWIFT_PACKAGE || CYL_LOTTIE
+
 import UIKit
 #if canImport(CYLUtilsKit)
 import CYLUtilsKit
@@ -238,3 +240,5 @@ public final class CYLLottieSwiftTabBarItemAnimationPlayer: CYLTabBarItemAnimati
         lottieView.forceDrawingUpdate()
     }
 }
+
+#endif
