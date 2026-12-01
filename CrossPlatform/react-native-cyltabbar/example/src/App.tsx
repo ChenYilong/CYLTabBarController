@@ -262,6 +262,8 @@ function skinnedConfiguration(skin: CYLSkin) {
     CYLTabBarControllerThemes: {
       [skin.name]: {
         ...(skin.bar ? { CYLTabBarBackgroundColor: skin.bar } : {}),
+        // The Dark skin keeps the bar dark in a light system too. Dark 皮肤在浅色系统下也让 TabBar 保持深色。
+        ...(skin.name === 'Dark' ? { CYLTabBarUserInterfaceStyle: 'dark' } : {}),
         CYLTabBarItemTitleColor: normal,
         CYLTabBarItemSelectedTitleColor: skin.tint,
         // Full color icons are drawn as they are (`UIImageRenderingModeAlwaysOriginal`). 全彩图标按原图绘制。

@@ -20,21 +20,21 @@ class CYLTabBarCoverImageView(context: Context, private val image: Drawable, pri
 
     init {
         importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
-        show(resources.configuration)
+        show(cyl_styleConfiguration())
     }
 
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()
-        show(resources.configuration)
+        show(cyl_styleConfiguration())
     }
 
     override fun onConfigurationChanged(newConfig: Configuration) {
         super.onConfigurationChanged(newConfig)
-        show(newConfig)
+        show(cyl_styleConfiguration(newConfig))
     }
 
-    private fun show(system: Configuration) {
-        val night = (cyl_styleConfiguration(system).uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
+    private fun show(styled: Configuration) {
+        val night = (styled.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
         val wanted = darkImage?.takeIf { night } ?: image
         if (drawable !== wanted) setImageDrawable(wanted)
     }
