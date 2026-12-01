@@ -156,3 +156,21 @@ test('a new tab item whose play waits for the engine loads on its first frame, n
   assert.deepEqual(engine.calls.filter(([name]) => name === 'cyl_playFromStart'), [['cyl_playFromStart']])
   assert.equal(item.data.m.restingFrame, 'last')
 })
+
+test('the same values given again, as every re-render of the bar does, leave a playing animation alone', () => {
+  // [EN] The mini program runs a property observer whenever the parent sets the property, also with an unchanged value (seen in the
+  //      DevTools simulator: after each play every icon of the bar was sent to its resting frame again, the playing one to its last).
+  // [CN] 父组件每次设置属性时小程序都会运行 observer，值未变化时也一样（开发者工具模拟器中可见：每次播放后 TabBar 的每个图标又被
+  //      发送到静止帧，正在播放的图标被停到末帧）。
+  const engine = cylPackageEngine('lottie')
+  const item = cylMountItem({ animationUrl: 'a.json', animationType: 'lottie', autoplay: false, selected: false, playsWhenSelected: true }, engine)
+  item.cylOnAnimationReady()
+  item.set({ selected: true })
+  item.cylPlayFromStart(0)
+  engine.calls.length = 0
+  item.set({ selected: true })
+  item.set({ selected: true, restingProgress: 0, showsLastFrameWhenSelected: false })
+  assert.deepEqual(engine.calls, [])
+  item.set({ selected: false })
+  assert.equal(engine.calls[0][0], 'cyl_pause', 'a real change still halts')
+})

@@ -474,6 +474,16 @@ Component({
       // [CN] 选中后取消选中："未选中时静止"对开启 `autoplay` 的单次播放条目同样适用。循环条目继续循环（Tab 栏的未选中时循环），
       //      从未选中的条目保持 `autoplay` 开始的播放。
       const deselected = this.cylWasSelected === true && !this.data.selected && !this.data.loop
+      // [EN] The mini program runs this observer whenever the parent sets one of these, also with the same value (each re-render of
+      //      the tab bar does). Only a real change applies the rules below: resting again would stop a playing animation on its last frame.
+      // [CN] 父组件设置其中任一属性时小程序都会运行本 observer，值相同时也一样（TabBar 每次重绘都会如此）。只有真正的变化才执行下面的
+      //      规则：再次静止会把正在播放的动画停到末帧。
+      const inputs = `${!!this.data.selected}|${this.data.restingProgress}|${!!this.data.showsLastFrameWhenSelected}`
+      if (inputs === this.cylRestInputs) {
+        this.cylUpdate()
+        return
+      }
+      this.cylRestInputs = inputs
       const becameSelected = this.cylWasSelected === false && !!this.data.selected
       this.cylWasSelected = !!this.data.selected
       if (!this.data.selected) this.cylSetAwaitingPlay(false)
