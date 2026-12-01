@@ -1755,7 +1755,13 @@ open class CYLTabBarController(val activity: FragmentActivity) {
     // MARK: - CYLTheme (#216) 主题
 
     var cyl_themeManager: CYLThemeManager = CYLThemeManager.defaultManager
-        set(value) { field.removeListener(themeListener); field = value; value.addListener(themeListener); cyl_applyTabBarTheme(value.currentTheme) }
+        // [EN] The default manager is always observed (its tab bar skins reach every bar, as on iOS). [CN] 默认管理器始终保持监听（与 iOS 一致，其 TabBar 皮肤对所有 TabBar 生效）。
+        set(value) {
+            if (field !== CYLThemeManager.defaultManager) field.removeListener(themeListener)
+            field = value
+            value.addListener(themeListener)
+            cyl_applyTabBarTheme(value.currentTheme)
+        }
     private var originalAttributes: List<Map<String, Any?>>? = null
     /** [EN] Undoes what the current skin wrote to the bar. [CN] 撤销当前皮肤写入 TabBar 的值。 */
     private val themeRestores = ArrayList<() -> Unit>()
@@ -1767,8 +1773,8 @@ open class CYLTabBarController(val activity: FragmentActivity) {
         themeRestores += { if (get() == value) set(replaced) }
     }
     private val themeListener = CYLThemeManager.Listener { manager, _, theme ->
-        // [EN] The default manager drives the tab bar; another manager only with a tab bar theme, or null (restore). [CN] 默认管理器决定 TabBar；其他管理器仅在主题为 TabBar 主题或为 null（恢复）时生效。
-        if (manager.name == CYLThemeManager.CYLThemeManagerNameDefault || theme is CYLTabBarTheme || theme == null) cyl_applyTabBarTheme(theme)
+        // [EN] As iOS: the bar's manager (`cyl_themeManager`) drives the tab bar; another manager only with a tab bar theme. [CN] 与 iOS 一致：TabBar 的管理器（`cyl_themeManager`）决定 TabBar；其他管理器仅在主题为 TabBar 主题时生效。
+        if (manager === cyl_themeManager || theme is CYLTabBarTheme) cyl_applyTabBarTheme(theme)
     }
     private var launchThemeApplied = false
 
