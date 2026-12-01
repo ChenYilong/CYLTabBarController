@@ -381,6 +381,9 @@ pod 'CYLTabBarController/Lottie', '~> 1.100.0'   # optional animated icons: /Lot
 ```swift
 dependencies: [
     .package(url: "https://github.com/ChenYilong/CYLTabBarController.git", branch: "master"),
+    // Or the thin source mirror (a few MB, not the whole repository; the package name is then "CYLTabBarController-Swift"):
+    // .package(url: "https://github.com/ChenYilong/CYLTabBarController-Swift.git", branch: "master"),
+    // No animation library (lottie-spm is not downloaded): add `traits: []` to the package line.
 ],
 targets: [
     .target(name: "YourApp", dependencies: [

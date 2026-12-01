@@ -32,6 +32,7 @@ No file was removed, no history was rewritten, and nothing was force-pushed.
 | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Why does the project that uses the package download everything?](#why-does-the-project-that-uses-the-package-download-everything) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Why does the project that uses the package download everything?](#why-does-the-project-that-uses-the-package-download-everything) |
 | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Can SwiftPM's shallow clone be turned on?](#can-swiftpms-shallow-clone-be-turned-on) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Can SwiftPM's shallow clone be turned on?](#can-swiftpms-shallow-clone-be-turned-on) |
 | [Scoring rubric: SwiftPM on par with CocoaPods (set 2026-12-02)](#scoring-rubric-swiftpm-on-par-with-cocoapods-set-2026-12-02) | [Scoring rubric: SwiftPM on par with CocoaPods (set 2026-12-02)](#scoring-rubric-swiftpm-on-par-with-cocoapods-set-2026-12-02) |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ [Measured: a remote consumer of the source mirror (2026-12-02)](#measured-a-remote-consumer-of-the-source-mirror-2026-12-02) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Measured: a remote consumer of the source mirror (2026-12-02)](#measured-a-remote-consumer-of-the-source-mirror-2026-12-02) |
 | [Ways to make the repository smaller](#ways-to-make-the-repository-smaller) | [Ways to make the repository smaller](#ways-to-make-the-repository-smaller) |
 | [Owner's choice and results on 2026-12-02](#owners-choice-and-results-on-2026-12-02) | [Owner's choice and results on 2026-12-02](#owners-choice-and-results-on-2026-12-02) |
 | [Result after the force push (2026-12-02)](#result-after-the-force-push-2026-12-02) | [Result after the force push (2026-12-02)](#result-after-the-force-push-2026-12-02) |
@@ -176,15 +177,39 @@ PAGEnterprise if no binary of libpag-enterprise can be reached.
 - The main repository keeps `Lottie` as a default trait so that existing SwiftPM users keep their animations.
 - No history rewrite of this repository or of CYLDeallocBlockExecutor, and no tags in either.
 
-**Score on 2026-12-02 (after the Lottie trait, before the mirror and the other engines): 21 / 100.**
+**Score on 2026-12-02 (Lottie trait and source mirror done; Rive, PAG, SVGA and GIF not): 36 / 100.**
 
 | Row | Points | Evidence and what is missing |
 |:--|--:|:--|
 | 1 | 6 | Lottie: 1a and 1b only (`traits: []` downloads and links nothing, default links it; runtime not tested; the `CYLAnimatedItem` product has no animators). GIF: 1b only (always on). Rive, PAG, SVGA: 0. |
 | 2 | 5 | 2a yes (`scripts/ci-spm-products.sh`, 6 builds). 2b and 2c not tested. |
-| 3 | 3 | The mirror clone of this repository is 267 MB; 3d partly documented. |
-| 4 | 4 | 4a yes: both Xcode-project demos process the Lottie XCFramework with default traits. 4c ran before the trait change. 4d clang only. 4b and 4e not done. |
+| 3 | 16 | 3a 12 (see the measurement below), 3b 0, 3c 3 (only Lottie can be switched off), 3d 1 (CocoaPods numbers not measured). |
+| 4 | 6 | 4a yes: both Xcode-project demos process the Lottie XCFramework with default traits. 4c yes (the mirror, cold). 4d clang only. 4b and 4e not done. |
 | 5 | 3 | 5a: the CocoaPods `Example-Swift` build succeeds and `nm` finds `CYLLottieSwiftTabBarItemAnimationPlayer` in the app (other subspecs not run). 5c partly. 5b not yet. |
+
+### Measured: a remote consumer of the source mirror (2026-12-02)
+
+The mirror is the abandoned repository [CYLTabBarController-Swift](https://github.com/ChenYilong/CYLTabBarController-Swift), which the owner
+released for this (full authorization, 2026-12-02). It holds `Package.swift`, `CYLTabBarController/`, `LICENSE` and a generated `README.md`;
+`scripts/sync-spm-mirror.sh <branch>` copies a pushed branch of this repository into the same-named branch (a normal commit, never a force
+push). Branches: `master` (source `960dc211`) and `feat/harmony-animated-item-engines` (source `b091e8bd`).
+
+Conditions: Xcode 27.2, a package that depends on the mirror by URL and branch, `product: CYLTabBarController`, a new
+`-clonedSourcePackagesDirPath` and a new `-packageCachePath` (the shared cache untouched), no `Package.resolved`, the network of this Mac.
+
+| Consumer | Resolve | `repositories/` | `checkouts/` | `artifacts/` | Repositories downloaded | Build |
+|:--|--:|--:|--:|--:|:--|:--|
+| `traits: []` (tab bar, no engine) | 94 s | 80.6 MB | 18.6 MB | 0 | mirror, CYLDeallocBlockExecutor | succeeds, 0 errors |
+| default (Lottie) | 208 s | 173.9 MB | 18.8 MB | 207.6 MB | mirror, CYLDeallocBlockExecutor, lottie-spm | succeeds, 0 errors |
+
+Share of each repository (`du -sk` of its folder in `repositories/`): **the mirror 2.6 MB** (its checkout is 5.9 MB), against a mirror
+clone of 267 MB and a checkout of 114 MB for this repository; **CYLDeallocBlockExecutor 78.0 MB** (checkout 12.7 MB). So "this library, cold,
+tab bar without an engine" is about 8.5 MB (rubric 3a). The remaining size of a `traits: []` consumer is the repository of
+CYLDeallocBlockExecutor: 76 MB of pack with 84 references (41 under `refs/pull`), the largest blobs being screenshots in `docs/assets/`
+(3.7 MB, 3.4 MB, 3.2 MB, 3.2 MB, 2.9 MB, 2.8 MB): the same cause as issue 826. Fixing that repository (the same slimming as here) is the
+owner's decision and that repository's session; nothing was rewritten.
+
+Not measured: the same configuration through CocoaPods (rubric 3d), and any consumer with Rive, PAG or SVGA.
 
 ## Ways to make the repository smaller
 
