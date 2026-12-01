@@ -200,6 +200,9 @@
 | HarmonyOS: the plus button has no accessibility label of its own | **Open, owner decision (new public API).** `CYLPlusButton` has no label property; without a title the button is read as the generic "Plus button" (code reading; no screen reader run). |
 | HarmonyOS: the FlatDesign bar sits below the pages | **Open, owner decision (changes every host's default layout).** The bar follows the pages in one `Column`, so pages stop above it; only Liquid Glass floats (code reading; reported by the same session). |
 | HarmonyOS example app: freezes after a tap on its second Liquid Glass tab | **Open; older than the 2026-12-01 title changes.** The unmodified example freezes (`APP_INPUT_BLOCK`, emulator, 2026-12-01) at the pushed `985e7523` and at `01abf6c6`; with long titles, with and without the slot width change, too. One stack sample on `01abf6c6` was in the example tag list's `measureTextSize`, one with the slot width change in `measureText`. Cause not found. The same kind of taps on the plain test bar did not freeze. |
+| Non-iOS Home cover, light and dark (owner request 2026-12-01) | Images and Flutter, React Native, HarmonyOS loading: Mac `89121cdc`..`1cb29902`. Windows: the native Android example shows the cover as iOS does, from the iOS image sets; the Mini Program got the dark image (319/319, not seen in DevTools). Flutter and native Android seen light, switched to dark while running, and back (sheet below). **React Native not seen:** the Windows build fails on object paths over 260 characters. **HarmonyOS not seen yet.** |
+| Native Android example: the bar stays dark after switching back to light | **Open.** Bar background and tab icons keep the dark look while the page and the cover turn light; the unchanged app does the same (emulator, 2026-12-01). Cause not examined. |
+| HarmonyOS in right to left: `+99`, and the glass pill under the wrong tab | **Open, reported by the CYLTableViewPlaceHolder session at `9cb6a1b3` (app language ar); not reproduced here.** The capped badge reads `+99`; the Liquid Glass pill stays under the leftmost tab while the rightmost is selected. |
 | Local non-iOS CI on the merge `72cfb242` (Windows, 2026-12-01) | Android (Gradle 8.14.3): `--rerun-tasks testDebugUnitTest :tabpages:test lintDebug assembleRelease` passed, 80 suites, 549 tests, 0 failures, 2 skipped; `scripts/publish-android.sh staging --skip-tests` built the bundle (nothing uploaded). `npm test`: Mini Program 311/311, `lottie-miniprogram` 16/16. Docs navigation job: five of six commands passed; `sync-agent-skills.py --check` reports the same 36 problems on `72cfb242` and on `b1836328`, which passed on GitHub, in LF exports on this machine (no symlinks), none of them a `cyl-*` skill. Not run here: Mini Program DevTools UI tests (login required) and the macOS jobs (the Mac's). HarmonyOS has no GitHub workflow and the merge changed no HarmonyOS file. |
 | GitHub workflows on `c663c31c` | All six passed (read 2026-12-01 by the Windows session): iOS 46459743037, Android 46459743060, WeChat Mini Program 46459743272, Docs navigation 46459743003, Animation tests 46459743066, Plus child theme test 46459743071. Commits pushed after it need their own runs. |
 | HarmonyOS ohosTest 76/78 right after a boot | One more data point (2026-12-01): on a freshly booted emulator, with the run script waking and unlocking the screen first, all committed tests passed (the run had one extra uncommitted case, 79/79). The cause of the 76/78 is still not isolated. |
@@ -213,6 +216,12 @@ HarmonyOS emulator Mate 70 Pro (x86_64), Windows 11, CYLTabBarController 1b7fc6d
 ![HarmonyOS long tab titles](assets/harmonyos-long-tab-titles.png)
 
 Result: before, equal slots cut both long titles with an ellipsis (earlier than 01abf6c6 they wrapped to two lines); after, they take the room of short tabs and show in full on one line. Method: emulator snapshots, bottom of the screen cropped. Flat before was not shot
+
+Android 17 (API 37) emulator, x86_64, Windows 11, CYLTabBarController 1cb29902 plus the native cover change, 2026-12-01. Purpose: the first tab's cover across a light, dark, light switch.
+
+![Android Home cover light and dark](assets/android-home-cover-light-dark.png)
+
+Result: the cover follows each switch in the native and Flutter examples; the native example's bar stays dark after switching back, as without the change.
 
 ## [CN]Sonar 分类（iOS）
 ## [EN]Sonar triage (iOS)

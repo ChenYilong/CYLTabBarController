@@ -34,6 +34,14 @@ android {
         unitTests.isIncludeAndroidResources = true
     }
 
+    sourceSets {
+        getByName("main") {
+            // [EN] The Objective-C example's tab bar images, the first tab's cover among them (not copies), read by `DemoAssets`.
+            // [CN] Objective-C 示例的 TabBar 图片，包括第一个 Tab 的封面（不是副本），由 `DemoAssets` 读取。
+            assets.srcDir("../../Example/Images.xcassets/TabBarIcon")
+        }
+    }
+
     androidResources {
         // [EN] The iOS folders an app does not need: app icons and the bundle's translations. [CN] App 不需要的 iOS 目录：App 图标与 bundle 的翻译。
         ignoreAssetsPatterns += listOf("!<dir>AppIcon.appiconset", "!<dir>*.lproj", "!<dir>Configurations", "!Info.plist")

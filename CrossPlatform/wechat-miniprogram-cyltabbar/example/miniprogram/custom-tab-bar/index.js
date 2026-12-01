@@ -7,7 +7,7 @@
  *      使选中状态跟随页面。
  */
 const { cylDemoConfiguration } = require('../utils/cyl_demo_configuration');
-const { cylEffectiveSkin } = require('../utils/cyl_demo_skins');
+const { cylEffectiveSkin, cylCoverImage } = require('../utils/cyl_demo_skins');
 const { t, cylConfigurationTable, cylIsRightToLeft } = require('../utils/cyl_demo_localization');
 const cylSymbolsByTheme = require('../shared/symbols');
 
@@ -87,7 +87,7 @@ Component({
         const covers = state.covers || {};
         Object.keys(covers).forEach((identifier) => {
           const cover = covers[identifier];
-          tabBar.cylSetCoverImage(identifier, cover?.image, cover?.size);
+          tabBar.cylSetCoverImage(identifier, cylCoverImage(cover, state.systemTheme), cover?.size);
         });
       });
     },

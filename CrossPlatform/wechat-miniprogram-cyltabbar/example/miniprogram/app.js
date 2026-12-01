@@ -215,7 +215,9 @@ App({
           CYLMineViewController: { animation: 'breathe', centerOffset: [-1, 3] },
           plus: { animation: 'bounce' },
         },
-        covers: { home: { image: '/shared/objc/home_select_cover.png', size: '{37, 37}' } },
+        covers: {
+          home: { image: '/shared/objc/home_select_cover.png', darkImage: '/shared/objc/home_select_cover_dark.png', size: '{37, 37}' },
+        },
       });
     }, 1500);
   },

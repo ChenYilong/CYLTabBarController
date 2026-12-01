@@ -1,8 +1,11 @@
 package com.cyl.tabbar.demo
 
+import android.content.res.Configuration
 import android.os.Bundle
 import android.view.Menu
 import android.view.MenuItem
+import android.view.View
+import android.widget.ImageView
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
 import com.cyl.tabbar.CYLConstants
@@ -71,6 +74,35 @@ class MainActivity : AppCompatActivity() {
         controller.tabBar.tabBarButtonArray.getOrNull(1)?.cylShowBadgeValue("12")
         controller.tabBar.tabBarButtonArray.getOrNull(3)?.cylShowBadgeValue("")
         applyAndroidExtras(controller)
+        controller.view.postDelayed({ showFirstTabCover(controller) }, COVER_DELAY_MS)
+    }
+
+    /**
+     * [EN] The first tab's cover, as the iOS example shows it (`MainTabBarController.setSelectedCoverShow`): 1.5 s after the tab bar
+     *      is created, over the whole button in both states, the app's own icon from the iOS example's assets, its dark image in
+     *      night mode. The library clears the covered tab's badge. Without Liquid Glass it lands with a short scale. A light/dark
+     *      switch recreates the activity, which shows the matching image again.
+     * [CN] 第一个 Tab 的封面，与 iOS 示例一致（`MainTabBarController.setSelectedCoverShow`）：创建 TabBar 1.5 秒后覆盖整个按钮（两种状态），
+     *      使用 iOS 示例资源中的本应用图标，夜间模式用深色图。库会清除被覆盖 Tab 的角标。非液态玻璃样式带一次短缩放动画。
+     *      切换深浅色会重建 Activity，从而显示对应的图片。
+     */
+    private fun showFirstTabCover(controller: CYLTabBarController) {
+        if (this.controller !== controller) return
+        val button = controller.tabBar.tabBarButtonArray.getOrNull(0) ?: return
+        val night = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
+        val image = (if (night) DemoAssets.drawable(this, "home_select_cover_dark") else null)
+            ?: DemoAssets.drawable(this, "home_select_cover") ?: return
+        val cover = ImageView(this).apply {
+            setImageDrawable(image)
+            // [EN] Decorative: a screen reader reads the tab. [CN] 装饰性图片：屏幕阅读器朗读 Tab。
+            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+        }
+        button.cyl_coverView = cover
+        if (controller.tabBarStyleType != CYLEnums.CYLTabBarStyleType.LiquidGlass) {
+            cover.scaleX = 1.5f
+            cover.scaleY = 1.5f
+            cover.animate().scaleX(1f).scaleY(1f).setDuration(100).start()
+        }
     }
 
     private var androidExtras = false
@@ -115,5 +147,6 @@ class MainActivity : AppCompatActivity() {
         const val MENU_SKINS = 3
         const val MENU_EXTRAS = 4
         const val MENU_SKIN = 100
+        const val COVER_DELAY_MS = 1500L
     }
 }
