@@ -163,6 +163,14 @@ static id CYLRNJSONObject(NSString *JSON);
   if (![coverImages isEqualToArray:_hostView.tabCoverImages ?: @[]]) {
     _hostView.tabCoverImages = coverImages;
   }
+  NSMutableArray *darkCoverImages = [NSMutableArray array];
+  for (const auto &value : newViewProps.tabCoverDarkImages) {
+    NSString *image = [NSString stringWithUTF8String:value.c_str()];
+    [darkCoverImages addObject:image.length > 0 ? image : [NSNull null]];
+  }
+  if (![darkCoverImages isEqualToArray:_hostView.tabCoverDarkImages ?: @[]]) {
+    _hostView.tabCoverDarkImages = darkCoverImages;
+  }
   [super updateProps:props oldProps:oldProps];
 }
 
@@ -185,6 +193,7 @@ static id CYLRNJSONObject(NSString *JSON)
   _hostView.badgeAttributes = nil;
   _hostView.plusButtonBadgeAttributes = nil;
   _hostView.tabCoverImages = nil;
+  _hostView.tabCoverDarkImages = nil;
   [_hostView resetLoggedIn];
   _hostView.tabBarHidden = NO;
   _hostView.titlePositionAdjustment = nil;
