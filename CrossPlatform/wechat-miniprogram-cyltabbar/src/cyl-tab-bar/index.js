@@ -800,7 +800,8 @@ Component({
       const match = /\{\s*([\d.]+)\s*,\s*([\d.]+)\s*\}/.exec(cover.size);
       const width = match ? Number(match[1]) : 37;
       const height = match ? Number(match[2]) : 37;
-      return { image: cover.image, style: `width: ${width}px; height: ${height}px; margin: ${-height / 2}px 0 0 ${-width / 2}px;` };
+      const image = (this.cylModel?.isDark && cover.darkImage) || cover.image;
+      return { image, style: `width: ${width}px; height: ${height}px; margin: ${-height / 2}px 0 0 ${-width / 2}px;` };
     },
 
     /**
@@ -1297,13 +1298,15 @@ Component({
     /**
      * [EN] Covers the tab with this identifier with an image (-cyl_coverVisiableTabImageViewOrTabButton:, the cover of
      *      the iOS example's first tab): the image, at `size` ("{w, h}", default 37 x 37), centered on the tab, which
-     *      it hides; it stays in any selected state. '' or null removes it.
+     *      it hides; it stays in any selected state. '' or null removes it. `darkImage` is drawn while the bar is dark: the
+     *      skin's `CYLTabBarUserInterfaceStyle` first, else the system. Without it, `image` is drawn in both.
      * [CN] 用图片覆盖该标识的 Tab（-cyl_coverVisiableTabImageViewOrTabButton:，iOS 示例第一个 Tab 的封面）：图片按 `size`
-     *      （"{w, h}"，默认 37 x 37）居中显示在 Tab 上并遮住该 Tab；在任何选中状态下都保持。'' 或 null 移除封面。
+     *      （"{w, h}"，默认 37 x 37）居中显示在 Tab 上并遮住该 Tab；在任何选中状态下都保持。'' 或 null 移除封面。TabBar 为深色时绘制 `darkImage`：
+     *      先看皮肤的 `CYLTabBarUserInterfaceStyle`，否则看系统。没有时两种外观都绘制 `image`。
      */
-    cylSetCoverImage(identifier, image, size) {
+    cylSetCoverImage(identifier, image, size, darkImage) {
       if (image) {
-        this.cylCovers[identifier] = { image, size: size || '{37, 37}' };
+        this.cylCovers[identifier] = { image, darkImage: darkImage || '', size: size || '{37, 37}' };
       } else {
         delete this.cylCovers[identifier];
       }

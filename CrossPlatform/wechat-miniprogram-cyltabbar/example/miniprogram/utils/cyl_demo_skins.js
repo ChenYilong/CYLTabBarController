@@ -72,16 +72,6 @@ function cylEffectiveSkin(state) {
 }
 
 /**
- * [EN] The image of a cover in the system's appearance: its `darkImage` in Dark Mode when it has one. As the iOS example's
- *      light/dark image pair, it follows a switch while the app runs (`systemTheme` is part of the tab bar state).
- * [CN] 当前系统外观下的封面图：深色模式且有 `darkImage` 时使用它。与 iOS 示例的浅色/深色图片对一样，运行中切换会跟着更新
- *      （`systemTheme` 属于 TabBar 状态）。
- */
-function cylCoverImage(cover, systemTheme) {
-  return (systemTheme === 'dark' && cover?.darkImage) || cover?.image;
-}
-
-/**
  * [EN] The list row of a skin (cyl_themeListCell): its name, what it changes, its first icon or a swatch of its tint.
  * [CN] 皮肤的列表行（cyl_themeListCell）：名字、修改的内容、第一个图标或 tint 色块。
  */
@@ -177,7 +167,6 @@ function cylSkinReplacesIcons(skin) {
 module.exports = {
   CYL_DEMO_SKINS,
   cylEffectiveSkin,
-  cylCoverImage,
   cylSkinNamed,
   cylSkinSummary,
   cylSkinPreview,

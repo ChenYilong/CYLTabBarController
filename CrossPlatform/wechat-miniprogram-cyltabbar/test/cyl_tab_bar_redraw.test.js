@@ -82,3 +82,24 @@ test('a badge change writes that tab alone', () => {
   assert.deepEqual(bar.writes, [['cylSlots[2]']])
   assert.match(JSON.stringify(bar.data.cylSlots[2]), /"5"/)
 })
+
+test('a cover has a dark image that follows the bar: the skin\'s style first, else the system', () => {
+  const bar = cylBar()
+  const cover = () => bar.data.cylSlots[0].cover.image
+  bar.setData({ configuration: Object.assign(CONFIGURATION(), {
+    CYLTabBarControllerThemes: { Default: {}, Dark: {} },
+    CYLTabBarControllerThemeIdentifier: 'Default',
+    CYLTabBarControllerDarkThemeIdentifier: 'Dark' }) })
+  const themes = (identifier) => bar.cylSetThemeIdentifier(identifier)
+  bar.cylSetCoverImage('a', 'light.png', '', 'dark.png')
+  assert.equal(cover(), 'light.png')
+  themes('Dark')
+  assert.equal(cover(), 'dark.png', 'the dark skin in a light system')
+  themes('Default')
+  assert.equal(cover(), 'light.png')
+  bar.cylSetCoverImage('a', 'only.png')
+  themes('Dark')
+  assert.equal(cover(), 'only.png', 'no dark image: the light one in both')
+  bar.cylSetCoverImage('a', '', '', 'dark.png')
+  assert.equal(bar.data.cylSlots[0].cover, null, 'a dark image without a light one is no cover')
+})
