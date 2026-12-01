@@ -1,10 +1,12 @@
 package com.cyl.tabbar.demo
 
 import android.content.res.Configuration
+import android.graphics.drawable.Drawable
 import android.os.Bundle
 import android.view.Menu
 import android.view.MenuItem
 import android.view.View
+import android.view.ViewTreeObserver
 import android.widget.ImageView
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
@@ -40,7 +42,8 @@ class MainActivity : AppCompatActivity() {
         DemoAssets.install()
         DemoTheme.registerOnce()
         CYLPlusButton.registerPlusButton(DemoPlusButton.Provider)
-        showTabBar(CYLEnums.CYLTabBarStyleType.Default)
+        // [EN] A light / dark switch recreates the activity; the style chosen from the action bar stays, as on iOS. [CN] 切换深浅色会重建 Activity；ActionBar 中选择的样式保持不变，与 iOS 一致。
+        showTabBar(savedInstanceState?.getString(STATE_STYLE)?.let { CYLEnums.CYLTabBarStyleType.valueOf(it) } ?: CYLEnums.CYLTabBarStyleType.Default)
         // [EN] Back pops the pages pushed on the selected tab first (`cyl_pushViewController`). [CN] 返回键先弹出选中 Tab 上 push 的页面（`cyl_pushViewController`）。
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
@@ -48,6 +51,11 @@ class MainActivity : AppCompatActivity() {
                 if (page != null && page.isAdded && page.childFragmentManager.backStackEntryCount > 0) page.childFragmentManager.popBackStack() else finish()
             }
         })
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        controller?.let { outState.putString(STATE_STYLE, it.tabBarStyleType.name) }
     }
 
     /** [EN] Creates the tab bar controller from the shared file, in `style` (the iOS "FlatDesign" / "LiquidGlass" buttons). [CN] 由共用文件以 `style` 样式创建 TabBarController（对应 iOS 的 "FlatDesign" / "LiquidGlass" 按钮）。 */
@@ -74,7 +82,33 @@ class MainActivity : AppCompatActivity() {
         controller.tabBar.tabBarButtonArray.getOrNull(1)?.cylShowBadgeValue("12")
         controller.tabBar.tabBarButtonArray.getOrNull(3)?.cylShowBadgeValue("")
         applyAndroidExtras(controller)
-        controller.view.postDelayed({ showFirstTabCover(controller) }, COVER_DELAY_MS)
+        controller.view.postDelayed({
+            showFirstTabCover(controller)
+            keepFirstTabCover(controller)
+        }, COVER_DELAY_MS)
+    }
+
+    /** [EN] The cover's image for night mode or not: the iOS example's (tests replace it). [CN] 按是否夜间模式返回封面图：iOS 示例的图片（测试会替换）。 */
+    internal var coverImage: (Boolean) -> Drawable? = { night ->
+        (if (night) DemoAssets.drawable(this, "home_select_cover_dark") else null) ?: DemoAssets.drawable(this, "home_select_cover")
+    }
+
+    /** [EN] A skin or new pages rebuild the tab buttons; the new first button is covered again, as on iOS. [CN] 换肤或更换页面会重建 Tab 按钮；与 iOS 一样为新的第一个按钮重新加上封面。 */
+    private fun keepFirstTabCover(controller: CYLTabBarController) {
+        val observer = controller.view.viewTreeObserver
+        observer.addOnGlobalLayoutListener(object : ViewTreeObserver.OnGlobalLayoutListener {
+            override fun onGlobalLayout() {
+                // [EN] The observer is the window's: a replaced controller's listener removes itself. [CN] 该监听属于窗口：控制器被替换后监听器自行移除。
+                if (this@MainActivity.controller !== controller) {
+                    controller.view.viewTreeObserver.takeIf { it.isAlive }?.removeOnGlobalLayoutListener(this)
+                    if (observer.isAlive) observer.removeOnGlobalLayoutListener(this)
+                    return
+                }
+                if (controller.tabBar.tabBarButtonArray.getOrNull(0)?.let { it.cyl_coverView == null } == true) {
+                    controller.view.post { if (controller.tabBar.tabBarButtonArray.getOrNull(0)?.cyl_coverView == null) showFirstTabCover(controller) }
+                }
+            }
+        })
     }
 
     /**
@@ -90,8 +124,7 @@ class MainActivity : AppCompatActivity() {
         if (this.controller !== controller) return
         val button = controller.tabBar.tabBarButtonArray.getOrNull(0) ?: return
         val night = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
-        val image = (if (night) DemoAssets.drawable(this, "home_select_cover_dark") else null)
-            ?: DemoAssets.drawable(this, "home_select_cover") ?: return
+        val image = coverImage(night) ?: return
         val cover = ImageView(this).apply {
             setImageDrawable(image)
             // [EN] Decorative: a screen reader reads the tab. [CN] 装饰性图片：屏幕阅读器朗读 Tab。
@@ -148,5 +181,6 @@ class MainActivity : AppCompatActivity() {
         const val MENU_EXTRAS = 4
         const val MENU_SKIN = 100
         const val COVER_DELAY_MS = 1500L
+        const val STATE_STYLE = "com.cyl.tabbar.demo.tabBarStyle"
     }
 }
