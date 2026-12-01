@@ -356,24 +356,49 @@ open class CYLTabBarHostView: UIView {
      * [EN] An image per tab covering its button (a value, as in the configuration). [CN] 每个 Tab 覆盖其按钮的图片（与配置中相同的值）。
      */
     @objc open var tabCoverImages: [Any]? {
-        didSet {
-            let values = tabCoverImages ?? []
-            let resolver = imageResolver
-            coverGeneration += 1
-            let generation = coverGeneration
-            DispatchQueue.global(qos: .userInitiated).async { [weak self] in
-                let images: [Any] = values.map { value in
-                    var image = CYLTabBarHostView.image(forValue: value, resolver: resolver)
-                    if let name = image as? String {
-                        image = UIImage(named: name) as Any
-                    }
-                    return image is UIImage ? image : NSNull()
+        didSet { reloadTabCovers() }
+    }
+
+    /**
+     * [EN] The dark halves of `tabCoverImages`, by index (values of the same kinds). A cover with one shows it where the tab is
+     *      shown in the dark style (the system's Dark Mode, or a skin's `cyl_userInterfaceStyle(for:)`), and takes its size from
+     *      the light image. No value at an index (`NSNull`, a shorter list, or one that gives no image): the light image in both
+     *      styles. A value without a light image at its index: no cover. Setting either list covers the tabs again.
+     * [CN] `tabCoverImages` 的深色版本，按下标对应（值的类型相同）。带深色版本的封面在 Tab 以深色风格显示时（系统深色模式，或皮肤的
+     *      `cyl_userInterfaceStyle(for:)`）显示它，尺寸取自浅色图片。某下标没有值（`NSNull`、列表较短或取不到图片）时两种风格都用浅色图片；
+     *      某下标只有深色值而没有浅色图片时不显示封面。设置任一列表都会重新覆盖 Tab。
+     */
+    @objc open var tabCoverDarkImages: [Any]? {
+        didSet { reloadTabCovers() }
+    }
+
+    /**
+     * [EN] Loads both cover lists off the main thread, pairs them and covers the tabs. Only the latest load is applied.
+     * [CN] 在后台线程加载两个封面列表，配对后覆盖 Tab。只应用最新一次加载。
+     */
+    private func reloadTabCovers() {
+        let lightValues = tabCoverImages ?? []
+        let darkValues = tabCoverDarkImages ?? []
+        let resolver = imageResolver
+        coverGeneration += 1
+        let generation = coverGeneration
+        DispatchQueue.global(qos: .userInitiated).async { [weak self] in
+            func load(_ value: Any) -> Any {
+                var image = CYLTabBarHostView.image(forValue: value, resolver: resolver)
+                if let name = image as? String {
+                    image = UIImage(named: name) as Any
                 }
-                DispatchQueue.main.async {
-                    guard let self, generation == self.coverGeneration else { return }
-                    self.loadedTabCoverImages = images
-                    self.applyTabCoverImages()
+                return image is UIImage ? image : NSNull()
+            }
+            let light = lightValues.map(load)
+            let dark = darkValues.map(load)
+            DispatchQueue.main.async {
+                guard let self, generation == self.coverGeneration else { return }
+                self.loadedTabCoverImages = light.enumerated().map { index, value in
+                    guard let lightImage = value as? UIImage, index < dark.count, let darkImage = dark[index] as? UIImage else { return value }
+                    return UIImage.cylImage(withImageInfo: lightImage, darkImageInfo: darkImage) as Any? ?? value
                 }
+                self.applyTabCoverImages()
             }
         }
     }
@@ -522,7 +547,7 @@ open class CYLTabBarHostView: UIView {
     private var appConfiguration: [String: Any]?
     /// [EN] The configuration of the manifest that was downloaded. [CN] 已下载清单的配置。
     private var manifestConfiguration: [String: Any]?
-    /// [EN] `tabCoverImages` loaded (UIImage or NSNull), and the tab buttons now covered. [CN] 已加载的 `tabCoverImages`（UIImage 或 NSNull），以及当前被覆盖的 Tab 按钮。
+    /// [EN] `tabCoverImages` loaded and paired with `tabCoverDarkImages` (UIImage or NSNull), and the tab buttons now covered. [CN] 已加载并与 `tabCoverDarkImages` 配对的 `tabCoverImages`（UIImage 或 NSNull），以及当前被覆盖的 Tab 按钮。
     private var loadedTabCoverImages: [Any]?
     private var coveredTabButtons: [(button: UIControl, cover: UIView, selectedCover: UIView)] = []
     private var coverGeneration = 0
