@@ -178,7 +178,7 @@ Old and new IDs of commits that other projects pin (they hold while `master` and
 | `9cb6a1b3` | `bbff08e4` | No |
 | `a707c1ff` | `919d9d27` | No |
 | `b3ac9633` | `aed3c8cd` | No |
-| `d36c7080` | `9337abf1` | Yes: references of closed pull requests keep it |
+| `d36c7080` | `9337abf1` | Only by a fetch of that ID or a mirror clone, which get the references of closed pull requests. A plain clone (what CocoaPods runs) does not get them, so a `:commit` pin fails like the others |
 | `e4647950` | `f13dc2ca` | No |
 | `30d2b6f0` | `e1bf070c` | No |
 | `cvcm-pin-20261130` (`a5cba35c`) | `b133d1c6` | No |
