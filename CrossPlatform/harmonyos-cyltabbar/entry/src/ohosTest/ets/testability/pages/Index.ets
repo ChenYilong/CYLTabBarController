@@ -1,4 +1,4 @@
-import { CYLAnimatedItemAnimationContext, CYLAnimatedItemEngines, CYLAnimatedItemView, CYLBadge, CYLTabBarController,
+import { CYLAnimatedItemAnimationContext, CYLAnimatedItemEngines, CYLAnimatedItemView, CYLBadge, CYLBadgeView, CYLTabBarController,
   CYLTabBarItemAttributes, CYLTabBarStyleType } from 'cyltabbar';
 
 /** [EN] Two tabs of CYLPlusButtonTitleBadgeAnchor.test; the second title is longer than its slot. [CN] 该测试的两个 Tab；第二个标题超出槽位宽度。 */
@@ -42,11 +42,14 @@ function cylSystemTabBarItem(index: number) {
 struct Index {
   @State selectedIndex: number = 0;
   private plusBadge: CYLBadge = new CYLBadge();
+  @State private anchorBadge: CYLBadge = new CYLBadge();
+  @StorageProp('cylTestAnchorWidth') anchorWidth: number = 60;
   @State slotSelectedIndex: number = 1;
   @StorageProp('cylTestLongSlotTitle') longSlotTitle: boolean = false;
 
   aboutToAppear(): void {
     this.plusBadge.showBadgeValue('7');
+    this.anchorBadge.showBadgeValue('9');
     CYLAnimatedItemEngines.register('Rive');
     CYLAnimatedItemEngines.register('Lottie');
     // [EN] The x86_64 debug engine kit marker is a rawfile of the app module (entry), not of this test module.
@@ -99,6 +102,14 @@ struct Index {
       }
       .padding(16)
       .id('cyl-test-title-badge-box')
+      // [EN] A badge on an anchor whose width changes after it was created, for CYLBadgeAnchorWidth.test. [CN] 创建后锚点宽度改变的角标。
+      Stack() {
+        Text('Anchor')
+        CYLBadgeView({ badge: this.anchorBadge, anchorWidth: this.anchorWidth })
+      }
+      .alignContent(Alignment.TopStart)
+      .width(80)
+      .height(24)
       // [EN] A narrow tab bar with a title-only plus button, for CYLPlusButtonTitleBadgeAnchor.test. [CN] 窄 TabBar 与只有标题的加号按钮。
       Column() {
         CYLTabBarController({

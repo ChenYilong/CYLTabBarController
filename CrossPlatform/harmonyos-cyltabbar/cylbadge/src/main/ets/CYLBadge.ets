@@ -330,8 +330,8 @@ const CYL_BADGE_FIRST_FRAME_DELAY: number = 50;
 @Component
 export struct CYLBadgeView {
   @ObjectLink @Watch('cylPlay') badge: CYLBadge;
-  /** [EN] The anchor's width (the icon), to find its right edge. [CN] 锚点（图标）宽度，用于定位其右边缘。 */
-  anchorWidth: number = 26;
+  /** [EN] The anchor's width (the icon), to find its right edge; the badge follows when it changes. [CN] 锚点（图标）宽度，用于定位其右边缘；宽度变化时角标随之移动。 */
+  @Prop anchorWidth: number = 26;
   /**
    * [EN] true: in a right-to-left language the badge is centred on the anchor's top LEFT corner, mirroring `centerOffset.horizontal` too
    *      (AC8). `position` does not mirror on its own. false (default): always the top right corner, as before (tab bar badges).

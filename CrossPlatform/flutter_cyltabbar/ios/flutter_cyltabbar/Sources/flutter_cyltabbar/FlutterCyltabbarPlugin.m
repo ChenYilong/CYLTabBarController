@@ -131,6 +131,7 @@ static UIImage *CYLFlutterAssetImage(NSString *asset, NSObject<FlutterPluginRegi
         [self applyBadgeStyles:arguments[@"badgeStyles"]];
         [self applyPlusButtonBadge:arguments[@"plusButtonBadge"]];
         [self applyTabCoverImages:arguments[@"tabCoverImages"]];
+        [self applyTabCoverDarkImages:arguments[@"tabCoverDarkImages"]];
         id configuration = arguments[@"configuration"];
         [_hostView setConfigurationJSON:[configuration isKindOfClass:[NSString class]] ? configuration : nil];
         // [EN] The manifest to download, after the configuration: the manifest's keys are under the app's own ones.
@@ -185,6 +186,10 @@ static UIImage *CYLFlutterAssetImage(NSString *asset, NSObject<FlutterPluginRegi
     _hostView.tabCoverImages = [value isKindOfClass:[NSArray class]] ? value : nil;
 }
 
+- (void)applyTabCoverDarkImages:(id)value {
+    _hostView.tabCoverDarkImages = [value isKindOfClass:[NSArray class]] ? value : nil;
+}
+
 - (void)handleMethodCall:(FlutterMethodCall *)call result:(FlutterResult)result {
     id arguments = call.arguments;
     if ([call.method isEqualToString:@"setConfiguration"]) {
@@ -203,6 +208,8 @@ static UIImage *CYLFlutterAssetImage(NSString *asset, NSObject<FlutterPluginRegi
         [self applyPlusButtonBadge:arguments];
     } else if ([call.method isEqualToString:@"setTabCoverImages"]) {
         [self applyTabCoverImages:arguments];
+    } else if ([call.method isEqualToString:@"setTabCoverDarkImages"]) {
+        [self applyTabCoverDarkImages:arguments];
     } else if ([call.method isEqualToString:@"setTitlePositionAdjustment"]) {
         [self applyTitlePositionAdjustment:arguments];
     } else if ([call.method isEqualToString:@"simulateMemoryWarning"]) {

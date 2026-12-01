@@ -79,6 +79,7 @@
 | [在 Swift 项目中使用 CYLTabBarController](Swift-Guide.md) | [Using CYLTabBarController in Swift](Swift-Guide.md) |
 | [Swift 迁移第 ③ 阶段：协议、枚举与公开头文件](Swift-Migration-Phase3.md) | [Swift migration phase ③: protocols, enums and the public headers](Swift-Migration-Phase3.md) |
 | [iOS 核心层迁移到 Swift](Swift-Migration.md) | [Migrating the iOS core layer to Swift](Swift-Migration.md) |
+| [Swift package slimming](Swift-Package-Slimming.md) | [Swift package slimming](Swift-Package-Slimming.md) |
 | [在 SwiftUI 项目中集成 CYLTabBarController](SwiftUI-Integration.md) | [Integrating CYLTabBarController in a SwiftUI app](SwiftUI-Integration.md) |
 | [TODO 总览与清理进度](TODO-Sweep.md) | [TODO sweep: every open TODO and its status](TODO-Sweep.md) |
 | [Tab 的无障碍与 UI 测试](Tab-Accessibility.md) | [Tab Accessibility and UI Tests](Tab-Accessibility.md) |
@@ -192,6 +193,7 @@ docs/
 ├── Swift-Guide.md
 ├── Swift-Migration-Phase3.md
 ├── Swift-Migration.md
+├── Swift-Package-Slimming.md
 ├── SwiftUI-Integration.md
 ├── TODO-Sweep.md
 ├── Tab-Accessibility.md

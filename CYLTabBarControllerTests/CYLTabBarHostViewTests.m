@@ -17,6 +17,36 @@ static UIImage *CYLHostTestsImage(void) {
     }];
 }
 
+/// [EN] A one-color 24 pt image. [CN] 单色 24 pt 图片。
+static UIImage *CYLHostTestsColorImage(UIColor *color) {
+    UIGraphicsImageRenderer *renderer = [[UIGraphicsImageRenderer alloc] initWithSize:CGSizeMake(24, 24)];
+    return [renderer imageWithActions:^(UIGraphicsImageRendererContext *context) {
+        [color setFill];
+        [context fillRect:CGRectMake(0, 0, 24, 24)];
+    }];
+}
+
+/// [EN] The color of the middle pixel the layer of `view` draws, as "r g b" in tenths: what is shown, not what the view's image could resolve to. [CN] `view` 的图层实际绘制的中心像素颜色，以十分位的 "r g b" 表示：即实际显示的内容，而非其图片可解析出的内容。
+static NSString *CYLHostTestsDrawnColor(UIView *view) {
+    if (!view || CGRectIsEmpty(view.bounds)) {
+        return @"nothing";
+    }
+    unsigned char pixel[4] = { 0 };
+    CGColorSpaceRef space = CGColorSpaceCreateDeviceRGB();
+    CGContextRef context = CGBitmapContextCreate(pixel, 1, 1, 8, 4, space, (CGBitmapInfo)kCGImageAlphaPremultipliedLast);
+    CGColorSpaceRelease(space);
+    CGContextTranslateCTM(context, -CGRectGetMidX(view.bounds), -CGRectGetMidY(view.bounds));
+    [view.layer renderInContext:context];
+    CGContextRelease(context);
+    return [NSString stringWithFormat:@"%d %d %d", pixel[0] / 26, pixel[1] / 26, pixel[2] / 26];
+}
+
+/// [EN] What a view showing `color` draws. [CN] 显示 `color` 的视图所绘制的结果。
+static NSString *CYLHostTestsDrawnColorOf(UIColor *color) {
+    UIImageView *view = [[UIImageView alloc] initWithImage:CYLHostTestsColorImage(color)];
+    return CYLHostTestsDrawnColor(view);
+}
+
 @interface CYLTabBarHostView (CYLTabBarHostViewTests)
 + (id)imageForValue:(id)value resolver:(UIImage * (^)(id))resolver;
 @end
@@ -396,6 +426,127 @@ static NSString *const CYLHostTestsLoggedInKey = @"CYLTabBarControllerLoggedIn";
     XCTAssertTrue([tabBarController.context hasPrefix:@"CYLTabBarHostView-"]);
     XCTAssertEqualObjects(tabBarController.viewControllers.firstObject.view.backgroundColor, UIColor.clearColor);
     XCTAssertEqual(tabBarController.parentViewController, self.window.rootViewController);
+}
+
+/// [EN] A light cover and its dark half follow the style the tab is shown in, also when it changes afterwards; without a dark half the light image shows; a dark half alone covers nothing. FlatDesign, whose views take the bar's style in this host-less target.
+/// [CN] 浅色封面及其深色版本跟随 Tab 的显示风格，之后改变时同样跟随；没有深色版本时显示浅色图片；只有深色版本时不覆盖。使用扁平样式：在本无宿主测试目标中其视图采用 TabBar 的风格。
+- (void)testADarkCoverShowsWhereTheTabIsShownDark {
+    UIImage *red = CYLHostTestsColorImage(UIColor.redColor);
+    UIImage *blue = CYLHostTestsColorImage(UIColor.blueColor);
+    UIImage *green = CYLHostTestsColorImage(UIColor.greenColor);
+    CYLTabBarHostView *hostView = [self hostViewInWindow];
+    self.window.overrideUserInterfaceStyle = UIUserInterfaceStyleLight;
+    hostView.tabCoverImages = @[ red, red, [NSNull null] ];
+    hostView.tabCoverDarkImages = @[ blue, [NSNull null], blue ];
+    hostView.configuration = @{
+        CYLTabBarControllerStyleType : @"flatDesign",
+        // [EN] With icons: the covers are applied once a tab button's icon is wider than 10 pt. [CN] 带图标：Tab 按钮的图标宽于 10 pt 后才应用封面。
+        CYLTabBarControllerTabBarItemsAttributes : @[ @{ CYLTabBarItemTitle : @"A", CYLTabBarItemIdentifier : @"a", CYLTabBarItemImage : CYLHostTestsImage() },
+                                                      @{ CYLTabBarItemTitle : @"B", CYLTabBarItemIdentifier : @"b", CYLTabBarItemImage : CYLHostTestsImage() },
+                                                      @{ CYLTabBarItemTitle : @"C", CYLTabBarItemIdentifier : @"c", CYLTabBarItemImage : CYLHostTestsImage() } ],
+    };
+    [self waitForTabBarControllerOf:hostView];
+    CYLTabBarController *tabBarController = hostView.tabBarController;
+    XCTAssertNotNil(tabBarController);
+    if (!tabBarController) {
+        return;
+    }
+    NSArray<UIViewController *> *pages = tabBarController.viewControllers;
+    [self waitForCoverCount:1 ofButton:pages[1].cyl_tabButton in:tabBarController];
+    [self waitForCoverCount:1 ofButton:pages[0].cyl_tabButton in:tabBarController];
+
+    // [EN] Covers are added one at a time, some after a delay: wait before asserting one is absent. [CN] 封面逐个添加，部分带延迟：断言某个封面不存在前先等待。
+    [NSRunLoop.currentRunLoop runUntilDate:[NSDate dateWithTimeIntervalSinceNow:0.5]];
+    [self assertCovers:pages[0].cyl_tabButton show:UIColor.redColor message:@"light style, paired"];
+    [self assertCovers:pages[1].cyl_tabButton show:UIColor.redColor message:@"light style, no dark half"];
+    XCTAssertEqual([self coversOfButton:pages[2].cyl_tabButton].count, 0u, @"a dark half alone covers nothing");
+
+    tabBarController.tabBar.overrideUserInterfaceStyle = UIUserInterfaceStyleDark;
+    [self coverStyleTurnsDarkInside:tabBarController];
+    [self assertCovers:pages[0].cyl_tabButton show:UIColor.blueColor message:@"turned dark afterwards, paired"];
+    [self assertCovers:pages[1].cyl_tabButton show:UIColor.redColor message:@"turned dark, no dark half"];
+
+    hostView.tabCoverDarkImages = @[ green ];
+    [self waitForCoverOfButton:pages[0].cyl_tabButton showing:UIColor.greenColor];
+    [self waitForCoverCount:1 ofButton:pages[1].cyl_tabButton in:tabBarController];
+    [self assertCovers:pages[0].cyl_tabButton show:UIColor.greenColor message:@"only the dark list changed"];
+    [self assertCovers:pages[1].cyl_tabButton show:UIColor.redColor message:@"a shorter dark list"];
+}
+
+/// [EN] The FlatDesign bar takes the tab bar's override, as a theme sets both. [CN] 扁平样式 TabBar 取 TabBar 的覆盖值，与主题同时设置两者一致。
+- (void)coverStyleTurnsDarkInside:(CYLTabBarController *)tabBarController {
+    NSMutableArray<UIView *> *queue = [NSMutableArray arrayWithObject:tabBarController.view];
+    while (queue.count > 0) {
+        UIView *view = queue.firstObject;
+        [queue removeObjectAtIndex:0];
+        if ([NSStringFromClass(view.class) hasSuffix:@"CYLFlatDesignTabBar"]) {
+            view.overrideUserInterfaceStyle = UIUserInterfaceStyleDark;
+        }
+        [queue addObjectsFromArray:view.subviews];
+    }
+    [tabBarController.view layoutIfNeeded];
+    [NSRunLoop.currentRunLoop runUntilDate:[NSDate dateWithTimeIntervalSinceNow:0.3]];
+}
+
+/// [EN] The cover buttons on a tab button: plain buttons with a normal image that take no touches. [CN] Tab 按钮上的封面按钮：带普通状态图片、不接收触摸的按钮。
+- (NSArray<UIButton *> *)coversOfButton:(UIControl *)tabButton {
+    NSMutableArray<UIButton *> *covers = [NSMutableArray array];
+    NSMutableArray<UIView *> *queue = [NSMutableArray arrayWithArray:tabButton.subviews];
+    while (queue.count > 0) {
+        UIView *view = queue.firstObject;
+        [queue removeObjectAtIndex:0];
+        if ([view isKindOfClass:UIButton.class] && !view.userInteractionEnabled && view.accessibilityElementsHidden && [(UIButton *)view imageForState:UIControlStateNormal]) {
+            [covers addObject:(UIButton *)view];
+        }
+        [queue addObjectsFromArray:view.subviews];
+    }
+    return covers;
+}
+
+- (void)waitForCoverCount:(NSUInteger)count ofButton:(UIControl *)tabButton in:(CYLTabBarController *)tabBarController {
+    NSDate *deadline = [NSDate dateWithTimeIntervalSinceNow:5];
+    while ([self coversOfButton:tabButton].count < count && deadline.timeIntervalSinceNow > 0) {
+        [tabBarController.view layoutIfNeeded];
+        [NSRunLoop.currentRunLoop runUntilDate:[NSDate dateWithTimeIntervalSinceNow:0.05]];
+    }
+    XCTAssertGreaterThanOrEqual([self coversOfButton:tabButton].count, count, @"the tab is covered");
+}
+
+- (void)waitForCoverOfButton:(UIControl *)tabButton showing:(UIColor *)color {
+    NSDate *deadline = [NSDate dateWithTimeIntervalSinceNow:5];
+    while (![CYLHostTestsDrawnColor([self coversOfButton:tabButton].firstObject.imageView) isEqual:CYLHostTestsDrawnColorOf(color)]
+           && deadline.timeIntervalSinceNow > 0) {
+        [NSRunLoop.currentRunLoop runUntilDate:[NSDate dateWithTimeIntervalSinceNow:0.05]];
+    }
+}
+
+/// [EN] Every cover's image view draws `color`. [CN] 每个封面的图片视图实际绘制 `color`。
+- (void)assertCovers:(UIControl *)tabButton show:(UIColor *)color message:(NSString *)message {
+    NSArray<UIButton *> *covers = [self coversOfButton:tabButton];
+    XCTAssertGreaterThan(covers.count, 0u, @"%@: covered", message);
+    for (UIButton *cover in covers) {
+        XCTAssertEqualObjects(CYLHostTestsDrawnColor(cover.imageView), CYLHostTestsDrawnColorOf(color), @"%@ (trait %ld)", message, (long)cover.traitCollection.userInterfaceStyle);
+    }
+}
+
+/// [EN] The default style (Liquid Glass on iOS 26 and later), built while the window is dark: the paired cover draws its dark half. A later change is not checked here. [CN] 默认样式（iOS 26 及以上为液态玻璃），在窗口为深色时构建：配对的封面绘制深色版本。此处不检查之后的切换。
+- (void)testADarkCoverShowsInTheDefaultStyleBuiltWhileDark {
+    CYLTabBarHostView *hostView = [self hostViewInWindow];
+    self.window.overrideUserInterfaceStyle = UIUserInterfaceStyleDark;
+    hostView.tabCoverImages = @[ CYLHostTestsColorImage(UIColor.redColor) ];
+    hostView.tabCoverDarkImages = @[ CYLHostTestsColorImage(UIColor.blueColor) ];
+    hostView.configuration = @{ CYLTabBarControllerTabBarItemsAttributes : @[ @{ CYLTabBarItemTitle : @"A", CYLTabBarItemIdentifier : @"a", CYLTabBarItemImage : CYLHostTestsImage() },
+                                                                               @{ CYLTabBarItemTitle : @"B", CYLTabBarItemIdentifier : @"b", CYLTabBarItemImage : CYLHostTestsImage() } ] };
+    [self waitForTabBarControllerOf:hostView];
+    CYLTabBarController *tabBarController = hostView.tabBarController;
+    XCTAssertNotNil(tabBarController);
+    if (!tabBarController) {
+        return;
+    }
+    UIControl *first = tabBarController.viewControllers.firstObject.cyl_tabButton;
+    [self waitForCoverCount:1 ofButton:first in:tabBarController];
+    [self waitForCoverOfButton:first showing:UIColor.blueColor];
+    [self assertCovers:first show:UIColor.blueColor message:@"built while dark"];
 }
 
 - (void)testSelectedIndexAndTabCallbackCountTheConfigurationTabs {
