@@ -499,6 +499,7 @@ docs/
 │   ├── ios-badge-breathe-not-under-icon.png
 │   ├── ios-badges-follow-swapped-animation-skin.png
 │   ├── ios-badges-on-animated-item-component.png
+│   ├── ios-config-theme-flat-switch-1cb29902.png
 │   ├── ios-configuration-localization-bundle.png
 │   ├── ios-default-tab-bar-height-liquid-glass.png
 │   ├── ios-demo-localized-playback-zh-hans.png
@@ -512,6 +513,7 @@ docs/
 │   ├── ios-example-taglist-badges-141740e8.png
 │   ├── ios-example-taglist-callout-scroll-below-00b40e8d.png
 │   ├── ios-example-taglist-pages-light-dark-00b40e8d.png
+│   ├── ios-flat-skin-restore-1cb29902.png
 │   ├── ios-flatdesign-animateditem-tab-ios26-4-a6e88609.png
 │   ├── ios-flatdesign-gif-no-image-under-animation-ios26-4-5ba3a089.png
 │   ├── ios-flatdesign-hide-show.png
@@ -521,6 +523,7 @@ docs/
 │   ├── ios-flutter-host-driven.png
 │   ├── ios-gif-image-rest-then-play.png
 │   ├── ios-gif-svga-tint-option.png
+│   ├── ios-home-cover-light-dark-3bfcdf2a.png
 │   ├── ios-layout-block-dealloc-executor.png
 │   ├── ios-lifecycle-teardown-release-tab-bar-controller.png
 │   ├── ios-lottie-pag-tint-option.png
