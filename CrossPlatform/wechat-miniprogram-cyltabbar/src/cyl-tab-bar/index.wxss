@@ -237,7 +237,9 @@
   position: relative;
   margin-top: 2px;
 }
+/* [EN] A block: as inline text it takes the box's line height and sits 8 px below the tab titles. [CN] 块级：按行内文本排版时会采用容器行高，比 Tab 标题低 8 px。 */
 .cyl-plus-title-box > .cyl-title {
+  display: block;
   margin-top: 0;
 }
 .cyl-plus-title-box > .cyl-plus-badge,

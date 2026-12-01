@@ -9,6 +9,7 @@ import cylAnimatedItemColorResolverTest from './CYLAnimatedItemColorResolver.tes
 import cylIconRenderingModeTest from './CYLIconRenderingMode.test';
 import cylAnimatedItemFlatContrastTest from './CYLAnimatedItemFlatContrast.test';
 import cylAnimatedItemBadgeAnchorTest from './CYLAnimatedItemBadgeAnchor.test';
+import cylBadgeAnchorWidthTest from './CYLBadgeAnchorWidth.test';
 import cylPlusButtonTitleBadgeAnchorTest from './CYLPlusButtonTitleBadgeAnchor.test';
 import cylTabSlotWidthsTest from './CYLTabSlotWidths.test';
 
@@ -24,6 +25,7 @@ export default function testsuite() {
   cylIconRenderingModeTest();
   cylAnimatedItemFlatContrastTest();
   cylAnimatedItemBadgeAnchorTest();
+  cylBadgeAnchorWidthTest();
   cylPlusButtonTitleBadgeAnchorTest();
   cylTabSlotWidthsTest();
 }
