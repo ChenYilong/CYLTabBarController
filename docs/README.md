@@ -497,6 +497,7 @@ docs/
 │   ├── ios-badge-breathe-not-under-icon.png
 │   ├── ios-badges-follow-swapped-animation-skin.png
 │   ├── ios-badges-on-animated-item-component.png
+│   ├── ios-config-theme-flat-switch-1cb29902.png
 │   ├── ios-configuration-localization-bundle.png
 │   ├── ios-default-tab-bar-height-liquid-glass.png
 │   ├── ios-demo-localized-playback-zh-hans.png
