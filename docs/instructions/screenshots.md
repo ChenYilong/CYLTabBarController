@@ -35,3 +35,7 @@ by tag and kept under 200 lines: see [instructions.md](instructions.md)).
   related document and repeat the header as its text label.
 
 - Screenshots of a tab bar (added 2026-11-18, maintainer): crop with at least 24 pt (72 px at @3x) above the raised plus button (or the bar), measured on the image (the drawn plus button and its badge reach above its accessibility frame), so the plus button and badges are whole; the stitched image keeps a white gap (`scripts/stitch-screenshots.py --top-gap`, 24 px by default) between every header or caption band and the screenshot below. Full rule: docs/Screenshot-Guidelines.md, "Space above the tab bar and below the bands".
+
+## Screenshot storage (added 2026-12-02)
+
+- **Since 2026-12-02 (issue 826), replacing the older "commit under `docs/assets/`" wording: new screenshots go to the repository `ChenYilong/CYLTabBarController-assets` and documents link to them; the steps are in `docs/Screenshot-Guidelines.md`, "Where screenshots are stored". All label and layout rules stay.**

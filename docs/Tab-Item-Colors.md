@@ -138,19 +138,19 @@ NSDictionary *live = @{
 
 HarmonyOS 6.0.0.112, Mate 70 Pro emulator, Windows 11, hvigor (DevEco Studio), CYLTabBarController 6bb91067 (before) and the fillColor fix on top of it (after), feat/harmony-animated-item-engines, 2026-11-30. Purpose: HarmonyOS SVG tab icon tint
 
-![HarmonyOS SVG tab icons before and after the tint fix, light and dark](assets/harmonyos-tab-icon-tint-fillcolor-fix.png)
+![HarmonyOS SVG tab icons before and after the tint fix, light and dark](https://raw.githubusercontent.com/ChenYilong/CYLTabBarController-assets/main/harmonyos-tab-icon-tint-fillcolor-fix.png)
 
 | 中文 | English |
 |:---|:---|
 | Android（API 35 模拟器，Demo「Icon rendering mode (#787)」）。从上到下：默认样式选中 Home、选中 Video；液态玻璃选中 Home、选中 Video。Home 与 Video 为 "template"（Home 有自己的图标颜色：灰 / 红；Video 使用 TabBar 着色），Favor 为 "original"（设置了灰色图标颜色仍保持黄色），Shop 为 "automatic"（没有图标颜色，按原图绘制）。| Android (API 35 emulator, demo "Icon rendering mode (#787)"). Top to bottom: default style with Home selected, with Video selected; Liquid Glass with Home selected, with Video selected. Home and Video are "template" (Home has its own icon colors: gray / red; Video takes the bar's tint), Favor is "original" (stays yellow although its icon color is gray), Shop is "automatic" (no icon color, drawn as it is). |
 
-![Icon rendering mode on Android](assets/tab-item-icon-rendering-android.png)
+![Icon rendering mode on Android](https://raw.githubusercontent.com/ChenYilong/CYLTabBarController-assets/main/tab-item-icon-rendering-android.png)
 
 | 中文 | English |
 |:---|:---|
 | iOS 26.1（iPhone 17 Pro Max 模拟器，ObjC Demo 图库「8.5 Icon rendering mode (#787)」）。从上到下：选中 Home、选中 Video。Home 与 Video 为 "template"（Home 选中为自己的红色；Video 选中为 TabBar 的蓝色），Fishpond 为 "original"（设置了灰色图标颜色仍保持原色），Account 为 "automatic"（按原图绘制）。 | iOS 26.1 (iPhone 17 Pro Max simulator, ObjC demo gallery "8.5 Icon rendering mode (#787)"). Top to bottom: Home selected, Video selected. Home and Video are "template" (Home selected in its own red; Video selected in the bar's blue), Fishpond is "original" (keeps its colors although its icon color is gray), Account is "automatic" (drawn as it is). |
 
-![Icon rendering mode on iOS](assets/tab-item-icon-rendering-ios.png)
+![Icon rendering mode on iOS](https://raw.githubusercontent.com/ChenYilong/CYLTabBarController-assets/main/tab-item-icon-rendering-ios.png)
 
 ## 状态 / Status
 

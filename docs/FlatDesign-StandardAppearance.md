@@ -140,4 +140,4 @@ tabBarController.tabBar.standardAppearance = appearance
 |:---|:---|
 | 已验证（2026-11-10，iOS 26.1，iPhone 17 Pro Max 模拟器，ObjC 示例）：点击导航栏「Flat Design」切换到扁平样式，再多次点击「standardAppearance theme (shared by Liquid Glass and FlatDesign)」行。从上到下：红色标题主题、深色主题、粉色选中背景主题、恢复默认；扁平 TabBar 的背景、标题颜色与选中背景都随 `standardAppearance` 变化。 | Verified (2026-11-10, iOS 26.1, iPhone 17 Pro Max simulator, ObjC example): "Flat Design" in the navigation bar switches to FlatDesign, then the "standardAppearance theme (shared by Liquid Glass and FlatDesign)" row is tapped several times. Top to bottom: a red-title theme, a dark theme, a pink selected-background theme, back to the default; the flat tab bar's background, title colors and selected background all follow `standardAppearance`. |
 
-![FlatDesign standardAppearance themes](assets/flatdesign-standard-appearance-ios.png)
+![FlatDesign standardAppearance themes](https://raw.githubusercontent.com/ChenYilong/CYLTabBarController-assets/main/flatdesign-standard-appearance-ios.png)

@@ -106,3 +106,7 @@ by tag and kept under 200 lines: see [instructions.md](instructions.md)).
     each branch.
   - Push only to branches that have an open pull request; do not recreate a branch that was deleted after its pull
     request was closed or merged.
+
+## Screenshot storage (added 2026-12-02)
+
+- **Since 2026-12-02 (issue 826), replacing the older "commit under `docs/assets/`" wording: new screenshots go to the repository `ChenYilong/CYLTabBarController-assets` and documents link to them; the steps are in `docs/Screenshot-Guidelines.md`, "Where screenshots are stored". All label and layout rules stay.**

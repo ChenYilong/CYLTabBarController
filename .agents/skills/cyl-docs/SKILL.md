@@ -206,3 +206,7 @@ The instruction files (`AGENTS.md`, `instructions.md`, `docs/instructions.md`, `
 ## Read in full before any task (added 2026-11-22, owner)
 
 Before any task in this repository, read `docs/instructions/behavioral.md` in full (tag `behavioral`, linked at the top of `AGENTS.md` and `instructions.md`). Files marked "read in full" are linked at the top of the root instruction files under their own tag heading: `docs/instructions/instructions.md`, rule 5.
+
+## Screenshot storage (added 2026-12-02)
+
+- **Since 2026-12-02 (issue 826), replacing the older "commit under `docs/assets/`" wording: new screenshots go to the repository `ChenYilong/CYLTabBarController-assets` and documents link to them; the steps are in `docs/Screenshot-Guidelines.md`, "Where screenshots are stored". All label and layout rules stay.**

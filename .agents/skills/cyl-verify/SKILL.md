@@ -269,3 +269,7 @@ For tests that only run on arm64 (PAG and Rive playback): Plan 1 changes CYLTabB
 ## Getting a CI result (added 2026-12-01, owner)
 
 Local first: run the CI job's own command on the commit to be pushed. If it cannot run here, ask the platform's session (`mac*` for iOS, `win*` for other platforms, same repository, online). Only then wait for GitHub CI, the last choice. Job-to-command table and limits: `docs/instructions/testing.md`.
+
+## Screenshot storage (added 2026-12-02)
+
+- **Since 2026-12-02 (issue 826), replacing the older "commit under `docs/assets/`" wording: new screenshots go to the repository `ChenYilong/CYLTabBarController-assets` and documents link to them; the steps are in `docs/Screenshot-Guidelines.md`, "Where screenshots are stored". All label and layout rules stay.**

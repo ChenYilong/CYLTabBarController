@@ -50,14 +50,14 @@ Skill: `.agents/skills/cyl-resources/SKILL.md`.
 
 Android API 37 emulator (CYL_Second_API_37, assembleDebug) and HarmonyOS 6.0.0.112 Mate 70 Pro emulator (hvigor), Windows 11, CYLTabBarController 9cb6a1b3 with the uncommitted changes committed with this image, feat/harmony-animated-item-engines, 2026-11-30. Purpose: CYLTabBar logo on the launch screen
 
-![Launch screens with the CYLTabBar logo, Android and HarmonyOS](../assets/launch-screen-logo-android-harmonyos.png)
+![Launch screens with the CYLTabBar logo, Android and HarmonyOS](https://raw.githubusercontent.com/ChenYilong/CYLTabBarController-assets/main/launch-screen-logo-android-harmonyos.png)
 
 React Native 与 Flutter 主示例的启动页（第二个 Windows 会话拍摄）。Launch screens of the React Native and Flutter main examples (taken by a second Windows session).
 
 Android API 37 emulator (1080x2400, headless), Windows 11, CYLTabBarController e4647950, 2026-11-30. Purpose: React Native and Flutter Android launch screens
 
-![Launch screens of the React Native and Flutter Android examples](../assets/launch-screen-android-rn-flutter.png)
+![Launch screens of the React Native and Flutter Android examples](https://raw.githubusercontent.com/ChenYilong/CYLTabBarController-assets/main/launch-screen-android-rn-flutter.png)
 
 Android API 37 emulator (1080x2400, headless), Windows 11, CYLTabBarController b1836328, 2026-11-30. Purpose: launch screens of the PAG and Rive examples (React Native, Flutter)
 
-![Launch screens of the React Native and Flutter PAG and Rive examples on Android](../assets/launch-screen-android-rn-flutter-pag-rive.png)
+![Launch screens of the React Native and Flutter PAG and Rive examples on Android](https://raw.githubusercontent.com/ChenYilong/CYLTabBarController-assets/main/launch-screen-android-rn-flutter-pag-rive.png)
