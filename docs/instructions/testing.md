@@ -59,7 +59,7 @@ scripts/publish-android.sh staging        # Android library: build and check the
 
 ## Getting a CI result: local first, GitHub CI last (added 2026-12-01, owner)
 
-When a task needs the result of a CI job, get it in this order. Go to the next step only when the one before cannot give
+When a task needs the result of a CI job, get it in this order. While you wait for a CI run, follow the `ci-cd` tag ([ci-cd.md](ci-cd.md)). Go to the next step only when the one before cannot give
 it.
 
 1. **This machine.** Run the same command the CI job runs, on the commit that will be pushed. Read a script before

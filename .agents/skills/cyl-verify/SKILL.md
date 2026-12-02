@@ -273,3 +273,10 @@ Local first: run the CI job's own command on the commit to be pushed. If it cann
 ## Screenshot storage (added 2026-12-02)
 
 - **Since 2026-12-02 (issue 826), replacing the older "commit under `docs/assets/`" wording: new screenshots go to the image repository https://github.com/ChenYilong/ChenYilong, in the folder named like this repository plus `docs/assets`, which is `CYLTabBarController/docs/assets` (https://github.com/ChenYilong/ChenYilong/tree/master/CYLTabBarController/docs/assets), and documents link to them as `https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/<file>`; the steps are in `docs/Screenshot-Guidelines.md`, "Where screenshots are stored". All label and layout rules stay.**
+
+## Waiting for a CI result (tag `ci-cd`, added 2026-12-02)
+
+Whenever you wait for CI: do not idle. Run the local equivalent of each applicable job on the same commit (same command or script, see
+`docs/instructions/testing.md`), debug and fix a failing job locally with the job's own command, push once (a push cancels the running
+CI), read runs by the full head SHA, and report where each check ran (GitHub CI runner, or local macOS and Xcode version). Full rule:
+`docs/instructions/ci-cd.md`.

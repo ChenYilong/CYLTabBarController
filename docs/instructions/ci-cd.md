@@ -1,0 +1,24 @@
+# CI/CD waiting and local verification (tag: `ci-cd`)
+
+Added 2026-12-02 by the owner. [AGENTS.md](../../AGENTS.md#cicd-waiting-and-local-verification-tag-ci-cd) keeps the summary of this
+tag; read this file whenever a task has to wait for a CI result. The commands per job are in
+[testing.md](testing.md#getting-a-ci-result-local-first-github-ci-last-added-2026-12-01-owner).
+
+1. **Trigger.** Every time you need to wait for a CI result: a pushed head, a pull request check, a job in the queue.
+2. **Do not idle while CI runs.** In the same turn, start the local equivalent of each CI job that applies to the change, on the
+   same commit that was pushed (or will be pushed). Start with the cheapest job that can fail. Long jobs (pod lib lint, the demo
+   builds) run in the background; wait for them with a monitor, not with sleep chains.
+3. **Equivalent means the same command or script.** Use the table in [testing.md](testing.md) (shellcheck, pod lib lint,
+   framework build and analyze, unit tests, Carthage, demo jobs) and the scripts the workflow calls (`scripts/ci-build-example.sh`,
+   `scripts/ci-spm-products.sh`, `scripts/pod-lint.sh`). Read a script before running it; use only this session's simulators, by UDID.
+4. **When CI fails.** Read the log of the failing job (`mcp__github__get_job_logs`, or `gh run view --log-failed` if it is allowed),
+   reproduce the failure locally with the job's own command, fix it, and run the same command locally until it passes. Then push
+   **once**: a push cancels the running CI of the previous head, so batch the fixes. Never put a skip marker in a commit.
+5. **Debugging order.** Local first, another session second, GitHub CI last (see testing.md). If the failure only happens on the runner
+   (macOS 26 on CI, macOS 27 locally), say so and compare the two environments before changing code.
+6. **Reading results.** Ask for the runs of the full head SHA (`mcp__github__actions_list`); an eight-character SHA matches nothing.
+   Do not poll in short loops. A run `cancelled` because of a newer push is not a failure of the older head.
+7. **Stuck queue.** If jobs stay queued for a long time, the local results stand in for them; say so in the report and keep checking.
+8. **Report.** Say where each check ran: GitHub CI (which runner) or locally (macOS and Xcode version), with the result line.
+   A task is done only when the final head has every required run `success`, or when the report names the run that is still
+   missing and why.

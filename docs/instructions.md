@@ -26,6 +26,7 @@
 | [规则：代码规则（tag: `code`）](#cn规则代码规则tag-code) | [Rules: Code rules (tag: `code`)](#enrules-code-rules-tag-code) |
 | [规则：角标调试（tag: `badges`）](#cn规则角标调试tag-badges) | [Rules: Badge debugging (tag: `badges`)](#enrules-badge-debugging-tag-badges) |
 | [规则：截图（tag: `screenshots`）](#cn规则截图tag-screenshots) | [Rules: Screenshots (tag: `screenshots`)](#enrules-screenshots-tag-screenshots) |
+| [规则：CI/CD 等待与本机验证（tag: `ci-cd`）](#cn规则cicd-等待与本机验证tag-ci-cd) | [Rules: CI/CD waiting and local verification (tag: `ci-cd`)](#enrules-cicd-waiting-and-local-verification-tag-ci-cd) |
 | [规则：附件与图片（tag: `assets`）](#cn规则附件与图片tag-assets) | [Rules: Attachments and images (tag: `assets`)](#enrules-attachments-and-images-tag-assets) |
 | [规则：测试与命令（tag: `testing`）](#cn规则测试与命令tag-testing) | [Rules: Testing and commands (tag: `testing`)](#enrules-testing-and-commands-tag-testing) |
 | [规则：Git、提交与拉取请求（tag: `git`）](#cn规则git提交与拉取请求tag-git) | [Rules: Git, commits and pull requests (tag: `git`)](#enrules-git-commits-and-pull-requests-tag-git) |
@@ -93,6 +94,15 @@
 | 本条按用户要求使用英文（见右列）。 | Screenshots (added 2026-11-18): one column with several rows first; two columns with several rows only when one column would be taller than one phone screen (height above about 2.17 times the width); with a header band (platform and OS version, simulator / emulator / device, host OS, IDE version, commit, branch, date, purpose), a caption band above each cell and a footer band (result and method), in English, never overlapping the screenshots. Full rules, the reference example and the tool `scripts/stitch-screenshots.py`: [Screenshot-Guidelines.md](Screenshot-Guidelines.md). |
 | 本条按用户要求使用英文（见右列）。 | Screenshots of a tab bar (added 2026-11-18, maintainer): crop with at least 24 pt (72 px at @3x) above the raised plus button (or the bar), measured on the image (the drawn plus button and its badge reach above its accessibility frame), so the plus button and badges are whole; the stitched image keeps a white gap (`scripts/stitch-screenshots.py --top-gap`, 24 px by default) between every header or caption band and the screenshot below. Full rule: docs/Screenshot-Guidelines.md, "Space above the tab bar and below the bands". |
 | 完整规则：[docs/instructions/screenshots.md](instructions/screenshots.md)。 | Full rules: [docs/instructions/screenshots.md](instructions/screenshots.md). |
+
+## [CN]规则：CI/CD 等待与本机验证（tag: `ci-cd`）
+## [EN]Rules: CI/CD waiting and local verification (tag: `ci-cd`)
+
+| 中文 | English |
+|:---|:---|
+| 本条按用户要求使用英文（见右列）。 | Every time a task must wait for a CI result, do not idle: run the local equivalent of the CI jobs on the same commit (same command or script), and debug and fix CI failures locally first. |
+| 本条按用户要求使用英文（见右列）。 | Push once after the fixes (a push cancels the running CI); no skip markers; read results by the full head SHA; do not poll in short loops. Say where each check ran: GitHub CI (which runner) or locally (macOS and Xcode version). |
+| 完整规则：[docs/instructions/ci-cd.md](instructions/ci-cd.md)。 | Full rules: [docs/instructions/ci-cd.md](instructions/ci-cd.md). |
 
 ## [CN]规则：附件与图片（tag: `assets`）
 ## [EN]Rules: Attachments and images (tag: `assets`)

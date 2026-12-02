@@ -134,6 +134,13 @@ Every rule has a tag. Each tag has a visible heading with its summary; the full 
 - Reads only; adding files follows the `screenshots` tag. This is the one outside path the `file-scope` tag allows for images (owner, 2026-12-02).
 - Full rule: at reference of this tag (not required; do not read by default).
 
+## CI/CD waiting and local verification (tag: `ci-cd`)
+
+- Every time a task must wait for a CI result, do not idle: run the local equivalent of the CI jobs on the same commit (same command or script), and debug and fix CI failures locally first.
+- Push once after the fixes (a push cancels the running CI); no skip markers; read results by the full head SHA; do not poll in short loops.
+- Say where each check ran: GitHub CI (which runner) or locally (macOS and Xcode version).
+- Full rule: at reference of this tag (not required; do not read by default).
+
 ## Git, commits and pull requests (tag: `git`)
 
 - **Before any git operation, read the `git` reference doc in full, then run the git command.**
@@ -181,6 +188,7 @@ Every rule has a tag. Each tag has a visible heading with its summary; the full 
 | `macos` | macOS only: Xcode, simulator, local builds | [reference](docs/instructions/macos.md) (not required; do not read by default) |
 | `windows-harmonyos` | Windows and HarmonyOS | [reference](docs/instructions/windows-harmonyos.md) (not required; do not read by default) |
 | `testing` | Testing, CI and commands | [reference](docs/instructions/testing.md) (not required; do not read by default) |
+| `ci-cd` | Waiting for CI and local verification | [reference](docs/instructions/ci-cd.md) (not required; do not read by default) |
 | `screenshots` | Screenshots | [reference](docs/instructions/screenshots.md) (not required; do not read by default) |
 | `assets` | Attachments and images | [reference](docs/instructions/assets.md) (not required; do not read by default) |
 | `git` | Git, commits and pull requests | [reference](docs/instructions/git.md) (not required; do not read by default) |

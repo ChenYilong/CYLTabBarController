@@ -185,25 +185,25 @@ PAGEnterprise if no binary of libpag-enterprise can be reached.
 |:--|:--|:--|
 | 1a, 1b, 2a, 3c (Lottie, Rive) | `scripts/ci-spm-products.sh` | Exit 0 and the last line "All products build alone, and the tab bar builds without Lottie and with Rive." It asserts: `traits: []` leaves no `lottie-spm` and no `rive-ios` in `repositories/`, the default has no `rive-ios`, the trait `Rive` has it. |
 | 3a, 3b | `scripts/spm-mirror-cold.sh` (a consumer of the mirror URL, new clone and cache folders) | `du -sk` of `repositories/` of the mirror is at most 10 MB; the list of repositories downloaded with `traits: []` is the mirror and CYLDeallocBlockExecutor only. |
-| 2b, 1c | A test target in a consumer package, run on the own simulator (UDID, never `simctl shutdown all`) | All tests pass: keys of all five engines with no engine give static images; each enabled engine's view class is found. |
+| 2c (done), 2b and 1c (partly) | `CYL_SIM_UDID=<own simulator> scripts/ci-spm-runtime.sh` (not run by GitHub CI; slow) | Exit 0 and four lines with `0 failures`: for the default traits, `traits: []`, `Rive` and `Lottie`+`Rive` the engine registry holds exactly the animators of the enabled traits (`GIF,Lottie` / `GIF` / `GIF,Rive` / `GIF,Lottie,Rive`), an engine that is not enabled never resolves a file URL, and `CYLTabBarController()` can be made. Still to do for 2b and 1c: an image test that the tab shows its static image, and that each enabled engine's view class plays. |
 | 4b | A wrapper package that names `traits: []` and an Xcode project that depends on the wrapper | The project builds and `lottie-spm` is not in its resolved packages. |
 | 4d | An Objective-C app project built with `xcodebuild` | `** BUILD SUCCEEDED **`, `@import CYLTabBarController;` in an `.m` file. |
 | 4e | `git grep -n <old pin>` in every project; a 5.9-manifest consumer resolves | No hit; resolve exits 0. |
 | 5a | `pod install` and `xcodebuild` of `Example-Swift`, `Example-Rive`, then `nm` of the products | `** BUILD SUCCEEDED **` and the player symbol is in the app. |
 | 5b | `mcp__github__actions_list` for the head of pull requests 824, 813, 825 | All required runs `success` on the final head. |
 
-**Score on 2026-12-02, later (Rive trait added, pin moved): 40 / 100.** Rive 1a and 1b are shown by `scripts/ci-spm-products.sh` (exit 0, 8 builds,
+**Score on 2026-12-02, later (Rive trait added, pin moved, runtime registry test): 42 / 100.** Rive 1a and 1b are shown by `scripts/ci-spm-products.sh` (exit 0, 8 builds,
 2026-12-02): only the trait `Rive` downloads rive-ios and builds the animator (`nm` finds `CYLRiveTabBarItemAnimationView` and the animator in the
 products). Rows 1c, 1d and 2b to 2c still have no runtime test. GIF, PAG and SVGA have no trait.
 
 | Row | Points now | Change |
 |:--|--:|:--|
 | 1 | 10 | Lottie 1a, 1b; Rive 1a, 1b; GIF 1b (2 points each, 6 before) |
-| 2 | 5 | unchanged |
+| 2 | 7 | 2a 3 + 2c 2 (`scripts/ci-spm-runtime.sh`, own simulator `5084F21B`, 4 configurations, 0 failures, 2026-12-02); 2b (static image on screen) not yet |
 | 3 | 16 | re-measured after the rewrite of CYLDeallocBlockExecutor: 3a 12, 3b 0, 3c 3, 3d 1 (numbers in the table below) |
 | 4 | 6 | unchanged |
 | 5 | 3 | unchanged |
-| Total | 40 | 40 / 100 |
+| Total | 42 | 42 / 100 |
 
 **Open blocker for row 4e (reported by the CYLDeallocBlockExecutor session from a test with three local repositories, not reproduced here):** a package
 required with `from:` cannot depend on a package that is pinned with `revision:` ("required using a stable-version but depends on an unstable-version
