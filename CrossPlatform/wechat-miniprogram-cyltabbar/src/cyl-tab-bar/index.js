@@ -16,7 +16,8 @@ const { cylBadgeAnimationClass } = require('./cyl_debug');
 const { cylBadgeBoxStyle, cylBadgeParseAttributes } = require('../cyl-badge/cyl_badge_model');
 const { cylTabBarItemStyle, cylTabBarItemStyleForStyleType, cylGlassLensStyle } = require('./cyl_tab_bar_item_style');
 // Pending: replace the vendored copy with the npm package after the library is published (owner's OK): see ../cyl-dealloc-block-executor/VENDORED.md.
-const { LifecycleController, BadgeEvents } = require('../cyl-utils/index');
+const { LifecycleController } = require('../cyl-utils/index');
+const { BadgeEvents } = require('./cyl_badge_events');
 
 /**
  * [EN] Heights in px from the stylesheets: the bar (index.wxss `.cyl-tab`, Liquid Glass `.cyl-style-liquidGlass .cyl-tab`),

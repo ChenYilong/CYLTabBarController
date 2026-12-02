@@ -42,7 +42,8 @@ const registries = new WeakMap<object, LifecycleRegistry>();
  *
  * The iOS rules (see `docs/Lifecycle-Callbacks.md`): one identifier counter for
  * every block; blocks run in identifier order from a snapshot, so a block can
- * add or cancel blocks; adding with a key replaces the block added before under
+ * add or cancel blocks (except that a teardown block can no longer be
+ * cancelled once teardown has started); adding with a key replaces the block added before under
  * that key (the new block starts unfired; keys are separate for lifecycle and
  * teardown blocks); keyed blocks belong to their key holder: cancel-all and
  * re-arm by event skip them. No lock: JavaScript runs one thread.
@@ -126,7 +127,8 @@ export class LifecycleRegistry {
 
   // custom events
 
-  /** Adds a block for the custom event `name` (a name the app or the core posts); returns its identifier. */
+  /** Adds a block for the custom event `name` (a name the app or another library posts); returns its identifier.
+   *  Name it `<owner>.<moment>` (for example `test.sample.didHappen`): whoever posts a name owns and documents it; the library only routes names. */
   addCustomCallback<T = any>(name: string, callback: LifecycleCallback<T>, options: CustomOptions = {}): number {
     this.removeKey(options.key, 'custom');
     const identifier = this.nextIdentifier++;
@@ -261,6 +263,7 @@ export class LifecycleRegistry {
   runDealloc(): void {
     const owner = this.owner.deref();
     if (owner === undefined) return;
+    LifecycleCenter.endScrollingAtTeardown(owner);
     const snapshot = this.entries.filter((e) => kindOf(e) === 'dealloc').sort((a, b) => a.identifier - b.identifier);
     this.entries = this.entries.filter((e) => kindOf(e) !== 'dealloc');
     LifecycleLog.log(() => `teardown ${LifecycleLog.describe(owner)}: ${snapshot.length} block(s)`);

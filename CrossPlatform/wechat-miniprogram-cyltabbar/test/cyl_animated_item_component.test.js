@@ -265,7 +265,7 @@ test('a GIF image reports the end of its pass (animationcomplete, the player onE
 })
 
 test('the item posts the animation moments, pauses and resumes through the engine, and stop reports once', () => {
-  const { AnimationEvents } = require('../src/cyl-dealloc-block-executor/index')
+  const { AnimationEvents } = require('../src/cyl-animated-item/cyl_animation_events')
   const engine = cylEngine((r) => ({ cylSetProgress: r('setProgress'), cylPause: r('pause'), cylPlay: r('play') }))
   const { item } = cylMount({ animationUrl: 'a.pag', autoplay: false }, engine)
   const seen = []

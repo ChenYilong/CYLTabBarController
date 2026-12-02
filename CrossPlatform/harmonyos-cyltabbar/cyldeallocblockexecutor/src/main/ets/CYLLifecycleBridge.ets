@@ -17,7 +17,8 @@ import { Insets } from './types';
  * }
  * ```
  *
- * `attachWindow(win)` subscribes the window size and avoid-area events (removed in
+ * `viewWillTransition` comes only from the root component's `onAreaChange` (the new size in vp), so forward it as above.
+ * `attachWindow(win)` reports the window move and subscribes the avoid-area events (removed in
  * `aboutToDisappear`); the ability forwards `onConfigurationUpdate` (color mode) and
  * `onMemoryLevel`. Add blocks on `bridge.controller.registry`, before `aboutToAppear` for the
  * `viewDidLoad` blocks.
@@ -25,7 +26,6 @@ import { Insets } from './types';
 export class CYLLifecycleBridge<T extends Object> {
   readonly controller: LifecycleController<T>;
   private win: window.Window | undefined = undefined;
-  private sizeListener: ((size: window.Size) => void) | undefined = undefined;
   private avoidListener: ((data: window.AvoidAreaOptions) => void) | undefined = undefined;
 
   constructor(owner: T) {
@@ -67,15 +67,14 @@ export class CYLLifecycleBridge<T extends Object> {
     }
   }
 
-  /** Subscribes the window's size and avoid-area events, and reports the window move. */
+  /**
+   * Subscribes the window's avoid-area events and reports the window move. The window size is not subscribed: it is in px
+   * and covers more than the root component, so it fired a second `viewWillTransition` for one rotation.
+   */
   attachWindow(win: window.Window): void {
     this.detachWindow();
     this.win = win;
     this.controller.windowAttached(win);
-    this.sizeListener = (size: window.Size): void => {
-      const area: Rect = { width: size.width, height: size.height };
-      this.controller.onAreaChange(area, area);
-    };
     this.avoidListener = (_data: window.AvoidAreaOptions): void => {
       try {
         const area = win.getWindowAvoidArea(window.AvoidAreaType.TYPE_SYSTEM);
@@ -90,22 +89,21 @@ export class CYLLifecycleBridge<T extends Object> {
         // The avoid area could not be read: keep the previous insets.
       }
     };
-    win.on('windowSizeChange', this.sizeListener);
     win.on('avoidAreaChange', this.avoidListener);
   }
 
   private detachWindow(): void {
     if (this.win !== undefined) {
-      if (this.sizeListener !== undefined) this.win.off('windowSizeChange', this.sizeListener);
       if (this.avoidListener !== undefined) this.win.off('avoidAreaChange', this.avoidListener);
       this.controller.windowDetached();
     }
     this.win = undefined;
-    this.sizeListener = undefined;
     this.avoidListener = undefined;
   }
 
+  /** Ends the appearance first: a component can be removed while shown, and the disappear events come before the window moves. */
   aboutToDisappear(): void {
+    this.controller.onPageHide();
     this.detachWindow();
     this.controller.aboutToDisappear();
   }

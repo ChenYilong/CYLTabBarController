@@ -10,4 +10,4 @@
 - Library: https://github.com/ChenYilong/CYLDeallocBlockExecutor
 - Branch: `master` (merge of pull request #33)
 - Folder in the library: `HarmonyOS`
-- Commit: `7466fd8b95cc750e261425bbc4a1e74a3a796a37`
+- Commit: `7c636dde08e6d54174a7b58423c1f6002ae5208d`

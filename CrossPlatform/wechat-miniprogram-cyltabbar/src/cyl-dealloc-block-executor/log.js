@@ -28,20 +28,4 @@ class LifecycleLog {
 LifecycleLog.enabled = false;
 LifecycleLog.sink = (message) => console.log(message);
 
-/** Well-known custom event names posted by the components (the library never posts them itself). */
-const AnimationEvents = {
-  didStart: 'cyl.animation.didStart',
-  didPause: 'cyl.animation.didPause',
-  didResume: 'cyl.animation.didResume',
-  didStop: 'cyl.animation.didStop',
-}         ;
-
-const BadgeEvents = {
-  didShow: 'cyl.badge.didShow',
-  didClear: 'cyl.badge.didClear',
-  didBecomeReady: 'cyl.badge.didBecomeReady',
-  animationDidStart: 'cyl.badge.animationDidStart',
-  animationDidStop: 'cyl.badge.animationDidStop',
-}         ;
-
-module.exports = { LifecycleLog, AnimationEvents, BadgeEvents };
+module.exports = { LifecycleLog };
