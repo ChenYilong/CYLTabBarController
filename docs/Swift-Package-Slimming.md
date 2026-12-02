@@ -41,6 +41,7 @@ No file was removed, no history was rewritten, and nothing was force-pushed.
 | [Score on 2026-12-03 (advisor): 42 / 100, unchanged](#score-on-2026-12-03-advisor-42--100-unchanged) | [Score on 2026-12-03 (advisor): 42 / 100, unchanged](#score-on-2026-12-03-advisor-42--100-unchanged) |
 | [Score on 2026-12-03, later: 50 / 100 (3b and 4c scored, measured here)](#score-on-2026-12-03-later-50--100-3b-and-4c-scored-measured-here) | [Score on 2026-12-03, later: 50 / 100 (3b and 4c scored, measured here)](#score-on-2026-12-03-later-50--100-3b-and-4c-scored-measured-here) |
 | [Releasing the mirror: the secret `SPM_MIRROR_TOKEN` (added 2026-12-03, owner)](#releasing-the-mirror-the-secret-spm_mirror_token-added-2026-12-03-owner) | [Releasing the mirror: the secret `SPM_MIRROR_TOKEN` (added 2026-12-03, owner)](#releasing-the-mirror-the-secret-spm_mirror_token-added-2026-12-03-owner) |
+| [Three mirrors in one graph, cold (measured 2026-12-03)](#three-mirrors-in-one-graph-cold-measured-2026-12-03) | [Three mirrors in one graph, cold (measured 2026-12-03)](#three-mirrors-in-one-graph-cold-measured-2026-12-03) |
 
 <!-- navigation:end -->
 
@@ -412,3 +413,8 @@ A version tag on this repository starts `.github/workflows/release.yml`. After t
 3. **Check.** The next version tag (the tag must equal `s.version` of the four podspecs, see `scripts/pod-lint.sh bump`) shows the step green and `git ls-remote --tags https://github.com/ChenYilong/CYLTabBarController-Swift.git <version>` lists the tag.
 
 **Rules:** never paste the token into a prompt, a document, a commit or a chat; it lives only in the repository secret. Give it no other repository and no write permission besides Contents. A mirror-only tag (like `1.100.1`, made by hand on 2026-12-03 with `scripts/sync-spm-mirror.sh <branch>` and `git tag -a`) needs no secret on the owner's machine but is not what the release does: the release tags the mirror with the same version as the main repository.
+
+## Three mirrors in one graph, cold (measured 2026-12-03)
+
+Command (this Mac, Swift 6.4.2, git over HTTP/1.1, new folder, no cache): a package that depends on `CollectionViewClassifyMenu-Swift` `from: "1.0.1"`, `CYLTableViewPlaceHolder-Swift` `from: "2.0.0"` and `CYLTabBarController-Swift` `from: "1.100.1"` (`traits: []`); `swift package resolve --scratch-path <new folder>`.
+Output: four packages resolved (PlaceHolder-Swift 2.0.0, CYLDeallocBlockExecutor-Swift 1.4.0, CYLTabBarController-Swift 1.100.1, CollectionViewClassifyMenu-Swift 1.0.1), 24 seconds, `.build/repositories` 8.8 MB (before: 43 MB with the main Dealloc URL, 267 MB with the main tab bar repository). One tab bar URL and one Dealloc URL in the graph. Sizes of the peers' own runs (ClassifyMenu 2.8 MB root package, 7.9 MB mirror consumer; PlaceHolder 3.8 MB) are peer-reported and agree. Row 4e (3 points) still waits for CYLSearchViewController's switch (its `Package.swift` still names the main Dealloc URL until it moves) and the `git grep` outputs of each project; not scored yet.
