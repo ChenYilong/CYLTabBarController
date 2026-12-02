@@ -43,6 +43,7 @@ No file was removed, no history was rewritten, and nothing was force-pushed.
 | [Releasing the mirror: the secret `SPM_MIRROR_TOKEN` (added 2026-12-03, owner)](#releasing-the-mirror-the-secret-spm_mirror_token-added-2026-12-03-owner) | [Releasing the mirror: the secret `SPM_MIRROR_TOKEN` (added 2026-12-03, owner)](#releasing-the-mirror-the-secret-spm_mirror_token-added-2026-12-03-owner) |
 | [Three mirrors in one graph, cold (measured 2026-12-03)](#three-mirrors-in-one-graph-cold-measured-2026-12-03) | [Three mirrors in one graph, cold (measured 2026-12-03)](#three-mirrors-in-one-graph-cold-measured-2026-12-03) |
 | [`git grep` of the dependency references, and row 4e (measured 2026-12-03, source `b229fa71`)](#git-grep-of-the-dependency-references-and-row-4e-measured-2026-12-03-source-b229fa71) | [`git grep` of the dependency references, and row 4e (measured 2026-12-03, source `b229fa71`)](#git-grep-of-the-dependency-references-and-row-4e-measured-2026-12-03-source-b229fa71) |
+| [Score on 2026-12-03, after real Xcode projects: 62 / 100 (rows 4a, 4b and 4d scored)](#score-on-2026-12-03-after-real-xcode-projects-62--100-rows-4a-4b-and-4d-scored) | [Score on 2026-12-03, after real Xcode projects: 62 / 100 (rows 4a, 4b and 4d scored)](#score-on-2026-12-03-after-real-xcode-projects-62--100-rows-4a-4b-and-4d-scored) |
 
 <!-- navigation:end -->
 
@@ -443,3 +444,35 @@ A tools-version 5.9 consumer (`// swift-tools-version:5.9`, `.package(url: ...CY
 **Row 4e: 3 / 3.** One tab bar URL and one Dealloc URL across the graph (the three-mirror run above: 24 s, 8.8 MB), a 5.9-manifest consumer resolves, and no old pin remains in the manifests. Peer evidence, written in their own documents and not re-run here: CYLSearchViewController `docs/Swift-Package-Manager.md` (PR 19, merged on 2026-12-03 per the owner), ClassifyMenu 1.0.1, PlaceHolder `2.0.0`. **Total 53 / 100** (row 4e 0 to 3).
 
 Update 2026-12-03: the owner reports that CYLSearchViewController PR 19 is merged, so the four-mirror manifest of that project is on its default branch; its final cold size is still to be reported by that session (not scored).
+
+## Score on 2026-12-03, after real Xcode projects: 62 / 100 (rows 4a, 4b and 4d scored)
+
+Advisor re-score, then measured here on `c6ec6be9` plus `scripts/spm-xcode-consumers.sh` (this Mac, macOS 27, Xcode 27.2, `xcodebuild build -target <app> -sdk iphonesimulator -arch arm64`, a new `-clonedSourcePackagesDirPath` per row, no `Package.resolved`, git over HTTP/1.1). Command: `scripts/spm-xcode-consumers.sh` (all three rows, about 10 minutes). The package is the local checkout (`relativePath`), the dependencies come from the network, so the sizes below are the dependency clones only, not the cost of a remote URL consumer (row 4c).
+
+```text
+== row 4a: exit=0   ** BUILD SUCCEEDED **     (Example-Swift-SwiftManager, Swift app, default traits)
+Resolved source packages: CYLDeallocBlockExecutor (mirror @ 1.4.0), CYLTabBarController (local), Lottie (lottie-spm @ 4.6.1)
+checkouts: lottie-spm CYLDeallocBlockExecutor-Swift          du -sk: checkouts 516, repositories 93484, artifacts 207584
+
+== row 4b: exit=0   ** BUILD SUCCEEDED **     (same app, package reference = local wrapper package with traits: [])
+Resolved source packages: CYLNoEngineWrapper (local), CYLDeallocBlockExecutor (mirror @ 1.4.0), CYLTabBarController (local)
+checkouts: CYLDeallocBlockExecutor-Swift                     du -sk: checkouts 228, repositories 93484, artifacts 0
+repositories: lottie-spm-ccab6996 CYLDeallocBlockExecutor-Swift-e6563851
+
+== row 4d: exit=0   ** BUILD SUCCEEDED **     (Objective-C app generated with the xcodeproj gem, main.m line 2: @import CYLTabBarController;)
+Resolved source packages: CYLTabBarController (local), CYLDeallocBlockExecutor (mirror @ 1.4.0), Lottie (lottie-spm @ 4.6.1)
+checkouts: lottie-spm CYLDeallocBlockExecutor-Swift          du -sk: checkouts 516, repositories 93484, artifacts 207584
+```
+
+| Row | Before | Now | Evidence and conditions |
+|:--|--:|--:|:--|
+| 4a | 0 | 3 | The Xcode project app builds with the default traits; Lottie is resolved and linked. |
+| 4b | 0 | 3 | The app builds through a local wrapper package that names `traits: []`; `lottie-spm` is not in the resolved packages, no checkout, no binary artifact (artifacts 0 KB). Xcode projects cannot set traits on a package reference themselves, so the wrapper is the proven way (the rubric allows it). |
+| 4d | 0 | 3 | A real Objective-C Xcode project (not the clang check) builds and imports the module. Its package reference is the local checkout, not the remote URL. |
+| Total | 53 | **62** | |
+
+**Measured, and against row 3c (not scored, still 0):** with `traits: []` Xcode did not check out or download `lottie-spm`, but its `repositories/` folder still holds the bare clone `lottie-spm-ccab6996` (93 MB; `swift package resolve` of a pure SwiftPM consumer did not clone it, see the three-mirror run above). So an Xcode project that opts out saves the 207 MB artifact and the checkout, not the 93 MB repository clone. Row 3c ("no repository and no binary artifact on disk") therefore cannot score for Xcode consumers; the lever is a source mirror without the player dependency in its manifest, which is the owner's decision.
+
+Not covered: Rive in an Xcode project (needs the Rive trait; `Example-Rive` builds through CocoaPods, row 5a), the 3a and 3d numbers (cold remote URL consumer for "tab bar, no engine" and the side-by-side with CocoaPods), the GIF trait decision (rows 1c, 2b, 1d: `swift-tools-version` 6.1 is needed for traits, so a trait must not break the 5.9 consumer resolve above) and row 5b (no green final head of 824, 813, 825). Owner only: the `SPM_MIRROR_TOKEN` secret, the PAG and SVGA binary-target decision, merges and tags.
+
+Also run locally for the `53c37632` Podfile change (unpinned pods): `scripts/ci-build-example.sh Example-Swift-04` (`pod install --repo-update`, then `xcodebuild`): `** BUILD SUCCEEDED **`; it is the only demo that pulls CollectionViewClassifyMenu from its default branch.
