@@ -32,6 +32,10 @@
 | [待负责人决定](#cn待负责人决定) | [Questions for the owner](#enquestions-for-the-owner) |
 | [Task log: CI skips documents-only pushes (2026-12-02)](#task-log-ci-skips-documents-only-pushes-2026-12-02) | [Task log: CI skips documents-only pushes (2026-12-02)](#task-log-ci-skips-documents-only-pushes-2026-12-02) |
 | [Task log: CI queries prefer the GitHub MCP (2026-12-02)](#task-log-ci-queries-prefer-the-github-mcp-2026-12-02) | [Task log: CI queries prefer the GitHub MCP (2026-12-02)](#task-log-ci-queries-prefer-the-github-mcp-2026-12-02) |
+| [Task log: consumers use the source mirror at 65c6160c (2026-12-02)](#task-log-consumers-use-the-source-mirror-at-65c6160c-2026-12-02) | [Task log: consumers use the source mirror at 65c6160c (2026-12-02)](#task-log-consumers-use-the-source-mirror-at-65c6160c-2026-12-02) |
+| [Task log: git downloads use HTTP/1.1 before HTTP/2 (2026-12-02)](#task-log-git-downloads-use-http11-before-http2-2026-12-02) | [Task log: git downloads use HTTP/1.1 before HTTP/2 (2026-12-02)](#task-log-git-downloads-use-http11-before-http2-2026-12-02) |
+| [Task log: documents-only pushes still ran the full CI (bug, 2026-12-02)](#task-log-documents-only-pushes-still-ran-the-full-ci-bug-2026-12-02) | [Task log: documents-only pushes still ran the full CI (bug, 2026-12-02)](#task-log-documents-only-pushes-still-ran-the-full-ci-bug-2026-12-02) |
+| [Task log: follow CollectionViewClassifyMenu's documents-only CI flow (2026-12-02)](#task-log-follow-collectionviewclassifymenus-documents-only-ci-flow-2026-12-02) | [Task log: follow CollectionViewClassifyMenu's documents-only CI flow (2026-12-02)](#task-log-follow-collectionviewclassifymenus-documents-only-ci-flow-2026-12-02) |
 
 <!-- navigation:end -->
 
