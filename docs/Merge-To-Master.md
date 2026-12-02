@@ -451,3 +451,18 @@ Report in one short message: the files changed, their line counts, and any rule 
 
 **Android, Flutter, React Native (Android), HarmonyOS and Mini Program on Dealloc 1.4.0 (2026-12-02, the owner authorized it; `windows/CYLTabBarController`):** the JitPack coordinate `cyl-dealloc-block-executor-core` moved from `c85c10c0` to `1.4.0` in `Example-Android/gradle/libs.versions.toml`, `flutter_cyltabbar/android/build.gradle.kts` and `react-native-cyltabbar/android/build.gradle`; the 10 `Example-Android/*/gradle.lockfile` files were regenerated with `gradle dependencies :tabpages:dependencies :app:dependencies … --write-locks` (a bare `dependencies` writes only the root project). JitPack serves a `.pom` and a `.jar` for 1.4.0, no `.aar`. The library's commit `5ae99f8` removed `AnimationEvents` and `BadgeEvents` from every port (the strings did not change), so Android now has its own `AnimationEvents` (`CYLAnimationEvents.kt`; `BadgeEvents` was already its own) and the Mini Program its own `AnimationEvents` and `BadgeEvents` (`cyl_animation_events.js`, `cyl_badge_events.js`). HarmonyOS and the Mini Program keep a vendored copy, because the library is on neither ohpm nor npm (its Mini Program package is `private`): both copies are now the tag's commit `7c636dde` (`scripts/sync-cyldeallocblockexecutor.sh --check` passes; the earlier pin `7466fd8b` no longer exists). **Checked:** `gradle testDebugUnitTest :tabpages:test lintDebug assembleRelease` succeeds; Mini Program `node --test` 340 / 340; HarmonyOS `ohosTest` 87 / 87 on the Mate 70 Pro emulator (the library changed the window-size subscription and the disappear order of its HarmonyOS bridge; those tests pass, a rotation on the emulator was not tried). **Not checked:** Flutter and React Native Android example builds, and the Mini Program in WeChat DevTools.
 
+## Task log: consumers use the source mirror at 65c6160c (2026-12-02)
+
+Owner message, verbatim (a relayed status from the CollectionViewClassifyMenu / CYLSearchViewController side, answered by the owner):
+
+> 批准，并提交批准：ClassifyMenu 的镜像 pin 仍是唯一阻塞：它在等自己 owner 的批准和 tab bar 提交。对方此处写的 tab bar 提交是 ee8ed370，而 tab bar 会话给的镜像提交是 65c6160c（同步自 543073de），两边说法不一致，需要它们和 owner 统一后我们才跟。
+
+| Item | Value |
+|:---|:---|
+| Reading (decided by this session, advisor agreed; the owner can overrule) | The approval is for ClassifyMenu's proposal: all three dependents (ClassifyMenu, CYLSearchViewController, CYLTableViewPlaceHolder) use the mirror URL at the mirror commit that syncs `543073de`. |
+| URL and revision | `https://github.com/ChenYilong/CYLTabBarController-Swift.git`, `65c6160c24d3fe58b4c4ba5645d1471832d9eaca` (branch `feat/harmony-animated-item-engines`, sync of `543073de`) |
+| The two SHAs | `ee8ed370` is a commit of the main repository, `65c6160c` of the mirror: different repositories, not a disagreement. |
+| Sources | `git diff 543073de 20ad19a9 -- Package.swift CYLTabBarController LICENSE` is empty: the head only changed scripts and file modes, so the mirror is not synced again. |
+| Verified | Cold consumer with `traits: []`: resolve 238 s, build ok, 42.9 MB (mirror 2.6 MB). Default traits: not finished (1500 s limit). Combined graph of the three dependents: not verified. |
+| Not covered by this approval | This repository's own README / install docs recommending the mirror URL. |
+| Consequence for PlaceHolder | The package identity changes: `.product(package:)` must name `CYLTabBarController-Swift`; its consumer test uses the default-trait `CYLTabBarController` product, so it needs its own run. |
