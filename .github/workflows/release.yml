@@ -52,11 +52,12 @@ jobs:
           xcodebuild -version
           pod --version || sudo gem install cocoapods
 
-      - name: Publish to CocoaPods trunk, then update the Carthage and SPM versions
+      - name: Publish to CocoaPods trunk (only while trunk accepts podspecs), then update the Carthage and SPM versions
         env:
           COCOAPODS_TRUNK_TOKEN: ${{ secrets.COCOAPODS_TRUNK_TOKEN }}
+          CYL_TRUNK_READONLY: ${{ vars.CYL_TRUNK_READONLY || '1' }}
         run: |
-          if [[ -z "$COCOAPODS_TRUNK_TOKEN" ]]; then
+          if [[ "$CYL_TRUNK_READONLY" == 0 && -z "$COCOAPODS_TRUNK_TOKEN" ]]; then
             echo "::error::The repository secret COCOAPODS_TRUNK_TOKEN is not set."
             exit 1
           fi

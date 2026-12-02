@@ -222,15 +222,26 @@ case "$1" in
   push)      shift
             # [EN] Bottom-up; --synchronous: each pod depends on the one pushed just before it, which the CDN does not list yet.
             # [CN] 自下而上发布；--synchronous：每个 pod 依赖刚刚发布的下层 pod，CDN 上此时还查不到它。
-            # [EN] Resumable (2026-12-02, owner order to publish the four pods): a spec whose version is already on trunk (HTTP 200 or the 302 redirect of the spec endpoint) is skipped, so a rerun after a failure in the middle of the chain continues with the pods that are missing instead of stopping at "duplicate version".
-            # [CN] 可续传（2026-12-02，owner 要求发布四个 pod）：版本已在 trunk 上的 podspec（spec 接口返回 200 或 302）会被跳过，因此链条中途失败后重跑会继续发布缺少的 pod，而不是因“版本重复”而停止。
-            for spec in $ALL_PODSPECS; do
-              pod_name="${spec%.podspec}"
-              pod_version="$(grep -m1 -E 's\.version' "$spec" | sed -E 's/.*"([^"]+)".*/\1/')"
-              code="$(curl -s -o /dev/null -w '%{http_code}' "https://trunk.cocoapods.org/api/v1/pods/$pod_name/specs/$pod_version" || echo 000)"
-              if [ "$code" = 200 ] || [ "$code" = 302 ]; then echo "trunk already has $pod_name $pod_version (HTTP $code): skipped"; continue; fi
-              pod trunk push "$spec" --allow-warnings --synchronous "$@"
-            done
+            # [EN] CocoaPods Trunk became read-only on 2026-12-02 and accepts no new podspec ("CocoaPods Trunk became read-only on December 2nd 2026 and no
+            #      longer accepts new Podspecs", seen in the Release run 46874544145 of tag 1.100.0). So the trunk push is skipped by default
+            #      (CYL_TRUNK_READONLY=1); the release is the git tag (CocoaPods users use `:git` and `:tag`, SwiftPM and Carthage use the tag). Set
+            #      CYL_TRUNK_READONLY=0 if trunk ever accepts podspecs again.
+            # [CN] CocoaPods Trunk 已于 2026-12-02 变为只读，不再接受新的 podspec（见 tag 1.100.0 的 Release run 46874544145 日志）。因此默认跳过
+            #      trunk 发布（CYL_TRUNK_READONLY=1）；发布即 git tag（CocoaPods 用户使用 `:git` 与 `:tag`，SwiftPM 与 Carthage 使用 tag）。
+            #      若 trunk 将来重新接受 podspec，设置 CYL_TRUNK_READONLY=0。
+            if [ "${CYL_TRUNK_READONLY:-1}" = 1 ]; then
+              echo "CocoaPods Trunk is read-only (since 2026-12-02): no 'pod trunk push'; the git tag is the release."
+            else
+              # [EN] Resumable (2026-12-02, owner order to publish the four pods): a spec whose version is already on trunk (HTTP 200 or the 302 redirect of the spec endpoint) is skipped, so a rerun after a failure in the middle of the chain continues with the pods that are missing instead of stopping at "duplicate version".
+              # [CN] 可续传（2026-12-02，owner 要求发布四个 pod）：版本已在 trunk 上的 podspec（spec 接口返回 200 或 302）会被跳过，因此链条中途失败后重跑会继续发布缺少的 pod，而不是因“版本重复”而停止。
+              for spec in $ALL_PODSPECS; do
+                pod_name="${spec%.podspec}"
+                pod_version="$(grep -m1 -E 's\.version' "$spec" | sed -E 's/.*"([^"]+)".*/\1/')"
+                code="$(curl -s -o /dev/null -w '%{http_code}' "https://trunk.cocoapods.org/api/v1/pods/$pod_name/specs/$pod_version" || echo 000)"
+                if [ "$code" = 200 ] || [ "$code" = 302 ]; then echo "trunk already has $pod_name $pod_version (HTTP $code): skipped"; continue; fi
+                pod trunk push "$spec" --allow-warnings --synchronous "$@"
+              done
+            fi
             update_carthage; update_spm; update_navigation ;;
   version)   release_version; echo "$version" ;;
   check-tag) check_tag "${2:?usage: $0 check-tag <tag>}" ;;
