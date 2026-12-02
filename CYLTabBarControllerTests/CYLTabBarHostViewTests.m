@@ -249,7 +249,13 @@ static void CYLHostTestsTap(CYLPlusButton *plusButton) {
         [view layoutIfNeeded];
         return view.tabBarController != nil;
     }];
-    [self waitForExpectations:@[ [self expectationForPredicate:built evaluatedWithObject:hostView handler:nil] ] timeout:5];
+    // [EN] 30 seconds, not 5: on the macOS 26 runner of GitHub CI the first layout of a host view took 8.6 seconds in a run of 467 tests
+    //      (iOS run 46860477101, testALanguageTranslatesTheLibraryAndLaysARightToLeftOneOutRightToLeft, 2026-12-02); the wait ends as soon as the
+    //      tab bar controller exists, so a longer limit costs nothing when the machine is fast.
+    // [CN] 30 秒而不是 5 秒：在 GitHub CI 的 macOS 26 runner 上，467 个测试的运行中，host view 的首次布局用了 8.6 秒（iOS run 46860477101，
+    //      testALanguageTranslatesTheLibraryAndLaysARightToLeftOneOutRightToLeft，2026-12-02）；tab bar controller 一创建就结束等待，
+    //      因此机器快时更长的上限没有任何代价。
+    [self waitForExpectations:@[ [self expectationForPredicate:built evaluatedWithObject:hostView handler:nil] ] timeout:30];
 }
 
 /// [EN] The key `cyl_loggedIn` is cached under. [CN] `cyl_loggedIn` 的缓存键。
@@ -337,7 +343,7 @@ static NSString *const CYLHostTestsLoggedInKey = @"CYLTabBarControllerLoggedIn";
         [view layoutIfNeeded];
         return view.tabBarController && view.tabBarController != arabic;
     }];
-    [self waitForExpectations:@[ [self expectationForPredicate:rebuilt evaluatedWithObject:hostView handler:nil] ] timeout:5];
+    [self waitForExpectations:@[ [self expectationForPredicate:rebuilt evaluatedWithObject:hostView handler:nil] ] timeout:30];
     XCTAssertEqualObjects(CYLLocalizedString(@"加号按钮"), @"Botón más");
     XCTAssertEqual(hostView.tabBarController.tabBar.semanticContentAttribute, UISemanticContentAttributeUnspecified);
     hostView.language = nil;
