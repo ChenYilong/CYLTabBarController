@@ -45,9 +45,9 @@ let package = Package(
         .package(url: "https://github.com/airbnb/lottie-spm.git", from: "4.5.1"),
         // Same requirement as the podspec's `Rive` subspec: 'RiveRuntime', '~> 6.29'.
         .package(url: "https://github.com/rive-app/rive-ios.git", from: "6.29.0"),
-        // [EN] Lifecycle and dealloc blocks (docs/Lifecycle-Library.md). Pending: `from: "1.4.0"` once it is tagged.
-        // [CN] 生命周期与 dealloc block（docs/Lifecycle-Library.md）。待办：打 tag 后改为 `from: "1.4.0"`。
-        .package(url: "https://github.com/ChenYilong/CYLDeallocBlockExecutor.git", from: "1.4.0"),
+        // [EN] Lifecycle and dealloc blocks (docs/Lifecycle-Library.md), from the thin source mirror (120 KB cold, 39.6 MB from the main repository; same files as tag 1.4.0). One URL per graph: never also CYLDeallocBlockExecutor.git (duplicate targets). CocoaPods, Carthage and JitPack keep the main repository.
+        // [CN] 生命周期与 dealloc block（docs/Lifecycle-Library.md），来自精简源码镜像（冷启动 120 KB，主仓库 39.6 MB；文件与 1.4.0 tag 相同）。依赖图中只能有一个 URL：不要同时使用 CYLDeallocBlockExecutor.git（目标重复）。CocoaPods、Carthage、JitPack 仍用主仓库。
+        .package(url: "https://github.com/ChenYilong/CYLDeallocBlockExecutor-Swift.git", from: "1.4.0"),
     ],
     targets: [
         // [EN] CYLAnimatedItem, Swift half: the animation URL options and the engine's Swift protocols, plus the component's
@@ -104,7 +104,7 @@ let package = Package(
             name: "CYLUtilsKit",
             dependencies: [
                 "CYLUtilsObjC",
-                .product(name: "CYLDeallocBlockExecutor", package: "CYLDeallocBlockExecutor"),
+                .product(name: "CYLDeallocBlockExecutor", package: "CYLDeallocBlockExecutor-Swift"),
             ],
             path: "CYLTabBarController",
             exclude: ["CYLUtils/Swift/CYLAnimationURLOptions.swift", "CYLUtils/Swift/CYLAnimationKeyLookup.swift"],
