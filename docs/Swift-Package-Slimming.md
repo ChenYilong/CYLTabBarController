@@ -32,6 +32,7 @@ No file was removed, no history was rewritten, and nothing was force-pushed.
 | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Why does the project that uses the package download everything?](#why-does-the-project-that-uses-the-package-download-everything) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Why does the project that uses the package download everything?](#why-does-the-project-that-uses-the-package-download-everything) |
 | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Can SwiftPM's shallow clone be turned on?](#can-swiftpms-shallow-clone-be-turned-on) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Can SwiftPM's shallow clone be turned on?](#can-swiftpms-shallow-clone-be-turned-on) |
 | [Scoring rubric: SwiftPM on par with CocoaPods (set 2026-12-02)](#scoring-rubric-swiftpm-on-par-with-cocoapods-set-2026-12-02) | [Scoring rubric: SwiftPM on par with CocoaPods (set 2026-12-02)](#scoring-rubric-swiftpm-on-par-with-cocoapods-set-2026-12-02) |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ [Acceptance commands (each row passes only when its command prints what is stated)](#acceptance-commands-each-row-passes-only-when-its-command-prints-what-is-stated) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Acceptance commands (each row passes only when its command prints what is stated)](#acceptance-commands-each-row-passes-only-when-its-command-prints-what-is-stated) |
 | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Measured: a remote consumer of the source mirror (2026-12-02)](#measured-a-remote-consumer-of-the-source-mirror-2026-12-02) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Measured: a remote consumer of the source mirror (2026-12-02)](#measured-a-remote-consumer-of-the-source-mirror-2026-12-02) |
 | [Ways to make the repository smaller](#ways-to-make-the-repository-smaller) | [Ways to make the repository smaller](#ways-to-make-the-repository-smaller) |
 | [Owner's choice and results on 2026-12-02](#owners-choice-and-results-on-2026-12-02) | [Owner's choice and results on 2026-12-02](#owners-choice-and-results-on-2026-12-02) |
@@ -175,17 +176,45 @@ PAGEnterprise if no binary of libpag-enterprise can be reached.
 - The "thin repository" is a **source mirror**, not binary targets: engine availability is fixed at compile time and the Carthage XCFramework has
   no engines. Binary targets are a second phase, only if measurements justify them.
 - The main repository keeps `Lottie` as a default trait so that existing SwiftPM users keep their animations.
-- No history rewrite of this repository or of CYLDeallocBlockExecutor, and no tags in either.
+- No tags in either repository. (Changed by the owner on 2026-12-02: the history of this repository and of CYLDeallocBlockExecutor was rewritten, branches only, see below; the pin of this package moved from `4276a6da` to `1131f555`.)
 
-**Score on 2026-12-02 (Lottie trait and source mirror done; Rive, PAG, SVGA and GIF not): 36 / 100.**
+### Acceptance commands (each row passes only when its command prints what is stated)
 
-| Row | Points | Evidence and what is missing |
+| Row | Command | Pass condition |
+|:--|:--|:--|
+| 1a, 1b, 2a, 3c (Lottie, Rive) | `scripts/ci-spm-products.sh` | Exit 0 and the last line "All products build alone, and the tab bar builds without Lottie and with Rive." It asserts: `traits: []` leaves no `lottie-spm` and no `rive-ios` in `repositories/`, the default has no `rive-ios`, the trait `Rive` has it. |
+| 3a, 3b | `/tmp/xpr/mirror-cold.sh` (a consumer of the mirror URL, new clone and cache folders) | `du -sk` of `repositories/` of the mirror is at most 10 MB; the list of repositories downloaded with `traits: []` is the mirror and CYLDeallocBlockExecutor only. |
+| 2b, 1c | A test target in a consumer package, run on the own simulator (UDID, never `simctl shutdown all`) | All tests pass: keys of all five engines with no engine give static images; each enabled engine's view class is found. |
+| 4b | A wrapper package that names `traits: []` and an Xcode project that depends on the wrapper | The project builds and `lottie-spm` is not in its resolved packages. |
+| 4d | An Objective-C app project built with `xcodebuild` | `** BUILD SUCCEEDED **`, `@import CYLTabBarController;` in an `.m` file. |
+| 4e | `git grep -n <old pin>` in every project; a 5.9-manifest consumer resolves | No hit; resolve exits 0. |
+| 5a | `pod install` and `xcodebuild` of `Example-Swift`, `Example-Rive`, then `nm` of the products | `** BUILD SUCCEEDED **` and the player symbol is in the app. |
+| 5b | `mcp__github__actions_list` for the head of pull requests 824, 813, 825 | All required runs `success` on the final head. |
+
+**Score on 2026-12-02, later (Rive trait added, pin moved): 40 / 100.** Rive 1a and 1b are shown by `scripts/ci-spm-products.sh` (exit 0, 8 builds,
+2026-12-02): only the trait `Rive` downloads rive-ios and builds the animator (`nm` finds `CYLRiveTabBarItemAnimationView` and the animator in the
+products). Rows 1c, 1d and 2b to 2c still have no runtime test. GIF, PAG and SVGA have no trait.
+
+| Row | Points now | Change |
 |:--|--:|:--|
-| 1 | 6 | Lottie: 1a and 1b only (`traits: []` downloads and links nothing, default links it; runtime not tested; the `CYLAnimatedItem` product has no animators). GIF: 1b only (always on). Rive, PAG, SVGA: 0. |
-| 2 | 5 | 2a yes (`scripts/ci-spm-products.sh`, 6 builds). 2b and 2c not tested. |
-| 3 | 16 | 3a 12 (see the measurement below), 3b 0, 3c 3 (only Lottie can be switched off), 3d 1 (CocoaPods numbers not measured). |
-| 4 | 6 | 4a yes: both Xcode-project demos process the Lottie XCFramework with default traits. 4c yes (the mirror, cold). 4d clang only. 4b and 4e not done. |
-| 5 | 3 | 5a: the CocoaPods `Example-Swift` build succeeds and `nm` finds `CYLLottieSwiftTabBarItemAnimationPlayer` in the app (other subspecs not run). 5c partly. 5b not yet. |
+| 1 | 10 | Lottie 1a, 1b; Rive 1a, 1b; GIF 1b (2 points each, 6 before) |
+| 2 | 5 | unchanged |
+| 3 | 16 | unchanged until the numbers are measured again after the rewrite of CYLDeallocBlockExecutor (its session reports 39.6 MB for `repositories/` and 15.5 MB for `checkouts/`, library 0.10 MB; the 78 MB below is from before the rewrite) |
+| 4 | 6 | unchanged |
+| 5 | 3 | unchanged |
+| Total | 40 | 40 / 100 |
+
+**Open blocker for row 4e (reported by the CYLDeallocBlockExecutor session from a test with three local repositories, not reproduced here):** a package
+required with `from:` cannot depend on a package that is pinned with `revision:` ("required using a stable-version but depends on an unstable-version
+package"). So while this package pins CYLDeallocBlockExecutor by revision, no consumer can require this package by version. Unblocking it is the owner's:
+tag CYLDeallocBlockExecutor 1.4.0 (it needs a `Package.swift`), then require it by version here, then tag this repository.
+
+**Trait spelling:** naming a trait replaces the default one, so Rive together with Lottie is `traits: [.trait(name: "Lottie"), .trait(name: "Rive")]`
+(no CI case for the pair yet).
+
+**Plan, highest points per hour first, each step with its acceptance command above:** (1) runtime test on the own simulator (rows 1c, 2b); (2) wrapper
+package opt-out (4b); (3) GIF trait; (4) animators in the `CYLAnimatedItem` product (1d); (5) Objective-C app in Xcode (4d); (6) PAG and SVGA with
+evidence or a documented blocker.
 
 ### Measured: a remote consumer of the source mirror (2026-12-02)
 
