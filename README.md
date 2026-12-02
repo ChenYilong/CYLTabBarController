@@ -385,6 +385,8 @@ dependencies: [
     // Until this branch is merged, its features (the four products, `traits: []`) are on the mirror branch "feat/harmony-animated-item-engines":
     // .package(url: "https://github.com/ChenYilong/CYLTabBarController-Swift.git", branch: "master"),
     // No animation library (lottie-spm is not downloaded): add `traits: []` to the package line.
+    // Rive: `traits: [.trait(name: "Rive")]`; Lottie and Rive together: `traits: [.trait(name: "Lottie"), .trait(name: "Rive")]` (naming a trait replaces the default one).
+    // Use ONE of the two URLs in the whole app: both together fail to resolve (same target names). If you also use CYLTableViewPlaceHolder or CYLSearchViewController through SwiftPM, use the URL they use.
 ],
 targets: [
     .target(name: "YourApp", dependencies: [

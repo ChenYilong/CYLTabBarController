@@ -13,7 +13,7 @@
 This document is in English only, as requested. It answers one question: with Swift Package Manager (SwiftPM), can an app depend on one
 animation engine (Lottie, Rive, PAG, SVGA, GIF) instead of importing all of them, the way CocoaPods subspecs allow?
 
-**Status on 2026-12-02: the `Lottie` trait is applied** (commit `ef3fd7d0`); the other engines are not (see the rubric in [Swift package slimming](Swift-Package-Slimming.md)). Everything below was run on this Mac (Xcode 27.2, Swift 6.4.2) with throwaway packages, local path dependencies and `Package.swift` consumers. Nothing was run from an Xcode project's package screen, and no remote URL consumer was run for the traits tests.
+**Status on 2026-12-02: the traits `Lottie` (default on) and `Rive` (default off) are applied**; GIF has no trait yet, PAG and SVGA are not done (see the rubric in [Swift package slimming](Swift-Package-Slimming.md)). The tables below were run on this Mac (Xcode 27.2, Swift 6.4.2) with throwaway packages and path dependencies; the applied package was also built as a path consumer (`scripts/ci-spm-products.sh`) and as a remote URL consumer of the source mirror (`scripts/spm-mirror-cold.sh`). Nothing was run from an Xcode project's package screen.
 
 **Correction (2026-12-02, later):** the first trait tests of this document were contaminated by a `Package.resolved` file left in the consumer folder, which made SwiftPM fetch packages that the traits had switched off. The tables below are from the clean rerun (a new clone folder and no `Package.resolved` for every case).
 
@@ -29,7 +29,7 @@ animation engine (Lottie, Rive, PAG, SVGA, GIF) instead of importing all of them
 | [Shallow import: products](#shallow-import-products) | [Shallow import: products](#shallow-import-products) |
 | [Shallow dependency: traits](#shallow-dependency-traits) | [Shallow dependency: traits](#shallow-dependency-traits) |
 | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Which engines can get a trait](#which-engines-can-get-a-trait) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Which engines can get a trait](#which-engines-can-get-a-trait) |
-| [Proposed changes to `Package.swift` (not applied)](#proposed-changes-to-packageswift-not-applied) | [Proposed changes to `Package.swift` (not applied)](#proposed-changes-to-packageswift-not-applied) |
+| [Changes to `Package.swift`: applied and open](#changes-to-packageswift-applied-and-open) | [Changes to `Package.swift`: applied and open](#changes-to-packageswift-applied-and-open) |
 | [Shallow copy: no shallow clone](#shallow-copy-no-shallow-clone) | [Shallow copy: no shallow clone](#shallow-copy-no-shallow-clone) |
 | [Open risks](#open-risks) | [Open risks](#open-risks) |
 
@@ -41,8 +41,8 @@ animation engine (Lottie, Rive, PAG, SVGA, GIF) instead of importing all of them
 |:---|:---|
 | Does SwiftPM have subspecs? | No. It has products and targets inside one package. A product is what a consumer names. |
 | Can an app depend on one engine only? | For compiling: yes, with one product per engine. For downloading: not with products alone. With traits (SwiftPM 6.1): yes, measured. |
-| What does today's package support? | Lottie (through lottie-spm) and GIF. The PAG, Rive and SVGA animators are compiled in the engine target, but `Package.swift` declares no libpag, RiveRuntime or SVGAPlayer dependency. The SVGA animator is guarded by `__has_include` of its library; the PAG and Rive guards were not read, and none of this was run. |
-| Recommended plan | One trait per third-party engine, off by default; one product per engine for compile granularity. Not applied. |
+| What does today's package support? | Lottie (trait `Lottie`, default on, through lottie-spm), Rive (trait `Rive`, default off, through rive-ios) and GIF (always on, system frameworks). The PAG and SVGA animators are compiled in the engine target, but `Package.swift` declares no libpag or SVGAPlayer dependency, so they stay inactive. |
+| Recommended plan | One trait per third-party engine (Lottie on by default so that existing users keep their animations, the others off). Applied for Lottie and Rive; open for PAG and SVGA. One product per engine for compile granularity is not done. |
 
 ## Why SwiftPM downloads everything
 
@@ -96,35 +96,34 @@ Consequences:
 | Engine | Library | SwiftPM manifest in its repository | Plan |
 |:---|:---|:---|:---|
 | Lottie 4 | lottie-spm (and lottie-ios 4.5.1) | yes | trait `Lottie` |
-| Rive | rive-ios | yes | trait `Rive` |
+| Rive | rive-ios (6.31.0 is a binary XCFramework, about 505 MB unpacked in `artifacts/`) | yes | trait `Rive`, applied |
 | Lottie 2 (Objective-C) | lottie-ios 2.5.3 | no at that tag | stays CocoaPods-only |
 | SVGA | SVGAPlayer-iOS | no (podspec only) | `binaryTarget` or stays CocoaPods-only |
 | PAG | libpag | no `Package.swift` in the repository root | not decided: the iOS release files were not listed (the release query failed), so no claim is made |
 | GIF | none (system frameworks) | not needed | always on |
 
-## Proposed changes to `Package.swift` (not applied)
+## Changes to `Package.swift`: applied and open
 
-1. Raise the manifest to `swift-tools-version:6.1`, or put a `Package@swift-6.1.swift` beside the 5.9 manifest. Whether SwiftPM picks the
-   second file was not tested.
-2. Declare `traits: [.trait(name: "Lottie"), .trait(name: "Rive")]` with no default trait.
-3. Make the product dependencies conditional: `.product(name: "Lottie", package: "lottie-spm", condition: .when(traits: ["Lottie"]))`.
-4. Guard the code that imports the engine library with `#if canImport(Lottie)`: the target `CYLTabBarControllerLottieSwift`, the Lottie use in
-   the `CYLTabBarController` target, and the Objective-C animator in the engine target. Today these targets depend on Lottie
-   unconditionally, so this is the real work.
-5. Keep `CYLDeallocBlockExecutor` unconditional: `CYLUtilsKit` needs it. Its pin is a separate problem (see below).
+| # | Change | State (2026-12-02) |
+|:--|:--|:--|
+| 1 | Manifest at `swift-tools-version:6.1` | Applied (a 5.9-manifest consumer still resolves it, tested with a path dependency). |
+| 2 | `traits:` with default `Lottie`, plus `Lottie` and `Rive` | Applied. |
+| 3 | Product dependencies conditional: `.product(name: "Lottie", package: "lottie-spm", condition: .when(traits: ["Lottie"]))`, the same for `RiveRuntime`, and `.target(name: "CYLTabBarControllerRiveSwift", condition: .when(traits: ["Rive"]))` | Applied. |
+| 4 | Code that imports an engine library compiles only with it: `#if !SWIFT_PACKAGE \|\| CYL_LOTTIE` for Lottie, `#if canImport(RiveRuntime)` for Rive, `__has_include` in the Objective-C animators | Applied. `CYLRiveInputPass` became `public` because the Rive target is separate. |
+| 5 | `CYLDeallocBlockExecutor` unconditional (`CYLUtilsKit` needs it) | Unchanged. Its pin moved from `4276a6da` to `1131f555` after that repository's history rewrite; CYLSearchViewController needs `d8d1470a` (see the dependents section in [Swift package slimming](Swift-Package-Slimming.md)). |
+| 6 | Traits for GIF, PAG, SVGA; one product per engine | Open. |
 
 ## Shallow copy: no shallow clone
 
 SwiftPM clones with `git clone --mirror` and has no shallow switch (details and sources in [Swift package slimming](Swift-Package-Slimming.md)).
 
-The one real option is a **thin repository**. The plan is a source mirror, `ChenYilong/CYLTabBarController-SPM`, that holds only `Package.swift`, `CYLTabBarController/` and `LICENSE`, synced from this repository: traits and the compile-time engine switches keep working unchanged. Binary targets are not used for the core: the Carthage XCFramework (the first release with one is the one after 1.100.0) has no engines, and engine availability is fixed at compile time (`CYL_LOTTIE_AVAILABLE` comes from `__has_include`), so a prebuilt core could never see an engine added later. A consumer then clones a few kilobytes and downloads only the zip files of the products it uses.
-Creating a new repository is outward, so it is the owner's decision. Nothing was created.
+The one real option is a **thin repository**: a source mirror that holds only `Package.swift`, `CYLTabBarController/` and `LICENSE`. It exists: [ChenYilong/CYLTabBarController-Swift](https://github.com/ChenYilong/CYLTabBarController-Swift) (the owner's abandoned repository, released for this on 2026-12-02), synced by `scripts/sync-spm-mirror.sh <branch>` from a pushed branch of this repository. Traits and the compile-time engine switches work unchanged. Binary targets are not used for the core: the Carthage XCFramework has no engines, and engine availability is fixed at compile time, so a prebuilt core could never see an engine added later. Measured sizes of a cold consumer: see [Swift package slimming](Swift-Package-Slimming.md).
 
 ## Open risks
 
 | Risk | State |
 |:---|:---|
 | Choosing traits from an Xcode project's package screen (most apps add packages that way) | Not tested. This is the main open risk. |
-| Remote URL consumers with traits | Not tested; expected to match the path tests. |
+| Remote URL consumers with traits | Tested for the mirror (`scripts/spm-mirror-cold.sh`: `traits: []` and default). The trait `Rive` through a remote URL is not tested. |
 | Objective-C apps that import the component products | Compile check only (2026-12-02): clang with the build's module maps compiled `@import CYLBadge;` and `@import CYLTabBarController;`. No Objective-C app was run in Xcode. |
 | Two revisions of CYLDeallocBlockExecutor: this `Package.swift` requires `1131f555` (moved on 2026-12-02 after the CYLDeallocBlockExecutor history rewrite; was `4276a6da`), CYLSearchViewController's `Package.swift` requires `eab21d10` (3 commits newer: a `didTouchOutside` event, a rename to `appDidBecomeActiveOnScreen`, and a `didBecomeActiveOnScreen` lifecycle event). SwiftPM fails when one package graph asks for two revisions. | Open, not changed (the `Podfile` pin would have to move with it). Moving it is the owner's decision; versioned requirements wait for the 1.4.0 tag. |

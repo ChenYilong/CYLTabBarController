@@ -34,6 +34,7 @@ No file was removed, no history was rewritten, and nothing was force-pushed.
 | [Scoring rubric: SwiftPM on par with CocoaPods (set 2026-12-02)](#scoring-rubric-swiftpm-on-par-with-cocoapods-set-2026-12-02) | [Scoring rubric: SwiftPM on par with CocoaPods (set 2026-12-02)](#scoring-rubric-swiftpm-on-par-with-cocoapods-set-2026-12-02) |
 | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Acceptance commands (each row passes only when its command prints what is stated)](#acceptance-commands-each-row-passes-only-when-its-command-prints-what-is-stated) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Acceptance commands (each row passes only when its command prints what is stated)](#acceptance-commands-each-row-passes-only-when-its-command-prints-what-is-stated) |
 | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Measured: a remote consumer of the source mirror (2026-12-02)](#measured-a-remote-consumer-of-the-source-mirror-2026-12-02) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Measured: a remote consumer of the source mirror (2026-12-02)](#measured-a-remote-consumer-of-the-source-mirror-2026-12-02) |
+| [What this repository must provide for its dependents (2026-12-02)](#what-this-repository-must-provide-for-its-dependents-2026-12-02) | [What this repository must provide for its dependents (2026-12-02)](#what-this-repository-must-provide-for-its-dependents-2026-12-02) |
 | [Ways to make the repository smaller](#ways-to-make-the-repository-smaller) | [Ways to make the repository smaller](#ways-to-make-the-repository-smaller) |
 | [Owner's choice and results on 2026-12-02](#owners-choice-and-results-on-2026-12-02) | [Owner's choice and results on 2026-12-02](#owners-choice-and-results-on-2026-12-02) |
 | [Result after the force push (2026-12-02)](#result-after-the-force-push-2026-12-02) | [Result after the force push (2026-12-02)](#result-after-the-force-push-2026-12-02) |
@@ -183,7 +184,7 @@ PAGEnterprise if no binary of libpag-enterprise can be reached.
 | Row | Command | Pass condition |
 |:--|:--|:--|
 | 1a, 1b, 2a, 3c (Lottie, Rive) | `scripts/ci-spm-products.sh` | Exit 0 and the last line "All products build alone, and the tab bar builds without Lottie and with Rive." It asserts: `traits: []` leaves no `lottie-spm` and no `rive-ios` in `repositories/`, the default has no `rive-ios`, the trait `Rive` has it. |
-| 3a, 3b | `/tmp/xpr/mirror-cold.sh` (a consumer of the mirror URL, new clone and cache folders) | `du -sk` of `repositories/` of the mirror is at most 10 MB; the list of repositories downloaded with `traits: []` is the mirror and CYLDeallocBlockExecutor only. |
+| 3a, 3b | `scripts/spm-mirror-cold.sh` (a consumer of the mirror URL, new clone and cache folders) | `du -sk` of `repositories/` of the mirror is at most 10 MB; the list of repositories downloaded with `traits: []` is the mirror and CYLDeallocBlockExecutor only. |
 | 2b, 1c | A test target in a consumer package, run on the own simulator (UDID, never `simctl shutdown all`) | All tests pass: keys of all five engines with no engine give static images; each enabled engine's view class is found. |
 | 4b | A wrapper package that names `traits: []` and an Xcode project that depends on the wrapper | The project builds and `lottie-spm` is not in its resolved packages. |
 | 4d | An Objective-C app project built with `xcodebuild` | `** BUILD SUCCEEDED **`, `@import CYLTabBarController;` in an `.m` file. |
@@ -199,7 +200,7 @@ products). Rows 1c, 1d and 2b to 2c still have no runtime test. GIF, PAG and SVG
 |:--|--:|:--|
 | 1 | 10 | Lottie 1a, 1b; Rive 1a, 1b; GIF 1b (2 points each, 6 before) |
 | 2 | 5 | unchanged |
-| 3 | 16 | unchanged until the numbers are measured again after the rewrite of CYLDeallocBlockExecutor (its session reports 39.6 MB for `repositories/` and 15.5 MB for `checkouts/`, library 0.10 MB; the 78 MB below is from before the rewrite) |
+| 3 | 16 | re-measured after the rewrite of CYLDeallocBlockExecutor: 3a 12, 3b 0, 3c 3, 3d 1 (numbers in the table below) |
 | 4 | 6 | unchanged |
 | 5 | 3 | unchanged |
 | Total | 40 | 40 / 100 |
@@ -238,7 +239,41 @@ CYLDeallocBlockExecutor: 76 MB of pack with 84 references (41 under `refs/pull`)
 (3.7 MB, 3.4 MB, 3.2 MB, 3.2 MB, 2.9 MB, 2.8 MB): the same cause as issue 826. Fixing that repository (the same slimming as here) is the
 owner's decision and that repository's session; nothing was rewritten.
 
-Not measured: the same configuration through CocoaPods (rubric 3d), and any consumer with Rive, PAG or SVGA.
+**Measured again after the CYLDeallocBlockExecutor rewrite** (`scripts/spm-mirror-cold.sh`, branch `feat/harmony-animated-item-engines`, same conditions):
+
+| Consumer | Resolve | `repositories/` | `checkouts/` | `artifacts/` | Cache | Repositories (KB) | Build |
+|:--|--:|--:|--:|--:|--:|:--|:--|
+| `traits: []` | 58 s | 43.1 MB | 16.3 MB | 0 | 43.1 MB | mirror 2,644; CYLDeallocBlockExecutor 40,476 | succeeds, 0 errors |
+| default (Lottie) | 296 s | 136.5 MB | 16.6 MB | 207.6 MB | 190.4 MB | mirror 2,644; CYLDeallocBlockExecutor 40,476; lottie-spm 93,340 | succeeds, 0 errors |
+
+CYLDeallocBlockExecutor went from 78.0 MB to 40.5 MB of repository (its session reports 39.6 MB with the cache disabled). The mirror itself passes every
+trait cell: `CYL_SPM_ROOT=<fresh clone of the mirror branch> scripts/ci-spm-products.sh` exits 0 (8 builds). **Rive, measured once with a path consumer:** the
+repository of rive-ios is 26 MB, its XCFramework about 505 MB unpacked in `artifacts/` and about 249 MB in the cache, downloaded only with the trait.
+
+**Rows 3a and 3b, scored from these numbers:** 3a = 12 (the mirror is 2.6 MB of repository and 5.9 MB of checkout, at most 10 MB); 3b = 0 (40.5 MB, the
+limit is 10 MB). Not measured: the same configuration through CocoaPods (rubric 3d), and any consumer with PAG or SVGA.
+
+## What this repository must provide for its dependents (2026-12-02)
+
+The facts in the "Reported" column come from the sessions of those projects (messages of 2026-12-02), not from commands run here.
+
+| Dependent | URL and revision of CYLTabBarController | CYLDeallocBlockExecutor | Reported blocker |
+|:--|:--|:--|:--|
+| CYLTableViewPlaceHolder (`feat/spm-core`) | `09e923ae` of the main repository (it requires the Dealloc revision `4276a6da`) | `4276a6da` is now only under `refs/pull/*`: a SwiftPM mirror clone still resolves it, a plain clone (CocoaPods `:commit`) does not | Its owner decides the repin to `1131f555` or to the mirror (its decisions D1 and D4). |
+| CYLSearchViewController | `09e923ae` | `d8d1470a`, because it needs the focus-on-appear event that `1131f555` lacks (`appDidBecomeActiveOnScreen`, `didTouchOutside`) | One revision for both packages means this repository moves up to `d8d1470a` (owner's decision). |
+| ClassifyMenu | via CYLSearchViewController | via CYLSearchViewController | none reported |
+
+This repository (checked 2026-12-02): `git grep` finds none of `appDidBecomeActiveOnScreen`, `didTouchOutside`, `didBecomeActiveOnScreen` in the code, so the move to `d8d1470a` does not touch any of this library's code.
+
+**One URL across the whole package graph (tested):** a consumer that names both the main repository and the mirror fails to resolve:
+`multiple similar targets 'CYLAnimatedItem', 'CYLAnimatedItemSwift', 'CYLAnimatedItemViews' and 9 others appear in package 'cyltabbarcontroller-swift' and 'cyltabbarcontroller'`
+(`xcodebuild -resolvePackageDependencies`, 2026-12-02, both with `traits: []`). The two have different package identities and the same target names. So all packages of one app (the
+dependents above included) must use the same URL, and an app that also uses a sibling package through SwiftPM should use the mirror URL only when that sibling does.
+
+**Tags:** a `revision:` pin (or a `branch:` requirement) on CYLDeallocBlockExecutor, or on this package, blocks every package that depends on it from being required by version
+(reported by the CYLDeallocBlockExecutor session from a three-repository test; not reproduced here). It ends when the owner tags CYLDeallocBlockExecutor 1.4.0 and then this repository.
+
+**The mirror branches:** `master` of the mirror has the old manifest (one product, no traits), so dependents stay on the branch `feat/harmony-animated-item-engines` until the merge.
 
 ## Ways to make the repository smaller
 

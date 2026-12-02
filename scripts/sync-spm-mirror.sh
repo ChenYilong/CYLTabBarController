@@ -40,7 +40,10 @@ rsync -a --delete --exclude '.git' "$WORK/archive/" "$WORK/mirror/"
 PRODUCTS="$(grep -o 'library(name: "[^"]*"' "$WORK/archive/Package.swift" | sed 's/library(name: //' | tr -d '"' | paste -sd, - | sed 's/,/, /g')"
 README_SED=(-e "s|@SHA@|$SHA|g" -e "s|@BRANCH@|$BRANCH|g" -e "s|@PRODUCTS@|$PRODUCTS|g")
 if grep -q '\.trait(name:' "$WORK/archive/Package.swift"; then
-    README_SED+=(-e 's|// @TRAITS_BEGIN@ ||' -e '/@TRAITS_END@/d' -e 's|@TRAITS_NOTE@|The default trait `Lottie` can be switched off with `traits: []`. |')
+    # [EN] The trait list comes from the manifest: `.trait(name: "X"` entries, and `.default(enabledTraits: [...])` for the defaults. [CN] trait 列表取自清单。
+    TRAITS="$(grep -o '\.trait(name: "[^"]*"' "$WORK/archive/Package.swift" | sed 's/.trait(name: //' | tr -d '"' | paste -sd, - | sed 's/,/, /g')"
+    DEFAULTS="$(grep -o 'default(enabledTraits: \[[^]]*\]' "$WORK/archive/Package.swift" | sed 's/.*\[//' | tr -d '"]')"
+    README_SED+=(-e 's|// @TRAITS_BEGIN@ ||' -e '/@TRAITS_END@/d' -e "s|@TRAITS_NOTE@|Traits of this branch: $TRAITS (on by default: $DEFAULTS); \`traits: []\` switches all of them off, and naming a trait replaces the defaults. |")
 else
     README_SED+=(-e '/@TRAITS_BEGIN@/,/@TRAITS_END@/d' -e 's|@TRAITS_NOTE@||')
 fi
