@@ -42,6 +42,7 @@ No file was removed, no history was rewritten, and nothing was force-pushed.
 | [Score on 2026-12-03, later: 50 / 100 (3b and 4c scored, measured here)](#score-on-2026-12-03-later-50--100-3b-and-4c-scored-measured-here) | [Score on 2026-12-03, later: 50 / 100 (3b and 4c scored, measured here)](#score-on-2026-12-03-later-50--100-3b-and-4c-scored-measured-here) |
 | [Releasing the mirror: the secret `SPM_MIRROR_TOKEN` (added 2026-12-03, owner)](#releasing-the-mirror-the-secret-spm_mirror_token-added-2026-12-03-owner) | [Releasing the mirror: the secret `SPM_MIRROR_TOKEN` (added 2026-12-03, owner)](#releasing-the-mirror-the-secret-spm_mirror_token-added-2026-12-03-owner) |
 | [Three mirrors in one graph, cold (measured 2026-12-03)](#three-mirrors-in-one-graph-cold-measured-2026-12-03) | [Three mirrors in one graph, cold (measured 2026-12-03)](#three-mirrors-in-one-graph-cold-measured-2026-12-03) |
+| [`git grep` of the dependency references, and row 4e (measured 2026-12-03, source `b229fa71`)](#git-grep-of-the-dependency-references-and-row-4e-measured-2026-12-03-source-b229fa71) | [`git grep` of the dependency references, and row 4e (measured 2026-12-03, source `b229fa71`)](#git-grep-of-the-dependency-references-and-row-4e-measured-2026-12-03-source-b229fa71) |
 
 <!-- navigation:end -->
 
@@ -418,3 +419,25 @@ A version tag on this repository starts `.github/workflows/release.yml`. After t
 
 Command (this Mac, Swift 6.4.2, git over HTTP/1.1, new folder, no cache): a package that depends on `CollectionViewClassifyMenu-Swift` `from: "1.0.1"`, `CYLTableViewPlaceHolder-Swift` `from: "2.0.0"` and `CYLTabBarController-Swift` `from: "1.100.1"` (`traits: []`); `swift package resolve --scratch-path <new folder>`.
 Output: four packages resolved (PlaceHolder-Swift 2.0.0, CYLDeallocBlockExecutor-Swift 1.4.0, CYLTabBarController-Swift 1.100.1, CollectionViewClassifyMenu-Swift 1.0.1), 24 seconds, `.build/repositories` 8.8 MB (before: 43 MB with the main Dealloc URL, 267 MB with the main tab bar repository). One tab bar URL and one Dealloc URL in the graph. Sizes of the peers' own runs (ClassifyMenu 2.8 MB root package, 7.9 MB mirror consumer; PlaceHolder 3.8 MB) are peer-reported and agree. Row 4e (3 points) still waits for CYLSearchViewController's switch (its `Package.swift` still names the main Dealloc URL until it moves) and the `git grep` outputs of each project; not scored yet.
+
+## `git grep` of the dependency references, and row 4e (measured 2026-12-03, source `b229fa71`)
+
+Commands run in the repository root (this branch), raw output shortened to the matching line:
+
+```text
+$ git grep -n -E "CYLDeallocBlockExecutor\.git|CYLDeallocBlockExecutor-Swift\.git|revision:|\.upToNextMajor|branch:" -- Package.swift CYLTabBarController.xcodeproj/project.pbxproj '*.podspec'
+CYLTabBarController.xcodeproj/project.pbxproj:3285:  repositoryURL = "https://github.com/ChenYilong/CYLDeallocBlockExecutor-Swift.git";
+Package.swift:50:  .package(url: "https://github.com/ChenYilong/CYLDeallocBlockExecutor-Swift.git", from: "1.4.0"),
+(Package.swift:48-49 are the comment lines that name the old URL as a warning.)
+
+$ git grep -n -E ":commit =>|:branch =>|:tag =>" -- 'Podfile' '*/Podfile' '*.podspec'   (own-pod `:tag => s.version` lines left out)
+Example-PAG/Podfile:29, Example-Rive/Podfile:26   libpag  :commit 12613de9 (:inhibit_warnings source fix)
+Podfile:32   commented-out experiment, :branch fix/flatdesign-tabbar-position-during-transition
+Podfile:35,37-40   CYLTableViewPlaceHolder (+ subspecs LottieSwift, PAG, Rive, GIF)  :commit bc63107c
+```
+
+Reading: no Swift package of this repository names a `revision:` or a branch; the Dealloc dependency is the `-Swift` mirror by `from: "1.4.0"` in `Package.swift` and in the Xcode project, and the main Dealloc URL appears only in a comment. The commit references that remain are CocoaPods-only and are not SwiftPM graphs: libpag (example apps) and CYLTableViewPlaceHolder (root `Podfile`, whose trunk version 1.1.0 lacks the subspecs; its release follows trunk).
+
+A tools-version 5.9 consumer (`// swift-tools-version:5.9`, `.package(url: ...CYLTabBarController-Swift.git, from: "1.100.1")`, product `CYLBadge`) resolves cold: `CYLDeallocBlockExecutor-Swift` 1.4.0, `CYLTabBarController-Swift` 1.100.1, `lottie-spm` 4.6.1 (the default trait `Lottie` is on for it); no Dealloc main repository.
+
+**Row 4e: 3 / 3.** One tab bar URL and one Dealloc URL across the graph (the three-mirror run above: 24 s, 8.8 MB), a 5.9-manifest consumer resolves, and no old pin remains in the manifests. Peer evidence, written in their own documents and not re-run here: CYLSearchViewController `docs/Swift-Package-Manager.md` (PR 19, not merged), ClassifyMenu 1.0.1, PlaceHolder `2.0.0`. **Total 53 / 100** (row 4e 0 to 3).
