@@ -40,6 +40,7 @@ No file was removed, no history was rewritten, and nothing was force-pushed.
 | [Result after the force push (2026-12-02)](#result-after-the-force-push-2026-12-02) | [Result after the force push (2026-12-02)](#result-after-the-force-push-2026-12-02) |
 | [Score on 2026-12-03 (advisor): 42 / 100, unchanged](#score-on-2026-12-03-advisor-42--100-unchanged) | [Score on 2026-12-03 (advisor): 42 / 100, unchanged](#score-on-2026-12-03-advisor-42--100-unchanged) |
 | [Score on 2026-12-03, later: 50 / 100 (3b and 4c scored, measured here)](#score-on-2026-12-03-later-50--100-3b-and-4c-scored-measured-here) | [Score on 2026-12-03, later: 50 / 100 (3b and 4c scored, measured here)](#score-on-2026-12-03-later-50--100-3b-and-4c-scored-measured-here) |
+| [Releasing the mirror: the secret `SPM_MIRROR_TOKEN` (added 2026-12-03, owner)](#releasing-the-mirror-the-secret-spm_mirror_token-added-2026-12-03-owner) | [Releasing the mirror: the secret `SPM_MIRROR_TOKEN` (added 2026-12-03, owner)](#releasing-the-mirror-the-secret-spm_mirror_token-added-2026-12-03-owner) |
 
 <!-- navigation:end -->
 
@@ -394,3 +395,20 @@ Command (this Mac, Xcode 27.2, Swift 6.4.2, git over HTTP/1.1, a new folder and 
 | Total | 42 | **50** | |
 
 Mirror tag `1.100.1` -> `d5c62923` (source `6e0b6d01`) is mirror-only: the main repository has no `1.100.1` tag and CocoaPods trunk is untouched. Peer rows (4e: CYLSearchViewController, ClassifyMenu, PlaceHolder repin to it) are not scored until their `git grep` and resolve output is in the documents.
+
+## Releasing the mirror: the secret `SPM_MIRROR_TOKEN` (added 2026-12-03, owner)
+
+A version tag on this repository starts `.github/workflows/release.yml`. After the CocoaPods trunk push and the GitHub Release, its step "SPM source mirror (branch and tag)" runs `scripts/sync-spm-mirror.sh --release <version> master`: the sources of the tag go into the branch `master` of [ChenYilong/CYLTabBarController-Swift](https://github.com/ChenYilong/CYLTabBarController-Swift) and the mirror gets the annotated tag `<version>`, so `from: "<version>"` works with no manual step. An existing mirror tag is never moved (the script only checks its sources). `GITHUB_TOKEN` cannot write to another repository, so the step needs a secret. Without it the step fails with `The repository secret SPM_MIRROR_TOKEN is not set`; the pods are already on trunk then, and after the secret exists a re-run of the job skips them (`scripts/pod-lint.sh push` is resumable).
+
+**One-time setup (owner, about 3 minutes):**
+
+1. **Create the token.** Open <https://github.com/settings/personal-access-tokens/new> (fine-grained token).
+   1. Token name: `SPM_MIRROR_TOKEN`. Expiration: 1 year (recreate it before it expires; an expired token fails the step with an authentication error).
+   2. Resource owner: `ChenYilong`.
+   3. Repository access: **Only select repositories**, and select only `ChenYilong/CYLTabBarController-Swift`.
+   4. Repository permissions: **Contents: Read and write**. Everything else stays "No access" (Metadata is Read automatically).
+   5. Generate the token and copy it at once; GitHub shows it only once.
+2. **Store it as a secret.** Open <https://github.com/ChenYilong/CYLTabBarController/settings/secrets/actions>, New repository secret, name exactly `SPM_MIRROR_TOKEN`, paste the token, Add secret (the same page as `COCOAPODS_TRUNK_TOKEN`).
+3. **Check.** The next version tag (the tag must equal `s.version` of the four podspecs, see `scripts/pod-lint.sh bump`) shows the step green and `git ls-remote --tags https://github.com/ChenYilong/CYLTabBarController-Swift.git <version>` lists the tag.
+
+**Rules:** never paste the token into a prompt, a document, a commit or a chat; it lives only in the repository secret. Give it no other repository and no write permission besides Contents. A mirror-only tag (like `1.100.1`, made by hand on 2026-12-03 with `scripts/sync-spm-mirror.sh <branch>` and `git tag -a`) needs no secret on the owner's machine but is not what the release does: the release tags the mirror with the same version as the main repository.
