@@ -466,3 +466,16 @@ Owner message, verbatim (a relayed status from the CollectionViewClassifyMenu / 
 | Verified | Cold consumer with `traits: []`: resolve 238 s, build ok, 42.9 MB (mirror 2.6 MB). Default traits: not finished (1500 s limit). Combined graph of the three dependents: not verified. |
 | Not covered by this approval | This repository's own README / install docs recommending the mirror URL. |
 | Consequence for PlaceHolder | The package identity changes: `.product(package:)` must name `CYLTabBarController-Swift`; its consumer test uses the default-trait `CYLTabBarController` product, so it needs its own run. |
+
+## Task log: git downloads use HTTP/1.1 before HTTP/2 (2026-12-02)
+
+Owner prompt (translated from Chinese; the original asked to find the instructions and skills files, check the 200-line limit per file, write in English, and run the rule once in this task): "Find this project's instructions files (the root agent files and `docs/instructions/`), and the skills files; if an agent file would exceed 200 lines, put the text into the right file in `docs/instructions/`. Write in English only. Before any git operation, read the git tag file in full. Write this experience into the `ci-cd` tag and the `git` tag: pull git over HTTP/1.1, which has priority over HTTP/2, to avoid the cancelled HTTP/2 streams when the large tab bar repository is downloaded. Run the rule once in this task."
+
+| File | Change | Lines |
+|:---|:---|:---|
+| `docs/instructions/ci-cd.md` | rule 12 (HTTP/1.1 first) | 42 |
+| `docs/instructions/git.md` | bullet before "Branch from the latest `master`" | 113 |
+| `AGENTS.md` | the existing `git` summary line extended (no new line, file limit 200) | 199 |
+| `.agents/skills/cyl-verify/SKILL.md` | one bullet at the end of the MCP section | 298 |
+
+Run once: `git -c http.version=HTTP/1.1 fetch origin` after reading `docs/instructions/git.md` in full.

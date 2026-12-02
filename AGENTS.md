@@ -147,7 +147,7 @@ Every rule has a tag. Each tag has a visible heading with its summary; the full 
 
 - **Before any git operation, read the `git` reference doc in full, then run the git command.**
 - `touch .git/NO_AUTO_SYNC` before every commit; Commitizen style (`feat: ✨`, `fix: 🐛`, `docs: 📝` …), English only, the author line `By  @ChenYilong <luohanchenyilong@163.com>` in the body.
-- On a branch other than `master` / `main`: commit and push at the end of every turn without asking; every branch with commits has an open pull request (ask when more than two are open); push over SSH first.
+- On a branch other than `master` / `main`: commit and push at the end of every turn without asking; every branch with commits has an open pull request (ask when more than two are open); push over SSH first; pull over HTTP/1.1 before HTTP/2 (`git -c http.version=HTTP/1.1 fetch|pull|clone`; HTTP/2 streams were cancelled on the large repository; also rule 12 of tag `ci-cd`).
 - Never commit `._*` or `*.lock` files; check `docs/` for stale `TODO` / `Linux` notes before every commit.
 - Full rule: at reference of this tag (not required; do not read by default).
 

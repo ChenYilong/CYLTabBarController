@@ -295,3 +295,4 @@ Observed in CYLSearchViewController: a background watcher that polled `api.githu
 - A background watcher (Monitor with an until loop) must not decide from a bare `curl` answer. It may only (a) poll slowly with a token and treat any error as UNKNOWN, or (b) just notify when a time limit has passed, after which the agent asks the MCP. The final answer about a run always comes from an MCP call made in the agent's own turn.
 - In CI workflow files, `gh api` with `GH_TOKEN: ${{ github.token }}` is fine (the job token has its own limit).
 - When a result looks surprising (a job "finished" in a minute, a count of zero), check it once through the MCP before reporting.
+- Git downloads use HTTP/1.1 before HTTP/2 (added 2026-12-02): `git -c http.version=HTTP/1.1 fetch|pull|clone|ls-remote ...`; HTTP/2 streams were cancelled while the large repository was downloaded. Rule 12 of `docs/instructions/ci-cd.md`; also in `docs/instructions/git.md`.
