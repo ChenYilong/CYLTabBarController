@@ -42,7 +42,7 @@
 |:---|:---|
 | Issue 中的直播类应用：点击加号创建直播间；最小化直播间后，加号按钮上显示直播间封面与关闭按钮。点击封面重新进入直播间，点击关闭（×）退出直播间。下图是 issue 提交者提供的截图（不是本次修改的测试截图）： | The live-streaming app in the issue: the plus button creates a room; after the room is minimized, the plus button shows the room's cover and a close button. A tap on the cover goes back into the room, a tap on the close button (×) leaves it. The screenshot below is from the issue's reporter (not a test screenshot of this change): |
 
-![Issue #202 reporter's screenshot](https://raw.githubusercontent.com/ChenYilong/CYLTabBarController-assets/main/plusbutton-subview-touches-issue-202.png)
+![Issue #202 reporter's screenshot](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/plusbutton-subview-touches-issue-202.png)
 
 ## [CN]规则
 ## [EN]Rules
@@ -148,4 +148,4 @@ flowchart LR
 |:---|:---|
 | 已验证（2026-11-10，iOS 26.1，iPhone 17 Pro Max，液态玻璃，ObjC Demo「Messages」页的「Push a TabBarController with a new context (PlusButton with a tappable X subview, issue #202)」）。从上到下：点击前 X 为红色；第一次点击 X 变为紫色；第二次变为深红色；两次点击后 PlusButton 都没有被选中，角标保持 1。测试中修复：液态玻璃下点击 X 原先选中了 PlusButton、X 收不到点击。原因：`-[CYLTabBar gestureRecognizerShouldBegin:]` 中 hitTest 已正确返回 X（#202），但该方法只处理 Tab 按钮与 PlusButton 本身，对 X 返回 YES，于是 UIKit 的液态玻璃选中手势开始，按位置选中了 PlusButton 下方的替身 Tab，并取消了 X 的触摸（角标压在 X 上只是视觉上的巧合）。现在命中 PlusButton 的可交互子视图时返回 NO，触摸留给子视图。另外，X 以无障碍自定义操作「X」提供给 VoiceOver。 | Verified (2026-11-10, iOS 26.1, iPhone 17 Pro Max, Liquid Glass, ObjC demo "Messages" page, "Push a TabBarController with a new context (PlusButton with a tappable X subview, issue #202)"). Top to bottom: the X is red before the tap; the first tap turns it purple; the second crimson; after both taps the plus button is not selected and its badge stays at 1. Fixed during testing: on Liquid Glass tapping the X used to select the plus button, and the X got no tap. Cause: in `-[CYLTabBar gestureRecognizerShouldBegin:]` the hit test already returns the X (#202), but the method only handled tab buttons and the plus button itself, so it returned YES for the X; UIKit's Liquid Glass selection gesture then began, selected the stand-in tab under the plus button by position and cancelled the X's touch (the badge over the X was a coincidence). It now returns NO when the touch hits an interactive subview of the plus button, which keeps the touch. Also, the X is offered to VoiceOver as the custom action "X". |
 
-![PlusButton with an X subview on iOS 26](https://raw.githubusercontent.com/ChenYilong/CYLTabBarController-assets/main/plusbutton-subview-touches-ios.png)
+![PlusButton with an X subview on iOS 26](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/plusbutton-subview-touches-ios.png)

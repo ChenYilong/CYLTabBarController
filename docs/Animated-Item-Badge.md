@@ -203,7 +203,7 @@
 | 中文 | English |
 |:---|:---|
 | 示例中的 Badge Tag（`CYLAnimatedItemView` 子类）只能接收图片，所以示例先找到行的图标，再把"图标 + 角标"渲染成一张图片交给 Tag：(1) Tag 让整张图片居中，图标偏离中线；(2) 角标清除后图片变小，图标跟着缩小（上图第 2 个 Tag）；(3) 角标是图片，不能动画；(4) 每个接入方都要自己处理几何。6baaf74e（示例）与 6cba553b（核心按 `alignmentRectInsets` 对齐）都只是绕过问题。根本原因：`CYLAnimatedItem` 不能依赖角标组件，因为角标组件在 CYLTabBarController 里。 | The demo's badge tags (a `CYLAnimatedItemView` subclass) take only an image, so the demo finds the row's icon and renders "icon + badge" into one image: (1) the tag centres the whole image, so the icon is off the centre line; (2) a cleared badge makes the image smaller and the icon shrinks (tag 2 in the first shot); (3) a badge in a picture cannot animate; (4) every adopter does the geometry. 6baaf74e (example) and 6cba553b (core aligns by `alignmentRectInsets`) work around it. Root cause: `CYLAnimatedItem` cannot depend on the badge component, because that component lives inside CYLTabBarController. |
-| ![修复前与示例层临时方案](https://raw.githubusercontent.com/ChenYilong/CYLTabBarController-assets/main/ios-animated-item-badge-tags-before-after-6baaf74e.png) | ![Before, and the example-only workaround](https://raw.githubusercontent.com/ChenYilong/CYLTabBarController-assets/main/ios-animated-item-badge-tags-before-after-6baaf74e.png) |
+| ![修复前与示例层临时方案](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/ios-animated-item-badge-tags-before-after-6baaf74e.png) | ![Before, and the example-only workaround](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/ios-animated-item-badge-tags-before-after-6baaf74e.png) |
 
 ## [CN]现状
 ## [EN]What exists today
@@ -401,11 +401,11 @@ item.badgeValue = nil     // cleared; the icon does not move or shrink
 ## [CN]验收证据
 ## [EN]Acceptance evidence
 
-![AC1–AC3、AC9、AC13：临时方案与新 API（浅色、深色） | AC1-AC3, AC9, AC13: the temporary fix and the new API, light and dark](https://raw.githubusercontent.com/ChenYilong/CYLTabBarController-assets/main/ios-animated-item-badge-tags-ac13.png)
+![AC1–AC3、AC9、AC13：临时方案与新 API（浅色、深色） | AC1-AC3, AC9, AC13: the temporary fix and the new API, light and dark](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/ios-animated-item-badge-tags-ac13.png)
 
-![AC5：第 15–18 个标签的单次动画 | AC5: the one-time animations of tags 15-18](https://raw.githubusercontent.com/ChenYilong/CYLTabBarController-assets/main/ios-animated-item-badge-once-15-18.png)
+![AC5：第 15–18 个标签的单次动画 | AC5: the one-time animations of tags 15-18](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/ios-animated-item-badge-once-15-18.png)
 
-![AC5、AC7、AC8：从右到左、清除、动画与减弱动态效果 | AC5, AC7, AC8: right-to-left, cleared, animations and Reduce Motion](https://raw.githubusercontent.com/ChenYilong/CYLTabBarController-assets/main/ios-animated-item-badge-tags-rtl-clear-motion.png)
+![AC5、AC7、AC8：从右到左、清除、动画与减弱动态效果 | AC5, AC7, AC8: right-to-left, cleared, animations and Reduce Motion](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/ios-animated-item-badge-tags-rtl-clear-motion.png)
 
 ## [CN]验收标准
 ## [EN]Acceptance criteria
@@ -970,9 +970,9 @@ tagButton.cylBadgeAccessibilityDescription = ""   // the button's own label alre
 | 本节按用户要求使用英文（见右列）。 | **Steps:** (1) failing test: set `badgeValue` on an item without icon or title, wait past the retries, then set `image`: the badge shows. (2) tests: the animation fails with a badge showing (same badge instance, still visible); an animation of another size loads (the badge follows). (3) add the trigger only if test 1 fails. |
 | 本节按用户要求使用英文（见右列）。 | **State (2026-11-30): DONE on iOS. The risk was real:** test 1 failed before the change, a badge set while the item had nothing to anchor on never showed. The item now remembers that the anchor had no size at show time and shows the badge once when the anchor gets one. Tests also cover an item with no size, an icon of another size, and a failed animation (same badge view). An animation that loads later with another size was not tested separately. |
 
-![Where the badge anchors on iOS](https://raw.githubusercontent.com/ChenYilong/CYLTabBarController-assets/main/badge-anchor-ios.png)
+![Where the badge anchors on iOS](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/badge-anchor-ios.png)
 
-![The four badge options on iOS](https://raw.githubusercontent.com/ChenYilong/CYLTabBarController-assets/main/badge-options-ios.png)
+![The four badge options on iOS](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/badge-options-ios.png)
 
 ## [CN]与 6cba553b 的关系
 ## [EN]Relation to 6cba553b
