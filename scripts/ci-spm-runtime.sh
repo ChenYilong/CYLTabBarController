@@ -62,15 +62,47 @@ final class T: XCTestCase {
             if enabled.contains(engine) { XCTAssertEqual(found, engine, ext) } else { XCTAssertNotEqual(found, engine, "\\(ext) must not resolve to \\(engine), which is not enabled") }
         }
     }
+    // [EN] Rows 1c and 2b: an enabled engine makes an animation view and a player for its own sample file; an engine that is not enabled makes
+    //      no view (nil), so the tab keeps its static image. CYL_ASSETS is the repository root (passed as TEST_RUNNER_CYL_ASSETS).
+    // [CN] 1c 与 2b：开启的引擎能为自己的示例文件创建动画视图与播放器；未开启的引擎不创建视图（nil），Tab 保持静态图片。
+    @MainActor func testEnabledEnginesPlayAndTheOthersLeaveTheStaticImage() {
+        let root = ProcessInfo.processInfo.environment["CYL_ASSETS"] ?? ""
+        XCTAssertFalse(root.isEmpty, "CYL_ASSETS is not set")
+        let enabled = Set("$expected".split(separator: ",").map(String.init))
+        let files = [
+            "GIF": "CYLTabBarController/Resources/CYLTabBarController.bundle/cyl_tab_sample_animated.gif",
+            "Lottie": "CYLTabBarControllerTests/Fixtures/multicolor-green_lottie_tab_mine.json",
+            "Rive": "CrossPlatform/harmonyos-cyltabbar/entry/src/main/resources/rawfile/rive/house.riv",
+            "SVGA": "CrossPlatform/harmonyos-cyltabbar/entry/src/main/resources/rawfile/svga/tab_home.svga",
+        ]
+        for (engine, relative) in files.sorted(by: { \$0.key < \$1.key }) {
+            let url = URL(fileURLWithPath: root + "/" + relative)
+            XCTAssertTrue(FileManager.default.fileExists(atPath: url.path), "missing sample file \\(relative)")
+            let view = CYLTabBarItemAnimationFactory.animationView(url: url, size: CGSize(width: 30, height: 30), contentMode: .scaleAspectFit)
+            if enabled.contains(engine) {
+                XCTAssertNotNil(view, "\\(engine) is enabled and must make a view")
+                if let view = view {
+                    XCTAssertTrue(CYLTabBarItemAnimationFactory.isAnimationView(view), "\\(engine): not recognized as an animation view")
+                    XCTAssertNotNil(CYLTabBarItemAnimationFactory.player(for: view), "\\(engine): no player")
+                    print("VIEWCLASS \\(engine) \\(type(of: view))")
+                }
+            } else {
+                XCTAssertNil(view, "\\(engine) is not enabled and must leave the static image")
+            }
+        }
+    }
     @MainActor func testTabBarControllerCanBeMade() {
         XCTAssertNotNil(makeTabBarController())
     }
 }
 EOS
-    ( cd "$dir" && xcodebuild test -scheme Consumer -destination "platform=iOS Simulator,id=$UDID" -derivedDataPath "$dir/dd" \
+    ( cd "$dir" && TEST_RUNNER_CYL_ASSETS="$ROOT" xcodebuild test -scheme Consumer -destination "platform=iOS Simulator,id=$UDID" -derivedDataPath "$dir/dd" \
         -clonedSourcePackagesDirPath "$WORK/sp-$name" -packageCachePath "$WORK/cache-$name" > test.log 2>&1 )
     rc=$?
+    grep -h "VIEWCLASS" "$dir/test.log" | sort -u | sed 's/^/    /'
     echo "=== $name (traits:${traits:- default}) expected [$expected]: rc $rc, $(grep -o 'Executed [0-9]* tests\?, with [0-9]* failures' "$dir/test.log" | tail -1)"
+    # [EN] A run that did not execute exactly the 4 tests with 0 failures is a failure (an earlier version printed "Executed 0 tests" and still exited 0). [CN] 没有执行任何测试的运行视为失败。
+    if [ "$rc" -eq 0 ] && ! grep -Eq 'Executed 4 tests, with 0 failures' "$dir/test.log"; then echo "error: no test was executed in $name" >&2; rc=1; fi
     [ "$rc" -eq 0 ] || { grep -E ': error:|failed' "$dir/test.log" | sort -u | head -5; status=1; }
 done
 echo "Work folder (delete when done): $WORK"
