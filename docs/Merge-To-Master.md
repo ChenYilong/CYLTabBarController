@@ -31,6 +31,7 @@
 | [修复步骤](#cn修复步骤) | [Steps](#ensteps) |
 | [待负责人决定](#cn待负责人决定) | [Questions for the owner](#enquestions-for-the-owner) |
 | [Task log: CI skips documents-only pushes (2026-12-02)](#task-log-ci-skips-documents-only-pushes-2026-12-02) | [Task log: CI skips documents-only pushes (2026-12-02)](#task-log-ci-skips-documents-only-pushes-2026-12-02) |
+| [Task log: CI queries prefer the GitHub MCP (2026-12-02)](#task-log-ci-queries-prefer-the-github-mcp-2026-12-02) | [Task log: CI queries prefer the GitHub MCP (2026-12-02)](#task-log-ci-queries-prefer-the-github-mcp-2026-12-02) |
 
 <!-- navigation:end -->
 
@@ -403,4 +404,46 @@ Do not merge, tag or release. Report in one short message: the files changed, th
 | Workflows changed | `ios.yml` (its old per-pull-request `changes` job is replaced), `android.yml`, `animation-tests.yml`, `plus-child-theme-test.yml`, `scroll-hide-self-test.yml`, `theme-screenshots.yml`, `wechat-miniprogram.yml`: a `changes` job first, `needs: changes` and `if: needs.changes.outputs.code == 'true'` on every other job. The `paths:` filters stay (they only say which workflow is relevant; the per-push decision is the new job). |
 | Not changed | `docs-navigation.yml`: it checks the documents (generated navigation, skills sync), so a documents-only push must still run it; `release.yml`: publishes on tags, no push of documents. |
 | Branch protection | `master`, `feat/cross-platform-components`, `feat/firebase-remote-config` and `feat/harmony-animated-item-engines` are not protected and have no rulesets (`gh api`, 2026-12-02): no required check can be left without a result today. If one is added later, `changes (documents only?)` always runs and the skipped jobs count as passing. |
+
+## Task log: CI queries prefer the GitHub MCP (2026-12-02)
+
+**Prompt, verbatim (logged before the work):**
+
+```text
+Task: update this repository's agent rules so that every CI query prefers the GitHub MCP over curl or the unauthenticated GitHub REST API.
+
+Why (observed 2026-12-02 in CYLSearchViewController): a background watcher that polled
+https://api.github.com/... with curl hit the unauthenticated rate limit (60 requests per hour per IP, shared by every session on the
+machine). It returned an error body, and one earlier watcher version read the empty answer as "all finished" and reported a false
+result. The GitHub MCP is authenticated and was not limited. The same limit also broke a branch-protection lookup.
+
+Steps:
+1. Find the repository's agent rule files: the root agent files (AGENTS.md, CLAUDE.md, instructions.md), the instruction files under
+   docs/instructions/ (or the equivalent folder), and the skills (.agents/skills or .claude/skills). Read the instructions of each
+   folder before writing. Classify the rule under the existing ci-cd tag (add the tag if there is none). If a root file would pass
+   200 lines, put the text in the matching docs/instructions/ file and keep one pointer line in the root file. Unwrap long bullets
+   rather than deleting content. Write in English only. Append to existing text; never overwrite or delete rules.
+2. Add these rules to the ci-cd rule file and to the CI skill (one short section each, same wording):
+   - To read the state of CI (workflow runs, jobs, job logs, check runs, pull request status, branch protection, rulesets, run
+     cancel or re-run), use the GitHub MCP tools first: actions_list, actions_get, get_job_logs, pull_request_read (get_status),
+     list_branches, actions_run_trigger. Do not use curl, WebFetch or the unauthenticated REST API for this.
+   - curl against api.github.com is allowed only when the MCP cannot answer, and then with a token (GH_TOKEN) and never in a loop faster
+     than one request per 60 seconds. An answer without the expected field (for example no `workflow_runs`), an HTTP 403 or 429, or an empty
+     body means UNKNOWN. UNKNOWN is never "finished", never "green" and never "no failure"; report it and retry through the MCP.
+   - A background watcher (Monitor with an until loop) must not decide from a bare curl answer. It may only (a) poll slowly with a token and
+     treat any error as UNKNOWN, or (b) just notify when a time limit has passed, after which the agent asks the MCP. The final answer
+     about a run always comes from an MCP call made in the agent's own turn.
+   - In CI workflow files, `gh api` with `GH_TOKEN: ${{ github.token }}` is fine (the job token has its own limit).
+   - When a result looks surprising (a job "finished" in a minute, a count of zero), check it once through the MCP before reporting.
+3. In the CI skill description, add the words "query CI through the GitHub MCP, never an unauthenticated curl".
+4. Check the line count of every root agent file you touched (at most 200 lines each) and that the skill files keep their frontmatter
+   (name, description). Run shellcheck / actionlint if you changed a script or a workflow.
+5. Log this prompt verbatim in the repository's task log before you start (the task-log rule of the repository), commit with the
+   repository's commit rules (English subject, no CI skip marker), push, and then follow the ci-cd rule: while CI runs, run the equivalent
+   checks locally.
+
+Report in one short message: the files changed, their line counts, and any rule you could not place.
+```
+
+**State:** rules appended to the `ci-cd` tag (`docs/instructions/ci-cd.md`, rule 11), the CI skill `cyl-verify` (same wording, description extended), and one pointer line each in `AGENTS.md` and `instructions.md`. The skill `github-actions` is generated from a manifest (`sync-agent-skills.py --check` rejects hand edits), so it was not touched.
 
