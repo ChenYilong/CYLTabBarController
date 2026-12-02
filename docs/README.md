@@ -351,6 +351,7 @@ docs/
 ├── instructions/
 │   ├── accessibility-localization.md
 │   ├── animation.md
+│   ├── assets.md
 │   ├── badges.md
 │   ├── behavioral.md
 │   ├── code.md

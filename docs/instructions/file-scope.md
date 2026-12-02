@@ -46,3 +46,5 @@ settings no longer run this hook for Bash, and the script itself skips Bash, so 
 Rules 4 to 8 still apply to shell reads and the agent follows them itself: outside files are counted per task, two or
 more go to the advisor, reads only, no credential files, no unrelated folders, and the files read are named in the reply.
 The tool's own permission prompts and the sandbox are unchanged.
+
+9. **Attachment folder (added 2026-12-02, owner).** The folder `../ChenYilong/CYLTabBarController/docs/assets/` (the image repository checked out next to this repository) may be read, listed and searched for the file wanted without asking, and does not count toward rule 5. Details: [assets.md](assets.md).

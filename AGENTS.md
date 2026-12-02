@@ -21,6 +21,7 @@ Every rule has a tag. Each tag has a visible heading with its summary; the full 
 
 - By default, read files only under the path of this Git repository: the project whose folder name the reply greeting carries (`<folder>` in the `reply-greeting` tag). Never go beyond this project.
 - Outside it, one project-related file may be read without asking. Two or more (counted per task; any listing or search counts): ask the advisor; read if it says needed; if it cannot decide, the owner authorizes.
+- Exception (owner, 2026-12-02): the attachment folder `../ChenYilong/CYLTabBarController/docs/assets/` may be read and listed without asking (tag `assets`).
 - Reads only. Never credentials or unrelated folders; the advisor grants no tool permission. The hook no longer checks shell commands (owner, 2026-11-30): follow these rules for them yourself.
 - Full rule: at reference of this tag (not required; do not read by default).
 
@@ -125,6 +126,14 @@ Every rule has a tag. Each tag has a visible heading with its summary; the full 
 - **Since 2026-12-02 (issue 826), replacing the older "commit under `docs/assets/`" wording: new screenshots go to the image repository https://github.com/ChenYilong/ChenYilong, in the folder named like this repository plus `docs/assets`, which is `CYLTabBarController/docs/assets` (https://github.com/ChenYilong/ChenYilong/tree/master/CYLTabBarController/docs/assets), and documents link to them as `https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/<file>`; the steps are in `docs/Screenshot-Guidelines.md`, "Where screenshots are stored". All label and layout rules stay.**
 - Full rule: at reference of this tag (not required; do not read by default).
 
+## Attachments and images (tag: `assets`)
+
+- Attachments (screenshots and other images) live in the repository `ChenYilong/ChenYilong`, in the folder named like this repository plus `docs/assets`: `CYLTabBarController/docs/assets/`.
+- To download or load an attachment, especially an image, **use the local path first**: `../ChenYilong/CYLTabBarController/docs/assets/<file>` (a sibling of this repository's folder, assumed to exist), not `https://github.com/ChenYilong/ChenYilong/blob/master/CYLTabBarController/docs/assets/<file>`.
+- Not found locally: run `git pull` in `../ChenYilong`, look again; still not found: load the network resource (`https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/<file>`).
+- Reads only; adding files follows the `screenshots` tag. This is the one outside path the `file-scope` tag allows for images (owner, 2026-12-02).
+- Full rule: at reference of this tag (not required; do not read by default).
+
 ## Git, commits and pull requests (tag: `git`)
 
 - **Before any git operation, read the `git` reference doc in full, then run the git command.**
@@ -173,6 +182,7 @@ Every rule has a tag. Each tag has a visible heading with its summary; the full 
 | `windows-harmonyos` | Windows and HarmonyOS | [reference](docs/instructions/windows-harmonyos.md) (not required; do not read by default) |
 | `testing` | Testing, CI and commands | [reference](docs/instructions/testing.md) (not required; do not read by default) |
 | `screenshots` | Screenshots | [reference](docs/instructions/screenshots.md) (not required; do not read by default) |
+| `assets` | Attachments and images | [reference](docs/instructions/assets.md) (not required; do not read by default) |
 | `git` | Git, commits and pull requests | [reference](docs/instructions/git.md) (not required; do not read by default) |
 | `docs-lookup` | Finding the document a prompt refers to | [reference](docs/instructions/docs-lookup.md) (not required; do not read by default) |
 | `reply-greeting` | Reply greeting | [reference](docs/instructions/reply-greeting.md) (not required; do not read by default) |

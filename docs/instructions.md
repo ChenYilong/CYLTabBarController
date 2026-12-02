@@ -26,6 +26,7 @@
 | [规则：代码规则（tag: `code`）](#cn规则代码规则tag-code) | [Rules: Code rules (tag: `code`)](#enrules-code-rules-tag-code) |
 | [规则：角标调试（tag: `badges`）](#cn规则角标调试tag-badges) | [Rules: Badge debugging (tag: `badges`)](#enrules-badge-debugging-tag-badges) |
 | [规则：截图（tag: `screenshots`）](#cn规则截图tag-screenshots) | [Rules: Screenshots (tag: `screenshots`)](#enrules-screenshots-tag-screenshots) |
+| [规则：附件与图片（tag: `assets`）](#cn规则附件与图片tag-assets) | [Rules: Attachments and images (tag: `assets`)](#enrules-attachments-and-images-tag-assets) |
 | [规则：测试与命令（tag: `testing`）](#cn规则测试与命令tag-testing) | [Rules: Testing and commands (tag: `testing`)](#enrules-testing-and-commands-tag-testing) |
 | [规则：Git、提交与拉取请求（tag: `git`）](#cn规则git提交与拉取请求tag-git) | [Rules: Git, commits and pull requests (tag: `git`)](#enrules-git-commits-and-pull-requests-tag-git) |
 | [规则：任务流程与会话（tag: `task-workflow`）](#cn规则任务流程与会话tag-task-workflow) | [Rules: Task workflow and sessions (tag: `task-workflow`)](#enrules-task-workflow-and-sessions-tag-task-workflow) |
@@ -92,6 +93,16 @@
 | 本条按用户要求使用英文（见右列）。 | Screenshots (added 2026-11-18): one column with several rows first; two columns with several rows only when one column would be taller than one phone screen (height above about 2.17 times the width); with a header band (platform and OS version, simulator / emulator / device, host OS, IDE version, commit, branch, date, purpose), a caption band above each cell and a footer band (result and method), in English, never overlapping the screenshots. Full rules, the reference example and the tool `scripts/stitch-screenshots.py`: [Screenshot-Guidelines.md](Screenshot-Guidelines.md). |
 | 本条按用户要求使用英文（见右列）。 | Screenshots of a tab bar (added 2026-11-18, maintainer): crop with at least 24 pt (72 px at @3x) above the raised plus button (or the bar), measured on the image (the drawn plus button and its badge reach above its accessibility frame), so the plus button and badges are whole; the stitched image keeps a white gap (`scripts/stitch-screenshots.py --top-gap`, 24 px by default) between every header or caption band and the screenshot below. Full rule: docs/Screenshot-Guidelines.md, "Space above the tab bar and below the bands". |
 | 完整规则：[docs/instructions/screenshots.md](instructions/screenshots.md)。 | Full rules: [docs/instructions/screenshots.md](instructions/screenshots.md). |
+
+## [CN]规则：附件与图片（tag: `assets`）
+## [EN]Rules: Attachments and images (tag: `assets`)
+
+| 中文 | English |
+|:---|:---|
+| 本条按用户要求使用英文（见右列）。 | Attachments (screenshots and other images) live in the repository `ChenYilong/ChenYilong`, in the folder named like this repository plus `docs/assets`: `CYLTabBarController/docs/assets/`. |
+| 本条按用户要求使用英文（见右列）。 | To download or load an attachment, especially an image, **use the local path first**: `../ChenYilong/CYLTabBarController/docs/assets/<file>` (a sibling of this repository's folder, assumed to exist), not `https://github.com/ChenYilong/ChenYilong/blob/master/CYLTabBarController/docs/assets/<file>`. |
+| 本条按用户要求使用英文（见右列）。 | Not found locally: run `git pull` in `../ChenYilong`, look again; still not found: load the network resource (`https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/<file>`). |
+| 完整规则：[docs/instructions/assets.md](instructions/assets.md)。 | Full rules: [docs/instructions/assets.md](instructions/assets.md). |
 
 ## [CN]规则：测试与命令（tag: `testing`）
 ## [EN]Rules: Testing and commands (tag: `testing`)
