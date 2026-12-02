@@ -283,7 +283,7 @@ After a push, watch the CI run for up to 1 hour and keep fixing CI errors as the
 fix and push once per failure, watch the new head); a run still queued after the hour is reported as queued.
 
 Documents-only pushes skip the CI jobs (added 2026-12-02): every workflow starts with the job `changes (documents only?)` (`scripts/ci-changes.sh`,
-per push, `before` to head); it runs the jobs unless every changed file is a document and the before commit has runs of that workflow and none is red or cancelled (a queued or running one does not matter). Every gated workflow has `cancel-in-progress: false`, so a documents run never cancels the code run of the previous head. A skipped documents head proves nothing about the code: read the last code commit's runs.
+per push, `before` to head); it runs the jobs unless every file changed since the nearest earlier commit with a green run of that workflow is a document (`*.md`, `docs/`, `LICENSE`). Concurrency is per job (never workflow-level), `cancel-in-progress: false`, so a documents run never cancels or waits behind a code run. A skipped documents head proves nothing about the code: read the last code commit's runs. Rule 10 of `docs/instructions/ci-cd.md`.
 No skip markers in commit messages. After a documents-only push there is nothing to watch: the checks show `skipped`.
 
 ## GitHub MCP first for every CI query (added 2026-12-02)

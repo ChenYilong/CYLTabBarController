@@ -26,22 +26,12 @@ on:
 permissions:
   contents: read
 
-# [EN] A newer push cancels the older run, as in the other macOS workflows. Without it every push left a run queued on a
-#      macOS runner (five at once on 2026-11-19), and the iOS workflow, which cancels itself on each push, waited behind
-#      them and never completed.
-# [CN] 新的推送会取消旧的运行，与其他 macOS 工作流相同。没有它时，每次推送都会在 macOS runner 上留下一个排队的运行（2026-11-19 同时有五个），
-#      每次推送都会自我取消的 iOS 工作流排在它们后面，始终无法完成。
-concurrency:
-  # [EN] Never cancel a run in progress (owner, 2026-12-02): a documents-only push starts a run whose jobs are all skipped, and with `true` it would cancel the code run of the previous head, so that head would have no CI result. A newer push waits as the one pending run. [CN] 不取消正在运行的任务：文档推送的运行所有 job 都被跳过，若为 true 会取消上一个 head 的代码运行，使它没有 CI 结果。
-  group: animation-tests-${{ github.ref }}
-  cancel-in-progress: false
-
 jobs:
   # [EN] Decides per push (before to head), not per pull request, whether the jobs below run (owner, 2026-12-02): a push that changed only
-  #      documents skips them (`scripts/ci-docs-only.sh`); every other case runs them, also a before commit without a successful run of this
-  #      workflow (`scripts/ci-changes.sh`; docs/instructions/ci-cd.md). Never use a skip marker in a commit message.
+  #      documents skips them (`scripts/ci-docs-only.sh`); every other case runs them, also when no commit near the head has a successful run of this
+  #      workflow (`scripts/ci-changes.sh`; docs/instructions/ci-cd.md, rule 10). Never use a skip marker in a commit message.
   # [CN] 按每次推送（before 到 head）而不是按 PR 判断下面的 job 是否运行（所有者，2026-12-02）：只改文档的推送会跳过它们；其他情况都运行，
-  #      before 提交在本工作流没有成功运行时也运行。提交信息中不要使用跳过标记。
+  #      head 附近没有任何提交在本工作流有成功运行时也运行。提交信息中不要使用跳过标记。
   changes:
     name: changes (documents only?)
     runs-on: ubuntu-latest
@@ -60,11 +50,16 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           BEFORE: ${{ github.event.before }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
-        run: bash scripts/ci-changes.sh animation-tests.yml "$BEFORE" "$HEAD_SHA" | tee -a "$GITHUB_OUTPUT"
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: bash scripts/ci-changes.sh animation-tests.yml >> "$GITHUB_OUTPUT"
 
   tests:
     needs: changes
     if: needs.changes.outputs.code == 'true'
+    # [EN] Concurrency is per job, not per workflow (docs/instructions/ci-cd.md rule 10): a workflow-level group keeps a whole new run, `changes` included, pending behind an older run; a skipped job gets a group of its own run. Never cancel. [CN] 并发按 job 而不是按 workflow：workflow 级别的组会让整个新运行（含 `changes`）排在旧运行后面；被跳过的 job 用自己运行的组；不取消。
+    concurrency:
+      group: ${{ needs.changes.outputs.code == 'true' && format('animation-tests-{0}-tests', github.ref) || format('animation-tests-skip-{0}-tests', github.run_id) }}
+      cancel-in-progress: false
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v5

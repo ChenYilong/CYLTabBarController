@@ -30,10 +30,10 @@ permissions:
 
 jobs:
   # [EN] Decides per push (before to head), not per pull request, whether the jobs below run (owner, 2026-12-02): a push that changed only
-  #      documents skips them (`scripts/ci-docs-only.sh`); every other case runs them, also a before commit without a successful run of this
-  #      workflow (`scripts/ci-changes.sh`; docs/instructions/ci-cd.md). Never use a skip marker in a commit message.
+  #      documents skips them (`scripts/ci-docs-only.sh`); every other case runs them, also when no commit near the head has a successful run of this
+  #      workflow (`scripts/ci-changes.sh`; docs/instructions/ci-cd.md, rule 10). Never use a skip marker in a commit message.
   # [CN] 按每次推送（before 到 head）而不是按 PR 判断下面的 job 是否运行（所有者，2026-12-02）：只改文档的推送会跳过它们；其他情况都运行，
-  #      before 提交在本工作流没有成功运行时也运行。提交信息中不要使用跳过标记。
+  #      head 附近没有任何提交在本工作流有成功运行时也运行。提交信息中不要使用跳过标记。
   changes:
     name: changes (documents only?)
     runs-on: ubuntu-latest
@@ -52,11 +52,16 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           BEFORE: ${{ github.event.before }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
-        run: bash scripts/ci-changes.sh wechat-miniprogram.yml "$BEFORE" "$HEAD_SHA" | tee -a "$GITHUB_OUTPUT"
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: bash scripts/ci-changes.sh wechat-miniprogram.yml >> "$GITHUB_OUTPUT"
 
   unit-tests:
     needs: changes
     if: needs.changes.outputs.code == 'true'
+    # [EN] Concurrency is per job, not per workflow (docs/instructions/ci-cd.md rule 10): a workflow-level group keeps a whole new run, `changes` included, pending behind an older run; a skipped job gets a group of its own run. Never cancel. [CN] 并发按 job 而不是按 workflow：workflow 级别的组会让整个新运行（含 `changes`）排在旧运行后面；被跳过的 job 用自己运行的组；不取消。
+    concurrency:
+      group: ${{ needs.changes.outputs.code == 'true' && format('wechat-miniprogram-{0}-unit-tests', github.ref) || format('wechat-miniprogram-skip-{0}-unit-tests', github.run_id) }}
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
