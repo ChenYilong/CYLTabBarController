@@ -27,3 +27,9 @@ tag; read this file whenever a task has to wait for a CI result. The commands pe
    --json name,status,conclusion` every few minutes; the monitor ends when every run is `completed`, or after 60 minutes). When a run
    fails: read its log, reproduce it locally, fix, push once, and start the watch again for the new head. A run that is still queued
    after the hour is reported as "queued", not as a pass; local results stand in for it (rule 7).
+10. **Documents-only pushes skip the jobs (added 2026-12-02, owner).** Every CI workflow starts with a job `changes (documents only?)` that runs
+    `scripts/ci-changes.sh <workflow file> <before> <head>` for the push (`github.event.before` to the head, not the whole pull request): when every
+    changed file is a document (`scripts/ci-docs-only.sh`: Markdown, `docs/`, `assets/`, `LICENSE`, `.github/FUNDING.yml`) **and** a completed run of this
+    workflow for the before commit succeeded, the other jobs show `skipped`. Otherwise (first push, force push, manual run, unknown before commit,
+    a red, cancelled or unfinished before run, or any code change) they run. Never use a skip marker in a commit message. After a documents-only push
+    there is nothing to watch: the checks show `skipped`; check that the run is green. `docs-navigation.yml` is not gated (it checks the documents).

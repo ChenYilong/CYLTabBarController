@@ -22,39 +22,37 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # [EN] Decides whether the macOS jobs need to build. A pull request that only changes docs (docs/, *.md, assets/,
-  #      .github/FUNDING.yml) skips their steps; the jobs still run and report success, so required checks pass.
-  #      Pushes to master and manual runs always build.
-  # [CN] 判断 macOS job 是否需要编译。只修改文档（docs/、*.md、assets/、.github/FUNDING.yml）的 PR 会跳过这些 job 的步骤；job 仍然运行
-  #      并报告成功，因此必需检查可以通过。推送到 master 与手动运行总是编译。
+  # [EN] Decides per push (before to head), not per pull request, whether the jobs below run (owner, 2026-12-02): a push that changed only
+  #      documents skips them (`scripts/ci-docs-only.sh`); every other case runs them, also a before commit without a successful run of this
+  #      workflow (`scripts/ci-changes.sh`; docs/instructions/ci-cd.md). Never use a skip marker in a commit message.
+  # [CN] 按每次推送（before 到 head）而不是按 PR 判断下面的 job 是否运行（所有者，2026-12-02）：只改文档的推送会跳过它们；其他情况都运行，
+  #      before 提交在本工作流没有成功运行时也运行。提交信息中不要使用跳过标记。
   changes:
-    name: Changes
+    name: changes (documents only?)
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
     outputs:
-      code: ${{ steps.diff.outputs.code }}
+      code: ${{ steps.decide.outputs.code }}
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - id: diff
-        name: Code changed?
+      - id: decide
         env:
-          BASE: ${{ github.event.pull_request.base.sha }}
-        run: |
-          if [[ "${{ github.event_name }}" != "pull_request" ]]; then
-            echo "code=true" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-          CODE=$(git diff --name-only "$BASE"...HEAD | grep -vE '^(docs/|assets/|\.github/FUNDING\.yml$)|\.md$' || true)
-          echo "Code files changed:"
-          echo "${CODE:-(none)}"
-          if [[ -n "$CODE" ]]; then echo "code=true"; else echo "code=false"; fi >> "$GITHUB_OUTPUT"
+          GH_TOKEN: ${{ github.token }}
+          BEFORE: ${{ github.event.before }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: bash scripts/ci-changes.sh ios.yml "$BEFORE" "$HEAD_SHA" | tee -a "$GITHUB_OUTPUT"
 
   # [EN] The CI and release scripts. Separate from `changes`, whose failure would skip the macOS jobs.
   # [CN] 检查 CI 与发布脚本。与 `changes` 分开：`changes` 失败会让 macOS job 被跳过。
   shellcheck:
     name: shellcheck
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -65,6 +63,7 @@ jobs:
   lint:
     name: pod lib lint
     needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ${{ vars.MACOS_RUNNER || 'macos-26' }}
     # [EN] The lint takes 42 to 44 minutes (every subspec, Lottie in Release); 45 cancelled run 44750813149. [CN] lint 需要 42 到 44 分钟（所有子库，Lottie Release 编译）；45 分钟曾取消运行 44750813149。
     timeout-minutes: 90
@@ -95,6 +94,7 @@ jobs:
   framework:
     name: Framework build and analyze
     needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ${{ vars.MACOS_RUNNER || 'macos-26' }}
     timeout-minutes: 45
     steps:
@@ -165,6 +165,7 @@ jobs:
   unit-tests:
     name: Unit tests
     needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ${{ vars.MACOS_RUNNER || 'macos-26' }}
     timeout-minutes: 45
     steps:
@@ -190,6 +191,7 @@ jobs:
   carthage:
     name: Carthage
     needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ${{ vars.MACOS_RUNNER || 'macos-26' }}
     timeout-minutes: 45
     steps:
@@ -212,6 +214,7 @@ jobs:
   examples:
     name: Demo ${{ matrix.demo }}
     needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ${{ vars.MACOS_RUNNER || 'macos-26' }}
     timeout-minutes: 60
     # [EN] The SwiftPM demos block like the others since 2026-12-02: the split into Swift and C targets (docs/Swift-Migration.md) made

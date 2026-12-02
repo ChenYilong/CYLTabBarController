@@ -282,3 +282,7 @@ CI), read runs by the full head SHA, and report where each check ran (GitHub CI 
 `docs/instructions/ci-cd.md`.
 After a push, watch the CI run for up to 1 hour and keep fixing CI errors as they appear (a monitor on `gh run list --commit <full head SHA>`,
 fix and push once per failure, watch the new head); a run still queued after the hour is reported as queued.
+
+Documents-only pushes skip the CI jobs (added 2026-12-02): every workflow starts with the job `changes (documents only?)` (`scripts/ci-changes.sh`,
+per push, `before` to head); it runs the jobs unless every changed file is a document and the before commit has a successful run of that workflow.
+No skip markers in commit messages. After a documents-only push there is nothing to watch: the checks show `skipped`.

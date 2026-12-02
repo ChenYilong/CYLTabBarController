@@ -36,7 +36,34 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # [EN] Decides per push (before to head), not per pull request, whether the jobs below run (owner, 2026-12-02): a push that changed only
+  #      documents skips them (`scripts/ci-docs-only.sh`); every other case runs them, also a before commit without a successful run of this
+  #      workflow (`scripts/ci-changes.sh`; docs/instructions/ci-cd.md). Never use a skip marker in a commit message.
+  # [CN] 按每次推送（before 到 head）而不是按 PR 判断下面的 job 是否运行（所有者，2026-12-02）：只改文档的推送会跳过它们；其他情况都运行，
+  #      before 提交在本工作流没有成功运行时也运行。提交信息中不要使用跳过标记。
+  changes:
+    name: changes (documents only?)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      code: ${{ steps.decide.outputs.code }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: decide
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BEFORE: ${{ github.event.before }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: bash scripts/ci-changes.sh animation-tests.yml "$BEFORE" "$HEAD_SHA" | tee -a "$GITHUB_OUTPUT"
+
   tests:
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v5
