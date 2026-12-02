@@ -1,6 +1,6 @@
 ---
 name: cyl-verify
-description: "How to build, test and check CYLTabBarController and its demos, run the simulator safely, and read common failures. Use before saying a change works, before pushing, and when a demo does not build."
+description: "How to build, test and check CYLTabBarController and its demos, run the simulator safely, and read common failures. Use before saying a change works, before pushing, and when a demo does not build. Also for CI: query CI through the GitHub MCP, never an unauthenticated curl."
 ---
 
 # Verify
@@ -286,3 +286,12 @@ fix and push once per failure, watch the new head); a run still queued after the
 Documents-only pushes skip the CI jobs (added 2026-12-02): every workflow starts with the job `changes (documents only?)` (`scripts/ci-changes.sh`,
 per push, `before` to head); it runs the jobs unless every changed file is a document and the before commit has a successful run of that workflow.
 No skip markers in commit messages. After a documents-only push there is nothing to watch: the checks show `skipped`.
+
+## GitHub MCP first for every CI query (added 2026-12-02)
+
+Observed in CYLSearchViewController: a background watcher that polled `api.github.com` with `curl` hit the unauthenticated limit (60 requests per hour per IP, shared by every session on the machine), got an error body, and one version read the empty answer as "all finished" and reported a false result. The GitHub MCP is authenticated and was not limited.
+- To read the state of CI (workflow runs, jobs, job logs, check runs, pull request status, branch protection, rulesets, run cancel or re-run), use the GitHub MCP tools first: `actions_list`, `actions_get`, `get_job_logs`, `pull_request_read` (`get_status`), `list_branches`, `actions_run_trigger`. Do not use `curl`, WebFetch or the unauthenticated REST API for this.
+- `curl` against `api.github.com` is allowed only when the MCP cannot answer, and then with a token (`GH_TOKEN`) and never in a loop faster than one request per 60 seconds. An answer without the expected field (for example no `workflow_runs`), an HTTP 403 or 429, or an empty body means UNKNOWN. UNKNOWN is never "finished", never "green" and never "no failure"; report it and retry through the MCP.
+- A background watcher (Monitor with an until loop) must not decide from a bare `curl` answer. It may only (a) poll slowly with a token and treat any error as UNKNOWN, or (b) just notify when a time limit has passed, after which the agent asks the MCP. The final answer about a run always comes from an MCP call made in the agent's own turn.
+- In CI workflow files, `gh api` with `GH_TOKEN: ${{ github.token }}` is fine (the job token has its own limit).
+- When a result looks surprising (a job "finished" in a minute, a count of zero), check it once through the MCP before reporting.

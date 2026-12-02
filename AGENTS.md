@@ -139,6 +139,7 @@ Every rule has a tag. Each tag has a visible heading with its summary; the full 
 - Every time a task must wait for a CI result, do not idle: run the local equivalent of the CI jobs on the same commit (same command or script), and debug and fix CI failures locally first. **Watch the CI run for up to 1 hour and keep fixing CI errors as they appear** (added 2026-12-02, owner).
 - Push once after the fixes (a push cancels the running CI); no skip markers; read results by the full head SHA; do not poll in short loops.
 - Documents-only pushes skip the CI jobs (job `changes`, `scripts/ci-changes.sh`; safety: a red or unfinished before run means the jobs run); no skip markers; after such a push there is nothing to watch: the checks show `skipped`.
+- Query CI through the GitHub MCP first (`actions_list`, `get_job_logs`, ...), never an unauthenticated curl; an error or empty answer is UNKNOWN, never finished or green.
 - Say where each check ran: GitHub CI (which runner) or locally (macOS and Xcode version).
 - Full rule: at reference of this tag (not required; do not read by default).
 
