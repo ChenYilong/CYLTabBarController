@@ -30,6 +30,7 @@
 | [Sonar 分类（非 iOS）](#cnsonar-分类非-ios) | [Sonar triage (non-iOS)](#ensonar-triage-non-ios) |
 | [修复步骤](#cn修复步骤) | [Steps](#ensteps) |
 | [待负责人决定](#cn待负责人决定) | [Questions for the owner](#enquestions-for-the-owner) |
+| [Task log: CI skips documents-only pushes (2026-12-02)](#task-log-ci-skips-documents-only-pushes-2026-12-02) | [Task log: CI skips documents-only pushes (2026-12-02)](#task-log-ci-skips-documents-only-pushes-2026-12-02) |
 
 <!-- navigation:end -->
 
@@ -366,4 +367,40 @@ Windows session, 2026-11-30: SonarCloud, pull request #824, open issues outside 
 | 本节按用户要求使用英文（见右列）。 | 3. The flat tint commit `a868d237` is marked unfinished and unreviewed: who reviews it, and are its visible changes accepted? |
 | 本节按用户要求使用英文（见右列）。 | 4. The open decisions in sections 4 and 8.6 of the handover document. |
 | 本节按用户要求使用英文（见右列）。 | 5. An accessory placed `.topTrailing` sits on the badge's corner (the badge stays on top): should one of them move? |
+
+## Task log: CI skips documents-only pushes (2026-12-02)
+
+**Prompt, verbatim (logged before the work; committed first, pushed together with the change because every push starts the CI that this task changes):**
+
+```text
+Task: change this repository's CI so that a push that changes only documents does not run the CI jobs. Code changes must still run the full CI. Follow the repository's own rules first (AGENTS.md / CLAUDE.md / instructions.md, task log in docs/, the ci-cd rule if there is one). Log this prompt verbatim in the task log before you start.
+
+Reference implementation (already working in CYLDeallocBlockExecutor, PR #39, branch feat/example-liquid-glass; read these two files and copy the approach):
+- .github/workflows/ci.yml: the job `changes`
+- Tests/ci-docs-only.sh
+
+Requirements:
+1. Documents are: any Markdown file (README, AGENTS.md, CLAUDE.md, instructions.md, every SKILL.md), everything under docs/, and LICENSE. Adjust this list only if this repository has other pure-document paths; workflows, scripts, sources, resources, build files and lock files are code.
+2. Decide per push, not per pull request. Do not use `paths-ignore`: for a pull request GitHub compares the whole pull request against its base, so a documents commit on a pull request that also changes code would still run CI.
+3. Add a cheap first job `changes` (ubuntu-latest, `permissions: contents: read, actions: read`, checkout with `fetch-depth: 0`). It runs a script in the repository (for example Tests/ci-docs-only.sh <before> <head>) that prints `docs_only=true` only when every file changed between the `before` commit and the head commit is a document. Use `github.event.before` and `github.event.pull_request.head.sha || github.sha`.
+4. Every other job gets `needs: changes` and `if: needs.changes.outputs.code == 'true'`.
+5. Safety: the output must be `code=true` (CI runs) when the before commit is empty, all zeros, or not fetchable (first push, force push, manual run), and also when no completed run of this workflow for the before commit has conclusion `success` (check with `gh api repos/$GITHUB_REPOSITORY/actions/workflows/<workflow file>/runs?head_sha=$BEFORE&status=completed`). Reason: a documents commit on top of a red or cancelled commit must never turn the branch green.
+6. Never use a skip marker in a commit message (no `[skip ci]` and the like). The only way to skip is this job.
+7. Check branch protection / required checks: skipped jobs count as passing, but list any required check name that this change could leave without a result and tell the owner.
+8. Test the script on real commits before you push: a documents-only pair must give docs_only=true; a pair that touches the workflow, a script or a source file must give false; empty, unknown and equal before commits must give false. Run shellcheck if the repository has a shellcheck job.
+9. Update the agent rules in English: add or update the repository's ci-cd rule (AGENTS.md / CLAUDE.md, or the file in docs/ that holds it if the file would pass 200 lines) and the CI skill if there is one: documents-only pushes skip the jobs, how the job decides, the safety rule, no skip markers, and "when you wait for CI after a documents-only push there is nothing to watch: the checks show skipped".
+10. The change itself touches the workflow, so it runs the full CI: push it, watch the GitHub run for up to one hour and fix every failure (cancel runs of superseded commits so the run of the head starts; never cancel the run of the head). Then push one small documents-only commit and check that the jobs show `skipped` and the run is green. Report both run URLs.
+
+Do not merge, tag or release. Report in one short message: the files changed, the two run URLs, and any required check that needs the owner's attention.
+```
+
+**Decisions and state (updated as the task goes):**
+
+| Item | State |
+|:--|:--|
+| Scripts | `scripts/ci-docs-only.sh <before> <head>` (prints `docs_only=`) and `scripts/ci-changes.sh <workflow file> <before> <head>` (prints `code=`; adds the safety rule with the GitHub API). Tested on real commits, `shellcheck` clean. |
+| Document list | Any `*.md`, `docs/`, `LICENSE`; added because this repository has them as pure documents and the old iOS rule already treated them so: `assets/` (README images), `.github/FUNDING.yml`, `UPSTREAM-LICENSE` files of the skills. |
+| Workflows changed | `ios.yml` (its old per-pull-request `changes` job is replaced), `android.yml`, `animation-tests.yml`, `plus-child-theme-test.yml`, `scroll-hide-self-test.yml`, `theme-screenshots.yml`, `wechat-miniprogram.yml`: a `changes` job first, `needs: changes` and `if: needs.changes.outputs.code == 'true'` on every other job. The `paths:` filters stay (they only say which workflow is relevant; the per-push decision is the new job). |
+| Not changed | `docs-navigation.yml`: it checks the documents (generated navigation, skills sync), so a documents-only push must still run it; `release.yml`: publishes on tags, no push of documents. |
+| Branch protection | `master`, `feat/cross-platform-components`, `feat/firebase-remote-config` and `feat/harmony-animated-item-engines` are not protected and have no rulesets (`gh api`, 2026-12-02): no required check can be left without a result today. If one is added later, `changes (documents only?)` always runs and the skipped jobs count as passing. |
 
