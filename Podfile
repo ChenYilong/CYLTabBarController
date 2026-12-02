@@ -14,7 +14,7 @@ target 'CYLTabBarController' do
 #pod 'CYLTabBarController/LottieObjectiveC', :path => './'
 #pod 'CYLTabBarController/LottieSwift', :path => './'
 pod 'CYLTabBarController/CYLFlatDesignTabBar', :path => './'
-pod 'CYLDeallocBlockExecutor', :git => 'https://github.com/ChenYilong/CYLDeallocBlockExecutor.git', :tag => '1.4.0' # CYLDeallocBlockExecutor 1.4.0 (tagged 2026-12-02; not on CocoaPods trunk yet, so the git source stays; docs/Lifecycle-Library.md)
+pod 'CYLDeallocBlockExecutor' # latest on CocoaPods trunk (1.4.0 since 2026-12-02), no version, no commit; docs/Lifecycle-Library.md
 # [EN] The animated item component's own pod (CYLAnimatedItem.podspec), by the same path until it is on the trunk.
 # [CN] 动效组件独立的 pod（CYLAnimatedItem.podspec），发布到 trunk 之前按相同路径引入。
 pod 'CYLUtils', :path => './'
@@ -26,7 +26,7 @@ pod 'CYLAnimatedItem', :path => './'
 #      program read the same commit from CrossPlatform/harmonyos-cyltabbar/classifymenu.pin.
 # [CN] 所有平台同一个 pin：505a1814（ClassifyMenu feat/harmony，2026-12-02，fd5b804a 在其历史重写后已不存在；角标用 CYLBadge 绘制）。鸿蒙、Android、小程序从
 #      CrossPlatform/harmonyos-cyltabbar/classifymenu.pin 读取同一提交。
-pod 'CollectionViewClassifyMenu', :git => 'https://github.com/ChenYilong/CollectionViewClassifyMenu.git', :commit => '505a18146a062499d2776ccff2ace1776f032420'
+pod 'CollectionViewClassifyMenu', :git => 'https://github.com/ChenYilong/CollectionViewClassifyMenu.git' # latest default branch (1.0.0 released; not on trunk), no commit
 
 #only for test
 #pod 'CYLTabBarController/CYLFlatDesignTabBar', :git => 'https://github.com/ChenYilong/CYLTabBarController.git', :branch => 'fix/flatdesign-tabbar-position-during-transition'

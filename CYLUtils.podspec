@@ -32,6 +32,6 @@ Pod::Spec.new do |s|
   # [EN] The one owner of the library's string table and `LICENSE`: no other pod lists this bundle. [CN] 本库字符串表与 `LICENSE` 的唯一所有者：其他 pod 不再列出该资源包。
   s.resources    = ['CYLTabBarController/Resources/CYLTabBarController.bundle']
   # [EN] D8: the only direct user of the lifecycle library. [CN] D8：生命周期库的唯一直接使用者。
-  s.dependency 'CYLDeallocBlockExecutor', '>= 1.4', '< 3.0'
+  s.dependency 'CYLDeallocBlockExecutor' # latest, no version (1.4.0 is on trunk)
   s.frameworks   = 'UIKit'
 end
