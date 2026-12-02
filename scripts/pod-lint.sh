@@ -108,6 +108,12 @@ build_xcframework() {
   work=$(mktemp -d "${TMPDIR:-/tmp}/cyl-xcframework.XXXXXX")
   git archive HEAD | tar -x -C "$work"
   rm -rf "$work/CrossPlatform"
+  # [EN] Only CYLTabBarController.xcodeproj is built. Carthage lists every Xcode project of the tree; the example apps carry schemes with the same names as the
+  #      framework schemes (package product schemes) and made Carthage skip CYLAnimatedItem on GitHub CI (2026-12-02: three of four frameworks built, the zip check failed) or
+  #      time out reading CYLTabBarGallery.xcodeproj locally.
+  # [CN] 只构建 CYLTabBarController.xcodeproj。Carthage 会列出目录树中所有 Xcode 工程；示例 App 里有与 framework scheme 同名的 scheme（包产品 scheme），
+  #      导致 GitHub CI 上 Carthage 跳过 CYLAnimatedItem（四个 framework 只构建了三个，zip 检查失败），本机则在读取 CYLTabBarGallery.xcodeproj 时超时。
+  rm -rf "$work"/Example-*
   (cd "$work" && carthage build --no-skip-current --use-xcframeworks --platform iOS)
   mkdir -p "$root/build"
   rm -f "$root/build/$CARTHAGE_ASSET"
