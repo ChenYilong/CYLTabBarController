@@ -260,10 +260,10 @@ The facts in the "Reported" column come from the sessions of those projects (mes
 | Dependent | URL and revision of CYLTabBarController | CYLDeallocBlockExecutor | Reported blocker |
 |:--|:--|:--|:--|
 | CYLTableViewPlaceHolder (`feat/spm-core`) | `09e923ae` of the main repository (it requires the Dealloc revision `4276a6da`) | `4276a6da` is now only under `refs/pull/*`: a SwiftPM mirror clone still resolves it, a plain clone (CocoaPods `:commit`) does not | Its owner decides the repin to `1131f555` or to the mirror (its decisions D1 and D4). |
-| CYLSearchViewController | `09e923ae` | `d8d1470a`, because it needs the focus-on-appear event that `1131f555` lacks (`appDidBecomeActiveOnScreen`, `didTouchOutside`) | One revision for both packages means this repository moves up to `d8d1470a` (owner's decision). |
+| CYLSearchViewController | `09e923ae` | `d8d1470a`, because it needs the focus-on-appear event that `1131f555` lacks (`appDidBecomeActiveOnScreen`, `didTouchOutside`) | The owner approved moving this repository up to `d8d1470a` (2026-12-02): `Package.swift` and every Podfile name it now. |
 | ClassifyMenu | via CYLSearchViewController | via CYLSearchViewController | none reported |
 
-This repository (checked 2026-12-02): `git grep` finds none of `appDidBecomeActiveOnScreen`, `didTouchOutside`, `didBecomeActiveOnScreen` in the code, so the move to `d8d1470a` does not touch any of this library's code.
+This repository (checked 2026-12-02): `git grep` finds none of `appDidBecomeActiveOnScreen`, `didTouchOutside`, `didBecomeActiveOnScreen` in the code, so the move to `d8d1470a` does not touch any of this library's code (tested: `scripts/ci-spm-products.sh` exits 0 at `d8d1470a`).
 
 **One URL across the whole package graph (tested):** a consumer that names both the main repository and the mirror fails to resolve:
 `multiple similar targets 'CYLAnimatedItem', 'CYLAnimatedItemSwift', 'CYLAnimatedItemViews' and 9 others appear in package 'cyltabbarcontroller-swift' and 'cyltabbarcontroller'`
