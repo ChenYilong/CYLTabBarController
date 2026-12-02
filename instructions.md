@@ -27,7 +27,7 @@ Organized by tag (tag: `instructions`): each heading has its tag and a summary; 
 
 ## CI/CD waiting and local verification (tag: `ci-cd`)
 
-- Every time a task must wait for a CI result: run the local equivalent of the CI jobs on the same commit meanwhile, and debug and fix CI failures locally first.
+- Every time a task must wait for a CI result: run the local equivalent of the CI jobs on the same commit meanwhile, and debug and fix CI failures locally first. Watch the CI run for up to 1 hour and keep fixing CI errors as they appear (added 2026-12-02, owner).
 - Push once after the fixes; no skip markers; read results by the full head SHA; say where each check ran (CI runner or local macOS/Xcode).
 - Full text: [docs/instructions/ci-cd.md](docs/instructions/ci-cd.md).
 

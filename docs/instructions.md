@@ -100,7 +100,7 @@
 
 | 中文 | English |
 |:---|:---|
-| 本条按用户要求使用英文（见右列）。 | Every time a task must wait for a CI result, do not idle: run the local equivalent of the CI jobs on the same commit (same command or script), and debug and fix CI failures locally first. |
+| 本条按用户要求使用英文（见右列）。 | Every time a task must wait for a CI result, do not idle: run the local equivalent of the CI jobs on the same commit (same command or script), and debug and fix CI failures locally first. **Watch the CI run for up to 1 hour and keep fixing CI errors as they appear** (added 2026-12-02, owner). |
 | 本条按用户要求使用英文（见右列）。 | Push once after the fixes (a push cancels the running CI); no skip markers; read results by the full head SHA; do not poll in short loops. Say where each check ran: GitHub CI (which runner) or locally (macOS and Xcode version). |
 | 完整规则：[docs/instructions/ci-cd.md](instructions/ci-cd.md)。 | Full rules: [docs/instructions/ci-cd.md](instructions/ci-cd.md). |
 

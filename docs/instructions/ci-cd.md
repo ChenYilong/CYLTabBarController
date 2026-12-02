@@ -22,3 +22,8 @@ tag; read this file whenever a task has to wait for a CI result. The commands pe
 8. **Report.** Say where each check ran: GitHub CI (which runner) or locally (macOS and Xcode version), with the result line.
    A task is done only when the final head has every required run `success`, or when the report names the run that is still
    missing and why.
+9. **Watch for up to 1 hour (added 2026-12-02, owner).** After a push, watch the CI run of the head for up to one hour and keep fixing CI
+   errors as they appear: start a monitor that reports each change of a run's status (for example `gh run list --commit <full head SHA>
+   --json name,status,conclusion` every few minutes; the monitor ends when every run is `completed`, or after 60 minutes). When a run
+   fails: read its log, reproduce it locally, fix, push once, and start the watch again for the new head. A run that is still queued
+   after the hour is reported as "queued", not as a pass; local results stand in for it (rule 7).

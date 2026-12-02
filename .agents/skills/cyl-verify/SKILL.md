@@ -280,3 +280,5 @@ Whenever you wait for CI: do not idle. Run the local equivalent of each applicab
 `docs/instructions/testing.md`), debug and fix a failing job locally with the job's own command, push once (a push cancels the running
 CI), read runs by the full head SHA, and report where each check ran (GitHub CI runner, or local macOS and Xcode version). Full rule:
 `docs/instructions/ci-cd.md`.
+After a push, watch the CI run for up to 1 hour and keep fixing CI errors as they appear (a monitor on `gh run list --commit <full head SHA>`,
+fix and push once per failure, watch the new head); a run still queued after the hour is reported as queued.
