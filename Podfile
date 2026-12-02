@@ -22,11 +22,11 @@ pod 'CYLBadge', :path => './'
 pod 'CYLAnimatedItem', :path => './'
 # [EN] The demo sections are a ClassifyMenu tag list (docs/instructions/examples.md, "Demo lists that need sections use a ClassifyMenu tag list"). Pinned by commit; no copy of its sources.
 # [CN] 演示 section 使用 ClassifyMenu 的 TagList（docs/instructions/examples.md）。按 commit 固定；不复制其源码。
-# [EN] One pin for every platform: fd5b804a (ClassifyMenu fix/shared-contrast-ios, 2026-11-30; badges drawn with CYLBadge). HarmonyOS, Android and the mini
+# [EN] One pin for every platform: 505a1814 (ClassifyMenu fix/shared-contrast-ios, 2026-11-30; badges drawn with CYLBadge). HarmonyOS, Android and the mini
 #      program read the same commit from CrossPlatform/harmonyos-cyltabbar/classifymenu.pin.
-# [CN] 所有平台同一个 pin：fd5b804a（ClassifyMenu fix/shared-contrast-ios，2026-11-30；角标用 CYLBadge 绘制）。鸿蒙、Android、小程序从
+# [CN] 所有平台同一个 pin：505a1814（ClassifyMenu feat/harmony，2026-12-02，fd5b804a 在其历史重写后已不存在；角标用 CYLBadge 绘制）。鸿蒙、Android、小程序从
 #      CrossPlatform/harmonyos-cyltabbar/classifymenu.pin 读取同一提交。
-pod 'CollectionViewClassifyMenu', :git => 'https://github.com/ChenYilong/CollectionViewClassifyMenu.git', :commit => 'fd5b804a47283b67f40fc2428d7dcdd8352b8b25'
+pod 'CollectionViewClassifyMenu', :git => 'https://github.com/ChenYilong/CollectionViewClassifyMenu.git', :commit => '505a18146a062499d2776ccff2ace1776f032420'
 
 #only for test
 #pod 'CYLTabBarController/CYLFlatDesignTabBar', :git => 'https://github.com/ChenYilong/CYLTabBarController.git', :branch => 'fix/flatdesign-tabbar-position-during-transition'
