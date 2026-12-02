@@ -39,6 +39,7 @@
 | [Task log: tag the main repository and the mirror, publish CYLAnimatedItem and CYLBadge to CocoaPods trunk (2026-12-03)](#task-log-tag-the-main-repository-and-the-mirror-publish-cylanimateditem-and-cylbadge-to-cocoapods-trunk-2026-12-03) | [Task log: tag the main repository and the mirror, publish CYLAnimatedItem and CYLBadge to CocoaPods trunk (2026-12-03)](#task-log-tag-the-main-repository-and-the-mirror-publish-cylanimateditem-and-cylbadge-to-cocoapods-trunk-2026-12-03) |
 | [Task log: Package.swift uses the CYLDeallocBlockExecutor-Swift mirror (2026-12-03)](#task-log-packageswift-uses-the-cyldeallocblockexecutor-swift-mirror-2026-12-03) | [Task log: Package.swift uses the CYLDeallocBlockExecutor-Swift mirror (2026-12-03)](#task-log-packageswift-uses-the-cyldeallocblockexecutor-swift-mirror-2026-12-03) |
 | [Task log: no commit or version pins on sub-repositories (2026-12-03)](#task-log-no-commit-or-version-pins-on-sub-repositories-2026-12-03) | [Task log: no commit or version pins on sub-repositories (2026-12-03)](#task-log-no-commit-or-version-pins-on-sub-repositories-2026-12-03) |
+| [Task log: the release script also releases the SwiftPM mirror (2026-12-03)](#task-log-the-release-script-also-releases-the-swiftpm-mirror-2026-12-03) | [Task log: the release script also releases the SwiftPM mirror (2026-12-03)](#task-log-the-release-script-also-releases-the-swiftpm-mirror-2026-12-03) |
 
 <!-- navigation:end -->
 
@@ -545,3 +546,15 @@ Owner prompt (translated from Chinese): "Check the sub-repositories your iOS cor
 | Not changed | `CYLTableViewPlaceHolder` `:commit => bc63107c` (root Podfile), libpag `:commit` in `Example-PAG`, `Example-Rive` | The trunk version of CYLTableViewPlaceHolder is 1.1.0, which does not show the `LottieSwift` and `PAG` subspecs these Podfiles use; its release 2.0.0 is pending. libpag's commit pin carries an `:inhibit_warnings` source fix. Both are examples, not the core. |
 
 Not run: `pod install` of the examples (an offline-unsafe batch of 17 projects; the next demo CI run is the check).
+
+## Task log: the release script also releases the SwiftPM mirror (2026-12-03)
+
+Owner prompt (translated from Chinese): "Check the release script. It must be linked to the mirror repository: running this repository's release script must not only publish this repository's version but also automatically release the mirror repository. Run it automatically."
+
+| Item | Result |
+|:---|:---|
+| Release path found | A version tag pushed on this repository starts `.github/workflows/release.yml`, which calls `scripts/pod-lint.sh push` (pods to trunk), creates the GitHub Release, uploads the Carthage XCFramework and opens a version pull request. `scripts/sync-spm-mirror.sh` was manual and only synced a branch, never a tag. |
+| Change | `scripts/sync-spm-mirror.sh --release <version> [<branch>]`: copies the sources of this repository's tag into the mirror branch (default `master`; a normal non-forced commit), then puts the annotated tag `<version>` on the mirror commit and pushes it. An existing mirror tag is never moved: when it exists the script only checks its sources against the tag's and fails on a difference. Idempotent, so a rerun after a failure continues. New step "SPM source mirror (branch and tag)" in `release.yml`, after trunk and the GitHub Release; header comment updated. |
+| Tested | Local bare repository as the mirror: run 1 creates branch and tag (`a52a078`, source `4a6b053d` = tag 1.100.0); run 2 changes nothing; a missing local tag and an https mirror without token both fail with a clear error. shellcheck clean; `release.yml` parses with the new step in place. Not run on GitHub: the first real run is the next version tag. |
+| Needs the owner | The job cannot push to another repository with `GITHUB_TOKEN`. Create a fine-grained token with Contents read and write on `ChenYilong/CYLTabBarController-Swift` and store it as the repository secret `SPM_MIRROR_TOKEN` (same place as `COCOAPODS_TRUNK_TOKEN`). Without it the step fails with an error that names the secret; the pods are already on trunk then, and a rerun skips them (resumable push). |
+| Side effect | The mirror `master` still holds an old 5.9 manifest; the first release commit replaces it with the tag's sources. The mirror branch `feat/harmony-animated-item-engines` and the earlier mirror tag `1.100.0` (`65c6160c`) are untouched. |
