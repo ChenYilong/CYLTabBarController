@@ -447,3 +447,5 @@ Report in one short message: the files changed, their line counts, and any rule 
 
 **State:** rules appended to the `ci-cd` tag (`docs/instructions/ci-cd.md`, rule 11), the CI skill `cyl-verify` (same wording, description extended), and one pointer line each in `AGENTS.md` and `instructions.md`. The skill `github-actions` is generated from a manifest (`sync-agent-skills.py --check` rejects hand edits), so it was not touched.
 
+**CYLDeallocBlockExecutor 1.4.0 (2026-12-02, owner-authorized earlier):** tag `1.4.0` is annotated object `35cdc5b6`, pointing to `7c636dde` (master merge commit, contains `d8d1470a`; checked with `get_tag`). `Package.swift` now requires `from: "1.4.0"`; `Package.resolved` and the Xcode project (`upToNextMajorVersion`, 1.4.0) follow; every Podfile uses `:tag => '1.4.0'` with the git source (the pod is not on trunk); `scripts/pod-lint.sh` accepts a tag, commit or branch. Same push: `CollectionViewClassifyMenu` repinned to `505a1814` and `CYLTableViewPlaceHolder` to `bc63107c` (their old SHAs are gone after history rewrites). CocoaPods trunk publish and a GitHub Release were not ordered and not done.
+
