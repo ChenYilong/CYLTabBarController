@@ -479,3 +479,15 @@ Owner prompt (translated from Chinese; the original asked to find the instructio
 | `.agents/skills/cyl-verify/SKILL.md` | one bullet at the end of the MCP section | 298 |
 
 Run once: `git -c http.version=HTTP/1.1 fetch origin` after reading `docs/instructions/git.md` in full.
+
+## Task log: documents-only pushes still ran the full CI (bug, 2026-12-02)
+
+Owner prompt (translated from Chinese): "Imitate what CYLDeallocBlockExecutor does in its CI/CD: a documents-only update needs no full CI run. Check the CI process, read the agent `ci-cd` tag, and fix the bug that a documents-only push (no code change) still needs the full CI."
+
+| Item | Finding / change |
+|:---|:---|
+| Reference | CYLDeallocBlockExecutor `.github/workflows/ci.yml` (read through the GitHub MCP, master 12230063): the same `changes` job, but `concurrency: cancel-in-progress: false`. |
+| Bug 1 | `scripts/ci-changes.sh` skipped only when the before commit had a *completed, successful* run. With the macOS queue (hours) that is almost never true, so every documents push ran the full CI. Now: skip when the before commit has runs and none is red or cancelled; queued, running or successful runs do not force the jobs. |
+| Bug 2 | Six workflows had `cancel-in-progress: true`: a documents run (all jobs skipped) cancelled the running code run of the previous head. Now `false` in `ios`, `android`, `animation-tests`, `plus-child-theme-test`, `scroll-hide-self-test`, `theme-screenshots` (`wechat-miniprogram` has no concurrency block). Cost: a stale head keeps its runner slot. |
+| Tested | `scripts/ci-changes.sh` with a fake `gh`: documents + runs without red -> `code=false`; documents + a red run -> `true`; no run found -> `true`; code push -> `true`; empty or zero before -> `true`; shellcheck clean; the jq filter on a null/success/cancelled sample prints `3 1`. Not tested on GitHub yet: the next documents-only push. |
+| Docs | `docs/instructions/ci-cd.md` rule 10 rewritten (and rule 4), `AGENTS.md` line, `.agents/skills/cyl-verify/SKILL.md`. |

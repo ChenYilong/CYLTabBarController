@@ -32,8 +32,9 @@ permissions:
 # [CN] 新的推送会取消旧的运行，与其他 macOS 工作流相同。没有它时，每次推送都会在 macOS runner 上留下一个排队的运行（2026-11-19 同时有五个），
 #      每次推送都会自我取消的 iOS 工作流排在它们后面，始终无法完成。
 concurrency:
+  # [EN] Never cancel a run in progress (owner, 2026-12-02): a documents-only push starts a run whose jobs are all skipped, and with `true` it would cancel the code run of the previous head, so that head would have no CI result. A newer push waits as the one pending run. [CN] 不取消正在运行的任务：文档推送的运行所有 job 都被跳过，若为 true 会取消上一个 head 的代码运行，使它没有 CI 结果。
   group: animation-tests-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   # [EN] Decides per push (before to head), not per pull request, whether the jobs below run (owner, 2026-12-02): a push that changed only

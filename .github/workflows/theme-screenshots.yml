@@ -21,8 +21,9 @@ permissions:
   contents: read
 
 concurrency:
+  # [EN] Never cancel a run in progress (owner, 2026-12-02): a documents-only push starts a run whose jobs are all skipped, and with `true` it would cancel the code run of the previous head, so that head would have no CI result. A newer push waits as the one pending run. [CN] 不取消正在运行的任务：文档推送的运行所有 job 都被跳过，若为 true 会取消上一个 head 的代码运行，使它没有 CI 结果。
   group: theme-screenshots-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   # [EN] Decides per push (before to head), not per pull request, whether the jobs below run (owner, 2026-12-02): a push that changed only
