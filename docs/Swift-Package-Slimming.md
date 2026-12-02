@@ -39,6 +39,7 @@ No file was removed, no history was rewritten, and nothing was force-pushed.
 | [Owner's choice and results on 2026-12-02](#owners-choice-and-results-on-2026-12-02) | [Owner's choice and results on 2026-12-02](#owners-choice-and-results-on-2026-12-02) |
 | [Result after the force push (2026-12-02)](#result-after-the-force-push-2026-12-02) | [Result after the force push (2026-12-02)](#result-after-the-force-push-2026-12-02) |
 | [Score on 2026-12-03 (advisor): 42 / 100, unchanged](#score-on-2026-12-03-advisor-42--100-unchanged) | [Score on 2026-12-03 (advisor): 42 / 100, unchanged](#score-on-2026-12-03-advisor-42--100-unchanged) |
+| [Score on 2026-12-03, later: 50 / 100 (3b and 4c scored, measured here)](#score-on-2026-12-03-later-50--100-3b-and-4c-scored-measured-here) | [Score on 2026-12-03, later: 50 / 100 (3b and 4c scored, measured here)](#score-on-2026-12-03-later-50--100-3b-and-4c-scored-measured-here) |
 
 <!-- navigation:end -->
 
@@ -379,3 +380,17 @@ Rule of this document: a row scores only when its command and its output are in 
 **Mirror tags are fixed once released:** a source change needs `scripts/sync-spm-mirror.sh` and a new version tag on both repositories.
 
 **Correction of 2026-12-03:** a podspec cannot declare a `:git` or `:tag` dependency; only a Podfile can. Until trunk lists the pods, `pod lib lint` of a dependent podspec uses `--include-podspecs` with the tagged podspecs.
+
+## Score on 2026-12-03, later: 50 / 100 (3b and 4c scored, measured here)
+
+Command (this Mac, Xcode 27.2, Swift 6.4.2, git over HTTP/1.1, a new folder and no cache): a package that depends on
+`https://github.com/ChenYilong/CYLTabBarController-Swift.git`, `from: "1.100.1"`, `traits: []`, product `CYLTabBarController`; `swift package resolve --scratch-path <new folder>`. Output: `CYLDeallocBlockExecutor-Swift` resolved at 1.4.0, `CYLTabBarController-Swift` resolved at 1.100.1, 14 seconds; `.b/repositories` 2.7 MB, `.b/checkouts` 6.0 MB (before: 40.5 MB for the Dealloc share alone, and the main repository clone 267 MB).
+
+| Row | Before | Now | Evidence |
+|:--|--:|--:|:--|
+| 3b | 0 | 5 | The Dealloc share of the cold resolve is the whole `CYLDeallocBlockExecutor-Swift` repository (120 KB by the Dealloc session, shown in the sizes above); at most 10 MB. |
+| 4c | 0 | 3 | The remote URL consumer above, cold cache, resolves at the tag. Default traits (Lottie) are not part of this run. |
+| 5b | 3 | 3 | `scripts/ci-spm-products.sh` on `59def4fd`: 8 builds, 0 failures (local); no final head of 824, 813, 825 is green. |
+| Total | 42 | **50** | |
+
+Mirror tag `1.100.1` -> `d5c62923` (source `6e0b6d01`) is mirror-only: the main repository has no `1.100.1` tag and CocoaPods trunk is untouched. Peer rows (4e: CYLSearchViewController, ClassifyMenu, PlaceHolder repin to it) are not scored until their `git grep` and resolve output is in the documents.
