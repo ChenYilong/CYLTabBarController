@@ -440,4 +440,6 @@ Reading: no Swift package of this repository names a `revision:` or a branch; th
 
 A tools-version 5.9 consumer (`// swift-tools-version:5.9`, `.package(url: ...CYLTabBarController-Swift.git, from: "1.100.1")`, product `CYLBadge`) resolves cold: `CYLDeallocBlockExecutor-Swift` 1.4.0, `CYLTabBarController-Swift` 1.100.1, `lottie-spm` 4.6.1 (the default trait `Lottie` is on for it); no Dealloc main repository.
 
-**Row 4e: 3 / 3.** One tab bar URL and one Dealloc URL across the graph (the three-mirror run above: 24 s, 8.8 MB), a 5.9-manifest consumer resolves, and no old pin remains in the manifests. Peer evidence, written in their own documents and not re-run here: CYLSearchViewController `docs/Swift-Package-Manager.md` (PR 19, not merged), ClassifyMenu 1.0.1, PlaceHolder `2.0.0`. **Total 53 / 100** (row 4e 0 to 3).
+**Row 4e: 3 / 3.** One tab bar URL and one Dealloc URL across the graph (the three-mirror run above: 24 s, 8.8 MB), a 5.9-manifest consumer resolves, and no old pin remains in the manifests. Peer evidence, written in their own documents and not re-run here: CYLSearchViewController `docs/Swift-Package-Manager.md` (PR 19, merged on 2026-12-03 per the owner), ClassifyMenu 1.0.1, PlaceHolder `2.0.0`. **Total 53 / 100** (row 4e 0 to 3).
+
+Update 2026-12-03: the owner reports that CYLSearchViewController PR 19 is merged, so the four-mirror manifest of that project is on its default branch; its final cold size is still to be reported by that session (not scored).
