@@ -222,7 +222,15 @@ case "$1" in
   push)      shift
             # [EN] Bottom-up; --synchronous: each pod depends on the one pushed just before it, which the CDN does not list yet.
             # [CN] 自下而上发布；--synchronous：每个 pod 依赖刚刚发布的下层 pod，CDN 上此时还查不到它。
-            for spec in $ALL_PODSPECS; do pod trunk push "$spec" --allow-warnings --synchronous "$@"; done
+            # [EN] Resumable (2026-12-02, owner order to publish the four pods): a spec whose version is already on trunk (HTTP 200 or the 302 redirect of the spec endpoint) is skipped, so a rerun after a failure in the middle of the chain continues with the pods that are missing instead of stopping at "duplicate version".
+            # [CN] 可续传（2026-12-02，owner 要求发布四个 pod）：版本已在 trunk 上的 podspec（spec 接口返回 200 或 302）会被跳过，因此链条中途失败后重跑会继续发布缺少的 pod，而不是因“版本重复”而停止。
+            for spec in $ALL_PODSPECS; do
+              pod_name="${spec%.podspec}"
+              pod_version="$(grep -m1 -E 's\.version' "$spec" | sed -E 's/.*"([^"]+)".*/\1/')"
+              code="$(curl -s -o /dev/null -w '%{http_code}' "https://trunk.cocoapods.org/api/v1/pods/$pod_name/specs/$pod_version" || echo 000)"
+              if [ "$code" = 200 ] || [ "$code" = 302 ]; then echo "trunk already has $pod_name $pod_version (HTTP $code): skipped"; continue; fi
+              pod trunk push "$spec" --allow-warnings --synchronous "$@"
+            done
             update_carthage; update_spm; update_navigation ;;
   version)   release_version; echo "$version" ;;
   check-tag) check_tag "${2:?usage: $0 check-tag <tag>}" ;;

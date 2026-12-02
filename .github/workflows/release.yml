@@ -33,7 +33,8 @@ jobs:
   publish:
     name: Publish ${{ github.ref_name }}
     runs-on: ${{ vars.MACOS_RUNNER || 'macos-26' }}
-    timeout-minutes: 60
+    # [EN] Four pods are validated and pushed one after another (each `pod trunk push` clones the 291 MB repository by tag), then the Carthage XCFramework is built: the layered lint alone takes 42 to 44 minutes. [CN] 四个 pod 依次验证并发布（每次 `pod trunk push` 都按 tag 克隆 291 MB 的仓库），随后构建 Carthage XCFramework：仅分层 lint 就需要 42 到 44 分钟。
+    timeout-minutes: 150
     env:
       TAG: ${{ github.ref_name }}
     steps:

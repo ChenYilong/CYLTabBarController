@@ -36,6 +36,7 @@
 | [Task log: git downloads use HTTP/1.1 before HTTP/2 (2026-12-02)](#task-log-git-downloads-use-http11-before-http2-2026-12-02) | [Task log: git downloads use HTTP/1.1 before HTTP/2 (2026-12-02)](#task-log-git-downloads-use-http11-before-http2-2026-12-02) |
 | [Task log: documents-only pushes still ran the full CI (bug, 2026-12-02)](#task-log-documents-only-pushes-still-ran-the-full-ci-bug-2026-12-02) | [Task log: documents-only pushes still ran the full CI (bug, 2026-12-02)](#task-log-documents-only-pushes-still-ran-the-full-ci-bug-2026-12-02) |
 | [Task log: follow CollectionViewClassifyMenu's documents-only CI flow (2026-12-02)](#task-log-follow-collectionviewclassifymenus-documents-only-ci-flow-2026-12-02) | [Task log: follow CollectionViewClassifyMenu's documents-only CI flow (2026-12-02)](#task-log-follow-collectionviewclassifymenus-documents-only-ci-flow-2026-12-02) |
+| [Task log: tag the main repository and the mirror, publish CYLAnimatedItem and CYLBadge to CocoaPods trunk (2026-12-03)](#task-log-tag-the-main-repository-and-the-mirror-publish-cylanimateditem-and-cylbadge-to-cocoapods-trunk-2026-12-03) | [Task log: tag the main repository and the mirror, publish CYLAnimatedItem and CYLBadge to CocoaPods trunk (2026-12-03)](#task-log-tag-the-main-repository-and-the-mirror-publish-cylanimateditem-and-cylbadge-to-cocoapods-trunk-2026-12-03) |
 
 <!-- navigation:end -->
 
@@ -508,3 +509,15 @@ Owner prompt (translated from Chinese): "I need this repository to follow the CI
 | Decision table (real commits of this repository, fake `gh`) | documents on a green commit with an unfinished `before`: `false`; documents with no green commit: `true`; code since the green commit: `true`; first PR run, only documents, base green: `false`; script renamed into `docs/`: `true`; plain documents edit on the same parent: `false`; `workflow_dispatch`: `true`. shellcheck clean on both scripts; every workflow parses as YAML. |
 | Not matched to the prompt | Matrix jobs are not split into fixed-name jobs (rule 7): the repository has no branch protection or required checks, so the matrices stay; the owner decides if checks become required. |
 | Open | The proof on GitHub (a documents-only commit on top of a green code run: `changes` passes, the other jobs `skipped`, pull request mergeable) waits for a green code run of this branch (the macOS jobs were queued). Two run URLs follow then. |
+
+## Task log: tag the main repository and the mirror, publish CYLAnimatedItem and CYLBadge to CocoaPods trunk (2026-12-03)
+
+Owner order (translated from Chinese): "Update right now: tag the mirror or the main repository, and publish CYLAnimatedItem and CYLBadge to CocoaPods trunk." Written authority before it: row "Owner decisions, 2026-12-02" (tag this repository after Dealloc 1.4.0) and G5 (the publish chain CYLUtils, CYLBadge, CYLAnimatedItem pods on trunk). The standing rule "no tag before the PR 824 head is green" is overridden by this order: the head is not green (macOS jobs were queued).
+
+| Item | Value |
+|:---|:---|
+| Version | `1.100.0` = `s.version` of the four podspecs (`scripts/pod-lint.sh check-tag 1.100.0` passes); trunk has CYLTabBarController up to 1.99.72; CYLUtils, CYLBadge, CYLAnimatedItem return 404 on trunk; CYLDeallocBlockExecutor 1.4.0 and all external dependencies (lottie-ios, libpag, libpag-enterprise, RiveRuntime, SVGAPlayerLite) are on trunk. |
+| Route | Push the annotated tag `1.100.0`: `.github/workflows/release.yml` runs `scripts/pod-lint.sh push` with the repository secret `COCOAPODS_TRUNK_TOKEN` (the Mac's own `pod trunk` session is not used), in the order CYLUtils, CYLBadge, CYLAnimatedItem, CYLTabBarController. **A main-repository tag therefore also publishes CYLTabBarController 1.100.0**, not only the two pods named in the order. |
+| Fixes made before the tag (advisor) | `release.yml` publish job `timeout-minutes` 60 to 150 (four validations that clone the 291 MB repository, then the Carthage XCFramework); `scripts/pod-lint.sh push` skips a pod whose version is already on trunk, so a rerun after a failure in the middle continues. |
+| Mirror | Annotated tag `1.100.0` on the mirror commit `65c6160c` of `CYLTabBarController-Swift` (its `Package.swift`, `CYLTabBarController/`, `LICENSE` equal this branch: `git diff 543073de HEAD` of those paths is empty), so the existing revision pins stay valid and `from: "1.100.0"` works. |
+| Risks reported | The tag is on an unmerged PR branch whose iOS CI had not passed; `~> 1.99` users get 1.100.0 on their next `pod update`; the owner can stop the release by deleting the tag before the workflow publishes (a pod once on trunk cannot be removed, only deprecated). |
