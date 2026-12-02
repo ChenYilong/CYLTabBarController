@@ -17,7 +17,7 @@
 
 | iOS | Android |
 |:---|:---|
-| ![React Native, iOS](https://raw.githubusercontent.com/ChenYilong/CYLTabBarController-assets/main/react-native-component-ios.png) | ![React Native, Android](https://raw.githubusercontent.com/ChenYilong/CYLTabBarController-assets/main/react-native-component-android.png) |
+| ![React Native, iOS](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/react-native-component-ios.png) | ![React Native, Android](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/react-native-component-android.png) |
 
 ## [CN]目录
 ## [EN]Contents
@@ -208,4 +208,4 @@ export default function App() {
 
 | iOS | Android |
 |:---|:---|
-| ![React Native, iOS tab bar](https://raw.githubusercontent.com/ChenYilong/CYLTabBarController-assets/main/react-native-component-ios-bar.png) | ![React Native, Android tab bar](https://raw.githubusercontent.com/ChenYilong/CYLTabBarController-assets/main/react-native-component-android-bar.png) |
+| ![React Native, iOS tab bar](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/react-native-component-ios-bar.png) | ![React Native, Android tab bar](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/react-native-component-android-bar.png) |

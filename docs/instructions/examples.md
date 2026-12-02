@@ -75,7 +75,7 @@ A demo that shows another setup on purpose (no plus button, a plus button withou
 
   Android API 37 emulator (CYL_Second_API_37, assembleDebug) and HarmonyOS 6.0.0.112 Mate 70 Pro emulator (hvigor), Windows 11, CYLTabBarController 9cb6a1b3 with the uncommitted changes committed with this image, feat/harmony-animated-item-engines, 2026-11-30. Purpose: light and dark example page gradients
 
-  ![Light and dark example page gradients, Android and HarmonyOS](https://raw.githubusercontent.com/ChenYilong/CYLTabBarController-assets/main/example-day-night-gradient-android-harmonyos.png)
+  ![Light and dark example page gradients, Android and HarmonyOS](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/example-day-night-gradient-android-harmonyos.png)
 
 - **Demo lists that need sections use a ClassifyMenu tag list (added 2026-11-25).** Where an example needs a table-view-like list
   with section grouping, use CollectionViewClassifyMenu's tag list instead of a table, taking the main title and the icon from each
@@ -154,4 +154,4 @@ React Native 与 Flutter 主示例启动后的页面（第二个 Windows 会话�
 
 Android API 37 emulator (1080x2400, headless), Windows 11, CYLTabBarController b1836328, 2026-11-30. Purpose: React Native and Flutter main examples after the launch screen
 
-![React Native and Flutter home and badge pages on Android](https://raw.githubusercontent.com/ChenYilong/CYLTabBarController-assets/main/android-rn-flutter-ui-after-launch.png)
+![React Native and Flutter home and badge pages on Android](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/android-rn-flutter-ui-after-launch.png)

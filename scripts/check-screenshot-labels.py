@@ -29,8 +29,8 @@ EXEMPT = {'docs/assets/screenshot-guidelines-reference-example.png'}
 #      have plain characters only, as in scripts/stitch-screenshots.py. [CN] 命令行指定的文件必须位于这些目录内且只含普通字符，与 scripts/stitch-screenshots.py 相同。
 ALLOWED_FOLDERS = tuple(dict.fromkeys(os.path.realpath(folder) for folder in (ROOT, tempfile.gettempdir())))
 SAFE_PATH = re.compile(r'/[A-Za-z0-9._@+ /-]*')
-# [EN] New screenshots live in ChenYilong/CYLTabBarController-assets (issue 826). docs/assets must not grow past this.
-# [CN] 新截图放在 ChenYilong/CYLTabBarController-assets（issue 826）。docs/assets 不得超过此大小。
+# [EN] New screenshots live in ChenYilong/ChenYilong, folder CYLTabBarController/docs/assets (issue 826). docs/assets must not grow past this.
+# [CN] 新截图放在 ChenYilong/ChenYilong 的 CYLTabBarController/docs/assets 文件夹（issue 826）。docs/assets 不得超过此大小。
 SIZE_BUDGET = 20_000_000
 
 
@@ -143,7 +143,7 @@ def main():
     size = tracked_size()
     if size > SIZE_BUDGET:
         print(f'docs/assets holds {size / 1e6:.1f} MB, over the {SIZE_BUDGET / 1e6:.0f} MB budget: new screenshots go to '
-              'ChenYilong/CYLTabBarController-assets (docs/Screenshot-Guidelines.md).')
+              'ChenYilong/ChenYilong, folder CYLTabBarController/docs/assets (docs/Screenshot-Guidelines.md).')
         return 1
     pending = set()
     if os.path.exists(PENDING_FILE):

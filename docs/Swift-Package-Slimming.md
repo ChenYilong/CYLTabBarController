@@ -243,7 +243,7 @@ This section is newer than the status line at the top and the tables above. The 
 history. The force push is not run; it needs one more confirmation.
 
 **Stop the growth: done** for the branches of pull requests 813, 824 and 825. Screenshots moved to
-[CYLTabBarController-assets](https://github.com/ChenYilong/CYLTabBarController-assets). On each of the three branches `docs/assets` is now
+[ChenYilong/ChenYilong, folder CYLTabBarController/docs/assets](https://github.com/ChenYilong/ChenYilong/tree/master/CYLTabBarController/docs/assets) (first placed in a repository `CYLTabBarController-assets`, moved here on 2026-12-02 at the owner's request). On each of the three branches `docs/assets` is now
 16.7 MB (124 files).
 
 **Dry run of the rewrite** on a local mirror clone, with `git filter-repo`. It strips only images that were under `docs/assets` and are not
