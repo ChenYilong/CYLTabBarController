@@ -44,6 +44,8 @@ No file was removed, no history was rewritten, and nothing was force-pushed.
 | [Three mirrors in one graph, cold (measured 2026-12-03)](#three-mirrors-in-one-graph-cold-measured-2026-12-03) | [Three mirrors in one graph, cold (measured 2026-12-03)](#three-mirrors-in-one-graph-cold-measured-2026-12-03) |
 | [`git grep` of the dependency references, and row 4e (measured 2026-12-03, source `b229fa71`)](#git-grep-of-the-dependency-references-and-row-4e-measured-2026-12-03-source-b229fa71) | [`git grep` of the dependency references, and row 4e (measured 2026-12-03, source `b229fa71`)](#git-grep-of-the-dependency-references-and-row-4e-measured-2026-12-03-source-b229fa71) |
 | [Score on 2026-12-03, after real Xcode projects: 62 / 100 (rows 4a, 4b and 4d scored)](#score-on-2026-12-03-after-real-xcode-projects-62--100-rows-4a-4b-and-4d-scored) | [Score on 2026-12-03, after real Xcode projects: 62 / 100 (rows 4a, 4b and 4d scored)](#score-on-2026-12-03-after-real-xcode-projects-62--100-rows-4a-4b-and-4d-scored) |
+| [Score on 2026-12-03, rows 3a and 3d measured: 71 / 100, and the reply to issue 826 is held](#score-on-2026-12-03-rows-3a-and-3d-measured-71--100-and-the-reply-to-issue-826-is-held) | [Score on 2026-12-03, rows 3a and 3d measured: 71 / 100, and the reply to issue 826 is held](#score-on-2026-12-03-rows-3a-and-3d-measured-71--100-and-the-reply-to-issue-826-is-held) |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ [Reply to issue 826: held (decision of 2026-12-03, advisor; the owner can overrule)](#reply-to-issue-826-held-decision-of-2026-12-03-advisor-the-owner-can-overrule) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Reply to issue 826: held (decision of 2026-12-03, advisor; the owner can overrule)](#reply-to-issue-826-held-decision-of-2026-12-03-advisor-the-owner-can-overrule) |
 
 <!-- navigation:end -->
 
@@ -476,3 +478,54 @@ checkouts: lottie-spm CYLDeallocBlockExecutor-Swift          du -sk: checkouts 5
 Not covered: Rive in an Xcode project (needs the Rive trait; `Example-Rive` builds through CocoaPods, row 5a), the 3a and 3d numbers (cold remote URL consumer for "tab bar, no engine" and the side-by-side with CocoaPods), the GIF trait decision (rows 1c, 2b, 1d: `swift-tools-version` 6.1 is needed for traits, so a trait must not break the 5.9 consumer resolve above) and row 5b (no green final head of 824, 813, 825). Owner only: the `SPM_MIRROR_TOKEN` secret, the PAG and SVGA binary-target decision, merges and tags.
 
 Also run locally for the `53c37632` Podfile change (unpinned pods): `scripts/ci-build-example.sh Example-Swift-04` (`pod install --repo-update`, then `xcodebuild`): `** BUILD SUCCEEDED **`; it is the only demo that pulls CollectionViewClassifyMenu from its default branch.
+
+## Score on 2026-12-03, rows 3a and 3d measured: 71 / 100, and the reply to issue 826 is held
+
+Cold rule as in the rubric (new scratch folder, new package cache folder, no `Package.resolved`; this Mac, Xcode 27.2, git over HTTP/1.1).
+
+**Row 3a** (remote URL consumer, `from: "1.100.1"`, `traits: []`, product `CYLTabBarController`; command: `swift package --cache-path <new> --config-path <new> --security-path <new> resolve --scratch-path <new>`): `exit=0`, 24 s, resolved `CYLTabBarController-Swift` 1.100.1 and `CYLDeallocBlockExecutor-Swift` 1.4.0.
+
+```text
+du -sk  scratch/repositories 2768   scratch/checkouts 6120   scratch/artifacts 0   cache 2848   (scratch in total 8900)
+```
+
+On disk 8.9 MB in the scratch folder plus 2.8 MB cache, 11.7 MB together. The rubric gives 12 points at most 10 MB and 6 points at most 50 MB; counting the cache, 11.7 MB is over 10, so **row 3a scores 6 of 12** (scratch alone would give 12; the stricter reading is used).
+
+**Row 3d** (CocoaPods for the same "tab bar, no engine" setup; a new `CP_HOME_DIR`, a Podfile with `:git => 'https://github.com/ChenYilong/CYLTabBarController.git', :tag => '1.100.0'` for `CYLUtils`, `CYLBadge`, `CYLAnimatedItem`, `CYLTabBarController`; `pod install`): `exit=0`, 76 s, 5 pods (the fifth is `CYLDeallocBlockExecutor` from trunk).
+
+```text
+du -sk  Pods 5932   CocoaPods home (cache) 6344      (12.3 MB together)
+```
+
+| Same configuration, cold | Download and disk | Time |
+|:--|--:|--:|
+| SwiftPM, mirror `from: "1.100.1"`, `traits: []` (row 3a) | 11.7 MB (8.9 scratch + 2.8 cache) | 24 s |
+| CocoaPods, git tag `1.100.0`, no engine (row 3d) | 12.3 MB (5.9 Pods + 6.3 cache) | 76 s |
+| Xcode project, default traits (row 4a), dependency clones only | repositories 93.5 MB + artifacts 207.6 MB (Lottie) | not timed |
+| Before (issue 826, `git clone --mirror`) | 703 MB | |
+
+**Row 3d scores 3 of 3.** Result: SwiftPM and CocoaPods are on par for "no engine" (11.7 MB and 12.3 MB).
+
+**Row 1a, Lottie, limited:** "off: neither downloaded nor linked" holds for a SwiftPM command-line consumer (3a: `artifacts` 0, no `lottie-spm`). It does not hold for an Xcode project: with `traits: []` Xcode still keeps the 93 MB `lottie-spm` clone (row 4b). The claim is limited to SwiftPM command-line consumers; the points of 1a stay, and this limit is the wrong claim corrected (row 5c).
+
+| Total | 62 | **71** | 3a +6, 3d +3 |
+|:--|--:|--:|:--|
+
+### Reply to issue 826: held (decision of 2026-12-03, advisor; the owner can overrule)
+
+Owner prompt (translated from Chinese): "After the acceptance criteria are met, reply to the issue with a comparison and invite a retry: issue 826." Sources of the gate: this document's rubric ("a row passes only when its command prints what is stated"; the goal is that the problem of issue 826 does not come back) and rule 8 of `docs/instructions/ci-cd.md` (the final head has every required run `success`). Not met: the score is 71 of 100, the final head of pull request 824 has pending iOS runs, and the reporter's likely case (an Xcode project, default traits) still downloads 300 MB of Lottie. Owner-only items: the `SPM_MIRROR_TOKEN` secret, the PAG and SVGA binary-target decision, a source mirror whose manifest has no Lottie dependency (the lever for row 3c), the merge of 824. To post at the current state, the owner says so.
+
+**Draft (Chinese, the language of the issue; not posted):**
+
+> 感谢反馈。仓库体积已按这个 issue 的思路处理（演示截图不再入库，历史已重写；截图移到独立图片仓库）。同一台机器、冷缓存的对比：
+>
+> | 场景 | 下载量 |
+> |:--|--:|
+> | 处理前（`git clone --mirror`） | 703 MB |
+> | 主仓库现在 | 291 MB |
+> | SwiftPM 镜像 `CYLTabBarController-Swift`，`from: "1.100.1"`，`traits: []` | 11.7 MB（24 秒） |
+> | CocoaPods 按 git tag `1.100.0`，不含动画引擎 | 12.3 MB（76 秒） |
+> | Xcode 工程，默认 traits（含 Lottie） | 依赖仓库 93 MB + 二进制 208 MB |
+>
+> SwiftPM：`.package(url: "https://github.com/ChenYilong/CYLTabBarController-Swift.git", from: "1.100.1", traits: [])`。CocoaPods（Trunk 已只读）：`pod 'CYLTabBarController', :git => 'https://github.com/ChenYilong/CYLTabBarController.git', :tag => '1.100.0'`。
+> Xcode 工程不能在包引用里设置 traits，用本地 wrapper 包（`traits: []`）关闭引擎，做法见 `docs/Swift-Package-Slimming.md`。注意 `1.100.1` 是镜像上的标签，对应尚未合并的 PR 824；请试用后告诉我你那边的下载量。
