@@ -38,6 +38,7 @@ No file was removed, no history was rewritten, and nothing was force-pushed.
 | [Ways to make the repository smaller](#ways-to-make-the-repository-smaller) | [Ways to make the repository smaller](#ways-to-make-the-repository-smaller) |
 | [Owner's choice and results on 2026-12-02](#owners-choice-and-results-on-2026-12-02) | [Owner's choice and results on 2026-12-02](#owners-choice-and-results-on-2026-12-02) |
 | [Result after the force push (2026-12-02)](#result-after-the-force-push-2026-12-02) | [Result after the force push (2026-12-02)](#result-after-the-force-push-2026-12-02) |
+| [Score on 2026-12-03 (advisor): 42 / 100, unchanged](#score-on-2026-12-03-advisor-42--100-unchanged) | [Score on 2026-12-03 (advisor): 42 / 100, unchanged](#score-on-2026-12-03-advisor-42--100-unchanged) |
 
 <!-- navigation:end -->
 
@@ -359,3 +360,22 @@ longer fetchable, including `d36c7080`: it was kept only by references of closed
 fetch. Projects that pin an old ID repin to the new one in the table above. The image repository keeps the images of the three branch
 heads. A bundle of the full history from before the push is on the maintainer's computer in a temporary folder.
 
+
+## Score on 2026-12-03 (advisor): 42 / 100, unchanged
+
+Rule of this document: a row scores only when its command and its output are in the documents. Nothing new was measured by this session today, so no row moves. Peer results are listed, not scored.
+
+| Row | Points | Why |
+|:--|--:|:--|
+| 4e (3) | 0 | Tags `1.100.0` exist on the main repository (`4a6b053d`) and on the mirror (`65c6160c`, same sources as `543073de`), so `from: "1.100.0"` is possible. It scores after the one-round switch of CYLSearchViewController, CollectionViewClassifyMenu and CYLTableViewPlaceHolder (PR 44) and this evidence: `git grep -n <old pin>` empty in each project, and a 5.9-manifest consumer resolving. |
+| 4c (3) | 0 | Mirror cold run with `traits: []` was measured earlier; the default-traits run hit a 1500 s alarm. Needs one run without alarm (about 20 min) with its command written here. |
+| 3b (5) | 0 | CYLDeallocBlockExecutor share was 40.5 MB (limit 10 MB). Next: measure again after the rewrite; if still over, a thin Dealloc source mirror (a new public repository: owner decision). |
+| 5b (3) | unchanged | No final head of pull requests 824, 813, 825 is green. |
+
+**Peer-reported, not scored:** CYLSearchViewController: default traits through the mirror, cold, 19 min 37 s; CollectionViewClassifyMenu 261 MB; CYLTableViewPlaceHolder: cold consumer 43 MB with one tab bar package, thin mirror `CYLTableViewPlaceHolder-Swift` at `618e968f`.
+
+**Next steps, by points per hour:** (1) read Release run `46874544145` (still queued at the time of writing; trunk has no CYLUtils, CYLBadge, CYLAnimatedItem); (2) row 3b; (3) row 4e round; (4) rows 4c and 3d, default traits through the mirror, cold, in the background; (5) GIF trait decision, then 1c, 2b, 1d; PAG and SVGA last (binary target decision).
+
+**Mirror tags are fixed once released:** a source change needs `scripts/sync-spm-mirror.sh` and a new version tag on both repositories.
+
+**Correction of 2026-12-03:** a podspec cannot declare a `:git` or `:tag` dependency; only a Podfile can. Until trunk lists the pods, `pod lib lint` of a dependent podspec uses `--include-podspecs` with the tagged podspecs.
