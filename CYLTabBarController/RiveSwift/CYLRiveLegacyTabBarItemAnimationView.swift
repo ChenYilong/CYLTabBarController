@@ -24,6 +24,11 @@ import CYLUtilsKit
 import CYLBadge
 #endif
 import RiveRuntime
+#if SWIFT_PACKAGE
+import CYLAnimatedItem
+import CYLAnimatedItemSwift
+import CYLAnimatedItemViews
+#endif
 
 @available(*, deprecated, message: "Wraps Rive's legacy API for .riv files without a view model; created only through CYLTabBarItemAnimationViewProviding.")
 @objc(CYLRiveLegacyTabBarItemAnimationView)

@@ -24,6 +24,11 @@ import CYLUtilsKit
 import CYLBadge
 #endif
 import RiveRuntime
+#if SWIFT_PACKAGE
+import CYLAnimatedItem
+import CYLAnimatedItemSwift
+import CYLAnimatedItemViews
+#endif
 
 /*!
  * [EN] Where Rive files come from: the view depends on this interface, not on a cache. The default,

@@ -35,14 +35,19 @@ let package = Package(
     traits: [
         .default(enabledTraits: ["Lottie"]),
         .trait(name: "Lottie", description: "The Lottie 4 animation player (package lottie-spm)."),
+        // [EN] `Rive` (off by default): the Rive player and its package rive-ios (RiveRuntime, a binary XCFramework downloaded only with this trait).
+        // [CN] `Rive`（默认关闭）：Rive 播放器及其依赖包 rive-ios（RiveRuntime，二进制 XCFramework，只有开启此 trait 才会下载）。
+        .trait(name: "Rive", description: "The Rive animation player (package rive-ios)."),
     ],
     dependencies: [
         // Same requirement as the podspec's `LottieSwift` subspec: 'lottie-ios', '>= 4.5.1' (`removeValueProvider(for:)`).
         // lottie-spm is Airbnb's official SPM distribution of lottie-ios.
         .package(url: "https://github.com/airbnb/lottie-spm.git", from: "4.5.1"),
+        // Same requirement as the podspec's `Rive` subspec: 'RiveRuntime', '~> 6.29'.
+        .package(url: "https://github.com/rive-app/rive-ios.git", from: "6.29.0"),
         // [EN] Lifecycle and dealloc blocks (docs/Lifecycle-Library.md). Pending: `from: "1.4.0"` once it is tagged.
         // [CN] 生命周期与 dealloc block（docs/Lifecycle-Library.md）。待办：打 tag 后改为 `from: "1.4.0"`。
-        .package(url: "https://github.com/ChenYilong/CYLDeallocBlockExecutor.git", revision: "4276a6dab5a428ccc3a5f3f347eab991881fb97c"),
+        .package(url: "https://github.com/ChenYilong/CYLDeallocBlockExecutor.git", revision: "1131f555e1d15917b25ce465eaaf35db1f4ed58b"),
     ],
     targets: [
         // [EN] CYLAnimatedItem, Swift half: the animation URL options and the engine's Swift protocols, plus the component's
@@ -140,6 +145,21 @@ let package = Package(
             // [EN] The two Swift files compile only with the trait (Swift Package Manager) or always (CocoaPods, Carthage). [CN] 这两个 Swift 文件只在开启 trait 时编译（Swift Package Manager），CocoaPods 与 Carthage 总是编译。
             swiftSettings: [.define("CYL_LOTTIE", .when(traits: ["Lottie"]))]
         ),
+        // [EN] The Rive player's Swift views (the CocoaPods `Rive` subspec); the files compile only with RiveRuntime (`canImport`), so without the trait the target is empty.
+        // [CN] Rive 播放器的 Swift 视图（CocoaPods 的 `Rive` 子库）；文件仅在有 RiveRuntime 时编译（`canImport`），不开启 trait 时本 target 为空。
+        .target(
+            name: "CYLTabBarControllerRiveSwift",
+            dependencies: [
+                "CYLAnimatedItem",
+                "CYLAnimatedItemSwift",
+                "CYLAnimatedItemViews",
+                "CYLBadge",
+                "CYLUtilsKit",
+                .product(name: "RiveRuntime", package: "rive-ios", condition: .when(traits: ["Rive"])),
+            ],
+            path: "CYLTabBarController/RiveSwift",
+            swiftSettings: [.define("CYL_RIVE", .when(traits: ["Rive"]))]
+        ),
         // [EN] Swift migration (docs/Swift-Migration.md): SwiftPM cannot mix Swift and Objective-C in one target, so the
         //      translated files (the `Swift/` folders) are a lower target the Objective-C target depends on.
         // [CN] Swift 迁移（docs/Swift-Migration.md）：SwiftPM 不能在一个 target 中混用 Swift 与 Objective-C，因此已翻译的文件
@@ -190,7 +210,10 @@ let package = Package(
         ),
         .target(
             name: "CYLTabBarControllerEngine",
-            dependencies: ["CYLTabBarController", "CYLTabBarControllerObjC", "CYLAnimatedItem", "CYLAnimatedItemSwift", "CYLBadge", "CYLUtilsKit", "CYLTabBarControllerLottieSwift"],
+            dependencies: ["CYLTabBarController", "CYLTabBarControllerObjC", "CYLAnimatedItem", "CYLAnimatedItemSwift", "CYLBadge", "CYLUtilsKit", "CYLTabBarControllerLottieSwift",
+                .target(name: "CYLTabBarControllerRiveSwift", condition: .when(traits: ["Rive"])),
+                .product(name: "RiveRuntime", package: "rive-ios", condition: .when(traits: ["Rive"])),
+            ],
             path: "CYLTabBarController",
             sources: [
                 "CYLTabBarItemAnimation/CYLTabBarItemAnimationEngine.m",

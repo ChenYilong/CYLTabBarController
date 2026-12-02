@@ -72,10 +72,24 @@ run_package() {
 
 run_package "$WORK/default" "" "${ALL_CASES[@]}"
 run_package "$WORK/nolottie" ", traits: []" "${NO_LOTTIE_CASES[@]}"
+# [EN] Trait `Rive` alone: rive-ios (RiveRuntime) is downloaded and the Rive animator and views are built. [CN] 只开 trait `Rive`：下载 rive-ios（RiveRuntime），并编译 Rive 动画器与视图。
+# [EN] Two cases: a package with one product has one scheme, "Consumer". [CN] 两个用例：只有一个 product 的包只有一个 scheme，名为 "Consumer"。
+run_package "$WORK/rive" ', traits: [.trait(name: "Rive")]' \
+    "RiveBadge:CYLBadge:CYLBadge:CYLTabBarBadgeView() as UIView" \
+    "RiveFull:CYLTabBarController:CYLTabBarController:CYLTabBarController() as UIViewController"
 
 # [EN] With `traits: []` lottie-spm must not be downloaded. [CN] 使用 `traits: []` 时不得下载 lottie-spm。
 if compgen -G "$WORK/sp-nolottie/repositories/lottie-spm*" > /dev/null; then
     echo "error: traits: [] still downloaded lottie-spm" >&2
     exit 1
 fi
-echo "All products build alone, and the tab bar builds without Lottie."
+# [EN] Without the trait `Rive` (default and `traits: []`) rive-ios must not be downloaded. [CN] 没有 trait `Rive` 时（默认与 `traits: []`）不得下载 rive-ios。
+if compgen -G "$WORK/sp-default/repositories/rive-ios*" > /dev/null || compgen -G "$WORK/sp-nolottie/repositories/rive-ios*" > /dev/null; then
+    echo "error: rive-ios was downloaded without the trait Rive" >&2
+    exit 1
+fi
+if ! compgen -G "$WORK/sp-rive/repositories/rive-ios*" > /dev/null; then
+    echo "error: the trait Rive did not download rive-ios" >&2
+    exit 1
+fi
+echo "All products build alone, and the tab bar builds without Lottie and with Rive."
