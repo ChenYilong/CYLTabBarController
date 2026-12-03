@@ -154,7 +154,7 @@ class LifecycleController {
 /**
  * Wraps the options of `Page({...})` (Page only: a Component's `lifetimes` and
  * `pageLifetimes` are not wrapped, forward them to a controller by hand) so the controller sees every handler, then calls the original.
- * Returns the options with `cyl` (the controller) added after onLoad.
+ * Returns the wrapped options; each page instance gets its controller as `this.cylController`.
  */
 function withLifecycle(options) {
   const out = { ...options };

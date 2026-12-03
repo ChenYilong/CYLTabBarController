@@ -6,7 +6,6 @@ import android.content.Context
 import android.os.Build
 import androidx.annotation.RestrictTo
 import android.content.res.Configuration
-import com.chenyilong.cyldeallocblockexecutor.AnimationEvents
 import com.chenyilong.cyldeallocblockexecutor.LifecycleCenter
 import com.chenyilong.cyldeallocblockexecutor.LifecycleRegistry
 import android.graphics.Color

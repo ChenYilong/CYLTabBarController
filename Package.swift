@@ -31,9 +31,9 @@ let package = Package(
         // Same requirement as the podspec's `LottieSwift` subspec: 'lottie-ios', '>= 4.5.1' (`removeValueProvider(for:)`).
         // lottie-spm is Airbnb's official SPM distribution of lottie-ios.
         .package(url: "https://github.com/airbnb/lottie-spm.git", from: "4.5.1"),
-        // [EN] Lifecycle and dealloc blocks (docs/Lifecycle-Library.md). Pending: `from: "1.4.0"` once it is tagged.
-        // [CN] 生命周期与 dealloc block（docs/Lifecycle-Library.md）。待办：打 tag 后改为 `from: "1.4.0"`。
-        .package(url: "https://github.com/ChenYilong/CYLDeallocBlockExecutor.git", revision: "1131f555e1d15917b25ce465eaaf35db1f4ed58b"),
+        // [EN] Lifecycle and dealloc blocks (docs/Lifecycle-Library.md), release 1.4.0 (tagged 2026-12-02).
+        // [CN] 生命周期与 dealloc block（docs/Lifecycle-Library.md），正式版本 1.4.0（2026-12-02 打 tag）。
+        .package(url: "https://github.com/ChenYilong/CYLDeallocBlockExecutor.git", from: "1.4.0"),
     ],
     targets: [
         // [EN] CYLAnimatedItem, Swift half: the animation URL options and the engine's Swift protocols, plus the component's

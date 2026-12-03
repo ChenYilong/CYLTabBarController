@@ -259,8 +259,8 @@ class CYLAnimatedItemViewTest {
         val player = source.players.values.single()
         val seen = ArrayList<String>()
         val registry = com.chenyilong.cyldeallocblockexecutor.LifecycleRegistry.of(item)
-        for (name in listOf(com.chenyilong.cyldeallocblockexecutor.AnimationEvents.didStart, com.chenyilong.cyldeallocblockexecutor.AnimationEvents.didPause,
-            com.chenyilong.cyldeallocblockexecutor.AnimationEvents.didResume, com.chenyilong.cyldeallocblockexecutor.AnimationEvents.didStop)) {
+        for (name in listOf(AnimationEvents.didStart, AnimationEvents.didPause,
+            AnimationEvents.didResume, AnimationEvents.didStop)) {
             registry.addCustomCallback<Any>(name) { _, _, info -> seen += "${info.customEvent}${info.userInfo?.get("finished")?.let { " finished=$it" } ?: ""}" }
         }
         item.pauseAnimation()

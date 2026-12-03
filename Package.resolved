@@ -5,7 +5,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/ChenYilong/CYLDeallocBlockExecutor.git",
       "state" : {
-        "revision" : "1131f555e1d15917b25ce465eaaf35db1f4ed58b"
+        "revision" : "7c636dde08e6d54174a7b58423c1f6002ae5208d",
+        "version" : "1.4.0"
       }
     },
     {

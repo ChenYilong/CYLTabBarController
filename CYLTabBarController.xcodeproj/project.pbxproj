@@ -3284,8 +3284,8 @@
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/ChenYilong/CYLDeallocBlockExecutor.git";
 			requirement = {
-				kind = revision;
-				revision = 1131f555e1d15917b25ce465eaaf35db1f4ed58b;
+				kind = upToNextMajorVersion;
+				minimumVersion = 1.4.0;
 			};
 		};
 /* End XCRemoteSwiftPackageReference section */

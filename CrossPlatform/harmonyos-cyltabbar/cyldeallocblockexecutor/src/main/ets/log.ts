@@ -24,19 +24,3 @@ export class LifecycleLog {
     return tag === undefined ? type : `${type}(${String(tag)})`;
   }
 }
-
-/** Well-known custom event names posted by the components (the library never posts them itself). */
-export const AnimationEvents = {
-  didStart: 'cyl.animation.didStart',
-  didPause: 'cyl.animation.didPause',
-  didResume: 'cyl.animation.didResume',
-  didStop: 'cyl.animation.didStop',
-} as const;
-
-export const BadgeEvents = {
-  didShow: 'cyl.badge.didShow',
-  didClear: 'cyl.badge.didClear',
-  didBecomeReady: 'cyl.badge.didBecomeReady',
-  animationDidStart: 'cyl.badge.animationDidStart',
-  animationDidStop: 'cyl.badge.animationDidStop',
-} as const;

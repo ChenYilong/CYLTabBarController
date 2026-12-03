@@ -1,6 +1,6 @@
 export { LifecycleRegistry } from './registry';
 export { LifecycleCenter } from './center';
-export { LifecycleLog, AnimationEvents, BadgeEvents } from './log';
+export { LifecycleLog } from './log';
 export type { LogSink } from './log';
 export type { CenterOptions, KeyOptions } from './center';
 export type { AddOptions, CustomOptions, DeallocOptions } from './registry';
