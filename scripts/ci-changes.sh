@@ -29,41 +29,44 @@ if [ "${GITHUB_EVENT_NAME:-}" = "workflow_dispatch" ]; then
 fi
 HEAD_SHA="$(git rev-parse "${HEAD_SHA:-HEAD}^{commit}" 2> /dev/null)" || { echo "Run the CI jobs: true (head not found)" >&2; echo "code=true"; exit 0; }
 
-# [EN] Commits with a successful completed run of this workflow (the newest 100 such runs). [CN] 本 workflow 成功完成的运行所对应的提交（最近 100 次）。
-GREEN="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/$WORKFLOW/runs?status=success&per_page=100" \
-    --jq '.workflow_runs[].head_sha' 2> /dev/null | sort -u)"
+# [EN] Whether this commit has a successful completed run of this workflow, asked per commit (fixed 2026-12-04: the earlier list of the newest
+#      100 successful runs of the whole repository could drop a branch's reference). An API error counts as "no", so CI runs.
+# [CN] 该提交是否有本 workflow 成功完成的运行，逐个提交查询（2026-12-04 修复：此前取全仓库最近 100 次成功运行的列表，分支的参照提交可能被挤出）。
+#      API 出错按"否"处理，即运行 CI。
+green() {
+    local n
+    n="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/$WORKFLOW/runs?head_sha=$1&status=success&per_page=1" --jq '.total_count' 2> /dev/null)" || return 1
+    [[ "$n" =~ ^[0-9]+$ ]] && [ "$n" -gt 0 ]
+}
+docs_only_since() { [ "$(bash scripts/ci-docs-only.sh "$1" "$HEAD_SHA")" = "docs_only=true" ]; }
 
-# [EN] Candidates, nearest first: `before`, the pull request's base, then the head's first-parent history.
-# [CN] 候选提交，由近到远：`before`、PR 的基准，然后是 head 的第一父提交历史。
-CANDIDATES="$( { for c in "${BEFORE:-}" "${BASE_SHA:-}"; do
-        [ -n "$c" ] && git cat-file -e "$c^{commit}" 2> /dev/null && git merge-base --is-ancestor "$c" "$HEAD_SHA" 2> /dev/null && echo "$c"
-    done
+# [EN] Candidates, nearest first: `before` (the previous push), then the head's first-parent history. Fixed 2026-12-04: the pull request's base
+#      was tried before the history, so when `before` had no green run yet the reference jumped to the base and every code commit of the branch
+#      counted. The walk stops at the first candidate with code changed since it: an older one cannot allow a skip.
+# [CN] 候选提交，由近到远：`before`（上一次推送），然后是 head 的第一父提交历史。2026-12-04 修复：此前 PR 基准排在历史之前，`before` 尚无绿色运行时
+#      参照会直接跳到基准，分支上所有代码提交都被计入。遇到"其后改过代码"的候选即停止：更早的提交不可能允许跳过。
+CANDIDATES="$( { c="${BEFORE:-}"
+        [ -n "$c" ] && git cat-file -e "$c^{commit}" 2> /dev/null && git merge-base --is-ancestor "$c" "$HEAD_SHA" 2> /dev/null && git rev-parse "$c^{commit}"
     git rev-list --first-parent --max-count="$REFERENCE_DEPTH" "$HEAD_SHA^" 2> /dev/null; } | awk '!seen[$0]++')"
-if [ -n "${BASE_SHA:-}" ] && git cat-file -e "$BASE_SHA^{commit}" 2> /dev/null && ! git merge-base --is-ancestor "$BASE_SHA" "$HEAD_SHA" 2> /dev/null; then
-    # [EN] The base moved on since the branch started: compare from the merge base, but require the base's own run to be green.
-    # [CN] 分支创建后基准又前进了：从合并基点比较，但要求基准自身的运行为成功。
-    MERGE_BASE="$(git merge-base "$BASE_SHA" "$HEAD_SHA" 2> /dev/null || true)"
-else
-    MERGE_BASE=""
-fi
-
-REF=""
-if [ -n "$MERGE_BASE" ] && printf '%s\n' "$GREEN" | grep -qx "$BASE_SHA"; then
-    REF="$MERGE_BASE"; RUN_SHA="$BASE_SHA"
-else
-    for c in $CANDIDATES; do
-        if printf '%s\n' "$GREEN" | grep -qx "$c"; then REF="$c"; RUN_SHA="$c"; break; fi
-    done
-fi
 
 CODE=true
-if [ -z "$REF" ]; then
-    REASON="no commit with a successful $WORKFLOW run among the last $REFERENCE_DEPTH"
-elif [ "$(bash scripts/ci-docs-only.sh "$REF" "$HEAD_SHA")" = "docs_only=true" ]; then
-    CODE=false
-    REASON="documents only since $REF, whose $WORKFLOW run (on $RUN_SHA) succeeded"
-else
-    REASON="code changed since $REF, the nearest commit with a successful $WORKFLOW run"
+REASON="no commit with only documents after it has a successful $WORKFLOW run"
+for c in $CANDIDATES; do
+    docs_only_since "$c" || { REASON="code changed since $c, and no later commit has a successful $WORKFLOW run"; break; }
+    if green "$c"; then
+        CODE=false
+        REASON="documents only since $c, whose $WORKFLOW run succeeded"
+        break
+    fi
+done
+# [EN] The base moved on since the branch started (it is not in the head's history): compare from the merge base, but require the base's own run
+#      to be green. [CN] 分支创建后基准又前进了（不在 head 历史中）：从合并基点比较，但要求基准自身的运行为成功。
+if [ "$CODE" = true ] && [ -n "${BASE_SHA:-}" ] && git cat-file -e "$BASE_SHA^{commit}" 2> /dev/null && ! git merge-base --is-ancestor "$BASE_SHA" "$HEAD_SHA" 2> /dev/null; then
+    MERGE_BASE="$(git merge-base "$BASE_SHA" "$HEAD_SHA" 2> /dev/null || true)"
+    if [ -n "$MERGE_BASE" ] && docs_only_since "$MERGE_BASE" && green "$BASE_SHA"; then
+        CODE=false
+        REASON="documents only since $MERGE_BASE, whose base $WORKFLOW run (on $BASE_SHA) succeeded"
+    fi
 fi
 echo "Run the CI jobs: $CODE ($REASON; head $HEAD_SHA)" >&2
 echo "code=$CODE"
