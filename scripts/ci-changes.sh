@@ -31,14 +31,15 @@ HEAD_SHA="$(git rev-parse "${HEAD_SHA:-HEAD}^{commit}" 2> /dev/null)" || { echo 
 #      100 successful runs of the whole repository could drop a branch's reference). An API error counts as "no", so CI runs.
 # [CN] 该提交是否有本 workflow 成功完成的运行，逐个提交查询（2026-12-04 修复：此前取全仓库最近 100 次成功运行的列表，分支的参照提交可能被挤出）。
 #      API 出错按"否"处理，即运行 CI。
+FAILED=0
 green() {
     local ids id n
-    ids="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/$WORKFLOW/runs?head_sha=$1&status=success&per_page=5" --jq '.workflow_runs[].id' 2> /dev/null)" || return 1
+    ids="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/$WORKFLOW/runs?head_sha=$1&status=success&per_page=5" --jq '.workflow_runs[].id' 2> /dev/null)" || { FAILED=$((FAILED + 1)); return 1; }
     # [EN] A run whose jobs were all skipped also ends in success but tested nothing: one job besides `changes` must have succeeded.
     # [CN] 任务全部跳过的运行同样以成功结束，但什么都没测：除 `changes` 外必须至少有一个任务成功。
     for id in $ids; do
         [[ "$id" =~ ^[0-9a-f]+$ ]] || continue
-        n="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$id/jobs?per_page=100" --jq '[.jobs[] | select(.conclusion == "success" and (.name | startswith("changes") | not))] | length' 2> /dev/null)" || continue
+        n="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$id/jobs?per_page=100" --jq '[.jobs[] | select(.conclusion == "success" and (.name | startswith("changes") | not))] | length' 2> /dev/null)" || { FAILED=$((FAILED + 1)); continue; }
         [[ "$n" =~ ^[0-9]+$ ]] && [ "$n" -gt 0 ] && return 0
     done
     return 1
@@ -80,5 +81,7 @@ for c in $CANDIDATES; do
         break
     fi
 done
+# [EN] A failed lookup is unknown, not "no green run" (ci-cd rule 11). [CN] 查询失败是"未知"，不是"没有绿色运行"。
+[ "$CODE" = true ] && [ "$FAILED" -gt 0 ] && REASON="$REASON; $FAILED API lookups failed: unknown, CI runs"
 echo "Run the CI jobs: $CODE ($REASON; head $HEAD_SHA)" >&2
 echo "code=$CODE"

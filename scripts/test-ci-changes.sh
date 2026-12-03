@@ -11,6 +11,7 @@ trap 'rm -rf "$T"' EXIT
 mkdir -p "$T/bin" "$T/repo/scripts" "$T/repo/docs" "$T/repo/Sources"
 cat > "$T/bin/gh" <<'EOG'
 #!/bin/bash
+[ -n "${GH_FAIL:-}" ] && exit 1
 case "$2" in
   *head_sha=*) c="${2#*head_sha=}"; c="${c%%&*}"; grep -qx "$c" <<<"${GREEN_SHAS:-}" && echo "$c" ;;
   */jobs*) c="${2#*actions/runs/}"; c="${c%%/*}"; if grep -qx "$c" <<<"${SKIPPED_SHAS:-}"; then echo 0; else echo 1; fi ;;
@@ -54,4 +55,12 @@ git checkout -q -b docs-on-red; echo s >> README.md; SK="$(commit skipped-docs)"
 git checkout -q red; git merge -q --no-ff -m merge-skipped docs-on-red; MSK="$(git rev-parse HEAD)"
 decide "a skip-only run is not a reference (merge of a docs PR onto untested code)" true HEAD_SHA="$MSK" BEFORE="$RED" GREEN_SHAS="$SK
 $TB" SKIPPED_SHAS="$SK"
+# [EN] Each alone: stop at the first green commit, and an identical tree. [CN] 单独覆盖：停在第一个绿色提交；文件树相同。
+git checkout -q -b rv "$TB"; echo x >> Sources/A.swift; X="$(commit x)"; git revert --no-edit "$X" > /dev/null; echo z >> README.md; Z="$(commit docs-after-revert)"
+decide "an older green commit with the same code behind a newer green one with other code" false HEAD_SHA="$Z" GREEN_SHAS="$X
+$TB"
+git commit -q --allow-empty -m empty; E="$(git rev-parse HEAD)"
+decide "the same files as a green commit (empty commit)" false HEAD_SHA="$E" BEFORE="$Z" GREEN_SHAS="$Z"
+reason="$(env PATH="$T/bin:$PATH" GITHUB_REPOSITORY=x/y GITHUB_EVENT_NAME=push GH_FAIL=1 HEAD_SHA="$D1" bash scripts/ci-changes.sh ios.yml 2>&1)"
+case "$reason" in *"lookups failed: unknown"*code=true*) echo "ok   a failed lookup is reported as unknown and runs CI" ;; *) echo "FAIL failed lookup: $reason"; fail=1 ;; esac
 exit "$fail"

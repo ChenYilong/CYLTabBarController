@@ -43,6 +43,7 @@
 | [Task log: reply to issue 826 with a comparison after the acceptance criteria are met (2026-12-03)](#task-log-reply-to-issue-826-with-a-comparison-after-the-acceptance-criteria-are-met-2026-12-03) | [Task log: reply to issue 826 with a comparison after the acceptance criteria are met (2026-12-03)](#task-log-reply-to-issue-826-with-a-comparison-after-the-acceptance-criteria-are-met-2026-12-03) |
 | [Task log: CYLAnimatedItemSwift imports CYLUtilsKit without declaring it; fix and new mirror tag (2026-12-03)](#task-log-cylanimateditemswift-imports-cylutilskit-without-declaring-it-fix-and-new-mirror-tag-2026-12-03) | [Task log: CYLAnimatedItemSwift imports CYLUtilsKit without declaring it; fix and new mirror tag (2026-12-03)](#task-log-cylanimateditemswift-imports-cylutilskit-without-declaring-it-fix-and-new-mirror-tag-2026-12-03) |
 | [Task log: finish the SwiftPM slimming plan of the advisor (2026-12-04)](#task-log-finish-the-swiftpm-slimming-plan-of-the-advisor-2026-12-04) | [Task log: finish the SwiftPM slimming plan of the advisor (2026-12-04)](#task-log-finish-the-swiftpm-slimming-plan-of-the-advisor-2026-12-04) |
+| [Task log: the "documents-only push skips CI" decision (2026-12-04)](#task-log-the-documents-only-push-skips-ci-decision-2026-12-04) | [Task log: the "documents-only push skips CI" decision (2026-12-04)](#task-log-the-documents-only-push-skips-ci-decision-2026-12-04) |
 
 <!-- navigation:end -->
 
@@ -597,3 +598,36 @@ Status: **TODO** (started 2026-12-04; 72 of 100 at the start).
 Owner prompt (verbatim): "按照advisor建议以及遵循该计划，sonnet继续完成spm瘦身计划". Translation: "Follow the advisor's advice and plan, and let Sonnet carry on completing the SwiftPM slimming plan."
 
 Plan (advisor, second review of 2026-12-04, replacing its first step 4; the owner can overrule): (1) this log; (2) row 5b: `scripts/ci-spm-products.sh` gets the Lottie+Rive pair and the size assertion of row 3a if it lacks them, the sentence "5b stays open because GIF, PAG and SVGA have no trait cell" is corrected (the traits that exist are the cells); (3) rows 2b and 1c: extend `scripts/ci-spm-runtime.sh` on the own simulator `5084F21B` (static image on every tab with keys for all five engines; the view class of each enabled engine, Lottie, Rive and GIF, in the hierarchy; PAG and SVGA blocked on the owner's binary-target decision), one test batch, clean derived data first; (4) row 1d: the `CYLAnimatedItem` product links the Lottie, Rive and GIF animators like CocoaPods `CYLAnimatedItem/<Engine>`, then `scripts/spm-undeclared-imports-audit.py`; (5) the GIF trait last and optional (+2, default on, the 2c expectations in the same commit). One code push, a one-hour CI watch (rule 9 of `docs/instructions/ci-cd.md`), a re-score, and the log of issue 826 updated. The reply to issue 826 stays held while owner-only rows (3c, 3a with the cache, PAG and SVGA) fail.
+
+## Task log: the "documents-only push skips CI" decision (2026-12-04)
+
+Status: **TODO** — fixed and tested locally; no documents push has proved it on GitHub yet.
+
+Context: the owner saw documents-only changes run the full CI (first request: "the CI yaml still has the defect, the earlier fix did not take
+effect"; then the example CYLDeallocBlockExecutor pull request 54); a CYLSearchViewController session reported four defects.
+
+Prompt (verbatim):
+
+> 请排查本仓库的 CI“纯文档推送跳过”判定逻辑。来源：CYLSearchViewController 发现的缺陷，表现为只改文档，却跑了全量 CI（含 macOS 任务）。
+> 【范围】只处理你自己负责的仓库。找出所有判断“本次是否需要跑 CI”的脚本和 workflow（常见：scripts/ci-changes.sh、scripts/ci-docs-only.sh，以及 workflow 里的 changes 任务），所有调用方都要查。如果仓库没有这类判定，直接回复“没有”。
+> 【背景】这类判定一般是：找一个历史上 CI 成功的提交作参照，参照到 HEAD 之间只有文档变化就跳过。
+> 【逐项检查 4 个缺陷】1. 只沿第一父提交找参照（git rev-list --first-parent）。后果：合并提交自己的运行没通过时，看不到 PR 头上那次绿色运行（在第二父提交上），只能和更早的提交比，差异里带代码，于是全量跑。2. 遇到第一个绿色提交就停止（break），即使它和 HEAD 有代码差异，而更早的绿色提交代码和 HEAD 相同。3. HEAD 和某个绿色提交的文件完全相同（空 diff）时，被判成“有代码改动”。常见于合并提交的文件树和绿色 PR 头一样。4. 发布类 workflow 里只在源仓库执行 git config user.name/email，但后续在临时目录的新 clone 里 commit 或 tag（只有做镜像发布的仓库需要查这项）。后果：runner 上报“no email was given”。
+> 【先复现，再修改】改代码之前，先为下面场景写测试用例，对现有脚本跑一遍，记录哪些失败：a. 合并提交与绿色 PR 头文件相同 → 期望跳过 b. 合并提交自身没有绿色运行，第二父提交是绿色，再叠一个纯文档提交 → 期望跳过 c. 合并后的基线分支多了代码 → 期望运行 CI。再用真实历史重放：找一次“只改文档却全量跑”的运行，读它 changes 任务日志里写的参照提交，本地用相同输入复现。
+> 【修复要求】遍历所有父提交（保留深度上限，如 50）。按顺序尝试每个绿色提交，接受第一个“只差文档或完全相同”的。空 diff 的判断写在判定脚本里，不要改文档检测脚本原有的语义。保持安全底线：从没被任何绿色运行测过的代码，不能因为一个文档提交而跳过。
+> 【参考实现】ChenYilong/CYLSearchViewController PR #24：提交 4c781d8a：scripts/ci-changes.sh、scripts/test-ci-docs-only.sh（修缺陷 1–3 和测试用例）；提交 d3c4f7db：.github/workflows/release.yml（修缺陷 4）。本地 25 个用例通过；线上验证还没完成，请不要当成已在真实运行中证实。
+> 【已知限制】PR 跑绿之后，基线分支又进了代码，再给该 PR 推纯文档会跳过；合并后基线分支的运行会补测。请在你的文档里写明。
+> 【约束】按本仓库自己的规则提交、记任务日志。合并、打 tag、发布、改密钥，需要仓库所有者本人确认。“找不到任何绿色运行时，纯文档 PR 是否跳过”按本仓库现有规则，不要擅自改。
+> 【回复格式】逐项写 1–4：有 / 没有 / 不适用；复现证据；修复提交号；还没验证的部分。
+
+English: Check this repository's "documents-only push skips CI" decision, every caller. Check four defects: (1) only first parents are walked;
+(2) the walk stops at the first green commit; (3) a tree identical to a green commit counts as code; (4) a release workflow sets the git
+identity only in the source repository but commits or tags in a temporary clone. Write failing cases first (a merge identical to a green pull
+request head; documents on a merge without a green run whose second parent is green; a base that gained code), and replay a real run. Walk
+all parents (depth limit), accept the first green commit with only documents or no difference, keep the document detector unchanged, and never
+skip code that no green run tested. Write down the known limit. Merging, tagging, releasing and secrets need the owner; keep the existing rule
+for a documents-only pull request without any green run. Reply per defect with evidence, commit and what is unverified.
+
+Done so far: `ddb1618c` (history before the base), `267a327f` (documents-only pull request skips), `d9c2c60a` (all parents, identical tree;
+defects 1 to 3), `bca258e7` (a skip-only run is no reference), and the commit of this log (failed lookups reported as unknown; cases for
+defects 2 and 3 alone, both failing on `267a327f`). Defect 4: not present (release dry run with no git identity succeeds). Replay of run
+47028257161 with the green set of that moment: old and new script both run the CI, because the commit under it had no successful run.
