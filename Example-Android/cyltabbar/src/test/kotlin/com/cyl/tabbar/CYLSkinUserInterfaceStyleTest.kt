@@ -93,17 +93,27 @@ class CYLSkinUserInterfaceStyleTest {
         }
     }
 
-    /** [EN] Liquid Glass has its own default tints for each mode (the classic bar's are the same in both). [CN] 液态玻璃在两种模式下有各自的默认着色（经典样式两种模式相同）。 */
+    /**
+     * [EN] On Liquid Glass (the LiquidGlass style) a skin's interface style has no effect and the system's decides, as on iOS
+     *      (`applyThemeInterfaceStyle`); FlatDesign keeps honouring it.
+     * [CN] 液态玻璃（非扁平样式）上皮肤的界面样式不生效，由系统决定，与 iOS（`applyThemeInterfaceStyle`）一致；经典样式与扁平样式仍然使用它。
+     */
     @Test
-    fun theDefaultTintsOfLiquidGlassFollowTheSkin() = withBar { controller, manager ->
+    fun liquidGlassIgnoresTheSkinStyleAndFlatDesignKeepsIt() = withBar { controller, manager ->
+        fun tints() = listOf(true, false).map { controller.tabBar.tabBarButtonArray[if (it) 0 else 1].titleColor(it, controller.tabBar) }
         controller.tabBarStyleType = CYLEnums.CYLTabBarStyleType.LiquidGlass
         idle()
-        fun tints() = listOf(true, false).map { controller.tabBar.tabBarButtonArray[if (it) 0 else 1].titleColor(it, controller.tabBar) }
         val light = tints()
         manager.currentThemeIdentifier = "night"
         idle()
-        assertNotEquals("selected", light[0], tints()[0])
-        assertNotEquals("unselected", light[1], tints()[1])
+        assertBar(controller, false, "dark skin on glass in a light system")
+        assertEquals("tints follow the system, not the skin", light, tints())
+        controller.tabBarStyleType = CYLEnums.CYLTabBarStyleType.FlatDesign
+        idle()
+        assertBar(controller, true, "the same skin on FlatDesign")
+        controller.tabBarStyleType = CYLEnums.CYLTabBarStyleType.LiquidGlass
+        idle()
+        assertBar(controller, false, "back to glass")
         manager.currentThemeIdentifier = "plain"
         idle()
         assertEquals(light, tints())

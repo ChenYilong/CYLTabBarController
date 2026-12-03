@@ -713,7 +713,10 @@ function cylReadConfiguration(configuration, environment) {
   const themes = cylThemes(source.CYLTabBarControllerThemes);
   const followsDark = cylIsDark(source, env.systemTheme);
   const themeIdentifier = cylActiveThemeIdentifier(source, themes, followsDark, env.themeIdentifier);
-  const skinStyle = cylSkinUserInterfaceStyle(source, themes, themeIdentifier);
+  const glassValue = source.CYLTabBarControllerStyleType;
+  const onGlass = (typeof glassValue === 'number' ? CYL_STYLE_TYPES[glassValue] : glassValue) === 'liquidGlass';
+  // [EN] Like iOS, a skin's style has no effect on Liquid Glass: the system decides. [CN] 与 iOS 相同，皮肤的样式对液态玻璃不生效，由系统决定。
+  const skinStyle = onGlass ? '' : cylSkinUserInterfaceStyle(source, themes, themeIdentifier);
   const isDark = skinStyle ? skinStyle === 'dark' : followsDark;
   const theme = themes[themeIdentifier] || {};
   const themedEnvironment = {

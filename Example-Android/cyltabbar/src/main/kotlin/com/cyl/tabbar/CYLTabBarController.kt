@@ -308,6 +308,7 @@ open class CYLTabBarController(val activity: FragmentActivity) {
         set(value) {
             field = value
             tabBar.styleRenderer = CYLTabBarStyleRenderer.forStyle(value)
+            cylSyncThemeInterfaceStyle()
             ViewCompat.requestApplyInsets(view)
             view.requestLayout()
         }
@@ -1765,6 +1766,25 @@ open class CYLTabBarController(val activity: FragmentActivity) {
     private var originalAttributes: List<Map<String, Any?>>? = null
     /** [EN] Undoes what the current skin wrote to the bar. [CN] 撤销当前皮肤写入 TabBar 的值。 */
     private val themeRestores = ArrayList<() -> Unit>()
+    /**
+     * [EN] The interface style the applied skin asks for (`CYLTabBarUserInterfaceStyle`). Like iOS (`applyThemeInterfaceStyle`: on Liquid Glass
+     *      outside FlatDesign a skin's style has no effect and the system's decides), it is not used while `tabBarStyleType` is LiquidGlass; the classic bar and FlatDesign use it.
+     * [CN] 当前皮肤要求的界面样式（`CYLTabBarUserInterfaceStyle`）。与 iOS（`applyThemeInterfaceStyle`：非扁平样式的液态玻璃上皮肤的样式不生效，
+     *      由系统决定）相同，`tabBarStyleType` 为液态玻璃时不使用；经典样式与扁平样式使用它。
+     */
+    private var themeRequestedStyle = android.content.res.Configuration.UI_MODE_NIGHT_UNDEFINED
+
+    private fun cylEffectiveThemeStyle(): Int =
+        if (tabBarStyleType != CYLEnums.CYLTabBarStyleType.LiquidGlass) themeRequestedStyle else android.content.res.Configuration.UI_MODE_NIGHT_UNDEFINED
+
+    /** [EN] Applies the skin's style again after the bar style changed. [CN] 样式类型改变后重新应用皮肤的界面样式。 */
+    private fun cylSyncThemeInterfaceStyle() {
+        val style = cylEffectiveThemeStyle()
+        if (style == tabBar.cyl_userInterfaceStyle) return
+        tabBar.cyl_setUserInterfaceStyle(style)
+        if (viewControllers.isNotEmpty()) setViewControllers(viewControllers, tabBarItemsAttributes)
+        tabBar.cyl_refreshForStyle()
+    }
 
     /** [EN] Writes a skin's value and remembers the replaced one; the restore leaves a value the app changed since. [CN] 写入皮肤的值并记住被替换的值；若 App 之后改过该值，恢复时保持不变。 */
     private fun <T> setByTheme(value: T, get: () -> T, set: (T) -> Unit) {
@@ -1800,7 +1820,8 @@ open class CYLTabBarController(val activity: FragmentActivity) {
         themeRestores.clear()
         // [EN] The skin's interface style styles the bar and its views only, never what follows the system (`identifierForTrait`). It is set before the items are made, which pick their dark images with it.
         // [CN] 皮肤的界面样式只作用于 TabBar 及其视图，从不影响跟随系统的部分（`identifierForTrait`）。在创建 item 之前设置，item 据此选择深色图片。
-        val style = tabBarTheme?.cyl_userInterfaceStyleForTabBarController(this) ?: android.content.res.Configuration.UI_MODE_NIGHT_UNDEFINED
+        themeRequestedStyle = tabBarTheme?.cyl_userInterfaceStyleForTabBarController(this) ?: android.content.res.Configuration.UI_MODE_NIGHT_UNDEFINED
+        val style = cylEffectiveThemeStyle()
         val styleChanged = style != tabBar.cyl_userInterfaceStyle
         if (styleChanged) tabBar.cyl_setUserInterfaceStyle(style)
         if (tabBarTheme == null) {

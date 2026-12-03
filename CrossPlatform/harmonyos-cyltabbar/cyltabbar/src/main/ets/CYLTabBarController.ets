@@ -1606,8 +1606,14 @@ export struct CYLTabBarController {
   }
 
   /** [EN] The animation file of a tab (Lottie, Rive or SVGA), or undefined. [CN] Tab 的动画文件（Lottie、Rive 或 SVGA），没有时为 undefined。 */
+  private cylSkinStyle(): string {
+    return this.tabBarStyleType === CYLTabBarStyleType.LiquidGlass ? '' : this.userInterfaceStyle;
+  }
+
   private cylIsDarkBar(): boolean {
-    return this.userInterfaceStyle === 'dark' || (this.userInterfaceStyle !== 'light' && this.colorMode === 'dark');
+    // [EN] Like iOS, a skin's style has no effect on Liquid Glass: the app's color mode decides. [CN] 与 iOS 相同，皮肤的样式对液态玻璃不生效，由 App 颜色模式决定。
+    const style = this.cylSkinStyle();
+    return style === 'dark' || (style !== 'light' && this.colorMode === 'dark');
   }
 
   private cylCoverImage(index: number): ResourceStr | undefined {
@@ -1906,7 +1912,7 @@ export struct CYLTabBarController {
             // [EN] A Lottie or SVGA tab: the component's own engine view (no animationBuilder), with the same playback.
             // [CN] Lottie 或 SVGA Tab：组件自身的引擎视图（不传 animationBuilder），播放设置相同。
             CYLAnimatedItemView({
-              userInterfaceStyle: this.userInterfaceStyle,
+              userInterfaceStyle: this.cylSkinStyle(),
               isBare: true,
               // [EN] The tab bar colors its own icons. [CN] TabBar 自行为图标着色。
               tintsStaticImageAutomatically: false,
@@ -1925,7 +1931,7 @@ export struct CYLTabBarController {
             })
           } else {
           CYLAnimatedItemView({
-            userInterfaceStyle: this.userInterfaceStyle,
+            userInterfaceStyle: this.cylSkinStyle(),
             isBare: true,
             // [EN] The tab bar colors its own icons. [CN] TabBar 自行为图标着色。
             tintsStaticImageAutomatically: false,

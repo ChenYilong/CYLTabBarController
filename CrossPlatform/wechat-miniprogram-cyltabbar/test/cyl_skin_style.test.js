@@ -71,3 +71,12 @@ test('the example\'s Dark skin is dark in a light system; its other skins are no
   const light = (name) => cylReadConfiguration(cylSkinnedConfiguration(configuration({}), cylSkinNamed(name), (s) => s), { systemTheme: 'light' }).isDark
   assert.deepEqual([light('Dark'), light('Ocean'), light('Summer')], [true, false, false])
 })
+
+test('on Liquid Glass the skin style has no effect and the system decides; FlatDesign and the classic bar keep it', () => {
+  const style = (type, theme) => cylReadConfiguration({ ...configuration({}), CYLTabBarControllerStyleType: type },
+    { systemTheme: theme, themeIdentifier: 'night' }).isDark
+  assert.equal(style('liquidGlass', 'light'), false, 'dark skin on glass, light system')
+  assert.equal(style(3, 'light'), false, 'the numeric style type')
+  assert.equal(style('flatDesign', 'light'), true, 'FlatDesign keeps the skin')
+  assert.equal(style('default', 'light'), true, 'the classic bar keeps the skin')
+})
