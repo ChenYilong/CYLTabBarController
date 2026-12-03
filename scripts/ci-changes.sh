@@ -51,6 +51,18 @@ CANDIDATES="$( { c="${BEFORE:-}"
 
 CODE=true
 REASON="no commit with only documents after it has a successful $WORKFLOW run"
+# [EN] First (2026-12-04, owner, CYLDeallocBlockExecutor PR 54): a pull request that changes only documents since its merge base needs no CI,
+#      whatever state its base is in; a red or queued base has checks of its own. Otherwise the walk below decides; it needs a green reference.
+# [CN] 首先（2026-12-04，owner，CYLDeallocBlockExecutor PR 54）：自合并基点以来只改文档的 PR 不需要 CI，与基准状态无关；红色或排队中的基准有它
+#      自己的检查。否则由下面的回溯决定，回溯要求参照提交为绿色。
+if [ -n "${BASE_SHA:-}" ]; then
+    MERGE_BASE="$(git merge-base "$BASE_SHA" "$HEAD_SHA" 2> /dev/null || true)"
+    if [ -n "$MERGE_BASE" ] && docs_only_since "$MERGE_BASE"; then
+        CODE=false
+        REASON="the pull request changes only documents since its merge base $MERGE_BASE"
+        CANDIDATES=""
+    fi
+fi
 for c in $CANDIDATES; do
     docs_only_since "$c" || { REASON="code changed since $c, and no later commit has a successful $WORKFLOW run"; break; }
     if green "$c"; then
@@ -59,14 +71,5 @@ for c in $CANDIDATES; do
         break
     fi
 done
-# [EN] The base moved on since the branch started (it is not in the head's history): compare from the merge base, but require the base's own run
-#      to be green. [CN] 分支创建后基准又前进了（不在 head 历史中）：从合并基点比较，但要求基准自身的运行为成功。
-if [ "$CODE" = true ] && [ -n "${BASE_SHA:-}" ] && git cat-file -e "$BASE_SHA^{commit}" 2> /dev/null && ! git merge-base --is-ancestor "$BASE_SHA" "$HEAD_SHA" 2> /dev/null; then
-    MERGE_BASE="$(git merge-base "$BASE_SHA" "$HEAD_SHA" 2> /dev/null || true)"
-    if [ -n "$MERGE_BASE" ] && docs_only_since "$MERGE_BASE" && green "$BASE_SHA"; then
-        CODE=false
-        REASON="documents only since $MERGE_BASE, whose base $WORKFLOW run (on $BASE_SHA) succeeded"
-    fi
-fi
 echo "Run the CI jobs: $CODE ($REASON; head $HEAD_SHA)" >&2
 echo "code=$CODE"
