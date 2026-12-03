@@ -11,8 +11,11 @@ trap 'rm -rf "$T"' EXIT
 mkdir -p "$T/bin" "$T/repo/scripts" "$T/repo/docs" "$T/repo/Sources"
 cat > "$T/bin/gh" <<'EOG'
 #!/bin/bash
-c="${2#*head_sha=}"; c="${c%%&*}"
-if grep -qx "$c" <<<"${GREEN_SHAS:-}"; then echo 1; else echo 0; fi
+case "$2" in
+  *head_sha=*) c="${2#*head_sha=}"; c="${c%%&*}"; grep -qx "$c" <<<"${GREEN_SHAS:-}" && echo "$c" ;;
+  */jobs*) c="${2#*actions/runs/}"; c="${c%%/*}"; if grep -qx "$c" <<<"${SKIPPED_SHAS:-}"; then echo 0; else echo 1; fi ;;
+esac
+exit 0
 EOG
 chmod +x "$T/bin/gh"
 cp "$SRC/ci-changes.sh" "$SRC/ci-docs-only.sh" "$T/repo/scripts/"
@@ -44,4 +47,11 @@ $TB"
 git checkout -q -b base4 "$TB"; echo q > Sources/B.swift; commit base-code > /dev/null; git merge -q --no-ff -m merge-code pr2; MCODE="$(git rev-parse HEAD)"
 decide "a merge that adds base code to the green pull request head" true HEAD_SHA="$MCODE" GREEN_SHAS="$PRH
 $TB"
+# [EN] A documents-only pull request on untested code skips every job and its run still ends in success. That run tested nothing, so it must
+#      not serve as a reference after the merge. [CN] 全部任务跳过的运行也以成功结束，但什么都没测，不能当参照。
+git checkout -q -b red "$TB"; echo red >> Sources/A.swift; RED="$(commit untested-code)"
+git checkout -q -b docs-on-red; echo s >> README.md; SK="$(commit skipped-docs)"
+git checkout -q red; git merge -q --no-ff -m merge-skipped docs-on-red; MSK="$(git rev-parse HEAD)"
+decide "a skip-only run is not a reference (merge of a docs PR onto untested code)" true HEAD_SHA="$MSK" BEFORE="$RED" GREEN_SHAS="$SK
+$TB" SKIPPED_SHAS="$SK"
 exit "$fail"

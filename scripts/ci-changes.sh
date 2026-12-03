@@ -32,9 +32,16 @@ HEAD_SHA="$(git rev-parse "${HEAD_SHA:-HEAD}^{commit}" 2> /dev/null)" || { echo 
 # [CN] 该提交是否有本 workflow 成功完成的运行，逐个提交查询（2026-12-04 修复：此前取全仓库最近 100 次成功运行的列表，分支的参照提交可能被挤出）。
 #      API 出错按"否"处理，即运行 CI。
 green() {
-    local n
-    n="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/$WORKFLOW/runs?head_sha=$1&status=success&per_page=1" --jq '.total_count' 2> /dev/null)" || return 1
-    [[ "$n" =~ ^[0-9]+$ ]] && [ "$n" -gt 0 ]
+    local ids id n
+    ids="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/$WORKFLOW/runs?head_sha=$1&status=success&per_page=5" --jq '.workflow_runs[].id' 2> /dev/null)" || return 1
+    # [EN] A run whose jobs were all skipped also ends in success but tested nothing: one job besides `changes` must have succeeded.
+    # [CN] 任务全部跳过的运行同样以成功结束，但什么都没测：除 `changes` 外必须至少有一个任务成功。
+    for id in $ids; do
+        [[ "$id" =~ ^[0-9a-f]+$ ]] || continue
+        n="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$id/jobs?per_page=100" --jq '[.jobs[] | select(.conclusion == "success" and (.name | startswith("changes") | not))] | length' 2> /dev/null)" || continue
+        [[ "$n" =~ ^[0-9]+$ ]] && [ "$n" -gt 0 ] && return 0
+    done
+    return 1
 }
 docs_only_since() { [ "$(bash scripts/ci-docs-only.sh "$1" "$HEAD_SHA")" = "docs_only=true" ]; }
 # [EN] The head differs from this commit in documents only, or not at all (the same files as a commit whose run passed).
