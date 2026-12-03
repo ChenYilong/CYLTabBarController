@@ -573,6 +573,8 @@ Follow-up (2026-12-03): Carthage users are not affected by the missing GitHub Re
 
 Status: **TODO** (held by the gate below).
 
+Update 2026-12-03 (Mac session): pull request 824 head `9007ab07` is green (iOS run 47028257161 `success` 07:03 UTC, the other 7 workflows `success`); repin notices (SwiftPM only, mirror tag `1.100.2`; CocoaPods `:tag` stays `1.100.0`) sent to the CollectionViewClassifyMenu, CYLTableViewPlaceHolder and CYLSearchViewController sessions. Half the gate is met; the acceptance score is still 71 of 100, so the reply stays **held**. The draft now names `1.100.2` (7 s, 11.7 MB). Decision by the advisor from this log and `docs/Swift-Package-Slimming.md`; the owner can overrule with "post at the current state".
+
 Owner prompt (verbatim): "达到验收标准后回复issue 给出对比，邀请重试https://github.com/ChenYilong/CYLTabBarController/issues/826". Translation: "After the acceptance criteria are met, reply to the issue with a comparison and invite a retry: issue 826."
 
 Gate (advisor, sources: the rubric in `docs/Swift-Package-Slimming.md`, rule 8 of `docs/instructions/ci-cd.md`): every acceptance command passes and the final head of pull request 824 is green. Score 71 of 100 on 2026-12-03; the draft reply (Chinese) and the measured comparison are in `docs/Swift-Package-Slimming.md`, section "Reply to issue 826: held". The owner can overrule with "post at the current state".

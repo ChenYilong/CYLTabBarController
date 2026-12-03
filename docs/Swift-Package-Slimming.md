@@ -524,12 +524,12 @@ Owner prompt (translated from Chinese): "After the acceptance criteria are met, 
 > |:--|--:|
 > | 处理前（`git clone --mirror`） | 703 MB |
 > | 主仓库现在 | 291 MB |
-> | SwiftPM 镜像 `CYLTabBarController-Swift`，`from: "1.100.1"`，`traits: []` | 11.7 MB（24 秒） |
+> | SwiftPM 镜像 `CYLTabBarController-Swift`，`from: "1.100.2"`，`traits: []` | 11.7 MB（7 秒） |
 > | CocoaPods 按 git tag `1.100.0`，不含动画引擎 | 12.3 MB（76 秒） |
 > | Xcode 工程，默认 traits（含 Lottie） | 依赖仓库 93 MB + 二进制 208 MB |
 >
-> SwiftPM：`.package(url: "https://github.com/ChenYilong/CYLTabBarController-Swift.git", from: "1.100.1", traits: [])`。CocoaPods（Trunk 已只读）：`pod 'CYLTabBarController', :git => 'https://github.com/ChenYilong/CYLTabBarController.git', :tag => '1.100.0'`。
-> Xcode 工程不能在包引用里设置 traits，用本地 wrapper 包（`traits: []`）关闭引擎，做法见 `docs/Swift-Package-Slimming.md`。注意 `1.100.1` 是镜像上的标签，对应尚未合并的 PR 824；请试用后告诉我你那边的下载量。
+> SwiftPM：`.package(url: "https://github.com/ChenYilong/CYLTabBarController-Swift.git", from: "1.100.2", traits: [])`。CocoaPods（Trunk 已只读）：`pod 'CYLTabBarController', :git => 'https://github.com/ChenYilong/CYLTabBarController.git', :tag => '1.100.0'`。
+> Xcode 工程不能在包引用里设置 traits，用本地 wrapper 包（`traits: []`）关闭引擎，做法见 `docs/Swift-Package-Slimming.md`。注意 `1.100.2` 是镜像上的标签，对应尚未合并的 PR 824；请试用后告诉我你那边的下载量。
 
 Update 2026-12-03: the owner reports that CYLSearchViewController PR 20 ("Podfiles name the dependencies by release tag, not commit") is merged, after PR 19 (the four-mirror manifest, release 0.1.0). Its Podfiles now name tags, so the last commit pin of that project is gone. Peer result, not re-run here and not scored: its own documents hold its cold numbers.
 
