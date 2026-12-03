@@ -453,6 +453,33 @@ fun View.cylClearBadge() {
 }
 
 /**
+ * [EN] Moves this view's badge to [target], which takes over its value, style, appearance values and pause state; this view loses it. Used when a view is
+ *      rebuilt (a skin makes new tab buttons): the badge must survive, so the old badge is taken out without a `didClear` and the new one is shown
+ *      without an animation. Nothing happens when this view has no badge or [target] is this view.
+ * [CN] 把本视图的角标移到 [target]：值、样式、外观值与暂停状态都由 [target] 接手，本视图不再有角标。视图被重建时使用（换肤会创建新的 Tab 按钮）：
+ *      角标必须保留，所以旧角标不发出 `didClear` 就被取走，新角标不播放动画地显示。本视图没有角标或 [target] 就是本视图时什么也不做。
+ */
+fun View.cylMoveBadgeTo(target: View) {
+    if (target === this) return
+    val old = cylBadgeState
+    val value = old.value ?: return
+    val new = target.cylBadgeState
+    new.explicitMaximumBadgeNumber = old.explicitMaximumBadgeNumber; new.explicitCenterOffset = old.explicitCenterOffset
+    new.explicitMargin = old.explicitMargin; new.explicitRadius = old.explicitRadius; new.explicitCornerRadius = old.explicitCornerRadius
+    new.explicitFont = old.explicitFont; new.explicitBackgroundColor = old.explicitBackgroundColor; new.explicitTextColor = old.explicitTextColor
+    new.explicitBorderColor = old.explicitBorderColor; new.explicitBorderWidth = old.explicitBorderWidth
+    new.minimumSize = old.minimumSize; new.contentInsets = old.contentInsets; new.textAttributes = old.textAttributes
+    new.accessibilityDescription = old.accessibilityDescription; new.style = old.style
+    new.respectsReduceMotion = old.respectsReduceMotion; new.hostReplacedByIconView = old.hostReplacedByIconView
+    new.keepShowingPlusButtonLabel = old.keepShowingPlusButtonLabel; new.delayIfNeededForSeconds = old.delayIfNeededForSeconds
+    val paused = old.paused
+    old.badge?.let { badge -> badge.stopAnimation(); cylDetachBadge(badge) }
+    old.badge = null; old.value = null; old.paused = false
+    target.cylShowBadgeValue(value, CYLEnums.CYLBadgeAnimationType.None)
+    if (paused) target.cylPauseBadge()
+}
+
+/**
  * [EN] `-cylResumeBadge`: shows a paused badge again. [CN] 重新显示暂停的角标。
  */
 fun View.cylResumeBadge() {

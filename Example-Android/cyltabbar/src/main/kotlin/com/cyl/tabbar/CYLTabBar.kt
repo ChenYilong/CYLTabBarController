@@ -893,6 +893,8 @@ class CYLTabBar(context: Context) : ViewGroup(context) {
         val controller = tabBarController ?: return
         // [EN] A cover belongs to its tab, not to one button view: it moves to the rebuilt button, as iOS puts it back. [CN] 封面属于 Tab 而非某个按钮视图：随重建移到新按钮上，与 iOS 放回封面一致。
         val covers = buttons.map { button -> button.cyl_coverView.also { button.cyl_coverView = null } }
+        val oldButtons = buttons.toList()
+        val oldPlus = plusButton
         for (button in buttons) removeView(button)
         buttons.clear()
         plusButton?.let { removeView(it) }
@@ -919,6 +921,33 @@ class CYLTabBar(context: Context) : ViewGroup(context) {
         cyl_moreButton = null
         cyl_updateMoreButton()
         covers.forEachIndexed { index, cover -> if (cover != null) buttons.getOrNull(index)?.cyl_coverView = cover }
+        cyl_carryBadgesOver(oldButtons, oldPlus)
+    }
+
+    /**
+     * [EN] A rebuilt tab keeps its badge (a skin, an update of one tab and a reload make new buttons): the badge moves to the new button of the same tab, found by
+     *      its `CYLTabBarItemIdentifier`, else by its index while the tabs are as many as before. The plus button, if it is a new view, takes its badge over too.
+     *      iOS updates the items in place, so a badge never goes anywhere (#601).
+     * [CN] 重建的 Tab 保留其角标（换肤、更新单个 Tab 与重新加载都会创建新的按钮）：角标移到同一 Tab 的新按钮上，先按 `CYLTabBarItemIdentifier` 查找，否则在
+     *      Tab 数量与之前相同时按下标。PlusButton 若是新视图也接手其角标。iOS 原地更新 item，角标不会丢失（#601）。
+     */
+    private fun cyl_carryBadgesOver(oldButtons: List<CYLTabBarItemButton>, oldPlus: View?) {
+        val byIdentifier = oldButtons.filter { it.item.cyl_tabBarItemIdentifier != null }.associateBy { it.item.cyl_tabBarItemIdentifier }
+        buttons.forEachIndexed { index, button ->
+            val identifier = button.item.cyl_tabBarItemIdentifier
+            val old = (if (identifier != null) byIdentifier[identifier] else null) ?: oldButtons.takeIf { it.size == buttons.size }?.getOrNull(index) ?: return@forEachIndexed
+            if (old === button) return@forEachIndexed
+            val value = old.badgeValue
+            if (value != null) {
+                button.badgeAttributes = old.badgeAttributes
+                button.badgeValue = value
+            } else {
+                old.cylMoveBadgeTo(button)
+                if (old.isShowingBadge) old.badgeAnchorView.cylMoveBadgeTo(button.badgeAnchorView)
+            }
+        }
+        val plus = plusButton
+        if (oldPlus != null && plus != null && plus !== oldPlus) oldPlus.cylMoveBadgeTo(plus)
     }
 
     /**
