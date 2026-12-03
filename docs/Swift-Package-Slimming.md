@@ -48,6 +48,7 @@ No file was removed, no history was rewritten, and nothing was force-pushed.
 | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Reply to issue 826: held (decision of 2026-12-03, advisor; the owner can overrule)](#reply-to-issue-826-held-decision-of-2026-12-03-advisor-the-owner-can-overrule) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Reply to issue 826: held (decision of 2026-12-03, advisor; the owner can overrule)](#reply-to-issue-826-held-decision-of-2026-12-03-advisor-the-owner-can-overrule) |
 | [`canImport` of an undeclared module: a random build failure of dependents (fixed 2026-12-03)](#canimport-of-an-undeclared-module-a-random-build-failure-of-dependents-fixed-2026-12-03) | [`canImport` of an undeclared module: a random build failure of dependents (fixed 2026-12-03)](#canimport-of-an-undeclared-module-a-random-build-failure-of-dependents-fixed-2026-12-03) |
 | [Plan run on 2026-12-04: row 5b read, macOS 26 evidence for the 1.100.2 fix (72 / 100)](#plan-run-on-2026-12-04-row-5b-read-macos-26-evidence-for-the-11002-fix-72--100) | [Plan run on 2026-12-04: row 5b read, macOS 26 evidence for the 1.100.2 fix (72 / 100)](#plan-run-on-2026-12-04-row-5b-read-macos-26-evidence-for-the-11002-fix-72--100) |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ [Measured, not published: what an Xcode project would download if the manifest had no Lottie package (2026-12-04)](#measured-not-published-what-an-xcode-project-would-download-if-the-manifest-had-no-lottie-package-2026-12-04) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Measured, not published: what an Xcode project would download if the manifest had no Lottie package (2026-12-04)](#measured-not-published-what-an-xcode-project-would-download-if-the-manifest-had-no-lottie-package-2026-12-04) |
 
 <!-- navigation:end -->
 
@@ -579,3 +580,23 @@ Read through the GitHub MCP only (`actions_list`, `actions_get`, `pull_request_r
 - Not shown: a macos-26 explicit-module build of the mirror tag **by URL**, which is where the random `CYLUtilsObjC` error was seen. CYLSearchViewController's repin pull request (head `3bb5af0a`, iOS run 47058423998, macos-26: Unit tests, pod lib lint, Example build and analyze, Example screenshots, all `success`) runs CocoaPods jobs, not the SwiftPM mirror; its SwiftPM cold build (`scripts/ci-spm.sh --core local`) ran on the Mac session, not on macos-26.
 - CYLTableViewPlaceHolder: pull request 45 was merged on 2026-12-02 20:50 UTC with head `2ade3825`, before the repin; the repin `af882055` is in the new pull request 46 (head `bbbedb8a`, base master); its macos-26 jobs were only queued on 2026-12-03.
 - So the check stays open until CollectionViewClassifyMenu runs its macos-26 CI three times on the tag, as it asked, and pull request 46 reports its macos-26 result.
+
+### Measured, not published: what an Xcode project would download if the manifest had no Lottie package (2026-12-04)
+
+For the owner's decision on the Lottie-free source mirror (the only lever for row 3c and for Xcode consumers, see "Measured, and against row 3c" above). Nothing was pushed, no repository or tag was made: two scratch copies of this checkout (`8af35f46`) in `/tmp/xpr/rows/5-lottiefree/`, the control as it is, and a variant whose `Package.swift` lost the `lottie-spm` dependency, its two `.product(name: "Lottie"...)` lines and the default trait (`.default(enabledTraits: [])`). Same app as row 4a (`Example-Swift-SwiftManager`, local package `..`), this Mac, macOS 27, Xcode 27.2, a new `-clonedSourcePackagesDirPath` each, git over HTTP/1.1; the shared SwiftPM cache was not cleared, so the seconds are not cold times.
+
+Command: `xcodebuild -resolvePackageDependencies -project HealthyHome.xcodeproj -clonedSourcePackagesDirPath <new folder>` in `Example-Swift-SwiftManager` of each copy.
+
+```text
+== ctrl (as published): exit=0   8.71 s   Resolved: CYLDeallocBlockExecutor @ 1.4.0, Lottie (lottie-spm @ 4.6.1), CYLTabBarController (local)
+repositories: CYLDeallocBlockExecutor-Swift lottie-spm        du -sk: repositories 93484  checkouts 516  artifacts 207584
+== lf (no Lottie package): exit=0   4.28 s   Resolved: CYLTabBarController (local), CYLDeallocBlockExecutor @ 1.4.0
+repositories: CYLDeallocBlockExecutor-Swift                   du -sk: repositories 124  checkouts 228  artifacts 0
+```
+
+| Xcode project, default settings (resolve only) | Clones and artifacts |
+|:--|--:|
+| Manifest as published (Lottie by default) | 301.6 MB (93.5 repositories + 207.6 artifacts + 0.5 checkouts) |
+| Manifest without the Lottie package | 0.35 MB (0.12 repositories + 0.23 checkouts, artifacts 0) |
+
+Limits: resolve only, the variant was not compiled (the Lottie player target would need its own source mirror folder without the `import Lottie` files), and a real mirror would also have to keep the Rive package out of the manifest the same way. The numbers show the size of the lever, not a finished fix. **Row 3c stays 0**; the decision (a Lottie-free source mirror, or a second product that carries Lottie) is the owner's.
