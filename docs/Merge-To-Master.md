@@ -579,7 +579,7 @@ Gate (advisor, sources: the rubric in `docs/Swift-Package-Slimming.md`, rule 8 o
 
 ## Task log: CYLAnimatedItemSwift imports CYLUtilsKit without declaring it; fix and new mirror tag (2026-12-03)
 
-Status: **TODO**.
+Status: **DONE** on 2026-12-03 (fix `eeb010f9`, mirror tag `1.100.2` on `4bd4fe7`; macos-26 itself not run here, the dependents' CI is the check; details in docs/Swift-Package-Slimming.md).
 
 Owner prompt (relayed from the CollectionViewClassifyMenu session, translated from Chinese): "Fix a bug in the SwiftPM package of CYLTabBarController that makes downstream builds fail at random, and publish a new mirror tag." Symptom (intermittent): the SwiftPM build of CollectionViewClassifyMenu on macos-26 (Xcode 26, explicit module builds) exits 65 with `error: Unable to resolve module dependency: 'CYLUtilsObjC' (in target 'CYLAnimatedItemSwift' from project 'CYLTabBarController')`; mirror 1.100.1 (`d5c62923`): CVCM PR 47 run 46975770890, job 143954240988 failed, the same commit passed on re-run; the old mirror `65c6160c` failed once too (CVCM `82a42dfc`).
 

@@ -550,3 +550,12 @@ Verification (this Mac, macOS 27, Xcode 27.2, `scripts/spm-explicit-modules-chec
 | After the fix | `CYLTabBarController` | 3 of 3 `BUILD SUCCEEDED` (37 to 38 s) |
 
 Limits: macos-26 and Xcode 26 are not available on this Mac; the check proves the fixed tree builds in explicit module mode here, the absence of the error on macos-26 is shown by the audit (no undeclared module is imported any more) and by the dependents' CI. Unit tests after the fix (`scripts/unit-tests.sh`, `CYLTabBarController-Framework`, iPhone 18 Pro simulator): `Executed 467 tests, with 3 tests skipped and 0 failures` (the 3 skips are `XCTSkip` calls that were in the tests before; no test was disabled or skipped for this).
+
+**Mirror tag 1.100.2** -> `4bd4fe7` (annotated tag `b620fc94`, source `eeb010f9` of `feat/harmony-animated-item-engines`, mirror-only like `1.100.1`; `Package.swift` still names `CYLDeallocBlockExecutor-Swift` `from: "1.4.0"`; the main repository has no `1.100.2` tag). Cold check of the published tag by URL (`scripts/spm-explicit-modules-check.sh <product> 3 https://github.com/ChenYilong/CYLTabBarController-Swift.git@1.100.2`, same conditions as above, git over HTTP/1.1):
+
+| Product | Runs |
+|:--|:--|
+| `CYLAnimatedItem` (`traits: []`) | 3 of 3 `BUILD SUCCEEDED` (19 to 21 s) |
+| `CYLTabBarController` (`traits: []`) | 3 of 3 `BUILD SUCCEEDED` (28 to 30 s) |
+
+CollectionViewClassifyMenu moves its `from:` (Package.swift and Example-SPM) to `1.100.2`; its CI on macos-26 is the check on the runner that failed.
