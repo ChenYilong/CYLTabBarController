@@ -7,9 +7,14 @@
 
 import UIKit
 
-#if canImport(CYLUtilsKit)
-import CYLUtilsKit
-#endif
+// [EN] No `import CYLUtilsKit` here, not even under `#if canImport(CYLUtilsKit)`: the SwiftPM target `CYLAnimatedItemSwift` declares no
+//      dependency (the CYLAnimatedItem layer never depends on the tab bar's utils) and this file uses nothing from it. `canImport` is
+//      true only when the build order has built CYLUtilsKit first, and then an explicit module build (Xcode 26, macos-26) failed with
+//      "Unable to resolve module dependency: 'CYLUtilsObjC'" at random. `scripts/spm-explicit-modules-check.sh` and
+//      `docs/Swift-Package-Slimming.md` ("canImport of an undeclared module") keep it that way.
+// [CN] 这里不导入 CYLUtilsKit，`#if canImport(CYLUtilsKit)` 也不行：SwiftPM target `CYLAnimatedItemSwift` 没有声明任何依赖（CYLAnimatedItem
+//      层从不依赖 TabBar 的工具层），本文件也没有用到它的任何符号。`canImport` 只有在构建顺序先构建了 CYLUtilsKit 时才为真，此时显式模块构建
+//      （Xcode 26、macos-26）会随机报错 "Unable to resolve module dependency: 'CYLUtilsObjC'"。
 // [EN] FIX: issue #415 — the playable view protocols of the `CYLTabBarItemAnimation` subspec, translated from Objective-C
 //      (CYLTabBarItemAnimation/CYLTabBarItemAnimationPlayableView.h; docs/Swift-Migration.md). It lives with the engine (subspec
 //      CYLAnimationEngine), not in Core, so the engine builds without Core. Their Objective-C names,

@@ -41,6 +41,7 @@
 | [Task log: no commit or version pins on sub-repositories (2026-12-03)](#task-log-no-commit-or-version-pins-on-sub-repositories-2026-12-03) | [Task log: no commit or version pins on sub-repositories (2026-12-03)](#task-log-no-commit-or-version-pins-on-sub-repositories-2026-12-03) |
 | [Task log: the release script also releases the SwiftPM mirror (2026-12-03)](#task-log-the-release-script-also-releases-the-swiftpm-mirror-2026-12-03) | [Task log: the release script also releases the SwiftPM mirror (2026-12-03)](#task-log-the-release-script-also-releases-the-swiftpm-mirror-2026-12-03) |
 | [Task log: reply to issue 826 with a comparison after the acceptance criteria are met (2026-12-03)](#task-log-reply-to-issue-826-with-a-comparison-after-the-acceptance-criteria-are-met-2026-12-03) | [Task log: reply to issue 826 with a comparison after the acceptance criteria are met (2026-12-03)](#task-log-reply-to-issue-826-with-a-comparison-after-the-acceptance-criteria-are-met-2026-12-03) |
+| [Task log: CYLAnimatedItemSwift imports CYLUtilsKit without declaring it; fix and new mirror tag (2026-12-03)](#task-log-cylanimateditemswift-imports-cylutilskit-without-declaring-it-fix-and-new-mirror-tag-2026-12-03) | [Task log: CYLAnimatedItemSwift imports CYLUtilsKit without declaring it; fix and new mirror tag (2026-12-03)](#task-log-cylanimateditemswift-imports-cylutilskit-without-declaring-it-fix-and-new-mirror-tag-2026-12-03) |
 
 <!-- navigation:end -->
 
@@ -575,3 +576,13 @@ Status: **TODO** (held by the gate below).
 Owner prompt (verbatim): "达到验收标准后回复issue 给出对比，邀请重试https://github.com/ChenYilong/CYLTabBarController/issues/826". Translation: "After the acceptance criteria are met, reply to the issue with a comparison and invite a retry: issue 826."
 
 Gate (advisor, sources: the rubric in `docs/Swift-Package-Slimming.md`, rule 8 of `docs/instructions/ci-cd.md`): every acceptance command passes and the final head of pull request 824 is green. Score 71 of 100 on 2026-12-03; the draft reply (Chinese) and the measured comparison are in `docs/Swift-Package-Slimming.md`, section "Reply to issue 826: held". The owner can overrule with "post at the current state".
+
+## Task log: CYLAnimatedItemSwift imports CYLUtilsKit without declaring it; fix and new mirror tag (2026-12-03)
+
+Status: **TODO**.
+
+Owner prompt (relayed from the CollectionViewClassifyMenu session, translated from Chinese): "Fix a bug in the SwiftPM package of CYLTabBarController that makes downstream builds fail at random, and publish a new mirror tag." Symptom (intermittent): the SwiftPM build of CollectionViewClassifyMenu on macos-26 (Xcode 26, explicit module builds) exits 65 with `error: Unable to resolve module dependency: 'CYLUtilsObjC' (in target 'CYLAnimatedItemSwift' from project 'CYLTabBarController')`; mirror 1.100.1 (`d5c62923`): CVCM PR 47 run 46975770890, job 143954240988 failed, the same commit passed on re-run; the old mirror `65c6160c` failed once too (CVCM `82a42dfc`).
+
+Cause (read in `Package.swift`): the target `CYLAnimatedItemSwift` declares no dependency, but `CYLTabBarController/CYLTabBarItemAnimation/Swift/CYLTabBarItemAnimationPlayableView.swift` lines 10 to 12 had `#if canImport(CYLUtilsKit)` / `import CYLUtilsKit`; the file uses no symbol of it. `canImport` is true only when the build order has built `CYLUtilsKit` (which depends on `CYLUtilsObjC`) already, then the explicit module scan fails on the undeclared module.
+
+Requirements: (1) remove the import (preferred: the CYLAnimatedItem layer does not depend on the tab bar utils) and fix every other import of an undeclared package module; (2) cold builds (new clonedSourcePackagesDirPath, no Package.resolved) of the products `CYLAnimatedItem` (`traits: []`) and `CYLTabBarController`, at least 3 each, all succeed, no test skipped; (3) sync the mirror `CYLTabBarController-Swift` and tag a new version (for example 1.100.2), still `CYLDeallocBlockExecutor-Swift` from "1.4.0"; (4) reply with the changed files, commit SHAs, the mirror tag and commit, every build's result.

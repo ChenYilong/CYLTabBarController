@@ -46,6 +46,7 @@ No file was removed, no history was rewritten, and nothing was force-pushed.
 | [Score on 2026-12-03, after real Xcode projects: 62 / 100 (rows 4a, 4b and 4d scored)](#score-on-2026-12-03-after-real-xcode-projects-62--100-rows-4a-4b-and-4d-scored) | [Score on 2026-12-03, after real Xcode projects: 62 / 100 (rows 4a, 4b and 4d scored)](#score-on-2026-12-03-after-real-xcode-projects-62--100-rows-4a-4b-and-4d-scored) |
 | [Score on 2026-12-03, rows 3a and 3d measured: 71 / 100, and the reply to issue 826 is held](#score-on-2026-12-03-rows-3a-and-3d-measured-71--100-and-the-reply-to-issue-826-is-held) | [Score on 2026-12-03, rows 3a and 3d measured: 71 / 100, and the reply to issue 826 is held](#score-on-2026-12-03-rows-3a-and-3d-measured-71--100-and-the-reply-to-issue-826-is-held) |
 | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Reply to issue 826: held (decision of 2026-12-03, advisor; the owner can overrule)](#reply-to-issue-826-held-decision-of-2026-12-03-advisor-the-owner-can-overrule) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Reply to issue 826: held (decision of 2026-12-03, advisor; the owner can overrule)](#reply-to-issue-826-held-decision-of-2026-12-03-advisor-the-owner-can-overrule) |
+| [`canImport` of an undeclared module: a random build failure of dependents (fixed 2026-12-03)](#canimport-of-an-undeclared-module-a-random-build-failure-of-dependents-fixed-2026-12-03) | [`canImport` of an undeclared module: a random build failure of dependents (fixed 2026-12-03)](#canimport-of-an-undeclared-module-a-random-build-failure-of-dependents-fixed-2026-12-03) |
 
 <!-- navigation:end -->
 
@@ -531,3 +532,21 @@ Owner prompt (translated from Chinese): "After the acceptance criteria are met, 
 > Xcode 工程不能在包引用里设置 traits，用本地 wrapper 包（`traits: []`）关闭引擎，做法见 `docs/Swift-Package-Slimming.md`。注意 `1.100.1` 是镜像上的标签，对应尚未合并的 PR 824；请试用后告诉我你那边的下载量。
 
 Update 2026-12-03: the owner reports that CYLSearchViewController PR 20 ("Podfiles name the dependencies by release tag, not commit") is merged, after PR 19 (the four-mirror manifest, release 0.1.0). Its Podfiles now name tags, so the last commit pin of that project is gone. Peer result, not re-run here and not scored: its own documents hold its cold numbers.
+
+## `canImport` of an undeclared module: a random build failure of dependents (fixed 2026-12-03)
+
+Symptom reported by CollectionViewClassifyMenu (macos-26, Xcode 26, explicit module builds, exit 65, intermittent): `error: Unable to resolve module dependency: 'CYLUtilsObjC' (in target 'CYLAnimatedItemSwift' from project 'CYLTabBarController')`; mirror 1.100.1 (`d5c62923`) failed once (CVCM run 46975770890, job 143954240988) and passed on re-run; the old mirror `65c6160c` failed once.
+
+Cause: the target `CYLAnimatedItemSwift` declares no dependency, but `CYLTabBarItemAnimationPlayableView.swift` had `#if canImport(CYLUtilsKit)` / `import CYLUtilsKit` (the file uses no symbol of it). `canImport` is true only when the build order has built `CYLUtilsKit` first; the explicit module scan then reaches `CYLUtilsObjC`, which the target does not declare.
+
+Fix (option a of the request): the import is removed; CYLAnimatedItem stays independent of the tab bar's utils layer. Audit of every Swift target (`python3 scripts/spm-undeclared-imports-audit.py`, 7 targets, imports and `canImport` of package modules against each target's dependency closure): this was the only violation; after the fix `checked targets: 7 violations: 0`.
+
+Verification (this Mac, macOS 27, Xcode 27.2, `scripts/spm-explicit-modules-check.sh <product> 3`: a consumer package with `traits: []`, `SWIFT_ENABLE_EXPLICIT_MODULES=YES`, a new `-derivedDataPath` and `-clonedSourcePackagesDirPath` for every run, no Package.resolved):
+
+| Source | Product | Runs |
+|:--|:--|:--|
+| Before the fix | `CYLTabBarController` | 3 of 3 `BUILD SUCCEEDED` (37 to 38 s): the failure depends on the build order and did not show locally |
+| After the fix | `CYLAnimatedItem` | 3 of 3 `BUILD SUCCEEDED` (29 to 30 s) |
+| After the fix | `CYLTabBarController` | 3 of 3 `BUILD SUCCEEDED` (37 to 38 s) |
+
+Limits: macos-26 and Xcode 26 are not available on this Mac; the check proves the fixed tree builds in explicit module mode here, the absence of the error on macos-26 is shown by the audit (no undeclared module is imported any more) and by the dependents' CI. Unit tests after the fix (`scripts/unit-tests.sh`, `CYLTabBarController-Framework`, iPhone 18 Pro simulator): `Executed 467 tests, with 3 tests skipped and 0 failures` (the 3 skips are `XCTSkip` calls that were in the tests before; no test was disabled or skipped for this).
