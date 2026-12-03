@@ -30,6 +30,7 @@
 | [CYLUtils 通用工具：超出父视图响应点击、点击动画与图片加载](CYLUtils-Helpers.md) | [CYLUtils helpers: responding outside the superview, a tap animation, and image loading](CYLUtils-Helpers.md) |
 | [Carthage 集成演示工程](Carthage-Example.md) | [Carthage integration demo project](Carthage-Example.md) |
 | [使用 Carthage 集成](Carthage.md) | [Integrating with Carthage](Carthage.md) |
+| [CocoaPods](CocoaPods.md) | [CocoaPods](CocoaPods.md) |
 | [一个配置文件生成 TabBarController](Configuration-File.md) | [One configuration file, one TabBarController](Configuration-File.md) |
 | [配置文件的本地化文本](Configuration-Localization.md) | [Localized texts in a configuration file](Configuration-Localization.md) |
 | [TabBar 配置清单](Configuration-Manifest.md) | [Tab bar configuration manifest](Configuration-Manifest.md) |
@@ -142,6 +143,7 @@ docs/
 ├── CYLUtils-Helpers.md
 ├── Carthage-Example.md
 ├── Carthage.md
+├── CocoaPods.md
 ├── Configuration-File.md
 ├── Configuration-Localization.md
 ├── Configuration-Manifest.md

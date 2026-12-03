@@ -171,3 +171,5 @@ Android API 37 emulator (1080x2400, headless), Windows 11, CYLTabBarController b
 - **Cross-platform examples (owner, 2026-12-04):** try Flutter's Swift Package Manager support; leave React Native as it is (React
   Native has no SwiftPM path yet), so its examples and CI keep CocoaPods. Earlier note that Flutter turns SwiftPM off for the PAG and
   Rive subspecs (`cyl-new-project`) still describes those two engines until the trial shows otherwise.
+- **Also still CocoaPods (found 2026-12-04):** `Example-Swift-04`. It needs the local library and `CollectionViewClassifyMenu-Swift`,
+  which depends on the `-Swift` mirror; SwiftPM refuses the two packages together ("multiple similar targets").

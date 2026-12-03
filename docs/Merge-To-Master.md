@@ -648,3 +648,8 @@ versioned dependencies; remove the CocoaPods demos from CI, examples and README.
 
 Added the same day (verbatim): "example tag 再追加Try Flutter's Swift Package Manager support and leave React Native as is (RN has no
 SwiftPM path yet)." Status of the trial: TODO, after the iOS example conversions.
+
+Progress 2026-12-04: converted and built (`scripts/ci-build-example.sh`, `** BUILD SUCCEEDED **`): `Example-Swift`, `Example-Swift-03`,
+`Example-SwiftUI`, `Example-GIF`, `Example-network-download`. Still CocoaPods and out of CI: `.`, `Example-Swift-02`, `Example-Swift-04`,
+`Example-PAG`, `Example-Rive`, `Example-SwiftUI-Rive`. CocoaPods text moved to `docs/CocoaPods.md`. Open: the owner's choice for these
+six, the Flutter SwiftPM trial. Not pushed until tag `1.100.3`.

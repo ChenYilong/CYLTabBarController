@@ -180,6 +180,7 @@ Analyst.ai [App Store Link](https://itunes.apple.com/us/app/analyst-ai/id1345754
 | [CYLUtils 通用工具：超出父视图响应点击、点击动画与图片加载](docs/CYLUtils-Helpers.md) | [CYLUtils helpers: responding outside the superview, a tap animation, and image loading](docs/CYLUtils-Helpers.md) |
 | [Carthage 集成演示工程](docs/Carthage-Example.md) | [Carthage integration demo project](docs/Carthage-Example.md) |
 | [使用 Carthage 集成](docs/Carthage.md) | [Integrating with Carthage](docs/Carthage.md) |
+| [CocoaPods](docs/CocoaPods.md) | [CocoaPods](docs/CocoaPods.md) |
 | [一个配置文件生成 TabBarController](docs/Configuration-File.md) | [One configuration file, one TabBarController](docs/Configuration-File.md) |
 | [配置文件的本地化文本](docs/Configuration-Localization.md) | [Localized texts in a configuration file](docs/Configuration-Localization.md) |
 | [TabBar 配置清单](docs/Configuration-Manifest.md) | [Tab bar configuration manifest](docs/Configuration-Manifest.md) |
@@ -322,21 +323,15 @@ Analyst.ai [App Store Link](https://itunes.apple.com/us/app/analyst-ai/id1345754
 
 | 中文 | English |
 |:---|:---|
-| 先打开 `Example-Swift-04`（最小的 Swift 工程）；要看全部功能，打开 Objective-C 示例 `CYLTabBarController.xcodeproj`。 | Start with `Example-Swift-04` (the smallest Swift project); to see every feature, open the Objective-C example `CYLTabBarController.xcodeproj`. |
+| 先打开 `Example-Swift-03`（Swift Package Manager）。仍需 CocoaPods 的示例列在 [CocoaPods 文档](docs/CocoaPods.md)。 | Start with `Example-Swift-03` (Swift Package Manager). Demos that still need CocoaPods are listed in the [CocoaPods document](docs/CocoaPods.md). |
 
 | 工程 / Project | 演示内容 / What it shows | 集成方式 / Integration | iOS |
 |:---|:---|:---|:---|
-| `CYLTabBarController.xcodeproj` + `Example/` | 全部功能的参考示例：语言、换肤、角标、点击动画、PlusButton 子类、液态玻璃与扁平样式，以及 Tab Bar Gallery 场景合集 / The reference for every feature: languages, skins, badges, tap animations, plus button subclasses, Liquid Glass and FlatDesign, and the Tab Bar Gallery of scenes | CocoaPods（本地路径 / local path） | 15.0 |
-| `Example-Swift-04` | 最小的 Swift UIKit 工程：配置文件（JSON / YAML）创建 TabBar、凸起的 PlusButton、PlusButton 角标 / The smallest Swift UIKit project: a tab bar from a configuration file (JSON / YAML), a raised plus button, its badge | CocoaPods，只用 Core / Core only | 15.0 |
-| `Example-Swift-03` | Swift 健康类 App（HealthyHome），其源码也被 SwiftUI、Carthage、PAG、SPM 示例共用 / A Swift health app (HealthyHome) whose sources the SwiftUI, Carthage, PAG and SPM demos share | CocoaPods，只用 Core / Core only | 15.0 |
-| `Example-Swift` | Lottie 4.x 动画 Tab 图标 / Lottie 4.x animated tab icons | CocoaPods + `Lottie` | 15.0 |
-| `Example-Swift-02` | Lottie 2.5（Objective-C 版 Lottie）动画 Tab 图标 / Lottie 2.5 (the Objective-C Lottie) animated tab icons | CocoaPods + `LottieObjectiveC` | 15.0 |
-| `Example-SwiftUI` | 在 SwiftUI App 中使用 CYLTabBarController / CYLTabBarController in a SwiftUI app | CocoaPods，只用 Core / Core only | 15.0 |
-| `Example-PAG` | PAG 动画 Tab 图标 / PAG animated tab icons | CocoaPods + `PAG` | 15.0 |
-| `Example-Rive` | Rive 动画 Tab 图标、Rive PlusButton、SVGA 配置文件 / Rive animated tab icons, a Rive plus button, an SVGA configuration file | CocoaPods + `Rive`、`SVGA` | 15.0 |
-| `Example-SwiftUI-Rive` | SwiftUI 课程 App：Rive 与 SVGA Tab 图标 / A SwiftUI course app: Rive and SVGA tab icons | CocoaPods + `Rive`、`SVGA` | 15.0 |
-| `Example-GIF` | GIF 动画 Tab 图标，与循环播放的图片对比 / GIF animated tab icons, next to a looping image | CocoaPods + `GIF` | 15.0 |
-| `Example-network-download` | 扁平样式，Tab 图标从网络下载 / FlatDesign, tab icons downloaded from the network | CocoaPods + `CYLFlatDesignTabBar` | 15.0 |
+| `Example-Swift-03` | Swift 健康类 App（HealthyHome），其源码也被 SwiftUI、Carthage、PAG、SPM 示例共用 / A Swift health app (HealthyHome) whose sources the SwiftUI, Carthage, PAG and SPM demos share | SPM | 15.0 |
+| `Example-Swift` | Lottie 4.x 动画 Tab 图标 / Lottie 4.x animated tab icons | SPM + `Lottie` | 15.0 |
+| `Example-SwiftUI` | 在 SwiftUI App 中使用 CYLTabBarController / CYLTabBarController in a SwiftUI app | SPM | 15.0 |
+| `Example-GIF` | GIF 动画 Tab 图标，与循环播放的图片对比 / GIF animated tab icons, next to a looping image | SPM | 15.0 |
+| `Example-network-download` | 扁平样式，Tab 图标从网络下载 / FlatDesign, tab icons downloaded from the network | SPM | 15.0 |
 | `Example-Swift-SwiftManager` | 用 Swift Package Manager 集成（HealthyHome） / Integration with Swift Package Manager (HealthyHome) | SPM | 26.0 |
 | `Example-Swift-SwiftManager-FlatDesign` | SPM 集成的扁平样式 / FlatDesign through SPM | SPM | 15.0 |
 | `Example-Swift-Gallery` | 纯 Swift 的 TabBar 场景合集 / A pure Swift gallery of tab bar scenes | SPM | 15.0 |
@@ -367,40 +362,27 @@ Analyst.ai [App Store Link](https://itunes.apple.com/us/app/analyst-ai/id1345754
 ### [CN]第一步：导入
 ### [EN]Step 1: Install
 
-```ruby
-# [CN] CocoaPods Trunk 自 2026-12-02 起只读，1.100.0 不在 trunk 上：四个 pod 都按 git tag 引用。
-# [EN] CocoaPods Trunk is read-only since 2026-12-02 and 1.100.0 is not on it: name all four pods by git tag.
-cyl = { :git => 'https://github.com/ChenYilong/CYLTabBarController.git', :tag => '1.100.0' }
-pod 'CYLUtils', cyl
-pod 'CYLBadge', cyl
-pod 'CYLAnimatedItem', cyl
-pod 'CYLTabBarController', cyl                   # Core
-pod 'CYLTabBarController/Lottie', cyl            # optional animated icons: /Lottie, /PAG, /Rive, /SVGA, /GIF
-```
-
 | 中文 | English |
 |:---|:---|
-| Carthage、Swift Package Manager 与子库的完整说明见 [使用指南：安装](docs/Usage-Guide.md)。 | For Carthage, Swift Package Manager and the full list of subspecs, see the [usage guide: installation](docs/Usage-Guide.md). |
+| 用 Swift Package Manager 按版本依赖。需要 PAG、SVGA 或 Lottie 2.5 时见 [CocoaPods 安装](docs/CocoaPods.md)。 | Depend on a version through Swift Package Manager. For PAG, SVGA or Lottie 2.5 see [installing with CocoaPods](docs/CocoaPods.md). |
 
 **Swift Package Manager**（Xcode：File ▸ Add Package Dependencies…，或写进 `Package.swift`）/ **Swift Package Manager** (Xcode: File ▸ Add Package Dependencies…, or in `Package.swift`):
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/ChenYilong/CYLTabBarController.git", branch: "master"),
-    // Or the thin source mirror (a few MB, not the whole repository; the package name is then "CYLTabBarController-Swift").
-    // Until this branch is merged, its features (the four products, `traits: []`) are on the mirror branch "feat/harmony-animated-item-engines":
-    // .package(url: "https://github.com/ChenYilong/CYLTabBarController-Swift.git", branch: "master"),
+    .package(url: "https://github.com/ChenYilong/CYLTabBarController-Swift.git", from: "1.100.2"),
+    // The thin source mirror (a few MB, not the whole repository).
     // No animation library (lottie-spm is not downloaded): add `traits: []` to the package line.
     // Rive: `traits: [.trait(name: "Rive")]`; Lottie and Rive together: `traits: [.trait(name: "Lottie"), .trait(name: "Rive")]` (naming a trait replaces the default one).
     // Use ONE of the two URLs in the whole app: both together fail to resolve (same target names). If you also use CYLTableViewPlaceHolder or CYLSearchViewController through SwiftPM, use the URL they use.
 ],
 targets: [
     .target(name: "YourApp", dependencies: [
-        .product(name: "CYLTabBarController", package: "CYLTabBarController"),   // the tab bar, with badges and Lottie
+        .product(name: "CYLTabBarController", package: "CYLTabBarController-Swift"),   // the tab bar, with badges and Lottie
         // Or only a component, without the tab bar:
-        // .product(name: "CYLAnimatedItem", package: "CYLTabBarController"),   // import CYLAnimatedItemViews
-        // .product(name: "CYLBadge", package: "CYLTabBarController"),          // import CYLBadge
-        // .product(name: "CYLUtilsKit", package: "CYLTabBarController"),       // import CYLUtilsKit
+        // .product(name: "CYLAnimatedItem", package: "CYLTabBarController-Swift"),   // import CYLAnimatedItemViews
+        // .product(name: "CYLBadge", package: "CYLTabBarController-Swift"),          // import CYLBadge
+        // .product(name: "CYLUtilsKit", package: "CYLTabBarController-Swift"),       // import CYLUtilsKit
     ]),
 ]
 ```

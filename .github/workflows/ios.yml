@@ -229,6 +229,8 @@ jobs:
   # [EN] Every demo, one job each; one failing demo does not stop the others.
   # [CN] 每个 Demo 一个 job；一个 Demo 失败不会中止其他 Demo。
   examples:
+    # [EN] SwiftPM demos only (owner, 2026-12-04, docs/instructions/examples.md): no `pod install` here. Demos that still need CocoaPods are
+    #      not in the matrix. [CN] 只构建 SwiftPM Demo（owner，2026-12-04）：这里不执行 `pod install`；仍需 CocoaPods 的 Demo 不在矩阵中。
     name: Demo ${{ matrix.demo }}
     needs: changes
     if: needs.changes.outputs.code == 'true'
@@ -246,11 +248,8 @@ jobs:
       fail-fast: false
       matrix:
         demo:
-          - .
           - Example-Swift
-          - Example-Swift-02
           - Example-Swift-03
-          - Example-Swift-04
           - Example-SwiftUI
           - Example-Swift-SwiftManager
           - Example-Swift-SwiftManager-FlatDesign
@@ -259,18 +258,6 @@ jobs:
           - Example-GIF
     steps:
       - uses: actions/checkout@v4
-      - name: CocoaPods
-        if: needs.changes.outputs.code == 'true'
-        run: pod --version || sudo gem install cocoapods
-      - name: CocoaPods cache
-        if: needs.changes.outputs.code == 'true'
-        uses: actions/cache@v4
-        with:
-          path: |
-            ~/.cocoapods/repos
-            ~/Library/Caches/CocoaPods
-          key: pods-${{ runner.os }}-${{ matrix.demo }}-${{ hashFiles('CYLTabBarController.podspec', '**/Podfile', '**/Podfile.lock') }}
-          restore-keys: pods-${{ runner.os }}-${{ matrix.demo }}-
       - name: Build
         if: needs.changes.outputs.code == 'true'
         run: scripts/ci-build-example.sh "${{ matrix.demo }}"
