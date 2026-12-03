@@ -81,7 +81,7 @@ Every rule has a tag. Each tag has a visible heading with its summary; the full 
 
 ## Examples and demos (tag: `examples`)
 
-- Examples import only `CYLTabBarController`; tables use the inset grouped style; demo rows never on the first tab, spread over the others; the first tab mirrors the Objective-C example.
+- iOS examples, CI and README demos take dependencies through SwiftPM versions, never CocoaPods (owner, 2026-12-04). Examples import only `CYLTabBarController`; tables use the inset grouped style; demo rows never on the first tab, spread over the others; the first tab mirrors the Objective-C example.
 - Tag lists and CYLTabBarController show Liquid Glass first, with a tap control to switch to flat; pages behind the bar have a waving gradient: `#A6FFE8` → `#B8B8C9` in light mode, `#00033F` → `#005B6B` in dark mode (the owner's iTerm2 colors on a light or dark base).
 - Principle: in light mode an example page has a light background, in dark mode a dark one, clearly different, so components are tested over both.
 - The first tab's cover is the example app's own icon, round and 37 pt, with a light and a dark image: on iOS the resources `home_select_cover_light` and `home_select_cover_dark` (`home_select_cover` keeps the light one), the image files named `home_select_cover_ios_light` / `_ios_dark` / `_android_light` / `_android_dark`; no third-party mark without the owner's go; record where the image comes from.

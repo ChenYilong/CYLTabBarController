@@ -11,6 +11,10 @@ Every new demo in this repository is created with this skill. Source of truth: c
 
 ## 1. Choose the integration
 
+**SwiftPM first (owner, 2026-12-04).** A new example takes the library through Swift Package Manager (local package `relativePath = ..`;
+other libraries by version `from:`), never a Podfile. The CocoaPods rows and Podfile sections below apply only to PAG, SVGA and Lottie 2.5,
+which have no Swift package, and to projects outside this repository.
+
 | Need | Integration | Nearest demo to copy | Minimum iOS |
 |:---|:---|:---|:---|
 | Tab bar, plus button, badges, themes (no animation) | `pod 'CYLTabBarController'` (Core is the default subspec) | `Example-Swift-04` (smallest UIKit), `Example-Swift-03` | podspec 12.0; use 15.0 |

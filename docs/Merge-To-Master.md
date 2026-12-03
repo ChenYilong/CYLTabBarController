@@ -44,6 +44,7 @@
 | [Task log: CYLAnimatedItemSwift imports CYLUtilsKit without declaring it; fix and new mirror tag (2026-12-03)](#task-log-cylanimateditemswift-imports-cylutilskit-without-declaring-it-fix-and-new-mirror-tag-2026-12-03) | [Task log: CYLAnimatedItemSwift imports CYLUtilsKit without declaring it; fix and new mirror tag (2026-12-03)](#task-log-cylanimateditemswift-imports-cylutilskit-without-declaring-it-fix-and-new-mirror-tag-2026-12-03) |
 | [Task log: finish the SwiftPM slimming plan of the advisor (2026-12-04)](#task-log-finish-the-swiftpm-slimming-plan-of-the-advisor-2026-12-04) | [Task log: finish the SwiftPM slimming plan of the advisor (2026-12-04)](#task-log-finish-the-swiftpm-slimming-plan-of-the-advisor-2026-12-04) |
 | [Task log: the "documents-only push skips CI" decision (2026-12-04)](#task-log-the-documents-only-push-skips-ci-decision-2026-12-04) | [Task log: the "documents-only push skips CI" decision (2026-12-04)](#task-log-the-documents-only-push-skips-ci-decision-2026-12-04) |
+| [Task log: iOS examples, CI and README move from CocoaPods to SwiftPM (2026-12-04)](#task-log-ios-examples-ci-and-readme-move-from-cocoapods-to-swiftpm-2026-12-04) | [Task log: iOS examples, CI and README move from CocoaPods to SwiftPM (2026-12-04)](#task-log-ios-examples-ci-and-readme-move-from-cocoapods-to-swiftpm-2026-12-04) |
 
 <!-- navigation:end -->
 
@@ -631,3 +632,16 @@ Done so far: `ddb1618c` (history before the base), `267a327f` (documents-only pu
 defects 1 to 3), `bca258e7` (a skip-only run is no reference), and the commit of this log (failed lookups reported as unknown; cases for
 defects 2 and 3 alone, both failing on `267a327f`). Defect 4: not present (release dry run with no git identity succeeds). Replay of run
 47028257161 with the green set of that moment: old and new script both run the CI, because the commit under it had no successful run.
+
+## Task log: iOS examples, CI and README move from CocoaPods to SwiftPM (2026-12-04)
+
+Status: **TODO**. Context: owner order after the 1.100.3 release order; pushed after that tag.
+
+Prompt (verbatim):
+
+> 找到本项目instructions 相关文件（可能包含根目录的agent Claude文件instructions 文件， 首先确认下面内容的归类。如果agent Claude文件文件超出每个文件200行限制，则优先放入docs 里的instructions文件夹合适文件，）以及skills相关文件，如果没有就新增文件保证写入成功，全英文写入，并且在本次任务中就执行一次下面的指令：
+> 更新或新增example 的tag，要求iOS example 以及CI 使用SPM 替换cocoa pods 防止进行版本管理。CI和example 以及readme 需要移除cocoa pods 演示。改用spm
+
+English: Find this project's instruction files and skills, classify the rule below, put overflow past 200 lines into docs/instructions,
+write it in English, and execute it in this task: update the `examples` tag so that iOS examples and CI use SwiftPM instead of CocoaPods for
+versioned dependencies; remove the CocoaPods demos from CI, examples and README.

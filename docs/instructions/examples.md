@@ -155,3 +155,16 @@ React Native 与 Flutter 主示例启动后的页面（第二个 Windows 会话�
 Android API 37 emulator (1080x2400, headless), Windows 11, CYLTabBarController b1836328, 2026-11-30. Purpose: React Native and Flutter main examples after the launch screen
 
 ![React Native and Flutter home and badge pages on Android](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/android-rn-flutter-ui-after-launch.png)
+
+## SwiftPM instead of CocoaPods (owner, 2026-12-04)
+
+- iOS examples, the iOS CI demo jobs and the README demo instructions take every dependency through a versioned Swift package
+  (`from:` a release tag, or the local package `relativePath = ..` for this repository). No `Podfile`, no `pod install`.
+- **Supersedes** (the older text above stays for history): "their Podfiles must not need changes"; the `Example/` Podfile exception
+  for `CollectionViewClassifyMenu`; "every example pins CYLTableViewPlaceHolder's latest commit" (use the
+  `CYLTableViewPlaceHolder-Swift` package by version).
+- CocoaPods instructions for library users move to `docs/CocoaPods.md`; they are not demonstrated in README or in examples.
+- **Open (owner decision):** demos that need an engine without a Swift package (PAG, SVGA, Lottie 2.5): `.`, `Example-Swift-02`,
+  `Example-PAG`, `Example-Rive`, `Example-SwiftUI-Rive`. Until decided they stay CocoaPods-only and out of the CI demo matrix and
+  README. Do not add binary targets to `Package.swift` for them.
+- `pod lib lint` stays in CI: it checks the published podspecs and is not a demo (the owner can overrule).
