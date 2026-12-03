@@ -168,3 +168,6 @@ Android API 37 emulator (1080x2400, headless), Windows 11, CYLTabBarController b
   `Example-PAG`, `Example-Rive`, `Example-SwiftUI-Rive`. Until decided they stay CocoaPods-only and out of the CI demo matrix and
   README. Do not add binary targets to `Package.swift` for them.
 - `pod lib lint` stays in CI: it checks the published podspecs and is not a demo (the owner can overrule).
+- **Cross-platform examples (owner, 2026-12-04):** try Flutter's Swift Package Manager support; leave React Native as it is (React
+  Native has no SwiftPM path yet), so its examples and CI keep CocoaPods. Earlier note that Flutter turns SwiftPM off for the PAG and
+  Rive subspecs (`cyl-new-project`) still describes those two engines until the trial shows otherwise.

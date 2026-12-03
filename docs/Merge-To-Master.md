@@ -645,3 +645,6 @@ Prompt (verbatim):
 English: Find this project's instruction files and skills, classify the rule below, put overflow past 200 lines into docs/instructions,
 write it in English, and execute it in this task: update the `examples` tag so that iOS examples and CI use SwiftPM instead of CocoaPods for
 versioned dependencies; remove the CocoaPods demos from CI, examples and README.
+
+Added the same day (verbatim): "example tag 再追加Try Flutter's Swift Package Manager support and leave React Native as is (RN has no
+SwiftPM path yet)." Status of the trial: TODO, after the iOS example conversions.
