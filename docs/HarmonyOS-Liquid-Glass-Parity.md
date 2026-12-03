@@ -51,7 +51,7 @@
 
 上：参考工程（真机，深色内容）；下：本项目（Mate 70 Pro 模拟器，HarmonyOS 6.0.1，API 21，`4d0de6b`，2026-11-16，浅色内容）。/ Top: the reference (device, dark content); bottom: this project (Mate 70 Pro emulator, HarmonyOS 6.0.1, API 21, `4d0de6b`, 2026-11-16, light content).
 
-![参考工程与本项目的液态玻璃 / Reference and our Liquid Glass](assets/harmonyos-liquid-glass-reference-vs-ours.png)
+![参考工程与本项目的液态玻璃 / Reference and our Liquid Glass](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/harmonyos-liquid-glass-reference-vs-ours.png)
 
 ## 打分表 / Scoring table
 
@@ -79,7 +79,7 @@
 
 示例页（上：深色展开；中：手指上滑后缩小成一行三段；下：浅色），Mate 70 Pro 模拟器，HarmonyOS 6.0.1，API 21，2026-11-17。/ The example page (top: dark, expanded; middle: minimized after a finger scroll, one row of three shapes; bottom: light); Mate 70 Pro emulator, HarmonyOS 6.0.1, API 21, 2026-11-17.
 
-![展开与收起 / Expanded and minimized](assets/harmonyos-liquid-glass-dock-example.png)
+![展开与收起 / Expanded and minimized](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/harmonyos-liquid-glass-dock-example.png)
 
 ## 达到满分的路径 / Path to 100
 

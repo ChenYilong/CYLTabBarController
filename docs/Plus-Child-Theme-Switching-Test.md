@@ -105,7 +105,7 @@ SCENARIOS="Halloween>Dark,Dark>Default" SELECT_INDEX=2 scripts/plus-child-theme-
 |:---|:---|
 | 选中 PlusButton 子控制器后换肤：上方六张为液态玻璃、下方六张为扁平样式；每行一个场景（默认→圣诞节、圣诞节→玫瑰粉、春节→网络皮肤），左列切换前、右列切换后。PlusButton 的图标（“+”、星星、烟花、网络图标）完整且清晰，玻璃内没有模糊的光晕，玻璃上下没有缝隙，角标仍在。截图来自 CI 的 “Plus child theme test” workflow（iOS 26 模拟器），未经修改，只裁剪了 TabBar 部分并拼合；玻璃边缘的细亮线是系统玻璃自身的边框。 | Switching the theme with the plus child view controller selected: the top six images are Liquid Glass, the bottom six FlatDesign; one scenario per row (Default → Christmas, Christmas → Pink Rose, Spring Festival → Network), before the switch on the left and after it on the right. The plus button's icon ("+", the star, the fireworks, the network icon) is whole and sharp, with no blurred halo inside the glass and no seam at its edge, and the badge stays. The screenshots come from the CI workflow "Plus child theme test" (iOS 26 simulator), unedited apart from cropping to the tab bar and putting them together; the thin light line at the glass edge is the system glass's own border. |
 
-![Plus child theme switching](assets/plus-child-theme-switching.png)
+![Plus child theme switching](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/plus-child-theme-switching.png)
 
 ## [CN]限制
 ## [EN]Limits

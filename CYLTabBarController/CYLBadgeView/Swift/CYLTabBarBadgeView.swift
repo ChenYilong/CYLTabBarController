@@ -7,6 +7,9 @@
 
 import UIKit
 
+#if canImport(CYLUtilsKit)
+import CYLUtilsKit
+#endif
 /**
  * [EN] What a badge's text view offers (a `UILabel` or a `CYLTabBarBadgeView`). Translated from Objective-C
  *      (docs/Swift-Migration.md).
@@ -59,6 +62,15 @@ open class CYLTabBarBadgeView: UIView, CYLBadgeTextDisplaying {
      * [CN] 文字周围的内边距，供 `sizeThatFits(_:)` 使用。
      */
     @objc public var badgeContentInset: UIEdgeInsets = .zero
+
+    // [EN] Shifts the label for unequal content insets. [CN] 内边距不对称时平移 label。
+    var cylTextOffset: CGPoint = .zero {
+        didSet { syncBadgeLabelWithBounds() }
+    }
+
+    private var cylLabelFrame: CGRect {
+        bounds.offsetBy(dx: cylTextOffset.x, dy: cylTextOffset.y)
+    }
 
     override public init(frame: CGRect) {
         badgeLabel = UILabel(frame: frame)
@@ -132,8 +144,8 @@ open class CYLTabBarBadgeView: UIView, CYLBadgeTextDisplaying {
 
     override open func layoutSubviews() {
         super.layoutSubviews()
-        if bounds != .zero, badgeLabel.frame != bounds {
-            badgeLabel.frame = bounds
+        if bounds != .zero, badgeLabel.frame != cylLabelFrame {
+            badgeLabel.frame = cylLabelFrame
         }
     }
 
@@ -172,7 +184,7 @@ open class CYLTabBarBadgeView: UIView, CYLBadgeTextDisplaying {
 
     private func syncBadgeLabelWithBounds() {
         if !bounds.isEmpty {
-            badgeLabel.frame = bounds
+            badgeLabel.frame = cylLabelFrame
         }
     }
 

@@ -16,6 +16,15 @@
 
 #import <UIKit/UIKit.h>
 
+// FIX: React Native iOS (Objective-C++) — "cannot find protocol declaration for 'CYLBadgeHosting'".
+// [EN] The generated CYLAnimatedItem-Swift.h imports other modules with `@import`, which a file without Clang modules skips; that
+//      header imports this one before it uses CYLBadge's protocol, so CYLBadge is imported here for such files.
+// [CN] 生成的 CYLAnimatedItem-Swift.h 用 `@import` 导入其他模块，未开启 Clang modules 的文件会跳过；该头文件在使用 CYLBadge 的协议之前
+//      导入本文件，因此在这里为这类文件导入 CYLBadge。
+#if !__has_feature(objc_modules) && __has_include(<CYLBadge/CYLBadge.h>)
+#import <CYLBadge/CYLBadge.h>
+#endif
+
 FOUNDATION_EXPORT double CYLAnimatedItemVersionNumber;
 FOUNDATION_EXPORT const unsigned char CYLAnimatedItemVersionString[];
 
@@ -40,6 +49,12 @@ FOUNDATION_EXPORT const unsigned char CYLAnimatedItemVersionString[];
 #endif
 #if __has_include(<CYLAnimatedItem/CYLTabBarItemAnimationFactory.h>)
 #import <CYLAnimatedItem/CYLTabBarItemAnimationFactory.h>
+#endif
+#if __has_include(<CYLAnimatedItem/CYLTabBarItemAnimationColorCount.h>)
+#import <CYLAnimatedItem/CYLTabBarItemAnimationColorCount.h>
+#endif
+#if __has_include(<CYLAnimatedItem/CYLTabBarItemAnimationTint.h>)
+#import <CYLAnimatedItem/CYLTabBarItemAnimationTint.h>
 #endif
 #if __has_include(<CYLAnimatedItem/CYLTabBarItemAnimationPlayableView.h>)
 #import <CYLAnimatedItem/CYLTabBarItemAnimationPlayableView.h>

@@ -126,18 +126,37 @@ def band(text, width, font_size, path):
     line_height = int(font_size * 1.3)
     margin = int(font_size * 0.6)
     height = margin * 2 + line_height * len(lines)
+    # [EN] drawtext's real line advance can exceed line_height, so the band is drawn with spare room and cut below its last ink row.
+    # [CN] drawtext 的实际行距可能大于 line_height，因此先在留有余量的画布上绘制，再按最后一行文字的位置裁剪。
+    canvas = height + font_size * len(lines)
     text_file = path + '.txt'
     # [EN] newline='\n': on Windows text mode writes CRLF, and drawtext draws each \r as a line of its own, so the band
     #      (sized for LF lines) cut off its last lines.
     # [CN] newline='\n'：Windows 的文本模式写入 CRLF，drawtext 会把每个 \r 当作单独一行，按 LF 计算高度的说明栏会截掉最后几行。
     with open(text_file, 'w', encoding='utf-8', newline='\n') as handle:
         handle.write('\n'.join(lines))
-    run(['ffmpeg', '-v', 'error', '-y', '-f', 'lavfi', '-i', f'color=c={BACKGROUND}:s={width}x{height}:d=1',
+    run(['ffmpeg', '-v', 'error', '-y', '-f', 'lavfi', '-i', f'color=c={BACKGROUND}:s={width}x{canvas}:d=1',
          *ONE_FRAME, '-vf',
          f"drawtext=fontfile='{filter_path(FONT)}':textfile='{filter_path(text_file)}':fontcolor={TEXT_COLOR}:fontsize={font_size}"
          # [EN] expansion=none: a "%" in a label (e.g. "%23" in a URL) is drawn as is, not taken as a drawtext expansion.
          f':line_spacing={line_height - font_size}:x={margin}:y={margin}:expansion=none', path])
+    cropped = path + '.cropped.png'
+    height = max(height, last_ink_row(path, width) + 1 + margin)
+    run(['ffmpeg', '-v', 'error', '-y', '-i', path, '-vf', f'crop={width}:{min(height, canvas)}:0:0', *ONE_FRAME, cropped])
+    os.replace(cropped, path)
     return path
+
+
+def last_ink_row(path, width):
+    """The last pixel row of a band that holds text (the band is white, the text is not)."""
+    result = subprocess.run(['ffmpeg', '-v', 'error', '-i', path, *ONE_FRAME, '-f', 'rawvideo', '-pix_fmt', 'gray', '-'], capture_output=True)
+    if result.returncode != 0:
+        sys.exit('ffmpeg failed: ' + result.stderr.decode('utf-8', 'replace')[-800:])
+    pixels = result.stdout
+    for row in range(len(pixels) // width - 1, -1, -1):
+        if min(pixels[row * width:(row + 1) * width]) < 235:
+            return row
+    return 0
 
 
 def pad(path, width, height, out):
