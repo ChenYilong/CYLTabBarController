@@ -8,15 +8,13 @@
 #      CYLDeallocBlockExecutor's `changes` job; replaces this repository's first version, which needed a completed green `before` run and so
 #      ran the full CI for every documents push while the macOS queue kept that run unfinished): `code=false` only when every file changed since a
 #      reference commit is a document (scripts/ci-docs-only.sh) and that reference has a successful completed run of the same workflow, so a
-#      documents commit never turns a red or unknown state green. The reference is the nearest commit before the head, in its first-parent
-#      history (the previous push `before` and a pull request's base included), whose run of this workflow succeeded. No such commit within
-#      the last REFERENCE_DEPTH commits, or code changed since it: CI runs. A manual run (workflow_dispatch) always runs the CI.
+#      documents commit never turns a red or unknown state green. The reference is any commit of the head's history (every parent) with a successful run of this workflow
+#      and only documents, or nothing, between it and the head. No such commit within the last REFERENCE_DEPTH commits: CI runs. A manual run (workflow_dispatch) always runs the CI.
 # [CN] 决定是否运行 CI 任务（owner，2026-12-02；复制自 CollectionViewClassifyMenu 的 scripts/ci-changes.sh，其做法来自
 #      CYLDeallocBlockExecutor 的 `changes` job；取代本仓库的第一版：第一版要求 `before` 已完成且为绿，macOS 排队时该运行数小时未结束，
 #      每次文档推送都跑全量 CI）：只有当参照提交以来改动的全部是文档（scripts/ci-docs-only.sh），并且该参照提交有同一 workflow 成功完成
-#      的运行时，才输出 `code=false`，保证文档提交不会把红色或未知的状态变成绿色。参照提交为 head 之前、其第一父提交历史中（包括上一次推送
-#      `before` 与 PR 的基准）最近的一个本 workflow 运行成功的提交。最近 REFERENCE_DEPTH 个提交内没有这样的提交，或其后改了代码：运行 CI。
-#      手动运行（workflow_dispatch）总是运行 CI。
+#      的运行时，才输出 `code=false`，保证文档提交不会把红色或未知的状态变成绿色。参照提交为 head 历史（所有父提交）中任意一个本 workflow 运行成功、且与 head 只有文档差异或无差异的提交；最近
+#      REFERENCE_DEPTH 个提交内没有这样的提交则运行 CI。手动运行（workflow_dispatch）总是运行 CI。
 set -uo pipefail
 
 WORKFLOW="${1:?usage: scripts/ci-changes.sh <workflow file>}"
@@ -39,18 +37,22 @@ green() {
     [[ "$n" =~ ^[0-9]+$ ]] && [ "$n" -gt 0 ]
 }
 docs_only_since() { [ "$(bash scripts/ci-docs-only.sh "$1" "$HEAD_SHA")" = "docs_only=true" ]; }
+# [EN] The head differs from this commit in documents only, or not at all (the same files as a commit whose run passed).
+# [CN] head 与该提交只有文档差异，或完全没有差异（与运行通过的提交文件相同）。
+untested_code_free() { git diff --no-renames --quiet "$1" "$HEAD_SHA" 2> /dev/null || docs_only_since "$1"; }
 
-# [EN] Candidates, nearest first: `before` (the previous push), then the head's first-parent history. Fixed 2026-12-04: the pull request's base
+# [EN] Candidates: `before` (the previous push), then the head's history through every parent, newest first (2026-12-04, CYLSearchViewController
+#      PR 24: behind a merge whose own run is not green, the green run is on the second parent). Every candidate is tried. Fixed 2026-12-04: the pull request's base
 #      was tried before the history, so when `before` had no green run yet the reference jumped to the base and every code commit of the branch
-#      counted. The walk stops at the first candidate with code changed since it: an older one cannot allow a skip.
-# [CN] 候选提交，由近到远：`before`（上一次推送），然后是 head 的第一父提交历史。2026-12-04 修复：此前 PR 基准排在历史之前，`before` 尚无绿色运行时
-#      参照会直接跳到基准，分支上所有代码提交都被计入。遇到"其后改过代码"的候选即停止：更早的提交不可能允许跳过。
+#      counted. Only candidates with no code after them are asked for a run.
+# [CN] 候选提交：`before`（上一次推送），然后是 head 经由所有父提交的历史，新的在前（2026-12-04，CYLSearchViewController PR 24：合并提交自身运行
+#      不为绿时，绿色运行在第二父提交上）。逐个尝试每个候选，只对"其后没有代码改动"的候选查询运行。2026-12-04 另修复：此前 PR 基准排在历史之前。
 CANDIDATES="$( { c="${BEFORE:-}"
         [ -n "$c" ] && git cat-file -e "$c^{commit}" 2> /dev/null && git merge-base --is-ancestor "$c" "$HEAD_SHA" 2> /dev/null && git rev-parse "$c^{commit}"
-    git rev-list --first-parent --max-count="$REFERENCE_DEPTH" "$HEAD_SHA^" 2> /dev/null; } | awk '!seen[$0]++')"
+    git rev-list --date-order --max-count="$REFERENCE_DEPTH" "$HEAD_SHA" 2> /dev/null; } | awk '!seen[$0]++')"
 
 CODE=true
-REASON="no commit with only documents after it has a successful $WORKFLOW run"
+REASON="no commit with only documents after it has a successful $WORKFLOW run among the last $REFERENCE_DEPTH"
 # [EN] First (2026-12-04, owner, CYLDeallocBlockExecutor PR 54): a pull request that changes only documents since its merge base needs no CI,
 #      whatever state its base is in; a red or queued base has checks of its own. Otherwise the walk below decides; it needs a green reference.
 # [CN] 首先（2026-12-04，owner，CYLDeallocBlockExecutor PR 54）：自合并基点以来只改文档的 PR 不需要 CI，与基准状态无关；红色或排队中的基准有它
@@ -64,7 +66,7 @@ if [ -n "${BASE_SHA:-}" ]; then
     fi
 fi
 for c in $CANDIDATES; do
-    docs_only_since "$c" || { REASON="code changed since $c, and no later commit has a successful $WORKFLOW run"; break; }
+    untested_code_free "$c" || continue
     if green "$c"; then
         CODE=false
         REASON="documents only since $c, whose $WORKFLOW run succeeded"
