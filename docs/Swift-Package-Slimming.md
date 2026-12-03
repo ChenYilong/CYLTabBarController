@@ -49,6 +49,7 @@ No file was removed, no history was rewritten, and nothing was force-pushed.
 | [`canImport` of an undeclared module: a random build failure of dependents (fixed 2026-12-03)](#canimport-of-an-undeclared-module-a-random-build-failure-of-dependents-fixed-2026-12-03) | [`canImport` of an undeclared module: a random build failure of dependents (fixed 2026-12-03)](#canimport-of-an-undeclared-module-a-random-build-failure-of-dependents-fixed-2026-12-03) |
 | [Plan run on 2026-12-04: row 5b read, macOS 26 evidence for the 1.100.2 fix (72 / 100)](#plan-run-on-2026-12-04-row-5b-read-macos-26-evidence-for-the-11002-fix-72--100) | [Plan run on 2026-12-04: row 5b read, macOS 26 evidence for the 1.100.2 fix (72 / 100)](#plan-run-on-2026-12-04-row-5b-read-macos-26-evidence-for-the-11002-fix-72--100) |
 | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Measured, not published: what an Xcode project would download if the manifest had no Lottie package (2026-12-04)](#measured-not-published-what-an-xcode-project-would-download-if-the-manifest-had-no-lottie-package-2026-12-04) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Measured, not published: what an Xcode project would download if the manifest had no Lottie package (2026-12-04)](#measured-not-published-what-an-xcode-project-would-download-if-the-manifest-had-no-lottie-package-2026-12-04) |
+| [Rows 5b, 2b, 1c measured on 2026-12-04, and a correction of the score (the totals 71 and 72 were inflated)](#rows-5b-2b-1c-measured-on-2026-12-04-and-a-correction-of-the-score-the-totals-71-and-72-were-inflated) | [Rows 5b, 2b, 1c measured on 2026-12-04, and a correction of the score (the totals 71 and 72 were inflated)](#rows-5b-2b-1c-measured-on-2026-12-04-and-a-correction-of-the-score-the-totals-71-and-72-were-inflated) |
 
 <!-- navigation:end -->
 
@@ -194,9 +195,9 @@ PAGEnterprise if no binary of libpag-enterprise can be reached.
 
 | Row | Command | Pass condition |
 |:--|:--|:--|
-| 1a, 1b, 2a, 3c (Lottie, Rive) | `scripts/ci-spm-products.sh` | Exit 0 and the last line "All products build alone, and the tab bar builds without Lottie and with Rive." It asserts: `traits: []` leaves no `lottie-spm` and no `rive-ios` in `repositories/`, the default has no `rive-ios`, the trait `Rive` has it. |
+| 1a, 1b, 2a, 3c (Lottie, Rive) | `scripts/ci-spm-products.sh` | Exit 0 and the last line "All products build alone, and the tab bar builds without Lottie, with Rive and with both." It asserts: `traits: []` leaves no `lottie-spm` and no `rive-ios` in `repositories/`, the default has no `rive-ios`, the trait `Rive` has it. |
 | 3a, 3b | `scripts/spm-mirror-cold.sh` (a consumer of the mirror URL, new clone and cache folders) | `du -sk` of `repositories/` of the mirror is at most 10 MB; the list of repositories downloaded with `traits: []` is the mirror and CYLDeallocBlockExecutor only. |
-| 2c (done), 2b and 1c (partly) | `CYL_SIM_UDID=<own simulator> scripts/ci-spm-runtime.sh` (not run by GitHub CI; slow) | Exit 0 and four lines with `0 failures`: for the default traits, `traits: []`, `Rive` and `Lottie`+`Rive` the engine registry holds exactly the animators of the enabled traits (`GIF,Lottie` / `GIF` / `GIF,Rive` / `GIF,Lottie,Rive`), an engine that is not enabled never resolves a file URL, and `CYLTabBarController()` can be made. Still to do for 2b and 1c: an image test that the tab shows its static image, and that each enabled engine's view class plays. |
+| 2c, 2b, 1c | `CYL_SIM_UDID=<own simulator> scripts/ci-spm-runtime.sh` (not run by GitHub CI; slow) | Exit 0 and four lines "Executed 5 tests, with 0 failures" (default, `traits: []`, `Rive`, `Lottie`+`Rive`): the registry holds exactly the animators of the enabled traits; on a five-tab bar with keys for all five engines, each enabled engine's view is on its own tab and every other tab has no animation view and a visible static image. |
 | 4b | A wrapper package that names `traits: []` and an Xcode project that depends on the wrapper | The project builds and `lottie-spm` is not in its resolved packages. |
 | 4d | An Objective-C app project built with `xcodebuild` | `** BUILD SUCCEEDED **`, `@import CYLTabBarController;` in an `.m` file. |
 | 4e | `git grep -n <old pin>` in every project; a 5.9-manifest consumer resolves | No hit; resolve exits 0. |
@@ -600,3 +601,48 @@ repositories: CYLDeallocBlockExecutor-Swift                   du -sk: repositori
 | Manifest without the Lottie package | 0.35 MB (0.12 repositories + 0.23 checkouts, artifacts 0) |
 
 Limits: resolve only, the variant was not compiled (the Lottie player target would need its own source mirror folder without the `import Lottie` files), and a real mirror would also have to keep the Rive package out of the manifest the same way. The numbers show the size of the lever, not a finished fix. **Row 3c stays 0**; the decision (a Lottie-free source mirror, or a second product that carries Lottie) is the owner's.
+
+## Rows 5b, 2b, 1c measured on 2026-12-04, and a correction of the score (the totals 71 and 72 were inflated)
+
+**Correction.** Adding the rows one by one shows that the earlier totals counted points twice: 3a was 12 in the table of 42 and was added again as "+6", 3d was 1 and was added again as "+3", 3c kept 3 after it was declared 0, and the 3 points of row 5 were counted a second time as "5b +1". The ledger below is read from the rubric row by row and replaces every earlier total (42, 50, 62, 71, 72).
+
+Both runs on this Mac (macOS 27, Xcode 27.2), checkout of `feat/harmony-animated-item-engines` with the two scripts of this commit.
+
+`scripts/ci-spm-products.sh`: exit 0, 10 builds `** BUILD SUCCEEDED **` (default 4, `traits: []` 2, `Rive` 2, `Lottie`+`Rive` 2), then:
+
+```text
+traits: [] dependency repositories: 124 KB: CYLDeallocBlockExecutor-Swift-e6563851
+All products build alone, and the tab bar builds without Lottie, with Rive and with both.
+```
+
+`CYL_SIM_UDID=5084F21B-20E7-4EAE-A073-C92ABA82CDD2 scripts/ci-spm-runtime.sh` (own simulator, iPhone 18 Pro, iOS 27.2):
+
+```text
+=== default expected [GIF,Lottie]: rc 0, Executed 5 tests, with 0 failures      GIF, Lottie: view on own tab; PAG, Rive, SVGA: no view, static image visible
+=== none (traits: []) expected [GIF]: rc 0, Executed 5 tests, with 0 failures   GIF: view; Lottie, PAG, Rive, SVGA: static image
+=== rive expected [GIF,Rive]: rc 0, Executed 5 tests, with 0 failures           GIF, Rive (CYLRiveLegacyTabBarItemAnimationView): view; others static
+=== both expected [GIF,Lottie,Rive]: rc 0, Executed 5 tests, with 0 failures    GIF, Lottie (CYLCompatibleLOTAnimationView), Rive: view; PAG, SVGA static
+```
+
+Limits: the repository has no `.pag` sample, so the PAG tab is configured with a file that does not exist; PAG and SVGA have no engine under SwiftPM, so their 1c stays 0 (the owner's binary-target decision).
+
+**Row 1d is open (0).** The product `CYLAnimatedItem` is the targets `CYLAnimatedItem` and `CYLAnimatedItemViews`; of the animators it has only the GIF view source, and the GIF, Lottie and Rive animators are in the tab bar's targets. Parity with CocoaPods `CYLAnimatedItem/<Engine>` needs those animators moved between targets, a restructure that was not done in this push.
+
+| Row | Points | of | State |
+|:--|--:|--:|:--|
+| 1a | 4 | 10 | Lottie, Rive (SwiftPM command line; Xcode keeps the Lottie clone, see row 4b) |
+| 1b | 6 | 10 | Lottie, Rive, GIF |
+| 1c | 9 | 15 | Lottie, Rive, GIF (run above); PAG, SVGA 0 |
+| 1d | 0 | 5 | open, see above |
+| 2a, 2b, 2c | 10 | 10 | `ci-spm-products.sh`; `ci-spm-runtime.sh` |
+| 3a | 6 | 12 | 11.7 MB with the cache |
+| 3b | 5 | 5 | Dealloc share at most 10 MB |
+| 3c | 0 | 5 | fails for Xcode consumers |
+| 3d | 3 | 3 | side by side with CocoaPods |
+| 4a to 4e | 15 | 15 | as recorded above |
+| 5a | 0 | 4 | not scored until its command and output are here |
+| 5b | 1 | 3 | heads green before this push; the trait cells and the size limit are asserted now; 3 once this head is green |
+| 5c | 3 | 3 | including this correction |
+| **Total** | **62** | **100** | |
+
+Peer evidence for 4e, not re-run here: CYLSearchViewController pull request 23, `docs/Swift-Package-Manager.md` Result 7 (tab bar `1.100.2` + PlaceHolder-Swift `2.0.0` + CYLSearch mirror `0.1.0` build with the engine off and on).

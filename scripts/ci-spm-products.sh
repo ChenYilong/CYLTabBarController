@@ -77,6 +77,11 @@ run_package "$WORK/nolottie" ", traits: []" "${NO_LOTTIE_CASES[@]}"
 run_package "$WORK/rive" ', traits: [.trait(name: "Rive")]' \
     "RiveBadge:CYLBadge:CYLBadge:CYLTabBarBadgeView() as UIView" \
     "RiveFull:CYLTabBarController:CYLTabBarController:CYLTabBarController() as UIViewController"
+# [EN] The pair `Lottie` + `Rive` (naming a trait replaces the default one, so both are named): both packages are downloaded and the tab bar builds. Row 5b of docs/Swift-Package-Slimming.md.
+# [CN] `Lottie` 加 `Rive` 两个 trait 一起开（写了 trait 就会替换默认的 trait，所以两个都要写）：两个包都下载，TabBar 能编译。docs/Swift-Package-Slimming.md 的 5b 行。
+run_package "$WORK/pair" ', traits: [.trait(name: "Lottie"), .trait(name: "Rive")]' \
+    "PairBadge:CYLBadge:CYLBadge:CYLTabBarBadgeView() as UIView" \
+    "PairFull:CYLTabBarController:CYLTabBarController:CYLTabBarController() as UIViewController"
 
 # [EN] With `traits: []` lottie-spm must not be downloaded. [CN] 使用 `traits: []` 时不得下载 lottie-spm。
 if compgen -G "$WORK/sp-nolottie/repositories/lottie-spm*" > /dev/null; then
@@ -92,4 +97,20 @@ if ! compgen -G "$WORK/sp-rive/repositories/rive-ios*" > /dev/null; then
     echo "error: the trait Rive did not download rive-ios" >&2
     exit 1
 fi
-echo "All products build alone, and the tab bar builds without Lottie and with Rive."
+if ! compgen -G "$WORK/sp-pair/repositories/lottie-spm*" > /dev/null || ! compgen -G "$WORK/sp-pair/repositories/rive-ios*" > /dev/null; then
+    echo "error: the traits Lottie and Rive together did not download both packages" >&2
+    exit 1
+fi
+# [EN] Size limit of row 3a for what a no-engine consumer clones (the dependency repositories; the mirror itself is measured by scripts/spm-mirror-cold.sh): at most 10 MB, and only CYLDeallocBlockExecutor-Swift.
+# [CN] 3a 行的大小上限，针对不带引擎的使用方克隆的依赖仓库（镜像本身由 scripts/spm-mirror-cold.sh 测量）：不超过 10 MB，且只有 CYLDeallocBlockExecutor-Swift。
+NOENGINE_KB="$(du -sk "$WORK/sp-nolottie/repositories" | cut -f1)"
+echo "traits: [] dependency repositories: ${NOENGINE_KB} KB: $(find "$WORK/sp-nolottie/repositories" -mindepth 1 -maxdepth 1 -exec basename {} \; | tr '\n' ' ')"
+if [[ "$NOENGINE_KB" -gt 10240 ]]; then
+    echo "error: traits: [] cloned more than 10 MB of dependency repositories" >&2
+    exit 1
+fi
+if [[ "$(find "$WORK/sp-nolottie/repositories" -mindepth 1 -maxdepth 1 | wc -l | tr -d ' ')" -ne 1 ]]; then
+    echo "error: traits: [] cloned more than CYLDeallocBlockExecutor-Swift" >&2
+    exit 1
+fi
+echo "All products build alone, and the tab bar builds without Lottie, with Rive and with both."

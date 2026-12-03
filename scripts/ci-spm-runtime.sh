@@ -91,6 +91,69 @@ final class T: XCTestCase {
             }
         }
     }
+    // [EN] Rows 2b and 1c on a real tab bar: five tabs configured with keys for all five engines (CYLTabBarAnimationURL). Every tab keeps its static
+    //      image and nothing crashes; the animation views in the tab bar are those of the enabled engines only (PAG has no SwiftPM engine).
+    // [CN] 真实 TabBar 上的 2b 与 1c：五个 Tab 配置了全部五种引擎的键（CYLTabBarAnimationURL）。每个 Tab 保留静态图片且不崩溃；TabBar 里的
+    //      动画视图只来自已开启的引擎（SwiftPM 没有 PAG 引擎）。
+    @MainActor func testFiveEngineConfigurationShowsStaticImagesAndOnlyEnabledViews() {
+        let root = ProcessInfo.processInfo.environment["CYL_ASSETS"] ?? ""
+        let enabled = Set("$expected".split(separator: ",").map(String.init))
+        let files: [(String, String)] = [
+            ("GIF", "CYLTabBarController/Resources/CYLTabBarController.bundle/cyl_tab_sample_animated.gif"),
+            ("Lottie", "CYLTabBarControllerTests/Fixtures/multicolor-green_lottie_tab_mine.json"),
+            ("Rive", "CrossPlatform/harmonyos-cyltabbar/entry/src/main/resources/rawfile/rive/house.riv"),
+            ("SVGA", "CrossPlatform/harmonyos-cyltabbar/entry/src/main/resources/rawfile/svga/tab_home.svga"),
+            ("PAG", "no-such-sample.pag"),
+        ]
+        let image = UIImage(systemName: "house")!
+        let controllers = files.map { _ in UIViewController() }
+        let attributes: [[AnyHashable: Any]] = files.map { entry in
+            ["CYLTabBarItemTitle": entry.0, "CYLTabBarItemImage": image, "CYLTabBarItemSelectedImage": image,
+             "CYLTabBarAnimationURL": URL(fileURLWithPath: root + "/" + entry.1)]
+        }
+        let tabs = CYLTabBarController(viewControllers: controllers, tabBarItemsAttributes: attributes)
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 402, height: 874))
+        window.rootViewController = tabs
+        window.makeKeyAndVisible()
+        for index in files.indices {
+            tabs.selectedIndex = index
+            window.layoutIfNeeded()
+            RunLoop.main.run(until: Date(timeIntervalSinceNow: 1.0))
+        }
+        // [EN] Per tab button, so a view cannot be credited to another tab. [CN] 按每个 Tab 按钮分别收集，避免把某个视图算到别的 Tab 上。
+        for index in files.indices {
+            let engine = files[index].0
+            tabs.selectedIndex = index
+            window.layoutIfNeeded()
+            RunLoop.main.run(until: Date(timeIntervalSinceNow: 1.0))
+            guard let button = controllers[index].cyl_tabButton ?? tabs.viewControllers![index].cyl_tabButton else {
+                XCTFail("\\(engine): no tab button")
+                continue
+            }
+            var classes = [String]()
+            var visibleImages = 0
+            func collect(_ view: UIView, hidden: Bool) {
+                let isHidden = hidden || view.isHidden || view.alpha < 0.01
+                if CYLTabBarItemAnimationFactory.isAnimationView(view) {
+                    classes.append(String(describing: type(of: view)))
+                    return
+                }
+                if !isHidden, let imageView = view as? UIImageView, imageView.image != nil { visibleImages += 1 }
+                view.subviews.forEach { collect(\$0, hidden: isHidden) }
+            }
+            collect(button, hidden: false)
+            print("TABCLASSES \\(engine) views=[\\(classes.joined(separator: ","))] visibleStaticImages=\\(visibleImages)")
+            if enabled.contains(engine) {
+                // [EN] The Lottie view's class is CYLCompatibleLOTAnimationView. [CN] Lottie 视图的类名是 CYLCompatibleLOTAnimationView。
+                let marker = engine == "Lottie" ? "LOTAnimationView" : engine
+                XCTAssertTrue(classes.contains { \$0.localizedCaseInsensitiveContains(marker) }, "\\(engine): its view is not on its own tab: \\(classes)")
+            } else {
+                XCTAssertTrue(classes.isEmpty, "\\(engine) is off, but its tab has \\(classes)")
+                XCTAssertGreaterThan(visibleImages, 0, "\\(engine) is off and its tab shows no static image")
+            }
+        }
+        window.isHidden = true
+    }
     @MainActor func testTabBarControllerCanBeMade() {
         XCTAssertNotNil(makeTabBarController())
     }
@@ -99,10 +162,10 @@ EOS
     ( cd "$dir" && TEST_RUNNER_CYL_ASSETS="$ROOT" xcodebuild test -scheme Consumer -destination "platform=iOS Simulator,id=$UDID" -derivedDataPath "$dir/dd" \
         -clonedSourcePackagesDirPath "$WORK/sp-$name" -packageCachePath "$WORK/cache-$name" > test.log 2>&1 )
     rc=$?
-    grep -h "VIEWCLASS" "$dir/test.log" | sort -u | sed 's/^/    /'
+    grep -hE "VIEWCLASS|TABCLASSES" "$dir/test.log" | sort -u | sed 's/^/    /'
     echo "=== $name (traits:${traits:- default}) expected [$expected]: rc $rc, $(grep -o 'Executed [0-9]* tests\?, with [0-9]* failures' "$dir/test.log" | tail -1)"
-    # [EN] A run that did not execute exactly the 4 tests with 0 failures is a failure (an earlier version printed "Executed 0 tests" and still exited 0). [CN] 没有执行任何测试的运行视为失败。
-    if [ "$rc" -eq 0 ] && ! grep -Eq 'Executed 4 tests, with 0 failures' "$dir/test.log"; then echo "error: no test was executed in $name" >&2; rc=1; fi
+    # [EN] A run that did not execute exactly the 5 tests with 0 failures is a failure (an earlier version printed "Executed 0 tests" and still exited 0). [CN] 没有执行任何测试的运行视为失败。
+    if [ "$rc" -eq 0 ] && ! grep -Eq 'Executed 5 tests, with 0 failures' "$dir/test.log"; then echo "error: no test was executed in $name" >&2; rc=1; fi
     [ "$rc" -eq 0 ] || { grep -E ': error:|failed' "$dir/test.log" | sort -u | head -5; status=1; }
 done
 echo "Work folder (delete when done): $WORK"
