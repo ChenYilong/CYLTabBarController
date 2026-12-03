@@ -50,6 +50,8 @@ No file was removed, no history was rewritten, and nothing was force-pushed.
 | [Plan run on 2026-12-04: row 5b read, macOS 26 evidence for the 1.100.2 fix (72 / 100)](#plan-run-on-2026-12-04-row-5b-read-macos-26-evidence-for-the-11002-fix-72--100) | [Plan run on 2026-12-04: row 5b read, macOS 26 evidence for the 1.100.2 fix (72 / 100)](#plan-run-on-2026-12-04-row-5b-read-macos-26-evidence-for-the-11002-fix-72--100) |
 | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Measured, not published: what an Xcode project would download if the manifest had no Lottie package (2026-12-04)](#measured-not-published-what-an-xcode-project-would-download-if-the-manifest-had-no-lottie-package-2026-12-04) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Measured, not published: what an Xcode project would download if the manifest had no Lottie package (2026-12-04)](#measured-not-published-what-an-xcode-project-would-download-if-the-manifest-had-no-lottie-package-2026-12-04) |
 | [Rows 5b, 2b, 1c measured on 2026-12-04, and a correction of the score (the totals 71 and 72 were inflated)](#rows-5b-2b-1c-measured-on-2026-12-04-and-a-correction-of-the-score-the-totals-71-and-72-were-inflated) | [Rows 5b, 2b, 1c measured on 2026-12-04, and a correction of the score (the totals 71 and 72 were inflated)](#rows-5b-2b-1c-measured-on-2026-12-04-and-a-correction-of-the-score-the-totals-71-and-72-were-inflated) |
+| [Acceptance commands, rest of the run (2026-12-04, head `ac1d486b`, Xcode 27.2): 66 / 100](#acceptance-commands-rest-of-the-run-2026-12-04-head-ac1d486b-xcode-272-66--100) | [Acceptance commands, rest of the run (2026-12-04, head `ac1d486b`, Xcode 27.2): 66 / 100](#acceptance-commands-rest-of-the-run-2026-12-04-head-ac1d486b-xcode-272-66--100) |
+| [Release 1.100.3 to test the release workflow (2026-12-04, owner)](#release-11003-to-test-the-release-workflow-2026-12-04-owner) | [Release 1.100.3 to test the release workflow (2026-12-04, owner)](#release-11003-to-test-the-release-workflow-2026-12-04-owner) |
 
 <!-- navigation:end -->
 
@@ -646,3 +648,32 @@ Limits: the repository has no `.pag` sample, so the PAG tab is configured with a
 | **Total** | **62** | **100** | |
 
 Peer evidence for 4e, not re-run here: CYLSearchViewController pull request 23, `docs/Swift-Package-Manager.md` Result 7 (tab bar `1.100.2` + PlaceHolder-Swift `2.0.0` + CYLSearch mirror `0.1.0` build with the engine off and on).
+
+## Acceptance commands, rest of the run (2026-12-04, head `ac1d486b`, Xcode 27.2): 66 / 100
+
+`scripts/spm-mirror-cold.sh` against the published mirror:
+
+```text
+noengine: resolve rc 0 in 9 s
+  repositories: 2768 KB; checkouts: 6120 KB; artifacts: 0 KB; cache: 2768 KB
+  repository: CYLDeallocBlockExecutor-Swift 120 KB, CYLTabBarController-Swift 2648 KB
+  build rc 0 in 20 s, errors 0
+default: resolve rc 0 in 75 s
+  repositories: 96108 KB; checkouts: 6408 KB; artifacts: 207584 KB; cache: 150004 KB
+  repository: also lottie-spm 93340 KB
+  build rc 0 in 20 s, errors 0
+```
+
+A `// swift-tools-version:5.9` consumer of the mirror, `from: "1.100.2"`, product `CYLBadge`: `swift package resolve` exit 0; resolved
+`1.100.2`, CYLDeallocBlockExecutor-Swift `1.4.0`, lottie-spm `4.6.1`.
+
+Row 5a: `scripts/ci-build-example.sh Example-Swift` and `Example-Rive` (`pod install`, `xcodebuild`): both `** BUILD SUCCEEDED **`; `nm` of
+the app binaries shows `CYLLottieTabBarItemAnimator`, `CYLLottieSwiftTabBarItemAnimationPlayer`, `CYLCompatibleLOTAnimationView` (both apps)
+and `CYLRiveTabBarItemAnimationView`, `CYLRiveLegacyTabBarItemAnimationView` (Example-Rive). **Row 5a: 4 / 4. Total 62 -> 66.**
+
+## Release 1.100.3 to test the release workflow (2026-12-04, owner)
+
+Owner (translated from Chinese): "I have added SWIFT_MIRROR_TOKEN. Please publish a small version, publish the matching version of the
+`-Swift` mirror too, and test that this repository's release script works." The secret has the name `SWIFT_MIRROR_TOKEN`; `release.yml` now
+reads it, with `SPM_MIRROR_TOKEN` (the name in the section above) as the fallback. The tag `1.100.3` is on the branch of pull request 824,
+because `release.yml` runs from the tagged commit and `master` has no mirror step yet; `master` does not contain `1.100.3`.
