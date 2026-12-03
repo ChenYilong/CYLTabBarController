@@ -47,6 +47,7 @@ No file was removed, no history was rewritten, and nothing was force-pushed.
 | [Score on 2026-12-03, rows 3a and 3d measured: 71 / 100, and the reply to issue 826 is held](#score-on-2026-12-03-rows-3a-and-3d-measured-71--100-and-the-reply-to-issue-826-is-held) | [Score on 2026-12-03, rows 3a and 3d measured: 71 / 100, and the reply to issue 826 is held](#score-on-2026-12-03-rows-3a-and-3d-measured-71--100-and-the-reply-to-issue-826-is-held) |
 | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Reply to issue 826: held (decision of 2026-12-03, advisor; the owner can overrule)](#reply-to-issue-826-held-decision-of-2026-12-03-advisor-the-owner-can-overrule) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Reply to issue 826: held (decision of 2026-12-03, advisor; the owner can overrule)](#reply-to-issue-826-held-decision-of-2026-12-03-advisor-the-owner-can-overrule) |
 | [`canImport` of an undeclared module: a random build failure of dependents (fixed 2026-12-03)](#canimport-of-an-undeclared-module-a-random-build-failure-of-dependents-fixed-2026-12-03) | [`canImport` of an undeclared module: a random build failure of dependents (fixed 2026-12-03)](#canimport-of-an-undeclared-module-a-random-build-failure-of-dependents-fixed-2026-12-03) |
+| [Plan run on 2026-12-04: row 5b read, macOS 26 evidence for the 1.100.2 fix (72 / 100)](#plan-run-on-2026-12-04-row-5b-read-macos-26-evidence-for-the-11002-fix-72--100) | [Plan run on 2026-12-04: row 5b read, macOS 26 evidence for the 1.100.2 fix (72 / 100)](#plan-run-on-2026-12-04-row-5b-read-macos-26-evidence-for-the-11002-fix-72--100) |
 
 <!-- navigation:end -->
 
@@ -559,3 +560,22 @@ Limits: macos-26 and Xcode 26 are not available on this Mac; the check proves th
 | `CYLTabBarController` (`traits: []`) | 3 of 3 `BUILD SUCCEEDED` (28 to 30 s) |
 
 CollectionViewClassifyMenu moves its `from:` (Package.swift and Example-SPM) to `1.100.2`; its CI on macos-26 is the check on the runner that failed.
+
+## Plan run on 2026-12-04: row 5b read, macOS 26 evidence for the 1.100.2 fix (72 / 100)
+
+Read through the GitHub MCP only (`actions_list`, `actions_get`, `pull_request_read`), 2026-12-03 07:00 to 08:30 UTC. The score stays below the gate of the reply to issue 826 (every acceptance command passes), so the reply stays held.
+
+| Row 5b input | Head | Result |
+|:--|:--|:--|
+| Pull request 824 | `9007ab07` (code), `8af35f46` (documents only, now the head) | iOS run 47028257161 `success` 07:03 UTC (17 jobs: Unit tests, Carthage, framework build and analyze, pod lib lint and 12 demo builds on macos-26); the 7 other workflows `success`. `8af35f46`: all 8 workflows `success` (documents only, rule 10 of `docs/instructions/ci-cd.md`; the code evidence is `9007ab07`). |
+| Pull request 813 | `3f778261` | iOS run 46999868691 `success` (04:37 UTC), Android, Animation tests, Plus child theme, WeChat Mini Program and Docs navigation `success`. |
+| Pull request 825 | `eabea648` (merged 2026-12-02 05:14 UTC) | iOS run 46791294059 `success`, Docs navigation `success`. |
+
+**Row 5b scores 1 of 3** (was 0): the final heads of 824, 813 and 825 are green. The other half of the row ("`ci-spm-products.sh` covers every trait cell") stays open: GIF, PAG and SVGA have no trait cell yet. Total **72 / 100**.
+
+**The macOS 26 gap of the 1.100.2 fix (commit `eeb010f9` said "macos-26 / Xcode 26 not run here"), what is and is not shown:**
+
+- Shown on macos-26: pull request 824 run 47028257161, job "Demo Example-Swift-SwiftManager", step "Each SwiftPM product alone" `success` (05:37 to 05:45 UTC): every product builds alone from the local package; and job "Unit tests" `success` (the 30 s waits of `c6ec6be9` held).
+- Not shown: a macos-26 explicit-module build of the mirror tag **by URL**, which is where the random `CYLUtilsObjC` error was seen. CYLSearchViewController's repin pull request (head `3bb5af0a`, iOS run 47058423998, macos-26: Unit tests, pod lib lint, Example build and analyze, Example screenshots, all `success`) runs CocoaPods jobs, not the SwiftPM mirror; its SwiftPM cold build (`scripts/ci-spm.sh --core local`) ran on the Mac session, not on macos-26.
+- CYLTableViewPlaceHolder: pull request 45 was merged on 2026-12-02 20:50 UTC with head `2ade3825`, before the repin; the repin `af882055` is in the new pull request 46 (head `bbbedb8a`, base master); its macos-26 jobs were only queued on 2026-12-03.
+- So the check stays open until CollectionViewClassifyMenu runs its macos-26 CI three times on the tag, as it asked, and pull request 46 reports its macos-26 result.
