@@ -6,11 +6,11 @@ tag; read this file whenever a task has to wait for a CI result. The commands pe
 
 1. **Trigger.** Every time you need to wait for a CI result: a pushed head, a pull request check, a job in the queue.
 2. **Do not idle while CI runs.** In the same turn, start the local equivalent of each CI job that applies to the change, on the
-   same commit that was pushed (or will be pushed). Start with the cheapest job that can fail. Long jobs (pod lib lint, the demo
+   same commit that was pushed (or will be pushed). Start with the cheapest job that can fail. Long jobs (the SwiftPM lint, the demo
    builds) run in the background; wait for them with a monitor, not with sleep chains.
-3. **Equivalent means the same command or script.** Use the table in [testing.md](testing.md) (shellcheck, pod lib lint,
+3. **Equivalent means the same command or script.** Use the table in [testing.md](testing.md) (shellcheck, `scripts/spm-lint.sh`,
    framework build and analyze, unit tests, Carthage, demo jobs) and the scripts the workflow calls (`scripts/ci-build-example.sh`,
-   `scripts/ci-spm-products.sh`, `scripts/pod-lint.sh`). Read a script before running it; use only this session's simulators, by UDID.
+   `scripts/ci-spm-products.sh`, `scripts/release.sh`). Read a script before running it; use only this session's simulators, by UDID.
 4. **When CI fails.** Read the log of the failing job (`mcp__github__get_job_logs`, or `gh run view --log-failed` if it is allowed),
    reproduce the failure locally with the job's own command, fix it, and run the same command locally until it passes. Then push
    **once**: a push starts a new run and, does not cancel the running CI of the previous head since 2026-12-02 (rule 10: no cancelling; a newer pending job replaces an older pending one), so batch the fixes. Never put a skip marker in a commit.

@@ -60,9 +60,10 @@ jobs:
       - uses: actions/checkout@v4
       - run: shellcheck scripts/*.sh
 
-  # [EN] Full `pod lib lint`, the verification CLAUDE.md asks for. [CN] 完整的 `pod lib lint`，即 CLAUDE.md 要求的验证。
+  # [EN] Swift Package Manager lint (replaces the CocoaPods lint, owner 2026-12-04): undeclared imports, then an explicit-module build.
+  # [CN] Swift Package Manager 检查（替代 CocoaPods 检查，owner 2026-12-04）：未声明的 import，以及显式模块构建。
   lint:
-    name: pod lib lint
+    name: SwiftPM lint
     needs: changes
     if: needs.changes.outputs.code == 'true'
     # [EN] Concurrency is per job, not per workflow (docs/instructions/ci-cd.md rule 10): a workflow-level group keeps a whole new run, `changes` included, pending behind an older run; a skipped job gets a group of its own run. Never cancel. [CN] 并发按 job 而不是按 workflow：workflow 级别的组会让整个新运行（含 `changes`）排在旧运行后面；被跳过的 job 用自己运行的组；不取消。
@@ -70,29 +71,18 @@ jobs:
       group: ${{ needs.changes.outputs.code == 'true' && format('ios-{0}-lint-{1}', github.ref, matrix.demo) || format('ios-skip-{0}-lint-{1}', github.run_id, matrix.demo) }}
       cancel-in-progress: false
     runs-on: ${{ vars.MACOS_RUNNER || 'macos-26' }}
-    # [EN] The lint takes 42 to 44 minutes (every subspec, Lottie in Release); 45 cancelled run 44750813149. [CN] lint 需要 42 到 44 分钟（所有子库，Lottie Release 编译）；45 分钟曾取消运行 44750813149。
-    timeout-minutes: 90
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
-      - name: CocoaPods cache
-        if: needs.changes.outputs.code == 'true'
-        uses: actions/cache@v4
-        with:
-          path: |
-            ~/.cocoapods/repos
-            ~/Library/Caches/CocoaPods
-          key: pods-${{ runner.os }}-lint-${{ hashFiles('CYLTabBarController.podspec', '**/Podfile', '**/Podfile.lock') }}
-          restore-keys: pods-${{ runner.os }}-lint-
       - name: Versions
         if: needs.changes.outputs.code == 'true'
         run: |
           sw_vers
           xcodebuild -version
           xcodebuild -showsdks | grep -i iphone
-          pod --version || sudo gem install cocoapods
-      - name: pod lib lint
+      - name: SwiftPM lint
         if: needs.changes.outputs.code == 'true'
-        run: scripts/pod-lint.sh lib --verbose
+        run: scripts/spm-lint.sh
 
   # [EN] The framework target Carthage builds, then the static analyzer; a warning in the library's sources fails the job.
   # [CN] Carthage 使用的 framework target，以及静态分析；本库源码中出现警告时该 job 失败。
@@ -197,10 +187,10 @@ jobs:
           if-no-files-found: ignore
 
   # [EN] Carthage: the XCFramework a release attaches for Carthage's binary spec (docs/Carthage.md), built as the
-  #      Release workflow builds it (`scripts/pod-lint.sh xcframework`, from a copy without CrossPlatform/), then a check
+  #      Release workflow builds it (`scripts/release.sh xcframework`, from a copy without CrossPlatform/), then a check
   #      that the binary spec is valid JSON.
   # [CN] Carthage：发布时附在 Release 上、供 Carthage 二进制规格使用的 XCFramework（docs/Carthage.md），构建方式与 Release workflow
-  #      相同（`scripts/pod-lint.sh xcframework`，从去掉 CrossPlatform/ 的副本构建），随后检查二进制规格是合法的 JSON。
+  #      相同（`scripts/release.sh xcframework`，从去掉 CrossPlatform/ 的副本构建），随后检查二进制规格是合法的 JSON。
   carthage:
     name: Carthage
     needs: changes
@@ -219,7 +209,7 @@ jobs:
       - name: XCFramework for the Carthage binary spec
         if: needs.changes.outputs.code == 'true'
         run: |
-          scripts/pod-lint.sh xcframework
+          scripts/release.sh xcframework
           unzip -l build/CYLTabBarController.xcframework.zip | grep -q "CYLTabBarController.xcframework/Info.plist"
           unzip -l build/CYLTabBarController.xcframework.zip | grep -q "CYLAnimatedItem.xcframework/Info.plist"
           unzip -l build/CYLTabBarController.xcframework.zip | grep -q "CYLBadge.xcframework/Info.plist"

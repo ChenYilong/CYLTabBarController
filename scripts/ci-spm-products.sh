@@ -94,7 +94,7 @@ run_package "$WORK/all" ', traits: [.trait(name: "Lottie"), .trait(name: "Rive")
     "AllBadge:CYLBadge:CYLBadge:CYLTabBarBadgeView() as UIView" \
     "AllFull:CYLTabBarController:CYLTabBarController:CYLTabBarController() as UIViewController"
 for key in default nolottie rive pair pag svga all; do
-    echo "repositories ($key): $(du -sk "$WORK/sp-$key/repositories" | cut -f1) KB, artifacts: $( [ -d "$WORK/sp-$key/artifacts" ] && du -sk "$WORK/sp-$key/artifacts" | cut -f1 || echo 0) KB: $(ls "$WORK/sp-$key/repositories" | sed 's/-[0-9a-f]*$//' | tr '\n' ' ')"
+    echo "repositories ($key): $(du -sk "$WORK/sp-$key/repositories" | cut -f1) KB, artifacts: $( [ -d "$WORK/sp-$key/artifacts" ] && du -sk "$WORK/sp-$key/artifacts" | cut -f1 || echo 0) KB: $(find "$WORK/sp-$key/repositories" -mindepth 1 -maxdepth 1 -exec basename {} \; | sed 's/-[0-9a-f]*$//' | tr '\n' ' ')"
 done
 # [EN] A PAG or SVGA package only with its trait. [CN] 只有开启对应 trait 才下载 PAG、SVGA 的包。
 for key in default nolottie rive pair; do

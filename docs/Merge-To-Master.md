@@ -50,6 +50,7 @@
 | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Added to this task (2026-12-04, from the CYLSearchViewController session and the owner)](#added-to-this-task-2026-12-04-from-the-cylsearchviewcontroller-session-and-the-owner) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Added to this task (2026-12-04, from the CYLSearchViewController session and the owner)](#added-to-this-task-2026-12-04-from-the-cylsearchviewcontroller-session-and-the-owner) |
 | [Task log: release script and Flutter on SwiftPM (2026-12-04)](#task-log-release-script-and-flutter-on-swiftpm-2026-12-04) | [Task log: release script and Flutter on SwiftPM (2026-12-04)](#task-log-release-script-and-flutter-on-swiftpm-2026-12-04) |
 | [Task log: CI efficiency rule (2026-12-04)](#task-log-ci-efficiency-rule-2026-12-04) | [Task log: CI efficiency rule (2026-12-04)](#task-log-ci-efficiency-rule-2026-12-04) |
+| [Task log: replace pod lib lint with SwiftPM (2026-12-04)](#task-log-replace-pod-lib-lint-with-swiftpm-2026-12-04) | [Task log: replace pod lib lint with SwiftPM (2026-12-04)](#task-log-replace-pod-lib-lint-with-swiftpm-2026-12-04) |
 
 <!-- navigation:end -->
 
@@ -737,3 +738,10 @@ English: at every commit check whether the CI of every open pull request still n
 runs or remind the owner with the command. Done: AGENTS.md (tag `ci-cd`), docs/instructions/ci-cd.md rule 14; cancelled the three named
 runs and 47239721978 (CYLSearchViewController) and 47222923030, 47223930951, 47223931641, 47223931026 (head 736b014a and older, no
 longer to be tagged). Status: **DONE**.
+
+## Task log: replace pod lib lint with SwiftPM (2026-12-04)
+
+> CI 的 pod lib lint 任务会失败。先修它。应该改为spm对应的指令，而ci不应该保留任何cocoapods相关指令。 / 修复ci错误 移除pod lib lint 完成spm版本同等效果的指令
+
+English: replace the CocoaPods lint with a SwiftPM command of the same effect; CI keeps no CocoaPods command. Status: **TODO** until the
+pushed head is green.

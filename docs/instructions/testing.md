@@ -4,13 +4,13 @@ Full text of the `testing` rules. [AGENTS.md](../../AGENTS.md#testing-ci-and-com
 read this file when a task touches the tag. Moved verbatim from AGENTS.md on 2026-11-22 (instruction files are organized
 by tag and kept under 200 lines: see [instructions.md](instructions.md)).
 
-- **Verify** before pushing: `pod lib lint CYLTabBarController.podspec --quick`, plus a build or static check of the
+- **Verify** before pushing: `scripts/spm-lint.sh` (it replaced `pod lib lint`, owner 2026-12-04), plus a build or static check of the
   changed code. Say plainly what could not be verified.
 
 - **Code written without a compiler (added 2026-11-23)**: when Swift or Objective-C is written where it cannot be built
   (a Linux session, no Xcode), (1) say so in the commit message ("not compiled here"); (2) run
   `python3 scripts/check-swift-protocol-bodies.py CYLTabBarController` and, for Objective-C, `clang -fsyntax-only` against stubs
-  where that is possible; (3) do not rely on the Linux checks: the iOS CI build (pod lib lint, the demos) is the real check,
+  where that is possible; (3) do not rely on the Linux checks: the iOS CI build (the SwiftPM lint, the demos) is the real check,
   so look at its result before telling anyone the code works. Downstream repositories pin this repository's *latest commit
   on any branch* (`scripts/latest-cyl-commit.sh`), so a commit pushed without a compiler can break an integrator before CI
   has run on it (CYLTableViewPlaceHolder, `e0d5e960`). Prefer pushing such code only after the review step above, and fix a
@@ -38,7 +38,7 @@ by tag and kept under 200 lines: see [instructions.md](instructions.md)).
 ## Commands
 
 ```sh
-pod lib lint CYLTabBarController.podspec --quick
+scripts/spm-lint.sh
 scripts/unit-tests.sh "iPhone 17 Pro Max"
 scripts/ci-build-example.sh <demo folder>
 python3 scripts/update-docs-navigation.py
@@ -72,7 +72,7 @@ it.
 | CI job (`ios.yml`) | Local command |
 |:---|:---|
 | shellcheck | `shellcheck scripts/*.sh` |
-| pod lib lint | `scripts/pod-lint.sh lib --verbose` (42 to 44 minutes on CI) |
+| SwiftPM lint | `scripts/spm-lint.sh` (replaced `pod lib lint` on 2026-12-04) |
 | Framework build and analyze | its two `xcodebuild` commands, then its warning count, which must be 0 |
 | Unit tests | `scripts/unit-tests.sh`, or `xcodebuild test` of the framework scheme on this session's simulator |
 | Carthage | `scripts/pod-lint.sh xcframework`, then the job's `unzip` and JSON checks |

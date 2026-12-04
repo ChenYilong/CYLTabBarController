@@ -79,7 +79,7 @@ when the versions are unchanged and rewrites it when macOS or Xcode differs (Xco
 ## Commands
 
 ```sh
-pod lib lint CYLTabBarController.podspec --quick            # before every push
+scripts/spm-lint.sh                                          # before every push (replaced pod lib lint, 2026-12-04)
 scripts/unit-tests.sh "iPhone 17 Pro Max"                   # the unit tests (scheme CYLTabBarController-Framework)
 scripts/ci-build-example.sh <demo folder>                   # one demo, as CI builds it
 scripts/plus-child-theme-test.sh "iPhone 17 Pro Max"        # plus child + theme, on a simulator

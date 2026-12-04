@@ -173,3 +173,5 @@ Android API 37 emulator (1080x2400, headless), Windows 11, CYLTabBarController b
   Rive subspecs (`cyl-new-project`) still describes those two engines until the trial shows otherwise.
 - **Also still CocoaPods (found 2026-12-04):** `Example-Swift-04`. It needs the local library and `CollectionViewClassifyMenu-Swift`,
   which depends on the `-Swift` mirror; SwiftPM refuses the two packages together ("multiple similar targets").
+- **Superseded the same day (owner, 2026-12-04):** "移除pod lib lint 完成spm版本同等效果的指令". `pod lib lint` left CI and the instructions;
+  `scripts/spm-lint.sh` is the check. CI runs no CocoaPods command.

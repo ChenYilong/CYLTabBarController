@@ -52,6 +52,8 @@ No file was removed, no history was rewritten, and nothing was force-pushed.
 | [Rows 5b, 2b, 1c measured on 2026-12-04, and a correction of the score (the totals 71 and 72 were inflated)](#rows-5b-2b-1c-measured-on-2026-12-04-and-a-correction-of-the-score-the-totals-71-and-72-were-inflated) | [Rows 5b, 2b, 1c measured on 2026-12-04, and a correction of the score (the totals 71 and 72 were inflated)](#rows-5b-2b-1c-measured-on-2026-12-04-and-a-correction-of-the-score-the-totals-71-and-72-were-inflated) |
 | [Acceptance commands, rest of the run (2026-12-04, head `ac1d486b`, Xcode 27.2): 66 / 100](#acceptance-commands-rest-of-the-run-2026-12-04-head-ac1d486b-xcode-272-66--100) | [Acceptance commands, rest of the run (2026-12-04, head `ac1d486b`, Xcode 27.2): 66 / 100](#acceptance-commands-rest-of-the-run-2026-12-04-head-ac1d486b-xcode-272-66--100) |
 | [Release 1.100.3 to test the release workflow (2026-12-04, owner)](#release-11003-to-test-the-release-workflow-2026-12-04-owner) | [Release 1.100.3 to test the release workflow (2026-12-04, owner)](#release-11003-to-test-the-release-workflow-2026-12-04-owner) |
+| [Feature completeness after the move to SwiftPM (2026-12-04, advisor; separate from the slimming ledger above)](#feature-completeness-after-the-move-to-swiftpm-2026-12-04-advisor-separate-from-the-slimming-ledger-above) | [Feature completeness after the move to SwiftPM (2026-12-04, advisor; separate from the slimming ledger above)](#feature-completeness-after-the-move-to-swiftpm-2026-12-04-advisor-separate-from-the-slimming-ledger-above) |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ [Next plan (advisor, executed by a Sonnet agent)](#next-plan-advisor-executed-by-a-sonnet-agent) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Next plan (advisor, executed by a Sonnet agent)](#next-plan-advisor-executed-by-a-sonnet-agent) |
 
 <!-- navigation:end -->
 
@@ -677,3 +679,45 @@ Owner (translated from Chinese): "I have added SWIFT_MIRROR_TOKEN. Please publis
 `-Swift` mirror too, and test that this repository's release script works." The secret has the name `SWIFT_MIRROR_TOKEN`; `release.yml` now
 reads it, with `SPM_MIRROR_TOKEN` (the name in the section above) as the fallback. The tag `1.100.3` is on the branch of pull request 824,
 because `release.yml` runs from the tagged commit and `master` has no mirror step yet; `master` does not contain `1.100.3`.
+
+## Feature completeness after the move to SwiftPM (2026-12-04, advisor; separate from the slimming ledger above)
+
+Compared: the root `Package.swift` with `CYLTabBarController.podspec`, `CYLAnimatedItem.podspec`, `CYLUtils.podspec`, `CYLBadge.podspec`,
+`flutter_cyltabbar.podspec` and `Cyltabbar.podspec`.
+
+**Rule.** Points = weight (sum 100) x factor. 1: equivalent, in a published mirror tag, checked at run time. 0.75: equivalent and checked at
+run time on the local tree but unpublished, or published with a documented API difference. 0.5: partial. 0.25: compiles, never checked at
+run time. 0: missing or fails. N/A: excluded by the owner.
+
+| # | CocoaPods | SwiftPM | Evidence | Weight | Factor | Points |
+|---|---|---|---|---|---|---|
+| 1 | `CYLUtils` | product `CYLUtilsKit`, bundle, Dealloc-Swift from 1.4.0 | `scripts/spm-lint.sh`, mirror 1.100.2 | 8 | 1 | 8 |
+| 2 | `CYLBadge` | product `CYLBadge`, bundle | `scripts/spm-lint.sh`, mirror 1.100.2 | 8 | 1 | 8 |
+| 3 | `CYLAnimatedItem` Core, Engine | product `CYLAnimatedItem`; Swift views in module `CYLAnimatedItemViews` | `Example-GIF` import change | 8 | 0.75 | 6 |
+| 4 | `CYLTabBarController` Core and internal subspecs | product `CYLTabBarController` | 7 trait choices x 6 run-time tests | 12 | 1 | 12 |
+| 5 | `CYLFlatDesignTabBar` (and `-ObjectiveC`) | always in the product | `FLATDESIGN` in all 7 runs; macro fix `260adb697`, unpublished | 8 | 0.75 | 6 |
+| 6 | `LottieSwift` (>= 4.5.1) | trait `Lottie` (default) | `default`, `both`, `all` runs | 8 | 1 | 8 |
+| 7 | `Lottie`, `LottieObjectiveC` (2.5.3) | none (no `Package.swift`); JSON plays through Lottie 4 | upstream tag checked | 4 | 0.5 | 2 |
+| 8 | `Rive` (~> 6.29) | trait `Rive` | `rive`, `both`, `all` runs, mirror 1.100.2 | 6 | 1 | 6 |
+| 9 | `PAG` (>= 4.0) | trait `PAG`, from 4.5.106 (higher floor; about 365 MB clone) | `PAGView` on its tab; `eff05200c`, unpublished | 6 | 0.75 | 4.5 |
+| 10 | `PAGEnterprise` | none; no Swift package checked | not checked | 3 | 0 | 0 |
+| 11 | `SVGA` (>= 1.0.8) | trait `SVGA` | `svga`, `all` runs; duplicate Protobuf symbols and NOTICE not checked | 6 | 0.75 | 4.5 |
+| 12 | `GIF` | built in | registered in all 7 runs | 5 | 1 | 5 |
+| 13 | Engines with `CYLAnimatedItem` alone | none registered (all animators are in `CYLTabBarControllerEngine`) | `Package.swift`; `CollectionViewClassifyMenu-Swift` links only `CYLAnimatedItem` | 6 | 0 | 0 |
+| 14 | 3 resource bundles, 33 languages | present | static check only | 3 | 0.5 | 1.5 |
+| 15 | Objective-C `#import <CYLTabBarController/...>` | `@import` passes; the angle-bracket form is untested | consumer probe | 3 | 0.25 | 0.75 |
+| 16 | `flutter_cyltabbar.podspec` | the plugin's `Package.swift` fails (path, include) | trial `68284cb62` | 6 | 0 | 0 |
+| - | `Cyltabbar.podspec` (React Native) | none | owner: leave React Native as is | - | N/A | - |
+| - | default subspec `Core` (no Lottie) | default trait `Lottie` | behaviour difference, not scored | - | - | - |
+
+**Score: 72 / 100** (rows add to 72.25). After publishing 1.100.3: 77. After rows 13 and 16: 89. After rows 14 and 15 are checked: about
+93, the ceiling while rows 7 and 10 have no Swift package.
+
+### Next plan (advisor, executed by a Sonnet agent)
+
+- **P0, before the push and tag:** `scripts/release.sh spm` also bumps the mirror URL in README; diagnose the plus child theme test on the
+  SwiftPM demo (30 minutes, otherwise convert the root demo with a local package that overrides the mirror); run the untested UI
+  combinations once; push once; watch CI; tag 1.100.3; watch the release; cold mirror consumers per trait.
+- **P1:** row 13 (animators into the `CYLAnimatedItem` product, ship as 1.100.4); row 16 (Flutter: mirror URL, `@import`, then its release
+  part); rows 14, 15; the remaining CocoaPods demos; merge pull request 813 only after the tag (decision, the owner can overrule).
+- **P2:** row 7 marked "replaced by Lottie 4"; check whether `libpag-enterprise` has a Swift package (row 10).

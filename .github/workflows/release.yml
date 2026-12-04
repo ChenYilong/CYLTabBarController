@@ -1,22 +1,22 @@
 # [EN] Release on a version tag (e.g. 1.99.73), on a GitHub-hosted macOS runner: `macos-26`, or the
 #      repository variable MACOS_RUNNER when set. See docs/Mac-CI-CD.md.
 #      1. The tag must equal `s.version` in CYLTabBarController.podspec.
-#      2. `scripts/pod-lint.sh push`: `pod trunk push` with the COCOAPODS_TRUNK_TOKEN secret, then the Carthage and SPM
+#      2. `scripts/release.sh versions`: the Carthage and SPM versions (no CocoaPods).
 #         versions in the demo and the docs move to the new version.
 #      3. A GitHub Release with generated notes, and the Carthage XCFramework attached to it
-#         (`scripts/pod-lint.sh xcframework`; CYLTabBarController.json already points to it, see docs/Carthage.md).
+#         (`scripts/release.sh xcframework`; CYLTabBarController.json already points to it, see docs/Carthage.md).
 #      3b. The SwiftPM source mirror ChenYilong/CYLTabBarController-Swift: its master gets the sources of the tag and it gets the tag too
 #          (`scripts/sync-spm-mirror.sh --release`; secret SWIFT_MIRROR_TOKEN or SPM_MIRROR_TOKEN).
-#      4. A pull request with the files step 2 changed. Normally there are none: `scripts/pod-lint.sh bump <version>`
+#      4. A pull request with the files step 2 changed. Normally there are none: `scripts/release.sh bump <version>`
 #         already updated them in the release pull request, which ran CI.
 # [CN] 推送版本 tag（如 1.99.73）时发布，运行在 GitHub 托管的 macOS runner 上：`macos-26`，设置了仓库变量
 #      MACOS_RUNNER 时使用该变量。见 docs/Mac-CI-CD.md。
 #      1. tag 必须等于 CYLTabBarController.podspec 中的 `s.version`。
-#      2. `scripts/pod-lint.sh push`：使用 Secret COCOAPODS_TRUNK_TOKEN 执行 `pod trunk push`，然后把 Demo 与文档中 Carthage、SPM 的版本号
+#      2. `scripts/release.sh versions`：更新 Carthage 与 SPM 版本号（不使用 CocoaPods）。
 #         更新为新版本。
-#      3. 创建 GitHub Release（自动生成说明），并附上 Carthage 使用的 XCFramework（`scripts/pod-lint.sh xcframework`；
+#      3. 创建 GitHub Release（自动生成说明），并附上 Carthage 使用的 XCFramework（`scripts/release.sh xcframework`；
 #         CYLTabBarController.json 已指向它，见 docs/Carthage.md）。
-#      4. 为第 2 步修改的文件开一个 PR。通常没有修改：发布 PR 中的 `scripts/pod-lint.sh bump <版本号>` 已更新这些文件，并跑过 CI。
+#      4. 为第 2 步修改的文件开一个 PR。通常没有修改：发布 PR 中的 `scripts/release.sh bump <版本号>` 已更新这些文件，并跑过 CI。
 name: Release
 
 on:
@@ -35,7 +35,7 @@ jobs:
   publish:
     name: Publish ${{ github.ref_name }}
     runs-on: ${{ vars.MACOS_RUNNER || 'macos-26' }}
-    # [EN] Four pods are validated and pushed one after another (each `pod trunk push` clones the 291 MB repository by tag), then the Carthage XCFramework is built: the layered lint alone takes 42 to 44 minutes. [CN] 四个 pod 依次验证并发布（每次 `pod trunk push` 都按 tag 克隆 291 MB 的仓库），随后构建 Carthage XCFramework：仅分层 lint 就需要 42 到 44 分钟。
+    # [EN] The Carthage XCFramework build and the mirror sync take the time. [CN] 时间主要用于 Carthage XCFramework 构建与镜像同步。
     timeout-minutes: 150
     env:
       TAG: ${{ github.ref_name }}
@@ -45,23 +45,15 @@ jobs:
           fetch-depth: 0
 
       - name: Tag matches the podspec version
-        run: scripts/pod-lint.sh check-tag "$TAG" || { echo "::error::The tag $TAG does not match s.version in CYLTabBarController.podspec. Run scripts/pod-lint.sh bump $TAG in a pull request first."; exit 1; }
+        run: scripts/release.sh check-tag "$TAG" || { echo "::error::The tag $TAG does not match s.version in CYLTabBarController.podspec. Run scripts/release.sh bump $TAG in a pull request first."; exit 1; }
 
       - name: Versions
-        run: |
-          xcodebuild -version
-          pod --version || sudo gem install cocoapods
+        run: xcodebuild -version
 
-      - name: Publish to CocoaPods trunk (only while trunk accepts podspecs), then update the Carthage and SPM versions
-        env:
-          COCOAPODS_TRUNK_TOKEN: ${{ secrets.COCOAPODS_TRUNK_TOKEN }}
-          CYL_TRUNK_READONLY: ${{ vars.CYL_TRUNK_READONLY || '1' }}
-        run: |
-          if [[ "$CYL_TRUNK_READONLY" == 0 && -z "$COCOAPODS_TRUNK_TOKEN" ]]; then
-            echo "::error::The repository secret COCOAPODS_TRUNK_TOKEN is not set."
-            exit 1
-          fi
-          scripts/pod-lint.sh push
+      # [EN] No CocoaPods (owner, 2026-12-04; trunk is read-only since 2026-12-02): the git tag is the release.
+      # [CN] 不使用 CocoaPods（owner，2026-12-04；trunk 自 2026-12-02 起只读）：git tag 即发布。
+      - name: Update the Carthage and SPM versions
+        run: scripts/release.sh versions
 
       - name: GitHub Release
         env:
@@ -85,7 +77,7 @@ jobs:
           CYL_SPM_MIRROR_TOKEN: ${{ secrets.SWIFT_MIRROR_TOKEN || secrets.SPM_MIRROR_TOKEN }}
         run: |
           if [[ -z "$CYL_SPM_MIRROR_TOKEN" ]]; then
-            echo "::error::The repository secret SWIFT_MIRROR_TOKEN (or SPM_MIRROR_TOKEN) is not set: the mirror ChenYilong/CYLTabBarController-Swift gets no $TAG. Set it, then re-run this job (the pods are skipped when already on trunk)."
+            echo "::error::The repository secret SWIFT_MIRROR_TOKEN (or SPM_MIRROR_TOKEN) is not set: the mirror ChenYilong/CYLTabBarController-Swift gets no $TAG. Set it, then re-run this job (earlier steps are safe to repeat)."
             exit 1
           fi
           scripts/sync-spm-mirror.sh --release "$TAG" master
@@ -99,10 +91,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           carthage version || brew install carthage
-          scripts/pod-lint.sh xcframework
+          scripts/release.sh xcframework
           gh release upload "$TAG" build/CYLTabBarController.xcframework.zip --clobber
           grep -q "\"$TAG\"" CYLTabBarController.json \
-            || echo "::warning::CYLTabBarController.json has no $TAG entry: run scripts/pod-lint.sh carthage and merge it, or Carthage users cannot install $TAG."
+            || echo "::warning::CYLTabBarController.json has no $TAG entry: run scripts/release.sh carthage and merge it, or Carthage users cannot install $TAG."
 
       # [EN] The version updates of step 2 go to master through a pull request (master may be protected).
       #      Needs "Allow GitHub Actions to create and approve pull requests" (Settings → Actions → General); without it
@@ -126,5 +118,5 @@ jobs:
           git push origin "$BRANCH"
           gh pr create --base master --head "$BRANCH" \
             --title "chore: 🔖 Carthage and SPM versions for $TAG" \
-            --body "Automatic version updates after publishing $TAG to CocoaPods (\`scripts/pod-lint.sh push\`)." \
+            --body "Automatic version updates for $TAG (\`scripts/release.sh versions\`)." \
             || echo "::warning::Could not open the pull request. Open it by hand: https://github.com/${{ github.repository }}/compare/master...$BRANCH"

@@ -138,11 +138,11 @@ Naming a trait replaces the default one (`Lottie`), so name `Lottie` too if you 
 |---|---|---|
 | `CYLTabBarController/Core`, `CYLUtils`, `CYLBadgeView` | product `CYLTabBarController` (`CYLUtilsKit`, `CYLBadge` also alone) | available |
 | `CYLFlatDesignTabBar` | product `CYLTabBarController` | see the run-time result in [Merge-To-Master.md](Merge-To-Master.md) |
-| `CYLAnimatedItem` (view, engine) | product `CYLAnimatedItem`, or part of `CYLTabBarController` | available |
-| `Lottie`, `LottieSwift` (Lottie 4) | trait `Lottie`, default | available |
+| `CYLAnimatedItem` (view, engine) | product `CYLAnimatedItem`, or part of `CYLTabBarController` | view available; engines only through `CYLTabBarController` |
+| `LottieSwift` (Lottie 4) | trait `Lottie`, default | available |
 | `Rive` | trait `Rive` | available |
 | `PAG` | trait `PAG` (package pag-ios, from 4.5.106) | in the source tree, not published |
 | `SVGA` | trait `SVGA` (package SVGAPlayer-Lite, from 1.0.8; keep its LICENSE and NOTICE) | in the source tree, not published |
 | `GIF` | no trait: built in | available |
-| `LottieObjectiveC` (Lottie 2.5) | none: lottie-ios 2.5.3 has no `Package.swift` | missing |
+| `Lottie`, `LottieObjectiveC` (Lottie 2.5; `Lottie` is its alias) | none: lottie-ios 2.5.3 has no `Package.swift` | missing |
 | `PAGEnterprise` | none: no Swift package checked | missing, not checked |

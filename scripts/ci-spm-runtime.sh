@@ -160,7 +160,7 @@ final class T: XCTestCase {
         }
         window.isHidden = true
     }
-    // [EN] `styleType = .flatDesign` really installs the flat design tab bar and does not fall back silently. [CN] `.flatDesign` 确实装上扁平样式 TabBar，而不是静默退回默认样式。
+    // [EN] styleType = .flatDesign really installs the flat design tab bar and does not fall back silently. [CN] .flatDesign 确实装上扁平样式 TabBar，而不是静默退回默认样式。
     @MainActor func testFlatDesignStyleInstallsItsTabBar() {
         let image = UIImage(systemName: "house")!
         let controllers = [UIViewController(), UIViewController()]
