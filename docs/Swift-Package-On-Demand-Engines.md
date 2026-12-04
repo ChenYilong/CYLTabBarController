@@ -33,6 +33,7 @@ animation engine (Lottie, Rive, PAG, SVGA, GIF) instead of importing all of them
 | [Shallow copy: no shallow clone](#shallow-copy-no-shallow-clone) | [Shallow copy: no shallow clone](#shallow-copy-no-shallow-clone) |
 | [Open risks](#open-risks) | [Open risks](#open-risks) |
 | [CocoaPods subspecs to SwiftPM products and traits (2026-12-04)](#cocoapods-subspecs-to-swiftpm-products-and-traits-2026-12-04) | [CocoaPods subspecs to SwiftPM products and traits (2026-12-04)](#cocoapods-subspecs-to-swiftpm-products-and-traits-2026-12-04) |
+| [Proposal (owner decision pending): engines in the product CYLAnimatedItem](#proposal-owner-decision-pending-engines-in-the-product-cylanimateditem) | [Proposal (owner decision pending): engines in the product CYLAnimatedItem](#proposal-owner-decision-pending-engines-in-the-product-cylanimateditem) |
 
 <!-- navigation:end -->
 
@@ -146,3 +147,21 @@ Naming a trait replaces the default one (`Lottie`), so name `Lottie` too if you 
 | `GIF` | no trait: built in | available |
 | `Lottie`, `LottieObjectiveC` (Lottie 2.5; `Lottie` is its alias) | none: lottie-ios 2.5.3 has no `Package.swift` | missing |
 | `PAGEnterprise` | none: no Swift package checked | missing, not checked |
+
+## Proposal (owner decision pending): engines in the product CYLAnimatedItem
+
+Memo (CYLTabBarController, 2026-12-04): move the engine animators into the product CYLAnimatedItem. Owner decision pending; nothing is started.
+
+1. WHAT MOVES. A new Objective-C target inside product CYLAnimatedItem takes the five animator files: GIF (82 lines), Lottie (333), PAG (258), Rive (93), SVGA (92), their headers and the trait-conditional dependencies. CYLTabBarControllerLottieSwift and CYLTabBarControllerRiveSwift join the product (names unchanged; they import no tab bar module). The GIF, PAG, SVGA Swift views are already in CYLAnimatedItemViews. STAYS in CYLTabBarController: CYLTabBarItemAnimationEngine.m (585 lines), AudioToolbox, flat design. CocoaPods and Carthage unchanged (CocoaPods already gives every engine through CYLAnimatedItem/<Engine>). Checked: on the SwiftPM path the five animators use no tab bar type; the CYLTabBarController-Swift.h imports in Lottie and Rive are CocoaPods fallbacks; the load/failure report functions live in the factory, already in CYLAnimatedItem.
+
+2. API AND TRAITS. Products and traits unchanged: Lottie on by default; Rive, PAG, SVGA off; GIF needs none. No per-engine products (a product cannot be gated by a trait). Consumer: .package(url: "https://github.com/ChenYilong/CYLTabBarController-Swift.git", from: "<tag>", traits: ["Lottie", "SVGA"]) with .product(name: "CYLAnimatedItem", package: "CYLTabBarController-Swift"); no engine: traits: []. The spelling for forwarding your own traits conditionally is not yet checked by us.
+
+3. COMPATIBILITY. Consumers of product CYLTabBarController: no change expected. Both products linked: one target, linked once; the registry replaces an entry with the same identifier, so no double entry. CHANGE: a consumer of CYLAnimatedItem alone with default traits starts linking Lottie 4 and its Lottie keys start animating (lottie-spm is already downloaded today under the default). CVCM uses traits: [] and is not affected. CYL_ANIMATION_ENGINE_AVAILABLE stays 1 everywhere.
+
+4. VERSION AND COST. Recommended 1.101.0 (new capability and changed default behaviour; this replaces our earlier "1.100.4"). Estimate about 1.5 days plus one macOS CI cycle. Tests: a package linking only CYLAnimatedItem, for each of the 7 trait choices; a frames-advance test for Lottie and GIF (render, play, render again after 0.5 s, images differ); an Xcode project consumer to prove +load registration survives linking; spm-lint. Sizes unchanged (downloads follow traits, not products): [] 124 KB, SVGA 10.5 MB, PAG 373 MB + 196 MB, Lottie 93 MB + 208 MB, Rive 27 MB + 505 MB. Consumers with PAG off already pay none of PAG; a thin PAG repository would only shrink it for those who turn it on, and is a separate decision (new repository).
+
+5. RISKS AND ALTERNATIVE. Risks: the linker drops +load-only objects; headers public in two modules; undeclared imports under explicit modules; the behaviour change in section 3. Alternative A: you link product CYLTabBarController (works with 1.100.3; every placeholder app carries the tab bar UI code; the 2026-12-02 coupling problem is your report, not checked by us). Alternative B: static images only (no cost; your class B stays 2/25).
+
+6. RECOMMENDATION: move the animators in the first release after 1.100.3, on the one fact that the five animators need no tab bar code under SwiftPM (checked by reading the sources, not yet by building the move).
+
+1.100.3: NOT published yet. Tag and commit will follow when it is.

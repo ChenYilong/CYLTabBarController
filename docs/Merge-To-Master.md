@@ -51,6 +51,7 @@
 | [Task log: release script and Flutter on SwiftPM (2026-12-04)](#task-log-release-script-and-flutter-on-swiftpm-2026-12-04) | [Task log: release script and Flutter on SwiftPM (2026-12-04)](#task-log-release-script-and-flutter-on-swiftpm-2026-12-04) |
 | [Task log: CI efficiency rule (2026-12-04)](#task-log-ci-efficiency-rule-2026-12-04) | [Task log: CI efficiency rule (2026-12-04)](#task-log-ci-efficiency-rule-2026-12-04) |
 | [Task log: replace pod lib lint with SwiftPM (2026-12-04)](#task-log-replace-pod-lib-lint-with-swiftpm-2026-12-04) | [Task log: replace pod lib lint with SwiftPM (2026-12-04)](#task-log-replace-pod-lib-lint-with-swiftpm-2026-12-04) |
+| [Task log: decision memo for the animators in CYLAnimatedItem (2026-12-04)](#task-log-decision-memo-for-the-animators-in-cylanimateditem-2026-12-04) | [Task log: decision memo for the animators in CYLAnimatedItem (2026-12-04)](#task-log-decision-memo-for-the-animators-in-cylanimateditem-2026-12-04) |
 
 <!-- navigation:end -->
 
@@ -745,3 +746,10 @@ longer to be tagged). Status: **DONE**.
 
 English: replace the CocoaPods lint with a SwiftPM command of the same effect; CI keeps no CocoaPods command. Status: **TODO** until the
 pushed head is green.
+
+## Task log: decision memo for the animators in CYLAnimatedItem (2026-12-04)
+
+> advisor生成以下feedback回复 … "Please prepare the decision as a short memo, do not start the work, and send it to me so I give it to the owner."
+
+English: reply to CYLTableViewPlaceHolder with a memo on moving the engine animators into `CYLAnimatedItem`; no work starts without the
+owner. Status: **DONE** (memo in [Swift-Package-On-Demand-Engines.md](Swift-Package-On-Demand-Engines.md)).
