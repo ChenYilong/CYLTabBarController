@@ -372,7 +372,7 @@ Analyst.ai [App Store Link](https://itunes.apple.com/us/app/analyst-ai/id1345754
 dependencies: [
     .package(url: "https://github.com/ChenYilong/CYLTabBarController-Swift.git", from: "1.100.3"),
     // The thin source mirror (a few MB, not the whole repository).
-    // No animation library (lottie-spm is not downloaded): add `traits: []` to the package line.
+    // No animation library: add `traits: []` to the package line. lottie-spm and rive-ios stay out of the download only with Swift 6.3+ / Xcode 27; older toolchains still fetch them (docs/Swift-Package-On-Demand-Engines.md, "Consumer troubleshooting").
     // Rive: `traits: [.trait(name: "Rive")]`; Lottie and Rive together: `traits: [.trait(name: "Lottie"), .trait(name: "Rive")]` (naming a trait replaces the default one).
     // Use ONE of the two URLs in the whole app: both together fail to resolve (same target names). If you also use CYLTableViewPlaceHolder or CYLSearchViewController through SwiftPM, use the URL they use.
 ],

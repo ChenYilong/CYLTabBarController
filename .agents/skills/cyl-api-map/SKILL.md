@@ -12,6 +12,7 @@ Read the document for the feature before using its API. The public API is in the
 | Installing, Swift, `import` failures | [Swift-Guide](../../../docs/Swift-Guide.md) |
 | SwiftUI | [SwiftUI-Integration](../../../docs/SwiftUI-Integration.md) |
 | Subclassing the library's classes in Swift (CYLTabBarController, CYLPlusButton, the base view controllers; Objective-C subclasses move to Swift) | [Subclassing-In-Swift](../../../docs/Subclassing-In-Swift.md) |
+| SwiftPM consumer problems: `traits: []` still downloads Lottie or Rive, binary target 'Lottie' error | [Consumer troubleshooting](../../../docs/Swift-Package-On-Demand-Engines.md) |
 | CocoaPods installation (moved from the README; PAGEnterprise needs it; Lottie 2.x is no longer supported) | [CocoaPods](../../../docs/CocoaPods.md) |
 | Carthage | [Carthage](../../../docs/Carthage.md) |
 | Carthage demo | [Carthage-Example](../../../docs/Carthage-Example.md) |
