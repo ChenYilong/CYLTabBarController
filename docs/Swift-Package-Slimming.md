@@ -55,6 +55,7 @@ No file was removed, no history was rewritten, and nothing was force-pushed.
 | [Feature completeness after the move to SwiftPM (2026-12-04, advisor; separate from the slimming ledger above)](#feature-completeness-after-the-move-to-swiftpm-2026-12-04-advisor-separate-from-the-slimming-ledger-above) | [Feature completeness after the move to SwiftPM (2026-12-04, advisor; separate from the slimming ledger above)](#feature-completeness-after-the-move-to-swiftpm-2026-12-04-advisor-separate-from-the-slimming-ledger-above) |
 | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Next plan (advisor, executed by a Sonnet agent)](#next-plan-advisor-executed-by-a-sonnet-agent) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Next plan (advisor, executed by a Sonnet agent)](#next-plan-advisor-executed-by-a-sonnet-agent) |
 | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Linux session check (2026-12-04, branch of pull request 824, head `1f8f7d80`)](#linux-session-check-2026-12-04-branch-of-pull-request-824-head-1f8f7d80) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Linux session check (2026-12-04, branch of pull request 824, head `1f8f7d80`)](#linux-session-check-2026-12-04-branch-of-pull-request-824-head-1f8f7d80) |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ [Row 16 changed, checked on Linux with a Swift 6.1.2 toolchain (2026-12-04, Linux session, branch of pull request 824)](#row-16-changed-checked-on-linux-with-a-swift-612-toolchain-2026-12-04-linux-session-branch-of-pull-request-824) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Row 16 changed, checked on Linux with a Swift 6.1.2 toolchain (2026-12-04, Linux session, branch of pull request 824)](#row-16-changed-checked-on-linux-with-a-swift-612-toolchain-2026-12-04-linux-session-branch-of-pull-request-824) |
 
 <!-- navigation:end -->
 
@@ -730,3 +731,22 @@ No Mac was attached (`list_computer_folders` returned no folders), and the conta
 `gh api repos/ChenYilong/CYLTabBarController/commits/1f8f7d80/check-runs`: 22 `success`, 5 `skipped`, 4 still running (Demo Example-SwiftUI,
 Example-Swift-SwiftManager, Example-GIF, Carthage), 0 failed. README already shows `from: "1.100.3"`. TODO (Mac session): everything in
 "Next plan"; the score stays 72 / 100.
+
+### Row 16 changed, checked on Linux with a Swift 6.1.2 toolchain (2026-12-04, Linux session, branch of pull request 824)
+
+The owner authorized changes on every branch. The Linux container got `download.swift.org` allowed (a new personal environment
+`cyltabbarcontroller`), and `swift-6.1.2-RELEASE-ubuntu24.04` runs there. It evaluates manifests and resolves packages; it cannot build
+UIKit code, so nothing below is a build.
+
+- `CrossPlatform/flutter_cyltabbar/ios/flutter_cyltabbar/Package.swift`: the path dependency `../../../..` (defect 1 of the Flutter trial in
+  `docs/Merge-To-Master.md`) is replaced by the mirror `https://github.com/ChenYilong/CYLTabBarController-Swift.git`, `from: "1.100.2"`
+  (the newest published mirror tag; `git ls-remote --tags` shows 1.100.1 and 1.100.2). While developing the library, the example uses the
+  CocoaPods path in `example/ios/Podfile`.
+- `FlutterCyltabbarPlugin.m`: the angle-bracket include of `CYLTabBarController.h` (defect 2) is guarded with `__has_include`; the existing
+  `@import CYLTabBarController;` branch serves Swift Package Manager.
+- Evidence: `swift package dump-package` in the plugin folder prints the manifest (2 dependencies, target `flutter_cyltabbar`). In a scratch
+  copy with a stub `FlutterFramework` package, `swift package resolve` ends with "Working copy of ...CYLTabBarController-Swift.git resolved
+  at 1.100.2" (it also downloaded the Lottie 4.6.1 and RiveRuntime 6.31.0 xcframework zips of the default traits).
+- **Not checked:** `flutter build ios` in Swift Package Manager mode, the example's custom `Podfile` (Rive subspec, defect 3), and the
+  `@import` branch compiling. Row 16 stays 0 in the score until a Mac session builds it. Rows 13, 14 and 15 also need Xcode (13 changes
+  Swift targets that cannot be built here, and its tag, 1.101.0, needs the owner's approval).

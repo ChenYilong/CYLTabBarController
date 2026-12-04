@@ -12,16 +12,19 @@ let package = Package(
     ],
     dependencies: [
         .package(name: "FlutterFramework", path: "../FlutterFramework"),
-        // [EN] This repository's CYLTabBarController (its Package.swift), so a library change shows up without publishing.
-        // [CN] 本仓库的 CYLTabBarController（其 Package.swift），库的改动无需发布即可生效。
-        .package(name: "CYLTabBarController", path: "../../../.."),
+        // [EN] The SwiftPM source mirror of CYLTabBarController. A path to this repository cannot work: Flutter links the plugin through a
+        //      symlink (`.symlinks/plugins/...`), so `../../../..` resolves to the app's `ios/Flutter` folder. While developing the library,
+        //      use the CocoaPods path in `example/ios/Podfile`.
+        // [CN] CYLTabBarController 的 SwiftPM 源码镜像。指向本仓库的路径行不通：Flutter 通过符号链接（`.symlinks/plugins/...`）引用插件，
+        //      `../../../..` 会落到应用的 `ios/Flutter` 目录。开发库时请用 `example/ios/Podfile` 里的 CocoaPods 路径。
+        .package(url: "https://github.com/ChenYilong/CYLTabBarController-Swift.git", from: "1.100.2"),
     ],
     targets: [
         .target(
             name: "flutter_cyltabbar",
             dependencies: [
                 .product(name: "FlutterFramework", package: "FlutterFramework"),
-                .product(name: "CYLTabBarController", package: "CYLTabBarController"),
+                .product(name: "CYLTabBarController", package: "CYLTabBarController-Swift"),
             ],
             cSettings: [
                 .headerSearchPath("include/flutter_cyltabbar")
