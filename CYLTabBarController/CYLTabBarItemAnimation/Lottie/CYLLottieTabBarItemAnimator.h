@@ -24,14 +24,14 @@
 NS_ASSUME_NONNULL_BEGIN
 
 /*!
- * FIX: issue #604 — in the Lottie subspecs (`LottieObjectiveC`, `LottieSwift`), next to the `CYLTabBarItemAnimation` subspec.
- * [EN] Lottie tab icon animations: lottie-ios 2.x for Objective-C (`LOTAnimationView`, `CYLTabBarController/LottieObjectiveC`)
- *      or lottie-ios 4.x for Swift (`CYLCompatibleLOTAnimationView`, `CYLTabBarController/LottieSwift`, FlatDesign, SPM).
+ * FIX: issue #604 — in the Lottie subspec (`LottieSwift`), next to the `CYLTabBarItemAnimation` subspec.
+ * [EN] Lottie tab icon animations with lottie-ios 4.x (Lottie-Swift: `CYLCompatibleLOTAnimationView`, `CYLTabBarController/LottieSwift`,
+ *      FlatDesign, SPM). lottie-ios 2.x (Objective-C) is no longer supported.
  *      All Lottie code of the library is here, compiled only with Lottie. It registers itself with
  *      `CYLTabBarItemAnimatorRegistry` when it loads, and the tab bar uses it only through `CYLTabBarItemAnimator`. It is
  *      looked up last and plays every file no other animator plays.
- * [CN] Lottie Tab 图标动画：Objective-C 版 lottie-ios 2.x（`LOTAnimationView`，`CYLTabBarController/LottieObjectiveC`），或 Swift 版
- *      lottie-ios 4.x（`CYLCompatibleLOTAnimationView`，`CYLTabBarController/LottieSwift`、FlatDesign、SPM）。库中所有 Lottie 代码都在这里，
+ * [CN] Lottie Tab 图标动画使用 lottie-ios 4.x（Lottie-Swift：`CYLCompatibleLOTAnimationView`，`CYLTabBarController/LottieSwift`、
+ *      FlatDesign、SPM）。不再支持 lottie-ios 2.x（Objective-C）。库中所有 Lottie 代码都在这里，
  *      仅在引入 Lottie 时编译。它在加载时向 `CYLTabBarItemAnimatorRegistry` 注册自己，TabBar 只通过 `CYLTabBarItemAnimator` 使用它。它最后被查找，
  *      其他 animator 都不处理的文件都由它播放。
  */

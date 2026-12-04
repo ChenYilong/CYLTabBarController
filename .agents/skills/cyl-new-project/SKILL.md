@@ -12,7 +12,7 @@ Every new demo in this repository is created with this skill. Source of truth: c
 ## 1. Choose the integration
 
 **SwiftPM first (owner, 2026-12-04).** A new example takes the library through Swift Package Manager (local package `relativePath = ..`;
-other libraries by version `from:`), never a Podfile. The CocoaPods rows and Podfile sections below apply only to PAG, SVGA and Lottie 2.5,
+other libraries by version `from:`), never a Podfile. The CocoaPods rows and Podfile sections below apply only to PAG and SVGA (Lottie 2.x is no longer supported),
 which have no Swift package, and to projects outside this repository.
 
 | Need | Integration | Nearest demo to copy | Minimum iOS |
@@ -20,7 +20,7 @@ which have no Swift package, and to projects outside this repository.
 | Tab bar, plus button, badges, themes (no animation) | `pod 'CYLTabBarController'` (Core is the default subspec) | `Example-Swift-04` (smallest UIKit), `Example-Swift-03` | podspec 12.0; use 15.0 |
 | SwiftUI app | same pod, `UIViewControllerRepresentable` + `UIHostingController` | `Example-SwiftUI` | 15.0 |
 | Lottie 4.x tab icons | `pod 'CYLTabBarController/LottieSwift'` | `Example-Swift` | subspec 15.0 |
-| Lottie 2.5 (Objective-C) | `pod 'CYLTabBarController/Lottie'` | `Example-Swift-02` | use 15.0 |
+| Lottie 4 (Lottie-Swift; Lottie 2.x is removed) | `pod 'CYLTabBarController/LottieSwift'` | `Example-Swift-02` | use 15.0 |
 | PAG tab icons | `pod 'CYLTabBarController/PAG'` | `Example-PAG` | use 15.0 |
 | Rive tab icons | `pod 'CYLTabBarController/Rive'` (RiveRuntime ~> 6.29; CocoaPods only) | `Example-Rive`, `Example-SwiftUI-Rive` | subspec 14.0; demos use 15.0 |
 | GIF tab icons that play once | `pod 'CYLTabBarController/GIF'` (no third-party dependency) | `Example-GIF` | use 15.0 |

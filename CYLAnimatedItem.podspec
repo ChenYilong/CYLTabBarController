@@ -68,15 +68,11 @@ Pod::Spec.new do |s|
 
   # [EN] One subspec per animation type, the same shape for each: Core + Engine + the library.
   # [CN] 每种动画类型一个子库，结构相同：Core + Engine + 动画库。
-  s.subspec 'LottieObjectiveC' do |lottieobjc|
-    lottieobjc.dependency 'CYLAnimatedItem/Engine'
-    lottieobjc.source_files = 'CYLTabBarController/CYLTabBarItemAnimation/Lottie/*.{h,m}'
-    lottieobjc.private_header_files = 'CYLTabBarController/CYLTabBarItemAnimation/Lottie/*.h'
-    lottieobjc.dependency 'lottie-ios', '~> 2.5.3'
-  end
-
+  # [EN] `Lottie` is the old name of the Lottie subspec; it is Lottie-Swift (lottie-ios 4.x) now. Lottie 2.x (`LottieObjectiveC`) is no longer supported.
+  # [CN] `Lottie` 是 Lottie 子库的旧名字，现在等于 Lottie-Swift（lottie-ios 4.x）。不再支持 Lottie 2.x（`LottieObjectiveC`）。
   s.subspec 'Lottie' do |lottie|
-    lottie.dependency 'CYLAnimatedItem/LottieObjectiveC'
+    lottie.dependency 'CYLAnimatedItem/LottieSwift'
+    lottie.ios.deployment_target = '15.0'
   end
 
   s.subspec 'LottieSwift' do |lottieswift|
@@ -134,9 +130,9 @@ Pod::Spec.new do |s|
   #      them on a simulator; they depend on the component only.
   # [CN] 需要动画库的测试（远程 Lottie 文件：下载后播放或回退）。`pod lib lint` 会在模拟器上构建并运行；只依赖组件本身。
   s.test_spec 'Tests' do |test|
-    # [EN] lottie-ios 2.x (iOS 12, like the root spec); LottieSwift needs iOS 13, which a test spec of a 12.0 root cannot resolve.
-    # [CN] lottie-ios 2.x（iOS 12，与根 spec 相同）；LottieSwift 需要 iOS 13，12.0 的根 spec 下的 test spec 无法解析。
-    test.dependency 'CYLAnimatedItem/LottieObjectiveC'
+    # [EN] lottie-ios 4.x (LottieSwift, iOS 15 like the root spec); lottie-ios 2.x is no longer supported.
+    # [CN] lottie-ios 4.x（LottieSwift，iOS 15，与根 spec 相同）；不再支持 lottie-ios 2.x。
+    test.dependency 'CYLAnimatedItem/LottieSwift'
     # [EN] One Swift file, so the test bundle links the Swift runtime that the component's Swift code needs
     #      (otherwise Xcode 26 fails with "Undefined symbol: __swift_FORCE_LOAD_$_swiftCompatibility56").
     # [CN] 一个 Swift 文件，使测试 bundle 链接组件 Swift 代码所需的 Swift 运行时（否则 Xcode 26 报

@@ -59,7 +59,7 @@ pod 'CYLTabBarController/Lottie', cyl            # optional animated icons: /Lot
 |:---|:---|:---|:---|
 | `CYLTabBarController.xcodeproj` + `Example/` | 全部功能的参考示例：语言、换肤、角标、点击动画、PlusButton 子类、液态玻璃与扁平样式，以及 Tab Bar Gallery 场景合集 / The reference for every feature: languages, skins, badges, tap animations, plus button subclasses, Liquid Glass and FlatDesign, and the Tab Bar Gallery of scenes | CocoaPods（本地路径 / local path） | 15.0 |
 | `Example-Swift-04` | 最小的 Swift UIKit 工程：配置文件（JSON / YAML）创建 TabBar、凸起的 PlusButton、PlusButton 角标 / The smallest Swift UIKit project: a tab bar from a configuration file (JSON / YAML), a raised plus button, its badge | CocoaPods，只用 Core / Core only | 15.0 |
-| `Example-Swift-02` | Lottie 2.5（Objective-C 版 Lottie）动画 Tab 图标 / Lottie 2.5 (the Objective-C Lottie) animated tab icons | CocoaPods + `LottieObjectiveC` | 15.0 |
+| `Example-Swift-02` | Lottie 4（Lottie-Swift）动画 Tab 图标 / Lottie 4 (Lottie-Swift) animated tab icons | CocoaPods + `LottieSwift` | 15.0 |
 | `Example-PAG` | PAG 动画 Tab 图标 / PAG animated tab icons | CocoaPods + `PAG` | 15.0 |
 | `Example-Rive` | Rive 动画 Tab 图标、Rive PlusButton、SVGA 配置文件 / Rive animated tab icons, a Rive plus button, an SVGA configuration file | CocoaPods + `Rive`、`SVGA` | 15.0 |
 | `Example-SwiftUI-Rive` | SwiftUI 课程 App：Rive 与 SVGA Tab 图标 / A SwiftUI course app: Rive and SVGA tab icons | CocoaPods + `Rive`、`SVGA` | 15.0 |
