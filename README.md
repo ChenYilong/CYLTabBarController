@@ -170,6 +170,7 @@ Analyst.ai [App Store Link](https://itunes.apple.com/us/app/analyst-ai/id1345754
 | [Android 版 PAG、GIF、Rive 示例](docs/Android-Examples.md) | [The Android PAG, GIF and Rive examples](docs/Android-Examples.md) |
 | [Android 版 CYLTabBarController](docs/Android-Library.md) | [CYLTabBarController for Android](docs/Android-Library.md) |
 | [Android 液态玻璃](docs/Android-Liquid-Glass.md) | [Android Liquid Glass](docs/Android-Liquid-Glass.md) |
+| [Android 下拉刷新合并库](docs/Android-Merged-Pull-To-Refresh.md) | [Android merged pull-to-refresh library](docs/Android-Merged-Pull-To-Refresh.md) |
 | [Android 库与 QMUI_Android、XUI 的 Tab 对比](docs/Android-QMUI-Comparison.md) | [The Android library compared with QMUI_Android's and XUI's tabs](docs/Android-QMUI-Comparison.md) |
 | [CYLBadge 抽离与动效 item 角标：其他平台（实施指南）](docs/Animated-Item-Badge-CrossPlatform.md) | [Extracting CYLBadge and badging animated items: the other platforms (implementation guide)](docs/Animated-Item-Badge-CrossPlatform.md) |
 | [CYLBadge 独立组件与动效 item 角标（API 设计）](docs/Animated-Item-Badge.md) | [CYLBadge as an independent component, and animated item badges (API design)](docs/Animated-Item-Badge.md) |
@@ -224,6 +225,7 @@ Analyst.ai [App Store Link](https://itunes.apple.com/us/app/analyst-ai/id1345754
 | [Rive 动画 Tab 图标（与 Lottie、PAG 用法相同）](docs/Rive-Animation.md) | [Rive animated tab icons (used like Lottie and PAG)](docs/Rive-Animation.md) |
 | [SVGA 动画 Tab 图标（与 Rive、PAG、Lottie 用法相同）](docs/SVGA-Animation.md) | [SVGA animated tab icons (used like Rive, PAG and Lottie)](docs/SVGA-Animation.md) |
 | [截图规范](docs/Screenshot-Guidelines.md) | [Screenshot guidelines](docs/Screenshot-Guidelines.md) |
+| [搜索库 API 对照](docs/Search-Library-API-Parity.md) | [Search library API parity](docs/Search-Library-API-Parity.md) |
 | [selectedIndex 与 PlusButton：选中的文字与图片一致](docs/SelectedIndex-PlusButton.md) | [selectedIndex and the PlusButton: the selected title and image match](docs/SelectedIndex-PlusButton.md) |
 | [在 Swift 中继承本库的类](docs/Subclassing-In-Swift.md) | [Subclassing the library's classes in Swift](docs/Subclassing-In-Swift.md) |
 | [Swift 编码规范](docs/Swift-Coding-Style.md) | [Swift coding style](docs/Swift-Coding-Style.md) |

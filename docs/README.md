@@ -20,6 +20,7 @@
 | [Android 版 PAG、GIF、Rive 示例](Android-Examples.md) | [The Android PAG, GIF and Rive examples](Android-Examples.md) |
 | [Android 版 CYLTabBarController](Android-Library.md) | [CYLTabBarController for Android](Android-Library.md) |
 | [Android 液态玻璃](Android-Liquid-Glass.md) | [Android Liquid Glass](Android-Liquid-Glass.md) |
+| [Android 下拉刷新合并库](Android-Merged-Pull-To-Refresh.md) | [Android merged pull-to-refresh library](Android-Merged-Pull-To-Refresh.md) |
 | [Android 库与 QMUI_Android、XUI 的 Tab 对比](Android-QMUI-Comparison.md) | [The Android library compared with QMUI_Android's and XUI's tabs](Android-QMUI-Comparison.md) |
 | [CYLBadge 抽离与动效 item 角标：其他平台（实施指南）](Animated-Item-Badge-CrossPlatform.md) | [Extracting CYLBadge and badging animated items: the other platforms (implementation guide)](Animated-Item-Badge-CrossPlatform.md) |
 | [CYLBadge 独立组件与动效 item 角标（API 设计）](Animated-Item-Badge.md) | [CYLBadge as an independent component, and animated item badges (API design)](Animated-Item-Badge.md) |
@@ -74,6 +75,7 @@
 | [Rive 动画 Tab 图标（与 Lottie、PAG 用法相同）](Rive-Animation.md) | [Rive animated tab icons (used like Lottie and PAG)](Rive-Animation.md) |
 | [SVGA 动画 Tab 图标（与 Rive、PAG、Lottie 用法相同）](SVGA-Animation.md) | [SVGA animated tab icons (used like Rive, PAG and Lottie)](SVGA-Animation.md) |
 | [截图规范](Screenshot-Guidelines.md) | [Screenshot guidelines](Screenshot-Guidelines.md) |
+| [搜索库 API 对照](Search-Library-API-Parity.md) | [Search library API parity](Search-Library-API-Parity.md) |
 | [selectedIndex 与 PlusButton：选中的文字与图片一致](SelectedIndex-PlusButton.md) | [selectedIndex and the PlusButton: the selected title and image match](SelectedIndex-PlusButton.md) |
 | [在 Swift 中继承本库的类](Subclassing-In-Swift.md) | [Subclassing the library's classes in Swift](Subclassing-In-Swift.md) |
 | [Swift 编码规范](Swift-Coding-Style.md) | [Swift coding style](Swift-Coding-Style.md) |
@@ -133,6 +135,7 @@ docs/
 ├── Android-Examples.md
 ├── Android-Library.md
 ├── Android-Liquid-Glass.md
+├── Android-Merged-Pull-To-Refresh.md
 ├── Android-QMUI-Comparison.md
 ├── Animated-Item-Badge-CrossPlatform.md
 ├── Animated-Item-Badge.md
@@ -190,6 +193,7 @@ docs/
 ├── Rive-Animation.md
 ├── SVGA-Animation.md
 ├── Screenshot-Guidelines.md
+├── Search-Library-API-Parity.md
 ├── SelectedIndex-PlusButton.md
 ├── Subclassing-In-Swift.md
 ├── Swift-Coding-Style.md
