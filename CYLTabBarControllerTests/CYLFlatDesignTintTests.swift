@@ -26,9 +26,9 @@ final class CYLFlatDesignTintTests: XCTestCase {
         var customCalls: [[String: UIColor]?] = []
         var tintCalls: [UIColor?] = []
         weak var animationView: UIView?
-        func play() {}
-        func showLastFrame() {}
-        func stop() {}
+        func play() { /* [EN] No-op: this test double only records color calls. [CN] 空实现：此测试替身只记录颜色调用。 */ }
+        func showLastFrame() { /* No-op, see play(). */ }
+        func stop() { /* No-op, see play(). */ }
         func applyColors(_ colors: [String: UIColor]?, traitCollection _: UITraitCollection) { customCalls.append(colors) }
         @objc(cyl_applyAnimationTintLayerColor:) func applyTintLayer(_ color: UIColor?) { tintCalls.append(color) }
     }

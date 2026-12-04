@@ -54,7 +54,7 @@ say() { echo "release-ram: $*"; }
 
 enabled() {
   local step="$1"
-  if [ -n "$ONLY" ]; then
+  if [[ -n "$ONLY" ]]; then
     case ",$ONLY," in *",$step,"*) ;; *) return 1 ;; esac
   fi
   case ",$SKIP," in *",$step,"*) return 1 ;; esac
@@ -152,7 +152,7 @@ step_finder() {
 }
 
 step_displays() {
-  if [ "$DRY" = 1 ]; then
+  if [[ "$DRY" = 1 ]]; then
     swift "$HERE/scripts/release-ram-mirror-displays.swift" --dry-run
   else
     swift "$HERE/scripts/release-ram-mirror-displays.swift"

@@ -82,6 +82,6 @@ for c in $CANDIDATES; do
     fi
 done
 # [EN] A failed lookup is unknown, not "no green run" (ci-cd rule 11). [CN] 查询失败是"未知"，不是"没有绿色运行"。
-[ "$CODE" = true ] && [ "$FAILED" -gt 0 ] && REASON="$REASON; $FAILED API lookups failed: unknown, CI runs"
+[[ "$CODE" = true ]] && [[ "$FAILED" -gt 0 ]] && REASON="$REASON; $FAILED API lookups failed: unknown, CI runs"
 echo "Run the CI jobs: $CODE ($REASON; head $HEAD_SHA)" >&2
 echo "code=$CODE"

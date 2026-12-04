@@ -27,7 +27,7 @@ report() { # <row> <work dir> <exit code>
     echo "checkouts: $(find "$W/SP/checkouts" -mindepth 1 -maxdepth 1 -exec basename {} \; 2>/dev/null | tr '\n' ' ')"
     echo "repositories: $(find "$W/SP/repositories" -mindepth 1 -maxdepth 1 -exec basename {} \; 2>/dev/null | tr '\n' ' ')"
     du -sk "$W/SP/checkouts" "$W/SP/repositories" "$W/SP/artifacts" 2>&1
-    [ "$code" -eq 0 ] || STATUS=1
+    [[ "$code" -eq 0 ]] || STATUS=1
 }
 build() { # <work dir> <project> <target>
     xcodebuild build -project "$2" -target "$3" -sdk iphonesimulator -arch arm64 SYMROOT="$1/Products" OBJROOT="$1/Obj" \

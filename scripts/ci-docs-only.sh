@@ -15,7 +15,7 @@
 set -euo pipefail
 BEFORE="${1:-}"
 HEAD_SHA="${2:-HEAD}"
-if [ -z "$BEFORE" ] || [ "$BEFORE" = "0000000000000000000000000000000000000000" ] || ! git cat-file -e "$BEFORE^{commit}" 2> /dev/null; then
+if [[ -z "$BEFORE" ]] || [[ "$BEFORE" = "0000000000000000000000000000000000000000" ]] || ! git cat-file -e "$BEFORE^{commit}" 2> /dev/null; then
   echo "docs_only=false"
   exit 0
 fi
