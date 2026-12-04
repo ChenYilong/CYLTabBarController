@@ -359,6 +359,9 @@ open class CYLPtrFrameLayout @JvmOverloads constructor(
         if (mPtrIndicator.hasLeftStartPosition() && isAutoRefresh()) onRelease(true)
     }
 
+    /** [EN] Added in the translation (not in the original): the current PTR_STATUS_*. [CN] 翻译时新增（原版没有）：当前 PTR_STATUS_*。 */
+    fun getStatus(): Byte = mStatus
+
     /** [EN] Whether it is refreshing. [CN] 是否正在刷新。 */
     fun isRefreshing(): Boolean = mStatus == PTR_STATUS_LOADING
 

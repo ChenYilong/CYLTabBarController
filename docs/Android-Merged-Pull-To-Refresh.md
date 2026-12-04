@@ -67,39 +67,42 @@
 | Step | 中文 | English | State |
 |:---|:---|:---|:---|
 | 1 | 四个文件夹、上游源码、许可证 | Four folders, upstream sources, licences | DONE: `android/{SmartRefreshLayout,android-Ultra-Pull-To-Refresh,SVPullToRefresh,merged}`; source, resources, demos and LICENSE copied (no binaries, no `.git`) |
-| 2 | 译为 Kotlin | Translate to Kotlin | PARTIAL: Ultra-PTR core (10 of 17 non-demo classes: frame layout, handlers, holder, hook, indicator, tension indicator, log); TODO: `PtrClassicFrameLayout`, `PtrClassicDefaultHeader`, `PtrLocalDisplay`, `MaterialHeader`, `MaterialProgressDrawable`, `StoreHouse*` (4); TODO: all of SmartRefreshLayout (132 files), SVPullToRefresh |
-| 3 | 合并库、合并 example、CYLTabBarController 集成 | Merge library, merged example, CYLTabBarController integration | PARTIAL: `android/merged` Gradle build with the translated Ultra-PTR core, `:cyltabbar` by local path; TODO: the commit reference (JitPack / `sourceControl`) was not tried; TODO: merged example app with one tab per example; TODO: never compiled |
+| 2 | 译为 Kotlin | Translate to Kotlin | PARTIAL: Ultra-PTR 13 of 17 non-demo classes (frame layout, classic frame layout and header, handlers, holder, hook, indicator, tension indicator, log, local display); TODO: `MaterialHeader`, `MaterialProgressDrawable`, `StoreHouseHeader`, `StoreHouseBarItem`, `StoreHousePath`; TODO: all of SmartRefreshLayout (132 files); SVPullToRefresh: Android API of the same shape for the top position only (`CYLSVPullToRefreshLayout`) |
+| 3 | 合并库、合并 example、CYLTabBarController 集成 | Merge library, merged example, CYLTabBarController integration | PARTIAL: `android/merged` Gradle build with the translated Ultra-PTR core, `:cyltabbar` by local path; TODO: the commit reference (JitPack / `sourceControl`) was not tried; TODO: merged example app with one tab per example; TODO: no Android SDK, so no Gradle Android build; the Kotlin sources compile with `android/merged/kotlin-check/check.sh` (JVM Kotlin 2.0.21 against `com.google.android:android:4.1.1.4` stubs and a stub `R`: BUILD SUCCESSFUL, 0 errors, 0 warnings, 2026-12-04); resources and run time are unchecked |
 | 4 | API 对照表 | API table | DONE for SVPullToRefresh (below); TODO for the other two libraries |
-| 5 | 对齐缺失 API | Align missing APIs | TODO: 0 of 35 SVPullToRefresh rows have an API of the same shape |
+| 5 | 对齐缺失 API | Align missing APIs | PARTIAL: 8 of 35 SVPullToRefresh rows have an API of the same shape, 3 more only for the top position |
 | 6 | 移植 iOS example、截图、README | Port the iOS example, screenshots, README | TODO: SVPullToRefresh demo (`SVViewController`) not ported; no emulator in this container, no screenshots |
 
-Score: **60 / 100 by the pass rubric** (folders, sources, licences, Ultra-PTR core translated, table started, every gap marked TODO). Nothing was compiled: no Android SDK in this container.
+Score: **60 / 100 by the pass rubric**, kept (folders, sources, licences, Ultra-PTR translated and compiled with the stub check, table written, every gap marked TODO). The stub check is not an Android build: no AGP, no resources, no emulator, no screenshots in this container.
 
 ## [CN]iOS 公开 API 与 merged 对照（SVPullToRefresh）
 ## [EN]iOS public API against `merged` (SVPullToRefresh)
 
 | iOS public API (SVPullToRefresh) | `merged` counterpart (Android, Kotlin) | State |
 |:---|:---|:---|
-| `-addPullToRefreshWithActionHandler:` | `CYLPtrFrameLayout.setPtrHandler(CYLPtrHandler)` (`onRefreshBegin`); no one-call extension yet | TODO |
-| `-addPullToRefreshWithActionHandler:position:` | none (Ultra-PTR is top only) | TODO |
-| `-triggerPullToRefresh` | `CYLPtrFrameLayout.autoRefresh()` | equivalent, TODO name |
-| `pullToRefreshView` | `CYLPtrFrameLayout.getHeaderView()` | equivalent, TODO name |
-| `showsPullToRefresh` | `View.isEnabled` of the frame | TODO |
-| `SVPullToRefreshPosition` (top, bottom) | none | TODO |
-| `SVPullToRefreshState` (stopped, triggered, loading, all) | `PTR_STATUS_INIT / PREPARE / LOADING / COMPLETE` | equivalent, TODO name |
+| `-addPullToRefreshWithActionHandler:` | `CYLSVPullToRefreshLayout.addPullToRefreshWithActionHandler(() -> Unit)` | aligned (compiled, not run) |
+| `-addPullToRefreshWithActionHandler:position:` | `addPullToRefreshWithActionHandler(handler, CYLSVPullToRefreshPosition)`; BOTTOM does nothing | partial, TODO bottom |
+| `-triggerPullToRefresh` | `CYLSVPullToRefreshLayout.triggerPullToRefresh()` | aligned |
+| `pullToRefreshView` | `getPullToRefreshView()` | aligned |
+| `showsPullToRefresh` | `getShowsPullToRefresh()` / `setShowsPullToRefresh()` | aligned |
+| `SVPullToRefreshPosition` (top, bottom) | `CYLSVPullToRefreshPosition` (`TOP`, `BOTTOM`) | partial, TODO bottom |
+| `SVPullToRefreshState` (stopped, triggered, loading, all) | `CYLSVPullToRefreshState` (`STOPPED`, `TRIGGERED`, `LOADING`, `ALL`) | aligned |
 | `arrowColor`, `textColor` | none (classic header not translated yet) | TODO |
 | `titleLabel`, `subtitleLabel` | none | TODO |
 | `activityIndicatorViewColor`, `activityIndicatorViewStyle` | none | TODO |
-| `state`, `position` | `isRefreshing()` for the loading state; no `position` | TODO |
+| `state` | `getState()` | aligned |
+| `position` | `getPosition()` (always `TOP`) | partial, TODO bottom |
 | `-setTitle:forState:`, `-setSubtitle:forState:` | none | TODO |
 | `-setCustomView:forState:` | `CYLPtrFrameLayout.setHeaderView(View)` (one view, not per state) | TODO |
-| `-startAnimating` | `autoRefresh(true)` | equivalent, TODO name |
-| `-stopAnimating` | `refreshComplete()` | equivalent, TODO name |
+| `-startAnimating` | `startAnimating()` | aligned |
+| `-stopAnimating` | `stopAnimating()` | aligned |
 | `dateLabel`, `lastUpdatedDate`, `dateFormatter`, `-triggerRefresh` (deprecated) | none | TODO |
 | `-addInfiniteScrollingWithActionHandler:` | none (needs the SmartRefreshLayout footer, not translated yet) | TODO |
 | `-triggerInfiniteScrolling`, `infiniteScrollingView`, `showsInfiniteScrolling` | none | TODO |
 | `SVInfiniteScrollingState` | none | TODO |
 | `SVInfiniteScrollingView`: `activityIndicatorViewStyle`, `state`, `enabled`, `-setCustomView:forState:`, `-startAnimating`, `-stopAnimating` | none | TODO |
+
+`CYLSVPullToRefreshLayout` is in package `com.cyl.android.svpulltorefresh`; it extends `CYLPtrClassicFrameLayout`, which gained one additive method, `getStatus()` (not in the original).
 
 Translated names: Ultra-PTR `PtrFrameLayout` → `CYLPtrFrameLayout` (package `com.cyl.android.ptr`, `in.srain...` cannot be a Kotlin package), `PtrHandler` → `CYLPtrHandler`, `PtrUIHandler` → `CYLPtrUIHandler`, `PtrUIHandlerHook` → `CYLPtrUIHandlerHook`, `PtrDefaultHandler` → `CYLPtrDefaultHandler`, `PtrIndicator` → `CYLPtrIndicator`, `PtrTensionIndicator` → `CYLPtrTensionIndicator`, `PtrCLog` → `CYLPtrCLog`. Method names are unchanged.
 
