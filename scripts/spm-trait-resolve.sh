@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # Usage: scripts/spm-trait-resolve.sh [cell ...]     cells: none default rive pag svga all (default: none default rive pag svga)
+#        CYL_RESOLVE_URL=<git url> CYL_RESOLVE_EXACT=<version> scripts/spm-trait-resolve.sh none   (a remote consumer instead of this folder)
 #
 # [EN] Resolves this package's dependencies cold for each trait cell, with `swift package resolve` only (no build, so it runs on Linux too, with
 #      any Swift 6.1 toolchain), and prints which repositories and binary artifacts each cell downloads and their sizes (docs/Swift-Package-Slimming.md,
@@ -9,6 +10,15 @@
 #      它只证明能解析，不证明代码能构建。
 set -u
 ROOT_PKG="$(cd "$(dirname "$0")/.." && pwd)"
+# [EN] A path dependency and a URL dependency are pruned differently (Swift 6.2: a URL dependency with `traits: []` still gets the default traits), so the remote form is measured too.
+# [CN] 路径依赖与 URL 依赖的剪枝不同（Swift 6.2：URL 依赖写 `traits: []` 仍会带上默认 trait），所以也要测远程形式。
+if [ -n "${CYL_RESOLVE_URL:-}" ]; then
+    PKG_NAME="$(basename "$CYL_RESOLVE_URL" .git)"
+    DEP_HEAD=".package(url: \"$CYL_RESOLVE_URL\", exact: \"${CYL_RESOLVE_EXACT:?set CYL_RESOLVE_EXACT}\""
+else
+    PKG_NAME="CYLTabBarController"
+    DEP_HEAD=".package(name: \"CYLTabBarController\", path: \"$ROOT_PKG\""
+fi
 cells=("$@"); [ ${#cells[@]} -eq 0 ] && cells=(none default rive pag svga)
 WORK="$(mktemp -d "${TMPDIR:-/tmp}/cyl-trait-resolve.XXXXXX")"
 for cell in "${cells[@]}"; do
@@ -28,8 +38,8 @@ import PackageDescription
 let package = Package(
     name: "Consumer", platforms: [.iOS(.v15)],
     products: [.library(name: "Full", targets: ["Full"])],
-    dependencies: [.package(name: "CYLTabBarController", path: "$ROOT_PKG"$traits)],
-    targets: [.target(name: "Full", dependencies: [.product(name: "CYLTabBarController", package: "CYLTabBarController")])]
+    dependencies: [$DEP_HEAD$traits)],
+    targets: [.target(name: "Full", dependencies: [.product(name: "CYLTabBarController", package: "$PKG_NAME")])]
 )
 EOP
     echo "" > "$W/Sources/Full/A.swift"

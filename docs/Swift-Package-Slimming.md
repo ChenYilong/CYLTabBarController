@@ -57,6 +57,7 @@ No file was removed, no history was rewritten, and nothing was force-pushed.
 | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Linux session check (2026-12-04, branch of pull request 824, head `1f8f7d80`)](#linux-session-check-2026-12-04-branch-of-pull-request-824-head-1f8f7d80) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Linux session check (2026-12-04, branch of pull request 824, head `1f8f7d80`)](#linux-session-check-2026-12-04-branch-of-pull-request-824-head-1f8f7d80) |
 | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Row 16 changed, checked on Linux with a Swift 6.1.2 toolchain (2026-12-04, Linux session, branch of pull request 824)](#row-16-changed-checked-on-linux-with-a-swift-612-toolchain-2026-12-04-linux-session-branch-of-pull-request-824) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Row 16 changed, checked on Linux with a Swift 6.1.2 toolchain (2026-12-04, Linux session, branch of pull request 824)](#row-16-changed-checked-on-linux-with-a-swift-612-toolchain-2026-12-04-linux-session-branch-of-pull-request-824) |
 | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Trait pruning depends on the SwiftPM version: measured on Linux with Swift 6.1.2 (2026-12-04, Linux session)](#trait-pruning-depends-on-the-swiftpm-version-measured-on-linux-with-swift-612-2026-12-04-linux-session) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Trait pruning depends on the SwiftPM version: measured on Linux with Swift 6.1.2 (2026-12-04, Linux session)](#trait-pruning-depends-on-the-swiftpm-version-measured-on-linux-with-swift-612-2026-12-04-linux-session) |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ [Engine-off consumers on Swift 6.1, 6.2 and 6.3: where the engines enter the graph, and the minimum toolchain (2026-12-04, Linux session)](#engine-off-consumers-on-swift-61-62-and-63-where-the-engines-enter-the-graph-and-the-minimum-toolchain-2026-12-04-linux-session) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Engine-off consumers on Swift 6.1, 6.2 and 6.3: where the engines enter the graph, and the minimum toolchain (2026-12-04, Linux session)](#engine-off-consumers-on-swift-61-62-and-63-where-the-engines-enter-the-graph-and-the-minimum-toolchain-2026-12-04-linux-session) |
 
 <!-- navigation:end -->
 
@@ -778,3 +779,55 @@ the cold mirror script on Xcode 26.x, and add the minimum toolchain to the READM
 
 Also run on Linux, head `06ad6e1f`: `swift package dump-package` OK; `python3 scripts/spm-undeclared-imports-audit.py`: "checked targets: 7 violations: 0"
 (steps 1 and 2 of `scripts/spm-lint.sh`; step 3, the explicit-modules builds, needs Xcode).
+
+### Engine-off consumers on Swift 6.1, 6.2 and 6.3: where the engines enter the graph, and the minimum toolchain (2026-12-04, Linux session)
+
+Request (from the CYLSearchViewController session, English summary): an engine-off consumer (`traits: []`) of the mirror should fetch no Lottie and no
+Rive on Xcode 26.x too; SVGA and PAG should be traits (mirror 1.100.3); confirm that engines register only with the `CYLTabBarController` product.
+
+**Where the engines enter the graph.** `Package.swift` declares `lottie-spm`, `rive-ios`, `pag-ios` and `SVGAPlayer-Lite` as unconditional package
+dependencies (lines 50 to 59 of the manifest); only the target dependencies carry `condition: .when(traits: [...])`. A package dependency cannot be gated
+by a trait in the manifest, so what SwiftPM fetches depends on how much unused-dependency pruning the toolchain does. 1.100.2 declares them the same way.
+
+**Measured, cold, `swift package resolve`, new `--scratch-path` and `--cache-path`, no `Package.resolved`, Ubuntu 24.04 x86_64, HTTP/1.1 by the proxy** (`scripts/spm-trait-resolve.sh`;
+sizes are `du -sk` in KB of `repositories/` and `artifacts/`):
+
+| Consumer, trait cell | Swift 6.1.2 | Swift 6.2.3 | Swift 6.3.1 |
+|:--|:--|:--|:--|
+| Mirror 1.100.2 by URL, `traits: []` | repositories 122472, artifacts 713372: `lottie-spm` and `rive-ios` fetched, Lottie and RiveRuntime zips downloaded | repositories 96232, artifacts 4: **`lottie-spm` fetched**, no `rive-ios`, no zip | repositories 2852, artifacts 4: **neither** |
+| Mirror 1.100.2 by URL, default traits | same as above | repositories 96232, artifacts 208060 (Lottie only) | same as 6.2.3 |
+| This head (`06ad6e1f`) by path, `traits: []` | repositories 503736, artifacts 909136: all four engines | repositories 164, artifacts 4 | repositories 164, artifacts 4 |
+| This head by path, `["Rive"]` / `["PAG"]` / `["SVGA"]` | all four engines | 26396 + 505320 / 373724 + 195772 / 10560 + 4: only that engine | same as 6.2.3 |
+| This head by path, default traits | all four engines | 93544 + 208060: Lottie only | same as 6.2.3 |
+
+**Findings.**
+
+1. **Swift 6.1: not possible.** SwiftPM 6.1 resolves every declared package whatever the traits; `traits: []` saves nothing. There is no manifest change that fixes
+   it. The only route is to keep engine packages out of the core manifest (separate engine packages; a new repository per engine or one engine mirror), which the
+   owner has not decided (see below).
+2. **Swift 6.2: pruning works, except that a remote dependency with `traits: []` still gets the package's default traits.** Experiment (local git copies of
+   the 1.100.2 sources, `exact:` URL consumer, `traits: []`): original manifest: `lottie-spm` fetched (repositories 97888); the same manifest with
+   `.default(enabledTraits: [])`: no `lottie-spm` (repositories 4528). The same sources as a path dependency are pruned. So on 6.2 the default trait `Lottie` is what brings
+   `lottie-spm` into an engine-off remote consumer. The cold Xcode 26.6 failure reported from CYLSearchViewController ("binary target 'Lottie' could not be mapped")
+   fits this (the Lottie repository, with its binary target, enters the graph although the consumer asked for no engine), but **it is not verified on macOS**: Xcode 26.6's Swift
+   version was not read and no `xcodebuild` ran here.
+3. **Swift 6.3: engine-off is clean** (2852 KB, no engine repository, no artifact). This is the minimum toolchain for the engine-off size win with the
+   default trait `Lottie` kept. Xcode 27.2 (Swift 6.4.2, measured on the Mac on 2026-12-04) also prunes.
+4. **Option that works on 6.2 (needs the owner):** make the default trait set empty (`.default(enabledTraits: [])`), so that `traits: []` and no `traits:` mean the same.
+   Measured on 6.2.3: Lottie pruned. Cost: a consumer without `traits:` stops getting Lottie animations and must write `traits: ["Lottie"]`. This reverses the decision of
+   2026-12-02 ("the main repository keeps `Lottie` as a default trait so existing users keep their animations"), so it is **not applied**. Decision D15 for the owner;
+   recommendation: keep the default, document Swift 6.3 as the minimum for engine-off, and revisit the default with the next minor release.
+5. **Tags stay immutable.** Nothing here touches 1.100.2; the mirror tag 1.100.2 resolves as before (all cells above resolve with rc 0).
+
+**Problem 2, SVGA and PAG.** They are already traits in this head (`Package.swift`: traits `PAG` and `SVGA`, off by default); the published mirror 1.100.2 has only `Lottie` and
+`Rive`. Resolve results above: `PAG` fetches only `pag-ios` (repository 373724 KB, `libpag` 195752 KB), `SVGA` only `SVGAPlayer-Lite` and `ZipArchive` (10560 KB), on 6.2.3 and 6.3.1.
+They reach consumers with the next mirror tag. **Not tagged by this session:** the head's CI was not green when this was written (SonarCloud quality gate failed on
+"Security Rating on New Code"; the other jobs were still queued), and the tag publishes a mirror tag that is never moved.
+
+**Problem 3, registration.** Confirmed from the manifest, not run: the engine registration (animators, `CYLTabBarControllerEngine`) is part of product `CYLTabBarController` only;
+product `CYLAnimatedItem` is `CYLAnimatedItem` + `CYLAnimatedItemViews` and registers none. A consumer of `CYLAnimatedItem` alone gets static images. Documented here and in row 13. The
+fix (moving the five animators into the `CYLAnimatedItem` product) is planned in [Swift-Package-On-Demand-Engines.md](Swift-Package-On-Demand-Engines.md) and needs Swift targets that cannot be built on Linux:
+TODO for a Mac session; until then an app that wants animation adds the `CYLTabBarController` product too.
+
+TODO: Xcode 26.6 / newest Xcode `swift package resolve` and `xcodebuild -resolvePackageDependencies` cold runs (`scripts/spm-trait-resolve.sh`, the `CYL_RESOLVE_URL` form, plus
+`xcodebuild -version` and `swift --version` of the runner); the owner's decision D15; tag 1.100.3 after a green head.
