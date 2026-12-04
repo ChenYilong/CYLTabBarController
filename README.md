@@ -370,7 +370,7 @@ Analyst.ai [App Store Link](https://itunes.apple.com/us/app/analyst-ai/id1345754
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/ChenYilong/CYLTabBarController-Swift.git", from: "1.100.2"),
+    .package(url: "https://github.com/ChenYilong/CYLTabBarController-Swift.git", from: "1.100.3"),
     // The thin source mirror (a few MB, not the whole repository).
     // No animation library (lottie-spm is not downloaded): add `traits: []` to the package line.
     // Rive: `traits: [.trait(name: "Rive")]`; Lottie and Rive together: `traits: [.trait(name: "Lottie"), .trait(name: "Rive")]` (naming a trait replaces the default one).

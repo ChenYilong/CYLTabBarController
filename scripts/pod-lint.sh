@@ -54,6 +54,7 @@ CARTHAGE_ASSET=CYLTabBarController.xcframework.zip
 RELEASE_DOWNLOAD_URL='https://github.com/ChenYilong/CYLTabBarController/releases/download'
 
 SPM_URL='https://github.com/ChenYilong/CYLTabBarController.git'
+SPM_MIRROR_URL='https://github.com/ChenYilong/CYLTabBarController-Swift.git'
 
 # The version in a podspec (default: this library's), e.g. 1.99.73. 某个 podspec（默认是本库）中的版本号，例如 1.99.73。
 pod_version() {
@@ -128,23 +129,26 @@ build_xcframework() {
 
 update_spm() {
   release_version
-  # `from: "x.y.z"` after this repository's URL; the dots of the URL are escaped for sed.
-  # 本仓库 URL 之后的 `from: "x.y.z"`；为 sed 转义 URL 中的点。
-  url_pattern=$(printf '%s' "$SPM_URL" | sed 's/[.]/\\./g')
+  # `from: "x.y.z"` after this repository's URL or its -Swift mirror's; the dots of the URL are escaped for sed. Quoted lines (">") are records and stay.
+  # 引用行（">"）是记录，保持不变。
+  # 本仓库或其 -Swift 镜像 URL 之后的 `from: "x.y.z"`；为 sed 转义 URL 中的点。
   changed=0
-  for file in README.md docs/*.md; do
-    [ -f "$file" ] || continue
-    grep -q "$url_pattern\", from: \"" "$file" || continue
-    sed "s|\($url_pattern\", from: \"\)[^\"]*\"|\1$version\"|g" "$file" > "$file.tmp"
-    if cmp -s "$file" "$file.tmp"; then
-      rm -f "$file.tmp"
-    else
-      mv "$file.tmp" "$file"
-      changed=1
-      echo "SPM: $file now uses from: \"$version\" (commit this change)"
-    fi
+  for url in "$SPM_URL" "$SPM_MIRROR_URL"; do
+    url_pattern=$(printf '%s' "$url" | sed 's/[.]/\\./g')
+    for file in README.md docs/*.md; do
+      [ -f "$file" ] || continue
+      grep -q "$url_pattern\", from: \"" "$file" || continue
+      sed "/^>/!s|\($url_pattern\", from: \"\)[^\"]*\"|\1$version\"|g" "$file" > "$file.tmp"
+      if cmp -s "$file" "$file.tmp"; then
+        rm -f "$file.tmp"
+      else
+        mv "$file.tmp" "$file"
+        changed=1
+        echo "SPM: $file now uses from: \"$version\" (commit this change)"
+      fi
+    done
   done
-  [ "$changed" = 1 ] || echo "SPM: every .package(url: \"$SPM_URL\", from: ...) already uses $version"
+  [ "$changed" = 1 ] || echo "SPM: every .package(url: ..., from: ...) of $SPM_URL and $SPM_MIRROR_URL already uses $version"
 }
 
 # Docs changed, so the generated navigation must follow (CLAUDE.md). 文档有改动，生成的导航需要同步（CLAUDE.md）。
