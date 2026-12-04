@@ -35,6 +35,7 @@ animation engine (Lottie, Rive, PAG, SVGA, GIF) instead of importing all of them
 | [CocoaPods subspecs to SwiftPM products and traits (2026-12-04)](#cocoapods-subspecs-to-swiftpm-products-and-traits-2026-12-04) | [CocoaPods subspecs to SwiftPM products and traits (2026-12-04)](#cocoapods-subspecs-to-swiftpm-products-and-traits-2026-12-04) |
 | [Proposal (owner decision pending): engines in the product CYLAnimatedItem](#proposal-owner-decision-pending-engines-in-the-product-cylanimateditem) | [Proposal (owner decision pending): engines in the product CYLAnimatedItem](#proposal-owner-decision-pending-engines-in-the-product-cylanimateditem) |
 | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Decision 2026-12-04: move later, in 1.101.0](#decision-2026-12-04-move-later-in-11010) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Decision 2026-12-04: move later, in 1.101.0](#decision-2026-12-04-move-later-in-11010) |
+| [Feasibility and podspec alignment (2026-12-04)](#feasibility-and-podspec-alignment-2026-12-04) | [Feasibility and podspec alignment (2026-12-04)](#feasibility-and-podspec-alignment-2026-12-04) |
 
 <!-- navigation:end -->
 
@@ -184,3 +185,35 @@ can overrule it). Work starts when 1.100.3 is tagged; the 1.101.0 tag needs the 
 
 Notes for the work: the new target lives under `CYLTabBarController/` (the mirror sync copies only that, `Package.swift` and `LICENSE`);
 bump all podspecs with `scripts/release.sh bump 1.101.0`.
+
+## Feasibility and podspec alignment (2026-12-04)
+
+**Verdict: loading animation engines on demand through SwiftPM package traits is feasible**, and it is the preferred strategy, kept
+aligned with the podspec subspec names. Tested with Swift 6.4.2 / Xcode 27.2, against a tagged `file://` copy of the local tree
+(`1.100.3` is not published).
+
+| Check | Result |
+|---|---|
+| One requester: `[]`, `["SVGA"]`, `["Rive"]` | only the requested engine packages are downloaded |
+| Two requesters, different sets (7 combinations, command line) | resolves; the union is enabled |
+| A package forwarding its own traits (`.trait(name:condition: .when(traits:))`) | `SVGA` on: SVGAPlayer-Lite and ZipArchive, no lottie-spm (command line and Xcode); no trait: no engine |
+| Xcode app that reaches this package only through a `traits: []` package | only CYLDeallocBlockExecutor-Swift besides this package; no lottie-spm |
+
+Limits: traits need tools 6.1; a product cannot be gated by a trait; naming traits replaces the default for that requester only; any
+requester's trait is on for the whole graph (the Xcode project's own reference with default traits brings Lottie back); with a **path**
+dependency (local checkout), two requesters asking for different sets failed to resolve ("exhausted attempts to resolve the dependencies
+graph", command line and Xcode), so use the URL; an engine that is on still costs its full size (PAG 373 + 196 MB, Rive 27 + 505 MB).
+
+Forwarding line: `traits: [.trait(name: "SVGA", condition: .when(traits: ["SVGA"]))]`.
+
+| podspec | SwiftPM today | Aligned plan |
+|---|---|---|
+| `CYLAnimatedItem/Core` (default, no engine) | product `CYLAnimatedItem`, `traits: []` | same, with the 1.101.0 move |
+| `Lottie` / `LottieObjectiveC` (lottie-ios 2.5.3) | trait `Lottie` is Lottie 4 | keep the shipped name; lottie-ios 2.5.3 has no SwiftPM package |
+| `LottieSwift` (Lottie 4) | trait `Lottie` | add `LottieSwift` as an alias trait in 1.101.0 |
+| `PAG`, `Rive`, `SVGA` | same names | done in the local tree (Rive is in 1.100.2) |
+| `PAGEnterprise` | none | planned for 1.101.0, after checking the binary: module name, no download when off, refusing `PAG` + `PAGEnterprise` together |
+| `GIF` | always compiled in `CYLTabBarController` | no trait needed |
+| `CYLAnimatedItem/<Engine>` without the tab bar | needs `CYLTabBarController` | the 1.101.0 move |
+
+Owner decision pending: CocoaPods ships no engine by default, SwiftPM turns `Lottie` on; changing the default would break consumers.

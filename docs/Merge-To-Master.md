@@ -53,6 +53,7 @@
 | [Task log: replace pod lib lint with SwiftPM (2026-12-04)](#task-log-replace-pod-lib-lint-with-swiftpm-2026-12-04) | [Task log: replace pod lib lint with SwiftPM (2026-12-04)](#task-log-replace-pod-lib-lint-with-swiftpm-2026-12-04) |
 | [Task log: decision memo for the animators in CYLAnimatedItem (2026-12-04)](#task-log-decision-memo-for-the-animators-in-cylanimateditem-2026-12-04) | [Task log: decision memo for the animators in CYLAnimatedItem (2026-12-04)](#task-log-decision-memo-for-the-animators-in-cylanimateditem-2026-12-04) |
 | [Task log: decide the CYLAnimatedItem move (2026-12-04)](#task-log-decide-the-cylanimateditem-move-2026-12-04) | [Task log: decide the CYLAnimatedItem move (2026-12-04)](#task-log-decide-the-cylanimateditem-move-2026-12-04) |
+| [Task log: feasibility of on-demand engines through SwiftPM traits (2026-12-04)](#task-log-feasibility-of-on-demand-engines-through-swiftpm-traits-2026-12-04) | [Task log: feasibility of on-demand engines through SwiftPM traits (2026-12-04)](#task-log-feasibility-of-on-demand-engines-through-swiftpm-traits-2026-12-04) |
 
 <!-- navigation:end -->
 
@@ -761,3 +762,12 @@ owner. Status: **DONE** (memo in [Swift-Package-On-Demand-Engines.md](Swift-Pack
 > commit; which of R1 to R7 you will NOT meet, and why."
 
 English: decide and reply. Status: **DONE** (move later, 1.101.0).
+
+## Task log: feasibility of on-demand engines through SwiftPM traits (2026-12-04)
+
+> advisor评估依靠spm traits实现动画引擎按需导入可行性并回复以上反馈
+>
+> advisor评估依靠spm traits实现动画引擎按需导入可行性并回复以上反馈。优先使用该策略与 .podspec保持对齐
+
+English: assess whether SwiftPM traits can load the animation engines on demand, reply to the feedback, and prefer this strategy,
+aligned with the `.podspec` files. Status: **DONE** (section in [Swift-Package-On-Demand-Engines.md](Swift-Package-On-Demand-Engines.md)).
