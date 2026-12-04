@@ -54,6 +54,7 @@ No file was removed, no history was rewritten, and nothing was force-pushed.
 | [Release 1.100.3 to test the release workflow (2026-12-04, owner)](#release-11003-to-test-the-release-workflow-2026-12-04-owner) | [Release 1.100.3 to test the release workflow (2026-12-04, owner)](#release-11003-to-test-the-release-workflow-2026-12-04-owner) |
 | [Feature completeness after the move to SwiftPM (2026-12-04, advisor; separate from the slimming ledger above)](#feature-completeness-after-the-move-to-swiftpm-2026-12-04-advisor-separate-from-the-slimming-ledger-above) | [Feature completeness after the move to SwiftPM (2026-12-04, advisor; separate from the slimming ledger above)](#feature-completeness-after-the-move-to-swiftpm-2026-12-04-advisor-separate-from-the-slimming-ledger-above) |
 | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Next plan (advisor, executed by a Sonnet agent)](#next-plan-advisor-executed-by-a-sonnet-agent) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Next plan (advisor, executed by a Sonnet agent)](#next-plan-advisor-executed-by-a-sonnet-agent) |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ [Linux session check (2026-12-04, branch of pull request 824, head `1f8f7d80`)](#linux-session-check-2026-12-04-branch-of-pull-request-824-head-1f8f7d80) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Linux session check (2026-12-04, branch of pull request 824, head `1f8f7d80`)](#linux-session-check-2026-12-04-branch-of-pull-request-824-head-1f8f7d80) |
 
 <!-- navigation:end -->
 
@@ -721,3 +722,11 @@ run time. 0: missing or fails. N/A: excluded by the owner.
 - **P1:** row 13 (animators into the `CYLAnimatedItem` product, ship as 1.100.4); row 16 (Flutter: mirror URL, `@import`, then its release
   part); rows 14, 15; the remaining CocoaPods demos; merge pull request 813 only after the tag (decision, the owner can overrule).
 - **P2:** row 7 marked "replaced by Lottie 4"; check whether `libpag-enterprise` has a Swift package (row 10).
+
+### Linux session check (2026-12-04, branch of pull request 824, head `1f8f7d80`)
+
+No Mac was attached (`list_computer_folders` returned no folders), and the container has no `swift`, `xcodebuild` or `pod`. Nothing from the
+"Next plan" was run: the P0 and P1 items need Xcode (cold consumers, trait runs, simulator tests, tag and release watch). Read only:
+`gh api repos/ChenYilong/CYLTabBarController/commits/1f8f7d80/check-runs`: 22 `success`, 5 `skipped`, 4 still running (Demo Example-SwiftUI,
+Example-Swift-SwiftManager, Example-GIF, Carthage), 0 failed. README already shows `from: "1.100.3"`. TODO (Mac session): everything in
+"Next plan"; the score stays 72 / 100.
