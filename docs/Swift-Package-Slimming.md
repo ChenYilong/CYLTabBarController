@@ -56,6 +56,7 @@ No file was removed, no history was rewritten, and nothing was force-pushed.
 | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Next plan (advisor, executed by a Sonnet agent)](#next-plan-advisor-executed-by-a-sonnet-agent) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Next plan (advisor, executed by a Sonnet agent)](#next-plan-advisor-executed-by-a-sonnet-agent) |
 | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Linux session check (2026-12-04, branch of pull request 824, head `1f8f7d80`)](#linux-session-check-2026-12-04-branch-of-pull-request-824-head-1f8f7d80) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Linux session check (2026-12-04, branch of pull request 824, head `1f8f7d80`)](#linux-session-check-2026-12-04-branch-of-pull-request-824-head-1f8f7d80) |
 | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Row 16 changed, checked on Linux with a Swift 6.1.2 toolchain (2026-12-04, Linux session, branch of pull request 824)](#row-16-changed-checked-on-linux-with-a-swift-612-toolchain-2026-12-04-linux-session-branch-of-pull-request-824) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Row 16 changed, checked on Linux with a Swift 6.1.2 toolchain (2026-12-04, Linux session, branch of pull request 824)](#row-16-changed-checked-on-linux-with-a-swift-612-toolchain-2026-12-04-linux-session-branch-of-pull-request-824) |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ [Trait pruning depends on the SwiftPM version: measured on Linux with Swift 6.1.2 (2026-12-04, Linux session)](#trait-pruning-depends-on-the-swiftpm-version-measured-on-linux-with-swift-612-2026-12-04-linux-session) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Trait pruning depends on the SwiftPM version: measured on Linux with Swift 6.1.2 (2026-12-04, Linux session)](#trait-pruning-depends-on-the-swiftpm-version-measured-on-linux-with-swift-612-2026-12-04-linux-session) |
 
 <!-- navigation:end -->
 
@@ -750,3 +751,30 @@ UIKit code, so nothing below is a build.
 - **Not checked:** `flutter build ios` in Swift Package Manager mode, the example's custom `Podfile` (Rive subspec, defect 3), and the
   `@import` branch compiling. Row 16 stays 0 in the score until a Mac session builds it. Rows 13, 14 and 15 also need Xcode (13 changes
   Swift targets that cannot be built here, and its tag, 1.101.0, needs the owner's approval).
+
+### Trait pruning depends on the SwiftPM version: measured on Linux with Swift 6.1.2 (2026-12-04, Linux session)
+
+New script `scripts/spm-trait-resolve.sh` (resolve only, no build; works with any Swift 6.1 toolchain, so also on Linux). Toolchain:
+`swift-6.1.2-RELEASE-ubuntu24.04` (Swift 6.1.2, x86_64). The consumer depends on this package by path, once per trait cell, with a new `--scratch-path`
+and `--cache-path` and no `Package.resolved`. Result of `scripts/spm-trait-resolve.sh none default rive pag svga`, identical in all five cells:
+
+```text
+none:    resolve rc 0 in 42 s   repositories 503736 KB, checkouts 591676 KB, artifacts 909136 KB
+default: resolve rc 0 in 34 s   repositories 503744 KB, checkouts 591556 KB, artifacts 909136 KB
+rive:    (same sizes)           pag: resolve rc 0 in 35 s (same sizes)      svga: resolve rc 0 in 35 s (same sizes)
+  repositories: CYLDeallocBlockExecutor-Swift 160 KB, SVGAPlayer-Lite 2976 KB, ZipArchive 7420 KB, lottie-spm 93384 KB, pag-ios 373560 KB, rive-ios 26232 KB
+  artifacts: Lottie 208040 KB, libpag 195752 KB, RiveRuntime 505300 KB
+```
+
+The same with the published mirror as a URL consumer (`exact: "1.100.2"`, `traits: []`): repositories 122464 KB, artifacts 713372 KB; lottie-spm and
+rive-ios were cloned and the Lottie and RiveRuntime zips downloaded.
+
+**Meaning.** With Swift 6.1.2 on the command line, `traits: []` does **not** keep unused engine repositories and binary artifacts off the disk:
+`swift package resolve` fetches every package of the graph. The earlier measurements of this document (`noengine`: 2.7 MB, artifacts 0 KB, rows
+1a, 3a, 3c) were taken with `xcodebuild -resolvePackageDependencies` on Xcode 27.2 (SwiftPM of Swift 6.4.2), which does prune. So rows 1a and 3c hold
+for Xcode 27.2, and are **not** true for a consumer on the Swift 6.1.2 command line; which Xcode first prunes is not measured (Xcode 26 / Swift 6.2
+untested). Do not claim "unused engines are never downloaded" without naming the toolchain. TODO (Mac session): run `scripts/spm-trait-resolve.sh` and
+the cold mirror script on Xcode 26.x, and add the minimum toolchain to the README and `docs/Swift-Package-On-Demand-Engines.md`. Not measured here: any build.
+
+Also run on Linux, head `06ad6e1f`: `swift package dump-package` OK; `python3 scripts/spm-undeclared-imports-audit.py`: "checked targets: 7 violations: 0"
+(steps 1 and 2 of `scripts/spm-lint.sh`; step 3, the explicit-modules builds, needs Xcode).
