@@ -117,7 +117,17 @@ open class CYLTabBarController(val activity: FragmentActivity) {
     /**
      * [EN] A bar floating over the pages (FlatDesign, Liquid Glass) is their bottom inset, so a list can scroll its last rows above it. [CN] 浮在页面之上的 TabBar（扁平样式、液态玻璃）作为页面的底部 inset，列表可把最后几行滚到 TabBar 上方。
      */
-    private fun pagesBottomInset(): Int = if (tabBar.styleRenderer.drawsPagesUnderTabBar) cyl_overlayTabBarHeight() else 0
+    private fun pagesBottomInset(): Int =
+        if (tabBar.styleRenderer.drawsPagesUnderTabBar) maxOf(cyl_overlayTabBarHeight(), tabBar.height) else 0
+
+    /**
+     * [EN] UNVERIFIED (written without a compiler or a device). The bottom inset the pages last got: the bar's height is known only after it
+     *      is laid out, and changes with the style, the plus button, the font scale and the navigation bar, but the insets were dispatched
+     *      only when the window's insets changed, so a page could keep a smaller (or zero) inset and its last rows stayed under the bar.
+     * [CN] 未验证（没有编译器和设备）。页面上一次收到的底部 inset：TabBar 的高度要等布局后才知道，并随样式、加号按钮、字体缩放与导航栏变化，
+     *      但 insets 只在窗口 insets 变化时分发，页面可能保留较小（或为零）的 inset，最后几行就留在 TabBar 下面。
+     */
+    private var lastPagesBottomInset = -1
 
     /**
      * [EN] The part of the window's system bars that overlaps this view on screen. [CN] 窗口系统栏与本视图在屏幕上重叠的部分。
@@ -168,6 +178,12 @@ open class CYLTabBarController(val activity: FragmentActivity) {
     init {
         view.addView(pagesContainer, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
         view.addView(tabBar, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        // [EN] Dispatch the pages' bottom inset again when the bar's laid-out height changes. [CN] TabBar 布局后的高度变化时，重新分发页面的底部 inset。
+        tabBar.addOnLayoutChangeListener { _, _, top, _, bottom, _, oldTop, _, oldBottom ->
+            if (bottom - top == oldBottom - oldTop) return@addOnLayoutChangeListener
+            val inset = pagesBottomInset()
+            if (inset != lastPagesBottomInset) ViewCompat.requestApplyInsets(view)
+        }
         // [EN] Edge-to-edge windows (forced from Android 15) draw under the system bars, as iOS does: the pages keep clear of
         //      the status bar and the sides, and the tab bar grows by the navigation bar like iOS's bottom safe area, so the
         //      system bar no longer covers or cuts the items. The bars' insets stop here; the keyboard's go on to the pages.
@@ -176,7 +192,8 @@ open class CYLTabBarController(val activity: FragmentActivity) {
         ViewCompat.setOnApplyWindowInsetsListener(view) { _, insets ->
             receivedInsetsSinceAttach = true
             applySafeArea(insets.getInsets(SYSTEM_BAR_TYPES))
-            WindowInsetsCompat.Builder(insets).setInsets(SYSTEM_BAR_TYPES, Insets.of(0, 0, 0, pagesBottomInset())).build()
+            lastPagesBottomInset = pagesBottomInset()
+            WindowInsetsCompat.Builder(insets).setInsets(SYSTEM_BAR_TYPES, Insets.of(0, 0, 0, lastPagesBottomInset)).build()
         }
         // [EN] A controller shown in place of another (`setContentView` again, e.g. to switch styles) may get no insets: AppCompat's
         //      action bar layout passes them to its content only when they change. Then the safe area is worked out from the
