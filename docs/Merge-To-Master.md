@@ -54,6 +54,7 @@
 | [Task log: decision memo for the animators in CYLAnimatedItem (2026-12-04)](#task-log-decision-memo-for-the-animators-in-cylanimateditem-2026-12-04) | [Task log: decision memo for the animators in CYLAnimatedItem (2026-12-04)](#task-log-decision-memo-for-the-animators-in-cylanimateditem-2026-12-04) |
 | [Task log: decide the CYLAnimatedItem move (2026-12-04)](#task-log-decide-the-cylanimateditem-move-2026-12-04) | [Task log: decide the CYLAnimatedItem move (2026-12-04)](#task-log-decide-the-cylanimateditem-move-2026-12-04) |
 | [Task log: feasibility of on-demand engines through SwiftPM traits (2026-12-04)](#task-log-feasibility-of-on-demand-engines-through-swiftpm-traits-2026-12-04) | [Task log: feasibility of on-demand engines through SwiftPM traits (2026-12-04)](#task-log-feasibility-of-on-demand-engines-through-swiftpm-traits-2026-12-04) |
+| [Task log: Xcode "Multiple commands produce" check (2026-12-04)](#task-log-xcode-multiple-commands-produce-check-2026-12-04) | [Task log: Xcode "Multiple commands produce" check (2026-12-04)](#task-log-xcode-multiple-commands-produce-check-2026-12-04) |
 
 <!-- navigation:end -->
 
@@ -771,3 +772,12 @@ English: decide and reply. Status: **DONE** (move later, 1.101.0).
 
 English: assess whether SwiftPM traits can load the animation engines on demand, reply to the feedback, and prefer this strategy,
 aligned with the `.podspec` files. Status: **DONE** (section in [Swift-Package-On-Demand-Engines.md](Swift-Package-On-Demand-Engines.md)).
+
+## Task log: Xcode "Multiple commands produce" check (2026-12-04)
+
+> 排查任务：Xcode "Multiple commands produce" 同名 target 冲突（来自 CYLDeallocBlockExecutor 的经验，2026-12-04）。… 请排查 1. 列出本仓库所有 .xcodeproj 的 target 名 2. 列出 Example 依赖的每个包（含间接依赖）的 target 名 3. 同名即有风险 … 修复 … 改 app target 名为 `<Name>-App` … 规则更新（必须做）… 回复要求：逐项说明是否发现同名、改了什么、提交号、CI 结果、还没验证的部分。
+
+English: check for app targets named like a target of a Swift package they depend on, fix, add the rule to AGENTS.md, report.
+Status: **DONE** (no clash). Compared the 21 `.xcodeproj` target lists with the 20 target names of this package and its dependencies
+(all traits). No example target clashes. `CYLTabBarController.xcodeproj` has targets named like this package's, but depends only on
+CYLDeallocBlockExecutor-Swift, not on this package. Nothing renamed. Not verified: these commits have not run on CI's older Xcode.
