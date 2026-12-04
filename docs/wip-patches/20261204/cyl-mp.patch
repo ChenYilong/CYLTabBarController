@@ -1,0 +1,29 @@
+diff --git a/CrossPlatform/wechat-miniprogram-cyltabbar/example/miniprogram/custom-tab-bar/index.json b/CrossPlatform/wechat-miniprogram-cyltabbar/example/miniprogram/custom-tab-bar/index.json
+index b3ed79523..9f5ca70b1 100644
+--- a/CrossPlatform/wechat-miniprogram-cyltabbar/example/miniprogram/custom-tab-bar/index.json
++++ b/CrossPlatform/wechat-miniprogram-cyltabbar/example/miniprogram/custom-tab-bar/index.json
+@@ -2,9 +2,9 @@
+   "component": true,
+   "usingComponents": {
+     "cyl-tab-bar": "cyl-tabbar-miniprogram/cyl-tab-bar/index",
+-    "cyl-lottie": "cyl-lottie-miniprogram/cyl-lottie/index",
++    "cyl-lottie": "cyl-tabbar-miniprogram/cyl-animation-placeholder/index",
+     "cyl-pag": "cyl-tabbar-miniprogram/cyl-animation-placeholder/index",
+     "cyl-rive": "cyl-tabbar-miniprogram/cyl-animation-placeholder/index",
+-    "cyl-svga": "cyl-tabbar-miniprogram/cyl-animation-placeholder/index"
++    "cyl-svga": "cyl-svga-miniprogram/cyl-svga/index"
+   }
+ }
+diff --git a/CrossPlatform/wechat-miniprogram-cyltabbar/example/miniprogram/pages/lottie/index.json b/CrossPlatform/wechat-miniprogram-cyltabbar/example/miniprogram/pages/lottie/index.json
+index 0a002273f..bad6eb071 100644
+--- a/CrossPlatform/wechat-miniprogram-cyltabbar/example/miniprogram/pages/lottie/index.json
++++ b/CrossPlatform/wechat-miniprogram-cyltabbar/example/miniprogram/pages/lottie/index.json
+@@ -1,7 +1,7 @@
+ {
+   "navigationBarTitleText": "cyl-lottie",
+   "usingComponents": {
+-    "cyl-lottie": "cyl-lottie-miniprogram/cyl-lottie/index",
++    "cyl-lottie": "cyl-tabbar-miniprogram/cyl-animation-placeholder/index",
+     "cyl-pag": "cyl-tabbar-miniprogram/cyl-animation-placeholder/index"
+   }
+ }
