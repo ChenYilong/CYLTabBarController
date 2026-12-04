@@ -276,3 +276,82 @@ Other open issues (feature requests and questions): #826, #787, #612, #607, #561
 - Task and bug log of the animated item: [Animated-Item.md](../../Animated-Item.md)
 - Themes and dark mode: [Theme-Switching.md](../../Theme-Switching.md), [Dark-Mode-Adaptation.md](../../Dark-Mode-Adaptation.md)
 - Platforms: [Android-Library.md](../../Android-Library.md), [HarmonyOS-Parity.md](../../HarmonyOS-Parity.md), [WeChat-Mini-Program.md](../../WeChat-Mini-Program.md), [React-Native-Component.md](../../React-Native-Component.md), [Flutter-Component.md](../../Flutter-Component.md)
+
+---
+
+## 9. iOS / Mac addendum (2026-12-04, Mac session). Where it differs from sections 0 to 8, this section wins
+
+### 9.1 Next focus, in order
+
+1. Get all 8 workflows green on one head of PR #824. At `b45cbdf43`: Android, Animation tests, Theme screenshots, Docs navigation and Mini Program succeeded; **iOS, Plus child theme test and Scroll hiding self-test were still queued**. The SwiftPM demo matrix and the SwiftPM lint have never passed on CI's Xcode 26.x (local: Xcode 27.2 only).
+2. Tag `1.100.3` on that green head (the owner asked for this release on 2026-12-04; not done). Watch `release.yml`, then resolve the mirror cold for each trait (`[]`, `Lottie`, `Rive`, `PAG`, `SVGA`).
+3. Send the tag, mirror commit and source commit to the waiting dependents: CYLTableViewPlaceHolder PR 46, CollectionViewClassifyMenu PR 53, CYLSearchViewController PR 25 (also wants a Flutter git ref), CYLDeallocBlockExecutor PR 55.
+4. 1.101.0: engines in product `CYLAnimatedItem` (plan and requirements R1 to R7 in [Swift-Package-On-Demand-Engines.md](../../Swift-Package-On-Demand-Engines.md)). The tag needs the owner.
+5. Fix the Flutter plugin under SwiftPM; decide the six CocoaPods demos; retarget or merge PR #813.
+
+### 9.2 Project score (advisor estimate at `b45cbdf43`, CI pending; not a measurement). This replaces the author estimate in section 1
+
+Release standard: all 8 workflows green on one head; no open Critical or Major bug; a published mirror tag checked cold; shipped features checked on a device or emulator on every platform; owner decisions closed; PR #824 merged to `master`; a main-repository tag.
+
+**57 / 100 (pass 60, release 100).**
+
+| Area | Weight | Score | Missed points |
+|---|---|---|---|
+| iOS core and tests | 20 | 15 | 21 failing tests on iOS 17.5; open badge-before-bar, lost cover, forced-dark key and lens defects; `CYLAnimatedItem` alone registers no engine |
+| Other platforms | 20 | 11 | HarmonyOS 2 freezes, right-to-left badge, plus-button taps; colour roles and tint priority not ported; device batch never run; Flutter SwiftPM fails |
+| CI on one head | 15 | 7 | no fully green head; SwiftPM jobs unproven on CI; documents-only skip unproven |
+| Static analysis | 10 | 7 | Sonar not re-read since 2026-11-26 (97 open then) |
+| Examples | 10 | 6 | six iOS demos and Flutter still on CocoaPods; tag-list and flat toggles open |
+| Documents | 10 | 8 | stale TODO scores, several task logs still TODO |
+| Release | 15 | 3 | `1.100.3` not tagged; #824 not merged; issue 826 reply held; dependents waiting |
+
+Path: green head + published `1.100.3` about 68; `1.101.0`, Flutter SwiftPM and the demos about 76; device batch, freezes, iOS 17.5, Sonar about 88; owner decisions, merge, tag, issue reply 100. SwiftPM feature completeness (separate ledger): 72 now, 77 after `1.100.3`, 89 after rows 13 and 16.
+
+### 9.3 Corrections to the sections above
+
+| Where | Correct statement |
+|---|---|
+| R5 | `PAGEnterprise` **does** have a Swift package (`libpag/pag-enterprise-ios`, a binary target). Planned for 1.101.0 after checking module name, no download when off, and refusing `PAG` + `PAGEnterprise` together. Lottie 2.5.3 has none. |
+| R6 | Traits `PAG` and `SVGA` exist on the branch and pass 6 simulator tests per trait choice (7 choices); **unpublished**. Not checked: frames advancing on screen, duplicate Protobuf symbols, SVGA NOTICE. |
+| B10 | An app that reaches this package only through a package declaring `traits: []` does **not** clone `lottie-spm` (Xcode 27.2). A direct Xcode project reference uses the default trait, and any requester's trait applies to the whole graph. |
+| Section 0, item 4 | An earlier owner order of 2026-12-04 was "merge every open PR into PR #824, keep one PR". It is not done. Ask the owner which order stands before merging anything. |
+| Section 2 | A local ref `xpc` does not exist on GitHub. By `git cherry`: `fix/android-icu-brace-5ef485a5` has 20 patches not in #824, `feat/firebase-remote-config` 24 (other counting methods give other numbers). Compare content before deleting either. |
+
+### 9.4 More open TODO items (iOS and release)
+
+| # | Item | State |
+|---|---|---|
+| M1 | Issue 826 reply: held until every acceptance command passes and the final head is green; start the reply with the Xcode caveat above | held |
+| M2 | CocoaPods demos left, outside CI: root `Example`, `Example-Swift-02`, `Example-Swift-04`, `Example-PAG`, `Example-Rive`, `Example-SwiftUI-Rive` | owner decision |
+| M3 | Flutter on SwiftPM: plugin `Package.swift` path `../../../..` breaks through Flutter's symlink; then `'CYLTabBarController/CYLTabBarController.h' file not found`; use the mirror URL and `@import`. Release script part for Flutter too. React Native stays as is | not started |
+| M4 | Rows 14, 15: resource bundles at run time; Objective-C `#import <CYLTabBarController/...>` under SwiftPM | not checked |
+| M5 | `LottieSwift` alias trait (1.101.0) | not started |
+| M6 | CYLDeallocBlockExecutor request item 5: from a fresh clone, `carthage build` and `xcodebuild -list` | not checked |
+| M7 | Xcode "Multiple commands produce": no example target shares a name with a package target (21 projects compared); rule is in `AGENTS.md`; not yet proven on CI's older Xcode | verify on CI |
+| M8 | The plus-button demo builds a foreground image only under the theme test arguments; other runs keep the background image | by design, know it |
+| M9 | Task logs still TODO in Merge-To-Master.md: issue 826, slimming plan, documents-only skip, iOS SwiftPM move, PAG/SVGA release, release script and Flutter, replace pod lint | open |
+
+### 9.5 More owner decisions
+
+| # | Question | Recommendation |
+|---|---|---|
+| D15 | CocoaPods ships no engine by default; SwiftPM turns `Lottie` on | keep (changing it breaks consumers) |
+| D16 | A thin PAG binary repository (PAG on costs about 373 MB clone + 196 MB artifacts) | decide after 1.100.3 |
+| D17 | Move or keep the six CocoaPods demos | convert, lowest priority |
+
+### 9.6 More bugs
+
+| # | Bug | Why not fixed | Plan and idea | Docs |
+|---|---|---|---|---|
+| B30 | Linking only `CYLAnimatedItem` plays no animation (no engine registers) | needs a package layout change | move the five animators into a target of that product (1.101.0) | [On-demand engines](../../Swift-Package-On-Demand-Engines.md) |
+| B31 | A **path** package dependency with two requesters asking for different trait sets fails to resolve ("exhausted attempts") | SwiftPM / Xcode behaviour | depend by URL; for local checks use a tagged `file://` copy | same |
+| B32 | Flutter plugin fails to build with SwiftPM | see M3 | see M3 | [Slimming](../../Swift-Package-Slimming.md) |
+| B33 | iOS 26.x simulators: only the badge tests were run for some changes; Liquid Glass lens, dark-mode and cover defects (B5 to B8) unchanged | not reproduced or cause unknown | as in section 6 | [Merge-To-Master](../../Merge-To-Master.md) |
+
+### 9.7 How to repeat the SwiftPM checks
+
+- `scripts/spm-lint.sh` (replaces `pod lib lint` in CI); `scripts/release.sh` (version, tag check, SwiftPM and Carthage steps).
+- `scripts/ci-spm-products.sh` (build and download size per trait); `scripts/ci-spm-runtime.sh` (needs `CYL_SIM_UDID` for your own simulator and `CYL_PAG_SAMPLE`, any `.pag` file, for example one under `Example-Shared/PAGResources`).
+- `scripts/spm-xcode-consumers.sh` (real Xcode consumers). UI tests: `STYLE=Default|FlatDesign scripts/plus-child-theme-test.sh "<simulator name>"`, also `theme-screenshots.sh`, `scroll-hide-self-test.sh`.
+- Trait union and forwarding check (script not in Git): copy `Package.swift`, `CYLTabBarController`, `LICENSE` into a new git repository, tag it, and depend on it by `file://` URL from two small packages with different `traits:`.
+- Push over SSH when HTTPS is slow; use HTTP/1.1 for fetches. Never put a token value in a document, commit or chat.

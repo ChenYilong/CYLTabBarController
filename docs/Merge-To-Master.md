@@ -55,6 +55,7 @@
 | [Task log: decide the CYLAnimatedItem move (2026-12-04)](#task-log-decide-the-cylanimateditem-move-2026-12-04) | [Task log: decide the CYLAnimatedItem move (2026-12-04)](#task-log-decide-the-cylanimateditem-move-2026-12-04) |
 | [Task log: feasibility of on-demand engines through SwiftPM traits (2026-12-04)](#task-log-feasibility-of-on-demand-engines-through-swiftpm-traits-2026-12-04) | [Task log: feasibility of on-demand engines through SwiftPM traits (2026-12-04)](#task-log-feasibility-of-on-demand-engines-through-swiftpm-traits-2026-12-04) |
 | [Task log: Xcode "Multiple commands produce" check (2026-12-04)](#task-log-xcode-multiple-commands-produce-check-2026-12-04) | [Task log: Xcode "Multiple commands produce" check (2026-12-04)](#task-log-xcode-multiple-commands-produce-check-2026-12-04) |
+| [Task log: handover documents for the next developer (2026-12-04)](#task-log-handover-documents-for-the-next-developer-2026-12-04) | [Task log: handover documents for the next developer (2026-12-04)](#task-log-handover-documents-for-the-next-developer-2026-12-04) |
 
 <!-- navigation:end -->
 
@@ -781,3 +782,11 @@ English: check for app targets named like a target of a Swift package they depen
 Status: **DONE** (no clash). Compared the 21 `.xcodeproj` target lists with the 20 target names of this package and its dependencies
 (all traits). No example target clashes. `CYLTabBarController.xcodeproj` has targets named like this package's, but depends only on
 CYLDeallocBlockExecutor-Swift, not on this package. Nothing renamed. Not verified: these commits have not run on CI's older Xcode.
+
+## Task log: handover documents for the next developer (2026-12-04)
+
+> 我现在要离职，我要把这个项目的开发工作交给下一个同事，请你写一份全英文交接文档。放进docs的todo文件夹 …（年月第几周的子文件夹，该文件夹下只能有一个文件，已有文件则追加内容）… advisor对目前项目进度打分以及距离发布标准百分制打分与 miss point … 分支表（分支地址、进度百分比、todo）与 bug 表（为什么没有修、修复计划、思路、相关文档）… 立即推送到本分支 … 把 GitHub https 链接发给我。
+
+English: write an all-English handover in `docs/todo/<year month week>/` (one file; append if it exists), with all TODOs, defects, open
+decisions, the advisor's score, a branch table and a bug table; push now and send the GitHub link. Status: **DONE** (section 9 appended to
+the file another session created in `docs/todo/20261201/`).
