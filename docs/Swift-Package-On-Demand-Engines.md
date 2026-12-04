@@ -34,6 +34,7 @@ animation engine (Lottie, Rive, PAG, SVGA, GIF) instead of importing all of them
 | [Open risks](#open-risks) | [Open risks](#open-risks) |
 | [CocoaPods subspecs to SwiftPM products and traits (2026-12-04)](#cocoapods-subspecs-to-swiftpm-products-and-traits-2026-12-04) | [CocoaPods subspecs to SwiftPM products and traits (2026-12-04)](#cocoapods-subspecs-to-swiftpm-products-and-traits-2026-12-04) |
 | [Proposal (owner decision pending): engines in the product CYLAnimatedItem](#proposal-owner-decision-pending-engines-in-the-product-cylanimateditem) | [Proposal (owner decision pending): engines in the product CYLAnimatedItem](#proposal-owner-decision-pending-engines-in-the-product-cylanimateditem) |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ [Decision 2026-12-04: move later, in 1.101.0](#decision-2026-12-04-move-later-in-11010) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Decision 2026-12-04: move later, in 1.101.0](#decision-2026-12-04-move-later-in-11010) |
 
 <!-- navigation:end -->
 
@@ -165,3 +166,21 @@ Memo (CYLTabBarController, 2026-12-04): move the engine animators into the produ
 6. RECOMMENDATION: move the animators in the first release after 1.100.3, on the one fact that the five animators need no tab bar code under SwiftPM (checked by reading the sources, not yet by building the move).
 
 1.100.3: NOT published yet. Tag and commit will follow when it is.
+
+### Decision 2026-12-04: move later, in 1.101.0
+
+Source of the authority: the owner forwarded the CYLTableViewPlaceHolder message saying the decision is left to this session (the owner
+can overrule it). Work starts when 1.100.3 is tagged; the 1.101.0 tag needs the owner's approval.
+
+| Requirement | Answer |
+|---|---|
+| R1 engines play with `CYLAnimatedItem` alone, one run-time test per trait choice | will meet |
+| R2 `traits: []` downloads and links no engine | partly: package graph yes; an Xcode app is not verified (add a case) |
+| R3 registry filled at launch in an Xcode app with default linker flags | will meet; fix in the library, never ask for `-ObjC` |
+| R4 frames advance (Lottie, GIF) | will meet |
+| R5 `CYL_ANIMATION_ENGINE_AVAILABLE` stays 1 | will meet |
+| R6 CollectionViewClassifyMenu and CYLSearchViewController build against the candidate | will meet (fresh clones in `/tmp`) |
+| R7 new minor tag; notes list traits, products and the Lottie default change | will meet (`scripts/spm-mirror-README.md`) |
+
+Notes for the work: the new target lives under `CYLTabBarController/` (the mirror sync copies only that, `Package.swift` and `LICENSE`);
+bump all podspecs with `scripts/release.sh bump 1.101.0`.

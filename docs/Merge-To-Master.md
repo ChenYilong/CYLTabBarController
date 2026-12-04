@@ -52,6 +52,7 @@
 | [Task log: CI efficiency rule (2026-12-04)](#task-log-ci-efficiency-rule-2026-12-04) | [Task log: CI efficiency rule (2026-12-04)](#task-log-ci-efficiency-rule-2026-12-04) |
 | [Task log: replace pod lib lint with SwiftPM (2026-12-04)](#task-log-replace-pod-lib-lint-with-swiftpm-2026-12-04) | [Task log: replace pod lib lint with SwiftPM (2026-12-04)](#task-log-replace-pod-lib-lint-with-swiftpm-2026-12-04) |
 | [Task log: decision memo for the animators in CYLAnimatedItem (2026-12-04)](#task-log-decision-memo-for-the-animators-in-cylanimateditem-2026-12-04) | [Task log: decision memo for the animators in CYLAnimatedItem (2026-12-04)](#task-log-decision-memo-for-the-animators-in-cylanimateditem-2026-12-04) |
+| [Task log: decide the CYLAnimatedItem move (2026-12-04)](#task-log-decide-the-cylanimateditem-move-2026-12-04) | [Task log: decide the CYLAnimatedItem move (2026-12-04)](#task-log-decide-the-cylanimateditem-move-2026-12-04) |
 
 <!-- navigation:end -->
 
@@ -753,3 +754,10 @@ pushed head is green.
 
 English: reply to CYLTableViewPlaceHolder with a memo on moving the engine animators into `CYLAnimatedItem`; no work starts without the
 owner. Status: **DONE** (memo in [Swift-Package-On-Demand-Engines.md](Swift-Package-On-Demand-Engines.md)).
+
+## Task log: decide the CYLAnimatedItem move (2026-12-04)
+
+> "the owner leaves the decision to you (CYLTabBarController session) … decision: move now | move later (when) | do not move; tag and
+> commit; which of R1 to R7 you will NOT meet, and why."
+
+English: decide and reply. Status: **DONE** (move later, 1.101.0).
