@@ -38,6 +38,13 @@ let package = Package(
         // [EN] `Rive` (off by default): the Rive player and its package rive-ios (RiveRuntime, a binary XCFramework downloaded only with this trait).
         // [CN] `Rive`（默认关闭）：Rive 播放器及其依赖包 rive-ios（RiveRuntime，二进制 XCFramework，只有开启此 trait 才会下载）。
         .trait(name: "Rive", description: "The Rive animation player (package rive-ios)."),
+        // [EN] `PAG` and `SVGA` (off by default, owner 2026-12-04): the PAG player (package pag-ios, a 63 MB binary download) and the
+        //      SVGA player (package SVGAPlayer-Lite, which brings ZipArchive 2.4.3 and a static ProtobufObjC.xcframework; its LICENSE
+        //      and NOTICE ask for attribution).
+        // [CN] `PAG` 与 `SVGA`（默认关闭，所有者 2026-12-04）：PAG 播放器（pag-ios 包，二进制下载约 63 MB）与 SVGA 播放器（SVGAPlayer-Lite 包，
+        //      带来 ZipArchive 2.4.3 与静态的 ProtobufObjC.xcframework；其 LICENSE 与 NOTICE 要求署名）。
+        .trait(name: "PAG", description: "The PAG animation player (package pag-ios)."),
+        .trait(name: "SVGA", description: "The SVGA animation player (package SVGAPlayer-Lite)."),
     ],
     dependencies: [
         // Same requirement as the podspec's `LottieSwift` subspec: 'lottie-ios', '>= 4.5.1' (`removeValueProvider(for:)`).
@@ -45,6 +52,10 @@ let package = Package(
         .package(url: "https://github.com/airbnb/lottie-spm.git", from: "4.5.1"),
         // Same requirement as the podspec's `Rive` subspec: 'RiveRuntime', '~> 6.29'.
         .package(url: "https://github.com/rive-app/rive-ios.git", from: "6.29.0"),
+        // [EN] The `PAG` and `SVGA` subspecs of CYLAnimatedItem ('libpag', '>= 4.0'; 'SVGAPlayerLite', '~> 1.0', '>= 1.0.8').
+        // [CN] 对应 CYLAnimatedItem 的 `PAG` 与 `SVGA` 子库。
+        .package(url: "https://github.com/libpag/pag-ios.git", from: "4.5.106"),
+        .package(url: "https://github.com/jfyGiveMeFive/SVGAPlayer-Lite.git", from: "1.0.8"),
         // [EN] Lifecycle and dealloc blocks (docs/Lifecycle-Library.md), from the thin source mirror (120 KB cold, 39.6 MB from the main repository; same files as tag 1.4.0). One URL per graph: never also CYLDeallocBlockExecutor.git (duplicate targets). CocoaPods, Carthage and JitPack keep the main repository.
         // [CN] 生命周期与 dealloc block（docs/Lifecycle-Library.md），来自精简源码镜像（冷启动 120 KB，主仓库 39.6 MB；文件与 1.4.0 tag 相同）。依赖图中只能有一个 URL：不要同时使用 CYLDeallocBlockExecutor.git（目标重复）。CocoaPods、Carthage、JitPack 仍用主仓库。
         .package(url: "https://github.com/ChenYilong/CYLDeallocBlockExecutor-Swift.git", from: "1.4.0"),
@@ -122,11 +133,15 @@ let package = Package(
         ),
         .target(
             name: "CYLAnimatedItemViews",
-            dependencies: ["CYLAnimatedItem", "CYLBadge", "CYLUtilsKit"],
+            dependencies: ["CYLAnimatedItem", "CYLBadge", "CYLUtilsKit",
+                .product(name: "libpag", package: "pag-ios", condition: .when(traits: ["PAG"])),
+                .product(name: "SVGAPlayerLite", package: "SVGAPlayer-Lite", condition: .when(traits: ["SVGA"])),
+            ],
             path: "CYLTabBarController",
             // [EN] The views, plus the GIF view (the GIF animator, its Objective-C composition root, is in CYLTabBarControllerEngine).
             // [CN] 视图，以及 GIF 视图（GIF animator 这个 Objective-C 组合根位于 CYLTabBarControllerEngine）。
-            sources: ["CYLAnimatedItem/Swift", "CYLTabBarItemAnimation/GIF/CYLGIFTabBarItemAnimationView.swift"],
+            sources: ["CYLAnimatedItem/Swift", "CYLTabBarItemAnimation/GIF/CYLGIFTabBarItemAnimationView.swift",
+                "CYLTabBarItemAnimation/PAG/CYLPAGTabBarItemAnimation.swift", "CYLTabBarItemAnimation/SVGA/CYLSVGATabBarItemAnimationView.swift"],
             // [EN] SwiftPM always builds the engine (the CYLAnimatedItem target). [CN] SwiftPM 总是编译引擎（CYLAnimatedItem target）。
             swiftSettings: [.define("CYL_ANIMATION_ENGINE_AVAILABLE")]
         ),
@@ -213,6 +228,9 @@ let package = Package(
             dependencies: ["CYLTabBarController", "CYLTabBarControllerObjC", "CYLAnimatedItem", "CYLAnimatedItemSwift", "CYLBadge", "CYLUtilsKit", "CYLTabBarControllerLottieSwift",
                 .target(name: "CYLTabBarControllerRiveSwift", condition: .when(traits: ["Rive"])),
                 .product(name: "RiveRuntime", package: "rive-ios", condition: .when(traits: ["Rive"])),
+                "CYLAnimatedItemViews",
+                .product(name: "libpag", package: "pag-ios", condition: .when(traits: ["PAG"])),
+                .product(name: "SVGAPlayerLite", package: "SVGAPlayer-Lite", condition: .when(traits: ["SVGA"])),
             ],
             path: "CYLTabBarController",
             sources: [

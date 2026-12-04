@@ -32,6 +32,7 @@ animation engine (Lottie, Rive, PAG, SVGA, GIF) instead of importing all of them
 | [Changes to `Package.swift`: applied and open](#changes-to-packageswift-applied-and-open) | [Changes to `Package.swift`: applied and open](#changes-to-packageswift-applied-and-open) |
 | [Shallow copy: no shallow clone](#shallow-copy-no-shallow-clone) | [Shallow copy: no shallow clone](#shallow-copy-no-shallow-clone) |
 | [Open risks](#open-risks) | [Open risks](#open-risks) |
+| [CocoaPods subspecs to SwiftPM products and traits (2026-12-04)](#cocoapods-subspecs-to-swiftpm-products-and-traits-2026-12-04) | [CocoaPods subspecs to SwiftPM products and traits (2026-12-04)](#cocoapods-subspecs-to-swiftpm-products-and-traits-2026-12-04) |
 
 <!-- navigation:end -->
 
@@ -127,3 +128,21 @@ The one real option is a **thin repository**: a source mirror that holds only `P
 | Remote URL consumers with traits | Tested for the mirror (`scripts/spm-mirror-cold.sh`: `traits: []` and default). The trait `Rive` through a remote URL is not tested. |
 | Objective-C apps that import the component products | Compile check only (2026-12-02): clang with the build's module maps compiled `@import CYLBadge;` and `@import CYLTabBarController;`. No Objective-C app was run in Xcode. |
 | Two revisions of CYLDeallocBlockExecutor: this `Package.swift` requires `d8d1470a` (moved on 2026-12-02 on the owner's decision: first from `4276a6da` to `1131f555` after the CYLDeallocBlockExecutor history rewrite, then to `d8d1470a`, the revision CYLSearchViewController needs), CYLSearchViewController's `Package.swift` requires `eab21d10` (3 commits newer: a `didTouchOutside` event, a rename to `appDidBecomeActiveOnScreen`, and a `didBecomeActiveOnScreen` lifecycle event). SwiftPM fails when one package graph asks for two revisions. | Open, not changed (the `Podfile` pin would have to move with it). Moving it is the owner's decision; versioned requirements wait for the 1.4.0 tag. |
+
+## CocoaPods subspecs to SwiftPM products and traits (2026-12-04)
+
+Naming a trait replaces the default one (`Lottie`), so name `Lottie` too if you still want it. The mirror tag that carries `PAG` and
+`SVGA` is not published yet. Engine animators are compiled with the product `CYLTabBarController`, not with `CYLAnimatedItem` alone.
+
+| CocoaPods | SwiftPM | State under SwiftPM |
+|---|---|---|
+| `CYLTabBarController/Core`, `CYLUtils`, `CYLBadgeView` | product `CYLTabBarController` (`CYLUtilsKit`, `CYLBadge` also alone) | available |
+| `CYLFlatDesignTabBar` | product `CYLTabBarController` | see the run-time result in [Merge-To-Master.md](Merge-To-Master.md) |
+| `CYLAnimatedItem` (view, engine) | product `CYLAnimatedItem`, or part of `CYLTabBarController` | available |
+| `Lottie`, `LottieSwift` (Lottie 4) | trait `Lottie`, default | available |
+| `Rive` | trait `Rive` | available |
+| `PAG` | trait `PAG` (package pag-ios, from 4.5.106) | in the source tree, not published |
+| `SVGA` | trait `SVGA` (package SVGAPlayer-Lite, from 1.0.8; keep its LICENSE and NOTICE) | in the source tree, not published |
+| `GIF` | no trait: built in | available |
+| `LottieObjectiveC` (Lottie 2.5) | none: lottie-ios 2.5.3 has no `Package.swift` | missing |
+| `PAGEnterprise` | none: no Swift package checked | missing, not checked |

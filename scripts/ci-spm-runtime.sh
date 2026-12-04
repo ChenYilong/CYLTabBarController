@@ -13,12 +13,17 @@ export LANG=en_US.UTF-8
 ROOT="${CYL_SPM_ROOT:-$(cd "$(dirname "$0")/.." && pwd)}"
 UDID="${CYL_SIM_UDID:?set CYL_SIM_UDID to your own simulator}"
 WORK="$(mktemp -d "${TMPDIR:-/tmp}/cyl-spm-runtime.XXXXXX")"
+# [EN] A real .pag sample, not committed: CYL_PAG_SAMPLE. [CN] 真实的 .pag 示例文件（不入库）：CYL_PAG_SAMPLE。
+PAG_SAMPLE="${CYL_PAG_SAMPLE:?set CYL_PAG_SAMPLE to a .pag file}"
 # [EN] "directory|traits argument|expected animator identifiers, sorted". [CN] "目录|traits 参数|期望的动画器标识（排序后）"。
 CASES=(
     'default||GIF,Lottie'
     'none|, traits: []|GIF'
     'rive|, traits: [.trait(name: "Rive")]|GIF,Rive'
     'both|, traits: [.trait(name: "Lottie"), .trait(name: "Rive")]|GIF,Lottie,Rive'
+    'pag|, traits: [.trait(name: "PAG")]|GIF,PAG'
+    'svga|, traits: [.trait(name: "SVGA")]|GIF,SVGA'
+    'all|, traits: [.trait(name: "Lottie"), .trait(name: "Rive"), .trait(name: "PAG"), .trait(name: "SVGA")]|GIF,Lottie,PAG,Rive,SVGA'
 )
 status=0
 for entry in "${CASES[@]}"; do
@@ -74,9 +79,10 @@ final class T: XCTestCase {
             "Lottie": "CYLTabBarControllerTests/Fixtures/multicolor-green_lottie_tab_mine.json",
             "Rive": "CrossPlatform/harmonyos-cyltabbar/entry/src/main/resources/rawfile/rive/house.riv",
             "SVGA": "CrossPlatform/harmonyos-cyltabbar/entry/src/main/resources/rawfile/svga/tab_home.svga",
+            "PAG": "$PAG_SAMPLE",
         ]
         for (engine, relative) in files.sorted(by: { \$0.key < \$1.key }) {
-            let url = URL(fileURLWithPath: root + "/" + relative)
+            let url = URL(fileURLWithPath: relative.hasPrefix("/") ? relative : root + "/" + relative)
             XCTAssertTrue(FileManager.default.fileExists(atPath: url.path), "missing sample file \\(relative)")
             let view = CYLTabBarItemAnimationFactory.animationView(url: url, size: CGSize(width: 30, height: 30), contentMode: .scaleAspectFit)
             if enabled.contains(engine) {
@@ -92,9 +98,9 @@ final class T: XCTestCase {
         }
     }
     // [EN] Rows 2b and 1c on a real tab bar: five tabs configured with keys for all five engines (CYLTabBarAnimationURL). Every tab keeps its static
-    //      image and nothing crashes; the animation views in the tab bar are those of the enabled engines only (PAG has no SwiftPM engine).
+    //      image and nothing crashes; the animation views in the tab bar are those of the enabled engines only (PAG with trait PAG).
     // [CN] 真实 TabBar 上的 2b 与 1c：五个 Tab 配置了全部五种引擎的键（CYLTabBarAnimationURL）。每个 Tab 保留静态图片且不崩溃；TabBar 里的
-    //      动画视图只来自已开启的引擎（SwiftPM 没有 PAG 引擎）。
+    //      动画视图只来自已开启的引擎（PAG 需开启 trait PAG）。
     @MainActor func testFiveEngineConfigurationShowsStaticImagesAndOnlyEnabledViews() {
         let root = ProcessInfo.processInfo.environment["CYL_ASSETS"] ?? ""
         let enabled = Set("$expected".split(separator: ",").map(String.init))
@@ -103,13 +109,13 @@ final class T: XCTestCase {
             ("Lottie", "CYLTabBarControllerTests/Fixtures/multicolor-green_lottie_tab_mine.json"),
             ("Rive", "CrossPlatform/harmonyos-cyltabbar/entry/src/main/resources/rawfile/rive/house.riv"),
             ("SVGA", "CrossPlatform/harmonyos-cyltabbar/entry/src/main/resources/rawfile/svga/tab_home.svga"),
-            ("PAG", "no-such-sample.pag"),
+            ("PAG", "$PAG_SAMPLE"),
         ]
         let image = UIImage(systemName: "house")!
         let controllers = files.map { _ in UIViewController() }
         let attributes: [[AnyHashable: Any]] = files.map { entry in
             ["CYLTabBarItemTitle": entry.0, "CYLTabBarItemImage": image, "CYLTabBarItemSelectedImage": image,
-             "CYLTabBarAnimationURL": URL(fileURLWithPath: root + "/" + entry.1)]
+             "CYLTabBarAnimationURL": URL(fileURLWithPath: entry.1.hasPrefix("/") ? entry.1 : root + "/" + entry.1)]
         }
         let tabs = CYLTabBarController(viewControllers: controllers, tabBarItemsAttributes: attributes)
         let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 402, height: 874))
@@ -154,6 +160,30 @@ final class T: XCTestCase {
         }
         window.isHidden = true
     }
+    // [EN] `styleType = .flatDesign` really installs the flat design tab bar and does not fall back silently. [CN] `.flatDesign` 确实装上扁平样式 TabBar，而不是静默退回默认样式。
+    @MainActor func testFlatDesignStyleInstallsItsTabBar() {
+        let image = UIImage(systemName: "house")!
+        let controllers = [UIViewController(), UIViewController()]
+        let attributes: [[AnyHashable: Any]] = controllers.map { _ in ["CYLTabBarItemTitle": "t", "CYLTabBarItemImage": image, "CYLTabBarItemSelectedImage": image] }
+        let tabs = CYLTabBarController(viewControllers: controllers, tabBarItemsAttributes: attributes, imageInsets: .zero,
+                                       titlePositionAdjustment: .zero, styleType: .flatDesign, context: "flat")
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 402, height: 874))
+        window.rootViewController = tabs
+        window.makeKeyAndVisible()
+        window.layoutIfNeeded()
+        RunLoop.main.run(until: Date(timeIntervalSinceNow: 1.0))
+        var found = [String]()
+        func collect(_ view: UIView) {
+            let name = NSStringFromClass(type(of: view))
+            if name.contains("FlatDesign") { found.append(name) }
+            view.subviews.forEach(collect)
+        }
+        collect(window)
+        print("FLATDESIGN [\(found.joined(separator: ","))]")
+        XCTAssertEqual(tabs.tabBarStyleType, .flatDesign)
+        XCTAssertTrue(found.contains { \$0.hasSuffix("CYLFlatDesignTabBar") }, "no flat design tab bar in the window: \(found)")
+        window.isHidden = true
+    }
     @MainActor func testTabBarControllerCanBeMade() {
         XCTAssertNotNil(makeTabBarController())
     }
@@ -162,10 +192,10 @@ EOS
     ( cd "$dir" && TEST_RUNNER_CYL_ASSETS="$ROOT" xcodebuild test -scheme Consumer -destination "platform=iOS Simulator,id=$UDID" -derivedDataPath "$dir/dd" \
         -clonedSourcePackagesDirPath "$WORK/sp-$name" -packageCachePath "$WORK/cache-$name" > test.log 2>&1 )
     rc=$?
-    grep -hE "VIEWCLASS|TABCLASSES" "$dir/test.log" | sort -u | sed 's/^/    /'
+    grep -hE "VIEWCLASS|TABCLASSES|FLATDESIGN" "$dir/test.log" | sort -u | sed 's/^/    /'
     echo "=== $name (traits:${traits:- default}) expected [$expected]: rc $rc, $(grep -o 'Executed [0-9]* tests\?, with [0-9]* failures' "$dir/test.log" | tail -1)"
     # [EN] A run that did not execute exactly the 5 tests with 0 failures is a failure (an earlier version printed "Executed 0 tests" and still exited 0). [CN] 没有执行任何测试的运行视为失败。
-    if [ "$rc" -eq 0 ] && ! grep -Eq 'Executed 5 tests, with 0 failures' "$dir/test.log"; then echo "error: no test was executed in $name" >&2; rc=1; fi
+    if [ "$rc" -eq 0 ] && ! grep -Eq 'Executed 6 tests, with 0 failures' "$dir/test.log"; then echo "error: no test was executed in $name" >&2; rc=1; fi
     [ "$rc" -eq 0 ] || { grep -E ': error:|failed' "$dir/test.log" | sort -u | head -5; status=1; }
 done
 echo "Work folder (delete when done): $WORK"

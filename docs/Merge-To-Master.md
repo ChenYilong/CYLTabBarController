@@ -45,6 +45,9 @@
 | [Task log: finish the SwiftPM slimming plan of the advisor (2026-12-04)](#task-log-finish-the-swiftpm-slimming-plan-of-the-advisor-2026-12-04) | [Task log: finish the SwiftPM slimming plan of the advisor (2026-12-04)](#task-log-finish-the-swiftpm-slimming-plan-of-the-advisor-2026-12-04) |
 | [Task log: the "documents-only push skips CI" decision (2026-12-04)](#task-log-the-documents-only-push-skips-ci-decision-2026-12-04) | [Task log: the "documents-only push skips CI" decision (2026-12-04)](#task-log-the-documents-only-push-skips-ci-decision-2026-12-04) |
 | [Task log: iOS examples, CI and README move from CocoaPods to SwiftPM (2026-12-04)](#task-log-ios-examples-ci-and-readme-move-from-cocoapods-to-swiftpm-2026-12-04) | [Task log: iOS examples, CI and README move from CocoaPods to SwiftPM (2026-12-04)](#task-log-ios-examples-ci-and-readme-move-from-cocoapods-to-swiftpm-2026-12-04) |
+| [Task log: PAG and SVGA engines for the SwiftPM mirror, new mirror tag (2026-12-04)](#task-log-pag-and-svga-engines-for-the-swiftpm-mirror-new-mirror-tag-2026-12-04) | [Task log: PAG and SVGA engines for the SwiftPM mirror, new mirror tag (2026-12-04)](#task-log-pag-and-svga-engines-for-the-swiftpm-mirror-new-mirror-tag-2026-12-04) |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ [Added to this task (2026-12-04, from the CYLDeallocBlockExecutor session, pasted by the owner)](#added-to-this-task-2026-12-04-from-the-cyldeallocblockexecutor-session-pasted-by-the-owner) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Added to this task (2026-12-04, from the CYLDeallocBlockExecutor session, pasted by the owner)](#added-to-this-task-2026-12-04-from-the-cyldeallocblockexecutor-session-pasted-by-the-owner) |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ [Added to this task (2026-12-04, from the CYLSearchViewController session and the owner)](#added-to-this-task-2026-12-04-from-the-cylsearchviewcontroller-session-and-the-owner) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Added to this task (2026-12-04, from the CYLSearchViewController session and the owner)](#added-to-this-task-2026-12-04-from-the-cylsearchviewcontroller-session-and-the-owner) |
 
 <!-- navigation:end -->
 
@@ -668,3 +671,48 @@ Package.swift 增加 PAG、SVGA 二进制 target。将你缺少iOS 的spm依赖�
 problems in the migration may be solved, after asking the advisor, with a new repository that supports SwiftPM; option (a), PAG and SVGA
 targets in `Package.swift`, is authorized; the list of missing iOS Swift packages was handed to the owner as a prompt for another session.
 This session does not implement it.
+
+## Task log: PAG and SVGA engines for the SwiftPM mirror, new mirror tag (2026-12-04)
+
+Status: **TODO**. Context: forwarded by the owner from the CollectionViewClassifyMenu migration (its pull request 53). The release plan
+changes: tag `1.100.3` is not put on `736b014a`; it goes on the head that has the new traits (the owner can overrule).
+
+Prompt (verbatim, key lines):
+
+> 请统一处理 CYLTabBarController 的 SwiftPM 镜像（CYLTabBarController-Swift）缺少的 iOS 依赖，并发布新的镜像 tag。
+> 1. PAG 引擎：官方 SwiftPM 包 https://github.com/libpag/libpag-ios ，from: "4.5.106"（Apache-2.0），zip 约 62.8 MB，请放在默认关闭的 trait 后面。
+> 2. SVGA 引擎：https://github.com/jfyGiveMeFive/SVGAPlayer-Lite ，from: "1.0.8"；头文件是 SVGAPlayerLite.h，需用 __has_include 兼容；风险：内置静态
+>    ProtobufObjC.xcframework，ZipArchive exact "2.4.3"，单一维护者，NOTICE 要求署名。备选：新建仓库 CYLSVGAPlayer（先问 advisor）。
+> 3. GIF 引擎：不需要第三方包，把 GIF animator 源码放到一个 trait 后面。
+> 要求：新增 trait PAG、SVGA、GIF，默认关闭；开启时才下载或链接；仍依赖 CYLDeallocBlockExecutor-Swift from "1.4.0"；冷缓存在 macos-26 上分别用
+> traits: []、["Lottie"]、["PAG"]、["SVGA"]、["GIF"] 和全部开启各构建一次；traits: [] 时不能出现 libpag、SVGAPlayer-Lite、lottie-spm；每种开启的引擎在模拟器上
+> 至少播放一个示例动画；同步镜像并发布新 tag（例如 1.100.3）。回复：新 tag 与提交号、trait 名称、构建结果和下载大小、改动文件、未验证部分。
+
+English: add the iOS dependencies the SwiftPM mirror lacks (PAG through libpag, SVGA through SVGAPlayer-Lite, GIF), as traits that are off
+by default, keep one Dealloc URL, verify each trait choice cold on macOS 26 and in the simulator, then publish a new mirror tag and report.
+
+Decision (advisor): no GIF trait. GIF is built in and needs no package; a default-off trait would remove it from every `traits: []` consumer.
+
+### Added to this task (2026-12-04, from the CYLDeallocBlockExecutor session, pasted by the owner)
+
+> 1. 扁平风格 tab bar：请在模拟器上确认默认 trait（Lottie）下 styleType = .flatDesign 真的生效，而不是静默退回默认样式。2. CocoaPods subspec 与 SwiftPM
+> product/trait 的对应表：请写进你们的文档，并逐项标明哪些功能在 SwiftPM 下缺依赖。3. SVGAPlayer：…请由你们负责。4. 请保持镜像对 CYLDeallocBlockExecutor-Swift
+> 的依赖写法（同一个 URL，from: "1.4.0"）。5. Xcode 工程级的本地包引用若路径在普通 clone 里不存在，carthage build 和 xcodebuild -list 会失败；请用全新 clone 验证。
+> 请回复：每一项的结论、对应的提交或 tag、还没验证的部分。
+
+English: verify the flat design style at run time under SwiftPM; document the subspec to product/trait table with the gaps; own SVGA;
+keep the Dealloc dependency line; check local package references from a fresh clone; report each item, commit or tag, and what is unverified.
+
+### Added to this task (2026-12-04, from the CYLSearchViewController session and the owner)
+
+> 请统一处理 CYLSearchViewController 在 iOS 上缺的 SwiftPM 依赖… 一、SVGA 动画器（默认关闭的 trait `SVGA`；链接一个 App 并实际播放一个 .svga 文件）。二、只用
+> CYLAnimatedItem product 时引擎是否注册：能修就修，不能就写进文档。三、Flutter 插件的依赖来源：改用镜像 URL 的方式或正确做法。四、供写文档：trait 可从 Xcode
+> 工程用本地包开启；traits: [] 时 xcodebuild test 与 build 的依赖图不同。完成后回复镜像 tag、trait 名称、第二和第三项结论。
+> Owner: "修复以下： CYLFlatDesignTabBar 属于 CYLTabBarController的一个可选模块，你需要验证该尚未验证： 扁平样式是否生效。SwiftPM 下没有
+> <CYLTabBarController/CYLFlatDesignTabBar.h> 这个头，需要看运行时结果。"
+
+English: add SVGA; report whether `CYLAnimatedItem` alone registers engines; report the Flutter plugin's dependency; verify and fix the
+flat design style under SwiftPM.
+
+Result so far, flat design: run time works (6 tests each in `default`, `none`, `rive`; the window holds `CYLFlatDesignTabBar`). Defect
+reproduced: an Objective-C SwiftPM consumer sees `CYL_FLATDESIGN_AVAILABLE` = 0.

@@ -83,6 +83,31 @@ run_package "$WORK/pair" ', traits: [.trait(name: "Lottie"), .trait(name: "Rive"
     "PairBadge:CYLBadge:CYLBadge:CYLTabBarBadgeView() as UIView" \
     "PairFull:CYLTabBarController:CYLTabBarController:CYLTabBarController() as UIViewController"
 
+# [EN] Traits `PAG` and `SVGA`, each alone, and all four together (owner, 2026-12-04). [CN] `PAG` 与 `SVGA` 各自单开，以及四个全开。
+run_package "$WORK/pag" ', traits: [.trait(name: "PAG")]' \
+    "PagBadge:CYLBadge:CYLBadge:CYLTabBarBadgeView() as UIView" \
+    "PagFull:CYLTabBarController:CYLTabBarController:CYLTabBarController() as UIViewController"
+run_package "$WORK/svga" ', traits: [.trait(name: "SVGA")]' \
+    "SvgaBadge:CYLBadge:CYLBadge:CYLTabBarBadgeView() as UIView" \
+    "SvgaFull:CYLTabBarController:CYLTabBarController:CYLTabBarController() as UIViewController"
+run_package "$WORK/all" ', traits: [.trait(name: "Lottie"), .trait(name: "Rive"), .trait(name: "PAG"), .trait(name: "SVGA")]' \
+    "AllBadge:CYLBadge:CYLBadge:CYLTabBarBadgeView() as UIView" \
+    "AllFull:CYLTabBarController:CYLTabBarController:CYLTabBarController() as UIViewController"
+for key in default nolottie rive pair pag svga all; do
+    echo "repositories ($key): $(du -sk "$WORK/sp-$key/repositories" | cut -f1) KB, artifacts: $( [ -d "$WORK/sp-$key/artifacts" ] && du -sk "$WORK/sp-$key/artifacts" | cut -f1 || echo 0) KB: $(ls "$WORK/sp-$key/repositories" | sed 's/-[0-9a-f]*$//' | tr '\n' ' ')"
+done
+# [EN] A PAG or SVGA package only with its trait. [CN] 只有开启对应 trait 才下载 PAG、SVGA 的包。
+for key in default nolottie rive pair; do
+    if compgen -G "$WORK/sp-$key/repositories/pag-ios*" > /dev/null || compgen -G "$WORK/sp-$key/repositories/SVGAPlayer*" > /dev/null || compgen -G "$WORK/sp-$key/repositories/ZipArchive*" > /dev/null; then
+        echo "error: $key downloaded a PAG or SVGA package without its trait" >&2
+        exit 1
+    fi
+done
+if ! compgen -G "$WORK/sp-pag/repositories/pag-ios*" > /dev/null || ! compgen -G "$WORK/sp-svga/repositories/SVGAPlayer*" > /dev/null; then
+    echo "error: a trait did not download its package" >&2
+    exit 1
+fi
+
 # [EN] With `traits: []` lottie-spm must not be downloaded. [CN] 使用 `traits: []` 时不得下载 lottie-spm。
 if compgen -G "$WORK/sp-nolottie/repositories/lottie-spm*" > /dev/null; then
     echo "error: traits: [] still downloaded lottie-spm" >&2

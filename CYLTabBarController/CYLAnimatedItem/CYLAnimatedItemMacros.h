@@ -67,7 +67,7 @@
 #define CYL_RIVE_AVAILABLE 0
 #endif
 
-#if (__has_include(<CYLAnimatedItem/CYLSVGATabBarItemAnimator.h>) || __has_include(<CYLTabBarController/CYLSVGATabBarItemAnimator.h>) || __has_include("CYLSVGATabBarItemAnimator.h")) && (__has_include(<SVGAPlayerLite/SVGA.h>) || __has_include(<SVGAPlayer/SVGA.h>) || __has_include("SVGA.h"))
+#if (__has_include(<CYLAnimatedItem/CYLSVGATabBarItemAnimator.h>) || __has_include(<CYLTabBarController/CYLSVGATabBarItemAnimator.h>) || __has_include("CYLSVGATabBarItemAnimator.h")) && (__has_include(<SVGAPlayerLite/SVGA.h>) || __has_include(<SVGAPlayerLite.h>) || __has_include(<SVGAPlayerLite/SVGAPlayerLite.h>) || __has_include(<SVGAPlayer/SVGA.h>) || __has_include("SVGA.h"))
 #define CYL_SVGA_AVAILABLE 1
 #else
 #define CYL_SVGA_AVAILABLE 0

@@ -207,7 +207,10 @@
 #else
 // [EN] The Swift player and view loading of this subspec, through the module's generated header (framework or static library).
 // [CN] 本子库的 Swift 播放器与视图加载，通过模块生成的头文件引入（framework 或静态库）。
-#if __has_include(<CYLAnimatedItem/CYLAnimatedItem-Swift.h>)
+#if defined(SWIFT_PACKAGE)
+// [EN] SwiftPM: the Swift player is in this module. [CN] SwiftPM：Swift 播放器在该模块中。
+#pragma clang module import CYLAnimatedItemViews
+#elif __has_include(<CYLAnimatedItem/CYLAnimatedItem-Swift.h>)
 #import <CYLAnimatedItem/CYLAnimatedItem-Swift.h>
 #else
 #import "CYLAnimatedItem-Swift.h"
