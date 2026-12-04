@@ -273,6 +273,11 @@ export interface CYLAnimatedItemPlayback {
    * [CN] true：选中的条目停在最后一帧（进度 1）而不是播放（iOS showsLastFrameWhenSelected）；重播仍会播放。缺省为 false。
    */
   showsLastFrameWhenSelected?: boolean;
+  /**
+   * [EN] UNVERIFIED (static, 2026-12-05). Where an unselected item rests (0...1, iOS / Android `animationRestingProgress`). Absent = 0.
+   * [CN] 未验证（静态编写，2026-12-05）。未选中条目停留的进度（0...1，对应 iOS / Android `animationRestingProgress`）。缺省为 0。
+   */
+  restingProgress?: number;
 }
 
 /**
@@ -291,7 +296,7 @@ export class CYLAnimatedItemPlaybackDriver {
     if (playback.selected) {
       CYLAnimatedItemPlaybackDriver.playSelected(player, playback);
     } else {
-      player.stopAtProgress(0);
+      player.stopAtProgress(playback.restingProgress ?? 0);
     }
     this.last = CYLAnimatedItemPlaybackDriver.copy(playback);
   }
@@ -320,10 +325,12 @@ export class CYLAnimatedItemPlaybackDriver {
       if (playback.selected) {
         CYLAnimatedItemPlaybackDriver.playSelected(player, playback);
       } else {
-        player.stopAtProgress(0);
+        player.stopAtProgress(playback.restingProgress ?? 0);
       }
     } else if (playback.selected && (playback.showsLastFrameWhenSelected === true) !== (last.showsLastFrameWhenSelected === true)) {
       CYLAnimatedItemPlaybackDriver.playSelected(player, playback);
+    } else if (!playback.selected && (playback.restingProgress ?? 0) !== (last.restingProgress ?? 0)) {
+      player.stopAtProgress(playback.restingProgress ?? 0);
     }
   }
 
@@ -355,7 +362,7 @@ export class CYLAnimatedItemPlaybackDriver {
   private static copy(playback: CYLAnimatedItemPlayback): CYLAnimatedItemPlayback {
     return {
       selected: playback.selected, speed: playback.speed, loops: playback.loops, restartToken: playback.restartToken,
-      showsLastFrameWhenSelected: playback.showsLastFrameWhenSelected
+      showsLastFrameWhenSelected: playback.showsLastFrameWhenSelected, restingProgress: playback.restingProgress
     };
   }
 }

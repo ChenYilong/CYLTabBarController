@@ -515,6 +515,13 @@ export struct CYLAnimatedItemView {
    */
   @Prop @Watch('cylPlaybackDidChange') animationRestartToken: number = 0;
   /**
+   * [EN] UNVERIFIED (static, 2026-12-05). Where the animation rests while the item is not selected, 0...1, 0 by default
+   *      (iOS / Android `animationRestingProgress`). Applied by the default engine view.
+   * [CN] 未验证（静态编写，2026-12-05）。条目未选中时动画停留的进度，0...1，默认 0（对应 iOS / Android `animationRestingProgress`）。
+   *      由默认引擎视图应用。
+   */
+  @Prop @Watch('cylPlaybackDidChange') animationRestingProgress: number = 0;
+  /**
    * [EN] Whether a play-once animation (`animationLoops` off) is replaced by the still image when it ends (iOS / Android
    *      `showsImageWhenAnimationEnds`): the animation is hidden and `selectedImage` / `image` (else the placeholder)
    *      shows. Off by default, so the last frame stays. The next play (a restart, a new selection) shows the animation
@@ -1546,6 +1553,7 @@ export struct CYLAnimatedItemView {
     state.onEnded = context.onEnded;
     state.onPlayer = (player: CYLAnimatedItemPlayer | undefined) => this.onAnimationPlayer?.(player);
     state.showsLastFrameWhenSelected = this.showsLastFrameWhenSelected;
+    state.restingProgress = Math.min(1, Math.max(0, this.animationRestingProgress));
     // [EN] Last, so the engine view reads the playback above when it reacts. [CN] 最后设置，使引擎视图响应时读到上面的播放设置。
     state.selected = context.selected;
     state.restartToken = context.restartToken;
