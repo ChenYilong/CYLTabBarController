@@ -48,6 +48,7 @@
 | [Task log: PAG and SVGA engines for the SwiftPM mirror, new mirror tag (2026-12-04)](#task-log-pag-and-svga-engines-for-the-swiftpm-mirror-new-mirror-tag-2026-12-04) | [Task log: PAG and SVGA engines for the SwiftPM mirror, new mirror tag (2026-12-04)](#task-log-pag-and-svga-engines-for-the-swiftpm-mirror-new-mirror-tag-2026-12-04) |
 | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Added to this task (2026-12-04, from the CYLDeallocBlockExecutor session, pasted by the owner)](#added-to-this-task-2026-12-04-from-the-cyldeallocblockexecutor-session-pasted-by-the-owner) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Added to this task (2026-12-04, from the CYLDeallocBlockExecutor session, pasted by the owner)](#added-to-this-task-2026-12-04-from-the-cyldeallocblockexecutor-session-pasted-by-the-owner) |
 | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Added to this task (2026-12-04, from the CYLSearchViewController session and the owner)](#added-to-this-task-2026-12-04-from-the-cylsearchviewcontroller-session-and-the-owner) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Added to this task (2026-12-04, from the CYLSearchViewController session and the owner)](#added-to-this-task-2026-12-04-from-the-cylsearchviewcontroller-session-and-the-owner) |
+| [Task log: release script and Flutter on SwiftPM (2026-12-04)](#task-log-release-script-and-flutter-on-swiftpm-2026-12-04) | [Task log: release script and Flutter on SwiftPM (2026-12-04)](#task-log-release-script-and-flutter-on-swiftpm-2026-12-04) |
 
 <!-- navigation:end -->
 
@@ -716,3 +717,13 @@ flat design style under SwiftPM.
 
 Result so far, flat design: run time works (6 tests each in `default`, `none`, `rive`; the window holds `CYLFlatDesignTabBar`). Defect
 reproduced: an Objective-C SwiftPM consumer sees `CYL_FLATDESIGN_AVAILABLE` = 0.
+
+## Task log: release script and Flutter on SwiftPM (2026-12-04)
+
+Status: **TODO**. Order: after the iOS examples move from CocoaPods to SwiftPM.
+
+> 请完成iOS 由cocoapods迁移spm后，继续flutter的类似spm迁移。
+> 修改本仓库发布脚本，请完成iOS 由cocoapods迁移spm后，继续flutter的类似发布脚本spm迁移。
+
+English: finish the iOS CocoaPods to SwiftPM migration, then do the same for Flutter; change this repository's release script to
+SwiftPM, for iOS first and then for the Flutter part.

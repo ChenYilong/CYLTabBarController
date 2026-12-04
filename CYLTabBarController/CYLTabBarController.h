@@ -213,7 +213,11 @@
 
 #if CYL_FLATDESIGN_AVAILABLE
 //#import <CYLTabBarController/CYLTabBarController.h>
+#if __has_include(<CYLTabBarController/CYLFlatDesignTabBar.h>)
 #import <CYLTabBarController/CYLFlatDesignTabBar.h>
+#else
+#import "CYLFlatDesignTabBar.h"
+#endif
 #else
 #endif
 

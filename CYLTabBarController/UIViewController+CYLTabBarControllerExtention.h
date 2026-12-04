@@ -25,7 +25,11 @@
 #endif
 #import "CYLConstants.h"
 #if CYL_FLATDESIGN_AVAILABLE
+#if __has_include(<CYLTabBarController/CYLFlatDesignTabBar.h>)
 #import <CYLTabBarController/CYLFlatDesignTabBar.h>
+#else
+#import "CYLFlatDesignTabBar.h"
+#endif
 #endif
 
 NS_ASSUME_NONNULL_BEGIN
