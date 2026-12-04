@@ -662,3 +662,9 @@ six, the Flutter SwiftPM trial. Not pushed until tag `1.100.3`.
 3. The example also keeps a custom `Podfile` (the Rive subspec), which Flutter says must be migrated by hand.
 Next: items 1 and 2 are defects in the published plugin and need a change there. Flutter stays on CocoaPods until then. React Native is
 unchanged, as ordered. Status: trial DONE.
+
+**Owner decision, 2026-12-04 (verbatim):** "在做cocoapods迁移过程中如果有任何依赖问题，询问advisor建议后如有必要可以新建仓库支持spm。… 授权决定这 5 个怎么处理： (a) 给
+Package.swift 增加 PAG、SVGA 二进制 target。将你缺少iOS 的spm依赖生成一个prompt，我粘贴给cyltabar session 我转发给他，让他统一处理". English: dependency
+problems in the migration may be solved, after asking the advisor, with a new repository that supports SwiftPM; option (a), PAG and SVGA
+targets in `Package.swift`, is authorized; the list of missing iOS Swift packages was handed to the owner as a prompt for another session.
+This session does not implement it.
