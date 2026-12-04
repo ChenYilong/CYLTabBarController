@@ -653,3 +653,12 @@ Progress 2026-12-04: converted and built (`scripts/ci-build-example.sh`, `** BUI
 `Example-SwiftUI`, `Example-GIF`, `Example-network-download`. Still CocoaPods and out of CI: `.`, `Example-Swift-02`, `Example-Swift-04`,
 `Example-PAG`, `Example-Rive`, `Example-SwiftUI-Rive`. CocoaPods text moved to `docs/CocoaPods.md`. Open: the owner's choice for these
 six, the Flutter SwiftPM trial. Not pushed until tag `1.100.3`.
+
+**Flutter SwiftPM trial (2026-12-04, Flutter 3.47.9, `example`, in a throw-away copy; nothing changed in the repository): failed.**
+1. The plugin's `Package.swift` names this repository by `../../../..`; Flutter links the plugin through a symlink, so the path resolves to
+   `example/ios/Flutter`: "the package manifest ... cannot be accessed".
+2. With that line replaced by the `-Swift` mirror `from: "1.100.2"` (and the workspace regenerated), the build stops at
+   `FlutterCyltabbarPlugin.m:2: 'CYLTabBarController/CYLTabBarController.h' file not found` (a CocoaPods-style include).
+3. The example also keeps a custom `Podfile` (the Rive subspec), which Flutter says must be migrated by hand.
+Next: items 1 and 2 are defects in the published plugin and need a change there. Flutter stays on CocoaPods until then. React Native is
+unchanged, as ordered. Status: trial DONE.
