@@ -17,7 +17,7 @@
 set -u
 cd "$(dirname "$0")/.." || exit 1
 R="$PWD"; ROWS="${CYL_ROWS_DIR:-/tmp/xpr/rows}"; STATUS=0
-WANT=("$@"); [ ${#WANT[@]} -eq 0 ] && WANT=(4a 4b 4d)
+WANT=("$@"); [[ ${#WANT[@]} -eq 0 ]] && WANT=(4a 4b 4d)
 
 report() { # <row> <work dir> <exit code>
     local row="$1" W="$2" code="$3"

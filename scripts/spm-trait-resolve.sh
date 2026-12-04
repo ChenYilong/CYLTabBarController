@@ -12,7 +12,7 @@ set -u
 ROOT_PKG="$(cd "$(dirname "$0")/.." && pwd)"
 # [EN] A path dependency and a URL dependency are pruned differently (Swift 6.2: a URL dependency with `traits: []` still gets the default traits), so the remote form is measured too.
 # [CN] 路径依赖与 URL 依赖的剪枝不同（Swift 6.2：URL 依赖写 `traits: []` 仍会带上默认 trait），所以也要测远程形式。
-if [ -n "${CYL_RESOLVE_URL:-}" ]; then
+if [[ -n "${CYL_RESOLVE_URL:-}" ]]; then
     PKG_NAME="$(basename "$CYL_RESOLVE_URL" .git)"
     DEP_HEAD=".package(url: \"$CYL_RESOLVE_URL\", exact: \"${CYL_RESOLVE_EXACT:?set CYL_RESOLVE_EXACT}\""
 else
@@ -47,8 +47,8 @@ EOP
     ( cd "$W" && swift package --scratch-path "$W/sp" --cache-path "$W/cache" resolve > resolve.log 2>&1 ); rc=$?
     echo "$cell: resolve rc $rc in $(( $(date +%s) - s )) s"
     echo "  repositories: $(du -sk "$W/sp/repositories" 2> /dev/null | cut -f1) KB; checkouts: $(du -sk "$W/sp/checkouts" 2> /dev/null | cut -f1) KB; artifacts: $(du -sk "$W/sp/artifacts" 2> /dev/null | cut -f1) KB"
-    for r in "$W"/sp/repositories/*; do [ -d "$r" ] && echo "  repository: $(basename "$r") $(du -sk "$r" | cut -f1) KB"; done
-    for a in "$W"/sp/artifacts/*/*; do [ -e "$a" ] && echo "  artifact: ${a#"$W"/sp/artifacts/} $(du -sk "$a" | cut -f1) KB"; done
+    for r in "$W"/sp/repositories/*; do [[ -d "$r" ]] && echo "  repository: $(basename "$r") $(du -sk "$r" | cut -f1) KB"; done
+    for a in "$W"/sp/artifacts/*/*; do [[ -e "$a" ]] && echo "  artifact: ${a#"$W"/sp/artifacts/} $(du -sk "$a" | cut -f1) KB"; done
     rm -rf "$W/cache"
 done
 echo "Work folder (delete when done): $WORK"

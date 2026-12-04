@@ -23,7 +23,7 @@ fi
 # [CN] --no-renames：重命名同时列出新旧路径，把代码移进 docs/ 或改名为 .md 仍算代码改动。
 CHANGED="$(git diff --no-renames --name-only "$BEFORE" "$HEAD_SHA")"
 CODE="$(printf '%s\n' "$CHANGED" | grep -v -E '(\.md$|^docs/|^LICENSE$)' || true)"
-if [ -n "$CHANGED" ] && [ -z "$CODE" ]; then
+if [[ -n "$CHANGED" ]] && [[ -z "$CODE" ]]; then
   echo "docs_only=true"
 else
   echo "docs_only=false"

@@ -11,7 +11,7 @@ trap 'rm -rf "$T"' EXIT
 mkdir -p "$T/bin" "$T/repo/scripts" "$T/repo/docs" "$T/repo/Sources"
 cat > "$T/bin/gh" <<'EOG'
 #!/bin/bash
-[ -n "${GH_FAIL:-}" ] && exit 1
+[[ -n "${GH_FAIL:-}" ]] && exit 1
 case "$2" in
   *head_sha=*) c="${2#*head_sha=}"; c="${c%%&*}"; grep -qx "$c" <<<"${GREEN_SHAS:-}" && echo "$c" ;;
   */jobs*) c="${2#*actions/runs/}"; c="${c%%/*}"; if grep -qx "$c" <<<"${SKIPPED_SHAS:-}"; then echo 0; else echo 1; fi ;;
@@ -27,7 +27,7 @@ fail=0
 decide() { # name expected env...
     local name="$1" want="code=$2" got; shift 2
     got="$(env PATH="$T/bin:$PATH" GITHUB_REPOSITORY=x/y GITHUB_EVENT_NAME=push "$@" bash scripts/ci-changes.sh ios.yml 2> /dev/null)"
-    if [ "$got" = "$want" ]; then echo "ok   $name: $got"; else echo "FAIL $name: $got, want $want"; fail=1; fi
+    if [[ "$got" = "$want" ]]; then echo "ok   $name: $got"; else echo "FAIL $name: $got, want $want"; fail=1; fi
 }
 echo a > Sources/A.swift; echo r > README.md; TB="$(commit base)"
 echo b >> README.md; D1="$(commit docs)"

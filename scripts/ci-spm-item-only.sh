@@ -63,8 +63,8 @@ EOS
         -clonedSourcePackagesDirPath "$WORK/sp-$name" -packageCachePath "$WORK/cache-$name" > test.log 2>&1 )
     rc=$?
     echo "=== $name (traits:${traits:- default}) expected [$expected]: rc $rc, $(grep -o 'Executed [0-9]* tests\?, with [0-9]* failures' "$dir/test.log" | tail -1)"
-    if [ "$rc" -eq 0 ] && ! grep -Eq 'Executed 2 tests, with 0 failures' "$dir/test.log"; then echo "error: not exactly 2 tests ran in $name" >&2; rc=1; fi
-    [ "$rc" -eq 0 ] || { grep -E ': error:|failed' "$dir/test.log" | sort -u | head -5; status=1; }
+    if [[ "$rc" -eq 0 ]] && ! grep -Eq 'Executed 2 tests, with 0 failures' "$dir/test.log"; then echo "error: not exactly 2 tests ran in $name" >&2; rc=1; fi
+    [[ "$rc" -eq 0 ]] || { grep -E ': error:|failed' "$dir/test.log" | sort -u | head -5; status=1; }
 done
 echo "Work folder (delete when done): $WORK"
 exit $status

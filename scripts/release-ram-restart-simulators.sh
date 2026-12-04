@@ -23,7 +23,7 @@
 # Doc for developers: docs/Release-RAM.md
 set -u
 
-if [ "$(uname -s)" != "Darwin" ]; then
+if [[ "$(uname -s)" != "Darwin" ]]; then
   echo "release-ram-restart-simulators: not macOS, nothing to do"
   exit 0
 fi
@@ -36,7 +36,7 @@ SERVICE_RESTART=0
 DRY=0
 UDIDS=()
 
-while [ $# -gt 0 ]; do
+while [[ $# -gt 0 ]]; do
   case "$1" in
     --udid) UDIDS+=("${2:?--udid needs a value}"); shift 2 ;;
     --keep-max) KEEP_MAX="${2:?--keep-max needs a value}"; shift 2 ;;
@@ -75,7 +75,7 @@ booted_udids() {
 # This script and every process above it (the shell that started it may carry the UDID in its own command line).
 own_chain() {
   local pid=$$
-  while [ -n "$pid" ] && [ "$pid" -gt 1 ]; do
+  while [[ -n "$pid" ]] && [[ "$pid" -gt 1 ]]; do
     echo "$pid"
     pid="$(ps -o ppid= -p "$pid" 2>/dev/null | tr -d ' ')"
   done
@@ -93,8 +93,8 @@ occupying_pids() {
 
 wait_for_state() {
   local udid="$1" wanted="$2" waited=0
-  while [ "$waited" -lt "$TIMEOUT" ]; do
-    [ "$(device_state "$udid")" = "$wanted" ] && return 0
+  while [[ "$waited" -lt "$TIMEOUT" ]]; do
+    [[ "$(device_state "$udid")" = "$wanted" ]] && return 0
     sleep 2
     waited=$((waited + 2))
   done
@@ -105,21 +105,21 @@ wait_for_state() {
 force_shutdown() {
   local udid="$1" state pid pids
   state="$(device_state "$udid")"
-  if [ -z "$state" ]; then
+  if [[ -z "$state" ]]; then
     say "$udid is not a known device"
     return 1
   fi
-  if [ "$state" = "Shutdown" ]; then
+  if [[ "$state" = "Shutdown" ]]; then
     say "$udid is already shut down"
     return 0
   fi
   say "$udid is $state: shutting it down"
-  [ "$DRY" = 1 ] && return 0
+  [[ "$DRY" = 1 ]] && return 0
   with_timeout "$TIMEOUT" xcrun simctl shutdown "$udid" >/dev/null 2>&1
   wait_for_state "$udid" Shutdown && return 0
 
   pids="$(occupying_pids "$udid")"
-  if [ -n "$pids" ]; then
+  if [[ -n "$pids" ]]; then
     say "$udid is occupied by: $(echo "$pids" | tr '\n' ' ')(stopping them)"
     for pid in $pids; do kill -TERM "$pid" 2>/dev/null; done
     sleep 2
@@ -128,7 +128,7 @@ force_shutdown() {
   with_timeout "$TIMEOUT" xcrun simctl shutdown "$udid" >/dev/null 2>&1
   wait_for_state "$udid" Shutdown && return 0
 
-  if [ "$SERVICE_RESTART" = 1 ]; then
+  if [[ "$SERVICE_RESTART" = 1 ]]; then
     say "$udid still $(device_state "$udid"): restarting CoreSimulatorService (every simulator of this Mac stops)"
     launchctl kickstart -k "gui/$(id -u)/com.apple.CoreSimulator.CoreSimulatorService" >/dev/null 2>&1 \
       || killall -9 com.apple.CoreSimulator.CoreSimulatorService >/dev/null 2>&1
@@ -143,7 +143,7 @@ force_shutdown() {
 boot_device() {
   local udid="$1"
   say "$udid: booting"
-  [ "$DRY" = 1 ] && return 0
+  [[ "$DRY" = 1 ]] && return 0
   with_timeout "$TIMEOUT" xcrun simctl boot "$udid" >/dev/null 2>&1
   if ! with_timeout "$((TIMEOUT * 2))" xcrun simctl bootstatus "$udid" -b >/dev/null 2>&1; then
     say "$udid did not finish booting in $((TIMEOUT * 2)) s (state: $(device_state "$udid"))"
@@ -161,7 +161,7 @@ if [ "${#UDIDS[@]}" -gt 0 ]; then
   keep=("${UDIDS[@]}")
 else
   while read -r udid; do
-    [ -n "$udid" ] && keep+=("$udid")
+    [[ -n "$udid" ]] && keep+=("$udid")
   done < <(booted_udids | head -n "$KEEP_MAX")
 fi
 
@@ -169,13 +169,13 @@ status=0
 
 # Booted simulators that are not kept are shut down, each by its own UDID, only when --shutdown-others is given.
 while read -r udid; do
-  [ -z "$udid" ] && continue
+  [[ -z "$udid" ]] && continue
   skip=0
   for kept in "${keep[@]:-}"; do
-    [ "$kept" = "$udid" ] && skip=1
+    [[ "$kept" = "$udid" ]] && skip=1
   done
-  [ "$skip" = 1 ] && continue
-  if [ "$OTHERS" != 1 ]; then
+  [[ "$skip" = 1 ]] && continue
+  if [[ "$OTHERS" != 1 ]]; then
     say "$udid is booted and not named: left alone (use --shutdown-others only when no session uses it)"
     continue
   fi
@@ -183,9 +183,9 @@ while read -r udid; do
 done < <(booted_udids)
 
 for udid in "${keep[@]:-}"; do
-  [ -z "$udid" ] && continue
+  [[ -z "$udid" ]] && continue
   force_shutdown "$udid" || { status=1; continue; }
-  if [ "$BOOT" = 1 ]; then
+  if [[ "$BOOT" = 1 ]]; then
     boot_device "$udid" || status=1
   fi
 done

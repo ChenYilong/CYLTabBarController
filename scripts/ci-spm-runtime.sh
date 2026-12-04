@@ -195,8 +195,8 @@ EOS
     grep -hE "VIEWCLASS|TABCLASSES|FLATDESIGN" "$dir/test.log" | sort -u | sed 's/^/    /'
     echo "=== $name (traits:${traits:- default}) expected [$expected]: rc $rc, $(grep -o 'Executed [0-9]* tests\?, with [0-9]* failures' "$dir/test.log" | tail -1)"
     # [EN] A run that did not execute exactly the 5 tests with 0 failures is a failure (an earlier version printed "Executed 0 tests" and still exited 0). [CN] 没有执行任何测试的运行视为失败。
-    if [ "$rc" -eq 0 ] && ! grep -Eq 'Executed 6 tests, with 0 failures' "$dir/test.log"; then echo "error: no test was executed in $name" >&2; rc=1; fi
-    [ "$rc" -eq 0 ] || { grep -E ': error:|failed' "$dir/test.log" | sort -u | head -5; status=1; }
+    if [[ "$rc" -eq 0 ]] && ! grep -Eq 'Executed 6 tests, with 0 failures' "$dir/test.log"; then echo "error: no test was executed in $name" >&2; rc=1; fi
+    [[ "$rc" -eq 0 ]] || { grep -E ': error:|failed' "$dir/test.log" | sort -u | head -5; status=1; }
 done
 echo "Work folder (delete when done): $WORK"
 exit $status

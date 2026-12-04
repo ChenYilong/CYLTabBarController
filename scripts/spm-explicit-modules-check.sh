@@ -38,6 +38,6 @@ EOP
         -clonedSourcePackagesDirPath "$W/SP" CODE_SIGNING_ALLOWED=NO SWIFT_ENABLE_EXPLICIT_MODULES=YES COMPILER_INDEX_STORE_ENABLE=NO > "$W/build.log" 2>&1)
     CODE=$?
     echo "$PRODUCT run $run/$RUNS: exit=$CODE $(grep -E 'BUILD (SUCCEEDED|FAILED)' "$W/build.log" | tail -1) $(( $(date +%s) - START )) s $(grep -m1 'Unable to resolve module dependency' "$W/build.log" | cut -c1-200)"
-    [ "$CODE" -eq 0 ] || STATUS=1
+    [[ "$CODE" -eq 0 ]] || STATUS=1
 done
 exit "$STATUS"

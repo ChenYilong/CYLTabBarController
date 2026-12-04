@@ -22,16 +22,16 @@ let package = Package(
 )
 EOP
     echo '#import <Foundation/Foundation.h>' > "$dir/Sources/Probe/include/Probe.h"
-    if [ "$file" = A ]; then
+    if [[ "$file" = A ]]; then
         printf '#import "Probe.h"\n@import CYLTabBarController;\nvoid CYLProbe(void) { (void)[CYLTabBarController class]; }\n' > "$dir/Sources/Probe/Probe.m"
     else
         printf '#import "Probe.h"\n#import <CYLTabBarController/CYLTabBarController.h>\nvoid CYLProbe(void) { (void)[CYLTabBarController class]; }\n' > "$dir/Sources/Probe/Probe.m"
     fi
     if ( cd "$dir" && xcodebuild build -scheme Probe -destination 'generic/platform=iOS Simulator' -derivedDataPath "$dir/dd" \
             -clonedSourcePackagesDirPath "$WORK/sp-$file" > build.log 2>&1 ); then
-        echo "$file ($( [ "$file" = A ] && echo '@import' || echo 'angle-bracket #import')): ok"
+        echo "$file ($( [[ "$file" = A ]] && echo '@import' || echo 'angle-bracket #import')): ok"
     else
-        echo "$file ($( [ "$file" = A ] && echo '@import' || echo 'angle-bracket #import')): FAILED"; grep -E ': error:' "$dir/build.log" | sort -u | head -5
+        echo "$file ($( [[ "$file" = A ]] && echo '@import' || echo 'angle-bracket #import')): FAILED"; grep -E ': error:' "$dir/build.log" | sort -u | head -5
     fi
 done
 echo "Work folder (delete when done): $WORK"
