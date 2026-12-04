@@ -26,6 +26,9 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
             guide.timeEndBlock = {
                 TabBarCommon.setUpRootTabBarController()
             }
+            // [EN] The demo themes, and the launch arguments of the CI theme tests (as the Objective-C demo).
+            // [CN] 演示主题，以及 CI 主题测试的启动参数（与 Objective-C Demo 相同）。
+            UIViewController.cylSetUpThemeSettings()
             window.rootViewController = guide
         }else {
             TabBarCommon.setUpRootTabBarController()
