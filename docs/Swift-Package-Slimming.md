@@ -60,6 +60,7 @@ No file was removed, no history was rewritten, and nothing was force-pushed.
 | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Engine-off consumers on Swift 6.1, 6.2 and 6.3: where the engines enter the graph, and the minimum toolchain (2026-12-04, Linux session)](#engine-off-consumers-on-swift-61-62-and-63-where-the-engines-enter-the-graph-and-the-minimum-toolchain-2026-12-04-linux-session) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Engine-off consumers on Swift 6.1, 6.2 and 6.3: where the engines enter the graph, and the minimum toolchain (2026-12-04, Linux session)](#engine-off-consumers-on-swift-61-62-and-63-where-the-engines-enter-the-graph-and-the-minimum-toolchain-2026-12-04-linux-session) |
 | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Linux check of the PAG and SVGA traits on Swift 6.3.1 (2026-12-04, Linux session, commit `eff05200` plus later)](#linux-check-of-the-pag-and-svga-traits-on-swift-631-2026-12-04-linux-session-commit-eff05200-plus-later) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Linux check of the PAG and SVGA traits on Swift 6.3.1 (2026-12-04, Linux session, commit `eff05200` plus later)](#linux-check-of-the-pag-and-svga-traits-on-swift-631-2026-12-04-linux-session-commit-eff05200-plus-later) |
 | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Row 14, static check on Linux (2026-12-04)](#row-14-static-check-on-linux-2026-12-04) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Row 14, static check on Linux (2026-12-04)](#row-14-static-check-on-linux-2026-12-04) |
+| [Handover to a Mac session: rows 13, 15, 16 written statically (2026-12-04, UNVERIFIED)](#handover-to-a-mac-session-rows-13-15-16-written-statically-2026-12-04-unverified) | [Handover to a Mac session: rows 13, 15, 16 written statically (2026-12-04, UNVERIFIED)](#handover-to-a-mac-session-rows-13-15-16-written-statically-2026-12-04-unverified) |
 
 <!-- navigation:end -->
 
@@ -709,7 +710,7 @@ run time. 0: missing or fails. N/A: excluded by the owner.
 | 10 | `PAGEnterprise` | none; no Swift package checked | not checked | 3 | 0 | 0 |
 | 11 | `SVGA` (>= 1.0.8) | trait `SVGA` | `svga`, `all` runs; duplicate Protobuf symbols and NOTICE not checked | 6 | 0.75 | 4.5 |
 | 12 | `GIF` | built in | registered in all 7 runs | 5 | 1 | 5 |
-| 13 | Engines with `CYLAnimatedItem` alone | none registered (all animators are in `CYLTabBarControllerEngine`) | `Package.swift`; `CollectionViewClassifyMenu-Swift` links only `CYLAnimatedItem` | 6 | 0 | 0 |
+| 13 | Engines with `CYLAnimatedItem` alone | none registered (all animators are in `CYLTabBarControllerEngine`); UNVERIFIED static change since 2026-12-04: the animators moved to the new target `CYLAnimatedItemEngines`, part of the product `CYLAnimatedItem` (see "Handover to a Mac session") | `Package.swift`; `CollectionViewClassifyMenu-Swift` links only `CYLAnimatedItem` | 6 | 0 | 0 |
 | 14 | 3 resource bundles, 33 languages | present | static check only | 3 | 0.5 | 1.5 |
 | 15 | Objective-C `#import <CYLTabBarController/...>` | `@import` passes; the angle-bracket form is untested | consumer probe | 3 | 0.25 | 0.75 |
 | 16 | `flutter_cyltabbar.podspec` | the plugin's `Package.swift` fails (path, include) | trial `68284cb62` | 6 | 0 | 0 |
@@ -827,7 +828,7 @@ They reach consumers with the next mirror tag. **Not tagged by this session:** t
 "Security Rating on New Code"; the other jobs were still queued), and the tag publishes a mirror tag that is never moved.
 
 **Problem 3, registration.** Confirmed from the manifest, not run: the engine registration (animators, `CYLTabBarControllerEngine`) is part of product `CYLTabBarController` only;
-product `CYLAnimatedItem` is `CYLAnimatedItem` + `CYLAnimatedItemViews` and registers none. A consumer of `CYLAnimatedItem` alone gets static images. Documented here and in row 13. The
+product `CYLAnimatedItem` was `CYLAnimatedItem` + `CYLAnimatedItemViews` and registered none (since 2026-12-04, UNVERIFIED: it also holds `CYLAnimatedItemEngines`, which registers the animators). A consumer of `CYLAnimatedItem` alone gets static images. Documented here and in row 13. The
 fix (moving the five animators into the `CYLAnimatedItem` product) is planned in [Swift-Package-On-Demand-Engines.md](Swift-Package-On-Demand-Engines.md) and needs Swift targets that cannot be built on Linux:
 TODO for a Mac session; until then an app that wants animation adds the `CYLTabBarController` product too.
 
@@ -845,3 +846,34 @@ TODO: Xcode 26.6 / newest Xcode `swift package resolve` and `xcodebuild -resolve
 | 中文 | English |
 |:---|:---|
 | 本条按用户要求使用英文（见右列）。 | RAN `swift package dump-package` (Swift 6.3.1) and listed the files. `Package.swift` declares three `.copy` resources: `CYLUtilsKit` → `Resources/CYLTabBarController.bundle` (33 `*.lproj` folders, each holds `CYLTabBarController.strings`, plus `en.lproj`), `CYLAnimatedItemSwift` → `CYLAnimatedItem/Resources/CYLAnimatedItem.bundle` (placeholder images, `Info.plist`, no `lproj`), `CYLBadge` → `CYLBadgeView/Resources/CYLBadge.bundle` (only `LICENSE`, no `Info.plist`, no image). All three paths exist. Not verified: that a built consumer loads the bundles, and that the empty `CYLBadge.bundle` is intended (READ only: it holds no localized strings, so the badge text must come from the core bundle). TODO (Mac session): build a consumer and read a localized string through each product. Rows 13, 15 and 16 still need Xcode. |
+
+
+## Handover to a Mac session: rows 13, 15, 16 written statically (2026-12-04, UNVERIFIED)
+
+| 中文 | English |
+|:---|:---|
+| 本条按用户要求使用英文（见右列）。 | Everything below was written on Linux without a compiler. Nothing was built, tested or tagged; CI was not waited for. Commit: see the pull request head after this section. **Mac session: run every command once, in order, and report pass or fail with the output.** |
+
+**Gates passed on Linux before the handover (RAN):**
+
+| # | Gate | Result |
+|:---|:---|:---|
+| 1 | `swift package dump-package` on Swift 6.1.2, 6.2.3, 6.3.1 | rc 0, no warning on all three |
+| 2 | `swift package describe --type json` before and after | one added target (`CYLAnimatedItemEngines`, 5 sources, product `CYLAnimatedItem` now lists it), `CYLTabBarControllerEngine` sources 6 to 1, no other target changed, no overlap, no missing path; the "unhandled file" list is the same as before |
+| 3 | `scripts/spm-trait-resolve.sh none default rive pag svga` (6.3.1) | same as the table above: none 164 KB; default lottie-spm 93 MB + Lottie 208 MB; rive rive-ios 26 MB + RiveRuntime 505 MB; pag pag-ios 374 MB + libpag 196 MB; svga 10 MB, no binary |
+| 4 | `check-swift-protocol-bodies.py` (0 hits), `check-localization-macros.py`, `check-license-notices.py`, `check-resource-parity.py`: OK; `ruby -c` on both podspecs: OK; `#if`/`#endif` balanced in the edited headers and sources; `spm-lint.sh`: 7 targets, 0 violations, then `exit=127` on Linux, identical without my change; `check-public-api-comments.py`: 114 comments to rewrite, an existing backlog, not touched here | |
+| 5 | No public API change | only a comment line of `scripts/ios-public-api.json` (Lottie ObjC removal); no header declares anything new |
+
+**Row 13 facts read from the code:** (a) the Lottie and Rive animators import `<CYLTabBarController/CYLTabBarController-Swift.h>` only as the last `__has_include` fallback after `<CYLAnimatedItem/CYLAnimatedItem-Swift.h>`; under SwiftPM they `#pragma clang module import` `CYLAnimatedItemSwift`, `CYLTabBarControllerLottieSwift`, `CYLTabBarControllerRiveSwift`, `CYLAnimatedItemViews`, none of which depends on Core. (b) `CYLTabBarItemAnimationEngine.m` does not reference the animator classes; today they register through `+load` because their object files are in a linked target (the same mechanism applies to the new target; this is the first thing the Mac test checks). (c) `CYLAnimatedItem.podspec` already compiles the animators without Core (the template).
+
+| File | Change | Status | Mac command | Expected |
+|:---|:---|:---|:---|:---|
+| `Package.swift` | new C target `CYLAnimatedItemEngines` (five animators, trait conditions copied), added to product `CYLAnimatedItem`; `CYLTabBarControllerEngine` keeps only `CYLTabBarItemAnimationEngine.m` and depends on it | UNVERIFIED (static) | `swift package resolve` then `xcodebuild build -scheme CYLTabBarController-Package -destination 'generic/platform=iOS Simulator'` | builds with no error and no new warning |
+| `CYLTabBarController/Package/AnimatedItemEngines/include/{CYLAnimatedItemEngines.h,module.modulemap}` | umbrella header with no declarations | UNVERIFIED (static) | same build | no "umbrella header" warning |
+| `scripts/ci-spm-item-only.sh` | consumer that links only `CYLAnimatedItem`, three trait cells | UNVERIFIED (static) | `CYL_SIM_UDID=<own simulator> bash scripts/ci-spm-item-only.sh` | each case `rc 0` and `Executed 2 tests, with 0 failures` (default: GIF,Lottie; none: GIF; rive: GIF,Rive). **This is the pass or fail of row 13.** |
+| `scripts/ci-spm-runtime.sh` (unchanged) | regression: the tab bar consumer must still register the same animators | existing | `CYL_SIM_UDID=<own> CYL_PAG_SAMPLE=<a .pag file> bash scripts/ci-spm-runtime.sh` | all seven cases `rc 0`, `Executed 6 tests` |
+| `scripts/probe-objc-import.sh` | row 15 probe | UNVERIFIED (static) | `bash scripts/probe-objc-import.sh` | result unknown: report line A (`@import`) and line B (angle-bracket) as printed; do not add headers until measured |
+| `CrossPlatform/flutter_cyltabbar/ios/flutter_cyltabbar/Package.swift` and `.m` (commit `06ad6e1f`) | row 16, no new code | UNVERIFIED (static) | to confirm: `flutter config --enable-swift-package-manager`, then in `CrossPlatform/flutter_cyltabbar/example` `flutter build ios --simulator --no-codesign` | builds; if the plugin package path or include fails, report the first error |
+| `docs/Swift-Package-Slimming.md`, `scripts/ios-public-api.json` | documentation only | n/a | `python3 scripts/update-docs-navigation.py` | no change |
+
+Not in this handover: Sonar (needs the issue list from the owner), Xcode 26.x cold resolve (a separate Mac measurement), tag 1.100.3 or 1.100.4 (owner approval, after the Mac results), Android and search parity.
