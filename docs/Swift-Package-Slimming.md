@@ -58,6 +58,7 @@ No file was removed, no history was rewritten, and nothing was force-pushed.
 | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Row 16 changed, checked on Linux with a Swift 6.1.2 toolchain (2026-12-04, Linux session, branch of pull request 824)](#row-16-changed-checked-on-linux-with-a-swift-612-toolchain-2026-12-04-linux-session-branch-of-pull-request-824) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Row 16 changed, checked on Linux with a Swift 6.1.2 toolchain (2026-12-04, Linux session, branch of pull request 824)](#row-16-changed-checked-on-linux-with-a-swift-612-toolchain-2026-12-04-linux-session-branch-of-pull-request-824) |
 | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Trait pruning depends on the SwiftPM version: measured on Linux with Swift 6.1.2 (2026-12-04, Linux session)](#trait-pruning-depends-on-the-swiftpm-version-measured-on-linux-with-swift-612-2026-12-04-linux-session) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Trait pruning depends on the SwiftPM version: measured on Linux with Swift 6.1.2 (2026-12-04, Linux session)](#trait-pruning-depends-on-the-swiftpm-version-measured-on-linux-with-swift-612-2026-12-04-linux-session) |
 | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Engine-off consumers on Swift 6.1, 6.2 and 6.3: where the engines enter the graph, and the minimum toolchain (2026-12-04, Linux session)](#engine-off-consumers-on-swift-61-62-and-63-where-the-engines-enter-the-graph-and-the-minimum-toolchain-2026-12-04-linux-session) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Engine-off consumers on Swift 6.1, 6.2 and 6.3: where the engines enter the graph, and the minimum toolchain (2026-12-04, Linux session)](#engine-off-consumers-on-swift-61-62-and-63-where-the-engines-enter-the-graph-and-the-minimum-toolchain-2026-12-04-linux-session) |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ [Linux check of the PAG and SVGA traits on Swift 6.3.1 (2026-12-04, Linux session, commit `eff05200` plus later)](#linux-check-of-the-pag-and-svga-traits-on-swift-631-2026-12-04-linux-session-commit-eff05200-plus-later) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Linux check of the PAG and SVGA traits on Swift 6.3.1 (2026-12-04, Linux session, commit `eff05200` plus later)](#linux-check-of-the-pag-and-svga-traits-on-swift-631-2026-12-04-linux-session-commit-eff05200-plus-later) |
 
 <!-- navigation:end -->
 
@@ -831,3 +832,9 @@ TODO for a Mac session; until then an app that wants animation adds the `CYLTabB
 
 TODO: Xcode 26.6 / newest Xcode `swift package resolve` and `xcodebuild -resolvePackageDependencies` cold runs (`scripts/spm-trait-resolve.sh`, the `CYL_RESOLVE_URL` form, plus
 `xcodebuild -version` and `swift --version` of the runner); the owner's decision D15; tag 1.100.3 after a green head.
+
+### Linux check of the PAG and SVGA traits on Swift 6.3.1 (2026-12-04, Linux session, commit `eff05200` plus later)
+
+| 中文 | English |
+|:---|:---|
+| 本条按用户要求使用英文（见右列）。 | RAN `scripts/spm-trait-resolve.sh none default pag svga` (path consumer, cold scratch per cell, Swift 6.3.1 reinstalled after the container reset; `resolve` only, nothing was built). `none`: 164 KB repositories, 4 KB artifacts, only CYLDeallocBlockExecutor-Swift. `default` (Lottie): lottie-spm 93 MB, artifact `Lottie` 208 MB. `pag`: pag-ios 374 MB, artifact `libpag` 196 MB, no Lottie. `svga`: SVGAPlayer-Lite 3 MB and ZipArchive 7 MB, no binary artifact, no Lottie. So the PAG and SVGA traits resolve and prune correctly on 6.3.1. Not covered: Swift 6.1 / 6.2 for these two cells (6.1.2 prunes nothing, 6.2.3 keeps the default Lottie trait for URL consumers, see above), Xcode 26.x, and any build. TODO (Mac session): build the `PAG` and `SVGA` traits with Xcode. |
