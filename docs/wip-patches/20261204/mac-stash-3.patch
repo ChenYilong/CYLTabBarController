@@ -1,0 +1,15 @@
+diff --git a/Example/Classes/View/CYLPlusButtonSubclass.m b/Example/Classes/View/CYLPlusButtonSubclass.m
+index 32de5535..30de7f98 100644
+--- a/Example/Classes/View/CYLPlusButtonSubclass.m
++++ b/Example/Classes/View/CYLPlusButtonSubclass.m
+@@ -156,8 +156,8 @@ static CGFloat const CYLDemoPlusButtonWidth = 55;
+ #pragma clang diagnostic pop
+     }
+ 
+-    [button setTitle:[self plusButtonTitle] forState:UIControlStateNormal];
+-    [button setTitle:[self plusButtonTitle] forState:(UIControlStateSelected | UIControlStateHighlighted)];
++//    [button setTitle:[self plusButtonTitle] forState:UIControlStateNormal];
++//    [button setTitle:[self plusButtonTitle] forState:(UIControlStateSelected | UIControlStateHighlighted)];
+     // iOS 15 以下走 titleColor，iOS 15+ 由上面的 transformer 接管（此处调用无副作用）
+     [button setTitleColor:selectedHighlightedTitleColor forState:(UIControlStateSelected | UIControlStateHighlighted)];
+     //    [button setTitleColor:[UIColor blackColor] forState:UIControlStateNormal];   // ← 加这一行

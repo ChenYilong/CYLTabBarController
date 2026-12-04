@@ -387,3 +387,25 @@ the history from before the rewrite). They were **not** pushed: pushing them wou
 ones are `feat/harmony-animated-item-engines-win`, `win-badge-824-launch`, `win-appid-824` (one commit, a WeChat AppID file
 rule, waits for the owner), `win-813-merge`, `win-badge-824`. If anything is wanted, cherry-pick it onto the current history
 before the machine is handed back.
+
+## 11. TODO: uncommitted work saved as patches (2026-12-04, Mac)
+
+Same folder as section 10: [docs/wip-patches/20261204](../../wip-patches/20261204), files named `mac-*`. **Nothing is applied, built or
+tested.** Each row is a TODO: apply (`git apply -3 <patch>`, `gunzip` the `.gz` first), rewrite, or drop, then delete the patch. The local
+changes and stashes on the Mac were left in place. The `mac-stash-*` files are old (several predate the Swift migration and still touch
+Objective-C files), so expect conflicts; they are kept for reference. The Mac main working tree (`/tmp/xpr/cyl-slim`) had nothing uncommitted.
+
+| TODO | Patch | Taken on top of | Content |
+|---|---|---|---|
+| Q1 | `mac-agent-rules.patch` | `b10037c6` | reply-greeting rule: name the Git project folder, not the launch folder |
+| Q2 | `mac-badge-test.patch` | `6bb91067` | test for a badge set before the tab bar is on screen (open bug B3) |
+| Q3 | `mac-ci-local.patch` | `6c0e8edc` | project-file changes of a local CI verification tree (its other changes are already in the head) |
+| Q4 | `mac-gif-project.patch` | `357c314b` | `Example-GIF` project-file change |
+| Q5 | `mac-stash-0.patch` | stash of `718363f` | HarmonyOS demo and accessibility skill edits |
+| Q6 | `mac-stash-1.patch` | Android flat design branch | `AGENTS.md` rules |
+| Q7 | `mac-stash-2.patch` | stash of `00daa11` | badge and flat design edits (in-place item updates, #601) |
+| Q8 | `mac-stash-3.patch` (stash 4 was identical) | `#636` branch | example plus button |
+| Q9 | `mac-stash-5.patch.gz` (stash 6 was identical) | `5f3bb8b` | large plus-button / UI compatibility mode work |
+| Q10 | `mac-stash-7.patch`, `mac-stash-8.patch`, `mac-stash-9.patch` | `d0898a3`, `40cd938`, `d0e2e9f` | plus button, `CYLTabBarController.m` and `Podfile`, templates and project files |
+
+Left out: three scratch clones whose index shows every file as deleted (broken checkouts, no work in them).

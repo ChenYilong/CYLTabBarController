@@ -1,0 +1,37 @@
+diff --git a/CYLTabBarControllerTests/CYLAnimatedItemBadgeTests.swift b/CYLTabBarControllerTests/CYLAnimatedItemBadgeTests.swift
+index c692217f..ffde4766 100644
+--- a/CYLTabBarControllerTests/CYLAnimatedItemBadgeTests.swift
++++ b/CYLTabBarControllerTests/CYLAnimatedItemBadgeTests.swift
+@@ -707,3 +707,32 @@ final class CYLBadgeOptionTests: XCTestCase {
+         XCTAssertEqual(try XCTUnwrap(target.cyl_badge).frame.size, expected)
+     }
+ }
++
++final class CYLEarlyBadgeBaselineTests: XCTestCase {
++    func testABadgeSetBeforeTheBarIsOnScreenOnATabWithAnIcon() throws {
++        let image = UIGraphicsImageRenderer(size: CGSize(width: 23, height: 23)).image { c in
++            UIColor.black.setFill()
++            c.fill(CGRect(x: 0, y: 0, width: 23, height: 23))
++        }
++        let controller = CYLTabBarController(viewControllers: [UIViewController(), UIViewController()],
++                                             tabBarItemsAttributes: [[cylTabBarItemTitle: "Messages", cylTabBarItemImage: image], [cylTabBarItemTitle: "Second", cylTabBarItemImage: image]],
++                                             styleType: .default, context: UUID().uuidString)
++        let first = try XCTUnwrap(controller.viewControllers?.first)
++        first.cyl_showBadgeValue("3", animationType: .none)
++        print("TEMPDEBUG shows right after the call: \(first.cyl_isShowBadge())")
++        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
++        window.rootViewController = controller
++        window.isHidden = false
++        controller.view.layoutIfNeeded()
++        RunLoop.main.run(until: Date(timeIntervalSinceNow: 2))
++        var queue: [UIView] = [controller.view], found = 0
++        while !queue.isEmpty {
++            let v = queue.removeFirst()
++            if v.isHidden || v.alpha < 0.01 { continue }
++            if (v as? CYLBadgeTextDisplaying)?.text == "3", v.bounds.width > 0 { found += 1 }
++            queue.append(contentsOf: v.subviews)
++        }
++        window.isHidden = true
++        XCTAssertGreaterThan(found, 0, "no visible badge")
++    }
++}

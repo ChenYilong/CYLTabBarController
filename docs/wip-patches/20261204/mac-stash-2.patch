@@ -1,0 +1,2146 @@
+diff --git a/CYLTabBarController/CYLBadgeView/UIControl+CYLBadgeExtention.m b/CYLTabBarController/CYLBadgeView/UIControl+CYLBadgeExtention.m
+index 5af86c24..fac11af1 100755
+--- a/CYLTabBarController/CYLBadgeView/UIControl+CYLBadgeExtention.m
++++ b/CYLTabBarController/CYLBadgeView/UIControl+CYLBadgeExtention.m
+@@ -168,17 +168,30 @@
+             break;
+         }
+     } while (NO);
+-    // FIX: a control that is not a tab button and has no visible icon (e.g. a plus button drawn with a background
+-    // image only) used to get no badge at all. Its badge now goes on a transparent view that fills it, so the badge sits
+-    // at the control's top-right corner like a tab icon's. Tab buttons are unchanged: they wait for their icon.
+-    // 不是 Tab 按钮且没有可见图标的控件（例如只设置了背景图的 PlusButton）原先无法显示角标；现在角标放在一个铺满控件的透明视图上，
+-    // 位于控件右上角，与 Tab 图标的角标一致。Tab 按钮不变，仍等待其图标。
+     // By class name: `-cyl_isTabButton` is YES for every UIControl before iOS 26. UITabBarButton, _UITabButton and
+     // CYLFlatDesignTabBarButton are tab buttons. 按类名判断：iOS 26 以前 `-cyl_isTabButton` 对所有 UIControl 都返回 YES。
+     NSString *controlClassName = NSStringFromClass(tabButton.class);
+     BOOL isTabBarButton = [controlClassName containsString:@"TabButton"] || [controlClassName containsString:@"TabBarButton"];
+-    if (!actualBadgeSuperView && !isTabBarButton) {
+-        actualBadgeSuperView = [tabButton cyl_badgeAnchorView];
++    if (!isTabBarButton) {
++        /*!
++         * FIX: badges of plus buttons and other controls were covered or clipped
++         * [EN] The badge of a control that is not a tab button (a plus button, any UIButton) went inside its icon. That
++         *      view can lie under the control's other content: a UIButton with a configuration draws its image above
++         *      the first image view found, so the plus button's "+" covered most of its badge. It also changed the
++         *      icon's `clipsToBounds`. The badge now goes on a transparent anchor that is the control's top-most
++         *      subview (zPosition MAXFLOAT, so content the control adds later stays below it), aligned to the icon or,
++         *      without one, to the whole control: it is always drawn above everything in the control, at the icon's
++         *      top-right corner as before. When the control clips (clipsToBounds, masksToBounds or a mask), the anchor
++         *      goes right above the control in its superview instead, so the clipping does not cut the badge. Tab
++         *      buttons are unchanged.
++         * [CN] 非 Tab 按钮的控件（PlusButton、任意 UIButton）的角标原先放在其图标视图中。该视图可能位于控件其他内容之下：使用
++         *      configuration 的 UIButton 会在找到的第一个图片视图之上绘制图片，因此 PlusButton 的「+」遮住了大部分角标；原逻辑还会
++         *      修改图标的 `clipsToBounds`。现在角标放在一个透明的锚点视图上，它是控件最上层的子视图（zPosition 为 MAXFLOAT，控件之后
++         *      添加的内容也位于其下），与图标对齐，没有图标时与整个控件对齐：角标总是绘制在控件所有内容之上，位置仍在图标右上角。
++         *      控件本身会裁剪（clipsToBounds、masksToBounds 或 mask）时，锚点改为放在父视图中、紧贴控件之上，角标不再被裁剪。
++         *      Tab 按钮不变。
++         */
++        return [tabButton cyl_badgeAnchorViewAlignedToView:actualBadgeSuperView];
+     }
+     if (actualBadgeSuperView) {
+         [actualBadgeSuperView setClipsToBounds:NO];
+@@ -189,21 +202,54 @@
+     return actualBadgeSuperView;
+ }
+ 
+-/// A transparent view that fills the control and holds its badge when the control has no icon. 控件没有图标时承载角标的透明视图，铺满控件。
+-- (UIView *)cyl_badgeAnchorView {
+-    UIView *anchorView = objc_getAssociatedObject(self, @selector(cyl_badgeAnchorView));
++/// The transparent view that holds the badge of a control that is not a tab button, aligned to `referenceView` (the
++/// icon) or to the whole control. 承载非 Tab 按钮控件角标的透明视图，与 `referenceView`（图标）或整个控件对齐。
++- (UIView *)cyl_badgeAnchorViewAlignedToView:(UIView *)referenceView {
++    UIView *anchorView = objc_getAssociatedObject(self, @selector(cyl_badgeAnchorViewAlignedToView:));
+     if (!anchorView) {
+         anchorView = [[UIView alloc] initWithFrame:self.bounds];
+         anchorView.backgroundColor = UIColor.clearColor;
+         anchorView.userInteractionEnabled = NO;
+-        anchorView.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
+-        objc_setAssociatedObject(self, @selector(cyl_badgeAnchorView), anchorView, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
++        anchorView.clipsToBounds = NO;
++        anchorView.isAccessibilityElement = NO;
++        anchorView.translatesAutoresizingMaskIntoConstraints = NO;
++        objc_setAssociatedObject(self, @selector(cyl_badgeAnchorViewAlignedToView:), anchorView, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+     }
+-    if (anchorView.superview != self) {
+-        [self addSubview:anchorView];
++    BOOL controlClips = self.clipsToBounds || self.layer.masksToBounds || self.layer.mask;
++    UIView *container = (controlClips && self.superview) ? self.superview : self;
++    if (container == self) {
++        if (anchorView.superview != self) {
++            [anchorView removeFromSuperview];
++            [self addSubview:anchorView];
++        }
++        [self bringSubviewToFront:anchorView];
++        anchorView.layer.zPosition = MAXFLOAT;
++    } else {
++        if (anchorView.superview != container) {
++            [anchorView removeFromSuperview];
++        }
++        [container insertSubview:anchorView aboveSubview:self];
++        anchorView.layer.zPosition = self.layer.zPosition;
++        anchorView.hidden = self.hidden;
++        anchorView.alpha = self.alpha;
++    }
++    UIView *target = (referenceView && referenceView != anchorView) ? referenceView : self;
++    NSArray<NSLayoutConstraint *> *constraints = objc_getAssociatedObject(anchorView, @selector(cyl_badgeAnchorViewAlignedToView:));
++    BOOL isPinnedToTarget = constraints.count > 0 && constraints.firstObject.active && constraints.firstObject.secondItem == target;
++    if (!isPinnedToTarget) {
++        [NSLayoutConstraint deactivateConstraints:constraints ?: @[]];
++        // Constraints keep the anchor on the icon as the control lays out again. 约束让锚点在控件重新布局后仍与图标对齐。
++        constraints = @[
++            [anchorView.leadingAnchor constraintEqualToAnchor:target.leadingAnchor],
++            [anchorView.topAnchor constraintEqualToAnchor:target.topAnchor],
++            [anchorView.widthAnchor constraintEqualToAnchor:target.widthAnchor],
++            [anchorView.heightAnchor constraintEqualToAnchor:target.heightAnchor],
++        ];
++        [NSLayoutConstraint activateConstraints:constraints];
++        objc_setAssociatedObject(anchorView, @selector(cyl_badgeAnchorViewAlignedToView:), constraints, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+     }
+-    anchorView.frame = self.bounds;
+-    [self bringSubviewToFront:anchorView];
++    // Right away too, so the badge can be laid out before the next layout pass. 同时立即设置 frame，角标无需等到下一次布局。
++    anchorView.frame = [target convertRect:target.bounds toView:container];
+     return anchorView;
+ }
+ 
+diff --git a/CYLTabBarController/CYLBadgeView/UIView+CYLBadgeExtention.m b/CYLTabBarController/CYLBadgeView/UIView+CYLBadgeExtention.m
+index 91553278..39b7f991 100755
+--- a/CYLTabBarController/CYLBadgeView/UIView+CYLBadgeExtention.m
++++ b/CYLTabBarController/CYLBadgeView/UIView+CYLBadgeExtention.m
+@@ -69,6 +69,144 @@ NSString *CYLBadgeAccessibilityDescription(NSString *value) {
+     return CYLLocalizedString(value);
+ }
+ 
++/*!
++ * FIX: badges cut by a host view that clips
++ * [EN] A badge is a subview of its host and sits half outside the host's top-right corner, so a host that clips
++ *      (`clipsToBounds`, `layer.masksToBounds` or a `layer.mask`, e.g. a round avatar) cut it. For such a host the badge
++ *      goes on this transparent view instead: it is inserted right above the host in the host's superview and pinned to
++ *      the host's frame with constraints, so the badge is drawn above the host at the same place and is not clipped,
++ *      while the host keeps its own clipping. It follows the host's `hidden` and `alpha` (KVO on the host's layer) and
++ *      goes away with the host. A host that does not clip keeps the badge inside it, as before.
++ * [CN] 角标是宿主视图的子视图，且有一半位于宿主右上角之外，因此会裁剪的宿主（`clipsToBounds`、`layer.masksToBounds` 或
++ *      `layer.mask`，例如圆形头像）会把角标裁掉。对这类宿主，角标改为放在这个透明视图上：它插入在宿主父视图中、紧贴宿主之上，并
++ *      用约束与宿主的 frame 对齐，因此角标仍在原位置、绘制在宿主之上且不被裁剪，宿主自身的裁剪不受影响。它跟随宿主的 `hidden`、
++ *      `alpha`（KVO 宿主的 layer），并随宿主一起销毁。不裁剪的宿主仍把角标放在自身内部，与以前相同。
++ */
++@interface CYLBadgeHostOverlayView : UIView
++@property (nonatomic, weak, readonly) UIView *host;
++- (void)cyl_attachToHost:(UIView *)host;
++- (void)cyl_detach;
++@end
++
++/// Removes the overlay when its host is deallocated (an associated object of the host). 宿主销毁时移除浮层（宿主的关联对象）。
++@interface CYLBadgeHostOverlayToken : NSObject
++@property (nonatomic, weak) CYLBadgeHostOverlayView *overlay;
++@end
++
++@implementation CYLBadgeHostOverlayToken
++- (void)dealloc {
++    CYLBadgeHostOverlayView *overlay = self.overlay;
++    [overlay cyl_detach];
++    [overlay removeFromSuperview];
++}
++@end
++
++static void *CYLBadgeHostOverlayKVOContext = &CYLBadgeHostOverlayKVOContext;
++static char CYLBadgeHostOverlayTokenKey;
++
++@implementation CYLBadgeHostOverlayView {
++    __weak UIView *_host;
++    CALayer *_observedLayer;    // strong, so the observers are always removed from a live layer
++    NSArray<NSLayoutConstraint *> *_hostConstraints;
++}
++
++- (instancetype)initWithFrame:(CGRect)frame {
++    if (self = [super initWithFrame:frame]) {
++        self.backgroundColor = UIColor.clearColor;
++        self.userInteractionEnabled = NO;
++        self.clipsToBounds = NO;
++        self.isAccessibilityElement = NO;
++        self.translatesAutoresizingMaskIntoConstraints = NO;
++    }
++    return self;
++}
++
++- (UIView *)host {
++    return _host;
++}
++
++- (void)cyl_attachToHost:(UIView *)host {
++    UIView *container = host.superview;
++    if (!container) {
++        return;
++    }
++    if (self.host != host || self.superview != container || !_hostConstraints.firstObject.active) {
++        [self cyl_detach];
++        _host = host;
++        [container insertSubview:self aboveSubview:host];
++        _hostConstraints = @[
++            [self.leadingAnchor constraintEqualToAnchor:host.leadingAnchor],
++            [self.topAnchor constraintEqualToAnchor:host.topAnchor],
++            [self.widthAnchor constraintEqualToAnchor:host.widthAnchor],
++            [self.heightAnchor constraintEqualToAnchor:host.heightAnchor],
++        ];
++        [NSLayoutConstraint activateConstraints:_hostConstraints];
++        _observedLayer = host.layer;
++        [_observedLayer addObserver:self forKeyPath:@"hidden" options:0 context:CYLBadgeHostOverlayKVOContext];
++        [_observedLayer addObserver:self forKeyPath:@"opacity" options:0 context:CYLBadgeHostOverlayKVOContext];
++    } else {
++        [container insertSubview:self aboveSubview:host];
++    }
++    self.frame = host.frame;
++    self.layer.zPosition = host.layer.zPosition;
++    [self cyl_followHostVisibility];
++}
++
++- (void)cyl_followHostVisibility {
++    CALayer *hostLayer = _observedLayer;
++    self.hidden = hostLayer.hidden;
++    self.alpha = hostLayer.opacity;
++}
++
++- (void)cyl_detach {
++    if (_observedLayer) {
++        [_observedLayer removeObserver:self forKeyPath:@"hidden" context:CYLBadgeHostOverlayKVOContext];
++        [_observedLayer removeObserver:self forKeyPath:@"opacity" context:CYLBadgeHostOverlayKVOContext];
++        _observedLayer = nil;
++    }
++    [NSLayoutConstraint deactivateConstraints:_hostConstraints ?: @[]];
++    _hostConstraints = nil;
++}
++
++- (void)observeValueForKeyPath:(NSString *)keyPath ofObject:(id)object change:(NSDictionary *)change context:(void *)context {
++    if (context != CYLBadgeHostOverlayKVOContext) {
++        [super observeValueForKeyPath:keyPath ofObject:object change:change context:context];
++        return;
++    }
++    [self cyl_followHostVisibility];
++}
++
++- (void)dealloc {
++    [self cyl_detach];
++}
++
++@end
++
++/// The view the badge of `host` is added to: `host` itself, or an overlay above it when `host` clips. 承载 `host` 角标的视图。
++static UIView *CYLBadgeContainerForHost(UIView *host) {
++    CYLBadgeHostOverlayToken *token = objc_getAssociatedObject(host, &CYLBadgeHostOverlayTokenKey);
++    BOOL hostClips = host.clipsToBounds || host.layer.masksToBounds || host.layer.mask != nil;
++    if (!hostClips || !host.superview) {
++        if (token.overlay) {
++            [token.overlay cyl_detach];
++            [token.overlay removeFromSuperview];
++            token.overlay = nil;
++        }
++        return host;
++    }
++    if (!token) {
++        token = [[CYLBadgeHostOverlayToken alloc] init];
++        objc_setAssociatedObject(host, &CYLBadgeHostOverlayTokenKey, token, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
++    }
++    CYLBadgeHostOverlayView *overlay = token.overlay;
++    if (!overlay) {
++        overlay = [[CYLBadgeHostOverlayView alloc] initWithFrame:host.frame];
++        token.overlay = overlay;
++    }
++    [overlay cyl_attachToHost:host];
++    return overlay.superview ? overlay : host;
++}
++
+ @implementation UIView (CYLBadgeExtention)
+ 
+ #pragma mark -- public methods
+@@ -466,8 +604,13 @@ NSString *CYLBadgeAccessibilityDescription(NSString *value) {
+     if (![self cyl_isReady]) {
+         return;
+     }
+-    [self addSubview:view];
+-    [self bringSubviewToFront:view];
++    // Above everything in the host, or in an overlay above the host when the host clips (CYLBadgeHostOverlayView).
++    // 位于宿主所有内容之上；宿主会裁剪时放在宿主之上的浮层中（CYLBadgeHostOverlayView）。
++    UIView *container = CYLBadgeContainerForHost(self);
++    if (view.superview != container) {
++        [container addSubview:view];
++    }
++    [container bringSubviewToFront:view];
+     view.layer.zPosition = MAXFLOAT;
+     // This used to add a `CYLTabBarStyleTypeDidChangeNotification` observer whose block did nothing, on every call,
+     // including every `-willMoveToSuperview:`, and never removed it: observers piled up for the app's lifetime.
+@@ -557,6 +700,9 @@ NSString *CYLBadgeAccessibilityDescription(NSString *value) {
+ /// Called by the badge view itself (`CYLBadgeLabel`, `CYLTabBarBadgeView`) when it enters a window or its traits change.
+ - (void)cyl_notifyBadgeHostOfEnvironmentChange {
+     UIView *host = self.superview;
++    if ([host isKindOfClass:[CYLBadgeHostOverlayView class]]) {
++        host = ((CYLBadgeHostOverlayView *)host).host;
++    }
+     if (host && host.cyl_badge == self) {
+         [host cyl_badgeEnvironmentDidChange];
+     }
+@@ -590,10 +736,15 @@ NSString *CYLBadgeAccessibilityDescription(NSString *value) {
+ 
+ - (void)cyl_refreshBadge {
+     UIView *badge = self.cyl_badge;
+-    if (!badge || badge.superview != self) {
++    BOOL isInOverlay = [badge.superview isKindOfClass:[CYLBadgeHostOverlayView class]] && ((CYLBadgeHostOverlayView *)badge.superview).host == self;
++    if (!badge || (badge.superview != self && !isInOverlay)) {
+         return;
+     }
+-    [self bringSubviewToFront:badge];
++    UIView *container = CYLBadgeContainerForHost(self);
++    if (badge.superview != container) {
++        [container addSubview:badge];
++    }
++    [container bringSubviewToFront:badge];
+     [self cyl_layoutBadgeAtTopRightCorner];
+     [self cyl_badgeEnvironmentDidChange];
+ }
+diff --git a/CYLTabBarController/CYLFlatDesignTabBar/CYLFlatDesignTabBar-ObjectiveC/CYLFlatDesignTabBar/CYLFlatDesignTabBar.m b/CYLTabBarController/CYLFlatDesignTabBar/CYLFlatDesignTabBar-ObjectiveC/CYLFlatDesignTabBar/CYLFlatDesignTabBar.m
+index 56a675e4..435afd2a 100755
+--- a/CYLTabBarController/CYLFlatDesignTabBar/CYLFlatDesignTabBar-ObjectiveC/CYLFlatDesignTabBar/CYLFlatDesignTabBar.m
++++ b/CYLTabBarController/CYLFlatDesignTabBar/CYLFlatDesignTabBar-ObjectiveC/CYLFlatDesignTabBar/CYLFlatDesignTabBar.m
+@@ -118,6 +118,9 @@
+ - (void)layoutSubviews {
+     [super layoutSubviews];
+     [self _updateLayout];
++    // The tab titles move with the tab bar height (which can change at any time in the Flat style): lay the plus button
++    // out again so its title follows them (`+alignsTitleWithTabBarItemTitles`).
++    [[CYLPlusButton plusButtonForOwner:self] cyl_setNeedsTitleAlignment];
+ }
+ 
+ - (void)safeAreaInsetsDidChange {
+diff --git a/CYLTabBarController/CYLPlusButton.h b/CYLTabBarController/CYLPlusButton.h
+index 086f3379..e7efeda5 100644
+--- a/CYLTabBarController/CYLPlusButton.h
++++ b/CYLTabBarController/CYLPlusButton.h
+@@ -54,6 +54,9 @@ if ([tabBarController.selectedViewController isEqual:CYLPlusChildViewController]
+            也就是说：如果 constantOfPlusButtonCenterYOffset 为0，同时 multiplierOfTabBarHeight 的值是0.5，表示 PlusButton 居中，小于0.5表示 PlusButton 偏上，大于0.5则表示偏下。
+  
+  * [EN] Returns the plus button's centerY as a ratio of the tab bar height (0.5 = centered, <0.5 = higher, >0.5 = lower).
++ *      If it is not implemented: on the system tab bar (iOS 25 and earlier, and UI compatibility mode on iOS 26) the
++ *      plus button is centered on the tab items (0.5), the same as in the Flat style; with Liquid Glass, a plus button
++ *      taller than the tab bar is raised so that its bottom meets the tab bar's.
+  * [CN] 返回 PlusButton 中心点 Y 坐标相对 TabBar 高度的比例（0.5 居中，小于 0.5 偏上，大于 0.5 偏下）。
+  */
+ + (CGFloat)multiplierOfTabBarHeight:(CGFloat)tabBarHeight;
+@@ -103,6 +106,27 @@ if ([tabBarController.selectedViewController isEqual:CYLPlusChildViewController]
+  */
+ + (NSString *)tabBarContext;
+ 
++/*!
++ * [EN] Return YES to make the plus button's title match the tab items' titles, in every tab bar style (the system tab
++ *      bar, Liquid Glass and the Flat style): the same center line, the same font and font size, the unselected tabs'
++ *      title color, and the selected tab's title color while the plus button is selected. Nothing needs customizing in
++ *      the plus button; it works with or without `UIButtonConfiguration`, and replaces the title font and colors it set.
++ *      - The reference is the first tab item whose title label is visible and has text: a first item without a title,
++ *        or with a hidden one, is skipped. With no such item, or a plus button without a visible title, nothing
++ *        changes.
++ *      - The plus button and the tab items are in different view hierarchies, so the item title's center is converted
++ *        into the plus button's coordinate space. Only the plus button title's centerY moves.
++ *      - Not implemented, or NO: the title stays where the plus button lays it out, as before.
++ * [CN] 返回 YES 时，PlusButton 的标题与 TabBarItem 的标题保持一致，适用于所有 TabBar 样式（系统 TabBar、液态玻璃、扁平样式）：同一中心线、
++ *      相同的字体与字号、未选中 Tab 标题的颜色，以及 PlusButton 选中时使用选中 Tab 标题的颜色。PlusButton 无需任何自定义；
++ *      支持使用与未使用 `UIButtonConfiguration` 的按钮，并会替换其原有的标题字体和颜色。
++ *      - 以第一个标题可见且有文字的 TabBarItem 为参照：没有标题或标题隐藏的 item 会被跳过。没有这样的 item，或 PlusButton 没有可见
++ *        标题时，不做任何调整。
++ *      - PlusButton 与 TabBarItem 不在同一视图层级，因此会把 item 标题的中心点转换到 PlusButton 的坐标系。只调整 PlusButton 标题的 centerY。
++ *      - 未实现或返回 NO：标题保持 PlusButton 自身布局的位置，与旧版本一致。
++ */
+++ (BOOL)alignsTitleWithTabBarItemTitles;
++
+ /*!
+  * FIX: issue #408
+  * [EN] The plus button's identifier, like `CYLTabBarItemIdentifier` for the other tabs, e.g. @"plus". Every tab bar
+@@ -204,6 +228,39 @@ FOUNDATION_EXTERN UIViewController *CYLPlusChildViewController;
+  */
+ + (void)registerPlusButton;
+ 
++/*!
++ * [EN] Lays the plus button out again when its class returns YES from `+alignsTitleWithTabBarItemTitles`, so its title
++ *      follows the tab item titles. The tab bars call it after their own layout; call it after moving the tab titles
++ *      yourself. Does nothing otherwise.
++ * [CN] 当 PlusButton 类的 `+alignsTitleWithTabBarItemTitles` 返回 YES 时重新布局 PlusButton，使其标题跟随 TabBarItem 标题。TabBar
++ *      在自身布局后会调用；自行移动 Tab 标题后也可以调用。其他情况不做处理。
++ */
++- (void)cyl_setNeedsTitleAlignment;
++
++/*!
++ * [EN] Issue #636. YES with Liquid Glass when the plus button has a title and its class returns YES from
++ *      `+alignsTitleWithTabBarItemTitles`: the title is shown by the tab item under the plus button (`tabBarItem.title` of
++ *      the plus button's view controller, or of the placeholder without one, drawn by the system in both Liquid Glass
++ *      layers), and the plus button keeps only its image, in place of the tab icon. NO without a title: the plus button
++ *      keeps covering the whole tab item.
++ * [CN] Issue #636。液态玻璃下，PlusButton 有标题，且其类的 `+alignsTitleWithTabBarItemTitles` 返回 YES 时为 YES：标题由 PlusButton
++ *      下方的 TabBarItem 显示（PlusButton 子控制器的 `tabBarItem.title`，没有子控制器时为占位控制器的，由系统在液态玻璃的两个图层中
++ *      绘制），PlusButton 只保留图片，替换 Tab 的图标。没有标题时为 NO：PlusButton 仍覆盖整个 TabBarItem。
++ */
++- (BOOL)cyl_showsTitleInTabBarItem;
++
++/*!
++ * [EN] Liquid Glass, a plus button without a title: it replaces the whole tab item and is centered on it, ignoring
++ *      `+multiplierOfTabBarHeight:` and `+constantOfPlusButtonCenterYOffsetForTabBarHeight:` (NO, the default). Set YES
++ *      (e.g. in `+plusButton`) to place it with those methods. No effect with a title or in another style, where those
++ *      methods always apply, nor in the iOS 27.1 vertical bar (iPhone Duo), where the plus button is always centered on
++ *      its tab.
++ * [CN] 液态玻璃下没有标题的 PlusButton：替换整个 TabBarItem 并居中，忽略 `+multiplierOfTabBarHeight:` 与
++ *      `+constantOfPlusButtonCenterYOffsetForTabBarHeight:`（NO，默认值）。设为 YES（如在 `+plusButton` 中）则用这两个方法计算
++ *      高度。有标题或其他样式时无效，始终使用这两个方法；iOS 27.1 竖向栏（iPhone Duo）中也无效，PlusButton 始终居中于其 Tab。
++ */
++@property (nonatomic, assign, getter=cyl_appliesCenterYOffsetWithoutTitle, setter=cyl_setAppliesCenterYOffsetWithoutTitle:) BOOL cyl_appliesCenterYOffsetWithoutTitle;
++
+ /*!
+  * [EN] A plus button with `image` above its title, both centered (the image 70 % of the button's width). The titles go
+  *      through `CYLLocalizedString()`; the normal title is gray, the selected one `selectedTitleColor` (default blue).
+diff --git a/CYLTabBarController/CYLPlusButton.m b/CYLTabBarController/CYLPlusButton.m
+index 24ec9e91..7b1bcddd 100644
+--- a/CYLTabBarController/CYLPlusButton.m
++++ b/CYLTabBarController/CYLPlusButton.m
+@@ -116,6 +116,11 @@ static void CYLPlusButtonMirrorLegacyGlobals(CYLPlusButtonRegistration *registra
+ #endif
+ @end
+ 
++/// Issue #636: the title moved into the tab item, and the image-to-title distance measured before (see
++/// `-cyl_showsTitleInTabBarItem`).
++static const void *CYLPlusButtonMovedTitleKey = &CYLPlusButtonMovedTitleKey;
++static const void *CYLPlusButtonImageToTitleKey = &CYLPlusButtonImageToTitleKey;
++
+ @implementation CYLPlusButton
+ //@synthesize selected = _selected;
+ 
+@@ -130,7 +135,7 @@ static void CYLPlusButtonMirrorLegacyGlobals(CYLPlusButtonRegistration *registra
+     if (label.length > 0) {
+         return label;
+     }
+-    NSString *title = self.currentTitle ?: self.titleLabel.text;
++    NSString *title = self.currentTitle ?: objc_getAssociatedObject(self, CYLPlusButtonMovedTitleKey) ?: self.titleLabel.text;
+     return title.length > 0 ? title : CYLLocalizedString(@"加号按钮");
+ }
+ 
+@@ -148,6 +153,12 @@ static void CYLPlusButtonMirrorLegacyGlobals(CYLPlusButtonRegistration *registra
+     [button setImage:image forState:UIControlStateNormal];
+     // An explicit highlighted image is drawn as is, so the button does not darken on touch.
+     [button setImage:image forState:UIControlStateHighlighted];
++    // Issue #636: Liquid Glass with a title, the selected states too, so the selected plus button is not dimmed either.
++    // 液态玻璃下有标题时（issue #636）选中状态也显式设置，选中后不会变暗。
++    if ([CYLConstants isLiquidGlassActive] && title.length > 0) {
++        [button setImage:image forState:UIControlStateSelected];
++        [button setImage:image forState:(UIControlStateSelected | UIControlStateHighlighted)];
++    }
+     button.titleLabel.textAlignment = NSTextAlignmentCenter;
+     button.titleLabel.font = [UIFont systemFontOfSize:10];
+     [button setTitle:CYLLocalizedString(title) forState:UIControlStateNormal];
+@@ -159,6 +170,592 @@ static void CYLPlusButtonMirrorLegacyGlobals(CYLPlusButtonRegistration *registra
+     return button;
+ }
+ 
++#pragma mark - Image rendering
++
++/*!
++ * Issue #636
++ * [EN] With the title in the tab item (`-cyl_showsTitleInTabBarItem`), the plus button's icon is drawn as is
++ *      (`UIImageRenderingModeAlwaysOriginal`): an image with the default rendering mode can be tinted, e.g. by the tab
++ *      bar's tint or by Liquid Glass in the selected layer, so the stand-in seen through the lens and the plus button
++ *      showed the same icon in different colors. Other plus buttons keep their images as set.
++ * [CN] 标题由 TabBarItem 显示时（`-cyl_showsTitleInTabBarItem`），PlusButton 的图标按原图绘制（`UIImageRenderingModeAlwaysOriginal`）：
++ *      默认渲染模式的图片可能被染色（如 TabBar 的 tint，或液态玻璃选中图层），导致放大镜中的替身与 PlusButton 的同一图标颜色不一致。
++ *      其他 PlusButton 保持原样。
++ */
++- (void)setImage:(UIImage *)image forState:(UIControlState)state {
++    if ([self cyl_showsTitleInTabBarItem]) {
++        image = [image imageWithRenderingMode:UIImageRenderingModeAlwaysOriginal];
++    }
++    [super setImage:image forState:state];
++}
++
++#pragma mark - Title alignment
++
++/// `-layoutSubviews` of a subclass runs inside this call (and lays out the title after `super`), so the alignment comes
++/// after every layout of the plus button, whatever the subclass does.
++- (void)layoutSublayersOfLayer:(CALayer *)layer {
++    [super layoutSublayersOfLayer:layer];
++    if (layer == self.layer) {
++        [self cyl_alignTitleWithTabBarItemTitlesIfNeeded];
++    }
++}
++
++- (BOOL)cyl_alignsTitleWithTabBarItemTitles {
++    Class plusButtonClass = [self class];
++    return [plusButtonClass respondsToSelector:@selector(alignsTitleWithTabBarItemTitles)] &&
++           [(Class<CYLPlusButtonSubclassing>)plusButtonClass alignsTitleWithTabBarItemTitles];
++}
++
++- (void)cyl_setNeedsTitleAlignment {
++    if ([self cyl_alignsTitleWithTabBarItemTitles]) {
++        [self setNeedsLayout];
++    }
++}
++
++/// The title colors are resolved for the tab titles' appearance: resolve them again when Dark Mode changes (before
++/// iOS 17, where the reference title's trait changes are not observed).
++- (void)traitCollectionDidChange:(UITraitCollection *)previousTraitCollection {
++    [super traitCollectionDidChange:previousTraitCollection];
++    if (@available(iOS 13.0, *)) {
++        if ([self.traitCollection hasDifferentColorAppearanceComparedToTraitCollection:previousTraitCollection]) {
++            [self cyl_setNeedsTitleAlignment];
++        }
++    }
++}
++
++/// Moving the plus button does not lay it out again, but moves its title off the tab titles' line: e.g. after the Flat
++/// style's tab bar height changes, the plus button is re-centered on its placeholder tab after the tab bar's layout.
++- (void)setCenter:(CGPoint)center {
++    center = [self cyl_centerOfStandInForCenter:center];
++    BOOL moved = !CGPointEqualToPoint(center, self.center);
++    [super setCenter:center];
++    if (moved) {
++        [self cyl_setNeedsTitleAlignment];
++        [self cyl_moveSelectedContentViewWithPlusButton];
++    }
++}
++
++- (void)setFrame:(CGRect)frame {
++    BOOL moved = !CGRectEqualToRect(frame, self.frame);
++    [super setFrame:frame];
++    if (moved) {
++        [self cyl_setNeedsTitleAlignment];
++        // A stand-in placed by frame (e.g. by the tab button layout tracker) goes back onto the plus button's position.
++        CGPoint center = [self cyl_centerOfStandInForCenter:self.center];
++        if (!CGPointEqualToPoint(center, self.center)) {
++            [super setCenter:center];
++        }
++    }
++}
++
++/*!
++ * FIX: issue #636
++ * [EN] With a plus child view controller, Liquid Glass shows this plus button's stand-in (`-selectedContentView`) in the
++ *      selected layer, through the lens. Its center must be the plus button's, converted from the other layer; the tab
++ *      button layout tracker re-centered it on the tab icon after `CYLTabBarController` had placed it, so the lens showed
++ *      the plus image off the plus button. Returns `center` for any other view.
++ * [CN] 有 PlusButton 子控制器时，液态玻璃在选中图层（透过放大镜）显示 PlusButton 的替身（`-selectedContentView`）。替身中心必须与
++ *      PlusButton 一致（在两个图层之间坐标转换）；`CYLTabBarController` 设置之后，Tab 按钮布局跟踪又会把它重新居中到 Tab 图标上，
++ *      导致放大镜里的加号图片偏离 PlusButton。对其他视图原样返回 `center`。
++ */
++- (CGPoint)cyl_centerOfStandInForCenter:(CGPoint)center {
++    if (!self.superview || ![CYLConstants isLiquidGlassActive] || ![self cyl_isInPlatterSelectedLayer]) {
++        return center;
++    }
++    CYLPlusButton *plusButton = [CYLPlusButton plusButtonForOwner:self];
++    if (!plusButton || plusButton == self || !plusButton.superview || ![CYLPlusButton plusChildViewControllerForOwner:self]) {
++        return center;
++    }
++    if (![plusButton cyl_showsTitleInTabBarItem] && ![plusButton cyl_hasNoTitleInLiquidGlass]) {
++        return center;
++    }
++    return [self.superview convertPoint:plusButton.center fromView:plusButton.superview];
++}
++
++#pragma mark - Liquid Glass: the title in the tab item (issue #636)
++
++
++/*!
++ * FIX: issue #636
++ * [EN] Liquid Glass, a plus button with a title, and `+alignsTitleWithTabBarItemTitles` returning YES; with or without
++ *      its own view controller (without one, the tab item under the plus button is a placeholder's). A plus button without
++ *      a title keeps covering the whole tab item. Laid over the whole tab item, the plus button's own title could not match the tab titles: Liquid
++ *      Glass draws them in two layers (normal, and selected through the lens), through the glass, and the lens showed the
++ *      plus button's stand-in (`-selectedContentView`) as a smaller copy. Instead, the title moves into the tab item under
++ *      the plus button (`tabBarItem.title` of `-cyl_viewControllerOfTabBarItem`), which the system draws in both layers
++ *      with the tab font, position and colors, and the plus button keeps only its image, in place of the tab icon.
++ * [CN] 液态玻璃下，PlusButton 有标题，且 `+alignsTitleWithTabBarItemTitles` 返回 YES；有无子控制器均可（没有子控制器时，PlusButton
++ *      下方是占位控制器的 TabBarItem）。没有标题的 PlusButton 仍覆盖整个 TabBarItem。PlusButton 覆盖整个 TabBarItem
++ *      时，其自带标题无法与 Tab 标题一致：液态玻璃在两个图层（普通图层，以及透过放大镜显示的选中图层）中透过玻璃绘制 Tab 标题，放大镜中
++ *      显示的是 PlusButton 的替身（`-selectedContentView`），会变成更小的副本。现在标题改由 PlusButton 下方的 TabBarItem 显示（
++ *      `-cyl_viewControllerOfTabBarItem` 的 `tabBarItem.title`），系统在两个图层中以 Tab 的字体、位置和颜色绘制；PlusButton 只保留图片，替换 Tab 的图标。
++ */
++- (BOOL)cyl_showsTitleInTabBarItem {
++    if (![CYLConstants isLiquidGlassActive] || ![self cyl_viewControllerOfTabBarItem]) {
++        return NO;
++    }
++    NSString *movedTitle = objc_getAssociatedObject(self, CYLPlusButtonMovedTitleKey);
++    if (movedTitle.length == 0 && self.currentTitle.length == 0) {
++        return NO;
++    }
++    UIView *systemTabBar = self.superview;
++    while (systemTabBar && ![systemTabBar isKindOfClass:[UITabBar class]]) {
++        systemTabBar = systemTabBar.superview;
++    }
++    return systemTabBar != nil;
++}
++
++/// The view controller of the tab item under the plus button: the plus button's own, else the placeholder.
++/// PlusButton 下方 TabBarItem 的控制器：PlusButton 的子控制器，没有时为占位控制器。
++- (UIViewController *)cyl_viewControllerOfTabBarItem {
++    UIViewController *plusChildViewController = [CYLPlusButton plusChildViewControllerForOwner:self];
++    if (plusChildViewController) {
++        return plusChildViewController;
++    }
++    for (UIViewController *viewController in [self cyl_owningTabBarController].viewControllers) {
++        if (viewController.cyl_isPlaceholder) {
++            return viewController;
++        }
++    }
++    return nil;
++}
++
++- (void)cyl_layOutForTitleInTabBarItem {
++    UIImageView *imageView = self.imageView;
++    if (!imageView.superview) {
++        return;
++    }
++    if (!objc_getAssociatedObject(self, CYLPlusButtonMovedTitleKey)) {
++        // Measured while the title is still laid out, so the image keeps the distance from the title it has in the Flat
++        // style, where the whole plus button is centered on its tab item.
++        UILabel *titleLabel = self.titleLabel;
++        CGFloat imageToTitle = [titleLabel.superview convertPoint:titleLabel.center toView:self].y -
++                               [imageView.superview convertPoint:imageView.center toView:self].y;
++        NSString *title = self.currentTitle;
++        objc_setAssociatedObject(self, CYLPlusButtonMovedTitleKey, title, OBJC_ASSOCIATION_COPY_NONATOMIC);
++        objc_setAssociatedObject(self, CYLPlusButtonImageToTitleKey, @(imageToTitle), OBJC_ASSOCIATION_RETAIN_NONATOMIC);
++        // The stand-in in the selected layer is a second plus button: it drops its title too, the tab item has it.
++        if (![self cyl_isInPlatterSelectedLayer]) {
++            [self cyl_viewControllerOfTabBarItem].tabBarItem.title = title;
++        }
++        for (NSNumber *state in @[@(UIControlStateNormal), @(UIControlStateHighlighted), @(UIControlStateSelected),
++                                  @(UIControlStateSelected | UIControlStateHighlighted)]) {
++            UIControlState controlState = state.unsignedIntegerValue;
++            [self setTitle:nil forState:controlState];
++            // The images set before this mode applied are drawn as is too (see `-setImage:forState:`).
++            UIImage *image = [self imageForState:controlState];
++            if (image && image.renderingMode != UIImageRenderingModeAlwaysOriginal) {
++                [self setImage:image forState:controlState];
++            }
++        }
++        if (@available(iOS 15.0, *)) {
++            UIButtonConfiguration *configuration = self.configuration;
++            if (configuration) {
++                configuration.title = nil;
++                configuration.attributedTitle = nil;
++                self.configuration = configuration;
++            }
++        }
++        [self setNeedsLayout];
++        // The tab bar places the plus button from the moved title in the iOS 27.1 vertical bar (`-cyl_centerInTabButton:inView:aligned:`).
++        [self.superview setNeedsLayout];
++        return;
++    }
++    // The stand-in is placed from the plus button (`-cyl_moveSelectedContentViewWithPlusButton`).
++    if ([self cyl_isInPlatterSelectedLayer]) {
++        return;
++    }
++    // New view controllers bring a new placeholder, without the title. 重设子控制器后占位控制器是新的，没有标题。
++    NSString *movedTitle = objc_getAssociatedObject(self, CYLPlusButtonMovedTitleKey);
++    UITabBarItem *tabBarItem = [self cyl_viewControllerOfTabBarItem].tabBarItem;
++    if (tabBarItem && ![tabBarItem.title isEqualToString:movedTitle]) {
++        tabBarItem.title = movedTitle;
++    }
++    // Recompute the center without the title (also done by the tab bar, `-cyl_alignedCenterForCenter:`).
++    // 去掉标题后重新计算中心（TabBar 布局时也会计算）。
++    if (!self.superview) {
++        return;
++    }
++    CGPoint center = [self cyl_alignedCenterForCenter:self.center];
++    if (fabs(center.x - self.center.x) >= 0.5 || fabs(center.y - self.center.y) >= 0.5) {
++        self.center = center;
++    }
++}
++
++/*!
++ * FIX: issue #636
++ * [EN] With the title in the tab item, the center (in the plus button's superview) that puts the image `imageToTitle`
++ *      (measured before the title moved) above the tab titles' center line, and on the vertical center line of its own
++ *      title, which the system lays out. Returns `center` in any other case, or while the titles are not laid out.
++ * [CN] 标题由 TabBarItem 显示时，PlusButton 在其父视图中的中心：图片位于 Tab 标题中心线上方 `imageToTitle`（标题移走前测得）处，
++ *      并与它自己的标题（由系统布局）竖向中心线对齐。其他情况，或标题尚未布局时，原样返回 `center`。
++ */
++- (CGPoint)cyl_alignedCenterForCenter:(CGPoint)center {
++    UIView *container = self.superview;
++    UIImageView *imageView = self.imageView;
++    NSNumber *imageToTitle = objc_getAssociatedObject(self, CYLPlusButtonImageToTitleKey);
++    if (!container || !imageView.superview || imageToTitle == nil || [self cyl_isInPlatterSelectedLayer] ||
++        ![self cyl_showsTitleInTabBarItem]) {
++        return center;
++    }
++    // The image's offset from the plus button's center. 图片中心相对 PlusButton 中心的偏移。
++    CGPoint imageCenter = [imageView.superview convertPoint:imageView.center toView:self];
++    CGFloat imageOffsetX = imageCenter.x - CGRectGetMidX(self.bounds);
++    CGFloat imageOffsetY = imageCenter.y - CGRectGetMidY(self.bounds);
++    // Its own title first (the tab item's), else the other tab titles, which share its center line.
++    // 优先用它自己的标题（TabBarItem 的），没有时用其他 Tab 标题（中心线相同）。
++    UILabel *ownTitleLabel = [self cyl_ownTitleLabelInTabBarItem];
++    UILabel *itemTitleLabel = ownTitleLabel ?: [self cyl_tabBarItemTitleLabels].firstObject;
++    if (itemTitleLabel) {
++        [itemTitleLabel.superview layoutIfNeeded];
++        CGFloat itemTitleCenterY = [itemTitleLabel.superview convertPoint:itemTitleLabel.center toView:container].y;
++        center.y = itemTitleCenterY - imageToTitle.doubleValue - imageOffsetY;
++    }
++    if (ownTitleLabel) {
++        center.x = [ownTitleLabel.superview convertPoint:ownTitleLabel.center toView:container].x - imageOffsetX;
++    }
++    return center;
++}
++
++/// The tab item's label that shows the plus button's title, in the normal layer. 普通图层中显示 PlusButton 标题的 TabBarItem 标签。
++- (UILabel *)cyl_ownTitleLabelInTabBarItem {
++    NSString *movedTitle = objc_getAssociatedObject(self, CYLPlusButtonMovedTitleKey);
++    UIView *systemTabBar = self.superview;
++    while (systemTabBar && ![systemTabBar isKindOfClass:[UITabBar class]]) {
++        systemTabBar = systemTabBar.superview;
++    }
++    if (movedTitle.length == 0 || !systemTabBar) {
++        return nil;
++    }
++    NSMutableArray<UIView *> *views = [NSMutableArray arrayWithObject:systemTabBar];
++    while (views.count > 0) {
++        UIView *view = views.firstObject;
++        [views removeObjectAtIndex:0];
++        if (view == self || view.cyl_isPlatterSelectedContentView) {
++            continue;
++        }
++        if ([view isKindOfClass:[UILabel class]] && [((UILabel *)view).text isEqualToString:movedTitle] && !view.hidden &&
++            view.window) {
++            return (UILabel *)view;
++        }
++        [views addObjectsFromArray:view.subviews];
++    }
++    return nil;
++}
++
++/*!
++ * FIX: issue #636, #653
++ * [EN] The plus button's center in `view` that puts its image `imageToTitle` (measured before the title moved) above the
++ *      title of `tabButton`, used for the iOS 27.1 vertical bar, whose tab buttons are outside the tab bar. The center of
++ *      `tabButton` until the title has moved, or when `tabButton` has no laid-out title; `aligned` tells which.
++ * [CN] PlusButton 在 `view` 中的中心：使其图片位于 `tabButton` 标题上方 `imageToTitle`（标题移走前测得）处，用于 iOS 27.1 竖向栏
++ *      （其 Tab 按钮不在 TabBar 内）。标题尚未移走，或 `tabButton` 没有已布局的标题时，返回 `tabButton` 的中心；`aligned` 表示是哪种。
++ */
++- (CGPoint)cyl_centerInTabButton:(UIView *)tabButton inView:(UIView *)view aligned:(BOOL *)aligned {
++    CGPoint center = [tabButton.superview convertPoint:tabButton.center toView:view];
++    if (aligned) {
++        *aligned = NO;
++    }
++    NSNumber *imageToTitle = objc_getAssociatedObject(self, CYLPlusButtonImageToTitleKey);
++    UILabel *titleLabel = tabButton.cyl_tabLabel;
++    UIImageView *imageView = self.imageView;
++    if (imageToTitle == nil || titleLabel.text.length == 0 || !titleLabel.superview || !imageView.superview) {
++        return center;
++    }
++    CGPoint titleCenter = [titleLabel.superview convertPoint:titleLabel.center toView:view];
++    // The image's distance from the plus button's center. 图片中心相对 PlusButton 中心的偏移。
++    CGPoint imageCenter = [imageView.superview convertPoint:imageView.center toView:self];
++    CGFloat imageOffsetX = imageCenter.x - CGRectGetMidX(self.bounds);
++    CGFloat imageOffsetY = imageCenter.y - CGRectGetMidY(self.bounds);
++    if (aligned) {
++        *aligned = YES;
++    }
++    // Above its title, on the title's vertical center line. 位于标题上方，与标题竖向中心线对齐。
++    return CGPointMake(titleCenter.x - imageOffsetX, titleCenter.y - imageToTitle.doubleValue - imageOffsetY);
++}
++
++/*!
++ * [EN] Liquid Glass shows the plus button's stand-in (`-selectedContentView`) in the selected layer, another view
++ *      hierarchy: keep it on the plus button's position (converted between the two layers) whenever the plus button moves.
++ * [CN] 液态玻璃在选中图层（另一个视图层级）中显示 PlusButton 的替身（`-selectedContentView`）：PlusButton 每次移动时，通过坐标转换让替身
++ *      保持在 PlusButton 的位置。
++ */
++- (void)cyl_moveSelectedContentViewWithPlusButton {
++    UIButton *selectedContentView = _selectedContentView;
++    if (!selectedContentView.superview || !self.superview || selectedContentView == self) {
++        return;
++    }
++    // Only for the layouts of this change: the title in the tab item, or no title.
++    if (![self cyl_showsTitleInTabBarItem] && ![self cyl_hasNoTitleInLiquidGlass]) {
++        return;
++    }
++    CGPoint center = [selectedContentView.superview convertPoint:self.center fromView:self.superview];
++    if (!CGPointEqualToPoint(center, selectedContentView.center)) {
++        selectedContentView.center = center;
++    }
++}
++
++/// See `+alignsTitleWithTabBarItemTitles`.
++- (void)cyl_alignTitleWithTabBarItemTitlesIfNeeded {
++    if (![self cyl_alignsTitleWithTabBarItemTitles]) {
++        return;
++    }
++    if ([self cyl_showsTitleInTabBarItem]) {
++        [self cyl_layOutForTitleInTabBarItem];
++        return;
++    }
++    if (self.currentTitle.length == 0 && self.currentAttributedTitle.length == 0) {
++        return;
++    }
++    NSArray<UILabel *> *itemTitleLabels = [self cyl_tabBarItemTitleLabels];
++    UILabel *itemTitleLabel = itemTitleLabels.firstObject;
++    if (!itemTitleLabel) {
++        return;
++    }
++    [self cyl_observeAppearanceOfTabBarItemTitleLabel:itemTitleLabel];
++    UIColor *normalColor = nil;
++    UIColor *selectedColor = nil;
++    [self cyl_getTitleColorsOfTabBarItemTitleLabels:itemTitleLabels normalColor:&normalColor selectedColor:&selectedColor];
++    if ([self cyl_applyTitleFont:itemTitleLabel.font normalColor:normalColor selectedColor:selectedColor]) {
++        // The title's size changes with the font: align it after the next layout.
++        return;
++    }
++    UILabel *titleLabel = self.titleLabel;
++    if (!titleLabel.superview || ![self cyl_isVisibleView:titleLabel upTo:self]) {
++        return;
++    }
++    // The plus button can be laid out before the tab button whose title it follows (e.g. right after the Flat style's
++    // tab bar height changed): finish that layout first, so the title is read where it ends up.
++    [itemTitleLabel.superview layoutIfNeeded];
++    // Different hierarchies: convert the item title's center into the coordinate space the title label is laid out in.
++    CGPoint itemTitleCenter = [itemTitleLabel.superview convertPoint:itemTitleLabel.center toView:titleLabel.superview];
++    CGPoint titleCenter = titleLabel.center;
++    if (fabs(titleCenter.y - itemTitleCenter.y) < 0.5) {
++        return;
++    }
++    titleLabel.center = CGPointMake(titleCenter.x, itemTitleCenter.y);
++    // With UIButtonConfiguration the title sits in a container that clips to the button. A tall tab bar (e.g. the Flat
++    // style's adjustable height) can need the title below the button's bottom edge: let those containers show it.
++    for (UIView *view = titleLabel.superview; view && view != self; view = view.superview) {
++        CGRect titleFrame = [titleLabel.superview convertRect:titleLabel.frame toView:view];
++        if (view.clipsToBounds && !CGRectContainsRect(view.bounds, titleFrame)) {
++            view.clipsToBounds = NO;
++        }
++    }
++}
++
++/*!
++ * [EN] Gives the title the tab item titles' font and colors: `normalColor` when the plus button is not selected,
++ *      `selectedColor` when it is. A nil color keeps the one applied before (e.g. no tab title is selected while the plus
++ *      button's own view controller is). Works for a button with or without `UIButtonConfiguration`, whose title
++ *      attributes come from `titleTextAttributesTransformer` (`-setTitleColor:forState:` does not apply there).
++ *      Returns YES when something changed, so the title is aligned on the next layout, with its new size.
++ * [CN] 让标题使用 TabBarItem 标题的字体和颜色：未选中时为 `normalColor`，选中时为 `selectedColor`。颜色为 nil 时保留之前的颜色
++ *      （例如 PlusButton 自身的子控制器被选中时，没有选中的 Tab 标题）。同时支持使用与未使用 `UIButtonConfiguration` 的按钮
++ *      （前者的标题属性来自 `titleTextAttributesTransformer`，`-setTitleColor:forState:` 不生效）。有变化时返回 YES，
++ *      以便下次布局时按新的尺寸对齐。
++ */
++- (BOOL)cyl_applyTitleFont:(UIFont *)font normalColor:(UIColor *)normalColor selectedColor:(UIColor *)selectedColor {
++    static const void *CYLPlusButtonTitleStyleKey = &CYLPlusButtonTitleStyleKey;
++    NSDictionary *applied = objc_getAssociatedObject(self, CYLPlusButtonTitleStyleKey);
++    UIFont *titleFont = font ?: applied[@"font"];
++    UIColor *selectedTitleColor = selectedColor ?: applied[@"selected"] ?: normalColor ?: applied[@"normal"];
++    // Liquid Glass shows the selected plus button through the lens with a copy of it in the selected layer
++    // (`-selectedContentView`, highlighted rather than selected), like the tabs' selected-layer titles: always selected.
++    UIColor *titleColor = [self cyl_isInPlatterSelectedLayer] ? selectedTitleColor : (normalColor ?: applied[@"normal"]);
++    if (!titleFont || !titleColor || !selectedTitleColor) {
++        return NO;
++    }
++    NSDictionary *style = @{@"font": titleFont, @"normal": titleColor, @"selected": selectedTitleColor};
++    if ([style isEqualToDictionary:applied]) {
++        return NO;
++    }
++    objc_setAssociatedObject(self, CYLPlusButtonTitleStyleKey, style, OBJC_ASSOCIATION_COPY_NONATOMIC);
++    if (@available(iOS 15.0, *)) {
++        UIButtonConfiguration *configuration = self.configuration;
++        if (configuration) {
++            __weak typeof(self) weakSelf = self;
++            configuration.titleTextAttributesTransformer = ^NSDictionary<NSAttributedStringKey, id> *(NSDictionary<NSAttributedStringKey, id> *attributes) {
++                NSMutableDictionary<NSAttributedStringKey, id> *titleAttributes = [attributes mutableCopy];
++                titleAttributes[NSFontAttributeName] = titleFont;
++                titleAttributes[NSForegroundColorAttributeName] = weakSelf.isSelected ? selectedTitleColor : titleColor;
++                return [titleAttributes copy];
++            };
++            self.configuration = configuration;
++            return YES;
++        }
++    }
++    self.titleLabel.font = titleFont;
++    [self setTitleColor:titleColor forState:UIControlStateNormal];
++    [self setTitleColor:selectedTitleColor forState:UIControlStateSelected];
++    [self setTitleColor:selectedTitleColor forState:(UIControlStateSelected | UIControlStateHighlighted)];
++    [self setNeedsLayout];
++    return YES;
++}
++
++/// Every visible, non-empty tab item title in the tab bar the plus button is in, in view order; empty when there is none.
++- (NSArray<UILabel *> *)cyl_tabBarItemTitleLabels {
++    Class flatDesignTabBarClass = NSClassFromString(@"CYLFlatDesignTabBar");
++    UIView *tabBar = self.superview;
++    while (tabBar && ![tabBar isKindOfClass:[UITabBar class]] &&
++           !(flatDesignTabBarClass && [tabBar isKindOfClass:flatDesignTabBarClass])) {
++        tabBar = tabBar.superview;
++    }
++    NSMutableArray<UILabel *> *labels = [NSMutableArray array];
++    if (tabBar) {
++        [self cyl_collectTabBarItemTitleLabelsInView:tabBar tabBar:tabBar into:labels];
++    }
++    return labels;
++}
++
++- (void)cyl_collectTabBarItemTitleLabelsInView:(UIView *)view tabBar:(UIView *)tabBar into:(NSMutableArray<UILabel *> *)labels {
++    for (UIView *subview in view.subviews) {
++        if (subview == self || subview.hidden || subview.alpha < 0.01) {
++            continue;
++        }
++        if ([subview isKindOfClass:[UILabel class]] && [self cyl_isTabBarItemTitleLabel:(UILabel *)subview tabBar:tabBar]) {
++            [labels addObject:(UILabel *)subview];
++            continue;
++        }
++        [self cyl_collectTabBarItemTitleLabelsInView:subview tabBar:tabBar into:labels];
++    }
++}
++
++/*!
++ * [EN] The colors the tab item titles are shown in.
++ *      - Liquid Glass: every tab has a title in the normal layer, drawn through the glass in the system label color
++ *        whatever its `textColor` says, and one in the selected layer (`-cyl_isPlatterSelectedControl`) in the selected
++ *        color, shown through the lens.
++ *      - The system tab bar and the Flat style: titles are drawn in their `textColor`. The unselected tabs are the
++ *        majority, so their color is the most common one; the selected color is the one of a title whose tab button is
++ *        selected, else any other color.
++ *      A color that cannot be told stays nil.
++ * [CN] TabBarItem 标题实际显示的颜色。液态玻璃：每个 Tab 在普通层有一个标题，透过玻璃以系统 label 颜色绘制（与其 `textColor` 无关），
++ *      在选中层（`-cyl_isPlatterSelectedControl`）还有一个使用选中颜色的标题，透过放大镜显示。系统 TabBar 与扁平样式：按 `textColor`
++ *      绘制；未选中的 Tab 占多数，出现最多的颜色即未选中颜色；选中颜色取所在按钮为选中状态的标题颜色，否则取其他颜色。无法判断的颜色为 nil。
++ */
++- (void)cyl_getTitleColorsOfTabBarItemTitleLabels:(NSArray<UILabel *> *)labels
++                                      normalColor:(UIColor **)normalColor
++                                    selectedColor:(UIColor **)selectedColor {
++    UIView *systemTabBar = self.superview;
++    while (systemTabBar && ![systemTabBar isKindOfClass:[UITabBar class]]) {
++        systemTabBar = systemTabBar.superview;
++    }
++    if ([CYLConstants isLiquidGlassActive] && systemTabBar) {
++        if (@available(iOS 13.0, *)) {
++            *normalColor = [self cyl_color:[UIColor labelColor] resolvedForLabel:labels.firstObject];
++        }
++        for (UILabel *label in labels) {
++            if ([[self cyl_tabButtonOfTabBarItemTitleLabel:label] cyl_isPlatterSelectedControl]) {
++                *selectedColor = [self cyl_shownTextColorOfLabel:label];
++                break;
++            }
++        }
++        return;
++    }
++    NSCountedSet<UIColor *> *colors = [NSCountedSet set];
++    NSMapTable<UILabel *, UIColor *> *shownColors = [NSMapTable strongToStrongObjectsMapTable];
++    for (UILabel *label in labels) {
++        UIColor *color = [self cyl_shownTextColorOfLabel:label];
++        if (color) {
++            [colors addObject:color];
++            [shownColors setObject:color forKey:label];
++        }
++    }
++    UIColor *mostCommonColor = nil;
++    for (UIColor *color in colors) {
++        if (!mostCommonColor || [colors countForObject:color] > [colors countForObject:mostCommonColor]) {
++            mostCommonColor = color;
++        }
++    }
++    *normalColor = mostCommonColor;
++    for (UILabel *label in labels) {
++        UIColor *color = [shownColors objectForKey:label];
++        if (color && ![color isEqual:mostCommonColor] &&
++            (!*selectedColor || [self cyl_tabButtonOfTabBarItemTitleLabel:label].isSelected)) {
++            *selectedColor = color;
++        }
++    }
++}
++
++/// The label's text color as it is drawn. A tint color placeholder (a label colored with the tint) resolves against the
++/// view that draws it, so on the plus button it would become the plus button's tint: use the label's tint instead.
++- (UIColor *)cyl_shownTextColorOfLabel:(UILabel *)label {
++    UIColor *color = label.textColor;
++    if (color && [NSStringFromClass([color class]) containsString:@"TintColor"]) {
++        color = label.tintColor;
++    }
++    return [self cyl_color:color resolvedForLabel:label];
++}
++
++/// The color as the label shows it: Liquid Glass gives the tab content its own light or dark appearance, depending on
++/// what is behind the glass, while the plus button outside the glass keeps the app's.
++- (UIColor *)cyl_color:(UIColor *)color resolvedForLabel:(UILabel *)label {
++    if (@available(iOS 13.0, *)) {
++        return [color resolvedColorWithTraitCollection:label.traitCollection];
++    }
++    return color;
++}
++
++/// Liquid Glass switches the tab content between light and dark with what is behind the glass, without laying the plus
++/// button out: follow the reference title's appearance (iOS 17+, which Liquid Glass needs anyway).
++- (void)cyl_observeAppearanceOfTabBarItemTitleLabel:(UILabel *)label {
++    if (@available(iOS 17.0, *)) {
++        static const void *CYLObservedTitleLabelKey = &CYLObservedTitleLabelKey;
++        if (objc_getAssociatedObject(self, CYLObservedTitleLabelKey) == label) {
++            return;
++        }
++        objc_setAssociatedObject(self, CYLObservedTitleLabelKey, label, OBJC_ASSOCIATION_ASSIGN);
++        __weak typeof(self) weakSelf = self;
++        [label registerForTraitChanges:@[[UITraitUserInterfaceStyle class]]
++                           withHandler:^(__kindof id<UITraitEnvironment> traitEnvironment, UITraitCollection *previousCollection) {
++            [weakSelf setNeedsLayout];
++        }];
++    }
++}
++
++/// Whether the view is in Liquid Glass's selected layer (shown through the lens), at any depth.
++- (BOOL)cyl_isInPlatterSelectedLayer {
++    for (UIView *view = self.superview; view; view = view.superview) {
++        if ([view cyl_isPlatterSelectedContentView]) {
++            return YES;
++        }
++    }
++    return NO;
++}
++
++/// The tab button a tab item title belongs to.
++- (UIControl *)cyl_tabButtonOfTabBarItemTitleLabel:(UILabel *)label {
++    for (UIView *view = label.superview; view; view = view.superview) {
++        if ([view isKindOfClass:[UIControl class]]) {
++            return (UIControl *)view;
++        }
++    }
++    return nil;
++}
++
++/// A tab item's title: has text, sits in a tab button that is not a placeholder, and is not a badge.
++- (BOOL)cyl_isTabBarItemTitleLabel:(UILabel *)label tabBar:(UIView *)tabBar {
++    if (label.text.length == 0 || label == (UILabel *)label.superview.cyl_badge) {
++        return NO;
++    }
++    for (UIView *view = label.superview; view && view != tabBar; view = view.superview) {
++        if ([view isKindOfClass:[UIControl class]]) {
++            return !view.cyl_isPlaceholder && ![CYLPlusButton isPlusButtonView:view];
++        }
++    }
++    return NO;
++}
++
++- (BOOL)cyl_isVisibleView:(UIView *)view upTo:(UIView *)ancestor {
++    for (UIView *current = view; current && current != ancestor; current = current.superview) {
++        if (current.hidden || current.alpha < 0.01) {
++            return NO;
++        }
++    }
++    return YES;
++}
++
+ /// The image-above-title layout of `+cyl_plusButtonWithImage:…`; other plus buttons keep UIButton's layout.
+ - (void)layoutSubviews {
+     [super layoutSubviews];
+@@ -347,9 +944,37 @@ CYL_DEPRECATED_IGNORED_IMPLEMENTATIONS_POP
+     return [self multiplierOfTabBarHeight:tabBarHeight plusButtonHeight:self.frame.size.height];
+ }
+ 
++/// Liquid Glass and no title: the plus button replaces the whole tab item. 液态玻璃下没有标题：PlusButton 替换整个 TabBarItem。
++- (BOOL)cyl_hasNoTitleInLiquidGlass {
++    if (![CYLConstants isLiquidGlassActive]) {
++        return NO;
++    }
++    NSString *movedTitle = objc_getAssociatedObject(self, CYLPlusButtonMovedTitleKey);
++    return movedTitle.length == 0 && self.currentTitle.length == 0 && self.currentAttributedTitle.length == 0;
++}
++
++- (BOOL)cyl_appliesCenterYOffsetWithoutTitle {
++    return [objc_getAssociatedObject(self, @selector(cyl_appliesCenterYOffsetWithoutTitle)) boolValue];
++}
++
++- (void)cyl_setAppliesCenterYOffsetWithoutTitle:(BOOL)appliesCenterYOffsetWithoutTitle {
++    objc_setAssociatedObject(self, @selector(cyl_appliesCenterYOffsetWithoutTitle), @(appliesCenterYOffsetWithoutTitle),
++                             OBJC_ASSOCIATION_RETAIN_NONATOMIC);
++    [self.superview setNeedsLayout];
++}
++
++/// Centered on the tab item, the height methods ignored (see `cyl_appliesCenterYOffsetWithoutTitle`).
++/// 居中于 TabBarItem，忽略高度相关的代理方法（见 `cyl_appliesCenterYOffsetWithoutTitle`）。
++- (BOOL)cyl_isCenteredWithoutTitle {
++    return [self cyl_hasNoTitleInLiquidGlass] && !self.cyl_appliesCenterYOffsetWithoutTitle;
++}
++
+ - (CGFloat)multiplierOfTabBarHeight:(CGFloat)tabBarHeight plusButtonHeight:(CGFloat)plusButtonHeight {
+     CGFloat multiplierOfTabBarHeight;
+-    if ([[self class] respondsToSelector:@selector(multiplierOfTabBarHeight:)]) {
++    if ([self cyl_isCenteredWithoutTitle]) {
++        multiplierOfTabBarHeight = 0.5;
++    }
++    else if ([[self class] respondsToSelector:@selector(multiplierOfTabBarHeight:)]) {
+         multiplierOfTabBarHeight = [[self class] multiplierOfTabBarHeight:tabBarHeight];
+     }
+     
+@@ -359,6 +984,13 @@ CYL_DEPRECATED_IGNORED_IMPLEMENTATIONS_POP
+     }
+     CYL_DEPRECATED_DECLARATIONS_POP
+     
++    else if (![CYLConstants isLiquidGlassActive]) {
++        // The system tab bar (iOS 25 and earlier, and UI compatibility mode on iOS 26): center the plus button on the tab
++        // items, the way the Flat style places it. The branch below lifts a plus button taller than the items so that
++        // its bottom meets theirs, which put it 16.5 pt higher than in the Flat style with the same plus button.
++        // `cyl_boundsSize` of the system tab bar already excludes the bottom safe area, so 0.5 is the items' center.
++        multiplierOfTabBarHeight = 0.5;
++    }
+     else {
+         CGFloat heightDifference = plusButtonHeight - tabBarHeight;
+         if (heightDifference < 0) {
+@@ -378,6 +1010,9 @@ CYL_DEPRECATED_IGNORED_IMPLEMENTATIONS_POP
+ 
+ - (CGFloat)constantOfPlusButtonCenterYOffsetForTabBarHeight:(CGFloat)tabBarHeight {
+     CGFloat constantOfPlusButtonCenterYOffset = 0.f;
++    if ([self cyl_isCenteredWithoutTitle]) {
++        return constantOfPlusButtonCenterYOffset;
++    }
+     if ([[self class] respondsToSelector:@selector(constantOfPlusButtonCenterYOffsetForTabBarHeight:)]) {
+         constantOfPlusButtonCenterYOffset = [[self class] constantOfPlusButtonCenterYOffsetForTabBarHeight:tabBarHeight];
+     }
+diff --git a/CYLTabBarController/CYLTabBar+CYLTabBarControllerExtention.m b/CYLTabBarController/CYLTabBar+CYLTabBarControllerExtention.m
+index 61e752ae..ad65d745 100644
+--- a/CYLTabBarController/CYLTabBar+CYLTabBarControllerExtention.m
++++ b/CYLTabBarController/CYLTabBar+CYLTabBarControllerExtention.m
+@@ -406,6 +406,12 @@
+     if (!plusButton) {
+         return NO;
+     }
++    // FIX: issue #636, #641 — the tab item shows the plus button's title (`-cyl_showsTitleInTabBarItem`), drawn by the
++    // system in both Liquid Glass layers: there is no plus button label to hide or show, and no swipe to block.
++    // TabBarItem 显示 PlusButton 的标题，由系统在液态玻璃两个图层中绘制：无需隐藏/显示 PlusButton 的 Label，也无需禁止滑动。
++    if ([plusButton cyl_showsTitleInTabBarItem]) {
++        return NO;
++    }
+     if (!plusButton.cyl_tabLabel) {
+         return NO;
+     }
+diff --git a/CYLTabBarController/CYLTabBar.m b/CYLTabBarController/CYLTabBar.m
+index f88ac9bf..57497c5a 100644
+--- a/CYLTabBarController/CYLTabBar.m
++++ b/CYLTabBarController/CYLTabBar.m
+@@ -27,6 +27,8 @@ static void *const CYLTabBarAlpha = (void*)&CYLTabBarAlpha;
+ @interface CYLTabBar () <UIGestureRecognizerDelegate>
+ 
+ @property (nonatomic, strong) NSMutableSet<UIView *> *observedViews;
++/// Whether the last layout found the tab buttons in the iOS 27.1 vertical bar, see `-cyl_refreshTabButtonsAfterVerticalBar`.
++@property (nonatomic, assign) BOOL cyl_wasShowingVerticalBar;
+ /// Receives the `UIScrollEdgeElementContainerInteraction`s added to the tab bar, see `-addInteraction:`.
+ @property (nonatomic, strong, nullable) UIView *cyl_scrollEdgeElementContainerView;
+ /// FIX: issue #488. The token of the block-based Lottie observer: `-removeObserver:self` cannot remove it.
+@@ -34,6 +36,13 @@ static void *const CYLTabBarAlpha = (void*)&CYLTabBarAlpha;
+ 
+ @end
+ 
++/// See `cyl_appliesCenterYOffsetWithoutTitle` in CYLPlusButton.h. 见 CYLPlusButton.h 中的 `cyl_appliesCenterYOffsetWithoutTitle`。
++@interface CYLPlusButton (CYLTabBarLayout)
++- (BOOL)cyl_isCenteredWithoutTitle;
++- (CGPoint)cyl_centerInTabButton:(UIView *)tabButton inView:(UIView *)view aligned:(BOOL *)aligned;
++- (CGPoint)cyl_alignedCenterForCenter:(CGPoint)center;
++@end
++
+ @implementation CYLTabBar
+ @synthesize plusButton = _plusButton;
+ 
+@@ -258,12 +267,20 @@ static void *const CYLTabBarAlpha = (void*)&CYLTabBarAlpha;
+ - (void)layoutSubviews {
+     [super layoutSubviews];
+     [self cyl_layoutTabBarSubviews];
++    BOOL showsVerticalBar = [self cyl_verticalBarTabButtonAtIndex:0] != nil;
++    if (self.cyl_wasShowingVerticalBar && !showsVerticalBar) {
++        [self cyl_refreshTabButtonsAfterVerticalBar];
++    }
++    self.cyl_wasShowingVerticalBar = showsVerticalBar;
+     // FIX: issue #610 — UIKit replaces the tab buttons when an item's image changes and lays out only the tab bar,
+     // so bind the tap action here as well, not only in the controller's -viewDidLayoutSubviews. Done after the layout
+     // above, which sets each new button's visible index (used to recognise the plus child view controller's button).
+     // 修改 item 图片后 UIKit 会重建 Tab 按钮且只重新布局 TabBar，所以这里也要为新按钮添加点击事件。放在上面的布局之后，
+     // 因为布局时才会设置新按钮的 visible index（用于识别加号子控制器对应的按钮）。
+     [self.tabBarController cyl_bindTabControlActions];
++    // The tab titles may have moved: lay the plus button out again so its title follows them
++    // (`+alignsTitleWithTabBarItemTitles`).
++    [[CYLPlusButton plusButtonForOwner:self] cyl_setNeedsTitleAlignment];
+ }
+ 
+ - (void)cyl_layoutTabBarSubviews {
+@@ -604,7 +621,23 @@ UISearchTab 会从 TabBar 分离出来单独显示。
+         UIView *verticalBarSlot = [self cyl_verticalBarTabButtonAtIndex:plusButtonIndex];
+         if (verticalBarSlot) {
+             CGPoint slotCenter = [verticalBarSlot.superview convertPoint:verticalBarSlot.center toView:self];
+-            if (!CGPointEqualToPoint(self.plusButton.center, slotCenter)) {
++            // Issue #636: the slot shows the plus button's title; its image goes above that title, as on the horizontal
++            // bar. Without a title the plus button stays centered on the slot.
++            // 竖向栏中该 Tab 显示 PlusButton 的标题：图片放在标题上方，与横向栏一致；没有标题时仍居中于该 Tab。
++            CYLPlusButton *plusButton = [CYLPlusButton plusButtonForOwner:self];
++            BOOL needsTitleLayout = NO;
++            if ([plusButton cyl_showsTitleInTabBarItem]) {
++                BOOL aligned = NO;
++                slotCenter = [plusButton cyl_centerInTabButton:verticalBarSlot inView:self aligned:&aligned];
++                // The slot's title may be laid out after this pass (the title has just moved): try again a few times.
++                // 该 Tab 的标题可能在本次布局之后才排好（标题刚移过去）：再尝试几次。
++                static char CYLVerticalBarTitleRetriesKey;
++                NSInteger retries = [objc_getAssociatedObject(self, &CYLVerticalBarTitleRetriesKey) integerValue];
++                needsTitleLayout = !aligned && retries < 5;
++                objc_setAssociatedObject(self, &CYLVerticalBarTitleRetriesKey, @(aligned ? 0 : retries + 1),
++                                         OBJC_ASSOCIATION_RETAIN_NONATOMIC);
++            }
++            if (!CGPointEqualToPoint(self.plusButton.center, slotCenter) || needsTitleLayout) {
+                 [CATransaction begin];
+                 [CATransaction setDisableActions:YES];
+                 self.plusButton.center = slotCenter;
+@@ -643,11 +676,21 @@ UISearchTab 会从 TabBar 分离出来单独显示。
+         tabBarHeight * multiplierOfTabBarHeight
+         + constantOfPlusButtonCenterYOffset;
+         
++        // A plus button without a title replaces the whole tab item: centered on the platter (the tab items' center),
++        // not on the tab bar (`cyl_appliesCenterYOffsetWithoutTitle` in CYLPlusButton.h).
++        // 没有标题的 PlusButton 替换整个 TabBarItem：居中于 platter（即 Tab 的中心），而不是 TabBar 的中心。
++        if ([[CYLPlusButton plusButtonForOwner:self] cyl_isCenteredWithoutTitle]) {
++            systemDefaultY = platterCenter.y;
++        }
++        
+         // 计算最终中心
+         CGPoint finalCenter = CGPointMake(
+                                           platterCenter.x ,
+                                           systemDefaultY
+                                           );
++        // Issue #636: with the title in the tab item, the image above its title, on the title's vertical center line.
++        // 标题由 TabBarItem 显示时：图片位于标题上方，与标题竖向中心线对齐。
++        finalCenter = [[CYLPlusButton plusButtonForOwner:self] cyl_alignedCenterForCenter:finalCenter];
+         
+         // ===============================
+         // 禁止隐式动画
+@@ -664,6 +707,41 @@ UISearchTab 会从 TabBar 分离出来单独显示。
+     return plusButtonIndex;
+ }
+ 
++/*!
++ * FIX: issue #653 (follow-up)
++ * [EN] The iOS 27.1 vertical bar (folded iPhone Duo in landscape, `allowsVerticalBar = YES`) shows the tabs without
++ *      titles. Back in the horizontal bar (e.g. rotated to portrait), the tabs kept that layout, without titles, until
++ *      a tab was tapped. So when the tab buttons come back, every tab item is updated once, as a tap does: its title is
++ *      set again and the tab buttons are laid out again. Runs on the next run loop and once more after the rotation.
++ * [CN] iOS 27.1 竖向栏（iPhone Duo 折叠横屏，`allowsVerticalBar = YES`）中 Tab 不显示标题。回到横向栏（如转回竖屏）后，Tab 仍保持
++ *      没有标题的布局，直到点击某个 Tab 才恢复。因此 Tab 按钮回到横向栏时，像点击一样把每个 TabBarItem 更新一次：重新设置标题，
++ *      并重新布局 Tab 按钮。在下一个 run loop 执行，旋转动画结束后再执行一次。
++ */
++- (void)cyl_refreshTabButtonsAfterVerticalBar {
++    __weak typeof(self) weakSelf = self;
++    void (^refresh)(void) = ^{
++        __strong typeof(weakSelf) self = weakSelf;
++        if (!self || [self cyl_verticalBarTabButtonAtIndex:0]) {
++            return;
++        }
++        for (UITabBarItem *item in self.items) {
++            NSString *title = item.title;
++            item.title = nil;
++            item.title = title;
++        }
++        NSMutableArray<UIView *> *views = [NSMutableArray arrayWithObject:self];
++        while (views.count > 0) {
++            UIView *view = views.lastObject;
++            [views removeLastObject];
++            [view setNeedsLayout];
++            [views addObjectsFromArray:view.subviews];
++        }
++        [self layoutIfNeeded];
++    };
++    dispatch_async(dispatch_get_main_queue(), refresh);
++    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(0.5 * NSEC_PER_SEC)), dispatch_get_main_queue(), refresh);
++}
++
+ /*!
+  * FIX: issue #653
+  * [EN] The tab button at `index` when the system shows the tab buttons in the iOS 27.1 vertical bar, i.e. when the
+@@ -1063,14 +1141,6 @@ UISearchTab 会从 TabBar 分离出来单独显示。
+     }
+     SEL actin = @selector(tabChangedToControl:);
+     CYLTabBarController *tabBarController = [self tabBarController];
+-    if ([self cyl_shouldUpdateHiddenStatueForPlusButtonLabel] && [hitView isKindOfClass:[CYLPlusButton class]] && [tabBarController.selectedViewController isEqual:[CYLPlusButton plusChildViewControllerForOwner:self]]) {
+-        //如果在选中CYLPlusChildViewController的状态下，  重复点击，或者滑动手势，又选中CYLPlusChildViewController。 相当于重复点击CYLPlusChildViewController， 则不显示未选中状态的Label， 仅仅在切换到其他tab的情况下， 显示未选中状态的Label。 否则会出现Label重叠的情况。
+-        //TODO:   选中center按钮 长按玻璃遮罩 向左或者向右 稍微移动一点距离 回到原位center 按钮标题 会变模糊. 由于无法解决， 故暂时禁止在选中PlusVC时的 用户滑动手势。等未来找到合适方案再处理.
+-//        [[CYLPlusButton plusButtonForOwner:self] setTabLabelHidden:NO];
+-        if (![CYLPlusButton plusButtonForOwner:self].cyl_keepShowingPlusButtonLabel) {
+-            return NO;
+-        }
+-    }
+     if (([hitView cyl_isTabButton] || [hitView isKindOfClass:[CYLPlusButton class]] ) && [tabBarController respondsToSelector:actin]) {
+         CYL_SUPPRESS_ARC_PERFORM_SELECTOR_LEAKS
+         (
+diff --git a/CYLTabBarController/CYLTabBarController.m b/CYLTabBarController/CYLTabBarController.m
+index 2f829800..73b49cc9 100644
+--- a/CYLTabBarController/CYLTabBarController.m
++++ b/CYLTabBarController/CYLTabBarController.m
+@@ -661,7 +661,11 @@ typedef BOOL (^CYLTabBarControllerMatcher)(CYLTabBarController *tabBarController
+             // 必须是 NSTimeInterval：用 NSUInteger 会把 0.5 截断为 0，导致这里从未延迟。
+             NSTimeInterval delaySecondsForSelectedContentView = 0.5;
+             if ([self hasPlusChildViewController]) {
+-                [plusSelectedControl cyl_coverTabImageViewOrTabButton:YES
++                // FIX: issue #636 — when the tab item shows the plus button's title (`-cyl_showsTitleInTabBarItem`), the
++                // stand-in replaces only the tab icon, and the tab item keeps its title; otherwise the whole tab button.
++                // TabBarItem 显示 PlusButton 的标题时，替身只替换 Tab 图标，保留 TabBarItem 的标题；否则替换整个 Tab 按钮。
++                BOOL coversTabButton = ![contextPlusButton cyl_showsTitleInTabBarItem];
++                [plusSelectedControl cyl_coverTabImageViewOrTabButton:coversTabButton
+                                                               newView:selectedCover
+                                                                offset:UIOffsetZero
+                                                                  show:YES
+@@ -688,6 +692,12 @@ typedef BOOL (^CYLTabBarControllerMatcher)(CYLTabBarController *tabBarController
+                     
+                         selectedCover.center = convertedCenter;
+                     }
++                    // FIX: issue #636 — the cover also hides the other subviews of the tab button, so show the title again.
++                    // 替换时也会隐藏 Tab 按钮的其他子视图，这里恢复显示标题。
++                    if (!coversTabButton) {
++                        [tabBarButton.cyl_tabLabel cyl_setHidden:NO];
++                        tabBarButton.cyl_tabLabel.alpha = 1;
++                    }
+                 }];
+             } else {
+                 //由于有几率无法获取到cyl_tabImageView， 只有延迟获取，才能避免获取为空nil。
+diff --git a/CYLTabBarController/CYLUtils/CYLLocalizedString.h b/CYLTabBarController/CYLUtils/CYLLocalizedString.h
+index b92ee7db..9210702d 100644
+--- a/CYLTabBarController/CYLUtils/CYLLocalizedString.h
++++ b/CYLTabBarController/CYLUtils/CYLLocalizedString.h
+@@ -17,7 +17,13 @@
+ #import <UIKit/UIKit.h>
+ 
+ /// Marks a function that returns translated text, for the static analyzer's localizability checker.
++<<<<<<< HEAD
+ #define CYL_RETURNS_LOCALIZED_STRING __attribute__((annotate("returns_localized_nsstring")))
++=======
++#ifndef CYL_RETURNS_LOCALIZED_STRING
++#define CYL_RETURNS_LOCALIZED_STRING __attribute__((annotate("returns_localized_nsstring")))
++#endif
++>>>>>>> 8c57eeef28cbf83172d4083563a055702fd35361
+ 
+ NS_ASSUME_NONNULL_BEGIN
+ 
+diff --git a/CYLTabBarController/UITableViewCell+CYLBadgeExtention.h b/CYLTabBarController/UITableViewCell+CYLBadgeExtention.h
+index f6faa6be..95225a34 100644
+--- a/CYLTabBarController/UITableViewCell+CYLBadgeExtention.h
++++ b/CYLTabBarController/UITableViewCell+CYLBadgeExtention.h
+@@ -6,7 +6,17 @@
+ //
+ 
+ #import <UIKit/UIKit.h>
++<<<<<<< HEAD
+ #import "CYLBadgeProtocol.h"
++=======
++// CYLBadgeAnimationType. The badge headers are in CYLBadgeView/ (#535): this path works in the source tree (SPM clients,
++// Xcode) and flattened (CocoaPods). 角标头文件位于 CYLBadgeView/（#535），该写法在源码目录与 CocoaPods 展平后都能找到。
++#if __has_include("CYLBadgeView/CYLBadgeProtocol.h")
++#import "CYLBadgeView/CYLBadgeProtocol.h"
++#else
++#import "CYLBadgeProtocol.h"
++#endif
++>>>>>>> 8c57eeef28cbf83172d4083563a055702fd35361
+ 
+ NS_ASSUME_NONNULL_BEGIN
+ 
+diff --git a/Example-Swift-02/CYLTabBarController-Swift/Assets.xcassets/TabBarIcon/fishpond_highlight.imageset/Contents.json b/Example-Swift-02/CYLTabBarController-Swift/Assets.xcassets/TabBarIcon/fishpond_highlight.imageset/Contents.json
+new file mode 100644
+index 00000000..cd092097
+--- /dev/null
++++ b/Example-Swift-02/CYLTabBarController-Swift/Assets.xcassets/TabBarIcon/fishpond_highlight.imageset/Contents.json
+@@ -0,0 +1,23 @@
++{
++  "images" : [
++    {
++      "idiom" : "universal",
++      "filename" : "fishpond_highlight.png",
++      "scale" : "1x"
++    },
++    {
++      "idiom" : "universal",
++      "filename" : "fishpond_highlight@2x.png",
++      "scale" : "2x"
++    },
++    {
++      "idiom" : "universal",
++      "filename" : "fishpond_highlight@3x.png",
++      "scale" : "3x"
++    }
++  ],
++  "info" : {
++    "version" : 1,
++    "author" : "xcode"
++  }
++}
+\ No newline at end of file
+diff --git a/Example-Swift-02/CYLTabBarController-Swift/Assets.xcassets/TabBarIcon/fishpond_highlight.imageset/fishpond_highlight.png b/Example-Swift-02/CYLTabBarController-Swift/Assets.xcassets/TabBarIcon/fishpond_highlight.imageset/fishpond_highlight.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..2df55bea4ed407f558acb84edc920740afec1169
+GIT binary patch
+literal 577
+zcmeAS@N?(olHy`uVBq!ia0vp^Vj#@H3?x5i&EW)6Ea{HEjtmSN`?>!lvI6;x#X;^)
+z4C~IxyaaOA1^9%x`eYU=D=R50DJm%`*;%QDcxx&tDJUr^YN#n`YJ%9Rs>((NDvFAV
+zDqsMVf&-uyWo1Qmb!B5?V`XJ!1qB5l2?R!Zs{il0{J-Jy|F+Bj2QENm|L?f`zwT0<
+zqrZKDg|C~&lqTciG`%mEoQ|)wesaViJyz%4NypA|!)rV3=5?F?y6$}UpnY?J;h#Is
+zalzUbHrcM3VZLmt+4FM_5sg=(fi9OV3GxeONdI!^&%bMb|MI-B{M#TSdTM6Jge|*E
+zSXK1n+^<S+=;#4@m&4P=F{I*F>bdLFnj8dJE+~F$NV#~G*J1L+1*@h1|36+<_3Xsq
+zsQf#@!6wOPZn`Q~cO)0&we$ZvHJfew|H^jz{mbf78mArU6uVQoc=ob=mdhIMJnlG_
+zR(j|C!Po0t1AD~z|6FBU?)YH#iR!)o+z;<kSUTlr)A=st&&>f@GoMd;Jz?L2?XRXi
+z|2FCQPw}iH(RKReH@ME735m-SeN}5&lD;tVz0mDi#i?bUn^{%-m#Ak;O-<XHvs~@&
+zYsEURGg{g~>G4N(6t;P#zY}h+(oeH~(ECVQM&f9@+nRICk)d-d&ZNxa(TfT5%xz!U
+z!uDnHnseqGn3b;jGu*0LsoOAPS9a6hhfUHy*}wi|cQsO)nzx)0lqMKFUHx3vIVCg!
+E0FoZ<i~s-t
+
+literal 0
+HcmV?d00001
+
+diff --git a/Example-Swift-02/CYLTabBarController-Swift/Assets.xcassets/TabBarIcon/fishpond_highlight.imageset/fishpond_highlight@2x.png b/Example-Swift-02/CYLTabBarController-Swift/Assets.xcassets/TabBarIcon/fishpond_highlight.imageset/fishpond_highlight@2x.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..06dd75e02e4a79481545e0ab37cc9b1fbfe53a1c
+GIT binary patch
+literal 983
+zcmV;|11S87P)<h;3K|Lk000e1NJLTq001li001lq0{{R3DO##C00004XF*Lt006O%
+z3;baP00001b5ch_0Itp)=>Px#y--Y4MNDaNA|fFuC@3N#A}T5>A|fIpA|fXzCnY5z
+zA|fIpA|fFnAt50lAt50mA|fUxCL<#wBO@asA|fFnAtE9oA|fIoAt5CtB{?`HEiEJ>
+zA|n6WME~7H|K3FZ+C=}@ME~4G|KCLa*F^u|M2UDYWLPVyk~VZ^E-x%3K|3Z>ODRf2
+zDBr(7GcYCc%|YtPK>5}~<-|bLwmp=BGbtz|x}Z3ni!}e^M9r@}#;ZH}(?i+8KJU^&
+zCM6^L-9vXkZ2ABI02*{sPE!E68T<xV_6;}i!rSJb$u3A{d~vIe(<0);o!05!0007#
+zNkl<Zc-oEC>3X6t6b4{LT+zDL&Ln^v2qMMZs@1vw%j$O$VsLrJe)^~J?ID~KF(*^8
+z>c!kIQ>ijmDE{7R{n~!cwSH;8&!j(I+AZ0yuMKw6dSy$}?qT!knrT!jALbLB2lAw?
+zmGO7E*r+p+YQAmU;qn{Sr^+^a1(r>%@<dB(G$h^5qG-02%lYP`CfgG2j`rUpinE&f
+z^bdvhqqdALmG!?Tlaa)ZV=saW)*9xG{(~hdJ3CCY1-9)tQeD#eFQY_fP+&MohxTw8
+z;Dh%YZPu_9{F@MVR9S(CLk}OdZ?J{!jzB36FiCpxA?K)F%67biF`ktbAxw3Fmvh{t
+zw&fBAld-m<T;zZT>UMV-n`0B2BC8<UaMG^p`q|Qb6c&`U#6w)0ZD2{S(OK1OgRyX_
+zdS*+z61{Xq27{SCzD2ZR0x8O>{)WH-=b(6dy4UZxplX=|O5wYZMT@lXV5i5}V{8Wt
+z392w(f^tX-Hr>}>fTQXz0!f&wvdDt5dWv!C*4OQdKys1_pD;vSd3UwvY2dA8UEqPt
+zN>^^6%|gPiW(@IUVU;mv_@+;WXQ$X_B1iWIqZ_>xw=iwn5q8030#I$oICz~Dn>a_Y
+zEF7oUcQbT+!i1VR-RO-xj~JYYrzBb0g+)%yJ51z>+z1;kbYWyJr>&2j2TSp`jLp_s
+zB2yeX14`fG<(N(_IS8tC{HbnF&n1kxEA$o0!pR&HF|*jH<KipbT#XYSqrQ9OHR;iN
+zgmo2_iD{w_KM5`9i<jKm(=>$bK6$Ly8H(={wF9D5wuHKmF=`CC`1@m=oZ<sLL=mf*
+zd!C}j?o#cV&naTIYlRH$cgnf{#%MS4R<&f+dfoe9x*xDEkw?G3=vM#$002ovPDHLk
+FV1juL!xjJl
+
+literal 0
+HcmV?d00001
+
+diff --git a/Example-Swift-02/CYLTabBarController-Swift/Assets.xcassets/TabBarIcon/fishpond_highlight.imageset/fishpond_highlight@3x.png b/Example-Swift-02/CYLTabBarController-Swift/Assets.xcassets/TabBarIcon/fishpond_highlight.imageset/fishpond_highlight@3x.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..dadd5a01fe59726ef3053aea36c8121cd4b18444
+GIT binary patch
+literal 1377
+zcmV-n1)lneP)<h;3K|Lk000e1NJLTq002S&002S=0{{R3)Qa%h00004XF*Lt006O%
+z3;baP00001b5ch_0Itp)=>Px#rBF;%MNDaNA|fIpA|gLOKO`g~BqSsuAt59rA|W9m
+zARr(jA|fFnAtE9oBO@arAt53nA|W9mAt50@KR+TOA~`oCA|fLH*+l={ME~AI|JX$T
+z+(iG{ME}=B|KCLa+eH81L`g#^H!~zsN-6*2M6H)M`qx8uX)oQsJ}4(6XIm_8VJ+^{
+zLG8;y(Xu^?crrjcCSg`9_0>XxaWJ`{IiQO*l!7zHt2@Rl2b2H+02OpnPE!E7l?Y=I
+zHH7wbOXI90pwQdv1jCc}I<zwY00cQnL_t(|+NGC=QsPh)hC>NNy0ABtfC8q0p_li6
+zw7sW!le-3Ymp?epIG&IHRM9c2x4ml3c}6cvt5SQ8K#XSy!gz)tj3)@o`2QJAB7A<F
+z6{z~}gkM7V_&^`tGlb8j(rW*A7D7<<rwK0(YuKn)EB!%x&>!_)TJ8^s^~ol<^@^to
+z>NmSTFbafj594i(S`QgHf?G8JOO?h0#uveD8bG>QZ{m2fUa2p2x}^*ubO(yHz9o|d
+zYBI^fO{z#<>j9%bbetAjIE2~z`(mNLCiG0A%aI|?2aL{;_ic5J-gUHQu#3r9zsC19
+z|DIbqqN+{bZYPKb1iU{80Qxn)tjKREgDu?ILEZxbX5(>2Mk>xXstaM6Xabm^XikDO
+zo6Vw_*SVZ=JP`rkA6{%ihmU8#c)OKuQVk2SiI@N~RRAFX7<3XEC0$uYoCCf8!XPAG
+zD_ZjiSn7H(jaUcCfkgmHLO+_49cU0Ob>OFaOyND(Om=`-U_9!sv|ekL32f&H!cmxo
+zU57U!1i{-;Y}l0uxsnr(2Lgr%;dUDa6c103{COd3uV7-4Ga<bM1xIWaGXN1_S6Y7z
+z#Vy}UnFh!rRH#r)_<@f$dU-?-+L0k*Vk#*`*b-t(2$X+-g60texDRXs5rr~t2oXa#
+z#%rD7C%N%*v7=020e~h#61nIyKo<DittoFQt-FjQ_W~@C0<^L9b1tUSw76_|X+8nL
+z05L%`O-+S5!26S?Fy*7-RHPH0YFTYDA>$w-f)6zw7(|t(0>jN-i3dUegAG6))3db1
+zEXWdE5QD>!kT>CTB2#$wu<<rR=7BfUCQv*$022mbChH*avYDswc1<`3A{c}uV$~u)
+zP<pe@DK18WfH%m2g@E}S%GtJ?3U!oTMn}2l3A*s5lmyTZHq{!f-Iocis}ikE7L)`t
+zR>eK*;-coJAzCp2&=4z)@G*QopYH6V^9n6t3jo<Eqdl5ngm{?man0<@nV2hkQARO@
+z3t<if&;fcnv`@}e@~~Y9f()SW<aC^zTn{n{%s?KjT1X1QI9rF0hf9S>K!)ka(I+85
+z(nwMmtYHDspg#gYz}@s?CLEH0JosQhwEga*N(K80dr69J(ARX6A%IN?154$(76NUg
+zi8di?b-G-`jB-F36Q?DauvNuWvcg`;aqx=>yn}<9W6N#hI7i6fi3W&Fq|shUJ8U&P
+zJhD;1lFi~Qz93irfLZ=IXPsH`W*p2!sNTcR<EtH~!ObjK$mj@+tU_3;qS9*=um$O*
+z=uT5RaGf#@n><e!vlRef#*XjM2neOBdwggvkzIz}R*|Yh=b;+dTO7<V0|a`AF0mXT
+z@8^HKT--QL=op{(`*^cVm1xv({zBc3DpSAZ{G}R|Zvg{4hsREueJj3QZ8-lbx7F<Q
+j+n(}X2bF5Q>y+p>x0eoN1e?4F00000NkvXXu0mjf3O7-(
+
+literal 0
+HcmV?d00001
+
+diff --git a/Example-Swift-02/CYLTabBarController-Swift/Assets.xcassets/TabBarIcon/fishpond_normal.imageset/Contents.json b/Example-Swift-02/CYLTabBarController-Swift/Assets.xcassets/TabBarIcon/fishpond_normal.imageset/Contents.json
+new file mode 100644
+index 00000000..a1d5c288
+--- /dev/null
++++ b/Example-Swift-02/CYLTabBarController-Swift/Assets.xcassets/TabBarIcon/fishpond_normal.imageset/Contents.json
+@@ -0,0 +1,23 @@
++{
++  "images" : [
++    {
++      "idiom" : "universal",
++      "filename" : "fishpond_normal.png",
++      "scale" : "1x"
++    },
++    {
++      "idiom" : "universal",
++      "filename" : "fishpond_normal@2x.png",
++      "scale" : "2x"
++    },
++    {
++      "idiom" : "universal",
++      "filename" : "fishpond_normal@3x.png",
++      "scale" : "3x"
++    }
++  ],
++  "info" : {
++    "version" : 1,
++    "author" : "xcode"
++  }
++}
+\ No newline at end of file
+diff --git a/Example-Swift-02/CYLTabBarController-Swift/Assets.xcassets/TabBarIcon/fishpond_normal.imageset/fishpond_normal.png b/Example-Swift-02/CYLTabBarController-Swift/Assets.xcassets/TabBarIcon/fishpond_normal.imageset/fishpond_normal.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..073a3ab52d61a0780d5624ae72f0bc39124d6a1c
+GIT binary patch
+literal 448
+zcmeAS@N?(olHy`uVBq!ia0vp^Vj#@H3?x5i&EW)6Ea{HEjtmSN`?>!lvI6;x#X;^)
+z4C~IxyaaM`0(?STeKHGGR8*9el@%2gH8nMrzyQdGFpx=gb#<V)v9U3bR8>_4N&y)_
+zjX(gDf^d;FLZpBsP)b2T0Z8u7v@ZwRt6UP~7tA1P@qwrF>hJFd=T6&{sqln#qV%ad
+zjn3*Xs*dei8lO@a9;DCFX5<1?e%RB+F{I*F>cnuN76l%M#Zwr*-7C93>G%D@<4s-r
+z`VZK6Br-7AiOB7FAT_n7^4?>cz;9QWT`NzDov1(5p|R~&`lghBLP9HD1T+7CF>yPw
+zi;dxt;lfv6JQTODJ#$li5rZB}ZQ^2$;2jHZ>u%k4e4EDKYpThb7AFd3?_n38yk_Gc
+zn=Jum#}zZKOPp%IcGRxyaRmSB+`zoT#@}1Jmd#%Kv7&g@)tX4Pookn!Jn~!5d1kY!
+sXcw0<ldnX<j)~<~2e-ZNd;gR9sts3irReraK<_Yky85}Sb4q9e0F$blxBvhE
+
+literal 0
+HcmV?d00001
+
+diff --git a/Example-Swift-02/CYLTabBarController-Swift/Assets.xcassets/TabBarIcon/fishpond_normal.imageset/fishpond_normal@2x.png b/Example-Swift-02/CYLTabBarController-Swift/Assets.xcassets/TabBarIcon/fishpond_normal.imageset/fishpond_normal@2x.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..f303f28d5d67fc9dd0dd4ebff235abc312af70e9
+GIT binary patch
+literal 670
+zcmeAS@N?(olHy`uVBq!ia0vp^Iv~u!3?wz9Rv7~+mUKs7M+SzC{oH>NS%G}U;vjb?
+zhIQv;UIIDE0X`wFKADAzii%1~N@{9qKr%Qu7)Sy|bai!AR8$~rWo2cE8VDD{29gj3
+zKtYH&oB>x15fSa*xD{xfLP?NcFhkl`y${S0e>nIKzm~aEt-8nb<P_0@#TT8nta;>P
+zbFFP*&+}^x42)|%T^vIyZuL&NIjvbiz~vxs%*7qqi~jr%_Y<7Utd;bt^T5`O)z*`I
+zuTFA%;vU*KMd#Ptt6z*~>&>c5`MZo=cixTu<q=L?Ax3{rY)d#@aGQJcE9D)mdW>tO
+zXRr8d@ha$NsKKQ-EXVcVT&@rE@tNht#=UoA<lcojb*ekJ=T6_(%4W@S-*uyWdP&MF
+z&#I-L*Mzz+&fF3o+Abb-^PGIqqyYEF6ZN)lk}eW_KjnL&_Q5c5q1j=g*BQ@!O%*?Q
+z+gMot!m+kH9p86cT_L$J=(vZ1!(1V$8|_cxCTH&5(W5AT^55*#3TD5UQ(u3$NiaSN
+z>0R@6Q^DbUmDR8N?`-I2`68cCaG3Yk27N=FsnX9ps^a^C_T4r3H0vvOka>*f&r6dx
+z?n-R2ewk2Ze&=O@<ui{RHw-3RGG|*_@xn82nurPCV>$iOAEEaTe|gbbeWO6SsA|=w
+zBZm*2JH~Bwi2v;TtL4W|9Xh_+uekL`khf~m#A!2Yn$xmtPBpS!lFByqp0S<n++vyN
+zxD?r2E>3H5*aeF}E}X2s@Q!-f!Iw+6JpI0R5vTEmeI1>_yl+pbe)yD<b^hRgM%mj2
+V9zR~sRt82ggQu&X%Q~loCIFm$6iWaA
+
+literal 0
+HcmV?d00001
+
+diff --git a/Example-Swift-02/CYLTabBarController-Swift/Assets.xcassets/TabBarIcon/fishpond_normal.imageset/fishpond_normal@3x.png b/Example-Swift-02/CYLTabBarController-Swift/Assets.xcassets/TabBarIcon/fishpond_normal.imageset/fishpond_normal@3x.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..5c0428b298c2dd3d054a8db87bba85573beae189
+GIT binary patch
+literal 845
+zcmeAS@N?(olHy`uVBq!ia0vp^P9V&|3?#2~eYgdrSkfJR9T^xl_H+M9WCijWi-X*q
+z7}lMWc?sl11^9%x`eYWWsHiA`fsKs~kgW&?K!Mq_XG6r5m6g@h)PTZ322cd903r(!
+zfr|rWA>skNyRHIlku3@G3uZ7XZDkj|{PPLp*>_63>k_AV^wb}oyZhGCoRF<H3hiq?
+zF)%P?c)B=-RNPuRJ^S_=0g*OMC-zGvd4K-z-+4cy|KgGr&x2!1quEajZ4lbBLa<_y
+z%iopm=Q-Lw_9RGr=bZMjVM6J&!pRMhYvo^69LiQ^IIu<5)nwsM0fuwe+@-udzO$&x
+z2@7rD+`D|&d3LYO+q_ds8&9mZT_|K5*!L;C@?ZhSQ;#c+QI)5DC_R{^(O*?@=!d|n
+zD@+_`r>}dQn;8FaX?r5)(+`H$jXXJrnkN6h@v~*3A;Xhx3ZfD_oHpH8(0`U*FeRtq
+z<%WQieS5=yN?w`q>r*b1*=60v=Z3l}A6A>R>A3IX*s7_0aOQ;-VWtPpN37a#O3b}t
+z6(>i`s>_Vcaus3@3@ffGrrH-OvB@f}*?xb^{AX$&iIc2~Gtyh`iHUMtNqTiKP`EtK
+zanrgJb2voLg(QT{v9);piSc36Yxc)-US0x<yV$<meq-vLTl2o5tmk^6RBOfiZO3w&
+zgq7Xy+_PNE!Lw+}?tRO%O&sUAZ7;tTxb{k2@DA2VcQc+JaeZRG%dqgTRGxKG`}spN
+zZM;_9je4)a6rH_$^W#fmSs^RctW(OipUKGy3E9a1J4yW58imN~Kfn99etD{JiT`Dq
+z<+~rcC*MbMKc01<V#*;`|6?gzR@9{(mQI=~yFNTSynvzc<ul6#@g`UQO0~xQS-SqD
+zX5GmdQ_6)m-i$H-xKsRC+q*AZE)OGBsyFj}TAQ#gDJAJ1Tgtm*%=<P4@qSih(bGB*
+z?l>h(@1h*Pduqwoc)pcJN-;N%PFQ3AS$K!gyEo@q-tJb*&6;;}r5M{(#c;dSgL|dF
+zwKq6!m=XMPs&@F6y5@+7mQO8pITjwi#PR;%FaE<{Qm#5KSlk3moD80>elF{r5}E*3
+C@n~%T
+
+literal 0
+HcmV?d00001
+
+diff --git a/Example-Swift-02/CYLTabBarController-Swift/Assets.xcassets/TabBarIcon/post_highlight.imageset/Contents.json b/Example-Swift-02/CYLTabBarController-Swift/Assets.xcassets/TabBarIcon/post_highlight.imageset/Contents.json
+new file mode 100644
+index 00000000..1ac0b02d
+--- /dev/null
++++ b/Example-Swift-02/CYLTabBarController-Swift/Assets.xcassets/TabBarIcon/post_highlight.imageset/Contents.json
+@@ -0,0 +1,25 @@
++{
++  "images": [
++    {
++      "idiom": "universal",
++      "scale": "1x"
++    },
++    {
++      "idiom": "universal",
++      "filename": "post_highlight@2x.png",
++      "scale": "2x"
++    },
++    {
++      "idiom": "universal",
++      "filename": "post_highlight@3x.png",
++      "scale": "3x"
++    }
++  ],
++  "info": {
++    "version": 1,
++    "author": "xcode"
++  },
++  "properties": {
++    "template-rendering-intent": "original"
++  }
++}
+diff --git a/Example-Swift-02/CYLTabBarController-Swift/Assets.xcassets/TabBarIcon/post_highlight.imageset/post_highlight@2x.png b/Example-Swift-02/CYLTabBarController-Swift/Assets.xcassets/TabBarIcon/post_highlight.imageset/post_highlight@2x.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..31dbd42660c3bc469b0b3f75aaff5c84b83d8020
+GIT binary patch
+literal 1036
+zcmeAS@N?(olHy`uVBq!ia0vp^1t8493?x6=u~Y&nmUKs7M+SzC{oH>NS%G}U;vjb?
+zhIQv;UIIC30X`wFKADC8Nd>oDfI5tgjsM^A`TuFx|G!`Ue>w60LF)g1fBrwp`~Us=
+z|5ua#KWqMfKW0jk_5WYb|G$}kTQMacXro|BkY6wZ^X7-`7gT+I9eX>YfX69I{H3Ss
+z6$S=obx#+^kcwMJqi>e2HsDDyEn~{$Wjk~0+5h@a_r&#CoOmK$?fEvxZ;hnpv^6a4
+z0+V$1yX*AkPr3JKitBe9<wS;NCGVi9yoP0-VL#H8ITt_W)9~)F-}c@{S9Zd)`*APi
+z1a)N{7avdE)ibsIz^3ey%u0!um0pKV1t&a-ky4SqW$OHQPL*Z%{~4+Fwyzi7ykMm1
+z=VBZ;aqHqI(i4(*EA{ptGxdqP`D)(#1?%H2Cx7UwdaLq-y<?^A`jj$l-IA?O{3eu!
+zNA0j||C;S-UYvf$`;@-<zSf%NC+!ODtrPUhc1ADHcB_+^oIAhz$3*>2dzF50a@@AP
+zsP6W=M%lh|<K}ZO*4)oO@4xu}){>Gh&lP^Kb{ssp`sTKp@Yb5y{YRcu>;7=<xD~?i
+z>DYoZ9}4*mdUWoX_H-`azC!Ic)2+Il&*s=lc1JvKelSm=r0mGi-wkE9-`n<8ONTgJ
+zo$vNeaPhv<JyugQ4;QSza4hk3&xO9smUyR&Ilt9nSwvJ;yiD`rxns>%d}M3W+%Ntb
+zySH}r&z<ya<B^$u>Ot&t6gkpMk9d5q|MG*ee%1WL?n_qHpSe1dUn3%P>h7*r|DWqy
+zUM!Mux~FH{yn^4rQP8ieQRh^d@&XRm%^DAVqS?A8TrblSJGIzWCUJdDR7C39hXpM$
+zM@=@X<S24R>n`%_5}Z_E(kZCLsj9LtM5&GOq7ajilwjw#GYsAq8P}g^aVv8Asy*AK
+zSaV3ou5`D=N+&MQj8mCQxTE<!GqQLuXKEyJF7<P{8gynu%jPU2rmHPocYn7Cf6J3~
+zGF{GCs<0;J<ID+cBHvrCw1|W_3kQ{4Ua*|C>e1rqW?vrl{`=bUkF}@nsKb7j#CYM0
+z`iEYG*M3Q3+Z%g0-{WI+-k*g{wq}hpFVEO`vdVyk$ynl$eC<R2?;nm&|G|7KHLb)$
+z`2|Du2{|cI#rc9C<h?%3Z~7p=`@{UtALMmD&QJL$KlkJOs~^SLKZGlPm~PMWXWjOI
+zt@j?49s6{K>HLd*2R2{Z_}U?S%7^J2K3qTZLHy;1aMq906+d3L{U{#A>$GNS?BR+u
+vO-q;9-N)i|{{O!EbN~NBhF|C9|1m!LJ3sHDaPBN%eq!)+^>bP0l+XkKm$(Zm
+
+literal 0
+HcmV?d00001
+
+diff --git a/Example-Swift-02/CYLTabBarController-Swift/Assets.xcassets/TabBarIcon/post_highlight.imageset/post_highlight@3x.png b/Example-Swift-02/CYLTabBarController-Swift/Assets.xcassets/TabBarIcon/post_highlight.imageset/post_highlight@3x.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..0cc4153e8e3119ce85e8dd48f4b4f8b94e7547b8
+GIT binary patch
+literal 2425
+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
+GrThnK2iV5|
+
+literal 0
+HcmV?d00001
+
+diff --git a/Example-Swift-02/CYLTabBarController-Swift/Classes/Main/CYLPlusButtonSubclass.swift b/Example-Swift-02/CYLTabBarController-Swift/Classes/Main/CYLPlusButtonSubclass.swift
+index 552314f7..92fe21f1 100755
+--- a/Example-Swift-02/CYLTabBarController-Swift/Classes/Main/CYLPlusButtonSubclass.swift
++++ b/Example-Swift-02/CYLTabBarController-Swift/Classes/Main/CYLPlusButtonSubclass.swift
+@@ -17,6 +17,11 @@ class CYLPlusButtonSubclass: CYLPlusButton,CYLPlusButtonSubclassing {
+                                                     selectedTitle: "选中", selectedTitleColor: UIColor(red: 1, green: 102.0 / 255.0, blue: 0, alpha: 1))
+     }
+     
++    // The plus button's title stays on the same center line as the tab item titles, in every tab bar style.
++    static func alignsTitleWithTabBarItemTitles() -> Bool {
++        return true
++    }
++
+     static func indexOfPlusButtonInTabBar() -> UInt {
+         return 2
+     }
+diff --git a/Example-Swift-03/HealthyHome/Public/Root/CYLPlusButtonSubclass.swift b/Example-Swift-03/HealthyHome/Public/Root/CYLPlusButtonSubclass.swift
+index a702a488..2251b3ab 100755
+--- a/Example-Swift-03/HealthyHome/Public/Root/CYLPlusButtonSubclass.swift
++++ b/Example-Swift-03/HealthyHome/Public/Root/CYLPlusButtonSubclass.swift
+@@ -56,6 +56,11 @@ class CYLPlusButtonSubclass: CYLPlusButton, CYLPlusButtonSubclassing {
+     }
+     
+     /// MARK: 插入位置
++    // The plus button's title stays on the same center line as the tab item titles, in every tab bar style.
++    static func alignsTitleWithTabBarItemTitles() -> Bool {
++        return true
++    }
++
+     static func indexOfPlusButtonInTabBar() -> UInt {
+         return 2
+     }
+diff --git a/Example-Swift-04/CYLTabBarController-Swift/Assets.xcassets/TabBarIcon/fishpond_highlight.imageset/Contents.json b/Example-Swift-04/CYLTabBarController-Swift/Assets.xcassets/TabBarIcon/fishpond_highlight.imageset/Contents.json
+new file mode 100644
+index 00000000..cd092097
+--- /dev/null
++++ b/Example-Swift-04/CYLTabBarController-Swift/Assets.xcassets/TabBarIcon/fishpond_highlight.imageset/Contents.json
+@@ -0,0 +1,23 @@
++{
++  "images" : [
++    {
++      "idiom" : "universal",
++      "filename" : "fishpond_highlight.png",
++      "scale" : "1x"
++    },
++    {
++      "idiom" : "universal",
++      "filename" : "fishpond_highlight@2x.png",
++      "scale" : "2x"
++    },
++    {
++      "idiom" : "universal",
++      "filename" : "fishpond_highlight@3x.png",
++      "scale" : "3x"
++    }
++  ],
++  "info" : {
++    "version" : 1,
++    "author" : "xcode"
++  }
++}
+\ No newline at end of file
+diff --git a/Example-Swift-04/CYLTabBarController-Swift/Assets.xcassets/TabBarIcon/fishpond_highlight.imageset/fishpond_highlight.png b/Example-Swift-04/CYLTabBarController-Swift/Assets.xcassets/TabBarIcon/fishpond_highlight.imageset/fishpond_highlight.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..2df55bea4ed407f558acb84edc920740afec1169
+GIT binary patch
+literal 577
+zcmeAS@N?(olHy`uVBq!ia0vp^Vj#@H3?x5i&EW)6Ea{HEjtmSN`?>!lvI6;x#X;^)
+z4C~IxyaaOA1^9%x`eYU=D=R50DJm%`*;%QDcxx&tDJUr^YN#n`YJ%9Rs>((NDvFAV
+zDqsMVf&-uyWo1Qmb!B5?V`XJ!1qB5l2?R!Zs{il0{J-Jy|F+Bj2QENm|L?f`zwT0<
+zqrZKDg|C~&lqTciG`%mEoQ|)wesaViJyz%4NypA|!)rV3=5?F?y6$}UpnY?J;h#Is
+zalzUbHrcM3VZLmt+4FM_5sg=(fi9OV3GxeONdI!^&%bMb|MI-B{M#TSdTM6Jge|*E
+zSXK1n+^<S+=;#4@m&4P=F{I*F>bdLFnj8dJE+~F$NV#~G*J1L+1*@h1|36+<_3Xsq
+zsQf#@!6wOPZn`Q~cO)0&we$ZvHJfew|H^jz{mbf78mArU6uVQoc=ob=mdhIMJnlG_
+zR(j|C!Po0t1AD~z|6FBU?)YH#iR!)o+z;<kSUTlr)A=st&&>f@GoMd;Jz?L2?XRXi
+z|2FCQPw}iH(RKReH@ME735m-SeN}5&lD;tVz0mDi#i?bUn^{%-m#Ak;O-<XHvs~@&
+zYsEURGg{g~>G4N(6t;P#zY}h+(oeH~(ECVQM&f9@+nRICk)d-d&ZNxa(TfT5%xz!U
+z!uDnHnseqGn3b;jGu*0LsoOAPS9a6hhfUHy*}wi|cQsO)nzx)0lqMKFUHx3vIVCg!
+E0FoZ<i~s-t
+
+literal 0
+HcmV?d00001
+
+diff --git a/Example-Swift-04/CYLTabBarController-Swift/Assets.xcassets/TabBarIcon/fishpond_highlight.imageset/fishpond_highlight@2x.png b/Example-Swift-04/CYLTabBarController-Swift/Assets.xcassets/TabBarIcon/fishpond_highlight.imageset/fishpond_highlight@2x.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..06dd75e02e4a79481545e0ab37cc9b1fbfe53a1c
+GIT binary patch
+literal 983
+zcmV;|11S87P)<h;3K|Lk000e1NJLTq001li001lq0{{R3DO##C00004XF*Lt006O%
+z3;baP00001b5ch_0Itp)=>Px#y--Y4MNDaNA|fFuC@3N#A}T5>A|fIpA|fXzCnY5z
+zA|fIpA|fFnAt50lAt50mA|fUxCL<#wBO@asA|fFnAtE9oA|fIoAt5CtB{?`HEiEJ>
+zA|n6WME~7H|K3FZ+C=}@ME~4G|KCLa*F^u|M2UDYWLPVyk~VZ^E-x%3K|3Z>ODRf2
+zDBr(7GcYCc%|YtPK>5}~<-|bLwmp=BGbtz|x}Z3ni!}e^M9r@}#;ZH}(?i+8KJU^&
+zCM6^L-9vXkZ2ABI02*{sPE!E68T<xV_6;}i!rSJb$u3A{d~vIe(<0);o!05!0007#
+zNkl<Zc-oEC>3X6t6b4{LT+zDL&Ln^v2qMMZs@1vw%j$O$VsLrJe)^~J?ID~KF(*^8
+z>c!kIQ>ijmDE{7R{n~!cwSH;8&!j(I+AZ0yuMKw6dSy$}?qT!knrT!jALbLB2lAw?
+zmGO7E*r+p+YQAmU;qn{Sr^+^a1(r>%@<dB(G$h^5qG-02%lYP`CfgG2j`rUpinE&f
+z^bdvhqqdALmG!?Tlaa)ZV=saW)*9xG{(~hdJ3CCY1-9)tQeD#eFQY_fP+&MohxTw8
+z;Dh%YZPu_9{F@MVR9S(CLk}OdZ?J{!jzB36FiCpxA?K)F%67biF`ktbAxw3Fmvh{t
+zw&fBAld-m<T;zZT>UMV-n`0B2BC8<UaMG^p`q|Qb6c&`U#6w)0ZD2{S(OK1OgRyX_
+zdS*+z61{Xq27{SCzD2ZR0x8O>{)WH-=b(6dy4UZxplX=|O5wYZMT@lXV5i5}V{8Wt
+z392w(f^tX-Hr>}>fTQXz0!f&wvdDt5dWv!C*4OQdKys1_pD;vSd3UwvY2dA8UEqPt
+zN>^^6%|gPiW(@IUVU;mv_@+;WXQ$X_B1iWIqZ_>xw=iwn5q8030#I$oICz~Dn>a_Y
+zEF7oUcQbT+!i1VR-RO-xj~JYYrzBb0g+)%yJ51z>+z1;kbYWyJr>&2j2TSp`jLp_s
+zB2yeX14`fG<(N(_IS8tC{HbnF&n1kxEA$o0!pR&HF|*jH<KipbT#XYSqrQ9OHR;iN
+zgmo2_iD{w_KM5`9i<jKm(=>$bK6$Ly8H(={wF9D5wuHKmF=`CC`1@m=oZ<sLL=mf*
+zd!C}j?o#cV&naTIYlRH$cgnf{#%MS4R<&f+dfoe9x*xDEkw?G3=vM#$002ovPDHLk
+FV1juL!xjJl
+
+literal 0
+HcmV?d00001
+
+diff --git a/Example-Swift-04/CYLTabBarController-Swift/Assets.xcassets/TabBarIcon/fishpond_highlight.imageset/fishpond_highlight@3x.png b/Example-Swift-04/CYLTabBarController-Swift/Assets.xcassets/TabBarIcon/fishpond_highlight.imageset/fishpond_highlight@3x.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..dadd5a01fe59726ef3053aea36c8121cd4b18444
+GIT binary patch
+literal 1377
+zcmV-n1)lneP)<h;3K|Lk000e1NJLTq002S&002S=0{{R3)Qa%h00004XF*Lt006O%
+z3;baP00001b5ch_0Itp)=>Px#rBF;%MNDaNA|fIpA|gLOKO`g~BqSsuAt59rA|W9m
+zARr(jA|fFnAtE9oBO@arAt53nA|W9mAt50@KR+TOA~`oCA|fLH*+l={ME~AI|JX$T
+z+(iG{ME}=B|KCLa+eH81L`g#^H!~zsN-6*2M6H)M`qx8uX)oQsJ}4(6XIm_8VJ+^{
+zLG8;y(Xu^?crrjcCSg`9_0>XxaWJ`{IiQO*l!7zHt2@Rl2b2H+02OpnPE!E7l?Y=I
+zHH7wbOXI90pwQdv1jCc}I<zwY00cQnL_t(|+NGC=QsPh)hC>NNy0ABtfC8q0p_li6
+zw7sW!le-3Ymp?epIG&IHRM9c2x4ml3c}6cvt5SQ8K#XSy!gz)tj3)@o`2QJAB7A<F
+z6{z~}gkM7V_&^`tGlb8j(rW*A7D7<<rwK0(YuKn)EB!%x&>!_)TJ8^s^~ol<^@^to
+z>NmSTFbafj594i(S`QgHf?G8JOO?h0#uveD8bG>QZ{m2fUa2p2x}^*ubO(yHz9o|d
+zYBI^fO{z#<>j9%bbetAjIE2~z`(mNLCiG0A%aI|?2aL{;_ic5J-gUHQu#3r9zsC19
+z|DIbqqN+{bZYPKb1iU{80Qxn)tjKREgDu?ILEZxbX5(>2Mk>xXstaM6Xabm^XikDO
+zo6Vw_*SVZ=JP`rkA6{%ihmU8#c)OKuQVk2SiI@N~RRAFX7<3XEC0$uYoCCf8!XPAG
+zD_ZjiSn7H(jaUcCfkgmHLO+_49cU0Ob>OFaOyND(Om=`-U_9!sv|ekL32f&H!cmxo
+zU57U!1i{-;Y}l0uxsnr(2Lgr%;dUDa6c103{COd3uV7-4Ga<bM1xIWaGXN1_S6Y7z
+z#Vy}UnFh!rRH#r)_<@f$dU-?-+L0k*Vk#*`*b-t(2$X+-g60texDRXs5rr~t2oXa#
+z#%rD7C%N%*v7=020e~h#61nIyKo<DittoFQt-FjQ_W~@C0<^L9b1tUSw76_|X+8nL
+z05L%`O-+S5!26S?Fy*7-RHPH0YFTYDA>$w-f)6zw7(|t(0>jN-i3dUegAG6))3db1
+zEXWdE5QD>!kT>CTB2#$wu<<rR=7BfUCQv*$022mbChH*avYDswc1<`3A{c}uV$~u)
+zP<pe@DK18WfH%m2g@E}S%GtJ?3U!oTMn}2l3A*s5lmyTZHq{!f-Iocis}ikE7L)`t
+zR>eK*;-coJAzCp2&=4z)@G*QopYH6V^9n6t3jo<Eqdl5ngm{?man0<@nV2hkQARO@
+z3t<if&;fcnv`@}e@~~Y9f()SW<aC^zTn{n{%s?KjT1X1QI9rF0hf9S>K!)ka(I+85
+z(nwMmtYHDspg#gYz}@s?CLEH0JosQhwEga*N(K80dr69J(ARX6A%IN?154$(76NUg
+zi8di?b-G-`jB-F36Q?DauvNuWvcg`;aqx=>yn}<9W6N#hI7i6fi3W&Fq|shUJ8U&P
+zJhD;1lFi~Qz93irfLZ=IXPsH`W*p2!sNTcR<EtH~!ObjK$mj@+tU_3;qS9*=um$O*
+z=uT5RaGf#@n><e!vlRef#*XjM2neOBdwggvkzIz}R*|Yh=b;+dTO7<V0|a`AF0mXT
+z@8^HKT--QL=op{(`*^cVm1xv({zBc3DpSAZ{G}R|Zvg{4hsREueJj3QZ8-lbx7F<Q
+j+n(}X2bF5Q>y+p>x0eoN1e?4F00000NkvXXu0mjf3O7-(
+
+literal 0
+HcmV?d00001
+
+diff --git a/Example-Swift-04/CYLTabBarController-Swift/Assets.xcassets/TabBarIcon/fishpond_normal.imageset/Contents.json b/Example-Swift-04/CYLTabBarController-Swift/Assets.xcassets/TabBarIcon/fishpond_normal.imageset/Contents.json
+new file mode 100644
+index 00000000..a1d5c288
+--- /dev/null
++++ b/Example-Swift-04/CYLTabBarController-Swift/Assets.xcassets/TabBarIcon/fishpond_normal.imageset/Contents.json
+@@ -0,0 +1,23 @@
++{
++  "images" : [
++    {
++      "idiom" : "universal",
++      "filename" : "fishpond_normal.png",
++      "scale" : "1x"
++    },
++    {
++      "idiom" : "universal",
++      "filename" : "fishpond_normal@2x.png",
++      "scale" : "2x"
++    },
++    {
++      "idiom" : "universal",
++      "filename" : "fishpond_normal@3x.png",
++      "scale" : "3x"
++    }
++  ],
++  "info" : {
++    "version" : 1,
++    "author" : "xcode"
++  }
++}
+\ No newline at end of file
+diff --git a/Example-Swift-04/CYLTabBarController-Swift/Assets.xcassets/TabBarIcon/fishpond_normal.imageset/fishpond_normal.png b/Example-Swift-04/CYLTabBarController-Swift/Assets.xcassets/TabBarIcon/fishpond_normal.imageset/fishpond_normal.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..073a3ab52d61a0780d5624ae72f0bc39124d6a1c
+GIT binary patch
+literal 448
+zcmeAS@N?(olHy`uVBq!ia0vp^Vj#@H3?x5i&EW)6Ea{HEjtmSN`?>!lvI6;x#X;^)
+z4C~IxyaaM`0(?STeKHGGR8*9el@%2gH8nMrzyQdGFpx=gb#<V)v9U3bR8>_4N&y)_
+zjX(gDf^d;FLZpBsP)b2T0Z8u7v@ZwRt6UP~7tA1P@qwrF>hJFd=T6&{sqln#qV%ad
+zjn3*Xs*dei8lO@a9;DCFX5<1?e%RB+F{I*F>cnuN76l%M#Zwr*-7C93>G%D@<4s-r
+z`VZK6Br-7AiOB7FAT_n7^4?>cz;9QWT`NzDov1(5p|R~&`lghBLP9HD1T+7CF>yPw
+zi;dxt;lfv6JQTODJ#$li5rZB}ZQ^2$;2jHZ>u%k4e4EDKYpThb7AFd3?_n38yk_Gc
+zn=Jum#}zZKOPp%IcGRxyaRmSB+`zoT#@}1Jmd#%Kv7&g@)tX4Pookn!Jn~!5d1kY!
+sXcw0<ldnX<j)~<~2e-ZNd;gR9sts3irReraK<_Yky85}Sb4q9e0F$blxBvhE
+
+literal 0
+HcmV?d00001
+
+diff --git a/Example-Swift-04/CYLTabBarController-Swift/Assets.xcassets/TabBarIcon/fishpond_normal.imageset/fishpond_normal@2x.png b/Example-Swift-04/CYLTabBarController-Swift/Assets.xcassets/TabBarIcon/fishpond_normal.imageset/fishpond_normal@2x.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..f303f28d5d67fc9dd0dd4ebff235abc312af70e9
+GIT binary patch
+literal 670
+zcmeAS@N?(olHy`uVBq!ia0vp^Iv~u!3?wz9Rv7~+mUKs7M+SzC{oH>NS%G}U;vjb?
+zhIQv;UIIDE0X`wFKADAzii%1~N@{9qKr%Qu7)Sy|bai!AR8$~rWo2cE8VDD{29gj3
+zKtYH&oB>x15fSa*xD{xfLP?NcFhkl`y${S0e>nIKzm~aEt-8nb<P_0@#TT8nta;>P
+zbFFP*&+}^x42)|%T^vIyZuL&NIjvbiz~vxs%*7qqi~jr%_Y<7Utd;bt^T5`O)z*`I
+zuTFA%;vU*KMd#Ptt6z*~>&>c5`MZo=cixTu<q=L?Ax3{rY)d#@aGQJcE9D)mdW>tO
+zXRr8d@ha$NsKKQ-EXVcVT&@rE@tNht#=UoA<lcojb*ekJ=T6_(%4W@S-*uyWdP&MF
+z&#I-L*Mzz+&fF3o+Abb-^PGIqqyYEF6ZN)lk}eW_KjnL&_Q5c5q1j=g*BQ@!O%*?Q
+z+gMot!m+kH9p86cT_L$J=(vZ1!(1V$8|_cxCTH&5(W5AT^55*#3TD5UQ(u3$NiaSN
+z>0R@6Q^DbUmDR8N?`-I2`68cCaG3Yk27N=FsnX9ps^a^C_T4r3H0vvOka>*f&r6dx
+z?n-R2ewk2Ze&=O@<ui{RHw-3RGG|*_@xn82nurPCV>$iOAEEaTe|gbbeWO6SsA|=w
+zBZm*2JH~Bwi2v;TtL4W|9Xh_+uekL`khf~m#A!2Yn$xmtPBpS!lFByqp0S<n++vyN
+zxD?r2E>3H5*aeF}E}X2s@Q!-f!Iw+6JpI0R5vTEmeI1>_yl+pbe)yD<b^hRgM%mj2
+V9zR~sRt82ggQu&X%Q~loCIFm$6iWaA
+
+literal 0
+HcmV?d00001
+
+diff --git a/Example-Swift-04/CYLTabBarController-Swift/Assets.xcassets/TabBarIcon/fishpond_normal.imageset/fishpond_normal@3x.png b/Example-Swift-04/CYLTabBarController-Swift/Assets.xcassets/TabBarIcon/fishpond_normal.imageset/fishpond_normal@3x.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..5c0428b298c2dd3d054a8db87bba85573beae189
+GIT binary patch
+literal 845
+zcmeAS@N?(olHy`uVBq!ia0vp^P9V&|3?#2~eYgdrSkfJR9T^xl_H+M9WCijWi-X*q
+z7}lMWc?sl11^9%x`eYWWsHiA`fsKs~kgW&?K!Mq_XG6r5m6g@h)PTZ322cd903r(!
+zfr|rWA>skNyRHIlku3@G3uZ7XZDkj|{PPLp*>_63>k_AV^wb}oyZhGCoRF<H3hiq?
+zF)%P?c)B=-RNPuRJ^S_=0g*OMC-zGvd4K-z-+4cy|KgGr&x2!1quEajZ4lbBLa<_y
+z%iopm=Q-Lw_9RGr=bZMjVM6J&!pRMhYvo^69LiQ^IIu<5)nwsM0fuwe+@-udzO$&x
+z2@7rD+`D|&d3LYO+q_ds8&9mZT_|K5*!L;C@?ZhSQ;#c+QI)5DC_R{^(O*?@=!d|n
+zD@+_`r>}dQn;8FaX?r5)(+`H$jXXJrnkN6h@v~*3A;Xhx3ZfD_oHpH8(0`U*FeRtq
+z<%WQieS5=yN?w`q>r*b1*=60v=Z3l}A6A>R>A3IX*s7_0aOQ;-VWtPpN37a#O3b}t
+z6(>i`s>_Vcaus3@3@ffGrrH-OvB@f}*?xb^{AX$&iIc2~Gtyh`iHUMtNqTiKP`EtK
+zanrgJb2voLg(QT{v9);piSc36Yxc)-US0x<yV$<meq-vLTl2o5tmk^6RBOfiZO3w&
+zgq7Xy+_PNE!Lw+}?tRO%O&sUAZ7;tTxb{k2@DA2VcQc+JaeZRG%dqgTRGxKG`}spN
+zZM;_9je4)a6rH_$^W#fmSs^RctW(OipUKGy3E9a1J4yW58imN~Kfn99etD{JiT`Dq
+z<+~rcC*MbMKc01<V#*;`|6?gzR@9{(mQI=~yFNTSynvzc<ul6#@g`UQO0~xQS-SqD
+zX5GmdQ_6)m-i$H-xKsRC+q*AZE)OGBsyFj}TAQ#gDJAJ1Tgtm*%=<P4@qSih(bGB*
+z?l>h(@1h*Pduqwoc)pcJN-;N%PFQ3AS$K!gyEo@q-tJb*&6;;}r5M{(#c;dSgL|dF
+zwKq6!m=XMPs&@F6y5@+7mQO8pITjwi#PR;%FaE<{Qm#5KSlk3moD80>elF{r5}E*3
+C@n~%T
+
+literal 0
+HcmV?d00001
+
+diff --git a/Example-Swift-04/CYLTabBarController-Swift/Assets.xcassets/TabBarIcon/post_highlight.imageset/Contents.json b/Example-Swift-04/CYLTabBarController-Swift/Assets.xcassets/TabBarIcon/post_highlight.imageset/Contents.json
+new file mode 100644
+index 00000000..1ac0b02d
+--- /dev/null
++++ b/Example-Swift-04/CYLTabBarController-Swift/Assets.xcassets/TabBarIcon/post_highlight.imageset/Contents.json
+@@ -0,0 +1,25 @@
++{
++  "images": [
++    {
++      "idiom": "universal",
++      "scale": "1x"
++    },
++    {
++      "idiom": "universal",
++      "filename": "post_highlight@2x.png",
++      "scale": "2x"
++    },
++    {
++      "idiom": "universal",
++      "filename": "post_highlight@3x.png",
++      "scale": "3x"
++    }
++  ],
++  "info": {
++    "version": 1,
++    "author": "xcode"
++  },
++  "properties": {
++    "template-rendering-intent": "original"
++  }
++}
+diff --git a/Example-Swift-04/CYLTabBarController-Swift/Assets.xcassets/TabBarIcon/post_highlight.imageset/post_highlight@2x.png b/Example-Swift-04/CYLTabBarController-Swift/Assets.xcassets/TabBarIcon/post_highlight.imageset/post_highlight@2x.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..31dbd42660c3bc469b0b3f75aaff5c84b83d8020
+GIT binary patch
+literal 1036
+zcmeAS@N?(olHy`uVBq!ia0vp^1t8493?x6=u~Y&nmUKs7M+SzC{oH>NS%G}U;vjb?
+zhIQv;UIIC30X`wFKADC8Nd>oDfI5tgjsM^A`TuFx|G!`Ue>w60LF)g1fBrwp`~Us=
+z|5ua#KWqMfKW0jk_5WYb|G$}kTQMacXro|BkY6wZ^X7-`7gT+I9eX>YfX69I{H3Ss
+z6$S=obx#+^kcwMJqi>e2HsDDyEn~{$Wjk~0+5h@a_r&#CoOmK$?fEvxZ;hnpv^6a4
+z0+V$1yX*AkPr3JKitBe9<wS;NCGVi9yoP0-VL#H8ITt_W)9~)F-}c@{S9Zd)`*APi
+z1a)N{7avdE)ibsIz^3ey%u0!um0pKV1t&a-ky4SqW$OHQPL*Z%{~4+Fwyzi7ykMm1
+z=VBZ;aqHqI(i4(*EA{ptGxdqP`D)(#1?%H2Cx7UwdaLq-y<?^A`jj$l-IA?O{3eu!
+zNA0j||C;S-UYvf$`;@-<zSf%NC+!ODtrPUhc1ADHcB_+^oIAhz$3*>2dzF50a@@AP
+zsP6W=M%lh|<K}ZO*4)oO@4xu}){>Gh&lP^Kb{ssp`sTKp@Yb5y{YRcu>;7=<xD~?i
+z>DYoZ9}4*mdUWoX_H-`azC!Ic)2+Il&*s=lc1JvKelSm=r0mGi-wkE9-`n<8ONTgJ
+zo$vNeaPhv<JyugQ4;QSza4hk3&xO9smUyR&Ilt9nSwvJ;yiD`rxns>%d}M3W+%Ntb
+zySH}r&z<ya<B^$u>Ot&t6gkpMk9d5q|MG*ee%1WL?n_qHpSe1dUn3%P>h7*r|DWqy
+zUM!Mux~FH{yn^4rQP8ieQRh^d@&XRm%^DAVqS?A8TrblSJGIzWCUJdDR7C39hXpM$
+zM@=@X<S24R>n`%_5}Z_E(kZCLsj9LtM5&GOq7ajilwjw#GYsAq8P}g^aVv8Asy*AK
+zSaV3ou5`D=N+&MQj8mCQxTE<!GqQLuXKEyJF7<P{8gynu%jPU2rmHPocYn7Cf6J3~
+zGF{GCs<0;J<ID+cBHvrCw1|W_3kQ{4Ua*|C>e1rqW?vrl{`=bUkF}@nsKb7j#CYM0
+z`iEYG*M3Q3+Z%g0-{WI+-k*g{wq}hpFVEO`vdVyk$ynl$eC<R2?;nm&|G|7KHLb)$
+z`2|Du2{|cI#rc9C<h?%3Z~7p=`@{UtALMmD&QJL$KlkJOs~^SLKZGlPm~PMWXWjOI
+zt@j?49s6{K>HLd*2R2{Z_}U?S%7^J2K3qTZLHy;1aMq906+d3L{U{#A>$GNS?BR+u
+vO-q;9-N)i|{{O!EbN~NBhF|C9|1m!LJ3sHDaPBN%eq!)+^>bP0l+XkKm$(Zm
+
+literal 0
+HcmV?d00001
+
+diff --git a/Example-Swift-04/CYLTabBarController-Swift/Assets.xcassets/TabBarIcon/post_highlight.imageset/post_highlight@3x.png b/Example-Swift-04/CYLTabBarController-Swift/Assets.xcassets/TabBarIcon/post_highlight.imageset/post_highlight@3x.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..0cc4153e8e3119ce85e8dd48f4b4f8b94e7547b8
+GIT binary patch
+literal 2425
+zcmb_e`8U*y8y;KKph%VsWf>KN!dS9}LADtTWyrqW>Du=wM1*T=64@GECPvl<HENhF
+zp{^N6T>Cn*58q<U2z{>phwppN^FHT!&U>EsyuZDf_DD;iQ|C{CKp-Kjn+V5aCj5o~
+z&v8G+8eBal-ar#O6A-954}9p&cdWT09W6~k4K&EwvFNt9buzcbh6DfKnne80n>=2t
+z0nC{LlLjy~&D|kWV9~snXc+0Q4Y22c2~}W12Ux)Y^H^Zo9{9xpj=lqoIN*ODfZfl)
+z!8)+r2<$HbW4yq(RAAN}n2-V1ssQ$=j<)8{f6Z`7dP8rFPn_3S>@sn8gmVX1K0H20
+zI?54=28pKcqPQrB%kqVvIj5$XJfv&2rfz{1_l7OcLPw9s1XQgMCQfmaO!vUZ#m}P7
+zNC5<rp-nmo&F`Oo#|D7f$Kw>b>cgNj+}L%BZ&J7k85xawytcNs@B=hg&~DoJ(&+?z
+zP{aA_@ZHp`;nkDw#DT~(vs?~~kD+d6M?#>TozX2?Om(!`sziUQ$G2$8%sDaUg32FR
+zL%|!@J?rPnp~hmasi~VCeprh)GA)nfl05a+9XqQ>>K@y8jTU%#4sXN`x6Bssn&0o|
+zb`Yt0<?$?(_GVIC*{5m+X7B7!C%{~1uFCLM#0nD9B?G)&(b>6)oV>T;`akV!43-{d
+zT^-q<S}iY%FNx2AG%vTl=$Z2|w6^Gt??3I@n_qkHOY?-YkqE=@dO5u)AsaB??YnPO
+zjx-Xf86MP88YQIf=jRSYh^tLU&)+M}x!_Iu{=ti>)-@6FqxgO3P1dyS`$^>Oy<KeE
+zI634@oOBZJ4Vk{S;J%k2g(L>w!;LL*QZ=@ux>53p8*WEHtGw`D$wGtyc!oOHaBIpC
+zZY{?x$188&ehKnmi9bYFS{<bccPqcs^+at1`TCx0yL5#}BVFWLdX6*=rP8UiI`*`{
+zwfX~R>B=;dAizJ<Rir4xzb87AhI)$j=zzM{Gt=Wuvlv6H&1X!Ip2YlS=QeqP^9V8e
+zDcW`Hp!!YU_pVA|5LpZ)%o1myX{5$Lovl|diIz&5Q}u@UVO!W07KIg}ZHRjnphYT<
+zUrKIK$Yq2Xx=s}M@wMKrjMg<;BuYtX684&TO6Vygy>SDgLIFFzMOy#-9YT~-st;I>
+zH%fbr;bs}e7PiPY%emJ^6>nemNnv<QMA=x$R=Bm_K2R*~k5v=eD9<X{&2I?i8321t
+zg$yUuKBJ|rBLi-HHJ|5M>KCP+7XRv37?nBvy1S>O4521!rEvjkL5sw>ly<N4{i~{U
+znD;(9c}Xa&Eu`yGX8j&nu{6E7iFtEMF$v*{8gIvH(X(gL3&U`K@?-Tq>-9Gfio=4G
+z7jiN5ZZE#2TglF6Xqr8{NP`%<ge-_G1NzWwAp2E+<x$yVUaLO2w~x#eN+dl`ylkJf
+zwiYEG+_FYllL%w#6GpaXdE8`pa{R(>ik(F(8tqH=0|}E2AsPCLt^X1e*J+HC+vkY~
+zZPqB=Dpc9~J39ZkxClZnvbl6W>MGe)zVK+M?P=3#2z{FHac?HPPPypTCazRSrI0U}
+ztDgdD%JIK>tFqYV`pokV3E5$`Vbqpt6KyaA4z13HQn>gcP#_^6?Dv5?=w%_ezk@hQ
+z%Q>~E^J=-(A3XU7+*IL9o|5^qUBscFU>>p#)q~!|#oAR!JAG|{Z1WOSc*7ks)VdH3
+zx*b0By{$?h$Pkh;;-_2Wt3MS!k9Op(xsd%ewj*LR!{1aJ+M7JtyxCv#`MIB4W^pc0
+zm1Oc+&5HzgJ3E!w%0F!bwSHb}?@G3KKY}1(92}HeJf3XE?H}#!F!cwrN8=4lR7jb5
+zkv-!|T^**lIZymt62-shmCTe!hNH|CNHZkCh?4b<@s^D@Znzp5n(ZS0j4?T?SXFSR
+z`^OmLZJ&yZsI^0x*15G#rCAAM7b7zABTR;U@+1k^u3bv#uQNSeVP6RH$l&a9eqIRF
+zbF$ZHA%O$2+e-cZzv|EZ7{}0N&dKpL^|+8DH#PP<^-9xHe7z(FMK?idR<8+ww;so<
+zBkDnQ80LD%`@;$?PWPL7xj-`4<uWMs1lhL!flHw~7<zs_zY8PEZ~xgldf)7UE8+{T
+zFa>H3Mr)Nkruxbk3AgaVu3YR>lkGxDj3x$h-8kvO&8z7oy|sneds6AifqJj0pLu=x
+z<|$oZ2IttM=vD>>L;9pI8~ja0^V&cX?en$b8YavJZJ<7xlZ1FX<lT90R+}R1?Z==j
+zI;`CqmQnP`A6B5^j;xuNL1A4MXHe$z@jL~s!DYCnDDBG$(!1|0m<n>P2Q7*)Vy8!9
+z)pH@?=w9_y2dqnO3UvMRigE^l-(Iv3B<q7&I3d^s34?<PR54luA7KINv%jZsu5!o4
+zu|U8Ljyx-3!~fe~#Ir-U8;N*4#*CZ4Sqx6oFn0MVT;>Ljx9xqqva-S+LDB2v9x{@e
+zv{Y$MA~pwytwp&jM<``lz1&0w;cmoT@xsPDjQ>98Fh<V?{ugZE3w_L!n1R?wtyecT
+zc3MjL-TT$vqt#ix@QwZP?1H*tr-?@07nnBEf|z08u%vEDyeJi9u%HfRt*`yU<&1Y*
+zKmrvm`6zVyDclb9o$LN2i_1CEm2MT%UPsuDOpn)izHtBtR5XMri-H5iOrI9-$dZGv
+zg~fcL>iJ30qpW_|vN`wfW4d<2wc~}JuT5px&&o<VZ_d5Kufl8jazchs1(u=W4RSAC
+zhgcNM{vLVZ{4jW+k*+%T!sHG@UT;ruc`hmQNfO|nnSha61An@V&4WuHt=sPY(hSQp
+z-B`<>w(?#~JgpE*kbD>WsYk|WZ_CW5U?qfz9U(gjO1-Q8LM>mB-_Fy&!tTRR{=yrL
+zC5vl}B|nrB$)-=;#Jg*#dc|0!>s|fIy-aN~Mptw85lm%$(u;9?X<E2JYLF{cP~+7K
+z*;^3&Jg1LZW?~Vbtzit{jxc|h-LEFsX}D>I?BFE~=zn@#H6s;G;C%;w*@g+~l{7Xy
+zi|M$o7SkG0<~)as+e(Vr>ihsa`vRnMC+3-|E+mLaM#zRH90KJ944uF_(rj7g>`wDg
+zsU|zAvrl*9NVc+uo#2O=MN^hk6*0@FQegP+4I?Z;fJd6&JmG#&*}LQa0%T>5L^POs
+GrThnK2iV5|
+
+literal 0
+HcmV?d00001
+
+diff --git a/Example-Swift/Other/Assets.xcassets/TabBarIcon/post/post_highlight.imageset/Contents.json b/Example-Swift/Other/Assets.xcassets/TabBarIcon/post/post_highlight.imageset/Contents.json
+index 7462d933..1ac0b02d 100644
+--- a/Example-Swift/Other/Assets.xcassets/TabBarIcon/post/post_highlight.imageset/Contents.json
++++ b/Example-Swift/Other/Assets.xcassets/TabBarIcon/post/post_highlight.imageset/Contents.json
+@@ -1,22 +1,25 @@
+ {
+-  "images" : [
++  "images": [
+     {
+-      "idiom" : "universal",
+-      "scale" : "1x"
++      "idiom": "universal",
++      "scale": "1x"
+     },
+     {
+-      "idiom" : "universal",
+-      "filename" : "post_highlight@2x.png",
+-      "scale" : "2x"
++      "idiom": "universal",
++      "filename": "post_highlight@2x.png",
++      "scale": "2x"
+     },
+     {
+-      "idiom" : "universal",
+-      "filename" : "post_highlight@3x.png",
+-      "scale" : "3x"
++      "idiom": "universal",
++      "filename": "post_highlight@3x.png",
++      "scale": "3x"
+     }
+   ],
+-  "info" : {
+-    "version" : 1,
+-    "author" : "xcode"
++  "info": {
++    "version": 1,
++    "author": "xcode"
++  },
++  "properties": {
++    "template-rendering-intent": "original"
+   }
+-}
+\ No newline at end of file
++}
+diff --git a/Example-Swift/Other/Assets.xcassets/TabBarIcon/post/post_normal.imageset/Contents.json b/Example-Swift/Other/Assets.xcassets/TabBarIcon/post/post_normal.imageset/Contents.json
+index 9f3dabc9..f6ab177e 100644
+--- a/Example-Swift/Other/Assets.xcassets/TabBarIcon/post/post_normal.imageset/Contents.json
++++ b/Example-Swift/Other/Assets.xcassets/TabBarIcon/post/post_normal.imageset/Contents.json
+@@ -1,22 +1,25 @@
+ {
+-  "images" : [
++  "images": [
+     {
+-      "idiom" : "universal",
+-      "scale" : "1x"
++      "idiom": "universal",
++      "scale": "1x"
+     },
+     {
+-      "idiom" : "universal",
+-      "filename" : "post_normal@2x.png",
+-      "scale" : "2x"
++      "idiom": "universal",
++      "filename": "post_normal@2x.png",
++      "scale": "2x"
+     },
+     {
+-      "idiom" : "universal",
+-      "filename" : "post_normal@3x.png",
+-      "scale" : "3x"
++      "idiom": "universal",
++      "filename": "post_normal@3x.png",
++      "scale": "3x"
+     }
+   ],
+-  "info" : {
+-    "version" : 1,
+-    "author" : "xcode"
++  "info": {
++    "version": 1,
++    "author": "xcode"
++  },
++  "properties": {
++    "template-rendering-intent": "original"
+   }
+-}
+\ No newline at end of file
++}
+diff --git a/Example-Swift/View/CYLPlusButtonSubclass.swift b/Example-Swift/View/CYLPlusButtonSubclass.swift
+index 3bcd927c..afc278df 100644
+--- a/Example-Swift/View/CYLPlusButtonSubclass.swift
++++ b/Example-Swift/View/CYLPlusButtonSubclass.swift
+@@ -18,6 +18,11 @@ class CYLPlusButtonSubclass: CYLPlusButton, CYLPlusButtonSubclassing {
+ //        print("testClick")
+ //    }
+ 
++    // The plus button's title stays on the same center line as the tab item titles, in every tab bar style.
++    static func alignsTitleWithTabBarItemTitles() -> Bool {
++        return true
++    }
++
+     static func indexOfPlusButtonInTabBar() -> UInt {
+         return 2
+     }
+diff --git a/Example/Classes/View/CYLPlusButtonSubclass.m b/Example/Classes/View/CYLPlusButtonSubclass.m
+index a3f69fc3..7c50d9ab 100644
+--- a/Example/Classes/View/CYLPlusButtonSubclass.m
++++ b/Example/Classes/View/CYLPlusButtonSubclass.m
+@@ -404,6 +404,11 @@ static CGFloat const CYLDemoPlusButtonWidth = 55;
+ //    return 2;
+ //}
+ 
++/// The plus button's title stays on the same center line as the tab item titles, in every tab bar style.
+++ (BOOL)alignsTitleWithTabBarItemTitles {
++    return YES;
++}
++
+ // #408: the plus button's identifier, read as `control.cyl_tabBarItemIdentifier` in `-tabBarController:didSelectControl:`.
+ // PlusButton 的标识，在 `-tabBarController:didSelectControl:` 中通过 `control.cyl_tabBarItemIdentifier` 读取。
+ + (NSString *)tabBarItemIdentifier {
+diff --git a/README.md b/README.md
+index 6dac14c6..410e332a 100644
+--- a/README.md
++++ b/README.md
+@@ -1105,6 +1105,7 @@ CYLBadgeAppearance.global.centerOffset = CGPoint(x: -5, y: 3)
+ | 可设置的属性：`backgroundColor`、`textColor`、`font`、`centerOffset`、`radius`（红点半径，默认 4）、`margin`（文字四周的空间，默认 8）、`maximumBadgeNumber`（默认 99，超过显示 "99+"）、`cornerRadius`（默认 0，即胶囊形）、`borderColor`、`borderWidth`。`-reset` 恢复全部默认值。 | Properties: `backgroundColor`, `textColor`, `font`, `centerOffset`, `radius` (red dot radius, 4 by default), `margin` (space around the text, 8 by default), `maximumBadgeNumber` (99 by default; larger numbers show "99+"), `cornerRadius` (0 by default, a capsule), `borderColor`, `borderWidth`. `-reset` restores all defaults. |
+ | 复用的视图（如 cell）先调用 `-[UIView cyl_resetBadgeAppearance]`，清除上一次单独设置的角标属性、恢复跟随全局样式，再只设置本次不同的部分，不必把每个属性手动设回默认值。 | For reused views such as cells, call `-[UIView cyl_resetBadgeAppearance]` first: it drops the badge properties set for the previous content so they follow the global style again; then set only what differs, instead of setting every property back to a default by hand. |
+ | 请在显示角标之前设置。之后再修改全局值，已显示的角标会在下次显示（`-cyl_showBadgeValue:animationType:`）时使用新的颜色、字体和边框。对象上设为 nil 的颜色、字体会恢复使用全局值。 | Set it before showing badges. If you change it later, a badge already on screen uses the new colors, font and border the next time it is shown (`-cyl_showBadgeValue:animationType:`). Setting a color or font to nil on an object goes back to the global value. |
++| **角标总在宿主之上、不被裁剪**：角标绘制在宿主视图所有内容之上。PlusButton 等非 Tab 按钮的控件，角标放在控件最上层的透明视图中、与图标对齐，不会被控件其他内容（如 configuration 绘制的图片）遮住；宿主会裁剪时（`clipsToBounds`、`masksToBounds` 或 `mask`，例如圆形头像），角标放在宿主之上的透明视图中，宿主仍保留自己的裁剪，角标跟随宿主的显示/隐藏与透明度。 | **Badges always above their host, never clipped**: a badge is drawn above everything in its host view. For a control that is not a tab button, such as the plus button, it sits in a transparent view at the top of the control, aligned to the icon, so the control's other content (e.g. an image drawn by a button configuration) cannot cover it. When the host clips (`clipsToBounds`, `masksToBounds` or a `mask`, e.g. a round avatar), it sits in a transparent view right above the host, which keeps its own clipping; the badge follows the host's hidden state and alpha. |
+ | **iOS 26+ 液态玻璃下的导航栏 / 工具栏按钮**：系统会以导航栏的 tint 单色绘制 bar button 的内容，放在其中的自定义角标颜色会被替换（例如随机色变成黑点）。因此液态玻璃生效时，`UIBarButtonItem` 的角标改用系统角标 `UIBarButtonItemBadge`，并使用 `cyl_badgeBackgroundColor`、`cyl_badgeTextColor`、`cyl_badgeFont`（未设置时取全局值），颜色不再受 tint 影响。取值规则与动画类型不变；动画在能找到系统角标视图时添加。iOS 26 以前以及设置了 `UIDesignRequiresCompatibility` 时不受影响。 | **Navigation bar / toolbar buttons on iOS 26+ with Liquid Glass**: the system draws a bar button's content monochrome in the bar's tint, so a custom badge inside it lost its colors (e.g. a random color became a black dot). With Liquid Glass active, a `UIBarButtonItem`'s badge is now the system `UIBarButtonItemBadge`, with `cyl_badgeBackgroundColor`, `cyl_badgeTextColor` and `cyl_badgeFont` (global values when unset), so the tint no longer changes its colors. Values and animation types work as before; the animation is added when the system badge view can be found. Before iOS 26, and with `UIDesignRequiresCompatibility`, nothing changes. |
+ 
+ ### [CN]更新 Tab 角标

@@ -1,0 +1,299 @@
+diff --git a/.agents/skills/cyl-harmonyos-a11y-l10n/SKILL.md b/.agents/skills/cyl-harmonyos-a11y-l10n/SKILL.md
+index 60158aa8..e02df749 100644
+--- a/.agents/skills/cyl-harmonyos-a11y-l10n/SKILL.md
++++ b/.agents/skills/cyl-harmonyos-a11y-l10n/SKILL.md
+@@ -68,3 +68,7 @@ state changes (selected, on / off) are in the description; texts are localized (
+ 
+ Tools: `hdc shell uitest` / `@ohos.UiTest` (`ON.text()`, `ON.id()`, `ON.description()`), DevEco Studio's UI
+ inspector; on Windows build with `scripts/harmonyos-build.sh`.
++
++## Choosing the language in UI tests (added 2026-11-16)
++
++The example accepts the launch parameter `CYLDemoLanguage` (a language tag such as `zh-Hant`, `de`, `ar`; empty follows the system), like the iOS demos' launch arguments. It calls `CYLSetLocalizationLanguage` before the page loads, so a test can check any of the 33 languages without changing the shared emulator's system language: `hdc shell aa start -b com.cyl.tabbar.harmony -a EntryAbility --ps CYLDemoLanguage zh-Hant`. The in-app language picker mirrors iOS (English, 简体中文, हिन्दी, Español, العربية, 跟随系统).
+diff --git a/CrossPlatform/harmonyos-cyltabbar/entry/src/main/ets/demo/DemoFlatDesign.ets b/CrossPlatform/harmonyos-cyltabbar/entry/src/main/ets/demo/DemoFlatDesign.ets
+index 4adb605a..cac2ff2c 100644
+--- a/CrossPlatform/harmonyos-cyltabbar/entry/src/main/ets/demo/DemoFlatDesign.ets
++++ b/CrossPlatform/harmonyos-cyltabbar/entry/src/main/ets/demo/DemoFlatDesign.ets
+@@ -23,6 +23,11 @@ export struct DemoFlatDesignButton {
+     Row({ space: 4 }) {
+       Text(CYLLocalizedString('FlatDesign'))
+         .fontSize(13)
++        .maxLines(1)
++        .minFontSize(9)
++        .maxFontSize(13)
++        .textOverflow({ overflow: TextOverflow.Ellipsis })
++        .flexShrink(1)
+         .fontColor('#007AFF')
+       Circle()
+         .width(8)
+diff --git a/CrossPlatform/harmonyos-cyltabbar/entry/src/main/ets/demo/DemoLiquidGlass.ets b/CrossPlatform/harmonyos-cyltabbar/entry/src/main/ets/demo/DemoLiquidGlass.ets
+index d7bfb9e6..1d9c1208 100644
+--- a/CrossPlatform/harmonyos-cyltabbar/entry/src/main/ets/demo/DemoLiquidGlass.ets
++++ b/CrossPlatform/harmonyos-cyltabbar/entry/src/main/ets/demo/DemoLiquidGlass.ets
+@@ -12,6 +12,10 @@ export struct DemoLiquidGlassButton {
+   build() {
+     Text(CYLLocalizedString('LiquidGlass'))
+       .fontSize(13)
++      .maxLines(1)
++      .minFontSize(9)
++      .maxFontSize(13)
++      .textOverflow({ overflow: TextOverflow.Ellipsis })
+       .fontColor('#007AFF')
+       .padding({ left: 8, right: 8, top: 3, bottom: 3 })
+       .borderRadius(12)
+diff --git a/CrossPlatform/harmonyos-cyltabbar/entry/src/main/ets/entryability/EntryAbility.ets b/CrossPlatform/harmonyos-cyltabbar/entry/src/main/ets/entryability/EntryAbility.ets
+index 7f8bd467..5874427d 100644
+--- a/CrossPlatform/harmonyos-cyltabbar/entry/src/main/ets/entryability/EntryAbility.ets
++++ b/CrossPlatform/harmonyos-cyltabbar/entry/src/main/ets/entryability/EntryAbility.ets
+@@ -1,7 +1,7 @@
+ import { AbilityConstant, UIAbility, Want } from '@kit.AbilityKit';
+ import { window } from '@kit.ArkUI';
+ import { Configuration } from '@kit.AbilityKit';
+-import { cyl_updateColorMode, cyl_simulateMemoryWarning, cyl_setLocalizationContext } from 'cyltabbar';
++import { cyl_updateColorMode, cyl_simulateMemoryWarning, cyl_setLocalizationContext, CYLSetLocalizationLanguage } from 'cyltabbar';
+ 
+ /**
+  * [EN] The example's ability: one window showing pages/Index (the tab bar controller of the Objective-C Example).
+@@ -11,6 +11,21 @@ export default class EntryAbility extends UIAbility {
+   onCreate(want: Want, launchParam: AbilityConstant.LaunchParam): void {
+     cyl_updateColorMode(this.context.config.colorMode);
+     cyl_setLocalizationContext(this.context);
++    this.cylApplyLaunchLanguage(want);
++  }
++
++  /**
++   * [EN] Launch parameter CYLDemoLanguage (a language tag such as zh-Hant, de, ar; '' follows the system), for automated UI tests
++   *      and screenshots, like the iOS demos' launch arguments: `aa start -b com.cyl.tabbar.harmony -a EntryAbility
++   *      --ps CYLDemoLanguage zh-Hant`. It sets the app's language through CYLSetLocalizationLanguage before the page loads.
++   * [CN] 启动参数 CYLDemoLanguage（语言标签，如 zh-Hant、de、ar；'' 跟随系统），用于自动化 UI 测试与截图，与 iOS 示例的启动参数相同。在页面加载前
++   *      通过 CYLSetLocalizationLanguage 设置应用语言。
++   */
++  private cylApplyLaunchLanguage(want: Want): void {
++    const language = want.parameters?.['CYLDemoLanguage'];
++    if (typeof language === 'string') {
++      CYLSetLocalizationLanguage(language as string);
++    }
+   }
+ 
+   /** [EN] Item 54: follow the system's dark / light mode. [CN] 第 54 项：跟随系统深色 / 浅色模式。 */
+diff --git a/CrossPlatform/harmonyos-cyltabbar/entry/src/main/ets/pages/Index.ets b/CrossPlatform/harmonyos-cyltabbar/entry/src/main/ets/pages/Index.ets
+index d1ff0cce..55899513 100644
+--- a/CrossPlatform/harmonyos-cyltabbar/entry/src/main/ets/pages/Index.ets
++++ b/CrossPlatform/harmonyos-cyltabbar/entry/src/main/ets/pages/Index.ets
+@@ -974,40 +974,64 @@ struct Index {
+   @Builder
+   cylPage(index: number, identifier: string) {
+     Column() {
++      // [EN] Three parts, as a UINavigationBar: the left buttons and the right button share the sides equally and the title stays
++      //      centred between them, so a long translation (e.g. Spanish "Diseño plano", "Liquid Glass") shrinks or ellipsizes
++      //      instead of running over the title (issue list #41). All on the bar's centre line (issue list #3).
++      // [CN] 与 UINavigationBar 相同的三段布局：左侧按钮与右侧按钮平分两侧，标题居中，较长的译文（如西班牙语）缩小或省略，不会压住标题
++      //      （问题清单 #41）。全部位于导航栏中线上（问题清单 #3）。
+       Row() {
+-        Text(index === CYLPlusButtonPageIndex ? $r('app.string.tab_post') : CYL_TABS[index].title)
+-          .fontSize(17)
+-          .fontWeight(FontWeight.Medium)
+-        if (index === 0 && this.homeTitleRow >= 0) {
+-          Text(`(${this.homeTitleRow})`)
+-            .fontSize(17)
+-            .fontWeight(FontWeight.Medium)
+-        }
+-        if (index === 0) {
+-          // [EN] The left bar buttons, side by side (never over the centred title). [CN] 左侧导航按钮并排，不压住居中的标题。
+-          Row({ space: 8 }) {
++        Row({ space: 8 }) {
++          if (index === 0) {
+             DemoFlatDesignButton({ onTap: () => this.showFlatDesignTabBar() })
++              .flexShrink(1)
+             DemoLiquidGlassButton({ onTap: () => this.showLiquidGlassTabBar() })
++              .flexShrink(1)
++          }
++        }
++        .layoutWeight(1)
++        .height(44)
++        .padding({ left: 12, right: 8 })
++        .justifyContent(FlexAlign.Start)
++        .alignItems(VerticalAlign.Center)
++
++        Row() {
++          Text(index === CYLPlusButtonPageIndex ? $r('app.string.tab_post') : CYL_TABS[index].title)
++            .fontSize(17)
++            .fontWeight(FontWeight.Medium)
++            .maxLines(1)
++            .textOverflow({ overflow: TextOverflow.Ellipsis })
++          if (index === 0 && this.homeTitleRow >= 0) {
++            Text(`(${this.homeTitleRow})`)
++              .fontSize(17)
++              .fontWeight(FontWeight.Medium)
+           }
+-          // [EN] As tall as the bar, content centred: on the title's centre line (issue list #3). [CN] 与导航栏等高并垂直居中（问题 #3）。
+-          .height(44)
+-          .alignItems(VerticalAlign.Center)
+-          .position({ left: 12, top: 0 })
+         }
+-        if (index !== CYLPlusButtonPageIndex) {
+-          Text(CYLLocalizedString('换肤'))
+-            .fontSize(15)
+-            .fontColor('#007AFF')
+-            .height(44)
+-            .textAlign(TextAlign.Center)
+-            .position({ right: 16, top: 0 })
+-            .id(`cyl-nav-skin-${identifier}`)
+-            .onClick(() => this.showSkinPicker())
++        .constraintSize({ maxWidth: '50%' })
++        .height(44)
++
++        Row() {
++          if (index !== CYLPlusButtonPageIndex) {
++            Text(CYLLocalizedString('换肤'))
++              .fontSize(15)
++              .fontColor('#007AFF')
++              .height(44)
++              .maxLines(1)
++              .minFontSize(10)
++              .maxFontSize(15)
++              .textOverflow({ overflow: TextOverflow.Ellipsis })
++              .textAlign(TextAlign.Center)
++              .id(`cyl-nav-skin-${identifier}`)
++              .onClick(() => this.showSkinPicker())
++          }
+         }
++        .layoutWeight(1)
++        .height(44)
++        .padding({ left: 8, right: 16 })
++        .justifyContent(FlexAlign.End)
++        .alignItems(VerticalAlign.Center)
+       }
+       .height(44)
+       .width('100%')
+-      .justifyContent(FlexAlign.Center)
+       .backgroundColor($r('app.color.cyl_bar_background'))
+       .id(`cyl-nav-title-${identifier}`)
+ 
+diff --git a/docs/Android-Library.md b/docs/Android-Library.md
+index c4e05490..bc5f02d2 100644
+--- a/docs/Android-Library.md
++++ b/docs/Android-Library.md
+@@ -206,7 +206,7 @@ gradle :app:assembleDebug             # the demo app (needs the Android SDK)
+ 
+ | 中文 | English |
+ |:---|:---|
+-| 本条按用户要求使用英文（见右列）。 | TODO (2026-11-16, HarmonyOS issue rows on the emulator): user prompt, verbatim: "fix 鸿蒙os TODO with emulator fix TODO need 模拟器截图验证" English: verify the rows of docs/HarmonyOS-Issues.md that say "TODO need 模拟器截图验证" on the HarmonyOS emulator, fix what still fails, and mark each verified row DONE with its screenshot. Scope: CYLTabBarController's own rows first (#1-#8, #10, #12-#25, #34, #36, #37); #26-#29 belong to CollectionViewClassifyMenu. |
++| 本条按用户要求使用英文（见右列）。 | DONE (2026-11-16, HarmonyOS issue rows on the emulator; every CYLTabBarController row verified on 127.0.0.1:5557 and DONE with screenshots docs/assets/harmonyos-verify-*; 4 new problems found and fixed: skin picker names #38, stale skin subtitle #39, language picker #40, overlapping nav bar in Spanish #41; launch parameter CYLDemoLanguage added for UI tests; #26-#29 belong to CollectionViewClassifyMenu): user prompt, verbatim: "fix 鸿蒙os TODO with emulator fix TODO need 模拟器截图验证" English: verify the rows of docs/HarmonyOS-Issues.md that say "TODO need 模拟器截图验证" on the HarmonyOS emulator, fix what still fails, and mark each verified row DONE with its screenshot. Scope: CYLTabBarController's own rows first (#1-#8, #10, #12-#25, #34, #36, #37); #26-#29 belong to CollectionViewClassifyMenu. |
+ | 本条按用户要求使用英文（见右列）。 | DONE in code (2026-11-16, HarmonyOS issue #31 again, iOS sync): user prompt, verbatim: "记录新的issue  bug on HarmonyOS tabbar 不应该在键盘呼起后移动位置，tabbar 位置坐标 总是fixed。该特性需要与iOS端保持同步" English: the same bug (already row #31, fixed in e643548), adding that the behavior must stay in sync with iOS. Checked iOS: the tab bar never moves for the keyboard, and UIKeyboardWillShowNotification restores a scroll-hidden bar (CYLTabBarController+CYLTabBarMinimize.swift); the port now does both. Row #31 updated; waiting for an emulator screenshot. |
+ | 本条按用户要求使用英文（见右列）。 | DONE in code (2026-11-16, HarmonyOS issue #31, tab bar moves with the keyboard): user prompt, verbatim: "记录新的issue  bug on HarmonyOS tabbar 不应该在键盘呼起后移动位置，tabbar 位置坐标 总是fixed。" English: record a new HarmonyOS tab bar bug: the tab bar must not move when the keyboard comes up; its position is always fixed. Evidence: docs/assets/harmonyos-keyboard-moves-tab-bar-cylsearch.png. Fix in CYLTabBarController.ets (keyboardHeightChange; Visibility.None while a resizing keyboard is up); hvigor builds; waiting for an emulator screenshot (row #31 of docs/HarmonyOS-Issues.md). |
+ | 本条按用户要求使用英文（见右列）。 | DONE (2026-11-16, HarmonyOS issue list, double-check; score 100 / 100, 24 rows, every row except #9 and #11 waits for emulator screenshots; new rows #19 to #24: bordered badge (PR #805), 30 languages of HarmonyOS-only strings, configuration-file title localization, configuration demo labels, two Liquid Glass captures taken mid-animation; built with hvigor, no new warnings; see docs/HarmonyOS-Issues.md): user prompt, verbatim: "CYLTabBarController fixed their issues please doublecheck。我已经更新了鸿蒙代码在模拟器上的截图 并更新了鸿蒙相关文档，请查看当前代码的运行截图，识别出截图中存在的问题 。给出issues猎鸟，每发现一个问题就新增一行，第二列写修复工作状态默认填TODO，给出打分机制，这个表格没有TODO 为满分，在没有模拟器的前提下修复issues，我会在你全部修复好后统一运行截图。每次修复一个issue就更新TODO为 TODO need 模拟器截图验证，更新所有TODO后视为满分。一直修复到满分为止。记录所有异常 不限于本仓库的异常，其他仓库的异常也一并列出。比如 tabbar 的badge为文字的时候，文字显示异常，NEW字样 无法一行显示，被换行了。疑似是badge大小未根据字体大小 字体做大小适配拉伸，怀疑是写死了badge的大小。需要根据label文字适配badge大小，参考android与I iOS端实现。 icon 与title y轴放点中心线未对齐。类似的issue也都要列出。" English: double-check the HarmonyOS fixes; review the current emulator screenshots (docs/assets/harmonyos-*), list every problem as a row of docs/HarmonyOS-Issues.md (scripts/harmonyos-issues.json; status TODO by default; score: no TODO row is the full score), including problems of other repositories; fix them without an emulator, setting each fixed row to "TODO need 模拟器截图验证", until the full score; the user runs the screenshots afterwards. Examples given: the text badge "NEW" wraps (badge size not fitted to its text, compare iOS / Android), the icon and title centre lines differ on the y axis. |
+diff --git a/docs/HarmonyOS-Issues.md b/docs/HarmonyOS-Issues.md
+index 070d37c9..fd0d5d99 100644
+--- a/docs/HarmonyOS-Issues.md
++++ b/docs/HarmonyOS-Issues.md
+@@ -17,7 +17,7 @@
+ |:---|:---|
+ | 来源：模拟器截图（docs/assets/harmonyos-*.png / .jpeg，Mate 70 Pro 模拟器，HarmonyOS 6.0.1 API 21）。每发现一个问题新增一行，包括本仓库其他目录与其他仓库的问题。 | Source: emulator screenshots (docs/assets/harmonyos-*.png / .jpeg, Mate 70 Pro emulator, HarmonyOS 6.0.1 API 21). One row per issue found, including issues in other folders of this repository and in other repositories. |
+ | 状态：`TODO` 未修复；`TODO need 模拟器截图验证` 已修复、待模拟器截图验证；`DONE (<截图>)` 已验证。 | Status: `TODO` not fixed; `TODO need 模拟器截图验证` fixed, waiting for an emulator screenshot; `DONE (<screenshot>)` checked. |
+-| **打分：100 / 100**（40 / 40 个问题不再是 TODO；已截图验证 30）。没有 `TODO` 行即满分。 | **Score: 100 / 100** (40 of 40 issues no longer TODO; 30 checked with a screenshot). No `TODO` row left is the full score. |
++| **打分：100 / 100**（41 / 41 个问题不再是 TODO；已截图验证 37）。没有 `TODO` 行即满分。 | **Score: 100 / 100** (41 of 41 issues no longer TODO; 37 checked with a screenshot). No `TODO` row left is the full score. |
+ 
+ | # | 状态 / Status | 范围 / Scope | 问题 / Issue | 证据 / Evidence | 原因 / Cause | 修复 / Fix |
+ |:---|:---|:---|:---|:---|:---|:---|
+@@ -38,9 +38,9 @@
+ | 15 | DONE (harmonyos-verify-home-end-eba8c44.jpeg: the last row (35. 右下角) scrolls fully above the tab bar; Mate 70 Pro emulator, HarmonyOS 6.0.1 (API 21), 127.0.0.1:5557, eba8c44, 2026-11-16) | CrossPlatform/harmonyos-cyltabbar (entry) | The last demo rows stay hidden behind the tab bar, the raised plus button and the gesture bar | harmonyos-home-mate70pro-api21.jpeg (bottom rows under the bar; reported in PR #803) | The demo List has no end inset for the bar | PR #803: List.contentEndOffset(120 vp) so every row can scroll above the bar |
+ | 16 | DONE (harmonyos-verify-skins-eba8c44.png: the skin's plus image stays inside the button; Mate 70 Pro emulator, HarmonyOS 6.0.1 (API 21), 127.0.0.1:5557, eba8c44, 2026-11-16) | CrossPlatform/harmonyos-cyltabbar (entry) | A skin's plus image is drawn at the 52 vp button size and spreads over the list above the bar | harmonyos-styles-space-skin-981db1e.png (comet over the list; reported in PR #803) | The skin plus copies imageSize 52 from the default round button, but the skin image is a tab-style icon | PR #803: a skin's plus image uses 40 vp |
+ | 17 | DONE (harmonyos-verify-home-eba8c44.jpeg: 不居中显示 row has the subtitle cyl_itemEdgeInsets：为零，Tab 铺满 TabBar; Mate 70 Pro emulator, HarmonyOS 6.0.1 (API 21), 127.0.0.1:5557, eba8c44, 2026-11-16) | CrossPlatform/harmonyos-cyltabbar (entry) | The row CYLFlatDesignTabBarItem 不居中显示（系统效果） has no subtitle, unlike its neighbours | harmonyos-home-mate70pro-api21.jpeg (reported in PR #803) | Missing subtitle in appearanceRows | PR #803: subtitle cyl_itemEdgeInsets: zero, the tabs fill the bar (localized) |
+-| 18 | TODO need 模拟器截图验证 | CrossPlatform/harmonyos-cyltabbar (l10n) | Traditional Chinese shows English for every HarmonyOS-only string | scripts/harmonyos-l10n.json had no zh-Hant table (reported in PR #804) | Only en and zh-Hans were written for keys the iOS bundle does not have | PR #804: zh-Hant for all HarmonyOS-only keys; resources regenerated |
++| 18 | DONE (harmonyos-verify-traditional-chinese.jpeg: launched with --ps CYLDemoLanguage zh-Hant, the HarmonyOS-only strings read 隱藏後 2 秒恢復顯示 / 捲動時縮小; Mate 70 Pro emulator, HarmonyOS 6.0.1 (API 21), 127.0.0.1:5557, 718363f + working tree, 2026-11-16) | CrossPlatform/harmonyos-cyltabbar (l10n) | Traditional Chinese shows English for every HarmonyOS-only string | scripts/harmonyos-l10n.json had no zh-Hant table (reported in PR #804) | Only en and zh-Hans were written for keys the iOS bundle does not have | PR #804: zh-Hant for all HarmonyOS-only keys; resources regenerated |
+ | 19 | DONE (harmonyos-verify-home-end-eba8c44.jpeg: row 28 边框: the bordered 5 is not clipped; Mate 70 Pro emulator, HarmonyOS 6.0.1 (API 21), 127.0.0.1:5557, eba8c44, 2026-11-16) | CrossPlatform/harmonyos-cyltabbar (cyltabbar) | A bordered text badge (the Border option) clips its text | PR #805 review | cylTextBadgeWidth() left out borderWidth, but ArkUI draws the border inside the width | PR #805 merged: the width adds the border on both sides |
+-| 20 | TODO need 模拟器截图验证 | CrossPlatform/harmonyos-cyltabbar (cyltabbar, entry) | The HarmonyOS-only strings stay English in the 30 other languages (de 29 copies of English, fr / es 29, ar / ko / ja 27; report of the CYLSearchViewController session) | string.json of every language except zh_CN / zh_TW | scripts/harmonyos-l10n.json had only en, zh-Hans and zh-Hant | All 46 HarmonyOS-only keys translated in all 33 languages in scripts/harmonyos-l10n.json (merged with 3344398), resources regenerated; only API names, Liquid Glass and loanwords (Badge, OK) stay as in English |
++| 20 | DONE (harmonyos-verify-spanish.jpeg, harmonyos-verify-arabic.jpeg: Spanish and Arabic show the HarmonyOS-only strings translated, e.g. oculta, vuelve tras 2 s; Arabic mirrors right to left; Mate 70 Pro emulator, HarmonyOS 6.0.1 (API 21), 127.0.0.1:5557, 718363f + working tree, 2026-11-16) | CrossPlatform/harmonyos-cyltabbar (cyltabbar, entry) | The HarmonyOS-only strings stay English in the 30 other languages (de 29 copies of English, fr / es 29, ar / ko / ja 27; report of the CYLSearchViewController session) | string.json of every language except zh_CN / zh_TW | scripts/harmonyos-l10n.json had only en, zh-Hans and zh-Hant | All 46 HarmonyOS-only keys translated in all 33 languages in scripts/harmonyos-l10n.json (merged with 3344398), resources regenerated; only API names, Liquid Glass and loanwords (Badge, OK) stay as in English |
+ | 21 | DONE (harmonyos-verify-configuration-svga-eba8c44.jpeg: tab titles 首页 / 发现 / 消息 / 我的 and the page title in Chinese; Mate 70 Pro emulator, HarmonyOS 6.0.1 (API 21), 127.0.0.1:5557, eba8c44, 2026-11-16) | CrossPlatform/harmonyos-cyltabbar (cyltabbar, entry) | SVGA configuration demo: tab titles and the page title are English (Home, Discover, Message, Me) in the Chinese UI | harmonyos-port-svga-demo-page.png | configurationWithRawFile ignored CYLTabBarControllerLocalization, and the SVGA file had none | Two layers: the demo page shows the file's English titles as localization keys (3eb7381; Home / Discover / Message / Me copied from Example-Shared/Configurations/Localization for 33 languages), and the library's configurationWithRawFile now also applies CYLTabBarControllerLocalization of a file, as iOS (6bd5b02) |
+ | 22 | DONE (harmonyos-verify-configuration-svga-eba8c44.jpeg: the page shows 页面：svga-home / svga-discover; Mate 70 Pro emulator, HarmonyOS 6.0.1 (API 21), 127.0.0.1:5557, eba8c44, 2026-11-16) | CrossPlatform/harmonyos-cyltabbar (entry) | Configuration demo page: the labels "identifier:" and "page:" are English, and "page: -" shows no page | harmonyos-port-svga-demo-page.png | Literal English labels in ConfigurationDemo.ets; the SVGA file had no CYLTabBarItemPageIdentifier | The page says which file, tab and page it is, through CYLLocalizedString (Configuration file / Tab / Page: %@, 33 languages; 3eb7381 + translations); each SVGA tab has a page identifier svga-<identifier> |
+ | 23 | DONE (by design, harmonyos-verify-liquid-glass-eba8c44.png: the 8 badge uses CYLBadgeAnimationTypeScale, a forever pulse from 1.4x to 0.6x, the same as iOS cyl_scale(fromScale: 1.4, toScale: 0.6); the two shots catch both ends; Mate 70 Pro emulator, HarmonyOS 6.0.1 (API 21), 127.0.0.1:5557, eba8c44, 2026-11-16) | CrossPlatform/harmonyos-cyltabbar (cyltabbar) | Liquid Glass: the "8" badge on 同城 is drawn about twice its size and covers the icon | harmonyos-flatdesign-liquidglass-taps-mate70pro.png col. 3 | Probably captured during the Scale animation (spring curve overshoots past 1) replayed when the style switches; not seen in the other columns | No code change; take the screenshot 1 s after switching the style and check the badge is 2 × radius |
+@@ -55,12 +55,13 @@
+ | 32 | DONE (harmonyos-system-tab-bar-plus-before-after.png, emulator 127.0.0.1:5559, 2026-11-16 11:01) | CrossPlatform/harmonyos-cyltabbar (entry) | The system tab bar page (推入到系统 UITabBarController) shows its page body "Home" in English in the Chinese UI | harmonyos-emulator-pages-b7fdf26.png, 4th screen | Text not passed through CYLLocalizedString | The page shows the selected tab's localized title (or the localized plus button name after a tap) |
+ | 33 | DONE (harmonyos-system-tab-bar-plus-before-after.png, emulator 127.0.0.1:5559, 2026-11-16 11:08) | CrossPlatform/harmonyos-cyltabbar (entry) | System tab bar page with another plus button: the plus button floats 80 vp above the bar, over the page, instead of sitting in the bar | User screenshot of 2026-11-16 10:48 (the same as harmonyos-emulator-pages-b7fdf26.png, 4th screen) | The row opened the ArkUI system Tabs page and drew a stand-in button with margin({ bottom: 80 }); the system bar has no plus button, and iOS opens a CYLTabBarController instead | As iOS CYLTabBarDemoRowPushSystemStyle: the row opens AnotherTabBar in the Liquid Glass style with the other (square) plus button; the system Tabs page (row "和系统 UITabBar 比较") draws no plus button |
+ | 34 | DONE (harmonyos-verify-pushed-page-eba8c44.jpeg: the navigation title fits on one line; Mate 70 Pro emulator, HarmonyOS 6.0.1 (API 21), 127.0.0.1:5557, eba8c44, 2026-11-16) | CrossPlatform/harmonyos-cyltabbar (entry) | Pushed pages: a long navigation title (推入到系统 UITabBarController（另一个加号按钮）) wraps onto two lines and crowds the bar | harmonyos-emulator-pages-b7fdf26.png, harmonyos-system-tab-bar-plus-before-after.png (top panel) | The nav titles of the pushed pages have no line limit | Nav titles of SystemTabs, AnotherTabBar, TextPage, PopPushDemo and ConfigurationFailures: maxLines(1), minFontSize(12) / maxFontSize(17), ellipsis |
+-| 35 | TODO need 模拟器截图验证 | CrossPlatform/harmonyos-cyltabbar (cyltabbar) | The tab bar moves up with the keyboard (it sits right above the keyboard while typing); it must stay fixed at the bottom, as on iOS | harmonyos-keyboard-moves-tab-bar-cylsearch.png cols. 2-3 (CYLSearchViewController HarmonyOS example on cyltabbar 3ddb96c, Mate 70 Pro emulator API 21, 2026-11-16 10:12; reported by the maintainer) | The app resizes its page for the keyboard (KeyboardAvoidMode.RESIZE); the tab bar is the last child of the controller's column, so it is laid out at the new, higher bottom | CYLTabBarController follows the window's keyboardHeightChange; while the keyboard is up and the avoid mode is not OFFSET, the tab bar container is Visibility.None (out of the layout), so it stays behind the keyboard and the content fills up to the keyboard; it comes back unmoved when the keyboard closes. OFFSET mode already keeps the bar in place |
+-| 36 | TODO need 模拟器截图验证 | CrossPlatform/harmonyos-cyltabbar (cyltabbar) | Configuration with a translucent bar color (#17203ACC): the strip under the gesture bar looks gray / lighter than the bar | Emulator check of the Rive demo (CYLTableViewPlaceHolder session, df8664f) | The bar row and its container both painted the translucent color: two layers over the bar, one under the gesture bar | Classic / FlatDesign: only the container paints tabBarBackgroundColor, the row is transparent (Liquid Glass keeps its capsule color) |
+-| 37 | TODO need 模拟器截图验证 | CrossPlatform/harmonyos-cyltabbar (cyltabbar, entry) | The emulator went down while the Rive demo (row "Rive Tab 图标（配置文件）") was opened and its Messages tab tapped, with the Canvas renderer already on the emulator | 2026-11-16 ~17:47, emulator CYL TabBar Test (127.0.0.1:5559), HAP of df8664f: hdc lost the target, kernel.log shows a fresh boot at ~17:48 and hdc did not reconnect for 3+ minutes; no screenshot of the Rive page | Most likely the host, not Rive: after a restart the same emulator dropped twice more before reaching the Rive page (while scrolling Home and before the first Home screenshot, a page with Lottie and no Rive); no jscrash or cppcrash of com.cyl.tabbar.harmony, only sceneboard sysfreeze logs; the Mac ran 3 HarmonyOS emulators and an Android one at about 130% CPU each. Earlier the same build showed the Rive page and 3 tab switches without a crash | Retest the Rive demo on a less loaded host (one HarmonyOS emulator running) |
++| 35 | DONE (harmonyos-verify-keyboard-fixed-tab-bar.jpeg: CYLSearchViewController HarmonyOS example (KeyboardAvoidMode.RESIZE) built with cyltabbar 696efb5; with the keyboard up the tab bar stays behind it and the results fill up to the keyboard; after 取消 the bar is back at y 2563 px, unmoved; Mate 70 Pro emulator, HarmonyOS 6.0.1 (API 21), 127.0.0.1:5557, 2026-11-16) | CrossPlatform/harmonyos-cyltabbar (cyltabbar) | The tab bar moves up with the keyboard (it sits right above the keyboard while typing); it must stay fixed at the bottom, as on iOS | harmonyos-keyboard-moves-tab-bar-cylsearch.png cols. 2-3 (CYLSearchViewController HarmonyOS example on cyltabbar 3ddb96c, Mate 70 Pro emulator API 21, 2026-11-16 10:12; reported by the maintainer) | The app resizes its page for the keyboard (KeyboardAvoidMode.RESIZE); the tab bar is the last child of the controller's column, so it is laid out at the new, higher bottom | CYLTabBarController follows the window's keyboardHeightChange; while the keyboard is up and the avoid mode is not OFFSET, the tab bar container is Visibility.None (out of the layout), so it stays behind the keyboard and the content fills up to the keyboard; it comes back unmoved when the keyboard closes. OFFSET mode already keeps the bar in place |
++| 36 | DONE (harmonyos-verify-rive-configuration.png: the bar row and the strip under the gesture bar have the same color, RGB 70, 77, 96; Mate 70 Pro emulator, HarmonyOS 6.0.1 (API 21), 127.0.0.1:5557, 718363f + working tree, 2026-11-16) | CrossPlatform/harmonyos-cyltabbar (cyltabbar) | Configuration with a translucent bar color (#17203ACC): the strip under the gesture bar looks gray / lighter than the bar | Emulator check of the Rive demo (CYLTableViewPlaceHolder session, df8664f) | The bar row and its container both painted the translucent color: two layers over the bar, one under the gesture bar | Classic / FlatDesign: only the container paints tabBarBackgroundColor, the row is transparent (Liquid Glass keeps its capsule color) |
++| 37 | DONE (harmonyos-verify-rive-configuration.png: the Rive configuration demo opened and its 消息 tab was selected; the emulator stayed up; Mate 70 Pro emulator, HarmonyOS 6.0.1 (API 21), 127.0.0.1:5557, 718363f + working tree, 2026-11-16) | CrossPlatform/harmonyos-cyltabbar (cyltabbar, entry) | The emulator went down while the Rive demo (row "Rive Tab 图标（配置文件）") was opened and its Messages tab tapped, with the Canvas renderer already on the emulator | 2026-11-16 ~17:47, emulator CYL TabBar Test (127.0.0.1:5559), HAP of df8664f: hdc lost the target, kernel.log shows a fresh boot at ~17:48 and hdc did not reconnect for 3+ minutes; no screenshot of the Rive page | Most likely the host, not Rive: after a restart the same emulator dropped twice more before reaching the Rive page (while scrolling Home and before the first Home screenshot, a page with Lottie and no Rive); no jscrash or cppcrash of com.cyl.tabbar.harmony, only sceneboard sysfreeze logs; the Mac ran 3 HarmonyOS emulators and an Android one at about 130% CPU each. Earlier the same build showed the Rive page and 3 tab switches without a crash | Retest the Rive demo on a less loaded host (one HarmonyOS emulator running) |
+ | 38 | DONE (harmonyos-verify-skin-row-picker.jpeg: 太空 / 海洋 / 网络图标 / 默认; Mate 70 Pro emulator, HarmonyOS 6.0.1 (API 21), 127.0.0.1:5557, eba8c44, 2026-11-16) | CrossPlatform/harmonyos-cyltabbar (entry) | The skin picker lists the skins' English names (Ocean, Network, Default, Grapefruit) in the Chinese UI | Emulator check 2026-11-16 (skin picker opened from 换肤) | showSkinPicker passed theme.name (the English identifier) as the picker range | The range is the localized titles (CYLLocalizedString(theme.titleKey)), as the skin rows |
+ | 39 | DONE (harmonyos-verify-skin-row-picker.jpeg: 当前：海洋 after Ocean; Mate 70 Pro emulator, HarmonyOS 6.0.1 (API 21), 127.0.0.1:5557, eba8c44, 2026-11-16) | CrossPlatform/harmonyos-cyltabbar (entry) | The skin row's subtitle stays at 当前：默认 after another skin is applied | Emulator check 2026-11-16 (Ocean applied, subtitle still 默认) | The section ForEach key was the section title only, so ArkUI kept the old rows when a subtitle changed | The section key includes its rows' keys (id, title, subtitle) |
+-| 40 | TODO need 模拟器截图验证 | CrossPlatform/harmonyos-cyltabbar (entry) | The language picker offers only 跟随系统 / English / 简体中文, and the language row does not show the current language, unlike iOS | Emulator check 2026-11-16 | DEMO_LANGUAGES had three entries and the row title was static; iOS -cyl_presentLanguagePicker lists en, zh-Hans, hi, es, ar with flags, then 跟随系统, and the row reads 🌐 语言：<current> | Picker as iOS: 🇺🇸 English, 🇨🇳 简体中文, 🇮🇳 हिन्दी, 🇪🇸 Español, 🇸🇦 العربية, 跟随系统 (CYLSetLocalizationLanguage); the row title shows 🌐 语言：<current> |
++| 40 | DONE (harmonyos-verify-language-picker.jpeg: 🇺🇸 English, 🇨🇳 简体中文, 🇮🇳 हिन्दी, 🇪🇸 Español, 🇸🇦 العربية, 跟随系统, 取消, and the row 🌐 语言：🇨🇳 简体中文; Mate 70 Pro emulator, HarmonyOS 6.0.1 (API 21), 127.0.0.1:5557, 718363f + working tree, 2026-11-16) | CrossPlatform/harmonyos-cyltabbar (entry) | The language picker offers only 跟随系统 / English / 简体中文, and the language row does not show the current language, unlike iOS | Emulator check 2026-11-16 | DEMO_LANGUAGES had three entries and the row title was static; iOS -cyl_presentLanguagePicker lists en, zh-Hans, hi, es, ar with flags, then 跟随系统, and the row reads 🌐 语言：<current> | Picker as iOS: 🇺🇸 English, 🇨🇳 简体中文, 🇮🇳 हिन्दी, 🇪🇸 Español, 🇸🇦 العربية, 跟随系统 (CYLSetLocalizationLanguage); the row title shows 🌐 语言：<current> |
++| 41 | DONE (harmonyos-verify-nav-bar-es-ar.png: Spanish and Arabic bars with the buttons beside the title, no overlap; Mate 70 Pro emulator, HarmonyOS 6.0.1 (API 21), 127.0.0.1:5557, 718363f + working tree, 2026-11-16) | CrossPlatform/harmonyos-cyltabbar (entry) | In Spanish the Home navigation bar's left buttons (Diseño plano, Liquid Glass) run over the centred title Inicio | harmonyos-verify-spanish.jpeg (before the fix, emulator check 2026-11-16) | The left buttons were positioned absolutely over a row that centred the title, so longer translations overlapped it | Three-part bar as UINavigationBar: left buttons and right button share the sides (layoutWeight 1), the title stays centred (at most half the width, one line); button labels shrink to 9 fp, then ellipsize |
+ 
+ ## 目录 / Contents
+ 
+diff --git a/scripts/harmonyos-issues.json b/scripts/harmonyos-issues.json
+index b9f61438..0f3de9ad 100644
+--- a/scripts/harmonyos-issues.json
++++ b/scripts/harmonyos-issues.json
+@@ -154,7 +154,7 @@
+   },
+   {
+     "id": 18,
+-    "status": "TODO need 模拟器截图验证",
++    "status": "DONE (harmonyos-verify-traditional-chinese.jpeg: launched with --ps CYLDemoLanguage zh-Hant, the HarmonyOS-only strings read 隱藏後 2 秒恢復顯示 / 捲動時縮小; Mate 70 Pro emulator, HarmonyOS 6.0.1 (API 21), 127.0.0.1:5557, 718363f + working tree, 2026-11-16)",
+     "scope": "CrossPlatform/harmonyos-cyltabbar (l10n)",
+     "title": "Traditional Chinese shows English for every HarmonyOS-only string",
+     "evidence": "scripts/harmonyos-l10n.json had no zh-Hant table (reported in PR #804)",
+@@ -172,7 +172,7 @@
+   },
+   {
+     "id": 20,
+-    "status": "TODO need 模拟器截图验证",
++    "status": "DONE (harmonyos-verify-spanish.jpeg, harmonyos-verify-arabic.jpeg: Spanish and Arabic show the HarmonyOS-only strings translated, e.g. oculta, vuelve tras 2 s; Arabic mirrors right to left; Mate 70 Pro emulator, HarmonyOS 6.0.1 (API 21), 127.0.0.1:5557, 718363f + working tree, 2026-11-16)",
+     "scope": "CrossPlatform/harmonyos-cyltabbar (cyltabbar, entry)",
+     "title": "The HarmonyOS-only strings stay English in the 30 other languages (de 29 copies of English, fr / es 29, ar / ko / ja 27; report of the CYLSearchViewController session)",
+     "evidence": "string.json of every language except zh_CN / zh_TW",
+@@ -307,7 +307,7 @@
+   },
+   {
+     "id": 35,
+-    "status": "TODO need 模拟器截图验证",
++    "status": "DONE (harmonyos-verify-keyboard-fixed-tab-bar.jpeg: CYLSearchViewController HarmonyOS example (KeyboardAvoidMode.RESIZE) built with cyltabbar 696efb5; with the keyboard up the tab bar stays behind it and the results fill up to the keyboard; after 取消 the bar is back at y 2563 px, unmoved; Mate 70 Pro emulator, HarmonyOS 6.0.1 (API 21), 127.0.0.1:5557, 2026-11-16)",
+     "scope": "CrossPlatform/harmonyos-cyltabbar (cyltabbar)",
+     "title": "The tab bar moves up with the keyboard (it sits right above the keyboard while typing); it must stay fixed at the bottom, as on iOS",
+     "evidence": "harmonyos-keyboard-moves-tab-bar-cylsearch.png cols. 2-3 (CYLSearchViewController HarmonyOS example on cyltabbar 3ddb96c, Mate 70 Pro emulator API 21, 2026-11-16 10:12; reported by the maintainer)",
+@@ -316,7 +316,7 @@
+   },
+   {
+     "id": 36,
+-    "status": "TODO need 模拟器截图验证",
++    "status": "DONE (harmonyos-verify-rive-configuration.png: the bar row and the strip under the gesture bar have the same color, RGB 70, 77, 96; Mate 70 Pro emulator, HarmonyOS 6.0.1 (API 21), 127.0.0.1:5557, 718363f + working tree, 2026-11-16)",
+     "scope": "CrossPlatform/harmonyos-cyltabbar (cyltabbar)",
+     "title": "Configuration with a translucent bar color (#17203ACC): the strip under the gesture bar looks gray / lighter than the bar",
+     "evidence": "Emulator check of the Rive demo (CYLTableViewPlaceHolder session, df8664f)",
+@@ -325,7 +325,7 @@
+   },
+   {
+     "id": 37,
+-    "status": "TODO need 模拟器截图验证",
++    "status": "DONE (harmonyos-verify-rive-configuration.png: the Rive configuration demo opened and its 消息 tab was selected; the emulator stayed up; Mate 70 Pro emulator, HarmonyOS 6.0.1 (API 21), 127.0.0.1:5557, 718363f + working tree, 2026-11-16)",
+     "scope": "CrossPlatform/harmonyos-cyltabbar (cyltabbar, entry)",
+     "title": "The emulator went down while the Rive demo (row \"Rive Tab 图标（配置文件）\") was opened and its Messages tab tapped, with the Canvas renderer already on the emulator",
+     "evidence": "2026-11-16 ~17:47, emulator CYL TabBar Test (127.0.0.1:5559), HAP of df8664f: hdc lost the target, kernel.log shows a fresh boot at ~17:48 and hdc did not reconnect for 3+ minutes; no screenshot of the Rive page",
+@@ -352,11 +352,20 @@
+   },
+   {
+     "id": 40,
+-    "status": "TODO need 模拟器截图验证",
++    "status": "DONE (harmonyos-verify-language-picker.jpeg: 🇺🇸 English, 🇨🇳 简体中文, 🇮🇳 हिन्दी, 🇪🇸 Español, 🇸🇦 العربية, 跟随系统, 取消, and the row 🌐 语言：🇨🇳 简体中文; Mate 70 Pro emulator, HarmonyOS 6.0.1 (API 21), 127.0.0.1:5557, 718363f + working tree, 2026-11-16)",
+     "scope": "CrossPlatform/harmonyos-cyltabbar (entry)",
+     "title": "The language picker offers only 跟随系统 / English / 简体中文, and the language row does not show the current language, unlike iOS",
+     "evidence": "Emulator check 2026-11-16",
+     "cause": "DEMO_LANGUAGES had three entries and the row title was static; iOS -cyl_presentLanguagePicker lists en, zh-Hans, hi, es, ar with flags, then 跟随系统, and the row reads 🌐 语言：<current>",
+     "fix": "Picker as iOS: 🇺🇸 English, 🇨🇳 简体中文, 🇮🇳 हिन्दी, 🇪🇸 Español, 🇸🇦 العربية, 跟随系统 (CYLSetLocalizationLanguage); the row title shows 🌐 语言：<current>"
++  },
++  {
++    "id": 41,
++    "status": "DONE (harmonyos-verify-nav-bar-es-ar.png: Spanish and Arabic bars with the buttons beside the title, no overlap; Mate 70 Pro emulator, HarmonyOS 6.0.1 (API 21), 127.0.0.1:5557, 718363f + working tree, 2026-11-16)",
++    "scope": "CrossPlatform/harmonyos-cyltabbar (entry)",
++    "title": "In Spanish the Home navigation bar's left buttons (Diseño plano, Liquid Glass) run over the centred title Inicio",
++    "evidence": "harmonyos-verify-spanish.jpeg (before the fix, emulator check 2026-11-16)",
++    "cause": "The left buttons were positioned absolutely over a row that centred the title, so longer translations overlapped it",
++    "fix": "Three-part bar as UINavigationBar: left buttons and right button share the sides (layoutWeight 1), the title stays centred (at most half the width, one line); button labels shrink to 9 fp, then ellipsize"
+   }
+ ]

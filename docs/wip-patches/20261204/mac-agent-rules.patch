@@ -1,0 +1,38 @@
+diff --git a/AGENTS.md b/AGENTS.md
+index afda8e45..8e2a3dc8 100644
+--- a/AGENTS.md
++++ b/AGENTS.md
+@@ -120,8 +120,8 @@ Every rule has a tag. Each tag has a visible heading with its summary; the full
+ 
+ ## Reply greeting (tag: `reply-greeting`)
+ 
+-- Start every reply with `Hi, <OS>/<folder>:`, then answer. `<OS>` is the session's operating system; `<folder>` is the name of the session's working folder.
+-- Example: a macOS session in `/Volumes/obsidian/chenyilong/chenyilong/CYLTabBarController` starts with `Hi, macOS/CYLTabBarController:`.
++- Start every reply with `Hi, <OS>/<project>:`, then answer. `<OS>` is the session's operating system; `<project>` is the folder name of the Git project being worked on (the repository root), not the folder where the agent was launched.
++- Example: an agent launched in a parent folder `workspace/` that then runs `cd workspace/CYLTabBarController` starts with `Hi, macOS/CYLTabBarController:`, not `Hi, macOS/workspace:`.
+ - Full rule: at reference of this tag (not required; do not read by default).
+ 
+ ## How this file is organized (tag: `instructions`)
+diff --git a/docs/instructions/reply-greeting.md b/docs/instructions/reply-greeting.md
+index 31d4efd3..6e331f56 100644
+--- a/docs/instructions/reply-greeting.md
++++ b/docs/instructions/reply-greeting.md
+@@ -1,10 +1,13 @@
+ # Reply greeting (tag: `reply-greeting`)
+ 
+-Added 2026-11-28 by the owner. Applies to every reply in this repository.
++Added 2026-11-28 by the owner; clarified 2026-11-29. Applies to every reply in this repository.
+ 
+ 1. Start every reply with a greeting, then give the answer.
+-2. Format: `Hi, <OS>/<folder>:`
++2. Format: `Hi, <OS>/<project>:`
+    - `<OS>`: the operating system of the session (`macOS`, `Windows`, `Linux`).
+-   - `<folder>`: the name (last path component) of the session's working folder.
+-3. Example: a macOS session whose folder is `/Volumes/obsidian/chenyilong/chenyilong/CYLTabBarController` starts its
+-   reply with `Hi, macOS/CYLTabBarController:`.
++   - `<project>`: the folder name of the Git project being worked on, that is, the last path component of the
++     repository root (`basename "$(git rev-parse --show-toplevel)"`, run inside the project).
++   - It is **not** the folder where the agent process was launched. Agents are often launched in a parent folder and
++     then `cd` into the project. A subfolder of the project is not used either.
++3. Example: an agent launched in a parent folder `workspace/` runs `cd workspace/CYLTabBarController`. Its reply
++   starts with `Hi, macOS/CYLTabBarController:`. `Hi, macOS/workspace:` is wrong.

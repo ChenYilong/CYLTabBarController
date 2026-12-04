@@ -1,0 +1,2029 @@
+diff --git a/.github/ISSUE_TEMPLATE/-en-bug-report--cn-bug---.md b/.github/ISSUE_TEMPLATE/-en-bug-report--cn-bug---.md
+index 038145b4..d85b8209 100644
+--- a/.github/ISSUE_TEMPLATE/-en-bug-report--cn-bug---.md
++++ b/.github/ISSUE_TEMPLATE/-en-bug-report--cn-bug---.md
+@@ -7,9 +7,11 @@ assignees: ChenYilong
+ 
+ ---
+ 
+-![enter image description here](http://i68.tinypic.com/ifyhoo.jpg)
++<p align="center"><a href="https://github.com/ChenYilong/CYLTabBarController"><img src="https://repository-images.githubusercontent.com/44896762/c1d6e880-a8d8-11e9-8bb4-2da8ebc06f0a"></a></p>
++
+ 
+-----------
++
++--------------------------------------------
+ 
+ 
+ <p align="center">
+@@ -17,19 +19,37 @@ assignees: ChenYilong
+ <a href=""><img src="https://img.shields.io/badge/Swift-compatible-orange.svg"></a>
+ <a href=""><img src="https://img.shields.io/badge/platform-iOS%208.0%2B-ff69b5152950834.svg"></a>
+ <a href="https://github.com/ChenYilong/CYLTabBarController/blob/master/LICENSE"><img src="https://img.shields.io/badge/license-MIT-green.svg?style=flat"></a>
++
+ </p>
+ 
++
+ <p align="center">
+ <a href="https://github.com/ChenYilong/iOSBlog/issues/21"><img src="https://img.shields.io/static/v1.svg?label=QQ%E3%80%81Telegram%20Group&color=blue&message=%E7%82%B9%E5%87%BB%E8%8E%B7%E5%8F%96QQ%E3%80%81Telegram%E7%BE%A4%E4%BF%A1%E6%81%AF&color=green"></a>
+ </p>
+ 
+ <p align="center">
+-<a href="https://twitter.com/stevechen1010"><img src="https://img.shields.io/twitter/url/http/shields.io.svg?style=social&maxAge=2592000"></a>
+-<a href="http://weibo.com/luohanchenyilong"><img src="http://i67.tinypic.com/wbulbr.jpg"></a>
+-</a><a href="https://t.me/CYLTabBarController"><img src="http://i66.tinypic.com/of2hbn.jpg"></a></a> 
++<a href="https://github.com/ChenYilong/CYLTabBarController/releases.atom"><img src="https://img.shields.io/badge/RSS feed (full text feed)-订阅仓库版本更新-yellow.svg"></a>
+ </p>
+ 
+-----------
++<p align="center">
++<a href="https://github.com/ChenYilong/iOSBlog/releases.atom"><img src="https://img.shields.io/badge/RSS feed (full text feed)-订阅我的博客更新-yellow.svg"></a>
++</p>
++
++
++<p align="center"><a href="https://mp.weixin.qq.com/s/A4e5h3xgIEh6PInf1Rjqsw"><img src="http://ww4.sinaimg.cn/large/006tNc79ly1g5zsnmaw40g30go04ck08.gif"></a></p>
++
++<p align="center">
++ <a href="http://ww2.sinaimg.cn/large/006tNc79ly1g5et6q6sm5j30go0goaar.jpg"><img src="http://ww1.sinaimg.cn/large/006tNc79ly1g5esb5j4oaj300w00rdfn.jpg"></a>
++<a href="http://weibo.com/luohanchenyilong"><img src="https://tva1.sinaimg.cn/large/006y8mN6ly1g6um2edt3jj300w00q3y9.jpg"></a>
++<a href="https://twitter.com/iOSChenYilong"><img src="http://ww3.sinaimg.cn/large/006tNc79ly1g5erhikv2kj300w00wgld.jpg"></a>
++<a href="https://github.com/ChenYilong"><img src="http://ww3.sinaimg.cn/large/006tNc79gy1g5ercvzgxzj300w00wmwx.jpg"></a> 
++<a href="https://qm.qq.com/cgi-bin/qm/qr?k=SEdIYBh52YzquCEo8cmPwgkko1VgSAlw&authKey=sGcG%2BGB81DW%2Ba8v3dCufFSNoxhykAU61Uz%2B%2BqDiKQN2BGHP2xHYVI2tc0Cah2lpu"><img src="http://ww1.sinaimg.cn/large/006tNc79ly1g5euf38fedj300w00wjr5.jpg"></a>
++<a href="https://t.me/iosobjc"><img src="http://ww2.sinaimg.cn/large/006tNc79ly1g5eus39934j300w00w0r1.jpg"></a>
++<a href="http://s.zhihu.com/BU5Mp"><img src="http://ww4.sinaimg.cn/large/006tNc79ly1g5eu9melwaj300w00w3ya.jpg"></a>
++</p>
++
++
++--------------------------------------------
+ 
+ 
+ ## Base Info for this issue 
+diff --git a/.github/ISSUE_TEMPLATE/-en-feature-request--cn---------.md b/.github/ISSUE_TEMPLATE/-en-feature-request--cn---------.md
+index 4deb754c..58ebd5bf 100644
+--- a/.github/ISSUE_TEMPLATE/-en-feature-request--cn---------.md
++++ b/.github/ISSUE_TEMPLATE/-en-feature-request--cn---------.md
+@@ -7,9 +7,11 @@ assignees: ChenYilong
+ 
+ ---
+ 
+-![enter image description here](http://i68.tinypic.com/ifyhoo.jpg)
++<p align="center"><a href="https://github.com/ChenYilong/CYLTabBarController"><img src="https://repository-images.githubusercontent.com/44896762/c1d6e880-a8d8-11e9-8bb4-2da8ebc06f0a"></a></p>
+ 
+-----------
++
++
++--------------------------------------------
+ 
+ 
+ <p align="center">
+@@ -17,19 +19,38 @@ assignees: ChenYilong
+ <a href=""><img src="https://img.shields.io/badge/Swift-compatible-orange.svg"></a>
+ <a href=""><img src="https://img.shields.io/badge/platform-iOS%208.0%2B-ff69b5152950834.svg"></a>
+ <a href="https://github.com/ChenYilong/CYLTabBarController/blob/master/LICENSE"><img src="https://img.shields.io/badge/license-MIT-green.svg?style=flat"></a>
++
+ </p>
+ 
++
+ <p align="center">
+ <a href="https://github.com/ChenYilong/iOSBlog/issues/21"><img src="https://img.shields.io/static/v1.svg?label=QQ%E3%80%81Telegram%20Group&color=blue&message=%E7%82%B9%E5%87%BB%E8%8E%B7%E5%8F%96QQ%E3%80%81Telegram%E7%BE%A4%E4%BF%A1%E6%81%AF&color=green"></a>
+ </p>
+ 
+ <p align="center">
+-<a href="https://twitter.com/stevechen1010"><img src="https://img.shields.io/twitter/url/http/shields.io.svg?style=social&maxAge=2592000"></a>
+-<a href="http://weibo.com/luohanchenyilong"><img src="http://i67.tinypic.com/wbulbr.jpg"></a>
+-</a><a href="https://t.me/CYLTabBarController"><img src="http://i66.tinypic.com/of2hbn.jpg"></a></a> 
++<a href="https://github.com/ChenYilong/CYLTabBarController/releases.atom"><img src="https://img.shields.io/badge/RSS feed (full text feed)-订阅仓库版本更新-yellow.svg"></a>
++</p>
++
++<p align="center">
++<a href="https://github.com/ChenYilong/iOSBlog/releases.atom"><img src="https://img.shields.io/badge/RSS feed (full text feed)-订阅我的博客更新-yellow.svg"></a>
+ </p>
+ 
+-----------
++
++<p align="center"><a href="https://mp.weixin.qq.com/s/A4e5h3xgIEh6PInf1Rjqsw"><img src="http://ww4.sinaimg.cn/large/006tNc79ly1g5zsnmaw40g30go04ck08.gif"></a></p>
++
++<p align="center">
++ <a href="http://ww2.sinaimg.cn/large/006tNc79ly1g5et6q6sm5j30go0goaar.jpg"><img src="http://ww1.sinaimg.cn/large/006tNc79ly1g5esb5j4oaj300w00rdfn.jpg"></a>
++<a href="http://weibo.com/luohanchenyilong"><img src="https://tva1.sinaimg.cn/large/006y8mN6ly1g6um2edt3jj300w00q3y9.jpg"></a>
++<a href="https://twitter.com/iOSChenYilong"><img src="http://ww3.sinaimg.cn/large/006tNc79ly1g5erhikv2kj300w00wgld.jpg"></a>
++<a href="https://github.com/ChenYilong"><img src="http://ww3.sinaimg.cn/large/006tNc79gy1g5ercvzgxzj300w00wmwx.jpg"></a> 
++<a href="https://qm.qq.com/cgi-bin/qm/qr?k=SEdIYBh52YzquCEo8cmPwgkko1VgSAlw&authKey=sGcG%2BGB81DW%2Ba8v3dCufFSNoxhykAU61Uz%2B%2BqDiKQN2BGHP2xHYVI2tc0Cah2lpu"><img src="http://ww1.sinaimg.cn/large/006tNc79ly1g5euf38fedj300w00wjr5.jpg"></a>
++<a href="https://t.me/iosobjc"><img src="http://ww2.sinaimg.cn/large/006tNc79ly1g5eus39934j300w00w0r1.jpg"></a>
++<a href="http://s.zhihu.com/BU5Mp"><img src="http://ww4.sinaimg.cn/large/006tNc79ly1g5eu9melwaj300w00w3ya.jpg"></a>
++</p>
++
++
++--------------------------------------------
++
+ 
+ **Is your feature request related to a problem? Please describe.**
+ <!--- A clear and concise description of what the problem is. Ex. I'm always frustrated when [...]-->
+diff --git a/.github/ISSUE_TEMPLATE/qa----.md b/.github/ISSUE_TEMPLATE/qa----.md
+index 4a52d01d..4b26877f 100644
+--- a/.github/ISSUE_TEMPLATE/qa----.md
++++ b/.github/ISSUE_TEMPLATE/qa----.md
+@@ -7,9 +7,11 @@ assignees: ChenYilong
+ 
+ ---
+ 
+-![enter image description here](http://i68.tinypic.com/ifyhoo.jpg)
++<p align="center"><a href="https://github.com/ChenYilong/CYLTabBarController"><img src="https://repository-images.githubusercontent.com/44896762/c1d6e880-a8d8-11e9-8bb4-2da8ebc06f0a"></a></p>
+ 
+-----------
++
++
++--------------------------------------------
+ 
+ 
+ <p align="center">
+@@ -17,21 +19,37 @@ assignees: ChenYilong
+ <a href=""><img src="https://img.shields.io/badge/Swift-compatible-orange.svg"></a>
+ <a href=""><img src="https://img.shields.io/badge/platform-iOS%208.0%2B-ff69b5152950834.svg"></a>
+ <a href="https://github.com/ChenYilong/CYLTabBarController/blob/master/LICENSE"><img src="https://img.shields.io/badge/license-MIT-green.svg?style=flat"></a>
++
+ </p>
+ 
++
+ <p align="center">
+ <a href="https://github.com/ChenYilong/iOSBlog/issues/21"><img src="https://img.shields.io/static/v1.svg?label=QQ%E3%80%81Telegram%20Group&color=blue&message=%E7%82%B9%E5%87%BB%E8%8E%B7%E5%8F%96QQ%E3%80%81Telegram%E7%BE%A4%E4%BF%A1%E6%81%AF&color=green"></a>
+ </p>
+ 
+ <p align="center">
+-<a href="https://twitter.com/stevechen1010"><img src="https://img.shields.io/twitter/url/http/shields.io.svg?style=social&maxAge=2592000"></a>
+-<a href="http://weibo.com/luohanchenyilong"><img src="http://i67.tinypic.com/wbulbr.jpg"></a>
+-</a><a href="https://t.me/CYLTabBarController"><img src="http://i66.tinypic.com/of2hbn.jpg"></a></a> 
++<a href="https://github.com/ChenYilong/CYLTabBarController/releases.atom"><img src="https://img.shields.io/badge/RSS feed (full text feed)-订阅仓库版本更新-yellow.svg"></a>
+ </p>
+ 
+-----------
++<p align="center">
++<a href="https://github.com/ChenYilong/iOSBlog/releases.atom"><img src="https://img.shields.io/badge/RSS feed (full text feed)-订阅我的博客更新-yellow.svg"></a>
++</p>
++
++
++<p align="center"><a href="https://mp.weixin.qq.com/s/A4e5h3xgIEh6PInf1Rjqsw"><img src="http://ww4.sinaimg.cn/large/006tNc79ly1g5zsnmaw40g30go04ck08.gif"></a></p>
++
++<p align="center">
++ <a href="http://ww2.sinaimg.cn/large/006tNc79ly1g5et6q6sm5j30go0goaar.jpg"><img src="http://ww1.sinaimg.cn/large/006tNc79ly1g5esb5j4oaj300w00rdfn.jpg"></a>
++<a href="http://weibo.com/luohanchenyilong"><img src="https://tva1.sinaimg.cn/large/006y8mN6ly1g6um2edt3jj300w00q3y9.jpg"></a>
++<a href="https://twitter.com/iOSChenYilong"><img src="http://ww3.sinaimg.cn/large/006tNc79ly1g5erhikv2kj300w00wgld.jpg"></a>
++<a href="https://github.com/ChenYilong"><img src="http://ww3.sinaimg.cn/large/006tNc79gy1g5ercvzgxzj300w00wmwx.jpg"></a> 
++<a href="https://qm.qq.com/cgi-bin/qm/qr?k=SEdIYBh52YzquCEo8cmPwgkko1VgSAlw&authKey=sGcG%2BGB81DW%2Ba8v3dCufFSNoxhykAU61Uz%2B%2BqDiKQN2BGHP2xHYVI2tc0Cah2lpu"><img src="http://ww1.sinaimg.cn/large/006tNc79ly1g5euf38fedj300w00wjr5.jpg"></a>
++<a href="https://t.me/iosobjc"><img src="http://ww2.sinaimg.cn/large/006tNc79ly1g5eus39934j300w00w0r1.jpg"></a>
++<a href="http://s.zhihu.com/BU5Mp"><img src="http://ww4.sinaimg.cn/large/006tNc79ly1g5eu9melwaj300w00w3ya.jpg"></a>
++</p>
+ 
+ 
++--------------------------------------------
+ 
+ ## My issue:
+ <!--- Please describe which issue do you want to fix. -->
+diff --git a/.github/pull_request_template.md b/.github/pull_request_template.md
+index 409e23f0..722be28c 100644
+--- a/.github/pull_request_template.md
++++ b/.github/pull_request_template.md
+@@ -1,7 +1,8 @@
++<p align="center"><a href="https://github.com/ChenYilong/CYLTabBarController"><img src="https://repository-images.githubusercontent.com/44896762/c1d6e880-a8d8-11e9-8bb4-2da8ebc06f0a"></a></p>
+ 
+-![enter image description here](http://i68.tinypic.com/ifyhoo.jpg)
+ 
+-----------
++
++--------------------------------------------
+ 
+ 
+ <p align="center">
+@@ -9,19 +10,37 @@
+ <a href=""><img src="https://img.shields.io/badge/Swift-compatible-orange.svg"></a>
+ <a href=""><img src="https://img.shields.io/badge/platform-iOS%208.0%2B-ff69b5152950834.svg"></a>
+ <a href="https://github.com/ChenYilong/CYLTabBarController/blob/master/LICENSE"><img src="https://img.shields.io/badge/license-MIT-green.svg?style=flat"></a>
++
+ </p>
+ 
++
+ <p align="center">
+ <a href="https://github.com/ChenYilong/iOSBlog/issues/21"><img src="https://img.shields.io/static/v1.svg?label=QQ%E3%80%81Telegram%20Group&color=blue&message=%E7%82%B9%E5%87%BB%E8%8E%B7%E5%8F%96QQ%E3%80%81Telegram%E7%BE%A4%E4%BF%A1%E6%81%AF&color=green"></a>
+ </p>
+ 
+ <p align="center">
+-<a href="https://twitter.com/iOSChenYilong"><img src="https://img.shields.io/twitter/url/http/shields.io.svg?style=social&maxAge=2592000"></a>
+-<a href="http://weibo.com/luohanchenyilong"><img src="http://i67.tinypic.com/wbulbr.jpg"></a>
+-</a><a href="https://t.me/CYLTabBarController"><img src="http://i66.tinypic.com/of2hbn.jpg"></a></a> 
++<a href="https://github.com/ChenYilong/CYLTabBarController/releases.atom"><img src="https://img.shields.io/badge/RSS feed (full text feed)-订阅仓库版本更新-yellow.svg"></a>
++</p>
++
++<p align="center">
++<a href="https://github.com/ChenYilong/iOSBlog/releases.atom"><img src="https://img.shields.io/badge/RSS feed (full text feed)-订阅我的博客更新-yellow.svg"></a>
+ </p>
+ 
+-----------
++
++<p align="center"><a href="https://mp.weixin.qq.com/s/A4e5h3xgIEh6PInf1Rjqsw"><img src="http://ww4.sinaimg.cn/large/006tNc79ly1g5zsnmaw40g30go04ck08.gif"></a></p>
++
++<p align="center">
++ <a href="http://ww2.sinaimg.cn/large/006tNc79ly1g5et6q6sm5j30go0goaar.jpg"><img src="http://ww1.sinaimg.cn/large/006tNc79ly1g5esb5j4oaj300w00rdfn.jpg"></a>
++<a href="http://weibo.com/luohanchenyilong"><img src="https://tva1.sinaimg.cn/large/006y8mN6ly1g6um2edt3jj300w00q3y9.jpg"></a>
++<a href="https://twitter.com/iOSChenYilong"><img src="http://ww3.sinaimg.cn/large/006tNc79ly1g5erhikv2kj300w00wgld.jpg"></a>
++<a href="https://github.com/ChenYilong"><img src="http://ww3.sinaimg.cn/large/006tNc79gy1g5ercvzgxzj300w00wmwx.jpg"></a> 
++<a href="https://qm.qq.com/cgi-bin/qm/qr?k=SEdIYBh52YzquCEo8cmPwgkko1VgSAlw&authKey=sGcG%2BGB81DW%2Ba8v3dCufFSNoxhykAU61Uz%2B%2BqDiKQN2BGHP2xHYVI2tc0Cah2lpu"><img src="http://ww1.sinaimg.cn/large/006tNc79ly1g5euf38fedj300w00wjr5.jpg"></a>
++<a href="https://t.me/iosobjc"><img src="http://ww2.sinaimg.cn/large/006tNc79ly1g5eus39934j300w00w0r1.jpg"></a>
++<a href="http://s.zhihu.com/BU5Mp"><img src="http://ww4.sinaimg.cn/large/006tNc79ly1g5eu9melwaj300w00w3ya.jpg"></a>
++</p>
++
++
++--------------------------------------------
+ 
+ 
+ 
+diff --git a/CYLTabBarController.podspec b/CYLTabBarController.podspec
+index 1109107a..a3075fc0 100644
+--- a/CYLTabBarController.podspec
++++ b/CYLTabBarController.podspec
+@@ -1,6 +1,6 @@
+ Pod::Spec.new do |s|
+   s.name         = "CYLTabBarController"
+-  s.version      = "1.28.3"
++  s.version      = "1.28.4"
+   s.summary      = "Highly customizable tabBar and tabBarController for iOS"
+   s.description  = "[EN]It is an iOS UI module library for adding animation to iOS tabbar items and icons with Lottie.  [CN]【中国特色 TabBar】一行代码实现 Lottie 动画TabBar，支持中间带+号的TabBar样式，自带红点角标，支持动态刷新。【iOS12 & iPhone XS MAX supported】"
+   s.homepage     = "https://github.com/ChenYilong/CYLTabBarController"
+@@ -11,13 +11,12 @@ Pod::Spec.new do |s|
+   s.source       = { :git => "https://github.com/ChenYilong/CYLTabBarController.git", :tag => s.version.to_s }
+  
+   s.requires_arc = true
+-
+-
+   s.default_subspec = 'Core'
+ 
+   s.subspec 'Core' do |core|
+-  core.source_files  = 'CYLTabBarController', 'CYLTabBarController/**/*.{h,m}'
+-  core.public_header_files = 'CYLTabBarController/**/*.h'
++#    core.dependency 'SVGAPlayer', '~> 2.3.4'
++    core.source_files  = 'CYLTabBarController', 'CYLTabBarController/**/*.{h,m}'
++    core.public_header_files = 'CYLTabBarController/**/*.h'
+   end
+ 
+   s.subspec 'Lottie' do |lottie|
+diff --git a/CYLTabBarController.xcodeproj/project.pbxproj b/CYLTabBarController.xcodeproj/project.pbxproj
+index 1f27728f..561c074e 100644
+--- a/CYLTabBarController.xcodeproj/project.pbxproj
++++ b/CYLTabBarController.xcodeproj/project.pbxproj
+@@ -36,6 +36,10 @@
+ 		9AE942E81BDC933E00354519 /* Main.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 9AE942CD1BDC933E00354519 /* Main.storyboard */; };
+ 		9AE942EF1BDC933E00354519 /* Images.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 9AE942E31BDC933E00354519 /* Images.xcassets */; };
+ 		9AE942F11BDC933E00354519 /* main.m in Sources */ = {isa = PBXBuildFile; fileRef = 9AE942E51BDC933E00354519 /* main.m */; };
++		9AF5EBE42327A5FE00B5FA28 /* tab2.svga in Resources */ = {isa = PBXBuildFile; fileRef = 9AF5EBE02327A5FE00B5FA28 /* tab2.svga */; };
++		9AF5EBE52327A5FE00B5FA28 /* tab3.svga in Resources */ = {isa = PBXBuildFile; fileRef = 9AF5EBE12327A5FE00B5FA28 /* tab3.svga */; };
++		9AF5EBE62327A5FE00B5FA28 /* tab0.svga in Resources */ = {isa = PBXBuildFile; fileRef = 9AF5EBE22327A5FE00B5FA28 /* tab0.svga */; };
++		9AF5EBE72327A5FE00B5FA28 /* tab1.svga in Resources */ = {isa = PBXBuildFile; fileRef = 9AF5EBE32327A5FE00B5FA28 /* tab1.svga */; };
+ /* End PBXBuildFile section */
+ 
+ /* Begin PBXFileReference section */
+@@ -85,6 +89,10 @@
+ 		9AE942E31BDC933E00354519 /* Images.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Images.xcassets; sourceTree = "<group>"; };
+ 		9AE942E41BDC933E00354519 /* Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+ 		9AE942E51BDC933E00354519 /* main.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = main.m; sourceTree = "<group>"; };
++		9AF5EBE02327A5FE00B5FA28 /* tab2.svga */ = {isa = PBXFileReference; lastKnownFileType = file; path = tab2.svga; sourceTree = "<group>"; };
++		9AF5EBE12327A5FE00B5FA28 /* tab3.svga */ = {isa = PBXFileReference; lastKnownFileType = file; path = tab3.svga; sourceTree = "<group>"; };
++		9AF5EBE22327A5FE00B5FA28 /* tab0.svga */ = {isa = PBXFileReference; lastKnownFileType = file; path = tab0.svga; sourceTree = "<group>"; };
++		9AF5EBE32327A5FE00B5FA28 /* tab1.svga */ = {isa = PBXFileReference; lastKnownFileType = file; path = tab1.svga; sourceTree = "<group>"; };
+ /* End PBXFileReference section */
+ 
+ /* Begin PBXFrameworksBuildPhase section */
+@@ -179,6 +187,7 @@
+ 		9A3865CF22663549008EE46F /* Other */ = {
+ 			isa = PBXGroup;
+ 			children = (
++				9AF5EBDF2327A5FE00B5FA28 /* SVGAResources */,
+ 				9A3865D5226635A1008EE46F /* LottieResources */,
+ 			);
+ 			path = Other;
+@@ -279,6 +288,17 @@
+ 			path = Classes;
+ 			sourceTree = "<group>";
+ 		};
++		9AF5EBDF2327A5FE00B5FA28 /* SVGAResources */ = {
++			isa = PBXGroup;
++			children = (
++				9AF5EBE02327A5FE00B5FA28 /* tab2.svga */,
++				9AF5EBE12327A5FE00B5FA28 /* tab3.svga */,
++				9AF5EBE22327A5FE00B5FA28 /* tab0.svga */,
++				9AF5EBE32327A5FE00B5FA28 /* tab1.svga */,
++			);
++			path = SVGAResources;
++			sourceTree = "<group>";
++		};
+ /* End PBXGroup section */
+ 
+ /* Begin PBXNativeTarget section */
+@@ -342,9 +362,11 @@
+ 				9AE942EF1BDC933E00354519 /* Images.xcassets in Resources */,
+ 				9AD7F5BE22B7D695004BF0A0 /* img_tab_home_0.png in Resources */,
+ 				9AE942E71BDC933E00354519 /* LaunchScreen.xib in Resources */,
++				9AF5EBE52327A5FE00B5FA28 /* tab3.svga in Resources */,
+ 				9AD7F5B122B7D4B6004BF0A0 /* gray_tabbar_home_animation.json in Resources */,
+ 				9A3865F82266FA3C008EE46F /* tab_search_animate.json in Resources */,
+ 				9AD7F5BA22B7D695004BF0A0 /* img_tab_message_0.png in Resources */,
++				9AF5EBE62327A5FE00B5FA28 /* tab0.svga in Resources */,
+ 				9AD7F5B022B7D4B6004BF0A0 /* gray_tabbar_me_animation.json in Resources */,
+ 				9AD7F5B222B7D4B6004BF0A0 /* gray_tabbar_message_animation.json in Resources */,
+ 				9AD7F5C022B7D695004BF0A0 /* img_tab_me_0.png in Resources */,
+@@ -354,8 +376,10 @@
+ 				9AD7F5BC22B7D695004BF0A0 /* img_tab_home_1.png in Resources */,
+ 				9AD7F5BD22B7D695004BF0A0 /* img_tab_home_2.png in Resources */,
+ 				9A3865F62266FA3C008EE46F /* tab_message_animate.json in Resources */,
++				9AF5EBE72327A5FE00B5FA28 /* tab1.svga in Resources */,
+ 				9AD7F5BB22B7D695004BF0A0 /* img_tab_me_1.png in Resources */,
+ 				9AD7F5BF22B7D695004BF0A0 /* img_tab_message_1.png in Resources */,
++				9AF5EBE42327A5FE00B5FA28 /* tab2.svga in Resources */,
+ 			);
+ 			runOnlyForDeploymentPostprocessing = 0;
+ 		};
+@@ -371,12 +395,18 @@
+ 				"${PODS_ROOT}/Target Support Files/Pods-CYLTabBarController/Pods-CYLTabBarController-frameworks.sh",
+ 				"${BUILT_PRODUCTS_DIR}/CYLTabBarController/CYLTabBarController.framework",
+ 				"${BUILT_PRODUCTS_DIR}/MJRefresh/MJRefresh.framework",
++				"${BUILT_PRODUCTS_DIR}/Protobuf/Protobuf.framework",
++				"${BUILT_PRODUCTS_DIR}/SSZipArchive/SSZipArchive.framework",
++				"${BUILT_PRODUCTS_DIR}/SVGAPlayer/SVGAPlayer.framework",
+ 				"${BUILT_PRODUCTS_DIR}/lottie-ios/Lottie.framework",
+ 			);
+ 			name = "[CP] Embed Pods Frameworks";
+ 			outputPaths = (
+ 				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/CYLTabBarController.framework",
+ 				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/MJRefresh.framework",
++				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/Protobuf.framework",
++				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/SSZipArchive.framework",
++				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/SVGAPlayer.framework",
+ 				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/Lottie.framework",
+ 			);
+ 			runOnlyForDeploymentPostprocessing = 0;
+@@ -560,6 +590,8 @@
+ 			buildSettings = {
+ 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+ 				ASSETCATALOG_COMPILER_LAUNCHIMAGE_NAME = LaunchImage;
++				CLANG_ALLOW_NON_MODULAR_INCLUDES_IN_FRAMEWORK_MODULES = YES;
++				CLANG_ENABLE_MODULES = NO;
+ 				CODE_SIGN_ENTITLEMENTS = CYLTabBarController/CYLTabBarController.entitlements;
+ 				CODE_SIGN_IDENTITY = "iPhone Developer";
+ 				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Developer";
+@@ -583,6 +615,8 @@
+ 			buildSettings = {
+ 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+ 				ASSETCATALOG_COMPILER_LAUNCHIMAGE_NAME = LaunchImage;
++				CLANG_ALLOW_NON_MODULAR_INCLUDES_IN_FRAMEWORK_MODULES = YES;
++				CLANG_ENABLE_MODULES = NO;
+ 				CODE_SIGN_ENTITLEMENTS = CYLTabBarController/CYLTabBarController.entitlements;
+ 				CODE_SIGN_IDENTITY = "iPhone Developer";
+ 				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Developer";
+diff --git a/CYLTabBarController.xcodeproj/xcuserdata/chenyilong.xcuserdatad/xcdebugger/Breakpoints_v2.xcbkptlist b/CYLTabBarController.xcodeproj/xcuserdata/chenyilong.xcuserdatad/xcdebugger/Breakpoints_v2.xcbkptlist
+index 9574d78a..974b44cd 100644
+--- a/CYLTabBarController.xcodeproj/xcuserdata/chenyilong.xcuserdatad/xcdebugger/Breakpoints_v2.xcbkptlist
++++ b/CYLTabBarController.xcodeproj/xcuserdata/chenyilong.xcuserdatad/xcdebugger/Breakpoints_v2.xcbkptlist
+@@ -1,11 +1,13 @@
+ <?xml version="1.0" encoding="UTF-8"?>
+ <Bucket
++   uuid = "81C83E31-64FE-4DDB-850B-0214B753B608"
+    type = "1"
+    version = "2.0">
+    <Breakpoints>
+       <BreakpointProxy
+          BreakpointExtensionID = "Xcode.Breakpoint.ExceptionBreakpoint">
+          <BreakpointContent
++            uuid = "B3E15752-559C-4AB5-856F-6CD7FA300DD7"
+             shouldBeEnabled = "Yes"
+             ignoreCount = "0"
+             continueAfterRunningActions = "No"
+@@ -16,6 +18,7 @@
+       <BreakpointProxy
+          BreakpointExtensionID = "Xcode.Breakpoint.ExceptionBreakpoint">
+          <BreakpointContent
++            uuid = "81113F7D-4A2A-4242-9F37-507DC9527636"
+             shouldBeEnabled = "Yes"
+             ignoreCount = "0"
+             continueAfterRunningActions = "No"
+diff --git a/CYLTabBarController.xcodeproj/xcuserdata/chenyilong.xcuserdatad/xcschemes/CYLTabBarController.xcscheme b/CYLTabBarController.xcodeproj/xcuserdata/chenyilong.xcuserdatad/xcschemes/CYLTabBarController.xcscheme
+deleted file mode 100644
+index 0b440122..00000000
+--- a/CYLTabBarController.xcodeproj/xcuserdata/chenyilong.xcuserdatad/xcschemes/CYLTabBarController.xcscheme
++++ /dev/null
+@@ -1,115 +0,0 @@
+-<?xml version="1.0" encoding="UTF-8"?>
+-<Scheme
+-   LastUpgradeVersion = "1010"
+-   version = "1.3">
+-   <BuildAction
+-      parallelizeBuildables = "YES"
+-      buildImplicitDependencies = "YES">
+-      <BuildActionEntries>
+-         <BuildActionEntry
+-            buildForTesting = "YES"
+-            buildForRunning = "YES"
+-            buildForProfiling = "YES"
+-            buildForArchiving = "YES"
+-            buildForAnalyzing = "YES">
+-            <BuildableReference
+-               BuildableIdentifier = "primary"
+-               BlueprintIdentifier = "9AE942731BDC91B800354519"
+-               BuildableName = "CYLTabBarController.app"
+-               BlueprintName = "CYLTabBarController"
+-               ReferencedContainer = "container:CYLTabBarController.xcodeproj">
+-            </BuildableReference>
+-         </BuildActionEntry>
+-         <BuildActionEntry
+-            buildForTesting = "YES"
+-            buildForRunning = "YES"
+-            buildForProfiling = "NO"
+-            buildForArchiving = "NO"
+-            buildForAnalyzing = "YES">
+-            <BuildableReference
+-               BuildableIdentifier = "primary"
+-               BlueprintIdentifier = "9AE9428C1BDC91B900354519"
+-               BuildableName = "CYLTabBarControllerTests.xctest"
+-               BlueprintName = "CYLTabBarControllerTests"
+-               ReferencedContainer = "container:CYLTabBarController.xcodeproj">
+-            </BuildableReference>
+-         </BuildActionEntry>
+-      </BuildActionEntries>
+-   </BuildAction>
+-   <TestAction
+-      buildConfiguration = "Debug"
+-      selectedDebuggerIdentifier = "Xcode.DebuggerFoundation.Debugger.LLDB"
+-      selectedLauncherIdentifier = "Xcode.DebuggerFoundation.Launcher.LLDB"
+-      shouldUseLaunchSchemeArgsEnv = "YES">
+-      <Testables>
+-         <TestableReference
+-            skipped = "NO">
+-            <BuildableReference
+-               BuildableIdentifier = "primary"
+-               BlueprintIdentifier = "9AE9428C1BDC91B900354519"
+-               BuildableName = "CYLTabBarControllerTests.xctest"
+-               BlueprintName = "CYLTabBarControllerTests"
+-               ReferencedContainer = "container:CYLTabBarController.xcodeproj">
+-            </BuildableReference>
+-         </TestableReference>
+-      </Testables>
+-      <MacroExpansion>
+-         <BuildableReference
+-            BuildableIdentifier = "primary"
+-            BlueprintIdentifier = "9AE942731BDC91B800354519"
+-            BuildableName = "CYLTabBarController.app"
+-            BlueprintName = "CYLTabBarController"
+-            ReferencedContainer = "container:CYLTabBarController.xcodeproj">
+-         </BuildableReference>
+-      </MacroExpansion>
+-      <AdditionalOptions>
+-      </AdditionalOptions>
+-   </TestAction>
+-   <LaunchAction
+-      buildConfiguration = "Debug"
+-      selectedDebuggerIdentifier = "Xcode.DebuggerFoundation.Debugger.LLDB"
+-      selectedLauncherIdentifier = "Xcode.DebuggerFoundation.Launcher.LLDB"
+-      launchStyle = "0"
+-      useCustomWorkingDirectory = "NO"
+-      ignoresPersistentStateOnLaunch = "NO"
+-      debugDocumentVersioning = "YES"
+-      debugServiceExtension = "internal"
+-      allowLocationSimulation = "YES">
+-      <BuildableProductRunnable
+-         runnableDebuggingMode = "0">
+-         <BuildableReference
+-            BuildableIdentifier = "primary"
+-            BlueprintIdentifier = "9AE942731BDC91B800354519"
+-            BuildableName = "CYLTabBarController.app"
+-            BlueprintName = "CYLTabBarController"
+-            ReferencedContainer = "container:CYLTabBarController.xcodeproj">
+-         </BuildableReference>
+-      </BuildableProductRunnable>
+-      <AdditionalOptions>
+-      </AdditionalOptions>
+-   </LaunchAction>
+-   <ProfileAction
+-      buildConfiguration = "Release"
+-      shouldUseLaunchSchemeArgsEnv = "YES"
+-      savedToolIdentifier = ""
+-      useCustomWorkingDirectory = "NO"
+-      debugDocumentVersioning = "YES">
+-      <BuildableProductRunnable
+-         runnableDebuggingMode = "0">
+-         <BuildableReference
+-            BuildableIdentifier = "primary"
+-            BlueprintIdentifier = "9AE942731BDC91B800354519"
+-            BuildableName = "CYLTabBarController.app"
+-            BlueprintName = "CYLTabBarController"
+-            ReferencedContainer = "container:CYLTabBarController.xcodeproj">
+-         </BuildableReference>
+-      </BuildableProductRunnable>
+-   </ProfileAction>
+-   <AnalyzeAction
+-      buildConfiguration = "Debug">
+-   </AnalyzeAction>
+-   <ArchiveAction
+-      buildConfiguration = "Release"
+-      revealArchiveInOrganizer = "YES">
+-   </ArchiveAction>
+-</Scheme>
+diff --git a/CYLTabBarController.xcodeproj/xcuserdata/chenyilong.xcuserdatad/xcschemes/xcschememanagement.plist b/CYLTabBarController.xcodeproj/xcuserdata/chenyilong.xcuserdatad/xcschemes/xcschememanagement.plist
+index 41b624bf..9c814415 100644
+--- a/CYLTabBarController.xcodeproj/xcuserdata/chenyilong.xcuserdatad/xcschemes/xcschememanagement.plist
++++ b/CYLTabBarController.xcodeproj/xcuserdata/chenyilong.xcuserdatad/xcschemes/xcschememanagement.plist
+@@ -3,13 +3,7 @@
+ <plist version="1.0">
+ <dict>
+ 	<key>SchemeUserState</key>
+-	<dict>
+-		<key>CYLTabBarController.xcscheme</key>
+-		<dict>
+-			<key>orderHint</key>
+-			<integer>0</integer>
+-		</dict>
+-	</dict>
++	<dict/>
+ 	<key>SuppressBuildableAutocreation</key>
+ 	<dict>
+ 		<key>9AE942731BDC91B800354519</key>
+diff --git a/CYLTabBarController/CYLTabBar+CYLTabBarControllerExtention.m b/CYLTabBarController/CYLTabBar+CYLTabBarControllerExtention.m
+index 97dc4c64..fdf4077f 100644
+--- a/CYLTabBarController/CYLTabBar+CYLTabBarControllerExtention.m
++++ b/CYLTabBarController/CYLTabBar+CYLTabBarControllerExtention.m
+@@ -157,6 +157,7 @@
+     }
+     return selectedControl;
+ }
++
+ - (void)cyl_animationLottieImageWithSelectedControl:(UIControl *)selectedControl
+                                           lottieURL:(NSURL *)lottieURL
+                                                size:(CGSize)size
+diff --git a/CYLTabBarController/CYLTabBarController.h b/CYLTabBarController/CYLTabBarController.h
+index bb1525ff..367c9c1d 100644
+--- a/CYLTabBarController/CYLTabBarController.h
++++ b/CYLTabBarController/CYLTabBarController.h
+@@ -30,8 +30,14 @@ typedef void(^CYLViewDidLayoutSubViewsBlock)(CYLTabBarController *tabBarControll
+ FOUNDATION_EXTERN NSString *const CYLTabBarItemTitle;
+ FOUNDATION_EXTERN NSString *const CYLTabBarItemImage;
+ FOUNDATION_EXTERN NSString *const CYLTabBarItemSelectedImage;
++
++// animation Lottie
+ FOUNDATION_EXTERN NSString *const CYLTabBarLottieURL;
+ FOUNDATION_EXTERN NSString *const CYLTabBarLottieSize;
++// animation SVGA resource, it can be NSURL or NSString.
++FOUNDATION_EXTERN NSString *const CYLTabBarSVGAResource;
++FOUNDATION_EXTERN NSString *const CYLTabBarSVGASize;
++
+ FOUNDATION_EXTERN NSString *const CYLTabBarItemImageInsets;
+ FOUNDATION_EXTERN NSString *const CYLTabBarItemTitlePositionAdjustment;
+ FOUNDATION_EXTERN NSUInteger CYLTabbarItemsCount;
+diff --git a/CYLTabBarController/CYLTabBarController.m b/CYLTabBarController/CYLTabBarController.m
+index d70cf1c3..6be7a024 100644
+--- a/CYLTabBarController/CYLTabBarController.m
++++ b/CYLTabBarController/CYLTabBarController.m
+@@ -22,8 +22,13 @@ NSString *const CYLTabBarItemImage = @"CYLTabBarItemImage";
+ NSString *const CYLTabBarItemSelectedImage = @"CYLTabBarItemSelectedImage";
+ NSString *const CYLTabBarItemImageInsets = @"CYLTabBarItemImageInsets";
+ NSString *const CYLTabBarItemTitlePositionAdjustment = @"CYLTabBarItemTitlePositionAdjustment";
++
++// animation Lottie
+ NSString *const CYLTabBarLottieURL = @"CYLTabBarLottieURL";
+ NSString *const CYLTabBarLottieSize = @"CYLTabBarLottieSize";
++// animation SVGA
++NSString *const CYLTabBarSVGAResource = @"CYLTabBarSVGAResource";
++NSString *const CYLTabBarSVGASize = @"CYLTabBarSVGASize";
+ 
+ NSUInteger CYLTabbarItemsCount = 0;
+ NSUInteger CYLPlusButtonIndex = 0;
+@@ -38,6 +43,8 @@ static void * const CYLTabImageViewDefaultOffsetContext = (void*)&CYLTabImageVie
+ @property (nonatomic, assign, getter=isObservingTabImageViewDefaultOffset) BOOL observingTabImageViewDefaultOffset;
+ @property (nonatomic, assign, getter=shouldInvokeOnceViewDidLayoutSubViewsBlock) BOOL invokeOnceViewDidLayoutSubViewsBlock;
+ @property (nonatomic, strong) NSMutableArray<NSURL *> *lottieURLs;
++@property (nonatomic, strong) NSMutableArray *SVGAResources;
++
+ @property (nonatomic, strong) NSMutableArray *lottieSizes;
+ @property (nonatomic, assign, getter=isLottieViewAdded) BOOL lottieViewAdded;
+ 
+@@ -382,13 +389,22 @@ static void * const CYLTabImageViewDefaultOffsetContext = (void*)&CYLTabImageVie
+             UIEdgeInsets imageInsets = UIEdgeInsetsZero;
+             NSURL *lottieURL = nil;
+             NSValue *lottieSizeValue = nil;
++            
++            id SVGAResource = nil;
++            NSValue *SVGASizeValue = nil;
++            
+             if (viewController != CYLPlusChildViewController) {
+                 title = _tabBarItemsAttributes[idx][CYLTabBarItemTitle];
+                 normalImageInfo = _tabBarItemsAttributes[idx][CYLTabBarItemImage];
+                 selectedImageInfo = _tabBarItemsAttributes[idx][CYLTabBarItemSelectedImage];
++                
+                 lottieURL = _tabBarItemsAttributes[idx][CYLTabBarLottieURL];
+                 lottieSizeValue = _tabBarItemsAttributes[idx][CYLTabBarLottieSize];
+-
++                
++                SVGAResource = _tabBarItemsAttributes[idx][CYLTabBarSVGAResource];
++                SVGAResource = [self getValidSVGAResource:SVGAResource isSVGANameString:nil];
++                SVGASizeValue = _tabBarItemsAttributes[idx][CYLTabBarSVGASize];
++                
+                 NSValue *offsetValue = _tabBarItemsAttributes[idx][CYLTabBarItemTitlePositionAdjustment];
+                 UIOffset offset = [offsetValue UIOffsetValue];
+                 titlePositionAdjustment = offset;
+@@ -408,6 +424,9 @@ static void * const CYLTabImageViewDefaultOffsetContext = (void*)&CYLTabImageVie
+                                 imageInsets:imageInsets
+                                   lottieURL:lottieURL
+                             lottieSizeValue:lottieSizeValue
++             SVGAResource:SVGAResource
++                              SVGASizeValue:SVGASizeValue
++             
+              
+              ];
+             [[viewController cyl_getViewControllerInsteadOfNavigationController] cyl_setTabBarController:self];
+@@ -446,7 +465,9 @@ static void * const CYLTabImageViewDefaultOffsetContext = (void*)&CYLTabImageVie
+           titlePositionAdjustment:(UIOffset)titlePositionAdjustment
+                       imageInsets:(UIEdgeInsets)imageInsets
+                         lottieURL:(NSURL *)lottieURL
+-                  lottieSizeValue:(NSValue *)lottieSizeValue {
++                  lottieSizeValue:(NSValue *)lottieSizeValue
++                     SVGAResource:(id)SVGAResource
++                    SVGASizeValue:(NSValue *)SVGASizeValue {
+     viewController.tabBarItem.title = title;
+     CGSize placeholderSize = CGSizeMake(22, 22);
+     UIImage *placeholderImage = [UIImage cyl_imageWithColor:[UIColor whiteColor] size:placeholderSize];
+@@ -476,24 +497,58 @@ static void * const CYLTabImageViewDefaultOffsetContext = (void*)&CYLTabImageVie
+     }
+     if (lottieURL) {
+         [self.lottieURLs addObject:lottieURL];
+-        NSValue *tureLottieSizeValue = nil;
+-        do {
+-            if (!CGSizeEqualToSize(CGSizeZero, [lottieSizeValue CGSizeValue])) {
+-                tureLottieSizeValue = lottieSizeValue;
+-                break;
+-            }
+-            if (normalImage && !CGSizeEqualToSize(CGSizeZero, normalImage.size)) {
+-                tureLottieSizeValue = [NSValue valueWithCGSize:normalImage.size];
+-                break;
+-            }
+-            tureLottieSizeValue = [NSValue valueWithCGSize:placeholderSize];
+-            break;
+-        } while (NO);
+-        [self.lottieSizes addObject:tureLottieSizeValue];
++    }
++    
++    if (SVGAResource) {
++        [self.SVGAResources addObject:SVGAResource];
++    }
++    
++    if (lottieURL || SVGAResource) {
++        [self setAnimationViewSize:(lottieSizeValue ?: SVGASizeValue)
++                   placeholderSize:placeholderSize
++                       normalImage:normalImage];
+     }
+     [self addChildViewController:viewController];
+ }
+ 
++- (void)setAnimationViewSize:(id)lottieSizeValue
++             placeholderSize:(CGSize)placeholderSize
++                 normalImage:(UIImage *)normalImage {
++    NSValue *tureLottieSizeValue = nil;
++    do {
++        if (!CGSizeEqualToSize(CGSizeZero, [lottieSizeValue CGSizeValue])) {
++            tureLottieSizeValue = lottieSizeValue;
++            break;
++        }
++        if (normalImage && !CGSizeEqualToSize(CGSizeZero, normalImage.size)) {
++            tureLottieSizeValue = [NSValue valueWithCGSize:normalImage.size];
++            break;
++        }
++        tureLottieSizeValue = [NSValue valueWithCGSize:placeholderSize];
++        break;
++    } while (NO);
++    [self.lottieSizes addObject:tureLottieSizeValue];
++}
++
++- (id)getValidSVGAResource:(id)SVGAResource isSVGANameString:(BOOL *)theIsSVGANameString {
++    BOOL isSVGANameString = NO;
++    do {
++        if ([SVGAResource isKindOfClass:[NSString class]]) {
++            isSVGANameString = YES;
++            break;
++        }
++        if ([SVGAResource isKindOfClass:[NSString class]]) {
++            break;
++        }
++        SVGAResource = nil;
++        NSLog(@"🔴类名与方法名：%@（在第%@行）, 描述：Format of %@ is error, it must be NSURL or NSString.", @(__PRETTY_FUNCTION__), @(__LINE__),  CYLTabBarSVGAResource);
++    } while (NO);
++    if (isSVGANameString) {
++        *theIsSVGANameString = isSVGANameString;
++    }
++    return SVGAResource;
++}
++
+ - (UIImage *)getImageFromImageInfo:(id)imageInfo {
+     UIImage *image = nil;
+     if ([imageInfo isKindOfClass:[NSString class]]) {
+@@ -611,6 +666,12 @@ static void * const CYLTabImageViewDefaultOffsetContext = (void*)&CYLTabImageVie
+     return isLottieEnabled;
+ }
+ 
++- (BOOL)isSVGAEnabled {
++    NSInteger SVGAResourcesCount = self.SVGAResources.count;
++    BOOL isSVGAEnabled = SVGAResourcesCount > 0 ;
++    return isSVGAEnabled;
++}
++
+ - (void)didSelectControl:(UIControl *)control {
+     SEL actin = @selector(tabBarController:didSelectControl:);
+ 
+@@ -675,6 +736,18 @@ static void * const CYLTabImageViewDefaultOffsetContext = (void*)&CYLTabImageVie
+     return tabBarController;
+ }
+ 
++/**
++ *  lazy load SVGAResources
++ *
++ *  @return NSMutableArray
++ */
++- (NSMutableArray *)SVGAResources {
++    if (_SVGAResources == nil) {
++        _SVGAResources = @[].mutableCopy;
++    }
++    return _SVGAResources;
++}
++
+ /**
+  *  lazy load lottieURLs
+  *
+@@ -682,7 +755,7 @@ static void * const CYLTabImageViewDefaultOffsetContext = (void*)&CYLTabImageVie
+  */
+ - (NSMutableArray *)lottieURLs {
+     if (_lottieURLs == nil) {
+-        NSMutableArray *lottieURLs = [[NSMutableArray alloc] init];
++        NSMutableArray *lottieURLs = @[].mutableCopy;
+         _lottieURLs = lottieURLs;
+     }
+     return _lottieURLs;
+diff --git a/CYLTabBarController/UIControl+CYLTabBarControllerExtention.m b/CYLTabBarController/UIControl+CYLTabBarControllerExtention.m
+index 072336ec..8d40fb57 100644
+--- a/CYLTabBarController/UIControl+CYLTabBarControllerExtention.m
++++ b/CYLTabBarController/UIControl+CYLTabBarControllerExtention.m
+@@ -11,14 +11,25 @@
+ #import "UIView+CYLTabBarControllerExtention.h"
+ #import "CYLConstants.h"
+ #import "CYLTabBarController.h"
++
+ #if __has_include(<Lottie/Lottie.h>)
+ #import <Lottie/Lottie.h>
+ #else
+ #endif
+ 
++#if __has_include(<SVGAPlayer/SVGA.h>)
++#import <SVGAPlayer.h>
++#else
++#import <SVGAPlayer.h>
++
++#endif
++
++//#import "SVGA.h"
++
+ @implementation UIControl (CYLTabBarControllerExtention)
+ 
+-- (BOOL)cyl_isChildViewControllerPlusButton {
++- (BOOL)cyl_isChildViewControllerPlusBuSVGAPlayertton {
++
+     BOOL isChildViewControllerPlusButton = ([self cyl_isPlusButton] && CYLPlusChildViewController.cyl_plusViewControllerEverAdded);
+     return isChildViewControllerPlusButton;
+ }
+@@ -161,6 +172,15 @@
+     return nil;
+ }
+ 
++- (SVGAPlayer *)cyl_SVGAAnimationView {
++    for (UILabel *subview in self.subviews) {
++        if ([subview cyl_isSVGAAnimationView]) {
++            return (SVGAPlayer *)subview;
++        }
++    }
++    return nil;
++}
++
+ - (void)cyl_replaceTabImageViewWithNewView:(UIView *)newView
+                              show:(BOOL)show {
+     [self cyl_replaceTabImageViewWithNewView:newView offset:UIOffsetZero show:show completion:^(BOOL isReplaced, UIControl *tabBarButton, UIView *newView) {
+diff --git a/CYLTabBarController/UIView+CYLTabBarControllerExtention.h b/CYLTabBarController/UIView+CYLTabBarControllerExtention.h
+index 57bf267a..c9e51934 100644
+--- a/CYLTabBarController/UIView+CYLTabBarControllerExtention.h
++++ b/CYLTabBarController/UIView+CYLTabBarControllerExtention.h
+@@ -26,6 +26,7 @@ NS_ASSUME_NONNULL_BEGIN
+ - (UIImageView *)cyl_tabShadowImageView;
+ - (UIVisualEffectView *)cyl_tabEffectView;
+ - (BOOL)cyl_isLottieAnimationView;
++- (BOOL)cyl_isSVGAAnimationView;
+ - (UIView *)cyl_tabBackgroundView;
+ + (UIView *)cyl_tabBadgePointViewWithClolor:(UIColor *)color radius:(CGFloat)radius;
+ - (NSArray *)cyl_allSubviews;
+diff --git a/CYLTabBarController/UIView+CYLTabBarControllerExtention.m b/CYLTabBarController/UIView+CYLTabBarControllerExtention.m
+index 50a72a09..139aa75a 100644
+--- a/CYLTabBarController/UIView+CYLTabBarControllerExtention.m
++++ b/CYLTabBarController/UIView+CYLTabBarControllerExtention.m
+@@ -158,16 +158,27 @@
+     return nil;
+ }
+ 
++- (BOOL)cyl_isClassType:(Class)classType superClassType:(Class)superClassType {
++    BOOL isKindOfClass = [self isKindOfClass:superClassType];
++      BOOL isClass = [self isMemberOfClass:superClassType];
++      BOOL isKind = isKindOfClass && !isClass;
++      if (!isKind) {
++          return NO;
++      }
++      BOOL cyl_isClassType = ([self isKindOfClass:classType] || [self isMemberOfClass:classType]);
++    return cyl_isClassType;
++}
++
+ - (BOOL)cyl_isLottieAnimationView {
+-    BOOL isKindOfClass = [self isKindOfClass:[UIView class]];
+-    BOOL isClass = [self isMemberOfClass:[UIView class]];
+-    BOOL isKind = isKindOfClass && !isClass;
+-    if (!isKind) {
+-        return NO;
+-    }
++    Class superClassType = [UIView class];
+     Class classType = NSClassFromString(@"LOTAnimationView");
+-    BOOL isLottieAnimationView = ([self isKindOfClass:classType] || [self isMemberOfClass:classType]);
+-    return isLottieAnimationView;
++     return [self cyl_isClassType:classType superClassType:superClassType];
++}
++
++- (BOOL)cyl_isSVGAAnimationView {
++    Class superClassType = [UIView class];
++    Class classType = NSClassFromString(@"SVGAPlayer");
++    return [self cyl_isClassType:classType superClassType:superClassType];
+ }
+ 
+ - (UIView *)cyl_tabBadgeBackgroundSeparator {
+diff --git a/Example/Classes/Other/SVGAResources/tab0.svga b/Example/Classes/Other/SVGAResources/tab0.svga
+new file mode 100644
+index 0000000000000000000000000000000000000000..0b645bb9b202107fc210d314ad46039934227f2f
+GIT binary patch
+literal 9890
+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
+Uca(qE<^Gqt|9j>C1Dr~2RfFt+9smFU
+
+literal 0
+HcmV?d00001
+
+diff --git a/Example/Classes/Other/SVGAResources/tab1.svga b/Example/Classes/Other/SVGAResources/tab1.svga
+new file mode 100644
+index 0000000000000000000000000000000000000000..0b645bb9b202107fc210d314ad46039934227f2f
+GIT binary patch
+literal 9890
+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
+Uca(qE<^Gqt|9j>C1Dr~2RfFt+9smFU
+
+literal 0
+HcmV?d00001
+
+diff --git a/Example/Classes/Other/SVGAResources/tab2.svga b/Example/Classes/Other/SVGAResources/tab2.svga
+new file mode 100644
+index 0000000000000000000000000000000000000000..0b645bb9b202107fc210d314ad46039934227f2f
+GIT binary patch
+literal 9890
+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
+Uca(qE<^Gqt|9j>C1Dr~2RfFt+9smFU
+
+literal 0
+HcmV?d00001
+
+diff --git a/Example/Classes/Other/SVGAResources/tab3.svga b/Example/Classes/Other/SVGAResources/tab3.svga
+new file mode 100644
+index 0000000000000000000000000000000000000000..0b645bb9b202107fc210d314ad46039934227f2f
+GIT binary patch
+literal 9890
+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
+Uca(qE<^Gqt|9j>C1Dr~2RfFt+9smFU
+
+literal 0
+HcmV?d00001
+
+diff --git a/Example/MainTabBarController.m b/Example/MainTabBarController.m
+index 8e067256..34183d21 100644
+--- a/Example/MainTabBarController.m
++++ b/Example/MainTabBarController.m
+@@ -84,48 +84,57 @@ static CGFloat const CYLTabBarControllerHeight = 40.f;
+ }
+ 
+ - (NSArray *)tabBarItemsAttributesForTabBar {
++    
+     CGFloat firstXOffset = -12/2;
+     NSDictionary *firstTabBarItemsAttributes = @{
+-                                                 CYLTabBarItemTitle : @"首页",
+-                                                 CYLTabBarItemImage : [UIImage imageNamed:@"home_normal"],  /* NSString and UIImage are supported*/
+-                                                 CYLTabBarItemSelectedImage : @"home_highlight",  /* NSString and UIImage are supported*/
+-                                                 CYLTabBarItemTitlePositionAdjustment: [NSValue valueWithUIOffset:UIOffsetMake(firstXOffset, -3.5)],
+-                                                 //第一位 右大，下大
+-                                                 CYLTabBarLottieURL : [NSURL fileURLWithPath:[[NSBundle mainBundle] pathForResource:@"tab_home_animate" ofType:@"json"]],
+-//                                                 CYLTabBarLottieSize: [NSValue valueWithCGSize:CGSizeMake(22, 22)]
+-                                                 };
++        CYLTabBarItemTitle : @"首页",
++        CYLTabBarItemImage : [UIImage imageNamed:@"home_normal"],  /* NSString and UIImage are supported*/
++        CYLTabBarItemSelectedImage : @"home_highlight",  /* NSString and UIImage are supported*/
++        CYLTabBarItemTitlePositionAdjustment: [NSValue valueWithUIOffset:UIOffsetMake(firstXOffset, -3.5)], //第一位 右大，下大
++        CYLTabBarLottieURL : [NSURL fileURLWithPath:[[NSBundle mainBundle] pathForResource:@"tab_home_animate" ofType:@"json"]],
++        //CYLTabBarLottieSize: [NSValue valueWithCGSize:CGSizeMake(22, 22)],
++        CYLTabBarSVGAResource : @"tab0",
++        //CYLTabBarSVGASize: [NSValue valueWithCGSize:CGSizeMake(22, 22)]
++    };
++    
+     CGFloat secondXOffset = (-25+2)/2;
+     NSDictionary *secondTabBarItemsAttributes = @{
+-                                                  CYLTabBarItemTitle : @"鱼塘",
+-                                                  CYLTabBarItemImage : [UIImage imageNamed:@"fishpond_normal"],
+-                                                  CYLTabBarItemSelectedImage : @"fishpond_highlight",
+-                                                  CYLTabBarItemTitlePositionAdjustment: [NSValue valueWithUIOffset:UIOffsetMake(secondXOffset, -3.5)],
+-                                                  CYLTabBarLottieURL : [NSURL fileURLWithPath:[[NSBundle mainBundle] pathForResource:@"tab_search_animate" ofType:@"json"]],
+-//                                                  CYLTabBarLottieSize: [NSValue valueWithCGSize:CGSizeMake(33, 33)]
+-                                                  };
++        CYLTabBarItemTitle : @"鱼塘",
++        CYLTabBarItemImage : [UIImage imageNamed:@"fishpond_normal"],
++        CYLTabBarItemSelectedImage : @"fishpond_highlight",
++        CYLTabBarItemTitlePositionAdjustment: [NSValue valueWithUIOffset:UIOffsetMake(secondXOffset, -3.5)],
++        CYLTabBarLottieURL : [NSURL fileURLWithPath:[[NSBundle mainBundle] pathForResource:@"tab_search_animate" ofType:@"json"]],
++        //CYLTabBarLottieSize: [NSValue valueWithCGSize:CGSizeMake(33, 33)],
++        CYLTabBarSVGAResource : @"tab1",
++        //CYLTabBarSVGASize: [NSValue valueWithCGSize:CGSizeMake(22, 22)]
++    };
+     
+     NSDictionary *thirdTabBarItemsAttributes = @{
+-                                                 CYLTabBarItemTitle : @"消息",
+-                                                 CYLTabBarItemImage : [UIImage imageNamed:@"message_normal"],
+-                                                 CYLTabBarItemSelectedImage : @"message_highlight",
+-                                                 CYLTabBarItemTitlePositionAdjustment: [NSValue valueWithUIOffset:UIOffsetMake(-secondXOffset, -3.5)],
+-                                                 CYLTabBarLottieURL : [NSURL fileURLWithPath:[[NSBundle mainBundle] pathForResource:@"tab_message_animate" ofType:@"json"]],
+-//                                                 CYLTabBarLottieSize: [NSValue valueWithCGSize:CGSizeMake(44, 44)]
+-                                                 };
++        CYLTabBarItemTitle : @"消息",
++        CYLTabBarItemImage : [UIImage imageNamed:@"message_normal"],
++        CYLTabBarItemSelectedImage : @"message_highlight",
++        CYLTabBarItemTitlePositionAdjustment: [NSValue valueWithUIOffset:UIOffsetMake(-secondXOffset, -3.5)],
++        CYLTabBarLottieURL : [NSURL fileURLWithPath:[[NSBundle mainBundle] pathForResource:@"tab_message_animate" ofType:@"json"]],
++        //CYLTabBarLottieSize: [NSValue valueWithCGSize:CGSizeMake(44, 44)],
++        CYLTabBarSVGAResource : @"tab2",
++        //CYLTabBarSVGASize: [NSValue valueWithCGSize:CGSizeMake(22, 22)]
++    };
+     NSDictionary *fourthTabBarItemsAttributes = @{
+-                                                  CYLTabBarItemTitle : @"我的",
+-                                                  CYLTabBarItemImage :[UIImage imageNamed:@"account_normal"],
+-                                                  CYLTabBarItemSelectedImage : @"account_highlight",
+-                                                  CYLTabBarItemTitlePositionAdjustment: [NSValue valueWithUIOffset:UIOffsetMake(-firstXOffset, -3.5)],
+-                                                  CYLTabBarLottieURL : [NSURL fileURLWithPath:[[NSBundle mainBundle] pathForResource:@"tab_me_animate" ofType:@"json"]],
+-//                                                  CYLTabBarLottieSize: [NSValue valueWithCGSize:CGSizeMake(22, 22)]
+-                                                  };
++        CYLTabBarItemTitle : @"我的",
++        CYLTabBarItemImage :[UIImage imageNamed:@"account_normal"],
++        CYLTabBarItemSelectedImage : @"account_highlight",
++        CYLTabBarItemTitlePositionAdjustment: [NSValue valueWithUIOffset:UIOffsetMake(-firstXOffset, -3.5)],
++        CYLTabBarLottieURL : [NSURL fileURLWithPath:[[NSBundle mainBundle] pathForResource:@"tab_me_animate" ofType:@"json"]],
++        //CYLTabBarLottieSize: [NSValue valueWithCGSize:CGSizeMake(22, 22)],
++        CYLTabBarSVGAResource : @"tab3",
++        //CYLTabBarSVGASize: [NSValue valueWithCGSize:CGSizeMake(22, 22)]
++    };
+     NSArray *tabBarItemsAttributes = @[
+-                                       firstTabBarItemsAttributes,
+-                                       secondTabBarItemsAttributes,
+-                                       thirdTabBarItemsAttributes,
+-                                       fourthTabBarItemsAttributes
+-                                       ];
++        firstTabBarItemsAttributes,
++        secondTabBarItemsAttributes,
++        thirdTabBarItemsAttributes,
++        fourthTabBarItemsAttributes
++    ];
+     return tabBarItemsAttributes;
+ }
+ 
+diff --git a/Podfile b/Podfile
+index f22d3896..e40eb9cb 100644
+--- a/Podfile
++++ b/Podfile
+@@ -8,10 +8,12 @@ target 'CYLTabBarController' do
+   use_frameworks!
+ 
+ #pod 'CYLTabBarController', '~> 1.28.1'        # 默认不依赖Lottie
+-pod 'CYLTabBarController/Lottie', '~> 1.28.1' # 依赖Lottie库
++#pod 'CYLTabBarController/Lottie', '~> 1.28.1' # 依赖Lottie库
+ 
+ #pod 'CYLTabBarController', :path => './'
+-#pod 'CYLTabBarController/Lottie', :path => './'
++pod 'SVGAPlayer', '~> 2.3.4'
++
++pod 'CYLTabBarController/Lottie', :path => './'
+ 
+ pod 'MJRefresh'
+ 
+diff --git a/README.md b/README.md
+index 4679ed34..c537b87d 100644
+--- a/README.md
++++ b/README.md
+@@ -1,4 +1,5 @@
+-![enter image description here](http://i68.tinypic.com/ifyhoo.jpg)
++<p align="center"><a href="https://github.com/ChenYilong/CYLTabBarController"><img src="https://repository-images.githubusercontent.com/44896762/c1d6e880-a8d8-11e9-8bb4-2da8ebc06f0a"></a></p>
++
+ 
+ # [CN]CYLTabBarController【一行代码实现 Lottie 动画 TabBar】
+ # [EN]CYLTabBarController [An animated tabBar supported by Lottie with one line of code] 
+@@ -30,7 +31,7 @@
+ 
+ <p align="center">
+  <a href="http://ww2.sinaimg.cn/large/006tNc79ly1g5et6q6sm5j30go0goaar.jpg"><img src="http://ww1.sinaimg.cn/large/006tNc79ly1g5esb5j4oaj300w00rdfn.jpg"></a>
+-<a href="http://weibo.com/luohanchenyilong"><img src="http://i67.tinypic.com/wbulbr.jpg"></a>
++<a href="http://weibo.com/luohanchenyilong"><img src="https://tva1.sinaimg.cn/large/006y8mN6ly1g6um2edt3jj300w00q3y9.jpg"></a>
+ <a href="https://twitter.com/iOSChenYilong"><img src="http://ww3.sinaimg.cn/large/006tNc79ly1g5erhikv2kj300w00wgld.jpg"></a>
+ <a href="https://github.com/ChenYilong"><img src="http://ww3.sinaimg.cn/large/006tNc79gy1g5ercvzgxzj300w00wmwx.jpg"></a> 
+ <a href="https://qm.qq.com/cgi-bin/qm/qr?k=SEdIYBh52YzquCEo8cmPwgkko1VgSAlw&authKey=sGcG%2BGB81DW%2Ba8v3dCufFSNoxhykAU61Uz%2B%2BqDiKQN2BGHP2xHYVI2tc0Cah2lpu"><img src="http://ww1.sinaimg.cn/large/006tNc79ly1g5euf38fedj300w00wjr5.jpg"></a>
+@@ -108,12 +109,12 @@ Analyst.ai [App Store Link](https://itunes.apple.com/us/app/analyst-ai/id1345754
+ 
+ [CN]特点 </p>[EN]Features |[CN]解释 </p>[EN]Explanation
+ :-------------:|:-------------:
+-[CN]一行代码支持Lottie动画TabBar样式 </p> [EN] It only needs one line of code to have an animated TabBar with Lottie. |[CN][使用方法]( https://github.com/ChenYilong/CYLTabBarController/issues/341) </p>  [EN][How to add animation of Lottie with one line of code.]( https://github.com/ChenYilong/CYLTabBarController/issues/341)  </p> ![enter image description here](http://i66.tinypic.com/25oxkqo.jpg)  </p>  ![enter image description here](http://i64.tinypic.com/2h835ae.jpg) 
++[CN]一行代码支持Lottie动画TabBar样式 </p> [EN] It only needs one line of code to have an animated TabBar with Lottie. |[CN][使用方法]( https://github.com/ChenYilong/CYLTabBarController/issues/341) </p>  [EN][How to add animation of Lottie with one line of code.]( https://github.com/ChenYilong/CYLTabBarController/issues/341)  </p> ![https://github.com/ChenYilong](https://tva1.sinaimg.cn/large/006y8mN6ly1g6upmqhqjrg30o209r4qp.gif) </p>  ![https://github.com/ChenYilong](https://tva1.sinaimg.cn/large/006y8mN6ly1g6uqohfiw2g30cd03hdop.gif)
+ [CN]低耦合，易删除</p>[EN]Loose coupling  | [CN]1、TabBar设置与业务完全分离，最低只需传两个数组即可完成主流App框架搭建。</p>[EN]1. This library is independent of your business codes which only needs two array parameters to be passed.   </p> [CN]2、 PlusButton 的所有设置都在单独的一个类（ `CYLPlusButton` 的子类）中实现：删除该特定的类，就能完全将 PlusButton 从项目中删除掉。</p>[EN]2.PlusButton is also independent. If you delete the code of this class, you remove the PlusButton feature from your UI on screen completely.  
+ [CN]`TabBar` 以及 `TabBar` 内的 `TabBarItem` 均使用系统原生的控件</p>[EN]`TabBar` and `TabBarItem` those parts of this library both are system objects. | [CN]因为使用原生的控件，并非 `UIButton` 或 `UIView` 。好处如下：</p>[EN]Advantages of quitting choosing `UIButton` or `UIView`: </p> 1. 无需反复调“间距位置等”来接近系统效果。</p>[EN]There is not need to adjust those object to make them close to a system  object appearance. </p> 2. 在push到下一页时 `TabBar`  的隐藏和显示之间的过渡效果跟系统一致（详见“ [集成后的效果](https://github.com/ChenYilong/CYLTabBarController#集成后的效果) ”部分，给出了效果图）</p>[EN]2. A push animation is same to a system objects appearance. </p> 3. 原生控件，所以可以使用诸多系统API，比如：可以使用 ` [UITabBar appearance];` 、` [UITabBarItem appearance];` 设置样式。（详见“[补充说明](https://github.com/ChenYilong/CYLTabBarController#补充说明) ”部分，给出了响应代码示例）</p>[EN]3.It is convenient to use the system API such as ` [UITabBar appearance];`,` [UITabBarItem appearance];`, etc.
+  自动监测是否需要添加“加号”按钮，</p>并能自动设置位置</p>[EN] It is able to check if need to add a PlusButton automatically. |[CYLTabBarController](https://github.com/ChenYilong/CYLTabBarController) 既支持类似微信的“中规中矩”的 `TabBarController` 样式，并且默认就是微信这种样式，同时又支持类似“微博”或“淘宝闲鱼”这种具有不规则加号按钮的 `TabBarController` 。想支持这种样式，只需自定义一个加号按钮，[CYLTabBarController](https://github.com/ChenYilong/CYLTabBarController) 能检测到它的存在并自动将 `tabBar` 排序好，无需多余操作，并且也预留了一定接口来满足自定义需求。</p>“加号”按钮的样式、frame均在自定义的类中独立实现，不会涉及tabbar相关设置。
+-  支持动态更新 | 可动态删除PlusButton ，可以动态更新样式 </p> ![enter image description here](http://i63.tinypic.com/208ba7a.jpg)
+-即使加号按钮超出了tabbar的区域，</p>超出部分依然能响应点击事件 | 红线内的区域均能响应tabbar相关的点击事件，</p>![enter image description here](http://i57.tinypic.com/2r7ndzk.jpg)
++  支持动态更新 | 可动态删除PlusButton ，可以动态更新样式 </p> ![https://github.com/ChenYilong](https://tva1.sinaimg.cn/large/006y8mN6ly1g6uq38ulz8g30al02w0u1.gif)
++即使加号按钮超出了tabbar的区域，</p>超出部分依然能响应点击事件 | 红线内的区域均能响应tabbar相关的点击事件，</p>![https://github.com/ChenYilong](https://tva1.sinaimg.cn/large/006y8mN6ly1g6uqi6prqsj30j60g8js7.jpg)
+ 允许指定加号按钮位置 | 效果如下：</p>![enter image description here](http://a64.tinypic.com/2mo0h.jpg) </p>Airbnb-app效果：</p>![enter image description here](http://a63.tinypic.com/2mgk02v.gif)
+ 支持让 `TabBarItem` 仅显示图标，并自动使图标垂直居中，支持自定义TabBar高度 | 效果可见Airbnb-app效果，或者下图</p>![enter image description here](https://cloud.githubusercontent.com/assets/7238866/10777333/5d7811c8-7d55-11e5-88be-8cb11bbeaf90.png)
+  支持角标自定义View | ![enter image description here](https://ws4.sinaimg.cn/large/006tKfTcly1fgl0yxcaboj30yi06at8t.jpg) 
+@@ -132,20 +133,21 @@ Analyst.ai [App Store Link](https://itunes.apple.com/us/app/analyst-ai/id1345754
+ ## 集成后的效果：
+ 既支持默认样式 | 同时也支持创建自定义的形状不规则加号按钮 
+ -------------|------------
+-![enter image description here](http://i62.tinypic.com/rvcbit.jpg?192x251_130)| ![enter image description here](http://i58.tinypic.com/24d4t3p.jpg?192x251_130)
++![https://github.com/ChenYilong](https://tva1.sinaimg.cn/large/006y8mN6ly1g6uqwf0dm7j30ku048glt.jpg)| ![https://github.com/ChenYilong](https://tva1.sinaimg.cn/large/006y8mN6ly1g6uqwv5bptj30ku04a74i.jpg)
++
+ 
+  支持横竖屏
+- ![enter image description here](http://i67.tinypic.com/2u4snk7.jpg)
++ 
++<p align="center"><a href="https://mp.weixin.qq.com/s/A4e5h3xgIEh6PInf1Rjqsw"><img src="https://tva1.sinaimg.cn/large/006y8mN6ly1g6us68c57ig30fe0ggwj3.gif"></a></p>
+ 
+ 
+-本仓库配套Demo的效果：| [另一个Demo](https://github.com/ChenYilong/CYLTabBarControllerDemoForWeib) 使用CYLTabBarController实现了微博Tabbar框架，效果如下
++本仓库配套Demo的效果：| [另一个Demo](https://github.com/ChenYilong/CYLTabBarControllerDemoForWeib) </p> 使用CYLTabBarController实现了微博Tabbar框架，</p>效果如下
+ -------------|-------------
+-![enter image description here](http://i59.tinypic.com/wvxutv.jpg)|![enter image description here](http://i62.tinypic.com/6ru269.jpg)
++![https://github.com/ChenYilong](https://tva1.sinaimg.cn/large/006y8mN6ly1g6usablffxg30ac0j1e81.gif) |  ![https://github.com/ChenYilong](https://tva1.sinaimg.cn/large/006y8mN6ly1g6usaqu6ulg30ac0j1ttj.gif)
+ 
+ ## 项目结构
+ 
+-
+-![enter image description here](http://i66.tinypic.com/1zwzdc.jpg)
++![https://github.com/ChenYilong](https://tva1.sinaimg.cn/large/006y8mN6ly1g6uqzog2wmj30ae0a8js5.jpg)
+ 
+ 做下说明：
+ 
+@@ -502,7 +504,9 @@ Airbnb-app效果：
+ 
+ 效果如下，
+ 1.24.0
+-![enter image description here](http://i64.tinypic.com/vx16r5.jpg)
++
++<p align="center"><a href="https://mp.weixin.qq.com/s/A4e5h3xgIEh6PInf1Rjqsw"><img src="https://tva1.sinaimg.cn/large/006y8mN6ly1g6ur17yxa3j30yi0c6abk.jpg"></a></p>
++
+ 
+ 同时你也可以顺便测试下 `CYLTabBarController` 的这一个特性：
+ 
+@@ -617,7 +621,8 @@ Airbnb-app效果：
+ 
+ Demo 演示的效果图：
+ 
+-![](https://ww1.sinaimg.cn/large/006tNbRwly1fg9hu6qnwbg308v0gctcc.gif)
++
++<p align="center"><a href="https://mp.weixin.qq.com/s/A4e5h3xgIEh6PInf1Rjqsw"><img src="https://ww1.sinaimg.cn/large/006tNbRwly1fg9hu6qnwbg308v0gctcc.gif"></a></p>
+ 
+ 实现如下代理方法，就能得到对应的选中控件，可以在控件上直接添加动画。
+ 
+@@ -729,8 +734,11 @@ Demo 演示的效果图：
+                                                                     withCornerRadius:0]];
+ }
+  ```
++ 
++
++<p align="center"><a href="https://mp.weixin.qq.com/s/A4e5h3xgIEh6PInf1Rjqsw"><img src="https://tva1.sinaimg.cn/large/006y8mN6ly1g6us68c57ig30fe0ggwj3.gif"></a></p>
++
+ 
+-![enter image description here](http://i67.tinypic.com/2u4snk7.jpg)
+ 
+ ### 访问初始化好的 CYLTabBarController 对象
+ 
+@@ -771,7 +779,8 @@ Demo 演示的效果图：
+ 
+ 提供了一个协议方法来完成本功能：
+ 
+-![enter image description here](http://i68.tinypic.com/2who9rs.jpg)
++<p align="center"><a href="https://mp.weixin.qq.com/s/A4e5h3xgIEh6PInf1Rjqsw"><img src="https://tva1.sinaimg.cn/large/006y8mN6ly1g6urdwrhhjj30mx0gjq5r.jpg"></a></p>
++
+ 
+ 实现该方法后，能让 PlusButton 的点击效果与跟点击其他 TabBar 按钮效果一样，跳转到该方法指定的 UIViewController 。
+ 
+@@ -779,7 +788,46 @@ Demo 演示的效果图：
+ 
+ 遵循几个协议：
+ 
+-![enter image description here](http://i64.tinypic.com/14jw5zt.jpg)
++
++ ```Objective-C
++#pragma mark - CYLPlusButtonSubclassing
++
+++ (UIViewController *)plusChildViewController {
++    UIViewController *plusChildViewController = [[UIViewController alloc] init];
++    plusChildViewController.view.backgroundColor = [UIColor redColor];
++    plusChildViewController.navigationItem.title = @"PlusChildViewController";
++    UIViewController *plusChildNavigationController = [[UINavigationController alloc]
++                                                   initWithRootViewController:plusChildViewController];
++    return plusChildNavigationController;
++}
++
+++ (NSUInteger)indexOfPlusButtonInTabBar {
++    return 2;
++}
++
+++ (BOOL)shouldSelectPlusChildViewController {
++    BOOL isSelected = CYLExternPlusButton.selected;
++    if (isSelected) {
++//        HDLLogDebug("🔴类名与方法名：%@（在第%@行），描述：%@", @(__PRETTY_FUNCTION__), @(__LINE__), @"PlusButton is selected");
++    } else {
++//        HDLLogDebug("🔴类名与方法名：%@（在第%@行），描述：%@", @(__PRETTY_FUNCTION__), @(__LINE__), @"PlusButton is not selected");
++    }
++    return YES;
++}
++
+++ (CGFloat)multiplierOfTabBarHeight:(CGFloat)tabBarHeight {
++    return  0.3;
++}
++
+++ (CGFloat)constantOfPlusButtonCenterYOffsetForTabBarHeight:(CGFloat)tabBarHeight {
++    return (CYL_IS_IPHONE_X ? - 6 : 4);
++}
++
++//+ (NSString *)tabBarContext {
++//    return NSStringFromClass([self class]);
++//}
++
++ ```
+ 
+ 
+ 另外你可以通过下面这个方法获取到 `PlusButton` 的点击事件：
+@@ -809,23 +857,25 @@ Demo 演示的效果图：
+ 要想实现该效果，只需要在设置 `tabBarItemsAttributes`该属性时不传 title 即可。
+ 
+ 比如：在Demo的基础上，注释掉图中红框部分：
+-![enter image description here](http://i64.tinypic.com/2cwu8ok.jpg)
++
++<p align="center"><a href="https://mp.weixin.qq.com/s/A4e5h3xgIEh6PInf1Rjqsw"><img src="https://tva1.sinaimg.cn/large/006y8mN6ly1g6urbcuckkj30ly0erdil.jpg"></a></p>
++
+ 
+ 注释前 | 注释后
+ -------------|-------------
+-![enter image description here](http://i66.tinypic.com/2z3rj0z.jpg)|![enter image description here](http://i65.tinypic.com/29cp1r9.jpg)
++![https://github.com/ChenYilong](https://tva1.sinaimg.cn/large/006y8mN6ly1g6urbvymxij30yi05g74r.jpg)|![https://github.com/ChenYilong](https://tva1.sinaimg.cn/large/006y8mN6ly1g6urc80bdoj30yi05iq3b.jpg)
+ 
+ 可以通过这种方式来达到 Airbnb-app 的效果：
+ 
+-![enter image description here](http://a63.tinypic.com/2mgk02v.gif)
++<p align="center"><a href="https://mp.weixin.qq.com/s/A4e5h3xgIEh6PInf1Rjqsw"><img src="http://a63.tinypic.com/2mgk02v.gif"></a></p>
++
+ 
+ 如果想手动设置偏移量来达到该效果：
+ 可以在 `-setViewControllers:` 方法前设置 `CYLTabBarController` 的 `imageInsets` 和 `titlePositionAdjustment` 属性
+ 
+ 这里注意：设置这两个属性后，`TabBar` 中所有的 `TabBarItem` 都将被设置。并且第一种做法的逻辑将不会执行，也就是说该做法优先级要高于第一种做法。
+ 
+-做法如下：
+-![enter image description here](http://i66.tinypic.com/4rq8ap.jpg)
++做法在demo中已经给出。
+ 
+ 但是想达到Airbnb-app的效果只有这个接口是不行的，还需要自定义下 `TabBar` 的高度，你需要设置 `CYLTabBarController` 的 `tabBarHeight` 属性。你可以在Demo的 `CYLTabBarControllerConfig.m` 中的 `-customizeTabBarAppearance:` 方法中设置。
+ 
+@@ -838,7 +888,8 @@ Demo 演示的效果图：
+ 
+ 效果图：
+ 
+- ![enter image description here](https://ws4.sinaimg.cn/large/006tNc79ly1fmn3005isfg308r0iltl6.gif)
++<p align="center"><a href="https://mp.weixin.qq.com/s/A4e5h3xgIEh6PInf1Rjqsw"><img src="https://ws4.sinaimg.cn/large/006tNc79ly1fmn3005isfg308r0iltl6.gif"></a></p>
++
+ 
+ 
+ 实现 PlusButton 的如下协议方法指定 context：
+@@ -865,7 +916,8 @@ Demo 演示的效果图：
+ 
+ 这里注意，文章的早期一个版本的示例代码有问题（笔者注：现在已经更新了），少了设置 PlusButton 大小的代码：
+ 这将导致 PlusButton 点击事件失效，具体修改代码如下：
+-![enter image description here](http://i67.tinypic.com/118ottv.jpg)
++
++<p align="center"><a href="https://mp.weixin.qq.com/s/A4e5h3xgIEh6PInf1Rjqsw"><img src="https://tva1.sinaimg.cn/large/006y8mN6ly1g6ur43ri5uj30ko0jmdjc.jpg"></a></p>
+ 
+ ### 搭配 Storyboard 使用 CYLTabBarController
+ 
+@@ -928,7 +980,8 @@ A：在 v1.0.7 版本中已经修复了该 bug，但是也需要注意：
+ 
+ `self.title = @"同城";  ` 这种方式，如果和 `tabBarItemsAttributes` 中对应的 `title` 不一致的时候可能会导致如下现象（不算 bug，但看起来也很奇怪）：
+ 
+-![enter image description here](http://i68.tinypic.com/282l3x4.jpg )
++
++<p align="center"><a href="https://mp.weixin.qq.com/s/A4e5h3xgIEh6PInf1Rjqsw"><img src="https://tva1.sinaimg.cn/large/006y8mN6ly1g6ur9yhnqej30ac01pq2z.jpg"></a></p>
+ 
+ 
+ 
+@@ -944,7 +997,7 @@ A：在 v1.0.7 版本中已经修复了该 bug，但是也需要注意：
+ 
+  Q :  当使用这个方法时 `-[UIViewController cyl_popSelectTabBarChildViewControllerAtIndex:]` 系列方法时，会出现如下的黑边问题。
+ 
+-![enter image description here](http://i63.tinypic.com/bg766g.jpg)
++<p align="center"><a href="https://mp.weixin.qq.com/s/A4e5h3xgIEh6PInf1Rjqsw"><img src="https://tva1.sinaimg.cn/large/006y8mN6ly1g6ur5d01x6j30af0ijmy6.jpg"></a></p>
+ 
+ A： 这个是 iOS 系统的BUG，经测试iOS9.3已经修复了，如果在更早起版本中出现了，可以通过下面将 `rootWindow` 的背景色改为白色来避免：比如你可以 `Appdelegate` 类里这样设置：
+ 
+@@ -959,7 +1012,8 @@ A: 这个是自动做的，但是 `CYLTabBarController` 只能保证的是：只
+ 
+ 请把 button 的背景颜色设置为显眼的颜色，比如红色，比如像下面的plus按钮，红色部分是能接收点击事件的，但是超出了红色按钮的，黄色的图片区域，依然是无法响应点击事件的。
+ 
+-![enter image description here](http://i64.tinypic.com/vx16r5.jpg)
++<p align="center"><a href="https://mp.weixin.qq.com/s/A4e5h3xgIEh6PInf1Rjqsw"><img src="https://tva1.sinaimg.cn/large/006y8mN6ly1g6ur67tddnj30yi0c6abk.jpg"></a></p>
++
+ 
+ 这是因为，在响应链上，`UIControl` 能响应点击事件， `UIImage` 无法响应。
+ 
+@@ -1026,10 +1080,13 @@ A：用法见：https://github.com/ChenYilong/CYLTabBarController/issues/341
+ 
+ 
+ （更多iOS开发干货，欢迎关注  [微博@iOS程序犭袁](http://weibo.com/luohanchenyilong/) ）
++ 
++
++--------------------------------------------
++
+ 
+-----------
+-Posted by [微博@iOS程序犭袁](http://weibo.com/luohanchenyilong/)  
++Posted by Posted by [微博@iOS程序犭袁](http://weibo.com/luohanchenyilong/) & [公众号@iTeaTime技术清谈](https://mp.weixin.qq.com/s/A4e5h3xgIEh6PInf1Rjqsw) 
+ 原创作品，版权声明：License MIT
+-<p align="center"><a href="http://weibo.com/u/1692391497?s=6uyXnP" target="_blank"><img border="0" src="http://service.t.sina.com.cn/widget/qmd/1692391497/b46c844b/1.png"/></a></a>
++<p align="center"><a href="http://weibo.com/u/1692391497?s=6uyXnP" target="_blank"><img border="0" src="http://service.t.sina.com.cn/widget/qmd/1692391497/b46c844b/1.png"/></a></p>
+ 
+ 

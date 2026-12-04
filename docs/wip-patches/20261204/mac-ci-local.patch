@@ -1,0 +1,192 @@
+diff --git a/CYLTabBarController.xcodeproj/project.pbxproj b/CYLTabBarController.xcodeproj/project.pbxproj
+index 29c130ea..4a6430fe 100644
+--- a/CYLTabBarController.xcodeproj/project.pbxproj
++++ b/CYLTabBarController.xcodeproj/project.pbxproj
+@@ -2287,22 +2287,26 @@
+ 			inputPaths = (
+ 				"${PODS_ROOT}/Target Support Files/Pods-CYLTabBarController/Pods-CYLTabBarController-resources.sh",
+ 				"${PODS_ROOT}/../CYLTabBarController/CYLAnimatedItem/Resources/CYLAnimatedItem.bundle",
+-				"${PODS_ROOT}/../CYLTabBarController/Resources/CYLTabBarController.bundle",
++				"${PODS_ROOT}/../CYLTabBarController/CYLBadgeView/Resources/CYLBadge.bundle",
+ 				"${PODS_ROOT}/CYLTableViewPlaceHolder/CYLTableViewPlaceHolder/CYLTableViewPlaceHolder/CYLTableViewPlaceHolder.bundle",
+ 				"${PODS_ROOT}/CYLTableViewPlaceHolder/CYLTableViewPlaceHolder/CYLTableViewPlaceHolder/LICENSE.placeholder-third-party",
+-				"${PODS_ROOT}/CYLTableViewPlaceHolder/CYLTableViewPlaceHolder/CYLRefresh/PrivacyInfo.xcprivacy",
+ 				"${PODS_ROOT}/CYLTableViewPlaceHolder/CYLTableViewPlaceHolder/CYLRefresh/LICENSE.third-party",
++				"${PODS_ROOT}/CYLTableViewPlaceHolder/CYLTableViewPlaceHolder/CYLRefresh/LICENSE.refresh-third-party.txt",
++				"${PODS_CONFIGURATION_BUILD_DIR}/CYLTableViewPlaceHolder/CYLTableViewPlaceHolderPrivacy.bundle",
++				"${PODS_ROOT}/../CYLTabBarController/Resources/CYLTabBarController.bundle",
+ 				"${PODS_CONFIGURATION_BUILD_DIR}/CollectionViewClassifyMenu/CYLClassifyMenuResources.bundle",
+ 				"${PODS_CONFIGURATION_BUILD_DIR}/RiveRuntime/runtime_ios_privacy.bundle",
+ 			);
+ 			name = "[CP] Copy Pods Resources";
+ 			outputPaths = (
+ 				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/CYLAnimatedItem.bundle",
+-				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/CYLTabBarController.bundle",
++				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/CYLBadge.bundle",
+ 				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/CYLTableViewPlaceHolder.bundle",
+ 				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/LICENSE.placeholder-third-party",
+-				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/PrivacyInfo.xcprivacy",
+ 				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/LICENSE.third-party",
++				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/LICENSE.refresh-third-party.txt",
++				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/CYLTableViewPlaceHolderPrivacy.bundle",
++				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/CYLTabBarController.bundle",
+ 				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/CYLClassifyMenuResources.bundle",
+ 				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/runtime_ios_privacy.bundle",
+ 			);
+diff --git a/Example-GIF/GIFApp.xcodeproj/project.pbxproj b/Example-GIF/GIFApp.xcodeproj/project.pbxproj
+index bdd913aa..f044c1de 100644
+--- a/Example-GIF/GIFApp.xcodeproj/project.pbxproj
++++ b/Example-GIF/GIFApp.xcodeproj/project.pbxproj
+@@ -331,11 +331,13 @@
+ 			inputPaths = (
+ 				"${PODS_ROOT}/Target Support Files/Pods-GIFApp/Pods-GIFApp-resources.sh",
+ 				"${PODS_ROOT}/../../CYLTabBarController/CYLAnimatedItem/Resources/CYLAnimatedItem.bundle",
++				"${PODS_ROOT}/../../CYLTabBarController/CYLBadgeView/Resources/CYLBadge.bundle",
+ 				"${PODS_ROOT}/../../CYLTabBarController/Resources/CYLTabBarController.bundle",
+ 			);
+ 			name = "[CP] Copy Pods Resources";
+ 			outputPaths = (
+ 				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/CYLAnimatedItem.bundle",
++				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/CYLBadge.bundle",
+ 				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/CYLTabBarController.bundle",
+ 			);
+ 			runOnlyForDeploymentPostprocessing = 0;
+diff --git a/Example-Swift-02/CYLTabBarController-Swift.xcodeproj/project.pbxproj b/Example-Swift-02/CYLTabBarController-Swift.xcodeproj/project.pbxproj
+index 3ca9a941..b45ad83d 100644
+--- a/Example-Swift-02/CYLTabBarController-Swift.xcodeproj/project.pbxproj
++++ b/Example-Swift-02/CYLTabBarController-Swift.xcodeproj/project.pbxproj
+@@ -335,11 +335,13 @@
+ 			inputPaths = (
+ 				"${PODS_ROOT}/Target Support Files/Pods-CYLTabBarController-Swift/Pods-CYLTabBarController-Swift-resources.sh",
+ 				"${PODS_ROOT}/../../CYLTabBarController/CYLAnimatedItem/Resources/CYLAnimatedItem.bundle",
++				"${PODS_ROOT}/../../CYLTabBarController/CYLBadgeView/Resources/CYLBadge.bundle",
+ 				"${PODS_ROOT}/../../CYLTabBarController/Resources/CYLTabBarController.bundle",
+ 			);
+ 			name = "[CP] Copy Pods Resources";
+ 			outputPaths = (
+ 				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/CYLAnimatedItem.bundle",
++				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/CYLBadge.bundle",
+ 				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/CYLTabBarController.bundle",
+ 			);
+ 			runOnlyForDeploymentPostprocessing = 0;
+diff --git a/Example-Swift-03/HealthyHome.xcodeproj/project.pbxproj b/Example-Swift-03/HealthyHome.xcodeproj/project.pbxproj
+index 0ed14723..cc9770f5 100644
+--- a/Example-Swift-03/HealthyHome.xcodeproj/project.pbxproj
++++ b/Example-Swift-03/HealthyHome.xcodeproj/project.pbxproj
+@@ -620,11 +620,13 @@
+ 			inputPaths = (
+ 				"${PODS_ROOT}/Target Support Files/Pods-HealthyHome/Pods-HealthyHome-resources.sh",
+ 				"${PODS_ROOT}/../../CYLTabBarController/CYLAnimatedItem/Resources/CYLAnimatedItem.bundle",
++				"${PODS_ROOT}/../../CYLTabBarController/CYLBadgeView/Resources/CYLBadge.bundle",
+ 				"${PODS_ROOT}/../../CYLTabBarController/Resources/CYLTabBarController.bundle",
+ 			);
+ 			name = "[CP] Copy Pods Resources";
+ 			outputPaths = (
+ 				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/CYLAnimatedItem.bundle",
++				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/CYLBadge.bundle",
+ 				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/CYLTabBarController.bundle",
+ 			);
+ 			runOnlyForDeploymentPostprocessing = 0;
+@@ -658,11 +660,13 @@
+ 			inputPaths = (
+ 				"${PODS_ROOT}/Target Support Files/Pods-HealthyHome-HealthyHomeUITests/Pods-HealthyHome-HealthyHomeUITests-resources.sh",
+ 				"${PODS_ROOT}/../../CYLTabBarController/CYLAnimatedItem/Resources/CYLAnimatedItem.bundle",
++				"${PODS_ROOT}/../../CYLTabBarController/CYLBadgeView/Resources/CYLBadge.bundle",
+ 				"${PODS_ROOT}/../../CYLTabBarController/Resources/CYLTabBarController.bundle",
+ 			);
+ 			name = "[CP] Copy Pods Resources";
+ 			outputPaths = (
+ 				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/CYLAnimatedItem.bundle",
++				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/CYLBadge.bundle",
+ 				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/CYLTabBarController.bundle",
+ 			);
+ 			runOnlyForDeploymentPostprocessing = 0;
+diff --git a/Example-Swift-04/CYLTabBarController-Swift.xcodeproj/project.pbxproj b/Example-Swift-04/CYLTabBarController-Swift.xcodeproj/project.pbxproj
+index 650495cc..d88d0270 100644
+--- a/Example-Swift-04/CYLTabBarController-Swift.xcodeproj/project.pbxproj
++++ b/Example-Swift-04/CYLTabBarController-Swift.xcodeproj/project.pbxproj
+@@ -318,12 +318,14 @@
+ 			inputPaths = (
+ 				"${PODS_ROOT}/Target Support Files/Pods-CYLTabBarController-Swift/Pods-CYLTabBarController-Swift-resources.sh",
+ 				"${PODS_ROOT}/../../CYLTabBarController/CYLAnimatedItem/Resources/CYLAnimatedItem.bundle",
++				"${PODS_ROOT}/../../CYLTabBarController/CYLBadgeView/Resources/CYLBadge.bundle",
+ 				"${PODS_ROOT}/../../CYLTabBarController/Resources/CYLTabBarController.bundle",
+ 				"${PODS_CONFIGURATION_BUILD_DIR}/CollectionViewClassifyMenu/CYLClassifyMenuResources.bundle",
+ 			);
+ 			name = "[CP] Copy Pods Resources";
+ 			outputPaths = (
+ 				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/CYLAnimatedItem.bundle",
++				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/CYLBadge.bundle",
+ 				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/CYLTabBarController.bundle",
+ 				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/CYLClassifyMenuResources.bundle",
+ 			);
+diff --git a/Example-Swift/CYLTabbarController-Swift.xcodeproj/project.pbxproj b/Example-Swift/CYLTabbarController-Swift.xcodeproj/project.pbxproj
+index 16b8c12c..ce131ba6 100644
+--- a/Example-Swift/CYLTabbarController-Swift.xcodeproj/project.pbxproj
++++ b/Example-Swift/CYLTabbarController-Swift.xcodeproj/project.pbxproj
+@@ -341,13 +341,13 @@
+ 			inputPaths = (
+ 				"${PODS_ROOT}/Target Support Files/Pods-CYLTabBarController-Swift/Pods-CYLTabBarController-Swift-resources.sh",
+ 				"${PODS_ROOT}/../../CYLTabBarController/CYLAnimatedItem/Resources/CYLAnimatedItem.bundle",
+-				"${PODS_ROOT}/../../CYLTabBarController/CYLLiquidGlass/Resources/CYLLiquidGlass.bundle",
++				"${PODS_ROOT}/../../CYLTabBarController/CYLBadgeView/Resources/CYLBadge.bundle",
+ 				"${PODS_ROOT}/../../CYLTabBarController/Resources/CYLTabBarController.bundle",
+ 			);
+ 			name = "[CP] Copy Pods Resources";
+ 			outputPaths = (
+ 				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/CYLAnimatedItem.bundle",
+-				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/CYLLiquidGlass.bundle",
++				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/CYLBadge.bundle",
+ 				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/CYLTabBarController.bundle",
+ 			);
+ 			runOnlyForDeploymentPostprocessing = 0;
+diff --git a/Example-SwiftUI/HealthyHome.xcodeproj/project.pbxproj b/Example-SwiftUI/HealthyHome.xcodeproj/project.pbxproj
+index 6d89c790..fc2e8f0d 100644
+--- a/Example-SwiftUI/HealthyHome.xcodeproj/project.pbxproj
++++ b/Example-SwiftUI/HealthyHome.xcodeproj/project.pbxproj
+@@ -579,11 +579,13 @@
+ 			inputPaths = (
+ 				"${PODS_ROOT}/Target Support Files/Pods-HealthyHome/Pods-HealthyHome-resources.sh",
+ 				"${PODS_ROOT}/../../CYLTabBarController/CYLAnimatedItem/Resources/CYLAnimatedItem.bundle",
++				"${PODS_ROOT}/../../CYLTabBarController/CYLBadgeView/Resources/CYLBadge.bundle",
+ 				"${PODS_ROOT}/../../CYLTabBarController/Resources/CYLTabBarController.bundle",
+ 			);
+ 			name = "[CP] Copy Pods Resources";
+ 			outputPaths = (
+ 				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/CYLAnimatedItem.bundle",
++				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/CYLBadge.bundle",
+ 				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/CYLTabBarController.bundle",
+ 			);
+ 			runOnlyForDeploymentPostprocessing = 0;
+@@ -599,11 +601,13 @@
+ 			inputPaths = (
+ 				"${PODS_ROOT}/Target Support Files/Pods-HealthyHome-HealthyHomeUITests/Pods-HealthyHome-HealthyHomeUITests-resources.sh",
+ 				"${PODS_ROOT}/../../CYLTabBarController/CYLAnimatedItem/Resources/CYLAnimatedItem.bundle",
++				"${PODS_ROOT}/../../CYLTabBarController/CYLBadgeView/Resources/CYLBadge.bundle",
+ 				"${PODS_ROOT}/../../CYLTabBarController/Resources/CYLTabBarController.bundle",
+ 			);
+ 			name = "[CP] Copy Pods Resources";
+ 			outputPaths = (
+ 				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/CYLAnimatedItem.bundle",
++				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/CYLBadge.bundle",
+ 				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/CYLTabBarController.bundle",
+ 			);
+ 			runOnlyForDeploymentPostprocessing = 0;
+diff --git a/Example-network-download/WYWTabBar.xcodeproj/project.pbxproj b/Example-network-download/WYWTabBar.xcodeproj/project.pbxproj
+index a874a8fe..0a528416 100644
+--- a/Example-network-download/WYWTabBar.xcodeproj/project.pbxproj
++++ b/Example-network-download/WYWTabBar.xcodeproj/project.pbxproj
+@@ -221,11 +221,13 @@
+ 			inputPaths = (
+ 				"${PODS_ROOT}/Target Support Files/Pods-WYWTabBar/Pods-WYWTabBar-resources.sh",
+ 				"${PODS_ROOT}/../../CYLTabBarController/CYLAnimatedItem/Resources/CYLAnimatedItem.bundle",
++				"${PODS_ROOT}/../../CYLTabBarController/CYLBadgeView/Resources/CYLBadge.bundle",
+ 				"${PODS_ROOT}/../../CYLTabBarController/Resources/CYLTabBarController.bundle",
+ 			);
+ 			name = "[CP] Copy Pods Resources";
+ 			outputPaths = (
+ 				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/CYLAnimatedItem.bundle",
++				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/CYLBadge.bundle",
+ 				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/CYLTabBarController.bundle",
+ 			);
+ 			runOnlyForDeploymentPostprocessing = 0;
