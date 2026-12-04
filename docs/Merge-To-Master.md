@@ -49,6 +49,7 @@
 | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Added to this task (2026-12-04, from the CYLDeallocBlockExecutor session, pasted by the owner)](#added-to-this-task-2026-12-04-from-the-cyldeallocblockexecutor-session-pasted-by-the-owner) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Added to this task (2026-12-04, from the CYLDeallocBlockExecutor session, pasted by the owner)](#added-to-this-task-2026-12-04-from-the-cyldeallocblockexecutor-session-pasted-by-the-owner) |
 | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Added to this task (2026-12-04, from the CYLSearchViewController session and the owner)](#added-to-this-task-2026-12-04-from-the-cylsearchviewcontroller-session-and-the-owner) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Added to this task (2026-12-04, from the CYLSearchViewController session and the owner)](#added-to-this-task-2026-12-04-from-the-cylsearchviewcontroller-session-and-the-owner) |
 | [Task log: release script and Flutter on SwiftPM (2026-12-04)](#task-log-release-script-and-flutter-on-swiftpm-2026-12-04) | [Task log: release script and Flutter on SwiftPM (2026-12-04)](#task-log-release-script-and-flutter-on-swiftpm-2026-12-04) |
+| [Task log: CI efficiency rule (2026-12-04)](#task-log-ci-efficiency-rule-2026-12-04) | [Task log: CI efficiency rule (2026-12-04)](#task-log-ci-efficiency-rule-2026-12-04) |
 
 <!-- navigation:end -->
 
@@ -727,3 +728,12 @@ Status: **TODO**. Order: after the iOS examples move from CocoaPods to SwiftPM.
 
 English: finish the iOS CocoaPods to SwiftPM migration, then do the same for Flutter; change this repository's release script to
 SwiftPM, for iOS first and then for the Flutter part.
+
+## Task log: CI efficiency rule (2026-12-04)
+
+> 更新agent 文档中的ci cd tag ，要求在每次commit时，总是检查所有处于open状态的pr的ci流程是否还还需继续运行，如果本次commit已经导致相关pr的ci流程无任何实际意义，则需要提醒我，给我提示，让我运行类似的指令，以提高ci的效率，重点检查本commit的同一个pr 里的正在运行的ci，可以提醒我，你也可以自行执行停止无用任务的指令：相关指令：执行 ! gh run cancel 47236582633; gh run cancel 47218719402; gh run cancel 47239357324
+
+English: at every commit check whether the CI of every open pull request still needs to run, this pull request first; cancel the useless
+runs or remind the owner with the command. Done: AGENTS.md (tag `ci-cd`), docs/instructions/ci-cd.md rule 14; cancelled the three named
+runs and 47239721978 (CYLSearchViewController) and 47222923030, 47223930951, 47223931641, 47223931026 (head 736b014a and older, no
+longer to be tagged). Status: **DONE**.
