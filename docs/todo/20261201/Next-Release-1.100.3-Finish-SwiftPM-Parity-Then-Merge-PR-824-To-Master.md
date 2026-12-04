@@ -416,6 +416,6 @@ Both are registered with their verbatim request, readings and scoring rubric. No
 
 | TODO | Task | Document | Score at registration |
 |---|---|---|---|
-| A1 | Android only: translate SmartRefreshLayout, android-Ultra-Pull-To-Refresh and SVPullToRefresh to Kotlin under `android/`, merge them into `android/merged`, show them in the Android tab bar, align the API with the iOS SVPullToRefresh | [Android-Merged-Pull-To-Refresh.md](../../Android-Merged-Pull-To-Refresh.md) | 0 / 100 |
+| A1 | Android only: translate SmartRefreshLayout, android-Ultra-Pull-To-Refresh and SVPullToRefresh to Kotlin under `android/`, merge them into `android/merged`, show them in the Android tab bar, align the API with the iOS SVPullToRefresh | [Android-Merged-Pull-To-Refresh.md](../../Android-Merged-Pull-To-Refresh.md) | 60 / 100 (pass rubric; Ultra-PTR core in Kotlin, never compiled) |
 | A2 | Core (Swift, Mac session): per-library API tables for five Android search libraries, fill the gaps in the core, then Swift examples | [Search-Library-API-Parity.md](../../Search-Library-API-Parity.md) | 0 / 100 |
 | A3 | Send the handover link to the colleague: this session has no channel; the owner sends https://github.com/ChenYilong/CYLTabBarController/blob/docs/handover-wip-20261204/docs/todo/20261201/Next-Release-1.100.3-Finish-SwiftPM-Parity-Then-Merge-PR-824-To-Master.md (it breaks if PR #827's branch is deleted after merging) | this section | n/a |

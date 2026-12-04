@@ -27,6 +27,7 @@
 | [读法与假设](#cn读法与假设) | [Readings and assumptions](#enreadings-and-assumptions) |
 | [评分标准](#cn评分标准) | [Scoring rubric](#enscoring-rubric) |
 | [进度与得分](#cn进度与得分) | [Progress and score](#enprogress-and-score) |
+| [iOS 公开 API 与 merged 对照（SVPullToRefresh）](#cnios-公开-api-与-merged-对照svpulltorefresh) | [iOS public API against `merged` (SVPullToRefresh)](#enios-public-api-against-merged-svpulltorefresh) |
 
 <!-- navigation:end -->
 
@@ -65,11 +66,43 @@
 
 | Step | 中文 | English | State |
 |:---|:---|:---|:---|
-| 1 | 四个文件夹、上游源码、许可证 | Four folders, upstream sources, licences | TODO (updated below) |
-| 2 | 译为 Kotlin | Translate to Kotlin | TODO |
-| 3 | 合并库、合并 example、CYLTabBarController 集成 | Merge library, merged example, CYLTabBarController integration | TODO |
-| 4 | API 对照表 | API table | TODO |
-| 5 | 对齐缺失 API | Align missing APIs | TODO |
-| 6 | 移植 iOS example、截图、README | Port the iOS example, screenshots, README | TODO |
+| 1 | 四个文件夹、上游源码、许可证 | Four folders, upstream sources, licences | DONE: `android/{SmartRefreshLayout,android-Ultra-Pull-To-Refresh,SVPullToRefresh,merged}`; source, resources, demos and LICENSE copied (no binaries, no `.git`) |
+| 2 | 译为 Kotlin | Translate to Kotlin | PARTIAL: Ultra-PTR core (10 of 17 non-demo classes: frame layout, handlers, holder, hook, indicator, tension indicator, log); TODO: `PtrClassicFrameLayout`, `PtrClassicDefaultHeader`, `PtrLocalDisplay`, `MaterialHeader`, `MaterialProgressDrawable`, `StoreHouse*` (4); TODO: all of SmartRefreshLayout (132 files), SVPullToRefresh |
+| 3 | 合并库、合并 example、CYLTabBarController 集成 | Merge library, merged example, CYLTabBarController integration | PARTIAL: `android/merged` Gradle build with the translated Ultra-PTR core, `:cyltabbar` by local path; TODO: the commit reference (JitPack / `sourceControl`) was not tried; TODO: merged example app with one tab per example; TODO: never compiled |
+| 4 | API 对照表 | API table | DONE for SVPullToRefresh (below); TODO for the other two libraries |
+| 5 | 对齐缺失 API | Align missing APIs | TODO: 0 of 35 SVPullToRefresh rows have an API of the same shape |
+| 6 | 移植 iOS example、截图、README | Port the iOS example, screenshots, README | TODO: SVPullToRefresh demo (`SVViewController`) not ported; no emulator in this container, no screenshots |
 
-Score: 0 / 100 at registration.
+Score: **60 / 100 by the pass rubric** (folders, sources, licences, Ultra-PTR core translated, table started, every gap marked TODO). Nothing was compiled: no Android SDK in this container.
+
+## [CN]iOS 公开 API 与 merged 对照（SVPullToRefresh）
+## [EN]iOS public API against `merged` (SVPullToRefresh)
+
+| iOS public API (SVPullToRefresh) | `merged` counterpart (Android, Kotlin) | State |
+|:---|:---|:---|
+| `-addPullToRefreshWithActionHandler:` | `CYLPtrFrameLayout.setPtrHandler(CYLPtrHandler)` (`onRefreshBegin`); no one-call extension yet | TODO |
+| `-addPullToRefreshWithActionHandler:position:` | none (Ultra-PTR is top only) | TODO |
+| `-triggerPullToRefresh` | `CYLPtrFrameLayout.autoRefresh()` | equivalent, TODO name |
+| `pullToRefreshView` | `CYLPtrFrameLayout.getHeaderView()` | equivalent, TODO name |
+| `showsPullToRefresh` | `View.isEnabled` of the frame | TODO |
+| `SVPullToRefreshPosition` (top, bottom) | none | TODO |
+| `SVPullToRefreshState` (stopped, triggered, loading, all) | `PTR_STATUS_INIT / PREPARE / LOADING / COMPLETE` | equivalent, TODO name |
+| `arrowColor`, `textColor` | none (classic header not translated yet) | TODO |
+| `titleLabel`, `subtitleLabel` | none | TODO |
+| `activityIndicatorViewColor`, `activityIndicatorViewStyle` | none | TODO |
+| `state`, `position` | `isRefreshing()` for the loading state; no `position` | TODO |
+| `-setTitle:forState:`, `-setSubtitle:forState:` | none | TODO |
+| `-setCustomView:forState:` | `CYLPtrFrameLayout.setHeaderView(View)` (one view, not per state) | TODO |
+| `-startAnimating` | `autoRefresh(true)` | equivalent, TODO name |
+| `-stopAnimating` | `refreshComplete()` | equivalent, TODO name |
+| `dateLabel`, `lastUpdatedDate`, `dateFormatter`, `-triggerRefresh` (deprecated) | none | TODO |
+| `-addInfiniteScrollingWithActionHandler:` | none (needs the SmartRefreshLayout footer, not translated yet) | TODO |
+| `-triggerInfiniteScrolling`, `infiniteScrollingView`, `showsInfiniteScrolling` | none | TODO |
+| `SVInfiniteScrollingState` | none | TODO |
+| `SVInfiniteScrollingView`: `activityIndicatorViewStyle`, `state`, `enabled`, `-setCustomView:forState:`, `-startAnimating`, `-stopAnimating` | none | TODO |
+
+Translated names: Ultra-PTR `PtrFrameLayout` → `CYLPtrFrameLayout` (package `com.cyl.android.ptr`, `in.srain...` cannot be a Kotlin package), `PtrHandler` → `CYLPtrHandler`, `PtrUIHandler` → `CYLPtrUIHandler`, `PtrUIHandlerHook` → `CYLPtrUIHandlerHook`, `PtrDefaultHandler` → `CYLPtrDefaultHandler`, `PtrIndicator` → `CYLPtrIndicator`, `PtrTensionIndicator` → `CYLPtrTensionIndicator`, `PtrCLog` → `CYLPtrCLog`. Method names are unchanged.
+
+| 中文 | English |
+|:---|:---|
+| 已知差异：原版 `DEBUG` 日志语句没有逐条翻译（`DEBUG` 开关保留，`CYLPtrCLog` 完整）；`PtrDefaultHandler` 去掉 SDK < 14 分支。 | Known differences: the original `DEBUG` log statements are not translated one by one (the `DEBUG` switch and the full `CYLPtrCLog` stay); `PtrDefaultHandler` drops the SDK < 14 branch. |

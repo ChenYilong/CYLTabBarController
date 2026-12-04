@@ -1,0 +1,8 @@
+<manifest package="com.scwang.smart.refresh.footer">
+
+    <application>
+        <!--android:allowBackup="true"-->
+        <!--android:supportsRtl="true"-->
+    </application>
+
+</manifest>
