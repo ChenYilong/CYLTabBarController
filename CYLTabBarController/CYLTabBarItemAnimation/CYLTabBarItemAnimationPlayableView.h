@@ -41,6 +41,11 @@ NS_ASSUME_NONNULL_END
 #define CYL_BUILDING_ANIMATED_ITEM_MODULE 1
 #endif
 #endif
+// [EN] Objective-C++ without Clang modules: the generated header's `@import SVGAPlayerLite` is skipped, so its SVGA view would have no
+//      superclass. [CN] 不开启 Clang modules 的 Objective-C++：生成头文件中的 `@import SVGAPlayerLite` 被跳过，SVGA 视图会缺少父类。
+#if !__has_feature(modules) && __has_include(<SVGAPlayerLite/SVGAPlayer.h>)
+#import <SVGAPlayerLite/SVGAPlayer.h>
+#endif
 #if __has_include(<CYLAnimatedItem/CYLAnimatedItem-Swift.h>)
 #import <CYLAnimatedItem/CYLAnimatedItem-Swift.h>
 #elif __has_include("CYLAnimatedItem-Swift.h")

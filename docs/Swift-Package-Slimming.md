@@ -878,7 +878,7 @@ TODO: Xcode 26.6 / newest Xcode `swift package resolve` and `xcodebuild -resolve
 | `CrossPlatform/flutter_cyltabbar/ios/flutter_cyltabbar/Package.swift` and `.m` (commit `06ad6e1f`) | row 16, no new code | UNVERIFIED (static) | to confirm: `flutter config --enable-swift-package-manager`, then in `CrossPlatform/flutter_cyltabbar/example` `flutter build ios --simulator --no-codesign` | builds; if the plugin package path or include fails, report the first error |
 | `docs/Swift-Package-Slimming.md`, `scripts/ios-public-api.json` | documentation only | n/a | `python3 scripts/update-docs-navigation.py` | no change |
 
-Not in this handover: Sonar (needs the issue list from the owner), Xcode 26.x cold resolve (a separate Mac measurement), tag 1.100.3 or 1.100.4 (owner approval, after the Mac results), Android and search parity.
+Not in this handover: Sonar (needs the issue list from the owner), Xcode 26.x cold resolve (a separate Mac measurement), tag 1.100.3 (DONE 2026-12-06, owner approved: master `4f5f8d5d`, [release run](https://github.com/ChenYilong/CYLTabBarController/actions/runs/47527931539) success, mirror tag `1.100.3`) or 1.100.4 (owner approval), Android and search parity.
 
 ## Mac 结果（2026-12-05）
 ## Mac results (2026-12-05)
