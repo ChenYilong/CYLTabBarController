@@ -58,6 +58,8 @@
 | [Task log: handover documents for the next developer (2026-12-04)](#task-log-handover-documents-for-the-next-developer-2026-12-04) | [Task log: handover documents for the next developer (2026-12-04)](#task-log-handover-documents-for-the-next-developer-2026-12-04) |
 | [静态代码批次（2026-12-05，未验证）](#静态代码批次2026-12-05未验证) | [静态代码批次（2026-12-05，未验证）](#静态代码批次2026-12-05未验证) |
 | [Static code batch (2026-12-05, UNVERIFIED)](#static-code-batch-2026-12-05-unverified) | [Static code batch (2026-12-05, UNVERIFIED)](#static-code-batch-2026-12-05-unverified) |
+| [盯 CI 并修复（2026-12-05，3 小时）](#盯-ci-并修复2026-12-053-小时) | [盯 CI 并修复（2026-12-05，3 小时）](#盯-ci-并修复2026-12-053-小时) |
+| [Watch CI and fix errors (2026-12-05, 3 hours)](#watch-ci-and-fix-errors-2026-12-05-3-hours) | [Watch CI and fix errors (2026-12-05, 3 hours)](#watch-ci-and-fix-errors-2026-12-05-3-hours) |
 
 <!-- navigation:end -->
 
@@ -821,3 +823,10 @@ the file another session created in `docs/todo/20261201/`).
 | Dark mode: unselected icons and the black Lottie "Menu" icon are hard to see | needs the owner's earlier unselected-color decision checked and a visual test (TODO) |
 | SwiftPM `PAGEnterprise` trait | `libpag-enterprise` is a CocoaPods dependency; no Swift package source is known (TODO) |
 | White "+" under the lens; `menu.riv` with loop off; libpag `eglMakeCurrent` hang; Xcode 26 "could not be mapped" cause | need a runtime reproduction (TODO) |
+
+## 盯 CI 并修复（2026-12-05，3 小时）
+## Watch CI and fix errors (2026-12-05, 3 hours)
+
+| 中文 | English |
+|:---|:---|
+| TODO。用户原话："watch ci for 3 hour and keep fix ci error"。范围：PR #824（`feat/harmony-animated-item-engines`），15:05 至 18:05（UTC+13）。起点 `4792b8ce`：唯一失败是 SonarCloud（`swift:S7694`），其余在排队或运行中。要求：先本地复现，再修复；推送尽量合并。 | TODO. User's words: "watch ci for 3 hour and keep fix ci error". Scope: PR #824 (`feat/harmony-animated-item-engines`), 15:05 to 18:05 (UTC+13). Start `4792b8ce`: the only failure was SonarCloud (`swift:S7694`), the rest queued or running. Requirements: reproduce locally first, then fix; batch the pushes. |
