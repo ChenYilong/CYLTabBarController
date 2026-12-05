@@ -1,0 +1,73 @@
+diff --git a/CYLTabBarController/CYLTabBarController.m b/CYLTabBarController/CYLTabBarController.m
+index 12400a1d..d8efdc0d 100644
+--- a/CYLTabBarController/CYLTabBarController.m
++++ b/CYLTabBarController/CYLTabBarController.m
+@@ -2676,6 +2676,16 @@ if (_cyl_tabBar && [_cyl_tabBar isKindOfClass:[CYLFlatDesignTabBar class]]) {
+         UIEdgeInsets additionalSafeAreaInsets = self.selectedViewController.additionalSafeAreaInsets;
+             //FIX:  issue#652
+ //        additionalSafeAreaInsets.bottom = self.tabBarHeight;
++#if defined(DEBUG) || defined(BETA)
++NSLog(@"🔴类名与方法名：%@（在第%@行）, 描述：@( additionalSafeAreaInsets.bottom)%@self.tabBarHeight%@", @(__PRETTY_FUNCTION__), @(__LINE__), @( additionalSafeAreaInsets.bottom), @(self.tabBarHeight));
++            
++//            UIView *ov = self.cyl_tabBar.superview; UIView *page = ov.superview; UIView *container = page.superview;
++//            NSLog(@"🟠 tbcView=%@ bar=%@ overlay=%@ page=%@(%@) container=%@(%@) clips=%d/%d/%d", NSStringFromCGRect(self.view.bounds), NSStringFromCGRect(self.cyl_tabBar.frame), NSStringFromCGRect(ov.frame), NSStringFromCGRect(page.bounds), NSStringFromClass(page.class), NSStringFromCGRect(container.bounds), NSStringFromClass(container.class), ov.clipsToBounds, page.clipsToBounds, container.clipsToBounds);
++
++            
++            NSLog(@"🔴 %s frame=%@ safe=%@ super=%@ hidden=%d content=%@", __PRETTY_FUNCTION__, NSStringFromCGRect(self.cyl_tabBar.frame), NSStringFromUIEdgeInsets(self.cyl_tabBar.safeAreaInsets), NSStringFromClass(self.cyl_tabBar.superview.class), self.cyl_tabBar.hidden, NSStringFromCGRect(((UIView *)[self.cyl_tabBar valueForKey:@"contentView"]).frame));
++
++#endif
+         [UIView performWithoutAnimation:^{
+             self.selectedViewController.additionalSafeAreaInsets = additionalSafeAreaInsets;
+             if ([self _showsMoreNavigationController] && self.moreNavigationController != self.selectedViewController) {
+@@ -2726,6 +2736,14 @@ if (_cyl_tabBar && [_cyl_tabBar isKindOfClass:[CYLFlatDesignTabBar class]]) {
+         
+         UIEdgeInsets additionalSafeAreaInsets = self.selectedViewController.additionalSafeAreaInsets;
+         additionalSafeAreaInsets.bottom = showsTabBar ? self.tabBarHeight : 0;
++#if defined(DEBUG) || defined(BETA)
++NSLog(@"🔴类名与方法名：%@（在第%@行）, 描述：@( additionalSafeAreaInsets.bottom)%@self.tabBarHeight%@", @(__PRETTY_FUNCTION__), @(__LINE__), @( additionalSafeAreaInsets.bottom), @(self.tabBarHeight));
++           
++            NSLog(@"🔴 %s frame=%@ safe=%@ super=%@ hidden=%d content=%@", __PRETTY_FUNCTION__, NSStringFromCGRect(self.cyl_tabBar.frame), NSStringFromUIEdgeInsets(self.cyl_tabBar.safeAreaInsets), NSStringFromClass(self.cyl_tabBar.superview.class), self.cyl_tabBar.hidden, NSStringFromCGRect(((UIView *)[self.cyl_tabBar valueForKey:@"contentView"]).frame));
++            UIView *ov = self.cyl_tabBar.superview; UIView *page = ov.superview; UIView *container = page.superview;
++            NSLog(@"🟠 tbcView=%@ bar=%@ overlay=%@ page=%@(%@) container=%@(%@) clips=%d/%d/%d", NSStringFromCGRect(self.view.bounds), NSStringFromCGRect(self.cyl_tabBar.frame), NSStringFromCGRect(ov.frame), NSStringFromCGRect(page.bounds), NSStringFromClass(page.class), NSStringFromCGRect(container.bounds), NSStringFromClass(container.class), ov.clipsToBounds, page.clipsToBounds, container.clipsToBounds);
++
++#endif
+         [UIView performWithoutAnimation:^{
+             self.selectedViewController.additionalSafeAreaInsets = additionalSafeAreaInsets;
+             if ([self _showsMoreNavigationController] && self.moreNavigationController != self.selectedViewController) {
+@@ -2931,6 +2949,14 @@ if (_cyl_tabBar && [_cyl_tabBar isKindOfClass:[CYLFlatDesignTabBar class]]) {
+         UIViewController *selectedViewController = self.selectedViewController;
+         UIEdgeInsets additionalSafeAreaInsets = selectedViewController.additionalSafeAreaInsets;
+         additionalSafeAreaInsets.bottom = self.cyl_tabBar.hidden ? 0 : self.tabBarHeight;
++#if defined(DEBUG) || defined(BETA)
++NSLog(@"🔴类名与方法名：%@（在第%@行）, 描述：@( additionalSafeAreaInsets.bottom)%@self.tabBarHeight%@", @(__PRETTY_FUNCTION__), @(__LINE__), @( additionalSafeAreaInsets.bottom), @(self.tabBarHeight));
++//            UIView *ov = self.cyl_tabBar.superview; UIView *page = ov.superview; UIView *container = page.superview;
++//            NSLog(@"🟠 tbcView=%@ bar=%@ overlay=%@ page=%@(%@) container=%@(%@) clips=%d/%d/%d", NSStringFromCGRect(self.view.bounds), NSStringFromCGRect(self.cyl_tabBar.frame), NSStringFromCGRect(ov.frame), NSStringFromCGRect(page.bounds), NSStringFromClass(page.class), NSStringFromCGRect(container.bounds), NSStringFromClass(container.class), ov.clipsToBounds, page.clipsToBounds, container.clipsToBounds);
++
++            NSLog(@"🔴 %s frame=%@ safe=%@ super=%@ hidden=%d content=%@", __PRETTY_FUNCTION__, NSStringFromCGRect(self.cyl_tabBar.frame), NSStringFromUIEdgeInsets(self.cyl_tabBar.safeAreaInsets), NSStringFromClass(self.cyl_tabBar.superview.class), self.cyl_tabBar.hidden, NSStringFromCGRect(((UIView *)[self.cyl_tabBar valueForKey:@"contentView"]).frame));
++
++#endif
+         if (animated) {
+             [UIView animateWithDuration:0.2 animations:^{
+                 selectedViewController.additionalSafeAreaInsets = additionalSafeAreaInsets;
+diff --git a/Podfile b/Podfile
+index 6a98b232..598c2d34 100644
+--- a/Podfile
++++ b/Podfile
+@@ -1,7 +1,7 @@
+ # Uncomment the next line to define a global platform for your project
+ #platform :ios, '15.0' #use post_install do |installer| instead, not specific version
+ ENV['SWIFT_VERSION'] = '5'
+-
++project 'CYLTabBarController.xcodeproj'
+ target 'CYLTabBarController' do
+   # Comment the next line if you don't want to use dynamic frameworks
+   use_frameworks!
+@@ -14,7 +14,7 @@ target 'CYLTabBarController' do
+ #pod 'CYLTabBarController/LottieObjectiveC', :path => './'
+ #pod 'CYLTabBarController/LottieSwift', :path => './'
+ pod 'CYLTabBarController/CYLFlatDesignTabBar', :path => './'
+-
++#pod 'CYLTabBarController/CYLFlatDesignTabBar', :git => 'https://github.com/ChenYilong/CYLTabBarController.git', :branch => 'fix/flatdesign-tabbar-position-during-transition'
+ pod 'MJRefresh'
+ 
+ end

@@ -386,11 +386,31 @@ docs/
 │       ├── README.md
 │       ├── file-inventory.tsv
 │       └── ios-core-read-order.txt
-└── todo/
-    ├── 20261104/
-    │   └── Handover-Finish-PR-824-Then-Color-Roles-Dark-Mode-And-Device-Verification.md
-    └── 20261201/
-        └── Next-Release-1.100.3-Finish-SwiftPM-Parity-Then-Merge-PR-824-To-Master.md
+├── todo/
+│   ├── 20261104/
+│   │   └── Handover-Finish-PR-824-Then-Color-Roles-Dark-Mode-And-Device-Verification.md
+│   └── 20261201/
+│       └── Next-Release-1.100.3-Finish-SwiftPM-Parity-Then-Merge-PR-824-To-Master.md
+└── wip-patches/
+    └── 20261204/
+        ├── cyl-mp.patch
+        ├── cyl-wx-824.patch
+        ├── mac-agent-rules.patch
+        ├── mac-badge-test.patch
+        ├── mac-ci-local.patch
+        ├── mac-gif-project.patch
+        ├── mac-stash-0.patch
+        ├── mac-stash-1.patch
+        ├── mac-stash-2.patch
+        ├── mac-stash-3.patch
+        ├── mac-stash-5.patch.gz
+        ├── mac-stash-7.patch
+        ├── mac-stash-8.patch
+        ├── mac-stash-9.patch
+        ├── stash-0.patch
+        ├── stash-2.patch
+        ├── tbbis-B.patch
+        └── tbbis-C.patch
 ```
 
 <!-- navigation:end -->

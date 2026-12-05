@@ -56,6 +56,7 @@
 | [Task log: feasibility of on-demand engines through SwiftPM traits (2026-12-04)](#task-log-feasibility-of-on-demand-engines-through-swiftpm-traits-2026-12-04) | [Task log: feasibility of on-demand engines through SwiftPM traits (2026-12-04)](#task-log-feasibility-of-on-demand-engines-through-swiftpm-traits-2026-12-04) |
 | [Task log: Xcode "Multiple commands produce" check (2026-12-04)](#task-log-xcode-multiple-commands-produce-check-2026-12-04) | [Task log: Xcode "Multiple commands produce" check (2026-12-04)](#task-log-xcode-multiple-commands-produce-check-2026-12-04) |
 | [Task log: handover documents for the next developer (2026-12-04)](#task-log-handover-documents-for-the-next-developer-2026-12-04) | [Task log: handover documents for the next developer (2026-12-04)](#task-log-handover-documents-for-the-next-developer-2026-12-04) |
+| [Task log: commit leftover local work for the handover (2026-12-04)](#task-log-commit-leftover-local-work-for-the-handover-2026-12-04) | [Task log: commit leftover local work for the handover (2026-12-04)](#task-log-commit-leftover-local-work-for-the-handover-2026-12-04) |
 | [静态代码批次（2026-12-05，未验证）](#静态代码批次2026-12-05未验证) | [静态代码批次（2026-12-05，未验证）](#静态代码批次2026-12-05未验证) |
 | [Static code batch (2026-12-05, UNVERIFIED)](#static-code-batch-2026-12-05-unverified) | [Static code batch (2026-12-05, UNVERIFIED)](#static-code-batch-2026-12-05-unverified) |
 | [盯 CI 并修复（2026-12-05，3 小时）](#盯-ci-并修复2026-12-053-小时) | [盯 CI 并修复（2026-12-05，3 小时）](#盯-ci-并修复2026-12-053-小时) |
@@ -794,6 +795,13 @@ CYLDeallocBlockExecutor-Swift, not on this package. Nothing renamed. Not verifie
 English: write an all-English handover in `docs/todo/<year month week>/` (one file; append if it exists), with all TODOs, defects, open
 decisions, the advisor's score, a branch table and a bug table; push now and send the GitHub link. Status: **DONE** (section 9 appended to
 the file another session created in `docs/todo/20261201/`).
+
+## Task log: commit leftover local work for the handover (2026-12-04)
+
+> 提交所有本地未提交的内容，提交pr，并加入交接文档。标注todo
+
+English: commit everything uncommitted locally, open a pull request, add it to the handover and mark it TODO. Status: **DONE** (patches in
+`docs/wip-patches/20261204/`, section 11 of the handover, draft pull request 827).
 
 ## 静态代码批次（2026-12-05，未验证）
 ## Static code batch (2026-12-05, UNVERIFIED)
