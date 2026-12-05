@@ -25,6 +25,9 @@ tag_commit() { git ls-remote "$1" "refs/tags/$VERSION^{}" | cut -f1; }
 
 git fetch -q "$REMOTE" master
 MASTER="$(git rev-parse FETCH_HEAD)"
+# [EN] The mirror script looks for the commit on origin/*; a clone whose fetch refspec names one branch keeps a stale origin/master.
+# [CN] 镜像脚本在 origin/* 上查找该提交；fetch 配置只含单个分支的克隆里 origin/master 会过期。
+git fetch -q origin +refs/heads/master:refs/remotes/origin/master
 MAIN="$(tag_commit "$REMOTE")"
 CREATED=""
 
