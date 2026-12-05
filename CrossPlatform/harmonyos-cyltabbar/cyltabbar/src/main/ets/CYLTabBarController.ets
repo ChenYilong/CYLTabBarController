@@ -136,6 +136,11 @@ export function cyl_addTabBarControllerDeallocCallback(key: string, callback: ()
 
 /** [EN] AppStorage key bumped by cyl_restoreTabBar. [CN] cyl_restoreTabBar 递增的 AppStorage 键。 */
 export const CYLRestoreTabBarStorageKey: string = 'cyl_restoreTabBar';
+/**
+ * [EN] UNVERIFIED (static, 2026-12-05). AppStorage key: how much of a page the tab bar covers, in vp (`onBottomOverlayInsetChange`).
+ * [CN] 未验证（静态编写，2026-12-05）。AppStorage 键：TabBar 覆盖页面的高度（vp）。
+ */
+export const CYLBottomOverlayInsetStorageKey: string = 'cyl_bottomOverlayInset';
 
 /**
  * [EN] Shows a tab bar that scrolling hid, after an interruption (a dialog, a push and pop, the page shown again, the app
@@ -2263,6 +2268,7 @@ export struct CYLTabBarController {
     const inset = covers ? this.cylBarHeight : 0;
     if (inset !== this.cylReportedBottomInset) {
       this.cylReportedBottomInset = inset;
+      AppStorage.setOrCreate<number>(CYLBottomOverlayInsetStorageKey, inset);
       this.onBottomOverlayInsetChange?.(inset);
     }
   }

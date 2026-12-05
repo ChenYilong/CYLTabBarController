@@ -809,6 +809,8 @@ the file another session created in `docs/todo/20261201/`).
 | `CrossPlatform/harmonyos-cyltabbar/cyltabbar/src/main/ets/CYLTabBarController.ets`: pages reach under the FlatDesign and Liquid Glass bar; new `onBottomOverlayInsetChange` | HarmonyOS | UNVERIFIED (static) | Windows session / owner | `hvigorw assembleHap`, then scroll a list to its last row in each style | page bottom = screen bottom; the reported inset equals the bar's height; classic unchanged |
 | React Native example: `CYLDemoList` pads by the reported inset instead of only 120 | React Native | UNVERIFIED (static) | owner | run the example | the last row scrolls above the bar |
 | `CrossPlatform/flutter_cyltabbar_ohos` (new) and `CYLTabBar.platformViewBuilder` | Flutter HarmonyOS | UNVERIFIED (static); plus button, badges and other methods not forwarded (TODO) | Windows session / owner | Flutter OHOS SDK, add the package to the example, `flutter build hap` | the HarmonyOS tab bar shows; selecting a tab calls `onTabSelect` |
+| HarmonyOS `CYLBottomOverlayInsetStorageKey`; the entry `Index` list adds it to `contentEndOffset`. Other entry pages with lists, and vendored copies, do not read it yet (TODO) | HarmonyOS | UNVERIFIED (static) | Windows session / owner | scroll every entry page to its end | no row stays under the bar |
+| `flutter_cyltabbar_ohos`: the height stays 83 because the plugin never sends `onTabBarLayout`; SDKs below API 26 may need an embedding patch like the one in CollectionViewClassifyMenu `cyl_tag_list_ohos/tool` (TODO) | Flutter HarmonyOS | not written | Windows session | | |
 | HarmonyOS plus button accessibility label | HarmonyOS | already present (`cylPlusAccessibilityLabel`) | Windows session | screen reader | label read |
 
 | Not written | Why |
