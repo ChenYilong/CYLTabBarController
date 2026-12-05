@@ -104,7 +104,7 @@
 
 /// [EN] Lottie 4 (LottieSwift) also plays `.lottie` archives; Lottie 2 does not. [CN] Lottie 4（LottieSwift）也能播放 `.lottie` 压缩包；Lottie 2 不能。
 static BOOL CYLLottieAnimatorAcceptsDotLottie(void) {
-#if __has_include(<Lottie/Lottie-Swift.h>)
+#if CYL_LOTTIE_SWIFT_AVAILABLE
     return YES;
 #else
     return NO;
@@ -129,14 +129,14 @@ static BOOL CYLLottieAnimatorAcceptsDotLottie(void) {
     // [EN] Lottie 4 (Lottie-Swift) is the only Lottie library; lottie-ios 2.x (Objective-C) is no longer supported (README, "Lottie 2.x is no longer supported").
     // [CN] Lottie 4（Lottie-Swift）是唯一的 Lottie 库；不再支持 lottie-ios 2.x（Objective-C）（README「不再支持 Lottie 2.x」）。
     UIView *lottieView = nil;
-#if __has_include(<Lottie/Lottie-Swift.h>)
+#if CYL_LOTTIE_SWIFT_AVAILABLE
     lottieView = [CYLLottieSwiftTabBarItemAnimationPlayer viewWithURL:URL];
 #endif
     return lottieView;
 }
 
 - (id<CYLTabBarItemAnimationPlayer>)playerForAnimationView:(UIView *)view {
-#if __has_include(<Lottie/Lottie-Swift.h>)
+#if CYL_LOTTIE_SWIFT_AVAILABLE
     if ([CYLLottieSwiftTabBarItemAnimationPlayer isLottieView:view]) {
         return [[CYLLottieSwiftTabBarItemAnimationPlayer alloc] initWithAnimationView:view];
     }
