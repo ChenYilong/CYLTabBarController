@@ -106,6 +106,8 @@ class MainActivity : FlutterFragmentActivity()
 
 **[CN] SwiftPM 下开启 Rive、PAG、SVGA / [EN] Rive, PAG and SVGA under Swift Package Manager**
 
+已验证（2026-12-06）：Rive、SVGA 的 Tab 图标能播放。PAG：只验证到能解析、能编译链接，未运行。Xcode 图形界面的添加步骤未实测（测试时直接改工程文件）。 / Verified 2026-12-06: Rive and SVGA tab icons play. PAG: only resolve, compile and link are verified, not run. The Add Local step in the Xcode UI was not tried (the test edited the project file).
+
 Flutter 无法给插件的依赖传 trait；SwiftPM 取所有依赖方所要 trait 的并集。在 App 里加一个只声明 trait 的本地包 `ios/CYLTabBarTraits`，再在 Xcode 中打开 `ios/Runner.xcworkspace`，用 File > Add Package Dependencies > Add Local 把它加到 `Runner` target。
 
 Flutter cannot pass traits to a plugin's dependency; Swift Package Manager enables the union of the traits every dependent asks for. Add a local package `ios/CYLTabBarTraits` that only declares them, then open `ios/Runner.xcworkspace` in Xcode and add it to the `Runner` target (File > Add Package Dependencies > Add Local).
