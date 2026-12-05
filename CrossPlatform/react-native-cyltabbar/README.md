@@ -35,3 +35,5 @@ MIT
 ---
 
 Made with [create-react-native-library](https://github.com/callstack/react-native-builder-bob)
+
+`onBottomOverlayInsetChange` (UNVERIFIED): reports the height the bar covers (0 while hidden); use it as a list's bottom content padding.

@@ -799,18 +799,23 @@ the file another session created in `docs/todo/20261201/`).
 | 中文 | English |
 |:---|:---|
 | 用户原话（2026-12-05，原文照录）："静态编写代码，等符合测试条件时一次性测试。一次性交付合适session进行测试任务。无须等待ci结果，无须等待其他session处理。代码编写优先，测试 CI放最后统一处理。请advisor制定测试条件满足的标准，并请sonnet执行代码编写与测试任务。继续:能做的是把这些平台的代码也静态写出来,但全是标记未验证 静态编写代码完成我手动验证" | The owner's words, verbatim (left). In English: write the code statically and test it all in one batch once the test conditions are met; hand the testing to a suitable session in one go; do not wait for CI or other sessions; code first, tests and CI last; the advisor sets the test-ready criteria, Sonnet writes and tests; write the code for the other platforms statically too, all marked unverified; the owner verifies by hand. |
-| 本条按用户要求使用英文（见右列）。 | Test-ready gate (advisor): (1) every scope item has code marked UNVERIFIED or a "not written" row; (2) the static checks of this repository pass on macOS; (3) the handover table below exists; (4) all of it is committed on the results commit; (5) the baseline run of `42b151f0` has finished. Score: 100 = every row written and verified; 60 passes. |
+| 本条按用户要求使用英文（见右列）。 | Test-ready gate (advisor): (1) every scope item has code marked UNVERIFIED or a "not written" row; (2) the static checks of this repository pass on macOS; (3) the handover table below exists; (4) all of it is committed on the results commit; (5) the baseline run of `42b151f0` has finished (this gates only the iOS test batch and the tag, not writing code); (6) every new public API has its documentation row. Score: 100 = every row written and verified; 60 passes. |
 
 | File | Platform | Status | Who verifies | Command | Expected |
 |:---|:---|:---|:---|:---|:---|
 | `CrossPlatform/harmonyos-cyltabbar/cylanimateditem/src/main/ets/CYLAnimatedItem{View.ets,Player.ts,Engine.ets}`: `animationRestingProgress` | HarmonyOS | UNVERIFIED (static) | Windows session / owner | `hvigorw assembleHap`, set 0.5 on an unselected item | builds; the item rests at the middle frame |
 | `CrossPlatform/react-native-cyltabbar/src/CyltabbarView.native.tsx`: `onBottomOverlayInsetChange` | React Native (iOS, Android) | UNVERIFIED (static) | owner / Windows session | TypeScript check, then the example | reports the bar's height, 0 while hidden |
 | Android bottom inset (commit `2e8ff630`); default height 64 dp already (owner decision 2026-12-01) | Android | UNVERIFIED (earlier static commit) | Windows session / owner | unit tests, then the last list rows on a device | rows scroll above the bar |
+| `CrossPlatform/harmonyos-cyltabbar/cyltabbar/src/main/ets/CYLTabBarController.ets`: pages reach under the FlatDesign and Liquid Glass bar; new `onBottomOverlayInsetChange` | HarmonyOS | UNVERIFIED (static) | Windows session / owner | `hvigorw assembleHap`, then scroll a list to its last row in each style | page bottom = screen bottom; the reported inset equals the bar's height; classic unchanged |
+| React Native example: `CYLDemoList` pads by the reported inset instead of only 120 | React Native | UNVERIFIED (static) | owner | run the example | the last row scrolls above the bar |
+| `CrossPlatform/flutter_cyltabbar_ohos` (new) and `CYLTabBar.platformViewBuilder` | Flutter HarmonyOS | UNVERIFIED (static); plus button, badges and other methods not forwarded (TODO) | Windows session / owner | Flutter OHOS SDK, add the package to the example, `flutter build hap` | the HarmonyOS tab bar shows; selecting a tab calls `onTabSelect` |
 | HarmonyOS plus button accessibility label | HarmonyOS | already present (`cylPlusAccessibilityLabel`) | Windows session | screen reader | label read |
 
 | Not written | Why |
 |:---|:---|
 | HarmonyOS pages full screen under the flat bar | the root is a `Column`; needs a new page inset API and a visual check (TODO) |
-| `flutter_cyltabbar` HarmonyOS platform; React Native OpenHarmony wrapper | new platform packages, not started (TODO) |
+| React Native OpenHarmony wrapper | no OpenHarmony sources or template for it in this repository (TODO) |
+| Flutter Android: the glass bar does not blur Flutter content | needs a runtime check (TODO) |
+| Dark mode: unselected icons and the black Lottie "Menu" icon are hard to see | needs the owner's earlier unselected-color decision checked and a visual test (TODO) |
 | SwiftPM `PAGEnterprise` trait | `libpag-enterprise` is a CocoaPods dependency; no Swift package source is known (TODO) |
 | White "+" under the lens; `menu.riv` with loop off; libpag `eglMakeCurrent` hang; Xcode 26 "could not be mapped" cause | need a runtime reproduction (TODO) |

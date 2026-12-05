@@ -18,3 +18,5 @@ CYLTabBarController({
   pageBuilder: (index: number, identifier: string) => { this.page(index, identifier) },
 })
 ```
+
+UNVERIFIED (2026-12-05): FlatDesign and Liquid Glass pages reach under the bar; `onBottomOverlayInsetChange` reports the covered height; `CYLAnimatedItemView.animationRestingProgress`.

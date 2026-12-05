@@ -504,6 +504,7 @@ function CYLMainTabBar({
   const [playAllRequest, setPlayAllRequest] = useState(0);
   // [EN] True while the user scrolls the demo list: the tab icon animations pause. [CN] 用户滚动示例列表时为 true：Tab 图标动画暂停。
   const [animationsPaused, setAnimationsPaused] = useState(false);
+  const [bottomOverlayInset, setBottomOverlayInset] = useState(0);
   const [playbackSpeed, setPlaybackSpeed] = useState(1);
   const [playbackLoops, setPlaybackLoops] = useState(false);
   // The "Rive tab icons" switch: icons.riv instead of the Lottie icons. Rive / Lottie 图标切换。
@@ -578,6 +579,7 @@ function CYLMainTabBar({
       ) : (
         <CYLDemoList
           onScrollingChanged={setAnimationsPaused}
+          bottomOverlayInset={bottomOverlayInset}
           colors={colors}
           tint={skin.tint ?? colors.tint}
           values={demoValues(skin.name, selectedIndex, shownTitleOffset)}
@@ -623,6 +625,7 @@ function CYLMainTabBar({
       </View>
       <CYLTabBar
         style={styles.tabBar}
+        onBottomOverlayInsetChange={setBottomOverlayInset}
         items={skinnedItems(skin, riveIcons)}
         styleType={styleType}
         // -addScaleAnimationOnView:repeatCount: on every tap. 每次点击播放一次缩放动画。

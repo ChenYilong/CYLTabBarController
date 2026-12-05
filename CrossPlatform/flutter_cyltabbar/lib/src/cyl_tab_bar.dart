@@ -195,6 +195,10 @@ class CYLTabBarBadge {
 ///
 /// On Android the activity must be a `FlutterFragmentActivity`.
 class CYLTabBar extends StatefulWidget {
+  /// Set by a platform package (flutter_cyltabbar_ohos) for platforms this one has no view for.
+  static Widget Function(String viewType, Map<String, Object?> creationParams, void Function(int id) onPlatformViewCreated)?
+      platformViewBuilder;
+
   const CYLTabBar({
     super.key,
     this.items = const [],
@@ -594,7 +598,9 @@ class _CYLTabBarState extends State<CYLTabBar> {
           },
         );
       default:
-        return const SizedBox.shrink();
+        // HarmonyOS: flutter_cyltabbar_ohos registers its builder (UNVERIFIED, static 2026-12-05).
+        return CYLTabBar.platformViewBuilder?.call(_viewType, _creationParams, _onPlatformViewCreated) ??
+            const SizedBox.shrink();
     }
   }
 }
