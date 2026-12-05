@@ -31,7 +31,14 @@
  * [EN] 1 when Lottie (lottie-ios 2.x or 4.x) is part of the build.
  * [CN] Lottie（lottie-ios 2.x 或 4.x）参与构建时为 1。
  */
-#if defined(CYL_LOTTIE_SUBSPEC) || __has_include(<Lottie/Lottie.h>) || __has_include(<Lottie/Lottie-Swift.h>)
+// [EN] Lottie 4: its generated header, or the LottieSwift subspec saying so (CocoaPods static libraries have no header to find).
+// [CN] Lottie 4：找到其生成头文件，或由 LottieSwift 子库声明（CocoaPods 静态库下没有可找到的头文件）。
+#if defined(CYL_LOTTIE_SUBSPEC) || __has_include(<Lottie/Lottie-Swift.h>)
+#define CYL_LOTTIE_SWIFT_AVAILABLE 1
+#else
+#define CYL_LOTTIE_SWIFT_AVAILABLE 0
+#endif
+#if CYL_LOTTIE_SWIFT_AVAILABLE || __has_include(<Lottie/Lottie.h>)
 #define CYL_LOTTIE_AVAILABLE 1
 #else
 #define CYL_LOTTIE_AVAILABLE 0
