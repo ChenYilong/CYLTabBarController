@@ -25,15 +25,13 @@ Pod::Spec.new do |s|
   #      The same for the CYLAnimatedItem pod (`CYLAnimatedItemView`, behind `CyltabbarAnimationView`): without its folder the
   #      animation view compiles empty (found on the simulator 2026-11-23). 动效组件 pod 同理（`CyltabbarAnimationView` 背后的
   #      `CYLAnimatedItemView`）：缺少其目录时动画视图会编译为空（2026-11-23 在模拟器上发现）。
-  # [EN] UNVERIFIED (written 2026-12-05, not built): with static libraries the .mm files include the generated Swift headers, which
-  #      bring in the modules they need with `@import` only when Objective-C++ has Clang modules. Without them the Swift classes
-  #      (`CYLAnimatedItemView`, ...) stay undeclared, so modules are turned on for this pod's C++ compiles.
-  # [CN] 未验证（2026-12-05 编写，未构建）：静态库下 .mm 文件包含 Swift 生成头文件，只有 Objective-C++ 开启 Clang modules 时，这些头文件才会
-  #      用 `@import` 引入所需模块；否则 Swift 类（`CYLAnimatedItemView` 等）没有声明，因此为本 pod 的 C++ 编译开启 modules。
+  # [EN] With static libraries Objective-C++ has no Clang modules (they clash with React's prebuilt headers), so a generated
+  #      Swift header does not import what it builds on. The folders of the lower layers (CYLUtils, CYLBadge) are listed too,
+  #      and the .mm files import the generated headers bottom layer first.
+  # [CN] 静态库下 Objective-C++ 不开启 Clang modules（会与 React 预编译头文件冲突），因此 Swift 生成头文件不会自行导入其依赖。
+  #      这里同时列出下层（CYLUtils、CYLBadge）的目录，.mm 文件按从下到上的顺序导入生成头文件。
   s.pod_target_xcconfig = {
-    "HEADER_SEARCH_PATHS" => "\"$(PODS_CONFIGURATION_BUILD_DIR)/CYLTabBarController/Swift Compatibility Header\" \"$(PODS_CONFIGURATION_BUILD_DIR)/CYLAnimatedItem/Swift Compatibility Header\"",
-    "CLANG_ENABLE_MODULES" => "YES",
-    "OTHER_CPLUSPLUSFLAGS" => "$(inherited) $(OTHER_CFLAGS) -fmodules -fcxx-modules"
+    "HEADER_SEARCH_PATHS" => "\"$(PODS_CONFIGURATION_BUILD_DIR)/CYLTabBarController/Swift Compatibility Header\" \"$(PODS_CONFIGURATION_BUILD_DIR)/CYLAnimatedItem/Swift Compatibility Header\" \"$(PODS_CONFIGURATION_BUILD_DIR)/CYLBadge/Swift Compatibility Header\" \"$(PODS_CONFIGURATION_BUILD_DIR)/CYLUtils/Swift Compatibility Header\""
   }
 
   install_modules_dependencies(s)

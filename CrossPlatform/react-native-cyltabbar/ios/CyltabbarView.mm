@@ -7,6 +7,26 @@
 #import <SVGAPlayerLite/SVGAPlayer.h>
 #endif
 
+#import <UIKit/UIKit.h>
+// [EN] Without Clang modules a generated Swift header does not import what it builds on: bottom layer first.
+// [CN] 不开启 Clang modules 时，Swift 生成头文件不会导入它依赖的模块：按从下到上的顺序导入。
+#if __has_include(<CYLUtilsKit/CYLUtilsKit-Swift.h>)
+#import <CYLUtilsKit/CYLUtilsKit-Swift.h>
+#elif __has_include("CYLUtilsKit-Swift.h")
+#import <objc/runtime.h>
+#import "CYLUtilsKit-Swift.h"
+#endif
+#if __has_include(<CYLBadge/CYLBadge-Swift.h>)
+#import <CYLBadge/CYLBadge-Swift.h>
+#elif __has_include("CYLBadge-Swift.h")
+#import "CYLBadge-Swift.h"
+#endif
+#if __has_include(<CYLAnimatedItem/CYLAnimatedItem-Swift.h>)
+#import <CYLAnimatedItem/CYLAnimatedItem-Swift.h>
+#elif __has_include("CYLAnimatedItem-Swift.h")
+#import "CYLAnimatedItem-Swift.h"
+#endif
+
 #import <CYLTabBarController/CYLTabBarController.h>
 // [EN] The classes translated to Swift (CYLTabBarHostView, step 36; the animation factory): the umbrella header does not
 //      import the generated Swift header (docs/Swift-Migration.md).
