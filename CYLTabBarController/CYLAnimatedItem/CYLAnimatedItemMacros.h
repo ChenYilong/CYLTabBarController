@@ -31,7 +31,7 @@
  * [EN] 1 when Lottie (lottie-ios 2.x or 4.x) is part of the build.
  * [CN] Lottie（lottie-ios 2.x 或 4.x）参与构建时为 1。
  */
-#if __has_include(<Lottie/Lottie.h>) || __has_include(<Lottie/Lottie-Swift.h>)
+#if defined(CYL_LOTTIE_SUBSPEC) || __has_include(<Lottie/Lottie.h>) || __has_include(<Lottie/Lottie-Swift.h>)
 #define CYL_LOTTIE_AVAILABLE 1
 #else
 #define CYL_LOTTIE_AVAILABLE 0

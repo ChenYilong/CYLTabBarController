@@ -78,6 +78,11 @@ Pod::Spec.new do |s|
   s.subspec 'LottieSwift' do |lottieswift|
     lottieswift.dependency 'CYLAnimatedItem/Engine'
     lottieswift.source_files = 'CYLTabBarController/LottieSwift/*.swift', 'CYLTabBarController/CYLTabBarItemAnimation/Lottie/*.{h,m}'
+    # [EN] With static libraries lottie-ios offers only a module map and "Swift Compatibility Header/Lottie-Swift.h", which `__has_include`
+    #      cannot see, so CYL_LOTTIE_AVAILABLE was 0 and the Lottie animator compiled empty. The subspec says it itself.
+    # [CN] 静态库下 lottie-ios 只提供 module map 与 "Swift Compatibility Header/Lottie-Swift.h"，`__has_include` 看不到，导致
+    #      CYL_LOTTIE_AVAILABLE 为 0、Lottie animator 编译为空。因此由子库自己声明。
+    lottieswift.pod_target_xcconfig = { 'GCC_PREPROCESSOR_DEFINITIONS' => '$(inherited) CYL_LOTTIE_SUBSPEC=1' }
     lottieswift.private_header_files = 'CYLTabBarController/CYLTabBarItemAnimation/Lottie/*.h'
     lottieswift.dependency 'lottie-ios', '>= 4.5.1'
     lottieswift.ios.deployment_target = '15.0'
