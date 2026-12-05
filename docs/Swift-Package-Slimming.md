@@ -712,7 +712,7 @@ run time. 0: missing or fails. N/A: excluded by the owner.
 | 10 | `PAGEnterprise` | none; no Swift package checked | not checked | 3 | 0 | 0 |
 | 11 | `SVGA` (>= 1.0.8) | trait `SVGA` | `svga`, `all` runs; duplicate Protobuf symbols and NOTICE not checked | 6 | 0.75 | 4.5 |
 | 12 | `GIF` | built in | registered in all 7 runs | 5 | 1 | 5 |
-| 13 | Engines with `CYLAnimatedItem` alone | none registered (all animators are in `CYLTabBarControllerEngine`); UNVERIFIED static change since 2026-12-04: the animators moved to the new target `CYLAnimatedItemEngines`, part of the product `CYLAnimatedItem` (see "Handover to a Mac session") | `Package.swift`; `CollectionViewClassifyMenu-Swift` links only `CYLAnimatedItem` | 6 | 0 | 0 |
+| 13 | Engines with `CYLAnimatedItem` alone | none registered (all animators are in `CYLTabBarControllerEngine`); DONE 2026-12-06 (all three cells of `scripts/ci-spm-item-only.sh` passed; released in 1.100.4): the animators moved to the new target `CYLAnimatedItemEngines`, part of the product `CYLAnimatedItem` (see "Handover to a Mac session") | `Package.swift`; `CollectionViewClassifyMenu-Swift` links only `CYLAnimatedItem` | 6 | 0 | 0 |
 | 14 | 3 resource bundles, 33 languages | present | static check only | 3 | 0.5 | 1.5 |
 | 15 | Objective-C `#import <CYLTabBarController/...>` | `@import` passes; the angle-bracket form passes since 2026-12-05 (forwarding header, `Package/ObjC/include/CYLTabBarController/`) | consumer probe | 3 | 0.25 | 0.75 |
 | 16 | `flutter_cyltabbar.podspec` | the plugin's `Package.swift` fails (path, include) | trial `68284cb62` | 6 | 0 | 0 |
