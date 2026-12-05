@@ -223,10 +223,10 @@ let package = Package(
             // [CN] SwiftPM 总是编译引擎：Core 中只在有引擎时编译的 Swift 代码（`#if CYL_ANIMATION_ENGINE_AVAILABLE`）参与编译。
             swiftSettings: [.define("CYL_ANIMATION_ENGINE_AVAILABLE")]
         ),
-        // [EN] Row 13 of docs/Swift-Package-Slimming.md (UNVERIFIED, written without a compiler): the animators of the libraries (GIF, Lottie, PAG, Rive, SVGA) and
+        // [EN] Row 13 of docs/Swift-Package-Slimming.md (checked 2026-12-06 with scripts/ci-spm-item-only.sh, released in 1.100.4): the animators of the libraries (GIF, Lottie, PAG, Rive, SVGA) and
         //      their `+load` registration, without the tab bar. They were in `CYLTabBarControllerEngine`; now a consumer of the product `CYLAnimatedItem` alone gets
         //      them too. Their imports of the tab bar's generated header are `__has_include` fallbacks, so none of them needs Core. Trait conditions as before.
-        // [CN] docs/Swift-Package-Slimming.md 第 13 行（未验证，没有编译器）：各动画库的 animator（GIF、Lottie、PAG、Rive、SVGA）及其 `+load` 注册，
+        // [CN] docs/Swift-Package-Slimming.md 第 13 行（2026-12-06 用 scripts/ci-spm-item-only.sh 检查通过，随 1.100.4 发布）：各动画库的 animator（GIF、Lottie、PAG、Rive、SVGA）及其 `+load` 注册，
         //      不含 TabBar。原先在 `CYLTabBarControllerEngine` 中；现在只依赖产品 `CYLAnimatedItem` 的使用方也能得到它们。它们对 TabBar 生成头文件的导入
         //      都是 `__has_include` 回退，所以都不需要 Core。trait 条件不变。
         .target(
