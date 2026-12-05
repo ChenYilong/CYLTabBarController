@@ -20,7 +20,7 @@ set -uo pipefail
 WORKFLOW="${1:?usage: scripts/ci-changes.sh <workflow file>}"
 REFERENCE_DEPTH="${REFERENCE_DEPTH:-50}"
 cd "$(dirname "$0")/.." || exit 1
-if [ "${GITHUB_EVENT_NAME:-}" = "workflow_dispatch" ]; then
+if [[ "${GITHUB_EVENT_NAME:-}" = "workflow_dispatch" ]]; then
     echo "Run the CI jobs: true (manual run)" >&2
     echo "code=true"
     exit 0
@@ -40,11 +40,11 @@ green() {
     for id in $ids; do
         [[ "$id" =~ ^[0-9a-f]+$ ]] || continue
         n="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$id/jobs?per_page=100" --jq '[.jobs[] | select(.conclusion == "success" and (.name | startswith("changes") | not))] | length' 2> /dev/null)" || { FAILED=$((FAILED + 1)); continue; }
-        [[ "$n" =~ ^[0-9]+$ ]] && [ "$n" -gt 0 ] && return 0
+        [[ "$n" =~ ^[0-9]+$ ]] && [[ "$n" -gt 0 ]] && return 0
     done
     return 1
 }
-docs_only_since() { [ "$(bash scripts/ci-docs-only.sh "$1" "$HEAD_SHA")" = "docs_only=true" ]; }
+docs_only_since() { [[ "$(bash scripts/ci-docs-only.sh "$1" "$HEAD_SHA")" = "docs_only=true" ]]; }
 # [EN] The head differs from this commit in documents only, or not at all (the same files as a commit whose run passed).
 # [CN] head 与该提交只有文档差异，或完全没有差异（与运行通过的提交文件相同）。
 untested_code_free() { git diff --no-renames --quiet "$1" "$HEAD_SHA" 2> /dev/null || docs_only_since "$1"; }
@@ -56,7 +56,7 @@ untested_code_free() { git diff --no-renames --quiet "$1" "$HEAD_SHA" 2> /dev/nu
 # [CN] 候选提交：`before`（上一次推送），然后是 head 经由所有父提交的历史，新的在前（2026-12-04，CYLSearchViewController PR 24：合并提交自身运行
 #      不为绿时，绿色运行在第二父提交上）。逐个尝试每个候选，只对"其后没有代码改动"的候选查询运行。2026-12-04 另修复：此前 PR 基准排在历史之前。
 CANDIDATES="$( { c="${BEFORE:-}"
-        [ -n "$c" ] && git cat-file -e "$c^{commit}" 2> /dev/null && git merge-base --is-ancestor "$c" "$HEAD_SHA" 2> /dev/null && git rev-parse "$c^{commit}"
+        [[ -n "$c" ]] && git cat-file -e "$c^{commit}" 2> /dev/null && git merge-base --is-ancestor "$c" "$HEAD_SHA" 2> /dev/null && git rev-parse "$c^{commit}"
     git rev-list --date-order --max-count="$REFERENCE_DEPTH" "$HEAD_SHA" 2> /dev/null; } | awk '!seen[$0]++')"
 
 CODE=true
@@ -65,9 +65,9 @@ REASON="no commit with only documents after it has a successful $WORKFLOW run am
 #      whatever state its base is in; a red or queued base has checks of its own. Otherwise the walk below decides; it needs a green reference.
 # [CN] 首先（2026-12-04，owner，CYLDeallocBlockExecutor PR 54）：自合并基点以来只改文档的 PR 不需要 CI，与基准状态无关；红色或排队中的基准有它
 #      自己的检查。否则由下面的回溯决定，回溯要求参照提交为绿色。
-if [ -n "${BASE_SHA:-}" ]; then
+if [[ -n "${BASE_SHA:-}" ]]; then
     MERGE_BASE="$(git merge-base "$BASE_SHA" "$HEAD_SHA" 2> /dev/null || true)"
-    if [ -n "$MERGE_BASE" ] && docs_only_since "$MERGE_BASE"; then
+    if [[ -n "$MERGE_BASE" ]] && docs_only_since "$MERGE_BASE"; then
         CODE=false
         REASON="the pull request changes only documents since its merge base $MERGE_BASE"
         CANDIDATES=""
@@ -82,6 +82,6 @@ for c in $CANDIDATES; do
     fi
 done
 # [EN] A failed lookup is unknown, not "no green run" (ci-cd rule 11). [CN] 查询失败是"未知"，不是"没有绿色运行"。
-[ "$CODE" = true ] && [ "$FAILED" -gt 0 ] && REASON="$REASON; $FAILED API lookups failed: unknown, CI runs"
+[[ "$CODE" = true ]] && [[ "$FAILED" -gt 0 ]] && REASON="$REASON; $FAILED API lookups failed: unknown, CI runs"
 echo "Run the CI jobs: $CODE ($REASON; head $HEAD_SHA)" >&2
 echo "code=$CODE"

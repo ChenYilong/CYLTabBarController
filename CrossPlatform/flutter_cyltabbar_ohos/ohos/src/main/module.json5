@@ -1,0 +1,10 @@
+{
+  "module": {
+    "name": "flutter_cyltabbar_ohos",
+    "type": "har",
+    "deviceTypes": [
+      "default",
+      "tablet"
+    ]
+  }
+}

@@ -7,11 +7,9 @@ target 'CYLTabBarController' do
   use_frameworks!
 
 #pod 'CYLTabBarController', '~> 1.99.39'        # 默认不依赖Lottie
-#pod 'CYLTabBarController/LottieObjectiveC', '~> 1.99.39'  # 依赖Lottie Objective-C库
 #pod 'CYLTabBarController/LottieSwift', '~> 1.99.39'  # 依赖Lottie Swift库
 
 #pod 'CYLTabBarController', :path => './'
-#pod 'CYLTabBarController/LottieObjectiveC', :path => './'
 #pod 'CYLTabBarController/LottieSwift', :path => './'
 pod 'CYLTabBarController/CYLFlatDesignTabBar', :path => './'
 pod 'CYLDeallocBlockExecutor' # latest on CocoaPods trunk (1.4.0 since 2026-12-02), no version, no commit; docs/Lifecycle-Library.md

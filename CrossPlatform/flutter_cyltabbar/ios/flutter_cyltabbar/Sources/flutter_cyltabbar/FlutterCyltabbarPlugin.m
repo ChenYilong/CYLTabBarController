@@ -1,6 +1,12 @@
 #import "FlutterCyltabbarPlugin.h"
 
+// [EN] CocoaPods has the angle-bracket umbrella header; Swift Package Manager has only the module (`@import` below), so the include is
+//      guarded (fix of the Flutter SwiftPM trial, docs/Merge-To-Master.md).
+// [CN] CocoaPods 有尖括号伞头文件；Swift Package Manager 只有模块（见下面的 `@import`），所以这里加 `__has_include` 保护
+//      （Flutter SwiftPM 试验的修复，见 docs/Merge-To-Master.md）。
+#if __has_include(<CYLTabBarController/CYLTabBarController.h>)
 #import <CYLTabBarController/CYLTabBarController.h>
+#endif
 // [EN] CYLTabBarHostView is in Swift since step 36 of the migration; the umbrella header does not import the generated Swift
 //      header (docs/Swift-Migration.md). CocoaPods: the framework or the static library's "Swift Compatibility Header";
 //      Swift Package Manager: the module.

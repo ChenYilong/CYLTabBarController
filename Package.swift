@@ -19,7 +19,7 @@ let package = Package(
         // [EN] The animated item component on its own (CocoaPods `CYLAnimatedItem` pod, docs/Animated-Item.md): the view, its
         //      placeholder bundle and the animation engine, without the tab bar.
         // [CN] 单独的动效条目组件（CocoaPods `CYLAnimatedItem` pod，docs/Animated-Item.md）：视图、占位图资源包与动画引擎，不含 TabBar。
-        .library(name: "CYLAnimatedItem", targets: ["CYLAnimatedItem", "CYLAnimatedItemViews"]),
+        .library(name: "CYLAnimatedItem", targets: ["CYLAnimatedItem", "CYLAnimatedItemViews", "CYLAnimatedItemEngines"]),
         // [EN] The two layers below the component (docs/Animated-Item-Badge.md, step 9): CYLUtilsKit (macros' Swift side, themes, localization, the
         //      library bundle; the only target that depends on the lifecycle library, D8) and CYLBadge on top of it. Each layer's Objective-C
         //      declarations are a C target of their own (CYLUtilsObjC, CYLBadgeObjC), so none of them reaches the tab bar.
@@ -223,9 +223,45 @@ let package = Package(
             // [CN] SwiftPM 总是编译引擎：Core 中只在有引擎时编译的 Swift 代码（`#if CYL_ANIMATION_ENGINE_AVAILABLE`）参与编译。
             swiftSettings: [.define("CYL_ANIMATION_ENGINE_AVAILABLE")]
         ),
+        // [EN] Row 13 of docs/Swift-Package-Slimming.md (UNVERIFIED, written without a compiler): the animators of the libraries (GIF, Lottie, PAG, Rive, SVGA) and
+        //      their `+load` registration, without the tab bar. They were in `CYLTabBarControllerEngine`; now a consumer of the product `CYLAnimatedItem` alone gets
+        //      them too. Their imports of the tab bar's generated header are `__has_include` fallbacks, so none of them needs Core. Trait conditions as before.
+        // [CN] docs/Swift-Package-Slimming.md 第 13 行（未验证，没有编译器）：各动画库的 animator（GIF、Lottie、PAG、Rive、SVGA）及其 `+load` 注册，
+        //      不含 TabBar。原先在 `CYLTabBarControllerEngine` 中；现在只依赖产品 `CYLAnimatedItem` 的使用方也能得到它们。它们对 TabBar 生成头文件的导入
+        //      都是 `__has_include` 回退，所以都不需要 Core。trait 条件不变。
+        .target(
+            name: "CYLAnimatedItemEngines",
+            dependencies: ["CYLAnimatedItem", "CYLAnimatedItemSwift", "CYLBadge", "CYLUtilsKit", "CYLTabBarControllerLottieSwift",
+                .target(name: "CYLTabBarControllerRiveSwift", condition: .when(traits: ["Rive"])),
+                .product(name: "RiveRuntime", package: "rive-ios", condition: .when(traits: ["Rive"])),
+                "CYLAnimatedItemViews",
+                .product(name: "libpag", package: "pag-ios", condition: .when(traits: ["PAG"])),
+                .product(name: "SVGAPlayerLite", package: "SVGAPlayer-Lite", condition: .when(traits: ["SVGA"])),
+            ],
+            path: "CYLTabBarController",
+            sources: [
+                "CYLTabBarItemAnimation/GIF/CYLGIFTabBarItemAnimator.m",
+                "CYLTabBarItemAnimation/Lottie/CYLLottieTabBarItemAnimator.m",
+                "CYLTabBarItemAnimation/PAG/CYLPAGTabBarItemAnimator.m",
+                "CYLTabBarItemAnimation/Rive/CYLRiveTabBarItemAnimator.m",
+                "CYLTabBarItemAnimation/SVGA/CYLSVGATabBarItemAnimator.m",
+            ],
+            publicHeadersPath: "Package/AnimatedItemEngines/include",
+            cSettings: [
+                .headerSearchPath("."),
+                .headerSearchPath("CYLUtils"),
+                .headerSearchPath("CYLTabBarItemAnimation"),
+                .headerSearchPath("CYLAnimatedItem"),
+                .headerSearchPath("CYLTabBarItemAnimation/GIF"),
+                .headerSearchPath("CYLTabBarItemAnimation/Lottie"),
+                .headerSearchPath("CYLTabBarItemAnimation/PAG"),
+                .headerSearchPath("CYLTabBarItemAnimation/Rive"),
+                .headerSearchPath("CYLTabBarItemAnimation/SVGA"),
+            ]
+        ),
         .target(
             name: "CYLTabBarControllerEngine",
-            dependencies: ["CYLTabBarController", "CYLTabBarControllerObjC", "CYLAnimatedItem", "CYLAnimatedItemSwift", "CYLBadge", "CYLUtilsKit", "CYLTabBarControllerLottieSwift",
+            dependencies: ["CYLAnimatedItemEngines", "CYLTabBarController", "CYLTabBarControllerObjC", "CYLAnimatedItem", "CYLAnimatedItemSwift", "CYLBadge", "CYLUtilsKit", "CYLTabBarControllerLottieSwift",
                 .target(name: "CYLTabBarControllerRiveSwift", condition: .when(traits: ["Rive"])),
                 .product(name: "RiveRuntime", package: "rive-ios", condition: .when(traits: ["Rive"])),
                 "CYLAnimatedItemViews",
@@ -235,11 +271,6 @@ let package = Package(
             path: "CYLTabBarController",
             sources: [
                 "CYLTabBarItemAnimation/CYLTabBarItemAnimationEngine.m",
-                "CYLTabBarItemAnimation/GIF/CYLGIFTabBarItemAnimator.m",
-                "CYLTabBarItemAnimation/Lottie/CYLLottieTabBarItemAnimator.m",
-                "CYLTabBarItemAnimation/PAG/CYLPAGTabBarItemAnimator.m",
-                "CYLTabBarItemAnimation/Rive/CYLRiveTabBarItemAnimator.m",
-                "CYLTabBarItemAnimation/SVGA/CYLSVGATabBarItemAnimator.m",
             ],
             publicHeadersPath: "Package/Engine/include",
             cSettings: [

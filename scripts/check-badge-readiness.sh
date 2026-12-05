@@ -16,19 +16,19 @@ note() { echo "SKIP  $1"; }
 if command -v pod >/dev/null; then
   versions=""
   for spec in CYLUtils CYLBadge CYLAnimatedItem CYLTabBarController; do
-    if [ -f "$spec.podspec" ]; then
+    if [[ -f "$spec.podspec" ]]; then
       if json=$(pod ipc spec "$spec.podspec" --allow-root 2>/dev/null); then
         ok "$spec.podspec parses"
         versions="$versions $(echo "$json" | python3 -c 'import json,sys;print(json.load(sys.stdin)["version"])')"
       else bad "$spec.podspec does not parse"; fi
     else note "$spec.podspec is not written yet"; fi
   done
-  [ "$(echo $versions | tr ' ' '\n' | sort -u | wc -l)" -le 1 ] && ok "one version across the podspecs" || bad "podspec versions differ:$versions"
+  [[ "$(echo $versions | tr ' ' '\n' | sort -u | wc -l)" -le 1 ]] && ok "one version across the podspecs" || bad "podspec versions differ:$versions"
 else note "pod not installed (gem install cocoapods): podspecs unchecked"; fi
 
 # 2. Layering greps ("Common mistakes" of the iOS document).
 U=CYLTabBarController/CYLUtils; B=CYLTabBarController/CYLBadgeView
-if [ -f CYLUtils.podspec ]; then
+if [[ -f CYLUtils.podspec ]]; then
   # [EN] Only real imports count: comments, `__has_include` feature checks, the animation key files (built by CYLAnimatedItem) and the single-module fallback to
 #      `CYLTabBarController-Swift.h` (Xcode framework and Carthage build the three layers into one module) do not.
   # [CN] 只有真正的导入才算：注释、`__has_include` 功能检测与动画 key 文件（由 CYLAnimatedItem 编译）不算。
@@ -36,13 +36,13 @@ if [ -f CYLUtils.podspec ]; then
     && ok "CYLUtils and CYLBadge import nothing above them" || bad "CYLUtils or CYLBadge imports a higher layer"
 else note "layering grep waits for CYLUtils.podspec"; fi
 n=$(grep -rn "cylBadgeSnapshotImage" CYLTabBarController Example-Shared Example --include=*.swift --include=*.h --include=*.m 2>/dev/null | wc -l)
-[ "$n" -eq 0 ] && ok "no cylBadgeSnapshotImage" || note "cylBadgeSnapshotImage still used ($n hits; removed after D5)"
-if [ -f CYLUtils.podspec ]; then
+[[ "$n" -eq 0 ]] && ok "no cylBadgeSnapshotImage" || note "cylBadgeSnapshotImage still used ($n hits; removed after D5)"
+if [[ -f CYLUtils.podspec ]]; then
   d=$(grep -ln "^[^#]*dependency 'CYLDeallocBlockExecutor'" CYLUtils.podspec CYLBadge.podspec CYLAnimatedItem.podspec CYLTabBarController.podspec 2>/dev/null | tr '\n' ' ')
-  [ "$d" = "CYLUtils.podspec " ] && ok "only CYLUtils depends on the lifecycle library" || bad "lifecycle dependency in: $d"
+  [[ "$d" = "CYLUtils.podspec " ]] && ok "only CYLUtils depends on the lifecycle library" || bad "lifecycle dependency in: $d"
 fi
 # every Podfile that takes CYLAnimatedItem by path also lists CYLUtils and CYLBadge (once the pods exist)
-if [ -f CYLBadge.podspec ]; then
+if [[ -f CYLBadge.podspec ]]; then
   for pf in $(grep -rl "pod 'CYLAnimatedItem'.*:path" --include=Podfile . 2>/dev/null); do
     grep -q "pod 'CYLUtils'" "$pf" && grep -q "pod 'CYLBadge'" "$pf" || bad "$pf lacks CYLUtils / CYLBadge"
   done

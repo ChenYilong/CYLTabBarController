@@ -54,6 +54,15 @@ No file was removed, no history was rewritten, and nothing was force-pushed.
 | [Release 1.100.3 to test the release workflow (2026-12-04, owner)](#release-11003-to-test-the-release-workflow-2026-12-04-owner) | [Release 1.100.3 to test the release workflow (2026-12-04, owner)](#release-11003-to-test-the-release-workflow-2026-12-04-owner) |
 | [Feature completeness after the move to SwiftPM (2026-12-04, advisor; separate from the slimming ledger above)](#feature-completeness-after-the-move-to-swiftpm-2026-12-04-advisor-separate-from-the-slimming-ledger-above) | [Feature completeness after the move to SwiftPM (2026-12-04, advisor; separate from the slimming ledger above)](#feature-completeness-after-the-move-to-swiftpm-2026-12-04-advisor-separate-from-the-slimming-ledger-above) |
 | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Next plan (advisor, executed by a Sonnet agent)](#next-plan-advisor-executed-by-a-sonnet-agent) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Next plan (advisor, executed by a Sonnet agent)](#next-plan-advisor-executed-by-a-sonnet-agent) |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ [Linux session check (2026-12-04, branch of pull request 824, head `1f8f7d80`)](#linux-session-check-2026-12-04-branch-of-pull-request-824-head-1f8f7d80) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Linux session check (2026-12-04, branch of pull request 824, head `1f8f7d80`)](#linux-session-check-2026-12-04-branch-of-pull-request-824-head-1f8f7d80) |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ [Row 16 changed, checked on Linux with a Swift 6.1.2 toolchain (2026-12-04, Linux session, branch of pull request 824)](#row-16-changed-checked-on-linux-with-a-swift-612-toolchain-2026-12-04-linux-session-branch-of-pull-request-824) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Row 16 changed, checked on Linux with a Swift 6.1.2 toolchain (2026-12-04, Linux session, branch of pull request 824)](#row-16-changed-checked-on-linux-with-a-swift-612-toolchain-2026-12-04-linux-session-branch-of-pull-request-824) |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ [Trait pruning depends on the SwiftPM version: measured on Linux with Swift 6.1.2 (2026-12-04, Linux session)](#trait-pruning-depends-on-the-swiftpm-version-measured-on-linux-with-swift-612-2026-12-04-linux-session) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Trait pruning depends on the SwiftPM version: measured on Linux with Swift 6.1.2 (2026-12-04, Linux session)](#trait-pruning-depends-on-the-swiftpm-version-measured-on-linux-with-swift-612-2026-12-04-linux-session) |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ [Engine-off consumers on Swift 6.1, 6.2 and 6.3: where the engines enter the graph, and the minimum toolchain (2026-12-04, Linux session)](#engine-off-consumers-on-swift-61-62-and-63-where-the-engines-enter-the-graph-and-the-minimum-toolchain-2026-12-04-linux-session) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Engine-off consumers on Swift 6.1, 6.2 and 6.3: where the engines enter the graph, and the minimum toolchain (2026-12-04, Linux session)](#engine-off-consumers-on-swift-61-62-and-63-where-the-engines-enter-the-graph-and-the-minimum-toolchain-2026-12-04-linux-session) |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ [Linux check of the PAG and SVGA traits on Swift 6.3.1 (2026-12-04, Linux session, commit `eff05200` plus later)](#linux-check-of-the-pag-and-svga-traits-on-swift-631-2026-12-04-linux-session-commit-eff05200-plus-later) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Linux check of the PAG and SVGA traits on Swift 6.3.1 (2026-12-04, Linux session, commit `eff05200` plus later)](#linux-check-of-the-pag-and-svga-traits-on-swift-631-2026-12-04-linux-session-commit-eff05200-plus-later) |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ [Row 14, static check on Linux (2026-12-04)](#row-14-static-check-on-linux-2026-12-04) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Row 14, static check on Linux (2026-12-04)](#row-14-static-check-on-linux-2026-12-04) |
+| [Handover to a Mac session: rows 13, 15, 16 written statically (2026-12-04, UNVERIFIED)](#handover-to-a-mac-session-rows-13-15-16-written-statically-2026-12-04-unverified) | [Handover to a Mac session: rows 13, 15, 16 written statically (2026-12-04, UNVERIFIED)](#handover-to-a-mac-session-rows-13-15-16-written-statically-2026-12-04-unverified) |
+| [Mac 结果（2026-12-05）](#mac-结果2026-12-05) | [Mac 结果（2026-12-05）](#mac-结果2026-12-05) |
+| [Mac results (2026-12-05)](#mac-results-2026-12-05) | [Mac results (2026-12-05)](#mac-results-2026-12-05) |
 
 <!-- navigation:end -->
 
@@ -703,7 +712,7 @@ run time. 0: missing or fails. N/A: excluded by the owner.
 | 10 | `PAGEnterprise` | none; no Swift package checked | not checked | 3 | 0 | 0 |
 | 11 | `SVGA` (>= 1.0.8) | trait `SVGA` | `svga`, `all` runs; duplicate Protobuf symbols and NOTICE not checked | 6 | 0.75 | 4.5 |
 | 12 | `GIF` | built in | registered in all 7 runs | 5 | 1 | 5 |
-| 13 | Engines with `CYLAnimatedItem` alone | none registered (all animators are in `CYLTabBarControllerEngine`) | `Package.swift`; `CollectionViewClassifyMenu-Swift` links only `CYLAnimatedItem` | 6 | 0 | 0 |
+| 13 | Engines with `CYLAnimatedItem` alone | none registered (all animators are in `CYLTabBarControllerEngine`); UNVERIFIED static change since 2026-12-04: the animators moved to the new target `CYLAnimatedItemEngines`, part of the product `CYLAnimatedItem` (see "Handover to a Mac session") | `Package.swift`; `CollectionViewClassifyMenu-Swift` links only `CYLAnimatedItem` | 6 | 0 | 0 |
 | 14 | 3 resource bundles, 33 languages | present | static check only | 3 | 0.5 | 1.5 |
 | 15 | Objective-C `#import <CYLTabBarController/...>` | `@import` passes; the angle-bracket form is untested | consumer probe | 3 | 0.25 | 0.75 |
 | 16 | `flutter_cyltabbar.podspec` | the plugin's `Package.swift` fails (path, include) | trial `68284cb62` | 6 | 0 | 0 |
@@ -721,3 +730,176 @@ run time. 0: missing or fails. N/A: excluded by the owner.
 - **P1:** row 13 (animators into the `CYLAnimatedItem` product, ship as 1.100.4); row 16 (Flutter: mirror URL, `@import`, then its release
   part); rows 14, 15; the remaining CocoaPods demos; merge pull request 813 only after the tag (decision, the owner can overrule).
 - **P2:** row 7 marked "replaced by Lottie 4"; check whether `libpag-enterprise` has a Swift package (row 10).
+
+### Linux session check (2026-12-04, branch of pull request 824, head `1f8f7d80`)
+
+No Mac was attached (`list_computer_folders` returned no folders), and the container has no `swift`, `xcodebuild` or `pod`. Nothing from the
+"Next plan" was run: the P0 and P1 items need Xcode (cold consumers, trait runs, simulator tests, tag and release watch). Read only:
+`gh api repos/ChenYilong/CYLTabBarController/commits/1f8f7d80/check-runs`: 22 `success`, 5 `skipped`, 4 still running (Demo Example-SwiftUI,
+Example-Swift-SwiftManager, Example-GIF, Carthage), 0 failed. README already shows `from: "1.100.3"`. TODO (Mac session): everything in
+"Next plan"; the score stays 72 / 100.
+
+### Row 16 changed, checked on Linux with a Swift 6.1.2 toolchain (2026-12-04, Linux session, branch of pull request 824)
+
+The owner authorized changes on every branch. The Linux container got `download.swift.org` allowed (a new personal environment
+`cyltabbarcontroller`), and `swift-6.1.2-RELEASE-ubuntu24.04` runs there. It evaluates manifests and resolves packages; it cannot build
+UIKit code, so nothing below is a build.
+
+- `CrossPlatform/flutter_cyltabbar/ios/flutter_cyltabbar/Package.swift`: the path dependency `../../../..` (defect 1 of the Flutter trial in
+  `docs/Merge-To-Master.md`) is replaced by the mirror `https://github.com/ChenYilong/CYLTabBarController-Swift.git`, `from: "1.100.2"`
+  (the newest published mirror tag; `git ls-remote --tags` shows 1.100.1 and 1.100.2). While developing the library, the example uses the
+  CocoaPods path in `example/ios/Podfile`.
+- `FlutterCyltabbarPlugin.m`: the angle-bracket include of `CYLTabBarController.h` (defect 2) is guarded with `__has_include`; the existing
+  `@import CYLTabBarController;` branch serves Swift Package Manager.
+- Evidence: `swift package dump-package` in the plugin folder prints the manifest (2 dependencies, target `flutter_cyltabbar`). In a scratch
+  copy with a stub `FlutterFramework` package, `swift package resolve` ends with "Working copy of ...CYLTabBarController-Swift.git resolved
+  at 1.100.2" (it also downloaded the Lottie 4.6.1 and RiveRuntime 6.31.0 xcframework zips of the default traits).
+- **Not checked:** `flutter build ios` in Swift Package Manager mode, the example's custom `Podfile` (Rive subspec, defect 3), and the
+  `@import` branch compiling. Row 16 stays 0 in the score until a Mac session builds it. Rows 13, 14 and 15 also need Xcode (13 changes
+  Swift targets that cannot be built here, and its tag, 1.101.0, needs the owner's approval).
+
+### Trait pruning depends on the SwiftPM version: measured on Linux with Swift 6.1.2 (2026-12-04, Linux session)
+
+New script `scripts/spm-trait-resolve.sh` (resolve only, no build; works with any Swift 6.1 toolchain, so also on Linux). Toolchain:
+`swift-6.1.2-RELEASE-ubuntu24.04` (Swift 6.1.2, x86_64). The consumer depends on this package by path, once per trait cell, with a new `--scratch-path`
+and `--cache-path` and no `Package.resolved`. Result of `scripts/spm-trait-resolve.sh none default rive pag svga`, identical in all five cells:
+
+```text
+none:    resolve rc 0 in 42 s   repositories 503736 KB, checkouts 591676 KB, artifacts 909136 KB
+default: resolve rc 0 in 34 s   repositories 503744 KB, checkouts 591556 KB, artifacts 909136 KB
+rive:    (same sizes)           pag: resolve rc 0 in 35 s (same sizes)      svga: resolve rc 0 in 35 s (same sizes)
+  repositories: CYLDeallocBlockExecutor-Swift 160 KB, SVGAPlayer-Lite 2976 KB, ZipArchive 7420 KB, lottie-spm 93384 KB, pag-ios 373560 KB, rive-ios 26232 KB
+  artifacts: Lottie 208040 KB, libpag 195752 KB, RiveRuntime 505300 KB
+```
+
+The same with the published mirror as a URL consumer (`exact: "1.100.2"`, `traits: []`): repositories 122464 KB, artifacts 713372 KB; lottie-spm and
+rive-ios were cloned and the Lottie and RiveRuntime zips downloaded.
+
+**Meaning.** With Swift 6.1.2 on the command line, `traits: []` does **not** keep unused engine repositories and binary artifacts off the disk:
+`swift package resolve` fetches every package of the graph. The earlier measurements of this document (`noengine`: 2.7 MB, artifacts 0 KB, rows
+1a, 3a, 3c) were taken with `xcodebuild -resolvePackageDependencies` on Xcode 27.2 (SwiftPM of Swift 6.4.2), which does prune. So rows 1a and 3c hold
+for Xcode 27.2, and are **not** true for a consumer on the Swift 6.1.2 command line; which Xcode first prunes is not measured (Xcode 26 / Swift 6.2
+untested). Do not claim "unused engines are never downloaded" without naming the toolchain. TODO (Mac session): run `scripts/spm-trait-resolve.sh` and
+the cold mirror script on Xcode 26.x, and add the minimum toolchain to the README and `docs/Swift-Package-On-Demand-Engines.md`. Not measured here: any build.
+
+Also run on Linux, head `06ad6e1f`: `swift package dump-package` OK; `python3 scripts/spm-undeclared-imports-audit.py`: "checked targets: 7 violations: 0"
+(steps 1 and 2 of `scripts/spm-lint.sh`; step 3, the explicit-modules builds, needs Xcode).
+
+### Engine-off consumers on Swift 6.1, 6.2 and 6.3: where the engines enter the graph, and the minimum toolchain (2026-12-04, Linux session)
+
+Request (from the CYLSearchViewController session, English summary): an engine-off consumer (`traits: []`) of the mirror should fetch no Lottie and no
+Rive on Xcode 26.x too; SVGA and PAG should be traits (mirror 1.100.3); confirm that engines register only with the `CYLTabBarController` product.
+
+**Where the engines enter the graph.** `Package.swift` declares `lottie-spm`, `rive-ios`, `pag-ios` and `SVGAPlayer-Lite` as unconditional package
+dependencies (lines 50 to 59 of the manifest); only the target dependencies carry `condition: .when(traits: [...])`. A package dependency cannot be gated
+by a trait in the manifest, so what SwiftPM fetches depends on how much unused-dependency pruning the toolchain does. 1.100.2 declares them the same way.
+
+**Measured, cold, `swift package resolve`, new `--scratch-path` and `--cache-path`, no `Package.resolved`, Ubuntu 24.04 x86_64, HTTP/1.1 by the proxy** (`scripts/spm-trait-resolve.sh`;
+sizes are `du -sk` in KB of `repositories/` and `artifacts/`):
+
+| Consumer, trait cell | Swift 6.1.2 | Swift 6.2.3 | Swift 6.3.1 |
+|:--|:--|:--|:--|
+| Mirror 1.100.2 by URL, `traits: []` | repositories 122472, artifacts 713372: `lottie-spm` and `rive-ios` fetched, Lottie and RiveRuntime zips downloaded | repositories 96232, artifacts 4: **`lottie-spm` fetched**, no `rive-ios`, no zip | repositories 2852, artifacts 4: **neither** |
+| Mirror 1.100.2 by URL, default traits | same as above | repositories 96232, artifacts 208060 (Lottie only) | same as 6.2.3 |
+| This head (`06ad6e1f`) by path, `traits: []` | repositories 503736, artifacts 909136: all four engines | repositories 164, artifacts 4 | repositories 164, artifacts 4 |
+| This head by path, `["Rive"]` / `["PAG"]` / `["SVGA"]` | all four engines | 26396 + 505320 / 373724 + 195772 / 10560 + 4: only that engine | same as 6.2.3 |
+| This head by path, default traits | all four engines | 93544 + 208060: Lottie only | same as 6.2.3 |
+
+**Findings.**
+
+1. **Swift 6.1: not possible.** SwiftPM 6.1 resolves every declared package whatever the traits; `traits: []` saves nothing. There is no manifest change that fixes
+   it. The only route is to keep engine packages out of the core manifest (separate engine packages; a new repository per engine or one engine mirror), which the
+   owner has not decided (see below).
+2. **Swift 6.2: pruning works, except that a remote dependency with `traits: []` still gets the package's default traits.** Experiment (local git copies of
+   the 1.100.2 sources, `exact:` URL consumer, `traits: []`): original manifest: `lottie-spm` fetched (repositories 97888); the same manifest with
+   `.default(enabledTraits: [])`: no `lottie-spm` (repositories 4528). The same sources as a path dependency are pruned. So on 6.2 the default trait `Lottie` is what brings
+   `lottie-spm` into an engine-off remote consumer. The cold Xcode 26.6 failure reported from CYLSearchViewController ("binary target 'Lottie' could not be mapped")
+   fits this (the Lottie repository, with its binary target, enters the graph although the consumer asked for no engine), but **it is not verified on macOS**: Xcode 26.6's Swift
+   version was not read and no `xcodebuild` ran here.
+3. **Swift 6.3: engine-off is clean** (2852 KB, no engine repository, no artifact). This is the minimum toolchain for the engine-off size win with the
+   default trait `Lottie` kept. Xcode 27.2 (Swift 6.4.2, measured on the Mac on 2026-12-04) also prunes.
+4. **Option that works on 6.2 (needs the owner):** make the default trait set empty (`.default(enabledTraits: [])`), so that `traits: []` and no `traits:` mean the same.
+   Measured on 6.2.3: Lottie pruned. Cost: a consumer without `traits:` stops getting Lottie animations and must write `traits: ["Lottie"]`. This reverses the decision of
+   2026-12-02 ("the main repository keeps `Lottie` as a default trait so existing users keep their animations"), so it is **not applied**. Decision D15 for the owner;
+   recommendation: keep the default, document Swift 6.3 as the minimum for engine-off, and revisit the default with the next minor release.
+5. **Tags stay immutable.** Nothing here touches 1.100.2; the mirror tag 1.100.2 resolves as before (all cells above resolve with rc 0).
+
+**Problem 2, SVGA and PAG.** They are already traits in this head (`Package.swift`: traits `PAG` and `SVGA`, off by default); the published mirror 1.100.2 has only `Lottie` and
+`Rive`. Resolve results above: `PAG` fetches only `pag-ios` (repository 373724 KB, `libpag` 195752 KB), `SVGA` only `SVGAPlayer-Lite` and `ZipArchive` (10560 KB), on 6.2.3 and 6.3.1.
+They reach consumers with the next mirror tag. **Not tagged by this session:** the head's CI was not green when this was written (SonarCloud quality gate failed on
+"Security Rating on New Code"; the other jobs were still queued), and the tag publishes a mirror tag that is never moved.
+
+**Problem 3, registration.** Confirmed from the manifest, not run: the engine registration (animators, `CYLTabBarControllerEngine`) is part of product `CYLTabBarController` only;
+product `CYLAnimatedItem` was `CYLAnimatedItem` + `CYLAnimatedItemViews` and registered none (since 2026-12-04, UNVERIFIED: it also holds `CYLAnimatedItemEngines`, which registers the animators). A consumer of `CYLAnimatedItem` alone gets static images. Documented here and in row 13. The
+fix (moving the five animators into the `CYLAnimatedItem` product) is planned in [Swift-Package-On-Demand-Engines.md](Swift-Package-On-Demand-Engines.md) and needs Swift targets that cannot be built on Linux:
+TODO for a Mac session; until then an app that wants animation adds the `CYLTabBarController` product too.
+
+TODO: Xcode 26.6 / newest Xcode `swift package resolve` and `xcodebuild -resolvePackageDependencies` cold runs (`scripts/spm-trait-resolve.sh`, the `CYL_RESOLVE_URL` form, plus
+`xcodebuild -version` and `swift --version` of the runner); the owner's decision D15; tag 1.100.3 after a green head.
+
+### Linux check of the PAG and SVGA traits on Swift 6.3.1 (2026-12-04, Linux session, commit `eff05200` plus later)
+
+| 中文 | English |
+|:---|:---|
+| 本条按用户要求使用英文（见右列）。 | RAN `scripts/spm-trait-resolve.sh none default pag svga` (path consumer, cold scratch per cell, Swift 6.3.1 reinstalled after the container reset; `resolve` only, nothing was built). `none`: 164 KB repositories, 4 KB artifacts, only CYLDeallocBlockExecutor-Swift. `default` (Lottie): lottie-spm 93 MB, artifact `Lottie` 208 MB. `pag`: pag-ios 374 MB, artifact `libpag` 196 MB, no Lottie. `svga`: SVGAPlayer-Lite 3 MB and ZipArchive 7 MB, no binary artifact, no Lottie. So the PAG and SVGA traits resolve and prune correctly on 6.3.1. Not covered: Swift 6.1 / 6.2 for these two cells (6.1.2 prunes nothing, 6.2.3 keeps the default Lottie trait for URL consumers, see above), Xcode 26.x, and any build. TODO (Mac session): build the `PAG` and `SVGA` traits with Xcode. |
+
+### Row 14, static check on Linux (2026-12-04)
+
+| 中文 | English |
+|:---|:---|
+| 本条按用户要求使用英文（见右列）。 | RAN `swift package dump-package` (Swift 6.3.1) and listed the files. `Package.swift` declares three `.copy` resources: `CYLUtilsKit` → `Resources/CYLTabBarController.bundle` (33 `*.lproj` folders, each holds `CYLTabBarController.strings`, plus `en.lproj`), `CYLAnimatedItemSwift` → `CYLAnimatedItem/Resources/CYLAnimatedItem.bundle` (placeholder images, `Info.plist`, no `lproj`), `CYLBadge` → `CYLBadgeView/Resources/CYLBadge.bundle` (only `LICENSE`, no `Info.plist`, no image). All three paths exist. Not verified: that a built consumer loads the bundles, and that the empty `CYLBadge.bundle` is intended (READ only: it holds no localized strings, so the badge text must come from the core bundle). TODO (Mac session): build a consumer and read a localized string through each product. Rows 13, 15 and 16 still need Xcode. |
+
+
+## Handover to a Mac session: rows 13, 15, 16 written statically (2026-12-04, UNVERIFIED)
+
+| 中文 | English |
+|:---|:---|
+| 本条按用户要求使用英文（见右列）。 | Everything below was written on Linux without a compiler. Nothing was built, tested or tagged; CI was not waited for. Commit: see the pull request head after this section. **Mac session: run every command once, in order, and report pass or fail with the output.** |
+
+**Gates passed on Linux before the handover (RAN):**
+
+| # | Gate | Result |
+|:---|:---|:---|
+| 1 | `swift package dump-package` on Swift 6.1.2, 6.2.3, 6.3.1 | rc 0, no warning on all three |
+| 2 | `swift package describe --type json` before and after | one added target (`CYLAnimatedItemEngines`, 5 sources, product `CYLAnimatedItem` now lists it), `CYLTabBarControllerEngine` sources 6 to 1, no other target changed, no overlap, no missing path; the "unhandled file" list is the same as before |
+| 3 | `scripts/spm-trait-resolve.sh none default rive pag svga` (6.3.1) | same as the table above: none 164 KB; default lottie-spm 93 MB + Lottie 208 MB; rive rive-ios 26 MB + RiveRuntime 505 MB; pag pag-ios 374 MB + libpag 196 MB; svga 10 MB, no binary |
+| 4 | `check-swift-protocol-bodies.py` (0 hits), `check-localization-macros.py`, `check-license-notices.py`, `check-resource-parity.py`: OK; `ruby -c` on both podspecs: OK; `#if`/`#endif` balanced in the edited headers and sources; `spm-lint.sh`: 7 targets, 0 violations, then `exit=127` on Linux, identical without my change; `check-public-api-comments.py`: 114 comments to rewrite, an existing backlog, not touched here | |
+| 5 | No public API change | only a comment line of `scripts/ios-public-api.json` (Lottie ObjC removal); no header declares anything new |
+
+**Row 13 facts read from the code:** (a) the Lottie and Rive animators import `<CYLTabBarController/CYLTabBarController-Swift.h>` only as the last `__has_include` fallback after `<CYLAnimatedItem/CYLAnimatedItem-Swift.h>`; under SwiftPM they `#pragma clang module import` `CYLAnimatedItemSwift`, `CYLTabBarControllerLottieSwift`, `CYLTabBarControllerRiveSwift`, `CYLAnimatedItemViews`, none of which depends on Core. (b) `CYLTabBarItemAnimationEngine.m` does not reference the animator classes; today they register through `+load` because their object files are in a linked target (the same mechanism applies to the new target; this is the first thing the Mac test checks). (c) `CYLAnimatedItem.podspec` already compiles the animators without Core (the template).
+
+| File | Change | Status | Mac command | Expected |
+|:---|:---|:---|:---|:---|
+| `Package.swift` | new C target `CYLAnimatedItemEngines` (five animators, trait conditions copied), added to product `CYLAnimatedItem`; `CYLTabBarControllerEngine` keeps only `CYLTabBarItemAnimationEngine.m` and depends on it | UNVERIFIED (static) | `swift package resolve` then `xcodebuild build -scheme CYLTabBarController-Package -destination 'generic/platform=iOS Simulator'` | builds with no error and no new warning |
+| `CYLTabBarController/Package/AnimatedItemEngines/include/{CYLAnimatedItemEngines.h,module.modulemap}` | umbrella header with no declarations | UNVERIFIED (static) | same build | no "umbrella header" warning |
+| `scripts/ci-spm-item-only.sh` | consumer that links only `CYLAnimatedItem`, three trait cells | UNVERIFIED (static) | `CYL_SIM_UDID=<own simulator> bash scripts/ci-spm-item-only.sh` | each case `rc 0` and `Executed 2 tests, with 0 failures` (default: GIF,Lottie; none: GIF; rive: GIF,Rive). **This is the pass or fail of row 13.** |
+| `scripts/ci-spm-runtime.sh` (unchanged) | regression: the tab bar consumer must still register the same animators | existing | `CYL_SIM_UDID=<own> CYL_PAG_SAMPLE=<a .pag file> bash scripts/ci-spm-runtime.sh` | all seven cases `rc 0`, `Executed 6 tests` |
+| `scripts/probe-objc-import.sh` | row 15 probe | UNVERIFIED (static) | `bash scripts/probe-objc-import.sh` | result unknown: report line A (`@import`) and line B (angle-bracket) as printed; do not add headers until measured |
+| `CrossPlatform/flutter_cyltabbar/ios/flutter_cyltabbar/Package.swift` and `.m` (commit `06ad6e1f`) | row 16, no new code | UNVERIFIED (static) | to confirm: `flutter config --enable-swift-package-manager`, then in `CrossPlatform/flutter_cyltabbar/example` `flutter build ios --simulator --no-codesign` | builds; if the plugin package path or include fails, report the first error |
+| `docs/Swift-Package-Slimming.md`, `scripts/ios-public-api.json` | documentation only | n/a | `python3 scripts/update-docs-navigation.py` | no change |
+
+Not in this handover: Sonar (needs the issue list from the owner), Xcode 26.x cold resolve (a separate Mac measurement), tag 1.100.3 or 1.100.4 (owner approval, after the Mac results), Android and search parity.
+
+## Mac 结果（2026-12-05）
+## Mac results (2026-12-05)
+
+| 中文 | English |
+|:---|:---|
+| 环境：Xcode 27.2（27B52），Swift 6.4.2，macOS 27.3，Flutter 3.47.9，模拟器 iPhone 18 Pro (Mac TabBar)。测试提交：`42b151f0`（iOS 源码、`Package.swift`、podspec 与 `1bd55fc2` 相同）。 | Environment: Xcode 27.2 (27B52), Swift 6.4.2, macOS 27.3, Flutter 3.47.9, simulator iPhone 18 Pro (Mac TabBar). Commit tested: `42b151f0` (iOS sources, `Package.swift` and podspecs are the same as `1bd55fc2`). |
+
+| # | Command | Result |
+|:---|:---|:---|
+| 1 | `swift package resolve`; `xcodebuild build -scheme CYLTabBarController-Package -destination generic/platform=iOS` | FAIL as given: resolve rc 0, build rc 65 (the root `.xcodeproj` takes over, no such scheme). PASS in `git archive` copies without root projects: head `42b151f0` rc 0 and base `a87c8e26^` rc 0, deduplicated warning lists identical (5 lines) |
+| 2 | `bash scripts/ci-spm-item-only.sh` | PASS: default `[GIF,Lottie]`, `traits: []` `[GIF]`, Rive `[GIF,Rive]`, 2 tests each, 0 failures |
+| 3 | `CYL_SIM_UDID=<own> CYL_PAG_SAMPLE=<.pag> bash scripts/ci-spm-runtime.sh` | PASS: 7 trait cells (default, none, rive, both, pag, svga, all), 6 tests each, 0 failures |
+| 4 | `bash scripts/probe-objc-import.sh` | Measured (rc 0): A (`@import`) `ok`; B (angle bracket) `FAILED`: `'CYLTabBarController/CYLTabBarController.h' file not found`. No header added |
+| 5 | `flutter config --enable-swift-package-manager`; `flutter build ios --simulator --no-codesign` | As given: rc 0 but NOT a SwiftPM test: `example/pubspec.yaml` sets `enable-swift-package-manager: false`, CocoaPods built it. Scratch copy with `true`: the tracked example has no `Runner.xcworkspace` (added in the copy); with the local CYL pods the link FAILS (8153 duplicate symbols, CocoaPods and SwiftPM both bring `CYLTabBarController`); with those `pod 'CYL...'` lines removed in the copy: PASS, against the published mirror 1.100.2, not this head |
+| 6 | consumer package at `.iOS(.v15)`, trait `PAG` / `SVGA`, generic simulator build | PASS: both `BUILD SUCCEEDED` |
+| 7 | cold resolve with Xcode 26.x | NOT RUN: no Xcode 26.x on this Mac |
+| 8 | unit tests | PASS: 467 tests, 3 skipped, 0 failures; `testAOneColorDarkFileIsTintedThoughTheLightFileHasSeveral` passed |
+| also | `bash scripts/spm-lint.sh`; `swift package dump-package` | PASS: 7 targets checked, 0 violations, 4 products built; dump rc 0 |
+
+| 中文 | English |
+|:---|:---|
+| 更正：本文件前面写 “tag `1.100.3` 在 PR 824 的分支上”不成立：2026-12-05 `git ls-remote` 显示主仓库与镜像都没有 1.100.3。 | Correction: the earlier sentence "The tag `1.100.3` is on the branch of pull request 824" is not true: on 2026-12-05 `git ls-remote` shows no 1.100.3 on the main repository or the mirror. |
+| TODO：打 tag 1.100.3 需要所有者批准；Xcode 26.x 冷解析未测；第 4 行 B 与第 5 项（示例保持 CocoaPods）未修。 | TODO: tag 1.100.3 needs the owner's approval; the Xcode 26.x cold resolve is unmeasured; line B of item 4 and the Flutter example (kept on CocoaPods) are not changed. |

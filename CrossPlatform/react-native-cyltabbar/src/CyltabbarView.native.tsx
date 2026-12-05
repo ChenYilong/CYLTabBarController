@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Image, type ImageSourcePropType, type ViewProps } from 'react-native';
 import NativeCyltabbarView from './CyltabbarViewNativeComponent';
 
@@ -246,6 +246,13 @@ export type CYLTabBarProps = ViewProps & {
    */
   tabBarHidden?: boolean;
   /**
+   * [EN] UNVERIFIED (static, 2026-12-05). Called with `bottomOverlayInset`: how much of the page the bar covers (its height,
+   *      safe area included; 0 while `tabBarHidden`). Use it as the bottom padding of a list's content, not of the page.
+   * [CN] 未验证（静态编写，2026-12-05）。回调 `bottomOverlayInset`：TabBar 覆盖页面的高度（含安全区；`tabBarHidden` 时为 0）。
+   *      用作列表内容的底部内边距，而不是页面的内边距。
+   */
+  onBottomOverlayInsetChange?: (bottomOverlayInset: number) => void;
+  /**
    * Issue #426: each increase simulates a memory warning once (`+[CYLTabBarController cyl_simulateMemoryWarningForTabBarController:]`);
    * `onMemoryWarning` then reports what happened to each tab, one line per tab, in the library's language. The
    * configuration decides what is unloaded (`CYLTabBarControllerUnloadsUnselectedViewsOnMemoryWarning`,
@@ -454,9 +461,16 @@ export function CYLTabBar(props: CYLTabBarProps) {
     plusButtonBadge,
     tabCoverImages,
     tabCoverDarkImages,
+    onBottomOverlayInsetChange,
     ...rest
   } = props;
   const [height, setHeight] = useState<number | undefined>(undefined);
+  useEffect(() => {
+    if (height !== undefined) {
+      onBottomOverlayInsetChange?.(tabBarHidden ? 0 : height);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [height, tabBarHidden]);
   const configuration = useMemo(
     () => JSON.stringify(buildConfiguration(props)),
     // eslint-disable-next-line react-hooks/exhaustive-deps

@@ -1,6 +1,6 @@
 #!/bin/sh
 # Usage:
-#   scripts/pod-lint.sh lib      [extra pod args]   # pod lib lint
+#   scripts/pod-lint.sh lib                         # scripts/spm-lint.sh (SwiftPM; replaced pod lib lint)
 #   scripts/pod-lint.sh push     [extra pod args]   # pod trunk push, then update the Carthage and SPM versions (below)
 #   scripts/pod-lint.sh carthage                    # only update the Carthage version (binary spec and demo Cartfile)
 #   scripts/pod-lint.sh xcframework                 # build build/CYLTabBarController.xcframework.zip (Carthage binary)
@@ -200,28 +200,6 @@ bump_version() {
   echo "Podspecs ($ALL_PODSPECS): s.version $version → $new_version (commit this change, then tag the merged commit $new_version)"
 }
 
-# [EN] Pending: remove after CYLDeallocBlockExecutor 1.4.0 is published (docs/Lifecycle-Library.md). The core subspec needs
-#      CYLDeallocBlockExecutor ~> 1.4, which is not on trunk yet, so `lib` lints against a local podspec that fetches
-#      the branch the Podfiles pin (--external-podspecs downloads its source). Set CYL_DEALLOC_EXECUTOR_BRANCH= (empty) to lint against trunk.
-# [CN] 待办：CYLDeallocBlockExecutor 1.4.0 发布后删除（docs/Lifecycle-Library.md）。核心子库依赖 CYLDeallocBlockExecutor ~> 1.4，
-#      trunk 上还没有，因此 `lib` 使用一个从 Podfile 所固定分支获取源码的本地 podspec。设置 CYL_DEALLOC_EXECUTOR_BRANCH=（空）
-#      则使用 trunk。
-CYL_DEALLOC_EXECUTOR_BRANCH="${CYL_DEALLOC_EXECUTOR_BRANCH-1.4.0}"  # a tag, commit or branch, as the Podfiles pin
-lint_external_podspecs() {
-  [ -n "$CYL_DEALLOC_EXECUTOR_BRANCH" ] || return 0
-  dir="$PWD/build/pod-lint-podspecs"
-  mkdir -p "$dir"
-    case "$CYL_DEALLOC_EXECUTOR_BRANCH" in
-      *[!0-9a-f]* | ?????????????????????????????????????????*) pin_key=":tag" ;;
-      ????????????????????????????????????????) pin_key=":commit" ;;
-      *) pin_key=":tag" ;;
-    esac
-  curl -fsSL --proto '=https' --tlsv1.2 "https://raw.githubusercontent.com/ChenYilong/CYLDeallocBlockExecutor/$CYL_DEALLOC_EXECUTOR_BRANCH/CYLDeallocBlockExecutor.podspec" |
-    sed "s|:tag => s.version.to_s|$pin_key => \"$CYL_DEALLOC_EXECUTOR_BRANCH\"|" > "$dir/CYLDeallocBlockExecutor.podspec"
-  grep -q -E ":(commit|tag) => \"$CYL_DEALLOC_EXECUTOR_BRANCH\"" "$dir/CYLDeallocBlockExecutor.podspec" || { echo "error: could not pin CYLDeallocBlockExecutor to $CYL_DEALLOC_EXECUTOR_BRANCH" >&2; exit 1; }
-  echo "--external-podspecs=$dir/CYLDeallocBlockExecutor.podspec"
-}
-
 case "$1" in
   push)      shift
             # [EN] Bottom-up; --synchronous: each pod depends on the one pushed just before it, which the CDN does not list yet.
@@ -254,12 +232,7 @@ case "$1" in
   xcframework) build_xcframework ;;
   spm)      update_spm; update_navigation ;;
   versions) update_carthage; update_spm; update_navigation ;;
-  *)        [ "$1" = lib ] && shift
-            # [EN] Layers bottom-up (CYLUtils, CYLBadge, CYLAnimatedItem, CYLTabBarController): each lint includes the podspecs below it, as none is on trunk yet.
-            # [CN] 自下而上逐层检查（CYLUtils、CYLBadge、CYLAnimatedItem、CYLTabBarController）：每层都带上它下面各层的 podspec，因为它们都还不在 trunk 上。
-            external_podspecs="$(lint_external_podspecs)"
-            pod lib lint CYLUtils.podspec --allow-warnings ${external_podspecs:+"$external_podspecs"} "$@"
-            pod lib lint CYLBadge.podspec --allow-warnings --include-podspecs=CYLUtils.podspec ${external_podspecs:+"$external_podspecs"} "$@"
-            pod lib lint "$COMPONENT_PODSPEC" --allow-warnings --include-podspecs="{CYLUtils,CYLBadge}.podspec" ${external_podspecs:+"$external_podspecs"} "$@"
-            pod lib lint "$PODSPEC" --allow-warnings --include-podspecs="{CYLUtils,CYLBadge,CYLAnimatedItem}.podspec" ${external_podspecs:+"$external_podspecs"} "$@" ;;
+  lib|'')   # [EN] No `pod lib lint` any more (owner, 2026-12-04 and 2026-12-05): the SwiftPM equivalent. [CN] 不再执行 `pod lib lint`，改用 SwiftPM 等效检查。
+            exec scripts/spm-lint.sh ;;
+  *)        echo "usage: $0 lib | push | version | check-tag <tag> | bump <x.y.z> | carthage | spm | xcframework | versions" >&2; exit 2 ;;
 esac

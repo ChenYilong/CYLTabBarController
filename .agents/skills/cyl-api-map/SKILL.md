@@ -12,7 +12,8 @@ Read the document for the feature before using its API. The public API is in the
 | Installing, Swift, `import` failures | [Swift-Guide](../../../docs/Swift-Guide.md) |
 | SwiftUI | [SwiftUI-Integration](../../../docs/SwiftUI-Integration.md) |
 | Subclassing the library's classes in Swift (CYLTabBarController, CYLPlusButton, the base view controllers; Objective-C subclasses move to Swift) | [Subclassing-In-Swift](../../../docs/Subclassing-In-Swift.md) |
-| CocoaPods installation (moved from the README; PAGEnterprise and Lottie 2.5 need it) | [CocoaPods](../../../docs/CocoaPods.md) |
+| SwiftPM consumer problems: `traits: []` still downloads Lottie or Rive, binary target 'Lottie' error | [Consumer troubleshooting](../../../docs/Swift-Package-On-Demand-Engines.md) |
+| CocoaPods installation (moved from the README; PAGEnterprise needs it; Lottie 2.x is no longer supported) | [CocoaPods](../../../docs/CocoaPods.md) |
 | Carthage | [Carthage](../../../docs/Carthage.md) |
 | Carthage demo | [Carthage-Example](../../../docs/Carthage-Example.md) |
 | Every customization and its API | [Custom-Tab-Bar-Features](../../../docs/Custom-Tab-Bar-Features.md) |
@@ -151,3 +152,7 @@ Read the document for the feature before using its API. The public API is in the
 
 - **The iOS core is Swift; every new piece of code is Swift first (added 2026-11-19, owner)**: the core code of this project on iOS (the CocoaPods / Swift Package Manager / Carthage sources under `CYLTabBarController/`, including the `CYLAnimatedItem` module) is Swift. Write every new class, extension, test and example in Swift. Use Objective-C only where Swift cannot do the job (a header that must stay importable from Objective-C without modules, a `+load`-time hook, a C macro), and give the reason in a comment and in the task's document in `docs/`. Keep the public API usable from Objective-C (`@objc`, `@objcMembers`, `NS_SWIFT_NAME` counterparts) so existing Objective-C callers keep working. When you touch Objective-C code for a new feature, prefer adding the feature in a Swift file over growing the Objective-C file. Migration log: `docs/Swift-Migration.md`. Details: `AGENTS.md`, "Code rules".
 - Naming a new Swift symbol (types `CYLFoo`, members `foo` / `cylFoo`, `@objc(cyl_foo)`, names that stay): [cyl-naming](../cyl-naming/SKILL.md), `docs/Swift-Coding-Style.md`.
+
+## Added 2026-12-05 (UNVERIFIED, written statically)
+
+- `animationRestingProgress` (HarmonyOS `CYLAnimatedItemView`), `onBottomOverlayInsetChange` (React Native `CYLTabBar`, HarmonyOS `CYLTabBarController`), `CYLTabBar.platformViewBuilder` (Flutter, used by `flutter_cyltabbar_ohos`): status and verification commands in `docs/Merge-To-Master.md`, "Static code batch".

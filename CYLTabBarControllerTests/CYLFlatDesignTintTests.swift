@@ -26,9 +26,9 @@ final class CYLFlatDesignTintTests: XCTestCase {
         var customCalls: [[String: UIColor]?] = []
         var tintCalls: [UIColor?] = []
         weak var animationView: UIView?
-        func play() {}
-        func showLastFrame() {}
-        func stop() {}
+        func play() { /* [EN] No-op: this test double only records color calls. [CN] 空实现：此测试替身只记录颜色调用。 */ }
+        func showLastFrame() { /* No-op, see play(). */ }
+        func stop() { /* No-op, see play(). */ }
         func applyColors(_ colors: [String: UIColor]?, traitCollection _: UITraitCollection) { customCalls.append(colors) }
         @objc(cyl_applyAnimationTintLayerColor:) func applyTintLayer(_ color: UIColor?) { tintCalls.append(color) }
     }
@@ -390,7 +390,12 @@ final class CYLFlatDesignTintTests: XCTestCase {
     }
 
     /// [EN] A system tab bar in Dark Mode whose tabs have a light and a dark animation file. [CN] 深色模式下的系统 TabBar，每个 Tab 带浅色与深色动画文件。
-    private func overlaysInDarkMode(light: URL, dark: URL) -> [CALayer] {
+    ///
+    /// [EN] `waitForOverlay`: the tint overlay is added after the first GIF frame is analyzed, which can take longer than one `settle` on a loaded CI runner
+    ///      (the same suite has a 38 second GIF test), so a test that expects an overlay polls up to 10 seconds; a test that expects none does not wait.
+    /// [CN] `waitForOverlay`：着色层在分析完 GIF 第一帧后才添加，在负载高的 CI 机器上可能超过一次 `settle`（同一套测试里有一个 38 秒的 GIF 测试），
+    ///      所以期望有着色层的测试最多轮询 10 秒；期望没有着色层的测试不等待。
+    private func overlaysInDarkMode(light: URL, dark: URL, waitForOverlay: Bool = false) -> [CALayer] {
         let attributes: [[AnyHashable: Any]] = (0..<2).map { index in
             [cylTabBarItemTitle: "D\(index)", cylTabBarItemImage: icon(), cylTabBarAnimationURL: light, cylTabBarAnimationDarkURL: dark]
         }
@@ -402,6 +407,12 @@ final class CYLFlatDesignTintTests: XCTestCase {
         window.isHidden = false
         windows.append(window)
         settle(controller.view)
+        var waited = 0
+        while waitForOverlay && tintOverlays(in: controller.view).isEmpty && waited < 50 {
+            RunLoop.main.run(until: Date().addingTimeInterval(0.2))
+            controller.view.layoutIfNeeded()
+            waited += 1
+        }
         return tintOverlays(in: controller.view)
     }
 
@@ -410,7 +421,7 @@ final class CYLFlatDesignTintTests: XCTestCase {
     }
 
     func testAOneColorDarkFileIsTintedThoughTheLightFileHasSeveral() throws {
-        XCTAssertFalse(overlaysInDarkMode(light: try multiColorGIF(), dark: try oneColorGIF()).isEmpty, "the dark file shown has one color")
+        XCTAssertFalse(overlaysInDarkMode(light: try multiColorGIF(), dark: try oneColorGIF(), waitForOverlay: true).isEmpty, "the dark file shown has one color")
     }
 
     func testTheBarDefaultReachesTheSystemTabBar() throws {

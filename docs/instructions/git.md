@@ -38,7 +38,8 @@ by tag and kept under 200 lines: see [instructions.md](instructions.md)).
   `*.lock`. Gradle's `gradle.lockfile` (and `settings-gradle.lockfile`) does not end in `.lock` and stays committed.
   SonarCloud's "lock file is missing" findings (`text:S8564` package.json, `text:S8568` Gemfile, `text:S8571`
   pubspec.yaml) are therefore avoided by excluding those manifests in `.sonarcloud.properties` (`sonar.exclusions`;
-  automatic analysis ignores `sonar.issue.ignore.*` there), never by committing a lock file.
+  automatic analysis ignores `sonar.issue.ignore.*` there), never by committing a lock file. The same applies to
+  `swift:S7694` on the Flutter plugin's `Package.swift` (that one path only; added 2026-12-05).
 - **Before every commit, check `docs/` for stale notes**: search every document in `docs/` (and `README.md`) for the
   keywords **`TODO`** and **`Linux`**, and for other notes left by an environment that could not run the code
   ("without Xcode", "no simulator", "no screenshots", `无法运行`, `没有截图`):
