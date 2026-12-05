@@ -13,6 +13,7 @@
 
 | 中文 | English |
 |:---|:---|
+| [Agent rules: task log \| Agent 规则任务记录](Agent-Rules-Tasks.md) | [Agent rules: task log \| Agent 规则任务记录](Agent-Rules-Tasks.md) |
 | [AI 工具的 Skill：快速基于本库创建项目](Agent-Skills.md) | [Skills for AI tools: start a project on this library quickly](Agent-Skills.md) |
 | [Android API 对照表](Android-API-Map.md) | [The Android API map](Android-API-Map.md) |
 | [Android 演示迁移](Android-Demo-Migration.md) | [Android demo migration](Android-Demo-Migration.md) |
@@ -20,24 +21,41 @@
 | [Android 版 CYLTabBarController](Android-Library.md) | [CYLTabBarController for Android](Android-Library.md) |
 | [Android 液态玻璃](Android-Liquid-Glass.md) | [Android Liquid Glass](Android-Liquid-Glass.md) |
 | [Android 库与 QMUI_Android、XUI 的 Tab 对比](Android-QMUI-Comparison.md) | [The Android library compared with QMUI_Android's and XUI's tabs](Android-QMUI-Comparison.md) |
+| [CYLBadge 抽离与动效 item 角标：其他平台（实施指南）](Animated-Item-Badge-CrossPlatform.md) | [Extracting CYLBadge and badging animated items: the other platforms (implementation guide)](Animated-Item-Badge-CrossPlatform.md) |
+| [CYLBadge 独立组件与动效 item 角标（API 设计）](Animated-Item-Badge.md) | [CYLBadge as an independent component, and animated item badges (API design)](Animated-Item-Badge.md) |
+| [动效 icon + title 共用组件：CYLAnimatedItem](Animated-Item.md) | [The shared animated icon + title component: CYLAnimatedItem](Animated-Item.md) |
+| [角标调试](Badge-Debugging.md) | [Badge debugging](Badge-Debugging.md) |
 | [中英文双语文档](Bilingual-Documentation.md) | [Bilingual Documentation](Bilingual-Documentation.md) |
+| [CYLTableViewPlaceHolder 集成问题](CYLTableViewPlaceHolder-Integration-Issues.md) | [CYLTableViewPlaceHolder Integration Issues](CYLTableViewPlaceHolder-Integration-Issues.md) |
 | [CYLUtils 通用工具：超出父视图响应点击、点击动画与图片加载](CYLUtils-Helpers.md) | [CYLUtils helpers: responding outside the superview, a tap animation, and image loading](CYLUtils-Helpers.md) |
 | [Carthage 集成演示工程](Carthage-Example.md) | [Carthage integration demo project](Carthage-Example.md) |
 | [使用 Carthage 集成](Carthage.md) | [Integrating with Carthage](Carthage.md) |
+| [CocoaPods](CocoaPods.md) | [CocoaPods](CocoaPods.md) |
 | [一个配置文件生成 TabBarController](Configuration-File.md) | [One configuration file, one TabBarController](Configuration-File.md) |
 | [配置文件的本地化文本](Configuration-Localization.md) | [Localized texts in a configuration file](Configuration-Localization.md) |
+| [TabBar 配置清单](Configuration-Manifest.md) | [Tab bar configuration manifest](Configuration-Manifest.md) |
 | [配置文件相关脚本：导出、边界情况与测试](Configuration-Scripts.md) | [Configuration scripts: export, edge cases and tests](Configuration-Scripts.md) |
 | [React Native 与 Flutter 组件](Cross-Platform-Components.md) | [React Native and Flutter components](Cross-Platform-Components.md) |
 | [自定义 TabBar 功能清单](Custom-Tab-Bar-Features.md) | [Custom Tab Bar Feature Checklist](Custom-Tab-Bar-Features.md) |
+| [暗黑模式适配](Dark-Mode-Adaptation.md) | [Dark mode adaptation](Dark-Mode-Adaptation.md) |
 | [Demo 测试列表：设置分组与纯 Swift 版本](Demo-Test-List.md) | [The demo test list: settings groups and a pure Swift version](Demo-Test-List.md) |
+| [示例层修复](Example-Layer-Fixes.md) | [Example-layer fixes](Example-Layer-Fixes.md) |
 | [CYLTabBarController 常见问题](FAQ.md) | [CYLTabBarController FAQ](FAQ.md) |
 | [FlatDesign × UITabBarAppearance](FlatDesign-StandardAppearance.md) | [FlatDesign × UITabBarAppearance](FlatDesign-StandardAppearance.md) |
 | [Flutter 接入：flutter_cyltabbar](Flutter-Component.md) | [Flutter integration: flutter_cyltabbar](Flutter-Component.md) |
 | [GIF Tab 图标：循环的图片，或点击播放一次的动画](GIF-Animation.md) | [GIF tab icons: a looping image, or an animation that plays once when tapped](GIF-Animation.md) |
+| [鸿蒙 API 对照表](HarmonyOS-API-Map.md) | [The HarmonyOS API map](HarmonyOS-API-Map.md) |
+| [鸿蒙端问题清单](HarmonyOS-Issues.md) | [HarmonyOS issues](HarmonyOS-Issues.md) |
+| [鸿蒙液态玻璃对标](HarmonyOS-Liquid-Glass-Parity.md) | [HarmonyOS Liquid Glass parity](HarmonyOS-Liquid-Glass-Parity.md) |
+| [鸿蒙端对齐](HarmonyOS-Parity.md) | [HarmonyOS parity](HarmonyOS-Parity.md) |
 | [纯图标 Tab 的自动居中](Image-Only-Tabs.md) | [Automatic centering of image-only tabs](Image-Only-Tabs.md) |
+| [发布包中的协议声明](License-Notices.md) | [License notices in published packages](License-Notices.md) |
+| [生命周期库 CYLDeallocBlockExecutor](Lifecycle-Library.md) | [The lifecycle library CYLDeallocBlockExecutor](Lifecycle-Library.md) |
 | [液态玻璃的健壮性改进](Liquid-Glass-Robustness.md) | [Liquid Glass Robustness](Liquid-Glass-Robustness.md) |
 | [需要登录的 Tab](Login-Required-Tabs.md) | [Tabs That Need Login](Login-Required-Tabs.md) |
 | [macOS CI/CD 调研报告：用 Mac 服务器构建本项目](Mac-CI-CD.md) | [macOS CI/CD research: building this project on Mac servers](Mac-CI-CD.md) |
+| [交给 macOS 会话的未满分项与待办（Windows 会话 chen-yilong-b6）](Mac-Handoff.md) | [Hand-off to macOS sessions: missing points and TODOs of Windows session chen-yilong-b6](Mac-Handoff.md) |
+| [合并到 master 的评估](Merge-To-Master.md) | [Merge to master readiness](Merge-To-Master.md) |
 | [PAG 动画 Tab 图标（与 Lottie 用法相同）](PAG-Animation.md) | [PAG animated tab icons (used like Lottie)](PAG-Animation.md) |
 | [只有部分 Tab 有动画（Lottie 或 PAG）](Per-Tab-Animation.md) | [Only some tabs animated (Lottie or PAG)](Per-Tab-Animation.md) |
 | [PlusButton 子控制器换肤测试](Plus-Child-Theme-Switching-Test.md) | [Plus child theme switching test](Plus-Child-Theme-Switching-Test.md) |
@@ -51,10 +69,21 @@
 | [PlusButton 的实现：真实按钮、液态玻璃替身与选中态图片](PlusButton.md) | [How the PlusButton works: the real button, its Liquid Glass stand-in and selected images](PlusButton.md) |
 | [在任意位置获取导航控制器并 Push](Push-From-Anywhere.md) | [Get the navigation controller and push from anywhere](Push-From-Anywhere.md) |
 | [React Native 接入：react-native-cyltabbar](React-Native-Component.md) | [React Native integration: react-native-cyltabbar](React-Native-Component.md) |
+| [Release RAM](Release-RAM.md) | [Release RAM](Release-RAM.md) |
+| [资源路由](Resource-Routes.md) | [Resource routes](Resource-Routes.md) |
 | [Rive 动画 Tab 图标（与 Lottie、PAG 用法相同）](Rive-Animation.md) | [Rive animated tab icons (used like Lottie and PAG)](Rive-Animation.md) |
+| [SVGA 动画 Tab 图标（与 Rive、PAG、Lottie 用法相同）](SVGA-Animation.md) | [SVGA animated tab icons (used like Rive, PAG and Lottie)](SVGA-Animation.md) |
+| [截图规范](Screenshot-Guidelines.md) | [Screenshot guidelines](Screenshot-Guidelines.md) |
 | [selectedIndex 与 PlusButton：选中的文字与图片一致](SelectedIndex-PlusButton.md) | [selectedIndex and the PlusButton: the selected title and image match](SelectedIndex-PlusButton.md) |
+| [在 Swift 中继承本库的类](Subclassing-In-Swift.md) | [Subclassing the library's classes in Swift](Subclassing-In-Swift.md) |
+| [Swift 编码规范](Swift-Coding-Style.md) | [Swift coding style](Swift-Coding-Style.md) |
 | [在 Swift 项目中使用 CYLTabBarController](Swift-Guide.md) | [Using CYLTabBarController in Swift](Swift-Guide.md) |
+| [Swift 迁移第 ③ 阶段：协议、枚举与公开头文件](Swift-Migration-Phase3.md) | [Swift migration phase ③: protocols, enums and the public headers](Swift-Migration-Phase3.md) |
+| [iOS 核心层迁移到 Swift](Swift-Migration.md) | [Migrating the iOS core layer to Swift](Swift-Migration.md) |
+| [Swift package: on-demand engines](Swift-Package-On-Demand-Engines.md) | [Swift package: on-demand engines](Swift-Package-On-Demand-Engines.md) |
+| [Swift package slimming](Swift-Package-Slimming.md) | [Swift package slimming](Swift-Package-Slimming.md) |
 | [在 SwiftUI 项目中集成 CYLTabBarController](SwiftUI-Integration.md) | [Integrating CYLTabBarController in a SwiftUI app](SwiftUI-Integration.md) |
+| [TODO 总览与清理进度](TODO-Sweep.md) | [TODO sweep: every open TODO and its status](TODO-Sweep.md) |
 | [Tab 的无障碍与 UI 测试](Tab-Accessibility.md) | [Tab Accessibility and UI Tests](Tab-Accessibility.md) |
 | [TabBar 图库](Tab-Bar-Gallery.md) | [Tab Bar Gallery](Tab-Bar-Gallery.md) |
 | [Tab 图标动画共用子库：CYLTabBarItemAnimation（面向协议，可扩展任意动画库）](Tab-Bar-Item-Animation.md) | [The shared tab icon animation subspec: CYLTabBarItemAnimation (protocol-oriented, open to any library)](Tab-Bar-Item-Animation.md) |
@@ -75,7 +104,11 @@
 | [换肤实现评估：与动画组件的集成、差距与改进](Theme-Switching-Evaluation.md) | [Theme switching evaluation: integration with the animation components, gaps and improvements](Theme-Switching-Evaluation.md) |
 | [换肤实现评估：与 QMUI 的差距、架构符合度与改进建议](Theme-Switching-QMUI-Evaluation.md) | [Theme switching evaluation: the gap to QMUI, fit with the original design, and what to improve](Theme-Switching-QMUI-Evaluation.md) |
 | [换肤（主题切换）](Theme-Switching.md) | [Theme switching (skins)](Theme-Switching.md) |
+| [tint专项](Tint-Special.md) | [tint专项](Tint-Special.md) |
 | [原地更新 Tab：标题、图标、网络图标与替换页面](Update-Tab-Bar-Items-In-Place.md) | [Update Tabs in Place: Titles, Icons, Network Icons and Pages](Update-Tab-Bar-Items-In-Place.md) |
+| [CYLTabBarController 使用指南](Usage-Guide.md) | [CYLTabBarController usage guide](Usage-Guide.md) |
+| [CYLTabBarController 历史版本亮点](Version-Highlights.md) | [CYLTabBarController highlights of earlier versions](Version-Highlights.md) |
+| [微信小程序版 CYLTabBarController](WeChat-Mini-Program.md) | [CYLTabBarController for WeChat Mini Program](WeChat-Mini-Program.md) |
 | [提交前准备规则](commit-readiness-2026-11-09.md) | [Commit Readiness Rules](commit-readiness-2026-11-09.md) |
 | [文档文件夹说明](instructions.md) | [Documentation Folder Instructions](instructions.md) |
 
@@ -93,6 +126,7 @@
 
 ```text
 docs/
+├── Agent-Rules-Tasks.md
 ├── Agent-Skills.md
 ├── Android-API-Map.md
 ├── Android-Demo-Migration.md
@@ -100,24 +134,41 @@ docs/
 ├── Android-Library.md
 ├── Android-Liquid-Glass.md
 ├── Android-QMUI-Comparison.md
+├── Animated-Item-Badge-CrossPlatform.md
+├── Animated-Item-Badge.md
+├── Animated-Item.md
+├── Badge-Debugging.md
 ├── Bilingual-Documentation.md
+├── CYLTableViewPlaceHolder-Integration-Issues.md
 ├── CYLUtils-Helpers.md
 ├── Carthage-Example.md
 ├── Carthage.md
+├── CocoaPods.md
 ├── Configuration-File.md
 ├── Configuration-Localization.md
+├── Configuration-Manifest.md
 ├── Configuration-Scripts.md
 ├── Cross-Platform-Components.md
 ├── Custom-Tab-Bar-Features.md
+├── Dark-Mode-Adaptation.md
 ├── Demo-Test-List.md
+├── Example-Layer-Fixes.md
 ├── FAQ.md
 ├── FlatDesign-StandardAppearance.md
 ├── Flutter-Component.md
 ├── GIF-Animation.md
+├── HarmonyOS-API-Map.md
+├── HarmonyOS-Issues.md
+├── HarmonyOS-Liquid-Glass-Parity.md
+├── HarmonyOS-Parity.md
 ├── Image-Only-Tabs.md
+├── License-Notices.md
+├── Lifecycle-Library.md
 ├── Liquid-Glass-Robustness.md
 ├── Login-Required-Tabs.md
 ├── Mac-CI-CD.md
+├── Mac-Handoff.md
+├── Merge-To-Master.md
 ├── ObjC-Example-Parity/
 │   └── README.md
 ├── PAG-Animation.md
@@ -134,10 +185,21 @@ docs/
 ├── Push-From-Anywhere.md
 ├── README.md
 ├── React-Native-Component.md
+├── Release-RAM.md
+├── Resource-Routes.md
 ├── Rive-Animation.md
+├── SVGA-Animation.md
+├── Screenshot-Guidelines.md
 ├── SelectedIndex-PlusButton.md
+├── Subclassing-In-Swift.md
+├── Swift-Coding-Style.md
 ├── Swift-Guide.md
+├── Swift-Migration-Phase3.md
+├── Swift-Migration.md
+├── Swift-Package-On-Demand-Engines.md
+├── Swift-Package-Slimming.md
 ├── SwiftUI-Integration.md
+├── TODO-Sweep.md
 ├── Tab-Accessibility.md
 ├── Tab-Bar-Gallery.md
 ├── Tab-Bar-Item-Animation.md
@@ -158,7 +220,11 @@ docs/
 ├── Theme-Switching-Evaluation.md
 ├── Theme-Switching-QMUI-Evaluation.md
 ├── Theme-Switching.md
+├── Tint-Special.md
 ├── Update-Tab-Bar-Items-In-Place.md
+├── Usage-Guide.md
+├── Version-Highlights.md
+├── WeChat-Mini-Program.md
 ├── assets/
 │   ├── android-liquid-glass-surface-000.png
 │   ├── android-liquid-glass-surface-040.png
@@ -284,7 +350,67 @@ docs/
 │   ├── update-tab-plus-page-navigation-title-changed.png
 │   └── update-tab-plus-page-navigation-title.png
 ├── commit-readiness-2026-11-09.md
-└── instructions.md
+├── instructions/
+│   ├── accessibility-localization.md
+│   ├── animation.md
+│   ├── assets.md
+│   ├── badges.md
+│   ├── behavioral.md
+│   ├── ci-cd.md
+│   ├── code.md
+│   ├── cross-platform.md
+│   ├── dependencies.md
+│   ├── docs-lookup.md
+│   ├── documentation.md
+│   ├── examples.md
+│   ├── file-scope.md
+│   ├── git.md
+│   ├── instructions.md
+│   ├── macos.md
+│   ├── plus-button.md
+│   ├── reply-greeting.md
+│   ├── resources.md
+│   ├── screenshots.md
+│   ├── task-workflow.md
+│   ├── testing.md
+│   └── windows-harmonyos.md
+├── instructions.md
+├── learn-codebase/
+│   ├── README.md
+│   └── learn-codebase-2026-11-29/
+│       ├── 01-repo-overview.md
+│       ├── 02-ios.md
+│       ├── 03-cross-platform.md
+│       ├── 04-badge-task-and-branch.md
+│       ├── 05-progress-and-resume.md
+│       ├── README.md
+│       ├── file-inventory.tsv
+│       └── ios-core-read-order.txt
+├── todo/
+│   ├── 20261104/
+│   │   └── Handover-Finish-PR-824-Then-Color-Roles-Dark-Mode-And-Device-Verification.md
+│   └── 20261201/
+│       └── Next-Release-1.100.3-Finish-SwiftPM-Parity-Then-Merge-PR-824-To-Master.md
+└── wip-patches/
+    └── 20261204/
+        ├── cyl-mp.patch
+        ├── cyl-wx-824.patch
+        ├── mac-agent-rules.patch
+        ├── mac-badge-test.patch
+        ├── mac-ci-local.patch
+        ├── mac-gif-project.patch
+        ├── mac-stash-0.patch
+        ├── mac-stash-1.patch
+        ├── mac-stash-2.patch
+        ├── mac-stash-3.patch
+        ├── mac-stash-5.patch.gz
+        ├── mac-stash-7.patch
+        ├── mac-stash-8.patch
+        ├── mac-stash-9.patch
+        ├── stash-0.patch
+        ├── stash-2.patch
+        ├── tbbis-B.patch
+        └── tbbis-C.patch
 ```
 
 <!-- navigation:end -->

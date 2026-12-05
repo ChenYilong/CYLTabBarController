@@ -1,0 +1,177 @@
+# Examples and demos (tag: `examples`)
+
+Full text of the `examples` rules. [AGENTS.md](../../AGENTS.md#examples-and-demos-tag-examples) keeps the summary of this tag;
+read this file when a task touches the tag. Moved verbatim from AGENTS.md on 2026-11-22 (instruction files are organized
+by tag and kept under 200 lines: see [instructions.md](instructions.md)).
+
+- **Example lists keep their rounded sections.** Every table in an example uses the inset grouped style
+  (`UITableViewStyleInsetGrouped` / `.insetGrouped`), so each section has its own rounded background. In a
+  `UITableViewController`, `self.view` is the table: never paint it `systemBackgroundColor` (white on white hides the
+  sections); use `systemGroupedBackgroundColor` or leave the default. A library helper that adds a plain table (e.g.
+  `cyl_addBadgeHelperTable`) is created by the example itself with `.insetGrouped`. Keep this when porting a demo.
+- **Examples**: they import only `#import <CYLTabBarController/CYLTabBarController.h>` (Swift: `import CYLTabBarController`),
+  and their Podfiles must not need changes. **One explicit exception (owner, 2026-11-25):** the `Example/` Podfile adds `CollectionViewClassifyMenu` by commit for the
+  tag list (see "Demo lists that need sections use a ClassifyMenu tag list" below); no other pod is added for it.
+- **The first tab's cover image (owner, 2026-12-01, relayed by another Mac session).** The cover is the example's own
+  app icon, round, 37 × 37 pt, with at least two images, one for light and one for dark mode. The image files are named (owner, 2026-12-01)
+  `home_select_cover_ios_light`, `home_select_cover_ios_dark`, `home_select_cover_android_light` and
+  `home_select_cover_android_dark`. On iOS (owner, 2026-12-01) the demo's resources are the two image sets
+  `home_select_cover_light` and `home_select_cover_dark`, combined with
+  `UIImage.cylImage(withImageInfo:darkImageInfo:)`, so the cover is right on the first frame and follows a mode switch
+  while the app runs; this needs no new library API (it needed a bug fix in the library's pairing, 2026-12-01). Check a
+  cover with screenshots of the running demo after a system appearance switch: unit tests with drawn images passed while
+  the demo showed the wrong cover. `home_select_cover` keeps the light image.
+  Which files each other example reads: Flutter and React Native, the four `home_select_cover_<ios|android>_<light|dark>`
+  files; HarmonyOS, `home_select_cover.png` under `base/media` and `dark/media`; the Mini Program,
+  `home_select_cover.png` and `home_select_cover_dark.png`, written by `cyl_sync_shared.js` from the iOS image sets; the
+  native Android example, copies of the iOS image sets `home_select_cover` and `home_select_cover_dark` (a test compares
+  them). Renaming the iOS sets or files breaks the last two.
+  This project's dark app icon is the owner's GitHub
+  avatar (`github.com/ChenYilong.png`, avatar user 2911921, 460 × 460, downloaded 2026-12-01 at the owner's request),
+  cut to the same circle as the light
+  image and anchored on the large "C" crescent (owner, 2026-12-01): scale and move the dark image so the four outer
+  edges of its C land on those of the light icon, fill what that leaves empty with the avatar's background color, leave
+  out its square border, and add a 1 pt ring in its border color. Only for an app that has no dark icon at all, derive
+  one by a fixed, recorded rule and say so. Do not put
+  a third-party mark (a platform vendor's logo or symbol, a framework's default icon) in the repository or in a
+  screenshot without the owner's go, and record where the image comes from. One image with a tint per mode: build it
+  with `UIImage.cylImage(withTemplate:tintColor:)`; on iOS 27.2 a view's tint is ignored inside the tab button.
+- **Demo behavior: the first tab's cover is added by the demo, later.** In the Objective-C example the big icon over
+  the first tab (the round app-icon cover, `-setSelectedCoverShow:`) is put on by the example itself, 1.5 s after launch
+  (`-cyl_demo_decorateTabBarController:`), not by the library. Icons are replaced the normal way (skins, network icons,
+  `-setTabBarItemIcon:…`), and a cover added after them stays on top. Every example (iOS, Android, React Native,
+  Flutter) does the same: when the tab icons change (a new skin, icons downloaded from the network), the example adds
+  the cover again once the new icons are in. Do not change the library to keep a cover over icons that replace it later.
+- **Demo table rows: never on the first tab, spread over the others.** In every example (Swift, SwiftUI, Android,
+  React Native, Flutter), a new table-view demo row goes on a tab item **other than the first**, and each new one goes on
+  the **next tab in turn** (the second, then the third, and so on, back to the second after the last), so the rows spread
+  over the tabs instead of piling up on one. The **first tab item always imitates the Objective-C example's table view**
+  (the sections and rows of `Example/Classes/Module/Home/CYLHomeViewController`): change it only to follow a change there.
+- **Animated icon examples: Play all, speed slider, loop switch (added 2026-11-13, TODO)**: every example page that shows tab icon animations, on every platform (iOS, Android, React Native, Flutter, WeChat Mini Program, HarmonyOS), offers "Play all" (each animation restarts from progress 0), a speed slider and a loop switch, which combine into one playback policy applied live; change the core when needed. Details and status: [docs/Tab-Icon-Animation-Quick-Start.md](docs/Tab-Icon-Animation-Quick-Start.md#enplayback-controls-in-the-animation-examples).
+- **New demos** follow the `cyl-new-project` skill. **PlusButton with forced title alignment**: give it a title; see `cyl-plus-button`.
+### How the examples set CYLTabBarController up (the default)
+
+Unless a task says otherwise, every CYLTabBarController in the example layer is integrated the same way:
+1. **With a plus button that has its own page** (a `plusChildViewController`): the plus button selects a page, it is not
+   only an action.
+2. **Initialized from a local configuration file** in the app (`Example-Shared/Configurations/cyl_tabbar_configuration.*`
+   or the example's own copy), with `+[CYLTabBarController tabBarControllerWithConfigurationFile:error:]`: the tabs come
+   from `CYLTabBarControllerTabBarItemsAttributes`, the plus button from `CYLTabBarControllerPlusButton`, and the plus
+   button's page from `CYLTabBarItemPageIdentifier` inside it (resolved like a tab's page: the configuration's resolver,
+   the page registry or the global registry). See [docs/Configuration-File.md](docs/Configuration-File.md).
+A demo that shows another setup on purpose (no plus button, a plus button without a page, attributes built in code, a
+`CYLPlusButtonSubclassing` subclass) says so in its title or comment.
+3. **A raised plus button (added 2026-11-12)**: when an example demonstrates the plus button, always prefer the raised look: the top of the plus button reaches above the top edge of the tab bar (an image taller than the bar, and/or `+multiplierOfTabBarHeight:` below 0.5 or a negative `+constantOfPlusButtonCenterYOffsetForTabBarHeight:`), in every style (classic, Liquid Glass, FlatDesign). A demo that needs a flat plus button (inside the bar) says so in its title or comment.
+- **Liquid Glass first, a flat switch, over a moving day / night gradient (owner, 2026-11-30).** Every example:
+  - shows its tag lists in the Liquid Glass style first, and starts every CYLTabBarController tab bar in the Liquid Glass style (a system that cannot draw glass, such as iOS below 26, shows its own fallback);
+  - offers a tap control that changes the tab bar and the tag lists together between flat and Liquid Glass, and keeps the choice (iOS `Example/`: the FlatDesign and LiquidGlass navigation buttons, user default `CYLDemoFlatStyle`, which is also a launch argument; `-CYLDemoStaticGradient YES` stops the wave);
+  - draws a gradient on every page behind the CYLTabBarController tab bar: on the page or list background, never on the bar itself, so the glass shows it through.
+  - **Principle: light mode has a light base, dark mode has a dark base, and the two look clearly different.** Without this the components cannot be tested over both. The gradient changes by itself when the system or the example switches between light and dark.
+  - **Dark colors:** the two custom colors of the iTerm2 profile on the owner's Mac, `#00033F` (background) and `#00FFBC` (foreground), read on 2026-11-30, laid on the dark base: from `#00033F` to 35% `#00FFBC` mixed into it. (These colors are read on macOS; a Windows session that needs them read again asks a macOS session.)
+  - **Light colors (owner, 2026-11-30, replacing the app icon colors of earlier that day):** those of the owner's reference screenshot (CYLSearchViewController's example): the same two iTerm2 colors mixed into white, from 35% `#00FFBC` (`#A6FFE8`) to 28% `#00033F` (`#B8B8C9`). So the dark gradient is `#00033F` → `#005B6B` and the light one `#A6FFE8` → `#B8B8C9`.
+  - **The gradient moves in a wave.** Animate its geometry, not its colors, so the light / dark change works during the animation. With Reduce Motion on, it stands still (and follows a change of that setting). It starts again when the page returns from the background. A launch argument stops it for screenshots and UI tests.
+  Check headers and other text in light and dark mode.
+  - **Non-iOS status (2026-11-30, Windows session).** The owner there said (about the same reference picture): "需要暗黑模式与白天模式的背景保持区别，否则无法测试白天模式与暗黑模式的背景色与我们组件叠加后的效果。 白天要浅色低，暗黑要深色底。这个是原则". The non-iOS pages that already had a gradient now use these ends, with the middle stops `#AFDCD9` (light) and `#002F55` (dark): HarmonyOS `cyl_plate_*`, Android `DemoPlate.kt`, the mini program `home` / `badge-tags` / `inset` `index.wxss`, and the React Native and Flutter badge tags pages. Not done there: the wave, the flat switch, and pages without a gradient; the mini program `glass` page keeps its scene colors. On the content inset page the captions and the flat item background follow the mode too (HarmonyOS, Android, Mini Program). Seen on screen: Android `:app` home, badge and inset pages and the HarmonyOS home, badge and inset pages. Not seen: React Native, Flutter, Mini Program.
+
+  Android API 37 emulator (CYL_Second_API_37, assembleDebug) and HarmonyOS 6.0.0.112 Mate 70 Pro emulator (hvigor), Windows 11, CYLTabBarController 9cb6a1b3 with the uncommitted changes committed with this image, feat/harmony-animated-item-engines, 2026-11-30. Purpose: light and dark example page gradients
+
+  ![Light and dark example page gradients, Android and HarmonyOS](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/example-day-night-gradient-android-harmonyos.png)
+
+- **Demo lists that need sections use a ClassifyMenu tag list (added 2026-11-25).** Where an example needs a table-view-like list
+  with section grouping, use CollectionViewClassifyMenu's tag list instead of a table, taking the main title and the icon from each
+  row. Rules, on every platform that has the library:
+  - Sectioned layout: every section header **must have a title**. Tags are self-sized (adaptive width), so a line holds as many
+    tags as fit.
+  - Wrapping: the tag's title label may wrap (no one-line limit), using the library's wrapping API. An example sets the limit to
+    **3 lines**; text beyond that is cut.
+  - Folding: a section that needs more than the maximum number of rows shows a **More / Less** toggle with the library's built-in
+    icon; More expands the section, Less folds it again.
+  - Short titles: a tag's title is only the row's main title. What the row's title says in brackets, `(…)` or `（…）` (a parameter name, an issue
+    number, a note), is moved out of the title and **appended to the subtitle** (after the row's own subtitle, joined by ` · `), so it shows only on a
+    long press. A title that is only brackets stays as it is. Every example does this in the code that builds the tag list
+    (HarmonyOS `demoTagText`, Android `DemoTagList.tagText`, mini program `cylTagText`), never in the library and never in the row data.
+  - Fold control is a tail control: a section that folds (`defaultVisibleRows` 3) puts its expand / collapse button in the tag flow as the LAST tag,
+    showing only the icon (a chevron, turned when expanded): `foldControl` position `tail`, content `icon`, on every platform. Never a header button and
+    never a title on it. It is set in the same code that builds the tag list's configuration (HarmonyOS `demo/DemoTagList.ets`, Android `demo/DemoTagList.kt`,
+    mini program `utils/cyl_demo_tags.js`).
+  - Badge samples are tags too: the badge section of an example (the "Badges" / "角标" rows) is organized like every other section: a section with
+    its main title, the badge samples as tags with the short main title, and the long press callout for the rest (the subtitle). No badge section keeps its
+    own list rows, on any platform (HarmonyOS `Index.ets` `cylTagSections`, Android `DemoList.reload`, mini program `pages/home/index.js`).
+  - Liquid background plate and a gradient page: the tag list's background plate is the Liquid Glass plate (`backgroundStyle` `liquidGlass`, with `backgroundColor`
+    transparent so the page shows through), and the main page behind it has a GRADIENT background (light and dark variants), so the glass has colors to
+    bend and blur: the liquid see-through effect is part of what the example tests. If the glass shows no see-through effect over the gradient on a
+    platform, do not draw it in the example: report it to the CollectionViewClassifyMenu repository so its core code is fixed, and re-pin.
+  - The new liquid plate, liquid tag and tail control together (the section style of the ClassifyMenu tag list, pin `bbe56951` or newer): every example tag list sets
+    `style.backgroundStyle` `liquidGlass` (the tags), `style.sectionBackgroundStyle` `liquidGlass` (each section is a Liquid Glass card, `sectionStyle` insetGrouped), and
+    `foldControl` position `tail`, content `icon` (the tail control is itself a glass tag). The page behind the list has the colorful gradient (light and dark) set in one
+    shared place per example (HarmonyOS `cyl_plate_*` colors, Android `DemoList` gradient, mini program `pages/home/index.wxss`). Anything of these that a platform
+    cannot show is reported to the CollectionViewClassifyMenu repository at once, and the example is re-pinned when it is fixed.
+  - Liquid Glass style: every tag list in an example uses the library's Liquid Glass tag style (`backgroundStyle` `liquidGlass`: a glass background
+    behind each tag, with the library's own border, corner radius and content inset), on every platform; the flat style appears only when the user switches to it (see "Liquid Glass first, a flat switch" above). It is set in the code that
+    builds the tag list's configuration (HarmonyOS `demo/DemoTagList.ets`, Android `demo/DemoTagList.kt`, mini program `utils/cyl_demo_tags.js`), together with
+    `titleMaxLines`. Where the platform cannot draw glass (the mini program outside a glass-capable view), the library falls back to its flat look; do not
+    add example-only drawing to imitate it.
+  - Dark mode: an example's tag list is checked in light and dark mode, and a dark mode check always includes the built-in default tint (a one-color
+    animated file takes the library's color of its state and mode, a multi-color file keeps its own colors). The list's own default background is a fixed
+    white that does not follow dark mode, so an example sets the style `backgroundColor` to clear (`#00000000`) and lets the page's background show;
+    otherwise the header texts, which do follow dark mode, are white on white. HarmonyOS: `--ps cylColorMode dark|light` on `aa start` switches the app's
+    color mode, and the `Default tint` row of the second tab (`cylScreen default-tint`, `pages/DefaultTint.ets`) shows a one-color and a multi-color Lottie
+    file, normal and selected. Android: `adb shell cmd uimode night yes|no` (restore it afterwards: emulators are shared). Mini program: no real dark switch in
+    DevTools automation; override `wx.getAppBaseInfo` to return `theme: 'dark'` in the app service and open the page again (the page's own background stays light).
+  - Tap: tapping a tag does exactly what tapping the old cell did.
+  - Long press: shows the row's subtitle in a small floating callout with an arrow, built with the tag list's long-press
+    custom API (never with example-only gesture code).
+  - Pin the library by commit, not by copy: HarmonyOS pins it in `CrossPlatform/harmonyos-cyltabbar/classifymenu.pin` and
+    `scripts/fetch-classifymenu.sh` fetches `harmony/classifymenu` into the git-ignored `cylclassifymenu/` (the build script runs it).
+    Every tab of an example uses it, the first one too (it keeps the Objective-C example's sections and rows, see "Demo table rows" above).
+    (Superseded 2026-11-25 by "Badge samples are tags too" below: the badge sample rows are tags as well; a tag draws no badge.)
+  - Android pins it the same way (`scripts/fetch-classifymenu.sh android` fetches `android/merged/library` into the git-ignored
+    `Example-Android/cylclassifymenu/`, built with `Example-Android/cylclassifymenu.build.gradle.kts`); the tag list is the header view of the demo `ListView`,
+    so scroll hiding keeps working, and the badge rows follow as rows. The callout stays until the next touch, tap or scroll (pin b79d2031 or later).
+  - The mini program pins it the same way (`scripts/fetch-classifymenu.sh miniprogram`, run by `npm run setup`, fetches `cyl-tag-list-miniprogram` into the git-ignored
+    `example/cylclassifymenu-miniprogram/`, installed as a `file:` dependency). A section becomes a tag list when every row is a plain row (no slider, switch, arrows or
+    color swatch); the other sections keep their rows (`example/miniprogram/utils/cyl_demo_tags.js`). The expanded control reads "Less" there.
+  - iOS pins it in the `Example/` Podfile (root `Podfile`; pin `9f6f80737a646fa3166e60ccac4c1897a3ab0950`, branch `feat/tag-final-merge-plus` of ClassifyMenu: the callout closes on scroll, sits below the tag when above would cover the section header, tag badges (an empty `badgeText` draws an 8 pt dot, `nil` draws nothing, a multi-character text grows the round badge into a capsule since `141740e8`); the iOS API has `sectionBackgroundStyle`): `pod 'CollectionViewClassifyMenu', :git => '…/CollectionViewClassifyMenu.git', :commit => '<the classifymenu.pin SHA>'`
+    (it depends on `CYLAnimatedItem`, already a path pod there); no sources are copied. The helper is `Example-Shared/CYLDemoTagList.swift` (moved from `Example/Classes/Module/` on 2026-11-26 so that Example-Swift-04 compiles it too, by a `SOURCE_ROOT` file reference, no copy)
+    (`CYLDemoTagList`, `@objc`, with `CYLDemoTagList.tagText(title:subtitle:)` as the iOS twin of `demoTagText` / `DemoTagList.tagText` / `cylTagText`): it reads the demo
+    sections from a `CYLDemoTagSectionSource` (the Objective-C example: an adapter over `UIViewController (CYLDemoSections)` in `CYLDemoBadgeTableViewController.swift`; Example-Swift-04: the page itself; title, subtitle and icon of each row's cell), builds the tag list from the configuration dictionary
+    (`titleMaxLines` 3, `defaultVisibleRows` 3, `foldControl` tail + icon, `backgroundStyle` `liquidGlass`, `sectionBackgroundStyle` `liquidGlass` with `sectionStyle` `insetGrouped`,
+    `backgroundColor` `#00000000`, `longPressAction` `callout`, `selectionMode` none), the badge samples as one more section (each has its badge as the round image before the title: `CYLTag.badgeText` / `badgeColor` / `badgeAccessibilityLabel` through `CYLTagDataSource.menuImageForItem(at:)`, the same texts the old badge rows showed; "" for a dot is drawn as nothing by the library, see the task log),
+    a gradient page behind (`CYLDemoGradientView`, light and dark; its colors follow "Liquid Glass first, a flat switch" above),, and shows it as the only row of the table's first section (a clear cell), so the page's own rows (the tab bar gallery, Default tint) stay rows below it. A tap runs the
+    old row's action (`cyl_demoDidSelectRow`) and builds the tags again. `Example-Swift/` has no sectioned list (its pages are the library's badge helper table:
+    badge rows only), so the rule does not apply there and its Podfile is unchanged. **Corrected 2026-11-26 (owner): `Example-Swift-04` does have one.** Its "Badge" page (the
+    library's `CYLBadgeHelperTableViewController`) is a sectioned list of settings rows (Language, Simulate memory warning, Title offset, standardAppearance theme, Login state,
+    PlusButton touchable area, selectedIndex, Minimize / hide the TabBar on scroll, and more) followed by the badge samples, so the rule applies: its Podfile adds the same
+    pod at the same pin as the root `Podfile`, and the page is `CYLBadgeTagTableViewController` (inset grouped table; row 0 is the tag list, whose sections are the library's settings groups
+    (`cylSettingsGroups()`) plus the badge samples; a settings row with a switch, a slider or an arrow stays a table row in the second section, below the tag list). The same check
+    applies to every other example page before it is said that the rule does not apply: look at the running page, not at the code that builds it.
+  - Status (2026-11-25): HarmonyOS `entry` `Index.ets`, Android `DemoList.kt` and the mini program home page done; React Native and Flutter are not converted yet
+    (each needs a native ClassifyMenu build chain; their demo rows also have switches, arrows and buttons).
+  - iOS status (2026-11-25): `Example/` (ObjC example's pages and the FlatDesign page) uses the tag list; see the task log in docs/Animated-Item.md for the screenshots and the open points.
+  - iOS status (2026-11-26): `Example-Swift-04` (Badge page) converted to the tag list, same pin `a40c4ee4`; `Example-Swift-02`, `Example-Swift-03`, `Example-Swift`, `Example-Swift-SwiftManager-FlatDesign` reference `CYLBadgeHelperTableViewController` in code and are not converted (their running pages were not checked here); see the task log in docs/Animated-Item.md.
+
+React Native 与 Flutter 主示例启动后的页面（第二个 Windows 会话拍摄）。React Native and Flutter main examples after launch (taken by a second Windows session).
+
+Android API 37 emulator (1080x2400, headless), Windows 11, CYLTabBarController b1836328, 2026-11-30. Purpose: React Native and Flutter main examples after the launch screen
+
+![React Native and Flutter home and badge pages on Android](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/android-rn-flutter-ui-after-launch.png)
+
+## SwiftPM instead of CocoaPods (owner, 2026-12-04)
+
+- iOS examples, the iOS CI demo jobs and the README demo instructions take every dependency through a versioned Swift package
+  (`from:` a release tag, or the local package `relativePath = ..` for this repository). No `Podfile`, no `pod install`.
+- **Supersedes** (the older text above stays for history): "their Podfiles must not need changes"; the `Example/` Podfile exception
+  for `CollectionViewClassifyMenu`; "every example pins CYLTableViewPlaceHolder's latest commit" (use the
+  `CYLTableViewPlaceHolder-Swift` package by version).
+- CocoaPods instructions for library users move to `docs/CocoaPods.md`; they are not demonstrated in README or in examples.
+- **Open (owner decision):** demos that need an engine without a Swift package (PAG, SVGA, Lottie 2.5): `.`, `Example-Swift-02`,
+  `Example-PAG`, `Example-Rive`, `Example-SwiftUI-Rive`. Until decided they stay CocoaPods-only and out of the CI demo matrix and
+  README. Do not add binary targets to `Package.swift` for them.
+- `pod lib lint` stays in CI: it checks the published podspecs and is not a demo (the owner can overrule).
+- **Cross-platform examples (owner, 2026-12-04):** try Flutter's Swift Package Manager support; leave React Native as it is (React
+  Native has no SwiftPM path yet), so its examples and CI keep CocoaPods. Earlier note that Flutter turns SwiftPM off for the PAG and
+  Rive subspecs (`cyl-new-project`) still describes those two engines until the trial shows otherwise.
+- **Also still CocoaPods (found 2026-12-04):** `Example-Swift-04`. It needs the local library and `CollectionViewClassifyMenu-Swift`,
+  which depends on the `-Swift` mirror; SwiftPM refuses the two packages together ("multiple similar targets").
+- **Superseded the same day (owner, 2026-12-04):** "移除pod lib lint 完成spm版本同等效果的指令". `pod lib lint` left CI and the instructions;
+  `scripts/spm-lint.sh` is the check. CI runs no CocoaPods command.

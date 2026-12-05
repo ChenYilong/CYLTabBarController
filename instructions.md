@@ -1,0 +1,69 @@
+# CYLTabBarController folder instructions
+
+## Behavioral guidelines: read in full first (tag: `behavioral`)
+
+- **You must read [docs/instructions/behavioral.md](docs/instructions/behavioral.md) in full, every line, before any task in this repository.** It holds the
+  behavioral guidelines that reduce common LLM coding mistakes (think before coding, simplicity first, surgical changes,
+  goal-driven execution). It applies to every task and every tag below.
+
+Read this file before reading or writing files in this repository. It inherits the vault's root `instructions.md`.
+Organized by tag (tag: `instructions`): each heading has its tag and a summary; the full text is in
+`docs/instructions/<tag>.md`, opened when a task touches the tag. This file stays under 200 lines
+([docs/instructions/instructions.md](docs/instructions/instructions.md)).
+
+## Where the rules are (tag: `instructions`)
+
+- `AGENTS.md` (loaded through `CLAUDE.md`): the agent rules of this repository, one heading per tag. Read it first.
+- `docs/instructions/<tag>.md`: the full text of each tag. `docs/instructions.md`: the rules of the documentation folder.
+- `.agents/skills/cyl-*` (linked from `.claude/skills`): the project skills; `cyl-docs` for documents and screenshots,
+  `cyl-verify` for builds, tests, simulators and emulators.
+- **Before you run a simulator you must read the simulator run rules** ([docs/instructions/macos.md](docs/instructions/macos.md#simulator-run-rules-added-2026-11-25), or the `cyl-verify` skill, "Running the simulator"), or this text: After a simulator test or screenshot run ends, immediately kill the app and the simulator processes; start them again only when needed. Never leave an app running or a simulator booted after the task is done.
+
+## Screenshots (tag: `screenshots`)
+
+- Original pixels, labeled header / captions / footer by `scripts/stitch-screenshots.py`, checked by
+  `scripts/check-screenshot-labels.py` and the pre-commit hook; one column first; 72 px above a raised plus button.
+- Full text: [docs/instructions/screenshots.md](docs/instructions/screenshots.md) and `docs/Screenshot-Guidelines.md`.
+
+## CI/CD waiting and local verification (tag: `ci-cd`)
+
+- Every time a task must wait for a CI result: run the local equivalent of the CI jobs on the same commit meanwhile, and debug and fix CI failures locally first. Watch the CI run for up to 1 hour and keep fixing CI errors as they appear (added 2026-12-02, owner).
+- Documents-only pushes skip the CI jobs (job `changes`, `scripts/ci-changes.sh`; a red or unfinished before run means the jobs run); after such a push the checks show `skipped`, nothing to watch.
+- Query CI through the GitHub MCP first, never an unauthenticated curl (60 requests per hour per IP); an error or empty answer is UNKNOWN, never finished or green.
+- Push once after the fixes; no skip markers; read results by the full head SHA; say where each check ran (CI runner or local macOS/Xcode).
+- Full text: [docs/instructions/ci-cd.md](docs/instructions/ci-cd.md).
+
+## Attachments and images (tag: `assets`)
+
+- Attachments (screenshots and other images) live in the repository `ChenYilong/ChenYilong`, in the folder named like this repository plus `docs/assets`: `CYLTabBarController/docs/assets/`.
+- To download or load an attachment, especially an image, **use the local path first**: `../ChenYilong/CYLTabBarController/docs/assets/<file>` (a sibling of this repository's folder, assumed to exist), not `https://github.com/ChenYilong/ChenYilong/blob/master/CYLTabBarController/docs/assets/<file>`.
+- Not found locally: run `git pull` in `../ChenYilong`, look again; still not found: load the network resource (`https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/<file>`).
+- Full text: [docs/instructions/assets.md](docs/instructions/assets.md).
+
+## Code rules (tag: `code`)
+
+- The iOS core is Swift; every new piece of code is Swift first (added 2026-11-19, owner); Objective-C only where Swift
+  cannot do the job, with the reason. Full text: [docs/instructions/code.md](docs/instructions/code.md).
+
+## Sessions (tag: `task-workflow`)
+
+- Session roles by name (added 2026-11-19): `Mac*` sessions take iOS, `Win*` sessions the other platforms; assign by
+  message when both are active. Full text: [docs/instructions/task-workflow.md](docs/instructions/task-workflow.md).
+
+## HarmonyOS x86_64 emulator, Rive and PAG (tag: `windows-harmonyos`)
+
+- The local HarmonyOS emulator is x86_64; @ohos/rive and @tencent/libpag ship arm64-v8a only. `cylanimateditem` owns the
+  x86_64 test path: `CYLAnimatedItemEngines` ABI check (still images on x86_64), the `emulator` build target,
+  `tools/cyl_hap_x86_64.py` (`cylanimateditem/README.md`, "x86_64 emulator").
+- Owner's two plans for arm64-only tests (added 2026-11-22): Plan 1, x86_64 builds of the Rive and PAG libraries from
+  GitHub inside `cylanimateditem`, guarded by the device architecture, compile and no crash first, behind a debug build
+  option until verified (removing it needs the owner's approval); Plan 2, if it fails, the macOS (arm64) session tests.
+- Plan 1 status (2026-11-22): Rive done behind the debug guard (the debug engine kit in
+  `cylanimateditem/x86_64-debug-engines/`, `CYLAnimatedItemEngines.loadX86_64DebugEngines`); PAG done the same way
+  (`x86_64-debug-engines/pag`, libpag 4.4.31); the debug guard stays until the owner approves removing it.
+- Full text: [docs/instructions/windows-harmonyos.md](docs/instructions/windows-harmonyos.md), "From instructions.md".
+
+## Git (tag: `git`)
+
+- Before any git operation (commit, push, pull, rebase, merge, branch, pull request), read
+  [docs/instructions/git.md](docs/instructions/git.md) in full, then run the git command (added 2026-11-22, owner).

@@ -1,0 +1,44 @@
+{
+  "color": [
+    {
+      "name": "cyl_grouped_background",
+      "value": "#000000"
+    },
+    {
+      "name": "cyl_row_background",
+      "value": "#1C1C1E"
+    },
+    {
+      "name": "cyl_label",
+      "value": "#FFFFFF"
+    },
+    {
+      "name": "cyl_bar_background",
+      "value": "#121212"
+    },
+    {
+      "name": "start_window_background",
+      "value": "#FFFFFF"
+    },
+    {
+      "name": "cyl_inset_caption",
+      "value": "#EBEBF5"
+    },
+    {
+      "name": "cyl_inset_flat_item",
+      "value": "#2C2C2E"
+    },
+    {
+      "name": "cyl_plate_start",
+      "value": "#00033F"
+    },
+    {
+      "name": "cyl_plate_mid",
+      "value": "#002F55"
+    },
+    {
+      "name": "cyl_plate_end",
+      "value": "#005B6B"
+    }
+  ]
+}

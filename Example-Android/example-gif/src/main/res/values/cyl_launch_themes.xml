@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- [EN] Written by scripts/sync-launch-screens.py: edit the script, not this file. [CN] 由 scripts/sync-launch-screens.py 生成：请修改脚本，不要修改本文件。 -->
+<resources>
+    <style name="Theme.CYLLaunch" parent="Theme.CYLTabBarExample">
+        <item name="android:windowBackground">@drawable/cyl_launch_background</item>
+    </style>
+</resources>

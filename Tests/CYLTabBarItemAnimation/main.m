@@ -30,7 +30,7 @@ static NSString *const CYLTabBarRiveSize = @"CYLTabBarRiveSize";
 static NSString *const CYLTabBarRiveDarkURL = @"CYLTabBarRiveDarkURL";
 typedef NSString *CYLTabBarAnimationOption;
 
-// [EN] The Core functions under test, extracted by run.sh. [CN] 被测试的 Core 函数，由 run.sh 提取。
+// [EN] Core helpers (Swift in the library), from CYLCoreStandIns.m. [CN] Core 辅助函数（库中为 Swift），来自 CYLCoreStandIns.m。
 id CYLTabBarItemAttributesAnimationValue(NSDictionary *attributes, NSString *genericKey);
 NSURL *CYLTabBarAnimationURLWithOptions(NSURL *fileURL, NSDictionary<CYLTabBarAnimationOption, NSString *> *options);
 
@@ -43,6 +43,28 @@ static int CYLChecks = 0;
 } while (0)
 
 #pragma mark - Stand-ins
+
+/// [EN] Stands for the animated item component's `CYLAnimationEngines` (Swift, found by the engine at run time): records the calls the
+///      engine makes for a tab's missing resource. [CN] 代表动效组件的 `CYLAnimationEngines`（Swift，引擎在运行时查找）：记录引擎为 Tab 缺失的资源所做的调用。
+@interface CYLAnimationEngines : NSObject
++ (NSMutableArray<NSArray *> *)calls;
++ (void)cyl_reportTabAnimationFailureOfURL:(NSURL *)URL error:(nullable NSError *)error owner:(id)owner;
++ (void)cyl_reportTabAnimationNotMadeForURL:(NSURL *)URL owner:(id)owner;
+@end
+@implementation CYLAnimationEngines
++ (NSMutableArray<NSArray *> *)calls {
+    static NSMutableArray<NSArray *> *calls;
+    static dispatch_once_t once;
+    dispatch_once(&once, ^{ calls = [NSMutableArray array]; });
+    return calls;
+}
++ (void)cyl_reportTabAnimationFailureOfURL:(NSURL *)URL error:(NSError *)error owner:(id)owner {
+    [[self calls] addObject:@[ @"failure", URL, error ?: [NSNull null], owner ]];
+}
++ (void)cyl_reportTabAnimationNotMadeForURL:(NSURL *)URL owner:(id)owner {
+    [[self calls] addObject:@[ @"notMade", URL, owner ]];
+}
+@end
 
 /// [EN] Like Lottie: the fallback, takes every file. [CN] 与 Lottie 相同：兜底，接收所有文件。
 @interface CYLTestLottieAnimator : NSObject <CYLTabBarItemAnimator>
@@ -97,6 +119,27 @@ static CYLTestRiveView *CYLLastRiveView;
 - (void)cyl_stopAnimationView { self.stops++; }
 @end
 
+/// [EN] Like the SVGA view: seeks, loops and changes its rate. [CN] 与 SVGA 视图相同：能定位、循环并改变速率。
+@interface CYLTestSeekableView : UIView <CYLTabBarItemAnimationPlayableView, CYLTabBarItemAnimationViewProviding>
+@property (nonatomic, assign) CGFloat progressValue;
+@property (nonatomic, assign) CGFloat speedValue;
+@property (nonatomic, assign) BOOL loopsValue;
+@end
+@implementation CYLTestSeekableView
++ (UIView<CYLTabBarItemAnimationPlayableView> *)cyl_animationViewWithFileURL:(NSURL *)fileURL
+                                                                    options:(NSDictionary<NSString *, NSString *> *)options
+                                                                contentMode:(UIViewContentMode)contentMode {
+    return [[self alloc] init];
+}
+- (void)cyl_playAnimationView {}
+- (void)cyl_showAnimationViewLastFrame {}
+- (void)cyl_stopAnimationView {}
+- (void)cyl_setAnimationViewLoops:(BOOL)loops { self.loopsValue = loops; }
+- (CGFloat)cyl_animationViewProgress { return self.progressValue; }
+- (void)cyl_setAnimationViewProgress:(CGFloat)progress { self.progressValue = progress; }
+- (void)cyl_setAnimationViewSpeed:(CGFloat)speed { self.speedValue = speed; }
+@end
+
 /// [EN] Adopts only one of the two protocols: refused as a view provider. [CN] 只遵守两个协议之一：不能作为视图 provider。
 @interface CYLTestNotAProvider : UIView <CYLTabBarItemAnimationPlayableView>
 @end
@@ -108,8 +151,14 @@ static CYLTestRiveView *CYLLastRiveView;
 
 #pragma mark - What Core provides (fakes)
 
-/// [EN] Core's service slot, as in UIControl+CYLTabBarItemAnimation.m; the real engine fills it in +load.
-/// [CN] Core 的服务槽位，与 UIControl+CYLTabBarItemAnimation.m 相同；真正的引擎在 +load 中填入。
+// [EN] `CYLLocalizedString` is Swift (`@_cdecl`, CYLUtils) and not linked here: the stand-in returns the key itself.
+// [CN] `CYLLocalizedString` 是 Swift（`@_cdecl`，CYLUtils），这里不链接：替身直接返回 key。
+NSString *CYLLocalizedString(NSString *key) {
+    return key ?: @"";
+}
+
+/// [EN] Core's service slot, as in Swift/UIControl+CYLTabBarItemAnimation.swift; the real engine fills it in +load.
+/// [CN] Core 的服务槽位，与 Swift/UIControl+CYLTabBarItemAnimation.swift 相同；真正的引擎在 +load 中填入。
 static id<CYLTabBarItemAnimationService> CYLTestCurrentService;
 void CYLTabBarItemAnimationSetService(id<CYLTabBarItemAnimationService> service) {
     CYLTestCurrentService = service;
@@ -161,7 +210,7 @@ id<CYLTabBarItemAnimationHost> CYLTabBarItemAnimationDefaultHost(void) {
     return [[CYLTestHost alloc] init];
 }
 
-/// [EN] Core's style registry (CYLConstants.m), extracted by run.sh. [CN] Core 的风格注册表（CYLConstants.m），由 run.sh 提取。
+/// [EN] Core's style registry, from CYLCoreStandIns.m. [CN] Core 的风格注册表，来自 CYLCoreStandIns.m。
 @interface CYLTabBarItemAnimationStyleRegistry : NSObject <CYLTabBarItemAnimationStyleSource>
 - (void)registerDarkURL:(NSURL *)darkURL forURL:(NSURL *)URL;
 - (void)registerDarkColors:(NSDictionary<NSString *, UIColor *> *)darkColors forURL:(NSURL *)URL;
@@ -345,6 +394,38 @@ int main(void) {
         CHECK(plusButton.subviews.count == 0, "the host's plus button gets no animation");
         host.plus = NO;
 
+        printf("\n# A tab's missing resource is reported to CYLAnimationEngines, found at run time\n");
+        NSMutableArray<NSArray *> *engineCalls = [CYLAnimationEngines calls];
+        [engineCalls removeAllObjects];
+        UIControl *missingTab = [[UIControl alloc] init];
+        NSURL *missingFile = [NSURL fileURLWithPath:[NSTemporaryDirectory() stringByAppendingPathComponent:@"cyl-engine-missing.riv"]];
+        [[NSFileManager defaultManager] removeItemAtURL:missingFile error:NULL];
+        [engine addAnimationWithURL:missingFile size:CGSizeZero contentMode:UIViewContentModeScaleAspectFit animationSpeed:0 toControl:missingTab];
+        CHECK(engineCalls.count == 1 && [engineCalls[0][0] isEqual:@"notMade"] && [engineCalls[0][1] isEqual:missingFile] && engineCalls[0][2] == missingTab,
+              "a local file that is not there is reported for its tab button");
+        [engineCalls removeAllObjects];
+        [engine addAnimationWithURL:nil size:CGSizeZero contentMode:UIViewContentModeScaleAspectFit animationSpeed:0 toControl:missingTab];
+        [engine addAnimationWithURL:[NSURL URLWithString:@"https://example.com/remote.riv"] size:CGSizeZero contentMode:UIViewContentModeScaleAspectFit animationSpeed:0 toControl:missingTab];
+        CHECK(engineCalls.count == 0, "no URL and a remote URL report nothing on the tab path");
+        UIControl *failingTab = [[UIControl alloc] init];
+        [engine addAnimationWithURL:lightFile size:CGSizeZero contentMode:UIViewContentModeScaleAspectFit animationSpeed:0 toControl:failingTab];
+        UIView *failingView = [engine animationViewInControl:failingTab];
+        CHECK(failingView != nil && engineCalls.count == 0, "a made view reports nothing");
+        NSError *parseError = [NSError errorWithDomain:@"CYLTest" code:7 userInfo:nil];
+        CYLTabBarItemAnimationReportFailure(failingView, parseError);
+        [[NSRunLoop mainRunLoop] runUntilDate:[NSDate dateWithTimeIntervalSinceNow:0.1]];
+        // [EN] Every engine this process made hears the notification (each observes it); the one that finds the tab button reports it for the button,
+        //      another one that cannot reaches the view itself. Every report names the file and the error; at least one is for the tab button.
+        // [CN] 本进程创建的每个引擎都会收到该通知（各自都在观察）；找到 Tab 按钮的引擎为按钮报告，找不到的引擎则为视图本身报告。每次报告都带有文件与错误；至少有一次是为 Tab 按钮。
+        BOOL allForTheTab = engineCalls.count >= 1;
+        BOOL oneForTheButton = NO;
+        for (NSArray *call in engineCalls) {
+            allForTheTab = allForTheTab && [call[0] isEqual:@"failure"] && [call[1] isEqual:lightFile] && call[2] == parseError;
+            oneForTheButton = oneForTheButton || call[3] == failingTab;
+        }
+        allForTheTab = allForTheTab && oneForTheButton;
+        CHECK(allForTheTab, "a late failure reports the file the view was made for, with its error, for its tab button");
+
         printf("\n# Dark Mode through the injected style source (#442)\n");
         styleSource.lightURL = lightFile;
         styleSource.darkURL = darkFile;
@@ -362,6 +443,50 @@ int main(void) {
         CHECK(darkTab.subviews.count == 1 && darkView.superview == nil, "the old view is removed");
         CHECK(host.trackedReplacements == 1, "the host moves its layout tracking to the new view");
         CHECK(lightView.frame.size.width == 30, "the new view keeps the size");
+
+        printf("\n# The forwarding player: progress and speed only when the view offers them\n");
+        CYLTabBarItemViewAnimator *svga = [[CYLTabBarItemViewAnimator alloc] initWithIdentifier:@"SVGA"
+                                                                                fileExtensions:@[ @"svga" ]
+                                                                                 attributeKeys:@{ CYLTabBarAnimationURL : CYLTabBarAnimationURL }
+                                                                                  viewProvider:[CYLTestSeekableView class]];
+        CYLTestSeekableView *seekable = [[CYLTestSeekableView alloc] init];
+        id<CYLTabBarItemAnimationPlayer> seekPlayer = [svga playerForAnimationView:seekable];
+        CHECK([(id)seekPlayer respondsToSelector:@selector(setProgress:)] && [(id)seekPlayer respondsToSelector:@selector(progress)],
+              "a view with both progress methods gives its player progress");
+        CHECK([(id)seekPlayer respondsToSelector:@selector(setAnimationSpeed:)], "a view with a rate gives its player animationSpeed");
+        CHECK([(id)seekPlayer respondsToSelector:@selector(setLoops:)], "a view that loops itself gives its player loops");
+        seekPlayer.progress = 0.4;
+        CHECK(seekable.progressValue > 0.39 && seekable.progressValue < 0.41 && seekPlayer.progress > 0.39, "progress reaches the view and reads back");
+        seekPlayer.progress = 7;
+        CHECK(seekable.progressValue == 1, "progress is clamped to 0...1");
+        seekPlayer.animationSpeed = 2.5;
+        CHECK(seekable.speedValue == 2.5 && seekPlayer.animationSpeed == 2.5, "the speed reaches the view");
+        seekPlayer.animationSpeed = 0;
+        CHECK(seekable.speedValue == 2.5, "a speed that is not positive is ignored");
+        seekPlayer.loops = YES;
+        CHECK(seekable.loopsValue, "loops reach the view");
+
+        printf("\n# A tab's speed through the engine: 0 or less is the file's own speed\n");
+        CYLTabBarItemAnimatorRegistry *seekOnly = [[CYLTabBarItemAnimatorRegistry alloc] init];
+        [seekOnly registerAnimator:svga];
+        CYLTabBarItemAnimationEngine *speedEngine =
+            [[CYLTabBarItemAnimationEngine alloc] initWithRegistry:seekOnly
+                                                           factory:[[CYLTabBarItemAnimationFactory alloc] initWithRegistry:seekOnly]
+                                                       styleSource:[[CYLTestStyleSource alloc] init]
+                                                              host:[[CYLTestHost alloc] init]];
+        UIControl *speedTab = [[UIControl alloc] init];
+        [speedEngine addAnimationWithURL:CYLTestFile(@"cyl-engine-speed.svga") size:CGSizeZero contentMode:UIViewContentModeScaleAspectFit animationSpeed:0 toControl:speedTab];
+        CYLTestSeekableView *speedView = (CYLTestSeekableView *)[speedEngine animationViewInControl:speedTab];
+        CHECK([speedView isKindOfClass:[CYLTestSeekableView class]], "the tab has a view with a rate");
+        for (NSNumber *speed in @[ @0, @(-1), @(NAN), @(INFINITY) ]) {
+            [speedEngine setAnimationSpeed:2 inControl:speedTab];
+            CHECK(speedView.speedValue == 2, "the tab's speed reaches the view");
+            [speedEngine setAnimationSpeed:speed.doubleValue inControl:speedTab];
+            CHECK(speedView.speedValue == 1, "then 0, negative or not finite: the file's own speed");
+        }
+        id<CYLTabBarItemAnimationPlayer> plainPlayer = [rive playerForAnimationView:[[CYLTestRiveView alloc] init]];
+        CHECK(![(id)plainPlayer respondsToSelector:@selector(setProgress:)] && ![(id)plainPlayer respondsToSelector:@selector(setAnimationSpeed:)],
+              "a view without them keeps the host's fallback (no progress, no speed)");
 
         printf("\n# Core's style registry: instance state, no global dictionaries\n");
         CYLTabBarItemAnimationStyleRegistry *styles = [[CYLTabBarItemAnimationStyleRegistry alloc] init];

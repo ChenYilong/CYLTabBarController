@@ -11,6 +11,8 @@
 // [CN] 与此类绑定的文档：
 //   - CYLUtils helpers: responding outside the superview, a tap animation, and image loading / CYLUtils 通用工具：超出父视图响应点击、点击动画与图片加载
 //     https://github.com/ChenYilong/CYLTabBarController/blob/master/docs/CYLUtils-Helpers.md
+//   - Resource routes / 资源路由
+//     https://github.com/ChenYilong/CYLTabBarController/blob/master/docs/Resource-Routes.md
 // docs-binding:end
 
 /*!
@@ -21,7 +23,10 @@
 
 #import <UIKit/UIKit.h>
 #import "CYLUtilsMacros.h"
+// [EN] D7: the animation keys (`CYLAnimationKeys.h`) are imported by Core's umbrella `CYLTabBarController.h`, not here: CYLUtils sees nothing above it.
+// [CN] D7：动画 key（`CYLAnimationKeys.h`）由 Core 的总头文件 `CYLTabBarController.h` 导入，而不是这里：CYLUtils 看不到上面的任何层。
 #import "CYLLocalizedString.h"
+#import "CYLResourceRoute.h"
 #import "NSObject+CYLUtils.h"
 #import "UIView+CYLUtils.h"
 #import "UIViewController+CYLUtils.h"
@@ -29,7 +34,14 @@
 // [EN] FIX: issue #216 — theme switching (skins), in `CYLComponents/CYLTheme/`; the frameworks built by CocoaPods and
 //      Carthage keep no folders, hence the second form.
 // [CN] FIX: issue #216 — 换肤（主题切换），位于 `CYLComponents/CYLTheme/`；CocoaPods 与 Carthage 构建的 framework 不保留文件夹，因此有第二种写法。
-#if __has_include("CYLComponents/CYLTheme/CYLTheme.h")
+// [EN] Importers such as CYLAnimatedItem put this folder on their quote-include path, so the folder form below also resolves there
+//      and is a non-modular include inside the framework module ("include of non-modular header inside framework module
+//      'CYLUtilsKit.CYLUtils'"): the framework form comes first.
+// [CN] CYLAnimatedItem 等引用方把本目录加入了引号引用路径，下面的目录写法在那里同样可解析，会成为 framework 模块内的非模块化引用
+//      （"include of non-modular header inside framework module 'CYLUtilsKit.CYLUtils'"）：因此 framework 写法优先。
+#if __has_include(<CYLUtilsKit/CYLTheme.h>)
+#import <CYLUtilsKit/CYLTheme.h>
+#elif __has_include("CYLComponents/CYLTheme/CYLTheme.h")
 #import "CYLComponents/CYLTheme/CYLTheme.h"
 #else
 #import "CYLTheme.h"
@@ -38,19 +50,15 @@
 // [CN] FIX: issue #535 — Core、CYLBadgeView 与 App 都可以使用的通用工具。
 #import "UIView+CYLHitTestOutsideBounds.h"
 #import "UIImage+CYLUtils.h"
+/*!
+ * [EN] `CYLUtils` (`+isLiquidGlassActive`) is implemented in Swift (`Swift/CYLUtils.swift`) and declared by the Swift
+ *      interface (`CYLSwiftInterface.h`).
+ * [CN] `CYLUtils`（`+isLiquidGlassActive`）在 Swift 中实现（`Swift/CYLUtils.swift`），由 Swift 接口（`CYLSwiftInterface.h`）声明。
+ */
+#import "CYLSwiftInterface.h"
 
 NS_ASSUME_NONNULL_BEGIN
 
-@interface CYLUtils : NSObject
 
-/*!
- * [EN] YES when the system draws Liquid Glass bars: always on iOS 27, and on iOS 26 unless the app opts out with
- *      `UIDesignRequiresCompatibility`. Computed once. `+[CYLConstants isLiquidGlassActive]` returns the same.
- * [CN] 系统是否使用液态玻璃样式：iOS 27 始终是；iOS 26 上除非 App 通过 `UIDesignRequiresCompatibility` 关闭。只计算一次。
- *      `+[CYLConstants isLiquidGlassActive]` 返回相同结果。
- */
-+ (BOOL)isLiquidGlassActive;
-
-@end
 
 NS_ASSUME_NONNULL_END

@@ -10,7 +10,7 @@ before_install:
   
 script:
   - xcodebuild -project $xcode_project -scheme $FRAMEWORK_NAME build | xcpretty
-  - pod lib lint
+  - scripts/spm-lint.sh
   - carthage build --no-skip-current
 
 notifications:

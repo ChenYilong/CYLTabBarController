@@ -32,6 +32,8 @@ android {
 
     testOptions {
         unitTests.isIncludeAndroidResources = true
+        // [EN] The whole demo, recreated by the appearance switch test, does not fit in the 512 MB default. [CN] 外观切换测试会多次重建整个示例，默认的 512 MB 不够。
+        unitTests.all { it.maxHeapSize = "2g" }
     }
 
     androidResources {

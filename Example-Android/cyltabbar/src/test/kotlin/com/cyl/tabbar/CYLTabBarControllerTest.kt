@@ -32,20 +32,6 @@ class CYLTabBarControllerTest {
 
     class Page : Fragment()
 
-    private fun attributes(vararg titles: String) = titles.map { mapOf(CYLConstants.CYLTabBarItemTitle to it, CYLConstants.CYLTabBarItemIdentifier to it.lowercase()) }
-
-    private fun <T> withActivity(block: (FragmentActivity) -> T): T {
-        // [EN] Robolectric.buildActivity needs no manifest entry (ActivityScenario does). [CN] Robolectric.buildActivity 不需要在清单中声明。
-        val controller = Robolectric.buildActivity(FragmentActivity::class.java).setup()
-        try {
-            return block(controller.get())
-        } finally {
-            controller.pause().stop().destroy()
-        }
-    }
-
-    private fun idle() = shadowOf(Looper.getMainLooper()).idle()
-
     @Test
     fun selectsPagesAndAsksTheDelegate() = withActivity { activity ->
         val pages = listOf(Page(), Page(), Page())
@@ -100,24 +86,29 @@ class CYLTabBarControllerTest {
         activity.setContentView(controller.view)
         idle()
         val button = controller.tabBar.tabBarButtonArray[1]
-        assertFalse(button.cyl_isShowBadge())
-        button.cyl_showBadgeValue("120")
-        assertTrue(button.cyl_isShowBadge())
-        assertEquals("99+", button.cyl_badge?.text)
-        button.cyl_badgeMaximumBadgeNumber = 999
-        assertEquals("120", button.cyl_badge?.text)
-        button.cyl_showBadge()
-        assertTrue(button.cyl_badge!!.isDot)
-        button.cyl_badgeBackgroundColor = Color.BLUE
-        assertEquals(Color.BLUE, button.cyl_badge?.badgeBackgroundColor)
+        assertFalse(button.cylIsShowBadge())
+        button.cylShowBadgeValue("120")
+        assertTrue(button.cylIsShowBadge())
+        assertEquals("99+", button.cylBadge?.text)
+        button.cylBadgeMaximumBadgeNumber = 999
+        assertEquals("120", button.cylBadge?.text)
+        button.cylShowBadge()
+        assertTrue(button.cylBadge!!.isDot)
+        button.cylBadgeBackgroundColor = Color.BLUE
+        assertEquals(Color.BLUE, button.cylBadge?.badgeBackgroundColor)
         controller.cyl_hidesBadgeOfSelectedTab = true
         controller.selectedIndex = 1
-        assertTrue(button.cyl_isPauseBadge())
+        assertTrue(button.cylIsPauseBadge())
         controller.selectedIndex = 0
-        assertFalse(button.cyl_isPauseBadge())
-        button.cyl_clearBadge()
-        assertNull(button.cyl_badge)
-        assertEquals("3 new items", CYLBadgeAccessibilityDescription("3"))
+        assertFalse(button.cylIsPauseBadge())
+        button.cylClearBadge()
+        assertNull(button.cylBadge)
+        // [EN] As iOS (CYLBadgeAccessibilityDescription): a dot, a number, "99+", 0 and text. [CN] 与 iOS 相同：红点、数字、"99+"、0 与文字。
+        assertEquals("New content", CYLBadgeAccessibilityDescription(button.context, ""))
+        assertEquals("3 new messages", CYLBadgeAccessibilityDescription(button.context, "3"))
+        assertEquals("99+ new messages", CYLBadgeAccessibilityDescription(button.context, "99+"))
+        assertNull(CYLBadgeAccessibilityDescription(button.context, "0"))
+        assertEquals("NEW", CYLBadgeAccessibilityDescription(button.context, "NEW"))
     }
 
     object TestPlusButton : CYLPlusButtonSubclassing {
@@ -126,6 +117,32 @@ class CYLTabBarControllerTest {
         override fun indexOfPlusButtonInTabBar() = 1
         override fun plusChildViewController() = child
         override fun tabBarContext() = "plus-test"
+    }
+
+    @Test
+    fun plusButtonReportsTapsToDelegateUnlessTurnedOff() = withActivity { activity ->
+        CYLPlusButton.registerPlusButton(TestPlusButton)
+        val controller = CYLTabBarController(activity, listOf(Page(), Page()), attributes("Home", "Me"), CYLEnums.CYLTabBarStyleType.Default, "plus-test")
+        activity.setContentView(controller.view)
+        idle()
+        val controls = ArrayList<android.view.View>()
+        controller.delegate = object : CYLTabBarControllerDelegate {
+            override fun tabBarController_didSelectControl(tabBarController: CYLTabBarController, control: android.view.View) { controls += control }
+        }
+        val plus = controller.tabBar.plusButton!!
+        assertTrue("reported by default, as on iOS", plus.reportsTapsToDelegate)
+        plus.performClick()
+        idle()
+        assertEquals(listOf<android.view.View>(plus), controls)
+        plus.reportsTapsToDelegate = false
+        controller.tabBar.tabBarButtonArray[0].performClick()
+        idle()
+        controls.clear()
+        plus.performClick()
+        idle()
+        assertTrue("not reported once turned off", controls.isEmpty())
+        assertTrue("its page still shows", controller.tabBar.plusButtonActive)
+        CYLPlusButton.removePlusButtonForTabBarContext("plus-test")
     }
 
     @Test
@@ -209,8 +226,8 @@ class CYLTabBarControllerTest {
         assertEquals(1, pages[1].cyl_tabIndex)
         assertEquals("message", pages[1].cyl_tabBarItemIdentifier)
         assertEquals(controller.tabBar.tabBarButtonArray[1], pages[1].cyl_tabButton)
-        pages[1].cyl_showBadgeValue("5")
-        assertTrue(controller.tabBar.tabBarButtonArray[1].cyl_isShowBadge())
+        pages[1].cylShowBadgeValue("5")
+        assertTrue(controller.tabBar.tabBarButtonArray[1].cylIsShowBadge())
         assertEquals(pages[2], pages[0].cyl_popSelectTabBarChildViewControllerForTabBarItemIdentifier("me"))
         assertEquals(2, controller.selectedIndex)
         assertEquals(pages[0], pages[2].cyl_popSelectTabBarChildViewControllerForClassType(Page::class.java))
@@ -293,6 +310,73 @@ class CYLTabBarControllerTest {
         assertEquals(true, items[3][CYLTabBarConfiguration.EXCLUDED_KEY])
     }
 
+    /**
+     * [EN] FIX: issue #787. The bar's icon defaults reach every tab without its own, the mode is lowercased and an unknown one
+     *      is dropped; "template" tints without an icon color, "original" never tints, "automatic" tints only with one.
+     * [CN] FIX: issue #787。TabBar 的图标默认值用于没有单独设置的 Tab，渲染方式转为小写，未知值被移除；"template" 没有图标颜色也着色，
+     *      "original" 从不着色，"automatic" 只在有图标颜色时着色。
+     */
+    @Test
+    fun iconRenderingModeTintsOrKeepsTheIcon() = withActivity { activity ->
+        val normalized = CYLTabBarConfiguration.cyl_normalizedConfiguration(mapOf(
+            CYLConstants.CYLTabBarControllerIconRenderingMode to "Template",
+            CYLConstants.CYLTabBarControllerIconColor to "#8E8E93",
+            CYLConstants.CYLTabBarControllerTabBarItemsAttributes to listOf(
+                mapOf(CYLConstants.CYLTabBarItemIdentifier to "a"),
+                mapOf(CYLConstants.CYLTabBarItemIdentifier to "b", CYLConstants.CYLTabBarItemIconRenderingMode to "original", CYLConstants.CYLTabBarItemIconColor to "#FF0000"),
+                mapOf(CYLConstants.CYLTabBarItemIdentifier to "c", CYLConstants.CYLTabBarItemIconRenderingMode to "bogus"))))
+        @Suppress("UNCHECKED_CAST")
+        val items = normalized[CYLConstants.CYLTabBarControllerTabBarItemsAttributes] as List<Map<String, Any?>>
+        assertEquals("template", items[0][CYLConstants.CYLTabBarItemIconRenderingMode])
+        assertEquals("#8E8E93", items[0][CYLConstants.CYLTabBarItemIconColor])
+        assertEquals("a tab's own mode wins", "original", items[1][CYLConstants.CYLTabBarItemIconRenderingMode])
+        assertEquals("a tab's own color wins", "#FF0000", items[1][CYLConstants.CYLTabBarItemIconColor])
+        assertNull("an unknown mode is dropped", items[2][CYLConstants.CYLTabBarItemIconRenderingMode])
+
+        val icon = { android.graphics.drawable.ColorDrawable(Color.BLUE).apply { setBounds(0, 0, 24, 24) } }
+        val tabs = listOf(
+            mapOf(CYLConstants.CYLTabBarItemTitle to "Template", CYLConstants.CYLTabBarItemImage to icon(), CYLConstants.CYLTabBarItemIconRenderingMode to "template"),
+            mapOf(CYLConstants.CYLTabBarItemTitle to "Original", CYLConstants.CYLTabBarItemImage to icon(), CYLConstants.CYLTabBarItemIconRenderingMode to "original", CYLConstants.CYLTabBarItemIconColor to "#FF0000"),
+            mapOf(CYLConstants.CYLTabBarItemTitle to "Automatic", CYLConstants.CYLTabBarItemImage to icon(), CYLConstants.CYLTabBarItemIconColor to "#FF0000"),
+            mapOf(CYLConstants.CYLTabBarItemTitle to "Plain", CYLConstants.CYLTabBarItemImage to icon()),
+        )
+        val controller = CYLTabBarController(activity, listOf(Page(), Page(), Page(), Page()), tabs)
+        activity.setContentView(controller.view)
+        idle()
+        val buttons = controller.tabBar.tabBarButtonArray
+        assertNotNull("template: tinted with the bar's tint", buttons[0].iconView.colorFilter)
+        assertNull("original: never tinted", buttons[1].iconView.colorFilter)
+        assertNotNull("automatic with an icon color: tinted", buttons[2].iconView.colorFilter)
+        assertNull("automatic without one: as it is", buttons[3].iconView.colorFilter)
+        // [EN] In place: a new mode alone changes the tint. [CN] 原地更新：只更新渲染方式即改变着色。
+        controller.updateTabBarItemAtIndex(1, mapOf(CYLConstants.CYLTabBarItemIconRenderingMode to "template"))
+        idle()
+        assertNotNull(controller.tabBar.tabBarButtonArray[1].iconView.colorFilter)
+    }
+
+    /**
+     * [EN] FIX: issue #787. Liquid Glass: a template icon without an icon color takes the bar's unselected tint, and its
+     *      selected tint once selected, like the titles.
+     * [CN] FIX: issue #787。液态玻璃：没有图标颜色的模板图标使用 TabBar 的未选中着色，选中后使用选中着色，与标题一致。
+     */
+    @Test
+    fun templateIconsOnLiquidGlassTakeTheBarTint() = withActivity { activity ->
+        val icon = { android.graphics.drawable.ColorDrawable(Color.BLUE).apply { setBounds(0, 0, 24, 24) } }
+        val tabs = listOf("A", "B").map { mapOf(CYLConstants.CYLTabBarItemTitle to it, CYLConstants.CYLTabBarItemImage to icon(), CYLConstants.CYLTabBarItemIconRenderingMode to "template") }
+        val controller = CYLTabBarController(activity, listOf(Page(), Page()), tabs, CYLEnums.CYLTabBarStyleType.LiquidGlass, null)
+        activity.setContentView(controller.view)
+        idle()
+        val bar = controller.tabBar
+        val filter = { color: Int -> android.graphics.PorterDuffColorFilter(color, android.graphics.PorterDuff.Mode.SRC_IN) }
+        assertEquals(filter(bar.selectedTintColor), bar.tabBarButtonArray[0].iconView.colorFilter)
+        assertEquals(filter(bar.unselectedTintColor), bar.tabBarButtonArray[1].iconView.colorFilter)
+        assertEquals("the title has the same color", bar.unselectedTintColor, bar.tabBarButtonArray[1].titleLabel.currentTextColor)
+        bar.tabBarButtonArray[1].performClick()
+        idle()
+        assertEquals(filter(bar.selectedTintColor), controller.tabBar.tabBarButtonArray[1].iconView.colorFilter)
+        assertEquals(filter(bar.unselectedTintColor), controller.tabBar.tabBarButtonArray[0].iconView.colorFilter)
+    }
+
     @Test
     fun asynchronousPagesAreSwappedIn() = withActivity { activity ->
         val registry = CYLTabBarPageRegistry()
@@ -369,22 +453,22 @@ class CYLTabBarControllerTest {
         row.addView(android.widget.TextView(activity).apply { text = "Title" })
         activity.setContentView(row)
         idle()
-        icon.cyl_showBadgeValue("3", CYLEnums.CYLBadgeAnimationType.None)
+        icon.cylShowBadgeValue("3", CYLEnums.CYLBadgeAnimationType.None)
         idle()
-        val badge = icon.cyl_badge!!
+        val badge = icon.cylBadge!!
         assertEquals("the badge does not join the row", 2, row.childCount)
         // [EN] As iOS (`-cyl_layoutBadgeAtTopRightCorner`): 2 dp right of the right edge. [CN] 与 iOS 相同：右边缘右侧 2 dp。
         val gap = CYL_BADGE_CORNER_GAP_DP * icon.resources.displayMetrics.density
         assertEquals("centered 2 dp right of the icon's right edge", icon.right + gap, (badge.left + badge.right) / 2f, 1f)
         assertEquals("centered on the icon's top edge", icon.top.toFloat(), (badge.top + badge.bottom) / 2f, 1f)
         val narrow = badge.width
-        icon.cyl_showBadgeValue("new", CYLEnums.CYLBadgeAnimationType.None)
+        icon.cylShowBadgeValue("new", CYLEnums.CYLBadgeAnimationType.None)
         assertTrue("\"new\" is wider than \"3\"", badge.width > narrow)
         assertEquals(badge.measuredWidth, badge.width)
-        icon.cyl_badgeFont = CYLFont(20f)
+        icon.cylBadgeFont = CYLFont(20f)
         assertEquals("a bigger font grows the badge", badge.measuredHeight, badge.height)
-        icon.cyl_clearBadge()
-        assertNull(icon.cyl_badge)
+        icon.cylClearBadge()
+        assertNull(icon.cylBadge)
     }
 
     object BadgedPlusButton : CYLPlusButtonSubclassing {
@@ -415,12 +499,12 @@ class CYLTabBarControllerTest {
         val width = plus.width
         val height = plus.height
         for (value in 1..5) {
-            plus.cyl_showBadgeValue(value.toString(), CYLEnums.CYLBadgeAnimationType.None)
+            plus.cylShowBadgeValue(value.toString(), CYLEnums.CYLBadgeAnimationType.None)
             idle(); layout()
             assertEquals("width after badge $value", width, plus.width)
             assertEquals("height after badge $value", height, plus.height)
         }
-        val badge = plus.cyl_badge!!
+        val badge = plus.cylBadge!!
         assertEquals("on the icon's right edge", plus.imageView.right.toFloat(), (badge.left + badge.right) / 2f, 1f)
         assertEquals("on the icon's top edge", plus.imageView.top.toFloat(), (badge.top + badge.bottom) / 2f, 1f)
         CYLPlusButton.removePlusButtonForTabBarContext("badged-plus")

@@ -35,19 +35,6 @@ class CYLTabBarStyleTest {
     private val statusBar = 63
     private val navigationBar = 48
 
-    private fun attributes(vararg titles: String) = titles.map { mapOf(CYLConstants.CYLTabBarItemTitle to it, CYLConstants.CYLTabBarItemIdentifier to it.lowercase()) }
-
-    private fun <T> withActivity(block: (FragmentActivity) -> T): T {
-        val activity = Robolectric.buildActivity(FragmentActivity::class.java).setup()
-        try {
-            return block(activity.get())
-        } finally {
-            activity.pause().stop().destroy()
-        }
-    }
-
-    private fun idle() = shadowOf(Looper.getMainLooper()).idle()
-
     /** [EN] Shows a controller in `style` with a status bar and a navigation bar, laid out on a 1080 × 2400 screen. [CN] 以 `style` 显示控制器，带状态栏与导航栏，在 1080 × 2400 的屏幕上布局。 */
     private fun show(activity: FragmentActivity, style: CYLEnums.CYLTabBarStyleType, vararg titles: String = arrayOf("Home", "Message", "Me")): CYLTabBarController {
         val controller = CYLTabBarController(activity, titles.map { Page() }, attributes(*titles), style, null)
@@ -195,5 +182,51 @@ class CYLTabBarStyleTest {
         assertEquals(0f, bar.cyl_liquidGlassSurfaceOpacity, 0f)
         bar.cyl_liquidGlassSurfaceColor = 0xFF336699.toInt()
         assertEquals(0xFF336699.toInt(), bar.cyl_liquidGlassSurfaceColor)
+    }
+
+    /**
+     * [EN] FlatDesign with the default height, as the system's navigation bar on the API 37 emulator (64 dp above the bottom safe area): the title
+     *      stays 2 dp above the safe area (the iOS rule), the icon is close to it, and neither depends on how large the safe area is.
+     * [CN] 默认高度的扁平样式与 API 37 模拟器的系统导航栏一致（底部安全区之上 64 dp）：标题位于安全区上方 2 dp（iOS 规则），图标紧邻标题，两者都与安全区大小无关。
+     */
+    @Test
+    fun flatDesignKeepsTheIconCloseToTheTitleAboveAnySafeArea() = withActivity { activity ->
+        val gaps = listOf(24f, 48f).map { inset ->
+            val bottom = dp(activity, inset)
+            val items = listOf("Home", "Me").map { mapOf<String, Any?>(CYLConstants.CYLTabBarItemTitle to it, CYLConstants.CYLTabBarItemImage to android.R.drawable.ic_menu_view) }
+            val controller = CYLTabBarController(activity, listOf(Page(), Page()), items, CYLEnums.CYLTabBarStyleType.FlatDesign, null)
+            activity.setContentView(controller.view)
+            idle()
+            ViewCompat.dispatchApplyWindowInsets(controller.view, WindowInsetsCompat.Builder()
+                .setInsets(WindowInsetsCompat.Type.navigationBars(), Insets.of(0, 0, 0, bottom)).build())
+            layout(controller)
+            assertEquals(64f, controller.tabBarHeight, 0f)
+            assertEquals(dp(activity, 64f) + bottom, controller.tabBar.height)
+            val button = controller.tabBar.tabBarButtonArray.first()
+            assertEquals(dp(activity, 64f), button.height)
+            assertEquals("the title, 2 dp above the safe area", button.height - dp(activity, 2f), button.titleLabel.bottom)
+            val gap = button.titleLabel.top - button.cylBadgeIconView.bottom
+            assertTrue("icon to title: $gap px", gap >= 0 && gap <= dp(activity, 12f))
+            gap
+        }
+        assertEquals("the safe area does not move the icon against the title", gaps[0], gaps[1])
+    }
+
+    /** [EN] A cover stays on its tab when the buttons are rebuilt (a skin, new attributes), as iOS puts it back: the app does nothing. [CN] 按钮重建（换肤、更新属性）后封面仍在原 Tab 上，与 iOS 一样由库放回，App 无需处理。 */
+    @Test
+    fun aCoverStaysOnItsTabWhenTheButtonsAreRebuilt() = withActivity { activity ->
+        val controller = show(activity, CYLEnums.CYLTabBarStyleType.FlatDesign)
+        val cover = View(activity)
+        val old = controller.tabBar.tabBarButtonArray[0]
+        old.cyl_coverView = cover
+        controller.tabBar.cyl_reloadTabButtons()
+        val button = controller.tabBar.tabBarButtonArray[0]
+        assertTrue("rebuilt", button !== old)
+        assertSame(cover, button.cyl_coverView)
+        assertSame(button, cover.parent)
+        assertNull(controller.tabBar.tabBarButtonArray[1].cyl_coverView)
+        button.cyl_coverView = null
+        controller.tabBar.cyl_reloadTabButtons()
+        assertNull("a removed cover stays removed", controller.tabBar.tabBarButtonArray[0].cyl_coverView)
     }
 }

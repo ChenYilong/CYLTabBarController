@@ -116,42 +116,20 @@ fi
 # [CN] 仅本次测试构建的所有 target 使用 IPHONEOS_DEPLOYMENT_TARGET=16.0：演示工程的 Podfile 把 pods 设为 iOS 15.0，此时 Swift 代码会自动
 #      链接 Xcode 26.3 已不再提供的 swiftCompatibility56（链接错误）。不修改工程文件。
 xcodebuild -version
-pod install
-# [EN] CocoaPods generates schemes for the development pod with the same name as the demo's scheme (CYLTabBarController), a
-#      shared one and a user one, and xcodebuild may then build the pod framework instead of the app (it picks one of
-#      the same-named schemes). Remove every generated one (Pods/ is not in git).
-# [CN] CocoaPods 为开发中的 pod 生成与演示工程 scheme 同名（CYLTabBarController）的 scheme（共享的与用户的各一个），xcodebuild 可能因此只构建
-#      pod framework 而不是 App（会在同名 scheme 中任选一个）。删除所有生成的同名 scheme（Pods/ 不在 git 中）。
-find Pods -name 'CYLTabBarController.xcscheme' -print -delete
-if ! xcodebuild -workspace CYLTabBarController.xcworkspace -scheme CYLTabBarController -configuration Debug \
-  -sdk iphonesimulator -destination "id=$DEVICE_ID" -derivedDataPath "$DERIVED" \
-  CODE_SIGNING_ALLOWED=NO IPHONEOS_DEPLOYMENT_TARGET=16.0 build > "$BUILD_LOG" 2>&1; then
+# [EN] A Swift Package Manager demo per style (no CocoaPods, owner 2026-12-04): the self-test code is in the library.
+# [CN] 按样式选一个 Swift Package Manager Demo（不用 CocoaPods，owner 2026-12-04）：自测代码在库中。
+DEMO=Example-Swift-SwiftManager
+if [ "${STYLE:-}" = "FlatDesign" ]; then DEMO=Example-Swift-SwiftManager-FlatDesign; fi
+rm -rf "build/DerivedData/$DEMO"   # clean build (AGENTS.md)
+mkdir -p "$DERIVED"
+if ! scripts/ci-build-example.sh "$DEMO" > "$BUILD_LOG" 2>&1; then
   echo "Build failed. Errors:"
-  grep -nE "(error|fatal error):|^ld: |Undefined symbols|symbol\(s\) not found" "$BUILD_LOG" | sort -u | head -n 60 || true
+  grep -nE "(error|fatal error):|^ld: |Undefined symbols" "$BUILD_LOG" | sort -u | head -n 60 || true
   tail -n 30 "$BUILD_LOG"
   exit 1
 fi
-echo "Build succeeded."
-
-echo "Simulator: $DEVICE_ID"
-# [EN] Where Xcode put the app (TARGET_BUILD_DIR / WRAPPER_NAME), else any .app under the products.
-# [CN] Xcode 生成 App 的位置（TARGET_BUILD_DIR / WRAPPER_NAME），没有时在产物目录中查找任意 .app。
-SETTINGS=$(xcodebuild -workspace CYLTabBarController.xcworkspace -scheme CYLTabBarController -configuration Debug \
-  -sdk iphonesimulator -destination "id=$DEVICE_ID" -derivedDataPath "$DERIVED" -showBuildSettings 2>/dev/null || true)
-# [EN] The scheme also builds the pods (frameworks), whose settings come first: take the target whose WRAPPER_NAME ends in .app.
-# [CN] 该 scheme 也会构建 pods（framework），其设置排在前面：取 WRAPPER_NAME 以 .app 结尾的 target。
-APP=$(echo "$SETTINGS" | awk -F' = ' '
-  /^Build settings for action/ { dir = ""; name = "" }
-  /^ *TARGET_BUILD_DIR = / { dir = $2 }
-  /^ *WRAPPER_NAME = / { name = $2 }
-  dir != "" && name ~ /\.app$/ { print dir "/" name; exit }')
-case "$APP" in *.app) ;; *) APP="" ;; esac
-if [ -z "$APP" ] || [ ! -d "$APP" ]; then
-  APP=$(find "$DERIVED/Build/Products" -maxdepth 4 -name '*.app' -not -path '*/PlugIns/*' | head -n 1)
-fi
-if [ -z "$APP" ] || [ ! -d "$APP" ]; then
-  echo "No .app was built"; find "$DERIVED/Build/Products" -maxdepth 3 | head -n 40; exit 1
-fi
+APP=$(find "build/DerivedData/$DEMO/Build/Products" -maxdepth 2 -name '*.app' -not -name '*Runner*' | head -n 1)
+if [ -z "$APP" ] || [ ! -d "$APP" ]; then echo "No .app was built"; exit 1; fi
 echo "App bundle: $APP"
 BUNDLE_ID=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP/Info.plist")
 

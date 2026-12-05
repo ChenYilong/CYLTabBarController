@@ -23,7 +23,10 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         // #535: a plus button, registered before the tab bar controller is created, to show its badge (MainTabBarController.swift).
         // #535：在创建 TabBarController 之前注册 PlusButton，用于演示其角标（见 MainTabBarController.swift）。
         DemoPlusButton.register()
-        window.cyl_setRootViewControllerProvider { MainTabBarController() }
+        // [EN] The demo themes, and the launch arguments of the CI theme tests (as the Objective-C demo).
+        // [CN] 演示主题，以及 CI 主题测试的启动参数（与 Objective-C Demo 相同）。
+        UIViewController.cylSetUpThemeSettings()
+        window.cylSetRootViewControllerProvider { MainTabBarController() }
         window.makeKeyAndVisible()
         self.window = window
     }

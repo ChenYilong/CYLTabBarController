@@ -8,9 +8,9 @@
 | 中文 | English |
 |:---|:---|
 | 绑定的代码类 `CYLTabBarController`：[`CYLTabBarController/CYLTabBarController.h`](../CYLTabBarController/CYLTabBarController.h) | Bound to the class `CYLTabBarController`: [`CYLTabBarController/CYLTabBarController.h`](../CYLTabBarController/CYLTabBarController.h) |
-| 绑定的代码类 `CYLTabButtonScaleAnimation`：[`CYLTabBarController/CYLTabButtonAnimation.h`](../CYLTabBarController/CYLTabButtonAnimation.h) | Bound to the class `CYLTabButtonScaleAnimation`: [`CYLTabBarController/CYLTabButtonAnimation.h`](../CYLTabBarController/CYLTabButtonAnimation.h) |
-| 绑定的代码类 `CYLTabButtonBlockAnimation`：[`CYLTabBarController/CYLTabButtonAnimation.h`](../CYLTabBarController/CYLTabButtonAnimation.h) | Bound to the class `CYLTabButtonBlockAnimation`: [`CYLTabBarController/CYLTabButtonAnimation.h`](../CYLTabBarController/CYLTabButtonAnimation.h) |
-| 绑定的代码类 `CYLTabBarSlideTransitionAnimator`：[`CYLTabBarController/CYLTabBarTransition.h`](../CYLTabBarController/CYLTabBarTransition.h) | Bound to the class `CYLTabBarSlideTransitionAnimator`: [`CYLTabBarController/CYLTabBarTransition.h`](../CYLTabBarController/CYLTabBarTransition.h) |
+| 绑定的代码类 `CYLTabButtonScaleAnimation`：[`CYLTabBarController/Swift/CYLTabButtonAnimation.swift`](../CYLTabBarController/Swift/CYLTabButtonAnimation.swift) | Bound to the class `CYLTabButtonScaleAnimation`: [`CYLTabBarController/Swift/CYLTabButtonAnimation.swift`](../CYLTabBarController/Swift/CYLTabButtonAnimation.swift) |
+| 绑定的代码类 `CYLTabButtonBlockAnimation`：[`CYLTabBarController/Swift/CYLTabButtonAnimation.swift`](../CYLTabBarController/Swift/CYLTabButtonAnimation.swift) | Bound to the class `CYLTabButtonBlockAnimation`: [`CYLTabBarController/Swift/CYLTabButtonAnimation.swift`](../CYLTabBarController/Swift/CYLTabButtonAnimation.swift) |
+| 绑定的代码类 `CYLTabBarSlideTransitionAnimator`：[`CYLTabBarController/Swift/CYLTabBarTransition.swift`](../CYLTabBarController/Swift/CYLTabBarTransition.swift) | Bound to the class `CYLTabBarSlideTransitionAnimator`: [`CYLTabBarController/Swift/CYLTabBarTransition.swift`](../CYLTabBarController/Swift/CYLTabBarTransition.swift) |
 
 <!-- binding:end -->
 
@@ -211,6 +211,7 @@ UIImage *home = CYLBundleImage(nil, @"TabBarIcons", @"home", @"home_normal");
 | 中文 | English |
 |:---|:---|
 | `cyl_navigationBarHidden`、`cyl_hideNavigationBarSeparator`、`cyl_disablePopGestureRecognizer` 以前只在 CYLBaseViewController / CYLBaseTableViewController 的子类中生效，这正是 issue 中“隐藏导航栏失灵”的原因。现在在启动时设置一次 `UIViewController.cyl_automaticNavigationSettingEnabled = YES`，任何控制器都可以使用这些属性，无需继承。基类保留，并且不会被重复调用。 | `cyl_navigationBarHidden`, `cyl_hideNavigationBarSeparator` and `cyl_disablePopGestureRecognizer` used to work only in subclasses of CYLBaseViewController / CYLBaseTableViewController, which is why hiding the navigation bar "did not work" in the issue. Set `UIViewController.cyl_automaticNavigationSettingEnabled = YES` once at launch and they work in any view controller, without inheriting. The base classes stay and are not called twice. |
+| **已废弃（2026-12-01）：**`cyl_hideNavigationBarSeparator`、`cylHideNavigationBarSeparatorIfNeeded`。使用液态玻璃时（iOS 27 及以上；iOS 26 上 App 未设置 `UIDesignRequiresCompatibility` 时）它们不起任何作用，扁平样式 TabBar 的页面除外：原实现还会使导航栏不透明，遮住导航栏之后的页面。请改为设置 `UINavigationBarAppearance.shadowColor = .clear`。其他情况行为不变。 | **Deprecated (2026-12-01):** `cyl_hideNavigationBarSeparator` and `cylHideNavigationBarSeparatorIfNeeded`. With Liquid Glass (iOS 27 and later; iOS 26 unless the app sets `UIDesignRequiresCompatibility`) they do nothing, except on pages of a flat design tab bar: they also made the navigation bar opaque, which hid the page behind it. Set `UINavigationBarAppearance.shadowColor = .clear` instead. Everything else behaves as before. |
 | TabBarController 被 push 到另一个导航控制器中时，外层导航栏也会显示。设置 `cyl_hidesAncestorNavigationBars = YES` 会同时隐藏外层导航栏；没有可见页面再要求隐藏时恢复（只恢复以这种方式隐藏的导航栏）。 | When the tab bar controller is pushed onto another navigation controller, the outer navigation bar shows too. `cyl_hidesAncestorNavigationBars = YES` hides the outer bars as well, and shows them again when no visible page asks for it any more (only the bars hidden this way). |
 
 ```objc
@@ -377,7 +378,7 @@ tabBarController.cyl_defaultTabButtonAnimation = animation
 
 | 中文 | English |
 |:---|:---|
-| 最低支持 iOS 12（与 podspec 一致）。新增代码只使用 iOS 12 及以下就有的 API（如 `UIGraphicsImageRenderer` iOS 10、`adjustedContentInset` iOS 11）；演示中的 SF Symbols 图标（iOS 13）用 `@available(iOS 13.0, *)` 隔离。 | The minimum is iOS 12, as in the podspec. The new code only uses APIs available on iOS 12 or earlier (e.g. `UIGraphicsImageRenderer` iOS 10, `adjustedContentInset` iOS 11); the demo's SF Symbols icons (iOS 13) are guarded with `@available(iOS 13.0, *)`. |
+| 最低支持 iOS 15（与 podspec 一致；2026-11-20 起，原为 iOS 12）。以下代码当时只使用 iOS 12 及以下就有的 API（如 `UIGraphicsImageRenderer` iOS 10、`adjustedContentInset` iOS 11）；演示中的 SF Symbols 图标（iOS 13）用 `@available(iOS 13.0, *)` 隔离。 | The minimum is iOS 15, as in the podspec (since 2026-11-20, was iOS 12). The code below only used APIs available on iOS 12 or earlier at the time (e.g. `UIGraphicsImageRenderer` iOS 10, `adjustedContentInset` iOS 11); the demo's SF Symbols icons (iOS 13) are guarded with `@available(iOS 13.0, *)`. |
 | Lottie：只有引入 Lottie 库时（`#if CYL_LOTTIE_AVAILABLE`），点击动画才会作用于 Lottie 视图，并通过 `respondsToSelector:` 调用；没有 Lottie 时作用于图标。 | Lottie: only with the Lottie library (`#if CYL_LOTTIE_AVAILABLE`) does the tap animation use the Lottie view, called through `respondsToSelector:`; without Lottie it uses the icon. |
 | 扁平样式：所有 FlatDesign 相关代码都在 `#if CYL_FLATDESIGN_AVAILABLE` 中，并只在 `CYLTabBarStyleTypeFlatDesign` 下执行，因此液态玻璃与经典样式不受影响。 | FlatDesign: every FlatDesign-specific line is inside `#if CYL_FLATDESIGN_AVAILABLE` and runs only for `CYLTabBarStyleTypeFlatDesign`, so Liquid Glass and the classic style are not affected. |
 
@@ -431,7 +432,7 @@ flowchart TD
 |:---|:---|
 | 扁平样式：「弹性 + 星星烟花」（`CYLTabButtonBounceAnimation.fireworksImage`，SF Symbol 粒子保持黄色）。 | FlatDesign: "Bounce + star fireworks" (`CYLTabButtonBounceAnimation.fireworksImage`; the SF Symbol particles keep their yellow). |
 
-![](assets/tab-interactions-star-fireworks-flatdesign.png)
+![](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/tab-interactions-star-fireworks-flatdesign.png)
 
 ### [CN]长按
 ### [EN]Long press
@@ -440,7 +441,7 @@ flowchart TD
 |:---|:---|
 | 依次为扁平样式、液态玻璃、经典样式：长按弹出被长按 Tab 的名称，抬起手指后不会选中该 Tab。 | FlatDesign, Liquid Glass and the classic style: a long press shows the pressed tab's name, and lifting the finger does not select it. |
 
-![](assets/tab-interactions-long-press-flatdesign.png) ![](assets/tab-interactions-long-press-liquid-glass.png) ![](assets/tab-interactions-long-press-classic.png)
+![](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/tab-interactions-long-press-flatdesign.png) ![](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/tab-interactions-long-press-liquid-glass.png) ![](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/tab-interactions-long-press-classic.png)
 
 ### [CN]左右滑动切换 Tab
 ### [EN]Swipe to switch tabs
@@ -449,14 +450,14 @@ flowchart TD
 |:---|:---|
 | 液态玻璃（滑动中，TabBar 保持显示）；经典样式 iOS 17（逐帧：旧页面滑出、新页面滑入）；经典样式中滑到需要登录的 Tab 时停下并发起登录。 | Liquid Glass (mid-swipe, the tab bar stays visible); the classic style on iOS 17 (frame by frame: the old page slides out, the new one in); in the classic style, a swipe to a tab that needs login stops there and starts the login. |
 
-![](assets/tab-interactions-swipe-liquid-glass.png) ![](assets/tab-interactions-swipe-login-classic.png)
+![](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/tab-interactions-swipe-liquid-glass.png) ![](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/tab-interactions-swipe-login-classic.png)
 
-![](assets/tab-interactions-swipe-classic.png)
+![](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/tab-interactions-swipe-classic.png)
 
 ### [CN]滑动转场
 ### [EN]Slide transition
 
-![](assets/tab-interactions-slide-transition.png)
+![](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/tab-interactions-slide-transition.png)
 
 ### [CN]超出父视图响应点击与不继承基类隐藏导航栏
 ### [EN]Touches outside the superview, and the navigation bar without a base class
@@ -465,7 +466,7 @@ flowchart TD
 |:---|:---|
 | 依次为液态玻璃与经典样式：打开开关后，点击灰框外的按钮部分也会计数；经典样式中 push 的普通 UIViewController 隐藏了导航栏。 | Liquid Glass and the classic style: with the switch on, taps on the part of the button outside the gray box count; in the classic style, the plain UIViewController pushed has no navigation bar. |
 
-![](assets/tab-interactions-outside-superview-liquid-glass.png) ![](assets/tab-interactions-outside-superview-classic.png) ![](assets/tab-interactions-navigation-bar-hidden-classic.png)
+![](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/tab-interactions-outside-superview-liquid-glass.png) ![](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/tab-interactions-outside-superview-classic.png) ![](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/tab-interactions-navigation-bar-hidden-classic.png)
 
 ## [CN]待办
 ## [EN]To do

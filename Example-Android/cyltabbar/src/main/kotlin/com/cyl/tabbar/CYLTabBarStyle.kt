@@ -1,6 +1,10 @@
 package com.cyl.tabbar
 
+import com.cyl.animateditem.CYLGlassBackdrop
+import com.cyl.animateditem.CYLGlassEffects
+import com.cyl.animateditem.CYLGlassEdge
 import android.content.res.Configuration
+import com.cyl.animateditem.cyl_styleConfiguration
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
@@ -34,29 +38,47 @@ typealias CYLFlatDesignTabBarItem = CYLTabBarItem
  *      控制器 `tabBarStyleType` 选出的 `styleRenderer`，因此每种样式都集中在一处。
  */
 internal interface CYLTabBarStyleRenderer {
-    /** [EN] The pages extend under the bar, which floats over them. [CN] 页面延伸到 TabBar 下方，TabBar 浮在页面之上。 */
+    /**
+     * [EN] The pages extend under the bar, which floats over them. [CN] 页面延伸到 TabBar 下方，TabBar 浮在页面之上。
+     */
     val drawsPagesUnderTabBar: Boolean get() = false
-    /** [EN] The default selected and unselected tint, when the app sets none. [CN] App 未设置时的默认选中与未选中颜色。 */
+    /**
+     * [EN] The default selected and unselected tint, when the app sets none. [CN] App 未设置时的默认选中与未选中颜色。
+     */
     fun defaultTintColors(tabBar: CYLTabBar): Pair<Int, Int> = 0xFF007AFF.toInt() to 0xFF8E8E93.toInt()
-    /** [EN] The bar's height for items of `itemsHeight` above a bottom safe area of `safeBottom`. [CN] Item 高度为 `itemsHeight`、底部安全区为 `safeBottom` 时 TabBar 的高度。 */
+    /**
+     * [EN] The bar's height for items of `itemsHeight` above a bottom safe area of `safeBottom`. [CN] Item 高度为 `itemsHeight`、底部安全区为 `safeBottom` 时 TabBar 的高度。
+     */
     fun barHeight(tabBar: CYLTabBar, itemsHeight: Int, safeBottom: Int): Int = itemsHeight + safeBottom
-    /** [EN] The frame of the items inside the bar. [CN] Item 在 TabBar 中的区域。 */
+    /**
+     * [EN] The frame of the items inside the bar. [CN] Item 在 TabBar 中的区域。
+     */
     fun itemsFrame(tabBar: CYLTabBar, width: Int, height: Int, itemsHeight: Int, safeBottom: Int, out: Rect) {
         out.set(0, 0, width, itemsHeight)
     }
-    /** [EN] The space between two slots, in px (FlatDesign's `stackedItemSpacing`). [CN] 相邻 slot 之间的间距（像素，扁平样式的 `stackedItemSpacing`）。 */
+    /**
+     * [EN] The space between two slots, in px (FlatDesign's `stackedItemSpacing`). [CN] 相邻 slot 之间的间距（像素，扁平样式的 `stackedItemSpacing`）。
+     */
     fun itemSpacing(tabBar: CYLTabBar): Int = 0
     fun onAttach(tabBar: CYLTabBar) { /* [EN] Optional: a style may take over the bar's background. [CN] 可选：样式可以接管 TabBar 的背景。 */ }
     fun onDetach(tabBar: CYLTabBar) { /* [EN] Optional: a style may stop its animations. [CN] 可选：样式可以停止其动画。 */ }
-    /** [EN] Drawn behind the items. [CN] 绘制在 Item 后面。 */
+    /**
+     * [EN] Drawn behind the items. [CN] 绘制在 Item 后面。
+     */
     fun drawBehindItems(tabBar: CYLTabBar, canvas: Canvas) { /* [EN] Optional: nothing by default. [CN] 可选：默认不绘制。 */ }
-    /** [EN] Drawn above the items. [CN] 绘制在 Item 上面。 */
+    /**
+     * [EN] Drawn above the items. [CN] 绘制在 Item 上面。
+     */
     fun drawAboveItems(tabBar: CYLTabBar, canvas: Canvas) { /* [EN] Optional: nothing by default. [CN] 可选：默认不绘制。 */ }
-    /** [EN] The selected tab changed. [CN] 选中的 Tab 已改变。 */
+    /**
+     * [EN] The selected tab changed. [CN] 选中的 Tab 已改变。
+     */
     fun onSelectionChanged(tabBar: CYLTabBar, animated: Boolean) { /* [EN] Optional: only styles that follow the selection (the glass bubble). [CN] 可选：只有跟随选中的样式需要（玻璃气泡）。 */ }
     fun onInterceptTouchEvent(tabBar: CYLTabBar, event: MotionEvent): Boolean = false
     fun onTouchEvent(tabBar: CYLTabBar, event: MotionEvent): Boolean = false
-    /** [EN] The bar's background color changed (`cyl_tabBarBackgroundColor`). [CN] TabBar 背景色已改变（`cyl_tabBarBackgroundColor`）。 */
+    /**
+     * [EN] The bar's background color changed (`cyl_tabBarBackgroundColor`). [CN] TabBar 背景色已改变（`cyl_tabBarBackgroundColor`）。
+     */
     fun applyBackgroundColor(tabBar: CYLTabBar, @ColorInt color: Int?) { /* [EN] Optional: each style uses the color its own way. [CN] 可选：每种样式按自己的方式使用该颜色。 */ }
 
     companion object {
@@ -90,7 +112,9 @@ internal fun CYLTabBar.centeredItemsFrame(width: Int, itemsHeight: Int, out: Rec
     return space.roundToInt()
 }
 
-/** [EN] The bar's background image: the appearance's, else the bar's own; false when there is none. [CN] TabBar 的背景图片：外观中的，否则为 TabBar 自己的；没有时返回 false。 */
+/**
+ * [EN] The bar's background image: the appearance's, else the bar's own; false when there is none. [CN] TabBar 的背景图片：外观中的，否则为 TabBar 自己的；没有时返回 false。
+ */
 internal fun CYLTabBar.drawBackgroundImage(canvas: Canvas): Boolean {
     val image = cyl_effectiveAppearance()?.backgroundImage ?: backgroundImage ?: return false
     image.setBounds(0, 0, width, height)
@@ -98,7 +122,9 @@ internal fun CYLTabBar.drawBackgroundImage(canvas: Canvas): Boolean {
     return true
 }
 
-/** [EN] The bar's top-line image: the appearance's, else the bar's own; false when there is none. [CN] TabBar 顶部线条图片：外观中的，否则为 TabBar 自己的；没有时返回 false。 */
+/**
+ * [EN] The bar's top-line image: the appearance's, else the bar's own; false when there is none. [CN] TabBar 顶部线条图片：外观中的，否则为 TabBar 自己的；没有时返回 false。
+ */
 internal fun CYLTabBar.drawShadowImage(canvas: Canvas): Boolean {
     val image = cyl_effectiveAppearance()?.shadowImage ?: shadowImage ?: return false
     image.setBounds(0, 0, width, image.intrinsicHeight.takeIf { it > 0 } ?: 1)
@@ -106,9 +132,11 @@ internal fun CYLTabBar.drawShadowImage(canvas: Canvas): Boolean {
     return true
 }
 
-/** [EN] Whether the app runs in Dark Mode. [CN] App 是否处于深色模式。 */
+/**
+ * [EN] Whether the app runs in Dark Mode. [CN] App 是否处于深色模式。
+ */
 private fun View.isInDarkMode(): Boolean =
-    (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
+    (cyl_styleConfiguration().uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
 
 /**
  * [EN] The classic tab bar (`Default` / `System`): an opaque bar below the pages with a hairline on top, as `UITabBar`
@@ -121,9 +149,19 @@ internal object CYLClassicTabBarStyle : CYLTabBarStyleRenderer {
         tabBar.cyl_setShadowVisible(true)
     }
 
+    /**
+     * [EN] An unset background follows dark mode (owner decision D3, 2026-11-27): `#F9F9F9` light, `#1C1C1E` dark (the FlatDesign dark fill); re-resolved on a live
+     *      light / dark switch (`CYLTabBar.onConfigurationChanged`). A set `cyl_tabBarBackgroundColor` is used as it is.
+     * [CN] 未设置的背景跟随深色模式（负责人决定 D3，2026-11-27）：浅色 `#F9F9F9`，深色 `#1C1C1E`（扁平样式的深色填充）；运行中切换浅色 / 深色时重新解析
+     *      （`CYLTabBar.onConfigurationChanged`）。设置了 `cyl_tabBarBackgroundColor` 时按原样使用。
+     */
     override fun applyBackgroundColor(tabBar: CYLTabBar, color: Int?) {
-        tabBar.background = ColorDrawable(color ?: 0xFFF9F9F9.toInt())
+        tabBar.background = ColorDrawable(color ?: if (tabBar.isInDarkMode()) DARK_DEFAULT_BACKGROUND else LIGHT_DEFAULT_BACKGROUND)
     }
+
+    /** [EN] The unset backgrounds. [CN] 未设置时的背景。 */
+    const val LIGHT_DEFAULT_BACKGROUND: Int = 0xFFF9F9F9.toInt()
+    const val DARK_DEFAULT_BACKGROUND: Int = 0xFF1C1C1E.toInt()
 
     override fun itemSpacing(tabBar: CYLTabBar): Int = tabBar.cyl_itemSpacing
 
@@ -131,7 +169,9 @@ internal object CYLClassicTabBarStyle : CYLTabBarStyleRenderer {
         tabBar.cyl_itemSpacing = tabBar.centeredItemsFrame(width, itemsHeight, out) ?: run { out.set(0, 0, width, itemsHeight); 0 }
     }
 
-    /** [EN] `backgroundImage` / `shadowImage` of the appearance (or the bar), over the background color and the hairline. [CN] 外观（或 TabBar）的 `backgroundImage` / `shadowImage`，绘制在背景色与细线之上。 */
+    /**
+     * [EN] `backgroundImage` / `shadowImage` of the appearance (or the bar), over the background color and the hairline. [CN] 外观（或 TabBar）的 `backgroundImage` / `shadowImage`，绘制在背景色与细线之上。
+     */
     override fun drawBehindItems(tabBar: CYLTabBar, canvas: Canvas) {
         tabBar.drawBackgroundImage(canvas)
         tabBar.drawShadowImage(canvas)
@@ -150,7 +190,7 @@ internal object CYLClassicTabBarStyle : CYLTabBarStyleRenderer {
  *      在其上方居中（`layoutCentered` 使只有图标或只有标题时居中）；选中为蓝色，否则为灰色。
  */
 internal class CYLFlatDesignTabBarStyle : CYLTabBarStyleRenderer {
-    private val backdrop = CYLTabBarBackdrop()
+    private val backdrop = CYLGlassBackdrop()
     private val fillPaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val rect = RectF()
 
@@ -179,6 +219,7 @@ internal class CYLFlatDesignTabBarStyle : CYLTabBarStyleRenderer {
             // [EN] `UIBlurEffectStyleProminent`: a strong blur under a near-opaque system background. [CN] `UIBlurEffectStyleProminent`：强模糊，上面是接近不透明的系统背景色。
             val pages = tabBar.tabBarController?.pagesContainer
             val dark = tabBar.isInDarkMode()
+            backdrop.viewsBehindOf = tabBar.tabBarController?.cyl_backdropHost
             val blurred = pages != null && backdrop.draw(canvas, pages, tabBar.x - pages.x, tabBar.y - pages.y, rect, 0f,
                 CYLGlassEffects(saturation = 1.8f, blurRadius = 30f * tabBar.resources.displayMetrics.density))
             fillPaint.color = when {
@@ -213,9 +254,8 @@ internal class CYLFlatDesignTabBarStyle : CYLTabBarStyleRenderer {
  *      Android 12 只有模糊，更早的版本为半透明胶囊。
  */
 internal class CYLLiquidGlassTabBarStyle : CYLTabBarStyleRenderer {
-    private val panelBackdrop = CYLTabBarBackdrop()
-    private val bubbleBackdrop = CYLTabBarBackdrop()
-    private val highlight = CYLGlassHighlight()
+    private val panelBackdrop = CYLGlassBackdrop()
+    private val bubbleBackdrop = CYLGlassBackdrop()
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val shadowPaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val panel = RectF()
@@ -224,12 +264,16 @@ internal class CYLLiquidGlassTabBarStyle : CYLTabBarStyleRenderer {
     private var tint: Int? = null
     private var host: CYLTabBar? = null
 
-    /** [EN] The bubble's position, in slots. [CN] 气泡的位置（以 slot 为单位）。 */
+    /**
+     * [EN] The bubble's position, in slots. [CN] 气泡的位置（以 slot 为单位）。
+     */
     private val position = CYLSpring(0f, 1f, 1000f, 0.001f)
     private val pressProgress = CYLSpring(0f, 1f, 1000f, 0.001f)
     private val scaleX = CYLSpring(1f, 0.6f, 250f, 0.001f)
     private val scaleY = CYLSpring(1f, 0.7f, 250f, 0.001f)
-    /** [EN] The drag offset that nudges the panel (up to 4 dp), back to 0 with a spring. [CN] 拖动产生的面板偏移（最多 4 dp），用弹簧回到 0。 */
+    /**
+     * [EN] The drag offset that nudges the panel (up to 4 dp), back to 0 with a spring. [CN] 拖动产生的面板偏移（最多 4 dp），用弹簧回到 0。
+     */
     private val panelDrag = CYLSpring(0f, 0.5f, 300f, 0.5f)
     private var positioned = false
     private var frameTime = 0L
@@ -319,7 +363,9 @@ internal class CYLLiquidGlassTabBarStyle : CYLTabBarStyleRenderer {
         return if (count == 0) 0f else frame.width() / count.toFloat()
     }
 
-    /** [EN] `LiquidBottomTabs`' panel offset: 4 dp at most, eased. [CN] `LiquidBottomTabs` 的面板偏移：最多 4 dp，带缓动。 */
+    /**
+     * [EN] `LiquidBottomTabs`' panel offset: 4 dp at most, eased. [CN] `LiquidBottomTabs` 的面板偏移：最多 4 dp，带缓动。
+     */
     private fun panelOffset(tabBar: CYLTabBar): Float {
         val width = tabBar.width.toFloat().takeIf { it > 0f } ?: return 0f
         val fraction = (panelDrag.value / width).coerceIn(-1f, 1f)
@@ -347,6 +393,8 @@ internal class CYLLiquidGlassTabBarStyle : CYLTabBarStyleRenderer {
         //      shape under the glass would show through as a white board wherever the glass is clear or not drawn.
         // [CN] Backdrop 默认的 `Shadow`（24 dp、向下 4 dp、10 % 黑色），与 Backdrop 一样只绘制在胶囊外部：若在玻璃下方绘制填充形状，玻璃透明或未绘制的地方会露出白板。
         drawShadowOutside(canvas, shape, radius, density, dark)
+        panelBackdrop.viewsBehindOf = tabBar.tabBarController?.cyl_backdropHost
+        bubbleBackdrop.viewsBehindOf = panelBackdrop.viewsBehindOf
         val glass = pages != null && panelBackdrop.draw(canvas, pages, tabBar.x - pages.x + shape.left, tabBar.y - pages.y + shape.top, shape, radius,
             CYLGlassEffects(blurRadius = 8f * density, refractionHeight = 24f * density, refractionAmount = 24f * density))
         // [EN] The surface tint: `cyl_liquidGlassSurfaceColor` (or the app's `cyl_tabBarBackgroundColor`, often opaque white)
@@ -365,7 +413,9 @@ internal class CYLLiquidGlassTabBarStyle : CYLTabBarStyleRenderer {
         if (width <= 0f || tabBar.cyl_selectedSlot() < 0) return
         val frame = tabBar.cyl_itemsFrame
         val bubbleHeight = BUBBLE_HEIGHT * density
-        val centerX = frame.left + (position.value + 0.5f) * width + offset
+        // [EN] Counted from the right in a right-to-left layout, where the first tab is on the right. [CN] 从右到左布局中从右侧计算，第一个 Tab 在最右侧。
+        val slotCenter = (position.value + 0.5f) * width
+        val centerX = (if (tabBar.cyl_isRightToLeftLayout) frame.right - slotCenter else frame.left + slotCenter) + offset
         val centerY = panel.centerY()
         val velocity = position.velocity / 10f
         val sx = scaleX.value / (1f - (velocity * 0.75f).coerceIn(-0.2f, 0.2f))
@@ -388,7 +438,9 @@ internal class CYLLiquidGlassTabBarStyle : CYLTabBarStyleRenderer {
 
     private val shadowPath = android.graphics.Path()
 
-    /** [EN] The dock's shadow with the dock itself cut out. [CN] 挖掉胶囊本身的胶囊阴影。 */
+    /**
+     * [EN] The dock's shadow with the dock itself cut out. [CN] 挖掉胶囊本身的胶囊阴影。
+     */
     private fun drawShadowOutside(canvas: Canvas, shape: RectF, radius: Float, density: Float, dark: Boolean) {
         shadowPath.rewind()
         shadowPath.addRoundRect(shape, radius, radius, android.graphics.Path.Direction.CW)
@@ -402,10 +454,15 @@ internal class CYLLiquidGlassTabBarStyle : CYLTabBarStyleRenderer {
     }
 
     override fun drawAboveItems(tabBar: CYLTabBar, canvas: Canvas) {
-        // [EN] Backdrop's default `Highlight` on the dock: the 0.5 dp rim. [CN] 胶囊上 Backdrop 默认的 `Highlight`：0.5 dp 的边缘高光。
-        if (!panelShape.isEmpty) highlight.draw(canvas, panelShape, panelShape.height() / 2f, tabBar.resources.displayMetrics.density, 1f)
+        // [EN] The shared glass edge (the same sheen and rim as tags and boards) on the dock and, while pressed, the bubble's rim. [CN] 共用的玻璃边缘（与标签、看板相同的高光与细边）：胶囊上绘制，按下时气泡绘制细边。
+        val density = tabBar.resources.displayMetrics.density
+        val dark = tabBar.isInDarkMode()
+        if (!panelShape.isEmpty) {
+            CYLGlassEdge.drawSheen(canvas, panelShape, panelShape.height() / 2f, dark)
+            CYLGlassEdge.drawRim(canvas, panelShape, panelShape.height() / 2f, density, dark)
+        }
         val press = pressProgress.value
-        if (press > 0.01f && !bubble.isEmpty) highlight.draw(canvas, bubble, bubble.height() / 2f, tabBar.resources.displayMetrics.density, press)
+        if (press > 0.01f && !bubble.isEmpty) CYLGlassEdge.drawRim(canvas, bubble, bubble.height() / 2f, density, dark, press)
     }
 
     // MARK: - Pressing and dragging the bubble (DampedDragAnimation) 按下与拖动气泡
@@ -436,7 +493,7 @@ internal class CYLLiquidGlassTabBarStyle : CYLTabBarStyleRenderer {
                 val dx = event.x - lastX
                 lastX = event.x
                 val width = slotWidth(tabBar).takeIf { it > 0f } ?: return true
-                val rtl = tabBar.layoutDirection == View.LAYOUT_DIRECTION_RTL
+                val rtl = tabBar.cyl_isRightToLeftLayout
                 val last = (tabBar.cyl_slotCount() - 1).toFloat()
                 position.target = (position.target + dx / width * (if (rtl) -1f else 1f)).coerceIn(0f, last)
                 position.snap(position.target)

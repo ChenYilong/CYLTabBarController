@@ -29,94 +29,42 @@
  *      为扁平样式代码做 guard。库中每个文件都会先引入本头文件（`CYLConstants.h`、`CYLUtils.h` 会导入它）。只能在引入之后使用该宏：未定义的宏在 `#if` 中按 0 处理，
  *      会悄悄去掉扁平样式代码。
  */
-#if __has_include(<CYLTabBarController/CYLFlatDesignTabBar.h>)
+// [EN] The quoted form is how SwiftPM finds the header (a flat include folder). [CN] SwiftPM 下只能用引号形式找到该头文件。
+#if __has_include(<CYLTabBarController/CYLFlatDesignTabBar.h>) || __has_include("CYLFlatDesignTabBar.h")
 #define CYL_FLATDESIGN_AVAILABLE 1
 #else
 #define CYL_FLATDESIGN_AVAILABLE 0
 #endif
 
 /*!
- * [EN] 1 when a Lottie library is part of the build, 0 otherwise: lottie-ios 2.x for Objective-C
- *      (`CYLTabBarController/LottieObjectiveC`, `<Lottie/Lottie.h>`) or lottie-ios 4.x for Swift
- *      (`CYLTabBarController/LottieSwift`, `CYLFlatDesignTabBar`, SPM; `<Lottie/Lottie-Swift.h>`). The Core subspec
- *      alone has no Lottie, and Lottie code there does nothing. Use it, like `CYL_FLATDESIGN_AVAILABLE`, only after
- *      importing this header.
- * [CN] 工程中引入了 Lottie 库时为 1，否则为 0：Objective-C 版 lottie-ios 2.x（`CYLTabBarController/LottieObjectiveC`，
- *      `<Lottie/Lottie.h>`），或 Swift 版 lottie-ios 4.x（`CYLTabBarController/LottieSwift`、`CYLFlatDesignTabBar`、SPM；
- *      `<Lottie/Lottie-Swift.h>`）。只引入 Core 子库时没有 Lottie，Lottie 相关代码不起作用。与 `CYL_FLATDESIGN_AVAILABLE`
- *      一样，只能在引入本头文件之后使用。
- */
-#if __has_include(<Lottie/Lottie.h>) || __has_include(<Lottie/Lottie-Swift.h>)
-#define CYL_LOTTIE_AVAILABLE 1
-#else
-#define CYL_LOTTIE_AVAILABLE 0
-#endif
-
-/*!
- * [EN] On the Lottie keys (`CYLTabBarLottieURL`…) and `CYLTabBarItemsAttributesAddingLottieFiles`: nothing with Lottie;
- *      without it, a compile warning. Those keys are released API, so they stay defined (code that uses them keeps
- *      building, and the tab shows its image), but using one in a build without Lottie is most likely a forgotten pod.
- *      The PAG and Rive keys go further: they do not exist without their library (`CYL_PAG_AVAILABLE`,
- *      `CYL_RIVE_AVAILABLE`).
- * [CN] 用于 Lottie 的 key（`CYLTabBarLottieURL`……）与 `CYLTabBarItemsAttributesAddingLottieFiles`：引入 Lottie 时无影响；
- *      未引入时给出编译警告。这些 key 是已发布的 API，因此保持定义（使用它们的代码仍能编译，Tab 显示图片），但在没有 Lottie 的
- *      构建中使用它们，多半是忘了引入 pod。PAG 与 Rive 的 key 更进一步：未引入动画库时不存在（`CYL_PAG_AVAILABLE`、
- *      `CYL_RIVE_AVAILABLE`）。
- */
-#if CYL_LOTTIE_AVAILABLE
-#define CYL_LOTTIE_REQUIRED
-#else
-#define CYL_LOTTIE_REQUIRED __attribute__((deprecated("Lottie is not part of this build, so this is ignored and the tab shows its image. Add pod 'CYLTabBarController/Lottie' (or LottieSwift), or wrap the code in #if canImport(Lottie) / #if CYL_LOTTIE_AVAILABLE.")))
-#endif
-
-/*!
  * [EN] Core and CYLUtils have no compile-time switch per animation library (PAG, Rive, …): whether a tab animates is
  *      decided at runtime by the animators registered with `CYLTabBarItemAnimatorRegistry` (the `CYLTabBarItemAnimation`
- *      subspec), so adding a library changes nothing here. Each library's own header defines its switch
- *      (`CYL_PAG_AVAILABLE`, `CYL_RIVE_AVAILABLE`), and its keys exist only when the library does.
+ *      subspec), so adding a library changes nothing here. The switches per type (`CYL_GIF_AVAILABLE`, `CYL_PAG_AVAILABLE`,
+ *      `CYL_RIVE_AVAILABLE`, `CYL_SVGA_AVAILABLE`, `CYL_LOTTIE_AVAILABLE`) are in the component's core,
+ *      `CYLAnimatedItemMacros.h`, imported at the end of this file; a library's keys exist only when the library does.
  * [CN] Core 与 CYLUtils 中没有各动画库（PAG、Rive……）的编译期开关：Tab 是否有动画在运行时由注册到 `CYLTabBarItemAnimatorRegistry`
- *      的 animator 决定（`CYLTabBarItemAnimation` 子库），因此新增动画库时这里无需修改。各动画库在自己的头文件中定义开关
- *      （`CYL_PAG_AVAILABLE`、`CYL_RIVE_AVAILABLE`），其 key 只在引入该动画库时存在。
+ *      的 animator 决定（`CYLTabBarItemAnimation` 子库），因此新增动画库时这里无需修改。各类型的开关
+ *      （`CYL_GIF_AVAILABLE`、`CYL_PAG_AVAILABLE`、`CYL_RIVE_AVAILABLE`、`CYL_SVGA_AVAILABLE`、`CYL_LOTTIE_AVAILABLE`）位于组件核心的
+ *      `CYLAnimatedItemMacros.h`，在本文件末尾导入；动画库的 key 只在引入该动画库时存在。
  */
 
 #define CYL_DEPRECATED(explain) __attribute__((deprecated(explain)))
 
 
-#define CYL_DEPRECATED_IGNORED_IMPLEMENTATIONS_PUSH \
-_Pragma("clang diagnostic push") \
-_Pragma("clang diagnostic ignored \"-Wdeprecated-implementations\"")
+#define CYL_DEPRECATED_IGNORED_IMPLEMENTATIONS_PUSH _Pragma("clang diagnostic push") _Pragma("clang diagnostic ignored \"-Wdeprecated-implementations\"")
 
-#define CYL_DEPRECATED_IGNORED_IMPLEMENTATIONS_POP \
-_Pragma("clang diagnostic pop")
+#define CYL_DEPRECATED_IGNORED_IMPLEMENTATIONS_POP _Pragma("clang diagnostic pop")
 
-#define CYL_DEPRECATED_DECLARATIONS_PUSH \
-_Pragma("clang diagnostic push") \
-_Pragma("clang diagnostic ignored \"-Wdeprecated-declarations\"")
+#define CYL_DEPRECATED_DECLARATIONS_PUSH _Pragma("clang diagnostic push") _Pragma("clang diagnostic ignored \"-Wdeprecated-declarations\"")
 
-#define CYL_DEPRECATED_DECLARATIONS_POP \
-_Pragma("clang diagnostic pop")
+#define CYL_DEPRECATED_DECLARATIONS_POP _Pragma("clang diagnostic pop")
 
 
-#define CYL_METHOD_SIGNATURES_PUSH \
-_Pragma("clang diagnostic push") \
-_Pragma("clang diagnostic ignored \"-Wmethod-signatures\"")
+#define CYL_METHOD_SIGNATURES_PUSH _Pragma("clang diagnostic push") _Pragma("clang diagnostic ignored \"-Wmethod-signatures\"")
 
-#define CYL_METHOD_SIGNATURES_POP \
-_Pragma("clang diagnostic pop")
+#define CYL_METHOD_SIGNATURES_POP _Pragma("clang diagnostic pop")
 
 
-#define CYL_SUPPRESS_ARC_PERFORM_SELECTOR_LEAKS(Stuff) \
-do { \
-_Pragma("clang diagnostic push") \
-_Pragma("clang diagnostic ignored \"-Warc-performSelector-leaks\"") \
-@try { \
-Stuff; \
-} @catch (NSException *exception) { \
-NSLog(CYLLocalizedString(@"🔴类名与方法名：%@（在第%@行）, 描述：%@"), \
-@(__PRETTY_FUNCTION__), @(__LINE__), exception.reason); \
-} \
-_Pragma("clang diagnostic pop") \
-} while (0);
 
 #define CYL_IS_IOS_11  ([[[UIDevice currentDevice] systemVersion] floatValue] >= 11.f) && (@available(iOS 11.0, *))
 #define CYL_IS_IOS_13  ([[[UIDevice currentDevice] systemVersion] floatValue] >= 13.f) && (@available(iOS 13.0, *))
@@ -130,5 +78,16 @@ _Pragma("clang diagnostic pop") \
 #define CYL_SYSTEM_VERSION_GREATER_THAN_OR_EQUAL_TO(v)  ([[[UIDevice currentDevice] systemVersion] compare:v options:NSNumericSearch] != NSOrderedAscending)
 #define CYL_SYSTEM_VERSION_LESS_THAN(v)                 ([[[UIDevice currentDevice] systemVersion] compare:v options:NSNumericSearch] == NSOrderedAscending)
 #define CYL_SYSTEM_VERSION_LESS_THAN_OR_EQUAL_TO(v)     ([[[UIDevice currentDevice] systemVersion] compare:v options:NSNumericSearch] != NSOrderedDescending)
+
+// [EN] D7 (docs/Animated-Item-Badge.md): CYLUtils is the bottom pod and sees nothing above it, so this header no longer imports CYLAnimatedItem.
+//      `CYL_SUPPRESS_ARC_PERFORM_SELECTOR_LEAKS` has its one definition below; `CYLAnimatedItemMacros.h` imports this file instead of
+//      defining its own. The engine switches (`CYL_ANIMATION_ENGINE_AVAILABLE`, `CYL_LOTTIE_*`) belong to CYLAnimatedItem alone.
+// [CN] D7（docs/Animated-Item-Badge.md）：CYLUtils 是最底层的 pod，看不到上面的任何层，因此本头文件不再导入 CYLAnimatedItem。
+//      `CYL_SUPPRESS_ARC_PERFORM_SELECTOR_LEAKS` 的唯一定义在下面；`CYLAnimatedItemMacros.h` 导入本文件而不再自己定义。引擎开关
+//      （`CYL_ANIMATION_ENGINE_AVAILABLE`、`CYL_LOTTIE_*`）只属于 CYLAnimatedItem。
+
+#ifndef CYL_SUPPRESS_ARC_PERFORM_SELECTOR_LEAKS
+#define CYL_SUPPRESS_ARC_PERFORM_SELECTOR_LEAKS(Stuff) do { _Pragma("clang diagnostic push") _Pragma("clang diagnostic ignored \"-Warc-performSelector-leaks\"") @try { Stuff; } @catch (NSException *exception) { NSLog(CYLLocalizedString(@"🔴类名与方法名：%@（在第%@行）, 描述：%@"), @(__PRETTY_FUNCTION__), @(__LINE__), exception.reason); } _Pragma("clang diagnostic pop") } while (0);
+#endif
 
 #endif /* CYLUtilsMacros_h */

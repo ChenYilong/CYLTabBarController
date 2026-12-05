@@ -10,6 +10,7 @@ import android.util.Log
 import android.view.View
 import androidx.fragment.app.FragmentActivity
 import com.cyl.tabbar.CYLEnums
+import com.cyl.tabbar.CYLOffset
 import com.cyl.tabbar.CYLTabBarHostView
 import io.flutter.embedding.engine.plugins.FlutterPlugin
 import io.flutter.plugin.common.MethodCall
@@ -54,7 +55,20 @@ internal class CYLFlutterTabBarView(
       channel.invokeMethod("onLoginRequest", mapOf("index" to index, "identifier" to identifier, "title" to title))
     }
     hostView.loginStateDidChange = { loggedIn -> channel.invokeMethod("onLoginStateChange", loggedIn) }
+    hostView.didApplyManifest = { source -> channel.invokeMethod("onManifestApply", source) }
+    hostView.didPostLifecycleEvent = { name, userInfo ->
+      android.os.Handler(android.os.Looper.getMainLooper()).post {
+        channel.invokeMethod("onLifecycleEvent", mapOf("name" to name, "userInfo" to userInfo))
+      }
+    }
+    hostView.didFailManifest = { message -> channel.invokeMethod("onManifestFail", message) }
     applyLoggedIn(arguments["loggedIn"])
+    // [EN] Before the configuration, so it is built once, in this language. [CN] 在配置之前，使 TabBar 以该语言只创建一次。
+    hostView.language = (arguments["language"] as? String)?.takeIf { it.isNotEmpty() }
+    hostView.tabBarHidden = arguments["tabBarHidden"] == true
+    hostView.animationSpeed = (arguments["playbackSpeed"] as? Number)?.toFloat() ?: 0f
+    hostView.animationLoops = arguments["playbackLoops"] == true
+    hostView.titlePositionAdjustment = titleOffset(arguments["titlePositionAdjustment"])
     hostView.plusButtonBadgeValue = arguments["plusButtonBadgeValue"] as? String
     hostView.badgeAnimationType = badgeAnimation(arguments["badgeAnimation"])
     hostView.selectedIndex = (arguments["selectedIndex"] as? Number)?.toInt() ?: -1
@@ -62,7 +76,11 @@ internal class CYLFlutterTabBarView(
     hostView.badgeAttributes = badgeStyles(arguments["badgeStyles"])
     hostView.plusButtonBadgeAttributes = badgeStyle(arguments["plusButtonBadge"])
     hostView.tabCoverImages = (arguments["tabCoverImages"] as? List<*>).orEmpty()
+    hostView.tabCoverDarkImages = (arguments["tabCoverDarkImages"] as? List<*>).orEmpty()
     hostView.setConfigurationJSON(arguments["configuration"] as? String)
+    // [EN] The manifest to download, after the configuration: the manifest's keys are under the app's own ones.
+    // [CN] 要下载的清单，在配置之后：清单的键位于 App 自己的键之下。
+    (arguments["manifestURL"] as? String)?.takeIf { it.isNotEmpty() }?.let { hostView.manifestURL = it }
   }
 
   override fun getView(): View = hostView
@@ -82,7 +100,17 @@ internal class CYLFlutterTabBarView(
       "setBadgeStyles" -> hostView.badgeAttributes = badgeStyles(call.arguments)
       "setPlusButtonBadge" -> hostView.plusButtonBadgeAttributes = badgeStyle(call.arguments)
       "setTabCoverImages" -> hostView.tabCoverImages = (call.arguments as? List<*>).orEmpty()
+      "setTabCoverDarkImages" -> hostView.tabCoverDarkImages = (call.arguments as? List<*>).orEmpty()
       "setLoggedIn" -> applyLoggedIn(call.arguments)
+      "setTabBarHidden" -> hostView.tabBarHidden = call.arguments == true
+      "setPlaybackSpeed" -> hostView.animationSpeed = (call.arguments as? Number)?.toFloat() ?: 0f
+      "setPlaybackLoops" -> hostView.animationLoops = call.arguments == true
+      "playAllAnimations" -> hostView.playAllAnimations()
+      "setAnimationsPaused" -> hostView.animationsPaused = call.arguments as? Boolean ?: false
+      "setTitlePositionAdjustment" -> hostView.titlePositionAdjustment = titleOffset(call.arguments)
+      "simulateMemoryWarning" -> return result.success(hostView.simulateMemoryWarning())
+      "setLanguage" -> hostView.language = (call.arguments as? String)?.takeIf { it.isNotEmpty() }
+      "setManifestURL" -> (call.arguments as? String)?.takeIf { it.isNotEmpty() }?.let { hostView.manifestURL = it }
       else -> return result.notImplemented()
     }
     result.success(null)
@@ -106,6 +134,13 @@ internal class CYLFlutterTabBarView(
       return BitmapDrawable(hostView.resources, bitmap)
     }
     return null
+  }
+
+  /** [EN] [horizontal, vertical], or null for the configuration's offset. [CN] [水平, 垂直]；null 时使用配置中的偏移。 */
+  private fun titleOffset(value: Any?): CYLOffset? = (value as? List<*>)?.takeIf { it.size >= 2 }?.let { offset ->
+    val horizontal = (offset[0] as? Number)?.toFloat() ?: return@let null
+    val vertical = (offset[1] as? Number)?.toFloat() ?: return@let null
+    CYLOffset(horizontal, vertical)
   }
 
   /** [EN] A bool sets the app's login state; null leaves it to the state the library cached. [CN] 布尔值设置 App 的登录状态；null 时使用库缓存的状态。 */

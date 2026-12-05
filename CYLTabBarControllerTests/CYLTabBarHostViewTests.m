@@ -17,6 +17,36 @@ static UIImage *CYLHostTestsImage(void) {
     }];
 }
 
+/// [EN] A one-color 24 pt image. [CN] 单色 24 pt 图片。
+static UIImage *CYLHostTestsColorImage(UIColor *color) {
+    UIGraphicsImageRenderer *renderer = [[UIGraphicsImageRenderer alloc] initWithSize:CGSizeMake(24, 24)];
+    return [renderer imageWithActions:^(UIGraphicsImageRendererContext *context) {
+        [color setFill];
+        [context fillRect:CGRectMake(0, 0, 24, 24)];
+    }];
+}
+
+/// [EN] The color of the middle pixel the layer of `view` draws, as "r g b" in tenths: what is shown, not what the view's image could resolve to. [CN] `view` 的图层实际绘制的中心像素颜色，以十分位的 "r g b" 表示：即实际显示的内容，而非其图片可解析出的内容。
+static NSString *CYLHostTestsDrawnColor(UIView *view) {
+    if (!view || CGRectIsEmpty(view.bounds)) {
+        return @"nothing";
+    }
+    unsigned char pixel[4] = { 0 };
+    CGColorSpaceRef space = CGColorSpaceCreateDeviceRGB();
+    CGContextRef context = CGBitmapContextCreate(pixel, 1, 1, 8, 4, space, (CGBitmapInfo)kCGImageAlphaPremultipliedLast);
+    CGColorSpaceRelease(space);
+    CGContextTranslateCTM(context, -CGRectGetMidX(view.bounds), -CGRectGetMidY(view.bounds));
+    [view.layer renderInContext:context];
+    CGContextRelease(context);
+    return [NSString stringWithFormat:@"%d %d %d", pixel[0] / 26, pixel[1] / 26, pixel[2] / 26];
+}
+
+/// [EN] What a view showing `color` draws. [CN] 显示 `color` 的视图所绘制的结果。
+static NSString *CYLHostTestsDrawnColorOf(UIColor *color) {
+    UIImageView *view = [[UIImageView alloc] initWithImage:CYLHostTestsColorImage(color)];
+    return CYLHostTestsDrawnColor(view);
+}
+
 @interface CYLTabBarHostView (CYLTabBarHostViewTests)
 + (id)imageForValue:(id)value resolver:(UIImage * (^)(id))resolver;
 @end
@@ -143,7 +173,7 @@ static void CYLHostTestsTap(CYLPlusButton *plusButton) {
         [UIColor.blueColor setFill];
         [context fillRect:CGRectMake(0, 0, 80, 40)];
     }];
-    [CYLTabBarController tabBarControllerWithConfiguration:@{
+    (void)[CYLTabBarController tabBarControllerWithConfiguration:@{
         CYLTabBarControllerContext : @"host-tests-image-size",
         CYLTabBarControllerTabBarItemsAttributes : @[ @{ CYLTabBarItemTitle : @"A", CYLTabBarItemIdentifier : @"a" },
                                                       @{ CYLTabBarItemTitle : @"B", CYLTabBarItemIdentifier : @"b" } ],
@@ -219,7 +249,13 @@ static void CYLHostTestsTap(CYLPlusButton *plusButton) {
         [view layoutIfNeeded];
         return view.tabBarController != nil;
     }];
-    [self waitForExpectations:@[ [self expectationForPredicate:built evaluatedWithObject:hostView handler:nil] ] timeout:5];
+    // [EN] 30 seconds, not 5: on the macOS 26 runner of GitHub CI the first layout of a host view took 8.6 seconds in a run of 467 tests
+    //      (iOS run 46860477101, testALanguageTranslatesTheLibraryAndLaysARightToLeftOneOutRightToLeft, 2026-12-02); the wait ends as soon as the
+    //      tab bar controller exists, so a longer limit costs nothing when the machine is fast.
+    // [CN] 30 秒而不是 5 秒：在 GitHub CI 的 macOS 26 runner 上，467 个测试的运行中，host view 的首次布局用了 8.6 秒（iOS run 46860477101，
+    //      testALanguageTranslatesTheLibraryAndLaysARightToLeftOneOutRightToLeft，2026-12-02）；tab bar controller 一创建就结束等待，
+    //      因此机器快时更长的上限没有任何代价。
+    [self waitForExpectations:@[ [self expectationForPredicate:built evaluatedWithObject:hostView handler:nil] ] timeout:30];
 }
 
 /// [EN] The key `cyl_loggedIn` is cached under. [CN] `cyl_loggedIn` 的缓存键。
@@ -292,6 +328,91 @@ static NSString *const CYLHostTestsLoggedInKey = @"CYLTabBarControllerLoggedIn";
     [NSUserDefaults.standardUserDefaults setBool:saved forKey:CYLHostTestsLoggedInKey];
 }
 
+- (void)testALanguageTranslatesTheLibraryAndLaysARightToLeftOneOutRightToLeft {
+    CYLTabBarHostView *hostView = [self hostViewInWindow];
+    hostView.language = @"ar";
+    hostView.configuration = [self loginConfiguration];
+    [self waitForTabBarControllerOf:hostView];
+    XCTAssertEqualObjects(CYLLocalizationLanguage(), @"ar");
+    XCTAssertEqualObjects(CYLLocalizedString(@"加号按钮"), @"زر الإضافة");
+    XCTAssertEqual(hostView.tabBarController.tabBar.semanticContentAttribute, UISemanticContentAttributeForceRightToLeft);
+    // [EN] Another language builds the tab bar again, left to right. [CN] 切换语言会重新创建 TabBar，从左到右。
+    CYLTabBarController *arabic = hostView.tabBarController;
+    hostView.language = @"es";
+    NSPredicate *rebuilt = [NSPredicate predicateWithBlock:^BOOL(CYLTabBarHostView *view, NSDictionary *bindings) {
+        [view layoutIfNeeded];
+        return view.tabBarController && view.tabBarController != arabic;
+    }];
+    [self waitForExpectations:@[ [self expectationForPredicate:rebuilt evaluatedWithObject:hostView handler:nil] ] timeout:30];
+    XCTAssertEqualObjects(CYLLocalizedString(@"加号按钮"), @"Botón más");
+    XCTAssertEqual(hostView.tabBarController.tabBar.semanticContentAttribute, UISemanticContentAttributeUnspecified);
+    hostView.language = nil;
+    XCTAssertNotEqualObjects(CYLLocalizationLanguage(), @"es");
+}
+
+- (void)testAHiddenTabBarTakesNoTouches {
+    CYLTabBarHostView *hostView = [self hostViewInWindow];
+    hostView.configuration = [self loginConfiguration];
+    [self waitForTabBarControllerOf:hostView];
+    [hostView layoutIfNeeded];
+    XCTAssertGreaterThan(hostView.touchableRects.count, 0u);
+    hostView.tabBarHidden = YES;
+    XCTAssertTrue(hostView.tabBarController.isTabBarHidden);
+    XCTAssertEqual(hostView.touchableRects.count, 0u);
+    hostView.tabBarHidden = NO;
+    XCTAssertFalse(hostView.tabBarController.isTabBarHidden);
+    XCTAssertGreaterThan(hostView.touchableRects.count, 0u);
+}
+
+- (void)testAMemoryWarningUnloadsTheUnselectedTabsButTheOnesKeptLoaded {
+    CYLTabBarHostView *hostView = [self hostViewInWindow];
+    hostView.language = @"en";
+    hostView.configuration = @{ CYLTabBarControllerTabBarItemsAttributes : @[ @{ CYLTabBarItemTitle : @"A", CYLTabBarItemIdentifier : @"a" },
+                                                                               @{ CYLTabBarItemTitle : @"B", CYLTabBarItemIdentifier : @"b" },
+                                                                               @{ CYLTabBarItemTitle : @"C", CYLTabBarItemIdentifier : @"c" },
+                                                                               @{ CYLTabBarItemTitle : @"D", CYLTabBarItemIdentifier : @"d" } ],
+                                CYLTabBarControllerUnloadsUnselectedViewsOnMemoryWarning : @"true",
+                                CYLTabBarControllerKeepsLoadedTabBarItemIdentifiers : @"a, b" };
+    [self waitForTabBarControllerOf:hostView];
+    CYLTabBarController *tabBarController = hostView.tabBarController;
+    XCTAssertTrue(tabBarController.unloadsUnselectedViewsOnMemoryWarning);
+    XCTAssertEqualObjects(tabBarController.cyl_keepsLoadedTabBarItemIdentifiers, (@[ @"a", @"b" ]));
+    // [EN] Load every tab but D, then select C. [CN] 加载除 D 以外的所有 Tab，然后选中 C。
+    for (NSInteger index = 0; index < 3; index++) {
+        hostView.selectedIndex = index;
+        [tabBarController.selectedViewController loadViewIfNeeded];
+    }
+    hostView.selectedIndex = 2;
+    NSString *report = [hostView simulateMemoryWarning];
+    // [EN] The host loads every (transparent) page when it builds the tab bar, as on Android: D, never selected, is unloaded.
+    // [CN] 宿主在创建 TabBar 时加载所有（透明的）页面，与 Android 相同：从未选中的 D 被卸载。
+    XCTAssertEqualObjects([report stringByReplacingOccurrencesOfString:@"\n" withString:@" | "],
+                          @"A: kept: shouldUnload returned NO | B: kept: shouldUnload returned NO | C: kept: selected | D: unloaded");
+    hostView.selectedIndex = 0;
+    [hostView simulateMemoryWarning];
+    XCTAssertFalse(tabBarController.viewControllers[2].isViewLoaded);
+    hostView.language = nil;
+}
+
+- (void)testTheTitleOffsetChangesAtRuntimeAndWinsOverTheConfiguration {
+    CYLTabBarHostView *hostView = [self hostViewInWindow];
+    NSMutableDictionary *configuration = [[self loginConfiguration] mutableCopy];
+    configuration[CYLTabBarControllerTitlePositionAdjustment] = @"{0, -3.5}";
+    hostView.configuration = configuration;
+    [self waitForTabBarControllerOf:hostView];
+    CYLTabBarController *tabBarController = hostView.tabBarController;
+    XCTAssertEqual(tabBarController.titlePositionAdjustment.vertical, -3.5);
+    hostView.titlePositionAdjustment = [NSValue valueWithUIOffset:UIOffsetMake(0, 4)];
+    // [EN] The same tab bar, its titles moved. [CN] 同一个 TabBar，标题已移动。
+    XCTAssertEqual(hostView.tabBarController, tabBarController);
+    XCTAssertEqual(tabBarController.titlePositionAdjustment.vertical, 4);
+    // [EN] A tab bar built again keeps the offset set at runtime. [CN] 重新创建的 TabBar 保留运行时设置的偏移。
+    hostView.configuration = nil;
+    hostView.configuration = configuration;
+    [self waitForTabBarControllerOf:hostView];
+    XCTAssertEqual(hostView.tabBarController.titlePositionAdjustment.vertical, 4);
+}
+
 - (void)testInvalidJSONChangesNothing {
     CYLTabBarHostView *hostView = [[CYLTabBarHostView alloc] init];
     XCTAssertFalse([hostView setConfigurationJSON:@"[1, 2]"]);
@@ -311,6 +432,127 @@ static NSString *const CYLHostTestsLoggedInKey = @"CYLTabBarControllerLoggedIn";
     XCTAssertTrue([tabBarController.context hasPrefix:@"CYLTabBarHostView-"]);
     XCTAssertEqualObjects(tabBarController.viewControllers.firstObject.view.backgroundColor, UIColor.clearColor);
     XCTAssertEqual(tabBarController.parentViewController, self.window.rootViewController);
+}
+
+/// [EN] A light cover and its dark half follow the style the tab is shown in, also when it changes afterwards; without a dark half the light image shows; a dark half alone covers nothing. FlatDesign, whose views take the bar's style in this host-less target.
+/// [CN] 浅色封面及其深色版本跟随 Tab 的显示风格，之后改变时同样跟随；没有深色版本时显示浅色图片；只有深色版本时不覆盖。使用扁平样式：在本无宿主测试目标中其视图采用 TabBar 的风格。
+- (void)testADarkCoverShowsWhereTheTabIsShownDark {
+    UIImage *red = CYLHostTestsColorImage(UIColor.redColor);
+    UIImage *blue = CYLHostTestsColorImage(UIColor.blueColor);
+    UIImage *green = CYLHostTestsColorImage(UIColor.greenColor);
+    CYLTabBarHostView *hostView = [self hostViewInWindow];
+    self.window.overrideUserInterfaceStyle = UIUserInterfaceStyleLight;
+    hostView.tabCoverImages = @[ red, red, [NSNull null] ];
+    hostView.tabCoverDarkImages = @[ blue, [NSNull null], blue ];
+    hostView.configuration = @{
+        CYLTabBarControllerStyleType : @"flatDesign",
+        // [EN] With icons: the covers are applied once a tab button's icon is wider than 10 pt. [CN] 带图标：Tab 按钮的图标宽于 10 pt 后才应用封面。
+        CYLTabBarControllerTabBarItemsAttributes : @[ @{ CYLTabBarItemTitle : @"A", CYLTabBarItemIdentifier : @"a", CYLTabBarItemImage : CYLHostTestsImage() },
+                                                      @{ CYLTabBarItemTitle : @"B", CYLTabBarItemIdentifier : @"b", CYLTabBarItemImage : CYLHostTestsImage() },
+                                                      @{ CYLTabBarItemTitle : @"C", CYLTabBarItemIdentifier : @"c", CYLTabBarItemImage : CYLHostTestsImage() } ],
+    };
+    [self waitForTabBarControllerOf:hostView];
+    CYLTabBarController *tabBarController = hostView.tabBarController;
+    XCTAssertNotNil(tabBarController);
+    if (!tabBarController) {
+        return;
+    }
+    NSArray<UIViewController *> *pages = tabBarController.viewControllers;
+    [self waitForCoverCount:1 ofButton:pages[1].cyl_tabButton in:tabBarController];
+    [self waitForCoverCount:1 ofButton:pages[0].cyl_tabButton in:tabBarController];
+
+    // [EN] Covers are added one at a time, some after a delay: wait before asserting one is absent. [CN] 封面逐个添加，部分带延迟：断言某个封面不存在前先等待。
+    [NSRunLoop.currentRunLoop runUntilDate:[NSDate dateWithTimeIntervalSinceNow:0.5]];
+    [self assertCovers:pages[0].cyl_tabButton show:UIColor.redColor message:@"light style, paired"];
+    [self assertCovers:pages[1].cyl_tabButton show:UIColor.redColor message:@"light style, no dark half"];
+    XCTAssertEqual([self coversOfButton:pages[2].cyl_tabButton].count, 0u, @"a dark half alone covers nothing");
+
+    tabBarController.tabBar.overrideUserInterfaceStyle = UIUserInterfaceStyleDark;
+    [self coverStyleTurnsDarkInside:tabBarController];
+    [self assertCovers:pages[0].cyl_tabButton show:UIColor.blueColor message:@"turned dark afterwards, paired"];
+    [self assertCovers:pages[1].cyl_tabButton show:UIColor.redColor message:@"turned dark, no dark half"];
+
+    hostView.tabCoverDarkImages = @[ green ];
+    [self waitForCoverOfButton:pages[0].cyl_tabButton showing:UIColor.greenColor];
+    [self waitForCoverCount:1 ofButton:pages[1].cyl_tabButton in:tabBarController];
+    [self assertCovers:pages[0].cyl_tabButton show:UIColor.greenColor message:@"only the dark list changed"];
+    [self assertCovers:pages[1].cyl_tabButton show:UIColor.redColor message:@"a shorter dark list"];
+}
+
+/// [EN] The FlatDesign bar takes the tab bar's override, as a theme sets both. [CN] 扁平样式 TabBar 取 TabBar 的覆盖值，与主题同时设置两者一致。
+- (void)coverStyleTurnsDarkInside:(CYLTabBarController *)tabBarController {
+    NSMutableArray<UIView *> *queue = [NSMutableArray arrayWithObject:tabBarController.view];
+    while (queue.count > 0) {
+        UIView *view = queue.firstObject;
+        [queue removeObjectAtIndex:0];
+        if ([NSStringFromClass(view.class) hasSuffix:@"CYLFlatDesignTabBar"]) {
+            view.overrideUserInterfaceStyle = UIUserInterfaceStyleDark;
+        }
+        [queue addObjectsFromArray:view.subviews];
+    }
+    [tabBarController.view layoutIfNeeded];
+    [NSRunLoop.currentRunLoop runUntilDate:[NSDate dateWithTimeIntervalSinceNow:0.3]];
+}
+
+/// [EN] The cover buttons on a tab button: plain buttons with a normal image that take no touches. [CN] Tab 按钮上的封面按钮：带普通状态图片、不接收触摸的按钮。
+- (NSArray<UIButton *> *)coversOfButton:(UIControl *)tabButton {
+    NSMutableArray<UIButton *> *covers = [NSMutableArray array];
+    NSMutableArray<UIView *> *queue = [NSMutableArray arrayWithArray:tabButton.subviews];
+    while (queue.count > 0) {
+        UIView *view = queue.firstObject;
+        [queue removeObjectAtIndex:0];
+        if ([view isKindOfClass:UIButton.class] && !view.userInteractionEnabled && view.accessibilityElementsHidden && [(UIButton *)view imageForState:UIControlStateNormal]) {
+            [covers addObject:(UIButton *)view];
+        }
+        [queue addObjectsFromArray:view.subviews];
+    }
+    return covers;
+}
+
+- (void)waitForCoverCount:(NSUInteger)count ofButton:(UIControl *)tabButton in:(CYLTabBarController *)tabBarController {
+    NSDate *deadline = [NSDate dateWithTimeIntervalSinceNow:5];
+    while ([self coversOfButton:tabButton].count < count && deadline.timeIntervalSinceNow > 0) {
+        [tabBarController.view layoutIfNeeded];
+        [NSRunLoop.currentRunLoop runUntilDate:[NSDate dateWithTimeIntervalSinceNow:0.05]];
+    }
+    XCTAssertGreaterThanOrEqual([self coversOfButton:tabButton].count, count, @"the tab is covered");
+}
+
+- (void)waitForCoverOfButton:(UIControl *)tabButton showing:(UIColor *)color {
+    NSDate *deadline = [NSDate dateWithTimeIntervalSinceNow:5];
+    while (![CYLHostTestsDrawnColor([self coversOfButton:tabButton].firstObject.imageView) isEqual:CYLHostTestsDrawnColorOf(color)]
+           && deadline.timeIntervalSinceNow > 0) {
+        [NSRunLoop.currentRunLoop runUntilDate:[NSDate dateWithTimeIntervalSinceNow:0.05]];
+    }
+}
+
+/// [EN] Every cover's image view draws `color`. [CN] 每个封面的图片视图实际绘制 `color`。
+- (void)assertCovers:(UIControl *)tabButton show:(UIColor *)color message:(NSString *)message {
+    NSArray<UIButton *> *covers = [self coversOfButton:tabButton];
+    XCTAssertGreaterThan(covers.count, 0u, @"%@: covered", message);
+    for (UIButton *cover in covers) {
+        XCTAssertEqualObjects(CYLHostTestsDrawnColor(cover.imageView), CYLHostTestsDrawnColorOf(color), @"%@ (trait %ld)", message, (long)cover.traitCollection.userInterfaceStyle);
+    }
+}
+
+/// [EN] The default style (Liquid Glass on iOS 26 and later), built while the window is dark: the paired cover draws its dark half. A later change is not checked here. [CN] 默认样式（iOS 26 及以上为液态玻璃），在窗口为深色时构建：配对的封面绘制深色版本。此处不检查之后的切换。
+- (void)testADarkCoverShowsInTheDefaultStyleBuiltWhileDark {
+    CYLTabBarHostView *hostView = [self hostViewInWindow];
+    self.window.overrideUserInterfaceStyle = UIUserInterfaceStyleDark;
+    hostView.tabCoverImages = @[ CYLHostTestsColorImage(UIColor.redColor) ];
+    hostView.tabCoverDarkImages = @[ CYLHostTestsColorImage(UIColor.blueColor) ];
+    hostView.configuration = @{ CYLTabBarControllerTabBarItemsAttributes : @[ @{ CYLTabBarItemTitle : @"A", CYLTabBarItemIdentifier : @"a", CYLTabBarItemImage : CYLHostTestsImage() },
+                                                                               @{ CYLTabBarItemTitle : @"B", CYLTabBarItemIdentifier : @"b", CYLTabBarItemImage : CYLHostTestsImage() } ] };
+    [self waitForTabBarControllerOf:hostView];
+    CYLTabBarController *tabBarController = hostView.tabBarController;
+    XCTAssertNotNil(tabBarController);
+    if (!tabBarController) {
+        return;
+    }
+    UIControl *first = tabBarController.viewControllers.firstObject.cyl_tabButton;
+    [self waitForCoverCount:1 ofButton:first in:tabBarController];
+    [self waitForCoverOfButton:first showing:UIColor.blueColor];
+    [self assertCovers:first show:UIColor.blueColor message:@"built while dark"];
 }
 
 - (void)testSelectedIndexAndTabCallbackCountTheConfigurationTabs {
@@ -502,6 +744,10 @@ static NSString *const CYLHostTestsLoggedInKey = @"CYLTabBarControllerLoggedIn";
     [hostView layoutIfNeeded];
     XCTAssertEqual(hostView.touchableRects.count, 2u);
     XCTAssertGreaterThan(changes, 0);
+    // [EN] Without both rects the lines below would crash the test process. [CN] 缺少任一矩形时，下面的代码会使测试进程崩溃。
+    if (hostView.touchableRects.count != 2) {
+        return;
+    }
     CGRect bar = hostView.touchableRects[0].CGRectValue;
     CGRect plus = hostView.touchableRects[1].CGRectValue;
     XCTAssertTrue(CGRectEqualToRect(bar, [hostView.tabBarController.tabBar convertRect:hostView.tabBarController.tabBar.bounds toView:hostView]));
@@ -544,13 +790,13 @@ static NSString *const CYLHostTestsLoggedInKey = @"CYLTabBarControllerLoggedIn";
         };
     };
     CYLThemeManager *manager = [CYLThemeManagerCenter themeManagerWithName:managerName];
-    [CYLTabBarController tabBarControllerWithConfiguration:configuration(@"Default")];
+    (void)[CYLTabBarController tabBarControllerWithConfiguration:configuration(@"Default")];
     XCTAssertEqualObjects(manager.currentThemeIdentifier, @"Default");
-    [CYLTabBarController tabBarControllerWithConfiguration:configuration(@"Christmas")];
+    (void)[CYLTabBarController tabBarControllerWithConfiguration:configuration(@"Christmas")];
     XCTAssertEqualObjects(manager.currentThemeIdentifier, @"Christmas", @"a skin only an earlier configuration had is not kept");
     [manager addThemeIdentifier:@"App" theme:[[NSObject alloc] init]];
     manager.currentThemeIdentifier = @"App";
-    [CYLTabBarController tabBarControllerWithConfiguration:configuration(@"Ocean")];
+    (void)[CYLTabBarController tabBarControllerWithConfiguration:configuration(@"Ocean")];
     XCTAssertEqualObjects(manager.currentThemeIdentifier, @"App", @"a skin the app chose stays");
 }
 
@@ -590,6 +836,39 @@ static NSString *const CYLHostTestsLoggedInKey = @"CYLTabBarControllerLoggedIn";
         ancestor = ancestor.superview;
     }
     XCTAssertNotNil(ancestor, @"the badge sits on a visible flat button, not on the hidden system tab button");
+}
+
+/// [EN] A tap as UIKit runs it (the delegate's should-select, then the selection, then didSelectViewController): the callback
+///      reports the tapped tab, not the one selected before (CYLSearchViewController's React Native report, 2026-11-19).
+/// [CN] 按 UIKit 的顺序模拟点击（代理的 should-select、修改选中、didSelectViewController）：回调上报被点击的 Tab，而不是之前选中的 Tab
+///      （CYLSearchViewController 的 React Native 报告，2026-11-19）。
+- (void)testATapAsUIKitRunsItReportsTheTappedTab {
+    CYLTabBarHostView *hostView = [self hostViewInWindow];
+    NSMutableArray<NSNumber *> *reported = [NSMutableArray array];
+    hostView.didSelectTab = ^(NSInteger index, NSString *identifier) {
+        [reported addObject:@(index)];
+    };
+    hostView.configuration = @{ CYLTabBarControllerTabBarItemsAttributes : @[ @{ CYLTabBarItemTitle : @"A", CYLTabBarItemIdentifier : @"a" },
+                                                                               @{ CYLTabBarItemTitle : @"B", CYLTabBarItemIdentifier : @"b" } ] };
+    [self waitForTabBarControllerOf:hostView];
+    CYLTabBarController *tabBarController = hostView.tabBarController;
+    XCTAssertEqual(tabBarController.selectedIndex, 0u);
+    [tabBarController.tabBar layoutIfNeeded];
+    UIViewController *second = tabBarController.viewControllers[1];
+    id<UITabBarControllerDelegate> delegate = tabBarController.delegate;
+    XCTAssertNotNil(delegate);
+    [reported removeAllObjects];
+    if ([delegate tabBarController:tabBarController shouldSelectViewController:second]) {
+        tabBarController.selectedViewController = second;
+        if ([delegate respondsToSelector:@selector(tabBarController:didSelectViewController:)]) {
+            [delegate tabBarController:tabBarController didSelectViewController:second];
+        }
+    }
+    [[NSRunLoop mainRunLoop] runUntilDate:[NSDate dateWithTimeIntervalSinceNow:0.2]];
+    XCTAssertEqual(tabBarController.selectedIndex, 1u);
+    XCTAssertTrue(reported.count > 0, @"the tap is reported");
+    XCTAssertEqualObjects(reported.lastObject, @1, @"reported %@: the tapped tab, not the old one", reported);
+    XCTAssertFalse([reported containsObject:@0], @"never the tab selected before: %@", reported);
 }
 
 @end

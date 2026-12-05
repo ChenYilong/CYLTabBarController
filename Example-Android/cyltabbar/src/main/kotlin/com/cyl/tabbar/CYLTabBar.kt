@@ -8,7 +8,6 @@ import android.graphics.Canvas
 import android.graphics.Rect
 import android.graphics.Color
 import android.graphics.Paint
-import android.graphics.PorterDuff
 import android.graphics.Typeface
 import android.view.GestureDetector
 import android.view.Gravity
@@ -28,21 +27,32 @@ import kotlin.math.abs
  *      TabBar 的手势（点击、双击、长按、滑动）。
  */
 @android.annotation.SuppressLint("ViewConstructor") // [EN] Made by the tab bar for an item, never inflated. [CN] 由 TabBar 为 item 创建，不从 XML 加载。
-class CYLTabBarItemButton(context: Context, val item: CYLTabBarItem, val index: Int) : FrameLayout(context) {
+class CYLTabBarItemButton(context: Context, val item: CYLTabBarItem, val index: Int) : com.cyl.animateditem.CYLAnimatedItemView(context), CYLBadgeHosting {
+    /** [EN] The button itself hosts its badge. [CN] 按钮自身承载其角标。 */
+    override val cylBadgeAnchorView: ViewGroup get() = this
+    override val cylBadgeIconView: View get() = iconView
 
-    val iconView = ImageView(context).apply { scaleType = ImageView.ScaleType.CENTER_INSIDE }
-    /** [EN] The view of `setTabBarItemIconViewProvider`, laid out in place of the icon. [CN] `setTabBarItemIconViewProvider` 提供的视图，代替图标布局。 */
+
+    /**
+     * [EN] The view of `setTabBarItemIconViewProvider`, laid out in place of the icon. [CN] `setTabBarItemIconViewProvider` 提供的视图，代替图标布局。
+     */
     internal var cyl_customIconView: View? = null
     internal var cyl_iconViewProvider: CYLTabBarItemIconViewProvider? = null
 
-    /** [EN] Asks the icon view provider for the view of the current selection. [CN] 向图标视图 provider 请求当前选中状态的视图。 */
+    /**
+     * [EN] Asks the icon view provider for the view of the current selection. [CN] 向图标视图 provider 请求当前选中状态的视图。
+     */
     internal fun cyl_applyIconViewProvider() {
         cyl_customIconView?.let { removeView(it) }
         cyl_customIconView = cyl_iconViewProvider?.invoke(isSelected)?.also { custom -> (custom.parent as? ViewGroup)?.removeView(custom); addView(custom) }
-        iconView.visibility = if (cyl_customIconView == null && !cyl_isTabBarItemAnimationReady()) View.VISIBLE else View.INVISIBLE
+        val animationShows = cyl_isTabBarItemAnimationReady() && !CYLTabBarItemAnimationFailure.isLoading(cyl_tabBarItemAnimationView)
+        iconView.visibility = if (cyl_customIconView == null && !animationShows) View.VISIBLE else View.INVISIBLE
         requestLayout()
     }
-    val titleLabel = TextView(context).apply { gravity = Gravity.CENTER; maxLines = 1; textSize = 10f }
+    /**
+     * [EN] The title, the animated item component's `titleView`. [CN] 标题，即动效组件的 `titleView`。
+     */
+    val titleLabel: TextView get() = titleView
 
     /**
      * [EN] `-[UIControl cyl_coverVisiableTabImageViewOrTabButton:YES ...]`: a view covering the whole tab button (icon,
@@ -63,7 +73,7 @@ class CYLTabBarItemButton(context: Context, val item: CYLTabBarItem, val index: 
             cyl_customIconView?.alpha = if (covered) 0f else 1f
             cyl_tabBarItemAnimationView?.alpha = if (covered) 0f else 1f
             titleLabel.alpha = if (covered) 0f else 1f
-            if (covered) cyl_clearBadge() else cyl_resumeBadge()
+            if (covered) cylClearBadge() else cylResumeBadge()
             requestLayout()
         }
     /**
@@ -72,6 +82,7 @@ class CYLTabBarItemButton(context: Context, val item: CYLTabBarItem, val index: 
      * [CN] iOS 放置角标的视图：Tab 的图片视图。液态玻璃（UIKit 的悬浮 TabBar）中为 22 pt 的正方形；其他样式中为图片尺寸（不超过图标区域）。居中于图标。
      */
     internal fun cyl_badgeAnchorRect(): android.graphics.Rect {
+        cyl_titleOnlyBadgeRect()?.let { return it }
         val density = resources.displayMetrics.density
         val liquidGlass = (parent as? CYLTabBar)?.styleRenderer is CYLLiquidGlassTabBarStyle
         val drawable = iconView.drawable
@@ -90,6 +101,17 @@ class CYLTabBarItemButton(context: Context, val item: CYLTabBarItem, val index: 
         return android.graphics.Rect(centerX - anchorWidth / 2, centerY - anchorHeight / 2, centerX + anchorWidth / 2, centerY + anchorHeight / 2)
     }
 
+    /** [EN] The title's visible text, for a tab with no icon of any kind; else null. [CN] 没有任何图标的 Tab 返回标题可见文字区域，否则为 null。 */
+    private fun cyl_titleOnlyBadgeRect(): android.graphics.Rect? {
+        if (iconView.drawable != null || cyl_tabBarItemAnimationView != null || cyl_customIconView != null) return null
+        val text = titleLabel.layout ?: return null
+        if (titleLabel.text.isNullOrEmpty() || titleLabel.visibility != View.VISIBLE || text.lineCount == 0) return null
+        val origin = titleLabel.left + titleLabel.totalPaddingLeft - titleLabel.scrollX
+        val left = maxOf(titleLabel.left, origin + kotlin.math.floor(text.getLineLeft(0)).toInt())
+        val right = minOf(titleLabel.right, origin + kotlin.math.ceil(text.getLineRight(0)).toInt())
+        return android.graphics.Rect(left, titleLabel.top, right, titleLabel.bottom)
+    }
+
     internal var onTap: (() -> Unit)? = null
     internal var onDoubleTap: (() -> Unit)? = null
     internal var onLongPress: (() -> Unit)? = null
@@ -106,12 +128,96 @@ class CYLTabBarItemButton(context: Context, val item: CYLTabBarItem, val index: 
     }
 
     init {
-        addView(iconView, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT, Gravity.CENTER_HORIZONTAL))
-        addView(titleLabel, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT, Gravity.BOTTOM))
+        // [EN] The tab bar plays the icons itself (apply, cyl_tabBarItemAnimationPlayer): the component must not also restart
+        //      the animation on every selection (double play). [CN] TabBar 自己播放图标：组件不能在每次选中时再重新播放（重复播放）。
+        drivesAnimationPlayback = false
+        // [EN] The component adds the icon and the title; the tab keeps its own look (10 sp titles, icons not scaled up)
+        //      and layout. [CN] 组件已添加图标与标题；Tab 保留自己的外观（10 sp 标题、图标不放大）与布局。
+        iconView.scaleType = ImageView.ScaleType.CENTER_INSIDE
+        iconView.layoutParams = LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT, Gravity.CENTER_HORIZONTAL)
+        titleLabel.layoutParams = LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT, Gravity.BOTTOM)
+        titleLabel.ellipsize = null
+        titleLabel.textSize = 10f
+        // [EN] A disabled tab is not dimmed, as before. [CN] 不可用的 Tab 不变暗，与之前一致。
+        disabledAlpha = 1f
         isClickable = true
         isFocusable = true
         contentDescription = item.accessibilityLabel ?: item.title
         item.cyl_visiableTabButton = this
+    }
+
+    /**
+     * [EN] The tab's icon follows `apply(selected, tabBar)` (images, tint, the placeholder), not the component's
+     *      `image` / `selectedImage`. [CN] Tab 的图标由 `apply(selected, tabBar)` 设置（图片、着色、占位图），而不是组件的 `image` / `selectedImage`。
+     */
+    override fun updateIcon() { /* [EN] See apply. [CN] 见 apply。 */ }
+
+    /**
+     * [EN] The tab tints its own icon (`apply`, D2), so the component's static rendering mode stays off.
+     * [CN] Tab 自行为图标着色（`apply`，D2），所以组件的静态渲染方式关闭。
+     */
+    override val tintsStaticImageAutomatically: Boolean get() = false
+
+    /**
+     * [EN] The tab bar makes the tab's animation view (`cyl_addTabBarItemAnimationWithURL`) and hands it to the component:
+     *      `animationView` is `cyl_tabBarItemAnimationView` (docs/Animated-Item.md, task 4). Called with null when the
+     *      animation is removed.
+     * [CN] TabBar 创建 Tab 的动画视图（`cyl_addTabBarItemAnimationWithURL`）并交给组件：`animationView` 即
+     *      `cyl_tabBarItemAnimationView`（docs/Animated-Item.md，任务 4）。移除动画时传 null。
+     */
+    internal fun cyl_setTabBarItemAnimationView(view: View?, url: String? = null) {
+        animationView = view
+        // [EN] Owner decision (2026-11-27, as iOS `465f857f`): a tab URL with no `tint` and no `renderingMode` uses the component's `automatic`: a ONE-colour
+        //      Lottie JSON / GIF follows the tab's title color, every other file keeps its colors. (It was `alwaysOriginal` before.)
+        // [CN] 负责人决定（2026-11-27，与 iOS `465f857f` 一致）：没有 `tint` 也没有 `renderingMode` 的 Tab URL 使用组件的 `automatic`：「单色」Lottie JSON / GIF
+        //      跟随 Tab 的标题颜色，其他文件保持自身颜色。（之前为 `alwaysOriginal`。）
+        if (url != null) animationRenderingMode = null
+        refreshAnimationTint()
+    }
+
+    /**
+     * [EN] The tab's own title colors are its icon colors (`cyl_passTitleColorsToAnimation`), so no built-in colors fill in. [CN] Tab 自己的标题颜色就是它的图标颜色
+     *      （`cyl_passTitleColorsToAnimation`），因此不使用内置颜色。
+     */
+    override val usesBuiltInColors: Boolean get() = false
+
+    /**
+     * [EN] The animation's load and failure go to the tab bar's handlers (the static image, else the placeholder), which
+     *      also remove the view from the tab bar's state; the component's own handling would leave that state behind.
+     * [CN] 动画的加载与失败交给 TabBar 的处理（静态图片，没有时为占位图），它也会从 TabBar 的状态中移除该视图；组件自身的处理会遗留该状态。
+     */
+    override fun cyl_animationViewDidLoad(animationView: View) {
+        CYLTabBarItemAnimationFailure.loadedFallbackHandler?.invoke(this)
+    }
+
+    override fun cyl_animationViewDidFail(animationView: View) {
+        CYLTabBarItemAnimationFailure.missingResource(animationView)?.let { (resource, reason) -> resourceMissing(resource, reason) }
+        CYLTabBarItemAnimationFailure.fallbackHandler?.invoke(this)
+    }
+
+    /**
+     * [EN] The tab's label: its accessibility label, else its title. [CN] Tab 的朗读文本：无障碍标签，否则为标题。
+     */
+    override fun accessibilityText(): CharSequence = item.accessibilityLabel ?: titleLabel.text ?: ""
+
+    /**
+     * [EN] Measured as a frame: every child at its own layout params (the tab lays them out in `onLayout`).
+     * [CN] 按帧布局测量：每个子视图按自己的布局参数测量（Tab 在 `onLayout` 中布局）。
+     */
+    override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+        var maxWidth = 0
+        var maxHeight = 0
+        for (index in 0 until childCount) {
+            val child = getChildAt(index)
+            if (child.visibility == View.GONE) continue
+            measureChildWithMargins(child, widthMeasureSpec, 0, heightMeasureSpec, 0)
+            maxWidth = maxOf(maxWidth, child.measuredWidth)
+            maxHeight = maxOf(maxHeight, child.measuredHeight)
+        }
+        setMeasuredDimension(
+            resolveSize(maxOf(maxWidth + paddingLeft + paddingRight, suggestedMinimumWidth), widthMeasureSpec),
+            resolveSize(maxOf(maxHeight + paddingTop + paddingBottom, suggestedMinimumHeight), heightMeasureSpec),
+        )
     }
 
     override fun onLayout(changed: Boolean, left: Int, top: Int, right: Int, bottom: Int) {
@@ -164,9 +270,9 @@ class CYLTabBarItemButton(context: Context, val item: CYLTabBarItem, val index: 
         for (child in 0 until childCount) {
             val badge = getChildAt(child) as? CYLBadgeView ?: continue
             badge.measure(MeasureSpec.UNSPECIFIED, MeasureSpec.UNSPECIFIED)
-            val state = cyl_badgeState
+            val state = cylBadgeState
             val anchor = cyl_badgeAnchorRect()
-            val (badgeLeft, badgeTop) = cyl_badgeOrigin(anchor.right, anchor.top, badge, state.centerOffset, density)
+            val (badgeLeft, badgeTop) = cylBadgeOrigin(anchor.right, anchor.top, badge, state.centerOffset, density)
             badge.layout(badgeLeft, badgeTop, badgeLeft + badge.measuredWidth, badgeTop + badge.measuredHeight)
         }
         item.cyl_viewDidLayoutSubviewsBlock?.let { block -> tabBar?.let { block(it, item, index) } }
@@ -227,21 +333,67 @@ class CYLTabBarItemButton(context: Context, val item: CYLTabBarItem, val index: 
         return if (!hasIcon && item.layoutCentered) (height - titleHeight) / 2 else height - titleHeight - (2 * density).toInt()
     }
 
-    /** [EN] FlatDesign: the icon centered above the title, or centered for a lone icon with `layoutCentered`. [CN] 扁平样式：图标在标题上方居中；只有图标且 `layoutCentered` 时居中。 */
+    /**
+     * [EN] FlatDesign: the icon centered above the title, or centered for a lone icon with `layoutCentered`. [CN] 扁平样式：图标在标题上方居中；只有图标且 `layoutCentered` 时居中。
+     */
     private fun flatIconTop(iconSize: Int, titleTop: Int, hasTitle: Boolean, density: Float): Int {
         val centerTop = if (!hasTitle && item.layoutCentered) (height - iconSize) / 2f else (titleTop - iconSize) / 2f
         return (centerTop + item.cyl_imageInsets.top * density + item.cyl_imagePositionAdjustment.vertical * density).toInt()
     }
 
-    /** [EN] Applies the item's title, images and colors for the current selection. [CN] 按当前选中状态应用标题、图片与颜色。 */
+    /**
+     * [EN] Applies the item's title, images and colors for the current selection. [CN] 按当前选中状态应用标题、图片与颜色。
+     */
+    /**
+     * [EN] A tab with only an animation file that cannot play (no library, an unreadable file) shows the animated item
+     *      component's placeholder, sized for a tab icon, instead of an empty icon; with a static image, that image stays the fallback.
+     * [CN] 只有动画文件且无法播放（没有动画库、文件无法读取）的 Tab 显示动效组件的占位图（适合 Tab 图标的尺寸），而不是空图标；有静态图片时仍以该图片兜底。
+     */
+    internal fun cyl_animationPlaceholder(): android.graphics.drawable.Drawable? {
+        val animationShows = cyl_isTabBarItemAnimationReady() && !CYLTabBarItemAnimationFailure.isLoading(cyl_tabBarItemAnimationView)
+        if (item.image != null || item.selectedImage != null || animationShows) return null
+        if (CYLTabBarItemAnimationURLOfAttributes(item.attributes).isNullOrBlank()) return null
+        return com.cyl.animateditem.CYLAnimatedItemView.defaultPlaceholderImage(context)?.mutate()
+    }
+
+    /**
+     * [EN] Debug builds: a tab whose animation type has no library in the app says which dependency to add (once per type).
+     * [CN] debug 构建：动画类型的动画库不在 App 中的 Tab 提示需要加入的依赖（每种类型一次）。
+     */
+    private fun cyl_warnMissingAnimationEngine() {
+        val url = CYLTabBarItemAnimationURLOfAttributes(item.attributes) ?: return
+        com.cyl.animateditem.CYLAnimationEngines.warnMissingEngine(context, item.attributes, url)
+    }
+
+    /**
+     * [EN] Hands the tab's normal and selected title colors to the component (`hostIconColor` / `hostSelectedIconColor`), which resolves
+     *      `tint` "title" and a fixed `tint` from them (`CYLTabBarItemAnimationTint.resolve`). Without a tab bar yet, the label's current
+     *      color stands for the current state.
+     * [CN] 把 Tab 的普通与选中标题颜色交给组件（`hostIconColor` / `hostSelectedIconColor`），由组件据此解析 `tint` 为 "title" 与固定 `tint`
+     *      （`CYLTabBarItemAnimationTint.resolve`）。还没有 TabBar 时，以标题当前颜色代表当前状态。
+     */
+    internal fun cyl_passTitleColorsToAnimation(tabBar: CYLTabBar? = parent as? CYLTabBar) {
+        if (tabBar != null) {
+            hostIconColor = titleColor(false, tabBar)
+            hostSelectedIconColor = titleColor(true, tabBar)
+        } else if (isSelected) {
+            hostSelectedIconColor = titleLabel.currentTextColor
+        } else {
+            hostIconColor = titleLabel.currentTextColor
+        }
+    }
+
     fun apply(selected: Boolean, tabBar: CYLTabBar) {
         val selectionChanged = isSelected != selected
         isSelected = selected
         if (selectionChanged && cyl_iconViewProvider != null) cyl_applyIconViewProvider()
         titleLabel.text = if (selected) item.cyl_selectedTitle ?: item.title ?: "" else item.title ?: ""
-        iconView.setImageDrawable((if (selected) item.selectedImage ?: item.image else item.image)?.mutate())
+        iconView.setImageDrawable((if (selected) item.selectedImage ?: item.image else item.image)?.mutate() ?: cyl_animationPlaceholder())
+        cyl_warnMissingAnimationEngine()
         val controller = tabBar.tabBarController
         titleLabel.setTextColor(titleColor(selected, tabBar))
+        // [EN] The title colors go to the component as icon colors; it alone resolves the animation's tint (bug B12). [CN] 标题颜色作为图标颜色交给组件；动画着色只由组件解析（问题 B12）。
+        cyl_passTitleColorsToAnimation(tabBar)
         val font = if (selected) item.cyl_selectedTitleFont ?: controller?.cyl_tabBarItemSelectedTitleFont ?: item.cyl_titleFont ?: controller?.cyl_tabBarItemTitleFont
                    else item.cyl_titleFont ?: controller?.cyl_tabBarItemTitleFont
         if (font != null) {
@@ -249,7 +401,7 @@ class CYLTabBarItemButton(context: Context, val item: CYLTabBarItem, val index: 
             titleLabel.typeface = font.typeface ?: if (font.bold) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
         }
         val iconColor = iconColor(selected, tabBar)
-        if (iconColor != null) iconView.setColorFilter(iconColor, PorterDuff.Mode.SRC_IN) else iconView.clearColorFilter()
+        if (iconColor != null) iconView.colorFilter = CYLTabIconTint.filter(iconView.drawable, iconColor) else iconView.clearColorFilter()
         val background = if (selected) item.cyl_selectedBackgroundColor else item.cyl_backgroundColor
         setBackgroundColor(background ?: Color.TRANSPARENT)
         contentDescription = item.accessibilityLabel ?: titleLabel.text
@@ -275,9 +427,21 @@ class CYLTabBarItemButton(context: Context, val item: CYLTabBarItem, val index: 
         return item.cyl_titleColor ?: controller?.cyl_tabBarItemTitleColor ?: tabBar.unselectedTintColor
     }
 
+    /**
+     * [EN] The icon's tint, or null to draw it as it is. FIX: issue #787 — "original" never tints; "template" always tints,
+     *      with the bar's tint colors when no icon color is set. FlatDesign (owner decision D2, 2026-11-27): with no mode set, an UNSELECTED icon without an
+     *      icon color takes `unselectedTintColor` (as iOS flat); the selected one keeps its own colors.
+     * [CN] 图标的着色；null 表示按原图绘制。FIX: issue #787——"original" 从不着色；"template" 总是着色，没有图标颜色时使用 TabBar 的着色。
+     *      扁平样式（负责人决定 D2，2026-11-27）：未设置模式时，没有图标颜色的未选中图标取 `unselectedTintColor`（与 iOS 扁平样式相同）；选中图标保持自身颜色。
+     */
     private fun iconColor(selected: Boolean, tabBar: CYLTabBar): Int? {
         val controller = tabBar.tabBarController
-        return if (selected) item.cyl_selectedIconColor ?: controller?.cyl_tabBarItemSelectedImageColor else item.cyl_iconColor ?: controller?.cyl_tabBarItemImageColor
+        val color = if (selected) item.cyl_selectedIconColor ?: controller?.cyl_tabBarItemSelectedImageColor else item.cyl_iconColor ?: controller?.cyl_tabBarItemImageColor
+        return when (item.cyl_iconRenderingMode) {
+            CYLTabBarConfiguration.ICON_RENDERING_ORIGINAL -> null
+            CYLTabBarConfiguration.ICON_RENDERING_TEMPLATE -> color ?: if (selected) tabBar.selectedTintColor else tabBar.unselectedTintColor
+            else -> color ?: if (!selected && tabBar.styleRenderer is CYLFlatDesignTabBarStyle) tabBar.unselectedTintColor else null
+        }
     }
 
     /**
@@ -289,10 +453,12 @@ class CYLTabBarItemButton(context: Context, val item: CYLTabBarItem, val index: 
         titleLabel.setTextColor(CYLTabBarIndicator.blend(titleColor(false, tabBar), titleColor(true, tabBar), fraction))
         val normal = iconColor(false, tabBar)
         val selected = iconColor(true, tabBar)
-        if (normal != null && selected != null) iconView.setColorFilter(CYLTabBarIndicator.blend(normal, selected, fraction), PorterDuff.Mode.SRC_IN)
+        if (normal != null && selected != null) iconView.colorFilter = CYLTabIconTint.filter(iconView.drawable, CYLTabBarIndicator.blend(normal, selected, fraction))
     }
 
-    /** [EN] The width of the content (the title, or the icon without a title), in px. [CN] 内容宽度（标题，没有标题时为图标），像素。 */
+    /**
+     * [EN] The width of the content (the title, or the icon without a title), in px. [CN] 内容宽度（标题，没有标题时为图标），像素。
+     */
     internal fun cyl_contentWidth(): Int {
         val title = titleLabel.text
         if (title.isNotEmpty()) return kotlin.math.ceil(titleLabel.paint.measureText(title.toString())).toInt() + titleLabel.paddingLeft + titleLabel.paddingRight
@@ -309,35 +475,62 @@ class CYLTabBarItemButton(context: Context, val item: CYLTabBarItem, val index: 
  */
 class CYLTabBar(context: Context) : ViewGroup(context) {
 
-    /** [EN] `tabBarController`: the owner. [CN] 所属控制器。 */
+    override fun onAttachedToWindow() {
+        super.onAttachedToWindow()
+        com.cyl.animateditem.cyl_noteWindowBackground(this)
+    }
+
+    /**
+     * [EN] `tabBarController`: the owner. [CN] 所属控制器。
+     */
     internal var tabBarController: CYLTabBarController? = null
     fun tabBarController(): CYLTabBarController? = tabBarController
 
-    /** [EN] `context` (the plus button context). [CN] context（PlusButton 的 context）。 */
+    /**
+     * [EN] `context` (the plus button context). [CN] context（PlusButton 的 context）。
+     */
     var context_: String? = null
-    /** [EN] `tabImageViewDefaultOffset`: moves every icon, in dp. [CN] 所有图标的默认偏移（dp）。 */
+    /**
+     * [EN] `tabImageViewDefaultOffset`: moves every icon, in dp. [CN] 所有图标的默认偏移（dp）。
+     */
     var tabImageViewDefaultOffset: Float = 0f
-    /** [EN] `cyl_itemEdgeInsets`: insets of every tab button. [CN] 每个 Tab 按钮的边距。 */
+    /**
+     * [EN] `cyl_itemEdgeInsets`: insets of every tab button. [CN] 每个 Tab 按钮的边距。
+     */
     var cyl_itemEdgeInsets: CYLEdgeInsets = CYLEdgeInsets.zero
-    /** [EN] `didLayoutSubViewsBlock`. [CN] 布局完成回调。 */
+    /**
+     * [EN] `didLayoutSubViewsBlock`. [CN] 布局完成回调。
+     */
     var didLayoutSubViewsBlock: CYLTabBarDidLayoutSubViewsBlock? = null
     var syncsClassicStylesToAppearance = true
-    /** [EN] `plusButton`: the plus button of this bar, or null. [CN] 本 TabBar 的 PlusButton，没有则为 null。 */
+    /**
+     * [EN] `plusButton`: the plus button of this bar, or null. [CN] 本 TabBar 的 PlusButton，没有则为 null。
+     */
     var plusButton: CYLPlusButton? = null
         internal set
-    /** [EN] `plusButtonActive`: whether the plus button's own page is selected. [CN] PlusButton 的页面是否被选中。 */
+    /**
+     * [EN] `plusButtonActive`: whether the plus button's own page is selected. [CN] PlusButton 的页面是否被选中。
+     */
     var plusButtonActive: Boolean = false
         internal set
-    /** [EN] `tabBarButtonArray` (`cyl_subTabBarButtons`): one button per tab, in order. [CN] 每个 Tab 一个按钮，按顺序。 */
+    /**
+     * [EN] `tabBarButtonArray` (`cyl_subTabBarButtons`): one button per tab, in order. [CN] 每个 Tab 一个按钮，按顺序。
+     */
     val tabBarButtonArray: List<CYLTabBarItemButton> get() = buttons.toList()
-    /** [EN] `tabBarItemWidth`: the width of one tab, in dp. [CN] 一个 Tab 的宽度（dp）。 */
+    /**
+     * [EN] `tabBarItemWidth`: the width of one tab, in dp. [CN] 一个 Tab 的宽度（dp）。
+     */
     val tabBarItemWidth: Float get() = if (slotCount() == 0) 0f else width / slotCount().toFloat() / resources.displayMetrics.density
-    /** [EN] The selected tint; by default the style's (blue, or the Liquid Glass accent). [CN] 选中颜色；默认使用样式的颜色（蓝色，或液态玻璃的强调色）。 */
+    /**
+     * [EN] The selected tint; by default the style's (blue, or the Liquid Glass accent). [CN] 选中颜色；默认使用样式的颜色（蓝色，或液态玻璃的强调色）。
+     */
     @get:ColorInt @setparam:ColorInt
     var selectedTintColor: Int
         get() = customSelectedTintColor ?: styleRenderer.defaultTintColors(this).first
         set(value) { customSelectedTintColor = value; refreshSelection() }
-    /** [EN] The unselected tint; by default the style's (gray, or the Liquid Glass label color). [CN] 未选中颜色；默认使用样式的颜色（灰色，或液态玻璃的文字颜色）。 */
+    /**
+     * [EN] The unselected tint; by default the style's (gray, or the Liquid Glass label color). [CN] 未选中颜色；默认使用样式的颜色（灰色，或液态玻璃的文字颜色）。
+     */
     @get:ColorInt @setparam:ColorInt
     var unselectedTintColor: Int
         get() = customUnselectedTintColor ?: styleRenderer.defaultTintColors(this).second
@@ -347,7 +540,9 @@ class CYLTabBar(context: Context) : ViewGroup(context) {
 
     // MARK: - Styles (classic, FlatDesign, Liquid Glass) 样式（经典、扁平、液态玻璃）
 
-    /** [EN] Draws and lays out the bar in the controller's `tabBarStyleType` (see `CYLTabBarStyle.kt`). [CN] 按控制器的 `tabBarStyleType` 绘制与布局 TabBar（见 `CYLTabBarStyle.kt`）。 */
+    /**
+     * [EN] Draws and lays out the bar in the controller's `tabBarStyleType` (see `CYLTabBarStyle.kt`). [CN] 按控制器的 `tabBarStyleType` 绘制与布局 TabBar（见 `CYLTabBarStyle.kt`）。
+     */
     internal var styleRenderer: CYLTabBarStyleRenderer = CYLClassicTabBarStyle
         set(value) {
             if (field === value) return
@@ -358,30 +553,44 @@ class CYLTabBar(context: Context) : ViewGroup(context) {
             requestLayout()
             invalidate()
         }
-    /** [EN] The frame of the items inside the bar, from the style. [CN] Item 在 TabBar 中的区域，由样式给出。 */
+    /**
+     * [EN] The frame of the items inside the bar, from the style. [CN] Item 在 TabBar 中的区域，由样式给出。
+     */
     internal val cyl_itemsFrame = Rect()
-    /** [EN] The space between slots that the style chose in its last `itemsFrame` (centered items). [CN] 样式在最近一次 `itemsFrame` 中确定的 slot 间距（居中的 Item）。 */
+    /**
+     * [EN] The space between slots that the style chose in its last `itemsFrame` (centered items). [CN] 样式在最近一次 `itemsFrame` 中确定的 slot 间距（居中的 Item）。
+     */
     internal var cyl_itemSpacing: Int = 0
     internal val cyl_touchSlop: Int get() = touchSlop
 
     // MARK: - CYLFlatDesignTabBar (FlatDesign style) 扁平样式
 
-    /** [EN] `CYLFlatDesignTabBar.tintColor`: the selected tint (`selectedTintColor`). [CN] 选中颜色（`selectedTintColor`）。 */
+    /**
+     * [EN] `CYLFlatDesignTabBar.tintColor`: the selected tint (`selectedTintColor`). [CN] 选中颜色（`selectedTintColor`）。
+     */
     @get:ColorInt @setparam:ColorInt
     var tintColor: Int
         get() = selectedTintColor
         set(value) { selectedTintColor = value }
-    /** [EN] `barTintColor`: a color over the FlatDesign blur (default clear). [CN] 叠加在扁平样式模糊之上的颜色（默认透明）。 */
+    /**
+     * [EN] `barTintColor`: a color over the FlatDesign blur (default clear). [CN] 叠加在扁平样式模糊之上的颜色（默认透明）。
+     */
     @get:ColorInt @setparam:ColorInt
     var barTintColor: Int = Color.TRANSPARENT
         set(value) { field = value; invalidate() }
-    /** [EN] `backgroundImage`: replaces the FlatDesign blur. [CN] 代替扁平样式的模糊。 */
+    /**
+     * [EN] `backgroundImage`: replaces the FlatDesign blur. [CN] 代替扁平样式的模糊。
+     */
     var backgroundImage: android.graphics.drawable.Drawable? = null
         set(value) { field = value; invalidate() }
-    /** [EN] `shadowImage`: the FlatDesign top line (none by default). [CN] 扁平样式顶部的线条（默认没有）。 */
+    /**
+     * [EN] `shadowImage`: the FlatDesign top line (none by default). [CN] 扁平样式顶部的线条（默认没有）。
+     */
     var shadowImage: android.graphics.drawable.Drawable? = null
         set(value) { field = value; invalidate() }
-    /** [EN] `standardAppearance`: the FlatDesign appearance; the selected item's own one wins. [CN] 扁平样式的外观；选中 item 自身的优先。 */
+    /**
+     * [EN] `standardAppearance`: the FlatDesign appearance; the selected item's own one wins. [CN] 扁平样式的外观；选中 item 自身的优先。
+     */
     var standardAppearance: CYLTabBarAppearance? = null
         set(value) { field = value; refreshSelection(); requestLayout(); invalidate() }
     /**
@@ -412,7 +621,9 @@ class CYLTabBar(context: Context) : ViewGroup(context) {
         set(value) { field = value; invalidate() }
     var respectsVerticalStatusBarSafeArea: Boolean = false
 
-    /** [EN] The appearance drawn now: the selected item's, else the bar's. [CN] 当前绘制所用的外观：选中 item 的，否则为 TabBar 的。 */
+    /**
+     * [EN] The appearance drawn now: the selected item's, else the bar's. [CN] 当前绘制所用的外观：选中 item 的，否则为 TabBar 的。
+     */
     internal fun cyl_effectiveAppearance(): CYLTabBarAppearance? {
         val selected = tabBarController?.selectedIndex ?: -1
         return buttons.getOrNull(selected)?.item?.standardAppearance ?: standardAppearance
@@ -424,47 +635,139 @@ class CYLTabBar(context: Context) : ViewGroup(context) {
 
     internal fun cyl_slotCount(): Int = slotCount()
 
-    /** [EN] The slot of the selected tab (the plus button's when it is active), or -1. [CN] 选中 Tab 的 slot（PlusButton 激活时为其 slot），没有则为 -1。 */
+    /**
+     * [EN] The slot of the selected tab (the plus button's when it is active), or -1. [CN] 选中 Tab 的 slot（PlusButton 激活时为其 slot），没有则为 -1。
+     */
     internal fun cyl_selectedSlot(): Int {
         val plusIndex = plusButtonIndex()
         if (plusButtonActive && plusIndex >= 0) return plusIndex
-        val index = tabBarController?.selectedIndex ?: return -1
-        if (index < 0 || index >= buttons.size) return -1
-        return if (plusIndex in 0..index) index + 1 else index
+        val controller = tabBarController ?: return -1
+        val index = controller.selectedIndex
+        // [EN] The list of "More", or a tab under it, selects the "More" slot. [CN] 「更多」的列表或其下的 Tab 选中「更多」的 slot。
+        val barIndex = when {
+            cyl_moreButton != null && (controller.cyl_isMoreSelected || index >= cyl_visibleTabCount) -> cyl_visibleTabCount
+            index < 0 || index >= buttons.size -> return -1
+            else -> index
+        }
+        return if (plusIndex in 0..barIndex) barIndex + 1 else barIndex
     }
 
-    /** [EN] The tab slot nearest to `position`, skipping a plus button without a page. [CN] 离 `position` 最近的 Tab slot，跳过没有页面的 PlusButton。 */
+    /**
+     * [EN] The tab slot nearest to `position`, skipping a plus button without a page. [CN] 离 `position` 最近的 Tab slot，跳过没有页面的 PlusButton。
+     */
     internal fun cyl_nearestTabSlot(position: Float): Int {
         val plusIndex = plusButtonIndex()
         val selectable = (0 until slotCount()).filter { it != plusIndex || hasPlusChildViewController() }
         return selectable.minByOrNull { abs(it - position) } ?: 0
     }
 
-    /** [EN] Selects the tab at `slot`, as a tap on it does. [CN] 选中 `slot` 处的 Tab，与点击它相同。 */
+    /**
+     * [EN] Selects the tab at `slot`, as a tap on it does. [CN] 选中 `slot` 处的 Tab，与点击它相同。
+     */
     internal fun cyl_selectSlot(slot: Int) {
         val plusIndex = plusButtonIndex()
         if (slot == plusIndex) { plusButton?.performClick(); return }
         val index = if (plusIndex in 0 until slot) slot - 1 else slot
-        val button = buttons.getOrNull(index) ?: return
-        if (index == tabBarController?.selectedIndex && !plusButtonActive) { refreshSelection(); return }
-        tabBarController?.cyl_tabButtonTapped(button)
+        val button = slotButtons.getOrNull(index) ?: return
+        val controller = tabBarController ?: return
+        if (button === cyl_moreButton) { controller.cyl_moreButtonTapped(button); return }
+        if (index == controller.selectedIndex && !plusButtonActive && !controller.cyl_isMoreSelected) { refreshSelection(); return }
+        controller.cyl_tabButtonTapped(button)
     }
     @ColorInt var cyl_shadowColor: Int? = 0x33000000
     private val buttons = ArrayList<CYLTabBarItemButton>()
+
+    // MARK: - More (as UIKit's moreNavigationController) 更多（对应 UIKit 的 moreNavigationController）
+
+    /**
+     * [EN] The "More" button, shown in place of the tabs past the fourth when there are more than five (as UIKit does on
+     *      iOS); null when every tab fits (or `CYLTabBarController.cyl_showsAllTabs`). Its page is
+     *      `CYLTabBarController.cyl_moreViewController`. `tabBarButtonArray` still holds a button for every tab.
+     * [CN] 「更多」按钮：超过 5 个 Tab 时代替第四个之后的 Tab 显示（与 iOS 上的 UIKit 一致）；所有 Tab 都放得下（或 `CYLTabBarController.cyl_showsAllTabs`）
+     *      时为 null。其页面为 `CYLTabBarController.cyl_moreViewController`。`tabBarButtonArray` 仍包含每个 Tab 的按钮。
+     */
+    var cyl_moreButton: CYLTabBarItemButton? = null
+        private set
+    /**
+     * [EN] How many tabs the bar shows before "More" (all of them without "More"). [CN] TabBar 在「更多」之前显示的 Tab 数（没有「更多」时为全部）。
+     */
+    var cyl_visibleTabCount: Int = 0
+        private set
+    /**
+     * [EN] The buttons laid out in the bar: the visible tabs, then "More". [CN] TabBar 中布局的按钮：可见的 Tab，然后是「更多」。
+     */
+    private val slotButtons: List<CYLTabBarItemButton> get() = cyl_moreButton?.let { more -> buttons.take(cyl_visibleTabCount) + more } ?: buttons
+
+    /**
+     * [EN] The bar button that stands for tab `index`: its own button, or "More" for a tab under it. [CN] 代表第 `index` 个 Tab 的 TabBar 按钮：其自身按钮，或其所在的「更多」。
+     */
+    private fun barButtonOfTab(index: Int): CYLTabBarItemButton? =
+        if (cyl_moreButton != null && index >= cyl_visibleTabCount) cyl_moreButton else buttons.getOrNull(index)
+
+    /**
+     * [EN] Shows "More" when the controller asks for it (more than five tabs, see `CYLTabBarController.cyl_visibleTabCount`)
+     *      and hides the tabs under it; without it, every tab shows again. Keeps the buttons (and their badges).
+     * [CN] 控制器需要时显示「更多」（超过 5 个 Tab，见 `CYLTabBarController.cyl_visibleTabCount`）并隐藏其下的 Tab；不需要时所有 Tab 重新显示。按钮（及其角标）保持不变。
+     */
+    internal fun cyl_updateMoreButton() {
+        val controller = tabBarController ?: return
+        val plusHasPage = plusButton != null && hasPlusChildViewController()
+        val visible = controller.cyl_visibleTabCount(buttons.size, plusHasPage)
+        cyl_visibleTabCount = visible
+        buttons.forEachIndexed { index, button -> button.visibility = if (index < visible) View.VISIBLE else View.GONE }
+        if (visible < buttons.size) {
+            if (cyl_moreButton == null) {
+                val item = CYLTabBarItem(mapOf(CYLConstants.CYLTabBarItemTitle to CYLLocalization.string(context, R.string.cyl_more))).apply {
+                    image = androidx.core.content.ContextCompat.getDrawable(context, R.drawable.cyl_tab_more)
+                    // [EN] The library's own glyph is monochrome: a template icon, so it takes the bar's selected / unselected tint like the
+                    //      icons of the tabs (with no mode it stayed black in both states). [CN] 库自带的图标是单色的：作为模板图标，与各 Tab 的图标一样
+                    //      使用 TabBar 的选中 / 未选中着色（没有渲染方式时两种状态都是黑色）。
+                    cyl_iconRenderingMode = CYLTabBarConfiguration.ICON_RENDERING_TEMPLATE
+                }
+                val more = CYLTabBarItemButton(context, item, -1)
+                more.onTap = { controller.cyl_moreButtonTapped(more) }
+                addView(more)
+                cyl_moreButton = more
+            }
+        } else {
+            cyl_moreButton?.let { removeView(it) }
+            cyl_moreButton = null
+        }
+        refreshSelection()
+        requestLayout()
+        updateGlobals()
+    }
     private val shadow = View(context)
 
     // MARK: - Indicator and scroll mode (Android only, adapted from QMUITabSegment) 指示器与滚动模式（仅 Android，改编自 QMUITabSegment）
 
-    /** [EN] Android only: the selection indicator (`CYLTabBarIndicator`), or null (default, as on iOS). [CN] 仅 Android：选中指示条（`CYLTabBarIndicator`），默认 null（与 iOS 一致）。 */
+    /**
+     * [EN] Android only: the selection indicator (`CYLTabBarIndicator`), or null (default, as on iOS). [CN] 仅 Android：选中指示条（`CYLTabBarIndicator`），默认 null（与 iOS 一致）。
+     */
     var cyl_indicator: CYLTabBarIndicator? = null
         set(value) { field = value; indicatorIndex = -1; layoutIndicator(animated = false); invalidate() }
-    /** [EN] Android only: the duration of the indicator's move to a newly selected tab, in seconds (default 0.2). [CN] 仅 Android：指示条移动到新选中 Tab 的时长（秒，默认 0.2）。 */
+    /**
+     * [EN] Android only: the duration of the indicator's move to a newly selected tab, in seconds (default 0.2). [CN] 仅 Android：指示条移动到新选中 Tab 的时长（秒，默认 0.2）。
+     */
     var cyl_indicatorAnimationDuration: Double = 0.2
-    /** [EN] Android only: `Fixed` (default) or `Scrollable` (`CYLTabBarScrollMode`). [CN] 仅 Android：`Fixed`（默认）或 `Scrollable`（`CYLTabBarScrollMode`）。 */
+    /**
+     * [EN] Android only: `Fixed` (default) or `Scrollable` (`CYLTabBarScrollMode`). [CN] 仅 Android：`Fixed`（默认）或 `Scrollable`（`CYLTabBarScrollMode`）。
+     */
     var cyl_scrollMode: CYLTabBarScrollMode = CYLTabBarScrollMode.Fixed
-        set(value) { field = value; scrollTo(0, 0); requestLayout() }
-    /** [EN] Android only: the room added to each tab's content in the scrollable mode, in dp (default 24). [CN] 仅 Android：滚动模式下每个 Tab 内容之外的空间（dp，默认 24）。 */
+        set(value) { field = value; scrollTo(0, 0); cyl_updateMoreButton(); requestLayout() }
+    /**
+     * [EN] Android only: the room added to each tab's content in the scrollable mode, in dp (default 24). [CN] 仅 Android：滚动模式下每个 Tab 内容之外的空间（dp，默认 24）。
+     */
     var cyl_itemSpaceInScrollMode: Float = 24f
+        set(value) { field = value; requestLayout() }
+    /**
+     * [EN] Android only (QMUI's space weight): the width weight of each tab in the fixed mode, in tab order, e.g.
+     *      `listOf(1f, 2f, 1f)` makes the second tab twice as wide. A missing, zero or invalid weight counts as 1; the plus
+     *      button keeps an equal share. Null (default): equal tabs, as on iOS.
+     * [CN] 仅 Android（QMUI 的按权重分配宽度）：固定模式下每个 Tab 的宽度权重，按 Tab 顺序，例如 `listOf(1f, 2f, 1f)` 让第二个 Tab 宽一倍。缺少、为 0 或
+     *      无效的权重按 1 计；PlusButton 保持等分宽度。null（默认）：等宽，与 iOS 一致。
+     */
+    var cyl_itemWidthWeights: List<Float>? = null
         set(value) { field = value; requestLayout() }
     private var slotWidths = IntArray(0)
 
@@ -482,7 +785,9 @@ class CYLTabBar(context: Context) : ViewGroup(context) {
             requestLayout()
         }
 
-    /** [EN] The height of the items' area: the bar without the bottom safe area. [CN] Item 区域的高度：不含底部安全区的 TabBar 高度。 */
+    /**
+     * [EN] The height of the items' area: the bar without the bottom safe area. [CN] Item 区域的高度：不含底部安全区的 TabBar 高度。
+     */
     private val itemsHeight: Int get() = cyl_itemsFrame.height().takeIf { it > 0 } ?: (height - cyl_safeAreaBottom)
     private var contentWidth = 0
     private var indicatorIndex = -1
@@ -498,14 +803,22 @@ class CYLTabBar(context: Context) : ViewGroup(context) {
 
     // MARK: - UITabBar (CYLBarBackground) 背景
 
-    /** [EN] `cyl_shadowImageView`: the shadow line at the top of the bar (`cyl_tabBarShadowColor`). [CN] TabBar 顶部的阴影线。 */
+    /**
+     * [EN] `cyl_shadowImageView`: the shadow line at the top of the bar (`cyl_tabBarShadowColor`). [CN] TabBar 顶部的阴影线。
+     */
     val cyl_shadowImageView: View get() = shadow
-    /** [EN] `cyl_backgroundView`: a full-size view behind the tabs, for a background color, image or drawable. [CN] Tab 后面的全尺寸视图，用于背景颜色、图片或 drawable。 */
+    /**
+     * [EN] `cyl_backgroundView`: a full-size view behind the tabs, for a background color, image or drawable. [CN] Tab 后面的全尺寸视图，用于背景颜色、图片或 drawable。
+     */
     val cyl_backgroundView: View by lazy { View(context).also { addView(it, 0) } }
     private var effectView: View? = null
-    /** [EN] `cyl_effectViews`: the effect views behind the tabs (the blur of `cyl_backgroundEffect`). [CN] Tab 后面的效果视图（`cyl_backgroundEffect` 的模糊）。 */
+    /**
+     * [EN] `cyl_effectViews`: the effect views behind the tabs (the blur of `cyl_backgroundEffect`). [CN] Tab 后面的效果视图（`cyl_backgroundEffect` 的模糊）。
+     */
     val cyl_effectViews: List<View> get() = listOfNotNull(effectView)
-    /** [EN] `cyl_effectView`: the first effect view, or null. [CN] 第一个效果视图，没有时为 null。 */
+    /**
+     * [EN] `cyl_effectView`: the first effect view, or null. [CN] 第一个效果视图，没有时为 null。
+     */
     val cyl_effectView: View? get() = effectView
     /**
      * [EN] `cyl_backgroundEffect`: an effect drawn behind the tabs: a `RenderEffect` (Android 12+, e.g. a blur of
@@ -528,7 +841,9 @@ class CYLTabBar(context: Context) : ViewGroup(context) {
             else if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) view.setRenderEffect(effect as? android.graphics.RenderEffect)
             applyEffectForeground()
         }
-    /** [EN] `cyl_effectForegroundColor`: a color laid over the effect view (a tint of the blur). [CN] 叠加在效果视图上的颜色（模糊的着色）。 */
+    /**
+     * [EN] `cyl_effectForegroundColor`: a color laid over the effect view (a tint of the blur). [CN] 叠加在效果视图上的颜色（模糊的着色）。
+     */
     @ColorInt var cyl_effectForegroundColor: Int? = null
         set(value) { field = value; applyEffectForeground() }
 
@@ -549,23 +864,37 @@ class CYLTabBar(context: Context) : ViewGroup(context) {
         clipToPadding = false
     }
 
-    /** [EN] `-hasPlusButton`. [CN] 是否有 PlusButton。 */
+    /**
+     * [EN] `-hasPlusButton`. [CN] 是否有 PlusButton。
+     */
     fun hasPlusButton(): Boolean = plusButton != null
 
-    /** [EN] `-hasPlusChildViewController`. [CN] PlusButton 是否有子页面。 */
+    /**
+     * [EN] `-hasPlusChildViewController`. [CN] PlusButton 是否有子页面。
+     */
     fun hasPlusChildViewController(): Boolean = CYLPlusButton.hasPlusChildViewControllerForTabBarContext(context_)
 
-    /** [EN] `-plusButtonIndex`: the slot of the plus button among the tabs, or -1. [CN] PlusButton 在 Tab 中的 slot 下标，没有则为 -1。 */
-    fun plusButtonIndex(): Int = if (plusButton == null) -1 else CYLPlusButton.indexForTabbarItemsCount(buttons.size, context_)
+    /**
+     * [EN] `-plusButtonIndex`: the slot of the plus button among the tabs, or -1. [CN] PlusButton 在 Tab 中的 slot 下标，没有则为 -1。
+     */
+    fun plusButtonIndex(): Int = if (plusButton == null) -1 else CYLPlusButton.indexForTabbarItemsCount(slotButtons.size, context_)
 
-    /** [EN] `-isPlusButtonLayoutCentered`. [CN] PlusButton 是否居中布局。 */
+    /**
+     * [EN] `-isPlusButtonLayoutCentered`. [CN] PlusButton 是否居中布局。
+     */
     fun isPlusButtonLayoutCentered(): Boolean = plusButton?.isLayoutCentered() ?: false
 
-    private fun slotCount(): Int = buttons.size + (if (plusButton != null) 1 else 0)
+    private fun slotCount(): Int = slotButtons.size + (if (plusButton != null) 1 else 0)
 
-    /** [EN] `-cyl_reloadTabButtons`: builds the buttons again from the controller's items. [CN] 根据控制器的 item 重新创建按钮。 */
+    /**
+     * [EN] `-cyl_reloadTabButtons`: builds the buttons again from the controller's items. [CN] 根据控制器的 item 重新创建按钮。
+     */
     fun cyl_reloadTabButtons() {
         val controller = tabBarController ?: return
+        // [EN] A cover belongs to its tab, not to one button view: it moves to the rebuilt button, as iOS puts it back. [CN] 封面属于 Tab 而非某个按钮视图：随重建移到新按钮上，与 iOS 放回封面一致。
+        val covers = buttons.map { button -> button.cyl_coverView.also { button.cyl_coverView = null } }
+        val oldButtons = buttons.toList()
+        val oldPlus = plusButton
         for (button in buttons) removeView(button)
         buttons.clear()
         plusButton?.let { removeView(it) }
@@ -588,23 +917,85 @@ class CYLTabBar(context: Context) : ViewGroup(context) {
             addView(plus)
             plusButton = plus
         }
-        refreshSelection()
-        requestLayout()
-        updateGlobals()
+        cyl_moreButton?.let { removeView(it) }
+        cyl_moreButton = null
+        cyl_updateMoreButton()
+        covers.forEachIndexed { index, cover -> if (cover != null) buttons.getOrNull(index)?.cyl_coverView = cover }
+        cyl_carryBadgesOver(oldButtons, oldPlus)
     }
 
-    /** [EN] Dark Mode changed: every tab's animation swaps to the current style (#442). [CN] 深色模式变化：每个 Tab 的动画切换为当前风格（#442）。 */
+    /**
+     * [EN] A rebuilt tab keeps its badge (a skin, an update of one tab and a reload make new buttons): the badge moves to the new button of the same tab, found by
+     *      its `CYLTabBarItemIdentifier`, else by its index while the tabs are as many as before. The plus button, if it is a new view, takes its badge over too.
+     *      iOS updates the items in place, so a badge never goes anywhere (#601).
+     * [CN] 重建的 Tab 保留其角标（换肤、更新单个 Tab 与重新加载都会创建新的按钮）：角标移到同一 Tab 的新按钮上，先按 `CYLTabBarItemIdentifier` 查找，否则在
+     *      Tab 数量与之前相同时按下标。PlusButton 若是新视图也接手其角标。iOS 原地更新 item，角标不会丢失（#601）。
+     */
+    private fun cyl_carryBadgesOver(oldButtons: List<CYLTabBarItemButton>, oldPlus: View?) {
+        val byIdentifier = oldButtons.filter { it.item.cyl_tabBarItemIdentifier != null }.associateBy { it.item.cyl_tabBarItemIdentifier }
+        buttons.forEachIndexed { index, button ->
+            val identifier = button.item.cyl_tabBarItemIdentifier
+            val old = (if (identifier != null) byIdentifier[identifier] else null) ?: oldButtons.takeIf { it.size == buttons.size }?.getOrNull(index) ?: return@forEachIndexed
+            if (old === button) return@forEachIndexed
+            val value = old.badgeValue
+            if (value != null) {
+                button.badgeAttributes = old.badgeAttributes
+                button.badgeValue = value
+            } else {
+                old.cylMoveBadgeTo(button)
+                if (old.isShowingBadge) old.badgeAnchorView.cylMoveBadgeTo(button.badgeAnchorView)
+            }
+        }
+        val plus = plusButton
+        if (oldPlus != null && plus != null && plus !== oldPlus) oldPlus.cylMoveBadgeTo(plus)
+    }
+
+    /**
+     * [EN] Dark Mode changed: every tab's animation swaps to the current style (#442). [CN] 深色模式变化：每个 Tab 的动画切换为当前风格（#442）。
+     */
     override fun onConfigurationChanged(newConfig: android.content.res.Configuration?) {
         super.onConfigurationChanged(newConfig)
-        for (button in buttons) button.cyl_reloadTabBarItemAnimationViewForCurrentStyle()
-        plusButton?.cyl_reloadTabBarItemAnimationViewForCurrentStyle()
+        cyl_reloadAnimationsForStyle()
         // [EN] A manager that follows Dark Mode (`identifierForTrait`, e.g. a dark skin of a configuration) switches now, as iOS does. [CN] 跟随深色模式的管理器（`identifierForTrait`，例如配置中的深色皮肤）立即切换，与 iOS 一致。
         newConfig?.let { configuration -> tabBarController?.cyl_themeManager?.takeIf { it.identifierForTrait != null }?.updateThemeForTraitCollection(configuration) }
+        // [EN] A live light / dark switch (the app handles `uiMode` itself, as a Flutter or React Native host does): the style's mode-dependent colors are
+        //      resolved again (the bar background, the default tints that every tab's title and icon color follow) and the bar is repainted. Without it the bar kept the
+        //      old mode's background under the new mode's icon colors (near-white icons on a light bar).
+        // [CN] 运行中切换浅色 / 深色（App 自己处理 `uiMode`，如 Flutter 或 React Native 宿主）：重新解析样式随模式变化的颜色（TabBar 背景、各 Tab 标题与图标颜色所用的
+        //      默认着色），并重绘 TabBar。否则 TabBar 会在新模式的图标颜色下保留旧模式的背景（浅色 TabBar 上近乎白色的图标）。
+        cyl_repaintForStyle()
     }
 
-    /** [EN] The iOS globals `CYLTabbarItemsCount`, `CYLPlusButtonIndex`, `CYLPlusButtonWidth`, `CYLTabBarItemWidth`, `CYLTabBarHeight`: the latest tab bar's values. [CN] iOS 的全局变量：最近布局的 TabBar 的值。 */
+    private fun cyl_reloadAnimationsForStyle() {
+        for (button in buttons) button.cyl_reloadTabBarItemAnimationViewForCurrentStyle()
+        plusButton?.cyl_reloadTabBarItemAnimationViewForCurrentStyle()
+    }
+
+    private fun cyl_repaintForStyle() {
+        tabBarController?.let { controller ->
+            styleRenderer.applyBackgroundColor(this, controller.cyl_tabBarBackgroundColor)
+            refreshSelection()
+        }
+        invalidate()
+    }
+
+    /**
+     * [EN] A skin changed the bar's interface style: its views resolve their colors again, as after a light / dark switch. It does
+     *      not run `onConfigurationChanged`, which also lets the system theme choose the skin and would undo the app's choice.
+     * [CN] 皮肤改变了 TabBar 的界面样式：各视图像切换浅色 / 深色后一样重新解析颜色。不调用 `onConfigurationChanged`，因为它还会按系统主题选择皮肤，
+     *      从而撤销应用的选择。
+     */
+    internal fun cyl_refreshForStyle() {
+        cyl_reloadAnimationsForStyle()
+        for (index in 0 until childCount) getChildAt(index).dispatchConfigurationChanged(resources.configuration)
+        cyl_repaintForStyle()
+    }
+
+    /**
+     * [EN] The iOS globals `CYLTabbarItemsCount`, `CYLPlusButtonIndex`, `CYLPlusButtonWidth`, `CYLTabBarItemWidth`, `CYLTabBarHeight`: the latest tab bar's values. [CN] iOS 的全局变量：最近布局的 TabBar 的值。
+     */
     private fun updateGlobals() {
-        CYLTabbarItemsCount = buttons.size
+        CYLTabbarItemsCount = slotButtons.size
         CYLPlusButtonIndex = plusButtonIndex()
         CYLPlusButtonWidth = plusButton?.let { it.width / resources.displayMetrics.density } ?: 0f
         CYLTabBarItemWidth = tabBarItemWidth
@@ -613,7 +1004,10 @@ class CYLTabBar(context: Context) : ViewGroup(context) {
 
     internal fun refreshSelection() {
         val controller = tabBarController ?: return
-        buttons.forEachIndexed { index, button -> button.apply(index == controller.selectedIndex && !plusButtonActive, this) }
+        val moreSelected = controller.cyl_isMoreSelected
+        buttons.forEachIndexed { index, button -> button.apply(index == controller.selectedIndex && !plusButtonActive && !moreSelected, this) }
+        // [EN] "More" is selected while its list or a tab under it shows. [CN] 显示其列表或其下的 Tab 时，「更多」为选中状态。
+        cyl_moreButton?.apply(!plusButtonActive && (moreSelected || controller.selectedIndex >= cyl_visibleTabCount), this)
         plusButton?.let { refreshPlusButtonTitle(it, controller) }
         shadow.setBackgroundColor(cyl_shadowColor ?: Color.TRANSPARENT)
         layoutIndicator(animated = true)
@@ -622,7 +1016,9 @@ class CYLTabBar(context: Context) : ViewGroup(context) {
         invalidate()
     }
 
-    /** [EN] The plus button's selection and title colors, after a selection change. [CN] 选中状态变化后，PlusButton 的选中状态与标题颜色。 */
+    /**
+     * [EN] The plus button's selection and title colors, after a selection change. [CN] 选中状态变化后，PlusButton 的选中状态与标题颜色。
+     */
     private fun refreshPlusButtonTitle(plus: CYLPlusButton, controller: CYLTabBarController) {
         plus.isSelected = plusButtonActive
         if (plus.cyl_alignsTitleWithTabBarItemTitles()) {
@@ -648,20 +1044,26 @@ class CYLTabBar(context: Context) : ViewGroup(context) {
         plus.titleLabel.setTextColor(if (plusButtonActive) selectedColor else normalColor)
     }
 
-    private fun indicatorTarget(): Int = if (plusButtonActive) -1 else tabBarController?.selectedIndex ?: -1
+    private fun indicatorTarget(): Int = when {
+        plusButtonActive -> -1
+        tabBarController?.cyl_isMoreSelected == true -> cyl_visibleTabCount
+        else -> tabBarController?.selectedIndex ?: -1
+    }
 
-    /** [EN] `layoutIndicator`: puts the indicator on the selected tab, moving it there when `animated`. [CN] 把指示条放到选中 Tab 上，`animated` 时移动过去。 */
+    /**
+     * [EN] `layoutIndicator`: puts the indicator on the selected tab, moving it there when `animated`. [CN] 把指示条放到选中 Tab 上，`animated` 时移动过去。
+     */
     private fun layoutIndicator(animated: Boolean) {
         val indicator = cyl_indicator ?: return
         val target = indicatorTarget()
-        val targetButton = buttons.getOrNull(target)
+        val targetButton = barButtonOfTab(target)
         if (targetButton == null || targetButton.width == 0) {
             if (target < 0) indicator.hide()
             indicatorIndex = if (targetButton == null) -1 else indicatorIndex
             invalidate()
             return
         }
-        val previous = buttons.getOrNull(indicatorIndex)
+        val previous = barButtonOfTab(indicatorIndex)
         indicatorAnimator?.cancel()
         if (animated && previous != null && previous !== targetButton && cyl_indicatorAnimationDuration > 0) {
             indicatorAnimator = android.animation.ValueAnimator.ofFloat(0f, 1f).apply {
@@ -683,7 +1085,9 @@ class CYLTabBar(context: Context) : ViewGroup(context) {
 
     private fun indicatorWidth(button: CYLTabBarItemButton, follows: Boolean): Int = if (follows) minOf(button.width, button.cyl_contentWidth()) else button.width
 
-    /** [EN] `layoutIndicatorInTransition`: between two tabs, position, width and color blended by `fraction`. [CN] 在两个 Tab 之间，按 `fraction` 渐变位置、宽度与颜色。 */
+    /**
+     * [EN] `layoutIndicatorInTransition`: between two tabs, position, width and color blended by `fraction`. [CN] 在两个 Tab 之间，按 `fraction` 渐变位置、宽度与颜色。
+     */
     private fun layoutIndicatorInTransition(from: CYLTabBarItemButton, to: CYLTabBarItemButton, fraction: Float) {
         val indicator = cyl_indicator ?: return
         val follows = indicator.widthFollowsContent
@@ -702,23 +1106,25 @@ class CYLTabBar(context: Context) : ViewGroup(context) {
      *      `CYLTabBarController.cyl_swipesBetweenPages` 会自行调用。
      */
     fun cyl_updateIndicatorPosition(index: Int, offsetPercent: Float) {
-        val from = buttons.getOrNull(index) ?: return
+        val from = barButtonOfTab(index) ?: return
         indicatorAnimator?.cancel()
         if (offsetPercent == 0f) {
             refreshSelection()
             return
         }
-        val to = buttons.getOrNull(if (offsetPercent < 0) index - 1 else index + 1) ?: return
+        val to = barButtonOfTab(if (offsetPercent < 0) index - 1 else index + 1) ?: return
         val fraction = kotlin.math.abs(offsetPercent).coerceAtMost(1f)
         from.cyl_setSelectionFraction(1 - fraction, this)
         to.cyl_setSelectionFraction(fraction, this)
         layoutIndicatorInTransition(from, to, fraction)
     }
 
-    /** [EN] In the scrollable mode, scrolls the selected tab to the middle when it can. [CN] 滚动模式下，尽量把选中 Tab 滚动到中间。 */
+    /**
+     * [EN] In the scrollable mode, scrolls the selected tab to the middle when it can. [CN] 滚动模式下，尽量把选中 Tab 滚动到中间。
+     */
     private fun scrollSelectedTabIntoView() {
         if (maxScrollX <= 0) return
-        val button = buttons.getOrNull(indicatorTarget()) ?: return
+        val button = barButtonOfTab(indicatorTarget()) ?: return
         if (button.width == 0) return
         val target = (button.left + button.width / 2 - width / 2).coerceIn(0, maxScrollX)
         scroller.forceFinished(true)
@@ -726,7 +1132,9 @@ class CYLTabBar(context: Context) : ViewGroup(context) {
         startScrollStep()
     }
 
-    /** [EN] Drives the scroller once per frame (not from `computeScroll`, so it also runs without a draw pass). [CN] 每帧推进 scroller（不依赖 `computeScroll`，没有绘制时也能运行）。 */
+    /**
+     * [EN] Drives the scroller once per frame (not from `computeScroll`, so it also runs without a draw pass). [CN] 每帧推进 scroller（不依赖 `computeScroll`，没有绘制时也能运行）。
+     */
     private val scrollStep = Runnable { stepScroll() }
 
     private fun stepScroll() {
@@ -783,7 +1191,7 @@ class CYLTabBar(context: Context) : ViewGroup(context) {
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         val width = MeasureSpec.getSize(widthMeasureSpec)
-        val tabBarHeight = ((tabBarController?.tabBarHeight ?: CYLConstants.CYLTabBarHeight) * resources.displayMetrics.density).toInt()
+        val tabBarHeight = ((tabBarController?.tabBarHeight ?: CYLConstants.CYLDefaultTabBarHeight) * resources.displayMetrics.density).toInt()
         val barHeight = styleRenderer.barHeight(this, tabBarHeight, cyl_safeAreaBottom)
         styleRenderer.itemsFrame(this, width, barHeight, tabBarHeight, cyl_safeAreaBottom, cyl_itemsFrame)
         val height = cyl_itemsFrame.height()
@@ -792,7 +1200,7 @@ class CYLTabBar(context: Context) : ViewGroup(context) {
         contentWidth = slotWidths.sum()
         val plusIndex = plusButtonIndex()
         var slot = 0
-        for ((index, button) in buttons.withIndex()) {
+        for ((index, button) in slotButtons.withIndex()) {
             if (index == plusIndex) slot++
             button.measure(MeasureSpec.makeMeasureSpec(slotWidths.getOrElse(slot) { 0 }, MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(height, MeasureSpec.EXACTLY))
             slot++
@@ -809,48 +1217,92 @@ class CYLTabBar(context: Context) : ViewGroup(context) {
         val slots = slotCount()
         val spacing = styleRenderer.itemSpacing(this)
         val equal = IntArray(slots) { (width - spacing * maxOf(slots - 1, 0)) / maxOf(slots, 1) }
+        cyl_weightedSlotWidths(slots, equal)?.let { return it }
         if (cyl_scrollMode == CYLTabBarScrollMode.Fixed || slots == 0) return equal
         val space = (cyl_itemSpaceInScrollMode * resources.displayMetrics.density).toInt()
         val plusIndex = plusButtonIndex()
         var button = 0
         val widths = IntArray(slots) { slot ->
             if (slot == plusIndex) maxOf(plusButton?.measuredWidth ?: 0, width / maxOf(slots, 1) / 2)
-            else buttons[button++].cyl_contentWidth() + space
+            else slotButtons[button++].cyl_contentWidth() + space
         }
         return if (widths.sum() <= width) equal else widths
     }
 
+    /**
+     * [EN] `cyl_itemWidthWeights` in the fixed mode (QMUI's space weight): the plus button keeps an equal share, the tabs
+     *      share the rest by weight (a missing, zero or invalid weight counts as 1). Null without weights.
+     * [CN] 固定模式下的 `cyl_itemWidthWeights`（QMUI 的按权重分配宽度）：PlusButton 保持等分宽度，其余宽度按权重分给各 Tab（缺少、为 0 或无效的权重按 1 计）。
+     *      没有权重时为 null。
+     */
+    private fun cyl_weightedSlotWidths(slots: Int, equal: IntArray): IntArray? {
+        val weights = cyl_itemWidthWeights ?: return null
+        if (cyl_scrollMode != CYLTabBarScrollMode.Fixed || slotButtons.isEmpty()) return null
+        val plusIndex = plusButtonIndex()
+        val share = equal.firstOrNull() ?: 0
+        val available = equal.sum() - (if (plusIndex >= 0) share else 0)
+        val tabWeights = slotButtons.indices.map { index -> weights.getOrNull(index)?.takeIf { it.isFinite() && it > 0f } ?: 1f }
+        val total = tabWeights.sum()
+        var button = 0
+        return IntArray(slots) { slot -> if (slot == plusIndex) share else (available * tabWeights[button++] / total).toInt() }
+    }
+
     private fun slotLeft(slot: Int): Int { var left = cyl_itemsFrame.left + slot * styleRenderer.itemSpacing(this); for (index in 0 until slot) left += slotWidths.getOrElse(index) { 0 }; return left }
+
+    /**
+     * [EN] Right to left: the language chosen with [CYLLocalization.language] when there is one, else the resolved layout
+     *      direction. The language decides on its own because Android resolves a view's direction to left to right in an
+     *      app without `android:supportsRtl="true"` (the Flutter template, for one).
+     * [CN] 是否从右到左：设置了 [CYLLocalization.language] 时由该语言决定，否则使用解析后的布局方向。由语言单独决定，是因为 App 未声明
+     *      `android:supportsRtl="true"` 时（例如 Flutter 模板），Android 会把视图方向解析为从左到右。
+     */
+    val cyl_isRightToLeftLayout: Boolean
+        get() = CYLLocalization.language?.let(CYLLocalization::isRightToLeft) ?: (layoutDirection == View.LAYOUT_DIRECTION_RTL)
+
+    /**
+     * [EN] Where a slot starts on screen: mirrored in a right-to-left layout (e.g. Arabic), so the first tab is on the
+     *      right, as iOS (`-changeXForChildView:…`).
+     * [CN] 槽位在屏幕上的起点：从右到左布局（如阿拉伯语）下镜像，使第一个 Tab 位于最右侧，与 iOS 相同（`-changeXForChildView:…`）。
+     */
+    private fun slotStart(slot: Int): Int {
+        val left = slotLeft(slot)
+        if (!cyl_isRightToLeftLayout) return left
+        return cyl_itemsFrame.left + cyl_itemsFrame.right - left - slotWidths.getOrElse(slot) { 0 }
+    }
 
     override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) {
         val density = resources.displayMetrics.density
-        styleRenderer.itemsFrame(this, width, height, ((tabBarController?.tabBarHeight ?: CYLConstants.CYLTabBarHeight) * density).toInt(), cyl_safeAreaBottom, cyl_itemsFrame)
+        styleRenderer.itemsFrame(this, width, height, ((tabBarController?.tabBarHeight ?: CYLConstants.CYLDefaultTabBarHeight) * density).toInt(), cyl_safeAreaBottom, cyl_itemsFrame)
         if (slotWidths.size != slotCount()) slotWidths = computeSlotWidths(cyl_itemsFrame.width())
         val plusIndex = plusButtonIndex()
         var slot = 0
-        for ((index, button) in buttons.withIndex()) {
+        for ((index, button) in slotButtons.withIndex()) {
             if (index == plusIndex) slot++
-            val slotStart = slotLeft(slot)
+            val slotStart = slotStart(slot)
             val left = slotStart + (cyl_itemEdgeInsets.left * density).toInt()
             val itemsTop = cyl_itemsFrame.top
             button.layout(left, itemsTop + (cyl_itemEdgeInsets.top * density).toInt(), slotStart + slotWidths.getOrElse(slot) { 0 } - (cyl_itemEdgeInsets.right * density).toInt(), itemsTop + itemsHeight - (cyl_itemEdgeInsets.bottom * density).toInt())
             slot++
         }
-        plusButton?.let { plus -> val plusWidth = slotWidths.getOrElse(plusIndex) { 0 }; layoutPlusButton(plus, slotLeft(plusIndex) + plusWidth / 2, plusWidth, density) }
+        plusButton?.let { plus -> val plusWidth = slotWidths.getOrElse(plusIndex) { 0 }; layoutPlusButton(plus, slotStart(plusIndex) + plusWidth / 2, plusWidth, density) }
         if (scrollX > maxScrollX) scrollTo(maxScrollX, 0)
         layoutFixedChildren()
         if (changed || indicatorAnimator == null) layoutIndicator(animated = false)
         for (child in 0 until childCount) {
             // [EN] Badges of the plus button (or any direct child) follow their host after a layout. [CN] PlusButton（或任何直接子视图）的角标在布局后跟随宿主。
             val badge = getChildAt(child) as? CYLBadgeView ?: continue
-            badge.host?.cyl_refreshBadge()
+            badge.host?.cylRefreshBadge()
         }
         updateGlobals()
         didLayoutSubViewsBlock?.invoke(this)
     }
 
-    /** [EN] The plus button centered on `centerX`, its centerY from the multiplier and offset, grown down to the tab titles' line when the title is aligned. [CN] PlusButton 以 `centerX` 居中，centerY 来自倍数与偏移；标题对齐时向下延伸到 Tab 标题所在的线。 */
-    /** [EN] The shadow line, background and effect views stay in place while the tabs scroll. [CN] 阴影线、背景与效果视图在 Tab 滚动时保持不动。 */
+    /**
+     * [EN] The plus button centered on `centerX`, its centerY from the multiplier and offset, grown down to the tab titles' line when the title is aligned. [CN] PlusButton 以 `centerX` 居中，centerY 来自倍数与偏移；标题对齐时向下延伸到 Tab 标题所在的线。
+     */
+    /**
+     * [EN] The shadow line, background and effect views stay in place while the tabs scroll. [CN] 阴影线、背景与效果视图在 Tab 滚动时保持不动。
+     */
     private fun layoutFixedChildren() {
         val density = resources.displayMetrics.density
         shadow.layout(scrollX, 0, scrollX + width, maxOf(1, (0.5f * density).toInt()))
@@ -894,10 +1346,14 @@ class CYLTabBar(context: Context) : ViewGroup(context) {
 
     private val touchableAreaPaint = Paint(Paint.ANTI_ALIAS_FLAG)
 
-    /** [EN] True while the plus button is drawn on its own, after everything else. [CN] 单独绘制 PlusButton（在其他内容之后）时为 true。 */
+    /**
+     * [EN] True while the plus button is drawn on its own, after everything else. [CN] 单独绘制 PlusButton（在其他内容之后）时为 true。
+     */
     private var drawingPlusButtonLast = false
 
-    /** [EN] The plus button is skipped in the children's pass and drawn last by `dispatchDraw`. [CN] PlusButton 在子视图的绘制中跳过，由 `dispatchDraw` 最后绘制。 */
+    /**
+     * [EN] The plus button is skipped in the children's pass and drawn last by `dispatchDraw`. [CN] PlusButton 在子视图的绘制中跳过，由 `dispatchDraw` 最后绘制。
+     */
     override fun drawChild(canvas: Canvas, child: View, drawingTime: Long): Boolean {
         if (child === plusButton && !drawingPlusButtonLast) return false
         return super.drawChild(canvas, child, drawingTime)
@@ -930,10 +1386,14 @@ class CYLTabBar(context: Context) : ViewGroup(context) {
         }
     }
 
-    /** [EN] Whether a touch (in this bar's coordinates) falls in the plus button's touchable rect, inside or outside the bar (#91). [CN] 触摸（本 TabBar 坐标）是否落在 PlusButton 的可点击矩形内，无论在 TabBar 内外（#91）。 */
+    /**
+     * [EN] Whether a touch (in this bar's coordinates) falls in the plus button's touchable rect, inside or outside the bar (#91). [CN] 触摸（本 TabBar 坐标）是否落在 PlusButton 的可点击矩形内，无论在 TabBar 内外（#91）。
+     */
     fun cyl_plusButtonTouchable(x: Float, y: Float): Boolean = plusButton?.touchableRect()?.contains((x + scrollX).toInt(), y.toInt()) ?: false
 
-    /** [EN] Sends a touch (in this bar's coordinates) to the plus button. [CN] 把触摸（本 TabBar 坐标）交给 PlusButton。 */
+    /**
+     * [EN] Sends a touch (in this bar's coordinates) to the plus button. [CN] 把触摸（本 TabBar 坐标）交给 PlusButton。
+     */
     fun cyl_dispatchTouchToPlusButton(event: MotionEvent): Boolean {
         val plus = plusButton ?: return false
         val forwarded = MotionEvent.obtain(event).apply { offsetLocation(scrollX - plus.left.toFloat(), -plus.top.toFloat()) }
@@ -956,11 +1416,15 @@ class CYLTabBar(context: Context) : ViewGroup(context) {
 
     private var plusRoutedTouch = false
 
-    /** [EN] `-cyl_tabBarButtonWithTabIndex:`. [CN] 第 `index` 个 Tab 的按钮。 */
+    /**
+     * [EN] `-cyl_tabBarButtonWithTabIndex:`. [CN] 第 `index` 个 Tab 的按钮。
+     */
     fun cyl_tabBarButtonWithTabIndex(index: Int): CYLTabBarItemButton? = buttons.getOrNull(index)
 
     companion object {
-        /** [EN] The iOS globals (`CYLTabBarController.h`), updated by the latest tab bar layout. [CN] iOS 的全局变量，由最近一次 TabBar 布局更新。 */
+        /**
+         * [EN] The iOS globals (`CYLTabBarController.h`), updated by the latest tab bar layout. [CN] iOS 的全局变量，由最近一次 TabBar 布局更新。
+         */
         @JvmStatic var CYLTabbarItemsCount: Int = 0
         @JvmStatic var CYLPlusButtonIndex: Int = -1
         @JvmStatic var CYLPlusButtonWidth: Float = 0f
@@ -969,5 +1433,7 @@ class CYLTabBar(context: Context) : ViewGroup(context) {
     }
 }
 
-/** [EN] The size of a tab's image view in UIKit's Liquid Glass tab bar, where iOS anchors its badge. [CN] UIKit 液态玻璃 TabBar 中 Tab 图片视图的尺寸，iOS 角标锚定于此。 */
+/**
+ * [EN] The size of a tab's image view in UIKit's Liquid Glass tab bar, where iOS anchors its badge. [CN] UIKit 液态玻璃 TabBar 中 Tab 图片视图的尺寸，iOS 角标锚定于此。
+ */
 internal const val CYL_LIQUID_GLASS_TAB_IMAGE_DP = 22f

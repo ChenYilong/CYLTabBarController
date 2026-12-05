@@ -8,8 +8,15 @@ on:
       - "README.md"
       - "docs/**"
       - "CYLTabBarController/**/*.h"
+      - "CYLTabBarController/**/*.swift"
+      - "scripts/check-swift-protocol-bodies.py"
       - "scripts/update-docs-navigation.py"
       - "scripts/sync-agent-skills.py"
+      - "scripts/sync-example-shared.py"
+      - "scripts/android-library-strings.py"
+      - "scripts/android-demo-strings.py"
+      - "CYLTabBarController/Resources/**"
+      - "CrossPlatform/**"
       - ".agents/**"
       - ".claude/**"
       - "Example*/**"
@@ -19,8 +26,15 @@ on:
       - "README.md"
       - "docs/**"
       - "CYLTabBarController/**/*.h"
+      - "CYLTabBarController/**/*.swift"
+      - "scripts/check-swift-protocol-bodies.py"
       - "scripts/update-docs-navigation.py"
       - "scripts/sync-agent-skills.py"
+      - "scripts/sync-example-shared.py"
+      - "scripts/android-library-strings.py"
+      - "scripts/android-demo-strings.py"
+      - "CYLTabBarController/Resources/**"
+      - "CrossPlatform/**"
       - ".agents/**"
       - ".claude/**"
       - "Example*/**"
@@ -37,3 +51,13 @@ jobs:
         run: python3 scripts/update-docs-navigation.py --check
       - name: Check the agent skills
         run: python3 scripts/sync-agent-skills.py --check
+      # [EN] Copies generated from the library's string tables and Example-Shared. [CN] 由库的字符串表与 Example-Shared 生成的副本。
+      - name: Check the examples' shared data and translations
+        run: python3 scripts/sync-example-shared.py --check
+      - name: Check the Android library strings
+        run: python3 scripts/android-library-strings.py --check
+      - name: Check the Android example strings
+        run: python3 scripts/android-demo-strings.py --check
+      # [EN] A Swift protocol holds requirements only, no bodies (docs/instructions/code.md): catches Swift written without a compiler. [CN] Swift 协议只含要求、不含函数体：发现未经编译器编写的 Swift 错误。
+      - name: Check the Swift protocol bodies
+        run: python3 scripts/check-swift-protocol-bodies.py CYLTabBarController

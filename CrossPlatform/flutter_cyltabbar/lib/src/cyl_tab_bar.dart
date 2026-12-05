@@ -33,6 +33,9 @@ class CYLTabBarItem {
     this.image,
     this.selectedImage,
     this.identifier,
+    this.iconRenderingMode,
+    this.iconColor,
+    this.selectedIconColor,
     this.attributes = const {},
   });
 
@@ -43,6 +46,14 @@ class CYLTabBarItem {
   /// `CYLTabBarItemIdentifier`, reported by [CYLTabBar.onTabSelect].
   final String? identifier;
 
+  /// Issue #787: `'template'` (one image, tinted with [iconColor] / [selectedIconColor], else the bar's tint),
+  /// `'original'` (keeps its colors) or `'automatic'`. Wins over [CYLTabBar.iconRenderingMode].
+  final String? iconRenderingMode;
+
+  /// Icon colors such as `#8E8E93`, unselected and selected.
+  final String? iconColor;
+  final String? selectedIconColor;
+
   /// Any other key of a tab in the configuration file, e.g. `CYLTabBarItemTitlePositionAdjustment`.
   final Map<String, Object?> attributes;
 
@@ -52,6 +63,9 @@ class CYLTabBarItem {
         if (identifier != null) 'CYLTabBarItemIdentifier': identifier,
         if (image != null) 'CYLTabBarItemImage': image!.value,
         if (selectedImage != null) 'CYLTabBarItemSelectedImage': selectedImage!.value,
+        if (iconRenderingMode != null) 'CYLTabBarItemIconRenderingMode': iconRenderingMode,
+        if (iconColor != null) 'CYLTabBarItemIconColor': iconColor,
+        if (selectedIconColor != null) 'CYLTabBarItemSelectedIconColor': selectedIconColor,
       };
 }
 
@@ -181,6 +195,10 @@ class CYLTabBarBadge {
 ///
 /// On Android the activity must be a `FlutterFragmentActivity`.
 class CYLTabBar extends StatefulWidget {
+  /// Set by a platform package (flutter_cyltabbar_ohos) for platforms this one has no view for.
+  static Widget Function(String viewType, Map<String, Object?> creationParams, void Function(int id) onPlatformViewCreated)?
+      platformViewBuilder;
+
   const CYLTabBar({
     super.key,
     this.items = const [],
@@ -189,7 +207,16 @@ class CYLTabBar extends StatefulWidget {
     this.tapAnimation,
     this.swipeToSwitchTab,
     this.animationSpeed,
+    this.iconRenderingMode,
+    this.iconColor,
+    this.selectedIconColor,
     this.plusButton,
+    this.configurationRoute,
+    this.manifestRoute,
+    this.manifestURL,
+    this.onManifestApply,
+    this.onManifestFail,
+    this.onLifecycleEvent,
     this.configuration = const {},
     this.selectedIndex,
     this.badgeValues = const [],
@@ -198,12 +225,22 @@ class CYLTabBar extends StatefulWidget {
     this.badgeStyles = const [],
     this.plusButtonBadge,
     this.tabCoverImages = const [],
+    this.tabCoverDarkImages = const [],
     this.onTabSelect,
     this.onPlusButtonPress,
     this.onTabLongPress,
     this.loggedIn,
     this.onLoginRequest,
     this.onLoginStateChange,
+    this.language,
+    this.tabBarHidden = false,
+    this.memoryWarningRequest = 0,
+    this.playbackSpeed,
+    this.playbackLoops = false,
+    this.playAllRequest = 0,
+    this.animationsPaused = false,
+    this.onMemoryWarning,
+    this.titlePositionAdjustment,
   });
 
   /// The tabs: `CYLTabBarControllerTabBarItemsAttributes`.
@@ -223,6 +260,13 @@ class CYLTabBar extends StatefulWidget {
 
   /// The playback speed of the animated tab icons (1: the file's own).
   final double? animationSpeed;
+
+  /// Issue #787: the icon rendering mode of every tab without its own: `'template'`, `'original'` or `'automatic'`.
+  final String? iconRenderingMode;
+
+  /// The icon colors of every tab without its own, such as `#8E8E93`, unselected and selected.
+  final String? iconColor;
+  final String? selectedIconColor;
 
   final CYLTabBarPlusButton? plusButton;
 
@@ -249,6 +293,10 @@ class CYLTabBar extends StatefulWidget {
   /// An image covering each tab's icon in both states, null for none.
   final List<CYLTabBarImage?> tabCoverImages;
 
+  /// The covers while the tab bar is dark (the skin's interface style first, else the system), by the same index as
+  /// [tabCoverImages]. Without an entry the light cover shows in both; an entry without a light one shows no cover.
+  final List<CYLTabBarImage?> tabCoverDarkImages;
+
   /// A tab was selected by a tap: its index in [items] and its identifier; the plus button's own page gives index -1.
   final void Function(int index, String identifier)? onTabSelect;
 
@@ -267,13 +315,83 @@ class CYLTabBar extends StatefulWidget {
   /// The login state the tab bar uses, sent once it is built: start from it to keep the login across launches.
   final ValueChanged<bool>? onLoginStateChange;
 
+  /// The language of the library's own texts (badge and plus button accessibility texts) and of the layout direction: a
+  /// language code such as 'ar' or 'zh-Hans'; null for the device language. A right-to-left language lays the tab bar out
+  /// right to left. The tab titles come from [items]: translate them there.
+  final String? language;
+
+  /// Hides or shows the tab bar, animated, in every style (`-[CYLTabBarController setTabBarHidden:animated:]`). A hidden
+  /// tab bar takes no touches: the page under it gets them.
+  final bool tabBarHidden;
+
+  /// Issue #426: each increase simulates a memory warning once (`+[CYLTabBarController cyl_simulateMemoryWarningForTabBarController:]`);
+  /// [onMemoryWarning] then reports what happened to each tab, one line per tab, in the library's language. The
+  /// configuration decides what is unloaded (`CYLTabBarControllerUnloadsUnselectedViewsOnMemoryWarning`,
+  /// `CYLTabBarControllerKeepsLoadedTabBarItemIdentifiers`).
+  final int memoryWarningRequest;
+
+  /// The playback speed of every tab icon animation, changed live (`tabBarItemAnimationSpeed`), e.g. 0.25 to 3; null or 0
+  /// or less: the library's default. Applies to the animations already playing. ([animationSpeed] is the speed in the
+  /// configuration: it is read when the tab bar is built, so changing it rebuilds the tab bar.)
+  final double? playbackSpeed;
+
+  /// Whether the tab icon animations repeat until this is false, changed live (`tabBarItemAnimationLoops`); applies to
+  /// the animations already playing.
+  final bool playbackLoops;
+
+  /// Each increase plays every tab icon animation again from progress 0, with [playbackSpeed] and [playbackLoops]
+  /// ("Play all", `-[CYLTabBarController cyl_playAllTabBarItemAnimations]`).
+  final int playAllRequest;
+
+  /// True pauses every playing tab icon animation, false resumes them (`cyl.animation.didPause` / `didResume` follow). Set it
+  /// from your list's scroll notifications. 为 true 时暂停所有正在播放的 Tab 图标动画，为 false 时恢复；据列表的滚动通知设置。
+  final bool animationsPaused;
+  final ValueChanged<String>? onMemoryWarning;
+
+  /// The title offset of every tab (dx horizontal, dy vertical), set at runtime
+  /// (`-[CYLTabBarController setTitlePositionAdjustment:]`) without building the tab bar again; it wins over
+  /// `CYLTabBarControllerTitlePositionAdjustment` of the configuration. A plus button that aligns its title follows. Null
+  /// keeps the configuration's.
+  final Offset? titlePositionAdjustment;
+
+  /// A resource route to a configuration file built into the app or in its sandbox (docs/Resource-Routes.md), e.g.
+  /// `bundle:Configurations?name=tabbar` or `sandbox:Caches/tabbar?name=tabbar&theme=dark`. The file is read first; the
+  /// other parameters and [configuration] win over its keys.
+  final String? configurationRoute;
+
+  /// A resource route to a tab bar manifest (docs/Configuration-Manifest.md): tabs, plus button, themes and their images,
+  /// version, platforms. The manifest is read first; the other parameters and [configuration] win over it.
+  final String? manifestRoute;
+
+  /// The URL of a tab bar manifest to download (docs/Configuration-Manifest.md). The manifest is downloaded, and its
+  /// configuration is applied under the configuration of the other parameters, which win over it. A failed download falls
+  /// back to the cached or the embedded manifest, and [onManifestFail] says why.
+  final String? manifestURL;
+
+  /// The manifest was applied: its source is 'remote', 'cache' or 'embedded'.
+  final ValueChanged<String>? onManifestApply;
+
+  /// The manifest could not be downloaded: the message says why, and another source was used if there was one.
+  final ValueChanged<String>? onManifestFail;
+
+  /// An animation (`cyl.animation.didStart` / `didPause` / `didResume` / `didStop`) or badge (`cyl.badge.didShow` /
+  /// `didClear` / `didBecomeReady` / `animationDidStart` / `animationDidStop`) moment of any tab view, with the info the
+  /// poster passed. Names match `AnimationEvents` and `BadgeEvents` of the CYLDeallocBlockExecutor library.
+  /// 任意 Tab 视图的动画或角标时机，附带发出方传入的信息；名称与 CYLDeallocBlockExecutor 库的 AnimationEvents、BadgeEvents 一致。
+  final void Function(String name, Map<String, String> userInfo)? onLifecycleEvent;
+
   /// The configuration sent to the native library.
   Map<String, Object?> buildConfiguration() => {
+        if (configurationRoute != null) 'CYLTabBarControllerConfigurationRoute': configurationRoute,
+        if (manifestRoute != null) 'CYLTabBarControllerManifestRoute': manifestRoute,
         if (styleType != null) 'CYLTabBarControllerStyleType': styleType,
         if (userInterfaceStyle != null) 'CYLTabBarControllerUserInterfaceStyle': userInterfaceStyle,
         if (tapAnimation != null) 'CYLTabBarControllerTabButtonTapAnimation': tapAnimation,
         if (swipeToSwitchTab != null) 'CYLTabBarControllerSwipeToSwitchTab': swipeToSwitchTab,
         if (animationSpeed != null) 'CYLTabBarControllerTabBarItemAnimationSpeed': animationSpeed,
+        if (iconRenderingMode != null) 'CYLTabBarControllerIconRenderingMode': iconRenderingMode,
+        if (iconColor != null) 'CYLTabBarControllerIconColor': iconColor,
+        if (selectedIconColor != null) 'CYLTabBarControllerSelectedIconColor': selectedIconColor,
         if (items.isNotEmpty)
           'CYLTabBarControllerTabBarItemsAttributes': [for (final item in items) item.toConfiguration()],
         if (plusButton != null) 'CYLTabBarControllerPlusButton': plusButton!.toConfiguration(),
@@ -299,12 +417,26 @@ class _CYLTabBarState extends State<CYLTabBar> {
         'badgeStyles': _badgeStyles(widget),
         'plusButtonBadge': widget.plusButtonBadge?.toMap(),
         'tabCoverImages': _coverImages(widget),
+        'tabCoverDarkImages': _coverDarkImages(widget),
         'loggedIn': widget.loggedIn,
+        'language': widget.language,
+        'tabBarHidden': widget.tabBarHidden,
+        'playbackSpeed': widget.playbackSpeed,
+        'playbackLoops': widget.playbackLoops,
+        'titlePositionAdjustment': _titleOffset(widget),
+        'manifestURL': widget.manifestURL,
       };
+
+  static List<double>? _titleOffset(CYLTabBar bar) {
+    final offset = bar.titlePositionAdjustment;
+    return offset == null ? null : [offset.dx, offset.dy];
+  }
 
   static List<Map<String, Object?>?> _badgeStyles(CYLTabBar bar) => [for (final badge in bar.badgeStyles) badge?.toMap()];
 
   static List<String?> _coverImages(CYLTabBar bar) => [for (final image in bar.tabCoverImages) image?.value];
+
+  static List<String?> _coverDarkImages(CYLTabBar bar) => [for (final image in bar.tabCoverDarkImages) image?.value];
 
   @override
   void didUpdateWidget(CYLTabBar oldWidget) {
@@ -339,8 +471,41 @@ class _CYLTabBarState extends State<CYLTabBar> {
     if (!listEquals(coverImages, _coverImages(oldWidget))) {
       channel?.invokeMethod<void>('setTabCoverImages', coverImages);
     }
+    final coverDarkImages = _coverDarkImages(widget);
+    if (!listEquals(coverDarkImages, _coverDarkImages(oldWidget))) {
+      channel?.invokeMethod<void>('setTabCoverDarkImages', coverDarkImages);
+    }
+    if (widget.memoryWarningRequest > oldWidget.memoryWarningRequest) {
+      channel?.invokeMethod<String>('simulateMemoryWarning').then((report) {
+        if (report != null) widget.onMemoryWarning?.call(report);
+      });
+    }
+    if (widget.playbackSpeed != oldWidget.playbackSpeed) {
+      channel?.invokeMethod<void>('setPlaybackSpeed', widget.playbackSpeed);
+    }
+    if (widget.playbackLoops != oldWidget.playbackLoops) {
+      channel?.invokeMethod<void>('setPlaybackLoops', widget.playbackLoops);
+    }
+    if (widget.animationsPaused != oldWidget.animationsPaused) {
+      channel?.invokeMethod<void>('setAnimationsPaused', widget.animationsPaused);
+    }
+    if (widget.playAllRequest > oldWidget.playAllRequest) {
+      channel?.invokeMethod<void>('playAllAnimations');
+    }
+    if (widget.titlePositionAdjustment != oldWidget.titlePositionAdjustment) {
+      channel?.invokeMethod<void>('setTitlePositionAdjustment', _titleOffset(widget));
+    }
+    if (widget.tabBarHidden != oldWidget.tabBarHidden) {
+      channel?.invokeMethod<void>('setTabBarHidden', widget.tabBarHidden);
+    }
+    if (widget.language != oldWidget.language) {
+      channel?.invokeMethod<void>('setLanguage', widget.language);
+    }
     if (widget.loggedIn != oldWidget.loggedIn) {
       channel?.invokeMethod<void>('setLoggedIn', widget.loggedIn);
+    }
+    if (widget.manifestURL != oldWidget.manifestURL && widget.manifestURL != null) {
+      channel?.invokeMethod<void>('setManifestURL', widget.manifestURL);
     }
   }
 
@@ -374,6 +539,14 @@ class _CYLTabBarState extends State<CYLTabBar> {
           if (mounted && height > 0 && (height - _height).abs() >= 0.5) {
             setState(() => _height = height);
           }
+        case 'onManifestApply':
+          widget.onManifestApply?.call((arguments as String?) ?? '');
+        case 'onLifecycleEvent':
+          final moment = cylParseLifecycleEvent(arguments);
+          widget.onLifecycleEvent?.call(moment.name, moment.userInfo);
+          break;
+        case 'onManifestFail':
+          widget.onManifestFail?.call((arguments as String?) ?? '');
       }
     });
     _channel = channel;
@@ -425,7 +598,24 @@ class _CYLTabBarState extends State<CYLTabBar> {
           },
         );
       default:
-        return const SizedBox.shrink();
+        // HarmonyOS: flutter_cyltabbar_ohos registers its builder (UNVERIFIED, static 2026-12-05).
+        return CYLTabBar.platformViewBuilder?.call(_viewType, _creationParams, _onPlatformViewCreated) ??
+            const SizedBox.shrink();
     }
   }
+}
+
+
+/// Reads the `onLifecycleEvent` message of the native host: the event name and the info the poster passed. A malformed info
+/// still reports the moment, with an empty map. 解析原生宿主的 `onLifecycleEvent` 消息：事件名与发出方传入的信息；信息无效时仍报告该时机，信息为空。
+@visibleForTesting
+({String name, Map<String, String> userInfo}) cylParseLifecycleEvent(Object? arguments) {
+  final map = Map<Object?, Object?>.from((arguments as Map?) ?? const <Object?, Object?>{});
+  Map<String, String> info = <String, String>{};
+  try {
+    info = Map<String, String>.from(jsonDecode((map['userInfo'] as String?) ?? '{}') as Map<dynamic, dynamic>);
+  } catch (_) {
+    // A malformed payload still reports the moment. 载荷无效时仍报告该时机。
+  }
+  return (name: (map['name'] as String?) ?? '', userInfo: info);
 }

@@ -1,0 +1,13 @@
+diff --git a/Example-Android/cylanimateditem/src/main/kotlin/com/cyl/animateditem/CYLTabBarItemAnimationTint.kt b/Example-Android/cylanimateditem/src/main/kotlin/com/cyl/animateditem/CYLTabBarItemAnimationTint.kt
+index a61ce9ad0..df72b03a6 100644
+--- a/Example-Android/cylanimateditem/src/main/kotlin/com/cyl/animateditem/CYLTabBarItemAnimationTint.kt
++++ b/Example-Android/cylanimateditem/src/main/kotlin/com/cyl/animateditem/CYLTabBarItemAnimationTint.kt
+@@ -61,7 +61,7 @@ object CYLTabBarItemAnimationTint {
+     // [CN] Rive 视图没有「仅在颜色变化时」的判断：它的着色是 rive-android 内部视图上的 layer paint，该视图晚创建或被重置时会丢失，跳过重绘会让文件自身的（深色）
+     //      描边留在深色 TabBar 上（CYLRiveTintRedrawTest）。
+     fun applyToAnimationView(view: View, color: Int?) {
+-        if (view is CYLRiveTabBarItemAnimationView) view.drawTint(color) else apply(view, color)
++        if (view is CYLRiveTabBarItemAnimationView) { if (view.appliedTintColor != color) view.drawTint(color) } else apply(view, color)
+     }
+ 
+     // [EN] The views whose tint an item resolves (it knows both icon colors); their player and Rive view leave the tint to it. Weak, main thread only.

@@ -1,0 +1,92 @@
+{
+  "app": {
+    "signingConfigs": [],
+    "products": [
+      {
+        "name": "default",
+        "signingConfig": "default",
+        "targetSdkVersion": "6.0.1(21)",
+        "compatibleSdkVersion": "5.0.0(12)",
+        "runtimeOS": "HarmonyOS",
+        "buildOption": {
+          "strictMode": {
+            "caseSensitiveCheck": true,
+            "useNormalizedOHMUrl": true
+          }
+        }
+      }
+    ],
+    "buildModeSet": [
+      {
+        "name": "debug"
+      },
+      {
+        "name": "release"
+      },
+      {
+        "name": "emulatorTest"
+      }
+    ]
+  },
+  "modules": [
+    {
+      "name": "entry",
+      "srcPath": "./entry",
+      "targets": [
+        {
+          "name": "default",
+          "applyToProducts": [
+            "default"
+          ]
+        },
+        {
+          "name": "emulator",
+          "applyToProducts": [
+            "default"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "cyltabbar",
+      "srcPath": "./cyltabbar"
+    },
+    {
+      "name": "classifymenu",
+      "srcPath": "./cylclassifymenu"
+    },
+    {
+      "name": "cylutils",
+      "srcPath": "./cylutils"
+    },
+    {
+      "name": "cylbadge",
+      "srcPath": "./cylbadge"
+    },
+    {
+      "name": "cylanimateditem",
+      "srcPath": "./cylanimateditem"
+    },
+
+    {
+      "name": "cylanimateditem_lottie",
+      "srcPath": "./cylanimateditem_lottie"
+    },
+    {
+      "name": "cylanimateditem_pag",
+      "srcPath": "./cylanimateditem_pag"
+    },
+    {
+      "name": "cylanimateditem_rive",
+      "srcPath": "./cylanimateditem_rive"
+    },
+    {
+      "name": "cylanimateditemrive",
+      "srcPath": "./cylanimateditemrive"
+    },
+    {
+      "name": "cyldeallocblockexecutor",
+      "srcPath": "./cyldeallocblockexecutor"
+    }
+  ]
+}

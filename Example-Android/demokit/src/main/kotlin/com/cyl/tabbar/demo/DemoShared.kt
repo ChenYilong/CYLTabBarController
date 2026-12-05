@@ -11,7 +11,7 @@ import com.cyl.tabbar.CYLEnums
 import com.cyl.tabbar.CYLPlusButton
 import com.cyl.tabbar.CYLTabBarController
 import com.cyl.tabbar.CYLTabBarItemButton
-import com.cyl.tabbar.cyl_showBadgeValue
+import com.cyl.tabbar.cylShowBadgeValue
 
 /**
  * [EN] The tab bar style of a demo, chosen from the action bar as in the iOS examples, which have a "Liquid Glass" and a
@@ -84,7 +84,7 @@ object DemoPlusButtonBadge {
         val count = counts[controller] ?: 0
         if (!addingOne && count > 0) return
         counts[controller] = count + 1
-        plusButton.cyl_showBadgeValue((count + 1).toString(), CYLEnums.CYLBadgeAnimationType.Bounce)
+        plusButton.cylShowBadgeValue((count + 1).toString(), CYLEnums.CYLBadgeAnimationType.Bounce)
     }
 
     private fun setUpInteractions(controller: CYLTabBarController) {
@@ -96,7 +96,7 @@ object DemoPlusButtonBadge {
                 is CYLPlusButton -> control.titleLabel.text.toString().ifEmpty { "PlusButton" }
                 else -> "PlusButton"
             }
-            AlertDialog.Builder(tabBarController.activity).setTitle("Long pressed \"$name\"").setNegativeButton(android.R.string.cancel, null).show()
+            AlertDialog.Builder(tabBarController.activity).setTitle(cylDemoText("Long pressed \"%@\"", name)).setNegativeButton(android.R.string.cancel, null).show()
         }
     }
 }
@@ -116,7 +116,7 @@ object DemoPublishPlusButton : com.cyl.tabbar.CYLPlusButtonSubclassing {
             android.graphics.drawable.GradientDrawable().apply { shape = android.graphics.drawable.GradientDrawable.OVAL; setColor(android.graphics.Color.rgb(0, 122, 255)) },
             androidx.core.content.ContextCompat.getDrawable(context, android.R.drawable.ic_input_add)?.mutate()?.apply { setTint(android.graphics.Color.WHITE) },
         )).apply { setLayerInset(1, (6 * density).toInt(), (6 * density).toInt(), (6 * density).toInt(), (6 * density).toInt()) })
-        setTitle(context.getString(com.cyl.tabbar.demokit.R.string.publish))
+        setTitle(cylDemoText("Publish"))
         minimumWidth = (36 * density).toInt()
         minimumHeight = (36 * density).toInt()
     }

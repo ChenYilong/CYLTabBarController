@@ -1,6 +1,7 @@
 package com.cyl.tabbar
 
 import android.graphics.Color
+import android.graphics.drawable.ColorDrawable
 import android.os.Looper
 import android.widget.TextView
 import androidx.fragment.app.Fragment
@@ -31,18 +32,6 @@ class CYLConfigurationThemesTest {
 
     class Page : Fragment()
 
-    private fun <T> withActivity(qualifiers: String? = null, block: (FragmentActivity) -> T): T {
-        if (qualifiers != null) org.robolectric.RuntimeEnvironment.setQualifiers(qualifiers)
-        val controller = Robolectric.buildActivity(FragmentActivity::class.java).setup()
-        try {
-            return block(controller.get())
-        } finally {
-            controller.pause().stop().destroy()
-        }
-    }
-
-    private fun idle() = shadowOf(Looper.getMainLooper()).idle()
-
     private fun configuration(managerName: String, themes: Any?, extra: Map<String, Any?> = emptyMap()): Map<String, Any?> = mapOf(
         CYLConstants.CYLTabBarControllerViewControllers to listOf(Page(), Page()),
         CYLConstants.CYLTabBarControllerThemeManagerName to managerName,
@@ -60,6 +49,62 @@ class CYLConfigurationThemesTest {
     )
 
     private fun item(controller: CYLTabBarController, identifier: String) = controller.tabBarItemsAttributes.first { it[CYLConstants.CYLTabBarItemIdentifier] == identifier }
+
+    /**
+     * [EN] A skin that does not set a color the previous skin set puts back what was there before (the demo's `light` has no bar background, its
+     *      `dark` has one), and keeps a color the app set after the skin.
+     * [CN] 新皮肤未设置、而上一套皮肤设置过的颜色会恢复为之前的值（示例的 `light` 没有 TabBar 背景色，`dark` 有）；皮肤之后 App 自己设置的颜色保持不变。
+     */
+    @Test
+    fun aSkinWithoutAColorRestoresWhatThePreviousSkinReplaced() = withActivity { activity ->
+        val name = UUID.randomUUID().toString()
+        val controller = CYLTabBarController(activity, configuration(name, mapOf(
+            "light" to mapOf("homeTitle" to "Home", "accent" to "#FF0000"),
+            "dark" to mapOf("homeTitle" to "Home", "accent" to "#FF0000", CYLConstants.CYLTabBarBackgroundColor to "#000000",
+                            CYLConstants.CYLTabBarItemSelectedTitleColor to "#00FF00", CYLConstants.CYLTabBarItemSelectedIconColor to "#00FF00"),
+        )))
+        activity.setContentView(controller.view)
+        idle()
+        val manager = CYLThemeManagerCenter.themeManagerWithName(name)
+        val lightBackground = (controller.tabBar.background as ColorDrawable).color
+        assertNull(controller.cyl_tabBarBackgroundColor)
+        repeat(2) {
+            manager.currentThemeIdentifier = "dark"
+            idle()
+            assertEquals(Color.BLACK, controller.cyl_tabBarBackgroundColor)
+            assertEquals(Color.GREEN, controller.cyl_tabBarItemSelectedTitleColor)
+            manager.currentThemeIdentifier = "light"
+            idle()
+            assertNull(controller.cyl_tabBarBackgroundColor)
+            assertNull(controller.cyl_tabBarItemSelectedTitleColor)
+            assertNull(controller.cyl_tabBarItemSelectedImageColor)
+            assertEquals(lightBackground, (controller.tabBar.background as ColorDrawable).color)
+        }
+        // [EN] Set by the app while a skin is on: not the skin's to take back. [CN] 皮肤生效期间由 App 设置的值，不由皮肤撤销。
+        manager.currentThemeIdentifier = "dark"
+        controller.cyl_tabBarBackgroundColor = Color.BLUE
+        manager.currentThemeIdentifier = "light"
+        idle()
+        assertEquals(Color.BLUE, controller.cyl_tabBarBackgroundColor)
+    }
+
+    /**
+     * [EN] A light / dark switch recreates the activity: the destroyed activity's controller must stop following the skins. [CN] 切换深浅色会重建 Activity：已销毁 Activity 的控制器不再跟随皮肤。
+     */
+    @Test
+    fun aDestroyedActivitysControllerStopsFollowingTheSkins() {
+        val name = UUID.randomUUID().toString()
+        val host = Robolectric.buildActivity(FragmentActivity::class.java).setup()
+        val controller = CYLTabBarController(host.get(), configuration(name, skins))
+        host.get().setContentView(controller.view)
+        idle()
+        host.pause().stop().destroy()
+        idle()
+        CYLThemeManagerCenter.themeManagerWithName(name).currentThemeIdentifier = "dark"
+        idle()
+        assertEquals("Home", item(controller, "home")[CYLConstants.CYLTabBarItemTitle])
+        assertEquals(Color.WHITE, controller.cyl_tabBarBackgroundColor)
+    }
 
     @Test
     fun namedValuesResolveAndTheSkinsSwitchTheTabBar() = withActivity { activity ->
@@ -120,7 +165,38 @@ class CYLConfigurationThemesTest {
         assertNull("a name no skin gives leaves the key out", item(controller, "home")[CYLConstants.CYLTabBarItemTitleColor])
     }
 
+    /**
+     * [EN] An activity recreated after a light / dark switch (no `configChanges`) builds a new controller in the same process with the shared manager: the skin of the
+     *      NEW mode is chosen, both ways (reported by the CYLTableViewPlaceHolder session on 973c255a: the bar kept the first mode's skin).
+     * [CN] 切换浅色 / 深色后重建的 Activity（未声明 `configChanges`）在同一进程中用共享的管理器构建新的控制器：两个方向都选用「新」模式的皮肤
+     *      （CYLTableViewPlaceHolder 会话在 973c255a 上报告：TabBar 保留了第一次模式的皮肤）。
+     */
     @Test
+    fun aRecreatedControllerFollowsTheNewMode() = withActivity { activity ->
+        val name = UUID.randomUUID().toString()
+        val extra = mapOf(CYLConstants.CYLTabBarControllerDarkThemeIdentifier to "dark")
+        fun switchTo(night: Boolean) {
+            val configuration = android.content.res.Configuration(activity.resources.configuration).apply {
+                uiMode = (uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK.inv()) or
+                    (if (night) android.content.res.Configuration.UI_MODE_NIGHT_YES else android.content.res.Configuration.UI_MODE_NIGHT_NO)
+            }
+            @Suppress("DEPRECATION")
+            activity.resources.updateConfiguration(configuration, activity.resources.displayMetrics)
+        }
+        switchTo(false)
+        CYLTabBarController(activity, configuration(name, skins, extra))
+        val manager = CYLThemeManagerCenter.themeManagerWithName(name)
+        assertEquals("light", manager.currentThemeIdentifier)
+        switchTo(true)
+        val darkController = CYLTabBarController(activity, configuration(name, skins, extra))
+        assertEquals("dark", manager.currentThemeIdentifier)
+        assertEquals("Home (dark)", item(darkController, "home")[CYLConstants.CYLTabBarItemTitle])
+        switchTo(false)
+        CYLTabBarController(activity, configuration(name, skins, extra))
+        assertEquals("and back to light", "light", manager.currentThemeIdentifier)
+    }
+
+    @Test
     fun aDarkSkinIsUsedInDarkMode() = withActivity("night") { activity ->
         val name = UUID.randomUUID().toString()
         val controller = CYLTabBarController(activity, configuration(name, skins, mapOf(CYLConstants.CYLTabBarControllerDarkThemeIdentifier to "dark")))
@@ -147,10 +223,13 @@ class CYLConfigurationThemesTest {
         val folder = java.io.File(System.getProperty("cyl.sharedConfiguration") ?: return).parentFile
         val expected = CYLConfigurationThemes.themes(CYLTabBarConfigurationParser.dictionaryWithContentsOfFile(java.io.File(folder, "cyl_tabbar_configuration.json").path)[CYLConstants.CYLTabBarControllerThemes])
         assertEquals(setOf("light", "dark"), expected?.keys)
-        for (extension in listOf("yaml", "yml", "textproto")) {
-            val parsed = CYLTabBarConfigurationParser.dictionaryWithContentsOfFile(java.io.File(folder, "cyl_tabbar_configuration.$extension").path)
-            assertEquals(extension, expected, CYLConfigurationThemes.themes(parsed[CYLConstants.CYLTabBarControllerThemes]))
-            assertEquals(extension, "dark", parsed[CYLConstants.CYLTabBarControllerDarkThemeIdentifier])
+        // [EN] Every sample file, binary Protobuf and plist included. [CN] 每个示例文件，包括二进制 Protobuf 与 plist。
+        val files = folder?.listFiles().orEmpty().filter { it.isFile && it.name.startsWith("cyl_tabbar_configuration") && it.extension != "proto" }
+        assertEquals(17, files.size)
+        for (file in files) {
+            val parsed = CYLTabBarConfigurationParser.dictionaryWithContentsOfFile(file.path)
+            assertEquals(file.name, expected, CYLConfigurationThemes.themes(parsed[CYLConstants.CYLTabBarControllerThemes]))
+            assertEquals(file.name, "dark", parsed[CYLConstants.CYLTabBarControllerDarkThemeIdentifier])
         }
     }
 

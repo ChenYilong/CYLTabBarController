@@ -7,10 +7,13 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		0A226B506615FEAF53B63F15 /* Pods_GIFApp.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = D9539E3C35FC9862B9097017 /* Pods_GIFApp.framework */; };
+		1CB632357B8E3CCE9E6BA02F /* CYLDemo.bundle in Resources */ = {isa = PBXBuildFile; fileRef = 56985C2EDDA0C8652F2D7553 /* CYLDemo.bundle */; };
+		29B5FBC7CF242F1F12769B22 /* CYLDemoTabBarStyle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 863ECC7ADA9F01AD11686382 /* CYLDemoTabBarStyle.swift */; };
 		3B8A0B44005BA319F2BA6056 /* tab_star.gif in Resources */ = {isa = PBXBuildFile; fileRef = D29B96195DFAC3AA0ECC45FD /* tab_star.gif */; };
 		3C25258E344C2986B798F917 /* tab_rocket.gif in Resources */ = {isa = PBXBuildFile; fileRef = 765B3B6B67AACD02647430B5 /* tab_rocket.gif */; };
 		49544877C51922514902BAF2 /* tab_fire.gif in Resources */ = {isa = PBXBuildFile; fileRef = AC3396B126CBEE668E7D5E8E /* tab_fire.gif */; };
+		66B2F9659B2FCCB1CB2E2964 /* CYLTabBarController in Frameworks */ = {isa = PBXBuildFile; productRef = 1CDF168128ADD7ECA2713238 /* CYLTabBarController */; };
+		71AEA93ED30237538010454F /* CYLDemoLocalization.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7D5219E67C001E73250DF2DF /* CYLDemoLocalization.swift */; };
 		922DCEE61FF63399005C89BE /* Main.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 922DCEE41FF63399005C89BE /* Main.storyboard */; };
 		922DCEE81FF63399005C89BE /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 922DCEE71FF63399005C89BE /* Assets.xcassets */; };
 		922DCEEB1FF63399005C89BE /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 922DCEE91FF63399005C89BE /* LaunchScreen.storyboard */; };
@@ -26,16 +29,18 @@
 		92DD37E120A5740500754AC8 /* NextHomeViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 92DD37DF20A5740500754AC8 /* NextHomeViewController.swift */; };
 		92DD37E220A5740500754AC8 /* NextHomeViewController.xib in Resources */ = {isa = PBXBuildFile; fileRef = 92DD37E020A5740500754AC8 /* NextHomeViewController.xib */; };
 		A6BB576F53C889C5B808FE44 /* CYLSettingsDemoTableViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 10B2B41390DA6BE0F43BB0E1 /* CYLSettingsDemoTableViewController.swift */; };
-		29B5FBC7CF242F1F12769B22 /* CYLDemoTabBarStyle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 863ECC7ADA9F01AD11686382 /* CYLDemoTabBarStyle.swift */; };
+		AD271CCF69D30B5FA1D0C02B /* CYLAnimatedItem in Frameworks */ = {isa = PBXBuildFile; productRef = 9E66F99BE9A13884772306A7 /* CYLAnimatedItem */; };
 		C1A5CE0E2E00000000000001 /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1A5CE0E2E00000000000002 /* SceneDelegate.swift */; };
 		DD17472BCA9743B7B160F884 /* CYLPlusButtonBadgeDemo.swift in Sources */ = {isa = PBXBuildFile; fileRef = D6B9DA7EE87C4B448F2A9C22 /* CYLPlusButtonBadgeDemo.swift */; };
+		F618DA17597B437580976BF5 /* Configurations in Resources */ = {isa = PBXBuildFile; fileRef = A1839EF9BFD2474F9B1A186E /* Configurations */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
 		10B2B41390DA6BE0F43BB0E1 /* CYLSettingsDemoTableViewController.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = CYLSettingsDemoTableViewController.swift; path = "../Example-Shared/CYLSettingsDemoTableViewController.swift"; sourceTree = "<group>"; };
-		863ECC7ADA9F01AD11686382 /* CYLDemoTabBarStyle.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = CYLDemoTabBarStyle.swift; path = "../Example-Shared/CYLDemoTabBarStyle.swift"; sourceTree = "<group>"; };
-		2CDA77BCC28E878CAB5EFD15 /* Pods-GIFApp.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-GIFApp.release.xcconfig"; path = "Pods/Target Support Files/Pods-GIFApp/Pods-GIFApp.release.xcconfig"; sourceTree = "<group>"; };
+		56985C2EDDA0C8652F2D7553 /* CYLDemo.bundle */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.plug-in"; name = CYLDemo.bundle; path = "../Example-Shared/CYLDemo.bundle"; sourceTree = SOURCE_ROOT; };
 		765B3B6B67AACD02647430B5 /* tab_rocket.gif */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = image.gif; path = tab_rocket.gif; sourceTree = "<group>"; };
+		7D5219E67C001E73250DF2DF /* CYLDemoLocalization.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = CYLDemoLocalization.swift; path = "../Example-Shared/CYLDemoLocalization.swift"; sourceTree = SOURCE_ROOT; };
+		863ECC7ADA9F01AD11686382 /* CYLDemoTabBarStyle.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = CYLDemoTabBarStyle.swift; path = "../Example-Shared/CYLDemoTabBarStyle.swift"; sourceTree = "<group>"; };
 		922DCEDD1FF63399005C89BE /* GIFApp.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = GIFApp.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		922DCEE51FF63399005C89BE /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/Main.storyboard; sourceTree = "<group>"; };
 		922DCEE71FF63399005C89BE /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
@@ -52,12 +57,11 @@
 		922DCF081FF63402005C89BE /* CYLPlusButtonSubclass.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; name = CYLPlusButtonSubclass.swift; path = "../Example-Swift-02/CYLTabBarController-Swift/Classes/Main/CYLPlusButtonSubclass.swift"; sourceTree = SOURCE_ROOT; };
 		92DD37DF20A5740500754AC8 /* NextHomeViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = NextHomeViewController.swift; path = "../Example-Swift-02/CYLTabBarController-Swift/Classes/Home/NextHomeViewController.swift"; sourceTree = SOURCE_ROOT; };
 		92DD37E020A5740500754AC8 /* NextHomeViewController.xib */ = {isa = PBXFileReference; lastKnownFileType = file.xib; path = NextHomeViewController.xib; sourceTree = "<group>"; };
+		A1839EF9BFD2474F9B1A186E /* Configurations */ = {isa = PBXFileReference; lastKnownFileType = folder; name = Configurations; path = "../Example-Shared/Configurations"; sourceTree = SOURCE_ROOT; };
 		AC3396B126CBEE668E7D5E8E /* tab_fire.gif */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = image.gif; path = tab_fire.gif; sourceTree = "<group>"; };
 		C1A5CE0E2E00000000000002 /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
-		C7C15F27AFB129417A291CF9 /* Pods-GIFApp.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-GIFApp.debug.xcconfig"; path = "Pods/Target Support Files/Pods-GIFApp/Pods-GIFApp.debug.xcconfig"; sourceTree = "<group>"; };
 		D29B96195DFAC3AA0ECC45FD /* tab_star.gif */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = image.gif; path = tab_star.gif; sourceTree = "<group>"; };
 		D6B9DA7EE87C4B448F2A9C22 /* CYLPlusButtonBadgeDemo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = CYLPlusButtonBadgeDemo.swift; path = "../Example-Shared/CYLPlusButtonBadgeDemo.swift"; sourceTree = SOURCE_ROOT; };
-		D9539E3C35FC9862B9097017 /* Pods_GIFApp.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_GIFApp.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -65,21 +69,14 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				0A226B506615FEAF53B63F15 /* Pods_GIFApp.framework in Frameworks */,
+				66B2F9659B2FCCB1CB2E2964 /* CYLTabBarController in Frameworks */,
+				AD271CCF69D30B5FA1D0C02B /* CYLAnimatedItem in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
-		6961000247EFFCCDCECEE099 /* Frameworks */ = {
-			isa = PBXGroup;
-			children = (
-				D9539E3C35FC9862B9097017 /* Pods_GIFApp.framework */,
-			);
-			name = Frameworks;
-			sourceTree = "<group>";
-		};
 		81FF8AF71E17B7253A64601A /* Resources */ = {
 			isa = PBXGroup;
 			children = (
@@ -94,14 +91,15 @@
 		922DCED41FF63399005C89BE = {
 			isa = PBXGroup;
 			children = (
+				A1839EF9BFD2474F9B1A186E /* Configurations */,
 				D6B9DA7EE87C4B448F2A9C22 /* CYLPlusButtonBadgeDemo.swift */,
 				DD4620CD423ACC34E7994417 /* LottieResources */,
 				922DCEDF1FF63399005C89BE /* GIFApp */,
 				922DCEDE1FF63399005C89BE /* Products */,
-				9E8F1952DFE997BA5D0E1F59 /* Pods */,
-				6961000247EFFCCDCECEE099 /* Frameworks */,
 				10B2B41390DA6BE0F43BB0E1 /* CYLSettingsDemoTableViewController.swift */,
 				863ECC7ADA9F01AD11686382 /* CYLDemoTabBarStyle.swift */,
+				7D5219E67C001E73250DF2DF /* CYLDemoLocalization.swift */,
+				56985C2EDDA0C8652F2D7553 /* CYLDemo.bundle */,
 			);
 			sourceTree = "<group>";
 		};
@@ -201,15 +199,6 @@
 			path = Main;
 			sourceTree = "<group>";
 		};
-		9E8F1952DFE997BA5D0E1F59 /* Pods */ = {
-			isa = PBXGroup;
-			children = (
-				C7C15F27AFB129417A291CF9 /* Pods-GIFApp.debug.xcconfig */,
-				2CDA77BCC28E878CAB5EFD15 /* Pods-GIFApp.release.xcconfig */,
-			);
-			name = Pods;
-			sourceTree = "<group>";
-		};
 		DD4620CD423ACC34E7994417 /* LottieResources */ = {
 			isa = PBXGroup;
 			children = (
@@ -224,18 +213,19 @@
 			isa = PBXNativeTarget;
 			buildConfigurationList = 922DCEEF1FF63399005C89BE /* Build configuration list for PBXNativeTarget "GIFApp" */;
 			buildPhases = (
-				CDF94486ED41F7591F19980E /* [CP] Check Pods Manifest.lock */,
 				922DCED91FF63399005C89BE /* Sources */,
 				922DCEDA1FF63399005C89BE /* Frameworks */,
 				922DCEDB1FF63399005C89BE /* Resources */,
-				5329766C289B2E1536FCE489 /* [CP] Copy Pods Resources */,
-				525428554D384CB1F0002622 /* [CP] Embed Pods Frameworks */,
 			);
 			buildRules = (
 			);
 			dependencies = (
 			);
 			name = GIFApp;
+			packageProductDependencies = (
+				1CDF168128ADD7ECA2713238 /* CYLTabBarController */,
+				9E66F99BE9A13884772306A7 /* CYLAnimatedItem */,
+			);
 			productName = GIFApp;
 			productReference = 922DCEDD1FF63399005C89BE /* GIFApp.app */;
 			productType = "com.apple.product-type.application";
@@ -265,6 +255,9 @@
 				Base,
 			);
 			mainGroup = 922DCED41FF63399005C89BE;
+			packageReferences = (
+				40C75930D1B0287D9447C4A9 /* XCLocalSwiftPackageReference ".." */,
+			);
 			productRefGroup = 922DCEDE1FF63399005C89BE /* Products */;
 			projectDirPath = "";
 			projectRoot = "";
@@ -279,6 +272,8 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				1CB632357B8E3CCE9E6BA02F /* CYLDemo.bundle in Resources */,
+				F618DA17597B437580976BF5 /* Configurations in Resources */,
 				922DCEEB1FF63399005C89BE /* LaunchScreen.storyboard in Resources */,
 				922DCEE81FF63399005C89BE /* Assets.xcassets in Resources */,
 				92DD37E220A5740500754AC8 /* NextHomeViewController.xib in Resources */,
@@ -291,68 +286,12 @@
 		};
 /* End PBXResourcesBuildPhase section */
 
-/* Begin PBXShellScriptBuildPhase section */
-		525428554D384CB1F0002622 /* [CP] Embed Pods Frameworks */ = {
-			isa = PBXShellScriptBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			inputPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-GIFApp/Pods-GIFApp-frameworks.sh",
-				"${BUILT_PRODUCTS_DIR}/lottie-ios/Lottie.framework",
-			);
-			name = "[CP] Embed Pods Frameworks";
-			outputPaths = (
-				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/Lottie.framework",
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-GIFApp/Pods-GIFApp-frameworks.sh\"\n";
-			showEnvVarsInLog = 0;
-		};
-		5329766C289B2E1536FCE489 /* [CP] Copy Pods Resources */ = {
-			isa = PBXShellScriptBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			inputPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-GIFApp/Pods-GIFApp-resources.sh",
-				"${PODS_ROOT}/../../CYLTabBarController/Resources/CYLTabBarController.bundle",
-			);
-			name = "[CP] Copy Pods Resources";
-			outputPaths = (
-				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/CYLTabBarController.bundle",
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-GIFApp/Pods-GIFApp-resources.sh\"\n";
-			showEnvVarsInLog = 0;
-		};
-		CDF94486ED41F7591F19980E /* [CP] Check Pods Manifest.lock */ = {
-			isa = PBXShellScriptBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			inputPaths = (
-				"${PODS_PODFILE_DIR_PATH}/Podfile.lock",
-				"${PODS_ROOT}/Manifest.lock",
-			);
-			name = "[CP] Check Pods Manifest.lock";
-			outputPaths = (
-				"$(DERIVED_FILE_DIR)/Pods-GIFApp-checkManifestLockResult.txt",
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "diff \"${PODS_PODFILE_DIR_PATH}/Podfile.lock\" \"${PODS_ROOT}/Manifest.lock\" > /dev/null\nif [ $? != 0 ] ; then\n    # print error to STDERR\n    echo \"error: The sandbox is not in sync with the Podfile.lock. Run 'pod install' or update your CocoaPods installation.\" >&2\n    exit 1\nfi\n# This output is used by Xcode 'outputs' to avoid re-running this script phase.\necho \"SUCCESS\" > \"${SCRIPT_OUTPUT_FILE_0}\"\n";
-			showEnvVarsInLog = 0;
-		};
-/* End PBXShellScriptBuildPhase section */
-
 /* Begin PBXSourcesBuildPhase section */
 		922DCED91FF63399005C89BE /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				71AEA93ED30237538010454F /* CYLDemoLocalization.swift in Sources */,
 				DD17472BCA9743B7B160F884 /* CYLPlusButtonBadgeDemo.swift in Sources */,
 				922DCF0C1FF63402005C89BE /* ViewController.swift in Sources */,
 				922DCF151FF63402005C89BE /* CYLPlusButtonSubclass.swift in Sources */,
@@ -507,7 +446,6 @@
 		};
 		922DCEF01FF63399005C89BE /* Debug */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = C7C15F27AFB129417A291CF9 /* Pods-GIFApp.debug.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_STYLE = Automatic;
@@ -524,7 +462,6 @@
 		};
 		922DCEF11FF63399005C89BE /* Release */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 2CDA77BCC28E878CAB5EFD15 /* Pods-GIFApp.release.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_STYLE = Automatic;
@@ -561,6 +498,26 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		40C75930D1B0287D9447C4A9 /* XCLocalSwiftPackageReference ".." */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = ..;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		1CDF168128ADD7ECA2713238 /* CYLTabBarController */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 40C75930D1B0287D9447C4A9 /* XCLocalSwiftPackageReference ".." */;
+			productName = CYLTabBarController;
+		};
+		9E66F99BE9A13884772306A7 /* CYLAnimatedItem */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 40C75930D1B0287D9447C4A9 /* XCLocalSwiftPackageReference ".." */;
+			productName = CYLAnimatedItem;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = 922DCED51FF63399005C89BE /* Project object */;
 }

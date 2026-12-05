@@ -200,7 +200,8 @@
  },
  "CYLBadgeAccessibilityDescription()": {
   "status": "done",
-  "android": "CYLBadgeAccessibilityDescription(value)"
+  "android": "CYLBadgeAccessibilityDescription(context, value)",
+  "note": "in CYLLocalization.language"
  },
  "CYLBadgeAnimationType": {
   "status": "done",
@@ -274,23 +275,23 @@
  },
  "CYLBadgeProtocol -cyl_clearBadge": {
   "status": "done",
-  "android": "View.cyl_clearBadge()"
+  "android": "View.cylClearBadge()"
  },
  "CYLBadgeProtocol -cyl_getActualBadgeSuperView": {
   "status": "done",
-  "android": "View.cyl_getActualBadgeSuperView()"
+  "android": "View.cylGetActualBadgeSuperView()"
  },
  "CYLBadgeProtocol -cyl_isPauseBadge": {
   "status": "done",
-  "android": "View.cyl_isPauseBadge()"
+  "android": "View.cylIsPauseBadge()"
  },
  "CYLBadgeProtocol -cyl_isReady": {
   "status": "done",
-  "android": "View.cyl_isReady()"
+  "android": "View.cylIsReady()"
  },
  "CYLBadgeProtocol -cyl_isShowBadge": {
   "status": "done",
-  "android": "View.cyl_isShowBadge()"
+  "android": "View.cylIsShowBadge()"
  },
  "CYLBadgeProtocol -cyl_performSelector:": {
   "status": "n/a",
@@ -306,98 +307,98 @@
  },
  "CYLBadgeProtocol -cyl_resumeBadge": {
   "status": "done",
-  "android": "View.cyl_resumeBadge()"
+  "android": "View.cylResumeBadge()"
  },
  "CYLBadgeProtocol -cyl_showBadge": {
   "status": "done",
-  "android": "View.cyl_showBadge()"
+  "android": "View.cylShowBadge()"
  },
  "CYLBadgeProtocol -cyl_showBadgeValue:animationType:": {
   "status": "done",
-  "android": "View.cyl_showBadgeValue()"
+  "android": "View.cylShowBadgeValue()"
  },
  "CYLBadgeProtocol cyl_badgeAnimationType": {
   "status": "done",
-  "android": "View.cyl_badgeAnimationType"
+  "android": "View.cylBadgeAnimationType"
  },
  "CYLBadgeProtocol cyl_badgeAnimationTypeValue": {
   "status": "done",
-  "android": "View.cyl_badgeAnimationType",
+  "android": "View.cylBadgeAnimationType",
   "note": "the NSValue twin of the typed property"
  },
  "CYLBadgeProtocol cyl_badgeBackgroundColor": {
   "status": "done",
-  "android": "View.cyl_badgeBackgroundColor"
+  "android": "View.cylBadgeBackgroundColor"
  },
  "CYLBadgeProtocol cyl_badgeCenterOffset": {
   "status": "done",
-  "android": "View.cyl_badgeCenterOffset"
+  "android": "View.cylBadgeCenterOffset"
  },
  "CYLBadgeProtocol cyl_badgeCenterOffsetValue": {
   "status": "done",
-  "android": "View.cyl_badgeCenterOffset",
+  "android": "View.cylBadgeCenterOffset",
   "note": "the NSValue twin of the typed property"
  },
  "CYLBadgeProtocol cyl_badgeCornerRadius": {
   "status": "done",
-  "android": "View.cyl_badgeCornerRadius"
+  "android": "View.cylBadgeCornerRadius"
  },
  "CYLBadgeProtocol cyl_badgeCornerRadiusValue": {
   "status": "done",
-  "android": "View.cyl_badgeCornerRadius",
+  "android": "View.cylBadgeCornerRadius",
   "note": "the NSValue twin of the typed property"
  },
  "CYLBadgeProtocol cyl_badgeFont": {
   "status": "done",
-  "android": "View.cyl_badgeFont"
+  "android": "View.cylBadgeFont"
  },
  "CYLBadgeProtocol cyl_badgeFrame": {
   "status": "done",
-  "android": "View.cyl_badgeFrame"
+  "android": "View.cylBadgeFrame"
  },
  "CYLBadgeProtocol cyl_badgeFrameValue": {
   "status": "done",
-  "android": "View.cyl_badgeFrame",
+  "android": "View.cylBadgeFrame",
   "note": "the NSValue twin of the typed property"
  },
  "CYLBadgeProtocol cyl_badgeMargin": {
   "status": "done",
-  "android": "View.cyl_badgeMargin"
+  "android": "View.cylBadgeMargin"
  },
  "CYLBadgeProtocol cyl_badgeMarginValue": {
   "status": "done",
-  "android": "View.cyl_badgeMargin",
+  "android": "View.cylBadgeMargin",
   "note": "the NSValue twin of the typed property"
  },
  "CYLBadgeProtocol cyl_badgeMaximumBadgeNumber": {
   "status": "done",
-  "android": "View.cyl_badgeMaximumBadgeNumber"
+  "android": "View.cylBadgeMaximumBadgeNumber"
  },
  "CYLBadgeProtocol cyl_badgeMaximumBadgeNumberValue": {
   "status": "done",
-  "android": "View.cyl_badgeMaximumBadgeNumber",
+  "android": "View.cylBadgeMaximumBadgeNumber",
   "note": "the NSValue twin of the typed property"
  },
  "CYLBadgeProtocol cyl_badgeRadius": {
   "status": "done",
-  "android": "View.cyl_badgeRadius"
+  "android": "View.cylBadgeRadius"
  },
  "CYLBadgeProtocol cyl_badgeRadiusValue": {
   "status": "done",
-  "android": "View.cyl_badgeRadius",
+  "android": "View.cylBadgeRadius",
   "note": "the NSValue twin of the typed property"
  },
  "CYLBadgeProtocol cyl_badgeTextColor": {
   "status": "done",
-  "android": "View.cyl_badgeTextColor"
+  "android": "View.cylBadgeTextColor"
  },
  "CYLBadgeProtocol cyl_delayIfNeededForSeconds": {
   "status": "done",
-  "android": "View.cyl_delayIfNeededForSeconds"
+  "android": "View.cylDelayIfNeededForSeconds"
  },
  "CYLBadgeProtocol cyl_delayIfNeededForSecondsValue": {
   "status": "done",
-  "android": "View.cyl_delayIfNeededForSeconds",
+  "android": "View.cylDelayIfNeededForSeconds",
   "note": "the NSValue twin of the typed property"
  },
  "CYLBadgeRowHeight": {
@@ -594,7 +595,7 @@
  },
  "CYLFlatDesignTabBarButton -actualBadgeSuperView": {
   "status": "done",
-  "android": "View.cyl_getActualBadgeSuperView()"
+  "android": "View.cylGetActualBadgeSuperView()"
  },
  "CYLFlatDesignTabBarButton -initWithTabBarItem:": {
   "status": "n/a",
@@ -630,7 +631,7 @@
  },
  "CYLFlatDesignTabBarItem -actualBadgeSuperView": {
   "status": "done",
-  "android": "View.cyl_getActualBadgeSuperView()"
+  "android": "View.cylGetActualBadgeSuperView()"
  },
  "CYLFlatDesignTabBarItem -badgeTextAttributesForState:": {
   "status": "n/a",
@@ -670,7 +671,7 @@
  },
  "CYLFlatDesignTabBarItem badgeColor": {
   "status": "partial",
-  "android": "View.cyl_badgeBackgroundColor",
+  "android": "View.cylBadgeBackgroundColor",
   "note": "on the tab button"
  },
  "CYLFlatDesignTabBarItem badgeContentInset": {
@@ -863,8 +864,9 @@
   "note": "UIKit view / control / color / image / navigation helpers"
  },
  "CYLLocalizationLanguage()": {
-  "status": "n/a",
-  "note": "CYLUtils: UIKit helpers (frames, images, runtime) with no Android counterpart"
+  "status": "done",
+  "android": "CYLLocalization.language",
+  "note": "null while it follows the device"
  },
  "CYLLocalizationLanguageDidChangeNotification": {
   "status": "n/a",
@@ -1076,8 +1078,9 @@
   "note": "the iOS demo settings list, not library behavior"
  },
  "CYLSetLocalizationLanguage()": {
-  "status": "n/a",
-  "note": "CYLUtils: UIKit helpers (frames, images, runtime) with no Android counterpart"
+  "status": "done",
+  "android": "CYLLocalization.language = tag",
+  "note": "null follows the device; applies to the library texts (resources generated by scripts/android-library-strings.py)"
  },
  "CYLSettingsGroup": {
   "status": "n/a",
@@ -2485,7 +2488,7 @@
  },
  "CYLTabBarItemAnimationPlayableView -cyl_showAnimationViewLastFrame": {
   "status": "done",
-  "android": "CYLTabBarItemAnimationPlayableView.cyl_showAnimationViewLastFrame"
+  "android": "CYLTabBarItemAnimationPlayableView.cylShowAnimationViewLastFrame"
  },
  "CYLTabBarItemAnimationPlayableView -cyl_stopAnimationView": {
   "status": "done",
@@ -3659,31 +3662,31 @@
  },
  "UIBarButtonItem(CYLBadgeExtention) -cyl_clearBadge": {
   "status": "done",
-  "android": "MenuItem.cyl_clearBadge"
+  "android": "MenuItem.cylClearBadge"
  },
  "UIBarButtonItem(CYLBadgeExtention) -cyl_isPauseBadge": {
   "status": "done",
-  "android": "MenuItem.cyl_isPauseBadge"
+  "android": "MenuItem.cylIsPauseBadge"
  },
  "UIBarButtonItem(CYLBadgeExtention) -cyl_isShowBadge": {
   "status": "done",
-  "android": "MenuItem.cyl_isShowBadge"
+  "android": "MenuItem.cylIsShowBadge"
  },
  "UIBarButtonItem(CYLBadgeExtention) -cyl_resumeBadge": {
   "status": "done",
-  "android": "MenuItem.cyl_resumeBadge"
+  "android": "MenuItem.cylResumeBadge"
  },
  "UIBarButtonItem(CYLBadgeExtention) -cyl_showBadge": {
   "status": "done",
-  "android": "MenuItem.cyl_showBadge"
+  "android": "MenuItem.cylShowBadge"
  },
  "UIBarButtonItem(CYLBadgeExtention) -cyl_showBadgeValue:animationType:": {
   "status": "done",
-  "android": "MenuItem.cyl_showBadgeValue"
+  "android": "MenuItem.cylShowBadgeValue"
  },
  "UIBarButtonItem(CYLBadgeExtention) -cyl_showBadgeValue:animationType:backgroundColor:": {
   "status": "done",
-  "android": "MenuItem.cyl_showBadgeValue"
+  "android": "MenuItem.cylShowBadgeValue"
  },
  "UIBarItem(CYLUtils)": {
   "status": "n/a",
@@ -3893,27 +3896,27 @@
  },
  "UIControl(CYLBadgeExtention) -cyl_clearBadge": {
   "status": "done",
-  "android": "View.cyl_clearBadge"
+  "android": "View.cylClearBadge"
  },
  "UIControl(CYLBadgeExtention) -cyl_isPauseBadge": {
   "status": "done",
-  "android": "View.cyl_isPauseBadge"
+  "android": "View.cylIsPauseBadge"
  },
  "UIControl(CYLBadgeExtention) -cyl_isShowBadge": {
   "status": "done",
-  "android": "View.cyl_isShowBadge"
+  "android": "View.cylIsShowBadge"
  },
  "UIControl(CYLBadgeExtention) -cyl_resumeBadge": {
   "status": "done",
-  "android": "View.cyl_resumeBadge"
+  "android": "View.cylResumeBadge"
  },
  "UIControl(CYLBadgeExtention) -cyl_showBadge": {
   "status": "done",
-  "android": "View.cyl_showBadge"
+  "android": "View.cylShowBadge"
  },
  "UIControl(CYLBadgeExtention) -cyl_showBadgeValue:animationType:": {
   "status": "done",
-  "android": "View.cyl_showBadgeValue"
+  "android": "View.cylShowBadgeValue"
  },
  "UIControl(CYLTabBarControllerExtention)": {
   "status": "n/a",
@@ -4058,27 +4061,27 @@
  },
  "UIControl(CYLTabBarControllerExtentionDeprecated) -cyl_isShowTabBadgePoint": {
   "status": "done",
-  "android": "View.cyl_isShowTabBadgePoint",
+  "android": "View.cylIsShowTabBadgePoint",
   "note": "forwards to the badge API, as on iOS"
  },
  "UIControl(CYLTabBarControllerExtentionDeprecated) -cyl_removeTabBadgePoint": {
   "status": "done",
-  "android": "View.cyl_removeTabBadgePoint",
+  "android": "View.cylRemoveTabBadgePoint",
   "note": "forwards to the badge API, as on iOS"
  },
  "UIControl(CYLTabBarControllerExtentionDeprecated) -cyl_showTabBadgePoint": {
   "status": "done",
-  "android": "View.cyl_showTabBadgePoint",
+  "android": "View.cylShowTabBadgePoint",
   "note": "forwards to the badge API, as on iOS"
  },
  "UIControl(CYLTabBarControllerExtentionDeprecated) cyl_tabBadgePointView": {
   "status": "done",
-  "android": "View.cyl_tabBadgePointView",
+  "android": "View.cylTabBadgePointView",
   "note": "deprecated, forwards to the badge API as on iOS"
  },
  "UIControl(CYLTabBarControllerExtentionDeprecated) cyl_tabBadgePointViewOffset": {
   "status": "done",
-  "android": "View.cyl_tabBadgePointViewOffset",
+  "android": "View.cylTabBadgePointViewOffset",
   "note": "deprecated, forwards to the badge API as on iOS"
  },
  "UIControl(CYLTabBarItemAnimation)": {
@@ -4238,7 +4241,7 @@
  },
  "UILabel(CYLBadgeTextDisplaying)": {
   "status": "done",
-  "android": "TextView.cyl_badgeTextDisplaying() / CYLTextViewBadgeTextDisplaying"
+  "android": "TextView.cylBadgeTextDisplaying() / CYLTextViewBadgeTextDisplaying"
  },
  "UINavigationController(CYLFlatDesignTabBarPrivate)": {
   "status": "n/a",
@@ -4441,27 +4444,27 @@
  },
  "UITabBarItem(CYLBadgeExtention) -cyl_clearBadge": {
   "status": "done",
-  "android": "CYLTabBarItem.cyl_clearBadge"
+  "android": "CYLTabBarItem.cylClearBadge"
  },
  "UITabBarItem(CYLBadgeExtention) -cyl_isPauseBadge": {
   "status": "done",
-  "android": "CYLTabBarItem.cyl_isPauseBadge"
+  "android": "CYLTabBarItem.cylIsPauseBadge"
  },
  "UITabBarItem(CYLBadgeExtention) -cyl_isShowBadge": {
   "status": "done",
-  "android": "CYLTabBarItem.cyl_isShowBadge"
+  "android": "CYLTabBarItem.cylIsShowBadge"
  },
  "UITabBarItem(CYLBadgeExtention) -cyl_resumeBadge": {
   "status": "done",
-  "android": "CYLTabBarItem.cyl_resumeBadge"
+  "android": "CYLTabBarItem.cylResumeBadge"
  },
  "UITabBarItem(CYLBadgeExtention) -cyl_showBadge": {
   "status": "done",
-  "android": "CYLTabBarItem.cyl_showBadge"
+  "android": "CYLTabBarItem.cylShowBadge"
  },
  "UITabBarItem(CYLBadgeExtention) -cyl_showBadgeValue:animationType:": {
   "status": "done",
-  "android": "CYLTabBarItem.cyl_showBadgeValue"
+  "android": "CYLTabBarItem.cylShowBadgeValue"
  },
  "UITabBarItem(CYLTabBarControllerExtention)": {
   "status": "done",
@@ -4527,11 +4530,11 @@
  },
  "UITableViewCell(CYLBadgeExtention) +cyl_badgeStyleCount": {
   "status": "done",
-  "android": "cyl_badgeStyleCount()"
+  "android": "cylBadgeStyleCount()"
  },
  "UITableViewCell(CYLBadgeExtention) +cyl_badgeTitleForRow:": {
   "status": "done",
-  "android": "cyl_badgeTitleForRow()",
+  "android": "cylBadgeTitleForRow()",
   "note": "English titles"
  },
  "UITableViewCell(CYLBadgeExtention) +cyl_setUpAutomaticRowHeightForTableView:": {
@@ -4540,7 +4543,7 @@
  },
  "UITableViewCell(CYLBadgeExtention) -cyl_showBadgeForRow:": {
   "status": "done",
-  "android": "ImageView.cyl_showBadgeForRow"
+  "android": "ImageView.cylShowBadgeForRow"
  },
  "UITableViewCell(CYLBadgeExtention) -cyl_wrapsTextLabels": {
   "status": "done",
@@ -4552,71 +4555,71 @@
  },
  "UIView(CYLBadgeExtention) -cyl_clearBadge": {
   "status": "done",
-  "android": "View.cyl_clearBadge()"
+  "android": "View.cylClearBadge()"
  },
  "UIView(CYLBadgeExtention) -cyl_findBarButtonContentView": {
   "status": "done",
-  "android": "View.cyl_findBarButtonContentView()"
+  "android": "View.cylFindBarButtonContentView()"
  },
  "UIView(CYLBadgeExtention) -cyl_isHidden": {
   "status": "done",
-  "android": "View.cyl_isHidden()"
+  "android": "View.cylIsHidden()"
  },
  "UIView(CYLBadgeExtention) -cyl_isPauseBadge": {
   "status": "done",
-  "android": "View.cyl_isPauseBadge()"
+  "android": "View.cylIsPauseBadge()"
  },
  "UIView(CYLBadgeExtention) -cyl_isShowBadge": {
   "status": "done",
-  "android": "View.cyl_isShowBadge()"
+  "android": "View.cylIsShowBadge()"
  },
  "UIView(CYLBadgeExtention) -cyl_refreshBadge": {
   "status": "done",
-  "android": "View.cyl_refreshBadge()"
+  "android": "View.cylRefreshBadge()"
  },
  "UIView(CYLBadgeExtention) -cyl_resetBadgeAppearance": {
   "status": "done",
-  "android": "View.cyl_resetBadgeAppearance()"
+  "android": "View.cylResetBadgeAppearance()"
  },
  "UIView(CYLBadgeExtention) -cyl_resumeBadge": {
   "status": "done",
-  "android": "View.cyl_resumeBadge()"
+  "android": "View.cylResumeBadge()"
  },
  "UIView(CYLBadgeExtention) -cyl_showBadge": {
   "status": "done",
-  "android": "View.cyl_showBadge()"
+  "android": "View.cylShowBadge()"
  },
  "UIView(CYLBadgeExtention) -cyl_showBadgeValue:": {
   "status": "done",
-  "android": "View.cyl_showBadgeValue()"
+  "android": "View.cylShowBadgeValue()"
  },
  "UIView(CYLBadgeExtention) -cyl_showBadgeValue:animationType:": {
   "status": "done",
-  "android": "View.cyl_showBadgeValue()"
+  "android": "View.cylShowBadgeValue()"
  },
  "UIView(CYLBadgeExtention) cyl_badge": {
   "status": "done",
-  "android": "View.cyl_badge"
+  "android": "View.cylBadge"
  },
  "UIView(CYLBadgeExtention) cyl_badgeBorderColor": {
   "status": "done",
-  "android": "View.cyl_badgeBorderColor"
+  "android": "View.cylBadgeBorderColor"
  },
  "UIView(CYLBadgeExtention) cyl_badgeBorderWidth": {
   "status": "done",
-  "android": "View.cyl_badgeBorderWidth"
+  "android": "View.cylBadgeBorderWidth"
  },
  "UIView(CYLBadgeExtention) cyl_badgeHostReplacedByIconView": {
   "status": "done",
-  "android": "View.cyl_badgeHostReplacedByIconView"
+  "android": "View.cylBadgeHostReplacedByIconView"
  },
  "UIView(CYLBadgeExtention) cyl_badgeRespectsReduceMotion": {
   "status": "done",
-  "android": "View.cyl_badgeRespectsReduceMotion"
+  "android": "View.cylBadgeRespectsReduceMotion"
  },
  "UIView(CYLBadgeExtention) cyl_keepShowingPlusButtonLabel": {
   "status": "done",
-  "android": "View.cyl_keepShowingPlusButtonLabel"
+  "android": "View.cylKeepShowingPlusButtonLabel"
  },
  "UIView(CYLHitTestOutsideBounds)": {
   "status": "n/a",
@@ -4719,8 +4722,9 @@
   "note": "UIKit view / control / color / image / navigation helpers"
  },
  "UIView(CYLTabBarControllerExtention) -cyl_isRightToLeftLayout": {
-  "status": "n/a",
-  "note": "UIKit view / control / color / image / navigation helpers"
+  "status": "done",
+  "android": "CYLTabBar.cyl_isRightToLeftLayout",
+  "note": "on the tab bar; the chosen CYLLocalization.language decides, else the resolved layout direction"
  },
  "UIView(CYLTabBarControllerExtention) -cyl_isTabBackgroundView": {
   "status": "n/a",
@@ -4889,7 +4893,7 @@
  },
  "UIViewController(CYLBadgeExtention) -cyl_addBadgeHelperTable": {
   "status": "done",
-  "android": "Fragment.cyl_addBadgeHelperTable"
+  "android": "Fragment.cylAddBadgeHelperTable"
  },
  "UIViewController(CYLConfigurationDemo)": {
   "status": "n/a",
@@ -4962,7 +4966,7 @@
  },
  "UIViewController(CYLNavigationBadge) -cyl_showNavigationBadgeValue:animationType:backgroundColor:": {
   "status": "done",
-  "android": "Fragment.cyl_showNavigationBadgeValue",
+  "android": "Fragment.cylShowNavigationBadgeValue",
   "note": "the activity toolbar's last item, or a bell item added"
  },
  "UIViewController(CYLNavigationControllerExtention)": {
@@ -5111,7 +5115,7 @@
  },
  "UIViewController(CYLTabBarControllerExtention) -cyl_clearBadge": {
   "status": "done",
-  "android": "Fragment.cyl_clearBadge()"
+  "android": "Fragment.cylClearBadge()"
  },
  "UIViewController(CYLTabBarControllerExtention) -cyl_handleNavigationBackAction": {
   "status": "done",
@@ -5133,11 +5137,11 @@
  },
  "UIViewController(CYLTabBarControllerExtention) -cyl_isPauseBadge": {
   "status": "done",
-  "android": "Fragment.cyl_isPauseBadge()"
+  "android": "Fragment.cylIsPauseBadge()"
  },
  "UIViewController(CYLTabBarControllerExtention) -cyl_isShowBadge": {
   "status": "done",
-  "android": "Fragment.cyl_isShowBadge()"
+  "android": "Fragment.cylIsShowBadge()"
  },
  "UIViewController(CYLTabBarControllerExtention) -cyl_isSystemStyleTabBar": {
   "status": "done",
@@ -5192,15 +5196,15 @@
  },
  "UIViewController(CYLTabBarControllerExtention) -cyl_resumeBadge": {
   "status": "done",
-  "android": "Fragment.cyl_resumeBadge()"
+  "android": "Fragment.cylResumeBadge()"
  },
  "UIViewController(CYLTabBarControllerExtention) -cyl_showBadge": {
   "status": "done",
-  "android": "Fragment.cyl_showBadge()"
+  "android": "Fragment.cylShowBadge()"
  },
  "UIViewController(CYLTabBarControllerExtention) -cyl_showBadgeValue:animationType:": {
   "status": "done",
-  "android": "Fragment.cyl_showBadgeValue(value, animationType)"
+  "android": "Fragment.cylShowBadgeValue(value, animationType)"
  },
  "UIViewController(CYLTabBarControllerExtention) -cyl_visiableTabButton": {
   "status": "done",
@@ -5240,27 +5244,27 @@
  },
  "UIViewController(CYLTabBarControllerExtentionDeprecated) -cyl_isShowTabBadgePoint": {
   "status": "done",
-  "android": "Fragment.cyl_isShowTabBadgePoint",
+  "android": "Fragment.cylIsShowTabBadgePoint",
   "note": "forwards to the badge API, as on iOS"
  },
  "UIViewController(CYLTabBarControllerExtentionDeprecated) -cyl_removeTabBadgePoint": {
   "status": "done",
-  "android": "Fragment.cyl_removeTabBadgePoint",
+  "android": "Fragment.cylRemoveTabBadgePoint",
   "note": "forwards to the badge API, as on iOS"
  },
  "UIViewController(CYLTabBarControllerExtentionDeprecated) -cyl_showTabBadgePoint": {
   "status": "done",
-  "android": "Fragment.cyl_showTabBadgePoint",
+  "android": "Fragment.cylShowTabBadgePoint",
   "note": "forwards to the badge API, as on iOS"
  },
  "UIViewController(CYLTabBarControllerExtentionDeprecated) cyl_tabBadgePointView": {
   "status": "done",
-  "android": "Fragment.cyl_tabBadgePointView",
+  "android": "Fragment.cylTabBadgePointView",
   "note": "deprecated, forwards to the badge API as on iOS"
  },
  "UIViewController(CYLTabBarControllerExtentionDeprecated) cyl_tabBadgePointViewOffset": {
   "status": "done",
-  "android": "Fragment.cyl_tabBadgePointViewOffset",
+  "android": "Fragment.cylTabBadgePointViewOffset",
   "note": "deprecated, forwards to the badge API as on iOS"
  },
  "UIViewController(CYLTabBarControllerExtentionDeprecated) cyl_tabBarSpacingInViewCoordinator": {
@@ -5588,5 +5592,533 @@
  "UIViewController(CYLTabBarItemTitle)": {
   "status": "done",
   "android": "UIViewController+CYLTabBarItemTitle.kt (Fragment extensions)"
+ },
+ "CYLTabBarHostView language": {
+  "status": "done",
+  "android": "CYLTabBarHostView.language"
+ },
+ "CYLTabBarHostView tabBarHidden": {
+  "status": "done",
+  "android": "CYLTabBarHostView.tabBarHidden"
+ },
+ "CYLTabBarControllerUnloadsUnselectedViewsOnMemoryWarning": {
+  "status": "done",
+  "android": "CYLConstants.CYLTabBarControllerUnloadsUnselectedViewsOnMemoryWarning"
+ },
+ "CYLTabBarControllerKeepsLoadedTabBarItemIdentifiers": {
+  "status": "done",
+  "android": "CYLConstants.CYLTabBarControllerKeepsLoadedTabBarItemIdentifiers",
+  "note": "a list or one comma-separated string"
+ },
+ "CYLTabBarController cyl_keepsLoadedTabBarItemIdentifiers": {
+  "status": "done",
+  "android": "CYLTabBarController.cyl_keepsLoadedTabBarItemIdentifiers"
+ },
+ "CYLSimulateMemoryWarningReport()": {
+  "status": "done",
+  "android": "CYLSimulateMemoryWarningReport(context, controller)",
+  "note": "in CYLLocalization.language"
+ },
+ "CYLTabBarHostView -simulateMemoryWarning": {
+  "status": "done",
+  "android": "CYLTabBarHostView.simulateMemoryWarning()"
+ },
+ "CYLTabBarHostView titlePositionAdjustment": {
+  "status": "done",
+  "android": "CYLTabBarHostView.titlePositionAdjustment"
+ },
+ "CYLResourceRoute": {
+  "android": "CYLResourceRoute",
+  "note": "same prefixes; bundle: is the assets",
+  "status": "done"
+ },
+ "CYLResourceRoute +pathForRoute:baseDirectory:": {
+  "android": "CYLResourceRoute.pathForRoute",
+  "note": "an asset name for bundle: routes; baseDirectory may be asset:<folder>",
+  "status": "done"
+ },
+ "CYLResourceRoute +pathOfFileInDirectory:name:theme:version:format:": {
+  "android": "CYLResourceRoute.pickFile",
+  "note": "takes the file names (a folder or an asset folder)",
+  "status": "done"
+ },
+ "CYLTabBarController(CYLConfiguration) +configurationWithRoute:error:": {
+  "android": "CYLTabBarController.configurationWithRoute",
+  "note": "a resource route (docs/Resource-Routes.md); FileNotFound when no file matches",
+  "status": "done"
+ },
+ "CYLTabBarController(CYLConfiguration) +tabBarControllerWithConfigurationRoute:error:": {
+  "android": "CYLTabBarController.tabBarControllerWithConfigurationRoute",
+  "note": "NoPages when no tab finds its page",
+  "status": "done"
+ },
+ "CYLTabBarController(CYLConfiguration) -initWithConfigurationRoute:error:": {
+  "android": "CYLTabBarController.tabBarControllerWithConfigurationRoute",
+  "note": "Kotlin has one factory function",
+  "status": "done"
+ },
+ "CYLTabBarControllerConfigurationRoute": {
+  "status": "done",
+  "android": "CYLConstants.CYLTabBarControllerConfigurationRoute",
+  "note": "CYLTabBarConfiguration.withRoutedFile; the other keys win over the file's"
+ },
+ "CYLTabBarControllerManifestRoute": {
+  "status": "done",
+  "android": "CYLConstants.CYLTabBarControllerManifestRoute",
+  "note": "CYLTabBarConfiguration.withRoutedFile; the other keys win over the manifest"
+ },
+ "CYLTabBarManifestSource": {
+  "status": "done",
+  "android": "CYLTabBarManifest.CYLTabBarManifestSource",
+  "note": "None, Remote, Cache, Embedded"
+ },
+ "CYLTabBarManifest": {
+  "status": "done",
+  "android": "CYLTabBarManifest",
+  "note": "the same manifest rules (docs/Configuration-Manifest.md)"
+ },
+ "CYLTabBarManifest supportedSchemaVersion": {
+  "status": "done",
+  "android": "CYLTabBarManifest.supportedSchemaVersion"
+ },
+ "CYLTabBarManifest dictionary": {
+  "status": "done",
+  "android": "CYLTabBarManifest.dictionary"
+ },
+ "CYLTabBarManifest identifier": {
+  "status": "done",
+  "android": "CYLTabBarManifest.identifier"
+ },
+ "CYLTabBarManifest version": {
+  "status": "done",
+  "android": "CYLTabBarManifest.version"
+ },
+ "CYLTabBarManifest baseDirectory": {
+  "status": "done",
+  "android": "CYLTabBarManifest.baseDirectory",
+  "note": "a folder, or asset:<folder>"
+ },
+ "CYLTabBarManifest +manifestWithDictionary:baseDirectory:error:": {
+  "status": "done",
+  "android": "CYLTabBarManifest.manifestWithDictionary",
+  "note": "throws UnsupportedManifest"
+ },
+ "CYLTabBarManifest +manifestWithRoute:error:": {
+  "status": "done",
+  "android": "CYLTabBarManifest.manifestWithRoute"
+ },
+ "CYLTabBarManifest -isEligibleAtDate:error:": {
+  "status": "done",
+  "android": "CYLTabBarManifest.eligibilityError / isEligible",
+  "note": "a time in milliseconds"
+ },
+ "CYLTabBarManifest -verifyAssetsWithError:": {
+  "status": "done",
+  "android": "CYLTabBarManifest.assetError",
+  "note": "returns the first problem, null when all match"
+ },
+ "CYLTabBarManifest -pathOfAssetWithKey:theme:state:": {
+  "status": "done",
+  "android": "CYLTabBarManifest.pathOfAsset",
+  "note": "an asset is \"asset:<path>\""
+ },
+ "CYLTabBarManifest -pathForAssetReference:": {
+  "status": "done",
+  "android": "CYLTabBarManifest.pathForAssetReference"
+ },
+ "CYLTabBarManifest -configuration": {
+  "status": "done",
+  "android": "CYLTabBarManifest.configuration"
+ },
+ "CYLTabBarManifest -tabBarControllerWithError:": {
+  "status": "done",
+  "android": "CYLTabBarManifest.tabBarController(activity)",
+  "note": "throws NoPages"
+ },
+ "CYLTabBarManifestLoaderDelegate": {
+  "status": "done",
+  "android": "CYLTabBarManifestLoader.Delegate",
+  "note": "default methods"
+ },
+ "CYLTabBarManifestLoaderDelegate -manifestLoader:shouldApplyManifest:source:": {
+  "status": "done",
+  "android": "Delegate.shouldApplyManifest"
+ },
+ "CYLTabBarManifestLoaderDelegate -manifestLoader:didApplyManifest:source:": {
+  "status": "done",
+  "android": "Delegate.didApplyManifest"
+ },
+ "CYLTabBarManifestLoaderDelegate -manifestLoader:didFailWithError:fallbackSource:": {
+  "status": "done",
+  "android": "Delegate.didFail"
+ },
+ "CYLTabBarManifestCompletion": {
+  "status": "done",
+  "android": "loadManifestWithURL completion lambda"
+ },
+ "CYLTabBarManifestLoader": {
+  "status": "done",
+  "android": "CYLTabBarManifestLoader",
+  "note": "downloads on a background thread, callbacks on the main thread"
+ },
+ "CYLTabBarManifestLoader delegate": {
+  "status": "done",
+  "android": "CYLTabBarManifestLoader.delegate"
+ },
+ "CYLTabBarManifestLoader embeddedManifestRoute": {
+  "status": "done",
+  "android": "CYLTabBarManifestLoader.embeddedManifestRoute"
+ },
+ "CYLTabBarManifestLoader date": {
+  "status": "done",
+  "android": "CYLTabBarManifestLoader.nowMillis",
+  "note": "milliseconds"
+ },
+ "CYLTabBarManifestLoader -cachedManifest": {
+  "status": "done",
+  "android": "CYLTabBarManifestLoader.cachedManifest"
+ },
+ "CYLTabBarManifestLoader -loadManifestWithURL:completion:": {
+  "status": "done",
+  "android": "CYLTabBarManifestLoader.loadManifestWithURL",
+  "note": "a URL string"
+ },
+ "CYLTabBarItemIconRenderingMode": {
+  "status": "done",
+  "android": "CYLConstants.CYLTabBarItemIconRenderingMode"
+ },
+ "CYLTabBarControllerIconRenderingMode": {
+  "status": "done",
+  "android": "CYLConstants.CYLTabBarControllerIconRenderingMode"
+ },
+ "CYLTabBarControllerIconColor": {
+  "status": "done",
+  "android": "CYLConstants.CYLTabBarControllerIconColor"
+ },
+ "CYLTabBarControllerSelectedIconColor": {
+  "status": "done",
+  "android": "CYLConstants.CYLTabBarControllerSelectedIconColor"
+ },
+ "CYLTabBarController tabBarItemAnimationLoops": {
+  "status": "done",
+  "android": "CYLTabBarController.tabBarItemAnimationLoops"
+ },
+ "CYLTabBarController -cyl_playAllTabBarItemAnimations": {
+  "status": "done",
+  "android": "CYLTabBarController.cyl_playAllTabBarItemAnimations()"
+ },
+ "CYLTabBarItemAnimationPlayer loops": {
+  "status": "done",
+  "android": "CYLTabBarItemAnimationPlayer.loops",
+  "note": "Lottie (repeat count) and PAG; the other libraries ignore it"
+ },
+ "CYLCatchException()": {
+  "status": "n/a",
+  "note": "Catches an Objective-C exception for Swift callers (Swift cannot catch NSException); Kotlin has try / catch"
+ },
+ "CYLTabBarAnimationOptionRiveNumberInput": {
+  "status": "done",
+  "android": "CYLConstants.CYLTabBarAnimationOptionRiveNumberInput",
+  "note": "played when libpag / rive-android is in the app"
+ },
+ "CYLTabBarAnimationOptionRiveNumberValues": {
+  "status": "done",
+  "android": "CYLConstants.CYLTabBarAnimationOptionRiveNumberValues",
+  "note": "played when libpag / rive-android is in the app"
+ },
+ "UITabBarItem(CYLBadgeExtention) -cyl_moveBadgeToCurrentTabButtonIfNeeded": {
+  "status": "n/a",
+  "note": "UIKit workaround: the classic UITabBar rebuilds its tab buttons and the badge has to follow; Android tab buttons are the library's own views and keep their badge"
+ },
+ "CYLPlusButton reportsTapsToDelegate": {
+  "status": "done",
+  "android": "CYLPlusButton.reportsTapsToDelegate"
+ },
+ "CYLTabBarItemAnimationFailureHandling": {
+  "status": "done",
+  "android": "CYLTabBarItemAnimationFailureHandling"
+ },
+ "CYLTabBarItemAnimationFailureHandling -cylAnimationViewDidFail:error:": {
+  "status": "done",
+  "android": "CYLTabBarItemAnimationFailureHandling.cyl_animationViewDidFail",
+  "note": "no error argument: the view reports the failure, the cause is logged"
+ },
+ "CYLTabBarItemAnimationFailureHandling -cylAnimationViewDidLoad:": {
+  "status": "done",
+  "android": "CYLTabBarItemAnimationFailureHandling.cyl_animationViewDidLoad"
+ },
+ "CYLTabBarItemAnimationDidFailNotification": {
+  "status": "done",
+  "android": "CYLTabBarItemAnimationFailure.fallbackHandler",
+  "note": "a callback in place of an NSNotification: called with the host when the host does not handle the failure itself"
+ },
+ "CYLTabBarItemAnimationReportFailure()": {
+  "status": "done",
+  "android": "CYLTabBarItemAnimationFailure.report / reportLater"
+ },
+ "CYLTabBarItemAnimationMarkLoading()": {
+  "status": "done",
+  "android": "CYLTabBarItemAnimationFailure.markLoading"
+ },
+ "CYLTabBarItemAnimationIsLoading()": {
+  "status": "done",
+  "android": "CYLTabBarItemAnimationFailure.isLoading"
+ },
+ "CYLTabBarItemAnimationReportLoaded()": {
+  "status": "done",
+  "android": "CYLTabBarItemAnimationFailure.reportLoaded"
+ },
+ "CYLTabBarItemAnimatorRegistry +registeredIdentifiers": {
+  "status": "done",
+  "android": "CYLTabBarItemAnimatorRegistry.registeredIdentifiers()"
+ },
+ "CYLTabBarItemAnimatorRegistry -registeredIdentifiers": {
+  "status": "done",
+  "android": "CYLTabBarItemAnimatorRegistry.sharedRegistry.registeredIdentifiers()"
+ },
+ "CYLTabBarItemAnimatorRegistry +isAnimatorRegisteredWithIdentifier:": {
+  "status": "done",
+  "android": "CYLTabBarItemAnimatorRegistry.isAnimatorRegisteredWithIdentifier()"
+ },
+ "CYLTabBarItemAnimatorRegistry -isAnimatorRegisteredWithIdentifier:": {
+  "status": "done",
+  "android": "CYLTabBarItemAnimatorRegistry.sharedRegistry.isAnimatorRegisteredWithIdentifier()"
+ },
+ "CYLTabBarItemAnimatorRegistry +missingKnownIdentifiers": {
+  "status": "done",
+  "android": "CYLTabBarItemAnimatorRegistry.missingKnownIdentifiers()"
+ },
+ "CYLTabBarItemAnimatorRegistry -missingKnownIdentifiers": {
+  "status": "done",
+  "android": "CYLTabBarItemAnimatorRegistry.sharedRegistry.missingKnownIdentifiers()"
+ },
+ "CYLTabBarItemAnimatorRegistry +conflictDescriptions": {
+  "status": "done",
+  "android": "CYLTabBarItemAnimatorRegistry.conflictDescriptions()"
+ },
+ "CYLTabBarItemAnimatorRegistry -conflictDescriptions": {
+  "status": "done",
+  "android": "CYLTabBarItemAnimatorRegistry.sharedRegistry.conflictDescriptions()"
+ },
+ "CYLTabBarItemAnimatorRegistry +registrationReport": {
+  "status": "done",
+  "android": "CYLTabBarItemAnimatorRegistry.registrationReport()"
+ },
+ "CYLTabBarItemAnimatorRegistry -registrationReport": {
+  "status": "done",
+  "android": "CYLTabBarItemAnimatorRegistry.sharedRegistry.registrationReport()"
+ },
+ "CYLTabBarItemAnimatorRegistry +logRegistrationReport": {
+  "status": "done",
+  "android": "CYLTabBarItemAnimatorRegistry.logRegistrationReport()",
+  "note": "Logcat tag \"CYLAnimatedItem\""
+ },
+ "CYLTabBarItemAnimatorRegistry logsRegistrationReportOnLaunch": {
+  "status": "n/a",
+  "note": "iOS DEBUG launch hook (+load before main); Android has no such hook in a library: call CYLTabBarItemAnimatorRegistry.logRegistrationReport() from Application.onCreate"
+ },
+ "CYLTabBarItemAnimatorRegistryDidChangeNotification": {
+  "status": "n/a",
+  "note": "NSNotificationCenter broadcast for engines registered late (+load order); Android animators register synchronously (registerAnimator, or found by reflection on first use) before tab bars are built, so there is no change to broadcast"
+ },
+ "CYLTabBarItemAnimatorRegistryIdentifierKey": {
+  "status": "n/a",
+  "note": "the userInfo key of CYLTabBarItemAnimatorRegistryDidChangeNotification, n/a on Android (see that row)"
+ },
+ "CYLTabBarItemAnimationURLMayBeLottie()": {
+  "status": "n/a",
+  "note": "iOS Lottie animator takes every file no other animator takes (fallback priority), so it first checks the file is Lottie; the Android Lottie animator claims only .json / .lottie / .zip by extension, and a file that fails to parse is reported through CYLTabBarItemAnimationFailure, so the static image stays"
+ },
+ "CYLResourceBundleNamed()": {
+  "status": "n/a",
+  "note": "NSBundle lookup of the resource bundles; Android resources come from the module's res/ through R"
+ },
+ "CYLSVGATabBarItemAnimator": {
+  "status": "done",
+  "android": "com.cyl.animateditem.CYLSVGATabBarItemAnimator",
+  "note": "SVGAPlayer-Android found by reflection, registered when it is in the app"
+ },
+ "CYLSVGATabBarItemAnimator animator": {
+  "status": "done",
+  "android": "CYLSVGATabBarItemAnimator (a Kotlin object: the instance itself)"
+ },
+ "CYLTabBarAnimationOptionTint": {
+  "status": "done",
+  "android": "CYLConstants.CYLTabBarAnimationOptionTint"
+ },
+ "CYLTabBarAnimationOptionDarkTint": {
+  "status": "done",
+  "android": "CYLConstants.CYLTabBarAnimationOptionDarkTint"
+ },
+ "CYLTabBarAnimationOptionRiveViewModelInstance": {
+  "status": "done",
+  "android": "CYLConstants.CYLTabBarAnimationOptionRiveViewModelInstance",
+  "note": "played when rive-android is in the app"
+ },
+ "CYLTabBarAnimationOptionRiveDarkViewModelInstance": {
+  "status": "done",
+  "android": "CYLConstants.CYLTabBarAnimationOptionRiveDarkViewModelInstance",
+  "note": "played when rive-android is in the app"
+ },
+ "CYLTabBarSVGAURL": {
+  "status": "done",
+  "android": "CYLConstants.CYLTabBarSVGAURL"
+ },
+ "CYLTabBarSVGAFilePath": {
+  "status": "done",
+  "android": "CYLConstants.CYLTabBarSVGAFilePath"
+ },
+ "CYLTabBarSVGASize": {
+  "status": "done",
+  "android": "CYLConstants.CYLTabBarSVGASize"
+ },
+ "CYLTabBarSVGADarkURL": {
+  "status": "done",
+  "android": "CYLConstants.CYLTabBarSVGADarkURL"
+ },
+ "CYLTabBarSVGADarkFilePath": {
+  "status": "done",
+  "android": "CYLConstants.CYLTabBarSVGADarkFilePath"
+ },
+ "CYLAnimationAttributesValue()": {
+  "status": "done",
+  "android": "CYLAnimationEngines.attributesValue"
+ },
+ "CYLAnimationTypeOfFile()": {
+  "status": "done",
+  "android": "CYLAnimationEngines.typeOf"
+ },
+ "CYLAnimationTypeIsAvailable()": {
+  "status": "done",
+  "android": "CYLAnimationEngines.isAvailable"
+ },
+ "CYLAnimationKnownTypes()": {
+  "status": "done",
+  "android": "CYLAnimationEngines.knownTypes"
+ },
+ "CYLAnimationSubspecOfType()": {
+  "status": "done",
+  "android": "CYLAnimationEngines.dependencyOf",
+  "note": "the Gradle dependency of the type in place of the CocoaPods subspec"
+ },
+ "CYLAnimationFileExtensionsOfType()": {
+  "status": "partial",
+  "android": "CYLTabBarItemAnimatorRegistry.animatorWithIdentifier(type)?.fileExtensions",
+  "note": "for a registered engine only; the extensions of a known engine not in the app are kept private in CYLAnimationEngines"
+ },
+ "CYLAnimationWarnMissingEngine()": {
+  "status": "done",
+  "android": "CYLAnimationEngines.warnMissingEngine"
+ },
+ "CYLTabBarItemAnimationColorKind": {
+  "status": "done",
+  "android": "CYLAnimationColorCount.Kind"
+ },
+ "CYLTabBarItemAnimationColorKindOfData()": {
+  "status": "done",
+  "android": "CYLAnimationColorCount.kind(extension, bytes)"
+ },
+ "CYLTabBarItemAnimationColorKindOfURL()": {
+  "status": "done",
+  "android": "CYLAnimationColorCount.kindOfSource(context, url)"
+ },
+ "CYLTabBarItemAnimationRenderingMode": {
+  "status": "done",
+  "android": "CYLAnimationRenderingMode"
+ },
+ "CYLTabBarItemAnimationRenderingModeFromString()": {
+  "status": "done",
+  "android": "CYLAnimationRenderingMode.parse(text)"
+ },
+ "CYLTabBarItemAnimationResolveTint()": {
+  "status": "done",
+  "android": "CYLTabBarItemAnimationTint.resolve"
+ },
+ "CYLTabBarItemAnimationResolveTintWithRenderingMode()": {
+  "status": "done",
+  "android": "CYLTabBarItemAnimationTint.resolveItem"
+ },
+ "CYLTabBarAnimationOptionsFromURL()": {
+  "status": "done",
+  "android": "CYLTabBarAnimationFileAndOptions(url).second"
+ },
+ "CYLTabBarItemAnimationResetTint()": {
+  "status": "done",
+  "android": "CYLTabBarItemAnimationTint.applyToAnimationView(view, null)"
+ },
+ "CYLTabBarItemAnimationPrepareTint()": {
+  "status": "partial",
+  "android": "CYLTabBarItemAnimationTint.applyToAnimationView(view, color)",
+  "note": "the item resolves the colour first (CYLAnimatedItemView.refreshAnimationTint)"
+ },
+ "CYLTabBarItemAnimationPrepareItemTint()": {
+  "status": "partial",
+  "android": "CYLAnimatedItemView.refreshAnimationTint()",
+  "note": "the item resolves and applies the tint itself"
+ },
+ "CYLTabBarItemAnimationPrepareTabTint()": {
+  "status": "partial",
+  "android": "CYLTabBarItemButton (an item) refreshAnimationTint with the host title colours",
+  "note": "internal to the tab button"
+ },
+ "CYLTabBarItemAnimationTabFlowRenderingMode()": {
+  "status": "partial",
+  "android": "CYLTabBarItemButton.cyl_setTabBarItemAnimationView (internal)",
+  "note": "since 2026-11-27 the tab flow forces no mode: the item's automatic applies"
+ },
+ "CYLTabBarItemAnimationItemTintColor()": {
+  "status": "partial",
+  "android": "CYLAnimatedItemView.refreshAnimationTint()",
+  "note": "computed inside the item, not a separate function"
+ },
+ "CYLTabBarItemAnimationPlayer supportsSpeed": {
+  "status": "partial",
+  "android": "CYLAnimatedItemPlayer.supportsSpeed",
+  "note": "on the item: a tab button is a CYLAnimatedItemView, so `button.animatedItemPlayer`"
+ },
+ "CYLTabBarItemAnimationPlayer supportsLoops": {
+  "status": "partial",
+  "android": "CYLAnimatedItemPlayer.supportsLoops",
+  "note": "on the item: a tab button is a CYLAnimatedItemView, so `button.animatedItemPlayer`"
+ },
+ "CYLTabBarItemAnimationPlayer supportsProgress": {
+  "status": "partial",
+  "android": "CYLAnimatedItemPlayer.supportsProgress",
+  "note": "on the item: a tab button is a CYLAnimatedItemView, so `button.animatedItemPlayer`"
+ },
+ "CYLTabBarItemAnimationPlayer supportsColors": {
+  "status": "partial",
+  "android": "CYLAnimatedItemPlayer.supportsColors",
+  "note": "on the item: a tab button is a CYLAnimatedItemView, so `button.animatedItemPlayer`"
+ },
+ "CYLTabBarItemAnimationPlayer playing": {
+  "status": "partial",
+  "android": "CYLAnimatedItemPlayer.isPlaying",
+  "note": "on the item: a tab button is a CYLAnimatedItemView, so `button.animatedItemPlayer`"
+ },
+ "CYLTabBarItemAnimationPlayer speed": {
+  "status": "partial",
+  "android": "CYLTabBarItemAnimationPlayer.animationSpeed; CYLAnimatedItemPlayer.speed",
+  "note": "on the item: a tab button is a CYLAnimatedItemView, so `button.animatedItemPlayer`"
+ },
+ "CYLTabBarItemAnimationPlayer onEnded": {
+  "status": "partial",
+  "android": "CYLAnimatedItemPlayer.onEnded",
+  "note": "on the item: a tab button is a CYLAnimatedItemView, so `button.animatedItemPlayer`"
+ },
+ "CYLTabBarItemAnimationPlayer -applyColors:": {
+  "status": "partial",
+  "android": "CYLAnimatedItemPlayer.applyColors(colors)",
+  "note": "on the item: a tab button is a CYLAnimatedItemView, so `button.animatedItemPlayer`"
+ },
+ "CYLTabBarItemAnimationBasePlayer onEnded": {
+  "status": "partial",
+  "android": "CYLAnimatedItemPlayer.onEnded",
+  "note": "on the item: a tab button is a CYLAnimatedItemView, so `button.animatedItemPlayer`"
+ },
+ "CYLTabBarItemAnimationBasePlayer -notifyPlaybackEnded": {
+  "status": "partial",
+  "android": "CYLAnimatedItemView animationEndListener (the item reports the end)",
+  "note": "on the item: a tab button is a CYLAnimatedItemView, so `button.animatedItemPlayer`"
  }
 }

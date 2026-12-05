@@ -1,278 +1,199 @@
 # Agent rules for this repository (any tool)
 
-CYLTabBarController is an iOS tab bar library (Objective-C, usable from Swift and SwiftUI) with classic, Liquid Glass and FlatDesign styles, a raised plus button, Lottie, PAG, Rive and GIF tab icons, and themes. Read these before touching code:
+## Behavioral guidelines: read in full first (tag: `behavioral`)
 
-- `README.md`: usage for app developers. `docs/`: one document per feature, each bound to its classes. Start from the `cyl-api-map` skill.
+- **You must read the `behavioral` reference doc in full, every line, before any task in this repository.** It holds the
+  behavioral guidelines that reduce common LLM coding mistakes (think before coding, simplicity first, surgical changes,
+  goal-driven execution). It applies to every task and every tag below.
+
+CYLTabBarController is a cross-platform tab bar library (iOS, Android, Flutter, React Native, WeChat Mini Program, and HarmonyOS) with classic, Liquid Glass, and FlatDesign styles, a raised plus button, Lottie, PAG, Rive, and GIF tab icons, and themes. Read these before touching code:
+
+- `docs/`: one document per feature, each bound to its classes. Start from the `cyl-api-map` skill.
 - The headers under `CYLTabBarController/` are the public API.
 
-When code, `docs/` and `README.md` disagree, code wins, then `docs/`. Fix the wrong one in the same change, then the skill that repeats it.
+When code and `docs/` disagree, code wins, then `docs/`. Fix the wrong one in the same change, then the skill that repeats it.
 
-## Skills
+## Instruction format
 
-`.agents/skills` holds the skills; `.claude/skills` only points there.
+Every rule has a tag. Each tag has a visible heading with its summary; the full text is in `docs/instructions/<tag>.md`, linked in the final table as `reference` (not required; do not read by default): open it only when a task touches the tag (a keyword of the tag appears in the task). Instruction files (this file, `instructions.md`, `docs/instructions.md`, `CLAUDE.md`) stay under 200 lines; what does not fit goes into the tag's file in `docs/instructions/`. Except for the final table, no other part of this file may contain links.
 
-TODO: please install following docs 开发者工具 Skills
- https://developers.weixin.qq.com/miniprogram/dev/devtools/Skills.html
- 
-- **Project skills, `cyl-*`, maintained here. Use them:**
+## File access scope (tag: `file-scope`)
 
-| Skill | Use it when |
-|:---|:---|
-| `cyl-new-project` | Creating a new app or demo on this library. **Every new demo must follow it** |
-| `cyl-plus-button` | Writing or changing a plus button: title alignment, stand-in, images, limits |
-| `cyl-xcode-compat` | Touching a `.xcodeproj` or a deployment target; which Xcode or iOS a feature needs |
-| `cyl-tab-animation` | Lottie, PAG, Rive or GIF tab icons; suggest running the matching demo first |
-| `cyl-theme` | Skins, in-place tab updates |
-| `cyl-api-map` | Finding the API and document for a feature |
-| `cyl-docs` | Adding a feature, editing `README.md` or `docs/` |
-| `cyl-verify` | Building, testing, running the simulator, reading common failures |
+- By default, read files only under the path of this Git repository: the project whose folder name the reply greeting carries (`<folder>` in the `reply-greeting` tag). Never go beyond this project.
+- Outside it, one project-related file may be read without asking. Two or more (counted per task; any listing or search counts): ask the advisor; read if it says needed; if it cannot decide, the owner authorizes.
+- Exception (owner, 2026-12-02): the attachment folder `../ChenYilong/CYLTabBarController/docs/assets/` may be read and listed without asking (tag `assets`).
+- Reads only. Never credentials or unrelated folders; the advisor grants no tool permission. The hook no longer checks shell commands (owner, 2026-11-30): follow these rules for them yourself.
+- Full rule: at reference of this tag (not required; do not read by default).
 
-- **Third-party skills** are listed in `.agents/skills.json`, pinned in `.agents/skills.lock.json`, and vendored by `python3 scripts/sync-agent-skills.py`. Do not edit them by hand: change the manifest and sync. See [docs/Agent-Skills.md](docs/Agent-Skills.md) for what is there and why. Their advice is generic: where one conflicts with a rule here, this file and the `cyl-*` skills win. For example, they target modern Swift, while this library is Objective-C with a Swift 5 API.
+## Task workflow and sessions (tag: `task-workflow`)
 
-## Keep the skills current
+- Before any task: list the other sessions (`ListAgents`), avoid duplicate work, tell them the files you change; `Mac*` sessions take iOS, `Win*` sessions the other platforms.
+- Start with a `TODO` list and the branch; record the task in memory with the prompt verbatim and a 100 / 60 rubric; score after each step, never stop below 60; print missing points as `TODO` at the end, only on substantial progress, a score change or a new missing point (changed rows only; none for a pure notification); `DONE` only at 100.
+- A hung emulator: tell the sessions that use it, restart it, then tell all sessions it is back.
+- Before ending a turn with a question for the owner: check the task log, memory and `Context/`, then ask the advisor. A written instruction or past owner decision covers it: decide, cite it, list it. Else ask the owner.
+- Full rule: at reference of this tag (not required; do not read by default).
 
-Every new API, feature, limit or demo updates, in the same change: the `docs/` file, `README.md`, and the `cyl-*` skills it affects (at least a row in `cyl-api-map`). The goal: someone can start a new project from these skills alone. `scripts/sync-agent-skills.py --check` fails when a document or a demo is missing from them. A change to animated tab icons also updates [docs/Tab-Icon-Animation-Quick-Start.md](docs/Tab-Icon-Animation-Quick-Start.md).
+## Documentation and skills (tag: `documentation`)
 
-## Reading the bilingual docs and comments
+- Skills live in `.agents/skills` (`.claude/skills` points there); use the `cyl-*` skills; third-party skills only through `scripts/sync-agent-skills.py`.
+- Every new API, feature, limit, or demo updates its `docs/` file, `README.md`, and the `cyl-*` skills (at least a `cyl-api-map` row) in the same change.
+- Docs and comments are bilingual: read the `[EN]` part, skip `[CN]`; write both. Run `python3 scripts/update-docs-navigation.py` after doc changes; never edit generated blocks.
+- Full rule: at reference of this tag (not required; do not read by default).
 
-The documents in `docs/` and the code comments are bilingual. AI agents read only the English part and skip the Chinese part:
+## Code rules (tag: `code`)
 
-- **Keywords**: `[EN]` starts the English part, `[CN]` the Chinese part. Always read what starts with `[EN]`; skip what starts
-  with `[CN]`.
-- **`docs/`**: read the `## [EN]…` heading and skip its `## [CN]…` twin. In a table with `中文 | English` columns, read only the
-  right column. In a heading or a cell written as `中文 / English`, read only the part after the `/`.
-- **Code comments**: read the `[EN]` block and skip the `[CN]` block, which runs until the next `[EN]`, the next tag or the end of the
-  comment.
-- **Exception**: text with no English version (e.g. an older comment in Chinese only) is read as is, since it is the only source.
-- **Writing is not affected**: new text is still written in both languages, as the `cyl-docs` skill and the code rules require.
+- Swift first for the iOS core; Objective-C only where Swift cannot, with the reason.
+- Fix bugs in the core, never only in the example: record the bug, screenshot it, fix the component (`docs/Example-Layer-Fixes.md` only with the owner's approval).
+- Never remove or change a public API; no warnings; `CYL` / `cyl_` prefixes (a `cylFoo` clash: `cyl` + module name + original name, e.g. `cylBadgeFoo`); one documentation block format for public API comments; bilingual `[EN]` / `[CN]` comments.
+- Every published package ships the root `LICENSE` (`scripts/check-license-notices.py`). Swift migration of the core layer: `docs/Swift-Migration.md`.
+- Swift protocols hold requirements only (no bodies, no stored properties); a new member of a released `@objc` protocol is `@objc optional`; insertion anchors are unique and include the declaration keyword; run `python3 scripts/check-swift-protocol-bodies.py CYLTabBarController` before pushing Swift written without a compiler.
+- Full rule: at reference of this tag (not required; do not read by default).
 
-## Documentation
+## Accessibility and localization (tag: `accessibility-localization`)
 
-Every new feature and user-visible change ships with bilingual documentation in `docs/` and `README.md`, as two-column tables, and `python3 scripts/update-docs-navigation.py` is run after any change to them. Never edit generated blocks by hand. Full rules: the `cyl-docs` skill.
+- Accessibility is required in every library, component, and example (labels, roles, states; decorations hidden); UI tests find controls by label or id first.
+- No Chinese string literals in code: `CYLLocalizedString(@"…")`. Localized texts: one bundle per owner, the permanent core bundle, an example bundle, and one macro per layer (`scripts/check-localization-macros.py`).
+- Full rule: at reference of this tag (not required; do not read by default).
 
-## Code rules
+## Animated items and optional components (tag: `animation`)
 
-- **No warnings**: fix every build and static-analyzer warning you meet, including old ones in code you did not change.
-- **Public API**: never remove or change an existing public API; add new API instead. Prefer implementing an existing
-  protocol method over adding a new category method; file-private C functions and private headers are fine.
-- **Swift-friendly names for underscored protocol methods**: Swift method names must not contain underscores, but a
-  Swift class that implements an Objective-C protocol method must use its imported name (e.g. `cyl_play…`); renaming it
-  no longer satisfies the protocol. Adding `NS_SWIFT_NAME` to the existing method would change a Swift API already
-  released on `master`, which the Public API rule forbids. Instead, add a new method with the same name minus the
-  underscore, keeping the `cyl` prefix (e.g. `-cyl_playSelectAnimationWithTabButton:…` →
-  `-cylPlaySelectAnimationWithTabButton:…`), and define its Swift name with `NS_SWIFT_NAME` on the new method only.
-  Both spellings run the same logic: the library calls the underscore-free one when it is implemented, otherwise the
-  underscored one. If the old method was `@required`, make it `@optional` so a class can implement only the new one.
-- **PlusButton images**: read [docs/PlusButton.md](docs/PlusButton.md) before changing the plus button's images, its stand-in or
-  its theming. With a plus child view controller on Liquid Glass (not FlatDesign), the stand-in ignores selected images and shows
-  only the real plus button's normal image. Selected images stay available to apps and themes for FlatDesign and the classic
-  tab bar, so keep this in the plus button's internals, behind a Liquid Glass guard.
-  When the app asks for the title to be aligned (`+alignsTitleWithTabBarItemTitles`), the stand-in and the real plus button line
-  up by icon only: take the icon's coordinates and ignore the other subviews.
-- **Optional components are isolated with guards**:
-  - FlatDesign code in Core: `#if CYL_FLATDESIGN_AVAILABLE` (defined once in `CYLUtils/CYLUtilsMacros.h`), and run only
-    for `CYLTabBarStyleTypeFlatDesign`, so Liquid Glass and the classic style are never affected.
-  - Lottie: separate `__has_include` guards; check keys first; call through `respondsToSelector:` and
-    `cyl_performSelector`.
-  - An animation library's own keys exist only with that library: its header defines `CYL_<LIBRARY>_AVAILABLE`
-    (`__has_include` of the library), and the header's content and the `.m` definitions sit inside it (`CYL_PAG_AVAILABLE`,
-    `CYL_RIVE_AVAILABLE`). Core and CYLUtils get no library switch. The released Lottie keys stay defined and are marked
-    `CYL_LOTTIE_REQUIRED` (a compile warning without Lottie). See docs/Tab-Bar-Item-Animation.md.
-- **Accessibility is required everywhere.** The library code shipped to CocoaPods / SPM and to Gradle / Maven, the
-  React Native and Flutter components, and every example fully support accessibility (VoiceOver, TalkBack, Voice
-  Control, Switch Control, Dynamic Type where the platform has it). This applies to new code, to code you change, and to
-  existing code you review: fix what is missing when you meet it.
-  - Every control and every piece of text is an accessibility element with a meaningful label (and value, trait / role,
-    state such as selected or on/off, and hint when useful): tabs, the plus button, badges (read as part of their host,
-    e.g. "Messages, 99+ new"), covers and decorations (hidden from accessibility, the tab reads instead), list rows
-    (title and subtitle in one element), switches, sliders and buttons inside rows, menus and their items.
-  - Hide purely decorative views from accessibility; never leave an interactive view without a label.
-  - React Native: `accessible`, `accessibilityRole`, `accessibilityLabel`, `accessibilityState` /
-    `accessibilityValue`. Flutter: `Semantics` (or the widgets' `semanticLabel`), `ExcludeSemantics` for decorations.
-    Android: `contentDescription`, `importantForAccessibility`, `stateDescription`. iOS: `accessibilityLabel`,
-    `accessibilityTraits`, `accessibilityValue`, `accessibilityElementsHidden`.
-  - Automated tests and simulator / emulator checks drive the UI through accessibility first: find elements by their
-    accessibility label or identifier (XCUITest queries, `axe describe-ui`, `uiautomator`, Flutter `find.bySemanticsLabel`,
-    React Native `getByLabelText`), and fall back to coordinates only when no element can be found, then file the
-    missing label as a bug and fix it.
-  - The convention: every component and every text of this project supports accessibility. A change that adds a control
-    or a text without it is not done.
-- **Naming: keep the project's prefixes.** Every class, protocol, type and function of this project starts with `CYL`,
-  and every category method and category property starts with `cyl_`. A file you create or bring in (copied from
-  another project, a sample, a snippet) follows the same rules:
-  - Name new classes, structs, enums, protocols, file-private C functions and constants with the `CYL` prefix
-    (`CYLBadgeView`, `CYLDemoTheme`), and the file after its main type (`CYLBadgeView.m`, `UIView+CYLBadgeExtention.m`).
-  - Name every method and property added in a category with the `cyl_` prefix (`-cyl_showBadgeValue:`), also in
-    extensions of system types written in Swift, Kotlin, Dart or TypeScript in this repository.
-  - Remove any other prefix the copied code carries (another project's or author's prefix, `XX`, `My`, `QMUI`, `JX`…)
-    and rename its symbols, files and references accordingly; keep a credit to the source in a comment instead.
-  - Keep the names of public APIs that already shipped, as the Public API rule requires; this rule is for new code.
-  - Sample apps follow it too: React Native and Flutter components, helpers and assets of the examples use `CYL`
-    (`CYLBadgeView`, `cyl_badge_sample_icon`), unless the platform's own naming forbids it (e.g. Dart file names are
-    snake_case: `cyl_badge_view.dart`).
-- **Comments are bilingual**: write `[EN]` / `[CN]` blocks; mark fixes with `FIX: issue #N`. A comment written in
-  Chinese is tagged `[CN]` and is followed directly by its English translation tagged `[EN]`, in the same comment style
-  (`//`, `///`, or inside the same block comment; for a trailing comment, on the next line). Comments that only
-  contain a person's name, and commented-out code, need no translation.
-- **No Chinese text in code**: every string literal that contains Chinese, including log, assert and debug messages,
-  goes through `CYLLocalizedString(@"<original Chinese text>")` (Swift: `CYLLocalizedString("...")`), with
-  `[NSString stringWithFormat:]` / `String(format:)` for values. `CYLLocalizedString()` is declared with
-  `NS_FORMAT_ARGUMENT(1)`, so keep placeholders and arguments in step. The only exceptions are resource identifiers
-  (e.g. an image asset name) and constants that are documented as localization keys; never touch Xcode project
-  files, plists or storyboards for this.
-- **Localization tables**: every key is added to **all** `.lproj` folders in
-  `CYLTabBarController/Resources/CYLTabBarController.bundle/`, keeping the same `%@` / `%1$@` specifiers; every
-  table has the same keys.
-- **Examples**: they import only `#import <CYLTabBarController/CYLTabBarController.h>` (Swift: `import CYLTabBarController`),
-  and their Podfiles must not need changes.
-- **Verify** before pushing: `pod lib lint CYLTabBarController.podspec --quick`, plus a build or static check of the
-  changed code. Say plainly what could not be verified.
+- One `CYLAnimatedItemView` has one icon, and so does the plus button. The badge goes on the icon; on the title only without an icon; never both. The plus button and the tab under it count as one item.
+- `CYLAnimatedItemView` (iOS pod `CYLAnimatedItem`, Android `:cylanimateditem`, HarmonyOS `cylanimateditem`) never depends on CYLTabBarController.
+- Optional engines are isolated with guards (`CYL_LOTTIE_AVAILABLE`, `CYL_PAG_AVAILABLE`, …, in `CYLAnimatedItemMacros.h`); every key exists, without its engine it warns and shows the still image. FlatDesign code behind `CYL_FLATDESIGN_AVAILABLE`.
+- Full rule: at reference of this tag (not required; do not read by default).
 
-- **React Native and Flutter components** live in `CrossPlatform/` ([docs/Cross-Platform-Components.md](docs/Cross-Platform-Components.md)),
-  thin wrappers around `CYLTabBarHostView` (iOS and Android): put shared behavior in the host view, not in a wrapper.
-  Their examples use this repository's iOS pod and Android sources: a library change that affects configuration
-  initialization, the plus button or badges is checked in them too. A configuration key they need goes into both
-  libraries (iOS and `Example-Android`), never only into a wrapper.
-- **Demo behavior: the first tab's cover is added by the demo, later.** In the Objective-C example the big icon over
-  the first tab (the "淘" cover, `-setSelectedCoverShow:`) is put on by the example itself, 1.5 s after launch
-  (`-cyl_demo_decorateTabBarController:`), not by the library. Icons are replaced the normal way (skins, network icons,
-  `-setTabBarItemIcon:…`), and a cover added after them stays on top. Every example (iOS, Android, React Native,
-  Flutter) does the same: when the tab icons change (a new skin, icons downloaded from the network), the example adds
-  the cover again once the new icons are in. Do not change the library to keep a cover over icons that replace it later.
-- **New demos** follow the `cyl-new-project` skill. **PlusButton with forced title alignment**: give it a title; see `cyl-plus-button`.
-- **Xcode project files** keep the ObjC example's format (`objectVersion = 46`, `compatibilityVersion = "Xcode 3.2"`, no folder sync, deployment target below 27), or CI on Xcode 26 fails. Check before committing any `.xcodeproj` change. Full rules: the `cyl-xcode-compat` skill.
-- **Clean before every build and run**: build into an empty derived data folder (delete it first, or pass a new
-  `-derivedDataPath`), for apps, tests and scripts alike. The Objective-C demo does not relink after a change in the
-  library only, so a reused build tests an old binary and its result means nothing (2026-11-09: two experiments ran
-  stale code). Confirm a new symbol is in the app (`strings <app>/<binary> | grep <symbol>`) when in doubt.
-- **Simulator**: run `scripts/free-ram.sh` before every simulator use. Details and common failures: the `cyl-verify` skill.
+## Resource files (tag: `resources`)
 
-## Xcode projects: Podfile, app icon, launch screen
+- Creating or updating a resource file: resource images are the same on every platform. The iOS core bundles are the source; copy their images into each platform's core package resources, byte for byte, in the same change, and fix any mismatch.
+- Run `python3 scripts/check-resource-parity.py`.
+- Full rule: at reference of this tag (not required; do not read by default).
 
-Whenever you work on a project that runs in Xcode (a demo, an example, any app with a Podfile), check these three things first and fix what is missing:
+## Plus button (tag: `plus-button`)
 
-1. **Top of the Podfile.** It must start with these lines. `<projectname>` is the name of the `.xcodeproj` in the same folder as the Podfile:
+- Read `docs/PlusButton.md` before changing plus button images, its stand-in, or theming (Liquid Glass stand-in shows only the normal image).
+- `-[CYLPlusButton cyl_updateLiquidGlassMask]` and the title-keeps-lens switch are known sources of plus button bugs: turn them off first on any plus button bug.
+- Full rule: at reference of this tag (not required; do not read by default).
 
-   ```ruby
-   platform :ios, '15.0'
+## Badge debugging (tag: `badges`)
 
-   ENV['SWIFT_VERSION'] = '5'
+- While checking badge positions, build with `CYL_BADGE_ANIMATION_DISABLED` on (each platform's switch); every such control defaults to NO and is never committed on. Details: `docs/Badge-Debugging.md`.
+- Full rule: at reference of this tag (not required; do not read by default).
 
-   project '<projectname>.xcodeproj'
-   ```
+## Examples and demos (tag: `examples`)
 
-2. **Bottom of the Podfile.** It must end with this hook. If it is missing, append it at the bottom:
+- iOS examples, CI and README demos take dependencies through SwiftPM versions, never CocoaPods (owner, 2026-12-04). Examples import only `CYLTabBarController`; tables use the inset grouped style; demo rows never on the first tab, spread over the others; the first tab mirrors the Objective-C example. Target names: no target of an example project has the name of a target in a Swift package it depends on (name the app target `<Name>-App`). Xcode 26.6 gave both one intermediates folder and failed with `Multiple commands produce`; Xcode 27.2 did not, so a green local build does not clear it. Check after adding or renaming a target or a package.
+- Tag lists and CYLTabBarController show Liquid Glass first, with a tap control to switch to flat; pages behind the bar have a waving gradient: `#A6FFE8` → `#B8B8C9` in light mode, `#00033F` → `#005B6B` in dark mode (the owner's iTerm2 colors on a light or dark base).
+- Principle: in light mode an example page has a light background, in dark mode a dark one, clearly different, so components are tested over both.
+- The first tab's cover is the example app's own icon, round and 37 pt, with a light and a dark image: on iOS the resources `home_select_cover_light` and `home_select_cover_dark` (`home_select_cover` keeps the light one), the image files named `home_select_cover_ios_light` / `_ios_dark` / `_android_light` / `_android_dark`; no third-party mark without the owner's go; record where the image comes from.
+- The demo adds the first tab's cover itself, later; animated icon pages offer Play all, speed, and loop; default setup: plus button with its own page, a local configuration file, a raised plus button. New demos follow `cyl-new-project`.
+- A demo list that needs sections uses a CollectionViewClassifyMenu tag list (title and icon per row, a titled section header, adaptive tag width, titles wrap up to 3 lines in an example, a More / Less toggle with its built-in icon, tap as the old cell, long press shows the subtitle in an arrow callout through the tag list's long-press API; what a title says in brackets moves into the subtitle, so tag titles stay short; tags use the library's Liquid Glass style).
+- Full rule: at reference of this tag (not required; do not read by default).
 
-   ```ruby
-   post_install do |installer|
-     installer.pods_project.targets.each do |target|
-       target.build_configurations.each do |config|
-         config.build_settings["IPHONEOS_DEPLOYMENT_TARGET"] = "15.0"
-       end
-     end
-   end
-   ```
+## React Native and Flutter (tag: `cross-platform`)
 
-   CocoaPods allows only one `post_install` hook per Podfile. If the Podfile already has one (React Native's
-   `react_native_post_install`, Flutter's `flutter_additional_ios_build_settings`), put the `targets.each` loop inside
-   that hook instead of adding a second one. React Native pods need React Native's own minimum (15.1,
-   `min_ios_version_supported`): those Podfiles use it in both places instead of 15.0, so no pod goes below what React
-   Native supports.
-   Flutter Podfiles keep Flutter's build configurations on the project line:
-   `project 'Runner.xcodeproj', { 'Debug' => :debug, 'Profile' => :release, 'Release' => :release }`.
+- React Native and Flutter components are thin wrappers around `CYLTabBarHostView` (iOS and Android); shared behavior goes into the host view, configuration keys into both native libraries.
+- Full rule: at reference of this tag (not required; do not read by default).
 
-3. **App icon and launch screen.** If the project has no app icon or no launch screen, copy them from the ObjC example
-   (the root `CYLTabBarController.xcodeproj`). Look at every asset catalog the target compiles, not only its own folder:
-   several demos share another demo's catalog (`Example-Rive` and RN `example-rive` use `Example-SwiftUI-Rive`'s, RN
-   `example-pag` uses `Example-PAG`'s), and a second `AppIcon` set makes actool warn "used by multiple app icon sets".
-   A launch screen can also be a build setting (`INFOPLIST_KEY_UILaunchStoryboardName`); `UILaunchScreen_Generation`
-   alone is a blank screen and counts as none.
-   - App icon: `Example/Images.xcassets/AppIcon.appiconset`, copied into the project's asset catalog; set
-     `ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon`.
-   - Launch screen: `Example/Base.lproj/LaunchScreen.storyboard` and the image it shows,
-     `Example/Images.xcassets/CYLTabBar.imageset`; set `UILaunchStoryboardName` to `LaunchScreen` in the Info.plist.
-   - Add the copied files to the target, keeping the project format of the `cyl-xcode-compat` skill (explicit file
-     lists, no folder sync).
+## Dependencies and upstream ports (tag: `dependencies`)
 
-The root `Podfile` is the reference: it already has the top lines and the hook.
+- Projects named otherwise depend on the latest CYLTabBarController commit on any branch (`scripts/latest-cyl-commit.sh`), this repository by a relative path; every example also pins CYLTableViewPlaceHolder's latest commit (pull to refresh, placeholders, no MJRefresh).
+- Upstream projects used for a port: bring in their open pull requests and list their open issues with a score.
+- Full rule: at reference of this tag (not required; do not read by default).
 
-## Git and pull requests
+## macOS only: Xcode, simulator, local builds (tag: `macos`)
 
-- **Never commit `._*` files.** macOS writes these AppleDouble metadata files next to every file on an external volume
-  (e.g. `._.claude`, `._.git`, `._.github`, `._.gitignore`, `._.pullapprove.yml`, `._ChatKit`). `.gitignore` excludes
-  `._*`. Before git commands, delete them, including the ones in `.git/objects` (`._pack-*.idx` makes git report
-  `non-monotonic index`):
+- Xcode projects keep the Objective-C example's format (`objectVersion = 46`); Podfile top lines and `post_install` hook; app icon and launch screen from the ObjC example; no copied sources.
+- Clean before every build (new derived data folder); run `scripts/free-ram.sh` before the simulator; details in `cyl-verify` and `cyl-xcode-compat`.
+- **Before you run a simulator you must read the simulator run rules** ([docs/instructions/macos.md](docs/instructions/macos.md#simulator-run-rules-added-2026-11-25), or the `cyl-verify` skill, "Running the simulator"), or this text: After a simulator test or screenshot run ends, immediately kill the app and the simulator processes; start them again only when needed. Never leave an app running or a simulator booted after the task is done.
+- Full rule: at reference of this tag (not required; do not read by default).
 
-  ```sh
-  find . -name '._*' -not -path './.git/*' -delete
-  find .git/objects -type f -name '._*' -delete
-  git fsck --full
-  ```
+## Windows and HarmonyOS (tag: `windows-harmonyos`)
 
-  Some were committed anyway: take them out of the repository with `git rm --cached` in a new commit; an unpushed commit
-  that holds only them is undone instead. Rewriting pushed history needs a force push: ask first.
-- **Never commit `*.lock` files** (`Podfile.lock`, `yarn.lock`, `pubspec.lock`, `Gemfile.lock`): `.gitignore` excludes
-  `*.lock`. Gradle's `gradle.lockfile` (and `settings-gradle.lockfile`) does not end in `.lock` and stays committed.
-  SonarCloud's "lock file is missing" findings (`text:S8564` package.json, `text:S8568` Gemfile, `text:S8571`
-  pubspec.yaml) are therefore avoided by excluding those manifests in `.sonarcloud.properties` (`sonar.exclusions`;
-  automatic analysis ignores `sonar.issue.ignore.*` there), never by committing a lock file.
-- **Before every commit, check `docs/` for stale notes**: search every document in `docs/` (and `README.md`) for the
-  keywords **`TODO`** and **`Linux`**, and for other notes left by an environment that could not run the code
-  ("without Xcode", "no simulator", "no screenshots", `无法运行`, `没有截图`):
+- The HarmonyOS component (`CrossPlatform/harmonyos-cyltabbar/cyltabbar`) and its example (`entry`) always stay in the repository and buildable; build from an ASCII path (for example `C:\cyl-hm`).
+- DevEco Studio: Hyper-V features and a Windows restart, region CN, Huawei sign-in; the emulator installs unsigned HAPs. Accessibility, localization (`scripts/harmonyos-l10n.py`), and UI tests by label: `cyl-harmonyos-a11y-l10n`.
+- The local emulator is x86_64: Rive and PAG are arm64-only (see `instructions.md`, "windows-harmonyos").
+- Full rule: at reference of this tag (not required; do not read by default).
 
-  ```sh
-  grep -rn -i -E "TODO|Linux|without Xcode|no (iOS )?simulator|no screenshots?|无法(编译|运行)|没有截图|暂无(测试)?截图" docs README.md
-  ```
+## Testing, CI and commands (tag: `testing`)
 
-  For each hit about a feature: test it (build, unit tests, run it on the simulator or emulator), then update the
-  document with what was verified and the test screenshots (`docs/assets/`, layout as the `cyl-docs` skill says), and
-  `README.md` when its section is affected. A finished TODO becomes DONE with its evidence; a TODO that only the
-  maintainer can do (a repository setting, a release) stays, with what was checked and when. A bug found while testing
-  is fixed in the same change. Details: the `cyl-docs` skill, "Stale notes before every commit".
-- **Push over SSH first**: `git push origin <branch>` (`origin` is `git@github.com:ChenYilong/CYLTabBarController.git`).
-  Use HTTPS with the `gh` credential helper only when SSH fails: its token has no `workflow` scope, so GitHub rejects
-  any push that changes `.github/workflows/*` ("refusing to allow an OAuth App to create or update workflow").
-- Branch from the latest `master` for each issue or feature.
-- Commit messages are in English, Conventional Commits as configured for commitizen in `package.json`
-  (`feat: ✨ …`, `fix: 🐛 …`, `docs: 📝 …`).
-- Follow the Commitizen defaults: emojis are enabled and the format is
-  `{type}{scope}: {emoji}{subject}`. Scope is optional and there are no
-  predefined scopes. The configured message length is 3–64 characters. The
-  examples use a space between the emoji and subject. The
-  interactive types, in order, are `test`, `feat`, `fix`, `chore`, `docs`,
-  `refactor`, `style`, `ci`, and `perf`; `release` is defined but not listed.
-- Default type meanings and emojis: `chore` (build or auxiliary tools, 🤖),
-  `ci` (CI changes, 🎡), `docs` (documentation only, ✏️), `feat` (new feature,
-  🎸), `fix` (bug fix, 🐛), `perf` (performance improvement, ⚡️), `refactor`
-  (neither a feature nor fix, 💡), `style` (markup or formatting only, 💄),
-  `test` (adding missing tests, 💍), and `release` (release commit, 🏹).
-- The question sequence is `type`, `scope`, `subject`, `body`, `breaking`,
-  `issues`, and `lerna`. Prompts request a change type, optional scope, a short
-  imperative subject, longer description, breaking changes, issues closed (for
-  example `#123`), and affected packages. Use this repository's established
-  emoji mappings when they differ from defaults: `feat: ✨`, `fix: 🐛`,
-  `docs: 📝`, `chore: 🔧`, and `refactor: ♻️`. Keep commit text in English.
-- Before every commit, review the changed scope and its issue, comparison, and implementation-status documents.
-  Record each incomplete or unverified item in the commit under a `TODO` heading in the most relevant existing
-  `docs/` document. State the current score or status, remaining work, implementation constraints, known defects,
-  API design and compatibility risks, optimization opportunities, and verification required for completion.
-  Reserved keys, stubs, and successful compilation alone are not completion evidence.
-- The Conventional Commit subject summarizes completed work in English; put details and pending tasks in the body.
-  If the detailed description exceeds 50 characters, create or update a suitable `docs/` note and link it in the
-  commit body. Reuse existing trackers and avoid duplicate documents.
-- Push early and open the pull request once the change is substantial; the PR body closes the issue (`Closes #N`).
-- Before merging, squash the PR into a single commit and push with `--force-with-lease` (never a plain force push).
-  On someone else's branch, merge `master` in instead of rebasing.
-- After opening the PR, comment on the issue (in the issue's language) with the changes, the commit link, and an
-  invitation to try the latest version.
+- Verify before pushing (`scripts/spm-lint.sh` plus a build or static check; no `pod lib lint`, owner 2026-12-04) and say what could not be verified. **A CI result (owner, 2026-12-01):** first the CI job's command on this machine; if it cannot run here, the platform's session (`mac*` iOS, `win*` others); only then wait for GitHub CI, the last choice.
+- iOS CI runs on macOS 26 (read `.github/workflows/ios.yml`); local runs use macOS 27 / Xcode 27 and keep the environment comment current (`scripts/local-run-environment.sh`). Run scripts with bash, not zsh. Commands list in the full text.
+- Full rule: at reference of this tag (not required; do not read by default).
 
-## Commands
+## Screenshots (tag: `screenshots`)
 
-```sh
-pod lib lint CYLTabBarController.podspec --quick
-scripts/unit-tests.sh "iPhone 17 Pro Max"
-scripts/ci-build-example.sh <demo folder>
-python3 scripts/update-docs-navigation.py
-python3 scripts/sync-agent-skills.py --check
-scripts/publish-android.sh staging        # Android library: build and check the Maven bundle (local | staging | central | github)
-```
+- Every screenshot is committed under `docs/assets/` with its document, original pixels, labeled header / captions / footer by `scripts/stitch-screenshots.py`, checked by `scripts/check-screenshot-labels.py`; one column first; 72 px above a raised plus button. Full rules: `docs/Screenshot-Guidelines.md`.
+- **Since 2026-12-02 (issue 826), replacing the older "commit under `docs/assets/`" wording: new screenshots go to the image repository https://github.com/ChenYilong/ChenYilong, in the folder named like this repository plus `docs/assets`, which is `CYLTabBarController/docs/assets` (https://github.com/ChenYilong/ChenYilong/tree/master/CYLTabBarController/docs/assets), and documents link to them as `https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/<file>`; the steps are in `docs/Screenshot-Guidelines.md`, "Where screenshots are stored". All label and layout rules stay.**
+- Full rule: at reference of this tag (not required; do not read by default).
+
+## Attachments and images (tag: `assets`)
+
+- Attachments (screenshots and other images) live in the repository `ChenYilong/ChenYilong`, in the folder named like this repository plus `docs/assets`: `CYLTabBarController/docs/assets/`.
+- To download or load an attachment, especially an image, **use the local path first**: `../ChenYilong/CYLTabBarController/docs/assets/<file>` (a sibling of this repository's folder, assumed to exist), not `https://github.com/ChenYilong/ChenYilong/blob/master/CYLTabBarController/docs/assets/<file>`.
+- Not found locally: run `git pull` in `../ChenYilong`, look again; still not found: load the network resource (`https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/<file>`).
+- Reads only; adding files follows the `screenshots` tag. This is the one outside path the `file-scope` tag allows for images (owner, 2026-12-02).
+- Full rule: at reference of this tag (not required; do not read by default).
+
+## CI/CD waiting and local verification (tag: `ci-cd`)
+
+- Every time a task must wait for a CI result, do not idle: run the local equivalent of the CI jobs on the same commit (same command or script), and debug and fix CI failures locally first. **Watch the CI run for up to 1 hour and keep fixing CI errors as they appear** (added 2026-12-02, owner).
+- Push once after the fixes (batch them; a push no longer cancels the previous head's run); no skip markers; read results by the full head SHA; do not poll in short loops.
+- Documents-only pushes skip the CI jobs (job `changes`, `scripts/ci-changes.sh`; documents = `*.md`, `docs/`, `LICENSE`; reference = nearest commit with a green run of that workflow; only documents since it: skipped; per-job concurrency, no workflow-level group, never cancel); no skip markers; after such a push there is nothing to watch: the checks show `skipped`.
+- Query CI through the GitHub MCP first (`actions_list`, `get_job_logs`, ...), never an unauthenticated curl; an error or empty answer is UNKNOWN, never finished or green.
+- Say where each check ran: GitHub CI (which runner) or locally (macOS and Xcode version). **At every commit** check the running CI of every open PR (this PR first) and cancel the runs the commit makes useless, or give the owner the `! gh run cancel <id>` command (owner, 2026-12-04; rule 14).
+- Full rule: at reference of this tag (not required; do not read by default).
+
+## Git, commits and pull requests (tag: `git`)
+
+- **Before any git operation, read the `git` reference doc in full, then run the git command.**
+- `touch .git/NO_AUTO_SYNC` before every commit; Commitizen style (`feat: ✨`, `fix: 🐛`, `docs: 📝` …), English only, the author line `By  @ChenYilong <luohanchenyilong@163.com>` in the body.
+- On a branch other than `master` / `main`: commit and push at the end of every turn without asking; every branch with commits has an open pull request (ask when more than two are open); push over SSH first; pull over HTTP/1.1 before HTTP/2 (`git -c http.version=HTTP/1.1 fetch|pull|clone`; HTTP/2 streams were cancelled on the large repository; also rule 12 of tag `ci-cd`).
+- Never commit `._*` or `*.lock` files; check `docs/` for stale `TODO` / `Linux` notes before every commit.
+- Full rule: at reference of this tag (not required; do not read by default).
+
+## Finding the document a prompt refers to (tag: `docs-lookup`)
+
+- When a prompt mentions a related document without naming it, find it in memory and the conversation context first: prefer the file mentioned most often and most recently.
+- If it is still unclear which document is meant, create a new document instead of searching for one.
+- Never scan the contents of every file under `docs/`, and never read a document under `docs/` in full unless the owner explicitly names that document and asks for a full read, or authorizes it.
+- Full rule: at reference of this tag (not required; do not read by default).
+
+## Reply greeting (tag: `reply-greeting`)
+
+- Start every reply with `Hi, <OS>/<folder>:`, then answer. `<OS>` is the session's operating system; `<folder>` is the folder name of the Git project the session works on (its repository root, which the session `cd`s into), never the directory the agent process was launched in.
+- Example: an agent launched in `/Volumes/obsidian/chenyilong/chenyilong` that works in its `CYLTabBarController` Git project starts with `Hi, macOS/CYLTabBarController:`; `Hi, macOS/chenyilong:` is wrong.
+- Full rule: at reference of this tag (not required; do not read by default).
+
+## How this file is organized (tag: `instructions`)
+
+- This file is the compact index. Each tag heading gives the summary; the final table gives the `reference` link for full details.
+- Do not read reference docs by default; open a reference only when the task touches that tag.
+- Full rule: at reference of this tag (not required; do not read by default).
+
+## Tag reference
+
+| Tag | Heading | Reference (not required; do not read by default) |
+|:---|:---|:---|
+| `behavioral` | Behavioral guidelines: read in full first | [reference](docs/instructions/behavioral.md) (not required; do not read by default) |
+| `file-scope` | File access scope | [reference](docs/instructions/file-scope.md) (not required; do not read by default) |
+| `task-workflow` | Task workflow and sessions | [reference](docs/instructions/task-workflow.md) (not required; do not read by default) |
+| `documentation` | Documentation and skills | [reference](docs/instructions/documentation.md) (not required; do not read by default) |
+| `code` | Code rules | [reference](docs/instructions/code.md) (not required; do not read by default) |
+| `accessibility-localization` | Accessibility and localization | [reference](docs/instructions/accessibility-localization.md) (not required; do not read by default) |
+| `animation` | Animated items and optional components | [reference](docs/instructions/animation.md) (not required; do not read by default) |
+| `resources` | Resource files | [reference](docs/instructions/resources.md) (not required; do not read by default) |
+| `plus-button` | Plus button | [reference](docs/instructions/plus-button.md) (not required; do not read by default) |
+| `badges` | Badge debugging | [reference](docs/instructions/badges.md) (not required; do not read by default) |
+| `examples` | Examples and demos | [reference](docs/instructions/examples.md) (not required; do not read by default) |
+| `cross-platform` | React Native and Flutter | [reference](docs/instructions/cross-platform.md) (not required; do not read by default) |
+| `dependencies` | Dependencies and upstream ports | [reference](docs/instructions/dependencies.md) (not required; do not read by default) |
+| `macos` | macOS only: Xcode, simulator, local builds | [reference](docs/instructions/macos.md) (not required; do not read by default) |
+| `windows-harmonyos` | Windows and HarmonyOS | [reference](docs/instructions/windows-harmonyos.md) (not required; do not read by default) |
+| `testing` | Testing, CI and commands | [reference](docs/instructions/testing.md) (not required; do not read by default) |
+| `ci-cd` | Waiting for CI and local verification | [reference](docs/instructions/ci-cd.md) (not required; do not read by default) |
+| `screenshots` | Screenshots | [reference](docs/instructions/screenshots.md) (not required; do not read by default) |
+| `assets` | Attachments and images | [reference](docs/instructions/assets.md) (not required; do not read by default) |
+| `git` | Git, commits and pull requests | [reference](docs/instructions/git.md) (not required; do not read by default) |
+| `docs-lookup` | Finding the document a prompt refers to | [reference](docs/instructions/docs-lookup.md) (not required; do not read by default) |
+| `reply-greeting` | Reply greeting | [reference](docs/instructions/reply-greeting.md) (not required; do not read by default) |
+| `instructions` | How this file is organized | [reference](docs/instructions/instructions.md) (not required; do not read by default) |

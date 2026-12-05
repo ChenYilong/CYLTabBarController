@@ -57,4 +57,44 @@ void main() {
       'CYLTabBarItemPageIdentifier': 'menu',
     });
   });
+
+  test('icon rendering mode keys (#787)', () {
+    const bar = CYLTabBar(
+      iconRenderingMode: 'template',
+      iconColor: '#8E8E93',
+      selectedIconColor: '#FF3B30',
+      items: [
+        CYLTabBarItem(title: 'Home', image: CYLTabBarImage.name('home')),
+        CYLTabBarItem(title: 'Shop', image: CYLTabBarImage.name('shop'), iconRenderingMode: 'original', iconColor: '#000000', selectedIconColor: '#FFFFFF'),
+      ],
+    );
+    final configuration = bar.buildConfiguration();
+    expect(configuration['CYLTabBarControllerIconRenderingMode'], 'template');
+    expect(configuration['CYLTabBarControllerIconColor'], '#8E8E93');
+    expect(configuration['CYLTabBarControllerSelectedIconColor'], '#FF3B30');
+    final items = configuration['CYLTabBarControllerTabBarItemsAttributes'] as List;
+    expect(items[0], {'CYLTabBarItemTitle': 'Home', 'CYLTabBarItemImage': 'home'});
+    expect(items[1], {
+      'CYLTabBarItemTitle': 'Shop',
+      'CYLTabBarItemImage': 'shop',
+      'CYLTabBarItemIconRenderingMode': 'original',
+      'CYLTabBarItemIconColor': '#000000',
+      'CYLTabBarItemSelectedIconColor': '#FFFFFF',
+    });
+  });
+
+  test('onLifecycleEvent message: name and info, a bad info keeps the moment', () {
+    final ok = cylParseLifecycleEvent({'name': 'cyl.animation.didPause', 'userInfo': '{"url":"a.json"}'});
+    expect(ok.name, 'cyl.animation.didPause');
+    expect(ok.userInfo, {'url': 'a.json'});
+    final bad = cylParseLifecycleEvent({'name': 'cyl.badge.didShow', 'userInfo': 'not json'});
+    expect(bad.name, 'cyl.badge.didShow');
+    expect(bad.userInfo, isEmpty);
+    expect(cylParseLifecycleEvent(null).name, '');
+  });
+
+  test('animationsPaused defaults to false', () {
+    expect(const CYLTabBar().animationsPaused, false);
+    expect(const CYLTabBar(animationsPaused: true).animationsPaused, true);
+  });
 }

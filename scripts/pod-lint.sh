@@ -1,6 +1,6 @@
 #!/bin/sh
 # Usage:
-#   scripts/pod-lint.sh lib      [extra pod args]   # pod lib lint
+#   scripts/pod-lint.sh lib                         # scripts/spm-lint.sh (SwiftPM; replaced pod lib lint)
 #   scripts/pod-lint.sh push     [extra pod args]   # pod trunk push, then update the Carthage and SPM versions (below)
 #   scripts/pod-lint.sh carthage                    # only update the Carthage version (binary spec and demo Cartfile)
 #   scripts/pod-lint.sh xcframework                 # build build/CYLTabBarController.xcframework.zip (Carthage binary)
@@ -39,6 +39,13 @@ cd "$(dirname "$0")/.."
 export XCODE_XCCONFIG_FILE="$PWD/scripts/pod-lint.xcconfig"
 
 PODSPEC=CYLTabBarController.podspec
+# [EN] The animated item component, a pod of its own that CYLTabBarController depends on: linted and pushed first, same version.
+# [CN] 动效组件，CYLTabBarController 依赖的独立 pod：先检查、先发布，版本相同。
+COMPONENT_PODSPEC=CYLAnimatedItem.podspec
+# [EN] Every published pod, bottom layer first. They share one version (each depends on the ones below it with
+#      s.version.to_s), so `bump` and `check-tag` cover all of them.
+# [CN] 所有发布的 pod，最底层在前。它们使用同一版本（每层以 s.version.to_s 依赖下层），因此 `bump` 与 `check-tag` 覆盖全部。
+ALL_PODSPECS="CYLUtils.podspec CYLBadge.podspec $COMPONENT_PODSPEC $PODSPEC"
 CARTFILE=Example-Swift-Carthage/Cartfile
 CARTHAGE_SPEC=CYLTabBarController.json
 CARTHAGE_SPEC_URL='https://raw.githubusercontent.com/ChenYilong/CYLTabBarController/master/CYLTabBarController.json'
@@ -47,10 +54,11 @@ CARTHAGE_ASSET=CYLTabBarController.xcframework.zip
 RELEASE_DOWNLOAD_URL='https://github.com/ChenYilong/CYLTabBarController/releases/download'
 
 SPM_URL='https://github.com/ChenYilong/CYLTabBarController.git'
+SPM_MIRROR_URL='https://github.com/ChenYilong/CYLTabBarController-Swift.git'
 
-# The version in the podspec, e.g. 1.99.73. podspec 中的版本号，例如 1.99.73。
+# The version in a podspec (default: this library's), e.g. 1.99.73. 某个 podspec（默认是本库）中的版本号，例如 1.99.73。
 pod_version() {
-  sed -n 's/^[[:space:]]*s\.version[[:space:]]*=[[:space:]]*["'\'']\([^"'\'']*\)["'\''].*/\1/p' "$PODSPEC" | head -n 1
+  sed -n 's/^[[:space:]]*s\.version[[:space:]]*=[[:space:]]*["'\'']\([^"'\'']*\)["'\''].*/\1/p' "${1:-$PODSPEC}" | head -n 1
 }
 
 release_version() {
@@ -101,33 +109,46 @@ build_xcframework() {
   work=$(mktemp -d "${TMPDIR:-/tmp}/cyl-xcframework.XXXXXX")
   git archive HEAD | tar -x -C "$work"
   rm -rf "$work/CrossPlatform"
+  # [EN] Only CYLTabBarController.xcodeproj is built. Carthage lists every Xcode project of the tree; the example apps carry schemes with the same names as the
+  #      framework schemes (package product schemes) and made Carthage skip CYLAnimatedItem on GitHub CI (2026-12-02: three of four frameworks built, the zip check failed) or
+  #      time out reading CYLTabBarGallery.xcodeproj locally.
+  # [CN] 只构建 CYLTabBarController.xcodeproj。Carthage 会列出目录树中所有 Xcode 工程；示例 App 里有与 framework scheme 同名的 scheme（包产品 scheme），
+  #      导致 GitHub CI 上 Carthage 跳过 CYLAnimatedItem（四个 framework 只构建了三个，zip 检查失败），本机则在读取 CYLTabBarGallery.xcodeproj 时超时。
+  rm -rf "$work"/Example-*
   (cd "$work" && carthage build --no-skip-current --use-xcframeworks --platform iOS)
   mkdir -p "$root/build"
   rm -f "$root/build/$CARTHAGE_ASSET"
-  (cd "$work/Carthage/Build" && zip -qry "$root/build/$CARTHAGE_ASSET" CYLTabBarController.xcframework)
+  # [EN] All four frameworks in one zip: CYLTabBarController links CYLAnimatedItem, CYLBadge and CYLUtilsKit (docs/Animated-Item-Badge.md), and Carthage's binary
+  #      spec extracts every framework of the archive.
+  # [CN] 四个 framework 放在同一个 zip 中：CYLTabBarController 链接 CYLAnimatedItem、CYLBadge、CYLUtilsKit（docs/Animated-Item.md），Carthage 的二进制规格会解压
+  #      压缩包中的每个 framework。
+  (cd "$work/Carthage/Build" && zip -qry "$root/build/$CARTHAGE_ASSET" CYLTabBarController.xcframework CYLAnimatedItem.xcframework CYLBadge.xcframework CYLUtilsKit.xcframework)
   rm -rf "$work"
   echo "Carthage: build/$CARTHAGE_ASSET (upload it to the GitHub release of the tag)"
 }
 
 update_spm() {
   release_version
-  # `from: "x.y.z"` after this repository's URL; the dots of the URL are escaped for sed.
-  # 本仓库 URL 之后的 `from: "x.y.z"`；为 sed 转义 URL 中的点。
-  url_pattern=$(printf '%s' "$SPM_URL" | sed 's/[.]/\\./g')
+  # `from: "x.y.z"` after this repository's URL or its -Swift mirror's; the dots of the URL are escaped for sed. Quoted lines (">") are records and stay.
+  # 引用行（">"）是记录，保持不变。
+  # 本仓库或其 -Swift 镜像 URL 之后的 `from: "x.y.z"`；为 sed 转义 URL 中的点。
   changed=0
-  for file in README.md docs/*.md; do
-    [ -f "$file" ] || continue
-    grep -q "$url_pattern\", from: \"" "$file" || continue
-    sed "s|\($url_pattern\", from: \"\)[^\"]*\"|\1$version\"|g" "$file" > "$file.tmp"
-    if cmp -s "$file" "$file.tmp"; then
-      rm -f "$file.tmp"
-    else
-      mv "$file.tmp" "$file"
-      changed=1
-      echo "SPM: $file now uses from: \"$version\" (commit this change)"
-    fi
+  for url in "$SPM_URL" "$SPM_MIRROR_URL"; do
+    url_pattern=$(printf '%s' "$url" | sed 's/[.]/\\./g')
+    for file in README.md docs/*.md; do
+      [ -f "$file" ] || continue
+      grep -q "$url_pattern\", from: \"" "$file" || continue
+      sed "/^>/!s|\($url_pattern\", from: \"\)[^\"]*\"|\1$version\"|g" "$file" > "$file.tmp"
+      if cmp -s "$file" "$file.tmp"; then
+        rm -f "$file.tmp"
+      else
+        mv "$file.tmp" "$file"
+        changed=1
+        echo "SPM: $file now uses from: \"$version\" (commit this change)"
+      fi
+    done
   done
-  [ "$changed" = 1 ] || echo "SPM: every .package(url: \"$SPM_URL\", from: ...) already uses $version"
+  [ "$changed" = 1 ] || echo "SPM: every .package(url: ..., from: ...) of $SPM_URL and $SPM_MIRROR_URL already uses $version"
 }
 
 # Docs changed, so the generated navigation must follow (CLAUDE.md). 文档有改动，生成的导航需要同步（CLAUDE.md）。
@@ -139,36 +160,71 @@ update_navigation() {
 
 # The tag of a release must be the podspec's version (s.source uses it). 发布的 tag 必须等于 podspec 的版本（s.source 使用它）。
 check_tag() {
+  tag="$1"
   release_version
-  if [ "$1" != "$version" ]; then
-    echo "error: the tag '$1' does not match s.version $version in $PODSPEC. Bump it first (scripts/pod-lint.sh bump $1), merge, then tag that commit." >&2
+  if [ "$tag" != "$version" ]; then
+    echo "error: the tag '$tag' does not match s.version $version in $PODSPEC. Bump it first (scripts/pod-lint.sh bump $tag), merge, then tag that commit." >&2
     exit 1
   fi
-  echo "Tag $1 matches s.version in $PODSPEC"
+  for spec in $ALL_PODSPECS; do
+    if [ "$(pod_version "$spec")" != "$tag" ]; then
+      echo "error: the tag '$tag' does not match s.version $(pod_version "$spec") in $spec. All the pods share one version (scripts/pod-lint.sh bump $tag)." >&2
+      exit 1
+    fi
+  done
+  echo "Tag $tag matches s.version in $ALL_PODSPECS"
 }
 
-# Set s.version (only the first s.version line). 设置 s.version（只改第一行 s.version）。
+# Set s.version in every podspec (only the first s.version line of each). 设置每个 podspec 的 s.version（各只改第一行）。
 bump_version() {
-  case "$1" in
+  new_version="$1"
+  case "$new_version" in
     [0-9]*.[0-9]*.[0-9]*) ;;
     *) echo "usage: $0 bump <x.y.z>   (e.g. $0 bump 1.99.73)" >&2; exit 1 ;;
   esac
-  if printf '%s' "$1" | grep -q '[^0-9.]'; then
-    echo "error: '$1' is not a version like 1.99.73" >&2
+  if printf '%s' "$new_version" | grep -q '[^0-9.]'; then
+    echo "error: '$new_version' is not a version like 1.99.73" >&2
     exit 1
   fi
   release_version
-  sed "1,/^[[:space:]]*s\.version[[:space:]]*=/s|^\([[:space:]]*s\.version[[:space:]]*=[[:space:]]*[\"']\)[^\"']*\([\"']\)|\1$1\2|" "$PODSPEC" > "$PODSPEC.tmp"
-  mv "$PODSPEC.tmp" "$PODSPEC"
-  if [ "$(pod_version)" != "$1" ]; then
-    echo "error: could not set s.version in $PODSPEC" >&2
-    exit 1
-  fi
-  echo "Podspec: s.version $version → $1 (commit this change, then tag the merged commit $1)"
+  old_version=$version
+  for spec in $ALL_PODSPECS; do
+    sed "1,/^[[:space:]]*s\.version[[:space:]]*=/s|^\([[:space:]]*s\.version[[:space:]]*=[[:space:]]*[\"']\)[^\"']*\([\"']\)|\1$new_version\2|" "$spec" > "$spec.tmp"
+    mv "$spec.tmp" "$spec"
+    if [ "$(pod_version "$spec")" != "$new_version" ]; then
+      echo "error: could not set s.version in $spec" >&2
+      exit 1
+    fi
+  done
+  version=$old_version
+  echo "Podspecs ($ALL_PODSPECS): s.version $version → $new_version (commit this change, then tag the merged commit $new_version)"
 }
 
 case "$1" in
-  push)      shift; pod trunk push "$PODSPEC" --allow-warnings "$@"; update_carthage; update_spm; update_navigation ;;
+  push)      shift
+            # [EN] Bottom-up; --synchronous: each pod depends on the one pushed just before it, which the CDN does not list yet.
+            # [CN] 自下而上发布；--synchronous：每个 pod 依赖刚刚发布的下层 pod，CDN 上此时还查不到它。
+            # [EN] CocoaPods Trunk became read-only on 2026-12-02 and accepts no new podspec ("CocoaPods Trunk became read-only on December 2nd 2026 and no
+            #      longer accepts new Podspecs", seen in the Release run 46874544145 of tag 1.100.0). So the trunk push is skipped by default
+            #      (CYL_TRUNK_READONLY=1); the release is the git tag (CocoaPods users use `:git` and `:tag`, SwiftPM and Carthage use the tag). Set
+            #      CYL_TRUNK_READONLY=0 if trunk ever accepts podspecs again.
+            # [CN] CocoaPods Trunk 已于 2026-12-02 变为只读，不再接受新的 podspec（见 tag 1.100.0 的 Release run 46874544145 日志）。因此默认跳过
+            #      trunk 发布（CYL_TRUNK_READONLY=1）；发布即 git tag（CocoaPods 用户使用 `:git` 与 `:tag`，SwiftPM 与 Carthage 使用 tag）。
+            #      若 trunk 将来重新接受 podspec，设置 CYL_TRUNK_READONLY=0。
+            if [ "${CYL_TRUNK_READONLY:-1}" = 1 ]; then
+              echo "CocoaPods Trunk is read-only (since 2026-12-02): no 'pod trunk push'; the git tag is the release."
+            else
+              # [EN] Resumable (2026-12-02, owner order to publish the four pods): a spec whose version is already on trunk (HTTP 200 or the 302 redirect of the spec endpoint) is skipped, so a rerun after a failure in the middle of the chain continues with the pods that are missing instead of stopping at "duplicate version".
+              # [CN] 可续传（2026-12-02，owner 要求发布四个 pod）：版本已在 trunk 上的 podspec（spec 接口返回 200 或 302）会被跳过，因此链条中途失败后重跑会继续发布缺少的 pod，而不是因“版本重复”而停止。
+              for spec in $ALL_PODSPECS; do
+                pod_name="${spec%.podspec}"
+                pod_version="$(grep -m1 -E 's\.version' "$spec" | sed -E 's/.*"([^"]+)".*/\1/')"
+                code="$(curl -s -o /dev/null -w '%{http_code}' "https://trunk.cocoapods.org/api/v1/pods/$pod_name/specs/$pod_version" || echo 000)"
+                if [ "$code" = 200 ] || [ "$code" = 302 ]; then echo "trunk already has $pod_name $pod_version (HTTP $code): skipped"; continue; fi
+                pod trunk push "$spec" --allow-warnings --synchronous "$@"
+              done
+            fi
+            update_carthage; update_spm; update_navigation ;;
   version)   release_version; echo "$version" ;;
   check-tag) check_tag "${2:?usage: $0 check-tag <tag>}" ;;
   bump)      bump_version "${2:-}"; update_carthage; update_spm; update_navigation ;;
@@ -176,5 +232,7 @@ case "$1" in
   xcframework) build_xcframework ;;
   spm)      update_spm; update_navigation ;;
   versions) update_carthage; update_spm; update_navigation ;;
-  *)        [ "$1" = lib ] && shift; pod lib lint "$PODSPEC" --allow-warnings "$@" ;;
+  lib|'')   # [EN] No `pod lib lint` any more (owner, 2026-12-04 and 2026-12-05): the SwiftPM equivalent. [CN] 不再执行 `pod lib lint`，改用 SwiftPM 等效检查。
+            exec scripts/spm-lint.sh ;;
+  *)        echo "usage: $0 lib | push | version | check-tag <tag> | bump <x.y.z> | carthage | spm | xcframework | versions" >&2; exit 2 ;;
 esac

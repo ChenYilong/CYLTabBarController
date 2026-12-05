@@ -12,6 +12,7 @@
 #import "../CYLTabBarController/CYLTabBarItemAnimation/CYLTabBarItemAnimatorRegistry.h"
 #import "../CYLTabBarController/CYLTabBarItemAnimation/CYLTabBarItemAnimationPlayableView.h"
 #import <ImageIO/ImageIO.h>
+#import "CYLTabBarControllerTests-Swift.h"
 
 /// [EN] A tab bar theme with a background color only. [CN] 只有背景色的 TabBar 主题。
 @interface CYLTestTabBarTheme : NSObject <CYLTabBarTheme>
@@ -414,7 +415,7 @@ static UIImage *CYLTestImage(CGFloat side, UIColor *color) {
     XCTAssertTrue([home[CYLTabBarItemTitleColor] isKindOfClass:[UIColor class]], @"a named value goes through the same conversion");
     XCTAssertEqualObjects([self itemWithIdentifier:@"me" ofTabBarController:tabBarController][CYLTabBarItemTitle], @"@me", @"\"@@\" is a literal \"@\"");
 
-    CYLTabBarConfigurationTheme *dark = [manager themeForIdentifier:@"dark"];
+    CYLTabBarConfigurationTheme *dark = (CYLTabBarConfigurationTheme *)[manager themeForIdentifier:@"dark"];
     XCTAssertTrue([dark isKindOfClass:[CYLTabBarConfigurationTheme class]]);
     XCTAssertEqualObjects([dark valueForName:@"accent"], @"#FF0000", @"a name the skin does not give comes from the base skin");
     NSArray<NSDictionary *> *darkItems = [dark cyl_tabBarItemsAttributesForTabBarController:tabBarController];
@@ -441,6 +442,208 @@ static UIImage *CYLTestImage(CGFloat side, UIColor *color) {
     XCTAssertEqualObjects(home[CYLTabBarItemTitle], @"Home");
     XCTAssertNil(home[CYLTabBarItemTitleColor], @"a name no skin gives leaves the key out");
     XCTAssertTrue([[manager themeForIdentifier:@"light"] isKindOfClass:[CYLTabBarConfigurationTheme class]]);
+}
+
+/// [EN] As the shared configuration file: only the dark skin sets the bar background, so the light skin gives back the app's own bar. Dark, light,
+///      dark, light, in the default and FlatDesign styles. The skin is picked by the core's `identifierForTrait` and delivered by hand: this target
+///      has no host app, so UIKit delivering a system appearance change is not covered here.
+/// [CN] 与共享配置文件相同：只有深色皮肤设置 TabBar 背景色，因此浅色皮肤要恢复 App 自己的 TabBar。默认样式与扁平样式下依次切换深、浅、深、浅。
+///      皮肤由核心设置的 `identifierForTrait` 选出，并手动下发：本测试目标没有宿主 App，因此不覆盖 UIKit 下发系统外观变化这一环节。
+- (void)testAConfigurationsDarkSkinIsUndoneByItsLightSkin {
+    UIColor *darkBar = [UIColor colorWithRed:28.0 / 255 green:28.0 / 255 blue:30.0 / 255 alpha:1];
+    for (NSString *style in @[ @"default", @"flatDesign" ]) {
+        NSString *name = [NSUUID UUID].UUIDString;
+        NSDictionary *themes = @{
+            @"light" : @{ @"homeTitle" : @"Home", @"accent" : @"#FF0000" },
+            @"dark" : @{ CYLTabBarBackgroundColor : @"#1C1C1E" },
+        };
+        NSMutableDictionary *configuration = [[self skinnedConfigurationWithManagerName:name themes:themes] mutableCopy];
+        configuration[CYLTabBarControllerStyleType] = style;
+        configuration[CYLTabBarControllerContext] = name;
+        configuration[CYLTabBarControllerDarkThemeIdentifier] = @"dark";
+        CYLTabBarController *tabBarController = [[CYLTabBarController alloc] initWithConfiguration:configuration];
+        UIWindow *window = [[UIWindow alloc] initWithFrame:CGRectMake(0, 0, 390, 844)];
+        window.overrideUserInterfaceStyle = UIUserInterfaceStyleLight;
+        window.rootViewController = tabBarController;
+        window.hidden = NO;
+        [tabBarController.view layoutIfNeeded];
+
+        CYLThemeManager *manager = [CYLThemeManagerCenter themeManagerWithName:name];
+        XCTAssertTrue(manager.respondsSystemStyleAutomatically, @"%@: a dark skin makes the bar follow the system", style);
+        if (!manager.identifierForTrait) {
+            XCTFail(@"%@: the core set no identifierForTrait", style);
+            return;
+        }
+        UIView *flatBar = [self flatDesignBarIn:tabBarController.view];
+        BOOL isFlat = [style isEqualToString:@"flatDesign"];
+        XCTAssertEqual(flatBar != nil, isFlat, @"%@: the FlatDesign bar is there in its style only", style);
+        XCTAssertEqualObjects(manager.currentThemeIdentifier, @"light", @"%@: starts on the light skin", style);
+
+        UIColor *originalStandard = tabBarController.tabBar.standardAppearance.backgroundColor;
+        UIColor *originalScrollEdge = tabBarController.tabBar.scrollEdgeAppearance.backgroundColor;
+        UIColor *originalFlat = ((UITabBarAppearance *)[flatBar valueForKey:@"standardAppearance"]).backgroundColor;
+
+        NSArray<NSNumber *> *steps = @[ @(UIUserInterfaceStyleDark), @(UIUserInterfaceStyleLight), @(UIUserInterfaceStyleDark), @(UIUserInterfaceStyleLight) ];
+        [steps enumerateObjectsUsingBlock:^(NSNumber *step, NSUInteger index, BOOL *stop) {
+            BOOL dark = step.integerValue == UIUserInterfaceStyleDark;
+            NSString *where = [NSString stringWithFormat:@"%@, step %lu (%@)", style, (unsigned long)index + 1, dark ? @"dark" : @"light"];
+            UITraitCollection *trait = [UITraitCollection traitCollectionWithUserInterfaceStyle:step.integerValue];
+            id<NSObject, NSCopying> identifier = manager.identifierForTrait(trait);
+            XCTAssertEqualObjects(identifier, dark ? @"dark" : @"light", @"%@: the skin for the trait", where);
+            manager.currentThemeIdentifier = identifier;
+            [tabBarController cyl_themeDidChangeByManager:manager identifier:identifier theme:manager.currentTheme];
+            [tabBarController.view layoutIfNeeded];
+
+            UIColor *standard = tabBarController.tabBar.standardAppearance.backgroundColor;
+            UIColor *scrollEdge = tabBarController.tabBar.scrollEdgeAppearance.backgroundColor;
+            UIColor *flat = ((UITabBarAppearance *)[flatBar valueForKey:@"standardAppearance"]).backgroundColor;
+            if (dark) {
+                [self assertColor:standard isColor:darkBar message:[where stringByAppendingString:@": standard"]];
+                [self assertColor:scrollEdge isColor:darkBar message:[where stringByAppendingString:@": scroll edge"]];
+                if (isFlat) {
+                    [self assertColor:flat isColor:darkBar message:[where stringByAppendingString:@": FlatDesign bar"]];
+                }
+            } else {
+                XCTAssertEqualObjects(standard, originalStandard, @"%@: standard is the app's own again", where);
+                XCTAssertEqualObjects(scrollEdge, originalScrollEdge, @"%@: scroll edge is the app's own again", where);
+                XCTAssertEqualObjects(flat, originalFlat, @"%@: the FlatDesign bar is the app's own again", where);
+            }
+        }];
+        window.hidden = YES;
+        window.rootViewController = nil;
+    }
+}
+
+/// [EN] A dark skin while the system is light: the tab bar's views take the dark style, so the light / dark pairs in them show their dark
+///      half; the controller stays light (follow-system reads its traits); the next skin gives back what the views had, the app's own
+///      override included. The configuration's dark skin is dark by default, `CYLTabBarUserInterfaceStyle` overrides that.
+/// [CN] 系统为浅色时使用深色皮肤：TabBar 的视图采用深色风格，其中的浅色 / 深色图片对显示深色一半；控制器保持浅色（跟随系统读取它的特征）；
+///      切换到下一个皮肤时恢复各视图原有的风格（包括 App 自己的设置）。配置中的深色皮肤默认为深色，`CYLTabBarUserInterfaceStyle` 可改变默认值。
+- (void)testADarkSkinShowsTheTabBarAsDarkModeWhileTheSystemIsLight {
+    UIImage *lightIcon = CYLTestImage(25, UIColor.redColor);
+    UIImage *darkIcon = CYLTestImage(25, UIColor.blueColor);
+    UIImage *pair = [UIImage cyl_imageWithImageInfo:lightIcon darkImageInfo:darkIcon];
+    UITraitCollection *darkTraits = [UITraitCollection traitCollectionWithUserInterfaceStyle:UIUserInterfaceStyleDark];
+    for (NSString *style in @[ @"default", @"flatDesign" ]) {
+        for (NSString *darkSkinValue in @[ @"", @"light" ]) {
+            for (NSNumber *appsOwn in @[ @(UIUserInterfaceStyleUnspecified), @(UIUserInterfaceStyleLight) ]) {
+                NSString *where = [NSString stringWithFormat:@"%@, dark skin value \"%@\", app's own %@", style, darkSkinValue, appsOwn];
+                BOOL expectsDark = darkSkinValue.length == 0;
+                NSString *name = [NSUUID UUID].UUIDString;
+                NSDictionary *dark = expectsDark ? @{ CYLTabBarBackgroundColor : @"#1C1C1E" }
+                                                 : @{ CYLTabBarBackgroundColor : @"#1C1C1E", CYLTabBarUserInterfaceStyle : darkSkinValue };
+                NSMutableDictionary *configuration = [[self skinnedConfigurationWithManagerName:name
+                                                                                        themes:@{ @"light" : @{ @"homeTitle" : @"Home" }, @"dark" : dark }] mutableCopy];
+                configuration[CYLTabBarControllerStyleType] = style;
+                configuration[CYLTabBarControllerContext] = name;
+                configuration[CYLTabBarControllerDarkThemeIdentifier] = @"dark";
+                configuration[CYLTabBarControllerTabBarItemsAttributes] = @[
+                    @{ CYLTabBarItemTitle : @"A", CYLTabBarItemImage : pair, CYLTabBarItemSelectedImage : pair },
+                    @{ CYLTabBarItemTitle : @"B", CYLTabBarItemImage : pair, CYLTabBarItemSelectedImage : pair },
+                ];
+                CYLTabBarController *tabBarController = [[CYLTabBarController alloc] initWithConfiguration:configuration];
+                UIWindow *window = [[UIWindow alloc] initWithFrame:CGRectMake(0, 0, 390, 844)];
+                window.overrideUserInterfaceStyle = UIUserInterfaceStyleLight;
+                window.rootViewController = tabBarController;
+                window.hidden = NO;
+                [tabBarController.view layoutIfNeeded];
+                tabBarController.tabBar.overrideUserInterfaceStyle = appsOwn.integerValue;
+                CYLThemeManager *manager = [CYLThemeManagerCenter themeManagerWithName:name];
+                UIView *flatBar = [self flatDesignBarIn:tabBarController.view];
+                XCTAssertEqual(flatBar != nil, [style isEqualToString:@"flatDesign"], @"%@: the FlatDesign bar is there in its style only", where);
+                UIUserInterfaceStyle flatBefore = flatBar.overrideUserInterfaceStyle;
+
+                for (NSString *skin in @[ @"dark", @"light", @"dark", @"light" ]) {
+                    manager.currentThemeIdentifier = skin;
+                    [tabBarController cyl_themeDidChangeByManager:manager identifier:skin theme:manager.currentTheme];
+                    [tabBarController.view setNeedsLayout];
+                    [tabBarController.view layoutIfNeeded];
+                    BOOL isDarkSkin = [skin isEqualToString:@"dark"];
+                    // [EN] On Liquid Glass the system picks the glass's look and its content's, so no skin sets a style there.
+                    // [CN] 液态玻璃下玻璃及其内容的外观由系统决定，因此皮肤在此不设置风格。
+                    BOOL isGlass = CYLConstants.isLiquidGlassActive && ![style isEqualToString:@"flatDesign"];
+                    BOOL dimmed = expectsDark && isDarkSkin && !isGlass;
+                    UIUserInterfaceStyle shown = dimmed ? UIUserInterfaceStyleDark : UIUserInterfaceStyleLight;
+                    // [EN] A skin with a style of its own sets it; the others give back what the app had. [CN] 带风格的皮肤设置该风格；其他皮肤恢复 App 原有的值。
+                    UIUserInterfaceStyle expectedOverride = isDarkSkin && !isGlass ? shown : (UIUserInterfaceStyle)appsOwn.integerValue;
+                    XCTAssertEqual(tabBarController.traitCollection.userInterfaceStyle, UIUserInterfaceStyleLight, @"%@, %@: the controller stays light", where, skin);
+                    XCTAssertEqual(tabBarController.tabBar.overrideUserInterfaceStyle, expectedOverride,
+                                   @"%@, %@: the tab bar's override", where, skin);
+                    UIView *bar = flatBar ?: tabBarController.tabBar;
+                    XCTAssertEqual(bar.traitCollection.userInterfaceStyle, shown, @"%@, %@: the bar shown", where, skin);
+                    if (flatBar && !isDarkSkin) {
+                        XCTAssertEqual(flatBar.overrideUserInterfaceStyle, flatBefore, @"%@, %@: the FlatDesign bar's own override", where, skin);
+                    }
+                    NSArray<UIImageView *> *iconViews = [self imageViewsShowingAssetOf:pair in:bar];
+                    XCTAssertGreaterThan(iconViews.count, 0u, @"%@, %@: a view shows the pair", where, skin);
+                    for (UIImageView *iconView in iconViews) {
+                        XCTAssertEqual(iconView.traitCollection.userInterfaceStyle, shown, @"%@, %@: the icon view's style", where, skin);
+                    }
+                }
+                window.hidden = YES;
+                window.rootViewController = nil;
+            }
+        }
+    }
+    XCTAssertNotNil([pair.imageAsset imageWithTraitCollection:darkTraits]);
+}
+
+/// [EN] The dark theme is dark by default; a skin named as both themes is not, unless its own value says "dark".
+/// [CN] 深色主题默认为深色；同时被指定为两种主题的皮肤则不是，除非它自己的值为 "dark"。
+- (void)testASkinNamedAsBothThemesIsDarkOnlyWhenItSaysSo {
+    for (NSDictionary *theCase in @[
+             @{ @"base" : @"light", @"values" : @{}, @"dark" : @(UIUserInterfaceStyleDark) },
+             @{ @"base" : @"dark", @"values" : @{}, @"dark" : @(UIUserInterfaceStyleUnspecified) },
+             @{ @"base" : @"dark", @"values" : @{ CYLTabBarUserInterfaceStyle : @"dark" }, @"dark" : @(UIUserInterfaceStyleDark) },
+             @{ @"base" : @"", @"values" : @{}, @"dark" : @(UIUserInterfaceStyleDark) },
+         ]) {
+        NSString *name = [NSUUID UUID].UUIDString;
+        NSMutableDictionary *configuration = [[self skinnedConfigurationWithManagerName:name
+                                                                                themes:@{ @"light" : @{ @"homeTitle" : @"Home" }, @"dark" : theCase[@"values"] }] mutableCopy];
+        configuration[CYLTabBarControllerContext] = name;
+        configuration[CYLTabBarControllerThemeIdentifier] = [theCase[@"base"] length] ? theCase[@"base"] : nil;
+        configuration[CYLTabBarControllerDarkThemeIdentifier] = @"dark";
+        CYLTabBarController *tabBarController = [[CYLTabBarController alloc] initWithConfiguration:configuration];
+        id<CYLTabBarTheme> theme = (id<CYLTabBarTheme>)[[CYLThemeManagerCenter themeManagerWithName:name] themeForIdentifier:@"dark"];
+        XCTAssertEqual([theme cyl_userInterfaceStyleForTabBarController:tabBarController], (UIUserInterfaceStyle)[theCase[@"dark"] integerValue], @"%@", theCase);
+    }
+}
+
+/// [EN] The image views under `view` whose image comes from the asset of `image`. [CN] `view` 之下图片来自 `image` 的 asset 的图片视图。
+- (NSArray<UIImageView *> *)imageViewsShowingAssetOf:(UIImage *)image in:(UIView *)view {
+    NSMutableArray<UIImageView *> *found = [NSMutableArray array];
+    NSMutableArray<UIView *> *queue = [NSMutableArray arrayWithObject:view];
+    while (queue.count > 0) {
+        UIView *next = queue.firstObject;
+        [queue removeObjectAtIndex:0];
+        if ([next isKindOfClass:UIImageView.class] && ((UIImageView *)next).image.imageAsset == image.imageAsset) {
+            [found addObject:(UIImageView *)next];
+        }
+        [queue addObjectsFromArray:next.subviews];
+    }
+    return found;
+}
+
+- (UIView *)flatDesignBarIn:(UIView *)root {
+    NSMutableArray<UIView *> *queue = [NSMutableArray arrayWithObject:root];
+    while (queue.count > 0) {
+        UIView *view = queue.firstObject;
+        [queue removeObjectAtIndex:0];
+        if ([NSStringFromClass(view.class) hasSuffix:@"CYLFlatDesignTabBar"]) {
+            return view;
+        }
+        [queue addObjectsFromArray:view.subviews];
+    }
+    return nil;
+}
+
+- (void)assertColor:(UIColor *)color isColor:(UIColor *)expected message:(NSString *)message {
+    CGFloat red = -1, green = -1, blue = -1, expectedRed = 0, expectedGreen = 0, expectedBlue = 0;
+    XCTAssertTrue([color getRed:&red green:&green blue:&blue alpha:NULL], @"%@: has a color (%@)", message, color);
+    [expected getRed:&expectedRed green:&expectedGreen blue:&expectedBlue alpha:NULL];
+    XCTAssertEqualWithAccuracy(red, expectedRed, 0.005, @"%@: red", message);
+    XCTAssertEqualWithAccuracy(green, expectedGreen, 0.005, @"%@: green", message);
+    XCTAssertEqualWithAccuracy(blue, expectedBlue, 0.005, @"%@: blue", message);
 }
 
 - (void)testWithoutSkinsAnAtSignIsPlainText {
@@ -626,19 +829,9 @@ FOUNDATION_EXTERN void CYLTabBarItemAnimationRegisterColors(NSURL *URL, NSDictio
 - (nullable NSDictionary<NSString *, UIColor *> *)colorsForURL:(nullable NSURL *)URL;
 @end
 
-/// [EN] A plus button as an app makes it: its stand-in comes from `+plusButton`. [CN] App 的 PlusButton：其替身来自 `+plusButton`。
-@interface CYLTestPlusButton : CYLPlusButton <CYLPlusButtonSubclassing>
-@end
-
 /// [EN] Implemented in `CYLPlusButton.m`. [CN] 在 `CYLPlusButton.m` 中实现。
 @interface CYLPlusButton (CYLThemeTestsPrivate)
 - (void)cyl_setBackgroundImageDidChangeHandler:(nullable void (^)(void))handler;
-@end
-
-@implementation CYLTestPlusButton
-+ (id)plusButton {
-    return [self new];
-}
 @end
 
 /*!
@@ -698,6 +891,46 @@ FOUNDATION_EXTERN void CYLTabBarItemAnimationRegisterColors(NSURL *URL, NSDictio
     XCTAssertEqual(view.image.CGImage, lastFrame.CGImage);
 }
 
+/// [EN] FlatDesign: a GIF given as a tab image rests on its first frame and plays when its tab is selected, as on the classic
+///      tab bar (915bddbd, docs/Animated-Item.md, "every animated tab icon rests until it is played", part 2).
+/// [CN] 扁平样式：作为 Tab 图片传入的 GIF 停在第一帧，选中该 Tab 时播放，与经典 TabBar 相同（915bddbd，docs/Animated-Item.md，
+///      「每个动效 Tab 图标在播放前保持静止」第 2 部分）。
+- (void)testFlatDesignAnimatedTabImageRestsUntilItsTabIsSelected {
+    if (!NSClassFromString(@"CYLFlatDesignTabBar")) {
+        XCTSkip(@"FlatDesign is not compiled into this target");
+    }
+    UIImage *animated = [UIImage cyl_animatedImageWithGIFData:[NSData dataWithContentsOfURL:[self gifFileURL]]];
+    UIImage *icon = CYLTestImage(24, UIColor.grayColor);
+    CYLTabBarController *tabBarController = [CYLTabBarController tabBarControllerWithConfiguration:@{
+        CYLTabBarControllerContext : [NSUUID UUID].UUIDString,
+        CYLTabBarControllerStyleType : @"flatDesign",
+        CYLTabBarControllerTabBarItemsAttributes : @[
+            @{ CYLTabBarItemIdentifier : @"a", CYLTabBarItemTitle : @"A", CYLTabBarItemImage : icon },
+            @{ CYLTabBarItemIdentifier : @"b", CYLTabBarItemTitle : @"B", CYLTabBarItemImage : animated },
+        ],
+        CYLTabBarControllerPageResolver : ^UIViewController *(NSString *pageIdentifier, NSDictionary *attributes) {
+            return [[UIViewController alloc] init];
+        },
+    }];
+    UIWindow *window = [[UIWindow alloc] initWithFrame:CGRectMake(0, 0, 390, 844)];
+    window.rootViewController = tabBarController;
+    window.hidden = NO;
+    [tabBarController.view layoutIfNeeded];
+    [[NSRunLoop mainRunLoop] runUntilDate:[NSDate dateWithTimeIntervalSinceNow:0.2]];
+    UIControl *button = tabBarController.viewControllers[1].cyl_tabButton;
+    UIImageView *imageView = [button respondsToSelector:NSSelectorFromString(@"imageView")] ? [button valueForKey:@"imageView"] : nil;
+    XCTAssertNotNil(imageView, @"the FlatDesign button of tab B (%@)", button);
+    XCTAssertLessThan(imageView.image.images.count, 2U, @"at rest: one frame, not the animated image");
+    XCTAssertFalse(imageView.isAnimating, @"at rest: not playing");
+    [tabBarController setSelectedIndex:1];
+    [tabBarController.view layoutIfNeeded];
+    [[NSRunLoop mainRunLoop] runUntilDate:[NSDate dateWithTimeIntervalSinceNow:0.1]];
+    BOOL plays = imageView.isAnimating || imageView.image.images.count > 1;
+    XCTAssertTrue(plays, @"selected: the frames play (animating %d, frames %lu, animationImages %lu)", imageView.isAnimating,
+                  (unsigned long)imageView.image.images.count, (unsigned long)imageView.animationImages.count);
+    window.hidden = YES;
+}
+
 - (void)testTheGIFKeysAreAliasesOfTheGenericKeys {
     NSURL *URL = [self gifFileURL];
     XCTAssertEqualObjects(CYLTabBarItemAnimationURLFromAttributes(@{ CYLTabBarGIFURL : URL }, NULL), URL);
@@ -754,6 +987,163 @@ FOUNDATION_EXTERN void CYLTabBarItemAnimationRegisterColors(NSURL *URL, NSDictio
     XCTAssertNil([[CYLTabBarItemAnimatorRegistry animatorForURL:URL] animationViewWithURL:URL size:CGSizeMake(24, 24) contentMode:UIViewContentModeScaleAspectFit]);
 }
 
+/// [EN] docs/Animated-Item.md TODO 4, second step: a FlatDesign tab button's component animation is the tab's own:
+///      `animationView` and `animationReady` answer with the tab bar's animation view, and `reloadAnimation` /
+///      `stopAnimation` act on it instead of making a second view.
+/// [CN] docs/Animated-Item.md TODO 4 第二步：扁平样式 Tab 按钮的组件动画就是 Tab 自己的动画：`animationView` 与 `animationReady` 返回 TabBar 的
+///      动画视图，`reloadAnimation` / `stopAnimation` 作用于它，而不是创建第二个视图。
+/// [EN] Badges on FlatDesign tabs drawn by CYLAnimatedItemView: a tab with a GIF animation and a tab with a static icon both
+///      keep a visible badge once the animation has loaded (the component hides its image view then), near the icon's
+///      top-right (docs/Animated-Item.md, badges on every platform, 2026-11-18).
+/// [CN] 由 CYLAnimatedItemView 绘制的扁平样式 Tab 上的角标：带 GIF 动画的 Tab 与静态图标的 Tab，在动画加载后（此时组件会隐藏图片视图）
+///      角标都保持可见，并位于图标右上角附近（docs/Animated-Item.md，各端角标，2026-11-18）。
+- (void)testFlatDesignTabBadgesStayVisibleWithAnimatedIcons {
+    // [EN] Checked after the tab bar exists (below): in the distribution framework the Swift button class is known to the
+    //      Objective-C runtime only after its first use, so checking here skipped the test every time.
+    // [CN] 在 TabBar 创建之后检查（见下方）：在分发用 framework 中，Swift 按钮类要首次使用后 Objective-C 运行时才认识，在这里检查会每次都跳过测试。
+    if (!NSClassFromString(@"CYLFlatDesignTabBar")) {
+        XCTSkip(@"FlatDesign is not compiled into this target");
+    }
+    NSURL *URL = [self gifFileURL];
+    UIImage *icon = CYLTestImage(24, UIColor.grayColor);
+    NSMutableArray<UIViewController *> *pages = [NSMutableArray array];
+    CYLTabBarController *tabBarController = [CYLTabBarController tabBarControllerWithConfiguration:@{
+        CYLTabBarControllerContext : [NSUUID UUID].UUIDString,
+        CYLTabBarControllerStyleType : @"flatDesign",
+        CYLTabBarControllerTabBarItemsAttributes : @[
+            @{ CYLTabBarItemIdentifier : @"a", CYLTabBarItemTitle : @"A", CYLTabBarItemImage : icon,
+               CYLTabBarAnimationURL : URL, CYLTabBarAnimationSize : [NSValue valueWithCGSize:CGSizeMake(24, 24)] },
+            @{ CYLTabBarItemIdentifier : @"b", CYLTabBarItemTitle : @"B", CYLTabBarItemImage : icon,
+               CYLTabBarAnimationURL : URL, CYLTabBarAnimationSize : [NSValue valueWithCGSize:CGSizeMake(24, 24)] },
+            @{ CYLTabBarItemIdentifier : @"c", CYLTabBarItemTitle : @"C", CYLTabBarItemImage : icon },
+        ],
+        CYLTabBarControllerPageResolver : ^UIViewController *(NSString *pageIdentifier, NSDictionary *attributes) {
+            UIViewController *page = [[UIViewController alloc] init];
+            [pages addObject:page];
+            return page;
+        },
+    }];
+    UIWindow *window = [[UIWindow alloc] initWithFrame:CGRectMake(0, 0, 390, 844)];
+    window.rootViewController = tabBarController;
+    window.hidden = NO;
+    [tabBarController.view layoutIfNeeded];
+    Class buttonClass = NSClassFromString(@"CYLFlatDesignTabBarButton");
+    XCTAssertNotNil(buttonClass, @"the FlatDesign button class is known once the tab bar exists");
+    // [EN] Badges first, as apps do at launch, then let the animations load. [CN] 先设置角标（与 App 启动时相同），再等待动画加载。
+    for (UIViewController *viewController in tabBarController.viewControllers) {
+        [viewController.tabBarItem cyl_showBadgeValue:@"3" animationType:CYLBadgeAnimationTypeNone];
+    }
+    [[NSRunLoop mainRunLoop] runUntilDate:[NSDate dateWithTimeIntervalSinceNow:0.5]];
+    [tabBarController setSelectedIndex:1];
+    [tabBarController.view layoutIfNeeded];
+    [[NSRunLoop mainRunLoop] runUntilDate:[NSDate dateWithTimeIntervalSinceNow:0.5]];
+    NSArray<NSString *> *titles = @[ @"A", @"B", @"C" ];
+    [tabBarController.viewControllers enumerateObjectsUsingBlock:^(UIViewController *viewController, NSUInteger index, BOOL *stop) {
+        UIView *host = (UIView *)[viewController.tabBarItem cyl_getActualBadgeSuperView];
+        UIView *badge = host.cyl_badge;
+        XCTAssertNotNil(badge, @"tab %@ has a badge (host %@)", titles[index], host);
+        XCTAssertNotNil(badge.window, @"tab %@: the badge is in the window", titles[index]);
+        BOOL hidden = NO;
+        for (UIView *view = badge; view; view = view.superview) {
+            if (view.hidden || view.alpha < 0.01) {
+                hidden = YES;
+                XCTFail(@"tab %@: the badge is hidden by %@", titles[index], view);
+                break;
+            }
+        }
+        XCTAssertFalse(hidden);
+        UIControl *button = viewController.tabBarItem.cyl_tabButton;
+        if (![button respondsToSelector:NSSelectorFromString(@"imageView")]) {
+            XCTFail(@"tab %@: its button is %@, not the FlatDesign button", titles[index], button);
+            return;
+        }
+        UIView *imageView = [button valueForKey:@"imageView"];
+        CGRect iconFrame = [imageView convertRect:imageView.bounds toView:window];
+        CGRect badgeFrame = [badge convertRect:badge.bounds toView:window];
+        XCTAssertGreaterThan(CGRectGetMidX(badgeFrame), CGRectGetMidX(iconFrame), @"tab %@: the badge is right of the icon's center (%@ vs %@)",
+                             titles[index], NSStringFromCGRect(badgeFrame), NSStringFromCGRect(iconFrame));
+        XCTAssertLessThan(CGRectGetMidY(badgeFrame), CGRectGetMidY(iconFrame), @"tab %@: the badge is above the icon's center", titles[index]);
+    }];
+    window.hidden = YES;
+}
+
+- (void)testFlatDesignTabButtonsComponentAnimationIsTheTabsAnimation {
+    // [EN] The button class is looked up after the tab bar exists (see testFlatDesignTabBadgesStayVisibleWithAnimatedIcons).
+    // [CN] 按钮类在 TabBar 创建后查找（见 testFlatDesignTabBadgesStayVisibleWithAnimatedIcons）。
+    if (!NSClassFromString(@"CYLFlatDesignTabBar")) {
+        XCTSkip(@"FlatDesign is not compiled into this target");
+    }
+    NSURL *URL = [self gifFileURL];
+    UIImage *icon = CYLTestImage(10, UIColor.grayColor);
+    CYLTabBarController *tabBarController = [CYLTabBarController tabBarControllerWithConfiguration:@{
+        CYLTabBarControllerContext : [NSUUID UUID].UUIDString,
+        CYLTabBarControllerStyleType : @"flatDesign",
+        CYLTabBarControllerTabBarItemsAttributes : @[
+            @{ CYLTabBarItemIdentifier : @"a", CYLTabBarItemTitle : @"A", CYLTabBarItemImage : icon,
+               CYLTabBarAnimationURL : URL, CYLTabBarAnimationSize : [NSValue valueWithCGSize:CGSizeMake(24, 24)] },
+            @{ CYLTabBarItemIdentifier : @"b", CYLTabBarItemTitle : @"B", CYLTabBarItemImage : icon },
+        ],
+        CYLTabBarControllerPageResolver : ^UIViewController *(NSString *pageIdentifier, NSDictionary *attributes) {
+            return [[UIViewController alloc] init];
+        },
+    }];
+    UIWindow *window = [[UIWindow alloc] initWithFrame:CGRectMake(0, 0, 390, 844)];
+    window.rootViewController = tabBarController;
+    window.hidden = NO;
+    [tabBarController.view layoutIfNeeded];
+    [[NSRunLoop mainRunLoop] runUntilDate:[NSDate dateWithTimeIntervalSinceNow:0.3]];
+    Class buttonClass = NSClassFromString(@"CYLFlatDesignTabBarButton");
+    XCTAssertNotNil(buttonClass, @"the FlatDesign button class is known once the tab bar exists");
+    NSMutableDictionary<NSString *, UIControl *> *buttons = [NSMutableDictionary dictionary];
+    NSMutableArray<UIView *> *queue = [NSMutableArray arrayWithObject:tabBarController.view];
+    while (queue.count > 0) {
+        UIView *view = queue.firstObject;
+        [queue removeObjectAtIndex:0];
+        NSString *title = [view isKindOfClass:buttonClass] ? [view valueForKey:@"title"] : nil;
+        if (title) {
+            buttons[title] = (UIControl *)view;
+        }
+        [queue addObjectsFromArray:view.subviews];
+    }
+    UIControl *animated = buttons[@"A"];
+    XCTAssertNotNil(animated, @"%@", buttons);
+    SEL tabViewSelector = NSSelectorFromString(@"cyl_tabBarItemAnimationView");
+    UIView *(^tabAnimationView)(UIControl *) = ^UIView *(UIControl *button) {
+        return ((UIView *(*)(id, SEL))[button methodForSelector:tabViewSelector])(button, tabViewSelector);
+    };
+    UIView *tabView = tabAnimationView(animated);
+    XCTAssertNotNil(tabView, @"the selected tab has its GIF animation view");
+    XCTAssertEqual([animated valueForKey:@"animationView"], tabView, @"the component's animation view is the tab's");
+    // [EN] Bug B13: the static image never shows under the tab bar's animation. [CN] Bug B13：静态图片不显示在 TabBar 的动画下方。
+    XCTAssertTrue(((UIImageView *)[animated valueForKey:@"imageView"]).hidden, @"B13: the image is hidden under the animation");
+    tabBarController.selectedIndex = 1;
+    [tabBarController.view layoutIfNeeded];
+    tabBarController.selectedIndex = 0;
+    [tabBarController.view layoutIfNeeded];
+    XCTAssertTrue(((UIImageView *)[animated valueForKey:@"imageView"]).hidden || tabAnimationView(animated) == nil,
+                  @"B13: still hidden after a selection change");
+    XCTAssertTrue([[animated valueForKey:@"animationReady"] boolValue]);
+    XCTAssertNil([buttons[@"B"] valueForKey:@"animationView"], @"a tab without an animation has none");
+    XCTAssertFalse([[buttons[@"B"] valueForKey:@"animationReady"] boolValue]);
+
+    [animated performSelector:@selector(stopAnimation)];
+    XCTAssertEqual([animated valueForKey:@"animationView"], tabAnimationView(animated), @"stopping keeps one view, the tab's");
+    [animated performSelector:@selector(reloadAnimation)];
+    [tabBarController.view layoutIfNeeded];
+    UIView *reloaded = tabAnimationView(animated);
+    XCTAssertNotNil(reloaded, @"reloading keeps the tab's animation");
+    XCTAssertEqual([animated valueForKey:@"animationView"], reloaded);
+    NSUInteger animationViews = 0;
+    for (UIView *subview in animated.subviews) {
+        if (subview != [animated valueForKey:@"imageView"] && subview != [animated valueForKey:@"titleLabel"] &&
+            [subview isKindOfClass:UIImageView.class] && subview == reloaded) {
+            animationViews++;
+        }
+    }
+    XCTAssertLessThanOrEqual(animationViews, 1u, @"no second animation view from the component");
+    window.hidden = YES;
+}
+
 @end
 
 @interface CYLThemeAnimationTests : XCTestCase
@@ -774,7 +1164,7 @@ FOUNDATION_EXTERN void CYLTabBarItemAnimationRegisterColors(NSURL *URL, NSDictio
     NSString *filePath = nil;
     NSURL *boundURL = CYLTabBarItemAnimationURLFromAttributes(@{ CYLTabBarAnimationURL : URL, CYLTabBarAnimationColors : @{ @"**.Fill 1.Color" : themeColor, @"" : UIColor.blackColor, @"bad" : @1 } }, &filePath);
     XCTAssertEqualObjects(boundURL, URL);
-    id<CYLThemeTestStyleSource> styleSource = CYLTabBarItemAnimationDefaultStyleSource();
+    id<CYLThemeTestStyleSource> styleSource = (id<CYLThemeTestStyleSource>)CYLTabBarItemAnimationDefaultStyleSource();
     XCTAssertTrue([styleSource respondsToSelector:@selector(colorsForURL:)]);
     NSDictionary<NSString *, UIColor *> *colors = [styleSource colorsForURL:URL];
     XCTAssertEqualObjects(colors.allKeys, @[ @"**.Fill 1.Color" ], @"only keypath -> UIColor pairs are kept");
