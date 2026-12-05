@@ -112,3 +112,6 @@ by tag and kept under 200 lines: see [instructions.md](instructions.md)).
 ## Screenshot storage (added 2026-12-02)
 
 - **Since 2026-12-02 (issue 826), replacing the older "commit under `docs/assets/`" wording: new screenshots go to the image repository https://github.com/ChenYilong/ChenYilong, in the folder named like this repository plus `docs/assets`, which is `CYLTabBarController/docs/assets` (https://github.com/ChenYilong/ChenYilong/tree/master/CYLTabBarController/docs/assets), and documents link to them as `https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/<file>`; the steps are in `docs/Screenshot-Guidelines.md`, "Where screenshots are stored". All label and layout rules stay.**
+- **A release tag goes on both repositories (added 2026-12-06, owner)**: this one and the SwiftPM mirror
+  `CYLTabBarController-Swift`. Tag only with `scripts/release.sh tag <x.y.z>` on the merged commit of `master`, after CI
+  passed on that head; never `git tag` and push by hand.
