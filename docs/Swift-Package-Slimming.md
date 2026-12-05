@@ -61,6 +61,8 @@ No file was removed, no history was rewritten, and nothing was force-pushed.
 | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Linux check of the PAG and SVGA traits on Swift 6.3.1 (2026-12-04, Linux session, commit `eff05200` plus later)](#linux-check-of-the-pag-and-svga-traits-on-swift-631-2026-12-04-linux-session-commit-eff05200-plus-later) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Linux check of the PAG and SVGA traits on Swift 6.3.1 (2026-12-04, Linux session, commit `eff05200` plus later)](#linux-check-of-the-pag-and-svga-traits-on-swift-631-2026-12-04-linux-session-commit-eff05200-plus-later) |
 | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Row 14, static check on Linux (2026-12-04)](#row-14-static-check-on-linux-2026-12-04) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Row 14, static check on Linux (2026-12-04)](#row-14-static-check-on-linux-2026-12-04) |
 | [Handover to a Mac session: rows 13, 15, 16 written statically (2026-12-04, UNVERIFIED)](#handover-to-a-mac-session-rows-13-15-16-written-statically-2026-12-04-unverified) | [Handover to a Mac session: rows 13, 15, 16 written statically (2026-12-04, UNVERIFIED)](#handover-to-a-mac-session-rows-13-15-16-written-statically-2026-12-04-unverified) |
+| [Mac 结果（2026-12-05）](#mac-结果2026-12-05) | [Mac 结果（2026-12-05）](#mac-结果2026-12-05) |
+| [Mac results (2026-12-05)](#mac-results-2026-12-05) | [Mac results (2026-12-05)](#mac-results-2026-12-05) |
 
 <!-- navigation:end -->
 
@@ -877,3 +879,27 @@ TODO: Xcode 26.6 / newest Xcode `swift package resolve` and `xcodebuild -resolve
 | `docs/Swift-Package-Slimming.md`, `scripts/ios-public-api.json` | documentation only | n/a | `python3 scripts/update-docs-navigation.py` | no change |
 
 Not in this handover: Sonar (needs the issue list from the owner), Xcode 26.x cold resolve (a separate Mac measurement), tag 1.100.3 or 1.100.4 (owner approval, after the Mac results), Android and search parity.
+
+## Mac 结果（2026-12-05）
+## Mac results (2026-12-05)
+
+| 中文 | English |
+|:---|:---|
+| 环境：Xcode 27.2（27B52），Swift 6.4.2，macOS 27.3，Flutter 3.47.9，模拟器 iPhone 18 Pro (Mac TabBar)。测试提交：`42b151f0`（iOS 源码、`Package.swift`、podspec 与 `1bd55fc2` 相同）。 | Environment: Xcode 27.2 (27B52), Swift 6.4.2, macOS 27.3, Flutter 3.47.9, simulator iPhone 18 Pro (Mac TabBar). Commit tested: `42b151f0` (iOS sources, `Package.swift` and podspecs are the same as `1bd55fc2`). |
+
+| # | Command | Result |
+|:---|:---|:---|
+| 1 | `swift package resolve`; `xcodebuild build -scheme CYLTabBarController-Package -destination generic/platform=iOS` | FAIL as given: resolve rc 0, build rc 65 (the root `.xcodeproj` takes over, no such scheme). PASS in `git archive` copies without root projects: head `42b151f0` rc 0 and base `a87c8e26^` rc 0, deduplicated warning lists identical (5 lines) |
+| 2 | `bash scripts/ci-spm-item-only.sh` | PASS: default `[GIF,Lottie]`, `traits: []` `[GIF]`, Rive `[GIF,Rive]`, 2 tests each, 0 failures |
+| 3 | `CYL_SIM_UDID=<own> CYL_PAG_SAMPLE=<.pag> bash scripts/ci-spm-runtime.sh` | PASS: 7 trait cells (default, none, rive, both, pag, svga, all), 6 tests each, 0 failures |
+| 4 | `bash scripts/probe-objc-import.sh` | Measured (rc 0): A (`@import`) `ok`; B (angle bracket) `FAILED`: `'CYLTabBarController/CYLTabBarController.h' file not found`. No header added |
+| 5 | `flutter config --enable-swift-package-manager`; `flutter build ios --simulator --no-codesign` | As given: rc 0 but NOT a SwiftPM test: `example/pubspec.yaml` sets `enable-swift-package-manager: false`, CocoaPods built it. Scratch copy with `true`: the tracked example has no `Runner.xcworkspace` (added in the copy); with the local CYL pods the link FAILS (8153 duplicate symbols, CocoaPods and SwiftPM both bring `CYLTabBarController`); with those `pod 'CYL...'` lines removed in the copy: PASS, against the published mirror 1.100.2, not this head |
+| 6 | consumer package at `.iOS(.v15)`, trait `PAG` / `SVGA`, generic simulator build | PASS: both `BUILD SUCCEEDED` |
+| 7 | cold resolve with Xcode 26.x | NOT RUN: no Xcode 26.x on this Mac |
+| 8 | unit tests | PASS: 467 tests, 3 skipped, 0 failures; `testAOneColorDarkFileIsTintedThoughTheLightFileHasSeveral` passed |
+| also | `bash scripts/spm-lint.sh`; `swift package dump-package` | PASS: 7 targets checked, 0 violations, 4 products built; dump rc 0 |
+
+| 中文 | English |
+|:---|:---|
+| 更正：本文件前面写 “tag `1.100.3` 在 PR 824 的分支上”不成立：2026-12-05 `git ls-remote` 显示主仓库与镜像都没有 1.100.3。 | Correction: the earlier sentence "The tag `1.100.3` is on the branch of pull request 824" is not true: on 2026-12-05 `git ls-remote` shows no 1.100.3 on the main repository or the mirror. |
+| TODO：打 tag 1.100.3 需要所有者批准；Xcode 26.x 冷解析未测；第 4 行 B 与第 5 项（示例保持 CocoaPods）未修。 | TODO: tag 1.100.3 needs the owner's approval; the Xcode 26.x cold resolve is unmeasured; line B of item 4 and the Flutter example (kept on CocoaPods) are not changed. |
