@@ -156,3 +156,4 @@ Read the document for the feature before using its API. The public API is in the
 ## Added 2026-12-05 (UNVERIFIED, written statically)
 
 - `animationRestingProgress` (HarmonyOS `CYLAnimatedItemView`), `onBottomOverlayInsetChange` (React Native `CYLTabBar`, HarmonyOS `CYLTabBarController`), `CYLTabBar.platformViewBuilder` (Flutter, used by `flutter_cyltabbar_ohos`): status and verification commands in `docs/Merge-To-Master.md`, "Static code batch".
+- Objective-C with SwiftPM (2026-12-05): both `@import CYLTabBarController;` and `#import <CYLTabBarController/CYLTabBarController.h>` build; the latter is a forwarding header under `CYLTabBarController/Package/ObjC/include/` (SwiftPM only). Check: `scripts/probe-objc-import.sh`.

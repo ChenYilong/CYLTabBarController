@@ -4,6 +4,7 @@
 //      只有伞头文件导入的头文件属于该模块，其余排除（不再有 -Wincomplete-umbrella 警告）。
 module CYLTabBarControllerObjC {
     umbrella header "CYLTabBarControllerObjC.h"
+    exclude header "CYLTabBarController/CYLTabBarController.h"
     exclude header "CYLFlatDesignTabBar.h"
     exclude header "CYLFlatDesignTabBarButton.h"
     exclude header "CYLFlatDesignTabBarHideTabBar.h"

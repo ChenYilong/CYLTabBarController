@@ -366,6 +366,10 @@ Analyst.ai [App Store Link](https://itunes.apple.com/us/app/analyst-ai/id1345754
 |:---|:---|
 | 用 Swift Package Manager 按版本依赖。需要 PAG 或 SVGA 时见 [CocoaPods 安装](docs/CocoaPods.md)。**从本版本起不再支持 Lottie 2.x（Objective-C 版 lottie-ios），请升级到 Lottie-Swift（lottie-ios 4.x，iOS 15）**：SPM 使用 `Lottie` trait，CocoaPods 使用 `CYLTabBarController/LottieSwift`（旧名 `CYLTabBarController/Lottie` 现在等同于它，`LottieObjectiveC` 已移除）。 | Depend on a version through Swift Package Manager. For PAG or SVGA see [installing with CocoaPods](docs/CocoaPods.md). **From this version on, Lottie 2.x (the Objective-C lottie-ios) is no longer supported; upgrade to Lottie-Swift (lottie-ios 4.x, iOS 15)**: use the `Lottie` trait with SPM, or `CYLTabBarController/LottieSwift` with CocoaPods (the old name `CYLTabBarController/Lottie` now means the same, and `LottieObjectiveC` is removed). |
 
+| 中文 | English |
+|:---|:---|
+| Objective-C 使用 SwiftPM：`@import CYLTabBarController;`；`#import <CYLTabBarController/CYLTabBarController.h>` 从 1.100.2 之后的版本起也可用（需开启 Clang modules）。 | Objective-C with SwiftPM: `@import CYLTabBarController;`; `#import <CYLTabBarController/CYLTabBarController.h>` also works from the release after 1.100.2 (Clang modules enabled). |
+
 **Swift Package Manager**（Xcode：File ▸ Add Package Dependencies…，或写进 `Package.swift`）/ **Swift Package Manager** (Xcode: File ▸ Add Package Dependencies…, or in `Package.swift`):
 
 ```swift

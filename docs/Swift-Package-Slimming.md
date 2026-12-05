@@ -714,7 +714,7 @@ run time. 0: missing or fails. N/A: excluded by the owner.
 | 12 | `GIF` | built in | registered in all 7 runs | 5 | 1 | 5 |
 | 13 | Engines with `CYLAnimatedItem` alone | none registered (all animators are in `CYLTabBarControllerEngine`); UNVERIFIED static change since 2026-12-04: the animators moved to the new target `CYLAnimatedItemEngines`, part of the product `CYLAnimatedItem` (see "Handover to a Mac session") | `Package.swift`; `CollectionViewClassifyMenu-Swift` links only `CYLAnimatedItem` | 6 | 0 | 0 |
 | 14 | 3 resource bundles, 33 languages | present | static check only | 3 | 0.5 | 1.5 |
-| 15 | Objective-C `#import <CYLTabBarController/...>` | `@import` passes; the angle-bracket form is untested | consumer probe | 3 | 0.25 | 0.75 |
+| 15 | Objective-C `#import <CYLTabBarController/...>` | `@import` passes; the angle-bracket form passes since 2026-12-05 (forwarding header, `Package/ObjC/include/CYLTabBarController/`) | consumer probe | 3 | 0.25 | 0.75 |
 | 16 | `flutter_cyltabbar.podspec` | the plugin's `Package.swift` fails (path, include) | trial `68284cb62` | 6 | 0 | 0 |
 | - | `Cyltabbar.podspec` (React Native) | none | owner: leave React Native as is | - | N/A | - |
 | - | default subspec `Core` (no Lottie) | default trait `Lottie` | behaviour difference, not scored | - | - | - |

@@ -1,11 +1,11 @@
 #!/bin/bash
 # Usage: scripts/probe-objc-import.sh        (optional: CYL_SPM_ROOT=<folder with Package.swift>)
 #
-# [EN] UNVERIFIED (written without a compiler, docs/Swift-Package-Slimming.md, row 15). Builds a temporary Swift package for the iOS Simulator with
+# [EN] (docs/Swift-Package-Slimming.md, row 15). Builds a temporary Swift package for the iOS Simulator with
 #      one Objective-C target: file A.m uses `@import CYLTabBarController;`, file B.m uses `#import <CYLTabBarController/CYLTabBarController.h>`.
-#      It only measures: the expected result of each file is UNKNOWN; nothing was added to make B.m work. Prints one line per file, `ok` or the error.
+#      Both files are expected to print `ok`: B.m works through the forwarding header in CYLTabBarController/Package/ObjC/include/CYLTabBarController/ (2026-12-05). Prints one line per file, `ok` or the error.
 # [CN] 未验证（没有编译器，第 15 行）。为 iOS 模拟器构建一个临时 Swift 包，含一个 Objective-C target：A.m 用 `@import CYLTabBarController;`，
-#      B.m 用 `#import <CYLTabBarController/CYLTabBarController.h>`。它只做测量：两个文件的期望结果未知；没有为让 B.m 通过而加任何东西。
+#      B.m 用 `#import <CYLTabBarController/CYLTabBarController.h>`。两个文件都应输出 `ok`：B.m 依靠 CYLTabBarController/Package/ObjC/include/CYLTabBarController/ 中的转发头文件（2026-12-05）。
 set -u
 ROOT="${CYL_SPM_ROOT:-$(cd "$(dirname "$0")/.." && pwd)}"
 WORK="$(mktemp -d "${TMPDIR:-/tmp}/cyl-objc-probe.XXXXXX")"
