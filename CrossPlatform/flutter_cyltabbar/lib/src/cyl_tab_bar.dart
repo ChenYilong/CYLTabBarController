@@ -58,18 +58,15 @@ class CYLTabBarItem {
   final Map<String, Object?> attributes;
 
   Map<String, Object?> toConfiguration() => {
-    ...attributes,
-    if (title != null) 'CYLTabBarItemTitle': title,
-    if (identifier != null) 'CYLTabBarItemIdentifier': identifier,
-    if (image != null) 'CYLTabBarItemImage': image!.value,
-    if (selectedImage != null)
-      'CYLTabBarItemSelectedImage': selectedImage!.value,
-    if (iconRenderingMode != null)
-      'CYLTabBarItemIconRenderingMode': iconRenderingMode,
-    if (iconColor != null) 'CYLTabBarItemIconColor': iconColor,
-    if (selectedIconColor != null)
-      'CYLTabBarItemSelectedIconColor': selectedIconColor,
-  };
+        ...attributes,
+        if (title != null) 'CYLTabBarItemTitle': title,
+        if (identifier != null) 'CYLTabBarItemIdentifier': identifier,
+        if (image != null) 'CYLTabBarItemImage': image!.value,
+        if (selectedImage != null) 'CYLTabBarItemSelectedImage': selectedImage!.value,
+        if (iconRenderingMode != null) 'CYLTabBarItemIconRenderingMode': iconRenderingMode,
+        if (iconColor != null) 'CYLTabBarItemIconColor': iconColor,
+        if (selectedIconColor != null) 'CYLTabBarItemSelectedIconColor': selectedIconColor,
+      };
 }
 
 /// The raised plus button: `CYLTabBarControllerPlusButton`.
@@ -93,10 +90,7 @@ class CYLTabBarPlusButton {
     this.showsSelection,
     this.identifier,
     this.pageIdentifier,
-  }) : assert(
-         image != null || backgroundImage != null,
-         'a plus button needs an image or a background image',
-       );
+  }) : assert(image != null || backgroundImage != null, 'a plus button needs an image or a background image');
 
   /// The button's image; or [backgroundImage], a picture with the title drawn on it.
   final CYLTabBarImage? image;
@@ -143,56 +137,33 @@ class CYLTabBarPlusButton {
   final String? pageIdentifier;
 
   Map<String, Object?> toConfiguration() => {
-    if (image != null) 'CYLTabBarItemImage': image!.value,
-    if (selectedImage != null)
-      'CYLTabBarItemSelectedImage': selectedImage!.value,
-    if (size != null) 'CYLPlusButtonSize': [size!.width, size!.height],
-    if (imageSize != null)
-      'CYLPlusButtonImageSize': [imageSize!.width, imageSize!.height],
-    if (backgroundImage != null)
-      'CYLPlusButtonBackgroundImage': backgroundImage!.value,
-    if (title != null) 'CYLTabBarItemTitle': title,
-    if (titleColor != null) 'CYLTabBarItemTitleColor': titleColor,
-    if (selectedTitleColor != null)
-      'CYLTabBarItemSelectedTitleColor': selectedTitleColor,
-    if (titleFont != null) 'CYLTabBarItemTitleFont': titleFont,
-    if (index != null) 'CYLPlusButtonIndexInTabBar': index,
-    if (centerYMultiplier != null)
-      'CYLPlusButtonCenterYMultiplier': centerYMultiplier,
-    if (centerYOffset != null) 'CYLPlusButtonCenterYOffset': centerYOffset,
-    if (alignsTitle != null) 'CYLPlusButtonAlignsTitle': alignsTitle,
-    if (keepsTitleVisible != null)
-      'CYLPlusButtonKeepsTitleVisible': keepsTitleVisible,
-    if (showsSelection != null) 'CYLPlusButtonShowsSelection': showsSelection,
-    if (identifier != null) 'CYLTabBarItemIdentifier': identifier,
-    if (pageIdentifier != null) 'CYLTabBarItemPageIdentifier': pageIdentifier,
-  };
+        if (image != null) 'CYLTabBarItemImage': image!.value,
+        if (selectedImage != null) 'CYLTabBarItemSelectedImage': selectedImage!.value,
+        if (size != null) 'CYLPlusButtonSize': [size!.width, size!.height],
+        if (imageSize != null) 'CYLPlusButtonImageSize': [imageSize!.width, imageSize!.height],
+        if (backgroundImage != null) 'CYLPlusButtonBackgroundImage': backgroundImage!.value,
+        if (title != null) 'CYLTabBarItemTitle': title,
+        if (titleColor != null) 'CYLTabBarItemTitleColor': titleColor,
+        if (selectedTitleColor != null) 'CYLTabBarItemSelectedTitleColor': selectedTitleColor,
+        if (titleFont != null) 'CYLTabBarItemTitleFont': titleFont,
+        if (index != null) 'CYLPlusButtonIndexInTabBar': index,
+        if (centerYMultiplier != null) 'CYLPlusButtonCenterYMultiplier': centerYMultiplier,
+        if (centerYOffset != null) 'CYLPlusButtonCenterYOffset': centerYOffset,
+        if (alignsTitle != null) 'CYLPlusButtonAlignsTitle': alignsTitle,
+        if (keepsTitleVisible != null) 'CYLPlusButtonKeepsTitleVisible': keepsTitleVisible,
+        if (showsSelection != null) 'CYLPlusButtonShowsSelection': showsSelection,
+        if (identifier != null) 'CYLTabBarItemIdentifier': identifier,
+        if (pageIdentifier != null) 'CYLTabBarItemPageIdentifier': pageIdentifier,
+      };
 }
 
 /// The animation of text badges (`CYLBadgeAnimationType`).
-enum CYLTabBarBadgeAnimation {
-  none,
-  scale,
-  shake,
-  bounce,
-  breathe,
-  leftRightOnce,
-  rightLeftOnce,
-  fadeInOnce,
-  rollingOnce,
-  scaleOnce,
-}
+enum CYLTabBarBadgeAnimation { none, scale, shake, bounce, breathe, leftRightOnce, rightLeftOnce, fadeInOnce, rollingOnce, scaleOnce }
 
 /// A badge with a style (`CYLTabBarHostView.badgeAttributes`).
 @immutable
 class CYLTabBarBadge {
-  const CYLTabBarBadge(
-    this.value, {
-    this.color,
-    this.animation,
-    this.radius,
-    this.centerOffset,
-  });
+  const CYLTabBarBadge(this.value, {this.color, this.animation, this.radius, this.centerOffset});
 
   /// `''` none, `'dot'` a red dot, anything else a number or text.
   final String value;
@@ -208,13 +179,12 @@ class CYLTabBarBadge {
   final Offset? centerOffset;
 
   Map<String, Object?> toMap() => {
-    'value': value,
-    if (color != null) 'color': color,
-    if (animation != null) 'animation': animation!.name,
-    if (radius != null) 'radius': radius,
-    if (centerOffset != null)
-      'centerOffset': [centerOffset!.dx, centerOffset!.dy],
-  };
+        'value': value,
+        if (color != null) 'color': color,
+        if (animation != null) 'animation': animation!.name,
+        if (radius != null) 'radius': radius,
+        if (centerOffset != null) 'centerOffset': [centerOffset!.dx, centerOffset!.dy],
+      };
 }
 
 /// The native tab bar of CYLTabBarController (iOS) and its Android port.
@@ -226,12 +196,8 @@ class CYLTabBarBadge {
 /// On Android the activity must be a `FlutterFragmentActivity`.
 class CYLTabBar extends StatefulWidget {
   /// Set by a platform package (flutter_cyltabbar_ohos) for platforms this one has no view for.
-  static Widget Function(
-    String viewType,
-    Map<String, Object?> creationParams,
-    void Function(int id) onPlatformViewCreated,
-  )?
-  platformViewBuilder;
+  static Widget Function(String viewType, Map<String, Object?> creationParams, void Function(int id) onPlatformViewCreated)?
+      platformViewBuilder;
 
   const CYLTabBar({
     super.key,
@@ -337,16 +303,14 @@ class CYLTabBar extends StatefulWidget {
   final VoidCallback? onPlusButtonPress;
 
   /// A long press on a tab (its index) or the plus button (-1), with the title it shows.
-  final void Function(int index, String identifier, String title)?
-  onTabLongPress;
+  final void Function(int index, String identifier, String title)? onTabLongPress;
 
   /// Login (issue #19): whether the user is logged in. While logged out, tapping a tab listed in the configuration's
   /// `CYLTabBarControllerLoginRequiredTabBarItemIdentifiers` calls [onLoginRequest] instead of selecting it; show your
   /// login screen, then set [loggedIn] and [selectedIndex]. Left null, the tab bar uses the state the library cached (kept
   /// across launches) and reports it with [onLoginStateChange].
   final bool? loggedIn;
-  final void Function(int index, String identifier, String title)?
-  onLoginRequest;
+  final void Function(int index, String identifier, String title)? onLoginRequest;
 
   /// The login state the tab bar uses, sent once it is built: start from it to keep the login across launches.
   final ValueChanged<bool>? onLoginStateChange;
@@ -414,37 +378,25 @@ class CYLTabBar extends StatefulWidget {
   /// `didClear` / `didBecomeReady` / `animationDidStart` / `animationDidStop`) moment of any tab view, with the info the
   /// poster passed. Names match `AnimationEvents` and `BadgeEvents` of the CYLDeallocBlockExecutor library.
   /// 任意 Tab 视图的动画或角标时机，附带发出方传入的信息；名称与 CYLDeallocBlockExecutor 库的 AnimationEvents、BadgeEvents 一致。
-  final void Function(String name, Map<String, String> userInfo)?
-  onLifecycleEvent;
+  final void Function(String name, Map<String, String> userInfo)? onLifecycleEvent;
 
   /// The configuration sent to the native library.
   Map<String, Object?> buildConfiguration() => {
-    if (configurationRoute != null)
-      'CYLTabBarControllerConfigurationRoute': configurationRoute,
-    if (manifestRoute != null)
-      'CYLTabBarControllerManifestRoute': manifestRoute,
-    if (styleType != null) 'CYLTabBarControllerStyleType': styleType,
-    if (userInterfaceStyle != null)
-      'CYLTabBarControllerUserInterfaceStyle': userInterfaceStyle,
-    if (tapAnimation != null)
-      'CYLTabBarControllerTabButtonTapAnimation': tapAnimation,
-    if (swipeToSwitchTab != null)
-      'CYLTabBarControllerSwipeToSwitchTab': swipeToSwitchTab,
-    if (animationSpeed != null)
-      'CYLTabBarControllerTabBarItemAnimationSpeed': animationSpeed,
-    if (iconRenderingMode != null)
-      'CYLTabBarControllerIconRenderingMode': iconRenderingMode,
-    if (iconColor != null) 'CYLTabBarControllerIconColor': iconColor,
-    if (selectedIconColor != null)
-      'CYLTabBarControllerSelectedIconColor': selectedIconColor,
-    if (items.isNotEmpty)
-      'CYLTabBarControllerTabBarItemsAttributes': [
-        for (final item in items) item.toConfiguration(),
-      ],
-    if (plusButton != null)
-      'CYLTabBarControllerPlusButton': plusButton!.toConfiguration(),
-    ...configuration,
-  };
+        if (configurationRoute != null) 'CYLTabBarControllerConfigurationRoute': configurationRoute,
+        if (manifestRoute != null) 'CYLTabBarControllerManifestRoute': manifestRoute,
+        if (styleType != null) 'CYLTabBarControllerStyleType': styleType,
+        if (userInterfaceStyle != null) 'CYLTabBarControllerUserInterfaceStyle': userInterfaceStyle,
+        if (tapAnimation != null) 'CYLTabBarControllerTabButtonTapAnimation': tapAnimation,
+        if (swipeToSwitchTab != null) 'CYLTabBarControllerSwipeToSwitchTab': swipeToSwitchTab,
+        if (animationSpeed != null) 'CYLTabBarControllerTabBarItemAnimationSpeed': animationSpeed,
+        if (iconRenderingMode != null) 'CYLTabBarControllerIconRenderingMode': iconRenderingMode,
+        if (iconColor != null) 'CYLTabBarControllerIconColor': iconColor,
+        if (selectedIconColor != null) 'CYLTabBarControllerSelectedIconColor': selectedIconColor,
+        if (items.isNotEmpty)
+          'CYLTabBarControllerTabBarItemsAttributes': [for (final item in items) item.toConfiguration()],
+        if (plusButton != null) 'CYLTabBarControllerPlusButton': plusButton!.toConfiguration(),
+        ...configuration,
+      };
 
   @override
   State<CYLTabBar> createState() => _CYLTabBarState();
@@ -457,40 +409,34 @@ class _CYLTabBarState extends State<CYLTabBar> {
   late String _configurationJSON = jsonEncode(widget.buildConfiguration());
 
   Map<String, Object?> get _creationParams => {
-    'configuration': _configurationJSON,
-    'selectedIndex': widget.selectedIndex ?? -1,
-    'badgeValues': widget.badgeValues,
-    'plusButtonBadgeValue': widget.plusButtonBadgeValue,
-    'badgeAnimation': widget.badgeAnimation.index,
-    'badgeStyles': _badgeStyles(widget),
-    'plusButtonBadge': widget.plusButtonBadge?.toMap(),
-    'tabCoverImages': _coverImages(widget),
-    'tabCoverDarkImages': _coverDarkImages(widget),
-    'loggedIn': widget.loggedIn,
-    'language': widget.language,
-    'tabBarHidden': widget.tabBarHidden,
-    'playbackSpeed': widget.playbackSpeed,
-    'playbackLoops': widget.playbackLoops,
-    'titlePositionAdjustment': _titleOffset(widget),
-    'manifestURL': widget.manifestURL,
-  };
+        'configuration': _configurationJSON,
+        'selectedIndex': widget.selectedIndex ?? -1,
+        'badgeValues': widget.badgeValues,
+        'plusButtonBadgeValue': widget.plusButtonBadgeValue,
+        'badgeAnimation': widget.badgeAnimation.index,
+        'badgeStyles': _badgeStyles(widget),
+        'plusButtonBadge': widget.plusButtonBadge?.toMap(),
+        'tabCoverImages': _coverImages(widget),
+        'tabCoverDarkImages': _coverDarkImages(widget),
+        'loggedIn': widget.loggedIn,
+        'language': widget.language,
+        'tabBarHidden': widget.tabBarHidden,
+        'playbackSpeed': widget.playbackSpeed,
+        'playbackLoops': widget.playbackLoops,
+        'titlePositionAdjustment': _titleOffset(widget),
+        'manifestURL': widget.manifestURL,
+      };
 
   static List<double>? _titleOffset(CYLTabBar bar) {
     final offset = bar.titlePositionAdjustment;
     return offset == null ? null : [offset.dx, offset.dy];
   }
 
-  static List<Map<String, Object?>?> _badgeStyles(CYLTabBar bar) => [
-    for (final badge in bar.badgeStyles) badge?.toMap(),
-  ];
+  static List<Map<String, Object?>?> _badgeStyles(CYLTabBar bar) => [for (final badge in bar.badgeStyles) badge?.toMap()];
 
-  static List<String?> _coverImages(CYLTabBar bar) => [
-    for (final image in bar.tabCoverImages) image?.value,
-  ];
+  static List<String?> _coverImages(CYLTabBar bar) => [for (final image in bar.tabCoverImages) image?.value];
 
-  static List<String?> _coverDarkImages(CYLTabBar bar) => [
-    for (final image in bar.tabCoverDarkImages) image?.value,
-  ];
+  static List<String?> _coverDarkImages(CYLTabBar bar) => [for (final image in bar.tabCoverDarkImages) image?.value];
 
   @override
   void didUpdateWidget(CYLTabBar oldWidget) {
@@ -502,33 +448,23 @@ class _CYLTabBarState extends State<CYLTabBar> {
       channel?.invokeMethod<void>('setConfiguration', json);
     }
     if (widget.selectedIndex != oldWidget.selectedIndex) {
-      channel?.invokeMethod<void>(
-        'setSelectedIndex',
-        widget.selectedIndex ?? -1,
-      );
+      channel?.invokeMethod<void>('setSelectedIndex', widget.selectedIndex ?? -1);
     }
     if (!listEquals(widget.badgeValues, oldWidget.badgeValues)) {
       channel?.invokeMethod<void>('setBadgeValues', widget.badgeValues);
     }
     if (widget.plusButtonBadgeValue != oldWidget.plusButtonBadgeValue) {
-      channel?.invokeMethod<void>(
-        'setPlusButtonBadgeValue',
-        widget.plusButtonBadgeValue,
-      );
+      channel?.invokeMethod<void>('setPlusButtonBadgeValue', widget.plusButtonBadgeValue);
     }
     if (widget.badgeAnimation != oldWidget.badgeAnimation) {
-      channel?.invokeMethod<void>(
-        'setBadgeAnimation',
-        widget.badgeAnimation.index,
-      );
+      channel?.invokeMethod<void>('setBadgeAnimation', widget.badgeAnimation.index);
     }
     final badgeStyles = _badgeStyles(widget);
     if (jsonEncode(badgeStyles) != jsonEncode(_badgeStyles(oldWidget))) {
       channel?.invokeMethod<void>('setBadgeStyles', badgeStyles);
     }
     final plusButtonBadge = widget.plusButtonBadge?.toMap();
-    if (jsonEncode(plusButtonBadge) !=
-        jsonEncode(oldWidget.plusButtonBadge?.toMap())) {
+    if (jsonEncode(plusButtonBadge) != jsonEncode(oldWidget.plusButtonBadge?.toMap())) {
       channel?.invokeMethod<void>('setPlusButtonBadge', plusButtonBadge);
     }
     final coverImages = _coverImages(widget);
@@ -551,19 +487,13 @@ class _CYLTabBarState extends State<CYLTabBar> {
       channel?.invokeMethod<void>('setPlaybackLoops', widget.playbackLoops);
     }
     if (widget.animationsPaused != oldWidget.animationsPaused) {
-      channel?.invokeMethod<void>(
-        'setAnimationsPaused',
-        widget.animationsPaused,
-      );
+      channel?.invokeMethod<void>('setAnimationsPaused', widget.animationsPaused);
     }
     if (widget.playAllRequest > oldWidget.playAllRequest) {
       channel?.invokeMethod<void>('playAllAnimations');
     }
     if (widget.titlePositionAdjustment != oldWidget.titlePositionAdjustment) {
-      channel?.invokeMethod<void>(
-        'setTitlePositionAdjustment',
-        _titleOffset(widget),
-      );
+      channel?.invokeMethod<void>('setTitlePositionAdjustment', _titleOffset(widget));
     }
     if (widget.tabBarHidden != oldWidget.tabBarHidden) {
       channel?.invokeMethod<void>('setTabBarHidden', widget.tabBarHidden);
@@ -574,8 +504,7 @@ class _CYLTabBarState extends State<CYLTabBar> {
     if (widget.loggedIn != oldWidget.loggedIn) {
       channel?.invokeMethod<void>('setLoggedIn', widget.loggedIn);
     }
-    if (widget.manifestURL != oldWidget.manifestURL &&
-        widget.manifestURL != null) {
+    if (widget.manifestURL != oldWidget.manifestURL && widget.manifestURL != null) {
       channel?.invokeMethod<void>('setManifestURL', widget.manifestURL);
     }
   }
@@ -587,34 +516,24 @@ class _CYLTabBarState extends State<CYLTabBar> {
       switch (call.method) {
         case 'onTabSelect':
           if (arguments is Map) {
-            widget.onTabSelect?.call(
-              arguments['index'] as int,
-              (arguments['identifier'] as String?) ?? '',
-            );
+            widget.onTabSelect?.call(arguments['index'] as int, (arguments['identifier'] as String?) ?? '');
           }
         case 'onPlusButtonPress':
           widget.onPlusButtonPress?.call();
         case 'onTabLongPress':
           if (arguments is Map) {
             widget.onTabLongPress?.call(
-              arguments['index'] as int,
-              (arguments['identifier'] as String?) ?? '',
-              (arguments['title'] as String?) ?? '',
-            );
+                arguments['index'] as int, (arguments['identifier'] as String?) ?? '', (arguments['title'] as String?) ?? '');
           }
         case 'onLoginRequest':
           if (arguments is Map) {
             widget.onLoginRequest?.call(
-              arguments['index'] as int,
-              (arguments['identifier'] as String?) ?? '',
-              (arguments['title'] as String?) ?? '',
-            );
+                arguments['index'] as int, (arguments['identifier'] as String?) ?? '', (arguments['title'] as String?) ?? '');
           }
         case 'onLoginStateChange':
           widget.onLoginStateChange?.call(arguments == true);
         case 'onTouchableRects':
-          if (mounted)
-            setState(() => _touchableRects = CYLTouchRegions.parse(arguments));
+          if (mounted) setState(() => _touchableRects = CYLTouchRegions.parse(arguments));
         case 'onTabBarLayout':
           final height = (arguments as num).toDouble();
           if (mounted && height > 0 && (height - _height).abs() >= 0.5) {
@@ -641,13 +560,7 @@ class _CYLTabBarState extends State<CYLTabBar> {
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      height: _height,
-      child: CYLTouchRegions(
-        rects: _touchableRects,
-        child: _buildPlatformView(),
-      ),
-    );
+    return SizedBox(height: _height, child: CYLTouchRegions(rects: _touchableRects, child: _buildPlatformView()));
   }
 
   Widget _buildPlatformView() {
@@ -672,8 +585,7 @@ class _CYLTabBarState extends State<CYLTabBar> {
             final controller = PlatformViewsService.initExpensiveAndroidView(
               id: params.id,
               viewType: _viewType,
-              layoutDirection:
-                  Directionality.maybeOf(context) ?? TextDirection.ltr,
+              layoutDirection: Directionality.maybeOf(context) ?? TextDirection.ltr,
               creationParams: _creationParams,
               creationParamsCodec: const StandardMessageCodec(),
               onFocus: () => params.onFocusChanged(true),
@@ -687,30 +599,21 @@ class _CYLTabBarState extends State<CYLTabBar> {
         );
       default:
         // HarmonyOS: flutter_cyltabbar_ohos registers its builder (UNVERIFIED, static 2026-12-05).
-        return CYLTabBar.platformViewBuilder?.call(
-              _viewType,
-              _creationParams,
-              _onPlatformViewCreated,
-            ) ??
+        return CYLTabBar.platformViewBuilder?.call(_viewType, _creationParams, _onPlatformViewCreated) ??
             const SizedBox.shrink();
     }
   }
 }
 
+
 /// Reads the `onLifecycleEvent` message of the native host: the event name and the info the poster passed. A malformed info
 /// still reports the moment, with an empty map. 解析原生宿主的 `onLifecycleEvent` 消息：事件名与发出方传入的信息；信息无效时仍报告该时机，信息为空。
 @visibleForTesting
-({String name, Map<String, String> userInfo}) cylParseLifecycleEvent(
-  Object? arguments,
-) {
-  final map = Map<Object?, Object?>.from(
-    (arguments as Map?) ?? const <Object?, Object?>{},
-  );
+({String name, Map<String, String> userInfo}) cylParseLifecycleEvent(Object? arguments) {
+  final map = Map<Object?, Object?>.from((arguments as Map?) ?? const <Object?, Object?>{});
   Map<String, String> info = <String, String>{};
   try {
-    info = Map<String, String>.from(
-      jsonDecode((map['userInfo'] as String?) ?? '{}') as Map<dynamic, dynamic>,
-    );
+    info = Map<String, String>.from(jsonDecode((map['userInfo'] as String?) ?? '{}') as Map<dynamic, dynamic>);
   } catch (_) {
     // A malformed payload still reports the moment. 载荷无效时仍报告该时机。
   }
