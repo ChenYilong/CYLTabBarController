@@ -23,7 +23,13 @@
 //      platforms"); the CYLAnimatedItem pod comes with CYLTabBarController. Without it the animation view stays empty.
 // [CN] 动画视图是 `CYLAnimatedItemView`（跨端引擎 API，见 docs/Animated-Item.md「跨端引擎 API」）；CYLAnimatedItem pod 随 CYLTabBarController
 //      一起提供。没有它时动画视图保持为空。
-#if __has_include(<CYLAnimatedItem/CYLAnimatedItem-Swift.h>)
+// [EN] Swift Package Manager has no such headers: CYLAnimatedItemView is in the module CYLAnimatedItemViews.
+// [CN] Swift Package Manager 没有这些头文件：CYLAnimatedItemView 在模块 CYLAnimatedItemViews 中。
+#if defined(SWIFT_PACKAGE)
+@import CYLAnimatedItem;
+@import CYLAnimatedItemViews;
+#define CYL_FLUTTER_ANIMATION_AVAILABLE 1
+#elif __has_include(<CYLAnimatedItem/CYLAnimatedItem-Swift.h>)
 #import <CYLAnimatedItem/CYLAnimatedItem-Swift.h>
 #define CYL_FLUTTER_ANIMATION_AVAILABLE 1
 #elif __has_include("CYLAnimatedItem-Swift.h")
