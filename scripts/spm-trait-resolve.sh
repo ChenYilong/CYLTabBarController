@@ -19,7 +19,7 @@ else
     PKG_NAME="CYLTabBarController"
     DEP_HEAD=".package(name: \"CYLTabBarController\", path: \"$ROOT_PKG\""
 fi
-cells=("$@"); [ ${#cells[@]} -eq 0 ] && cells=(none default rive pag svga)
+cells=("$@"); [[ ${#cells[@]} -eq 0 ]] && cells=(none default rive pag svga)
 WORK="$(mktemp -d "${TMPDIR:-/tmp}/cyl-trait-resolve.XXXXXX")"
 for cell in "${cells[@]}"; do
     case "$cell" in

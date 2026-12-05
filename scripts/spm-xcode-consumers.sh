@@ -20,18 +20,19 @@ R="$PWD"; ROWS="${CYL_ROWS_DIR:-/tmp/xpr/rows}"; STATUS=0
 WANT=("$@"); [[ ${#WANT[@]} -eq 0 ]] && WANT=(4a 4b 4d)
 
 report() { # <row> <work dir> <exit code>
-    local row="$1" W="$2" code="$3"
+    local row="$1" work="$2" code="$3"
     echo "== row $row: exit=$code"
-    grep -E "BUILD (SUCCEEDED|FAILED)" "$W/build.log"
-    grep -A4 "Resolved source packages" "$W/build.log" | head -5
-    echo "checkouts: $(find "$W/SP/checkouts" -mindepth 1 -maxdepth 1 -exec basename {} \; 2>/dev/null | tr '\n' ' ')"
-    echo "repositories: $(find "$W/SP/repositories" -mindepth 1 -maxdepth 1 -exec basename {} \; 2>/dev/null | tr '\n' ' ')"
-    du -sk "$W/SP/checkouts" "$W/SP/repositories" "$W/SP/artifacts" 2>&1
+    grep -E "BUILD (SUCCEEDED|FAILED)" "$work/build.log"
+    grep -A4 "Resolved source packages" "$work/build.log" | head -5
+    echo "checkouts: $(find "$work/SP/checkouts" -mindepth 1 -maxdepth 1 -exec basename {} \; 2>/dev/null | tr '\n' ' ')"
+    echo "repositories: $(find "$work/SP/repositories" -mindepth 1 -maxdepth 1 -exec basename {} \; 2>/dev/null | tr '\n' ' ')"
+    du -sk "$work/SP/checkouts" "$work/SP/repositories" "$work/SP/artifacts" 2>&1
     [[ "$code" -eq 0 ]] || STATUS=1
 }
 build() { # <work dir> <project> <target>
-    xcodebuild build -project "$2" -target "$3" -sdk iphonesimulator -arch arm64 SYMROOT="$1/Products" OBJROOT="$1/Obj" \
-        -clonedSourcePackagesDirPath "$1/SP" CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO > "$1/build.log" 2>&1
+    local work="$1" project="$2" target="$3"
+    xcodebuild build -project "$project" -target "$target" -sdk iphonesimulator -arch arm64 SYMROOT="$work/Products" OBJROOT="$work/Obj" \
+        -clonedSourcePackagesDirPath "$work/SP" CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO > "$work/build.log" 2>&1
 }
 
 for row in "${WANT[@]}"; do

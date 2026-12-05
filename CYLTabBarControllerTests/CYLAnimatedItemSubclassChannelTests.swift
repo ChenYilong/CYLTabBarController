@@ -44,7 +44,10 @@ final class CYLAnimatedItemSubclassChannelTests: XCTestCase {
     }
 
     private func rgba(_ color: UIColor?, dark: Bool = false) -> [CGFloat] {
-        var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
+        var r: CGFloat = 0
+        var g: CGFloat = 0
+        var b: CGFloat = 0
+        var a: CGFloat = 0
         color?.resolvedColor(with: UITraitCollection(userInterfaceStyle: dark ? .dark : .light)).getRed(&r, green: &g, blue: &b, alpha: &a)
         return [r, g, b, a]
     }
@@ -399,8 +402,8 @@ final class CYLAnimatedItemSubclassChannelTests: XCTestCase {
     }
 
     func testDisabledWinsKeepsTheNormalImageForADisabledSelectedItem() {
-        let normal = UIGraphicsImageRenderer(size: CGSize(width: 4, height: 4)).image { _ in }
-        let selected = UIGraphicsImageRenderer(size: CGSize(width: 5, height: 5)).image { _ in }
+        let normal = UIGraphicsImageRenderer(size: CGSize(width: 4, height: 4)).image { _ in /* a blank image: only its size matters */ }
+        let selected = UIGraphicsImageRenderer(size: CGSize(width: 5, height: 5)).image { _ in /* a blank image: only its size matters */ }
         let item = ChannelTag(frame: .zero)
         place(item)
         item.image = normal

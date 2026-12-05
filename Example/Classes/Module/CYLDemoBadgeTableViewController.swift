@@ -117,7 +117,7 @@ class CYLDemoBadgeTableViewController: CYLBaseTableViewController {
         tagListSectionCount + pageSectionCount
     }
 
-    override func tableView(_ _: UITableView, titleForHeaderInSection section: Int) -> String? {
+    override func tableView(_ _: UITableView, titleForHeaderInSection _: Int) -> String? {
         nil
     }
 

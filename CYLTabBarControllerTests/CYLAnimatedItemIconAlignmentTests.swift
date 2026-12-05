@@ -60,7 +60,7 @@ final class CYLAnimatedItemIconAlignmentTests: XCTestCase {
     }
 
     func testImageWithoutInsetsKeepsTheOldLayout() {
-        let plain = UIGraphicsImageRenderer(size: CGSize(width: 28, height: 26)).image { _ in }
+        let plain = UIGraphicsImageRenderer(size: CGSize(width: 28, height: 26)).image { _ in /* a blank image: only its size matters */ }
         let item = item(image: plain, axis: .vertical, title: "Title")
         XCTAssertEqual(item.imageView.frame.midX, item.bounds.midX, accuracy: 0.5)
         XCTAssertEqual(item.imageView.frame.size, CGSize(width: 28, height: 26))

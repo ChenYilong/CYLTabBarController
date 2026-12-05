@@ -61,7 +61,8 @@ with_timeout() {
 
 # Prints the state of a device: Booted, Shutdown, Booting, "Shutting Down", or missing.
 device_state() {
-  xcrun simctl list devices 2>/dev/null | grep -F "$1" | head -n 1 | sed -E 's/.*\(([A-Za-z ]+)\)[[:space:]]*$/\1/'
+  local udid="$1"
+  xcrun simctl list devices 2>/dev/null | grep -F "$udid" | head -n 1 | sed -E 's/.*\(([A-Za-z ]+)\)[[:space:]]*$/\1/'
 }
 
 # UDIDs of the booted devices, most recently used first (the newest data folder change first).
@@ -85,7 +86,8 @@ own_chain() {
 occupying_pids() {
   local pid chain
   chain="$(own_chain)"
-  pgrep -f "$1" 2>/dev/null | while read -r pid; do
+  local pattern="$1"
+  pgrep -f "$pattern" 2>/dev/null | while read -r pid; do
     echo "$chain" | grep -qx "$pid" && continue
     echo "$pid"
   done
@@ -153,8 +155,8 @@ boot_device() {
 }
 
 keep=()
-if [ "${#UDIDS[@]}" -gt 0 ]; then
-  if [ "${#UDIDS[@]}" -gt "$KEEP_MAX" ]; then
+if [[ "${#UDIDS[@]}" -gt 0 ]]; then
+  if [[ "${#UDIDS[@]}" -gt "$KEEP_MAX" ]]; then
     echo "release-ram-restart-simulators: ${#UDIDS[@]} --udid values, but at most $KEEP_MAX simulators may be kept" >&2
     exit 2
   fi

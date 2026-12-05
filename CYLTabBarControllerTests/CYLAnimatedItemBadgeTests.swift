@@ -230,7 +230,7 @@ final class CYLAnimatedItemBadgeTests: XCTestCase {
 
     /// [EN] AC11: a FlatDesign tab button keeps its badge at the top right corner in right-to-left. [CN] AC11：扁平样式 Tab 按钮在从右到左时角标仍位于右上角。
     func testRightToLeftKeepsAFlatDesignTabButtonBadgeAtTheTopRight() throws {
-        let icon = UIGraphicsImageRenderer(size: CGSize(width: 24, height: 24)).image { _ in }
+        let icon = UIGraphicsImageRenderer(size: CGSize(width: 24, height: 24)).image { _ in /* a blank image: only its size matters */ }
         let button = CYLFlatDesignTabBarButton(tabBarItem: CYLFlatDesignTabBarItem(title: "Home", image: icon))
         button.frame = CGRect(x: 0, y: 0, width: 80, height: 50)
         button.semanticContentAttribute = .forceRightToLeft
@@ -523,7 +523,8 @@ final class CYLBadgeOptionTests: XCTestCase {
                                               space: CGColorSpaceCreateDeviceGray(), bitmapInfo: CGImageAlphaInfo.none.rawValue))
         context.draw(cgImage, in: CGRect(x: 0, y: 0, width: width, height: height))
         let lit = pixels.indices.filter { pixels[$0] > 128 }
-        let columns = lit.map { $0 % width }, rows = lit.map { $0 / width }
+        let columns = lit.map { $0 % width }
+        let rows = lit.map { $0 / width }
         return CGPoint(x: CGFloat(try XCTUnwrap(columns.min()) + (columns.max() ?? 0) + 1) / 2,
                        y: CGFloat(try XCTUnwrap(rows.min()) + (rows.max() ?? 0) + 1) / 2)
     }

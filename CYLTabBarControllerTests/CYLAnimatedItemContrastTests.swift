@@ -20,7 +20,10 @@ final class CYLAnimatedItemContrastTests: XCTestCase {
     private let grey = UIColor(red: 0x3C / 255, green: 0x3C / 255, blue: 0x43 / 255, alpha: 1)
 
     private func rgba(_ color: UIColor) -> (r: CGFloat, g: CGFloat, b: CGFloat, a: CGFloat) {
-        var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
+        var r: CGFloat = 0
+        var g: CGFloat = 0
+        var b: CGFloat = 0
+        var a: CGFloat = 0
         XCTAssertTrue(color.getRed(&r, green: &g, blue: &b, alpha: &a))
         return (r, g, b, a)
     }

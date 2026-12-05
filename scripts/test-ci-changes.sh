@@ -22,7 +22,7 @@ chmod +x "$T/bin/gh"
 cp "$SRC/ci-changes.sh" "$SRC/ci-docs-only.sh" "$T/repo/scripts/"
 cd "$T/repo" || exit 1
 git init -q . && git config user.name t && git config user.email t@example.com && git config commit.gpgsign false && git config core.hooksPath /dev/null
-commit() { git add -A && git commit -q -m "$1" && git rev-parse HEAD; }
+commit() { local message="$1"; git add -A && git commit -q -m "$message" && git rev-parse HEAD; }
 fail=0
 decide() { # name expected env...
     local name="$1" want="code=$2" got; shift 2

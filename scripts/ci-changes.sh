@@ -44,10 +44,10 @@ green() {
     done
     return 1
 }
-docs_only_since() { [[ "$(bash scripts/ci-docs-only.sh "$1" "$HEAD_SHA")" = "docs_only=true" ]]; }
+docs_only_since() { local commit="$1"; [[ "$(bash scripts/ci-docs-only.sh "$commit" "$HEAD_SHA")" = "docs_only=true" ]]; }
 # [EN] The head differs from this commit in documents only, or not at all (the same files as a commit whose run passed).
 # [CN] head 与该提交只有文档差异，或完全没有差异（与运行通过的提交文件相同）。
-untested_code_free() { git diff --no-renames --quiet "$1" "$HEAD_SHA" 2> /dev/null || docs_only_since "$1"; }
+untested_code_free() { local commit="$1"; git diff --no-renames --quiet "$commit" "$HEAD_SHA" 2> /dev/null || docs_only_since "$commit"; }
 
 # [EN] Candidates: `before` (the previous push), then the head's history through every parent, newest first (2026-12-04, CYLSearchViewController
 #      PR 24: behind a merge whose own run is not green, the green run is on the second parent). Every candidate is tried. Fixed 2026-12-04: the pull request's base
