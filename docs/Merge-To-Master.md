@@ -867,3 +867,7 @@ English: commit everything uncommitted locally, open a pull request, add it to t
 English: have the advisor score the Swift Package Manager slimming work and the replacement of CocoaPods by SwiftPM, write the code
 statically, and test everything in one batch once the conditions the advisor sets are met. Code first; do not wait for CI or other
 sessions. Mark all of it unverified; the owner verifies by hand. Status: **TODO**.
+
+Progress 2026-12-06: scores A 83, B parity 85, B removal 40 verified (83 projected); four iOS examples and three Flutter examples rewritten
+statically, **UNVERIFIED**; the owner verifies with the commands in [Swift-Package-Slimming.md](Swift-Package-Slimming.md). **TODO**: root
+demo and `Example-Swift-04` (owner's choice), build and run everything.

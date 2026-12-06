@@ -63,3 +63,5 @@ pod 'CYLTabBarController/Lottie', cyl            # optional animated icons: /Lot
 | `Example-PAG` | PAG 动画 Tab 图标 / PAG animated tab icons | CocoaPods + `PAG` | 15.0 |
 | `Example-Rive` | Rive 动画 Tab 图标、Rive PlusButton、SVGA 配置文件 / Rive animated tab icons, a Rive plus button, an SVGA configuration file | CocoaPods + `Rive`、`SVGA` | 15.0 |
 | `Example-SwiftUI-Rive` | SwiftUI 课程 App：Rive 与 SVGA Tab 图标 / A SwiftUI course app: Rive and SVGA tab icons | CocoaPods + `Rive`、`SVGA` | 15.0 |
+
+**2026-12-06（未验证 / UNVERIFIED）**：`Example-Swift-02`、`Example-PAG`、`Example-Rive`、`Example-SwiftUI-Rive` 与三个 Flutter 示例已静态改为 Swift Package Manager（上表的 CocoaPods 一栏对这四个工程不再适用）；命令见 [Swift-Package-Slimming](Swift-Package-Slimming.md)。 / `Example-Swift-02`, `Example-PAG`, `Example-Rive`, `Example-SwiftUI-Rive` and the three Flutter examples were switched to Swift Package Manager statically (the CocoaPods entries above no longer apply to these four); the commands are in [Swift-Package-Slimming](Swift-Package-Slimming.md).

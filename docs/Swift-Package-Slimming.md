@@ -63,6 +63,12 @@ No file was removed, no history was rewritten, and nothing was force-pushed.
 | [Handover to a Mac session: rows 13, 15, 16 written statically (2026-12-04, UNVERIFIED)](#handover-to-a-mac-session-rows-13-15-16-written-statically-2026-12-04-unverified) | [Handover to a Mac session: rows 13, 15, 16 written statically (2026-12-04, UNVERIFIED)](#handover-to-a-mac-session-rows-13-15-16-written-statically-2026-12-04-unverified) |
 | [Mac 结果（2026-12-05）](#mac-结果2026-12-05) | [Mac 结果（2026-12-05）](#mac-结果2026-12-05) |
 | [Mac results (2026-12-05)](#mac-results-2026-12-05) | [Mac results (2026-12-05)](#mac-results-2026-12-05) |
+| [Scores and static CocoaPods replacement (2026-12-06, UNVERIFIED)](#scores-and-static-cocoapods-replacement-2026-12-06-unverified) | [Scores and static CocoaPods replacement (2026-12-06, UNVERIFIED)](#scores-and-static-cocoapods-replacement-2026-12-06-unverified) |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ [A. SwiftPM slimming ledger: 83 / 100 (was 66)](#a-swiftpm-slimming-ledger-83--100-was-66) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [A. SwiftPM slimming ledger: 83 / 100 (was 66)](#a-swiftpm-slimming-ledger-83--100-was-66) |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ [B1. Feature parity, SwiftPM against CocoaPods: 85 / 100 (was 72)](#b1-feature-parity-swiftpm-against-cocoapods-85--100-was-72) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [B1. Feature parity, SwiftPM against CocoaPods: 85 / 100 (was 72)](#b1-feature-parity-swiftpm-against-cocoapods-85--100-was-72) |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ [B2. Removing CocoaPods from this repository: 40 / 100 verified; 83 if today's static code passes](#b2-removing-cocoapods-from-this-repository-40--100-verified-83-if-todays-static-code-passes) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [B2. Removing CocoaPods from this repository: 40 / 100 verified; 83 if today's static code passes](#b2-removing-cocoapods-from-this-repository-40--100-verified-83-if-todays-static-code-passes) |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ [What changed and how to check it (all UNVERIFIED)](#what-changed-and-how-to-check-it-all-unverified) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [What changed and how to check it (all UNVERIFIED)](#what-changed-and-how-to-check-it-all-unverified) |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ [Test-ready criteria (advisor) and state](#test-ready-criteria-advisor-and-state) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Test-ready criteria (advisor) and state](#test-ready-criteria-advisor-and-state) |
 
 <!-- navigation:end -->
 
@@ -903,3 +909,82 @@ Not in this handover: Sonar (needs the issue list from the owner), Xcode 26.x co
 |:---|:---|
 | 更正：本文件前面写 “tag `1.100.3` 在 PR 824 的分支上”不成立：2026-12-05 `git ls-remote` 显示主仓库与镜像都没有 1.100.3。 | Correction: the earlier sentence "The tag `1.100.3` is on the branch of pull request 824" is not true: on 2026-12-05 `git ls-remote` shows no 1.100.3 on the main repository or the mirror. |
 | TODO：打 tag 1.100.3 需要所有者批准；Xcode 26.x 冷解析未测；第 4 行 B 与第 5 项（示例保持 CocoaPods）未修。 | TODO: tag 1.100.3 needs the owner's approval; the Xcode 26.x cold resolve is unmeasured; line B of item 4 and the Flutter example (kept on CocoaPods) are not changed. |
+
+## Scores and static CocoaPods replacement (2026-12-06, UNVERIFIED)
+
+本节：两个评分、静态改写的工程（全部未验证）、可测试条件与交接命令。 / This section: the scores, the projects rewritten statically (all unverified), the test-ready criteria and the handover commands.
+
+### A. SwiftPM slimming ledger: 83 / 100 (was 66)
+
+Re-scored from outputs already recorded in the documents; nothing was run again for this score.
+
+| Row | Points | of | Why it moved |
+|:--|--:|--:|:--|
+| 1a | 8 | 10 | PAG, SVGA added: `scripts/spm-trait-resolve.sh` output (handover of 2026-12-04, gate 3). GIF is built in and cannot be off |
+| 1b | 10 | 10 | same output |
+| 1c | 15 | 15 | PAG, SVGA added: `scripts/ci-spm-runtime.sh` seven trait cells (Mac results of 2026-12-05, item 3) |
+| 1d | 3 | 5 | Lottie, GIF, Rive: `scripts/ci-spm-item-only.sh` (Mac results, item 2). PAG, SVGA have no item-only cell |
+| 2a, 2b, 2c | 10 | 10 | unchanged |
+| 3a, 3b, 3c, 3d | 14 | 25 | unchanged; 3c fails for Xcode consumers (Xcode keeps the Lottie clone) |
+| 4a to 4e | 15 | 15 | unchanged |
+| 5a, 5b, 5c | 8 | 10 | unchanged; 5b stays 1 of 3 |
+| **Total** | **83** | **100** | |
+
+The reply to issue 826 stays held: not every acceptance command passes (3a, 3c).
+
+### B1. Feature parity, SwiftPM against CocoaPods: 85 / 100 (was 72)
+
+Changed rows of the table "Feature completeness after the move to SwiftPM" (the fixes are ancestors of tag `1.100.6`):
+row 5 (FlatDesign macro) 6 to 8, row 9 (PAG) 4.5 to 6, row 13 (animators in `CYLAnimatedItem`) 0 to 4.5 (PAG, SVGA not tested item-only),
+row 16 (Flutter) 0 to 4.5 (Rive, SVGA play; PAG not run). Sum 84.75. Ceiling about 93: rows 7 and 10 have no Swift package.
+
+### B2. Removing CocoaPods from this repository: 40 / 100 verified; 83 if today's static code passes
+
+| Item | Weight | Verified | Projected |
+|:--|--:|--:|--:|
+| No `pod` command in workflows or `scripts/ci-*` | 20 | 20 | 20 |
+| Root and 5 `Example-*` apps without a Podfile | 35 | 0 | 23 (4 of 6 written) |
+| 3 Flutter examples without a Podfile | 20 | 0 | 20 |
+| Release path without CocoaPods | 10 | 10 | 10 |
+| Docs and README put SwiftPM first | 10 | 10 | 10 |
+| Remaining scripts (`check-badge-readiness.sh`, `latest-cyl-commit.sh --podfile`, `pod-lint.sh`) | 5 | 0 | 0 |
+
+Not counted: React Native (owner: leave it), Android and HarmonyOS (no CocoaPods), the podspecs (CVCM and CYLSearch Podfiles name tags;
+deleting them is the owner's decision).
+
+**Not converted: the root Objective-C demo and `Example-Swift-04`.** Both need `CollectionViewClassifyMenu` (and the root demo
+`CYLTableViewPlaceHolder`); their Swift packages depend on the `-Swift` mirror, and SwiftPM refuses the mirror together with the local
+package ("multiple similar targets", recorded 2026-12-04). Choice for the owner: build these two against the published mirror by tag
+(they then stop testing local sources), or keep them on CocoaPods.
+
+### What changed and how to check it (all UNVERIFIED)
+
+Static checks that ran: `plutil -lint` on the 7 projects, `swift package dump-package` on the 6 new packages. Nothing was built or run.
+Use your own simulator and a new derived data folder for each command.
+
+| Change | Command | Expected |
+|:--|:--|:--|
+| `Example-Swift-02`: local package `..`, Podfile removed | `xcodebuild build -project Example-Swift-02/CYLTabBarController-Swift.xcodeproj -scheme CYLTabBarController-Swift -destination 'generic/platform=iOS Simulator' -derivedDataPath <new>` | `** BUILD SUCCEEDED **`; Lottie tabs animate |
+| `Example-PAG`: `CYLTraits` (PAG), Podfile removed | `(cd Example-PAG && python3 ../scripts/fetch-animation-resources.py PAGResources)`, then build scheme `HealthyHome` of `Example-PAG/HealthyHome.xcodeproj` and run its tests | builds; PAG tabs animate; tests as before |
+| `Example-Rive`: `CYLTraits` (Rive, PAG, SVGA), Podfile removed | the same fetch in `Example-Rive`, then build scheme `RiveApp` | builds; Rive, PAG, SVGA and Lottie tabs animate |
+| `Example-SwiftUI-Rive`: `CYLTraits` (Rive, SVGA), Podfile removed | build scheme `AnimatedApp` | builds; Rive and SVGA tabs animate |
+| Flutter `example`, `example_pag`, `example_rive`: SwiftPM on, `ios/CYLTabBarTraits` added, Podfile and Pods settings removed | in each folder `flutter pub get && flutter build ios --simulator --no-codesign` | builds; no `Podfile` is generated; the example's engine animates |
+
+Known risks, check these first:
+
+1. The wrapper packages depend on `path: "../.."` with `name: "CYLTabBarController"`: the repository folder name is the package identity.
+2. The Pods settings were removed from the projects; a target that took a setting only from them now lacks it.
+3. The Flutter examples now build the **published mirror**, not this repository's sources.
+4. The tracked Flutter examples have no `Runner.xcworkspace`; open `Runner.xcodeproj`, or let Flutter create the workspace.
+5. The converted examples are not in the CI demo matrix yet (add them after they build).
+
+### Test-ready criteria (advisor) and state
+
+| # | Criterion | State |
+|:--|:--|:--|
+| G1 | Every change has a row above with its command and expected output | met |
+| G2 | Static checks pass; `update-docs-navigation.py` leaves no diff | see the commit |
+| G3 | `scripts/ios-public-api.json` unchanged | met |
+| G4 | Acceptance command written for each targeted row | met |
+| G5 | No Podfile removed without its SwiftPM replacement in the same commit | met |
+| G6 | Documents and commit say UNVERIFIED | met |
