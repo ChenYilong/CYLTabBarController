@@ -579,7 +579,7 @@ enum CYLRemoteConfigReader {
      * [CN] Remote Config 值中的配置（`key` → 字符串，即 `RemoteConfig.configValue(forKey:).stringValue` 的结果；也接受数字与布尔值）。
      *      无法解析的 JSON 值，或无法读取的完整配置，会抛出解析器的错误，调用方因此保留默认值。空值（Firebase 中没有的参数）会被忽略。
      */
-    static func configuration(fromValues values: [String: Any]) throws -> [String: Any] {
+    static func configuration(fromValues values: [String: Any], stringKeys: Set<String> = []) throws -> [String: Any] {
         var length = 0
         for value in values.values {
             length += (value as? String)?.utf8.count ?? 0
@@ -603,7 +603,7 @@ enum CYLRemoteConfigReader {
             }
         }
         for key in values.keys.sorted() where key != wholeConfigurationKey && key.hasPrefix(parameterPrefix) {
-            guard let raw = values[key], let value = try decodedValue(raw, key: key) else {
+            guard let raw = values[key], let value = try decodedValue(raw, key: key, isString: stringKeys.contains(key)) else {
                 continue
             }
             configuration[key] = value
@@ -621,7 +621,7 @@ enum CYLRemoteConfigReader {
      * [CN] 单个参数的值：JSON 对象或数组会被解码（无法解析时报错），其他字符串按 .properties 读取器的规则转换类型（"true" → YES、"12" → 12……），
      *      空字符串返回 nil。
      */
-    private static func decodedValue(_ raw: Any, key: String) throws -> Any? {
+    private static func decodedValue(_ raw: Any, key: String, isString: Bool = false) throws -> Any? {
         guard let string = raw as? String else {
             // [EN] Already typed (a plist or an XML defaults file). [CN] 已有类型（plist 或 XML 默认值文件）。
             return raw is NSNull ? nil : raw
@@ -630,8 +630,12 @@ enum CYLRemoteConfigReader {
         if trimmed.isEmpty {
             return nil
         }
+        // [EN] UNVERIFIED (written 2026-12-06, never built): a parameter the template types STRING stays text ("2024", "true", "[Beta]"),
+        //      unless it is valid JSON object or array text (a tab list). The Android reader and scripts/remote-config.py do the same.
+        // [CN] 未验证（2026-12-06 编写，从未编译）：模板中标为 STRING 的参数保持文本（"2024"、"true"、"[Beta]"），除非它是有效的 JSON 对象或数组文本（Tab 列表）。
+        //      Android 读取器与 scripts/remote-config.py 的处理相同。
         guard trimmed.hasPrefix("{") || trimmed.hasPrefix("[") else {
-            return Text.typedScalar(trimmed, allowsNull: false)
+            return isString ? string : Text.typedScalar(trimmed, allowsNull: false)
         }
         if Text.bracketDepth(trimmed as NSString) > Text.maximumDepth {
             throw Text.tooDeepError(formatName)
@@ -639,9 +643,9 @@ enum CYLRemoteConfigReader {
         do {
             return try JSONSerialization.jsonObject(with: Data(trimmed.utf8), options: [.fragmentsAllowed])
         } catch {
-            if isGeometryString(trimmed) {
+            if isString || isGeometryString(trimmed) {
                 // [EN] "{0, -2}", "{0, 0, 0, 0}": an offset, an inset or a size, as in every other format. [CN] 偏移、内边距或尺寸，与其他格式相同。
-                return trimmed
+                return isString ? string : trimmed
             }
             throw Text.syntaxError(formatName, line: 0, "the parameter \"\(key)\" is not valid JSON: "
                                                          + error.localizedDescription)
@@ -670,7 +674,7 @@ enum CYLRemoteConfigReader {
      */
     static func configuration(fromFileDictionary dictionary: [String: Any]) throws -> [String: Any] {
         if let values = templateValues(dictionary) {
-            return try configuration(fromValues: values)
+            return try configuration(fromValues: values, stringKeys: templateStringKeys(dictionary))
         }
         if let values = defaultsMapValues(dictionary) {
             return try configuration(fromValues: values)
@@ -735,6 +739,30 @@ enum CYLRemoteConfigReader {
             }
         }
         return values
+    }
+
+    /**
+     * [EN] The keys of a template's parameters whose `valueType` is STRING. [CN] 模板中 `valueType` 为 STRING 的参数的 key。
+     */
+    private static func templateStringKeys(_ dictionary: [String: Any]) -> Set<String> {
+        var keys = Set<String>()
+        var parameterSets: [[String: Any]] = []
+        if let parameters = dictionary["parameters"] as? [String: Any] {
+            parameterSets.append(parameters)
+        }
+        if let groups = dictionary["parameterGroups"] as? [String: Any] {
+            for group in groups.values {
+                if let parameters = (group as? [String: Any])?["parameters"] as? [String: Any] {
+                    parameterSets.append(parameters)
+                }
+            }
+        }
+        for parameters in parameterSets {
+            for (key, parameter) in parameters where ((parameter as? [String: Any])?["valueType"] as? String)?.uppercased() == "STRING" {
+                keys.insert(key)
+            }
+        }
+        return keys
     }
 
     private static func isTemplateParameter(_ parameter: [String: Any]) -> Bool {

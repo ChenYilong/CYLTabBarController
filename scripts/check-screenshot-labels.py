@@ -36,10 +36,11 @@ SIZE_BUDGET = 20_000_000
 
 def tracked_size():
     """The bytes of the docs/assets files in the index."""
-    ids = [line.split()[1] for line in git('ls-files', '-s', '--', 'docs/assets').split('\n') if line]
+    # [EN] UNVERIFIED (written 2026-12-06, never run): a submodule entry (mode 160000) has no object here. [CN] 未验证（2026-12-06 编写，未运行）：子模块条目（mode 160000）在此没有对象。
+    ids = [line.split()[1] for line in git('ls-files', '-s', '--', 'docs/assets').split('\n') if line and not line.startswith('160000')]
     sizes = subprocess.run(['git', '-C', ROOT, 'cat-file', '--batch-check=%(objectsize)'], input='\n'.join(ids),
                            capture_output=True, text=True, check=True).stdout
-    return sum(int(line) for line in sizes.split())
+    return sum(int(line) for line in sizes.split() if line.isdigit())
 
 
 def git(*args):

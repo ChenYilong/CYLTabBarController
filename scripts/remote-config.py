@@ -67,7 +67,12 @@ def checked_path(path, must_exist):
     [CN] 解析后的 `path`（跟随符号链接与 `..`），必须位于本仓库、当前目录或临时目录之内，因此由人或 agent 写出的参数无法到达其他位置；
     `must_exist` 时必须是已存在的文件。"""
     resolved = os.path.realpath(path)
-    allowed = {os.path.normcase(os.path.realpath(folder)) for folder in (ROOT, os.getcwd(), tempfile.gettempdir())}
+    # [EN] UNVERIFIED (written 2026-12-06, never run): the current folder counts only when it is not a filesystem root or the home folder. [CN] 未验证（2026-12-06 编写，未运行）：当前目录只有在不是文件系统根目录或主目录时才算。
+    here = os.path.realpath(os.getcwd())
+    folders = [ROOT, tempfile.gettempdir()]
+    if os.path.dirname(here) != here and here != os.path.realpath(os.path.expanduser("~")):
+        folders.append(here)
+    allowed = {os.path.normcase(os.path.realpath(folder)) for folder in folders}
     if not any(os.path.normcase(resolved).startswith(folder + os.sep) for folder in allowed):
         raise ConversionError(f"{path}: outside this repository, the current folder and the temporary folder")
     if must_exist and not os.path.isfile(resolved):
@@ -401,7 +406,7 @@ def main(argv=None):
         return 2
     try:
         write_output(convert(arguments), arguments.output)
-    except (ConversionError, ValueError, OSError, ElementTree.ParseError) as error:
+    except (ConversionError, ValueError, TypeError, OSError, ElementTree.ParseError) as error:
         print(f"remote-config.py: {error}", file=sys.stderr)
         return 1
     return 0

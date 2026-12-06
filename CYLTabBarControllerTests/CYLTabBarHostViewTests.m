@@ -187,6 +187,20 @@ static NSDictionary<NSString *, NSString *> *CYLRemoteConfigValues(void) {
     XCTAssertNil(error);
 }
 
+// [EN] UNVERIFIED (written 2026-12-06, never built): a template parameter typed STRING stays text. [CN] 未验证（2026-12-06 编写，从未编译）：模板中标为 STRING 的参数保持文本。
+- (void)testRemoteConfigStringTypedParametersStayText {
+    NSDictionary *parameters = @{
+        @"CYLTabBarControllerContext" : @{ @"defaultValue" : @{ @"value" : @"2024" }, @"valueType" : @"STRING" },
+        @"CYLTabBarControllerStyleType" : @{ @"defaultValue" : @{ @"value" : @"[Beta]" }, @"valueType" : @"STRING" },
+    };
+    NSData *data = [NSJSONSerialization dataWithJSONObject:@{ @"parameters" : parameters } options:0 error:NULL];
+    NSError *error;
+    NSDictionary *configuration = [CYLTabBarConfigurationParser dictionaryWithData:data format:CYLTabBarConfigurationFormatUnknown error:&error];
+    XCTAssertNil(error);
+    XCTAssertEqualObjects(configuration[@"CYLTabBarControllerContext"], @"2024");
+    XCTAssertEqualObjects(configuration[@"CYLTabBarControllerStyleType"], @"[Beta]");
+}
+
 - (void)testRemoteConfigInvalidValuesKeepTheDefaults {
     NSMutableDictionary *values = [CYLRemoteConfigValues() mutableCopy];
     values[CYLTabBarControllerPlusButton] = @"{\"CYLTabBarItemTitle\": ";
