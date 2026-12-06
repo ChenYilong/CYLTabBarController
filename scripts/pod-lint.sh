@@ -116,6 +116,11 @@ build_xcframework() {
   #      导致 GitHub CI 上 Carthage 跳过 CYLAnimatedItem（四个 framework 只构建了三个，zip 检查失败），本机则在读取 CYLTabBarGallery.xcodeproj 时超时。
   rm -rf "$work"/Example-*
   (cd "$work" && carthage build --no-skip-current --use-xcframeworks --platform iOS)
+  # [EN] Carthage can skip a scheme and still exit 0 (1.100.6: the release asset had no CYLTabBarController.xcframework): fail before zipping.
+  # [CN] Carthage 可能跳过某个 scheme 却仍返回 0（1.100.6：发布资产缺 CYLTabBarController.xcframework）：打包前失败。
+  for framework in CYLTabBarController CYLAnimatedItem CYLBadge CYLUtilsKit; do
+    [ -d "$work/Carthage/Build/$framework.xcframework" ] || { echo "error: carthage did not build $framework.xcframework" >&2; exit 1; }
+  done
   mkdir -p "$root/build"
   rm -f "$root/build/$CARTHAGE_ASSET"
   # [EN] All four frameworks in one zip: CYLTabBarController links CYLAnimatedItem, CYLBadge and CYLUtilsKit (docs/Animated-Item-Badge.md), and Carthage's binary
