@@ -10,8 +10,8 @@
 
 <!-- binding:end -->
 
-Moved from `README.md` on 2026-12-04 (owner: examples, CI and README demos use Swift Package Manager). CocoaPods is still needed for PAG,
-SVGA and Lottie 2.5. The sections below are the README text as it was.
+Moved from `README.md` on 2026-12-04 (owner: examples, CI and README demos use Swift Package Manager). PAG and SVGA have Swift package traits since
+1.100.2; Lottie 2.5 is no longer supported. The sections below are the README text as it was.
 
 ## 目录 / Contents
 
@@ -59,9 +59,7 @@ pod 'CYLTabBarController/Lottie', cyl            # optional animated icons: /Lot
 |:---|:---|:---|:---|
 | `CYLTabBarController.xcodeproj` + `Example/` | 全部功能的参考示例：语言、换肤、角标、点击动画、PlusButton 子类、液态玻璃与扁平样式，以及 Tab Bar Gallery 场景合集 / The reference for every feature: languages, skins, badges, tap animations, plus button subclasses, Liquid Glass and FlatDesign, and the Tab Bar Gallery of scenes | CocoaPods（本地路径 / local path） | 15.0 |
 | `Example-Swift-04` | 最小的 Swift UIKit 工程：配置文件（JSON / YAML）创建 TabBar、凸起的 PlusButton、PlusButton 角标 / The smallest Swift UIKit project: a tab bar from a configuration file (JSON / YAML), a raised plus button, its badge | CocoaPods，只用 Core / Core only | 15.0 |
-| `Example-Swift-02` | Lottie 4（Lottie-Swift）动画 Tab 图标 / Lottie 4 (Lottie-Swift) animated tab icons | CocoaPods + `LottieSwift` | 15.0 |
-| `Example-PAG` | PAG 动画 Tab 图标 / PAG animated tab icons | CocoaPods + `PAG` | 15.0 |
-| `Example-Rive` | Rive 动画 Tab 图标、Rive PlusButton、SVGA 配置文件 / Rive animated tab icons, a Rive plus button, an SVGA configuration file | CocoaPods + `Rive`、`SVGA` | 15.0 |
-| `Example-SwiftUI-Rive` | SwiftUI 课程 App：Rive 与 SVGA Tab 图标 / A SwiftUI course app: Rive and SVGA tab icons | CocoaPods + `Rive`、`SVGA` | 15.0 |
-
-**2026-12-06（未验证 / UNVERIFIED）**：`Example-Swift-02`、`Example-PAG`、`Example-Rive`、`Example-SwiftUI-Rive` 与三个 Flutter 示例已静态改为 Swift Package Manager（上表的 CocoaPods 一栏对这四个工程不再适用）；命令见 [Swift-Package-Slimming](Swift-Package-Slimming.md)。 / `Example-Swift-02`, `Example-PAG`, `Example-Rive`, `Example-SwiftUI-Rive` and the three Flutter examples were switched to Swift Package Manager statically (the CocoaPods entries above no longer apply to these four); the commands are in [Swift-Package-Slimming](Swift-Package-Slimming.md).
+| `Example-Swift-02` | Lottie 4（Lottie-Swift）动画 Tab 图标 / Lottie 4 (Lottie-Swift) animated tab icons | SPM（未验证 / UNVERIFIED，2026-12-06） | 15.0 |
+| `Example-PAG` | PAG 动画 Tab 图标 / PAG animated tab icons | SPM（未验证 / UNVERIFIED，2026-12-06） | 15.0 |
+| `Example-Rive` | Rive 动画 Tab 图标、Rive PlusButton、SVGA 配置文件 / Rive animated tab icons, a Rive plus button, an SVGA configuration file | SPM（未验证 / UNVERIFIED，2026-12-06） | 15.0 |
+| `Example-SwiftUI-Rive` | SwiftUI 课程 App：Rive 与 SVGA Tab 图标 / A SwiftUI course app: Rive and SVGA tab icons | SPM（未验证 / UNVERIFIED，2026-12-06） | 15.0 |

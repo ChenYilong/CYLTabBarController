@@ -164,9 +164,11 @@ Android API 37 emulator (1080x2400, headless), Windows 11, CYLTabBarController b
   for `CollectionViewClassifyMenu`; "every example pins CYLTableViewPlaceHolder's latest commit" (use the
   `CYLTableViewPlaceHolder-Swift` package by version).
 - CocoaPods instructions for library users move to `docs/CocoaPods.md`; they are not demonstrated in README or in examples.
-- **Open (owner decision):** demos that need an engine without a Swift package (PAG, SVGA, Lottie 2.5): `.`, `Example-Swift-02`,
-  `Example-PAG`, `Example-Rive`, `Example-SwiftUI-Rive`. Until decided they stay CocoaPods-only and out of the CI demo matrix and
-  README. Do not add binary targets to `Package.swift` for them.
+- **Updated 2026-12-06 (owner's task "replace CocoaPods with SwiftPM, write the code statically"):** PAG and SVGA now have SwiftPM
+  traits, so `Example-Swift-02`, `Example-PAG`, `Example-Rive` and `Example-SwiftUI-Rive` use SwiftPM (a local `CYLTraits` package asks
+  for the traits). **UNVERIFIED**; the owner can revert it. This replaces the 2026-12-04 line that kept them on CocoaPods.
+- **Open (owner decision):** the root demo and `Example-Swift-04` stay CocoaPods-only and out of the CI demo matrix and README. Do not
+  add binary targets to `Package.swift`.
 - `pod lib lint` stays in CI: it checks the published podspecs and is not a demo (the owner can overrule).
 - **Cross-platform examples (owner, 2026-12-04):** try Flutter's Swift Package Manager support; leave React Native as it is (React
   Native has no SwiftPM path yet), so its examples and CI keep CocoaPods. Earlier note that Flutter turns SwiftPM off for the PAG and
