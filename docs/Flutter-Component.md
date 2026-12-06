@@ -31,7 +31,7 @@
 | [接入步骤](#cn接入步骤) | [Steps](#ensteps) |
 | &nbsp;&nbsp;&nbsp;&nbsp;↳ [1. 添加依赖](#cn1-添加依赖) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [1. Add the dependency](#en1-add-the-dependency) |
 | &nbsp;&nbsp;&nbsp;&nbsp;↳ [2. Android：使用 FlutterFragmentActivity](#cn2-android使用-flutterfragmentactivity) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [2. Android: use FlutterFragmentActivity](#en2-android-use-flutterfragmentactivity) |
-| &nbsp;&nbsp;&nbsp;&nbsp;↳ [3. iOS：Swift Package Manager 或 CocoaPods](#cn3-iosswift-package-manager-或-cocoapods) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [3. iOS: Swift Package Manager or CocoaPods](#en3-ios-swift-package-manager-or-cocoapods) |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ [3. iOS：Swift Package Manager](#cn3-iosswift-package-manager) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [3. iOS: Swift Package Manager](#en3-ios-swift-package-manager) |
 | &nbsp;&nbsp;&nbsp;&nbsp;↳ [4. 放到页面底部](#cn4-放到页面底部) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [4. Put it at the bottom of the screen](#en4-put-it-at-the-bottom-of-the-screen) |
 | [字段](#cn字段) | [Fields](#enfields) |
 | [常见问题](#cn常见问题) | [Troubleshooting](#entroubleshooting) |
@@ -96,8 +96,8 @@ class MainActivity : FlutterFragmentActivity()
 |:---|:---|
 | Gradle 无需修改：插件发现 `../../../Example-Android`（本仓库中的位置）时直接编译其源码，否则使用 Maven 上的 `io.github.chenyilong:cyltabbarcontroller`（可用 `cylAndroidRoot` / `cylAndroidVersion` Gradle 属性修改）。 | Gradle needs no change: the plugin compiles the sources of `../../../Example-Android` when it finds them (its place in this repository), otherwise it uses `io.github.chenyilong:cyltabbarcontroller` from Maven (the `cylAndroidRoot` / `cylAndroidVersion` Gradle properties change that). |
 
-### [CN]3. iOS：Swift Package Manager 或 CocoaPods
-### [EN]3. iOS: Swift Package Manager or CocoaPods
+### [CN]3. iOS：Swift Package Manager
+### [EN]3. iOS: Swift Package Manager
 
 | 方式 | Way | 说明 / Description |
 |:---|:---|:---|
