@@ -842,6 +842,8 @@ public class CYLTabBarManifestLoader: NSObject {
         }.resume()
     }
 
+    private static let assetSession = URLSession(configuration: .ephemeral)
+
     /**
      * [EN] UNVERIFIED (written 2026-12-06, never built): http, https and file only, with a 30 second timeout, so a stalled server
      *      cannot hold the load back for ever. Runs on the download's background queue.
@@ -853,7 +855,9 @@ public class CYLTabBarManifestLoader: NSObject {
         }
         var outcome: Result<Data, Error> = .failure(Values.error(.assetInvalid, "\(url.lastPathComponent) could not be downloaded."))
         let finished = DispatchSemaphore(value: 0)
-        URLSession.shared.dataTask(with: URLRequest(url: url, timeoutInterval: 30)) { data, _, error in
+        // [EN] Not URLSession.shared: this runs inside one of its callbacks (a serial queue), so waiting on another of its tasks
+        //      never returns. [CN] 不能用 URLSession.shared：本方法运行在它的回调（串行队列）里，等待它的另一个任务永远不会返回。
+        CYLTabBarManifestLoader.assetSession.dataTask(with: URLRequest(url: url, timeoutInterval: 30)) { data, _, error in
             if let data {
                 outcome = .success(data)
             } else if let error {
