@@ -12,16 +12,16 @@
 set -euo pipefail
 
 action="${1:-run}"
-[ "$action" = build ] || [ "$action" = run ] || { echo "usage: $0 build|run" >&2; exit 2; }
+[[ "$action" = build || "$action" = run ]] || { echo "usage: $0 build|run" >&2; exit 2; }
 udid="${CYL_SIM_UDID:-$(xcrun simctl list devices booted | grep -Eo '[0-9A-F]{8}(-[0-9A-F]{4}){3}-[0-9A-F]{12}' | head -1)}"
-[ -n "$udid" ] || { echo "no booted simulator: boot one, or set CYL_SIM_UDID" >&2; exit 1; }
+[[ -n "$udid" ]] || { echo "no booted simulator: boot one, or set CYL_SIM_UDID" >&2; exit 1; }
 derived="${CYL_DERIVED_DATA:-ios/build/derived}"
 packages=()
-[ -z "${CYL_SOURCE_PACKAGES:-}" ] || packages=(-clonedSourcePackagesDirPath "$CYL_SOURCE_PACKAGES")
+[[ -z "${CYL_SOURCE_PACKAGES:-}" ]] || packages=(-clonedSourcePackagesDirPath "$CYL_SOURCE_PACKAGES")
 
 xcodebuild build -project ios/CyltabbarExample.xcodeproj -scheme CyltabbarExample -configuration Debug \
   -destination "platform=iOS Simulator,id=$udid" -derivedDataPath "$derived" ${packages[@]+"${packages[@]}"}
-[ "$action" = run ] || exit 0
+[[ "$action" = run ]] || exit 0
 
 app="$derived/Build/Products/Debug-iphonesimulator/CyltabbarExample.app"
 bundle_id="$(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$app/Info.plist")"

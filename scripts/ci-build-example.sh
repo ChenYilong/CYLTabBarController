@@ -25,6 +25,7 @@ mkdir -p "$ROOT/build"
 # [CN] 未验证（2026-12-06 编写，未运行）：PAG 示例的 .pag 文件不在仓库中（.gitignore）；原来下载它们的 CocoaPods pre_install 步骤已删除，因此在此下载（固定版本并校验 SHA-256）。
 case "$DEMO_DIR" in
     *PAG*|*pag*|*Rive*|*rive*) /usr/bin/python3 "$ROOT/scripts/fetch-animation-resources.py" PAGResources ;;
+    *) ;;  # [EN] The other demos need no downloaded files. [CN] 其他 Demo 不需要下载文件。
 esac
 cd "$DEMO_DIR"
 
