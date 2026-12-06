@@ -8,7 +8,9 @@ const fs = require('node:fs');
 
 // [EN] The CLI runs through this Node binary and the example's own react-native/cli.js, not through `npx` found on PATH.
 // [CN] 用当前 Node 可执行文件运行示例自己的 react-native/cli.js，而不是从 PATH 中查找 `npx`。
-const cli = require.resolve('react-native/cli.js', {paths: [process.cwd()]});
+// [EN] `react-native/cli.js` is not in the package's `exports`, so it is found next to its package.json.
+// [CN] `react-native/cli.js` 不在该包的 `exports` 中，因此通过其 package.json 所在目录定位。
+const cli = path.join(path.dirname(require.resolve('react-native/package.json', {paths: [process.cwd()]})), 'cli.js');
 const config = JSON.parse(
   execFileSync(process.execPath, [cli, 'config'], {encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, stdio: ['ignore', 'pipe', 'ignore']}),
 );
