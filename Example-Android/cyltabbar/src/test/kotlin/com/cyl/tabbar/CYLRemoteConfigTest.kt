@@ -10,10 +10,11 @@ import org.robolectric.annotation.Config
 
 /**
  * [EN] Firebase Remote Config, without Firebase (docs/Configuration-File.md, "Firebase Remote Config"): the same tests as
- *      the iOS `CYLTabBarHostViewTests` (`testRemoteConfig…`). Values, the whole-file parameter, a template JSON and a
+ *      the iOS `CYLTabBarHostViewTests` (`testRemoteConfig…`), except the template `version` (`CYLTabBarControllerConfigurationVersion`),
+ *      which only Android reads (docs/Configuration-File.md, gap table). Values, the whole-file parameter, a template JSON and a
  *      `remote_config_defaults.xml` give the configuration of the `.json` file; invalid values keep the defaults.
  * [CN] Firebase Remote Config，但不依赖 Firebase（docs/Configuration-File.md，“Firebase Remote Config”）：与 iOS 的 `CYLTabBarHostViewTests`
- *      （`testRemoteConfig…`）相同的测试。值、整个文件参数、模板 JSON 与 `remote_config_defaults.xml` 都得到 `.json` 文件的配置；无效的值保留默认值。
+ *      （`testRemoteConfig…`）相同的测试，但模板的 `version`（`CYLTabBarControllerConfigurationVersion`）除外，它只有 Android 读取（docs/Configuration-File.md 的差距表）。值、整个文件参数、模板 JSON 与 `remote_config_defaults.xml` 都得到 `.json` 文件的配置；无效的值保留默认值。
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34])
