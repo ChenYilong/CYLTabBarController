@@ -16,8 +16,8 @@
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "9AE942731BDC91B800354519"
                BuildableName = "CYLTabBarController.app"
-               BlueprintName = "CYLTabBarController"
-               ReferencedContainer = "container:CYLTabBarController.xcodeproj">
+               BlueprintName = "CYLTabBarControllerDemo"
+               ReferencedContainer = "container:CYLTabBarControllerDemo.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
       </BuildActionEntries>
@@ -46,8 +46,8 @@
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "9AE942731BDC91B800354519"
             BuildableName = "CYLTabBarController.app"
-            BlueprintName = "CYLTabBarController"
-            ReferencedContainer = "container:CYLTabBarController.xcodeproj">
+            BlueprintName = "CYLTabBarControllerDemo"
+            ReferencedContainer = "container:CYLTabBarControllerDemo.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
    </LaunchAction>
@@ -63,8 +63,8 @@
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "9AE942731BDC91B800354519"
             BuildableName = "CYLTabBarController.app"
-            BlueprintName = "CYLTabBarController"
-            ReferencedContainer = "container:CYLTabBarController.xcodeproj">
+            BlueprintName = "CYLTabBarControllerDemo"
+            ReferencedContainer = "container:CYLTabBarControllerDemo.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
    </ProfileAction>

@@ -2,7 +2,7 @@
 """
 [EN] Downloads the animation files of the demos, listed in Example-Shared/<Folder>/*-resources.json, pinned and checked
      against their SHA-256. The files are not kept in this repository: they are fetched before the first build: run it by hand in
-     Example-PAG and Example-Rive (their Podfiles did it until 2026-12-06). Files already present with the right
+     Example-PAG and Example-Rive. Files already present with the right
      SHA-256 are skipped. One script serves every animation library: a library added later adds a manifest
      ("files": single files from a GitHub repository at a full commit) and, for a new repository, one line to
      ALLOWED_GITHUB_REPOSITORIES.
@@ -11,7 +11,7 @@
      from their original location. Check the terms before you ship any of them.
 
 [CN] 下载 Demo 使用的动效文件（列在 Example-Shared/<目录>/*-resources.json 中），固定版本并校验 SHA-256。这些文件不保存在本仓库中：首次
-     编译前获取：在 Example-PAG、Example-Rive 中手动执行（2026-12-06 前由它们的 Podfile 执行）。已存在且 SHA-256 正确的文件会跳过。
+     编译前获取：在 Example-PAG、Example-Rive 中手动执行。已存在且 SHA-256 正确的文件会跳过。
      所有动画库共用这一个脚本：以后新增的动画库只需新增一个清单（"files"：GitHub 仓库中固定到完整 commit 的单个文件），来源是新的仓库时，
      再在 ALLOWED_GITHUB_REPOSITORIES 中加一行。
 

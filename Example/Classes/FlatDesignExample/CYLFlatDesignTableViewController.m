@@ -8,8 +8,7 @@
 
 #import "CYLFlatDesignTableViewController.h"
 #import <objc/runtime.h>
-#import <CYLTabBarController/UITableViewCell+CYLBadgeExtention.h>
-#import <CYLTabBarController/UIViewController+CYLSettingsSection.h>
+@import CYLTabBarController;
 #import "CYLFlatDesignTabBarDemoViewController.h"
 #import "CYLPopPushDemoViewController.h"
 #import "CYLFlatDesignSystemTabBarController.h"

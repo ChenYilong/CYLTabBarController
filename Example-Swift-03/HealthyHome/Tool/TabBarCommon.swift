@@ -108,10 +108,10 @@ class TabBarCommon: NSObject {
         let tabBarItemsAttributes = [tabBarItemHome, tabBarItemHealthy, tabBarItemFriends, tabBarItemMe]
         #if CYL_DEMO_PAG
         // [EN] #604: PAG animations (Tencent libpag) instead of Lottie, with the `CYLTabBarController/PAG` subspec. Each name is
-        //      "<name>.pag" in the main bundle (Example-Shared/PAGResources/tab-icons, fetched by `pod install`); "<name>_dark.pag" would be its Dark Mode version.
+        //      "<name>.pag" in the main bundle (Example-Shared/PAGResources/tab-icons, fetched by scripts/fetch-animation-resources.py); "<name>_dark.pag" would be its Dark Mode version.
         //      Without the subspec the PAG keys are ignored and the images show.
         // [CN] #604：使用 PAG 动画（腾讯 libpag）代替 Lottie，需引入 `CYLTabBarController/PAG` 子库。每个名称对应 main bundle 中的
-        //      「<名称>.pag」（Example-Shared/PAGResources/tab-icons，由 `pod install` 下载）；「<名称>_dark.pag」为其深色模式版本。未引入子库时忽略 PAG key，显示图片。
+        //      「<名称>.pag」（Example-Shared/PAGResources/tab-icons，由 scripts/fetch-animation-resources.py 下载）；「<名称>_dark.pag」为其深色模式版本。未引入子库时忽略 PAG key，显示图片。
         // [EN] #477: each tab takes its own file through `CYLTabBarItemAttributesAddingAnimationFile()` ("<name>.pag": PAG,
         //      "<name>.json": Lottie, or the file type of any library added later); "" would leave a tab with its images.
         //      A tab icon's first frame shows until it is selected, so these files start with the icon visible.

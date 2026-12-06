@@ -60,8 +60,8 @@ jobs:
       - uses: actions/checkout@v4
       - run: shellcheck scripts/*.sh
 
-  # [EN] Swift Package Manager lint (replaces the CocoaPods lint, owner 2026-12-04): undeclared imports, then an explicit-module build.
-  # [CN] Swift Package Manager 检查（替代 CocoaPods 检查，owner 2026-12-04）：未声明的 import，以及显式模块构建。
+  # [EN] Swift Package Manager lint (owner 2026-12-04): undeclared imports, then an explicit-module build.
+  # [CN] Swift Package Manager 检查（owner 2026-12-04）：未声明的 import，以及显式模块构建。
   lint:
     name: SwiftPM lint
     needs: changes
@@ -219,8 +219,7 @@ jobs:
   # [EN] Every demo, one job each; one failing demo does not stop the others.
   # [CN] 每个 Demo 一个 job；一个 Demo 失败不会中止其他 Demo。
   examples:
-    # [EN] SwiftPM demos only (owner, 2026-12-04, docs/instructions/examples.md): no `pod install` here. Demos that still need CocoaPods are
-    #      not in the matrix. [CN] 只构建 SwiftPM Demo（owner，2026-12-04）：这里不执行 `pod install`；仍需 CocoaPods 的 Demo 不在矩阵中。
+    # [EN] SwiftPM demos only (owner, 2026-12-04, docs/instructions/examples.md). [CN] 只构建 SwiftPM Demo（owner，2026-12-04）。
     name: Demo ${{ matrix.demo }}
     needs: changes
     if: needs.changes.outputs.code == 'true'

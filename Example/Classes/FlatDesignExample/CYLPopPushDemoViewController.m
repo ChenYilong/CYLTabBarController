@@ -7,7 +7,7 @@
 //
 
 #import "CYLPopPushDemoViewController.h"
-#import <CYLTabBarController/UITableViewCell+CYLBadgeExtention.h>
+@import CYLTabBarController;
 #if __has_include(<CYLTabBarController/CYLTabBarController.h>)
 #import <CYLTabBarController/CYLTabBarController.h>
 #else
