@@ -20,6 +20,7 @@
 set -e
 case "${1:-}" in
   tag) shift; exec "$(dirname "$0")/release-tag.sh" "$@" ;;
+  *) ;; # [EN] Every other command is handled below. [CN] 其他命令在下面处理。
 esac
 cd "$(dirname "$0")/.."
 export XCODE_XCCONFIG_FILE="$PWD/scripts/release.xcconfig"
