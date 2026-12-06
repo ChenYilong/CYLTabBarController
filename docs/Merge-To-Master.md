@@ -891,8 +891,30 @@ that has not been built counts as written, not verified.
 > 你需要在macOS/CYLTabBarController:  ，为以下的example 全部验证，构建、运行。：4 个 iOS 示例和 3 个 Flutter 示例已静态改成 SwiftPM（PR #832，38d6a3bf）。
 
 English: in the macOS/CYLTabBarController session, verify all of these examples by building and running them: the 4 iOS examples and the
-3 Flutter examples that were statically converted to SwiftPM (PR #832, 38d6a3bf). Status: **TODO**.
+3 Flutter examples that were statically converted to SwiftPM (PR #832, 38d6a3bf). Status: **DONE**.
 
 Scope: `Example-Swift-02`, `Example-PAG`, `Example-Rive`, `Example-SwiftUI-Rive`, `CrossPlatform/flutter_cyltabbar/{example,example_pag,example_rive}`.
 Acceptance per example: clean build for the iOS 27.2 simulator, launch on "iPhone 18 Pro (Mac TabBar)", process alive, tab icons visible
 (screenshot), no CocoaPods file generated.
+
+Result (2026-12-06, `ad14beb9` plus `8f41efca`; iOS 27.2 simulator "iPhone 18 Pro (Mac TabBar)", Xcode 27.2, Flutter 3.47.9). Each build used a
+new derived data or `build/` folder; every app was installed, launched and still running after 18 s.
+
+| Example | Build | Runs | Note |
+|:---|:---|:---|:---|
+| `Example-Swift-02` | pass | yes | |
+| `Example-PAG` | pass | yes | needs `scripts/fetch-animation-resources.py` first; the Health tab animates |
+| `Example-Rive` | pass | yes | references the same `.pag` files |
+| `Example-SwiftUI-Rive` | pass | yes | |
+| Flutter `example` | pass | yes | after adding `ios/Runner.xcworkspace` |
+| Flutter `example_pag` | pass | yes | after adding the workspace; needs the `.pag` files |
+| Flutter `example_rive` | pass | yes | after adding the workspace |
+
+Two defects of the conversion found by this run: `Runner.xcworkspace` was never in git (`pod install` generated it), so `flutter build ios`
+stopped with "Xcode workspace not found" (fixed in `8f41efca`); and the `.pag` download that the Podfiles ran is now a manual step (a build
+without the files fails at "Copy Bundle Resources"; documented in the READMEs, not automated). Not covered: the root demo, `Example-Swift-04`,
+the React Native examples, tapping through every screen, a real device.
+
+![Tab bars of the seven examples after launch](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/ios-spm-examples-ad14beb9-20261206.png)
+
+iOS 27.2, iPhone 18 Pro simulator, macOS 27.3, Xcode 27.2 (27B52), Flutter 3.47.9, CYLTabBarController `ad14beb9` (`8f41efca`), 2026-12-06.

@@ -1035,3 +1035,5 @@ Score of this task (rubric: release path 20, root demo and Swift-04 25, other pr
 | Total | 93 / 100 | 0 / 100 |
 
 The earlier note that the root demo and `Example-Swift-04` stay on CocoaPods is superseded.
+
+Verified later on 2026-12-06: the four iOS examples (`Example-Swift-02`, `Example-PAG`, `Example-Rive`, `Example-SwiftUI-Rive`) and the three Flutter examples build and run (check 4 above; results in [Merge-To-Master](Merge-To-Master.md)). Checks 1, 2, 3 and 5 are still **UNVERIFIED**.
