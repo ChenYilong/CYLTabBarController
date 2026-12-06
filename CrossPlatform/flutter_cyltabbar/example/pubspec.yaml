@@ -49,9 +49,6 @@ flutter:
   # [EN] Swift Package Manager on iOS (UNVERIFIED, 2026-12-06): the plugin builds the published mirror, not this repository's sources;
   #      ios/CYLTabBarTraits asks for the animation traits.
   # [CN] iOS 使用 Swift Package Manager（未验证，2026-12-06）：插件编译已发布的镜像而非本仓库源码；动画 trait 由 ios/CYLTabBarTraits 声明。
-  # [EN] Swift Package Manager on iOS (UNVERIFIED, 2026-12-06): the plugin builds the published mirror, not this repository's sources;
-  #      ios/CYLTabBarTraits asks for the animation traits.
-  # [CN] iOS 使用 Swift Package Manager（未验证，2026-12-06）：插件编译已发布的镜像而非本仓库源码；动画 trait 由 ios/CYLTabBarTraits 声明。
   config:
     enable-swift-package-manager: true
 

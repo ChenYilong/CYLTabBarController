@@ -16,7 +16,11 @@ note() { echo "SKIP  $1"; }
 versions=""
 for spec in CYLUtils CYLBadge CYLAnimatedItem CYLTabBarController; do
   if [[ -f "$spec.podspec" ]]; then
-    if ruby -c "$spec.podspec" >/dev/null 2>&1; then
+    # [EN] UNVERIFIED (written 2026-12-06, never run): without ruby the podspec is not parsed, and that is a SKIP, not a failure. [CN] 未验证（2026-12-06 编写，未运行）：没有 ruby 时不解析 podspec，结果是 SKIP 而不是失败。
+    if ! command -v ruby >/dev/null 2>&1; then
+      note "$spec.podspec not parsed: ruby is not installed"
+      versions="$versions $(sed -n 's/^[[:space:]]*s\.version[[:space:]]*=[[:space:]]*["'\'']\([^"'\'']*\)["'\''].*/\1/p' "$spec.podspec" | head -n 1)"
+    elif ruby -c "$spec.podspec" >/dev/null 2>&1; then
       ok "$spec.podspec parses"
       versions="$versions $(sed -n 's/^[[:space:]]*s\.version[[:space:]]*=[[:space:]]*["'\'']\([^"'\'']*\)["'\''].*/\1/p' "$spec.podspec" | head -n 1)"
     else bad "$spec.podspec does not parse"; fi
