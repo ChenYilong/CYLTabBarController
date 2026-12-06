@@ -61,6 +61,7 @@
 | [Static code batch (2026-12-05, UNVERIFIED)](#static-code-batch-2026-12-05-unverified) | [Static code batch (2026-12-05, UNVERIFIED)](#static-code-batch-2026-12-05-unverified) |
 | [盯 CI 并修复（2026-12-05，3 小时）](#盯-ci-并修复2026-12-053-小时) | [盯 CI 并修复（2026-12-05，3 小时）](#盯-ci-并修复2026-12-053-小时) |
 | [Watch CI and fix errors (2026-12-05, 3 hours)](#watch-ci-and-fix-errors-2026-12-05-3-hours) | [Watch CI and fix errors (2026-12-05, 3 hours)](#watch-ci-and-fix-errors-2026-12-05-3-hours) |
+| [Task log: SwiftPM scores and replacing CocoaPods, static code first (2026-12-06)](#task-log-swiftpm-scores-and-replacing-cocoapods-static-code-first-2026-12-06) | [Task log: SwiftPM scores and replacing CocoaPods, static code first (2026-12-06)](#task-log-swiftpm-scores-and-replacing-cocoapods-static-code-first-2026-12-06) |
 
 <!-- navigation:end -->
 
@@ -858,3 +859,11 @@ English: commit everything uncommitted locally, open a pull request, add it to t
 | TODO（任务记录，2026-12-06，分支 `fix/release-tags-both-repos`）：发布脚本打 tag 时两端同打，完成后发 `1.100.6` 并通知集成方升级。用户原话："检查发布脚本，完成修复 打tag也需要自动给两端同打tag 避免出现类似这样的情况，记得我说的打tag是两个都要打 包含镜像 swift库"；"修完发1.100.6 通知集成方升级"；"本地运行等效果ci ，完成测试验证"。背景：`1.100.5` 主仓库 tag 打出约 9 分钟后镜像才有 tag（发布流程排队）。 | TODO (task log, 2026-12-06, branch `fix/release-tags-both-repos`): tagging a release puts the tag on both repositories at once; then release `1.100.6` and tell integrators to upgrade. Owner's words (Chinese) in English: "check the release script and fix it: tagging must tag both ends automatically; remember that tagging means both, including the Swift mirror repository"; "after the fix release 1.100.6 and tell integrators to upgrade"; "run the equivalent CI locally and finish the verification". Context: the mirror got `1.100.5` about 9 minutes after the main tag (the release run was queued). |
 | DONE（两端同打 tag，2026-12-06）：新增 `scripts/release.sh tag <版本>`（`scripts/release-tag.sh`）：先同步镜像并打镜像 tag，再推主仓库 tag，用 `ls-remote` 核对两端；主仓库已有 tag 时只补镜像。本地两个空仓库演练：推送顺序为镜像分支、镜像 tag、主仓库 tag；重跑无变化；补打可用；镜像推送失败时主仓库与本地都不留 tag；`shellcheck` 通过。TODO：首次真实使用在 `1.100.6`。 | DONE (tag both repositories, 2026-12-06): new `scripts/release.sh tag <version>` (`scripts/release-tag.sh`): syncs and tags the mirror first, then pushes the main tag, and checks both with `ls-remote`; when the main tag exists it only completes the mirror. Rehearsed on two local bare repositories: push order mirror branch, mirror tag, main tag; a rerun changes nothing; recovery works; a failing mirror push leaves no tag on the main repository or locally; `shellcheck` passes. TODO: first real use is `1.100.6`. |
 | DONE（本地等效 CI，2026-12-06，`master` `6009bbe4` 即 `1.100.5`，Xcode 27.2）：shellcheck、`spm-lint`、framework 构建与分析（源码警告 0）、单元测试、XCFramework（4 个框架）、8 个 SwiftPM 示例、各产品单独构建，全部通过；发布后镜像冷解析 默认、SVGA、PAG 通过。GitHub 默认 Xcode 26.x，本地结果不覆盖它。 | DONE (local equivalent of CI, 2026-12-06, `master` `6009bbe4` = `1.100.5`, Xcode 27.2): shellcheck, `spm-lint`, framework build and analyze (0 source warnings), unit tests, XCFramework (4 frameworks), 8 SwiftPM demos, every product alone: all pass; after the release the mirror cold resolve passes for default, SVGA, PAG. GitHub uses Xcode 26.x by default, which this does not cover. |
+
+## Task log: SwiftPM scores and replacing CocoaPods, static code first (2026-12-06)
+
+> advisor 评估 spm 瘦身完成工作评分，以及移除cocoapods 使用spm替换进度打分并静态编写代码，等符合测试条件时一次性测试。一次性交付合适session进行测试任务。无须等待ci结果，无须等待其他session处理。代码编写优先，测试 CI放最后统一处理。请advisor制定测试条件满足的标准，并请sonnet执行代码编写与测试任务。继续:能做的是把这些平台的代码也静态写出来,但全是标记未验证 静态编写代码完成我手动验证
+
+English: have the advisor score the Swift Package Manager slimming work and the replacement of CocoaPods by SwiftPM, write the code
+statically, and test everything in one batch once the conditions the advisor sets are met. Code first; do not wait for CI or other
+sessions. Mark all of it unverified; the owner verifies by hand. Status: **TODO**.
