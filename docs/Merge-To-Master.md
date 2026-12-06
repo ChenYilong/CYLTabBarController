@@ -63,6 +63,7 @@
 | [Watch CI and fix errors (2026-12-05, 3 hours)](#watch-ci-and-fix-errors-2026-12-05-3-hours) | [Watch CI and fix errors (2026-12-05, 3 hours)](#watch-ci-and-fix-errors-2026-12-05-3-hours) |
 | [Task log: SwiftPM scores and replacing CocoaPods, static code first (2026-12-06)](#task-log-swiftpm-scores-and-replacing-cocoapods-static-code-first-2026-12-06) | [Task log: SwiftPM scores and replacing CocoaPods, static code first (2026-12-06)](#task-log-swiftpm-scores-and-replacing-cocoapods-static-code-first-2026-12-06) |
 | [Task log: remove every CocoaPods trace (2026-12-06)](#task-log-remove-every-cocoapods-trace-2026-12-06) | [Task log: remove every CocoaPods trace (2026-12-06)](#task-log-remove-every-cocoapods-trace-2026-12-06) |
+| [Task log: build and run the converted examples (2026-12-06)](#task-log-build-and-run-the-converted-examples-2026-12-06) | [Task log: build and run the converted examples (2026-12-06)](#task-log-build-and-run-the-converted-examples-2026-12-06) |
 
 <!-- navigation:end -->
 
@@ -884,3 +885,14 @@ Acceptance (written before the code): `git grep -I -i -l -E "cocoapods|podfile|p
 `scripts/cocoapods-trace-allowlist.txt`. Rubric (100, pass 60): release path without `pod-lint.sh` 20; root demo and `Example-Swift-04` 25;
 other Xcode projects and Flutter 15; React Native library and examples 20; scripts, instructions, skills and current docs 20. Static work
 that has not been built counts as written, not verified.
+
+## Task log: build and run the converted examples (2026-12-06)
+
+> 你需要在macOS/CYLTabBarController:  ，为以下的example 全部验证，构建、运行。：4 个 iOS 示例和 3 个 Flutter 示例已静态改成 SwiftPM（PR #832，38d6a3bf）。
+
+English: in the macOS/CYLTabBarController session, verify all of these examples by building and running them: the 4 iOS examples and the
+3 Flutter examples that were statically converted to SwiftPM (PR #832, 38d6a3bf). Status: **TODO**.
+
+Scope: `Example-Swift-02`, `Example-PAG`, `Example-Rive`, `Example-SwiftUI-Rive`, `CrossPlatform/flutter_cyltabbar/{example,example_pag,example_rive}`.
+Acceptance per example: clean build for the iOS 27.2 simulator, launch on "iPhone 18 Pro (Mac TabBar)", process alive, tab icons visible
+(screenshot), no CocoaPods file generated.
