@@ -897,7 +897,7 @@ Scope: `Example-Swift-02`, `Example-PAG`, `Example-Rive`, `Example-SwiftUI-Rive`
 Acceptance per example: clean build for the iOS 27.2 simulator, launch on "iPhone 18 Pro (Mac TabBar)", process alive, tab icons visible
 (screenshot), no CocoaPods file generated.
 
-Result (2026-12-06, `ad14beb9` plus `8f41efca`; iOS 27.2 simulator "iPhone 18 Pro (Mac TabBar)", Xcode 27.2, Flutter 3.47.9). Each build used a
+Result (2026-12-06, `ad14beb9` plus `f6e5f4d6`; iOS 27.2 simulator "iPhone 18 Pro (Mac TabBar)", Xcode 27.2, Flutter 3.47.9). Each build used a
 new derived data or `build/` folder; every app was installed, launched and still running after 18 s.
 
 | Example | Build | Runs | Note |
@@ -910,11 +910,14 @@ new derived data or `build/` folder; every app was installed, launched and still
 | Flutter `example_pag` | pass | yes | after adding the workspace; needs the `.pag` files |
 | Flutter `example_rive` | pass | yes | after adding the workspace |
 
+Engines: each app embeds the players its traits ask for (`nm` and `Frameworks/`): `RiveRuntime` in both Rive iOS examples and Flutter `example`,
+`example_rive`; `PAGView` in `Example-PAG`, `Example-Rive` and Flutter `example_pag`; `SVGAPlayer` in both Rive iOS examples and `example_rive`.
+
 Two defects of the conversion found by this run: `Runner.xcworkspace` was never in git (`pod install` generated it), so `flutter build ios`
-stopped with "Xcode workspace not found" (fixed in `8f41efca`); and the `.pag` download that the Podfiles ran is now a manual step (a build
+stopped with "Xcode workspace not found" (fixed in `f6e5f4d6`); and the `.pag` download that the Podfiles ran is now a manual step (a build
 without the files fails at "Copy Bundle Resources"; documented in the READMEs, not automated). Not covered: the root demo, `Example-Swift-04`,
 the React Native examples, tapping through every screen, a real device.
 
-![Tab bars of the seven examples after launch](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/ios-spm-examples-ad14beb9-20261206.png)
+![Tab bars of the seven examples after launch](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/ios-spm-examples-f6e5f4d6-20261206.png)
 
-iOS 27.2, iPhone 18 Pro simulator, macOS 27.3, Xcode 27.2 (27B52), Flutter 3.47.9, CYLTabBarController `ad14beb9` (`8f41efca`), 2026-12-06.
+iOS 27.2, iPhone 18 Pro simulator, macOS 27.3, Xcode 27.2 (27B52), Flutter 3.47.9, CYLTabBarController `ad14beb9` (`f6e5f4d6`), 2026-12-06.
