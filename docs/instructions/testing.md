@@ -4,7 +4,7 @@ Full text of the `testing` rules. [AGENTS.md](../../AGENTS.md#testing-ci-and-com
 read this file when a task touches the tag. Moved verbatim from AGENTS.md on 2026-11-22 (instruction files are organized
 by tag and kept under 200 lines: see [instructions.md](instructions.md)).
 
-- **Verify** before pushing: `scripts/spm-lint.sh` (it replaced `pod lib lint`, owner 2026-12-04), plus a build or static check of the
+- **Verify** before pushing: `scripts/spm-lint.sh` (owner, 2026-12-04), plus a build or static check of the
   changed code. Say plainly what could not be verified.
 
 - **Code written without a compiler (added 2026-11-23)**: when Swift or Objective-C is written where it cannot be built
@@ -72,10 +72,10 @@ it.
 | CI job (`ios.yml`) | Local command |
 |:---|:---|
 | shellcheck | `shellcheck scripts/*.sh` |
-| SwiftPM lint | `scripts/spm-lint.sh` (replaced `pod lib lint` on 2026-12-04) |
+| SwiftPM lint | `scripts/spm-lint.sh` |
 | Framework build and analyze | its two `xcodebuild` commands, then its warning count, which must be 0 |
 | Unit tests | `scripts/unit-tests.sh`, or `xcodebuild test` of the framework scheme on this session's simulator |
-| Carthage | `scripts/pod-lint.sh xcframework`, then the job's `unzip` and JSON checks |
+| Carthage | `scripts/release.sh xcframework`, then the job's `unzip` and JSON checks |
 | Demo jobs | `scripts/ci-build-example.sh <demo>` for each demo (the SwiftPM demos may fail, as on CI) |
 
 - `animation-tests` and `plus-child-theme-test` run here when they are macOS jobs; the docs navigation check runs here.

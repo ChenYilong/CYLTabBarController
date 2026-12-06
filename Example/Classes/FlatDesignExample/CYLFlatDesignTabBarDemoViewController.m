@@ -7,7 +7,7 @@
 //
 
 #import "CYLFlatDesignTabBarDemoViewController.h"
-#import <CYLTabBarController/UITableViewCell+CYLBadgeExtention.h>
+@import CYLTabBarController;
 #import "CYLFlatDesignTableViewController.h"
 #import "CYLTabBarController.h"
 //#import "CYLFlatDesignUIViewController.h"
@@ -19,7 +19,6 @@
 #endif
 // After the library import, which defines CYL_FLATDESIGN_AVAILABLE.
 #if CYL_FLATDESIGN_AVAILABLE
-#import <CYLTabBarController/CYLFlatDesignTabBar.h>
 #endif
 #import "CYLDemoLocalization.h"
 #import "CYLTabBarControllerDemo-Swift.h"

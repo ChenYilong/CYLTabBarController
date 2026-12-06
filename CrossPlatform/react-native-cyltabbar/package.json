@@ -18,6 +18,8 @@
     "android",
     "ios",
     "cpp",
+    "Package.swift",
+    "react-native-spm-prefix.h",
     "*.podspec",
     "react-native.config.js",
     "!ios/build",
@@ -138,5 +140,8 @@
       "jest"
     ],
     "version": "0.64.0"
+  },
+  "swiftpmConfig": {
+    "name": "Cyltabbar"
   }
 }

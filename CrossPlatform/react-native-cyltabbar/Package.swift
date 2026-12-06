@@ -1,0 +1,64 @@
+// swift-tools-version: 6.1
+// [EN] The React Native component for apps that use Swift Package Manager (`npx react-native spm add`). Started from
+//      `npx react-native spm scaffold` (React Native 0.88.0) and edited by hand: the tab bar comes from the published mirror.
+//      The two relative paths are where React Native's autolinking links this folder (`build/generated/autolinking/libs/Cyltabbar`).
+//      `Cyltabbar.podspec` stays: React Native's CLI registers an iOS library only when a podspec exists.
+//      UNVERIFIED (2026-12-06, never built).
+// [CN] 供使用 Swift Package Manager 的 React Native App（`npx react-native spm add`）。由 `spm scaffold`（0.88.0）生成后手工修改：
+//      TabBar 取自已发布镜像。两个相对路径对应自动链接放置本目录的位置。保留 `Cyltabbar.podspec`：React Native CLI 只有找到 podspec
+//      才会注册 iOS 库。未验证（2026-12-06，从未编译）。
+import PackageDescription
+
+let tabBar = "CYLTabBarController-Swift"
+let flags: [CSetting] = [.headerSearchPath("ios"), .headerSearchPath("."), .unsafeFlags(["-include", "react-native-spm-prefix.h"])]
+
+let package = Package(
+    name: "Cyltabbar",
+    platforms: [.iOS("15.1")],
+    products: [.library(name: "Cyltabbar", targets: ["Cyltabbar"])],
+    dependencies: [
+        .package(name: "ReactNative", path: "../../../../xcframeworks"),
+        .package(name: "React-GeneratedCode", path: "../../../ios"),
+        .package(url: "https://github.com/ChenYilong/CYLTabBarController-Swift.git", from: "1.100.6"),
+    ],
+    targets: [
+        .target(
+            name: "Cyltabbar",
+            dependencies: [
+                .product(name: "ReactHeaders", package: "ReactNative"),
+                .product(name: "ReactNativeHeaders", package: "ReactNative"),
+                .product(name: "ReactNativeDependenciesHeaders", package: "ReactNative"),
+                .product(name: "ReactAppHeaders", package: "React-GeneratedCode"),
+                .product(name: "CYLTabBarController", package: tabBar),
+                .product(name: "CYLAnimatedItem", package: tabBar),
+                .product(name: "CYLBadge", package: tabBar),
+                .product(name: "CYLUtilsKit", package: tabBar),
+            ],
+            path: ".",
+            // [EN] The target is the whole folder, so everything but the sources is excluded: otherwise SwiftPM takes the localized files of
+            //      `node_modules` and the examples as resources ("multiple resources named ...").
+            // [CN] 本 target 的目录是整个文件夹，所以排除四个源文件以外的一切：否则 SwiftPM 会把 `node_modules` 与示例中的本地化文件当作资源（“multiple resources named …”）。
+            exclude: ["node_modules", "example", "example-pag", "example-rive", "android", "src", ".yarn", "LICENSE", "README.md", "babel.config.mjs",
+                      "package.json", "tsconfig.json", "tsconfig.build.json", "turbo.json", "react-native.config.js", "Cyltabbar.podspec", "yarn.lock"],
+            sources: [
+                "ios/CyltabbarAnimationView.h",
+                "ios/CyltabbarAnimationView.mm",
+                "ios/CyltabbarView.h",
+                "ios/CyltabbarView.mm",
+                "ios/CyltabbarSwiftBridge.h",
+                "ios/CyltabbarSwiftBridge.m",
+            ],
+            publicHeadersPath: "ios",
+            cSettings: flags,
+            cxxSettings: [
+                .headerSearchPath("ios"), .headerSearchPath("."),
+                // [EN] No C++ modules: `@import` of the Swift modules is only in CyltabbarSwiftBridge.m. [CN] 不开启 C++ modules：Swift 模块的 `@import` 只在 CyltabbarSwiftBridge.m 中。
+                .unsafeFlags(["-include", "react-native-spm-prefix.h"]),
+                .define("DEBUG", .when(configuration: .debug)),
+                .define("NDEBUG", .when(configuration: .release)),
+            ],
+            linkerSettings: [.linkedFramework("UIKit"), .linkedFramework("Foundation"), .linkedFramework("CoreGraphics")]
+        ),
+    ],
+    cxxLanguageStandard: .cxx20
+)

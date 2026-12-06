@@ -3,12 +3,12 @@
 #        scripts/sync-spm-mirror.sh --release <version> [<branch>]   release: sources of the tag <version>, mirror branch <branch> (default master), then the same tag on the mirror
 #
 # [EN] --release (added 2026-12-03, owner: the release script must also release the mirror): `.github/workflows/release.yml` calls it after
-#      the CocoaPods trunk push. The sources are those of this repository's tag <version>; they are copied into the mirror branch, then an
+#      the release steps. The sources are those of this repository's tag <version>; they are copied into the mirror branch, then an
 #      annotated tag <version> is put on the mirror commit and pushed. An existing mirror tag is never moved: when it already exists the
 #      script only checks that its tree equals the tag's sources and stops with an error otherwise. The push needs write access to the
 #      mirror, which GITHUB_TOKEN does not have: set CYL_SPM_MIRROR_TOKEN (the repository secret SPM_MIRROR_TOKEN, a fine-grained token
 #      with Contents: read and write on ChenYilong/CYLTabBarController-Swift). Idempotent: a rerun after a failure continues.
-# [CN] --release（2026-12-03 新增，owner 要求：发布脚本同时发布镜像）：`.github/workflows/release.yml` 在 CocoaPods trunk 发布之后调用。源码取自本仓库
+# [CN] --release（2026-12-03 新增，owner 要求：发布脚本同时发布镜像）：`.github/workflows/release.yml` 在发布步骤中调用。源码取自本仓库
 #      的 tag <version>，复制到镜像分支后，在镜像提交上打同名带注释 tag 并推送。已存在的镜像 tag 绝不移动：已存在时只检查其树与 tag 源码一致，
 #      不一致则报错退出。推送镜像需要写权限，GITHUB_TOKEN 没有：设置 CYL_SPM_MIRROR_TOKEN（仓库 Secret SPM_MIRROR_TOKEN，对
 #      ChenYilong/CYLTabBarController-Swift 具有 Contents 读写权限的细粒度 token）。可重复执行：失败后重跑会继续。

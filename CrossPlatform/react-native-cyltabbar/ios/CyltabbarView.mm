@@ -8,34 +8,9 @@
 #endif
 
 #import <UIKit/UIKit.h>
-// [EN] Without Clang modules a generated Swift header does not import what it builds on: bottom layer first.
-// [CN] 不开启 Clang modules 时，Swift 生成头文件不会导入它依赖的模块：按从下到上的顺序导入。
-#if __has_include(<CYLUtilsKit/CYLUtilsKit-Swift.h>)
-#import <CYLUtilsKit/CYLUtilsKit-Swift.h>
-#elif __has_include("CYLUtilsKit-Swift.h")
-#import <objc/runtime.h>
-#import "CYLUtilsKit-Swift.h"
-#endif
-#if __has_include(<CYLBadge/CYLBadge-Swift.h>)
-#import <CYLBadge/CYLBadge-Swift.h>
-#elif __has_include("CYLBadge-Swift.h")
-#import "CYLBadge-Swift.h"
-#endif
-#if __has_include(<CYLAnimatedItem/CYLAnimatedItem-Swift.h>)
-#import <CYLAnimatedItem/CYLAnimatedItem-Swift.h>
-#elif __has_include("CYLAnimatedItem-Swift.h")
-#import "CYLAnimatedItem-Swift.h"
-#endif
-
-#import <CYLTabBarController/CYLTabBarController.h>
-// [EN] The classes translated to Swift (CYLTabBarHostView, step 36; the animation factory): the umbrella header does not
-//      import the generated Swift header (docs/Swift-Migration.md).
-// [CN] 已翻译为 Swift 的类（CYLTabBarHostView，第 36 步；动画工厂）：伞头文件不导入生成的 Swift 头文件（docs/Swift-Migration.md）。
-#if __has_include(<CYLTabBarController/CYLTabBarController-Swift.h>)
-#import <CYLTabBarController/CYLTabBarController-Swift.h>
-#else
-#import "CYLTabBarController-Swift.h"
-#endif
+// [EN] Swift Package Manager has no generated Swift headers to include: import the modules (UNVERIFIED, 2026-12-06).
+// [CN] Swift Package Manager 没有可包含的 Swift 生成头文件：直接导入模块（未验证，2026-12-06）。
+#import "CyltabbarSwiftBridge.h"
 
 #import <react/renderer/components/CyltabbarViewSpec/ComponentDescriptors.h>
 #import <react/renderer/components/CyltabbarViewSpec/EventEmitters.h>
@@ -47,7 +22,7 @@ using namespace facebook::react;
 static id CYLRNJSONObject(NSString *JSON);
 
 @implementation CyltabbarView {
-  CYLTabBarHostView *_hostView;
+  UIView<CYLRNHostView> *_hostView;
   NSString *_configurationJSON;
   NSString *_manifestURL;
   NSString *_badgeStylesJSON;
@@ -67,7 +42,7 @@ static id CYLRNJSONObject(NSString *JSON);
   if (self = [super initWithFrame:frame]) {
     static const auto defaultProps = std::make_shared<const CyltabbarViewProps>();
     _props = defaultProps;
-    _hostView = [[CYLTabBarHostView alloc] initWithFrame:self.bounds];
+    _hostView = CYLRNMakeHostView(self.bounds);
     __weak __typeof(self) weakSelf = self;
     _hostView.didSelectTab = ^(NSInteger index, NSString *identifier) {
       [weakSelf emitTabSelectAtIndex:index identifier:identifier];
@@ -295,7 +270,7 @@ static id CYLRNJSONObject(NSString *JSON)
   if (!_eventEmitter) {
     return;
   }
-  std::string context = std::string((_hostView.tabBarController.context ?: @"").UTF8String);
+  std::string context = std::string(_hostView.cylrn_context.UTF8String);
   std::static_pointer_cast<CyltabbarViewEventEmitter const>(_eventEmitter)
       ->onPlusButtonPress(CyltabbarViewEventEmitter::OnPlusButtonPress{.context = context});
 }

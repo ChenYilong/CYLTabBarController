@@ -65,8 +65,8 @@ dependencies {
 }
 
 // [EN] The PAG files are not in the repository (see Example-Shared/PAGResources): they are downloaded before the first build,
-//      as `pod install` does for Example-PAG. Without python3 or the network the build goes on and the tabs show their images.
-// [CN] PAG 文件不在仓库中（见 Example-Shared/PAGResources）：首次构建前下载，与 Example-PAG 的 `pod install` 相同。没有 python3 或网络时构建继续，
+//      with the script Example-PAG uses. Without python3 or the network the build goes on and the tabs show their images.
+// [CN] PAG 文件不在仓库中（见 Example-Shared/PAGResources）：首次构建前下载，与 Example-PAG 使用同一脚本。没有 python3 或网络时构建继续，
 //      Tab 显示其图片。
 val fetchPAGResources by tasks.registering(Exec::class) {
     val tabIcons = rootProject.file("../Example-Shared/PAGResources/tab-icons/tab_home.pag")

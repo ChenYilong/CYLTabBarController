@@ -1,13 +1,13 @@
 #!/bin/sh
 # Usage: STYLE=FlatDesign scripts/theme-screenshots.sh [simulator name]
 #
-# [EN] Screenshots of the skins (issue #216) on an iOS simulator, on a Mac with Xcode and CocoaPods: builds the
+# [EN] Screenshots of the skins (issue #216) on an iOS simulator, on a Mac with Xcode: builds the
 #      Objective-C demo, installs it, then launches it once per theme with -CYLDemoThemeIdentifier <theme> (read from
 #      NSUserDefaults by +[UIViewController cyl_setUpThemeSettings]) and saves a screenshot of each launch in
 #      build/theme-screenshots/. STYLE=FlatDesign starts the FlatDesign tab bar (-CYLScrollHideSelfTestFlatDesign YES);
 #      otherwise the default style (Liquid Glass on iOS 26). THEMES overrides the list (comma separated identifiers);
 #      "A>B" launches with theme A and switches to B at runtime (-CYLDemoThemeSwitchTo B), as the skin button does.
-# [CN] 在 iOS 模拟器上为换肤（issue #216）截图，需要装有 Xcode 与 CocoaPods 的 Mac：编译 Objective-C Demo 并安装，然后每个主题启动一次
+# [CN] 在 iOS 模拟器上为换肤（issue #216）截图，需要装有 Xcode 的 Mac：编译 Objective-C Demo 并安装，然后每个主题启动一次
 #      （-CYLDemoThemeIdentifier <主题>，由 +[UIViewController cyl_setUpThemeSettings] 从 NSUserDefaults 读取），每次启动保存一张截图到
 #      build/theme-screenshots/。STYLE=FlatDesign 以扁平样式 TabBar 启动（-CYLScrollHideSelfTestFlatDesign YES）；否则为默认样式
 #      （iOS 26 上为液态玻璃）。THEMES 可替换主题列表（以逗号分隔的 identifier）；“A>B”表示以主题 A 启动、运行时切换到 B
@@ -35,8 +35,8 @@ sys.exit(1)' "$DEVICE_NAME") || { echo "No iPhone simulator"; xcrun simctl list 
 echo "Simulator: $DEVICE_ID"
 xcodebuild -version
 
-# [EN] A Swift Package Manager demo per style (no CocoaPods, owner 2026-12-04): the self-test code is in the library.
-# [CN] 按样式选一个 Swift Package Manager Demo（不用 CocoaPods，owner 2026-12-04）：自测代码在库中。
+# [EN] A Swift Package Manager demo per style (owner 2026-12-04): the self-test code is in the library.
+# [CN] 按样式选一个 Swift Package Manager Demo（owner 2026-12-04）：自测代码在库中。
 DEMO=Example-Swift-SwiftManager
 if [ "${STYLE:-}" = "FlatDesign" ]; then DEMO=Example-Swift-SwiftManager-FlatDesign; fi
 rm -rf "build/DerivedData/$DEMO"   # clean build (AGENTS.md)

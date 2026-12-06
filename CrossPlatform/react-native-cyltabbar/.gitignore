@@ -40,7 +40,6 @@ project.xcworkspace
 local.properties
 android.iml
 
-# Cocoapods
 #
 example/ios/Pods
 

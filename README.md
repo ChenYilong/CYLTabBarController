@@ -323,7 +323,7 @@ Analyst.ai [App Store Link](https://itunes.apple.com/us/app/analyst-ai/id1345754
 
 | 中文 | English |
 |:---|:---|
-| 先打开 `Example-Swift-03`（Swift Package Manager）。仍需 CocoaPods 的示例列在 [CocoaPods 文档](docs/CocoaPods.md)。 | Start with `Example-Swift-03` (Swift Package Manager). Demos that still need CocoaPods are listed in the [CocoaPods document](docs/CocoaPods.md). |
+| 先打开 `Example-Swift-03`。示例使用 Swift Package Manager（React Native 示例除外）。 | Start with `Example-Swift-03`. The examples use Swift Package Manager (the React Native ones excepted). |
 
 | 工程 / Project | 演示内容 / What it shows | 集成方式 / Integration | iOS |
 |:---|:---|:---|:---|
@@ -364,7 +364,7 @@ Analyst.ai [App Store Link](https://itunes.apple.com/us/app/analyst-ai/id1345754
 
 | 中文 | English |
 |:---|:---|
-| 用 Swift Package Manager 按版本依赖。需要 PAG 或 SVGA 时见 [CocoaPods 安装](docs/CocoaPods.md)。**从本版本起不再支持 Lottie 2.x（Objective-C 版 lottie-ios），请升级到 Lottie-Swift（lottie-ios 4.x，iOS 15）**：SPM 使用 `Lottie` trait，CocoaPods 使用 `CYLTabBarController/LottieSwift`（旧名 `CYLTabBarController/Lottie` 现在等同于它，`LottieObjectiveC` 已移除）。 | Depend on a version through Swift Package Manager. For PAG or SVGA see [installing with CocoaPods](docs/CocoaPods.md). **From this version on, Lottie 2.x (the Objective-C lottie-ios) is no longer supported; upgrade to Lottie-Swift (lottie-ios 4.x, iOS 15)**: use the `Lottie` trait with SPM, or `CYLTabBarController/LottieSwift` with CocoaPods (the old name `CYLTabBarController/Lottie` now means the same, and `LottieObjectiveC` is removed). |
+| 用 Swift Package Manager 按版本依赖。PAG、SVGA 用同名 trait 开启（见 [按需引擎](docs/Swift-Package-On-Demand-Engines.md)）；按 podspec 引用见 [CocoaPods 文档](docs/CocoaPods.md)。**从本版本起不再支持 Lottie 2.x（Objective-C 版 lottie-ios），请升级到 Lottie-Swift（lottie-ios 4.x，iOS 15）**：SPM 使用 `Lottie` trait，podspec 使用 `CYLTabBarController/LottieSwift`（旧名 `CYLTabBarController/Lottie` 现在等同于它，`LottieObjectiveC` 已移除）。 | Depend on a version through Swift Package Manager. PAG and SVGA are the traits of the same names (see [on-demand engines](docs/Swift-Package-On-Demand-Engines.md)); to install by podspec tag see the [CocoaPods document](docs/CocoaPods.md). **From this version on, Lottie 2.x (the Objective-C lottie-ios) is no longer supported; upgrade to Lottie-Swift (lottie-ios 4.x, iOS 15)**: use the `Lottie` trait with SPM, or `CYLTabBarController/LottieSwift` with the podspec (the old name `CYLTabBarController/Lottie` now means the same, and `LottieObjectiveC` is removed). |
 
 | 中文 | English |
 |:---|:---|
@@ -374,7 +374,7 @@ Analyst.ai [App Store Link](https://itunes.apple.com/us/app/analyst-ai/id1345754
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/ChenYilong/CYLTabBarController-Swift.git", from: "1.100.6"),
+    .package(url: "https://github.com/ChenYilong/CYLTabBarController-Swift.git", from: "1.100.7"),
     // The thin source mirror (a few MB, not the whole repository).
     // No animation library: add `traits: []` to the package line. lottie-spm and rive-ios stay out of the download only with Swift 6.3+ / Xcode 27; older toolchains still fetch them (docs/Swift-Package-On-Demand-Engines.md, "Consumer troubleshooting").
     // Rive: `traits: [.trait(name: "Rive")]`; Lottie and Rive together: `traits: [.trait(name: "Lottie"), .trait(name: "Rive")]` (naming a trait replaces the default one).

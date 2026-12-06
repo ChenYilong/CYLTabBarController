@@ -7,6 +7,8 @@
 //
 
 #import "CYLMainRootViewController.h"
+@import CYLTabBarController;
+@import CYLUtilsKit; // [EN] Swift extensions of CYLUtils. [CN] CYLUtils 的 Swift 扩展方法。
 #import "CYLFlatDesignTableViewController.h"
 #import "CYLTabBarControllerDemo-Swift.h"
 #import "CYLDemoLocalization.h"
@@ -59,11 +61,11 @@
 #pragma mark - createLiquidGlassTabBar
 // MARK: createLiquidGlassTabBar
 
-- (CYLTabBarController *)createLiquidGlassTabBar {
+- (__kindof UITabBarController *)createLiquidGlassTabBar {
     return [self createLiquidGlassTabBarWithPlusButtonClass:[CYLPlusButtonSubclass class]];
 }
 
-- (CYLTabBarController *)createLiquidGlassTabBarWithPlusButtonClass:(Class)plusButtonClass {
+- (__kindof UITabBarController *)createLiquidGlassTabBarWithPlusButtonClass:(Class)plusButtonClass {
     MainTabBarController *tabBarController = [[self class] newLiquidGlassTabBarControllerWithPlusButtonClass:plusButtonClass];
     self.viewControllers = @[tabBarController];
     return tabBarController;
@@ -79,7 +81,7 @@
     return tabBarController;
 }
 
-- (CYLTabBarController *)createNewTabBarWithContext:(NSString *)context {
+- (__kindof UITabBarController *)createNewTabBarWithContext:(NSString *)context {
     MainTabBarController *tabBarController = [[MainTabBarController alloc] initWithContext:context];
 //    CYLFlatDesignMainTabBarController *tabBarController = [[CYLFlatDesignMainTabBarController alloc] init];
     tabBarController.allowsVerticalBar = YES;

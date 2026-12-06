@@ -16,8 +16,8 @@ Pod::Spec.new do |s|
   s.source_files = "ios/**/*.{h,m,mm,swift,cpp}"
   s.private_header_files = "ios/**/*.h"
 
-  # The iOS library itself. In this repository the example app takes it from the local sources
-  # (`pod 'CYLTabBarController', :path => ...` in example/ios/Podfile), so a change in the library shows at once.
+  # The iOS library itself. Apps that use Swift Package Manager take it from
+  # `Package.swift` next to this file; this podspec also lets React Native's CLI find the iOS library.
   s.dependency "CYLTabBarController"
   # [EN] With static libraries, the library's generated Swift header (CYLTabBarHostView and the other classes translated to
   #      Swift) is in its "Swift Compatibility Header" folder; with frameworks it is in the framework.

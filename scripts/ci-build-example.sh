@@ -2,7 +2,6 @@
 # Usage: scripts/ci-build-example.sh <demo folder>     e.g. scripts/ci-build-example.sh Example-Swift-03
 #
 # [EN] CI helper (docs/Mac-CI-CD.md): builds one demo for the iOS Simulator, without code signing.
-#      - Refuses a folder with a Podfile (CI uses Swift Package Manager only).
 #      - Uses the folder's .xcworkspace when there is one, else its .xcodeproj.
 #      - Picks the app scheme from `xcodebuild -list -json`: the first scheme named after an application target of the
 #        demo's own .xcodeproj (not Pods, not a Swift package), so the app's own sources are compiled, not only the
@@ -10,7 +9,6 @@
 #        scheme, so their names are only known on the Mac.
 #      Prints a summary line for the job summary and exits with xcodebuild's status.
 # [CN] CI 辅助脚本（docs/Mac-CI-CD.md）：为 iOS 模拟器编译一个 Demo，不签名。
-#      - 目录中有 Podfile 时报错（CI 只使用 Swift Package Manager）。
 #      - 有 .xcworkspace 时使用它，否则使用 .xcodeproj。
 #      - 从 `xcodebuild -list -json` 中选出 App 的 scheme：第一个与 Demo 自身 .xcodeproj（不含 Pods 与 Swift Package）中某个 App target 同名的
 #        scheme，这样编译的是 App 自己的源码，而不只是库。没有时取第一个不是 Pods、测试或 framework 的 scheme。大部分 Demo 没有共享
@@ -22,13 +20,13 @@ DEMO_DIR="${1:?usage: $0 <demo folder>}"
 cd "$(dirname "$0")/.."
 ROOT="$PWD"
 mkdir -p "$ROOT/build"
+# [EN] UNVERIFIED (written 2026-12-06, never run): the PAG demos' .pag files are not in the repository (.gitignore); the CocoaPods
+#      pre_install step that fetched them is gone, so fetch them here, pinned and checked by SHA-256.
+# [CN] 未验证（2026-12-06 编写，未运行）：PAG 示例的 .pag 文件不在仓库中（.gitignore）；原来下载它们的 CocoaPods pre_install 步骤已删除，因此在此下载（固定版本并校验 SHA-256）。
+case "$DEMO_DIR" in
+    *PAG*|*pag*) /usr/bin/python3 "$ROOT/scripts/fetch-animation-resources.py" PAGResources ;;
+esac
 cd "$DEMO_DIR"
-
-# [EN] No CocoaPods in CI (owner, 2026-12-04): a demo with a Podfile is refused. [CN] CI 不使用 CocoaPods：带 Podfile 的 Demo 直接报错。
-if [[ -f Podfile ]]; then
-    echo "error: $DEMO_DIR still uses CocoaPods (Podfile); CI builds Swift Package Manager demos only" >&2
-    exit 1
-fi
 
 # [EN] Globs that match nothing expand to nothing. [CN] 没有匹配的通配符展开为空。
 shopt -s nullglob
@@ -91,10 +89,9 @@ if [[ -z "$SCHEME" ]]; then
     exit 1
 fi
 
-# [EN] CocoaPods adds "${TOOLCHAIN_DIR}/usr/lib/swift/${PLATFORM_NAME}" to an app that links a static framework with Swift
-#      code. On the xcode-27 runner TOOLCHAIN_DIR resolves to an unmounted Metal toolchain, so an Objective-C app could not
+# [EN] An app that links a static framework with Swift code searches "${TOOLCHAIN_DIR}/usr/lib/swift/${PLATFORM_NAME}" too. On the xcode-27 runner TOOLCHAIN_DIR resolves to an unmounted Metal toolchain, so an Objective-C app could not
 #      find the Swift back-deployment library (swiftCompatibility56). Point it at Xcode's default toolchain.
-# [CN] App 链接含 Swift 代码的静态 framework 时，CocoaPods 会添加 "${TOOLCHAIN_DIR}/usr/lib/swift/${PLATFORM_NAME}"。在 xcode-27 runner 上
+# [CN] App 链接含 Swift 代码的静态 framework 时，会搜索 "${TOOLCHAIN_DIR}/usr/lib/swift/${PLATFORM_NAME}"。在 xcode-27 runner 上
 #      TOOLCHAIN_DIR 指向一个未挂载的 Metal 工具链，Objective-C App 因此找不到 Swift 向后兼容库（swiftCompatibility56）。这里改为指向 Xcode 默认工具链。
 DEFAULT_TOOLCHAIN_DIR="$(xcode-select -p)/Toolchains/XcodeDefault.xctoolchain"
 
