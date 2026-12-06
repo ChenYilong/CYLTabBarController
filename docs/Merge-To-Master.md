@@ -870,4 +870,4 @@ sessions. Mark all of it unverified; the owner verifies by hand. Status: **TODO*
 
 Progress 2026-12-06: scores A 83, B parity 82, B removal 40 verified (83 projected); four iOS examples and three Flutter examples rewritten
 statically, **UNVERIFIED**; the owner verifies with the commands in [Swift-Package-Slimming.md](Swift-Package-Slimming.md). **TODO**: root
-demo and `Example-Swift-04` (owner's choice), build and run everything.
+demo and `Example-Swift-04` kept on CocoaPods (decided), build and run everything.

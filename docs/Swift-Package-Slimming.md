@@ -914,11 +914,13 @@ Not in this handover: Sonar (needs the issue list from the owner), Xcode 26.x co
 
 本节：两个评分、静态改写的工程（全部未验证）、可测试条件与交接命令。 / This section: the scores, the projects rewritten statically (all unverified), the test-ready criteria and the handover commands.
 
-**Owner, confirm or revert first:** the 2026-12-04 rule kept `Example-Swift-02`, `Example-PAG`, `Example-Rive` and `Example-SwiftUI-Rive`
+**Decided, the owner can overrule:** the 2026-12-04 rule kept `Example-Swift-02`, `Example-PAG`, `Example-Rive` and `Example-SwiftUI-Rive`
 on CocoaPods until your decision. Today's task was taken as that decision (`docs/instructions/examples.md` is updated).
 
 **Row 5a:** `Example-Rive` no longer has a Podfile. Re-run it with the React Native examples, which stay on CocoaPods:
 `react-native-cyltabbar/example-pag` (PAG) and `example-rive` (Rive, SVGA). Its 4 points stay on the output recorded earlier.
+**TODO:** no Podfile here uses the `LottieSwift` subspec any more (`Example-Swift-02` was the last), so that subspec has no CocoaPods
+check. The root Podfile and the React Native examples are not changed for it.
 
 ### A. SwiftPM slimming ledger: 83 / 100 (was 66)
 
@@ -960,8 +962,8 @@ deleting them is the owner's decision).
 
 **Not converted: the root Objective-C demo and `Example-Swift-04`.** Both need `CollectionViewClassifyMenu` (and the root demo
 `CYLTableViewPlaceHolder`); their Swift packages depend on the `-Swift` mirror, and SwiftPM refuses the mirror together with the local
-package ("multiple similar targets", recorded 2026-12-04). Choice for the owner: build these two against the published mirror by tag
-(they then stop testing local sources), or keep them on CocoaPods.
+package ("multiple similar targets", recorded 2026-12-04).
+**Kept on CocoaPods (decision 2026-12-06, advisor; the owner can overrule)**: AGENTS.md `dependencies` says this repository is used by a relative path.
 
 ### What changed and how to check it (all UNVERIFIED)
 
