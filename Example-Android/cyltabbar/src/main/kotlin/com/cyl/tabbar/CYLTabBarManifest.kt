@@ -180,8 +180,11 @@ class CYLTabBarManifest private constructor(
     /**
      * [EN] An ISO 8601 time ("2026-12-01T00:00:00Z", "+08:00"); java.time needs API 26. [CN] ISO 8601 时间；java.time 需要 API 26。
      */
+    // [EN] UNVERIFIED (written 2026-12-06, never built): Firebase and ISO output may carry fractional seconds ("00:00:00.000Z"). [CN] 未验证（2026-12-06 编写，从未编译）：Firebase 与 ISO 输出可能带小数秒。
+    private fun withoutFraction(text: String): String = text.replace(Regex("""\.\d+(?=Z$|[+-]\d{2}:?\d{2}$|$)"""), "")
+
     private fun isoMillis(text: String): Long? {
-        val normalized = text.replace(Regex("Z$"), "+0000").replace(Regex("([+-]\\d{2}):(\\d{2})$"), "$1$2")
+        val normalized = withoutFraction(text).replace(Regex("Z$"), "+0000").replace(Regex("([+-]\\d{2}):(\\d{2})$"), "$1$2")
         return runCatching { java.text.SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ssZ", Locale.US).parse(normalized)?.time }.getOrNull()
     }
 
@@ -467,7 +470,8 @@ internal object CYLManifestConditions {
      * [EN] The moment `text` names: an ISO 8601 time with "Z" or an offset, else a local time in `zone` (default: the device's). Null when it does not parse.
      * [CN] `text` 表示的时刻：带 "Z" 或偏移量的 ISO 8601 时间，否则是 `zone`（默认设备时区）中的本地时间。无法解析时为 null。
      */
-    private fun moment(text: String, zone: String?): Long? {
+    private fun moment(rawText: String, zone: String?): Long? {
+        val text = withoutFraction(rawText)
         if (Regex("""(Z|[+-]\d{2}:?\d{2})$""").containsMatchIn(text)) {
             val normalized = text.replace(Regex("Z$"), "+0000").replace(Regex("""([+-]\d{2}):(\d{2})$"""), "$1$2")
             val exact = java.text.SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ssZ", Locale.US).apply { isLenient = false }
@@ -518,6 +522,10 @@ internal object CYLManifestConditions {
  *      [embeddedManifestRoute]、"none"），与 iOS 相同。回调在主线程执行。
  */
 class CYLTabBarManifestLoader(context: Context) {
+    private companion object {
+        val saveLock = Any()
+    }
+
     interface Delegate {
         fun shouldApplyManifest(manifest: CYLTabBarManifest, source: CYLTabBarManifest.CYLTabBarManifestSource): Boolean = true
         fun didApplyManifest(manifest: CYLTabBarManifest, source: CYLTabBarManifest.CYLTabBarManifestSource) {
@@ -541,13 +549,17 @@ class CYLTabBarManifestLoader(context: Context) {
     /**
      * [EN] The newest verified manifest in the cache. [CN] 缓存中最新的已验证清单。
      */
-    fun cachedManifest(): CYLTabBarManifest? {
+    fun cachedManifest(): CYLTabBarManifest? = synchronized(saveLock) { cachedManifestLocked() }
+
+    private fun cachedManifestLocked(): CYLTabBarManifest? {
         val versions = cacheDirectory.listFiles().orEmpty().filter { it.isDirectory && !it.name.endsWith(".download") }
             .sortedWith { a, b -> CYLTabBarManifest.compareVersions(b.name, a.name) }
         for (folder in versions) {
             val file = File(folder, "manifest.json").takeIf { it.isFile } ?: continue
             val manifest = runCatching {
-                CYLTabBarManifest.manifestWithDictionary(context, CYLTabBarConfigurationParser.dictionaryWithData(file.readBytes(), CYLTabBarConfigurationFormat.JSON), folder.path)
+                val saved = CYLTabBarConfigurationParser.dictionaryWithData(file.readBytes(), CYLTabBarConfigurationFormat.JSON)
+                // [EN] UNVERIFIED (written 2026-12-06, never built): a saved manifest is what was shown; its conditions were decided in `save`. [CN] 未验证（2026-12-06 编写，从未编译）：已保存的清单就是当时显示的，其条件在 `save` 中已决定。
+                CYLTabBarManifest.manifestWithDictionary(context, saved, folder.path, evaluatesConditions = saved["conditionsResolved"] != true)
             }.getOrNull() ?: continue
             if (manifest.isEligible(nowMillis ?: System.currentTimeMillis()) && manifest.assetError() == null) return manifest
         }
@@ -562,7 +574,7 @@ class CYLTabBarManifestLoader(context: Context) {
             var failed: Map<String, Any?>? = null
             var error: CYLConfigurationException? = null
             val saved = try {
-                val data = URI(url).toURL().openStream().use { it.readBytes() }
+                val data = download(url)
                 val dictionary = CYLTabBarConfigurationParser.dictionaryWithData(data, CYLTabBarConfigurationFormat.JSON)
                 failed = dictionary
                 val manifest = CYLTabBarManifest.manifestWithDictionary(context, dictionary, null)
@@ -610,7 +622,20 @@ class CYLTabBarManifestLoader(context: Context) {
      *      URL, or null for a manifest in hand, which then needs `assets.baseURL`. [CN] 下载清单旁边的每个资源，全部一致才保留目录（Expo）。`url` 是清单自己的
      *      URL；已经拿到手的清单为 null，此时需要 `assets.baseURL`。
      */
-    private fun save(manifest: CYLTabBarManifest, url: String?): CYLTabBarManifest {
+    // [EN] UNVERIFIED (written 2026-12-06, never built): http, https and file only (no jar: or ftp:), with timeouts, so a stalled server cannot hold the completion back for ever. [CN] 未验证（2026-12-06 编写，从未编译）：只允许 http、https 与 file（不允许 jar: 或 ftp:），并设置超时，停滞的服务器不会让完成回调永远等待。
+    private fun download(url: String): ByteArray {
+        val location = URI(url)
+        if (location.scheme?.lowercase() !in listOf("http", "https", "file")) {
+            throw CYLConfigurationException(CYLTabBarConfigurationError.UnsupportedManifest, "The URL scheme of \"$url\" is not http, https or file.")
+        }
+        val connection = location.toURL().openConnection().apply { connectTimeout = 15_000; readTimeout = 30_000 }
+        return connection.getInputStream().use { it.readBytes() }
+    }
+
+    // [EN] One save or cache read at a time: two loads of the same version shared one staging folder. [CN] 同一时间只做一次保存或缓存读取：同一版本的两次加载共用一个暂存目录。
+    private fun save(manifest: CYLTabBarManifest, url: String?): CYLTabBarManifest = synchronized(saveLock) { saveLocked(manifest, url) }
+
+    private fun saveLocked(manifest: CYLTabBarManifest, url: String?): CYLTabBarManifest {
         val version = manifest.version ?: "0"
         if ('/' in version || ".." in version) throw CYLConfigurationException(CYLTabBarConfigurationError.UnsupportedManifest, "The manifest version is not a valid folder name.")
         val folder = File(cacheDirectory, version)
@@ -625,12 +650,12 @@ class CYLTabBarManifestLoader(context: Context) {
                     throw CYLConfigurationException(CYLTabBarConfigurationError.AssetInvalid, "A manifest without a URL needs \"assets.baseURL\" (or a \"url\" per asset) to download its images.")
                 }
                 val source = explicitURL ?: URI(baseURL).resolve(CYLTabBarManifest.string(entry, "path").orEmpty()).toString()
-                val data = runCatching { URI(source).toURL().openStream().use { it.readBytes() } }.getOrNull()
+                val data = runCatching { download(source) }.getOrNull()
                     ?: throw CYLConfigurationException(CYLTabBarConfigurationError.AssetInvalid, "Asset ${CYLTabBarManifest.string(entry, "path")} could not be downloaded.")
                 File(path).apply { parentFile?.mkdirs(); writeBytes(data) }
             }
             staged.assetError()?.let { throw it }
-            File(staging, "manifest.json").writeText(org.json.JSONObject(staged.dictionary).toString())
+            File(staging, "manifest.json").writeText(org.json.JSONObject(staged.dictionary + ("conditionsResolved" to true)).toString())
             folder.deleteRecursively()
             if (!staging.renameTo(folder)) throw CYLConfigurationException(CYLTabBarConfigurationError.AssetInvalid, "The download could not be kept.")
         } catch (exception: CYLConfigurationException) {

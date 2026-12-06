@@ -90,6 +90,16 @@ class CYLRemoteConfigInterfacesTest {
         assertEquals(1, source.fetches)
     }
 
+    // [EN] UNVERIFIED (written 2026-12-06, never built). [CN] 未验证（2026-12-06 编写，从未编译）。
+    @Test
+    fun aStringTypedTabListStaysParsed() {
+        val payload = CYLRemoteConfigPayload("firebase",
+            mapOf("CYLTabBarControllerTabBarItemsAttributes" to """[{"CYLTabBarItemIdentifier":"home","CYLTabBarItemTitle":"Home"}]"""),
+            mapOf("CYLTabBarControllerTabBarItemsAttributes" to CYLRemoteConfigValueType.STRING))
+        val configuration = CYLFirebaseRemoteConfigMapper.configuration(payload)
+        assertTrue(configuration["CYLTabBarControllerTabBarItemsAttributes"] is List<*>)
+    }
+
     @Test
     fun aManifestThatIsNotADictionaryKeepsTheDefaults() {
         val source = FakeSource("firebase", CYLRemoteConfigPayload("firebase", mapOf(

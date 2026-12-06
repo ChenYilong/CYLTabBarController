@@ -45,6 +45,14 @@ class CYLHolidayThemeConditionTest {
 
     private val christmas = "christmas" to "dateTime >= dateTime('2026-12-20T00:00:00', 'Pacific/Auckland') && dateTime < dateTime('2027-01-02T00:00:00', 'Pacific/Auckland')"
 
+    // [EN] UNVERIFIED (written 2026-12-06, never built): a time with fractional seconds (Firebase's "…:00.000Z") is read like one without. [CN] 未验证（2026-12-06 编写，从未编译）：带小数秒的时间（Firebase 的 "…:00.000Z"）与不带小数秒的读法相同。
+    @Test
+    fun aTimeWithFractionalSecondsIsRead() {
+        CYLManifestConditions.clock = { millis("2026-12-25T00:00:00Z") }
+        val inside = "christmas" to "dateTime >= dateTime('2026-12-20T00:00:00.000Z') && dateTime < dateTime('2027-01-02T00:00:00.000Z')"
+        assertEquals("christmas", defaultTheme(manifest(inside)))
+    }
+
     @Test
     fun theThemeKeyChangesOnlyInsideTheWindow() {
         val start = millis("2026-12-19T11:00:00Z")   // 2026-12-20 00:00 in Auckland (UTC+13, summer time)

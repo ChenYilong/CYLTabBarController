@@ -141,7 +141,9 @@ object CYLFirebaseRemoteConfigMapper : CYLRemoteConfigMapper {
             })
         for ((key, type) in payload.valueTypes) {
             val text = payload.values[key] as? String ?: continue
-            if (type == CYLRemoteConfigValueType.STRING && key.startsWith(CYLRemoteConfigReader.PARAMETER_PREFIX) && key in configuration && text.isNotBlank()) {
+            // [EN] UNVERIFIED (written 2026-12-06, never built): text that is a JSON object or array stays parsed (a STRING-typed tab list must not become a String). [CN] 未验证（2026-12-06 编写，从未编译）：JSON 对象或数组形式的文本保持已解析（标为 STRING 的 Tab 列表不能变成字符串）。
+            if (type == CYLRemoteConfigValueType.STRING && key.startsWith(CYLRemoteConfigReader.PARAMETER_PREFIX) && key in configuration && text.isNotBlank() &&
+                text.trim().firstOrNull() !in listOf('{', '[')) {
                 configuration[key] = text
             }
         }
