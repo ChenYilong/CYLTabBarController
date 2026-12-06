@@ -9,6 +9,7 @@
 #import "CYLFlatDesignTableViewController.h"
 #import <objc/runtime.h>
 @import CYLTabBarController;
+@import CYLUtilsKit; // [EN] Swift extensions of CYLUtils. [CN] CYLUtils 的 Swift 扩展方法。
 #import "CYLFlatDesignTabBarDemoViewController.h"
 #import "CYLPopPushDemoViewController.h"
 #import "CYLFlatDesignSystemTabBarController.h"

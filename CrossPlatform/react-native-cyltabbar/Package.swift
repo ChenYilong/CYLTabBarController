@@ -35,6 +35,11 @@ let package = Package(
                 .product(name: "CYLUtilsKit", package: tabBar),
             ],
             path: ".",
+            // [EN] The target is the whole folder, so everything but the four sources is excluded: otherwise SwiftPM takes the localized files of
+            //      `node_modules` and the examples as resources ("multiple resources named ...").
+            // [CN] 本 target 的目录是整个文件夹，所以排除四个源文件以外的一切：否则 SwiftPM 会把 `node_modules` 与示例中的本地化文件当作资源（“multiple resources named …”）。
+            exclude: ["node_modules", "example", "example-pag", "example-rive", "android", "src", ".yarn", "LICENSE", "README.md", "babel.config.mjs",
+                      "package.json", "tsconfig.json", "tsconfig.build.json", "turbo.json", "react-native.config.js", "Cyltabbar.podspec", "yarn.lock"],
             sources: [
                 "ios/CyltabbarAnimationView.h",
                 "ios/CyltabbarAnimationView.mm",
