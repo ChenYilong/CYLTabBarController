@@ -8,6 +8,12 @@
 
 import UIKit
 
+#if canImport(CYLUtilsKit)
+import CYLUtilsKit
+#endif
+#if canImport(CYLBadge)
+import CYLBadge
+#endif
 /**
  * FIX: issue #535
  * [EN] `UIControl (CYLBadgeExtention)`: a tab button's badge goes on its icon (image or Lottie view) and is mirrored to the
@@ -546,6 +552,26 @@ extension UIControl {
     public override var cyl_badgeMaximumBadgeNumber: Int {
         get { cyl_actualBadgeView?.cyl_badgeMaximumBadgeNumber ?? 0 }
         set { cylPerformOnBadgeLayers { (($0 as UIView).cyl_getActualBadgeSuperView() as? UIView)?.cyl_badgeMaximumBadgeNumber = newValue } }
+    }
+
+    public override var cylBadgeMinimumSize: CGSize {
+        get { cyl_actualBadgeView?.cylBadgeMinimumSize ?? .zero }
+        set { cylPerformOnBadgeLayers { (($0 as UIView).cyl_getActualBadgeSuperView() as? UIView)?.cylBadgeMinimumSize = newValue } }
+    }
+
+    public override var cylBadgeContentInsets: UIEdgeInsets {
+        get { cyl_actualBadgeView?.cylBadgeContentInsets ?? .zero }
+        set { cylPerformOnBadgeLayers { (($0 as UIView).cyl_getActualBadgeSuperView() as? UIView)?.cylBadgeContentInsets = newValue } }
+    }
+
+    public override var cylBadgeTextAttributes: [NSAttributedString.Key: Any]? {
+        get { cyl_actualBadgeView?.cylBadgeTextAttributes }
+        set { cylPerformOnBadgeLayers { (($0 as UIView).cyl_getActualBadgeSuperView() as? UIView)?.cylBadgeTextAttributes = newValue } }
+    }
+
+    public override var cylBadgeAccessibilityDescription: String? {
+        get { cyl_actualBadgeView?.cylBadgeAccessibilityDescription }
+        set { cylPerformOnBadgeLayers { (($0 as UIView).cyl_getActualBadgeSuperView() as? UIView)?.cylBadgeAccessibilityDescription = newValue } }
     }
 
     public override var cyl_badgeMargin: CGFloat {

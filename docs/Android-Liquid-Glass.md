@@ -56,11 +56,11 @@ controller.tabBar.cyl_liquidGlassSurfaceColor = Color.WHITE  // [EN] optional [C
 |:---|:---|
 | 同一个胶囊在蓝色页面上的效果（Android 15 模拟器，Example-GIF）： | The same dock over a blue page (Android 15 emulator, Example-GIF): |
 | **0.00**：透明玻璃，只有模糊与折射后的页面，蓝色页面上的文字难以辨认。 | **0.00**: clear glass, only the blurred, refracted page; labels are hard to read on the blue page. |
-| ![0.00](assets/android-liquid-glass-surface-000.png) | ![0.00](assets/android-liquid-glass-surface-000.png) |
+| ![0.00](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/android-liquid-glass-surface-000.png) | ![0.00](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/android-liquid-glass-surface-000.png) |
 | **0.40（默认）**：磨砂玻璃，页面的颜色透过来，文字清晰：在模糊与白板之间取得平衡。 | **0.40 (default)**: frosted glass, the page's color shows through and the labels stay readable: a balance between the blur and a board. |
-| ![0.40](assets/android-liquid-glass-surface-040.png) | ![0.40](assets/android-liquid-glass-surface-040.png) |
+| ![0.40](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/android-liquid-glass-surface-040.png) | ![0.40](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/android-liquid-glass-surface-040.png) |
 | **1.00**：白板，看不到下方的页面。 | **1.00**: a solid board; the page under it no longer shows. |
-| ![1.00](assets/android-liquid-glass-surface-100.png) | ![1.00](assets/android-liquid-glass-surface-100.png) |
+| ![1.00](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/android-liquid-glass-surface-100.png) | ![1.00](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/android-liquid-glass-surface-100.png) |
 
 ## [CN]演示
 ## [EN]Demo
@@ -68,4 +68,4 @@ controller.tabBar.cyl_liquidGlassSurfaceColor = Color.WHITE  // [EN] optional [C
 | 中文 | English |
 |:---|:---|
 | Example-GIF、Example-PAG、Example-Rive 与 `app` 的设置列表 "Tab bar appearance" 中有 "Liquid Glass surface tint (cyl_liquidGlassSurfaceOpacity)" 一行：点击后在屏幕顶部打开不调暗窗口的滑块面板（TabBar 不是液态玻璃时先切换为液态玻璃），拖动滑块即可实时看到底部胶囊的变化，"Reset to 0.40" 恢复默认值。 | The settings list of Example-GIF, Example-PAG, Example-Rive and `app` has a "Liquid Glass surface tint (cyl_liquidGlassSurfaceOpacity)" row under "Tab bar appearance": it opens a slider panel at the top of the screen without dimming the window (switching the bar to Liquid Glass first), so dragging the slider changes the dock at the bottom live; "Reset to 0.40" restores the default. |
-| ![slider](assets/android-liquid-glass-surface-slider.png) | ![slider](assets/android-liquid-glass-surface-slider.png) |
+| ![slider](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/android-liquid-glass-surface-slider.png) | ![slider](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/android-liquid-glass-surface-slider.png) |

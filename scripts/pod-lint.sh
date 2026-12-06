@@ -42,6 +42,10 @@ PODSPEC=CYLTabBarController.podspec
 # [EN] The animated item component, a pod of its own that CYLTabBarController depends on: linted and pushed first, same version.
 # [CN] 动效组件，CYLTabBarController 依赖的独立 pod：先检查、先发布，版本相同。
 COMPONENT_PODSPEC=CYLAnimatedItem.podspec
+# [EN] Every published pod, bottom layer first. They share one version (each depends on the ones below it with
+#      s.version.to_s), so `bump` and `check-tag` cover all of them.
+# [CN] 所有发布的 pod，最底层在前。它们使用同一版本（每层以 s.version.to_s 依赖下层），因此 `bump` 与 `check-tag` 覆盖全部。
+ALL_PODSPECS="CYLUtils.podspec CYLBadge.podspec $COMPONENT_PODSPEC $PODSPEC"
 CARTFILE=Example-Swift-Carthage/Cartfile
 CARTHAGE_SPEC=CYLTabBarController.json
 CARTHAGE_SPEC_URL='https://raw.githubusercontent.com/ChenYilong/CYLTabBarController/master/CYLTabBarController.json'
@@ -51,9 +55,9 @@ RELEASE_DOWNLOAD_URL='https://github.com/ChenYilong/CYLTabBarController/releases
 
 SPM_URL='https://github.com/ChenYilong/CYLTabBarController.git'
 
-# The version in the podspec, e.g. 1.99.73. podspec 中的版本号，例如 1.99.73。
+# The version in a podspec (default: this library's), e.g. 1.99.73. 某个 podspec（默认是本库）中的版本号，例如 1.99.73。
 pod_version() {
-  sed -n 's/^[[:space:]]*s\.version[[:space:]]*=[[:space:]]*["'\'']\([^"'\'']*\)["'\''].*/\1/p' "$PODSPEC" | head -n 1
+  sed -n 's/^[[:space:]]*s\.version[[:space:]]*=[[:space:]]*["'\'']\([^"'\'']*\)["'\''].*/\1/p' "${1:-$PODSPEC}" | head -n 1
 }
 
 release_version() {
@@ -107,11 +111,11 @@ build_xcframework() {
   (cd "$work" && carthage build --no-skip-current --use-xcframeworks --platform iOS)
   mkdir -p "$root/build"
   rm -f "$root/build/$CARTHAGE_ASSET"
-  # [EN] Both frameworks in one zip: CYLTabBarController links CYLAnimatedItem (docs/Animated-Item.md), and Carthage's binary
+  # [EN] All four frameworks in one zip: CYLTabBarController links CYLAnimatedItem, CYLBadge and CYLUtilsKit (docs/Animated-Item-Badge.md), and Carthage's binary
   #      spec extracts every framework of the archive.
-  # [CN] 两个 framework 放在同一个 zip 中：CYLTabBarController 链接 CYLAnimatedItem（docs/Animated-Item.md），Carthage 的二进制规格会解压
+  # [CN] 四个 framework 放在同一个 zip 中：CYLTabBarController 链接 CYLAnimatedItem、CYLBadge、CYLUtilsKit（docs/Animated-Item.md），Carthage 的二进制规格会解压
   #      压缩包中的每个 framework。
-  (cd "$work/Carthage/Build" && zip -qry "$root/build/$CARTHAGE_ASSET" CYLTabBarController.xcframework CYLAnimatedItem.xcframework)
+  (cd "$work/Carthage/Build" && zip -qry "$root/build/$CARTHAGE_ASSET" CYLTabBarController.xcframework CYLAnimatedItem.xcframework CYLBadge.xcframework CYLUtilsKit.xcframework)
   rm -rf "$work"
   echo "Carthage: build/$CARTHAGE_ASSET (upload it to the GitHub release of the tag)"
 }
@@ -152,10 +156,16 @@ check_tag() {
     echo "error: the tag '$tag' does not match s.version $version in $PODSPEC. Bump it first (scripts/pod-lint.sh bump $tag), merge, then tag that commit." >&2
     exit 1
   fi
-  echo "Tag $tag matches s.version in $PODSPEC"
+  for spec in $ALL_PODSPECS; do
+    if [ "$(pod_version "$spec")" != "$tag" ]; then
+      echo "error: the tag '$tag' does not match s.version $(pod_version "$spec") in $spec. All the pods share one version (scripts/pod-lint.sh bump $tag)." >&2
+      exit 1
+    fi
+  done
+  echo "Tag $tag matches s.version in $ALL_PODSPECS"
 }
 
-# Set s.version (only the first s.version line). 设置 s.version（只改第一行 s.version）。
+# Set s.version in every podspec (only the first s.version line of each). 设置每个 podspec 的 s.version（各只改第一行）。
 bump_version() {
   new_version="$1"
   case "$new_version" in
@@ -167,19 +177,47 @@ bump_version() {
     exit 1
   fi
   release_version
-  sed "1,/^[[:space:]]*s\.version[[:space:]]*=/s|^\([[:space:]]*s\.version[[:space:]]*=[[:space:]]*[\"']\)[^\"']*\([\"']\)|\1$new_version\2|" "$PODSPEC" > "$PODSPEC.tmp"
-  mv "$PODSPEC.tmp" "$PODSPEC"
-  sed "1,/^[[:space:]]*s\.version[[:space:]]*=/s|^\([[:space:]]*s\.version[[:space:]]*=[[:space:]]*[\"']\)[^\"']*\([\"']\)|\1$new_version\2|" "$COMPONENT_PODSPEC" > "$COMPONENT_PODSPEC.tmp"
-  mv "$COMPONENT_PODSPEC.tmp" "$COMPONENT_PODSPEC"
-  if [ "$(pod_version)" != "$new_version" ]; then
-    echo "error: could not set s.version in $PODSPEC" >&2
-    exit 1
-  fi
-  echo "Podspec: s.version $version → $new_version (commit this change, then tag the merged commit $new_version)"
+  old_version=$version
+  for spec in $ALL_PODSPECS; do
+    sed "1,/^[[:space:]]*s\.version[[:space:]]*=/s|^\([[:space:]]*s\.version[[:space:]]*=[[:space:]]*[\"']\)[^\"']*\([\"']\)|\1$new_version\2|" "$spec" > "$spec.tmp"
+    mv "$spec.tmp" "$spec"
+    if [ "$(pod_version "$spec")" != "$new_version" ]; then
+      echo "error: could not set s.version in $spec" >&2
+      exit 1
+    fi
+  done
+  version=$old_version
+  echo "Podspecs ($ALL_PODSPECS): s.version $version → $new_version (commit this change, then tag the merged commit $new_version)"
+}
+
+# [EN] Pending: remove after CYLDeallocBlockExecutor 1.4.0 is published (docs/Lifecycle-Library.md). The core subspec needs
+#      CYLDeallocBlockExecutor ~> 1.4, which is not on trunk yet, so `lib` lints against a local podspec that fetches
+#      the branch the Podfiles pin (--external-podspecs downloads its source). Set CYL_DEALLOC_EXECUTOR_BRANCH= (empty) to lint against trunk.
+# [CN] 待办：CYLDeallocBlockExecutor 1.4.0 发布后删除（docs/Lifecycle-Library.md）。核心子库依赖 CYLDeallocBlockExecutor ~> 1.4，
+#      trunk 上还没有，因此 `lib` 使用一个从 Podfile 所固定分支获取源码的本地 podspec。设置 CYL_DEALLOC_EXECUTOR_BRANCH=（空）
+#      则使用 trunk。
+CYL_DEALLOC_EXECUTOR_BRANCH="${CYL_DEALLOC_EXECUTOR_BRANCH-1.4.0}"  # a tag, commit or branch, as the Podfiles pin
+lint_external_podspecs() {
+  [ -n "$CYL_DEALLOC_EXECUTOR_BRANCH" ] || return 0
+  dir="$PWD/build/pod-lint-podspecs"
+  mkdir -p "$dir"
+    case "$CYL_DEALLOC_EXECUTOR_BRANCH" in
+      *[!0-9a-f]* | ?????????????????????????????????????????*) pin_key=":tag" ;;
+      ????????????????????????????????????????) pin_key=":commit" ;;
+      *) pin_key=":tag" ;;
+    esac
+  curl -fsSL --proto '=https' --tlsv1.2 "https://raw.githubusercontent.com/ChenYilong/CYLDeallocBlockExecutor/$CYL_DEALLOC_EXECUTOR_BRANCH/CYLDeallocBlockExecutor.podspec" |
+    sed "s|:tag => s.version.to_s|$pin_key => \"$CYL_DEALLOC_EXECUTOR_BRANCH\"|" > "$dir/CYLDeallocBlockExecutor.podspec"
+  grep -q -E ":(commit|tag) => \"$CYL_DEALLOC_EXECUTOR_BRANCH\"" "$dir/CYLDeallocBlockExecutor.podspec" || { echo "error: could not pin CYLDeallocBlockExecutor to $CYL_DEALLOC_EXECUTOR_BRANCH" >&2; exit 1; }
+  echo "--external-podspecs=$dir/CYLDeallocBlockExecutor.podspec"
 }
 
 case "$1" in
-  push)      shift; pod trunk push "$COMPONENT_PODSPEC" --allow-warnings "$@"; pod trunk push "$PODSPEC" --allow-warnings "$@"; update_carthage; update_spm; update_navigation ;;
+  push)      shift
+            # [EN] Bottom-up; --synchronous: each pod depends on the one pushed just before it, which the CDN does not list yet.
+            # [CN] 自下而上发布；--synchronous：每个 pod 依赖刚刚发布的下层 pod，CDN 上此时还查不到它。
+            for spec in $ALL_PODSPECS; do pod trunk push "$spec" --allow-warnings --synchronous "$@"; done
+            update_carthage; update_spm; update_navigation ;;
   version)   release_version; echo "$version" ;;
   check-tag) check_tag "${2:?usage: $0 check-tag <tag>}" ;;
   bump)      bump_version "${2:-}"; update_carthage; update_spm; update_navigation ;;
@@ -188,6 +226,11 @@ case "$1" in
   spm)      update_spm; update_navigation ;;
   versions) update_carthage; update_spm; update_navigation ;;
   *)        [ "$1" = lib ] && shift
-            pod lib lint "$COMPONENT_PODSPEC" --allow-warnings "$@"
-            pod lib lint "$PODSPEC" --allow-warnings --include-podspecs="$COMPONENT_PODSPEC" "$@" ;;
+            # [EN] Layers bottom-up (CYLUtils, CYLBadge, CYLAnimatedItem, CYLTabBarController): each lint includes the podspecs below it, as none is on trunk yet.
+            # [CN] 自下而上逐层检查（CYLUtils、CYLBadge、CYLAnimatedItem、CYLTabBarController）：每层都带上它下面各层的 podspec，因为它们都还不在 trunk 上。
+            external_podspecs="$(lint_external_podspecs)"
+            pod lib lint CYLUtils.podspec --allow-warnings ${external_podspecs:+"$external_podspecs"} "$@"
+            pod lib lint CYLBadge.podspec --allow-warnings --include-podspecs=CYLUtils.podspec ${external_podspecs:+"$external_podspecs"} "$@"
+            pod lib lint "$COMPONENT_PODSPEC" --allow-warnings --include-podspecs="{CYLUtils,CYLBadge}.podspec" ${external_podspecs:+"$external_podspecs"} "$@"
+            pod lib lint "$PODSPEC" --allow-warnings --include-podspecs="{CYLUtils,CYLBadge,CYLAnimatedItem}.podspec" ${external_podspecs:+"$external_podspecs"} "$@" ;;
 esac

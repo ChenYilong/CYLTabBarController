@@ -17,10 +17,16 @@ When code and `docs/` disagree, code wins, then `docs/`. Fix the wrong one in th
 
 Every rule has a tag. Each tag has a visible heading with its summary; the full text is in `docs/instructions/<tag>.md`, linked in the final table as `reference` (not required; do not read by default): open it only when a task touches the tag (a keyword of the tag appears in the task). Instruction files (this file, `instructions.md`, `docs/instructions.md`, `CLAUDE.md`) stay under 200 lines; what does not fit goes into the tag's file in `docs/instructions/`. Except for the final table, no other part of this file may contain links.
 
+## File access scope (tag: `file-scope`)
+
+- By default, read files only under the path of this Git repository: the project whose folder name the reply greeting carries (`<folder>` in the `reply-greeting` tag). Never go beyond this project.
+- Reading anything outside it needs the owner's authorization. Without that permission, reading files outside the repository is forbidden.
+- Full rule: at reference of this tag (not required; do not read by default).
+
 ## Task workflow and sessions (tag: `task-workflow`)
 
 - Before any task: list the other sessions (`ListAgents`), avoid duplicate work, tell them the files you change; `Mac*` sessions take iOS, `Win*` sessions the other platforms.
-- Start with a `TODO` list and the branch; record the task in memory with the prompt verbatim and a 100 / 60 rubric; score after each step, never stop below 60; print missing points as `TODO` at the end; `DONE` only at 100.
+- Start with a `TODO` list and the branch; record the task in memory with the prompt verbatim and a 100 / 60 rubric; score after each step, never stop below 60; print missing points as `TODO` at the end, only on substantial progress, a score change or a new missing point (changed rows only; none for a pure notification); `DONE` only at 100.
 - A hung emulator: tell the sessions that use it, restart it, then tell all sessions it is back.
 - Full rule: at reference of this tag (not required; do not read by default).
 
@@ -35,8 +41,9 @@ Every rule has a tag. Each tag has a visible heading with its summary; the full 
 
 - Swift first for the iOS core; Objective-C only where Swift cannot, with the reason.
 - Fix bugs in the core, never only in the example: record the bug, screenshot it, fix the component (`docs/Example-Layer-Fixes.md` only with the owner's approval).
-- Never remove or change a public API; no warnings; `CYL` / `cyl_` prefixes; one documentation block format for public API comments; bilingual `[EN]` / `[CN]` comments.
+- Never remove or change a public API; no warnings; `CYL` / `cyl_` prefixes (a `cylFoo` clash: `cyl` + module name + original name, e.g. `cylBadgeFoo`); one documentation block format for public API comments; bilingual `[EN]` / `[CN]` comments.
 - Every published package ships the root `LICENSE` (`scripts/check-license-notices.py`). Swift migration of the core layer: `docs/Swift-Migration.md`.
+- Swift protocols hold requirements only (no bodies, no stored properties); a new member of a released `@objc` protocol is `@objc optional`; insertion anchors are unique and include the declaration keyword; run `python3 scripts/check-swift-protocol-bodies.py CYLTabBarController` before pushing Swift written without a compiler.
 - Full rule: at reference of this tag (not required; do not read by default).
 
 ## Accessibility and localization (tag: `accessibility-localization`)
@@ -49,6 +56,12 @@ Every rule has a tag. Each tag has a visible heading with its summary; the full 
 
 - `CYLAnimatedItemView` (iOS pod `CYLAnimatedItem`, Android `:cylanimateditem`, HarmonyOS `cylanimateditem`) never depends on CYLTabBarController.
 - Optional engines are isolated with guards (`CYL_LOTTIE_AVAILABLE`, `CYL_PAG_AVAILABLE`, …, in `CYLAnimatedItemMacros.h`); every key exists, without its engine it warns and shows the still image. FlatDesign code behind `CYL_FLATDESIGN_AVAILABLE`.
+- Full rule: at reference of this tag (not required; do not read by default).
+
+## Resource files (tag: `resources`)
+
+- Creating or updating a resource file: resource images are the same on every platform. The iOS core bundles are the source; copy their images into each platform's core package resources, byte for byte, in the same change, and fix any mismatch.
+- Run `python3 scripts/check-resource-parity.py`.
 - Full rule: at reference of this tag (not required; do not read by default).
 
 ## Plus button (tag: `plus-button`)
@@ -66,6 +79,7 @@ Every rule has a tag. Each tag has a visible heading with its summary; the full 
 
 - Examples import only `CYLTabBarController`; tables use the inset grouped style; demo rows never on the first tab, spread over the others; the first tab mirrors the Objective-C example.
 - The demo adds the first tab's cover itself, later; animated icon pages offer Play all, speed, and loop; default setup: plus button with its own page, a local configuration file, a raised plus button. New demos follow `cyl-new-project`.
+- A demo list that needs sections uses a CollectionViewClassifyMenu tag list (title and icon per row, a titled section header, adaptive tag width, titles wrap up to 3 lines in an example, a More / Less toggle with its built-in icon, tap as the old cell, long press shows the subtitle in an arrow callout through the tag list's long-press API; what a title says in brackets moves into the subtitle, so tag titles stay short; tags use the library's Liquid Glass style).
 - Full rule: at reference of this tag (not required; do not read by default).
 
 ## React Native and Flutter (tag: `cross-platform`)
@@ -83,6 +97,7 @@ Every rule has a tag. Each tag has a visible heading with its summary; the full 
 
 - Xcode projects keep the Objective-C example's format (`objectVersion = 46`); Podfile top lines and `post_install` hook; app icon and launch screen from the ObjC example; no copied sources.
 - Clean before every build (new derived data folder); run `scripts/free-ram.sh` before the simulator; details in `cyl-verify` and `cyl-xcode-compat`.
+- **Before you run a simulator you must read the simulator run rules** ([docs/instructions/macos.md](docs/instructions/macos.md#simulator-run-rules-added-2026-11-25), or the `cyl-verify` skill, "Running the simulator"), or this text: After a simulator test or screenshot run ends, immediately kill the app and the simulator processes; start them again only when needed. Never leave an app running or a simulator booted after the task is done.
 - Full rule: at reference of this tag (not required; do not read by default).
 
 ## Windows and HarmonyOS (tag: `windows-harmonyos`)
@@ -106,7 +121,7 @@ Every rule has a tag. Each tag has a visible heading with its summary; the full 
 ## Git, commits and pull requests (tag: `git`)
 
 - **Before any git operation, read the `git` reference doc in full, then run the git command.**
-- `touch .git/hooks/NO_AUTO_SYNC` before every commit; Commitizen style (`feat: ✨`, `fix: 🐛`, `docs: 📝` …), English only, the author line `By  @ChenYilong <luohanchenyilong@163.com>` in the body.
+- `touch .git/NO_AUTO_SYNC` before every commit; Commitizen style (`feat: ✨`, `fix: 🐛`, `docs: 📝` …), English only, the author line `By  @ChenYilong <luohanchenyilong@163.com>` in the body.
 - On a branch other than `master` / `main`: commit and push at the end of every turn without asking; every branch with commits has an open pull request (ask when more than two are open); push over SSH first.
 - Never commit `._*` or `*.lock` files; check `docs/` for stale `TODO` / `Linux` notes before every commit.
 - Full rule: at reference of this tag (not required; do not read by default).
@@ -120,8 +135,8 @@ Every rule has a tag. Each tag has a visible heading with its summary; the full 
 
 ## Reply greeting (tag: `reply-greeting`)
 
-- Start every reply with `Hi, <OS>/<folder>:`, then answer. `<OS>` is the session's operating system; `<folder>` is the name of the session's working folder.
-- Example: a macOS session in `/Volumes/obsidian/chenyilong/chenyilong/CYLTabBarController` starts with `Hi, macOS/CYLTabBarController:`.
+- Start every reply with `Hi, <OS>/<folder>:`, then answer. `<OS>` is the session's operating system; `<folder>` is the folder name of the Git project the session works on (its repository root, which the session `cd`s into), never the directory the agent process was launched in.
+- Example: an agent launched in `/Volumes/obsidian/chenyilong/chenyilong` that works in its `CYLTabBarController` Git project starts with `Hi, macOS/CYLTabBarController:`; `Hi, macOS/chenyilong:` is wrong.
 - Full rule: at reference of this tag (not required; do not read by default).
 
 ## How this file is organized (tag: `instructions`)
@@ -135,11 +150,13 @@ Every rule has a tag. Each tag has a visible heading with its summary; the full 
 | Tag | Heading | Reference (not required; do not read by default) |
 |:---|:---|:---|
 | `behavioral` | Behavioral guidelines: read in full first | [reference](docs/instructions/behavioral.md) (not required; do not read by default) |
+| `file-scope` | File access scope | [reference](docs/instructions/file-scope.md) (not required; do not read by default) |
 | `task-workflow` | Task workflow and sessions | [reference](docs/instructions/task-workflow.md) (not required; do not read by default) |
 | `documentation` | Documentation and skills | [reference](docs/instructions/documentation.md) (not required; do not read by default) |
 | `code` | Code rules | [reference](docs/instructions/code.md) (not required; do not read by default) |
 | `accessibility-localization` | Accessibility and localization | [reference](docs/instructions/accessibility-localization.md) (not required; do not read by default) |
 | `animation` | Animated items and optional components | [reference](docs/instructions/animation.md) (not required; do not read by default) |
+| `resources` | Resource files | [reference](docs/instructions/resources.md) (not required; do not read by default) |
 | `plus-button` | Plus button | [reference](docs/instructions/plus-button.md) (not required; do not read by default) |
 | `badges` | Badge debugging | [reference](docs/instructions/badges.md) (not required; do not read by default) |
 | `examples` | Examples and demos | [reference](docs/instructions/examples.md) (not required; do not read by default) |

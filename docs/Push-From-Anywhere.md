@@ -162,4 +162,4 @@ UIViewController *anyViewController = [UIViewController cyl_topmostViewControlle
 |:---|:---|
 | 已验证（2026-11-10，iOS 26.1，iPhone 17 Pro Max 模拟器，ObjC 示例「cyl_pop / cyl_push method demo」）。上：演示页（第 1 层）列出各个 `cyl_popSelectTabBarChildViewController…` 与 push 方法；下：点击「…AtIndex:completion:」后，当前导航栈 pop 到栈底、选中「Me」，并在 completion 中向「Me」push 了新的演示页，返回后停在「Me」的根页面。 | Verified (2026-11-10, iOS 26.1, iPhone 17 Pro Max simulator, ObjC example "cyl_pop / cyl_push method demo"). Top: the demo page (level 1) lists the `cyl_popSelectTabBarChildViewController…` and push methods; bottom: after "…AtIndex:completion:" the current stack is popped to its root, "Me" is selected and a new demo page is pushed onto "Me" in the completion; going back lands on "Me"'s root page. |
 
-![Push from anywhere on iOS 26](assets/push-from-anywhere-ios.png)
+![Push from anywhere on iOS 26](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/push-from-anywhere-ios.png)

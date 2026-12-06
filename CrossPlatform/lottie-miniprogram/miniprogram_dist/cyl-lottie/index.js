@@ -118,8 +118,9 @@ Component({
       }
     },
     'speed': function (speed) {
-      if (this.cylAnimation && speed > 0) {
-        this.cylAnimation.setSpeed(speed)
+      // [EN] 0 or less keeps the file's own speed (1), also after another speed. [CN] 0 或负数使用文件自身速度（1），设置过其他速度后也是如此。
+      if (this.cylAnimation) {
+        this.cylAnimation.setSpeed(speed > 0 ? speed : 1)
       }
     },
     'loop, autoplay, restingFrame': function (loop, autoplay, restingFrame) {
@@ -457,8 +458,8 @@ Component({
     },
 
     cyl_setSpeed(speed) {
-      if (this.cylAnimation && speed > 0) {
-        this.cylAnimation.setSpeed(speed)
+      if (this.cylAnimation) {
+        this.cylAnimation.setSpeed(speed > 0 ? speed : 1)
       }
     },
 

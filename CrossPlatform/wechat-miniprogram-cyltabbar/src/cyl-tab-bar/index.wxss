@@ -1,5 +1,5 @@
 @import "./cyl_tap_animations.wxss";
-@import "./cyl_badge_animations.wxss";
+@import "../cyl-badge/cyl_badge_animations.wxss";
 
 /* [EN] Classic bar (default, system): the system tab bar's 48 px (or tabBarHeight, through --cyl-bar-height) with a hairline on top, above the home indicator. [CN] 经典 TabBar（default、system）：系统 tabBar 的 48 px（或 tabBarHeight，经由 --cyl-bar-height）、顶部一条细线，位于 Home 指示条之上。 */
 .cyl-tab-bar {
@@ -219,31 +219,17 @@
   display: flex;
 }
 
+/* [EN] The position of the plus button's badge; cyl-badge (variant "plus") draws it. [CN] PlusButton 角标的位置；由 cyl-badge（variant "plus"）绘制。 */
 .cyl-plus-badge {
   position: absolute;
   top: -4px;
   left: calc(100% - 12px);
-  min-width: 18px;
-  height: 18px;
-  box-sizing: border-box;
-  padding: 1px 6px;
-  border-radius: 9px;
-  background-color: #ff3b30;
-  color: #ffffff;
-  font-size: 11px;
-  line-height: 16px;
-  text-align: center;
-  white-space: nowrap;
 }
 
 .cyl-plus-badge-dot {
   position: absolute;
   top: 0;
   left: calc(100% - 6px);
-  width: 9px;
-  height: 9px;
-  border-radius: 5px;
-  background-color: #ff3b30;
 }
 
 /* [EN] The plus button's touchable area (CYLPlusButtonShowsTouchableArea / CYLPlusButtonTouchableAreaScale, issue #91). [CN] PlusButton 的可点击区域（issue #91）。 */
