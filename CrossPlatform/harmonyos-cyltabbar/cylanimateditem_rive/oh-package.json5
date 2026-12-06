@@ -1,6 +1,6 @@
 {
   "name": "cylanimateditem_rive",
-  "version": "1.0.0",
+  "version": "1.101.0",
   "description": "The Rive engine of CYLAnimatedItemView for HarmonyOS NEXT (@ohos/rive): CYLAnimatedItemRive.register() makes every CYLAnimatedItemView play .riv files.",
   "main": "Index.ets",
   "author": "ChenYilong",

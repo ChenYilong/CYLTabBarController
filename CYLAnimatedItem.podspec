@@ -12,7 +12,7 @@
 #      引入 CYLTabBarController 的 Podfile 以同样方式写上本 pod。
 Pod::Spec.new do |s|
   s.name         = "CYLAnimatedItem"
-  s.version      = "1.100.7"
+  s.version      = "1.101.0"
   s.summary      = "An animated icon + title view for iOS: Lottie, PAG, Rive, SVGA and GIF, static images without them"
   s.description  = "[EN]CYLAnimatedItemView shows an icon and a title, plays any animation file of its engine (Lottie, PAG, Rive, SVGA, GIF), falls back to the static image, then to a placeholder, and takes an accessory and drag gestures. Shared by CYLTabBarController's tab buttons, CollectionViewClassifyMenu's tags and CYLTableViewPlaceHolder's placeholders. [CN]动效图标 + 标题组件：播放 Lottie、PAG、Rive、SVGA、GIF，没有引擎时显示静态图片与占位图，支持附加图标与拖拽手势。"
   s.homepage     = "https://github.com/ChenYilong/CYLTabBarController"

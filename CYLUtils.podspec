@@ -11,7 +11,7 @@
 Pod::Spec.new do |s|
   s.name         = "CYLUtils"
   s.module_name  = "CYLUtilsKit"
-  s.version      = "1.100.7"
+  s.version      = "1.101.0"
   s.summary      = "Shared helpers of CYLTabBarController's libraries: macros, view helpers, themes, localization"
   s.description  = "[EN]The bottom layer of CYLTabBarController's libraries: feature-check macros, UIView / UIViewController / UIImage helpers, theme switching (skins), CYLLocalizedString and the localized resource bundle. Re-exports the lifecycle library CYLDeallocBlockExecutor. [CN]CYLTabBarController 各库的最底层：功能检测宏、视图辅助方法、换肤、CYLLocalizedString 与本地化资源包，并重新导出生命周期库 CYLDeallocBlockExecutor。"
   s.homepage     = "https://github.com/ChenYilong/CYLTabBarController"
