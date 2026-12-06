@@ -257,10 +257,17 @@ class CYLRemoteConfigLoader @JvmOverloads constructor(
             }
             val result = LinkedHashMap(defaults)
             result.putAll(mapped)
+            // [EN] A manifest that is not a dictionary (e.g. typed STRING in the console) is invalid: without this the tab check below
+            //      was skipped for it. [CN] 非字典的清单（例如控制台中标为 STRING）无效：否则下面会对它跳过 Tab 检查。
+            if (MANIFEST_KEY in result && result[MANIFEST_KEY] !is Map<*, *>) {
+                throw CYLTabBarConfiguration.CYLConfigurationException(CYLTabBarConfigurationError.UnsupportedManifest,
+                    "The $MANIFEST_KEY parameter is not a dictionary.")
+            }
             // [EN] With a manifest the tabs may come from it: `load` checks them after the manifest is resolved. [CN] 有清单时 Tab 可能来自清单：`load` 在清单解析之后检查。
             if (MANIFEST_KEY !in result) CYLTabBarConfiguration.requireTabs(result)
             CYLRemoteConfigResult(result, true, null) to mapped
-        } catch (error: CYLTabBarConfiguration.CYLConfigurationException) {
+        } catch (error: Exception) {
+            // [EN] Any failure of a mapper, also another service's, keeps the defaults. [CN] 映射器（包括其他服务的）的任何失败都保留默认值。
             keep(error)
         }
     }

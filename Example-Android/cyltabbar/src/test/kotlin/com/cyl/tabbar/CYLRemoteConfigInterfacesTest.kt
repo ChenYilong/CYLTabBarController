@@ -91,6 +91,28 @@ class CYLRemoteConfigInterfacesTest {
     }
 
     @Test
+    fun aManifestThatIsNotADictionaryKeepsTheDefaults() {
+        val source = FakeSource("firebase", CYLRemoteConfigPayload("firebase", mapOf(
+            "CYLTabBarManifest" to "not a manifest", "CYLTabBarControllerTabBarItemsAttributes" to "[]")))
+        val result = load(source)
+        assertFalse(result.isRemote)
+        assertNotNull(result.error)
+        assertEquals(defaults, result.configuration)
+    }
+
+    @Test
+    fun aMapperThatThrowsAnythingKeepsTheDefaults() {
+        val broken = object : CYLRemoteConfigMapper {
+            override val sourceIdentifier = "acme"
+            override fun configuration(payload: CYLRemoteConfigPayload): Map<String, Any?> = throw IllegalStateException("broken")
+        }
+        val result = load(FakeSource("acme", CYLRemoteConfigPayload("acme", emptyMap())), broken)
+        assertFalse(result.isRemote)
+        assertTrue(result.error is IllegalStateException)
+        assertEquals(defaults, result.configuration)
+    }
+
+    @Test
     fun aFailedFetchKeepsTheDefaults() {
         val failure = java.io.IOException("offline")
         val result = load(FakeSource("firebase", null, failure))
