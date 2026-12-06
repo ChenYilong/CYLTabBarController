@@ -17,7 +17,7 @@
 | 中文 | English |
 |:---|:---|
 | iOS 库的每个公开符号、其注释（英文部分）与 HarmonyOS NEXT（ArkTS / ArkUI）对应接口；尚未实现时为 TODO。液态玻璃相关接口也计入。任务与参考项目见 [Android-Library.md](Android-Library.md) 的任务记录。 | Every public symbol of the iOS library, its comment (English part) and its HarmonyOS NEXT (ArkTS / ArkUI) counterpart; TODO while not implemented. Liquid Glass APIs count too. Task and reference projects: the task log of [Android-Library.md](Android-Library.md). |
-| **完成率：84 / 100**（已实现 1412 / 共 1678 个符号）。每实现一个接口，在 `scripts/harmonyos-api-map.json` 中写入其鸿蒙接口并重新生成本文档。 | **Score: 84 / 100** (1412 of 1678 symbols implemented). For each API implemented, write its HarmonyOS API into `scripts/harmonyos-api-map.json` and regenerate this document. |
+| **完成率：83 / 100**（已实现 1412 / 共 1686 个符号）。每实现一个接口，在 `scripts/harmonyos-api-map.json` 中写入其鸿蒙接口并重新生成本文档。 | **Score: 83 / 100** (1412 of 1686 symbols implemented). For each API implemented, write its HarmonyOS API into `scripts/harmonyos-api-map.json` and regenerate this document. |
 
 
 ### `CYLBadgeView/CAAnimation+CYLBadgeExtention.h`
@@ -1815,6 +1815,12 @@
 | `UIViewController(CYLThemeSettings) -cyl_themeListCellForTableView:row:` | — | the skin section of entry `pages/Index.ets` (`DEMO_THEMES` rows, entry `demo/DemoThemes.ets`) (entry example) (built; emulator check pending / 已编译，模拟器验证待做) |
 | `UIViewController(CYLThemeSettings) -cyl_didSelectThemeListRow:` | — | a skin row sets `CYLThemeManagerCenter.defaultThemeManager.currentThemeIdentifier` (entry `pages/Index.ets`) (entry example) (built; emulator check pending / 已编译，模拟器验证待做) |
 
+### `CYLTabBarController.h`
+
+| iOS 公开 API / iOS public API | 接口注释 / Comment | 鸿蒙对应接口 / HarmonyOS API |
+|:---|:---|:---|
+| `CYLTabBarController(CYLConfiguration) +configurationWithRemoteConfigValues:error:` | A configuration from Firebase Remote Config values, without linking Firebase (docs/Configuration-File.md, "Firebase Remote Config"). | TODO |
+
 ### `CYLTabBarControllerTypedefs.h`
 
 | iOS 公开 API / iOS public API | 接口注释 / Comment | 鸿蒙对应接口 / HarmonyOS API |
@@ -1987,9 +1993,9 @@
 | `CYLAnimatedItemView isItemAppearanceInherited` | Whether `itemAppearance` was given by the stack (the item had none of its own). The colors of one state are decided by PRECEDENCE, high to low: (1) the item's own `itemAppearance` (an integrator's; this property false), (2) the subclass-explicit colors (`setSubclassTitleColor(_:for:)`, `setSubclassIconColor(_:for:)`), (3) the stack's inherited `itemAppearance` (this property true), (4) the subclass built-in colors (`applyIconTintColor(_:)`, `applyTitleTintColor(_:)`), (5) the component's built-ins. Levels 1 to 3 are explicit (adapted on drawn dark glass). Set by `CYLAnimatedItemStackView`; any other assignment of `itemAppearance` makes it false. The subclass channels never change it. false by default. | TODO |
 | `CYLAnimatedItemView -applyInheritedItemAppearance:` | Gives the item the stack's appearance as `itemAppearance` (copied) and marks it inherited (`isItemAppearanceInherited`); nil removes it. Called by `CYLAnimatedItemStackView`; set an own appearance with `itemAppearance`. | TODO |
 | `CYLAnimatedItemView animationURL` | The animation file; nil removes the animation. | `CYLAnimatedItemView.animationUrl` (`@Prop`, '' removes the animation) (built; emulator check pending / 已编译，模拟器验证待做) |
-| `CYLAnimatedItemView animationSpeed` | Speed, 1 by default. | `CYLAnimatedItemView.animationSpeed` (`@Prop`, 1 by default) (built; emulator check pending / 已编译，模拟器验证待做) |
+| `CYLAnimatedItemView animationSpeed` | Speed, 1 by default; 0 or less (or not a finite number) keeps the file's own speed. | `CYLAnimatedItemView.animationSpeed` (`@Prop`, 1 by default) (built; emulator check pending / 已编译，模拟器验证待做) |
 | `CYLAnimatedItemView animationLoops` | Whether the animation loops. | `CYLAnimatedItemView.animationLoops` (`@Prop`) (built; emulator check pending / 已编译，模拟器验证待做) |
-| `CYLAnimatedItemView animationRestartToken` | Grows by one on every `restartAnimation()` (Play all), the name and meaning of HarmonyOS's `animationRestartToken`: a host that sees it change knows the item restarted. Read only here; React Native and Flutter call `restartAnimation()` when their own restart token prop changes. | `CYLAnimatedItemView.animationRestartToken` (built; emulator check pending / 已编译，模拟器验证待做) |
+| `CYLAnimatedItemView animationRestartToken` | Grows by one on every `restartAnimation()` (Play all), the name and meaning of HarmonyOS's `animationRestartToken`: a host that sees it change knows the item restarted. Read only here (a subclass raises it with `noteAnimationRestart()`); React Native and Flutter call `restartAnimation()` when their own restart token prop changes. | `CYLAnimatedItemView.animationRestartToken` (built; emulator check pending / 已编译，模拟器验证待做) |
 | `CYLAnimatedItemView drivesAnimationPlayback` | Whether the view applies its default playback rules to the animation's player: `animationSpeed`, `animationLoops` (also the loop restart for a player without a loop mode) and `animationRestingProgress`. true by default; false (HarmonyOS's `drivesAnimationPlayback: false`): the view only hands out `animationPlayer` and the host drives it. `playAnimation()`, `restartAnimation()` and `stopAnimation()` still call the player when the host asks. The end callback `onAnimationEnd` is not a rule and is kept. | `CYLAnimatedItemView.drivesAnimationPlayback` (built; emulator check pending / 已编译，模拟器验证待做) |
 | `CYLAnimatedItemView onAnimationEnd` | Called on the main queue when a play-once pass (`animationLoops` off) reaches its end: not on a stop, not while looping, and only for an engine that can tell (`CYLTabBarItemAnimationPlayer.onEnded`). Replaces the player's own `onEnded` as long as the view owns the callback; a host that sets `animationPlayer`'s `onEnded` takes it over. | `CYLAnimatedItemView.onAnimationEnd` (built; emulator check pending / 已编译，模拟器验证待做) |
 | `CYLAnimatedItemView showsImageWhenAnimationEnds` | Whether a play-once animation (`animationLoops` off) is replaced by the still image when it ends, the name and meaning of HarmonyOS's and Android's `showsImageWhenAnimationEnds`: the animation view is hidden and `imageView` shows `selectedImage` / `image` (else the placeholder). false by default, so the last frame stays. The next `playAnimation()`, `restartAnimation()`, `stopAnimation()` or `showAnimationLastFrame()` shows the animation again. For an animation whose last frame is empty (a success check that fades out). Needs an engine that can tell the end (`CYLTabBarItemAnimationPlayer.onEnded`); `onAnimationEnd` is called after the image is shown. | `CYLAnimatedItemView.showsImageWhenAnimationEnds` (built; emulator check pending / 已编译，模拟器验证待做) |
@@ -2023,6 +2029,7 @@
 | `CYLAnimatedItemView -playAnimation` | Plays from the current progress. | TODO: no play-from-current-progress; only a restart from 0 (`CYLAnimatedItemController.restartAnimation()`) / 待做：没有从当前进度播放；只有从 0 重播（`CYLAnimatedItemController.restartAnimation()`） |
 | `CYLAnimatedItemView -pauseAnimation` | Pauses a playing animation where it is (speed 0, loop timer off) and posts `cyl.animation.didPause`; does nothing when nothing plays or it is already paused. Used while the user scrolls (docs/Lifecycle-Library.md). | TODO |
 | `CYLAnimatedItemView -resumeAnimation` | Continues after `pauseAnimation()` and posts `cyl.animation.didResume`. | TODO |
+| `CYLAnimatedItemView -noteAnimationRestart` | Raises `animationRestartToken` by one and does nothing else. `restartAnimation()` calls it first; a subclass that overrides `restartAnimation()` without calling super (its own playback policy) calls it, so hosts still see the restart. | TODO |
 | `CYLAnimatedItemView -restartAnimation` | Plays from progress 0 (the examples' "Play all"). | `CYLAnimatedItemController.restartAnimation()` (as `CYLAnimatedItemView.controller`), or a new `animationRestartToken` (`@Prop`) (built; emulator check pending / 已编译，模拟器验证待做) |
 | `CYLAnimatedItemView -stopAnimation` | Stops and shows the resting progress. | TODO: no stop API on the item / 待做：条目没有停止接口 |
 | `CYLAnimatedItemView -showAnimationLastFrame` | Shows the last frame without playing. | TODO: no API to show the last frame without playing / 待做：没有不播放而显示最后一帧的接口 |
@@ -2030,6 +2037,12 @@
 | `CYLAnimatedItemView -startCountdownWithDuration:` | Starts for `duration` seconds, e.g. the "retry after" the server sent. | TODO |
 | `CYLAnimatedItemView -resetCountdown` | Stops and shows the idle title, with no finish callback. | `CYLAnimatedItemView.resetCountdown()` (built; emulator check pending / 已编译，模拟器验证待做) |
 | `CYLAnimatedItemView -refreshCountdown` | Reads the clock now: a tick on demand, e.g. after the app returns (done by the control itself). | `CYLAnimatedItemView.refreshCountdown()` (built; emulator check pending / 已编译，模拟器验证待做) |
+| `CYLAnimatedItemView badgeValue` | nil: no badge (default); "": a dot; otherwise the text (a number above the maximum shows "99+"). Sets the badge on `badgeAnchorView` through CYLBadge; `cyl_showBadgeValue(_:animationType:)` on the item reaches the same view. | TODO |
+| `CYLAnimatedItemView badgeAttributes` | Badge style, keys `CYLBadgeAttributeKey`. nil: CYLBadge's defaults (`CYLBadgeAppearance`). | TODO |
+| `CYLAnimatedItemView reservesBadgeSpace` | NO (default): the badge is not measured. YES: measuring reserves its overhang on both sides (D6). | TODO |
+| `CYLAnimatedItemView isShowingBadge` | True while a badge is shown. | TODO |
+| `CYLAnimatedItemView badgeAnchorView` | A transparent view kept on the icon itself (the image minus its `alignmentRectInsets`, or the animation) at every layout, above the icon and the animation view; with no icon it is on the title's visible text. Created once, never replaced, so an image / animation switch never hides the badge. Not measured, not touchable, hidden from accessibility. A subclass that overrides `layoutContent(in:)` calls `super`, or sets this view's frame itself. | TODO |
+| `CYLAnimatedItemView mirrorsBadgeInRightToLeft` | Whether the badge moves to the icon's top left corner when the item lays out right-to-left. True for an animated item; a subclass returns false to keep the top right corner (`CYLFlatDesignTabBarButton`: tab bar badges stay where they were). | TODO |
 | `CYLAnimatedItemView -itemAccessibilityLabel` | Subclass hook: what VoiceOver reads (the title by default); add a badge, a count or a state. Call `updateItemAccessibility()` after a change the control cannot see. | `CYLAnimatedItemView.itemAccessibilityText` (`@Prop`, falls back to `itemTitle`), with `itemDescription` / `selectedDescription` (built; emulator check pending / 已编译，模拟器验证待做) |
 | `CYLAnimatedItemView -updateItemAccessibility` | Refreshes `accessibilityLabel` from `itemAccessibilityLabel()`. | N/A on HarmonyOS: the accessibility text is a prop and ArkUI re-renders on change / 不适用：无障碍文本是 prop，变化时 ArkUI 自动重新渲染 |
 
