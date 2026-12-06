@@ -180,8 +180,6 @@ class CYLTabBarManifest private constructor(
     /**
      * [EN] An ISO 8601 time ("2026-12-01T00:00:00Z", "+08:00"); java.time needs API 26. [CN] ISO 8601 时间；java.time 需要 API 26。
      */
-    // [EN] UNVERIFIED (written 2026-12-06, never built): Firebase and ISO output may carry fractional seconds ("00:00:00.000Z"). [CN] 未验证（2026-12-06 编写，从未编译）：Firebase 与 ISO 输出可能带小数秒。
-    private fun withoutFraction(text: String): String = text.replace(Regex("""\.\d+(?=Z$|[+-]\d{2}:?\d{2}$|$)"""), "")
 
     private fun isoMillis(text: String): Long? {
         val normalized = withoutFraction(text).replace(Regex("Z$"), "+0000").replace(Regex("([+-]\\d{2}):(\\d{2})$"), "$1$2")
@@ -425,6 +423,9 @@ class CYLTabBarManifest private constructor(
     }
 }
 
+    // [EN] UNVERIFIED (written 2026-12-06, never built): Firebase and ISO output may carry fractional seconds ("00:00:00.000Z"). [CN] 未验证（2026-12-06 编写，从未编译）：Firebase 与 ISO 输出可能带小数秒。
+    private fun withoutFraction(text: String): String = text.replace(Regex("""\.\d+(?=Z$|[+-]\d{2}:?\d{2}$|$)"""), "")
+
 /**
  * [EN] Firebase Remote Config's expression subset: device.os, app.version, device.language, percent, and dateTime
  *      (`dateTime >= dateTime('2026-12-20T00:00:00', 'Pacific/Auckland') && dateTime < dateTime('2027-01-02T00:00:00')`).
@@ -549,10 +550,8 @@ class CYLTabBarManifestLoader(context: Context) {
     /**
      * [EN] The newest verified manifest in the cache. [CN] 缓存中最新的已验证清单。
      */
-    fun cachedManifest(): CYLTabBarManifest? = synchronized(saveLock) { cachedManifestLocked() }
-
-    private fun cachedManifestLocked(): CYLTabBarManifest? {
-        val versions = cacheDirectory.listFiles().orEmpty().filter { it.isDirectory && !it.name.endsWith(".download") }
+    fun cachedManifest(): CYLTabBarManifest? {
+        val versions = cacheDirectory.listFiles().orEmpty().filter { it.isDirectory && !it.name.contains(".download") }
             .sortedWith { a, b -> CYLTabBarManifest.compareVersions(b.name, a.name) }
         for (folder in versions) {
             val file = File(folder, "manifest.json").takeIf { it.isFile } ?: continue
@@ -632,14 +631,12 @@ class CYLTabBarManifestLoader(context: Context) {
         return connection.getInputStream().use { it.readBytes() }
     }
 
-    // [EN] One save or cache read at a time: two loads of the same version shared one staging folder. [CN] 同一时间只做一次保存或缓存读取：同一版本的两次加载共用一个暂存目录。
-    private fun save(manifest: CYLTabBarManifest, url: String?): CYLTabBarManifest = synchronized(saveLock) { saveLocked(manifest, url) }
-
-    private fun saveLocked(manifest: CYLTabBarManifest, url: String?): CYLTabBarManifest {
+    private fun save(manifest: CYLTabBarManifest, url: String?): CYLTabBarManifest {
         val version = manifest.version ?: "0"
         if ('/' in version || ".." in version) throw CYLConfigurationException(CYLTabBarConfigurationError.UnsupportedManifest, "The manifest version is not a valid folder name.")
         val folder = File(cacheDirectory, version)
-        val staging = File(cacheDirectory, "$version.download").apply { deleteRecursively(); mkdirs() }
+        // [EN] UNVERIFIED (written 2026-12-06, never built): a staging folder of its own per load, so two loads of one version cannot wipe each other's files; only the swap below takes the lock (no network I/O under it, so the main thread never waits on a download). [CN] 未验证（2026-12-06 编写，从未编译）：每次加载有自己的暂存目录，同一版本的两次加载不会互相清空；只有下面的替换持有锁（锁内没有网络 I/O，主线程不会等待下载）。
+        val staging = File(cacheDirectory, "$version.download-${java.util.UUID.randomUUID()}").apply { mkdirs() }
         val staged = manifest.cachedCopy(staging)
         val baseURL = CYLTabBarManifest.string(manifest.dictionary["assets"], "baseURL") ?: url?.substringBeforeLast('/')?.plus("/").orEmpty()
         try {
@@ -656,8 +653,10 @@ class CYLTabBarManifestLoader(context: Context) {
             }
             staged.assetError()?.let { throw it }
             File(staging, "manifest.json").writeText(org.json.JSONObject(staged.dictionary + ("conditionsResolved" to true)).toString())
-            folder.deleteRecursively()
-            if (!staging.renameTo(folder)) throw CYLConfigurationException(CYLTabBarConfigurationError.AssetInvalid, "The download could not be kept.")
+            synchronized(saveLock) {
+                folder.deleteRecursively()
+                if (!staging.renameTo(folder)) throw CYLConfigurationException(CYLTabBarConfigurationError.AssetInvalid, "The download could not be kept.")
+            }
         } catch (exception: CYLConfigurationException) {
             staging.deleteRecursively()
             throw exception
