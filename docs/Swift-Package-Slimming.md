@@ -70,6 +70,9 @@ No file was removed, no history was rewritten, and nothing was force-pushed.
 | &nbsp;&nbsp;&nbsp;&nbsp;↳ [What changed and how to check it (all UNVERIFIED)](#what-changed-and-how-to-check-it-all-unverified) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [What changed and how to check it (all UNVERIFIED)](#what-changed-and-how-to-check-it-all-unverified) |
 | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Test-ready criteria (advisor) and state](#test-ready-criteria-advisor-and-state) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Test-ready criteria (advisor) and state](#test-ready-criteria-advisor-and-state) |
 | [Removing every CocoaPods trace (2026-12-06, UNVERIFIED)](#removing-every-cocoapods-trace-2026-12-06-unverified) | [Removing every CocoaPods trace (2026-12-06, UNVERIFIED)](#removing-every-cocoapods-trace-2026-12-06-unverified) |
+| [评分与合并评估（advisor，2026-12-07，PR #832）/ Scores and merge assessment (advisor, 2026-12-07, PR #832)](#评分与合并评估advisor2026-12-07pr-832-scores-and-merge-assessment-advisor-2026-12-07-pr-832) | [评分与合并评估（advisor，2026-12-07，PR #832）/ Scores and merge assessment (advisor, 2026-12-07, PR #832)](#评分与合并评估advisor2026-12-07pr-832-scores-and-merge-assessment-advisor-2026-12-07-pr-832) |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ [分数](#分数--scores) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Scores](#分数--scores) |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ [是否达到合并 master 的要求](#是否达到合并-master-的要求--ready-to-merge-into-master) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Ready to merge into master?](#是否达到合并-master-的要求--ready-to-merge-into-master) |
 
 <!-- navigation:end -->
 
@@ -1037,3 +1040,45 @@ Score of this task (rubric: release path 20, root demo and Swift-04 25, other pr
 The earlier note that the root demo and `Example-Swift-04` stay on CocoaPods is superseded.
 
 Verified later on 2026-12-06: the four iOS examples (`Example-Swift-02`, `Example-PAG`, `Example-Rive`, `Example-SwiftUI-Rive`) and the three Flutter examples build and run (check 4 above; results in [Merge-To-Master](Merge-To-Master.md)). Update 2026-12-06 (commit d7894d50, labeled 27d09be2 in the sheet before a rebase, simulator iPhone 18 Pro, Xcode 27.2): check 1 **DONE** (`scripts/release.sh xcframework`: rc 0, 201 s, zip holds CYLTabBarController, CYLAnimatedItem, CYLBadge, CYLUtilsKit); check 2 **DONE** (root demo needed a fix, then builds; root demo and `Example-Swift-04` run, every tab and the plus button tapped, app alive each time); check 5 **DONE** (`spm-lint.sh` OK, `check-badge-readiness.sh` PASS). Check 3 (React Native) **DONE** (commit 9116dc25): the three examples build (Debug, 65-75 s each) and run with Metro, every tab and the plus button tapped, app alive each time. It needed three fixes: the package target excludes folders (duplicate resources), a plain Objective-C bridge `ios/CyltabbarSwiftBridge.{h,m}` holds the Swift `@import`s (the `.mm` files cannot: with C++ modules React headers are defined twice, without them `@import` is refused), and `spm-cli-config.js` gives the React Native CLI the iOS folder because the examples have no `Podfile` (pinned in `.spm-injected.json`; `spm update` takes it from `RCT_SPM_AUTOLINKING_CONFIG_COMMAND`). Sheet: ![React Native examples](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/ios-react-native-examples-9116dc25-20261206.png). All seven earlier examples were also tapped screen by screen (all alive). Sheet: ![root demo and Swift-04](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/ios-root-swift04-27d09be2-20261206.png).
+
+## 评分与合并评估（advisor，2026-12-07，PR #832）/ Scores and merge assessment (advisor, 2026-12-07, PR #832)
+
+| 中文 | English |
+|:---|:---|
+| 规则不变：只有命令和输出都记录在文档中的行才计分。每个分数注明验证所在的提交。合并 `master` 之后的头提交 `f9243f36d`（另有本地提交 `ebdbee2f4`，只改 allowlist）还没有完整 CI 结果。 | Rule unchanged: a row scores only when its command and output are in the documents. Each score names the commit it was verified on. The head after merging `master`, `f9243f36d` (plus the local commit `ebdbee2f4`, which only changes the allowlist), has no complete CI result yet. |
+| 证据：iOS 工作流 run 1836（`54aa8c0d4`）17 个 job 全部成功，包括 Demo `Example`、`Example-Rive`、`Example-PAG`、Carthage、单元测试、SwiftPM lint、framework 构建与分析；模拟器验证记录见 [Merge-To-Master](Merge-To-Master.md)（`ad14beb9`/`f6e5f4d6` 的 4 个 iOS 与 3 个 Flutter 示例，`a88c6ede` 的根示例与 `Example-Swift-04`，`9116dc25` 的 3 个 React Native 示例）；SonarCloud 质量门在 `f9243f36d` 上为 OK，0 个问题。 | Evidence: iOS workflow run 1836 (`54aa8c0d4`), all 17 jobs succeeded, including the demos `Example`, `Example-Rive`, `Example-PAG`, Carthage, unit tests, SwiftPM lint, framework build and analyze. Simulator records are in [Merge-To-Master](Merge-To-Master.md): 4 iOS and 3 Flutter examples on `ad14beb9`/`f6e5f4d6`, the root demo and `Example-Swift-04` on `a88c6ede`, the 3 React Native examples on `9116dc25`. The SonarCloud gate is OK on `f9243f36d`, 0 issues. |
+
+### 分数 / Scores
+
+| 中文 | English |
+|:---|:---|
+| **A. SwiftPM 瘦身：83 / 100，不变。** 今天没有新的测量；3a、3c 仍未通过，issue 826 的回复继续搁置。 | **A. SwiftPM slimming: 83 / 100, unchanged.** Nothing new was measured today; 3a and 3c still fail, so the reply to issue 826 stays held. |
+| **B1. 功能对齐：82 / 100，不变。** 同上，没有新的测量。 | **B1. Feature parity: 82 / 100, unchanged.** Same reason: nothing new was measured. |
+| **B2. 本仓库移除 CocoaPods：98 / 100（在较早的提交上验证），原记录为“已验证 40、预计 83”。** 工作流与 `scripts/ci-*` 无 `pod` 命令 20/20（run 1836）；根示例与 5 个 `Example-*` 没有 Podfile 35/35（模拟器，并且 `Example`、`Example-Rive`、`Example-PAG` 在 run 1836 中构建）；3 个 Flutter 示例 20/20（模拟器，不在 CI 中）；发布路径 10/10（`release.sh xcframework`：本地 `6024a9e3`，CI run 1836；`release.sh tag` 在本版本尚未使用）；文档以 SwiftPM 为先 10/10；其余脚本 3/5（`pod-lint.sh` 已删除；`check-badge-readiness.sh` 无 ruby 时 SKIP 的分支未运行；`latest-cyl-commit.sh --podfile` 有意保留给仓库外项目）。 | **B2. Removing CocoaPods from this repository: 98 / 100 (verified on earlier commits); was "40 verified, 83 projected".** No `pod` command in workflows or `scripts/ci-*` 20/20 (run 1836). Root demo and 5 `Example-*` apps without a Podfile 35/35 (simulator, and `Example`, `Example-Rive`, `Example-PAG` built in run 1836). 3 Flutter examples 20/20 (simulator, not in CI). Release path 10/10 (`release.sh xcframework`: locally on `6024a9e3`, CI run 1836; `release.sh tag` not yet used for this version). Docs put SwiftPM first 10/10. Remaining scripts 3/5 (`pod-lint.sh` deleted; the no-ruby SKIP branch of `check-badge-readiness.sh` has not run; `latest-cyl-commit.sh --podfile` stays on purpose for outside projects). |
+| **移除全部痕迹（验收 `git grep`）：88 / 100，及格线 60，原记录为“静态 93、已验证 0”。** 发布路径 20；根示例与 `Example-Swift-04` 25；其他工程与 Flutter 15；React Native 14/20（3 个示例在 `9116dc25` 上构建并点击过，但之后改写的 `spm-cli-config.js`（`ca55b2fb6`，SonarCloud S4036）从未运行）；脚本、规则与文档 14/20（验收原本有 7 个文件不在 allowlist 中；`ebdbee2f4` 把它们作为单独一组加入，现在 0 个，这是放宽了名单，不是删掉了内容）。 | **Removing every trace (acceptance by `git grep`): 88 / 100, pass mark 60; was "93 static, 0 verified".** Release path 20; root demo and `Example-Swift-04` 25; other projects and Flutter 15; React Native 14/20 (the 3 examples built and were tapped on `9116dc25`, but `spm-cli-config.js` was rewritten afterwards (`ca55b2fb6`, SonarCloud S4036) and has never run); scripts, rules and documents 14/20 (the acceptance found 7 files outside the allowlist; `ebdbee2f4` adds them as their own group, so now 0: the list was widened, the text was not removed). |
+
+### 是否达到合并 master 的要求 / Ready to merge into master?
+
+| 门槛 | 状态 | 是否阻塞合并 |
+|:---|:---|:---|
+| 与 `master` 无冲突 | 已满足：`f9243f36d` 合并 `master` `9b307c3d`；GitHub 显示 `mergeable_state: unstable`（检查未完成，不是冲突） | 否 |
+| 同一个头提交上所有工作流通过，之后不再推送（硬性门槛 G1） | **未满足**：iOS run 1840（`f9243f36d`）进行中；合并提交带入 `release-tag.sh` 改动，Carthage 重试与 Sonar 修复都还没有经过完整 iOS 运行 | **是** |
+| SonarCloud 质量门 | 已满足：`f9243f36d` 上 OK，0 个问题 | 否 |
+| 没有未解决的 Critical / Major 缺陷（G3） | 已知无；Carthage 偶发跳过 scheme 的原因未查明，只加了重试 | 否（需记录） |
+| React Native `spm update` 路径 | 未验证（`spm-cli-config.js` 改写后未运行） | 否，但打 1.100.7 tag 前应运行一次 |
+| B2 痕迹验收 | 已满足（`ebdbee2f4` 之后 0 个），推送后才生效 | 否 |
+| 负责人事项：示例改用已发布镜像、删除 Flutter podspec、保留 `Cyltabbar.podspec`、`Example-Swift-Carthage/Cartfile` 停在 1.100.6 | 已在 PR 说明中列出，等待负责人认可 | 否（负责人可推翻） |
+
+| Gate | State | Blocks the merge? |
+|:---|:---|:---|
+| No conflict with `master` | Met: `f9243f36d` merges `master` `9b307c3d`; GitHub shows `mergeable_state: unstable` (checks unfinished, not a conflict) | No |
+| Every workflow green on one head, nothing pushed after it (hard gate G1) | **Not met**: iOS run 1840 (`f9243f36d`) is running; the merge brings `release-tag.sh` changes, and the Carthage retry and the Sonar fixes have not been through a complete iOS run | **Yes** |
+| SonarCloud quality gate | Met: OK on `f9243f36d`, 0 issues | No |
+| No open Critical / Major defect (G3) | None known; the cause of Carthage's occasional skipped scheme is not found, only a retry was added | No (recorded) |
+| React Native `spm update` path | Unverified (`spm-cli-config.js` has not run since the rewrite) | No, but run it once before the 1.100.7 tag |
+| B2 trace acceptance | Met (0 after `ebdbee2f4`), effective once pushed | No |
+| Owner items: examples on the published mirror, Flutter podspec deleted, `Cyltabbar.podspec` kept, `Example-Swift-Carthage/Cartfile` at 1.100.6 | Listed in the PR description, waiting for the owner's acceptance | No (the owner can overrule) |
+
+| 中文 | English |
+|:---|:---|
+| **结论：还不能合并。** 唯一的阻塞项是 G1：等 iOS、Android 等全部工作流在最终头提交（推送 `ebdbee2f4` 与本文档之后的那个提交）上通过，期间不再推送。届时若全部通过，PR #832 达到合并要求；合并与打 `1.100.7` tag 由负责人决定。 | **Verdict: not yet.** The only blocker is G1: every workflow (iOS, Android and the rest) must pass on the final head (the commit after `ebdbee2f4` and this document are pushed), with nothing pushed after it. If they all pass, PR #832 meets the merge requirements; merging and tagging `1.100.7` are the owner's decisions. |

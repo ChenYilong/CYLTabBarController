@@ -66,6 +66,7 @@
 | [Task log: build and run the converted examples (2026-12-06)](#task-log-build-and-run-the-converted-examples-2026-12-06) | [Task log: build and run the converted examples (2026-12-06)](#task-log-build-and-run-the-converted-examples-2026-12-06) |
 | [Task log: verify the remaining examples on the simulator (2026-12-06)](#task-log-verify-the-remaining-examples-on-the-simulator-2026-12-06) | [Task log: verify the remaining examples on the simulator (2026-12-06)](#task-log-verify-the-remaining-examples-on-the-simulator-2026-12-06) |
 | &nbsp;&nbsp;&nbsp;&nbsp;↳ [1.100.7 (2026-12-06): SwiftPM replaces CocoaPods, plus the no-Podfile fix](#11007-2026-12-06-swiftpm-replaces-cocoapods-plus-the-no-podfile-fix) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [1.100.7 (2026-12-06): SwiftPM replaces CocoaPods, plus the no-Podfile fix](#11007-2026-12-06-swiftpm-replaces-cocoapods-plus-the-no-podfile-fix) |
+| [Task log: resolve the PR 832 conflicts and assess the merge (2026-12-07)](#task-log-resolve-the-pr-832-conflicts-and-assess-the-merge-2026-12-07) | [Task log: resolve the PR 832 conflicts and assess the merge (2026-12-07)](#task-log-resolve-the-pr-832-conflicts-and-assess-the-merge-2026-12-07) |
 
 <!-- navigation:end -->
 
@@ -953,3 +954,11 @@ and the plus button is tapped with the app still running afterwards (screenshot 
 Owner: "ci通过后打 1.100.7 tag ，并通知集成方repin". `scripts/release.sh bump 1.100.7` done (podspecs, CYLTabBarController.json, docs `from:`); `Example-Swift-Carthage/Cartfile` stays at 1.100.6 until the release asset exists (master's json has no 1.100.7 yet). `release.sh tag` tags the merged commit of master, so PR #832 must be merged first. Status: **TODO** (CI on the exact head, merge, tag both repositories, tell the integrators).
 
 Why `pod install` / "no Podfile" errors still appeared: no tracked script runs it (checked); the cause was React Native's CLI, which finds the iOS folder by its `Podfile` (`react-native run-ios` / `build-ios` failed with "Cannot read properties of null (reading 'automaticPodsInstallation')", `spm update` with "CLI config did not provide project.ios.sourceDir"). Flutter is not affected: Swift Package Manager is enabled by default in Flutter 3.47 (`enable-swift-package-manager`, unset here), and the Task B build logs hold no `pod install`. Fix: `spm-cli-config.js` for `spm update`, `spm-run-ios.sh` (xcodebuild + simctl) for build and run, both without a Podfile.
+
+## Task log: resolve the PR 832 conflicts and assess the merge (2026-12-07)
+
+> 修复pr 合并冲突https://github.com/ChenYilong/CYLTabBarController/pull/832 并在文档中给出advisor，spm 相关任务评分，评估是否达到合并master要求
+
+English: fix the merge conflicts of PR #832, and give in the documents the advisor's scores for the SwiftPM tasks and whether the PR meets the requirements to merge into master. Status: **DONE (assessment); merge not yet ready**.
+
+Result: `master` (`9b307c3d`, PR #831) merged as `f9243f36d`. Conflicts: this file (master's rows kept, then this branch's sections) and `scripts/pod-lint.sh` (kept deleted; master's missing-XCFramework check already lives in `scripts/release.sh`). Scores and gates: [Swift-Package-Slimming.md](Swift-Package-Slimming.md#评分与合并评估advisor2026-12-07pr-832-scores-and-merge-assessment-advisor-2026-12-07-pr-832). A 83, B1 82, B2 98 (earlier commits), trace removal 88. Verdict: not yet, pending all workflows green on the final head (G1).
