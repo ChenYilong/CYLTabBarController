@@ -83,3 +83,15 @@ Example-Shared/PAGResources/README.md
 Example-Swift-Carthage/README.md
 Example-Swift-Gallery/README.md
 README.md
+
+# [EN] Files that name CocoaPods only to explain its absence (no Podfile, so the React Native CLI cannot find the iOS folder; Flutter's
+#      Runner.xcworkspace is tracked because nothing generates it) or to skip Pods schemes (added 2026-12-07, PR 832 review).
+# [CN] 只为说明没有 CocoaPods 而提及它的文件（没有 Podfile，React Native CLI 找不到 iOS 目录；Flutter 的 Runner.xcworkspace 因无人生成而入库），
+#      或用于跳过 Pods scheme（2026-12-07，PR 832 评估时加入）。
+.gitignore
+CrossPlatform/react-native-cyltabbar/example/README.md
+CrossPlatform/react-native-cyltabbar/example-pag/README.md
+CrossPlatform/react-native-cyltabbar/example-rive/README.md
+CrossPlatform/react-native-cyltabbar/spm-cli-config.js
+CrossPlatform/react-native-cyltabbar/spm-run-ios.sh
+scripts/ci-build-example.sh
