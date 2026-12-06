@@ -52,8 +52,11 @@ cd CrossPlatform/react-native-cyltabbar
 yarn                                   # dependencies of the library and the example
 cd example && RCT_SPM_AUTOLINKING_CONFIG_COMMAND='["node","../spm-cli-config.js"]' npx react-native spm update && cd ..
 yarn example start                     # Metro
-yarn example ios                       # or: yarn example android
+yarn example ios                       # xcodebuild + simctl (spm-run-ios.sh); or: yarn example android
 ```
+
+[EN] `react-native run-ios` and `build-ios` do not work here: the CLI finds the iOS folder by its `Podfile` (the `ios` config is null: "Cannot read properties of null (reading 'automaticPodsInstallation')"), and the examples have none. `spm-run-ios.sh` (`CYL_SIM_UDID`, `CYL_DERIVED_DATA`, `CYL_SOURCE_PACKAGES`) builds with `xcodebuild` and runs with `simctl`; verified on 2026-12-06 (build, install, launch: 93 s). Start Metro with `yarn example start`.
+[CN] `react-native run-ios` 与 `build-ios` 在此不可用：CLI 靠 `Podfile` 定位 iOS 目录（`ios` 配置为 null），而示例没有。`spm-run-ios.sh` 用 `xcodebuild` 构建、`simctl` 运行；2026-12-06 已验证（构建、安装、启动，93 秒）。用 `yarn example start` 启动 Metro。
 
 | 中文 | English |
 |:---|:---|

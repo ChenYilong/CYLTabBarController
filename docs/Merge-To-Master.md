@@ -65,6 +65,7 @@
 | [Task log: remove every CocoaPods trace (2026-12-06)](#task-log-remove-every-cocoapods-trace-2026-12-06) | [Task log: remove every CocoaPods trace (2026-12-06)](#task-log-remove-every-cocoapods-trace-2026-12-06) |
 | [Task log: build and run the converted examples (2026-12-06)](#task-log-build-and-run-the-converted-examples-2026-12-06) | [Task log: build and run the converted examples (2026-12-06)](#task-log-build-and-run-the-converted-examples-2026-12-06) |
 | [Task log: verify the remaining examples on the simulator (2026-12-06)](#task-log-verify-the-remaining-examples-on-the-simulator-2026-12-06) | [Task log: verify the remaining examples on the simulator (2026-12-06)](#task-log-verify-the-remaining-examples-on-the-simulator-2026-12-06) |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ [1.100.7 (2026-12-06): SwiftPM replaces CocoaPods, plus the no-Podfile fix](#11007-2026-12-06-swiftpm-replaces-cocoapods-plus-the-no-podfile-fix) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [1.100.7 (2026-12-06): SwiftPM replaces CocoaPods, plus the no-Podfile fix](#11007-2026-12-06-swiftpm-replaces-cocoapods-plus-the-no-podfile-fix) |
 
 <!-- navigation:end -->
 
@@ -933,3 +934,10 @@ screen-by-screen tapping and the real-device test were missing too. And the next
 
 Acceptance: `release.sh xcframework` produces the four frameworks; each of the five apps builds clean and runs; in every example app each tab
 and the plus button is tapped with the app still running afterwards (screenshot per screen). A real device only if one is connected.
+
+
+### 1.100.7 (2026-12-06): SwiftPM replaces CocoaPods, plus the no-Podfile fix
+
+Owner: "ci通过后打 1.100.7 tag ，并通知集成方repin". `scripts/release.sh bump 1.100.7` done (podspecs, CYLTabBarController.json, docs `from:`); `Example-Swift-Carthage/Cartfile` stays at 1.100.6 until the release asset exists (master's json has no 1.100.7 yet). `release.sh tag` tags the merged commit of master, so PR #832 must be merged first. Status: **TODO** (CI on the exact head, merge, tag both repositories, tell the integrators).
+
+Why `pod install` / "no Podfile" errors still appeared: no tracked script runs it (checked); the cause was React Native's CLI, which finds the iOS folder by its `Podfile` (`react-native run-ios` / `build-ios` failed with "Cannot read properties of null (reading 'automaticPodsInstallation')", `spm update` with "CLI config did not provide project.ios.sourceDir"). Flutter is not affected: Swift Package Manager is enabled by default in Flutter 3.47 (`enable-swift-package-manager`, unset here), and the Task B build logs hold no `pod install`. Fix: `spm-cli-config.js` for `spm update`, `spm-run-ios.sh` (xcodebuild + simctl) for build and run, both without a Podfile.
