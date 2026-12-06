@@ -62,6 +62,7 @@
 | [盯 CI 并修复（2026-12-05，3 小时）](#盯-ci-并修复2026-12-053-小时) | [盯 CI 并修复（2026-12-05，3 小时）](#盯-ci-并修复2026-12-053-小时) |
 | [Watch CI and fix errors (2026-12-05, 3 hours)](#watch-ci-and-fix-errors-2026-12-05-3-hours) | [Watch CI and fix errors (2026-12-05, 3 hours)](#watch-ci-and-fix-errors-2026-12-05-3-hours) |
 | [Task log: SwiftPM scores and replacing CocoaPods, static code first (2026-12-06)](#task-log-swiftpm-scores-and-replacing-cocoapods-static-code-first-2026-12-06) | [Task log: SwiftPM scores and replacing CocoaPods, static code first (2026-12-06)](#task-log-swiftpm-scores-and-replacing-cocoapods-static-code-first-2026-12-06) |
+| [Task log: remove every CocoaPods trace (2026-12-06)](#task-log-remove-every-cocoapods-trace-2026-12-06) | [Task log: remove every CocoaPods trace (2026-12-06)](#task-log-remove-every-cocoapods-trace-2026-12-06) |
 
 <!-- navigation:end -->
 
@@ -871,3 +872,15 @@ sessions. Mark all of it unverified; the owner verifies by hand. Status: **TODO*
 Progress 2026-12-06: scores A 83, B parity 82, B removal 40 verified (83 projected); four iOS examples and three Flutter examples rewritten
 statically, **UNVERIFIED**; the owner verifies with the commands in [Swift-Package-Slimming.md](Swift-Package-Slimming.md). **TODO**: root
 demo and `Example-Swift-04` kept on CocoaPods (decided), build and run everything.
+
+## Task log: remove every CocoaPods trace (2026-12-06)
+
+> advisor 为下面的现状制定方案，要求完全移除cocoapods痕迹，全面使用spm替换所有cocoapods。 仅保留根目录.podspec文件。sonnet执行
+
+English: have the advisor plan, from the current state, the complete removal of CocoaPods and its replacement by Swift Package Manager,
+keeping only the root-directory `.podspec` files; a Sonnet agent executes it. Static only (no builds). Status: **TODO**.
+
+Acceptance (written before the code): `git grep -I -i -l -E "cocoapods|podfile|pod install|pod '|\[CP\]|Pods-"` returns only the paths of
+`scripts/cocoapods-trace-allowlist.txt`. Rubric (100, pass 60): release path without `pod-lint.sh` 20; root demo and `Example-Swift-04` 25;
+other Xcode projects and Flutter 15; React Native library and examples 20; scripts, instructions, skills and current docs 20. Static work
+that has not been built counts as written, not verified.
