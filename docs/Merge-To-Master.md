@@ -64,6 +64,7 @@
 | [Task log: SwiftPM scores and replacing CocoaPods, static code first (2026-12-06)](#task-log-swiftpm-scores-and-replacing-cocoapods-static-code-first-2026-12-06) | [Task log: SwiftPM scores and replacing CocoaPods, static code first (2026-12-06)](#task-log-swiftpm-scores-and-replacing-cocoapods-static-code-first-2026-12-06) |
 | [Task log: remove every CocoaPods trace (2026-12-06)](#task-log-remove-every-cocoapods-trace-2026-12-06) | [Task log: remove every CocoaPods trace (2026-12-06)](#task-log-remove-every-cocoapods-trace-2026-12-06) |
 | [Task log: build and run the converted examples (2026-12-06)](#task-log-build-and-run-the-converted-examples-2026-12-06) | [Task log: build and run the converted examples (2026-12-06)](#task-log-build-and-run-the-converted-examples-2026-12-06) |
+| [Task log: verify the remaining examples on the simulator (2026-12-06)](#task-log-verify-the-remaining-examples-on-the-simulator-2026-12-06) | [Task log: verify the remaining examples on the simulator (2026-12-06)](#task-log-verify-the-remaining-examples-on-the-simulator-2026-12-06) |
 
 <!-- navigation:end -->
 
@@ -921,3 +922,14 @@ the React Native examples, tapping through every screen, a real device.
 ![Tab bars of the seven examples after launch](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/ios-spm-examples-f6e5f4d6-20261206.png)
 
 iOS 27.2, iPhone 18 Pro simulator, macOS 27.3, Xcode 27.2 (27B52), Flutter 3.47.9, CYLTabBarController `ad14beb9` (`f6e5f4d6`), 2026-12-06.
+
+## Task log: verify the remaining examples on the simulator (2026-12-06)
+
+> 使用模拟器验证：根示例、Example-Swift-04、React Native 三个示例、release.sh xcframework；也没有逐屏点击或真机测试。以及下一步：构建前在 Example-PAG 目录运行 python3 ../scripts/fetch-animation-resources.py PAGResources，再打开工程。
+
+English: verify on the simulator the root demo, `Example-Swift-04`, the three React Native examples and `release.sh xcframework`; the
+screen-by-screen tapping and the real-device test were missing too. And the next step: run
+`python3 ../scripts/fetch-animation-resources.py PAGResources` in `Example-PAG` before building, then open the project. Status: **TODO**.
+
+Acceptance: `release.sh xcframework` produces the four frameworks; each of the five apps builds clean and runs; in every example app each tab
+and the plus button is tapped with the app still running afterwards (screenshot per screen). A real device only if one is connected.
