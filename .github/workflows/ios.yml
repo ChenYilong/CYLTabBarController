@@ -245,6 +245,11 @@ jobs:
           - Example-network-download
           - Example-Swift-Gallery
           - Example-GIF
+          # [EN] UNVERIFIED (added 2026-12-06): the SwiftPM demos that exercise traits, and the hand-written root demo project, were never built in CI.
+          # [CN] 未验证（2026-12-06 新增）：使用 trait 的 SwiftPM Demo，以及手写的根示例工程，此前从未在 CI 中构建。
+          - Example
+          - Example-Rive
+          - Example-PAG
     steps:
       - uses: actions/checkout@v4
       - name: Build

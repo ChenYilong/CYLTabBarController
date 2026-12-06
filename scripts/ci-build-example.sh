@@ -20,6 +20,12 @@ DEMO_DIR="${1:?usage: $0 <demo folder>}"
 cd "$(dirname "$0")/.."
 ROOT="$PWD"
 mkdir -p "$ROOT/build"
+# [EN] UNVERIFIED (written 2026-12-06, never run): the PAG demos' .pag files are not in the repository (.gitignore); the CocoaPods
+#      pre_install step that fetched them is gone, so fetch them here, pinned and checked by SHA-256.
+# [CN] 未验证（2026-12-06 编写，未运行）：PAG 示例的 .pag 文件不在仓库中（.gitignore）；原来下载它们的 CocoaPods pre_install 步骤已删除，因此在此下载（固定版本并校验 SHA-256）。
+case "$DEMO_DIR" in
+    *PAG*|*pag*) /usr/bin/python3 "$ROOT/scripts/fetch-animation-resources.py" PAGResources ;;
+esac
 cd "$DEMO_DIR"
 
 # [EN] Globs that match nothing expand to nothing. [CN] 没有匹配的通配符展开为空。
