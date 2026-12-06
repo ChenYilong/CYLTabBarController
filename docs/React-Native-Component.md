@@ -50,7 +50,7 @@
 ```sh
 cd CrossPlatform/react-native-cyltabbar
 yarn                                   # dependencies of the library and the example
-cd example && npx react-native spm update && cd ..
+cd example && RCT_SPM_AUTOLINKING_CONFIG_COMMAND='["node","../spm-cli-config.js"]' npx react-native spm update && cd ..
 yarn example start                     # Metro
 yarn example ios                       # or: yarn example android
 ```

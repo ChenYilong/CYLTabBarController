@@ -35,7 +35,7 @@ let package = Package(
                 .product(name: "CYLUtilsKit", package: tabBar),
             ],
             path: ".",
-            // [EN] The target is the whole folder, so everything but the four sources is excluded: otherwise SwiftPM takes the localized files of
+            // [EN] The target is the whole folder, so everything but the sources is excluded: otherwise SwiftPM takes the localized files of
             //      `node_modules` and the examples as resources ("multiple resources named ...").
             // [CN] 本 target 的目录是整个文件夹，所以排除四个源文件以外的一切：否则 SwiftPM 会把 `node_modules` 与示例中的本地化文件当作资源（“multiple resources named …”）。
             exclude: ["node_modules", "example", "example-pag", "example-rive", "android", "src", ".yarn", "LICENSE", "README.md", "babel.config.mjs",
@@ -45,13 +45,15 @@ let package = Package(
                 "ios/CyltabbarAnimationView.mm",
                 "ios/CyltabbarView.h",
                 "ios/CyltabbarView.mm",
+                "ios/CyltabbarSwiftBridge.h",
+                "ios/CyltabbarSwiftBridge.m",
             ],
             publicHeadersPath: "ios",
             cSettings: flags,
             cxxSettings: [
                 .headerSearchPath("ios"), .headerSearchPath("."),
-                // [EN] `@import` in Objective-C++ needs C++ modules. [CN] Objective-C++ 中的 `@import` 需要开启 C++ modules。
-                .unsafeFlags(["-include", "react-native-spm-prefix.h", "-fmodules", "-fcxx-modules"]),
+                // [EN] No C++ modules: `@import` of the Swift modules is only in CyltabbarSwiftBridge.m. [CN] 不开启 C++ modules：Swift 模块的 `@import` 只在 CyltabbarSwiftBridge.m 中。
+                .unsafeFlags(["-include", "react-native-spm-prefix.h"]),
                 .define("DEBUG", .when(configuration: .debug)),
                 .define("NDEBUG", .when(configuration: .release)),
             ],

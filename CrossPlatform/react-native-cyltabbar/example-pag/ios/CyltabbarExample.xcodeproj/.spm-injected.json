@@ -179,7 +179,10 @@
   "generatedSources": {},
   "scriptPhases": {},
   "artifactsVersionOverride": null,
-  "configCommand": null,
+  "configCommand": [
+    "node",
+    "../spm-cli-config.js"
+  ],
   "scheme": {
     "file": "CyltabbarExample.xcscheme",
     "created": false
