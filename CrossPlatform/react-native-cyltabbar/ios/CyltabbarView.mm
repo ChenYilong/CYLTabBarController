@@ -8,6 +8,15 @@
 #endif
 
 #import <UIKit/UIKit.h>
+// [EN] Swift Package Manager has no generated Swift headers to include: import the modules (UNVERIFIED, 2026-12-06).
+// [CN] Swift Package Manager 没有可包含的 Swift 生成头文件：直接导入模块（未验证，2026-12-06）。
+#if defined(SWIFT_PACKAGE)
+@import CYLUtilsKit;
+@import CYLBadge;
+@import CYLAnimatedItem;
+@import CYLAnimatedItemViews;
+@import CYLTabBarController;
+#else
 // [EN] Without Clang modules a generated Swift header does not import what it builds on: bottom layer first.
 // [CN] 不开启 Clang modules 时，Swift 生成头文件不会导入它依赖的模块：按从下到上的顺序导入。
 #if __has_include(<CYLUtilsKit/CYLUtilsKit-Swift.h>)
@@ -35,6 +44,7 @@
 #import <CYLTabBarController/CYLTabBarController-Swift.h>
 #else
 #import "CYLTabBarController-Swift.h"
+#endif
 #endif
 
 #import <react/renderer/components/CyltabbarViewSpec/ComponentDescriptors.h>

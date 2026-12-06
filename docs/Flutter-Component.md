@@ -47,7 +47,7 @@
 | 中文 | English |
 |:---|:---|
 | **建议先运行示例，点几个 Tab、点 PlusButton、点 “Change badges” 与 “Next style”。** 示例直接引用本仓库的 iOS 与 Android 库源码，改库代码后重新运行即可调试。 | **Run the example first: tap a few tabs, the plus button, "Change badges" and "Next style".** It uses this repository's iOS and Android library sources: change the library and run it again to debug. |
-| PAG 与 Rive 动效图标示例：`example_pag/`、`example_rive/`（CocoaPods），见 [动效图标示例](Cross-Platform-Components.md#cn动效图标示例)。 | The PAG and Rive animated-icon demos: `example_pag/`, `example_rive/` (CocoaPods); see [Animated-icon demos](Cross-Platform-Components.md#enanimated-icon-demos). |
+| PAG 与 Rive 动效图标示例：`example_pag/`、`example_rive/`（Swift Package Manager，未验证），见 [动效图标示例](Cross-Platform-Components.md#cn动效图标示例)。 | The PAG and Rive animated-icon demos: `example_pag/`, `example_rive/` (Swift Package Manager, unverified); see [Animated-icon demos](Cross-Platform-Components.md#enanimated-icon-demos). |
 
 ```sh
 cd CrossPlatform/flutter_cyltabbar/example
@@ -102,7 +102,7 @@ class MainActivity : FlutterFragmentActivity()
 | 方式 | Way | 说明 / Description |
 |:---|:---|:---|
 | Swift Package Manager（默认） | Swift Package Manager (the default) | 插件的 `ios/flutter_cyltabbar/Package.swift` 依赖源码镜像 `CYLTabBarController-Swift`（`from: "1.100.4"`）；指向本仓库的 `path:` 行不通（Flutter 通过符号链接引用插件）。App 的 Podfile 中不要再有 `CYLTabBarController` pod。Rive、PAG、SVGA 见下表后的说明。 / The plugin's `ios/flutter_cyltabbar/Package.swift` depends on the source mirror `CYLTabBarController-Swift` (`from: "1.100.4"`); a `path:` to this repository cannot work (Flutter links the plugin through a symlink). Keep no `CYLTabBarController` pod in the app's Podfile. For Rive, PAG and SVGA see below the table. |
-| CocoaPods（关闭 Swift Package Manager 的 App） | CocoaPods (apps with Swift Package Manager turned off) | 插件的 podspec 依赖 `CYLTabBarController` pod；Podfile 中使用 `use_frameworks! :linkage => :static`（CYLTabBarController 是静态 framework），调试本地源码时加上 `pod 'CYLTabBarController', :path => '<本仓库>'`；需要 PAG / Rive 时改为子库，如 `pod 'CYLTabBarController/Rive', :path => …`。PAG 与 Rive 示例就是这样配置的（在 pubspec 中用 `enable-swift-package-manager: false` 关闭 Swift Package Manager）。 / The plugin's podspec depends on the `CYLTabBarController` pod; the Podfile uses `use_frameworks! :linkage => :static` (CYLTabBarController is a static framework), plus `pod 'CYLTabBarController', :path => '<this repository>'` to debug the local sources; for PAG / Rive use the subspec, e.g. `pod 'CYLTabBarController/Rive', :path => …`. The PAG and Rive demos are set up this way (Swift Package Manager turned off with `enable-swift-package-manager: false` in the pubspec). |
+| CocoaPods：不再支持（2026-12-06 删除插件 podspec，未验证） | CocoaPods: no longer supported (the plugin podspec was removed on 2026-12-06, unverified) | 关闭了 Swift Package Manager 的 App 无法使用本插件。 / An app with Swift Package Manager turned off cannot use the plugin. |
 
 **[CN] SwiftPM 下开启 Rive、PAG、SVGA / [EN] Rive, PAG and SVGA under Swift Package Manager**
 
@@ -225,7 +225,6 @@ class _HomePageState extends State<HomePage> {
 | Android 上 TabBar 不显示 | The bar does not show on Android | `MainActivity` 不是 `FlutterFragmentActivity`。 / `MainActivity` is not a `FlutterFragmentActivity`. |
 | iOS：`274 duplicate symbols`，CocoaPods 与 Swift Package Manager 都引入了 CYLTabBarController | iOS: `274 duplicate symbols`, CYLTabBarController from both CocoaPods and Swift Package Manager | 只用一种：Swift Package Manager 时删除 Podfile 中的 `CYLTabBarController` pod（示例已执行 `pod deintegrate`）。 / Use one: with Swift Package Manager, remove the `CYLTabBarController` pod from the Podfile (the example ran `pod deintegrate`). |
 | iOS：`Package.swift cannot be accessed` | iOS: `Package.swift cannot be accessed` | 插件不在本仓库中，`path: "../../../.."` 找不到根目录：改为 `url:` 依赖。 / The plugin is outside this repository and `path: "../../../.."` finds no root: use a `url:` dependency. |
-| CocoaPods：`transitive dependencies that include statically linked binaries` | CocoaPods: `transitive dependencies that include statically linked binaries` | Podfile 中使用 `use_frameworks! :linkage => :static`。 / Use `use_frameworks! :linkage => :static` in the Podfile. |
 | 开启 R8 的 Android 发布版中 PAG / Rive 图标只显示图片，或启动时崩溃（`ClassNotFoundException: org.libpag.…`） | An R8-minified Android release shows images instead of PAG / Rive icons, or crashes at launch (`ClassNotFoundException: org.libpag.…`) | 库的 R8 规则没有生效。组件的 Gradle 文件通过 `consumerProguardFiles` 带上 `Example-Android/cyltabbar/consumer-rules.pro`；把组件复制到别处并改用源码时也要带上它（使用发布的 Maven 库时自动生效）。 / The library's R8 rules are missing. The component's Gradle file brings `Example-Android/cyltabbar/consumer-rules.pro` with `consumerProguardFiles`; keep it when you copy the component and compile the sources (the published Maven library applies it by itself). |
 
 ## [CN]限制

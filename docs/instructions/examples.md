@@ -1,5 +1,8 @@
 # Examples and demos (tag: `examples`)
 
+**Superseded 2026-12-06 (owner: remove CocoaPods completely):** every Podfile rule in this file is void. No example has a Podfile except the React Native ones (their converter has not run, see `docs/Swift-Package-Slimming.md`). The root demo is `Example/CYLTabBarControllerDemo.xcodeproj`.
+
+
 Full text of the `examples` rules. [AGENTS.md](../../AGENTS.md#examples-and-demos-tag-examples) keeps the summary of this tag;
 read this file when a task touches the tag. Moved verbatim from AGENTS.md on 2026-11-22 (instruction files are organized
 by tag and kept under 200 lines: see [instructions.md](instructions.md)).

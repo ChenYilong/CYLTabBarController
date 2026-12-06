@@ -69,6 +69,7 @@ No file was removed, no history was rewritten, and nothing was force-pushed.
 | &nbsp;&nbsp;&nbsp;&nbsp;↳ [B2. Removing CocoaPods from this repository: 40 / 100 verified; 83 if today's static code passes](#b2-removing-cocoapods-from-this-repository-40--100-verified-83-if-todays-static-code-passes) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [B2. Removing CocoaPods from this repository: 40 / 100 verified; 83 if today's static code passes](#b2-removing-cocoapods-from-this-repository-40--100-verified-83-if-todays-static-code-passes) |
 | &nbsp;&nbsp;&nbsp;&nbsp;↳ [What changed and how to check it (all UNVERIFIED)](#what-changed-and-how-to-check-it-all-unverified) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [What changed and how to check it (all UNVERIFIED)](#what-changed-and-how-to-check-it-all-unverified) |
 | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Test-ready criteria (advisor) and state](#test-ready-criteria-advisor-and-state) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Test-ready criteria (advisor) and state](#test-ready-criteria-advisor-and-state) |
+| [Removing every CocoaPods trace (2026-12-06, UNVERIFIED)](#removing-every-cocoapods-trace-2026-12-06-unverified) | [Removing every CocoaPods trace (2026-12-06, UNVERIFIED)](#removing-every-cocoapods-trace-2026-12-06-unverified) |
 
 <!-- navigation:end -->
 
@@ -998,3 +999,38 @@ Known risks, check these first:
 | G4 | Acceptance command written for each targeted row | met |
 | G5 | No Podfile removed without its SwiftPM replacement in the same commit | met |
 | G6 | Documents and commit say UNVERIFIED | met |
+
+## Removing every CocoaPods trace (2026-12-06, UNVERIFIED)
+
+| [CN] | [EN] |
+|:---|:---|
+| 按 owner 指示删除 CocoaPods，只保留根目录的 podspec。静态修改，**从未编译**。 | Done on the owner's order to remove CocoaPods and keep only the root podspecs. Static changes, **never built**. |
+| **唯一例外**：保留 `CrossPlatform/react-native-cyltabbar/Cyltabbar.podspec`。React Native CLI 找不到 podspec 就不注册 iOS 库（`@react-native-community/cli-config-apple` 20.2.0，`build/config/index.js:87-89`）。 | **The one exception**: `CrossPlatform/react-native-cyltabbar/Cyltabbar.podspec` stays. React Native's CLI does not register an iOS library without a podspec (`@react-native-community/cli-config-apple` 20.2.0, `build/config/index.js:87-89`). |
+| Flutter 插件的 podspec 已删除：关闭 SwiftPM 的 App 不能再使用插件。 | The Flutter plugin's podspec is gone: apps with SwiftPM turned off can no longer use the plugin. |
+| 根示例现在是 `Example/CYLTabBarControllerDemo.xcodeproj`，与 `Example-Swift-04` 一样使用**已发布镜像**而非本地源码。 | The root demo is now `Example/CYLTabBarControllerDemo.xcodeproj`; like `Example-Swift-04` it uses the **published mirror**, not the local sources. |
+| 框架 target 的 bundle id 仍是 `org.cocoapods.*`：改动会改变发布产物的标识，未改。 | The framework targets keep their `org.cocoapods.*` bundle ids: changing them changes the identity of the released binaries, so they were not touched. |
+| `scripts/latest-cyl-commit.sh --podfile` 保留给仓库外项目。验收：`git grep` 的结果必须都在 `scripts/cocoapods-trace-allowlist.txt` 中。 | `scripts/latest-cyl-commit.sh --podfile` stays for projects outside this repository. Acceptance: every `git grep` hit is listed in `scripts/cocoapods-trace-allowlist.txt`. |
+| 合并提示：PR #831 修改了本分支删除的 `scripts/pod-lint.sh`，冲突时保留删除（保护代码已移入 `scripts/release.sh`）。 | Merge note: PR #831 edits `scripts/pod-lint.sh`, which this branch deletes. Keep the deletion (the guard is already in `scripts/release.sh`). |
+
+Checks for the test batch (all UNVERIFIED):
+
+| # | Command | Expected |
+|:--|:---|:---|
+| 1 | `scripts/release.sh xcframework` | 4 frameworks in the zip; note the time against `master` |
+| 2 | Build `Example/CYLTabBarControllerDemo.xcodeproj` (scheme `CYLTabBarControllerDemo`) and `Example-Swift-04` | build succeeds, app launches |
+| 3 | In `CrossPlatform/react-native-cyltabbar`: `yarn install`; in `example`, `example-pag`, `example-rive`: `npx react-native spm update`, then build `ios/CyltabbarExample.xcodeproj` | build succeeds. Main risk: Objective-C++ with `-fcxx-modules` against React's headers |
+| 4 | The three Flutter examples: `flutter build ios --simulator` | build succeeds, no `duplicate symbols` |
+| 5 | `scripts/check-badge-readiness.sh`, `scripts/spm-lint.sh` | pass |
+
+Score of this task (rubric: release path 20, root demo and Swift-04 25, other projects and Flutter 15, React Native 20, scripts, rules and documents 20):
+
+| Part | Static | Verified by build |
+|:---|:---|:---|
+| Release path | 20 | 0 |
+| Root demo, Swift-04 | 25 | 0 |
+| Other projects, Flutter | 15 | 0 |
+| React Native (podspec exception) | 17 | 0 |
+| Scripts, rules, documents (history and some descriptive text still name CocoaPods) | 16 | 0 |
+| Total | 93 / 100 | 0 / 100 |
+
+The earlier note that the root demo and `Example-Swift-04` stay on CocoaPods is superseded.

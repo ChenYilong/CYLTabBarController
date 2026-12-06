@@ -21,7 +21,7 @@ import CYLTabBarController
  *      `drivesAnimationPlayback = false`，视图不再应用自己的速度、循环与静止进度规则，只提供 `animationPlayer`。本页做鸿蒙宿主所做的事：
  *      「全部播放」（`restartAnimation()`：`animationRestartToken` 加一，每个条目从进度 0 重新播放）、点击条目（`animationPlayer.play()`）、
  *      「停在 50%」（先停止，再 `progress = 0.5`）、倍速滑块（各播放器的 `speed`、各条目的 `animationSpeed`）与循环开关（各播放器的 `loops`、
- *      各条目的 `animationLoops`）。控件下方的标签显示各引擎的 `onAnimationEnd` 触发情况。本示例的引擎：Rive（icons.riv）、SVGA、Lottie（lottie-ios 4.x，仓库的 LottieResources）与 PAG（libpag，固定版本同 Example-PAG/Podfile）。
+ *      各条目的 `animationLoops`）。控件下方的标签显示各引擎的 `onAnimationEnd` 触发情况。本示例的引擎：Rive（icons.riv）、SVGA、Lottie（lottie-ios 4.x，仓库的 LottieResources）与 PAG（libpag，版本由 PAG trait 决定）。
  */
 final class AnimatedItemEngineAPIViewController: UIViewController {
 

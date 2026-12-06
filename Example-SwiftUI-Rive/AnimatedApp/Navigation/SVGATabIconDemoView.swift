@@ -15,7 +15,7 @@ import CYLTabBarController
  *      (trait `SVGA`) registers a view provider for ".svga" files, so `CYLTabBarItemAnimationFactory`
  *      makes their views exactly as it does for Rive, and the player plays (once, keeping the last frame) and stops them. The
  *      same files work as tab icons with `CYLTabBarSVGAURL` (docs/SVGA-Animation.md). Samples: SVGAAssets/NOTICE.md (Apache 2.0).
- * [CN] 纯 UIKit 中的 SVGA 动画，显示在 Example-SwiftUI-Rive 的 Bell 页面，以及 Example-Rive 的 Bell 页面 Rive 演示（`RiveMenuButtonDemoView`）之后：SVGA 子库（`pod 'CYLTabBarController/SVGA'`）为 ".svga" 文件
+ * [CN] 纯 UIKit 中的 SVGA 动画，显示在 Example-SwiftUI-Rive 的 Bell 页面，以及 Example-Rive 的 Bell 页面 Rive 演示（`RiveMenuButtonDemoView`）之后：SVGA 子库（trait `SVGA`）为 ".svga" 文件
  *      注册了视图 provider，因此 `CYLTabBarItemAnimationFactory` 创建其视图的方式与 Rive 完全相同，播放器负责播放（一次，停在最后一帧）与停止。
  *      同样的文件通过 `CYLTabBarSVGAURL` 即可作为 Tab 图标（docs/SVGA-Animation.md）。示例文件见 SVGAAssets/NOTICE.md（Apache 2.0）。
  */

@@ -11,8 +11,8 @@ Say plainly what could not be verified. Never call something fixed from a build 
 
 Find the latest commit again, every time: `scripts/latest-cyl-commit.sh` prints the newest commit on any branch by commit
 timestamp (`<sha> <date> <branch>`). A project not named CYLTabBarController must depend on exactly that commit
-(`pod 'CYLTabBarController', :git => '…', :commit => '<sha>'`, then `pod install`); a project named CYLTabBarController uses
-the relative path to the folder with the podspec (`:path => '../'` from a demo). Name the commit in the report. AGENTS.md,
+(SwiftPM `revision:`); a project named CYLTabBarController uses
+the local package. Name the commit in the report. AGENTS.md,
 "Depending on CYLTabBarController".
 
 ## Commit message author line
@@ -79,7 +79,7 @@ when the versions are unchanged and rewrites it when macOS or Xcode differs (Xco
 ## Commands
 
 ```sh
-scripts/spm-lint.sh                                          # before every push (replaced pod lib lint, 2026-12-04)
+scripts/spm-lint.sh                                          # before every push 
 scripts/unit-tests.sh "iPhone 17 Pro Max"                   # the unit tests (scheme CYLTabBarController-Framework)
 scripts/ci-build-example.sh <demo folder>                   # one demo, as CI builds it
 scripts/plus-child-theme-test.sh "iPhone 17 Pro Max"        # plus child + theme, on a simulator
@@ -90,7 +90,7 @@ python3 scripts/check-public-api-comments.py                    # public API com
 python3 scripts/sync-agent-skills.py --check
 scripts/publish-android.sh staging                          # Android library: Maven bundle, checked (local | staging | central | github)
 (cd Example-Android && LC_ALL=C.UTF-8 gradle testDebugUnitTest :tabpages:test lintDebug assembleRelease)   # Android, as .github/workflows/android.yml runs it
-# React Native component (CrossPlatform/react-native-cyltabbar): yarn; yarn tsc --noEmit; in example/ios: LANG=en_US.UTF-8 pod install,
+# React Native component (CrossPlatform/react-native-cyltabbar): yarn; yarn tsc --noEmit; see docs/React-Native-Component.md for iOS,
 # then xcodebuild; in example/android: JAVA_HOME=<JDK 17> ./gradlew :app:assembleDebug
 # Flutter component (CrossPlatform/flutter_cyltabbar): flutter analyze; flutter test; in example: flutter build ios --simulator
 #   (Swift Package Manager, the plugin depends on this repository's Package.swift) / flutter build apk (JDK 17)
@@ -127,20 +127,15 @@ configuration manifest. Taps with axe are often swallowed under load: prefer the
 | Symptom | Cause | Fix |
 |:---|:---|:---|
 | The ObjC demo runs old code after a library fix | Xcode did not relink: the library lands in the app's binary | Build with a fresh `-derivedDataPath`; check with `nm <app>/<binary>` |
-| `cannot find 'CYLTabBarItemAnimationFactory' in scope`, or `type 'CYLTabBarAnimationOption' has no member` | Stale `Pods/` after headers changed | `pod install` in the demo |
 | Simulator taps do nothing | The simulator's input is stuck | Shut it down, boot it, wait, try again |
-| `pod` fails with a missing `ffi` | The system's CocoaPods | Use the Homebrew one: put `/opt/homebrew/opt/ruby/bin` and its gems `bin` first in `PATH` |
 | Git errors about `._*` files on the exFAT volume | macOS AppleDouble files inside `.git` | `find .git -name '._*' -delete` |
 | `umbrella header for module 'CYLTabBarController' does not include header '._….h'` | Derived data on the exFAT volume: macOS writes `._*` files into the built framework's `Headers` | Build into a folder on the internal disk (`$TMPDIR`); `scripts/unit-tests.sh` does |
 | VoiceOver (`axe describe-ui`) reads a tab's old title on Liquid Glass | The selected layer's tab button reads the item's own `accessibilityLabel`, else its first title | The library writes the title as the item's label on layout (`-cyl_syncTabBarItemAccessibility`); keep that call in the tab bar's `-layoutSubviews` |
 | `-[UIApplication statusBarStyle] ... no-op` | `UIViewControllerBasedStatusBarAppearance = NO` in `Info.plist` | Remove the key |
 | `CVPixelBufferCreate returned err -6680`, simulator only | JPEG assets decoded by the system | Use PNG, or ignore it |
 | `cannot add handler to 0 from 0`, `pointeruid` | UIKit and the system, no app frames | Ignore |
-| `pod install`: `Unicode Normalization not appropriate for ASCII-8BIT` | No UTF-8 locale | `LANG=en_US.UTF-8 LC_ALL=en_US.UTF-8 pod install` |
-| A CrossPlatform example on the exFAT volume: CocoaPods finds no library sources through a symlink, or Gradle fails on `._*` files in `.gradle` / `build` | Symlinked folders are not globbed; AppleDouble files | Use the real repository path (no symlinks); for Gradle, `--project-cache-dir /tmp/...` or build a copy in `/tmp` |
 | A `CYLTabBarHostView` (React Native, Flutter) shows titles cut to "..." | The bar was laid out at width 0 (a platform view starts with an empty frame) | The host builds the controller once it has a window and a real width; keep it that way |
-| Flutter iOS: `duplicate symbols` | CYLTabBarController from both CocoaPods and Swift Package Manager | `example` is Swift Package Manager only (no Podfile); `example_pag` / `example_rive` are CocoaPods only (`enable-swift-package-manager: false`) |
-| React Native iOS: Lottie tabs show the static images | Pods built as static libraries: `<Lottie/Lottie-Swift.h>` is not found, so `__has_include` is false | Static frameworks: the example's Podfile defaults `USE_FRAMEWORKS` to `static`; run `pod install` again |
+| Flutter iOS: `duplicate symbols` | The library linked twice | The examples use Swift Package Manager only; delete a generated `Podfile` |
 | xcodebuild fails in a Swift macro (`swift-plugin-server`) under an agent sandbox | The macro server runs its own sandbox, which a nested sandbox blocks | Run that build outside the agent sandbox |
 | Simulator taps (axe / idb) stop registering | Simulator input state | Reboot the simulator (`xcrun simctl shutdown` / `boot`) |
 | Android emulator: taps you did not send | Another session shares the emulator | Check `adb devices` and take a screenshot before trusting a result |
@@ -149,7 +144,7 @@ configuration manifest. Taps with axe are often swallowed under load: prefer the
 | R8-minified release (RN, Flutter): tabs show images, or a crash `ClassNotFoundException: org.libpag.…` | The wrappers compile the library's sources, so its `consumer-rules.pro` must be added with `consumerProguardFiles` | Keep that line in the wrapper's Gradle file; check a demo with `flutter build apk --release` |
 | Checking the transparent strip (RN Android, Flutter) | Nothing tappable lies below the strip in the demos | In a scratch copy, make a page a tappable color toggle; a tap in the strip must toggle it, a tap on the plus button's upper part must not |
 | Flutter iOS: an axe tap by label or point never selects a tab (added 2026-11-18) | axe's default style sends one simulator tap event; Flutter hands it to the native view only after accepting the gesture, when the touch is gone (UIKit's selection gesture sees 0 touches at {0, 0}) | Use `axe tap --tap-style physical` for the Flutter tab bar; not a library bug (docs/Flutter-Component.md). **Fixed in the core (2026-11-19)**: such a gesture now selects the tab under the touch's hit-test point, so default taps work too. Before the first tap after a launch, run `axe describe-ui` once and wait about 3 s: the first accessibility query turns on Flutter's semantics tree, and the rebuild swallows a tap sent right then (physical taps too) |
-| PAG / Rive demo (RN, Flutter) Android: icons blank | No `.pag` files (fetched by `pod install` in `Example-PAG`), or Rive not initialized | Run `pod install` in `Example-PAG` first; the library calls `Rive.init` itself |
+| PAG / Rive demo (RN, Flutter) Android: icons blank | No `.pag` files (fetched by `scripts/fetch-animation-resources.py`), or Rive not initialized | Run `python3 ../scripts/fetch-animation-resources.py PAGResources` in `Example-PAG` first; the library calls `Rive.init` itself |
 | A resource added to a Flutter Runner project lands in `RunnerTests` | The script took the first Resources phase | Add it to the Resources phase of the application target |
 | `CYLTabBarHostView` shows no tab for an item | Neither a page ID nor an identifier: no page | The host gives such a tab a page ID of its own (`CYLTabBarHostView-tab-<index>`) |
 
@@ -172,14 +167,9 @@ configuration manifest. Taps with axe are often swallowed under load: prefer the
 - It quits no app or simulator, and does nothing outside macOS.
 - **Stop what you started (added 2026-11-25).** After a simulator test or screenshot run ends, immediately kill the app and the simulator processes; start them again only when needed. Never leave an app running or a simulator booted after the task is done. Terminate the app (`xcrun simctl terminate <UDID> <bundle id>`) and shut down the simulator you booted (`xcrun simctl shutdown <UDID>`, by UDID, never `shutdown all`) as the last step of the run, also after a failure. Full text: `docs/instructions/macos.md`, "Simulator run rules".
 
-### CYLTableViewPlaceHolder in every example
+### CYLTableViewPlaceHolder in the root demo
 
-Every example, existing and new, integrates CYLTableViewPlaceHolder with CocoaPods at its latest commit on any branch
-(`CYL_REPO_URL=https://github.com/ChenYilong/CYLTableViewPlaceHolder.git scripts/latest-cyl-commit.sh --sha`, then
-`:git => …, :commit => '<sha>'`, plus the `LottieSwift` subspec). Every iOS example scroll view has pull to refresh
-(`cyl_header`), an empty-data and a no-network placeholder (animated icons preferred) and a red bar at the top while
-offline. MJRefresh is not used (`mj_` → `cyl_`, `MJRefresh…` → `CYLRefresh…`). Library-caused build errors go into
-`docs/CYLTableViewPlaceHolder-Integration-Issues.md`. AGENTS.md, "Depending on CYLTableViewPlaceHolder".
+The root demo takes `CYLTableViewPlaceHolder-Swift` by version; the other examples use only this repository's package (the local package and the published mirror cannot be combined). Every iOS example scroll view that uses it has pull to refresh (`cyl_header`), an empty-data and a no-network placeholder and a red bar while offline. MJRefresh is not used.
 
 ## HarmonyOS: IDE preparation and emulator prerequisites (added 2026-11-16)
 
@@ -239,7 +229,7 @@ the last resort; a control that cannot be found that way is a bug: add the label
 
 ## Fix in the core first (added 2026-11-17)
 
-Change the core code (the code published to CocoaPods, Swift Package Manager, Maven / Gradle, npm, pub.dev, ohpm or
+Change the core code (the code published by podspec, Swift Package Manager, Maven / Gradle, npm, pub.dev, ohpm or
 the WeChat Mini Program component) so that the whole class of bug is avoided; a fix only in the example layer is the
 worst option. If the core cannot fix it, ask the owner first and explain why; after the owner agrees, fix it in the
 example and record the reason in `docs/Example-Layer-Fixes.md` (see AGENTS.md, "Code rules").
@@ -256,7 +246,7 @@ so that they resume tasks paused because of it ("Hung emulator" in that skill).
 
 ## Swift first on iOS (added 2026-11-19)
 
-- **The iOS core is Swift; every new piece of code is Swift first (added 2026-11-19, owner)**: the core code of this project on iOS (the CocoaPods / Swift Package Manager / Carthage sources under `CYLTabBarController/`, including the `CYLAnimatedItem` module) is Swift. Write every new class, extension, test and example in Swift. Use Objective-C only where Swift cannot do the job (a header that must stay importable from Objective-C without modules, a `+load`-time hook, a C macro), and give the reason in a comment and in the task's document in `docs/`. Keep the public API usable from Objective-C (`@objc`, `@objcMembers`, `NS_SWIFT_NAME` counterparts) so existing Objective-C callers keep working. When you touch Objective-C code for a new feature, prefer adding the feature in a Swift file over growing the Objective-C file. Migration log: `docs/Swift-Migration.md`. Details: `AGENTS.md`, "Code rules".
+- **The iOS core is Swift; every new piece of code is Swift first (added 2026-11-19, owner)**: the core code of this project on iOS (the podspec / Swift Package Manager / Carthage sources under `CYLTabBarController/`, including the `CYLAnimatedItem` module) is Swift. Write every new class, extension, test and example in Swift. Use Objective-C only where Swift cannot do the job (a header that must stay importable from Objective-C without modules, a `+load`-time hook, a C macro), and give the reason in a comment and in the task's document in `docs/`. Keep the public API usable from Objective-C (`@objc`, `@objcMembers`, `NS_SWIFT_NAME` counterparts) so existing Objective-C callers keep working. When you touch Objective-C code for a new feature, prefer adding the feature in a Swift file over growing the Objective-C file. Migration log: `docs/Swift-Migration.md`. Details: `AGENTS.md`, "Code rules".
 
 ## HarmonyOS x86_64 emulator and arm64-only engines (added 2026-11-22, owner)
 
