@@ -23,11 +23,12 @@ MIRROR="${CYL_SPM_MIRROR_URL:-git@github.com:ChenYilong/CYLTabBarController-Swif
 # The commit of the tag on a repository, empty when it has none. 某仓库上该 tag 指向的提交，没有则为空。
 tag_commit() { git ls-remote "$1" "refs/tags/$VERSION^{}" | cut -f1; }
 
-git fetch -q "$REMOTE" master
-MASTER="$(git rev-parse FETCH_HEAD)"
-# [EN] The mirror script looks for the commit on origin/*; a clone whose fetch refspec names one branch keeps a stale origin/master.
-# [CN] 镜像脚本在 origin/* 上查找该提交；fetch 配置只含单个分支的克隆里 origin/master 会过期。
-git fetch -q origin +refs/heads/master:refs/remotes/origin/master
+# [EN] Only the selected remote is fetched (CYL_RELEASE_REMOTE, a name or a URL). The explicit remote-tracking ref lets the mirror
+#      script find the commit (`git branch -r --contains`), also in a clone whose fetch refspec names one branch.
+# [CN] 只拉取所选远端（CYL_RELEASE_REMOTE，名称或 URL）。显式写入远端跟踪引用，镜像脚本才能找到该提交（`git branch -r --contains`），
+#      fetch 配置只含单个分支的克隆也适用。
+git fetch -q "$REMOTE" +refs/heads/master:refs/remotes/cyl-release/master
+MASTER="$(git rev-parse refs/remotes/cyl-release/master)"
 MAIN="$(tag_commit "$REMOTE")"
 CREATED=""
 
