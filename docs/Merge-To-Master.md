@@ -929,7 +929,7 @@ iOS 27.2, iPhone 18 Pro simulator, macOS 27.3, Xcode 27.2 (27B52), Flutter 3.47.
 
 English: verify on the simulator the root demo, `Example-Swift-04`, the three React Native examples and `release.sh xcframework`; the
 screen-by-screen tapping and the real-device test were missing too. And the next step: run
-`python3 ../scripts/fetch-animation-resources.py PAGResources` in `Example-PAG` before building, then open the project. Status: **TODO**.
+`python3 ../scripts/fetch-animation-resources.py PAGResources` in `Example-PAG` before building, then open the project. Status: **PARTLY DONE** (2026-12-06): release.sh xcframework, root demo, Example-Swift-04 verified and tapped; all 7 other examples tapped; Example-PAG fetch script run (open: `open /tmp/xpr/spm-only/Example-PAG/HealthyHome.xcodeproj`); React Native three examples **FAILED** to compile (see Swift-Package-Slimming.md); no real device used (simulator only, as instructed).
 
 Acceptance: `release.sh xcframework` produces the four frameworks; each of the five apps builds clean and runs; in every example app each tab
 and the plus button is tapped with the app still running afterwards (screenshot per screen). A real device only if one is connected.
