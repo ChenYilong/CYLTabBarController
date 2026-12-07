@@ -119,5 +119,8 @@ Folder name rule: year + month + week of month, week = ceil(day / 7). 7 December
 | `sync-agent-skills.py --check` | Fails on this Windows machine only (symlink and line endings of `.claude/skills`); it passes on GitHub. Not related to this change. |
 | `flutter analyze lib/remote_config_demo.dart` | One info (deprecated `material.dart`, as in the other example files). |
 | Mini program page logic under node with stubs | `source=BundledTemplate remote=true`, three `Remote …` tabs read by `cylReadConfiguration`. |
+| `node --test test/remote_config_demo_page.test.js` (mini program package) | 5 tests pass: the bundled template gives three `Remote …` tabs the core reads; empty, broken and in-app-default templates keep the defaults; only https is read; HTTP 403 and a failed request keep the defaults. Part of `npm test`. |
+| `flutter test test/remote_config_demo_test.dart` (Flutter example) | 5 tests pass: template to values, merge over the defaults, JSON values decoded, nothing usable throws. |
 | Android example module | Not touched by this batch, so not re-run (last green: run 47758639010). |
+| Tests for iOS, HarmonyOS, React Native | Not written: an XCTest needs another hand edit of the project file, the React Native example would need a native-module mock for Jest, and ArkTS tests need the device runner. |
 | Swift, ArkTS, TypeScript | No compiler here (`swiftc`, `hvigor`, `tsc` are not installed); nothing was compiled. |
