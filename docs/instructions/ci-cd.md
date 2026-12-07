@@ -96,9 +96,11 @@ tag; read this file whenever a task has to wait for a CI result. The commands pe
     4. `cd CrossPlatform/<package> && dart pub publish` (for CYLTabBarController: `cd CrossPlatform/flutter_cyltabbar && dart pub publish`).
        It uses the pub login of this Mac (`~/Library/Application Support/dart/pub-credentials.json`); without one it opens a
        Google sign-in that only the owner can complete: give the owner the `! cd ... && dart pub publish` command.
-    5. Turn on automated publishing at `https://pub.dev/packages/<package>/admin`: Enable publishing from GitHub Actions,
-       repository `ChenYilong/<repository>`, tag pattern `{{version}}`, require the GitHub Actions environment `release`.
-       This page needs the owner's Google login in the browser; the agent never signs in for the owner, it gives these values.
+    5. Turn on automated publishing at `https://pub.dev/packages/<package>/admin` (for example
+       `https://pub.dev/packages/cyl_Xxx/admin`), section "Automated publishing": turn on GitHub Actions, repository
+       `ChenYilong/<repository>`, tag pattern `{{version}}`. **Leave "require environment" off** (owner, 2026-12-07; this
+       replaces the earlier "require the environment `release`"). This page needs the owner's Google login in the browser; the
+       agent never signs in for the owner, it gives these values.
     6. Later versions are published by the `pub-dev` job of the Publish platforms workflow; it skips a version pub.dev already has.
 18. **Report local CI before GitHub CI (added 2026-12-07, owner).** Every CI status report starts with the local row, then the
     GitHub CI row, in an `Item | State` table, for example:
@@ -109,3 +111,19 @@ tag; read this file whenever a task has to wait for a CI result. The commands pe
     | GitHub CI on 3f6ae278d | Still running; it is the gate for the merge |
 
     Name the cause of each local failure (code, network, local toolchain) and the head SHA of the GitHub CI row.
+19. **`PUB_DEV_ENABLED` turns on pub.dev publishing on the next tag (added 2026-12-07, owner).** Run on this machine, then
+    confirm with the variable list:
+
+    ```sh
+    gh variable set PUB_DEV_ENABLED --body true -R ChenYilong/<repository>
+    gh variable list -R ChenYilong/<repository>      # must print: PUB_DEV_ENABLED  true
+    ```
+
+    - In a component whose `release.yml` has a pub.dev job gated by `vars.PUB_DEV_ENABLED == 'true'`, the next version tag
+      publishes its Flutter package to pub.dev. The pub.dev side must be ready first: the package exists (rule 17, steps 1 to 4)
+      and its admin page has GitHub Actions automated publishing on, repository `ChenYilong/<repository>`, tag pattern
+      `{{version}}`, "require environment" off (rule 17, step 5).
+    - CYLTabBarController (checked 2026-12-07): `PUB_DEV_ENABLED` is `true`, but its pub.dev job is the `pub-dev` job of
+      `.github/workflows/publish-platforms.yml`, not `release.yml`, and that job does not read the variable yet: it runs on every
+      `x.y.z` tag. Gating it (`if: vars.PUB_DEV_ENABLED == 'true'` on the job) is a workflow change that needs the owner's go.
+    - The variable is not a secret: reading and setting it is allowed. Never put a token into a variable.

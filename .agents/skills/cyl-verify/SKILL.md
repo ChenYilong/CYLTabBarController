@@ -71,7 +71,8 @@ and its simulators. Name the environment (runner, or local macOS and Xcode versi
 **Before any CI/CD operation** (push to watch, merge after CI, tag, release, publish, environment, secret or workflow
 change), read `docs/instructions/ci-cd.md` in full, then operate (owner, 2026-12-07). It also holds the release setup done
 on this machine: the `release` environment and the publish workflow on master through `gh` (rule 16), and the first pub.dev
-version by hand, `cd CrossPlatform/<package> && dart pub publish`, then automated publishing (rule 17). Report CI as an
+version by hand, `cd CrossPlatform/<package> && dart pub publish`, then automated publishing with tag pattern `{{version}}` and "require environment" off (rule 17); `PUB_DEV_ENABLED=true`,
+confirmed with `gh variable list` (rule 19). Report CI as an
 `Item | State` table with the `Local CI` row before the `GitHub CI on <sha>` row (rule 18).
 
 Before every local build, check the first line of `.github/workflows/ios.yml`, the local environment comment
