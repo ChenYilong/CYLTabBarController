@@ -262,6 +262,8 @@ function skinnedConfiguration(skin: CYLSkin) {
     CYLTabBarControllerThemes: {
       [skin.name]: {
         ...(skin.bar ? { CYLTabBarBackgroundColor: skin.bar } : {}),
+        // The Dark skin keeps the bar dark in a light system too. Dark 皮肤在浅色系统下也让 TabBar 保持深色。
+        ...(skin.name === 'Dark' ? { CYLTabBarUserInterfaceStyle: 'dark' } : {}),
         CYLTabBarItemTitleColor: normal,
         CYLTabBarItemSelectedTitleColor: skin.tint,
         // Full color icons are drawn as they are (`UIImageRenderingModeAlwaysOriginal`). 全彩图标按原图绘制。
@@ -502,6 +504,7 @@ function CYLMainTabBar({
   const [playAllRequest, setPlayAllRequest] = useState(0);
   // [EN] True while the user scrolls the demo list: the tab icon animations pause. [CN] 用户滚动示例列表时为 true：Tab 图标动画暂停。
   const [animationsPaused, setAnimationsPaused] = useState(false);
+  const [bottomOverlayInset, setBottomOverlayInset] = useState(0);
   const [playbackSpeed, setPlaybackSpeed] = useState(1);
   const [playbackLoops, setPlaybackLoops] = useState(false);
   // The "Rive tab icons" switch: icons.riv instead of the Lottie icons. Rive / Lottie 图标切换。
@@ -576,6 +579,7 @@ function CYLMainTabBar({
       ) : (
         <CYLDemoList
           onScrollingChanged={setAnimationsPaused}
+          bottomOverlayInset={bottomOverlayInset}
           colors={colors}
           tint={skin.tint ?? colors.tint}
           values={demoValues(skin.name, selectedIndex, shownTitleOffset)}
@@ -621,6 +625,7 @@ function CYLMainTabBar({
       </View>
       <CYLTabBar
         style={styles.tabBar}
+        onBottomOverlayInsetChange={setBottomOverlayInset}
         items={skinnedItems(skin, riveIcons)}
         styleType={styleType}
         // -addScaleAnimationOnView:repeatCount: on every tap. 每次点击播放一次缩放动画。
@@ -630,7 +635,8 @@ function CYLMainTabBar({
         selectedIndex={plusPageSelected ? -1 : selectedIndex}
         badgeStyles={skinnedBadges}
         plusButtonBadge={decorated ? { value: '1', animation: 'bounce' } : undefined}
-        tabCoverImages={decorated && coverShown ? [require('./assets/home_select_cover.png')] : []}
+        tabCoverImages={decorated && coverShown ? [HOME_COVERS[Platform.OS === 'ios' ? 'ios' : 'android'].light] : []}
+        tabCoverDarkImages={decorated && coverShown ? [HOME_COVERS[Platform.OS === 'ios' ? 'ios' : 'android'].dark] : []}
         onTabSelect={(index) => {
           setPlusPageSelected(index < 0);
           if (index < 0) return;
@@ -708,6 +714,15 @@ const PLUS_BUTTON: CYLTabBarPlusButton = {
  * ObjC 示例的标题偏移（标题对齐的 PlusButton 随之移动）与 TabBar 外观：标题 10pt，未选中红色、选中绿色。整个 TabBar 的值写在皮肤的命名值中，
  * iOS 上生成同样的 `UITabBarAppearance`。
  */
+/**
+ * The Home tab's cover per platform and appearance (Metro needs literal require paths).
+ * 首页封面，按平台与外观区分（Metro 要求 require 路径为字面量）。
+ */
+const HOME_COVERS = {
+  ios: { light: require('./assets/home_select_cover_ios_light.png'), dark: require('./assets/home_select_cover_ios_dark.png') },
+  android: { light: require('./assets/home_select_cover_android_light.png'), dark: require('./assets/home_select_cover_android_dark.png') },
+};
+
 const CONFIGURATION = {
   CYLTabBarControllerTitlePositionAdjustment: [0, -3.5],
   // -[MainTabBarController setUpLoginRequiredTabs] (issue #19). 需要登录的 Tab。

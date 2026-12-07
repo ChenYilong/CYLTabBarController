@@ -15,7 +15,7 @@ Steps for app developers: [Tab-Icon-Animation-Quick-Start](../../../docs/Tab-Ico
 | Library | Subspec | File key | Size key | Limits | Demo |
 |:---|:---|:---|:---|:---|:---|
 | Lottie 4.x | `LottieSwift` | `CYLTabBarLottieURL` | `CYLTabBarLottieSize` | iOS 13 | `Example-Swift` |
-| Lottie 2.5 | `Lottie` | same | same | Objective-C | `Example-Swift-02` |
+| Lottie 4 (2.x removed; `Lottie` = alias) | `LottieSwift` | same | same | Swift | `Example-Swift-02` |
 | PAG | `PAG`, `PAGEnterprise` | `CYLTabBarPAGURL` / `CYLTabBarPAGFilePath` | `CYLTabBarPAGSize` | [PAG-Animation](../../../docs/PAG-Animation.md) | `Example-PAG` |
 | Rive | `Rive` | `CYLTabBarRiveURL` / `CYLTabBarRiveFilePath` | `CYLTabBarRiveSize` | iOS 14, CocoaPods only; options such as `CYLTabBarAnimationOptionRiveArtboard` on the URL | `Example-Rive`, `Example-SwiftUI-Rive` |
 | SVGA | `SVGA` | `CYLTabBarSVGAURL` / `CYLTabBarSVGAFilePath` | `CYLTabBarSVGASize` | SVGAPlayerLite 1.0.8+ (a maintained fork of SVGAPlayer, same classes, Protobuf 3.27; the original SVGAPlayer pod still compiles); plays once, keeps the last frame (issue #415, [SVGA-Animation](../../../docs/SVGA-Animation.md)) | `Example-Rive` (Bell tab, after the Rive demo); Android: `Example-Android/example-rive` with `com.github.yyued:SVGAPlayer-Android:2.6.1` from JitPack, found by reflection (`CYLSVGATabBarItemAnimator.kt`); its manifest needs `tools:replace="android:allowBackup"` |
@@ -65,3 +65,7 @@ The CollectionViewClassifyMenu HAP won't install on this x86_64 emulator because
 ## Rive and PAG on x86_64: Plan 1 (x86_64 libraries), else Plan 2 (macOS session) (added 2026-11-22, owner)
 
 For tests that only run on arm64 (PAG and Rive playback): Plan 1 changes CYLTabBarController's HarmonyOS `cylanimateditem` to load x86_64 builds of the PAG and Rive libraries, brought in from GitHub, when the running system is x86_64 (`deviceInfo.abiList`). First it must compile and never crash or break other features; then make playback work. Until it passes its tests it stays behind a debug build option (only the emulator triggers it); removing that guard needs the owner's approval: ask first. If Plan 1 fails, Plan 2 hands the test to the macOS (arm64) session. Full text: `instructions.md`, "Rive and PAG on the x86_64 emulator: two plans for arm64-only tests". Status (2026-11-22): Plan 1 done for Rive and PAG behind the debug guard: `cylanimateditem/x86_64-debug-engines/{rive,pag}`, added by `tools/cyl_hap_x86_64.py install` (only the engines the app uses), turned on by `CYLAnimatedItemEngines.loadX86_64DebugEngines` in debug builds; guard removal needs the owner's approval.
+
+## One item, one icon, one badge (added 2026-11-30, owner)
+
+One `CYLAnimatedItemView` has one icon, and so does the plus button, on every platform. The badge goes on the icon; the title takes it only without an icon; never both. The plus button and the tab under it are one item. Full rule: `docs/instructions/animation.md`.

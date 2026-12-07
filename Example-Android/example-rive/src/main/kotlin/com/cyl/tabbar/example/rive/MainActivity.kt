@@ -91,6 +91,8 @@ class MainActivity : DemoTabBarActivity() {
     private val themeListener = CYLThemeManager.Listener { _, _, _ -> applySkinAnimations() }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        // [EN] The launch theme showed the launch picture; the app's own theme from here on. [CN] 启动主题显示启动图；此后使用应用自身主题。
+        setTheme(R.style.Theme_CYLTabBarExample)
         // [EN] `CourseTabBarController`: `overrideUserInterfaceStyle = .dark`, the course is dark. [CN] `CourseTabBarController`：`overrideUserInterfaceStyle = .dark`，课程为深色。
         // [EN] iOS 9a64feea: the course follows the system light / dark mode by default; `CYLDemoRiveForcesDark` restores the dark
         //      bar with white tints. [CN] iOS 9a64feea：课程默认跟随系统浅色 / 深色；`CYLDemoRiveForcesDark` 恢复白色着色的深色 TabBar。

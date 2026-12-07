@@ -520,6 +520,9 @@ extension CYLTabBar {
         // [EN] Classic style: badges of tab buttons UIKit replaced follow to the new buttons. [CN] 经典样式：角标跟随到 UIKit 替换后的新按钮。
         for item in items ?? [] {
             item.cylMoveBadgeToCurrentTabButtonIfNeeded()
+            // [EN] Both Liquid Glass layers: a badge follows its button's host between the title and the icon.
+            // [CN] 液态玻璃的两个图层：角标在标题与图标之间跟随按钮的角标宿主。
+            item.cyl_tabButton?.cyl_badgeLayerControls().forEach { $0.cylFollowBadgeHost() }
         }
         // The tab titles may have moved: lay the plus button out again so its title follows them
         // (`+alignsTitleWithTabBarItemTitles`).

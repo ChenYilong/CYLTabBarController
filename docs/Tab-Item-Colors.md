@@ -129,9 +129,16 @@ NSDictionary *live = @{
 |:---|:---|
 | 图标着色只对模板图片生效（`UIImageRenderingModeAlwaysTemplate`、SF Symbols）。以图片名传入的图标默认按原图绘制；设置 `CYLTabBarItemIconRenderingMode` 为 `"template"` 后才会被着色。网络图标（`CYLTabBarItemImageURL`）与动画图标不受渲染方式影响。 | Icon tints apply to template images only (`UIImageRenderingModeAlwaysTemplate`, SF Symbols). Icons given as image names are drawn as original by default; `CYLTabBarItemIconRenderingMode` `"template"` tints them. Network icons (`CYLTabBarItemImageURL`) and animated icons are not affected by the mode. |
 | 液态玻璃自带选中效果，不支持 `CYLTabBarItemSelectedBackgroundColor`。iOS 26 的液态玻璃由系统以自己的颜色绘制未选中的模板图标与标题，`CYLTabBarItemIconColor` 只在选中时可见（见上方 iOS 截图中未选中的 Home）。扁平样式中模板图标由其图片视图着色（所有按钮使用选中 Tab 的 appearance 中的图标颜色），"original" 图标保持原色。 | Liquid Glass draws its own selection, so `CYLTabBarItemSelectedBackgroundColor` does not apply there. On iOS 26, Liquid Glass draws unselected template icons and titles in the system's own color, so `CYLTabBarItemIconColor` shows only once selected (see the unselected Home in the iOS screenshot above). In FlatDesign, template icons are tinted by their image view (every button uses the icon colors of the selected tab's appearance), and "original" icons keep their colors. |
+| 鸿蒙：静态图标着色改为在图片的透明度之上绘制颜色（`BlendMode.SRC_IN`），不再使用 `Image.fillColor`。`53372bce` 加入的 `fillColor` 造成两个回归：未着色时 `fillColor(undefined)` 让 ArkUI 用主题前景色（浅色黑、深色白）绘制 SVG；着色时线条 SVG 的 `fill="none"` 内部被填实。已在 `CYLTabBarController` 与 `CYLAnimatedItemView` 中修复；源码守护测试 `cyltabbar/test/CYLIconFillColorGuard.test.mjs`。 | HarmonyOS: a static icon tint is painted over the picture's alpha (`BlendMode.SRC_IN`), no longer with `Image.fillColor`. The `fillColor` added in `53372bce` caused two regressions: untinted, `fillColor(undefined)` made ArkUI paint SVGs with the theme foreground color (black in light, white in dark); tinted, the `fill="none"` inside of outline SVGs was filled solid. Fixed in `CYLTabBarController` and `CYLAnimatedItemView`; source guard test `cyltabbar/test/CYLIconFillColorGuard.test.mjs`. |
 | 标题与图标颜色需要 iOS 13+（`UITabBarAppearance`），iOS 12 上忽略；经典 TabBar 的选中背景色在 iOS 12 上同样有效。 | Title and icon colors need iOS 13+ (`UITabBarAppearance`) and are ignored on iOS 12; the classic selected background works on iOS 12 too. |
 
 ## 截图 / Screenshots
+
+鸿蒙 SVG Tab 图标着色修复前后。HarmonyOS SVG tab icon tint, before and after the fix.
+
+HarmonyOS 6.0.0.112, Mate 70 Pro emulator, Windows 11, hvigor (DevEco Studio), CYLTabBarController 6bb91067 (before) and the fillColor fix on top of it (after), feat/harmony-animated-item-engines, 2026-11-30. Purpose: HarmonyOS SVG tab icon tint
+
+![HarmonyOS SVG tab icons before and after the tint fix, light and dark](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/harmonyos-tab-icon-tint-fillcolor-fix.png)
 
 | 中文 | English |
 |:---|:---|

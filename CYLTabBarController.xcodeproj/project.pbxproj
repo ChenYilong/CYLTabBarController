@@ -3282,7 +3282,7 @@
 /* Begin XCRemoteSwiftPackageReference section */
 		F7607EE5FE824189A50113F0 /* XCRemoteSwiftPackageReference "CYLDeallocBlockExecutor" */ = {
 			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "https://github.com/ChenYilong/CYLDeallocBlockExecutor.git";
+			repositoryURL = "https://github.com/ChenYilong/CYLDeallocBlockExecutor-Swift.git";
 			requirement = {
 				kind = upToNextMajorVersion;
 				minimumVersion = 1.4.0;

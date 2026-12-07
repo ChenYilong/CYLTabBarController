@@ -1,0 +1,568 @@
+diff --git a/CrossPlatform/wechat-miniprogram-cyltabbar/src/cyl-tab-bar/index.js b/CrossPlatform/wechat-miniprogram-cyltabbar/src/cyl-tab-bar/index.js
+index 796bab9e2..8b7ab9c6a 100644
+--- a/CrossPlatform/wechat-miniprogram-cyltabbar/src/cyl-tab-bar/index.js
++++ b/CrossPlatform/wechat-miniprogram-cyltabbar/src/cyl-tab-bar/index.js
+@@ -81,7 +81,7 @@ const CYL_PLAYBACK_WINDOW = 3000;
+  * [CN] 最后被点击的 Tab，App 中所有 TabBar 共享（每个 Tab 页面都有自己的 TabBar）。被点击而显示的页面立即绘制这个选中项，
+  *      而不是自己过期的选中项（之前透镜先停在上一个 Tab，随后才跳过去）。
+  */
+-const cylLastSelection = { context: '', identifier: '', time: 0 };
++const cylLastSelection = { context: '', key: '', time: 0 };
+ 
+ /**
+  * [EN] Every attached bar of the app. A tap selects the tab in each bar of the same configuration context at once, so
+@@ -95,9 +95,9 @@ const cylLastSelection = { context: '', identifier: '', time: 0 };
+ const cylLiveBars = new Set();
+ 
+ function cylRecentSelection(context) {
+-  const recent = cylLastSelection.identifier && cylLastSelection.context === context
++  const recent = cylLastSelection.key && cylLastSelection.context === context
+     && Date.now() - cylLastSelection.time < CYL_PLAYBACK_WINDOW;
+-  return recent ? cylLastSelection.identifier : '';
++  return recent ? cylLastSelection.key : '';
+ }
+ 
+ function cylBadgeText(value) {
+@@ -164,9 +164,62 @@ function cylHideItems(model, hidden) {
+   model.items = model.items.filter((item) => !hidden.includes(item.identifier));
+ }
+ 
+-/** [EN] The first tab's identifier, '' without tabs. [CN] 第一个 Tab 的标识，没有 Tab 时为 ''。 */
++/** [EN] The first tab's key, '' without tabs. [CN] 第一个 Tab 的 key，没有 Tab 时为 ''。 */
+ function cylFirstIdentifier(model) {
+-  return model.items[0] ? model.items[0].identifier : '';
++  return model.items[0] ? model.items[0].key : '';
++}
++
++/**
++ * [EN] Gives every tab and the plus button a unique `key`, the position of the tab in the bar standing in for a missing or
++ *      repeated identifier (an icon-only bar has no titles and may have no identifiers). Like iOS `selectedIndex`, the
++ *      selection is a position inside the component; identifiers and titles are only used at the edges.
++ * [CN] 为每个 Tab 与 PlusButton 生成唯一的 `key`：标识缺失或重复时用 Tab 在 TabBar 中的位置代替（纯图标 TabBar 没有标题，
++ *      也可能没有标识）。与 iOS 的 `selectedIndex` 一样，选中项在组件内部是位置；标识与标题只用于边缘转换。
++ */
++function cylAssignKeys(model) {
++  const used = new Set();
++  const unique = (candidate, position) => {
++    let key = candidate && !used.has(candidate) ? candidate : `cyl-tab-${position}`;
++    while (used.has(key)) {
++      key = `${key}-${position}`;
++    }
++    used.add(key);
++    return key;
++  };
++  const plus = model.plusButton;
++  let position = 0;
++  model.items.forEach((item, index) => {
++    if (plus && plus.index === index) {
++      plus.key = unique(plus.identifier || 'cyl-plus-button', position);
++      position += 1;
++    }
++    item.key = unique(item.identifier, position);
++    position += 1;
++  });
++  if (plus && !plus.key) {
++    plus.key = unique(plus.identifier || 'cyl-plus-button', position);
++  }
++}
++
++/** [EN] The keys in bar order, the plus button at its position. [CN] 按 TabBar 顺序排列的 key，PlusButton 在其位置上。 */
++function cylSlotKeys(model) {
++  const keys = model.items.map((item) => item.key);
++  if (model.plusButton) {
++    keys.splice(Math.min(model.plusButton.index, keys.length), 0, model.plusButton.key);
++  }
++  return keys;
++}
++
++/** [EN] The key of the first tab with this identifier, '' when none (or no identifier). [CN] 该标识的第一个 Tab 的 key，没有则 ''。 */
++function cylKeyOfIdentifier(model, identifier) {
++  if (!identifier) {
++    return '';
++  }
++  const item = model.items.find((candidate) => candidate.identifier === identifier);
++  if (item) {
++    return item.key;
++  }
++  return model.plusButton && model.plusButton.identifier === identifier ? model.plusButton.key : '';
+ }
+ 
+ /**
+@@ -307,6 +360,13 @@ Component({
+      * [CN] 选中 Tab 的标识（CYLTabBarItemIdentifier）。
+      */
+     selectedIdentifier: { type: String, value: '' },
++    /**
++     * [EN] The position of the selected tab in the bar, the plus button counted (iOS `selectedIndex`); -1 leaves the choice to
++     *      `selectedIdentifier`. Wins over `selectedIdentifier` when it changes, and works for tabs without identifiers.
++     * [CN] 选中 Tab 在 TabBar 中的位置，PlusButton 计入（iOS 的 `selectedIndex`）；-1 表示由 `selectedIdentifier` 决定。
++     *      变化时优先于 `selectedIdentifier`，适用于没有标识的 Tab。
++     */
++    selectedIndex: { type: Number, value: -1 },
+     /**
+      * [EN] Whether the user is logged in; tabs in CYLTabBarControllerLoginRequiredTabBarItemIdentifiers need it.
+      * [CN] 用户是否已登录；CYLTabBarControllerLoginRequiredTabBarItemIdentifiers 中的 Tab 需要登录。
+@@ -350,7 +410,7 @@ Component({
+   },
+ 
+   observers: {
+-    'configuration, strings, symbolsByTheme, imageBasePath, animationBasePath, selectedIdentifier, appVersion, itemStyle, glassLensStyle, hiddenIdentifiers, tabBarHeight': function () {
++    'configuration, strings, symbolsByTheme, imageBasePath, animationBasePath, selectedIdentifier, appVersion, itemStyle, glassLensStyle, hiddenIdentifiers, tabBarHeight, selectedIndex': function () {
+       this.cyl_render();
+     },
+   },
+@@ -363,8 +423,8 @@ Component({
+      */
+     show() {
+       const recent = this.cylModel ? cylRecentSelection(this.cylModel.context || '') : '';
+-      if (recent && recent !== this.data.selectedIdentifier) {
+-        this.setData({ selectedIdentifier: recent });
++      if (recent && recent !== this.cylSelectedKey) {
++        this.cyl_select(recent);
+       }
+     },
+   },
+@@ -417,15 +477,26 @@ Component({
+       if (hidden.length > 0) {
+         cylHideItems(model, hidden);
+       }
++      cylAssignKeys(model);
+       this.cylModel = model;
+       const recent = this.cylRendered ? '' : cylRecentSelection(model.context || '');
+       this.cylRendered = true;
+-      // [EN] The first render of a bar follows the tab just tapped, and keeps it as its selection.
+-      // [CN] TabBar 的首次渲染跟随刚被点击的 Tab，并把它保存为自己的选中项。
+-      const requested = recent || this.data.selectedIdentifier;
+-      const shown = model.items.some((item) => item.identifier === requested)
+-        || (model.plusButton && model.plusButton.identifier === requested);
+-      const selected = shown ? requested : cylFirstIdentifier(model);
++      // [EN] The first render of a bar follows the tab just tapped, and keeps it as its selection. Otherwise the selection
++      //      stays what the bar holds, unless `selectedIndex` or `selectedIdentifier` was set from outside.
++      // [CN] TabBar 的首次渲染跟随刚被点击的 Tab，并把它保存为自己的选中项。否则选中项保持 TabBar 自己持有的值，
++      //      除非从外部设置了 `selectedIndex` 或 `selectedIdentifier`。
++      const slotKeys = cylSlotKeys(model);
++      const indexSet = this.data.selectedIndex;
++      let requested = recent;
++      if (!requested && indexSet >= 0 && indexSet !== this.cylIndexMirror && slotKeys[indexSet]) {
++        requested = slotKeys[indexSet];
++      }
++      if (!requested && this.data.selectedIdentifier !== this.cylIdentifierMirror) {
++        requested = cylKeyOfIdentifier(model, this.data.selectedIdentifier);
++      }
++      requested = requested || this.cylSelectedKey;
++      const selected = slotKeys.includes(requested) ? requested : cylFirstIdentifier(model);
++      this.cylSelectedKey = selected;
+       const slots = model.items.map((item) => this.cyl_slot(item, selected));
+       if (model.plusButton) {
+         slots.splice(model.plusButton.index, 0, this.cyl_plusSlot(model.plusButton, selected,
+@@ -442,7 +513,7 @@ Component({
+       const itemStyle = this.cyl_itemStyle(model);
+       const styleType = cylBarStyleType(itemStyle, model.styleType);
+       this.setData({
+-        ...(recent && recent !== this.data.selectedIdentifier ? { selectedIdentifier: recent } : {}),
++        ...this.cyl_selectionMirror(model, selected),
+         cylSlots: slots,
+         cylItemStyle: itemStyle,
+         cylGlassLensStyle: cylGlassLensStyle(this.cylRequestedGlassLensStyle !== undefined
+@@ -489,7 +560,7 @@ Component({
+       if (!model) {
+         return;
+       }
+-      const keys = model.items.filter((item) => !item.lottie?.loopsWhenUnselected).map((item) => item.identifier);
++      const keys = model.items.filter((item) => !item.lottie?.loopsWhenUnselected).map((item) => item.key);
+       keys.filter((key) => key !== selected).forEach((key) => {
+         const item = this.selectComponent(`#cyl-item-${key}`);
+         if (item && typeof item.cyl_stopAnimation === 'function') {
+@@ -505,7 +576,8 @@ Component({
+      *      Tab 页面都有自己的 TabBar 实例。
+      */
+     cyl_playLottie(identifier) {
+-      const key = identifier || this.cylLottieSelected;
++      // [EN] An identifier (as the example passes) or a key. [CN] 标识（示例的传法）或 key。
++      const key = (this.cylModel && cylKeyOfIdentifier(this.cylModel, identifier)) || identifier || this.cylLottieSelected;
+       const item = this.selectComponent(`#cyl-item-${key}`);
+       if (!item) {
+         return;
+@@ -527,8 +599,8 @@ Component({
+      * [CN] 一个 Tab 的渲染数据：当前状态的图片、标题与颜色、角标，以及无障碍标签（角标作为 Tab 的一部分朗读，
+      *      例如 "Message, 3"）。
+      */
+-    cyl_slot(item, selectedIdentifier) {
+-      const selected = item.identifier === selectedIdentifier;
++    cyl_slot(item, selectedKey) {
++      const selected = item.key === selectedKey;
+       const badge = cylBadgeText(this.cylBadges[item.identifier]);
+       const isDot = badge === '•';
+       const color = selected ? item.selectedTitleColor : item.titleColor;
+@@ -556,7 +628,7 @@ Component({
+         },
+       };
+       return {
+-        key: item.identifier,
++        key: item.key,
+         isPlusButton: false,
+         selected,
+         item: itemProperties,
+@@ -635,9 +707,9 @@ Component({
+      * [CN] PlusButton 的渲染数据：按 CYLPlusButtonCenterYMultiplier（50 pt 高的 TabBar）与 CYLPlusButtonCenterYOffset
+      *      凸起，尺寸由 CYLPlusButtonSize / CYLPlusButtonImageSize 决定。
+      */
+-    cyl_plusSlot(plus, selectedIdentifier, barHeight = CYL_BAR_HEIGHT, tabTitleLine = null) {
++    cyl_plusSlot(plus, selectedKey, barHeight = CYL_BAR_HEIGHT, tabTitleLine = null) {
+       const titleLine = tabTitleLine || { iconHeight: CYL_ITEM_ICON_HEIGHT, titleOffset: 0 };
+-      const selected = plus.hasPage && plus.identifier === selectedIdentifier;
++      const selected = plus.hasPage && plus.key === selectedKey;
+       const imageWidth = plus.imageWidth || plus.width || 56;
+       const imageHeight = plus.imageHeight || plus.height || 56;
+       const titleHeight = plus.title && plus.keepsTitleVisible ? 16 : 0;
+@@ -655,7 +727,7 @@ Component({
+       const color = selected ? plus.selectedTitleColor : plus.titleColor;
+       const widthStyle = plus.width ? ` width: ${plus.width}px;` : '';
+       return {
+-        key: plus.identifier || 'cyl-plus-button',
++        key: plus.key,
+         isPlusButton: true,
+         selected,
+         showsSelection: selected && plus.showsSelection,
+@@ -707,8 +779,8 @@ Component({
+     cyl_detail(key) {
+       const model = this.cylModel;
+       const plus = model.plusButton;
+-      const isPlusButton = Boolean(plus) && key === (plus.identifier || 'cyl-plus-button');
+-      const item = isPlusButton ? plus : model.items.find((candidate) => candidate.identifier === key);
++      const isPlusButton = Boolean(plus) && key === plus.key;
++      const item = isPlusButton ? plus : model.items.find((candidate) => candidate.key === key);
+       return item ? {
+         index: this.data.cylSlots.findIndex((slot) => slot.key === key),
+         identifier: item.identifier,
+@@ -748,8 +820,8 @@ Component({
+       }
+       const model = this.cylModel;
+       const plus = model.plusButton;
+-      const isPlusButton = Boolean(plus) && key === (plus.identifier || 'cyl-plus-button');
+-      const item = isPlusButton ? plus : model.items.find((candidate) => candidate.identifier === key);
++      const isPlusButton = Boolean(plus) && key === plus.key;
++      const item = isPlusButton ? plus : model.items.find((candidate) => candidate.key === key);
+       if (!item) {
+         return;
+       }
+@@ -774,20 +846,20 @@ Component({
+         this.triggerEvent('plustap', detail);
+         return;
+       }
+-      const currentIdentifier = this.data.selectedIdentifier || cylFirstIdentifier(model);
+-      if (item.identifier === currentIdentifier) {
++      const currentKey = this.cylSelectedKey || cylFirstIdentifier(model);
++      if (key === currentKey) {
+         this.triggerEvent('reselect', detail);
+         return;
+       }
+       // [EN] Select and play at once on the tapped bar; the page's own bar continues the playback (cylPlayback).
+       // [CN] 在被点击的 TabBar 上立即选中并播放；页面自己的 TabBar 继续该播放（cylPlayback）。
+       cylLastSelection.context = model.context || '';
+-      cylLastSelection.identifier = item.identifier;
++      cylLastSelection.key = key;
+       cylLastSelection.time = Date.now();
+-      this.setData({ selectedIdentifier: item.identifier });
++      this.cyl_select(key);
+       cylLiveBars.forEach((bar) => {
+         if (bar !== this) {
+-          bar.cyl_followSelection(model.context || '', item.identifier);
++          bar.cyl_followSelection(model.context || '', key);
+         }
+       });
+       this.triggerEvent('select', detail);
+@@ -797,15 +869,13 @@ Component({
+      * [EN] Selects a tab tapped on another bar of the same context (see cylLiveBars), when this bar shows it.
+      * [CN] 选中同一上下文中另一个 TabBar 上被点击的 Tab（见 cylLiveBars），前提是本 TabBar 显示该 Tab。
+      */
+-    cyl_followSelection(context, identifier) {
++    cyl_followSelection(context, key) {
+       const model = this.cylModel;
+-      if (!model || (model.context || '') !== context || identifier === this.data.selectedIdentifier) {
++      if (!model || (model.context || '') !== context || key === this.cylSelectedKey) {
+         return;
+       }
+-      const shown = model.items.some((candidate) => candidate.identifier === identifier)
+-        || (model.plusButton && model.plusButton.identifier === identifier);
+-      if (shown) {
+-        this.setData({ selectedIdentifier: identifier });
++      if (cylSlotKeys(model).includes(key)) {
++        this.cyl_select(key);
+       }
+     },
+ 
+@@ -818,7 +888,7 @@ Component({
+       if (!model) {
+         return;
+       }
+-      const item = model.items.find((candidate) => candidate.identifier === key);
++      const item = model.items.find((candidate) => candidate.key === key);
+       // [EN] A tab's own animation wins (viewController.cyl_tabButtonAnimation). [CN] Tab 自己的动画优先。
+       const name = item?.tapAnimation || model.tapAnimation;
+       if (!name || name === 'none') {
+@@ -839,7 +909,7 @@ Component({
+      */
+     cyl_playSelectedTapAnimation() {
+       const model = this.cylModel;
+-      const key = this.data.selectedIdentifier || (model?.items[0] ? model.items[0].identifier : '');
++      const key = this.cylSelectedKey || (model?.items[0] ? model.items[0].key : '');
+       this.cyl_playTapAnimation(key);
+     },
+ 
+@@ -851,7 +921,7 @@ Component({
+     cyl_fireworks(key) {
+       const model = this.cylModel;
+       const plus = model.plusButton;
+-      const item = plus && key === (plus.identifier || 'cyl-plus-button') ? plus : model.items.find((candidate) => candidate.identifier === key);
++      const item = plus && key === plus.key ? plus : model.items.find((candidate) => candidate.key === key);
+       const color = (item && (item.selectedIconTint || item.selectedTitleColor)) || '#FF9500';
+       const delay = model.animationDuration;
+       const background = model.fireworksImage ? '' : ` background-color: ${color};`;
+@@ -916,13 +986,13 @@ Component({
+       }
+       const plus = model.plusButton;
+       const slots = this.data.cylSlots.filter((slot) => !slot.isPlusButton || plus?.hasPage);
+-      const current = this.data.selectedIdentifier || (model.items[0] ? model.items[0].identifier : '');
++      const current = this.cylSelectedKey || (model.items[0] ? model.items[0].key : '');
+       const index = slots.findIndex((slot) => slot.key === current);
+       const next = slots[index + (step > 0 ? 1 : -1)];
+       if (index < 0 || !next) {
+         return false;
+       }
+-      const item = next.isPlusButton ? plus : model.items.find((candidate) => candidate.identifier === next.key);
++      const item = next.isPlusButton ? plus : model.items.find((candidate) => candidate.key === next.key);
+       const needsLogin = item && model.loginRequiredIdentifiers.includes(item.identifier) && !this.data.loggedIn;
+       this.cyl_onTap({ currentTarget: { dataset: { key: next.key } } });
+       return !needsLogin;
+@@ -933,13 +1003,13 @@ Component({
+       if (!model?.swipeToSwitchTab) {
+         return false;
+       }
+-      const current = this.data.selectedIdentifier || (model.items[0] ? model.items[0].identifier : '');
+-      const index = model.items.findIndex((item) => item.identifier === current);
++      const current = this.cylSelectedKey || (model.items[0] ? model.items[0].key : '');
++      const index = model.items.findIndex((item) => item.key === current);
+       const next = model.items[index + (step > 0 ? 1 : -1)];
+       if (index < 0 || !next) {
+         return false;
+       }
+-      this.cyl_onTap({ currentTarget: { dataset: { key: next.identifier } } });
++      this.cyl_onTap({ currentTarget: { dataset: { key: next.key } } });
+       return true;
+     },
+ 
+@@ -951,6 +1021,47 @@ Component({
+       this.setData({ selectedIdentifier: identifier || '' });
+     },
+ 
++    /**
++     * [EN] Selects the tab at this position of the bar, the plus button counted, as `selectedIndex` does.
++     * [CN] 选中 TabBar 中该位置的 Tab（PlusButton 计入），与 `selectedIndex` 相同。
++     */
++    cyl_selectIndex(index) {
++      this.setData({ selectedIndex: Number.isInteger(index) ? index : -1 });
++    },
++
++    /**
++     * [EN] Makes the tab `key` the selection of this bar and mirrors it to `selectedIdentifier` and `selectedIndex`.
++     * [CN] 将 Tab `key` 设为本 TabBar 的选中项，并同步到 `selectedIdentifier` 与 `selectedIndex`。
++     */
++    cyl_select(key) {
++      const model = this.cylModel;
++      this.cylSelectedKey = key;
++      if (model) {
++        this.setData(this.cyl_selectionMirror(model, key));
++      }
++    },
++
++    /**
++     * [EN] The `selectedIdentifier` and `selectedIndex` of the tab `key`, remembered so that a later change from outside is
++     *      told apart from this bar's own selection.
++     * [CN] Tab `key` 对应的 `selectedIdentifier` 与 `selectedIndex`，并记住它们，以便区分之后来自外部的改动与本 TabBar 自己的选中。
++     */
++    cyl_selectionMirror(model, key) {
++      const item = model.items.find((candidate) => candidate.key === key)
++        || (model.plusButton && model.plusButton.key === key ? model.plusButton : null);
++      this.cylIdentifierMirror = item ? item.identifier : '';
++      this.cylIndexMirror = cylSlotKeys(model).indexOf(key);
++      // [EN] Only what differs: setting a property runs the observer again. [CN] 只写入有差异的值：设置属性会再次触发观察器。
++      const mirror = {};
++      if (this.data.selectedIdentifier !== this.cylIdentifierMirror) {
++        mirror.selectedIdentifier = this.cylIdentifierMirror;
++      }
++      if (this.data.selectedIndex !== this.cylIndexMirror) {
++        mirror.selectedIndex = this.cylIndexMirror;
++      }
++      return mirror;
++    },
++
+     /**
+      * [EN] Shows a badge with a number or a text on the tab with this identifier; "" or null removes it.
+      * [CN] 在该标识的 Tab 上显示数字或文字角标；"" 或 null 移除角标。
+diff --git a/CrossPlatform/wechat-miniprogram-cyltabbar/test/cyl_tab_switch.test.js b/CrossPlatform/wechat-miniprogram-cyltabbar/test/cyl_tab_switch.test.js
+index 9426513cf..d3190041b 100644
+--- a/CrossPlatform/wechat-miniprogram-cyltabbar/test/cyl_tab_switch.test.js
++++ b/CrossPlatform/wechat-miniprogram-cyltabbar/test/cyl_tab_switch.test.js
+@@ -109,7 +109,7 @@ function cylMountBar(identifiers, loopers) {
+   const bar = {
+     cylModel: {
+       context: 'test',
+-      items: identifiers.map((identifier) => ({ identifier, lottie: { loopsWhenUnselected: (loopers || []).includes(identifier) } })),
++      items: identifiers.map((identifier) => ({ identifier, key: identifier, lottie: { loopsWhenUnselected: (loopers || []).includes(identifier) } })),
+     },
+     selectComponent: (id) => items[id] || null,
+   }
+@@ -142,7 +142,7 @@ test('a tab that loops while unselected is not stopped by a switch', () => {
+ test('exactly one slot is selected after a switch (selection comes from one identifier)', () => {
+   const definition = cylDefinition('../src/cyl-tab-bar/index.js')
+   assert.equal(typeof definition.methods.cyl_slot, 'function')
+-  const model = { isDark: false, items: ['a', 'b', 'c'].map((identifier) => ({ identifier, title: identifier, image: 'x.png', selectedImage: 'y.png' })) }
++  const model = { isDark: false, items: ['a', 'b', 'c'].map((identifier) => ({ identifier, key: identifier, title: identifier, image: 'x.png', selectedImage: 'y.png' })) }
+   const context = { cylModel: model, cylBadges: {}, cylCovers: {}, cylBadgeAttributes: {}, data: {}, ...definition.methods }
+   const selectedCount = (selected) => model.items.filter((item) => context.cyl_slot(item, selected).selected === true).length
+   assert.equal(selectedCount('b'), 1)
+@@ -153,8 +153,8 @@ test('a bar shown after a tap draws the tapped tab at once, not its own stale se
+   const definition = cylDefinition('../src/cyl-tab-bar/index.js')
+   assert.equal(typeof definition.pageLifetimes.show, 'function')
+   const sent = []
+-  const model = { context: 'flicker', items: [{ identifier: 'a' }, { identifier: 'b' }] }
+-  const tapped = { cylModel: model, data: { selectedIdentifier: 'a' }, setData(patch) { sent.push(patch) }, ...definition.methods }
++  const model = { context: 'flicker', items: [{ identifier: 'a', key: 'a' }, { identifier: 'b', key: 'b' }] }
++  const tapped = { cylModel: model, cylSelectedKey: 'a', data: { selectedIdentifier: 'a', selectedIndex: 0 }, setData(patch) { sent.push(patch) }, ...definition.methods }
+   tapped.cylLongPressed = false
+   tapped.cyl_recordTap = () => {}
+   tapped.cyl_playTapAnimation = () => {}
+@@ -164,9 +164,9 @@ test('a bar shown after a tap draws the tapped tab at once, not its own stale se
+   tapped.data.loggedIn = true
+   model.loginRequiredIdentifiers = []
+   tapped.cyl_onTap({ type: 'tap', currentTarget: { dataset: { key: 'b' } } })
+-  const cached = { cylModel: model, data: { selectedIdentifier: 'a' }, setData(patch) { sent.push(patch) } }
++  const cached = { cylModel: model, cylSelectedKey: 'a', data: { selectedIdentifier: 'a', selectedIndex: 0 }, setData(patch) { sent.push(patch) }, ...definition.methods }
+   definition.pageLifetimes.show.call(cached)
+-  assert.deepEqual(sent[sent.length - 1], { selectedIdentifier: 'b' })
++  assert.deepEqual(sent[sent.length - 1], { selectedIdentifier: 'b', selectedIndex: 1 })
+ })
+ 
+ test('every live bar follows a tap before its page is shown, so the page never shows the previous tab first', () => {
+@@ -176,10 +176,10 @@ test('every live bar follows a tap before its page is shown, so the page never s
+   //      因此点击本身在同一上下文的所有存活 TabBar 中选中该 Tab，早于 wx.switchTab。
+   global.wx = { getSystemInfoSync: () => ({ theme: 'light' }), getAppBaseInfo: () => ({ theme: 'light' }) }
+   const definition = cylDefinition('../src/cyl-tab-bar/index.js')
+-  const model = { context: 'live', items: [{ identifier: 'home' }, { identifier: 'message' }], loginRequiredIdentifiers: [] }
+-  const other = { context: 'other', items: [{ identifier: 'home' }, { identifier: 'message' }], loginRequiredIdentifiers: [] }
++  const model = { context: 'live', items: [{ identifier: 'home', key: 'home' }, { identifier: 'message', key: 'message' }], loginRequiredIdentifiers: [] }
++  const other = { context: 'other', items: [{ identifier: 'home', key: 'home' }, { identifier: 'message', key: 'message' }], loginRequiredIdentifiers: [] }
+   const mount = (barModel) => {
+-    const bar = { cylModel: barModel, sent: [], data: { selectedIdentifier: 'home', loggedIn: true, cylSlots: [{ key: 'home' }, { key: 'message' }] } }
++    const bar = { cylModel: barModel, cylSelectedKey: 'home', sent: [], data: { selectedIdentifier: 'home', selectedIndex: 0, loggedIn: true, cylSlots: [{ key: 'home' }, { key: 'message' }] } }
+     Object.assign(bar, definition.methods)
+     bar.setData = (patch) => { bar.sent.push(patch); Object.assign(bar.data, patch) }
+     bar.cyl_render = () => {}
+diff --git a/CrossPlatform/wechat-miniprogram-cyltabbar/test/cyl_tab_bar_selection.test.js b/CrossPlatform/wechat-miniprogram-cyltabbar/test/cyl_tab_bar_selection.test.js
+new file mode 100644
+index 000000000..2f56e02e4
+--- /dev/null
++++ b/CrossPlatform/wechat-miniprogram-cyltabbar/test/cyl_tab_bar_selection.test.js
+@@ -0,0 +1,101 @@
++/**
++ * [EN] The selection of cyl-tab-bar is a position (iOS `selectedIndex`), never a title or an identifier alone (docs/WeChat-Mini-Program.md,
++ *      "compare tabs by index"). Three cases, each of which failed before the change and passes after it:
++ *      1. an icon-only bar: no titles, no identifiers;
++ *      2. two tabs with the same title;
++ *      3. an identifier that differs from the page identifier (here swapped, so a mix-up selects the other tab).
++ *      cyl-tab-bar runs in a small fake of the mini program `Component()` runtime that re-runs the observers on setData. Run: `npm test`.
++ * [CN] cyl-tab-bar 的选中项是位置（iOS 的 `selectedIndex`），绝不只靠标题或标识。三种情形，修改前均失败，修改后通过：
++ *      1. 纯图标 TabBar：没有标题，也没有标识；2. 两个 Tab 标题相同；3. 标识与页面标识不同（这里互换，混用会选中另一个 Tab）。
++ *      cyl-tab-bar 运行在模拟的小程序 `Component()` 运行时中，setData 后重新执行观察器。运行：`npm test`。
++ */
++const test = require('node:test')
++const assert = require('node:assert/strict')
++const path = require('node:path')
++
++function cylBar(configuration, properties) {
++  global.wx = { getSystemInfoSync: () => ({ theme: 'light' }), getAppBaseInfo: () => ({ theme: 'light' }) }
++  let definition
++  global.Component = (d) => { definition = d }
++  const file = path.join(__dirname, '../src/cyl-tab-bar/index.js')
++  delete require.cache[file]
++  require(file)
++  delete global.Component
++  const data = { ...definition.data }
++  Object.entries(definition.properties).forEach(([key, value]) => { data[key] = value.value })
++  Object.assign(data, { configuration, loggedIn: true }, properties)
++  const observed = Object.keys(definition.observers)[0].split(',').map((key) => key.trim())
++  const events = []
++  const bar = {
++    data, events, cylBadges: {}, cylCovers: {}, cylBadgeAttributes: {},
++    setData(patch, callback) {
++      Object.assign(this.data, patch)
++      if (observed.some((key) => key in patch)) this.cyl_render()
++      if (callback) callback()
++    },
++    selectComponent: () => null,
++    triggerEvent(name, detail) { events.push({ name, detail }) },
++    ...definition.methods,
++  }
++  bar.cyl_syncLottie = () => {}
++  bar.cyl_playTapAnimation = () => {}
++  bar.cyl_playTabButtonTapFeedback = () => {}
++  bar.cyl_recordTap = () => {}
++  bar.cylLongPressed = false
++  definition.lifetimes.attached.call(bar)
++  return bar
++}
++
++const selected = (bar) => bar.data.cylSlots.map((slot) => Boolean(slot.selected))
++const tap = (bar, position) => bar.cyl_onTap({ type: 'tap', currentTarget: { dataset: { key: bar.data.cylSlots[position].key } } })
++
++test('an icon-only bar (no titles, no identifiers) selects the tapped tab, not the first one', () => {
++  const bar = cylBar({
++    CYLTabBarControllerTabBarItemsAttributes: [
++      { CYLTabBarItemImage: 'a.png' }, { CYLTabBarItemImage: 'b.png' }, { CYLTabBarItemImage: 'c.png' },
++    ],
++  })
++  assert.deepEqual(selected(bar), [true, false, false])
++  assert.equal(new Set(bar.data.cylSlots.map((slot) => slot.key)).size, 3, 'every tab has its own key')
++  tap(bar, 2)
++  assert.deepEqual(selected(bar), [false, false, true])
++  assert.equal(bar.data.selectedIndex, 2, 'the selection is a position')
++  assert.equal(bar.events.find((event) => event.name === 'select').detail.index, 2)
++  tap(bar, 1)
++  assert.deepEqual(selected(bar), [false, true, false])
++  tap(bar, 1)
++  assert.equal(bar.events[bar.events.length - 1].name, 'reselect', 'the same position is a reselect')
++})
++
++test('two tabs with the same title are told apart by position', () => {
++  const bar = cylBar({
++    CYLTabBarControllerTabBarItemsAttributes: [
++      { CYLTabBarItemTitle: 'Home', CYLTabBarItemImage: 'a.png' },
++      { CYLTabBarItemTitle: 'Home', CYLTabBarItemImage: 'b.png' },
++    ],
++  })
++  tap(bar, 1)
++  assert.deepEqual(selected(bar), [false, true])
++  bar.cyl_selectIndex(0)
++  assert.deepEqual(selected(bar), [true, false], 'selectedIndex selects by position')
++  bar.setData({ selectedIndex: 1 })
++  assert.deepEqual(selected(bar), [false, true])
++})
++
++test('an identifier that differs from the page identifier selects its own tab and reports both', () => {
++  const bar = cylBar({
++    CYLTabBarControllerTabBarItemsAttributes: [
++      { CYLTabBarItemIdentifier: 'a', CYLTabBarItemPageIdentifier: 'b', CYLTabBarItemImage: 'a.png' },
++      { CYLTabBarItemIdentifier: 'b', CYLTabBarItemPageIdentifier: 'a', CYLTabBarItemImage: 'b.png' },
++    ],
++  })
++  tap(bar, 1)
++  assert.deepEqual(selected(bar), [false, true])
++  const detail = bar.events.find((event) => event.name === 'select').detail
++  assert.deepEqual([detail.index, detail.identifier, detail.pageIdentifier], [1, 'b', 'a'])
++  assert.equal(bar.data.selectedIdentifier, 'b')
++  assert.equal(bar.data.selectedIndex, 1)
++  bar.setData({ selectedIdentifier: 'a' })
++  assert.deepEqual(selected(bar), [true, false], 'selectedIdentifier still selects by identifier, not page identifier')
++  assert.equal(bar.data.selectedIndex, 0)
++})

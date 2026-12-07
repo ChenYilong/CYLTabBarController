@@ -21,7 +21,12 @@
 #if CYL_RIVE_AVAILABLE
 // [EN] The Swift views of this subspec (RiveSwift/), through the module's generated header (framework or static library).
 // [CN] 本子库的 Swift 视图（RiveSwift/），通过模块生成的头文件引入（framework 或静态库）。
-#if __has_include(<CYLAnimatedItem/CYLAnimatedItem-Swift.h>)
+#if defined(SWIFT_PACKAGE)
+// [EN] Swift Package Manager (trait `Rive`): the Swift modules this file uses through their Objective-C interface. [CN] Swift Package Manager（trait `Rive`）：本文件通过其 Objective-C 接口使用的 Swift 模块。
+#pragma clang module import CYLAnimatedItemSwift
+#pragma clang module import CYLTabBarControllerRiveSwift
+#define CYL_RIVE_SWIFT_VIEWS_AVAILABLE 1
+#elif __has_include(<CYLAnimatedItem/CYLAnimatedItem-Swift.h>)
 #import <CYLAnimatedItem/CYLAnimatedItem-Swift.h>
 #define CYL_RIVE_SWIFT_VIEWS_AVAILABLE 1
 #elif __has_include("CYLAnimatedItem-Swift.h")

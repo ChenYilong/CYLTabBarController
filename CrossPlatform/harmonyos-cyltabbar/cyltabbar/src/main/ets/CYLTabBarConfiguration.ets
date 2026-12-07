@@ -54,6 +54,13 @@ export interface CYLTabBarConfigurationResult {
   iconRenderingMode?: string;
   backgroundColor?: string;
   themeIdentifier?: string;
+  /**
+   * [EN] The chosen skin's `CYLTabBarUserInterfaceStyle` ('dark' / 'light', else ''), for `CYLTabBarController.userInterfaceStyle`:
+   *      the skin's value, else the top level one; a separate dark theme skin without either is 'dark'.
+   * [CN] 所选皮肤的 `CYLTabBarUserInterfaceStyle`（'dark' / 'light'，否则 ''），供 `CYLTabBarController.userInterfaceStyle` 使用：先取皮肤的值，
+   *      否则取顶层的值；两者都没有时，独立的深色主题皮肤为 'dark'。
+   */
+  userInterfaceStyle: string;
   plusButton?: CYLConfiguredPlusButton;
 }
 
@@ -327,6 +334,18 @@ export class CYLTabBarConfiguration {
    *      out; throws NoTabs when none is left.
    * [CN] 配置中的 TabBar；去掉其他平台与更高应用版本的 Tab；没有 Tab 时抛出 NoTabs。
    */
+  private static userInterfaceStyle(configuration: Record<string, Object>, theme: Record<string, Object> | undefined,
+    identifier: Object | undefined): string {
+    const value = theme?.['CYLTabBarUserInterfaceStyle'] ?? configuration['CYLTabBarUserInterfaceStyle'];
+    if (typeof value === 'string') {
+      const style = value.toLowerCase();
+      return style === 'dark' || style === 'light' ? style : '';
+    }
+    const isDarkSkin = identifier !== undefined && identifier === configuration['CYLTabBarControllerDarkThemeIdentifier']
+      && identifier !== configuration['CYLTabBarControllerThemeIdentifier'];
+    return isDarkSkin ? 'dark' : '';
+  }
+
   static resultWithConfiguration(configuration: Record<string, Object>, appVersion: string, darkMode: boolean): CYLTabBarConfigurationResult {
     const rawItems = configuration['CYLTabBarControllerTabBarItemsAttributes'];
     const items: CYLConfiguredTabBarItem[] = [];
@@ -412,6 +431,7 @@ export class CYLTabBarConfiguration {
       iconRenderingMode: iconRenderingMode,
       backgroundColor: pick('CYLTabBarBackgroundColor'),
       themeIdentifier: typeof themeIdentifier === 'string' ? themeIdentifier : undefined,
+      userInterfaceStyle: CYLTabBarConfiguration.userInterfaceStyle(configuration, theme, themeIdentifier),
       plusButton: CYLTabBarConfiguration.plusButtonWithConfiguration(configuration),
     };
   }

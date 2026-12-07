@@ -1,0 +1,4 @@
+module CYLAnimatedItemEngines {
+    umbrella header "CYLAnimatedItemEngines.h"
+    export *
+}

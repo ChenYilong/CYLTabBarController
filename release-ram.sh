@@ -19,7 +19,7 @@ set -u
 
 HERE="$(cd "$(dirname "$0")" && pwd)"
 
-if [ "$(uname -s)" != "Darwin" ]; then
+if [[ "$(uname -s)" != "Darwin" ]]; then
   echo "release-ram: this is the macOS script; on Windows run release-ram.ps1 (docs/Release-RAM.md)" >&2
   exit 2
 fi
@@ -34,7 +34,7 @@ SERVICE_RESTART=0
 KEEP=()
 EXTRA=()
 
-while [ $# -gt 0 ]; do
+while [[ $# -gt 0 ]]; do
   case "$1" in
     --dry-run) DRY=1; shift ;;
     --yes) YES=1; shift ;;
@@ -54,19 +54,19 @@ say() { echo "release-ram: $*"; }
 
 enabled() {
   local step="$1"
-  if [ -n "$ONLY" ]; then
+  if [[ -n "$ONLY" ]]; then
     case ",$ONLY," in *",$step,"*) ;; *) return 1 ;; esac
   fi
   case ",$SKIP," in *",$step,"*) return 1 ;; esac
   return 0
 }
 
-if [ "$DRY" = 0 ] && [ "$YES" = 0 ]; then
+if [[ "$DRY" = 0 ]] && [[ "$YES" = 0 ]]; then
   say "this quits CleanMyMac, the WeChat and HarmonyOS tools, the HarmonyOS and Android emulators, Gradle, Obsidian,"
   say "Xcode, Android Studio and Chrome, restarts Finder and the iOS simulators, mirrors the displays and hides iTerm2."
   printf 'Is nobody debugging on a simulator right now? Type yes to continue: '
   read -r answer
-  [ "$answer" = "yes" ] || { say "cancelled"; exit 1; }
+  [[ "$answer" = "yes" ]] || { say "cancelled"; exit 1; }
 fi
 
 # Quits one app: a polite quit by name, then the processes matching the pattern are killed if they are still there.
@@ -77,10 +77,10 @@ quit_app() {
     return 0
   fi
   say "apps: quitting $name"
-  [ "$DRY" = 1 ] && return 0
+  [[ "$DRY" = 1 ]] && return 0
   osascript -e "tell application \"$name\" to quit" >/dev/null 2>&1
   local waited=0
-  while [ "$waited" -lt 6 ] && pgrep -f "$pattern" >/dev/null 2>&1; do
+  while [[ "$waited" -lt 6 ]] && pgrep -f "$pattern" >/dev/null 2>&1; do
     sleep 1
     waited=$((waited + 1))
   done
@@ -107,21 +107,21 @@ step_apps() {
     local serial
     for serial in $(adb devices 2>/dev/null | awk '/^emulator-/ { print $1 }'); do
       say "apps: adb emu kill $serial"
-      [ "$DRY" = 1 ] || adb -s "$serial" emu kill >/dev/null 2>&1
+      [[ "$DRY" = 1 ]] || adb -s "$serial" emu kill >/dev/null 2>&1
     done
   fi
   quit_app "Android emulator" "qemu-system-(x86_64|aarch64).*-avd|/emulator/emulator "
   quit_app "HarmonyOS emulator" "[Hh]uawei.*[Ee]mulator|[Hh]armony[Oo][Ss].*[Ee]mulator|hmos.*emulator"
   local app
   for app in "${EXTRA[@]:-}"; do
-    [ -n "$app" ] && quit_app "$app" "/$app.app/"
+    [[ -n "$app" ]] && quit_app "$app" "/$app.app/"
   done
 }
 
 step_gradle() {
   if pgrep -f "GradleDaemon|gradle-launcher" >/dev/null 2>&1; then
     say "gradle: stopping the Gradle daemons"
-    if [ "$DRY" = 0 ]; then
+    if [[ "$DRY" = 0 ]]; then
       pkill -TERM -f "GradleDaemon|gradle-launcher" 2>/dev/null
       sleep 2
       pkill -KILL -f "GradleDaemon|gradle-launcher" 2>/dev/null
@@ -135,24 +135,24 @@ step_simulators() {
   local args=(--timeout "$TIMEOUT")
   local udid
   for udid in "${KEEP[@]:-}"; do
-    [ -n "$udid" ] && args+=(--udid "$udid")
+    [[ -n "$udid" ]] && args+=(--udid "$udid")
   done
-  [ "$SHUTDOWN_OTHERS" = 1 ] && args+=(--shutdown-others)
-  [ "$SERVICE_RESTART" = 1 ] && args+=(--allow-service-restart)
-  [ "$DRY" = 1 ] && args+=(--dry-run)
+  [[ "$SHUTDOWN_OTHERS" = 1 ]] && args+=(--shutdown-others)
+  [[ "$SERVICE_RESTART" = 1 ]] && args+=(--allow-service-restart)
+  [[ "$DRY" = 1 ]] && args+=(--dry-run)
   "$HERE/scripts/release-ram-restart-simulators.sh" "${args[@]}"
 }
 
 step_finder() {
   say "finder: closing every Finder window, then restarting Finder"
-  [ "$DRY" = 1 ] && return 0
+  [[ "$DRY" = 1 ]] && return 0
   osascript -e 'tell application "Finder" to close every window' >/dev/null 2>&1
   killall Finder >/dev/null 2>&1
   return 0
 }
 
 step_displays() {
-  if [ "$DRY" = 1 ]; then
+  if [[ "$DRY" = 1 ]]; then
     swift "$HERE/scripts/release-ram-mirror-displays.swift" --dry-run
   else
     swift "$HERE/scripts/release-ram-mirror-displays.swift"
@@ -162,12 +162,12 @@ step_displays() {
 step_transparency() {
   local current
   current="$(defaults read com.apple.universalaccess reduceTransparency 2>/dev/null || echo 0)"
-  if [ "$current" = "1" ]; then
+  if [[ "$current" = "1" ]]; then
     say "transparency: already reduced"
     return 0
   fi
   say "transparency: reducing it"
-  [ "$DRY" = 1 ] && return 0
+  [[ "$DRY" = 1 ]] && return 0
   if ! defaults write com.apple.universalaccess reduceTransparency -bool true 2>/dev/null; then
     say "transparency: macOS refused the change; set System Settings > Accessibility > Display > Reduce transparency by hand"
   fi
@@ -176,7 +176,7 @@ step_transparency() {
 
 step_iterm() {
   say "iterm: hiding every iTerm2 window (iTerm2 keeps running in the background)"
-  [ "$DRY" = 1 ] && return 0
+  [[ "$DRY" = 1 ]] && return 0
   osascript -e 'tell application "System Events" to set visible of process "iTerm2" to false' >/dev/null 2>&1 \
     || say "iterm: macOS refused (System Settings > Privacy & Security > Accessibility for your terminal); press Cmd+H in iTerm2"
   return 0

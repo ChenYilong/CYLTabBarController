@@ -29,3 +29,16 @@ by tag and kept under 200 lines: see [instructions.md](instructions.md)).
   The component may depend on those two pods (until they are extracted, the no-CYLUtils rule above still holds), and
   still never on CYLTabBarController itself, its Core or its other subspecs. CYLUtils and CYLBadge never depend on the
   component or on the tab bar.
+
+## One item, one icon, one badge (added 2026-11-30, owner)
+
+Applies to every platform.
+
+- One `CYLAnimatedItemView` has **one icon**. Do not add a second icon to it, in the library or in an example; the image
+  and the animation that take turns in the icon slot are one icon.
+- The same applies to the **plus button**.
+- A badge goes on the icon. The title takes it only when the item has no icon. **Never a badge on the title and one on
+  the icon at the same time.**
+- The plus button and the tab under it (the plus child view controller's tab button, in both Liquid Glass layers) are
+  **one item**: its icon is the plus button's, so that tab button's title takes no badge.
+- A subclass or an API that already lets an item hold a further view is not removed without asking the owner.

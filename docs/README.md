@@ -30,6 +30,7 @@
 | [CYLUtils 通用工具：超出父视图响应点击、点击动画与图片加载](CYLUtils-Helpers.md) | [CYLUtils helpers: responding outside the superview, a tap animation, and image loading](CYLUtils-Helpers.md) |
 | [Carthage 集成演示工程](Carthage-Example.md) | [Carthage integration demo project](Carthage-Example.md) |
 | [使用 Carthage 集成](Carthage.md) | [Integrating with Carthage](Carthage.md) |
+| [CocoaPods](CocoaPods.md) | [CocoaPods](CocoaPods.md) |
 | [一个配置文件生成 TabBarController](Configuration-File.md) | [One configuration file, one TabBarController](Configuration-File.md) |
 | [配置文件的本地化文本](Configuration-Localization.md) | [Localized texts in a configuration file](Configuration-Localization.md) |
 | [TabBar 配置清单](Configuration-Manifest.md) | [Tab bar configuration manifest](Configuration-Manifest.md) |
@@ -79,6 +80,8 @@
 | [在 Swift 项目中使用 CYLTabBarController](Swift-Guide.md) | [Using CYLTabBarController in Swift](Swift-Guide.md) |
 | [Swift 迁移第 ③ 阶段：协议、枚举与公开头文件](Swift-Migration-Phase3.md) | [Swift migration phase ③: protocols, enums and the public headers](Swift-Migration-Phase3.md) |
 | [iOS 核心层迁移到 Swift](Swift-Migration.md) | [Migrating the iOS core layer to Swift](Swift-Migration.md) |
+| [Swift package: on-demand engines](Swift-Package-On-Demand-Engines.md) | [Swift package: on-demand engines](Swift-Package-On-Demand-Engines.md) |
+| [Swift package slimming](Swift-Package-Slimming.md) | [Swift package slimming](Swift-Package-Slimming.md) |
 | [在 SwiftUI 项目中集成 CYLTabBarController](SwiftUI-Integration.md) | [Integrating CYLTabBarController in a SwiftUI app](SwiftUI-Integration.md) |
 | [TODO 总览与清理进度](TODO-Sweep.md) | [TODO sweep: every open TODO and its status](TODO-Sweep.md) |
 | [Tab 的无障碍与 UI 测试](Tab-Accessibility.md) | [Tab Accessibility and UI Tests](Tab-Accessibility.md) |
@@ -140,6 +143,7 @@ docs/
 ├── CYLUtils-Helpers.md
 ├── Carthage-Example.md
 ├── Carthage.md
+├── CocoaPods.md
 ├── Configuration-File.md
 ├── Configuration-Localization.md
 ├── Configuration-Manifest.md
@@ -192,6 +196,8 @@ docs/
 ├── Swift-Guide.md
 ├── Swift-Migration-Phase3.md
 ├── Swift-Migration.md
+├── Swift-Package-On-Demand-Engines.md
+├── Swift-Package-Slimming.md
 ├── SwiftUI-Integration.md
 ├── TODO-Sweep.md
 ├── Tab-Accessibility.md
@@ -347,8 +353,10 @@ docs/
 ├── instructions/
 │   ├── accessibility-localization.md
 │   ├── animation.md
+│   ├── assets.md
 │   ├── badges.md
 │   ├── behavioral.md
+│   ├── ci-cd.md
 │   ├── code.md
 │   ├── cross-platform.md
 │   ├── dependencies.md
@@ -378,9 +386,31 @@ docs/
 │       ├── README.md
 │       ├── file-inventory.tsv
 │       └── ios-core-read-order.txt
-└── todo/
-    └── 20261104/
-        └── Handover-Finish-PR-824-Then-Color-Roles-Dark-Mode-And-Device-Verification.md
+├── todo/
+│   ├── 20261104/
+│   │   └── Handover-Finish-PR-824-Then-Color-Roles-Dark-Mode-And-Device-Verification.md
+│   └── 20261201/
+│       └── Next-Release-1.100.3-Finish-SwiftPM-Parity-Then-Merge-PR-824-To-Master.md
+└── wip-patches/
+    └── 20261204/
+        ├── cyl-mp.patch
+        ├── cyl-wx-824.patch
+        ├── mac-agent-rules.patch
+        ├── mac-badge-test.patch
+        ├── mac-ci-local.patch
+        ├── mac-gif-project.patch
+        ├── mac-stash-0.patch
+        ├── mac-stash-1.patch
+        ├── mac-stash-2.patch
+        ├── mac-stash-3.patch
+        ├── mac-stash-5.patch.gz
+        ├── mac-stash-7.patch
+        ├── mac-stash-8.patch
+        ├── mac-stash-9.patch
+        ├── stash-0.patch
+        ├── stash-2.patch
+        ├── tbbis-B.patch
+        └── tbbis-C.patch
 ```
 
 <!-- navigation:end -->

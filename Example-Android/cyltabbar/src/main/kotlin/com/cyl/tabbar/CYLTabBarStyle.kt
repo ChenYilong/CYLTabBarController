@@ -4,6 +4,7 @@ import com.cyl.animateditem.CYLGlassBackdrop
 import com.cyl.animateditem.CYLGlassEffects
 import com.cyl.animateditem.CYLGlassEdge
 import android.content.res.Configuration
+import com.cyl.animateditem.cyl_styleConfiguration
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
@@ -135,7 +136,7 @@ internal fun CYLTabBar.drawShadowImage(canvas: Canvas): Boolean {
  * [EN] Whether the app runs in Dark Mode. [CN] App 是否处于深色模式。
  */
 private fun View.isInDarkMode(): Boolean =
-    (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
+    (cyl_styleConfiguration().uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
 
 /**
  * [EN] The classic tab bar (`Default` / `System`): an opaque bar below the pages with a hairline on top, as `UITabBar`
@@ -218,6 +219,7 @@ internal class CYLFlatDesignTabBarStyle : CYLTabBarStyleRenderer {
             // [EN] `UIBlurEffectStyleProminent`: a strong blur under a near-opaque system background. [CN] `UIBlurEffectStyleProminent`：强模糊，上面是接近不透明的系统背景色。
             val pages = tabBar.tabBarController?.pagesContainer
             val dark = tabBar.isInDarkMode()
+            backdrop.viewsBehindOf = tabBar.tabBarController?.cyl_backdropHost
             val blurred = pages != null && backdrop.draw(canvas, pages, tabBar.x - pages.x, tabBar.y - pages.y, rect, 0f,
                 CYLGlassEffects(saturation = 1.8f, blurRadius = 30f * tabBar.resources.displayMetrics.density))
             fillPaint.color = when {
@@ -391,6 +393,8 @@ internal class CYLLiquidGlassTabBarStyle : CYLTabBarStyleRenderer {
         //      shape under the glass would show through as a white board wherever the glass is clear or not drawn.
         // [CN] Backdrop 默认的 `Shadow`（24 dp、向下 4 dp、10 % 黑色），与 Backdrop 一样只绘制在胶囊外部：若在玻璃下方绘制填充形状，玻璃透明或未绘制的地方会露出白板。
         drawShadowOutside(canvas, shape, radius, density, dark)
+        panelBackdrop.viewsBehindOf = tabBar.tabBarController?.cyl_backdropHost
+        bubbleBackdrop.viewsBehindOf = panelBackdrop.viewsBehindOf
         val glass = pages != null && panelBackdrop.draw(canvas, pages, tabBar.x - pages.x + shape.left, tabBar.y - pages.y + shape.top, shape, radius,
             CYLGlassEffects(blurRadius = 8f * density, refractionHeight = 24f * density, refractionAmount = 24f * density))
         // [EN] The surface tint: `cyl_liquidGlassSurfaceColor` (or the app's `cyl_tabBarBackgroundColor`, often opaque white)
@@ -452,7 +456,7 @@ internal class CYLLiquidGlassTabBarStyle : CYLTabBarStyleRenderer {
     override fun drawAboveItems(tabBar: CYLTabBar, canvas: Canvas) {
         // [EN] The shared glass edge (the same sheen and rim as tags and boards) on the dock and, while pressed, the bubble's rim. [CN] 共用的玻璃边缘（与标签、看板相同的高光与细边）：胶囊上绘制，按下时气泡绘制细边。
         val density = tabBar.resources.displayMetrics.density
-        val dark = CYLGlassEdge.isDark(tabBar.resources)
+        val dark = tabBar.isInDarkMode()
         if (!panelShape.isEmpty) {
             CYLGlassEdge.drawSheen(canvas, panelShape, panelShape.height() / 2f, dark)
             CYLGlassEdge.drawRim(canvas, panelShape, panelShape.height() / 2f, density, dark)

@@ -1,6 +1,6 @@
 Pod::Spec.new do |s|
   s.name         = "CYLTabBarController"
-  s.version      = "1.100.0"
+  s.version      = "1.100.6"
   s.summary      = "Highly customizable tabBar and tabBarController for iOS"
   s.description  = "[EN]It is an iOS UI module library for adding animation to iOS tabbar items and icons with Lottie and Liquid Glass Animation.  [CN]【中国特色 TabBar】一行代码实现 Lottie +玻璃效果动画TabBar，支持中间带+号的TabBar样式，自带红点角标，支持动态刷新。【iOS26 & iPhone 17 supported】"
   s.homepage     = "https://github.com/ChenYilong/CYLTabBarController"
@@ -37,10 +37,10 @@ Pod::Spec.new do |s|
   end
 
   # [EN] CYLAnimationEngine: the animation engine alone (animator protocols, registry, factory, players, view animator),
-  #      no tab bar and no Core. Every animation library subspec (LottieSwift, LottieObjectiveC, PAG, Rive, SVGA, GIF)
+  #      no tab bar and no Core. Every animation library subspec (LottieSwift, PAG, Rive, SVGA, GIF)
   #      depends on it; an app adds it directly only to register an animator of its own.
   # [CN] CYLAnimationEngine：仅动画引擎（animator 协议、注册表、工厂、播放器、view animator），不含 TabBar，也不依赖 Core。每个动画库
-  #      子库（LottieSwift、LottieObjectiveC、PAG、Rive、SVGA、GIF）都依赖它；App 只有在注册自己的 animator 时才需要直接引入。
+  #      子库（LottieSwift、PAG、Rive、SVGA、GIF）都依赖它；App 只有在注册自己的 animator 时才需要直接引入。
   s.subspec 'CYLAnimationEngine' do |engine|
     # [EN] The engine lives in the CYLAnimatedItem pod; kept as a name for compatibility. [CN] 引擎位于 CYLAnimatedItem pod；保留此名称以兼容。
     engine.dependency 'CYLTabBarController/CYLUtils'
@@ -77,12 +77,13 @@ Pod::Spec.new do |s|
   #      播放 Lottie。TabBar 的 `CYLTabBarController/LottieSwift`（以及 PAG、Rive、SVGA、GIF……）等于 Core 加下面对应的引擎。新增动效类型只需
   #      在这里加一个 `CYLAnimatedItem<类型>`，再加一个依赖它的 TabBar 子库 `<类型>`。使用平铺名称：CocoaPods 只允许根 spec 设置
   #      `default_subspecs`，CYLAnimatedItem 的子库会被全部带入（libpag 与 libpag-enterprise、iOS 13 / 14 的要求也会在其中冲突）。
-  s.subspec 'CYLAnimatedItemLottieObjectiveC' do |lottieobjc|
-    lottieobjc.dependency 'CYLAnimatedItem/LottieObjectiveC', s.version.to_s
-  end
-
+  # [EN] Lottie 2.x (Objective-C, `LottieObjectiveC`) is no longer supported (README, "Lottie 2.x is no longer supported"): the name `Lottie`
+  #      now means Lottie-Swift (lottie-ios 4.x), so a Podfile that says `pod 'CYLTabBarController/Lottie'` keeps working and gets Lottie 4.
+  # [CN] 不再支持 Lottie 2.x（Objective-C，`LottieObjectiveC`）（README「不再支持 Lottie 2.x」）：`Lottie` 这个名字现在等于 Lottie-Swift
+  #      （lottie-ios 4.x），写了 `pod 'CYLTabBarController/Lottie'` 的 Podfile 继续可用，并得到 Lottie 4。
   s.subspec 'CYLAnimatedItemLottie' do |lottie|
-    lottie.dependency 'CYLTabBarController/CYLAnimatedItemLottieObjectiveC'
+    lottie.dependency 'CYLTabBarController/CYLAnimatedItemLottieSwift'
+    lottie.ios.deployment_target = '15.0'
   end
 
   s.subspec 'CYLAnimatedItemLottieSwift' do |lottieswift|
@@ -176,20 +177,13 @@ Pod::Spec.new do |s|
     animation.dependency 'CYLTabBarController/CYLAnimationEngine'
   end
 
+  # [EN] `Lottie` is the old name of the Lottie subspec; it is Lottie-Swift now (see `CYLAnimatedItemLottie`). `LottieObjectiveC` is removed.
+  # [CN] `Lottie` 是 Lottie 子库的旧名字，现在等于 Lottie-Swift（见 `CYLAnimatedItemLottie`）。`LottieObjectiveC` 已移除。
   s.subspec 'Lottie' do |lottie|
-    lottie.dependency 'CYLTabBarController/LottieObjectiveC'
+    lottie.dependency 'CYLTabBarController/LottieSwift'
+    lottie.ios.deployment_target = '15.0'
   end
-  
-  s.subspec 'LottieObjectiveC' do |lottieobjc|
-    # [EN] Core's engine-only Swift code (`#if CYL_ANIMATION_ENGINE_AVAILABLE`, the Swift side of the C macro) is compiled.
-    # [CN] 编译 Core 中只在有引擎时才编译的 Swift 代码（`#if CYL_ANIMATION_ENGINE_AVAILABLE`，对应同名 C 宏）。
-    lottieobjc.pod_target_xcconfig = { 'SWIFT_ACTIVE_COMPILATION_CONDITIONS' => '$(inherited) CYL_ANIMATION_ENGINE_AVAILABLE' }
-    # [EN] The tab bar (Core) plus the component's engine `CYLAnimatedItemLottieObjectiveC` (no Core).
-    # [CN] TabBar（Core）加组件的动效引擎 `CYLAnimatedItemLottieObjectiveC`（不依赖 Core）。
-    lottieobjc.dependency 'CYLTabBarController/Core'
-    lottieobjc.dependency 'CYLTabBarController/CYLAnimatedItemLottieObjectiveC'
-  end
-  
+
   s.subspec "LottieSwift" do |lottieswift|
     # [EN] Core's engine-only Swift code (`#if CYL_ANIMATION_ENGINE_AVAILABLE`, the Swift side of the C macro) is compiled.
     # [CN] 编译 Core 中只在有引擎时才编译的 Swift 代码（`#if CYL_ANIMATION_ENGINE_AVAILABLE`，对应同名 C 宏）。

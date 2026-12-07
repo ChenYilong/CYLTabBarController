@@ -10,25 +10,22 @@
 		24910CE121BD68F0C806DCA1 /* HomeViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 564BCD43A74F15C8CD0EE7A2 /* HomeViewController.swift */; };
 		4B4EF46F03FF34ED85F73821 /* tab_animated.gif in Resources */ = {isa = PBXBuildFile; fileRef = D4C6EF7A0B308B79160AE947 /* tab_animated.gif */; };
 		5203DC5996AF4DAE12EACEC8 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = C58891BEC8DA2EDBF61C45F0 /* AppDelegate.swift */; };
-		6DF169E35E6F99538B7AC68F /* Pods_WYWTabBar.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 5031C36E5DC7A12E3186861A /* Pods_WYWTabBar.framework */; };
 		8303E4F9E7636FCC829CB4C7 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 58064AE1293CF29F4E5D62D7 /* Assets.xcassets */; };
 		B2F05B13819A7EB23F57507B /* CYLDemoLocalization.swift in Sources */ = {isa = PBXBuildFile; fileRef = 16DFA15B7CF9EA08E94D18A8 /* CYLDemoLocalization.swift */; };
 		B5460ED0CD486FD5E8E97CD5 /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = E2CBA27DDE9C559CCDC2C661 /* LaunchScreen.storyboard */; };
 		C1A5CE4E0000000000000021 /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1A5CE4E0000000000000022 /* SceneDelegate.swift */; };
+		CA71A3B52C58192FB5C4F34C /* CYLTabBarController in Frameworks */ = {isa = PBXBuildFile; productRef = 5AA1832DD59F9A0FEBF7BC6F /* CYLTabBarController */; };
 		E5BEE7708A933B32F70F9288 /* DemoPageViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = AFC183EE7C750A6D3D2672EC /* DemoPageViewController.swift */; };
 		FD7111B3D03D7F81E278857D /* CYLDemo.bundle in Resources */ = {isa = PBXBuildFile; fileRef = 26721A6A438810C95F465F64 /* CYLDemo.bundle */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
 		16DFA15B7CF9EA08E94D18A8 /* CYLDemoLocalization.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = CYLDemoLocalization.swift; path = "../Example-Shared/CYLDemoLocalization.swift"; sourceTree = SOURCE_ROOT; };
-		1E8A8EDB2B58569684C8B583 /* Pods-WYWTabBar.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-WYWTabBar.debug.xcconfig"; path = "Target Support Files/Pods-WYWTabBar/Pods-WYWTabBar.debug.xcconfig"; sourceTree = "<group>"; };
 		20EA68D87FA77E20D0D66CEE /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		26721A6A438810C95F465F64 /* CYLDemo.bundle */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.plug-in"; name = CYLDemo.bundle; path = "../Example-Shared/CYLDemo.bundle"; sourceTree = SOURCE_ROOT; };
-		5031C36E5DC7A12E3186861A /* Pods_WYWTabBar.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_WYWTabBar.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		564BCD43A74F15C8CD0EE7A2 /* HomeViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeViewController.swift; sourceTree = "<group>"; };
 		58064AE1293CF29F4E5D62D7 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		5D28E288B59563014FCC6806 /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/LaunchScreen.storyboard; sourceTree = "<group>"; };
-		802CB14173D366127FAAEB65 /* Pods-WYWTabBar.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-WYWTabBar.release.xcconfig"; path = "Target Support Files/Pods-WYWTabBar/Pods-WYWTabBar.release.xcconfig"; sourceTree = "<group>"; };
 		85552CA02F92063700DA4D20 /* WYWTabBar.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = WYWTabBar.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		AFC183EE7C750A6D3D2672EC /* DemoPageViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DemoPageViewController.swift; sourceTree = "<group>"; };
 		C1A5CE4E0000000000000022 /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
@@ -41,7 +38,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				6DF169E35E6F99538B7AC68F /* Pods_WYWTabBar.framework in Frameworks */,
+				CA71A3B52C58192FB5C4F34C /* CYLTabBarController in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -51,8 +48,6 @@
 		803F7D509089676E122274DA /* Pods */ = {
 			isa = PBXGroup;
 			children = (
-				1E8A8EDB2B58569684C8B583 /* Pods-WYWTabBar.debug.xcconfig */,
-				802CB14173D366127FAAEB65 /* Pods-WYWTabBar.release.xcconfig */,
 			);
 			path = Pods;
 			sourceTree = "<group>";
@@ -63,7 +58,6 @@
 				85552CA22F92063700DA4D20 /* WYWTabBar */,
 				85552CA12F92063700DA4D20 /* Products */,
 				803F7D509089676E122274DA /* Pods */,
-				B915B01B686CAA7FF6F8CD6E /* Frameworks */,
 				16DFA15B7CF9EA08E94D18A8 /* CYLDemoLocalization.swift */,
 				26721A6A438810C95F465F64 /* CYLDemo.bundle */,
 			);
@@ -92,14 +86,6 @@
 			path = WYWTabBar;
 			sourceTree = "<group>";
 		};
-		B915B01B686CAA7FF6F8CD6E /* Frameworks */ = {
-			isa = PBXGroup;
-			children = (
-				5031C36E5DC7A12E3186861A /* Pods_WYWTabBar.framework */,
-			);
-			name = Frameworks;
-			sourceTree = "<group>";
-		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
@@ -107,18 +93,18 @@
 			isa = PBXNativeTarget;
 			buildConfigurationList = 85552CB82F92063900DA4D20 /* Build configuration list for PBXNativeTarget "WYWTabBar" */;
 			buildPhases = (
-				0E9F11FA6259C52EE5150A8B /* [CP] Check Pods Manifest.lock */,
 				85552C9C2F92063700DA4D20 /* Sources */,
 				85552C9D2F92063700DA4D20 /* Frameworks */,
 				85552C9E2F92063700DA4D20 /* Resources */,
-				3A55BC8C8661D1413AD6B9AB /* [CP] Embed Pods Frameworks */,
-				D8AF69C46207ACE36BB080B8 /* [CP] Copy Pods Resources */,
 			);
 			buildRules = (
 			);
 			dependencies = (
 			);
 			name = WYWTabBar;
+			packageProductDependencies = (
+				5AA1832DD59F9A0FEBF7BC6F /* CYLTabBarController */,
+			);
 			productName = WYWTabBar;
 			productReference = 85552CA02F92063700DA4D20 /* WYWTabBar.app */;
 			productType = "com.apple.product-type.application";
@@ -147,6 +133,9 @@
 			);
 			mainGroup = 85552C972F92063700DA4D20;
 			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				F48F4020B531B1EF5AEB18CD /* XCLocalSwiftPackageReference ".." */,
+			);
 			productRefGroup = 85552CA12F92063700DA4D20 /* Products */;
 			projectDirPath = "";
 			projectRoot = "";
@@ -169,71 +158,6 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXResourcesBuildPhase section */
-
-/* Begin PBXShellScriptBuildPhase section */
-		0E9F11FA6259C52EE5150A8B /* [CP] Check Pods Manifest.lock */ = {
-			isa = PBXShellScriptBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			inputFileListPaths = (
-			);
-			inputPaths = (
-				"${PODS_PODFILE_DIR_PATH}/Podfile.lock",
-				"${PODS_ROOT}/Manifest.lock",
-			);
-			name = "[CP] Check Pods Manifest.lock";
-			outputFileListPaths = (
-			);
-			outputPaths = (
-				"$(DERIVED_FILE_DIR)/Pods-WYWTabBar-checkManifestLockResult.txt",
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "diff \"${PODS_PODFILE_DIR_PATH}/Podfile.lock\" \"${PODS_ROOT}/Manifest.lock\" > /dev/null\nif [ $? != 0 ] ; then\n    # print error to STDERR\n    echo \"error: The sandbox is not in sync with the Podfile.lock. Run 'pod install' or update your CocoaPods installation.\" >&2\n    exit 1\nfi\n# This output is used by Xcode 'outputs' to avoid re-running this script phase.\necho \"SUCCESS\" > \"${SCRIPT_OUTPUT_FILE_0}\"\n";
-			showEnvVarsInLog = 0;
-		};
-		3A55BC8C8661D1413AD6B9AB /* [CP] Embed Pods Frameworks */ = {
-			isa = PBXShellScriptBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			inputPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-WYWTabBar/Pods-WYWTabBar-frameworks.sh",
-				"${BUILT_PRODUCTS_DIR}/CYLDeallocBlockExecutor/CYLDeallocBlockExecutor.framework",
-				"${BUILT_PRODUCTS_DIR}/lottie-ios/Lottie.framework",
-			);
-			name = "[CP] Embed Pods Frameworks";
-			outputPaths = (
-				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/CYLDeallocBlockExecutor.framework",
-				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/Lottie.framework",
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-WYWTabBar/Pods-WYWTabBar-frameworks.sh\"\n";
-			showEnvVarsInLog = 0;
-		};
-		D8AF69C46207ACE36BB080B8 /* [CP] Copy Pods Resources */ = {
-			isa = PBXShellScriptBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			inputPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-WYWTabBar/Pods-WYWTabBar-resources.sh",
-				"${PODS_ROOT}/../../CYLTabBarController/CYLAnimatedItem/Resources/CYLAnimatedItem.bundle",
-				"${PODS_ROOT}/../../CYLTabBarController/Resources/CYLTabBarController.bundle",
-			);
-			name = "[CP] Copy Pods Resources";
-			outputPaths = (
-				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/CYLAnimatedItem.bundle",
-				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/CYLTabBarController.bundle",
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-WYWTabBar/Pods-WYWTabBar-resources.sh\"\n";
-			showEnvVarsInLog = 0;
-		};
-/* End PBXShellScriptBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
 		85552C9C2F92063700DA4D20 /* Sources */ = {
@@ -264,7 +188,6 @@
 /* Begin XCBuildConfiguration section */
 		85552CB92F92063900DA4D20 /* Debug */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 1E8A8EDB2B58569684C8B583 /* Pods-WYWTabBar.debug.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
@@ -294,7 +217,6 @@
 		};
 		85552CBA2F92063900DA4D20 /* Release */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 802CB14173D366127FAAEB65 /* Pods-WYWTabBar.release.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
@@ -460,6 +382,21 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		F48F4020B531B1EF5AEB18CD /* XCLocalSwiftPackageReference ".." */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = ..;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		5AA1832DD59F9A0FEBF7BC6F /* CYLTabBarController */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = F48F4020B531B1EF5AEB18CD /* XCLocalSwiftPackageReference ".." */;
+			productName = CYLTabBarController;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = 85552C982F92063700DA4D20 /* Project object */;
 }

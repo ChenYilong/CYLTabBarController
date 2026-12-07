@@ -195,6 +195,10 @@ class CYLTabBarBadge {
 ///
 /// On Android the activity must be a `FlutterFragmentActivity`.
 class CYLTabBar extends StatefulWidget {
+  /// Set by a platform package (flutter_cyltabbar_ohos) for platforms this one has no view for.
+  static Widget Function(String viewType, Map<String, Object?> creationParams, void Function(int id) onPlatformViewCreated)?
+      platformViewBuilder;
+
   const CYLTabBar({
     super.key,
     this.items = const [],
@@ -221,6 +225,7 @@ class CYLTabBar extends StatefulWidget {
     this.badgeStyles = const [],
     this.plusButtonBadge,
     this.tabCoverImages = const [],
+    this.tabCoverDarkImages = const [],
     this.onTabSelect,
     this.onPlusButtonPress,
     this.onTabLongPress,
@@ -287,6 +292,10 @@ class CYLTabBar extends StatefulWidget {
 
   /// An image covering each tab's icon in both states, null for none.
   final List<CYLTabBarImage?> tabCoverImages;
+
+  /// The covers while the tab bar is dark (the skin's interface style first, else the system), by the same index as
+  /// [tabCoverImages]. Without an entry the light cover shows in both; an entry without a light one shows no cover.
+  final List<CYLTabBarImage?> tabCoverDarkImages;
 
   /// A tab was selected by a tap: its index in [items] and its identifier; the plus button's own page gives index -1.
   final void Function(int index, String identifier)? onTabSelect;
@@ -408,6 +417,7 @@ class _CYLTabBarState extends State<CYLTabBar> {
         'badgeStyles': _badgeStyles(widget),
         'plusButtonBadge': widget.plusButtonBadge?.toMap(),
         'tabCoverImages': _coverImages(widget),
+        'tabCoverDarkImages': _coverDarkImages(widget),
         'loggedIn': widget.loggedIn,
         'language': widget.language,
         'tabBarHidden': widget.tabBarHidden,
@@ -425,6 +435,8 @@ class _CYLTabBarState extends State<CYLTabBar> {
   static List<Map<String, Object?>?> _badgeStyles(CYLTabBar bar) => [for (final badge in bar.badgeStyles) badge?.toMap()];
 
   static List<String?> _coverImages(CYLTabBar bar) => [for (final image in bar.tabCoverImages) image?.value];
+
+  static List<String?> _coverDarkImages(CYLTabBar bar) => [for (final image in bar.tabCoverDarkImages) image?.value];
 
   @override
   void didUpdateWidget(CYLTabBar oldWidget) {
@@ -458,6 +470,10 @@ class _CYLTabBarState extends State<CYLTabBar> {
     final coverImages = _coverImages(widget);
     if (!listEquals(coverImages, _coverImages(oldWidget))) {
       channel?.invokeMethod<void>('setTabCoverImages', coverImages);
+    }
+    final coverDarkImages = _coverDarkImages(widget);
+    if (!listEquals(coverDarkImages, _coverDarkImages(oldWidget))) {
+      channel?.invokeMethod<void>('setTabCoverDarkImages', coverDarkImages);
     }
     if (widget.memoryWarningRequest > oldWidget.memoryWarningRequest) {
       channel?.invokeMethod<String>('simulateMemoryWarning').then((report) {
@@ -582,7 +598,9 @@ class _CYLTabBarState extends State<CYLTabBar> {
           },
         );
       default:
-        return const SizedBox.shrink();
+        // HarmonyOS: flutter_cyltabbar_ohos registers its builder (UNVERIFIED, static 2026-12-05).
+        return CYLTabBar.platformViewBuilder?.call(_viewType, _creationParams, _onPlatformViewCreated) ??
+            const SizedBox.shrink();
     }
   }
 }

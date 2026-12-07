@@ -157,7 +157,7 @@ FOUNDATION_EXTERN NSDictionary * _Nonnull CYLTabBarAnimationOptionsFromURL(NSURL
  */
 /*!
  * [EN] Keys for a tab's Lottie animation, aliases of the generic `CYLTabBarAnimation…` keys (either works), like the PAG and
- *      Rive keys below. Needs a Lottie subspec (`CYLTabBarController/LottieSwift` or `LottieObjectiveC`) to play; the keys
+ *      Rive keys below. Needs a Lottie subspec (`CYLTabBarController/LottieSwift`) to play; the keys
  *      always exist (without one they get a compile warning and the tab shows its image).
  *      - `CYLTabBarLottieURL`: an NSURL of a .json (or .lottie) file; `CYLTabBarLottieFilePath`: its path (NSString). The URL wins.
  *      - `CYLTabBarLottieSize`: the view size, an NSValue of CGSize (default: the icon placeholder size).
@@ -165,7 +165,7 @@ FOUNDATION_EXTERN NSDictionary * _Nonnull CYLTabBarAnimationOptionsFromURL(NSURL
  *      - `CYLTabBarLottieDarkColors`: keypath -> UIColor for Dark Mode (Lottie 4.x value providers, #442).
  *      - `CYLTabBarLottieLoopsWhenUnselected`: loops while the tab is not selected.
  * [CN] Tab 的 Lottie 动画 key，是通用 key `CYLTabBarAnimation…` 的别名（两者都可以用），与下面 PAG、Rive 的 key 相同。播放需要引入 Lottie 子库
- *      （`CYLTabBarController/LottieSwift` 或 `LottieObjectiveC`）；这些 key 总是存在（未引入时会有编译警告，Tab 显示图片）。
+ *      （`CYLTabBarController/LottieSwift`）；这些 key 总是存在（未引入时会有编译警告，Tab 显示图片）。
  *      - `CYLTabBarLottieURL`：.json（或 .lottie）文件的 NSURL；`CYLTabBarLottieFilePath`：其路径（NSString）。URL 优先。
  *      - `CYLTabBarLottieSize`：视图尺寸，CGSize 的 NSValue（默认使用图标占位尺寸）。
  *      - `CYLTabBarLottieDarkURL` / `CYLTabBarLottieDarkFilePath`：深色模式版本（#442）。
@@ -204,13 +204,12 @@ FOUNDATION_EXTERN NSString *const CYLTabBarLottieDarkFilePath CYL_LOTTIE_REQUIRE
  *              @"Icon_Shop_Active_Main.**.Color" : [UIColor colorWithRed:0.15 green:0.39 blue:0.16 alpha:1],
  *          },
  *
- *      Lottie 2.x (`CYLTabBarController/LottieObjectiveC`) ignores it; use `CYLTabBarLottieDarkFilePath` there. A dark
- *      file and dark colors can be combined: the colors then apply to the dark file.
+ *      A dark file and dark colors can be combined: the colors then apply to the dark file.
  * [CN] 一份 Lottie 文件适配深浅两种风格：keypath -> UIColor 的 NSDictionary，即界面风格为深色时使用的颜色。通过 Lottie 官方的
  *      value provider（`setValueProvider(_:keypath:)` + `ColorValueProvider`）设置，两种渲染引擎都支持；浅色模式下移除，动画恢复自身颜色。
  *      切换时保留原视图及播放进度。keypath 使用 Lottie 的语法：图层、组、元素名称用 "." 连接，"*" 匹配一个名称，"**" 匹配任意多个
  *      （见 `logHierarchyKeypaths()`），示例见上。
- *      Lottie 2.x（`CYLTabBarController/LottieObjectiveC`）不支持，请使用 `CYLTabBarLottieDarkFilePath`。深色文件与深色颜色可同时设置，
+ *      深色文件与深色颜色可同时设置，
  *      此时颜色作用于深色文件。
  */
 FOUNDATION_EXTERN NSString *const CYLTabBarLottieDarkColors CYL_LOTTIE_REQUIRED;

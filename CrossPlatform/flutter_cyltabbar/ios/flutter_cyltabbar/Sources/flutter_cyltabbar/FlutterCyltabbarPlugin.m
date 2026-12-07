@@ -1,6 +1,12 @@
 #import "FlutterCyltabbarPlugin.h"
 
+// [EN] CocoaPods has the angle-bracket umbrella header; Swift Package Manager has only the module (`@import` below), so the include is
+//      guarded (fix of the Flutter SwiftPM trial, docs/Merge-To-Master.md).
+// [CN] CocoaPods 有尖括号伞头文件；Swift Package Manager 只有模块（见下面的 `@import`），所以这里加 `__has_include` 保护
+//      （Flutter SwiftPM 试验的修复，见 docs/Merge-To-Master.md）。
+#if __has_include(<CYLTabBarController/CYLTabBarController.h>)
 #import <CYLTabBarController/CYLTabBarController.h>
+#endif
 // [EN] CYLTabBarHostView is in Swift since step 36 of the migration; the umbrella header does not import the generated Swift
 //      header (docs/Swift-Migration.md). CocoaPods: the framework or the static library's "Swift Compatibility Header";
 //      Swift Package Manager: the module.
@@ -17,7 +23,13 @@
 //      platforms"); the CYLAnimatedItem pod comes with CYLTabBarController. Without it the animation view stays empty.
 // [CN] 动画视图是 `CYLAnimatedItemView`（跨端引擎 API，见 docs/Animated-Item.md「跨端引擎 API」）；CYLAnimatedItem pod 随 CYLTabBarController
 //      一起提供。没有它时动画视图保持为空。
-#if __has_include(<CYLAnimatedItem/CYLAnimatedItem-Swift.h>)
+// [EN] Swift Package Manager has no such headers: CYLAnimatedItemView is in the module CYLAnimatedItemViews.
+// [CN] Swift Package Manager 没有这些头文件：CYLAnimatedItemView 在模块 CYLAnimatedItemViews 中。
+#if defined(SWIFT_PACKAGE)
+@import CYLAnimatedItem;
+@import CYLAnimatedItemViews;
+#define CYL_FLUTTER_ANIMATION_AVAILABLE 1
+#elif __has_include(<CYLAnimatedItem/CYLAnimatedItem-Swift.h>)
 #import <CYLAnimatedItem/CYLAnimatedItem-Swift.h>
 #define CYL_FLUTTER_ANIMATION_AVAILABLE 1
 #elif __has_include("CYLAnimatedItem-Swift.h")
@@ -131,6 +143,7 @@ static UIImage *CYLFlutterAssetImage(NSString *asset, NSObject<FlutterPluginRegi
         [self applyBadgeStyles:arguments[@"badgeStyles"]];
         [self applyPlusButtonBadge:arguments[@"plusButtonBadge"]];
         [self applyTabCoverImages:arguments[@"tabCoverImages"]];
+        [self applyTabCoverDarkImages:arguments[@"tabCoverDarkImages"]];
         id configuration = arguments[@"configuration"];
         [_hostView setConfigurationJSON:[configuration isKindOfClass:[NSString class]] ? configuration : nil];
         // [EN] The manifest to download, after the configuration: the manifest's keys are under the app's own ones.
@@ -185,6 +198,10 @@ static UIImage *CYLFlutterAssetImage(NSString *asset, NSObject<FlutterPluginRegi
     _hostView.tabCoverImages = [value isKindOfClass:[NSArray class]] ? value : nil;
 }
 
+- (void)applyTabCoverDarkImages:(id)value {
+    _hostView.tabCoverDarkImages = [value isKindOfClass:[NSArray class]] ? value : nil;
+}
+
 - (void)handleMethodCall:(FlutterMethodCall *)call result:(FlutterResult)result {
     id arguments = call.arguments;
     if ([call.method isEqualToString:@"setConfiguration"]) {
@@ -203,6 +220,8 @@ static UIImage *CYLFlutterAssetImage(NSString *asset, NSObject<FlutterPluginRegi
         [self applyPlusButtonBadge:arguments];
     } else if ([call.method isEqualToString:@"setTabCoverImages"]) {
         [self applyTabCoverImages:arguments];
+    } else if ([call.method isEqualToString:@"setTabCoverDarkImages"]) {
+        [self applyTabCoverDarkImages:arguments];
     } else if ([call.method isEqualToString:@"setTitlePositionAdjustment"]) {
         [self applyTitlePositionAdjustment:arguments];
     } else if ([call.method isEqualToString:@"simulateMemoryWarning"]) {

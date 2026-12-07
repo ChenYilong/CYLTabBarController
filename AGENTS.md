@@ -20,7 +20,9 @@ Every rule has a tag. Each tag has a visible heading with its summary; the full 
 ## File access scope (tag: `file-scope`)
 
 - By default, read files only under the path of this Git repository: the project whose folder name the reply greeting carries (`<folder>` in the `reply-greeting` tag). Never go beyond this project.
-- Reading anything outside it needs the owner's authorization. Without that permission, reading files outside the repository is forbidden.
+- Outside it, one project-related file may be read without asking. Two or more (counted per task; any listing or search counts): ask the advisor; read if it says needed; if it cannot decide, the owner authorizes.
+- Exception (owner, 2026-12-02): the attachment folder `../ChenYilong/CYLTabBarController/docs/assets/` may be read and listed without asking (tag `assets`).
+- Reads only. Never credentials or unrelated folders; the advisor grants no tool permission. The hook no longer checks shell commands (owner, 2026-11-30): follow these rules for them yourself.
 - Full rule: at reference of this tag (not required; do not read by default).
 
 ## Task workflow and sessions (tag: `task-workflow`)
@@ -28,6 +30,7 @@ Every rule has a tag. Each tag has a visible heading with its summary; the full 
 - Before any task: list the other sessions (`ListAgents`), avoid duplicate work, tell them the files you change; `Mac*` sessions take iOS, `Win*` sessions the other platforms.
 - Start with a `TODO` list and the branch; record the task in memory with the prompt verbatim and a 100 / 60 rubric; score after each step, never stop below 60; print missing points as `TODO` at the end, only on substantial progress, a score change or a new missing point (changed rows only; none for a pure notification); `DONE` only at 100.
 - A hung emulator: tell the sessions that use it, restart it, then tell all sessions it is back.
+- Before ending a turn with a question for the owner: check the task log, memory and `Context/`, then ask the advisor. A written instruction or past owner decision covers it: decide, cite it, list it. Else ask the owner.
 - Full rule: at reference of this tag (not required; do not read by default).
 
 ## Documentation and skills (tag: `documentation`)
@@ -54,6 +57,7 @@ Every rule has a tag. Each tag has a visible heading with its summary; the full 
 
 ## Animated items and optional components (tag: `animation`)
 
+- One `CYLAnimatedItemView` has one icon, and so does the plus button. The badge goes on the icon; on the title only without an icon; never both. The plus button and the tab under it count as one item.
 - `CYLAnimatedItemView` (iOS pod `CYLAnimatedItem`, Android `:cylanimateditem`, HarmonyOS `cylanimateditem`) never depends on CYLTabBarController.
 - Optional engines are isolated with guards (`CYL_LOTTIE_AVAILABLE`, `CYL_PAG_AVAILABLE`, …, in `CYLAnimatedItemMacros.h`); every key exists, without its engine it warns and shows the still image. FlatDesign code behind `CYL_FLATDESIGN_AVAILABLE`.
 - Full rule: at reference of this tag (not required; do not read by default).
@@ -77,7 +81,10 @@ Every rule has a tag. Each tag has a visible heading with its summary; the full 
 
 ## Examples and demos (tag: `examples`)
 
-- Examples import only `CYLTabBarController`; tables use the inset grouped style; demo rows never on the first tab, spread over the others; the first tab mirrors the Objective-C example.
+- iOS examples, CI and README demos take dependencies through SwiftPM versions, never CocoaPods (owner, 2026-12-04). Examples import only `CYLTabBarController`; tables use the inset grouped style; demo rows never on the first tab, spread over the others; the first tab mirrors the Objective-C example. Target names: no target of an example project has the name of a target in a Swift package it depends on (name the app target `<Name>-App`). Xcode 26.6 gave both one intermediates folder and failed with `Multiple commands produce`; Xcode 27.2 did not, so a green local build does not clear it. Check after adding or renaming a target or a package.
+- Tag lists and CYLTabBarController show Liquid Glass first, with a tap control to switch to flat; pages behind the bar have a waving gradient: `#A6FFE8` → `#B8B8C9` in light mode, `#00033F` → `#005B6B` in dark mode (the owner's iTerm2 colors on a light or dark base).
+- Principle: in light mode an example page has a light background, in dark mode a dark one, clearly different, so components are tested over both.
+- The first tab's cover is the example app's own icon, round and 37 pt, with a light and a dark image: on iOS the resources `home_select_cover_light` and `home_select_cover_dark` (`home_select_cover` keeps the light one), the image files named `home_select_cover_ios_light` / `_ios_dark` / `_android_light` / `_android_dark`; no third-party mark without the owner's go; record where the image comes from.
 - The demo adds the first tab's cover itself, later; animated icon pages offer Play all, speed, and loop; default setup: plus button with its own page, a local configuration file, a raised plus button. New demos follow `cyl-new-project`.
 - A demo list that needs sections uses a CollectionViewClassifyMenu tag list (title and icon per row, a titled section header, adaptive tag width, titles wrap up to 3 lines in an example, a More / Less toggle with its built-in icon, tap as the old cell, long press shows the subtitle in an arrow callout through the tag list's long-press API; what a title says in brackets moves into the subtitle, so tag titles stay short; tags use the library's Liquid Glass style).
 - Full rule: at reference of this tag (not required; do not read by default).
@@ -109,20 +116,38 @@ Every rule has a tag. Each tag has a visible heading with its summary; the full 
 
 ## Testing, CI and commands (tag: `testing`)
 
-- Verify before pushing (`pod lib lint … --quick` plus a build or static check) and say what could not be verified.
+- Verify before pushing (`scripts/spm-lint.sh` plus a build or static check; no `pod lib lint`, owner 2026-12-04) and say what could not be verified. **A CI result (owner, 2026-12-01):** first the CI job's command on this machine; if it cannot run here, the platform's session (`mac*` iOS, `win*` others); only then wait for GitHub CI, the last choice.
 - iOS CI runs on macOS 26 (read `.github/workflows/ios.yml`); local runs use macOS 27 / Xcode 27 and keep the environment comment current (`scripts/local-run-environment.sh`). Run scripts with bash, not zsh. Commands list in the full text.
 - Full rule: at reference of this tag (not required; do not read by default).
 
 ## Screenshots (tag: `screenshots`)
 
 - Every screenshot is committed under `docs/assets/` with its document, original pixels, labeled header / captions / footer by `scripts/stitch-screenshots.py`, checked by `scripts/check-screenshot-labels.py`; one column first; 72 px above a raised plus button. Full rules: `docs/Screenshot-Guidelines.md`.
+- **Since 2026-12-02 (issue 826), replacing the older "commit under `docs/assets/`" wording: new screenshots go to the image repository https://github.com/ChenYilong/ChenYilong, in the folder named like this repository plus `docs/assets`, which is `CYLTabBarController/docs/assets` (https://github.com/ChenYilong/ChenYilong/tree/master/CYLTabBarController/docs/assets), and documents link to them as `https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/<file>`; the steps are in `docs/Screenshot-Guidelines.md`, "Where screenshots are stored". All label and layout rules stay.**
+- Full rule: at reference of this tag (not required; do not read by default).
+
+## Attachments and images (tag: `assets`)
+
+- Attachments (screenshots and other images) live in the repository `ChenYilong/ChenYilong`, in the folder named like this repository plus `docs/assets`: `CYLTabBarController/docs/assets/`.
+- To download or load an attachment, especially an image, **use the local path first**: `../ChenYilong/CYLTabBarController/docs/assets/<file>` (a sibling of this repository's folder, assumed to exist), not `https://github.com/ChenYilong/ChenYilong/blob/master/CYLTabBarController/docs/assets/<file>`.
+- Not found locally: run `git pull` in `../ChenYilong`, look again; still not found: load the network resource (`https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/<file>`).
+- Reads only; adding files follows the `screenshots` tag. This is the one outside path the `file-scope` tag allows for images (owner, 2026-12-02).
+- Full rule: at reference of this tag (not required; do not read by default).
+
+## CI/CD waiting and local verification (tag: `ci-cd`)
+
+- Every time a task must wait for a CI result, do not idle: run the local equivalent of the CI jobs on the same commit (same command or script), and debug and fix CI failures locally first. **Watch the CI run for up to 1 hour and keep fixing CI errors as they appear** (added 2026-12-02, owner).
+- Push once after the fixes (batch them; a push no longer cancels the previous head's run); no skip markers; read results by the full head SHA; do not poll in short loops.
+- Documents-only pushes skip the CI jobs (job `changes`, `scripts/ci-changes.sh`; documents = `*.md`, `docs/`, `LICENSE`; reference = nearest commit with a green run of that workflow; only documents since it: skipped; per-job concurrency, no workflow-level group, never cancel); no skip markers; after such a push there is nothing to watch: the checks show `skipped`.
+- Query CI through the GitHub MCP first (`actions_list`, `get_job_logs`, ...), never an unauthenticated curl; an error or empty answer is UNKNOWN, never finished or green.
+- Say where each check ran: GitHub CI (which runner) or locally (macOS and Xcode version). **At every commit** check the running CI of every open PR (this PR first) and cancel the runs the commit makes useless, or give the owner the `! gh run cancel <id>` command (owner, 2026-12-04; rule 14).
 - Full rule: at reference of this tag (not required; do not read by default).
 
 ## Git, commits and pull requests (tag: `git`)
 
 - **Before any git operation, read the `git` reference doc in full, then run the git command.**
 - `touch .git/NO_AUTO_SYNC` before every commit; Commitizen style (`feat: ✨`, `fix: 🐛`, `docs: 📝` …), English only, the author line `By  @ChenYilong <luohanchenyilong@163.com>` in the body.
-- On a branch other than `master` / `main`: commit and push at the end of every turn without asking; every branch with commits has an open pull request (ask when more than two are open); push over SSH first.
+- On a branch other than `master` / `main`: commit and push at the end of every turn without asking; every branch with commits has an open pull request (ask when more than two are open); push over SSH first; pull over HTTP/1.1 before HTTP/2 (`git -c http.version=HTTP/1.1 fetch|pull|clone`; HTTP/2 streams were cancelled on the large repository; also rule 12 of tag `ci-cd`).
 - Never commit `._*` or `*.lock` files; check `docs/` for stale `TODO` / `Linux` notes before every commit.
 - Full rule: at reference of this tag (not required; do not read by default).
 
@@ -165,7 +190,9 @@ Every rule has a tag. Each tag has a visible heading with its summary; the full 
 | `macos` | macOS only: Xcode, simulator, local builds | [reference](docs/instructions/macos.md) (not required; do not read by default) |
 | `windows-harmonyos` | Windows and HarmonyOS | [reference](docs/instructions/windows-harmonyos.md) (not required; do not read by default) |
 | `testing` | Testing, CI and commands | [reference](docs/instructions/testing.md) (not required; do not read by default) |
+| `ci-cd` | Waiting for CI and local verification | [reference](docs/instructions/ci-cd.md) (not required; do not read by default) |
 | `screenshots` | Screenshots | [reference](docs/instructions/screenshots.md) (not required; do not read by default) |
+| `assets` | Attachments and images | [reference](docs/instructions/assets.md) (not required; do not read by default) |
 | `git` | Git, commits and pull requests | [reference](docs/instructions/git.md) (not required; do not read by default) |
 | `docs-lookup` | Finding the document a prompt refers to | [reference](docs/instructions/docs-lookup.md) (not required; do not read by default) |
 | `reply-greeting` | Reply greeting | [reference](docs/instructions/reply-greeting.md) (not required; do not read by default) |

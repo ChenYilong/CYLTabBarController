@@ -25,7 +25,11 @@
 #if CYL_SVGA_AVAILABLE
 // [EN] SVGAPlayerLite (the SVGA subspec's maintained fork) first; the original SVGAPlayer pod works too.
 // [CN] 优先使用 SVGAPlayerLite（SVGA 子库依赖的维护分支）；原版 SVGAPlayer pod 同样可用。
-#if __has_include(<SVGAPlayerLite/SVGA.h>)
+#if defined(SWIFT_PACKAGE)
+// [EN] SwiftPM: SVGAPlayerLite has no SVGA.h; its module is imported. [CN] SwiftPM：SVGAPlayerLite 没有 SVGA.h，导入其模块。
+#pragma clang module import SVGAPlayerLite
+#pragma clang module import CYLAnimatedItemViews
+#elif __has_include(<SVGAPlayerLite/SVGA.h>)
 #import <SVGAPlayerLite/SVGA.h>
 #elif __has_include(<SVGAPlayer/SVGA.h>)
 #import <SVGAPlayer/SVGA.h>
@@ -37,7 +41,9 @@
 
 // [EN] The Swift view of this subspec, through the module's generated header (framework or static library).
 // [CN] 本子库的 Swift 视图，通过模块生成的头文件引入（framework 或静态库）。
-#if __has_include(<CYLAnimatedItem/CYLAnimatedItem-Swift.h>)
+#if defined(SWIFT_PACKAGE)
+// [EN] The Swift view is in the module imported above. [CN] Swift 视图在上面导入的模块中。
+#elif __has_include(<CYLAnimatedItem/CYLAnimatedItem-Swift.h>)
 #import <CYLAnimatedItem/CYLAnimatedItem-Swift.h>
 #else
 #import "CYLAnimatedItem-Swift.h"

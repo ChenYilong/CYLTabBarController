@@ -4,7 +4,8 @@ import {
   CYLBadgeAppearance, CYLBadgeAnimationType, CYLOffset, CYLEdgeInsets, cyl_simulateMemoryWarning, cylBadgeTitleForRow,
   cylBadgeStyleCount, cylApplyBadgeSample, CYLTabButtonTapAnimationType, CYLImpactFeedbackStyle,
   CYLTabBarMinimizeBehavior, cyl_reportScroll, cyl_reportScrollStarted, cyl_pausesAnimationsWhileUserScrolls, cyl_reportScrollStopped, cyl_pushViewController, CYLThemeManager, CYLThemeManagerCenter,
-  cyl_tabBarItemIdentifiers, cyl_indexOfTabBarItemWithIdentifier, cyl_selectTabBarItemWithIdentifier
+  cyl_tabBarItemIdentifiers, cyl_indexOfTabBarItemWithIdentifier, cyl_selectTabBarItemWithIdentifier,
+  CYLBottomOverlayInsetStorageKey
 } from 'cyltabbar';
 import { CYLLocalizedString, cyl_localizationKey, badgeAccessibilityText, CYLTabBarDefaultHeight } from 'cyltabbar';
 import { DemoTheme, DEMO_THEMES, demoRegisterThemes } from '../demo/DemoThemes';
@@ -83,7 +84,7 @@ const CYL_BADGE_ICON: number = 30;
 struct Index {
   @State selectedIndex: number = 0;
   @State plusBadge: number = 1;
-  // [EN] Item 2: the Taobao-style cover on Home after 1.5 s (setSelectedCoverShow:). [CN] 第 2 项：1.5 秒后首页的仿淘宝封面。
+  // [EN] Item 2: the round app-icon cover on Home after 1.5 s (setSelectedCoverShow:). [CN] 第 2 项：1.5 秒后首页的圆形应用图标封面。
   @State covers: (ResourceStr | undefined)[] = [];
   @State tabs: CYLTabBarItemAttributes[] = CYL_TABS.slice();
   @State titleOffset: CYLOffset = { horizontal: 0, vertical: 0 };
@@ -182,6 +183,8 @@ struct Index {
   }
 
   /** [EN] Launch options from EntryAbility ("style|theme|screen"). [CN] 来自 EntryAbility 的启动参数。 */
+  /** [EN] The height the tab bar covers. [CN] TabBar 覆盖的高度。 */
+  @StorageProp(CYLBottomOverlayInsetStorageKey) cylBottomOverlayInset: number = 0;
   @StorageProp('cylLaunchOptions') @Watch('cylLaunchOptionsChanged') cylLaunchOptions: string = '';
 
   cylLaunchOptionsChanged(): void {
@@ -303,7 +306,7 @@ struct Index {
       this.badges[3].centerOffset = { horizontal: -1, vertical: 3 };
       this.badges[3].showBadgeValue('NEW', CYLBadgeAnimationType.Breathe);
       // [EN] The cover replaces the Home button, so its badge is cleared (MainTabBarController.m). [CN] 封面替换首页按钮，因此清除其角标。
-      this.covers = [$r('app.media.home_select_cover')];
+      this.covers = [$r('app.media.home_select_cover_light')];
       this.badges[0].clearBadge();
     }, 1500);
   }
@@ -1277,10 +1280,10 @@ struct Index {
         // [EN] FIX (HarmonyOS screenshot issue 5): the last rows scroll above the tab bar, the raised plus button and the
         //      gesture bar instead of staying under them. [CN] 修复（鸿蒙截图问题 5）：最后几行可以滚动到 TabBar、凸起的 PlusButton
         //      与手势条之上，而不是被它们挡住。
-        .contentEndOffset(CYL_LIST_END_INSET)
+        .contentEndOffset(CYL_LIST_END_INSET + this.cylBottomOverlayInset)
         // [EN] The colorful backing plate of the example (light and dark colors in resources): a gradient behind the list, so the Liquid Glass tags,
         //      cards and tail control have colors to bend (docs/instructions/examples.md). [CN] 示例的彩色背板（浅色与深色颜色在资源中）：列表后的渐变色，液态玻璃有可折射的颜色。
-        .linearGradient({ angle: 160, colors: [[$r('app.color.cyl_plate_start'), 0], [$r('app.color.cyl_plate_mid'), 0.5], [$r('app.color.cyl_plate_end'), 1]] })
+        .linearGradient({ direction: GradientDirection.RightBottom, colors: [[$r('app.color.cyl_plate_start'), 0], [$r('app.color.cyl_plate_mid'), 0.5], [$r('app.color.cyl_plate_end'), 1]] })
         .onDidScroll((offset: number) => cyl_reportScroll(offset))
         // [EN] The tab icon animations pause while the user scrolls (cyl_pausesAnimationsWhileUserScrolls). [CN] 用户滚动时 Tab 图标动画暂停。
         .onScrollStart(() => cyl_reportScrollStarted())
@@ -1365,6 +1368,8 @@ struct Index {
           }).catch(() => completion(false));
         },
         tabCoverImages: this.covers,
+        tabCoverDarkImages: this.covers.length > 0 ? [$r('app.media.home_select_cover_dark')] : [],
+        userInterfaceStyle: this.theme.userInterfaceStyle,
         plusButtonBadge: this.plusButtonBadge,
         tabBarHidden: this.tabBarHidden,
         tabBarHeight: this.tabBarHeight,

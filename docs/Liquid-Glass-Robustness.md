@@ -38,6 +38,7 @@ flowchart LR
 | [演示](#演示--demo) | [Demo](#演示--demo) |
 | [限制与验证](#限制与验证--limits-and-verification) | [Limits and verification](#限制与验证--limits-and-verification) |
 | [任务记录](#任务记录--task-log) | [Task log](#任务记录--task-log) |
+| [玻璃透视效果对比（iOS）](#cn玻璃透视效果对比ios) | [How see-through the glass is (iOS)](#enhow-see-through-the-glass-is-ios) |
 
 <!-- navigation:end -->
 
@@ -163,3 +164,16 @@ flowchart LR
 
 ![Report: the plus button's title disappears on its own page (Flutter, iOS)](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/flutter-plus-title-hidden-report.png)
 
+## [CN]玻璃透视效果对比（iOS）
+## [EN]How see-through the glass is (iOS)
+
+| 中文 | English |
+|:---|:---|
+| 本节按用户要求使用英文（见右列）。 | **Question (owner, 2026-11-30, verbatim):** "iOS与其他平台相比，液态效果差很多，检查cylanimateditemview实现，为什么iOS透视效果差这么多". In English: iOS glass looks much worse than the other platforms; check the CYLAnimatedItemView code and say why it is so much less see-through. TODO until the owner picks a fix. Rubric (100, pass 60): causes found in code: 30; each cause shown on a simulator: 30; chosen fix implemented and seen on iOS: 40. State: TODO, 60 / 100. |
+| 本节按用户要求使用英文（见右列）。 | **Decision (owner, 2026-11-30): clear glass is the iOS default** (`UIGlassEffect(style: .clear)`, `1e1b0963`). Every app using the component changes. No property selects the old regular style. Dark glass brightness has not been re-measured under the clear style. The causes below describe the code before this change. |
+| 本节按用户要求使用英文（见右列）。 | **Cause 1:** `CYLLiquidGlassView.applyEffect()` makes `UIGlassEffect()`, which is the `.regular` style: a strong blur with a milky body. The SDK also has `.clear`, which the component does not offer. Rows A and D differ only in the style. |
+| 本节按用户要求使用英文（见右列）。 | **Cause 2:** the CYLSearch demo uses a glass section board (`sectionBackgroundStyle = .liquidGlass`, ClassifyMenu `CYLTagListCardView`, a decoration view behind the cells) under glass tags, so a tag lies on a second layer of glass. Compare A with B. The Android example points every list's `backdropSource` at the page. |
+| 本节按用户要求使用英文（见右列）。 | **Cause 3:** Android and HarmonyOS draw their own 1 dp white rim and edge gradient (`CYLGlassEdge.kt`, `CYLLiquidGlass.ets`); iOS draws no rim of its own. Row F adds a layer border, which `itemBorderWidth` / `itemBorderColor` already provide. A sharper edge, not more transparency. |
+| 本节按用户要求使用英文（见右列）。 | **Not the cause:** the tint (iOS 0.10 light is lower than the other platforms' 0.5). **Not a fix:** `UIGlassContainerEffect` with chips inside the board merged them into it (row C). **Limit of clear glass:** the stripes also run through the text (rows D to F). Simulator only; no device. Increase Contrast was off; the Reduce Transparency setting could not be read. The two screenshots compared by the owner show different pages, and the other platforms' blur settings were not compared by running them. |
+
+![Six glass variants over stripes on iOS 27.2](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/ios27.2-glass-style-comparison-6bb91067.png)

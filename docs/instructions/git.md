@@ -38,7 +38,8 @@ by tag and kept under 200 lines: see [instructions.md](instructions.md)).
   `*.lock`. Gradle's `gradle.lockfile` (and `settings-gradle.lockfile`) does not end in `.lock` and stays committed.
   SonarCloud's "lock file is missing" findings (`text:S8564` package.json, `text:S8568` Gemfile, `text:S8571`
   pubspec.yaml) are therefore avoided by excluding those manifests in `.sonarcloud.properties` (`sonar.exclusions`;
-  automatic analysis ignores `sonar.issue.ignore.*` there), never by committing a lock file.
+  automatic analysis ignores `sonar.issue.ignore.*` there), never by committing a lock file. The same applies to
+  `swift:S7694` on the Flutter plugin's `Package.swift` (that one path only; added 2026-12-05).
 - **Before every commit, check `docs/` for stale notes**: search every document in `docs/` (and `README.md`) for the
   keywords **`TODO`** and **`Linux`**, and for other notes left by an environment that could not run the code
   ("without Xcode", "no simulator", "no screenshots", `无法运行`, `没有截图`):
@@ -55,6 +56,7 @@ by tag and kept under 200 lines: see [instructions.md](instructions.md)).
 - **Push over SSH first**: `git push origin <branch>` (`origin` is `git@github.com:ChenYilong/CYLTabBarController.git`).
   Use HTTPS with the `gh` credential helper only when SSH fails: its token has no `workflow` scope, so GitHub rejects
   any push that changes `.github/workflows/*` ("refusing to allow an OAuth App to create or update workflow").
+- **HTTP/1.1 first for HTTPS downloads (added 2026-12-02, owner)**: Pull git over HTTP/1.1, which has priority over HTTP/2: run `git -c http.version=HTTP/1.1 fetch|pull|clone|ls-remote ...` (or set it once with `git config http.version HTTP/1.1`). It avoids the cancelled HTTP/2 streams ("RST_STREAM", "early EOF", "fetch-pack: invalid index-pack output") seen when the large CYLTabBarController repository (about 291 MB) or its source mirror is downloaded, for example by SwiftPM, CocoaPods or a plain clone. SSH remotes are not affected. The same rule is rule 12 of the `ci-cd` tag ([ci-cd.md](ci-cd.md)).
 - Branch from the latest `master` for each issue or feature.
 - **Every new branch gets a pull request, automatically (added 2026-11-12)**: after creating a branch and pushing its first commit, open a pull request right away, without asking. Target branch: the branch it was created from (preferred); otherwise `main` or `master`.
 - **Every commit message carries the author line** `By  @ChenYilong <luohanchenyilong@163.com>` (exactly as written,
@@ -106,3 +108,10 @@ by tag and kept under 200 lines: see [instructions.md](instructions.md)).
     each branch.
   - Push only to branches that have an open pull request; do not recreate a branch that was deleted after its pull
     request was closed or merged.
+
+## Screenshot storage (added 2026-12-02)
+
+- **Since 2026-12-02 (issue 826), replacing the older "commit under `docs/assets/`" wording: new screenshots go to the image repository https://github.com/ChenYilong/ChenYilong, in the folder named like this repository plus `docs/assets`, which is `CYLTabBarController/docs/assets` (https://github.com/ChenYilong/ChenYilong/tree/master/CYLTabBarController/docs/assets), and documents link to them as `https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/<file>`; the steps are in `docs/Screenshot-Guidelines.md`, "Where screenshots are stored". All label and layout rules stay.**
+- **A release tag goes on both repositories (added 2026-12-06, owner)**: this one and the SwiftPM mirror
+  `CYLTabBarController-Swift`. Tag only with `scripts/release.sh tag <x.y.z>` on the merged commit of `master`, after CI
+  passed on that head; never `git tag` and push by hand.

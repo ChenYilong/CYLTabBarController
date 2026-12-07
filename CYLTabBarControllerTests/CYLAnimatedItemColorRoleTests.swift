@@ -35,10 +35,10 @@ final class CYLAnimatedItemColorRoleTests: XCTestCase {
                 apply: { item, resolved in (item as? LabelItem)?.extraLabel.textColor = resolved.color }))
         }
 
-        required init?(coder: NSCoder) { fatalError("init(coder:) is not used") }
+        required init?(coder _: NSCoder) { fatalError("init(coder:) is not used") }
     }
 
-    private let role = CYLAnimatedItemColorRole(id: "test.extraLabel", kind: .title, apply: { _, _ in })
+    private let role = CYLAnimatedItemColorRole(id: "test.extraLabel", kind: .title, apply: { _, _ in /* this test never applies the role */ })
     private var windows: [UIWindow] = []
 
     override func tearDown() {
@@ -60,7 +60,10 @@ final class CYLAnimatedItemColorRoleTests: XCTestCase {
     }
 
     private func rgba(_ color: UIColor?, dark: Bool = false) -> [CGFloat] {
-        var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
+        var r: CGFloat = 0
+        var g: CGFloat = 0
+        var b: CGFloat = 0
+        var a: CGFloat = 0
         color?.resolvedColor(with: UITraitCollection(userInterfaceStyle: dark ? .dark : .light)).getRed(&r, green: &g, blue: &b, alpha: &a)
         return [r, g, b, a]
     }
@@ -255,7 +258,10 @@ final class CYLAnimatedItemAnimationTintRoleEngineTests: XCTestCase {
 
     private func rgba(_ color: UIColor?) -> [CGFloat]? {
         guard let color else { return nil }
-        var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
+        var r: CGFloat = 0
+        var g: CGFloat = 0
+        var b: CGFloat = 0
+        var a: CGFloat = 0
         color.resolvedColor(with: UITraitCollection(userInterfaceStyle: .dark)).getRed(&r, green: &g, blue: &b, alpha: &a)
         return [r, g, b, a]
     }

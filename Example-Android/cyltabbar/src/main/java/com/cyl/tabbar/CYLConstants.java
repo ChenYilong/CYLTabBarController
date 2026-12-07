@@ -232,6 +232,8 @@ public final class CYLConstants {
     public static final String CYLTabBarThemeIdentifier = "CYLTabBarThemeIdentifier";
     public static final String CYLTabBarThemeValues = "CYLTabBarThemeValues";
     public static final String CYLTabBarBackgroundColor = "CYLTabBarBackgroundColor";
+    /** [EN] A skin value: the bar's interface style, "light", "dark" or "system", as on iOS. [CN] 皮肤值：TabBar 的界面样式，"light"、"dark" 或 "system"，与 iOS 相同。 */
+    public static final String CYLTabBarUserInterfaceStyle = "CYLTabBarUserInterfaceStyle";
     public static final String CYLTabBarShadowColor = "CYLTabBarShadowColor";
     /**
      * [EN] Skin value names of the bar's images and item layout, as on iOS (`UITabBarAppearance`). [CN] TabBar 图片与 Item 布局的皮肤值名称，与 iOS 相同（`UITabBarAppearance`）。
@@ -302,16 +304,23 @@ public final class CYLConstants {
     public static final float CYLTabBarItemImagePlaceholderWidth = 30f;
     public static final float CYLTabBarItemImagePlaceholderHeight = 30f;
     /**
-     * [EN] The iOS tab bar height, in dp (iOS: 49 pt). Since 2026-11-22 it is no longer the default: a CYLTabBarController
-     *      without `tabBarHeight` takes the system tab bar's height, `cyl_systemTabBarHeight(context)`.
-     * [CN] iOS 的 TabBar 高度（dp；iOS 为 49 pt）。2026-11-22 起不再是默认值：未设置 `tabBarHeight` 的 CYLTabBarController 使用系统 TabBar 的高度
-     *      `cyl_systemTabBarHeight(context)`。
+     * [EN] The iOS tab bar height, in dp (iOS: 49 pt). Since 2026-11-22 it is no longer the default: see `CYLDefaultTabBarHeight`.
+     * [CN] iOS 的 TabBar 高度（dp；iOS 为 49 pt）。2026-11-22 起不再是默认值：见 `CYLDefaultTabBarHeight`。
      */
     public static final float CYLTabBarHeight = 49f;
 
     /**
+     * [EN] The height of a CYLTabBarController without `tabBarHeight`, in dp (64), above the bottom safe area: the navigation bar of the system
+     *      apps on Android 17 (API 37, Clock and Phone measured 2026-12-01). Until then the default was `cyl_systemTabBarHeight(context)`, the
+     *      theme's Material height (80 or 56), which leaves the icon far from the title in the FlatDesign style (owner decision 2026-12-01).
+     * [CN] 未设置 `tabBarHeight` 的 CYLTabBarController 的高度（dp，64），位于底部安全区之上：即 Android 17（API 37）系统应用的导航栏（2026-12-01 实测时钟与电话）。
+     *      此前默认值为 `cyl_systemTabBarHeight(context)`，即主题中的 Material 高度（80 或 56），扁平样式下图标与标题相距过远（负责人决定 2026-12-01）。
+     */
+    public static final float CYLDefaultTabBarHeight = 64f;
+
+    /**
      * [EN] The Material 3 navigation bar's height, in dp (80): the system tab bar height when the theme does not say
-     *      otherwise. [CN] Material 3 导航栏高度（dp，80）：主题未另行说明时的系统 TabBar 高度。
+     *      otherwise, as `cyl_systemTabBarHeight` reports it. [CN] Material 3 导航栏高度（dp，80）：主题未另行说明时 `cyl_systemTabBarHeight` 的返回值。
      */
     public static final float CYLSystemTabBarHeightMaterial3 = 80f;
 
@@ -324,12 +333,12 @@ public final class CYLConstants {
      * [EN] The height of the system tab bar (Material `BottomNavigationView`) in this context's theme, in dp: the
      *      `android:minHeight` of the theme's `bottomNavigationStyle` (Material 3: 80), else Material 2's
      *      `design_bottom_navigation_height` (56), else 80 (an app without the Material library: the current Android
-     *      navigation bar). The default height of CYLTabBarController, so that with no `tabBarHeight` it is as tall as
-     *      the system tab bar, as on iOS (UITabBar) and HarmonyOS (`CYLTabBarDefaultHeight`, 56 vp). The library does not
+     *      navigation bar). No longer the default height of CYLTabBarController (`CYLDefaultTabBarHeight`): an app that wants its theme's
+     *      Material height sets `tabBarHeight` to this value. The library does not
      *      depend on Material: the theme attribute and the dimension are looked up by name.
      * [CN] 本 context 主题中系统 TabBar（Material `BottomNavigationView`）的高度（dp）：主题 `bottomNavigationStyle` 的 `android:minHeight`
      *      （Material 3：80），否则为 Material 2 的 `design_bottom_navigation_height`（56），否则为 80（没有 Material 库的 App：当前 Android 导航栏）。
-     *      这是 CYLTabBarController 的默认高度，使未设置 `tabBarHeight` 时与系统 TabBar 等高，与 iOS（UITabBar）、鸿蒙（56 vp）一致。库不依赖
+     *      它已不是 CYLTabBarController 的默认高度（见 `CYLDefaultTabBarHeight`）：需要主题 Material 高度的 App 把 `tabBarHeight` 设为此值。库不依赖
      *      Material：主题属性与尺寸按名称查找。
      */
     public static float cyl_systemTabBarHeight(@NonNull Context context) {

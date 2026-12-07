@@ -100,3 +100,11 @@ Before any task in this repository, read `docs/instructions/behavioral.md` in fu
 ## Read the git tag file before any git operation (added 2026-11-22, owner)
 
 Before any git operation (commit, push, pull, rebase, merge, branch, tag, reset, pull request), read `docs/instructions/git.md` in full, every line, then run the git command (`docs/instructions/instructions.md`, rule 6).
+
+## Reading outside the repository (updated 2026-11-30, owner)
+
+One project-related file outside the repository may be read without asking. For two or more (counted per task; a listing or search counts as two or more), ask the advisor with the paths and the reason: read if it says needed; if it cannot decide, the owner authorizes. Reads only; never credentials or unrelated folders; the advisor grants no tool permission. Name the outside files read in the reply. Since 2026-11-30 the hook does not check shell commands (owner): follow these rules for shell reads yourself. Full rule: `docs/instructions/file-scope.md`.
+
+## Review a question before asking the owner (added 2026-11-30, owner)
+
+Before ending a turn with a question for the owner: check the task log in `docs/`, the memory files for the topic and `Context/`, then ask the advisor whether the owner needs to be asked. If a written instruction or an earlier owner decision covers it, decide, carry it out, cite the source and list the decision. Ask the owner only when nothing covers it or the advisor cannot decide or is unavailable. Merges, destructive, irreversible or outward actions, credentials and money, permissions and settings, refused actions and facts only the owner knows always stay with the owner. Record "decided by the advisor, basis: …" in the task log; never copy memory or `Context/` content into this public repository. Full rule: `docs/instructions/task-workflow.md`.

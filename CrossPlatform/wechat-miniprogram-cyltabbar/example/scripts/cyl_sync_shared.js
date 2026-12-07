@@ -395,6 +395,9 @@ function cylGeneratedFiles() {
     const folder = name === 'home_select_cover' ? '' : name.split('_')[0];
     files[path.join('objc', `${name}.png`)] = fs.readFileSync(path.join(tabBarIcons, folder, `${name}.imageset`, `${name}@3x.png`));
   });
+  // [EN] The Home cover's dark image, the iOS example's. [CN] 首页封面的深色图，取自 iOS 示例。
+  files[path.join('objc', 'home_select_cover_dark.png')] =
+    fs.readFileSync(path.join(tabBarIcons, 'home_select_cover_dark.imageset', 'home_select_cover_ios_dark@3x.png'));
 
   // [EN] The holiday skins' icons (Example-Shared/Configurations/Skins/1.0.0, read by UIViewController+CYLThemeSettings),
   //      each with a copy at 45% opacity: the unselected look (`faded(_:)`), docs/ObjC-Example-Parity items 9 and 32.

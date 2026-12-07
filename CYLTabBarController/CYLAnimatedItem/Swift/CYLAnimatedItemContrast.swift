@@ -87,7 +87,10 @@ public enum CYLAnimatedItemContrast {
           为颜色 x 透明度 x `tintAlpha`（nil 时为 `defaultTintShare`）。
      */
     public static func glassReferenceLuminance(glassTint: UIColor?, tintAlpha: CGFloat?) -> CGFloat {
-        var red: CGFloat = 0, green: CGFloat = 0, blue: CGFloat = 0, alpha: CGFloat = 0
+        var red: CGFloat = 0
+        var green: CGFloat = 0
+        var blue: CGFloat = 0
+        var alpha: CGFloat = 0
         guard let tint = glassTint,
               tint.resolvedColor(with: UITraitCollection(userInterfaceStyle: .dark)).getRed(&red, green: &green, blue: &blue, alpha: &alpha),
               alpha > 0 else {
@@ -115,7 +118,10 @@ public enum CYLAnimatedItemContrast {
           渲染玻璃的 0.28 下限不适用。
      */
     public static func flatReferenceLuminance(fill: UIColor?, traits: UITraitCollection) -> CGFloat {
-        var red: CGFloat = 0, green: CGFloat = 0, blue: CGFloat = 0, alpha: CGFloat = 0
+        var red: CGFloat = 0
+        var green: CGFloat = 0
+        var blue: CGFloat = 0
+        var alpha: CGFloat = 0
         guard let fill, fill.resolvedColor(with: traits).getRed(&red, green: &green, blue: &blue, alpha: &alpha), alpha > 0 else { return 0 }
         return relativeLuminance(red: red * alpha, green: green * alpha, blue: blue * alpha)
     }
@@ -125,8 +131,14 @@ public enum CYLAnimatedItemContrast {
      [CN] `color` 是否为静态颜色：用浅色与深色 trait 解析得到相同颜色。
      */
     public static func isStatic(_ color: UIColor) -> Bool {
-        var lr: CGFloat = 0, lg: CGFloat = 0, lb: CGFloat = 0, la: CGFloat = 0
-        var dr: CGFloat = 0, dg: CGFloat = 0, db: CGFloat = 0, da: CGFloat = 0
+        var lr: CGFloat = 0
+        var lg: CGFloat = 0
+        var lb: CGFloat = 0
+        var la: CGFloat = 0
+        var dr: CGFloat = 0
+        var dg: CGFloat = 0
+        var db: CGFloat = 0
+        var da: CGFloat = 0
         guard color.resolvedColor(with: UITraitCollection(userInterfaceStyle: .light)).getRed(&lr, green: &lg, blue: &lb, alpha: &la),
               color.resolvedColor(with: UITraitCollection(userInterfaceStyle: .dark)).getRed(&dr, green: &dg, blue: &db, alpha: &da) else {
             return false
@@ -149,7 +161,10 @@ public enum CYLAnimatedItemContrast {
     /// [EN] The same against a reference luminance given by the caller. [CN] 同上，对照由调用方给出的参考亮度。
     public static func adjusted(_ color: UIColor, referenceLuminance reference: CGFloat, minimumContrast: CGFloat) -> UIColor {
         guard isStatic(color) else { return color }
-        var red: CGFloat = 0, green: CGFloat = 0, blue: CGFloat = 0, alpha: CGFloat = 0
+        var red: CGFloat = 0
+        var green: CGFloat = 0
+        var blue: CGFloat = 0
+        var alpha: CGFloat = 0
         guard color.getRed(&red, green: &green, blue: &blue, alpha: &alpha) else { return color }
         let hsl = hslFromRGB(red: min(max(red, 0), 1), green: min(max(green, 0), 1), blue: min(max(blue, 0), 1))
         func contrast(_ lightness: CGFloat) -> CGFloat {
@@ -181,7 +196,8 @@ public enum CYLAnimatedItemContrast {
 
     /** [EN] HSL of an sRGB color, all 0...1. [CN] sRGB 颜色的 HSL，均为 0...1。 */
     public static func hslFromRGB(red: CGFloat, green: CGFloat, blue: CGFloat) -> (hue: CGFloat, saturation: CGFloat, lightness: CGFloat) {
-        let high = max(red, green, blue), low = min(red, green, blue)
+        let high = max(red, green, blue)
+        let low = min(red, green, blue)
         let lightness = (high + low) / 2
         let delta = high - low
         guard delta > 0 else { return (0, 0, lightness) }

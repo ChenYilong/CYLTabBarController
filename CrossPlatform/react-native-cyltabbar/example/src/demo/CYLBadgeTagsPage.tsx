@@ -75,8 +75,8 @@ export function CYLBadgeTagsPage({ colors, onClose }: Readonly<{ colors: Colors;
   );
 }
 
-const LIGHT_PLATE = 'linear-gradient(135deg, #FFB199, #7EC8E3, #C3AED6)';
-const DARK_PLATE = 'linear-gradient(135deg, #5B2A3C, #1F4A63, #3B2D5C)';
+const LIGHT_PLATE = 'linear-gradient(to bottom right, #A6FFE8, #AFDCD9, #B8B8C9)';
+const DARK_PLATE = 'linear-gradient(to bottom right, #00033F, #002F55, #005B6B)';
 
 const styles = StyleSheet.create({
   page: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 },

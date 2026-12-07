@@ -1,6 +1,6 @@
 ---
 name: cyl-verify
-description: "How to build, test and check CYLTabBarController and its demos, run the simulator safely, and read common failures. Use before saying a change works, before pushing, and when a demo does not build."
+description: "How to build, test and check CYLTabBarController and its demos, run the simulator safely, and read common failures. Use before saying a change works, before pushing, and when a demo does not build. Also for CI: query CI through the GitHub MCP, never an unauthenticated curl."
 ---
 
 # Verify
@@ -79,7 +79,7 @@ when the versions are unchanged and rewrites it when macOS or Xcode differs (Xco
 ## Commands
 
 ```sh
-pod lib lint CYLTabBarController.podspec --quick            # before every push
+scripts/spm-lint.sh                                          # before every push (replaced pod lib lint, 2026-12-04)
 scripts/unit-tests.sh "iPhone 17 Pro Max"                   # the unit tests (scheme CYLTabBarController-Framework)
 scripts/ci-build-example.sh <demo folder>                   # one demo, as CI builds it
 scripts/plus-child-theme-test.sh "iPhone 17 Pro Max"        # plus child + theme, on a simulator
@@ -265,3 +265,33 @@ The CollectionViewClassifyMenu HAP won't install on this x86_64 emulator because
 ## Rive and PAG on x86_64: Plan 1 (x86_64 libraries), else Plan 2 (macOS session) (added 2026-11-22, owner)
 
 For tests that only run on arm64 (PAG and Rive playback): Plan 1 changes CYLTabBarController's HarmonyOS `cylanimateditem` to load x86_64 builds of the PAG and Rive libraries, brought in from GitHub, when the running system is x86_64 (`deviceInfo.abiList`). First it must compile and never crash or break other features; then make playback work. Until it passes its tests it stays behind a debug build option (only the emulator triggers it); removing that guard needs the owner's approval: ask first. If Plan 1 fails, Plan 2 hands the test to the macOS (arm64) session. Full text: `instructions.md`, "Rive and PAG on the x86_64 emulator: two plans for arm64-only tests". Status (2026-11-22): Plan 1 done for Rive and PAG behind the debug guard: `cylanimateditem/x86_64-debug-engines/{rive,pag}`, added by `tools/cyl_hap_x86_64.py install` (only the engines the app uses), turned on by `CYLAnimatedItemEngines.loadX86_64DebugEngines` in debug builds; guard removal needs the owner's approval.
+
+## Getting a CI result (added 2026-12-01, owner)
+
+Local first: run the CI job's own command on the commit to be pushed. If it cannot run here, ask the platform's session (`mac*` for iOS, `win*` for other platforms, same repository, online). Only then wait for GitHub CI, the last choice. Job-to-command table and limits: `docs/instructions/testing.md`.
+
+## Screenshot storage (added 2026-12-02)
+
+- **Since 2026-12-02 (issue 826), replacing the older "commit under `docs/assets/`" wording: new screenshots go to the image repository https://github.com/ChenYilong/ChenYilong, in the folder named like this repository plus `docs/assets`, which is `CYLTabBarController/docs/assets` (https://github.com/ChenYilong/ChenYilong/tree/master/CYLTabBarController/docs/assets), and documents link to them as `https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/<file>`; the steps are in `docs/Screenshot-Guidelines.md`, "Where screenshots are stored". All label and layout rules stay.**
+
+## Waiting for a CI result (tag `ci-cd`, added 2026-12-02)
+
+Whenever you wait for CI: do not idle. Run the local equivalent of each applicable job on the same commit (same command or script, see
+`docs/instructions/testing.md`), debug and fix a failing job locally with the job's own command, push once (batch the fixes), read runs by the full head SHA, and report where each check ran (GitHub CI runner, or local macOS and Xcode version). Full rule:
+`docs/instructions/ci-cd.md`.
+After a push, watch the CI run for up to 1 hour and keep fixing CI errors as they appear (a monitor on `gh run list --commit <full head SHA>`,
+fix and push once per failure, watch the new head); a run still queued after the hour is reported as queued.
+
+Documents-only pushes skip the CI jobs (added 2026-12-02): every workflow starts with the job `changes (documents only?)` (`scripts/ci-changes.sh`,
+per push, `before` to head); it runs the jobs unless every file changed since the nearest earlier commit with a green run of that workflow is a document (`*.md`, `docs/`, `LICENSE`). Concurrency is per job (never workflow-level), `cancel-in-progress: false`, so a documents run never cancels or waits behind a code run. A skipped documents head proves nothing about the code: read the last code commit's runs. Rule 10 of `docs/instructions/ci-cd.md`.
+No skip markers in commit messages. After a documents-only push there is nothing to watch: the checks show `skipped`.
+
+## GitHub MCP first for every CI query (added 2026-12-02)
+
+Observed in CYLSearchViewController: a background watcher that polled `api.github.com` with `curl` hit the unauthenticated limit (60 requests per hour per IP, shared by every session on the machine), got an error body, and one version read the empty answer as "all finished" and reported a false result. The GitHub MCP is authenticated and was not limited.
+- To read the state of CI (workflow runs, jobs, job logs, check runs, pull request status, branch protection, rulesets, run cancel or re-run), use the GitHub MCP tools first: `actions_list`, `actions_get`, `get_job_logs`, `pull_request_read` (`get_status`), `list_branches`, `actions_run_trigger`. Do not use `curl`, WebFetch or the unauthenticated REST API for this.
+- `curl` against `api.github.com` is allowed only when the MCP cannot answer, and then with a token (`GH_TOKEN`) and never in a loop faster than one request per 60 seconds. An answer without the expected field (for example no `workflow_runs`), an HTTP 403 or 429, or an empty body means UNKNOWN. UNKNOWN is never "finished", never "green" and never "no failure"; report it and retry through the MCP.
+- A background watcher (Monitor with an until loop) must not decide from a bare `curl` answer. It may only (a) poll slowly with a token and treat any error as UNKNOWN, or (b) just notify when a time limit has passed, after which the agent asks the MCP. The final answer about a run always comes from an MCP call made in the agent's own turn.
+- In CI workflow files, `gh api` with `GH_TOKEN: ${{ github.token }}` is fine (the job token has its own limit).
+- When a result looks surprising (a job "finished" in a minute, a count of zero), check it once through the MCP before reporting.
+- Git downloads use HTTP/1.1 before HTTP/2 (added 2026-12-02): `git -c http.version=HTTP/1.1 fetch|pull|clone|ls-remote ...`; HTTP/2 streams were cancelled while the large repository was downloaded. Rule 12 of `docs/instructions/ci-cd.md`; also in `docs/instructions/git.md`.

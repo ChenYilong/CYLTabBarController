@@ -475,6 +475,11 @@ class CYLTabBarItemButton(context: Context, val item: CYLTabBarItem, val index: 
  */
 class CYLTabBar(context: Context) : ViewGroup(context) {
 
+    override fun onAttachedToWindow() {
+        super.onAttachedToWindow()
+        com.cyl.animateditem.cyl_noteWindowBackground(this)
+    }
+
     /**
      * [EN] `tabBarController`: the owner. [CN] 所属控制器。
      */
@@ -886,6 +891,10 @@ class CYLTabBar(context: Context) : ViewGroup(context) {
      */
     fun cyl_reloadTabButtons() {
         val controller = tabBarController ?: return
+        // [EN] A cover belongs to its tab, not to one button view: it moves to the rebuilt button, as iOS puts it back. [CN] 封面属于 Tab 而非某个按钮视图：随重建移到新按钮上，与 iOS 放回封面一致。
+        val covers = buttons.map { button -> button.cyl_coverView.also { button.cyl_coverView = null } }
+        val oldButtons = buttons.toList()
+        val oldPlus = plusButton
         for (button in buttons) removeView(button)
         buttons.clear()
         plusButton?.let { removeView(it) }
@@ -911,6 +920,34 @@ class CYLTabBar(context: Context) : ViewGroup(context) {
         cyl_moreButton?.let { removeView(it) }
         cyl_moreButton = null
         cyl_updateMoreButton()
+        covers.forEachIndexed { index, cover -> if (cover != null) buttons.getOrNull(index)?.cyl_coverView = cover }
+        cyl_carryBadgesOver(oldButtons, oldPlus)
+    }
+
+    /**
+     * [EN] A rebuilt tab keeps its badge (a skin, an update of one tab and a reload make new buttons): the badge moves to the new button of the same tab, found by
+     *      its `CYLTabBarItemIdentifier`, else by its index while the tabs are as many as before. The plus button, if it is a new view, takes its badge over too.
+     *      iOS updates the items in place, so a badge never goes anywhere (#601).
+     * [CN] 重建的 Tab 保留其角标（换肤、更新单个 Tab 与重新加载都会创建新的按钮）：角标移到同一 Tab 的新按钮上，先按 `CYLTabBarItemIdentifier` 查找，否则在
+     *      Tab 数量与之前相同时按下标。PlusButton 若是新视图也接手其角标。iOS 原地更新 item，角标不会丢失（#601）。
+     */
+    private fun cyl_carryBadgesOver(oldButtons: List<CYLTabBarItemButton>, oldPlus: View?) {
+        val byIdentifier = oldButtons.filter { it.item.cyl_tabBarItemIdentifier != null }.associateBy { it.item.cyl_tabBarItemIdentifier }
+        buttons.forEachIndexed { index, button ->
+            val identifier = button.item.cyl_tabBarItemIdentifier
+            val old = (if (identifier != null) byIdentifier[identifier] else null) ?: oldButtons.takeIf { it.size == buttons.size }?.getOrNull(index) ?: return@forEachIndexed
+            if (old === button) return@forEachIndexed
+            val value = old.badgeValue
+            if (value != null) {
+                button.badgeAttributes = old.badgeAttributes
+                button.badgeValue = value
+            } else {
+                old.cylMoveBadgeTo(button)
+                if (old.isShowingBadge) old.badgeAnchorView.cylMoveBadgeTo(button.badgeAnchorView)
+            }
+        }
+        val plus = plusButton
+        if (oldPlus != null && plus != null && plus !== oldPlus) oldPlus.cylMoveBadgeTo(plus)
     }
 
     /**
@@ -918,8 +955,7 @@ class CYLTabBar(context: Context) : ViewGroup(context) {
      */
     override fun onConfigurationChanged(newConfig: android.content.res.Configuration?) {
         super.onConfigurationChanged(newConfig)
-        for (button in buttons) button.cyl_reloadTabBarItemAnimationViewForCurrentStyle()
-        plusButton?.cyl_reloadTabBarItemAnimationViewForCurrentStyle()
+        cyl_reloadAnimationsForStyle()
         // [EN] A manager that follows Dark Mode (`identifierForTrait`, e.g. a dark skin of a configuration) switches now, as iOS does. [CN] 跟随深色模式的管理器（`identifierForTrait`，例如配置中的深色皮肤）立即切换，与 iOS 一致。
         newConfig?.let { configuration -> tabBarController?.cyl_themeManager?.takeIf { it.identifierForTrait != null }?.updateThemeForTraitCollection(configuration) }
         // [EN] A live light / dark switch (the app handles `uiMode` itself, as a Flutter or React Native host does): the style's mode-dependent colors are
@@ -927,11 +963,32 @@ class CYLTabBar(context: Context) : ViewGroup(context) {
         //      old mode's background under the new mode's icon colors (near-white icons on a light bar).
         // [CN] 运行中切换浅色 / 深色（App 自己处理 `uiMode`，如 Flutter 或 React Native 宿主）：重新解析样式随模式变化的颜色（TabBar 背景、各 Tab 标题与图标颜色所用的
         //      默认着色），并重绘 TabBar。否则 TabBar 会在新模式的图标颜色下保留旧模式的背景（浅色 TabBar 上近乎白色的图标）。
+        cyl_repaintForStyle()
+    }
+
+    private fun cyl_reloadAnimationsForStyle() {
+        for (button in buttons) button.cyl_reloadTabBarItemAnimationViewForCurrentStyle()
+        plusButton?.cyl_reloadTabBarItemAnimationViewForCurrentStyle()
+    }
+
+    private fun cyl_repaintForStyle() {
         tabBarController?.let { controller ->
             styleRenderer.applyBackgroundColor(this, controller.cyl_tabBarBackgroundColor)
             refreshSelection()
         }
         invalidate()
+    }
+
+    /**
+     * [EN] A skin changed the bar's interface style: its views resolve their colors again, as after a light / dark switch. It does
+     *      not run `onConfigurationChanged`, which also lets the system theme choose the skin and would undo the app's choice.
+     * [CN] 皮肤改变了 TabBar 的界面样式：各视图像切换浅色 / 深色后一样重新解析颜色。不调用 `onConfigurationChanged`，因为它还会按系统主题选择皮肤，
+     *      从而撤销应用的选择。
+     */
+    internal fun cyl_refreshForStyle() {
+        cyl_reloadAnimationsForStyle()
+        for (index in 0 until childCount) getChildAt(index).dispatchConfigurationChanged(resources.configuration)
+        cyl_repaintForStyle()
     }
 
     /**
@@ -1134,7 +1191,7 @@ class CYLTabBar(context: Context) : ViewGroup(context) {
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         val width = MeasureSpec.getSize(widthMeasureSpec)
-        val tabBarHeight = ((tabBarController?.tabBarHeight ?: CYLConstants.cyl_systemTabBarHeight(context)) * resources.displayMetrics.density).toInt()
+        val tabBarHeight = ((tabBarController?.tabBarHeight ?: CYLConstants.CYLDefaultTabBarHeight) * resources.displayMetrics.density).toInt()
         val barHeight = styleRenderer.barHeight(this, tabBarHeight, cyl_safeAreaBottom)
         styleRenderer.itemsFrame(this, width, barHeight, tabBarHeight, cyl_safeAreaBottom, cyl_itemsFrame)
         val height = cyl_itemsFrame.height()
@@ -1215,7 +1272,7 @@ class CYLTabBar(context: Context) : ViewGroup(context) {
 
     override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) {
         val density = resources.displayMetrics.density
-        styleRenderer.itemsFrame(this, width, height, ((tabBarController?.tabBarHeight ?: CYLConstants.cyl_systemTabBarHeight(context)) * density).toInt(), cyl_safeAreaBottom, cyl_itemsFrame)
+        styleRenderer.itemsFrame(this, width, height, ((tabBarController?.tabBarHeight ?: CYLConstants.CYLDefaultTabBarHeight) * density).toInt(), cyl_safeAreaBottom, cyl_itemsFrame)
         if (slotWidths.size != slotCount()) slotWidths = computeSlotWidths(cyl_itemsFrame.width())
         val plusIndex = plusButtonIndex()
         var slot = 0

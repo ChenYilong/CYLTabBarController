@@ -19,6 +19,12 @@
 #define CYL_SKIP_SWIFT_INTERFACE 1
 #endif
 #endif
+// [EN] CocoaPods only: never import module CYLBadge while building it. [CN] 仅 CocoaPods：构建 CYLBadge 模块时不能导入它自己。
+#if defined(COCOAPODS) && defined(__building_module)
+#if __building_module(CYLBadge)
+#define CYL_SKIP_SWIFT_INTERFACE 1
+#endif
+#endif
 #if !defined(__swift__) && !defined(CYL_SKIP_SWIFT_INTERFACE)
 #if __has_include(<CYLUtilsKit/CYLSwiftInterface.h>)
 #import <CYLUtilsKit/CYLSwiftInterface.h>
@@ -43,6 +49,11 @@
 #import <CYLBadge/CYLBadge-Swift.h>
 #elif __has_include("CYLBadge-Swift.h")
 #import "CYLBadge-Swift.h"
+#elif defined(COCOAPODS) && __has_feature(modules)
+// [EN] CocoaPods static libraries: the generated header of CYLBadge is only reachable through its module map. Without this branch the
+//      fallback below imported the tab bar from a lower layer (cyclic module dependency).
+// [CN] CocoaPods 静态库：CYLBadge 的生成头文件只能经由其 module map 访问。没有本分支时，下面的回退会从下层导入 TabBar（模块循环依赖）。
+@import CYLBadge;
 #elif __has_include(<CYLTabBarController/CYLTabBarController-Swift.h>)
 // [EN] The Xcode framework and Carthage build all three layers into one module (`CYLTabBarController.xcodeproj`, docs/Animated-Item-Badge.md, step 10 TODO). [CN] Xcode framework 与 Carthage 把三层编进同一个模块（`CYLTabBarController.xcodeproj`，docs/Animated-Item-Badge.md，第 10 步 TODO）。
 #import <CYLTabBarController/CYLTabBarController-Swift.h>

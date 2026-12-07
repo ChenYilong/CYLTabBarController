@@ -1,6 +1,7 @@
 package com.cyl.tabbar
 
 import android.graphics.Color
+import android.graphics.drawable.ColorDrawable
 import android.os.Looper
 import android.widget.TextView
 import androidx.fragment.app.Fragment
@@ -48,6 +49,62 @@ class CYLConfigurationThemesTest {
     )
 
     private fun item(controller: CYLTabBarController, identifier: String) = controller.tabBarItemsAttributes.first { it[CYLConstants.CYLTabBarItemIdentifier] == identifier }
+
+    /**
+     * [EN] A skin that does not set a color the previous skin set puts back what was there before (the demo's `light` has no bar background, its
+     *      `dark` has one), and keeps a color the app set after the skin.
+     * [CN] 新皮肤未设置、而上一套皮肤设置过的颜色会恢复为之前的值（示例的 `light` 没有 TabBar 背景色，`dark` 有）；皮肤之后 App 自己设置的颜色保持不变。
+     */
+    @Test
+    fun aSkinWithoutAColorRestoresWhatThePreviousSkinReplaced() = withActivity { activity ->
+        val name = UUID.randomUUID().toString()
+        val controller = CYLTabBarController(activity, configuration(name, mapOf(
+            "light" to mapOf("homeTitle" to "Home", "accent" to "#FF0000"),
+            "dark" to mapOf("homeTitle" to "Home", "accent" to "#FF0000", CYLConstants.CYLTabBarBackgroundColor to "#000000",
+                            CYLConstants.CYLTabBarItemSelectedTitleColor to "#00FF00", CYLConstants.CYLTabBarItemSelectedIconColor to "#00FF00"),
+        )))
+        activity.setContentView(controller.view)
+        idle()
+        val manager = CYLThemeManagerCenter.themeManagerWithName(name)
+        val lightBackground = (controller.tabBar.background as ColorDrawable).color
+        assertNull(controller.cyl_tabBarBackgroundColor)
+        repeat(2) {
+            manager.currentThemeIdentifier = "dark"
+            idle()
+            assertEquals(Color.BLACK, controller.cyl_tabBarBackgroundColor)
+            assertEquals(Color.GREEN, controller.cyl_tabBarItemSelectedTitleColor)
+            manager.currentThemeIdentifier = "light"
+            idle()
+            assertNull(controller.cyl_tabBarBackgroundColor)
+            assertNull(controller.cyl_tabBarItemSelectedTitleColor)
+            assertNull(controller.cyl_tabBarItemSelectedImageColor)
+            assertEquals(lightBackground, (controller.tabBar.background as ColorDrawable).color)
+        }
+        // [EN] Set by the app while a skin is on: not the skin's to take back. [CN] 皮肤生效期间由 App 设置的值，不由皮肤撤销。
+        manager.currentThemeIdentifier = "dark"
+        controller.cyl_tabBarBackgroundColor = Color.BLUE
+        manager.currentThemeIdentifier = "light"
+        idle()
+        assertEquals(Color.BLUE, controller.cyl_tabBarBackgroundColor)
+    }
+
+    /**
+     * [EN] A light / dark switch recreates the activity: the destroyed activity's controller must stop following the skins. [CN] 切换深浅色会重建 Activity：已销毁 Activity 的控制器不再跟随皮肤。
+     */
+    @Test
+    fun aDestroyedActivitysControllerStopsFollowingTheSkins() {
+        val name = UUID.randomUUID().toString()
+        val host = Robolectric.buildActivity(FragmentActivity::class.java).setup()
+        val controller = CYLTabBarController(host.get(), configuration(name, skins))
+        host.get().setContentView(controller.view)
+        idle()
+        host.pause().stop().destroy()
+        idle()
+        CYLThemeManagerCenter.themeManagerWithName(name).currentThemeIdentifier = "dark"
+        idle()
+        assertEquals("Home", item(controller, "home")[CYLConstants.CYLTabBarItemTitle])
+        assertEquals(Color.WHITE, controller.cyl_tabBarBackgroundColor)
+    }
 
     @Test
     fun namedValuesResolveAndTheSkinsSwitchTheTabBar() = withActivity { activity ->

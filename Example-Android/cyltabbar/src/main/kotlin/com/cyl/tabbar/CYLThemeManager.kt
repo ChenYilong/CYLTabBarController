@@ -32,6 +32,15 @@ interface CYLTabBarTheme {
      * [EN] `-cyl_customizeTabBarController:`: anything else. [CN] 其他自定义。
      */
     fun cyl_customizeTabBarController(tabBarController: CYLTabBarController) { /* [EN] Optional. [CN] 可选。 */ }
+
+    /**
+     * [EN] `-cyl_userInterfaceStyleForTabBarController:`: the interface style of the bar while this skin is on, as
+     *      `Configuration.UI_MODE_NIGHT_YES` (dark), `UI_MODE_NIGHT_NO` (light) or `UI_MODE_NIGHT_UNDEFINED` (follow the app). The
+     *      bar's views, dark images, tints and animation variants resolve with it; pages keep the app's style.
+     * [CN] 此皮肤生效时 TabBar 的界面样式：`Configuration.UI_MODE_NIGHT_YES`（深色）、`UI_MODE_NIGHT_NO`（浅色）或 `UI_MODE_NIGHT_UNDEFINED`
+     *      （跟随应用）。TabBar 的视图、深色图片、着色与动画变体按它解析；页面保持应用的样式。
+     */
+    fun cyl_userInterfaceStyleForTabBarController(tabBarController: CYLTabBarController): Int = Configuration.UI_MODE_NIGHT_UNDEFINED
 }
 
 /**

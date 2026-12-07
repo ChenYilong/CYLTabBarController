@@ -101,8 +101,38 @@ class MainActivity : FlutterFragmentActivity()
 
 | 方式 | Way | 说明 / Description |
 |:---|:---|:---|
-| Swift Package Manager（默认） | Swift Package Manager (the default) | 无需修改。插件的 `ios/flutter_cyltabbar/Package.swift` 依赖本仓库根目录的 `Package.swift`（`path: "../../../.."`），因此在本仓库中直接使用本地库源码。把插件复制到别处时，把这一行改为 `.package(url: "https://github.com/ChenYilong/CYLTabBarController.git", from: "1.100.0")`。 / Nothing to change. The plugin's `ios/flutter_cyltabbar/Package.swift` depends on this repository's root `Package.swift` (`path: "../../../.."`), so inside this repository it uses the local library sources. When you copy the plugin elsewhere, change that line to `.package(url: "https://github.com/ChenYilong/CYLTabBarController.git", from: "1.100.0")`. |
+| Swift Package Manager（默认） | Swift Package Manager (the default) | 插件的 `ios/flutter_cyltabbar/Package.swift` 依赖源码镜像 `CYLTabBarController-Swift`（`from: "1.100.4"`）；指向本仓库的 `path:` 行不通（Flutter 通过符号链接引用插件）。App 的 Podfile 中不要再有 `CYLTabBarController` pod。Rive、PAG、SVGA 见下表后的说明。 / The plugin's `ios/flutter_cyltabbar/Package.swift` depends on the source mirror `CYLTabBarController-Swift` (`from: "1.100.4"`); a `path:` to this repository cannot work (Flutter links the plugin through a symlink). Keep no `CYLTabBarController` pod in the app's Podfile. For Rive, PAG and SVGA see below the table. |
 | CocoaPods（关闭 Swift Package Manager 的 App） | CocoaPods (apps with Swift Package Manager turned off) | 插件的 podspec 依赖 `CYLTabBarController` pod；Podfile 中使用 `use_frameworks! :linkage => :static`（CYLTabBarController 是静态 framework），调试本地源码时加上 `pod 'CYLTabBarController', :path => '<本仓库>'`；需要 PAG / Rive 时改为子库，如 `pod 'CYLTabBarController/Rive', :path => …`。PAG 与 Rive 示例就是这样配置的（在 pubspec 中用 `enable-swift-package-manager: false` 关闭 Swift Package Manager）。 / The plugin's podspec depends on the `CYLTabBarController` pod; the Podfile uses `use_frameworks! :linkage => :static` (CYLTabBarController is a static framework), plus `pod 'CYLTabBarController', :path => '<this repository>'` to debug the local sources; for PAG / Rive use the subspec, e.g. `pod 'CYLTabBarController/Rive', :path => …`. The PAG and Rive demos are set up this way (Swift Package Manager turned off with `enable-swift-package-manager: false` in the pubspec). |
+
+**[CN] SwiftPM 下开启 Rive、PAG、SVGA / [EN] Rive, PAG and SVGA under Swift Package Manager**
+
+已验证（2026-12-06）：Rive、SVGA 的 Tab 图标能播放。PAG：只验证到能解析、能编译链接，未运行。Xcode 图形界面的添加步骤未实测（测试时直接改工程文件）。 / Verified 2026-12-06: Rive and SVGA tab icons play. PAG: only resolve, compile and link are verified, not run. The Add Local step in the Xcode UI was not tried (the test edited the project file).
+
+Flutter 无法给插件的依赖传 trait；SwiftPM 取所有依赖方所要 trait 的并集。在 App 里加一个只声明 trait 的本地包 `ios/CYLTabBarTraits`，再在 Xcode 中打开 `ios/Runner.xcworkspace`，用 File > Add Package Dependencies > Add Local 把它加到 `Runner` target。
+
+Flutter cannot pass traits to a plugin's dependency; Swift Package Manager enables the union of the traits every dependent asks for. Add a local package `ios/CYLTabBarTraits` that only declares them, then open `ios/Runner.xcworkspace` in Xcode and add it to the `Runner` target (File > Add Package Dependencies > Add Local).
+
+```swift
+// ios/CYLTabBarTraits/Package.swift
+// swift-tools-version: 6.1
+import PackageDescription
+
+let package = Package(
+    name: "CYLTabBarTraits",
+    platforms: [.iOS("15.0")],
+    products: [.library(name: "CYLTabBarTraits", targets: ["CYLTabBarTraits"])],
+    dependencies: [
+        .package(url: "https://github.com/ChenYilong/CYLTabBarController-Swift.git", from: "1.100.6",
+                 traits: [.defaults, "Rive", "SVGA"])  // "PAG" too if you use it / 用到 PAG 时加上
+    ],
+    targets: [
+        .target(name: "CYLTabBarTraits",
+                dependencies: [.product(name: "CYLTabBarController", package: "CYLTabBarController-Swift")])
+    ]
+)
+```
+
+另需一个源文件 `ios/CYLTabBarTraits/Sources/CYLTabBarTraits/CYLTabBarTraits.swift`（内容可以只有注释）。 / It also needs one source file, `ios/CYLTabBarTraits/Sources/CYLTabBarTraits/CYLTabBarTraits.swift` (a comment is enough).
 
 ### [CN]4. 放到页面底部
 ### [EN]4. Put it at the bottom of the screen
@@ -168,6 +198,7 @@ class _HomePageState extends State<HomePage> {
 | `badgeValues` | `badgeValues` | 每个 Tab 一个：`''` 无、`'dot'` 红点、其他为文字。 / One per tab: `''` none, `'dot'` a red dot, anything else a text. |
 | `plusButtonBadgeValue`、`badgeAnimation` | `plusButtonBadgeValue`, `badgeAnimation` | PlusButton 的角标；`CYLTabBarBadgeAnimation`（`none`、`scale`、`shake`、`bounce`、`breathe` 等）。 / The plus button's badge; `CYLTabBarBadgeAnimation` (`none`, `scale`, `shake`, `bounce`, `breathe`...). |
 | `badgeStyles`、`plusButtonBadge`、`tabCoverImages` | `badgeStyles`, `plusButtonBadge`, `tabCoverImages` | `CYLTabBarBadge(value, color:, animation:, radius:, centerOffset:)` 列表（null 表示使用 `badgeValues`）、PlusButton 的带样式角标、覆盖 Tab 的图片（`CYLTabBarImage`）。 / A list of `CYLTabBarBadge` (null: `badgeValues`), the plus button's, and images covering the tabs (`CYLTabBarImage`). |
+| `tabCoverDarkImages` | `tabCoverDarkImages` | TabBar 为深色时的封面（皮肤的 `CYLTabBarUserInterfaceStyle` 优先，否则看系统），按下标与 `tabCoverImages` 对应。某项没有深色图：两种外观都用浅色封面；只有深色图而没有浅色图：不显示封面；任一列表改变都会重新应用。 / The covers while the bar is dark (the skin's `CYLTabBarUserInterfaceStyle` first, else the system), by the same index as `tabCoverImages`. No dark entry: the light cover in both; a dark one without a light one: no cover; changing either list applies them again. |
 | `onTabSelect` / `onPlusButtonPress` | `onTabSelect` / `onPlusButtonPress` | 用户点击了 Tab（下标与 identifier）/ PlusButton；PlusButton 有自己的页面时，选中它报告 `onTabSelect(-1, identifier)`。 / The user tapped a tab (index and identifier) / the plus button; when the plus button has its own page, selecting it reports `onTabSelect(-1, identifier)`. |
 | `onTabLongPress` | `onTabLongPress` | 用户长按了 Tab（下标、identifier、标题）。 / The user long-pressed a tab (index, identifier, title). |
 | `loggedIn`、`onLoginRequest`、`onLoginStateChange` | `loggedIn`, `onLoginRequest`, `onLoginStateChange` | 登录（#19）：未登录时点击配置 `CYLTabBarControllerLoginRequiredTabBarItemIdentifiers` 中的 Tab 不会选中它，而是调用 `onLoginRequest`（下标、identifier、标题）；登录后设置 `loggedIn` 与 `selectedIndex`。`loggedIn`（`bool?`）为 null 时使用库缓存的状态（重启后保留），由 `onLoginStateChange` 报告。见[需要登录的 Tab](Login-Required-Tabs.md)。 / Login (#19): while logged out, tapping a tab listed in `CYLTabBarControllerLoginRequiredTabBarItemIdentifiers` calls `onLoginRequest` (index, identifier, title) instead of selecting it; after login set `loggedIn` and `selectedIndex`. Null, `loggedIn` (`bool?`) uses the state the library cached (kept across launches), reported by `onLoginStateChange`. See [Tabs That Need Login](Login-Required-Tabs.md). |

@@ -6647,7 +6647,7 @@
    "owner": "CYLLottieTabBarItemAnimator",
    "name": "CYLLottieTabBarItemAnimator",
    "key": "CYLLottieTabBarItemAnimator",
-   "comment": "Lottie tab icon animations: lottie-ios 2.x for Objective-C (`LOTAnimationView`, `CYLTabBarController/LottieObjectiveC`) or lottie-ios 4.x for Swift (`CYLCompatibleLOTAnimationView`, `CYLTabBarController/LottieSwift`, FlatDesign, SPM). All Lottie code of the library is here, compiled only with Lottie. It registers itself with `CYLTabBarItemAnimatorRegistry` when it loads, and the tab bar uses it only through `CYLTabBarItemAnimator`. It is looked up last and plays every file no other animator plays."
+   "comment": "Lottie tab icon animations with lottie-ios 4.x (Lottie-Swift: `CYLCompatibleLOTAnimationView`, `CYLTabBarController/LottieSwift`, FlatDesign, SPM). lottie-ios 2.x (Objective-C) is no longer supported. All Lottie code of the library is here, compiled only with Lottie. It registers itself with `CYLTabBarItemAnimatorRegistry` when it loads, and the tab bar uses it only through `CYLTabBarItemAnimator`. It is looked up last and plays every file no other animator plays."
   },
   {
    "header": "CYLTabBarController/CYLTabBarItemAnimation/PAG/CYLPAGTabBarItemAnimator.h",

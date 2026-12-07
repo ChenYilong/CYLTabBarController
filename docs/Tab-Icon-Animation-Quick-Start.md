@@ -58,7 +58,7 @@ cd Example-Swift && pod install && open *.xcworkspace
 |:---|:---|:---|:---|
 | Lottie | [Example](../Example)（Objective-C，根目录的 `CYLTabBarController.xcodeproj`） | `CYLFlatDesignTabBar`（含 Lottie 4.x / includes Lottie 4.x） | [Example/MainTabBarController.m](../Example/MainTabBarController.m) |
 | Lottie 4.x | [Example-Swift](../Example-Swift) | `LottieSwift` | [Example-Swift/MainTabBarController.swift](../Example-Swift/MainTabBarController.swift) |
-| Lottie 2.5 | [Example-Swift-02](../Example-Swift-02) | `Lottie` | [MainRootNavigationViewController.swift](../Example-Swift-02/CYLTabBarController-Swift/Classes/Main/MainRootNavigationViewController.swift) |
+| Lottie 4 | [Example-Swift-02](../Example-Swift-02) | `Lottie` | [MainRootNavigationViewController.swift](../Example-Swift-02/CYLTabBarController-Swift/Classes/Main/MainRootNavigationViewController.swift) |
 | PAG | [Example-PAG](../Example-PAG) | `PAG` | [TabBarCommon.swift](../Example-Swift-03/HealthyHome/Tool/TabBarCommon.swift) (`#if CYL_DEMO_PAG`) |
 | Rive（UIKit） | [Example-Rive](../Example-Rive) | `Rive` | [TabItems.swift](../Example-SwiftUI-Rive/AnimatedApp/Navigation/TabItems.swift) |
 | Rive（SwiftUI） | [Example-SwiftUI-Rive](../Example-SwiftUI-Rive) | `Rive` | 同上 / The same file |
@@ -74,7 +74,7 @@ cd Example-Swift && pod install && open *.xcworkspace
 | 动画库 / Library | 子库 / Subspec | 文件 / File | 最低 iOS / Minimum iOS | 其他集成方式 / Other integrations | 文件来源 / Files |
 |:---|:---|:---|:---|:---|:---|
 | Lottie 4.x | `CYLTabBarController/LottieSwift` | `.json` | 13.0 | SPM（含 FlatDesign / with FlatDesign） | [LottieFiles](https://lottiefiles.com) |
-| Lottie 2.5 | `CYLTabBarController/Lottie` | `.json` | 12.0 | - | 同上 / The same |
+| Lottie 4 (Lottie 2.x is no longer supported) | `CYLTabBarController/LottieSwift` (`Lottie` is an alias) | `.json` | 15.0 | - | 同上 / The same |
 | PAG | `CYLTabBarController/PAG`、`PAGEnterprise` | `.pag` | 12.0 | 只有 CocoaPods / CocoaPods only | [PAG](https://pag.io)（AE 导出 / exported from After Effects） |
 | Rive | `CYLTabBarController/Rive` | `.riv` | 14.0 | 只有 CocoaPods / CocoaPods only | [Rive](https://rive.app) |
 | SVGA（#415） | `CYLTabBarController/SVGA` | `.svga` | 12.0 | 只有 CocoaPods；播放器 SVGAPlayerLite（维护分支，Protobuf 3.27） / CocoaPods only; player SVGAPlayerLite (maintained fork, Protobuf 3.27) | [SVGA](https://svga.dev)，[SVGA-Animation](SVGA-Animation.md) |
@@ -100,7 +100,7 @@ cd Example-Swift && pod install && open *.xcworkspace
 
 ```ruby
 pod 'CYLTabBarController/LottieSwift'   # Lottie 4.x
-# pod 'CYLTabBarController/Lottie'      # Lottie 2.5 (Objective-C)
+# pod 'CYLTabBarController/LottieSwift'  # Lottie 4 (Lottie 2.x / Objective-C is no longer supported)
 ```
 
 ```objc

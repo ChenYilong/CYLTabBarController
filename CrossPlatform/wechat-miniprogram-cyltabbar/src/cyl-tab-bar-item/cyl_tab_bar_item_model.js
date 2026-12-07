@@ -234,7 +234,7 @@ function cylItemModel(p) {
       ? cylBadgeAnimationClass(p.badgeAnimation) : '',
     badgeStyle: cylBadgeStyle(p, appearance, { inset: badgeInset, offset: badgeOffset, size: badgeSize, attributes: badgeAttributes }),
     badgeHostStyle: cylBadgeStyleParts(p, appearance, { inset: badgeInset, offset: badgeOffset, size: badgeSize, attributes: badgeAttributes }).host,
-    badgeLookStyle: (() => { const parts = cylBadgeStyleParts(p, appearance, { inset: badgeInset, offset: badgeOffset, size: badgeSize, attributes: badgeAttributes }); return parts.padding + parts.size + parts.look; })(),
+    badgeLookStyle: (() => { const parts = cylBadgeStyleParts(p, appearance, { inset: badgeInset, offset: badgeOffset, size: badgeSize, attributes: badgeAttributes }); const box = badgeValue === '•' || badgeValue === '' ? '' : cylItemText(p.badgeBoxStyle); return parts.padding + parts.size + parts.look + (box ? ` ${box}` : ''); })(),
     accessibilityLabel: String(p.label || title || '') + (badgeValue && badgeValue !== '•' ? `, ${badgeValue}` : ''),
   };
 }

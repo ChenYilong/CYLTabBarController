@@ -330,8 +330,8 @@ const CYL_BADGE_FIRST_FRAME_DELAY: number = 50;
 @Component
 export struct CYLBadgeView {
   @ObjectLink @Watch('cylPlay') badge: CYLBadge;
-  /** [EN] The anchor's width (the icon), to find its right edge. [CN] 锚点（图标）宽度，用于定位其右边缘。 */
-  anchorWidth: number = 26;
+  /** [EN] The anchor's width (the icon), to find its right edge; the badge follows when it changes. [CN] 锚点（图标）宽度，用于定位其右边缘；宽度变化时角标随之移动。 */
+  @Prop anchorWidth: number = 26;
   /**
    * [EN] true: in a right-to-left language the badge is centred on the anchor's top LEFT corner, mirroring `centerOffset.horizontal` too
    *      (AC8). `position` does not mirror on its own. false (default): always the top right corner, as before (tab bar badges).
@@ -591,6 +591,10 @@ export struct CYLBadgeView {
               color: this.badge.borderColor ?? this.appearance().borderColor ?? Color.Transparent })
         }
       }
+      // [EN] The badge's own size. Without it, in an anchor smaller than the badge (the 1 vp anchor of a title) the text is drawn at the bottom of the
+      //      shape, partly outside it. [CN] 角标自身的尺寸。没有它时，在比角标小的锚点中（标题的 1 vp 锚点），文字会画在底色下部并部分超出。
+      .width(this.cylBadgeWidth())
+      .height(this.cylBadgeHeight())
       // [EN] Every badge (dot, number, text) is centred 2 vp right of the icon's top-right corner, plus centerOffset, as iOS
       //      (center 2 pt right of the host's right edge) and Android (badgeOrigin: anchorRight + 2 dp - width / 2):
       //      a wide badge grows to both sides of that point (issue list #25).

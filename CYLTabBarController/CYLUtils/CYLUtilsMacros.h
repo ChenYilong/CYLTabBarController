@@ -29,7 +29,8 @@
  *      为扁平样式代码做 guard。库中每个文件都会先引入本头文件（`CYLConstants.h`、`CYLUtils.h` 会导入它）。只能在引入之后使用该宏：未定义的宏在 `#if` 中按 0 处理，
  *      会悄悄去掉扁平样式代码。
  */
-#if __has_include(<CYLTabBarController/CYLFlatDesignTabBar.h>)
+// [EN] The quoted form is how SwiftPM finds the header (a flat include folder). [CN] SwiftPM 下只能用引号形式找到该头文件。
+#if __has_include(<CYLTabBarController/CYLFlatDesignTabBar.h>) || __has_include("CYLFlatDesignTabBar.h")
 #define CYL_FLATDESIGN_AVAILABLE 1
 #else
 #define CYL_FLATDESIGN_AVAILABLE 0

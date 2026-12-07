@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- [EN] Written by scripts/sync-launch-screens.py: edit the script, not this file. [CN] 由 scripts/sync-launch-screens.py 生成：请修改脚本，不要修改本文件。 -->
+<resources>
+    <style name="LaunchTheme" parent="@android:style/Theme.Black.NoTitleBar">
+        <item name="android:windowBackground">@drawable/launch_background</item>
+        <item name="android:windowSplashScreenBackground">@color/cyl_launch_background_color</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/cyl_launch_splash_icon</item>
+    </style>
+</resources>

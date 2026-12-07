@@ -1,5 +1,6 @@
 package com.cyl.animateditem
 
+import com.cyl.tabbar.cylBadge
 import android.app.Activity
 import android.content.Context
 import android.content.res.Configuration
@@ -148,6 +149,53 @@ class CYLAnimatedItemViewTest {
         assertEquals(1f, player.progress, 0f)
         item.showAnimationLastFrame()
         assertEquals("last", player.calls.last())
+    }
+
+    /** [EN] Measures and lays out again, as a frame would. [CN] 重新测量与布局，相当于一帧。 */
+    private fun relayout(item: CYLAnimatedItemView) {
+        item.measure(android.view.View.MeasureSpec.makeMeasureSpec(400, android.view.View.MeasureSpec.EXACTLY), android.view.View.MeasureSpec.makeMeasureSpec(200, android.view.View.MeasureSpec.EXACTLY))
+        item.layout(0, 0, 400, 200)
+    }
+
+    private fun assertBadgeAnchorOnIcon(item: CYLAnimatedItemView) {
+        val anchor = item.badgeAnchorView
+        assertEquals(View.VISIBLE, anchor.visibility)
+        assertEquals(android.graphics.Rect(item.iconView.left, item.iconView.top, item.iconView.right, item.iconView.bottom),
+            android.graphics.Rect(anchor.left, anchor.top, anchor.right, anchor.bottom))
+        assertTrue("the icon has a size", anchor.width > 0 && anchor.height > 0)
+    }
+
+    /** [EN] Edge rule "the icon is replaced": an animation that fails to load keeps the same badge. [CN] 边界准则“图标被替换”：动画加载失败后仍是同一个角标。 */
+    @Test
+    fun aFailedAnimationKeepsTheSameBadgeOnTheStillImage() {
+        val activity = activity()
+        val item = CYLAnimatedItemView(activity).apply { animationSource = FakeSource(); image = icon(); animationURL = "home.fake" }
+        host(activity, item)
+        item.badgeValue = "3"
+        relayout(item)
+        val badge = item.badgeAnchorView.cylBadge
+        assertNotNull(badge)
+        CYLTabBarItemAnimationFailure.report(item.animationView!!)
+        relayout(item)
+        assertNull(item.animationView)
+        assertSame(badge, item.badgeAnchorView.cylBadge)
+        assertTrue(item.isShowingBadge)
+        assertBadgeAnchorOnIcon(item)
+    }
+
+    /** [EN] Edge rule: a badge set before a slow icon arrives is visible afterwards. [CN] 边界准则：在慢速图标到达之前设置的角标，之后可见。 */
+    @Test
+    fun aBadgeSetBeforeASlowIconShowsOnItWhenItArrives() {
+        val activity = activity()
+        val item = CYLAnimatedItemView(activity)
+        host(activity, item)
+        item.badgeValue = "3"
+        relayout(item)
+        item.image = icon()
+        relayout(item)
+        assertTrue(item.isShowingBadge)
+        assertNotNull(item.badgeAnchorView.cylBadge)
+        assertBadgeAnchorOnIcon(item)
     }
 
     @Test

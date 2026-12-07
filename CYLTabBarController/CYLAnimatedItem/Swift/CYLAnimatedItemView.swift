@@ -1118,18 +1118,18 @@ open class CYLAnimatedItemView: UIControl, CYLAnimatedItemContent, CYLAnimatedIt
     /**
      [EN] Draws the animation like a template image in one color, as Rive's `tint` option does, for every animation library: "title" (the
           item's icon color, the selected state's icon color when selected) or "#RRGGBB" / "#RRGGBBAA" (a fixed color on the unselected
-          item; the selected item takes its icon color). nil (the default) keeps the file's own colors; set, it overrides the `tint` option
+          item; the selected item takes its icon color). nil (the default) leaves it to the rendering mode (`automatic`: a one-color file takes the icon color, others keep theirs); set, it overrides the `tint` option
           of `animationURL`. Setting or clearing it after the file loaded works. Use it for one-color files (a near-black Lottie in dark
           mode: "title"); multi-color files keep nil. Same name and values on every platform.
      [CN] 像 Rive 的 `tint` 选项那样，对所有动画库把动画像模板图片一样用一种颜色绘制："title"（条目的图标颜色，选中时为选中状态的图标颜色）或
-          "#RRGGBB" / "#RRGGBBAA"（未选中条目上的固定颜色；选中的条目使用其图标颜色）。nil（默认）保持文件自己的颜色；设置后覆盖 `animationURL` 的
+          "#RRGGBB" / "#RRGGBBAA"（未选中条目上的固定颜色；选中的条目使用其图标颜色）。nil（默认）交给渲染模式决定（`automatic`：单色文件使用图标颜色，其他保持原色）；设置后覆盖 `animationURL` 的
           `tint` 选项。文件加载之后再设置或清除也有效。用于单色文件（深色模式下近黑的 Lottie：用 "title"）；多色文件保持 nil。各平台同名同值。
-          [EN] Limits: the animation view is tinted only when `animationTint` is set or the rendering mode (automatic / alwaysTemplate / alwaysOriginal) asks; tab flows keep the
-               file's own colors by default. `renderingMode=automatic` is the UNIFIED policy for every engine: a ONE-color file is tinted like "title", a multi-color file keeps its
+          [EN] Limits: the animation view is tinted only when `animationTint` is set or the rendering mode (automatic / alwaysTemplate / alwaysOriginal) asks; a tab with nothing set uses
+               `automatic`. `renderingMode=automatic` is the UNIFIED policy for every engine: a ONE-color file is tinted like "title", a multi-color file keeps its
                colors. One-color detection works for Lottie (fl/st colors within +-2/255) and GIF (first frame, 4-bit buckets, 98%); PAG, SVGA and Rive are UNDETECTABLE and are
                treated as multi-color (kept as they are). An explicit `tint=title` forces the template look on ANY engine, even a multi-color one (do not use it as a per-engine fix).
                One-color artwork whose color is not the icon color follows the item's effective icon color. A fixed `animationTint` is adapted (3:1) on drawn dark glass only, not on flat.
-          [CN] 限制：只有设置了 `animationTint` 或渲染模式（automatic / alwaysTemplate / alwaysOriginal）要求时，动画视图才会着色；Tab 流程默认保持文件自己的颜色。
+          [CN] 限制：只有设置了 `animationTint` 或渲染模式（automatic / alwaysTemplate / alwaysOriginal）要求时，动画视图才会着色；什么都没设置的 Tab 使用 `automatic`。
                `renderingMode=automatic` 是对所有引擎统一的策略：单色文件按 "title" 着色，多色文件保持原色。单色检测对 Lottie（fl/st 颜色在 +-2/255 内）与 GIF（首帧、4 位分桶、98%）有效；
                PAG、SVGA、Rive 无法检测，视为多色（保持原样）。显式 `tint=title` 会对任何引擎强制模板外观，即使是多色文件（不要把它当作按引擎的修补手段）。
                颜色不是图标颜色的单色素材跟随条目的有效图标颜色。固定的 `animationTint` 只在深色玻璃确实绘制时按 3:1 调整，扁平不调整。
@@ -1168,12 +1168,12 @@ open class CYLAnimatedItemView: UIControl, CYLAnimatedItemContent, CYLAnimatedIt
           `renderingMode` option. Same name on every platform.
      [CN] 着色未设置时动画的绘制方式：`automatic`（默认）、`alwaysTemplate`、`alwaysOriginal`。显式 `animationTint`（或 URL 的 `tint`）总是优先。条目自己的非 automatic
           值优先于堆叠视图的，后者优先于 URL 的 `renderingMode` 选项。各平台同名。
-          [EN] Limits: the animation view is tinted only when `animationTint` is set or the rendering mode (automatic / alwaysTemplate / alwaysOriginal) asks; tab flows keep the
-               file's own colors by default. `renderingMode=automatic` is the UNIFIED policy for every engine: a ONE-color file is tinted like "title", a multi-color file keeps its
+          [EN] Limits: the animation view is tinted only when `animationTint` is set or the rendering mode (automatic / alwaysTemplate / alwaysOriginal) asks; a tab with nothing set uses
+               `automatic`. `renderingMode=automatic` is the UNIFIED policy for every engine: a ONE-color file is tinted like "title", a multi-color file keeps its
                colors. One-color detection works for Lottie (fl/st colors within +-2/255) and GIF (first frame, 4-bit buckets, 98%); PAG, SVGA and Rive are UNDETECTABLE and are
                treated as multi-color (kept as they are). An explicit `tint=title` forces the template look on ANY engine, even a multi-color one (do not use it as a per-engine fix).
                One-color artwork whose color is not the icon color follows the item's effective icon color. A fixed `animationTint` is adapted (3:1) on drawn dark glass only, not on flat.
-          [CN] 限制：只有设置了 `animationTint` 或渲染模式（automatic / alwaysTemplate / alwaysOriginal）要求时，动画视图才会着色；Tab 流程默认保持文件自己的颜色。
+          [CN] 限制：只有设置了 `animationTint` 或渲染模式（automatic / alwaysTemplate / alwaysOriginal）要求时，动画视图才会着色；什么都没设置的 Tab 使用 `automatic`。
                `renderingMode=automatic` 是对所有引擎统一的策略：单色文件按 "title" 着色，多色文件保持原色。单色检测对 Lottie（fl/st 颜色在 +-2/255 内）与 GIF（首帧、4 位分桶、98%）有效；
                PAG、SVGA、Rive 无法检测，视为多色（保持原样）。显式 `tint=title` 会对任何引擎强制模板外观，即使是多色文件（不要把它当作按引擎的修补手段）。
                颜色不是图标颜色的单色素材跟随条目的有效图标颜色。固定的 `animationTint` 只在深色玻璃确实绘制时按 3:1 调整，扁平不调整。

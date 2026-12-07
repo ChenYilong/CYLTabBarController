@@ -2,7 +2,7 @@
 # Usage: scripts/ci-build-example.sh <demo folder>     e.g. scripts/ci-build-example.sh Example-Swift-03
 #
 # [EN] CI helper (docs/Mac-CI-CD.md): builds one demo for the iOS Simulator, without code signing.
-#      - Runs `pod install` when the folder has a Podfile (the Podfile is not changed).
+#      - Refuses a folder with a Podfile (CI uses Swift Package Manager only).
 #      - Uses the folder's .xcworkspace when there is one, else its .xcodeproj.
 #      - Picks the app scheme from `xcodebuild -list -json`: the first scheme named after an application target of the
 #        demo's own .xcodeproj (not Pods, not a Swift package), so the app's own sources are compiled, not only the
@@ -10,7 +10,7 @@
 #        scheme, so their names are only known on the Mac.
 #      Prints a summary line for the job summary and exits with xcodebuild's status.
 # [CN] CI 辅助脚本（docs/Mac-CI-CD.md）：为 iOS 模拟器编译一个 Demo，不签名。
-#      - 目录中有 Podfile 时先执行 `pod install`（不修改 Podfile）。
+#      - 目录中有 Podfile 时报错（CI 只使用 Swift Package Manager）。
 #      - 有 .xcworkspace 时使用它，否则使用 .xcodeproj。
 #      - 从 `xcodebuild -list -json` 中选出 App 的 scheme：第一个与 Demo 自身 .xcodeproj（不含 Pods 与 Swift Package）中某个 App target 同名的
 #        scheme，这样编译的是 App 自己的源码，而不只是库。没有时取第一个不是 Pods、测试或 framework 的 scheme。大部分 Demo 没有共享
@@ -24,8 +24,10 @@ ROOT="$PWD"
 mkdir -p "$ROOT/build"
 cd "$DEMO_DIR"
 
+# [EN] No CocoaPods in CI (owner, 2026-12-04): a demo with a Podfile is refused. [CN] CI 不使用 CocoaPods：带 Podfile 的 Demo 直接报错。
 if [[ -f Podfile ]]; then
-    pod install --repo-update
+    echo "error: $DEMO_DIR still uses CocoaPods (Podfile); CI builds Swift Package Manager demos only" >&2
+    exit 1
 fi
 
 # [EN] Globs that match nothing expand to nothing. [CN] 没有匹配的通配符展开为空。

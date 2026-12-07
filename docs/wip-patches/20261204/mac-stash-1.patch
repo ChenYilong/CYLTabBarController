@@ -1,0 +1,48 @@
+diff --git a/AGENTS.md b/AGENTS.md
+index 1b975d9c..5a1c574c 100644
+--- a/AGENTS.md
++++ b/AGENTS.md
+@@ -195,6 +195,12 @@ The root `Podfile` is the reference: it already has the top lines and the hook.
+ 
+ ## Git and pull requests
+ 
++- **Before every Commitizen-style (`git cz`) commit**, run this first in the repository root, so the vault's auto sync does not commit or push in the middle of it:
++
++  ```sh
++  touch .git/hooks/NO_AUTO_SYNC
++  ```
++
+ - **Never commit `._*` files.** macOS writes these AppleDouble metadata files next to every file on an external volume
+   (e.g. `._.claude`, `._.git`, `._.github`, `._.gitignore`, `._.pullapprove.yml`, `._ChatKit`). `.gitignore` excludes
+   `._*`. Before git commands, delete them, including the ones in `.git/objects` (`._pack-*.idx` makes git report
+@@ -263,6 +269,30 @@ The root `Podfile` is the reference: it already has the top lines and the hook.
+ - After opening the PR, comment on the issue (in the issue's language) with the changes, the commit link, and an
+   invitation to try the latest version.
+ 
++### Commit-message hook before Commitizen commits
++
++Before a Commitizen-style commit, run the following from the repository root:
++
++```sh
++cat > .git/hooks/commit-msg << 'HOOKEOF'
++#!/bin/sh
++tmpfile="$1"
++if grep -qi "Co-Authored-By:" "$tmpfile" 2>/dev/null; then
++  tmp_clean=$(mktemp)
++  grep -vi "Co-Authored-By:" "$tmpfile" > "$tmp_clean"
++  cat "$tmp_clean" > "$tmpfile"
++  rm -f "$tmp_clean"
++fi
++HOOKEOF
++chmod +x .git/hooks/commit-msg
++```
++
++This overwrites the existing `commit-msg` hook and removes every line containing
++`Co-Authored-By:`, case-insensitively, including other authors' attribution.
++Inspect any existing hook before replacing it. The command assumes `.git` is
++a directory and Git uses its default hooks path; linked worktrees and custom
++`core.hooksPath` require the appropriate hooks path instead.
++
+ ## Commands
+ 
+ ```sh

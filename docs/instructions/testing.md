@@ -4,13 +4,13 @@ Full text of the `testing` rules. [AGENTS.md](../../AGENTS.md#testing-ci-and-com
 read this file when a task touches the tag. Moved verbatim from AGENTS.md on 2026-11-22 (instruction files are organized
 by tag and kept under 200 lines: see [instructions.md](instructions.md)).
 
-- **Verify** before pushing: `pod lib lint CYLTabBarController.podspec --quick`, plus a build or static check of the
+- **Verify** before pushing: `scripts/spm-lint.sh` (it replaced `pod lib lint`, owner 2026-12-04), plus a build or static check of the
   changed code. Say plainly what could not be verified.
 
 - **Code written without a compiler (added 2026-11-23)**: when Swift or Objective-C is written where it cannot be built
   (a Linux session, no Xcode), (1) say so in the commit message ("not compiled here"); (2) run
   `python3 scripts/check-swift-protocol-bodies.py CYLTabBarController` and, for Objective-C, `clang -fsyntax-only` against stubs
-  where that is possible; (3) do not rely on the Linux checks: the iOS CI build (pod lib lint, the demos) is the real check,
+  where that is possible; (3) do not rely on the Linux checks: the iOS CI build (the SwiftPM lint, the demos) is the real check,
   so look at its result before telling anyone the code works. Downstream repositories pin this repository's *latest commit
   on any branch* (`scripts/latest-cyl-commit.sh`), so a commit pushed without a compiler can break an integrator before CI
   has run on it (CYLTableViewPlaceHolder, `e0d5e960`). Prefer pushing such code only after the review step above, and fix a
@@ -38,7 +38,7 @@ by tag and kept under 200 lines: see [instructions.md](instructions.md)).
 ## Commands
 
 ```sh
-pod lib lint CYLTabBarController.podspec --quick
+scripts/spm-lint.sh
 scripts/unit-tests.sh "iPhone 17 Pro Max"
 scripts/ci-build-example.sh <demo folder>
 python3 scripts/update-docs-navigation.py
@@ -56,3 +56,31 @@ scripts/publish-android.sh staging        # Android library: build and check the
     bash behavior; run a one-off multi-line command as `bash -c '…'` or a heredoc piped to `bash`;
   - in zsh, when bash is not possible, use arrays (`files=(a b)`, `"${files[@]}"`) or `${=var}` to split on purpose;
   - quote every expansion (`"$var"`) unless splitting is wanted.
+
+## Getting a CI result: local first, GitHub CI last (added 2026-12-01, owner)
+
+When a task needs the result of a CI job, get it in this order. While you wait for a CI run, follow the `ci-cd` tag ([ci-cd.md](ci-cd.md)). Go to the next step only when the one before cannot give
+it.
+
+1. **This machine.** Run the same command the CI job runs, on the commit that will be pushed. Read a script before
+   running it; use only this session's simulators, by UDID; run scripts with `bash`.
+2. **Another session.** iOS jobs go to a session whose name starts with `mac`, every other platform to one starting with
+   `win` (case ignored), of the same repository; skip offline sessions (roles: [task-workflow](task-workflow.md)). Send the
+   commit and the exact job, and ask for the result line. A session never does what a permission refused here.
+3. **GitHub CI**, only when neither can replace the job. It is the worst choice. Do not poll it in short loops.
+
+| CI job (`ios.yml`) | Local command |
+|:---|:---|
+| shellcheck | `shellcheck scripts/*.sh` |
+| SwiftPM lint | `scripts/spm-lint.sh` (replaced `pod lib lint` on 2026-12-04) |
+| Framework build and analyze | its two `xcodebuild` commands, then its warning count, which must be 0 |
+| Unit tests | `scripts/unit-tests.sh`, or `xcodebuild test` of the framework scheme on this session's simulator |
+| Carthage | `scripts/pod-lint.sh xcframework`, then the job's `unzip` and JSON checks |
+| Demo jobs | `scripts/ci-build-example.sh <demo>` for each demo (the SwiftPM demos may fail, as on CI) |
+
+- `animation-tests` and `plus-child-theme-test` run here when they are macOS jobs; the docs navigation check runs here.
+  Android and the Mini Program go to a `win*` session.
+- Record for each local result: commit, macOS and Xcode version, simulator, command, result. This machine is macOS 27 /
+  Xcode 27 while CI runs macOS 26: say so.
+- CI still runs on every push; never add skip markers. A merge rubric item that asks for green GitHub workflows is not
+  met by local results: record both.

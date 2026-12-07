@@ -205,6 +205,7 @@
 | `-badgeTextAttributesForState:` | ✅ `cylBadgeTextAttributesForState(state)`（evaluate） |
 | `badgeSize` | ✅ `badgeSize`；为 0 时自动计算 / zero sizes itself（16：Dot） |
 | `badgeContentInset` | ✅ `badgeContentInset`，默认 / default {1, 6, 1, 6}（16：Inset） |
+| 角标样式键 / badge style keys `minimumSize`, `contentInsets` | ✅ `cyl-tab-bar` → `cyl-tab-bar-item` `badge-box-style`（文字角标；红点忽略；开发者工具中未查看 / text badges, not a dot; not seen in the developer tools） |
 | `badgePositionAdjustment` | ✅ `badgePositionAdjustment`（16：Dot） |
 | `imagePositionAdjustment` | ✅ `imagePositionAdjustment`（16：Offset） |
 | `layoutCentered` | ✅ `layoutCentered`（16：Centered） |

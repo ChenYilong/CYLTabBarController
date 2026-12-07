@@ -1,0 +1,132 @@
+diff --git a/CYLTabBarController/CYLPlusButton.m b/CYLTabBarController/CYLPlusButton.m
+index ae7b9145..e0c0af30 100644
+--- a/CYLTabBarController/CYLPlusButton.m
++++ b/CYLTabBarController/CYLPlusButton.m
+@@ -340,9 +340,7 @@ static const void *CYLPlusButtonImageToTitleKey = &CYLPlusButtonImageToTitleKey;
+         objc_setAssociatedObject(self, CYLPlusButtonMovedTitleKey, title, OBJC_ASSOCIATION_COPY_NONATOMIC);
+         objc_setAssociatedObject(self, CYLPlusButtonImageToTitleKey, @(imageToTitle), OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+         // The stand-in in the selected layer is a second plus button: it drops its title too, the tab item has it.
+-        if (![self cyl_isInPlatterSelectedLayer]) {
+-            [self cyl_viewControllerOfTabBarItem].tabBarItem.title = title;
+-        }
++        [self cyl_updateTitleInTabBarItem];
+         for (NSNumber *state in @[@(UIControlStateNormal), @(UIControlStateHighlighted), @(UIControlStateSelected),
+                                   @(UIControlStateSelected | UIControlStateHighlighted)]) {
+             UIControlState controlState = state.unsignedIntegerValue;
+@@ -370,11 +368,7 @@ static const void *CYLPlusButtonImageToTitleKey = &CYLPlusButtonImageToTitleKey;
+         return;
+     }
+     // New view controllers bring a new placeholder, without the title. 重设子控制器后占位控制器是新的，没有标题。
+-    NSString *movedTitle = objc_getAssociatedObject(self, CYLPlusButtonMovedTitleKey);
+-    UITabBarItem *tabBarItem = [self cyl_viewControllerOfTabBarItem].tabBarItem;
+-    if (tabBarItem && ![tabBarItem.title isEqualToString:movedTitle]) {
+-        tabBarItem.title = movedTitle;
+-    }
++    [self cyl_updateTitleInTabBarItem];
+     // Recompute the center without the title (also done by the tab bar, `-cyl_alignedCenterForCenter:`).
+     // 去掉标题后重新计算中心（TabBar 布局时也会计算）。
+     if (!self.superview) {
+@@ -386,6 +380,35 @@ static const void *CYLPlusButtonImageToTitleKey = &CYLPlusButtonImageToTitleKey;
+     }
+ }
+ 
++/// Whether the tab bar shows its tab buttons in the iOS 27.1 vertical bar (unfolded iPhone Duo in landscape,
++/// `allowsVerticalBar = YES`). 系统是否把 Tab 按钮放在 iOS 27.1 竖向栏中（iPhone Duo 展开横屏）。
++- (BOOL)cyl_isInVerticalBar {
++    UIView *tabBar = self.superview;
++    return [tabBar isKindOfClass:[CYLTabBar class]] && [(CYLTabBar *)tabBar cyl_showsVerticalBar];
++}
++
++/*!
++ * FIX: issue #636
++ * [EN] Shows the moved title in the tab item under the plus button, except in the iOS 27.1 vertical bar: there the plus
++ *      button is centered on its tab item, as without a title (`-[CYLTabBar plusButtonIndex]`), so the title would be
++ *      under its image. The title comes back when the tab bar is horizontal again.
++ * [CN] 在 PlusButton 下方的 TabBarItem 中显示移过去的标题；iOS 27.1 竖向栏除外：那里 PlusButton 与没有标题时一样居中于该 Tab
++ *      （见 `-[CYLTabBar plusButtonIndex]`），标题会与图片重叠，因此隐藏；TabBar 恢复横向时标题重新显示。
++ */
++- (void)cyl_updateTitleInTabBarItem {
++    NSString *movedTitle = objc_getAssociatedObject(self, CYLPlusButtonMovedTitleKey);
++    // The stand-in in the selected layer shares the tab item with the plus button. 选中图层中的替身与 PlusButton 共用 TabBarItem。
++    if (movedTitle.length == 0 || [self cyl_isInPlatterSelectedLayer]) {
++        return;
++    }
++    UITabBarItem *tabBarItem = [self cyl_viewControllerOfTabBarItem].tabBarItem;
++    NSString *title = [self cyl_isInVerticalBar] ? nil : movedTitle;
++    BOOL isShown = title ? [tabBarItem.title isEqualToString:title] : tabBarItem.title == nil;
++    if (tabBarItem && !isShown) {
++        tabBarItem.title = title;
++    }
++}
++
+ /*!
+  * FIX: issue #636
+  * [EN] With the title in the tab item, the center (in the plus button's superview) that puts the image `imageToTitle`
+@@ -404,7 +427,7 @@ static const void *CYLPlusButtonImageToTitleKey = &CYLPlusButtonImageToTitleKey;
+     }
+     // The iOS 27.1 vertical bar: centered on its tab item, as without a title (`-[CYLTabBar plusButtonIndex]`).
+     // iOS 27.1 竖向栏：与没有标题时一样，居中于它的 TabBarItem（见 `-[CYLTabBar plusButtonIndex]`）。
+-    if ([container isKindOfClass:[CYLTabBar class]] && [(CYLTabBar *)container cyl_showsVerticalBar]) {
++    if ([self cyl_isInVerticalBar]) {
+         return center;
+     }
+     // The image's offset from the plus button's center. 图片中心相对 PlusButton 中心的偏移。
+diff --git a/CYLTabBarController/CYLTabBar.m b/CYLTabBarController/CYLTabBar.m
+index 0f81fa09..1c5c6007 100644
+--- a/CYLTabBarController/CYLTabBar.m
++++ b/CYLTabBarController/CYLTabBar.m
+@@ -37,6 +37,7 @@ static void *const CYLTabBarAlpha = (void*)&CYLTabBarAlpha;
+ /// See `cyl_appliesCenterYOffsetWithoutTitle` in CYLPlusButton.h. 见 CYLPlusButton.h 中的 `cyl_appliesCenterYOffsetWithoutTitle`。
+ @interface CYLPlusButton (CYLTabBarLayout)
+ - (BOOL)cyl_isCenteredWithoutTitle;
++- (void)cyl_updateTitleInTabBarItem;
+ - (CGPoint)cyl_alignedCenterForCenter:(CGPoint)center;
+ @end
+ 
+@@ -611,6 +612,9 @@ UISearchTab 会从 TabBar 分离出来单独显示。
+         //      plus button stays here. Centre it on its placeholder tab button instead of the horizontal position.
+         // [CN] 系统把 Tab 按钮移出本 TabBar，放进右侧竖向栏，而加号按钮仍在本 TabBar 上，需对齐到它的占位 Tab 按钮中心。
+         UIView *verticalBarSlot = [self cyl_verticalBarTabButtonAtIndex:plusButtonIndex];
++        // Issue #636: no title in the vertical bar, where the plus button is centered on it; back in the horizontal bar.
++        // 竖向栏中 PlusButton 居中于该 Tab，隐藏其标题；恢复横向时重新显示。
++        [[CYLPlusButton plusButtonForOwner:self] cyl_updateTitleInTabBarItem];
+         if (verticalBarSlot) {
+             // Issue #636: centered on the slot, with or without a title, like a plus button without a title. The height
+             // methods and the title alignment (`-cyl_alignedCenterForCenter:`) don't apply to the vertical bar.
+diff --git a/Example/Classes/View/CYLPlusButtonSubclass.m b/Example/Classes/View/CYLPlusButtonSubclass.m
+index 7c50d9ab..465e9ee3 100644
+--- a/Example/Classes/View/CYLPlusButtonSubclass.m
++++ b/Example/Classes/View/CYLPlusButtonSubclass.m
+@@ -390,19 +390,19 @@ static CGFloat const CYLDemoPlusButtonWidth = 55;
+ #pragma clang diagnostic pop
+ #pragma mark - CYLPlusButtonSubclassing
+ 
+-//+ (UIViewController *)plusChildViewController {
+-//    UIViewController *plusChildViewController = [[UIViewController alloc] init];
+-////    plusChildViewController.view.backgroundColor = [UIColor redColor];
+-//    plusChildViewController.navigationItem.title = @"PlusChildViewController";
+-//    UIViewController *plusChildNavigationController = [[UINavigationController alloc]
+-//                                                   initWithRootViewController:plusChildViewController];
+-//    plusChildNavigationController.title = NSLocalizedString(@"发布", nil);
+-//    return plusChildNavigationController;
+-//}
+-//
+-//+ (NSUInteger)indexOfPlusButtonInTabBar {
+-//    return 2;
+-//}
+++ (UIViewController *)plusChildViewController {
++    UIViewController *plusChildViewController = [[UIViewController alloc] init];
++//    plusChildViewController.view.backgroundColor = [UIColor redColor];
++    plusChildViewController.navigationItem.title = @"PlusChildViewController";
++    UIViewController *plusChildNavigationController = [[UINavigationController alloc]
++                                                   initWithRootViewController:plusChildViewController];
++    plusChildNavigationController.title = NSLocalizedString(@"发布", nil);
++    return plusChildNavigationController;
++}
++
+++ (NSUInteger)indexOfPlusButtonInTabBar {
++    return 2;
++}
+ 
+ /// The plus button's title stays on the same center line as the tab item titles, in every tab bar style.
+ + (BOOL)alignsTitleWithTabBarItemTitles {

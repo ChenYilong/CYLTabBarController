@@ -11,12 +11,16 @@ Every new demo in this repository is created with this skill. Source of truth: c
 
 ## 1. Choose the integration
 
+**SwiftPM first (owner, 2026-12-04).** A new example takes the library through Swift Package Manager (local package `relativePath = ..`;
+other libraries by version `from:`), never a Podfile. The CocoaPods rows and Podfile sections below apply only to PAG and SVGA (Lottie 2.x is no longer supported),
+which have no Swift package, and to projects outside this repository.
+
 | Need | Integration | Nearest demo to copy | Minimum iOS |
 |:---|:---|:---|:---|
 | Tab bar, plus button, badges, themes (no animation) | `pod 'CYLTabBarController'` (Core is the default subspec) | `Example-Swift-04` (smallest UIKit), `Example-Swift-03` | podspec 12.0; use 15.0 |
 | SwiftUI app | same pod, `UIViewControllerRepresentable` + `UIHostingController` | `Example-SwiftUI` | 15.0 |
 | Lottie 4.x tab icons | `pod 'CYLTabBarController/LottieSwift'` | `Example-Swift` | subspec 15.0 |
-| Lottie 2.5 (Objective-C) | `pod 'CYLTabBarController/Lottie'` | `Example-Swift-02` | use 15.0 |
+| Lottie 4 (Lottie-Swift; Lottie 2.x is removed) | `pod 'CYLTabBarController/LottieSwift'` | `Example-Swift-02` | use 15.0 |
 | PAG tab icons | `pod 'CYLTabBarController/PAG'` | `Example-PAG` | use 15.0 |
 | Rive tab icons | `pod 'CYLTabBarController/Rive'` (RiveRuntime ~> 6.29; CocoaPods only) | `Example-Rive`, `Example-SwiftUI-Rive` | subspec 14.0; demos use 15.0 |
 | GIF tab icons that play once | `pod 'CYLTabBarController/GIF'` (no third-party dependency) | `Example-GIF` | use 15.0 |
@@ -141,12 +145,16 @@ Every example page that shows tab icon animations, on every platform, offers "Pl
 
 - **The iOS core is Swift; every new piece of code is Swift first (added 2026-11-19, owner)**: the core code of this project on iOS (the CocoaPods / Swift Package Manager / Carthage sources under `CYLTabBarController/`, including the `CYLAnimatedItem` module) is Swift. Write every new class, extension, test and example in Swift. Use Objective-C only where Swift cannot do the job (a header that must stay importable from Objective-C without modules, a `+load`-time hook, a C macro), and give the reason in a comment and in the task's document in `docs/`. Keep the public API usable from Objective-C (`@objc`, `@objcMembers`, `NS_SWIFT_NAME` counterparts) so existing Objective-C callers keep working. When you touch Objective-C code for a new feature, prefer adding the feature in a Swift file over growing the Objective-C file. Migration log: `docs/Swift-Migration.md`. Details: `AGENTS.md`, "Code rules".
 
+## Liquid Glass first, a flat switch, over a moving day / night gradient (added 2026-11-30)
+
+Every example shows its tag lists and its CYLTabBarController tab bar in the Liquid Glass style first, with a tap control (the choice is kept) that changes both to flat. Every page behind the bar (never the bar itself) has a gradient that moves in a wave and stands still under Reduce Motion. The owner's iTerm2 colors `#00033F` and `#00FFBC` are mixed into a light base in light mode (`#A6FFE8` → `#B8B8C9`) and into a dark base in dark mode (`#00033F` → `#005B6B`), and it switches by itself. Full rule with the mixing and the launch argument: `docs/instructions/examples.md`.
+
 ## Demo lists with sections: use a ClassifyMenu tag list
 
 When a demo page needs a table-view-like list with section grouping (not the Objective-C example's first tab), build it with CollectionViewClassifyMenu's tag list, as `docs/instructions/examples.md` says:
 
 1. One tag per row: the row's main title and its icon; the subtitle becomes the long-press callout.
 2. Every section header has a title. Tags use the adaptive width so a line holds as many tags as fit.
-3. Tags use the library's Liquid Glass style (`backgroundStyle` `liquidGlass`). Title labels wrap; an example sets the maximum to 3 lines. A section that needs more lines shows a More / Less toggle with the built-in icon.
+3. Tags use the library's Liquid Glass style (`backgroundStyle` `liquidGlass`) by default; the flat style only after the user switches. Title labels wrap; an example sets the maximum to 3 lines. A section that needs more lines shows a More / Less toggle with the built-in icon.
 4. Keep tag titles short: move what the title says in brackets, `(…)` or `（…）`, behind the subtitle (it shows on a long press). A tap does what the old cell did. A long press shows the subtitle in a small floating callout with an arrow, set up through the tag list's long-press API; do not write gesture code in the example.
 5. Check the page in light and dark mode and with a long title, and attach a labeled screenshot (`scripts/stitch-screenshots.py`).

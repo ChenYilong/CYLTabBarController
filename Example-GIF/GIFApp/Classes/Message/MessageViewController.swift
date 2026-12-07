@@ -7,7 +7,7 @@
 //
 
 import UIKit
-import CYLAnimatedItem
+import CYLAnimatedItemViews
 
 /// [EN] The animated item component on its own (docs/Animated-Item.md, item 6): four `CYLAnimatedItemView`s, one per
 ///      display state: a GIF that plays, a static image (no animation file), the placeholder (a broken file, no image),

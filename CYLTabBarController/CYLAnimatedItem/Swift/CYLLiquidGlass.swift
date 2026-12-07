@@ -96,7 +96,8 @@ final class CYLLiquidGlassView: UIVisualEffectView {
     func applyEffect() {
         #if compiler(>=6.2)
         if #available(iOS 26.0, *), CYLLiquidGlass.isActive() {
-            let glass = UIGlassEffect()
+            // [EN] The clear style: what is behind shows through (owner, 2026-11-30). [CN] clear 样式：透出背后的内容（所有者，2026-11-30）。
+            let glass = UIGlassEffect(style: .clear)
             glass.tintColor = glassTintColor
             effect = glass
             isGlassDrawn = true

@@ -15,6 +15,7 @@ import { CYLAnimatedItemLottie } from 'cylanimateditem_lottie';
 // TODO: replace the file: dependency (cyltabbar/oh-package.json5, a vendored copy) with the ohpm package after the library is published (owner's OK).
 import { LifecycleController } from 'cylutils';
 import { CYLLocalizedString, cyl_textOf } from './CYLLocalization';
+import { cylTabSlotWidths } from './CYLTabSlotWidths';
 import { CYLTabButtonAnimation, CYLTabButtonProperty, CYLTabButtonView, CYLTabButtonViewImpl } from './CYLTabButtonAnimation';
 
 import { vibrator } from '@kit.SensorServiceKit';
@@ -135,6 +136,11 @@ export function cyl_addTabBarControllerDeallocCallback(key: string, callback: ()
 
 /** [EN] AppStorage key bumped by cyl_restoreTabBar. [CN] cyl_restoreTabBar 递增的 AppStorage 键。 */
 export const CYLRestoreTabBarStorageKey: string = 'cyl_restoreTabBar';
+/**
+ * [EN] UNVERIFIED (static, 2026-12-05). AppStorage key: how much of a page the tab bar covers, in vp (`onBottomOverlayInsetChange`).
+ * [CN] 未验证（静态编写，2026-12-05）。AppStorage 键：TabBar 覆盖页面的高度（vp）。
+ */
+export const CYLBottomOverlayInsetStorageKey: string = 'cyl_bottomOverlayInset';
 
 /**
  * [EN] Shows a tab bar that scrolling hid, after an interruption (a dialog, a push and pop, the page shown again, the app
@@ -380,7 +386,7 @@ export struct CYLTabBarController {
    * [EN] `tabBarStyleType` (iOS CYLConstants.h): Default, System, FlatDesign or LiquidGlass (demo 7: FlatDesign).
    * [CN] TabBar 样式（iOS CYLConstants.h）：默认、系统、扁平或液态玻璃（第 7 项：扁平样式）。
    */
-  @Prop tabBarStyleType: CYLTabBarStyleType = CYLTabBarStyleType.Default;
+  @Prop @Watch('cylReportBottomOverlayInset') tabBarStyleType: CYLTabBarStyleType = CYLTabBarStyleType.Default;
   /**
    * [EN] `-[CYLFlatDesignTabBar barTintColor]`: the FlatDesign bar's tint over its blur; undefined (default) for none.
    * [CN] 扁平样式 TabBar 模糊之上的着色；undefined（默认）表示不着色。
@@ -432,10 +438,24 @@ export struct CYLTabBarController {
   @State private cylGifColorKindRevision: number = 0;
   /**
    * [EN] -cyl_coverVisiableTabImageViewOrTabButton:...: an image covering a whole tab button (index -> image), as the
-   *      Example's Taobao-style Home cover; undefined: none.
-   * [CN] 覆盖整个 Tab 按钮的图片（索引 -> 图片），如示例中仿淘宝的首页封面；undefined 表示无。
+   *      Example's round Home cover; undefined: none.
+   * [CN] 覆盖整个 Tab 按钮的图片（索引 -> 图片），如示例中的圆形首页封面；undefined 表示无。
    */
   @Prop tabCoverImages: (ResourceStr | undefined)[] = [];
+  /**
+   * [EN] The covers while the bar is dark ([userInterfaceStyle] first, else the app's color mode), by the same index. No entry:
+   *      the light cover in both; an entry without a light one: no cover.
+   * [CN] TabBar 为深色时的封面（先看 [userInterfaceStyle]，否则看 App 颜色模式），下标相同。没有该项：两种外观都用浅色封面；只有深色没有浅色：不显示封面。
+   */
+  @Prop tabCoverDarkImages: (ResourceStr | undefined)[] = [];
+  /**
+   * [EN] The skin's own interface style (iOS `CYLTabBarUserInterfaceStyle`): 'dark' or 'light' makes the bar draw that way
+   *      whatever the system; '' follows the app's color mode. `CYLTabBarConfigurationResult.userInterfaceStyle` gives it. It
+   *      styles the bar only, never the pages or the choice of skin.
+   * [CN] 皮肤自己的界面样式（iOS `CYLTabBarUserInterfaceStyle`）：'dark' 或 'light' 使 TabBar 无论系统如何都按该样式绘制；'' 跟随 App 颜色模式。
+   *      可取自 `CYLTabBarConfigurationResult.userInterfaceStyle`。只影响 TabBar，不影响页面与皮肤选择。
+   */
+  @Prop userInterfaceStyle: string = '';
   @State private replayTokens: number[] = [];
   imageSize: number = 26;
   /**
@@ -507,7 +527,18 @@ export struct CYLTabBarController {
   @Prop @Watch('cylRestoreFromScroll') tabBarMinimizeBehavior: CYLTabBarMinimizeBehavior = CYLTabBarMinimizeBehavior.Never;
   /** [EN] cyl_hidesTabBarOnScroll: OnScrollDown when on (Automatic means OnScrollDown here). [CN] 开启时等同 OnScrollDown。 */
   @Prop @Watch('cylRestoreFromScroll') hidesTabBarOnScroll: boolean = false;
-  @State private scrollHidden: boolean = false;
+  @State @Watch('cylReportBottomOverlayInset') private scrollHidden: boolean = false;
+  /** [EN] The laid-out height of the bar's container, in vp. [CN] TabBar 容器布局后的高度（vp）。 */
+  @State private cylBarHeight: number = 0;
+  private cylReportedBottomInset: number = 0;
+  /**
+   * [EN] UNVERIFIED (static, 2026-12-05). With FlatDesign and Liquid Glass the pages reach under the bar (as Android's
+   *      `drawsPagesUnderTabBar`); this reports `bottomOverlayInset`, how much of a page the bar covers in vp (0 with the classic
+   *      style or while the bar is hidden). Use it as the bottom padding of a list's content.
+   * [CN] 未验证（静态编写，2026-12-05）。扁平样式与液态玻璃下页面延伸到 TabBar 下方（与 Android 的 `drawsPagesUnderTabBar` 一致）；
+   *      回调 `bottomOverlayInset`：TabBar 覆盖页面的高度（vp；经典样式或 TabBar 隐藏时为 0）。用作列表内容的底部内边距。
+   */
+  onBottomOverlayInsetChange?: (bottomOverlayInset: number) => void;
   /**
    * [EN] Liquid Glass minimized by scrolling (CYLLiquidGlass.ets): the capsule is a ball with the selected tab; scrolling the
    *      other way or tapping the ball expands it. The other styles hide the bar instead (`scrollHidden`).
@@ -516,6 +547,8 @@ export struct CYLTabBarController {
   @State private glassCollapsed: boolean = false;
   /** [EN] The controller's width, for the Liquid Glass slots (vp). [CN] 控制器宽度，用于液态玻璃的槽位（vp）。 */
   @State private glassWidth: number = 0;
+  /** [EN] Title widths (vp) by text, cleared when the bar's width changes. A font scale change that keeps the width does not clear them. [CN] 按文字缓存的标题宽度（vp），TabBar 宽度变化时清空；仅系统字号变化而宽度不变时不会清空。 */
+  private titleWidths: Map<string, number> = new Map<string, number>();
   /** [EN] The gesture bar's height (vp), so the capsule floats 24 vp above the screen's bottom. [CN] 手势条高度（vp），使胶囊距屏幕底部 24 vp。 */
   @State private glassGestureBarHeight: number = 0;
   /**
@@ -555,7 +588,7 @@ export struct CYLTabBarController {
    *      leaves the layout instead of riding up on top of the keyboard: like iOS, it stays where it is, behind the keyboard.
    * [CN] 问题清单 #31：键盘弹出且页面为键盘缩小（避让模式不是 OFFSET）。此时 TabBar 退出布局，不随键盘上移：与 iOS 相同，留在原处被键盘遮住。
    */
-  @State private keyboardCoversTabBar: boolean = false;
+  @State @Watch('cylReportBottomOverlayInset') private keyboardCoversTabBar: boolean = false;
   private cylKeyboardWindow: window.Window | undefined = undefined;
   /**
    * [EN] CYLDeallocBlockExecutor's controller of this page (iOS: the layout block; here the keyboard listener, as a keyed
@@ -774,8 +807,17 @@ export struct CYLTabBarController {
 
   /** [EN] The slot under a finger at x (vp, inside the capsule). [CN] 胶囊内 x 处（vp）手指下的槽位。 */
   private cylGlassSlotAt(x: number): number {
-    const position = (x - this.itemEdgeInsets.left) / this.cylGlassSlotWidth() - 0.5;
-    return Math.max(0, Math.min(this.cylSlots().length - 1, position));
+    const widths = this.cylSlotWidths();
+    const inRow = x - this.itemEdgeInsets.left;
+    let center = (widths[0] ?? 0) / 2;
+    for (let i = 0; i + 1 < widths.length; i++) {
+      const next = center + (widths[i] + widths[i + 1]) / 2;
+      if (inRow < next) {
+        return Math.max(0, i + (inRow - center) / Math.max(1, next - center));
+      }
+      center = next;
+    }
+    return Math.max(0, widths.length - 1);
   }
 
   /** [EN] The lens follows the finger, lifted, then snaps to the slot it ends on and selects it (iOS 26 drag). [CN] 镜片抬起并跟随手指，松手后吸附到所在槽位并选中（iOS 26 拖动）。 */
@@ -813,10 +855,10 @@ export struct CYLTabBarController {
       Row()
         // [EN] As iOS 26: a neutral, borderless lens 8 vp wider than its slot and 4 vp inside the capsule; darker glass in a
         //      light app, lighter glass in a dark one. [CN] 与 iOS 26 相同：中性无描边的镜片，比槽位宽 8 vp，距胶囊上下 4 vp；浅色 App 中偏暗，深色 App 中偏亮。
-        .width(this.cylGlassSlotWidth() + 8)
+        .width(this.cylSlotWidthAt(this.glassLensPosition) + 8)
         .height(this.cylGlassRowHeight() - 8)
         .borderRadius((this.cylGlassRowHeight() - 8) / 2)
-        .backgroundColor(this.colorMode === 'dark'
+        .backgroundColor(this.cylIsDarkBar()
           ? (this.glassLensLift > 0.5 ? '#47FFFFFF' : '#33FFFFFF')
           : (this.glassLensLift > 0.5 ? '#1A000000' : '#0D000000'))
         .shadow({ radius: 8 + 10 * this.glassLensLift, color: '#1A000000', offsetY: 2 })
@@ -825,9 +867,10 @@ export struct CYLTabBarController {
           y: (2 - this.glassLensStretch) * (1 + 0.18 * this.glassLensLift),
         })
         .position({
-          x: this.itemEdgeInsets.left + Math.max(0, this.glassLensPosition) * this.cylGlassSlotWidth() - 4,
+          x: this.itemEdgeInsets.left + this.cylSlotLeftAt(this.glassLensPosition) - 4,
           y: 4,
         })
+        .id('cyl-glass-lens')
     }
     .width('100%')
     .height('100%')
@@ -850,10 +893,10 @@ export struct CYLTabBarController {
       // [EN] The light is `cylanimateditem`'s (CYLLiquidGlass), the same as every tag and section card. [CN] 光来自 `cylanimateditem`（CYLLiquidGlass 的平板表面），与标签列表的分组卡片相同。
       .linearGradient({
         direction: GradientDirection.Bottom,
-        colors: CYLLiquidGlassCapsuleEdge.sheen(this.colorMode === 'dark'),
+        colors: CYLLiquidGlassCapsuleEdge.sheen(this.cylIsDarkBar()),
       })
       // [EN] The glass rim, under the tabs. [CN] 玻璃亮边，位于 Tab 之下。
-      .border({ width: CYLLiquidGlassCapsuleEdge.rimWidth(), color: CYLLiquidGlassCapsuleEdge.rim(this.colorMode === 'dark') })
+      .border({ width: CYLLiquidGlassCapsuleEdge.rimWidth(), color: CYLLiquidGlassCapsuleEdge.rim(this.cylIsDarkBar()) })
       .position({ x: 0, y: 0 })
       .hitTestBehavior(HitTestMode.None)
   }
@@ -883,10 +926,69 @@ export struct CYLTabBarController {
       : Math.max(this.tabBarHeight, CYLLiquidGlassTokens.ROW_HEIGHT_EXPANDED);
   }
 
-  /** [EN] The width of one slot of the expanded capsule; slots keep it while the capsule narrows. [CN] 展开态胶囊中一个槽位的宽度；胶囊收窄时槽位保持此宽度。 */
-  private cylGlassSlotWidth(): number {
-    const capsule = this.glassWidth - 2 * CYLLiquidGlassTokens.BAR_SIDE_MARGIN - this.itemEdgeInsets.left - this.itemEdgeInsets.right;
-    return Math.max(1, capsule / Math.max(1, this.cylSlots().length));
+  /** [EN] The width the slots share: the expanded capsule's, or the bar's, less the item edge insets. [CN] 各槽位共享的宽度：展开态胶囊或 TabBar 宽度减去两端留白。 */
+  private cylRowWidth(): number {
+    const margins = this.tabBarStyleType === CYLTabBarStyleType.LiquidGlass ? 2 * CYLLiquidGlassTokens.BAR_SIDE_MARGIN : 0;
+    return this.glassWidth - margins - this.itemEdgeInsets.left - this.itemEdgeInsets.right;
+  }
+
+  /** [EN] A tab title's width (vp) on one line, the wider of its two states, so selecting never moves the slots. [CN] Tab 标题单行宽度（取两种状态中较宽者，选中时槽位不移动）。 */
+  private cylTabTitleWidth(index: number): number {
+    const item = this.tabBarItemsAttributes[index];
+    let width = 0;
+    for (const title of [item?.title, item?.selectedTitle]) {
+      const text = cyl_textOf(title);
+      if (text.length > 0) {
+        // [EN] Measured once per text: a render asks for the widths many times. [CN] 每个文字只测量一次：一次渲染会多次读取宽度。
+        let measured = this.titleWidths.get(text);
+        if (measured === undefined) {
+          const size = this.getUIContext().getMeasureUtils().measureText({ textContent: text, fontSize: 10 });
+          measured = this.getUIContext().px2vp(size);
+          this.titleWidths.set(text, measured);
+        }
+        width = Math.max(width, measured);
+      }
+    }
+    return width;
+  }
+
+  /** [EN] The slots' widths (CYLTabSlotWidths.ets). The slots keep them while the capsule narrows. [CN] 各槽位宽度；胶囊收窄时槽位保持此宽度。 */
+  private cylSlotWidths(): number[] {
+    const titles: number[] = this.cylSlots().map((slot: CYLSlot) => slot.tabIndex >= 0 ? this.cylTabTitleWidth(slot.tabIndex) : -1);
+    const icons: number[] = this.cylSlots().map((slot: CYLSlot) =>
+      slot.tabIndex >= 0 && !this.cylHidesIcon(slot.tabIndex) ? this.cylIconHeight(slot.tabIndex) : 0);
+    return cylTabSlotWidths(titles, icons, Math.max(1, this.cylRowWidth()));
+  }
+
+  /** [EN] The width at a slot position; between two slots (a dragged lens) in proportion. [CN] 槽位位置处的宽度；两槽位之间按比例插值。 */
+  private cylSlotWidthAt(position: number): number {
+    const widths = this.cylSlotWidths();
+    const at = Math.max(0, Math.min(widths.length - 1, position));
+    const low = Math.floor(at);
+    const high = Math.min(widths.length - 1, low + 1);
+    return (widths[low] ?? 0) + ((widths[high] ?? 0) - (widths[low] ?? 0)) * (at - low);
+  }
+
+  /** [EN] The left edge of a slot position, from the row's start. [CN] 槽位位置相对行起点的左边缘。 */
+  private cylSlotLeftAt(position: number): number {
+    const widths = this.cylSlotWidths();
+    const at = Math.max(0, Math.min(widths.length - 1, position));
+    const low = Math.floor(at);
+    let left = 0;
+    for (let i = 0; i < low; i++) {
+      left += widths[i];
+    }
+    return left + (widths[low] ?? 0) * (at - low);
+  }
+
+  /** [EN] A slot's fixed width once the bar is measured; before that the slots share the row equally. [CN] TabBar 测量后槽位的固定宽度；此前各槽位等分。 */
+  private cylSlotConstraint(slotTabIndex: number): ConstraintSizeOptions {
+    if (this.glassWidth <= 0) {
+      return { minWidth: 0, maxWidth: '100%' };
+    }
+    const position = this.cylSlots().findIndex((slot: CYLSlot) => slot.tabIndex === slotTabIndex);
+    const width = this.cylSlotWidths()[position] ?? 0;
+    return { minWidth: width, maxWidth: width };
   }
 
   /**
@@ -897,10 +999,13 @@ export struct CYLTabBarController {
     if (!this.cylGlassMinimized() || slotTabIndex !== this.selectedIndex) {
       return { x: 0, y: 0 };
     }
-    const slots = this.cylSlots();
-    const position = slots.findIndex((slot: CYLSlot) => slot.tabIndex === slotTabIndex);
+    const position = this.cylSlots().findIndex((slot: CYLSlot) => slot.tabIndex === slotTabIndex);
+    let total = 0;
+    this.cylSlotWidths().forEach((width: number) => {
+      total += width;
+    });
     return {
-      x: (slots.length / 2 - position - 0.5) * this.cylGlassSlotWidth(),
+      x: total / 2 - this.cylSlotLeftAt(position) - this.cylSlotWidthAt(position) / 2,
       y: CYLLiquidGlassTokens.COLLAPSED_ICON_DY,
     };
   }
@@ -918,6 +1023,7 @@ export struct CYLTabBarController {
 
   /** [EN] setTabBarHidden(false) shows the bar, also when scrolling had hidden it. [CN] setTabBarHidden(false) 也会恢复被滚动隐藏的 TabBar。 */
   cylOnTabBarHiddenChange(): void {
+    this.cylReportBottomOverlayInset();
     if (!this.tabBarHidden) {
       this.cylRestoreFromScroll();
     }
@@ -1353,7 +1459,7 @@ export struct CYLTabBarController {
     if (item.imageURL !== undefined) {
       return selected ? (item.selectedImageURL ?? item.imageURL) : item.imageURL;
     }
-    if (this.colorMode === 'dark') {
+    if (this.cylIsDarkBar()) {
       if (selected && item.darkSelectedImage !== undefined) {
         return item.darkSelectedImage;
       }
@@ -1457,7 +1563,7 @@ export struct CYLTabBarController {
     if (item.gifFilePath !== undefined || item.imageURL !== undefined || this.cylSVGAFailures.includes(index)) {
       return undefined;
     }
-    const dark = this.colorMode === 'dark';
+    const dark = this.cylIsDarkBar();
     const darkPath = dark ? (item.svgaDarkURL ?? item.svgaDarkFilePath) : undefined;
     return darkPath ?? item.svgaURL ?? item.svgaFilePath;
   }
@@ -1479,7 +1585,7 @@ export struct CYLTabBarController {
       || this.cylRiveFailures.includes(index) || !cylRiveIsSupported()) {
       return undefined;
     }
-    const dark = this.colorMode === 'dark';
+    const dark = this.cylIsDarkBar();
     return (dark ? item.riveDarkFilePath : undefined) ?? item.riveFilePath;
   }
 
@@ -1517,10 +1623,24 @@ export struct CYLTabBarController {
   }
 
   /** [EN] The animation file of a tab (Lottie, Rive or SVGA), or undefined. [CN] Tab 的动画文件（Lottie、Rive 或 SVGA），没有时为 undefined。 */
+  private cylSkinStyle(): string {
+    return this.tabBarStyleType === CYLTabBarStyleType.LiquidGlass ? '' : this.userInterfaceStyle;
+  }
+
+  private cylIsDarkBar(): boolean {
+    // [EN] Like iOS, a skin's style has no effect on Liquid Glass: the app's color mode decides. [CN] 与 iOS 相同，皮肤的样式对液态玻璃不生效，由 App 颜色模式决定。
+    const style = this.cylSkinStyle();
+    return style === 'dark' || (style !== 'light' && this.colorMode === 'dark');
+  }
+
+  private cylCoverImage(index: number): ResourceStr | undefined {
+    return (this.cylIsDarkBar() ? this.tabCoverDarkImages[index] : undefined) ?? this.tabCoverImages[index];
+  }
+
   cylTabAnimationPath(index: number): string | undefined {
     const item = this.tabBarItemsAttributes[index];
     if (item.lottieFilePath !== undefined && item.gifFilePath === undefined && item.imageURL === undefined) {
-      return this.colorMode === 'dark' && item.lottieDarkFilePath !== undefined ? item.lottieDarkFilePath : item.lottieFilePath;
+      return this.cylIsDarkBar() && item.lottieDarkFilePath !== undefined ? item.lottieDarkFilePath : item.lottieFilePath;
     }
     return this.cylRivePath(index) ?? this.cylSVGAPath(index);
   }
@@ -1620,7 +1740,7 @@ export struct CYLTabBarController {
     input.optionTint = this.cylTabTintOption(path, CYLTabBarAnimationOptionTint);
     input.optionDarkTint = this.cylTabTintOption(path, CYLTabBarAnimationOptionDarkTint);
     input.selected = this.selectedIndex === index;
-    input.dark = this.colorMode === 'dark';
+    input.dark = this.cylIsDarkBar();
     input.hasSelectedIconColor = true;
     // [EN] No option: automatic (owner decision 2026-11-27), so a ONE-colour GIF follows the tab color: the file's kind is detected like the item's.
     // [CN] 没有选项：automatic（负责人决定，2026-11-27），因此「单色」GIF 跟随 Tab 颜色：文件类型的检测与条目相同。
@@ -1754,11 +1874,47 @@ export struct CYLTabBarController {
     }
   }
 
+  /**
+   * [EN] The picture of a static or GIF tab icon. A tinted static icon is drawn as it is, and the tint is painted over its alpha (source
+   *      in), as CYLAnimatedItemView does: fill, stroke and bitmap icons all take the color and their transparent parts stay transparent.
+   *      Image.fillColor is not used: it filled the fill="none" inside of an outline SVG, and `fillColor(undefined)` painted untinted
+   *      SVGs with the theme foreground color. A GIF keeps its color filter.
+   * [CN] 静态或 GIF Tab 图标的画面。需要着色的静态图标按原样绘制，再把颜色绘制在其透明度之上（source in），与 CYLAnimatedItemView 一致：
+   *      填充、线条与位图图标都能着色，透明部分保持透明。不使用 Image.fillColor：它会填实线条 SVG 的 fill="none" 内部，而
+   *      `fillColor(undefined)` 会用主题前景色绘制未着色的 SVG。GIF 继续使用颜色滤镜。
+   */
+  @Builder
+  cylTabIconImage(index: number) {
+    if (this.cylIconFillColor(index) === undefined) {
+      Image(this.tapFrameImages[index] ?? this.cylGIFImageSource(index) ?? this.cylIcon(index))
+        .width('100%')
+        .height('100%')
+        .objectFit(ImageFit.Contain)
+        // [EN] A GIF's `tint` option (identity otherwise). [CN] GIF 的 `tint` 选项（否则为单位矩阵）。
+        .colorFilter(this.cylIconColorFilter(index))
+    } else {
+      Stack() {
+        Image(this.tapFrameImages[index] ?? this.cylGIFImageSource(index) ?? this.cylIcon(index))
+          .width('100%')
+          .height('100%')
+          .objectFit(ImageFit.Contain)
+        Column()
+          .width('100%')
+          .height('100%')
+          .backgroundColor(this.cylIconFillColor(index)!)
+          .blendMode(BlendMode.SRC_IN)
+      }
+      .width('100%')
+      .height('100%')
+      .blendMode(BlendMode.SRC_OVER, BlendApplyType.OFFSCREEN)
+    }
+  }
+
   @Builder
   cylTab(index: number) {
     Column() {
       if (this.tabCoverImages[index] !== undefined) {
-        Image(this.tabCoverImages[index])
+        Image(this.cylCoverImage(index))
           .height(this.tabBarHeight - 4)
           .margin({ top: 2 })
           .objectFit(ImageFit.Contain)
@@ -1773,6 +1929,7 @@ export struct CYLTabBarController {
             // [EN] A Lottie or SVGA tab: the component's own engine view (no animationBuilder), with the same playback.
             // [CN] Lottie 或 SVGA Tab：组件自身的引擎视图（不传 animationBuilder），播放设置相同。
             CYLAnimatedItemView({
+              userInterfaceStyle: this.cylSkinStyle(),
               isBare: true,
               // [EN] The tab bar colors its own icons. [CN] TabBar 自行为图标着色。
               tintsStaticImageAutomatically: false,
@@ -1791,6 +1948,7 @@ export struct CYLTabBarController {
             })
           } else {
           CYLAnimatedItemView({
+            userInterfaceStyle: this.cylSkinStyle(),
             isBare: true,
             // [EN] The tab bar colors its own icons. [CN] TabBar 自行为图标着色。
             tintsStaticImageAutomatically: false,
@@ -1814,14 +1972,13 @@ export struct CYLTabBarController {
           })
           }
         } else {
-        Image(this.tapFrameImages[index] ?? this.cylGIFImageSource(index) ?? this.cylIcon(index))
+        // [EN] The tap effects sit on this box, so both branches of cylTabIconImage share them. [CN] 点击动效作用在外层容器上，
+        //      cylTabIconImage 的两个分支共用。
+        Stack() {
+          this.cylTabIconImage(index)
+        }
           .width(this.imageSize)
           .height(this.imageSize)
-          .objectFit(ImageFit.Contain)
-          // [EN] A GIF's `tint` option, or a static icon's icon color (identity otherwise). [CN] GIF 的 `tint` 选项，或静态图标的图标颜色（否则为单位矩阵）。
-          .colorFilter(this.cylIconColorFilter(index))
-          // [EN] An SVG with fill attributes is tinted by fillColor (colorFilter does not reach it). [CN] 使用 fill 的 SVG 由 fillColor 着色（colorFilter 对其无效）。
-          .fillColor(this.cylIconFillColor(index))
           .scale({ x: this.tapScale[index] ?? 1, y: this.tapScale[index] ?? 1 })
           .rotate({ z: 1, angle: this.tapAngle[index] ?? 0 })
           .rotate({ y: 1, angle: this.tapFlip[index] ?? 0 })
@@ -1849,6 +2006,10 @@ export struct CYLTabBarController {
           ? (this.tabBarItemsAttributes[index].selectedTitle ?? this.tabBarItemsAttributes[index].title)
           : this.tabBarItemsAttributes[index].title)
           .fontSize(10)
+          // [EN] One line as on iOS: a title longer than its slot ends with an ellipsis; wrapped, it reached past the bar.
+          // [CN] 与 iOS 相同为单行：超出槽位的标题以省略号结尾；换行时会超出 TabBar。
+          .maxLines(1)
+          .textOverflow({ overflow: TextOverflow.Ellipsis })
           .margin({ top: 3 })
           // [EN] Liquid Glass minimized: the title fades out with the morph. [CN] 液态玻璃缩小时标题随形变淡出。
           .opacity(this.cylGlassMinimized() ? 0 : (this.tapTitleOpacity[index] ?? 1))
@@ -1867,8 +2028,7 @@ export struct CYLTabBarController {
     .padding({ top: this.cylGlassContentDy() })
     // [EN] Liquid Glass: each slot keeps the expanded width while the capsule narrows into a ball (CYLLiquidGlass.ets).
     // [CN] 液态玻璃：胶囊收窄成球时，每个槽位保持展开时的宽度（CYLLiquidGlass.ets）。
-    .constraintSize(this.tabBarStyleType === CYLTabBarStyleType.LiquidGlass && this.glassWidth > 0
-      ? { minWidth: this.cylGlassSlotWidth(), maxWidth: this.cylGlassSlotWidth() } : {})
+    .constraintSize(this.cylSlotConstraint(index))
     .translate(this.cylGlassSlotTranslate(index))
     .visibility(this.cylGlassSlotVisible(index) ? Visibility.Visible : Visibility.Hidden)
     .height('100%')
@@ -1945,6 +2105,24 @@ export struct CYLTabBarController {
     return this.plusButton?.title !== undefined && this.plusButton?.alignsTitle !== false;
   }
 
+  /** [EN] The plus button has a title and shows neither an image nor a background image. [CN] 加号按钮有标题，且没有显示图片或背景图。 */
+  private cylPlusBadgeIsOnTitle(): boolean {
+    const image = this.plusPressed || this.selectedIndex === CYLPlusButtonPageIndex
+      ? (this.plusButton?.selectedImage ?? this.plusButton?.image) : this.plusButton?.image;
+    return this.plusButton?.title !== undefined && image === undefined && this.plusButton?.backgroundImage === undefined;
+  }
+
+  @Builder
+  cylPlusTitle() {
+    Text(this.plusButton?.title ?? '')
+      .fontSize(10)
+      .fontColor(this.selectedIndex === CYLPlusButtonPageIndex
+        ? (this.plusButtonTitleSelectedColor ?? this.tintColor) : this.unselectedColor)
+      .maxLines(1)
+      .textOverflow({ overflow: TextOverflow.Ellipsis })
+      .textAlign(TextAlign.Center)
+  }
+
   @Builder
   cylPlus() {
     Column() {
@@ -1967,7 +2145,9 @@ export struct CYLTabBarController {
             .width(this.plusButton?.imageSize ?? 54)
             .height(this.plusButton?.imageSize ?? 54)
             .objectFit(ImageFit.Contain)
-          CYLBadgeView({ badge: this.plusButtonBadge, anchorWidth: this.plusButton?.imageSize ?? 54 })
+          if (!this.cylPlusBadgeIsOnTitle()) {
+            CYLBadgeView({ badge: this.plusButtonBadge, anchorWidth: this.plusButton?.imageSize ?? 54 })
+          }
         }
         .width(this.plusButton?.imageSize ?? 54)
         .height(this.plusButton?.imageSize ?? 54)
@@ -1980,18 +2160,37 @@ export struct CYLTabBarController {
       .offset({ y: this.cylPlusAlignsTitle() ? 0 : (this.plusButton?.centerYOffset ?? 0) })
 
       if (this.plusButton?.title !== undefined) {
-        Text(this.plusButton.title)
-          .fontSize(10)
-          .fontColor(this.selectedIndex === CYLPlusButtonPageIndex
-            ? (this.plusButtonTitleSelectedColor ?? this.tintColor) : this.unselectedColor)
+        if (this.cylPlusBadgeIsOnTitle()) {
+          // [EN] The one badge rule: no icon, so the badge sits on the title's top trailing corner, through a 1 vp anchor there (as
+          //      CYLAnimatedItemView). The title takes the width of its text, centred in the slot.
+          // [CN] 单一角标规则：没有图标，角标通过位于标题尾部上角的 1 vp 锚点显示在该角上（与 CYLAnimatedItemView 相同）。标题取文字宽度，在槽位中居中。
+          Row() {
+            Stack() {
+              this.cylPlusTitle()
+              Stack() {
+                CYLBadgeView({ badge: this.plusButtonBadge, anchorWidth: 1, mirrorsInRightToLeft: true })
+              }
+              .width(1)
+              .height(1)
+            }
+            .alignContent(Alignment.TopEnd)
+          }
+          .justifyContent(FlexAlign.Center)
           .position(this.plusButton?.alignsTitle === false ? undefined : { x: 0, y: this.cylGlassContentDy() + this.tabBarHeight - 17 })
           .width('100%')
-          .textAlign(TextAlign.Center)
+          .zIndex(1)
+        } else {
+          Row() {
+            this.cylPlusTitle()
+          }
+          .justifyContent(FlexAlign.Center)
+          .position(this.plusButton?.alignsTitle === false ? undefined : { x: 0, y: this.cylGlassContentDy() + this.tabBarHeight - 17 })
+          .width('100%')
+        }
       }
     }
     .layoutWeight(1)
-    .constraintSize(this.tabBarStyleType === CYLTabBarStyleType.LiquidGlass && this.glassWidth > 0
-      ? { minWidth: this.cylGlassSlotWidth(), maxWidth: this.cylGlassSlotWidth() } : {})
+    .constraintSize(this.cylSlotConstraint(CYLPlusButtonPageIndex))
     .translate(this.cylGlassSlotTranslate(CYLPlusButtonPageIndex))
     .visibility(this.cylGlassSlotVisible(CYLPlusButtonPageIndex) ? Visibility.Visible : Visibility.Hidden)
     .height('100%')
@@ -2056,6 +2255,21 @@ export struct CYLTabBarController {
         .backgroundColor(this.tabBarShadowColor)
         .accessibilityLevel('no')
         .hitTestBehavior(HitTestMode.Transparent)
+    }
+  }
+
+  /** [EN] Whether the pages reach under the bar. [CN] 页面是否延伸到 TabBar 下方。 */
+  private cylPagesUnderTabBar(): boolean {
+    return this.tabBarStyleType === CYLTabBarStyleType.LiquidGlass || this.tabBarStyleType === CYLTabBarStyleType.FlatDesign;
+  }
+
+  cylReportBottomOverlayInset(): void {
+    const covers = this.cylPagesUnderTabBar() && !this.tabBarHidden && !this.scrollHidden && !this.keyboardCoversTabBar;
+    const inset = covers ? this.cylBarHeight : 0;
+    if (inset !== this.cylReportedBottomInset) {
+      this.cylReportedBottomInset = inset;
+      AppStorage.setOrCreate<number>(CYLBottomOverlayInsetStorageKey, inset);
+      this.onBottomOverlayInsetChange?.(inset);
     }
   }
 
@@ -2164,8 +2378,8 @@ export struct CYLTabBarController {
         // [EN] Liquid Glass: the glass capsule of CYLLiquidGlass.ets (blur, tint barTintColor or a light glass, shadow, rim).
         // [CN] 液态玻璃：CYLLiquidGlass.ets 的玻璃胶囊（模糊、barTintColor 或浅色玻璃着色、阴影、描边）。
         .attributeModifier(this.tabBarStyleType === CYLTabBarStyleType.LiquidGlass
-          ? new CYLLiquidGlassCapsuleModifier(this.barTintColor, this.cylGlassRowHeight(), 3, this.colorMode === 'dark')
-          : cyl_tabBarStyleModifier(this.tabBarStyleType, this.barTintColor, this.tabBarHeight, this.barBackgroundImage, this.colorMode === 'dark'))
+          ? new CYLLiquidGlassCapsuleModifier(this.barTintColor, this.cylGlassRowHeight(), 3, this.cylIsDarkBar())
+          : cyl_tabBarStyleModifier(this.tabBarStyleType, this.barTintColor, this.tabBarHeight, this.barBackgroundImage, this.cylIsDarkBar()))
         .padding({ left: this.itemEdgeInsets.left, right: this.itemEdgeInsets.right })
         .expandSafeArea(this.tabBarStyleType === CYLTabBarStyleType.LiquidGlass ? [] : [SafeAreaType.SYSTEM], [SafeAreaEdge.BOTTOM])
         .id('cyl-tab-bar')
@@ -2184,8 +2398,8 @@ export struct CYLTabBarController {
         // [EN] The bar color continues under the gesture bar (classic and FlatDesign); clear around the Liquid Glass capsule.
         // [CN] 经典与扁平样式的 TabBar 颜色延伸到手势条下方；液态玻璃胶囊四周透明。
         .backgroundColor(this.tabBarStyleType === CYLTabBarStyleType.LiquidGlass ? Color.Transparent
-          : (this.tabBarStyleType === CYLTabBarStyleType.FlatDesign ? (this.barTintColor ?? (this.colorMode === 'dark' ? CYLFlatDesignDarkBackgroundColor : '#F9F9F9'))
-            : cylTabBarBackgroundColor(this.tabBarBackgroundColor, this.colorMode === 'dark')))
+          : (this.tabBarStyleType === CYLTabBarStyleType.FlatDesign ? (this.barTintColor ?? (this.cylIsDarkBar() ? CYLFlatDesignDarkBackgroundColor : '#F9F9F9'))
+            : cylTabBarBackgroundColor(this.tabBarBackgroundColor, this.cylIsDarkBar())))
         .expandSafeArea(this.tabBarStyleType === CYLTabBarStyleType.LiquidGlass ? [] : [SafeAreaType.SYSTEM], [SafeAreaEdge.BOTTOM])
         // [EN] Issue list #31: out of the layout while a resizing keyboard is up, so it never moves above the keyboard.
         // [CN] 问题清单 #31：缩小页面的键盘弹出时退出布局，因此不会移到键盘上方。
@@ -2193,11 +2407,20 @@ export struct CYLTabBarController {
         .transition(TransitionEffect.move(TransitionEdge.BOTTOM)
           .animation({ duration: this.tabBarHiddenAnimated ? 250 : 0 }))
         .id('cyl-tab-bar-container')
+        // [EN] UNVERIFIED: a negative top margin lays the bar over the pages, which then take the whole height. [CN] 未验证：负的上外边距使 TabBar 覆盖页面，页面占满全高。
+        .margin({ top: this.cylPagesUnderTabBar() && !this.keyboardCoversTabBar ? -this.cylBarHeight : 0 })
+        .onAreaChange((_old: Area, area: Area) => {
+          this.cylBarHeight = Number(area.height);
+          this.cylReportBottomOverlayInset();
+        })
       }
     }
     .width('100%')
     .height('100%')
     .onAreaChange((_old: Area, area: Area) => {
+      if (this.glassWidth !== Number(area.width)) {
+        this.titleWidths.clear();
+      }
       this.glassWidth = Number(area.width);
     })
   }

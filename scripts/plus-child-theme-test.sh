@@ -51,19 +51,19 @@ sys.exit(1)' "$DEVICE_NAME") || { echo "No iPhone simulator"; xcrun simctl list 
 echo "Simulator: $DEVICE_ID"
 xcodebuild -version
 
-# [EN] As scripts/theme-screenshots.sh: the demo's pods, then the app for the simulator.
-# [CN] 与 scripts/theme-screenshots.sh 相同：先安装 Demo 的 pods，再为模拟器编译 App。
-pod install
-find Pods -name 'CYLTabBarController.xcscheme' -print -delete
-if ! xcodebuild -workspace CYLTabBarController.xcworkspace -scheme CYLTabBarController -configuration Debug \
-  -sdk iphonesimulator -destination "id=$DEVICE_ID" -derivedDataPath "$DERIVED" \
-  CODE_SIGNING_ALLOWED=NO IPHONEOS_DEPLOYMENT_TARGET=16.0 build > "$DERIVED/build.log" 2>&1; then
+# [EN] A Swift Package Manager demo per style (no CocoaPods, owner 2026-12-04): the self-test code is in the library.
+# [CN] 按样式选一个 Swift Package Manager Demo（不用 CocoaPods，owner 2026-12-04）：自测代码在库中。
+DEMO=Example-Swift-SwiftManager
+if [ "${STYLE:-}" = "FlatDesign" ]; then DEMO=Example-Swift-SwiftManager-FlatDesign; fi
+rm -rf "build/DerivedData/$DEMO"   # clean build (AGENTS.md)
+mkdir -p "$DERIVED"
+if ! scripts/ci-build-example.sh "$DEMO" > "$DERIVED/build.log" 2>&1; then
   echo "Build failed. Errors:"
   grep -nE "(error|fatal error):|^ld: |Undefined symbols" "$DERIVED/build.log" | sort -u | head -n 60 || true
   tail -n 30 "$DERIVED/build.log"
   exit 1
 fi
-APP=$(find "$DERIVED/Build/Products" -maxdepth 4 -name '*.app' -not -path '*/PlugIns/*' | head -n 1)
+APP=$(find "build/DerivedData/$DEMO/Build/Products" -maxdepth 2 -name '*.app' -not -name '*Runner*' | head -n 1)
 if [ -z "$APP" ] || [ ! -d "$APP" ]; then
   echo "No .app was built"; exit 1
 fi

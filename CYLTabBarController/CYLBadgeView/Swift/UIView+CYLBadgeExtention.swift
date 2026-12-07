@@ -682,8 +682,10 @@ extension UIView {
         // [EN] Content insets, once set, replace the single margin. [CN] 一旦设置内边距，即取代单一的 margin。
         if objc_getAssociatedObject(self, CYLBadgeViewKeys.contentInsets) != nil {
             let insets = cylBadgeContentInsets
-            let top = Self.cylBadgeLength(insets.top), left = Self.cylBadgeLength(insets.left)
-            let bottom = Self.cylBadgeLength(insets.bottom), right = Self.cylBadgeLength(insets.right)
+            let top = Self.cylBadgeLength(insets.top)
+            let left = Self.cylBadgeLength(insets.left)
+            let bottom = Self.cylBadgeLength(insets.bottom)
+            let right = Self.cylBadgeLength(insets.right)
             frame.size.width += left + right
             frame.size.height += top + bottom
             textOffset = CGPoint(x: (left - right) / 2, y: (top - bottom) / 2)

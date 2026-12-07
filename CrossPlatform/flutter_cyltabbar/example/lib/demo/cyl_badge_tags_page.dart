@@ -81,8 +81,8 @@ class _CYLBadgeTagsPageState extends State<CYLBadgeTagsPage> {
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: _dark
-              ? const [Color(0xFF5B2A3C), Color(0xFF1F4A63), Color(0xFF3B2D5C)]
-              : const [Color(0xFFFFB199), Color(0xFF7EC8E3), Color(0xFFC3AED6)],
+              ? const [Color(0xFF00033F), Color(0xFF002F55), Color(0xFF005B6B)]
+              : const [Color(0xFFA6FFE8), Color(0xFFAFDCD9), Color(0xFFB8B8C9)],
         ),
       ),
       child: SizedBox.expand(

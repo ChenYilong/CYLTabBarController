@@ -3,6 +3,7 @@
 
 package com.cyl.tabbar
 
+import java.util.Locale
 import android.content.Context
 import android.graphics.drawable.Drawable
 
@@ -30,7 +31,24 @@ class CYLTabBarConfigurationTheme internal constructor(
      * [EN] Per tab (its identifier, or its position without one): item key -> value name. [CN] 每个 Tab（其标识，没有时为位置）：item 键 -> 值名称。
      */
     private val references: Map<Any, Map<String, String>>,
+    /** [EN] The configuration's separate dark skin: dark unless a value says otherwise. [CN] 配置中单独的深色皮肤：除非值另有指定，否则为深色。 */
+    private val isDarkSkin: Boolean = false,
 ) : CYLTabBarTheme, CYLThemeValueProviding {
+
+    /**
+     * [EN] The `CYLTabBarUserInterfaceStyle` value ("light", "dark"; "system" or anything else follows the app), the base skin's
+     *      when this one does not give it. Without a value the dark skin is dark.
+     * [CN] `CYLTabBarUserInterfaceStyle` 值（"light"、"dark"；"system" 或其他值跟随应用），本皮肤未给出时取基础皮肤的值。没有值时深色皮肤为深色。
+     */
+    override fun cyl_userInterfaceStyleForTabBarController(tabBarController: CYLTabBarController): Int {
+        val value = values[CYLConstants.CYLTabBarUserInterfaceStyle]
+            ?: return if (isDarkSkin) android.content.res.Configuration.UI_MODE_NIGHT_YES else android.content.res.Configuration.UI_MODE_NIGHT_UNDEFINED
+        return when (value.toString().lowercase(Locale.ROOT)) {
+            "dark" -> android.content.res.Configuration.UI_MODE_NIGHT_YES
+            "light" -> android.content.res.Configuration.UI_MODE_NIGHT_NO
+            else -> android.content.res.Configuration.UI_MODE_NIGHT_UNDEFINED
+        }
+    }
 
     /**
      * [EN] `-valueForName:`: the value as written in the file. [CN] 文件中写的值。
@@ -230,6 +248,7 @@ internal object CYLConfigurationThemes {
             if (keys.isNotEmpty()) references[identifier ?: position] = keys
             position++
         }
-        info.themes = info.values.map { (identifier, values) -> CYLTabBarConfigurationTheme(identifier, values, references) }
+        // [EN] One skin named as both the base and the dark one is kept in either mode; that says nothing about its colors. [CN] 同时被指定为基础与深色皮肤的皮肤用于两种模式，这并不说明它的配色。
+        info.themes = info.values.map { (identifier, values) -> CYLTabBarConfigurationTheme(identifier, values, references, identifier == info.dark && info.dark != info.base) }
     }
 }

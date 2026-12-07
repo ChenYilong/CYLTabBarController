@@ -11,7 +11,7 @@
 Pod::Spec.new do |s|
   s.name         = "CYLUtils"
   s.module_name  = "CYLUtilsKit"
-  s.version      = "1.100.0"
+  s.version      = "1.100.6"
   s.summary      = "Shared helpers of CYLTabBarController's libraries: macros, view helpers, themes, localization"
   s.description  = "[EN]The bottom layer of CYLTabBarController's libraries: feature-check macros, UIView / UIViewController / UIImage helpers, theme switching (skins), CYLLocalizedString and the localized resource bundle. Re-exports the lifecycle library CYLDeallocBlockExecutor. [CN]CYLTabBarController 各库的最底层：功能检测宏、视图辅助方法、换肤、CYLLocalizedString 与本地化资源包，并重新导出生命周期库 CYLDeallocBlockExecutor。"
   s.homepage     = "https://github.com/ChenYilong/CYLTabBarController"
@@ -32,6 +32,6 @@ Pod::Spec.new do |s|
   # [EN] The one owner of the library's string table and `LICENSE`: no other pod lists this bundle. [CN] 本库字符串表与 `LICENSE` 的唯一所有者：其他 pod 不再列出该资源包。
   s.resources    = ['CYLTabBarController/Resources/CYLTabBarController.bundle']
   # [EN] D8: the only direct user of the lifecycle library. [CN] D8：生命周期库的唯一直接使用者。
-  s.dependency 'CYLDeallocBlockExecutor', '~> 1.4'
+  s.dependency 'CYLDeallocBlockExecutor' # latest, no version (1.4.0 is on trunk)
   s.frameworks   = 'UIKit'
 end

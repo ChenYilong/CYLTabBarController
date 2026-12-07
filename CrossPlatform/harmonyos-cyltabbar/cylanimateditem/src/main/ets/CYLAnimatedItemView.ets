@@ -515,6 +515,13 @@ export struct CYLAnimatedItemView {
    */
   @Prop @Watch('cylPlaybackDidChange') animationRestartToken: number = 0;
   /**
+   * [EN] UNVERIFIED (static, 2026-12-05). Where the animation rests while the item is not selected, 0...1, 0 by default
+   *      (iOS / Android `animationRestingProgress`). Applied by the default engine view.
+   * [CN] 未验证（静态编写，2026-12-05）。条目未选中时动画停留的进度，0...1，默认 0（对应 iOS / Android `animationRestingProgress`）。
+   *      由默认引擎视图应用。
+   */
+  @Prop @Watch('cylPlaybackDidChange') animationRestingProgress: number = 0;
+  /**
    * [EN] Whether a play-once animation (`animationLoops` off) is replaced by the still image when it ends (iOS / Android
    *      `showsImageWhenAnimationEnds`): the animation is hidden and `selectedImage` / `image` (else the placeholder)
    *      shows. Off by default, so the last frame stays. The next play (a restart, a new selection) shows the animation
@@ -796,6 +803,8 @@ export struct CYLAnimatedItemView {
   @Prop cylInternalDividerColor: string = '';
   @Prop cylInternalDividerLength: number = CYL_ANIMATED_ITEM_DIVIDER_LENGTH;
   @Prop cylInternalDividerVertical: boolean = false;
+  /** [EN] 'dark' or 'light' draws this item that way whatever the color mode; '' follows it. [CN] 'dark' 或 'light' 使本条目无论颜色模式如何都按该样式绘制；'' 跟随颜色模式。 */
+  @Prop @Watch('cylTintDidChange') userInterfaceStyle: string = '';
   @StorageProp('cyl_colorMode') @Watch('cylTintDidChange') private cylExplicitColorMode: string = '';
   @StorageProp('colorMode') @Watch('cylTintDidChange') private cylSystemColorMode: number = ColorMode.LIGHT;
   private cylTintSource: CYLAnimatedItemSource | undefined = undefined;
@@ -932,7 +941,8 @@ export struct CYLAnimatedItemView {
   private cylIsDark(): boolean {
     CYLLiquidGlass.trackSystemColorMode();
     const live: number | undefined = AppStorage.get<number>('colorMode');
-    return CYLLiquidGlass.resolveDark(this.cylExplicitColorMode, live !== undefined ? live : this.cylSystemColorMode);
+    const explicit = this.userInterfaceStyle.length > 0 ? this.userInterfaceStyle : this.cylExplicitColorMode;
+    return CYLLiquidGlass.resolveDark(explicit, live !== undefined ? live : this.cylSystemColorMode);
   }
 
   /**
@@ -1543,6 +1553,7 @@ export struct CYLAnimatedItemView {
     state.onEnded = context.onEnded;
     state.onPlayer = (player: CYLAnimatedItemPlayer | undefined) => this.onAnimationPlayer?.(player);
     state.showsLastFrameWhenSelected = this.showsLastFrameWhenSelected;
+    state.restingProgress = Math.min(1, Math.max(0, this.animationRestingProgress));
     // [EN] Last, so the engine view reads the playback above when it reacts. [CN] 最后设置，使引擎视图响应时读到上面的播放设置。
     state.selected = context.selected;
     state.restartToken = context.restartToken;
@@ -1652,12 +1663,12 @@ export struct CYLAnimatedItemView {
           .height(this.iconSize)
           .opacity(this.cylAnimationShows() ? 0 : 1)
           .accessibilityLevel('no')
-      } else if (!this.cylIsEmpty(this.cylFallbackImage()) && typeof this.cylStaticTintColor() === 'object') {
-        // [EN] A resource color (`$r(...)`): `cylIconColorFilter` reads only hex strings, which left a bitmap icon untinted (a black
-        //      icon on a dark background). The color is painted over the icon's alpha (source in), so ArkUI resolves it for the
-        //      current light / dark mode, as for the animation tint below.
-        // [CN] 资源颜色（`$r(...)`）：`cylIconColorFilter` 只读取十六进制字符串，位图图标因此没有着色（深色背景上出现黑色图标）。这里把颜色绘制在
-        //      图标的透明度之上（source in），由 ArkUI 按当前深浅色解析，与下面的动画着色相同。
+      } else if (!this.cylIsEmpty(this.cylFallbackImage()) && this.cylStaticTintColor() !== '') {
+        // [EN] A tinted still image: the color is painted over the icon's alpha (source in), as for the animation tint below. Fill,
+        //      stroke and bitmap icons all take it, their transparent parts stay transparent, and ArkUI resolves a resource color for
+        //      the current light / dark mode. Not Image.fillColor: it filled the fill="none" inside of an outline SVG.
+        // [CN] 着色的静态图片：把颜色绘制在图标的透明度之上（source in），与下面的动画着色相同。填充、线条与位图图标都能着色，透明部分保持透明，
+        //      资源颜色由 ArkUI 按当前深浅色解析。不使用 Image.fillColor：它会填实线条 SVG 的 fill="none" 内部。
         Stack() {
           Image(this.cylFallbackImage())
             .width(this.iconSize)
@@ -1678,8 +1689,6 @@ export struct CYLAnimatedItemView {
         Image(this.cylFallbackImage())
           .width(this.iconSize)
           .height(this.iconSize)
-          .fillColor(this.cylStaticTintColor() === '' ? undefined : this.cylStaticTintColor())
-          .colorFilter(new ColorFilter(cylIconColorFilter(this.cylStaticTintColor())))
           .objectFit(ImageFit.Contain)
           .opacity(this.cylAnimationShows() ? 0 : 1)
           .accessibilityLevel('no')
@@ -1773,15 +1782,18 @@ export struct CYLAnimatedItemView {
   cylTitle() {
     if (this.cylTitleText().length > 0) {
       if (this.cylBadgeIsOnTitle()) {
-        // [EN] No icon: the badge sits on the title's top trailing corner, through a zero-size anchor there. The title has no leading gap without an icon.
-        // [CN] 没有图标：角标通过位于标题右上角的零尺寸锚点显示在该角上。没有图标时标题没有前导间距。
+        // [EN] No icon: the badge sits on the title's top trailing corner, through a 1 vp anchor there (`anchorWidth` 1 keeps the centre 2 vp outside the
+        //      corner in both directions). Not zero-size: such an anchor was drawn at the title's leading corner although layout placed it right.
+        //      The title has no leading gap without an icon.
+        // [CN] 没有图标：角标通过位于标题尾部上角的 1 vp 锚点显示在该角上（`anchorWidth` 为 1，两种方向下中心都在角点外 2 vp）。不能用零尺寸：
+        //      布局位置正确，但画面上它出现在标题的前部上角。没有图标时标题没有前导间距。
         Stack() {
           this.cylTitleLabel()
           Stack() {
-            CYLBadgeView({ badge: this.cylBadge, anchorWidth: 0, mirrorsInRightToLeft: true })
+            CYLBadgeView({ badge: this.cylBadge, anchorWidth: 1, mirrorsInRightToLeft: true })
           }
-          .width(0)
-          .height(0)
+          .width(1)
+          .height(1)
         }
         .alignContent(Alignment.TopEnd)
         .margin(this.cylBadgeReserve())

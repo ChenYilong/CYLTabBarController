@@ -245,6 +245,8 @@ Map<String, Object?> _skinnedConfiguration(CYLSkin skin) {
     'CYLTabBarControllerThemes': {
       skin.name: {
         if (skin.bar != null) 'CYLTabBarBackgroundColor': skin.bar,
+        // The Dark skin keeps the bar dark in a light system too. Dark 皮肤在浅色系统下也让 TabBar 保持深色。
+        if (skin.name == 'Dark') 'CYLTabBarUserInterfaceStyle': 'dark',
         'CYLTabBarItemTitleColor': normal,
         'CYLTabBarItemSelectedTitleColor': skin.tint,
         // Full color icons are drawn as they are (`UIImageRenderingModeAlwaysOriginal`). 全彩图标按原图绘制。
@@ -755,6 +757,12 @@ class _ExamplePageState extends State<CYLExamplePage> {
     );
   }
 
+  /// The Home tab's cover for this platform, `light` or `dark`. 当前平台的首页封面（浅色或深色）。
+  String _coverAsset(BuildContext context, String mode) {
+    final platform = Theme.of(context).platform == TargetPlatform.iOS ? 'ios' : 'android';
+    return 'assets/home_select_cover_${platform}_$mode.png';
+  }
+
   @override
   Widget build(BuildContext context) {
     final dark = MediaQuery.platformBrightnessOf(context) == Brightness.dark;
@@ -1005,7 +1013,10 @@ class _ExamplePageState extends State<CYLExamplePage> {
               )
             : null,
         tabCoverImages: _decorated && _coverShown
-            ? const [CYLTabBarImage.asset('assets/home_select_cover.png')]
+            ? [CYLTabBarImage.asset(_coverAsset(context, 'light'))]
+            : const [],
+        tabCoverDarkImages: _decorated && _coverShown
+            ? [CYLTabBarImage.asset(_coverAsset(context, 'dark'))]
             : const [],
         loggedIn: widget.loggedIn,
         onLoginStateChange: widget.onLoggedInChange,

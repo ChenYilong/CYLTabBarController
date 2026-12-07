@@ -1,9 +1,9 @@
 /*
  * [EN] Tests of the CYLAnimatedItem pod that need an animation library linked, run by `pod lib lint CYLAnimatedItem.podspec`
- *      (test spec `Tests`, with `CYLAnimatedItem/LottieObjectiveC`). They depend on the component only, never on
+ *      (test spec `Tests`, with `CYLAnimatedItem/LottieSwift`). They depend on the component only, never on
  *      CYLTabBarController. No network: CYLLottieStubURLProtocol serves the remote files.
  * [CN] 需要链接动画库的 CYLAnimatedItem pod 测试，由 `pod lib lint CYLAnimatedItem.podspec` 运行（test spec `Tests`，依赖
- *      `CYLAnimatedItem/LottieObjectiveC`）。只依赖组件本身，不依赖 CYLTabBarController。无需网络：远程文件由 CYLLottieStubURLProtocol 提供。
+ *      `CYLAnimatedItem/LottieSwift`）。只依赖组件本身，不依赖 CYLTabBarController。无需网络：远程文件由 CYLLottieStubURLProtocol 提供。
  */
 #import <XCTest/XCTest.h>
 #import <CYLAnimatedItem/CYLAnimatedItemView.h>
@@ -53,9 +53,9 @@
 }
 
 - (void)testARemoteLottieFileIsDownloadedThenPlaysOrFallsBack {
-    // [EN] The test spec depends on CYLAnimatedItem/LottieObjectiveC; the check only guards against a changed podspec.
-    // [CN] test spec 依赖 CYLAnimatedItem/LottieObjectiveC；此检查只防止 podspec 被修改。
-    if (!NSClassFromString(@"LOTAnimationView") && !NSClassFromString(@"CYLCompatibleLOTAnimationView")
+    // [EN] The test spec depends on CYLAnimatedItem/LottieSwift; the check only guards against a changed podspec.
+    // [CN] test spec 依赖 CYLAnimatedItem/LottieSwift；此检查只防止 podspec 被修改。
+    if (!NSClassFromString(@"CYLCompatibleLOTAnimationView")
         && !NSClassFromString(@"CYLAnimatedItem.CYLCompatibleLOTAnimationView")
         && !NSClassFromString(@"CYLTabBarController.CYLCompatibleLOTAnimationView")) {
         XCTSkip(@"Lottie is not linked");

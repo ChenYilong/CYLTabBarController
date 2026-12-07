@@ -26,6 +26,7 @@
 | [参考示例](#cn参考示例) | [Reference example](#enreference-example) |
 | [工具](#cn工具) | [Tool](#entool) |
 | [检查](#cn检查) | [Check](#encheck) |
+| [存放位置](#cn存放位置) | [Where screenshots are stored](#enwhere-screenshots-are-stored) |
 
 <!-- navigation:end -->
 
@@ -105,3 +106,14 @@
 | 本节按用户要求使用英文（见右列）。 | **Three layers now enforce them** (a fourth, the CI step in `docs-navigation.yml`, was removed by the maintainer on 2026-11-18, prompt verbatim: "Remove label CI screenshots from ci"): (1) `scripts/stitch-screenshots.py` refuses a header without `Purpose:`, a footer without `Result:`, or non-English (non-ASCII) labels, and writes a PNG `tEXt` chunk `CYLScreenshot` with the header and footer; (2) `python3 scripts/check-screenshot-labels.py` fails on every image in `docs/assets` added or changed since 2026-11-18 that is not a PNG with that chunk, or whose header has no `Purpose:` or footer no `Result:` (`--staged`: only the images of the next commit); (3) the committed pre-commit hook `.githooks/pre-commit` runs the staged check and blocks the commit; every clone installs it once with `bash scripts/install-git-hooks.sh` (an existing pre-commit hook is kept and chained); A clone without the hook is not checked by CI: install the hook in every clone. |
 | 本节按用户要求使用英文（见右列）。 | **Images from before the check**: `docs/assets/.screenshot-labels-pending` lists the images other sessions added on 2026-11-18 before the check existed; they are reported as pending but do not fail. Relabel one in place with the script and delete its line; never add a line. A pending image that is changed again must be relabeled (the hook ignores the list). On 2026-11-18 the HarmonyOS session relabeled four of the eleven (41d22b91, c060165f). The other seven had no session trailer and no owner, so this session relabeled them from the facts their documents record (the HarmonyOS plus button rows of docs/HarmonyOS-Issues.md #52, the Android tab badges, the iOS interactive demo and the iOS Rive loop before / after in docs/Animated-Item.md); the list is empty. |
 | 本节按用户要求使用英文（见右列）。 | **Verified (2026-11-18)**: the hook blocked a test commit of an unlabeled PNG and let a labeled one through (see the commit of this change); the history check reports 0 failing. |
+
+## [CN]存放位置
+## [EN]Where screenshots are stored
+
+| 中文 | English |
+|:---|:---|
+| 本节按用户要求使用英文（见右列）。 | **Added 2026-12-02 ([issue 826](https://github.com/ChenYilong/CYLTabBarController/issues/826), the owner's choice); it replaces every earlier sentence of this repository that says to commit a new screenshot to `docs/assets/`.** New screenshots go to the public image repository [ChenYilong/ChenYilong](https://github.com/ChenYilong/ChenYilong), in the folder named like this repository plus `docs/assets`: [`CYLTabBarController/docs/assets`](https://github.com/ChenYilong/ChenYilong/tree/master/CYLTabBarController/docs/assets) (the other projects of the owner use the same layout there; the owner chose this place on 2026-12-02, after a first image repository `CYLTabBarController-assets` that is no longer used), so that Swift Package Manager users do not download them. All other rules of this document stay. |
+| 本节按用户要求使用英文（见右列）。 | **Steps:** build the image with `scripts/stitch-screenshots.py` into the temporary folder; check it with `python3 scripts/check-screenshot-labels.py <file>`; push it to the `master` branch of the image repository, into `CYLTabBarController/docs/assets/`, under a new file name (never overwrite or delete a file there); link it as `https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/<file>`. |
+| 本节按用户要求使用英文（见右列）。 | **Old paths:** text or a command in a document that names `docs/assets/<name>.png` for a file that is not in this repository means the file `<name>.png` in `CYLTabBarController/docs/assets/` of the image repository. |
+| 本节按用户要求使用英文（见右列）。 | **Check:** `scripts/check-screenshot-labels.py` fails when the tracked files under `docs/assets` are larger than 20 MB. |
+

@@ -56,6 +56,10 @@ class DemoTheme(
     private val plusButtonIconURLs: Pair<String, String>? = null,
 ) : CYLTabBarTheme {
 
+    /** [EN] The dark skin is dark in a light system too, as on iOS. [CN] 深色皮肤在浅色系统下同样按深色显示，与 iOS 相同。 */
+    override fun cyl_userInterfaceStyleForTabBarController(tabBarController: CYLTabBarController): Int =
+        if (name == "Dark") android.content.res.Configuration.UI_MODE_NIGHT_YES else android.content.res.Configuration.UI_MODE_NIGHT_UNDEFINED
+
     /**
      * [EN] A holiday icon of the app (Example-Shared/Configurations, the assets root): `Skins/1.0.0/<theme>/<icon>@3x.png`,
      *      the theme folder being the name in lowercase with "-" for spaces, as on iOS.

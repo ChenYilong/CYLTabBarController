@@ -1,6 +1,6 @@
 #!/bin/sh
 # Usage:
-#   scripts/pod-lint.sh lib      [extra pod args]   # pod lib lint
+#   scripts/pod-lint.sh lib                         # scripts/spm-lint.sh (SwiftPM; replaced pod lib lint)
 #   scripts/pod-lint.sh push     [extra pod args]   # pod trunk push, then update the Carthage and SPM versions (below)
 #   scripts/pod-lint.sh carthage                    # only update the Carthage version (binary spec and demo Cartfile)
 #   scripts/pod-lint.sh xcframework                 # build build/CYLTabBarController.xcframework.zip (Carthage binary)
@@ -54,6 +54,7 @@ CARTHAGE_ASSET=CYLTabBarController.xcframework.zip
 RELEASE_DOWNLOAD_URL='https://github.com/ChenYilong/CYLTabBarController/releases/download'
 
 SPM_URL='https://github.com/ChenYilong/CYLTabBarController.git'
+SPM_MIRROR_URL='https://github.com/ChenYilong/CYLTabBarController-Swift.git'
 
 # The version in a podspec (default: this library's), e.g. 1.99.73. 某个 podspec（默认是本库）中的版本号，例如 1.99.73。
 pod_version() {
@@ -108,7 +109,18 @@ build_xcframework() {
   work=$(mktemp -d "${TMPDIR:-/tmp}/cyl-xcframework.XXXXXX")
   git archive HEAD | tar -x -C "$work"
   rm -rf "$work/CrossPlatform"
+  # [EN] Only CYLTabBarController.xcodeproj is built. Carthage lists every Xcode project of the tree; the example apps carry schemes with the same names as the
+  #      framework schemes (package product schemes) and made Carthage skip CYLAnimatedItem on GitHub CI (2026-12-02: three of four frameworks built, the zip check failed) or
+  #      time out reading CYLTabBarGallery.xcodeproj locally.
+  # [CN] 只构建 CYLTabBarController.xcodeproj。Carthage 会列出目录树中所有 Xcode 工程；示例 App 里有与 framework scheme 同名的 scheme（包产品 scheme），
+  #      导致 GitHub CI 上 Carthage 跳过 CYLAnimatedItem（四个 framework 只构建了三个，zip 检查失败），本机则在读取 CYLTabBarGallery.xcodeproj 时超时。
+  rm -rf "$work"/Example-*
   (cd "$work" && carthage build --no-skip-current --use-xcframeworks --platform iOS)
+  # [EN] Carthage can skip a scheme and still exit 0 (1.100.6: the release asset had no CYLTabBarController.xcframework): fail before zipping.
+  # [CN] Carthage 可能跳过某个 scheme 却仍返回 0（1.100.6：发布资产缺 CYLTabBarController.xcframework）：打包前失败。
+  for framework in CYLTabBarController CYLAnimatedItem CYLBadge CYLUtilsKit; do
+    [ -d "$work/Carthage/Build/$framework.xcframework" ] || { echo "error: carthage did not build $framework.xcframework" >&2; exit 1; }
+  done
   mkdir -p "$root/build"
   rm -f "$root/build/$CARTHAGE_ASSET"
   # [EN] All four frameworks in one zip: CYLTabBarController links CYLAnimatedItem, CYLBadge and CYLUtilsKit (docs/Animated-Item-Badge.md), and Carthage's binary
@@ -122,23 +134,26 @@ build_xcframework() {
 
 update_spm() {
   release_version
-  # `from: "x.y.z"` after this repository's URL; the dots of the URL are escaped for sed.
-  # 本仓库 URL 之后的 `from: "x.y.z"`；为 sed 转义 URL 中的点。
-  url_pattern=$(printf '%s' "$SPM_URL" | sed 's/[.]/\\./g')
+  # `from: "x.y.z"` after this repository's URL or its -Swift mirror's; the dots of the URL are escaped for sed. Quoted lines (">") are records and stay.
+  # 引用行（">"）是记录，保持不变。
+  # 本仓库或其 -Swift 镜像 URL 之后的 `from: "x.y.z"`；为 sed 转义 URL 中的点。
   changed=0
-  for file in README.md docs/*.md; do
-    [ -f "$file" ] || continue
-    grep -q "$url_pattern\", from: \"" "$file" || continue
-    sed "s|\($url_pattern\", from: \"\)[^\"]*\"|\1$version\"|g" "$file" > "$file.tmp"
-    if cmp -s "$file" "$file.tmp"; then
-      rm -f "$file.tmp"
-    else
-      mv "$file.tmp" "$file"
-      changed=1
-      echo "SPM: $file now uses from: \"$version\" (commit this change)"
-    fi
+  for url in "$SPM_URL" "$SPM_MIRROR_URL"; do
+    url_pattern=$(printf '%s' "$url" | sed 's/[.]/\\./g')
+    for file in README.md docs/*.md; do
+      [ -f "$file" ] || continue
+      grep -q "$url_pattern\", from: \"" "$file" || continue
+      sed "/^>/!s|\($url_pattern\", from: \"\)[^\"]*\"|\1$version\"|g" "$file" > "$file.tmp"
+      if cmp -s "$file" "$file.tmp"; then
+        rm -f "$file.tmp"
+      else
+        mv "$file.tmp" "$file"
+        changed=1
+        echo "SPM: $file now uses from: \"$version\" (commit this change)"
+      fi
+    done
   done
-  [ "$changed" = 1 ] || echo "SPM: every .package(url: \"$SPM_URL\", from: ...) already uses $version"
+  [ "$changed" = 1 ] || echo "SPM: every .package(url: ..., from: ...) of $SPM_URL and $SPM_MIRROR_URL already uses $version"
 }
 
 # Docs changed, so the generated navigation must follow (CLAUDE.md). 文档有改动，生成的导航需要同步（CLAUDE.md）。
@@ -190,33 +205,30 @@ bump_version() {
   echo "Podspecs ($ALL_PODSPECS): s.version $version → $new_version (commit this change, then tag the merged commit $new_version)"
 }
 
-# [EN] Pending: remove after CYLDeallocBlockExecutor 1.4.0 is published (docs/Lifecycle-Library.md). The core subspec needs
-#      CYLDeallocBlockExecutor ~> 1.4, which is not on trunk yet, so `lib` lints against a local podspec that fetches
-#      the branch the Podfiles pin (--external-podspecs downloads its source). Set CYL_DEALLOC_EXECUTOR_BRANCH= (empty) to lint against trunk.
-# [CN] 待办：CYLDeallocBlockExecutor 1.4.0 发布后删除（docs/Lifecycle-Library.md）。核心子库依赖 CYLDeallocBlockExecutor ~> 1.4，
-#      trunk 上还没有，因此 `lib` 使用一个从 Podfile 所固定分支获取源码的本地 podspec。设置 CYL_DEALLOC_EXECUTOR_BRANCH=（空）
-#      则使用 trunk。
-CYL_DEALLOC_EXECUTOR_BRANCH="${CYL_DEALLOC_EXECUTOR_BRANCH-1.4.0}"  # a tag, commit or branch, as the Podfiles pin
-lint_external_podspecs() {
-  [ -n "$CYL_DEALLOC_EXECUTOR_BRANCH" ] || return 0
-  dir="$PWD/build/pod-lint-podspecs"
-  mkdir -p "$dir"
-    case "$CYL_DEALLOC_EXECUTOR_BRANCH" in
-      *[!0-9a-f]* | ?????????????????????????????????????????*) pin_key=":tag" ;;
-      ????????????????????????????????????????) pin_key=":commit" ;;
-      *) pin_key=":tag" ;;
-    esac
-  curl -fsSL --proto '=https' --tlsv1.2 "https://raw.githubusercontent.com/ChenYilong/CYLDeallocBlockExecutor/$CYL_DEALLOC_EXECUTOR_BRANCH/CYLDeallocBlockExecutor.podspec" |
-    sed "s|:tag => s.version.to_s|$pin_key => \"$CYL_DEALLOC_EXECUTOR_BRANCH\"|" > "$dir/CYLDeallocBlockExecutor.podspec"
-  grep -q -E ":(commit|tag) => \"$CYL_DEALLOC_EXECUTOR_BRANCH\"" "$dir/CYLDeallocBlockExecutor.podspec" || { echo "error: could not pin CYLDeallocBlockExecutor to $CYL_DEALLOC_EXECUTOR_BRANCH" >&2; exit 1; }
-  echo "--external-podspecs=$dir/CYLDeallocBlockExecutor.podspec"
-}
-
 case "$1" in
   push)      shift
             # [EN] Bottom-up; --synchronous: each pod depends on the one pushed just before it, which the CDN does not list yet.
             # [CN] 自下而上发布；--synchronous：每个 pod 依赖刚刚发布的下层 pod，CDN 上此时还查不到它。
-            for spec in $ALL_PODSPECS; do pod trunk push "$spec" --allow-warnings --synchronous "$@"; done
+            # [EN] CocoaPods Trunk became read-only on 2026-12-02 and accepts no new podspec ("CocoaPods Trunk became read-only on December 2nd 2026 and no
+            #      longer accepts new Podspecs", seen in the Release run 46874544145 of tag 1.100.0). So the trunk push is skipped by default
+            #      (CYL_TRUNK_READONLY=1); the release is the git tag (CocoaPods users use `:git` and `:tag`, SwiftPM and Carthage use the tag). Set
+            #      CYL_TRUNK_READONLY=0 if trunk ever accepts podspecs again.
+            # [CN] CocoaPods Trunk 已于 2026-12-02 变为只读，不再接受新的 podspec（见 tag 1.100.0 的 Release run 46874544145 日志）。因此默认跳过
+            #      trunk 发布（CYL_TRUNK_READONLY=1）；发布即 git tag（CocoaPods 用户使用 `:git` 与 `:tag`，SwiftPM 与 Carthage 使用 tag）。
+            #      若 trunk 将来重新接受 podspec，设置 CYL_TRUNK_READONLY=0。
+            if [ "${CYL_TRUNK_READONLY:-1}" = 1 ]; then
+              echo "CocoaPods Trunk is read-only (since 2026-12-02): no 'pod trunk push'; the git tag is the release."
+            else
+              # [EN] Resumable (2026-12-02, owner order to publish the four pods): a spec whose version is already on trunk (HTTP 200 or the 302 redirect of the spec endpoint) is skipped, so a rerun after a failure in the middle of the chain continues with the pods that are missing instead of stopping at "duplicate version".
+              # [CN] 可续传（2026-12-02，owner 要求发布四个 pod）：版本已在 trunk 上的 podspec（spec 接口返回 200 或 302）会被跳过，因此链条中途失败后重跑会继续发布缺少的 pod，而不是因“版本重复”而停止。
+              for spec in $ALL_PODSPECS; do
+                pod_name="${spec%.podspec}"
+                pod_version="$(grep -m1 -E 's\.version' "$spec" | sed -E 's/.*"([^"]+)".*/\1/')"
+                code="$(curl -s -o /dev/null -w '%{http_code}' "https://trunk.cocoapods.org/api/v1/pods/$pod_name/specs/$pod_version" || echo 000)"
+                if [ "$code" = 200 ] || [ "$code" = 302 ]; then echo "trunk already has $pod_name $pod_version (HTTP $code): skipped"; continue; fi
+                pod trunk push "$spec" --allow-warnings --synchronous "$@"
+              done
+            fi
             update_carthage; update_spm; update_navigation ;;
   version)   release_version; echo "$version" ;;
   check-tag) check_tag "${2:?usage: $0 check-tag <tag>}" ;;
@@ -225,12 +237,7 @@ case "$1" in
   xcframework) build_xcframework ;;
   spm)      update_spm; update_navigation ;;
   versions) update_carthage; update_spm; update_navigation ;;
-  *)        [ "$1" = lib ] && shift
-            # [EN] Layers bottom-up (CYLUtils, CYLBadge, CYLAnimatedItem, CYLTabBarController): each lint includes the podspecs below it, as none is on trunk yet.
-            # [CN] 自下而上逐层检查（CYLUtils、CYLBadge、CYLAnimatedItem、CYLTabBarController）：每层都带上它下面各层的 podspec，因为它们都还不在 trunk 上。
-            external_podspecs="$(lint_external_podspecs)"
-            pod lib lint CYLUtils.podspec --allow-warnings ${external_podspecs:+"$external_podspecs"} "$@"
-            pod lib lint CYLBadge.podspec --allow-warnings --include-podspecs=CYLUtils.podspec ${external_podspecs:+"$external_podspecs"} "$@"
-            pod lib lint "$COMPONENT_PODSPEC" --allow-warnings --include-podspecs="{CYLUtils,CYLBadge}.podspec" ${external_podspecs:+"$external_podspecs"} "$@"
-            pod lib lint "$PODSPEC" --allow-warnings --include-podspecs="{CYLUtils,CYLBadge,CYLAnimatedItem}.podspec" ${external_podspecs:+"$external_podspecs"} "$@" ;;
+  lib|'')   # [EN] No `pod lib lint` any more (owner, 2026-12-04 and 2026-12-05): the SwiftPM equivalent. [CN] 不再执行 `pod lib lint`，改用 SwiftPM 等效检查。
+            exec scripts/spm-lint.sh ;;
+  *)        echo "usage: $0 lib | push | version | check-tag <tag> | bump <x.y.z> | carthage | spm | xcframework | versions" >&2; exit 2 ;;
 esac

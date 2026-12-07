@@ -138,7 +138,8 @@ function cylAnimatedItemRestingProgress(p) {
     const hosted = Number(p.hostRestingProgress)
     return Number.isFinite(hosted) ? Math.min(1, Math.max(0, hosted)) : 0
   }
-  if (p.selected) return 1
+  // [EN] A tab item waiting for its play (`playsWhenSelected`) rests as before it was selected. [CN] 等待播放的 Tab 条目（`playsWhenSelected`）按选中前的状态静止。
+  if (p.selected && !p.cylAwaitingPlay) return 1
   const progress = Number(p.restingProgress)
   return Number.isFinite(progress) ? Math.min(1, Math.max(0, progress)) : 0
 }
@@ -611,7 +612,7 @@ function cylAnimatedItemDividerStyle(input) {
  * [CN] 动画静止时所在的帧：停在结尾时为 'last'，否则为 'first'。
  */
 function cylAnimatedItemRestingFrame(p) {
-  const atEnd = p.drivesAnimationPlayback === false ? cylAnimatedItemRestingProgress(p) >= 1 : p.selected
+  const atEnd = p.drivesAnimationPlayback === false ? cylAnimatedItemRestingProgress(p) >= 1 : p.selected && !p.cylAwaitingPlay
   return atEnd ? 'last' : 'first'
 }
 

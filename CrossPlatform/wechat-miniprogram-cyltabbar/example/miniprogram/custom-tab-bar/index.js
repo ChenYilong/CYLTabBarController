@@ -87,7 +87,7 @@ Component({
         const covers = state.covers || {};
         Object.keys(covers).forEach((identifier) => {
           const cover = covers[identifier];
-          tabBar.cylSetCoverImage(identifier, cover?.image, cover?.size);
+          tabBar.cylSetCoverImage(identifier, cover?.image, cover?.size, cover?.darkImage);
         });
       });
     },

@@ -25,6 +25,21 @@ Organized by tag (tag: `instructions`): each heading has its tag and a summary; 
   `scripts/check-screenshot-labels.py` and the pre-commit hook; one column first; 72 px above a raised plus button.
 - Full text: [docs/instructions/screenshots.md](docs/instructions/screenshots.md) and `docs/Screenshot-Guidelines.md`.
 
+## CI/CD waiting and local verification (tag: `ci-cd`)
+
+- Every time a task must wait for a CI result: run the local equivalent of the CI jobs on the same commit meanwhile, and debug and fix CI failures locally first. Watch the CI run for up to 1 hour and keep fixing CI errors as they appear (added 2026-12-02, owner).
+- Documents-only pushes skip the CI jobs (job `changes`, `scripts/ci-changes.sh`; a red or unfinished before run means the jobs run); after such a push the checks show `skipped`, nothing to watch.
+- Query CI through the GitHub MCP first, never an unauthenticated curl (60 requests per hour per IP); an error or empty answer is UNKNOWN, never finished or green.
+- Push once after the fixes; no skip markers; read results by the full head SHA; say where each check ran (CI runner or local macOS/Xcode).
+- Full text: [docs/instructions/ci-cd.md](docs/instructions/ci-cd.md).
+
+## Attachments and images (tag: `assets`)
+
+- Attachments (screenshots and other images) live in the repository `ChenYilong/ChenYilong`, in the folder named like this repository plus `docs/assets`: `CYLTabBarController/docs/assets/`.
+- To download or load an attachment, especially an image, **use the local path first**: `../ChenYilong/CYLTabBarController/docs/assets/<file>` (a sibling of this repository's folder, assumed to exist), not `https://github.com/ChenYilong/ChenYilong/blob/master/CYLTabBarController/docs/assets/<file>`.
+- Not found locally: run `git pull` in `../ChenYilong`, look again; still not found: load the network resource (`https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/<file>`).
+- Full text: [docs/instructions/assets.md](docs/instructions/assets.md).
+
 ## Code rules (tag: `code`)
 
 - The iOS core is Swift; every new piece of code is Swift first (added 2026-11-19, owner); Objective-C only where Swift
