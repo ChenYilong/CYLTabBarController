@@ -10,7 +10,7 @@ AppRegistry.registerComponent(appName, () => () => (
   </SafeAreaProvider>
 ));
 
-// UNVERIFIED (written 2026-12-07, never run): the standalone Remote Config demo, docs/Remote-Config-Example.md.
+// Verified 2026-12-07 on the Android x86_64 emulator (registered under the app's own name for the check); not run on iOS: the standalone Remote Config demo, docs/Remote-Config-Example.md.
 // Android: react-native run-android --main-component CYLRemoteConfigDemo
 AppRegistry.registerComponent('CYLRemoteConfigDemo', () => () => (
   <SafeAreaProvider>

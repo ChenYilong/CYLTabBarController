@@ -1,5 +1,5 @@
 /**
- * UNVERIFIED: written statically on 2026-12-07, never built or run (Windows session; no DevEco Studio / hvigor). The Android twin is
+ * Verified on 2026-12-07: hvigor build and both rows run on the Mate 70 Pro emulator (remote=true, tabs "Remote ..."). The Android twin is
  * Example-Android/example-remoteconfig (verified in CI run 47758639010).
  *
  * [EN] The standalone Remote Config demo for HarmonyOS (docs/Remote-Config-Example.md). The page first shows a tab bar made from the

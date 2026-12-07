@@ -408,7 +408,17 @@ class _CYLTabBarState extends State<CYLTabBar> {
   List<Rect>? _touchableRects;
   late String _configurationJSON = jsonEncode(widget.buildConfiguration());
 
-  Map<String, Object?> get _creationParams => {
+  /// [EN] The configuration the native view was last handed as creation parameters. A change made before the view reports
+  ///      that it exists has no channel to travel on, so it is sent once the view is created (setConfiguration).
+  /// [CN] 最近一次作为创建参数交给原生视图的配置。原生视图报告创建之前发生的变化没有通道可发，所以在视图创建后补发（setConfiguration）。
+  String? _creationConfigurationJSON;
+
+  Map<String, Object?> get _creationParams {
+    _creationConfigurationJSON = _configurationJSON;
+    return _creationParamsMap;
+  }
+
+  Map<String, Object?> get _creationParamsMap => {
         'configuration': _configurationJSON,
         'selectedIndex': widget.selectedIndex ?? -1,
         'badgeValues': widget.badgeValues,
@@ -550,6 +560,10 @@ class _CYLTabBarState extends State<CYLTabBar> {
       }
     });
     _channel = channel;
+    if (_creationConfigurationJSON != null && _creationConfigurationJSON != _configurationJSON) {
+      _creationConfigurationJSON = _configurationJSON;
+      channel.invokeMethod<void>('setConfiguration', _configurationJSON);
+    }
   }
 
   @override

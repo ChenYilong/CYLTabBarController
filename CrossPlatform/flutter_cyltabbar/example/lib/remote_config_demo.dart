@@ -1,4 +1,4 @@
-// UNVERIFIED: written statically on 2026-12-07, never run (Windows session; no `flutter analyze`, no device). The Android twin is
+// Verified on 2026-12-07 on the Android x86_64 emulator (both buttons: remote=true, tabs "Remote ..."); not run on iOS. The Android twin is
 // Example-Android/example-remoteconfig (verified in CI run 47758639010).
 //
 // The standalone Remote Config demo for Flutter (docs/Remote-Config-Example.md). Run it with

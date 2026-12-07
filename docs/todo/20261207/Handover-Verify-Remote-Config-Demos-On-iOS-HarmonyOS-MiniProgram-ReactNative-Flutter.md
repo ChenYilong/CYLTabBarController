@@ -59,7 +59,7 @@ Folder name rule: year + month + week of month, week = ceil(day / 7). 7 December
 | Launch | In the demo list, scroll to the rows **Remote Config (template in the app)** and **Remote Config (https template)**. |
 | Where to read the line | hilog, tag `CYLRemoteConfigDemo` (for example `hdc hilog | grep CYLRemoteConfigDemo`); the same line is under the tab title. |
 | Expected | `source=BundledTemplate remote=true error=null`, or `source=TemplateUrl remote=true error=null`. |
-| Likely trouble | ArkTS strictness in `pages/RemoteConfigDemo.ets` (typed object literals, `JSON.parse` casts); the `$r('app.media…')` image names copied from `ConfigurationDemo.ets`. |
+| Already run (Windows, 2026-12-07) | `scripts/harmonyos-build.sh`: hvigor BUILD SUCCESSFUL; HAP installed on the Mate 70 Pro emulator; both rows gave the expected hilog line and the screen showed three `Remote …` tabs. |
 
 ### WeChat mini program (`CrossPlatform/wechat-miniprogram-cyltabbar/example`)
 
@@ -77,7 +77,7 @@ Folder name rule: year + month + week of month, week = ceil(day / 7). 7 December
 | Android | `npx react-native run-android --main-component CYLRemoteConfigDemo` |
 | iOS | The iOS app delegate has a fixed module name; temporarily register `CYLRemoteConfigDemo` as the main component or change the module name to `CYLRemoteConfigDemo`. |
 | Expected | The screen shows `source=BundledTemplate remote=true error=null` and the tab titles become `Remote …`. The buttons repeat it for the https template. |
-| Not run | Metro, `tsc`, a device. `require('./RemoteConfigDemo/template.json')` needs JSON support in Metro (default on). |
+| Already run (Windows, 2026-12-07) | `tsc` passes; `example/src/demo/__tests__/RemoteConfigDemo.test.ts` 4 Jest tests pass; Gradle `assembleDebug` (x86_64, NDK 28.2, `-PcylAndroidRoot` the repo's Example-Android) and Metro on the Android emulator: both buttons gave the expected line and the tabs became `Remote …`. The demo was registered under the app's own component name for the check. Not run: the `--main-component` flag, iOS. |
 
 ### Flutter (`CrossPlatform/flutter_cyltabbar/example`)
 
@@ -85,7 +85,7 @@ Folder name rule: year + month + week of month, week = ceil(day / 7). 7 December
 |:---|:---|
 | Run | `flutter run -t lib/remote_config_demo.dart` |
 | Expected | The screen shows `source=BundledTemplate remote=true error=null`; the two buttons repeat it for the https template. |
-| Already run | `flutter analyze lib/remote_config_demo.dart`: one info (deprecated `material.dart` import, as in the other example files). Not run on a device. |
+| Already run (Windows, 2026-12-07) | `flutter analyze`: one info for this file (deprecated `material.dart` import, as in the other example files); `flutter build apk --debug -t lib/remote_config_demo.dart` and the Android x86_64 emulator: both buttons gave the expected line and the tabs became `Remote …`. This run found a library bug (configuration changed before the native view exists was lost) fixed in `lib/src/cyl_tab_bar.dart`. |
 
 ## 4. Not done, and why
 
@@ -122,5 +122,5 @@ Folder name rule: year + month + week of month, week = ceil(day / 7). 7 December
 | `node --test test/remote_config_demo_page.test.js` (mini program package) | 5 tests pass: the bundled template gives three `Remote …` tabs the core reads; empty, broken and in-app-default templates keep the defaults; only https is read; HTTP 403 and a failed request keep the defaults. Part of `npm test`. |
 | `flutter test test/remote_config_demo_test.dart` (Flutter example) | 5 tests pass: template to values, merge over the defaults, JSON values decoded, nothing usable throws. |
 | Android example module | Not touched by this batch, so not re-run (last green: run 47758639010). |
-| Tests for iOS, HarmonyOS, React Native | Not written: an XCTest needs another hand edit of the project file, the React Native example would need a native-module mock for Jest, and ArkTS tests need the device runner. |
-| Swift, ArkTS, TypeScript | No compiler here (`swiftc`, `hvigor`, `tsc` are not installed); nothing was compiled. |
+| Tests for iOS, HarmonyOS | Not written: an XCTest needs another hand edit of the project file, the React Native example would need a native-module mock for Jest, and ArkTS tests need the device runner. |
+| Swift | No Xcode on Windows; the Swift files and the hand-edited `project.pbxproj` were never compiled. HarmonyOS (hvigor) and TypeScript (`tsc`) were compiled and run, see section 3. |
