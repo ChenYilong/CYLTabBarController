@@ -154,6 +154,18 @@ for artifact in cyltabbarcontroller cyltabbarcontroller-pages cyltabbarcontrolle
         grep -q "$tag" "$folder/$artifact-$VERSION.pom" 2>/dev/null || { echo "POM without $tag: $artifact"; problems=$((problems + 1)); }
     done
 done
+# [EN] Only Maven Central coordinates in every POM and Gradle module file of the 5 artifacts: an app must not need JitPack (1.101.1
+#      replaced the JitPack-only com.github.ChenYilong.CYLDeallocBlockExecutor with io.github.chenyilong:cyl-dealloc-block-executor-core).
+# [CN] 5 个构件的所有 POM 与 Gradle module 文件只能引用 Maven Central 上的坐标：App 不应需要 JitPack（1.101.1 把只在 JitPack 上的
+#      com.github.ChenYilong.CYLDeallocBlockExecutor 换成了 io.github.chenyilong:cyl-dealloc-block-executor-core）。
+for artifact in cyltabbarcontroller cyltabbarcontroller-pages cyltabbarcontroller-animateditem cyltabbarcontroller-badge cyltabbarcontroller-utils; do
+    for file in "$artifact-$VERSION.pom" "$artifact-$VERSION.module"; do
+        path="$STAGING/$GROUP_PATH/$artifact/$VERSION/$file"
+        [[ -f "$path" ]] || { echo "missing: $artifact/$VERSION/$file"; problems=$((problems + 1)); continue; }
+        if grep -n -i "com\.github\.\|jitpack" "$path"; then echo "JitPack coordinate in $file"; problems=$((problems + 1)); fi
+    done
+done
+echo "POM and module files of the 5 artifacts: $([[ "$problems" = 0 ]] && echo 'only Maven Central coordinates' || echo 'see above')"
 [[ "$problems" = 0 ]] || die "$problems problem(s) in the bundle"
 
 # [EN] The bundle: the repository layout, without maven-metadata.xml (the Central Portal makes its own).
