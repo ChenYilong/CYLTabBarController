@@ -123,7 +123,8 @@ tag; read this file whenever a task has to wait for a CI result. The commands pe
       publishes its Flutter package to pub.dev. The pub.dev side must be ready first: the package exists (rule 17, steps 1 to 4)
       and its admin page has GitHub Actions automated publishing on, repository `ChenYilong/<repository>`, tag pattern
       `{{version}}`, "require environment" off (rule 17, step 5).
-    - CYLTabBarController (checked 2026-12-07): `PUB_DEV_ENABLED` is `true`, but its pub.dev job is the `pub-dev` job of
-      `.github/workflows/publish-platforms.yml`, not `release.yml`, and that job does not read the variable yet: it runs on every
-      `x.y.z` tag. Gating it (`if: vars.PUB_DEV_ENABLED == 'true'` on the job) is a workflow change that needs the owner's go.
+    - CYLTabBarController (2026-12-07): `PUB_DEV_ENABLED` is `true`. Its pub.dev job is the `pub-dev` job of
+      `.github/workflows/publish-platforms.yml`, not `release.yml`; since master `973eeb79c` (owner's go) it carries the job-level
+      `if: vars.PUB_DEV_ENABLED == 'true'`, as CollectionViewClassifyMenu gates its pub.dev steps in `release.yml`. With the
+      variable unset or not `true`, the job is skipped.
     - The variable is not a secret: reading and setting it is allowed. Never put a token into a variable.
