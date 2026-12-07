@@ -77,9 +77,23 @@ it.
 | Unit tests | `scripts/unit-tests.sh`, or `xcodebuild test` of the framework scheme on this session's simulator |
 | Carthage | `scripts/release.sh xcframework`, then the job's `unzip` and JSON checks |
 | Demo jobs | `scripts/ci-build-example.sh <demo>` for each demo (the SwiftPM demos may fail, as on CI) |
+| Docs navigation (`docs-navigation.yml`, added 2026-12-07) | the six checks of the workflow, with `bash`: `python3 scripts/update-docs-navigation.py --check`, `python3 scripts/sync-agent-skills.py --check`, `python3 scripts/sync-example-shared.py --check`, `python3 scripts/android-library-strings.py --check`, `python3 scripts/android-demo-strings.py --check`, `python3 scripts/check-swift-protocol-bodies.py CYLTabBarController`. Run them whenever `docs/`, `.agents/`, `README.md` or a public header changes; every one must exit 0 |
 
-- `animation-tests` and `plus-child-theme-test` run here when they are macOS jobs; the docs navigation check runs here.
+- `animation-tests` and `plus-child-theme-test` run here when they are macOS jobs; the docs navigation checks run here
+  (row above). Why the row (2026-12-07, from the CYLSearchViewController session): a local run of the build jobs alone
+  skipped them, so pull request 813 went red on GitHub only (`sync-agent-skills.py --check`: a new document without a
+  `cyl-api-map` row).
   Android and the Mini Program go to a `win*` session.
+- **Slow network: the `rive-runtime` submodule (added 2026-12-07).** `Demo Example-Rive` and `scripts/ci-spm-products.sh`
+  (its Rive cases) failed locally with `Couldn't update repository submodules`: rive-ios clones the large
+  `rive-app/rive-runtime` submodule, which timed out at about 55 KB/s. Not a code failure. Fix: make a local bare mirror
+  once (`git clone --bare --no-local <a rive-ios checkout>/submodules/rive-runtime /tmp/claude-501/rive-runtime-mirror.git`,
+  or `git -c http.version=HTTP/1.1 clone --bare https://github.com/rive-app/rive-runtime.git ...`), then run the job with
+  `GIT_CONFIG_COUNT=3`, `url.file:///tmp/claude-501/rive-runtime-mirror.git.insteadOf=https://github.com/rive-app/rive-runtime.git`,
+  `protocol.file.allow=always` and `http.version=HTTP/1.1` as `GIT_CONFIG_KEY_n`/`GIT_CONFIG_VALUE_n` (no global git
+  config change). The mirror must hold the runtime commit of the resolved rive-ios tag. Result on 2ce2dc0c0: Example-Rive
+  rc=0 (128 s), spm-products rc=0 (874 s, 16 cases). Android with a slow ClassifyMenu fetch: pre-fetch the pin over HTTP/1.1
+  and pass `CYL_CLASSIFYMENU_CACHE`; Gradle 8.14.3 needs Java 17, not the Android Studio JBR 25.
 - Record for each local result: commit, macOS and Xcode version, simulator, command, result. This machine is macOS 27 /
   Xcode 27 while CI runs macOS 26: say so.
 - CI still runs on every push; never add skip markers. A merge rubric item that asks for green GitHub workflows is not
