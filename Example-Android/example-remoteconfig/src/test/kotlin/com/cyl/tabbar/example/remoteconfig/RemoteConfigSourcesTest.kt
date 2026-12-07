@@ -57,14 +57,14 @@ class RemoteConfigSourcesTest {
 
     @Test
     fun theTemplateChoosesASkinThatTheAppNeverShipped() {
-        val shipped = org.json.JSONObject(java.io.File("src/main/assets/RemoteConfigDemo/default_configuration.json").readText())
-            .getJSONObject("CYLTabBarControllerThemes").keys().asSequence().toSet()
+        val shipped = com.cyl.tabbar.demo.DemoTheme.all.map { it.name }.toSet()
         val values = RemoteConfigSources.payloadFromTemplate(template).values
         val skins = org.json.JSONObject(values.getValue("CYLTabBarControllerThemes") as String).keys().asSequence().toSet()
         assertEquals("campaign", values["CYLTabBarControllerThemeIdentifier"])
-        assertEquals(setOf("classic", "festival", "night"), shipped)
-        // [EN] The remote set replaces the bundled one as a whole, so it holds every shipped skin and the new one. [CN] 远程集合整体替换内置集合，因此包含所有随包皮肤和新皮肤。
-        assertEquals(shipped + "campaign", skins)
+        // [EN] The app ships the 17 skins of the iOS example; the template brings one more, which the app registers from its colors. [CN] App 随包带 iOS 示例的 17 个皮肤；模板再带一个，App 由其颜色注册。
+        assertEquals(17, shipped.size)
+        assertTrue("campaign" in skins)
+        assertFalse("campaign" in shipped)
     }
 
     @Test

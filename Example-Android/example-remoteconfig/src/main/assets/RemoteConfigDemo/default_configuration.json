@@ -1,41 +1,6 @@
 {
   "CYLTabBarControllerStyleType": "default",
-  "CYLTabBarControllerThemeIdentifier": "classic",
-  "CYLTabBarControllerThemes": {
-    "classic": {
-      "CYLTabBarBackgroundColor": "#F9F9F9",
-      "CYLTabBarItemTitleColor": "#8E8E93",
-      "CYLTabBarItemSelectedTitleColor": "#007AFF",
-      "CYLTabBarItemIconColor": "#8E8E93",
-      "CYLTabBarItemSelectedIconColor": "#007AFF",
-      "CYLTabBarUserInterfaceStyle": "light",
-      "accent": "#007AFF",
-      "pageBackground": "#FFFFFF",
-      "pageText": "#1C1C1E"
-    },
-    "festival": {
-      "CYLTabBarBackgroundColor": "#B71C1C",
-      "CYLTabBarItemTitleColor": "#FFCDD2",
-      "CYLTabBarItemSelectedTitleColor": "#FFD54F",
-      "CYLTabBarItemIconColor": "#FFCDD2",
-      "CYLTabBarItemSelectedIconColor": "#FFD54F",
-      "CYLTabBarUserInterfaceStyle": "dark",
-      "accent": "#C62828",
-      "pageBackground": "#FFEBEE",
-      "pageText": "#7F0000"
-    },
-    "night": {
-      "CYLTabBarBackgroundColor": "#1C1C1E",
-      "CYLTabBarItemTitleColor": "#8E8E93",
-      "CYLTabBarItemSelectedTitleColor": "#0A84FF",
-      "CYLTabBarItemIconColor": "#8E8E93",
-      "CYLTabBarItemSelectedIconColor": "#0A84FF",
-      "CYLTabBarUserInterfaceStyle": "dark",
-      "accent": "#0A84FF",
-      "pageBackground": "#000000",
-      "pageText": "#F2F2F7"
-    }
-  },
+  "CYLTabBarControllerThemeIdentifier": "Default",
   "CYLTabBarControllerTabBarItemsAttributes": [
     {
       "CYLTabBarItemTitle": "Local Home",

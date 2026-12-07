@@ -27,6 +27,11 @@ class SkinStore(context: Context) {
         return true
     }
 
+    /** [EN] The real-time switch: whether a published version is fetched and activated at once. Default on. [CN] 实时开关：发布的版本是否立即拉取并激活。默认开启。 */
+    var realtime: Boolean
+        get() = preferences.getBoolean("realtime", true)
+        set(value) { preferences.edit().putBoolean("realtime", value).commit() }
+
     fun clear() = preferences.edit().remove(ACTIVE).remove(PENDING).commit()
 
     private fun read(key: String): Map<String, Any?>? {
@@ -44,9 +49,14 @@ class SkinStore(context: Context) {
         private const val PENDING = "pending"
         const val THEME_IDENTIFIER = "CYLTabBarControllerThemeIdentifier"
         const val THEMES = "CYLTabBarControllerThemes"
+        /** [EN] Parameter of the follow-system switch (a BOOLEAN). [CN] 跟随系统开关的参数（BOOLEAN）。 */
+        const val FOLLOWS_SYSTEM = "CYLDemoThemeFollowsSystem"
+        /** [EN] Not a parameter: the server version the values came from, kept with them. [CN] 不是参数：值所属的服务器版本，与值一起保存。 */
+        const val FETCHED_VERSION = "CYLDemoFetchedVersion"
         val KEYS = listOf(
             THEME_IDENTIFIER,
             THEMES,
+            FOLLOWS_SYSTEM,
         )
 
         /** [EN] The skin parameters of a loaded configuration. [CN] 已加载配置中的皮肤参数。 */

@@ -1,87 +1,140 @@
 package com.cyl.tabbar.example.remoteconfig
 
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
+import android.content.res.Configuration
 import android.os.Bundle
 import android.util.Log
+import androidx.core.content.ContextCompat
 import com.cyl.tabbar.CYLEnums
 import com.cyl.tabbar.CYLRemoteConfigLoader
 import com.cyl.tabbar.CYLRemoteConfigSource
 import com.cyl.tabbar.CYLTabBarConfiguration
 import com.cyl.tabbar.CYLTabBarController
 import com.cyl.tabbar.CYLTabBarPageRegistry
+import com.cyl.tabbar.CYLThemeManager
 import com.cyl.tabbar.demo.DemoPages
 import com.cyl.tabbar.demo.DemoTabBarActivity
+import com.cyl.tabbar.demo.DemoTheme
 
 /**
- * [EN] The skin demo: what Remote Config is for is changing how the app looks without a release. The app ships three skins (classic, festival,
- *      night; `RemoteConfigDemo/default_configuration.json`). The published template (`RemoteConfigDemo/template.json`) names the skin to use
- *      (`CYLTabBarControllerThemeIdentifier`) and carries a fourth skin the app never shipped (`campaign`, in `CYLTabBarControllerThemes`).
- *      Three ways it reaches the screen:
- *      A. At launch: the tab bar is built from the last ACTIVATED values (and the pending ones are activated first), so the chosen skin is there
- *         from the first frame; nothing is fetched unless the launch intent has `CYLRemoteConfigMode` ("live" or "pending", for the test).
- *      B. "Fetch & apply now" (mode live): the values are activated at once. A skin the manager already has only switches (no new tab bar); a skin it
- *         does not have yet builds the tab bar controller again once, because a public API to register a skin built at run time does not exist.
- *      C. "Fetch, apply at next launch" (mode pending): the values are stored and activated at the next cold start; the screen does not change now.
- *      The skin is always set on the theme manager explicitly after the tab bar is built, because a skin chosen before is otherwise kept. Remote
- *      `CYLTabBarControllerThemes` replaces the bundled set as a whole, so the template carries all four. Firebase REST has no push: "live" means
- *      the app asked, not that the server pushed. The result line (logcat tag `CYLRemoteConfigDemo`, also on the page):
- *      `source=<name> remote=<true|false> skin=<id> applied=<launch|live|pending|reset|none> error=<message|null>`.
- *      The source, first match: the string extra `CYLRemoteConfigTemplateURL`, `BuildConfig.TEMPLATE_URL`, the Firebase project of `BuildConfig`
- *      (REST), else the template in assets (no network).
- * [CN] 皮肤演示：Remote Config 的用途是不发版就改变 App 的外观。App 随包带三个皮肤（classic、festival、night；`RemoteConfigDemo/default_configuration.json`）。
- *      发布的模板（`RemoteConfigDemo/template.json`）指定使用哪个皮肤（`CYLTabBarControllerThemeIdentifier`），并带有 App 从未随包的第四个皮肤（`campaign`，
- *      在 `CYLTabBarControllerThemes` 中）。到达屏幕的三种方式：
- *      A. 启动时：TabBar 由最近一次「已激活」的值构建（待生效的值先被激活），所以第一帧就是选定的皮肤；除非启动 intent 带有 `CYLRemoteConfigMode`
- *         （"live" 或 "pending"，供测试使用），否则不拉取。
- *      B. 「Fetch & apply now」（live）：值立即激活。管理器已有的皮肤只做切换（不创建新的 TabBar）；还没有的皮肤会让 TabBarController 重新创建一次，
- *         因为没有注册运行时生成的皮肤的公开 API。
- *      C. 「Fetch, apply at next launch」（pending）：值被保存，在下次冷启动时激活；当前屏幕不变。
- *      TabBar 创建后总是显式设置主题管理器的皮肤，否则之前选择过的皮肤会被保留。远程 `CYLTabBarControllerThemes` 整体替换内置集合，因此模板包含全部四个。
- *      Firebase REST 没有推送：「live」的意思是 App 去请求，而不是服务器推送。结果行（logcat tag `CYLRemoteConfigDemo`，页面上也显示）：
- *      `source=<名称> remote=<true|false> skin=<标识> applied=<launch|live|pending|reset|none> error=<信息|null>`。
- *      来源按顺序取第一个可用的：字符串 extra `CYLRemoteConfigTemplateURL`、`BuildConfig.TEMPLATE_URL`、`BuildConfig` 中的 Firebase 项目（REST），否则使用 assets 中的模板（无需网络）。
+ * [EN] The skin demo: what Remote Config is for is changing how the app looks without a release. The skins are the iOS example's (`DemoTheme.all`,
+ *      17 of them, see [Skins]); WHICH one is shown, and whether dark mode picks "Dark", is decided by two remote parameters
+ *      (`CYLTabBarControllerThemeIdentifier`, `CYLDemoThemeFollowsSystem`). There is no skin picker in the app: the picker is the FAKE CONSOLE
+ *      (the page's lower half) that publishes to a fake Remote Config server on the device ([FakeRemoteConfigBackend]), and the app changes only
+ *      when it FETCHES and ACTIVATES what the server published, exactly as with Firebase. Three ways the new skin reaches the screen:
+ *      A. At launch: the last ACTIVATED values (the pending ones are activated first) decide the skin before the first frame; nothing is fetched
+ *         unless the launch intent has `CYLRemoteConfigMode` ("live" or "pending", for the test).
+ *      B. Live: "Fetch & apply now", or a real-time update (the server tells the app a new version exists, as Firebase's real-time Remote Config
+ *         does; the switch is on the page): fetched, activated at once, the screen changes without a restart and without a new tab bar.
+ *      C. "Fetch, apply at next launch": stored, activated at the next cold start; the screen does not change now.
+ *      The server can also be driven from outside: launch extras `CYLFakePublish=<skin>` and `CYLFakeOffline=true`, and the broadcast
+ *      `FakeRemoteConfigBackend.ACTION_PUBLISH` (extras `skin`, `follows`, `offline`). Source, first match: extra `CYLRemoteConfigTemplateURL`,
+ *      `BuildConfig.TEMPLATE_URL`, the Firebase project of `BuildConfig` (REST), else the fake server. The result line (logcat tag
+ *      `CYLRemoteConfigDemo`, also on the page):
+ *      `source=<name> remote=<true|false> skin=<id> version=<n> applied=<launch|live|pending|reset|throttled|none> error=<message|null>`.
+ * [CN] 皮肤演示：Remote Config 的用途是不发版就改变 App 的外观。皮肤就是 iOS 示例的（`DemoTheme.all`，共 17 个，见 [Skins]）；显示「哪一个」，以及深色模式是否选用
+ *      "Dark"，由两个远程参数决定（`CYLTabBarControllerThemeIdentifier`、`CYLDemoThemeFollowsSystem`）。App 里没有换肤选择器：选择器是 fake 控制台（页面下半部分），
+ *      它向设备上的 fake Remote Config 服务器发布（[FakeRemoteConfigBackend]），App 只有在「拉取」并「激活」服务器发布的内容后才会变化，与 Firebase 完全一样。
+ *      新皮肤到达屏幕的三种方式：
+ *      A. 启动时：最近一次「已激活」的值（待生效的先被激活）在第一帧之前决定皮肤；除非启动 intent 带有 `CYLRemoteConfigMode`（"live" 或 "pending"，供测试使用），否则不拉取。
+ *      B. 实时：「Fetch & apply now」，或实时更新（服务器通知 App 有新版本，与 Firebase 的实时 Remote Config 相同；开关在页面上）：拉取后立即激活，
+ *         屏幕无需重启、也无需新的 TabBar 即可变化。
+ *      C. 「Fetch, apply at next launch」：保存，在下次冷启动时激活；当前屏幕不变。
+ *      服务器也可以从外部驱动：启动 extra `CYLFakePublish=<皮肤>` 与 `CYLFakeOffline=true`，以及广播 `FakeRemoteConfigBackend.ACTION_PUBLISH`
+ *      （extra `skin`、`follows`、`offline`）。来源按顺序取第一个可用的：extra `CYLRemoteConfigTemplateURL`、`BuildConfig.TEMPLATE_URL`、`BuildConfig` 中的 Firebase 项目（REST），
+ *      否则使用 fake 服务器。结果行（logcat tag `CYLRemoteConfigDemo`，页面上也显示）：
+ *      `source=<名称> remote=<true|false> skin=<标识> version=<n> applied=<launch|live|pending|reset|throttled|none> error=<信息|null>`。
  */
 class MainActivity : DemoTabBarActivity() {
     enum class Mode { LIVE, PENDING }
 
     private lateinit var store: SkinStore
-    private var applied: Map<String, Any?> = emptyMap()
+    private var activeOverlay: Map<String, Any?> = emptyMap()
+    private var lastFetchMillis = 0L
+    private var receiver: BroadcastReceiver? = null
+    private val realtimeListener: (Int) -> Unit = { _ ->
+        if (store.realtime && source() is FakeServer) fetch(Mode.LIVE, viaRealtime = true)
+    }
+    private val themeListener = CYLThemeManager.Listener { _, _, _ -> runOnUiThread { notifyPages() } }
 
-    /** [EN] The skin on screen and the last result line; the pages show them. [CN] 屏幕上的皮肤与最近一行结果；页面显示它们。 */
-    var skin: String = ""
+    /** [EN] The skin on screen (the manager's), the version it came from, and the last result line; the pages show them. [CN] 屏幕上的皮肤（管理器的）、它所属的版本与最近一行结果；页面显示它们。 */
+    val skin: String get() = CYLThemeManager.defaultManager.currentThemeIdentifier as? String ?: Skins.DEFAULT
+    var activeVersion: Int = 0
         private set
     var statusLine: String = ""
         private set
     val listeners = mutableListOf<() -> Unit>()
 
+    val followsSystem: Boolean get() = activeOverlay[SkinStore.FOLLOWS_SYSTEM]?.toString() == "true"
+
+    /** [EN] What the fake server publishes now (the console shows it next to what the app has). [CN] fake 服务器当前发布的内容（控制台把它与 App 已有的内容并排显示）。 */
+    fun serverLine(): String {
+        val offline = if (FakeRemoteConfigBackend.isOffline(this)) " (offline)" else ""
+        return "server v${FakeRemoteConfigBackend.version(this)} skin=${FakeRemoteConfigBackend.skin(this)}$offline | app v$activeVersion skin=$skin"
+    }
+
+    /** [EN] The page colors of the skin on screen. [CN] 屏幕上皮肤的页面颜色。 */
+    fun pageColors(): Skins.PageColors = Skins.pageColors(CYLThemeManager.defaultManager.currentTheme as? DemoTheme)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         // [EN] The launch theme showed the launch picture; the app's own theme from here on. [CN] 启动主题显示启动图；此后使用应用自身主题。
         setTheme(R.style.Theme_CYLTabBarExample)
         store = SkinStore(this)
-        // [EN] Only a cold start activates what an earlier session fetched for it. [CN] 只有冷启动才会激活之前会话为它拉取的内容。
-        if (savedInstanceState == null) store.promotePending()
+        if (savedInstanceState == null) {
+            // [EN] The scripts' hand on the fake server, before anything reads it. [CN] 脚本对 fake 服务器的操作，在任何读取之前。
+            if (intent.hasExtra("CYLFakeOffline")) FakeRemoteConfigBackend.setOffline(this, intent.getStringExtra("CYLFakeOffline") == "true")
+            intent.getStringExtra("CYLFakePublish")?.takeIf { it.isNotBlank() }?.let { FakeRemoteConfigBackend.publish(this, it) }
+            // [EN] Only a cold start activates what an earlier session fetched for it. [CN] 只有冷启动才会激活之前会话为它拉取的内容。
+            store.promotePending()
+        }
         val active = store.active()
-        applied = if (active == null) defaults() else defaults() + active
-        skin = skinOf(applied)
-        report(if (active == null) "Bundled" else "Activated", remote = active != null, applied = "launch", error = null)
+        activeOverlay = active ?: emptyMap()
+        activeVersion = (activeOverlay[SkinStore.FETCHED_VERSION] as? Number)?.toInt() ?: 0
         super.onCreate(savedInstanceState)
+        report(if (active == null) "Bundled" else "Activated", remote = active != null, applied = "launch", error = null)
+        CYLThemeManager.defaultManager.addListener(themeListener)
+        FakeRemoteConfigBackend.subscribe(realtimeListener)
+        receiver = object : BroadcastReceiver() {
+            override fun onReceive(context: Context, intent: Intent) {
+                if (intent.hasExtra("offline")) FakeRemoteConfigBackend.setOffline(context, intent.getStringExtra("offline") == "true")
+                intent.getStringExtra("skin")?.takeIf { it.isNotBlank() }?.let {
+                    FakeRemoteConfigBackend.publish(context, it, intent.getStringExtra("follows")?.let { value -> value == "true" })
+                }
+                notifyPages()
+            }
+        }.also { ContextCompat.registerReceiver(this, it, IntentFilter(FakeRemoteConfigBackend.ACTION_PUBLISH), ContextCompat.RECEIVER_EXPORTED) }
         if (savedInstanceState == null) intent.getStringExtra("CYLRemoteConfigMode")?.let { name ->
             Mode.values().firstOrNull { it.name.equals(name, ignoreCase = true) }?.let { fetch(it) }
         }
+    }
+
+    override fun onDestroy() {
+        CYLThemeManager.defaultManager.removeListener(themeListener)
+        FakeRemoteConfigBackend.unsubscribe(realtimeListener)
+        receiver?.let { unregisterReceiver(it) }
+        super.onDestroy()
     }
 
     override fun makeTabBarController(style: CYLEnums.CYLTabBarStyleType): CYLTabBarController {
         DemoPages.registerOnce()
         // [EN] Every tab shows the skin page. [CN] 每个 Tab 都显示皮肤页面。
         CYLTabBarPageRegistry.sharedRegistry.registerPageProvider({ id, _ -> SkinPageFragment.newInstance(id) }, listOf("home", "message", "me"))
-        val controller = CYLTabBarController.tabBarControllerWithConfiguration(this, applied)
-        // [EN] The skin of the values is authoritative: set it after the build, so a skin chosen earlier in this process does not win. [CN] 值中的皮肤为准：创建后再设置，使本进程中更早选择的皮肤不会胜出。
-        controller.cyl_themeManager.currentThemeIdentifier = skinOf(applied)
+        val controller = CYLTabBarController.tabBarControllerWithConfiguration(this, defaults())
+        applySkin(controller.cyl_themeManager, activeOverlay)
         return controller
     }
 
+    /** [EN] The bundled values: the tabs, no skin of their own ("Default" is the app's look). [CN] 内置的值：Tab，没有自己的皮肤（"Default" 即 App 的外观）。 */
     private fun defaults(): Map<String, Any?> = CYLTabBarConfiguration.configurationWithContentsOfFile(this, DEFAULT_FILE)
 
-    private fun skinOf(configuration: Map<String, Any?>): String = configuration[SkinStore.THEME_IDENTIFIER]?.toString().orEmpty()
+    private fun applySkin(manager: CYLThemeManager, overlay: Map<String, Any?>) {
+        Skins.register(manager, overlay[SkinStore.THEMES] as? Map<*, *>)
+        val dark = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
+        Skins.apply(manager, overlay[SkinStore.THEME_IDENTIFIER]?.toString() ?: Skins.DEFAULT, overlay[SkinStore.FOLLOWS_SYSTEM]?.toString() == "true", dark)
+    }
 
     private fun source(): CYLRemoteConfigSource {
         val url = intent.getStringExtra("CYLRemoteConfigTemplateURL")?.takeIf { it.isNotBlank() } ?: BuildConfig.TEMPLATE_URL
@@ -89,14 +142,21 @@ class MainActivity : DemoTabBarActivity() {
             url.isNotBlank() -> RemoteConfigSources.TemplateUrl(url)
             BuildConfig.FIREBASE_PROJECT_ID.isNotBlank() && BuildConfig.FIREBASE_API_KEY.isNotBlank() && BuildConfig.FIREBASE_APP_ID.isNotBlank() ->
                 RemoteConfigSources.FirebaseRest(BuildConfig.FIREBASE_PROJECT_ID, BuildConfig.FIREBASE_API_KEY, BuildConfig.FIREBASE_APP_ID, packageName)
-            else -> RemoteConfigSources.BundledTemplate(applicationContext)
+            else -> FakeServer(applicationContext)
         }
     }
 
     /** [EN] Asks the source for its values and activates them now (live) or at the next launch (pending). [CN] 向来源请求值，并立即（live）或在下次启动时（pending）激活。 */
-    fun fetch(mode: Mode) {
+    fun fetch(mode: Mode, viaRealtime: Boolean = false) {
         val source = source()
         val name = source.javaClass.simpleName
+        // [EN] Firebase's minimum fetch interval: a button pressed again at once is refused; a real-time update is not a fetch the app asked for. [CN] Firebase 的最小拉取间隔：紧接着再按按钮会被拒绝；实时更新不是 App 主动发起的拉取。
+        val now = System.currentTimeMillis()
+        if (source is FakeServer && !viaRealtime && now - lastFetchMillis < MIN_FETCH_MILLIS) {
+            report(name, remote = false, applied = "throttled", error = "Throttled: the minimum fetch interval is ${MIN_FETCH_MILLIS / 1000}s.")
+            return
+        }
+        lastFetchMillis = now
         CYLRemoteConfigLoader(source, context = applicationContext).load(defaults()) { result ->
             runOnUiThread {
                 if (isFinishing || isDestroyed) return@runOnUiThread
@@ -104,52 +164,44 @@ class MainActivity : DemoTabBarActivity() {
                     report(name, remote = false, applied = "none", error = result.error?.message)
                     return@runOnUiThread
                 }
-                val overlay = SkinStore.overlayOf(result.configuration)
-                val fetchedSkin = skinOf(overlay)
+                val version = if (source is FakeServer) FakeRemoteConfigBackend.lastFetchedVersion else 0
+                val overlay = SkinStore.overlayOf(result.configuration) + (SkinStore.FETCHED_VERSION to version)
                 if (mode == Mode.PENDING) {
                     store.savePending(overlay)
                     // [EN] The skin on screen stays; the line names the skin that waits. [CN] 屏幕上的皮肤不变；该行写出等待生效的皮肤。
-                    report(name, remote = true, applied = "pending", error = null, skin = fetchedSkin)
+                    report(name, remote = true, applied = "pending", error = null, skin = overlay[SkinStore.THEME_IDENTIFIER]?.toString() ?: Skins.DEFAULT, version = version)
                 } else {
                     store.saveActive(overlay)
-                    applyLive(defaults() + overlay)
+                    activeOverlay = overlay
+                    activeVersion = version
+                    applySkin(CYLThemeManager.defaultManager, overlay)
+                    Log.i(TAG, "rebuilt=false")
                     report(name, remote = true, applied = "live", error = null)
                 }
             }
         }
     }
 
-    private fun applyLive(configuration: Map<String, Any?>) {
-        applied = configuration
-        val identifier = skinOf(configuration)
-        val manager = tabBarController?.cyl_themeManager
-        val known = manager != null && ((configuration[SkinStore.THEMES] as? Map<*, *>)?.keys ?: emptySet<Any?>()).all { it in manager.themeIdentifiers }
-        if (known) {
-            manager!!.currentThemeIdentifier = identifier
-        } else {
-            showTabBarController()
-        }
-        Log.i(TAG, "rebuilt=${!known}")
-        skin = identifier
-    }
-
-    /** [EN] Forgets everything fetched and goes back to the bundled skins. [CN] 忘记所有已拉取的内容，回到内置皮肤。 */
+    /** [EN] Forgets everything fetched and goes back to the app's own look. The server keeps what it published. [CN] 忘记所有已拉取的内容，回到 App 自己的外观。服务器保留它已发布的内容。 */
     fun reset() {
         store.clear()
-        applied = defaults()
-        showTabBarController()
-        skin = skinOf(applied)
+        activeOverlay = emptyMap()
+        activeVersion = 0
+        applySkin(CYLThemeManager.defaultManager, activeOverlay)
         report("Bundled", remote = false, applied = "reset", error = null)
     }
 
-    private fun report(source: String, remote: Boolean, applied: String, error: String?, skin: String = this.skin) {
-        statusLine = "source=$source remote=$remote skin=$skin applied=$applied error=$error"
+    private fun notifyPages() = listeners.toList().forEach { it() }
+
+    private fun report(source: String, remote: Boolean, applied: String, error: String?, skin: String = this.skin, version: Int = activeVersion) {
+        statusLine = "source=$source remote=$remote skin=$skin version=$version applied=$applied error=$error"
         Log.i(TAG, statusLine)
-        listeners.toList().forEach { it() }
+        notifyPages()
     }
 
     private companion object {
         const val DEFAULT_FILE = "RemoteConfigDemo/default_configuration.json"
         const val TAG = "CYLRemoteConfigDemo"
+        const val MIN_FETCH_MILLIS = 3_000L
     }
 }

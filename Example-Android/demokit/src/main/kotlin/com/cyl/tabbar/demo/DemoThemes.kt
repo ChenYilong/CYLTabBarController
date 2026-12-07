@@ -47,9 +47,9 @@ class EmojiDrawable(private val emoji: String) : Drawable() {
  */
 class DemoTheme(
     val name: String,
-    private val tint: Int?,
-    private val bar: Int? = null,
-    private val normal: Int? = null,
+    val tint: Int?,
+    val bar: Int? = null,
+    val normal: Int? = null,
     private val iconNames: List<String> = emptyList(),
     private val titlePrefix: String? = null,
     private val iconURLs: List<Pair<String, String>> = emptyList(),
