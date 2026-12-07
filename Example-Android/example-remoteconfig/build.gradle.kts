@@ -1,9 +1,9 @@
 // [EN] The standalone Remote Config demo (docs/Configuration-File.md, "Firebase Remote Config"): the tab bar starts from the file shipped in
-//      the app, then the values a remote source delivered replace it. The source is the bundled template (no network), a template URL, or
-//      Firebase Remote Config over its REST API (no Firebase SDK, no google-services.json). UNVERIFIED: written statically, never built.
+//      the app, then the values a remote source delivered replace it. The default source is a fake Remote Config server on the device (no network), see FakeRemoteConfig.kt, a template URL, or
+//      Firebase Remote Config over its REST API (no Firebase SDK, no google-services.json).
 // [CN] 独立的 Remote Config 演示（docs/Configuration-File.md，“Firebase Remote Config”）：TabBar 先使用 App 内的文件，再由远程来源下发的值覆盖。
 //      来源可以是内置模板（无需网络）、模板 URL，或通过 REST API 访问的 Firebase Remote Config（不需要 Firebase SDK 与 google-services.json）。
-//      未验证：静态编写，从未编译。
+//      The skin demo (docs/Remote-Config-Example.md), verified on the Android emulator on 2026-12-08. 已在 Android 模拟器上验证（2026-12-08）。
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)

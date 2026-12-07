@@ -10,6 +10,23 @@ Folder name rule: year + month + week of month, week = ceil(day / 7). 7 December
 - Android is the verified twin: `Example-Android/example-remoteconfig`, workflow run 47758639010 got `source=FirebaseRest remote=true` on an emulator.
 - **Everything below was written statically and never built or run on its platform.** Every new file says so in its header. The only things run on Windows are listed in section 6.
 
+## 0. The skin demo (2026-12-08): the design every platform follows next
+
+Android has it, verified on an emulator (commit "Remote Config skin demo with the iOS skins and a fake Remote Config server"). The iOS example already owns the skins (`CYLDemoTheme`, 17 of them); only the trigger changes.
+
+| Item | Rule |
+|:---|:---|
+| What it shows | Remote Config changes how the app looks without a release. The remote parameter `CYLTabBarControllerThemeIdentifier` (STRING) names the skin (`Default`, `Grapefruit`, ..., `Network`, or `campaign`, a skin the app never shipped, built from the colors in the remote `CYLTabBarControllerThemes`). `CYLDemoThemeFollowsSystem` (BOOLEAN) makes dark mode pick `Dark`. |
+| The picker | The iOS theme picker must no longer set the theme. It becomes a "fake console" that only publishes to the fake server; the app changes when it fetches and activates. |
+| Fake server | Android: `FakeRemoteConfigBackend` (own SharedPreferences, seeded from `template.json`; version, 600 ms latency, offline switch, real-time notification) and `FakeServer`, a `CYLRemoteConfigSource`. iOS: the same, in `UserDefaults`, as a `CYLRemoteConfigSource`. Show `server v<n> skin=... | app v<m> skin=...` so the gap is visible. |
+| Client | Defaults, a fetched slot, an activated slot (persisted), a 3 s minimum fetch interval for button fetches (not for real-time ones). |
+| Three ways | A. at launch: the last activated values decide the skin before the first frame; B. live ("Fetch & apply now" or a real-time update): activated at once, no restart, no new tab bar; C. at the next launch: stored, activated at the next cold start. |
+| Result line | `source=<name> remote=<true|false> skin=<id> version=<n> applied=<launch|live|pending|reset|throttled|none> error=<message|null>`; the Android check script requires `skin=` after a `live` launch. |
+| Driving it from a script (Android) | Launch extras `CYLFakePublish=<skin>`, `CYLFakeOffline=true`; `adb shell am broadcast -a com.cyl.tabbar.example.remoteconfig.FAKE_PUBLISH -p com.cyl.tabbar.example.remoteconfig --es skin Christmas [--es follows true] [--es offline true]`. iOS: launch arguments in the style of `CYLDemoThemeSwitchTo`. |
+| Template | `template.json` is unchanged (`campaign`, the remote-only skin, plus the items for the other platforms); the five copies stay identical. |
+| Verified on Android | Fresh install `skin=Default`; live publish Christmas without a restart (same process id) from a broadcast and from the on-screen button; `server v3 | app v2` with real-time off; next-launch activation; offline keeps the skin and shows the error; throttle; follow system (dark mode gives Dark, back to the chosen skin); Network skin ("★" prefix, downloaded icons); Reset; the check script; 15 unit tests. |
+| Not done | The skins' plus button image (the demo has no plus button). iOS, HarmonyOS, the mini program: not ported. Flutter and React Native still have the earlier 3-skin demo (`classic` -> `campaign`), which works but differs from Android; their skin catalogs to start from: Flutter `example/lib/cyl_skins.dart`, HarmonyOS `entry/src/main/ets/demo/DemoThemes.ets`. |
+
 ## 1. The contract every demo follows
 
 | Item | Rule |

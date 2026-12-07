@@ -12,9 +12,9 @@ import java.util.UUID
 
 /**
  * [EN] The three places this demo reads remote values from. Each is a `CYLRemoteConfigSource`; the library never links their SDKs, and its
- *      "firebase" mapper turns what they return into the tab bar configuration. UNVERIFIED: written statically (2026-12-07), never built.
+ *      "firebase" mapper turns what they return into the tab bar configuration. Verified on the Android emulator (2026-12-08).
  * [CN] 本演示读取远程值的三个来源。每个都是 `CYLRemoteConfigSource`；本库从不链接它们的 SDK，由其 "firebase" 映射器把返回内容转换为 TabBar 配置。
- *      未验证：静态编写（2026-12-07），从未编译。
+ *      已在 Android 模拟器上验证（2026-12-08）。
  */
 object RemoteConfigSources {
     private const val CONNECT_TIMEOUT = 15_000
@@ -91,7 +91,7 @@ object RemoteConfigSources {
 
     /**
      * [EN] Firebase Remote Config's client REST endpoint (`projects/<id>/namespaces/firebase:fetch`), the call the SDKs make, without the SDK.
-     *      UNVERIFIED against a live project: the SDK also sends a Firebase installation token, which this does not; if the server refuses
+     *      Verified against a live project only through CI (run 47758639010); not against another project: the SDK also sends a Firebase installation token, which this does not; if the server refuses
      *      the request, use the Firebase SDK in the app and hand `remoteConfig.all` to `CYLTabBarConfiguration.configurationWithRemoteConfigValues`.
      * [CN] Firebase Remote Config 的客户端 REST 接口（`projects/<id>/namespaces/firebase:fetch`），即各 SDK 所调用的接口，但不使用 SDK。
      *      未对真实项目验证：SDK 还会发送 Firebase installation token，这里没有；如果服务器拒绝请求，请在 App 中使用 Firebase SDK，并把

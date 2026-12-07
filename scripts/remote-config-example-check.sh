@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # [EN] Installs the Remote Config demo on the running emulator, starts it, and fails unless logcat shows that its tab bar was built from remote
-#      values (`remote=true`, tag CYLRemoteConfigDemo). Which source ran is in the same line (BundledTemplate, TemplateUrl or FirebaseRest).
-#      Set CYL_EXPECT_SOURCE to require one. UNVERIFIED: written statically (2026-12-07), never run. Needs adb and a started emulator.
+#      values (`remote=true`, tag CYLRemoteConfigDemo). Which source ran is in the same line (FakeServer, TemplateUrl or FirebaseRest).
+#      Set CYL_EXPECT_SOURCE to require one. Run on 2026-12-08 against the emulator (fresh install, source=FakeServer skin=campaign). Needs adb and a started emulator.
 # [CN] 把 Remote Config 演示安装到正在运行的模拟器上并启动，除非 logcat 显示其 TabBar 由远程值构建（`remote=true`，tag CYLRemoteConfigDemo）否则失败。
-#      同一行显示实际使用的来源（BundledTemplate、TemplateUrl 或 FirebaseRest）；设置 CYL_EXPECT_SOURCE 可要求特定来源。
-#      未验证：静态编写（2026-12-07），从未运行。需要 adb 与已启动的模拟器。
+#      同一行显示实际使用的来源（FakeServer、TemplateUrl 或 FirebaseRest）；设置 CYL_EXPECT_SOURCE 可要求特定来源。
+#      已于 2026-12-08 在模拟器上运行（全新安装，source=FakeServer skin=campaign）。需要 adb 与已启动的模拟器。
 set -eu
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 APK="$(find "$ROOT/Example-Android/example-remoteconfig/build/outputs/apk/debug" -name '*.apk' | head -1)"

@@ -11,8 +11,8 @@ import org.robolectric.RobolectricTestRunner
 
 /**
  * [EN] The demo's parsing of a template and of a fetch response, and that the library maps both to a tab bar configuration with the
- *      three tabs of the bundled template. UNVERIFIED: written statically (2026-12-07), never run.
- * [CN] 演示对模板与拉取响应的解析，以及本库把两者映射为带有内置模板三个 Tab 的 TabBar 配置。未验证：静态编写（2026-12-07），从未运行。
+ *      three tabs of the bundled template. Run on 2026-12-08: 15 tests pass.
+ * [CN] 演示对模板与拉取响应的解析，以及本库把两者映射为带有内置模板三个 Tab 的 TabBar 配置。已于 2026-12-08 运行：15 个测试通过。
  */
 @RunWith(RobolectricTestRunner::class)
 class RemoteConfigSourcesTest {
