@@ -25,7 +25,8 @@ Android has it, verified on an emulator (commit "Remote Config skin demo with th
 | Driving it from a script (Android) | Launch extras `CYLFakePublish=<skin>`, `CYLFakeOffline=true`; `adb shell am broadcast -a com.cyl.tabbar.example.remoteconfig.FAKE_PUBLISH -p com.cyl.tabbar.example.remoteconfig --es skin Christmas [--es follows true] [--es offline true]`. iOS: launch arguments in the style of `CYLDemoThemeSwitchTo`. |
 | Template | `template.json` is unchanged (`campaign`, the remote-only skin, plus the items for the other platforms); the five copies stay identical. |
 | Verified on Android | Fresh install `skin=Default`; live publish Christmas without a restart (same process id) from a broadcast and from the on-screen button; `server v3 | app v2` with real-time off; next-launch activation; offline keeps the skin and shows the error; throttle; follow system (dark mode gives Dark, back to the chosen skin); Network skin ("★" prefix, downloaded icons); Reset; the check script; 15 unit tests. |
-| Not done | The skins' plus button image (the demo has no plus button). iOS, HarmonyOS, the mini program: not ported. Flutter and React Native still have the earlier 3-skin demo (`classic` -> `campaign`), which works but differs from Android; their skin catalogs to start from: Flutter `example/lib/cyl_skins.dart`, HarmonyOS `entry/src/main/ets/demo/DemoThemes.ets`. |
+| iOS (done 2026-12-08, macOS) | Ported and verified in `Example-Swift`: `CYLRemoteConfigSkinDemo.swift` (fake server, store, remote skins) and `CYLRemoteConfigSkinPage.swift` (ClassifyMenu tag list). Launch arguments: `-CYLFakePublish <skin>` (with `-CYLFakeFollows YES\|NO`), `-CYLFakeOffline YES\|NO`, `-CYLRemoteConfigMode live\|pending`. Results: [Remote-Config-Example.md](../../Remote-Config-Example.md), the iOS "Verified" row. The package wiring (symlink + `CYLDemoLottieTrait`) is in [examples.md](../../instructions/examples.md). |
+| Not done | The skins' plus button image (the demo has no plus button). HarmonyOS, the mini program: not ported. Flutter and React Native still have the earlier 3-skin demo (`classic` -> `campaign`), which works but differs from Android; their skin catalogs to start from: Flutter `example/lib/cyl_skins.dart`, HarmonyOS `entry/src/main/ets/demo/DemoThemes.ets`. |
 
 ## 1. The contract every demo follows
 
@@ -117,7 +118,7 @@ Android has it, verified on an emulator (commit "Remote Config skin demo with th
 
 | What | Path |
 |:---|:---|
-| iOS demo | `Example-Shared/RemoteConfigDemo/` (`CYLRemoteConfigDemo.swift`, `CYLRemoteConfigDemoSources.swift`, `template.json`), hook in `Example-Swift/SceneDelegate.swift`, project file `Example-Swift/CYLTabBarController-Swift.xcodeproj/project.pbxproj` |
+| iOS demo | `Example-Shared/RemoteConfigDemo/` (`CYLRemoteConfigDemo.swift`, `CYLRemoteConfigDemoSources.swift`, `CYLRemoteConfigSkinDemo.swift`, `CYLRemoteConfigSkinPage.swift`, `template.json`), hook in `Example-Swift/SceneDelegate.swift`, project file `Example-Swift/CYLTabBarController-Swift.xcodeproj/project.pbxproj` |
 | iOS script | `scripts/remote-config-example-check-ios.sh` |
 | HarmonyOS | `CrossPlatform/harmonyos-cyltabbar/entry/src/main/ets/pages/RemoteConfigDemo.ets`, rows in `pages/Index.ets`, page in `resources/base/profile/main_pages.json`, template in `resources/rawfile/RemoteConfigDemo/` |
 | Mini program | `CrossPlatform/wechat-miniprogram-cyltabbar/example/miniprogram/pages/remote-config/`, page in `app.json` |
