@@ -14,12 +14,21 @@ buildscript {
     }
 }
 
-allprojects {
+// [EN] CYLDeallocBlockExecutor (group com.github.ChenYilong.CYLDeallocBlockExecutor) is only on JitPack and reaches the app through
+//      io.github.chenyilong:cyltabbarcontroller-utils. The app (:app) resolves the runtime classpath, so JitPack is added to every
+//      project of the build (rootProject.allprojects; the plugin's own `allprojects` covered only the plugin), and the filter is a
+//      regex because includeGroup is an exact match. Without it a pub.dev app failed: "Could not find
+//      com.github.ChenYilong.CYLDeallocBlockExecutor:cyl-dealloc-block-executor-core:1.4.0" (scratch app, 2026-12-08).
+// [CN] CYLDeallocBlockExecutor（group 为 com.github.ChenYilong.CYLDeallocBlockExecutor）只在 JitPack 上，经由
+//      io.github.chenyilong:cyltabbarcontroller-utils 进入 App。运行时 classpath 由 App（:app）解析，因此把 JitPack 加到构建中的
+//      所有项目（rootProject.allprojects；插件自己的 `allprojects` 只覆盖插件本身），过滤用正则，因为 includeGroup 是精确匹配。
+//      没有它时 pub.dev 上的 App 构建失败："Could not find com.github.ChenYilong.CYLDeallocBlockExecutor:cyl-dealloc-block-executor-core:1.4.0"
+//      （临时 App，2026-12-08）。
+rootProject.allprojects {
     repositories {
         google()
         mavenCentral()
-        // [EN] CYLDeallocBlockExecutor (com.github.ChenYilong) is only on JitPack, a dependency of the cyltabbar sources below. [CN] CYLDeallocBlockExecutor（com.github.ChenYilong）只在 JitPack 上，是下面 cyltabbar 源码的依赖。
-        maven("https://jitpack.io") { content { includeGroup("com.github.ChenYilong") } }
+        maven("https://jitpack.io") { content { includeGroupByRegex("com\\.github\\.ChenYilong(\\..+)?") } }
     }
 }
 
