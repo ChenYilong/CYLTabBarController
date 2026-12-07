@@ -7,7 +7,7 @@
 #      未验证：静态编写（2026-12-07），从未运行。需要 adb 与已启动的模拟器。
 set -eu
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-APK="$(ls "$ROOT"/Example-Android/example-remoteconfig/build/outputs/apk/debug/*.apk | head -1)"
+APK="$(find "$ROOT/Example-Android/example-remoteconfig/build/outputs/apk/debug" -name '*.apk' | head -1)"
 PACKAGE=com.cyl.tabbar.example.remoteconfig
 LOG="$ROOT/build/remote-config-example-logcat.txt"
 mkdir -p "$ROOT/build"
