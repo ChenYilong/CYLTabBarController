@@ -4,4 +4,4 @@
 # [CN] Carthage 演示：唯一的依赖是 CYLTabBarController，使用预编译的 XCFramework（docs/Carthage.md）。1.100.0 没有 XCFramework，
 #      因此下面一行仍从源码编译；下一次 `scripts/release.sh bump <版本号>` 会把它改为
 #      binary "https://raw.githubusercontent.com/ChenYilong/CYLTabBarController/master/CYLTabBarController.json" ~> <版本号>。
-binary "https://raw.githubusercontent.com/ChenYilong/CYLTabBarController/master/CYLTabBarController.json" ~> 1.100.6
+binary "https://raw.githubusercontent.com/ChenYilong/CYLTabBarController/master/CYLTabBarController.json" ~> 1.101.0
