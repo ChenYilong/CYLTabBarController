@@ -76,8 +76,8 @@ class MainActivity : DemoTabBarActivity() {
         return "server v${FakeRemoteConfigBackend.version(this)} skin=${FakeRemoteConfigBackend.skin(this)}$offline | app v$activeVersion skin=$skin"
     }
 
-    /** [EN] The page colors of the skin on screen. [CN] 屏幕上皮肤的页面颜色。 */
-    fun pageColors(): Skins.PageColors = Skins.pageColors(CYLThemeManager.defaultManager.currentTheme as? DemoTheme)
+    /** [EN] The skin on screen as a `DemoTheme`. [CN] 屏幕上的皮肤（`DemoTheme`）。 */
+    fun currentTheme(): DemoTheme? = CYLThemeManager.defaultManager.currentTheme as? DemoTheme
 
     override fun onCreate(savedInstanceState: Bundle?) {
         // [EN] The launch theme showed the launch picture; the app's own theme from here on. [CN] 启动主题显示启动图；此后使用应用自身主题。
@@ -123,6 +123,8 @@ class MainActivity : DemoTabBarActivity() {
         // [EN] Every tab shows the skin page. [CN] 每个 Tab 都显示皮肤页面。
         CYLTabBarPageRegistry.sharedRegistry.registerPageProvider({ id, _ -> SkinPageFragment.newInstance(id) }, listOf("home", "message", "me"))
         val controller = CYLTabBarController.tabBarControllerWithConfiguration(this, defaults())
+        // [EN] Liquid Glass first (docs/instructions/examples.md); the "Flat Design" button of the bar chooses the flat one. [CN] 液态玻璃优先；顶栏的 "Flat Design" 按钮可切换为扁平样式。
+        controller.tabBarStyleType = if (style == CYLEnums.CYLTabBarStyleType.Default) CYLEnums.CYLTabBarStyleType.LiquidGlass else style
         applySkin(controller.cyl_themeManager, activeOverlay)
         return controller
     }

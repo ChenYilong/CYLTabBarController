@@ -46,6 +46,23 @@ object Skins {
         manager.currentThemeIdentifier = if (followsSystem && dark) DARK else chosen
     }
 
+    /**
+     * [EN] The colors of the page plate behind the glass (docs/instructions/examples.md: the glass needs colors to bend and blur): from the skin's bar
+     *      color toward its tint, light enough to read dark text on a light bar and dark on a dark one; a skin without colors gets the demo's own
+     *      mint-gray gradient. [CN] 玻璃背后页面背板的颜色（玻璃需要有颜色可折射、可模糊）：由皮肤的 TabBar 色向强调色渐变；没有颜色的皮肤使用演示自己的薄荷灰渐变。
+     */
+    fun plateColors(theme: DemoTheme?): IntArray {
+        val bar = theme?.bar ?: return intArrayOf(0xFFA6FFE8.toInt(), 0xFFAFDCD9.toInt(), 0xFFB8B8C9.toInt())
+        val tint = theme.tint ?: bar
+        return intArrayOf(bar, mix(bar, tint, 0.45f), mix(bar, tint, 0.8f))
+    }
+
+    /** [EN] Black or white text, whichever reads better on the plate. [CN] 在背板上更易读的黑色或白色文字。 */
+    fun textOn(plate: IntArray): Int {
+        val luminance = plate.map { (0.299 * ((it shr 16) and 0xFF) + 0.587 * ((it shr 8) and 0xFF) + 0.114 * (it and 0xFF)) / 255 }.average()
+        return if (luminance < 0.55) WHITE else DEFAULT_TEXT
+    }
+
     /** [EN] The colors of a skin's page (background, text, accent), derived from the skin's bar and tint. [CN] 皮肤页面的颜色（背景、文字、强调色），由皮肤的 TabBar 色与强调色推导。 */
     class PageColors(val background: Int, val text: Int, val accent: Int)
 

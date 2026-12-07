@@ -27,6 +27,11 @@ class SkinStore(context: Context) {
         return true
     }
 
+    /** [EN] The console's "follow system" switch: whether a publish also carries `CYLDemoThemeFollowsSystem`. [CN] 控制台的“跟随系统”开关：发布时是否同时带上 `CYLDemoThemeFollowsSystem`。 */
+    var publishFollows: Boolean
+        get() = preferences.getBoolean("publishFollows", false)
+        set(value) { preferences.edit().putBoolean("publishFollows", value).commit() }
+
     /** [EN] The real-time switch: whether a published version is fetched and activated at once. Default on. [CN] 实时开关：发布的版本是否立即拉取并激活。默认开启。 */
     var realtime: Boolean
         get() = preferences.getBoolean("realtime", true)

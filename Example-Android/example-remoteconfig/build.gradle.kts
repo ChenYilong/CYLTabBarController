@@ -66,6 +66,7 @@ android {
 
 dependencies {
     implementation(project(":demokit"))
+    implementation(project(":classifymenu"))
     implementation(libs.androidx.appcompat)
     implementation(libs.androidx.fragment.ktx)
     implementation(libs.material)
