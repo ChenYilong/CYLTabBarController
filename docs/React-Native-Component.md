@@ -30,7 +30,7 @@
 | [先体验：运行示例](#cn先体验运行示例) | [Try it first: run the example](#entry-it-first-run-the-example) |
 | [接入步骤](#cn接入步骤) | [Steps](#ensteps) |
 | &nbsp;&nbsp;&nbsp;&nbsp;↳ [1. 添加依赖](#cn1-添加依赖) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [1. Add the dependency](#en1-add-the-dependency) |
-| &nbsp;&nbsp;&nbsp;&nbsp;↳ [2. iOS：pod install](#cn2-iospod-install) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [2. iOS: pod install](#en2-ios-pod-install) |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ [2. iOS：Swift Package Manager](#cn2-iosswift-package-manager) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [2. iOS: Swift Package Manager](#en2-ios-swift-package-manager) |
 | &nbsp;&nbsp;&nbsp;&nbsp;↳ [3. Android：Gradle](#cn3-androidgradle) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [3. Android: Gradle](#en3-android-gradle) |
 | &nbsp;&nbsp;&nbsp;&nbsp;↳ [4. 放到页面底部](#cn4-放到页面底部) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [4. Put it at the bottom of the screen](#en4-put-it-at-the-bottom-of-the-screen) |
 | [属性与事件](#cn属性与事件) | [Props and events](#enprops-and-events) |
@@ -50,14 +50,17 @@
 ```sh
 cd CrossPlatform/react-native-cyltabbar
 yarn                                   # dependencies of the library and the example
-cd example/ios && LANG=en_US.UTF-8 pod install && cd ../..
+cd example && RCT_SPM_AUTOLINKING_CONFIG_COMMAND='["node","../spm-cli-config.js"]' npx react-native spm update && cd ..
 yarn example start                     # Metro
-yarn example ios                       # or: yarn example android
+yarn example ios                       # xcodebuild + simctl (spm-run-ios.sh); or: yarn example android
 ```
+
+[EN] `react-native run-ios` and `build-ios` do not work here: the CLI finds the iOS folder by its `Podfile` (the `ios` config is null: "Cannot read properties of null (reading 'automaticPodsInstallation')"), and the examples have none. `spm-run-ios.sh` (`CYL_SIM_UDID`, `CYL_DERIVED_DATA`, `CYL_SOURCE_PACKAGES`) builds with `xcodebuild` and runs with `simctl`; verified on 2026-12-06 (build, install, launch: 93 s). Start Metro with `yarn example start`.
+[CN] `react-native run-ios` 与 `build-ios` 在此不可用：CLI 靠 `Podfile` 定位 iOS 目录（`ios` 配置为 null），而示例没有。`spm-run-ios.sh` 用 `xcodebuild` 构建、`simctl` 运行；2026-12-06 已验证（构建、安装、启动，93 秒）。用 `yarn example start` 启动 Metro。
 
 | 中文 | English |
 |:---|:---|
-| 环境：React Native 0.88（新架构 / Fabric）、Node 22、Xcode 与 CocoaPods；Android 需要 JDK 17 与 Android SDK 36。`pod install` 需要 UTF-8 locale。 | Requirements: React Native 0.88 (the New Architecture / Fabric), Node 22, Xcode and CocoaPods; Android needs JDK 17 and Android SDK 36. `pod install` needs a UTF-8 locale. |
+| 环境：React Native 0.88（新架构 / Fabric）、Node 22、Xcode；Android 需要 JDK 17 与 Android SDK 36。 | Requirements: React Native 0.88 (the New Architecture / Fabric), Node 22, Xcode; Android needs JDK 17 and Android SDK 36. |
 | PAG 与 Rive 动效图标示例：`example-pag/`、`example-rive/`（`yarn example-pag ios`），见 [动效图标示例](Cross-Platform-Components.md#cn动效图标示例)。 | The PAG and Rive animated-icon demos: `example-pag/`, `example-rive/` (`yarn example-pag ios`); see [Animated-icon demos](Cross-Platform-Components.md#enanimated-icon-demos). |
 
 ## [CN]接入步骤
@@ -74,20 +77,17 @@ yarn example ios                       # or: yarn example android
 yarn add react-native-cyltabbar@file:../CYLTabBarController/CrossPlatform/react-native-cyltabbar
 ```
 
-### [CN]2. iOS：pod install
-### [EN]2. iOS: pod install
+### [CN]2. iOS：Swift Package Manager
+### [EN]2. iOS: Swift Package Manager
 
-| 中文 | English |
+| [CN] | [EN] |
 |:---|:---|
-| 组件的 podspec 依赖 `CYLTabBarController` pod，自动链接会把它加入。想调试本地库源码时，在 App 的 Podfile 中指定路径（示例就是这样做的）；否则使用 CocoaPods 上发布的版本。 | The component's podspec depends on the `CYLTabBarController` pod, which autolinking adds. To debug the local library sources, point the app's Podfile at them (as the example does); otherwise the published pod is used. |
-
-```ruby
-# ios/Podfile, inside the app target
-pod 'CYLTabBarController', :path => '../../CYLTabBarController'   # optional: local sources
-```
+| 使用 React Native 0.88 的 SwiftPM 支持（实验性）。在 App 目录执行下面的命令；组件的 `Package.swift` 从镜像 `CYLTabBarController-Swift` 引入库。**未验证（2026-12-06）：从未编译。** | Uses React Native 0.88's SwiftPM support (experimental). Run the command below in the app folder; the component's `Package.swift` takes the library from the mirror `CYLTabBarController-Swift`. **UNVERIFIED (2026-12-06): never built.** |
+| Rive、PAG、SVGA：在 App 中加一个本地包声明 trait（示例的 `ios/CYLTabBarTraits`）。 | Rive, PAG, SVGA: add a local package that asks for the traits (the examples' `ios/CYLTabBarTraits`). |
 
 ```sh
-cd ios && LANG=en_US.UTF-8 pod install
+npx react-native spm add --deintegrate   # first time, in an app that used a Podfile
+npx react-native spm update              # afterwards
 ```
 
 ### [CN]3. Android：Gradle
@@ -137,7 +137,7 @@ export default function App() {
 
 | 中文 | English |
 |:---|:---|
-| **SVGA Tab 图标**：已支持；App 需加入 SVGA 播放器（iOS `pod 'CYLTabBarController/SVGA'`，Android SVGAPlayer-Android），步骤见 [在 App 中使用 SVGA 图标](Cross-Platform-Components.md#cn在-app-中使用-svga-图标react-nativeflutter)。 | **SVGA tab icons**: supported; the app adds the SVGA player (iOS `pod 'CYLTabBarController/SVGA'`, Android SVGAPlayer-Android), steps in [SVGA tab icons in your app](Cross-Platform-Components.md#ensvga-tab-icons-in-your-app-react-native-flutter). |
+| **SVGA Tab 图标**：已支持；App 需加入 SVGA 播放器（iOS trait `SVGA`，Android SVGAPlayer-Android），步骤见 [在 App 中使用 SVGA 图标](Cross-Platform-Components.md#cn在-app-中使用-svga-图标react-nativeflutter)。 | **SVGA tab icons**: supported; the app adds the SVGA player (iOS trait `SVGA`, Android SVGAPlayer-Android), steps in [SVGA tab icons in your app](Cross-Platform-Components.md#ensvga-tab-icons-in-your-app-react-native-flutter). |
 
 ## [CN]属性与事件
 ## [EN]Props and events
@@ -183,8 +183,6 @@ export default function App() {
 
 | 现象 | Symptom | 原因与处理 / Cause and fix |
 |:---|:---|:---|
-| `pod install`：`Unicode Normalization not appropriate for ASCII-8BIT` | `pod install`: `Unicode Normalization not appropriate for ASCII-8BIT` | 需要 UTF-8 locale：`LANG=en_US.UTF-8 pod install`。 / A UTF-8 locale is needed: `LANG=en_US.UTF-8 pod install`. |
-| `'CYLTabBarController/CYLTabBarController.h' file not found` | `'CYLTabBarController/CYLTabBarController.h' file not found` | Podfile 中的路径指向了符号链接；CocoaPods 不会在符号链接目录中查找源码。使用真实路径。 / The Podfile path goes through a symlink; CocoaPods does not look for sources through one. Use the real path. |
 | Android：`No package name found` | Android: `No package name found` | 组件根目录的 `react-native.config.js` 给出了包名，确认它被一起复制。 / The component's `react-native.config.js` gives the package name; make sure it was copied too. |
 | Android 构建缺少 `android-36` | Android build: missing `android-36` | 安装 Android SDK Platform 36，或接受许可后让 Gradle 自动下载。 / Install Android SDK Platform 36, or accept the licenses and let Gradle download it. |
 | 开启 R8 的 Android 发布版中 PAG / Rive 图标只显示图片，或启动时崩溃（`ClassNotFoundException: org.libpag.…`） | An R8-minified Android release shows images instead of PAG / Rive icons, or crashes at launch (`ClassNotFoundException: org.libpag.…`) | 库的 R8 规则没有生效。组件的 Gradle 文件通过 `consumerProguardFiles` 带上 `Example-Android/cyltabbar/consumer-rules.pro`；把组件复制到别处并改用源码时也要带上它（使用发布的 Maven 库时自动生效）。 / The library's R8 rules are missing. The component's Gradle file brings `Example-Android/cyltabbar/consumer-rules.pro` with `consumerProguardFiles`; keep it when you copy the component and compile the sources (the published Maven library applies it by itself). |

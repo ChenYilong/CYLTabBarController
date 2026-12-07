@@ -63,6 +63,16 @@ No file was removed, no history was rewritten, and nothing was force-pushed.
 | [Handover to a Mac session: rows 13, 15, 16 written statically (2026-12-04, UNVERIFIED)](#handover-to-a-mac-session-rows-13-15-16-written-statically-2026-12-04-unverified) | [Handover to a Mac session: rows 13, 15, 16 written statically (2026-12-04, UNVERIFIED)](#handover-to-a-mac-session-rows-13-15-16-written-statically-2026-12-04-unverified) |
 | [Mac 结果（2026-12-05）](#mac-结果2026-12-05) | [Mac 结果（2026-12-05）](#mac-结果2026-12-05) |
 | [Mac results (2026-12-05)](#mac-results-2026-12-05) | [Mac results (2026-12-05)](#mac-results-2026-12-05) |
+| [Scores and static CocoaPods replacement (2026-12-06, UNVERIFIED)](#scores-and-static-cocoapods-replacement-2026-12-06-unverified) | [Scores and static CocoaPods replacement (2026-12-06, UNVERIFIED)](#scores-and-static-cocoapods-replacement-2026-12-06-unverified) |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ [A. SwiftPM slimming ledger: 83 / 100 (was 66)](#a-swiftpm-slimming-ledger-83--100-was-66) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [A. SwiftPM slimming ledger: 83 / 100 (was 66)](#a-swiftpm-slimming-ledger-83--100-was-66) |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ [B1. Feature parity, SwiftPM against CocoaPods: 82 / 100 (was 72)](#b1-feature-parity-swiftpm-against-cocoapods-82--100-was-72) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [B1. Feature parity, SwiftPM against CocoaPods: 82 / 100 (was 72)](#b1-feature-parity-swiftpm-against-cocoapods-82--100-was-72) |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ [B2. Removing CocoaPods from this repository: 40 / 100 verified; 83 if today's static code passes](#b2-removing-cocoapods-from-this-repository-40--100-verified-83-if-todays-static-code-passes) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [B2. Removing CocoaPods from this repository: 40 / 100 verified; 83 if today's static code passes](#b2-removing-cocoapods-from-this-repository-40--100-verified-83-if-todays-static-code-passes) |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ [What changed and how to check it (all UNVERIFIED)](#what-changed-and-how-to-check-it-all-unverified) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [What changed and how to check it (all UNVERIFIED)](#what-changed-and-how-to-check-it-all-unverified) |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ [Test-ready criteria (advisor) and state](#test-ready-criteria-advisor-and-state) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Test-ready criteria (advisor) and state](#test-ready-criteria-advisor-and-state) |
+| [Removing every CocoaPods trace (2026-12-06, UNVERIFIED)](#removing-every-cocoapods-trace-2026-12-06-unverified) | [Removing every CocoaPods trace (2026-12-06, UNVERIFIED)](#removing-every-cocoapods-trace-2026-12-06-unverified) |
+| [评分与合并评估（advisor，2026-12-07，PR #832）/ Scores and merge assessment (advisor, 2026-12-07, PR #832)](#评分与合并评估advisor2026-12-07pr-832-scores-and-merge-assessment-advisor-2026-12-07-pr-832) | [评分与合并评估（advisor，2026-12-07，PR #832）/ Scores and merge assessment (advisor, 2026-12-07, PR #832)](#评分与合并评估advisor2026-12-07pr-832-scores-and-merge-assessment-advisor-2026-12-07-pr-832) |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ [分数](#分数--scores) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Scores](#分数--scores) |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ [是否达到合并 master 的要求](#是否达到合并-master-的要求--ready-to-merge-into-master) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Ready to merge into master?](#是否达到合并-master-的要求--ready-to-merge-into-master) |
 
 <!-- navigation:end -->
 
@@ -903,3 +913,172 @@ Not in this handover: Sonar (needs the issue list from the owner), Xcode 26.x co
 |:---|:---|
 | 更正：本文件前面写 “tag `1.100.3` 在 PR 824 的分支上”不成立：2026-12-05 `git ls-remote` 显示主仓库与镜像都没有 1.100.3。 | Correction: the earlier sentence "The tag `1.100.3` is on the branch of pull request 824" is not true: on 2026-12-05 `git ls-remote` shows no 1.100.3 on the main repository or the mirror. |
 | TODO：打 tag 1.100.3 需要所有者批准；Xcode 26.x 冷解析未测；第 4 行 B 与第 5 项（示例保持 CocoaPods）未修。 | TODO: tag 1.100.3 needs the owner's approval; the Xcode 26.x cold resolve is unmeasured; line B of item 4 and the Flutter example (kept on CocoaPods) are not changed. |
+
+## Scores and static CocoaPods replacement (2026-12-06, UNVERIFIED)
+
+本节：两个评分、静态改写的工程（全部未验证）、可测试条件与交接命令。 / This section: the scores, the projects rewritten statically (all unverified), the test-ready criteria and the handover commands.
+
+**Decided, the owner can overrule:** the 2026-12-04 rule kept `Example-Swift-02`, `Example-PAG`, `Example-Rive` and `Example-SwiftUI-Rive`
+on CocoaPods until your decision. Today's task was taken as that decision (`docs/instructions/examples.md` is updated).
+
+**Row 5a:** `Example-Rive` no longer has a Podfile. Re-run it with the React Native examples, which stay on CocoaPods:
+`react-native-cyltabbar/example-pag` (PAG) and `example-rive` (Rive, SVGA). Its 4 points stay on the output recorded earlier.
+**TODO:** no Podfile here uses the `LottieSwift` subspec any more (`Example-Swift-02` was the last), so that subspec has no CocoaPods
+check. The root Podfile and the React Native examples are not changed for it.
+
+### A. SwiftPM slimming ledger: 83 / 100 (was 66)
+
+Re-scored from outputs already recorded in the documents; nothing was run again for this score.
+
+| Row | Points | of | Why it moved |
+|:--|--:|--:|:--|
+| 1a | 8 | 10 | PAG, SVGA added: `scripts/spm-trait-resolve.sh` output (handover of 2026-12-04, gate 3). GIF is built in and cannot be off |
+| 1b | 10 | 10 | same output |
+| 1c | 15 | 15 | PAG, SVGA added: `scripts/ci-spm-runtime.sh` seven trait cells (Mac results of 2026-12-05, item 3) |
+| 1d | 3 | 5 | Lottie, GIF, Rive: `scripts/ci-spm-item-only.sh` (Mac results, item 2). PAG, SVGA have no item-only cell |
+| 2a, 2b, 2c | 10 | 10 | unchanged |
+| 3a, 3b, 3c, 3d | 14 | 25 | unchanged; 3c fails for Xcode consumers (Xcode keeps the Lottie clone) |
+| 4a to 4e | 15 | 15 | unchanged |
+| 5a, 5b, 5c | 8 | 10 | unchanged; 5b stays 1 of 3 |
+| **Total** | **83** | **100** | |
+
+The reply to issue 826 stays held: not every acceptance command passes (3a, 3c).
+
+### B1. Feature parity, SwiftPM against CocoaPods: 82 / 100 (was 72)
+
+Changed rows of the table "Feature completeness after the move to SwiftPM" (the fixes are ancestors of tag `1.100.6`):
+row 5 (FlatDesign macro) 6 to 8, row 9 (PAG) 4.5 to 6, row 13 (animators in `CYLAnimatedItem`) 0 to 3 (partial: PAG, SVGA not tested
+item-only), row 16 (Flutter) 0 to 3 (partial: Rive, SVGA play; PAG not run). Sum 81.75. Ceiling about 93: rows 7 and 10 have no Swift package.
+
+### B2. Removing CocoaPods from this repository: 40 / 100 verified; 83 if today's static code passes
+
+| Item | Weight | Verified | Projected |
+|:--|--:|--:|--:|
+| No `pod` command in workflows or `scripts/ci-*` | 20 | 20 | 20 |
+| Root and 5 `Example-*` apps without a Podfile | 35 | 0 | 23 (4 of 6 written) |
+| 3 Flutter examples without a Podfile | 20 | 0 | 20 |
+| Release path without CocoaPods | 10 | 10 | 10 |
+| Docs and README put SwiftPM first | 10 | 10 | 10 |
+| Remaining scripts (`check-badge-readiness.sh`, `latest-cyl-commit.sh --podfile`, `pod-lint.sh`) | 5 | 0 | 0 |
+
+Not counted: React Native (owner: leave it), Android and HarmonyOS (no CocoaPods), the podspecs (CVCM and CYLSearch Podfiles name tags;
+deleting them is the owner's decision).
+
+**Not converted: the root Objective-C demo and `Example-Swift-04`.** Both need `CollectionViewClassifyMenu` (and the root demo
+`CYLTableViewPlaceHolder`); their Swift packages depend on the `-Swift` mirror, and SwiftPM refuses the mirror together with the local
+package ("multiple similar targets", recorded 2026-12-04).
+**Kept on CocoaPods (decision 2026-12-06, advisor; the owner can overrule)**: AGENTS.md `dependencies` says this repository is used by a relative path.
+
+### What changed and how to check it (all UNVERIFIED)
+
+Static checks that ran: `plutil -lint` on the 7 projects, `swift package dump-package` on the 6 new packages. Nothing was built or run.
+Use your own simulator and a new derived data folder for each command.
+
+| Change | Command | Expected |
+|:--|:--|:--|
+| `Example-Swift-02`: local package `..`, Podfile removed | `xcodebuild build -project Example-Swift-02/CYLTabBarController-Swift.xcodeproj -scheme CYLTabBarController-Swift -destination 'generic/platform=iOS Simulator' -derivedDataPath <new>` | `** BUILD SUCCEEDED **`; Lottie tabs animate |
+| `Example-PAG`: `CYLTraits` (PAG), Podfile removed | `(cd Example-PAG && python3 ../scripts/fetch-animation-resources.py PAGResources)`, then build scheme `HealthyHome` of `Example-PAG/HealthyHome.xcodeproj` and run its tests | builds; PAG tabs animate; tests as before |
+| `Example-Rive`: `CYLTraits` (Rive, PAG, SVGA), Podfile removed | the same fetch in `Example-Rive`, then build scheme `RiveApp` | builds; Rive, PAG, SVGA and Lottie tabs animate |
+| `Example-SwiftUI-Rive`: `CYLTraits` (Rive, SVGA), Podfile removed | build scheme `AnimatedApp` | builds; Rive and SVGA tabs animate |
+| Flutter `example`, `example_pag`, `example_rive`: SwiftPM on, `ios/CYLTabBarTraits` added, Podfile and Pods settings removed | in each folder `flutter pub get && flutter build ios --simulator --no-codesign` | builds; no `Podfile` is generated; the example's engine animates |
+
+Known risks, check these first:
+
+1. The wrapper packages depend on `path: "../.."` with `name: "CYLTabBarController"`: the repository folder name is the package identity.
+2. The Pods settings were removed from the projects; a target that took a setting only from them now lacks it.
+3. The Flutter examples now build the **published mirror**, not this repository's sources.
+4. The tracked Flutter examples have no `Runner.xcworkspace`; open `Runner.xcodeproj`, or let Flutter create the workspace.
+5. The converted examples are not in the CI demo matrix yet (add them after they build).
+6. PAG resources are no longer downloaded automatically: on a fresh clone run the fetch command above in `Example-PAG` and
+   `Example-Rive` before building. No Run Script phase was added (owner's choice).
+
+### Test-ready criteria (advisor) and state
+
+| # | Criterion | State |
+|:--|:--|:--|
+| G1 | Every change has a row above with its command and expected output | met |
+| G2 | Static checks pass; `update-docs-navigation.py` leaves no diff | met: `plutil -lint`, `dump-package` of the new packages, `shellcheck`, license, resource parity and localization checks |
+| G3 | `scripts/ios-public-api.json` unchanged | met |
+| G4 | Acceptance command written for each targeted row | met |
+| G5 | No Podfile removed without its SwiftPM replacement in the same commit | met |
+| G6 | Documents and commit say UNVERIFIED | met |
+
+## Removing every CocoaPods trace (2026-12-06, UNVERIFIED)
+
+| [CN] | [EN] |
+|:---|:---|
+| 按 owner 指示删除 CocoaPods，只保留根目录的 podspec。静态修改，**从未编译**。 | Done on the owner's order to remove CocoaPods and keep only the root podspecs. Static changes, **never built**. |
+| **唯一例外**：保留 `CrossPlatform/react-native-cyltabbar/Cyltabbar.podspec`。React Native CLI 找不到 podspec 就不注册 iOS 库（`@react-native-community/cli-config-apple` 20.2.0，`build/config/index.js:87-89`）。 | **The one exception**: `CrossPlatform/react-native-cyltabbar/Cyltabbar.podspec` stays. React Native's CLI does not register an iOS library without a podspec (`@react-native-community/cli-config-apple` 20.2.0, `build/config/index.js:87-89`). |
+| Flutter 插件的 podspec 已删除：关闭 SwiftPM 的 App 不能再使用插件。 | The Flutter plugin's podspec is gone: apps with SwiftPM turned off can no longer use the plugin. |
+| 根示例现在是 `Example/CYLTabBarControllerDemo.xcodeproj`，与 `Example-Swift-04` 一样使用**已发布镜像**而非本地源码。 | The root demo is now `Example/CYLTabBarControllerDemo.xcodeproj`; like `Example-Swift-04` it uses the **published mirror**, not the local sources. |
+| React Native 示例原来用本地源码（`:path`），现在使用已发布镜像（`from: 1.100.6`）。 | The React Native examples used the local sources (`:path`); they now use the published mirror (`from: 1.100.6`). |
+| 框架 target 的 bundle id 仍是 `org.cocoapods.*`：改动会改变发布产物的标识，未改。 | The framework targets keep their `org.cocoapods.*` bundle ids: changing them changes the identity of the released binaries, so they were not touched. |
+| `scripts/latest-cyl-commit.sh --podfile` 保留给仓库外项目。验收：`git grep` 的结果必须都在 `scripts/cocoapods-trace-allowlist.txt` 中。 | `scripts/latest-cyl-commit.sh --podfile` stays for projects outside this repository. Acceptance: every `git grep` hit is listed in `scripts/cocoapods-trace-allowlist.txt`. |
+| 合并提示：PR #831 修改了本分支删除的 `scripts/pod-lint.sh`，冲突时保留删除（保护代码已移入 `scripts/release.sh`）。 | Merge note: PR #831 edits `scripts/pod-lint.sh`, which this branch deletes. Keep the deletion (the guard is already in `scripts/release.sh`). |
+
+Checks for the test batch (all UNVERIFIED):
+
+| # | Command | Expected |
+|:--|:---|:---|
+| 1 | `scripts/release.sh xcframework` | 4 frameworks in the zip; note the time against `master` |
+| 2 | Build `Example/CYLTabBarControllerDemo.xcodeproj` (scheme `CYLTabBarControllerDemo`) and `Example-Swift-04` | build succeeds, app launches |
+| 3 | In `CrossPlatform/react-native-cyltabbar`: `touch yarn.lock` (gitignored; without it yarn refuses because of the repository root), `yarn install`; in `example`, `example-pag`, `example-rive`: `npx react-native spm update`, then build `ios/CyltabbarExample.xcodeproj` | build succeeds. Main risk: Objective-C++ with `-fcxx-modules` against React's headers |
+| 4 | The three Flutter examples: `flutter build ios --simulator` | build succeeds, no `duplicate symbols` |
+| 5 | `scripts/check-badge-readiness.sh`, `scripts/spm-lint.sh` | pass |
+
+Score of this task (rubric: release path 20, root demo and Swift-04 25, other projects and Flutter 15, React Native 20, scripts, rules and documents 20):
+
+| Part | Static | Verified by build |
+|:---|:---|:---|
+| Release path | 20 | 0 |
+| Root demo, Swift-04 | 25 | 0 |
+| Other projects, Flutter | 15 | 0 |
+| React Native (podspec exception) | 17 | 0 |
+| Scripts, rules, documents (history and some descriptive text still name CocoaPods) | 16 | 0 |
+| Total | 93 / 100 | 0 / 100 |
+
+The earlier note that the root demo and `Example-Swift-04` stay on CocoaPods is superseded.
+
+Verified later on 2026-12-06: the four iOS examples (`Example-Swift-02`, `Example-PAG`, `Example-Rive`, `Example-SwiftUI-Rive`) and the three Flutter examples build and run (check 4 above; results in [Merge-To-Master](Merge-To-Master.md)). Update 2026-12-06 (commit d7894d50, labeled 27d09be2 in the sheet before a rebase, simulator iPhone 18 Pro, Xcode 27.2): check 1 **DONE** (`scripts/release.sh xcframework`: rc 0, 201 s, zip holds CYLTabBarController, CYLAnimatedItem, CYLBadge, CYLUtilsKit); check 2 **DONE** (root demo needed a fix, then builds; root demo and `Example-Swift-04` run, every tab and the plus button tapped, app alive each time); check 5 **DONE** (`spm-lint.sh` OK, `check-badge-readiness.sh` PASS). Check 3 (React Native) **DONE** (commit 9116dc25): the three examples build (Debug, 65-75 s each) and run with Metro, every tab and the plus button tapped, app alive each time. It needed three fixes: the package target excludes folders (duplicate resources), a plain Objective-C bridge `ios/CyltabbarSwiftBridge.{h,m}` holds the Swift `@import`s (the `.mm` files cannot: with C++ modules React headers are defined twice, without them `@import` is refused), and `spm-cli-config.js` gives the React Native CLI the iOS folder because the examples have no `Podfile` (pinned in `.spm-injected.json`; `spm update` takes it from `RCT_SPM_AUTOLINKING_CONFIG_COMMAND`). Sheet: ![React Native examples](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/ios-react-native-examples-9116dc25-20261206.png). All seven earlier examples were also tapped screen by screen (all alive). Sheet: ![root demo and Swift-04](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/ios-root-swift04-27d09be2-20261206.png).
+
+## 评分与合并评估（advisor，2026-12-07，PR #832）/ Scores and merge assessment (advisor, 2026-12-07, PR #832)
+
+| 中文 | English |
+|:---|:---|
+| 规则不变：只有命令和输出都记录在文档中的行才计分。每个分数注明验证所在的提交。合并 `master` 之后的头提交 `f9243f36d`（另有本地提交 `ebdbee2f4`，只改 allowlist）还没有完整 CI 结果。 | Rule unchanged: a row scores only when its command and output are in the documents. Each score names the commit it was verified on. The head after merging `master`, `f9243f36d` (plus the local commit `ebdbee2f4`, which only changes the allowlist), has no complete CI result yet. |
+| 证据：iOS 工作流 run 1836（`54aa8c0d4`）17 个 job 全部成功，包括 Demo `Example`、`Example-Rive`、`Example-PAG`、Carthage、单元测试、SwiftPM lint、framework 构建与分析；模拟器验证记录见 [Merge-To-Master](Merge-To-Master.md)（`ad14beb9`/`f6e5f4d6` 的 4 个 iOS 与 3 个 Flutter 示例，`a88c6ede` 的根示例与 `Example-Swift-04`，`9116dc25` 的 3 个 React Native 示例）；SonarCloud 质量门在 `f9243f36d` 上为 OK，0 个问题。 | Evidence: iOS workflow run 1836 (`54aa8c0d4`), all 17 jobs succeeded, including the demos `Example`, `Example-Rive`, `Example-PAG`, Carthage, unit tests, SwiftPM lint, framework build and analyze. Simulator records are in [Merge-To-Master](Merge-To-Master.md): 4 iOS and 3 Flutter examples on `ad14beb9`/`f6e5f4d6`, the root demo and `Example-Swift-04` on `a88c6ede`, the 3 React Native examples on `9116dc25`. The SonarCloud gate is OK on `f9243f36d`, 0 issues. |
+
+### 分数 / Scores
+
+| 中文 | English |
+|:---|:---|
+| **A. SwiftPM 瘦身：83 / 100，不变。** 今天没有新的测量；3a、3c 仍未通过，issue 826 的回复继续搁置。 | **A. SwiftPM slimming: 83 / 100, unchanged.** Nothing new was measured today; 3a and 3c still fail, so the reply to issue 826 stays held. |
+| **B1. 功能对齐：82 / 100，不变。** 同上，没有新的测量。 | **B1. Feature parity: 82 / 100, unchanged.** Same reason: nothing new was measured. |
+| **B2. 本仓库移除 CocoaPods：98 / 100（在较早的提交上验证），原记录为“已验证 40、预计 83”。** 工作流与 `scripts/ci-*` 无 `pod` 命令 20/20（run 1836）；根示例与 5 个 `Example-*` 没有 Podfile 35/35（模拟器，并且 `Example`、`Example-Rive`、`Example-PAG` 在 run 1836 中构建）；3 个 Flutter 示例 20/20（模拟器，不在 CI 中）；发布路径 10/10（`release.sh xcframework`：本地 `6024a9e3`，CI run 1836；`release.sh tag` 在本版本尚未使用）；文档以 SwiftPM 为先 10/10；其余脚本 3/5（`pod-lint.sh` 已删除；`check-badge-readiness.sh` 无 ruby 时 SKIP 的分支未运行；`latest-cyl-commit.sh --podfile` 有意保留给仓库外项目）。 | **B2. Removing CocoaPods from this repository: 98 / 100 (verified on earlier commits); was "40 verified, 83 projected".** No `pod` command in workflows or `scripts/ci-*` 20/20 (run 1836). Root demo and 5 `Example-*` apps without a Podfile 35/35 (simulator, and `Example`, `Example-Rive`, `Example-PAG` built in run 1836). 3 Flutter examples 20/20 (simulator, not in CI). Release path 10/10 (`release.sh xcframework`: locally on `6024a9e3`, CI run 1836; `release.sh tag` not yet used for this version). Docs put SwiftPM first 10/10. Remaining scripts 3/5 (`pod-lint.sh` deleted; the no-ruby SKIP branch of `check-badge-readiness.sh` has not run; `latest-cyl-commit.sh --podfile` stays on purpose for outside projects). |
+| **移除全部痕迹（验收 `git grep`）：88 / 100，及格线 60，原记录为“静态 93、已验证 0”。** 发布路径 20；根示例与 `Example-Swift-04` 25；其他工程与 Flutter 15；React Native 14/20（3 个示例在 `9116dc25` 上构建并点击过，但之后改写的 `spm-cli-config.js`（`ca55b2fb6`，SonarCloud S4036）从未运行）；脚本、规则与文档 14/20（验收原本有 7 个文件不在 allowlist 中；`ebdbee2f4` 把它们作为单独一组加入，现在 0 个，这是放宽了名单，不是删掉了内容）。 | **Removing every trace (acceptance by `git grep`): 88 / 100, pass mark 60; was "93 static, 0 verified".** Release path 20; root demo and `Example-Swift-04` 25; other projects and Flutter 15; React Native 14/20 (the 3 examples built and were tapped on `9116dc25`, but `spm-cli-config.js` was rewritten afterwards (`ca55b2fb6`, SonarCloud S4036) and has never run); scripts, rules and documents 14/20 (the acceptance found 7 files outside the allowlist; `ebdbee2f4` adds them as their own group, so now 0: the list was widened, the text was not removed). |
+
+### 是否达到合并 master 的要求 / Ready to merge into master?
+
+| 门槛 | 状态 | 是否阻塞合并 |
+|:---|:---|:---|
+| 与 `master` 无冲突 | 已满足：`f9243f36d` 合并 `master` `9b307c3d`；GitHub 显示 `mergeable_state: unstable`（检查未完成，不是冲突） | 否 |
+| 同一个头提交上所有工作流通过，之后不再推送（硬性门槛 G1） | **未满足**：iOS run 1840（`f9243f36d`）进行中；合并提交带入 `release-tag.sh` 改动，Carthage 重试与 Sonar 修复都还没有经过完整 iOS 运行 | **是** |
+| SonarCloud 质量门 | 已满足：`f9243f36d` 上 OK，0 个问题 | 否 |
+| 没有未解决的 Critical / Major 缺陷（G3） | 已知无；Carthage 偶发跳过 scheme 的原因未查明，只加了重试 | 否（需记录） |
+| React Native `spm update` 路径 | 未验证（`spm-cli-config.js` 改写后未运行） | 否，但打 1.100.7 tag 前应运行一次 |
+| B2 痕迹验收 | 已满足（`ebdbee2f4` 之后 0 个），推送后才生效 | 否 |
+| 负责人事项：示例改用已发布镜像、删除 Flutter podspec、保留 `Cyltabbar.podspec`、`Example-Swift-Carthage/Cartfile` 停在 1.100.6 | 已在 PR 说明中列出，等待负责人认可 | 否（负责人可推翻） |
+
+| Gate | State | Blocks the merge? |
+|:---|:---|:---|
+| No conflict with `master` | Met: `f9243f36d` merges `master` `9b307c3d`; GitHub shows `mergeable_state: unstable` (checks unfinished, not a conflict) | No |
+| Every workflow green on one head, nothing pushed after it (hard gate G1) | **Not met**: iOS run 1840 (`f9243f36d`) is running; the merge brings `release-tag.sh` changes, and the Carthage retry and the Sonar fixes have not been through a complete iOS run | **Yes** |
+| SonarCloud quality gate | Met: OK on `f9243f36d`, 0 issues | No |
+| No open Critical / Major defect (G3) | None known; the cause of Carthage's occasional skipped scheme is not found, only a retry was added | No (recorded) |
+| React Native `spm update` path | Unverified (`spm-cli-config.js` has not run since the rewrite) | No, but run it once before the 1.100.7 tag |
+| B2 trace acceptance | Met (0 after `ebdbee2f4`), effective once pushed | No |
+| Owner items: examples on the published mirror, Flutter podspec deleted, `Cyltabbar.podspec` kept, `Example-Swift-Carthage/Cartfile` at 1.100.6 | Listed in the PR description, waiting for the owner's acceptance | No (the owner can overrule) |
+
+| 中文 | English |
+|:---|:---|
+| **结论：还不能合并。** 唯一的阻塞项是 G1：等 iOS、Android 等全部工作流在最终头提交（推送 `ebdbee2f4` 与本文档之后的那个提交）上通过，期间不再推送。届时若全部通过，PR #832 达到合并要求；合并与打 `1.100.7` tag 由负责人决定。 | **Verdict: not yet.** The only blocker is G1: every workflow (iOS, Android and the rest) must pass on the final head (the commit after `ebdbee2f4` and this document are pushed), with nothing pushed after it. If they all pass, PR #832 meets the merge requirements; merging and tagging `1.100.7` are the owner's decisions. |

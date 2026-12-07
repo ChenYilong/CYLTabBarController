@@ -1,5 +1,7 @@
 # Dependencies and upstream ports (tag: `dependencies`)
 
+**Superseded 2026-12-06 (owner: remove CocoaPods completely):** projects depend through Swift Package Manager (release tag, `revision:` for a commit, or the local package). The Podfile lines below are history.
+
 Full text of the `dependencies` rules. [AGENTS.md](../../AGENTS.md#dependencies-and-upstream-ports-tag-dependencies) keeps the summary of this tag;
 read this file when a task touches the tag. Moved verbatim from AGENTS.md on 2026-11-22 (instruction files are organized
 by tag and kept under 200 lines: see [instructions.md](instructions.md)).

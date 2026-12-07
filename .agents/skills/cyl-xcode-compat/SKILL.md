@@ -21,7 +21,7 @@ Source of truth: code, then `docs/`, then `README.md`. If they disagree, fix the
 |:---|:---|:---|
 | Library minimum | podspec iOS 15.0 (raised 2026-11-20 from 12.0; every subspec 15.0); SPM 15 | `CYLTabBarController.podspec`, `Package.swift` |
 | Swift | `s.swift_versions = 5.0`, `SWIFT_VERSION = 5.0` in the demos; swift-tools 5.9 | podspec, `Package.swift` |
-| Local Xcode | 27 builds down to iOS 15.0 only, so linting forces 15.0 | `scripts/pod-lint.xcconfig` |
+| Local Xcode | 27 builds down to iOS 15.0 only, so release builds force 15.0 | `scripts/release.xcconfig` |
 | CI | `macos-26` (Xcode 26.x) unless the `MACOS_RUNNER` variable says otherwise | `.github/workflows/ios.yml`, [Mac-CI-CD](../../../docs/Mac-CI-CD.md) |
 | New demo | deployment target 15.0, `objectVersion = 46` | below |
 
@@ -61,7 +61,7 @@ appears in, taken from the fix in #772 (CI/CD passed with these values), and by 
 | `.xcodeproj` | `Example-Swift-SwiftManager-FlatDesign/TWDFGASDGDSFDFG.xcodeproj/project.pbxproj` | Any file under a `.xcodeproj` changed: run the check below on that project. Compare it with `CYLTabBarController.xcodeproj`; if the diff is large because Xcode rewrote the project, keep only the changes you meant and restore the format values. |
 | `objectVersion` | `objectVersion = 46;` (was `110`) | Must stay `46`. If Xcode raised it, set it back. A value of 77 or more usually comes with folder sync: convert that to explicit file lists as #772 did; do not just change the number. |
 | `compatibilityVersion` | `compatibilityVersion = "Xcode 3.2";` (was `"Xcode 8.0"` / `"Xcode 9.3"` / missing) | Must be `"Xcode 3.2"`, in the `PBXProject` object right after `buildConfigurationList`. Add it when missing, and remove `preferredProjectObjectVersion` and the top-level `validationLevel` if present. |
-| `IPHONEOS_DEPLOYMENT_TARGET` | `IPHONEOS_DEPLOYMENT_TARGET = 15.0;` (`Example-Swift-04`, was `27.0`) | Never 27 or more, not even at the project level. Use 15.0, like the ObjC example; match the app's Podfile `platform :ios` so the app is not below its pods. Before lowering it, check the code for newer APIs without `#available`. A raised value is usually an accident of a newer Xcode saving the project (e.g. #669), not a code need. |
+| `IPHONEOS_DEPLOYMENT_TARGET` | `IPHONEOS_DEPLOYMENT_TARGET = 15.0;` (`Example-Swift-04`, was `27.0`) | Never 27 or more, not even at the project level. Use 15.0, like the ObjC example; match the packages' platform (iOS 15). Before lowering it, check the code for newer APIs without `#available`. A raised value is usually an accident of a newer Xcode saving the project (e.g. #669), not a code need. |
 
 ```sh
 git diff --cached --name-only | grep '\.xcodeproj'
@@ -88,7 +88,7 @@ to 15.0 (FlatDesign's project level, `Example-Swift-04`'s app target).
 - **Exception**: `CrossPlatform/flutter_cyltabbar/example*/ios/Runner.xcodeproj` (`example`, `example_pag`, `example_rive`) keeps `objectVersion = 54` (Xcode 12
   format, no folder sync), because `flutter build` sets it back to 54 on every build; its `compatibilityVersion` is
   still `"Xcode 3.2"`. `example` uses Swift Package Manager (`XCLocalSwiftPackageReference` to Flutter's generated package),
-  which Flutter adds; `example_pag` and `example_rive` use CocoaPods. The React Native examples (`CrossPlatform/react-native-cyltabbar/example*/ios`) follow the rule
+  which Flutter adds. The React Native examples (`CrossPlatform/react-native-cyltabbar/example*/ios`) follow the rule
   (46), with React Native's minimum deployment target, 15.1.
 
 **Check it** (each line must print `46` and `"Xcode 3.2"` and nothing else):
@@ -101,15 +101,15 @@ done
 
 - When Xcode upgrades a project's format (it does when a newer Xcode saves it), set those values back before committing.
 - A project that uses folder sync has to be converted to explicit file lists, not just relabeled. Afterwards check it
-  with CocoaPods' parser (`ruby -rxcodeproj -e 'Xcodeproj::Project.open(ARGV[0])' <path>.xcodeproj`, run with
+  with the xcodeproj gem (`ruby -rxcodeproj -e 'Xcodeproj::Project.open(ARGV[0])' <path>.xcodeproj`, run with
   `LC_ALL=C.UTF-8`) and make sure every file in its build phases exists on disk.
 - Say in the PR that the project was not opened in Xcode when it could not be; the `Demo …` CI jobs on `macos-26` are
   the real check.
 
-## Podfile, app icon, launch screen
+## App icon, launch screen
 
-Every Xcode project checks its Podfile (top lines `platform :ios, '15.0'`, `ENV['SWIFT_VERSION'] = '5'`, `project '<name>.xcodeproj'`; a `post_install` hook that sets `IPHONEOS_DEPLOYMENT_TARGET` to 15.0 on every pod), and copies the ObjC example's app icon and launch screen when it has none. Full rule and exceptions (one `post_install` only, React Native minimum 15.1): AGENTS.md, "Xcode projects: Podfile, app icon, launch screen".
+Copy the ObjC example's app icon and launch screen when a project has none. Full rule: `docs/instructions/macos.md`.
 
 ## Swift first on iOS (added 2026-11-19)
 
-- **The iOS core is Swift; every new piece of code is Swift first (added 2026-11-19, owner)**: the core code of this project on iOS (the CocoaPods / Swift Package Manager / Carthage sources under `CYLTabBarController/`, including the `CYLAnimatedItem` module) is Swift. Write every new class, extension, test and example in Swift. Use Objective-C only where Swift cannot do the job (a header that must stay importable from Objective-C without modules, a `+load`-time hook, a C macro), and give the reason in a comment and in the task's document in `docs/`. Keep the public API usable from Objective-C (`@objc`, `@objcMembers`, `NS_SWIFT_NAME` counterparts) so existing Objective-C callers keep working. When you touch Objective-C code for a new feature, prefer adding the feature in a Swift file over growing the Objective-C file. Migration log: `docs/Swift-Migration.md`. Details: `AGENTS.md`, "Code rules".
+- **The iOS core is Swift; every new piece of code is Swift first (added 2026-11-19, owner)**: the core code of this project on iOS (the podspec / Swift Package Manager / Carthage sources under `CYLTabBarController/`, including the `CYLAnimatedItem` module) is Swift. Write every new class, extension, test and example in Swift. Use Objective-C only where Swift cannot do the job (a header that must stay importable from Objective-C without modules, a `+load`-time hook, a C macro), and give the reason in a comment and in the task's document in `docs/`. Keep the public API usable from Objective-C (`@objc`, `@objcMembers`, `NS_SWIFT_NAME` counterparts) so existing Objective-C callers keep working. When you touch Objective-C code for a new feature, prefer adding the feature in a Swift file over growing the Objective-C file. Migration log: `docs/Swift-Migration.md`. Details: `AGENTS.md`, "Code rules".

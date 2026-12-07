@@ -39,8 +39,8 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
                                                                       [2: "message_normal_night"])
         // #442: Lottie icons, with their Dark Mode versions (<name>_dark.json → CYLTabBarLottieDarkFilePath).
         // Lottie 图标及其深色版本（<名称>_dark.json → CYLTabBarLottieDarkFilePath）。
-        // Shown with a Lottie subspec (e.g. pod 'CYLTabBarController/LottieSwift'); the Core subspec keeps the images.
-        // 需引入 Lottie 子库（如 pod 'CYLTabBarController/LottieSwift'）才显示；只引入 Core 时仍显示图片。
+        // Shown with the Lottie trait; without it the images stay.
+        // 开启 Lottie trait 时显示；否则显示图片。
         // [EN] Only with Lottie: in a build without it the Lottie keys warn (`CYL_LOTTIE_REQUIRED`) and would be ignored.
         // [CN] 仅在引入 Lottie 时：没有 Lottie 的构建中 Lottie key 会给出警告（`CYL_LOTTIE_REQUIRED`），且不起作用。
         #if canImport(Lottie)

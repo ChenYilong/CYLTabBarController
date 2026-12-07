@@ -1,5 +1,5 @@
 #!/bin/sh
-# Scroll hiding self-test (issue #13) on an iOS simulator, on a Mac with Xcode and CocoaPods.
+# Scroll hiding self-test (issue #13) on an iOS simulator, on a Mac with Xcode.
 #
 #   scripts/scroll-hide-self-test.sh                          # newest iPhone simulator, default demo style
 #   scripts/scroll-hide-self-test.sh "iPhone 16"              # a simulator by name
@@ -110,14 +110,14 @@ for runtime, devices in json.load(sys.stdin)["devices"].items():
             print(device["udid"]); sys.exit(0)
 sys.exit(1)' "$DEVICE_NAME")
 fi
-# [EN] IPHONEOS_DEPLOYMENT_TARGET=16.0 for every target of this test build only: the demo's Podfile sets the pods to
+# [EN] IPHONEOS_DEPLOYMENT_TARGET=16.0 for every target of this test build only: the demo targets
 #      iOS 15.0, where Swift code auto-links swiftCompatibility56, which Xcode 26.3 no longer ships (link error). The
 #      project files are not changed.
-# [CN] 仅本次测试构建的所有 target 使用 IPHONEOS_DEPLOYMENT_TARGET=16.0：演示工程的 Podfile 把 pods 设为 iOS 15.0，此时 Swift 代码会自动
+# [CN] 仅本次测试构建的所有 target 使用 IPHONEOS_DEPLOYMENT_TARGET=16.0：演示工程目标为 iOS 15.0，此时 Swift 代码会自动
 #      链接 Xcode 26.3 已不再提供的 swiftCompatibility56（链接错误）。不修改工程文件。
 xcodebuild -version
-# [EN] A Swift Package Manager demo per style (no CocoaPods, owner 2026-12-04): the self-test code is in the library.
-# [CN] 按样式选一个 Swift Package Manager Demo（不用 CocoaPods，owner 2026-12-04）：自测代码在库中。
+# [EN] A Swift Package Manager demo per style (owner 2026-12-04): the self-test code is in the library.
+# [CN] 按样式选一个 Swift Package Manager Demo（owner 2026-12-04）：自测代码在库中。
 DEMO=Example-Swift-SwiftManager
 if [ "${STYLE:-}" = "FlatDesign" ]; then DEMO=Example-Swift-SwiftManager-FlatDesign; fi
 rm -rf "build/DerivedData/$DEMO"   # clean build (AGENTS.md)

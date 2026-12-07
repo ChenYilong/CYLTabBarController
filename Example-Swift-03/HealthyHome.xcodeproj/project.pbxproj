@@ -143,7 +143,6 @@
 				184C1CA323F65A2A00B23C7F /* HealthyHomeTests */,
 				184C1CAE23F65A2A00B23C7F /* HealthyHomeUITests */,
 				184C1C8B23F65A2800B23C7F /* Products */,
-				F45CB2C42A8D05A6BD28059F /* Pods */,
 				E8D00E67FBEB6D1838DA68D0 /* CYLDemoLocalization.swift */,
 				DE71A09CFAF6B9F0BA5D4931 /* CYLDemo.bundle */,
 			);
@@ -349,13 +348,6 @@
 				6E1E0ABEF12843137AA02521 /* green_lottie_tab_mine.json */,
 			);
 			name = LottieResources;
-			sourceTree = "<group>";
-		};
-		F45CB2C42A8D05A6BD28059F /* Pods */ = {
-			isa = PBXGroup;
-			children = (
-			);
-			path = Pods;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */

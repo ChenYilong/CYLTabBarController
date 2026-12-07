@@ -1,50 +1,8 @@
 #import "CyltabbarAnimationView.h"
 
-// [EN] Objective-C++ has no `@import`, so the generated Swift header of CYLAnimatedItem cannot import SVGAPlayerLite itself: its
-//      `SVGAPlayer` class must be declared first (the SVGA subspec only).
-// [CN] Objective-C++ 没有 `@import`，CYLAnimatedItem 生成的 Swift 头文件无法自行导入 SVGAPlayerLite：必须先声明 `SVGAPlayer` 类（仅 SVGA 子库）。
-#if __has_include(<SVGAPlayerLite/SVGAPlayer.h>)
-#import <SVGAPlayerLite/SVGAPlayer.h>
-#endif
-
 #import <UIKit/UIKit.h>
-// [EN] Without Clang modules a generated Swift header does not import what it builds on: bottom layer first.
-// [CN] 不开启 Clang modules 时，Swift 生成头文件不会导入它依赖的模块：按从下到上的顺序导入。
-#if __has_include(<CYLUtilsKit/CYLUtilsKit-Swift.h>)
-#import <CYLUtilsKit/CYLUtilsKit-Swift.h>
-#elif __has_include("CYLUtilsKit-Swift.h")
-#import <objc/runtime.h>
-#import "CYLUtilsKit-Swift.h"
-#endif
-#if __has_include(<CYLBadge/CYLBadge-Swift.h>)
-#import <CYLBadge/CYLBadge-Swift.h>
-#elif __has_include("CYLBadge-Swift.h")
-#import "CYLBadge-Swift.h"
-#endif
-#if __has_include(<CYLAnimatedItem/CYLAnimatedItem-Swift.h>)
-#import <CYLAnimatedItem/CYLAnimatedItem-Swift.h>
-#elif __has_include("CYLAnimatedItem-Swift.h")
-#import "CYLAnimatedItem-Swift.h"
-#endif
-
-#import <CYLTabBarController/CYLTabBarController.h>
-// [EN] The animation view is a `CYLAnimatedItemView` (the cross-platform engine API, docs/Animated-Item.md, "Engine API across
-//      platforms"), in the CYLAnimatedItem pod that comes with CYLTabBarController; its generated Swift header declares it
-//      (docs/Swift-Migration.md). Without the pod the view stays empty.
-// [CN] 动画视图是 `CYLAnimatedItemView`（跨端引擎 API，见 docs/Animated-Item.md「跨端引擎 API」），位于随 CYLTabBarController 提供的
-//      CYLAnimatedItem pod 中，由其生成的 Swift 头文件声明（docs/Swift-Migration.md）。没有该 pod 时视图保持为空。
-#if __has_include(<CYLAnimatedItem/CYLAnimatedItem-Swift.h>)
-#import <CYLAnimatedItem/CYLAnimatedItem-Swift.h>
+#import "CyltabbarSwiftBridge.h"
 #define CYL_RN_ANIMATION_AVAILABLE 1
-#elif __has_include("CYLAnimatedItem-Swift.h")
-#import "CYLAnimatedItem-Swift.h"
-#define CYL_RN_ANIMATION_AVAILABLE 1
-#else
-#define CYL_RN_ANIMATION_AVAILABLE 0
-#endif
-#if CYL_RN_ANIMATION_AVAILABLE && __has_include(<CYLAnimatedItem/CYLTabBarItemAnimationPlayer.h>)
-#import <CYLAnimatedItem/CYLTabBarItemAnimationPlayer.h>
-#endif
 
 #import <React/RCTConversions.h>
 #import <react/renderer/components/CyltabbarViewSpec/ComponentDescriptors.h>
@@ -77,7 +35,7 @@ using namespace facebook::react;
   NSString *_badgeAttributesJSON;
   BOOL _playing;
 #if CYL_RN_ANIMATION_AVAILABLE
-  CYLAnimatedItemView *_item;
+  UIView<CYLRNAnimatedItem> *_item;
   BOOL _hasRestartToken;
   BOOL _selected;
   NSInteger _restartToken;
@@ -154,7 +112,7 @@ static NSURL *CYLRNAnimationURL(NSString *source)
 - (void)setUpItem
 {
   __weak __typeof(self) weakSelf = self;
-  _item = [[CYLAnimatedItemView alloc] initWithFrame:self.bounds];
+  _item = CYLRNMakeAnimatedItem(self.bounds);
   // [EN] Icon only; the view the host gives is the icon's frame. [CN] 只有图标；宿主给的视图就是图标的范围。
   _item.onAnimationEnd = ^{ [weakSelf emit:@"end"]; };
   _item.onAnimationLoaded = ^{
@@ -222,9 +180,9 @@ static NSURL *CYLRNAnimationURL(NSString *source)
 }
 
 /// [EN] The player of the current animation, nil until it is in place. [CN] 当前动画的播放器，就绪前为 nil。
-- (id<CYLTabBarItemAnimationPlayer>)player
+- (id<CYLRNAnimationPlayer>)player
 {
-  return _item.animationPlayer;
+  return _item.cylrn_player;
 }
 #endif
 
@@ -259,13 +217,13 @@ static NSURL *CYLRNAnimationURL(NSString *source)
     case CyltabbarAnimationViewAnimationRenderingMode::AlwaysOriginal: renderingModeRaw = 2; break;
     default: renderingModeRaw = 0; break;
   }
-  _item.animationRenderingMode = (CYLAnimatedItemRenderingMode)renderingModeRaw;
+  _item.animationRenderingMode = renderingModeRaw;
   // [EN] The item background: a negative radius is not set (nil: a capsule for glass, square for flat). The core clamps a radius to
   //      half the height; 1000 is the capsule constant. [CN] 条目背景：负数半径表示未设置（nil：玻璃为胶囊，扁平为直角）；核心把半径
   //      限制在半高以内，1000 是胶囊常量。
   _item.itemBackgroundStyle = newProps.itemBackgroundStyle == CyltabbarAnimationViewItemBackgroundStyle::LiquidGlass
-      ? CYLAnimatedItemBackgroundStyleLiquidGlass
-      : CYLAnimatedItemBackgroundStyleFlat;
+      ? 1
+      : 0;
   _item.itemBackgroundColor = RCTUIColorFromSharedColor(newProps.itemBackgroundColor);
   _item.itemCornerRadiusNumber = newProps.itemCornerRadius >= 0 ? @(newProps.itemCornerRadius) : nil;
   // [EN] A negative inset is not set (nil: 14 for drawn glass, 0 for flat). [CN] 负数内缩表示未设置（nil：绘制玻璃时为 14，扁平为 0）。
@@ -350,7 +308,7 @@ static NSURL *CYLRNAnimationURL(NSString *source)
 - (void)stopAtProgress:(float)progress
 {
 #if CYL_RN_ANIMATION_AVAILABLE
-  id<CYLTabBarItemAnimationPlayer> player = [self player];
+  id<CYLRNAnimationPlayer> player = [self player];
   [player stop];
   if ([player respondsToSelector:@selector(setProgress:)]) {
     player.progress = progress;

@@ -8,7 +8,7 @@
 
 #import "CYLFlatDesignSystemTabBarController.h"
 #import "CYLFlatDesignTableViewController.h"
-#import <CYLTabBarController/CYLLocalization.h>
+@import CYLTabBarController;
 #import "CYLDemoLocalization.h"
 
 @interface CYLFlatDesignSystemTabBarController ()

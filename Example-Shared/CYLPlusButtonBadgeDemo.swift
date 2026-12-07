@@ -12,11 +12,11 @@ import UIKit
  * #535 demo, shared by every Swift demo (Example-Swift, -02, -03, -04, SwiftManager, SwiftManager-FlatDesign).
  * [EN] A badge on the plus button, like the tabs' badges: a bouncing number that goes up by 1 on each tap. The badge
  *      API comes from the CYLBadgeView subspec and `CYLUtils` from the CYLUtils subspec; Core depends on both, so every
- *      demo builds with its Podfile / package unchanged.
+ *      demo builds with its package unchanged.
  *      A tab bar controller calls `demoShowPlusButtonBadgeAfterLayout()` from `viewDidAppear(_:)` and
  *      `demoPlusButtonDidTap(_:)` from `tabBarController(_:didSelect:)`.
  * [CN] PlusButton 的角标，与 Tab 角标效果一致：带弹跳动画的数字，每次点击加 1。角标 API 来自 CYLBadgeView subspec，`CYLUtils`
- *      来自 CYLUtils subspec；Core 依赖二者，因此所有 Demo 无需修改 Podfile / Package 即可编译。
+ *      来自 CYLUtils subspec；Core 依赖二者，因此所有 Demo 无需修改 Package 即可编译。
  *      TabBarController 在 `viewDidAppear(_:)` 中调用 `demoShowPlusButtonBadgeAfterLayout()`，在
  *      `tabBarController(_:didSelect:)` 中调用 `demoPlusButtonDidTap(_:)`。
  */
