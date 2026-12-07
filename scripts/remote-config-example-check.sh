@@ -12,14 +12,26 @@ PACKAGE=com.cyl.tabbar.example.remoteconfig
 LOG="$ROOT/build/remote-config-example-logcat.txt"
 mkdir -p "$ROOT/build"
 adb install -r "$APK"
-adb logcat -c
-adb shell am start -n "$PACKAGE/.MainActivity" ${CYL_TEMPLATE_URL:+--es CYLRemoteConfigTemplateURL "$CYL_TEMPLATE_URL"}
 line=""
-for _ in $(seq 1 60); do
-  adb logcat -d -s CYLRemoteConfigDemo:I > "$LOG" || true
-  line="$(grep "remote=" "$LOG" | tail -1 || true)"
-  [ -n "$line" ] && break
-  sleep 1
+# [EN] The emulator's network is not always up when the app starts ("Unable to resolve host"): up to 3 launches, a pause between them.
+# [CN] 应用启动时模拟器的网络不一定已经可用（“Unable to resolve host”）：最多启动 3 次，每次之间暂停。
+for attempt in 1 2 3; do
+  adb shell am force-stop "$PACKAGE"
+  adb logcat -c
+  adb shell am start -n "$PACKAGE/.MainActivity" ${CYL_TEMPLATE_URL:+--es CYLRemoteConfigTemplateURL "$CYL_TEMPLATE_URL"}
+  line=""
+  for _ in $(seq 1 60); do
+    adb logcat -d -s CYLRemoteConfigDemo:I > "$LOG" || true
+    line="$(grep "remote=" "$LOG" | tail -1 || true)"
+    [ -n "$line" ] && break
+    sleep 1
+  done
+  echo "attempt $attempt: ${line:-no result line}"
+  case "$line" in
+    *"remote=true"*) break ;;
+    *"Unable to resolve host"* | *"timeout"* | *"timed out"* | "") sleep 20 ;;
+    *) break ;;
+  esac
 done
 adb logcat -d > "$LOG" || true
 echo "result: ${line:-no result line}"

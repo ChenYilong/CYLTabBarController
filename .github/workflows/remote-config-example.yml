@@ -91,7 +91,7 @@ jobs:
               sys.exit(3)
           missing = [key for key in ("type", "project_id", "private_key", "client_email") if not isinstance(data, dict) or key not in data]
           kind = data.get("type") if isinstance(data, dict) else None
-          print("service account key: type=%r, project_id matches=%s, missing keys=%s" % (kind, isinstance(data, dict) and data.get("project_id") == os.environ.get("CYL_FIREBASE_PROJECT_ID"), missing))
+          print("service account key: type=%r, project_id matches=%s, missing keys=%s, top-level key names=%s" % (kind, isinstance(data, dict) and data.get("project_id") == os.environ.get("CYL_FIREBASE_PROJECT_ID"), missing, sorted(data)[:12] if isinstance(data, dict) else type(data).__name__))
           if missing or kind != "service_account":
               print("::error::That secret is not a service account key file (a key file has type service_account, project_id, private_key and client_email). google-services.json is not one: create a key under Google Cloud console > IAM and Admin > Service accounts > Keys > Add key > JSON.")
               sys.exit(3)
