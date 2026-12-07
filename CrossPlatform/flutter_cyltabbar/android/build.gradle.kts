@@ -127,9 +127,8 @@ dependencies {
         implementation("androidx.fragment:fragment-ktx:1.8.5")
         // As in cyltabbar: CYLViewPager2Binding compiles against ViewPager2, which an app adds when it uses it.
         compileOnly("androidx.viewpager2:viewpager2:1.0.0")
-        // [EN] As in cyltabbar (the layout block's callback registry), pinned to the same commit. TODO: replace the pin with a release once the library is on Maven Central.
-        // [CN] 与 cyltabbar 相同（布局 block 的回调注册表），固定到同一提交。TODO：库发布到 Maven Central 后改为正式版本。
-        implementation("com.github.ChenYilong.CYLDeallocBlockExecutor:cyl-dealloc-block-executor-core:1.4.0")
+        // [EN] As in cyltabbar (the layout block's callback registry), the same Maven Central release. [CN] 与 cyltabbar 相同（布局 block 的回调注册表），同一个 Maven Central 正式版本。
+        implementation("io.github.chenyilong:cyl-dealloc-block-executor-core:1.5.0")
         if (cylAnimatedItemModule != null) implementation(cylAnimatedItemModule)
         else if (cylAnimatedItemIncluded) implementation("io.github.chenyilong:cyltabbarcontroller-animateditem:$cylAndroidVersion")
     } else {

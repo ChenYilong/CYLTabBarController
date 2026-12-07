@@ -35,10 +35,10 @@ android {
 dependencies {
     // [EN] D8: the only module that declares the lifecycle library (CYLDeallocBlockExecutor); every module above gets it through `api`.
     // [CN] D8：唯一声明生命周期库（CYLDeallocBlockExecutor）的模块；上面的所有模块经由 `api` 得到它。
-    // [EN] TODO: replace the commit pin (JitPack) with a release once the library is published to Maven Central. The published POM must not reference an
-    //      unpublished artifact: the next Android release waits for that (it needs the owner's OK). It moved here from `:cyltabbar` and `:cylanimateditem`.
-    // [CN] TODO：库发布到 Maven Central 后，把提交固定（JitPack）改为正式版本。发布的 POM 不能引用尚未发布的构件：下一次 Android 发布要等它
-    //      （需要所有者同意）。它从 `:cyltabbar` 与 `:cylanimateditem` 移到这里。
+    // [EN] DONE (1.101.1): the Maven Central release io.github.chenyilong:cyl-dealloc-block-executor-core:1.5.0 replaces the JitPack coordinate, so
+    //      the published POM and module name only Maven Central artifacts and no consumer needs JitPack. It moved here from `:cyltabbar` and `:cylanimateditem`.
+    // [CN] DONE（1.101.1）：改用 Maven Central 上的正式版本 io.github.chenyilong:cyl-dealloc-block-executor-core:1.5.0，替换 JitPack 坐标，
+    //      发布的 POM 与 module 只引用 Maven Central 上的构件，使用方不再需要 JitPack。它从 `:cyltabbar` 与 `:cylanimateditem` 移到这里。
     api(libs.cyldeallocblockexecutor)
 }
 

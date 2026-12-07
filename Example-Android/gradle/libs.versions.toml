@@ -15,8 +15,8 @@ rive = "10.3.0"
 svgaplayer = "2.6.1"
 androidx-test-core = "1.6.1"
 viewpager2 = "1.0.0"
-# [EN] Release 1.4.0 of CYLDeallocBlockExecutor (JitPack: a .pom and a .jar, no .aar). TODO: move to Maven Central once the library is published there (see cyltabbar/build.gradle.kts). [CN] CYLDeallocBlockExecutor 的 1.4.0 正式版本（JitPack：有 .pom 和 .jar，没有 .aar）。TODO：库发布到 Maven Central 后改用 Maven Central（见 cyltabbar/build.gradle.kts）。
-cyldeallocblockexecutor = "1.4.0"
+# [EN] Release 1.5.0 of CYLDeallocBlockExecutor on Maven Central (io.github.chenyilong), so no consumer of the published artifacts needs JitPack (1.4.0 was JitPack only). [CN] CYLDeallocBlockExecutor 的 1.5.0 正式版本，在 Maven Central 上（io.github.chenyilong），因此已发布构件的使用方都不需要 JitPack（1.4.0 只在 JitPack 上）。
+cyldeallocblockexecutor = "1.5.0"
 
 [libraries]
 androidx-appcompat = { module = "androidx.appcompat:appcompat", version.ref = "appcompat" }
@@ -32,7 +32,7 @@ libpag = { module = "com.tencent.tav:libpag", version.ref = "libpag" }
 rive = { module = "app.rive:rive-android", version.ref = "rive" }
 svgaplayer = { module = "com.github.yyued:SVGAPlayer-Android", version.ref = "svgaplayer" }
 androidx-test-core = { module = "androidx.test:core", version.ref = "androidx-test-core" }
-cyldeallocblockexecutor = { module = "com.github.ChenYilong.CYLDeallocBlockExecutor:cyl-dealloc-block-executor-core", version.ref = "cyldeallocblockexecutor" }
+cyldeallocblockexecutor = { module = "io.github.chenyilong:cyl-dealloc-block-executor-core", version.ref = "cyldeallocblockexecutor" }
 androidx-viewpager2 = { module = "androidx.viewpager2:viewpager2", version.ref = "viewpager2" }
 
 [plugins]

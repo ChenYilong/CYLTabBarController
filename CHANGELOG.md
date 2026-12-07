@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### 1.101.1 Android: CYLDeallocBlockExecutor from Maven Central / Android：CYLDeallocBlockExecutor 改用 Maven Central
+
+- **[EN]** `io.github.chenyilong:cyltabbarcontroller-utils` (and so the four artifacts above it) depends on `io.github.chenyilong:cyl-dealloc-block-executor-core:1.5.0` from Maven Central instead of `com.github.ChenYilong.CYLDeallocBlockExecutor:cyl-dealloc-block-executor-core:1.4.0`, which was only on JitPack. Apps no longer need `maven("https://jitpack.io")` for this library. The two versions have the same 21 classes.
+- **[CN]** `io.github.chenyilong:cyltabbarcontroller-utils`（以及依赖它的其他四个构件）改为依赖 Maven Central 上的 `io.github.chenyilong:cyl-dealloc-block-executor-core:1.5.0`，不再依赖只在 JitPack 上的 `com.github.ChenYilong.CYLDeallocBlockExecutor:cyl-dealloc-block-executor-core:1.4.0`。App 不再需要为本库添加 `maven("https://jitpack.io")`。两个版本的类相同（21 个）。
+
 ### Deprecated: Swift names renamed to lowerCamelCase / Swift 名称改为 lowerCamelCase
 
 - **[EN]** About 500 public Swift names (functions and properties of the `cyl_` extensions, the `CYL…` global functions, the `CYL…` configuration keys and notification names) have a lowerCamelCase replacement (`cyl_isTabButton()` to `cylIsTabButton()`, `CYLScreenWidth()` to `cylScreenWidth()`, `CYLTabBarItemTitle` to `cylTabBarItemTitle`). Every old Swift name still compiles: it is a deprecated forward (`@available(*, deprecated, renamed:)`, Xcode offers the fix-it) in the `Deprecated/` folders of each subspec, and they are removed at the next major version. Objective-C is not affected: every selector and `@_cdecl` name is unchanged. Names that apps override or implement (open members, the requirements of public protocols) keep their names. List and rule: `docs/Swift-Coding-Style.md`, "Sonar naming rename".
