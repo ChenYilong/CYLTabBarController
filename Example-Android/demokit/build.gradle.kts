@@ -1,4 +1,4 @@
-// [EN] The demo code shared by the Android demo apps (app, example-pag, example-gif, example-rive): the demo lists ported
+// [EN] The demo code shared by the Android demo apps (app, example-pag, example-gif, example-rive, example-remoteconfig): the demo lists ported
 //      from the iOS Example, the settings rows (iOS `CYLSettingsDemoTableViewController`), the gallery, the plus button badge.
 // [CN] Android 演示 App（app、example-pag、example-gif、example-rive）共用的演示代码：移植自 iOS Example 的演示列表、设置行
 //      （iOS `CYLSettingsDemoTableViewController`）、展示页、PlusButton 角标。

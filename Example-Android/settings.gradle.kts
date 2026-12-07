@@ -43,7 +43,7 @@ if (standalone) {
     }
 }
 if (standalone) {
-    include(":tabpages", ":cylutils", ":cylbadge", ":cylanimateditem", ":classifymenu", ":cyltabbar", ":demokit", ":app", ":example-gif", ":example-pag", ":example-rive")
+    include(":tabpages", ":cylutils", ":cylbadge", ":cylanimateditem", ":classifymenu", ":cyltabbar", ":demokit", ":app", ":example-gif", ":example-pag", ":example-rive", ":example-remoteconfig")
     project(":classifymenu").projectDir = file("cylclassifymenu")
 } else {
     include(":tabpages", ":cylutils", ":cylbadge", ":cylanimateditem", ":cyltabbar")

@@ -1,0 +1,81 @@
+# [EN] Runs the standalone Remote Config demo (Example-Android/example-remoteconfig) on an emulator and checks that its tab bar was built from
+#      remote values. Manual only (`workflow_dispatch`): it reads GitHub secrets, which a pull request from a fork never gets, and with
+#      `publish` it changes the Remote Config template of the Firebase project behind the secrets. The secrets and where each comes from:
+#      docs/Remote-Config-Example.md. UNVERIFIED: written statically (2026-12-07), never run.
+# [CN] 在模拟器上运行独立的 Remote Config 演示（Example-Android/example-remoteconfig），检查其 TabBar 是否由远程值构建。仅手动触发（`workflow_dispatch`）：
+#      它读取 GitHub secrets，来自 fork 的 PR 拿不到；选择 `publish` 时会修改这些 secrets 所指向的 Firebase 项目的 Remote Config 模板。各个 secret
+#      及其来源：docs/Remote-Config-Example.md。未验证：静态编写（2026-12-07），从未运行。
+name: Remote Config example
+
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: "Publish Example-Android/example-remoteconfig/src/main/assets/RemoteConfigDemo/template.json to the Firebase project first (overwrites its template)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  android:
+    name: Android emulator
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Publish the template (only when asked) 发布模板（仅在选择时）
+        if: ${{ inputs.publish }}
+        env:
+          CYL_FIREBASE_PROJECT_ID: ${{ secrets.CYL_FIREBASE_PROJECT_ID }}
+          GOOGLE_APPLICATION_CREDENTIALS_JSON: ${{ secrets.CYL_FIREBASE_SERVICE_ACCOUNT_JSON }}
+        run: |
+          set -eu
+          [ -n "$CYL_FIREBASE_PROJECT_ID" ] && [ -n "$GOOGLE_APPLICATION_CREDENTIALS_JSON" ] || { echo "::error::CYL_FIREBASE_PROJECT_ID and CYL_FIREBASE_SERVICE_ACCOUNT_JSON are required to publish"; exit 1; }
+          printf '%s' "$GOOGLE_APPLICATION_CREDENTIALS_JSON" > "$RUNNER_TEMP/service-account.json"
+          chmod 600 "$RUNNER_TEMP/service-account.json"
+          gcloud auth activate-service-account --key-file="$RUNNER_TEMP/service-account.json"
+          TOKEN="$(gcloud auth print-access-token --scopes=https://www.googleapis.com/auth/firebase.remoteconfig)"
+          rm -f "$RUNNER_TEMP/service-account.json"
+          echo "::add-mask::$TOKEN"
+          curl -fsS --proto '=https' --tlsv1.2 -X PUT \
+            "https://firebaseremoteconfig.googleapis.com/v1/projects/${CYL_FIREBASE_PROJECT_ID}/remoteConfig" \
+            -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json; UTF8" -H "If-Match: *" \
+            --data-binary @Example-Android/example-remoteconfig/src/main/assets/RemoteConfigDemo/template.json -o /dev/null
+          echo "Published the demo template."
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Enable KVM 启用 KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+
+      - name: Build and test the example 构建并测试演示
+        env:
+          CYL_FIREBASE_PROJECT_ID: ${{ secrets.CYL_FIREBASE_PROJECT_ID }}
+          CYL_FIREBASE_API_KEY: ${{ secrets.CYL_FIREBASE_API_KEY }}
+          CYL_FIREBASE_APP_ID_ANDROID: ${{ secrets.CYL_FIREBASE_APP_ID_ANDROID }}
+        run: gradle -p Example-Android --console=plain :example-remoteconfig:testDebugUnitTest :example-remoteconfig:assembleDebug
+
+      - name: Run it on an emulator 在模拟器上运行
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          script: bash scripts/remote-config-example-check.sh
+
+      - name: Logcat 日志
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: remote-config-example-logcat
+          path: build/remote-config-example-logcat.txt
+          if-no-files-found: ignore
