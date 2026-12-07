@@ -74,7 +74,7 @@ jobs:
           printf '%s' "$SERVICE_ACCOUNT_JSON" > "$RUNNER_TEMP/service-account.json"
           chmod 600 "$RUNNER_TEMP/service-account.json"
           # [EN] Checks the shape of the secret and prints only facts, never a value; a base64 copy of the key file is decoded. [CN] 检查 secret 的结构，只输出事实、不输出任何值；base64 形式的密钥文件会被解码。
-          python3 - "$RUNNER_TEMP/service-account.json" <<'PYTHON'
+          if ! python3 - "$RUNNER_TEMP/service-account.json" <<'PYTHON'
           import base64, json, os, sys
           path = sys.argv[1]
           raw = open(path, encoding="utf-8", errors="replace").read().strip()
@@ -88,15 +88,20 @@ jobs:
               data = json.loads(raw)
           except ValueError as error:
               print("::error::CYL_FIREBASE_SERVICE_ACCOUNT_JSON is not JSON (%s; %d characters, starts with %r). Paste the whole key file the Google Cloud console downloaded." % (error, len(raw), raw[:1]))
-              sys.exit(1)
+              sys.exit(3)
           missing = [key for key in ("type", "project_id", "private_key", "client_email") if not isinstance(data, dict) or key not in data]
           kind = data.get("type") if isinstance(data, dict) else None
           print("service account key: type=%r, project_id matches=%s, missing keys=%s" % (kind, isinstance(data, dict) and data.get("project_id") == os.environ.get("CYL_FIREBASE_PROJECT_ID"), missing))
           if missing or kind != "service_account":
               print("::error::That secret is not a service account key file (a key file has type service_account, project_id, private_key and client_email). google-services.json is not one: create a key under Google Cloud console > IAM and Admin > Service accounts > Keys > Add key > JSON.")
-              sys.exit(1)
+              sys.exit(3)
           open(path, "w", encoding="utf-8").write(json.dumps(data))
           PYTHON
+          then
+            rm -f "$RUNNER_TEMP/service-account.json"
+            echo "::warning::No usable service account key, so no template is published. Publish Example-Android/example-remoteconfig/src/main/assets/RemoteConfigDemo/template.json in the Firebase console (Remote Config > Publish from a file) or fix the secret."
+            exit 0
+          fi
           gcloud auth activate-service-account --key-file="$RUNNER_TEMP/service-account.json"
           rm -f "$RUNNER_TEMP/service-account.json"
           TOKEN="$(gcloud auth print-access-token --scopes=https://www.googleapis.com/auth/firebase.remoteconfig)"
