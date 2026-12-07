@@ -1,7 +1,10 @@
 #!/usr/bin/env bash
-# UNVERIFIED: written statically on 2026-12-07 (Windows session, no Xcode), never run. Twin of scripts/remote-config-example-check.sh.
+# Twin of scripts/remote-config-example-check.sh. RAN 2026-12-08 on macOS (Xcode 27.2, iPhone 17 Pro Max simulator), see docs/Remote-Config-Example.md.
 # [EN] Builds Example-Swift for a simulator, starts it as the Remote Config demo (CYL_REMOTE_CONFIG_DEMO=1) and fails unless the app prints
-#      `CYLRemoteConfigDemo: source=... remote=true`. Needs macOS with Xcode and a booted simulator (or SIM_NAME to boot one). Optional:
+#      `CYLRemoteConfigDemo: source=... remote=true`. The launch arguments `-CYLFakePublish campaign -CYLRemoteConfigMode live` publish the
+#      remote-only skin to the fake server and fetch at once (the app does not fetch at launch); with a template URL or Firebase the publish
+#      is unused and the fetch reads that source. The first line (`applied=launch`) is skipped: the fetch's line is the result.
+#      Needs macOS with Xcode and a booted simulator (or SIM_NAME to boot one). Optional:
 #      CYL_REMOTE_CONFIG_TEMPLATE_URL (https template), CYL_FIREBASE_PROJECT_ID + CYL_FIREBASE_API_KEY + CYL_FIREBASE_APP_ID_IOS
 #      (Firebase REST; CYL_FIREBASE_BUNDLE_ID if the iOS app's bundle ID is not the example's), CYL_EXPECT_SOURCE to require one source.
 # [CN] 为模拟器构建 Example-Swift，以 Remote Config 演示启动（CYL_REMOTE_CONFIG_DEMO=1），除非应用输出
@@ -44,11 +47,11 @@ line=""
 for attempt in 1 2 3; do
   xcrun simctl terminate "$DEVICE" "$BUNDLE_ID" 2>/dev/null || true
   : > "$LOG"
-  xcrun simctl launch --console-pty "$DEVICE" "$BUNDLE_ID" > "$LOG" 2>&1 &
+  xcrun simctl launch --console-pty "$DEVICE" "$BUNDLE_ID" -CYLFakePublish campaign -CYLRemoteConfigMode live > "$LOG" 2>&1 &
   launcher=$!
   line=""
   for _ in $(seq 1 60); do
-    line="$(grep "CYLRemoteConfigDemo: source=" "$LOG" | tail -1 || true)"
+    line="$(grep "CYLRemoteConfigDemo: source=" "$LOG" | grep -v "applied=launch" | tail -1 || true)"
     [ -n "$line" ] && break
     sleep 1
   done

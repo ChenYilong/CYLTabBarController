@@ -1,7 +1,8 @@
 //
 //  CYLRemoteConfigDemoSources.swift
 //
-//  UNVERIFIED: written statically on 2026-12-07, never built or run (Windows session; no Xcode). The Android twin is
+//  Written 2026-12-07 on Windows; built and run on macOS 2026-12-08 with the bundled template and the fake server (Firebase REST on
+//  iOS not run yet, see below). The Android twin is
 //  Example-Android/example-remoteconfig/.../RemoteConfigSources.kt (verified in CI run 47758639010).
 //
 //  [EN] The three places the Remote Config demo reads values from: the template in the app, a template at an https URL, and

@@ -15,7 +15,7 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 
         let window = UIWindow(windowScene: windowScene)
         if CYLRemoteConfigDemo.isRequested {
-            // UNVERIFIED (written 2026-12-07, never built): the standalone Remote Config demo, docs/Remote-Config-Example.md.
+            // The standalone Remote Config skin demo (verified on a simulator 2026-12-08), docs/Remote-Config-Example.md.
             CYLRemoteConfigDemo.start(in: window)
         } else {
             // Rebuilt after a language change, so every text shows in the new language.
