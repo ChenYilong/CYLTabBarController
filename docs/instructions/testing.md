@@ -77,8 +77,12 @@ it.
 | Unit tests | `scripts/unit-tests.sh`, or `xcodebuild test` of the framework scheme on this session's simulator |
 | Carthage | `scripts/release.sh xcframework`, then the job's `unzip` and JSON checks |
 | Demo jobs | `scripts/ci-build-example.sh <demo>` for each demo (the SwiftPM demos may fail, as on CI) |
+| Docs navigation (`docs-navigation.yml`, added 2026-12-07) | the six checks of the workflow, with `bash`: `python3 scripts/update-docs-navigation.py --check`, `python3 scripts/sync-agent-skills.py --check`, `python3 scripts/sync-example-shared.py --check`, `python3 scripts/android-library-strings.py --check`, `python3 scripts/android-demo-strings.py --check`, `python3 scripts/check-swift-protocol-bodies.py CYLTabBarController`. Run them whenever `docs/`, `.agents/`, `README.md` or a public header changes; every one must exit 0 |
 
-- `animation-tests` and `plus-child-theme-test` run here when they are macOS jobs; the docs navigation check runs here.
+- `animation-tests` and `plus-child-theme-test` run here when they are macOS jobs; the docs navigation checks run here
+  (row above). Why the row (2026-12-07, from the CYLSearchViewController session): a local run of the build jobs alone
+  skipped them, so pull request 813 went red on GitHub only (`sync-agent-skills.py --check`: a new document without a
+  `cyl-api-map` row).
   Android and the Mini Program go to a `win*` session.
 - Record for each local result: commit, macOS and Xcode version, simulator, command, result. This machine is macOS 27 /
   Xcode 27 while CI runs macOS 26: say so.
