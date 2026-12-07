@@ -1,17 +1,24 @@
 # [EN] Runs the standalone Remote Config demo (Example-Android/example-remoteconfig) on an emulator and checks that its tab bar was built from
-#      remote values. Manual only (`workflow_dispatch`): it reads GitHub secrets, which a pull request from a fork never gets, and with
-#      `publish` it changes the Remote Config template of the Firebase project behind the secrets. The secrets and where each comes from:
-#      docs/Remote-Config-Example.md. UNVERIFIED: written statically (2026-12-07), never run.
-# [CN] 在模拟器上运行独立的 Remote Config 演示（Example-Android/example-remoteconfig），检查其 TabBar 是否由远程值构建。仅手动触发（`workflow_dispatch`）：
-#      它读取 GitHub secrets，来自 fork 的 PR 拿不到；选择 `publish` 时会修改这些 secrets 所指向的 Firebase 项目的 Remote Config 模板。各个 secret
-#      及其来源：docs/Remote-Config-Example.md。未验证：静态编写（2026-12-07），从未运行。
+#      remote values. It runs on a pull request that changes the demo, its script or this file (the secrets come from the same repository, never from a
+#      fork), and by hand (`workflow_dispatch`, which GitHub offers only once this file is on the default branch). The Firebase project behind the
+#      secrets must have a template: when it has none, the template of the demo is published first; `publish` publishes it even when one exists
+#      (overwriting it). The secrets and where each comes from: docs/Remote-Config-Example.md. UNVERIFIED: written statically (2026-12-07).
+# [CN] 在模拟器上运行独立的 Remote Config 演示（Example-Android/example-remoteconfig），检查其 TabBar 是否由远程值构建。修改了演示、其脚本或本文件的
+#      PR 会运行它（secrets 来自同一仓库，fork 拿不到），也可以手动触发（`workflow_dispatch`，只有本文件进入默认分支后 GitHub 才提供）。
+#      secrets 所指向的 Firebase 项目必须有模板：没有时先发布演示自带的模板；`publish` 即使已有模板也会发布（覆盖）。
+#      各个 secret 及其来源：docs/Remote-Config-Example.md。未验证：静态编写（2026-12-07）。
 name: Remote Config example
 
 on:
+  pull_request:
+    paths:
+      - "Example-Android/example-remoteconfig/**"
+      - "scripts/remote-config-example-check.sh"
+      - ".github/workflows/remote-config-example.yml"
   workflow_dispatch:
     inputs:
       publish:
-        description: "Publish Example-Android/example-remoteconfig/src/main/assets/RemoteConfigDemo/template.json to the Firebase project first (overwrites its template)"
+        description: "Publish Example-Android/example-remoteconfig/src/main/assets/RemoteConfigDemo/template.json to the Firebase project first, even when it has a template (overwrites it)"
         type: boolean
         default: false
 
@@ -19,31 +26,69 @@ permissions:
   contents: read
 
 jobs:
+  # [EN] The documents-only decision of every workflow (docs/instructions/ci-cd.md, rule 10). [CN] 每个工作流的“只改文档”判断（docs/instructions/ci-cd.md，规则 10）。
+  changes:
+    name: changes (documents only?)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      code: ${{ steps.decide.outputs.code }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: decide
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BEFORE: ${{ github.event.before }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: bash scripts/ci-changes.sh remote-config-example.yml >> "$GITHUB_OUTPUT"
+
   android:
     name: Android emulator
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    concurrency:
+      group: ${{ needs.changes.outputs.code == 'true' && format('remote-config-example-{0}-android', github.ref) || format('remote-config-example-skip-{0}-android', github.run_id) }}
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
 
-      - name: Publish the template (only when asked) 发布模板（仅在选择时）
-        if: ${{ inputs.publish }}
+      - name: Publish the template when the project has none (or when asked) 项目没有模板（或被要求）时发布模板
         env:
           CYL_FIREBASE_PROJECT_ID: ${{ secrets.CYL_FIREBASE_PROJECT_ID }}
-          GOOGLE_APPLICATION_CREDENTIALS_JSON: ${{ secrets.CYL_FIREBASE_SERVICE_ACCOUNT_JSON }}
+          SERVICE_ACCOUNT_JSON: ${{ secrets.CYL_FIREBASE_SERVICE_ACCOUNT_JSON }}
+          FORCE_PUBLISH: ${{ inputs.publish }}
         run: |
           set -eu
-          [ -n "$CYL_FIREBASE_PROJECT_ID" ] && [ -n "$GOOGLE_APPLICATION_CREDENTIALS_JSON" ] || { echo "::error::CYL_FIREBASE_PROJECT_ID and CYL_FIREBASE_SERVICE_ACCOUNT_JSON are required to publish"; exit 1; }
-          printf '%s' "$GOOGLE_APPLICATION_CREDENTIALS_JSON" > "$RUNNER_TEMP/service-account.json"
+          if [ -z "$CYL_FIREBASE_PROJECT_ID" ] || [ -z "$SERVICE_ACCOUNT_JSON" ]; then
+            echo "No Firebase secrets: the demo uses its bundled template."
+            exit 0
+          fi
+          printf '%s' "$SERVICE_ACCOUNT_JSON" > "$RUNNER_TEMP/service-account.json"
           chmod 600 "$RUNNER_TEMP/service-account.json"
           gcloud auth activate-service-account --key-file="$RUNNER_TEMP/service-account.json"
-          TOKEN="$(gcloud auth print-access-token --scopes=https://www.googleapis.com/auth/firebase.remoteconfig)"
           rm -f "$RUNNER_TEMP/service-account.json"
+          TOKEN="$(gcloud auth print-access-token --scopes=https://www.googleapis.com/auth/firebase.remoteconfig)"
           echo "::add-mask::$TOKEN"
-          curl -fsS --proto '=https' --tlsv1.2 -X PUT \
-            "https://firebaseremoteconfig.googleapis.com/v1/projects/${CYL_FIREBASE_PROJECT_ID}/remoteConfig" \
+          URL="https://firebaseremoteconfig.googleapis.com/v1/projects/${CYL_FIREBASE_PROJECT_ID}/remoteConfig"
+          STATUS="$(curl -sS --proto '=https' --tlsv1.2 -o "$RUNNER_TEMP/current.json" -w '%{http_code}' -H "Authorization: Bearer $TOKEN" "$URL" || true)"
+          echo "GET template: HTTP $STATUS"
+          if [ "$FORCE_PUBLISH" != "true" ] && [ "$STATUS" = "200" ] && grep -q '"parameters"' "$RUNNER_TEMP/current.json"; then
+            echo "The project already has a template; it is left as it is."
+            exit 0
+          fi
+          python3 -c "import json,sys; print(json.dumps({'parameters': json.load(open(sys.argv[1]))['parameters']}))" \
+            Example-Android/example-remoteconfig/src/main/assets/RemoteConfigDemo/template.json > "$RUNNER_TEMP/publish.json"
+          curl -fsS --proto '=https' --tlsv1.2 -X PUT "$URL" \
             -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json; UTF8" -H "If-Match: *" \
-            --data-binary @Example-Android/example-remoteconfig/src/main/assets/RemoteConfigDemo/template.json -o /dev/null
+            --data-binary @"$RUNNER_TEMP/publish.json" -o /dev/null
           echo "Published the demo template."
 
       - uses: actions/setup-java@v5
