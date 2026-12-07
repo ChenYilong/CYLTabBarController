@@ -1,0 +1,65 @@
+package com.cyl.tabbar.example.remoteconfig
+
+import android.content.Context
+import org.json.JSONArray
+import org.json.JSONObject
+
+/**
+ * [EN] What the skin demo remembers between launches, in its own SharedPreferences: the remote values that were ACTIVATED (the tab bar of the
+ *      next launch starts from them, so it never shows the bundled skin first) and the ones FETCHED for the next launch (pending). Only the
+ *      two parameters are kept: the skin to use and the skins themselves; the tab titles stay the bundled ones.
+ * [CN] 皮肤演示在两次启动之间记住的内容，保存在自己的 SharedPreferences 中：已「激活」的远程值（下次启动的 TabBar 从它开始，因此不会先显示内置皮肤），
+ *      以及为下次启动「已拉取」的值（待生效）。只保存两个参数：使用哪个皮肤、皮肤本身；Tab 标题保持内置的。
+ */
+class SkinStore(context: Context) {
+    private val preferences = context.applicationContext.getSharedPreferences("CYLRemoteConfigSkinDemo", Context.MODE_PRIVATE)
+
+    fun active(): Map<String, Any?>? = read(ACTIVE)
+    fun pending(): Map<String, Any?>? = read(PENDING)
+    fun saveActive(overlay: Map<String, Any?>) = write(ACTIVE, overlay)
+    fun savePending(overlay: Map<String, Any?>) = write(PENDING, overlay)
+
+    /** [EN] Makes the pending values the active ones (next launch). Returns whether there were any. [CN] 把待生效的值变为已激活的值（下次启动）。返回是否存在。 */
+    fun promotePending(): Boolean {
+        val pending = pending() ?: return false
+        saveActive(pending)
+        preferences.edit().remove(PENDING).apply()
+        return true
+    }
+
+    fun clear() = preferences.edit().remove(ACTIVE).remove(PENDING).commit()
+
+    private fun read(key: String): Map<String, Any?>? {
+        val text = preferences.getString(key, null) ?: return null
+        return try { toMap(JSONObject(text)) } catch (_: Exception) { null }
+    }
+
+    // [EN] `commit`, not `apply`: the demo is force-stopped in the test right after, and the next launch must find the value. [CN] 用 `commit` 而非 `apply`：测试中紧接着强制停止，下次启动必须读到该值。
+    private fun write(key: String, overlay: Map<String, Any?>) {
+        preferences.edit().putString(key, JSONObject(overlay).toString()).commit()
+    }
+
+    companion object {
+        private const val ACTIVE = "active"
+        private const val PENDING = "pending"
+        const val THEME_IDENTIFIER = "CYLTabBarControllerThemeIdentifier"
+        const val THEMES = "CYLTabBarControllerThemes"
+        val KEYS = listOf(
+            THEME_IDENTIFIER,
+            THEMES,
+        )
+
+        /** [EN] The skin parameters of a loaded configuration. [CN] 已加载配置中的皮肤参数。 */
+        fun overlayOf(configuration: Map<String, Any?>): Map<String, Any?> =
+            KEYS.mapNotNull { key -> configuration[key]?.let { key to it } }.toMap()
+
+        fun toMap(json: JSONObject): Map<String, Any?> = json.keys().asSequence().associateWith { toValue(json.get(it)) }
+        private fun toList(json: JSONArray): List<Any?> = (0 until json.length()).map { toValue(json.get(it)) }
+        private fun toValue(value: Any?): Any? = when (value) {
+            is JSONObject -> toMap(value)
+            is JSONArray -> toList(value)
+            JSONObject.NULL -> null
+            else -> value
+        }
+    }
+}

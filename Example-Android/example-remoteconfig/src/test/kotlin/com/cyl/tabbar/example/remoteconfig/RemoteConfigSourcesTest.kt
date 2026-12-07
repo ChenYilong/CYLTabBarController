@@ -22,7 +22,7 @@ class RemoteConfigSourcesTest {
     @Test
     fun aTemplateBecomesValuesAndTypes() {
         val payload = RemoteConfigSources.payloadFromTemplate(template)
-        assertEquals("dark", payload.values["CYLTabBarControllerThemeIdentifier"])
+        assertEquals("campaign", payload.values["CYLTabBarControllerThemeIdentifier"])
         assertEquals(CYLRemoteConfigValueType.JSON, payload.valueTypes["CYLTabBarControllerTabBarItemsAttributes"])
         assertEquals(CYLRemoteConfigValueType.STRING, payload.valueTypes["CYLTabBarControllerThemeIdentifier"])
     }
@@ -53,5 +53,29 @@ class RemoteConfigSourcesTest {
     @Test(expected = IllegalStateException::class)
     fun anEmptyFetchResponseIsAFailureSoTheDefaultsStay() {
         RemoteConfigSources.payloadFromFetchResponse("""{"state": "NO_TEMPLATE"}""")
+    }
+
+    @Test
+    fun theTemplateChoosesASkinThatTheAppNeverShipped() {
+        val shipped = org.json.JSONObject(java.io.File("src/main/assets/RemoteConfigDemo/default_configuration.json").readText())
+            .getJSONObject("CYLTabBarControllerThemes").keys().asSequence().toSet()
+        val values = RemoteConfigSources.payloadFromTemplate(template).values
+        val skins = org.json.JSONObject(values.getValue("CYLTabBarControllerThemes") as String).keys().asSequence().toSet()
+        assertEquals("campaign", values["CYLTabBarControllerThemeIdentifier"])
+        assertEquals(setOf("classic", "festival", "night"), shipped)
+        // [EN] The remote set replaces the bundled one as a whole, so it holds every shipped skin and the new one. [CN] 远程集合整体替换内置集合，因此包含所有随包皮肤和新皮肤。
+        assertEquals(shipped + "campaign", skins)
+    }
+
+    @Test
+    fun theSkinStoreKeepsTheNestedValuesThroughJson() {
+        val overlay = SkinStore.overlayOf(mapOf(
+            "CYLTabBarControllerThemeIdentifier" to "campaign",
+            "CYLTabBarControllerThemes" to mapOf("campaign" to mapOf("accent" to "#00897B")),
+            "Other" to "dropped"))
+        assertEquals(setOf("CYLTabBarControllerThemeIdentifier", "CYLTabBarControllerThemes"), overlay.keys)
+        val back = SkinStore.toMap(org.json.JSONObject(overlay))
+        assertEquals("campaign", back["CYLTabBarControllerThemeIdentifier"])
+        assertEquals("#00897B", ((back["CYLTabBarControllerThemes"] as Map<*, *>)["campaign"] as Map<*, *>)["accent"])
     }
 }

@@ -19,7 +19,7 @@ describe('Remote Config demo', () => {
     const merged = merge(defaults, valuesFromTemplate(bundled));
     const items = merged.CYLTabBarControllerTabBarItemsAttributes as Array<Record<string, unknown>>;
     expect(items.map((item) => item.CYLTabBarItemTitle)).toEqual(['Remote Home', 'Remote Message', 'Remote Me']);
-    expect(merged.CYLTabBarControllerThemeIdentifier).toBe('dark');
+    expect(merged.CYLTabBarControllerThemeIdentifier).toBe('campaign');
   });
 
   it('leaves out a parameter that uses the in-app default, and throws when nothing is left', () => {

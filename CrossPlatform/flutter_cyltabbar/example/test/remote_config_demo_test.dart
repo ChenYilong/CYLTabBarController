@@ -15,7 +15,7 @@ void main() {
     final merged = remoteConfigMerge(remoteConfigDefaults(), remoteConfigValuesFromTemplate(bundled));
     final items = merged['CYLTabBarControllerTabBarItemsAttributes'] as List<Object?>;
     expect(items.map((item) => (item as Map)['CYLTabBarItemTitle']), ['Remote Home', 'Remote Message', 'Remote Me']);
-    expect(merged['CYLTabBarControllerThemeIdentifier'], 'dark');
+    expect(merged['CYLTabBarControllerThemeIdentifier'], 'campaign');
   });
 
   test('the defaults are three Local tabs', () {
