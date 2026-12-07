@@ -1,6 +1,6 @@
 /**
- * UNVERIFIED: written statically on 2026-12-07, never run (Windows session; no Metro / tsc run, no device). The Android twin is
- * Example-Android/example-remoteconfig (verified in CI run 47758639010).
+ * Verified on 2026-12-08 on the Android x86_64 emulator: skin classic -> campaign (page, bar, titles); not run on iOS. The skin scenario is the one of
+ * Example-Android/example-remoteconfig (docs/Remote-Config-Example.md). The page starts on the bundled skin "classic"; the buttons ask a source.
  *
  * The standalone Remote Config demo for React Native (docs/Remote-Config-Example.md). The tab bar first comes from the defaults in this
  * file (titles "Local ..."); the two buttons then ask a source for its values: the template in the app (RemoteConfigDemo/template.json, no
@@ -16,7 +16,7 @@
  * `source=<名称> remote=<true|false> error=<信息|null>`。这里没有 Firebase REST 来源：密钥会进入 JS 包，iOS 与 Android 演示改为在运行时读取密钥。
  * 在 Android 上运行：`react-native run-android --main-component CYLRemoteConfigDemo`（组件已在 index.js 中注册）。
  */
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { CYLTabBar } from 'react-native-cyltabbar';
 
@@ -26,6 +26,24 @@ const TEMPLATE_URL =
 
 type Source = 'BundledTemplate' | 'TemplateUrl';
 type Configuration = Record<string, unknown>;
+
+/** The skins shipped in the app (same values as the Android demo's default_configuration.json). 随 App 发布的皮肤（与 Android 演示相同）。 */
+const BUNDLED_SKINS = {
+  classic: { CYLTabBarBackgroundColor: '#F9F9F9', CYLTabBarItemTitleColor: '#8E8E93', CYLTabBarItemSelectedTitleColor: '#007AFF', CYLTabBarItemIconColor: '#8E8E93', CYLTabBarItemSelectedIconColor: '#007AFF', CYLTabBarUserInterfaceStyle: 'light', accent: '#007AFF', pageBackground: '#FFFFFF', pageText: '#1C1C1E' },
+  festival: { CYLTabBarBackgroundColor: '#B71C1C', CYLTabBarItemTitleColor: '#FFCDD2', CYLTabBarItemSelectedTitleColor: '#FFD54F', CYLTabBarItemIconColor: '#FFCDD2', CYLTabBarItemSelectedIconColor: '#FFD54F', CYLTabBarUserInterfaceStyle: 'dark', accent: '#C62828', pageBackground: '#FFEBEE', pageText: '#7F0000' },
+  night: { CYLTabBarBackgroundColor: '#1C1C1E', CYLTabBarItemTitleColor: '#8E8E93', CYLTabBarItemSelectedTitleColor: '#0A84FF', CYLTabBarItemIconColor: '#8E8E93', CYLTabBarItemSelectedIconColor: '#0A84FF', CYLTabBarUserInterfaceStyle: 'dark', accent: '#0A84FF', pageBackground: '#000000', pageText: '#F2F2F7' },
+};
+
+/** The chosen skin's id and one of its named values. 所选皮肤的 id 及其命名值。 */
+export function skinOf(configuration: Configuration): string {
+  return String(configuration.CYLTabBarControllerThemeIdentifier ?? 'none');
+}
+
+export function skinColor(configuration: Configuration, name: string, fallback: string): string {
+  const skins = configuration.CYLTabBarControllerThemes as Record<string, Record<string, unknown>> | undefined;
+  const value = skins?.[skinOf(configuration)]?.[name];
+  return typeof value === 'string' && /^#[0-9A-Fa-f]{6}$/.test(value) ? value : fallback;
+}
 
 function tab(title: string, image: string, identifier: string): Configuration {
   return {
@@ -38,6 +56,8 @@ function tab(title: string, image: string, identifier: string): Configuration {
 
 /** The defaults: the same three tabs as the template, with local titles. 默认值：与模板相同的三个 Tab，标题为本地标题。 */
 const DEFAULTS: Configuration = {
+  CYLTabBarControllerThemeIdentifier: 'classic',
+  CYLTabBarControllerThemes: BUNDLED_SKINS,
   CYLTabBarControllerTabBarItemsAttributes: [tab('Local Home', 'house', 'home'), tab('Local Message', 'message', 'message'), tab('Local Me', 'person', 'me')],
 };
 
@@ -88,37 +108,35 @@ async function readTemplate(source: Source): Promise<string> {
 export function RemoteConfigDemo() {
   const [configuration, setConfiguration] = useState<Configuration>(DEFAULTS);
   const [selected, setSelected] = useState(0);
-  const [status, setStatus] = useState('');
+  const [status, setStatus] = useState('source=Defaults remote=false skin=classic error=null');
 
   const load = useCallback(async (source: Source) => {
     let line: string;
     try {
       const merged = merge(DEFAULTS, valuesFromTemplate(await readTemplate(source)));
       setConfiguration(merged);
-      line = `source=${source} remote=true error=null`;
+      line = `source=${source} remote=true skin=${skinOf(merged)} error=null`;
     } catch (error) {
       setConfiguration(DEFAULTS);
-      line = `source=${source} remote=false error=${error instanceof Error ? error.message : String(error)}`;
+      line = `source=${source} remote=false skin=${skinOf(DEFAULTS)} error=${error instanceof Error ? error.message : String(error)}`;
     }
     setStatus(line);
     console.info(`CYLRemoteConfigDemo: ${line}`);
   }, []);
 
-  useEffect(() => {
-    void load('BundledTemplate');
-  }, [load]);
-
   const items = (configuration.CYLTabBarControllerTabBarItemsAttributes as Configuration[] | undefined) ?? [];
+  const pageText = skinColor(configuration, 'pageText', '#000000');
   const title = (items[selected]?.CYLTabBarItemTitle as string | undefined) ?? '';
 
   return (
-    <View style={styles.screen}>
+    <View style={[styles.screen, { backgroundColor: skinColor(configuration, 'pageBackground', '#ffffff') }]}>
       <View style={styles.body}>
-        <Text style={styles.title}>{title}</Text>
-        <Text style={styles.status} testID="cyl-remote-config-status">{status}</Text>
+        <Text style={[styles.title, { color: pageText }]}>{title} · skin {skinOf(configuration)}</Text>
+        <View style={{ height: 48, width: 160, marginTop: 16, backgroundColor: skinColor(configuration, 'accent', '#007AFF') }} />
+        <Text style={[styles.status, { color: pageText }]} testID="cyl-remote-config-status">{status}</Text>
         <View style={styles.buttons}>
-          <Pressable style={styles.button} onPress={() => void load('BundledTemplate')}><Text>Bundled template</Text></Pressable>
-          <Pressable style={styles.button} onPress={() => void load('TemplateUrl')}><Text>https template</Text></Pressable>
+          <Pressable style={styles.button} onPress={() => void load('BundledTemplate')}><Text>Apply bundled template</Text></Pressable>
+          <Pressable style={styles.button} onPress={() => void load('TemplateUrl')}><Text>Apply https template</Text></Pressable>
         </View>
       </View>
       <CYLTabBar
