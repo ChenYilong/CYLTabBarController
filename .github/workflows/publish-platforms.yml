@@ -1,0 +1,122 @@
+# Publishes the non-iOS packages of a release tag: Maven Central (Android), npm (React Native and the Mini Program packages)
+# and pub.dev (Flutter). HarmonyOS (ohpm) stays manual: bash scripts/publish-platforms.sh harmonyos <tag>.
+# The file name matters: npm trusted publishers and pub.dev automated publishing name it.
+# Setup and secrets: docs/Publishing-Platforms.md (the same secret names as CYLDeallocBlockExecutor).
+# Registry versions can never be replaced, so every upload job runs in the GitHub environment `release` (required reviewer)
+# and first asks its registry whether the version exists (scripts/publish-platforms.sh, which comes from the tag).
+name: Publish platforms
+
+on:
+  push:
+    tags: [ '[0-9]+.[0-9]+.[0-9]+' ]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing tag to publish (equal to s.version)
+        required: true
+
+permissions:
+  contents: read
+
+env:
+  TAG: ${{ github.event.inputs.tag || github.ref_name }}
+
+jobs:
+  check:
+    name: Tag matches s.version
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.inputs.tag || github.ref }}
+          fetch-depth: 0
+      - run: sh scripts/release.sh check-tag "$TAG"
+      - run: test -f scripts/publish-platforms.sh || { echo "::error::$TAG has no scripts/publish-platforms.sh"; exit 1; }
+
+  android:
+    name: Maven Central (Android)
+    needs: check
+    runs-on: ubuntu-latest
+    environment: release
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.inputs.tag || github.ref }}
+          fetch-depth: 0
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+      # Example-Android has no Gradle wrapper; scripts/publish-android.sh uses gradle from the PATH.
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.14.3'
+      - env:
+          MAVEN_CENTRAL_USERNAME: ${{ secrets.MAVEN_CENTRAL_USERNAME }}
+          MAVEN_CENTRAL_PASSWORD: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}
+          SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
+          SIGNING_PASSWORD: ${{ secrets.SIGNING_PASSWORD }}
+        run: bash scripts/publish-platforms.sh android "$TAG" --publish
+
+  npm-react-native:
+    name: npm (React Native)
+    needs: check
+    runs-on: ubuntu-latest
+    environment: release
+    permissions:
+      contents: read
+      id-token: write   # npm trusted publishing (OIDC)
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.inputs.tag || github.ref }}
+          fetch-depth: 0
+      # No registry-url: it would set NODE_AUTH_TOKEN and defeat the OIDC login. Node 24 brings npm 11.5.1 or later.
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - env:
+          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}   # only until the package exists and a trusted publisher is configured; may stay empty
+        run: bash scripts/publish-platforms.sh react-native "$TAG" --publish
+
+  npm-mini-program:
+    name: npm (Mini Program)
+    needs: check
+    runs-on: ubuntu-latest
+    environment: release
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.inputs.tag || github.ref }}
+          fetch-depth: 0
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - env:
+          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: bash scripts/publish-platforms.sh mini-program "$TAG" --publish
+
+  pub-dev:
+    name: pub.dev (Flutter)
+    needs: check
+    runs-on: ubuntu-latest
+    environment: release
+    permissions:
+      contents: read
+      id-token: write   # pub.dev automated publishing (OIDC)
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.inputs.tag || github.ref }}
+          fetch-depth: 0
+      - uses: dart-lang/setup-dart@v1       # also creates the pub.dev credentials from the OIDC token
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2
+        with:
+          channel: stable
+      - run: bash scripts/publish-platforms.sh flutter "$TAG" --publish
