@@ -1,0 +1,70 @@
+#!/usr/bin/env bash
+# UNVERIFIED: written statically on 2026-12-07 (Windows session, no Xcode), never run. Twin of scripts/remote-config-example-check.sh.
+# [EN] Builds Example-Swift for a simulator, starts it as the Remote Config demo (CYL_REMOTE_CONFIG_DEMO=1) and fails unless the app prints
+#      `CYLRemoteConfigDemo: source=... remote=true`. Needs macOS with Xcode and a booted simulator (or SIM_NAME to boot one). Optional:
+#      CYL_REMOTE_CONFIG_TEMPLATE_URL (https template), CYL_FIREBASE_PROJECT_ID + CYL_FIREBASE_API_KEY + CYL_FIREBASE_APP_ID_IOS
+#      (Firebase REST; CYL_FIREBASE_BUNDLE_ID if the iOS app's bundle ID is not the example's), CYL_EXPECT_SOURCE to require one source.
+# [CN] 为模拟器构建 Example-Swift，以 Remote Config 演示启动（CYL_REMOTE_CONFIG_DEMO=1），除非应用输出
+#      `CYLRemoteConfigDemo: source=... remote=true` 否则失败。需要装有 Xcode 的 macOS 和已启动的模拟器（或用 SIM_NAME 启动一个）。可选变量见上。
+set -eu
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+DERIVED="$ROOT/build/remote-config-ios"
+LOG="$ROOT/build/remote-config-example-ios.txt"
+SIM_NAME="${SIM_NAME:-iPhone 16}"
+mkdir -p "$ROOT/build"
+# [EN] The demo bundle's ID (WeMadeCode.CYLTabBarController-Swift) must be the bundle ID of the iOS app behind CYL_FIREBASE_APP_ID_IOS.
+# [CN] 示例的 bundle ID（WeMadeCode.CYLTabBarController-Swift）必须是 CYL_FIREBASE_APP_ID_IOS 所属 iOS 应用的 bundle ID。
+BUNDLE_ID="WeMadeCode.CYLTabBarController-Swift"
+
+if ! xcrun simctl list devices booted | grep -q Booted; then
+  xcrun simctl boot "$SIM_NAME"
+fi
+DEVICE="$(xcrun simctl list devices booted | grep Booted | head -1 | sed -E 's/.*\(([0-9A-F-]{36})\).*/\1/')"
+
+xcodebuild build \
+  -project "$ROOT/Example-Swift/CYLTabBarController-Swift.xcodeproj" \
+  -scheme CYLTabBarController-Swift \
+  -destination "id=$DEVICE" \
+  -derivedDataPath "$DERIVED" \
+  CODE_SIGNING_ALLOWED=NO
+APP="$(find "$DERIVED/Build/Products" -name '*.app' -maxdepth 2 | head -1)"
+xcrun simctl install "$DEVICE" "$APP"
+
+# [EN] `simctl launch` hands variables prefixed with SIMCTL_CHILD_ to the app, without the prefix.
+# [CN] `simctl launch` 会把带 SIMCTL_CHILD_ 前缀的变量去掉前缀后传给应用。
+export SIMCTL_CHILD_CYL_REMOTE_CONFIG_DEMO=1
+for name in CYL_REMOTE_CONFIG_TEMPLATE_URL CYL_FIREBASE_PROJECT_ID CYL_FIREBASE_API_KEY CYL_FIREBASE_APP_ID_IOS CYL_FIREBASE_BUNDLE_ID; do
+  value="$(printenv "$name" || true)"
+  [ -n "$value" ] && export "SIMCTL_CHILD_$name=$value"
+done
+
+line=""
+# [EN] The simulator's network is not always ready at the first launch: up to 3 launches, a pause between them.
+# [CN] 第一次启动时模拟器网络不一定就绪：最多启动 3 次，每次之间暂停。
+for attempt in 1 2 3; do
+  xcrun simctl terminate "$DEVICE" "$BUNDLE_ID" 2>/dev/null || true
+  : > "$LOG"
+  xcrun simctl launch --console-pty "$DEVICE" "$BUNDLE_ID" > "$LOG" 2>&1 &
+  launcher=$!
+  line=""
+  for _ in $(seq 1 60); do
+    line="$(grep "CYLRemoteConfigDemo: source=" "$LOG" | tail -1 || true)"
+    [ -n "$line" ] && break
+    sleep 1
+  done
+  kill "$launcher" 2>/dev/null || true
+  echo "attempt $attempt: ${line:-no result line}"
+  case "$line" in
+    *"remote=true"*) break ;;
+    *"offline"* | *"timed out"* | *"hostname could not be found"* | *"network connection was lost"* | "") sleep 20 ;;
+    *) break ;;
+  esac
+done
+echo "result: ${line:-no result line}"
+case "$line" in
+  *"remote=true"*) ;;
+  *) echo "error: the tab bar was not built from remote values" >&2; exit 1 ;;
+esac
+if [ -n "${CYL_EXPECT_SOURCE:-}" ]; then
+  case "$line" in *"source=$CYL_EXPECT_SOURCE"*) ;; *) echo "error: expected source $CYL_EXPECT_SOURCE" >&2; exit 1 ;; esac
+fi

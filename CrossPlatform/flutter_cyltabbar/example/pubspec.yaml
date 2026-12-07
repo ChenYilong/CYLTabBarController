@@ -61,6 +61,7 @@ flutter:
     - assets/theme/
     - assets/demo/
     - assets/demo/icons/
+    - assets/remote_config_demo/
 
   # To add assets to your application, add an assets section, like this:
   # assets:

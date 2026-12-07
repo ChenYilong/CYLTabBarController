@@ -10,6 +10,7 @@
     "pages/badge-tags/index",
     "pages/inset/index",
     "pages/glass/index",
+    "pages/remote-config/index",
     "pages/demo/index",
     "pages/post/index",
     "pages/pushed/index",

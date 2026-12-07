@@ -1,0 +1,123 @@
+# Handover (week 1 of December 2026): verify the Remote Config demos on iOS, HarmonyOS, the mini program, React Native and Flutter
+
+<!-- bound-classes: none -->
+
+Written 2026-12-07 (Windows session, non-iOS platforms). English only, on purpose.
+Folder name rule: year + month + week of month, week = ceil(day / 7). 7 December 2026 is week 1, so `20261207`.
+
+- Branch: https://github.com/ChenYilong/CYLTabBarController/tree/feat/firebase-remote-config (PR #813)
+- Background and the secrets: [Remote-Config-Example.md](../../Remote-Config-Example.md)
+- Android is the verified twin: `Example-Android/example-remoteconfig`, workflow run 47758639010 got `source=FirebaseRest remote=true` on an emulator.
+- **Everything below was written statically and never built or run on its platform.** Every new file says so in its header. The only things run on Windows are listed in section 6.
+
+## 1. The contract every demo follows
+
+| Item | Rule |
+|:---|:---|
+| Sources | Template in the app (`BundledTemplate`), https template (`TemplateUrl`), Firebase REST (`FirebaseRest`; iOS and Android only). |
+| Template | One source of truth: `Example-Android/example-remoteconfig/src/main/assets/RemoteConfigDemo/template.json`. Run `scripts/check-remote-config-template.sh` after editing any copy. |
+| Defaults | Three tabs `home`, `message`, `me` with titles `Local Home`, `Local Message`, `Local Me`. A good run turns them into `Remote Home`, `Remote Message`, `Remote Me`. |
+| Result line | `source=<name> remote=<true or false> error=<message or null>`, in the platform's log; the mini program, React Native and Flutter also show it on screen. |
+| Acceptance | `remote=true`. Where Firebase REST applies (iOS): `source=FirebaseRest`. |
+| Secrets | Never in a file. iOS reads them from the process environment. |
+
+## 2. Owner preconditions (not waited on)
+
+| Item | What to check |
+|:---|:---|
+| Template published | Already true (run 47758639010 published it). Check the Remote Config page of project `chenyilong1010` if in doubt. |
+| iOS app of `CYL_FIREBASE_APP_ID_IOS` | Its bundle ID must be `WeMadeCode.CYLTabBarController-Swift` (the bundle ID of `Example-Swift`), or pass the real one as `CYL_FIREBASE_BUNDLE_ID`. A mismatch gives HTTP 403 or 400 from Firebase REST. |
+| API key restrictions | [Remote-Config-Example.md](../../Remote-Config-Example.md) suggests limiting the API key to the Android package. A key limited to Android only answers HTTP 403 to the iOS request: add the iOS bundle ID to the key's allowed iOS apps, or test iOS with `CYL_REMOTE_CONFIG_TEMPLATE_URL` first. |
+| Network | GitHub raw (`raw.githubusercontent.com`) must be reachable for the https template rows. |
+
+## 3. Per platform: build, launch, expected line
+
+### iOS (`Example-Swift`, files in `Example-Shared/RemoteConfigDemo/`)
+
+| Step | Command or fact |
+|:---|:---|
+| Build | `xcodebuild build -project Example-Swift/CYLTabBarController-Swift.xcodeproj -scheme CYLTabBarController-Swift -destination 'platform=iOS Simulator,name=iPhone 16' -derivedDataPath build/remote-config-ios CODE_SIGNING_ALLOWED=NO` |
+| Launch, bundled template | `SIMCTL_CHILD_CYL_REMOTE_CONFIG_DEMO=1 xcrun simctl launch --console-pty booted WeMadeCode.CYLTabBarController-Swift` |
+| Launch, Firebase REST | Add `SIMCTL_CHILD_CYL_FIREBASE_PROJECT_ID=chenyilong1010 SIMCTL_CHILD_CYL_FIREBASE_API_KEY=… SIMCTL_CHILD_CYL_FIREBASE_APP_ID_IOS=…` (and `SIMCTL_CHILD_CYL_FIREBASE_BUNDLE_ID=…` if needed). |
+| Launch, https template | Add `SIMCTL_CHILD_CYL_REMOTE_CONFIG_TEMPLATE_URL=https://raw.githubusercontent.com/ChenYilong/CYLTabBarController/feat/firebase-remote-config/Example-Android/example-remoteconfig/src/main/assets/RemoteConfigDemo/template.json` |
+| One command | `scripts/remote-config-example-check-ios.sh` does build, install, launch and the check, with the same variables (without the prefix). |
+| Expected | `CYLRemoteConfigDemo: source=BundledTemplate remote=true error=null` (and `source=FirebaseRest` / `TemplateUrl` for the others); the tab titles read `Remote …`. |
+
+**Top risk: the project file was edited by hand on Windows.** `Example-Swift/CYLTabBarController-Swift.xcodeproj/project.pbxproj` got three file references (ids `C1A5CE0E2E00000000FC01…03` with suffix `B1` / `B2`), added to the main group, the Sources phase (two Swift files) and the Resources phase (`template.json`). If Xcode reports a damaged project or a missing file, remove those twelve lines and add the three files from `Example-Shared/RemoteConfigDemo/` in Xcode instead; nothing else depends on the ids. The other risks, in order: Swift 6 concurrency warnings in the two Swift files, and the unverified REST call (below).
+
+| Unverified detail | Why it may differ |
+|:---|:---|
+| REST request for iOS | Sent with header `X-Ios-Bundle-Identifier`, body `packageName` = bundle ID, `appId` = the iOS app. The Android request was verified; the iOS one only mirrors it. |
+| `CYLTabBarController.configuration(withRemoteConfigValues:)` | Exists in the library (`CYLTabBarController+CYLConfiguration.swift`), has a unit test, but this demo is its first caller in an app. |
+| Defaults and pages | The demo registers its own three pages with `CYLTabBarPageRegistry.shared` before building. |
+
+### HarmonyOS (`CrossPlatform/harmonyos-cyltabbar`)
+
+| Step | Command or fact |
+|:---|:---|
+| Build and run | Open in DevEco Studio and run `entry` on a device or emulator (the project's usual way). |
+| Launch | In the demo list, scroll to the rows **Remote Config (template in the app)** and **Remote Config (https template)**. |
+| Where to read the line | hilog, tag `CYLRemoteConfigDemo` (for example `hdc hilog | grep CYLRemoteConfigDemo`); the same line is under the tab title. |
+| Expected | `source=BundledTemplate remote=true error=null`, or `source=TemplateUrl remote=true error=null`. |
+| Likely trouble | ArkTS strictness in `pages/RemoteConfigDemo.ets` (typed object literals, `JSON.parse` casts); the `$r('app.media…')` image names copied from `ConfigurationDemo.ets`. |
+
+### WeChat mini program (`CrossPlatform/wechat-miniprogram-cyltabbar/example`)
+
+| Step | Command or fact |
+|:---|:---|
+| Build | `npm install` and "Tools > Build npm" in DevTools, as for the other examples. |
+| Launch | Compile mode, page `pages/remote-config/index`. For the https template add the query `templateUrl=https%3A%2F%2Fraw.githubusercontent.com%2F…%2Ftemplate.json`, and tick "do not verify legal domains" in DevTools. |
+| Expected | Console `CYLRemoteConfigDemo: source=BundledTemplate remote=true error=null`; the page shows the same line and the title `Remote Home`. |
+| Already run | The page logic under node with stubs (`remote=true`, and `cylReadConfiguration` reads three `Remote …` tabs). Not run: the page itself in DevTools. |
+
+### React Native (`CrossPlatform/react-native-cyltabbar/example`)
+
+| Step | Command or fact |
+|:---|:---|
+| Android | `npx react-native run-android --main-component CYLRemoteConfigDemo` |
+| iOS | The iOS app delegate has a fixed module name; temporarily register `CYLRemoteConfigDemo` as the main component or change the module name to `CYLRemoteConfigDemo`. |
+| Expected | The screen shows `source=BundledTemplate remote=true error=null` and the tab titles become `Remote …`. The buttons repeat it for the https template. |
+| Not run | Metro, `tsc`, a device. `require('./RemoteConfigDemo/template.json')` needs JSON support in Metro (default on). |
+
+### Flutter (`CrossPlatform/flutter_cyltabbar/example`)
+
+| Step | Command or fact |
+|:---|:---|
+| Run | `flutter run -t lib/remote_config_demo.dart` |
+| Expected | The screen shows `source=BundledTemplate remote=true error=null`; the two buttons repeat it for the https template. |
+| Already run | `flutter analyze lib/remote_config_demo.dart`: one info (deprecated `material.dart` import, as in the other example files). Not run on a device. |
+
+## 4. Not done, and why
+
+| Item | Reason |
+|:---|:---|
+| Firebase REST on HarmonyOS, the mini program, React Native, Flutter | HarmonyOS has no Firebase app type; googleapis.com is not reachable from mainland China and would have to be a legal request domain; in React Native and Flutter the secrets would be in the app. Each row of the doc says so. |
+| iOS job in `remote-config-example.yml` | Nothing was built, so an automatic job would turn every push red. Add it as `workflow_dispatch` only after the first manual run works. |
+| Library APIs (`Source` / `Mapper` / `Loader`) on iOS, HarmonyOS, the mini program | Android has `CYLRemoteConfigSource`, `CYLRemoteConfigMapper` and `CYLRemoteConfigLoader`; the other platforms only have the dictionary entry points. The demos hold the fetch and merge logic themselves. Porting the three types means API maps, parity scores and library tests; a parity row is still to be written. |
+| API map and parity documents | No library comment or API changed, so the generators were not run. |
+
+## 5. Where things are
+
+| What | Path |
+|:---|:---|
+| iOS demo | `Example-Shared/RemoteConfigDemo/` (`CYLRemoteConfigDemo.swift`, `CYLRemoteConfigDemoSources.swift`, `template.json`), hook in `Example-Swift/SceneDelegate.swift`, project file `Example-Swift/CYLTabBarController-Swift.xcodeproj/project.pbxproj` |
+| iOS script | `scripts/remote-config-example-check-ios.sh` |
+| HarmonyOS | `CrossPlatform/harmonyos-cyltabbar/entry/src/main/ets/pages/RemoteConfigDemo.ets`, rows in `pages/Index.ets`, page in `resources/base/profile/main_pages.json`, template in `resources/rawfile/RemoteConfigDemo/` |
+| Mini program | `CrossPlatform/wechat-miniprogram-cyltabbar/example/miniprogram/pages/remote-config/`, page in `app.json` |
+| React Native | `CrossPlatform/react-native-cyltabbar/example/src/demo/RemoteConfigDemo.tsx`, template next to it, registration in `example/index.js` |
+| Flutter | `CrossPlatform/flutter_cyltabbar/example/lib/remote_config_demo.dart`, asset in `example/assets/remote_config_demo/`, `pubspec.yaml` |
+| Template check | `scripts/check-remote-config-template.sh` |
+
+## 6. What was run on Windows (2026-12-07)
+
+| Check | Result |
+|:---|:---|
+| Order of writing | Android first (already verified in CI), then iOS, then HarmonyOS, the mini program, React Native and Flutter. |
+| `scripts/check-remote-config-template.sh` | All five copies identical to the Android template, valid JSON. |
+| `shellcheck scripts/*.sh` | Pass (includes both new scripts). |
+| `update-docs-navigation.py --check`, `sync-example-shared.py --check`, `android-api-map.py --check`, `harmonyos-api-map.py --check`, strings checks, `git diff --check` | Pass. |
+| `sync-agent-skills.py --check` | Fails on this Windows machine only (symlink and line endings of `.claude/skills`); it passes on GitHub. Not related to this change. |
+| `flutter analyze lib/remote_config_demo.dart` | One info (deprecated `material.dart`, as in the other example files). |
+| Mini program page logic under node with stubs | `source=BundledTemplate remote=true`, three `Remote …` tabs read by `cylReadConfiguration`. |
+| Android example module | Not touched by this batch, so not re-run (last green: run 47758639010). |
+| Swift, ArkTS, TypeScript | No compiler here (`swiftc`, `hvigor`, `tsc` are not installed); nothing was compiled. |

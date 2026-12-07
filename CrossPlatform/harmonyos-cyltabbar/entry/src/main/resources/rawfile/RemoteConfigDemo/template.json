@@ -1,0 +1,15 @@
+{
+  "parameters": {
+    "CYLTabBarControllerThemeIdentifier": {
+      "defaultValue": { "value": "dark" },
+      "valueType": "STRING"
+    },
+    "CYLTabBarControllerTabBarItemsAttributes": {
+      "defaultValue": {
+        "value": "[{\"CYLTabBarItemTitle\": \"Remote Home\", \"CYLTabBarItemImage\": \"system:house\", \"CYLTabBarItemSelectedImage\": \"system:house.fill\", \"CYLTabBarItemIdentifier\": \"home\"}, {\"CYLTabBarItemTitle\": \"Remote Message\", \"CYLTabBarItemImage\": \"system:message\", \"CYLTabBarItemSelectedImage\": \"system:message.fill\", \"CYLTabBarItemIdentifier\": \"message\"}, {\"CYLTabBarItemTitle\": \"Remote Me\", \"CYLTabBarItemImage\": \"system:person\", \"CYLTabBarItemSelectedImage\": \"system:person.fill\", \"CYLTabBarItemIdentifier\": \"me\"}]"
+      },
+      "valueType": "JSON"
+    }
+  },
+  "version": { "versionNumber": "1000" }
+}

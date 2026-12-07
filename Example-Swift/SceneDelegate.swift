@@ -14,8 +14,13 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         guard let windowScene = scene as? UIWindowScene else { return }
 
         let window = UIWindow(windowScene: windowScene)
-        // Rebuilt after a language change, so every text shows in the new language.
-        window.cylSetRootViewControllerProvider { MainRootNavigationViewController() }
+        if CYLRemoteConfigDemo.isRequested {
+            // UNVERIFIED (written 2026-12-07, never built): the standalone Remote Config demo, docs/Remote-Config-Example.md.
+            CYLRemoteConfigDemo.start(in: window)
+        } else {
+            // Rebuilt after a language change, so every text shows in the new language.
+            window.cylSetRootViewControllerProvider { MainRootNavigationViewController() }
+        }
         window.makeKeyAndVisible()
         self.window = window
         // Keep AppDelegate.window in sync for code that still reads it.

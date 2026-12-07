@@ -2,6 +2,7 @@
   "src": [
     "pages/Index",
     "pages/ConfigurationDemo",
+    "pages/RemoteConfigDemo",
     "pages/TextPage",
     "pages/SystemTabs",
     "pages/AnotherTabBar",

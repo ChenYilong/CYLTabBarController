@@ -29,6 +29,9 @@
 		9AF5961621C8E7B100C6AF2B /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 9AF5960B21C8E7B100C6AF2B /* LaunchScreen.storyboard */; };
 		BB208C52C920405FAAD3EA6A /* CYLPlusButtonBadgeDemo.swift in Sources */ = {isa = PBXBuildFile; fileRef = DDCED1DA23994595818FD2A6 /* CYLPlusButtonBadgeDemo.swift */; };
 		C1A5CE0E2E000000000000B1 /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1A5CE0E2E000000000000B2 /* SceneDelegate.swift */; };
+		C1A5CE0E2E00000000FC01B1 /* CYLRemoteConfigDemo.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1A5CE0E2E00000000FC01B2 /* CYLRemoteConfigDemo.swift */; };
+		C1A5CE0E2E00000000FC02B1 /* CYLRemoteConfigDemoSources.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1A5CE0E2E00000000FC02B2 /* CYLRemoteConfigDemoSources.swift */; };
+		C1A5CE0E2E00000000FC03B1 /* template.json in Resources */ = {isa = PBXBuildFile; fileRef = C1A5CE0E2E00000000FC03B2 /* template.json */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -54,6 +57,9 @@
 		C1A5CE0E2E000000000000B2 /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
 		DDCED1DA23994595818FD2A6 /* CYLPlusButtonBadgeDemo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = CYLPlusButtonBadgeDemo.swift; path = "../Example-Shared/CYLPlusButtonBadgeDemo.swift"; sourceTree = SOURCE_ROOT; };
 		EB35D245850242059F64FAE8 /* CYLPlusButtonSubclass+Layout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "CYLPlusButtonSubclass+Layout.swift"; path = "../Example-Shared/CYLPlusButtonSubclass+Layout.swift"; sourceTree = SOURCE_ROOT; };
+		C1A5CE0E2E00000000FC01B2 /* CYLRemoteConfigDemo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = CYLRemoteConfigDemo.swift; path = "../Example-Shared/RemoteConfigDemo/CYLRemoteConfigDemo.swift"; sourceTree = "<group>"; };
+		C1A5CE0E2E00000000FC02B2 /* CYLRemoteConfigDemoSources.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = CYLRemoteConfigDemoSources.swift; path = "../Example-Shared/RemoteConfigDemo/CYLRemoteConfigDemoSources.swift"; sourceTree = "<group>"; };
+		C1A5CE0E2E00000000FC03B2 /* template.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; name = template.json; path = "../Example-Shared/RemoteConfigDemo/template.json"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -96,6 +102,9 @@
 				922DCEDE1FF63399005C89BE /* Products */,
 				A9207852E4E7FDD58605D193 /* CYLDemoLocalization.swift */,
 				2AC7E8649A3F2FF6109E47BF /* CYLDemo.bundle */,
+				C1A5CE0E2E00000000FC01B2 /* CYLRemoteConfigDemo.swift */,
+				C1A5CE0E2E00000000FC02B2 /* CYLRemoteConfigDemoSources.swift */,
+				C1A5CE0E2E00000000FC03B2 /* template.json */,
 			);
 			sourceTree = "<group>";
 		};
@@ -292,6 +301,7 @@
 				89052FD74C2869B9C0551B5F /* green_lottie_tab_mine.json in Resources */,
 				9AF5961421C8E7B100C6AF2B /* Assets.xcassets in Resources */,
 				9AF5961621C8E7B100C6AF2B /* LaunchScreen.storyboard in Resources */,
+				C1A5CE0E2E00000000FC03B1 /* template.json in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -308,6 +318,8 @@
 				9AF5961021C8E7B100C6AF2B /* HomeViewController.swift in Sources */,
 				9AF595E221C8E63C00C6AF2B /* AppDelegate.swift in Sources */,
 				C1A5CE0E2E000000000000B1 /* SceneDelegate.swift in Sources */,
+				C1A5CE0E2E00000000FC01B1 /* CYLRemoteConfigDemo.swift in Sources */,
+				C1A5CE0E2E00000000FC02B1 /* CYLRemoteConfigDemoSources.swift in Sources */,
 				9AF5961121C8E7B100C6AF2B /* ConnectionViewController.swift in Sources */,
 				9AE51DD72F8BC10100BB0831 /* MainRootNavigationViewController.swift in Sources */,
 				9AF5960E21C8E7B100C6AF2B /* CYLPlusButtonSubclass.swift in Sources */,
