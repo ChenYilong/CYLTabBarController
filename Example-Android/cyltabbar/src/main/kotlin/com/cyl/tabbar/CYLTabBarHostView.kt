@@ -468,6 +468,7 @@ open class CYLTabBarHostView @JvmOverloads constructor(context: Context, attrs: 
      */
     private var manifestConfiguration: Map<String, Any?>? = null
     private val mainHandler = Handler(Looper.getMainLooper())
+    private var requestedSkin: String? = null
 
     init {
         // [EN] The plus button and the badges rise above the bar. [CN] PlusButton 与角标会高出 TabBar。
@@ -615,6 +616,14 @@ open class CYLTabBarHostView @JvmOverloads constructor(context: Context, attrs: 
         }
         val controller = CYLTabBarController.tabBarControllerWithConfiguration(activity, configuration)
         if (controller.viewControllers.isEmpty()) return
+        // [EN] The shared theme manager keeps the skin chosen before, so a configuration that now names ANOTHER skin (Remote Config
+        //      changed it) is applied here; the same skin as last time leaves the app's own choice alone.
+        // [CN] 共享的主题管理器会保留之前选择的皮肤，因此配置中指定了「另一个」皮肤时（Remote Config 改了它）在此应用；与上次相同则不改动 App 自己的选择。
+        (configuration[CYLConstants.CYLTabBarControllerThemeIdentifier] as? String)?.let { requested ->
+            val manager = controller.cyl_themeManager
+            if (requested != requestedSkin && requested in manager.themeIdentifiers) manager.currentThemeIdentifier = requested
+            requestedSkin = requested
+        }
         controller.delegate = object : CYLTabBarControllerDelegate {
             override fun tabBarController_didSelectViewController(tabBarController: CYLTabBarController, viewController: CYLViewController) {
                 val index = tabBarController.viewControllers.indexOf(viewController)

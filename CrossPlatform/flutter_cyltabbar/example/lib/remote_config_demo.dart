@@ -1,5 +1,4 @@
-// Verified on 2026-12-07 on the Android x86_64 emulator (both buttons: remote=true, tabs "Remote ..."); not run on iOS. The Android twin is
-// Example-Android/example-remoteconfig (verified in CI run 47758639010).
+// Verified on 2026-12-07 on the Android x86_64 emulator: skin classic -> campaign (page, bar colors, titles) after "Apply bundled template"; not run on iOS. The skin scenario is the one of Example-Android/example-remoteconfig (docs/Remote-Config-Example.md). The page starts on the bundled skin "classic"; the buttons ask a source and the bar follows ThemeIdentifier.
 //
 // The standalone Remote Config demo for Flutter (docs/Remote-Config-Example.md). Run it with
 // `flutter run -t lib/remote_config_demo.dart`. The tab bar first comes from the defaults in this file (titles "Local ..."); the two
@@ -29,6 +28,24 @@ enum RemoteConfigSource { bundledTemplate, templateUrl }
 String _sourceName(RemoteConfigSource source) =>
     source == RemoteConfigSource.bundledTemplate ? 'BundledTemplate' : 'TemplateUrl';
 
+/// The skins shipped in the app (same values as the Android demo's default_configuration.json). 随 App 发布的皮肤（与 Android 演示相同）。
+const String _bundledSkins = '''
+{"classic":{"CYLTabBarBackgroundColor":"#F9F9F9","CYLTabBarItemTitleColor":"#8E8E93","CYLTabBarItemSelectedTitleColor":"#007AFF","CYLTabBarItemIconColor":"#8E8E93","CYLTabBarItemSelectedIconColor":"#007AFF","CYLTabBarUserInterfaceStyle":"light","accent":"#007AFF","pageBackground":"#FFFFFF","pageText":"#1C1C1E"},
+"festival":{"CYLTabBarBackgroundColor":"#B71C1C","CYLTabBarItemTitleColor":"#FFCDD2","CYLTabBarItemSelectedTitleColor":"#FFD54F","CYLTabBarItemIconColor":"#FFCDD2","CYLTabBarItemSelectedIconColor":"#FFD54F","CYLTabBarUserInterfaceStyle":"dark","accent":"#C62828","pageBackground":"#FFEBEE","pageText":"#7F0000"},
+"night":{"CYLTabBarBackgroundColor":"#1C1C1E","CYLTabBarItemTitleColor":"#8E8E93","CYLTabBarItemSelectedTitleColor":"#0A84FF","CYLTabBarItemIconColor":"#8E8E93","CYLTabBarItemSelectedIconColor":"#0A84FF","CYLTabBarUserInterfaceStyle":"dark","accent":"#0A84FF","pageBackground":"#000000","pageText":"#F2F2F7"}}
+''';
+
+/// The chosen skin's id and one of its named values. 所选皮肤的 id 及其命名值。
+String skinOf(Map<String, Object?> configuration) => '${configuration['CYLTabBarControllerThemeIdentifier'] ?? 'none'}';
+
+Color skinColor(Map<String, Object?> configuration, String name, Color fallback) {
+  final themes = configuration['CYLTabBarControllerThemes'];
+  final skin = themes is Map ? themes[skinOf(configuration)] : null;
+  final text = skin is Map ? skin[name] : null;
+  if (text is! String || !RegExp(r'^#[0-9A-Fa-f]{6}$').hasMatch(text)) return fallback;
+  return Color(0xFF000000 | int.parse(text.substring(1), radix: 16));
+}
+
 Map<String, Object?> _tab(String title, String image, String identifier) => {
       'CYLTabBarItemTitle': title,
       'CYLTabBarItemImage': 'system:$image',
@@ -38,6 +55,8 @@ Map<String, Object?> _tab(String title, String image, String identifier) => {
 
 /// The defaults: the same three tabs as the template, with local titles. 默认值：与模板相同的三个 Tab，标题为本地标题。
 Map<String, Object?> remoteConfigDefaults() => {
+      'CYLTabBarControllerThemeIdentifier': 'classic',
+      'CYLTabBarControllerThemes': jsonDecode(_bundledSkins),
       'CYLTabBarControllerTabBarItemsAttributes': [
         _tab('Local Home', 'house', 'home'),
         _tab('Local Message', 'message', 'message'),
@@ -113,23 +132,17 @@ class RemoteConfigDemoPage extends StatefulWidget {
 class _RemoteConfigDemoPageState extends State<RemoteConfigDemoPage> {
   Map<String, Object?> _configuration = remoteConfigDefaults();
   int _selected = 0;
-  String _status = '';
-
-  @override
-  void initState() {
-    super.initState();
-    _load(RemoteConfigSource.bundledTemplate);
-  }
+  String _status = 'source=Defaults remote=false skin=classic error=null';
 
   Future<void> _load(RemoteConfigSource source) async {
     String line;
     Map<String, Object?> configuration;
     try {
       configuration = remoteConfigMerge(remoteConfigDefaults(), remoteConfigValuesFromTemplate(await _readTemplate(source)));
-      line = 'source=${_sourceName(source)} remote=true error=null';
+      line = 'source=${_sourceName(source)} remote=true skin=${skinOf(configuration)} error=null';
     } catch (error) {
       configuration = remoteConfigDefaults();
-      line = 'source=${_sourceName(source)} remote=false error=$error';
+      line = 'source=${_sourceName(source)} remote=false skin=${skinOf(configuration)} error=$error';
     }
     debugPrint('CYLRemoteConfigDemo: $line');
     if (!mounted) return;
@@ -143,7 +156,9 @@ class _RemoteConfigDemoPageState extends State<RemoteConfigDemoPage> {
   Widget build(BuildContext context) {
     final items = _configuration['CYLTabBarControllerTabBarItemsAttributes'] as List<Object?>? ?? const [];
     final tab = _selected < items.length ? items[_selected] as Map<String, Object?> : const <String, Object?>{};
+    final pageText = skinColor(_configuration, 'pageText', Colors.black);
     return Scaffold(
+      backgroundColor: skinColor(_configuration, 'pageBackground', Colors.white),
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(24),
@@ -151,13 +166,16 @@ class _RemoteConfigDemoPageState extends State<RemoteConfigDemoPage> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const SizedBox(height: 48),
-              Text('${tab['CYLTabBarItemTitle'] ?? ''}', style: Theme.of(context).textTheme.headlineSmall),
+              Text('${tab['CYLTabBarItemTitle'] ?? ''} · skin ${skinOf(_configuration)}',
+                  style: Theme.of(context).textTheme.headlineSmall?.copyWith(color: pageText)),
               const SizedBox(height: 16),
-              Text(_status, key: const Key('cyl-remote-config-status'), style: Theme.of(context).textTheme.bodySmall),
+              Container(height: 48, width: 160, color: skinColor(_configuration, 'accent', Colors.blue)),
+              const SizedBox(height: 16),
+              Text(_status, key: const Key('cyl-remote-config-status'), style: Theme.of(context).textTheme.bodySmall?.copyWith(color: pageText)),
               const SizedBox(height: 24),
               Wrap(spacing: 12, children: [
-                OutlinedButton(onPressed: () => _load(RemoteConfigSource.bundledTemplate), child: const Text('Bundled template')),
-                OutlinedButton(onPressed: () => _load(RemoteConfigSource.templateUrl), child: const Text('https template')),
+                OutlinedButton(onPressed: () => _load(RemoteConfigSource.bundledTemplate), child: const Text('Apply bundled template')),
+                OutlinedButton(onPressed: () => _load(RemoteConfigSource.templateUrl), child: const Text('Apply https template')),
               ]),
             ],
           ),
