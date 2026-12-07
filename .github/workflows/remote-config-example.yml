@@ -51,7 +51,7 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4
 
       - name: Enable KVM 启用 KVM
         run: |
@@ -66,7 +66,7 @@ jobs:
         run: gradle -p Example-Android --console=plain :example-remoteconfig:testDebugUnitTest :example-remoteconfig:assembleDebug
 
       - name: Run it on an emulator 在模拟器上运行
-        uses: reactivecircus/android-emulator-runner@v2
+        uses: reactivecircus/android-emulator-runner@62dbb605bba737720e10b196cb4220d374026a6d # v2.33.0
         with:
           api-level: 34
           arch: x86_64
