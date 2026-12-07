@@ -26,6 +26,7 @@
 | 中文 | English |
 |:---|:---|
 | [GitHub secrets（仓库 Settings → Secrets and variables → Actions → New repository secret）](#cngithub-secrets仓库-settings--secrets-and-variables--actions--new-repository-secret) | [GitHub secrets (repository Settings → Secrets and variables → Actions → New repository secret)](#engithub-secrets-repository-settings--secrets-and-variables--actions--new-repository-secret) |
+| [本项目的值（取自 `google-services.json`，项目 `chenyilong1010`）](#cn本项目的值取自-google-servicesjson项目-chenyilong1010) | [This project's values (from `google-services.json`, the project `chenyilong1010`)](#enthis-projects-values-from-google-servicesjson-the-project-chenyilong1010) |
 | [工作流与检查脚本](#cn工作流与检查脚本) | [The workflow and the check script](#enthe-workflow-and-the-check-script) |
 
 <!-- navigation:end -->
@@ -45,6 +46,24 @@
 | `CYL_FIREBASE_SERVICE_ACCOUNT_JSON` | 仅发布模板 / Only to publish | 服务账号密钥 JSON 的完整内容；角色只给 “Firebase Remote Config Admin” / The whole service account key JSON; give it only the role "Firebase Remote Config Admin" | Google Cloud 控制台 → IAM 与管理 → 服务账号 → 新建 → 密钥 → JSON；这是真正的机密，不能写进 App 或代码 / Google Cloud console → IAM & Admin → Service accounts → Create → Keys → JSON; this is a real secret and never goes into an app or the code | 工作流的 `publish` 步骤 / the workflow's `publish` step |
 | `CYL_FIREBASE_APP_ID_IOS` | 以后（iOS） / Later (iOS) | 形如 `1:数字:ios:十六进制` 的应用 ID / An app ID like `1:<digits>:ios:<hex>` | `GoogleService-Info.plist` 的 `GOOGLE_APP_ID`；iOS 演示要在 Mac 上写 / `GOOGLE_APP_ID` in `GoogleService-Info.plist`; the iOS demo is for the Mac to write | iOS 演示（尚无） / the iOS demo (none yet) |
 | `CYL_GOOGLE_SERVICES_JSON_BASE64` | 仅当 REST 被拒 / Only if REST is refused | `google-services.json` 的 base64（`base64 -w0 google-services.json`） / `google-services.json` as base64 | 同上，用于改用 Firebase SDK 的方案 / as above, for the Firebase SDK route | SDK 方案（尚无） / the SDK route (none yet) |
+
+## [CN]本项目的值（取自 `google-services.json`，项目 `chenyilong1010`）
+## [EN]This project's values (from `google-services.json`, the project `chenyilong1010`)
+
+| 中文 | English |
+|:---|:---|
+| 下面三个值来自所有者提供的 `google-services.json`（2026-12-07，包名 `com.cyl.tabbar.example.remoteconfig`，与演示一致）。项目 ID 与应用 ID 是客户端标识，任何 Firebase App 都会带上，因此写在这里；API key 只写出开头与结尾，完整值请从 `google-services.json` 的 `current_key` 复制到 GitHub secret，不要提交到仓库：公开仓库里的完整 key 会被 GitHub 的密钥扫描与 SonarCloud 当作泄露。 | The three values below come from the `google-services.json` the owner provided (2026-12-07, package `com.cyl.tabbar.example.remoteconfig`, which matches the demo). The project ID and the app ID are client identifiers that every Firebase app ships, so they are written here; the API key is shown only by its beginning and end: copy the full value from `current_key` in `google-services.json` into the GitHub secret and do not commit it, because a full key in a public repository is treated as a leak by GitHub's secret scanning and by SonarCloud. |
+
+| Secret 名称 / Name | 值 / Value | 来源字段 / Source field |
+|:---|:---|:---|
+| `CYL_FIREBASE_PROJECT_ID` | `chenyilong1010` | `project_info.project_id` |
+| `CYL_FIREBASE_API_KEY` | `AIzaSyAw…UZszJo`（完整值见 `current_key` / full value in `current_key`） | `client[0].api_key[0].current_key` |
+| `CYL_FIREBASE_APP_ID_ANDROID` | `1:175116367668:android:fc119109d931ecf28e9761` | `client[0].client_info.mobilesdk_app_id` |
+
+| 中文 | English |
+|:---|:---|
+| 其他信息：项目编号 `175116367668`（演示不需要）；Realtime Database 地址 `chenyilong1010.firebaseio.com`、存储桶 `chenyilong1010.firebasestorage.app`（演示不使用）。文件里 `oauth_client` 为空，不影响 Remote Config。 | Other fields: project number `175116367668` (the demo does not need it); Realtime Database URL `chenyilong1010.firebaseio.com` and storage bucket `chenyilong1010.firebasestorage.app` (the demo does not use them). `oauth_client` is empty in the file, which does not affect Remote Config. |
+| 仍需所有者在 Google Cloud 控制台确认：该 API key 已限制为包名 `com.cyl.tabbar.example.remoteconfig`（还需要 App 签名证书 SHA-1 才能让 Android 限制生效，演示的 REST 请求只发送包名），并且 “Firebase Remote Config API” 已启用；此外控制台里要有已发布的 Remote Config 模板，否则服务器返回 `NO_TEMPLATE`，演示保留默认值。 | Still for the owner to confirm in the Google Cloud console: the API key is restricted to the package `com.cyl.tabbar.example.remoteconfig` (an Android restriction also needs the app's signing certificate SHA-1, and the demo's REST request sends only the package name), the "Firebase Remote Config API" is enabled, and a Remote Config template is published, otherwise the server answers `NO_TEMPLATE` and the demo keeps its defaults. |
 
 ## [CN]工作流与检查脚本
 ## [EN]The workflow and the check script
