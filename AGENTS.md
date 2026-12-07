@@ -136,11 +136,11 @@ Every rule has a tag. Each tag has a visible heading with its summary; the full 
 
 ## CI/CD waiting and local verification (tag: `ci-cd`)
 
-- Every time a task must wait for a CI result, do not idle: run the local equivalent of the CI jobs on the same commit (same command or script), and debug and fix CI failures locally first. **Watch the CI run for up to 1 hour and keep fixing CI errors as they appear** (added 2026-12-02, owner).
+- **Before any CI/CD operation (push to watch, merge after CI, tag, release, publish, environment, secret or workflow change), read the `ci-cd` reference doc in full, then operate (owner, 2026-12-07).** Set up the `release` environment and the publish workflow on master yourself with `gh` (workflow scope); publish a new pub.dev package's first version by hand on this machine (`dart pub publish`), then give the owner the automated-publishing values. Every time a task must wait for a CI result, do not idle: run the local equivalent of the CI jobs on the same commit (same command or script), and debug and fix CI failures locally first. **Watch the CI run for up to 1 hour and keep fixing CI errors as they appear** (added 2026-12-02, owner).
 - Push once after the fixes (batch them; a push no longer cancels the previous head's run); no skip markers; read results by the full head SHA; do not poll in short loops.
 - Documents-only pushes skip the CI jobs (job `changes`, `scripts/ci-changes.sh`; documents = `*.md`, `docs/`, `LICENSE`; reference = nearest commit with a green run of that workflow; only documents since it: skipped; per-job concurrency, no workflow-level group, never cancel); no skip markers; after such a push there is nothing to watch: the checks show `skipped`.
 - Query CI through the GitHub MCP first (`actions_list`, `get_job_logs`, ...), never an unauthenticated curl; an error or empty answer is UNKNOWN, never finished or green.
-- Say where each check ran: GitHub CI (which runner) or locally (macOS and Xcode version). **At every commit** check the running CI of every open PR (this PR first) and cancel the runs the commit makes useless, or give the owner the `! gh run cancel <id>` command (owner, 2026-12-04; rule 14).
+- Say where each check ran: GitHub CI (which runner) or locally (macOS and Xcode version); report in an `Item | State` table, the `Local CI` row before the `GitHub CI on <sha>` row. **At every commit** check the running CI of every open PR (this PR first) and cancel the runs the commit makes useless, or give the owner the `! gh run cancel <id>` command (owner, 2026-12-04; rule 14).
 - Full rule: at reference of this tag (not required; do not read by default).
 
 ## Git, commits and pull requests (tag: `git`)

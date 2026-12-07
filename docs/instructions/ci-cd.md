@@ -58,3 +58,54 @@ tag; read this file whenever a task has to wait for a CI result. The commands pe
     cancelled and why. Check the run's repository, head and pull request before cancelling; never cancel a run that something still
     waits for (a release or tag, a required check on a head that stays). This narrows rules 4 and 10 ("no cancelling", "never cancel
     the head's run"): they no longer protect a run that is useless in the sense above. Re-run a run cancelled by mistake.
+15. **Read this file in full before any CI/CD operation (added 2026-12-07, owner).** A CI/CD operation is: pushing a head
+    whose CI you will wait for, watching, re-running or cancelling a run, merging a pull request after its CI, tagging a
+    release (`scripts/release.sh tag`), running or approving the Release or Publish platforms workflow, and creating or
+    changing an environment, a secret or a workflow file. Read every line of this file first, then run the operation. The
+    `ci-cd` headings of `AGENTS.md`, `instructions.md` and `docs/instructions.md` repeat this.
+16. **Release environment and publish workflow: do it on this machine (added 2026-12-07, owner).** The local `gh` login has
+    the `workflow` scope (check with `gh auth status`), so the agent sets these up itself instead of asking the owner to
+    click through `/settings/environments`:
+    - **Create the `release` environment** with the owner as required reviewer, limited to `master` and `x.y.z` tags:
+
+      ```sh
+      R=repos/ChenYilong/<repository>/environments/release
+      echo '{"reviewers":[{"type":"User","id":2911921}],"deployment_branch_policy":{"protected_branches":false,"custom_branch_policies":true}}' \
+        | gh api -X PUT "$R" --input -
+      gh api -X POST "$R/deployment-branch-policies" -f name=master -f type=branch
+      gh api -X POST "$R/deployment-branch-policies" -f name='[0-9]*.[0-9]*.[0-9]*' -f type=tag
+      ```
+
+    - **Add the workflow file on master**: `.github/workflows/publish-platforms.yml` (the file name is part of the npm trusted
+      publisher and pub.dev settings; keep it). Push it to `master` over SSH; the HTTPS token of an agent session without the
+      `workflow` scope is refused. The workflow runs `scripts/publish-platforms.sh` from the tag, so the script must be in the
+      tagged commit (in the release pull request), and its `check` job fails a tag without it.
+    - **Secrets** (repository secrets, the same names in every ChenYilong component): `MAVEN_CENTRAL_USERNAME`,
+      `MAVEN_CENTRAL_PASSWORD`, `SIGNING_KEY`, `SIGNING_PASSWORD`, `NPM_TOKEN`. The agent never reads, prints or sets their
+      values; it lists the missing ones (`gh api repos/ChenYilong/<repository>/actions/secrets`) and asks the owner to add them.
+    - **Maven Central namespace** `io.github.chenyilong` is already verified (artifacts exist on repo1.maven.org); nothing to do.
+    - Verify: `gh api repos/ChenYilong/<repository>/environments/release` shows `required_reviewers`, and
+      `gh api repos/ChenYilong/<repository>/actions/workflows` lists "Publish platforms" as `active`.
+17. **pub.dev: first version by hand, on this machine (added 2026-12-07, owner).** pub.dev accepts automated publishing (GitHub
+    OIDC) only for a package that already exists, so the first version is published by hand, as CYLTabBarController did with
+    `flutter_cyltabbar` 1.101.0. In another component, use its own Flutter package folder and name:
+    1. Check the package is not on pub.dev yet: `curl -s https://pub.dev/api/packages/<package>` answers `NoSuchKey`.
+    2. `CHANGELOG.md` of the package has an entry for the version (pub.dev warns without it), the pubspec version equals the
+       tag, and the git tree is clean (a modified tracked file is also a warning).
+    3. `cd CrossPlatform/<package> && flutter pub publish --dry-run` ends with `Package has 0 warnings.`
+    4. `cd CrossPlatform/<package> && dart pub publish` (for CYLTabBarController: `cd CrossPlatform/flutter_cyltabbar && dart pub publish`).
+       It uses the pub login of this Mac (`~/Library/Application Support/dart/pub-credentials.json`); without one it opens a
+       Google sign-in that only the owner can complete: give the owner the `! cd ... && dart pub publish` command.
+    5. Turn on automated publishing at `https://pub.dev/packages/<package>/admin`: Enable publishing from GitHub Actions,
+       repository `ChenYilong/<repository>`, tag pattern `{{version}}`, require the GitHub Actions environment `release`.
+       This page needs the owner's Google login in the browser; the agent never signs in for the owner, it gives these values.
+    6. Later versions are published by the `pub-dev` job of the Publish platforms workflow; it skips a version pub.dev already has.
+18. **Report local CI before GitHub CI (added 2026-12-07, owner).** Every CI status report starts with the local row, then the
+    GitHub CI row, in an `Item | State` table, for example:
+
+    | Item | State |
+    |:---|:---|
+    | Local CI | 16 passed, 1 failed on the network (Example-Rive), Example-PAG running, spm-products and android not started |
+    | GitHub CI on 3f6ae278d | Still running; it is the gate for the merge |
+
+    Name the cause of each local failure (code, network, local toolchain) and the head SHA of the GitHub CI row.
