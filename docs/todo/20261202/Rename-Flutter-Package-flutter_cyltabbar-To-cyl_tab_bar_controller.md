@@ -1,7 +1,7 @@
 # Task log: rename the Flutter package `flutter_cyltabbar` to `cyl_tab_bar_controller`
 
 Started 2026-12-08 (Windows session, non-iOS platforms; iOS builds and the simulator run go to the Mac session). English only, on purpose.
-Folder name rule: year + month + week of month; 8 December 2026 is week 2, but this log sits beside the other December handover as `20261208`.
+Folder name rule: year + month + week of month; 8 December 2026 is week 2, so `20261202`.
 
 ## Order (owner, 2026-12-08)
 
