@@ -99,7 +99,7 @@ scripts/publish-android.sh staging                          # Android library: M
 (cd Example-Android && LC_ALL=C.UTF-8 gradle testDebugUnitTest :tabpages:test lintDebug assembleRelease)   # Android, as .github/workflows/android.yml runs it
 # React Native component (CrossPlatform/react-native-cyltabbar): yarn; yarn tsc --noEmit; see docs/React-Native-Component.md for iOS,
 # then xcodebuild; in example/android: JAVA_HOME=<JDK 17> ./gradlew :app:assembleDebug
-# Flutter component (CrossPlatform/cyl_tab_bar_controller): flutter analyze; flutter test; in example: flutter build ios --simulator
+# Flutter component (CrossPlatform/flutter_cyltabbar): flutter analyze; flutter test; in example: flutter build ios --simulator
 #   (Swift Package Manager, the plugin depends on this repository's Package.swift) / flutter build apk (JDK 17)
 # Library: CYLTabBarHostViewTests (scripts/unit-tests.sh), CYLTabBarHostViewTest (Android, Robolectric)
 ```

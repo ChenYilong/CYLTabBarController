@@ -16,9 +16,9 @@ Naming rule for every ChenYilong Flutter package: package name = snake_case of t
 | CollectionViewClassifyMenu | `cyl_collection_view_classify_menu` |
 | CYLDeallocBlockExecutor | `cyl_dealloc_block_executor` (unchanged) |
 
-## Scope correction (owner, later on 2026-12-08)
+## Final scope (owner, 2026-12-08, the second and binding order)
 
-"Naming uniformity, this time only the package name, no code change." So the folder, the pubspec name, `lib/cyl_tab_bar_controller.dart`, the Dart imports, the iOS SwiftPM folder and package (the Flutter tool looks for `ios/<package>/Package.swift`), the example package names, the HarmonyOS package, docs, scripts and CI paths carry the new name; the Android package, namespace, plugin classes, channel and view type names, example application ids and bundle ids keep their old values (`com.cyl.tabbar.flutter_cyltabbar`, `FlutterCyltabbarPlugin`, `flutter_cyltabbar/CYLTabBar`).
+Change only the places where a string IS the package name; no code change. Changed: `pubspec.yaml` `name:`; Dart `package:flutter_cyltabbar/` imports (lib, test, example) and asset lookups (none exist); the iOS SwiftPM folder `ios/cyl_tab_bar_controller/` with its `Package.swift` package, library product `cyl-tab-bar-controller`, target and `Sources/cyl_tab_bar_controller/` (Flutter's `GeneratedPluginRegistrant.m` does `@import <package name>;`); the examples' dependency key and Gradle project name `:cyl_tab_bar_controller`; publish script and license check names, README, docs, CHANGELOG migration note. NOT changed: Kotlin package and folders, Gradle namespace, plugin classes, `package:` / `pluginClass:` in the pubspec, channel and view type strings, Dart file names (users import `package:cyl_tab_bar_controller/flutter_cyltabbar.dart`), the repository folder `CrossPlatform/flutter_cyltabbar`, example app ids, the HarmonyOS package `flutter_cyltabbar_ohos` (only its dependency on this package is renamed). The plugin has no podspec (SwiftPM only), so there is no podspec to rename.
 
 ## Plan and checks
 

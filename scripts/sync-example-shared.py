@@ -22,7 +22,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SOURCE = os.path.join(ROOT, 'Example-Shared', 'DemoList')
 TARGETS = [
     os.path.join(ROOT, 'CrossPlatform', 'react-native-cyltabbar', 'example', 'src', 'demo'),
-    os.path.join(ROOT, 'CrossPlatform', 'cyl_tab_bar_controller', 'example', 'assets', 'demo'),
+    os.path.join(ROOT, 'CrossPlatform', 'flutter_cyltabbar', 'example', 'assets', 'demo'),
 ]
 RN_ICONS = os.path.join(TARGETS[0], 'icons.ts')
 

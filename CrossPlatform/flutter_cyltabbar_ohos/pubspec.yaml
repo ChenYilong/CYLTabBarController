@@ -1,0 +1,22 @@
+name: flutter_cyltabbar_ohos
+description: HarmonyOS NEXT implementation of flutter_cyltabbar, hosting the ArkTS CYLTabBarController. UNVERIFIED.
+version: 0.1.0
+publish_to: none
+
+environment:
+  sdk: ^3.11.0
+  flutter: '>=3.3.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  cyl_tab_bar_controller:
+    path: ../flutter_cyltabbar
+
+flutter:
+  plugin:
+    implements: cyl_tab_bar_controller
+    platforms:
+      ohos:
+        pluginClass: FlutterCyltabbarOhosPlugin
+        dartPluginClass: FlutterCyltabbarOhos

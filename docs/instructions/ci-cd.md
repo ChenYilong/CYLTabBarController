@@ -93,7 +93,7 @@ tag; read this file whenever a task has to wait for a CI result. The commands pe
     2. `CHANGELOG.md` of the package has an entry for the version (pub.dev warns without it), the pubspec version equals the
        tag, and the git tree is clean (a modified tracked file is also a warning).
     3. `cd CrossPlatform/<package> && flutter pub publish --dry-run` ends with `Package has 0 warnings.`
-    4. `cd CrossPlatform/<package> && dart pub publish` (for CYLTabBarController: `cd CrossPlatform/cyl_tab_bar_controller && dart pub publish`).
+    4. `cd CrossPlatform/<package> && dart pub publish` (for CYLTabBarController: `cd CrossPlatform/flutter_cyltabbar && dart pub publish`).
        It uses the pub login of this Mac (`~/Library/Application Support/dart/pub-credentials.json`); without one it opens a
        Google sign-in that only the owner can complete: give the owner the `! cd ... && dart pub publish` command.
     5. Turn on automated publishing at `https://pub.dev/packages/<package>/admin` (for example

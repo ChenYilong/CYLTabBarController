@@ -65,7 +65,7 @@ cd Example-Swift && pod install && open *.xcworkspace
 | SVGA（#415） | [Example-Rive](../Example-Rive)、[Example-SwiftUI-Rive](../Example-SwiftUI-Rive)（Bell Tab / the Bell tab） | `SVGA` | [SVGATabIcons.swift](../Example-SwiftUI-Rive/AnimatedApp/Navigation/SVGATabIcons.swift)、[SVGATabIconDemoView.swift](../Example-SwiftUI-Rive/AnimatedApp/Navigation/SVGATabIconDemoView.swift) |
 | GIF | [Example-GIF](../Example-GIF) | `GIF` | [AppDelegate.swift](../Example-GIF/GIFApp/Classes/Other/AppDelegate.swift) |
 | PAG、Rive（React Native） | [react-native-cyltabbar](../CrossPlatform/react-native-cyltabbar) `example-pag`、`example-rive` | `PAG` / `Rive` 子库 + `CYLTabBarHostView` / subspec + `CYLTabBarHostView` | [example-rive/src/App.tsx](../CrossPlatform/react-native-cyltabbar/example-rive/src/App.tsx) |
-| PAG、Rive（Flutter） | [cyl_tab_bar_controller](../CrossPlatform/cyl_tab_bar_controller) `example_pag`、`example_rive` | 同上 / The same | [example_rive/lib/main.dart](../CrossPlatform/cyl_tab_bar_controller/example_rive/lib/main.dart) |
+| PAG、Rive（Flutter） | [cyl_tab_bar_controller](../CrossPlatform/flutter_cyltabbar) `example_pag`、`example_rive` | 同上 / The same | [example_rive/lib/main.dart](../CrossPlatform/flutter_cyltabbar/example_rive/lib/main.dart) |
 | Lottie、PAG、Rive（微信小程序 / WeChat Mini Program） | [wechat-miniprogram-cyltabbar/example](../CrossPlatform/wechat-miniprogram-cyltabbar/example)，Me 页面「Tab icons」 / the Me page, "Tab icons" | `cyl-lottie-miniprogram`、`cyl-pag-miniprogram`、`cyl-rive-miniprogram`（`cyl-tabbar-miniprogram` 的子依赖 / sub-dependencies of `cyl-tabbar-miniprogram`） | [cyl_demo_configuration.js](../CrossPlatform/wechat-miniprogram-cyltabbar/example/miniprogram/utils/cyl_demo_configuration.js) |
 
 ## [CN]选择动画库

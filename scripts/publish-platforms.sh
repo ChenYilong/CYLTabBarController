@@ -85,10 +85,10 @@ publish_mini_programs() {
 
 # --- Flutter (pub.dev) --------------------------------------------------------------------------------------------------
 publish_flutter() {
-  local dir="$ROOT/CrossPlatform/cyl_tab_bar_controller" name=cyl_tab_bar_controller version
+  local dir="$ROOT/CrossPlatform/flutter_cyltabbar" name=cyl_tab_bar_controller version
   version="$(sed -n 's/^version: *//p' "$dir/pubspec.yaml")"
   echo "== pub.dev $name@$VERSION"
-  [ "$version" = "$VERSION" ] || { echo "error: cyl_tab_bar_controller/pubspec.yaml has version $version, not $VERSION" >&2; exit 1; }
+  [ "$version" = "$VERSION" ] || { echo "error: flutter_cyltabbar/pubspec.yaml has version $version, not $VERSION" >&2; exit 1; }
   if curl -fsS "https://pub.dev/api/packages/$name" 2> /dev/null | grep -q "\"version\":\"$VERSION\""; then
     echo "already published: $name@$VERSION"; return 0
   fi
@@ -96,7 +96,7 @@ publish_flutter() {
   $PUBLISH || { echo "dry run: nothing uploaded"; return 0; }
   # [EN] pub.dev accepts automated publishing only for a package that exists (the first version is published by hand).
   # [CN] pub.dev 只对已存在的包接受自动发布（第一个版本需手动发布）。
-  [ -n "${ACTIONS_ID_TOKEN_REQUEST_URL:-}" ] || { echo "error: pub.dev publishing needs the GitHub OIDC token (id-token: write). By hand: cd CrossPlatform/cyl_tab_bar_controller && dart pub publish" >&2; exit 1; }
+  [ -n "${ACTIONS_ID_TOKEN_REQUEST_URL:-}" ] || { echo "error: pub.dev publishing needs the GitHub OIDC token (id-token: write). By hand: cd CrossPlatform/flutter_cyltabbar && dart pub publish" >&2; exit 1; }
   (cd "$dir" && dart pub publish --force)
 }
 

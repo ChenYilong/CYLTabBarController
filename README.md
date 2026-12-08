@@ -339,7 +339,7 @@ Analyst.ai [App Store Link](https://itunes.apple.com/us/app/analyst-ai/id1345754
 | `Example-Shared` | 各 Swift 示例共用的源码与配置文件，不是独立工程 / Sources and configuration files shared by the Swift demos, not a project | - | - |
 | `Example-Android` | Android 库（Kotlin）与示例：主示例、GIF、PAG、Rive（[文档](docs/Android-Examples.md)）/ The Android library (Kotlin) and its examples: main, GIF, PAG, Rive ([doc](docs/Android-Examples.md)) | Gradle | Android |
 | `CrossPlatform/react-native-cyltabbar/example`、`example-pag`、`example-rive` | React Native 组件示例；后两个是 `Example-PAG`、`Example-Rive` 的 React Native 版本（[文档](docs/Cross-Platform-Components.md)）/ The React Native component's examples; the last two are React Native versions of `Example-PAG` and `Example-Rive` ([doc](docs/Cross-Platform-Components.md)) | npm | 15.1 |
-| `CrossPlatform/cyl_tab_bar_controller/example`、`example_pag`、`example_rive` | Flutter 组件示例；后两个是 `Example-PAG`、`Example-Rive` 的 Flutter 版本（[文档](docs/Cross-Platform-Components.md)）/ The Flutter component's examples; the last two are Flutter versions of `Example-PAG` and `Example-Rive` ([doc](docs/Cross-Platform-Components.md)) | pub | 15.0 |
+| `CrossPlatform/flutter_cyltabbar/example`、`example_pag`、`example_rive` | Flutter 组件示例；后两个是 `Example-PAG`、`Example-Rive` 的 Flutter 版本（[文档](docs/Cross-Platform-Components.md)）/ The Flutter component's examples; the last two are Flutter versions of `Example-PAG` and `Example-Rive` ([doc](docs/Cross-Platform-Components.md)) | pub | 15.0 |
 | `CrossPlatform/harmonyos-cyltabbar/entry` | 鸿蒙组件示例，一比一复刻 Objective-C 示例（[文档](docs/HarmonyOS-Parity.md)）/ The HarmonyOS component's example, a one-to-one replica of the Objective-C example ([doc](docs/HarmonyOS-Parity.md)) | ohpm | HarmonyOS 6.0.1 |
 | `CrossPlatform/wechat-miniprogram-cyltabbar/example` | 微信小程序组件示例（[文档](docs/WeChat-Mini-Program.md)）/ The WeChat mini program component's example ([doc](docs/WeChat-Mini-Program.md)) | npm | WeChat |
 
@@ -487,7 +487,7 @@ PlusButton.register()
 |:---|:---|:---|
 | Android（Kotlin，Java 可用 / usable from Java） | `Example-Android/cyltabbar` | [Android 库](docs/Android-Library.md) |
 | React Native | `CrossPlatform/react-native-cyltabbar` | [跨端组件](docs/Cross-Platform-Components.md) |
-| Flutter | `CrossPlatform/cyl_tab_bar_controller` | [跨端组件](docs/Cross-Platform-Components.md) |
+| Flutter | `CrossPlatform/flutter_cyltabbar` | [跨端组件](docs/Cross-Platform-Components.md) |
 | 鸿蒙 / HarmonyOS（ArkTS / ArkUI） | `CrossPlatform/harmonyos-cyltabbar` | [鸿蒙对照](docs/HarmonyOS-Parity.md) |
 | 微信小程序 / WeChat mini program | `CrossPlatform/wechat-miniprogram-cyltabbar` | [微信小程序](docs/WeChat-Mini-Program.md) |
 

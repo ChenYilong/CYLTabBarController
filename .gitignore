@@ -21,8 +21,8 @@ DerivedData
 *.lock
 *.xcworkspace
 # [EN] Flutter needs Runner.xcworkspace; nothing generates it without a Podfile. [CN] Flutter 需要 Runner.xcworkspace，没有 Podfile 时无人生成。
-!CrossPlatform/cyl_tab_bar_controller/*/ios/Runner.xcworkspace/
-CrossPlatform/cyl_tab_bar_controller/*/ios/Runner.xcworkspace/xcshareddata/
+!CrossPlatform/flutter_cyltabbar/*/ios/Runner.xcworkspace/
+CrossPlatform/flutter_cyltabbar/*/ios/Runner.xcworkspace/xcshareddata/
 
 
 CYLTabBarController.xcodeproj/xcuserdata/chenyilong.xcuserdatad/xcdebugger/Breakpoints_v2.xcbkptlist

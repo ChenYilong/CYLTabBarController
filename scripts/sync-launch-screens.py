@@ -23,7 +23,7 @@ COLOR = '#FFFFFF'
 
 NATIVE = [f'Example-Android/{name}' for name in ('app', 'example-gif', 'example-pag', 'example-rive')]
 REACT_NATIVE = [f'CrossPlatform/react-native-cyltabbar/{name}/android/app' for name in ('example', 'example-pag', 'example-rive')]
-FLUTTER = [f'CrossPlatform/cyl_tab_bar_controller/{name}/android/app' for name in ('example', 'example_pag', 'example_rive')]
+FLUTTER = [f'CrossPlatform/flutter_cyltabbar/{name}/android/app' for name in ('example', 'example_pag', 'example_rive')]
 HARMONY = 'CrossPlatform/harmonyos-cyltabbar/entry/src/main'
 
 HEADER = ('<?xml version="1.0" encoding="utf-8"?>\n<!-- [EN] Written by scripts/sync-launch-screens.py: edit the script, not this file. '
