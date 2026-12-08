@@ -193,7 +193,14 @@ extension CYLTabBarController {
         merged.merge(style) { $1 }
         if let page = target as? UIViewController, cylIsUnderMore(page) {
             let text = merged[CYLBadgeAttributeKey.value] as? String ?? ""
-            page.tabBarItem.badgeValue = text.isEmpty ? nil : (text == "dot" ? "" : text)
+            // [EN] "" is no badge, "dot" is the item's empty badge (a dot), anything else is the text. [CN] "" 为无角标，"dot" 为 item 的空角标（红点），其他为文字。
+            if text.isEmpty {
+                page.tabBarItem.badgeValue = nil
+            } else if text == "dot" {
+                page.tabBarItem.badgeValue = ""
+            } else {
+                page.tabBarItem.badgeValue = text
+            }
             return
         }
         CYLTabBarHostSupport.showBadge(on: target, merged, animationType: cylConfigurationBadgeAnimationType)

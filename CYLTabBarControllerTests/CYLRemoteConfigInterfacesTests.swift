@@ -146,8 +146,8 @@ final class CYLRemoteConfigInterfacesTests: XCTestCase {
     }
 
     // [EN] iOS has no dictionary entry point on its manifest loader yet, so a manifest parameter keeps the defaults with a clear
-    //      error instead of being half applied (Android downloads its images). TODO in docs/Configuration-File.md.
-    // [CN] iOS 的清单加载器还没有字典入口，因此清单参数会保留默认值并给出明确的错误，而不是只应用一半（Android 会下载其图片）。TODO 见 docs/Configuration-File.md。
+    //      error instead of being half applied (Android downloads its images). The open item is in docs/Configuration-File.md.
+    // [CN] iOS 的清单加载器还没有字典入口，因此清单参数会保留默认值并给出明确的错误，而不是只应用一半（Android 会下载其图片）。未完成项见 docs/Configuration-File.md。
     func testAManifestParameterIsNotAppliedOnIOSYet() {
         let result = load(FakeSource("firebase", CYLRemoteConfigPayload(sourceIdentifier: "firebase", values: [
             "CYLTabBarManifest": #"{"schemaVersion": 1, "configuration": {}}"#, "CYLTabBarControllerStyleType": "flatDesign"])))

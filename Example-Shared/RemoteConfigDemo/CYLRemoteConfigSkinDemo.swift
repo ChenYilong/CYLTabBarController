@@ -219,7 +219,7 @@ final class CYLRemoteConfigRemoteSkin: NSObject, CYLTabBarTheme {
         tabBarController.tabBarStyleType != .flatDesign && CYLConstants.isLiquidGlassActive()
     }
 
-    func cyl_tabBarAppearance(for tabBarController: CYLTabBarController) -> UITabBarAppearance? {
+    func cyl_tabBarAppearance(for tabBarController: CYLTabBarController) -> UITabBarAppearance? { // NOSONAR swift:S100: the name is required by the library's public protocol CYLTabBarTheme
         guard let tint else { return nil }
         if onGlass(tabBarController) {
             let appearance = UITabBarAppearance()
@@ -244,9 +244,9 @@ final class CYLRemoteConfigRemoteSkin: NSObject, CYLTabBarTheme {
         return appearance
     }
 
-    func cyl_userInterfaceStyle(for _: CYLTabBarController) -> UIUserInterfaceStyle { style }
+    func cyl_userInterfaceStyle(for _: CYLTabBarController) -> UIUserInterfaceStyle { style } // NOSONAR swift:S100: the name is required by the library's public protocol CYLTabBarTheme
 
-    func cyl_customize(_ tabBarController: CYLTabBarController) {
+    func cyl_customize(_ tabBarController: CYLTabBarController) { // NOSONAR swift:S100: the name is required by the library's public protocol CYLTabBarTheme
         tabBarController.view.tintColor = onGlass(tabBarController) ? (accent ?? tint) : tint
     }
 }

@@ -44,7 +44,9 @@ class CYLRemoteConfigDemoSource: NSObject, CYLRemoteConfigSource, @unchecked Sen
      *      the others do nothing. [CN] 实时更新：支持的来源在服务器发布后调用 `onUpdate`（Firebase SDK 的监听器）；其他来源什么也不做。
      */
     @MainActor
-    func startRealtimeUpdates(_ onUpdate: @escaping @MainActor () -> Void) {}
+    func startRealtimeUpdates(_ _: @escaping @MainActor () -> Void) {
+        // [EN] No real-time channel: the template sources and the REST call only answer a fetch. [CN] 没有实时通道：模板来源与 REST 调用只响应拉取。
+    }
 
     func fetch(completion: @escaping (CYLRemoteConfigPayload?, Error?) -> Void) {
         Task { @MainActor in
