@@ -1,6 +1,6 @@
 {
   "name": "cyl-animated-item-svga-miniprogram",
-  "version": "1.101.1",
+  "version": "1.101.2",
   "description": "SVGA animations for WeChat Mini Program: the cyl-svga component, an SVGA 2.x player written for the mini program 2D canvas (inflate by fflate 0.8.2, MIT)",
   "license": "MIT",
   "author": "ChenYilong <luohanchenyilong@163.com>",

@@ -1,6 +1,6 @@
 name: cyl_tab_bar_controller
 description: "CYLTabBarController (iOS) and its Android port as a Flutter widget"
-version: 1.101.1
+version: 1.101.2
 homepage: https://github.com/ChenYilong/CYLTabBarController
 
 environment:

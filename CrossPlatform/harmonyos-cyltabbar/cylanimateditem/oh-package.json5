@@ -1,6 +1,6 @@
 {
   "name": "cyl-animated-item",
-  "version": "1.101.1",
+  "version": "1.101.2",
   "description": "CYLAnimatedItem for HarmonyOS NEXT (ArkTS / ArkUI): an icon + title view with an optional animation, accessory and gestures. Depends on cylbadge and cylutils (which brings the lifecycle library), and on no animation library.",
   "main": "Index.ets",
   "author": "ChenYilong",

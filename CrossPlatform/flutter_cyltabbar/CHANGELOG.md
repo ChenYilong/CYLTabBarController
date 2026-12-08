@@ -1,3 +1,8 @@
+## 1.101.2
+
+* No Flutter change. Released with the HarmonyOS fix: `cyltabbar` imports the GIF timing file from the renamed `cyl-animated-item` package
+  (the deep import `cylanimateditem/src/...` was missed by the 1.101.1 rename and failed the HAP build with 10505001).
+
 ## 1.101.1
 
 * **Renamed: this package replaces `flutter_cyltabbar` (owner's naming rule: package name = snake_case of the pod name).** pub.dev cannot rename a package,
