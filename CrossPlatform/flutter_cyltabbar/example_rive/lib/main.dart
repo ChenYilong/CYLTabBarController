@@ -8,7 +8,7 @@ import 'dart:async';
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
-import 'package:cyl_tab_bar_controller/flutter_cyltabbar.dart';
+import 'package:cyl_tab_bar_controller/cyl_tab_bar_controller.dart';
 
 final bool _chinese = PlatformDispatcher.instance.locale.languageCode == 'zh';
 

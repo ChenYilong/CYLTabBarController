@@ -2,7 +2,7 @@
 
 * **Renamed: this package replaces `flutter_cyltabbar` (owner's naming rule: package name = snake_case of the pod name).** pub.dev cannot rename a package,
   so this is a new package and `flutter_cyltabbar` is discontinued. Only the package name changed, no code: depend on `cyl_tab_bar_controller` instead of
-  `flutter_cyltabbar` and import `package:cyl_tab_bar_controller/flutter_cyltabbar.dart` instead of `package:flutter_cyltabbar/flutter_cyltabbar.dart`.
+  `flutter_cyltabbar` and import `package:cyl_tab_bar_controller/cyl_tab_bar_controller.dart` instead of `package:flutter_cyltabbar/flutter_cyltabbar.dart`.
   The widgets, their API, the Android package and the platform channel names are unchanged.
 * **Maven Central artifactIds renamed (owner's naming rule; Central cannot rename, the old ids get no new versions):** `cyltabbarcontroller` -> `cyl-tab-bar-controller`, `cyltabbarcontroller-utils` -> `cyl-utils`, `cyltabbarcontroller-badge` -> `cyl-badge`, `cyltabbarcontroller-animateditem` -> `cyl-animated-item`, `cyltabbarcontroller-pages` -> `cyl-tab-bar-controller-pages` (group `io.github.chenyilong`). This plugin depends on the new ids at 1.101.1; no code changed.
 * **Other registries renamed too (owner's naming rule):** npm `cyl-tabbar-miniprogram` -> `cyl-tab-bar-controller-miniprogram`, `cyl-gif|lottie|pag|rive|svga-miniprogram` -> `cyl-animated-item-gif|lottie|pag|rive|svga-miniprogram`, `react-native-cyltabbar` -> `cyl-tab-bar-controller-react-native`; the HarmonyOS federated package `flutter_cyltabbar_ohos` -> `cyl_tab_bar_controller_ohos`. See docs/todo/20261202/Rename-Package-Names-All-Registries.md.

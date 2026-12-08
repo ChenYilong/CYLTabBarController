@@ -1,4 +1,23 @@
-/// The package library under the package name (Flutter's generated Dart plugin registrant imports `package:<name>/<name>.dart`); the code lives in `flutter_cyltabbar_ohos.dart`.
+/// HarmonyOS NEXT implementation of `cyl_tab_bar_controller` (UNVERIFIED, static 2026-12-05). Only a HarmonyOS build
+/// imports this library (`dartPluginClass`), so iOS and Android never compile `OhosView`.
 library;
 
-export 'flutter_cyltabbar_ohos.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
+import 'package:cyl_tab_bar_controller/cyl_tab_bar_controller.dart';
+
+/// Registers the HarmonyOS view of [CYLTabBar] at startup.
+class FlutterCyltabbarOhos {
+  /// Called by the generated plugin registrant of a HarmonyOS build.
+  static void registerWith() {
+    CYLTabBar.platformViewBuilder = (viewType, creationParams, onCreated) => OhosView(
+          viewType: viewType,
+          // Flutter's assets are rawfiles under `flutter_assets/` on HarmonyOS.
+          creationParams: creationParams.map((key, value) => MapEntry(key, key == 'configuration' && value is String
+              ? value.replaceAll(RegExp(r'"asset:(?!flutter_assets/)'), '"asset:flutter_assets/')
+              : value)),
+          creationParamsCodec: const StandardMessageCodec(),
+          onPlatformViewCreated: onCreated,
+        );
+  }
+}

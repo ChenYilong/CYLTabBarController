@@ -11,7 +11,7 @@ import 'dart:math';
 
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:cyl_tab_bar_controller/flutter_cyltabbar.dart';
+import 'package:cyl_tab_bar_controller/cyl_tab_bar_controller.dart';
 
 import 'demo/cyl_badge_tags_page.dart';
 import 'demo/cyl_badge_view.dart';

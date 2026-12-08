@@ -1,4 +1,6 @@
-/// The package library under the package name (pub.dev expects `lib/<package>.dart`); the API lives in `flutter_cyltabbar.dart`, which stays importable.
+/// CYLTabBarController (iOS) and its Android port as a Flutter widget: the native tab bar, made from the same
+/// configuration as the native libraries (docs/Configuration-File.md).
 library;
 
-export 'flutter_cyltabbar.dart';
+export 'src/cyl_tab_bar.dart';
+export 'src/cyl_animation_view.dart';

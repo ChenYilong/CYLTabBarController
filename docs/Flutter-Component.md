@@ -139,7 +139,7 @@ let package = Package(
 
 ```dart
 import 'package:flutter/material.dart';
-import 'package:cyl_tab_bar_controller/flutter_cyltabbar.dart';
+import 'package:cyl_tab_bar_controller/cyl_tab_bar_controller.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
