@@ -241,7 +241,7 @@ static NSDictionary<NSString *, NSString *> *CYLRemoteConfigValues(void) {
     XCTAssertNil(error);
 }
 
-// [EN] UNVERIFIED (written 2026-12-06, never built): a template parameter typed STRING stays text. [CN] 未验证（2026-12-06 编写，从未编译）：模板中标为 STRING 的参数保持文本。
+// [EN] Verified 2026-12-09 (Xcode 27.2): a template parameter typed STRING stays text. [CN] 已于 2026-12-09 验证（Xcode 27.2）：模板中标为 STRING 的参数保持文本。
 - (void)testRemoteConfigStringTypedParametersStayText {
     NSDictionary *parameters = @{
         @"CYLTabBarControllerContext" : @{ @"defaultValue" : @{ @"value" : @"2024" }, @"valueType" : @"STRING" },

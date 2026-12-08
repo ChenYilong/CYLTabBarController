@@ -630,9 +630,9 @@ enum CYLRemoteConfigReader {
         if trimmed.isEmpty {
             return nil
         }
-        // [EN] UNVERIFIED (written 2026-12-06, never built): a parameter the template types STRING stays text ("2024", "true", "[Beta]"),
+        // [EN] Verified 2026-12-09 (Xcode 27.2, testRemoteConfigStringTypedParametersStayText and CYLRemoteConfigInterfacesTests): a parameter the template types STRING stays text ("2024", "true", "[Beta]"),
         //      unless it is valid JSON object or array text (a tab list). The Android reader and scripts/remote-config.py do the same.
-        // [CN] 未验证（2026-12-06 编写，从未编译）：模板中标为 STRING 的参数保持文本（"2024"、"true"、"[Beta]"），除非它是有效的 JSON 对象或数组文本（Tab 列表）。
+        // [CN] 已于 2026-12-09 验证（Xcode 27.2，testRemoteConfigStringTypedParametersStayText 与 CYLRemoteConfigInterfacesTests）：模板中标为 STRING 的参数保持文本（"2024"、"true"、"[Beta]"），除非它是有效的 JSON 对象或数组文本（Tab 列表）。
         //      Android 读取器与 scripts/remote-config.py 的处理相同。
         guard trimmed.hasPrefix("{") || trimmed.hasPrefix("[") else {
             return isString ? string : Text.typedScalar(trimmed, allowsNull: false)
