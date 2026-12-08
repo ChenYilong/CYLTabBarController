@@ -150,6 +150,17 @@ jobs:
           CYL_FIREBASE_WEB_REFERER: ${{ secrets.CYL_FIREBASE_WEB_REFERER }}
         run: python3 scripts/write-firebase-settings.py android
 
+      # [EN] Diagnostic only: Google's answer to the Installations call the SDK makes first (it names a disabled API or a blocked key).
+      # [CN] 仅用于诊断：Google 对 SDK 首先发出的 Installations 调用的应答（会指明 API 未启用或 key 被限制）。
+      - name: Check Firebase Installations 检查 Firebase Installations
+        continue-on-error: true
+        run: |
+          if [ -f Example-Android/example-remoteconfig/google-services.json ]; then
+            python3 scripts/firebase-installations-check.py Example-Android/example-remoteconfig/google-services.json com.cyl.tabbar.example.remoteconfig
+          else
+            echo "no google-services.json"
+          fi
+
       - name: Build and test the example 构建并测试演示
         env:
           CYL_FIREBASE_PROJECT_ID: ${{ secrets.CYL_FIREBASE_PROJECT_ID }}
