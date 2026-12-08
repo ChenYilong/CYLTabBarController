@@ -39,6 +39,13 @@ class CYLRemoteConfigDemoSource: NSObject, CYLRemoteConfigSource, @unchecked Sen
         throw CYLRemoteConfigDemoError(message: "\(type(of: self)) does not fetch.")
     }
 
+    /**
+     * [EN] Real-time updates: a source that has them calls `onUpdate` after the server published (the Firebase SDK's listener);
+     *      the others do nothing. [CN] 实时更新：支持的来源在服务器发布后调用 `onUpdate`（Firebase SDK 的监听器）；其他来源什么也不做。
+     */
+    @MainActor
+    func startRealtimeUpdates(_ onUpdate: @escaping @MainActor () -> Void) {}
+
     func fetch(completion: @escaping (CYLRemoteConfigPayload?, Error?) -> Void) {
         Task { @MainActor in
             do {

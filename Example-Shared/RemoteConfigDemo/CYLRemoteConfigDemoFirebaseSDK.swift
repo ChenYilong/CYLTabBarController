@@ -83,6 +83,32 @@ final class CYLRemoteConfigDemoFirebaseSDK: CYLRemoteConfigDemoSource, @unchecke
         return app
     }
 
+    private var realtimeRegistration: ConfigUpdateListenerRegistration?
+
+    /**
+     * [EN] Firebase's real-time Remote Config: the listener fires after a publish; the demo then fetches and applies live, as with the fake
+     *      server's notice. Needs the "Firebase Remote Config Realtime API" in the Google Cloud project; an error is logged, the demo goes on.
+     * [CN] Firebase 的实时 Remote Config：发布后监听器触发；演示随后拉取并实时应用，与 fake 服务器的通知相同。需要在 Google Cloud 项目中启用
+     *      “Firebase Remote Config Realtime API”；出错时记录日志，演示继续运行。
+     */
+    @MainActor
+    override func startRealtimeUpdates(_ onUpdate: @escaping @MainActor () -> Void) {
+        guard realtimeRegistration == nil else { return }
+        do {
+            let remoteConfig = RemoteConfig.remoteConfig(app: try configuredApp())
+            realtimeRegistration = remoteConfig.addOnConfigUpdateListener { update, error in
+                if let error {
+                    NSLog("CYLRemoteConfigDemo: realtime error=%@", error.localizedDescription)
+                    return
+                }
+                NSLog("CYLRemoteConfigDemo: realtime updated keys=%ld", update?.updatedKeys.count ?? 0)
+                Task { @MainActor in onUpdate() }
+            }
+        } catch {
+            NSLog("CYLRemoteConfigDemo: realtime error=%@", error.localizedDescription)
+        }
+    }
+
     @MainActor
     override func fetchPayload() async throws -> CYLRemoteConfigPayload {
         let remoteConfig = RemoteConfig.remoteConfig(app: try configuredApp())

@@ -143,6 +143,11 @@ enum CYLRemoteConfigDemo {
                 }
             }
         }
+        // [EN] A real source with real-time updates (the Firebase SDK) is applied live while the real-time switch is on.
+        // [CN] 带实时更新的真实来源（Firebase SDK）在实时开关打开时实时应用。
+        source.startRealtimeUpdates {
+            if CYLRemoteConfigSkinStore.realtime { fetch(.live, viaRealtime: true) }
+        }
         if let mode = arguments.string(forKey: "CYLRemoteConfigMode").flatMap({ Mode(rawValue: $0.lowercased()) }) {
             fetch(mode)
         }
