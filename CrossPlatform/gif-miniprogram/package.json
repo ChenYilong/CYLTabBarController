@@ -1,6 +1,6 @@
 {
   "name": "cyl-gif-miniprogram",
-  "version": "1.101.0",
+  "version": "1.101.1",
   "description": "GIF tab icons for cyl-tabbar-miniprogram: GIF needs no runtime (the tab bar shows it with <image>), so this package carries the example's GIF icons and the configuration notes",
   "license": "MIT",
   "author": "ChenYilong <luohanchenyilong@163.com>",

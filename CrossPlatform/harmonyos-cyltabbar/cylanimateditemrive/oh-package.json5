@@ -1,6 +1,6 @@
 {
   "name": "cylanimateditemrive",
-  "version": "1.101.0",
+  "version": "1.101.1",
   "description": "Rive for HarmonyOS NEXT (ArkTS / ArkUI), shared by every library that plays .riv files: CYLRiveIcon with the loop and replay fixes, and an animationBuilder for CYLAnimatedItemView.",
   "main": "Index.ets",
   "author": "ChenYilong",
