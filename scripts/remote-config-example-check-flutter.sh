@@ -21,14 +21,20 @@ adb shell monkey -p "$PACKAGE" -c android.intent.category.LAUNCHER 1 >/dev/null
 
 line=""
 for _ in $(seq 1 90); do
-  adb logcat -d -s flutter:I > "$LOG" || true
+  # [EN] The whole log (any tag): the artifact shows a crash too. [CN] 完整日志（所有 tag）：崩溃时制品中也能看到。
+  adb logcat -d > "$LOG" || true
   # [EN] The fetch's line, not the launch report ("applied=launch"). [CN] 拉取的结果行，而不是启动报告（"applied=launch"）。
   line="$(grep -o 'CYLRemoteConfigDemo: source=.*' "$LOG" | grep -v 'applied=launch' | tail -1 || true)"
   [[ -n "$line" ]] && break
   sleep 2
 done
 grep -o 'CYLRemoteConfigDemo: .*' "$LOG" || true
-[[ -n "$line" ]] || { echo "error: no fetch result line in logcat" >&2; exit 1; }
+if [[ -z "$line" ]]; then
+  echo "app process: $(adb shell pidof "$PACKAGE" || echo none)" >&2
+  grep -E "FATAL EXCEPTION|AndroidRuntime|flutter" "$LOG" | tail -40 >&2 || true
+  echo "error: no fetch result line in logcat" >&2
+  exit 1
+fi
 echo "result: $line"
 
 if [[ -n "${CYL_EXPECT_SOURCE:-}" ]]; then

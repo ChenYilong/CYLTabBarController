@@ -72,10 +72,12 @@ class RemoteConfigSourcesTest {
     }
 
     @Test
-    fun withoutGoogleServicesJsonThereIsNoFirebaseSdkSource() {
-        // [EN] The example is built without google-services.json here (it is never committed): the demo falls back to REST or the fake server. [CN] 这里构建时没有 google-services.json（从不提交）：演示退回到 REST 或 fake 服务器。
+    fun theFirebaseSdkSourceExistsExactlyWhenGoogleServicesJsonWasBuiltIn() {
+        // [EN] Locally the file is usually missing (never committed): the demo falls back to REST or the fake server. CI writes it from the
+        //      secret: then the SDK is configured. [CN] 本机通常没有该文件（从不提交）：演示退回到 REST 或 fake 服务器。CI 由 secret 写出该文件：此时 SDK 已配置。
+        val configured = java.io.File("google-services.json").exists()
         val context = androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>()
-        assertEquals(null, RemoteConfigSources.FirebaseSdk.ifConfigured(context, 0))
+        assertEquals(configured, RemoteConfigSources.FirebaseSdk.ifConfigured(context, 0) != null)
     }
 
     @Test

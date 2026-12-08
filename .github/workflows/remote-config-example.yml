@@ -330,9 +330,12 @@ jobs:
           YARN_ENABLE_IMMUTABLE_INSTALLS: "false"
         run: |
           set -eu
+          # [EN] An empty lockfile marks this folder as the Yarn project root (otherwise Yarn climbs to the repository root and refuses).
+          # [CN] 空的 lockfile 表示本目录是 Yarn 项目根（否则 Yarn 会向上找到仓库根目录并拒绝安装）。
+          [ -f yarn.lock ] || touch yarn.lock
           node .yarn/releases/yarn-4.18.1.cjs install
           cd example
-          node ../.yarn/releases/yarn-4.18.1.cjs jest src/demo/__tests__
+          node ../node_modules/jest/bin/jest.js src/demo/__tests__
 
       - name: Build the Android app 构建 Android 应用
         working-directory: CrossPlatform/react-native-cyltabbar/example/android
