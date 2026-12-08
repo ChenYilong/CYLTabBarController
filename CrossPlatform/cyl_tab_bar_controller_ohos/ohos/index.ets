@@ -1,3 +1,3 @@
-import CylTabBarControllerOhosPlugin from './src/main/ets/components/plugin/CylTabBarControllerOhosPlugin';
+import FlutterCyltabbarOhosPlugin from './src/main/ets/components/plugin/FlutterCyltabbarOhosPlugin';
 
-export default CylTabBarControllerOhosPlugin;
+export default FlutterCyltabbarOhosPlugin;

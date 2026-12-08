@@ -232,7 +232,7 @@ TODO（缺失项 / missing points）:
 - [CN] 任务记录。提示词（原文）：「继续完成advisor建议」及得分与卡点表。评分标准同第 19 步（100 = 各平台构建并运行；60 = 在 CI 中编译通过）。新证据：PR #823 重新打开后，iOS 工作流编译了本分支：经过三处修复（`animationSpeed` 是可选协议要求，需按 key 读写；`internal import CYLDeallocBlockExecutor`；示例 `strings.json` 同步）后，**Framework 构建与分析、单元测试、Carthage 与全部 11 个 Demo 构建均通过**，SonarCloud 通过，Gradle 构建通过（`pod lib lint` 当时仍在运行）。本机已构建：Flutter 示例 APK（`flutter build apk --debug`，Flutter 3.50.1），它编译了插件的 Kotlin channel 代码（`didPostLifecycleEvent`、`setAnimationsPaused`）；以及 React Native 的 Android 库模块（`:react-native-cyltabbar:compileDebugKotlin`，含 Codegen、`setAnimationsPaused`、`LifecycleMomentEvent`）。当前得分（没有真机运行的部分仍按一半计）：Android ~88、小程序 ~82、Flutter ~80、React Native ~78、iOS ~72、HarmonyOS ~60；平均约 77 / 100。
 
 TODO（缺失项 / missing points）:
-- [ ] iOS: the iOS native code of React Native (`CyltabbarView.mm`, Codegen) and Flutter (`CylTabBarControllerPlugin.m`) is still not compiled by anything; the screenshot of the Playback card switch; device runs. iOS：React Native（`CyltabbarView.mm`、Codegen）与 Flutter（`CylTabBarControllerPlugin.m`）的 iOS 原生代码仍未被任何流程编译；Playback 卡片开关的截图；真机运行。
+- [ ] iOS: the iOS native code of React Native (`CyltabbarView.mm`, Codegen) and Flutter (`FlutterCyltabbarPlugin.m`) is still not compiled by anything; the screenshot of the Playback card switch; device runs. iOS：React Native（`CyltabbarView.mm`、Codegen）与 Flutter（`FlutterCyltabbarPlugin.m`）的 iOS 原生代码仍未被任何流程编译；Playback 卡片开关的截图；真机运行。
 - [ ] HarmonyOS: hvigor build; WeChat DevTools; device runs on every platform (Rive and SVGA pause on Android). HarmonyOS：hvigor 构建；微信开发者工具；各平台真机运行（含 Android 的 Rive 与 SVGA 暂停）。
 - [ ] Library PR #14: merge after the owner agrees, then re-pin. 库 PR #14：所有者同意后合并，再重新固定。
 

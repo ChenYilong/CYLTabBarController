@@ -16,6 +16,10 @@ Naming rule for every ChenYilong Flutter package: package name = snake_case of t
 | CollectionViewClassifyMenu | `cyl_collection_view_classify_menu` |
 | CYLDeallocBlockExecutor | `cyl_dealloc_block_executor` (unchanged) |
 
+## Scope correction (owner, later on 2026-12-08)
+
+"Naming uniformity, this time only the package name, no code change." So the folder, the pubspec name, `lib/cyl_tab_bar_controller.dart`, the Dart imports, the iOS SwiftPM folder and package (the Flutter tool looks for `ios/<package>/Package.swift`), the example package names, the HarmonyOS package, docs, scripts and CI paths carry the new name; the Android package, namespace, plugin classes, channel and view type names, example application ids and bundle ids keep their old values (`com.cyl.tabbar.flutter_cyltabbar`, `FlutterCyltabbarPlugin`, `flutter_cyltabbar/CYLTabBar`).
+
 ## Plan and checks
 
 1. Branch `refactor/flutter-cyl-tab-bar-controller`, on top of `fix/flutter-cyltabbar-jitpack` (PR 839: JitPack fix, bump to 1.101.1; the pub.dev version equals the tag, so the first version of the new package is 1.101.1). PR target: that branch (git.md).

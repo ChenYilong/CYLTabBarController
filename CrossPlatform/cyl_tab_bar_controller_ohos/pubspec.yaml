@@ -18,5 +18,5 @@ flutter:
     implements: cyl_tab_bar_controller
     platforms:
       ohos:
-        pluginClass: CylTabBarControllerOhosPlugin
-        dartPluginClass: CylTabBarControllerOhos
+        pluginClass: FlutterCyltabbarOhosPlugin
+        dartPluginClass: FlutterCyltabbarOhos

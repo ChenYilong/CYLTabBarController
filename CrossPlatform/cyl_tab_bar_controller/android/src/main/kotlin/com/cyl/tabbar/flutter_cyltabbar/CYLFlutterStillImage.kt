@@ -1,4 +1,4 @@
-package com.cyl.cyl_tab_bar_controller
+package com.cyl.tabbar.flutter_cyltabbar
 
 import android.content.Context
 import android.graphics.Bitmap

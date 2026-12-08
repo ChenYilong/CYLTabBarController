@@ -1,4 +1,4 @@
-package com.cyl.cyl_tab_bar_controller
+package com.cyl.tabbar.flutter_cyltabbar
 
 import android.app.Activity
 import android.content.Context
@@ -18,7 +18,7 @@ import io.flutter.plugin.common.MethodChannel
 import io.flutter.plugin.platform.PlatformView
 
 /**
- * The platform view of `cyl_tab_bar_controller` on Android: a [CYLTabBarHostView] (a CYLTabBarController made from a
+ * The platform view of `flutter_cyltabbar` on Android: a [CYLTabBarHostView] (a CYLTabBarController made from a
  * configuration, showing only its tab bar) with a method channel. The activity must be a FlutterFragmentActivity.
  */
 internal class CYLFlutterTabBarView(
@@ -30,11 +30,11 @@ internal class CYLFlutterTabBarView(
 ) : PlatformView, MethodChannel.MethodCallHandler {
 
   private val hostView = CYLTabBarHostView(context)
-  private val channel = MethodChannel(binding.binaryMessenger, "${CylTabBarControllerPlugin.VIEW_TYPE}/$viewId")
+  private val channel = MethodChannel(binding.binaryMessenger, "${FlutterCyltabbarPlugin.VIEW_TYPE}/$viewId")
 
   init {
     if (activity !is FragmentActivity) {
-      Log.e("cyl_tab_bar_controller", "CYLTabBar needs a FragmentActivity: make MainActivity extend FlutterFragmentActivity.")
+      Log.e("flutter_cyltabbar", "CYLTabBar needs a FragmentActivity: make MainActivity extend FlutterFragmentActivity.")
     }
     channel.setMethodCallHandler(this)
     hostView.activityProvider = { activity as? FragmentActivity }

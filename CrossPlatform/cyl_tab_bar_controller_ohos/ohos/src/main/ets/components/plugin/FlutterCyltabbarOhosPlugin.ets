@@ -25,11 +25,11 @@ import {
   CYLTabBarConfigurationResult
 } from 'cyltabbar';
 
-const VIEW_TYPE = 'cyl_tab_bar_controller/CYLTabBar';
+const VIEW_TYPE = 'flutter_cyltabbar/CYLTabBar';
 
-export default class CylTabBarControllerOhosPlugin implements FlutterPlugin {
+export default class FlutterCyltabbarOhosPlugin implements FlutterPlugin {
   getUniqueClassName(): string {
-    return 'CylTabBarControllerOhosPlugin';
+    return 'FlutterCyltabbarOhosPlugin';
   }
 
   onAttachedToEngine(binding: FlutterPluginBinding): void {
@@ -119,7 +119,7 @@ export class CYLTabBarPlatformView extends PlatformView implements MethodCallHan
       this.result = CYLTabBarConfiguration.resultWithConfiguration(configuration, '1.0.0', false);
     } catch (error) {
       // [EN] A bad configuration keeps the last one. [CN] 配置错误时保留上一个配置。
-      console.error(`cyl_tab_bar_controller: ${(error as Error).message}`);
+      console.error(`flutter_cyltabbar: ${(error as Error).message}`);
     }
   }
 }

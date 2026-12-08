@@ -6,7 +6,7 @@ import 'package:flutter/widgets.dart';
 
 export 'cyl_badge_attribute_key.dart';
 
-const String _viewType = 'cyl_tab_bar_controller/CYLAnimationView';
+const String _viewType = 'flutter_cyltabbar/CYLAnimationView';
 
 /// The URL of [file] with [options] in its fragment, sorted by name, like `CYLTabBarAnimationURLWithOptions()`.
 String animationURLWithOptions(String file, [Map<String, Object> options = const {}]) {

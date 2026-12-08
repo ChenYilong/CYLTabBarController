@@ -9,7 +9,7 @@ import 'package:flutter/widgets.dart';
 import 'cyl_touch_regions.dart';
 
 /// The platform view type registered by the iOS and Android plugins.
-const String _viewType = 'cyl_tab_bar_controller/CYLTabBar';
+const String _viewType = 'flutter_cyltabbar/CYLTabBar';
 
 /// A tab image.
 ///

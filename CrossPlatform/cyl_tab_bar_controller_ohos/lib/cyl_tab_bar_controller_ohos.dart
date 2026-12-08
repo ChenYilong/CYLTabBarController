@@ -7,7 +7,7 @@ import 'package:flutter/widgets.dart';
 import 'package:cyl_tab_bar_controller/cyl_tab_bar_controller.dart';
 
 /// Registers the HarmonyOS view of [CYLTabBar] at startup.
-class CylTabBarControllerOhos {
+class FlutterCyltabbarOhos {
   /// Called by the generated plugin registrant of a HarmonyOS build.
   static void registerWith() {
     CYLTabBar.platformViewBuilder = (viewType, creationParams, onCreated) => OhosView(

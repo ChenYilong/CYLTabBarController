@@ -759,7 +759,7 @@ UIKit code, so nothing below is a build.
   `docs/Merge-To-Master.md`) is replaced by the mirror `https://github.com/ChenYilong/CYLTabBarController-Swift.git`, `from: "1.100.2"`
   (the newest published mirror tag; `git ls-remote --tags` shows 1.100.1 and 1.100.2). While developing the library, the example uses the
   CocoaPods path in `example/ios/Podfile`.
-- `CylTabBarControllerPlugin.m`: the angle-bracket include of `CYLTabBarController.h` (defect 2) is guarded with `__has_include`; the existing
+- `FlutterCyltabbarPlugin.m`: the angle-bracket include of `CYLTabBarController.h` (defect 2) is guarded with `__has_include`; the existing
   `@import CYLTabBarController;` branch serves Swift Package Manager.
 - Evidence: `swift package dump-package` in the plugin folder prints the manifest (2 dependencies, target `cyl_tab_bar_controller`). In a scratch
   copy with a stub `FlutterFramework` package, `swift package resolve` ends with "Working copy of ...CYLTabBarController-Swift.git resolved

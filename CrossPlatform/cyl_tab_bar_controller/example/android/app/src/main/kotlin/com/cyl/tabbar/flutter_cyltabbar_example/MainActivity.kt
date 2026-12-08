@@ -1,4 +1,4 @@
-package com.cyl.cyl_tab_bar_controller_example
+package com.cyl.tabbar.flutter_cyltabbar_example
 
 import io.flutter.embedding.android.FlutterFragmentActivity
 

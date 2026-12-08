@@ -34,10 +34,10 @@ flutter:
   plugin:
     platforms:
       android:
-        package: com.cyl.cyl_tab_bar_controller
-        pluginClass: CylTabBarControllerPlugin
+        package: com.cyl.tabbar.flutter_cyltabbar
+        pluginClass: FlutterCyltabbarPlugin
       ios:
-        pluginClass: CylTabBarControllerPlugin
+        pluginClass: FlutterCyltabbarPlugin
 
   # To add assets to your plugin package, add an assets section, like this:
   # assets:
