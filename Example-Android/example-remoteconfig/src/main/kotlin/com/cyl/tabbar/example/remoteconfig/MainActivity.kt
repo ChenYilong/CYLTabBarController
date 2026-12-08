@@ -92,10 +92,7 @@ class MainActivity : DemoTabBarActivity() {
         setTheme(R.style.Theme_CYLTabBarExample)
         store = SkinStore(this)
         if (savedInstanceState == null) {
-            // [EN] The scripts' hand on the fake server, before anything reads it. [CN] 脚本对 fake 服务器的操作，在任何读取之前。
-            if (intent.hasExtra("CYLFakeOffline")) FakeRemoteConfigBackend.setOffline(this, intent.getStringExtra("CYLFakeOffline") == "true")
-            intent.getStringExtra("CYLFakePublish")?.takeIf { it.isNotBlank() }?.let { FakeRemoteConfigBackend.publish(this, it) }
-            intent.getStringExtra("CYLFakeBadge")?.let { FakeRemoteConfigBackend.publishBadge(this, "message", if (it == "none") "" else it) }
+            applyLaunchExtras()
             // [EN] Only a cold start activates what an earlier session fetched for it. [CN] 只有冷启动才会激活之前会话为它拉取的内容。
             store.promotePending()
         }
@@ -112,21 +109,31 @@ class MainActivity : DemoTabBarActivity() {
             onUpdate = { runOnUiThread { if (!isFinishing && store.realtime) fetch(Mode.LIVE, viaRealtime = true) } },
             onError = { error -> Log.w(TAG, "Firebase real-time updates: $error") },
         )
-        receiver = object : BroadcastReceiver() {
-            override fun onReceive(context: Context, intent: Intent) {
-                if (intent.hasExtra("offline")) FakeRemoteConfigBackend.setOffline(context, intent.getStringExtra("offline") == "true")
-                intent.getStringExtra("skin")?.takeIf { it.isNotBlank() }?.let {
-                    FakeRemoteConfigBackend.publish(context, it, intent.getStringExtra("follows")?.let { value -> value == "true" })
-                }
-                // [EN] `--es badge NEW|dot|12|none`: the Message tab's badge. [CN] `--es badge NEW|dot|12|none`：Message Tab 的角标。
-                intent.getStringExtra("badge")?.let { FakeRemoteConfigBackend.publishBadge(context, "message", if (it == "none") "" else it) }
-                notifyPages()
-            }
-        }.also { ContextCompat.registerReceiver(this, it, IntentFilter(FakeRemoteConfigBackend.ACTION_PUBLISH), ContextCompat.RECEIVER_EXPORTED) }
+        receiver = registerPublishReceiver()
         if (savedInstanceState == null) intent.getStringExtra("CYLRemoteConfigMode")?.let { name ->
             Mode.values().firstOrNull { it.name.equals(name, ignoreCase = true) }?.let { fetch(it) }
         }
     }
+
+    /** [EN] The scripts' hand on the fake server, before anything reads it (launch extras). [CN] 脚本对 fake 服务器的操作，在任何读取之前（启动 extra）。 */
+    private fun applyLaunchExtras() {
+        if (intent.hasExtra("CYLFakeOffline")) FakeRemoteConfigBackend.setOffline(this, intent.getStringExtra("CYLFakeOffline") == "true")
+        intent.getStringExtra("CYLFakePublish")?.takeIf { it.isNotBlank() }?.let { FakeRemoteConfigBackend.publish(this, it) }
+        intent.getStringExtra("CYLFakeBadge")?.let { FakeRemoteConfigBackend.publishBadge(this, "message", if (it == "none") "" else it) }
+    }
+
+    /** [EN] The broadcast `FakeRemoteConfigBackend.ACTION_PUBLISH`: the scripts publish on the fake server while the app runs. [CN] 广播 `FakeRemoteConfigBackend.ACTION_PUBLISH`：App 运行时脚本向 fake 服务器发布。 */
+    private fun registerPublishReceiver(): BroadcastReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context, intent: Intent) {
+            if (intent.hasExtra("offline")) FakeRemoteConfigBackend.setOffline(context, intent.getStringExtra("offline") == "true")
+            intent.getStringExtra("skin")?.takeIf { it.isNotBlank() }?.let {
+                FakeRemoteConfigBackend.publish(context, it, intent.getStringExtra("follows")?.let { value -> value == "true" })
+            }
+            // [EN] `--es badge NEW|dot|12|none`: the Message tab's badge. [CN] `--es badge NEW|dot|12|none`：Message Tab 的角标。
+            intent.getStringExtra("badge")?.let { FakeRemoteConfigBackend.publishBadge(context, "message", if (it == "none") "" else it) }
+            notifyPages()
+        }
+    }.also { ContextCompat.registerReceiver(this, it, IntentFilter(FakeRemoteConfigBackend.ACTION_PUBLISH), ContextCompat.RECEIVER_EXPORTED) }
 
     override fun onDestroy() {
         CYLThemeManager.defaultManager.removeListener(themeListener)

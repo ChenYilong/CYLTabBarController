@@ -24,7 +24,7 @@ function cylFirebaseWebConfigOf(value) {
   if (!value || typeof value !== 'object') return null
   const field = (key) => (typeof value[key] === 'string' ? value[key].trim() : '')
   const config = { projectId: field('projectId'), apiKey: field('apiKey'), appId: field('appId') }
-  if (!config.projectId || !config.apiKey || config.appId.indexOf(':web:') < 0) return null
+  if (!config.projectId || !config.apiKey || !config.appId.includes(':web:')) return null
   // [EN] Sent as Referer when the API key is restricted to websites (secret CYL_FIREBASE_WEB_REFERER). [CN] API key 限制为网站时作为 Referer 发送（secret CYL_FIREBASE_WEB_REFERER）。
   if (field('referer')) config.referer = field('referer')
   return config
@@ -95,7 +95,7 @@ function cylFirebaseRestBackend(config, request, nextVersion, instanceId) {
           callback(null, { version: nextVersion(), values })
         },
         fail(error) {
-          callback(new Error((error && error.errMsg) || 'request failed'))
+          callback(new Error(error?.errMsg || 'request failed'))
         },
       }))
     },

@@ -78,6 +78,7 @@ function cylPublishedValue(template, key) {
     const value = JSON.parse(template)?.parameters?.[key]?.defaultValue?.value
     return value === undefined || value === null ? null : String(value)
   } catch (error) {
+    // [EN] A template that is not JSON publishes nothing. [CN] 不是 JSON 的模板不发布任何内容。
     return null
   }
 }
@@ -97,7 +98,7 @@ function cylWithPublished(template, skin, followsSystem) {
 function cylWithBadge(template, identifier, value) {
   const root = JSON.parse(template)
   const parameter = root?.parameters?.[CYL_ITEMS_KEY]
-  if (!parameter || !parameter.defaultValue) return template
+  if (!parameter?.defaultValue) return template
   const items = JSON.parse(parameter.defaultValue.value)
   items.forEach((item) => {
     if (item && item.CYLTabBarItemIdentifier === identifier) item[CYL_BADGE_KEY] = value
@@ -131,9 +132,10 @@ function cylFakeBackend(storage, seed, schedule) {
       const items = cylPublishedValue(backend.template(), CYL_ITEMS_KEY)
       if (!items) return null
       try {
-        const item = JSON.parse(items).find((candidate) => candidate && candidate.CYLTabBarItemIdentifier === identifier)
+        const item = JSON.parse(items).find((candidate) => candidate?.CYLTabBarItemIdentifier === identifier)
         return item && item[CYL_BADGE_KEY] !== undefined ? String(item[CYL_BADGE_KEY]) : null
       } catch (error) {
+        // [EN] Tabs that are not JSON have no badge. [CN] 不是 JSON 的 Tab 没有角标。
         return null
       }
     },
@@ -181,7 +183,7 @@ function cylFakeBackend(storage, seed, schedule) {
 }
 
 function cylSubscribe(listener) {
-  if (cylRealtimeListeners.indexOf(listener) < 0) cylRealtimeListeners.push(listener)
+  if (!cylRealtimeListeners.includes(listener)) cylRealtimeListeners.push(listener)
 }
 
 function cylUnsubscribe(listener) {
@@ -202,7 +204,7 @@ function cylValuesFromTemplate(text) {
   if (!parameters || typeof parameters !== 'object') throw new Error('The template has no "parameters" object.')
   const strings = {}
   Object.keys(parameters).forEach((key) => {
-    const defaultValue = (parameters[key] || {}).defaultValue
+    const defaultValue = parameters[key]?.defaultValue
     if (!defaultValue || defaultValue.useInAppDefault === true || typeof defaultValue.value !== 'string') return
     strings[key] = defaultValue.value
   })
@@ -220,7 +222,7 @@ function cylValuesFromStrings(strings) {
     if (!key.startsWith('CYL') || typeof strings[key] !== 'string') return
     const value = strings[key].trim()
     if (!value) return
-    values[key] = value[0] === '{' || value[0] === '[' ? JSON.parse(value) : value
+    values[key] = value.startsWith('{') || value.startsWith('[') ? JSON.parse(value) : value
   })
   return values
 }
@@ -459,7 +461,7 @@ function cylMix(a, b, amount) {
  * [CN] 玻璃 Tag 背后的背板：由皮肤的 TabBar 色向强调色渐变；没有颜色的皮肤使用演示的薄荷灰渐变（Android 的 Skins.plateColors），以及在其上易读的文字颜色。
  */
 function cylPlate(skin) {
-  const colors = skin && skin.bar
+  const colors = skin?.bar
     ? [skin.bar, cylMix(skin.bar, skin.tint || skin.bar, 0.45), cylMix(skin.bar, skin.tint || skin.bar, 0.8)]
     : ['#A6FFE8', '#AFDCD9', '#B8B8C9']
   const luminance = colors.map((color) => {

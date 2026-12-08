@@ -43,11 +43,12 @@ export function cylFirebaseWebConfigOf(text: string | undefined): CYLFirebaseWeb
   try {
     root = JSON.parse(text) as Record<string, Object>;
   } catch (error) {
+    // [EN] A file that is not JSON is no settings: the fake server is used. [CN] 不是 JSON 的文件不算设置：使用 fake 服务器。
     return undefined;
   }
   const field = (key: string): string => (root !== undefined && typeof root[key] === 'string') ? (root[key] as string).trim() : '';
   const config: CYLFirebaseWebConfig = { projectId: field('projectId'), apiKey: field('apiKey'), appId: field('appId') };
-  if (config.projectId.length === 0 || config.apiKey.length === 0 || config.appId.indexOf(':web:') < 0) {
+  if (config.projectId.length === 0 || config.apiKey.length === 0 || !config.appId.includes(':web:')) {
     return undefined;
   }
   if (field('referer').length > 0) {
@@ -63,9 +64,7 @@ export function cylFirebaseWebConfigOf(text: string | undefined): CYLFirebaseWeb
  */
 export function cylFirebaseFetchRequest(config: CYLFirebaseWebConfig, instanceId: string, referer?: string): CYLFirebaseFetchRequest {
   const headers: Record<string, string> = { 'Content-Type': 'application/json', 'X-Goog-Api-Key': config.apiKey };
-  if (referer === undefined) {
-    referer = config.referer;
-  }
+  referer ??= config.referer;
   if (referer !== undefined && referer.length > 0) {
     headers['Referer'] = referer;
   }
@@ -92,7 +91,8 @@ export function cylValuesFromFetchAnswer(status: number, text: string): Record<s
   const values: Record<string, string> = {};
   if (entries !== undefined && entries !== null && typeof entries === 'object') {
     Object.keys(entries).forEach((key: string) => {
-      values[key] = String(entries[key]);
+      const value: Object = entries[key];
+      values[key] = typeof value === 'string' ? value : JSON.stringify(value);
     });
   }
   if (Object.keys(values).length === 0) {

@@ -15,6 +15,13 @@ import { SKINS, THEME_ICONS, type CYLSkin } from '../CYLSkins';
 export type Configuration = Record<string, unknown>;
 export type Badges = Record<string, Record<string, unknown>>;
 
+/** [EN] A remote value as text: a string as it is, a number or boolean as written, anything else as JSON. [CN] 远程值的文本：字符串原样，数字与布尔值按字面，其他转为 JSON。 */
+export function asText(value: unknown): string {
+  if (typeof value === 'string') return value;
+  if (typeof value === 'number' || typeof value === 'boolean') return `${value}`;
+  return JSON.stringify(value) ?? '';
+}
+
 export const THEME_IDENTIFIER = 'CYLTabBarControllerThemeIdentifier';
 export const THEMES = 'CYLTabBarControllerThemes';
 export const ITEMS = 'CYLTabBarControllerTabBarItemsAttributes';
@@ -175,8 +182,8 @@ export function tabBarConfiguration(overlay: Configuration, dark: boolean): Conf
 /** [EN] `badges=<tab>:<value> ...`, `none` when there is none. [CN] `badges=<Tab>:<值> ...`，没有时为 `none`。 */
 export function badgesLine(badges: Badges): string {
   const shown = Object.entries(badges)
-    .filter(([, badge]) => String(badge[BADGE_VALUE] ?? '') !== '')
-    .map(([tab, badge]) => `${tab}:${String(badge[BADGE_VALUE])}`);
+    .filter(([, badge]) => asText(badge[BADGE_VALUE] ?? '') !== '')
+    .map(([tab, badge]) => `${tab}:${asText(badge[BADGE_VALUE])}`);
   return `badges=${shown.length > 0 ? shown.join(' ') : 'none'}`;
 }
 
@@ -191,7 +198,7 @@ function publishedParameters(template: string): Record<string, { defaultValue?: 
 
 export function publishedValue(template: string, key: string): string | undefined {
   const value = publishedParameters(template)[key]?.defaultValue?.value;
-  return value == null ? undefined : String(value);
+  return value == null ? undefined : asText(value);
 }
 
 export function withPublished(template: string, skin: string, followsSystem?: boolean): string {
@@ -221,7 +228,7 @@ export function withBadge(template: string, identifier: string, value: string): 
 export class FakeRemoteConfigServer {
   version = 1;
   offline = false;
-  private listeners = new Set<(version: number) => void>();
+  private readonly listeners = new Set<(version: number) => void>();
 
   constructor(public template: string) {}
 
@@ -247,7 +254,7 @@ export class FakeRemoteConfigServer {
     if (!items) return undefined;
     const item = (JSON.parse(items) as Array<Record<string, unknown>>).find((entry) => entry.CYLTabBarItemIdentifier === identifier);
     const value = item?.[BADGE_VALUE];
-    return value == null ? undefined : String(value);
+    return value == null ? undefined : asText(value);
   }
 
   /** [EN] A fetch: the latency, then [version, template]; fails while offline. [CN] 一次拉取：等待后返回 [版本, 模板]；离线时失败。 */
@@ -261,7 +268,7 @@ export class FakeRemoteConfigServer {
     this.template = template;
     this.version += 1;
     const version = this.version;
-    for (const listener of [...this.listeners]) setTimeout(() => listener(version), 0);
+    for (const listener of this.listeners) setTimeout(() => listener(version), 0);
     return version;
   }
 }
@@ -307,15 +314,15 @@ export function plateColors(skin: CYLSkin): string[] {
 export function textOn(plate: string[]): string {
   const luminance =
     plate.map((hex) => {
-      const value = parseInt(hex.slice(1), 16);
+      const value = Number.parseInt(hex.slice(1), 16);
       return (0.299 * ((value >> 16) & 0xff) + 0.587 * ((value >> 8) & 0xff) + 0.114 * (value & 0xff)) / 255;
     }).reduce((a, b) => a + b, 0) / plate.length;
   return luminance < 0.55 ? '#FFFFFF' : '#1C1C1E';
 }
 
 function mix(color: string, other: string, amount: number): string {
-  const a = parseInt(color.slice(1), 16);
-  const b = parseInt(other.slice(1), 16);
+  const a = Number.parseInt(color.slice(1), 16);
+  const b = Number.parseInt(other.slice(1), 16);
   const channel = (shift: number) => Math.trunc(((a >> shift) & 0xff) * (1 - amount) + ((b >> shift) & 0xff) * amount);
   return `#${[16, 8, 0].map((shift) => channel(shift).toString(16).padStart(2, '0')).join('').toUpperCase()}`;
 }

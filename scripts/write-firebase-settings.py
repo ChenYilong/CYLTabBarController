@@ -49,7 +49,7 @@ def decoded(name):
         return None
     try:
         return base64.b64decode(''.join(text.split()), validate=True)
-    except (binascii.Error, ValueError) as error:
+    except ValueError as error:  # [EN] binascii.Error is a ValueError [CN] binascii.Error 是 ValueError
         raise ValueError('%s is not base64 (%s). Make it with: base64 -w0 <file>' % (name, error))
 
 
@@ -67,7 +67,7 @@ def google_services(required):
         return
     try:
         root = json.loads(data.decode('utf-8'))
-    except (UnicodeDecodeError, ValueError) as error:
+    except ValueError as error:  # [EN] UnicodeDecodeError is a ValueError [CN] UnicodeDecodeError 是 ValueError
         raise ValueError('CYL_GOOGLE_SERVICES_JSON_BASE64 is not a JSON file (%s)' % error)
     packages = {client.get('client_info', {}).get('android_client_info', {}).get('package_name') for client in root.get('client', []) if isinstance(client, dict)}
     print('CYL_GOOGLE_SERVICES_JSON_BASE64: project %s, Android apps %s' % (root.get('project_info', {}).get('project_id'), sorted(p for p in packages if p)))
@@ -89,7 +89,7 @@ def web_config(required):
         return
     try:
         config = json.loads(data.decode('utf-8'))
-    except (UnicodeDecodeError, ValueError) as error:
+    except ValueError as error:  # [EN] UnicodeDecodeError is a ValueError [CN] UnicodeDecodeError 是 ValueError
         raise ValueError('CYL_FIREBASE_WEB_CONFIG_JSON_BASE64 is not JSON (%s). The console shows a JavaScript object: quote every key, then base64 it' % error)
     if not isinstance(config, dict) or not all(isinstance(config.get(key), str) and config[key].strip() for key in ('projectId', 'apiKey', 'appId')):
         raise ValueError('CYL_FIREBASE_WEB_CONFIG_JSON_BASE64 needs projectId, apiKey and appId')
@@ -106,24 +106,29 @@ def web_config(required):
     write(WEB_JS, ('// Written by scripts/write-firebase-settings.py; never committed (.gitignore).\nmodule.exports = ' + text).encode('utf-8'))
 
 
-def google_service_info(required):
+def write_service_info(name, relative, bundle):
+    """[EN] Checks and writes one GoogleService-Info.plist; ValueError when it is not valid. [CN] 检查并写出一个 GoogleService-Info.plist；无效时抛出 ValueError。"""
     import plistlib
+    data = decoded(name)
+    if data is None:
+        return
+    try:
+        info = plistlib.loads(data)
+    except Exception as error:
+        raise ValueError('%s is not a property list (%s)' % (name, error))
+    if not isinstance(info, dict) or not all(isinstance(info.get(key), str) and info[key] for key in ('GOOGLE_APP_ID', 'API_KEY', 'PROJECT_ID', 'BUNDLE_ID')):
+        raise ValueError('%s needs GOOGLE_APP_ID, API_KEY, PROJECT_ID and BUNDLE_ID' % name)
+    if info['BUNDLE_ID'] != bundle:
+        raise ValueError('%s is for the bundle ID %s, not %s: register an iOS app with %s and download its file' % (name, info['BUNDLE_ID'], bundle, bundle))
+    print('%s: project %s, bundle %s' % (name, info['PROJECT_ID'], info['BUNDLE_ID']))
+    write(relative, data)
+
+
+def google_service_info(required):
     errors = []
     for example, name, relative, bundle in GOOGLE_SERVICE_INFO:
         try:
-            data = decoded(name)
-            if data is None:
-                continue
-            try:
-                info = plistlib.loads(data)
-            except Exception as error:
-                raise ValueError('%s is not a property list (%s)' % (name, error))
-            if not isinstance(info, dict) or not all(isinstance(info.get(key), str) and info[key] for key in ('GOOGLE_APP_ID', 'API_KEY', 'PROJECT_ID', 'BUNDLE_ID')):
-                raise ValueError('%s needs GOOGLE_APP_ID, API_KEY, PROJECT_ID and BUNDLE_ID' % name)
-            if info['BUNDLE_ID'] != bundle:
-                raise ValueError('%s is for the bundle ID %s, not %s: register an iOS app with %s and download its file' % (name, info['BUNDLE_ID'], bundle, bundle))
-            print('%s: project %s, bundle %s' % (name, info['PROJECT_ID'], info['BUNDLE_ID']))
-            write(relative, data)
+            write_service_info(name, relative, bundle)
         except ValueError as error:
             if example in required:
                 errors.append(str(error))

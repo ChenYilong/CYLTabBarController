@@ -34,7 +34,7 @@
  * Firebase 控制台发布的版本以实时更新到达；没有该文件时使用 fake 服务器。2026-12-09（Windows）已运行：Jest（纯逻辑）与 `tsc`；尚未在设备或模拟器上运行（之前的 3 皮肤版本已于
  * 2026-12-08 运行）。
  */
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useReducer, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, useColorScheme, View } from 'react-native';
 import { CYLTabBar } from 'react-native-cyltabbar';
 
@@ -112,7 +112,7 @@ const firebase = firebaseSourceIfConfigured();
 
 type Mode = 'live' | 'pending';
 
-function Tag({ label, onPress }: { label: string; onPress: () => void }) {
+function Tag({ label, onPress }: Readonly<{ label: string; onPress: () => void }>) {
   return (
     <Pressable style={styles.tag} onPress={onPress}>
       <Text style={styles.tagText}>{label}</Text>
@@ -120,19 +120,19 @@ function Tag({ label, onPress }: { label: string; onPress: () => void }) {
   );
 }
 
-function SkinScreen({ onRelaunch }: { onRelaunch: () => void }) {
+function SkinScreen({ onRelaunch }: Readonly<{ onRelaunch: () => void }>) {
   const dark = useColorScheme() === 'dark';
   // [EN] A. at launch: a "cold start" activates the pending values first. [CN] A. 启动时：「冷启动」先激活待生效的值。
   const [overlay, setOverlay] = useState<Configuration>(() => {
     store.promotePending();
-    return { ...(store.active ?? {}) };
+    return { ...store.active };
   });
   const [selected, setSelected] = useState(0);
   const [status, setStatus] = useState('');
-  const [, setTick] = useState(0);
+  // [EN] Redraws after a change of the fake server, which is not React state. [CN] fake 服务器（不是 React 状态）变化后重绘。
+  const [, refresh] = useReducer((tick: number) => tick + 1, 0);
   const overlayRef = useRef(overlay);
   overlayRef.current = overlay;
-  const refresh = () => setTick((tick) => tick + 1);
 
   const activeVersion = Number(overlay[FETCHED_VERSION] ?? 0);
   const skin = shownSkin(overlay, dark);
@@ -152,7 +152,9 @@ function SkinScreen({ onRelaunch }: { onRelaunch: () => void }) {
   const fetchValues = useCallback(
     async (mode: Mode, viaRealtime = false, fromUrl = false) => {
       const sdk = fromUrl ? undefined : firebase;
-      const source = fromUrl ? 'TemplateUrl' : sdk ? 'FirebaseSdk' : 'FakeServer';
+      let source = 'FakeServer';
+      if (fromUrl) source = 'TemplateUrl';
+      else if (sdk) source = 'FirebaseSdk';
       const now = Date.now();
       // [EN] The SDK throttles on its own. [CN] SDK 自己限流。
       if (!fromUrl && !sdk && store.throttled(now, viaRealtime)) {
@@ -211,7 +213,7 @@ function SkinScreen({ onRelaunch }: { onRelaunch: () => void }) {
   const serverBadge = server.badge('message');
   const serverLine =
     `server v${server.version} skin=${server.skin}${server.offline ? ' (offline)' : ''} | app v${activeVersion} skin=${skin}` +
-    ` | server badge message=${serverBadge ? serverBadge : 'none'}`;
+    ` | server badge message=${serverBadge || 'none'}`;
   const items = tabBarItems(overlay, dark);
 
   return (

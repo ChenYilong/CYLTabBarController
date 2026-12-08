@@ -39,6 +39,7 @@ function cylFirebaseWebConfig() {
   try {
     return firebaseRest.cylFirebaseWebConfigOf(require('../../utils/cyl_firebase_web_config'));
   } catch (error) {
+    // [EN] No settings file (it is never committed): the fake server is used. [CN] 没有设置文件（从不提交）：使用 fake 服务器。
     return null;
   }
 }
@@ -70,6 +71,7 @@ const cylStorage = {
       const value = wx.getStorageSync(key);
       return value === '' ? undefined : value;
     } catch (error) {
+      // [EN] Storage that cannot be read counts as empty: the demo starts from the bundled look. [CN] 无法读取的存储视为空：演示从内置外观开始。
       return undefined;
     }
   },
@@ -79,7 +81,7 @@ const cylStorage = {
 
 function cylSystemTheme() {
   const info = typeof wx.getAppBaseInfo === 'function' ? wx.getAppBaseInfo() : wx.getSystemInfoSync();
-  return info && info.theme === 'dark' ? 'dark' : 'light';
+  return info?.theme === 'dark' ? 'dark' : 'light';
 }
 
 Page({
@@ -190,9 +192,10 @@ Page({
         { title: name, subtitle: `Publishes ${name} to the fake server as a new template version.`, action: () => { backend.publish(name, store.publishFollows()); this.cylRefresh(); } }
       )) },
       // [EN] A fixed badge, the kind Remote Config suits (not a live count). [CN] 适合 Remote Config 的固定角标（不是实时计数）。
-      { id: 'badges', title: 'Publish a badge on Message (CYLTabBarItemBadgeValue)', rows: ['NEW', 'dot', '12', 'none'].map((value) => (
-        { title: `Badge: ${value}`, subtitle: `Publishes CYLTabBarItemBadgeValue = ${value === 'none' ? '""' : `"${value}"`} for the Message tab; the app shows it after a fetch.`, action: () => { backend.publishBadge('message', value === 'none' ? '' : value); this.cylRefresh(); } }
-      )) },
+      { id: 'badges', title: 'Publish a badge on Message (CYLTabBarItemBadgeValue)', rows: ['NEW', 'dot', '12', 'none'].map((value) => {
+        const published = value === 'none' ? '""' : '"' + value + '"';
+        return { title: `Badge: ${value}`, subtitle: `Publishes CYLTabBarItemBadgeValue = ${published} for the Message tab; the app shows it after a fetch.`, action: () => { backend.publishBadge('message', value === 'none' ? '' : value); this.cylRefresh(); } };
+      }) },
     ];
     this.cylActions = {};
     return sections.map((section) => {
@@ -206,7 +209,7 @@ Page({
 
   /** [EN] `tagtap` {section: 0, item} from the tag list of the section `data-section`. [CN] 来自 `data-section` 分组 TagList 的 `tagtap`。 */
   cylOnTag(event) {
-    const action = this.cylActions && this.cylActions[`${event.currentTarget.dataset.section}:${event.detail.item}`];
+    const action = this.cylActions?.[`${event.currentTarget.dataset.section}:${event.detail.item}`];
     if (action) action();
   },
 

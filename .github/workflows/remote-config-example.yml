@@ -270,7 +270,9 @@ jobs:
         working-directory: CrossPlatform/flutter_cyltabbar/example
         run: |
           set -eu
-          flutter pub get
+          # [EN] pubspec.lock is never committed (AGENTS.md); the versions are bounded by the example's pubspec.yaml, and this job only builds a
+          #      test APK. [CN] pubspec.lock 从不提交（AGENTS.md）；版本受示例 pubspec.yaml 约束，该任务只构建测试 APK。
+          flutter pub get  # NOSONAR githubactions:S8550 (lock files are never committed, see the comment above)
           flutter test test/remote_config_firebase_test.dart test/remote_config_skin_test.dart
           # [EN] Release (AOT): a debug APK started without the flutter tool stops with "Can't load Kernel binary: Invalid SDK hash".
           # [CN] Release（AOT）：不经 flutter 工具启动的调试 APK 会因 "Can't load Kernel binary: Invalid SDK hash" 而停止。

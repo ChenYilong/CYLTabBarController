@@ -220,6 +220,7 @@ export function cylOverlayFromJSON(text: string | undefined): CYLSkinOverlay | u
     };
     return overlay;
   } catch (error) {
+    // [EN] A stored overlay that is not JSON counts as none (the bundled look). [CN] 不是 JSON 的已保存覆盖层视为没有（使用内置外观）。
     return undefined;
   }
 }
@@ -248,6 +249,7 @@ export function cylRemoteSkinColors(themesJSON: string | undefined, name: string
     };
     return colors;
   } catch (error) {
+    // [EN] Remote skins that are not JSON give no colors: the skin falls back to the default. [CN] 不是 JSON 的远程皮肤没有颜色：皮肤退回到默认。
     return undefined;
   }
 }
@@ -269,7 +271,7 @@ export function cylRemoteSkinNames(themesJSON: string | undefined): string[] {
  * [CN] 要显示的皮肤，与 Skins.kt 的 `apply` 相同：未知名称为 "Default"；`followsSystem` 时深色模式选用 "Dark"。
  */
 export function cylChosenSkin(name: string | undefined, available: string[], followsSystem: boolean, dark: boolean): string {
-  const chosen = name !== undefined && available.indexOf(name) >= 0 ? name : CYL_DEFAULT_SKIN;
+  const chosen = name !== undefined && available.includes(name) ? name : CYL_DEFAULT_SKIN;
   return followsSystem && dark ? CYL_DARK_SKIN : chosen;
 }
 
@@ -305,7 +307,7 @@ function cylChannels(color: string): number[] | undefined {
   if (match === null) {
     return undefined;
   }
-  const value = parseInt(match[1], 16);
+  const value = Number.parseInt(match[1], 16);
   return [(value >> 16) & 0xFF, (value >> 8) & 0xFF, value & 0xFF];
 }
 
