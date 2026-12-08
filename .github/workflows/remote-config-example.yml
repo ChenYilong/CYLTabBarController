@@ -232,7 +232,7 @@ jobs:
           if-no-files-found: ignore
 
   # [EN] The Flutter example with the Firebase SDK (firebase_core, firebase_remote_config; the flutter_cyltabbar package never depends on
-  #      Firebase): google-services.json from the secret, the pure tests, a debug APK of lib/remote_config_demo.dart that fetches once at launch,
+  #      Firebase): google-services.json from the secret, the pure tests, a release APK of lib/remote_config_demo.dart that fetches once at launch,
   #      and the result line on an emulator. With the secret the source must be FirebaseSdk and remote=true.
   # [CN] 带 Firebase SDK 的 Flutter 示例（firebase_core、firebase_remote_config；flutter_cyltabbar 包从不依赖 Firebase）：由 secret 写出 google-services.json，
   #      运行纯逻辑测试，构建启动时拉取一次的 lib/remote_config_demo.dart 调试 APK，在模拟器上检查结果行。有该 secret 时来源必须是 FirebaseSdk 且 remote=true。
@@ -272,7 +272,9 @@ jobs:
           set -eu
           flutter pub get
           flutter test test/remote_config_firebase_test.dart test/remote_config_skin_test.dart
-          flutter build apk --debug -t lib/remote_config_demo.dart --dart-define=CYL_REMOTE_CONFIG_MODE=live --target-platform android-x64
+          # [EN] Release (AOT): a debug APK started without the flutter tool stops with "Can't load Kernel binary: Invalid SDK hash".
+          # [CN] Release（AOT）：不经 flutter 工具启动的调试 APK 会因 "Can't load Kernel binary: Invalid SDK hash" 而停止。
+          flutter build apk --release -t lib/remote_config_demo.dart --dart-define=CYL_REMOTE_CONFIG_MODE=live --target-platform android-x64
           # [EN] Whether the google-services plugin ran (it generates google_app_id). [CN] google-services 插件是否运行（它会生成 google_app_id）。
           if grep -rqs google_app_id build/app/generated/res/; then echo "google-services: applied"; else echo "google-services: not applied (no secret)"; fi
 
@@ -288,7 +290,7 @@ jobs:
         with:
           api-level: 34
           arch: x86_64
-          script: bash scripts/remote-config-example-check-flutter.sh CrossPlatform/flutter_cyltabbar/example/build/app/outputs/flutter-apk/app-debug.apk
+          script: bash scripts/remote-config-example-check-flutter.sh CrossPlatform/flutter_cyltabbar/example/build/app/outputs/flutter-apk/app-release.apk
 
       - name: Logcat 日志
         if: ${{ always() }}
