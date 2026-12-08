@@ -604,6 +604,55 @@ public let cylTabBarControllerManifestRoute = "CYLTabBarControllerManifestRoute"
 public let cylTabBarControllerConfigurationVersion = "CYLTabBarControllerConfigurationVersion"
 
 /**
+ * [EN] Configuration key (since 2026-12-09, PR #813; docs/Configuration-File.md, "Setting badges at initialization"): the animation of
+ *      every text badge from the configuration, a `CYLBadgeAnimationType` name (`none`, `scale`, `shake`, `bounce`, `breathe`,
+ *      `leftRightOnce`, `rightLeftOnce`, `fadeInOnce`, `rollingOnce`, `scaleOnce`, any letter case) or 0-9. Default `none`; an unknown
+ *      value is ignored with a warning; a badge's own `animation` wins. Protobuf: `CYLTabBarConfiguration` field 16.
+ * [CN] 配置键（2026-12-09 起，PR #813；docs/Configuration-File.md「初始化时指定角标」）：配置中所有文字角标的动画，`CYLBadgeAnimationType` 名称
+ *      （不区分大小写）或 0-9。默认 `none`；无法识别的值被忽略并给出警告；角标自己的 `animation` 优先。Protobuf：`CYLTabBarConfiguration` 字段 16。
+ */
+public let cylTabBarControllerBadgeAnimationType = "CYLTabBarControllerBadgeAnimationType"
+
+/**
+ * [EN] Tab item key (since 2026-12-09, PR #813), also inside `CYLTabBarControllerPlusButton`: the badge shown once the tab buttons
+ *      exist. Missing or `""`: no badge; `"dot"`: a dot; anything else: the text. A number becomes text (`5` and `5.0` → `"5"`). The
+ *      badge belongs to the item (a tab left out does not move it), a badge the app sets or clears later wins (a skin switch never
+ *      restores it), and a tab under "More" keeps it on its item. `-updateTabBarItemAtIndex:attributes:` with this key shows it.
+ *      Protobuf: `CYLTabBarItem` field 63.
+ * [CN] Tab item 键（2026-12-09 起，PR #813），也可写在 `CYLTabBarControllerPlusButton` 中：Tab 按钮创建后显示的角标。缺省或 `""`：无角标；
+ *      `"dot"`：红点；其他：文字。数字转为文字（`5` 与 `5.0` → `"5"`）。角标属于 item（被排除的 Tab 不会使其移位），App 之后设置或清除的角标优先
+ *      （换肤不会恢复），位于 "More" 中的 Tab 把角标保留在其 item 上。带此键调用 `-updateTabBarItemAtIndex:attributes:` 会显示它。
+ *      Protobuf：`CYLTabBarItem` 字段 63。
+ */
+public let cylTabBarItemBadgeValue = "CYLTabBarItemBadgeValue"
+
+/**
+ * [EN] Tab item key (since 2026-12-09, PR #813), also inside `CYLTabBarControllerPlusButton`: the badge's style, a dictionary of
+ *      `CYLBadgeAttributeKey` keys (`value`, `color`, `textColor`, `animation`, `radius`, `centerOffset`, `font`, `borderColor`,
+ *      `borderWidth`, `maximumNumber`, `respectsReduceMotion`, `minimumSize`, `contentInsets`, `accessibilityDescription`). With
+ *      `CYLTabBarItemBadgeValue` too, the style stays and the value replaces its `value`. An invalid style value is ignored.
+ *      Protobuf: `CYLTabBarItem` field 64 (`map<string, string>`).
+ * [CN] Tab item 键（2026-12-09 起，PR #813），也可写在 `CYLTabBarControllerPlusButton` 中：角标样式，`CYLBadgeAttributeKey` 键组成的字典。同时有
+ *      `CYLTabBarItemBadgeValue` 时保留样式，并用它替换其中的 `value`。无效的样式值被忽略。Protobuf：`CYLTabBarItem` 字段 64（`map<string, string>`）。
+ */
+public let cylTabBarItemBadgeAttributes = "CYLTabBarItemBadgeAttributes"
+
+/**
+ * [EN] Skin key (since 2026-12-09, PR #813), in a skin of `CYLTabBarControllerThemes` or at the top level: the background color of
+ *      every tab's badge from the configuration (`#RRGGBB`). A tab's own `color` wins; a skin switch restyles, never the value.
+ * [CN] 皮肤键（2026-12-09 起，PR #813），写在 `CYLTabBarControllerThemes` 的皮肤中或顶层：配置中所有 Tab 角标的背景色（`#RRGGBB`）。Tab 自身的
+ *      `color` 优先；换肤只更新样式，不恢复值。
+ */
+public let cylTabBarItemBadgeBackgroundColor = "CYLTabBarItemBadgeBackgroundColor"
+
+/**
+ * [EN] Skin key (since 2026-12-09, PR #813), in a skin or at the top level: the offset of every tab's badge, `"{x, y}"` or `[x, y]`.
+ *      A tab's own `centerOffset` wins.
+ * [CN] 皮肤键（2026-12-09 起，PR #813），写在皮肤中或顶层：所有 Tab 角标的偏移，`"{x, y}"` 或 `[x, y]`。Tab 自身的 `centerOffset` 优先。
+ */
+public let cylTabBarItemBadgePositionAdjustment = "CYLTabBarItemBadgePositionAdjustment"
+
+/**
  * [EN] The strings table, without ".strings" (default "Localizable"). [CN] 字符串表名，不含 ".strings"（默认 "Localizable"）。
  */
 public let cylTabBarLocalizationTableName = "CYLTabBarLocalizationTableName"

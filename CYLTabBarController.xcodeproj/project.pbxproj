@@ -44,6 +44,7 @@
 		1D9D1FB46E7566ADCC1D99A7 /* CYLTabBarBadgeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B887D29E195F991B3BDC0011 /* CYLTabBarBadgeView.swift */; };
 		1F05F48A469CC215DCC98BB3 /* CYLTabBarManifest.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2508034289AB8F3F4FFCC51 /* CYLTabBarManifest.swift */; };
 		CAFE08132C3064BD00000102 /* CYLRemoteConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = CAFE08132C3064BD00000101 /* CYLRemoteConfig.swift */; };
+		CAFE08132C3064BD00000104 /* CYLTabBarController+CYLConfigurationBadges.swift in Sources */ = {isa = PBXBuildFile; fileRef = CAFE08132C3064BD00000103 /* CYLTabBarController+CYLConfigurationBadges.swift */; };
 		1F4C67CB9C7571A666A2F1FB /* NSObject+CYLUtilsDeprecatedNames.swift in Sources */ = {isa = PBXBuildFile; fileRef = F308F08BD8B4F95BFE412D15 /* NSObject+CYLUtilsDeprecatedNames.swift */; };
 		1F5D1B2391F75B187117CF9E /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 5B8CBEA0C6DD60DCF8E50702 /* Foundation.framework */; };
 		1F6B09CA65ED8975A52CA891 /* UIImage+CYLTheme.h in Headers */ = {isa = PBXBuildFile; fileRef = ED11D4C15C040CE2FF02C084 /* UIImage+CYLTheme.h */; settings = {ATTRIBUTES = (Public, ); }; };
@@ -227,6 +228,7 @@
 		9AC0181B1FE90AA1001EC2D6 /* CYLPlusDemoChildViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9AC0181A1FE90AA1001EC2D6 /* CYLPlusDemoChildViewController.swift */; };
 		9AC0FFEE2C3064BD00000102 /* CYLLayoutBlockTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9AC0FFEE2C3064BD00000101 /* CYLLayoutBlockTests.swift */; };
 		CAFE08132C3064BD00000202 /* CYLRemoteConfigInterfacesTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CAFE08132C3064BD00000201 /* CYLRemoteConfigInterfacesTests.swift */; };
+		CAFE08132C3064BD00000204 /* CYLConfigurationBadgesTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CAFE08132C3064BD00000203 /* CYLConfigurationBadgesTests.swift */; };
 		9AC0FFEE2C3064BD00000202 /* CYLAnimationEventBridgeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9AC0FFEE2C3064BD00000201 /* CYLAnimationEventBridgeTests.swift */; };
 		9AC0FFEE2C3064BD00000302 /* CYLAnimationEventBridgeLazyInstallTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9AC0FFEE2C3064BD00000301 /* CYLAnimationEventBridgeLazyInstallTests.swift */; };
 		9AC0FFEE2C3064BD00000402 /* CYLRiveInputPassTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9AC0FFEE2C3064BD00000401 /* CYLRiveInputPassTests.swift */; };
@@ -751,6 +753,7 @@
 		9AC0181A1FE90AA1001EC2D6 /* CYLPlusDemoChildViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CYLPlusDemoChildViewController.swift; sourceTree = "<group>"; };
 		9AC0FFEE2C3064BD00000101 /* CYLLayoutBlockTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CYLLayoutBlockTests.swift; sourceTree = "<group>"; };
 		CAFE08132C3064BD00000201 /* CYLRemoteConfigInterfacesTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CYLRemoteConfigInterfacesTests.swift; sourceTree = "<group>"; };
+		CAFE08132C3064BD00000203 /* CYLConfigurationBadgesTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CYLConfigurationBadgesTests.swift; sourceTree = "<group>"; };
 		9AC0FFEE2C3064BD00000201 /* CYLAnimationEventBridgeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CYLAnimationEventBridgeTests.swift; sourceTree = "<group>"; };
 		9AC0FFEE2C3064BD00000301 /* CYLAnimationEventBridgeLazyInstallTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CYLAnimationEventBridgeLazyInstallTests.swift; sourceTree = "<group>"; };
 		9AC0FFEE2C3064BD00000401 /* CYLRiveInputPassTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CYLRiveInputPassTests.swift; sourceTree = "<group>"; };
@@ -807,6 +810,7 @@
 		A1D9FC857B42A6A8854A4624 /* CYLPlusButtonSubclass.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CYLPlusButtonSubclass.swift; sourceTree = "<group>"; };
 		A2508034289AB8F3F4FFCC51 /* CYLTabBarManifest.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = CYLTabBarManifest.swift; sourceTree = "<group>"; };
 		CAFE08132C3064BD00000101 /* CYLRemoteConfig.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = CYLRemoteConfig.swift; sourceTree = "<group>"; };
+		CAFE08132C3064BD00000103 /* CYLTabBarController+CYLConfigurationBadges.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = "CYLTabBarController+CYLConfigurationBadges.swift"; sourceTree = "<group>"; };
 		A2B3147B77FFDF7425ADB784 /* CYLTabBarController+CYLSelection.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = "CYLTabBarController+CYLSelection.swift"; sourceTree = "<group>"; };
 		A3950BF6A76EBE0344FCDD39 /* CYLAnimatedItemViewTests.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = CYLAnimatedItemViewTests.m; sourceTree = "<group>"; };
 		A45D5A42A9B49223C4D71D68 /* CYLTabBarController+CYLPlusSlot.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = "Swift/CYLTabBarController+CYLPlusSlot.swift"; sourceTree = "<group>"; };
@@ -1188,6 +1192,7 @@
 				7F9172D48BEAF2068F1068D5 /* CYLTabBarConfigurationParser+Protobuf.swift */,
 				A2508034289AB8F3F4FFCC51 /* CYLTabBarManifest.swift */,
 				CAFE08132C3064BD00000101 /* CYLRemoteConfig.swift */,
+				CAFE08132C3064BD00000103 /* CYLTabBarController+CYLConfigurationBadges.swift */,
 				D6625CF58D32A543C1A2CCB1 /* CYLTabBarItemAnimationService.swift */,
 				371125758FFE131F1694D932 /* CYLConstants+Keys.swift */,
 				7A7CF0FB4543A35EF940C526 /* UITabBarItem+CYLTabBarControllerExtention.swift */,
@@ -1504,6 +1509,7 @@
 				B7C0DE5A11A2233D4001FD01 /* CYLFlatDesignTintTests.swift */,
 				9AC0FFEE2C3064BD00000101 /* CYLLayoutBlockTests.swift */,
 				CAFE08132C3064BD00000201 /* CYLRemoteConfigInterfacesTests.swift */,
+				CAFE08132C3064BD00000203 /* CYLConfigurationBadgesTests.swift */,
 				9AC0FFEE2C3064BD00000501 /* CYLTabBarControllerDeallocTests.swift */,
 				9AC0FFEE2C3064BD00000511 /* CYLSystemBarsTests.swift */,
 				9AC0FFEE2C3064BD00000401 /* CYLRiveInputPassTests.swift */,
@@ -2411,6 +2417,7 @@
 				1AF794EEE36E91579646A5AF /* CYLTabBarConfigurationParser+Protobuf.swift in Sources */,
 				1F05F48A469CC215DCC98BB3 /* CYLTabBarManifest.swift in Sources */,
 				CAFE08132C3064BD00000102 /* CYLRemoteConfig.swift in Sources */,
+				CAFE08132C3064BD00000104 /* CYLTabBarController+CYLConfigurationBadges.swift in Sources */,
 				6A9D8EC79481DE480ABEE5AE /* CYLTabBarItemAnimationService.swift in Sources */,
 				6A8E99F1C0BE39EF522C57A5 /* CYLConstants+Keys.swift in Sources */,
 				4C147C7A9B9DEF52BF1CA2F8 /* UITabBarItem+CYLTabBarControllerExtention.swift in Sources */,
@@ -2528,6 +2535,7 @@
 				B7C0DE5A11A2233D4001FD02 /* CYLFlatDesignTintTests.swift in Sources */,
 				9AC0FFEE2C3064BD00000102 /* CYLLayoutBlockTests.swift in Sources */,
 				CAFE08132C3064BD00000202 /* CYLRemoteConfigInterfacesTests.swift in Sources */,
+				CAFE08132C3064BD00000204 /* CYLConfigurationBadgesTests.swift in Sources */,
 				9AC0FFEE2C3064BD00000502 /* CYLTabBarControllerDeallocTests.swift in Sources */,
 				9AC0FFEE2C3064BD00000512 /* CYLSystemBarsTests.swift in Sources */,
 				9AC0FFEE2C3064BD00000402 /* CYLRiveInputPassTests.swift in Sources */,

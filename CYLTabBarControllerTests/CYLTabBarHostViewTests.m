@@ -424,6 +424,82 @@ static NSDictionary<NSString *, NSString *> *CYLRemoteConfigValues(void) {
     [self waitForExpectations:@[ [self expectationForPredicate:built evaluatedWithObject:hostView handler:nil] ] timeout:30];
 }
 
+/// [EN] The badge text shown on page `index` of the host's controller: "" for a dot, nil without a badge.
+/// [CN] 宿主 controller 第 `index` 个页面显示的角标文字：红点为 ""，无角标为 nil。
+/// [EN] The first visible badge view inside `view` (the button, its icon or, without an icon, its title carries it).
+/// [CN] `view` 内第一个可见的角标视图（按钮、其图标或无图标时其标题承载角标）。
+static UIView<CYLBadgeTextDisplaying> *CYLHostTestsVisibleBadge(UIView *view) {
+    UIView<CYLBadgeTextDisplaying> *badge = view.cyl_badge;
+    if (badge && !badge.hidden && badge.alpha > 0.01 && badge.superview) {
+        return badge;
+    }
+    for (UIView *subview in view.subviews) {
+        if (subview.hidden) { continue; }
+        UIView<CYLBadgeTextDisplaying> *found = CYLHostTestsVisibleBadge(subview);
+        if (found) { return found; }
+    }
+    return nil;
+}
+
+static NSString *CYLHostTestsBadgeText(CYLTabBarHostView *hostView, NSUInteger index) {
+    UIViewController *page = hostView.tabBarController.viewControllers[index];
+    id host = [page cyl_getActualBadgeSuperView];
+    if ([host isKindOfClass:[UITabBarItem class]]) {
+        host = [(UITabBarItem *)host cyl_getActualBadgeSuperView];
+    }
+    if (![host isKindOfClass:[UIView class]]) {
+        return nil;
+    }
+    UIView<CYLBadgeTextDisplaying> *badge = CYLHostTestsVisibleBadge(host);
+    return badge ? (badge.text ?: @"") : nil;
+}
+
+/// [EN] Twin of Android's `anEmptyHostPropKeepsTheFilesBadgeAndAHostValueWins`: the wrappers' empty default `badgeValues` must
+///      not clear the configuration's badges; a host value wins; a tab the host badged is cleared by the host.
+/// [CN] Android `anEmptyHostPropKeepsTheFilesBadgeAndAHostValueWins` 的对应测试：封装层空的默认 `badgeValues` 不能清除配置中的角标；
+///      宿主的值优先；宿主显示过角标的 Tab 由宿主清除。
+- (void)testAnEmptyHostValueKeepsTheFilesBadgeAndAHostValueWins {
+    CYLTabBarHostView *hostView = [self hostViewInWindow];
+    hostView.badgeValues = @[];
+    hostView.configuration = @{ CYLTabBarControllerTabBarItemsAttributes : @[
+        @{ CYLTabBarItemTitle : @"Home", @"CYLTabBarItemBadgeValue" : @"3" },
+        @{ CYLTabBarItemTitle : @"Mine", @"CYLTabBarItemBadgeValue" : @"dot" } ] };
+    [self waitForTabBarControllerOf:hostView];
+    [NSRunLoop.mainRunLoop runUntilDate:[NSDate dateWithTimeIntervalSinceNow:1.2]];
+    XCTAssertEqualObjects(CYLHostTestsBadgeText(hostView, 0), @"3", @"the file's badge");
+    XCTAssertEqualObjects(CYLHostTestsBadgeText(hostView, 1), @"", @"the file's dot");
+    hostView.badgeValues = @[ @"8" ];
+    [hostView layoutIfNeeded];
+    [NSRunLoop.mainRunLoop runUntilDate:[NSDate dateWithTimeIntervalSinceNow:1.2]];
+    XCTAssertEqualObjects(CYLHostTestsBadgeText(hostView, 0), @"8", @"the host's value wins");
+    XCTAssertEqualObjects(CYLHostTestsBadgeText(hostView, 1), @"", @"a tab the host was given nothing for keeps the file's badge");
+    hostView.badgeValues = @[];
+    [hostView layoutIfNeeded];
+    [NSRunLoop.mainRunLoop runUntilDate:[NSDate dateWithTimeIntervalSinceNow:1.2]];
+    XCTAssertNil(CYLHostTestsBadgeText(hostView, 0), @"a tab the host badged is cleared by the host");
+}
+
+/// [EN] Every style key reaches a tab's badge through the host view, not only color, radius and offset.
+/// [CN] 通过宿主视图，所有样式键都能作用到 Tab 的角标，而不只是颜色、半径与偏移。
+- (void)testHostBadgeAttributesReachTheTabButton {
+    CYLTabBarHostView *hostView = [self hostViewInWindow];
+    hostView.badgeAttributes = @[ @{ @"value" : @"120", @"textColor" : @"#00FF00", @"maximumNumber" : @50 } ];
+    hostView.configuration = @{ CYLTabBarControllerTabBarItemsAttributes : @[ @{ CYLTabBarItemTitle : @"A" }, @{ CYLTabBarItemTitle : @"B" } ] };
+    [self waitForTabBarControllerOf:hostView];
+    [NSRunLoop.mainRunLoop runUntilDate:[NSDate dateWithTimeIntervalSinceNow:1.2]];
+    UIViewController *page = hostView.tabBarController.viewControllers[0];
+    id host = [page cyl_getActualBadgeSuperView];
+    if ([host isKindOfClass:[UITabBarItem class]]) {
+        host = [(UITabBarItem *)host cyl_getActualBadgeSuperView];
+    }
+    XCTAssertTrue([host isKindOfClass:[UIView class]]);
+    XCTAssertEqual([(UIView *)host cyl_badgeMaximumBadgeNumber], 50);
+    CGFloat red = 1, green = 0;
+    [[(UIView *)host cyl_badgeTextColor] getRed:&red green:&green blue:NULL alpha:NULL];
+    XCTAssertEqualWithAccuracy(red, 0, 0.01, @"#00FF00, not the default white");
+    XCTAssertEqualWithAccuracy(green, 1, 0.01);
+}
+
 /// [EN] The key `cyl_loggedIn` is cached under. [CN] `cyl_loggedIn` 的缓存键。
 static NSString *const CYLHostTestsLoggedInKey = @"CYLTabBarControllerLoggedIn";
 

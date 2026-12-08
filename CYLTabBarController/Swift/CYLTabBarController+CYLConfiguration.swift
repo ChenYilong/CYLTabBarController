@@ -547,6 +547,11 @@ enum CYLConfigurationValues {
                 attributes[key] = string
             }
         }
+        // [EN] The plus button's badge, as a tab's (PR #813, step 4). [CN] PlusButton 的角标，与 Tab 相同（PR #813 第 4 步）。
+        for key in CYLConfigurationBadges.itemKeys {
+            attributes[key] = value[key]
+        }
+        CYLConfigurationBadges.normalize(&attributes)
         return attributes
     }
 
@@ -587,6 +592,8 @@ enum CYLConfigurationValues {
         cylTabBarControllerKeepsLoadedTabBarItemIdentifiers, cylTabBarControllerLocalization,
         cylTabBarControllerConfigurationRoute, cylTabBarControllerManifestRoute, cylTabBarControllerIconRenderingMode,
         cylTabBarControllerIconColor, cylTabBarControllerSelectedIconColor,
+        // [EN] Badges (PR #813, step 4). [CN] 角标（PR #813 第 4 步）。
+        cylTabBarControllerBadgeAnimationType, cylTabBarItemBadgeBackgroundColor, cylTabBarItemBadgePositionAdjustment,
     ]
 
     static let knownItemKeys: [String] = [
@@ -605,6 +612,8 @@ enum CYLConfigurationValues {
         lottieLoopsWhenUnselected, pagURL, pagFilePath, pagSize, pagDarkURL, pagDarkFilePath, riveURL, riveFilePath, riveSize,
         riveDarkURL, riveDarkFilePath, riveDarkColors, gifURL, gifFilePath, gifSize, gifDarkURL, gifDarkFilePath,
         svgaURL, svgaFilePath, svgaSize, svgaDarkURL, svgaDarkFilePath,
+        // [EN] Badges (PR #813, step 4). [CN] 角标（PR #813 第 4 步）。
+        cylTabBarItemBadgeValue, cylTabBarItemBadgeAttributes,
     ]
 
     /** [EN] Case-insensitive edit distance (at most 64 characters); DEBUG hints only. [CN] 不区分大小写的编辑距离（最多 64 个字符），仅用于 DEBUG 提示。 */
@@ -911,6 +920,8 @@ enum CYLConfigurationValues {
         if let value = item[cylTabBarItemPlatforms] {
             item[cylTabBarItemPlatforms] = platformsValue(value)
         }
+        // [EN] The badge: a value as text, a style as a dictionary (rules 2 and 7). [CN] 角标：值转为文字，样式为字典（规则 2 与 7）。
+        CYLConfigurationBadges.normalize(&item)
         warnUnknownKeys(item.keys, known: knownItemKeys)
         for key in [lottieDarkColors, cylTabBarAnimationDarkColors, cylTabBarAnimationColors, riveDarkColors] {
             guard let value = item[key] else { continue }
@@ -1306,6 +1317,14 @@ extension CYLTabBarController {
         }
         if let value = normalized[cylTabBarControllerPlusButton] {
             normalized[cylTabBarControllerPlusButton] = Values.plusButtonAttributesValue(value)
+        }
+        if let value = normalized[cylTabBarControllerBadgeAnimationType] {
+            // [EN] A `CYLBadgeAnimationType` name or number; anything else is ignored (rule 7). [CN] `CYLBadgeAnimationType` 名称或数字；其他值被忽略（规则 7）。
+            let type = CYLBadgeAnimationType(attributeValue: value)
+            if type == nil {
+                Values.logInvalid(cylTabBarControllerBadgeAnimationType, value)
+            }
+            normalized[cylTabBarControllerBadgeAnimationType] = type.map { NSNumber(value: $0.rawValue) }
         }
         // [EN] Lists of tab identifiers: an array of strings, or a comma-separated string. [CN] Tab 标识列表：字符串数组或逗号分隔的字符串。
         for key in [cylTabBarControllerLoginRequiredTabBarItemIdentifiers, cylTabBarControllerKeepsLoadedTabBarItemIdentifiers] {

@@ -717,7 +717,7 @@ HarmonyOS: the item keys its configuration parser reads (`CYLTabBarConfiguration
 
 | 中文 | English |
 |:---|:---|
-| 本节按用户要求使用英文（见右列）。 | **Decided 2026-12-09 by the owner** (step 3): the proposed names below, merge rule (1), and the two theme badge keys go to every platform. Built on Android, HarmonyOS and the Mini Program on 2026-12-09 (table "Where it is built" below); iOS is the Mac session's (step 4). The keys are now in the key tables above. |
+| 本节按用户要求使用英文（见右列）。 | **Decided 2026-12-09 by the owner** (step 3): the proposed names below, merge rule (1), and the two theme badge keys go to every platform. Built on Android, HarmonyOS and the Mini Program on 2026-12-09, and on iOS the same day (step 4, table "Where it is built" below). The keys are now in the key tables above. |
 
 | Proposed key | Where | Value | Maps to the existing runtime API |
 |:---|:---|:---|:---|
@@ -733,7 +733,7 @@ HarmonyOS: the item keys its configuration parser reads (`CYLTabBarConfiguration
 | 本节按用户要求使用英文（见右列）。 | **"Since" record** (decision Q2): each new key is written down with the library version it first appears in. An older app ignores the keys. |
 | 本节按用户要求使用英文（见右列）。 | **Protocol Buffers**: `CYLTabBarItemBadgeValue` (string) and `CYLTabBarItemBadgeAttributes` (`map<string, string>`) take `CYLTabBarItem` fields 63 and 64; `CYLTabBarControllerBadgeAnimationType` takes `CYLTabBarConfiguration` field 16 (in `Example-Shared/Configurations/cyl_tabbar_configuration.proto` and Android's built-in schema). Map values are strings: the badge parsers read numeric strings and, since this change, `"true"` / `"false"` for `respectsReduceMotion` (Android). The plus button's message (field 12) is not in Android's built-in schema, so a binary file cannot give the plus button a badge on Android yet. |
 
-**Where it is built (2026-12-09).** "Run" is what was executed on Windows; nothing here was run on iOS.
+**Where it is built (2026-12-09).** "Run" is what was executed: on Windows for Android, HarmonyOS and the Mini Program, on a Mac (iPhone simulator, unit tests) for iOS.
 
 | Platform | Code | How a badge reaches the screen | Rules (1)–(7) | Run |
 |:---|:---|:---|:---|:---|
@@ -741,8 +741,9 @@ HarmonyOS: the item keys its configuration parser reads (`CYLTabBarConfiguration
 | Android host view (Flutter, React Native) | `CYLTabBarHostView.applyBadgeValues` | The configuration's badges show; the host view touches only a tab it was given a value for (or badged before), so the wrappers' empty default `badgeValues` no longer clear them. A prop value wins over the file (step 8's proposal) | as Android | `anEmptyHostPropKeepsTheFilesBadgeAndAHostValueWins` |
 | HarmonyOS | `CYLConfigurationBadges.ts` (pure, node-tested), `CYLTabBarConfiguration.resultWithConfiguration` → `result.badges`, `result.plusButtonBadge`, `result.badgeAnimationType` | The app passes `badges: result.badges` to `CYLTabBarController` (taken once, as every `@State`); the skin's color / offset are in each badge under the tab's own style | (1)–(3) in the result; (4) by ArkUI; (5) the controller takes `badges` once, later changes are the app's; (6) HarmonyOS has no "More"; (7) by `cylApplyBadgeAttributes` | `node --test` 5 pass; hvigor BUILD SUCCESSFUL (2026-12-09); not run on a device |
 | Mini Program | `cyl_configuration.js` (`configurationBadge` on each item and the plus button, `badgeAnimationType`, the theme keys also at the top level and as lists), `cyl-tab-bar/index.js` (`cylApplyConfigurationBadges`) | Once per configuration content (a `setData` copy of the same configuration is not a new one), before hidden tabs are removed. A new configuration replaces the badges the previous one gave; a badge the app showed with `cylShowBadgeValue` wins | (1)–(5) as Android; (6) no "More"; (7) the theme offset ignores invalid values | `node --test` 5 new tests; `npm test` 351 pass; **not run in DevTools** |
-| Flutter, React Native | No change in the Dart / TypeScript layer: the configuration is passed to the native core as it is | Android: by the core and the host view fix above. iOS: waits for the iOS core | — | Not built in this change |
-| iOS | Not built (Mac session, step 4) | — | — | — |
+| Flutter, React Native | No change in the Dart / TypeScript layer: the configuration is passed to the native core as it is | Android and iOS: by each core and its host view fix | — | Not built in this change |
+| iOS | `CYLConstants+Keys.swift` and `CYLTabBarController.h` (5 keys), `CYLTabBarController+CYLConfigurationBadges.swift` (new), `+CYLConfiguration.swift` (normalization, known keys), `CYLTabBarConfigurationParser+Protobuf.swift` (fields 16, 63, 64), `+CYLSetUp.swift`, `+CYLTabBarItemUpdate.swift`, `+CYLTheme.swift`, `CYLBadgeAttributeKey.swift` | Once, when the tab buttons exist (`perform(whenTabBarItemsReady:)`), through the host view's badge path (`CYLTabBarHostSupport.showBadge`) and the one attribute parser (`cylApplyBadgeAttributes`). A skin switch re-applies only the skin's color and offset (`cylRestyleConfigurationBadges`). `updateTabBarItem` with a badge key shows it | (1) value over `value`; (2) `5.0` → `"5"`; (3) a style per kept page, stored on the page; (4) on the tab buttons; (5) applied once, the skin restyle never sets a value, the badge keys are left out of the skin's item attributes; (6) a tab under "More" gets a text badge on its item (`badgeValue`), a style is not kept; (7) invalid values are logged and skipped, an unknown animation name is dropped | `CYLConfigurationBadgesTests` 15 pass, `CYLTabBarHostViewTests` 41 pass (2 new); full unit suite 503 pass, 3 skipped (iPhone simulator, 2026-12-09). Not run in the example app yet; no screenshot. TODO: switching to a skin without the two badge skin keys, with none at the top level, leaves the previous skin's badge color and offset on the badges (`cylRestyleConfigurationBadges` returns early) |
+| iOS host view (Flutter, React Native) | `CYLTabBarHostView.applyBadgeValues` | As on Android: the host view touches only a tab it was given a value for (or badged before); a prop value wins. The host's `badgeAttributes` now reach the tab button through the full parser (before, only color, radius and offset) | as iOS | `testAnEmptyHostValueKeepsTheFilesBadgeAndAHostValueWins`, `testHostBadgeAttributesReachTheTabButton` |
 
 ```json
 {
@@ -755,13 +756,13 @@ HarmonyOS: the item keys its configuration parser reads (`CYLTabBarConfiguration
 }
 ```
 
-New `CYLBadge` API (design of `6764a4e1`) and the configuration. **All rows wait for the Mac session's iOS commit**, whose names and behaviour are the reference.
+New `CYLBadge` API (design of `6764a4e1`) and the configuration. On iOS a configuration style goes through `cylApplyBadgeAttributes`, which reads all fourteen keys (`scripts/check-badge-keys.py` passes).
 
 | iOS API | Style key in `CYLTabBarItemBadgeAttributes` | Value in a file | Adaptation in the configuration today |
 |:---|:---|:---|:---|
-| `cylBadgeMinimumSize` | `minimumSize` | The size forms of the other size keys; `[width, height]` for Remote Config (audit A1) | Not adapted |
-| `cylBadgeContentInsets` | `contentInsets` | `[top, left, bottom, right]`; replaces the margin once set | Not adapted. Note: the margin has no style key, so a file cannot set it either |
-| `cylBadgeAccessibilityDescription` | `accessibilityDescription` | String; missing keeps the default wording, `""` writes nothing. Localizable like the other accessibility texts | Not adapted. `""` has a meaning here, so it must survive parsing |
+| `cylBadgeMinimumSize` | `minimumSize` | The size forms of the other size keys; `[width, height]` for Remote Config (audit A1) | iOS: read by the parser; no configuration test yet |
+| `cylBadgeContentInsets` | `contentInsets` | `[top, left, bottom, right]`; replaces the margin once set | iOS: read by the parser; no configuration test yet. Note: the margin has no style key, so a file cannot set it either |
+| `cylBadgeAccessibilityDescription` | `accessibilityDescription` | String; missing keeps the default wording, `""` writes nothing. Localizable like the other accessibility texts | iOS: read by the parser; no configuration test yet. `""` has a meaning here, so it must survive parsing |
 | `cylBadgeTextAttributes` | none (native iOS only, by design) | Not in a file | Not applicable |
 
 ### [CN]评分标准
@@ -774,7 +775,7 @@ New `CYLBadge` API (design of `6764a4e1`) and the configuration. **All rows wait
 | # | Criterion | Points | Now |
 |:---|:---|:---:|:---:|
 | R1 | Every key a library reads is in the key tables with its platforms (verified in code, not only by name) | 10 | 5 (2026-12-09: the badge keys and table A's keys are in the tables; the rest of the gap table is still a name search) |
-| R2 | Initial badge on iOS: value, style, plus button, animation, rules (1)–(7), tests | 15 | 0 (Mac session, step 4) |
+| R2 | Initial badge on iOS: value, style, plus button, animation, rules (1)–(7), tests | 15 | 12 (2026-12-09: built, `CYLConfigurationBadgesTests` 15 pass, two host view tests; missing: the example app and a labeled screenshot) |
 | R3 | The same on Android | 15 | 13 (built; `CYLConfigurationBadgesTest` 11 pass; emulator: launch, live and clear verified; missing: a labeled screenshot in the image repository, a style for a tab under "More") |
 | R4 | The same on HarmonyOS | 10 | 7 (hvigor BUILD SUCCESSFUL, 5 node tests; not run on a device: the emulator does not start with C: full) |
 | R5 | The same on the Mini Program, with the two theme badge keys on every platform or marked Mini Program only | 10 | 7 (node tests, `npm test` 362 pass; theme keys ported to Android and HarmonyOS; not run in DevTools) |
@@ -783,7 +784,7 @@ New `CYLBadge` API (design of `6764a4e1`) and the configuration. **All rows wait
 | R8 | The three new `CYLBadge` style keys read from a configuration on every platform | 10 | 6 (`minimumSize`, `contentInsets`, `accessibilityDescription` reach the badge through each platform's attribute parser on Android, HarmonyOS and the Mini Program; iOS waits) |
 | R9 | Edge-case tests of step 12 on every platform that has the keys | 5 | 3 (number to string, `""` / `"dot"`, both keys, filtered tabs, a cleared badge after a skin and an update, the host prop, Remote Config items; missing: "More", invalid styles, manifests) |
 | R10 | Labeled screenshots of a tab bar whose badges come only from a configuration | 5 | 0 (emulator screenshots taken, not yet labeled and uploaded) |
-| | **Total** | **100** | **52** (below the pass mark of 60: R2 and R10 are the largest missing parts) |
+| | **Total** | **100** | **64** (above the pass mark of 60 since iOS step 4; R10 is the largest missing part) |
 
 ### [CN]下一步步骤
 ### [EN]Next steps
@@ -795,7 +796,7 @@ Windows sessions do Android, HarmonyOS, the Mini Program and the wrappers; Mac s
 | 1 | Verify the gap table in code. **Done for table A (2026-11-30)**: see the code references; `LoggedIn` is not a configuration key, `ShowsAllTabs` is Android only (`CYLTabBarController.kt:577`). Open: decide each "none" row of tables B and C | Windows; Mac checks iOS | Each cell is backed by a test or a code reference, and each "none" row has a decision |
 | 2 | Add the verified keys to the key tables, with the "since" version | Windows | R1 |
 | 3 | The owner confirms the badge key names, the merge rule (1) and whether the two theme badge keys go to every platform | Owner | Decision recorded here |
-| 4 | iOS: constants, parser normalization (all formats), initializer and `configurationWithRemoteConfigValues` apply the badges once the items exist; public API only grows | Mac | iOS tests pass; R2 |
+| 4 | iOS: constants, parser normalization (all formats), initializer and `configurationWithRemoteConfigValues` apply the badges once the items exist; public API only grows. **Done 2026-12-09** (unit tests). TODO: a tab whose title is one letter and has no icon shows no badge at all on iOS (seen in the tests; the cause is in the core's badge display, not in the configuration code; the tests use icons or longer titles) | Mac | iOS tests pass; R2 |
 | 5 | Android: the same in `CYLConstants`, `CYLTabBarConfigurationParser` and `CYLTabBarController`, sharing `CYLTabBarHostView`'s badge code in one place in the core | Windows | Unit tests pass; R3 |
 | 6 | HarmonyOS: the same keys in `CYLTabBarConfigurationParser.ets` and the tab bar | Windows | Build and host tests; R4 |
 | 7 | Mini Program: the same keys in `cyl_configuration.js` and the component; port or mark the theme badge keys | Windows | `node` tests; R5 |

@@ -370,6 +370,7 @@ enum CYLProtobufConfigurationReader {
             13: ("CYLTabBarControllerIconRenderingMode", "string"),
             14: ("CYLTabBarControllerIconColor", "string"),
             15: ("CYLTabBarControllerSelectedIconColor", "string"),
+            16: ("CYLTabBarControllerBadgeAnimationType", "string"),
         ],
         "CYLTabBarTheme": [
             1: ("CYLTabBarThemeIdentifier", "string"),
@@ -436,6 +437,8 @@ enum CYLProtobufConfigurationReader {
             60: ("CYLTabBarGIFDarkURL", "string"),
             61: ("CYLTabBarGIFDarkFilePath", "string"),
             62: ("CYLTabBarItemIconRenderingMode", "string"),
+            63: ("CYLTabBarItemBadgeValue", "string"),
+            64: ("CYLTabBarItemBadgeAttributes", "map"),
         ],
         "CYLMapEntry": [
             1: ("key", "string"),

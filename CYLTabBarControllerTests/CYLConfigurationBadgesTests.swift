@@ -1,0 +1,321 @@
+//
+//  CYLConfigurationBadgesTests.swift
+//  CYLTabBarControllerTests
+//
+//  [EN] Badges from a configuration (PR #813, step 4; docs/Configuration-File.md, "Setting badges at initialization", rules (1)-(7)):
+//       `CYLTabBarItemBadgeValue`, `CYLTabBarItemBadgeAttributes` (on a tab and in `CYLTabBarControllerPlusButton`),
+//       `CYLTabBarControllerBadgeAnimationType`, and the skin keys `CYLTabBarItemBadgeBackgroundColor` /
+//       `CYLTabBarItemBadgePositionAdjustment`. The key names are written as strings on purpose: they are the same on every platform.
+//  [CN] 配置中的角标（PR #813 第 4 步；docs/Configuration-File.md「初始化时指定角标」规则 (1)-(7)）。键名特意写成字符串：所有平台相同。
+//
+
+import UIKit
+import XCTest
+import CYLTabBarController
+
+final class CYLConfigurationBadgesTests: XCTestCase {
+
+    private let badgeValue = "CYLTabBarItemBadgeValue"
+    private let badgeAttributes = "CYLTabBarItemBadgeAttributes"
+    private let badgeAnimationType = "CYLTabBarControllerBadgeAnimationType"
+    private let skinBadgeColor = "CYLTabBarItemBadgeBackgroundColor"
+    private let skinBadgeOffset = "CYLTabBarItemBadgePositionAdjustment"
+
+    private var windows: [UIWindow] = []
+
+    private let icon = UIGraphicsImageRenderer(size: CGSize(width: 24, height: 24)).image { _ in
+        UIColor.systemGray.setFill()
+        UIBezierPath(roundedRect: CGRect(x: 2, y: 2, width: 20, height: 20), cornerRadius: 5).fill()
+    }
+
+    override func tearDown() {
+        windows.forEach { $0.isHidden = true }
+        windows.removeAll()
+        super.tearDown()
+    }
+
+    // MARK: Helpers
+
+    private func tab(_ title: String, _ extra: [String: Any] = [:]) -> [String: Any] {
+        // [EN] With an icon, as real tabs: the badge sits on the icon. [CN] 与真实 Tab 一样带图标：角标位于图标上。
+        var item: [String: Any] = [cylTabBarItemTitle: title, cylTabBarItemIdentifier: title.lowercased(), cylTabBarItemImage: icon]
+        item.merge(extra) { $1 }
+        return item
+    }
+
+    /// [EN] A controller from `configuration` (pages from code, one per tab unless given), shown in a window and laid out.
+    private func shown(_ configuration: [String: Any], pages: Int? = nil) -> CYLTabBarController {
+        var configuration = configuration
+        if configuration[cylTabBarControllerViewControllers] == nil {
+            let count = pages ?? ((configuration[cylTabBarControllerTabBarItemsAttributes] as? [Any])?.count ?? 0)
+            configuration[cylTabBarControllerViewControllers] = (0..<count).map { _ in UIViewController() }
+        }
+        if configuration[cylTabBarControllerContext] == nil {
+            configuration[cylTabBarControllerContext] = UUID().uuidString
+        }
+        let controller = CYLTabBarController(configuration: configuration)
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
+        window.rootViewController = controller
+        window.isHidden = false
+        windows.append(window)
+        settle(controller)
+        return controller
+    }
+
+    private func settle(_ controller: UIViewController, _ seconds: TimeInterval = 1.2) {
+        controller.view.setNeedsLayout()
+        controller.view.layoutIfNeeded()
+        RunLoop.main.run(until: Date(timeIntervalSinceNow: seconds))
+    }
+
+    /// [EN] The view that holds the badge of a page's tab. [CN] 承载页面所在 Tab 角标的视图。
+    private func host(_ page: UIViewController) -> UIView? {
+        var host = page.cyl_getActualBadgeSuperView()
+        if let item = host as? UITabBarItem {
+            host = item.cyl_getActualBadgeSuperView()
+        }
+        return host as? UIView
+    }
+
+    /// [EN] The shown badge text of a page's tab: "" for a dot, nil without a badge. [CN] 页面所在 Tab 显示的角标文字：红点为 ""，无角标为 nil。
+    private func badgeText(_ controller: CYLTabBarController, _ index: Int) -> String? {
+        guard let page = controller.viewControllers?[index], let host = host(page) else { return nil }
+        // [EN] The badge sits on the button, its icon or (a tab without an icon) its title: any visible badge view inside the button.
+        // [CN] 角标位于按钮、其图标或（无图标的 Tab）其标题上：按钮内任意可见的角标视图。
+        return visibleBadges(in: host).first?.text
+    }
+
+    private func visibleBadges(in view: UIView) -> [UIView & CYLBadgeTextDisplaying] {
+        var found: [UIView & CYLBadgeTextDisplaying] = []
+        if let badge = view.cyl_badge, !badge.isHidden, badge.alpha > 0.01, badge.superview != nil {
+            found.append(badge)
+        }
+        for subview in view.subviews where !subview.isHidden {
+            found += visibleBadges(in: subview)
+        }
+        return found
+    }
+
+
+    private func hex(_ color: UIColor?) -> String? {
+        guard let color else { return nil }
+        var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
+        color.getRed(&r, green: &g, blue: &b, alpha: &a)
+        return String(format: "#%02X%02X%02X", Int(round(r * 255)), Int(round(g * 255)), Int(round(b * 255)))
+    }
+
+    // MARK: Rule (1): the value replaces the style's `value`, the style stays
+
+    func testAFileGivesADotATextAndItsStyle() throws {
+        let controller = shown([cylTabBarControllerTabBarItemsAttributes: [
+            tab("Home", [badgeValue: "dot"]),
+            tab("Message", [badgeValue: "12", badgeAttributes: ["value": "7", "color": "#FF3B30", "textColor": "#00FF00", "maximumNumber": 99]]),
+            tab("Me"),
+        ]])
+        XCTAssertEqual(badgeText(controller, 0), "", "a dot")
+        XCTAssertEqual(badgeText(controller, 1), "12", "the value replaces the style's value")
+        XCTAssertNil(badgeText(controller, 2), "no key, no badge")
+        let message = try XCTUnwrap(host(controller.viewControllers![1]))
+        XCTAssertEqual(hex(message.cyl_badgeBackgroundColor), "#FF3B30", "the style's color")
+        XCTAssertEqual(hex(message.cyl_badgeTextColor), "#00FF00", "a style key beyond color, radius and offset reaches the tab")
+        XCTAssertEqual(message.cyl_badgeMaximumBadgeNumber, 99, "maximumNumber reaches the tab")
+    }
+
+    func testTheStylesValueAloneShowsTheBadge() {
+        let controller = shown([cylTabBarControllerTabBarItemsAttributes: [tab("A", [badgeAttributes: ["value": "4"]]), tab("B")]])
+        XCTAssertEqual(badgeText(controller, 0), "4")
+    }
+
+    // MARK: Rule (2): a number becomes a string
+
+    func testNumbersBecomeStringsWithoutAFraction() {
+        let controller = shown([cylTabBarControllerTabBarItemsAttributes: [
+            tab("A", [badgeValue: NSNumber(value: 5)]), tab("B", [badgeValue: NSNumber(value: 5.0)]), tab("C", [badgeValue: NSNumber(value: 2.5)]),
+        ]])
+        XCTAssertEqual(badgeText(controller, 0), "5")
+        XCTAssertEqual(badgeText(controller, 1), "5", "never 5.0")
+        XCTAssertEqual(badgeText(controller, 2), "2.5")
+    }
+
+    func testRemoteConfigKeepsABadgeTextAString() throws {
+        let items = #"[{"CYLTabBarItemTitle":"Messages","CYLTabBarItemBadgeValue":"12"},{"CYLTabBarItemTitle":"Profile","CYLTabBarItemBadgeValue":5}]"#
+        let configuration = try CYLTabBarController.configuration(withRemoteConfigValues: [cylTabBarControllerTabBarItemsAttributes: items])
+        let parsed = try XCTUnwrap(configuration[cylTabBarControllerTabBarItemsAttributes] as? [[String: Any]])
+        XCTAssertEqual(parsed[0][badgeValue] as? String, "12", "a text stays a string")
+        let controller = shown(configuration)
+        XCTAssertEqual(badgeText(controller, 0), "12")
+        XCTAssertEqual(badgeText(controller, 1), "5")
+    }
+
+    // MARK: Rule (3): the badge belongs to the item, not to an index
+
+    func testALeftOutTabDoesNotMoveBadgesToItsNeighbours() {
+        let controller = shown([cylTabBarControllerTabBarItemsAttributes: [
+            tab("Android", [cylTabBarItemPlatforms: ["android"], badgeValue: "1"]),
+            tab("B", [badgeValue: "2"]),
+            tab("Later", [cylTabBarItemMinimumAppVersion: "999.0.0", badgeValue: "3"]),
+            tab("D", [badgeValue: "4"]),
+        ]])
+        XCTAssertEqual(controller.viewControllers?.count, 2, "two tabs are left out")
+        XCTAssertEqual(badgeText(controller, 0), "2")
+        XCTAssertEqual(badgeText(controller, 1), "4")
+    }
+
+    // MARK: Rule (5): what the app does at run time wins
+
+    func testABadgeTheAppChangesIsNotRestoredByASkinSwitchOrAnUpdate() throws {
+        let manager = UUID().uuidString
+        let controller = shown([
+            cylTabBarControllerThemeManagerName: manager,
+            cylTabBarControllerThemes: ["light": ["accent": "#FF0000"], "dark": ["accent": "#0000FF"]],
+            cylTabBarControllerThemeIdentifier: "light",
+            cylTabBarControllerTabBarItemsAttributes: [
+                tab("A", [badgeValue: "3", cylTabBarItemTitleColor: "@accent"]), tab("B", [badgeValue: "dot"]),
+            ],
+        ])
+        XCTAssertEqual(badgeText(controller, 0), "3")
+        controller.viewControllers?[0].cyl_showBadgeValue("9", animationType: .none)
+        controller.viewControllers?[1].cyl_clearBadge()
+        switchSkin(controller, manager: manager, to: "dark")
+        settle(controller)
+        XCTAssertEqual(badgeText(controller, 0), "9", "a skin switch keeps the app's value")
+        XCTAssertNil(badgeText(controller, 1), "a skin switch keeps the app's clear")
+        controller.updateTabBarItem(at: 0, attributes: [cylTabBarItemTitle: "A2"])
+        settle(controller)
+        XCTAssertEqual(badgeText(controller, 0), "9", "an update of another attribute keeps the app's value")
+    }
+
+    func testAnUpdateWithABadgeKeyShowsIt() {
+        let controller = shown([cylTabBarControllerTabBarItemsAttributes: [tab("A", [badgeValue: "3"]), tab("B")]])
+        controller.updateTabBarItem(at: 1, attributes: [badgeValue: "new"])
+        settle(controller)
+        XCTAssertEqual(badgeText(controller, 1), "new", "an explicit update with a badge key is a change")
+        XCTAssertEqual(badgeText(controller, 0), "3")
+    }
+
+    // MARK: Rule (6): a tab under "More" keeps its badge
+
+    func testATabUnderMoreKeepsItsBadgeOnItsItem() {
+        let items = (0..<7).map { tab("T\($0)", $0 == 6 ? [badgeValue: "6"] : [:]) }
+        let controller = shown([cylTabBarControllerTabBarItemsAttributes: items])
+        XCTAssertEqual(controller.viewControllers?.count, 7)
+        XCTAssertEqual(controller.viewControllers?[6].tabBarItem.badgeValue, "6", "the More list shows the item's badge")
+        for index in 0..<5 {
+            XCTAssertNil(badgeText(controller, index), "no badge lands on a visible tab \(index)")
+        }
+    }
+
+    // MARK: Rule (7): an invalid style value is ignored
+
+    func testInvalidStyleValuesAreIgnoredAndTheBarIsBuilt() throws {
+        let controller = shown([cylTabBarControllerTabBarItemsAttributes: [
+            tab("A", [badgeValue: "3", badgeAttributes: ["color": "red-ish", "maximumNumber": "many", "centerOffset": 5, "radius": ["x"]]]),
+            tab("B", [badgeValue: ["not", "a", "text"]]),
+            tab("C", [badgeAttributes: "not a dictionary"]),
+        ]])
+        XCTAssertEqual(controller.viewControllers?.count, 3, "the tab bar is built")
+        XCTAssertEqual(badgeText(controller, 0), "3", "the value shows with the valid parts")
+        XCTAssertNil(badgeText(controller, 1), "an invalid value shows nothing")
+        XCTAssertNil(badgeText(controller, 2))
+    }
+
+    // MARK: The plus button
+
+    func testThePlusButtonTakesTheSameTwoKeys() throws {
+        let context = UUID().uuidString
+        let image = UIGraphicsImageRenderer(size: CGSize(width: 40, height: 40)).image { _ in
+            UIColor.systemBlue.setFill()
+            UIBezierPath(ovalIn: CGRect(x: 0, y: 0, width: 40, height: 40)).fill()
+        }
+        _ = shown([
+            cylTabBarControllerContext: context,
+            cylTabBarControllerPlusButton: [cylTabBarItemTitle: "Post", cylTabBarItemImage: image, badgeValue: "new", badgeAttributes: ["color": "#00FF00"]],
+            cylTabBarControllerTabBarItemsAttributes: [tab("A"), tab("B")],
+        ])
+        let plusButton = try XCTUnwrap(CYLPlusButton(forTabBarContext: context))
+        XCTAssertTrue(plusButton.cyl_isShowBadge(), "the plus button shows its badge")
+        XCTAssertEqual(plusButton.cyl_badge?.text, "new")
+        XCTAssertEqual(hex(plusButton.cyl_badgeBackgroundColor), "#00FF00")
+    }
+
+    // MARK: The animation type
+
+    func testTheTopLevelAnimationTypeAndAnItemsOwnAnimation() throws {
+        let controller = shown([
+            badgeAnimationType: "shake",
+            cylTabBarControllerTabBarItemsAttributes: [
+                tab("A", [badgeValue: "1"]), tab("B", [badgeValue: "2", badgeAttributes: ["animation": "none"]]),
+                tab("C", [badgeValue: "3", badgeAttributes: ["animation": "bounce"]]),
+            ],
+        ])
+        XCTAssertEqual(try XCTUnwrap(host(controller.viewControllers![0])).cyl_badgeAnimationType, .shake, "the bar's animation")
+        XCTAssertEqual(try XCTUnwrap(host(controller.viewControllers![1])).cyl_badgeAnimationType, .none, "an item's own animation wins")
+        XCTAssertEqual(try XCTUnwrap(host(controller.viewControllers![2])).cyl_badgeAnimationType, .bounce)
+    }
+
+    func testAnUnknownAnimationTypeIsIgnored() {
+        let controller = shown([badgeAnimationType: "wobble", cylTabBarControllerTabBarItemsAttributes: [tab("A", [badgeValue: "1"]), tab("B")]])
+        XCTAssertEqual(badgeText(controller, 0), "1")
+        XCTAssertEqual(host(controller.viewControllers![0])?.cyl_badgeAnimationType, CYLBadgeAnimationType.none)
+    }
+
+    /// [EN] A skin switch delivered by hand, as in CYLThemeTests: this target has no host app.
+    /// [CN] 手动发送换肤，与 CYLThemeTests 一致：该测试 target 没有宿主 App。
+    private func switchSkin(_ controller: CYLTabBarController, manager name: String, to identifier: String) {
+        let manager = CYLThemeManagerCenter.themeManager(withName: name as NSString)
+        manager.currentThemeIdentifier = identifier as NSString
+        controller.cyl_themeDidChange(by: manager, identifier: identifier as NSString, theme: manager.currentTheme)
+    }
+
+    // MARK: The skin keys
+
+    func testSkinBadgeColorAndOffsetUnderTheTabsOwnStyle() throws {
+        let manager = UUID().uuidString
+        let controller = shown([
+            cylTabBarControllerThemeManagerName: manager,
+            cylTabBarControllerThemes: [
+                "light": [skinBadgeColor: "#00FF00", skinBadgeOffset: "{3, 4}"],
+                "dark": [skinBadgeColor: "#0000FF", skinBadgeOffset: [5, 6]],
+            ],
+            cylTabBarControllerThemeIdentifier: "light",
+            cylTabBarControllerTabBarItemsAttributes: [
+                tab("A", [badgeValue: "1", badgeAttributes: ["color": "#FF0000", "centerOffset": "{1, 1}"]]), tab("B", [badgeValue: "2"]),
+            ],
+        ])
+        let own = try XCTUnwrap(host(controller.viewControllers![0]))
+        let skinned = try XCTUnwrap(host(controller.viewControllers![1]))
+        XCTAssertEqual(hex(own.cyl_badgeBackgroundColor), "#FF0000", "the tab's own color wins")
+        XCTAssertEqual(own.cyl_badgeCenterOffset, CGPoint(x: 1, y: 1), "the tab's own offset wins")
+        XCTAssertEqual(hex(skinned.cyl_badgeBackgroundColor), "#00FF00", "the skin's color")
+        XCTAssertEqual(skinned.cyl_badgeCenterOffset, CGPoint(x: 3, y: 4), "the skin's offset")
+        switchSkin(controller, manager: manager, to: "dark")
+        settle(controller)
+        let skinnedAfter = try XCTUnwrap(host(controller.viewControllers![1]))
+        XCTAssertEqual(hex(skinnedAfter.cyl_badgeBackgroundColor), "#0000FF", "a skin switch restyles the badge")
+        XCTAssertEqual(skinnedAfter.cyl_badgeCenterOffset, CGPoint(x: 5, y: 6))
+        XCTAssertEqual(badgeText(controller, 1), "2", "and keeps its value")
+        XCTAssertEqual(hex(try XCTUnwrap(host(controller.viewControllers![0])).cyl_badgeBackgroundColor), "#FF0000", "the own color still wins")
+    }
+
+    func testTopLevelSkinKeysWithoutSkins() throws {
+        let controller = shown([
+            skinBadgeColor: "#00FF00", skinBadgeOffset: [2, -2],
+            cylTabBarControllerTabBarItemsAttributes: [tab("A", [badgeValue: "1"]), tab("B")],
+        ])
+        let host = try XCTUnwrap(host(controller.viewControllers![0]))
+        XCTAssertEqual(hex(host.cyl_badgeBackgroundColor), "#00FF00")
+        XCTAssertEqual(host.cyl_badgeCenterOffset, CGPoint(x: 2, y: -2))
+    }
+
+    // MARK: Protocol Buffers: map values are strings
+
+    func testStringValuesOfAProtobufMap() throws {
+        let controller = shown([cylTabBarControllerTabBarItemsAttributes: [
+            tab("A", [badgeValue: "120", badgeAttributes: ["maximumNumber": "99", "respectsReduceMotion": "false", "radius": "6"]]), tab("B"),
+        ]])
+        let host = try XCTUnwrap(host(controller.viewControllers![0]))
+        XCTAssertEqual(host.cyl_badgeMaximumBadgeNumber, 99)
+        XCTAssertFalse(host.cyl_badgeRespectsReduceMotion, "\"false\" from a string map")
+        XCTAssertEqual(host.cyl_badgeRadius, 6)
+    }
+}

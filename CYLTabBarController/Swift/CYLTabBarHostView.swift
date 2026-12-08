@@ -81,12 +81,14 @@ enum CYLTabBarHostSupport {
     static func showBadge(on target: CYLBadgeProtocol, _ attributes: [String: Any], animationType: CYLBadgeAnimationType) {
         let value = attributes[cylTabBarHostBadgeValue]
         let text = (value as? String) ?? (value as? NSNumber)?.stringValue ?? ""
-        // [EN] The one parser of CYLBadge (S7, docs/Animated-Item-Badge.md): colors, radius, offset, font, border and the rest, for a view. A page (not a view)
-        //      keeps the three keys it always read. Built on macOS, 2026-11-29.
-        // [CN] CYLBadge 唯一的解析函数（S7，docs/Animated-Item-Badge.md）：视图上的颜色、半径、偏移、字体、边框等。页面（不是视图）仍只读它一直读取的三个键。
-        //      已于 2026-11-29 在 macOS 上构建。
-        if let view = target as? UIView {
-            view.cylApplyBadgeAttributes(attributes)
+        // [EN] The one parser of CYLBadge (S7, docs/Animated-Item-Badge.md), on the view that holds the badge: for a page, its tab
+        //      button. Before PR #813 step 4 a page kept only color, radius and offset, so `textColor`, `maximumNumber`, `font` and the
+        //      rest never reached a tab's badge (host view and configuration alike). A page without a button view yet keeps those three.
+        // [CN] CYLBadge 唯一的解析函数（S7，docs/Animated-Item-Badge.md），作用在承载角标的视图上：页面为其 Tab 按钮。PR #813 第 4 步之前页面只保留颜色、
+        //      半径与偏移，`textColor`、`maximumNumber`、`font` 等从未作用到 Tab 角标（宿主视图与配置都如此）。尚无按钮视图的页面仍只保留这三项。
+        let badgeView = badgeView(of: target)
+        if let badgeView {
+            badgeView.cylApplyBadgeAttributes(attributes)
         } else {
             if let color = color(attributes[cylTabBarHostBadgeColor]) {
                 target.cyl_badgeBackgroundColor = color
@@ -113,6 +115,27 @@ enum CYLTabBarHostSupport {
         } else {
             target.cyl_showBadgeValue(text, animationType: animation)
         }
+        // [EN] The border belongs to the badge view, which exists only now. [CN] 边框属于角标视图，此时才存在。
+        if !text.isEmpty {
+            badgeView?.cylApplyBadgeAttributes(attributes)
+        }
+    }
+
+    /**
+     * [EN] The view that holds the badge of `target`: the view itself, or a page's tab button (through its item on Liquid Glass);
+     *      nil while the page has no laid-out button.
+     * [CN] 承载 `target` 角标的视图：视图本身，或页面的 Tab 按钮（液态玻璃下经由其 item）；页面尚无已布局的按钮时为 nil。
+     */
+    static func badgeView(of target: CYLBadgeProtocol) -> UIView? {
+        if let view = target as? UIView {
+            return view
+        }
+        guard let page = target as? UIViewController else { return nil }
+        var host = page.cyl_getActualBadgeSuperView()
+        if let item = host as? UITabBarItem {
+            host = item.cyl_getActualBadgeSuperView()
+        }
+        return host as? UIView
     }
 
     /**
@@ -343,6 +366,10 @@ open class CYLTabBarHostView: UIView {
      * [EN] A `CYLBadgeAnimationType` raw value. [CN] `CYLBadgeAnimationType` 的原始值。
      */
     @objc open var badgeAnimationType = 0
+
+    /// [EN] The pages and the plus button this view has shown a badge on: only those, and tabs it is given a value for, are touched.
+    /// [CN] 本视图显示过角标的页面与 PlusButton：只处理这些对象以及有值的 Tab。
+    private let hostBadgedPages = NSHashTable<AnyObject>.weakObjects()
 
     @objc open var badgeAttributes: [Any]? {
         didSet { applyBadgeValues() }
@@ -826,12 +853,23 @@ open class CYLTabBarHostView: UIView {
                 ?? [cylTabBarHostBadgeValue: host.plusButtonBadgeValue ?? ""]
             for (index, page) in CYLTabBarHostSupport.pages(of: tabBarController).enumerated() {
                 var attributes = (host.badgeAttributes.flatMap { index < $0.count ? $0[index] : nil }) as? [String: Any]
+                // [EN] A tab this view was given nothing for (and never badged) keeps what it has, such as the badge of the
+                //      configuration's `CYLTabBarItemBadgeValue`: the wrappers' empty default `badgeValues` (React Native, Flutter)
+                //      must not clear it. A value of this view wins. As Android (PR #813, step 4).
+                // [CN] 本视图没有为其提供值（且从未显示过角标）的 Tab 保留现有角标，例如配置中 `CYLTabBarItemBadgeValue` 的角标：封装层
+                //      （React Native、Flutter）空的默认 `badgeValues` 不能清除它。本视图的值优先。与 Android 相同（PR #813 第 4 步）。
+                if (attributes?.isEmpty ?? true) && index >= host.badgeValues.count && !host.hostBadgedPages.contains(page) {
+                    continue
+                }
                 if attributes?.isEmpty ?? true {
                     attributes = [cylTabBarHostBadgeValue: index < host.badgeValues.count ? host.badgeValues[index] : ""]
                 }
+                host.hostBadgedPages.add(page)
                 CYLTabBarHostSupport.showBadge(on: page, attributes ?? [:], animationType: animationType)
             }
-            if let plusButton = CYLPlusButton(forTabBarContext: tabBarController.context) {
+            let plusGiven = !(host.plusButtonBadgeAttributes?.isEmpty ?? true) || host.plusButtonBadgeValue != nil
+            if let plusButton = CYLPlusButton(forTabBarContext: tabBarController.context), plusGiven || host.hostBadgedPages.contains(plusButton) {
+                host.hostBadgedPages.add(plusButton)
                 CYLTabBarHostSupport.showBadge(on: plusButton, plusAttributes, animationType: animationType)
             }
         })

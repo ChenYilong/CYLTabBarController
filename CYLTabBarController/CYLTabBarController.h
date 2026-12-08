@@ -687,6 +687,19 @@ NS_ASSUME_NONNULL_BEGIN
 #define CYLTabBarControllerConfigurationVersion @"CYLTabBarControllerConfigurationVersion"
 #endif
 /*!
+ * [EN] Badges from a configuration (since 2026-12-09, PR #813): see the Swift constants `cylTabBarItemBadgeValue`,
+ *      `cylTabBarItemBadgeAttributes`, `cylTabBarControllerBadgeAnimationType`, `cylTabBarItemBadgeBackgroundColor` and
+ *      `cylTabBarItemBadgePositionAdjustment`, and docs/Configuration-File.md, "Setting badges at initialization".
+ * [CN] 配置中的角标（2026-12-09 起，PR #813）：见上述 Swift 常量与 docs/Configuration-File.md「初始化时指定角标」。
+ */
+#ifndef __swift__
+#define CYLTabBarItemBadgeValue @"CYLTabBarItemBadgeValue"
+#define CYLTabBarItemBadgeAttributes @"CYLTabBarItemBadgeAttributes"
+#define CYLTabBarControllerBadgeAnimationType @"CYLTabBarControllerBadgeAnimationType"
+#define CYLTabBarItemBadgeBackgroundColor @"CYLTabBarItemBadgeBackgroundColor"
+#define CYLTabBarItemBadgePositionAdjustment @"CYLTabBarItemBadgePositionAdjustment"
+#endif
+/*!
  * [EN] The strings table, without ".strings" (default "Localizable"). [CN] 字符串表名，不含 ".strings"（默认 "Localizable"）。
  */
 #ifndef __swift__

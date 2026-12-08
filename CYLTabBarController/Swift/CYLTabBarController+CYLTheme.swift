@@ -265,6 +265,9 @@ extension CYLTabBarController {
         tabBarTheme?.cyl_customize?(self)
         // [EN] Styles set in one place win over the theme's appearance. [CN] 在一处设置的样式优先于主题的外观。
         cylApplyTabBarItemStyles()
+        // [EN] The skin's badge color and offset on the configuration's badges, never their values (PR #813, step 4).
+        // [CN] 把皮肤的角标颜色与偏移应用到配置中的角标上，从不恢复角标值（PR #813 第 4 步）。
+        cylRestyleConfigurationBadges()
         // [EN] What the app adds to the tab buttons in its one-time layout block (`-setViewDidLayoutSubViewsBlockInvokeOnce:block:`, e.g. a
         //      cover over a tab, badges) is added again after the next layout: before, a theme switch left that block marked as run, and what
         //      UIKit dropped from the tab buttons never came back. Scope: every style. The block itself decides what to add; the theme's own
@@ -370,7 +373,12 @@ extension CYLTabBarController {
             // [EN] The same slot test as `-updateTabBarItemsWithAttributes:` (a plus child inside a navigation controller too).
             // [CN] 与 `-updateTabBarItemsWithAttributes:` 相同的 slot 判断（也包括被导航控制器包裹的 PlusButton 子控制器）。
             if cylPrivate.cylIsPlusSlotViewController(viewController) { continue }
-            tabAttributes.setObject(itemsAttributes[attributesIndex] as NSDictionary, forKey: viewController)
+            // [EN] Never the file's badge: a skin switch must not restore a badge the app changed (rule 5, PR #813 step 4); the skin's
+            //      badge look is applied by `cylRestyleConfigurationBadges()`.
+            // [CN] 不包含文件中的角标：换肤不能恢复 App 修改过的角标（规则 5，PR #813 第 4 步）；皮肤的角标外观由 `cylRestyleConfigurationBadges()` 应用。
+            var attributes = itemsAttributes[attributesIndex]
+            CYLConfigurationBadges.itemKeys.forEach { attributes[$0] = nil }
+            tabAttributes.setObject(attributes as NSDictionary, forKey: viewController)
             attributesIndex += 1
         }
         return tabAttributes
