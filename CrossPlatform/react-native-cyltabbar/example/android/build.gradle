@@ -15,6 +15,8 @@ buildscript {
         classpath("com.android.tools.build:gradle")
         classpath("com.facebook.react:react-native-gradle-plugin")
         classpath("org.jetbrains.kotlin:kotlin-gradle-plugin")
+        // [EN] Firebase (the Remote Config demo): applied by :app only when app/google-services.json exists. [CN] Firebase（Remote Config 演示）：只有 app/google-services.json 存在时 :app 才应用。
+        classpath("com.google.gms:google-services:4.6.0")
     }
 }
 

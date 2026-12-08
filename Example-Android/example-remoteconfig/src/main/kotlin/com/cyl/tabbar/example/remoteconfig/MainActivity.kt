@@ -19,6 +19,7 @@ import com.cyl.tabbar.CYLThemeManager
 import com.cyl.tabbar.demo.DemoPages
 import com.cyl.tabbar.demo.DemoTabBarActivity
 import com.cyl.tabbar.demo.DemoTheme
+import com.google.firebase.remoteconfig.ConfigUpdateListenerRegistration
 
 /**
  * [EN] The skin demo: what Remote Config is for is changing how the app looks without a release. The skins are the iOS example's (`DemoTheme.all`,
@@ -33,7 +34,8 @@ import com.cyl.tabbar.demo.DemoTheme
  *      C. "Fetch, apply at next launch": stored, activated at the next cold start; the screen does not change now.
  *      The server can also be driven from outside: launch extras `CYLFakePublish=<skin>` and `CYLFakeOffline=true`, and the broadcast
  *      `FakeRemoteConfigBackend.ACTION_PUBLISH` (extras `skin`, `follows`, `offline`). Source, first match: extra `CYLRemoteConfigTemplateURL`,
- *      `BuildConfig.TEMPLATE_URL`, the Firebase project of `BuildConfig` (REST), else the fake server. The result line (logcat tag
+ *      `BuildConfig.TEMPLATE_URL`, the Firebase SDK (when google-services.json was built in; real-time updates too), the Firebase project of
+ *      `BuildConfig` (REST), else the fake server. The result line (logcat tag
  *      `CYLRemoteConfigDemo`, also on the page):
  *      `source=<name> remote=<true|false> skin=<id> version=<n> applied=<launch|live|pending|reset|throttled|none> error=<message|null>`.
  * [CN] 皮肤演示：Remote Config 的用途是不发版就改变 App 的外观。皮肤就是 iOS 示例的（`DemoTheme.all`，共 17 个，见 [Skins]）；显示「哪一个」，以及深色模式是否选用
@@ -45,7 +47,7 @@ import com.cyl.tabbar.demo.DemoTheme
  *         屏幕无需重启、也无需新的 TabBar 即可变化。
  *      C. 「Fetch, apply at next launch」：保存，在下次冷启动时激活；当前屏幕不变。
  *      服务器也可以从外部驱动：启动 extra `CYLFakePublish=<皮肤>` 与 `CYLFakeOffline=true`，以及广播 `FakeRemoteConfigBackend.ACTION_PUBLISH`
- *      （extra `skin`、`follows`、`offline`）。来源按顺序取第一个可用的：extra `CYLRemoteConfigTemplateURL`、`BuildConfig.TEMPLATE_URL`、`BuildConfig` 中的 Firebase 项目（REST），
+ *      （extra `skin`、`follows`、`offline`）。来源按顺序取第一个可用的：extra `CYLRemoteConfigTemplateURL`、`BuildConfig.TEMPLATE_URL`、Firebase SDK（构建时带有 google-services.json；也接收实时更新）、`BuildConfig` 中的 Firebase 项目（REST），
  *      否则使用 fake 服务器。结果行（logcat tag `CYLRemoteConfigDemo`，页面上也显示）：
  *      `source=<名称> remote=<true|false> skin=<标识> version=<n> applied=<launch|live|pending|reset|throttled|none> error=<信息|null>`。
  */
@@ -56,6 +58,11 @@ class MainActivity : DemoTabBarActivity() {
     private var activeOverlay: Map<String, Any?> = emptyMap()
     private var lastFetchMillis = 0L
     private var receiver: BroadcastReceiver? = null
+    /** [EN] The Firebase SDK source, or null without google-services.json. [CN] Firebase SDK 来源；没有 google-services.json 时为 null。 */
+    private val firebaseSdk: RemoteConfigSources.FirebaseSdk? by lazy {
+        RemoteConfigSources.FirebaseSdk.ifConfigured(applicationContext, if (BuildConfig.DEBUG) 0L else 3600L)
+    }
+    private var firebaseUpdates: ConfigUpdateListenerRegistration? = null
     private val realtimeListener: (Int) -> Unit = { _ ->
         if (store.realtime && source() is FakeServer) fetch(Mode.LIVE, viaRealtime = true)
     }
@@ -100,6 +107,11 @@ class MainActivity : DemoTabBarActivity() {
         Log.i(TAG, badgesLine())
         CYLThemeManager.defaultManager.addListener(themeListener)
         FakeRemoteConfigBackend.subscribe(realtimeListener)
+        // [EN] Firebase real-time Remote Config: a version published in the console is fetched and applied live when the switch is on. [CN] Firebase 实时 Remote Config：开关开启时，控制台发布的版本被拉取并立即应用。
+        firebaseUpdates = (source() as? RemoteConfigSources.FirebaseSdk)?.listen(
+            onUpdate = { runOnUiThread { if (!isFinishing && store.realtime) fetch(Mode.LIVE, viaRealtime = true) } },
+            onError = { error -> Log.w(TAG, "Firebase real-time updates: $error") },
+        )
         receiver = object : BroadcastReceiver() {
             override fun onReceive(context: Context, intent: Intent) {
                 if (intent.hasExtra("offline")) FakeRemoteConfigBackend.setOffline(context, intent.getStringExtra("offline") == "true")
@@ -119,6 +131,7 @@ class MainActivity : DemoTabBarActivity() {
     override fun onDestroy() {
         CYLThemeManager.defaultManager.removeListener(themeListener)
         FakeRemoteConfigBackend.unsubscribe(realtimeListener)
+        firebaseUpdates?.remove()
         receiver?.let { unregisterReceiver(it) }
         super.onDestroy()
     }
@@ -190,6 +203,7 @@ class MainActivity : DemoTabBarActivity() {
         val url = intent.getStringExtra("CYLRemoteConfigTemplateURL")?.takeIf { it.isNotBlank() } ?: BuildConfig.TEMPLATE_URL
         return when {
             url.isNotBlank() -> RemoteConfigSources.TemplateUrl(url)
+            firebaseSdk != null -> firebaseSdk!!
             BuildConfig.FIREBASE_PROJECT_ID.isNotBlank() && BuildConfig.FIREBASE_API_KEY.isNotBlank() && BuildConfig.FIREBASE_APP_ID.isNotBlank() ->
                 RemoteConfigSources.FirebaseRest(BuildConfig.FIREBASE_PROJECT_ID, BuildConfig.FIREBASE_API_KEY, BuildConfig.FIREBASE_APP_ID, packageName)
             else -> FakeServer(applicationContext)

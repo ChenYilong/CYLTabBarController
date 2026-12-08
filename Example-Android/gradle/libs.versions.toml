@@ -17,6 +17,9 @@ androidx-test-core = "1.6.1"
 viewpager2 = "1.0.0"
 # [EN] Release 1.4.0 of CYLDeallocBlockExecutor (JitPack: a .pom and a .jar, no .aar). TODO: move to Maven Central once the library is published there (see cyltabbar/build.gradle.kts). [CN] CYLDeallocBlockExecutor 的 1.4.0 正式版本（JitPack：有 .pom 和 .jar，没有 .aar）。TODO：库发布到 Maven Central 后改用 Maven Central（见 cyltabbar/build.gradle.kts）。
 cyldeallocblockexecutor = "1.4.0"
+# [EN] Firebase: only the Remote Config example (example-remoteconfig) uses them; the libraries never do. [CN] Firebase：只有 Remote Config 示例（example-remoteconfig）使用；库从不使用。
+firebase-bom = "33.16.0"
+google-services = "4.4.2"
 
 [libraries]
 androidx-appcompat = { module = "androidx.appcompat:appcompat", version.ref = "appcompat" }
@@ -34,9 +37,12 @@ svgaplayer = { module = "com.github.yyued:SVGAPlayer-Android", version.ref = "sv
 androidx-test-core = { module = "androidx.test:core", version.ref = "androidx-test-core" }
 cyldeallocblockexecutor = { module = "com.github.ChenYilong.CYLDeallocBlockExecutor:cyl-dealloc-block-executor-core", version.ref = "cyldeallocblockexecutor" }
 androidx-viewpager2 = { module = "androidx.viewpager2:viewpager2", version.ref = "viewpager2" }
+firebase-bom = { module = "com.google.firebase:firebase-bom", version.ref = "firebase-bom" }
+firebase-config = { module = "com.google.firebase:firebase-config" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
 android-library = { id = "com.android.library", version.ref = "agp" }
 kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
 kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
+google-services = { id = "com.google.gms.google-services", version.ref = "google-services" }

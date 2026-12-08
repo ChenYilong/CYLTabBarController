@@ -5,16 +5,24 @@ import com.cyl.tabbar.CYLRemoteConfigPayload
 import com.cyl.tabbar.CYLRemoteConfigSource
 import com.cyl.tabbar.CYLRemoteConfigValueType
 import com.cyl.tabbar.CYLFirebaseRemoteConfigMapper
+import com.google.firebase.FirebaseApp
+import com.google.firebase.remoteconfig.ConfigUpdate
+import com.google.firebase.remoteconfig.ConfigUpdateListener
+import com.google.firebase.remoteconfig.ConfigUpdateListenerRegistration
+import com.google.firebase.remoteconfig.FirebaseRemoteConfig
+import com.google.firebase.remoteconfig.FirebaseRemoteConfigException
+import com.google.firebase.remoteconfig.FirebaseRemoteConfigSettings
 import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.URI
 import java.util.UUID
 
 /**
- * [EN] The three places this demo reads remote values from. Each is a `CYLRemoteConfigSource`; the library never links their SDKs, and its
- *      "firebase" mapper turns what they return into the tab bar configuration. Verified on the Android emulator (2026-12-08).
- * [CN] 本演示读取远程值的三个来源。每个都是 `CYLRemoteConfigSource`；本库从不链接它们的 SDK，由其 "firebase" 映射器把返回内容转换为 TabBar 配置。
- *      已在 Android 模拟器上验证（2026-12-08）。
+ * [EN] The places this demo reads remote values from (the fake server is in FakeRemoteConfig.kt). Each is a `CYLRemoteConfigSource`; the
+ *      library never links their SDKs (only this example links the Firebase SDK), and its "firebase" mapper turns what they return into the
+ *      tab bar configuration. Verified on the Android emulator (2026-12-08); the Firebase SDK source is not run yet (no google-services.json here).
+ * [CN] 本演示读取远程值的来源（fake 服务器在 FakeRemoteConfig.kt 中）。每个都是 `CYLRemoteConfigSource`；本库从不链接它们的 SDK（只有本示例链接
+ *      Firebase SDK），由其 "firebase" 映射器把返回内容转换为 TabBar 配置。已在 Android 模拟器上验证（2026-12-08）；Firebase SDK 来源尚未运行（本机没有 google-services.json）。
  */
 object RemoteConfigSources {
     private const val CONNECT_TIMEOUT = 15_000
@@ -126,6 +134,65 @@ object RemoteConfigSources {
                 }
             }.start()
         }
+    }
+
+    /**
+     * [EN] Firebase Remote Config through the Firebase SDK (`firebase-config`): `fetchAndActivate`, then the values the server sent
+     *      (`FirebaseRemoteConfig.all`, remote values only) go to the library as a "firebase" payload. The SDK keeps the throttling, the
+     *      installation token and the cache. Available only when `google-services.json` was built in (`FirebaseApp` exists).
+     * [CN] 通过 Firebase SDK（`firebase-config`）访问 Firebase Remote Config：`fetchAndActivate` 后，把服务器下发的值（`FirebaseRemoteConfig.all`，
+     *      只取远程值）作为 "firebase" 内容交给本库。限流、installation token 与缓存由 SDK 负责。只有构建时带有 `google-services.json`（存在 `FirebaseApp`）时可用。
+     */
+    class FirebaseSdk(private val remoteConfig: FirebaseRemoteConfig) : CYLRemoteConfigSource {
+        override val identifier: String = CYLFirebaseRemoteConfigMapper.IDENTIFIER
+
+        override fun fetch(completion: (CYLRemoteConfigPayload?, Throwable?) -> Unit) {
+            remoteConfig.fetchAndActivate().addOnCompleteListener { task ->
+                if (!task.isSuccessful) {
+                    completion(null, task.exception ?: IllegalStateException("Remote Config fetch failed."))
+                    return@addOnCompleteListener
+                }
+                try {
+                    completion(payloadFromValues(remoteConfig.all.filterValues { it.source == FirebaseRemoteConfig.VALUE_SOURCE_REMOTE }.mapValues { it.value.asString() }), null)
+                } catch (error: Exception) {
+                    completion(null, error)
+                }
+            }
+        }
+
+        /**
+         * [EN] Calls `onUpdate` when the console publishes a new version (Remote Config real-time); remove the registration when done.
+         * [CN] 控制台发布新版本时调用 `onUpdate`（Remote Config 实时更新）；用完后移除注册。
+         */
+        fun listen(onUpdate: () -> Unit, onError: (Throwable) -> Unit): ConfigUpdateListenerRegistration =
+            remoteConfig.addOnConfigUpdateListener(object : ConfigUpdateListener {
+                override fun onUpdate(configUpdate: ConfigUpdate) = onUpdate()
+                override fun onError(error: FirebaseRemoteConfigException) = onError(error)
+            })
+
+        companion object {
+            /**
+             * [EN] The source when Firebase is configured (google-services.json was built in), else null. `minimumFetchSeconds`: 0 lets the demo's
+             *      buttons fetch at once (debug builds); Firebase recommends 3600 or more in a released app.
+             * [CN] 已配置 Firebase（构建时带有 google-services.json）时返回该来源，否则为 null。`minimumFetchSeconds`：0 让演示的按钮立即拉取（debug 构建）；
+             *      Firebase 建议正式 App 使用 3600 或以上。
+             */
+            fun ifConfigured(context: Context, minimumFetchSeconds: Long): FirebaseSdk? {
+                val app = FirebaseApp.getApps(context).firstOrNull() ?: FirebaseApp.initializeApp(context) ?: return null
+                val remoteConfig = FirebaseRemoteConfig.getInstance(app)
+                remoteConfig.setConfigSettingsAsync(FirebaseRemoteConfigSettings.Builder().setMinimumFetchIntervalInSeconds(minimumFetchSeconds).build())
+                return FirebaseSdk(remoteConfig)
+            }
+        }
+    }
+
+    /**
+     * [EN] Values as the Firebase SDK hands them (key -> string), as a "firebase" payload; nothing published is a failure, so the defaults stay.
+     * [CN] Firebase SDK 交出的值（key -> 字符串），转换为 "firebase" 内容；没有发布任何内容时按失败处理，使默认值保持不变。
+     */
+    fun payloadFromValues(values: Map<String, String>): CYLRemoteConfigPayload {
+        check(values.isNotEmpty()) { "Remote Config returned no values (nothing published)." }
+        return CYLRemoteConfigPayload(CYLFirebaseRemoteConfigMapper.IDENTIFIER, LinkedHashMap<String, Any?>(values))
     }
 
     private fun read(connection: HttpURLConnection): String {

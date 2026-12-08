@@ -17,6 +17,9 @@
  *      `source=<name> remote=<true|false> skin=<id> version=<n> applied=<launch|live|pending|reset|throttled|none> error=<message|null>` and
  *      `badges=<tab>:<value> ...`. Launch parameters (EntryAbility): CYLFakePublish, CYLFakeFollows, CYLFakeOffline, CYLFakeBadge,
  *      CYLRemoteConfigMode (live | pending).
+ *      Firebase: with rawfile RemoteConfigDemo/cyl_firebase_web_config.json (a Web app of the Firebase project, never committed) the fetch goes to
+ *      Firebase Remote Config over REST (demo/remoteconfig/CYLFirebaseRest.ts; source FirebaseRest; Firebase has no HarmonyOS SDK) instead of the
+ *      fake server. Not run against the real project yet.
  * [CN] 鸿蒙的 Remote Config 皮肤演示（docs/Remote-Config-Example.md；交接文档 docs/todo/20261207 第 0 节）：Remote Config 不发版就改变 App 的外观。
  *      皮肤是示例的 17 个（demo/DemoThemes.ets，即 iOS 列表）；远程参数 `CYLTabBarControllerThemeIdentifier` 指定显示哪一个，`CYLDemoThemeFollowsSystem`
  *      使深色模式选用 "Dark"，`campaign` 是 App 从未随包的皮肤，由远程 `CYLTabBarControllerThemes` 的颜色生成。没有换肤选择器：页面下半部分是 fake 控制台，
@@ -24,8 +27,21 @@
  *      B. 实时（「Fetch & apply now」或实时更新），不创建新的 TabBar；C. 「Fetch, apply at next launch」。角标：按标识取远程 Tab 的
  *      `CYLTabBarItemBadgeValue` / `CYLTabBarItemBadgeAttributes`：启动时通过配置（`CYLTabBarConfiguration.resultWithConfiguration(...).badges`），
  *      实时则原地更新同一批 `CYLBadge` 对象。hilog tag CYLRemoteConfigDemo（页面上也显示），格式见上。启动参数见上（EntryAbility）。
+ *      Firebase：存在 rawfile RemoteConfigDemo/cyl_firebase_web_config.json（Firebase 项目的 Web 应用，从不提交）时，拉取改为通过 REST 访问 Firebase
+ *      Remote Config（demo/remoteconfig/CYLFirebaseRest.ts；来源 FirebaseRest；Firebase 没有 HarmonyOS SDK），不再使用 fake 服务器。尚未对真实项目运行。
  */
 import { hilog } from '@kit.PerformanceAnalysisKit';
+import { http } from '@kit.NetworkKit';
+import { util } from '@kit.ArkTS';
+import {
+  CYL_FIREBASE_WEB_CONFIG_FILE,
+  CYLFirebaseFetchRequest,
+  CYLFirebaseWebConfig,
+  cylFirebaseFetchRequest,
+  cylFirebaseWebConfigOf,
+  cylRandomInstanceId,
+  cylValuesFromFetchAnswer,
+} from '../demo/remoteconfig/CYLFirebaseRest';
 import {
   CYLTabBarController, CYLTabBarConfiguration, CYLTabBarItemAttributes, CYLBadge, CYLTabBarStyleType
 } from 'cyltabbar';
@@ -105,6 +121,9 @@ struct RemoteConfigSkinDemo {
   private store?: CYLSkinStore;
   private activeOverlay: CYLSkinOverlay = cylEmptyOverlay();
   private lastFetch: number = 0;
+  /** [EN] The Firebase Web app of rawfile cyl_firebase_web_config.json; undefined without the file (the fake server is used). [CN] rawfile cyl_firebase_web_config.json 中的 Firebase Web 应用；没有该文件时为 undefined（使用 fake 服务器）。 */
+  private firebase?: CYLFirebaseWebConfig;
+  private instanceId: string = cylRandomInstanceId();
   /** [EN] The tab bar's badges, given once; a live apply updates them in place. [CN] TabBar 的角标，只传入一次；实时应用时原地更新。 */
   private tabBadges: CYLBadge[] = [new CYLBadge(), new CYLBadge(), new CYLBadge()];
   private tagLists: DemoTagLists = new DemoTagLists();
@@ -119,6 +138,12 @@ struct RemoteConfigSkinDemo {
   aboutToAppear(): void {
     const context = getContext(this);
     this.store = new CYLSkinStore(context);
+    try {
+      this.firebase = cylFirebaseWebConfigOf(util.TextDecoder.create('utf-8').decodeToString(context.resourceManager.getRawFileContentSync(CYL_FIREBASE_WEB_CONFIG_FILE)));
+    } catch (error) {
+      // [EN] No file: the fake server. [CN] 没有该文件：使用 fake 服务器。
+      this.firebase = undefined;
+    }
     // [EN] The scripts' hand on the fake server, before anything reads it (EntryAbility, once). [CN] 脚本对 fake 服务器的操作，在任何读取之前（EntryAbility，一次）。
     const options = (AppStorage.get<string>('cylRemoteConfigSkinOptions') ?? '').split('|');
     AppStorage.setOrCreate('cylRemoteConfigSkinOptions', '');
@@ -213,17 +238,17 @@ struct RemoteConfigSkinDemo {
 
   /** [EN] Asks the fake server for its values and activates them now (live) or at the next launch (pending). [CN] 向 fake 服务器请求值，立即（live）或下次启动时（pending）激活。 */
   private fetch(mode: CYLFetchMode, viaRealtime: boolean): void {
+    const source = this.firebase !== undefined ? 'FirebaseRest' : 'FakeServer';
     const now = Date.now();
     if (cylIsThrottled(now, this.lastFetch, viaRealtime)) {
-      this.report('FakeServer', false, 'throttled', 'Throttled: the minimum fetch interval is 3s.');
+      this.report(source, false, 'throttled', 'Throttled: the minimum fetch interval is 3s.');
       return;
     }
     this.lastFetch = now;
-    CYLFakeRemoteConfigBackend.fetch(getContext(this)).then((result: CYLFakeFetch) => {
-      const overlay = cylOverlayOf(cylValuesFromTemplate(result.template), result.version);
+    this.fetchOverlay().then((overlay: CYLSkinOverlay) => {
       if (mode === CYLFetchMode.Pending) {
         this.store?.savePending(overlay);
-        this.report('FakeServer', true, 'pending', undefined, overlay.skin ?? CYL_DEFAULT_SKIN, overlay.version);
+        this.report(source, true, 'pending', undefined, overlay.skin ?? CYL_DEFAULT_SKIN, overlay.version);
         return;
       }
       this.store?.saveActive(overlay);
@@ -231,10 +256,34 @@ struct RemoteConfigSkinDemo {
       this.applySkin();
       this.applyBadges(overlay.badges);
       hilog.info(0x0000, CYL_TAG, '%{public}s', 'rebuilt=false');
-      this.report('FakeServer', true, 'live', undefined);
+      this.report(source, true, 'live', undefined);
     }).catch((error: Error) => {
-      this.report('FakeServer', false, 'none', error.message);
+      this.report(source, false, 'none', error.message);
     });
+  }
+
+  /** [EN] The overlay of the values Firebase (REST) or the fake server delivers. [CN] Firebase（REST）或 fake 服务器下发的值所对应的覆盖层。 */
+  private async fetchOverlay(): Promise<CYLSkinOverlay> {
+    const firebase = this.firebase;
+    if (firebase === undefined) {
+      const result: CYLFakeFetch = await CYLFakeRemoteConfigBackend.fetch(getContext(this));
+      return cylOverlayOf(cylValuesFromTemplate(result.template), result.version);
+    }
+    const request: CYLFirebaseFetchRequest = cylFirebaseFetchRequest(firebase, this.instanceId);
+    const client = http.createHttp();
+    try {
+      const response = await client.request(request.url, {
+        method: http.RequestMethod.POST,
+        header: request.headers,
+        extraData: request.body,
+        connectTimeout: 15000,
+        readTimeout: 30000,
+        expectDataType: http.HttpDataType.STRING,
+      });
+      return cylOverlayOf(cylValuesFromFetchAnswer(response.responseCode, String(response.result)), this.activeOverlay.version + 1);
+    } finally {
+      client.destroy();
+    }
   }
 
   /** [EN] B. live: the tab badges become the fetched ones, in place; a tab without one is cleared. [CN] B. 实时：Tab 角标原地变为拉取到的角标；没有角标的 Tab 被清除。 */

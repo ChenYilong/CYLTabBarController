@@ -16,8 +16,9 @@
  * Lines on the screen and in the console (prefix CYLRemoteConfigDemo):
  *   `source=<name> remote=<true|false> skin=<id> version=<n> applied=<launch|live|pending|reset|throttled|none> error=<message|null>`,
  *   `badges=<tab>:<value> ...`, and `server v<n> skin=... | app v<m> skin=...`.
- * "Fetch https template" reads the template on this repository's branch instead of the fake server (source TemplateUrl). No Firebase REST:
- * the secrets would be in the JS bundle.
+ * "Fetch https template" reads the template on this repository's branch instead of the fake server (source TemplateUrl). With
+ * android/app/google-services.json built in, React Native Firebase (RemoteConfigFirebase.ts) replaces the fake server (source FirebaseSdk), and a
+ * version published in the Firebase console arrives as a real-time update; without it the fake server is used.
  * Run on 2026-12-09 (Windows): Jest (pure logic) and `tsc`; NOT run on a device or emulator yet (the earlier 3-skin version was, on 2026-12-08).
  *
  * React Native 的 Remote Config 换肤演示，对应 Example-Android/example-remoteconfig（docs/Remote-Config-Example.md）。Android 上运行：
@@ -29,7 +30,8 @@
  * `CYLTabBarItemBadgeValue` / `CYLTabBarItemBadgeAttributes`，加入交给 `CYLTabBar` 的 `items`（item 的额外属性会进入配置）；标题保持本地的。实时变化时交给
  * 新的 items：CYLTabBar 发送新配置，原生视图重新创建 TabBar，Android 核心与启动时一样显示角标（Android 演示保留 TabBar 并使用 `updateTabBarItemAtIndex`）。
  * badgeValues / badgeStyles 属性特意不设置：属性的值会优先于文件。屏幕与控制台中的行见上。“Fetch https template” 改为读取本仓库分支上的模板（来源
- * TemplateUrl）。没有 Firebase REST：密钥会进入 JS 包。2026-12-09（Windows）已运行：Jest（纯逻辑）与 `tsc`；尚未在设备或模拟器上运行（之前的 3 皮肤版本已于
+ * TemplateUrl）。构建时带有 android/app/google-services.json 时，React Native Firebase（RemoteConfigFirebase.ts）取代 fake 服务器（来源 FirebaseSdk），
+ * Firebase 控制台发布的版本以实时更新到达；没有该文件时使用 fake 服务器。2026-12-09（Windows）已运行：Jest（纯逻辑）与 `tsc`；尚未在设备或模拟器上运行（之前的 3 皮肤版本已于
  * 2026-12-08 运行）。
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -55,6 +57,7 @@ import {
   textOn,
   type Configuration,
 } from './RemoteConfigSkin';
+import { firebaseSourceIfConfigured } from './RemoteConfigFirebase';
 
 const TEMPLATE_URL =
   'https://raw.githubusercontent.com/ChenYilong/CYLTabBarController/feat/firebase-remote-config/' +
@@ -104,6 +107,8 @@ async function readUrlTemplate(): Promise<string> {
 /** [EN] The fake server and the client store of this JS session (see the header). [CN] 本 JS 会话的 fake 服务器与客户端存储（见文件头）。 */
 const server = new FakeRemoteConfigServer(JSON.stringify(require('./RemoteConfigDemo/template.json')));
 const store = new SkinClientStore();
+/** [EN] The Firebase SDK source, looked up once: undefined without google-services.json. [CN] Firebase SDK 来源，只查找一次：没有 google-services.json 时为 undefined。 */
+const firebase = firebaseSourceIfConfigured();
 
 type Mode = 'live' | 'pending';
 
@@ -146,17 +151,23 @@ function SkinScreen({ onRelaunch }: { onRelaunch: () => void }) {
   /** [EN] Asks the source for its values and activates them now (live) or at the next launch (pending). [CN] 向来源请求值，并立即或在下次启动时激活。 */
   const fetchValues = useCallback(
     async (mode: Mode, viaRealtime = false, fromUrl = false) => {
-      const source = fromUrl ? 'TemplateUrl' : 'FakeServer';
+      const sdk = fromUrl ? undefined : firebase;
+      const source = fromUrl ? 'TemplateUrl' : sdk ? 'FirebaseSdk' : 'FakeServer';
       const now = Date.now();
-      if (!fromUrl && store.throttled(now, viaRealtime)) {
+      // [EN] The SDK throttles on its own. [CN] SDK 自己限流。
+      if (!fromUrl && !sdk && store.throttled(now, viaRealtime)) {
         report(source, false, 'throttled', `Throttled: the minimum fetch interval is ${MIN_FETCH_MILLIS / 1000}s.`);
         return;
       }
       store.lastFetchMillis = now;
       let next: Configuration;
       try {
-        const [version, template] = fromUrl ? [0, await readUrlTemplate()] : await server.fetch();
-        next = overlayOf(merge({}, valuesFromTemplate(template)), version);
+        if (sdk) {
+          next = overlayOf(merge({}, await sdk.fetch()), Number(overlayRef.current[FETCHED_VERSION] ?? 0) + 1);
+        } else {
+          const [version, template] = fromUrl ? [0, await readUrlTemplate()] : await server.fetch();
+          next = overlayOf(merge({}, valuesFromTemplate(template)), version);
+        }
       } catch (error) {
         report(source, false, 'none', error instanceof Error ? error.message : String(error));
         return;
@@ -176,9 +187,15 @@ function SkinScreen({ onRelaunch }: { onRelaunch: () => void }) {
 
   useEffect(() => {
     report(store.active ? 'Activated' : 'Bundled', store.active !== undefined, 'launch');
-    return server.subscribe(() => {
+    const realtime = () => {
       if (store.realtime) void fetchValues('live', true);
-    });
+    };
+    const unsubscribeFirebase = firebase?.listen(realtime);
+    const unsubscribeServer = server.subscribe(realtime);
+    return () => {
+      unsubscribeFirebase?.();
+      unsubscribeServer();
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 

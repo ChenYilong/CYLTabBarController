@@ -1,0 +1,110 @@
+#!/usr/bin/env python3
+"""[EN] Writes the Firebase settings files of the examples from environment variables named like the GitHub secrets (docs/Remote-Config-Example.md,
+"GitHub secrets"), checks them, and never prints a key. The files are in .gitignore; the libraries never read them (Firebase is in the examples only).
+
+    CYL_GOOGLE_SERVICES_JSON_BASE64        google-services.json (base64) -> the Android demo, the Flutter example, the React Native example
+    CYL_FIREBASE_WEB_CONFIG_JSON_BASE64    the Web app's firebaseConfig as JSON (base64) -> HarmonyOS rawfile, mini program utils
+    CYL_FIREBASE_WEB_REFERER               optional, plain text: the site the Web API key is restricted to, sent as Referer
+    (iOS needs no file: the demo builds FirebaseOptions from the CYL_FIREBASE_* variables, Mac session.)
+
+A variable that is not set is skipped. Exit code 1 when a set variable is not valid. Python 3 standard library only.
+Locally: export the variables (or put the plain files in place by hand), then `python3 scripts/write-firebase-settings.py`.
+
+[CN] 由与 GitHub secrets 同名的环境变量（docs/Remote-Config-Example.md，“GitHub secrets”）写出示例的 Firebase 设置文件，检查其内容，且从不打印密钥。
+这些文件都在 .gitignore 中；库从不读取它们（Firebase 只在示例中）。变量未设置时跳过；已设置的变量无效时退出码为 1。仅使用 Python 3 标准库。
+本机：导出这些变量（或手动放好明文文件），再运行 `python3 scripts/write-firebase-settings.py`。
+"""
+import base64
+import binascii
+import json
+import os
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+# [EN] Where google-services.json goes, and the Android package each place needs in it. [CN] google-services.json 的位置，以及每处需要的 Android 包名。
+GOOGLE_SERVICES = [
+    ('Example-Android/example-remoteconfig/google-services.json', 'com.cyl.tabbar.example.remoteconfig'),
+    ('CrossPlatform/flutter_cyltabbar/example/android/app/google-services.json', 'com.cyl.tabbar.flutter_cyltabbar_example'),
+    ('CrossPlatform/react-native-cyltabbar/example/android/app/google-services.json', 'cyltabbar.example'),
+]
+WEB_JSON = 'CrossPlatform/harmonyos-cyltabbar/entry/src/main/resources/rawfile/RemoteConfigDemo/cyl_firebase_web_config.json'
+WEB_JS = 'CrossPlatform/wechat-miniprogram-cyltabbar/example/miniprogram/utils/cyl_firebase_web_config.js'
+
+
+def decoded(name):
+    """[EN] The bytes of a base64 variable, None when it is not set. [CN] base64 变量的字节；未设置时为 None。"""
+    text = os.environ.get(name, '').strip()
+    if not text:
+        print('%s: not set, skipped' % name)
+        return None
+    try:
+        return base64.b64decode(''.join(text.split()), validate=True)
+    except (binascii.Error, ValueError) as error:
+        raise ValueError('%s is not base64 (%s). Make it with: base64 -w0 <file>' % (name, error))
+
+
+def write(relative, data):
+    path = os.path.join(ROOT, relative)
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, 'wb') as handle:
+        handle.write(data)
+    print('  wrote %s' % relative)
+
+
+def google_services():
+    data = decoded('CYL_GOOGLE_SERVICES_JSON_BASE64')
+    if data is None:
+        return
+    try:
+        root = json.loads(data.decode('utf-8'))
+    except (UnicodeDecodeError, ValueError) as error:
+        raise ValueError('CYL_GOOGLE_SERVICES_JSON_BASE64 is not a JSON file (%s)' % error)
+    packages = {client.get('client_info', {}).get('android_client_info', {}).get('package_name') for client in root.get('client', []) if isinstance(client, dict)}
+    print('CYL_GOOGLE_SERVICES_JSON_BASE64: project %s, Android apps %s' % (root.get('project_info', {}).get('project_id'), sorted(p for p in packages if p)))
+    missing = []
+    for relative, package in GOOGLE_SERVICES:
+        if package in packages:
+            write(relative, data)
+        else:
+            missing.append(package)
+    if missing:
+        raise ValueError('google-services.json has no Android app %s: register it in the Firebase console, download the file again, update the secret' % ', '.join(missing))
+
+
+def web_config():
+    data = decoded('CYL_FIREBASE_WEB_CONFIG_JSON_BASE64')
+    if data is None:
+        return
+    try:
+        config = json.loads(data.decode('utf-8'))
+    except (UnicodeDecodeError, ValueError) as error:
+        raise ValueError('CYL_FIREBASE_WEB_CONFIG_JSON_BASE64 is not JSON (%s). The console shows a JavaScript object: quote every key, then base64 it' % error)
+    if not isinstance(config, dict) or not all(isinstance(config.get(key), str) and config[key].strip() for key in ('projectId', 'apiKey', 'appId')):
+        raise ValueError('CYL_FIREBASE_WEB_CONFIG_JSON_BASE64 needs projectId, apiKey and appId')
+    if ':web:' not in config['appId']:
+        raise ValueError('CYL_FIREBASE_WEB_CONFIG_JSON_BASE64: appId %s is not a Web app (1:<number>:web:<hex>)' % config['appId'])
+    referer = os.environ.get('CYL_FIREBASE_WEB_REFERER', '').strip()
+    # [EN] Only what the demos read. [CN] 只保留演示读取的内容。
+    settings = {'projectId': config['projectId'].strip(), 'apiKey': config['apiKey'].strip(), 'appId': config['appId'].strip()}
+    if referer:
+        settings['referer'] = referer
+    print('CYL_FIREBASE_WEB_CONFIG_JSON_BASE64: project %s, app %s, referer %s' % (settings['projectId'], settings['appId'], referer or 'none'))
+    text = json.dumps(settings, indent=2) + '\n'
+    write(WEB_JSON, text.encode('utf-8'))
+    write(WEB_JS, ('// Written by scripts/write-firebase-settings.py; never committed (.gitignore).\nmodule.exports = ' + text).encode('utf-8'))
+
+
+def main():
+    errors = []
+    for step in (google_services, web_config):
+        try:
+            step()
+        except ValueError as error:
+            errors.append(str(error))
+            print('error: %s' % error)
+    return 1 if errors else 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())

@@ -21,6 +21,8 @@ plugins {
     id("dev.flutter.flutter-plugin-loader") version "1.0.0"
     id("com.android.application") version "9.1.1" apply false
     id("org.jetbrains.kotlin.android") version "2.4.21" apply false
+    // [EN] Firebase (the Remote Config demo): applied by :app only when app/google-services.json exists. [CN] Firebase（Remote Config 演示）：只有 app/google-services.json 存在时 :app 才应用。
+    id("com.google.gms.google-services") version "4.6.0" apply false
 }
 
 include(":app")

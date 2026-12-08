@@ -1,8 +1,10 @@
 // [EN] The standalone Remote Config demo (docs/Configuration-File.md, "Firebase Remote Config"): the tab bar starts from the file shipped in
 //      the app, then the values a remote source delivered replace it. The default source is a fake Remote Config server on the device (no network), see FakeRemoteConfig.kt, a template URL, or
-//      Firebase Remote Config over its REST API (no Firebase SDK, no google-services.json).
+//      Firebase Remote Config through the Firebase SDK (when google-services.json is next to this file) or its REST API. Firebase is linked
+//      by this example only: the libraries (cyltabbar and the rest) never depend on it.
 // [CN] 独立的 Remote Config 演示（docs/Configuration-File.md，“Firebase Remote Config”）：TabBar 先使用 App 内的文件，再由远程来源下发的值覆盖。
-//      来源可以是内置模板（无需网络）、模板 URL，或通过 REST API 访问的 Firebase Remote Config（不需要 Firebase SDK 与 google-services.json）。
+//      来源可以是 fake 服务器（无需网络）、模板 URL、通过 Firebase SDK（本文件旁有 google-services.json 时）或 REST API 访问的 Firebase Remote Config。
+//      只有本示例链接 Firebase：库（cyltabbar 等）从不依赖它。
 //      The skin demo (docs/Remote-Config-Example.md), verified on the Android emulator on 2026-12-08. 已在 Android 模拟器上验证（2026-12-08）。
 plugins {
     alias(libs.plugins.android.application)
@@ -14,6 +16,14 @@ plugins {
 //      a client may not hold: they ship in any Firebase app; the API key should still be restricted to this package in the Google Cloud console.
 // [CN] Firebase 项目的值来自 Gradle 属性（-PcylFirebaseProjectId=…、~/.gradle/gradle.properties）或环境变量（CYL_FIREBASE_PROJECT_ID，CI 从
 //      GitHub secrets 填入）。为空时使用内置模板。它们都不是客户端不能持有的机密：任何 Firebase App 都会带上它们；API key 仍应在 Google Cloud 控制台中限制为本包名。
+// [EN] google-services.json (never committed, see .gitignore; CI writes it from the secret CYL_GOOGLE_SERVICES_JSON_BASE64) turns on the Firebase SDK
+//      source. Without it the plugin is not applied, so the example still builds, and the demo falls back to the REST or the fake source.
+// [CN] google-services.json（不提交，见 .gitignore；CI 由 secret CYL_GOOGLE_SERVICES_JSON_BASE64 写出）启用 Firebase SDK 来源。没有它时不应用该插件，
+//      示例仍可构建，演示退回到 REST 或 fake 来源。
+if (file("google-services.json").exists()) {
+    apply(plugin = libs.plugins.google.services.get().pluginId)
+}
+
 fun setting(property: String, variable: String): String =
     providers.gradleProperty(property).orElse(providers.environmentVariable(variable)).orElse("").get().replace("\"", "")
 
@@ -70,6 +80,9 @@ dependencies {
     implementation(libs.androidx.appcompat)
     implementation(libs.androidx.fragment.ktx)
     implementation(libs.material)
+    // [EN] Firebase Remote Config (the SDK source). Only this example: see the check in scripts/check-core-without-firebase.py. [CN] Firebase Remote Config（SDK 来源）。只在本示例中：见 scripts/check-core-without-firebase.py。
+    implementation(platform(libs.firebase.bom))
+    implementation(libs.firebase.config)
     testImplementation(libs.junit)
     testImplementation(libs.robolectric)
     testImplementation(libs.androidx.test.core)

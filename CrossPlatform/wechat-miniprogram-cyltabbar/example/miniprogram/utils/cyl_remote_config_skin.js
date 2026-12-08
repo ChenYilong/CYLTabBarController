@@ -200,11 +200,25 @@ function cylUnsubscribe(listener) {
 function cylValuesFromTemplate(text) {
   const parameters = JSON.parse(text)?.parameters
   if (!parameters || typeof parameters !== 'object') throw new Error('The template has no "parameters" object.')
-  const values = {}
+  const strings = {}
   Object.keys(parameters).forEach((key) => {
     const defaultValue = (parameters[key] || {}).defaultValue
-    if (!key.startsWith('CYL') || !defaultValue || defaultValue.useInAppDefault === true || typeof defaultValue.value !== 'string') return
-    const value = defaultValue.value.trim()
+    if (!defaultValue || defaultValue.useInAppDefault === true || typeof defaultValue.value !== 'string') return
+    strings[key] = defaultValue.value
+  })
+  return cylValuesFromStrings(strings)
+}
+
+/**
+ * [EN] Remote values as text (a fetch answer's `entries`, or a template's values) as the demo's values: each "CYL…" key, a JSON value parsed,
+ *      anything else as text; an empty value is left out.
+ * [CN] 文本形式的远程值（拉取应答的 `entries` 或模板中的值）转为演示的值：每个 “CYL…” 键，JSON 值解析后使用，其余保持文本；空值被忽略。
+ */
+function cylValuesFromStrings(strings) {
+  const values = {}
+  Object.keys(strings || {}).forEach((key) => {
+    if (!key.startsWith('CYL') || typeof strings[key] !== 'string') return
+    const value = strings[key].trim()
     if (!value) return
     values[key] = value[0] === '{' || value[0] === '[' ? JSON.parse(value) : value
   })
@@ -342,13 +356,15 @@ function cylServerLine(backend, overlay, systemTheme) {
 // MARK: - The client 客户端
 
 /**
- * [EN] The client of the demo: `backend` (a cylFakeBackend), `store` (a cylSkinStore), `now()`, and `onChange({applied, status, badges})`,
- *      told after every result (the page redraws). `fetch('live' | 'pending', viaRealtime)`, `reset()`, `launch()`.
+ * [EN] The client of the demo: `backend` (a cylFakeBackend, or cylFirebaseRestBackend of utils/cyl_firebase_rest.js, whose result has `values`
+ *      instead of `template`), `sourceName` (the result line's source, "FakeServer" by default), `store` (a cylSkinStore), `now()`, and
+ *      `onChange({applied, status, badges})`, told after every result (the page redraws). `fetch('live' | 'pending', viaRealtime)`, `reset()`, `launch()`.
  * [CN] 演示的客户端：`backend`（cylFakeBackend）、`store`（cylSkinStore）、`now()`，以及每个结果之后调用的 `onChange({applied, status, badges})`（页面据此重绘）。
  *      `fetch('live' | 'pending', viaRealtime)`、`reset()`、`launch()`。
  */
 function cylSkinClient(options) {
   const { backend, store, now, onChange } = options
+  const sourceName = options.sourceName || 'FakeServer'
   const systemTheme = options.systemTheme || (() => 'light')
   let lastFetch = -Infinity
   const client = {
@@ -379,32 +395,32 @@ function cylSkinClient(options) {
       // [EN] Firebase's minimum fetch interval: a button pressed again at once is refused; a real-time update is not a fetch the app asked for.
       // [CN] Firebase 的最小拉取间隔：紧接着再按按钮会被拒绝；实时更新不是 App 主动发起的拉取。
       if (!viaRealtime && time - lastFetch < CYL_MIN_FETCH_MS) {
-        client.report('FakeServer', false, 'throttled', `Throttled: the minimum fetch interval is ${CYL_MIN_FETCH_MS / 1000}s.`)
+        client.report(sourceName, false, 'throttled', `Throttled: the minimum fetch interval is ${CYL_MIN_FETCH_MS / 1000}s.`)
         return
       }
       lastFetch = time
       backend.fetch((error, result) => {
         if (error) {
-          client.report('FakeServer', false, 'none', error.message)
+          client.report(sourceName, false, 'none', error.message)
           return
         }
         let overlay
         try {
-          overlay = cylOverlayOf(cylValuesFromTemplate(result.template), result.version)
+          overlay = cylOverlayOf(result.values ? cylValuesFromStrings(result.values) : cylValuesFromTemplate(result.template), result.version)
         } catch (parseError) {
-          client.report('FakeServer', false, 'none', parseError.message)
+          client.report(sourceName, false, 'none', parseError.message)
           return
         }
         if (mode === 'pending') {
           store.savePending(overlay)
           // [EN] The skin on screen stays; the line names the skin that waits. [CN] 屏幕上的皮肤不变；该行写出等待生效的皮肤。
-          client.report('FakeServer', true, 'pending', null, cylSkinName(overlay, systemTheme()), result.version)
+          client.report(sourceName, true, 'pending', null, cylSkinName(overlay, systemTheme()), result.version)
           return
         }
         store.saveActive(overlay)
         client.previousBadges = client.activeOverlay[CYL_BADGES] || {}
         client.activeOverlay = overlay
-        client.report('FakeServer', true, 'live', null)
+        client.report(sourceName, true, 'live', null)
       })
     },
     /** [EN] Forgets everything fetched; the server keeps what it published. [CN] 忘记所有已拉取的内容；服务器保留它已发布的内容。 */
@@ -459,6 +475,7 @@ module.exports = {
   CYL_MIN_FETCH_MS,
   CYL_BADGES,
   CYL_FETCHED_VERSION,
+  cylValuesFromStrings,
   cylPublishedValue,
   cylWithPublished,
   cylWithBadge,

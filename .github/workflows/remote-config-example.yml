@@ -135,6 +135,17 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
 
+      # [EN] The Firebase settings files from the secrets (scripts/write-firebase-settings.py; a secret that is not set is skipped; the files exist only
+      #      on the runner and are never committed). With google-services.json the demo uses the Firebase SDK (source FirebaseSdk).
+      # [CN] 由 secrets 写出 Firebase 设置文件（scripts/write-firebase-settings.py；未设置的 secret 跳过；文件只在运行器上，从不提交）。有
+      #      google-services.json 时演示使用 Firebase SDK（来源 FirebaseSdk）。
+      - name: Write the Firebase settings 写出 Firebase 设置
+        env:
+          CYL_GOOGLE_SERVICES_JSON_BASE64: ${{ secrets.CYL_GOOGLE_SERVICES_JSON_BASE64 }}
+          CYL_FIREBASE_WEB_CONFIG_JSON_BASE64: ${{ secrets.CYL_FIREBASE_WEB_CONFIG_JSON_BASE64 }}
+          CYL_FIREBASE_WEB_REFERER: ${{ secrets.CYL_FIREBASE_WEB_REFERER }}
+        run: python3 scripts/write-firebase-settings.py
+
       - name: Build and test the example 构建并测试演示
         env:
           CYL_FIREBASE_PROJECT_ID: ${{ secrets.CYL_FIREBASE_PROJECT_ID }}

@@ -129,3 +129,10 @@ CrossPlatform/harmonyos-cyltabbar/entry/src/main/resources/rawfile/pag/
 
 # Session memory notes of a handover stay on the local machine and are never pushed. 交接用的会话记忆只保留在本机，不提交。
 docs/todo/**/memory/
+
+# [EN] Firebase client settings of the examples (Remote Config): each developer and CI writes their own; never committed (the API key would be public).
+# [CN] 示例的 Firebase 客户端设置（Remote Config）：每位开发者与 CI 自行写入；从不提交（否则 API key 会公开）。
+**/google-services.json
+**/GoogleService-Info.plist
+**/cyl_firebase_web_config.json
+**/cyl_firebase_web_config.js

@@ -15,8 +15,9 @@
 // would win over the file. Lines on the screen and in the console (tag CYLRemoteConfigDemo):
 //   `source=<name> remote=<true|false> skin=<id> version=<n> applied=<launch|live|pending|reset|throttled|none> error=<message|null>`,
 //   `badges=<tab>:<value> ...`, and `server v<n> skin=... | app v<m> skin=...`.
-// "Fetch https template" reads the template on this repository's branch instead of the fake server (source TemplateUrl). No Firebase REST:
-// the secrets would be compiled in.
+// "Fetch https template" reads the template on this repository's branch instead of the fake server (source TemplateUrl). With
+// android/app/google-services.json built in, the Firebase SDK (lib/remote_config_firebase.dart) replaces the fake server (source FirebaseSdk),
+// and a version published in the Firebase console arrives as a real-time update; without it the fake server is used.
 // Run on 2026-12-09 (Windows): `flutter test` of the pure logic and `flutter analyze`; NOT run on a device or emulator yet (the earlier
 // 3-skin version was, on 2026-12-07).
 //
@@ -30,8 +31,10 @@
 // `CYLTabBarItemBadgeAttributes`，写入交给 `CYLTabBar` 的配置中的 Tab；Tab 标题保持本地的。实时变化时交给新的配置：CYLTabBar 发送
 // `setConfiguration`，原生视图重新创建 TabBar，Android 核心与启动时一样显示角标（与 Android 演示不同，后者保留 TabBar 并使用
 // `updateTabBarItemAtIndex`）。badgeValues / badgeStyles 属性特意留空：属性的值会优先于文件。屏幕与控制台中的行（tag CYLRemoteConfigDemo）见上。
-// “Fetch https template” 改为读取本仓库分支上的模板（来源 TemplateUrl）。没有 Firebase REST：密钥会被编译进 App。
+// “Fetch https template” 改为读取本仓库分支上的模板（来源 TemplateUrl）。构建时带有 android/app/google-services.json 时，Firebase SDK
+// （lib/remote_config_firebase.dart）取代 fake 服务器（来源 FirebaseSdk），Firebase 控制台发布的版本以实时更新到达；没有该文件时使用 fake 服务器。
 // 2026-12-09（Windows）已运行：纯逻辑的 `flutter test` 与 `flutter analyze`；尚未在设备或模拟器上运行（之前的 3 皮肤版本已于 2026-12-07 运行）。
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -39,6 +42,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_cyltabbar/flutter_cyltabbar.dart';
 
+import 'remote_config_firebase.dart';
 import 'remote_config_skin.dart';
 
 const String _templateUrl = 'https://raw.githubusercontent.com/ChenYilong/CYLTabBarController/feat/firebase-remote-config/'
@@ -105,6 +109,8 @@ Future<String> _readUrlTemplate() async {
 /// [EN] The fake server and the client store of this app process (see the header). [CN] 本 App 进程的 fake 服务器与客户端存储（见文件头）。
 FakeRemoteConfigServer? _server;
 final SkinClientStore _store = SkinClientStore();
+/// [EN] The Firebase SDK source, looked up once: null without google-services.json. [CN] Firebase SDK 来源，只查找一次：没有 google-services.json 时为 null。
+final Future<FirebaseRemoteConfigSource?> _firebase = FirebaseRemoteConfigSource.ifConfigured();
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -142,6 +148,8 @@ class _RemoteConfigDemoPageState extends State<RemoteConfigDemoPage> {
   Map<String, Object?> _overlay = {};
   int _selected = 0;
   String _status = '';
+  FirebaseRemoteConfigSource? _firebaseSource;
+  StreamSubscription<Object?>? _firebaseUpdates;
   void _realtime(int version) {
     if (_store.realtime) _fetch(_Mode.live, viaRealtime: true);
   }
@@ -166,12 +174,16 @@ class _RemoteConfigDemoPageState extends State<RemoteConfigDemoPage> {
     _server ??= FakeRemoteConfigServer(await rootBundle.loadString('assets/remote_config_demo/template.json'));
     if (!mounted) return;
     _server!.subscribe(_realtime);
+    _firebaseSource = await _firebase;
+    if (!mounted) return;
+    _firebaseUpdates = _firebaseSource?.updates.listen((_) => _realtime(0), onError: (Object error) => debugPrint('CYLRemoteConfigDemo: real-time $error'));
     _report(_store.active == null ? 'Bundled' : 'Activated', remote: _store.active != null, applied: 'launch');
   }
 
   @override
   void dispose() {
     _server?.unsubscribe(_realtime);
+    _firebaseUpdates?.cancel();
     super.dispose();
   }
 
@@ -186,18 +198,24 @@ class _RemoteConfigDemoPageState extends State<RemoteConfigDemoPage> {
   Future<void> _fetch(_Mode mode, {bool viaRealtime = false, bool fromUrl = false}) async {
     final server = _server;
     if (server == null) return;
-    final source = fromUrl ? 'TemplateUrl' : 'FakeServer';
+    final firebase = fromUrl ? null : _firebaseSource;
+    final source = fromUrl ? 'TemplateUrl' : (firebase != null ? 'FirebaseSdk' : 'FakeServer');
     final now = DateTime.now().millisecondsSinceEpoch;
-    if (!fromUrl && _store.throttled(now, viaRealtime: viaRealtime)) {
+    // [EN] The SDK throttles on its own. [CN] SDK 自己限流。
+    if (!fromUrl && firebase == null && _store.throttled(now, viaRealtime: viaRealtime)) {
       _report(source, remote: false, applied: 'throttled', error: 'Throttled: the minimum fetch interval is ${kMinFetchMillis ~/ 1000}s.');
       return;
     }
     _store.lastFetchMillis = now;
     Map<String, Object?> overlay;
     try {
-      final (version, template) = fromUrl ? (0, await _readUrlTemplate()) : await server.fetch();
-      final merged = remoteConfigMerge(remoteConfigDefaults(), remoteConfigValuesFromTemplate(template));
-      overlay = overlayOf(merged, version);
+      if (firebase != null) {
+        overlay = overlayOf(remoteConfigMerge(remoteConfigDefaults(), await firebase.fetch()), _activeVersion + 1);
+      } else {
+        final (version, template) = fromUrl ? (0, await _readUrlTemplate()) : await server.fetch();
+        final merged = remoteConfigMerge(remoteConfigDefaults(), remoteConfigValuesFromTemplate(template));
+        overlay = overlayOf(merged, version);
+      }
     } catch (error) {
       _report(source, remote: false, applied: 'none', error: '$error');
       return;

@@ -29,6 +29,19 @@
 const cylSymbols = require('../../shared/symbols');
 const { cylTagConfiguration } = require('../../utils/cyl_demo_tags');
 const skinDemo = require('../../utils/cyl_remote_config_skin');
+const firebaseRest = require('../../utils/cyl_firebase_rest');
+
+/**
+ * [EN] The Firebase Web app of utils/cyl_firebase_web_config.js (never committed), or null without the file: then the fake server is used.
+ * [CN] utils/cyl_firebase_web_config.js（从不提交）中的 Firebase Web 应用；没有该文件时为 null，此时使用 fake 服务器。
+ */
+function cylFirebaseWebConfig() {
+  try {
+    return firebaseRest.cylFirebaseWebConfigOf(require('../../utils/cyl_firebase_web_config'));
+  } catch (error) {
+    return null;
+  }
+}
 
 const CYL_TEMPLATE_FILE = '/pages/remote-config/template.json';
 const CYL_TAG = 'CYLRemoteConfigDemo';
@@ -89,8 +102,14 @@ Page({
     this.cylBackend = skinDemo.cylFakeBackend(cylStorage, () => wx.getFileSystemManager().readFileSync(CYL_TEMPLATE_FILE, 'utf-8'),
       (fn, ms) => setTimeout(fn, ms));
     this.cylStore = skinDemo.cylSkinStore(cylStorage);
+    // [EN] With a Firebase Web app the fetches go to Firebase Remote Config over REST (source FirebaseRest); the console still drives the fake server.
+    // [CN] 有 Firebase Web 应用时，拉取改为通过 REST 访问 Firebase Remote Config（来源 FirebaseRest）；控制台仍驱动 fake 服务器。
+    const firebase = cylFirebaseWebConfig();
     this.cylClient = skinDemo.cylSkinClient({
-      backend: this.cylBackend,
+      backend: firebase
+        ? firebaseRest.cylFirebaseRestBackend(firebase, wx.request, () => (Number(this.cylClient.activeOverlay[skinDemo.CYL_FETCHED_VERSION]) || 0) + 1)
+        : this.cylBackend,
+      sourceName: firebase ? 'FirebaseRest' : 'FakeServer',
       store: this.cylStore,
       now: () => Date.now(),
       systemTheme: () => this.cylTheme,

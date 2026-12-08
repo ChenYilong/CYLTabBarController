@@ -3,6 +3,8 @@ plugins {
     alias(libs.plugins.android.library) apply false
     alias(libs.plugins.kotlin.android) apply false
     alias(libs.plugins.kotlin.jvm) apply false
+    // [EN] Applied by example-remoteconfig only, and only when its google-services.json exists. [CN] 只由 example-remoteconfig 应用，且仅当其 google-services.json 存在时。
+    alias(libs.plugins.google.services) apply false
 }
 
 // Every dependency is locked (gradle.lockfile in each module): rebuilds resolve the same versions.

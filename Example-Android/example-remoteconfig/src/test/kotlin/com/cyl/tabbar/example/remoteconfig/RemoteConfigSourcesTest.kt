@@ -56,6 +56,29 @@ class RemoteConfigSourcesTest {
     }
 
     @Test
+    fun theFirebaseSdkValuesBecomeAFirebasePayloadThatTheLibraryMaps() {
+        // [EN] What `FirebaseRemoteConfig.all` gives after a fetch of the published template: every value as a string. [CN] 拉取已发布模板后 `FirebaseRemoteConfig.all` 给出的内容：每个值都是字符串。
+        val fetched = RemoteConfigSources.payloadFromTemplate(template).values.mapValues { (_, value) -> value.toString() }
+        val payload = RemoteConfigSources.payloadFromValues(fetched)
+        assertEquals(CYLFirebaseRemoteConfigMapper.IDENTIFIER, payload.sourceIdentifier)
+        assertEquals(fetched, payload.values)
+        val configuration = CYLFirebaseRemoteConfigMapper.configuration(payload)
+        assertTrue(configuration.containsKey("CYLTabBarControllerThemeIdentifier"))
+    }
+
+    @Test(expected = IllegalStateException::class)
+    fun nothingPublishedThroughTheSdkIsAFailureSoTheDefaultsStay() {
+        RemoteConfigSources.payloadFromValues(emptyMap())
+    }
+
+    @Test
+    fun withoutGoogleServicesJsonThereIsNoFirebaseSdkSource() {
+        // [EN] The example is built without google-services.json here (it is never committed): the demo falls back to REST or the fake server. [CN] 这里构建时没有 google-services.json（从不提交）：演示退回到 REST 或 fake 服务器。
+        val context = androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>()
+        assertEquals(null, RemoteConfigSources.FirebaseSdk.ifConfigured(context, 0))
+    }
+
+    @Test
     fun theTemplateChoosesASkinThatTheAppNeverShipped() {
         val shipped = com.cyl.tabbar.demo.DemoTheme.all.map { it.name }.toSet()
         val values = RemoteConfigSources.payloadFromTemplate(template).values

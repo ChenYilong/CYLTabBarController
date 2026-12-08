@@ -10,6 +10,9 @@
     "build:ios": "react-native build-ios --mode Debug"
   },
   "dependencies": {
+    "@react-native-firebase/analytics": "27.2.0",
+    "@react-native-firebase/app": "27.2.0",
+    "@react-native-firebase/remote-config": "27.2.0",
     "react": "19.3.0",
     "react-native": "0.88.0",
     "react-native-safe-area-context": "^5.11.1"
