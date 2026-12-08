@@ -14,6 +14,9 @@ on:
     paths:
       - "Example-Android/example-remoteconfig/**"
       - "scripts/remote-config-example-check.sh"
+      - "Example-Shared/RemoteConfigDemo/**"
+      - "Example-Swift/**"
+      - "scripts/remote-config-example-check-ios.sh"
       - ".github/workflows/remote-config-example.yml"
   workflow_dispatch:
     inputs:
@@ -155,4 +158,47 @@ jobs:
         with:
           name: remote-config-example-logcat
           path: build/remote-config-example-logcat.txt
+          if-no-files-found: ignore
+
+  # [EN] The iOS demo (Example-Swift) with the Firebase SDK source (owner, 2026-12-09: the core does not depend on Firebase, the example
+  #      integrates the Firebase SDK). With CYL_FIREBASE_APP_ID_IOS set, the result line must name the source FirebaseSDK and remote=true.
+  # [CN] iOS 演示（Example-Swift），使用 Firebase SDK 来源（负责人，2026-12-09：核心库不依赖 Firebase，示例集成 Firebase SDK）。
+  #      设置了 CYL_FIREBASE_APP_ID_IOS 时，结果行必须是 FirebaseSDK 来源且 remote=true。
+  ios:
+    name: iOS simulator (Firebase SDK)
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    concurrency:
+      group: ${{ needs.changes.outputs.code == 'true' && format('remote-config-example-{0}-ios', github.ref) || format('remote-config-example-skip-{0}-ios', github.run_id) }}
+      cancel-in-progress: false
+    runs-on: ${{ vars.MACOS_RUNNER || 'macos-26' }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Boot an iPhone simulator 启动 iPhone 模拟器
+        run: |
+          set -eu
+          git config --global http.version HTTP/1.1
+          DEVICE="$(xcrun simctl list devices available -j | python3 -c 'import json,sys
+          devices = json.load(sys.stdin)["devices"]
+          print(next(d["udid"] for runtime, items in sorted(devices.items(), reverse=True) if "iOS" in runtime for d in items if d["name"].startswith("iPhone")))')"
+          echo "Simulator: $DEVICE"
+          xcrun simctl boot "$DEVICE"
+          xcrun simctl bootstatus "$DEVICE" -b
+
+      - name: Build and run the demo 构建并运行演示
+        env:
+          CYL_FIREBASE_PROJECT_ID: ${{ secrets.CYL_FIREBASE_PROJECT_ID }}
+          CYL_FIREBASE_API_KEY: ${{ secrets.CYL_FIREBASE_API_KEY }}
+          CYL_FIREBASE_APP_ID_IOS: ${{ secrets.CYL_FIREBASE_APP_ID_IOS }}
+          CYL_EXPECT_SOURCE: ${{ secrets.CYL_FIREBASE_APP_ID_IOS != '' && 'FirebaseSDK' || '' }}
+        run: bash scripts/remote-config-example-check-ios.sh
+
+      - name: Demo log 演示日志
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: remote-config-example-ios-log
+          path: build/remote-config-example-ios.txt
           if-no-files-found: ignore
