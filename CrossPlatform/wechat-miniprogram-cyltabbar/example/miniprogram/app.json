@@ -11,6 +11,7 @@
     "pages/inset/index",
     "pages/glass/index",
     "pages/remote-config/index",
+    "pages/remote-config-skin/index",
     "pages/demo/index",
     "pages/post/index",
     "pages/pushed/index",
