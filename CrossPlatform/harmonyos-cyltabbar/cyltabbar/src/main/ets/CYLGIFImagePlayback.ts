@@ -7,7 +7,7 @@
  *      （选中或再次点击）之前停在第一帧，播放一遍，`tabBarItemAnimationLoops` 开启时重复播放，之后回到静止（docs/GIF-Animation.md，与 iOS 915bddbd、
  *      Android `CYLGIFDrawable` 一致）。纯逻辑，用 Node 做单元测试（test/CYLGIFImagePlayback.test.mjs）。
  */
-import { CYL_GIF_DEFAULT_DELAY_MS, cylGIFDelays, cylGIFDuration as cylAnimatedItemGIFDuration } from 'cylanimateditem/src/main/ets/CYLAnimatedItemGIFTiming';
+import { CYL_GIF_DEFAULT_DELAY_MS, cylGIFDelays, cylGIFDuration as cylAnimatedItemGIFDuration } from 'cyl-animated-item/src/main/ets/CYLAnimatedItemGIFTiming';
 
 /** [EN] Whether an image path or URL is a GIF (".gif", before any query or fragment). [CN] 图片路径或 URL 是否为 GIF。 */
 export function cylIsGIFImagePath(path: Object | undefined): boolean {
