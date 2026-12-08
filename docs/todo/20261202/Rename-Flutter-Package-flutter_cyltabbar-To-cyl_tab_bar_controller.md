@@ -38,3 +38,16 @@ Change only the places where a string IS the package name; no code change. Chang
 | iOS | TODO (Mac session): `flutter build ios --simulator --no-codesign` on the copied folder and a simulator run; the plugin has no podspec (SwiftPM only), unlike the owner's shape list |
 | Publish | TODO (owner approves each step): after the merge, `dart pub publish` by hand, automated publishing on pub.dev, tag, discontinue `flutter_cyltabbar` |
 | Open pull requests at the start | 838 (duplicate Flutter JitPack fix and bump by another session), 839, 836, 813; the owner ordered this new branch and pull request, so the "more than two" ask is answered |
+
+## Checks (2026-12-08, Windows)
+
+| Item | State |
+|:---|:---|
+| Package folder copied alone to a fresh app, path dependency | `flutter pub get` ok; `flutter pub deps` has no `flutter_cyltabbar` |
+| `flutter build apk --debug` | passes |
+| Run on emulator-5556 | the liquid glass tab bar and its three asset icons render; a tap reaches Dart as `onTabSelect(1, pond)`; no MissingPluginException; screenshot `scr3_a.png` |
+| `flutter pub publish --dry-run` | 0 warnings, after adding `lib/cyl_tab_bar_controller.dart` that only re-exports `flutter_cyltabbar.dart` (pub.dev expects `lib/<package>.dart`; the owner keeps `flutter_cyltabbar.dart` as the import path) |
+| `flutter analyze` / `flutter test` | 9 infos as before the rename / 21 passed |
+| `check-badge-keys.py`, `check-license-notices.py`, `sync-example-shared.py --check` | pass |
+| iOS: `flutter build ios --simulator --no-codesign` and a simulator run | TODO, Mac session (asked) |
+| Publish steps | TODO, the owner approves each |
