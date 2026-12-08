@@ -593,6 +593,17 @@ public let cylTabBarControllerConfigurationRoute = "CYLTabBarControllerConfigura
 public let cylTabBarControllerManifestRoute = "CYLTabBarControllerManifestRoute"
 
 /**
+ * [EN] Configuration key: the version of the configuration, a dictionary in the shape of a Remote Config template's `version`
+ *      (`versionNumber`, `updateTime`, `description`, `updateOrigin`, `updateType`; who published it is not kept). A template
+ *      file's own `version` is read into it. `CYLRemoteConfigLoader` refuses remote values whose `versionNumber` is lower
+ *      than the defaults' (`+[CYLTabBarConfigurationParser versionNumberOfConfiguration:]`). Android reads the same key.
+ * [CN] 配置键：配置的版本，形式与 Remote Config 模板的 `version` 相同（`versionNumber`、`updateTime`、`description`、`updateOrigin`、`updateType`；
+ *      不保留发布者）。模板文件自己的 `version` 会读入该键。远程值的 `versionNumber` 低于默认值时，`CYLRemoteConfigLoader` 拒绝这些值
+ *      （`+[CYLTabBarConfigurationParser versionNumberOfConfiguration:]`）。Android 读取同一个键。
+ */
+public let cylTabBarControllerConfigurationVersion = "CYLTabBarControllerConfigurationVersion"
+
+/**
  * [EN] The strings table, without ".strings" (default "Localizable"). [CN] 字符串表名，不含 ".strings"（默认 "Localizable"）。
  */
 public let cylTabBarLocalizationTableName = "CYLTabBarLocalizationTableName"

@@ -51,6 +51,26 @@ static NSString *CYLHostTestsDrawnColorOf(UIColor *color) {
 + (id)imageForValue:(id)value resolver:(UIImage * (^)(id))resolver;
 @end
 
+/// [EN] A remote configuration source written in Objective-C: it answers with one payload at once. [CN] 用 Objective-C 编写的远程配置来源：立即返回一份内容。
+@interface CYLRemoteConfigTestSource : NSObject <CYLRemoteConfigSource>
+@property (nonatomic, strong) CYLRemoteConfigPayload *payload;
++ (instancetype)sourceWithPayload:(CYLRemoteConfigPayload *)payload;
+@end
+
+@implementation CYLRemoteConfigTestSource
++ (instancetype)sourceWithPayload:(CYLRemoteConfigPayload *)payload {
+    CYLRemoteConfigTestSource *source = [[self alloc] init];
+    source.payload = payload;
+    return source;
+}
+- (NSString *)identifier {
+    return self.payload.sourceIdentifier;
+}
+- (void)fetchWithCompletion:(void (^)(CYLRemoteConfigPayload *, NSError *))completion {
+    completion(self.payload, nil);
+}
+@end
+
 @interface CYLTabBarHostViewTests : XCTestCase
 @property (nonatomic, strong) UIWindow *window;
 @end
@@ -195,7 +215,11 @@ static NSDictionary<NSString *, NSString *> *CYLRemoteConfigValues(void) {
     NSDictionary *template = @{ @"parameters" : parameters, @"version" : @{ @"versionNumber" : @"7" } };
     NSData *templateData = [NSJSONSerialization dataWithJSONObject:template options:0 error:NULL];
     NSError *error;
-    XCTAssertEqualObjects([CYLTabBarConfigurationParser dictionaryWithData:templateData format:CYLTabBarConfigurationFormatUnknown error:&error], expected);
+    // [EN] The template's own version becomes CYLTabBarControllerConfigurationVersion, as on Android (the REST API's string "7" a number).
+    // [CN] 模板自己的版本成为 CYLTabBarControllerConfigurationVersion，与 Android 相同（REST API 的字符串 "7" 转换为数字）。
+    NSMutableDictionary *expectedWithVersion = [expected mutableCopy];
+    expectedWithVersion[CYLTabBarControllerConfigurationVersion] = @{ @"versionNumber" : @7 };
+    XCTAssertEqualObjects([CYLTabBarConfigurationParser dictionaryWithData:templateData format:CYLTabBarConfigurationFormatUnknown error:&error], expectedWithVersion);
     XCTAssertNil(error);
     NSMutableString *xml = [NSMutableString stringWithString:@"<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<defaultsMap>\n"];
     [CYLRemoteConfigValues() enumerateKeysAndObjectsUsingBlock:^(NSString *key, NSString *value, BOOL *stop) {
@@ -247,6 +271,31 @@ static NSDictionary<NSString *, NSString *> *CYLRemoteConfigValues(void) {
     error = nil;
     XCTAssertNil([CYLTabBarController configurationWithRemoteConfigValues:@{ @"CYLTabBarConfiguration" : @"{ not a configuration" } error:&error]);
     XCTAssertEqual(error.code, CYLTabBarConfigurationErrorInvalidSyntax);
+}
+
+/// [EN] The remote configuration interfaces from Objective-C (selectors visible, the Firebase mapper registered, the loader merges).
+/// [CN] 从 Objective-C 使用远程配置接口（selector 可见、Firebase 映射器已注册、loader 合并）。
+- (void)testRemoteConfigLoaderFromObjectiveC {
+    XCTAssertEqual([CYLRemoteConfigMappers mapperForSourceIdentifier:CYLFirebaseRemoteConfigMapper.identifier], CYLFirebaseRemoteConfigMapper.sharedMapper);
+    NSDictionary *defaults = @{ @"CYLTabBarControllerTabBarItemsAttributes" : @[ @{ @"CYLTabBarItemTitle" : @"Home" } ] };
+    CYLRemoteConfigPayload *payload = [[CYLRemoteConfigPayload alloc] initWithSourceIdentifier:@"firebase"
+                                                                                       values:@{ @"CYLTabBarControllerStyleType" : @"flatDesign",
+                                                                                                 @"CYLTabBarControllerContext" : @"12" }
+                                                                                   valueTypes:@{ @"CYLTabBarControllerContext" : @(CYLRemoteConfigValueTypeString) }];
+    NSError *error;
+    NSDictionary *mapped = [CYLFirebaseRemoteConfigMapper.sharedMapper configurationWithPayload:payload error:&error];
+    XCTAssertNil(error);
+    XCTAssertEqualObjects(mapped[@"CYLTabBarControllerContext"], @"12");
+    __block CYLRemoteConfigResult *result;
+    CYLRemoteConfigLoader *loader = [[CYLRemoteConfigLoader alloc] initWithSource:[CYLRemoteConfigTestSource sourceWithPayload:payload] mapper:nil];
+    [loader loadWithDefaults:defaults completion:^(CYLRemoteConfigResult *loaded) {
+        result = loaded;
+    }];
+    XCTAssertTrue(result.isRemote);
+    XCTAssertNil(result.error);
+    XCTAssertEqualObjects(result.configuration[@"CYLTabBarControllerStyleType"], @"flatDesign");
+    XCTAssertEqualObjects(result.configuration[@"CYLTabBarControllerTabBarItemsAttributes"], defaults[@"CYLTabBarControllerTabBarItemsAttributes"]);
+    XCTAssertEqualObjects([CYLTabBarConfigurationParser versionNumberOfConfiguration:@{ CYLTabBarControllerConfigurationVersion : @{ @"versionNumber" : @"5" } }], @5);
 }
 
 - (void)testPlusButtonLayoutKeys {
