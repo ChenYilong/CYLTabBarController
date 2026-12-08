@@ -88,7 +88,7 @@ tag; read this file whenever a task has to wait for a CI result. The commands pe
       `gh api repos/ChenYilong/<repository>/actions/workflows` lists "Publish platforms" as `active`.
 17. **pub.dev: first version by hand, on this machine (added 2026-12-07, owner).** pub.dev accepts automated publishing (GitHub
     OIDC) only for a package that already exists, so the first version is published by hand, as CYLTabBarController did with
-    `flutter_cyltabbar` 1.101.0. In another component, use its own Flutter package folder and name:
+    `cyl_tab_bar_controller` 1.101.0. In another component, use its own Flutter package folder and name:
     1. Check the package is not on pub.dev yet: `curl -s https://pub.dev/api/packages/<package>` answers `NoSuchKey`.
     2. `CHANGELOG.md` of the package has an entry for the version (pub.dev warns without it), the pubspec version equals the
        tag, and the git tree is clean (a modified tracked file is also a warning).

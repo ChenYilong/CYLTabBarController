@@ -15,12 +15,12 @@ import { image } from '@kit.ImageKit';
 import { BusinessError } from '@kit.BasicServicesKit';
 import { util } from '@kit.ArkTS';
 import { http } from '@kit.NetworkKit';
-import { LifecycleController } from 'cylutils';
+import { LifecycleController } from 'cyl-utils';
 import {
   CYLAnimatedItemEngineBinding, CYLAnimatedItemEngineState, CYLAnimatedItemEngineViews, CYLAnimatedItemPlayer,
   CYLAnimatedItemSource, cylAnimatedItemParseHexColor,
   CYL_RESOURCE_DECODE_FAILED, CYL_RESOURCE_NOT_FOUND
-} from 'cylanimateditem';
+} from 'cyl-animated-item';
 
 let cylLottieCount: number = 0;
 

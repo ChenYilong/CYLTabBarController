@@ -3,7 +3,7 @@ import {
   CYLAnimatedItemBackgroundStyle, CYLAnimatedItemColorInput, CYLAnimatedItemColorResolver, CYLAnimatedItemContrast, CYLAnimatedItemContrastKindText,
   CYLAnimatedItemContrastRGBA, CYLAnimatedItemEngines, CYLAnimatedItemLiquidGlassContentInset, CYLAnimatedItemPlayback, CYLAnimatedItemPlaybackDriver,
   CYLAnimatedItemPlayer, CYLAnimatedItemSource, CYLAnimatedItemStatics
-} from 'cylanimateditem';
+} from 'cyl-animated-item';
 
 const DARK_TEXT: string = '#FF3C3C43';
 const OWN: string = '#FF111111';

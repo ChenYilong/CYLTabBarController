@@ -65,7 +65,7 @@ afterEvaluate {
     publishing {
         publications {
             create<MavenPublication>("release") {
-                artifactId = "cyltabbarcontroller-animateditem"
+                artifactId = "cyl-animated-item"
                 from(components["release"])
                 artifact(javadocJar)
             }

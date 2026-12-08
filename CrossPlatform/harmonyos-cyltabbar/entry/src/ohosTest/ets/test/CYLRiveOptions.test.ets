@@ -1,5 +1,5 @@
 import { describe, it, expect } from '@ohos/hypium';
-import { CYLTabBarAnimationURLWithOptions, cylRiveFileAndOptions } from 'cyltabbar';
+import { CYLTabBarAnimationURLWithOptions, cylRiveFileAndOptions } from 'cyl-tab-bar-controller';
 
 /**
  * [EN] CYLTabBarAnimationURLWithOptions writes Rive options into the fragment ("#", sorted, percent-encoded), as on iOS and

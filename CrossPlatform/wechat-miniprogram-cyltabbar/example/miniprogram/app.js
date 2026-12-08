@@ -71,7 +71,7 @@ App({
     // [EN] The tab icon animations pause while the user scrolls a page (pages report it with cylPageScrolled).
     // [CN] 用户滚动页面时 Tab 图标动画暂停（页面通过 cylPageScrolled 报告滚动）。
     try {
-      require('cyl-tabbar-miniprogram/cyl-animated-item/cyl_animation_events').cylPausesAnimationsWhileUserScrolls(true);
+      require('cyl-tab-bar-controller-miniprogram/cyl-animated-item/cyl_animation_events').cylPausesAnimationsWhileUserScrolls(true);
     } catch (error) {
       console.error('cyl_animation_events failed to load', error);
     }

@@ -1,5 +1,5 @@
 {
-  "name": "cyl-lottie-miniprogram",
+  "name": "cyl-animated-item-lottie-miniprogram",
   "version": "1.101.1",
   "description": "lottie for miniprogram (the CYLTabBarController fork of wechat-miniprogram/lottie-miniprogram) and the cyl-lottie component",
   "main": "miniprogram_dist/index.js",

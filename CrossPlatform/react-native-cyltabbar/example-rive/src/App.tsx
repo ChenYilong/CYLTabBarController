@@ -23,7 +23,7 @@ import {
   View,
   type ImageSourcePropType,
 } from 'react-native';
-import { CYLAnimationView, CYLTabBar, type CYLAnimationViewHandle, type CYLTabBarItem } from 'react-native-cyltabbar';
+import { CYLAnimationView, CYLTabBar, type CYLAnimationViewHandle, type CYLTabBarItem } from 'cyl-tab-bar-controller-react-native';
 import { useSafeAreaInsetsTop } from './safeArea';
 
 const locale: string =

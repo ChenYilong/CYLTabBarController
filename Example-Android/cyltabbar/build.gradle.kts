@@ -69,9 +69,9 @@ tasks.withType<Test> {
     systemProperty("robolectric.dependency.repo.id", "central-mirror")
 }
 
-// [EN] Published as io.github.chenyilong:cyltabbarcontroller (scripts/publish-android.sh). Maven Central needs a javadoc jar:
+// [EN] Published as io.github.chenyilong:cyl-tab-bar-controller (scripts/publish-android.sh). Maven Central needs a javadoc jar:
 //      the Kotlin API is documented in docs/, so the jar carries those documents.
-// [CN] 发布为 io.github.chenyilong:cyltabbarcontroller（scripts/publish-android.sh）。Maven Central 需要 javadoc jar：Kotlin API
+// [CN] 发布为 io.github.chenyilong:cyl-tab-bar-controller（scripts/publish-android.sh）。Maven Central 需要 javadoc jar：Kotlin API
 //      的文档在 docs/ 中，因此该 jar 包含这些文档。
 val javadocJar by tasks.registering(Jar::class) {
     archiveClassifier.set("javadoc")
@@ -84,7 +84,7 @@ afterEvaluate {
     publishing {
         publications {
             create<MavenPublication>("release") {
-                artifactId = "cyltabbarcontroller"
+                artifactId = "cyl-tab-bar-controller"
                 from(components["release"])
                 artifact(javadocJar)
             }

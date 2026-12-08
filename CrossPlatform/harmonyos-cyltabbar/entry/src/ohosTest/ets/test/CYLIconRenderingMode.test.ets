@@ -1,6 +1,6 @@
 import { describe, it, expect } from '@ohos/hypium';
 import { cylIconRenderingMode, cylStaticIconTintColor, cylIconFillColorOf, CYLFlatDesignTintColor, CYLFlatDesignUnselectedColor, cylTabBarBackgroundColor,
-  CYLFlatDesignDarkBackgroundColor } from 'cyltabbar';
+  CYLFlatDesignDarkBackgroundColor } from 'cyl-tab-bar-controller';
 
 /**
  * [EN] The tint of a static tab icon (docs/Tab-Item-Colors.md, #787): a template icon takes the bar's selected / unselected tint without

@@ -2,7 +2,7 @@ import { describe, it, expect } from '@ohos/hypium';
 import {
   CYLAnimatedItemColorInput, CYLAnimatedItemColorResolver, CYLAnimatedItemColorStates, CYLAnimatedItemContrast, CYLAnimatedItemContrastKindIcon, CYLAnimatedItemContrastKindText,
   CYLAnimatedItemContrastRGBA
-} from 'cylanimateditem';
+} from 'cyl-animated-item';
 
 /**
  * [EN] The flat-fill contrast rule (iOS `contrastApplies` / `flatReferenceLuminance`, Android `CYLAnimatedItemFlatContrastTest`): in dark mode an item that draws a

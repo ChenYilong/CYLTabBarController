@@ -4,7 +4,7 @@
 // [CN] docs/Animated-Item-Badge-CrossPlatform.md，步骤 F4：图标为 CYLAnimationView（原生 CYLAnimatedItemView）的 Tag 上的角标。
 //      Tag 只传 badgeValue 与 badgeAttributes；图标上不叠加任何 Flutter 组件。reservesBadgeSpace 让角标留在 platform view 范围内。
 import 'package:flutter/material.dart';
-import 'package:flutter_cyltabbar/flutter_cyltabbar.dart';
+import 'package:cyl_tab_bar_controller/cyl_tab_bar_controller.dart';
 
 class CYLBadgeTagsPage extends StatefulWidget {
   const CYLBadgeTagsPage({super.key});

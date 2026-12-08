@@ -1,4 +1,4 @@
-import { cyl_localizationKey } from 'cyltabbar';
+import { cyl_localizationKey } from 'cyl-tab-bar-controller';
 
 /**
  * [EN] The rows of the example's tab pages, as DemoCatalog.kt of the Android port: every tab shows the same demo

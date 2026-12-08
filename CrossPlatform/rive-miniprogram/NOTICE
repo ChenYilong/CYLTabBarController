@@ -1,4 +1,4 @@
-cyl-rive-miniprogram
+cyl-animated-item-rive-miniprogram
 Copyright (c) ChenYilong. The cyl-rive component and scripts/cyl_build.js are licensed under the MIT License (see LICENSE).
 
 miniprogram_dist/rive is built by scripts/cyl_build.js from @rive-app/canvas-advanced 2.39.1

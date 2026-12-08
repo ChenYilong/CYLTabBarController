@@ -1,6 +1,6 @@
 import { describe, it, expect } from '@ohos/hypium';
 import { CYLAnimatedItemBackgroundStyle, CYLAnimatedItemContrast, CYLAnimatedItemContrastKindIcon, CYLAnimatedItemContrastKindText,
-  CYLAnimatedItemContrastRGBA } from 'cylanimateditem';
+  CYLAnimatedItemContrastRGBA } from 'cyl-animated-item';
 
 const DARK_TEXT: string = '#FF3C3C43';
 const TEAL: string = '#FF30B0C7';

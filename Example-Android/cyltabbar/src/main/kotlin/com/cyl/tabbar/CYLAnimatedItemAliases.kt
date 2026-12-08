@@ -3,11 +3,11 @@
 package com.cyl.tabbar
 
 /*
- * [EN] The animated item component (`:cylanimateditem`, Maven `cyltabbarcontroller-animateditem`) is its own library in
+ * [EN] The animated item component (`:cylanimateditem`, Maven `cyl-animated-item`) is its own library in
  *      package `com.cyl.animateditem` and depends on nothing of the tab bar. These aliases keep the names the tab bar has
  *      always used in `com.cyl.tabbar` working for Kotlin callers; new code imports `com.cyl.animateditem` directly.
  *      Java callers use `com.cyl.animateditem` (Kotlin type aliases are not visible to Java).
- * [CN] 动效组件（`:cylanimateditem`，Maven `cyltabbarcontroller-animateditem`）是独立的库，位于包 `com.cyl.animateditem`，不依赖 TabBar 的任何代码。
+ * [CN] 动效组件（`:cylanimateditem`，Maven `cyl-animated-item`）是独立的库，位于包 `com.cyl.animateditem`，不依赖 TabBar 的任何代码。
  *      这些别名使 TabBar 一直在 `com.cyl.tabbar` 中使用的名称对 Kotlin 调用方仍然可用；新代码直接导入 `com.cyl.animateditem`。
  *      Java 调用方使用 `com.cyl.animateditem`（Kotlin 类型别名对 Java 不可见）。
  */

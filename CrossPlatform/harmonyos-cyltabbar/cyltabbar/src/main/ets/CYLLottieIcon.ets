@@ -1,5 +1,5 @@
-import { CYLAnimatedItemEngineState, CYLAnimatedItemSource } from 'cylanimateditem';
-import { CYLAnimatedItemLottieView } from 'cylanimateditem_lottie';
+import { CYLAnimatedItemEngineState, CYLAnimatedItemSource } from 'cyl-animated-item';
+import { CYLAnimatedItemLottieView } from 'cyl-animated-item-lottie';
 
 /**
  * [EN] A Lottie tab icon (CYLTabBarLottieFilePath, ported from CYLTabBarItemAnimation.kt): a thin wrapper over the Lottie

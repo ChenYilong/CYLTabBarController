@@ -29,7 +29,7 @@ const CYL_RIVE_NEXT_FRAME_MS = 50
 //      (cylMiniprogramAssets in package.json); set `wasmPath` when it lives elsewhere ('' keeps this default).
 // [CN] 小程序不能读取 miniprogram_npm 下的文件，因此 WebAssembly 被复制到代码包根目录（package.json 中的
 //      cylMiniprogramAssets）；放在其他位置时设置 `wasmPath`。
-const CYL_DEFAULT_WASM = '/cyl-rive-miniprogram/rive.wasm.br'
+const CYL_DEFAULT_WASM = '/cyl-animated-item-rive-miniprogram/rive.wasm.br'
 let cylRuntime = null
 
 /**

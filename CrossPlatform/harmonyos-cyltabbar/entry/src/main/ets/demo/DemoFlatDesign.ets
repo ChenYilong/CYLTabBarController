@@ -1,4 +1,4 @@
-import { CYLLocalizedString } from 'cyltabbar';
+import { CYLLocalizedString } from 'cyl-tab-bar-controller';
 
 /**
  * [EN] The random colors of the "Flat Design" button's breathing dot (the Objective-C Example's `-showBadge` with a

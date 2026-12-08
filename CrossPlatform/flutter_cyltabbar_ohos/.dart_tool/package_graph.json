@@ -1,0 +1,76 @@
+{
+  "roots": [
+    "cyl_tab_bar_controller_ohos"
+  ],
+  "packages": [
+    {
+      "name": "cyl_tab_bar_controller_ohos",
+      "version": "0.1.0",
+      "dependencies": [
+        "cyl_tab_bar_controller",
+        "flutter"
+      ],
+      "devDependencies": []
+    },
+    {
+      "name": "cyl_tab_bar_controller",
+      "version": "1.101.1",
+      "dependencies": [
+        "flutter"
+      ]
+    },
+    {
+      "name": "flutter",
+      "version": "0.0.0",
+      "dependencies": [
+        "characters",
+        "collection",
+        "listen",
+        "material_color_utilities",
+        "meta",
+        "sky_engine",
+        "vector_math"
+      ]
+    },
+    {
+      "name": "sky_engine",
+      "version": "0.0.0",
+      "dependencies": []
+    },
+    {
+      "name": "meta",
+      "version": "1.19.0",
+      "dependencies": []
+    },
+    {
+      "name": "material_color_utilities",
+      "version": "0.13.0",
+      "dependencies": [
+        "collection"
+      ]
+    },
+    {
+      "name": "listen",
+      "version": "1.0.1",
+      "dependencies": [
+        "meta"
+      ]
+    },
+    {
+      "name": "collection",
+      "version": "1.19.1",
+      "dependencies": []
+    },
+    {
+      "name": "characters",
+      "version": "1.4.1",
+      "dependencies": []
+    },
+    {
+      "name": "vector_math",
+      "version": "2.4.4",
+      "dependencies": []
+    }
+  ],
+  "configVersion": 1
+}

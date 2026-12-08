@@ -1,4 +1,4 @@
-import { CYLLocalizedString, cyl_addTabBarControllerDeallocCallback } from 'cyltabbar';
+import { CYLLocalizedString, cyl_addTabBarControllerDeallocCallback } from 'cyl-tab-bar-controller';
 
 /**
  * [EN] The teardown demo (iOS `CYLDemoTeardown`, Android `DemoTeardown`; docs/Lifecycle-Library.md, step 21): the row "Release the tab

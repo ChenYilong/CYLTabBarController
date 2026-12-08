@@ -85,7 +85,7 @@ publish_mini_programs() {
 
 # --- Flutter (pub.dev) --------------------------------------------------------------------------------------------------
 publish_flutter() {
-  local dir="$ROOT/CrossPlatform/flutter_cyltabbar" name=flutter_cyltabbar version
+  local dir="$ROOT/CrossPlatform/flutter_cyltabbar" name=cyl_tab_bar_controller version
   version="$(sed -n 's/^version: *//p' "$dir/pubspec.yaml")"
   echo "== pub.dev $name@$VERSION"
   [ "$version" = "$VERSION" ] || { echo "error: flutter_cyltabbar/pubspec.yaml has version $version, not $VERSION" >&2; exit 1; }
@@ -102,10 +102,10 @@ publish_flutter() {
 
 # --- Android (Maven Central through the Central Portal: scripts/publish-android.sh) ---------------------------------------
 publish_android() {
-  echo "== Maven Central $MAVEN_GROUP:cyltabbarcontroller:$VERSION"
-  local path="${MAVEN_GROUP//./\/}/cyltabbarcontroller/$VERSION/cyltabbarcontroller-$VERSION.pom"
+  echo "== Maven Central $MAVEN_GROUP:cyl-tab-bar-controller:$VERSION"
+  local path="${MAVEN_GROUP//./\/}/cyl-tab-bar-controller/$VERSION/cyl-tab-bar-controller-$VERSION.pom"
   if [ "$(curl -s -o /dev/null -w '%{http_code}' -I "https://repo1.maven.org/maven2/$path")" = "200" ]; then
-    echo "already published: $MAVEN_GROUP:cyltabbarcontroller:$VERSION"; return 0
+    echo "already published: $MAVEN_GROUP:cyl-tab-bar-controller:$VERSION"; return 0
   fi
   if $PUBLISH; then
     need_secret MAVEN_CENTRAL_USERNAME "Central Portal user token; see docs/Publishing-Platforms.md"
@@ -124,7 +124,7 @@ harmonyos() {
   cat << 'T'
 HarmonyOS (ohpm) is published by hand from a machine with DevEco Studio; there is no non-interactive path for the key passphrase.
   1. Open CrossPlatform/harmonyos-cyltabbar in DevEco Studio and build the HARs (Build > Build Hap(s)/APP(s) > Build HAR(s)):
-     cylutils, cylbadge, cylanimateditem, cyltabbar (and the animation modules that should ship).
+     cyl-utils, cyl-badge, cyl-animated-item, cyl-tab-bar-controller (and the animation modules that should ship; folders cylutils, cylbadge, cylanimateditem, cyltabbar).
   2. Check that each module's oh-package.json5 version equals the tag (release.sh bump sets it).
   3. ohpm publish <module>/build/default/outputs/default/<module>.har, lowest layer first (ohpm config key_path and publish_id;
      see docs/Publishing-Platforms.md).

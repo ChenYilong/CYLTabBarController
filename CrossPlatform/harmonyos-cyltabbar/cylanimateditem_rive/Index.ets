@@ -6,4 +6,4 @@
 export {
   CYLAnimatedItemRive, CYLAnimatedItemRivePlayer, CYLAnimatedItemRiveView, cylRiveRendererType, cylRiveIsSupported,
   cylEnsureRiveInitialized, CYLAnimatedItemRiveOption, cylRiveNextNumber, cylRiveUsesLegacyRuntime
-} from 'cylanimateditemrive';
+} from 'cyl-animated-item-rive-engine';

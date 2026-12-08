@@ -30,7 +30,7 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  flutter_cyltabbar:
+  cyl_tab_bar_controller:
     path: ../
 
   # The following adds the Cupertino Icons font to your application.

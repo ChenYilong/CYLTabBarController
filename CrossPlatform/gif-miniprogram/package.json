@@ -1,7 +1,7 @@
 {
-  "name": "cyl-gif-miniprogram",
+  "name": "cyl-animated-item-gif-miniprogram",
   "version": "1.101.1",
-  "description": "GIF tab icons for cyl-tabbar-miniprogram: GIF needs no runtime (the tab bar shows it with <image>), so this package carries the example's GIF icons and the configuration notes",
+  "description": "GIF tab icons for cyl-tab-bar-controller-miniprogram: GIF needs no runtime (the tab bar shows it with <image>), so this package carries the example's GIF icons and the configuration notes",
   "license": "MIT",
   "author": "ChenYilong <luohanchenyilong@163.com>",
   "homepage": "https://github.com/ChenYilong/CYLTabBarController/tree/master/CrossPlatform/gif-miniprogram",

@@ -2,11 +2,11 @@
  * [EN] cyl-tab-bar-item: an animated icon and a title, the mini program counterpart of the iOS CYLFlatDesignTabBarItem
  *      (CYLTabBarController/CYLFlatDesignTabBar). Its properties and methods keep the iOS names (the comparison table
  *      is in docs/WeChat-Mini-Program.md). The icon is an image, or an animation picked by file type: Lottie (.json)
- *      through cyl-lottie-miniprogram, PAG (.pag) and Rive (.riv) through their components. cyl-tab-bar renders one
+ *      through cyl-animated-item-lottie-miniprogram, PAG (.pag) and Rive (.riv) through their components. cyl-tab-bar renders one
  *      per tab; it also works alone. Events: `itemtap`, `change` (CYLFlatDesignTabBarItemDidChange).
  * [CN] cyl-tab-bar-item：动画图标与标题，对应 iOS 的 CYLFlatDesignTabBarItem（CYLTabBarController/CYLFlatDesignTabBar）。
  *      属性与方法沿用 iOS 的名称（对比表见 docs/WeChat-Mini-Program.md）。图标为图片，或按文件类型选择的动画：Lottie（.json）
- *      通过 cyl-lottie-miniprogram，PAG（.pag）与 Rive（.riv）通过各自的组件。cyl-tab-bar 为每个 Tab 渲染一个；
+ *      通过 cyl-animated-item-lottie-miniprogram，PAG（.pag）与 Rive（.riv）通过各自的组件。cyl-tab-bar 为每个 Tab 渲染一个；
  *      它也可以单独使用。事件：`itemtap`、`change`（CYLFlatDesignTabBarItemDidChange）。
  */
 const { cylItemModel, cylStateKey } = require('./cyl_tab_bar_item_model');

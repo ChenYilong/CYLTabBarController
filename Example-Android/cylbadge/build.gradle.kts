@@ -67,7 +67,7 @@ afterEvaluate {
     publishing {
         publications {
             create<MavenPublication>("release") {
-                artifactId = "cyltabbarcontroller-badge"
+                artifactId = "cyl-badge"
                 from(components["release"])
                 artifact(javadocJar)
             }

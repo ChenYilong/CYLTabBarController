@@ -1,5 +1,5 @@
 {
-  "name": "cyldeallocblockexecutor",
+  "name": "cyl-dealloc-block-executor",
   "version": "1.4.0",
   "description": "CYLDeallocBlockExecutor for HarmonyOS (ArkTS): lifecycle and dealloc callbacks for an ArkUI page or component, with identifiers, keys, invoke once and re-arm. No dependencies.",
   "main": "Index.ets",

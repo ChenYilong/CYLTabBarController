@@ -237,8 +237,8 @@ NSDictionary *home = @{
 |:---|:---|:---|
 | HarmonyOS core library (`CrossPlatform/harmonyos-cyltabbar/cyltabbar`, `CYLRiveIcon`) | `@ohos/rive` 1.0.4 (Rive's C++ runtime for OpenHarmony); `cylRiveRendererType()`: `RendererType.Canvas` on the emulator, `RendererType.Rive` (GPU, EGL) on devices | ✅ fix in the code (df8664f): Canvas on the emulator, one view per tab driven by props, no pool; the Rive demo page and 3 tab switches ran on the emulator without a crash (screenshots in this document). Earlier drops of the emulator (~17:47) also happened on the Home page without Rive, on an overloaded host; the re-check opened the Rive demo and tapped Messages with no crash (issue list rows 36 and 37 DONE, `harmonyos-verify-rive-mate70pro-api21.png`). Not tested on a device |
 | HarmonyOS example (`entry`) | uses the core library above | ✅ same as the core library (row "Rive Tab 图标（配置文件）") |
-| Flutter on HarmonyOS | — | ➖ not in this repository: `flutter_cyltabbar` has no HarmonyOS (ohos) target |
-| React Native on HarmonyOS | — | ➖ not in this repository: `react-native-cyltabbar` has no HarmonyOS target |
+| Flutter on HarmonyOS | — | ➖ not in this repository: `cyl_tab_bar_controller` has no HarmonyOS (ohos) target |
+| React Native on HarmonyOS | — | ➖ not in this repository: `cyl-tab-bar-controller-react-native` has no HarmonyOS target |
 | iOS (library and examples) | RiveRuntime ~> 6.29 (rive-ios, official), Metal | ➖ not affected: the official runtime, one Rive view per tab button kept across selection and badge changes |
 | Android (library and examples) | rive-android 10.3.0 (official), its default renderer | ➖ not affected: the official runtime, one view per tab, surface released on detach, missing inputs skipped |
 | React Native on iOS / Android | the native tab bar above (RiveRuntime on iOS, rive-android on Android) | ➖ not affected: uses the official runtimes through the native host view |
