@@ -7,24 +7,46 @@
 //
 //  [EN] The three places the Remote Config demo reads values from: the template in the app, a template at an https URL, and
 //       Firebase Remote Config's client REST endpoint (the call the SDK makes, without the SDK, so the package graph of the
-//       SwiftPM / CocoaPods migration stays untouched). Each returns the values the library's
-//       `CYLTabBarController.configuration(withRemoteConfigValues:)` takes (`key` → string).
+//       SwiftPM / CocoaPods migration stays untouched). Each is a `CYLRemoteConfigSource` of the library (since 2026-12-09) that
+//       answers with a "firebase" payload (`key` → string, plus the template's value types), so the library's
+//       `CYLRemoteConfigLoader` maps and merges it, as on Android.
 //  [CN] Remote Config 演示读取值的三个来源：App 内的模板、https URL 上的模板，以及 Firebase Remote Config 的客户端 REST 接口
-//       （即 SDK 所调用的接口，但不使用 SDK，因此不影响 SwiftPM / CocoaPods 迁移的依赖关系）。每个来源都返回库的
-//       `CYLTabBarController.configuration(withRemoteConfigValues:)` 接受的值（`key` → 字符串）。
+//       （即 SDK 所调用的接口，但不使用 SDK，因此不影响 SwiftPM / CocoaPods 迁移的依赖关系）。每个来源都是库的 `CYLRemoteConfigSource`
+//       （自 2026-12-09 起），返回 "firebase" 内容（`key` → 字符串，加上模板中的值类型），由库的 `CYLRemoteConfigLoader` 映射并合并，与 Android 相同。
 //
 
 import Foundation
+import CYLTabBarController
 
 struct CYLRemoteConfigDemoError: LocalizedError {
     let message: String
     var errorDescription: String? { message }
 }
 
-protocol CYLRemoteConfigDemoSource: Sendable {
+/**
+ * [EN] A library source whose fetch is written with async/await: a subclass overrides `name` and `fetchPayload()`; `fetch(completion:)`
+ *      runs it and calls back once, on the main actor.
+ * [CN] 用 async/await 编写拉取的库来源：子类重写 `name` 与 `fetchPayload()`；`fetch(completion:)` 执行它并只回调一次，在主 actor 上。
+ */
+class CYLRemoteConfigDemoSource: NSObject, CYLRemoteConfigSource, @unchecked Sendable {
     /// [EN] The name written to the result line, the same names as the Android demo. [CN] 写入结果行的名称，与 Android 演示相同。
-    var name: String { get }
-    func fetch() async throws -> [String: String]
+    var name: String { "" }
+    /// [EN] Every demo source delivers Firebase-shaped values. [CN] 每个演示来源都下发 Firebase 形式的值。
+    var identifier: String { CYLFirebaseRemoteConfigMapper.identifier }
+
+    func fetchPayload() async throws -> CYLRemoteConfigPayload {
+        throw CYLRemoteConfigDemoError(message: "\(type(of: self)) does not fetch.")
+    }
+
+    func fetch(completion: @escaping (CYLRemoteConfigPayload?, Error?) -> Void) {
+        Task { @MainActor in
+            do {
+                completion(try await self.fetchPayload(), nil)
+            } catch {
+                completion(nil, error)
+            }
+        }
+    }
 }
 
 enum CYLRemoteConfigDemoSources {
@@ -35,18 +57,21 @@ enum CYLRemoteConfigDemoSources {
      * [CN] 把 Remote Config 模板（`{"parameters": {...}}`，即 `scripts/remote-config.py to-template` 的输出、控制台“从文件发布”的输入）
      *      转换为值。使用 App 内默认值的参数会被忽略。
      */
-    static func values(fromTemplate data: Data) throws -> [String: String] {
+    static func payload(fromTemplate data: Data, extraValues: [String: String] = [:]) throws -> CYLRemoteConfigPayload {
         guard let root = try JSONSerialization.jsonObject(with: data) as? [String: Any],
               let parameters = root["parameters"] as? [String: Any] else {
             throw CYLRemoteConfigDemoError(message: "The template has no \"parameters\" object.")
         }
-        var values: [String: String] = [:]
+        var values = extraValues
+        var valueTypes: [String: NSNumber] = [:]
         for (key, raw) in parameters {
             guard let parameter = raw as? [String: Any], let defaultValue = parameter["defaultValue"] as? [String: Any] else { continue }
             if (defaultValue["useInAppDefault"] as? Bool) == true { continue }
             if let value = defaultValue["value"] as? String { values[key] = value }
+            // [EN] The template's value type travels with the value (a STRING stays text in the library's mapper). [CN] 模板的值类型随值一起传递（STRING 在库的映射器中保持文本）。
+            if let type = CYLRemoteConfigValueType(name: parameter["valueType"] as? String) { valueTypes[key] = NSNumber(value: type.rawValue) }
         }
-        return values
+        return CYLRemoteConfigPayload(sourceIdentifier: CYLFirebaseRemoteConfigMapper.identifier, values: values, valueTypes: valueTypes)
     }
 
     /**
@@ -91,29 +116,32 @@ enum CYLRemoteConfigDemoSources {
 }
 
 /// [EN] The template shipped in the app (`template.json`): no network. [CN] 随 App 打包的模板：无需网络。
-struct CYLRemoteConfigDemoBundledTemplate: CYLRemoteConfigDemoSource {
-    let name = "BundledTemplate"
-    var bundle: Bundle = .main
-    var resource = "template"
+final class CYLRemoteConfigDemoBundledTemplate: CYLRemoteConfigDemoSource, @unchecked Sendable {
+    override var name: String { "BundledTemplate" }
+    private let resource = "template"
 
-    func fetch() async throws -> [String: String] {
-        guard let url = bundle.url(forResource: resource, withExtension: "json") else {
+    override func fetchPayload() async throws -> CYLRemoteConfigPayload {
+        guard let url = Bundle.main.url(forResource: resource, withExtension: "json") else {
             throw CYLRemoteConfigDemoError(message: "\(resource).json is not in the app bundle.")
         }
-        return try CYLRemoteConfigDemoSources.values(fromTemplate: try Data(contentsOf: url))
+        return try CYLRemoteConfigDemoSources.payload(fromTemplate: try Data(contentsOf: url))
     }
 }
 
 /// [EN] A template published at an https URL (Firebase Hosting, Cloud Storage, any CDN). [CN] 发布在 https URL 上的模板。
-struct CYLRemoteConfigDemoTemplateURL: CYLRemoteConfigDemoSource {
-    let name = "TemplateUrl"
+final class CYLRemoteConfigDemoTemplateURL: CYLRemoteConfigDemoSource, @unchecked Sendable {
+    override var name: String { "TemplateUrl" }
     let url: String
 
-    func fetch() async throws -> [String: String] {
+    init(url: String) {
+        self.url = url
+    }
+
+    override func fetchPayload() async throws -> CYLRemoteConfigPayload {
         guard url.hasPrefix("https://"), let target = URL(string: url) else {
             throw CYLRemoteConfigDemoError(message: "The template URL must be https.")
         }
-        return try CYLRemoteConfigDemoSources.values(fromTemplate: try await CYLRemoteConfigDemoSources.send(URLRequest(url: target)))
+        return try CYLRemoteConfigDemoSources.payload(fromTemplate: try await CYLRemoteConfigDemoSources.send(URLRequest(url: target)))
     }
 }
 
@@ -125,14 +153,21 @@ struct CYLRemoteConfigDemoTemplateURL: CYLRemoteConfigDemoSource {
  *      API key 限制为 iOS 应用时使用 iOS 请求头 `X-Ios-Bundle-Identifier`。iOS 上未验证：`appId` 必须是项目的 iOS 应用（`CYL_FIREBASE_APP_ID_IOS`），
  *      其 bundle ID 必须与发送的一致；仅限制为 Android 的 API key 会返回 HTTP 403。
  */
-struct CYLRemoteConfigDemoFirebaseRest: CYLRemoteConfigDemoSource {
-    let name = "FirebaseRest"
+final class CYLRemoteConfigDemoFirebaseRest: CYLRemoteConfigDemoSource, @unchecked Sendable {
+    override var name: String { "FirebaseRest" }
     let projectId: String
     let apiKey: String
     let appId: String
     let bundleId: String
 
-    func fetch() async throws -> [String: String] {
+    init(projectId: String, apiKey: String, appId: String, bundleId: String) {
+        self.projectId = projectId
+        self.apiKey = apiKey
+        self.appId = appId
+        self.bundleId = bundleId
+    }
+
+    override func fetchPayload() async throws -> CYLRemoteConfigPayload {
         guard let url = URL(string: "https://firebaseremoteconfig.googleapis.com/v1/projects/\(projectId)/namespaces/firebase:fetch") else {
             throw CYLRemoteConfigDemoError(message: "The Firebase project ID \"\(projectId)\" does not make a URL.")
         }
@@ -144,6 +179,7 @@ struct CYLRemoteConfigDemoFirebaseRest: CYLRemoteConfigDemoSource {
         let instance = String(UUID().uuidString.replacingOccurrences(of: "-", with: "").prefix(22))
         let body: [String: String] = ["appId": appId, "appInstanceId": instance, "packageName": bundleId, "sdkVersion": "cyl-remote-config-demo"]
         request.httpBody = try JSONSerialization.data(withJSONObject: body)
-        return try CYLRemoteConfigDemoSources.values(fromFetchResponse: try await CYLRemoteConfigDemoSources.send(request))
+        let values = try CYLRemoteConfigDemoSources.values(fromFetchResponse: try await CYLRemoteConfigDemoSources.send(request))
+        return CYLRemoteConfigPayload(sourceIdentifier: CYLFirebaseRemoteConfigMapper.identifier, values: values)
     }
 }

@@ -674,7 +674,14 @@ enum CYLRemoteConfigReader {
      */
     static func configuration(fromFileDictionary dictionary: [String: Any]) throws -> [String: Any] {
         if let values = templateValues(dictionary) {
-            return try configuration(fromValues: values, stringKeys: templateStringKeys(dictionary))
+            var configuration = try configuration(fromValues: values, stringKeys: templateStringKeys(dictionary))
+            // [EN] The template's own `version` becomes the version key of the configuration, next to the tabs it describes (as on
+            //      Android); a template with no "CYL…" parameter has already thrown `.empty` above.
+            // [CN] 模板自己的 `version` 成为配置的版本键，与其描述的 Tab 放在一起（与 Android 相同）；没有 "CYL…" 参数的模板已在上面抛出 `.empty`。
+            if let version = templateVersion(dictionary["version"] as? [String: Any]) {
+                configuration[cylTabBarControllerConfigurationVersion] = version
+            }
+            return configuration
         }
         if let values = defaultsMapValues(dictionary) {
             return try configuration(fromValues: values)
@@ -765,6 +772,29 @@ enum CYLRemoteConfigReader {
         return keys
     }
 
+    /**
+     * [EN] The fields of a template's `version` that the app keeps (who published it is not copied); the REST API writes the int64
+     *      `versionNumber` as a string, which becomes a number. Nil when none is there.
+     * [CN] App 保留的模板 `version` 字段（不复制发布者）；REST API 把 int64 的 `versionNumber` 写成字符串，这里转换为数字。没有任何字段时为 nil。
+     */
+    private static func templateVersion(_ version: [String: Any]?) -> [String: Any]? {
+        guard let version else {
+            return nil
+        }
+        var kept: [String: Any] = [:]
+        for name in ["versionNumber", "updateTime", "description", "updateOrigin", "updateType"] {
+            guard let value = version[name] else {
+                continue
+            }
+            if name == "versionNumber", let text = value as? String, let number = Int64(Text.trimmed(text)) {
+                kept[name] = NSNumber(value: number)
+            } else {
+                kept[name] = value
+            }
+        }
+        return kept.isEmpty ? nil : kept
+    }
+
     private static func isTemplateParameter(_ parameter: [String: Any]) -> Bool {
         parameter["defaultValue"] is [String: Any] || parameter["conditionalValues"] is [String: Any]
             || parameter["valueType"] is String
@@ -815,5 +845,23 @@ extension CYLTabBarConfigurationParser {
     @objc(dictionaryWithRemoteConfigValues:error:)
     public class func dictionary(withRemoteConfigValues values: [String: Any]) throws -> [String: Any] {
         try CYLRemoteConfigReader.configuration(fromValues: values)
+    }
+
+    /**
+     * [EN] The `versionNumber` of `CYLTabBarControllerConfigurationVersion` in `configuration` (a number, or a numeric string as the
+     *      Remote Config REST API writes an int64), or nil when it has none. Android: `CYLTabBarConfiguration.versionNumber`.
+     * [CN] `configuration` 中 `CYLTabBarControllerConfigurationVersion` 的 `versionNumber`（数字，或 Remote Config REST API 写 int64 时使用的数字字符串），
+     *      没有时为 nil。Android：`CYLTabBarConfiguration.versionNumber`。
+     */
+    @objc(versionNumberOfConfiguration:)
+    public class func versionNumber(ofConfiguration configuration: [String: Any]) -> NSNumber? {
+        let number = (configuration[cylTabBarControllerConfigurationVersion] as? [String: Any])?["versionNumber"]
+        if let text = number as? String {
+            return Int64(CYLConfigurationText.trimmed(text)).map { NSNumber(value: $0) }
+        }
+        if let value = number as? NSNumber, CFGetTypeID(value) != CFBooleanGetTypeID() {
+            return NSNumber(value: value.int64Value)
+        }
+        return nil
     }
 }

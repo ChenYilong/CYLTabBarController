@@ -5,7 +5,7 @@
 //       Skins.kt; docs/Remote-Config-Example.md, "The skin scenario"). Three parts:
 //       - `CYLFakeRemoteConfigBackend`: a fake Remote Config SERVER on the device, in its own UserDefaults suite, seeded from `template.json`.
 //         The console publishes to it (a new version with another skin); the app never reads it directly.
-//       - `CYLRemoteConfigDemoFakeServer`: the app's way to that server, a `CYLRemoteConfigDemoSource` like Firebase REST (600 ms, fails offline).
+//       - `CYLRemoteConfigDemoFakeServer`: the app's way to that server, a library `CYLRemoteConfigSource` like Firebase REST (600 ms, fails offline).
 //       - `CYLRemoteConfigSkinStore` and `CYLRemoteConfigSkins`: what the app has fetched and activated (its own suite), and how a skin is put
 //         on the default theme manager: the 17 skins the library's demo settings register, plus the skins a remote `CYLTabBarControllerThemes`
 //         brings (`campaign`), made here from their colors.
@@ -13,7 +13,7 @@
 //       docs/Remote-Config-Example.md，“换肤场景”）。三部分：
 //       - `CYLFakeRemoteConfigBackend`：设备上的 fake Remote Config「服务器」，保存在自己的 UserDefaults suite 中，初始内容为 `template.json`。
 //         控制台向它发布（换一个皮肤的新版本）；App 从不直接读取它。
-//       - `CYLRemoteConfigDemoFakeServer`：App 通向该服务器的途径，一个与 Firebase REST 相同的 `CYLRemoteConfigDemoSource`（耗时 600 ms，离线时失败）。
+//       - `CYLRemoteConfigDemoFakeServer`：App 通向该服务器的途径，一个与 Firebase REST 相同的库 `CYLRemoteConfigSource`（耗时 600 ms，离线时失败）。
 //       - `CYLRemoteConfigSkinStore` 与 `CYLRemoteConfigSkins`：App 已拉取、已激活的内容（自己的 suite），以及如何把皮肤设置到默认主题管理器上：
 //         库的演示设置注册的 17 个皮肤，加上远程 `CYLTabBarControllerThemes` 带来的皮肤（`campaign`），后者在这里由颜色生成。
 //
@@ -27,8 +27,9 @@ enum CYLRemoteConfigSkinKeys {
     static let themes = "CYLTabBarControllerThemes"
     /// [EN] A BOOLEAN: dark mode picks "Dark". [CN] BOOLEAN：深色模式选用 "Dark"。
     static let followsSystem = "CYLDemoThemeFollowsSystem"
-    /// [EN] Not a parameter: the server version the values came from, kept with them. [CN] 不是参数：值所属的服务器版本，与值一起保存。
-    static let fetchedVersion = "CYLDemoFetchedVersion"
+    /// [EN] The server version the values came from, the library's version key (`CYLRemoteConfigLoader` refuses an older one than the
+    ///      defaults'), kept with them. [CN] 值所属的服务器版本，即库的版本键（低于默认值版本时 `CYLRemoteConfigLoader` 拒绝），与值一起保存。
+    static let fetchedVersion = cylTabBarControllerConfigurationVersion
     static let skinKeys = [themeIdentifier, themes, followsSystem]
 }
 
@@ -117,19 +118,20 @@ enum CYLFakeRemoteConfigBackend {
 }
 
 /**
- * [EN] The app's way to the fake server (Android `FakeServer`): read as a network source, 600 ms, failing while the server is offline. The
- *      values carry the version they came from under `CYLDemoFetchedVersion`.
- * [CN] App 通向 fake 服务器的途径（Android `FakeServer`）：像网络来源一样读取，耗时 600 ms，服务器离线时失败。值中以 `CYLDemoFetchedVersion` 带上所属版本。
+ * [EN] The app's way to the fake server (Android `FakeServer`): a library `CYLRemoteConfigSource`, read as a network source, 600 ms,
+ *      failing while the server is offline. The values carry the version they came from as the library's version parameter
+ *      (`CYLTabBarControllerConfigurationVersion`, a JSON parameter like the template's own `version`).
+ * [CN] App 通向 fake 服务器的途径（Android `FakeServer`）：库的 `CYLRemoteConfigSource`，像网络来源一样读取，耗时 600 ms，服务器离线时失败。
+ *      值中以库的版本参数（`CYLTabBarControllerConfigurationVersion`，与模板自己的 `version` 一样是 JSON 参数）带上所属版本。
  */
-struct CYLRemoteConfigDemoFakeServer: CYLRemoteConfigDemoSource {
-    let name = "FakeServer"
+final class CYLRemoteConfigDemoFakeServer: CYLRemoteConfigDemoSource, @unchecked Sendable {
+    override var name: String { "FakeServer" }
 
-    func fetch() async throws -> [String: String] {
+    override func fetchPayload() async throws -> CYLRemoteConfigPayload {
         try await Task.sleep(nanoseconds: UInt64(CYLFakeRemoteConfigBackend.latency * 1_000_000_000))
         let fetched = try CYLFakeRemoteConfigBackend.fetchNow()
-        var values = try CYLRemoteConfigDemoSources.values(fromTemplate: Data(fetched.template.utf8))
-        values[CYLRemoteConfigSkinKeys.fetchedVersion] = "\(fetched.version)"
-        return values
+        return try CYLRemoteConfigDemoSources.payload(fromTemplate: Data(fetched.template.utf8),
+                                                      extraValues: [CYLRemoteConfigSkinKeys.fetchedVersion: "{\"versionNumber\": \(fetched.version)}"])
     }
 }
 
@@ -172,8 +174,9 @@ enum CYLRemoteConfigSkinStore {
         storage.removeObject(forKey: "pending")
     }
 
-    /// [EN] The skin parameters of fetched values, as plist values, with the version. [CN] 已拉取值中的皮肤参数（plist 值），加上版本。
-    static func overlay(of values: [String: String]) -> [String: Any] {
+    /// [EN] The skin parameters of the loader's configuration (typed: the themes a dictionary, the switch a boolean), with the version.
+    /// [CN] loader 给出的配置中的皮肤参数（已有类型：主题为字典，开关为布尔值），加上版本。
+    static func overlay(of values: [String: Any]) -> [String: Any] {
         var overlay: [String: Any] = [:]
         for key in CYLRemoteConfigSkinKeys.skinKeys + [CYLRemoteConfigSkinKeys.fetchedVersion] {
             overlay[key] = values[key]
