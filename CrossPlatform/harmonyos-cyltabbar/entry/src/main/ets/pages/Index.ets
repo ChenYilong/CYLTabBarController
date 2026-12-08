@@ -534,6 +534,12 @@ struct Index {
         templateUrl: 'https://raw.githubusercontent.com/ChenYilong/CYLTabBarController/feat/firebase-remote-config/' +
           'Example-Android/example-remoteconfig/src/main/assets/RemoteConfigDemo/template.json'
       } as DemoPushParams),
+    } as DemoRow, {
+      // [EN] Written statically 2026-12-09, not yet built: the Remote Config skin demo (fake server, 17 skins, badges), as the Android and iOS demos.
+      // [CN] 2026-12-09 静态编写，尚未编译：Remote Config 皮肤演示（fake 服务器、17 个皮肤、角标），与 Android、iOS 演示相同。
+      id: 'remote-config-skin', title: 'Remote Config (skin demo)',
+      subtitle: 'A fake console publishes skins and badges; the app changes when it fetches and activates (hilog tag CYLRemoteConfigDemo)',
+      action: () => this.push('pages/RemoteConfigSkinDemo', {} as DemoPushParams),
     } as DemoRow]);
   }
 

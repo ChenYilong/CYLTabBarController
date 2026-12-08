@@ -53,6 +53,14 @@ export default class EntryAbility extends UIAbility {
     if (options.some((value: string) => value !== '')) {
       AppStorage.setOrCreate('cylLaunchOptions', options.join('|'));
     }
+    // [EN] The Remote Config skin demo's hand on its fake server (pages/RemoteConfigSkinDemo reads them once), as the Android demo's launch
+    //      extras: `--ps cylScreen remote-config-skin --ps CYLFakePublish Christmas --ps CYLFakeFollows true --ps CYLFakeOffline false
+    //      --ps CYLFakeBadge 12 --ps CYLRemoteConfigMode live`. Written statically on 2026-12-09, not yet built.
+    // [CN] Remote Config 皮肤演示对其 fake 服务器的操作（pages/RemoteConfigSkinDemo 读取一次），与 Android 演示的启动 extra 相同。2026-12-09 静态编写，尚未编译。
+    const fake = [text('CYLFakePublish'), text('CYLFakeFollows'), text('CYLFakeOffline'), text('CYLFakeBadge'), text('CYLRemoteConfigMode')];
+    if (fake.some((value: string) => value !== '')) {
+      AppStorage.setOrCreate('cylRemoteConfigSkinOptions', fake.join('|'));
+    }
   }
 
   /**

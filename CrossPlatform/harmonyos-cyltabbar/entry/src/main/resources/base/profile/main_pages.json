@@ -3,6 +3,7 @@
     "pages/Index",
     "pages/ConfigurationDemo",
     "pages/RemoteConfigDemo",
+    "pages/RemoteConfigSkinDemo",
     "pages/TextPage",
     "pages/SystemTabs",
     "pages/AnotherTabBar",
