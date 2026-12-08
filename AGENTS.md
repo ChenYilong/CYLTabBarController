@@ -87,7 +87,7 @@ Every rule has a tag. Each tag has a visible heading with its summary; the full 
 - The first tab's cover is the example app's own icon, round and 37 pt, with a light and a dark image: on iOS the resources `home_select_cover_light` and `home_select_cover_dark` (`home_select_cover` keeps the light one), the image files named `home_select_cover_ios_light` / `_ios_dark` / `_android_light` / `_android_dark`; no third-party mark without the owner's go; record where the image comes from.
 - The demo adds the first tab's cover itself, later; animated icon pages offer Play all, speed, and loop; default setup: plus button with its own page, a local configuration file, a raised plus button. New demos follow `cyl-new-project`.
 - A demo list that needs sections uses a CollectionViewClassifyMenu tag list (title and icon per row, a titled section header, adaptive tag width, titles wrap up to 3 lines in an example, a More / Less toggle with its built-in icon, tap as the old cell, long press shows the subtitle in an arrow callout through the tag list's long-press API; what a title says in brackets moves into the subtitle, so tag titles stay short; tags use the library's Liquid Glass style).
-- Full rule: at reference of this tag (not required; do not read by default).
+- **Before any example operation, read the `examples` reference doc in full, every line, then do the example work (owner, 2026-12-09).** Examples and the core's sub-components depend on the `<library>-Swift` mirrors (SwiftPM `from:` the mirror's newest tag), never on the library repositories (issue 826).
 
 ## React Native and Flutter (tag: `cross-platform`)
 
@@ -96,7 +96,7 @@ Every rule has a tag. Each tag has a visible heading with its summary; the full 
 
 ## Dependencies and upstream ports (tag: `dependencies`)
 
-- Projects named otherwise depend on the latest CYLTabBarController commit on any branch (`scripts/latest-cyl-commit.sh`), this repository by a relative path; every example also pins CYLTableViewPlaceHolder's latest commit (pull to refresh, placeholders, no MJRefresh).
+- Every dependency on a ChenYilong library (examples, core sub-components, scripts) goes through its `-Swift` mirror by its newest release tag (`scripts/latest-cyl-commit.sh --package`, about 2 s, no repository download); this repository by a relative path; examples take CYLTableViewPlaceHolder-Swift by version (pull to refresh, placeholders, no MJRefresh) (owner, 2026-12-09).
 - Upstream projects used for a port: bring in their open pull requests and list their open issues with a score.
 - Full rule: at reference of this tag (not required; do not read by default).
 
@@ -184,7 +184,7 @@ Every rule has a tag. Each tag has a visible heading with its summary; the full 
 | `resources` | Resource files | [reference](docs/instructions/resources.md) (not required; do not read by default) |
 | `plus-button` | Plus button | [reference](docs/instructions/plus-button.md) (not required; do not read by default) |
 | `badges` | Badge debugging | [reference](docs/instructions/badges.md) (not required; do not read by default) |
-| `examples` | Examples and demos | [reference](docs/instructions/examples.md) (not required; do not read by default) |
+| `examples` | Examples and demos | [reference](docs/instructions/examples.md) (required in full before any example operation) |
 | `cross-platform` | React Native and Flutter | [reference](docs/instructions/cross-platform.md) (not required; do not read by default) |
 | `dependencies` | Dependencies and upstream ports | [reference](docs/instructions/dependencies.md) (not required; do not read by default) |
 | `macos` | macOS only: Xcode, simulator, local builds | [reference](docs/instructions/macos.md) (not required; do not read by default) |

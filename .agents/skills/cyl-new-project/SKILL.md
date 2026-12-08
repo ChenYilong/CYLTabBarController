@@ -12,7 +12,8 @@ Every new demo in this repository is created with this skill. Source of truth: c
 ## 1. Choose the integration
 
 **SwiftPM first (owner, 2026-12-04).** A new example takes the library through Swift Package Manager (local package `relativePath = ..`;
-other libraries by version `from:`), never a Podfile. Non-default traits come from a local wrapper package (`CYLTraits/`, see `Example-Rive`), because Xcode projects cannot name traits.
+other libraries by version `from:`), never a Podfile. Read `docs/instructions/examples.md` in full first. ChenYilong libraries come
+from their `<library>-Swift` mirror, never the library repository (owner, 2026-12-09; `scripts/latest-cyl-commit.sh --package`). Non-default traits come from a local wrapper package (`CYLTraits/`, see `Example-Rive`), because Xcode projects cannot name traits.
 
 | Need | Integration | Nearest demo to copy | Minimum iOS |
 |:---|:---|:---|:---|

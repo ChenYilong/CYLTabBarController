@@ -1,5 +1,16 @@
 # Examples and demos (tag: `examples`)
 
+- **Read this file in full before any example operation (owner, 2026-12-09).** Before you create, change, build, run or
+  screenshot an example, read every line of this file (the `examples` tag file), then do the example work. Not optional.
+- **Examples and the core's sub-components depend on the `-Swift` mirrors, never on the library repositories (owner,
+  2026-12-09; issue 826).** A mirror is named `<library>-Swift` (`CYLTabBarController-Swift`, `CYLDeallocBlockExecutor-Swift`,
+  `CollectionViewClassifyMenu-Swift`, `CYLTableViewPlaceHolder-Swift`, `CYLSearchViewController-Swift`; list:
+  `gh api 'users/ChenYilong/repos?per_page=100' --paginate --jq '.[].name' | grep -- '-Swift$'`). It holds only sources and
+  release tags, so a fresh resolve downloads about 3 MB instead of the whole repository (703 MB before the slimming; a sync
+  script fetching CYLTabBarController ran for more than ten minutes). Use SwiftPM `from: "<tag>"` with the mirror's newest
+  tag (`scripts/latest-cyl-commit.sh --package`); this repository's own package stays a relative path. Full rule and the
+  scripts it covers: [dependencies.md](dependencies.md), "Mirrors instead of library repositories".
+
 **Superseded 2026-12-06 (owner: remove CocoaPods completely):** every Podfile rule in this file is void. No example has a Podfile except the React Native ones (their converter has not run, see `docs/Swift-Package-Slimming.md`). The root demo is `Example/CYLTabBarControllerDemo.xcodeproj`.
 
 

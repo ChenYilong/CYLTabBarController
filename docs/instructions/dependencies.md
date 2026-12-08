@@ -6,6 +6,30 @@ Full text of the `dependencies` rules. [AGENTS.md](../../AGENTS.md#dependencies-
 read this file when a task touches the tag. Moved verbatim from AGENTS.md on 2026-11-22 (instruction files are organized
 by tag and kept under 200 lines: see [instructions.md](instructions.md)).
 
+## Mirrors instead of library repositories (owner, 2026-12-09; issue 826)
+
+This rule replaces the commit pins below (the CocoaPods text stays as history).
+
+1. **Every dependency on a ChenYilong library goes through its `-Swift` mirror**: in examples, in the core's
+   sub-components (`Package.swift`, `Package.resolved`, the wrapper packages `CYLTraits/` and `CYLTabBarTraits/`), in
+   React Native and Flutter iOS packages, and in scripts. The mirror is the library URL with `-Swift`
+   (`https://github.com/ChenYilong/CYLTabBarController-Swift.git`). Find the mirrors with
+   `gh api 'users/ChenYilong/repos?per_page=100' --paginate --jq '.[].name' | grep -- '-Swift$'` (2026-12-09:
+   CYLTabBarController, CYLDeallocBlockExecutor, CollectionViewClassifyMenu, CYLTableViewPlaceHolder, CYLSearchViewController).
+2. **Why**: a mirror holds only `Package.swift`, the sources, LICENSE and README, and release tags. A cold SwiftPM resolve of
+   CYLTabBarController went from 703 MB to about 2.8 MB (issue 826, comment of 2026-12-08). A script that fetched every
+   branch of the full repository ran for more than ten minutes.
+3. **Version**: SwiftPM `from: "<tag>"` with the mirror's newest release tag. `scripts/latest-cyl-commit.sh --package` prints
+   the line (`git ls-remote` on the mirror: no commits or files are downloaded, about 2 s); `CYL_REPO_URL=<library url>`
+   picks another library. `--source-commit` keeps the old full-repository fetch, only to check an unreleased change.
+4. **Exceptions**: this repository's own demos use the local package by relative path (`..`), as before. A library without a
+   mirror, or a non-iOS port that the mirror does not contain (the HarmonyOS and Mini Program folders that
+   `scripts/fetch-classifymenu.sh` and `scripts/sync-cyldeallocblockexecutor.sh` copy), keeps its repository; say so in the
+   script's comment. Never mix a mirror and its library repository in one package graph (SwiftPM: "multiple similar targets").
+5. **Check** before a commit that touches dependencies:
+   `grep -rnE 'github.com/ChenYilong/[A-Za-z]+(\.git)?"' --include=Package.swift --include=Package.resolved --include=project.pbxproj .`
+   must print nothing that is not a `-Swift` URL.
+
 ## Depending on CYLTabBarController
 
 A project always integrates CYLTabBarController through CocoaPods. The version it depends on is always the **latest commit

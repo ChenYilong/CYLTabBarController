@@ -9,11 +9,13 @@ Say plainly what could not be verified. Never call something fixed from a build 
 
 ## Before every build of a project that depends on CYLTabBarController
 
-Find the latest commit again, every time: `scripts/latest-cyl-commit.sh` prints the newest commit on any branch by commit
-timestamp (`<sha> <date> <branch>`). A project not named CYLTabBarController must depend on exactly that commit
-(SwiftPM `revision:`); a project named CYLTabBarController uses
-the local package. Name the commit in the report. AGENTS.md,
-"Depending on CYLTabBarController".
+Depend on the `-Swift` mirror, never on the library repository (owner, 2026-12-09; issue 826): find the newest release
+again, every time, with `scripts/latest-cyl-commit.sh --package` (it prints
+`.package(url: "https://github.com/ChenYilong/CYLTabBarController-Swift.git", from: "<tag>")` from `git ls-remote` on the
+mirror, in about 2 s; `CYL_REPO_URL=<library url>` for another library such as CYLTableViewPlaceHolder). A project named
+CYLTabBarController uses the local package. Name the tag in the report. Only an unreleased change needs
+`--source-commit` (slow: it fetches every branch of the full repository). Before any example work, read
+`docs/instructions/examples.md` in full. Full rule: `docs/instructions/dependencies.md`, "Mirrors instead of library repositories".
 
 ## Commit message author line
 
