@@ -148,7 +148,7 @@ jobs:
           CYL_GOOGLE_SERVICES_JSON_BASE64: ${{ secrets.CYL_GOOGLE_SERVICES_JSON_BASE64 }}
           CYL_FIREBASE_WEB_CONFIG_JSON_BASE64: ${{ secrets.CYL_FIREBASE_WEB_CONFIG_JSON_BASE64 }}
           CYL_FIREBASE_WEB_REFERER: ${{ secrets.CYL_FIREBASE_WEB_REFERER }}
-        run: python3 scripts/write-firebase-settings.py
+        run: python3 scripts/write-firebase-settings.py android
 
       - name: Build and test the example 构建并测试演示
         env:
@@ -237,10 +237,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # [EN] Fails (without failing the job) while google-services.json lacks this example's Android app: the example is then built and tested
+      #      with its fake server. [CN] google-services.json 中没有本示例的 Android 应用时此步失败（不使整个任务失败）：示例此时以 fake 服务器构建与测试。
       - name: Write the Firebase settings 写出 Firebase 设置
+        id: settings
+        continue-on-error: true
         env:
           CYL_GOOGLE_SERVICES_JSON_BASE64: ${{ secrets.CYL_GOOGLE_SERVICES_JSON_BASE64 }}
-        run: python3 scripts/write-firebase-settings.py
+        run: python3 scripts/write-firebase-settings.py flutter
 
       - uses: actions/setup-java@v5
         with:
@@ -269,7 +273,7 @@ jobs:
       - name: Run it on an emulator 在模拟器上运行
         uses: reactivecircus/android-emulator-runner@62dbb605bba737720e10b196cb4220d374026a6d # v2.33.0
         env:
-          CYL_EXPECT_SOURCE: ${{ secrets.CYL_GOOGLE_SERVICES_JSON_BASE64 != '' && 'FirebaseSdk' || '' }}
+          CYL_EXPECT_SOURCE: ${{ steps.settings.outcome == 'success' && secrets.CYL_GOOGLE_SERVICES_JSON_BASE64 != '' && 'FirebaseSdk' || '' }}
         with:
           api-level: 34
           arch: x86_64
@@ -300,10 +304,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # [EN] Fails (without failing the job) while google-services.json lacks this example's Android app: the example is then built and tested
+      #      with its fake server. [CN] google-services.json 中没有本示例的 Android 应用时此步失败（不使整个任务失败）：示例此时以 fake 服务器构建与测试。
       - name: Write the Firebase settings 写出 Firebase 设置
+        id: settings
+        continue-on-error: true
         env:
           CYL_GOOGLE_SERVICES_JSON_BASE64: ${{ secrets.CYL_GOOGLE_SERVICES_JSON_BASE64 }}
-        run: python3 scripts/write-firebase-settings.py
+        run: python3 scripts/write-firebase-settings.py react-native
 
       - uses: actions/setup-node@v5
         with:

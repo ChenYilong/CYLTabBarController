@@ -7,11 +7,12 @@
     CYL_FIREBASE_WEB_REFERER               optional, plain text: the site the Web API key is restricted to, sent as Referer
     (iOS needs no file: the demo builds FirebaseOptions from the CYL_FIREBASE_* variables, Mac session.)
 
-A variable that is not set is skipped. Exit code 1 when a set variable is not valid. Python 3 standard library only.
-Locally: export the variables (or put the plain files in place by hand), then `python3 scripts/write-firebase-settings.py`.
+A variable that is not set is skipped. Arguments name the examples a CI job needs (android, flutter, react-native, web; default: all): a set
+variable that lacks what one of them needs (e.g. its Android package) fails with exit code 1; for the other examples it is only a warning.
+Python 3 standard library only. Locally: export the variables (or put the plain files in place by hand), then `python3 scripts/write-firebase-settings.py`.
 
 [CN] 由与 GitHub secrets 同名的环境变量（docs/Remote-Config-Example.md，“GitHub secrets”）写出示例的 Firebase 设置文件，检查其内容，且从不打印密钥。
-这些文件都在 .gitignore 中；库从不读取它们（Firebase 只在示例中）。变量未设置时跳过；已设置的变量无效时退出码为 1。仅使用 Python 3 标准库。
+这些文件都在 .gitignore 中；库从不读取它们（Firebase 只在示例中）。变量未设置时跳过。参数指定 CI 任务需要的示例（android、flutter、react-native、web；默认全部）：已设置的变量缺少其中某个示例所需内容（如其 Android 包名）时退出码为 1；其他示例只给出警告。仅使用 Python 3 标准库。
 本机：导出这些变量（或手动放好明文文件），再运行 `python3 scripts/write-firebase-settings.py`。
 """
 import base64
@@ -24,10 +25,11 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 # [EN] Where google-services.json goes, and the Android package each place needs in it. [CN] google-services.json 的位置，以及每处需要的 Android 包名。
 GOOGLE_SERVICES = [
-    ('Example-Android/example-remoteconfig/google-services.json', 'com.cyl.tabbar.example.remoteconfig'),
-    ('CrossPlatform/flutter_cyltabbar/example/android/app/google-services.json', 'com.cyl.tabbar.flutter_cyltabbar_example'),
-    ('CrossPlatform/react-native-cyltabbar/example/android/app/google-services.json', 'cyltabbar.example'),
+    ('android', 'Example-Android/example-remoteconfig/google-services.json', 'com.cyl.tabbar.example.remoteconfig'),
+    ('flutter', 'CrossPlatform/flutter_cyltabbar/example/android/app/google-services.json', 'com.cyl.tabbar.flutter_cyltabbar_example'),
+    ('react-native', 'CrossPlatform/react-native-cyltabbar/example/android/app/google-services.json', 'cyltabbar.example'),
 ]
+EXAMPLES = ('android', 'flutter', 'react-native', 'web')
 WEB_JSON = 'CrossPlatform/harmonyos-cyltabbar/entry/src/main/resources/rawfile/RemoteConfigDemo/cyl_firebase_web_config.json'
 WEB_JS = 'CrossPlatform/wechat-miniprogram-cyltabbar/example/miniprogram/utils/cyl_firebase_web_config.js'
 
@@ -52,7 +54,7 @@ def write(relative, data):
     print('  wrote %s' % relative)
 
 
-def google_services():
+def google_services(required):
     data = decoded('CYL_GOOGLE_SERVICES_JSON_BASE64')
     if data is None:
         return
@@ -63,16 +65,18 @@ def google_services():
     packages = {client.get('client_info', {}).get('android_client_info', {}).get('package_name') for client in root.get('client', []) if isinstance(client, dict)}
     print('CYL_GOOGLE_SERVICES_JSON_BASE64: project %s, Android apps %s' % (root.get('project_info', {}).get('project_id'), sorted(p for p in packages if p)))
     missing = []
-    for relative, package in GOOGLE_SERVICES:
+    for example, relative, package in GOOGLE_SERVICES:
         if package in packages:
             write(relative, data)
-        else:
+        elif example in required:
             missing.append(package)
+        else:
+            print('  warning: no Android app %s: the %s example keeps its fake server' % (package, example))
     if missing:
         raise ValueError('google-services.json has no Android app %s: register it in the Firebase console, download the file again, update the secret' % ', '.join(missing))
 
 
-def web_config():
+def web_config(required):
     data = decoded('CYL_FIREBASE_WEB_CONFIG_JSON_BASE64')
     if data is None:
         return
@@ -97,9 +101,14 @@ def web_config():
 
 def main():
     errors = []
+    required = set(sys.argv[1:]) or set(EXAMPLES)
+    unknown = required - set(EXAMPLES)
+    if unknown:
+        print('error: unknown example %s (one of %s)' % (', '.join(sorted(unknown)), ', '.join(EXAMPLES)))
+        return 1
     for step in (google_services, web_config):
         try:
-            step()
+            step(required)
         except ValueError as error:
             errors.append(str(error))
             print('error: %s' % error)
