@@ -35,6 +35,7 @@
 | [9. 与第三方库的兼容](#cn9-与第三方库的兼容) | [9. Compatibility with third-party libraries](#en9-compatibility-with-third-party-libraries) |
 | [10. 其他](#cn10-其他) | [10. Other](#en10-other) |
 | [11. 来自 README 的问答](#cn11-来自-readme-的问答) | [11. Questions moved from the README](#en11-questions-moved-from-the-readme) |
+| [12. 已知问题（仍未关闭的 issue）](#cn12-已知问题仍未关闭的-issue) | [12. Known issues (open issues)](#en12-known-issues-open-issues) |
 
 <!-- navigation:end -->
 
@@ -143,7 +144,7 @@ unloadsUnselectedViewsOnMemoryWarning = true
 
 | 中文 | English |
 |:---|:---|
-| 来源：[#472](https://github.com/ChenYilong/CYLTabBarController/issues/472)、[#493](https://github.com/ChenYilong/CYLTabBarController/issues/493) | Source: [#472](https://github.com/ChenYilong/CYLTabBarController/issues/472), [#493](https://github.com/ChenYilong/CYLTabBarController/issues/493) |
+| 来源：[#472](https://github.com/ChenYilong/CYLTabBarController/issues/472)、[#493](https://github.com/ChenYilong/CYLTabBarController/issues/493)、[#612](https://github.com/ChenYilong/CYLTabBarController/issues/612) | Source: [#472](https://github.com/ChenYilong/CYLTabBarController/issues/472), [#493](https://github.com/ChenYilong/CYLTabBarController/issues/493), [#612](https://github.com/ChenYilong/CYLTabBarController/issues/612) |
 | 系统 `UITabBar` 最多显示 5 个 item，超过时会出现 More，这是系统逻辑，也是审核要求。PlusButton 不计入这 5 个，因此最多为 5 个 TabBarItem + 1 个 PlusButton，详见 README [为什么放置 6 个 TabBarItem 会显示异常？](FAQ.md#cn为什么放置-6-个-tabbaritem-会显示异常)。 | The system `UITabBar` shows at most five items and adds More beyond that; this is system behavior and an App Review requirement. The PlusButton does not count, so the limit is five TabBarItems plus one PlusButton; see [Why does placing six TabBarItems behave unexpectedly?](FAQ.md#enwhy-does-placing-six-tabbaritems-behave-unexpectedly) in the README. |
 | 2026-11-10 修复：以前经典样式与液态玻璃下超过 5 个 Tab 时只显示前 5 个，没有 More，第 6 个及之后的 Tab 无法访问（这条路径用 `-addChildViewController:` 安装 Tab，而 UIKit 只为尚未成为子控制器的视图控制器在 `-setViewControllers:` 中生成 More）。现在超过 5 个 Tab 时与系统 `UITabBarController` 一样出现 More，收在 More 中的 Tab 可以选中、编辑；5 个及以内不受影响。截图见 [Liquid-Glass-Robustness](Liquid-Glass-Robustness.md)。仍建议控制在 5 个以内，或用下面的「溢出位」做法。 | Fixed on 2026-11-10: with more than five tabs the classic style and Liquid Glass used to show only the first five and no More, so the sixth tab and later could not be reached (that path installs tabs with `-addChildViewController:`, and UIKit builds More in `-setViewControllers:` only for view controllers that are not children yet). More than five tabs now give a More tab as the system `UITabBarController` does, and the tabs under More can be selected and edited; five or fewer are unchanged. Screenshots in [Liquid-Glass-Robustness](Liquid-Glass-Robustness.md). Staying within five, or the overflow slot below, is still recommended. |
 | 不出现系统 More 的做法：More 是 UIKit 在视图控制器超过 5 个时自动添加的，无法关闭，所以只给 TabBarController 5 个视图控制器，第 5 个 Tab 作为「溢出位」。用自定义点击操作接口（`cyl_shouldPerformCustomTabActionHandler` + `cyl_customTabActionHandler`，见 [Tab-Custom-Action.md](Tab-Custom-Action.md)）让点击溢出位时弹出你自己的菜单，列出放不下的页面；选中后用 `-replaceViewControllerAtIndex:withViewController:attributes:` 把该页面连同它的标题、图标放进溢出位并选中。其他 Tab 选中时点击溢出位直接进入其中的页面，再次点击则重新弹出菜单。这样 TabBar 上始终只有 5 个 Tab，所有页面都能到达，也没有系统 More 列表。 | Avoiding the system More: UIKit adds More by itself once there are more than five view controllers, and it cannot be turned off, so give the tab bar controller five view controllers and use the fifth tab as an overflow slot. With the custom tab action API (`cyl_shouldPerformCustomTabActionHandler` + `cyl_customTabActionHandler`, see [Tab-Custom-Action.md](Tab-Custom-Action.md)), tapping the slot shows your own menu of the pages that do not fit; the chosen page goes into the slot with its own title and icon through `-replaceViewControllerAtIndex:withViewController:attributes:` and is selected. While another tab is selected, tapping the slot opens its page directly; tapping it again shows the menu. The tab bar always has five tabs, every page is reachable, and there is no system More list. |
@@ -161,6 +162,14 @@ tabBarController.cyl_customTabActionHandler = ^(CYLTabBarController *controller,
     controller.selectedIndex = 4;
 };
 ```
+
+### [CN]嵌套 TabBar：点击首屏某个 item 后跳转到另一个 TabBar
+### [EN]Nested tab bars: tapping an item of the first screen opens another tab bar
+
+| 中文 | English |
+|:---|:---|
+| 来源：[#500](https://github.com/ChenYilong/CYLTabBarController/issues/500) | Source: [#500](https://github.com/ChenYilong/CYLTabBarController/issues/500) |
+| 在 `tabBarController:shouldSelectViewController:` 中对这个 Tab 返回 `NO`（先调用 `[tabBarController updateSelectionStatusIfNeededForTabBarController:tabBarController shouldSelectViewController:viewController]`，保持选中状态正确），然后 push 或 present 第二个 `CYLTabBarController`。第二个 TabBarController 设置自己的 `context`，各自的 PlusButton 与点击回调互不影响。Demo 中从列表 push 另一个 TabBarController 的写法见 [Usage-Guide](Usage-Guide.md) 的「多个 TabBar 嵌套」。 | Return `NO` for that tab in `tabBarController:shouldSelectViewController:` (call `[tabBarController updateSelectionStatusIfNeededForTabBarController:tabBarController shouldSelectViewController:viewController]` first so the selection state stays right), then push or present a second `CYLTabBarController`. Give the second one its own `context`, so each keeps its own PlusButton and tap action. The demo pushes another tab bar controller from a list; see "Nesting multiple TabBars" in the [Usage Guide](Usage-Guide.md). |
 
 ## [CN]3. PlusButton（中间凸起按钮）
 ## [EN]3. PlusButton (the raised center button)
@@ -352,6 +361,22 @@ override func viewDidLoad() {
 }
 ```
 
+### [CN]能否让所有 Tab 都是凸起的样式？
+### [EN]Can every tab be raised, not only the center one?
+
+| 中文 | English |
+|:---|:---|
+| 来源：[#139](https://github.com/ChenYilong/CYLTabBarController/issues/139) | Source: [#139](https://github.com/ChenYilong/CYLTabBarController/issues/139) |
+| 可以把所有图标上移：初始化时传入 `imageInsets:UIEdgeInsetsMake(-12, 0, 12, 0)`（`-initWithViewControllers:tabBarItemsAttributes:imageInsets:titlePositionAdjustment:`），或在 `tabBarItemsAttributes` 中给每个 Tab 设置 `CYLTabBarItemImageInsets`。凸起的外形用带凸起形状的背景图（见第 5 节「不规则背景图片」）。注意：TabBar 之外的部分能显示但默认不响应点击，见 [凸起的图标超出 49pt 的部分无法响应](#cn凸起的图标超出-49pt-后无法响应)。 | Move every icon up: pass `imageInsets:UIEdgeInsetsMake(-12, 0, 12, 0)` to `-initWithViewControllers:tabBarItemsAttributes:imageInsets:titlePositionAdjustment:`, or set `CYLTabBarItemImageInsets` per tab in `tabBarItemsAttributes`. Draw the raised shape with a background image (see "irregular background image" in section 5). The part above the bar draws but does not get taps by default; see [A raised icon does not respond above 49pt](#ena-raised-icon-does-not-respond-above-49pt). |
+
+### [CN]点击 Tab 时的凸起动画（类似爱奇艺）
+### [EN]A "raise on tap" animation (like iQiyi)
+
+| 中文 | English |
+|:---|:---|
+| 来源：[#509](https://github.com/ChenYilong/CYLTabBarController/issues/509) | Source: [#509](https://github.com/ChenYilong/CYLTabBarController/issues/509) |
+| 内置点击动画：`tabBarController.cyl_tabButtonTapAnimationType`（如弹跳、缩放），或 `cyl_defaultTabButtonAnimation` 传入 `CYLTabButtonBounceAnimation` 等对象。自定义：实现 `<CYLTabButtonAnimation>` 协议，在 `cyl_playSelectAnimationWithTabButton:iconView:titleLabel:` 中把 `iconView` 上移，在 `cyl_playDeselectAnimationWithTabButton:iconView:titleLabel:` 中移回；也可以按 Tab 设置 `cyl_tabButtonAnimation`。需要随选中项移动的凸起背景时，自己在 `tabBar` 上加一个视图，在选中回调里移动它。详见 [Tab-Interactions](Tab-Interactions.md)。也可以用 Lottie 动画（第 7 节）。 | Built-in tap animations: `tabBarController.cyl_tabButtonTapAnimationType` (bounce, scale…), or set `cyl_defaultTabButtonAnimation` to an object such as `CYLTabButtonBounceAnimation`. Custom: adopt `<CYLTabButtonAnimation>`, move `iconView` up in `cyl_playSelectAnimationWithTabButton:iconView:titleLabel:` and back in `cyl_playDeselectAnimationWithTabButton:iconView:titleLabel:`; per tab with `cyl_tabButtonAnimation`. For a bump that follows the selected tab, add your own view to `tabBar` and move it in the select hook. See [Tab-Interactions](Tab-Interactions.md). Lottie animations (section 7) work too. |
+
 ## [CN]5. 外观：背景、分割线、阴影与深色模式
 ## [EN]5. Appearance: background, separator, shadow and Dark Mode
 
@@ -360,9 +385,9 @@ override func viewDidLoad() {
 
 | 中文 | English |
 |:---|:---|
-| 来源：[#532](https://github.com/ChenYilong/CYLTabBarController/issues/532)、[#494](https://github.com/ChenYilong/CYLTabBarController/issues/494) | Source: [#532](https://github.com/ChenYilong/CYLTabBarController/issues/532), [#494](https://github.com/ChenYilong/CYLTabBarController/issues/494) |
-| 隐藏分割线：`[tabBarController hideTabBarShadowImageView];` | Hide the separator: `[tabBarController hideTabBarShadowImageView];` |
-| 自定义分割线：iOS 13 起设置 `UITabBarAppearance` 的 `shadowColor`（高度固定为 1）或 `shadowImage`（可自定义高度），写法见 [#494](https://github.com/ChenYilong/CYLTabBarController/issues/494) 与 Demo `MainTabBarController.m`。 | Custom separator: since iOS 13, set `shadowColor` (fixed 1pt height) or `shadowImage` (custom height) on `UITabBarAppearance`; see [#494](https://github.com/ChenYilong/CYLTabBarController/issues/494) and the demo's `MainTabBarController.m`. |
+| 来源：[#532](https://github.com/ChenYilong/CYLTabBarController/issues/532)、[#494](https://github.com/ChenYilong/CYLTabBarController/issues/494)、[#431](https://github.com/ChenYilong/CYLTabBarController/issues/431)、[#436](https://github.com/ChenYilong/CYLTabBarController/issues/436)、[#544](https://github.com/ChenYilong/CYLTabBarController/issues/544) | Source: [#532](https://github.com/ChenYilong/CYLTabBarController/issues/532), [#494](https://github.com/ChenYilong/CYLTabBarController/issues/494), [#431](https://github.com/ChenYilong/CYLTabBarController/issues/431), [#436](https://github.com/ChenYilong/CYLTabBarController/issues/436), [#544](https://github.com/ChenYilong/CYLTabBarController/issues/544) |
+| 推荐（经典样式，iOS 15+）：`tabBarController.cyl_tabBarShadowColor = UIColor.clearColor;` 隐藏分割线，设置其他颜色即自定义分割线颜色。它写入 TabBar 的 standard、scrollEdge 等每一种 `UITabBarAppearance`（单元测试 `-[CYLTabBarToolkitTests testItemStylesReachEveryLayout]` 覆盖，含 `clearColor`）。液态玻璃由系统绘制，没有分割线。 | Recommended (classic style, iOS 15+): `tabBarController.cyl_tabBarShadowColor = UIColor.clearColor;` hides the separator, any other color recolors it. It is written into every `UITabBarAppearance` of the tab bar (standard, scroll edge…), covered by the unit test `-[CYLTabBarToolkitTests testItemStylesReachEveryLayout]`, `clearColor` included. Liquid Glass is drawn by the system and has no separator. |
+| 也可以：`[tabBarController hideTabBarShadowImageView];`（只隐藏系统的分割线视图，扁平样式下无效）；或自己设置 `UITabBarAppearance` 的 `shadowColor`（高度固定为 1）或 `shadowImage`（可自定义高度），写法见 [#494](https://github.com/ChenYilong/CYLTabBarController/issues/494)。经典样式的 `tabBar.shadowImage` 现在也会同步到 `UITabBarAppearance`。 | Alternatives: `[tabBarController hideTabBarShadowImageView];` (hides only the system separator view; no effect on FlatDesign), or set `shadowColor` (fixed 1pt) or `shadowImage` (custom height) on `UITabBarAppearance` yourself, as in [#494](https://github.com/ChenYilong/CYLTabBarController/issues/494). On the classic style, `tabBar.shadowImage` is now copied into `UITabBarAppearance` too. |
 | 阴影：隐藏分割线后，设置 `tabBar.layer` 的 `shadowColor`、`shadowOffset`、`shadowOpacity`、`shadowRadius`。 | Shadow: after hiding the separator, set `shadowColor`, `shadowOffset`, `shadowOpacity` and `shadowRadius` on `tabBar.layer`. |
 | 设置 `shadowImage` 后 `CYLTabBarItemTitlePositionAdjustment` 失效的问题，见 [#456](https://github.com/ChenYilong/CYLTabBarController/issues/456) 以及第 4 节 iOS 13 文字属性的写法。 | If `CYLTabBarItemTitlePositionAdjustment` stops working after setting `shadowImage`, see [#456](https://github.com/ChenYilong/CYLTabBarController/issues/456) and the iOS 13 title attributes entry in section 4. |
 
@@ -624,6 +649,20 @@ lottieAnimationSpeed = 1.5
 | 来源：[#429](https://github.com/ChenYilong/CYLTabBarController/issues/429) | Source: [#429](https://github.com/ChenYilong/CYLTabBarController/issues/429) |
 | 旧版本中多个 TabBarController 共用全局的布局数据，会互相影响。新版本中每个 TabBar 各自保存布局数据（见 [#489](https://github.com/ChenYilong/CYLTabBarController/issues/489)），请升级到最新版本。 | In old versions, all TabBarControllers shared global layout data and affected each other. Each TabBar now keeps its own (see [#489](https://github.com/ChenYilong/CYLTabBarController/issues/489)); upgrade to the latest version. |
 
+### [CN]A→B→C：B 隐藏了 TabBar，C 要显示 TabBar，但 TabBar 不出现
+### [EN]A → B → C: B hides the tab bar, C should show it, but it does not appear
+
+| 中文 | English |
+|:---|:---|
+| 来源：[#134](https://github.com/ChenYilong/CYLTabBarController/issues/134) | Source: [#134](https://github.com/ChenYilong/CYLTabBarController/issues/134) |
+| 这是 UIKit 的 `hidesBottomBarWhenPushed` 规则：栈中下面有页面隐藏了 TabBar 时，上面的页面也不显示。push C 之后立即把它的 `hidesBottomBarWhenPushed` 设回 `NO`，TabBar 就会显示；或在 C 的 `viewWillAppear:` 中调用 `[self.cyl_tabBarController cyl_setTabBarHidden:NO animated:YES]`，离开时再隐藏。 | This is UIKit's `hidesBottomBarWhenPushed` rule: while a page below hides the tab bar, the pages above do not show it. Set C's `hidesBottomBarWhenPushed` back to `NO` right after pushing it, and the tab bar shows; or call `[self.cyl_tabBarController cyl_setTabBarHidden:NO animated:YES]` in C's `viewWillAppear:` and hide it again when leaving. |
+
+```objc
+CYLMineViewController *vc = [[CYLMineViewController alloc] init];
+[self.navigationController pushViewController:vc animated:NO];
+vc.hidesBottomBarWhenPushed = NO;
+```
+
 ## [CN]9. 与第三方库的兼容
 ## [EN]9. Compatibility with third-party libraries
 
@@ -634,6 +673,30 @@ lottieAnimationSpeed = 1.5
 |:---|:---|
 | 来源：[#455](https://github.com/ChenYilong/CYLTabBarController/issues/455)、[#510](https://github.com/ChenYilong/CYLTabBarController/issues/510) | Source: [#455](https://github.com/ChenYilong/CYLTabBarController/issues/455), [#510](https://github.com/ChenYilong/CYLTabBarController/issues/510) |
 | 两个库都会修改 TabBar 的外观和行为。请先将 CYLTabBarController 和 QMUIKit 都升级到最新版本，有开发者反馈升级后不再冲突。如果仍有问题，请提交 bug 并附上可复现的 Demo。 | Both libraries change the TabBar's appearance and behavior. Upgrade both CYLTabBarController and QMUIKit to their latest versions; developers report the conflict is gone after that. If not, report a bug with a demo that reproduces it. |
+
+### [CN]与 FDFullscreenPopGesture 冲突：状态栏偏移、导航栏透明
+### [EN]Conflicts with FDFullscreenPopGesture: status bar offset, transparent navigation bar
+
+| 中文 | English |
+|:---|:---|
+| 来源：[#547](https://github.com/ChenYilong/CYLTabBarController/issues/547) | Source: [#547](https://github.com/ChenYilong/CYLTabBarController/issues/547) |
+| 报告于 iOS 12，当前最低支持 iOS 15。两个库都会处理返回手势与导航栏的隐藏：导航栏的显示与隐藏只交给一个库（用 FD 的 `fd_prefersNavigationBarHidden` 按页面设置，不要同时用本库的隐藏逻辑）；需要关闭某页的返回手势时用 `cyl_disableInteractivePopGestureRecognizer` / `cyl_enableInteractivePopGestureRecognizer`（见第 8 节）。在最新版本仍可复现时，请附上 Demo 重新提交。 | Reported on iOS 12; the minimum is now iOS 15. Both libraries handle the back gesture and hiding the navigation bar: let one of them hide the navigation bar (FD's per-page `fd_prefersNavigationBarHidden`, without this library's hiding as well); to turn the back gesture off on a page use `cyl_disableInteractivePopGestureRecognizer` / `cyl_enableInteractivePopGestureRecognizer` (section 8). If it still happens on the latest version, open a new issue with a demo. |
+
+### [CN]与 EasyNavigationController 一起使用时，点击 Tab 后按钮消失
+### [EN]With EasyNavigationController, a tab button disappears after a tap
+
+| 中文 | English |
+|:---|:---|
+| 来源：[#562](https://github.com/ChenYilong/CYLTabBarController/issues/562) | Source: [#562](https://github.com/ChenYilong/CYLTabBarController/issues/562) |
+| 报告于 2021 年，之后 Tab 按钮的代码已全部用 Swift 重写。排查：先把 Tab 的根导航控制器换成 `UINavigationController` 或 `CYLBaseNavigationController`，确认问题是否来自第三方导航库；并确保先设置 `tabBarItemsAttributes`，再设置 `viewControllers`（顺序反了时 DEBUG 下有断言）。在最新版本仍可复现时，请附上最小 Demo 重新提交。 | Reported in 2021; the tab button code has since been rewritten in Swift. To isolate it, use `UINavigationController` or `CYLBaseNavigationController` as the tabs' root navigation controllers and see whether the third-party library causes it; and set `tabBarItemsAttributes` before `viewControllers` (DEBUG builds assert on the wrong order). If it still happens on the latest version, open a new issue with a minimal demo. |
+
+### [CN]接入网易云信 Demo 后底部 TabBar 不显示、导航栏设置失效
+### [EN]After adding the NetEase Yunxin (NIM) demo, the tab bar is gone and navigation bar settings stop working
+
+| 中文 | English |
+|:---|:---|
+| 来源：[#239](https://github.com/ChenYilong/CYLTabBarController/issues/239) | Source: [#239](https://github.com/ChenYilong/CYLTabBarController/issues/239) |
+| 云信 Demo 自带根控制器、导航控制器和全局外观设置，会接管 window。不要复制它的 AppDelegate 与根控制器设置：保持 `CYLTabBarController` 为 window 的根控制器，并去掉其中全局的 `UINavigationBar` / `UITabBar` appearance 设置，以及修改 `hidesBottomBarWhenPushed` 或 window 根控制器的分类。 | The NIM demo brings its own root view controller, navigation controller and global appearance, which take over the window. Do not copy its AppDelegate and root setup: keep `CYLTabBarController` as the window's root, and remove its global `UINavigationBar` / `UITabBar` appearance calls and any category that changes `hidesBottomBarWhenPushed` or the window's root. |
 
 ## [CN]10. 其他
 ## [EN]10. Other
@@ -671,7 +734,7 @@ lottieAnimationSpeed = 1.5
 
 | 中文 | English |
 |:---|:---|
-| Apple 规定，一个 `TabBar` 最多显示 5 个 `TabBarItem`，第六个及之后的项目不会显示。 | Apple allows a maximum of five `TabBarItem` instances in a `TabBar`; additional items are hidden. |
+| Apple 规定，一个 `TabBar` 最多显示 5 个 `TabBarItem`；超过 5 个时系统把多出的 Tab 收进 More。1.101.0 之前，经典样式与液态玻璃下第 6 个及之后的 Tab 不显示也无法访问；2026-11-10 起（[#612](https://github.com/ChenYilong/CYLTabBarController/issues/612)）与系统 `UITabBarController` 一样出现 More，详见第 2 节 [TabBar 超过 5 个 item 时，如何隐藏 More 按钮？](#cntabbar-超过-5-个-item-时如何隐藏-more-按钮)。 | Apple shows at most five `TabBarItem` instances in a `TabBar`; with more, the system puts the extra tabs under More. Before 1.101.0 the classic style and Liquid Glass did not show the sixth tab and later at all; since 2026-11-10 ([#612](https://github.com/ChenYilong/CYLTabBarController/issues/612)) they get a More tab as the system `UITabBarController` does; see [How do I hide the More button with more than five items?](#enhow-do-i-hide-the-more-button-with-more-than-five-items) in section 2. |
 
 | 中文 | English |
 |:---|:---|
@@ -701,7 +764,7 @@ lottieAnimationSpeed = 1.5
 
 | 中文 | English |
 |:---|:---|
-| Demo 中已提供实现代码，详见 `CYLTabBarControllerConfig` 的以下方法： | The demo includes an implementation in `CYLTabBarControllerConfig`: |
+| 当前写法（经典样式，[#158](https://github.com/ChenYilong/CYLTabBarController/issues/158)）：在 `tabBarItemsAttributes` 中给每个 Tab 设置 `CYLTabBarItemSelectedBackgroundColor`（未选中为 `CYLTabBarItemBackgroundColor`），颜色铺满该 Tab 按钮本身的 frame，因此在 iPad、横屏和有 PlusButton 时宽度都正确；或使用可拉伸的 `selectionIndicatorImage`（`resizableImageWithCapInsets:`），由 UIKit 按按钮大小拉伸。不要用 `UIScreen` 宽度自己计算宽度。液态玻璃由系统绘制选中效果。下面是旧版 Demo 的写法，仅供参考。 | Today (classic style, [#158](https://github.com/ChenYilong/CYLTabBarController/issues/158)): set `CYLTabBarItemSelectedBackgroundColor` per tab in `tabBarItemsAttributes` (`CYLTabBarItemBackgroundColor` when unselected); the color fills the tab button's own frame, so the width is right on iPad, in landscape and with a PlusButton. Or use a resizable `selectionIndicatorImage` (`resizableImageWithCapInsets:`), which UIKit stretches to the button. Do not compute the width from `UIScreen`. Liquid Glass draws its own selection. The old demo code below is kept for reference. |
 
  ```Objective-C
 /**
@@ -898,3 +961,55 @@ button.frame = CGRectMake(0.0, 0.0, w, h);
 | 中文 | English |
 |:---|:---|
 | Lottie、PAG、Rive 的接入步骤与注意事项见 [docs/Tab-Icon-Animation-Quick-Start.md](Tab-Icon-Animation-Quick-Start.md)，接入前建议先运行对应的 Demo 体验一下。更早的讨论见 [issue #341](https://github.com/ChenYilong/CYLTabBarController/issues/341)。 | For the steps and things to watch for with Lottie, PAG and Rive, see [docs/Tab-Icon-Animation-Quick-Start.md](Tab-Icon-Animation-Quick-Start.md); run the matching demo first to try the effect. Earlier discussion: [issue #341](https://github.com/ChenYilong/CYLTabBarController/issues/341). |
+
+## [CN]12. 已知问题（仍未关闭的 issue）
+## [EN]12. Known issues (open issues)
+
+| 中文 | English |
+|:---|:---|
+| 下面的问题还没有完全解决，或修复还需要报告者在真机上确认。状态记录于 2026-12-09（1.101.2），对应的 issue 保持打开。 | The problems below are not fully solved, or their fix still needs the reporter’s confirmation on a device. Status as of 2026-12-09 (1.101.2); the issues stay open. |
+
+### [CN]iOS 26+ 液态玻璃下小圆点角标发灰
+### [EN]iOS 26+ Liquid Glass: the dot badge looks gray
+
+| 中文 | English |
+|:---|:---|
+| 来源：[#779](https://github.com/ChenYilong/CYLTabBarController/issues/779)（未关闭） | Source: [#779](https://github.com/ChenYilong/CYLTabBarController/issues/779) (open) |
+| 原因：角标只画在液态玻璃的一个图层上，被玻璃遮住后发灰或模糊。修复（`8058c4ef8`，已在 1.101.x 发布）：对 Tab 按钮与 PlusButton 设置的角标同时画在普通与选中两个玻璃图层上，各一次（`UIControl+CYLBadgeExtention.swift` 的 `cylPerformOnBadgeLayers`）。 | Cause: the badge was drawn in one Liquid Glass layer only, and the glass over it made it gray or blurred. Fix (`8058c4ef8`, released in 1.101.x): a badge set on a tab button or the PlusButton is drawn once in each of the two glass layers, normal and selected (`cylPerformOnBadgeLayers` in `UIControl+CYLBadgeExtention.swift`). |
+| 状态：只在 iOS 27.0 模拟器上验证，还没有单元测试，也没有真机确认。请在真机上用 1.101.2 验证，并说明使用的是哪个角标接口。 | Status: verified on the iOS 27.0 simulator only; no unit test and no device confirmation yet. Please check on a device with 1.101.2 and say which badge API you call. |
+
+### [CN]iOS 26 液态玻璃：页面有贴底的 UIScrollView 时，切换 Tab 偶现 TabBar 底色取色错误
+### [EN]iOS 26 Liquid Glass: with a scroll view at the bottom, the tab bar sometimes keeps the wrong color after a tab switch
+
+| 中文 | English |
+|:---|:---|
+| 来源：[#646](https://github.com/ChenYilong/CYLTabBarController/issues/646)（未关闭） | Source: [#646](https://github.com/ChenYilong/CYLTabBarController/issues/646) (open) |
+| 缓解措施（`c93b4bf4e`，PR #670，已发布）：每次切换 Tab 后，在下一个 runloop 重新调用 `setContentScrollView(_:for: .bottom)` 并重新布局 TabBar，让系统重新取色，不修改 `translucent`（`CYLTabBarController+CYLSelectionOverrides.swift` 的 `cylSetNeedsLiquidGlassTabBarResample`）。 | Mitigation (`c93b4bf4e`, PR #670, released): after each tab switch, on the next run loop, `setContentScrollView(_:for: .bottom)` is called again and the tab bar is laid out again, so the system samples the color again, without touching `translucent` (`cylSetNeedsLiquidGlassTabBarResample` in `CYLTabBarController+CYLSelectionOverrides.swift`). |
+| 状态：代码注释写明「缓解措施，未在真机验证」；也可能是系统问题。请用 1.101.2 按 issue 中「连续切换 30 次」的方法测试，仍出现时附上录屏。 | Status: the code comment says "mitigation, not verified on device"; it may be a system bug. Please run the 30-switch test from the issue on 1.101.2 and attach a recording if it still happens. |
+
+### [CN]Push 时 TabBar 位置跳变与闪动
+### [EN]The tab bar jumps and flickers on push
+
+| 中文 | English |
+|:---|:---|
+| 来源：[#671](https://github.com/ChenYilong/CYLTabBarController/issues/671)（未关闭） | Source: [#671](https://github.com/ChenYilong/CYLTabBarController/issues/671) (open) |
+| 报告者的结论：只在 iPhone 15 真机 iOS 27.0 上出现，模拟器不出现，iPhone 13 真机 iOS 27.2 正常；样式实际是液态玻璃，App 使用 HBDNavigationBar；去掉 FlatDesign 子库、取消注释 `layoutIfNeeded`（#632 的提示）都没有用。 | What the reporter found: only on an iPhone 15 with iOS 27.0, not on the simulator, and normal on an iPhone 13 with iOS 27.2; the style is in fact Liquid Glass, and the app uses HBDNavigationBar; removing the FlatDesign subspec and uncommenting `layoutIfNeeded` (the #632 hint) did not help. |
+| 状态：本库在液态玻璃下不修改系统的 push 过程，很可能是 iOS 27.0 的系统问题（27.2 正常）。请把 iPhone 15 升级到 iOS 27.2 再测；仍出现时，请提供不含 HBDNavigationBar 的最小 Demo。 | Status: on Liquid Glass this library does not change the system push; it is likely an iOS 27.0 system bug (27.2 is normal). Please update the iPhone 15 to iOS 27.2 and retest; if it still happens, send a minimal demo without HBDNavigationBar. |
+
+### [CN]iPad：Tab 按钮在横排（图标在左）与竖排之间切换
+### [EN]iPad: switching tab buttons between side by side (icon left) and stacked
+
+| 中文 | English |
+|:---|:---|
+| 来源：[#561](https://github.com/ChenYilong/CYLTabBarController/issues/561)（未关闭） | Source: [#561](https://github.com/ChenYilong/CYLTabBarController/issues/561) (open) |
+| 现状：iPad 经典样式下系统使用横排（inline），已在 iPad iOS 17.5 验证。没有切换横排与竖排的接口：UIKit 按 size class 决定，`traitOverrides.horizontalSizeClass = .compact` 也不能切换（见 [Tab-Item-Positioning](Tab-Item-Positioning.md)）。另发现：iPad iOS 26.1 液态玻璃下玻璃会盖住 PlusButton。 | Today: on iPad the classic style uses the side-by-side (inline) layout, verified on iPad iOS 17.5. There is no API to switch between inline and stacked: UIKit decides by size class, and `traitOverrides.horizontalSizeClass = .compact` does not switch it (see [Tab-Item-Positioning](Tab-Item-Positioning.md)). Also found: on iPad iOS 26.1 Liquid Glass, the glass covers the PlusButton. |
+| 计划：增加配置键（自动 / 竖排 / 横排），竖排时把 `stackedLayoutAppearance` 复制到 inline 外观；修复 iPad 液态玻璃下 PlusButton 的层级；补 iPad 截图。 | Plan: a configuration key (automatic / stacked / inline); for stacked, copy `stackedLayoutAppearance` into the inline appearances; fix the z-order of the PlusButton on iPad Liquid Glass; add iPad screenshots. |
+
+### [CN]修改图标左右位置后，选中背景图片没有跟着移动
+### [EN]Moving the icons left or right does not move the selected background image
+
+| 中文 | English |
+|:---|:---|
+| 来源：[#346](https://github.com/ChenYilong/CYLTabBarController/issues/346)（未关闭） | Source: [#346](https://github.com/ChenYilong/CYLTabBarController/issues/346) (open) |
+| 现状：`CYLTabBarItemTitlePositionAdjustment` 只移动 Tab 按钮内部的内容，系统的选中指示图是按钮的子视图，不会跟着移动（见第 4 节「selectionIndicatorImage」一条）。 | Today: `CYLTabBarItemTitlePositionAdjustment` moves only the content inside the tab button; the system selection indicator is a subview of the button and does not move with it (see the selectionIndicatorImage entry in section 4). |
+| 可用的做法：移动按钮本身，例如 `((CYLTabBar *)tabBarController.tabBar).cyl_itemEdgeInsets`、`itemSpacing` 或居中的 `itemWidth`（见 [Tab-Item-Positioning](Tab-Item-Positioning.md)），选中指示图与 `CYLTabBarItemSelectedBackgroundColor` 会随按钮移动。计划：经典样式下按每个 Tab 的水平偏移移动指示图。 | What works: move the buttons themselves, e.g. `((CYLTabBar *)tabBarController.tabBar).cyl_itemEdgeInsets`, `itemSpacing` or a centered `itemWidth` (see [Tab-Item-Positioning](Tab-Item-Positioning.md)); the selection indicator and `CYLTabBarItemSelectedBackgroundColor` move with the button. Plan: on the classic style, shift the indicator by the horizontal offset of each tab. |
