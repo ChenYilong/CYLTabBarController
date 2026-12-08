@@ -6,7 +6,7 @@
 #
 #   scripts/configuration-tests/run-tests.sh
 #
-# macOS: needs the Xcode command line tools (swiftc, clang, Foundation). 需要 Xcode 命令行工具（swiftc、clang、Foundation）。
+# macOS: needs Xcode (xcodebuild builds the framework, 2026-12-09) and a booted simulator. 需要 Xcode（xcodebuild 构建 framework，2026-12-09）与已启动的模拟器。
 # Linux: not supported since the parser moved to Swift (2026-11-13, no Objective-C interop in Swift on Linux).
 #        解析器迁移到 Swift 后（2026-11-13）不再支持 Linux（Linux 上的 Swift 不支持 Objective-C 互操作）。
 # Exit status 0 when every check passes. 全部检查通过时退出码为 0。
@@ -14,7 +14,7 @@ set -eu
 
 HERE=$(cd "$(dirname "$0")" && pwd)
 ROOT=$(cd "$HERE/../.." && pwd)
-SOURCES="$ROOT/CYLTabBarController"
+
 SAMPLES="$ROOT/Example-Shared/Configurations"
 WORK=$(mktemp -d "${TMPDIR:-/tmp}/cyl-configuration-tests.XXXXXX")
 trap 'rm -rf "$WORK"' EXIT
@@ -52,12 +52,23 @@ fi
 SDK=$(xcrun --sdk iphonesimulator --show-sdk-path)
 TARGET="$(uname -m)-apple-ios15.0-simulator"
 SIMULATOR="${CYL_SIMULATOR_UDID:-booted}"
-xcrun swiftc -sdk "$SDK" -target "$TARGET" -parse-as-library -wmo -c -module-name CYLTabBarController \
-    -emit-objc-header-path "$WORK/CYLTabBarController-Swift.h" \
-    "$SOURCES"/Swift/CYLTabBarConfigurationParser*.swift -o "$WORK/CYLTabBarConfigurationParser.o"
-xcrun --sdk iphonesimulator clang -target "$TARGET" -fobjc-arc -fmodules -Wall -Wextra -Wno-unused-parameter -I"$WORK" -I"$SOURCES" -I"$SOURCES/CYLUtils" \
+# [EN] Since the parser uses the library's constants and Objective-C macros (CYLConstants+Keys.swift, CYLTabBarConfigurationParser.h),
+#      it no longer compiles alone: the tests link the built framework instead (2026-12-09). DERIVED_DATA reuses a build.
+# [CN] 解析器使用库的常量与 Objective-C 宏（CYLConstants+Keys.swift、CYLTabBarConfigurationParser.h）后无法单独编译：测试改为链接
+#      构建好的 framework（2026-12-09）。DERIVED_DATA 可复用已有的构建。
+DERIVED="${DERIVED_DATA:-$ROOT/build/configuration-tests}"
+xcodebuild build -project "$ROOT/CYLTabBarController.xcodeproj" -scheme CYLTabBarController-Framework \
+    -destination 'generic/platform=iOS Simulator' -derivedDataPath "$DERIVED" ARCHS="$(uname -m)" ONLY_ACTIVE_ARCH=YES CODE_SIGNING_ALLOWED=NO > "$WORK/build.log" 2>&1 \
+    || { tail -30 "$WORK/build.log" >&2; exit 1; }
+FRAMEWORKS="$DERIVED/Build/Products/CYLCarthage/Debug-iphonesimulator"
+PACKAGES="$DERIVED/Build/Products/Debug-iphonesimulator/PackageFrameworks"
+set --
+for framework in "$FRAMEWORKS"/*.framework; do set -- "$@" -I"$framework/Headers"; done
+xcrun --sdk iphonesimulator clang -target "$TARGET" -isysroot "$SDK" -fobjc-arc -fmodules -F "$FRAMEWORKS" "$@" \
     -c "$HERE/ConfigurationParserTests.m" -o "$WORK/ConfigurationParserTests.o"
-xcrun swiftc -sdk "$SDK" -target "$TARGET" "$WORK/CYLTabBarConfigurationParser.o" "$WORK/ConfigurationParserTests.o" -o "$WORK/ConfigurationParserTests"
+xcrun --sdk iphonesimulator clang -target "$TARGET" -isysroot "$SDK" -fobjc-arc "$WORK/ConfigurationParserTests.o" \
+    -F "$FRAMEWORKS" -framework CYLTabBarController -framework Foundation -o "$WORK/ConfigurationParserTests"
+export SIMCTL_CHILD_DYLD_FRAMEWORK_PATH="$FRAMEWORKS:$PACKAGES"
 
 echo "== Running 运行"
 status=0
