@@ -5,7 +5,9 @@
     CYL_GOOGLE_SERVICES_JSON_BASE64        google-services.json (base64) -> the Android demo, the Flutter example, the React Native example
     CYL_FIREBASE_WEB_CONFIG_JSON_BASE64    the Web app's firebaseConfig as JSON (base64) -> HarmonyOS rawfile, mini program utils
     CYL_FIREBASE_WEB_REFERER               optional, plain text: the site the Web API key is restricted to, sent as Referer
-    (iOS needs no file: the demo builds FirebaseOptions from the CYL_FIREBASE_* variables, Mac session.)
+    CYL_GOOGLE_SERVICE_INFO_PLIST_FLUTTER_BASE64   GoogleService-Info.plist of the iOS app com.cyl.tabbar.flutterCyltabbarExample -> Flutter ios/Runner
+    CYL_GOOGLE_SERVICE_INFO_PLIST_RN_BASE64        GoogleService-Info.plist of the iOS app cyltabbar.example -> React Native ios/CyltabbarExample
+    (The native iOS demo, Example-Swift, needs no file: it builds FirebaseOptions from the CYL_FIREBASE_* variables, Mac session.)
 
 A variable that is not set is skipped. Arguments name the examples a CI job needs (android, flutter, react-native, web; default: all): a set
 variable that lacks what one of them needs (e.g. its Android package) fails with exit code 1; for the other examples it is only a warning.
@@ -30,6 +32,11 @@ GOOGLE_SERVICES = [
     ('react-native', 'CrossPlatform/react-native-cyltabbar/example/android/app/google-services.json', 'cyltabbar.example'),
 ]
 EXAMPLES = ('android', 'flutter', 'react-native', 'web')
+# [EN] Where each iOS GoogleService-Info.plist goes, and the bundle ID it must name. [CN] 每个 iOS GoogleService-Info.plist 的位置，以及其中必须写明的 bundle ID。
+GOOGLE_SERVICE_INFO = [
+    ('flutter', 'CYL_GOOGLE_SERVICE_INFO_PLIST_FLUTTER_BASE64', 'CrossPlatform/flutter_cyltabbar/example/ios/Runner/GoogleService-Info.plist', 'com.cyl.tabbar.flutterCyltabbarExample'),
+    ('react-native', 'CYL_GOOGLE_SERVICE_INFO_PLIST_RN_BASE64', 'CrossPlatform/react-native-cyltabbar/example/ios/CyltabbarExample/GoogleService-Info.plist', 'cyltabbar.example'),
+]
 WEB_JSON = 'CrossPlatform/harmonyos-cyltabbar/entry/src/main/resources/rawfile/RemoteConfigDemo/cyl_firebase_web_config.json'
 WEB_JS = 'CrossPlatform/wechat-miniprogram-cyltabbar/example/miniprogram/utils/cyl_firebase_web_config.js'
 
@@ -99,6 +106,33 @@ def web_config(required):
     write(WEB_JS, ('// Written by scripts/write-firebase-settings.py; never committed (.gitignore).\nmodule.exports = ' + text).encode('utf-8'))
 
 
+def google_service_info(required):
+    import plistlib
+    errors = []
+    for example, name, relative, bundle in GOOGLE_SERVICE_INFO:
+        try:
+            data = decoded(name)
+            if data is None:
+                continue
+            try:
+                info = plistlib.loads(data)
+            except Exception as error:
+                raise ValueError('%s is not a property list (%s)' % (name, error))
+            if not isinstance(info, dict) or not all(isinstance(info.get(key), str) and info[key] for key in ('GOOGLE_APP_ID', 'API_KEY', 'PROJECT_ID', 'BUNDLE_ID')):
+                raise ValueError('%s needs GOOGLE_APP_ID, API_KEY, PROJECT_ID and BUNDLE_ID' % name)
+            if info['BUNDLE_ID'] != bundle:
+                raise ValueError('%s is for the bundle ID %s, not %s: register an iOS app with %s and download its file' % (name, info['BUNDLE_ID'], bundle, bundle))
+            print('%s: project %s, bundle %s' % (name, info['PROJECT_ID'], info['BUNDLE_ID']))
+            write(relative, data)
+        except ValueError as error:
+            if example in required:
+                errors.append(str(error))
+            else:
+                print('  warning: %s: the %s example keeps its fake server on iOS' % (error, example))
+    if errors:
+        raise ValueError('; '.join(errors))
+
+
 def main():
     errors = []
     required = set(sys.argv[1:]) or set(EXAMPLES)
@@ -106,7 +140,7 @@ def main():
     if unknown:
         print('error: unknown example %s (one of %s)' % (', '.join(sorted(unknown)), ', '.join(EXAMPLES)))
         return 1
-    for step in (google_services, web_config):
+    for step in (google_services, web_config, google_service_info):
         try:
             step(required)
         except ValueError as error:
