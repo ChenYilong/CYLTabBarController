@@ -74,7 +74,8 @@ class SkinStore(context: Context) {
 
         /** [EN] The skin parameters and the tab badges of a loaded configuration. [CN] 已加载配置中的皮肤参数与 Tab 角标。 */
         fun overlayOf(configuration: Map<String, Any?>): Map<String, Any?> =
-            KEYS.mapNotNull { key -> configuration[key]?.let { key to it } }.toMap() + (BADGES to badgesOf(configuration))
+            KEYS.mapNotNull { key -> configuration[key]?.let { key to it } }.toMap() +
+                (badgesOf(configuration).takeIf { it.isNotEmpty() }?.let { mapOf(BADGES to it) } ?: emptyMap())
 
         /** [EN] Tab identifier -> its badge keys, for the tabs that have one. [CN] Tab 标识 -> 其角标键，只含有角标的 Tab。 */
         fun badgesOf(configuration: Map<String, Any?>): Map<String, Map<String, Any?>> =

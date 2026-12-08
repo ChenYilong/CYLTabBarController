@@ -79,11 +79,11 @@ class CYLConfigurationBadgesTest : CYLRobolectricTestCase() {
             tab("Chat", CYLConstants.CYLTabBarItemBadgeValue to 12, CYLConstants.CYLTabBarItemBadgeAttributes to mapOf("color" to "#0000FF", "maximumNumber" to "99")),
             tab("Me", CYLConstants.CYLTabBarItemBadgeValue to ""),
         ))
-        assertTrue("a dot", controller.tabBar.tabBarButtonArray[0].isShowingBadge)
+        assertTrue("a dot", badge(controller, 0) != null)
         assertEquals("a number becomes its text", "12", badgeText(controller, 1))
         val chat = controller.tabBar.tabBarButtonArray[1]
         assertEquals("the style", Color.BLUE, (if (chat.cylBadge != null) chat else chat.badgeAnchorView).cylBadgeBackgroundColor)
-        assertFalse("\"\": none", controller.tabBar.tabBarButtonArray[2].isShowingBadge)
+        assertNull("\"\": none", badge(controller, 2))
     }
 
     @Test
@@ -151,7 +151,7 @@ class CYLConfigurationBadgesTest : CYLRobolectricTestCase() {
             CYLConstants.CYLTabBarControllerThemeIdentifier to "orange",
             CYLConstants.CYLTabBarControllerThemes to mapOf(
                 "orange" to mapOf(CYLConstants.CYLTabBarItemBadgeBackgroundColor to "#FF9500", CYLConstants.CYLTabBarItemBadgePositionAdjustment to "{2, -2}"),
-                "plain" to mapOf(CYLConstants.CYLTabBarBackgroundColor to "#FFFFFF"),
+                "plain" to mapOf(CYLConstants.CYLTabBarItemBadgeBackgroundColor to "#00FF00"),
             ),
         ))
         idle()
@@ -162,7 +162,7 @@ class CYLConfigurationBadgesTest : CYLRobolectricTestCase() {
         CYLThemeManagerCenter.themeManagerWithName(name).currentThemeIdentifier = "plain"
         idle()
         assertEquals("the badge stays", "1", badgeText(controller, 0))
-        assertTrue("a skin without the key puts the default color back", state(0).cylBadgeBackgroundColor != Color.rgb(0xFF, 0x95, 0x00))
+        assertEquals("the new skin's color (a configuration skin falls back to the base skin, so each skin sets its own)", Color.GREEN, state(0).cylBadgeBackgroundColor)
     }
 
     @Test
@@ -208,11 +208,11 @@ class CYLConfigurationBadgesTest : CYLRobolectricTestCase() {
         val controller = waitForController(host)
         idle()
         assertEquals("the file's badge", "3", badgeText(controller, 0))
-        assertTrue(controller.tabBar.tabBarButtonArray[1].isShowingBadge)
+        assertTrue("the file's dot", badge(controller, 1) != null)
         host.badgeValues = listOf("8")
         idle()
         assertEquals("the host's value wins", "8", badgeText(controller, 0))
-        assertTrue("a tab the host was given nothing for keeps the file's badge", controller.tabBar.tabBarButtonArray[1].isShowingBadge)
+        assertTrue("a tab the host was given nothing for keeps the file's badge", badge(controller, 1) != null)
         host.badgeValues = emptyList()
         idle()
         assertNull("a tab the host badged is cleared by the host", badgeText(controller, 0))

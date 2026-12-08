@@ -74,6 +74,16 @@ internal object CYLConfigurationBadges {
     }
 
     /**
+     * [EN] A style change applies at the next show: a badge on screen is shown again with its value and animation, so it takes the new look now.
+     * [CN] 样式修改在下次显示时生效：屏幕上的角标以其值与动画重新显示，从而立即采用新外观。
+     */
+    fun restyleShownBadge(view: View) {
+        val state = view.cylBadgeState
+        val value = state.value ?: return
+        if (view.cylIsShowBadge()) view.cylShowBadgeValue(value, state.animationType)
+    }
+
+    /**
      * [EN] Shows the badge `style` describes on `target` (a tab button or the plus button), its look first. `applied` remembers the style keys
      *      given to each view, so a key the new style lacks goes back to its default.
      * [CN] 在 `target`（Tab 按钮或 PlusButton）上显示 `style` 描述的角标，先设置外观。`applied` 记录每个视图已应用的样式键，新样式中没有的键恢复默认值。

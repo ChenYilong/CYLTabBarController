@@ -692,7 +692,7 @@ open class CYLTabBarController(val activity: FragmentActivity) {
                     CYLConfigurationBadges.text(style[CYLBadgeAttributeKey.VALUE]).takeIf { it.isNotEmpty() && item.badgeValue == null }?.let { item.badgeValue = it }
                     return@forEachIndexed
                 }
-                if (button.isShowingBadge || item.badgeValue != null) return@forEachIndexed
+                if (button.isShowingBadge || button.cylIsShowBadge() || item.badgeValue != null) return@forEachIndexed
                 CYLConfigurationBadges.show(button, cyl_themeBadgeStyle + style, fallback)
             }
             if (plusStyle != null) controller.cyl_whenPlusButtonReady { plus ->
@@ -726,9 +726,14 @@ open class CYLTabBarController(val activity: FragmentActivity) {
             controller.tabBar.tabBarButtonArray.forEachIndexed { index, button ->
                 val own = cyl_configurationBadgeStyles.getOrNull(index).orEmpty()
                 val reset = previousThemeKeys - theme.keys - own.keys
-                if (reset.isNotEmpty()) button.cylResetBadgeAttributes(reset)
                 val look = theme.filterKeys { it !in own } + own.filterKeys { it in theme || it in previousThemeKeys }
-                if (look.isNotEmpty()) button.cylApplyBadgeAttributes(look)
+                // [EN] Both places a tab badge can live: the button (the View badge API) and its icon anchor (`badgeValue`).
+                // [CN] Tab 角标可能所在的两处：按钮（View 角标 API）与其图标锚点（`badgeValue`）。
+                for (host in listOf(button, button.badgeAnchorView)) {
+                    if (reset.isNotEmpty()) host.cylResetBadgeAttributes(reset)
+                    if (look.isNotEmpty()) host.cylApplyBadgeAttributes(look)
+                    if (reset.isNotEmpty() || look.isNotEmpty()) CYLConfigurationBadges.restyleShownBadge(host)
+                }
             }
         }
     }
@@ -1973,7 +1978,7 @@ open class CYLTabBarController(val activity: FragmentActivity) {
         }
         if (styleChanged) tabBar.cyl_refreshForStyle()
         tabBarTheme.cyl_customizeTabBarController(this)
-        cyl_setThemeBadgeStyle(CYLConfigurationBadges.themeStyle { name -> tabBarTheme.cyl_themeValueForName(name, activity) })
+        cyl_setThemeBadgeStyle(CYLConfigurationBadges.themeStyle { name -> (tabBarTheme as? CYLThemeValueProviding)?.cyl_themeValueForName(name, activity) })
         cyl_postThemeDidApply(previous, tabBarTheme)
     }
 
