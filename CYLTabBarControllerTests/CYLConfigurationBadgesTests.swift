@@ -309,6 +309,31 @@ final class CYLConfigurationBadgesTests: XCTestCase {
 
     // MARK: Protocol Buffers: map values are strings
 
+    /// [EN] The shared samples in Protobuf text and binary: a `CYLTabBarItemBadgeAttributes { key: "color" value: "#FF9500" }` entry is
+    ///      the style `{color: #FF9500}`, not `{key: color, value: #FF9500}` (found on Android, 2026-12-09).
+    /// [CN] Protobuf 文本与二进制共享示例：`CYLTabBarItemBadgeAttributes { key: "color" value: "#FF9500" }` 条目即样式 `{color: #FF9500}`，
+    ///      而不是 `{key: color, value: #FF9500}`（2026-12-09 在 Android 上发现）。
+    func testTheProtobufSamplesGiveTheBadgeStyleAsADictionary() throws {
+        let samples = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("Example-Shared/Configurations")
+        for name in ["cyl_tabbar_configuration.textproto", "cyl_tabbar_configuration.binpb"] {
+            let file = try CYLTabBarConfigurationParser.dictionary(withContentsOfFile: samples.appendingPathComponent(name).path)
+            let items = try XCTUnwrap(file[cylTabBarControllerTabBarItemsAttributes] as? [[String: Any]], name)
+            // [EN] Titles and badge keys only: the samples' images and pages belong to the examples. [CN] 只取标题与角标键：示例的图片与页面属于示例工程。
+            let tabs = items.map { item in
+                tab(item[cylTabBarItemTitle] as? String ?? "Tab",
+                    item.filter { $0.key == badgeValue || $0.key == badgeAttributes })
+            }
+            let controller = shown([cylTabBarControllerTabBarItemsAttributes: tabs])
+            let titles = items.map { $0[cylTabBarItemTitle] as? String }
+            let discover = try XCTUnwrap(titles.firstIndex(of: "Discover"), name)
+            XCTAssertEqual(hex(try XCTUnwrap(host(controller.viewControllers![discover])).cyl_badgeBackgroundColor), "#FF9500", name)
+            XCTAssertEqual(badgeText(controller, discover), "NEW", name)
+            if let message = titles.firstIndex(of: "Message") { XCTAssertEqual(badgeText(controller, message), "99+", name) }
+            if let me = titles.firstIndex(of: "Me") { XCTAssertEqual(badgeText(controller, me), "", "\(name): a dot") }
+        }
+    }
+
     func testStringValuesOfAProtobufMap() throws {
         let controller = shown([cylTabBarControllerTabBarItemsAttributes: [
             tab("A", [badgeValue: "120", badgeAttributes: ["maximumNumber": "99", "respectsReduceMotion": "false", "radius": "6"]]), tab("B"),
