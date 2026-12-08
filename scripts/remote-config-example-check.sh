@@ -23,7 +23,7 @@ for attempt in 1 2 3; do
   for _ in $(seq 1 60); do
     adb logcat -d -s CYLRemoteConfigDemo:I > "$LOG" || true
     line="$(grep "applied=live\|applied=none" "$LOG" | tail -1 || true)"
-    [ -n "$line" ] && break
+    [[ -n "$line" ]] && break
     sleep 1
   done
   echo "attempt $attempt: ${line:-no result line}"
@@ -40,9 +40,9 @@ case "$line" in
   *) echo "error: the tab bar was not built from remote values" >&2; exit 1 ;;
 esac
 # [EN] The skin of the result line, e.g. CYL_EXPECT_SKIN=campaign (the skin the published template names). [CN] 结果行中的皮肤，例如 CYL_EXPECT_SKIN=campaign（已发布模板指定的皮肤）。
-if [ -n "${CYL_EXPECT_SKIN:-}" ]; then
+if [[ -n "${CYL_EXPECT_SKIN:-}" ]]; then
   case "$line" in *"skin=$CYL_EXPECT_SKIN "*) ;; *) echo "error: expected skin $CYL_EXPECT_SKIN" >&2; exit 1 ;; esac
 fi
-if [ -n "${CYL_EXPECT_SOURCE:-}" ]; then
+if [[ -n "${CYL_EXPECT_SOURCE:-}" ]]; then
   case "$line" in *"source=$CYL_EXPECT_SOURCE"*) ;; *) echo "error: expected source $CYL_EXPECT_SOURCE" >&2; exit 1 ;; esac
 fi

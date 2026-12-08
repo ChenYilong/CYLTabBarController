@@ -16,7 +16,7 @@ CrossPlatform/flutter_cyltabbar/example/assets/remote_config_demo/template.json
 status=0
 python3 -c "import json,sys; json.load(open(sys.argv[1], encoding='utf-8'))" "$ROOT/$SOURCE" || { echo "invalid JSON: $SOURCE" >&2; exit 1; }
 for copy in $COPIES; do
-  if [ ! -f "$ROOT/$copy" ]; then echo "missing: $copy" >&2; status=1
+  if [[ ! -f "$ROOT/$copy" ]]; then echo "missing: $copy" >&2; status=1
   elif ! cmp -s "$ROOT/$SOURCE" "$ROOT/$copy"; then echo "differs from $SOURCE: $copy" >&2; status=1
   else echo "same: $copy"; fi
 done

@@ -37,7 +37,7 @@ describe('Remote Config demo', () => {
 
   it('decodes a JSON value and keeps a plain value as text', () => {
     const merged = merge(defaults, { CYLTabBarControllerTabBarItemsAttributes: '[{"CYLTabBarItemTitle": "A"}]', CYLTabBarControllerContext: ' 2024 ' });
-    expect((merged.CYLTabBarControllerTabBarItemsAttributes as unknown[]).length).toBe(1);
+    expect(merged.CYLTabBarControllerTabBarItemsAttributes as unknown[]).toHaveLength(1);
     expect(merged.CYLTabBarControllerContext).toBe('2024');
   });
 });

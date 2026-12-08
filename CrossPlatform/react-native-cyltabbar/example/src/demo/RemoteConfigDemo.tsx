@@ -36,7 +36,8 @@ const BUNDLED_SKINS = {
 
 /** The chosen skin's id and one of its named values. 所选皮肤的 id 及其命名值。 */
 export function skinOf(configuration: Configuration): string {
-  return String(configuration.CYLTabBarControllerThemeIdentifier ?? 'none');
+  const id = configuration.CYLTabBarControllerThemeIdentifier;
+  return typeof id === 'string' ? id : 'none';
 }
 
 export function skinColor(configuration: Configuration, name: string, fallback: string): string {
@@ -84,7 +85,7 @@ export function valuesFromTemplate(text: string): Record<string, string> {
 export function merge(defaults: Configuration, values: Record<string, string>): Configuration {
   const merged: Configuration = { ...defaults };
   let count = 0;
-  for (const key of Object.keys(values).sort()) {
+  for (const key of Object.keys(values).sort((a, b) => a.localeCompare(b))) {
     if (!key.startsWith('CYL')) continue;
     const text = values[key]!.trim();
     if (!text) continue;

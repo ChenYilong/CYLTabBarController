@@ -38,7 +38,7 @@ xcrun simctl install "$DEVICE" "$APP"
 export SIMCTL_CHILD_CYL_REMOTE_CONFIG_DEMO=1
 for name in CYL_REMOTE_CONFIG_TEMPLATE_URL CYL_FIREBASE_PROJECT_ID CYL_FIREBASE_API_KEY CYL_FIREBASE_APP_ID_IOS CYL_FIREBASE_BUNDLE_ID; do
   value="$(printenv "$name" || true)"
-  [ -n "$value" ] && export "SIMCTL_CHILD_$name=$value"
+  [[ -n "$value" ]] && export "SIMCTL_CHILD_$name=$value"
 done
 
 line=""
@@ -52,7 +52,7 @@ for attempt in 1 2 3; do
   line=""
   for _ in $(seq 1 60); do
     line="$(grep "CYLRemoteConfigDemo: source=" "$LOG" | grep -v "applied=launch" | tail -1 || true)"
-    [ -n "$line" ] && break
+    [[ -n "$line" ]] && break
     sleep 1
   done
   kill "$launcher" 2>/dev/null || true
@@ -68,6 +68,6 @@ case "$line" in
   *"remote=true"*) ;;
   *) echo "error: the tab bar was not built from remote values" >&2; exit 1 ;;
 esac
-if [ -n "${CYL_EXPECT_SOURCE:-}" ]; then
+if [[ -n "${CYL_EXPECT_SOURCE:-}" ]]; then
   case "$line" in *"source=$CYL_EXPECT_SOURCE"*) ;; *) echo "error: expected source $CYL_EXPECT_SOURCE" >&2; exit 1 ;; esac
 fi

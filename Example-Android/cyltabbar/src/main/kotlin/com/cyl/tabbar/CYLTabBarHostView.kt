@@ -599,6 +599,14 @@ open class CYLTabBarHostView @JvmOverloads constructor(context: Context, attrs: 
         }
     }
 
+    /** [EN] Applies `requested` when it is another skin than the last request and the manager knows it. [CN] `requested` 与上次请求不同且管理器认识它时应用。 */
+    private fun applyRequestedSkin(controller: CYLTabBarController, requested: String?) {
+        requested ?: return
+        val manager = controller.cyl_themeManager
+        if (requested != requestedSkin && requested in manager.themeIdentifiers) manager.currentThemeIdentifier = requested
+        requestedSkin = requested
+    }
+
     private fun buildIfReady() {
         val source = pendingConfiguration ?: return
         if (!isAttachedToWindow || width <= 0) return
@@ -619,11 +627,7 @@ open class CYLTabBarHostView @JvmOverloads constructor(context: Context, attrs: 
         // [EN] The shared theme manager keeps the skin chosen before, so a configuration that now names ANOTHER skin (Remote Config
         //      changed it) is applied here; the same skin as last time leaves the app's own choice alone.
         // [CN] 共享的主题管理器会保留之前选择的皮肤，因此配置中指定了「另一个」皮肤时（Remote Config 改了它）在此应用；与上次相同则不改动 App 自己的选择。
-        (configuration[CYLConstants.CYLTabBarControllerThemeIdentifier] as? String)?.let { requested ->
-            val manager = controller.cyl_themeManager
-            if (requested != requestedSkin && requested in manager.themeIdentifiers) manager.currentThemeIdentifier = requested
-            requestedSkin = requested
-        }
+        applyRequestedSkin(controller, configuration[CYLConstants.CYLTabBarControllerThemeIdentifier] as? String)
         controller.delegate = object : CYLTabBarControllerDelegate {
             override fun tabBarController_didSelectViewController(tabBarController: CYLTabBarController, viewController: CYLViewController) {
                 val index = tabBarController.viewControllers.indexOf(viewController)

@@ -44,7 +44,7 @@ function cylDefaults() {
  */
 function cylValuesFromTemplate(text) {
   const root = JSON.parse(text);
-  const parameters = root && root.parameters;
+  const parameters = root?.parameters;
   if (!parameters || typeof parameters !== 'object') {
     throw new Error('The template has no "parameters" object.');
   }
@@ -68,10 +68,10 @@ function cylValuesFromTemplate(text) {
  * [CN] 在默认值之上按 key 覆盖 “CYL…” 的值：以 "{" 或 "[" 开头的值是 JSON 参数，其余保持文本。没有任何参数有值时抛出错误，调用方因此保留默认值（iOS 读取器的处理相同）。
  */
 function cylMerge(defaults, values) {
-  const merged = Object.assign({}, defaults);
+  const merged = { ...defaults };
   let count = 0;
-  Object.keys(values).sort().forEach((key) => {
-    if (key.indexOf('CYL') !== 0) {
+  Object.keys(values).sort((a, b) => a.localeCompare(b)).forEach((key) => {
+    if (!key.startsWith('CYL')) {
       return;
     }
     const text = values[key].trim();
@@ -102,7 +102,7 @@ function cylGet(url) {
         }
         resolve(text);
       },
-      fail: (error) => reject(new Error(error && error.errMsg ? error.errMsg : 'The request failed.')),
+      fail: (error) => reject(new Error(error?.errMsg ? error.errMsg : 'The request failed.')),
     });
   });
 }
@@ -118,7 +118,7 @@ Page({
 
   onLoad(options) {
     this.cylDefaults = cylDefaults();
-    const url = options && options.templateUrl ? decodeURIComponent(options.templateUrl).trim() : '';
+    const url = options?.templateUrl ? decodeURIComponent(options.templateUrl).trim() : '';
     this.cylLoad(url);
   },
 

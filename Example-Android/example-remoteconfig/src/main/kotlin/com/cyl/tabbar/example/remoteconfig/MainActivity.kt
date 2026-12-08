@@ -11,6 +11,7 @@ import androidx.core.content.ContextCompat
 import com.cyl.tabbar.CYLEnums
 import com.cyl.tabbar.CYLRemoteConfigLoader
 import com.cyl.tabbar.CYLRemoteConfigSource
+import com.cyl.tabbar.CYLRemoteConfigResult
 import com.cyl.tabbar.CYLTabBarConfiguration
 import com.cyl.tabbar.CYLTabBarController
 import com.cyl.tabbar.CYLTabBarPageRegistry
@@ -160,28 +161,30 @@ class MainActivity : DemoTabBarActivity() {
         }
         lastFetchMillis = now
         CYLRemoteConfigLoader(source, context = applicationContext).load(defaults()) { result ->
-            runOnUiThread {
-                if (isFinishing || isDestroyed) return@runOnUiThread
-                if (!result.isRemote) {
-                    report(name, remote = false, applied = "none", error = result.error?.message)
-                    return@runOnUiThread
-                }
-                val version = if (source is FakeServer) FakeRemoteConfigBackend.lastFetchedVersion else 0
-                val overlay = SkinStore.overlayOf(result.configuration) + (SkinStore.FETCHED_VERSION to version)
-                if (mode == Mode.PENDING) {
-                    store.savePending(overlay)
-                    // [EN] The skin on screen stays; the line names the skin that waits. [CN] 屏幕上的皮肤不变；该行写出等待生效的皮肤。
-                    report(name, remote = true, applied = "pending", error = null, skin = overlay[SkinStore.THEME_IDENTIFIER]?.toString() ?: Skins.DEFAULT, version = version)
-                } else {
-                    store.saveActive(overlay)
-                    activeOverlay = overlay
-                    activeVersion = version
-                    applySkin(CYLThemeManager.defaultManager, overlay)
-                    Log.i(TAG, "rebuilt=false")
-                    report(name, remote = true, applied = "live", error = null)
-                }
-            }
+            runOnUiThread { if (!isFinishing && !isDestroyed) onFetched(source, name, mode, result) }
         }
+    }
+
+    /** [EN] Stores and (for live) applies what a fetch returned, then reports it. [CN] 保存拉取到的内容（live 时同时应用），然后报告结果。 */
+    private fun onFetched(source: CYLRemoteConfigSource, name: String, mode: Mode, result: CYLRemoteConfigResult) {
+        if (!result.isRemote) {
+            report(name, remote = false, applied = "none", error = result.error?.message)
+            return
+        }
+        val version = if (source is FakeServer) FakeRemoteConfigBackend.lastFetchedVersion else 0
+        val overlay = SkinStore.overlayOf(result.configuration) + (SkinStore.FETCHED_VERSION to version)
+        if (mode == Mode.PENDING) {
+            store.savePending(overlay)
+            // [EN] The skin on screen stays; the line names the skin that waits. [CN] 屏幕上的皮肤不变；该行写出等待生效的皮肤。
+            report(name, remote = true, applied = "pending", error = null, skin = overlay[SkinStore.THEME_IDENTIFIER]?.toString() ?: Skins.DEFAULT, version = version)
+            return
+        }
+        store.saveActive(overlay)
+        activeOverlay = overlay
+        activeVersion = version
+        applySkin(CYLThemeManager.defaultManager, overlay)
+        Log.i(TAG, "rebuilt=false")
+        report(name, remote = true, applied = "live", error = null)
     }
 
     /** [EN] Forgets everything fetched and goes back to the app's own look. The server keeps what it published. [CN] 忘记所有已拉取的内容，回到 App 自己的外观。服务器保留它已发布的内容。 */

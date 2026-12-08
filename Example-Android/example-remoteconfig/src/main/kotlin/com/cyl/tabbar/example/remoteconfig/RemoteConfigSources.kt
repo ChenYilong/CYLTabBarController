@@ -7,7 +7,7 @@ import com.cyl.tabbar.CYLRemoteConfigValueType
 import com.cyl.tabbar.CYLFirebaseRemoteConfigMapper
 import org.json.JSONObject
 import java.net.HttpURLConnection
-import java.net.URL
+import java.net.URI
 import java.util.UUID
 
 /**
@@ -50,9 +50,7 @@ object RemoteConfigSources {
         val response = JSONObject(text)
         val state = response.optString("state")
         val entries = response.optJSONObject("entries")
-        if (entries == null || entries.length() == 0) {
-            throw IllegalStateException("Remote Config returned no values (state: ${state.ifEmpty { "none" }}).")
-        }
+        check(entries != null && entries.length() > 0) { "Remote Config returned no values (state: ${state.ifEmpty { "none" }})." }
         val values = LinkedHashMap<String, Any?>()
         for (key in entries.keys()) values[key] = entries.get(key)
         return CYLRemoteConfigPayload(CYLFirebaseRemoteConfigMapper.IDENTIFIER, values)
@@ -81,7 +79,7 @@ object RemoteConfigSources {
             Thread {
                 try {
                     require(url.startsWith("https://")) { "The template URL must be https." }
-                    completion(payloadFromTemplate(read(URL(url).openConnection() as HttpURLConnection)), null)
+                    completion(payloadFromTemplate(read(URI(url).toURL().openConnection() as HttpURLConnection)), null)
                 } catch (error: Exception) {
                     completion(null, error)
                 }
@@ -108,7 +106,7 @@ object RemoteConfigSources {
         override fun fetch(completion: (CYLRemoteConfigPayload?, Throwable?) -> Unit) {
             Thread {
                 try {
-                    val connection = URL("https://firebaseremoteconfig.googleapis.com/v1/projects/$projectId/namespaces/firebase:fetch")
+                    val connection = URI("https://firebaseremoteconfig.googleapis.com/v1/projects/$projectId/namespaces/firebase:fetch").toURL()
                         .openConnection() as HttpURLConnection
                     connection.requestMethod = "POST"
                     connection.doOutput = true
@@ -136,7 +134,7 @@ object RemoteConfigSources {
         try {
             val code = connection.responseCode
             val text = (if (code in 200..299) connection.inputStream else connection.errorStream)?.bufferedReader()?.use { it.readText() } ?: ""
-            if (code !in 200..299) throw IllegalStateException("HTTP $code: ${text.take(300)}")
+            check(code in 200..299) { "HTTP $code: ${text.take(300)}" }
             return text
         } finally {
             connection.disconnect()
