@@ -42,7 +42,7 @@ export function cylFirebaseWebConfigOf(text: string | undefined): CYLFirebaseWeb
   let root: Record<string, Object> | undefined;
   try {
     root = JSON.parse(text) as Record<string, Object>;
-  } catch (error) {
+  } catch {
     // [EN] A file that is not JSON is no settings: the fake server is used. [CN] 不是 JSON 的文件不算设置：使用 fake 服务器。
     return undefined;
   }

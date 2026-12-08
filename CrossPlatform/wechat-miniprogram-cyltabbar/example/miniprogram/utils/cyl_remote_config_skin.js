@@ -77,7 +77,7 @@ function cylPublishedValue(template, key) {
   try {
     const value = JSON.parse(template)?.parameters?.[key]?.defaultValue?.value
     return value === undefined || value === null ? null : String(value)
-  } catch (error) {
+  } catch {
     // [EN] A template that is not JSON publishes nothing. [CN] 不是 JSON 的模板不发布任何内容。
     return null
   }
@@ -133,8 +133,8 @@ function cylFakeBackend(storage, seed, schedule) {
       if (!items) return null
       try {
         const item = JSON.parse(items).find((candidate) => candidate?.CYLTabBarItemIdentifier === identifier)
-        return item && item[CYL_BADGE_KEY] !== undefined ? String(item[CYL_BADGE_KEY]) : null
-      } catch (error) {
+        return item?.[CYL_BADGE_KEY] !== undefined ? String(item[CYL_BADGE_KEY]) : null
+      } catch {
         // [EN] Tabs that are not JSON have no badge. [CN] 不是 JSON 的 Tab 没有角标。
         return null
       }

@@ -23,8 +23,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # [EN] The shapes Firebase gives these values; anything else is refused before it reaches a URL or a header.
 # [CN] Firebase 给出的这些值的格式；其他内容在进入 URL 或请求头之前就被拒绝。
 PROJECT_ID = re.compile(r'^[a-z][a-z0-9-]{4,28}[a-z0-9]$')
-APP_ID = re.compile(r'^1:[0-9]+:android:[0-9a-f]+$')
-PACKAGE = re.compile(r'^[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z][A-Za-z0-9_]*)+$')
+APP_ID = re.compile(r'^1:\d+:android:[0-9a-f]+$', re.ASCII)
+PACKAGE = re.compile(r'^[A-Za-z]\w*(\.[A-Za-z]\w*)+$', re.ASCII)
 API_KEY = re.compile(r'^[A-Za-z0-9_-]{20,64}$')
 
 

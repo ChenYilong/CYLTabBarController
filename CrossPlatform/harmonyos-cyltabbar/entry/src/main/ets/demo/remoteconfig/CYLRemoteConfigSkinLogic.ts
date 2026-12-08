@@ -219,7 +219,7 @@ export function cylOverlayFromJSON(text: string | undefined): CYLSkinOverlay | u
       version: typeof record['version'] === 'number' ? record['version'] as number : 0,
     };
     return overlay;
-  } catch (error) {
+  } catch {
     // [EN] A stored overlay that is not JSON counts as none (the bundled look). [CN] 不是 JSON 的已保存覆盖层视为没有（使用内置外观）。
     return undefined;
   }
@@ -248,7 +248,7 @@ export function cylRemoteSkinColors(themesJSON: string | undefined, name: string
       normal: color('CYLTabBarItemTitleColor'),
     };
     return colors;
-  } catch (error) {
+  } catch {
     // [EN] Remote skins that are not JSON give no colors: the skin falls back to the default. [CN] 不是 JSON 的远程皮肤没有颜色：皮肤退回到默认。
     return undefined;
   }

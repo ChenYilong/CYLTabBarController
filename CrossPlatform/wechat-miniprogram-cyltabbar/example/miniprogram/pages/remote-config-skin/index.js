@@ -38,7 +38,7 @@ const firebaseRest = require('../../utils/cyl_firebase_rest');
 function cylFirebaseWebConfig() {
   try {
     return firebaseRest.cylFirebaseWebConfigOf(require('../../utils/cyl_firebase_web_config'));
-  } catch (error) {
+  } catch {
     // [EN] No settings file (it is never committed): the fake server is used. [CN] 没有设置文件（从不提交）：使用 fake 服务器。
     return null;
   }
@@ -70,7 +70,7 @@ const cylStorage = {
     try {
       const value = wx.getStorageSync(key);
       return value === '' ? undefined : value;
-    } catch (error) {
+    } catch {
       // [EN] Storage that cannot be read counts as empty: the demo starts from the bundled look. [CN] 无法读取的存储视为空：演示从内置外观开始。
       return undefined;
     }
