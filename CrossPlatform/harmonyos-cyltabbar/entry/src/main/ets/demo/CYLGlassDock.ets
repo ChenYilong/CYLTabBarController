@@ -14,7 +14,7 @@
  *      SDK 6.1.1（API 24）与 API 24+ 的模拟器镜像（docs/HarmonyOS-Liquid-Glass-Parity.md）。
  */
 import { curves } from '@kit.ArkUI';
-import { CYLLocalizedString } from 'cyltabbar';
+import { CYLLocalizedString } from 'cyl-tab-bar-controller';
 
 /**
  * [EN] The reference's DockBarTokens (vp). [CN] 参考工程的 DockBarTokens（vp）。

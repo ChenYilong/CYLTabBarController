@@ -1,6 +1,6 @@
 import {
   CYLAnimatedItemAnimationContext, CYLAnimatedItemEngines, CYLAnimatedItemView, CYLLocalizedString, CYLLottieIcon
-} from 'cyltabbar';
+} from 'cyl-tab-bar-controller';
 
 /**
  * [EN] The built-in default tint (docs/Animated-Item.md, "Tint"): four CYLAnimatedItemView with no tint property set. A file detected as

@@ -2,7 +2,7 @@ import { promptAction } from '@kit.ArkUI';
 import {
   CYLLocalizedString, CYLTabBarController, CYLTabBarItemAttributes, CYLPlusButton, CYLBadge, CYLBadgeAnimationType,
   CYLTabBarStyleType, CYLTabButtonTapAnimationType, CYLEdgeInsets
-} from 'cyltabbar';
+} from 'cyl-tab-bar-controller';
 import { DEMO_GALLERY, DemoGalleryScene } from '../demo/DemoGalleryScenes';
 
 /**

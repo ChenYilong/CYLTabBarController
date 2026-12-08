@@ -1,5 +1,5 @@
 import { common } from '@kit.AbilityKit';
-import { CYLAnimatedItemAnimationContext, CYLAnimatedItemEngines } from 'cylanimateditem';
+import { CYLAnimatedItemAnimationContext, CYLAnimatedItemEngines } from 'cyl-animated-item';
 import { CYLRiveIcon } from './CYLRiveIcon';
 import { CYLRiveLoopPolicy } from './CYLRiveLoopPolicy';
 

@@ -1,6 +1,6 @@
 {
   "navigationBarTitleText": "Content inset",
   "usingComponents": {
-    "cyl-animated-item": "cyl-tabbar-miniprogram/cyl-animated-item/index"
+    "cyl-animated-item": "cyl-tab-bar-controller-miniprogram/cyl-animated-item/index"
   }
 }

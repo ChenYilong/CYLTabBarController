@@ -27,10 +27,10 @@ const CYL_ANIMATED_ITEM_PLACEHOLDER = 'data:image/png;base64,iVBORw0KGgoAAAANSUh
  * [CN] 每种动画类型、其文件扩展名与 App 需要安装的 npm 包。GIF 由 `<image>` 自己绘制。
  */
 const CYL_ANIMATED_ITEM_TYPES = [
-  { type: 'lottie', extensions: ['json', 'lottie'], packageName: 'cyl-lottie-miniprogram' },
-  { type: 'pag', extensions: ['pag'], packageName: 'cyl-pag-miniprogram' },
-  { type: 'rive', extensions: ['riv'], packageName: 'cyl-rive-miniprogram' },
-  { type: 'svga', extensions: ['svga'], packageName: 'cyl-svga-miniprogram' },
+  { type: 'lottie', extensions: ['json', 'lottie'], packageName: 'cyl-animated-item-lottie-miniprogram' },
+  { type: 'pag', extensions: ['pag'], packageName: 'cyl-animated-item-pag-miniprogram' },
+  { type: 'rive', extensions: ['riv'], packageName: 'cyl-animated-item-rive-miniprogram' },
+  { type: 'svga', extensions: ['svga'], packageName: 'cyl-animated-item-svga-miniprogram' },
   { type: 'gif', extensions: ['gif'], packageName: '' },
 ]
 

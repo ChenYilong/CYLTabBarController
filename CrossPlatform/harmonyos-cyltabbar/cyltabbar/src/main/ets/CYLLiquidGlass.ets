@@ -11,7 +11,7 @@
  *      没有系统玻璃材质，因此玻璃使用模糊加浅色或深色着色、柔和阴影与浅色描边。
  */
 
-import { CYLLiquidGlass } from 'cylanimateditem';
+import { CYLLiquidGlass } from 'cyl-animated-item';
 
 /**
  * [EN] Every Liquid Glass size in one place, measured on iOS 26 (vp = pt). [CN] 液态玻璃的全部尺寸，在 iOS 26 上测得（vp = pt）。

@@ -1,5 +1,5 @@
-import { CYLAnimatedItemView, CYLLocalizedString } from 'cyltabbar';
-import { CYLAnimatedItemBackgroundStyle } from 'cylanimateditem';
+import { CYLAnimatedItemView, CYLLocalizedString } from 'cyl-tab-bar-controller';
+import { CYLAnimatedItemBackgroundStyle } from 'cyl-animated-item';
 
 /**
  * [EN] `itemContentHorizontalInset` left unset (docs/Animated-Item.md): the space between an item's content and the edge of its background.

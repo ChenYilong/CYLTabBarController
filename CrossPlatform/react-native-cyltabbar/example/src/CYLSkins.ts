@@ -5,7 +5,7 @@
  * Objective-C 示例换肤菜单中的皮肤（UIViewController+CYLThemeSettings.m 的 `CYLDemoThemes()`），顺序相同：仅配色、节日图标与配色、
  * 网络图标、标题与配色。每个皮肤给出 TabBar 的颜色，以及替换 Lottie 图标的 Tab 与 PlusButton 图片。
  */
-import type { CYLTabBarImage } from 'react-native-cyltabbar';
+import type { CYLTabBarImage } from 'cyl-tab-bar-controller-react-native';
 
 export type CYLSkin = {
   name: string;

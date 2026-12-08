@@ -14,7 +14,7 @@ const { cylDemoConfiguration, cylInstalledAnimation, cylAvailableAnimationFiles 
 const CYL_ANIMATION_LABELS = { lottie: 'Lottie', pag: 'PAG', rive: 'Rive', gif: 'GIF' };
 
 // [EN] The core's CYLTabBarItemStyle enum, shared by cyl-tab-bar and cyl-tab-bar-item. [CN] 核心层的 CYLTabBarItemStyle 枚举，cyl-tab-bar 与 cyl-tab-bar-item 共用。
-const { CYLTabBarItemStyle, CYLGlassLensStyle } = require('cyl-tabbar-miniprogram/cyl-tab-bar/cyl_tab_bar_item_style');
+const { CYLTabBarItemStyle, CYLGlassLensStyle } = require('cyl-tab-bar-controller-miniprogram/cyl-tab-bar/cyl_tab_bar_item_style');
 
 // [EN] Row titles of the CYLGlassLensStyle values. [CN] CYLGlassLensStyle 各值的行标题。
 const CYL_GLASS_LENS_LABELS = { regular: 'Liquid', skeuomorphic: 'Skeuomorphic liquid' };

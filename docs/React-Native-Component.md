@@ -1,5 +1,5 @@
-# [CN]React Native 接入：react-native-cyltabbar
-# [EN]React Native integration: react-native-cyltabbar
+# [CN]React Native 接入：cyl-tab-bar-controller-react-native
+# [EN]React Native integration: cyl-tab-bar-controller-react-native
 
 <!-- bound-classes: CYLTabBarHostView -->
 <!-- binding:start -->
@@ -13,7 +13,7 @@
 
 | 中文 | English |
 |:---|:---|
-| `react-native-cyltabbar` 把 CYLTabBarController（iOS）与它的 Android 版本封装为一个 React Native 组件 `<CYLTabBar>`：TabBar 是原生的（液态玻璃、扁平样式、凸起的 PlusButton、角标都来自原生库），页面由你用 React Native 绘制。本文按步骤说明如何接入。总览与原理见 [React Native 与 Flutter 组件](Cross-Platform-Components.md)。 | `react-native-cyltabbar` wraps CYLTabBarController (iOS) and its Android port as one React Native component, `<CYLTabBar>`: the tab bar is native (Liquid Glass, FlatDesign, the raised plus button and the badges all come from the native libraries) and you draw the pages with React Native. This page walks through the integration step by step. For the overview and how it works, see [React Native and Flutter components](Cross-Platform-Components.md). |
+| `cyl-tab-bar-controller-react-native` 把 CYLTabBarController（iOS）与它的 Android 版本封装为一个 React Native 组件 `<CYLTabBar>`：TabBar 是原生的（液态玻璃、扁平样式、凸起的 PlusButton、角标都来自原生库），页面由你用 React Native 绘制。本文按步骤说明如何接入。总览与原理见 [React Native 与 Flutter 组件](Cross-Platform-Components.md)。 | `cyl-tab-bar-controller-react-native` wraps CYLTabBarController (iOS) and its Android port as one React Native component, `<CYLTabBar>`: the tab bar is native (Liquid Glass, FlatDesign, the raised plus button and the badges all come from the native libraries) and you draw the pages with React Native. This page walks through the integration step by step. For the overview and how it works, see [React Native and Flutter components](Cross-Platform-Components.md). |
 
 | iOS | Android |
 |:---|:---|
@@ -74,7 +74,7 @@ yarn example ios                       # xcodebuild + simctl (spm-run-ios.sh); o
 | 组件尚未发布到 npm。在你的 App 中按路径引用本仓库中的组件（或把 `CrossPlatform/react-native-cyltabbar` 复制到你的仓库）： | The component is not on npm yet. Reference it by path from your app (or copy `CrossPlatform/react-native-cyltabbar` into your repository): |
 
 ```sh
-yarn add react-native-cyltabbar@file:../CYLTabBarController/CrossPlatform/react-native-cyltabbar
+yarn add cyl-tab-bar-controller-react-native@file:../CYLTabBarController/CrossPlatform/react-native-cyltabbar
 ```
 
 ### [CN]2. iOS：Swift Package Manager
@@ -103,7 +103,7 @@ npx react-native spm update              # afterwards
 ```tsx
 import { useState } from 'react';
 import { View } from 'react-native';
-import { CYLTabBar, type CYLTabBarItem } from 'react-native-cyltabbar';
+import { CYLTabBar, type CYLTabBarItem } from 'cyl-tab-bar-controller-react-native';
 
 const ITEMS: CYLTabBarItem[] = [
   { title: 'Home', identifier: 'home', image: require('./home.png'), selectedImage: require('./home_selected.png') },

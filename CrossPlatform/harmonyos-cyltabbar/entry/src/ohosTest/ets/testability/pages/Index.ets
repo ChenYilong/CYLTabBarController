@@ -1,5 +1,5 @@
 import { CYLAnimatedItemAnimationContext, CYLAnimatedItemEngines, CYLAnimatedItemView, CYLBadge, CYLBadgeView, CYLTabBarController,
-  CYLTabBarItemAttributes, CYLTabBarStyleType } from 'cyltabbar';
+  CYLTabBarItemAttributes, CYLTabBarStyleType } from 'cyl-tab-bar-controller';
 
 /** [EN] Two tabs of CYLPlusButtonTitleBadgeAnchor.test; the second title is longer than its slot. [CN] 该测试的两个 Tab；第二个标题超出槽位宽度。 */
 const CYL_TEST_PLUS_TABS: CYLTabBarItemAttributes[] = [

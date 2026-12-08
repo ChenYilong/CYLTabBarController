@@ -12,7 +12,7 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Alert, Image, NativeModules, Platform, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 import { useSafeAreaInsetsTop } from './safeArea';
-import { CYLTabBar, type CYLTabBarItem } from 'react-native-cyltabbar';
+import { CYLTabBar, type CYLTabBarItem } from 'cyl-tab-bar-controller-react-native';
 
 // MARK: - Texts (CYLTabBarController.bundle's translations of the native demo) 文本（原生 Demo 在 CYLTabBarController.bundle 中的翻译）
 

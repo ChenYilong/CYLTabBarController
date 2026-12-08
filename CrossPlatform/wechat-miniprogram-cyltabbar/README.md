@@ -1,4 +1,4 @@
-# cyl-tabbar-miniprogram
+# cyl-tab-bar-controller-miniprogram
 
 CYLTabBarController for WeChat Mini Program: `cyl-tab-bar`, a custom tab bar component configured with the same keys as
 the iOS and Android libraries ([docs/Configuration-File.md](../../docs/Configuration-File.md)). It depends on no
@@ -8,7 +8,7 @@ lottie-miniprogram issues) and the screenshots: [docs/WeChat-Mini-Program.md](..
 
 ## Run the example
 
-1. `cd example && npm run setup` (Node 18+, no network): installs `cyl-tabbar-miniprogram` and **one** animation package
+1. `cd example && npm run setup` (Node 18+, no network): installs `cyl-tab-bar-controller-miniprogram` and **one** animation package
    into `example/miniprogram/miniprogram_npm`, and copies the shared configuration, localization tables, skin images and
    that package's icons into `example/miniprogram/shared`. Lottie by default; choose another with
    `npm run setup -- --animation=pag` (`lottie`, `pag`, `rive`, `gif`; remembered in `.cyl-animation`).
@@ -22,7 +22,7 @@ reader: `npm test` here.
 
 ```json
 // package.json of your mini program
-{ "dependencies": { "cyl-tabbar-miniprogram": "file:../path/to/wechat-miniprogram-cyltabbar" } }
+{ "dependencies": { "cyl-tab-bar-controller-miniprogram": "file:../path/to/wechat-miniprogram-cyltabbar" } }
 ```
 
 Copy `example/scripts/cyl_install_components.js` into your project (or use DevTools' "Build npm" on a file system with
@@ -34,10 +34,10 @@ symbolic links) to install the relative-path dependencies.
 
 | Package | Folder | Component | Code package cost (example, measured) |
 |:---|:---|:---|:---|
-| `cyl-lottie-miniprogram` | `../lottie-miniprogram` | `cyl-lottie` | 0.45 MB in all |
-| `cyl-pag-miniprogram` | `../pag-miniprogram` | `cyl-pag` (copy `libpag.wasm.br` to `/cyl-pag-miniprogram/`) | 1.20 MB in all |
-| `cyl-rive-miniprogram` | `../rive-miniprogram` | `cyl-rive` (copy `rive.wasm.br` to `/cyl-rive-miniprogram/`) | 0.85 MB in all |
-| `cyl-gif-miniprogram` | `../gif-miniprogram` | none: GIF plays in `<image>`, the package holds the icons | 0.33 MB in all |
+| `cyl-animated-item-lottie-miniprogram` | `../lottie-miniprogram` | `cyl-lottie` | 0.45 MB in all |
+| `cyl-animated-item-pag-miniprogram` | `../pag-miniprogram` | `cyl-pag` (copy `libpag.wasm.br` to `/cyl-animated-item-pag-miniprogram/`) | 1.20 MB in all |
+| `cyl-animated-item-rive-miniprogram` | `../rive-miniprogram` | `cyl-rive` (copy `rive.wasm.br` to `/cyl-animated-item-rive-miniprogram/`) | 0.85 MB in all |
+| `cyl-animated-item-gif-miniprogram` | `../gif-miniprogram` | none: GIF plays in `<image>`, the package holds the icons | 0.33 MB in all |
 
 Each package lists its sample icons in `cylExampleResources` of its `package.json`; the example copies only those of the
 package it installed.
@@ -47,8 +47,8 @@ package it installed.
 { "tabBar": { "custom": true, "list": [{ "pagePath": "pages/home/index", "text": "Home" }] } }
 // custom-tab-bar/index.json
 { "component": true, "usingComponents": {
-  "cyl-tab-bar": "cyl-tabbar-miniprogram/cyl-tab-bar/index",
-  "cyl-lottie": "cyl-lottie-miniprogram/cyl-lottie/index"
+  "cyl-tab-bar": "cyl-tab-bar-controller-miniprogram/cyl-tab-bar/index",
+  "cyl-lottie": "cyl-animated-item-lottie-miniprogram/cyl-lottie/index"
 } }
 ```
 
@@ -61,7 +61,7 @@ Properties: `tabBarHeight` (px; the default, 0, is 48 px, the WeChat native tab 
 `loggedIn`, `appVersion`. Events: `select`, `reselect`, `plustap`, `loginrequired` (detail: `index`, `identifier`,
 `pageIdentifier`, `pageParameters`, `context`, `isPlusButton`). Methods: `cylSelectIdentifier`, `cylShowBadgeValue`,
 `cylShowBadge`, `cylClearBadge`, `cylSetThemeIdentifier`, `cylThemeIdentifiers`, `cylPlayLottie`,
-`cylSelectAdjacent`, `cylSetItemStyle`, `cylSetGlassLensStyle`, `cylTabBarPlayAll`, `cylSetAnimationSpeed`, `cylSetAnimationLoop`, `cylSetHiddenIdentifiers` (property `hiddenIdentifiers`: tabs or the plus button left out of the bar, e.g. by user role), `cylSetTabBarHidden` (property `tabBarHidden`: hides the bar of one page). Page behavior for swiping between tabs: `cyl-tabbar-miniprogram/cyl-tab-bar/cyl_swipe_behavior`.
+`cylSelectAdjacent`, `cylSetItemStyle`, `cylSetGlassLensStyle`, `cylTabBarPlayAll`, `cylSetAnimationSpeed`, `cylSetAnimationLoop`, `cylSetHiddenIdentifiers` (property `hiddenIdentifiers`: tabs or the plus button left out of the bar, e.g. by user role), `cylSetTabBarHidden` (property `tabBarHidden`: hides the bar of one page). Page behavior for swiping between tabs: `cyl-tab-bar-controller-miniprogram/cyl-tab-bar/cyl_swipe_behavior`.
 
 ## The icon + title component: `cyl-animated-item`
 

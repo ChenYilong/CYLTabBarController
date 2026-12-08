@@ -1,9 +1,9 @@
-import { CYLLocalizedString, cyl_localizationKey, CYLTabBarPageRegistry, CYLTabBarPageRequest, CYLTabBarPage } from 'cyltabbar';
+import { CYLLocalizedString, cyl_localizationKey, CYLTabBarPageRegistry, CYLTabBarPageRequest, CYLTabBarPage } from 'cyl-tab-bar-controller';
 import { demoRegisterPages } from '../demo/DemoPages';
 import { router } from '@kit.ArkUI';
 import {
   CYLTabBarController, CYLTabBarConfiguration, CYLTabBarConfigurationResult, CYLTabBarConfigurationError
-} from 'cyltabbar';
+} from 'cyl-tab-bar-controller';
 
 /**
  * [EN] The example's images for the configuration's SF Symbol names ("system:house"): HarmonyOS has no SF Symbols.

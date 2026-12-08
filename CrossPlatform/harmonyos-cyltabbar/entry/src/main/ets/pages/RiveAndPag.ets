@@ -1,6 +1,6 @@
-import { CYLAnimatedItemView, CYLLocalizedString } from 'cyltabbar';
-import { CYLAnimatedItemRive } from 'cylanimateditem_rive';
-import { CYLAnimatedItemPAG } from 'cylanimateditem_pag';
+import { CYLAnimatedItemView, CYLLocalizedString } from 'cyl-tab-bar-controller';
+import { CYLAnimatedItemRive } from 'cyl-animated-item-rive';
+import { CYLAnimatedItemPAG } from 'cyl-animated-item-pag';
 
 /**
  * [EN] "Rive and PAG": the menu button of the iOS Example (menu_button.riv, `isOpen`) and a PAG file, each as a CYLAnimatedItemView with the

@@ -1,7 +1,7 @@
 import {
   CYLAnimatedItemAnimationContext, CYLAnimatedItemEngines, CYLAnimatedItemView, CYLLocalizedString, CYLLottieIcon
-} from 'cyltabbar';
-import { CYLAnimatedItemRive } from 'cylanimateditem_rive';
+} from 'cyl-tab-bar-controller';
+import { CYLAnimatedItemRive } from 'cyl-animated-item-rive';
 
 /**
  * [EN] `onResourceMissing` and `CYLAnimatedItemEngines.resourceMissingListener` (docs/Animated-Item.md): one CYLAnimatedItemView

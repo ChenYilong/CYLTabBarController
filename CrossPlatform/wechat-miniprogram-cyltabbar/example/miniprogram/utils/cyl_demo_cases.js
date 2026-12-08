@@ -5,7 +5,7 @@
  * [CN] 演示页（pages/demo）为没有直接行为的首页行运行的用例。每个用例返回 { note, input, configuration, actions }：
  *      `input` 是交给核心层的配置文字，`configuration` 是页面上实时 cyl-tab-bar 绘制的配置，`actions` 是运行更多内容的按钮。
  */
-const { cylReadConfiguration } = require('cyl-tabbar-miniprogram/cyl-tab-bar/cyl_configuration');
+const { cylReadConfiguration } = require('cyl-tab-bar-controller-miniprogram/cyl-tab-bar/cyl_configuration');
 const { cylDemoConfiguration, cylAvailableAnimationFiles } = require('./cyl_demo_configuration');
 const { t } = require('./cyl_demo_localization');
 

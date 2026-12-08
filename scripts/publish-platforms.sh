@@ -124,7 +124,7 @@ harmonyos() {
   cat << 'T'
 HarmonyOS (ohpm) is published by hand from a machine with DevEco Studio; there is no non-interactive path for the key passphrase.
   1. Open CrossPlatform/harmonyos-cyltabbar in DevEco Studio and build the HARs (Build > Build Hap(s)/APP(s) > Build HAR(s)):
-     cylutils, cylbadge, cylanimateditem, cyltabbar (and the animation modules that should ship).
+     cyl-utils, cyl-badge, cyl-animated-item, cyl-tab-bar-controller (and the animation modules that should ship; folders cylutils, cylbadge, cylanimateditem, cyltabbar).
   2. Check that each module's oh-package.json5 version equals the tag (release.sh bump sets it).
   3. ohpm publish <module>/build/default/outputs/default/<module>.har, lowest layer first (ohpm config key_path and publish_id;
      see docs/Publishing-Platforms.md).

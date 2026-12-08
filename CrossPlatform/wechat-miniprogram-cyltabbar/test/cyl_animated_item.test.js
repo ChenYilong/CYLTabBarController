@@ -11,7 +11,7 @@ const { cylAnimatedItemMissingReason, cylAnimatedItemResource, cylAnimatedItemMo
 test('the animation type from the extension', () => {
   assert.deepEqual(['a.json', 'a.lottie', 'a.pag', 'a.riv', 'a.svga', 'a.gif', 'a.png', 'https://x/a.riv#artboard=HOME', ''].map(cylAnimatedItemType),
     ['lottie', 'lottie', 'pag', 'rive', 'svga', 'gif', '', 'rive', ''])
-  assert.equal(cylAnimatedItemPackage('pag'), 'cyl-pag-miniprogram')
+  assert.equal(cylAnimatedItemPackage('pag'), 'cyl-animated-item-pag-miniprogram')
   assert.equal(cylAnimatedItemPackage('gif'), '')
 })
 

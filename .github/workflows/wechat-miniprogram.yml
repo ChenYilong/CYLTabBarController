@@ -1,5 +1,5 @@
 # WeChat Mini Program (CrossPlatform/wechat-miniprogram-cyltabbar, CrossPlatform/lottie-miniprogram).
-# - unit-tests: the Node tests of the component and of cyl-lottie-miniprogram, on every change to them.
+# - unit-tests: the Node tests of the component and of cyl-animated-item-lottie-miniprogram, on every change to them.
 # - ui-tests: the miniprogram-automator UI tests of the example (example/test-ui), started by hand. They need WeChat
 #   DevTools logged in to a WeChat account, which GitHub's own runners cannot do, so they run on a self-hosted macOS
 #   runner labeled "wechat-devtools" (DevTools installed, logged in, "Settings > Security > Service port" on).
@@ -69,10 +69,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: cyl-tabbar-miniprogram
+      - name: cyl-tab-bar-controller-miniprogram
         working-directory: CrossPlatform/wechat-miniprogram-cyltabbar
         run: npm test
-      - name: cyl-lottie-miniprogram
+      - name: cyl-animated-item-lottie-miniprogram
         working-directory: CrossPlatform/lottie-miniprogram
         run: npm test
 

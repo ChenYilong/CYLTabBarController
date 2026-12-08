@@ -12,4 +12,4 @@ middle button, getTabBar() in the tab pages). No source code, image or other fil
 
 The files in example/miniprogram/shared are copies of Example-Shared/Configurations (skins, localization) and of
 Example/Classes/Other/LottieResources (Lottie icons) of this repository, written by example/scripts/cyl_sync_shared.js.
-cyl-lottie-miniprogram (../lottie-miniprogram) is a fork of wechat-miniprogram/lottie-miniprogram (MIT).
+cyl-animated-item-lottie-miniprogram (../lottie-miniprogram) is a fork of wechat-miniprogram/lottie-miniprogram (MIT).

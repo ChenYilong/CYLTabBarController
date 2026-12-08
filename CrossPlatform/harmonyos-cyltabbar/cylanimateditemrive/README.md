@@ -10,12 +10,12 @@ every name that moved here. Guide: [docs/Animated-Item.md](../../../docs/Animate
 
 ```json5
 // oh-package.json5 of the library or app that plays Rive
-"dependencies": { "cylanimateditemrive": "file:../cylanimateditemrive" }
+"dependencies": { "cyl-animated-item-rive-engine": "file:../cylanimateditemrive" }
 ```
 
 ```ts
-import { CYLAnimatedItemView } from 'cylanimateditem';
-import { CYLRiveAnimationBuilder, cylRegisterRiveEngine } from 'cylanimateditemrive';
+import { CYLAnimatedItemView } from 'cyl-animated-item';
+import { CYLRiveAnimationBuilder, cylRegisterRiveEngine } from 'cyl-animated-item-rive-engine';
 
 aboutToAppear(): void {
   cylRegisterRiveEngine(this.getUIContext().getHostContext());

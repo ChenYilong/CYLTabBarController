@@ -1,5 +1,5 @@
 {
-  "name": "cyltabbar",
+  "name": "cyl-tab-bar-controller",
   "version": "1.101.1",
   "description": "CYLTabBarController for HarmonyOS NEXT (ArkTS / ArkUI): a tab bar with a plus button, badges and the configuration keys of the iOS library.",
   "main": "Index.ets",
@@ -8,10 +8,10 @@
   "dependencies": {
     "@ohos/lottie": "^2.0.38",
     "@ohos/rive": "1.0.4",
-    "cylanimateditem": "file:../cylanimateditem",
-    "cylanimateditem_lottie": "file:../cylanimateditem_lottie",
-    "cylanimateditemrive": "file:../cylanimateditemrive",
-    "cylbadge": "file:../cylbadge",
-    "cylutils": "file:../cylutils"
+    "cyl-animated-item": "file:../cylanimateditem",
+    "cyl-animated-item-lottie": "file:../cylanimateditem_lottie",
+    "cyl-animated-item-rive-engine": "file:../cylanimateditemrive",
+    "cyl-badge": "file:../cylbadge",
+    "cyl-utils": "file:../cylutils"
   }
 }

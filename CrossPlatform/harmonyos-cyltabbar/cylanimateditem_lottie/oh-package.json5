@@ -1,5 +1,5 @@
 {
-  "name": "cylanimateditem_lottie",
+  "name": "cyl-animated-item-lottie",
   "version": "1.101.1",
   "description": "The Lottie engine of CYLAnimatedItemView for HarmonyOS NEXT (@ohos/lottie): CYLAnimatedItemLottie.register() makes every CYLAnimatedItemView play Lottie JSON files.",
   "main": "Index.ets",
@@ -7,7 +7,7 @@
   "license": "MIT",
   "dependencies": {
     "@ohos/lottie": "^2.0.38",
-    "cylanimateditem": "file:../cylanimateditem",
-    "cylutils": "file:../cylutils"
+    "cyl-animated-item": "file:../cylanimateditem",
+    "cyl-utils": "file:../cylutils"
   }
 }

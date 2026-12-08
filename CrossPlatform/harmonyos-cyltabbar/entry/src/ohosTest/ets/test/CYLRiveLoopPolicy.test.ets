@@ -2,7 +2,7 @@ import { describe, it, expect } from '@ohos/hypium';
 import {
   CYLRiveIcon, CYLRiveLoopPolicy, CYLRiveAnimationBuilder, cylRegisterRiveEngine, CYLAnimatedItemEngines, CYLTabBarAnimationOptionRiveArtboard,
   cylRiveNextNumber, cylRiveIsSupported
-} from 'cyltabbar';
+} from 'cyl-tab-bar-controller';
 
 /**
  * [EN] The Rive engine module (cylanimateditemrive) as the app sees it through cyltabbar: every moved name is still exported
