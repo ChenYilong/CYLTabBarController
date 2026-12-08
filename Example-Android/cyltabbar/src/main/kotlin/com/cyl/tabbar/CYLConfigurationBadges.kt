@@ -40,13 +40,25 @@ internal object CYLConfigurationBadges {
     fun style(attributes: Map<String, Any?>?): Map<String, Any?>? {
         if (attributes == null) return null
         val hasValue = attributes.containsKey(CYLConstants.CYLTabBarItemBadgeValue) && attributes[CYLConstants.CYLTabBarItemBadgeValue] != null
-        val map = attributes[CYLConstants.CYLTabBarItemBadgeAttributes] as? Map<*, *>
+        val map = attributeMap(attributes[CYLConstants.CYLTabBarItemBadgeAttributes])
         if (!hasValue && map == null) return null
         val style = LinkedHashMap<String, Any?>()
         map?.forEach { (key, value) -> if (key is String) style[key] = value }
         if (hasValue) style[CYLBadgeAttributeKey.VALUE] = text(attributes[CYLConstants.CYLTabBarItemBadgeValue])
         else style[CYLBadgeAttributeKey.VALUE] = text(style[CYLBadgeAttributeKey.VALUE])
         return style
+    }
+
+    /**
+     * [EN] `CYLTabBarItemBadgeAttributes` as a dictionary. Protocol Buffers text format writes a map as entries (`{key: "color" value: "#…"}`), one
+     *      entry as one {key, value} dictionary and several as a list of them; both become the dictionary they stand for.
+     * [CN] 把 `CYLTabBarItemBadgeAttributes` 转为字典。Protocol Buffers 文本格式把 map 写成条目（`{key: "color" value: "#…"}`），一个条目为一个 {key, value}
+     *      字典，多个为它们的列表；两者都转为其表示的字典。
+     */
+    private fun attributeMap(value: Any?): Map<*, *>? = when (value) {
+        is Map<*, *> -> if (value.size == 2 && value.containsKey("key") && value.containsKey("value")) mapOf(value["key"] to value["value"]) else value
+        is List<*> -> if (value.isNotEmpty() && value.all { it is Map<*, *> && it.containsKey("key") }) value.associate { (it as Map<*, *>)["key"] to it["value"] } else null
+        else -> null
     }
 
     /**

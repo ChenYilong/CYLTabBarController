@@ -376,7 +376,9 @@ export class CYLTabBarConfiguration {
     if (value.length === 0) {
       return badge;
     }
-    const animation = style['animation'] !== undefined ? cylBadgeAnimationType(style) : (fallback ?? CYLBadgeAnimationType.None);
+    // [EN] A dot animates only with an animation of its own, as on iOS and Android. [CN] 红点仅在自身指定动画时播放，与 iOS、Android 相同。
+    const animation = style['animation'] !== undefined ? cylBadgeAnimationType(style)
+      : (value === 'dot' ? CYLBadgeAnimationType.None : (fallback ?? CYLBadgeAnimationType.None));
     // [EN] "dot" is a red dot ("" in CYLBadge). [CN] "dot" 为红点（CYLBadge 中为 ""）。
     badge.showBadgeValue(value === 'dot' ? '' : value, animation);
     return badge;

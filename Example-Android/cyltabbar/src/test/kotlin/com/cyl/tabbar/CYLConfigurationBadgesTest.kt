@@ -2,6 +2,7 @@ package com.cyl.tabbar
 
 import android.graphics.Color
 import android.os.Looper
+import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
 import androidx.fragment.app.Fragment
@@ -216,5 +217,87 @@ class CYLConfigurationBadgesTest : CYLRobolectricTestCase() {
         host.badgeValues = emptyList()
         idle()
         assertNull("a tab the host badged is cleared by the host", badgeText(controller, 0))
+    }
+
+    // MARK: - The sample files (Example-Shared/Configurations)
+
+    /** [EN] Tab identifier -> its badge style, and the top-level animation, of a parsed configuration. [CN] 已解析配置的 Tab 标识 -> 角标样式，以及顶层动画。 */
+    private fun badgesOf(configuration: Map<String, Any?>): Pair<Map<Any?, Map<String, Any?>?>, Any?> {
+        val items = (configuration[CYLConstants.CYLTabBarControllerTabBarItemsAttributes] as List<*>).filterIsInstance<Map<String, Any?>>()
+        return items.associate { it[CYLConstants.CYLTabBarItemIdentifier] to CYLConfigurationBadges.style(it) } to
+            configuration[CYLConstants.CYLTabBarControllerBadgeAnimationType]
+    }
+
+    @Test
+    fun everySampleFileGivesTheSameBadges() {
+        val folder = java.io.File(System.getProperty("cyl.sharedConfiguration") ?: return).parentFile
+        val expected = badgesOf(CYLTabBarConfigurationParser.dictionaryWithContentsOfFile(java.io.File(folder, "cyl_tabbar_configuration.json").path))
+        assertEquals(mapOf<Any?, Map<String, Any?>?>(
+            "home" to null,
+            "message" to mapOf("value" to "99+"),
+            "discover" to mapOf("color" to "#FF9500", "value" to "NEW"),
+            "me" to mapOf("value" to "dot"),
+        ), expected.first)
+        assertEquals("scaleOnce", expected.second)
+        // [EN] Every format, binary Protobuf and plist included. [CN] 每种格式，包括二进制 Protobuf 与 plist。
+        val files = folder?.listFiles().orEmpty().filter { it.isFile && it.name.startsWith("cyl_tabbar_configuration") && it.extension != "proto" }
+        assertEquals(17, files.size)
+        for (file in files) assertEquals(file.name, expected, badgesOf(CYLTabBarConfigurationParser.dictionaryWithContentsOfFile(file.path)))
+    }
+
+    @Test
+    fun theSampleFilesBadgesReachTheScreen() = withActivity { activity ->
+        val path = System.getProperty("cyl.sharedConfiguration") ?: return@withActivity
+        val configuration = CYLTabBarConfigurationParser.dictionaryWithContentsOfFile(path)
+        // [EN] The version gate is not what this test is about. [CN] 版本门槛不是本测试的内容。
+        val tabs = (configuration[CYLConstants.CYLTabBarControllerTabBarItemsAttributes] as List<*>).filterIsInstance<Map<String, Any?>>()
+            .map { it - CYLConstants.CYLTabBarItemMinimumAppVersion }
+        val controller = controller(activity, tabs, mapOf(CYLConstants.CYLTabBarControllerBadgeAnimationType to configuration[CYLConstants.CYLTabBarControllerBadgeAnimationType]))
+        assertEquals(4, controller.tabBarItems.size)
+        assertNull("home has none", badge(controller, 0))
+        assertEquals("99+", badgeText(controller, 1))
+        assertEquals("NEW", badgeText(controller, 2))
+        assertEquals("the orange of the file", Color.parseColor("#FF9500"), badge(controller, 2)!!.badgeBackgroundColor)
+        assertTrue("me has a dot", badge(controller, 3) != null)
+    }
+
+    // MARK: - Edge cases (step 12)
+
+    @Test
+    fun aStyledBadgeOnATabUnderMoreShowsInItsRow() = withActivity { activity ->
+        val titles = listOf("Home", "Message", "Find", "Shop", "Video", "Music", "Me")
+        val controller = controller(activity, titles.map { title ->
+            if (title == "Music") tab(title, CYLConstants.CYLTabBarItemBadgeValue to "NEW", CYLConstants.CYLTabBarItemBadgeAttributes to mapOf("color" to "#0000FF"))
+            else tab(title)
+        })
+        val bar = controller.tabBar
+        assertEquals("Music is under More", View.GONE, bar.tabBarButtonArray[5].visibility)
+        assertTrue("the hidden tab keeps the file's badge", bar.tabBarButtonArray[5].cylIsShowBadge())
+        bar.cyl_moreButton!!.performClick()
+        idle()
+        val content = (controller.cyl_moreViewController.view as android.widget.ScrollView).getChildAt(0) as ViewGroup
+        val row = (1 until content.childCount).map { content.getChildAt(it) as ViewGroup }.first { it.contentDescription.toString().startsWith("Music") }
+        val pill = (0 until row.childCount).map { row.getChildAt(it) }.filterIsInstance<android.widget.TextView>().first { it.text.toString() == "NEW" }
+        assertEquals("the row shows the file's color", Color.BLUE, (pill.background as android.graphics.drawable.GradientDrawable).color?.defaultColor)
+    }
+
+    @Test
+    fun invalidStylesNeverCrashAndFallBackToTheDefaults() = withActivity { activity ->
+        val controller = controller(activity, listOf(
+            tab("Plain", CYLConstants.CYLTabBarItemBadgeValue to "1"),
+            // [EN] Attributes that are not a dictionary are ignored. [CN] 不是字典的属性被忽略。
+            tab("String", CYLConstants.CYLTabBarItemBadgeValue to "2", CYLConstants.CYLTabBarItemBadgeAttributes to "red"),
+            tab("Garbage", CYLConstants.CYLTabBarItemBadgeValue to "3", CYLConstants.CYLTabBarItemBadgeAttributes to mapOf(
+                "color" to "not a color", "radius" to "big", "centerOffset" to "nowhere", "animation" to "wiggle", "unknownKey" to 1)),
+            // [EN] A value that is neither text nor a number: no badge. [CN] 既不是文字也不是数字的值：没有角标。
+            tab("List", CYLConstants.CYLTabBarItemBadgeValue to listOf(1, 2)),
+        ), mapOf(CYLConstants.CYLTabBarControllerBadgeAnimationType to "wiggle"))
+        val plain = badge(controller, 0)!!.badgeBackgroundColor
+        assertEquals("2", badgeText(controller, 1))
+        assertEquals(plain, badge(controller, 1)!!.badgeBackgroundColor)
+        assertEquals("3", badgeText(controller, 2))
+        assertEquals("an unreadable color keeps the default", plain, badge(controller, 2)!!.badgeBackgroundColor)
+        assertNull(badge(controller, 3))
+        assertNull("an unknown animation name is no animation", CYLConfigurationBadges.animationType("wiggle"))
     }
 }

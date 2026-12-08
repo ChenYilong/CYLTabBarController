@@ -102,3 +102,30 @@ test('the bar shows the file badges once, a badge the app set wins, a new config
   assert.equal(bar.cylBadgeValue('message'), '', '"" removes the badge the previous configuration gave')
   assert.equal(bar.cylBadgeValue('me'), '5', 'the badge the app set still wins')
 })
+
+// [EN] Edge cases (step 12). [CN] 边界情况（第 12 步）。
+test('invalid styles: attributes that are not a dictionary are ignored, a value that is neither text nor a number is no badge', () => {
+  assert.deepEqual(reader.cylConfigurationBadge({ CYLTabBarItemBadgeValue: '2', CYLTabBarItemBadgeAttributes: 'red' }, ''), { value: '2', attributes: {} })
+  assert.deepEqual(reader.cylConfigurationBadge({ CYLTabBarItemBadgeValue: [1, 2] }, ''), { value: '', attributes: {} })
+  const badge = reader.cylConfigurationBadge({ CYLTabBarItemBadgeValue: '3', CYLTabBarItemBadgeAttributes: { radius: 'big', animation: 'wiggle' } }, '')
+  const model = require('../src/cyl-badge/cyl_badge_model')
+  assert.deepEqual(model.cylBadgeParseAttributes(badge.attributes), {}, 'an unreadable radius and an unknown animation are dropped')
+})
+
+test('a dot animates only with an animation of its own, as on iOS and Android', () => {
+  assert.deepEqual(reader.cylConfigurationBadge({ CYLTabBarItemBadgeValue: 'dot' }, 'scaleOnce'), { value: '•', attributes: {} })
+  assert.deepEqual(reader.cylConfigurationBadge({ CYLTabBarItemBadgeValue: 'dot', CYLTabBarItemBadgeAttributes: { animation: 'shake' } }, 'scaleOnce'),
+    { value: '•', attributes: { animation: 'shake' } })
+})
+
+test('the shared sample (Example-Shared/Configurations) gives the example its badges', () => {
+  const configuration = require('../example/miniprogram/shared/configuration.js')
+  const light = reader.cylReadConfiguration(configuration, {})
+  assert.deepEqual(light.items.map((item) => [item.identifier, item.configurationBadge]), [
+    ['home', null],
+    ['discover', { value: 'NEW', attributes: { color: '#FF9500', animation: 'scaleOnce' } }],
+    ['me', { value: '•', attributes: {} }],
+  ], 'the iOS and Android only Message tab is left out with its badge')
+  assert.equal(light.badgeBackgroundColor, '', 'the light skin keeps the default red')
+  assert.equal(reader.cylReadConfiguration(configuration, { systemTheme: 'dark' }).badgeBackgroundColor, '#FF453A')
+})

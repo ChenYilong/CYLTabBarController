@@ -145,3 +145,13 @@ Android has it, verified on an emulator (commit "Remote Config skin demo with th
 | Android example module | Not touched by this batch, so not re-run (last green: run 47758639010). |
 | Tests for iOS, HarmonyOS | iOS (2026-12-09, Mac): the library interfaces the demo now uses have XCTests (`CYLRemoteConfigInterfacesTests`, 14 cases, and `testRemoteConfigLoaderFromObjectiveC`; 486 tests pass on Xcode 27.2); the demo itself is checked by six simulator scenarios before and after its move to the library loader (docs/Remote-Config-Example.md). HarmonyOS: not written, ArkTS tests need the device runner. |
 | Swift | No Xcode on Windows when this was written. Since then (macOS, 2026-12-08 and 2026-12-09) the Swift files and `project.pbxproj` were built and run on the simulator (Example-Swift), see docs/Remote-Config-Example.md. HarmonyOS (hvigor) and TypeScript (`tsc`) were compiled and run, see section 3. |
+
+## Badge round 2026-12-09 (Windows)
+
+| Item | Result |
+|:---|:---|
+| Sample files | All 17 formats of Example-Shared/Configurations set badges (Message `99+`, Discover orange `NEW`, Me dot, top-level `scaleOnce`, dark skin badge color `#FF453A`); HarmonyOS rawfile copies and the mini program's generated configuration.js updated. |
+| Fixes | Android: a "More" tab kept `performWhenTabBarItemsReady` from ever running (GONE buttons have no width), so file badges were never shown with more than five tabs; a textproto map entry for `CYLTabBarItemBadgeAttributes` lost the style. HarmonyOS and the mini program: a dot no longer takes the top-level animation (rule 8). |
+| Tests | Android cyltabbar 228, cylbadge 16, example-remoteconfig 17, tabpages 11 pass; HarmonyOS node 7 (cyltabbar) and hvigor BUILD SUCCESSFUL; mini program `npm test` 365 pass. |
+| iOS (Mac) | The `.binpb` sample now has fields 63, 64 and 16; iOS's schema lists them since `311b84130`. To check on the Mac: scripts/configuration-tests with the new samples, and a textproto `CYLTabBarItemBadgeAttributes { key value }` entry (Android had to turn it into a dictionary). |
+| Screenshot | [Android, labeled](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/android-remote-config-badges-from-configuration.png). Rubric 71/100 after merging the iOS round. |

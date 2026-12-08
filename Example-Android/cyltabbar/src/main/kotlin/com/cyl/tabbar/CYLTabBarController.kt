@@ -1354,7 +1354,9 @@ open class CYLTabBarController(val activity: FragmentActivity) {
      * [CN] Tab 按钮布局完成后执行 `block`（已布局时立即执行），例如在按钮上显示角标。
      */
     fun performWhenTabBarItemsReady(block: (CYLTabBarController) -> Unit) {
-        val ready = { tabBar.isLaidOut && tabBar.tabBarButtonArray.all { it.width > 0 } }
+        // [EN] Only the buttons on the bar: a tab under "More" keeps a GONE button that never gets a width, so with more than five tabs the block
+        //      never ran (fixed 2026-12-09). [CN] 只看 TabBar 上的按钮：「更多」中的 Tab 保留一个 GONE 按钮，它永远没有宽度，因此超过五个 Tab 时 block 从不执行（2026-12-09 修复）。
+        val ready = { tabBar.isLaidOut && tabBar.tabBarButtonArray.filter { it.visibility != View.GONE }.all { it.width > 0 } }
         if (ready()) return block(this)
         // [EN] Waits for whichever comes first: a global layout, or a layout of the tab bar itself. A view laid out by hand,
         //      outside a layout pass (React Native lays out its native views itself), gets no global layout event, so waiting

@@ -578,10 +578,10 @@ function cylBadgeValueText(value) {
  * [EN] The badge a tab or plus button map sets at initialization (docs/Configuration-File.md, "Badges in a configuration"):
  *      `CYLTabBarItemBadgeValue` ("" none, "dot" a red dot, else the text; a number becomes its text) and `CYLTabBarItemBadgeAttributes`
  *      (the `CYLBadgeAttributeKey` keys; the value wins over its `value`). `animation`: `CYLTabBarControllerBadgeAnimationType`, used when the
- *      style has none. null when the map sets neither key. Returns {value, attributes}, the arguments of `cylShowBadgeValue`.
+ *      style has none (never for a dot). null when the map sets neither key. Returns {value, attributes}, the arguments of `cylShowBadgeValue`.
  * [CN] Tab 或 PlusButton map 在初始化时设置的角标（docs/Configuration-File.md，“配置中的角标”）：`CYLTabBarItemBadgeValue`（"" 无，"dot" 红点，
  *      其他为文字；数字转为文字）与 `CYLTabBarItemBadgeAttributes`（`CYLBadgeAttributeKey` 的键；前者优先于其中的 `value`）。`animation`：
- *      `CYLTabBarControllerBadgeAnimationType`，样式中没有动画时使用。两个键都没有时为 null。返回 {value, attributes}，即 `cylShowBadgeValue` 的参数。
+ *      `CYLTabBarControllerBadgeAnimationType`，样式中没有动画时使用（红点除外）。两个键都没有时为 null。返回 {value, attributes}，即 `cylShowBadgeValue` 的参数。
  */
 function cylConfigurationBadge(attributes, animation) {
   if (!attributes || typeof attributes !== 'object') return null;
@@ -593,7 +593,8 @@ function cylConfigurationBadge(attributes, animation) {
   const style = hasMap ? { ...map } : {};
   const text = cylBadgeValueText(hasValue ? value : style.value);
   delete style.value;
-  if (style.animation === undefined && typeof animation === 'string' && animation) style.animation = animation;
+  // [EN] A dot animates only with an animation of its own, as on iOS and Android. [CN] 红点仅在自身指定动画时播放，与 iOS、Android 相同。
+  if (style.animation === undefined && text !== 'dot' && typeof animation === 'string' && animation) style.animation = animation;
   return { value: text === 'dot' ? '•' : text, attributes: style };
 }
 

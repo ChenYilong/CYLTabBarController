@@ -48,3 +48,32 @@ test('the top-level animation: a name in any case or its number; unknown is unde
   assert.equal(cylBadgeAnimationIndexOfName(12), undefined);
   assert.equal(cylBadgeAnimationIndexOfName(undefined), undefined);
 });
+
+// [EN] Edge cases (step 12): an invalid style never throws; the badge parser of :cylbadge drops what it cannot read, so the default look stays.
+// [CN] 边界情况（第 12 步）：无效样式不会抛出异常；:cylbadge 的角标解析器丢弃无法读取的值，因此保留默认外观。
+test('invalid styles: attributes that are not a dictionary are ignored, unreadable values keep the default', async () => {
+  const { cylParseBadgeAttributes } = await import('../../cylbadge/src/main/ets/CYLBadgeAttributeParser.ts');
+  assert.deepEqual(cylBadgeStyle({ CYLTabBarItemBadgeValue: '2', CYLTabBarItemBadgeAttributes: 'red' }), { value: '2' });
+  assert.deepEqual(cylBadgeStyle({ CYLTabBarItemBadgeValue: [1, 2] }), { value: '' }, 'neither text nor a number: no badge');
+  const style = cylBadgeStyle({ CYLTabBarItemBadgeValue: '3', CYLTabBarItemBadgeAttributes: { color: 'not a color', radius: 'big', animation: 'wiggle', unknownKey: 1 } });
+  assert.equal(style.value, '3');
+  const parsed = cylParseBadgeAttributes(style);
+  const plain = cylParseBadgeAttributes({ value: '3' });
+  assert.equal(parsed.color, plain.color, 'an unreadable color is the default');
+  assert.equal(parsed.radius, plain.radius, 'an unreadable radius is the default');
+  assert.equal(cylBadgeAnimationIndexOfName('wiggle'), undefined);
+});
+
+// [EN] The shared sample (Example-Shared/Configurations, copied to rawfile/configurations): the badges the example shows.
+// [CN] 共用示例（Example-Shared/Configurations，复制到 rawfile/configurations）：示例显示的角标。
+test('the sample configuration carries the badges of every format', async () => {
+  const { readFileSync } = await import('node:fs');
+  const url = new URL('../../entry/src/main/resources/rawfile/configurations/cyl_tabbar_configuration.json', import.meta.url);
+  const configuration = JSON.parse(readFileSync(url, 'utf8'));
+  const styles = Object.fromEntries(configuration.CYLTabBarControllerTabBarItemsAttributes.map((item) => [item.CYLTabBarItemIdentifier, cylBadgeStyle(item)]));
+  assert.deepEqual(styles, { home: undefined, message: { value: '99+' }, discover: { color: '#FF9500', value: 'NEW' }, me: { value: 'dot' } });
+  assert.equal(cylBadgeAnimationIndexOfName(configuration.CYLTabBarControllerBadgeAnimationType), 9, 'scaleOnce');
+  assert.deepEqual(cylThemeBadgeStyle(configuration.CYLTabBarControllerThemes.dark, configuration), { color: '#FF453A' });
+  const shared = new URL('../../../../Example-Shared/Configurations/cyl_tabbar_configuration.json', import.meta.url);
+  assert.deepEqual(configuration, JSON.parse(readFileSync(shared, 'utf8')), 'the copy is the shared file');
+});

@@ -1,17 +1,19 @@
 
 1
 Protobufsystem:housesystem:house.fillzhome
-E
-Messagesystem:messagesystem:message.fillzmessagešios,android
-‡
+K
+Messagesystem:messagesystem:message.fillzmessagešios,androidú99+
+ 
 Discoversystem:safarisystem:safari.fillJ{1, 0, -1, 0}zdiscoverŠweb’8
-url1https://github.com/ChenYilong/CYLTabBarController
-<
-Mesystem:personsystem:person.fillR{0, -1}zme¢1.0.0{0, 0, 0, 0}{0, -2}"default*CYLConfigurationDemoB^
+url1https://github.com/ChenYilong/CYLTabBarControllerúNEW‚
+color#FF9500
+B
+Mesystem:personsystem:person.fillR{0, -1}zme¢1.0.0údot{0, 0, 0, 0}{0, -2}"default*CYLConfigurationDemoB^
 light*
 CYLTabBarItemSelectedTitleColor#007AFF)
-CYLTabBarItemSelectedIconColor#007AFFB‚
+CYLTabBarItemSelectedIconColor#007AFFB°
 dark*
 CYLTabBarItemSelectedTitleColor#0A84FF)
 CYLTabBarItemSelectedIconColor#0A84FF#
-CYLTabBarBackgroundColor#1C1C1EJlightRdarkZCYLConfigurationDemo
+CYLTabBarBackgroundColor#1C1C1E,
+!CYLTabBarItemBadgeBackgroundColor#FF453AJlightRdarkZCYLConfigurationDemo‚	scaleOnce

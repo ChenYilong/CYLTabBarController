@@ -2,6 +2,8 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>CYLTabBarControllerBadgeAnimationType</key>
+	<string>scaleOnce</string>
 	<key>CYLTabBarControllerContext</key>
 	<string>CYLConfigurationDemo</string>
 	<key>CYLTabBarControllerDarkThemeIdentifier</key>
@@ -30,6 +32,8 @@
 			<string>Plist</string>
 		</dict>
 		<dict>
+			<key>CYLTabBarItemBadgeValue</key>
+			<string>99+</string>
 			<key>CYLTabBarItemIdentifier</key>
 			<string>message</string>
 			<key>CYLTabBarItemImage</key>
@@ -42,6 +46,13 @@
 			<string>Message</string>
 		</dict>
 		<dict>
+			<key>CYLTabBarItemBadgeAttributes</key>
+			<dict>
+				<key>color</key>
+				<string>#FF9500</string>
+			</dict>
+			<key>CYLTabBarItemBadgeValue</key>
+			<string>NEW</string>
 			<key>CYLTabBarItemIdentifier</key>
 			<string>discover</string>
 			<key>CYLTabBarItemImage</key>
@@ -61,6 +72,8 @@
 			<string>Discover</string>
 		</dict>
 		<dict>
+			<key>CYLTabBarItemBadgeValue</key>
+			<string>dot</string>
 			<key>CYLTabBarItemIdentifier</key>
 			<string>me</string>
 			<key>CYLTabBarItemImage</key>
@@ -85,6 +98,8 @@
 		<dict>
 			<key>CYLTabBarBackgroundColor</key>
 			<string>#1C1C1E</string>
+			<key>CYLTabBarItemBadgeBackgroundColor</key>
+			<string>#FF453A</string>
 			<key>CYLTabBarItemSelectedIconColor</key>
 			<string>#0A84FF</string>
 			<key>CYLTabBarItemSelectedTitleColor</key>
