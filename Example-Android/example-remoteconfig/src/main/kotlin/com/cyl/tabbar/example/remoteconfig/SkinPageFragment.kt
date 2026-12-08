@@ -70,8 +70,8 @@ class SkinPageFragment : Fragment() {
             val text = Skins.textOn(colors)
             listOf(title, status, gap).forEach { it.setTextColor(text) }
             title.text = "${arguments?.getString("tab").orEmpty().replaceFirstChar { it.uppercase() }} · skin ${activity.skin}"
-            status.text = activity.statusLine
-            gap.text = activity.serverLine()
+            status.text = "${activity.statusLine}\n${activity.badgesLine()}"
+            gap.text = "${activity.serverLine()} | server badge message=${FakeRemoteConfigBackend.badge(context, "message").orEmpty().ifEmpty { "none" }}"
             holder.update(listOf(
                 DemoSection("Client (the app)", listOf(
                     row("Fetch & apply now", "Live: the values are activated at once, no restart, no new tab bar.") { activity.fetch(MainActivity.Mode.LIVE) },
@@ -94,6 +94,13 @@ class SkinPageFragment : Fragment() {
                 )),
                 DemoSection("Publish a skin (the app changes only when it fetches)", Skins.consoleSkins.map { name ->
                     row(name, "Publishes $name to the fake server as a new template version.") { republish(name) }
+                }),
+                // [EN] A fixed badge, the kind Remote Config suits (not a live count): CYLTabBarItemBadgeValue of the Message tab. [CN] 适合 Remote Config 的固定角标（不是实时计数）：Message Tab 的 CYLTabBarItemBadgeValue。
+                DemoSection("Publish a badge on Message (CYLTabBarItemBadgeValue)", listOf("NEW", "dot", "12", "none").map { value ->
+                    row("Badge: $value", "Publishes CYLTabBarItemBadgeValue = ${if (value == "none") "\"\"" else "\"$value\""} for the Message tab; the app shows it after a fetch.") {
+                        FakeRemoteConfigBackend.publishBadge(context, "message", if (value == "none") "" else value)
+                        activity.listeners.toList().forEach { it() }
+                    }
                 }),
             )) { tapped -> subtitles[tapped] }
         }

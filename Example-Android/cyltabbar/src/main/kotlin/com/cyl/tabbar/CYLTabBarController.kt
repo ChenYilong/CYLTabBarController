@@ -642,10 +642,95 @@ open class CYLTabBarController(val activity: FragmentActivity) {
         identifierList(normalized[CYLConstants.CYLTabBarControllerLoginRequiredTabBarItemIdentifiers])?.let { cyl_loginRequiredTabBarItemIdentifiers = it }
         CYLTabBarConfiguration.boolValue(normalized[CYLConstants.CYLTabBarControllerUnloadsUnselectedViewsOnMemoryWarning])?.let { unloadsUnselectedViewsOnMemoryWarning = it }
         identifierList(normalized[CYLConstants.CYLTabBarControllerKeepsLoadedTabBarItemIdentifiers])?.let { cyl_keepsLoadedTabBarItemIdentifiers = it }
+        cyl_badgeAnimationTypeOfConfiguration = CYLConfigurationBadges.animationType(normalized[CYLConstants.CYLTabBarControllerBadgeAnimationType])
+        // [EN] The badges belong to the kept tabs (rule 3): a tab left out by its platforms, version or missing page takes its badge along.
+        // [CN] 角标属于保留下来的 Tab（规则 3）：因平台、版本或缺少页面被排除的 Tab 连同其角标一起移除。
+        cyl_configurationBadgeStyles = items.map { CYLConfigurationBadges.style(it) }
+        @Suppress("UNCHECKED_CAST")
+        val plusBadge = CYLConfigurationBadges.style(normalized[CYLConstants.CYLTabBarControllerPlusButton] as? Map<String, Any?>)
         setViewControllers(pages, items)
         cyl_adoptPendingPages()
         (normalized[CYLConfigurationThemes.INFO_KEY] as? CYLConfigurationThemes.Info)?.let { cyl_applyConfigurationThemes(it) }
+        cyl_applyConfigurationBadges(plusBadge)
         cyl_didInitialize()
+    }
+
+    // MARK: - Badges of a configuration 配置中的角标
+
+    /**
+     * [EN] `CYLTabBarControllerBadgeAnimationType` of the configuration: the animation of a configuration badge without one of its own. null: none.
+     * [CN] 配置的 `CYLTabBarControllerBadgeAnimationType`：没有自身动画的配置角标所用的动画。null：无。
+     */
+    var cyl_badgeAnimationTypeOfConfiguration: CYLEnums.CYLBadgeAnimationType? = null
+        private set
+
+    /** [EN] Each kept tab's badge style from the configuration (null: none), by tab index. [CN] 配置中每个保留 Tab 的角标样式（null 表示无），按 Tab 下标。 */
+    private var cyl_configurationBadgeStyles: List<Map<String, Any?>?> = emptyList()
+
+    /** [EN] The badge look the current skin gives every tab (`CYLTabBarItemBadgeBackgroundColor`, `…PositionAdjustment`). [CN] 当前皮肤给所有 Tab 的角标外观。 */
+    private var cyl_themeBadgeStyle: Map<String, Any?> = emptyMap()
+
+    /**
+     * [EN] Shows the configuration's badges once the tab buttons (and the plus button) exist, once: a later skin switch, `updateTabBarItemAtIndex`
+     *      or reload never brings a file badge back (rule 5), and a badge the app showed before the buttons were ready wins.
+     * [CN] Tab 按钮（与 PlusButton）存在后显示配置中的角标，只显示一次：之后的换肤、`updateTabBarItemAtIndex` 或重新加载不会恢复文件中的角标（规则 5），
+     *      按钮就绪前 App 已显示的角标优先。
+     */
+    private fun cyl_applyConfigurationBadges(plusStyle: Map<String, Any?>?) {
+        val styles = cyl_configurationBadgeStyles
+        if (styles.all { it == null } && plusStyle == null) return
+        val fallback = cyl_badgeAnimationTypeOfConfiguration ?: CYLEnums.CYLBadgeAnimationType.None
+        val items = tabBarItems
+        performWhenTabBarItemsReady { controller ->
+            // [EN] The tabs were replaced before the buttons were ready: the file's badges belonged to the old ones. [CN] 按钮就绪前 Tab 已被替换：文件中的角标属于旧的 Tab。
+            if (controller.tabBarItems.size != items.size) return@performWhenTabBarItemsReady
+            controller.tabBarItems.forEachIndexed { index, item ->
+                val style = styles.getOrNull(index) ?: return@forEachIndexed
+                val button = item.cyl_visiableTabButton
+                if (button == null) {
+                    // [EN] A tab under "More" (rule 6): kept on its item. [CN] 位于「更多」中的 Tab（规则 6）：保存在其 item 上。
+                    CYLConfigurationBadges.text(style[CYLBadgeAttributeKey.VALUE]).takeIf { it.isNotEmpty() && item.badgeValue == null }?.let { item.badgeValue = it }
+                    return@forEachIndexed
+                }
+                if (button.isShowingBadge || item.badgeValue != null) return@forEachIndexed
+                CYLConfigurationBadges.show(button, cyl_themeBadgeStyle + style, fallback)
+            }
+            if (plusStyle != null) controller.cyl_whenPlusButtonReady { plus ->
+                if (!plus.cylIsShowBadge()) CYLConfigurationBadges.show(plus, plusStyle, fallback)
+            }
+        }
+    }
+
+    /** [EN] Runs `block` with the plus button, now or once a layout adds it (it can join after the tab buttons). [CN] 用 PlusButton 执行 `block`，立即或在布局加入它之后（它可能晚于 Tab 按钮）。 */
+    private fun cyl_whenPlusButtonReady(block: (CYLPlusButton) -> Unit) {
+        tabBar.plusButton?.takeIf { it.width > 0 }?.let { return block(it) }
+        tabBar.addOnLayoutChangeListener(object : View.OnLayoutChangeListener {
+            override fun onLayoutChange(v: View, left: Int, top: Int, right: Int, bottom: Int, oldLeft: Int, oldTop: Int, oldRight: Int, oldBottom: Int) {
+                val plus = tabBar.plusButton?.takeIf { it.width > 0 } ?: return
+                tabBar.removeOnLayoutChangeListener(this)
+                block(plus)
+            }
+        })
+    }
+
+    /**
+     * [EN] The badge look (not the value) on every tab button: the skin's `CYLTabBarItemBadgeBackgroundColor` / `…PositionAdjustment`, under the
+     *      tab's own `CYLTabBarItemBadgeAttributes`. Run after every rebuild of the buttons, so a runtime badge keeps the skin's look.
+     * [CN] 每个 Tab 按钮的角标外观（不含值）：皮肤的 `CYLTabBarItemBadgeBackgroundColor` / `…PositionAdjustment`，其上为该 Tab 自己的
+     *      `CYLTabBarItemBadgeAttributes`。每次重建按钮后执行，使运行时的角标也保持皮肤的外观。
+     */
+    private fun cyl_applyBadgeLook(previousThemeKeys: Set<String> = emptySet()) {
+        val theme = cyl_themeBadgeStyle
+        if (theme.isEmpty() && previousThemeKeys.isEmpty()) return
+        performWhenTabBarItemsReady { controller ->
+            controller.tabBar.tabBarButtonArray.forEachIndexed { index, button ->
+                val own = cyl_configurationBadgeStyles.getOrNull(index).orEmpty()
+                val reset = previousThemeKeys - theme.keys - own.keys
+                if (reset.isNotEmpty()) button.cylResetBadgeAttributes(reset)
+                val look = theme.filterKeys { it !in own } + own.filterKeys { it in theme || it in previousThemeKeys }
+                if (look.isNotEmpty()) button.cylApplyBadgeAttributes(look)
+            }
+        }
     }
 
     /**
@@ -744,6 +829,8 @@ open class CYLTabBarController(val activity: FragmentActivity) {
         cyl_pagesHost?.cyl_pagesDidChange()
         commitPages()
         tabBar.cyl_reloadTabButtons()
+        // [EN] New buttons get the skin's badge look again (a carried-over badge keeps it). [CN] 新按钮重新获得皮肤的角标外观（转移过来的角标保持该外观）。
+        cyl_applyBadgeLook()
         cyl_addTabBarItemAnimations()
         loadImageURLs()
         cyl_applyLaunchTabBarThemeIfNeeded()
@@ -1087,6 +1174,14 @@ open class CYLTabBarController(val activity: FragmentActivity) {
         val merged = ArrayList(tabBarItemsAttributes)
         merged[index] = current + attributes
         setViewControllers(viewControllers, merged)
+        // [EN] Badge keys given to this update are an explicit change: shown now (an update without them keeps the tab's current badge).
+        // [CN] 本次更新中给出的角标键是明确的修改：立即显示（不含这些键的更新保留 Tab 当前的角标）。
+        CYLConfigurationBadges.style(attributes)?.let { style ->
+            val fallback = cyl_badgeAnimationTypeOfConfiguration ?: CYLEnums.CYLBadgeAnimationType.None
+            performWhenTabBarItemsReady { controller ->
+                controller.tabBarItems.getOrNull(index)?.cyl_visiableTabButton?.let { CYLConfigurationBadges.show(it, cyl_themeBadgeStyle + style, fallback) }
+            }
+        }
         cyl_postTabBarItemChanges(previous, tabBarItemsAttributes)
     }
 
@@ -1844,6 +1939,7 @@ open class CYLTabBarController(val activity: FragmentActivity) {
         if (tabBarTheme == null) {
             originalAttributes?.let { setViewControllers(viewControllers, it) }
             if (styleChanged) tabBar.cyl_refreshForStyle()
+            cyl_setThemeBadgeStyle(emptyMap())
             cyl_postThemeDidApply(previous, null)
             return
         }
@@ -1877,7 +1973,15 @@ open class CYLTabBarController(val activity: FragmentActivity) {
         }
         if (styleChanged) tabBar.cyl_refreshForStyle()
         tabBarTheme.cyl_customizeTabBarController(this)
+        cyl_setThemeBadgeStyle(CYLConfigurationBadges.themeStyle { name -> tabBarTheme.cyl_themeValueForName(name, activity) })
         cyl_postThemeDidApply(previous, tabBarTheme)
+    }
+
+    /** [EN] A new skin's badge look; a key the old skin set and the new one does not goes back to its default. [CN] 新皮肤的角标外观；旧皮肤设置而新皮肤没有的键恢复默认值。 */
+    private fun cyl_setThemeBadgeStyle(style: Map<String, Any?>) {
+        val previous = cyl_themeBadgeStyle.keys
+        cyl_themeBadgeStyle = style
+        cyl_applyBadgeLook(previous)
     }
 
     /**

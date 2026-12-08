@@ -1,6 +1,12 @@
 {
   "CYLTabBarControllerStyleType": "default",
   "CYLTabBarControllerThemeIdentifier": "Default",
+  "CYLTabBarControllerContext": "CYLRemoteConfigSkinDemo",
+  "CYLTabBarControllerPlusButton": {
+    "CYLTabBarItemTitle": "Publish",
+    "CYLTabBarItemImage": "system:plus.circle.fill",
+    "CYLTabBarItemIdentifier": "publish"
+  },
   "CYLTabBarControllerTabBarItemsAttributes": [
     {
       "CYLTabBarItemTitle": "Local Home",

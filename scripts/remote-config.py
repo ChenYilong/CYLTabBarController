@@ -132,7 +132,41 @@ GEOMETRY_KEYS = (
     (re.compile(r"^CYLTabBar(Controller|Item)?Image(Insets)$"), 4),
     (re.compile(r"^CYLTabBar(Controller|Item)?(Title|Image)PositionAdjustment$"), 2),
     (re.compile(r"^CYLTabBar(Item)?(ImageURL|Lottie|Animation|PAG|Rive|GIF)Size$"), 2),
+    # [EN] Badges (docs/Configuration-File.md, "Setting badges at initialization"): the skin's badge offset, and the offset, smallest size and
+    #      text insets inside `CYLTabBarItemBadgeAttributes`. A badge text such as "12" is not a geometry and stays a string.
+    # [CN] 角标（docs/Configuration-File.md，“初始化时指定角标”）：皮肤的角标偏移，以及 `CYLTabBarItemBadgeAttributes` 中的偏移、最小尺寸与文字内边距。
+    #      "12" 这样的角标文字不是几何值，保持字符串。
+    (re.compile(r"^(CYLTabBarItemBadgePositionAdjustment|centerOffset|minimumSize)$"), 2),
+    (re.compile(r"^contentInsets$"), 4),
 )
+
+# [EN] A configuration with every badge key, checked by --self-test besides the sample files. [CN] 含所有角标键的配置，--self-test 在示例文件之外也检查它。
+BADGE_SAMPLE = {
+    "CYLTabBarControllerBadgeAnimationType": "scale",
+    "CYLTabBarItemBadgeBackgroundColor": "#FF9500",
+    "CYLTabBarItemBadgePositionAdjustment": "{2, -2}",
+    "CYLTabBarControllerTabBarItemsAttributes": [
+        {"CYLTabBarItemTitle": "Home", "CYLTabBarItemIdentifier": "home", "CYLTabBarItemBadgeValue": "dot"},
+        {"CYLTabBarItemTitle": "Message", "CYLTabBarItemIdentifier": "message", "CYLTabBarItemBadgeValue": "12",
+         "CYLTabBarItemBadgeAttributes": {"color": "#FF3B30", "maximumNumber": 99, "centerOffset": "{2, -2}",
+                                          "minimumSize": "{18, 18}", "contentInsets": "{1, 4, 1, 4}"}},
+    ],
+    "CYLTabBarControllerPlusButton": {"CYLTabBarItemImage": "system:plus", "CYLTabBarItemBadgeValue": "NEW"},
+}
+
+
+def badge_sample_problems():
+    """[EN] What is wrong with BADGE_SAMPLE as Remote Config parameters: the badge text "12" must stay a JSON string, the offsets become
+    arrays. [CN] BADGE_SAMPLE 作为 Remote Config 参数时的问题：角标文字 "12" 必须保持 JSON 字符串，偏移变为数组。"""
+    problems = []
+    items = json.loads(parameters_of(BADGE_SAMPLE)["CYLTabBarControllerTabBarItemsAttributes"][0])
+    if items[1].get("CYLTabBarItemBadgeValue") != "12":
+        problems.append("  FAIL badge sample: the badge text \"12\" did not stay a string")
+    if items[1]["CYLTabBarItemBadgeAttributes"].get("centerOffset") != [2, -2]:
+        problems.append("  FAIL badge sample: centerOffset did not become [2, -2]")
+    if parameters_of(BADGE_SAMPLE)["CYLTabBarItemBadgePositionAdjustment"] != ("[2,-2]", "JSON"):
+        problems.append("  FAIL badge sample: the skin's badge offset did not become a JSON array")
+    return problems
 
 
 def native_geometry(value, key=None):
@@ -356,7 +390,14 @@ def self_test():
             total_failures += len(failures)
             for failure in failures:
                 print(failure)
-    print(f"{total_checks} round trips, {total_failures} failures, {samples} sample configurations looked at")
+        # [EN] The badge keys, in a configuration of their own. [CN] 角标键，使用单独的一份配置。
+        checks, failures = _round_trips_for_configuration("BADGE_SAMPLE", BADGE_SAMPLE, work)
+        failures += badge_sample_problems()
+        total_checks += checks + 3
+        total_failures += len(failures)
+        for failure in failures:
+            print(failure)
+    print(f"{total_checks} round trips, {total_failures} failures, {samples} sample configurations looked at (and the badge sample)")
     return total_failures == 0 and total_checks > 0
 
 

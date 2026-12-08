@@ -1,0 +1,50 @@
+// [EN] Unit tests of CYLConfigurationBadges.ts (the badge keys of a configuration; docs/Configuration-File.md, "Badges in a configuration").
+//      The same cases as Android's CYLConfigurationBadgesTest. Node 22.18+: node --test CrossPlatform/harmonyos-cyltabbar/cyltabbar/test/*.test.mjs
+// [CN] CYLConfigurationBadges.ts（配置中的角标键；docs/Configuration-File.md，“配置中的角标”）的单元测试，与 Android 的 CYLConfigurationBadgesTest
+//      用例相同。Node 22.18+：node --test CrossPlatform/harmonyos-cyltabbar/cyltabbar/test/*.test.mjs
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import './cyl-ts-import.mjs';
+
+const { cylBadgeText, cylBadgeStyle, cylThemeBadgeStyle, cylBadgeAnimationIndexOfName, cylMergedBadgeStyle } =
+  await import('../src/main/ets/CYLConfigurationBadges.ts');
+
+test('a number becomes its text, a whole number without a fraction', () => {
+  assert.equal(cylBadgeText(5), '5');
+  assert.equal(cylBadgeText(5.0), '5');
+  assert.equal(cylBadgeText(2.5), '2.5');
+  assert.equal(cylBadgeText('12'), '12');
+  assert.equal(cylBadgeText(undefined), '');
+  assert.equal(cylBadgeText(true), '');
+});
+
+test('the value wins over the value inside the attributes and keeps the style', () => {
+  const style = cylBadgeStyle({ CYLTabBarItemBadgeValue: 3, CYLTabBarItemBadgeAttributes: { value: 'old', color: '#00FF00' } });
+  assert.deepEqual(style, { value: '3', color: '#00FF00' });
+  assert.deepEqual(cylBadgeStyle({ CYLTabBarItemBadgeAttributes: { value: 7 } }), { value: '7' }, 'attributes alone');
+  assert.deepEqual(cylBadgeStyle({ CYLTabBarItemBadgeValue: 'dot' }), { value: 'dot' });
+  assert.deepEqual(cylBadgeStyle({ CYLTabBarItemBadgeValue: '' }), { value: '' }, '"" is kept: no badge');
+  assert.equal(cylBadgeStyle({ CYLTabBarItemTitle: 'A' }), undefined, 'no badge key: no style');
+  assert.equal(cylBadgeStyle({ CYLTabBarItemBadgeAttributes: [1, 2] }), undefined, 'a list is not a style');
+});
+
+test('the skin badge keys: the skin first, then the top level', () => {
+  assert.deepEqual(cylThemeBadgeStyle({ CYLTabBarItemBadgeBackgroundColor: '#FF9500' }, { CYLTabBarItemBadgePositionAdjustment: '{2, -2}' }),
+    { color: '#FF9500', centerOffset: '{2, -2}' });
+  assert.deepEqual(cylThemeBadgeStyle(undefined, {}), {});
+});
+
+test('the tab style goes over the skin look', () => {
+  assert.deepEqual(cylMergedBadgeStyle({ color: '#FF9500', centerOffset: '{2, -2}' }, { value: '1', color: '#0000FF' }),
+    { color: '#0000FF', centerOffset: '{2, -2}', value: '1' });
+});
+
+test('the top-level animation: a name in any case or its number; unknown is undefined', () => {
+  assert.equal(cylBadgeAnimationIndexOfName('Scale'), 1);
+  assert.equal(cylBadgeAnimationIndexOfName('none'), 0);
+  assert.equal(cylBadgeAnimationIndexOfName('ScaleOnce'), 9);
+  assert.equal(cylBadgeAnimationIndexOfName(3), 3);
+  assert.equal(cylBadgeAnimationIndexOfName('wobble'), undefined);
+  assert.equal(cylBadgeAnimationIndexOfName(12), undefined);
+  assert.equal(cylBadgeAnimationIndexOfName(undefined), undefined);
+});

@@ -21,7 +21,31 @@ import { http } from '@kit.NetworkKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { util } from '@kit.ArkTS';
 import { router } from '@kit.ArkUI';
-import { CYLTabBarController, CYLTabBarConfiguration, CYLTabBarConfigurationResult } from 'cyltabbar';
+import { CYLTabBarController, CYLTabBarConfiguration, CYLTabBarConfigurationResult, CYLBadge } from 'cyltabbar';
+
+/**
+ * [EN] Shows `source`'s badge on `target`, a badge the tab bar already draws (the controller takes its `badges` once, then observes each one):
+ *      the value, the animation and the look the configuration gave (`CYLTabBarItemBadgeValue` / `…Attributes`). The demo's live update.
+ * [CN] 在 `target`（TabBar 已经绘制的角标；控制器只接收一次 `badges`，之后观察每个角标）上显示 `source` 的角标：配置给出的值、动画与外观
+ *      （`CYLTabBarItemBadgeValue` / `…Attributes`）。演示的实时更新。
+ */
+function cylShowBadge(target: CYLBadge, source: CYLBadge): void {
+  target.resetBadgeAppearance();
+  target.backgroundColor = source.backgroundColor;
+  target.textColor = source.textColor;
+  target.fontSize = source.fontSize;
+  target.centerOffset = source.centerOffset;
+  target.radius = source.radius;
+  target.maximumBadgeNumber = source.maximumBadgeNumber;
+  target.borderColor = source.borderColor;
+  target.borderWidth = source.borderWidth;
+  const value: string | null = source.value;
+  if (value === null) {
+    target.clearBadge();
+  } else if (value !== target.value) {
+    target.showBadgeValue(value, source.animationType);
+  }
+}
 
 const CYL_TAG: string = 'CYLRemoteConfigDemo';
 const CYL_TEMPLATE_FILE: string = 'RemoteConfigDemo/template.json';
@@ -140,6 +164,8 @@ struct RemoteConfigDemo {
   @State result?: CYLTabBarConfigurationResult = undefined;
   @State status: string = '';
   private defaults: Record<string, Object> = cylDefaults();
+  /** [EN] The tab bar's badges, given once; a load updates them in place. [CN] TabBar 的角标，只传入一次；每次加载原地更新。 */
+  private tabBadges: CYLBadge[] = [new CYLBadge(), new CYLBadge(), new CYLBadge()];
 
   aboutToAppear(): void {
     CYLTabBarConfiguration.imageResolver = (name: string) => CYL_SYSTEM_IMAGES[name] ?? $r('app.media.home_normal');
@@ -164,6 +190,8 @@ struct RemoteConfigDemo {
       }
       const merged = cylMerge(this.defaults, cylValuesFromTemplate(text));
       this.result = CYLTabBarConfiguration.resultWithConfiguration(merged, '1.0.0', false);
+      const badges = this.result.badges;
+      this.tabBadges.forEach((badge: CYLBadge, index: number) => cylShowBadge(badge, badges[index] ?? new CYLBadge()));
       this.report(name, true, undefined);
     } catch (error) {
       this.report(name, false, error as Error);
@@ -174,6 +202,19 @@ struct RemoteConfigDemo {
     const message = error === undefined ? 'null' : error.message;
     this.status = `source=${source} remote=${remote} error=${message}`;
     hilog.info(0x0000, CYL_TAG, '%{public}s', this.status);
+    hilog.info(0x0000, CYL_TAG, '%{public}s', this.badgesLine());
+  }
+
+  /** [EN] `badges=<tab>:<value> ...` (`none` when there is none), as the Android demo logs it. [CN] `badges=<Tab>:<值> ...`（没有时为 `none`），与 Android 演示相同。 */
+  private badgesLine(): string {
+    const shown: string[] = [];
+    this.tabBadges.forEach((badge: CYLBadge, index: number) => {
+      const value: string | null = badge.value;
+      if (value !== null) {
+        shown.push(`${this.result?.items[index]?.identifier ?? index}:${value.length === 0 ? 'dot' : value}`);
+      }
+    });
+    return `badges=${shown.length > 0 ? shown.join(' ') : 'none'}`;
   }
 
   @Builder
@@ -198,6 +239,7 @@ struct RemoteConfigDemo {
       if (this.result !== undefined) {
         CYLTabBarController({
           tabBarItemsAttributes: this.result.items,
+          badges: this.tabBadges,
           selectedIndex: $selectedIndex,
           tintColor: this.result.tintColor ?? '#FF8000',
           unselectedColor: this.result.unselectedColor ?? '#808080',

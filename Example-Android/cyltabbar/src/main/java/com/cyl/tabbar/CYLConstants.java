@@ -141,6 +141,21 @@ public final class CYLConstants {
     public static final String CYLTabBarControllerAutomaticPageRegistration = "CYLTabBarControllerAutomaticPageRegistration";
     public static final String CYLTabBarControllerTabBarItemAnimationSpeed = "CYLTabBarControllerTabBarItemAnimationSpeed";
     /**
+     * [EN] The badge a tab shows when the tab bar is built from a configuration (docs/Configuration-File.md, "Badges in a configuration"):
+     *      `CYLTabBarItemBadgeValue` is a string ("" or missing: none, "dot": a red dot, anything else: the text; a number becomes its text, 5 -> "5"),
+     *      `CYLTabBarItemBadgeAttributes` a map with the `CYLBadgeAttributeKey` keys; when both are set, the value replaces the map's `value`.
+     *      The same two keys inside `CYLTabBarControllerPlusButton` give the plus button its badge. `CYLTabBarControllerBadgeAnimationType`
+     *      (top level) is the animation of a badge without one of its own. Applied once, when the tab buttons exist; a badge set or cleared
+     *      at run time wins afterwards. Same names as iOS.
+     * [CN] 由配置创建 TabBar 时 Tab 显示的角标（docs/Configuration-File.md，“配置中的角标”）：`CYLTabBarItemBadgeValue` 为字符串（"" 或缺省：无，
+     *      "dot"：红点，其他：文字；数字转为文字，5 -> "5"），`CYLTabBarItemBadgeAttributes` 为包含 `CYLBadgeAttributeKey` 键的 map；两者都有时，
+     *      前者替换 map 中的 `value`。`CYLTabBarControllerPlusButton` 中的同名两个键设置 PlusButton 的角标。`CYLTabBarControllerBadgeAnimationType`
+     *      （顶层）是没有自身动画的角标所用的动画。Tab 按钮创建后应用一次；之后运行时设置或清除的角标优先。与 iOS 同名。
+     */
+    public static final String CYLTabBarItemBadgeValue = "CYLTabBarItemBadgeValue";
+    public static final String CYLTabBarItemBadgeAttributes = "CYLTabBarItemBadgeAttributes";
+    public static final String CYLTabBarControllerBadgeAnimationType = "CYLTabBarControllerBadgeAnimationType";
+    /**
      * [EN] The plus button of a configuration (CYLConfigurationPlusButton): a map, and a code-only tap action.
      * [CN] 配置中的 PlusButton（CYLConfigurationPlusButton）：一个 map，以及仅代码可用的点击回调。
      */
@@ -235,6 +250,14 @@ public final class CYLConstants {
     /** [EN] A skin value: the bar's interface style, "light", "dark" or "system", as on iOS. [CN] 皮肤值：TabBar 的界面样式，"light"、"dark" 或 "system"，与 iOS 相同。 */
     public static final String CYLTabBarUserInterfaceStyle = "CYLTabBarUserInterfaceStyle";
     public static final String CYLTabBarShadowColor = "CYLTabBarShadowColor";
+    /**
+     * [EN] Skin values for every tab's badge (first in the Mini Program, now on every platform): the badge color, and the offset of the badge from its
+     *      default place, "{x, y}" or [x, y] in dp. A tab whose `CYLTabBarItemBadgeAttributes` sets `color` / `centerOffset` keeps its own.
+     * [CN] 作用于所有 Tab 角标的皮肤值（最初只在小程序，现在所有平台都支持）：角标颜色，以及角标相对默认位置的偏移，"{x, y}" 或 [x, y]，单位 dp。
+     *      在 `CYLTabBarItemBadgeAttributes` 中设置了 `color` / `centerOffset` 的 Tab 保留自己的值。
+     */
+    public static final String CYLTabBarItemBadgeBackgroundColor = "CYLTabBarItemBadgeBackgroundColor";
+    public static final String CYLTabBarItemBadgePositionAdjustment = "CYLTabBarItemBadgePositionAdjustment";
     /**
      * [EN] Skin value names of the bar's images and item layout, as on iOS (`UITabBarAppearance`). [CN] TabBar 图片与 Item 布局的皮肤值名称，与 iOS 相同（`UITabBarAppearance`）。
      */

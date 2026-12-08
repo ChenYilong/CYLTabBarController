@@ -14,7 +14,7 @@
     },
     "CYLTabBarControllerTabBarItemsAttributes": {
       "defaultValue": {
-        "value": "[{\"CYLTabBarItemTitle\": \"Remote Home\", \"CYLTabBarItemImage\": \"system:house\", \"CYLTabBarItemSelectedImage\": \"system:house.fill\", \"CYLTabBarItemIdentifier\": \"home\"}, {\"CYLTabBarItemTitle\": \"Remote Message\", \"CYLTabBarItemImage\": \"system:message\", \"CYLTabBarItemSelectedImage\": \"system:message.fill\", \"CYLTabBarItemIdentifier\": \"message\"}, {\"CYLTabBarItemTitle\": \"Remote Me\", \"CYLTabBarItemImage\": \"system:person\", \"CYLTabBarItemSelectedImage\": \"system:person.fill\", \"CYLTabBarItemIdentifier\": \"me\"}]"
+        "value": "[{\"CYLTabBarItemTitle\": \"Remote Home\", \"CYLTabBarItemImage\": \"system:house\", \"CYLTabBarItemSelectedImage\": \"system:house.fill\", \"CYLTabBarItemIdentifier\": \"home\"}, {\"CYLTabBarItemTitle\": \"Remote Message\", \"CYLTabBarItemImage\": \"system:message\", \"CYLTabBarItemSelectedImage\": \"system:message.fill\", \"CYLTabBarItemIdentifier\": \"message\", \"CYLTabBarItemBadgeValue\": \"NEW\"}, {\"CYLTabBarItemTitle\": \"Remote Me\", \"CYLTabBarItemImage\": \"system:person\", \"CYLTabBarItemSelectedImage\": \"system:person.fill\", \"CYLTabBarItemIdentifier\": \"me\", \"CYLTabBarItemBadgeValue\": \"dot\"}]"
       },
       "valueType": "JSON"
     }

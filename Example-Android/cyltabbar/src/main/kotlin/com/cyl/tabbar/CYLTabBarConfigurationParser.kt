@@ -1716,6 +1716,8 @@ private object CYLProtobufSchema {
         "CYLTabBarGIFURL", "CYLTabBarGIFFilePath", "CYLTabBarGIFSize", "CYLTabBarGIFDarkURL", "CYLTabBarGIFDarkFilePath",
         // [EN] Icon rendering mode (#787), field 62. [CN] 图标渲染方式（#787），字段 62。
         "CYLTabBarItemIconRenderingMode",
+        // [EN] The badge at initialization, fields 63–64. [CN] 初始化时的角标，字段 63–64。
+        "CYLTabBarItemBadgeValue", "map:CYLTabBarItemBadgeAttributes",
     )
 
     private fun field(entry: String): Pair<String, String> =
@@ -1738,6 +1740,8 @@ private object CYLProtobufSchema {
             13 to ("CYLTabBarControllerIconRenderingMode" to "string"),
             14 to ("CYLTabBarControllerIconColor" to "string"),
             15 to ("CYLTabBarControllerSelectedIconColor" to "string"),
+            // [EN] The animation of configuration badges. [CN] 配置角标的动画。
+            16 to ("CYLTabBarControllerBadgeAnimationType" to "string"),
         ),
         "CYLTabBarTheme" to mapOf(1 to ("CYLTabBarThemeIdentifier" to "string"), 2 to ("CYLTabBarThemeValues" to "map")),
         "CYLTabBarItem" to itemFields.withIndex().filter { it.value != null }.associate { (index, entry) -> index + 1 to field(entry!!) },

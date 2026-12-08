@@ -43,7 +43,7 @@
 | &nbsp;&nbsp;&nbsp;&nbsp;↳ [结论](#cn结论) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Findings](#enfindings) |
 | &nbsp;&nbsp;&nbsp;&nbsp;↳ [缺失的键](#cn缺失的键) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Missing keys](#enmissing-keys) |
 | &nbsp;&nbsp;&nbsp;&nbsp;↳ [缺少对应配置键的现有参数](#cn缺少对应配置键的现有参数) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Existing parameters that have no configuration key](#enexisting-parameters-that-have-no-configuration-key) |
-| &nbsp;&nbsp;&nbsp;&nbsp;↳ [初始化时指定角标（拟定，未实现）](#cn初始化时指定角标拟定未实现) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Setting badges at initialization (proposed, not built)](#ensetting-badges-at-initialization-proposed-not-built) |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ [初始化时指定角标（Android、HarmonyOS、小程序已实现）](#cn初始化时指定角标androidharmonyos小程序已实现) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Setting badges at initialization (built on Android, HarmonyOS and the Mini Program)](#ensetting-badges-at-initialization-built-on-android-harmonyos-and-the-mini-program) |
 | &nbsp;&nbsp;&nbsp;&nbsp;↳ [评分标准](#cn评分标准) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Scoring rubric](#enscoring-rubric) |
 | &nbsp;&nbsp;&nbsp;&nbsp;↳ [下一步步骤](#cn下一步步骤) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Next steps](#ennext-steps) |
 | [限制](#cn限制) | [Limits](#enlimits) |
@@ -115,6 +115,7 @@ let tabBarController = CYLTabBarController(configuration: [
 | `CYLTabBarControllerThemeIdentifier` | `NSString` | 字符串 / a string | 按字母顺序的第一个皮肤 / the first skin alphabetically | ✅ |
 | `CYLTabBarControllerDarkThemeIdentifier` | `NSString` | 字符串 / a string | 不跟随深色模式 / no Dark Mode skin | ✅ |
 | `CYLTabBarControllerThemeManagerName` | `NSString` | 字符串 / a string | TabBarController 的 `cyl_themeManager` / the controller's `cyl_themeManager` | 不适用 / N/A |
+| `CYLTabBarControllerBadgeAnimationType`（2026-12-09 起，1.101.1 之后的首个版本 / since 2026-12-09, the first release after 1.101.1） | `NSString`：`CYLBadgeAnimationType` 名称（`none`、`scale`、`shake`、`bounce`、`breathe`、`leftRightOnce`…），不区分大小写，或数字 0–9 / a `CYLBadgeAnimationType` name, any letter case, or 0–9 | 字符串；Protobuf 字段 16 / a string; Protobuf field 16 | `none`；无法识别的值忽略 / `none`; an unknown value is ignored | ✅ |
 
 ### [CN]新增的 item 键与文件中的写法
 ### [EN]New item keys and file values
@@ -140,6 +141,8 @@ let tabBarController = CYLTabBarController(configuration: [
 | `CYLTabBarItemIconRenderingMode`；整个 TabBar：`CYLTabBarControllerIconRenderingMode`、`CYLTabBarControllerIconColor`、`CYLTabBarControllerSelectedIconColor`（#787） | `"template"`（一张图随状态着色）、`"original"`（保持原色）或 `"automatic"`，不区分大小写，其他值移除并输出警告；TabBar 级的键作为没有单独设置的 Tab 的默认值，颜色写法同上。Protobuf 字段 62 与 13–15。见 [Tab-Item-Colors](Tab-Item-Colors.md)。 | `"template"` (one image tinted per state), `"original"` (own colors) or `"automatic"`, case-insensitive; other values are removed with a warning. The tab bar keys are the defaults of every tab without its own; colors are written as above. Protobuf fields 62 and 13–15. See [Tab-Item-Colors](Tab-Item-Colors.md). |
 | `CYLTabBarItemTitleFont`、`CYLTabBarItemSelectedTitleFont` | 数字（系统字体字号，如 `15`）、`"bold:15"`（指定字重的系统字体：ultralight、thin、light、regular、medium、semibold、bold、heavy、black）、`"Menlo-Regular:12"`（按名称）或 `{name, size, weight}`；字号 1–200，字体不存在时移除（B20）。 | A number (a system font size, e.g. `15`), `"bold:15"` (a system font with a weight: ultralight, thin, light, regular, medium, semibold, bold, heavy, black), `"Menlo-Regular:12"` (by name) or `{name, size, weight}`; size 1–200, removed when the font does not exist (B20). |
 | `CYLTabBarItemAccessibilityIdentifier`、`CYLTabBarItemAccessibilityLabel`、`CYLTabBarItemAccessibilityHint`、`CYLTabBarItemSelectedTitle` | 字符串（数字会转为字符串）。 | Strings (numbers become strings). |
+| `CYLTabBarItemBadgeValue`、`CYLTabBarItemBadgeAttributes`（2026-12-09 起 / since 2026-12-09） | 初始化时的角标：`""` 或缺省为无，`"dot"` 为红点，其他为文字；数字转为文字（`5` → `"5"`）。样式为 `CYLBadgeAttributeKey` 的键（`color`、`textColor`、`animation`、`radius`、`centerOffset`、`font`、`borderColor`、`borderWidth`、`maximumNumber`、`respectsReduceMotion`、`minimumSize`、`contentInsets`、`accessibilityDescription`），两者都有时前者替换样式中的 `value`。也可写在 `CYLTabBarControllerPlusButton` 中。Protobuf 字段 63–64。规则见[初始化时指定角标](#cn初始化时指定角标androidharmonyos小程序已实现)。 | The badge at initialization: `""` or missing none, `"dot"` a red dot, anything else the text; a number becomes its text (`5` → `"5"`). The style takes the `CYLBadgeAttributeKey` keys (`color`, `textColor`, `animation`, `radius`, `centerOffset`, `font`, `borderColor`, `borderWidth`, `maximumNumber`, `respectsReduceMotion`, `minimumSize`, `contentInsets`, `accessibilityDescription`); with both, the value replaces the style's `value`. Also inside `CYLTabBarControllerPlusButton`. Protobuf fields 63–64. Rules: [Setting badges at initialization](#ensetting-badges-at-initialization-built-on-android-harmonyos-and-the-mini-program). |
+| 皮肤值 / skin values `CYLTabBarItemBadgeBackgroundColor`、`CYLTabBarItemBadgePositionAdjustment`（最初只在小程序；2026-12-09 起 Android、HarmonyOS 也支持 / first in the Mini Program; Android and HarmonyOS since 2026-12-09） | 写在皮肤中（或顶层）：所有 Tab 角标的颜色与偏移（`"{x, y}"` 或 `[x, y]`）；Tab 自己的 `color` / `centerOffset` 优先。 | In a skin (or at the top level): the color and the offset (`"{x, y}"` or `[x, y]`) of every tab's badge; a tab's own `color` / `centerOffset` wins. |
 
 ## [CN]从文件或 URL 创建
 ## [EN]From a file or a URL
@@ -708,12 +711,12 @@ HarmonyOS: the item keys its configuration parser reads (`CYLTabBarConfiguration
 
 **Table C: per-badge settings of `CYLBadge` with no `CYLBadgeAttributeKey`**, so neither `badgeAttributes` nor a configuration can set them: `cylBadgeMargin`, `cylBadgeCornerRadius`, `cylBadgeFrame`, `cylDelayIfNeededForSeconds` (names as on Android's `View` properties). The new `cylBadgeTextAttributes` is iOS only by design. Decide for each whether it gets a style key; this is not part of the `6764a4e1` design.
 
-### [CN]初始化时指定角标（拟定，未实现）
-### [EN]Setting badges at initialization (proposed, not built)
+### [CN]初始化时指定角标（Android、HarmonyOS、小程序已实现）
+### [EN]Setting badges at initialization (built on Android, HarmonyOS and the Mini Program)
 
 | 中文 | English |
 |:---|:---|
-| 本节按用户要求使用英文（见右列）。 | The names and rules below are a **proposal** for the owner to confirm (step 3). They are not in the key tables above, because no code reads them yet. |
+| 本节按用户要求使用英文（见右列）。 | **Decided 2026-12-09 by the owner** (step 3): the proposed names below, merge rule (1), and the two theme badge keys go to every platform. Built on Android, HarmonyOS and the Mini Program on 2026-12-09 (table "Where it is built" below); iOS is the Mac session's (step 4). The keys are now in the key tables above. |
 
 | Proposed key | Where | Value | Maps to the existing runtime API |
 |:---|:---|:---|:---|
@@ -727,7 +730,18 @@ HarmonyOS: the item keys its configuration parser reads (`CYLTabBarConfiguration
 | 本节按用户要求使用英文（见右列）。 | **Rules.** (1) When both item keys are set, the badge's style is the attributes, and a present `CYLTabBarItemBadgeValue` replaces their `value`. This differs from the host view, where non-empty attributes replace `badgeValues` entirely, so that a Remote Config edit of one value does not drop the style. (2) A number is turned into a string (`5` → `"5"`, never `"5.0"`). (3) The badge belongs to the **item, not to an index**: a tab left out by `CYLTabBarItemPlatforms`, `CYLTabBarItemMinimumAppVersion` or a missing page must not move badges to its neighbours. (4) It is applied once the tab buttons exist, as the host view does. (5) A badge the app sets or clears at run time wins afterwards: a skin switch, `updateTabBarItem` of another attribute or a live re-apply must not restore the file's value. (6) A tab under "More" keeps its badge. (7) An invalid style value is ignored with a warning; the tab bar is still built. |
 | 本节按用户要求使用英文（见右列）。 | **Remote Config.** A top-level empty value is left out (Progress, rule 3), so a badge is cleared inside the items JSON (`""`), and the top-level animation key cannot be cleared by an empty string. A badge text such as `"12"` must stay a string: the converter writes it so. Remote Config is fetched rarely and chosen by audience: it suits a fixed badge (a "new" dot on a feature), **not a live count** such as unread messages, which stays on the runtime API. |
 | 本节按用户要求使用英文（见右列）。 | **"Since" record** (decision Q2): each new key is written down with the library version it first appears in. An older app ignores the keys. |
-| 本节按用户要求使用英文（见右列）。 | **Protocol Buffers**: `CYLTabBarItemBadgeValue` and `CYLTabBarItemBadgeAttributes` take `CYLTabBarItem` fields 63 and 64; `CYLTabBarControllerBadgeAnimationType` takes `CYLTabBarConfiguration` field 16. Check the numbers again before building. |
+| 本节按用户要求使用英文（见右列）。 | **Protocol Buffers**: `CYLTabBarItemBadgeValue` (string) and `CYLTabBarItemBadgeAttributes` (`map<string, string>`) take `CYLTabBarItem` fields 63 and 64; `CYLTabBarControllerBadgeAnimationType` takes `CYLTabBarConfiguration` field 16 (in `Example-Shared/Configurations/cyl_tabbar_configuration.proto` and Android's built-in schema). Map values are strings: the badge parsers read numeric strings and, since this change, `"true"` / `"false"` for `respectsReduceMotion` (Android). The plus button's message (field 12) is not in Android's built-in schema, so a binary file cannot give the plus button a badge on Android yet. |
+
+**Where it is built (2026-12-09).** "Run" is what was executed on Windows; nothing here was run on iOS.
+
+| Platform | Code | How a badge reaches the screen | Rules (1)–(7) | Run |
+|:---|:---|:---|:---|:---|
+| Android | `CYLConstants.java` (5 keys), `CYLConfigurationBadges.kt` (the core's one badge path, also used by `CYLTabBarHostView`), `CYLTabBarController.initWithConfiguration` / `updateTabBarItemAtIndex` / `cyl_applyTabBarTheme`, the proto schema | Once, when the tab buttons (and the plus button) are laid out (`performWhenTabBarItemsReady`). The skin keys are re-applied to the new buttons of every rebuild (look only, never the value). `updateTabBarItemAtIndex` with a badge key is an explicit change and shows it | (1) value over `value`; (2) `5.0` → `"5"`; (3) styles of the kept tabs, by index after filtering; (4) on layout; (5) applied once, a badge the app set first wins, carried over by `cyl_carryBadgesOver`; (6) a tab under "More" keeps a text badge on its item (`badgeValue`), a style is not kept; (7) unknown style values are skipped by `cylApplyBadgeAttributes` | `CYLConfigurationBadgesTest` (11 tests) |
+| Android host view (Flutter, React Native) | `CYLTabBarHostView.applyBadgeValues` | The configuration's badges show; the host view touches only a tab it was given a value for (or badged before), so the wrappers' empty default `badgeValues` no longer clear them. A prop value wins over the file (step 8's proposal) | as Android | `anEmptyHostPropKeepsTheFilesBadgeAndAHostValueWins` |
+| HarmonyOS | `CYLConfigurationBadges.ts` (pure, node-tested), `CYLTabBarConfiguration.resultWithConfiguration` → `result.badges`, `result.plusButtonBadge`, `result.badgeAnimationType` | The app passes `badges: result.badges` to `CYLTabBarController` (taken once, as every `@State`); the skin's color / offset are in each badge under the tab's own style | (1)–(3) in the result; (4) by ArkUI; (5) the controller takes `badges` once, later changes are the app's; (6) HarmonyOS has no "More"; (7) by `cylApplyBadgeAttributes` | `node --test` 5 tests; **not built with hvigor yet** |
+| Mini Program | `cyl_configuration.js` (`configurationBadge` on each item and the plus button, `badgeAnimationType`, the theme keys also at the top level and as lists), `cyl-tab-bar/index.js` (`cylApplyConfigurationBadges`) | Once per configuration content (a `setData` copy of the same configuration is not a new one), before hidden tabs are removed. A new configuration replaces the badges the previous one gave; a badge the app showed with `cylShowBadgeValue` wins | (1)–(5) as Android; (6) no "More"; (7) the theme offset ignores invalid values | `node --test` 5 new tests; `npm test` 351 pass; **not run in DevTools** |
+| Flutter, React Native | No change in the Dart / TypeScript layer: the configuration is passed to the native core as it is | Android: by the core and the host view fix above. iOS: waits for the iOS core | — | Not built in this change |
+| iOS | Not built (Mac session, step 4) | — | — | — |
 
 ```json
 {

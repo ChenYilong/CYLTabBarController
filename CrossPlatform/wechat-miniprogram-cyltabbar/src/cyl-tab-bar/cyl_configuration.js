@@ -565,6 +565,48 @@ function cylRenderingMode(value) {
 }
 
 /**
+ * [EN] The text of a badge value: a string as it is, a whole number without a fraction (5 and 5.0 -> "5"), anything else "".
+ * [CN] 角标值的文字：字符串原样使用，整数不带小数（5 与 5.0 -> "5"），其他为 ""。
+ */
+function cylBadgeValueText(value) {
+  if (typeof value === 'string') return value;
+  if (typeof value === 'number' && Number.isFinite(value)) return Number.isInteger(value) ? String(Math.trunc(value)) : String(value);
+  return '';
+}
+
+/**
+ * [EN] The badge a tab or plus button map sets at initialization (docs/Configuration-File.md, "Badges in a configuration"):
+ *      `CYLTabBarItemBadgeValue` ("" none, "dot" a red dot, else the text; a number becomes its text) and `CYLTabBarItemBadgeAttributes`
+ *      (the `CYLBadgeAttributeKey` keys; the value wins over its `value`). `animation`: `CYLTabBarControllerBadgeAnimationType`, used when the
+ *      style has none. null when the map sets neither key. Returns {value, attributes}, the arguments of `cylShowBadgeValue`.
+ * [CN] Tab 或 PlusButton map 在初始化时设置的角标（docs/Configuration-File.md，“配置中的角标”）：`CYLTabBarItemBadgeValue`（"" 无，"dot" 红点，
+ *      其他为文字；数字转为文字）与 `CYLTabBarItemBadgeAttributes`（`CYLBadgeAttributeKey` 的键；前者优先于其中的 `value`）。`animation`：
+ *      `CYLTabBarControllerBadgeAnimationType`，样式中没有动画时使用。两个键都没有时为 null。返回 {value, attributes}，即 `cylShowBadgeValue` 的参数。
+ */
+function cylConfigurationBadge(attributes, animation) {
+  if (!attributes || typeof attributes !== 'object') return null;
+  const value = attributes.CYLTabBarItemBadgeValue;
+  const map = attributes.CYLTabBarItemBadgeAttributes;
+  const hasValue = value !== undefined && value !== null;
+  const hasMap = map && typeof map === 'object' && !Array.isArray(map);
+  if (!hasValue && !hasMap) return null;
+  const style = hasMap ? { ...map } : {};
+  const text = cylBadgeValueText(hasValue ? value : style.value);
+  delete style.value;
+  if (style.animation === undefined && typeof animation === 'string' && animation) style.animation = animation;
+  return { value: text === 'dot' ? '•' : text, attributes: style };
+}
+
+/**
+ * [EN] An offset "{x, y}" from "{x, y}", [x, y] or {horizontal, vertical}; '' when it is none of them.
+ * [CN] 由 "{x, y}"、[x, y] 或 {horizontal, vertical} 得到 "{x, y}"；都不是时为 ''。
+ */
+function cylOffsetText(value) {
+  const numbers = value === undefined || value === null ? null : cylNumbers(value, ['horizontal', 'vertical']);
+  return numbers ? `{${numbers[0]}, ${numbers[1]}}` : '';
+}
+
+/**
  * [EN] One tab, or the plus button, as render data.
  * [CN] 一个 Tab 或 PlusButton 的渲染数据。
  */
@@ -612,6 +654,8 @@ function cylItem(attributes, environment, theme, defaults) {
     titleFontStyle: cylFont(attributes.CYLTabBarItemTitleFont),
     selectedTitleFontStyle: cylFont(attributes.CYLTabBarItemSelectedTitleFont) || cylFont(attributes.CYLTabBarItemTitleFont),
     imageSize: cylSize(attributes.CYLTabBarItemImageURLSize),
+    // [EN] The badge of the file, shown once per configuration by the component. [CN] 文件中的角标，由组件对每份配置显示一次。
+    configurationBadge: cylConfigurationBadge(attributes, defaults.badgeAnimationType),
     ...cylIconTint(attributes, theme, defaults),
   };
 }
@@ -730,6 +774,7 @@ function cylReadConfiguration(configuration, environment) {
     iconRenderingMode: cylRenderingMode(source.CYLTabBarControllerIconRenderingMode),
     iconColor: cylColor(source.CYLTabBarControllerIconColor),
     selectedIconColor: cylColor(source.CYLTabBarControllerSelectedIconColor),
+    badgeAnimationType: typeof source.CYLTabBarControllerBadgeAnimationType === 'string' ? source.CYLTabBarControllerBadgeAnimationType : '',
   };
   const attributesList = cylArray(source.CYLTabBarControllerTabBarItemsAttributes) || [];
   const items = attributesList
@@ -778,9 +823,11 @@ function cylReadConfiguration(configuration, environment) {
     themeIdentifiers: Object.keys(themes).sort((a, b) => String(a).localeCompare(String(b))),
     backgroundColor: themeValues.CYLTabBarBackgroundColor,
     shadowColor: themeValues.CYLTabBarShadowColor,
-    badgeBackgroundColor: themeValues.CYLTabBarItemBadgeBackgroundColor,
-    // [EN] UITabBarItemStateAppearance badgePositionAdjustment, "{x, y}". [CN] 角标偏移，"{x, y}"。
-    badgePositionAdjustment: typeof theme.CYLTabBarItemBadgePositionAdjustment === 'string' ? theme.CYLTabBarItemBadgePositionAdjustment : '',
+    // [EN] The skin's value, else the top level's, as on Android and HarmonyOS. [CN] 先取皮肤的值，否则取顶层的值，与 Android、HarmonyOS 相同。
+    badgeBackgroundColor: themeValues.CYLTabBarItemBadgeBackgroundColor || cylColor(source.CYLTabBarItemBadgeBackgroundColor),
+    // [EN] UITabBarItemStateAppearance badgePositionAdjustment, "{x, y}" (also [x, y]). [CN] 角标偏移，"{x, y}"（也接受 [x, y]）。
+    badgePositionAdjustment: cylOffsetText(theme.CYLTabBarItemBadgePositionAdjustment) || cylOffsetText(source.CYLTabBarItemBadgePositionAdjustment),
+    badgeAnimationType: defaults.badgeAnimationType,
   };
 }
 
@@ -788,6 +835,8 @@ module.exports = {
   CYLTabBarItemStyle: require('./cyl_tab_bar_item_style').CYLTabBarItemStyle,
   CYLGlassLensStyle: require('./cyl_tab_bar_item_style').CYLGlassLensStyle,
   cylReadConfiguration,
+  cylConfigurationBadge,
+  cylBadgeValueText,
   cylAnimationFragment,
   cylPAG,
   cylRive,

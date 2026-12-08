@@ -2,8 +2,11 @@ import { util } from '@kit.ArkTS';
 import { i18n } from '@kit.LocalizationKit';
 import { CYLLocalizationLanguage } from './CYLLocalization';
 import { CYLTabBarItemAttributes } from './CYLTabBarItem';
-import { CYLOffset } from 'cylbadge';
+import { CYLOffset, CYLBadge, CYLBadgeAnimationType, cylApplyBadgeAttributes, cylBadgeAnimationType } from 'cylbadge';
 import { CYLPlusButton } from './CYLPlusButton';
+import {
+  cylBadgeStyle, cylThemeBadgeStyle, cylBadgeAnimationIndexOfName, cylMergedBadgeStyle, CYLTabBarControllerBadgeAnimationType
+} from './CYLConfigurationBadges';
 import {
   CYLTabBarConfigurationParser, CYLTabBarConfigurationFormat, CYLTabBarConfigurationError, CYLTabBarConfigurationErrorCode
 } from './CYLTabBarConfigurationParser';
@@ -62,6 +65,19 @@ export interface CYLTabBarConfigurationResult {
    */
   userInterfaceStyle: string;
   plusButton?: CYLConfiguredPlusButton;
+  /**
+   * [EN] One badge per tab of `items` from `CYLTabBarItemBadgeValue` / `CYLTabBarItemBadgeAttributes` (a tab without either: no badge), with the
+   *      skin's `CYLTabBarItemBadgeBackgroundColor` / `…PositionAdjustment` under the tab's own style. Pass it as the controller's `badges`; a
+   *      badge the app changes afterwards wins (the result is not applied again). docs/Configuration-File.md, "Badges in a configuration".
+   * [CN] `items` 中每个 Tab 一个角标，来自 `CYLTabBarItemBadgeValue` / `CYLTabBarItemBadgeAttributes`（两者都没有的 Tab：无角标），皮肤的
+   *      `CYLTabBarItemBadgeBackgroundColor` / `…PositionAdjustment` 位于 Tab 自己的样式之下。作为控制器的 `badges` 传入；之后 App 修改的角标优先
+   *      （结果不会再次应用）。见 docs/Configuration-File.md，“配置中的角标”。
+   */
+  badges: CYLBadge[];
+  /** [EN] The plus button's badge (the same two keys in `CYLTabBarControllerPlusButton`). [CN] PlusButton 的角标（`CYLTabBarControllerPlusButton` 中的同名两个键）。 */
+  plusButtonBadge: CYLBadge;
+  /** [EN] `CYLTabBarControllerBadgeAnimationType`: the animation of a configuration badge without its own. [CN] 没有自身动画的配置角标所用的动画。 */
+  badgeAnimationType?: CYLBadgeAnimationType;
 }
 
 /**
@@ -346,9 +362,31 @@ export class CYLTabBarConfiguration {
     return isDarkSkin ? 'dark' : '';
   }
 
+  /**
+   * [EN] A badge showing `style` (value and look), animated with the style's own animation, else `fallback`. An empty style or value: no badge.
+   * [CN] 显示 `style`（值与外观）的角标，使用样式自身的动画，否则用 `fallback`。样式或值为空：无角标。
+   */
+  static badgeWithStyle(style: Record<string, Object> | undefined, fallback: CYLBadgeAnimationType | undefined): CYLBadge {
+    const badge = new CYLBadge();
+    if (style === undefined) {
+      return badge;
+    }
+    cylApplyBadgeAttributes(badge, style);
+    const value = typeof style['value'] === 'string' ? style['value'] as string : '';
+    if (value.length === 0) {
+      return badge;
+    }
+    const animation = style['animation'] !== undefined ? cylBadgeAnimationType(style) : (fallback ?? CYLBadgeAnimationType.None);
+    // [EN] "dot" is a red dot ("" in CYLBadge). [CN] "dot" 为红点（CYLBadge 中为 ""）。
+    badge.showBadgeValue(value === 'dot' ? '' : value, animation);
+    return badge;
+  }
+
   static resultWithConfiguration(configuration: Record<string, Object>, appVersion: string, darkMode: boolean): CYLTabBarConfigurationResult {
     const rawItems = configuration['CYLTabBarControllerTabBarItemsAttributes'];
     const items: CYLConfiguredTabBarItem[] = [];
+    // [EN] The badge styles of the kept tabs (rule 3: a tab left out takes its badge along). [CN] 保留下来的 Tab 的角标样式（规则 3：被排除的 Tab 连同角标一起移除）。
+    const badgeStyles: (Record<string, Object> | undefined)[] = [];
     const seen: string[] = [];
     if (Array.isArray(rawItems)) {
       (rawItems as Object[]).forEach((raw: Object) => {
@@ -395,6 +433,7 @@ export class CYLTabBarConfiguration {
           iconRenderingMode: CYLTabBarConfiguration.stringValue(item['CYLTabBarItemIconRenderingMode']),
         };
         items.push(configured);
+        badgeStyles.push(cylBadgeStyle(item));
       });
     }
     if (items.length === 0) {
@@ -418,6 +457,15 @@ export class CYLTabBarConfiguration {
       item.iconColor = item.iconColor ?? iconColor;
       item.selectedIconColor = item.selectedIconColor ?? selectedIconColor;
     });
+    const animationIndex = cylBadgeAnimationIndexOfName(configuration[CYLTabBarControllerBadgeAnimationType]);
+    const badgeAnimationType = animationIndex === undefined ? undefined : animationIndex as CYLBadgeAnimationType;
+    const themeBadge = cylThemeBadgeStyle(theme, configuration);
+    // [EN] Every tab gets the skin's look, also one without a badge now: a badge the app shows later has it. [CN] 每个 Tab 都获得皮肤的外观，现在没有角标的也一样：App 之后显示的角标会带有它。
+    const badges = badgeStyles.map((style: Record<string, Object> | undefined) =>
+      CYLTabBarConfiguration.badgeWithStyle(cylMergedBadgeStyle(themeBadge, style ?? {}), badgeAnimationType));
+    const plusRaw = configuration['CYLTabBarControllerPlusButton'];
+    const plusStyle = plusRaw !== null && plusRaw !== undefined && typeof plusRaw === 'object' && !Array.isArray(plusRaw)
+      ? cylBadgeStyle(plusRaw as Record<string, Object>) : undefined;
     return {
       context: typeof configuration['CYLTabBarControllerContext'] === 'string' ? configuration['CYLTabBarControllerContext'] as string : undefined,
       styleType: typeof configuration['CYLTabBarControllerStyleType'] === 'string' ? configuration['CYLTabBarControllerStyleType'] as string : 'default',
@@ -433,6 +481,9 @@ export class CYLTabBarConfiguration {
       themeIdentifier: typeof themeIdentifier === 'string' ? themeIdentifier : undefined,
       userInterfaceStyle: CYLTabBarConfiguration.userInterfaceStyle(configuration, theme, themeIdentifier),
       plusButton: CYLTabBarConfiguration.plusButtonWithConfiguration(configuration),
+      badges: badges,
+      plusButtonBadge: CYLTabBarConfiguration.badgeWithStyle(plusStyle, badgeAnimationType),
+      badgeAnimationType: badgeAnimationType,
     };
   }
 }

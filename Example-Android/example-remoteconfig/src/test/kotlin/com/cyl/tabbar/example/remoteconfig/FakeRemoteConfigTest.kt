@@ -102,4 +102,25 @@ class FakeRemoteConfigTest {
         assertNotEquals(plain.background, christmas.background)
         assertEquals(DemoTheme.all.first { it.name == "Christmas" }.bar, christmas.accent)
     }
+
+    @Test
+    fun theTemplateCarriesTheBadgesAndAPublishChangesOneTabOnly() {
+        assertEquals("NEW", FakeRemoteConfigBackend.badge(context, "message"))
+        assertEquals("dot", FakeRemoteConfigBackend.badge(context, "me"))
+        assertEquals(2, FakeRemoteConfigBackend.publishBadge(context, "message", "12"))
+        assertEquals("12", FakeRemoteConfigBackend.badge(context, "message"))
+        assertEquals("the other tab keeps its badge", "dot", FakeRemoteConfigBackend.badge(context, "me"))
+        assertEquals("the skin stays", "campaign", FakeRemoteConfigBackend.skin(context))
+        FakeRemoteConfigBackend.publishBadge(context, "message", "")
+        assertEquals("\"\" clears it", "", FakeRemoteConfigBackend.badge(context, "message"))
+    }
+
+    @Test
+    fun theOverlayKeepsTheBadgeKeysOfTheRemoteTabsByIdentifier() {
+        val overlay = SkinStore.overlayOf(mapOf("CYLTabBarControllerTabBarItemsAttributes" to listOf(
+            mapOf("CYLTabBarItemIdentifier" to "home", "CYLTabBarItemTitle" to "Remote Home"),
+            mapOf("CYLTabBarItemIdentifier" to "message", "CYLTabBarItemTitle" to "Remote Message", "CYLTabBarItemBadgeValue" to "NEW"),
+        )))
+        assertEquals(mapOf("message" to mapOf("CYLTabBarItemBadgeValue" to "NEW")), overlay[SkinStore.BADGES])
+    }
 }

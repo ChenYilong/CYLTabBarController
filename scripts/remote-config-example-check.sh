@@ -43,6 +43,13 @@ esac
 if [[ -n "${CYL_EXPECT_SKIN:-}" ]]; then
   case "$line" in *"skin=$CYL_EXPECT_SKIN "*) ;; *) echo "error: expected skin $CYL_EXPECT_SKIN" >&2; exit 1 ;; esac
 fi
+# [EN] The tab badges the remote values gave (the line after the apply), e.g. CYL_EXPECT_BADGES="message:NEW me:dot" (the bundled template's).
+# [CN] 远程值给出的 Tab 角标（应用后的那一行），例如 CYL_EXPECT_BADGES="message:NEW me:dot"（内置模板的角标）。
+if [[ -n "${CYL_EXPECT_BADGES:-}" ]]; then
+  badges="$(grep -o 'CYLRemoteConfigDemo: badges=.*' "$LOG" | tail -1 | sed 's/^CYLRemoteConfigDemo: badges=//' | tr -d '\r' || true)"
+  echo "badges: ${badges:-no badges line}"
+  [[ "$badges" == "$CYL_EXPECT_BADGES" ]] || { echo "error: expected badges $CYL_EXPECT_BADGES" >&2; exit 1; }
+fi
 if [[ -n "${CYL_EXPECT_SOURCE:-}" ]]; then
   case "$line" in *"source=$CYL_EXPECT_SOURCE"*) ;; *) echo "error: expected source $CYL_EXPECT_SOURCE" >&2; exit 1 ;; esac
 fi

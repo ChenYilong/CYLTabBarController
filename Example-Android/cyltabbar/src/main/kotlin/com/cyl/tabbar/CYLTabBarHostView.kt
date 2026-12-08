@@ -689,6 +689,9 @@ open class CYLTabBarHostView @JvmOverloads constructor(context: Context, attrs: 
         }
         removeView(controller.view)
         tabBarController = null
+        hostBadgedTabs.clear()
+        hostBadgedPlusButton = false
+        shownPlusButtonBadge = null
         updateTouchableRects()
     }
 
@@ -714,7 +717,13 @@ open class CYLTabBarHostView @JvmOverloads constructor(context: Context, attrs: 
             val styles = badgeAttributes
             tabBarController.tabBarItems.forEachIndexed { index, item ->
                 val button = item.cyl_visiableTabButton ?: return@forEachIndexed
-                val style = styles.getOrNull(index)?.takeIf { it.isNotEmpty() } ?: mapOf(BADGE_VALUE to values.getOrNull(index).orEmpty())
+                val own = styles.getOrNull(index)?.takeIf { it.isNotEmpty() }
+                // [EN] A tab this view was given nothing for (and never badged) keeps what it has, such as the badge of the configuration's
+                //      `CYLTabBarItemBadgeValue`: an empty default prop (Flutter, React Native) must not clear it. A value of the view wins.
+                // [CN] 本视图没有为其提供值（且从未显示过角标）的 Tab 保留现有角标，例如配置中 `CYLTabBarItemBadgeValue` 的角标：空的默认属性
+                //      （Flutter、React Native）不能清除它。本视图的值优先。
+                if (own == null && index >= values.size && index !in hostBadgedTabs) return@forEachIndexed
+                val style = own ?: mapOf(BADGE_VALUE to values.getOrNull(index).orEmpty())
                 showBadge(button, style, animation)
             }
             applyPlusButtonBadge()
@@ -735,7 +744,10 @@ open class CYLTabBarHostView @JvmOverloads constructor(context: Context, attrs: 
      */
     private fun applyPlusButtonBadge() {
         val plusButton = tabBarController?.tabBar?.plusButton ?: return
-        val style = plusButtonBadgeAttributes?.takeIf { it.isNotEmpty() } ?: mapOf(BADGE_VALUE to plusButtonBadgeValue.orEmpty())
+        val own = plusButtonBadgeAttributes?.takeIf { it.isNotEmpty() }
+        // [EN] Nothing given and never badged by this view: the configuration's plus button badge stays. [CN] 未提供且本视图从未显示过角标：保留配置中 PlusButton 的角标。
+        if (own == null && plusButtonBadgeValue == null && !hostBadgedPlusButton) return
+        val style = own ?: mapOf(BADGE_VALUE to plusButtonBadgeValue.orEmpty())
         val shown = shownPlusButtonBadge
         if (shown != null && shown.first === plusButton && shown.second == style) return
         shownPlusButtonBadge = plusButton to style
@@ -748,21 +760,21 @@ open class CYLTabBarHostView @JvmOverloads constructor(context: Context, attrs: 
      * [EN] Shows the badge `style` describes on `target` (a tab button or the plus button), its look first. [CN] 在 `target`（Tab 按钮或 PlusButton）上显示 `style` 描述的角标，先设置外观。
      */
     private fun showBadge(target: View, style: Map<String, Any?>, fallback: CYLEnums.CYLBadgeAnimationType) {
-        val text = when (val value = style[BADGE_VALUE]) { is String -> value; is Number -> value.toString(); else -> "" }
-        // [EN] The one parser of `:cylbadge` (S7): colors, radius, offset, font, border and the rest. [CN] `:cylbadge` 唯一的解析函数（S7）：颜色、半径、偏移、字体、边框等。
-        // [EN] A key this view applied before and the new style lacks goes back to its default. [CN] 本视图之前应用过、新样式中没有的键恢复默认值。
-        val removed = appliedBadgeKeys[target].orEmpty() - style.filterValues { it != null }.keys
-        if (removed.isNotEmpty()) target.cylResetBadgeAttributes(removed)
-        appliedBadgeKeys[target] = style.filterValues { it != null }.keys.toSet()
-        target.cylApplyBadgeAttributes(style)
-        val animation = if (style[BADGE_ANIMATION] != null) CYLBadgeAttributeKey.animationType(style) else fallback
-        when (text) {
-            "" -> target.cylClearBadge()
-            // [EN] A dot animates only with an animation of its own, as on iOS. [CN] 红点仅在自身指定动画时播放，与 iOS 相同。
-            "dot" -> if (style[BADGE_ANIMATION] == null) target.cylShowBadge() else target.cylShowBadgeValue("", animation)
-            else -> target.cylShowBadgeValue(text, animation)
-        }
+        // [EN] The core's one badge path (CYLConfigurationBadges): a key this view applied before and the new style lacks goes back to its default.
+        // [CN] 核心层唯一的角标路径（CYLConfigurationBadges）：本视图之前应用过、新样式中没有的键恢复默认值。
+        CYLConfigurationBadges.show(target, style, fallback, appliedBadgeKeys)
+        val controller = tabBarController ?: return
+        if (target === controller.tabBar.plusButton) hostBadgedPlusButton = true
+        else controller.tabBarItems.indexOfFirst { it.cyl_visiableTabButton === target }.takeIf { it >= 0 }?.let { hostBadgedTabs += it }
     }
+
+    /**
+     * [EN] The tabs (by index) and the plus button this host view has shown or cleared a badge on: from then on it manages their badge,
+     *      also on the new buttons of a skin switch. A new controller (a new configuration) starts over.
+     * [CN] 本宿主视图显示或清除过角标的 Tab（按下标）与 PlusButton：此后由它管理其角标，换肤后的新按钮也是如此。新的控制器（新的配置）重新开始。
+     */
+    private val hostBadgedTabs = HashSet<Int>()
+    private var hostBadgedPlusButton = false
 
     /**
      * [EN] [tabCoverImages] loaded (Drawable or null). [CN] 已加载的 [tabCoverImages]（Drawable 或 null）。

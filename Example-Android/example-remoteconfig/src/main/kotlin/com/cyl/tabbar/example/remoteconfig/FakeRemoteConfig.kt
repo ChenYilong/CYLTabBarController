@@ -96,6 +96,44 @@ object FakeRemoteConfigBackend {
         return root.toString(2)
     }
 
+    /**
+     * [EN] The console's "Publish a badge": a new template version whose tab `identifier` has `CYLTabBarItemBadgeValue` = `value` ("" none,
+     *      "dot" a red dot, else the text) in the items parameter (`CYLTabBarControllerTabBarItemsAttributes`, a JSON string).
+     * [CN] 控制台的“发布角标”：新的模板版本，其中条目参数（`CYLTabBarControllerTabBarItemsAttributes`，JSON 字符串）里标识为 `identifier` 的 Tab 的
+     *      `CYLTabBarItemBadgeValue` 为 `value`（"" 无，"dot" 红点，其他为文字）。
+     */
+    @Synchronized
+    fun publishBadge(context: Context, identifier: String, value: String): Int {
+        val next = version(context) + 1
+        preferences(context).edit().putString(TEMPLATE, withBadge(template(context), identifier, value)).putInt(VERSION, next).commit()
+        main.post { subscribers.forEach { it(next) } }
+        return next
+    }
+
+    /** [EN] The template with the badge of one tab set. Pure, so it can be tested. [CN] 设置了一个 Tab 角标的模板。纯函数，便于测试。 */
+    fun withBadge(template: String, identifier: String, value: String): String {
+        val root = JSONObject(template)
+        val parameter = root.getJSONObject("parameters").optJSONObject(ITEMS_KEY) ?: return template
+        val defaultValue = parameter.getJSONObject("defaultValue")
+        val items = org.json.JSONArray(defaultValue.getString("value"))
+        for (index in 0 until items.length()) {
+            val item = items.getJSONObject(index)
+            if (item.optString("CYLTabBarItemIdentifier") == identifier) item.put(BADGE_KEY, value)
+        }
+        defaultValue.put("value", items.toString())
+        return root.toString(2)
+    }
+
+    /** [EN] The published badge of a tab, or null. [CN] 已发布的某个 Tab 的角标，没有时为 null。 */
+    fun badge(context: Context, identifier: String): String? {
+        val items = publishedValue(template(context), ITEMS_KEY) ?: return null
+        val array = org.json.JSONArray(items)
+        return (0 until array.length()).map { array.getJSONObject(it) }.firstOrNull { it.optString("CYLTabBarItemIdentifier") == identifier }?.optString(BADGE_KEY, null)
+    }
+
+    const val ITEMS_KEY = "CYLTabBarControllerTabBarItemsAttributes"
+    const val BADGE_KEY = "CYLTabBarItemBadgeValue"
+
     /** [EN] One published parameter's value, or null. [CN] 一个已发布参数的值，没有时为 null。 */
     fun publishedValue(template: String, key: String): String? =
         JSONObject(template).optJSONObject("parameters")?.optJSONObject(key)?.optJSONObject("defaultValue")?.opt("value")?.toString()

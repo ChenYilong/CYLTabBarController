@@ -64,9 +64,25 @@ class SkinStore(context: Context) {
             FOLLOWS_SYSTEM,
         )
 
-        /** [EN] The skin parameters of a loaded configuration. [CN] 已加载配置中的皮肤参数。 */
+        /**
+         * [EN] Not a parameter: the badges of the remote tabs, by tab identifier (`CYLTabBarItemBadgeValue` and `CYLTabBarItemBadgeAttributes`
+         *      only; the remote titles are not used, the tabs stay the bundled ones).
+         * [CN] 不是参数：远程 Tab 的角标，按 Tab 标识保存（只取 `CYLTabBarItemBadgeValue` 与 `CYLTabBarItemBadgeAttributes`；不使用远程标题，Tab 保持内置的）。
+         */
+        const val BADGES = "CYLDemoTabBadges"
+        val BADGE_KEYS = listOf("CYLTabBarItemBadgeValue", "CYLTabBarItemBadgeAttributes")
+
+        /** [EN] The skin parameters and the tab badges of a loaded configuration. [CN] 已加载配置中的皮肤参数与 Tab 角标。 */
         fun overlayOf(configuration: Map<String, Any?>): Map<String, Any?> =
-            KEYS.mapNotNull { key -> configuration[key]?.let { key to it } }.toMap()
+            KEYS.mapNotNull { key -> configuration[key]?.let { key to it } }.toMap() + (BADGES to badgesOf(configuration))
+
+        /** [EN] Tab identifier -> its badge keys, for the tabs that have one. [CN] Tab 标识 -> 其角标键，只含有角标的 Tab。 */
+        fun badgesOf(configuration: Map<String, Any?>): Map<String, Map<String, Any?>> =
+            (configuration["CYLTabBarControllerTabBarItemsAttributes"] as? List<*>).orEmpty().filterIsInstance<Map<*, *>>().mapNotNull { item ->
+                val identifier = item["CYLTabBarItemIdentifier"] as? String ?: return@mapNotNull null
+                val badge = BADGE_KEYS.mapNotNull { key -> item[key]?.let { key to it } }.toMap()
+                if (badge.isEmpty()) null else identifier to badge
+            }.toMap()
 
         fun toMap(json: JSONObject): Map<String, Any?> = json.keys().asSequence().associateWith { toValue(json.get(it)) }
         private fun toList(json: JSONArray): List<Any?> = (0 until json.length()).map { toValue(json.get(it)) }

@@ -128,7 +128,9 @@ fun View.cylApplyBadgeAttributes(attributes: Map<String, Any?>) {
     CYLBadgeAttributeKey.number(attributes[CYLBadgeAttributeKey.RADIUS])?.let { cylBadgeRadius = it.toFloat() }
     CYLBadgeAttributeKey.point(attributes[CYLBadgeAttributeKey.CENTER_OFFSET])?.let { cylBadgeCenterOffset = it }
     CYLBadgeAttributeKey.number(attributes[CYLBadgeAttributeKey.MAXIMUM_NUMBER])?.let { cylBadgeMaximumBadgeNumber = it.toInt() }
-    (attributes[CYLBadgeAttributeKey.RESPECTS_REDUCE_MOTION] as? Boolean)?.let { cylBadgeRespectsReduceMotion = it }
+    // [EN] Also "true" / "false": Protocol Buffers maps and Remote Config give strings. [CN] 也接受 "true" / "false"：Protocol Buffers 的 map 与 Remote Config 给出字符串。
+    (attributes[CYLBadgeAttributeKey.RESPECTS_REDUCE_MOTION].let { it as? Boolean ?: (it as? String)?.trim()?.lowercase()?.toBooleanStrictOrNull() })
+        ?.let { cylBadgeRespectsReduceMotion = it }
     CYLBadgeAttributeKey.color(attributes[CYLBadgeAttributeKey.BORDER_COLOR])?.let { cylBadgeBorderColor = it }
     CYLBadgeAttributeKey.number(attributes[CYLBadgeAttributeKey.BORDER_WIDTH])?.let { cylBadgeBorderWidth = it.toFloat() }
     CYLBadgeAttributeKey.size(attributes[CYLBadgeAttributeKey.MINIMUM_SIZE])?.let { cylBadgeMinimumSize = it }

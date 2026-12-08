@@ -88,6 +88,7 @@ class MainActivity : DemoTabBarActivity() {
             // [EN] The scripts' hand on the fake server, before anything reads it. [CN] 脚本对 fake 服务器的操作，在任何读取之前。
             if (intent.hasExtra("CYLFakeOffline")) FakeRemoteConfigBackend.setOffline(this, intent.getStringExtra("CYLFakeOffline") == "true")
             intent.getStringExtra("CYLFakePublish")?.takeIf { it.isNotBlank() }?.let { FakeRemoteConfigBackend.publish(this, it) }
+            intent.getStringExtra("CYLFakeBadge")?.let { FakeRemoteConfigBackend.publishBadge(this, "message", if (it == "none") "" else it) }
             // [EN] Only a cold start activates what an earlier session fetched for it. [CN] 只有冷启动才会激活之前会话为它拉取的内容。
             store.promotePending()
         }
@@ -96,6 +97,7 @@ class MainActivity : DemoTabBarActivity() {
         activeVersion = (activeOverlay[SkinStore.FETCHED_VERSION] as? Number)?.toInt() ?: 0
         super.onCreate(savedInstanceState)
         report(if (active == null) "Bundled" else "Activated", remote = active != null, applied = "launch", error = null)
+        Log.i(TAG, badgesLine())
         CYLThemeManager.defaultManager.addListener(themeListener)
         FakeRemoteConfigBackend.subscribe(realtimeListener)
         receiver = object : BroadcastReceiver() {
@@ -104,6 +106,8 @@ class MainActivity : DemoTabBarActivity() {
                 intent.getStringExtra("skin")?.takeIf { it.isNotBlank() }?.let {
                     FakeRemoteConfigBackend.publish(context, it, intent.getStringExtra("follows")?.let { value -> value == "true" })
                 }
+                // [EN] `--es badge NEW|dot|12|none`: the Message tab's badge. [CN] `--es badge NEW|dot|12|none`：Message Tab 的角标。
+                intent.getStringExtra("badge")?.let { FakeRemoteConfigBackend.publishBadge(context, "message", if (it == "none") "" else it) }
                 notifyPages()
             }
         }.also { ContextCompat.registerReceiver(this, it, IntentFilter(FakeRemoteConfigBackend.ACTION_PUBLISH), ContextCompat.RECEIVER_EXPORTED) }
@@ -123,7 +127,10 @@ class MainActivity : DemoTabBarActivity() {
         DemoPages.registerOnce()
         // [EN] Every tab shows the skin page. [CN] 每个 Tab 都显示皮肤页面。
         CYLTabBarPageRegistry.sharedRegistry.registerPageProvider({ id, _ -> SkinPageFragment.newInstance(id) }, listOf("home", "message", "me"))
-        val controller = CYLTabBarController.tabBarControllerWithConfiguration(this, defaults())
+        // [EN] A. at launch: the activated badges are in the configuration itself (`CYLTabBarItemBadgeValue`), so the library shows them with the tabs.
+        // [CN] A. 启动时：已激活的角标就写在配置中（`CYLTabBarItemBadgeValue`），由库与 Tab 一起显示。
+        val controller = CYLTabBarController.tabBarControllerWithConfiguration(this, withBadges(defaults(), badgesOf(activeOverlay)))
+        appliedBadges = badgesOf(activeOverlay)
         // [EN] Liquid Glass first (docs/instructions/examples.md); the "Flat Design" button of the bar chooses the flat one. [CN] 液态玻璃优先；顶栏的 "Flat Design" 按钮可切换为扁平样式。
         controller.tabBarStyleType = if (style == CYLEnums.CYLTabBarStyleType.Default) CYLEnums.CYLTabBarStyleType.LiquidGlass else style
         applySkin(controller.cyl_themeManager, activeOverlay)
@@ -132,6 +139,46 @@ class MainActivity : DemoTabBarActivity() {
 
     /** [EN] The bundled values: the tabs, no skin of their own ("Default" is the app's look). [CN] 内置的值：Tab，没有自己的皮肤（"Default" 即 App 的外观）。 */
     private fun defaults(): Map<String, Any?> = CYLTabBarConfiguration.configurationWithContentsOfFile(this, DEFAULT_FILE)
+
+    /** [EN] The badges on screen, by tab identifier. [CN] 屏幕上的角标，按 Tab 标识。 */
+    private var appliedBadges: Map<String, Map<String, Any?>> = emptyMap()
+
+    @Suppress("UNCHECKED_CAST")
+    private fun badgesOf(overlay: Map<String, Any?>): Map<String, Map<String, Any?>> =
+        (overlay[SkinStore.BADGES] as? Map<String, Map<String, Any?>>).orEmpty()
+
+    /** [EN] The configuration with each tab's badge keys added (the bundled titles stay). [CN] 为每个 Tab 加上角标键的配置（保留内置标题）。 */
+    private fun withBadges(configuration: Map<String, Any?>, badges: Map<String, Map<String, Any?>>): Map<String, Any?> {
+        if (badges.isEmpty()) return configuration
+        val items = (configuration["CYLTabBarControllerTabBarItemsAttributes"] as? List<*>).orEmpty().filterIsInstance<Map<String, Any?>>().map { item ->
+            item + badges[item["CYLTabBarItemIdentifier"]].orEmpty()
+        }
+        return configuration + ("CYLTabBarControllerTabBarItemsAttributes" to items)
+    }
+
+    /**
+     * [EN] B. live: each tab whose badge changed gets it through `updateTabBarItemAtIndex` with the badge keys (an explicit change; a tab whose badge
+     *      did not change keeps the badge it shows, even one the app set). A badge that went away is cleared with "".
+     * [CN] B. 实时：角标有变化的 Tab 通过带角标键的 `updateTabBarItemAtIndex` 得到新角标（明确的修改；角标未变化的 Tab 保留当前显示的角标，即使是 App 设置的）。
+     *      消失的角标用 "" 清除。
+     */
+    private fun applyBadges(badges: Map<String, Map<String, Any?>>) {
+        val controller = tabBarController ?: return
+        for (identifier in appliedBadges.keys + badges.keys) {
+            val badge = badges[identifier] ?: mapOf("CYLTabBarItemBadgeValue" to "")
+            if (badge == appliedBadges[identifier]) continue
+            val index = controller.cyl_indexOfTabBarItemIdentifier(identifier).takeIf { it >= 0 } ?: continue
+            controller.updateTabBarItemAtIndex(index, mapOf("CYLTabBarItemBadgeValue" to "") + badge)
+        }
+        appliedBadges = badges
+        Log.i(TAG, badgesLine())
+    }
+
+    /** [EN] `badges=<tab>:<value> ...` (`none` when there is none), logged after every apply; the page shows it too. [CN] `badges=<Tab>:<值> ...`（没有时为 `none`），每次应用后记录；页面也显示。 */
+    fun badgesLine(): String {
+        val shown = appliedBadges.mapNotNull { (tab, badge) -> badge["CYLTabBarItemBadgeValue"]?.toString()?.takeIf { it.isNotEmpty() }?.let { "$tab:$it" } }
+        return "badges=" + (shown.joinToString(" ").ifEmpty { "none" })
+    }
 
     private fun applySkin(manager: CYLThemeManager, overlay: Map<String, Any?>) {
         Skins.register(manager, overlay[SkinStore.THEMES] as? Map<*, *>)
@@ -183,6 +230,7 @@ class MainActivity : DemoTabBarActivity() {
         activeOverlay = overlay
         activeVersion = version
         applySkin(CYLThemeManager.defaultManager, overlay)
+        applyBadges(badgesOf(overlay))
         Log.i(TAG, "rebuilt=false")
         report(name, remote = true, applied = "live", error = null)
     }
@@ -193,6 +241,7 @@ class MainActivity : DemoTabBarActivity() {
         activeOverlay = emptyMap()
         activeVersion = 0
         applySkin(CYLThemeManager.defaultManager, activeOverlay)
+        applyBadges(emptyMap())
         report("Bundled", remote = false, applied = "reset", error = null)
     }
 
