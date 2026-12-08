@@ -70,7 +70,7 @@ final class CYLRemoteConfigSkinPage: UIViewController, UITableViewDataSource, CY
         tableView.tableHeaderView = header
         sections = makeSections()
         tagList = CYLDemoTagList.install(on: tableView, host: self, source: self, badgeRowCount: 0,
-                                         badgeCell: { _ in UITableViewCell() }, didSelectBadgeRow: { _ in })
+                                         badgeCell: { _ in UITableViewCell() }, didSelectBadgeRow: { _ in /* [EN] No badge rows on this page. [CN] 本页没有角标样例行。 */ })
         // [EN] The plate behind the glass takes the skin's colors (the install put the day / night gradient there; it stays for Default).
         // [CN] 玻璃背后的背板取用皮肤的颜色（install 放的是昼夜渐变；Default 时继续使用）。
         plate.startPoint = CGPoint(x: 0, y: 0)
