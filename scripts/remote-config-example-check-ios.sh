@@ -18,6 +18,9 @@ mkdir -p "$ROOT/build"
 # [EN] The demo bundle's ID (WeMadeCode.CYLTabBarController-Swift) must be the bundle ID of the iOS app behind CYL_FIREBASE_APP_ID_IOS.
 # [CN] 示例的 bundle ID（WeMadeCode.CYLTabBarController-Swift）必须是 CYL_FIREBASE_APP_ID_IOS 所属 iOS 应用的 bundle ID。
 BUNDLE_ID="WeMadeCode.CYLTabBarController-Swift"
+# [EN] Signed ad hoc ("-"), not unsigned: the Firebase SDK source writes to the keychain, which an unsigned simulator app cannot
+#      (SecItemCopyMatching -34018, seen 2026-12-09). [CN] 使用临时签名（"-"）而不是不签名：Firebase SDK 来源会写钥匙串，未签名的模拟器
+#      App 做不到（SecItemCopyMatching -34018，2026-12-09 观察到）。
 
 if ! xcrun simctl list devices booted | grep -q Booted; then
   xcrun simctl boot "$SIM_NAME"
@@ -29,14 +32,14 @@ xcodebuild build \
   -scheme CYLTabBarController-Swift \
   -destination "id=$DEVICE" \
   -derivedDataPath "$DERIVED" \
-  CODE_SIGNING_ALLOWED=NO
+  CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM= PROVISIONING_PROFILE_SPECIFIER=
 APP="$(find "$DERIVED/Build/Products" -name '*.app' -maxdepth 2 | head -1)"
 xcrun simctl install "$DEVICE" "$APP"
 
 # [EN] `simctl launch` hands variables prefixed with SIMCTL_CHILD_ to the app, without the prefix.
 # [CN] `simctl launch` 会把带 SIMCTL_CHILD_ 前缀的变量去掉前缀后传给应用。
 export SIMCTL_CHILD_CYL_REMOTE_CONFIG_DEMO=1
-for name in CYL_REMOTE_CONFIG_TEMPLATE_URL CYL_FIREBASE_PROJECT_ID CYL_FIREBASE_API_KEY CYL_FIREBASE_APP_ID_IOS CYL_FIREBASE_BUNDLE_ID; do
+for name in CYL_REMOTE_CONFIG_TEMPLATE_URL CYL_FIREBASE_PROJECT_ID CYL_FIREBASE_API_KEY CYL_FIREBASE_APP_ID_IOS CYL_FIREBASE_BUNDLE_ID CYL_FIREBASE_TRANSPORT; do
   value="$(printenv "$name" || true)"
   [[ -n "$value" ]] && export "SIMCTL_CHILD_$name=$value"
 done

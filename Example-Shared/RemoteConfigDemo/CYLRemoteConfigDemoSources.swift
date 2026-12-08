@@ -6,12 +6,13 @@
 //  Example-Android/example-remoteconfig/.../RemoteConfigSources.kt (verified in CI run 47758639010).
 //
 //  [EN] The three places the Remote Config demo reads values from: the template in the app, a template at an https URL, and
-//       Firebase Remote Config's client REST endpoint (the call the SDK makes, without the SDK, so the package graph of the
-//       SwiftPM / CocoaPods migration stays untouched). Each is a `CYLRemoteConfigSource` of the library (since 2026-12-09) that
+//       Firebase Remote Config's client REST endpoint (the call the SDK makes, without the SDK; since 2026-12-09 the example links the
+//       Firebase SDK and uses `CYLRemoteConfigDemoFirebaseSDK` instead, REST stays for `CYL_FIREBASE_TRANSPORT=rest`). Each is a `CYLRemoteConfigSource` of the library (since 2026-12-09) that
 //       answers with a "firebase" payload (`key` → string, plus the template's value types), so the library's
 //       `CYLRemoteConfigLoader` maps and merges it, as on Android.
 //  [CN] Remote Config 演示读取值的三个来源：App 内的模板、https URL 上的模板，以及 Firebase Remote Config 的客户端 REST 接口
-//       （即 SDK 所调用的接口，但不使用 SDK，因此不影响 SwiftPM / CocoaPods 迁移的依赖关系）。每个来源都是库的 `CYLRemoteConfigSource`
+//       （即 SDK 所调用的接口，但不使用 SDK；自 2026-12-09 起示例链接 Firebase SDK 并改用 `CYLRemoteConfigDemoFirebaseSDK`，
+//       `CYL_FIREBASE_TRANSPORT=rest` 时仍用 REST）。每个来源都是库的 `CYLRemoteConfigSource`
 //       （自 2026-12-09 起），返回 "firebase" 内容（`key` → 字符串，加上模板中的值类型），由库的 `CYLRemoteConfigLoader` 映射并合并，与 Android 相同。
 //
 

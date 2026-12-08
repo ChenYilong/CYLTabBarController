@@ -13,7 +13,8 @@
 //       C. "Fetch, apply at next launch": stored, activated at the next cold start; the screen does not change now.
 //       Started when the process has `CYL_REMOTE_CONFIG_DEMO=1` (`SIMCTL_CHILD_CYL_REMOTE_CONFIG_DEMO=1` with simctl). Source, first match:
 //       `CYL_REMOTE_CONFIG_TEMPLATE_URL` (TemplateUrl), `CYL_FIREBASE_PROJECT_ID` + `CYL_FIREBASE_API_KEY` + `CYL_FIREBASE_APP_ID_IOS`
-//       (FirebaseRest, `CYL_FIREBASE_BUNDLE_ID` optional), else the fake server (FakeServer). Launch arguments for scripts, read before
+//       (FirebaseSDK when the example links firebase-ios-sdk, else FirebaseRest; `CYL_FIREBASE_TRANSPORT=rest` forces REST;
+//       `CYL_FIREBASE_BUNDLE_ID` optional), else the fake server (FakeServer). Launch arguments for scripts, read before
 //       anything else: `-CYLFakeOffline YES|NO`, `-CYLFakePublish <skin>` (with `-CYLFakeFollows YES|NO`), `-CYLRemoteConfigMode live|pending`.
 //       The result line goes to stdout, NSLog and `tmp/remote-config-demo.log` in the data container:
 //       `CYLRemoteConfigDemo: source=<name> remote=<true|false> skin=<id> version=<n> applied=<launch|live|pending|reset|throttled|none> error=<message|null>`.
@@ -26,8 +27,8 @@
 //       B. 实时：“Fetch & apply now”或实时更新（服务器发布后通知 App）：立即激活，TabBar 不变。
 //       C. “Fetch, apply at next launch”：保存，下次冷启动时激活；当前屏幕不变。
 //       进程带 `CYL_REMOTE_CONFIG_DEMO=1` 时启动（simctl 时为 `SIMCTL_CHILD_CYL_REMOTE_CONFIG_DEMO=1`）。来源按顺序取第一个匹配的：
-//       `CYL_REMOTE_CONFIG_TEMPLATE_URL`（TemplateUrl）、`CYL_FIREBASE_PROJECT_ID` + `CYL_FIREBASE_API_KEY` + `CYL_FIREBASE_APP_ID_IOS`（FirebaseRest，
-//       `CYL_FIREBASE_BUNDLE_ID` 可选），否则为 fake 服务器（FakeServer）。供脚本使用的启动参数（最先读取）：`-CYLFakeOffline YES|NO`、
+//       `CYL_REMOTE_CONFIG_TEMPLATE_URL`（TemplateUrl）、`CYL_FIREBASE_PROJECT_ID` + `CYL_FIREBASE_API_KEY` + `CYL_FIREBASE_APP_ID_IOS`（示例链接 firebase-ios-sdk 时为 FirebaseSDK，否则为 FirebaseRest；
+//       `CYL_FIREBASE_TRANSPORT=rest` 强制使用 REST；`CYL_FIREBASE_BUNDLE_ID` 可选），否则为 fake 服务器（FakeServer）。供脚本使用的启动参数（最先读取）：`-CYLFakeOffline YES|NO`、
 //       `-CYLFakePublish <皮肤>`（可加 `-CYLFakeFollows YES|NO`）、`-CYLRemoteConfigMode live|pending`。结果行写到 stdout、NSLog 与数据容器中的
 //       `tmp/remote-config-demo.log`（格式见上）。
 //
@@ -84,6 +85,13 @@ enum CYLRemoteConfigDemo {
         }
         if !value("CYL_FIREBASE_PROJECT_ID").isEmpty, !value("CYL_FIREBASE_API_KEY").isEmpty, !value("CYL_FIREBASE_APP_ID_IOS").isEmpty {
             let bundleId = value("CYL_FIREBASE_BUNDLE_ID").isEmpty ? (Bundle.main.bundleIdentifier ?? "") : value("CYL_FIREBASE_BUNDLE_ID")
+            #if canImport(FirebaseRemoteConfig) && canImport(FirebaseCore)
+            // [EN] The Firebase SDK when the example links it; `CYL_FIREBASE_TRANSPORT=rest` keeps the REST call. [CN] 示例链接了 Firebase SDK 时使用 SDK；`CYL_FIREBASE_TRANSPORT=rest` 保留 REST 调用。
+            if value("CYL_FIREBASE_TRANSPORT") != "rest" {
+                return CYLRemoteConfigDemoFirebaseSDK(projectId: value("CYL_FIREBASE_PROJECT_ID"), apiKey: value("CYL_FIREBASE_API_KEY"),
+                                                      appId: value("CYL_FIREBASE_APP_ID_IOS"), bundleId: bundleId)
+            }
+            #endif
             return CYLRemoteConfigDemoFirebaseRest(projectId: value("CYL_FIREBASE_PROJECT_ID"), apiKey: value("CYL_FIREBASE_API_KEY"),
                                                    appId: value("CYL_FIREBASE_APP_ID_IOS"), bundleId: bundleId)
         }

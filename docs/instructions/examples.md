@@ -164,6 +164,8 @@ Android API 37 emulator (1080x2400, headless), Windows 11, CYLTabBarController b
   for `CollectionViewClassifyMenu`; "every example pins CYLTableViewPlaceHolder's latest commit" (use the
   `CYLTableViewPlaceHolder-Swift` package by version).
 - CocoaPods instructions for library users move to `docs/CocoaPods.md`; they are not demonstrated in README or in examples.
+- **Firebase in the example only (owner, 2026-12-09):** `Example-Swift` links `FirebaseCore` and `FirebaseRemoteConfig` (package `firebase-ios-sdk`, no
+  `-Swift` mirror exists) for the Remote Config demo; the core, `Package.swift` and the podspecs never depend on Firebase.
 - **Open (owner decision):** demos that need an engine without a Swift package (PAG, SVGA, Lottie 2.5): `.`, `Example-Swift-02`,
   `Example-PAG`, `Example-Rive`, `Example-SwiftUI-Rive`. Until decided they stay CocoaPods-only and out of the CI demo matrix and
   README. Do not add binary targets to `Package.swift` for them.
