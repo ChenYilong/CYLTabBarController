@@ -3,8 +3,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:flutter_cyltabbar_example/demo/cyl_demo_list.dart';
-import 'package:flutter_cyltabbar_example/demo/cyl_playback_controls.dart';
+import 'package:cyl_tab_bar_controller_example/demo/cyl_demo_list.dart';
+import 'package:cyl_tab_bar_controller_example/demo/cyl_playback_controls.dart';
 
 void main() {
   Widget host({

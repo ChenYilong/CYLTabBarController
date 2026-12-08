@@ -1,4 +1,4 @@
-package com.cyl.tabbar.flutter_cyltabbar_example_rive
+package com.cyl.cyl_tab_bar_controller_example_rive
 
 import android.os.Bundle
 import com.cyl.tabbar.demo.DemoAssets

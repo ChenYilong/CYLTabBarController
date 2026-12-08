@@ -1,6 +1,6 @@
 {
   "module": {
-    "name": "flutter_cyltabbar_ohos",
+    "name": "cyl_tab_bar_controller_ohos",
     "type": "har",
     "deviceTypes": [
       "default",

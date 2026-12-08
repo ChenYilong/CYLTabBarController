@@ -42,7 +42,7 @@
 | [示例层修复](Example-Layer-Fixes.md) | [Example-layer fixes](Example-Layer-Fixes.md) |
 | [CYLTabBarController 常见问题](FAQ.md) | [CYLTabBarController FAQ](FAQ.md) |
 | [FlatDesign × UITabBarAppearance](FlatDesign-StandardAppearance.md) | [FlatDesign × UITabBarAppearance](FlatDesign-StandardAppearance.md) |
-| [Flutter 接入：flutter_cyltabbar](Flutter-Component.md) | [Flutter integration: flutter_cyltabbar](Flutter-Component.md) |
+| [Flutter 接入：cyl_tab_bar_controller](Flutter-Component.md) | [Flutter integration: cyl_tab_bar_controller](Flutter-Component.md) |
 | [GIF Tab 图标：循环的图片，或点击播放一次的动画](GIF-Animation.md) | [GIF tab icons: a looping image, or an animation that plays once when tapped](GIF-Animation.md) |
 | [鸿蒙 API 对照表](HarmonyOS-API-Map.md) | [The HarmonyOS API map](HarmonyOS-API-Map.md) |
 | [鸿蒙端问题清单](HarmonyOS-Issues.md) | [HarmonyOS issues](HarmonyOS-Issues.md) |

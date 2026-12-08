@@ -16,7 +16,7 @@ val copyCYLDemoAssets by tasks.registering(Copy::class) {
 tasks.named("preBuild") { dependsOn(copyCYLDemoAssets) }
 
 android {
-    namespace = "com.cyl.tabbar.flutter_cyltabbar_example_rive"
+    namespace = "com.cyl.cyl_tab_bar_controller_example_rive"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
@@ -27,7 +27,7 @@ android {
 
     defaultConfig {
         // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId = "com.cyl.tabbar.flutter_cyltabbar_example_rive"
+        applicationId = "com.cyl.cyl_tab_bar_controller_example_rive"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion

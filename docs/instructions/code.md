@@ -11,7 +11,7 @@ by tag and kept under 200 lines: see [instructions.md](instructions.md)).
   first so that the whole class of problem is avoided for every app, not only the example. The core is the code
   published to a package manager: CocoaPods (the podspec's sources), Swift Package Manager, Maven / Gradle
   (`Example-Android/cyltabbar`), npm (`CrossPlatform/react-native-cyltabbar` outside `example*`), pub.dev
-  (`CrossPlatform/flutter_cyltabbar` outside `example*`), ohpm (`CrossPlatform/harmonyos-cyltabbar/cyltabbar`) and the
+  (`CrossPlatform/cyl_tab_bar_controller` outside `example*`), ohpm (`CrossPlatform/harmonyos-cyltabbar/cyltabbar`) and the
   WeChat Mini Program component (outside `example`). Fixing only the example layer is the worst option. If the bug
   cannot be fixed in the core, stop and ask the owner first, giving the reason; only after the owner agrees, fix it in
   the example and record in `docs/Example-Layer-Fixes.md` why the core could not fix it (the issue, the reason, the

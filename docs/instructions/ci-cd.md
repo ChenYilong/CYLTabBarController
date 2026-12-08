@@ -88,12 +88,12 @@ tag; read this file whenever a task has to wait for a CI result. The commands pe
       `gh api repos/ChenYilong/<repository>/actions/workflows` lists "Publish platforms" as `active`.
 17. **pub.dev: first version by hand, on this machine (added 2026-12-07, owner).** pub.dev accepts automated publishing (GitHub
     OIDC) only for a package that already exists, so the first version is published by hand, as CYLTabBarController did with
-    `flutter_cyltabbar` 1.101.0. In another component, use its own Flutter package folder and name:
+    `cyl_tab_bar_controller` 1.101.0. In another component, use its own Flutter package folder and name:
     1. Check the package is not on pub.dev yet: `curl -s https://pub.dev/api/packages/<package>` answers `NoSuchKey`.
     2. `CHANGELOG.md` of the package has an entry for the version (pub.dev warns without it), the pubspec version equals the
        tag, and the git tree is clean (a modified tracked file is also a warning).
     3. `cd CrossPlatform/<package> && flutter pub publish --dry-run` ends with `Package has 0 warnings.`
-    4. `cd CrossPlatform/<package> && dart pub publish` (for CYLTabBarController: `cd CrossPlatform/flutter_cyltabbar && dart pub publish`).
+    4. `cd CrossPlatform/<package> && dart pub publish` (for CYLTabBarController: `cd CrossPlatform/cyl_tab_bar_controller && dart pub publish`).
        It uses the pub login of this Mac (`~/Library/Application Support/dart/pub-credentials.json`); without one it opens a
        Google sign-in that only the owner can complete: give the owner the `! cd ... && dart pub publish` command.
     5. Turn on automated publishing at `https://pub.dev/packages/<package>/admin` (for example

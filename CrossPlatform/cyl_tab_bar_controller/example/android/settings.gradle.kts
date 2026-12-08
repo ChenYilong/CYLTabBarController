@@ -25,4 +25,4 @@ plugins {
 
 include(":app")
 
-rootProject.name = "flutter_cyltabbar_example"
+rootProject.name = "cyl_tab_bar_controller_example"

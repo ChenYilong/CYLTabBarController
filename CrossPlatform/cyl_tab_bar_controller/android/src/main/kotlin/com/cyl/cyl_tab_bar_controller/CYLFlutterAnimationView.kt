@@ -1,4 +1,4 @@
-package com.cyl.tabbar.flutter_cyltabbar
+package com.cyl.cyl_tab_bar_controller
 
 import kotlin.math.roundToInt
 import android.content.Context
@@ -15,7 +15,7 @@ import io.flutter.plugin.platform.PlatformView
 
 /**
  * An animation played by CYLTabBarController's engine through a `CYLAnimatedItemView` (the cross-platform engine API:
- * `docs/Animated-Item.md`, "Engine API across platforms"). Channel `flutter_cyltabbar/CYLAnimationView/<id>`: the methods
+ * `docs/Animated-Item.md`, "Engine API across platforms"). Channel `cyl_tab_bar_controller/CYLAnimationView/<id>`: the methods
  * `setSource`, `setSelected`, `setAnimationSpeed`, `setAnimationLoops`, `setAnimationRestartToken`,
  * `setDrivesAnimationPlayback`, `setShowsImageWhenAnimationEnds`, `setImage`, `setPlaying`, `setIconSize`, `setTintColor`, `setItemBackgroundStyle`, `setItemBackgroundColor`, `setItemCornerRadius`, `setItemBorderWidth`,
  * `setItemBorderColor` and the commands `play`, `stopAtProgress`,
@@ -25,7 +25,7 @@ import io.flutter.plugin.platform.PlatformView
 internal class CYLFlutterAnimationView(context: Context, viewId: Int, arguments: Map<*, *>, messenger: BinaryMessenger) :
   PlatformView, MethodChannel.MethodCallHandler {
 
-  private val channel = MethodChannel(messenger, "flutter_cyltabbar/CYLAnimationView/$viewId")
+  private val channel = MethodChannel(messenger, "cyl_tab_bar_controller/CYLAnimationView/$viewId")
   private val density = context.resources.displayMetrics.density
   private var iconSize: Float? = null
   private var imageRequest = 0

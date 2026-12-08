@@ -1,6 +1,6 @@
-# flutter_cyltabbar_example
+# cyl_tab_bar_controller_example
 
-Demonstrates how to use the flutter_cyltabbar plugin.
+Demonstrates how to use the cyl_tab_bar_controller plugin.
 
 ## Getting Started
 

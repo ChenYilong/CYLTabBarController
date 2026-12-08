@@ -1,4 +1,4 @@
-package com.cyl.tabbar.flutter_cyltabbar
+package com.cyl.cyl_tab_bar_controller
 
 import android.app.Activity
 import android.content.Context
@@ -10,10 +10,10 @@ import io.flutter.plugin.platform.PlatformView
 import io.flutter.plugin.platform.PlatformViewFactory
 
 /**
- * Registers the `flutter_cyltabbar/CYLTabBar` platform view: a CYLTabBarController made from a configuration, showing
+ * Registers the `cyl_tab_bar_controller/CYLTabBar` platform view: a CYLTabBarController made from a configuration, showing
  * only its tab bar. The tab bar controller needs a FragmentActivity: use FlutterFragmentActivity.
  */
-class FlutterCyltabbarPlugin : FlutterPlugin, ActivityAware {
+class CylTabBarControllerPlugin : FlutterPlugin, ActivityAware {
   private var activity: Activity? = null
 
   override fun onAttachedToEngine(binding: FlutterPlugin.FlutterPluginBinding) {
@@ -21,7 +21,7 @@ class FlutterCyltabbarPlugin : FlutterPlugin, ActivityAware {
       override fun create(context: Context, viewId: Int, args: Any?): PlatformView =
         CYLFlutterTabBarView(context, activity, viewId, args as? Map<*, *> ?: emptyMap<String, Any?>(), binding)
     })
-    binding.platformViewRegistry.registerViewFactory("flutter_cyltabbar/CYLAnimationView", object : PlatformViewFactory(StandardMessageCodec.INSTANCE) {
+    binding.platformViewRegistry.registerViewFactory("cyl_tab_bar_controller/CYLAnimationView", object : PlatformViewFactory(StandardMessageCodec.INSTANCE) {
       override fun create(context: Context, viewId: Int, args: Any?): PlatformView =
         CYLFlutterAnimationView(context, viewId, args as? Map<*, *> ?: emptyMap<String, Any?>(), binding.binaryMessenger)
     })
@@ -46,6 +46,6 @@ class FlutterCyltabbarPlugin : FlutterPlugin, ActivityAware {
   }
 
   companion object {
-    const val VIEW_TYPE = "flutter_cyltabbar/CYLTabBar"
+    const val VIEW_TYPE = "cyl_tab_bar_controller/CYLTabBar"
   }
 }

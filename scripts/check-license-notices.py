@@ -30,7 +30,7 @@ REQUIRED = [
     (MAVEN, "cyltabbarcontroller-badge", "Example-Android/cylbadge/src/main/resources/META-INF/cylbadge/LICENSE", "Example-Android/cylbadge/build.gradle.kts"),
     (MAVEN, "cyltabbarcontroller-utils", "Example-Android/cylutils/src/main/resources/META-INF/cylutils/LICENSE", "Example-Android/cylutils/build.gradle.kts"),
     ("npm (React Native)", "react-native-cyltabbar", "CrossPlatform/react-native-cyltabbar/LICENSE", "CrossPlatform/react-native-cyltabbar/package.json"),
-    ("pub.dev (Flutter)", "flutter_cyltabbar", "CrossPlatform/flutter_cyltabbar/LICENSE", "CrossPlatform/flutter_cyltabbar/pubspec.yaml"),
+    ("pub.dev (Flutter)", "cyl_tab_bar_controller", "CrossPlatform/cyl_tab_bar_controller/LICENSE", "CrossPlatform/cyl_tab_bar_controller/pubspec.yaml"),
     (OHPM, "cyltabbar", "CrossPlatform/harmonyos-cyltabbar/cyltabbar/LICENSE", "CrossPlatform/harmonyos-cyltabbar/cyltabbar/oh-package.json5"),
     (OHPM, "cylanimateditem", "CrossPlatform/harmonyos-cyltabbar/cylanimateditem/LICENSE", "CrossPlatform/harmonyos-cyltabbar/cylanimateditem/oh-package.json5"),
     (OHPM, "cylbadge", "CrossPlatform/harmonyos-cyltabbar/cylbadge/LICENSE", "CrossPlatform/harmonyos-cyltabbar/cylbadge/oh-package.json5"),

@@ -18,7 +18,7 @@ SOURCES = [
     ('HarmonyOS', 'CrossPlatform/harmonyos-cyltabbar/cylbadge/src/main/ets/CYLBadgeAttributeParser.ts', r"static readonly \w+: string = '(\w+)'"),
     ('mini program', 'CrossPlatform/wechat-miniprogram-cyltabbar/src/cyl-badge/cyl_badge_model.js', r"^\s+(?:value|color|animation|radius|centerOffset|textColor|font|borderColor|borderWidth|maximumNumber|respectsReduceMotion|minimumSize|contentInsets|accessibilityDescription): '(\w+)'"),
     ('React Native', 'CrossPlatform/react-native-cyltabbar/src/CYLAnimationView.native.tsx', r"^\s+\w+: '(\w+)',?$"),
-    ('Flutter', 'CrossPlatform/flutter_cyltabbar/lib/src/cyl_badge_attribute_key.dart', r"static const \w+ = '(\w+)';"),
+    ('Flutter', 'CrossPlatform/cyl_tab_bar_controller/lib/src/cyl_badge_attribute_key.dart', r"static const \w+ = '(\w+)';"),
 ]
 
 
@@ -40,9 +40,9 @@ BRIDGES = [
         'CrossPlatform/react-native-cyltabbar/ios/CyltabbarAnimationView.mm',
         'CrossPlatform/react-native-cyltabbar/android/src/main/java/com/cyltabbar/CyltabbarAnimationViewManager.kt']),
     ('Flutter bridge', ['setBadge', 'setReservesBadgeSpace'], [
-        'CrossPlatform/flutter_cyltabbar/lib/src/cyl_animation_view.dart',
-        'CrossPlatform/flutter_cyltabbar/ios/flutter_cyltabbar/Sources/flutter_cyltabbar/FlutterCyltabbarPlugin.m',
-        'CrossPlatform/flutter_cyltabbar/android/src/main/kotlin/com/cyl/tabbar/flutter_cyltabbar/CYLFlutterAnimationView.kt']),
+        'CrossPlatform/cyl_tab_bar_controller/lib/src/cyl_animation_view.dart',
+        'CrossPlatform/cyl_tab_bar_controller/ios/cyl_tab_bar_controller/Sources/cyl_tab_bar_controller/CylTabBarControllerPlugin.m',
+        'CrossPlatform/cyl_tab_bar_controller/android/src/main/kotlin/com/cyl/tabbar/cyl_tab_bar_controller/CYLFlutterAnimationView.kt']),
 ]
 
 

@@ -1,4 +1,4 @@
-#import "FlutterCyltabbarPlugin.h"
+#import "CylTabBarControllerPlugin.h"
 
 // [EN] A framework build has the angle-bracket umbrella header; Swift Package Manager has only the module (`@import` below), so the include is
 //      guarded (fix of the Flutter SwiftPM trial, docs/Merge-To-Master.md).
@@ -44,7 +44,7 @@
 #endif
 #endif
 
-static NSString *const CYLFlutterViewType = @"flutter_cyltabbar/CYLTabBar";
+static NSString *const CYLFlutterViewType = @"cyl_tab_bar_controller/CYLTabBar";
 static NSString *const CYLFlutterAssetPrefix = @"flutter-asset:";
 
 /// A Flutter asset, its best resolution variant first ("2.0x/", "3.0x/"). Flutter asset，优先取最合适的分辨率版本。
@@ -303,14 +303,14 @@ static UIColor *CYLFlutterColor(id value) {
 
 /**
  * [EN] An animation played by CYLTabBarController's engine through a `CYLAnimatedItemView`, the same contract as the Android
- *      view (`CYLFlutterAnimationView.kt`). Channel `flutter_cyltabbar/CYLAnimationView/<id>`: the methods `setSource`,
+ *      view (`CYLFlutterAnimationView.kt`). Channel `cyl_tab_bar_controller/CYLAnimationView/<id>`: the methods `setSource`,
  *      `setSelected`, `setAnimationSpeed`, `setAnimationLoops`, `setAnimationRestartToken`, `setDrivesAnimationPlayback`,
  *      `setPlaying`, `setIconSize`, `setTintColor`, `setItemBackgroundStyle`, `setItemBackgroundColor`, `setItemCornerRadius`,
  *      `setItemContentHorizontalInset`, `setItemBorderWidth`, `setItemBorderColor` and the commands `play`, `stopAtProgress`, `restart`; it calls back
  *      `onAnimationLoaded`, `onAnimationFailed`, `onAnimationEnd` and `onResourceMissing`. No engine logic here. The restart token is read-only on
  *      iOS (`animationRestartToken` grows on every `restartAnimation()`), so a changed token calls `restartAnimation()`.
  * [CN] 由 CYLTabBarController 引擎通过 `CYLAnimatedItemView` 播放的动画，契约与 Android 视图相同（`CYLFlutterAnimationView.kt`）。
- *      通道 `flutter_cyltabbar/CYLAnimationView/<id>`：方法 `setSource`、`setSelected`、`setAnimationSpeed`、`setAnimationLoops`、
+ *      通道 `cyl_tab_bar_controller/CYLAnimationView/<id>`：方法 `setSource`、`setSelected`、`setAnimationSpeed`、`setAnimationLoops`、
  *      `setAnimationRestartToken`、`setDrivesAnimationPlayback`、`setPlaying`、`setIconSize`、`setTintColor`，命令 `play`、
  *      `stopAtProgress`、`restart`；回调 `onAnimationLoaded`、`onAnimationFailed`、`onAnimationEnd`。这里没有引擎逻辑。重播 token 在 iOS 上
  *      只读（每次 `restartAnimation()` 后 `animationRestartToken` 加一），因此 token 变化时调用 `restartAnimation()`。
@@ -338,7 +338,7 @@ static UIColor *CYLFlutterColor(id value) {
         _view.layoutBlock = ^{
             [weakSelf layout];
         };
-        NSString *name = [NSString stringWithFormat:@"flutter_cyltabbar/CYLAnimationView/%lld", viewId];
+        NSString *name = [NSString stringWithFormat:@"cyl_tab_bar_controller/CYLAnimationView/%lld", viewId];
         _channel = [FlutterMethodChannel methodChannelWithName:name binaryMessenger:registrar.messenger];
         [_channel setMethodCallHandler:^(FlutterMethodCall *call, FlutterResult result) {
             [weakSelf handleMethodCall:call result:result];
@@ -665,7 +665,7 @@ static UIColor *CYLFlutterColor(id value) {
 
 @end
 
-@implementation FlutterCyltabbarPlugin
+@implementation CylTabBarControllerPlugin
 
 + (void)registerWithRegistrar:(NSObject<FlutterPluginRegistrar> *)registrar {
     CYLFlutterTabBarViewFactory *factory = [[CYLFlutterTabBarViewFactory alloc] init];
@@ -673,7 +673,7 @@ static UIColor *CYLFlutterColor(id value) {
     [registrar registerViewFactory:factory withId:CYLFlutterViewType];
     CYLFlutterAnimationViewFactory *animationFactory = [[CYLFlutterAnimationViewFactory alloc] init];
     animationFactory.registrar = registrar;
-    [registrar registerViewFactory:animationFactory withId:@"flutter_cyltabbar/CYLAnimationView"];
+    [registrar registerViewFactory:animationFactory withId:@"cyl_tab_bar_controller/CYLAnimationView"];
 }
 
 @end

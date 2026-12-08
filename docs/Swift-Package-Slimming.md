@@ -702,7 +702,7 @@ because `release.yml` runs from the tagged commit and `master` has no mirror ste
 ## Feature completeness after the move to SwiftPM (2026-12-04, advisor; separate from the slimming ledger above)
 
 Compared: the root `Package.swift` with `CYLTabBarController.podspec`, `CYLAnimatedItem.podspec`, `CYLUtils.podspec`, `CYLBadge.podspec`,
-`flutter_cyltabbar.podspec` and `Cyltabbar.podspec`.
+`cyl_tab_bar_controller.podspec` and `Cyltabbar.podspec`.
 
 **Rule.** Points = weight (sum 100) x factor. 1: equivalent, in a published mirror tag, checked at run time. 0.75: equivalent and checked at
 run time on the local tree but unpublished, or published with a documented API difference. 0.5: partial. 0.25: compiles, never checked at
@@ -725,7 +725,7 @@ run time. 0: missing or fails. N/A: excluded by the owner.
 | 13 | Engines with `CYLAnimatedItem` alone | none registered (all animators are in `CYLTabBarControllerEngine`); DONE 2026-12-06 (all three cells of `scripts/ci-spm-item-only.sh` passed; released in 1.100.4): the animators moved to the new target `CYLAnimatedItemEngines`, part of the product `CYLAnimatedItem` (see "Handover to a Mac session") | `Package.swift`; `CollectionViewClassifyMenu-Swift` links only `CYLAnimatedItem` | 6 | 0 | 0 |
 | 14 | 3 resource bundles, 33 languages | present | static check only | 3 | 0.5 | 1.5 |
 | 15 | Objective-C `#import <CYLTabBarController/...>` | `@import` passes; the angle-bracket form passes since 2026-12-05 (forwarding header, `Package/ObjC/include/CYLTabBarController/`) | consumer probe | 3 | 0.25 | 0.75 |
-| 16 | `flutter_cyltabbar.podspec` | DONE 2026-12-06 for the build (Flutter Component, step 3: builds, animation view compiled, Rive and SVGA through an app-side trait package); was: the plugin's `Package.swift` fails (path, include) | trial `68284cb62` | 6 | 0 | 0 |
+| 16 | `cyl_tab_bar_controller.podspec` | DONE 2026-12-06 for the build (Flutter Component, step 3: builds, animation view compiled, Rive and SVGA through an app-side trait package); was: the plugin's `Package.swift` fails (path, include) | trial `68284cb62` | 6 | 0 | 0 |
 | - | `Cyltabbar.podspec` (React Native) | none | owner: leave React Native as is | - | N/A | - |
 | - | default subspec `Core` (no Lottie) | default trait `Lottie` | behaviour difference, not scored | - | - | - |
 
@@ -755,13 +755,13 @@ The owner authorized changes on every branch. The Linux container got `download.
 `cyltabbarcontroller`), and `swift-6.1.2-RELEASE-ubuntu24.04` runs there. It evaluates manifests and resolves packages; it cannot build
 UIKit code, so nothing below is a build.
 
-- `CrossPlatform/flutter_cyltabbar/ios/flutter_cyltabbar/Package.swift`: the path dependency `../../../..` (defect 1 of the Flutter trial in
+- `CrossPlatform/cyl_tab_bar_controller/ios/cyl_tab_bar_controller/Package.swift`: the path dependency `../../../..` (defect 1 of the Flutter trial in
   `docs/Merge-To-Master.md`) is replaced by the mirror `https://github.com/ChenYilong/CYLTabBarController-Swift.git`, `from: "1.100.2"`
   (the newest published mirror tag; `git ls-remote --tags` shows 1.100.1 and 1.100.2). While developing the library, the example uses the
   CocoaPods path in `example/ios/Podfile`.
-- `FlutterCyltabbarPlugin.m`: the angle-bracket include of `CYLTabBarController.h` (defect 2) is guarded with `__has_include`; the existing
+- `CylTabBarControllerPlugin.m`: the angle-bracket include of `CYLTabBarController.h` (defect 2) is guarded with `__has_include`; the existing
   `@import CYLTabBarController;` branch serves Swift Package Manager.
-- Evidence: `swift package dump-package` in the plugin folder prints the manifest (2 dependencies, target `flutter_cyltabbar`). In a scratch
+- Evidence: `swift package dump-package` in the plugin folder prints the manifest (2 dependencies, target `cyl_tab_bar_controller`). In a scratch
   copy with a stub `FlutterFramework` package, `swift package resolve` ends with "Working copy of ...CYLTabBarController-Swift.git resolved
   at 1.100.2" (it also downloaded the Lottie 4.6.1 and RiveRuntime 6.31.0 xcframework zips of the default traits).
 - **Not checked:** `flutter build ios` in Swift Package Manager mode, the example's custom `Podfile` (Rive subspec, defect 3), and the
@@ -885,7 +885,7 @@ TODO: Xcode 26.6 / newest Xcode `swift package resolve` and `xcodebuild -resolve
 | `scripts/ci-spm-item-only.sh` | consumer that links only `CYLAnimatedItem`, three trait cells | UNVERIFIED (static) | `CYL_SIM_UDID=<own simulator> bash scripts/ci-spm-item-only.sh` | each case `rc 0` and `Executed 2 tests, with 0 failures` (default: GIF,Lottie; none: GIF; rive: GIF,Rive). **This is the pass or fail of row 13.** |
 | `scripts/ci-spm-runtime.sh` (unchanged) | regression: the tab bar consumer must still register the same animators | existing | `CYL_SIM_UDID=<own> CYL_PAG_SAMPLE=<a .pag file> bash scripts/ci-spm-runtime.sh` | all seven cases `rc 0`, `Executed 6 tests` |
 | `scripts/probe-objc-import.sh` | row 15 probe | UNVERIFIED (static) | `bash scripts/probe-objc-import.sh` | result unknown: report line A (`@import`) and line B (angle-bracket) as printed; do not add headers until measured |
-| `CrossPlatform/flutter_cyltabbar/ios/flutter_cyltabbar/Package.swift` and `.m` (commit `06ad6e1f`) | row 16, no new code | UNVERIFIED (static) | to confirm: `flutter config --enable-swift-package-manager`, then in `CrossPlatform/flutter_cyltabbar/example` `flutter build ios --simulator --no-codesign` | builds; if the plugin package path or include fails, report the first error |
+| `CrossPlatform/cyl_tab_bar_controller/ios/cyl_tab_bar_controller/Package.swift` and `.m` (commit `06ad6e1f`) | row 16, no new code | UNVERIFIED (static) | to confirm: `flutter config --enable-swift-package-manager`, then in `CrossPlatform/cyl_tab_bar_controller/example` `flutter build ios --simulator --no-codesign` | builds; if the plugin package path or include fails, report the first error |
 | `docs/Swift-Package-Slimming.md`, `scripts/ios-public-api.json` | documentation only | n/a | `python3 scripts/update-docs-navigation.py` | no change |
 
 Not in this handover: Sonar (needs the issue list from the owner), Xcode 26.x cold resolve (a separate Mac measurement), tag 1.100.3 (DONE 2026-12-06, owner approved: master `4f5f8d5d`, [release run](https://github.com/ChenYilong/CYLTabBarController/actions/runs/47527931539) success, mirror tag `1.100.3`) or 1.100.4 (owner approval), Android and search parity.

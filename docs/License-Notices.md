@@ -46,7 +46,7 @@
 | Maven / Gradle | `cyltabbarcontroller-badge` | `Example-Android/cylbadge/src/main/resources/META-INF/cylbadge/LICENSE` | Java 资源，同上。2026-11-28 新增。 | A Java resource, as above. Added 2026-11-28. |
 | Maven / Gradle | `cyltabbarcontroller-utils` | `Example-Android/cylutils/src/main/resources/META-INF/cylutils/LICENSE` | Java 资源，同上。2026-11-28 新增。 | A Java resource, as above. Added 2026-11-28. |
 | npm | `react-native-cyltabbar` | `CrossPlatform/react-native-cyltabbar/LICENSE` | npm 总会发布包根目录的 `LICENSE`。 | npm always publishes the package root's `LICENSE`. |
-| pub.dev | `flutter_cyltabbar` | `CrossPlatform/flutter_cyltabbar/LICENSE` | pub.dev 要求包根目录有 `LICENSE`。 | pub.dev requires a `LICENSE` at the package root. |
+| pub.dev | `cyl_tab_bar_controller` | `CrossPlatform/cyl_tab_bar_controller/LICENSE` | pub.dev 要求包根目录有 `LICENSE`。 | pub.dev requires a `LICENSE` at the package root. |
 | ohpm | `cyltabbar` | `CrossPlatform/harmonyos-cyltabbar/cyltabbar/LICENSE` | 包根目录。2026-11-17 新增。 | The package root. Added 2026-11-17. |
 | ohpm | `cylanimateditem` | `CrossPlatform/harmonyos-cyltabbar/cylanimateditem/LICENSE` | 包根目录（鸿蒙版动效组件）。2026-11-17 新增。 | The package root (the HarmonyOS animated item component). Added 2026-11-17. |
 | ohpm | `cylbadge` | `CrossPlatform/harmonyos-cyltabbar/cylbadge/LICENSE` | 包根目录。2026-11-28 新增。 | The package root. Added 2026-11-28. |

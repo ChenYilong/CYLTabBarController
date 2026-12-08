@@ -1,4 +1,4 @@
-# flutter_cyltabbar_example_pag
+# cyl_tab_bar_controller_example_pag
 
 iOS (Swift Package Manager): first run `python3 scripts/fetch-animation-resources.py PAGResources` from `Example-PAG/` (`cd ../../../Example-PAG && python3 ../scripts/fetch-animation-resources.py PAGResources`); the build fails without the `.pag` files.
 

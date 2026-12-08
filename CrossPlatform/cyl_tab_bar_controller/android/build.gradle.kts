@@ -1,4 +1,4 @@
-group = "com.cyl.tabbar.flutter_cyltabbar"
+group = "com.cyl.cyl_tab_bar_controller"
 version = "0.1.0"
 
 buildscript {
@@ -66,7 +66,7 @@ val cylCompilesAnimatedItem = cylUseLocalSources && cylAnimatedItemModule == nul
 
 android {
     // [EN] The library sources use com.cyl.tabbar.R. [CN] 库源码使用 com.cyl.tabbar.R。
-    namespace = if (cylUseLocalSources) "com.cyl.tabbar" else "com.cyl.tabbar.flutter_cyltabbar"
+    namespace = if (cylUseLocalSources) "com.cyl.tabbar" else "com.cyl.cyl_tab_bar_controller"
 
     compileSdk = 36
 

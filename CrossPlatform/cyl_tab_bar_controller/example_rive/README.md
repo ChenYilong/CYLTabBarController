@@ -1,4 +1,4 @@
-# flutter_cyltabbar_example_rive
+# cyl_tab_bar_controller_example_rive
 
 A new Flutter project.
 

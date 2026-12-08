@@ -1,4 +1,4 @@
-name: flutter_cyltabbar
+name: cyl_tab_bar_controller
 description: "CYLTabBarController (iOS) and its Android port as a Flutter widget"
 version: 1.101.1
 homepage: https://github.com/ChenYilong/CYLTabBarController
@@ -34,10 +34,10 @@ flutter:
   plugin:
     platforms:
       android:
-        package: com.cyl.tabbar.flutter_cyltabbar
-        pluginClass: FlutterCyltabbarPlugin
+        package: com.cyl.cyl_tab_bar_controller
+        pluginClass: CylTabBarControllerPlugin
       ios:
-        pluginClass: FlutterCyltabbarPlugin
+        pluginClass: CylTabBarControllerPlugin
 
   # To add assets to your plugin package, add an assets section, like this:
   # assets:

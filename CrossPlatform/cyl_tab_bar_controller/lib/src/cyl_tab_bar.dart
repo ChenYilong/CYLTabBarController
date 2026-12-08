@@ -9,7 +9,7 @@ import 'package:flutter/widgets.dart';
 import 'cyl_touch_regions.dart';
 
 /// The platform view type registered by the iOS and Android plugins.
-const String _viewType = 'flutter_cyltabbar/CYLTabBar';
+const String _viewType = 'cyl_tab_bar_controller/CYLTabBar';
 
 /// A tab image.
 ///
@@ -195,7 +195,7 @@ class CYLTabBarBadge {
 ///
 /// On Android the activity must be a `FlutterFragmentActivity`.
 class CYLTabBar extends StatefulWidget {
-  /// Set by a platform package (flutter_cyltabbar_ohos) for platforms this one has no view for.
+  /// Set by a platform package (cyl_tab_bar_controller_ohos) for platforms this one has no view for.
   static Widget Function(String viewType, Map<String, Object?> creationParams, void Function(int id) onPlatformViewCreated)?
       platformViewBuilder;
 
@@ -598,7 +598,7 @@ class _CYLTabBarState extends State<CYLTabBar> {
           },
         );
       default:
-        // HarmonyOS: flutter_cyltabbar_ohos registers its builder (UNVERIFIED, static 2026-12-05).
+        // HarmonyOS: cyl_tab_bar_controller_ohos registers its builder (UNVERIFIED, static 2026-12-05).
         return CYLTabBar.platformViewBuilder?.call(_viewType, _creationParams, _onPlatformViewCreated) ??
             const SizedBox.shrink();
     }

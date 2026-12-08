@@ -6,7 +6,7 @@
        - Objective-C public headers (CYLTabBarController/**/*.h):  /*!  …  */   (HeaderDoc, Xcode Quick Help)
        - Kotlin / Java (Example-Android/cyltabbar, cylanimateditem, tabpages): /**  …  */   (KDoc / Javadoc)
        - TypeScript / JavaScript (CrossPlatform/react-native-…):    /**  …  */   (TSDoc / JSDoc)
-       - Dart (CrossPlatform/flutter_cyltabbar/lib):               ///          (Effective Dart's only doc form; checked only)
+       - Dart (CrossPlatform/cyl_tab_bar_controller/lib):               ///          (Effective Dart's only doc form; checked only)
      Reported (exit 1), and rewritten with --fix (same text):
        - a one-line block (`/*! text */`, `/** text */`) → three lines;
        - in an Objective-C header, a `/**` block → `/*!`; `//` / `///` comments right before a declaration or an enum case,
@@ -208,7 +208,7 @@ def files():
     for ext in ('ts', 'tsx', 'js'):
         for path in glob.glob(os.path.join(ROOT, 'CrossPlatform', 'react-native-cyltabbar', 'src', '**', '*.' + ext), recursive=True):
             found.append((path, 'ts'))
-    for path in glob.glob(os.path.join(ROOT, 'CrossPlatform', 'flutter_cyltabbar', 'lib', '**', '*.dart'), recursive=True):
+    for path in glob.glob(os.path.join(ROOT, 'CrossPlatform', 'cyl_tab_bar_controller', 'lib', '**', '*.dart'), recursive=True):
         found.append((path, 'dart'))
     return sorted(found)
 

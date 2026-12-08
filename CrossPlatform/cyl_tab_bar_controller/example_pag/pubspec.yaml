@@ -1,4 +1,4 @@
-name: flutter_cyltabbar_example_pag
+name: cyl_tab_bar_controller_example_pag
 description: "A new Flutter project."
 # The following line prevents the package from being accidentally published to
 # pub.dev using `flutter pub publish`. This is preferred for private packages.
@@ -30,7 +30,7 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  flutter_cyltabbar:
+  cyl_tab_bar_controller:
     path: ../
 
   # The following adds the Cupertino Icons font to your application.

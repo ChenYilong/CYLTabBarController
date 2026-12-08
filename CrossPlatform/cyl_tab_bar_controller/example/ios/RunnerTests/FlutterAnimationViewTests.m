@@ -7,11 +7,11 @@
 #import <CYLAnimatedItem/CYLTabBarItemAnimationPlayer.h>
 #endif
 
-// [EN] Native unit tests of the Flutter iOS animation view (`CYLFlutterAnimationView`, FlutterCyltabbarPlugin.m): `selected`,
+// [EN] Native unit tests of the Flutter iOS animation view (`CYLFlutterAnimationView`, CylTabBarControllerPlugin.m): `selected`,
 //      `playing`, the restart token and `drivesAnimationPlayback`, through the same method channel calls the Dart widget
 //      sends. The animation library is replaced by a fake factory and player, so the tests count what the bridge asks the
 //      player to do; they say nothing about what Lottie, PAG, SVGA or Rive draw (docs/Animated-Item.md).
-// [CN] Flutter iOS 动画视图（`CYLFlutterAnimationView`，FlutterCyltabbarPlugin.m）的原生单元测试：`selected`、`playing`、重播 token
+// [CN] Flutter iOS 动画视图（`CYLFlutterAnimationView`，CylTabBarControllerPlugin.m）的原生单元测试：`selected`、`playing`、重播 token
 //      与 `drivesAnimationPlayback`，通过 Dart 组件发送的同样的 method channel 调用。动画库由假工厂与假播放器代替，因此测试统计的是桥接
 //      要求播放器做了什么，不涉及 Lottie、PAG、SVGA、Rive 实际绘制什么（见 docs/Animated-Item.md）。
 
