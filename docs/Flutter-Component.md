@@ -94,7 +94,7 @@ class MainActivity : FlutterFragmentActivity()
 
 | 中文 | English |
 |:---|:---|
-| Gradle 无需修改：插件发现 `../../../Example-Android`（本仓库中的位置）时直接编译其源码，否则使用 Maven 上的 `io.github.chenyilong:cyltabbarcontroller`（可用 `cylAndroidRoot` / `cylAndroidVersion` Gradle 属性修改）。 | Gradle needs no change: the plugin compiles the sources of `../../../Example-Android` when it finds them (its place in this repository), otherwise it uses `io.github.chenyilong:cyltabbarcontroller` from Maven (the `cylAndroidRoot` / `cylAndroidVersion` Gradle properties change that). |
+| Gradle 无需修改：插件发现 `../../../Example-Android`（本仓库中的位置）时直接编译其源码，否则使用 Maven 上的 `io.github.chenyilong:cyl-tab-bar-controller`（可用 `cylAndroidRoot` / `cylAndroidVersion` Gradle 属性修改）。 | Gradle needs no change: the plugin compiles the sources of `../../../Example-Android` when it finds them (its place in this repository), otherwise it uses `io.github.chenyilong:cyl-tab-bar-controller` from Maven (the `cylAndroidRoot` / `cylAndroidVersion` Gradle properties change that). |
 
 ### [CN]3. iOS：Swift Package Manager
 ### [EN]3. iOS: Swift Package Manager

@@ -95,7 +95,7 @@ npx react-native spm update              # afterwards
 
 | 中文 | English |
 |:---|:---|
-| 无需修改。组件发现 `../../../Example-Android`（本仓库中的位置）时直接编译其 `cyltabbar` 与 `tabpages` 源码；否则使用 Maven 上的 `io.github.chenyilong:cyltabbarcontroller`。在 App 的 `android/gradle.properties` 中可以设置 `cylAndroidRoot=<Example-Android 的路径>`（本地源码）或 `cylAndroidVersion=<版本>`。React Native 的 `ReactActivity` 已经是 `FragmentActivity`，满足 Android 库的要求。 | Nothing to change. When the component finds `../../../Example-Android` (its place in this repository), it compiles the `cyltabbar` and `tabpages` sources; otherwise it uses `io.github.chenyilong:cyltabbarcontroller` from Maven. In the app's `android/gradle.properties`, `cylAndroidRoot=<path to Example-Android>` (local sources) or `cylAndroidVersion=<version>` changes that. React Native's `ReactActivity` is already a `FragmentActivity`, which the Android library needs. |
+| 无需修改。组件发现 `../../../Example-Android`（本仓库中的位置）时直接编译其 `cyltabbar` 与 `tabpages` 源码；否则使用 Maven 上的 `io.github.chenyilong:cyl-tab-bar-controller`。在 App 的 `android/gradle.properties` 中可以设置 `cylAndroidRoot=<Example-Android 的路径>`（本地源码）或 `cylAndroidVersion=<版本>`。React Native 的 `ReactActivity` 已经是 `FragmentActivity`，满足 Android 库的要求。 | Nothing to change. When the component finds `../../../Example-Android` (its place in this repository), it compiles the `cyltabbar` and `tabpages` sources; otherwise it uses `io.github.chenyilong:cyl-tab-bar-controller` from Maven. In the app's `android/gradle.properties`, `cylAndroidRoot=<path to Example-Android>` (local sources) or `cylAndroidVersion=<version>` changes that. React Native's `ReactActivity` is already a `FragmentActivity`, which the Android library needs. |
 
 ### [CN]4. 放到页面底部
 ### [EN]4. Put it at the bottom of the screen

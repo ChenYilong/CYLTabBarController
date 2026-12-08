@@ -4,6 +4,7 @@
   so this is a new package and `flutter_cyltabbar` is discontinued. Only the package name changed, no code: depend on `cyl_tab_bar_controller` instead of
   `flutter_cyltabbar` and import `package:cyl_tab_bar_controller/flutter_cyltabbar.dart` instead of `package:flutter_cyltabbar/flutter_cyltabbar.dart`.
   The widgets, their API, the Android package and the platform channel names are unchanged.
+* **Maven Central artifactIds renamed (owner's naming rule; Central cannot rename, the old ids get no new versions):** `cyltabbarcontroller` -> `cyl-tab-bar-controller`, `cyltabbarcontroller-utils` -> `cyl-utils`, `cyltabbarcontroller-badge` -> `cyl-badge`, `cyltabbarcontroller-animateditem` -> `cyl-animated-item`, `cyltabbarcontroller-pages` -> `cyl-tab-bar-controller-pages` (group `io.github.chenyilong`). This plugin depends on the new ids at 1.101.1; no code changed.
 * Android: the JitPack repository is added to every project of the build and matches the executor's group by regex,
   so an app that depends only on this plugin resolves com.github.ChenYilong.CYLDeallocBlockExecutor:cyl-dealloc-block-executor-core:1.4.0
   (a dependency of cyltabbarcontroller-utils 1.101.0). `flutter_cyltabbar` 1.101.0 failed with "Could not find ...:1.4.0" in :app:debugRuntimeClasspath.

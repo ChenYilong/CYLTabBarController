@@ -102,10 +102,10 @@ publish_flutter() {
 
 # --- Android (Maven Central through the Central Portal: scripts/publish-android.sh) ---------------------------------------
 publish_android() {
-  echo "== Maven Central $MAVEN_GROUP:cyltabbarcontroller:$VERSION"
-  local path="${MAVEN_GROUP//./\/}/cyltabbarcontroller/$VERSION/cyltabbarcontroller-$VERSION.pom"
+  echo "== Maven Central $MAVEN_GROUP:cyl-tab-bar-controller:$VERSION"
+  local path="${MAVEN_GROUP//./\/}/cyl-tab-bar-controller/$VERSION/cyl-tab-bar-controller-$VERSION.pom"
   if [ "$(curl -s -o /dev/null -w '%{http_code}' -I "https://repo1.maven.org/maven2/$path")" = "200" ]; then
-    echo "already published: $MAVEN_GROUP:cyltabbarcontroller:$VERSION"; return 0
+    echo "already published: $MAVEN_GROUP:cyl-tab-bar-controller:$VERSION"; return 0
   fi
   if $PUBLISH; then
     need_secret MAVEN_CENTRAL_USERNAME "Central Portal user token; see docs/Publishing-Platforms.md"

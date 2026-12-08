@@ -152,7 +152,8 @@ CYLThemeValues.setRuleHandler("elevation") { view, _, value -> view.elevation = 
 
 | 中文 | English |
 |:---|:---|
-| `scripts/publish-android.sh` 用 Gradle 一次发布两个库模块：`io.github.chenyilong:cyltabbarcontroller`（aar，即 `cyltabbar`）与它依赖的 `io.github.chenyilong:cyltabbarcontroller-pages`（jar，即 `tabpages`），带源码、javadoc（Kotlin API 的文档在 `docs/`，因此 javadoc jar 中是这些文档）、POM（MIT 许可证、开发者、SCM）与 Gradle 模块元数据。版本默认与 `CYLTabBarController.podspec` 一致，iOS 与 Android 同一个版本号。 | `scripts/publish-android.sh` publishes both library modules with Gradle in one go: `io.github.chenyilong:cyltabbarcontroller` (the aar, `cyltabbar`) and the `io.github.chenyilong:cyltabbarcontroller-pages` it depends on (the jar, `tabpages`), with sources, javadoc (the Kotlin API is documented in `docs/`, so the javadoc jar carries those documents), the POM (MIT license, developer, SCM) and the Gradle module metadata. The version follows `CYLTabBarController.podspec` by default, so iOS and Android share one version number. |
+| `scripts/publish-android.sh` 用 Gradle 一次发布两个库模块：`io.github.chenyilong:cyl-tab-bar-controller`（aar，即 `cyltabbar`）与它依赖的 `io.github.chenyilong:cyl-tab-bar-controller-pages`（jar，即 `tabpages`），带源码、javadoc（Kotlin API 的文档在 `docs/`，因此 javadoc jar 中是这些文档）、POM（MIT 许可证、开发者、SCM）与 Gradle 模块元数据。版本默认与 `CYLTabBarController.podspec` 一致，iOS 与 Android 同一个版本号。 | `scripts/publish-android.sh` publishes both library modules with Gradle in one go: `io.github.chenyilong:cyl-tab-bar-controller` (the aar, `cyltabbar`) and the `io.github.chenyilong:cyl-tab-bar-controller-pages` it depends on (the jar, `tabpages`), with sources, javadoc (the Kotlin API is documented in `docs/`, so the javadoc jar carries those documents), the POM (MIT license, developer, SCM) and the Gradle module metadata. The version follows `CYLTabBarController.podspec` by default, so iOS and Android share one version number. |
+| **迁移（1.101.1，2026-12-08）**：Maven artifactId 改名（Central 不能改名，旧 id 不再有新版本）：`cyltabbarcontroller` → `cyl-tab-bar-controller`，`-pages` → `cyl-tab-bar-controller-pages`，`-animateditem` → `cyl-animated-item`，`-badge` → `cyl-badge`，`-utils` → `cyl-utils`；group 与代码不变。 | **Migration (1.101.1, 2026-12-08)**: the Maven artifactIds are renamed (Central cannot rename; the old ids get no new versions): `cyltabbarcontroller` -> `cyl-tab-bar-controller`, `-pages` -> `cyl-tab-bar-controller-pages`, `-animateditem` -> `cyl-animated-item`, `-badge` -> `cyl-badge`, `-utils` -> `cyl-utils`; the group and the code are unchanged. |
 
 ```sh
 scripts/publish-android.sh                    # local: ~/.m2 (Maven Local), to try it in another project
@@ -164,7 +165,7 @@ scripts/publish-android.sh central --version 1.100.1 --automatic   # another ver
 
 ```kotlin
 // [EN] In an app, once published. [CN] 发布后在 App 中使用。
-dependencies { implementation("io.github.chenyilong:cyltabbarcontroller:1.100.0") }
+dependencies { implementation("io.github.chenyilong:cyl-tab-bar-controller:1.101.1") }
 ```
 
 | 目标 Target | 需要 | Needs |
