@@ -35,3 +35,7 @@ UNVERIFIED: ohpm accepting hyphens (the order says: if it rejects them, undersco
 | RN iOS build | TODO, Mac session |
 | HarmonyOS build | TODO, UNVERIFIED until built |
 | Publish: pub.dev first versions by hand, automated publishing, Central Publish, npm first versions, `npm deprecate` of the old names | TODO, the owner approves each |
+
+## Follow-up: deep import missed in 1.101.1 (2026-12-08)
+
+Found by the CollectionViewClassifyMenu session on macOS (DevEco 6.0.1): `cyltabbar/src/main/ets/CYLGIFImagePlayback.ts` imported `cylanimateditem/src/main/ets/CYLAnimatedItemGIFTiming`, a deep import with a `/` suffix that the exact-specifier replacement did not match, so `:entry:default@CompileArkTS` failed with 10505001. Fixed to `cyl-animated-item/src/main/ets/...` together with the Node test resolve hook `cyltabbar/test/cyl-ts-resolve.mjs`. `git grep` for a quote, an old ohpm name and `/` now finds nothing. Node tests: cyltabbar 6, cylanimateditem 146, cylbadge 8 pass. A tag with the fix (1.101.2) needs the owner's approval. Also noted by the same session: the vendored `cyl-dealloc-block-executor` is CYLDeallocBlockExecutor 7c636dde (1.4.0 code) under the new name, not 1.5.2.

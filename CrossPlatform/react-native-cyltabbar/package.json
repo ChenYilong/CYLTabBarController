@@ -1,6 +1,6 @@
 {
   "name": "cyl-tab-bar-controller-react-native",
-  "version": "1.101.1",
+  "version": "1.101.2",
   "description": "CYLTabBarController (iOS) and its Android port as a React Native Fabric component",
   "main": "./lib/module/index.js",
   "types": "./lib/typescript/src/index.d.ts",
