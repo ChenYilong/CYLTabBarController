@@ -30,5 +30,7 @@ Naming rule for every ChenYilong Flutter package: package name = snake_case of t
 | Item | State |
 |:---|:---|
 | Log written | 2026-12-08 |
-| Rename | not started at the time of this entry |
+| Rename | DONE in the repository (2 commits: moves, then contents). Checked on Windows: `flutter analyze` 9 infos as before the rename, `flutter test` 21 passed, `flutter pub publish --dry-run` 0 warnings, `flutter pub deps` has no `flutter_cyl*`; a fresh app on a copy of only the package folder builds an apk, runs on emulator-5556, the native bar renders and a tap reaches Dart as `onTabSelect(2, three)` (no MissingPluginException; the app needs `FlutterFragmentActivity`, as before). `scripts/check-badge-keys.py`, `check-license-notices.py`, `sync-example-shared.py --check` pass; `check-public-api-comments.py` fails with 109 comments before and after (not caused by the rename) |
+| iOS | TODO (Mac session): `flutter build ios --simulator --no-codesign` on the copied folder and a simulator run; the plugin has no podspec (SwiftPM only), unlike the owner's shape list |
+| Publish | TODO (owner approves each step): after the merge, `dart pub publish` by hand, automated publishing on pub.dev, tag, discontinue `flutter_cyltabbar` |
 | Open pull requests at the start | 838 (duplicate Flutter JitPack fix and bump by another session), 839, 836, 813; the owner ordered this new branch and pull request, so the "more than two" ask is answered |

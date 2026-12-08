@@ -42,7 +42,7 @@ BRIDGES = [
     ('Flutter bridge', ['setBadge', 'setReservesBadgeSpace'], [
         'CrossPlatform/cyl_tab_bar_controller/lib/src/cyl_animation_view.dart',
         'CrossPlatform/cyl_tab_bar_controller/ios/cyl_tab_bar_controller/Sources/cyl_tab_bar_controller/CylTabBarControllerPlugin.m',
-        'CrossPlatform/cyl_tab_bar_controller/android/src/main/kotlin/com/cyl/tabbar/cyl_tab_bar_controller/CYLFlutterAnimationView.kt']),
+        'CrossPlatform/cyl_tab_bar_controller/android/src/main/kotlin/com/cyl/cyl_tab_bar_controller/CYLFlutterAnimationView.kt']),
 ]
 
 

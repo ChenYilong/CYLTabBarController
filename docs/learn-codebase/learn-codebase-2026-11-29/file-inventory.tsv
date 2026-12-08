@@ -459,12 +459,12 @@
 295	CrossPlatform/cyl_tab_bar_controller/analysis_options.yaml
 7148	CrossPlatform/cyl_tab_bar_controller/android/build.gradle.kts
 40	CrossPlatform/cyl_tab_bar_controller/android/settings.gradle.kts
-2567	CrossPlatform/cyl_tab_bar_controller/android/src/main/kotlin/com/cyl/tabbar/cyl_tab_bar_controller/CYLFlutterAnimationView.kt
-9374	CrossPlatform/cyl_tab_bar_controller/android/src/main/kotlin/com/cyl/tabbar/cyl_tab_bar_controller/CYLFlutterTabBarView.kt
-2172	CrossPlatform/cyl_tab_bar_controller/android/src/main/kotlin/com/cyl/tabbar/cyl_tab_bar_controller/CylTabBarControllerPlugin.kt
+2567	CrossPlatform/cyl_tab_bar_controller/android/src/main/kotlin/com/cyl/cyl_tab_bar_controller/CYLFlutterAnimationView.kt
+9374	CrossPlatform/cyl_tab_bar_controller/android/src/main/kotlin/com/cyl/cyl_tab_bar_controller/CYLFlutterTabBarView.kt
+2172	CrossPlatform/cyl_tab_bar_controller/android/src/main/kotlin/com/cyl/cyl_tab_bar_controller/CylTabBarControllerPlugin.kt
 1521	CrossPlatform/cyl_tab_bar_controller/example/analysis_options.yaml
 3445	CrossPlatform/cyl_tab_bar_controller/example/android/app/build.gradle.kts
-298	CrossPlatform/cyl_tab_bar_controller/example/android/app/src/main/kotlin/com/cyl/tabbar/cyl_tab_bar_controller_example/MainActivity.kt
+298	CrossPlatform/cyl_tab_bar_controller/example/android/app/src/main/kotlin/com/cyl/cyl_tab_bar_controller_example/MainActivity.kt
 1524	CrossPlatform/cyl_tab_bar_controller/example/android/build.gradle.kts
 847	CrossPlatform/cyl_tab_bar_controller/example/android/settings.gradle.kts
 555	CrossPlatform/cyl_tab_bar_controller/example/ios/Runner/AppDelegate.swift
@@ -480,7 +480,7 @@
 3272	CrossPlatform/cyl_tab_bar_controller/example/test/cyl_playback_controls_test.dart
 1521	CrossPlatform/cyl_tab_bar_controller/example_pag/analysis_options.yaml
 3635	CrossPlatform/cyl_tab_bar_controller/example_pag/android/app/build.gradle.kts
-685	CrossPlatform/cyl_tab_bar_controller/example_pag/android/app/src/main/kotlin/com/cyl/tabbar/cyl_tab_bar_controller_example_pag/MainActivity.kt
+685	CrossPlatform/cyl_tab_bar_controller/example_pag/android/app/src/main/kotlin/com/cyl/cyl_tab_bar_controller_example_pag/MainActivity.kt
 1524	CrossPlatform/cyl_tab_bar_controller/example_pag/android/build.gradle.kts
 851	CrossPlatform/cyl_tab_bar_controller/example_pag/android/settings.gradle.kts
 555	CrossPlatform/cyl_tab_bar_controller/example_pag/ios/Runner/AppDelegate.swift
@@ -490,7 +490,7 @@
 4213	CrossPlatform/cyl_tab_bar_controller/example_pag/pubspec.yaml
 1521	CrossPlatform/cyl_tab_bar_controller/example_rive/analysis_options.yaml
 4392	CrossPlatform/cyl_tab_bar_controller/example_rive/android/app/build.gradle.kts
-686	CrossPlatform/cyl_tab_bar_controller/example_rive/android/app/src/main/kotlin/com/cyl/tabbar/cyl_tab_bar_controller_example_rive/MainActivity.kt
+686	CrossPlatform/cyl_tab_bar_controller/example_rive/android/app/src/main/kotlin/com/cyl/cyl_tab_bar_controller_example_rive/MainActivity.kt
 1737	CrossPlatform/cyl_tab_bar_controller/example_rive/android/build.gradle.kts
 852	CrossPlatform/cyl_tab_bar_controller/example_rive/android/settings.gradle.kts
 555	CrossPlatform/cyl_tab_bar_controller/example_rive/ios/Runner/AppDelegate.swift
