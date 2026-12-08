@@ -1,6 +1,6 @@
 import { describe, it, expect } from '@ohos/hypium';
-import { CYLLiquidGlass, CYLAnimatedItemBackgroundModifier, CYLAnimatedItemBackgroundStyle } from 'cylanimateditem';
-import { CYLLiquidGlassCapsuleEdge } from 'cyltabbar';
+import { CYLLiquidGlass, CYLAnimatedItemBackgroundModifier, CYLAnimatedItemBackgroundStyle } from 'cyl-animated-item';
+import { CYLLiquidGlassCapsuleEdge } from 'cyl-tab-bar-controller';
 
 /**
  * [EN] The one liquid glass config of cylanimateditem (the hairline rim and the sheen), shared by tags, cards and the tab bar capsule: the rim is the

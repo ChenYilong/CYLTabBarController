@@ -15,7 +15,7 @@
 const { t } = require('../../utils/cyl_demo_localization');
 const cylDemoStrings = require('../../utils/cyl_demo_strings');
 const cylSymbols = require('../../shared/symbols');
-const { CYLTabBarItemStyle } = require('cyl-tabbar-miniprogram/cyl-tab-bar/cyl_tab_bar_item_style');
+const { CYLTabBarItemStyle } = require('cyl-tab-bar-controller-miniprogram/cyl-tab-bar/cyl_tab_bar_item_style');
 
 const { cylReadJSON } = require('../../utils/cyl_read_json');
 

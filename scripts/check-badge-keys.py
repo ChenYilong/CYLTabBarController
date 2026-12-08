@@ -41,7 +41,7 @@ BRIDGES = [
         'CrossPlatform/react-native-cyltabbar/android/src/main/java/com/cyltabbar/CyltabbarAnimationViewManager.kt']),
     ('Flutter bridge', ['setBadge', 'setReservesBadgeSpace'], [
         'CrossPlatform/flutter_cyltabbar/lib/src/cyl_animation_view.dart',
-        'CrossPlatform/flutter_cyltabbar/ios/flutter_cyltabbar/Sources/flutter_cyltabbar/FlutterCyltabbarPlugin.m',
+        'CrossPlatform/flutter_cyltabbar/ios/cyl_tab_bar_controller/Sources/cyl_tab_bar_controller/FlutterCyltabbarPlugin.m',
         'CrossPlatform/flutter_cyltabbar/android/src/main/kotlin/com/cyl/tabbar/flutter_cyltabbar/CYLFlutterAnimationView.kt']),
 ]
 

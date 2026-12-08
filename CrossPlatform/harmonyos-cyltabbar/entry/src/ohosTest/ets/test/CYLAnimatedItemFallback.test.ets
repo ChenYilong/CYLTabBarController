@@ -1,6 +1,6 @@
 import { describe, it, expect, afterEach } from '@ohos/hypium';
 import { abilityDelegatorRegistry, Driver, ON } from '@kit.TestKit';
-import { CYLAnimatedItemEngines } from 'cyltabbar';
+import { CYLAnimatedItemEngines } from 'cyl-tab-bar-controller';
 
 /**
  * [EN] The x86_64 fallback path of cylanimateditem on a real device or emulator (cylanimateditem/README.md, "x86_64

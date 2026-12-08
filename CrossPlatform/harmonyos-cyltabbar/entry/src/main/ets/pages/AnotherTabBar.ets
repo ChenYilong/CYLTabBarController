@@ -1,5 +1,5 @@
-import { CYLLocalizedString } from 'cyltabbar';
-import { CYLTabBarController, CYLTabBarItemAttributes, CYLPlusButton, CYLTabBarStyleType } from 'cyltabbar';
+import { CYLLocalizedString } from 'cyl-tab-bar-controller';
+import { CYLTabBarController, CYLTabBarItemAttributes, CYLPlusButton, CYLTabBarStyleType } from 'cyl-tab-bar-controller';
 
 /**
  * [EN] Item 47 and the Messages badge rows: a pushed CYLTabBarController of another context, with a square orange plus

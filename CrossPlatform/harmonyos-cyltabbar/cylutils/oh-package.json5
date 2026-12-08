@@ -1,11 +1,11 @@
 {
-  "name": "cylutils",
-  "version": "1.101.0",
+  "name": "cyl-utils",
+  "version": "1.101.1",
   "description": "CYLUtils for HarmonyOS NEXT: the bottom module, the only one that depends on the lifecycle library cyldeallocblockexecutor, which it re-exports.",
   "main": "Index.ets",
   "author": "ChenYilong",
   "license": "MIT",
   "dependencies": {
-    "cyldeallocblockexecutor": "file:../cyldeallocblockexecutor"
+    "cyl-dealloc-block-executor": "file:../cyldeallocblockexecutor"
   }
 }

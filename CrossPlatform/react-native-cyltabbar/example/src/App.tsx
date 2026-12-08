@@ -9,7 +9,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { ActionSheetIOS, Alert, Animated, Image, Modal, Platform, Pressable, ScrollView, StatusBar, StyleSheet, Text, View, useColorScheme } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { CYLTabBar, type CYLTabBarBadge, type CYLTabBarItem, type CYLTabBarPlusButton } from 'react-native-cyltabbar';
+import { CYLTabBar, type CYLTabBarBadge, type CYLTabBarItem, type CYLTabBarPlusButton } from 'cyl-tab-bar-controller-react-native';
 import { SKINS, THEME_ICONS, type CYLSkin } from './CYLSkins';
 import { CYLDemoList, type CYLDemoRow } from './demo/CYLDemoList';
 import { CYLPlaybackControls } from './demo/CYLPlaybackControls';

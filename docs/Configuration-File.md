@@ -516,7 +516,7 @@ python3 scripts/export-tabbar-configurations.py --check               # exit 1 w
 | 平台 / Platform | 接入方式 / Integration | 状态 / Status |
 |:---|:---|:---|
 | 1. iOS | Firebase Apple SDK, `FirebaseRemoteConfig` (SPM or CocoaPods); defaults from the bundled `.plist` (`setDefaults(fromPlist:)`); adapter subspec; ObjC and Swift examples. | TODO |
-| 2. Android | `com.google.firebase:firebase-config` (Firebase BoM); defaults from `res/xml/remote_config_defaults.xml` (`setDefaultsAsync`); optional artifact next to `io.github.chenyilong:cyltabbarcontroller`; the Android examples. | TODO |
+| 2. Android | `com.google.firebase:firebase-config` (Firebase BoM); defaults from `res/xml/remote_config_defaults.xml` (`setDefaultsAsync`); optional artifact next to `io.github.chenyilong:cyl-tab-bar-controller`; the Android examples. | TODO |
 | 3. Flutter | `firebase_remote_config` (FlutterFire), passing the values to the native host view (iOS and Android cores above), so no parsing in Dart. | TODO |
 | 4. React Native | `@react-native-firebase/remote-config` (React Native Firebase), passing the values to the native host view, as Flutter. | TODO |
 | 5. HarmonyOS | Firebase has no HarmonyOS SDK. To decide: fetch the published template through a server the app owns (a Firebase server SDK or the Remote Config REST API, which needs a service account and must never ship in the app), then hand the values or a generated configuration file to the `cyltabbar` core; it already accepts a configuration from a URL. | TODO |

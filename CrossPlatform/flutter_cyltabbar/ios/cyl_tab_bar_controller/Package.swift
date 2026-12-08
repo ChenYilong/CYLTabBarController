@@ -3,12 +3,12 @@
 import PackageDescription
 
 let package = Package(
-    name: "flutter_cyltabbar",
+    name: "cyl_tab_bar_controller",
     platforms: [
         .iOS("15.0")
     ],
     products: [
-        .library(name: "flutter-cyltabbar", targets: ["flutter_cyltabbar"])
+        .library(name: "cyl-tab-bar-controller", targets: ["cyl_tab_bar_controller"])
     ],
     dependencies: [
         .package(name: "FlutterFramework", path: "../FlutterFramework"),
@@ -21,14 +21,14 @@ let package = Package(
     ],
     targets: [
         .target(
-            name: "flutter_cyltabbar",
+            name: "cyl_tab_bar_controller",
             dependencies: [
                 .product(name: "FlutterFramework", package: "FlutterFramework"),
                 .product(name: "CYLTabBarController", package: "CYLTabBarController-Swift"),
                 .product(name: "CYLAnimatedItem", package: "CYLTabBarController-Swift"),
             ],
             cSettings: [
-                .headerSearchPath("include/flutter_cyltabbar")
+                .headerSearchPath("include/cyl_tab_bar_controller")
             ]
         )
     ]

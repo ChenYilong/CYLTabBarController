@@ -5,7 +5,7 @@
 //      Tag 只传 badgeValue 与 badgeAttributes；图标上不叠加任何 React Native 视图。reservesBadgeSpace 让角标留在原生视图范围内。
 import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, useColorScheme, View } from 'react-native';
-import { CYLAnimationView, CYLBadgeAttributeKey } from 'react-native-cyltabbar';
+import { CYLAnimationView, CYLBadgeAttributeKey } from 'cyl-tab-bar-controller-react-native';
 
 // [EN] (value, animation, respects Reduce Motion), as the first nine badge samples; repeat counts have no attribute key.
 // [CN] （值、动画、是否遵循减弱动态效果），对应前九个角标示例；重复次数没有对应的属性键。

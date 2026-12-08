@@ -1,11 +1,11 @@
 {
-  "name": "flutter_cyltabbar_ohos",
+  "name": "cyl_tab_bar_controller_ohos",
   "version": "0.1.0",
   "description": "HarmonyOS NEXT implementation of the flutter_cyltabbar Flutter plugin.",
   "main": "index.ets",
   "author": "ChenYilong",
   "license": "MIT",
   "dependencies": {
-    "cyltabbar": "file:../../harmonyos-cyltabbar/cyltabbar"
+    "cyl-tab-bar-controller": "file:../../harmonyos-cyltabbar/cyltabbar"
   }
 }

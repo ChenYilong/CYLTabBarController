@@ -13,11 +13,11 @@ java {
     withJavadocJar()
 }
 
-// [EN] Published as io.github.chenyilong:cyltabbarcontroller-pages (scripts/publish-android.sh). [CN] 发布为 io.github.chenyilong:cyltabbarcontroller-pages。
+// [EN] Published as io.github.chenyilong:cyl-tab-bar-controller-pages (scripts/publish-android.sh). [CN] 发布为 io.github.chenyilong:cyl-tab-bar-controller-pages。
 publishing {
     publications {
         create<MavenPublication>("release") {
-            artifactId = "cyltabbarcontroller-pages"
+            artifactId = "cyl-tab-bar-controller-pages"
             from(components["java"])
         }
     }

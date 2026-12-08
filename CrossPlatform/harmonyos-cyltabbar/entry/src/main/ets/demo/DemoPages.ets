@@ -1,4 +1,4 @@
-import { CYLLocalizedString, CYLTabBarPageRegistry, CYLTabBarPageRequest } from 'cyltabbar';
+import { CYLLocalizedString, CYLTabBarPageRegistry, CYLTabBarPageRequest } from 'cyl-tab-bar-controller';
 
 /**
  * [EN] The pages the example registers for the page IDs of its configuration files (docs/Tab-Page-Registry.md): a

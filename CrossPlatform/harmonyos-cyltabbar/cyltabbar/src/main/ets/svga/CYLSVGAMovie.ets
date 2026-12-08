@@ -6,4 +6,4 @@
 export {
   CYLSVGALayout, CYLSVGATransform, CYLSVGAColor, CYLSVGAStyle, CYLSVGARect, CYLSVGAEllipse, CYLSVGAShape, CYLSVGAFrame,
   CYLSVGASprite, CYLSVGAMovie, cylDecodeSVGAMovie, cylLoadSVGAMovie
-} from 'cylanimateditem';
+} from 'cyl-animated-item';

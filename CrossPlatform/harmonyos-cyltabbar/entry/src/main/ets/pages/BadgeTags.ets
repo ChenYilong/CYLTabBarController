@@ -1,6 +1,6 @@
-import { CYLAnimatedItemView, CYLAnimatedItemBackgroundStyle, CYLAnimatedItemCornerRadiusCapsule } from 'cylanimateditem';
+import { CYLAnimatedItemView, CYLAnimatedItemBackgroundStyle, CYLAnimatedItemCornerRadiusCapsule } from 'cyl-animated-item';
 import { LengthMetrics } from '@kit.ArkUI';
-import { CYLBadge } from 'cyltabbar';
+import { CYLBadge } from 'cyl-tab-bar-controller';
 
 /**
  * [EN] docs/Animated-Item-Badge-CrossPlatform.md, step H10: badges on tags that are a CYLAnimatedItemView. A tag only passes badgeValue

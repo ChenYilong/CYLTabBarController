@@ -9,7 +9,7 @@
 #      2026-11-29 在 macOS 上通过 `pod lib lint --quick`；其他 podspec 已依赖它（第 8 步）。
 Pod::Spec.new do |s|
   s.name         = "CYLBadge"
-  s.version      = "1.101.0"
+  s.version      = "1.101.1"
   s.summary      = "Animated badges for any UIView, UIControl, UIBarButtonItem and UITabBarItem"
   s.description  = "[EN]Shows a dot, a number or text badge on any view with ten animations, styles and accessibility descriptions; the animated item of CYLTabBarController hosts it through CYLBadgeHosting. [CN]在任意视图上显示红点、数字或文字角标，带十种动画、样式与无障碍描述；CYLTabBarController 的动效 item 通过 CYLBadgeHosting 承载它。"
   s.homepage     = "https://github.com/ChenYilong/CYLTabBarController"

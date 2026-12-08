@@ -1,4 +1,4 @@
-import { CYLThemeManagerCenter, cyl_localizationKey } from 'cyltabbar';
+import { CYLThemeManagerCenter, cyl_localizationKey } from 'cyl-tab-bar-controller';
 
 /** [EN] Skin name -> iOS localization key. [CN] 皮肤名 -> iOS 本地化 key。 */
 const DEMO_THEME_KEYS: Map<string, string> = new Map<string, string>([

@@ -1,5 +1,5 @@
 import { router } from '@kit.ArkUI';
-import { CYLLocalizedString } from 'cyltabbar';
+import { CYLLocalizedString } from 'cyl-tab-bar-controller';
 import { CYLGlassDock, CYLGlassDockController, CYLGlassDockTab } from '../demo/CYLGlassDock';
 
 /**

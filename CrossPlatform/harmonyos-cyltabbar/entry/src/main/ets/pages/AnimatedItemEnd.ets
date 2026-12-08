@@ -1,6 +1,6 @@
 import {
   CYLAnimatedItemAnimationContext, CYLAnimatedItemEngines, CYLAnimatedItemView, CYLLocalizedString, CYLLottieIcon
-} from 'cyltabbar';
+} from 'cyl-tab-bar-controller';
 
 /**
  * [EN] `showsImageWhenAnimationEnds` (docs/Animated-Item.md, "Still image after the animation ends"): a CYLAnimatedItemView

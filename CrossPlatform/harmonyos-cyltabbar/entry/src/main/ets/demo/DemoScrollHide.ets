@@ -1,4 +1,4 @@
-import { CYLLocalizedString } from 'cyltabbar';
+import { CYLLocalizedString } from 'cyl-tab-bar-controller';
 
 /**
  * [EN] Item 20: scroll hiding, simulated interruptions (iOS UIViewController+CYLScrollHideSimulation, Android

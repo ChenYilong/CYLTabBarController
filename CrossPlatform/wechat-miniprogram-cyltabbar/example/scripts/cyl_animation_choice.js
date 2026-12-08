@@ -12,18 +12,18 @@ const path = require('node:path')
 
 const CYL_EXAMPLE = path.resolve(__dirname, '..')
 const CYL_CHOICE_FILE = path.join(CYL_EXAMPLE, '.cyl-animation')
-const CYL_PLACEHOLDER = 'cyl-tabbar-miniprogram/cyl-animation-placeholder/index'
+const CYL_PLACEHOLDER = 'cyl-tab-bar-controller-miniprogram/cyl-animation-placeholder/index'
 
 /**
  * [EN] The animation packages: folder (relative to the example) and the component the tab bar's abstract node takes.
  * [CN] 动画包：目录（相对示例）以及 TabBar 抽象节点使用的组件。
  */
 const CYL_ANIMATIONS = {
-  lottie: { name: 'cyl-lottie-miniprogram', folder: '../../lottie-miniprogram', tag: 'cyl-lottie', component: 'cyl-lottie/index' },
-  pag: { name: 'cyl-pag-miniprogram', folder: '../../pag-miniprogram', tag: 'cyl-pag', component: 'cyl-pag/index' },
-  rive: { name: 'cyl-rive-miniprogram', folder: '../../rive-miniprogram', tag: 'cyl-rive', component: 'cyl-rive/index' },
-  svga: { name: 'cyl-svga-miniprogram', folder: '../../svga-miniprogram', tag: 'cyl-svga', component: 'cyl-svga/index' },
-  gif: { name: 'cyl-gif-miniprogram', folder: '../../gif-miniprogram', tag: null, component: null },
+  lottie: { name: 'cyl-animated-item-lottie-miniprogram', folder: '../../lottie-miniprogram', tag: 'cyl-lottie', component: 'cyl-lottie/index' },
+  pag: { name: 'cyl-animated-item-pag-miniprogram', folder: '../../pag-miniprogram', tag: 'cyl-pag', component: 'cyl-pag/index' },
+  rive: { name: 'cyl-animated-item-rive-miniprogram', folder: '../../rive-miniprogram', tag: 'cyl-rive', component: 'cyl-rive/index' },
+  svga: { name: 'cyl-animated-item-svga-miniprogram', folder: '../../svga-miniprogram', tag: 'cyl-svga', component: 'cyl-svga/index' },
+  gif: { name: 'cyl-animated-item-gif-miniprogram', folder: '../../gif-miniprogram', tag: null, component: null },
 }
 
 /**
