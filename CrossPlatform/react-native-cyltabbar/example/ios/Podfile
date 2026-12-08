@@ -16,7 +16,11 @@ prepare_react_native_project!
 # The Lottie tab icons need the Swift headers of lottie-ios and of the library's Lottie bridge, which CocoaPods
 # generates for frameworks only: static frameworks, as the Objective-C example's `use_frameworks!`.
 # Lottie Tab 图标需要 lottie-ios 与库中 Lottie 桥接的 Swift 头文件，CocoaPods 只为 framework 生成：使用静态 framework，与 Objective-C 示例的 `use_frameworks!` 相同。
-linkage = ENV['USE_FRAMEWORKS'] || 'static'
+# [EN] Dynamic since 2026-12-09: React Native Firebase gets Firebase through SwiftPM only and refuses static linkage; the library's static
+#      pods stay static through the pre_install hook below. The Lottie headers need frameworks, which dynamic ones are too.
+# [CN] 自 2026-12-09 起为动态：React Native Firebase 只通过 SwiftPM 获取 Firebase，且不支持静态链接；库的静态 pod 通过下方 pre_install 保持静态。
+#      Lottie 头文件需要 framework，动态 framework 同样满足。
+linkage = ENV['USE_FRAMEWORKS'] || 'dynamic'
 if linkage != nil
   Pod::UI.puts "Configuring Pod with #{linkage}ally linked Frameworks".green
   use_frameworks! :linkage => linkage.to_sym
@@ -43,6 +47,22 @@ target 'CyltabbarExample' do
     # An absolute path to your application root.
     :app_path => "#{Pod::Config.instance.installation_root}/.."
   )
+
+  # [EN] Dynamic frameworks for React Native Firebase (Firebase comes through SwiftPM only), while the library's pods are static
+  #      frameworks: every pod that depends on them is built static too, so no dynamic pod links a static one.
+  # [CN] React Native Firebase 需要动态 framework（Firebase 只通过 SwiftPM 提供），而库的 pod 是静态 framework：依赖它们的 pod 也构建为静态，
+  #      避免动态 pod 链接静态 pod。
+  pre_install do |installer|
+    static = %w[CYLTabBarController CYLAnimatedItem CYLBadge CYLUtils]
+    installer.pod_targets.each do |pod|
+      next if static.include?(pod.name)
+      if pod.recursive_dependent_targets.any? { |dependency| static.include?(dependency.name) }
+        def pod.build_type
+          Pod::BuildType.static_framework
+        end
+      end
+    end
+  end
 
   post_install do |installer|
     react_native_post_install(
