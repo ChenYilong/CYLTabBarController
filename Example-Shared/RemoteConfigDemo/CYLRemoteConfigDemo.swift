@@ -122,7 +122,7 @@ enum CYLRemoteConfigDemo {
         CYLRemoteConfigSkinStore.promotePending()
         let active = CYLRemoteConfigSkinStore.active
         activeOverlay = active ?? [:]
-        activeVersion = Int("\(activeOverlay[CYLRemoteConfigSkinKeys.fetchedVersion] ?? 0)") ?? 0
+        activeVersion = version(of: activeOverlay)
         registerPages()
         rebuild()
         report(source: active == nil ? "Bundled" : "Activated", remote: active != nil, applied: "launch", error: nil)
@@ -151,9 +151,16 @@ enum CYLRemoteConfigDemo {
         if let selectedIndex { controller.selectedIndex = selectedIndex }
     }
 
+    /// [EN] The version kept with an overlay (the library's version key); 0 when it has none. [CN] 与覆盖值一起保存的版本（库的版本键）；没有时为 0。
+    private static func version(of overlay: [String: Any]) -> Int {
+        CYLTabBarConfigurationParser.versionNumber(ofConfiguration: overlay)?.intValue ?? 0
+    }
+
     private static func applySkin(_ overlay: [String: Any]) {
         CYLRemoteConfigSkins.register(remoteThemes: overlay[CYLRemoteConfigSkinKeys.themes])
-        let follows = "\(overlay[CYLRemoteConfigSkinKeys.followsSystem] ?? "false")".lowercased() == "true"
+        // [EN] A boolean from the loader; the text "true" of an overlay stored before 2026-12-09. [CN] 来自 loader 的布尔值；2026-12-09 之前保存的覆盖值中为文本 "true"。
+        let raw = overlay[CYLRemoteConfigSkinKeys.followsSystem]
+        let follows = (raw as? Bool) ?? ("\(raw ?? "false")".lowercased() == "true")
         let dark = (window?.traitCollection ?? UITraitCollection.current).userInterfaceStyle == .dark
         CYLRemoteConfigSkins.apply(overlay[CYLRemoteConfigSkinKeys.themeIdentifier] as? String ?? CYLRemoteConfigSkins.defaultIdentifier,
                                    followsSystem: follows, dark: dark)
@@ -170,13 +177,17 @@ enum CYLRemoteConfigDemo {
             return
         }
         lastFetch = Date()
-        Task { @MainActor in
-            do {
-                let values = try await source.fetch()
-                // [EN] The library's entry point checks the values as an app would (a template without tabs is refused). [CN] 库的入口像 App 一样检查这些值（没有 Tab 的模板会被拒绝）。
-                _ = try CYLTabBarController.configuration(withRemoteConfigValues: values)
-                let overlay = CYLRemoteConfigSkinStore.overlay(of: values)
-                let version = Int(values[CYLRemoteConfigSkinKeys.fetchedVersion] ?? "") ?? 0
+        // [EN] The library's fetch policy (`CYLRemoteConfigLoader`, the same as Android's): the source fetches, the Firebase mapper maps, the
+        //      values replace the defaults key by key; a failed fetch, an invalid value, no tab or an older version keeps the defaults.
+        // [CN] 库的拉取策略（`CYLRemoteConfigLoader`，与 Android 相同）：来源拉取、Firebase 映射器映射、值按 key 覆盖默认值；拉取失败、值无效、没有 Tab 或版本更旧时保留默认值。
+        CYLRemoteConfigLoader(source: source).load(defaults: defaults()) { result in
+            Task { @MainActor in
+                guard result.isRemote else {
+                    report(source: source.name, remote: false, applied: "none", error: (result.error as NSError?)?.localizedDescription ?? "unknown")
+                    return
+                }
+                let overlay = CYLRemoteConfigSkinStore.overlay(of: result.configuration)
+                let version = version(of: overlay)
                 if mode == .pending {
                     CYLRemoteConfigSkinStore.savePending(overlay)
                     // [EN] The skin on screen stays; the line names the skin that waits. [CN] 屏幕上的皮肤不变；该行写出等待生效的皮肤。
@@ -190,8 +201,6 @@ enum CYLRemoteConfigDemo {
                     log("CYLRemoteConfigDemo: rebuilt=false")
                     report(source: source.name, remote: true, applied: "live", error: nil)
                 }
-            } catch {
-                report(source: source.name, remote: false, applied: "none", error: (error as NSError).localizedDescription)
             }
         }
     }
