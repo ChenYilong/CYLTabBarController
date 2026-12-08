@@ -17,6 +17,10 @@ on:
       - "Example-Shared/RemoteConfigDemo/**"
       - "Example-Swift/**"
       - "scripts/remote-config-example-check-ios.sh"
+      - "scripts/remote-config-example-check-flutter.sh"
+      - "scripts/write-firebase-settings.py"
+      - "CrossPlatform/flutter_cyltabbar/example/**"
+      - "CrossPlatform/react-native-cyltabbar/example/**"
       - ".github/workflows/remote-config-example.yml"
   workflow_dispatch:
     inputs:
@@ -158,6 +162,8 @@ jobs:
         env:
           # [EN] After a publish the project holds the demo template, so the result line must name its skin. [CN] 发布之后项目持有演示模板，因此结果行必须写出它的皮肤。
           CYL_EXPECT_SKIN: ${{ inputs.publish && 'campaign' || '' }}
+          # [EN] With google-services.json the demo must use the Firebase SDK. [CN] 有 google-services.json 时演示必须使用 Firebase SDK。
+          CYL_EXPECT_SOURCE: ${{ secrets.CYL_GOOGLE_SERVICES_JSON_BASE64 != '' && 'FirebaseSdk' || '' }}
         with:
           api-level: 34
           arch: x86_64
@@ -213,3 +219,116 @@ jobs:
           name: remote-config-example-ios-log
           path: build/remote-config-example-ios.txt
           if-no-files-found: ignore
+
+  # [EN] The Flutter example with the Firebase SDK (firebase_core, firebase_remote_config; the flutter_cyltabbar package never depends on
+  #      Firebase): google-services.json from the secret, the pure tests, a debug APK of lib/remote_config_demo.dart that fetches once at launch,
+  #      and the result line on an emulator. With the secret the source must be FirebaseSdk and remote=true.
+  # [CN] 带 Firebase SDK 的 Flutter 示例（firebase_core、firebase_remote_config；flutter_cyltabbar 包从不依赖 Firebase）：由 secret 写出 google-services.json，
+  #      运行纯逻辑测试，构建启动时拉取一次的 lib/remote_config_demo.dart 调试 APK，在模拟器上检查结果行。有该 secret 时来源必须是 FirebaseSdk 且 remote=true。
+  flutter:
+    name: Flutter example (Firebase SDK)
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    concurrency:
+      group: ${{ needs.changes.outputs.code == 'true' && format('remote-config-example-{0}-flutter', github.ref) || format('remote-config-example-skip-{0}-flutter', github.run_id) }}
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Write the Firebase settings 写出 Firebase 设置
+        env:
+          CYL_GOOGLE_SERVICES_JSON_BASE64: ${{ secrets.CYL_GOOGLE_SERVICES_JSON_BASE64 }}
+        run: python3 scripts/write-firebase-settings.py
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2
+        with:
+          channel: stable
+
+      - name: Test and build 测试并构建
+        working-directory: CrossPlatform/flutter_cyltabbar/example
+        run: |
+          set -eu
+          flutter pub get
+          flutter test test/remote_config_firebase_test.dart test/remote_config_skin_test.dart
+          flutter build apk --debug -t lib/remote_config_demo.dart --dart-define=CYL_REMOTE_CONFIG_MODE=live --target-platform android-x64
+          # [EN] Whether the google-services plugin ran (it generates google_app_id). [CN] google-services 插件是否运行（它会生成 google_app_id）。
+          if grep -rqs google_app_id build/app/generated/res/; then echo "google-services: applied"; else echo "google-services: not applied (no secret)"; fi
+
+      - name: Enable KVM 启用 KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+
+      - name: Run it on an emulator 在模拟器上运行
+        uses: reactivecircus/android-emulator-runner@62dbb605bba737720e10b196cb4220d374026a6d # v2.33.0
+        env:
+          CYL_EXPECT_SOURCE: ${{ secrets.CYL_GOOGLE_SERVICES_JSON_BASE64 != '' && 'FirebaseSdk' || '' }}
+        with:
+          api-level: 34
+          arch: x86_64
+          script: bash scripts/remote-config-example-check-flutter.sh CrossPlatform/flutter_cyltabbar/example/build/app/outputs/flutter-apk/app-debug.apk
+
+      - name: Logcat 日志
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: remote-config-example-flutter-logcat
+          path: build/remote-config-example-flutter-logcat.txt
+          if-no-files-found: ignore
+
+  # [EN] The React Native example with React Native Firebase (in the example's package.json only): install, the demo's Jest tests, and an
+  #      Android build with google-services.json from the secret (the plugin is applied only when the file exists). Not run on an emulator yet:
+  #      a debug APK loads its JavaScript from Metro.
+  # [CN] 带 React Native Firebase 的 React Native 示例（只在示例的 package.json 中）：安装、演示的 Jest 测试，以及由 secret 写出 google-services.json 后的
+  #      Android 构建（只有该文件存在时才应用插件）。尚未在模拟器上运行：调试 APK 从 Metro 加载 JavaScript。
+  react-native:
+    name: React Native example (Firebase SDK)
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    concurrency:
+      group: ${{ needs.changes.outputs.code == 'true' && format('remote-config-example-{0}-react-native', github.ref) || format('remote-config-example-skip-{0}-react-native', github.run_id) }}
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Write the Firebase settings 写出 Firebase 设置
+        env:
+          CYL_GOOGLE_SERVICES_JSON_BASE64: ${{ secrets.CYL_GOOGLE_SERVICES_JSON_BASE64 }}
+        run: python3 scripts/write-firebase-settings.py
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "24"
+          package-manager-cache: false
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Install and test 安装并测试
+        working-directory: CrossPlatform/react-native-cyltabbar
+        env:
+          # [EN] No yarn.lock is committed. [CN] 仓库中没有 yarn.lock。
+          YARN_ENABLE_IMMUTABLE_INSTALLS: "false"
+        run: |
+          set -eu
+          node .yarn/releases/yarn-4.18.1.cjs install
+          cd example
+          node ../.yarn/releases/yarn-4.18.1.cjs jest src/demo/__tests__
+
+      - name: Build the Android app 构建 Android 应用
+        working-directory: CrossPlatform/react-native-cyltabbar/example/android
+        run: |
+          set -eu
+          ./gradlew --no-daemon --console=plain :app:assembleDebug -PreactNativeArchitectures=x86_64
+          if grep -rqs google_app_id app/build/generated/res/; then echo "google-services: applied"; else echo "google-services: not applied (no secret)"; fi

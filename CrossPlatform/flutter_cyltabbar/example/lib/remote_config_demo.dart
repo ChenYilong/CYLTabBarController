@@ -111,6 +111,10 @@ FakeRemoteConfigServer? _server;
 final SkinClientStore _store = SkinClientStore();
 /// [EN] The Firebase SDK source, looked up once: null without google-services.json. [CN] Firebase SDK 来源，只查找一次：没有 google-services.json 时为 null。
 final Future<FirebaseRemoteConfigSource?> _firebase = FirebaseRemoteConfigSource.ifConfigured();
+/// [EN] `--dart-define=CYL_REMOTE_CONFIG_MODE=live` (or `pending`): one fetch right after launch, for the CI check (the Android demo's
+///      launch extra `CYLRemoteConfigMode`). [CN] `--dart-define=CYL_REMOTE_CONFIG_MODE=live`（或 `pending`）：启动后立即拉取一次，供 CI 检查（即 Android 演示的启动 extra `CYLRemoteConfigMode`）。
+const String _launchMode = String.fromEnvironment('CYL_REMOTE_CONFIG_MODE');
+bool _launchFetched = false;
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -177,6 +181,10 @@ class _RemoteConfigDemoPageState extends State<RemoteConfigDemoPage> {
     _firebaseSource = await _firebase;
     if (!mounted) return;
     _firebaseUpdates = _firebaseSource?.updates.listen((_) => _realtime(0), onError: (Object error) => debugPrint('CYLRemoteConfigDemo: real-time $error'));
+    if (!_launchFetched && (_launchMode == 'live' || _launchMode == 'pending')) {
+      _launchFetched = true;
+      _fetch(_launchMode == 'live' ? _Mode.live : _Mode.pending);
+    }
     _report(_store.active == null ? 'Bundled' : 'Activated', remote: _store.active != null, applied: 'launch');
   }
 

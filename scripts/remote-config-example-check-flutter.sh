@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+# [EN] Installs the Flutter Remote Config demo (CrossPlatform/flutter_cyltabbar/example, built with -t lib/remote_config_demo.dart and
+#      --dart-define=CYL_REMOTE_CONFIG_MODE=live) on a started emulator, launches it, and waits for the result line of its launch fetch
+#      (`CYLRemoteConfigDemo: source=<name> remote=<true|false> ... applied=<...>` in logcat, tag flutter). CYL_EXPECT_SOURCE=FirebaseSdk requires
+#      the Firebase SDK source and remote=true. Usage: scripts/remote-config-example-check-flutter.sh <apk>. Needs adb.
+# [CN] 在已启动的模拟器上安装 Flutter Remote Config 演示（CrossPlatform/flutter_cyltabbar/example，用 -t lib/remote_config_demo.dart 与
+#      --dart-define=CYL_REMOTE_CONFIG_MODE=live 构建），启动后等待其启动拉取的结果行（logcat tag flutter 中的
+#      `CYLRemoteConfigDemo: source=<名称> remote=<true|false> ... applied=<...>`）。CYL_EXPECT_SOURCE=FirebaseSdk 要求 Firebase SDK 来源且 remote=true。
+#      用法：scripts/remote-config-example-check-flutter.sh <apk>。需要 adb。
+set -euo pipefail
+
+APK="${1:?usage: $0 <apk>}"
+PACKAGE="com.cyl.tabbar.flutter_cyltabbar_example"
+LOG="build/remote-config-example-flutter-logcat.txt"
+mkdir -p build
+
+adb wait-for-device
+adb install -r "$APK" >/dev/null
+adb logcat -c
+adb shell monkey -p "$PACKAGE" -c android.intent.category.LAUNCHER 1 >/dev/null
+
+line=""
+for _ in $(seq 1 90); do
+  adb logcat -d -s flutter:I > "$LOG" || true
+  # [EN] The fetch's line, not the launch report ("applied=launch"). [CN] 拉取的结果行，而不是启动报告（"applied=launch"）。
+  line="$(grep -o 'CYLRemoteConfigDemo: source=.*' "$LOG" | grep -v 'applied=launch' | tail -1 || true)"
+  [[ -n "$line" ]] && break
+  sleep 2
+done
+grep -o 'CYLRemoteConfigDemo: .*' "$LOG" || true
+[[ -n "$line" ]] || { echo "error: no fetch result line in logcat" >&2; exit 1; }
+echo "result: $line"
+
+if [[ -n "${CYL_EXPECT_SOURCE:-}" ]]; then
+  case "$line" in *"source=$CYL_EXPECT_SOURCE remote=true"*) ;; *) echo "error: expected source=$CYL_EXPECT_SOURCE remote=true" >&2; exit 1 ;; esac
+fi
