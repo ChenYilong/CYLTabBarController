@@ -5,9 +5,15 @@
  */
 import { describe, expect, it, jest } from '@jest/globals';
 
-import { merge, valuesFromTemplate } from '../RemoteConfigDemo';
-
 jest.mock('react-native-cyltabbar', () => ({ CYLTabBar: () => null }), { virtual: true });
+
+// [EN] The demo imports src/CYLSkins.ts, whose icons Jest cannot resolve ("x.png" for "x@3x.png"): virtual mocks. [CN] 演示导入 src/CYLSkins.ts，其图标 Jest 无法解析：使用虚拟 mock。
+const themeFolder = require('node:path').join(__dirname, '../../assets/theme');
+for (const file of require('node:fs').readdirSync(themeFolder) as string[]) {
+  jest.doMock(require('node:path').join(themeFolder, file.replace('@3x', '')), () => ({ uri: file }), { virtual: true });
+}
+// eslint-disable-next-line @typescript-eslint/no-var-requires
+const { merge, valuesFromTemplate } = require('../RemoteConfigDemo') as typeof import('../RemoteConfigDemo');
 
 const bundled = JSON.stringify(require('../RemoteConfigDemo/template.json'));
 const defaults = {

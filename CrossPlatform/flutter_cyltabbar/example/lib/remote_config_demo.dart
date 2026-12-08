@@ -1,18 +1,37 @@
-// Verified on 2026-12-07 on the Android x86_64 emulator: skin classic -> campaign (page, bar colors, titles) after "Apply bundled template"; not run on iOS. The skin scenario is the one of Example-Android/example-remoteconfig (docs/Remote-Config-Example.md). The page starts on the bundled skin "classic"; the buttons ask a source and the bar follows ThemeIdentifier.
+// The Remote Config SKIN demo for Flutter, the twin of Example-Android/example-remoteconfig (docs/Remote-Config-Example.md). Run it with
+// `flutter run -t lib/remote_config_demo.dart`. What Remote Config is for is changing how the app looks without a release: the remote
+// parameter `CYLTabBarControllerThemeIdentifier` names one of the 17 skins of lib/cyl_skins.dart ("Network" is the catalog's "Network
+// icons"), or `campaign`, a skin the app never shipped, made from the colors in the remote `CYLTabBarControllerThemes`;
+// `CYLDemoThemeFollowsSystem` makes dark mode pick "Dark". There is no skin picker in the app: the lower half is a FAKE CONSOLE that only
+// publishes to a fake server (lib/remote_config_skin.dart), and the app changes when it FETCHES and ACTIVATES:
+//   A. at launch: the last activated values decide the skin of the first frame;
+//   B. live: "Fetch & apply now", or a real-time update (the server tells the app after a publish);
+//   C. "Fetch, apply at next launch": stored, activated at the next start of this page ("Simulate next launch": the example has no storage
+//      plugin, so the server and the client live in memory and an app restart starts both again; the Android demo keeps them on disk).
+// Badges: only `CYLTabBarItemBadgeValue` / `CYLTabBarItemBadgeAttributes` of the remote tabs are taken, by identifier, and written into the
+// tabs of the configuration given to `CYLTabBar`; the tab titles stay the local ones. A live change hands a NEW configuration: CYLTabBar sends
+// `setConfiguration` and the native view builds the bar again, so the Android core shows the badges as at launch (unlike the Android demo,
+// which keeps its tab bar and uses `updateTabBarItemAtIndex`). The badgeValues / badgeStyles props are left empty on purpose: a prop value
+// would win over the file. Lines on the screen and in the console (tag CYLRemoteConfigDemo):
+//   `source=<name> remote=<true|false> skin=<id> version=<n> applied=<launch|live|pending|reset|throttled|none> error=<message|null>`,
+//   `badges=<tab>:<value> ...`, and `server v<n> skin=... | app v<m> skin=...`.
+// "Fetch https template" reads the template on this repository's branch instead of the fake server (source TemplateUrl). No Firebase REST:
+// the secrets would be compiled in.
+// Run on 2026-12-09 (Windows): `flutter test` of the pure logic and `flutter analyze`; NOT run on a device or emulator yet (the earlier
+// 3-skin version was, on 2026-12-07).
 //
-// The standalone Remote Config demo for Flutter (docs/Remote-Config-Example.md). Run it with
-// `flutter run -t lib/remote_config_demo.dart`. The tab bar first comes from the defaults in this file (titles "Local ..."); the two
-// buttons then ask a source for its values: the template in the app (assets/remote_config_demo/template.json, no network, source
-// BundledTemplate) or a template at an https URL (source TemplateUrl: this repository's branch on raw.githubusercontent.com). Valid values
-// replace the defaults key by key and the tab bar is made again through `configuration` (titles "Remote ..."); otherwise the defaults
-// stay. The result is one line on the screen and in the console: `source=<name> remote=<true|false> error=<message|null>`.
-// No Firebase REST source here: the secrets would have to be compiled in. The iOS and Android demos read them at run time instead.
-//
-// Remote Config 的 Flutter 独立演示（docs/Remote-Config-Example.md）。运行：`flutter run -t lib/remote_config_demo.dart`。TabBar 先使用本文件的默认值
-// （标题为 “Local ...”）；两个按钮随后向来源请求值：App 内的模板（assets/remote_config_demo/template.json，无需网络，来源 BundledTemplate）或
-// https URL 上的模板（来源 TemplateUrl：本仓库分支在 raw.githubusercontent.com 上的文件）。值有效时按 key 覆盖默认值，并通过 `configuration`
-// 重新创建 TabBar（标题为 “Remote ...”）；否则保留默认值。结果以一行显示在屏幕上并输出到控制台：
-// `source=<名称> remote=<true|false> error=<信息|null>`。这里没有 Firebase REST 来源：密钥会被编译进 App，iOS 与 Android 演示改为在运行时读取密钥。
+// Flutter 的 Remote Config 换肤演示，对应 Example-Android/example-remoteconfig（docs/Remote-Config-Example.md）。运行：
+// `flutter run -t lib/remote_config_demo.dart`。Remote Config 的用途是不发版就改变 App 的外观：远程参数 `CYLTabBarControllerThemeIdentifier`
+// 指定 lib/cyl_skins.dart 的 17 个皮肤之一（"Network" 即目录中的 "Network icons"），或 App 从未随包的 `campaign`（由远程
+// `CYLTabBarControllerThemes` 的颜色生成）；`CYLDemoThemeFollowsSystem` 使深色模式选用 "Dark"。App 里没有换肤选择器：下半部分是 fake 控制台，
+// 只向 fake 服务器（lib/remote_config_skin.dart）发布，App 在「拉取」并「激活」后才变化：A. 启动时：最近一次激活的值决定第一帧的皮肤；
+// B. 实时：“Fetch & apply now”或实时更新；C. “Fetch, apply at next launch”：保存，在本页面下次启动时激活（“Simulate next launch”：示例没有存储插件，
+// 服务器与客户端都在内存中，App 重启后两者都重新开始；Android 演示保存在磁盘上）。角标：只按标识取远程 Tab 的 `CYLTabBarItemBadgeValue` /
+// `CYLTabBarItemBadgeAttributes`，写入交给 `CYLTabBar` 的配置中的 Tab；Tab 标题保持本地的。实时变化时交给新的配置：CYLTabBar 发送
+// `setConfiguration`，原生视图重新创建 TabBar，Android 核心与启动时一样显示角标（与 Android 演示不同，后者保留 TabBar 并使用
+// `updateTabBarItemAtIndex`）。badgeValues / badgeStyles 属性特意留空：属性的值会优先于文件。屏幕与控制台中的行（tag CYLRemoteConfigDemo）见上。
+// “Fetch https template” 改为读取本仓库分支上的模板（来源 TemplateUrl）。没有 Firebase REST：密钥会被编译进 App。
+// 2026-12-09（Windows）已运行：纯逻辑的 `flutter test` 与 `flutter analyze`；尚未在设备或模拟器上运行（之前的 3 皮肤版本已于 2026-12-07 运行）。
 import 'dart:convert';
 import 'dart:io';
 
@@ -20,49 +39,17 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_cyltabbar/flutter_cyltabbar.dart';
 
+import 'remote_config_skin.dart';
+
 const String _templateUrl = 'https://raw.githubusercontent.com/ChenYilong/CYLTabBarController/feat/firebase-remote-config/'
     'Example-Android/example-remoteconfig/src/main/assets/RemoteConfigDemo/template.json';
 
-enum RemoteConfigSource { bundledTemplate, templateUrl }
-
-String _sourceName(RemoteConfigSource source) =>
-    source == RemoteConfigSource.bundledTemplate ? 'BundledTemplate' : 'TemplateUrl';
-
-/// The skins shipped in the app (same values as the Android demo's default_configuration.json). 随 App 发布的皮肤（与 Android 演示相同）。
-const String _bundledSkins = '''
-{"classic":{"CYLTabBarBackgroundColor":"#F9F9F9","CYLTabBarItemTitleColor":"#8E8E93","CYLTabBarItemSelectedTitleColor":"#007AFF","CYLTabBarItemIconColor":"#8E8E93","CYLTabBarItemSelectedIconColor":"#007AFF","CYLTabBarUserInterfaceStyle":"light","accent":"#007AFF","pageBackground":"#FFFFFF","pageText":"#1C1C1E"},
-"festival":{"CYLTabBarBackgroundColor":"#B71C1C","CYLTabBarItemTitleColor":"#FFCDD2","CYLTabBarItemSelectedTitleColor":"#FFD54F","CYLTabBarItemIconColor":"#FFCDD2","CYLTabBarItemSelectedIconColor":"#FFD54F","CYLTabBarUserInterfaceStyle":"dark","accent":"#C62828","pageBackground":"#FFEBEE","pageText":"#7F0000"},
-"night":{"CYLTabBarBackgroundColor":"#1C1C1E","CYLTabBarItemTitleColor":"#8E8E93","CYLTabBarItemSelectedTitleColor":"#0A84FF","CYLTabBarItemIconColor":"#8E8E93","CYLTabBarItemSelectedIconColor":"#0A84FF","CYLTabBarUserInterfaceStyle":"dark","accent":"#0A84FF","pageBackground":"#000000","pageText":"#F2F2F7"}}
-''';
-
-/// The chosen skin's id and one of its named values. 所选皮肤的 id 及其命名值。
-String skinOf(Map<String, Object?> configuration) => '${configuration['CYLTabBarControllerThemeIdentifier'] ?? 'none'}';
-
-Color skinColor(Map<String, Object?> configuration, String name, Color fallback) {
-  final themes = configuration['CYLTabBarControllerThemes'];
-  final skin = themes is Map ? themes[skinOf(configuration)] : null;
-  final text = skin is Map ? skin[name] : null;
-  if (text is! String || !RegExp(r'^#[0-9A-Fa-f]{6}$').hasMatch(text)) return fallback;
-  return Color(0xFF000000 | int.parse(text.substring(1), radix: 16));
-}
-
-Map<String, Object?> _tab(String title, String image, String identifier) => {
-      'CYLTabBarItemTitle': title,
-      'CYLTabBarItemImage': 'system:$image',
-      'CYLTabBarItemSelectedImage': 'system:$image.fill',
-      'CYLTabBarItemIdentifier': identifier,
-    };
-
-/// The defaults: the same three tabs as the template, with local titles. 默认值：与模板相同的三个 Tab，标题为本地标题。
+/// The defaults: the same three tabs as the template, with local titles, and the Default skin. 默认值：与模板相同的三个 Tab（本地标题）与 Default 皮肤。
 Map<String, Object?> remoteConfigDefaults() => {
-      'CYLTabBarControllerThemeIdentifier': 'classic',
-      'CYLTabBarControllerThemes': jsonDecode(_bundledSkins),
-      'CYLTabBarControllerTabBarItemsAttributes': [
-        _tab('Local Home', 'house', 'home'),
-        _tab('Local Message', 'message', 'message'),
-        _tab('Local Me', 'person', 'me'),
-      ],
+      kThemeIdentifier: kDefaultSkin,
+      kItems: localTabs(),
     };
+
 
 /// A Remote Config template (`{"parameters": {...}}`) as values; a parameter that uses the in-app default is left out.
 /// 把 Remote Config 模板转换为值；使用 App 内默认值的参数会被忽略。
@@ -99,10 +86,8 @@ Map<String, Object?> remoteConfigMerge(Map<String, Object?> defaults, Map<String
   return merged;
 }
 
-Future<String> _readTemplate(RemoteConfigSource source) async {
-  if (source == RemoteConfigSource.bundledTemplate) {
-    return rootBundle.loadString('assets/remote_config_demo/template.json');
-  }
+
+Future<String> _readUrlTemplate() async {
   final client = HttpClient()..connectionTimeout = const Duration(seconds: 15);
   try {
     final request = await client.getUrl(Uri.parse(_templateUrl));
@@ -117,72 +102,190 @@ Future<String> _readTemplate(RemoteConfigSource source) async {
   }
 }
 
+/// [EN] The fake server and the client store of this app process (see the header). [CN] 本 App 进程的 fake 服务器与客户端存储（见文件头）。
+FakeRemoteConfigServer? _server;
+final SkinClientStore _store = SkinClientStore();
+
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
-  runApp(const MaterialApp(home: RemoteConfigDemoPage()));
+  runApp(const MaterialApp(home: RemoteConfigDemoHost()));
+}
+
+/// [EN] Restarts the page for "Simulate next launch" (a new State: the pending values are activated as at a cold start). [CN] 为“Simulate next launch”重启页面（新的 State：待生效的值与冷启动时一样被激活）。
+class RemoteConfigDemoHost extends StatefulWidget {
+  const RemoteConfigDemoHost({super.key});
+
+  @override
+  State<RemoteConfigDemoHost> createState() => _RemoteConfigDemoHostState();
+}
+
+class _RemoteConfigDemoHostState extends State<RemoteConfigDemoHost> {
+  int _launch = 0;
+
+  @override
+  Widget build(BuildContext context) =>
+      RemoteConfigDemoPage(key: ValueKey(_launch), onRelaunch: () => setState(() => _launch += 1));
 }
 
 class RemoteConfigDemoPage extends StatefulWidget {
-  const RemoteConfigDemoPage({super.key});
+  const RemoteConfigDemoPage({super.key, required this.onRelaunch});
+
+  final VoidCallback onRelaunch;
 
   @override
   State<RemoteConfigDemoPage> createState() => _RemoteConfigDemoPageState();
 }
 
-class _RemoteConfigDemoPageState extends State<RemoteConfigDemoPage> {
-  Map<String, Object?> _configuration = remoteConfigDefaults();
-  int _selected = 0;
-  String _status = 'source=Defaults remote=false skin=classic error=null';
+enum _Mode { live, pending }
 
-  Future<void> _load(RemoteConfigSource source) async {
-    String line;
-    Map<String, Object?> configuration;
-    try {
-      configuration = remoteConfigMerge(remoteConfigDefaults(), remoteConfigValuesFromTemplate(await _readTemplate(source)));
-      line = 'source=${_sourceName(source)} remote=true skin=${skinOf(configuration)} error=null';
-    } catch (error) {
-      configuration = remoteConfigDefaults();
-      line = 'source=${_sourceName(source)} remote=false skin=${skinOf(configuration)} error=$error';
-    }
-    debugPrint('CYLRemoteConfigDemo: $line');
+class _RemoteConfigDemoPageState extends State<RemoteConfigDemoPage> {
+  Map<String, Object?> _overlay = {};
+  int _selected = 0;
+  String _status = '';
+  void _realtime(int version) {
+    if (_store.realtime) _fetch(_Mode.live, viaRealtime: true);
+  }
+
+  int get _activeVersion => (_overlay[kFetchedVersion] as num?)?.toInt() ?? 0;
+
+  bool get _dark => MediaQuery.platformBrightnessOf(context) == Brightness.dark;
+
+  String get _skin => shownSkin(_overlay, dark: _dark);
+
+  @override
+  void initState() {
+    super.initState();
+    // [EN] A. at launch: a "cold start" activates the pending values first. [CN] A. 启动时：「冷启动」先激活待生效的值。
+    _store.promotePending();
+    _overlay = Map<String, Object?>.of(_store.active ?? const {});
+    // [EN] After the first frame: the report reads the platform brightness (MediaQuery). [CN] 第一帧之后：报告会读取系统明暗（MediaQuery）。
+    WidgetsBinding.instance.addPostFrameCallback((_) => _ensureServer());
+  }
+
+  Future<void> _ensureServer() async {
+    _server ??= FakeRemoteConfigServer(await rootBundle.loadString('assets/remote_config_demo/template.json'));
     if (!mounted) return;
-    setState(() {
-      _configuration = configuration;
-      _status = line;
-    });
+    _server!.subscribe(_realtime);
+    _report(_store.active == null ? 'Bundled' : 'Activated', remote: _store.active != null, applied: 'launch');
   }
 
   @override
+  void dispose() {
+    _server?.unsubscribe(_realtime);
+    super.dispose();
+  }
+
+  void _report(String source, {required bool remote, required String applied, String? error, String? skin, int? version}) {
+    final line = statusLine(source: source, remote: remote, skin: skin ?? _skin, version: version ?? _activeVersion, applied: applied, error: error);
+    debugPrint('CYLRemoteConfigDemo: $line');
+    debugPrint('CYLRemoteConfigDemo: ${badgesLine(overlayBadges(_overlay))}');
+    if (mounted) setState(() => _status = line);
+  }
+
+  /// [EN] Asks the source for its values and activates them now (live) or at the next launch (pending). [CN] 向来源请求值，并立即（live）或在下次启动时（pending）激活。
+  Future<void> _fetch(_Mode mode, {bool viaRealtime = false, bool fromUrl = false}) async {
+    final server = _server;
+    if (server == null) return;
+    final source = fromUrl ? 'TemplateUrl' : 'FakeServer';
+    final now = DateTime.now().millisecondsSinceEpoch;
+    if (!fromUrl && _store.throttled(now, viaRealtime: viaRealtime)) {
+      _report(source, remote: false, applied: 'throttled', error: 'Throttled: the minimum fetch interval is ${kMinFetchMillis ~/ 1000}s.');
+      return;
+    }
+    _store.lastFetchMillis = now;
+    Map<String, Object?> overlay;
+    try {
+      final (version, template) = fromUrl ? (0, await _readUrlTemplate()) : await server.fetch();
+      final merged = remoteConfigMerge(remoteConfigDefaults(), remoteConfigValuesFromTemplate(template));
+      overlay = overlayOf(merged, version);
+    } catch (error) {
+      _report(source, remote: false, applied: 'none', error: '$error');
+      return;
+    }
+    if (!mounted) return;
+    if (mode == _Mode.pending) {
+      _store.pending = overlay;
+      _report(source, remote: true, applied: 'pending', skin: shownSkin(overlay, dark: _dark), version: (overlay[kFetchedVersion] as num).toInt());
+      return;
+    }
+    _store.active = overlay;
+    setState(() => _overlay = overlay);
+    _report(source, remote: true, applied: 'live');
+  }
+
+  void _reset() {
+    _store.clear();
+    setState(() => _overlay = {});
+    _report('Bundled', remote: false, applied: 'reset');
+  }
+
+  Widget _section(String title, List<Widget> children, Color text) => Padding(
+        padding: const EdgeInsets.only(top: 16),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(title, style: TextStyle(color: text, fontWeight: FontWeight.w600)),
+          const SizedBox(height: 6),
+          Wrap(spacing: 8, runSpacing: 8, children: children),
+        ]),
+      );
+
+  Widget _tag(String label, VoidCallback onTap) => ActionChip(label: Text(label), onPressed: onTap);
+
+  @override
   Widget build(BuildContext context) {
-    final items = _configuration['CYLTabBarControllerTabBarItemsAttributes'] as List<Object?>? ?? const [];
-    final tab = _selected < items.length ? items[_selected] as Map<String, Object?> : const <String, Object?>{};
-    final pageText = skinColor(_configuration, 'pageText', Colors.black);
+    final server = _server;
+    final skin = skinNamed(_skin, _overlay[kThemes]);
+    final plate = plateColors(skin);
+    final text = Color(textOn(plate));
+    final badges = overlayBadges(_overlay);
+    final serverLine = server == null
+        ? 'server loading'
+        : 'server v${server.version} skin=${server.skin}${server.offline ? ' (offline)' : ''} | app v$_activeVersion skin=$_skin'
+            ' | server badge message=${(server.badge('message') ?? '').isEmpty ? 'none' : server.badge('message')}';
+    final tabs = localTabs();
+    void publishSkin(String name) {
+      server?.publish(name, followsSystem: _store.publishFollows);
+      setState(() {});
+    }
+
     return Scaffold(
-      backgroundColor: skinColor(_configuration, 'pageBackground', Colors.white),
-      body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+      body: DecoratedBox(
+        decoration: BoxDecoration(gradient: LinearGradient(colors: [for (final c in plate) Color(c)], begin: Alignment.topLeft, end: Alignment.bottomRight)),
+        child: SafeArea(
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(20, 24, 20, 24),
             children: [
-              const SizedBox(height: 48),
-              Text('${tab['CYLTabBarItemTitle'] ?? ''} · skin ${skinOf(_configuration)}',
-                  style: Theme.of(context).textTheme.headlineSmall?.copyWith(color: pageText)),
-              const SizedBox(height: 16),
-              Container(height: 48, width: 160, color: skinColor(_configuration, 'accent', Colors.blue)),
-              const SizedBox(height: 16),
-              Text(_status, key: const Key('cyl-remote-config-status'), style: Theme.of(context).textTheme.bodySmall?.copyWith(color: pageText)),
-              const SizedBox(height: 24),
-              Wrap(spacing: 12, children: [
-                OutlinedButton(onPressed: () => _load(RemoteConfigSource.bundledTemplate), child: const Text('Apply bundled template')),
-                OutlinedButton(onPressed: () => _load(RemoteConfigSource.templateUrl), child: const Text('Apply https template')),
-              ]),
+              Text('${tabs[_selected.clamp(0, tabs.length - 1)]['CYLTabBarItemTitle']} · skin $_skin',
+                  style: Theme.of(context).textTheme.headlineSmall?.copyWith(color: text)),
+              const SizedBox(height: 6),
+              Text('$_status\n${badgesLine(badges)}', key: const Key('cyl-remote-config-status'), style: TextStyle(color: text, fontSize: 12)),
+              const SizedBox(height: 4),
+              Text(serverLine, style: TextStyle(color: text, fontSize: 12)),
+              _section('Client (the app)', [
+                _tag('Fetch & apply now', () => _fetch(_Mode.live)),
+                _tag('Fetch, apply at next launch', () => _fetch(_Mode.pending)),
+                _tag('Simulate next launch', widget.onRelaunch),
+                _tag('Reset', _reset),
+                _tag('Real-time: ${_store.realtime ? 'on' : 'off'}', () => setState(() => _store.realtime = !_store.realtime)),
+                _tag('Fetch https template', () => _fetch(_Mode.live, fromUrl: true)),
+              ], text),
+              _section('Fake console (the server)', [
+                _tag('Server offline: ${server?.offline == true ? 'on' : 'off'}', () => setState(() { if (server != null) server.offline = !server.offline; })),
+                _tag('Follow system: ${_store.publishFollows ? 'on' : 'off'}', () => setState(() => _store.publishFollows = !_store.publishFollows)),
+              ], text),
+              _section('Publish a skin (the app changes only when it fetches)', [for (final name in consoleSkins) _tag(name, () => publishSkin(name))], text),
+              _section('Publish a badge on Message (CYLTabBarItemBadgeValue)', [
+                for (final value in const ['NEW', 'dot', '12', 'none'])
+                  _tag('Badge: $value', () {
+                    server?.publishBadge('message', value == 'none' ? '' : value);
+                    setState(() {});
+                  }),
+              ], text),
             ],
           ),
         ),
       ),
       bottomNavigationBar: CYLTabBar(
-        configuration: _configuration,
+        configuration: tabBarConfiguration(_overlay, dark: _dark),
         selectedIndex: _selected,
         onTabSelect: (index, identifier) => setState(() => _selected = index),
       ),
