@@ -206,6 +206,9 @@ test('the page loads, publishes from the query and fetches live (with Page and w
   const code = fs.readFileSync(path.join(EXAMPLE, 'pages', 'remote-config-skin', 'index.js'), 'utf8')
   const pageRequire = (name) => {
     if (name === '../../shared/symbols') return {}
+    // [EN] This test runs the fake server: a developer's own settings file (git-ignored) must not switch it to Firebase.
+    // [CN] 此测试使用 fake 服务器：开发者本机的设置文件（不入库）不得让它改用 Firebase。
+    if (name === '../../utils/cyl_firebase_web_config') throw new Error('no settings file in this test')
     return require(path.join(EXAMPLE, 'pages', 'remote-config-skin', name))
   }
   const logger = { info: (line) => logs.push(line) }
