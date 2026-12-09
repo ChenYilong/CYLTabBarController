@@ -7,11 +7,9 @@
 //
 #import <UIKit/UIKit.h>
 
-#if __has_include(<CYLTabBarController/CYLTabBarController.h>)
-#import <CYLTabBarController/CYLTabBarController.h>
-#else
-#import "CYLTabBarController.h"
-#endif
+// [EN] Forward declaration only: this header is read by the Swift bridging header, which cannot import the package's Swift module.
+// [CN] 只做前向声明：本头文件被 Swift 桥接头读取，而桥接头无法导入库的 Swift 模块。
+// (the tab bar methods return `__kindof UITabBarController *`, which needs no library type)
 @class CYLFlatDesignMainTabBarController;
 @class MainTabBarController;
 
@@ -27,8 +25,8 @@ NS_ASSUME_NONNULL_BEGIN
  */
 + (nullable instancetype)currentRootViewController;
 
-- (CYLTabBarController *)createLiquidGlassTabBar;
-- (CYLTabBarController *)createNewTabBarWithContext:(NSString *)context;
+- (__kindof UITabBarController *)createLiquidGlassTabBar;
+- (__kindof UITabBarController *)createNewTabBarWithContext:(NSString *)context;
 - (CYLFlatDesignMainTabBarController *)createFlatDesignTabBar;
 
 /*!
@@ -38,7 +36,7 @@ NS_ASSUME_NONNULL_BEGIN
  * [CN] 将当前 TabBarController 替换为显示 `plusButtonClass`（`CYLPlusButtonSubclass` 或 `CYLSecondPlusButtonSubclass`）的 PlusButton 的
  *      TabBarController：它的 context 就是该 PlusButton 的 context。PlusButton 的“切换样式”菜单使用它，并切换到 **另一个** PlusButton。
  */
-- (CYLTabBarController *)createLiquidGlassTabBarWithPlusButtonClass:(Class)plusButtonClass;
+- (__kindof UITabBarController *)createLiquidGlassTabBarWithPlusButtonClass:(Class)plusButtonClass;
 - (CYLFlatDesignMainTabBarController *)createFlatDesignTabBarWithPlusButtonClass:(Class)plusButtonClass;
 
 /*!

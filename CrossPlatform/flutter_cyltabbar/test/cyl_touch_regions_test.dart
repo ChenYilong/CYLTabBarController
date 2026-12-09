@@ -1,5 +1,5 @@
 import 'package:flutter/widgets.dart';
-import 'package:flutter_cyltabbar/src/cyl_touch_regions.dart';
+import 'package:cyl_tab_bar_controller/src/cyl_touch_regions.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

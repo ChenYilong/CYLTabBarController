@@ -8,7 +8,7 @@
  * Skins.kt）：fake Remote Config 服务器、客户端已激活 / 待生效的值、src/CYLSkins.ts 的 17 个皮肤加上仅远程的 `campaign`、远程 Tab 的角标，以及结果行。
  * 不含 React，因此 Jest 可以运行（__tests__/RemoteConfigSkin.test.ts）。2026-12-09（Windows）只运行了这些 Jest 测试与 `tsc`；未在设备上运行。
  */
-import type { CYLTabBarItem } from 'react-native-cyltabbar';
+import type { CYLTabBarItem } from 'cyl-tab-bar-controller-react-native';
 
 import { SKINS, THEME_ICONS, type CYLSkin } from '../CYLSkins';
 

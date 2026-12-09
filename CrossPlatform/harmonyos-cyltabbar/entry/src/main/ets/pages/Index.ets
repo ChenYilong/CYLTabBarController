@@ -6,15 +6,15 @@ import {
   CYLTabBarMinimizeBehavior, cyl_reportScroll, cyl_reportScrollStarted, cyl_pausesAnimationsWhileUserScrolls, cyl_reportScrollStopped, cyl_pushViewController, CYLThemeManager, CYLThemeManagerCenter,
   cyl_tabBarItemIdentifiers, cyl_indexOfTabBarItemWithIdentifier, cyl_selectTabBarItemWithIdentifier,
   CYLBottomOverlayInsetStorageKey
-} from 'cyltabbar';
-import { CYLLocalizedString, cyl_localizationKey, badgeAccessibilityText, CYLTabBarDefaultHeight } from 'cyltabbar';
+} from 'cyl-tab-bar-controller';
+import { CYLLocalizedString, cyl_localizationKey, badgeAccessibilityText, CYLTabBarDefaultHeight } from 'cyl-tab-bar-controller';
 import { DemoTheme, DEMO_THEMES, demoRegisterThemes } from '../demo/DemoThemes';
 import { DemoScrollKind, DemoScrollSimulation, DEMO_SCROLL_SIMULATIONS, demoScrollKindName, demoScrollTitle } from '../demo/DemoScrollHide';
-import { cyl_restoreTabBar, CYLSetLocalizationLanguage, CYLLocalizationLanguage } from 'cyltabbar';
+import { cyl_restoreTabBar, CYLSetLocalizationLanguage, CYLLocalizationLanguage } from 'cyl-tab-bar-controller';
 import { DemoFlatDesignButton } from '../demo/DemoFlatDesign';
 import { DemoTeardown } from '../demo/DemoTeardown';
 import { DemoLiquidGlassButton } from '../demo/DemoLiquidGlass';
-import { CYLTabBarStyleType, CYLFlatDesignTintColor, CYLFlatDesignUnselectedColor, CYLLiquidGlassTintColor, CYLLiquidGlassUnselectedColor } from 'cyltabbar';
+import { CYLTabBarStyleType, CYLFlatDesignTintColor, CYLFlatDesignUnselectedColor, CYLLiquidGlassTintColor, CYLLiquidGlassUnselectedColor } from 'cyl-tab-bar-controller';
 import {
   DemoRow, DemoSection, DEMO_APPEARANCES, DEMO_TITLE_OFFSETS, DEMO_HOME, DEMO_CITY, DEMO_MESSAGE, DEMO_ME,
   DEMO_LANGUAGES, DEMO_LANGUAGE_NAMES

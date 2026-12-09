@@ -7,7 +7,8 @@
 //
 
 #import "CYLPopPushDemoViewController.h"
-#import <CYLTabBarController/UITableViewCell+CYLBadgeExtention.h>
+@import CYLTabBarController;
+@import CYLUtilsKit; // [EN] Swift extensions of CYLUtils. [CN] CYLUtils 的 Swift 扩展方法。
 #if __has_include(<CYLTabBarController/CYLTabBarController.h>)
 #import <CYLTabBarController/CYLTabBarController.h>
 #else

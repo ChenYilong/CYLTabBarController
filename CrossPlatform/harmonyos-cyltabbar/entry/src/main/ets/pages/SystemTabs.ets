@@ -1,4 +1,4 @@
-import { CYLLocalizedString } from 'cyltabbar';
+import { CYLLocalizedString } from 'cyl-tab-bar-controller';
 /**
  * [EN] Items 45 and 46: the system tab bar (ArkUI `Tabs` with a bottom `TabBar`, the HarmonyOS counterpart of UITabBar)
  *      with the same four tabs, a badge on Messages: the comparison page of "和系统 UITabBar 比较". The system bar has no

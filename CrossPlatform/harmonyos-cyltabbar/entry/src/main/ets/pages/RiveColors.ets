@@ -1,6 +1,6 @@
-import { CYLAnimatedItemView, CYLLocalizedString } from 'cyltabbar';
-import { CYLAnimatedItemPlayer } from 'cylanimateditem';
-import { CYLAnimatedItemRive } from 'cylanimateditem_rive';
+import { CYLAnimatedItemView, CYLLocalizedString } from 'cyl-tab-bar-controller';
+import { CYLAnimatedItemPlayer } from 'cyl-animated-item';
+import { CYLAnimatedItemRive } from 'cyl-animated-item-rive';
 
 /**
  * [EN] The data-bound .riv that ships in @ohos/rive 1.0.4's rawfile (Rive's runtime test file, MIT): artboard-1 fills its

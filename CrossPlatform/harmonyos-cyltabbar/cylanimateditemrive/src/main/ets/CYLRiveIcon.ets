@@ -1,4 +1,4 @@
-import { CYLAnimatedItemEngineState, CYLAnimatedItemPlayer, CYLAnimatedItemSource } from 'cylanimateditem';
+import { CYLAnimatedItemEngineState, CYLAnimatedItemPlayer, CYLAnimatedItemSource } from 'cyl-animated-item';
 import { CYLAnimatedItemRiveView } from './CYLAnimatedItemRive';
 import { CYLRiveLoopPolicy } from './CYLRiveLoopPolicy';
 

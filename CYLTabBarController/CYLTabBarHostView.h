@@ -11,9 +11,9 @@
 // [CN] 与此类绑定的文档：
 //   - React Native and Flutter components / React Native 与 Flutter 组件
 //     https://github.com/ChenYilong/CYLTabBarController/blob/master/docs/Cross-Platform-Components.md
-//   - Flutter integration: flutter_cyltabbar / Flutter 接入：flutter_cyltabbar
+//   - Flutter integration: cyl_tab_bar_controller / Flutter 接入：cyl_tab_bar_controller
 //     https://github.com/ChenYilong/CYLTabBarController/blob/master/docs/Flutter-Component.md
-//   - React Native integration: react-native-cyltabbar / React Native 接入：react-native-cyltabbar
+//   - React Native integration: cyl-tab-bar-controller-react-native / React Native 接入：cyl-tab-bar-controller-react-native
 //     https://github.com/ChenYilong/CYLTabBarController/blob/master/docs/React-Native-Component.md
 // docs-binding:end
 

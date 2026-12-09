@@ -23,7 +23,7 @@ import {
   CYLTabBarConfigurationFormat,
   CYLTabBarConfigurationParser,
   CYLTabBarConfigurationResult
-} from 'cyltabbar';
+} from 'cyl-tab-bar-controller';
 
 const VIEW_TYPE = 'flutter_cyltabbar/CYLTabBar';
 

@@ -36,7 +36,7 @@
  */
 import { useCallback, useEffect, useReducer, useRef, useState } from 'react';
 import { Platform, Pressable, ScrollView, StyleSheet, Text, useColorScheme, View } from 'react-native';
-import { CYLTabBar } from 'react-native-cyltabbar';
+import { CYLTabBar } from 'cyl-tab-bar-controller-react-native';
 
 import {
   CONSOLE_SKINS,

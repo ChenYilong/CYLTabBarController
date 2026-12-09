@@ -379,9 +379,9 @@ function cylRive(attributes, environment) {
 /**
  * [EN] FIX: issue #415. The SVGA icon of a tab, or null: CYLTabBarSVGAURL / CYLTabBarSVGAFilePath (and their Dark
  *      variants), CYLTabBarSVGASize, then the generic animation keys when the file is a .svga (a package copy ends in
- *      .svga.bin). Played by cyl-svga-miniprogram through the `cyl-svga-view` generic.
+ *      .svga.bin). Played by cyl-animated-item-svga-miniprogram through the `cyl-svga-view` generic.
  * [CN] FIX: issue #415。Tab 的 SVGA 图标，没有时返回 null：先读 CYLTabBarSVGAURL / CYLTabBarSVGAFilePath（及其 Dark 版本）、
- *      CYLTabBarSVGASize，再读文件为 .svga 的通用动画键（包内副本以 .svga.bin 结尾）。由 cyl-svga-miniprogram 通过泛型
+ *      CYLTabBarSVGASize，再读文件为 .svga 的通用动画键（包内副本以 .svga.bin 结尾）。由 cyl-animated-item-svga-miniprogram 通过泛型
  *      `cyl-svga-view` 播放。
  */
 function cylSVGA(attributes, environment) {

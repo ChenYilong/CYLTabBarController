@@ -1,8 +1,8 @@
-import { CYLLocalizedString } from 'cyltabbar';
+import { CYLLocalizedString } from 'cyl-tab-bar-controller';
 import {
   cyl_popSelectTabBarChildViewControllerAtIndex, cyl_popSelectTabBarChildViewControllerForTabBarItemIdentifier,
   cyl_pushViewController, cyl_pushOrPopToViewController
-} from 'cyltabbar';
+} from 'cyl-tab-bar-controller';
 
 /**
  * [EN] Item 48: the cyl_pop / cyl_push methods (DemoPopPushFragment of the Android port): pushed above the tab bar, it

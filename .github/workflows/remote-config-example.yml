@@ -554,7 +554,7 @@ jobs:
           node-version: "24"
           package-manager-cache: false
 
-      - name: Install the JavaScript and CocoaPods dependencies 安装 JavaScript 与 CocoaPods 依赖
+      - name: Install the JavaScript and Swift package dependencies 安装 JavaScript 与 Swift 包依赖
         working-directory: CrossPlatform/react-native-cyltabbar
         env:
           YARN_ENABLE_IMMUTABLE_INSTALLS: "false"
@@ -563,8 +563,9 @@ jobs:
           git config --global http.version HTTP/1.1
           [ -f yarn.lock ] || touch yarn.lock
           node .yarn/releases/yarn-4.18.1.cjs install
-          cd example/ios
-          pod install
+          # [EN] No CocoaPods since #832: Swift Package Manager autolinking (example/README.md). [CN] 自 #832 起不用 CocoaPods：Swift Package Manager 自动链接（见 example/README.md）。
+          cd example
+          RCT_SPM_AUTOLINKING_CONFIG_COMMAND='["node","../spm-cli-config.js"]' npx react-native spm update
 
       - name: Boot an iPhone simulator 启动 iPhone 模拟器
         run: |

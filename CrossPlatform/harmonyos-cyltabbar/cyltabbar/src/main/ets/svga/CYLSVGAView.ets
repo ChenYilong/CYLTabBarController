@@ -1,5 +1,5 @@
 import { image } from '@kit.ImageKit';
-import { LifecycleController } from 'cylutils';
+import { LifecycleController } from 'cyl-utils';
 import { http } from '@kit.NetworkKit';
 import { CYLSVGAMovie, cylLoadSVGAMovie } from './CYLSVGAMovie';
 import { cylDrawSVGAFrame } from './CYLSVGARenderer';

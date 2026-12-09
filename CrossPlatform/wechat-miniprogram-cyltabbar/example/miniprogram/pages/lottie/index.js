@@ -1,7 +1,7 @@
 /**
- * [EN] The cyl-lottie playground: the component of cyl-lottie-miniprogram (a sub-dependency of
- *      cyl-tabbar-miniprogram) with its properties, methods and events.
- * [CN] cyl-lottie 演示页：cyl-lottie-miniprogram（cyl-tabbar-miniprogram 的子依赖）的组件，以及它的属性、方法与事件。
+ * [EN] The cyl-lottie playground: the component of cyl-animated-item-lottie-miniprogram (a sub-dependency of
+ *      cyl-tab-bar-controller-miniprogram) with its properties, methods and events.
+ * [CN] cyl-lottie 演示页：cyl-animated-item-lottie-miniprogram（cyl-tab-bar-controller-miniprogram 的子依赖）的组件，以及它的属性、方法与事件。
  */
 const { t } = require('../../utils/cyl_demo_localization');
 const cylDemoStrings = require('../../utils/cyl_demo_strings');

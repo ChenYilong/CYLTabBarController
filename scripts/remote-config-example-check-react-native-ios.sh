@@ -5,13 +5,13 @@
 #      one fetch right after launch) and fails unless the app prints `CYLRemoteConfigDemo: source=... remote=true`. The first line
 #      (`applied=launch`) is skipped. With ios/CyltabbarExample/GoogleService-Info.plist (scripts/write-firebase-settings.py react-native)
 #      the source is the Firebase SDK (`FirebaseSdk`); without it, the fake server. Needs macOS with Xcode, the workspace's JavaScript
-#      dependencies installed and `pod install` done in example/ios. Optional: DEVICE (a simulator UDID; default: the first booted one,
+#      dependencies installed and `npx react-native spm update` run in example (README there; no CocoaPods). Optional: DEVICE (a simulator UDID; default: the first booted one,
 #      or SIM_NAME booted), CYL_EXPECT_SOURCE to require one source.
 # [CN] 为模拟器构建 React Native 示例（Release：JavaScript 包在 App 内，无需 Metro），以启动参数
 #      `-cylMainComponent CYLRemoteConfigDemo -cylRemoteConfigMode live` 启动（SceneDelegate.swift：Remote Config 演示，启动后立即拉取一次），
 #      除非应用输出 `CYLRemoteConfigDemo: source=... remote=true` 否则失败。第一行（`applied=launch`）跳过。有
 #      ios/CyltabbarExample/GoogleService-Info.plist（scripts/write-firebase-settings.py react-native）时来源为 Firebase SDK（`FirebaseSdk`），
-#      没有时为 fake 服务器。需要装有 Xcode 的 macOS、已安装工作区的 JavaScript 依赖并在 example/ios 中执行过 `pod install`。
+#      没有时为 fake 服务器。需要装有 Xcode 的 macOS、已安装工作区的 JavaScript 依赖并在 example 中执行过 `npx react-native spm update`（见该目录 README；不使用 CocoaPods）。
 #      可选：DEVICE（模拟器 UDID；默认为第一个已启动的，或启动 SIM_NAME），CYL_EXPECT_SOURCE 要求某个来源。
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -35,7 +35,7 @@ if [[ -f "$IOS/CyltabbarExample/GoogleService-Info.plist" ]]; then echo "GoogleS
 # [CN] 临时签名（"-"）：Firebase SDK 会写钥匙串，未签名的模拟器 App 做不到（-34018），与原生演示相同。
 rm -rf "$DERIVED"
 if ! xcodebuild build \
-  -workspace "$IOS/CyltabbarExample.xcworkspace" \
+  -project "$IOS/CyltabbarExample.xcodeproj" \
   -scheme CyltabbarExample \
   -configuration Release \
   -destination "id=$DEVICE" \

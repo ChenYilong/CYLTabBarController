@@ -5,15 +5,15 @@
 #        staging  Example-Android/build/staging-deploy and a Maven Central bundle (zip), checked; nothing is uploaded.
 #        central  staging, then uploads the bundle to Maven Central (the Central Portal) and waits for its validation.
 #        github   GitHub Packages (a Maven repository of the GitHub repository).
-#      Artifacts: io.github.chenyilong:cyltabbarcontroller (aar), io.github.chenyilong:cyltabbarcontroller-animateditem (aar)
-#      and io.github.chenyilong:cyltabbarcontroller-pages
+#      Artifacts: io.github.chenyilong:cyl-tab-bar-controller (aar), io.github.chenyilong:cyl-animated-item (aar)
+#      and io.github.chenyilong:cyl-tab-bar-controller-pages
 #      (jar), with sources, javadoc, the POM and the Gradle module metadata. The version follows CYLTabBarController.podspec.
 # [CN] 用 Gradle 把 CYLTabBarController 的 Android 库（Example-Android：`cyltabbar` 及其依赖的 `tabpages` 模块）发布到 Maven 仓库：
 #        local    ~/.m2（Maven Local），在其他工程中试用。默认。
 #        staging  Example-Android/build/staging-deploy 与 Maven Central 上传包（zip），并做检查；不上传。
 #        central  先 staging，再把上传包上传到 Maven Central（Central Portal）并等待校验。
 #        github   GitHub Packages（GitHub 仓库的 Maven 仓库）。
-#      产物：io.github.chenyilong:cyltabbarcontroller（aar）、io.github.chenyilong:cyltabbarcontroller-animateditem（aar）与 io.github.chenyilong:cyltabbarcontroller-pages（jar），带源码、javadoc、
+#      产物：io.github.chenyilong:cyl-tab-bar-controller（aar）、io.github.chenyilong:cyl-animated-item（aar）与 io.github.chenyilong:cyl-tab-bar-controller-pages（jar），带源码、javadoc、
 #      POM 与 Gradle 模块元数据。版本默认与 CYLTabBarController.podspec 一致。
 #
 # Usage 用法:
@@ -40,7 +40,7 @@ set -euo pipefail
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 PROJECT="$ROOT/Example-Android"
 STAGING="$PROJECT/build/staging-deploy"
-BUNDLE="$PROJECT/build/cyltabbarcontroller-central-bundle.zip"
+BUNDLE="$PROJECT/build/cyl-tab-bar-controller-central-bundle.zip"
 CENTRAL_API="https://central.sonatype.com/api/v1/publisher"
 
 TARGET=local
@@ -120,7 +120,7 @@ case "$TARGET" in
     local)
         step "Maven Local (~/.m2)"
         gradle_tasks publishToMavenLocal
-        echo "Use it with: repositories { mavenLocal() }  dependencies { implementation(\"${GROUP:-io.github.chenyilong}:cyltabbarcontroller:$VERSION\") }"
+        echo "Use it with: repositories { mavenLocal() }  dependencies { implementation(\"${GROUP:-io.github.chenyilong}:cyl-tab-bar-controller:$VERSION\") }"
         exit 0 ;;
     github)
         step "GitHub Packages"
@@ -138,9 +138,9 @@ gradle_tasks publishAllPublicationsToStagingRepository
 # 4. [EN] Check what Maven Central requires, for both artifacts. [CN] 检查 Maven Central 对两个产物的要求。
 step "Checking the bundle 检查上传包"
 problems=0
-for artifact in cyltabbarcontroller cyltabbarcontroller-pages cyltabbarcontroller-animateditem; do
+for artifact in cyl-tab-bar-controller cyl-tab-bar-controller-pages cyl-animated-item cyl-utils cyl-badge; do
     folder="$STAGING/$GROUP_PATH/$artifact/$VERSION"
-    main=aar; [[ "$artifact" = cyltabbarcontroller-pages ]] && main=jar
+    main=aar; [[ "$artifact" = cyl-tab-bar-controller-pages ]] && main=jar
     for file in "$artifact-$VERSION.$main" "$artifact-$VERSION.pom" "$artifact-$VERSION-sources.jar" "$artifact-$VERSION-javadoc.jar"; do
         [[ -f "$folder/$file" ]] || { echo "missing: $artifact/$VERSION/$file"; problems=$((problems + 1)); continue; }
         for checksum in md5 sha1; do
@@ -176,7 +176,7 @@ PY
 step "Uploading to Maven Central ($PUBLISHING_TYPE)"
 TOKEN=$(printf '%s:%s' "$MAVEN_CENTRAL_USERNAME" "$MAVEN_CENTRAL_PASSWORD" | base64 | tr -d '\n')
 DEPLOYMENT=$(curl --fail-with-body -sS -X POST -H "Authorization: Bearer $TOKEN" \
-    -F "bundle=@$BUNDLE" "$CENTRAL_API/upload?name=cyltabbarcontroller-$VERSION&publishingType=$PUBLISHING_TYPE") || die "upload failed: $DEPLOYMENT"
+    -F "bundle=@$BUNDLE" "$CENTRAL_API/upload?name=cyl-tab-bar-controller-$VERSION&publishingType=$PUBLISHING_TYPE") || die "upload failed: $DEPLOYMENT"
 echo "deployment: $DEPLOYMENT"
 for attempt in $(seq 1 60); do
     sleep 10
@@ -185,7 +185,7 @@ for attempt in $(seq 1 60); do
     echo "[$attempt] $STATE"
     case "$STATE" in
         VALIDATED) echo "Validated: publish it on https://central.sonatype.com/publishing/deployments"; exit 0 ;;
-        PUBLISHING|PUBLISHED) echo "Published: https://central.sonatype.com/artifact/${GROUP:-io.github.chenyilong}/cyltabbarcontroller/$VERSION"; exit 0 ;;
+        PUBLISHING|PUBLISHED) echo "Published: https://central.sonatype.com/artifact/${GROUP:-io.github.chenyilong}/cyl-tab-bar-controller/$VERSION"; exit 0 ;;
         FAILED) printf '%s\n' "$STATUS" >&2; die "Maven Central rejected the deployment" ;;
         *) ;;
     esac

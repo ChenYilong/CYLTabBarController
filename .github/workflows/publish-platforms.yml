@@ -105,6 +105,9 @@ jobs:
   pub-dev:
     name: pub.dev (Flutter)
     needs: check
+    # Only when the repository variable PUB_DEV_ENABLED is `true` (automated publishing set up on pub.dev), as in
+    # CollectionViewClassifyMenu's release.yml. Without it the job is skipped.
+    if: vars.PUB_DEV_ENABLED == 'true'
     runs-on: ubuntu-latest
     environment: release
     permissions:

@@ -1,0 +1,3 @@
+// Xcode 27+ only supports iOS 15.0+. Dependencies may declare lower deployment targets;
+// xcodebuild applies XCODE_XCCONFIG_FILE (set by scripts/release.sh) on top of every target's settings.
+IPHONEOS_DEPLOYMENT_TARGET = 15.0

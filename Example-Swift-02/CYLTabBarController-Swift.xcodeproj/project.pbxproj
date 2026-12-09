@@ -13,6 +13,7 @@
 		5680EEAF491BCEB80DD8D8D6 /* green_lottie_tab_news_dark.json in Resources */ = {isa = PBXBuildFile; fileRef = 9BB04F05AFDC060B60A38EF5 /* green_lottie_tab_news_dark.json */; };
 		63E710F79A1D4EC39CDDAA78 /* CYLPlusButtonBadgeDemo.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC2CEB58769B4604979F218E /* CYLPlusButtonBadgeDemo.swift */; };
 		7D964DAFD4243B4488C0EDE8 /* green_lottie_tab_home.json in Resources */ = {isa = PBXBuildFile; fileRef = 424CE7A0A05E5F4F5C6F86B5 /* green_lottie_tab_home.json */; };
+		883BDA9AFE80A3F17524BBAA /* CYLTabBarController in Frameworks */ = {isa = PBXBuildFile; productRef = 222513EA63A34C85F71DE1EF /* CYLTabBarController */; };
 		902C98FED82B8D76B708F906 /* green_lottie_tab_mine.json in Resources */ = {isa = PBXBuildFile; fileRef = C1523562301F1A2799053C75 /* green_lottie_tab_mine.json */; };
 		922DCEE61FF63399005C89BE /* Main.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 922DCEE41FF63399005C89BE /* Main.storyboard */; };
 		922DCEE81FF63399005C89BE /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 922DCEE71FF63399005C89BE /* Assets.xcassets */; };
@@ -32,13 +33,11 @@
 		9AE51DD92F8BC39100BB0831 /* MainRootNavigationViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9AE51DD82F8BC39100BB0831 /* MainRootNavigationViewController.swift */; };
 		9AE843096CB371AF02D35512 /* CYLDemo.bundle in Resources */ = {isa = PBXBuildFile; fileRef = 5CC495958EFBE492FAFFD0BD /* CYLDemo.bundle */; };
 		BD52B7E316C76B8A9EC71802 /* CYLDemoLocalization.swift in Sources */ = {isa = PBXBuildFile; fileRef = 54E6756B8D67C221F7408FC6 /* CYLDemoLocalization.swift */; };
-		C0196AB673A3C11A8689ED66 /* Pods_CYLTabBarController_Swift.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 9DEC604443F0BED5845C1590 /* Pods_CYLTabBarController_Swift.framework */; };
 		C9D8B6D1492D8AFC7CB009FE /* green_lottie_tab_home_dark.json in Resources */ = {isa = PBXBuildFile; fileRef = E387C5547F3C194D8A5B2D6F /* green_lottie_tab_home_dark.json */; };
 		F92B16E0537AA694ADD60287 /* green_lottie_tab_discover.json in Resources */ = {isa = PBXBuildFile; fileRef = C271E16724FB5461A34B0D2F /* green_lottie_tab_discover.json */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
-		2CDA77BCC28E878CAB5EFD15 /* Pods-CYLTabBarController-Swift.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-CYLTabBarController-Swift.release.xcconfig"; path = "Pods/Target Support Files/Pods-CYLTabBarController-Swift/Pods-CYLTabBarController-Swift.release.xcconfig"; sourceTree = "<group>"; };
 		424CE7A0A05E5F4F5C6F86B5 /* green_lottie_tab_home.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; name = green_lottie_tab_home.json; path = ../Example/Classes/Other/LottieResources/green_lottie_tab_home.json; sourceTree = SOURCE_ROOT; };
 		54E6756B8D67C221F7408FC6 /* CYLDemoLocalization.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = CYLDemoLocalization.swift; path = "../Example-Shared/CYLDemoLocalization.swift"; sourceTree = SOURCE_ROOT; };
 		5CC495958EFBE492FAFFD0BD /* CYLDemo.bundle */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.plug-in"; name = CYLDemo.bundle; path = "../Example-Shared/CYLDemo.bundle"; sourceTree = SOURCE_ROOT; };
@@ -63,11 +62,9 @@
 		9AE51DD82F8BC39100BB0831 /* MainRootNavigationViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainRootNavigationViewController.swift; sourceTree = "<group>"; };
 		9BB04F05AFDC060B60A38EF5 /* green_lottie_tab_news_dark.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; name = green_lottie_tab_news_dark.json; path = ../Example/Classes/Other/LottieResources/green_lottie_tab_news_dark.json; sourceTree = SOURCE_ROOT; };
 		9C05D49F7CD4A6D88F0769A1 /* green_lottie_tab_discover_dark.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; name = green_lottie_tab_discover_dark.json; path = ../Example/Classes/Other/LottieResources/green_lottie_tab_discover_dark.json; sourceTree = SOURCE_ROOT; };
-		9DEC604443F0BED5845C1590 /* Pods_CYLTabBarController_Swift.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_CYLTabBarController_Swift.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		AC2CEB58769B4604979F218E /* CYLPlusButtonBadgeDemo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = CYLPlusButtonBadgeDemo.swift; path = "../Example-Shared/CYLPlusButtonBadgeDemo.swift"; sourceTree = SOURCE_ROOT; };
 		C1523562301F1A2799053C75 /* green_lottie_tab_mine.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; name = green_lottie_tab_mine.json; path = ../Example/Classes/Other/LottieResources/green_lottie_tab_mine.json; sourceTree = SOURCE_ROOT; };
 		C271E16724FB5461A34B0D2F /* green_lottie_tab_discover.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; name = green_lottie_tab_discover.json; path = ../Example/Classes/Other/LottieResources/green_lottie_tab_discover.json; sourceTree = SOURCE_ROOT; };
-		C7C15F27AFB129417A291CF9 /* Pods-CYLTabBarController-Swift.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-CYLTabBarController-Swift.debug.xcconfig"; path = "Pods/Target Support Files/Pods-CYLTabBarController-Swift/Pods-CYLTabBarController-Swift.debug.xcconfig"; sourceTree = "<group>"; };
 		DA5B87D183E542DD9F80CF4F /* CYLPlusButtonSubclass+Layout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "CYLPlusButtonSubclass+Layout.swift"; path = "../Example-Shared/CYLPlusButtonSubclass+Layout.swift"; sourceTree = SOURCE_ROOT; };
 		E387C5547F3C194D8A5B2D6F /* green_lottie_tab_home_dark.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; name = green_lottie_tab_home_dark.json; path = ../Example/Classes/Other/LottieResources/green_lottie_tab_home_dark.json; sourceTree = SOURCE_ROOT; };
 /* End PBXFileReference section */
@@ -77,7 +74,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				C0196AB673A3C11A8689ED66 /* Pods_CYLTabBarController_Swift.framework in Frameworks */,
+				883BDA9AFE80A3F17524BBAA /* CYLTabBarController in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -87,7 +84,6 @@
 		6961000247EFFCCDCECEE099 /* Frameworks */ = {
 			isa = PBXGroup;
 			children = (
-				9DEC604443F0BED5845C1590 /* Pods_CYLTabBarController_Swift.framework */,
 			);
 			name = Frameworks;
 			sourceTree = "<group>";
@@ -100,7 +96,6 @@
 				D29D254EBCC2ECE4A6D1B3F3 /* LottieResources */,
 				922DCEDF1FF63399005C89BE /* CYLTabBarController-Swift */,
 				922DCEDE1FF63399005C89BE /* Products */,
-				9E8F1952DFE997BA5D0E1F59 /* Pods */,
 				6961000247EFFCCDCECEE099 /* Frameworks */,
 				54E6756B8D67C221F7408FC6 /* CYLDemoLocalization.swift */,
 				5CC495958EFBE492FAFFD0BD /* CYLDemo.bundle */,
@@ -202,15 +197,6 @@
 			path = Main;
 			sourceTree = "<group>";
 		};
-		9E8F1952DFE997BA5D0E1F59 /* Pods */ = {
-			isa = PBXGroup;
-			children = (
-				C7C15F27AFB129417A291CF9 /* Pods-CYLTabBarController-Swift.debug.xcconfig */,
-				2CDA77BCC28E878CAB5EFD15 /* Pods-CYLTabBarController-Swift.release.xcconfig */,
-			);
-			name = Pods;
-			sourceTree = "<group>";
-		};
 		D29D254EBCC2ECE4A6D1B3F3 /* LottieResources */ = {
 			isa = PBXGroup;
 			children = (
@@ -233,18 +219,18 @@
 			isa = PBXNativeTarget;
 			buildConfigurationList = 922DCEEF1FF63399005C89BE /* Build configuration list for PBXNativeTarget "CYLTabBarController-Swift" */;
 			buildPhases = (
-				CDF94486ED41F7591F19980E /* [CP] Check Pods Manifest.lock */,
 				922DCED91FF63399005C89BE /* Sources */,
 				922DCEDA1FF63399005C89BE /* Frameworks */,
 				922DCEDB1FF63399005C89BE /* Resources */,
-				66B8CB3D934CEEA7F1A6E40D /* [CP] Embed Pods Frameworks */,
-				AC628EFDF2ECCDEE468045CD /* [CP] Copy Pods Resources */,
 			);
 			buildRules = (
 			);
 			dependencies = (
 			);
 			name = "CYLTabBarController-Swift";
+			packageProductDependencies = (
+				222513EA63A34C85F71DE1EF /* CYLTabBarController */,
+			);
 			productName = "CYLTabBarController-Swift";
 			productReference = 922DCEDD1FF63399005C89BE /* CYLTabBarController-Swift.app */;
 			productType = "com.apple.product-type.application";
@@ -274,6 +260,9 @@
 				Base,
 			);
 			mainGroup = 922DCED41FF63399005C89BE;
+			packageReferences = (
+				147E38036166DAC906F3726B /* XCLocalSwiftPackageReference ".." */,
+			);
 			productRefGroup = 922DCEDE1FF63399005C89BE /* Products */;
 			projectDirPath = "";
 			projectRoot = "";
@@ -305,67 +294,6 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXResourcesBuildPhase section */
-
-/* Begin PBXShellScriptBuildPhase section */
-		66B8CB3D934CEEA7F1A6E40D /* [CP] Embed Pods Frameworks */ = {
-			isa = PBXShellScriptBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			inputPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-CYLTabBarController-Swift/Pods-CYLTabBarController-Swift-frameworks.sh",
-				"${BUILT_PRODUCTS_DIR}/CYLDeallocBlockExecutor/CYLDeallocBlockExecutor.framework",
-				"${BUILT_PRODUCTS_DIR}/lottie-ios/Lottie.framework",
-			);
-			name = "[CP] Embed Pods Frameworks";
-			outputPaths = (
-				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/CYLDeallocBlockExecutor.framework",
-				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/Lottie.framework",
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-CYLTabBarController-Swift/Pods-CYLTabBarController-Swift-frameworks.sh\"\n";
-			showEnvVarsInLog = 0;
-		};
-		AC628EFDF2ECCDEE468045CD /* [CP] Copy Pods Resources */ = {
-			isa = PBXShellScriptBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			inputPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-CYLTabBarController-Swift/Pods-CYLTabBarController-Swift-resources.sh",
-				"${PODS_ROOT}/../../CYLTabBarController/CYLAnimatedItem/Resources/CYLAnimatedItem.bundle",
-				"${PODS_ROOT}/../../CYLTabBarController/Resources/CYLTabBarController.bundle",
-			);
-			name = "[CP] Copy Pods Resources";
-			outputPaths = (
-				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/CYLAnimatedItem.bundle",
-				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/CYLTabBarController.bundle",
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-CYLTabBarController-Swift/Pods-CYLTabBarController-Swift-resources.sh\"\n";
-			showEnvVarsInLog = 0;
-		};
-		CDF94486ED41F7591F19980E /* [CP] Check Pods Manifest.lock */ = {
-			isa = PBXShellScriptBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			inputPaths = (
-				"${PODS_PODFILE_DIR_PATH}/Podfile.lock",
-				"${PODS_ROOT}/Manifest.lock",
-			);
-			name = "[CP] Check Pods Manifest.lock";
-			outputPaths = (
-				"$(DERIVED_FILE_DIR)/Pods-CYLTabBarController-Swift-checkManifestLockResult.txt",
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "diff \"${PODS_PODFILE_DIR_PATH}/Podfile.lock\" \"${PODS_ROOT}/Manifest.lock\" > /dev/null\nif [ $? != 0 ] ; then\n    # print error to STDERR\n    echo \"error: The sandbox is not in sync with the Podfile.lock. Run 'pod install' or update your CocoaPods installation.\" >&2\n    exit 1\nfi\n# This output is used by Xcode 'outputs' to avoid re-running this script phase.\necho \"SUCCESS\" > \"${SCRIPT_OUTPUT_FILE_0}\"\n";
-			showEnvVarsInLog = 0;
-		};
-/* End PBXShellScriptBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
 		922DCED91FF63399005C89BE /* Sources */ = {
@@ -526,7 +454,6 @@
 		};
 		922DCEF01FF63399005C89BE /* Debug */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = C7C15F27AFB129417A291CF9 /* Pods-CYLTabBarController-Swift.debug.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_STYLE = Automatic;
@@ -543,7 +470,6 @@
 		};
 		922DCEF11FF63399005C89BE /* Release */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 2CDA77BCC28E878CAB5EFD15 /* Pods-CYLTabBarController-Swift.release.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_STYLE = Automatic;
@@ -580,6 +506,21 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		147E38036166DAC906F3726B /* XCLocalSwiftPackageReference ".." */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = ..;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		222513EA63A34C85F71DE1EF /* CYLTabBarController */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 147E38036166DAC906F3726B /* XCLocalSwiftPackageReference ".." */;
+			productName = CYLTabBarController;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = 922DCED51FF63399005C89BE /* Project object */;
 }

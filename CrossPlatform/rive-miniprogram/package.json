@@ -1,6 +1,6 @@
 {
-  "name": "cyl-rive-miniprogram",
-  "version": "0.1.0",
+  "name": "cyl-animated-item-rive-miniprogram",
+  "version": "1.101.2",
   "description": "Rive animations for WeChat Mini Program: the cyl-rive component on @rive-app/canvas-advanced 2.39.1 (MIT), loaded with WXWebAssembly on a 2D canvas",
   "license": "MIT",
   "author": "ChenYilong <luohanchenyilong@163.com>",

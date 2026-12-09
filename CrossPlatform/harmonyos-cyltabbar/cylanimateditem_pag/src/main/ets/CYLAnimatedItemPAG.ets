@@ -15,7 +15,7 @@ import {
   CYLAnimatedItemEngineBinding, CYLAnimatedItemEngineState, CYLAnimatedItemEngineViews, CYLAnimatedItemSource,
   CYLAnimatedItemTimedPlayer,
   CYL_RESOURCE_DECODE_FAILED, CYL_RESOURCE_NOT_FOUND
-} from 'cylanimateditem';
+} from 'cyl-animated-item';
 
 /**
  * [EN] The player of a PAG item: `pagController` is libpag's `PAGViewController`.

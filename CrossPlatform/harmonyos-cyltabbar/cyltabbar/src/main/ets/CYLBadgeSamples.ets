@@ -1,4 +1,4 @@
-import { CYLBadge, CYLBadgeAnimationType } from 'cylbadge';
+import { CYLBadge, CYLBadgeAnimationType } from 'cyl-badge';
 import { CYLLocalizedString, cyl_localizationKey } from './CYLLocalization';
 
 /**

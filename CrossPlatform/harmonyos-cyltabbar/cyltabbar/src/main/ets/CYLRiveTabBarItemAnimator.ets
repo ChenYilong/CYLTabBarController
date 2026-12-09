@@ -23,7 +23,7 @@ export {
   cylRiveIsSupported,
   cylEnsureRiveInitialized,
   CYLRiveIcon
-} from 'cylanimateditemrive';
+} from 'cyl-animated-item-rive-engine';
 
 
 /*

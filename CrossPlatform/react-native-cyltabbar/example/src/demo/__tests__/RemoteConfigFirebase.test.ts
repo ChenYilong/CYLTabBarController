@@ -5,7 +5,7 @@
  */
 import { describe, expect, it } from '@jest/globals';
 
-import { firebaseSourceIfConfigured, remoteValuesOf } from '../RemoteConfigFirebase';
+import { firebaseSourceIfConfigured, iosFirebaseSourceIfConfigured, remoteValuesOf } from '../RemoteConfigFirebase';
 
 const value = (text: string, source: string) => ({ asString: () => text, getSource: () => source });
 
@@ -22,5 +22,56 @@ describe('the Firebase SDK source', () => {
 
   it('is absent without a configured Firebase', () => {
     expect(firebaseSourceIfConfigured()).toBeUndefined();
+  });
+
+  it('on iOS, is absent without the app module or without a default app', () => {
+    expect(iosFirebaseSourceIfConfigured(undefined)).toBeUndefined();
+    const native = { isConfigured: () => false, fetchAndActivate: async () => ({}), startListening: () => {}, stopListening: () => {} };
+    expect(iosFirebaseSourceIfConfigured(native)).toBeUndefined();
+  });
+
+  it('on iOS, returns the remote values and treats nothing published as an error', async () => {
+    let values: Record<string, string> = { CYLTabBarControllerThemeIdentifier: 'Dark' };
+    const calls: number[][] = [];
+    const native = {
+      isConfigured: () => true,
+      fetchAndActivate: async (interval: number, timeout: number) => {
+        calls.push([interval, timeout]);
+        return values;
+      },
+      startListening: () => {},
+      stopListening: () => {},
+    };
+    const source = iosFirebaseSourceIfConfigured(native);
+    await expect(source?.fetch()).resolves.toEqual({ CYLTabBarControllerThemeIdentifier: 'Dark' });
+    expect(calls[0]?.[1]).toBe(30);
+    values = {};
+    await expect(source?.fetch()).rejects.toThrow('nothing published');
+  });
+
+  it('on iOS, forwards real-time updates and stops listening on unsubscribe', () => {
+    const listeners: Record<string, () => void> = {};
+    let removed = 0;
+    let listening = false;
+    const native = {
+      isConfigured: () => true,
+      fetchAndActivate: async () => ({}),
+      startListening: () => { listening = true; },
+      stopListening: () => { listening = false; },
+    };
+    const emitter = {
+      addListener: (event: string, listener: () => void) => {
+        listeners[event] = listener;
+        return { remove: () => { removed += 1; } };
+      },
+    };
+    let updates = 0;
+    const stop = iosFirebaseSourceIfConfigured(native, emitter)!.listen(() => { updates += 1; });
+    expect(listening).toBe(true);
+    listeners.CYLRemoteConfigUpdate?.();
+    expect(updates).toBe(1);
+    stop();
+    expect(listening).toBe(false);
+    expect(removed).toBe(2);
   });
 });

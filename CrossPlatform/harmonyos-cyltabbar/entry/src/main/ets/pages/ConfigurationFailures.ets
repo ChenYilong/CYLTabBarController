@@ -2,7 +2,7 @@ import { taskpool } from '@kit.ArkTS';
 import {
   CYLLocalizedString, CYLTabBarConfiguration, CYLTabBarConfigurationParser,
   CYLTabBarConfigurationError, CYLTabBarConfigurationResult
-} from 'cyltabbar';
+} from 'cyl-tab-bar-controller';
 
 /**
  * [EN] Item 44: configuration file, simulated failures (iOS CYLConfigurationEdgeCasesViewController, Android

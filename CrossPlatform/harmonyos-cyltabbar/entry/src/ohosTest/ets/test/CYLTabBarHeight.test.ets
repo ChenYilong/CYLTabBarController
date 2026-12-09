@@ -1,7 +1,7 @@
 import { describe, it, expect } from '@ohos/hypium';
 import { Driver, ON } from '@kit.TestKit';
 import { display } from '@kit.ArkUI';
-import { CYLTabBarDefaultHeight } from 'cyltabbar';
+import { CYLTabBarDefaultHeight } from 'cyl-tab-bar-controller';
 
 /**
  * [EN] The default tab bar height equals the system tab bar's (docs/Cross-Platform-Components.md, "default tab bar height

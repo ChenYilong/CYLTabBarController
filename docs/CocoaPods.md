@@ -10,8 +10,8 @@
 
 <!-- binding:end -->
 
-Moved from `README.md` on 2026-12-04 (owner: examples, CI and README demos use Swift Package Manager). CocoaPods is still needed for PAG,
-SVGA and Lottie 2.5. The sections below are the README text as it was.
+Moved from `README.md` on 2026-12-04 (owner: examples, CI and README demos use Swift Package Manager). PAG and SVGA have Swift package traits since
+1.100.2; Lottie 2.5 is no longer supported. The sections below are the README text as it was.
 
 ## 目录 / Contents
 
@@ -22,7 +22,7 @@ SVGA and Lottie 2.5. The sections below are the README text as it was.
 |:---|:---|
 | [Installing](#installing) | [Installing](#installing) |
 | [Earlier Swift Package Manager lines](#earlier-swift-package-manager-lines) | [Earlier Swift Package Manager lines](#earlier-swift-package-manager-lines) |
-| [Demos that use CocoaPods](#demos-that-use-cocoapods) | [Demos that use CocoaPods](#demos-that-use-cocoapods) |
+| [Demos](#demos) | [Demos](#demos) |
 
 <!-- navigation:end -->
 
@@ -53,13 +53,8 @@ pod 'CYLTabBarController/Lottie', cyl            # optional animated icons: /Lot
     // .package(url: "https://github.com/ChenYilong/CYLTabBarController-Swift.git", branch: "master"),
 ```
 
-## Demos that use CocoaPods
+## Demos
 
-| 工程 / Project | 演示内容 / What it shows | 集成方式 / Integration | iOS |
-|:---|:---|:---|:---|
-| `CYLTabBarController.xcodeproj` + `Example/` | 全部功能的参考示例：语言、换肤、角标、点击动画、PlusButton 子类、液态玻璃与扁平样式，以及 Tab Bar Gallery 场景合集 / The reference for every feature: languages, skins, badges, tap animations, plus button subclasses, Liquid Glass and FlatDesign, and the Tab Bar Gallery of scenes | CocoaPods（本地路径 / local path） | 15.0 |
-| `Example-Swift-04` | 最小的 Swift UIKit 工程：配置文件（JSON / YAML）创建 TabBar、凸起的 PlusButton、PlusButton 角标 / The smallest Swift UIKit project: a tab bar from a configuration file (JSON / YAML), a raised plus button, its badge | CocoaPods，只用 Core / Core only | 15.0 |
-| `Example-Swift-02` | Lottie 4（Lottie-Swift）动画 Tab 图标 / Lottie 4 (Lottie-Swift) animated tab icons | CocoaPods + `LottieSwift` | 15.0 |
-| `Example-PAG` | PAG 动画 Tab 图标 / PAG animated tab icons | CocoaPods + `PAG` | 15.0 |
-| `Example-Rive` | Rive 动画 Tab 图标、Rive PlusButton、SVGA 配置文件 / Rive animated tab icons, a Rive plus button, an SVGA configuration file | CocoaPods + `Rive`、`SVGA` | 15.0 |
-| `Example-SwiftUI-Rive` | SwiftUI 课程 App：Rive 与 SVGA Tab 图标 / A SwiftUI course app: Rive and SVGA tab icons | CocoaPods + `Rive`、`SVGA` | 15.0 |
+仓库中的示例使用 Swift Package Manager（React Native 示例除外），不使用 Podfile。本页只说明如何按 git tag 用 podspec 引用库。
+
+The repository's examples use Swift Package Manager (the React Native ones excepted) and have no Podfile. This page only explains installing the library by podspec from a git tag.

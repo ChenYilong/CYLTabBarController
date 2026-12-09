@@ -12,7 +12,7 @@ test('cylanimateditem_rive exports the names it always exported, from cylanimate
   ['CYLAnimatedItemRive', 'CYLAnimatedItemRivePlayer', 'CYLAnimatedItemRiveView', 'cylRiveRendererType', 'cylRiveIsSupported',
     'cylEnsureRiveInitialized', 'CYLAnimatedItemRiveOption', 'cylRiveNextNumber', 'cylRiveUsesLegacyRuntime']
     .forEach((name) => assert.match(index, new RegExp(`\\b${name}\\b`), name));
-  assert.match(index, /from 'cylanimateditemrive'/);
+  assert.match(index, /from 'cyl-animated-item-rive-engine'/);
 });
 
 test('cylanimateditemrive keeps its export list', () => {

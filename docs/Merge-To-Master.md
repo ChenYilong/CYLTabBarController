@@ -61,6 +61,12 @@
 | [Static code batch (2026-12-05, UNVERIFIED)](#static-code-batch-2026-12-05-unverified) | [Static code batch (2026-12-05, UNVERIFIED)](#static-code-batch-2026-12-05-unverified) |
 | [盯 CI 并修复（2026-12-05，3 小时）](#盯-ci-并修复2026-12-053-小时) | [盯 CI 并修复（2026-12-05，3 小时）](#盯-ci-并修复2026-12-053-小时) |
 | [Watch CI and fix errors (2026-12-05, 3 hours)](#watch-ci-and-fix-errors-2026-12-05-3-hours) | [Watch CI and fix errors (2026-12-05, 3 hours)](#watch-ci-and-fix-errors-2026-12-05-3-hours) |
+| [Task log: SwiftPM scores and replacing CocoaPods, static code first (2026-12-06)](#task-log-swiftpm-scores-and-replacing-cocoapods-static-code-first-2026-12-06) | [Task log: SwiftPM scores and replacing CocoaPods, static code first (2026-12-06)](#task-log-swiftpm-scores-and-replacing-cocoapods-static-code-first-2026-12-06) |
+| [Task log: remove every CocoaPods trace (2026-12-06)](#task-log-remove-every-cocoapods-trace-2026-12-06) | [Task log: remove every CocoaPods trace (2026-12-06)](#task-log-remove-every-cocoapods-trace-2026-12-06) |
+| [Task log: build and run the converted examples (2026-12-06)](#task-log-build-and-run-the-converted-examples-2026-12-06) | [Task log: build and run the converted examples (2026-12-06)](#task-log-build-and-run-the-converted-examples-2026-12-06) |
+| [Task log: verify the remaining examples on the simulator (2026-12-06)](#task-log-verify-the-remaining-examples-on-the-simulator-2026-12-06) | [Task log: verify the remaining examples on the simulator (2026-12-06)](#task-log-verify-the-remaining-examples-on-the-simulator-2026-12-06) |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ [1.100.7 (2026-12-06): SwiftPM replaces CocoaPods, plus the no-Podfile fix](#11007-2026-12-06-swiftpm-replaces-cocoapods-plus-the-no-podfile-fix) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [1.100.7 (2026-12-06): SwiftPM replaces CocoaPods, plus the no-Podfile fix](#11007-2026-12-06-swiftpm-replaces-cocoapods-plus-the-no-podfile-fix) |
+| [Task log: resolve the PR 832 conflicts and assess the merge (2026-12-07)](#task-log-resolve-the-pr-832-conflicts-and-assess-the-merge-2026-12-07) | [Task log: resolve the PR 832 conflicts and assess the merge (2026-12-07)](#task-log-resolve-the-pr-832-conflicts-and-assess-the-merge-2026-12-07) |
 
 <!-- navigation:end -->
 
@@ -870,3 +876,89 @@ English: commit everything uncommitted locally, open a pull request, add it to t
 | TODO（缺陷，2026-12-06）：`1.100.6` 发布流程（run 47579211264）成功，但上传的 `CYLTabBarController.xcframework.zip` 只有 3 个框架（缺 `CYLTabBarController.xcframework`，14.7 MB，`1.100.5` 为 36 MB）：Carthage 跳过了一个 scheme 而 `zip` 不报错。影响 Carthage 二进制用户；tag、SwiftPM、源码依赖不受影响。处理：重跑发布流程补传；`pod-lint.sh xcframework` 缺任一框架即失败；顺带修正 `release-tag.sh` 在单分支 refspec 克隆中的 `origin/master`。 | TODO (defect, 2026-12-06): the `1.100.6` Release run 47579211264 succeeded but uploaded a `CYLTabBarController.xcframework.zip` with 3 frameworks only (`CYLTabBarController.xcframework` missing, 14.7 MB against 36 MB for `1.100.5`): Carthage skipped a scheme and `zip` did not fail. Carthage binary users are affected; tags, SwiftPM and source dependencies are not. Action: rerun the release to re-upload; `pod-lint.sh xcframework` now fails when any framework is missing; also `release-tag.sh` refreshes `origin/master` in one-branch-refspec clones. |
 | DONE（缺陷已修复，2026-12-06）：重跑 run 47579211264 第 2 次成功，`1.100.6` 资产重新上传：36192953 字节，4 个框架，各含 `ios-arm64` 与模拟器切片，zip 校验无错；tag 未移动。未用 Carthage 在 App 中安装验证。 | DONE (defect fixed, 2026-12-06): attempt 2 of run 47579211264 passed and re-uploaded the `1.100.6` asset: 36192953 bytes, 4 frameworks, each with the `ios-arm64` and simulator slices, zip test clean; no tag moved. Not verified by installing it into an app with Carthage. |
 | 更正（2026-12-06，CYLSearch 会话报告，未在此复核）：CYLSearch 的 iOS 已改钉 `1.100.6`（静态编写，未构建；分支 `docs/pag-first-frame`，PR #30）；Android、鸿蒙、小程序、Flutter Dart 插件仍跟随 CollectionViewClassifyMenu `0baebe25` 内置的 `6009bbe4`（`1.100.5`）。 | Correction (2026-12-06, reported by the CYLSearch session, not re-checked here): CYLSearch pins `1.100.6` on iOS now (static, not built; branch `docs/pag-first-frame`, PR #30); Android, HarmonyOS, the mini program and the Flutter Dart plugin still follow the `6009bbe4` (`1.100.5`) bundled by CollectionViewClassifyMenu `0baebe25`. |
+
+## Task log: SwiftPM scores and replacing CocoaPods, static code first (2026-12-06)
+
+> advisor 评估 spm 瘦身完成工作评分，以及移除cocoapods 使用spm替换进度打分并静态编写代码，等符合测试条件时一次性测试。一次性交付合适session进行测试任务。无须等待ci结果，无须等待其他session处理。代码编写优先，测试 CI放最后统一处理。请advisor制定测试条件满足的标准，并请sonnet执行代码编写与测试任务。继续:能做的是把这些平台的代码也静态写出来,但全是标记未验证 静态编写代码完成我手动验证
+
+English: have the advisor score the Swift Package Manager slimming work and the replacement of CocoaPods by SwiftPM, write the code
+statically, and test everything in one batch once the conditions the advisor sets are met. Code first; do not wait for CI or other
+sessions. Mark all of it unverified; the owner verifies by hand. Status: **TODO**.
+
+Progress 2026-12-06: scores A 83, B parity 82, B removal 40 verified (83 projected); four iOS examples and three Flutter examples rewritten
+statically, **UNVERIFIED**; the owner verifies with the commands in [Swift-Package-Slimming.md](Swift-Package-Slimming.md). **TODO**: root
+demo and `Example-Swift-04` kept on CocoaPods (decided), build and run everything.
+
+## Task log: remove every CocoaPods trace (2026-12-06)
+
+> advisor 为下面的现状制定方案，要求完全移除cocoapods痕迹，全面使用spm替换所有cocoapods。 仅保留根目录.podspec文件。sonnet执行
+
+English: have the advisor plan, from the current state, the complete removal of CocoaPods and its replacement by Swift Package Manager,
+keeping only the root-directory `.podspec` files; a Sonnet agent executes it. Static only (no builds). Status: **TODO**.
+
+Acceptance (written before the code): `git grep -I -i -l -E "cocoapods|podfile|pod install|pod '|\[CP\]|Pods-"` returns only the paths of
+`scripts/cocoapods-trace-allowlist.txt`. Rubric (100, pass 60): release path without `pod-lint.sh` 20; root demo and `Example-Swift-04` 25;
+other Xcode projects and Flutter 15; React Native library and examples 20; scripts, instructions, skills and current docs 20. Static work
+that has not been built counts as written, not verified.
+
+## Task log: build and run the converted examples (2026-12-06)
+
+> 你需要在macOS/CYLTabBarController:  ，为以下的example 全部验证，构建、运行。：4 个 iOS 示例和 3 个 Flutter 示例已静态改成 SwiftPM（PR #832，38d6a3bf）。
+
+English: in the macOS/CYLTabBarController session, verify all of these examples by building and running them: the 4 iOS examples and the
+3 Flutter examples that were statically converted to SwiftPM (PR #832, 38d6a3bf). Status: **DONE**.
+
+Scope: `Example-Swift-02`, `Example-PAG`, `Example-Rive`, `Example-SwiftUI-Rive`, `CrossPlatform/flutter_cyltabbar/{example,example_pag,example_rive}`.
+Acceptance per example: clean build for the iOS 27.2 simulator, launch on "iPhone 18 Pro (Mac TabBar)", process alive, tab icons visible
+(screenshot), no CocoaPods file generated.
+
+Result (2026-12-06, `ad14beb9` plus `f6e5f4d6`; iOS 27.2 simulator "iPhone 18 Pro (Mac TabBar)", Xcode 27.2, Flutter 3.47.9). Each build used a
+new derived data or `build/` folder; every app was installed, launched and still running after 18 s.
+
+| Example | Build | Runs | Note |
+|:---|:---|:---|:---|
+| `Example-Swift-02` | pass | yes | |
+| `Example-PAG` | pass | yes | needs `scripts/fetch-animation-resources.py` first; the Health tab animates |
+| `Example-Rive` | pass | yes | references the same `.pag` files |
+| `Example-SwiftUI-Rive` | pass | yes | |
+| Flutter `example` | pass | yes | after adding `ios/Runner.xcworkspace` |
+| Flutter `example_pag` | pass | yes | after adding the workspace; needs the `.pag` files |
+| Flutter `example_rive` | pass | yes | after adding the workspace |
+
+Engines: each app embeds the players its traits ask for (`nm` and `Frameworks/`): `RiveRuntime` in both Rive iOS examples and Flutter `example`,
+`example_rive`; `PAGView` in `Example-PAG`, `Example-Rive` and Flutter `example_pag`; `SVGAPlayer` in both Rive iOS examples and `example_rive`.
+
+Two defects of the conversion found by this run: `Runner.xcworkspace` was never in git (`pod install` generated it), so `flutter build ios`
+stopped with "Xcode workspace not found" (fixed in `f6e5f4d6`); and the `.pag` download that the Podfiles ran is now a manual step (a build
+without the files fails at "Copy Bundle Resources"; documented in the READMEs, not automated). Not covered: the root demo, `Example-Swift-04`,
+the React Native examples, tapping through every screen, a real device.
+
+![Tab bars of the seven examples after launch](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/ios-spm-examples-f6e5f4d6-20261206.png)
+
+iOS 27.2, iPhone 18 Pro simulator, macOS 27.3, Xcode 27.2 (27B52), Flutter 3.47.9, CYLTabBarController `ad14beb9` (`f6e5f4d6`), 2026-12-06.
+
+## Task log: verify the remaining examples on the simulator (2026-12-06)
+
+> 使用模拟器验证：根示例、Example-Swift-04、React Native 三个示例、release.sh xcframework；也没有逐屏点击或真机测试。以及下一步：构建前在 Example-PAG 目录运行 python3 ../scripts/fetch-animation-resources.py PAGResources，再打开工程。
+
+English: verify on the simulator the root demo, `Example-Swift-04`, the three React Native examples and `release.sh xcframework`; the
+screen-by-screen tapping and the real-device test were missing too. And the next step: run
+`python3 ../scripts/fetch-animation-resources.py PAGResources` in `Example-PAG` before building, then open the project. Status: **DONE except Example-PAG opening by hand** (2026-12-06): release.sh xcframework, root demo, Example-Swift-04 verified and tapped; all 7 other examples tapped; Example-PAG fetch script run (open: `open /tmp/xpr/spm-only/Example-PAG/HealthyHome.xcodeproj`); React Native three examples fixed, built and tapped (commit 9116dc25); no real device used (simulator only, as instructed).
+
+Acceptance: `release.sh xcframework` produces the four frameworks; each of the five apps builds clean and runs; in every example app each tab
+and the plus button is tapped with the app still running afterwards (screenshot per screen). A real device only if one is connected.
+
+
+### 1.100.7 (2026-12-06): SwiftPM replaces CocoaPods, plus the no-Podfile fix
+
+Owner: "ci通过后打 1.100.7 tag ，并通知集成方repin". `scripts/release.sh bump 1.100.7` done (podspecs, CYLTabBarController.json, docs `from:`); `Example-Swift-Carthage/Cartfile` stays at 1.100.6 until the release asset exists (master's json has no 1.100.7 yet). `release.sh tag` tags the merged commit of master, so PR #832 must be merged first. Status: **TODO** (CI on the exact head, merge, tag both repositories, tell the integrators).
+
+Why `pod install` / "no Podfile" errors still appeared: no tracked script runs it (checked); the cause was React Native's CLI, which finds the iOS folder by its `Podfile` (`react-native run-ios` / `build-ios` failed with "Cannot read properties of null (reading 'automaticPodsInstallation')", `spm update` with "CLI config did not provide project.ios.sourceDir"). Flutter is not affected: Swift Package Manager is enabled by default in Flutter 3.47 (`enable-swift-package-manager`, unset here), and the Task B build logs hold no `pod install`. Fix: `spm-cli-config.js` for `spm update`, `spm-run-ios.sh` (xcodebuild + simctl) for build and run, both without a Podfile.
+
+## Task log: resolve the PR 832 conflicts and assess the merge (2026-12-07)
+
+> 修复pr 合并冲突https://github.com/ChenYilong/CYLTabBarController/pull/832 并在文档中给出advisor，spm 相关任务评分，评估是否达到合并master要求
+
+English: fix the merge conflicts of PR #832, and give in the documents the advisor's scores for the SwiftPM tasks and whether the PR meets the requirements to merge into master. Status: **DONE (assessment); merge not yet ready**.
+
+Result: `master` (`9b307c3d`, PR #831) merged as `f9243f36d`. Conflicts: this file (master's rows kept, then this branch's sections) and `scripts/pod-lint.sh` (kept deleted; master's missing-XCFramework check already lives in `scripts/release.sh`). Scores and gates: [Swift-Package-Slimming.md](Swift-Package-Slimming.md#评分与合并评估advisor2026-12-07pr-832-scores-and-merge-assessment-advisor-2026-12-07-pr-832). A 83, B1 82, B2 98 (earlier commits), trace removal 88. Verdict: not yet, pending all workflows green on the final head (G1).

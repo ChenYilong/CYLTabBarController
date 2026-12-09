@@ -1,4 +1,4 @@
-# cyl-lottie-miniprogram
+# cyl-animated-item-lottie-miniprogram
 
 The CYLTabBarController fork of [wechat-miniprogram/lottie-miniprogram](https://github.com/wechat-miniprogram/lottie-miniprogram)
 (MIT, imported at 49066a6): the library, with the upstream's open pull requests merged and its issues fixed (status
@@ -18,7 +18,7 @@ table: [docs/WeChat-Mini-Program.md](../../docs/WeChat-Mini-Program.md#enlottie-
 ## cyl-lottie component
 
 ```json
-{ "usingComponents": { "cyl-lottie": "cyl-lottie-miniprogram/cyl-lottie/index" } }
+{ "usingComponents": { "cyl-lottie": "cyl-animated-item-lottie-miniprogram/cyl-lottie/index" } }
 ```
 
 ```xml

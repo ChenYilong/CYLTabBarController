@@ -23,12 +23,12 @@
  */
 import { Fit, Loop, RendererType, RiveAnimationView, SMINumber, ViewModelInstance, initializeRive } from '@ohos/rive';
 import { deviceInfo } from '@kit.BasicServicesKit';
-import { LifecycleController } from 'cylutils';
+import { LifecycleController } from 'cyl-utils';
 import {
   CYLAnimatedItemEngineBinding, CYLAnimatedItemEngineState, CYLAnimatedItemEngineViews, CYLAnimatedItemEngines,
   CYLAnimatedItemPlayer, CYLAnimatedItemSource, cylAnimatedItemARGBInteger, cylAnimatedItemParseHexColor,
   CYL_RESOURCE_DECODE_FAILED, CYL_RESOURCE_ENGINE_LIBRARY_MISSING, CYL_RESOURCE_NOT_FOUND, CYL_RESOURCE_UNREADABLE
-} from 'cylanimateditem';
+} from 'cyl-animated-item';
 import {
   CYL_RIVE_COLOR_PROPERTY_PATH, CYLAnimatedItemRiveOption, cylRiveActiveDuration, cylRiveNextNumber, cylRiveOffWindowEnds,
   cylRiveOptionColor,

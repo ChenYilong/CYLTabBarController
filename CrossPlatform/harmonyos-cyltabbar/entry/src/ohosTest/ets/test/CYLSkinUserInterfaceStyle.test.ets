@@ -1,5 +1,5 @@
 import { describe, it, expect } from '@ohos/hypium';
-import { CYLTabBarConfiguration } from 'cyltabbar';
+import { CYLTabBarConfiguration } from 'cyl-tab-bar-controller';
 
 function cylStyle(themes: Record<string, Object>, base: string, dark: string, darkMode: boolean): string {
   const configuration: Record<string, Object> = {

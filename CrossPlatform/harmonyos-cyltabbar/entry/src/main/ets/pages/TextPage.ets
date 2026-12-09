@@ -1,4 +1,4 @@
-import { CYLLocalizedString } from 'cyltabbar';
+import { CYLLocalizedString } from 'cyl-tab-bar-controller';
 /**
  * [EN] A pushed page with a colored background and a title (the CYLBaseViewController, CYLDetailsViewController and
  *      testPush pages the badge rows push; TextPageFragment.kt). `hidesNavigationBar` hides the bar (Discover).

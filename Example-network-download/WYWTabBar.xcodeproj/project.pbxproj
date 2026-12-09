@@ -45,19 +45,11 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
-		803F7D509089676E122274DA /* Pods */ = {
-			isa = PBXGroup;
-			children = (
-			);
-			path = Pods;
-			sourceTree = "<group>";
-		};
 		85552C972F92063700DA4D20 = {
 			isa = PBXGroup;
 			children = (
 				85552CA22F92063700DA4D20 /* WYWTabBar */,
 				85552CA12F92063700DA4D20 /* Products */,
-				803F7D509089676E122274DA /* Pods */,
 				16DFA15B7CF9EA08E94D18A8 /* CYLDemoLocalization.swift */,
 				26721A6A438810C95F465F64 /* CYLDemo.bundle */,
 			);

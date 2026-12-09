@@ -16,11 +16,13 @@ xcuserdata
 *.mobileprovision 
 DerivedData 
 .idea/ 
-Pods 
-# Lock files (*.lock: Podfile.lock, yarn.lock, pubspec.lock, Gemfile.lock) are never committed (AGENTS.md).
+# Lock files (*.lock: yarn.lock, pubspec.lock, Gemfile.lock) are never committed (AGENTS.md).
 # Gradle's gradle.lockfile is not a *.lock file and stays committed.
 *.lock
 *.xcworkspace
+# [EN] Flutter needs Runner.xcworkspace; nothing generates it without a Podfile. [CN] Flutter 需要 Runner.xcworkspace，没有 Podfile 时无人生成。
+!CrossPlatform/flutter_cyltabbar/*/ios/Runner.xcworkspace/
+CrossPlatform/flutter_cyltabbar/*/ios/Runner.xcworkspace/xcshareddata/
 
 
 CYLTabBarController.xcodeproj/xcuserdata/chenyilong.xcuserdatad/xcdebugger/Breakpoints_v2.xcbkptlist
@@ -68,13 +70,6 @@ playground.xcworkspace
 # Packages/
 .build/
 
-# CocoaPods
-#
-# We recommend against adding the Pods directory to your .gitignore. However
-# you should judge for yourself, the pros and cons are mentioned at:
-# https://guides.cocoapods.org/using/using-cocoapods.html#should-i-check-the-pods-directory-into-source-control
-#
-# Pods/
 
 # Carthage
 #
@@ -96,8 +91,8 @@ fastlane/screenshots
 # macOS artifact
 .DS_Store
 
-# PAG animation files (issue #604): downloaded by scripts/fetch-animation-resources.py (`pod install` in Example-PAG),
-# not kept in the repository. PAG 动效文件：由脚本下载（Example-PAG 中执行 `pod install`），不保存在仓库中。
+# PAG animation files (issue #604): downloaded by scripts/fetch-animation-resources.py (run it by hand before building),
+# not kept in the repository. PAG 动效文件：由脚本下载（编译前手动执行），不保存在仓库中。
 Example-Shared/PAGResources/*/
 
 # The rest of the downloaded "SwiftUI Animations" course (DesignCode): only its final app is kept, as

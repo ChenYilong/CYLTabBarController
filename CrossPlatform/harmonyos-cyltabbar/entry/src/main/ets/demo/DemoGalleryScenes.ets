@@ -1,4 +1,4 @@
-import { CYLTabBarStyleType, CYLTabButtonTapAnimationType } from 'cyltabbar';
+import { CYLTabBarStyleType, CYLTabButtonTapAnimationType } from 'cyl-tab-bar-controller';
 
 /**
  * [EN] Item 49: the tab bar gallery (iOS CYLTabBarGalleryViewController, Android DemoGallery.kt): every scene is a tab bar

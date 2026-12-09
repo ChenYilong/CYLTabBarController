@@ -8,7 +8,7 @@ import { describe, expect, it, jest } from '@jest/globals';
 
 import type * as Skin from '../RemoteConfigSkin';
 
-jest.mock('react-native-cyltabbar', () => ({ CYLTabBar: () => null }), { virtual: true });
+jest.mock('cyl-tab-bar-controller-react-native', () => ({ CYLTabBar: () => null }), { virtual: true });
 
 // [EN] src/CYLSkins.ts requires the holiday icons by their Metro names ("x.png" for "x@3x.png"), which Jest cannot resolve: each is a virtual mock.
 // [CN] src/CYLSkins.ts 按 Metro 的名称（"x.png" 对应 "x@3x.png"）引用节日图标，Jest 无法解析：每个都用虚拟 mock 代替。

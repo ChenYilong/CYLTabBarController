@@ -1,4 +1,4 @@
-import { CYLLocalizedString } from 'cyltabbar';
+import { CYLLocalizedString } from 'cyl-tab-bar-controller';
 import { DemoTeardown } from '../demo/DemoTeardown';
 
 /**

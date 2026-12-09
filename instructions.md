@@ -27,6 +27,9 @@ Organized by tag (tag: `instructions`): each heading has its tag and a summary; 
 
 ## CI/CD waiting and local verification (tag: `ci-cd`)
 
+- **Before any CI/CD operation (push to watch, merge after CI, tag, release, publish, environment, secret or workflow change), read [docs/instructions/ci-cd.md](docs/instructions/ci-cd.md) in full, then operate (added 2026-12-07, owner).**
+- Set up the `release` environment and the publish workflow on master on this machine with `gh` (it has the `workflow` scope); a new pub.dev package's first version is published by hand here (`dart pub publish`), then automated publishing is turned on: tag pattern `{{version}}`, "require environment" off (rules 16 and 17 of the full text). Set `PUB_DEV_ENABLED=true` and confirm it with `gh variable list` (rule 19).
+- Report CI in an `Item | State` table: the `Local CI` row first, then `GitHub CI on <sha>` (rule 18).
 - Every time a task must wait for a CI result: run the local equivalent of the CI jobs on the same commit meanwhile, and debug and fix CI failures locally first. Watch the CI run for up to 1 hour and keep fixing CI errors as they appear (added 2026-12-02, owner).
 - Documents-only pushes skip the CI jobs (job `changes`, `scripts/ci-changes.sh`; a red or unfinished before run means the jobs run); after such a push the checks show `skipped`, nothing to watch.
 - Query CI through the GitHub MCP first, never an unauthenticated curl (60 requests per hour per IP); an error or empty answer is UNKNOWN, never finished or green.

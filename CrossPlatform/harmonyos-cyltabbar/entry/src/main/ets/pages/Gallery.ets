@@ -1,4 +1,4 @@
-import { CYLLocalizedString } from 'cyltabbar';
+import { CYLLocalizedString } from 'cyl-tab-bar-controller';
 import { DEMO_GALLERY, DemoGalleryScene, DemoGallerySection } from '../demo/DemoGalleryScenes';
 
 /**

@@ -5,7 +5,7 @@
  */
 import { describe, expect, it, jest } from '@jest/globals';
 
-jest.mock('react-native-cyltabbar', () => ({ CYLTabBar: () => null }), { virtual: true });
+jest.mock('cyl-tab-bar-controller-react-native', () => ({ CYLTabBar: () => null }), { virtual: true });
 
 // [EN] The demo imports src/CYLSkins.ts, whose icons Jest cannot resolve ("x.png" for "x@3x.png"): virtual mocks. [CN] 演示导入 src/CYLSkins.ts，其图标 Jest 无法解析：使用虚拟 mock。
 const themeFolder = require('node:path').join(__dirname, '../../assets/theme');

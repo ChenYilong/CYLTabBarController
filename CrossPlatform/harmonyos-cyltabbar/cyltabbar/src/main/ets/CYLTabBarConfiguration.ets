@@ -2,7 +2,7 @@ import { util } from '@kit.ArkTS';
 import { i18n } from '@kit.LocalizationKit';
 import { CYLLocalizationLanguage } from './CYLLocalization';
 import { CYLTabBarItemAttributes } from './CYLTabBarItem';
-import { CYLOffset, CYLBadge, CYLBadgeAnimationType, cylApplyBadgeAttributes, cylBadgeAnimationType } from 'cylbadge';
+import { CYLOffset, CYLBadge, CYLBadgeAnimationType, cylApplyBadgeAttributes, cylBadgeAnimationType } from 'cyl-badge';
 import { CYLPlusButton } from './CYLPlusButton';
 import {
   cylBadgeStyle, cylThemeBadgeStyle, cylBadgeAnimationIndexOfName, cylMergedBadgeStyle, CYLTabBarControllerBadgeAnimationType

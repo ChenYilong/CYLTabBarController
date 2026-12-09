@@ -18,8 +18,18 @@ allprojects {
     repositories {
         google()
         mavenCentral()
-        // [EN] CYLDeallocBlockExecutor (com.github.ChenYilong) is only on JitPack, a dependency of the cyltabbar sources below. [CN] CYLDeallocBlockExecutor（com.github.ChenYilong）只在 JitPack 上，是下面 cyltabbar 源码的依赖。
-        maven("https://jitpack.io") { content { includeGroup("com.github.ChenYilong") } }
+    }
+}
+
+// [EN] CYLDeallocBlockExecutor (group com.github.ChenYilong.CYLDeallocBlockExecutor) is only on JitPack. It is a dependency of the cyltabbar sources below, and of
+//      cyl-utils when this plugin is installed from pub.dev. The APP resolves its runtime classpath, not this plugin project, so the
+//      repository goes to every project of the build; and the filter matches the group by regex (`includeGroup` is an exact match, the group has a suffix).
+// [CN] CYLDeallocBlockExecutor（group com.github.ChenYilong.CYLDeallocBlockExecutor）只在 JitPack 上，是下面 cyltabbar 源码的依赖，从 pub.dev 安装时也是
+//      cyl-utils 的依赖。解析运行时 classpath 的是 App，而不是本插件工程，所以仓库要加到整个构建的每个工程；
+//      过滤用正则匹配 group（`includeGroup` 是精确匹配，而该 group 带后缀）。
+rootProject.allprojects {
+    repositories {
+        maven("https://jitpack.io") { content { includeGroupByRegex("com\\.github\\.ChenYilong(\\..+)?") } }
     }
 }
 
@@ -29,12 +39,12 @@ plugins {
 
 // [EN] Inside the CYLTabBarController repository, compile the local Android library sources (Example-Android/cyltabbar and
 //      tabpages), so a change there shows up in the Flutter example without publishing. Elsewhere (from pub.dev), use the
-//      published library io.github.chenyilong:cyltabbarcontroller.
+//      published library io.github.chenyilong:cyl-tab-bar-controller.
 // [CN] 在 CYLTabBarController 仓库内，直接编译本地 Android 库源码（Example-Android/cyltabbar 与 tabpages），改动无需发布即可在
-//      Flutter 示例中生效。在其他地方（从 pub.dev 安装）使用已发布的 io.github.chenyilong:cyltabbarcontroller。
+//      Flutter 示例中生效。在其他地方（从 pub.dev 安装）使用已发布的 io.github.chenyilong:cyl-tab-bar-controller。
 val cylAndroidRoot = file(findProperty("cylAndroidRoot") ?: "$projectDir/../../../Example-Android")
 val cylUseLocalSources = File(cylAndroidRoot, "cyltabbar/src/main/kotlin").exists()
-val cylAndroidVersion = findProperty("cylAndroidVersion") ?: "1.100.0"
+val cylAndroidVersion = findProperty("cylAndroidVersion") ?: "1.101.1"
 // [EN] An app whose build already has the :cylanimateditem module (e.g. through another library built on it, such as
 //      CollectionViewClassifyMenu) uses that module instead of compiling its sources here: compiling them as well put
 //      the component in the app twice ("2 files found with path 'META-INF/cylanimateditem/LICENSE'", then duplicate
@@ -131,8 +141,8 @@ dependencies {
         // [CN] 与 cyltabbar 相同（布局 block 的回调注册表），固定到同一提交。TODO：库发布到 Maven Central 后改为正式版本。
         implementation("com.github.ChenYilong.CYLDeallocBlockExecutor:cyl-dealloc-block-executor-core:1.4.0")
         if (cylAnimatedItemModule != null) implementation(cylAnimatedItemModule)
-        else if (cylAnimatedItemIncluded) implementation("io.github.chenyilong:cyltabbarcontroller-animateditem:$cylAndroidVersion")
+        else if (cylAnimatedItemIncluded) implementation("io.github.chenyilong:cyl-animated-item:$cylAndroidVersion")
     } else {
-        implementation("io.github.chenyilong:cyltabbarcontroller:$cylAndroidVersion")
+        implementation("io.github.chenyilong:cyl-tab-bar-controller:$cylAndroidVersion")
     }
 }

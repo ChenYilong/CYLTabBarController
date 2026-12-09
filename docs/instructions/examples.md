@@ -1,5 +1,19 @@
 # Examples and demos (tag: `examples`)
 
+- **Read this file in full before any example operation (owner, 2026-12-09).** Before you create, change, build, run or
+  screenshot an example, read every line of this file (the `examples` tag file), then do the example work. Not optional.
+- **Examples and the core's sub-components depend on the `-Swift` mirrors, never on the library repositories (owner,
+  2026-12-09; issue 826).** A mirror is named `<library>-Swift` (`CYLTabBarController-Swift`, `CYLDeallocBlockExecutor-Swift`,
+  `CollectionViewClassifyMenu-Swift`, `CYLTableViewPlaceHolder-Swift`, `CYLSearchViewController-Swift`; list:
+  `gh api 'users/ChenYilong/repos?per_page=100' --paginate --jq '.[].name' | grep -- '-Swift$'`). It holds only sources and
+  release tags, so a fresh resolve downloads about 3 MB instead of the whole repository (703 MB before the slimming; a sync
+  script fetching CYLTabBarController ran for more than ten minutes). Use SwiftPM `from: "<tag>"` with the mirror's newest
+  tag (`scripts/latest-cyl-commit.sh --package`); this repository's own package stays a relative path. Full rule and the
+  scripts it covers: [dependencies.md](dependencies.md), "Mirrors instead of library repositories".
+
+**Superseded 2026-12-06 (owner: remove CocoaPods completely):** every Podfile rule in this file is void. No example has a Podfile except the React Native ones (their converter has not run, see `docs/Swift-Package-Slimming.md`). The root demo is `Example/CYLTabBarControllerDemo.xcodeproj`.
+
+
 Full text of the `examples` rules. [AGENTS.md](../../AGENTS.md#examples-and-demos-tag-examples) keeps the summary of this tag;
 read this file when a task touches the tag. Moved verbatim from AGENTS.md on 2026-11-22 (instruction files are organized
 by tag and kept under 200 lines: see [instructions.md](instructions.md)).
@@ -166,9 +180,12 @@ Android API 37 emulator (1080x2400, headless), Windows 11, CYLTabBarController b
 - CocoaPods instructions for library users move to `docs/CocoaPods.md`; they are not demonstrated in README or in examples.
 - **Firebase in the example only (owner, 2026-12-09):** `Example-Swift` links `FirebaseCore` and `FirebaseRemoteConfig` (package `firebase-ios-sdk`, no
   `-Swift` mirror exists) for the Remote Config demo; the core, `Package.swift` and the podspecs never depend on Firebase.
-- **Open (owner decision):** demos that need an engine without a Swift package (PAG, SVGA, Lottie 2.5): `.`, `Example-Swift-02`,
-  `Example-PAG`, `Example-Rive`, `Example-SwiftUI-Rive`. Until decided they stay CocoaPods-only and out of the CI demo matrix and
-  README. Do not add binary targets to `Package.swift` for them.
+- **Updated 2026-12-06 (owner's task "replace CocoaPods with SwiftPM, write the code statically"):** PAG and SVGA now have SwiftPM
+  traits, so `Example-Swift-02`, `Example-PAG`, `Example-Rive` and `Example-SwiftUI-Rive` use SwiftPM (a local `CYLTraits` package asks
+  for the traits). **UNVERIFIED**; the owner can revert it. This replaces the 2026-12-04 line that kept them on CocoaPods.
+- **Kept on CocoaPods (decision 2026-12-06, advisor; the owner can overrule):** the repository is used by a relative path (AGENTS.md, `dependencies`), and SwiftPM refuses it together with the
+  `-Swift` mirror. The root demo and `Example-Swift-04` stay CocoaPods-only and out of the CI demo matrix and README. Do not
+  add binary targets to `Package.swift`.
 - `pod lib lint` stays in CI: it checks the published podspecs and is not a demo (the owner can overrule).
 - **Cross-platform examples (owner, 2026-12-04):** try Flutter's Swift Package Manager support; leave React Native as it is (React
   Native has no SwiftPM path yet), so its examples and CI keep CocoaPods. Earlier note that Flutter turns SwiftPM off for the PAG and

@@ -7,30 +7,30 @@ description: "Create a new app or a new demo with CYLTabBarController: choose th
 
 Every new demo in this repository is created with this skill. Source of truth: code, then `docs/`, then `README.md`. If they disagree, fix the wrong one first (usually `README.md`), then this skill.
 
-> Animated tab icons: `pod 'CYLTabBarController/LottieSwift'` (or `PAG`, `Rive`, `SVGA`, `GIF`) brings Core and the engine. A project that uses CYLTabBarController by path or commit also names `pod 'CYLAnimatedItem'` the same way (its own pod, not on the trunk yet). Without a tab bar, use `pod 'CYLAnimatedItem'` and `import CYLAnimatedItem` (older names: `pod 'CYLTabBarController/CYLAnimatedItem'` plus `pod 'CYLTabBarController/CYLAnimatedItemLottieSwift'`, which now only depend on the CYLAnimatedItem pod). See docs/Animated-Item.md.
+> Animated tab icons: enable the package trait `Lottie` (default), `PAG`, `Rive` or `SVGA`; GIF is built in. Without a tab bar, depend on the product `CYLAnimatedItem`.
 
 ## 1. Choose the integration
 
 **SwiftPM first (owner, 2026-12-04).** A new example takes the library through Swift Package Manager (local package `relativePath = ..`;
-other libraries by version `from:`), never a Podfile. The CocoaPods rows and Podfile sections below apply only to PAG and SVGA (Lottie 2.x is no longer supported),
-which have no Swift package, and to projects outside this repository.
+other libraries by version `from:`), never a Podfile. Read `docs/instructions/examples.md` in full first. ChenYilong libraries come
+from their `<library>-Swift` mirror, never the library repository (owner, 2026-12-09; `scripts/latest-cyl-commit.sh --package`). Non-default traits come from a local wrapper package (`CYLTraits/`, see `Example-Rive`), because Xcode projects cannot name traits.
 
 | Need | Integration | Nearest demo to copy | Minimum iOS |
 |:---|:---|:---|:---|
-| Tab bar, plus button, badges, themes (no animation) | `pod 'CYLTabBarController'` (Core is the default subspec) | `Example-Swift-04` (smallest UIKit), `Example-Swift-03` | podspec 12.0; use 15.0 |
-| SwiftUI app | same pod, `UIViewControllerRepresentable` + `UIHostingController` | `Example-SwiftUI` | 15.0 |
-| Lottie 4.x tab icons | `pod 'CYLTabBarController/LottieSwift'` | `Example-Swift` | subspec 15.0 |
-| Lottie 4 (Lottie-Swift; Lottie 2.x is removed) | `pod 'CYLTabBarController/LottieSwift'` | `Example-Swift-02` | use 15.0 |
-| PAG tab icons | `pod 'CYLTabBarController/PAG'` | `Example-PAG` | use 15.0 |
-| Rive tab icons | `pod 'CYLTabBarController/Rive'` (RiveRuntime ~> 6.29; CocoaPods only) | `Example-Rive`, `Example-SwiftUI-Rive` | subspec 14.0; demos use 15.0 |
-| GIF tab icons that play once | `pod 'CYLTabBarController/GIF'` (no third-party dependency) | `Example-GIF` | use 15.0 |
-| FlatDesign (the classic layout on every system) | `pod 'CYLTabBarController/CYLFlatDesignTabBar'` | `Example-network-download`, the root ObjC demo | subspec 15.0 |
+| Tab bar, plus button, badges, themes (no animation) | SwiftPM, default traits | `Example-Swift-04` (smallest UIKit), `Example-Swift-03` | podspec 12.0; use 15.0 |
+| SwiftUI app | same package, `UIViewControllerRepresentable` + `UIHostingController` | `Example-SwiftUI` | 15.0 |
+| Lottie 4.x tab icons | SwiftPM, trait `Lottie` (default) | `Example-Swift` | subspec 15.0 |
+| Lottie 4 (Lottie-Swift; Lottie 2.x is removed) | SwiftPM, trait `Lottie` (default) | `Example-Swift-02` | use 15.0 |
+| PAG tab icons | SwiftPM, trait `PAG` (wrapper package) | `Example-PAG` | use 15.0 |
+| Rive tab icons | SwiftPM, trait `Rive` (wrapper package) | `Example-Rive`, `Example-SwiftUI-Rive` | subspec 14.0; demos use 15.0 |
+| GIF tab icons that play once | SwiftPM (built in) | `Example-GIF` | use 15.0 |
+| FlatDesign (the classic layout on every system) | SwiftPM (always in the product) | `Example-network-download`, the root ObjC demo | subspec 15.0 |
 | Swift Package Manager | package URL or `relativePath = ..` (Core + FlatDesign + Lottie 4.x; no PAG or Rive) | `Example-Swift-SwiftManager-FlatDesign`, `Example-Swift-Gallery`, `Example-Swift-SwiftManager` (iOS 26) | package iOS 13; use 15.0 |
 | Carthage | `binary "https://raw.githubusercontent.com/ChenYilong/CYLTabBarController/master/CYLTabBarController.json"`, a prebuilt XCFramework (up to 1.100.0: `github "ChenYilong/CYLTabBarController"`; no Lottie, PAG or Rive; see docs/Carthage.md) | `Example-Swift-Carthage` | 15.0 |
-| Objective-C, every feature | root `CYLTabBarController.xcodeproj` + `Example/` | `Example/` (the Tab Bar Gallery has a scene per API) | 15.0 |
+| Objective-C, every feature | `Example/CYLTabBarControllerDemo.xcodeproj` | `Example/` (the Tab Bar Gallery has a scene per API) | 15.0 |
 | Android app: `CYLTabBarController` for Android (the iOS API in Kotlin and Java) from the same configuration file | `Example-Android/cyltabbar` (Gradle; depends on `tabpages`) | `Example-Android` | minSdk 23, compileSdk 35; see [Android-Library](../../../docs/Android-Library.md) |
 | React Native or Flutter app: the native tab bar, pages drawn in JS / Dart | `CrossPlatform/react-native-cyltabbar` (Fabric) or `CrossPlatform/flutter_cyltabbar` (platform view); Flutter on Android needs `FlutterFragmentActivity` | `CrossPlatform/*/example` | iOS 15.1 (RN) / 15.0 (Flutter); follow [React-Native-Component](../../../docs/React-Native-Component.md) or [Flutter-Component](../../../docs/Flutter-Component.md); a native app that draws its own pages: `CYLTabBarHostView` |
-| React Native or Flutter app with PAG / Rive tab icons | The same component plus the iOS subspec `CYLTabBarController/PAG` or `/Rive` (CocoaPods; Flutter turns Swift Package Manager off) and libpag / rive-android on Android; `CYLAnimationView` for animations in a page | `CrossPlatform/react-native-cyltabbar/example-pag`, `example-rive`; `CrossPlatform/flutter_cyltabbar/example_pag`, `example_rive` | the Podfile's `post_install` sets every pod to iOS 15.0 (React Native: 15.1), as AGENTS.md "Xcode projects"; reuse the native demo's files: add them to the iOS app target, point Android `assets.srcDirs` at them; see [Cross-Platform-Components](../../../docs/Cross-Platform-Components.md#enanimated-icon-demos) |
+| React Native or Flutter app with PAG / Rive tab icons | Flutter: SwiftPM with an app-side `ios/CYLTabBarTraits` package; React Native: see [React-Native-Component](../../../docs/React-Native-Component.md); `CYLAnimationView` for animations in a page | `CrossPlatform/*/example_pag`, `example-pag`, `example_rive`, `example-rive` | 15.0 |
 
 `Example-Shared/` holds Swift sources that the Swift demos share; reuse it instead of copying (SonarCloud counts copies as duplicated code). A new HealthyHome demo references `Example-Swift-03/HealthyHome` and puts its differences behind a compile condition; see AGENTS.md, "No copied sources". See [Tab-Bar-Item-Animation](../../../docs/Tab-Bar-Item-Animation.md) for combining libraries and [Swift-Guide](../../../docs/Swift-Guide.md) for `import` failures.
 
@@ -44,15 +44,7 @@ which have no Swift package, and to projects outside this repository.
 
 ## 3. The app (Swift, UIKit)
 
-```ruby
-# Podfile
-project 'YourApp.xcodeproj'
-platform :ios, '15.0'
-target 'YourApp' do
-  use_frameworks!
-  pod 'CYLTabBarController'
-end
-```
+In Xcode: File ▸ Add Package Dependencies…, `https://github.com/ChenYilong/CYLTabBarController-Swift.git`, from a release tag, product `CYLTabBarController`.
 
 ```swift
 // AppDelegate: before any CYLTabBarController is created. Skip it without a plus button.
@@ -71,27 +63,21 @@ func scene(_ scene: UIScene, willConnectTo _: UISceneSession, options _: UIScene
 }
 ```
 
-- Open the `.xcworkspace` after `pod install`.
 - `viewControllers` and `tabBarItemsAttributes` have the same count; the plus button is in neither.
 - Pass image names (`NSString`), not `UIImage`: names render as original and find their Dark images. Details in `README.md`, step 2.
 - Subclassing in Swift has two traps (override both initializers; `init(nibName:bundle:)` forwards only to super): [Swift-Guide](../../../docs/Swift-Guide.md), section 3. Never return another instance from `-init` (#404).
 - Objective-C: `README.md`, steps 2 to 4, and `Example/SceneDelegate.m`. SwiftUI: [SwiftUI-Integration](../../../docs/SwiftUI-Integration.md).
 - Plus button: `cyl-plus-button`. Animated icons: `cyl-tab-animation` and [Tab-Icon-Animation-Quick-Start](../../../docs/Tab-Icon-Animation-Quick-Start.md); suggest running the matching demo first. Skins: `cyl-theme`.
 
-### How the Podfile depends on CYLTabBarController
+### How a project depends on CYLTabBarController
 
-Always CocoaPods, always the latest commit of CYLTabBarController on any branch (AGENTS.md, "Depending on CYLTabBarController").
-Before every build run `scripts/latest-cyl-commit.sh --podfile` (by its absolute path from another project) and put the line it
-prints into the Podfile: `pod 'CYLTabBarController', :git => 'https://github.com/ChenYilong/CYLTabBarController.git', :commit => '<sha>'`;
-then `pod install`. Not a version number, not a branch, not a tag. The only exception is a project named CYLTabBarController (this
-repository and its demos): `pod 'CYLTabBarController', :path => '<relative path to the folder with CYLTabBarController.podspec>'`,
-for example `:path => '../'` in a demo folder.
+SwiftPM, by release tag (`from:`); inside this repository by the local package (`relativePath = ..`).
 
 ## 4. A demo inside this repository, in addition
 
 1. Copy the nearest demo above; do not start from an Xcode template, which writes a newer project format.
 2. Import only `#import <CYLTabBarController/CYLTabBarController.h>` or `import CYLTabBarController`.
-3. Name the project in the Podfile (`project '<Name>.xcodeproj'`). `Pods/` stays out of Git.
+3. Add the local package reference (or the wrapper package for traits).
 4. Add the folder to the `Demo` matrix in `.github/workflows/ios.yml`. Today `Example-PAG`, `Example-Rive`, `Example-SwiftUI-Rive` and `Example-Swift-Carthage` are not in it; say so in the PR if a new demo stays out too.
 5. Add it to the table in section 1 and to the demo list in `README.md`.
 6. Build: `scripts/ci-build-example.sh <folder>`, then follow `cyl-verify`.
@@ -105,9 +91,9 @@ for example `:path => '../'` in a demo folder.
    Check with `python3 scripts/check-localization-macros.py`. Other platforms: the same two layers in their own package form
    (AGENTS.md, "Localization (i18n / l10n) file structure").
 
-## Podfile, app icon, launch screen
+## App icon, launch screen
 
-Every Xcode project checks its Podfile (top lines `platform :ios, '15.0'`, `ENV['SWIFT_VERSION'] = '5'`, `project '<name>.xcodeproj'`; a `post_install` hook that sets `IPHONEOS_DEPLOYMENT_TARGET` to 15.0 on every pod), and copies the ObjC example's app icon and launch screen when it has none. Full rule and exceptions (one `post_install` only, React Native minimum 15.1): AGENTS.md, "Xcode projects: Podfile, app icon, launch screen".
+Copy the ObjC example's app icon and launch screen when a project has none (AGENTS.md, tag `macos`).
 
 ### Default setup in the examples
 
@@ -117,14 +103,9 @@ Unless the task says otherwise, an example's CYLTabBarController has a plus butt
 `CYLTabBarControllerPlusButton`, its page by `CYLTabBarItemPageIdentifier`). Another setup is used only on purpose and named
 in the demo. AGENTS.md, "How the examples set CYLTabBarController up".
 
-### CYLTableViewPlaceHolder in every example
+### CYLTableViewPlaceHolder in the root demo
 
-Every example, existing and new, integrates CYLTableViewPlaceHolder with CocoaPods at its latest commit on any branch
-(`CYL_REPO_URL=https://github.com/ChenYilong/CYLTableViewPlaceHolder.git scripts/latest-cyl-commit.sh --sha`, then
-`:git => …, :commit => '<sha>'`, plus the `LottieSwift` subspec). Every iOS example scroll view has pull to refresh
-(`cyl_header`), an empty-data and a no-network placeholder (animated icons preferred) and a red bar at the top while
-offline. MJRefresh is not used (`mj_` → `cyl_`, `MJRefresh…` → `CYLRefresh…`). Library-caused build errors go into
-`docs/CYLTableViewPlaceHolder-Integration-Issues.md`. AGENTS.md, "Depending on CYLTableViewPlaceHolder".
+The root demo takes `CYLTableViewPlaceHolder-Swift` by version; the other examples use only this repository's package (the local package and the published mirror cannot be combined). Every iOS example scroll view that uses it has pull to refresh (`cyl_header`), an empty-data and a no-network placeholder and a red bar while offline. MJRefresh is not used.
 
 ## A new published package: its license notice
 
@@ -143,7 +124,7 @@ Every example page that shows tab icon animations, on every platform, offers "Pl
 
 ## Swift first on iOS (added 2026-11-19)
 
-- **The iOS core is Swift; every new piece of code is Swift first (added 2026-11-19, owner)**: the core code of this project on iOS (the CocoaPods / Swift Package Manager / Carthage sources under `CYLTabBarController/`, including the `CYLAnimatedItem` module) is Swift. Write every new class, extension, test and example in Swift. Use Objective-C only where Swift cannot do the job (a header that must stay importable from Objective-C without modules, a `+load`-time hook, a C macro), and give the reason in a comment and in the task's document in `docs/`. Keep the public API usable from Objective-C (`@objc`, `@objcMembers`, `NS_SWIFT_NAME` counterparts) so existing Objective-C callers keep working. When you touch Objective-C code for a new feature, prefer adding the feature in a Swift file over growing the Objective-C file. Migration log: `docs/Swift-Migration.md`. Details: `AGENTS.md`, "Code rules".
+- **The iOS core is Swift; every new piece of code is Swift first (added 2026-11-19, owner)**: the core code of this project on iOS (the podspec / Swift Package Manager / Carthage sources under `CYLTabBarController/`, including the `CYLAnimatedItem` module) is Swift. Write every new class, extension, test and example in Swift. Use Objective-C only where Swift cannot do the job (a header that must stay importable from Objective-C without modules, a `+load`-time hook, a C macro), and give the reason in a comment and in the task's document in `docs/`. Keep the public API usable from Objective-C (`@objc`, `@objcMembers`, `NS_SWIFT_NAME` counterparts) so existing Objective-C callers keep working. When you touch Objective-C code for a new feature, prefer adding the feature in a Swift file over growing the Objective-C file. Migration log: `docs/Swift-Migration.md`. Details: `AGENTS.md`, "Code rules".
 
 ## Liquid Glass first, a flat switch, over a moving day / night gradient (added 2026-11-30)
 

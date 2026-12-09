@@ -18,9 +18,9 @@ dependencies:
   flutter:
     sdk: flutter
 
-  flutter_cyltabbar:
+  cyl_tab_bar_controller:
     # When depending on this package from a real application you should use:
-    #   flutter_cyltabbar: ^x.y.z
+    #   cyl_tab_bar_controller: ^x.y.z
     # See https://dart.dev/tools/pub/dependencies#version-constraints
     # The example app is bundled with the plugin so we use a path dependency on
     # the parent directory to use the current plugin's version.
@@ -50,11 +50,11 @@ dev_dependencies:
 
 # The following section is specific to Flutter packages.
 flutter:
-  # [EN] CocoaPods on iOS, so the example builds this repository's library sources (a Swift package build uses the
-  #      published mirror). Rive under Swift Package Manager: docs/Flutter-Component.md, step 3.
-  # [CN] iOS 使用 CocoaPods，示例才能编译本仓库的库源码（Swift 包方式用的是已发布的镜像）。SwiftPM 下的 Rive 见 docs/Flutter-Component.md 第 3 步。
+  # [EN] Swift Package Manager on iOS (UNVERIFIED, 2026-12-06): the plugin builds the published mirror, not this repository's sources;
+  #      ios/CYLTabBarTraits asks for the animation traits.
+  # [CN] iOS 使用 Swift Package Manager（未验证，2026-12-06）：插件编译已发布的镜像而非本仓库源码；动画 trait 由 ios/CYLTabBarTraits 声明。
   config:
-    enable-swift-package-manager: false
+    enable-swift-package-manager: true
 
   # The following line ensures that the Material Icons font is
   # included with your application, so that you can use the icons in

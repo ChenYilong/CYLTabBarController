@@ -461,8 +461,17 @@ final class CYLFlatDesignTintTests: XCTestCase {
         window.isHidden = false
         windows.append(window)
         settle(controller.view)
-        let colors = tintOverlays(in: controller.view).compactMap { $0.backgroundColor.map { UIColor(cgColor: $0) } }
-        let rgb = colors.compactMap { rgba($0, controller.view) }.map { $0.prefix(3).map { ($0 * 255).rounded() } }
+        // [EN] The GIFs load asynchronously: on a loaded runner the overlays came after one settle (master 4e9c4769c, `got []`).
+        //      Wait up to 10 s for both colors, as overlaysInDarkMode(waitForOverlay:) does (3f98d018b).
+        // [CN] GIF 异步加载：负载高的 runner 上一次 settle 后还没有覆盖层（master 4e9c4769c，`got []`）。最多等 10 秒直到两种颜色都出现，与 overlaysInDarkMode(waitForOverlay:) 相同（3f98d018b）。
+        var rgb: [[CGFloat]] = []
+        for _ in 0..<50 {
+            let colors = tintOverlays(in: controller.view).compactMap { $0.backgroundColor.map { UIColor(cgColor: $0) } }
+            rgb = colors.compactMap { rgba($0, controller.view) }.map { $0.prefix(3).map { ($0 * 255).rounded() } }
+            if rgb.contains([255, 0, 0]) && rgb.contains([0, 255, 0]) { break }
+            RunLoop.main.run(until: Date().addingTimeInterval(0.2))
+            controller.view.layoutIfNeeded()
+        }
         XCTAssertTrue(rgb.contains([255, 0, 0]), "selected tab: its own selected icon color, got \(rgb)")
         XCTAssertTrue(rgb.contains([0, 255, 0]), "unselected tab: its own icon color, got \(rgb)")
     }

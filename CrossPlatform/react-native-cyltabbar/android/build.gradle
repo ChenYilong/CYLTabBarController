@@ -13,12 +13,12 @@ ext.getExtOrDefault = { prop ->
 
 // [EN] Inside the CYLTabBarController repository, compile the local Android library sources (Example-Android/cyltabbar and
 //      tabpages), so a change there shows up in the React Native example without publishing. Elsewhere (installed from npm),
-//      use the published library io.github.chenyilong:cyltabbarcontroller.
+//      use the published library io.github.chenyilong:cyl-tab-bar-controller.
 // [CN] 在 CYLTabBarController 仓库内，直接编译本地 Android 库源码（Example-Android/cyltabbar 与 tabpages），改动无需发布即可在
-//      React Native 示例中生效。在其他地方（从 npm 安装）使用已发布的 io.github.chenyilong:cyltabbarcontroller。
+//      React Native 示例中生效。在其他地方（从 npm 安装）使用已发布的 io.github.chenyilong:cyl-tab-bar-controller。
 def cylAndroidRoot = file(project.findProperty("cylAndroidRoot") ?: "${projectDir}/../../../Example-Android")
 def cylUseLocalSources = new File(cylAndroidRoot, "cyltabbar/src/main/kotlin").exists()
-def cylAndroidVersion = project.findProperty("cylAndroidVersion") ?: "1.100.0"
+def cylAndroidVersion = project.findProperty("cylAndroidVersion") ?: "1.101.1"
 // [EN] An app whose build already has the :cylanimateditem module (e.g. through another library built on it, such as
 //      CollectionViewClassifyMenu) uses that module instead of compiling its sources here: compiling them as well put
 //      the component in the app twice ("2 files found with path 'META-INF/cylanimateditem/LICENSE'", then duplicate
@@ -118,9 +118,9 @@ dependencies {
     if (cylAnimatedItemModule != null) {
       implementation cylAnimatedItemModule
     } else if (cylAnimatedItemIncluded) {
-      implementation "io.github.chenyilong:cyltabbarcontroller-animateditem:${cylAndroidVersion}"
+      implementation "io.github.chenyilong:cyl-animated-item:${cylAndroidVersion}"
     }
   } else {
-    implementation "io.github.chenyilong:cyltabbarcontroller:${cylAndroidVersion}"
+    implementation "io.github.chenyilong:cyl-tab-bar-controller:${cylAndroidVersion}"
   }
 }

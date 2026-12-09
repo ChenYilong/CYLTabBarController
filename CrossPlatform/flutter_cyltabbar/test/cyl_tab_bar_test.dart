@@ -1,4 +1,4 @@
-import 'package:flutter_cyltabbar/flutter_cyltabbar.dart';
+import 'package:cyl_tab_bar_controller/cyl_tab_bar_controller.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
