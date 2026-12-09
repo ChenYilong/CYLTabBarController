@@ -1459,6 +1459,16 @@ open class CYLAnimatedItemView: UIControl, CYLAnimatedItemContent, CYLAnimatedIt
     private weak var pausedPlayer: NSObject?
     /// [EN] The paused player was held by `pausePlayback`, not by speed 0. [CN] 暂停的播放器由 `pausePlayback` 保持，而不是速度 0。
     private var pausedByPlayback = false
+    /// [EN] The animation view was built in this main queue turn and has not shown a frame yet. [CN] 动画视图在本次主队列循环中创建，尚未显示过画面。
+    private var animationViewIsFresh = false
+    /// [EN] The scroll pause began before the animation view showed a frame. [CN] 滚动暂停开始时动画视图尚未显示过画面。
+    private var pausedFreshAnimationView = false
+    /// [EN] The size the animation view was built for (part of the still's key). [CN] 动画视图创建时的尺寸（静帧 key 的一部分）。
+    private var animationBuildSize = CGSize.zero
+    /// [EN] The tint pushed to the animation view last (part of the still's key). [CN] 最近推送给动画视图的着色（静帧 key 的一部分）。
+    private var pushedAnimationTintKey = "none"
+    /// [EN] Shows the cached still while the paused live view is out of the hierarchy (CYLAnimatedItemStillCache). [CN] 暂停的动画视图移出视图层级期间显示缓存的静帧（CYLAnimatedItemStillCache）。
+    private var animationStillView: UIImageView?
     /// [EN] The title color this item applied last (explicit or built-in); a title color someone else set (a subclass, the countdown) is left alone. [CN] 本条目最近应用的标题颜色（显式或内置）；他人（子类、倒计时）设置的标题颜色不会被覆盖。
     private var appliedTitleColor: UIColor?
 
@@ -1593,6 +1603,7 @@ open class CYLAnimatedItemView: UIControl, CYLAnimatedItemContent, CYLAnimatedIt
         // [EN] `isIconHidden`: another view is shown in the icon's place. [CN] `isIconHidden`：另一个视图显示在图标的位置。
         imageView.isHidden = cylIsDivider || isIconHidden || animationShows()
         animationView?.isHidden = cylIsDivider || isIconHidden || isShowingImageAfterAnimationEnd
+        animationStillView?.isHidden = cylIsDivider || isIconHidden || isShowingImageAfterAnimationEnd
         // [EN] A new animation view or icon takes the current icon color. [CN] 新的动画视图或图标使用当前的图标颜色。
         refreshColors(only: CYLAnimatedItemColorRole.icon.id)
     }
@@ -1712,6 +1723,9 @@ open class CYLAnimatedItemView: UIControl, CYLAnimatedItemContent, CYLAnimatedIt
             return
         }
         layoutContent(in: bounds.inset(by: effectiveContentInsets))
+        // [EN] A subclass may place `animationView` itself (CYLTagButton does); the still takes the frame it got.
+        // [CN] 子类可能自己布局 `animationView`（CYLTagButton 即是）；静帧使用它得到的 frame。
+        if let still = animationStillView, let view = storedAnimationView { still.frame = view.frame }
         cylRelayoutBadge()
         applyCountdownAppearance()
         layoutItemBackground()
@@ -2214,6 +2228,7 @@ open class CYLAnimatedItemView: UIControl, CYLAnimatedItemContent, CYLAnimatedIt
         var resolved = CYLTabBarItemAnimationItemTintColor(
             animationURL, effectiveAnimationTint, effectiveAnimationDarkTint, mode, isSelected, traits.userInterfaceStyle == .dark,
             effective, explicitSelected)?.resolvedColor(with: traits)
+        defer { pushedAnimationTintKey = resolved.map { cylAnimatedItemStillColorKey($0) } ?? "none" }
         // [EN] Drawn dark glass: an explicit tint (a fixed `animationTint`, or the explicit icon color, already adapted) is adapted (3:1); the
         //      subclass and built-in icon colors are not. [CN] 深色玻璃确实绘制时：显式着色（固定 `animationTint`，或已调整的显式图标颜色）按 3:1 调整；
         //      子类与内置图标颜色不调整。
@@ -2382,6 +2397,8 @@ open class CYLAnimatedItemView: UIControl, CYLAnimatedItemContent, CYLAnimatedIt
         #if CYL_ANIMATION_ENGINE_AVAILABLE
         stopLoopTimer()
         detachEndHandler()
+        removeAnimationStill()
+        pausedFreshAnimationView = false
         storedAnimationView?.removeFromSuperview()
         storedAnimationView = nil
         playing = false
@@ -2395,6 +2412,8 @@ open class CYLAnimatedItemView: UIControl, CYLAnimatedItemContent, CYLAnimatedIt
                 view.accessibilityElementsHidden = true
                 insertSubview(view, aboveSubview: imageView)
                 storedAnimationView = view
+                animationBuildSize = size
+                markAnimationViewFresh(view)
                 prepareAnimationTint(view, url: url)
                 attachEndHandler()
                 applyPlayerSettings()
@@ -2519,9 +2538,11 @@ open class CYLAnimatedItemView: UIControl, CYLAnimatedItemContent, CYLAnimatedIt
 
     /**
      [EN] Pauses a playing animation where it is (speed 0, loop timer off) and posts `cyl.animation.didPause`; does nothing
-          when nothing plays or it is already paused. Used while the user scrolls (docs/Lifecycle-Library.md).
+          when nothing plays or it is already paused. Used while the user scrolls (docs/Lifecycle-Library.md). An animation view built in
+          the same main queue turn shows a cached still of the same file and look until the pause ends (docs/Animated-Item.md, B31).
      [CN] 在当前位置暂停正在播放的动画（速度 0，关闭循环定时器）并发出 `cyl.animation.didPause`；未播放或已暂停时不做任何事。
-          用户滚动期间使用（docs/Lifecycle-Library.md）。
+          用户滚动期间使用（docs/Lifecycle-Library.md）。在同一次主队列循环中创建的动画视图，在暂停结束前显示同一文件、同一外观的缓存静帧
+          （docs/Animated-Item.md，B31）。
      */
     open func pauseAnimation() {
         // [EN] A GIF icon (animated image): the frames stop and the icon shows its still frame; resume plays them again.
@@ -2548,6 +2569,9 @@ open class CYLAnimatedItemView: UIControl, CYLAnimatedItemContent, CYLAnimatedIt
         } else {
             setPlayerValue(CGFloat(0), for: "animationSpeed")
         }
+        pausedFreshAnimationView = animationViewIsFresh
+        if pausedFreshAnimationView { showAnimationStillIfCached() }
+        if pausedFreshAnimationView, animationStillView == nil { scheduleAnimationStillCapture() }
         stopLoopTimer()
         postAnimationEvent("cyl.animation.didPause")
         #endif
@@ -2597,6 +2621,7 @@ open class CYLAnimatedItemView: UIControl, CYLAnimatedItemContent, CYLAnimatedIt
         let player = animationPlayer
         let wasPlaying = playing
         playing = false
+        removeAnimationStill()
         showAnimationAgain()
         stopLoopTimer()
         player?.stop()
@@ -2620,6 +2645,7 @@ open class CYLAnimatedItemView: UIControl, CYLAnimatedItemContent, CYLAnimatedIt
     open func showAnimationLastFrame() {
         #if CYL_ANIMATION_ENGINE_AVAILABLE
         playing = false
+        removeAnimationStill()
         showAnimationAgain()
         stopLoopTimer()
         animationPlayer?.showLastFrame()
@@ -2638,6 +2664,94 @@ open class CYLAnimatedItemView: UIControl, CYLAnimatedItemContent, CYLAnimatedIt
         loopTimer?.invalidate()
         loopTimer = nil
     }
+
+    #if CYL_ANIMATION_ENGINE_AVAILABLE
+    // MARK: - Scroll stills 滚动静帧
+
+    /// [EN] Marks `view` fresh until the next main queue turn: a view paused within that turn has not shown a frame.
+    /// [CN] 把 `view` 标记为新视图直到下一次主队列循环：在这次循环内被暂停的视图尚未显示过画面。
+    private func markAnimationViewFresh(_ view: UIView) {
+        animationViewIsFresh = true
+        DispatchQueue.main.async { [weak self, weak view] in
+            guard let self, view === self.storedAnimationView else { return }
+            self.animationViewIsFresh = false
+        }
+    }
+
+    /// [EN] What the still depends on: the file (with its size and date), the build size and scale, the tint pushed last, the appearance, the
+    ///      selection, the content mode and the resting progress. Nil without a URL.
+    /// [CN] 静帧取决于：文件（含大小与日期）、创建尺寸与缩放、最近推送的着色、外观、选中状态、内容模式与静止进度。没有 URL 时为 nil。
+    private func animationStillKey(for view: UIView) -> String? {
+        guard let url = animationURL else { return nil }
+        var file = url.absoluteString
+        if url.isFileURL, let attributes = try? FileManager.default.attributesOfItem(atPath: url.path) {
+            let size = (attributes[.size] as? NSNumber)?.int64Value ?? 0
+            let date = (attributes[.modificationDate] as? Date)?.timeIntervalSince1970 ?? 0
+            file += "|\(size)|\(date)"
+        }
+        return [file, "\(animationBuildSize.width)x\(animationBuildSize.height)@\(traitCollection.displayScale)", pushedAnimationTintKey,
+                "\(traitCollection.userInterfaceStyle.rawValue)", "\(isSelected)", "\(view.contentMode.rawValue)",
+                "\(animationRestingProgress)", NSStringFromClass(type(of: view))].joined(separator: "|")
+    }
+
+    /// [EN] A fresh view paused by a scroll: with a still of the same file and look cached, the still takes its place and the live view leaves
+    ///      the hierarchy, so it draws no first frame and adds no layer to commit while the list moves (issue #9 of CollectionViewClassifyMenu).
+    /// [CN] 被滚动暂停的新视图：若已缓存同一文件、同一外观的静帧，则由静帧替代，动画视图移出视图层级，列表滚动期间不绘制首帧、
+    ///      也不增加需要提交的图层（CollectionViewClassifyMenu issue #9）。
+    private func showAnimationStillIfCached() {
+        guard animationStillView == nil, isEnabled, let view = storedAnimationView, view.superview === self,
+              let key = animationStillKey(for: view), let image = CYLAnimatedItemStillCache.shared.image(for: key) else { return }
+        let still = UIImageView(image: image)
+        still.isUserInteractionEnabled = false
+        still.isAccessibilityElement = false
+        still.accessibilityElementsHidden = true
+        still.frame = view.frame
+        still.isHidden = view.isHidden
+        insertSubview(still, aboveSubview: view)
+        view.removeFromSuperview()
+        animationStillView = still
+    }
+
+    /// [EN] A fresh view paused with no still yet: once it has shown its paused frame for a moment, that frame is cached while the scroll goes
+    ///      on, so the next views of the same file in this scroll get the still.
+    /// [CN] 暂停时还没有静帧的新视图：它显示暂停画面片刻之后，在滚动继续期间缓存该画面，本次滚动中同一文件的后续视图即可使用静帧。
+    private func scheduleAnimationStillCapture() {
+        let view = storedAnimationView
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { [weak self, weak view] in
+            guard let self, let view, view === self.storedAnimationView, self.pausedFreshAnimationView, self.animationStillView == nil else { return }
+            self.cacheAnimationStill()
+        }
+    }
+
+    /// [EN] Puts the live view back in place of the still. [CN] 用动画视图替换回静帧。
+    private func removeAnimationStill() {
+        guard let still = animationStillView else { return }
+        animationStillView = nil
+        if let view = storedAnimationView, view.superview == nil {
+            insertSubview(view, aboveSubview: imageView)
+            view.frame = still.frame
+        }
+        still.removeFromSuperview()
+    }
+
+    /// [EN] The frame a fresh view shows while paused (0.3 s into the pause, or at the scroll end) becomes the still of its file and look. It is
+    ///      drawn from that view, so it matches what the live view shows; once per file and look, two per 150 ms at most, so captures never pile
+    ///      up in one frame.
+    /// [CN] 新视图暂停期间显示的画面（暂停 0.3 秒后，或滚动结束时）成为其文件与外观的静帧。静帧从该视图绘制，因此与动画视图一致；每个文件与外观
+    ///      只绘制一次，每 150 ms 最多两张，绘制不会堆积在同一帧。
+    private func cacheAnimationStill() {
+        guard isEnabled, window != nil, let view = storedAnimationView, view.superview === self, !view.isHidden,
+              view.bounds.width > 0, view.bounds.height > 0, let key = animationStillKey(for: view),
+              CYLAnimatedItemStillCache.shared.image(for: key) == nil, CYLAnimatedItemStillCache.shared.takeCaptureSlot() else { return }
+        let format = UIGraphicsImageRendererFormat.preferred()
+        format.scale = traitCollection.displayScale
+        var drawn = false
+        let image = UIGraphicsImageRenderer(bounds: view.bounds, format: format).image { _ in
+            drawn = view.drawHierarchy(in: view.bounds, afterScreenUpdates: false)
+        }
+        if drawn { CYLAnimatedItemStillCache.shared.set(image, for: key) }
+    }
+    #endif
 
     #if CYL_ANIMATION_ENGINE_AVAILABLE
     /// [EN] Sets an optional player property (`progress`, `animationSpeed`, `loops`) when the player has it. Swift cannot assign
@@ -2693,9 +2807,18 @@ open class CYLAnimatedItemView: UIControl, CYLAnimatedItemContent, CYLAnimatedIt
     private func endPlayerPause() {
         let wasPaused = isPlayerPaused
         let byPlayback = pausedByPlayback
+        let wasFresh = pausedFreshAnimationView
         pausedByScroll = false
         pausedPlayer = nil
         pausedByPlayback = false
+        pausedFreshAnimationView = false
+        // [EN] Before the player moves on: the paused frame is the still a later fresh view of the same file shows.
+        // [CN] 在播放器继续之前：暂停的画面就是之后同一文件的新视图显示的静帧。
+        if animationStillView != nil {
+            removeAnimationStill()
+        } else if wasPaused, wasFresh {
+            cacheAnimationStill()
+        }
         guard wasPaused else { return }
         if byPlayback {
             animationPlayer?.resumePlayback?()
@@ -3268,6 +3391,7 @@ extension CYLAnimatedItemView: CYLTabBarItemAnimationFailureHandling {
         }
         stopLoopTimer()
         detachEndHandler()
+        removeAnimationStill()
         animationView.removeFromSuperview()
         storedAnimationView = nil
         playing = false
@@ -3287,3 +3411,36 @@ extension CYLAnimatedItemView: CYLBadgeHosting {
     @objc public var cylBadgeMirrorsInRightToLeft: Bool { mirrorsBadgeInRightToLeft }
 }
 #endif
+
+/// [EN] The stills of fresh animation views paused by a scroll (CYLAnimatedItemView), by file and look. NSCache gives them up under memory
+///      pressure; 128 at most. [CN] 被滚动暂停的新动画视图的静帧（CYLAnimatedItemView），按文件与外观区分。内存紧张时由 NSCache 释放；最多 128 张。
+private final class CYLAnimatedItemStillCache: @unchecked Sendable {
+    static let shared = CYLAnimatedItemStillCache()
+    private let images: NSCache<NSString, UIImage> = {
+        let cache = NSCache<NSString, UIImage>()
+        cache.countLimit = 128
+        return cache
+    }()
+    private var captureWindowStart: CFTimeInterval = 0
+    private var capturesInWindow = 0
+
+    func image(for key: String) -> UIImage? { images.object(forKey: key as NSString) }
+    func set(_ image: UIImage, for key: String) { images.setObject(image, forKey: key as NSString) }
+
+    /// [EN] One of the two captures 150 ms allow, so captures never pile up in one frame. [CN] 每 150 ms 允许的两次绘制之一，绘制不会堆积在同一帧。
+    func takeCaptureSlot() -> Bool {
+        let now = CACurrentMediaTime()
+        if now - captureWindowStart >= 0.15 { captureWindowStart = now; capturesInWindow = 0 }
+        guard capturesInWindow < 2 else { return false }
+        capturesInWindow += 1
+        return true
+    }
+}
+
+/// [EN] A color as sRGB components, for the still's key. [CN] 颜色的 sRGB 分量，用于静帧的 key。
+private func cylAnimatedItemStillColorKey(_ color: UIColor) -> String {
+    var red: CGFloat = 0, green: CGFloat = 0, blue: CGFloat = 0, alpha: CGFloat = 0
+    guard color.getRed(&red, green: &green, blue: &blue, alpha: &alpha) else { return color.description }
+    return String(format: "%.3f,%.3f,%.3f,%.3f", red, green, blue, alpha)
+}
+
