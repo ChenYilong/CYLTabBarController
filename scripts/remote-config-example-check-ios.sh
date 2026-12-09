@@ -45,8 +45,10 @@ for name in CYL_REMOTE_CONFIG_TEMPLATE_URL CYL_FIREBASE_PROJECT_ID CYL_FIREBASE_
 done
 
 line=""
-# [EN] The simulator's network is not always ready at the first launch: up to 3 launches, a pause between them.
-# [CN] 第一次启动时模拟器网络不一定就绪：最多启动 3 次，每次之间暂停。
+# [EN] The simulator's network is not always ready at the first launch: up to 3 launches, a pause between them. A TLS failure counts as
+#      a network error too (run 48301435951: NSURLErrorDomain -1200 on firebaseinstallations.googleapis.com at the first launch).
+# [CN] 第一次启动时模拟器网络不一定就绪：最多启动 3 次，每次之间暂停。TLS 失败也算网络错误（run 48301435951：第一次启动时
+#      firebaseinstallations.googleapis.com 返回 NSURLErrorDomain -1200）。
 for attempt in 1 2 3; do
   xcrun simctl terminate "$DEVICE" "$BUNDLE_ID" 2>/dev/null || true
   : > "$LOG"
@@ -69,7 +71,7 @@ for attempt in 1 2 3; do
   echo "attempt $attempt: ${line:-no result line}"
   case "$line" in
     *"remote=true"*) break ;;
-    *"offline"* | *"timed out"* | *"hostname could not be found"* | *"network connection was lost"* | "") sleep 20 ;;
+    *"offline"* | *"timed out"* | *"hostname could not be found"* | *"network connection was lost"* | *"TLS error"* | *"secure connection"* | "") sleep 20 ;;
     *) break ;;
   esac
 done

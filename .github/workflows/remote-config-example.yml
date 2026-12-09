@@ -405,7 +405,12 @@ jobs:
         run: |
           set -eu
           # [EN] Release: the JavaScript bundle is inside (signed with the debug key, build.gradle). [CN] Release：内含 JavaScript bundle（以调试密钥签名，见 build.gradle）。
-          ./gradlew --no-daemon --console=plain :app:assembleRelease -PreactNativeArchitectures=x86_64
+          # [EN] One retry after 30 s: the Gradle Plugin Portal does not always serve a plugin (run 48301435951: foojay-resolver-convention
+          #      1.0.0 "was not found", with no change to any Gradle file since the last green run).
+          # [CN] 30 秒后重试一次：Gradle Plugin Portal 不总能提供插件（run 48301435951：foojay-resolver-convention 1.0.0 "was not found"，
+          #      而自上次通过以来没有改动任何 Gradle 文件）。
+          ./gradlew --no-daemon --console=plain :app:assembleRelease -PreactNativeArchitectures=x86_64 \
+            || { echo "Gradle failed; retrying once in 30 s"; sleep 30; ./gradlew --no-daemon --console=plain :app:assembleRelease -PreactNativeArchitectures=x86_64; }
           if grep -rqs google_app_id app/build/generated/res/; then echo "google-services: applied"; else echo "google-services: not applied (no secret)"; fi
 
       - name: Enable KVM 启用 KVM
