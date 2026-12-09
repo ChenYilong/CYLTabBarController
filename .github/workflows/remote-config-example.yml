@@ -185,7 +185,10 @@ jobs:
           CYL_FIREBASE_PROJECT_ID: ${{ secrets.CYL_FIREBASE_PROJECT_ID }}
           CYL_FIREBASE_API_KEY: ${{ secrets.CYL_FIREBASE_API_KEY }}
           CYL_FIREBASE_APP_ID_ANDROID: ${{ secrets.CYL_FIREBASE_APP_ID_ANDROID }}
-        run: gradle -p Example-Android --console=plain :example-remoteconfig:testDebugUnitTest :example-remoteconfig:assembleDebug
+        # [EN] One retry after 30 s: Maven Central answered 429 Too Many Requests in run 48389816828. [CN] 30 秒后重试一次：run 48389816828 中 Maven Central 返回 429 Too Many Requests。
+        run: |
+          gradle -p Example-Android --console=plain :example-remoteconfig:testDebugUnitTest :example-remoteconfig:assembleDebug \
+            || { echo "Gradle failed; retrying once in 30 s"; sleep 30; gradle -p Example-Android --console=plain :example-remoteconfig:testDebugUnitTest :example-remoteconfig:assembleDebug; }
 
       - name: Run it on an emulator 在模拟器上运行
         uses: reactivecircus/android-emulator-runner@62dbb605bba737720e10b196cb4220d374026a6d # v2.33.0
