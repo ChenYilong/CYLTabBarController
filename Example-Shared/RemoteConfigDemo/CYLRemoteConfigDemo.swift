@@ -12,7 +12,7 @@
 //       B. Live: "Fetch & apply now", or a real-time update (the server tells the app after a publish): activated at once, same tab bar.
 //       C. "Fetch, apply at next launch": stored, activated at the next cold start; the screen does not change now.
 //       Started when the process has `CYL_REMOTE_CONFIG_DEMO=1` (`SIMCTL_CHILD_CYL_REMOTE_CONFIG_DEMO=1` with simctl) or the launch argument
-//       `-CYLRemoteConfigDemo YES`, or from the "Remote Config" button of the second tab. Source, first match:
+//       `-CYLRemoteConfigDemo YES`, or from the "Remote Config" button of the Message tab (the third). Source, first match:
 //       `CYL_REMOTE_CONFIG_TEMPLATE_URL` (TemplateUrl), a bundled `GoogleService-Info.plist` (FirebaseSDK, the standard setup), `CYL_FIREBASE_PROJECT_ID` + `CYL_FIREBASE_API_KEY` + `CYL_FIREBASE_APP_ID_IOS`
 //       (FirebaseSDK when the example links firebase-ios-sdk, else FirebaseRest; `CYL_FIREBASE_TRANSPORT=rest` forces REST;
 //       `CYL_FIREBASE_BUNDLE_ID` optional), else the fake server (FakeServer). Launch arguments for scripts, read before
@@ -28,7 +28,7 @@
 //       B. 实时：“Fetch & apply now”或实时更新（服务器发布后通知 App）：立即激活，TabBar 不变。
 //       C. “Fetch, apply at next launch”：保存，下次冷启动时激活；当前屏幕不变。
 //       进程带 `CYL_REMOTE_CONFIG_DEMO=1`（simctl 时为 `SIMCTL_CHILD_CYL_REMOTE_CONFIG_DEMO=1`）或启动参数 `-CYLRemoteConfigDemo YES` 时启动，
-//       也可从第二个 Tab 的 “Remote Config” 按钮进入。来源按顺序取第一个匹配的：
+//       也可从“消息” Tab（第三个）的 “Remote Config” 按钮进入。来源按顺序取第一个匹配的：
 //       `CYL_REMOTE_CONFIG_TEMPLATE_URL`（TemplateUrl）、打包的 `GoogleService-Info.plist`（FirebaseSDK，标准设置）、`CYL_FIREBASE_PROJECT_ID` + `CYL_FIREBASE_API_KEY` + `CYL_FIREBASE_APP_ID_IOS`（示例链接 firebase-ios-sdk 时为 FirebaseSDK，否则为 FirebaseRest；
 //       `CYL_FIREBASE_TRANSPORT=rest` 强制使用 REST；`CYL_FIREBASE_BUNDLE_ID` 可选），否则为 fake 服务器（FakeServer）。供脚本使用的启动参数（最先读取）：`-CYLFakeOffline YES|NO`、
 //       `-CYLFakePublish <皮肤>`（可加 `-CYLFakeFollows YES|NO`）、`-CYLRemoteConfigMode live|pending`。结果行写到 stdout、NSLog 与数据容器中的
