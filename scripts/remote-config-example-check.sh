@@ -13,8 +13,10 @@ LOG="$ROOT/build/remote-config-example-logcat.txt"
 mkdir -p "$ROOT/build"
 adb install -r "$APK"
 line=""
-# [EN] The emulator's network is not always up when the app starts ("Unable to resolve host"): up to 3 launches, a pause between them.
-# [CN] 应用启动时模拟器的网络不一定已经可用（“Unable to resolve host”）：最多启动 3 次，每次之间暂停。
+# [EN] The emulator's network is not always up when the app starts ("Unable to resolve host", or the SDK's "failed to get installation
+#      auth token" right after boot while the runner itself reached Firebase Installations): up to 3 launches, a pause between them.
+# [CN] 应用启动时模拟器的网络不一定已经可用（“Unable to resolve host”，或刚启动时 SDK 报 “failed to get installation auth token”，
+#      而 runner 本身已能访问 Firebase Installations）：最多启动 3 次，每次之间暂停。
 for attempt in 1 2 3; do
   adb shell am force-stop "$PACKAGE"
   adb logcat -c
@@ -29,7 +31,7 @@ for attempt in 1 2 3; do
   echo "attempt $attempt: ${line:-no result line}"
   case "$line" in
     *"remote=true"*) break ;;
-    *"Unable to resolve host"* | *"timeout"* | *"timed out"* | "") sleep 20 ;;
+    *"Unable to resolve host"* | *"failed to get installation auth token"* | *"timeout"* | *"timed out"* | "") sleep 20 ;;
     *) break ;;
   esac
 done
