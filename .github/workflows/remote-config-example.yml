@@ -297,6 +297,12 @@ jobs:
           distribution: temurin
           java-version: "17"
 
+      # [EN] Caches ~/.gradle as the Android job does: runs 48239093251 and 48241281254 failed when Maven Central answered
+      #      "429 Too Many Requests" for the Kotlin Gradle plugin BOM, which a cached Gradle home does not download again.
+      # [CN] 与 Android 任务一样缓存 ~/.gradle：运行 48239093251 与 48241281254 在 Maven Central 对 Kotlin Gradle 插件 BOM 返回
+      #      "429 Too Many Requests" 时失败；有缓存的 Gradle 目录不会再次下载它。
+      - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4
+
       - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2
         with:
           channel: stable
