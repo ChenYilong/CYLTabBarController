@@ -141,8 +141,10 @@ function SkinScreen({ onRelaunch, fetchAtLaunch = false }: Readonly<{ onRelaunch
     (source: string, remote: boolean, applied: string, error?: string, shown?: string, version?: number) => {
       const current = overlayRef.current;
       const line = statusLine(source, remote, shown ?? shownSkin(current, dark), version ?? Number(current[FETCHED_VERSION] ?? 0), applied, error);
-      console.info(`CYLRemoteConfigDemo: ${line}`);
-      console.info(`CYLRemoteConfigDemo: ${badgesLine(overlayBadges(current))}`);
+      // [EN] Remote values are part of the line, so line breaks are removed before logging: one result is one log line.
+      // [CN] 行中含有远程的值，因此记录前去掉换行：一个结果就是一行日志。
+      console.info(`CYLRemoteConfigDemo: ${line.replace(/[\r\n]+/g, ' ')}`);
+      console.info(`CYLRemoteConfigDemo: ${badgesLine(overlayBadges(current)).replace(/[\r\n]+/g, ' ')}`);
       setStatus(line);
     },
     [dark],

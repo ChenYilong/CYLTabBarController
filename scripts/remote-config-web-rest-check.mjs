@@ -18,15 +18,19 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 const HARMONY = join(ROOT, 'CrossPlatform/harmonyos-cyltabbar/entry/src/main');
 const MINI = join(ROOT, 'CrossPlatform/wechat-miniprogram-cyltabbar/example/miniprogram/utils');
-let apiKey = '';
+// [EN] Every key read so far: the platforms run at the same time, so redaction must not depend on which one ran last.
+// [CN] 已读取的所有 key：各平台同时运行，因此去除 key 不能取决于最后运行的是哪一个。
+const apiKeys = new Set();
 
 /** [EN] `text` without the API key. [CN] 去掉 API key 的 `text`。 */
 function redacted(text) {
-  return apiKey ? String(text).split(apiKey).join('<key>') : String(text);
+  let result = String(text);
+  for (const key of apiKeys) result = result.split(key).join('<key>');
+  return result;
 }
 
 function report(platform, values, skin) {
-  console.log(`CYLRemoteConfigWebRest: platform=${platform} source=FirebaseRest remote=true keys=[${Object.keys(values).sort().join(',')}] skin=${skin ?? 'none'}`);
+  console.log(`CYLRemoteConfigWebRest: platform=${platform} source=FirebaseRest remote=true keys=[${Object.keys(values).sort((left, right) => left.localeCompare(right)).join(',')}] skin=${skin ?? 'none'}`);
 }
 
 async function harmonyos() {
@@ -36,7 +40,7 @@ async function harmonyos() {
   const logic = await import(pathToFileURL(join(HARMONY, 'ets/demo/remoteconfig/CYLRemoteConfigSkinLogic.ts')).href);
   const config = rest.cylFirebaseWebConfigOf(readFileSync(file, 'utf8'));
   if (config === undefined) throw new Error('cyl_firebase_web_config.json is not a Web app\'s settings');
-  apiKey = config.apiKey;
+  if (config.apiKey) apiKeys.add(config.apiKey);
   // [EN] The same call as RemoteConfigSkinDemo.ets makes with @ohos.net.http. [CN] 与 RemoteConfigSkinDemo.ets 用 @ohos.net.http 发出的请求相同。
   const request = rest.cylFirebaseFetchRequest(config, rest.cylRandomInstanceId());
   const response = await fetch(request.url, { method: 'POST', headers: request.headers, body: request.body });
@@ -51,7 +55,7 @@ async function miniprogram() {
   const rest = require('./cyl_firebase_rest.js');
   const config = rest.cylFirebaseWebConfigOf(require('./cyl_firebase_web_config.js'));
   if (config === null) throw new Error('utils/cyl_firebase_web_config.js is not a Web app\'s settings');
-  apiKey = config.apiKey;
+  if (config.apiKey) apiKeys.add(config.apiKey);
   // [EN] wx.request on top of fetch: {url, method, header, data, success({statusCode, data}), fail({errMsg})}.
   // [CN] 基于 fetch 的 wx.request：{url, method, header, data, success({statusCode, data}), fail({errMsg})}。
   const request = (options) => {
@@ -72,13 +76,16 @@ if (unknown.length > 0) {
   console.error(`error: unknown platform ${unknown.join(', ')} (one of ${Object.keys(platforms).join(', ')})`);
   process.exit(1);
 }
+// [EN] The platforms fetch at the same time; each failure is reported in the order the platforms were asked for.
+// [CN] 各平台同时拉取；失败按请求平台的顺序报告。
+const names = asked.length > 0 ? asked : Object.keys(platforms);
+const results = await Promise.allSettled(names.map((name) => platforms[name]()));
 let failed = false;
-for (const name of asked.length > 0 ? asked : Object.keys(platforms)) {
-  try {
-    await platforms[name]();
-  } catch (error) {
+results.forEach((result, index) => {
+  if (result.status === 'rejected') {
     failed = true;
-    console.error(`CYLRemoteConfigWebRest: platform=${name} source=FirebaseRest remote=false error=${redacted(error?.message ?? error)}`);
+    const error = result.reason;
+    console.error(`CYLRemoteConfigWebRest: platform=${names[index]} source=FirebaseRest remote=false error=${redacted(error?.message ?? error)}`);
   }
-}
+});
 process.exit(failed ? 1 : 0);
