@@ -261,7 +261,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: remote-config-example-ios-log
-          path: build/remote-config-example-ios.txt
+          path: |
+            build/remote-config-example-ios.txt
+            build/remote-config-example-ios-screen.png
           if-no-files-found: ignore
 
   # [EN] The Flutter example with the Firebase SDK (firebase_core, firebase_remote_config; the flutter_cyltabbar package never depends on
@@ -504,7 +506,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: remote-config-example-flutter-ios
-          path: build/remote-config-example-flutter-ios.txt
+          path: |
+            build/remote-config-example-flutter-ios.txt
+            build/remote-config-example-flutter-ios-screen.png
           if-no-files-found: ignore
 
   # [EN] The React Native example on an iPhone simulator: GoogleService-Info.plist from the secret, a Release build (the JavaScript bundle is inside the app) opened with -cylMainComponent CYLRemoteConfigDemo -cylRemoteConfigMode live, and the result line from the unified log. With the secret the source must be FirebaseSdk and remote=true.
@@ -566,5 +570,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: remote-config-example-react-native-ios
-          path: build/remote-config-example-react-native-ios.txt
+          path: |
+            build/remote-config-example-react-native-ios.txt
+            build/remote-config-example-react-native-ios-screen.png
           if-no-files-found: ignore

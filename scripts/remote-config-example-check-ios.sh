@@ -58,6 +58,9 @@ for attempt in 1 2 3; do
     [[ -n "$line" ]] && break
     sleep 1
   done
+  # [EN] The screen with the result, for the documents (an artifact next to the log; failed checks keep it too). [CN] 显示结果的屏幕，供文档使用（与日志一起作为制品；检查失败时也保留）。
+  sleep 2
+  xcrun simctl io "$DEVICE" screenshot "${LOG%.txt}-screen.png" >/dev/null 2>&1 || true
   kill "$launcher" 2>/dev/null || true
   # [EN] The log is uploaded as a CI artifact: any Google API key in it (an SDK error can quote one) is replaced first.
   # [CN] 日志会作为 CI 产物上传：先替换其中的 Google API key（SDK 的错误信息可能包含它）。
