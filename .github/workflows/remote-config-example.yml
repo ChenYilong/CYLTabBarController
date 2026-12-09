@@ -21,6 +21,11 @@ on:
       - "scripts/write-firebase-settings.py"
       - "CrossPlatform/flutter_cyltabbar/example/**"
       - "CrossPlatform/react-native-cyltabbar/example/**"
+      - "CrossPlatform/harmonyos-cyltabbar/entry/src/main/ets/demo/remoteconfig/**"
+      - "CrossPlatform/wechat-miniprogram-cyltabbar/example/miniprogram/utils/cyl_firebase_rest.js"
+      - "scripts/remote-config-web-rest-check.mjs"
+      - "CrossPlatform/harmonyos-cyltabbar/entry/test/CYLFirebaseRest.test.mjs"
+      - "CrossPlatform/wechat-miniprogram-cyltabbar/test/firebase_rest_demo.test.js"
       - ".github/workflows/remote-config-example.yml"
   workflow_dispatch:
     inputs:
@@ -358,3 +363,41 @@ jobs:
           set -eu
           ./gradlew --no-daemon --console=plain :app:assembleDebug -PreactNativeArchitectures=x86_64
           if grep -rqs google_app_id app/build/generated/res/; then echo "google-services: applied"; else echo "google-services: not applied (no secret)"; fi
+
+  # [EN] The HarmonyOS and mini program demos' Firebase source (REST as the registered Web app; Firebase has no SDK for either): their own REST
+  #      code fetches from the real project with the Web app's settings from CYL_FIREBASE_WEB_CONFIG_JSON_BASE64 (+ optional
+  #      CYL_FIREBASE_WEB_REFERER). No device: the fetch runs in Node. Skipped while the secret is not set.
+  # [CN] 鸿蒙与小程序演示的 Firebase 来源（以已注册 Web 应用身份调用 REST；两者都没有 Firebase SDK）：用它们自己的 REST 代码，以
+  #      CYL_FIREBASE_WEB_CONFIG_JSON_BASE64（及可选的 CYL_FIREBASE_WEB_REFERER）中的 Web 应用设置从真实项目拉取。无需设备：拉取在 Node 中运行。
+  #      该 secret 未设置时跳过。
+  web-rest:
+    name: HarmonyOS and mini program (Firebase REST)
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "24"
+          package-manager-cache: false
+
+      - name: Write the Firebase settings 写出 Firebase 设置
+        id: settings
+        env:
+          CYL_FIREBASE_WEB_CONFIG_JSON_BASE64: ${{ secrets.CYL_FIREBASE_WEB_CONFIG_JSON_BASE64 }}
+          CYL_FIREBASE_WEB_REFERER: ${{ secrets.CYL_FIREBASE_WEB_REFERER }}
+        run: |
+          python3 scripts/write-firebase-settings.py web
+          if [ -f CrossPlatform/wechat-miniprogram-cyltabbar/example/miniprogram/utils/cyl_firebase_web_config.js ]; then echo "configured=true" >> "$GITHUB_OUTPUT"; fi
+
+      - name: Unit tests 单元测试
+        run: |
+          node --test CrossPlatform/harmonyos-cyltabbar/entry/test/CYLFirebaseRest.test.mjs
+          node --test CrossPlatform/wechat-miniprogram-cyltabbar/test/firebase_rest_demo.test.js
+
+      - name: Fetch from Firebase 从 Firebase 拉取
+        if: steps.settings.outputs.configured == 'true'
+        run: node scripts/remote-config-web-rest-check.mjs harmonyos miniprogram
