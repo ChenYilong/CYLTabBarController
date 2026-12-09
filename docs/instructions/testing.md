@@ -11,9 +11,10 @@ by tag and kept under 200 lines: see [instructions.md](instructions.md)).
   (a Linux session, no Xcode), (1) say so in the commit message ("not compiled here"); (2) run
   `python3 scripts/check-swift-protocol-bodies.py CYLTabBarController` and, for Objective-C, `clang -fsyntax-only` against stubs
   where that is possible; (3) do not rely on the Linux checks: the iOS CI build (the SwiftPM lint, the demos) is the real check,
-  so look at its result before telling anyone the code works. Downstream repositories pin this repository's *latest commit
-  on any branch* (`scripts/latest-cyl-commit.sh`), so a commit pushed without a compiler can break an integrator before CI
-  has run on it (CYLTableViewPlaceHolder, `e0d5e960`). Prefer pushing such code only after the review step above, and fix a
+  so look at its result before telling anyone the code works. Downstream repositories used to pin this repository's *latest commit
+  on any branch*, so a commit pushed without a compiler could break an integrator before CI
+  had run on it (CYLTableViewPlaceHolder, `e0d5e960`); since 2026-12-09 they depend on the `-Swift` mirror's release tags
+  (`scripts/latest-cyl-commit.sh --package`), so a release tag must only be pushed after green CI. Prefer pushing such code only after the review step above, and fix a
   reported break first, then reply (`docs/instructions/code.md`, "Protocols hold requirements only").
 
 ## CI/CD and where tests run
