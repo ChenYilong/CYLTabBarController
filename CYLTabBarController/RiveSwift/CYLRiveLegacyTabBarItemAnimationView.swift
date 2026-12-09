@@ -49,8 +49,7 @@ public final class CYLRiveLegacyTabBarItemAnimationView: UIView, CYLTabBarItemAn
     /// [EN] A local file without a view model: `CYLRiveTabBarItemAnimationView` plays it here (house.riv), not through data binding.
     /// [CN] 没有 view model 的本地文件：由 `CYLRiveTabBarItemAnimationView` 交给本视图播放（house.riv），而不是通过数据绑定。
     public static func cylFileHasNoViewModel(_ fileURL: URL) -> Bool {
-        guard fileURL.isFileURL, let data = try? Data(contentsOf: fileURL),
-              let file = try? RiveFile(data: data, loadCdn: false) else {
+        guard let file = CYLRiveLegacyFileCache.shared.file(at: fileURL) else {
             return false
         }
         return file.viewModelCount == 0
@@ -60,9 +59,7 @@ public final class CYLRiveLegacyTabBarItemAnimationView: UIView, CYLTabBarItemAn
 
     public static func makeAnimationView(fileURL: URL, options: [String: String], contentMode: UIView.ContentMode) -> (UIView & CYLTabBarItemAnimationPlayableView)? {
         let configuration = CYLRiveTabBarItemAnimationConfiguration(fileURL: fileURL, options: options)
-        guard fileURL.isFileURL,
-              let data = try? Data(contentsOf: fileURL),
-              let file = try? RiveFile(data: data, loadCdn: false),
+        guard let file = CYLRiveLegacyFileCache.shared.file(at: fileURL),
               isValid(configuration, in: file) else {
             #if DEBUG
             print("[CYLTabBarController] Could not load the Rive tab animation \(fileURL.lastPathComponent) with \(options)")
@@ -389,6 +386,68 @@ public final class CYLRiveLegacyTabBarItemAnimationView: UIView, CYLTabBarItemAn
         } else if let input = configuration.stateMachineInput {
             viewModel.setInput(input, value: false)
         }
+    }
+}
+
+/**
+ * [EN] Each local .riv file parsed once (issue #9 of CollectionViewClassifyMenu: a list with many Rive icons parsed the file twice
+ *      for every new view, once for `cylFileHasNoViewModel` and once for the view). Views share the parsed `RiveFile`; each view
+ *      makes its own `RiveModel` (artboard instance) from it, so playback state stays per view. Keyed by path, size and
+ *      modification date, so a file replaced on disk is parsed again; at most `limit` files (least recently used dropped first);
+ *      emptied on a memory warning.
+ * [CN] 每个本地 .riv 文件只解析一次（CollectionViewClassifyMenu issue #9：有很多 Rive 图标的列表为每个新视图解析两次文件，一次用于
+ *      `cylFileHasNoViewModel`，一次用于视图）。视图共用解析后的 `RiveFile`；每个视图由它创建自己的 `RiveModel`（画板实例），播放状态仍属于
+ *      各视图。以路径、大小与修改时间为键，磁盘上被替换的文件会重新解析；最多 `limit` 个文件（最久未用的先移除）；收到内存警告时清空。
+ */
+@available(*, deprecated, message: "Holds files of Rive's legacy API for CYLRiveLegacyTabBarItemAnimationView.")
+final class CYLRiveLegacyFileCache: @unchecked Sendable {
+    static let shared = CYLRiveLegacyFileCache()
+    let limit = 64
+    private let lock = NSLock()
+    private var files: [String: RiveFile] = [:]
+    /// [EN] Keys, least recently used first. [CN] 键，最久未用的在前。
+    private var order: [String] = []
+
+    private init() {
+        NotificationCenter.default.addObserver(forName: UIApplication.didReceiveMemoryWarningNotification, object: nil,
+                                               queue: nil) { [weak self] _ in self?.removeAll() }
+    }
+
+    /// [EN] The parsed file, or nil for a file that is not local or cannot be read. [CN] 解析后的文件；不是本地文件或无法读取时为 nil。
+    func file(at url: URL) -> RiveFile? {
+        guard url.isFileURL, let attributes = try? FileManager.default.attributesOfItem(atPath: url.path) else {
+            return nil
+        }
+        let size = (attributes[.size] as? NSNumber)?.int64Value ?? -1
+        let modified = (attributes[.modificationDate] as? Date)?.timeIntervalSince1970 ?? 0
+        let key = "\(url.path)|\(size)|\(modified)"
+        lock.lock()
+        if let file = files[key] {
+            order.removeAll { $0 == key }
+            order.append(key)
+            lock.unlock()
+            return file
+        }
+        lock.unlock()
+        guard let data = try? Data(contentsOf: url), let file = try? RiveFile(data: data, loadCdn: false) else {
+            return nil
+        }
+        lock.lock()
+        files[key] = file
+        order.removeAll { $0 == key }
+        order.append(key)
+        while order.count > limit {
+            files[order.removeFirst()] = nil
+        }
+        lock.unlock()
+        return file
+    }
+
+    func removeAll() {
+        lock.lock()
+        files.removeAll()
+        order.removeAll()
+        lock.unlock()
     }
 }
 #endif

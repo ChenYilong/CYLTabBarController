@@ -1457,6 +1457,8 @@ open class CYLAnimatedItemView: UIControl, CYLAnimatedItemContent, CYLAnimatedIt
     private var speedBeforePause: CGFloat = 1
     /// [EN] The player `pauseAnimation()` set to speed 0; a player made later is not paused. [CN] 被 `pauseAnimation()` 设为速度 0 的播放器；之后新建的播放器不处于暂停。
     private weak var pausedPlayer: NSObject?
+    /// [EN] The paused player was held by `pausePlayback`, not by speed 0. [CN] 暂停的播放器由 `pausePlayback` 保持，而不是速度 0。
+    private var pausedByPlayback = false
     /// [EN] The title color this item applied last (explicit or built-in); a title color someone else set (a subclass, the countdown) is left alone. [CN] 本条目最近应用的标题颜色（显式或内置）；他人（子类、倒计时）设置的标题颜色不会被覆盖。
     private var appliedTitleColor: UIColor?
 
@@ -2538,7 +2540,14 @@ open class CYLAnimatedItemView: UIControl, CYLAnimatedItemContent, CYLAnimatedIt
         // [EN] `animationSpeed` is an optional protocol requirement: read and set it by key. [CN] `animationSpeed` 是可选协议要求：按 key 读取与设置。
         speedBeforePause = player.responds(to: NSSelectorFromString("animationSpeed"))
             ? ((player.value(forKey: "animationSpeed") as? CGFloat) ?? animationSpeed) : animationSpeed
-        setPlayerValue(CGFloat(0), for: "animationSpeed")
+        // [EN] A player with `pausePlayback` stops its frame updates; speed 0 left PAG rendering every frame (issue #9 of
+        //      CollectionViewClassifyMenu). [CN] 有 `pausePlayback` 的播放器停止逐帧更新；速度 0 会让 PAG 仍逐帧渲染（CollectionViewClassifyMenu issue #9）。
+        pausedByPlayback = player.responds(to: #selector(CYLTabBarItemAnimationPlayer.pausePlayback))
+        if pausedByPlayback {
+            animationPlayer?.pausePlayback?()
+        } else {
+            setPlayerValue(CGFloat(0), for: "animationSpeed")
+        }
         stopLoopTimer()
         postAnimationEvent("cyl.animation.didPause")
         #endif
@@ -2683,9 +2692,16 @@ open class CYLAnimatedItemView: UIControl, CYLAnimatedItemContent, CYLAnimatedIt
     /// [EN] Ends the pause of the player, giving back its speed; a player made during the pause keeps its own. [CN] 结束播放器的暂停并恢复其速度；暂停期间新建的播放器保持自身速度。
     private func endPlayerPause() {
         let wasPaused = isPlayerPaused
+        let byPlayback = pausedByPlayback
         pausedByScroll = false
         pausedPlayer = nil
-        if wasPaused { setPlayerValue(speedBeforePause, for: "animationSpeed") }
+        pausedByPlayback = false
+        guard wasPaused else { return }
+        if byPlayback {
+            animationPlayer?.resumePlayback?()
+        } else {
+            setPlayerValue(speedBeforePause, for: "animationSpeed")
+        }
     }
 
     /// [EN] A player without `loops` (or with a `loops` it ignores) is restarted when it reaches the end, as

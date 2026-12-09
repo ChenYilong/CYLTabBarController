@@ -69,9 +69,26 @@ public final class CYLPAGTabBarItemAnimationPlayer: CYLTabBarItemAnimationBasePl
     public var progress: CGFloat {
         get { CGFloat(pagView?.getProgress() ?? 0) }
         set {
-            pagView?.setProgress(Double(newValue))
-            pagView?.flush()
+            // [EN] The frame already drawn is not rendered again: a new view flushes its first frame, then its item sets the resting
+            //      progress 0, which rendered that frame a second time for every PAG icon of a list (issue #9 of CollectionViewClassifyMenu).
+            // [CN] 已绘制的帧不再重新渲染：新视图已 flush 第一帧，随后条目设置静止进度 0，这曾让列表中每个 PAG 图标把该帧再渲染一次
+            //      （CollectionViewClassifyMenu issue #9）。
+            guard let pagView, abs(pagView.getProgress() - Double(newValue)) > 1e-6 else {
+                return
+            }
+            pagView.setProgress(Double(newValue))
+            pagView.flush()
         }
+    }
+
+    /// [EN] Holds the frame; PAG has no speed, so speed 0 kept it rendering every frame while a list scrolled.
+    /// [CN] 保持当前帧；PAG 没有速度，速度 0 曾让它在列表滚动时仍逐帧渲染。
+    public func pausePlayback() {
+        pagView?.pause()
+    }
+
+    public func resumePlayback() {
+        pagView?.play()
     }
 
     public var loops: Bool {
