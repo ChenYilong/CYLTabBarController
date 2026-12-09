@@ -35,6 +35,9 @@ for attempt in 1 2 3; do
 done
 adb logcat -d > "$LOG" || true
 echo "result: ${line:-no result line}"
+# [EN] The screen with the result, for the documents (an artifact next to the logcat; failed checks keep it too). [CN] 显示结果的屏幕，供文档使用（与 logcat 一起作为制品；检查失败时也保留）。
+sleep 2
+adb exec-out screencap -p > "${LOG%-logcat.txt}-screen.png" || true
 case "$line" in
   *"remote=true"*) ;;
   *) echo "error: the tab bar was not built from remote values" >&2; exit 1 ;;

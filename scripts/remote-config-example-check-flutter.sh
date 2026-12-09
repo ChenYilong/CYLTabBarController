@@ -36,6 +36,9 @@ if [[ -z "$line" ]]; then
   exit 1
 fi
 echo "result: $line"
+# [EN] The screen with the result, for the documents (an artifact next to the logcat; failed checks keep it too). [CN] 显示结果的屏幕，供文档使用（与 logcat 一起作为制品；检查失败时也保留）。
+sleep 2
+adb exec-out screencap -p > "${LOG%-logcat.txt}-screen.png" || true
 
 if [[ -n "${CYL_EXPECT_SOURCE:-}" ]]; then
   case "$line" in *"source=$CYL_EXPECT_SOURCE remote=true"*) ;; *) echo "error: expected source=$CYL_EXPECT_SOURCE remote=true" >&2; exit 1 ;; esac

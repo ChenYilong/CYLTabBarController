@@ -204,7 +204,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: remote-config-example-logcat
-          path: build/remote-config-example-logcat.txt
+          path: |
+            build/remote-config-example-logcat.txt
+            build/remote-config-example-screen.png
           if-no-files-found: ignore
 
   # [EN] The iOS demo (Example-Swift) with the Firebase SDK source (owner, 2026-12-09: the core does not depend on Firebase, the example
@@ -330,7 +332,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: remote-config-example-flutter-logcat
-          path: build/remote-config-example-flutter-logcat.txt
+          path: |
+            build/remote-config-example-flutter-logcat.txt
+            build/remote-config-example-flutter-screen.png
           if-no-files-found: ignore
 
   # [EN] The React Native example with React Native Firebase (in the example's package.json only): install, the demo's Jest tests, a release
@@ -411,7 +415,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: remote-config-example-react-native-logcat
-          path: build/remote-config-example-react-native-logcat.txt
+          path: |
+            build/remote-config-example-react-native-logcat.txt
+            build/remote-config-example-react-native-screen.png
           if-no-files-found: ignore
 
   # [EN] The HarmonyOS and mini program demos' Firebase source (REST as the registered Web app; Firebase has no SDK for either): their own REST
