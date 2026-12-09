@@ -84,6 +84,7 @@
 | `CYL_FIREBASE_APP_ID_ANDROID` | `1:175116367668:android:fc119109d931ecf28e9761` | `client[0].client_info.mobilesdk_app_id` |
 | `CYL_GOOGLE_SERVICES_JSON_BASE64`（Flutter 示例的 Android 应用 / the Flutter example's Android app） | `1:175116367668:android:d14509258b34c2518e9761`，包名 / package `com.cyl.tabbar.flutter_cyltabbar_example`；同一个 Android key / the same Android key | `client[1].client_info.mobilesdk_app_id`（2026-12-09 的新文件 / the new file of 2026-12-09） |
 | `CYL_GOOGLE_SERVICES_JSON_BASE64`（React Native 示例的 Android 应用 / the React Native example's Android app） | `1:175116367668:android:3062be14eb7e6c2e8e9761`，包名 / package `cyltabbar.example`；同一个 Android key / the same Android key | `client[2].client_info.mobilesdk_app_id`（2026-12-09 的第二个新文件，三个 Android 应用都在其中 / the second new file of 2026-12-09, which holds all three Android apps） |
+| `CYL_FIREBASE_WEB_CONFIG_JSON_BASE64`（Web 应用，HarmonyOS 与小程序 / the Web app, for HarmonyOS and the mini program） | `appId` `1:175116367668:web:d9965b0500f62dc58e9761`，`projectId` `chenyilong1010`；Web key `AIzaSyBC…aeJUw`，与 Android key、iOS key 都不同 / a Web key that differs from both the Android key and the iOS key | 控制台 Web 应用的 `firebaseConfig`（2026-12-09），写成 JSON 后 base64 / the console's `firebaseConfig` of the Web app (2026-12-09), as JSON, then base64 |
 
 | 中文 | English |
 |:---|:---|
