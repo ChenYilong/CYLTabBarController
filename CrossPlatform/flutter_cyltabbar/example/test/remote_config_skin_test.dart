@@ -85,7 +85,31 @@ void main() {
     final merged = remoteConfigMerge(remoteConfigDefaults(), remoteConfigValuesFromTemplate(bundled));
     final configuration = tabBarConfiguration(overlayOf(merged, 1), dark: false);
     expect(configuration[kThemeIdentifier], 'campaign');
-    expect(((configuration[kThemes] as Map)['campaign'] as Map)['CYLTabBarBackgroundColor'], '#004D40');
+    final campaign = (configuration[kThemes] as Map)['campaign'] as Map;
+    expect(campaign['CYLTabBarBackgroundColor'], '#004D40');
+    // [EN] Its white tint would hide the badge's white text: the badge keeps its red. [CN] 其白色强调色会使角标的白色文字看不见：角标保持红色。
+    expect(campaign.containsKey('CYLTabBarItemBadgeBackgroundColor'), isFalse);
+    expect(isLightColor('#FFFFFF'), isTrue);
+    expect(isLightColor('#FF3B30'), isFalse);
+    expect(isLightColor('white'), isFalse);
+    expect(isLightColor(null), isFalse);
+  });
+
+  test('bundled tab images replace the symbols (Android); the badges and the holiday icons stay', () {
+    List<Map<String, Object?>> items(String template) {
+      final merged = remoteConfigMerge(remoteConfigDefaults(), remoteConfigValuesFromTemplate(template));
+      return (tabBarConfiguration(overlayOf(merged, 1), dark: false, tabImages: kBundledTabImages)[kItems] as List).cast<Map<String, Object?>>();
+    }
+
+    final campaign = items(bundled);
+    expect(campaign[1]['CYLTabBarItemImage'], 'flutter-asset:assets/message_normal.png');
+    expect(campaign[1][kBadgeValue], 'NEW');
+    expect('${items(FakeRemoteConfigServer.withPublished(bundled, 'Christmas'))[0]['CYLTabBarItemImage']}', startsWith('flutter-asset:assets/theme/'));
+    for (final images in kBundledTabImages.values) {
+      for (final image in images.values) {
+        expect(File('$image'.replaceFirst('flutter-asset:', '')).existsSync(), isTrue, reason: '$image');
+      }
+    }
   });
 
   test('the client: pending becomes active at the next launch, button fetches are throttled for 3 s', () {

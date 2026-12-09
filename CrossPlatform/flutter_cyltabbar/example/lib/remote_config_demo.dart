@@ -311,7 +311,7 @@ class _RemoteConfigDemoPageState extends State<RemoteConfigDemoPage> {
         ),
       ),
       bottomNavigationBar: CYLTabBar(
-        configuration: tabBarConfiguration(_overlay, dark: _dark),
+        configuration: tabBarConfiguration(_overlay, dark: _dark, tabImages: Platform.isAndroid ? kBundledTabImages : null),
         selectedIndex: _selected,
         onTabSelect: (index, identifier) => setState(() => _selected = index),
       ),
