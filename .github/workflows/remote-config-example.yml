@@ -142,6 +142,17 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4
 
+      # [EN] Robolectric downloads its android-all jar into ~/.m2 on the first test run (setup-gradle caches ~/.gradle only); run 48220130498 lost all
+      #      20 tests to a failed download (MavenArtifactFetcher, IOException). Keyed by the version catalog, which pins the Robolectric version.
+      # [CN] Robolectric 首次运行测试时把 android-all jar 下载到 ~/.m2（setup-gradle 只缓存 ~/.gradle）；run 48220130498 因下载失败（MavenArtifactFetcher，
+      #      IOException）丢掉了全部 20 个测试。以固定 Robolectric 版本的版本目录为键。
+      - name: Cache the Robolectric jars 缓存 Robolectric jar
+        uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository/org/robolectric
+          key: robolectric-${{ runner.os }}-${{ hashFiles('Example-Android/gradle/libs.versions.toml') }}
+          restore-keys: robolectric-${{ runner.os }}-
+
       - name: Enable KVM 启用 KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
