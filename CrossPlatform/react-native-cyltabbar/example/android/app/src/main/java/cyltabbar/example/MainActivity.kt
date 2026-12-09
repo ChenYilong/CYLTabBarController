@@ -17,7 +17,7 @@ class MainActivity : ReactActivity() {
    * Returns the name of the main component registered from JavaScript. This is used to schedule
    * rendering of the component.
    */
-  override fun getMainComponentName(): String = "CyltabbarExample"
+  override fun getMainComponentName(): String = MAIN_COMPONENT
 
   /**
    * Returns the instance of the [ReactActivityDelegate]. We use [DefaultReactActivityDelegate]
@@ -32,7 +32,7 @@ class MainActivity : ReactActivity() {
         //      release APK 内含 JavaScript，无需 Metro）。只接受 index.js 为此注册的组件。
         override fun getMainComponentName(): String =
             plainActivity.intent?.getStringExtra(EXTRA_MAIN_COMPONENT)?.takeIf { it in LAUNCHABLE_COMPONENTS }
-                ?: super.getMainComponentName()
+                ?: MAIN_COMPONENT
 
         override fun getLaunchOptions(): Bundle? =
             plainActivity.intent?.getStringExtra(EXTRA_REMOTE_CONFIG_MODE)?.takeIf { it == "live" }?.let { mode ->
@@ -41,6 +41,7 @@ class MainActivity : ReactActivity() {
       }
 
   private companion object {
+    const val MAIN_COMPONENT = "CyltabbarExample"
     const val EXTRA_MAIN_COMPONENT = "cylMainComponent"
     const val EXTRA_REMOTE_CONFIG_MODE = "cylRemoteConfigMode"
     val LAUNCHABLE_COMPONENTS = setOf("CYLRemoteConfigDemo")
