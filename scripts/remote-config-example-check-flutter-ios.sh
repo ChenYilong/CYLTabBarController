@@ -34,7 +34,22 @@ flutter pub get >/dev/null  # NOSONAR githubactions:S8550 (lock files are never 
 # [EN] A clean app bundle: the Runner phase only copies the plist when it exists, so an older build's copy would stay.
 # [CN] 干净的 App 包：Runner 的构建阶段只在 plist 存在时复制，旧构建里的副本会留下来。
 rm -rf "$EXAMPLE/build/ios/iphonesimulator/Runner.app"
-flutter build ios --simulator --debug -t lib/remote_config_demo.dart --dart-define=CYL_REMOTE_CONFIG_MODE=live
+build_app() {
+  flutter build ios --simulator --debug -t lib/remote_config_demo.dart --dart-define=CYL_REMOTE_CONFIG_MODE=live 2>&1 | tee "$BUILD_LOG"
+  return "${PIPESTATUS[0]}"
+}
+BUILD_LOG="$(mktemp)"
+if ! build_app; then
+  # [EN] One retry when SwiftPM could not fetch the binary artifacts (Firebase, gRPC, abseil, Lottie); the partial downloads are cleared first.
+  # [CN] SwiftPM 没能下载二进制产物（Firebase、gRPC、abseil、Lottie）时重试一次，先清掉下了一半的文件。
+  grep -qE "could not be mapped to an artifact|Could not resolve package dependencies" "$BUILD_LOG" || exit 1
+  echo "SwiftPM artifact download failed; clearing partial artifacts and retrying in 30 s"
+  rm -rf "$HOME"/Library/Developer/Xcode/DerivedData/Runner-*/SourcePackages/artifacts
+  [[ "${CI:-}" == "true" ]] && rm -rf "$HOME/Library/Caches/org.swift.swiftpm/artifacts"
+  sleep 30
+  build_app
+fi
+rm -f "$BUILD_LOG"
 APP="$EXAMPLE/build/ios/iphonesimulator/Runner.app"
 [[ -f "$APP/GoogleService-Info.plist" ]] && echo "app bundle: has GoogleService-Info.plist" || echo "app bundle: no GoogleService-Info.plist"
 
