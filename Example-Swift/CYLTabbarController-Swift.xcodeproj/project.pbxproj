@@ -259,6 +259,7 @@
 				922DCED91FF63399005C89BE /* Sources */,
 				922DCEDA1FF63399005C89BE /* Frameworks */,
 				922DCEDB1FF63399005C89BE /* Resources */,
+				CAFEF100000000000000A301 /* Copy GoogleService-Info.plist */,
 			);
 			buildRules = (
 			);
@@ -337,6 +338,24 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXResourcesBuildPhase section */
+
+/* Begin PBXShellScriptBuildPhase section */
+		CAFEF100000000000000A301 /* Copy GoogleService-Info.plist */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputPaths = (
+			);
+			name = "Copy GoogleService-Info.plist";
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "# Firebase in the example only (owner, 2026-12-09). The plist is never committed (.gitignore): scripts/write-firebase-settings.py\n# writes it from CYL_GOOGLE_SERVICE_INFO_PLIST_SWIFT_BASE64. Without it the demo uses its fake server.\nPLIST=\"$SRCROOT/GoogleService-Info.plist\"\nif [ -f \"$PLIST\" ]; then\n  cp \"$PLIST\" \"$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH/GoogleService-Info.plist\"\nelse\n  # An earlier build's copy must not stay in the app.\n  rm -f \"$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH/GoogleService-Info.plist\"\nfi\n";
+		};
+/* End PBXShellScriptBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
 		922DCED91FF63399005C89BE /* Sources */ = {

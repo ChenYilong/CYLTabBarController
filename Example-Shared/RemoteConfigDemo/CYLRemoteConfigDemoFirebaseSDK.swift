@@ -4,13 +4,15 @@
 //  [EN] The Firebase SDK source of the Remote Config demo (owner, 2026-12-09: the core does not depend on Firebase, the example
 //       integrates the Firebase SDK). Only the example links `FirebaseRemoteConfig` (Swift package firebase-ios-sdk); the library
 //       still sees nothing but a `CYLRemoteConfigSource` that answers with Firebase-shaped string values, which its
-//       `CYLRemoteConfigLoader` maps and merges like every other source. No `GoogleService-Info.plist` is in the repository: the app is
-//       configured from the same `CYL_FIREBASE_*` variables the REST source reads, passed at launch (`SIMCTL_CHILD_` with simctl).
+//       `CYLRemoteConfigLoader` maps and merges like every other source. Two ways to configure Firebase: the standard one, a bundled
+//       `GoogleService-Info.plist` (`configureFromBundledPlist`, never committed, written from a secret), and, without a plist, the same
+//       `CYL_FIREBASE_*` variables the REST source reads, passed at launch (`SIMCTL_CHILD_` with simctl).
 //       A target that compiles this folder without the package builds without this source (`canImport`), and the demo falls back to REST.
 //  [CN] Remote Config 演示的 Firebase SDK 来源（负责人，2026-12-09：核心库不依赖 Firebase，示例集成 Firebase SDK）。只有示例链接
 //       `FirebaseRemoteConfig`（Swift 包 firebase-ios-sdk）；库看到的仍只是一个 `CYLRemoteConfigSource`，返回 Firebase 形式的字符串值，
-//       由库的 `CYLRemoteConfigLoader` 像其他来源一样映射并合并。仓库中没有 `GoogleService-Info.plist`：App 由 REST 来源读取的同一组
-//       `CYL_FIREBASE_*` 变量配置，在启动时传入（simctl 时加 `SIMCTL_CHILD_` 前缀）。编译此目录但没有该包的 target 不包含此来源（`canImport`），
+//       由库的 `CYLRemoteConfigLoader` 像其他来源一样映射并合并。配置 Firebase 有两种方式：标准方式，即打包的 `GoogleService-Info.plist`
+//       （`configureFromBundledPlist`，从不提交，由 secret 写出）；没有 plist 时，使用 REST 来源读取的同一组 `CYL_FIREBASE_*` 变量，
+//       在启动时传入（simctl 时加 `SIMCTL_CHILD_` 前缀）。编译此目录但没有该包的 target 不包含此来源（`canImport`），
 //       演示回退到 REST。
 //
 
@@ -51,6 +53,44 @@ final class CYLRemoteConfigDemoFirebaseSDK: CYLRemoteConfigDemoSource, @unchecke
     /// [EN] The format Firebase Installations accepts. [CN] Firebase Installations 接受的格式。
     static func isWellFormedAPIKey(_ key: String) -> Bool {
         key.count == 39 && key.hasPrefix("A")
+    }
+
+    /// [EN] The options read from the bundled `GoogleService-Info.plist`, once the default app was configured from them.
+    /// [CN] 默认 App 由打包的 `GoogleService-Info.plist` 配置后，从中读取的选项。
+    nonisolated(unsafe) private static var bundledOptions: FirebaseOptions?
+
+    /**
+     * [EN] The standard Firebase setup, called by the app delegate at launch: when the app bundles `GoogleService-Info.plist` (the build
+     *      phase copies `Example-Swift/GoogleService-Info.plist`, written by `scripts/write-firebase-settings.py swift` and never committed),
+     *      the default app is configured from it. Unlike `FirebaseApp.configure()`, a plist with a malformed `API_KEY` is refused instead of
+     *      crashing in Firebase Installations (I-FIS008000). Returns the problem, or nil when the app was configured or no plist is bundled.
+     * [CN] 标准的 Firebase 设置，由 App delegate 在启动时调用：App 打包了 `GoogleService-Info.plist` 时（构建阶段复制
+     *      `Example-Swift/GoogleService-Info.plist`，由 `scripts/write-firebase-settings.py swift` 写出，从不提交），用它配置默认 App。与
+     *      `FirebaseApp.configure()` 不同，`API_KEY` 格式错误的 plist 会被拒绝，而不是在 Firebase Installations 中崩溃（I-FIS008000）。
+     *      返回问题；已配置或没有打包 plist 时返回 nil。
+     */
+    @discardableResult
+    static func configureFromBundledPlist(in bundle: Bundle = .main) -> String? {
+        guard FirebaseApp.app() == nil, let path = bundle.path(forResource: "GoogleService-Info", ofType: "plist") else { return nil }
+        guard let options = FirebaseOptions(contentsOfFile: path) else {
+            return "GoogleService-Info.plist could not be read."
+        }
+        guard isWellFormedAPIKey(options.apiKey ?? "") else {
+            return "GoogleService-Info.plist has no Firebase API key (API_KEY: 39 characters, starting with A)."
+        }
+        FirebaseApp.configure(options: options)
+        bundledOptions = options
+        return nil
+    }
+
+    /**
+     * [EN] The source for the default app configured from the bundled plist; nil when the app bundles none.
+     * [CN] 由打包的 plist 配置的默认 App 所对应的来源；App 没有打包 plist 时为 nil。
+     */
+    static func bundled() -> CYLRemoteConfigDemoFirebaseSDK? {
+        guard let options = bundledOptions else { return nil }
+        return CYLRemoteConfigDemoFirebaseSDK(projectId: options.projectID ?? "", apiKey: options.apiKey ?? "", appId: options.googleAppID,
+                                              bundleId: options.bundleID)
     }
 
     /**

@@ -7,14 +7,15 @@
     CYL_FIREBASE_WEB_REFERER               optional, plain text: the site the Web API key is restricted to, sent as Referer
     CYL_GOOGLE_SERVICE_INFO_PLIST_FLUTTER_BASE64   GoogleService-Info.plist of the iOS app com.cyl.tabbar.flutterCyltabbarExample -> Flutter ios/Runner
     CYL_GOOGLE_SERVICE_INFO_PLIST_RN_BASE64        GoogleService-Info.plist of the iOS app cyltabbar.example -> React Native ios/CyltabbarExample
-    (The native iOS demo, Example-Swift, needs no file: it builds FirebaseOptions from the CYL_FIREBASE_* variables, Mac session.)
+    CYL_GOOGLE_SERVICE_INFO_PLIST_SWIFT_BASE64     optional: GoogleService-Info.plist of the iOS app WeMadeCode.CYLTabBarController-Swift -> Example-Swift
+    (Without it the native iOS demo builds FirebaseOptions from the CYL_FIREBASE_* variables, Mac session.)
 
-A variable that is not set is skipped. Arguments name the examples a CI job needs (android, flutter, react-native, web; default: all): a set
+A variable that is not set is skipped. Arguments name the examples a CI job needs (android, flutter, react-native, swift, web; default: all): a set
 variable that lacks what one of them needs (e.g. its Android package) fails with exit code 1; for the other examples it is only a warning.
 Python 3 standard library only. Locally: export the variables (or put the plain files in place by hand), then `python3 scripts/write-firebase-settings.py`.
 
 [CN] 由与 GitHub secrets 同名的环境变量（docs/Remote-Config-Example.md，“GitHub secrets”）写出示例的 Firebase 设置文件，检查其内容，且从不打印密钥。
-这些文件都在 .gitignore 中；库从不读取它们（Firebase 只在示例中）。变量未设置时跳过。参数指定 CI 任务需要的示例（android、flutter、react-native、web；默认全部）：已设置的变量缺少其中某个示例所需内容（如其 Android 包名）时退出码为 1；其他示例只给出警告。仅使用 Python 3 标准库。
+这些文件都在 .gitignore 中；库从不读取它们（Firebase 只在示例中）。变量未设置时跳过。参数指定 CI 任务需要的示例（android、flutter、react-native、swift、web；默认全部）：已设置的变量缺少其中某个示例所需内容（如其 Android 包名）时退出码为 1；其他示例只给出警告。仅使用 Python 3 标准库。
 本机：导出这些变量（或手动放好明文文件），再运行 `python3 scripts/write-firebase-settings.py`。
 """
 import base64
@@ -31,11 +32,12 @@ GOOGLE_SERVICES = [
     ('flutter', 'CrossPlatform/flutter_cyltabbar/example/android/app/google-services.json', 'com.cyl.tabbar.flutter_cyltabbar_example'),
     ('react-native', 'CrossPlatform/react-native-cyltabbar/example/android/app/google-services.json', 'cyltabbar.example'),
 ]
-EXAMPLES = ('android', 'flutter', 'react-native', 'web')
+EXAMPLES = ('android', 'flutter', 'react-native', 'swift', 'web')
 # [EN] Where each iOS GoogleService-Info.plist goes, and the bundle ID it must name. [CN] 每个 iOS GoogleService-Info.plist 的位置，以及其中必须写明的 bundle ID。
 GOOGLE_SERVICE_INFO = [
     ('flutter', 'CYL_GOOGLE_SERVICE_INFO_PLIST_FLUTTER_BASE64', 'CrossPlatform/flutter_cyltabbar/example/ios/Runner/GoogleService-Info.plist', 'com.cyl.tabbar.flutterCyltabbarExample'),
     ('react-native', 'CYL_GOOGLE_SERVICE_INFO_PLIST_RN_BASE64', 'CrossPlatform/react-native-cyltabbar/example/ios/CyltabbarExample/GoogleService-Info.plist', 'cyltabbar.example'),
+    ('swift', 'CYL_GOOGLE_SERVICE_INFO_PLIST_SWIFT_BASE64', 'Example-Swift/GoogleService-Info.plist', 'WeMadeCode.CYLTabBarController-Swift'),
 ]
 WEB_JSON = 'CrossPlatform/harmonyos-cyltabbar/entry/src/main/resources/rawfile/RemoteConfigDemo/cyl_firebase_web_config.json'
 WEB_JS = 'CrossPlatform/wechat-miniprogram-cyltabbar/example/miniprogram/utils/cyl_firebase_web_config.js'

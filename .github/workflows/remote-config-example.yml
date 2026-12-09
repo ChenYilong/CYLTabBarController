@@ -223,12 +223,24 @@ jobs:
           xcrun simctl boot "$DEVICE"
           xcrun simctl bootstatus "$DEVICE" -b
 
+      # [EN] The standard setup when the optional secret exists: Example-Swift/GoogleService-Info.plist, bundled by the build phase and read
+      #      at launch (AppDelegate); the CYL_FIREBASE_* variables are then left out, so the plist path is the one tested. Without the secret
+      #      the variables configure Firebase as before.
+      # [CN] 有可选 secret 时使用标准设置：Example-Swift/GoogleService-Info.plist 由构建阶段打包，启动时读取（AppDelegate）；此时不传
+      #      CYL_FIREBASE_* 变量，测试的就是 plist 路径。没有该 secret 时仍由这些变量配置 Firebase。
+      - name: Write the Firebase settings 写出 Firebase 设置
+        id: settings
+        continue-on-error: true
+        env:
+          CYL_GOOGLE_SERVICE_INFO_PLIST_SWIFT_BASE64: ${{ secrets.CYL_GOOGLE_SERVICE_INFO_PLIST_SWIFT_BASE64 }}
+        run: python3 scripts/write-firebase-settings.py swift
+
       - name: Build and run the demo 构建并运行演示
         env:
-          CYL_FIREBASE_PROJECT_ID: ${{ secrets.CYL_FIREBASE_PROJECT_ID }}
-          CYL_FIREBASE_API_KEY: ${{ secrets.CYL_FIREBASE_API_KEY }}
-          CYL_FIREBASE_APP_ID_IOS: ${{ secrets.CYL_FIREBASE_APP_ID_IOS }}
-          CYL_EXPECT_SOURCE: ${{ secrets.CYL_FIREBASE_APP_ID_IOS != '' && 'FirebaseSDK' || '' }}
+          CYL_FIREBASE_PROJECT_ID: ${{ secrets.CYL_GOOGLE_SERVICE_INFO_PLIST_SWIFT_BASE64 == '' && secrets.CYL_FIREBASE_PROJECT_ID || '' }}
+          CYL_FIREBASE_API_KEY: ${{ secrets.CYL_GOOGLE_SERVICE_INFO_PLIST_SWIFT_BASE64 == '' && secrets.CYL_FIREBASE_API_KEY || '' }}
+          CYL_FIREBASE_APP_ID_IOS: ${{ secrets.CYL_GOOGLE_SERVICE_INFO_PLIST_SWIFT_BASE64 == '' && secrets.CYL_FIREBASE_APP_ID_IOS || '' }}
+          CYL_EXPECT_SOURCE: ${{ (secrets.CYL_GOOGLE_SERVICE_INFO_PLIST_SWIFT_BASE64 != '' || secrets.CYL_FIREBASE_APP_ID_IOS != '') && 'FirebaseSDK' || '' }}
         run: bash scripts/remote-config-example-check-ios.sh
 
       - name: Demo log 演示日志

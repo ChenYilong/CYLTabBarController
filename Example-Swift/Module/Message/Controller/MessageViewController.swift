@@ -32,5 +32,13 @@ class MessageViewController: UIViewController {
         super.viewDidLoad()
 
         view.backgroundColor = UIColor.gray
+        // [EN] The Remote Config demo (Firebase SDK with a bundled GoogleService-Info.plist, else the fake server); on the second tab, as new
+        //      demo entries never go on the first one (docs/instructions/examples.md). It replaces the window's root for the rest of the run.
+        // [CN] Remote Config 演示（打包了 GoogleService-Info.plist 时为 Firebase SDK，否则为 fake 服务器）；放在第二个 Tab，新的演示入口
+        //      从不放在第一个 Tab（docs/instructions/examples.md）。它在本次运行余下的时间里替换 window 的根控制器。
+        navigationItem.rightBarButtonItem = UIBarButtonItem(title: "Remote Config", primaryAction: UIAction { [weak self] _ in
+            guard let window = self?.view.window else { return }
+            CYLRemoteConfigDemo.start(in: window)
+        })
     }
 }

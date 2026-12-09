@@ -59,6 +59,10 @@ for attempt in 1 2 3; do
     sleep 1
   done
   kill "$launcher" 2>/dev/null || true
+  # [EN] The log is uploaded as a CI artifact: any Google API key in it (an SDK error can quote one) is replaced first.
+  # [CN] 日志会作为 CI 产物上传：先替换其中的 Google API key（SDK 的错误信息可能包含它）。
+  sed -i.bak -E 's/AIza[0-9A-Za-z_-]{35}/AIza<redacted>/g' "$LOG" && rm -f "$LOG.bak"
+  line="$(printf '%s' "$line" | sed -E 's/AIza[0-9A-Za-z_-]{35}/AIza<redacted>/g')"
   echo "attempt $attempt: ${line:-no result line}"
   case "$line" in
     *"remote=true"*) break ;;

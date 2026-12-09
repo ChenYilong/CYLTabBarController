@@ -11,8 +11,9 @@
 //          unless the launch argument `-CYLRemoteConfigMode live|pending` asks for it (for scripts).
 //       B. Live: "Fetch & apply now", or a real-time update (the server tells the app after a publish): activated at once, same tab bar.
 //       C. "Fetch, apply at next launch": stored, activated at the next cold start; the screen does not change now.
-//       Started when the process has `CYL_REMOTE_CONFIG_DEMO=1` (`SIMCTL_CHILD_CYL_REMOTE_CONFIG_DEMO=1` with simctl). Source, first match:
-//       `CYL_REMOTE_CONFIG_TEMPLATE_URL` (TemplateUrl), `CYL_FIREBASE_PROJECT_ID` + `CYL_FIREBASE_API_KEY` + `CYL_FIREBASE_APP_ID_IOS`
+//       Started when the process has `CYL_REMOTE_CONFIG_DEMO=1` (`SIMCTL_CHILD_CYL_REMOTE_CONFIG_DEMO=1` with simctl) or the launch argument
+//       `-CYLRemoteConfigDemo YES`, or from the "Remote Config" button of the second tab. Source, first match:
+//       `CYL_REMOTE_CONFIG_TEMPLATE_URL` (TemplateUrl), a bundled `GoogleService-Info.plist` (FirebaseSDK, the standard setup), `CYL_FIREBASE_PROJECT_ID` + `CYL_FIREBASE_API_KEY` + `CYL_FIREBASE_APP_ID_IOS`
 //       (FirebaseSDK when the example links firebase-ios-sdk, else FirebaseRest; `CYL_FIREBASE_TRANSPORT=rest` forces REST;
 //       `CYL_FIREBASE_BUNDLE_ID` optional), else the fake server (FakeServer). Launch arguments for scripts, read before
 //       anything else: `-CYLFakeOffline YES|NO`, `-CYLFakePublish <skin>` (with `-CYLFakeFollows YES|NO`), `-CYLRemoteConfigMode live|pending`.
@@ -26,8 +27,9 @@
 //       A. 启动时：最近一次已激活的值（待生效的先激活）在第一帧之前决定皮肤；不拉取，除非启动参数 `-CYLRemoteConfigMode live|pending` 要求（供脚本使用）。
 //       B. 实时：“Fetch & apply now”或实时更新（服务器发布后通知 App）：立即激活，TabBar 不变。
 //       C. “Fetch, apply at next launch”：保存，下次冷启动时激活；当前屏幕不变。
-//       进程带 `CYL_REMOTE_CONFIG_DEMO=1` 时启动（simctl 时为 `SIMCTL_CHILD_CYL_REMOTE_CONFIG_DEMO=1`）。来源按顺序取第一个匹配的：
-//       `CYL_REMOTE_CONFIG_TEMPLATE_URL`（TemplateUrl）、`CYL_FIREBASE_PROJECT_ID` + `CYL_FIREBASE_API_KEY` + `CYL_FIREBASE_APP_ID_IOS`（示例链接 firebase-ios-sdk 时为 FirebaseSDK，否则为 FirebaseRest；
+//       进程带 `CYL_REMOTE_CONFIG_DEMO=1`（simctl 时为 `SIMCTL_CHILD_CYL_REMOTE_CONFIG_DEMO=1`）或启动参数 `-CYLRemoteConfigDemo YES` 时启动，
+//       也可从第二个 Tab 的 “Remote Config” 按钮进入。来源按顺序取第一个匹配的：
+//       `CYL_REMOTE_CONFIG_TEMPLATE_URL`（TemplateUrl）、打包的 `GoogleService-Info.plist`（FirebaseSDK，标准设置）、`CYL_FIREBASE_PROJECT_ID` + `CYL_FIREBASE_API_KEY` + `CYL_FIREBASE_APP_ID_IOS`（示例链接 firebase-ios-sdk 时为 FirebaseSDK，否则为 FirebaseRest；
 //       `CYL_FIREBASE_TRANSPORT=rest` 强制使用 REST；`CYL_FIREBASE_BUNDLE_ID` 可选），否则为 fake 服务器（FakeServer）。供脚本使用的启动参数（最先读取）：`-CYLFakeOffline YES|NO`、
 //       `-CYLFakePublish <皮肤>`（可加 `-CYLFakeFollows YES|NO`）、`-CYLRemoteConfigMode live|pending`。结果行写到 stdout、NSLog 与数据容器中的
 //       `tmp/remote-config-demo.log`（格式见上）。
@@ -43,10 +45,14 @@ enum CYLRemoteConfigDemo {
     /// [EN] Posted on the main queue when the line, the skin or a switch changed; the pages repaint. [CN] 结果行、皮肤或开关变化时在主队列发送；页面重绘。
     static let didUpdate = Notification.Name("CYLRemoteConfigDemoDidUpdate")
 
-    /// [EN] True when the process was started for this demo. [CN] 进程是为本演示启动的。
+    /// [EN] True when the process was started for this demo: the variable `CYL_REMOTE_CONFIG_DEMO=1` (the scripts) or the launch argument
+    ///      `-CYLRemoteConfigDemo YES` (an Xcode scheme, simctl). [CN] 进程是为本演示启动的：变量 `CYL_REMOTE_CONFIG_DEMO=1`（脚本）或启动参数
+    ///      `-CYLRemoteConfigDemo YES`（Xcode scheme、simctl）。
     static var isRequested: Bool {
-        ProcessInfo.processInfo.environment["CYL_REMOTE_CONFIG_DEMO"] == "1"
+        ProcessInfo.processInfo.environment["CYL_REMOTE_CONFIG_DEMO"] == "1" || UserDefaults.standard.bool(forKey: "CYLRemoteConfigDemo")
     }
+
+    private static var isStarted = false
 
     private static let pageIdentifiers = ["home", "message", "me"]
     private static let minimumFetchInterval: TimeInterval = 3
@@ -83,6 +89,14 @@ enum CYLRemoteConfigDemo {
         if !value("CYL_REMOTE_CONFIG_TEMPLATE_URL").isEmpty {
             return CYLRemoteConfigDemoTemplateURL(url: value("CYL_REMOTE_CONFIG_TEMPLATE_URL"))
         }
+        #if canImport(FirebaseRemoteConfig) && canImport(FirebaseCore)
+        // [EN] The standard setup first: a bundled GoogleService-Info.plist configured the default app at launch (AppDelegate), so the
+        //      CYL_FIREBASE_* variables below are not used. [CN] 先用标准设置：启动时打包的 GoogleService-Info.plist 已配置默认 App（AppDelegate），
+        //      因此不使用下面的 CYL_FIREBASE_* 变量。
+        if let bundled = CYLRemoteConfigDemoFirebaseSDK.bundled() {
+            return bundled
+        }
+        #endif
         if !value("CYL_FIREBASE_PROJECT_ID").isEmpty, !value("CYL_FIREBASE_API_KEY").isEmpty, !value("CYL_FIREBASE_APP_ID_IOS").isEmpty {
             let bundleId = value("CYL_FIREBASE_BUNDLE_ID").isEmpty ? (Bundle.main.bundleIdentifier ?? "") : value("CYL_FIREBASE_BUNDLE_ID")
             #if canImport(FirebaseRemoteConfig) && canImport(FirebaseCore)
@@ -112,6 +126,11 @@ enum CYLRemoteConfigDemo {
         // [EN] stdout is a pipe under `simctl launch --console-pty`: line buffered, so the result line is not held back.
         // [CN] 在 `simctl launch --console-pty` 下 stdout 是管道：设为行缓冲，结果行不会被延迟。
         setvbuf(stdout, nil, _IOLBF, 0)
+        // [EN] Once per process: the pages, the observers and the real-time listener are set up a single time (the in-app entry replaces
+        //      the window's root, so there is no way back to call it again). [CN] 每个进程一次：页面、观察者与实时监听器只设置一次
+        //      （App 内入口替换了 window 的根控制器，无法返回再次调用）。
+        guard !isStarted else { return }
+        isStarted = true
         self.window = window
         source = source(from: environment)
         // [EN] The scripts' hand on the fake server, before anything reads it. [CN] 脚本对 fake 服务器的操作，在任何读取之前。

@@ -66,8 +66,15 @@ for _ in $(seq 1 60); do
   [[ -n "$line" ]] && break
   sleep 2
 done
-grep -o 'CYLRemoteConfigDemo: .*' "$LOG" || true
 xcrun simctl terminate "$DEVICE" "$BUNDLE_ID" 2>/dev/null || true
+kill "$STREAM" 2>/dev/null || true
+# [EN] The log is printed and uploaded as a CI artifact: any Google API key in it (an SDK error can quote one) is replaced first.
+#      GitHub masks the base64 secret, not the key inside the plist.
+# [CN] 日志会被输出并作为 CI 产物上传：先替换其中的 Google API key（SDK 的错误信息可能包含它）。GitHub 只遮盖 base64 的 secret，
+#      不遮盖 plist 里的 key。
+sed -i.bak -E 's/AIza[0-9A-Za-z_-]{35}/AIza<redacted>/g' "$LOG" && rm -f "$LOG.bak"
+line="$(printf '%s' "$line" | sed -E 's/AIza[0-9A-Za-z_-]{35}/AIza<redacted>/g')"
+grep -o 'CYLRemoteConfigDemo: .*' "$LOG" || true
 if [[ -z "$line" ]]; then
   grep -iE 'error|exception|fatal' "$LOG" | tail -30 >&2 || true
   echo "error: no fetch result line in the app's log" >&2
