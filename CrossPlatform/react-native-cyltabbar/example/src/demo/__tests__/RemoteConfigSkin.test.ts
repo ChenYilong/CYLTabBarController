@@ -94,6 +94,11 @@ describe('Remote Config skin demo', () => {
     expect(items[1]?.[BADGE_VALUE]).toBe('NEW');
     expect(items[2]?.[BADGE_VALUE]).toBe('dot');
     expect(items[0]?.[BADGE_VALUE]).toBeUndefined();
+    expect(items[0]?.image).toBe('system:house');
+    // [EN] Own images replace the symbol names (Android), the badges stay. [CN] 自有图片替代符号名（Android），角标保留。
+    const withImages = tabBarItems(overlay, false, { message: { image: 7, selectedImage: 8 } });
+    expect([withImages[1]?.image, withImages[1]?.selectedImage, withImages[1]?.[BADGE_VALUE]]).toEqual([7, 8, 'NEW']);
+    expect(withImages[0]?.image).toBe('system:house');
     const configuration = tabBarConfiguration(overlay, false);
     expect(configuration[THEME_IDENTIFIER]).toBe('Network');
     expect((configuration[THEMES] as Record<string, Record<string, unknown>>).Christmas?.CYLTabBarBackgroundColor).toBe('#166534');

@@ -143,11 +143,20 @@ export function overlayBadges(overlay: Configuration): Badges {
  * [CN] 交给 `CYLTabBar` 的 Tab（`items`）：处于皮肤中的本地 Tab（节日图标，未选中时半透明；或网络图标与标题前缀），每个 Tab 的远程角标键作为额外属性，
  *      因此 Android 核心根据 `CYLTabBarItemBadgeValue` 显示角标。
  */
-export function tabBarItems(overlay: Configuration, dark: boolean): CYLTabBarItem[] {
+/** [EN] A tab's own images, by identifier (`image`, `selectedImage`), used instead of the system symbol names. [CN] 按标识给出的 Tab 自有图片，替代系统符号名。 */
+export type LocalTabImages = Record<string, Pick<CYLTabBarItem, 'image' | 'selectedImage'>>;
+
+/**
+ * [EN] The tabs of the bar. `localImages` replaces the `system:` symbol names, which only iOS draws: on Android a tab without an icon
+ *      also has no badge, because the badge sits on the icon (so the fetched NEW and dot did not show, 2026-12-09).
+ * [CN] TabBar 的 Tab。`localImages` 替代只有 iOS 能绘制的 `system:` 符号名：在 Android 上没有图标的 Tab 也没有角标，因为角标位于图标上
+ *      （因此拉取到的 NEW 与红点没有显示，2026-12-09）。
+ */
+export function tabBarItems(overlay: Configuration, dark: boolean, localImages?: LocalTabImages): CYLTabBarItem[] {
   const skin = skinNamed(shownSkin(overlay, dark), overlay[THEMES]);
   const badges = overlayBadges(overlay);
   return LOCAL_TABS.map((tab, index) => {
-    const item: CYLTabBarItem = { title: tab.title, identifier: tab.identifier, image: `system:${tab.image}`, selectedImage: `system:${tab.image}.fill` };
+    const item: CYLTabBarItem = { title: tab.title, identifier: tab.identifier, image: `system:${tab.image}`, selectedImage: `system:${tab.image}.fill`, ...localImages?.[tab.identifier] };
     const icons = skin.icons;
     if (icons) {
       const icon = THEME_ICONS[icons[index % icons.length]!];

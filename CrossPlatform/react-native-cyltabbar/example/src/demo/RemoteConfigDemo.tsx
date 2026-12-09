@@ -35,7 +35,7 @@
  * 2026-12-08 运行）。
  */
 import { useCallback, useEffect, useReducer, useRef, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, useColorScheme, View } from 'react-native';
+import { Platform, Pressable, ScrollView, StyleSheet, Text, useColorScheme, View } from 'react-native';
 import { CYLTabBar } from 'react-native-cyltabbar';
 
 import {
@@ -57,6 +57,7 @@ import {
   textOn,
   type Configuration,
 } from './RemoteConfigSkin';
+import type { LocalTabImages } from './RemoteConfigSkin';
 import { firebaseSourceIfConfigured } from './RemoteConfigFirebase';
 
 const TEMPLATE_URL =
@@ -109,6 +110,17 @@ const server = new FakeRemoteConfigServer(JSON.stringify(require('./RemoteConfig
 const store = new SkinClientStore();
 /** [EN] The Firebase SDK source, looked up once: undefined without google-services.json. [CN] Firebase SDK 来源，只查找一次：没有 google-services.json 时为 undefined。 */
 const firebase = firebaseSourceIfConfigured();
+/**
+ * [EN] Android draws no `system:` symbol, and a tab without an icon shows no badge: the bundled images of the main demo (App.tsx) there.
+ * [CN] Android 不绘制 `system:` 符号，没有图标的 Tab 也不显示角标：在 Android 上使用主演示（App.tsx）内置的图片。
+ */
+const LOCAL_IMAGES: LocalTabImages | undefined = Platform.OS === 'android'
+  ? {
+      home: { image: require('../assets/home_normal.png'), selectedImage: require('../assets/home_highlight.png') },
+      message: { image: require('../assets/message_normal.png'), selectedImage: require('../assets/message_highlight.png') },
+      me: { image: require('../assets/account_normal.png'), selectedImage: require('../assets/account_highlight.png') },
+    }
+  : undefined;
 
 type Mode = 'live' | 'pending';
 
@@ -218,7 +230,7 @@ function SkinScreen({ onRelaunch, fetchAtLaunch = false }: Readonly<{ onRelaunch
   const serverLine =
     `server v${server.version} skin=${server.skin}${server.offline ? ' (offline)' : ''} | app v${activeVersion} skin=${skin}` +
     ` | server badge message=${serverBadge || 'none'}`;
-  const items = tabBarItems(overlay, dark);
+  const items = tabBarItems(overlay, dark, LOCAL_IMAGES);
 
   return (
     <View style={[styles.screen, { backgroundColor: plate[1] }]}>
