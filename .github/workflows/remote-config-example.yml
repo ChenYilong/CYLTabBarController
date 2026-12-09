@@ -197,6 +197,8 @@ jobs:
         with:
           api-level: 34
           arch: x86_64
+          # [EN] A phone-sized screen (1080 x 2400) for the screenshot in the documents; the default is 320 x 640. [CN] 手机尺寸的屏幕（1080 x 2400），供文档中的截图使用；默认是 320 x 640。
+          profile: pixel_6
           script: bash scripts/remote-config-example-check.sh
 
       - name: Logcat 日志
@@ -333,6 +335,8 @@ jobs:
         with:
           api-level: 34
           arch: x86_64
+          # [EN] A phone-sized screen (1080 x 2400) for the screenshot in the documents; the default is 320 x 640. [CN] 手机尺寸的屏幕（1080 x 2400），供文档中的截图使用；默认是 320 x 640。
+          profile: pixel_6
           script: bash scripts/remote-config-example-check-flutter.sh CrossPlatform/flutter_cyltabbar/example/build/app/outputs/flutter-apk/app-release.apk
 
       - name: Logcat 日志
@@ -416,6 +420,8 @@ jobs:
         with:
           api-level: 34
           arch: x86_64
+          # [EN] A phone-sized screen (1080 x 2400) for the screenshot in the documents; the default is 320 x 640. [CN] 手机尺寸的屏幕（1080 x 2400），供文档中的截图使用；默认是 320 x 640。
+          profile: pixel_6
           script: bash scripts/remote-config-example-check-react-native.sh CrossPlatform/react-native-cyltabbar/example/android/app/build/outputs/apk/release/app-release.apk
 
       - name: Logcat 日志
