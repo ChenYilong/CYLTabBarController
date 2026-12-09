@@ -70,6 +70,21 @@ export function shownSkin(overlay: Configuration, dark: boolean): string {
   return known ? id : DEFAULT_SKIN;
 }
 
+/**
+ * [EN] Whether white text is hard to read on `color` (`#RGB` or `#RRGGBB`; relative luminance above 0.6). Other forms count as dark.
+ * [CN] `color`（`#RGB` 或 `#RRGGBB`）上的白色文字是否难以看清（相对亮度大于 0.6）。其他格式视为深色。
+ */
+export function isLightColor(color: string): boolean {
+  const match = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(color.trim());
+  if (!match) return false;
+  const hex = match[1]!.length === 3 ? [...match[1]!].map((digit) => digit + digit).join('') : match[1]!;
+  const [red, green, blue] = [0, 2, 4].map((start) => {
+    const channel = parseInt(hex.slice(start, start + 2), 16) / 255;
+    return channel <= 0.03928 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * red! + 0.7152 * green! + 0.0722 * blue! > 0.6;
+}
+
 /** [EN] A skin's bar colors as configuration skin values; Default: none (the app's look). [CN] 皮肤的 TabBar 颜色，作为配置中的皮肤值；Default：无。 */
 export function skinValues(skin: CYLSkin): Configuration {
   if (!skin.tint) return {};
@@ -77,9 +92,11 @@ export function skinValues(skin: CYLSkin): Configuration {
   const values: Configuration = {
     CYLTabBarItemTitleColor: normal,
     CYLTabBarItemSelectedTitleColor: skin.tint,
-    // [EN] The tint is also the badges' color, as in the iOS example. [CN] 强调色也是角标颜色，与 iOS 示例相同。
-    CYLTabBarItemBadgeBackgroundColor: skin.tint,
   };
+  // [EN] The tint is also the badges' color, as in the iOS example, unless it is too light for the badge's white text (campaign's white tint
+  //      hid "NEW"); then the badge keeps its red. [CN] 强调色也是角标颜色，与 iOS 示例相同；但强调色太浅、角标的白色文字看不清时除外（campaign 的白色
+  //      强调色使 "NEW" 看不见），此时角标保持红色。
+  if (!isLightColor(skin.tint)) values.CYLTabBarItemBadgeBackgroundColor = skin.tint;
   if (skin.bar) values.CYLTabBarBackgroundColor = skin.bar;
   if (skin.name === DARK_SKIN) values.CYLTabBarUserInterfaceStyle = 'dark';
   if (!skin.icons && !skin.network) {
