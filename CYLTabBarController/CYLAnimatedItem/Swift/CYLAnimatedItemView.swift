@@ -3447,7 +3447,10 @@ private final class CYLAnimatedItemStillCache: @unchecked Sendable {
 
 /// [EN] A color as sRGB components, for the still's key. [CN] 颜色的 sRGB 分量，用于静帧的 key。
 private func cylAnimatedItemStillColorKey(_ color: UIColor) -> String {
-    var red: CGFloat = 0, green: CGFloat = 0, blue: CGFloat = 0, alpha: CGFloat = 0
+    var red: CGFloat = 0
+    var green: CGFloat = 0
+    var blue: CGFloat = 0
+    var alpha: CGFloat = 0
     guard color.getRed(&red, green: &green, blue: &blue, alpha: &alpha) else { return color.description }
     return String(format: "%.3f,%.3f,%.3f,%.3f", red, green, blue, alpha)
 }
