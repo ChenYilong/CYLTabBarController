@@ -9,6 +9,7 @@
 // 2026-12-09（Windows）只运行了这些单元测试；未在设备上运行。
 import 'dart:async';
 import 'dart:convert';
+import 'dart:math' as math;
 
 import 'cyl_skins.dart';
 
@@ -75,13 +76,28 @@ Map<String, Object?> skinValues(CYLSkin skin) {
     if (skin.name == kDarkSkin) 'CYLTabBarUserInterfaceStyle': 'dark',
     'CYLTabBarItemTitleColor': normal,
     'CYLTabBarItemSelectedTitleColor': skin.tint,
-    // [EN] The tint is also the badges' color, as in the iOS example. [CN] 强调色也是角标颜色，与 iOS 示例相同。
-    'CYLTabBarItemBadgeBackgroundColor': skin.tint,
+    // [EN] The tint is also the badges' color, as in the iOS example, unless it is too light for the badge's white text (campaign's white tint
+    //      hid "NEW"); then the badge keeps its red. [CN] 强调色也是角标颜色，与 iOS 示例相同；但强调色太浅、角标的白色文字看不清时除外（campaign 的
+    //      白色强调色使 "NEW" 看不见），此时角标保持红色。
+    if (!isLightColor(skin.tint)) 'CYLTabBarItemBadgeBackgroundColor': skin.tint,
     if (skin.icons == null && skin.network == null) ...{
       'CYLTabBarItemIconColor': normal,
       'CYLTabBarItemSelectedIconColor': skin.tint,
     },
   };
+}
+
+/// [EN] Whether white text is hard to read on `color` (`#RRGGBB`; relative luminance above 0.6). Other forms count as dark. As in the React Native demo.
+/// [CN] `color`（`#RRGGBB`）上的白色文字是否难以看清（相对亮度大于 0.6）。其他格式视为深色。与 React Native 演示相同。
+bool isLightColor(String? color) {
+  final value = _hex(color);
+  if (value == null) return false;
+  double linear(int shift) {
+    final channel = ((value >> shift) & 0xFF) / 255;
+    return channel <= 0.03928 ? channel / 12.92 : math.pow((channel + 0.055) / 1.055, 2.4).toDouble();
+  }
+
+  return 0.2126 * linear(16) + 0.7152 * linear(8) + 0.0722 * linear(0) > 0.6;
 }
 
 Map<String, Object?> _tab(String title, String image, String identifier) => {
@@ -97,6 +113,14 @@ List<Map<String, Object?>> localTabs() => [
       _tab('Local Message', 'message', 'message'),
       _tab('Local Me', 'person', 'me'),
     ];
+
+/// [EN] Bundled images of the local tabs, for Android: only iOS draws the `system:` symbols, and a tab without an icon has its badge on the title.
+/// [CN] 本地 Tab 的内置图片，供 Android 使用：只有 iOS 能绘制 `system:` 符号，没有图标的 Tab 的角标会落在标题上。
+const Map<String, Map<String, Object?>> kBundledTabImages = {
+  'home': {'CYLTabBarItemImage': 'flutter-asset:assets/home_normal.png', 'CYLTabBarItemSelectedImage': 'flutter-asset:assets/home_highlight.png'},
+  'message': {'CYLTabBarItemImage': 'flutter-asset:assets/message_normal.png', 'CYLTabBarItemSelectedImage': 'flutter-asset:assets/message_highlight.png'},
+  'me': {'CYLTabBarItemImage': 'flutter-asset:assets/account_normal.png', 'CYLTabBarItemSelectedImage': 'flutter-asset:assets/account_highlight.png'},
+};
 
 /// [EN] A tab in a skin: holiday icons (faded when unselected), or network icons with the title prefix. [CN] 皮肤中的 Tab：节日图标（未选中时半透明），或网络图标与标题前缀。
 Map<String, Object?> skinnedTab(CYLSkin skin, int index, Map<String, Object?> tab) {
@@ -159,10 +183,10 @@ Map<String, Map<String, Object?>> overlayBadges(Map<String, Object?> overlay) {
 
 /// [EN] The configuration handed to the native tab bar: all skins as configuration skins, the shown one chosen, the local tabs in that skin, and
 ///      each tab's remote badge keys. A change of it makes the native view build the bar again (CYLTabBar sends `setConfiguration`), so the
-///      Android core shows the badges from `CYLTabBarItemBadgeValue` as at launch.
+///      Android core shows the badges from `CYLTabBarItemBadgeValue` as at launch. `tabImages` (kBundledTabImages) replaces the local tabs' images.
 /// [CN] 交给原生 TabBar 的配置：所有皮肤作为配置皮肤，选中显示的那个，处于该皮肤中的本地 Tab，以及每个 Tab 的远程角标键。它的变化会让原生视图重新创建
-///      TabBar（CYLTabBar 发送 `setConfiguration`），因此 Android 核心与启动时一样根据 `CYLTabBarItemBadgeValue` 显示角标。
-Map<String, Object?> tabBarConfiguration(Map<String, Object?> overlay, {required bool dark}) {
+///      TabBar（CYLTabBar 发送 `setConfiguration`），因此 Android 核心与启动时一样根据 `CYLTabBarItemBadgeValue` 显示角标。`tabImages`（kBundledTabImages）替换本地 Tab 的图片。
+Map<String, Object?> tabBarConfiguration(Map<String, Object?> overlay, {required bool dark, Map<String, Map<String, Object?>>? tabImages}) {
   final remoteThemes = overlay[kThemes];
   final shown = shownSkin(overlay, dark: dark);
   final skin = skinNamed(shown, remoteThemes);
@@ -174,7 +198,7 @@ Map<String, Object?> tabBarConfiguration(Map<String, Object?> overlay, {required
     kThemes: themes,
     kItems: [
       for (final (index, tab) in localTabs().indexed)
-        {...skinnedTab(skin, index, tab), ...?badges['${tab['CYLTabBarItemIdentifier']}']},
+        {...skinnedTab(skin, index, {...tab, ...?tabImages?[tab['CYLTabBarItemIdentifier']]}), ...?badges['${tab['CYLTabBarItemIdentifier']}']},
     ],
   };
 }
