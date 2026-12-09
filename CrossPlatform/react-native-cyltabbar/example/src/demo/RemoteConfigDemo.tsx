@@ -120,7 +120,7 @@ function Tag({ label, onPress }: Readonly<{ label: string; onPress: () => void }
   );
 }
 
-function SkinScreen({ onRelaunch }: Readonly<{ onRelaunch: () => void }>) {
+function SkinScreen({ onRelaunch, fetchAtLaunch = false }: Readonly<{ onRelaunch: () => void; fetchAtLaunch?: boolean }>) {
   const dark = useColorScheme() === 'dark';
   // [EN] A. at launch: a "cold start" activates the pending values first. [CN] A. 启动时：「冷启动」先激活待生效的值。
   const [overlay, setOverlay] = useState<Configuration>(() => {
@@ -189,6 +189,8 @@ function SkinScreen({ onRelaunch }: Readonly<{ onRelaunch: () => void }>) {
 
   useEffect(() => {
     report(store.active ? 'Activated' : 'Bundled', store.active !== undefined, 'launch');
+    // [EN] The check on an emulator (scripts/remote-config-example-check-react-native.sh) waits for this fetch's line. [CN] 模拟器上的检查等待这次拉取的结果行。
+    if (fetchAtLaunch) void fetchValues('live');
     const realtime = () => {
       if (store.realtime) void fetchValues('live', true);
     };
@@ -261,9 +263,10 @@ function SkinScreen({ onRelaunch }: Readonly<{ onRelaunch: () => void }>) {
 }
 
 /** [EN] Restarts the screen for "Simulate next launch" (the pending values are activated as at a cold start). [CN] 为“Simulate next launch”重启界面。 */
-export function RemoteConfigDemo() {
+export function RemoteConfigDemo({ fetchAtLaunch = false }: Readonly<{ fetchAtLaunch?: boolean }>) {
   const [launch, setLaunch] = useState(0);
-  return <SkinScreen key={launch} onRelaunch={() => setLaunch((value) => value + 1)} />;
+  // [EN] Only the first screen fetches at launch; "Simulate next launch" activates the pending values instead. [CN] 只有第一个界面在启动时拉取；“Simulate next launch”改为激活待生效的值。
+  return <SkinScreen key={launch} fetchAtLaunch={fetchAtLaunch && launch === 0} onRelaunch={() => setLaunch((value) => value + 1)} />;
 }
 
 const styles = StyleSheet.create({
