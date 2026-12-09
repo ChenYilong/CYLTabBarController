@@ -43,6 +43,8 @@ if ! xcodebuild build \
   CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM= PROVISIONING_PROFILE_SPECIFIER= \
   > "$ROOT/build/remote-config-react-native-ios-build.log" 2>&1; then
   grep -E 'error:|BUILD FAILED' "$ROOT/build/remote-config-react-native-ios-build.log" | sort -u | tail -20 >&2
+  # [EN] The reason of a package error is on the lines after it. [CN] 包解析错误的原因在其后的几行。
+  grep -A 20 'Could not resolve package dependencies' "$ROOT/build/remote-config-react-native-ios-build.log" | head -40 >&2 || true
   echo "error: the build failed (build/remote-config-react-native-ios-build.log)" >&2
   exit 1
 fi

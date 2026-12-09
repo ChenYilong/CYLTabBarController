@@ -21,6 +21,8 @@ on:
       - "scripts/remote-config-example-check-react-native.sh"
       - "scripts/remote-config-example-check-flutter-ios.sh"
       - "scripts/remote-config-example-check-react-native-ios.sh"
+      - "scripts/spm-trait-helpers-resolve.sh"
+      - "CrossPlatform/*/example*/ios/CYLTabBarTraits/**"
       - "scripts/write-firebase-settings.py"
       - "CrossPlatform/flutter_cyltabbar/example/**"
       - "CrossPlatform/react-native-cyltabbar/example/**"
@@ -479,6 +481,26 @@ jobs:
       - name: Fetch from Firebase 从 Firebase 拉取
         if: steps.settings.outputs.configured == 'true'
         run: node scripts/remote-config-web-rest-check.mjs harmonyos miniprogram
+
+  # [EN] The Swift package graph of the Flutter and React Native iOS examples, resolved on Linux with Swift 6.3, the version in the macOS runner's Xcode 26.6: no wait for a macOS runner. It only resolves; the two jobs below build.
+  # [CN] 在 Linux 上用 Swift 6.3（macOS runner 的 Xcode 26.6 所带版本）解析 Flutter 与 React Native iOS 示例的 Swift 包依赖图，无需等待 macOS runner。只做解析；构建由下面两个 job 完成。
+  swift-package-graph:
+    name: iOS examples Swift package graph (Swift 6.3)
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    concurrency:
+      group: ${{ needs.changes.outputs.code == 'true' && format('remote-config-example-{0}-swift-package-graph', github.ref) || format('remote-config-example-skip-{0}-swift-package-graph', github.run_id) }}
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Resolve 解析
+        run: |
+          docker run --rm -v "$PWD:/repo:ro" \
+            swift:6.3.3@sha256:e8632d8862bd2a9d81c71a1a64f573debfafd2648054ff2c5eceb42a938ab10e \
+            bash /repo/scripts/spm-trait-helpers-resolve.sh
 
   # [EN] The Flutter example on an iPhone simulator: GoogleService-Info.plist from the secret (scripts/write-firebase-settings.py), a debug build of lib/remote_config_demo.dart that fetches once at launch, and the result line from the unified log. With the secret the source must be FirebaseSdk and remote=true.
   # [CN] iPhone 模拟器上的 Flutter 示例：由 secret 写出 GoogleService-Info.plist（scripts/write-firebase-settings.py），构建启动时拉取一次的 lib/remote_config_demo.dart 调试版，从统一日志读取结果行。有该 secret 时来源必须是 FirebaseSdk 且 remote=true。
