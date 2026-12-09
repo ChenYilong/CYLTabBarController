@@ -56,8 +56,8 @@ import {
   tabBarItems,
   textOn,
   type Configuration,
+  type LocalTabImages,
 } from './RemoteConfigSkin';
-import type { LocalTabImages } from './RemoteConfigSkin';
 import { firebaseSourceIfConfigured } from './RemoteConfigFirebase';
 
 const TEMPLATE_URL =

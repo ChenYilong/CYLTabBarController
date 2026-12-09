@@ -567,8 +567,9 @@ jobs:
           [ -f yarn.lock ] || touch yarn.lock
           node .yarn/releases/yarn-4.18.1.cjs install
           # [EN] No CocoaPods since #832: Swift Package Manager autolinking (example/README.md). [CN] 自 #832 起不用 CocoaPods：Swift Package Manager 自动链接（见 example/README.md）。
+          # [EN] The installed react-native's own command; npx may download one (SonarCloud S6505, S8543). [CN] 使用已安装的 react-native 自己的命令；npx 可能会下载（SonarCloud S6505、S8543）。
           cd example
-          RCT_SPM_AUTOLINKING_CONFIG_COMMAND='["node","../spm-cli-config.js"]' npx react-native spm update
+          RCT_SPM_AUTOLINKING_CONFIG_COMMAND='["node","../spm-cli-config.js"]' node "$(dirname "$(node -p 'require.resolve("react-native/package.json")')")/cli.js" spm update
 
       - name: Boot an iPhone simulator 启动 iPhone 模拟器
         run: |

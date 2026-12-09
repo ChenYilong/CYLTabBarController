@@ -79,7 +79,7 @@ export function isLightColor(color: string): boolean {
   if (!match) return false;
   const hex = match[1]!.length === 3 ? [...match[1]!].map((digit) => digit + digit).join('') : match[1]!;
   const [red, green, blue] = [0, 2, 4].map((start) => {
-    const channel = parseInt(hex.slice(start, start + 2), 16) / 255;
+    const channel = Number.parseInt(hex.slice(start, start + 2), 16) / 255;
     return channel <= 0.03928 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
   });
   return 0.2126 * red! + 0.7152 * green! + 0.0722 * blue! > 0.6;
