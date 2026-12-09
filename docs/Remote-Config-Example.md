@@ -83,7 +83,7 @@
 | `CYL_FIREBASE_API_KEY` | `AIzaSyAw…UZszJo`（完整值见 `current_key` / full value in `current_key`） | `client[0].api_key[0].current_key` |
 | `CYL_FIREBASE_APP_ID_ANDROID` | `1:175116367668:android:fc119109d931ecf28e9761` | `client[0].client_info.mobilesdk_app_id` |
 | `CYL_GOOGLE_SERVICES_JSON_BASE64`（Flutter 示例的 Android 应用 / the Flutter example's Android app） | `1:175116367668:android:d14509258b34c2518e9761`，包名 / package `com.cyl.tabbar.flutter_cyltabbar_example`；同一个 Android key / the same Android key | `client[1].client_info.mobilesdk_app_id`（2026-12-09 的新文件 / the new file of 2026-12-09） |
-| `CYL_GOOGLE_SERVICES_JSON_BASE64`（React Native 示例的 Android 应用 / the React Native example's Android app） | 尚未注册：2026-12-09 的文件只有上面两个应用，缺少包名 `cyltabbar.example` / not registered yet: the file of 2026-12-09 holds only the two apps above, the package `cyltabbar.example` is missing | — |
+| `CYL_GOOGLE_SERVICES_JSON_BASE64`（React Native 示例的 Android 应用 / the React Native example's Android app） | `1:175116367668:android:3062be14eb7e6c2e8e9761`，包名 / package `cyltabbar.example`；同一个 Android key / the same Android key | `client[2].client_info.mobilesdk_app_id`（2026-12-09 的第二个新文件，三个 Android 应用都在其中 / the second new file of 2026-12-09, which holds all three Android apps） |
 
 | 中文 | English |
 |:---|:---|
