@@ -50,7 +50,7 @@ describe('the Firebase SDK source', () => {
   });
 
   it('on iOS, forwards real-time updates and stops listening on unsubscribe', () => {
-    const listeners: Record<string, () => void> = {};
+    const listeners: Record<string, (body: { message?: string }) => void> = {};
     let removed = 0;
     let listening = false;
     const native = {
@@ -60,7 +60,7 @@ describe('the Firebase SDK source', () => {
       stopListening: () => { listening = false; },
     };
     const emitter = {
-      addListener: (event: string, listener: () => void) => {
+      addListener: (event: string, listener: (body: { message?: string }) => void) => {
         listeners[event] = listener;
         return { remove: () => { removed += 1; } };
       },
@@ -68,7 +68,7 @@ describe('the Firebase SDK source', () => {
     let updates = 0;
     const stop = iosFirebaseSourceIfConfigured(native, emitter)!.listen(() => { updates += 1; });
     expect(listening).toBe(true);
-    listeners.CYLRemoteConfigUpdate?.();
+    listeners.CYLRemoteConfigUpdate?.({});
     expect(updates).toBe(1);
     stop();
     expect(listening).toBe(false);
