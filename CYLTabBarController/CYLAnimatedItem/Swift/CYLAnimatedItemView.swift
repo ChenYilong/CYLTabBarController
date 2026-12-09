@@ -1463,6 +1463,8 @@ open class CYLAnimatedItemView: UIControl, CYLAnimatedItemContent, CYLAnimatedIt
     private var animationViewIsFresh = false
     /// [EN] The scroll pause began before the animation view showed a frame. [CN] 滚动暂停开始时动画视图尚未显示过画面。
     private var pausedFreshAnimationView = false
+    /// [EN] When that pause began. [CN] 该暂停开始的时间。
+    private var freshPauseStartedAt: CFTimeInterval = 0
     /// [EN] The size the animation view was built for (part of the still's key). [CN] 动画视图创建时的尺寸（静帧 key 的一部分）。
     private var animationBuildSize = CGSize.zero
     /// [EN] The tint pushed to the animation view last (part of the still's key). [CN] 最近推送给动画视图的着色（静帧 key 的一部分）。
@@ -2570,6 +2572,7 @@ open class CYLAnimatedItemView: UIControl, CYLAnimatedItemContent, CYLAnimatedIt
             setPlayerValue(CGFloat(0), for: "animationSpeed")
         }
         pausedFreshAnimationView = animationViewIsFresh
+        freshPauseStartedAt = CACurrentMediaTime()
         if pausedFreshAnimationView { showAnimationStillIfCached() }
         if pausedFreshAnimationView, animationStillView == nil { scheduleAnimationStillCapture() }
         stopLoopTimer()
@@ -2700,7 +2703,7 @@ open class CYLAnimatedItemView: UIControl, CYLAnimatedItemContent, CYLAnimatedIt
     ///      也不增加需要提交的图层（CollectionViewClassifyMenu issue #9）。
     private func showAnimationStillIfCached() {
         guard animationStillView == nil, isEnabled, let view = storedAnimationView, view.superview === self,
-              let key = animationStillKey(for: view), let image = CYLAnimatedItemStillCache.shared.image(for: key) else { return }
+              !CYLTabBarItemAnimationIsLoading(view), let key = animationStillKey(for: view), let image = CYLAnimatedItemStillCache.shared.image(for: key) else { return }
         let still = UIImageView(image: image)
         still.isUserInteractionEnabled = false
         still.isAccessibilityElement = false
@@ -2735,12 +2738,15 @@ open class CYLAnimatedItemView: UIControl, CYLAnimatedItemContent, CYLAnimatedIt
     }
 
     /// [EN] The frame a fresh view shows while paused (0.3 s into the pause, or at the scroll end) becomes the still of its file and look. It is
-    ///      drawn from that view, so it matches what the live view shows; once per file and look, two per 150 ms at most, so captures never pile
+    ///      drawn from that view, so it matches what the live view shows; once per file and look, one per 150 ms at most, so captures never pile
     ///      up in one frame.
     /// [CN] 新视图暂停期间显示的画面（暂停 0.3 秒后，或滚动结束时）成为其文件与外观的静帧。静帧从该视图绘制，因此与动画视图一致；每个文件与外观
-    ///      只绘制一次，每 150 ms 最多两张，绘制不会堆积在同一帧。
+    ///      只绘制一次，每 150 ms 最多一张，绘制不会堆积在同一帧。
     private func cacheAnimationStill() {
+        // [EN] A still is kept for the life of the process: only a view that has shown its paused frame for 0.3 s and is not downloading.
+        // [CN] 静帧在进程生命周期内一直保留：只取暂停画面已显示 0.3 秒、且不在下载中的视图。
         guard isEnabled, window != nil, let view = storedAnimationView, view.superview === self, !view.isHidden,
+              CACurrentMediaTime() - freshPauseStartedAt >= 0.3, !CYLTabBarItemAnimationIsLoading(view),
               view.bounds.width > 0, view.bounds.height > 0, let key = animationStillKey(for: view),
               CYLAnimatedItemStillCache.shared.image(for: key) == nil, CYLAnimatedItemStillCache.shared.takeCaptureSlot() else { return }
         let format = UIGraphicsImageRendererFormat.preferred()
@@ -3427,11 +3433,13 @@ private final class CYLAnimatedItemStillCache: @unchecked Sendable {
     func image(for key: String) -> UIImage? { images.object(forKey: key as NSString) }
     func set(_ image: UIImage, for key: String) { images.setObject(image, forKey: key as NSString) }
 
-    /// [EN] One of the two captures 150 ms allow, so captures never pile up in one frame. [CN] 每 150 ms 允许的两次绘制之一，绘制不会堆积在同一帧。
+    /// [EN] The one capture 150 ms allow, so captures never pile up in one frame. One capture still costs 60–130 ms on the simulator, so the
+    ///      first pass keeps one long frame either way (B31). [CN] 每 150 ms 只允许一次绘制，绘制不会堆积在同一帧。模拟器上一次绘制仍需
+    ///      60–130 ms，因此首轮仍会有一帧很长（见 B31）。
     func takeCaptureSlot() -> Bool {
         let now = CACurrentMediaTime()
         if now - captureWindowStart >= 0.15 { captureWindowStart = now; capturesInWindow = 0 }
-        guard capturesInWindow < 2 else { return false }
+        guard capturesInWindow < 1 else { return false }
         capturesInWindow += 1
         return true
     }
