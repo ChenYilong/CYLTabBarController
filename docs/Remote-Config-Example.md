@@ -88,6 +88,16 @@
 | 其他信息：项目编号 `175116367668`（演示不需要）；Realtime Database 地址 `chenyilong1010.firebaseio.com`、存储桶 `chenyilong1010.firebasestorage.app`（演示不使用）。文件里 `oauth_client` 为空，不影响 Remote Config。 | Other fields: project number `175116367668` (the demo does not need it); Realtime Database URL `chenyilong1010.firebaseio.com` and storage bucket `chenyilong1010.firebasestorage.app` (the demo does not use them). `oauth_client` is empty in the file, which does not affect Remote Config. |
 | 仍需所有者在 Google Cloud 控制台确认：该 API key 已限制为包名 `com.cyl.tabbar.example.remoteconfig`（还需要 App 签名证书 SHA-1 才能让 Android 限制生效，演示的 REST 请求只发送包名），并且 “Firebase Remote Config API” 已启用；此外控制台里要有已发布的 Remote Config 模板，否则服务器返回 `NO_TEMPLATE`，演示保留默认值。 | Still for the owner to confirm in the Google Cloud console: the API key is restricted to the package `com.cyl.tabbar.example.remoteconfig` (an Android restriction also needs the app's signing certificate SHA-1, and the demo's REST request sends only the package name), the "Firebase Remote Config API" is enabled, and a Remote Config template is published, otherwise the server answers `NO_TEMPLATE` and the demo keeps its defaults. |
 
+| 中文 | English |
+|:---|:---|
+| 三个 iOS 应用的值，来自所有者提供的三个 `GoogleService-Info.plist`（2026-12-09，项目 `chenyilong1010`，发送者 ID `175116367668`）。三个文件的 API key 相同，是 iOS key `AIzaSyBG…15OHg`，与 `CYL_FIREBASE_API_KEY` 中的 Android key 不同；完整值只在 plist 中，不要提交。 | The values of the three iOS apps, from the three `GoogleService-Info.plist` files the owner provided (2026-12-09, project `chenyilong1010`, sender ID `175116367668`). All three files carry the same API key, the iOS key `AIzaSyBG…15OHg`, which differs from the Android key in `CYL_FIREBASE_API_KEY`; the full value is only in the plists, never commit it. |
+
+| Secret 名称 / Name | iOS 应用（`BUNDLE_ID`） / iOS app (`BUNDLE_ID`) | `GOOGLE_APP_ID` | 值 / Value |
+|:---|:---|:---|:---|
+| `CYL_FIREBASE_APP_ID_IOS` | `WeMadeCode.CYLTabBarController-Swift`（`Example-Swift`） | `1:175116367668:ios:e889c4c752b6ef308e9761` | 该 `GOOGLE_APP_ID` 本身 / that `GOOGLE_APP_ID` itself |
+| `CYL_GOOGLE_SERVICE_INFO_PLIST_FLUTTER_BASE64` | `com.cyl.tabbar.flutterCyltabbarExample`（Flutter 示例 / Flutter example） | `1:175116367668:ios:964f021c87af25498e9761` | 整个 plist 的 base64 / the whole plist as base64 |
+| `CYL_GOOGLE_SERVICE_INFO_PLIST_RN_BASE64` | `cyltabbar.example`（React Native 示例 / React Native example） | `1:175116367668:ios:c0913aace0fe23e98e9761` | 整个 plist 的 base64 / the whole plist as base64 |
+
 ## [CN]换肤场景（Android）
 ## [EN]The skin scenario (Android)
 
