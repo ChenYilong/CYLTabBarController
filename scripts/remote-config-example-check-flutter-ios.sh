@@ -1,0 +1,69 @@
+#!/usr/bin/env bash
+# iOS twin of scripts/remote-config-example-check-flutter.sh. RAN 2026-12-09 on macOS (Xcode 27.2, Flutter 3.47.9), see docs/Remote-Config-Example.md.
+# [EN] Builds the Flutter example's Remote Config demo (lib/remote_config_demo.dart, one fetch right after launch) for a simulator, starts it
+#      and fails unless the app prints `CYLRemoteConfigDemo: source=... remote=true`. The first line (`applied=launch`) is skipped: the
+#      fetch's line is the result. With ios/Runner/GoogleService-Info.plist (scripts/write-firebase-settings.py flutter) the source is
+#      the Firebase SDK (`FirebaseSdk`); without it, the fake server. Needs macOS with Xcode, Flutter and CocoaPods. Optional: DEVICE (a
+#      simulator UDID; default: the first booted one, or SIM_NAME booted), CYL_EXPECT_SOURCE to require one source.
+# [CN] 为模拟器构建 Flutter 示例的 Remote Config 演示（lib/remote_config_demo.dart，启动后立即拉取一次）并启动，除非应用输出
+#      `CYLRemoteConfigDemo: source=... remote=true` 否则失败。第一行（`applied=launch`）跳过：拉取的那一行才是结果。有
+#      ios/Runner/GoogleService-Info.plist（scripts/write-firebase-settings.py flutter）时来源为 Firebase SDK（`FirebaseSdk`），没有时为
+#      fake 服务器。需要装有 Xcode、Flutter 与 CocoaPods 的 macOS。可选：DEVICE（模拟器 UDID；默认为第一个已启动的，或启动 SIM_NAME），
+#      CYL_EXPECT_SOURCE 要求某个来源。
+set -euo pipefail
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+EXAMPLE="$ROOT/CrossPlatform/flutter_cyltabbar/example"
+LOG="$ROOT/build/remote-config-example-flutter-ios.txt"
+BUNDLE_ID="com.cyl.tabbar.flutterCyltabbarExample"
+SIM_NAME="${SIM_NAME:-iPhone 16}"
+mkdir -p "$ROOT/build"
+
+DEVICE="${DEVICE:-}"
+if [[ -z "$DEVICE" ]]; then
+  if ! xcrun simctl list devices booted | grep -q Booted; then xcrun simctl boot "$SIM_NAME"; fi
+  DEVICE="$(xcrun simctl list devices booted | grep Booted | head -1 | sed -E 's/.*\(([0-9A-F-]{36})\).*/\1/')"
+fi
+xcrun simctl bootstatus "$DEVICE" -b >/dev/null
+echo "Simulator: $DEVICE"
+
+if [[ -f "$EXAMPLE/ios/Runner/GoogleService-Info.plist" ]]; then echo "GoogleService-Info.plist: present"; else echo "GoogleService-Info.plist: absent (fake server)"; fi
+cd "$EXAMPLE"
+flutter pub get >/dev/null  # NOSONAR githubactions:S8550 (lock files are never committed)
+# [EN] Debug, the only mode Flutter builds for a simulator; it runs without the flutter tool attached.
+# [CN] Debug 是 Flutter 唯一能为模拟器构建的模式；不连接 flutter 工具也能运行。
+# [EN] A clean app bundle: the Runner phase only copies the plist when it exists, so an older build's copy would stay.
+# [CN] 干净的 App 包：Runner 的构建阶段只在 plist 存在时复制，旧构建里的副本会留下来。
+rm -rf "$EXAMPLE/build/ios/iphonesimulator/Runner.app"
+flutter build ios --simulator --debug -t lib/remote_config_demo.dart --dart-define=CYL_REMOTE_CONFIG_MODE=live
+APP="$EXAMPLE/build/ios/iphonesimulator/Runner.app"
+[[ -f "$APP/GoogleService-Info.plist" ]] && echo "app bundle: has GoogleService-Info.plist" || echo "app bundle: no GoogleService-Info.plist"
+
+xcrun simctl terminate "$DEVICE" "$BUNDLE_ID" 2>/dev/null || true
+xcrun simctl install "$DEVICE" "$APP"
+: > "$LOG"
+# [EN] Flutter writes Dart's print to the unified log ("flutter: ..."), not to stdout, so the log of the Runner process is streamed.
+# [CN] Flutter 把 Dart 的 print 写入统一日志（"flutter: ..."），而不是 stdout，因此读取 Runner 进程的日志流。
+xcrun simctl spawn "$DEVICE" log stream --style compact --predicate 'process == "Runner"' > "$LOG" 2>&1 &
+STREAM=$!
+trap 'kill "$STREAM" 2>/dev/null || true' EXIT
+sleep 2
+xcrun simctl launch --terminate-running-process "$DEVICE" "$BUNDLE_ID" >/dev/null
+
+line=""
+for _ in $(seq 1 60); do
+  line="$(grep -o 'CYLRemoteConfigDemo: source=.*' "$LOG" | grep -v 'applied=launch' | tail -1 || true)"
+  [[ -n "$line" ]] && break
+  sleep 2
+done
+grep -o 'CYLRemoteConfigDemo: .*' "$LOG" || true
+xcrun simctl terminate "$DEVICE" "$BUNDLE_ID" 2>/dev/null || true
+if [[ -z "$line" ]]; then
+  tail -40 "$LOG" >&2 || true
+  echo "error: no fetch result line in the app's output" >&2
+  exit 1
+fi
+echo "result: $line"
+case "$line" in *"remote=true"*) ;; *) echo "error: the fetch did not reach a source (remote=false)" >&2; exit 1 ;; esac
+if [[ -n "${CYL_EXPECT_SOURCE:-}" ]]; then
+  case "$line" in *"source=$CYL_EXPECT_SOURCE remote=true"*) ;; *) echo "error: expected source=$CYL_EXPECT_SOURCE remote=true" >&2; exit 1 ;; esac
+fi

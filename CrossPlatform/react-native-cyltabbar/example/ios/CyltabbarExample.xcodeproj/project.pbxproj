@@ -363,7 +363,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "# Firebase in the example only (owner, 2026-12-09). The plist is never committed (.gitignore): scripts/write-firebase-settings.py\n# writes it from CYL_GOOGLE_SERVICE_INFO_PLIST_RN_BASE64. Without it AppDelegate skips FirebaseApp.configure().\nPLIST=\"$SRCROOT/CyltabbarExample/GoogleService-Info.plist\"\nif [ -f \"$PLIST\" ]; then\n  cp \"$PLIST\" \"$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH/GoogleService-Info.plist\"\nfi\n";
+			shellScript = "# Firebase in the example only (owner, 2026-12-09). The plist is never committed (.gitignore): scripts/write-firebase-settings.py\n# writes it from CYL_GOOGLE_SERVICE_INFO_PLIST_RN_BASE64. Without it AppDelegate skips FirebaseApp.configure().\nPLIST=\"$SRCROOT/CyltabbarExample/GoogleService-Info.plist\"\nif [ -f \"$PLIST\" ]; then\n  cp \"$PLIST\" \"$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH/GoogleService-Info.plist\"\nelse\n  # An earlier build's copy must not stay in the app.\n  rm -f \"$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH/GoogleService-Info.plist\"\nfi\n";
 		};
 		E235C05ADACE081382539298 /* [CP] Copy Pods Resources */ = {
 			isa = PBXShellScriptBuildPhase;

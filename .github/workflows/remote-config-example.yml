@@ -19,6 +19,8 @@ on:
       - "scripts/remote-config-example-check-ios.sh"
       - "scripts/remote-config-example-check-flutter.sh"
       - "scripts/remote-config-example-check-react-native.sh"
+      - "scripts/remote-config-example-check-flutter-ios.sh"
+      - "scripts/remote-config-example-check-react-native-ios.sh"
       - "scripts/write-firebase-settings.py"
       - "CrossPlatform/flutter_cyltabbar/example/**"
       - "CrossPlatform/react-native-cyltabbar/example/**"
@@ -426,3 +428,114 @@ jobs:
       - name: Fetch from Firebase 从 Firebase 拉取
         if: steps.settings.outputs.configured == 'true'
         run: node scripts/remote-config-web-rest-check.mjs harmonyos miniprogram
+
+  # [EN] The Flutter example on an iPhone simulator: GoogleService-Info.plist from the secret (scripts/write-firebase-settings.py), a debug build of lib/remote_config_demo.dart that fetches once at launch, and the result line from the unified log. With the secret the source must be FirebaseSdk and remote=true.
+  # [CN] iPhone 模拟器上的 Flutter 示例：由 secret 写出 GoogleService-Info.plist（scripts/write-firebase-settings.py），构建启动时拉取一次的 lib/remote_config_demo.dart 调试版，从统一日志读取结果行。有该 secret 时来源必须是 FirebaseSdk 且 remote=true。
+  flutter-ios:
+    name: Flutter example iOS (Firebase SDK)
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    concurrency:
+      group: ${{ needs.changes.outputs.code == 'true' && format('remote-config-example-{0}-flutter-ios', github.ref) || format('remote-config-example-skip-{0}-flutter-ios', github.run_id) }}
+      cancel-in-progress: false
+    runs-on: ${{ vars.MACOS_RUNNER || 'macos-26' }}
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Write the Firebase settings 写出 Firebase 设置
+        id: settings
+        continue-on-error: true
+        env:
+          CYL_GOOGLE_SERVICE_INFO_PLIST_FLUTTER_BASE64: ${{ secrets.CYL_GOOGLE_SERVICE_INFO_PLIST_FLUTTER_BASE64 }}
+        run: python3 scripts/write-firebase-settings.py flutter
+
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2
+        with:
+          channel: stable
+
+      - name: Boot an iPhone simulator 启动 iPhone 模拟器
+        run: |
+          set -eu
+          git config --global http.version HTTP/1.1
+          DEVICE="$(xcrun simctl list devices available -j | python3 -c 'import json,sys
+          devices = json.load(sys.stdin)["devices"]
+          print(next(d["udid"] for runtime, items in sorted(devices.items(), reverse=True) if "iOS" in runtime for d in items if d["name"].startswith("iPhone")))')"
+          echo "Simulator: $DEVICE"
+          xcrun simctl boot "$DEVICE"
+          xcrun simctl bootstatus "$DEVICE" -b
+
+      - name: Build and run the demo 构建并运行演示
+        env:
+          CYL_EXPECT_SOURCE: ${{ steps.settings.outcome == 'success' && secrets.CYL_GOOGLE_SERVICE_INFO_PLIST_FLUTTER_BASE64 != '' && 'FirebaseSdk' || '' }}
+        run: bash scripts/remote-config-example-check-flutter-ios.sh
+
+      - name: Demo log 演示日志
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: remote-config-example-flutter-ios
+          path: build/remote-config-example-flutter-ios.txt
+          if-no-files-found: ignore
+
+  # [EN] The React Native example on an iPhone simulator: GoogleService-Info.plist from the secret, a Release build (the JavaScript bundle is inside the app) opened with -cylMainComponent CYLRemoteConfigDemo -cylRemoteConfigMode live, and the result line from the unified log. With the secret the source must be FirebaseSdk and remote=true.
+  # [CN] iPhone 模拟器上的 React Native 示例：由 secret 写出 GoogleService-Info.plist，以 -cylMainComponent CYLRemoteConfigDemo -cylRemoteConfigMode live 打开 Release 构建（JavaScript 包在 App 内），从统一日志读取结果行。有该 secret 时来源必须是 FirebaseSdk 且 remote=true。
+  react-native-ios:
+    name: React Native example iOS (Firebase SDK)
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    concurrency:
+      group: ${{ needs.changes.outputs.code == 'true' && format('remote-config-example-{0}-react-native-ios', github.ref) || format('remote-config-example-skip-{0}-react-native-ios', github.run_id) }}
+      cancel-in-progress: false
+    runs-on: ${{ vars.MACOS_RUNNER || 'macos-26' }}
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Write the Firebase settings 写出 Firebase 设置
+        id: settings
+        continue-on-error: true
+        env:
+          CYL_GOOGLE_SERVICE_INFO_PLIST_RN_BASE64: ${{ secrets.CYL_GOOGLE_SERVICE_INFO_PLIST_RN_BASE64 }}
+        run: python3 scripts/write-firebase-settings.py react-native
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "24"
+          package-manager-cache: false
+
+      - name: Install the JavaScript and CocoaPods dependencies 安装 JavaScript 与 CocoaPods 依赖
+        working-directory: CrossPlatform/react-native-cyltabbar
+        env:
+          YARN_ENABLE_IMMUTABLE_INSTALLS: "false"
+        run: |
+          set -eu
+          git config --global http.version HTTP/1.1
+          [ -f yarn.lock ] || touch yarn.lock
+          node .yarn/releases/yarn-4.18.1.cjs install
+          cd example/ios
+          pod install
+
+      - name: Boot an iPhone simulator 启动 iPhone 模拟器
+        run: |
+          set -eu
+          git config --global http.version HTTP/1.1
+          DEVICE="$(xcrun simctl list devices available -j | python3 -c 'import json,sys
+          devices = json.load(sys.stdin)["devices"]
+          print(next(d["udid"] for runtime, items in sorted(devices.items(), reverse=True) if "iOS" in runtime for d in items if d["name"].startswith("iPhone")))')"
+          echo "Simulator: $DEVICE"
+          xcrun simctl boot "$DEVICE"
+          xcrun simctl bootstatus "$DEVICE" -b
+
+      - name: Build and run the demo 构建并运行演示
+        env:
+          CYL_EXPECT_SOURCE: ${{ steps.settings.outcome == 'success' && secrets.CYL_GOOGLE_SERVICE_INFO_PLIST_RN_BASE64 != '' && 'FirebaseSdk' || '' }}
+        run: bash scripts/remote-config-example-check-react-native-ios.sh
+
+      - name: Demo log 演示日志
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: remote-config-example-react-native-ios
+          path: build/remote-config-example-react-native-ios.txt
+          if-no-files-found: ignore
