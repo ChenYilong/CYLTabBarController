@@ -39,6 +39,15 @@ echo "result: $line"
 # [EN] The screen with the result, for the documents (an artifact next to the logcat; failed checks keep it too). [CN] 显示结果的屏幕，供文档使用（与 logcat 一起作为制品；检查失败时也保留）。
 sleep 2
 adb exec-out screencap -p > "${LOG%-logcat.txt}-screen.png" || true
+# [EN] The app must still run after applying the values: the Flutter example once crashed right after its result line (a badge resource
+#      removed by resource shrinking), and the check passed with a screenshot of the launcher.
+# [CN] 应用这些值之后 App 必须仍在运行：Flutter 示例曾在打印结果行后立即崩溃（角标资源被资源压缩删除），检查却通过了，截图是桌面。
+if ! adb shell pidof "$PACKAGE" >/dev/null; then
+  adb logcat -d > "$LOG" || true
+  grep -A20 "FATAL EXCEPTION" "$LOG" | head -30 >&2 || true
+  echo "error: $PACKAGE stopped after the fetch" >&2
+  exit 1
+fi
 
 if [[ -n "${CYL_EXPECT_SOURCE:-}" ]]; then
   case "$line" in *"source=$CYL_EXPECT_SOURCE remote=true"*) ;; *) echo "error: expected source=$CYL_EXPECT_SOURCE remote=true" >&2; exit 1 ;; esac
