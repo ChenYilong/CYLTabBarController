@@ -204,8 +204,12 @@ def string_rule_problems():
     except ConversionError as error:
         if STYLE_KEY not in str(error):
             problems.append("  FAIL the error for untyped bracket text does not name the parameter")
-    typeless = configuration_from_values({"CYLA": "12", "CYLB": "TRUE", "CYLC": "1.5", "CYLD": "012", "CYLE": "text", "CYLF": "1e999"}, typeless=True)
-    if typeless != {"CYLA": 12, "CYLB": True, "CYLC": 1.5, "CYLD": "012", "CYLE": "text", "CYLF": "1e999"}:
+    # [EN] As the libraries type them: leading zeros, a plus sign and hex are numbers; text and a value that is not finite stay text.
+    # [CN] 与本库的类型转换相同：前导零、加号与十六进制都是数字；文本与非有限的值保持文本。
+    typeless = configuration_from_values({"CYLA": "12", "CYLB": "TRUE", "CYLC": "1.5", "CYLD": "012", "CYLE": "text", "CYLF": "1e999",
+                                          "CYLG": "0x10", "CYLH": "+3", "CYLI": "-.5", "CYLJ": "1.2.3", "CYLK": "-0x1"}, typeless=True)
+    if typeless != {"CYLA": 12, "CYLB": True, "CYLC": 1.5, "CYLD": 12, "CYLE": "text", "CYLF": "1e999",
+                    "CYLG": 16, "CYLH": 3, "CYLI": -0.5, "CYLJ": "1.2.3", "CYLK": -1}:
         problems.append(f"  FAIL defaults XML scalars: {typeless!r}")
     problems += [problem for problem in map(refused_value_problem, REFUSED_VALUES) if problem]
     malformed_checks, malformed = malformed_input_problems()
@@ -375,19 +379,40 @@ def defaults_plist(configuration, whole=False):
 
 # MARK: - Reading Remote Config files back 读取 Remote Config 文件
 
+def library_number(text):
+    """[EN] The number in `text` as the libraries read an untyped scalar (`number(from:)` in Swift, `numberFromString` in Kotlin), or
+    None: an optional sign, then "0x" and up to 16 hex digits, or digits with at most one "." and one exponent. So "012" is 12, "+3"
+    is 3 and "0x10" is 16, which a JSON number check would leave as text. A value that is not finite ("1e999") is None here, because
+    it has no JSON form. [CN] 按本库读取无类型标量的方式（Swift 的 `number(from:)`、Kotlin 的 `numberFromString`）得到 `text` 中的数字，否则为 None：
+    可选的正负号，之后是 "0x" 加最多 16 位十六进制数字，或最多带一个 "." 与一个指数的数字。因此 "012" 是 12、"+3" 是 3、"0x10" 是 16，
+    而 JSON 数字检查会把它们当作文本。非有限的值（"1e999"）在这里为 None，因为它没有 JSON 写法。"""
+    body = text[1:] if text[:1] in ("+", "-") else text
+    negative = text[:1] == "-"
+    hexadecimal = re.fullmatch(r"0[xX]([0-9a-fA-F]{1,16})", body)
+    if hexadecimal:
+        value = int(hexadecimal.group(1), 16)
+        value -= (1 << 64) if value >= (1 << 63) else 0
+        return -value if negative else value
+    if not re.fullmatch(r"(?=\.?[0-9])[0-9]*\.?[0-9]*([eE][+-]?[0-9]*)?", body) or "e." in body.lower():
+        return None
+    if "." in body or "e" in body.lower():
+        try:
+            number = float(text)
+        except ValueError:
+            return None
+        return number if math.isfinite(number) else None
+    return max(-(1 << 63), min((1 << 63) - 1, int(text)))
+
+
 def typed_scalar(text):
     """[EN] A string as the library types a value that has no type of its own (the .properties rule): "true" and "false" in any
-    case, then a JSON number, otherwise the text. [CN] 按本库对没有自身类型的值的处理（.properties 规则）转换字符串：不区分大小写的 "true" 与 "false"，
-    然后是 JSON 数字，否则保持文本。"""
+    case, then a number as `library_number` reads it, otherwise the text. [CN] 按本库对没有自身类型的值的处理（.properties 规则）转换字符串：
+    不区分大小写的 "true" 与 "false"，然后是 `library_number` 能读出的数字，否则保持文本。"""
     stripped = text.strip()
     if stripped.lower() in ("true", "false"):
         return stripped.lower() == "true"
-    if re.fullmatch(r"-?(0|[1-9]\d*)(\.\d+)?([eE][+-]?\d+)?", stripped):
-        number = json.loads(stripped)
-        # [EN] "1e999" reads as infinity, which is not a JSON number. [CN] "1e999" 会读成无穷大，它不是 JSON 数字。
-        if math.isfinite(number):
-            return number
-    return text
+    number = library_number(stripped)
+    return text if number is None else number
 
 
 def decoded(value, key="", is_string=False, typeless=False):
