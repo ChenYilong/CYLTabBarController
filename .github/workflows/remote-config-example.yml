@@ -22,6 +22,7 @@ on:
       - "scripts/remote-config-example-check-flutter-ios.sh"
       - "scripts/remote-config-example-check-react-native-ios.sh"
       - "scripts/spm-trait-helpers-resolve.sh"
+      - "scripts/ci-maven-central-mirror.init.gradle"
       - "CrossPlatform/*/example*/ios/CYLTabBarTraits/**"
       - "scripts/write-firebase-settings.py"
       - "CrossPlatform/flutter_cyltabbar/example/**"
@@ -314,6 +315,9 @@ jobs:
         with:
           channel: stable
 
+      - name: Use the Maven Central mirror 使用 Maven Central 镜像
+        run: mkdir -p ~/.gradle/init.d && cp scripts/ci-maven-central-mirror.init.gradle ~/.gradle/init.d/
+
       - name: Test and build 测试并构建
         working-directory: CrossPlatform/flutter_cyltabbar/example
         run: |
@@ -404,6 +408,9 @@ jobs:
           node .yarn/releases/yarn-4.18.1.cjs install
           cd example
           node ../node_modules/jest/bin/jest.js src/demo/__tests__
+
+      - name: Use the Maven Central mirror 使用 Maven Central 镜像
+        run: mkdir -p ~/.gradle/init.d && cp scripts/ci-maven-central-mirror.init.gradle ~/.gradle/init.d/
 
       - name: Build the Android app 构建 Android 应用
         working-directory: CrossPlatform/react-native-cyltabbar/example/android
