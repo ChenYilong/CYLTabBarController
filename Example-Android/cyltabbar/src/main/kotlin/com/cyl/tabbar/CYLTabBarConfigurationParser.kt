@@ -2359,7 +2359,9 @@ object CYLTabBarConfigurationParser {
         val utf8 = utf8DataFromData(data)
         val firstError = try {
             // [EN] A Remote Config template or defaults file reads as the configuration it holds. [CN] Remote Config 模板或默认值文件读取为其中的配置。
-            return CYLRemoteConfigReader.configurationFromFileDictionary(parseData(utf8, format))
+            // [EN] `Unknown` is detected from the content, as `parseData` does. [CN] `Unknown` 按内容判断，与 `parseData` 相同。
+            val read = if (format == CYLTabBarConfigurationFormat.Unknown) formatBySniffingData(utf8) else format
+            return CYLRemoteConfigReader.configurationFromFileDictionary(parseData(utf8, format), read == CYLTabBarConfigurationFormat.PropertyList)
         } catch (error: CYLTabBarConfigurationException) {
             error
         }
@@ -2372,7 +2374,7 @@ object CYLTabBarConfigurationParser {
             detected != CYLTabBarConfigurationFormat.ProtobufText
         if (detected != CYLTabBarConfigurationFormat.Unknown && detected != format && distinctive) {
             try {
-                return CYLRemoteConfigReader.configurationFromFileDictionary(parseData(utf8, detected))
+                return CYLRemoteConfigReader.configurationFromFileDictionary(parseData(utf8, detected), detected == CYLTabBarConfigurationFormat.PropertyList)
             } catch (ignored: CYLTabBarConfigurationException) {
                 // [EN] The first error is the one reported. [CN] 报告第一个错误。
             }
@@ -2616,16 +2618,19 @@ internal object CYLRemoteConfigReader {
 
     /**
      * [EN] `dictionary` read back as a configuration when it is a Remote Config file (a template JSON, or a
-     *      `remote_config_defaults.xml` that the XML reader gives as `entry`); any other dictionary as it is.
+     *      `remote_config_defaults.xml` that the XML reader gives as `entry`); any other dictionary as it is. `isPropertyList`: only a
+     *      property list is also read as an iOS defaults file (nested values as JSON strings); a .json, .yaml or any other
+     *      configuration file with such a string comes back as written (owner's decision on pull request 813, 2026-12-11).
      * [CN] `dictionary` 是 Remote Config 文件时（模板 JSON，或被 XML 读取器读取为 `entry` 的 `remote_config_defaults.xml`），将其读取为配置；
-     *      其他字典原样返回。
+     *      其他字典原样返回。`isPropertyList`：只有属性列表还会被读取为 iOS 默认值文件（嵌套的值为 JSON 字符串）；含有这种字符串的 .json、.yaml
+     *      或其他配置文件按原样返回（PR 813 中所有者的决定，2026-12-11）。
      */
-    fun configurationFromFileDictionary(dictionary: Map<String, Any?>): Map<String, Any?> {
+    fun configurationFromFileDictionary(dictionary: Map<String, Any?>, isPropertyList: Boolean = false): Map<String, Any?> {
         templateValues(dictionary)?.let { return configurationFromValues(it) }
         defaultsMapValues(dictionary)?.let { return configurationFromValues(it) }
         // [EN] An iOS defaults property list (`setDefaults(fromPlist:)`): nested values as JSON strings.
         // [CN] iOS 默认值属性列表（`setDefaults(fromPlist:)`）：嵌套的值为 JSON 字符串。
-        if (holdsJSONParameters(dictionary)) return configurationFromValues(dictionary)
+        if (isPropertyList && holdsJSONParameters(dictionary)) return configurationFromValues(dictionary)
         return dictionary
     }
 

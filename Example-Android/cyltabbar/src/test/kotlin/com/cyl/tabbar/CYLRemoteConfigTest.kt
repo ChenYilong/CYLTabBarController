@@ -79,6 +79,20 @@ class CYLRemoteConfigTest {
         val plist = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<plist version=\"1.0\"><dict>\n$plistEntries\n</dict></plist>\n"
         assertEquals(expected + ("CYLTabBarControllerTitlePositionAdjustment" to "{0, -2}"),
             CYLTabBarConfigurationParser.dictionaryWithData(plist.toByteArray(), CYLTabBarConfigurationFormat.PropertyList))
+        assertEquals("also when the format is detected", expected + ("CYLTabBarControllerTitlePositionAdjustment" to "{0, -2}"),
+            CYLTabBarConfigurationParser.dictionaryWithData(plist.toByteArray(), CYLTabBarConfigurationFormat.Unknown))
+    }
+
+    @Test
+    fun anOrdinaryFileWithJSONTextInAStringComesBackAsWritten() {
+        // [EN] Only a property list is read as a defaults file. A .json or .yaml file keeps its strings, its types and its keys without the prefix. [CN] 只有属性列表会被读取为默认值文件。.json 或 .yaml 文件保留它的字符串、类型以及不带前缀的 key。
+        val written = mapOf<String, Any?>("CYLTabBarControllerContext" to "[1,2]", "CYLTabBarControllerStyleType" to "12",
+            "CYLTabBarControllerThemeIdentifier" to "true", "other" to "kept")
+        val json = """{"CYLTabBarControllerContext": "[1,2]", "CYLTabBarControllerStyleType": "12", "CYLTabBarControllerThemeIdentifier": "true", "other": "kept"}"""
+        val yaml = "CYLTabBarControllerContext: \"[1,2]\"\nCYLTabBarControllerStyleType: \"12\"\nCYLTabBarControllerThemeIdentifier: \"true\"\nother: kept\n"
+        assertEquals(written, CYLTabBarConfigurationParser.dictionaryWithData(json.toByteArray(), CYLTabBarConfigurationFormat.JSON))
+        assertEquals(written, CYLTabBarConfigurationParser.dictionaryWithData(json.toByteArray(), CYLTabBarConfigurationFormat.Unknown))
+        assertEquals(written, CYLTabBarConfigurationParser.dictionaryWithData(yaml.toByteArray(), CYLTabBarConfigurationFormat.YAML))
     }
 
     @Test
