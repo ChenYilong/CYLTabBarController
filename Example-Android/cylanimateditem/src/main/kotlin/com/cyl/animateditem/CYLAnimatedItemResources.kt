@@ -14,6 +14,8 @@ import java.util.concurrent.ConcurrentHashMap
 @RestrictTo(RestrictTo.Scope.LIBRARY_GROUP)
 object CYLAnimatedItemResources {
     private val ids = ConcurrentHashMap<String, Int>()
+    // [EN] The "id" type has its own map, so the common lookup builds no key string. [CN] "id" 类型单独一张表，最常见的查找无需拼接 key 字符串。
+    private val viewIds = ConcurrentHashMap<String, Int>()
 
     /**
      * [EN] The resource id of `name` of `type`, 0 when the app has none. [CN] 类型为 `type`、名称为 `name` 的资源 id；App 中没有时为 0。
@@ -22,7 +24,8 @@ object CYLAnimatedItemResources {
     // [EN] By name on purpose (see the class comment); cached, so it runs once per name. [CN] 有意按名称查找（见类注释）；已缓存，每个名称只查一次。
     @android.annotation.SuppressLint("DiscouragedApi")
     fun id(context: Context, name: String, type: String = "id"): Int =
-        ids.getOrPut("$type/$name") { context.resources.getIdentifier(name, type, context.packageName) }
+        if (type == "id") viewIds.getOrPut(name) { context.resources.getIdentifier(name, "id", context.packageName) }
+        else ids.getOrPut("$type/$name") { context.resources.getIdentifier(name, type, context.packageName) }
 }
 
 /**
