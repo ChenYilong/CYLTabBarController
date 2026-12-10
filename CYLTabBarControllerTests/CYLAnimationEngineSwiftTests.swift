@@ -289,6 +289,11 @@ private final class CYLEndingPlayableView: UIView, CYLTabBarItemAnimationPlayabl
     func isAnimationPlaying() -> Bool { isPlayingNow }
     func setAnimationEndHandler(_ handler: (() -> Void)?) { endHandler = handler }
 
+    /// [EN] Set by a test: the view then offers its own last frame as PAG does (`makeSnapshot`, a 32-bit BGRA pixel buffer).
+    /// [CN] 由测试设置：此后该视图像 PAG 那样提供自己的最后一帧（`makeSnapshot`，32 位 BGRA 像素缓冲区）。
+    var snapshotBuffer: CVPixelBuffer?
+    @objc func makeSnapshot() -> CVPixelBuffer? { snapshotBuffer }
+
     /// [EN] The library reports that a pass ran to its end, always: the guards against reporting while looping belong to the
     ///      player and the item, and are what the tests check. [CN] 动画库一律报告一遍播放到了结尾：循环时不报告的保护属于播放器与条目，
     ///      正是测试要检查的。
@@ -445,6 +450,60 @@ final class CYLAnimationEndCallbackTests: XCTestCase {
         third.animationURL = nil
         XCTAssertNil(third.animationView, "a removed file drops the still")
         window.isHidden = true
+    }
+
+    /// [EN] An engine that hands out its own frame (PAG) is tinted on screen by a layer over its view, which that frame does not hold: the
+    ///      still made from the frame is tinted the same way, and stays clear where the frame is clear.
+    /// [CN] 提供自身画面的引擎（PAG）在屏幕上由其视图上方的图层着色，该画面不包含着色：由该画面生成的静帧以同样方式着色，画面透明处保持透明。
+    func testAStillFromAnEngineSnapshotCarriesTheTint() throws {
+        let url = try XCTUnwrap(cylTestRemoteURL(host: "example.com", path: "tinted-\(UUID().uuidString).ending"))
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 320, height: 480))
+        window.isHidden = false
+        defer { window.isHidden = true }
+        func makeItem() -> CYLAnimatedItemView {
+            let item = CYLAnimatedItemView(frame: CGRect(x: 0, y: 0, width: 200, height: 44))
+            item.animationSource = makeFactory()
+            item.iconSize = CGSize(width: 24, height: 24)
+            item.animationTint = "#FF0000"
+            window.addSubview(item)
+            return item
+        }
+        // [EN] The engine's frame: 8 x 8 opaque white, its first pixel clear. [CN] 引擎的画面：8 x 8 不透明白色，第一个像素透明。
+        var created: CVPixelBuffer?
+        CVPixelBufferCreate(kCFAllocatorDefault, 8, 8, kCVPixelFormatType_32BGRA, nil, &created)
+        let buffer = try XCTUnwrap(created)
+        CVPixelBufferLockBaseAddress(buffer, [])
+        let base = try XCTUnwrap(CVPixelBufferGetBaseAddress(buffer))
+        memset(base, 0xFF, CVPixelBufferGetBytesPerRow(buffer) * 8)
+        memset(base, 0, 4)
+        CVPixelBufferUnlockBaseAddress(buffer, [])
+
+        let first = makeItem()
+        first.animationURL = url
+        let firstView = try XCTUnwrap(first.animationView as? CYLEndingPlayableView)
+        firstView.snapshotBuffer = buffer
+        first.layoutIfNeeded()
+        XCTAssertTrue(firstView.layer.sublayers?.contains { $0.name == "CYLTabBarItemAnimationTintOverlay" } == true,
+                      "a view without a tint API is tinted by the layer over it")
+        first.playAnimation()
+        first.pauseAnimation()
+        let captured = expectation(description: "the paused frame is cached after 0.3 s")
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { captured.fulfill() }
+        wait(for: [captured], timeout: 5)
+
+        let second = makeItem()
+        second.pauseAnimation()
+        second.animationURL = url
+        let still = try XCTUnwrap(((second.animationView as? UIImageView)?.image)?.cgImage, "the snapshot became the still")
+        XCTAssertEqual(still.width, 8)
+        var pixels = [UInt8](repeating: 0, count: 4 * still.width * still.height)
+        let context = try XCTUnwrap(CGContext(data: &pixels, width: still.width, height: still.height, bitsPerComponent: 8,
+                                              bytesPerRow: 4 * still.width, space: CGColorSpaceCreateDeviceRGB(),
+                                              bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
+        context.draw(still, in: CGRect(x: 0, y: 0, width: still.width, height: still.height))
+        let center = 4 * (4 * still.width + 4)
+        XCTAssertEqual(Array(pixels[center..<center + 4]), [255, 0, 0, 255], "the white frame is drawn in the tint")
+        XCTAssertEqual(pixels[3], 0, "a clear pixel of the frame stays clear")
     }
 
     /// [EN] A host that never resumes: after 2 s the still's engine view is built and stays paused, and the item pauses itself without

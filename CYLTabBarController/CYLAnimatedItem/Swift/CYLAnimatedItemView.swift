@@ -2907,7 +2907,7 @@ open class CYLAnimatedItemView: UIControl, CYLAnimatedItemContent, CYLAnimatedIt
         if let url = animationURL { CYLAnimatedItemStillCache.shared.setContentMode(view.contentMode, for: url, source: animationSource) }
         let image: UIImage?
         if let snapshot = cylAnimatedItemOwnSnapshot(of: view, scale: scale) {
-            image = snapshot
+            image = cylAnimatedItemSnapshot(snapshot, withTintOverlayOf: view)
         } else if !cylAnimatedItemDrawsWithGPU(view.layer) {
             let format = UIGraphicsImageRendererFormat.preferred()
             format.scale = scale
@@ -3721,6 +3721,27 @@ private func cylAnimatedItemOwnSnapshot(of view: UIView, scale: CGFloat) -> UIIm
                               bitmapInfo: CGBitmapInfo(rawValue: CGImageAlphaInfo.premultipliedFirst.rawValue | CGBitmapInfo.byteOrder32Little.rawValue),
                               provider: provider, decode: nil, shouldInterpolate: false, intent: .defaultIntent) else { return nil }
     return UIImage(cgImage: image, scale: scale, orientation: .up)
+}
+
+/// [EN] The engine's own snapshot with the view's tint drawn on it. An engine without a tint API (PAG) is tinted on screen by a layer
+///      composited "sourceAtop" over its view (`CYLTabBarItemAnimationTintOverlay`), which the engine's own frame does not hold; the same
+///      color is drawn "sourceAtop" here, so the still matches the live view. Without that layer the snapshot is returned as it is.
+/// [CN] 在引擎自身的快照上绘制视图的着色。没有着色 API 的引擎（PAG）在屏幕上由叠加在其视图上方、以 "sourceAtop" 合成的图层
+///      （`CYLTabBarItemAnimationTintOverlay`）着色，引擎自身的画面不包含它；这里以 "sourceAtop" 绘制同一颜色，使静帧与动画视图一致。
+///      没有该图层时原样返回快照。
+private func cylAnimatedItemSnapshot(_ snapshot: UIImage, withTintOverlayOf view: UIView) -> UIImage {
+    guard let overlay = view.layer.sublayers?.first(where: { $0.name == "CYLTabBarItemAnimationTintOverlay" && !$0.isHidden }),
+          let color = overlay.backgroundColor, color.alpha > 0, snapshot.size.width > 0, snapshot.size.height > 0 else { return snapshot }
+    let format = UIGraphicsImageRendererFormat.preferred()
+    format.scale = snapshot.scale
+    format.opaque = false
+    let bounds = CGRect(origin: .zero, size: snapshot.size)
+    return UIGraphicsImageRenderer(bounds: bounds, format: format).image { context in
+        snapshot.draw(in: bounds)
+        context.cgContext.setBlendMode(.sourceAtop)
+        context.cgContext.setFillColor(color)
+        context.cgContext.fill(bounds)
+    }
 }
 
 /// [EN] Whether the view has a GPU readback of its own (`cyl_captureAnimationStill:`). [CN] 视图是否自带 GPU 读回（`cyl_captureAnimationStill:`）。
