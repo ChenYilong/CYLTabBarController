@@ -209,6 +209,12 @@ extension CYLTabBarController {
     /// [EN] A page whose tab sits in the More list. [CN] Tab 位于 More 列表中的页面。
     private func cylIsUnderMore(_ page: UIViewController) -> Bool {
         guard let pages = viewControllers, pages.count > 5, let index = pages.firstIndex(where: { $0 === page }) else { return false }
+        // [EN] UIKit decides how many tabs fit (five on an iPhone, more in a regular width): a page whose item is on the bar is not
+        //      under More. Before the bar has its items, the iPhone rule answers. [CN] 由 UIKit 决定能放下多少个 Tab（iPhone 为 5 个，
+        //      常规宽度下更多）：条目在栏上的页面不在 More 之下。栏还没有条目时使用 iPhone 的规则。
+        if let items = tabBar.items, !items.isEmpty {
+            return !items.contains(where: { $0 === page.tabBarItem })
+        }
         return index >= 4
     }
 

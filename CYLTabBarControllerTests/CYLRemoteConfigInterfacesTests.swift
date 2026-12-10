@@ -194,6 +194,15 @@ final class CYLRemoteConfigInterfacesTests: XCTestCase {
         XCTAssertFalse(noTabs.isRemote)
         XCTAssertEqual(code(noTabs.error), CYLTabBarConfigurationErrorCode.noTabs.rawValue)
         XCTAssertEqual(noTabs.configuration as NSDictionary, defaults as NSDictionary)
+
+        // [EN] Nor does an item with no key: `{}` and `[{}]` are no tab (as on Android). [CN] 没有任何 key 的条目同样如此：`{}` 与 `[{}]` 不是 Tab（与 Android 一致）。
+        for text in ["{}", "[{}]"] {
+            let empty = load(FakeSource("firebase", CYLRemoteConfigPayload(sourceIdentifier: "firebase", values: [
+                "CYLTabBarControllerTabBarItemsAttributes": text])))
+            XCTAssertFalse(empty.isRemote, text)
+            XCTAssertEqual(code(empty.error), CYLTabBarConfigurationErrorCode.noTabs.rawValue, text)
+            XCTAssertEqual(empty.configuration as NSDictionary, defaults as NSDictionary, text)
+        }
     }
 
     func testANewServiceNeedsOnlyASourceAndAMapper() {

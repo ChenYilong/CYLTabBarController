@@ -974,7 +974,12 @@ enum CYLConfigurationValues {
     /** [EN] A configuration read from a file or a URL must describe at least one tab (B1, B2, D7). [CN] 从文件或 URL 读取的配置必须至少描述一个 Tab（B1、B2、D7）。 */
     static func tabsError(_ configuration: [String: Any]) -> NSError? {
         let items = configuration[cylTabBarControllerTabBarItemsAttributes]
-        if items is NSDictionary || (items as? [Any])?.contains(where: { $0 is NSDictionary }) == true {
+        // [EN] An item with no key is no tab: `{}`, `[]` and `[{}]` are refused, as on Android (`requireTabs`).
+        // [CN] 没有任何 key 的条目不是 Tab：`{}`、`[]` 与 `[{}]` 会被拒绝，与 Android（`requireTabs`）一致。
+        if let single = items as? NSDictionary, single.count > 0 {
+            return nil
+        }
+        if (items as? [Any])?.contains(where: { ($0 as? NSDictionary).map { $0.count > 0 } ?? false }) == true {
             return nil
         }
         return error(.noTabs, "The configuration has no tab: CYLTabBarControllerTabBarItemsAttributes is missing or empty (was an HTML page downloaded instead?).")
