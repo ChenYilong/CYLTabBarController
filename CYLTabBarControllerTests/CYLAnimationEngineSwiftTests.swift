@@ -506,6 +506,60 @@ final class CYLAnimationEndCallbackTests: XCTestCase {
         XCTAssertEqual(pixels[3], 0, "a clear pixel of the frame stays clear")
     }
 
+    /// [EN] A fresh view paused by a scroll and then asked for its last frame, or stopped, no longer shows the resting frame: the capture
+    ///      0.3 s after the pause does not cache that frame as the file's still.
+    /// [CN] 被滚动暂停的新视图随后被要求显示最后一帧或被停止，显示的已不是静止帧：暂停 0.3 秒后的捕获不把该画面缓存为该文件的静帧。
+    func testAFrameShownAfterLastFrameOrStopIsNotCachedAsTheStill() throws {
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 320, height: 480))
+        window.isHidden = false
+        defer { window.isHidden = true }
+        func makeItem() -> CYLAnimatedItemView {
+            let item = CYLAnimatedItemView(frame: CGRect(x: 0, y: 0, width: 200, height: 44))
+            item.animationSource = makeFactory()
+            item.iconSize = CGSize(width: 24, height: 24)
+            window.addSubview(item)
+            return item
+        }
+        func pass(seconds: TimeInterval) {
+            let waited = expectation(description: "waited \(seconds) s")
+            DispatchQueue.main.asyncAfter(deadline: .now() + seconds) { waited.fulfill() }
+            wait(for: [waited], timeout: 5)
+        }
+        let changes: [(name: String, change: (CYLAnimatedItemView) -> Void)] = [
+            ("showAnimationLastFrame", { $0.showAnimationLastFrame() }),
+            ("stopAnimation", { $0.stopAnimation() }),
+        ]
+        for (name, change) in changes {
+            let url = try XCTUnwrap(cylTestRemoteURL(host: "example.com", path: "moved-\(UUID().uuidString).ending"))
+            let first = makeItem()
+            first.animationURL = url
+            // [EN] A frame with something in it: a clear frame is never cached. [CN] 画面有内容：透明画面不会被缓存。
+            first.animationView?.backgroundColor = .red
+            first.layoutIfNeeded()
+            first.playAnimation()
+            first.pauseAnimation()
+            change(first)
+            pass(seconds: 0.6)
+            let second = makeItem()
+            second.pauseAnimation()
+            second.animationURL = url
+            XCTAssertTrue(second.animationView is CYLEndingPlayableView, "\(name): no still was cached, so the view is built")
+        }
+        // [EN] The same steps without the change do cache the still, so the cases above can fail. [CN] 不做该改变的相同步骤会缓存静帧，因此上面的用例可能失败。
+        let url = try XCTUnwrap(cylTestRemoteURL(host: "example.com", path: "rested-\(UUID().uuidString).ending"))
+        let first = makeItem()
+        first.animationURL = url
+        first.animationView?.backgroundColor = .red
+        first.layoutIfNeeded()
+        first.playAnimation()
+        first.pauseAnimation()
+        pass(seconds: 0.6)
+        let second = makeItem()
+        second.pauseAnimation()
+        second.animationURL = url
+        XCTAssertTrue(second.animationView is UIImageView, "the resting frame is cached")
+    }
+
     /// [EN] A host that never resumes: after 2 s the still's engine view is built and stays paused, and the item pauses itself without
     ///      calling the open `pauseAnimation()`, so a subclass that overrides it sees only the host's own calls.
     /// [CN] 宿主始终不恢复：2 秒后创建静帧对应的引擎视图并保持暂停；条目暂停自己时不调用 open 的 `pauseAnimation()`，
