@@ -423,8 +423,8 @@ class CYLTabBarManifest private constructor(
     }
 }
 
-    // [EN] UNVERIFIED (written 2026-12-06, never built): Firebase and ISO output may carry fractional seconds ("00:00:00.000Z"). [CN] 未验证（2026-12-06 编写，从未编译）：Firebase 与 ISO 输出可能带小数秒。
-    private fun withoutFraction(text: String): String = text.replace(Regex("""\.\d+(?=Z$|[+-]\d{2}:?\d{2}$|$)"""), "")
+// [EN] UNVERIFIED (written 2026-12-06, never built): Firebase and ISO output may carry fractional seconds ("00:00:00.000Z"). [CN] 未验证（2026-12-06 编写，从未编译）：Firebase 与 ISO 输出可能带小数秒。
+private fun withoutFraction(text: String): String = text.replace(Regex("""\.\d+(?=Z$|[+-]\d{2}:?\d{2}$|$)"""), "")
 
 /**
  * [EN] Firebase Remote Config's expression subset: device.os, app.version, device.language, percent, and dateTime

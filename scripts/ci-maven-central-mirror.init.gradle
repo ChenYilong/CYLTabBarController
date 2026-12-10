@@ -5,6 +5,11 @@
 // [CN] 供 CI 使用的 Gradle init 脚本（gradle --init-script，或复制到 ~/.gradle/init.d）：在本次运行的每个 build 中，插件先用 Google 的 Maven Central 镜像，
 //      依赖则用镜像代替 mavenCentral()。Maven Central 会对共享的 GitHub runner 返回 "429 Too Many Requests"，Gradle Plugin Portal 会重定向到它，
 //      因此也受影响（run 48239093251、48389816828、48435651017）。init 脚本对 Flutter 与 React Native 自带的 included build 同样有效，它们的 settings 不在本仓库中。
+// [EN] Limits: for dependencies the mirror takes Maven Central's place, with no fallback, so an artifact the mirror lacks fails the build
+//      (none seen in the two examples, 2026-12-10). What only the Plugin Portal has (foojay-resolver-convention) still comes from
+//      plugins.gradle.org, which this script cannot replace.
+// [CN] 局限：对依赖而言镜像取代 Maven Central，没有回退，镜像缺少的构件会使构建失败（2026-12-10 两个示例中未出现）。只有 Plugin Portal
+//      才有的内容（foojay-resolver-convention）仍来自 plugins.gradle.org，本脚本无法替换它。
 def mirror = "https://maven-central.storage-download.googleapis.com/maven2"
 def useMirror = { repositories ->
     repositories.withType(org.gradle.api.artifacts.repositories.MavenArtifactRepository).configureEach { repository ->

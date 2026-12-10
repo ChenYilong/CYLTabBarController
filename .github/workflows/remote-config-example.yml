@@ -24,6 +24,8 @@ on:
       - "scripts/spm-trait-helpers-resolve.sh"
       - "scripts/ci-maven-central-mirror.init.gradle"
       - "CrossPlatform/*/example*/ios/CYLTabBarTraits/**"
+      - "CrossPlatform/flutter_cyltabbar/ios/cyl_tab_bar_controller/Package.swift"
+      - "CrossPlatform/react-native-cyltabbar/Package.swift"
       - "scripts/write-firebase-settings.py"
       - "CrossPlatform/flutter_cyltabbar/example/**"
       - "CrossPlatform/react-native-cyltabbar/example/**"
@@ -489,8 +491,8 @@ jobs:
         if: steps.settings.outputs.configured == 'true'
         run: node scripts/remote-config-web-rest-check.mjs harmonyos miniprogram
 
-  # [EN] The Swift package graph of the Flutter and React Native iOS examples, resolved on Linux with Swift 6.3, the version in the macOS runner's Xcode 26.6: no wait for a macOS runner. It only resolves; the two jobs below build.
-  # [CN] 在 Linux 上用 Swift 6.3（macOS runner 的 Xcode 26.6 所带版本）解析 Flutter 与 React Native iOS 示例的 Swift 包依赖图，无需等待 macOS runner。只做解析；构建由下面两个 job 完成。
+  # [EN] The Swift package graph of the Flutter and React Native iOS examples, resolved on Linux with Swift 6.3, which fails like the macOS runner's Xcode 26.6 did (that Xcode's own Swift version is printed by the two jobs below): no wait for a macOS runner. It only resolves; the two jobs below build.
+  # [CN] 在 Linux 上用 Swift 6.3（其失败与 macOS runner 的 Xcode 26.6 相同；该 Xcode 自带的 Swift 版本由下面两个 job 输出）解析 Flutter 与 React Native iOS 示例的 Swift 包依赖图，无需等待 macOS runner。只做解析；构建由下面两个 job 完成。
   swift-package-graph:
     name: iOS examples Swift package graph (Swift 6.3)
     needs: changes
@@ -541,6 +543,8 @@ jobs:
           DEVICE="$(xcrun simctl list devices available -j | python3 -c 'import json,sys
           devices = json.load(sys.stdin)["devices"]
           print(next(d["udid"] for runtime, items in sorted(devices.items(), reverse=True) if "iOS" in runtime for d in items if d["name"].startswith("iPhone")))')"
+          xcodebuild -version
+          xcrun swift --version
           echo "Simulator: $DEVICE"
           xcrun simctl boot "$DEVICE"
           xcrun simctl bootstatus "$DEVICE" -b
@@ -607,6 +611,8 @@ jobs:
           DEVICE="$(xcrun simctl list devices available -j | python3 -c 'import json,sys
           devices = json.load(sys.stdin)["devices"]
           print(next(d["udid"] for runtime, items in sorted(devices.items(), reverse=True) if "iOS" in runtime for d in items if d["name"].startswith("iPhone")))')"
+          xcodebuild -version
+          xcrun swift --version
           echo "Simulator: $DEVICE"
           xcrun simctl boot "$DEVICE"
           xcrun simctl bootstatus "$DEVICE" -b
@@ -623,5 +629,6 @@ jobs:
           name: remote-config-example-react-native-ios
           path: |
             build/remote-config-example-react-native-ios.txt
+            build/remote-config-react-native-ios-build.log
             build/remote-config-example-react-native-ios-screen.png
           if-no-files-found: ignore

@@ -40,8 +40,11 @@ build_app() {
 }
 BUILD_LOG="$(mktemp)"
 if ! build_app; then
-  # [EN] One retry when SwiftPM could not fetch the binary artifacts (Firebase, gRPC, abseil, Lottie); the partial downloads are cleared first.
-  # [CN] SwiftPM 没能下载二进制产物（Firebase、gRPC、abseil、Lottie）时重试一次，先清掉下了一半的文件。
+  # [EN] One retry when SwiftPM could not resolve the packages or map their binary artifacts (Firebase, gRPC, abseil, Lottie); the partial
+  #      downloads are cleared first. It helps only with a failed download: the failures of 2026-12-10 were the resolver's
+  #      ("exhausted attempts", fixed in ios/CYLTabBarTraits/Package.swift), and the retry failed the same way.
+  # [CN] SwiftPM 无法解析依赖包或无法对应其二进制产物（Firebase、gRPC、abseil、Lottie）时重试一次，先清掉下了一半的文件。它只对下载失败有用：
+  #      2026-12-10 的失败出在解析器（"exhausted attempts"，已在 ios/CYLTabBarTraits/Package.swift 中修复），重试时同样失败。
   grep -qE "could not be mapped to an artifact|Could not resolve package dependencies" "$BUILD_LOG" || exit 1
   echo "SwiftPM artifact download failed; clearing partial artifacts and retrying in 30 s"
   rm -rf "$HOME"/Library/Developer/Xcode/DerivedData/Runner-*/SourcePackages/artifacts

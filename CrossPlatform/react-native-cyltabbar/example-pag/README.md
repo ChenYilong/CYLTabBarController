@@ -1,6 +1,6 @@
 This is a new [**React Native**](https://reactnative.dev) project, bootstrapped using [`@react-native-community/cli`](https://github.com/react-native-community/cli).
 
-**PAG files / PAG 文件:** the `.pag` files are not in the repository. Before building the iOS app run `python3 scripts/fetch-animation-resources.py PAGResources` in the repository root (UNVERIFIED, 2026-12-06). / `.pag` 文件不在仓库中，编译 iOS App 之前先在仓库根目录执行上面的命令（未验证，2026-12-06）。
+**PAG files / PAG 文件:** the `.pag` files are not in the repository. Before building the iOS app run `python3 scripts/fetch-animation-resources.py PAGResources` in the repository root (checked on a Mac, 2026-12-10: without it the build stops with "The file tab_home.pag couldn't be opened"). / `.pag` 文件不在仓库中，编译 iOS App 之前先在仓库根目录执行上面的命令（已在 Mac 上验证，2026-12-10）。
 
 # Getting Started
 
