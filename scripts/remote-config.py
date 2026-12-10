@@ -35,6 +35,8 @@ Usage 用法:
 """
 
 import argparse
+import contextlib
+import io
 import json
 import math
 import os
@@ -47,6 +49,14 @@ import xml.etree.ElementTree as ElementTree
 
 WHOLE_CONFIGURATION_KEY = "CYLTabBarConfiguration"
 PARAMETER_PREFIX = "CYL"
+# [EN] The parameters whose value is a list or a dictionary and never text: broken JSON in one of them is an error also when it is typed
+#      STRING. The same names as the library's `containerKeys` (iOS) and `CONTAINER_KEYS` (Android).
+# [CN] 值为列表或字典、绝不是文本的参数：其中损坏的 JSON 即使标为 STRING 也是错误。与本库的 `containerKeys`（iOS）和 `CONTAINER_KEYS`（Android）名称相同。
+CONTAINER_KEYS = frozenset((
+    "CYLTabBarControllerTabBarItemsAttributes", "CYLTabBarControllerThemes", "CYLTabBarControllerPlusButton",
+    "CYLTabBarControllerConfigurationVersion", "CYLTabBarManifest", "CYLTabBarControllerPageLookupOrder",
+    "CYLTabBarControllerLoginRequiredTabBarItemIdentifiers", "CYLTabBarControllerKeepsLoadedTabBarItemIdentifiers",
+))
 MAXIMUM_PARAMETERS = 3000
 MAXIMUM_KEY_LENGTH = 256
 MAXIMUM_VALUE_CHARACTERS = 1_000_000
@@ -181,8 +191,10 @@ def string_rule_problems():
     its scalars. [CN] `decoded` 的 STRING 规则（与本库相同）有什么问题：合法的 JSON 文本即使标为 STRING 也会解析，标为 STRING 的方括号文本保持文本，
     没有类型时是带参数名的错误，默认值 XML 会为标量确定类型。"""
     problems = []
-    typed = configuration_from_values({"CYLTabBarControllerContext": "[1,2]", STYLE_KEY: BRACKET_TEXT},
-                                      {"CYLTabBarControllerContext": "STRING", STYLE_KEY: "STRING"})
+    # [EN] The reader warns about bracket text typed STRING; that warning is expected here and kept out of the self-test's output. [CN] 读取器会对标为 STRING 的方括号文本给出警告；这里属于预期，不输出到自测结果中。
+    with contextlib.redirect_stderr(io.StringIO()):
+        typed = configuration_from_values({"CYLTabBarControllerContext": "[1,2]", STYLE_KEY: BRACKET_TEXT},
+                                          {"CYLTabBarControllerContext": "STRING", STYLE_KEY: "STRING"})
     if typed != {"CYLTabBarControllerContext": [1, 2], STYLE_KEY: BRACKET_TEXT}:
         problems.append(f"  FAIL STRING rule: {typed!r}")
     try:
@@ -194,14 +206,41 @@ def string_rule_problems():
     typeless = configuration_from_values({"CYLA": "12", "CYLB": "TRUE", "CYLC": "1.5", "CYLD": "012", "CYLE": "text", "CYLF": "1e999"}, typeless=True)
     if typeless != {"CYLA": 12, "CYLB": True, "CYLC": 1.5, "CYLD": "012", "CYLE": "text", "CYLF": "1e999"}:
         problems.append(f"  FAIL defaults XML scalars: {typeless!r}")
-    return problems + malformed_input_problems()
+    problems += [problem for problem in map(refused_value_problem, REFUSED_VALUES) if problem]
+    malformed_checks, malformed = malformed_input_problems()
+    # [EN] The 3 checks above, one per refused value, and the malformed inputs. [CN] 上面的 3 项检查、每个被拒绝的值一项，以及格式错误的输入。
+    return 3 + len(REFUSED_VALUES) + malformed_checks, problems + malformed
+
+
+# [EN] (key, value, valueType) the reader must refuse with an error that names the key: a tab list cut short typed STRING, and NUMBER or
+#      BOOLEAN text that is not one. [CN] 读取时必须拒绝、且错误中带有键名的（键，值，valueType）：标为 STRING 的被截断 Tab 列表，以及不是数字或布尔值的 NUMBER / BOOLEAN 文本。
+REFUSED_VALUES = (
+    ("CYLTabBarControllerTabBarItemsAttributes", '[{"CYLTabBarItemIdentifier":"home"', "STRING"),
+    ("CYLTabBarControllerThemes", '{"classic": ', "STRING"),
+    ("CYLTabBarControllerTabBarItemAnimationSpeed", "NaN", "NUMBER"),
+    ("CYLTabBarControllerTabBarItemAnimationSpeed", "Infinity", "NUMBER"),
+    ("CYLTabBarControllerTabBarItemAnimationSpeed", "[1]", "NUMBER"),
+    ("CYLTabBarControllerTabBarItemAnimationSpeed", "true", "NUMBER"),
+    ("CYLTabBarControllerShowsAllTabs", "yes", "BOOLEAN"),
+)
+
+
+def refused_value_problem(case):
+    """[EN] Why the value of `case` was not refused with an error that names its key, or None. [CN] `case` 的值为什么没有被带键名的错误拒绝；没有问题时为 None。"""
+    key, value, value_type = case
+    try:
+        configuration_from_values({key: value}, {key: value_type})
+        return f"  FAIL {value!r} typed {value_type} was accepted for {key}"
+    except ConversionError as error:
+        return None if key in str(error) else f"  FAIL the error for {value!r} typed {value_type} does not name {key}"
 
 
 def malformed_template_problem(broken):
     """[EN] Why reading the malformed template `broken` did not end in a ConversionError, or None. [CN] 读取格式错误的模板 `broken` 为什么没有得到 ConversionError；没有问题时为 None。"""
-    path = os.path.join(tempfile.gettempdir(), "cyl-remote-config-self-test.json")
+    # [EN] A file of this run's own, so two self-tests at once do not write and delete each other's. [CN] 本次运行自己的文件，两个同时进行的自测不会互相写入或删除。
+    descriptor, path = tempfile.mkstemp(prefix="cyl-remote-config-self-test-", suffix=".json")
     try:
-        with open(path, "w", encoding="utf-8") as handle:
+        with os.fdopen(descriptor, "w", encoding="utf-8") as handle:
             handle.write(broken)
         read_remote_config_file(path)
         return f"  FAIL the malformed template {broken} was accepted"
@@ -217,7 +256,8 @@ def malformed_template_problem(broken):
 def malformed_input_problems():
     """[EN] Malformed templates, a geometry look-alike and a number that is not finite: each must end in a reason or stay text.
     [CN] 格式错误的模板、形似几何值的文本、非有限数字：都必须得到原因或保持文本。"""
-    problems = [problem for problem in map(malformed_template_problem, ('{"parameters": []}', '{"parameters": {"CYLA": 1}}', '[]')) if problem]
+    templates = ('{"parameters": []}', '{"parameters": {"CYLA": 1}}', '[]')
+    problems = [problem for problem in map(malformed_template_problem, templates) if problem]
     if native_geometry("{1.2.3}", "CYLTabBarControllerImageInsets") != "{1.2.3}":
         problems.append("  FAIL {1.2.3} did not stay text")
     try:
@@ -225,7 +265,8 @@ def malformed_input_problems():
         problems.append("  FAIL nan was written")
     except ConversionError:
         pass
-    return problems
+    # [EN] The templates, the geometry look-alike and nan. [CN] 各模板、形似几何值的文本与 nan。
+    return len(templates) + 2, problems
 
 
 def badge_sample_problems():
@@ -370,11 +411,29 @@ def decoded_bracket_text(value, key, is_string):
     try:
         return json.loads(value)
     except ValueError as error:
-        if is_string or GEOMETRY.match(value.strip()):
-            # [EN] "{0, -2}": an offset, an inset or a size, not JSON; text typed STRING stays text. [CN] 偏移、内边距或尺寸，不是 JSON；标为 STRING 的文本保持文本。
+        if GEOMETRY.match(value.strip()):
+            # [EN] "{0, -2}": an offset, an inset or a size, not JSON. [CN] 偏移、内边距或尺寸，不是 JSON。
             return value
-        raise ConversionError(f"the parameter \"{key}\" starts with \"{value.strip()[0]}\" and is not valid JSON ({error}); "
-                              "the library refuses such a value unless the parameter is typed STRING") from error
+        if is_string and key not in CONTAINER_KEYS:
+            # [EN] Text typed STRING stays text; said aloud, because it may be a JSON value cut short. [CN] 标为 STRING 的文本保持文本；给出提示，因为它也可能是被截断的 JSON 值。
+            print(f"remote-config.py: warning: \"{key}\" is typed STRING, starts with \"{value.strip()[0]}\" and is not valid JSON; "
+                  "it is kept as text. If it was meant as JSON, it is broken.", file=sys.stderr)
+            return value
+        reason = ("it takes a list or a dictionary, so the library refuses it also when typed STRING" if key in CONTAINER_KEYS
+                  else "the library refuses such a value unless the parameter is typed STRING")
+        raise ConversionError(f"the parameter \"{key}\" starts with \"{value.strip()[0]}\" and is not valid JSON ({error}); {reason}") from error
+
+
+def number_value(text, key):
+    """[EN] The number in the text of a NUMBER parameter. `json.loads` alone also reads NaN, Infinity, a list and true, none of which
+    is a number the library can use. [CN] NUMBER 参数文本中的数字。仅用 `json.loads` 还会读入 NaN、Infinity、列表与 true，它们都不是本库可用的数字。"""
+    try:
+        number = json.loads(text)
+    except ValueError as error:
+        raise ConversionError(f"the parameter \"{key}\" is typed NUMBER and is not a number ({error})") from error
+    if isinstance(number, bool) or not isinstance(number, (int, float)) or not math.isfinite(number):
+        raise ConversionError(f"the parameter \"{key}\" is typed NUMBER and is {text!r}, not a finite number")
+    return number
 
 
 def configuration_from_values(values, types=None, typeless=False):
@@ -398,11 +457,10 @@ def configuration_from_values(values, types=None, typeless=False):
             continue
         value_type = types.get(key)
         if value_type == "NUMBER" and isinstance(value, str):
-            try:
-                value = json.loads(value)
-            except ValueError as error:
-                raise ConversionError(f"the parameter \"{key}\" is typed NUMBER and is not a number ({error})") from error
+            value = number_value(value, key)
         elif value_type == "BOOLEAN" and isinstance(value, str):
+            if value.strip().lower() not in ("true", "false"):
+                raise ConversionError(f"the parameter \"{key}\" is typed BOOLEAN and is {value!r}, not true or false")
             value = value.strip().lower() == "true"
         configuration[key] = decoded(value, key, is_string=value_type == "STRING", typeless=typeless)
     if not configuration:
@@ -538,8 +596,9 @@ def self_test():
             print(failure)
         # [EN] Top-level numbers and booleans through every output, and the STRING rules. [CN] 顶层数字与布尔值经过每种输出，以及 STRING 规则。
         checks, failures = _round_trips_for_configuration("SCALAR_SAMPLE", SCALAR_SAMPLE, work)
-        failures += string_rule_problems()
-        total_checks += checks + 6
+        rule_checks, rule_failures = string_rule_problems()
+        failures += rule_failures
+        total_checks += checks + rule_checks
         total_failures += len(failures)
         for failure in failures:
             print(failure)
@@ -565,7 +624,10 @@ def build_parser():
 def convert(arguments):
     """[EN] The bytes of the output file of the command `arguments` names. [CN] `arguments` 所指命令的输出文件内容。"""
     if arguments.command == "to-config":
-        return (json.dumps(read_remote_config_file(arguments.input), ensure_ascii=False, indent=2) + "\n").encode()
+        try:
+            return (json.dumps(read_remote_config_file(arguments.input), ensure_ascii=False, indent=2, allow_nan=False) + "\n").encode()
+        except ValueError as error:
+            raise ConversionError("a number that is not finite (nan, inf) cannot be written as JSON") from error
     configuration = read_configuration(arguments.input)
     if arguments.command == "to-template":
         return template_json(configuration, arguments.whole).encode()

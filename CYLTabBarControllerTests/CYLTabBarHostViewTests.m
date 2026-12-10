@@ -253,6 +253,16 @@ static NSDictionary<NSString *, NSString *> *CYLRemoteConfigValues(void) {
     XCTAssertNil(error);
     XCTAssertEqualObjects(configuration[@"CYLTabBarControllerContext"], @"2024");
     XCTAssertEqualObjects(configuration[@"CYLTabBarControllerStyleType"], @"[Beta]");
+    // [EN] A tab list typed STRING and cut short is a syntax error that names the parameter, not text (it would end as "no tabs").
+    // [CN] 标为 STRING 且被截断的 Tab 列表是带参数名的语法错误，而不是文本（否则最终会变成“没有 Tab”）。
+    for (NSString *key in @[ @"CYLTabBarControllerTabBarItemsAttributes", @"CYLTabBarControllerPlusButton", @"CYLTabBarControllerThemes" ]) {
+        NSDictionary *broken = @{ key : @{ @"defaultValue" : @{ @"value" : @"[{\"CYLTabBarItemIdentifier\":\"home\"" }, @"valueType" : @"STRING" } };
+        NSData *brokenData = [NSJSONSerialization dataWithJSONObject:@{ @"parameters" : broken } options:0 error:NULL];
+        NSError *brokenError;
+        XCTAssertNil([CYLTabBarConfigurationParser dictionaryWithData:brokenData format:CYLTabBarConfigurationFormatUnknown error:&brokenError], @"%@", key);
+        XCTAssertEqual(brokenError.code, CYLTabBarConfigurationErrorInvalidSyntax, @"%@", key);
+        XCTAssertTrue([brokenError.localizedDescription containsString:key], @"%@", brokenError.localizedDescription);
+    }
 }
 
 - (void)testRemoteConfigInvalidValuesKeepTheDefaults {

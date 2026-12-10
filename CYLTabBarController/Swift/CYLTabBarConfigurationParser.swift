@@ -565,6 +565,19 @@ enum CYLRemoteConfigReader {
     static let parameterPrefix = "CYL"
 
     /**
+     * [EN] The parameters whose value is a list or a dictionary and never text. For these a value that starts with "{" or "[" and does
+     *      not parse is a syntax error also when the template types the parameter STRING: it is a broken tab list, not text. The Android
+     *      reader (`CYLRemoteConfigReader.CONTAINER_KEYS`) and scripts/remote-config.py (`CONTAINER_KEYS`) hold the same names.
+     * [CN] 值为列表或字典、绝不是文本的参数。对这些参数，以 "{" 或 "[" 开头且无法解析的值即使在模板中标为 STRING 也是语法错误：它是损坏的 Tab 列表，
+     *      不是文本。Android 读取器（`CYLRemoteConfigReader.CONTAINER_KEYS`）与 scripts/remote-config.py（`COLLECTION_KEYS`）使用相同的名称。
+     */
+    static let containerKeys: Set<String> = [
+        "CYLTabBarControllerTabBarItemsAttributes", "CYLTabBarControllerThemes", "CYLTabBarControllerPlusButton",
+        "CYLTabBarControllerConfigurationVersion", "CYLTabBarManifest", "CYLTabBarControllerPageLookupOrder",
+        "CYLTabBarControllerLoginRequiredTabBarItemIdentifiers", "CYLTabBarControllerKeepsLoadedTabBarItemIdentifiers",
+    ]
+
+    /**
      * [EN] The name used in error messages. [CN] 错误信息中使用的名称。
      */
     static let formatName = "Remote Config"
@@ -643,9 +656,12 @@ enum CYLRemoteConfigReader {
         do {
             return try JSONSerialization.jsonObject(with: Data(trimmed.utf8), options: [.fragmentsAllowed])
         } catch {
-            if isString || isGeometryString(trimmed) {
+            // [EN] Text of a STRING parameter ("[Beta]") stays text, except where only a list or a dictionary is valid (`containerKeys`).
+            // [CN] STRING 参数的文本（"[Beta]"）保持文本，只接受列表或字典的参数（`containerKeys`）除外。
+            let isText = isString && !containerKeys.contains(key)
+            if isText || isGeometryString(trimmed) {
                 // [EN] "{0, -2}", "{0, 0, 0, 0}": an offset, an inset or a size, as in every other format. [CN] 偏移、内边距或尺寸，与其他格式相同。
-                return isString ? string : trimmed
+                return isText ? string : trimmed
             }
             throw Text.syntaxError(formatName, line: 0, "the parameter \"\(key)\" is not valid JSON: "
                                                          + error.localizedDescription)
