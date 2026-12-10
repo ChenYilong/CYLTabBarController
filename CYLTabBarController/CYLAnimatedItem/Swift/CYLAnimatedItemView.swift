@@ -2722,7 +2722,7 @@ open class CYLAnimatedItemView: UIControl, CYLAnimatedItemContent, CYLAnimatedIt
         let view = storedAnimationView
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { [weak self, weak view] in
             guard let self, let view, view === self.storedAnimationView, self.pausedFreshAnimationView, self.animationStillView == nil else { return }
-            self.cacheAnimationStill()
+            self.cacheAnimationStill(atScrollEnd: false)
         }
     }
 
@@ -2737,25 +2737,45 @@ open class CYLAnimatedItemView: UIControl, CYLAnimatedItemContent, CYLAnimatedIt
         still.removeFromSuperview()
     }
 
-    /// [EN] The frame a fresh view shows while paused (0.3 s into the pause, or at the scroll end) becomes the still of its file and look. It is
-    ///      drawn from that view, so it matches what the live view shows; once per file and look, one per 150 ms at most, so captures never pile
-    ///      up in one frame.
+    /// [EN] The frame a fresh view shows while paused (0.3 s into the pause, or at the scroll end) becomes the still of its file and look,
+    ///      drawn from that view, so it matches what the live view shows; once per file and look. No capture goes through the render
+    ///      server: views drawn by Core Animation render their presentation layer, PAG copies its own last frame (`makeSnapshot`), both
+    ///      under 1 ms; a view drawn by Metal with a readback of its own (the legacy Rive view, `cyl_captureAnimationStill:`) reads its
+    ///      frame back from the GPU, one per 150 ms, and the still is kept when the image arrives. Any other GPU view gets no still.
+    ///      A blank capture is dropped, so the live view is used.
     /// [CN] 新视图暂停期间显示的画面（暂停 0.3 秒后，或滚动结束时）成为其文件与外观的静帧。静帧从该视图绘制，因此与动画视图一致；每个文件与外观
-    ///      只绘制一次，每 150 ms 最多一张，绘制不会堆积在同一帧。
-    private func cacheAnimationStill() {
+    ///      只绘制一次。绘制从不经过渲染服务：由 Core Animation 绘制的视图渲染其 presentation layer，PAG 复制自己的最后一帧（`makeSnapshot`），
+    ///      两者都不到 1 ms；由 Metal 绘制且自带读回的视图（旧版 Rive 视图，`cyl_captureAnimationStill:`）从 GPU 读回画面，每 150 ms 最多一次，
+    ///      图像送达时保留静帧。其他 GPU 视图没有静帧。空白的结果被丢弃，因此使用动画视图。
+    private func cacheAnimationStill(atScrollEnd: Bool) {
         // [EN] A still is kept for the life of the process: only a view that has shown its paused frame for 0.3 s and is not downloading.
         // [CN] 静帧在进程生命周期内一直保留：只取暂停画面已显示 0.3 秒、且不在下载中的视图。
         guard isEnabled, window != nil, let view = storedAnimationView, view.superview === self, !view.isHidden,
               CACurrentMediaTime() - freshPauseStartedAt >= 0.3, !CYLTabBarItemAnimationIsLoading(view),
               view.bounds.width > 0, view.bounds.height > 0, let key = animationStillKey(for: view),
-              CYLAnimatedItemStillCache.shared.image(for: key) == nil, CYLAnimatedItemStillCache.shared.takeCaptureSlot() else { return }
-        let format = UIGraphicsImageRendererFormat.preferred()
-        format.scale = traitCollection.displayScale
-        var drawn = false
-        let image = UIGraphicsImageRenderer(bounds: view.bounds, format: format).image { _ in
-            drawn = view.drawHierarchy(in: view.bounds, afterScreenUpdates: false)
+              CYLAnimatedItemStillCache.shared.image(for: key) == nil else { return }
+        let scale = traitCollection.displayScale
+        let image: UIImage?
+        if let snapshot = cylAnimatedItemOwnSnapshot(of: view, scale: scale) {
+            image = snapshot
+        } else if !cylAnimatedItemDrawsWithGPU(view.layer) {
+            let format = UIGraphicsImageRendererFormat.preferred()
+            format.scale = scale
+            image = UIGraphicsImageRenderer(bounds: view.bounds, format: format).image { context in
+                (view.layer.presentation() ?? view.layer).render(in: context.cgContext)
+            }
+        } else {
+            let cache = CYLAnimatedItemStillCache.shared
+            guard !cache.isPending(key), cache.takeCaptureSlot() else { return }
+            cache.setPending(key, true)
+            let started = cylAnimatedItemStartReadback(of: view) { cgImage in
+                cache.setPending(key, false)
+                if let cgImage, cylAnimatedItemImageHasInk(cgImage) { cache.set(UIImage(cgImage: cgImage, scale: scale, orientation: .up), for: key) }
+            }
+            if !started { cache.setPending(key, false) }
+            return
         }
-        if drawn { CYLAnimatedItemStillCache.shared.set(image, for: key) }
+        if let image, let cgImage = image.cgImage, cylAnimatedItemImageHasInk(cgImage) { CYLAnimatedItemStillCache.shared.set(image, for: key) }
     }
     #endif
 
@@ -2823,7 +2843,7 @@ open class CYLAnimatedItemView: UIControl, CYLAnimatedItemContent, CYLAnimatedIt
         if animationStillView != nil {
             removeAnimationStill()
         } else if wasPaused, wasFresh {
-            cacheAnimationStill()
+            cacheAnimationStill(atScrollEnd: true)
         }
         guard wasPaused else { return }
         if byPlayback {
@@ -3429,13 +3449,22 @@ private final class CYLAnimatedItemStillCache: @unchecked Sendable {
     }()
     private var captureWindowStart: CFTimeInterval = 0
     private var capturesInWindow = 0
+    private var pendingKeys = Set<String>()
 
     func image(for key: String) -> UIImage? { images.object(forKey: key as NSString) }
     func set(_ image: UIImage, for key: String) { images.setObject(image, forKey: key as NSString) }
+    /// [EN] A GPU readback for the key is still running (main thread only). [CN] 该 key 的 GPU 读回仍在进行（仅主线程）。
+    func isPending(_ key: String) -> Bool { pendingKeys.contains(key) }
+    func setPending(_ key: String, _ pending: Bool) {
+        if pending {
+            pendingKeys.insert(key)
+        } else {
+            pendingKeys.remove(key)
+        }
+    }
 
-    /// [EN] The one capture 150 ms allow, so captures never pile up in one frame. One capture still costs 60–130 ms on the simulator, so the
-    ///      first pass keeps one long frame either way (B31). [CN] 每 150 ms 只允许一次绘制，绘制不会堆积在同一帧。模拟器上一次绘制仍需
-    ///      60–130 ms，因此首轮仍会有一帧很长（见 B31）。
+    /// [EN] The one GPU readback 150 ms allow, so readbacks never pile up in one frame.
+    ///      [CN] 每 150 ms 只允许一次 GPU 读回，读回不会堆积在同一帧。
     func takeCaptureSlot() -> Bool {
         let now = CACurrentMediaTime()
         if now - captureWindowStart >= 0.15 { captureWindowStart = now; capturesInWindow = 0 }
@@ -3443,6 +3472,61 @@ private final class CYLAnimatedItemStillCache: @unchecked Sendable {
         capturesInWindow += 1
         return true
     }
+}
+
+/// [EN] The view's own copy of its last frame, for engines that draw with the GPU and offer one (PAG `makeSnapshot`, a 32-bit BGRA
+///      `CVPixelBuffer`); nil otherwise. [CN] 视图自身提供的最后一帧副本，用于用 GPU 绘制且提供该方法的引擎（PAG `makeSnapshot`，32 位 BGRA
+///      `CVPixelBuffer`）；否则为 nil。
+private func cylAnimatedItemOwnSnapshot(of view: UIView, scale: CGFloat) -> UIImage? {
+    let selector = NSSelectorFromString("makeSnapshot")
+    guard view.responds(to: selector), let object = view.perform(selector)?.takeUnretainedValue(), CFGetTypeID(object) == CVPixelBufferGetTypeID() else { return nil }
+    let buffer = unsafeBitCast(object, to: CVPixelBuffer.self)
+    guard CVPixelBufferGetPixelFormatType(buffer) == kCVPixelFormatType_32BGRA else { return nil }
+    CVPixelBufferLockBaseAddress(buffer, .readOnly)
+    defer { CVPixelBufferUnlockBaseAddress(buffer, .readOnly) }
+    // [EN] The bytes are copied: PAG reuses the buffer for its next frame, and an image made from a bitmap context over it would keep
+    //      reading that memory. `makeSnapshot` returns the buffer unretained (+0), so it is not released here.
+    // [CN] 复制像素：PAG 会在下一帧复用该缓冲区，基于其位图上下文生成的图像会继续读取那块内存。`makeSnapshot` 返回的缓冲区未被保留（+0），因此这里不释放。
+    let width = CVPixelBufferGetWidth(buffer)
+    let height = CVPixelBufferGetHeight(buffer)
+    let bytesPerRow = CVPixelBufferGetBytesPerRow(buffer)
+    guard let base = CVPixelBufferGetBaseAddress(buffer), width > 0, height > 0,
+          let provider = CGDataProvider(data: Data(bytes: base, count: bytesPerRow * height) as CFData),
+          let image = CGImage(width: width, height: height, bitsPerComponent: 8, bitsPerPixel: 32, bytesPerRow: bytesPerRow,
+                              space: CGColorSpaceCreateDeviceRGB(),
+                              bitmapInfo: CGBitmapInfo(rawValue: CGImageAlphaInfo.premultipliedFirst.rawValue | CGBitmapInfo.byteOrder32Little.rawValue),
+                              provider: provider, decode: nil, shouldInterpolate: false, intent: .defaultIntent) else { return nil }
+    return UIImage(cgImage: image, scale: scale, orientation: .up)
+}
+
+/// [EN] Starts the view's own GPU readback of the frame it shows, for engines that draw with Metal and offer one (the Rive views,
+///      `cyl_captureAnimationStill:`); the image arrives on the main thread, nil when the readback fails. Returns whether it started.
+/// [CN] 启动视图自身对当前画面的 GPU 读回，用于用 Metal 绘制且提供该方法的引擎（Rive 视图，`cyl_captureAnimationStill:`）；图像在主线程送达，
+///      读回失败时为 nil。返回是否已启动。
+private func cylAnimatedItemStartReadback(of view: UIView, completion: @escaping (CGImage?) -> Void) -> Bool {
+    let selector = NSSelectorFromString("cyl_captureAnimationStill:")
+    guard view.responds(to: selector) else { return false }
+    typealias Capture = @convention(c) (AnyObject, Selector, @escaping @convention(block) (CGImage?) -> Void) -> Bool
+    let capture = unsafeBitCast(view.method(for: selector), to: Capture.self)
+    return capture(view, selector, completion)
+}
+
+/// [EN] Whether the layer tree draws with Metal or OpenGL, which `render(in:)` leaves blank. [CN] 图层树是否用 Metal 或 OpenGL 绘制（`render(in:)` 对其为空白）。
+private func cylAnimatedItemDrawsWithGPU(_ layer: CALayer, depth: Int = 0) -> Bool {
+    if layer is CAMetalLayer { return true }
+    if let glLayerClass = NSClassFromString("CAEAGLLayer"), layer.isKind(of: glLayerClass) { return true }
+    guard depth < 4 else { return false }
+    return layer.sublayers?.contains { cylAnimatedItemDrawsWithGPU($0, depth: depth + 1) } ?? false
+}
+
+/// [EN] Whether any pixel of the image is not transparent (checked on a 24 × 24 copy). [CN] 图像是否有任何不透明像素（在 24 × 24 的副本上检查）。
+private func cylAnimatedItemImageHasInk(_ image: CGImage) -> Bool {
+    let side = 24
+    var pixels = [UInt8](repeating: 0, count: side * side * 4)
+    guard let context = CGContext(data: &pixels, width: side, height: side, bitsPerComponent: 8, bytesPerRow: side * 4,
+                                  space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return true }
+    context.draw(image, in: CGRect(x: 0, y: 0, width: side, height: side))
+    return stride(from: 3, to: pixels.count, by: 4).contains { pixels[$0] > 8 }
 }
 
 /// [EN] A color as sRGB components, for the still's key. [CN] 颜色的 sRGB 分量，用于静帧的 key。
@@ -3454,4 +3538,5 @@ private func cylAnimatedItemStillColorKey(_ color: UIColor) -> String {
     guard color.getRed(&red, green: &green, blue: &blue, alpha: &alpha) else { return color.description }
     return String(format: "%.3f,%.3f,%.3f,%.3f", red, green, blue, alpha)
 }
+
 
