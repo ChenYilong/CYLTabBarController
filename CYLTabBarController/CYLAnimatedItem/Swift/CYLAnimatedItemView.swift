@@ -2581,6 +2581,14 @@ open class CYLAnimatedItemView: UIControl, CYLAnimatedItemContent, CYLAnimatedIt
           （docs/Animated-Item.md，B31）。
      */
     open func pauseAnimation() {
+        pauseAnimationWithoutOverride()
+    }
+
+    /// [EN] What `pauseAnimation()` does. The item's own code calls this, never the open method: a subclass that overrides
+    ///      `pauseAnimation()` to tell the app's pause from a scroll's (CollectionViewClassifyMenu's tag) must not see the item's own
+    ///      pauses. [CN] `pauseAnimation()` 的实现。本类自己的代码调用这里，从不调用 open 方法：重写 `pauseAnimation()` 以区分 App 的暂停
+    ///      与滚动的暂停的子类（CollectionViewClassifyMenu 的标签）不应看到本类自己发起的暂停。
+    private func pauseAnimationWithoutOverride() {
         // [EN] A GIF icon (animated image): the frames stop and the icon shows its still frame; resume plays them again.
         // [CN] GIF 图标（动图）：帧动画停止并显示静止帧；恢复时重新播放。
         if imageView.isAnimating, !pausedByScroll {
@@ -2856,7 +2864,7 @@ open class CYLAnimatedItemView: UIControl, CYLAnimatedItemContent, CYLAnimatedIt
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) { cover.removeFromSuperview() }
         }
         if plays { playAnimation() }
-        if staysPaused { pauseAnimation() }
+        if staysPaused { pauseAnimationWithoutOverride() }
     }
 
     /// [EN] Whether the item is on screen now (deferred builds run for these first). [CN] 条目当前是否在屏幕上（延后的创建优先处理这些条目）。

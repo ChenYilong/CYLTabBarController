@@ -447,6 +447,62 @@ final class CYLAnimationEndCallbackTests: XCTestCase {
         window.isHidden = true
     }
 
+    /// [EN] A host that never resumes: after 2 s the still's engine view is built and stays paused, and the item pauses itself without
+    ///      calling the open `pauseAnimation()`, so a subclass that overrides it sees only the host's own calls.
+    /// [CN] 宿主始终不恢复：2 秒后创建静帧对应的引擎视图并保持暂停；条目暂停自己时不调用 open 的 `pauseAnimation()`，
+    ///      因此重写该方法的子类只会看到宿主自己的调用。
+    func testTheSafetyNetBuildsPausedWithoutCallingTheOpenPause() throws {
+        final class CountingItemView: CYLAnimatedItemView {
+            var pauses = 0
+            override func pauseAnimation() {
+                pauses += 1
+                super.pauseAnimation()
+            }
+        }
+        let url = try XCTUnwrap(cylTestRemoteURL(host: "example.com", path: "net-\(UUID().uuidString).ending"))
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 320, height: 480))
+        window.isHidden = false
+        defer { window.isHidden = true }
+        func makeItem() -> CountingItemView {
+            let item = CountingItemView(frame: CGRect(x: 0, y: 0, width: 200, height: 44))
+            item.animationSource = makeFactory()
+            item.iconSize = CGSize(width: 24, height: 24)
+            window.addSubview(item)
+            return item
+        }
+        let first = makeItem()
+        first.animationURL = url
+        (first.animationView as? CYLEndingPlayableView)?.backgroundColor = .red
+        first.layoutIfNeeded()
+        first.playAnimation()
+        first.pauseAnimation()
+        let captured = expectation(description: "the paused frame is cached")
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { captured.fulfill() }
+        wait(for: [captured], timeout: 5)
+
+        let item = makeItem()
+        item.pauseAnimation()
+        item.animationURL = url
+        item.playAnimation()
+        item.layoutIfNeeded()
+        XCTAssertTrue(item.animationView is UIImageView, "the still stands in")
+        var pausedEvents = 0, resumedEvents = 0
+        let observer = NotificationCenter.default.addObserver(forName: nil, object: item, queue: nil) { note in
+            if note.name.rawValue == "cyl.animation.didPause" { pausedEvents += 1 }
+            if note.name.rawValue == "cyl.animation.didResume" { resumedEvents += 1 }
+        }
+        defer { NotificationCenter.default.removeObserver(observer) }
+        let waited = expectation(description: "the safety net builds the view after 2 s")
+        DispatchQueue.main.asyncAfter(deadline: .now() + 2.6) { waited.fulfill() }
+        wait(for: [waited], timeout: 8)
+        let view = try XCTUnwrap(item.animationView as? CYLEndingPlayableView, "the engine view is built without a resume")
+        XCTAssertTrue(view.isPlayingNow, "the play asked while deferred started the new view")
+        XCTAssertEqual(pausedEvents, 1, "and the item paused it again: the host has not resumed")
+        XCTAssertEqual(item.pauses, 1, "the open pauseAnimation() ran only for the host's call")
+        item.resumeAnimation()
+        XCTAssertEqual(resumedEvents, 1, "the host's resume continues it")
+    }
+
     func testTheItemReportsOnAnimationEndOnlyForAPlayOncePass() throws {
         let item = CYLAnimatedItemView(frame: CGRect(x: 0, y: 0, width: 200, height: 44))
         item.animationSource = makeFactory()
