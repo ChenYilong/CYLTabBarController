@@ -66,6 +66,7 @@ GEOMETRY = re.compile(r"^\{\s*-?[0-9.]+(\s*,\s*-?[0-9.]+)*\s*\}$")
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SAMPLES = os.path.join(ROOT, "Example-Shared", "Configurations")
 PLIST_EXTENSION = ".plist"
+JSON_EXTENSION = ".json"
 
 
 class ConversionError(Exception):
@@ -103,7 +104,7 @@ def read_configuration(path):
             value = plistlib.loads(data)
         elif extension == ".toml":
             value = tomllib.loads(data.decode("utf-8"))
-        elif extension == ".json":
+        elif extension == JSON_EXTENSION:
             value = json.loads(data.decode("utf-8-sig"))
         else:
             raise ConversionError(f"{path}: use a .json, .plist or .toml file (other formats: convert them to JSON "
@@ -238,7 +239,7 @@ def refused_value_problem(case):
 def malformed_template_problem(broken):
     """[EN] Why reading the malformed template `broken` did not end in a ConversionError, or None. [CN] 读取格式错误的模板 `broken` 为什么没有得到 ConversionError；没有问题时为 None。"""
     # [EN] A file of this run's own, so two self-tests at once do not write and delete each other's. [CN] 本次运行自己的文件，两个同时进行的自测不会互相写入或删除。
-    descriptor, path = tempfile.mkstemp(prefix="cyl-remote-config-self-test-", suffix=".json")
+    descriptor, path = tempfile.mkstemp(prefix="cyl-remote-config-self-test-", suffix=JSON_EXTENSION)
     try:
         with os.fdopen(descriptor, "w", encoding="utf-8") as handle:
             handle.write(broken)
@@ -436,33 +437,44 @@ def number_value(text, key):
     return number
 
 
+def whole_configuration(whole):
+    """[EN] The configuration in the text of the whole-configuration parameter; empty without one. [CN] 完整配置参数文本中的配置；没有该参数时为空。"""
+    if not isinstance(whole, str) or not whole.strip():
+        return {}
+    try:
+        file = json.loads(whole)
+    except ValueError as error:
+        raise ConversionError(f"the parameter \"{WHOLE_CONFIGURATION_KEY}\" is not valid JSON ({error})") from error
+    if not isinstance(file, dict):
+        raise ConversionError(f"the parameter \"{WHOLE_CONFIGURATION_KEY}\" is not a dictionary")
+    return dict(file)
+
+
+def typed_value(value, value_type, key):
+    """[EN] The text of a NUMBER or BOOLEAN parameter as that type; any other value as it is. [CN] 把 NUMBER 或 BOOLEAN 参数的文本转换为对应类型；其他值原样返回。"""
+    if not isinstance(value, str):
+        return value
+    if value_type == "NUMBER":
+        return number_value(value, key)
+    if value_type == "BOOLEAN":
+        if value.strip().lower() not in ("true", "false"):
+            raise ConversionError(f"the parameter \"{key}\" is typed BOOLEAN and is {value!r}, not true or false")
+        return value.strip().lower() == "true"
+    return value
+
+
 def configuration_from_values(values, types=None, typeless=False):
     """[EN] Remote Config values (and their value types) as a configuration, as the library reads them. An empty value is left
     out, as the library leaves it out, so an empty string does not survive a round trip. `typeless`: see `decoded`.
     [CN] 按本库的读取方式，把 Remote Config 的值（及其值类型）转换为配置。空值会被忽略（本库同样忽略），因此空字符串无法往返。`typeless`：见 `decoded`。"""
     types = types or {}
-    configuration = {}
-    whole = values.get(WHOLE_CONFIGURATION_KEY)
-    if isinstance(whole, str) and whole.strip():
-        try:
-            file = json.loads(whole)
-        except ValueError as error:
-            raise ConversionError(f"the parameter \"{WHOLE_CONFIGURATION_KEY}\" is not valid JSON ({error})") from error
-        if not isinstance(file, dict):
-            raise ConversionError(f"the parameter \"{WHOLE_CONFIGURATION_KEY}\" is not a dictionary")
-        configuration.update(file)
+    configuration = whole_configuration(values.get(WHOLE_CONFIGURATION_KEY))
     for key in sorted(values):
         value = values[key]
         if key == WHOLE_CONFIGURATION_KEY or not key.startswith(PARAMETER_PREFIX) or value in ("", None):
             continue
         value_type = types.get(key)
-        if value_type == "NUMBER" and isinstance(value, str):
-            value = number_value(value, key)
-        elif value_type == "BOOLEAN" and isinstance(value, str):
-            if value.strip().lower() not in ("true", "false"):
-                raise ConversionError(f"the parameter \"{key}\" is typed BOOLEAN and is {value!r}, not true or false")
-            value = value.strip().lower() == "true"
-        configuration[key] = decoded(value, key, is_string=value_type == "STRING", typeless=typeless)
+        configuration[key] = decoded(typed_value(value, value_type, key), key, is_string=value_type == "STRING", typeless=typeless)
     if not configuration:
         raise ConversionError(f"no {PARAMETER_PREFIX}… parameter (or \"{WHOLE_CONFIGURATION_KEY}\") with a value")
     return configuration
@@ -521,7 +533,7 @@ def sample_configurations():
     localization table). [CN] 每个属于配置的示例文件的（相对路径，配置）（例如清单或字符串表不算）。"""
     for folder, _, files in os.walk(SAMPLES):
         for name in sorted(files):
-            if os.path.splitext(name)[1].lower() not in (".json", PLIST_EXTENSION, ".toml"):
+            if os.path.splitext(name)[1].lower() not in (JSON_EXTENSION, PLIST_EXTENSION, ".toml"):
                 continue
             sample = os.path.join(folder, name)
             try:
