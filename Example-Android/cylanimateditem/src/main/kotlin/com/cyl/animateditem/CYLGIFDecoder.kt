@@ -50,6 +50,51 @@ class CYLGIFFrames internal constructor(
 }
 
 /**
+ * [EN] The decoded frames of local GIF files, shared by every view of a file. A list repeats a few files in many icons, and each new view
+ *      read and decoded all frames of its file again on the main thread and kept its own copy of the pixels (CollectionViewClassifyMenu
+ *      issue #9). Keyed by path, size and modification date, so a replaced file is decoded again. The frames a view still uses are shared
+ *      without limit (weak references); the ones no view uses are kept up to [MAX_BYTES], the least recently used dropped first.
+ * [CN] 本地 GIF 文件解码后的帧，由同一文件的所有视图共用。列表会在许多图标中重复使用少量文件，而此前每个新视图都会在主线程重新读取并解码该文件的
+ *      所有帧，并各自保留一份像素（CollectionViewClassifyMenu issue #9）。以路径、大小与修改日期为键，因此文件被替换后会重新解码。仍有视图使用的帧
+ *      不受上限限制地共用（弱引用）；没有视图使用的帧最多保留 [MAX_BYTES]，先丢弃最久未使用的。
+ */
+internal object CYLGIFFramesCache {
+    private val MAX_BYTES = minOf(32L * 1024 * 1024, Runtime.getRuntime().maxMemory() / 8).toInt()
+
+    // [EN] A frame's ARGB pixels and the bitmap made from them. [CN] 一帧的 ARGB 像素及由其创建的位图。
+    private const val BYTES_PER_PIXEL = 8L
+
+    private val recent = object : android.util.LruCache<String, CYLGIFFrames>(MAX_BYTES) {
+        override fun sizeOf(key: String, value: CYLGIFFrames): Int =
+            (BYTES_PER_PIXEL * value.width * value.height * value.frameCount).coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
+    }
+    private val inUse = HashMap<String, java.lang.ref.WeakReference<CYLGIFFrames>>()
+
+    /**
+     * [EN] The frames of `file`: shared when it was decoded before, else decoded now; null when it is not a GIF.
+     * [CN] `file` 的帧：之前解码过则共用，否则现在解码；不是 GIF 时为 null。
+     * @throws java.io.IOException [EN] when the file cannot be read. [CN] 文件无法读取时。
+     */
+    @Synchronized
+    fun frames(file: java.io.File): CYLGIFFrames? {
+        val key = "${file.absolutePath}|${file.length()}|${file.lastModified()}"
+        recent.get(key)?.let { return it }
+        val frames = inUse[key]?.get() ?: CYLGIFDecoder.decode(file.readBytes()) ?: return null
+        inUse.values.removeAll { it.get() == null }
+        inUse[key] = java.lang.ref.WeakReference(frames)
+        recent.put(key, frames)
+        return frames
+    }
+
+    /** [EN] Forgets every file (tests). [CN] 清除所有文件（测试用）。 */
+    @Synchronized
+    fun clear() {
+        recent.evictAll()
+        inUse.clear()
+    }
+}
+
+/**
  * [EN] A small GIF87a / GIF89a decoder: LZW image data, local and global color tables, interlacing, transparency and the
  *      frame disposal methods. A frame delay of 10 ms or less shows for 100 ms, as browsers do.
  * [CN] 小型 GIF87a / GIF89a 解码器：LZW 图像数据、局部与全局颜色表、隔行扫描、透明色以及帧处置方式。10 毫秒或更短的帧延时按 100 毫秒显示，与浏览器相同。
