@@ -226,18 +226,20 @@ class CYLRemoteConfigLoader @JvmOverloads constructor(
                     completion(CYLRemoteConfigResult(defaults - MANIFEST_KEY, false, error, manifestSource))
                     return@loadManifestWithDictionary
                 }
-                try {
+                // [EN] The result is built inside the `try` and handed over after it: an exception of the app's own `completion` is the app's, and must not bring a second call with the defaults. [CN] 结果在 `try` 内构建、在其后交出：App 自己的 `completion` 抛出的异常属于 App，不能因此带着默认值再调用一次。
+                val outcome = try {
                     // [EN] The order of strength: the defaults, the manifest's configuration, the other remote values. [CN] 由弱到强的顺序：默认值、清单的配置、其他远程值。
                     val configuration = defaults - MANIFEST_KEY + loaded.configuration() + (remote - MANIFEST_KEY)
                     CYLTabBarConfiguration.requireTabs(configuration)
-                    completion(CYLRemoteConfigResult(configuration, true, error, manifestSource))
+                    CYLRemoteConfigResult(configuration, true, error, manifestSource)
                 } catch (failure: CYLTabBarConfiguration.CYLConfigurationException) {
-                    completion(CYLRemoteConfigResult(defaults - MANIFEST_KEY, false, failure, manifestSource))
+                    CYLRemoteConfigResult(defaults - MANIFEST_KEY, false, failure, manifestSource)
                 } catch (failure: Exception) {
                     // [EN] This runs on the main looper: an exception that is not a configuration error (URLDecoder on a bad "%" escape of an icon path) keeps the defaults instead of ending the app. [CN] 这里在主线程运行：不是配置错误的异常（图标路径中错误的 "%" 转义让 URLDecoder 抛出）保留默认值，而不是让 App 退出。
-                    completion(CYLRemoteConfigResult(defaults - MANIFEST_KEY, false, CYLTabBarConfiguration.CYLConfigurationException(
-                        CYLTabBarConfigurationError.UnsupportedManifest, "The manifest cannot be read as a configuration: ${failure.message ?: failure}"), manifestSource))
+                    CYLRemoteConfigResult(defaults - MANIFEST_KEY, false, CYLTabBarConfiguration.CYLConfigurationException(
+                        CYLTabBarConfigurationError.UnsupportedManifest, "The manifest cannot be read as a configuration: ${failure.message ?: failure}"), manifestSource)
                 }
+                completion(outcome)
             }
         }
     }

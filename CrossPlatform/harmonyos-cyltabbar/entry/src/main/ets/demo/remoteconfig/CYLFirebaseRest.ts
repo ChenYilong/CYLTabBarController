@@ -46,7 +46,7 @@ export function cylFirebaseWebConfigOf(text: string | undefined): CYLFirebaseWeb
     // [EN] A file that is not JSON is no settings: the fake server is used. [CN] 不是 JSON 的文件不算设置：使用 fake 服务器。
     return undefined;
   }
-  const field = (key: string): string => (root !== undefined && typeof root[key] === 'string') ? (root[key] as string).trim() : '';
+  const field = (key: string): string => (root !== undefined && root !== null && typeof root[key] === 'string') ? (root[key] as string).trim() : '';
   const config: CYLFirebaseWebConfig = { projectId: field('projectId'), apiKey: field('apiKey'), appId: field('appId') };
   if (config.projectId.length === 0 || config.apiKey.length === 0 || !config.appId.includes(':web:')) {
     return undefined;

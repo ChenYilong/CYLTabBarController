@@ -2527,11 +2527,12 @@ internal object CYLRemoteConfigReader {
      * [EN] The configuration in Remote Config values (`key` → string, as `FirebaseRemoteConfig.getAll()` gives through
      *      `asString()`; numbers and booleans are accepted too). An invalid JSON value or whole configuration throws, so
      *      the caller keeps its defaults; empty values are left out. `textKeys` are the parameters the service types STRING:
-     *      their text stays text when it starts with "{" or "[" and is not JSON ("[Beta]"), as on iOS. Only the mapper passes them
+     *      their text stays text when it starts with "{" or "[" and is not JSON ("[Beta]"), as on iOS, except for the keys that only take a
+     *      list or a dictionary (`CONTAINER_KEYS`, the tab list first), where it stays an error. Only the mapper passes them
      *      (`CYLFirebaseRemoteConfigMapper`, from the payload's value types); a template file read from disk does not.
      * [CN] Remote Config 值中的配置（`key` → 字符串，即 `FirebaseRemoteConfig.getAll()` 经 `asString()` 的结果；也接受数字与布尔值）。无效的
      *      JSON 值或完整配置会抛出错误，调用方因此保留默认值；空值会被忽略。`textKeys` 是服务标为 STRING 的参数：其文本以 "{" 或 "[" 开头但不是
-     *      JSON（"[Beta]"）时保持文本，与 iOS 相同。只有映射器会传入它们（`CYLFirebaseRemoteConfigMapper`，取自内容的值类型）；从磁盘读取的模板文件不会。
+     *      JSON（"[Beta]"）时保持文本，与 iOS 相同；只接受列表或字典的 key（`CONTAINER_KEYS`，首先是 Tab 列表）除外，此时仍是错误。只有映射器会传入它们（`CYLFirebaseRemoteConfigMapper`，取自内容的值类型）；从磁盘读取的模板文件不会。
      */
     fun configurationFromValues(values: Map<String, Any?>, textKeys: Set<String> = emptySet()): Map<String, Any?> {
         val length = values.values.sumOf { (it as? String)?.toByteArray(Charsets.UTF_8)?.size ?: 0 }
@@ -2581,10 +2582,29 @@ internal object CYLRemoteConfigReader {
             // [EN] "{0, -2}", "{0, 0, 0, 0}": an offset, an inset or a size, as in every other format. [CN] 偏移、内边距或尺寸，与其他格式相同。
             if (GEOMETRY.matches(text)) return text
             // [EN] A parameter the service types STRING: "[Beta]" is text, not broken JSON (iOS: `isString`). Without a type the value is still refused: it cannot be told from a truncated JSON value, and a truncated tab list must not pass as a string. [CN] 服务标为 STRING 的参数："[Beta]" 是文本，不是损坏的 JSON（iOS：`isString`）。没有类型时仍然拒绝：它与被截断的 JSON 值无法区分，被截断的 Tab 列表不能当作字符串通过。
-            if (isText) return raw
+            // [EN] Not for the keys that only take a list or a dictionary: there a STRING parameter holds JSON (the usual way to store a tab list), so text that does not parse is a broken value, not a label. [CN] 只接受列表或字典的 key 除外：这类 STRING 参数保存的是 JSON（保存 Tab 列表的常见方式），无法解析的文本是损坏的值，而不是标签。
+            if (isText && key !in CONTAINER_KEYS) return raw
             throw syntaxError(FORMAT_NAME, 0, "the parameter \"$key\" is not valid JSON: ${error.message}")
         }
     }
+
+    /**
+     * [EN] The parameters that only take a list or a dictionary; text that starts with "{" or "[" and does not parse is an error for them
+     *      whatever type the service gives. Keep in step with `containerKeys` of the Swift reader.
+     * [CN] 只接受列表或字典的参数；对它们而言，以 "{" 或 "[" 开头但无法解析的文本无论服务给出什么类型都是错误。须与 Swift 读取器的
+     *      `containerKeys` 保持一致。
+     */
+    private val CONTAINER_KEYS = setOf(
+        "CYLTabBarControllerTabBarItemsAttributes",
+        "CYLTabBarControllerThemes",
+        "CYLTabBarControllerPlusButton",
+        "CYLTabBarControllerConfigurationVersion",
+        "CYLTabBarManifest",
+        // [EN] Lists of identifiers or page sources. Android also reads the two identifier lists from "a, b" text; such text does not start with "[". [CN] 标识符或页面来源的列表。Android 也接受 "a, b" 形式的文本来表示两个标识符列表；这种文本不以 "[" 开头。
+        "CYLTabBarControllerPageLookupOrder",
+        "CYLTabBarControllerLoginRequiredTabBarItemIdentifiers",
+        "CYLTabBarControllerKeepsLoadedTabBarItemIdentifiers",
+    )
 
     /**
      * [EN] The geometry strings of configuration files ("{0, -2}"): they start with "{" but are not JSON, and stay strings.

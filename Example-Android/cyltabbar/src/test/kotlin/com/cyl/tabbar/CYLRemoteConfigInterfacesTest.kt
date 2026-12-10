@@ -93,6 +93,17 @@ class CYLRemoteConfigInterfacesTest {
                 mapOf("CYLTabBarControllerTabBarItemsAttributes" to "[{\"CYLTabBarItemIdentifier\":\"home\"")))
         }.exceptionOrNull()
         assertTrue("a truncated tab list is still an error", truncated is CYLTabBarConfiguration.CYLConfigurationException)
+        // [EN] Also when the service types it STRING, the usual way to store a tab list: the error names the parameter instead of "no tabs". [CN] 服务将其标为 STRING 时（保存 Tab 列表的常见方式）同样如此：错误给出参数名，而不是“没有 Tab”。
+        for (key in listOf("CYLTabBarControllerTabBarItemsAttributes", "CYLTabBarControllerThemes", "CYLTabBarControllerPlusButton",
+            "CYLTabBarControllerConfigurationVersion", "CYLTabBarManifest", "CYLTabBarControllerPageLookupOrder",
+            "CYLTabBarControllerLoginRequiredTabBarItemIdentifiers", "CYLTabBarControllerKeepsLoadedTabBarItemIdentifiers")) {
+            val typedTruncated = runCatching {
+                CYLFirebaseRemoteConfigMapper.configuration(CYLRemoteConfigPayload("firebase",
+                    mapOf(key to "[{\"CYLTabBarItemIdentifier\":\"home\""), mapOf(key to CYLRemoteConfigValueType.STRING)))
+            }.exceptionOrNull()
+            assertTrue(key, typedTruncated is CYLTabBarConfiguration.CYLConfigurationException)
+            assertTrue(typedTruncated?.message.orEmpty(), typedTruncated?.message.orEmpty().contains("\"$key\" is not valid JSON"))
+        }
     }
 
     @Test

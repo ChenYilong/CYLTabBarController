@@ -741,6 +741,8 @@ class CYLTabBarManifestLoader(context: Context) {
                 val path = staged.pathOfEntry(entry) ?: throw CYLConfigurationException(CYLTabBarConfigurationError.AssetInvalid, "Asset $name is outside the assets folder.")
                 val data = downloadedAsset(sourceOfAsset(entry, baseURL, isInHand = url == null), name)
                 File(path).apply { parentFile?.mkdirs(); writeBytes(data) }
+                // [EN] A write into a subfolder does not change the staging folder's own time, which `removeStaleStagingFolders` of another load reads. [CN] 写入子目录不会改变暂存目录自身的时间，而另一次加载的 `removeStaleStagingFolders` 读取的正是它。
+                staging.setLastModified(System.currentTimeMillis())
             }
             staged.assetError()?.let { throw it }
             requireConfiguration(staged)

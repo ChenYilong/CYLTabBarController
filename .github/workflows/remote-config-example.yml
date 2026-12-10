@@ -148,7 +148,7 @@ jobs:
             echo "The project already has a template; it is left as it is."
             exit 0
           fi
-          # [EN] Over an existing template: its ETag (not "*"), and its conditions and parameter groups are kept; only `parameters` is replaced. A project without a template keeps "*". [CN] 覆盖已有模板时：使用它的 ETag（不是 "*"），保留它的条件与参数组；只替换 `parameters`。没有模板的项目仍使用 "*"。
+          # [EN] Over an existing template: its ETag (not "*"), and its conditions and parameter groups are kept; only `parameters` is replaced, and a parameter of a kept group whose key is in the new template is dropped from the group (one key in both places is stale or refused). A project without a template keeps "*". [CN] 覆盖已有模板时：使用它的 ETag（不是 "*"），保留它的条件与参数组；只替换 `parameters`，保留的参数组中 key 出现在新模板里的参数会从组中移除（同一个 key 出现在两处会过期或被拒绝）。没有模板的项目仍使用 "*"。
           ETAG="*"
           if [ "$HAS_TEMPLATE" = "true" ]; then
             ETAG="$(tr -d '\r' < "$RUNNER_TEMP/current.headers" | awk 'tolower($1) == "etag:" { print $2 }' | tail -n 1)"
@@ -161,9 +161,21 @@ jobs:
               current = json.load(open(sys.argv[2], encoding="utf-8"))
           except (OSError, ValueError):
               current = {}
-          for key in ("conditions", "parameterGroups"):
-              if isinstance(current, dict) and current.get(key):
-                  body[key] = current[key]
+          if not isinstance(current, dict):
+              current = {}
+          if current.get("conditions"):
+              body["conditions"] = current["conditions"]
+          groups = {}
+          kept = current.get("parameterGroups")
+          for name, group in (kept.items() if isinstance(kept, dict) else ()):
+              if not isinstance(group, dict):
+                  continue
+              parameters = group.get("parameters")
+              parameters = {k: v for k, v in (parameters.items() if isinstance(parameters, dict) else ()) if k not in body["parameters"]}
+              if parameters:
+                  groups[name] = dict(group, parameters=parameters)
+          if groups:
+              body["parameterGroups"] = groups
           print(json.dumps(body))
           PYTHON
           curl -fsS --proto '=https' --tlsv1.2 -X PUT "$URL" \

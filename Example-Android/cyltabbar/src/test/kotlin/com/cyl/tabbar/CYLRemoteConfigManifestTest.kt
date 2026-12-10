@@ -127,6 +127,25 @@ class CYLRemoteConfigManifestTest {
     }
 
     @Test
+    fun anExceptionOfTheAppsCompletionDoesNotCallItAgain() {
+        val values = mapOf<String, Any?>(CYLRemoteConfigLoader.MANIFEST_KEY to JSONObject(manifest()).toString())
+        val results = java.util.concurrent.CopyOnWriteArrayList<CYLRemoteConfigResult>()
+        // [EN] The exception leaves through the main looper, as it would in an app. [CN] 异常经主线程的 Looper 抛出，与在 App 中相同。
+        val thrown = runCatching {
+            CYLRemoteConfigLoader(Source(values), null, context).load(defaults) { results.add(it); throw IllegalStateException("the app's own") }
+            val deadline = System.currentTimeMillis() + 10_000
+            while (results.isEmpty() && System.currentTimeMillis() < deadline) {
+                Thread.sleep(20)
+                shadowOf(Looper.getMainLooper()).idle()
+            }
+        }.exceptionOrNull()
+        shadowOf(Looper.getMainLooper()).idle()
+        assertEquals("the completion ran once", 1, results.size)
+        assertTrue("with the manifest's result, not the defaults", results[0].isRemote)
+        assertEquals("the app's exception is not replaced", "the app's own", generateSequence(thrown) { it.cause }.last().message)
+    }
+
+    @Test
     fun theConditionsOfThatManifestAreNotEvaluatedAgain() {
         val conditional = manifest(extra = mapOf(
             "conditions" to listOf(mapOf("name" to "android", "expression" to "device.os == 'android'")),

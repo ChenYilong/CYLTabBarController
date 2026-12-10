@@ -117,6 +117,9 @@ object RemoteConfigSources {
                     val connection = URI("https://firebaseremoteconfig.googleapis.com/v1/projects/$projectId/namespaces/firebase:fetch").toURL()
                         .openConnection() as HttpURLConnection
                     connection.requestMethod = "POST"
+                    // [EN] Before the body is written: opening the output stream connects. [CN] 在写入请求体之前：打开输出流就会建立连接。
+                    connection.connectTimeout = CONNECT_TIMEOUT
+                    connection.readTimeout = READ_TIMEOUT
                     connection.doOutput = true
                     connection.setRequestProperty("Content-Type", "application/json")
                     connection.setRequestProperty("X-Goog-Api-Key", apiKey)
