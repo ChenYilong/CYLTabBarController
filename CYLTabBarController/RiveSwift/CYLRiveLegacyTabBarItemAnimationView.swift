@@ -518,6 +518,11 @@ final class CYLRiveLegacyFileCache: @unchecked Sendable {
     private var files: [String: RiveFile] = [:]
     /// [EN] Keys, least recently used first. [CN] 键，最久未用的在前。
     private var order: [String] = []
+    /// [EN] A path's key and when its size and date were read: a list builds many views of the same few files, so the disk is asked at
+    ///      most once a second per file (as the still cache does); a file replaced on disk is seen at most one second late.
+    /// [CN] 路径对应的键及其大小与日期的读取时间：列表会为同样的几个文件创建许多视图，因此每个文件每秒最多读一次磁盘（与静帧缓存相同）；
+    ///      磁盘上被替换的文件最多晚一秒被发现。
+    private var keys: [String: (key: String, read: CFTimeInterval)] = [:]
 
     private init() {
         NotificationCenter.default.addObserver(forName: UIApplication.didReceiveMemoryWarningNotification, object: nil,
@@ -526,13 +531,28 @@ final class CYLRiveLegacyFileCache: @unchecked Sendable {
 
     /// [EN] The parsed file, or nil for a file that is not local or cannot be read. [CN] 解析后的文件；不是本地文件或无法读取时为 nil。
     func file(at url: URL) -> RiveFile? {
-        guard url.isFileURL, let attributes = try? FileManager.default.attributesOfItem(atPath: url.path) else {
-            return nil
-        }
-        let size = (attributes[.size] as? NSNumber)?.int64Value ?? -1
-        let modified = (attributes[.modificationDate] as? Date)?.timeIntervalSince1970 ?? 0
-        let key = "\(url.path)|\(size)|\(modified)"
+        guard url.isFileURL else { return nil }
+        let path = url.path
+        let now = CACurrentMediaTime()
         lock.lock()
+        let known = keys[path]
+        lock.unlock()
+        let key: String
+        if let known, now - known.read < 1 {
+            key = known.key
+        } else {
+            guard let attributes = try? FileManager.default.attributesOfItem(atPath: path) else {
+                lock.lock()
+                keys[path] = nil
+                lock.unlock()
+                return nil
+            }
+            let size = (attributes[.size] as? NSNumber)?.int64Value ?? -1
+            let modified = (attributes[.modificationDate] as? Date)?.timeIntervalSince1970 ?? 0
+            key = "\(path)|\(size)|\(modified)"
+        }
+        lock.lock()
+        if known?.key != key || now - (known?.read ?? 0) >= 1 { keys[path] = (key, now) }
         if let file = files[key] {
             order.removeAll { $0 == key }
             order.append(key)
@@ -558,6 +578,7 @@ final class CYLRiveLegacyFileCache: @unchecked Sendable {
         lock.lock()
         files.removeAll()
         order.removeAll()
+        keys.removeAll()
         lock.unlock()
     }
 }
