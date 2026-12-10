@@ -190,7 +190,8 @@ enum CYLRemoteConfigSkinStore {
  *      still switches in place (Android `Skins.register`).
  * [CN] 只有远程 `CYLTabBarControllerThemes` 带来的皮肤（`campaign`）：由其颜色生成，因此 App 从未随包的皮肤也能原地切换（Android `Skins.register`）。
  */
-final class CYLRemoteConfigRemoteSkin: NSObject, CYLTabBarTheme {
+// [EN] Its `CYLTabBarTheme` methods are in CYLRemoteConfigRemoteSkin+CYLTabBarTheme.swift. [CN] 它的 `CYLTabBarTheme` 方法在 CYLRemoteConfigRemoteSkin+CYLTabBarTheme.swift 中。
+final class CYLRemoteConfigRemoteSkin: NSObject {
     let identifier: String
     let tint: UIColor?
     let bar: UIColor?
@@ -209,45 +210,6 @@ final class CYLRemoteConfigRemoteSkin: NSObject, CYLTabBarTheme {
         case "light": style = .light
         default: style = .unspecified
         }
-    }
-
-    /// [EN] On Liquid Glass (outside FlatDesign) the bar color is not drawn and the glass follows the system, so the skin's pale
-    ///      titles (made for its dark bar) would vanish on light glass: there only the accent tints the selected tab.
-    /// [CN] 液态玻璃下（扁平样式除外）不绘制 TabBar 背景色，玻璃跟随系统，皮肤为深色 TabBar 设计的浅色标题在浅色玻璃上会看不见：
-    ///      此时只用 accent 为选中 Tab 着色。
-    private func onGlass(_ tabBarController: CYLTabBarController) -> Bool {
-        tabBarController.tabBarStyleType != .flatDesign && CYLConstants.isLiquidGlassActive()
-    }
-
-    func cyl_tabBarAppearance(for tabBarController: CYLTabBarController) -> UITabBarAppearance? { // NOSONAR swift:S100: the name is required by the library's public protocol CYLTabBarTheme
-        guard let tint else { return nil }
-        if onGlass(tabBarController) {
-            let appearance = UITabBarAppearance()
-            appearance.configureWithDefaultBackground()
-            let selected = accent ?? tint
-            for item in [appearance.stackedLayoutAppearance, appearance.inlineLayoutAppearance, appearance.compactInlineLayoutAppearance] {
-                item.selected.iconColor = selected
-                item.selected.titleTextAttributes = [.foregroundColor: selected]
-            }
-            return appearance
-        }
-        let appearance = UITabBarAppearance()
-        appearance.configureWithOpaqueBackground()
-        if let bar { appearance.backgroundColor = bar }
-        let normal = normal ?? .systemGray
-        for item in [appearance.stackedLayoutAppearance, appearance.inlineLayoutAppearance, appearance.compactInlineLayoutAppearance] {
-            item.normal.iconColor = normal
-            item.normal.titleTextAttributes = [.foregroundColor: normal]
-            item.selected.iconColor = tint
-            item.selected.titleTextAttributes = [.foregroundColor: tint]
-        }
-        return appearance
-    }
-
-    func cyl_userInterfaceStyle(for _: CYLTabBarController) -> UIUserInterfaceStyle { style } // NOSONAR swift:S100: the name is required by the library's public protocol CYLTabBarTheme
-
-    func cyl_customize(_ tabBarController: CYLTabBarController) { // NOSONAR swift:S100: the name is required by the library's public protocol CYLTabBarTheme
-        tabBarController.view.tintColor = onGlass(tabBarController) ? (accent ?? tint) : tint
     }
 }
 

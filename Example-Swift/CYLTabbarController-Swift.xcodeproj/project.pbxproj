@@ -34,6 +34,7 @@
 		CAFEF1000000000000000006 /* CYLRemoteConfigDemoFirebaseSDK.swift in Sources */ = {isa = PBXBuildFile; fileRef = CAFEF1000000000000000007 /* CYLRemoteConfigDemoFirebaseSDK.swift */; };
 		C1A5CE0E2E00000000FC03B1 /* template.json in Resources */ = {isa = PBXBuildFile; fileRef = C1A5CE0E2E00000000FC03B2 /* template.json */; };
 		C1A5CE0E2E00000000FC04B1 /* CYLRemoteConfigSkinDemo.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1A5CE0E2E00000000FC04B2 /* CYLRemoteConfigSkinDemo.swift */; };
+		C1A5CE0E2E00000000FC04C1 /* CYLRemoteConfigRemoteSkin+CYLTabBarTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1A5CE0E2E00000000FC04C2 /* CYLRemoteConfigRemoteSkin+CYLTabBarTheme.swift */; };
 		C1A5CE0E2E00000000FC05B1 /* CYLRemoteConfigSkinPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1A5CE0E2E00000000FC05B2 /* CYLRemoteConfigSkinPage.swift */; };
 		C1A5CE0E2E00000000FC06B1 /* CYLDemoTagList.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1A5CE0E2E00000000FC06B2 /* CYLDemoTagList.swift */; };
 		C1A5CE0E2E00000000FC07B1 /* Configurations in Resources */ = {isa = PBXBuildFile; fileRef = C1A5CE0E2E00000000FC07B2 /* Configurations */; };
@@ -71,6 +72,7 @@
 		CAFEF1000000000000000007 /* CYLRemoteConfigDemoFirebaseSDK.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = CYLRemoteConfigDemoFirebaseSDK.swift; path = "../Example-Shared/RemoteConfigDemo/CYLRemoteConfigDemoFirebaseSDK.swift"; sourceTree = "<group>"; };
 		C1A5CE0E2E00000000FC03B2 /* template.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; name = template.json; path = "../Example-Shared/RemoteConfigDemo/template.json"; sourceTree = "<group>"; };
 		C1A5CE0E2E00000000FC04B2 /* CYLRemoteConfigSkinDemo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = CYLRemoteConfigSkinDemo.swift; path = "../Example-Shared/RemoteConfigDemo/CYLRemoteConfigSkinDemo.swift"; sourceTree = SOURCE_ROOT; };
+		C1A5CE0E2E00000000FC04C2 /* CYLRemoteConfigRemoteSkin+CYLTabBarTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "CYLRemoteConfigRemoteSkin+CYLTabBarTheme.swift"; path = "../Example-Shared/RemoteConfigDemo/CYLRemoteConfigRemoteSkin+CYLTabBarTheme.swift"; sourceTree = SOURCE_ROOT; };
 		C1A5CE0E2E00000000FC05B2 /* CYLRemoteConfigSkinPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = CYLRemoteConfigSkinPage.swift; path = "../Example-Shared/RemoteConfigDemo/CYLRemoteConfigSkinPage.swift"; sourceTree = SOURCE_ROOT; };
 		C1A5CE0E2E00000000FC06B2 /* CYLDemoTagList.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = CYLDemoTagList.swift; path = "../Example-Shared/CYLDemoTagList.swift"; sourceTree = SOURCE_ROOT; };
 		C1A5CE0E2E00000000FC07B2 /* Configurations */ = {isa = PBXFileReference; lastKnownFileType = folder; name = Configurations; path = "../Example-Shared/Configurations"; sourceTree = SOURCE_ROOT; };
@@ -125,6 +127,7 @@
 				CAFEF1000000000000000007 /* CYLRemoteConfigDemoFirebaseSDK.swift */,
 				C1A5CE0E2E00000000FC03B2 /* template.json */,
 				C1A5CE0E2E00000000FC04B2 /* CYLRemoteConfigSkinDemo.swift */,
+				C1A5CE0E2E00000000FC04C2 /* CYLRemoteConfigRemoteSkin+CYLTabBarTheme.swift */,
 				C1A5CE0E2E00000000FC05B2 /* CYLRemoteConfigSkinPage.swift */,
 				C1A5CE0E2E00000000FC06B2 /* CYLDemoTagList.swift */,
 				C1A5CE0E2E00000000FC07B2 /* Configurations */,
@@ -372,6 +375,7 @@
 				CAFEF1000000000000000006 /* CYLRemoteConfigDemoFirebaseSDK.swift in Sources */,
 				C1A5CE0E2E00000000FC02B1 /* CYLRemoteConfigDemoSources.swift in Sources */,
 				C1A5CE0E2E00000000FC04B1 /* CYLRemoteConfigSkinDemo.swift in Sources */,
+				C1A5CE0E2E00000000FC04C1 /* CYLRemoteConfigRemoteSkin+CYLTabBarTheme.swift in Sources */,
 				C1A5CE0E2E00000000FC05B1 /* CYLRemoteConfigSkinPage.swift in Sources */,
 				C1A5CE0E2E00000000FC06B1 /* CYLDemoTagList.swift in Sources */,
 				9AF5961121C8E7B100C6AF2B /* ConnectionViewController.swift in Sources */,
