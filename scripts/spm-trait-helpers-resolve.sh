@@ -24,13 +24,13 @@ swift --version 2>&1 | head -2
 # [EN] resolve <name> <helper folder> <the component's real Package.swift>: an app with the component and the helper.
 # [CN] resolve <名称> <helper 目录> <组件真实的 Package.swift>：一个同时使用组件与 helper 的 App。
 resolve() {
-  local dir="$WORK/$1" rc=0 tools dependency
-  tools="$(head -1 "$3")"
-  dependency="$(grep -o '\.package(url: "[^"]*CYLTabBarController-Swift\.git"[^)]*)' "$3" | head -1)"
-  if [[ "$tools" != "// swift-tools-version"* || -z "$dependency" ]]; then echo "  error: no CYLTabBarController-Swift dependency in ${3#"$ROOT"/}" >&2; return 1; fi
+  local dir="$WORK/$1" helper="$2" manifest="$3" rc=0 tools dependency
+  tools="$(head -1 "$manifest")"
+  dependency="$(grep -o '\.package(url: "[^"]*CYLTabBarController-Swift\.git"[^)]*)' "$manifest" | head -1)"
+  if [[ "$tools" != "// swift-tools-version"* || -z "$dependency" ]]; then echo "  error: no CYLTabBarController-Swift dependency in ${manifest#"$ROOT"/}" >&2; return 1; fi
   echo "    component: $dependency"
   mkdir -p "$dir/App/Sources/App" "$dir/Component/Sources/Component"
-  cp -R "$2" "$dir/CYLTabBarTraits"
+  cp -R "$helper" "$dir/CYLTabBarTraits"
   touch "$dir/App/Sources/App/App.swift" "$dir/Component/Sources/Component/Component.swift"
   cat > "$dir/Component/Package.swift" <<EOP
 $tools

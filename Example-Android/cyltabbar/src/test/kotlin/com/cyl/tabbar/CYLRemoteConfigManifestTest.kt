@@ -200,8 +200,9 @@ class CYLRemoteConfigManifestTest {
                 "list" to listOf(mapOf("key" to "home", "theme" to "light", "state" to "normal", "path" to "light/home@3x.png",
                     "url" to File(cdn, "light/home@3x.png").toURI().toString(), "hash" to CYLTabBarManifest.hashOf(png))))))
         val byURL = load(fileURL)
-        assertEquals(CYLTabBarConfigurationError.AssetInvalid, (byURL.error as CYLConfigurationException).error)
-        assertTrue(byURL.error?.message.orEmpty(), byURL.error?.message.orEmpty().contains("http"))
+        val byURLError = byURL.error as CYLConfigurationException
+        assertEquals(CYLTabBarConfigurationError.AssetInvalid, byURLError.error)
+        assertTrue(byURLError.message.orEmpty(), byURLError.message.orEmpty().contains("http"))
         assertEquals(defaults, byURL.configuration)
         assertFalse(File(context.cacheDir, "CYLTabBarManifest/1.0.0").exists())
         assertEquals("nothing was requested", emptyList<String>(), requests.toList())

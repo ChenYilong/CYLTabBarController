@@ -36,6 +36,7 @@ Usage 用法:
 
 import argparse
 import json
+import math
 import os
 import plistlib
 import re
@@ -170,42 +171,55 @@ SCALAR_SAMPLE = {
 }
 
 
+BRACKET_TEXT = "[Beta]"
+STYLE_KEY = "CYLTabBarControllerStyleType"
+
+
 def string_rule_problems():
     """[EN] What is wrong with the STRING rules of `decoded`, which the library shares: valid JSON text is parsed also when typed
-    STRING, "[Beta]" typed STRING stays text, without a type it is an error that names the parameter, and a defaults XML types
-    its scalars. [CN] `decoded` 的 STRING 规则（与本库相同）有什么问题：合法的 JSON 文本即使标为 STRING 也会解析，标为 STRING 的 "[Beta]" 保持文本，
+    STRING, bracket text typed STRING stays text, without a type it is an error that names the parameter, and a defaults XML types
+    its scalars. [CN] `decoded` 的 STRING 规则（与本库相同）有什么问题：合法的 JSON 文本即使标为 STRING 也会解析，标为 STRING 的方括号文本保持文本，
     没有类型时是带参数名的错误，默认值 XML 会为标量确定类型。"""
     problems = []
-    typed = configuration_from_values({"CYLTabBarControllerContext": "[1,2]", "CYLTabBarControllerStyleType": "[Beta]"},
-                                      {"CYLTabBarControllerContext": "STRING", "CYLTabBarControllerStyleType": "STRING"})
-    if typed != {"CYLTabBarControllerContext": [1, 2], "CYLTabBarControllerStyleType": "[Beta]"}:
+    typed = configuration_from_values({"CYLTabBarControllerContext": "[1,2]", STYLE_KEY: BRACKET_TEXT},
+                                      {"CYLTabBarControllerContext": "STRING", STYLE_KEY: "STRING"})
+    if typed != {"CYLTabBarControllerContext": [1, 2], STYLE_KEY: BRACKET_TEXT}:
         problems.append(f"  FAIL STRING rule: {typed!r}")
     try:
-        configuration_from_values({"CYLTabBarControllerStyleType": "[Beta]"})
-        problems.append("  FAIL untyped \"[Beta]\" was accepted")
+        configuration_from_values({STYLE_KEY: BRACKET_TEXT})
+        problems.append("  FAIL untyped bracket text was accepted")
     except ConversionError as error:
-        if "CYLTabBarControllerStyleType" not in str(error):
-            problems.append("  FAIL the error for untyped \"[Beta]\" does not name the parameter")
-    typeless = configuration_from_values({"CYLA": "12", "CYLB": "TRUE", "CYLC": "1.5", "CYLD": "012", "CYLE": "text"}, typeless=True)
-    if typeless != {"CYLA": 12, "CYLB": True, "CYLC": 1.5, "CYLD": "012", "CYLE": "text"}:
+        if STYLE_KEY not in str(error):
+            problems.append("  FAIL the error for untyped bracket text does not name the parameter")
+    typeless = configuration_from_values({"CYLA": "12", "CYLB": "TRUE", "CYLC": "1.5", "CYLD": "012", "CYLE": "text", "CYLF": "1e999"}, typeless=True)
+    if typeless != {"CYLA": 12, "CYLB": True, "CYLC": 1.5, "CYLD": "012", "CYLE": "text", "CYLF": "1e999"}:
         problems.append(f"  FAIL defaults XML scalars: {typeless!r}")
-    for broken in ('{"parameters": []}', '{"parameters": {"CYLA": 1}}', '[]'):
-        try:
-            path = os.path.join(tempfile.gettempdir(), "cyl-remote-config-self-test.json")
-            with open(path, "w", encoding="utf-8") as handle:
-                handle.write(broken)
-            read_remote_config_file(path)
-            problems.append(f"  FAIL the malformed template {broken} was accepted")
-        except ConversionError:
-            pass
-        except Exception as error:  # [EN] a traceback instead of a reason. [CN] 得到的是调用栈而不是原因。
-            problems.append(f"  FAIL the malformed template {broken} raised {type(error).__name__}")
-        finally:
-            if os.path.exists(path):
-                os.remove(path)
-    for text in ("{1.2.3}",):
-        if native_geometry(text, "CYLTabBarControllerImageInsets") != text:
-            problems.append(f"  FAIL {text} did not stay text")
+    return problems + malformed_input_problems()
+
+
+def malformed_template_problem(broken):
+    """[EN] Why reading the malformed template `broken` did not end in a ConversionError, or None. [CN] 读取格式错误的模板 `broken` 为什么没有得到 ConversionError；没有问题时为 None。"""
+    path = os.path.join(tempfile.gettempdir(), "cyl-remote-config-self-test.json")
+    try:
+        with open(path, "w", encoding="utf-8") as handle:
+            handle.write(broken)
+        read_remote_config_file(path)
+        return f"  FAIL the malformed template {broken} was accepted"
+    except ConversionError:
+        return None
+    except (ValueError, TypeError, AttributeError, KeyError) as error:  # [EN] a traceback instead of a reason. [CN] 得到的是调用栈而不是原因。
+        return f"  FAIL the malformed template {broken} raised {type(error).__name__}"
+    finally:
+        if os.path.exists(path):
+            os.remove(path)
+
+
+def malformed_input_problems():
+    """[EN] Malformed templates, a geometry look-alike and a number that is not finite: each must end in a reason or stay text.
+    [CN] 格式错误的模板、形似几何值的文本、非有限数字：都必须得到原因或保持文本。"""
+    problems = [problem for problem in map(malformed_template_problem, ('{"parameters": []}', '{"parameters": {"CYLA": 1}}', '[]')) if problem]
+    if native_geometry("{1.2.3}", "CYLTabBarControllerImageInsets") != "{1.2.3}":
+        problems.append("  FAIL {1.2.3} did not stay text")
     try:
         json_text(float("nan"))
         problems.append("  FAIL nan was written")
@@ -326,9 +340,10 @@ def typed_scalar(text):
     stripped = text.strip()
     if stripped.lower() in ("true", "false"):
         return stripped.lower() == "true"
-    if re.fullmatch(r"-?(0|[1-9][0-9]*)(\.[0-9]+)?([eE][+-]?[0-9]+)?", stripped):
+    if re.fullmatch(r"-?(0|[1-9]\d*)(\.\d+)?([eE][+-]?\d+)?", stripped):
         number = json.loads(stripped)
-        if isinstance(number, int) or number == number and number not in (float("inf"), float("-inf")):
+        # [EN] "1e999" reads as infinity, which is not a JSON number. [CN] "1e999" 会读成无穷大，它不是 JSON 数字。
+        if math.isfinite(number):
             return number
     return text
 
@@ -345,15 +360,21 @@ def decoded(value, key="", is_string=False, typeless=False):
     if not isinstance(value, str):
         return value
     if value.strip()[:1] in ("{", "["):
-        try:
-            return json.loads(value)
-        except ValueError as error:
-            if is_string or GEOMETRY.match(value.strip()):
-                # [EN] "{0, -2}": an offset, an inset or a size, not JSON; "[Beta]" typed STRING: text. [CN] 偏移、内边距或尺寸，不是 JSON；标为 STRING 的 "[Beta]"：文本。
-                return value
-            raise ConversionError(f"the parameter \"{key}\" starts with \"{value.strip()[0]}\" and is not valid JSON ({error}); "
-                                  "the library refuses such a value unless the parameter is typed STRING") from error
+        return decoded_bracket_text(value, key, is_string)
     return typed_scalar(value) if typeless and not is_string else value
+
+
+def decoded_bracket_text(value, key, is_string):
+    """[EN] Text that starts with "{" or "[": JSON when it parses; otherwise text for a geometry or a STRING parameter, and an error
+    for anything else. [CN] 以 "{" 或 "[" 开头的文本：能解析时为 JSON；否则几何值或 STRING 参数保持文本，其余为错误。"""
+    try:
+        return json.loads(value)
+    except ValueError as error:
+        if is_string or GEOMETRY.match(value.strip()):
+            # [EN] "{0, -2}": an offset, an inset or a size, not JSON; text typed STRING stays text. [CN] 偏移、内边距或尺寸，不是 JSON；标为 STRING 的文本保持文本。
+            return value
+        raise ConversionError(f"the parameter \"{key}\" starts with \"{value.strip()[0]}\" and is not valid JSON ({error}); "
+                              "the library refuses such a value unless the parameter is typed STRING") from error
 
 
 def configuration_from_values(values, types=None, typeless=False):
@@ -406,26 +427,33 @@ def read_remote_config_file(path):
         if not isinstance(values, dict):
             raise ConversionError(f"{path}: the top level must be a dictionary")
         return configuration_from_values(values)
-    template = json.loads(data.decode("utf-8-sig"))
+    return configuration_from_values(*template_values(json.loads(data.decode("utf-8-sig")), path))
 
-    def dictionary(value, what):
-        if not isinstance(value, dict):
-            raise ConversionError(f"{path}: {what} must be a dictionary, not a {type(value).__name__}")
-        return value
 
-    dictionary(template, "the template")
+def checked_dictionary(value, what, path):
+    """[EN] `value` when it is a dictionary; a malformed template is an error with a reason, not a traceback. [CN] `value` 是字典时返回它；格式错误的模板是带原因的错误，而不是调用栈。"""
+    if not isinstance(value, dict):
+        raise ConversionError(f"{path}: {what} must be a dictionary, not a {type(value).__name__}")
+    return value
+
+
+def template_values(template, path):
+    """[EN] (values, value types) of a template's parameters, those of its groups included; a parameter with `useInAppDefault` or
+    without a value is left out. [CN] 模板参数（含参数组中的参数）的（值，值类型）；带 `useInAppDefault` 或没有值的参数会被忽略。"""
+    checked_dictionary(template, "the template", path)
+    parameter_sets = [checked_dictionary(template.get("parameters", {}), "\"parameters\"", path)]
+    for name, group in checked_dictionary(template.get("parameterGroups", {}), "\"parameterGroups\"", path).items():
+        group = checked_dictionary(group, f"the group \"{name}\"", path)
+        parameter_sets.append(checked_dictionary(group.get("parameters", {}), f"\"parameters\" of the group \"{name}\"", path))
     values, types = {}, {}
-    parameter_sets = [dictionary(template.get("parameters", {}), "\"parameters\"")]
-    for name, group in dictionary(template.get("parameterGroups", {}), "\"parameterGroups\"").items():
-        parameter_sets.append(dictionary(dictionary(group, f"the group \"{name}\"").get("parameters", {}), f"\"parameters\" of the group \"{name}\""))
     for parameters in parameter_sets:
         for key, item in parameters.items():
-            default = dictionary(dictionary(item, f"the parameter \"{key}\"").get("defaultValue", {}), f"\"defaultValue\" of \"{key}\"")
-            if default.get("useInAppDefault") or "value" not in default:
-                continue
-            values[key] = default["value"]
-            types[key] = item.get("valueType")
-    return configuration_from_values(values, types)
+            item = checked_dictionary(item, f"the parameter \"{key}\"", path)
+            default = checked_dictionary(item.get("defaultValue", {}), f"\"defaultValue\" of \"{key}\"", path)
+            if not default.get("useInAppDefault") and "value" in default:
+                values[key] = default["value"]
+                types[key] = item.get("valueType")
+    return values, types
 
 
 # MARK: - Self-test 自测

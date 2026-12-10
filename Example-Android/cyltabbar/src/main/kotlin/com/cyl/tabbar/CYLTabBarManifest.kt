@@ -673,6 +673,55 @@ class CYLTabBarManifestLoader(context: Context) {
             .forEach { it.deleteRecursively() }
     }
 
+    /**
+     * [EN] The URL one asset is downloaded from: its own `url`, or its `path` resolved against `baseURL`. A manifest in hand (Remote Config,
+     *      `isInHand`) also needs a `hash` and an http or https URL; the rule is checked on the resolved URL, since a `url` of the asset or an
+     *      absolute `path` can change the scheme, and before the asset is requested.
+     * [CN] 下载某个资源所用的 URL：资源自己的 `url`，或其 `path` 相对 `baseURL` 解析的结果。已经拿到手的清单（Remote Config，`isInHand`）还需要 `hash`
+     *      与 http 或 https 的 URL；按解析后的 URL 检查规则，因为资源自己的 `url` 或绝对的 `path` 可以改变协议；检查在请求该资源之前。
+     */
+    private fun sourceOfAsset(entry: Map<*, *>, baseURL: String, isInHand: Boolean): String {
+        val name = CYLTabBarManifest.string(entry, "path")
+        val explicitURL = CYLTabBarManifest.string(entry, "url")
+        if (explicitURL == null && baseURL.isEmpty()) {
+            throw CYLConfigurationException(CYLTabBarConfigurationError.AssetInvalid, "A manifest without a URL needs \"assets.baseURL\" (or a \"url\" per asset) to download its images.")
+        }
+        val source = explicitURL ?: try {
+            URI(baseURL).resolve(name.orEmpty()).toString()
+        } catch (exception: IllegalArgumentException) {
+            // [EN] A path with a space or a bad escape is not a URL: an asset error, not an uncaught IllegalArgumentException. [CN] 带空格或错误转义的路径不是 URL：按资源错误处理，而不是未捕获的 IllegalArgumentException。
+            throw CYLConfigurationException(CYLTabBarConfigurationError.AssetInvalid, "Asset $name has a path that is not a valid URL.")
+        }
+        if (!isInHand) return source
+        if (CYLTabBarManifest.string(entry, "hash") == null) {
+            throw CYLConfigurationException(CYLTabBarConfigurationError.AssetInvalid, "Asset $name has no \"hash\": a manifest without a URL of its own (Remote Config) needs one per asset.")
+        }
+        if (runCatching { URI(source).scheme?.lowercase() }.getOrNull() !in listOf("http", "https")) {
+            throw CYLConfigurationException(CYLTabBarConfigurationError.AssetInvalid, "Asset $name is not at an http or https URL: a manifest without a URL of its own (Remote Config) downloads over http or https only.")
+        }
+        return source
+    }
+
+    // [EN] The bytes of one asset; every failure is an asset error that names it. [CN] 单个资源的内容；任何失败都是带资源名的资源错误。
+    private fun downloadedAsset(source: String, name: String?): ByteArray = try {
+        download(source, maximumAssetLength)
+    } catch (exception: CYLConfigurationException) {
+        throw CYLConfigurationException(CYLTabBarConfigurationError.AssetInvalid, "Asset $name could not be downloaded: ${exception.message}")
+    } catch (exception: Exception) {
+        throw CYLConfigurationException(CYLTabBarConfigurationError.AssetInvalid, "Asset $name could not be downloaded.")
+    }
+
+    // [EN] The manifest must also read as a configuration before it is kept: an icon path with a bad "%" escape throws from URLDecoder, and a cached copy would throw again at every fallback. [CN] 清单在保存之前还必须能读取为配置：图标路径中错误的 "%" 转义会让 URLDecoder 抛出异常，缓存的副本会在每次回退时再次抛出。
+    private fun requireConfiguration(manifest: CYLTabBarManifest) {
+        try {
+            manifest.configuration()
+        } catch (exception: CYLConfigurationException) {
+            throw exception
+        } catch (exception: Exception) {
+            throw CYLConfigurationException(CYLTabBarConfigurationError.UnsupportedManifest, "The manifest cannot be read as a configuration: ${exception.message ?: exception}")
+        }
+    }
+
     private fun save(manifest: CYLTabBarManifest, url: String?): CYLTabBarManifest {
         val version = manifest.version ?: "0"
         // [EN] A plain folder name only: "." is the cache folder itself, which the swap below would delete with every cached version. [CN] 只接受普通的目录名："." 就是缓存目录本身，下面的替换会把所有已缓存的版本一起删除。
@@ -690,40 +739,11 @@ class CYLTabBarManifestLoader(context: Context) {
             for (entry in staged.assetEntries()) {
                 val name = CYLTabBarManifest.string(entry, "path")
                 val path = staged.pathOfEntry(entry) ?: throw CYLConfigurationException(CYLTabBarConfigurationError.AssetInvalid, "Asset $name is outside the assets folder.")
-                val explicitURL = CYLTabBarManifest.string(entry, "url")
-                if (explicitURL == null && baseURL.isEmpty()) {
-                    throw CYLConfigurationException(CYLTabBarConfigurationError.AssetInvalid, "A manifest without a URL needs \"assets.baseURL\" (or a \"url\" per asset) to download its images.")
-                }
-                // [EN] A path with a space or a bad escape is not a URL: an asset error, not an uncaught IllegalArgumentException. [CN] 带空格或错误转义的路径不是 URL：按资源错误处理，而不是未捕获的 IllegalArgumentException。
-                val source = explicitURL ?: runCatching { URI(baseURL).resolve(name.orEmpty()).toString() }.getOrNull()
-                    ?: throw CYLConfigurationException(CYLTabBarConfigurationError.AssetInvalid, "Asset $name has a path that is not a valid URL.")
-                if (url == null) {
-                    // [EN] A manifest in hand (Remote Config): the rule is checked on the resolved URL, since a `url` of the asset or an absolute `path` can change the scheme, and before the asset is requested. [CN] 已经拿到手的清单（Remote Config）：按解析后的 URL 检查规则，因为资源自己的 `url` 或绝对的 `path` 可以改变协议；检查在请求该资源之前。
-                    if (CYLTabBarManifest.string(entry, "hash") == null) {
-                        throw CYLConfigurationException(CYLTabBarConfigurationError.AssetInvalid, "Asset $name has no \"hash\": a manifest without a URL of its own (Remote Config) needs one per asset.")
-                    }
-                    if (runCatching { URI(source).scheme?.lowercase() }.getOrNull() !in listOf("http", "https")) {
-                        throw CYLConfigurationException(CYLTabBarConfigurationError.AssetInvalid, "Asset $name is not at an http or https URL: a manifest without a URL of its own (Remote Config) downloads over http or https only.")
-                    }
-                }
-                val data = try {
-                    download(source, maximumAssetLength)
-                } catch (exception: CYLConfigurationException) {
-                    throw CYLConfigurationException(CYLTabBarConfigurationError.AssetInvalid, "Asset $name could not be downloaded: ${exception.message}")
-                } catch (exception: Exception) {
-                    throw CYLConfigurationException(CYLTabBarConfigurationError.AssetInvalid, "Asset $name could not be downloaded.")
-                }
+                val data = downloadedAsset(sourceOfAsset(entry, baseURL, isInHand = url == null), name)
                 File(path).apply { parentFile?.mkdirs(); writeBytes(data) }
             }
             staged.assetError()?.let { throw it }
-            // [EN] The manifest must also read as a configuration before it is kept: an icon path with a bad "%" escape throws from URLDecoder, and a cached copy would throw again at every fallback. [CN] 清单在保存之前还必须能读取为配置：图标路径中错误的 "%" 转义会让 URLDecoder 抛出异常，缓存的副本会在每次回退时再次抛出。
-            try {
-                staged.configuration()
-            } catch (exception: CYLConfigurationException) {
-                throw exception
-            } catch (exception: Exception) {
-                throw CYLConfigurationException(CYLTabBarConfigurationError.UnsupportedManifest, "The manifest cannot be read as a configuration: ${exception.message ?: exception}")
-            }
+            requireConfiguration(staged)
             File(staging, "manifest.json").writeText(org.json.JSONObject(staged.dictionary + ("conditionsResolved" to true)).toString())
             synchronized(saveLock) {
                 folder.deleteRecursively()
