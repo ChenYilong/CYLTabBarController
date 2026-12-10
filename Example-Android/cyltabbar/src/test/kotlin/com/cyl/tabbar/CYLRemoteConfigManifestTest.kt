@@ -24,15 +24,20 @@ import java.io.File
 /**
  * [EN] Audit item A4 of docs/Configuration-File.md: a whole tab bar manifest travels as the `CYLTabBarManifest` parameter of Remote Config
  *      (a string), its images stay files at `assets.baseURL` (Firebase Hosting, Cloud Storage, any CDN) and are checked by their hashes before
- *      the switch; the conditions of that manifest are not evaluated again, the service chose it. A folder of files stands in for the CDN.
+ *      the switch; the conditions of that manifest are not evaluated again, the service chose it. A local http server over a folder of files
+ *      stands in for the CDN (such a manifest may not name `file:` assets).
  * [CN] docs/Configuration-File.md 审计项 A4：完整的 TabBar 清单作为 Remote Config 的 `CYLTabBarManifest` 参数（字符串）下发，其图片仍是 `assets.baseURL`
- *      （Firebase Hosting、Cloud Storage、任意 CDN）处的文件，切换之前按哈希校验；该清单的条件不会再次计算，因为它是服务选定的。用一个文件夹代替 CDN。
+ *      （Firebase Hosting、Cloud Storage、任意 CDN）处的文件，切换之前按哈希校验；该清单的条件不会再次计算，因为它是服务选定的。用一个文件夹上的本地 http
+ *      服务器代替 CDN（这样的清单不能使用 `file:` 资源）。
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34])
 class CYLRemoteConfigManifestTest {
     private val context: Context = ApplicationProvider.getApplicationContext()
     private lateinit var cdn: File
+    private lateinit var server: java.net.ServerSocket
+    private val requests = java.util.concurrent.CopyOnWriteArrayList<String>()
+    private val baseURL: String get() = "http://127.0.0.1:${server.localPort}/"
     private val png = android.util.Base64.decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==", 0)
 
     @Before
@@ -41,10 +46,34 @@ class CYLRemoteConfigManifestTest {
         File(cdn, "light").mkdirs()
         File(cdn, "light/home@3x.png").writeBytes(png)
         File(context.cacheDir, "CYLTabBarManifest").deleteRecursively()
+        // [EN] A minimal http server (GET only): `com.sun.net.httpserver` is not on the Android compile classpath. [CN] 最小的 http 服务器（只支持 GET）：`com.sun.net.httpserver` 不在 Android 的编译类路径上。
+        server = java.net.ServerSocket(0, 16, java.net.InetAddress.getByName("127.0.0.1"))
+        Thread {
+            while (true) {
+                val socket = try { server.accept() } catch (closed: java.io.IOException) { break }
+                socket.use {
+                    val reader = it.getInputStream().bufferedReader(Charsets.ISO_8859_1)
+                    val path = reader.readLine().orEmpty().split(" ").getOrNull(1).orEmpty()
+                    while (reader.readLine().orEmpty().isNotEmpty()) Unit
+                    requests += path
+                    val file = File(cdn, path.trimStart('/'))
+                    val output = it.getOutputStream()
+                    if (file.isFile) {
+                        val data = file.readBytes()
+                        output.write("HTTP/1.1 200 OK\r\nContent-Length: ${data.size}\r\nConnection: close\r\n\r\n".toByteArray(Charsets.ISO_8859_1))
+                        output.write(data)
+                    } else {
+                        output.write("HTTP/1.1 404 Not Found\r\nContent-Length: 0\r\nConnection: close\r\n\r\n".toByteArray(Charsets.ISO_8859_1))
+                    }
+                    output.flush()
+                }
+            }
+        }.apply { isDaemon = true }.start()
     }
 
     @After
     fun tearDown() {
+        server.close()
         cdn.deleteRecursively()
         File(context.cacheDir, "CYLTabBarManifest").deleteRecursively()
     }
@@ -52,7 +81,7 @@ class CYLRemoteConfigManifestTest {
     private fun manifest(version: String = "1.0.0", hash: String = CYLTabBarManifest.hashOf(png), extra: Map<String, Any?> = emptyMap()): Map<String, Any?> = linkedMapOf<String, Any?>(
         "schemaVersion" to 1, "id" to "rc-manifest", "version" to version,
         "runtime" to mapOf("platforms" to listOf("ios", "android")),
-        "assets" to mapOf("baseURL" to cdn.toURI().toString(),
+        "assets" to mapOf("baseURL" to baseURL,
             "list" to listOf(mapOf("key" to "home", "theme" to "light", "state" to "normal", "path" to "light/home@3x.png", "hash" to hash))),
         "themes" to mapOf("default" to "light", "list" to mapOf("light" to mapOf("tabColor" to "#8E8E93"))),
         "tabBar" to mapOf("styleType" to "liquidGlass", "color" to "@tabColor",
@@ -140,6 +169,81 @@ class CYLRemoteConfigManifestTest {
         assertFalse(noContext.isRemote)
         assertEquals(CYLTabBarConfigurationError.UnsupportedManifest, (noContext.error as CYLConfigurationException).error)
         assertEquals(defaults, noContext.configuration)
+    }
+
+    @Test
+    fun anAssetWithoutAHashIsRefusedBeforeAnyRequest() {
+        val withoutHash = manifest(extra = mapOf("fallback" to mapOf("onError" to "none"),
+            "assets" to mapOf("baseURL" to baseURL, "list" to listOf(mapOf("key" to "home", "theme" to "light", "state" to "normal", "path" to "light/home@3x.png")))))
+        val result = load(withoutHash)
+        val error = result.error as CYLConfigurationException
+        assertEquals(CYLTabBarConfigurationError.AssetInvalid, error.error)
+        assertTrue(error.message.orEmpty(), error.message.orEmpty().contains("hash"))
+        assertFalse(result.isRemote)
+        assertEquals(defaults, result.configuration)
+        assertEquals("nothing was requested", emptyList<String>(), requests.toList())
+        assertFalse(File(context.cacheDir, "CYLTabBarManifest/1.0.0").exists())
+    }
+
+    @Test
+    fun aFileAssetIsRefusedWhateverNamesIt() {
+        val fileBase = manifest(extra = mapOf("fallback" to mapOf("onError" to "none"),
+            "assets" to mapOf("baseURL" to cdn.toURI().toString(),
+                "list" to listOf(mapOf("key" to "home", "theme" to "light", "state" to "normal", "path" to "light/home@3x.png", "hash" to CYLTabBarManifest.hashOf(png))))))
+        val byBase = load(fileBase).error as CYLConfigurationException
+        assertEquals(CYLTabBarConfigurationError.AssetInvalid, byBase.error)
+        assertTrue(byBase.message.orEmpty(), byBase.message.orEmpty().contains("http"))
+
+        // [EN] The base is http, the asset's own `url` is not. [CN] baseURL 是 http，资源自己的 `url` 不是。
+        val fileURL = manifest(extra = mapOf("fallback" to mapOf("onError" to "none"),
+            "assets" to mapOf("baseURL" to baseURL,
+                "list" to listOf(mapOf("key" to "home", "theme" to "light", "state" to "normal", "path" to "light/home@3x.png",
+                    "url" to File(cdn, "light/home@3x.png").toURI().toString(), "hash" to CYLTabBarManifest.hashOf(png))))))
+        val byURL = load(fileURL)
+        assertEquals(CYLTabBarConfigurationError.AssetInvalid, (byURL.error as CYLConfigurationException).error)
+        assertTrue(byURL.error?.message.orEmpty(), byURL.error?.message.orEmpty().contains("http"))
+        assertEquals(defaults, byURL.configuration)
+        assertFalse(File(context.cacheDir, "CYLTabBarManifest/1.0.0").exists())
+        assertEquals("nothing was requested", emptyList<String>(), requests.toList())
+    }
+
+    @Test
+    fun anIconPathWithABadEscapeKeepsTheDefaultsAndIsNotCached() {
+        val badEscape = manifest(extra = mapOf("fallback" to mapOf("onError" to "none"),
+            "tabBar" to mapOf("styleType" to "liquidGlass", "color" to "@tabColor",
+                "list" to listOf(mapOf("key" to "home", "pagePath" to "home", "text" to "Home", "iconPath" to "asset:home?state=%zz")))))
+        val result = load(badEscape)
+        assertFalse(result.isRemote)
+        assertNotNull("the exception became an error instead of ending the app", result.error)
+        assertEquals(defaults, result.configuration)
+        assertFalse("a manifest that cannot be read is not kept for the fallback", File(context.cacheDir, "CYLTabBarManifest/1.0.0").exists())
+    }
+
+    @Test
+    fun aVersionThatIsNotAFolderNameLeavesTheCacheAlone() {
+        assertEquals(CYLTabBarManifestSource.Remote, load(manifest()).manifestSource)
+        for (version in listOf(".", "..", ".hidden", "a/b", "1.0.0.download-x")) {
+            val result = load(manifest(version = version))
+            assertEquals(version, CYLTabBarConfigurationError.UnsupportedManifest, (result.error as CYLConfigurationException).error)
+            assertTrue("$version: the verified version is still in the cache", File(context.cacheDir, "CYLTabBarManifest/1.0.0/light/home@3x.png").isFile)
+            assertEquals(version, CYLTabBarManifestSource.Cache, result.manifestSource)
+        }
+    }
+
+    @Test
+    fun aFailedLoadLeavesNoStagingFolder() {
+        // [EN] A path with a space is not a URL (URI.resolve throws IllegalArgumentException). [CN] 带空格的路径不是 URL（URI.resolve 抛出 IllegalArgumentException）。
+        val spaced = manifest(extra = mapOf("fallback" to mapOf("onError" to "none"),
+            "assets" to mapOf("baseURL" to baseURL, "list" to listOf(mapOf("key" to "home", "theme" to "light", "state" to "normal",
+                "path" to "light/home 3x.png", "hash" to CYLTabBarManifest.hashOf(png))))))
+        val result = load(spaced)
+        assertEquals(CYLTabBarConfigurationError.AssetInvalid, (result.error as CYLConfigurationException).error)
+        val missing = load(manifest(version = "4.0.0", extra = mapOf("fallback" to mapOf("onError" to "none"),
+            "assets" to mapOf("baseURL" to baseURL, "list" to listOf(mapOf("key" to "home", "theme" to "light", "state" to "normal",
+                "path" to "light/none@3x.png", "hash" to CYLTabBarManifest.hashOf(png)))))))
+        assertEquals(CYLTabBarConfigurationError.AssetInvalid, (missing.error as CYLConfigurationException).error)
+        val left = File(context.cacheDir, "CYLTabBarManifest").listFiles().orEmpty().map { it.name }
+        assertEquals("no staging folder stays", emptyList<String>(), left)
     }
 
     @Test

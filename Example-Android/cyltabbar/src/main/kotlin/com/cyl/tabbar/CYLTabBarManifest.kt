@@ -524,6 +524,8 @@ internal object CYLManifestConditions {
  */
 class CYLTabBarManifestLoader(context: Context) {
     private companion object {
+        // [EN] The versions that may name a folder of the cache: letters, digits, ".", "_", "+" and "-", not starting with a dot. [CN] 可以作为缓存目录名的版本：字母、数字、"."、"_"、"+"、"-"，且不以点开头。
+        val VERSION_FOLDER = Regex("^[A-Za-z0-9][A-Za-z0-9._+-]*$")
         val saveLock = Any()
     }
 
@@ -573,7 +575,7 @@ class CYLTabBarManifestLoader(context: Context) {
             var failed: Map<String, Any?>? = null
             var error: CYLConfigurationException? = null
             val saved = try {
-                val data = download(url)
+                val data = download(url, CYLTabBarConfigurationMaximumLength)
                 val dictionary = CYLTabBarConfigurationParser.dictionaryWithData(data, CYLTabBarConfigurationFormat.JSON)
                 failed = dictionary
                 val manifest = CYLTabBarManifest.manifestWithDictionary(context, dictionary, null)
@@ -594,9 +596,13 @@ class CYLTabBarManifestLoader(context: Context) {
      * [EN] Loads a manifest that is already in hand, e.g. the `CYLTabBarManifest` parameter of Remote Config, on a background
      *      thread: its conditions are not evaluated again (the service chose it), its `runtime` is checked, and its assets are
      *      downloaded from `assets.baseURL` (an absolute URL: there is no manifest URL to resolve against), checked by their
-     *      hashes and kept like those of `loadManifestWithURL`; the fallbacks are the same.
+     *      hashes and kept like those of `loadManifestWithURL`; the fallbacks are the same. Stricter than a manifest with a URL
+     *      of its own: every asset needs a `hash`, and is downloaded over http or https only (no `file:`), because the service
+     *      that delivers the manifest then decides what is copied into the app's cache.
      * [CN] 加载已经拿到手的清单，例如 Remote Config 的 `CYLTabBarManifest` 参数，在后台线程执行：不再计算其条件（服务已选定），检查其 `runtime`，
      *      并从 `assets.baseURL`（绝对 URL：没有清单 URL 可供解析相对路径）下载资源，按哈希校验并像 `loadManifestWithURL` 一样保存；回退方式相同。
+     *      比自带 URL 的清单更严格：每个资源都必须有 `hash`，且只能通过 http 或 https 下载（不允许 `file:`），因为此时由下发清单的服务决定
+     *      哪些内容被复制进 App 的缓存。
      */
     fun loadManifestWithDictionary(dictionary: Map<String, Any?>, completion: (CYLTabBarManifest?, CYLTabBarManifest.CYLTabBarManifestSource, CYLConfigurationException?) -> Unit) {
         Thread {
@@ -621,45 +627,112 @@ class CYLTabBarManifestLoader(context: Context) {
      *      URL, or null for a manifest in hand, which then needs `assets.baseURL`. [CN] 下载清单旁边的每个资源，全部一致才保留目录（Expo）。`url` 是清单自己的
      *      URL；已经拿到手的清单为 null，此时需要 `assets.baseURL`。
      */
-    // [EN] UNVERIFIED (written 2026-12-06, never built): http, https and file only (no jar: or ftp:), with timeouts, so a stalled server cannot hold the completion back for ever. [CN] 未验证（2026-12-06 编写，从未编译）：只允许 http、https 与 file（不允许 jar: 或 ftp:），并设置超时，停滞的服务器不会让完成回调永远等待。
-    private fun download(url: String): ByteArray {
+    /**
+     * [EN] The most bytes one asset may have (10 MB), and the longest one download (the manifest or an asset) may take (60 s, checked between
+     *      reads, so one read's own timeout of 30 s can be added to it). [CN] 单个资源的最大字节数（10 MB），以及一次下载（清单或资源）的最长时间
+     *      （60 秒，在两次读取之间检查，因此还可能加上单次读取自身的 30 秒超时）。
+     */
+    internal var maximumAssetLength: Int = 10 * 1024 * 1024
+    internal var downloadTimeoutMillis: Long = 60_000
+
+    // [EN] http, https and file only (no jar: or ftp:), with timeouts, a byte limit and a deadline for the whole answer, so a server cannot hold the completion back for ever or fill the memory. [CN] 只允许 http、https 与 file（不允许 jar: 或 ftp:），并设置超时、字节上限与整个响应的截止时间，服务器无法让完成回调永远等待，也无法占满内存。
+    private fun download(url: String, maximumLength: Int): ByteArray {
         val location = URI(url)
         if (location.scheme?.lowercase() !in listOf("http", "https", "file")) {
             throw CYLConfigurationException(CYLTabBarConfigurationError.UnsupportedManifest, "The URL scheme of \"$url\" is not http, https or file.")
         }
         val connection = location.toURL().openConnection().apply { connectTimeout = 15_000; readTimeout = 30_000 }
-        return connection.getInputStream().use { it.readBytes() }
+        val deadline = System.nanoTime() + downloadTimeoutMillis * 1_000_000L
+        try {
+            return connection.getInputStream().use { input ->
+                val output = java.io.ByteArrayOutputStream()
+                val buffer = ByteArray(16 * 1024)
+                while (true) {
+                    val count = input.read(buffer)
+                    if (count < 0) break
+                    if (output.size() + count > maximumLength) {
+                        throw CYLConfigurationException(CYLTabBarConfigurationError.TooLarge, "\"$url\" is larger than the $maximumLength bytes allowed.")
+                    }
+                    if (System.nanoTime() > deadline) {
+                        throw CYLConfigurationException(CYLTabBarConfigurationError.Network, "\"$url\" took longer than ${downloadTimeoutMillis / 1000} s.")
+                    }
+                    output.write(buffer, 0, count)
+                }
+                output.toByteArray()
+            }
+        } finally {
+            (connection as? java.net.HttpURLConnection)?.disconnect()
+        }
+    }
+
+    // [EN] Staging folders a load left behind (the process died mid-download): removed once they are 10 minutes old, so a load that still runs keeps its own. [CN] 某次加载遗留的暂存目录（进程在下载途中结束）：存在满 10 分钟后删除，仍在进行的加载因此保留自己的目录。
+    private fun removeStaleStagingFolders() {
+        val limit = System.currentTimeMillis() - 10 * 60_000L
+        cacheDirectory.listFiles().orEmpty()
+            .filter { it.isDirectory && it.name.contains(".download-") && it.lastModified() < limit }
+            .forEach { it.deleteRecursively() }
     }
 
     private fun save(manifest: CYLTabBarManifest, url: String?): CYLTabBarManifest {
         val version = manifest.version ?: "0"
-        if ('/' in version || ".." in version) throw CYLConfigurationException(CYLTabBarConfigurationError.UnsupportedManifest, "The manifest version is not a valid folder name.")
+        // [EN] A plain folder name only: "." is the cache folder itself, which the swap below would delete with every cached version. [CN] 只接受普通的目录名："." 就是缓存目录本身，下面的替换会把所有已缓存的版本一起删除。
+        if (!VERSION_FOLDER.matches(version) || ".." in version || ".download" in version) {
+            throw CYLConfigurationException(CYLTabBarConfigurationError.UnsupportedManifest, "The manifest version is not a valid folder name.")
+        }
         val folder = File(cacheDirectory, version)
-        // [EN] UNVERIFIED (written 2026-12-06, never built): a staging folder of its own per load, so two loads of one version cannot wipe each other's files; only the swap below takes the lock (no network I/O under it, so the main thread never waits on a download). [CN] 未验证（2026-12-06 编写，从未编译）：每次加载有自己的暂存目录，同一版本的两次加载不会互相清空；只有下面的替换持有锁（锁内没有网络 I/O，主线程不会等待下载）。
+        removeStaleStagingFolders()
+        // [EN] A staging folder of its own per load, so two loads of one version cannot wipe each other's files; only the swap below takes the lock (no network I/O under it, so the main thread never waits on a download). [CN] 每次加载有自己的暂存目录，同一版本的两次加载不会互相清空；只有下面的替换持有锁（锁内没有网络 I/O，主线程不会等待下载）。
         val staging = File(cacheDirectory, "$version.download-${java.util.UUID.randomUUID()}").apply { mkdirs() }
-        val staged = manifest.cachedCopy(staging)
-        val baseURL = CYLTabBarManifest.string(manifest.dictionary["assets"], "baseURL") ?: url?.substringBeforeLast('/')?.plus("/").orEmpty()
+        var kept = false
         try {
+            val staged = manifest.cachedCopy(staging)
+            val baseURL = CYLTabBarManifest.string(manifest.dictionary["assets"], "baseURL") ?: url?.substringBeforeLast('/')?.plus("/").orEmpty()
             for (entry in staged.assetEntries()) {
-                val path = staged.pathOfEntry(entry) ?: throw CYLConfigurationException(CYLTabBarConfigurationError.AssetInvalid, "Asset ${CYLTabBarManifest.string(entry, "path")} is outside the assets folder.")
+                val name = CYLTabBarManifest.string(entry, "path")
+                val path = staged.pathOfEntry(entry) ?: throw CYLConfigurationException(CYLTabBarConfigurationError.AssetInvalid, "Asset $name is outside the assets folder.")
                 val explicitURL = CYLTabBarManifest.string(entry, "url")
                 if (explicitURL == null && baseURL.isEmpty()) {
                     throw CYLConfigurationException(CYLTabBarConfigurationError.AssetInvalid, "A manifest without a URL needs \"assets.baseURL\" (or a \"url\" per asset) to download its images.")
                 }
-                val source = explicitURL ?: URI(baseURL).resolve(CYLTabBarManifest.string(entry, "path").orEmpty()).toString()
-                val data = runCatching { download(source) }.getOrNull()
-                    ?: throw CYLConfigurationException(CYLTabBarConfigurationError.AssetInvalid, "Asset ${CYLTabBarManifest.string(entry, "path")} could not be downloaded.")
+                // [EN] A path with a space or a bad escape is not a URL: an asset error, not an uncaught IllegalArgumentException. [CN] 带空格或错误转义的路径不是 URL：按资源错误处理，而不是未捕获的 IllegalArgumentException。
+                val source = explicitURL ?: runCatching { URI(baseURL).resolve(name.orEmpty()).toString() }.getOrNull()
+                    ?: throw CYLConfigurationException(CYLTabBarConfigurationError.AssetInvalid, "Asset $name has a path that is not a valid URL.")
+                if (url == null) {
+                    // [EN] A manifest in hand (Remote Config): the rule is checked on the resolved URL, since a `url` of the asset or an absolute `path` can change the scheme, and before the asset is requested. [CN] 已经拿到手的清单（Remote Config）：按解析后的 URL 检查规则，因为资源自己的 `url` 或绝对的 `path` 可以改变协议；检查在请求该资源之前。
+                    if (CYLTabBarManifest.string(entry, "hash") == null) {
+                        throw CYLConfigurationException(CYLTabBarConfigurationError.AssetInvalid, "Asset $name has no \"hash\": a manifest without a URL of its own (Remote Config) needs one per asset.")
+                    }
+                    if (runCatching { URI(source).scheme?.lowercase() }.getOrNull() !in listOf("http", "https")) {
+                        throw CYLConfigurationException(CYLTabBarConfigurationError.AssetInvalid, "Asset $name is not at an http or https URL: a manifest without a URL of its own (Remote Config) downloads over http or https only.")
+                    }
+                }
+                val data = try {
+                    download(source, maximumAssetLength)
+                } catch (exception: CYLConfigurationException) {
+                    throw CYLConfigurationException(CYLTabBarConfigurationError.AssetInvalid, "Asset $name could not be downloaded: ${exception.message}")
+                } catch (exception: Exception) {
+                    throw CYLConfigurationException(CYLTabBarConfigurationError.AssetInvalid, "Asset $name could not be downloaded.")
+                }
                 File(path).apply { parentFile?.mkdirs(); writeBytes(data) }
             }
             staged.assetError()?.let { throw it }
+            // [EN] The manifest must also read as a configuration before it is kept: an icon path with a bad "%" escape throws from URLDecoder, and a cached copy would throw again at every fallback. [CN] 清单在保存之前还必须能读取为配置：图标路径中错误的 "%" 转义会让 URLDecoder 抛出异常，缓存的副本会在每次回退时再次抛出。
+            try {
+                staged.configuration()
+            } catch (exception: CYLConfigurationException) {
+                throw exception
+            } catch (exception: Exception) {
+                throw CYLConfigurationException(CYLTabBarConfigurationError.UnsupportedManifest, "The manifest cannot be read as a configuration: ${exception.message ?: exception}")
+            }
             File(staging, "manifest.json").writeText(org.json.JSONObject(staged.dictionary + ("conditionsResolved" to true)).toString())
             synchronized(saveLock) {
                 folder.deleteRecursively()
                 if (!staging.renameTo(folder)) throw CYLConfigurationException(CYLTabBarConfigurationError.AssetInvalid, "The download could not be kept.")
             }
-        } catch (exception: CYLConfigurationException) {
-            staging.deleteRecursively()
-            throw exception
+            kept = true
+        } finally {
+            // [EN] Whatever was thrown (also an exception that is not a configuration error): no staging folder stays. [CN] 无论抛出什么（包括不是配置错误的异常）：都不留下暂存目录。
+            if (!kept) staging.deleteRecursively()
         }
         return manifest.cachedCopy(folder)
     }

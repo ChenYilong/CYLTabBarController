@@ -108,7 +108,11 @@ def read_configuration(path):
 
 def json_text(value):
     """[EN] Compact JSON, as a Remote Config value. [CN] 紧凑的 JSON，作为 Remote Config 的值。"""
-    return json.dumps(value, ensure_ascii=False, separators=(",", ":"), sort_keys=False)
+    try:
+        return json.dumps(value, ensure_ascii=False, separators=(",", ":"), sort_keys=False, allow_nan=False)
+    except ValueError as error:
+        # [EN] TOML `nan` and `inf` have no JSON form ("NaN" and "Infinity" are not JSON). [CN] TOML 的 `nan` 与 `inf` 没有 JSON 写法（"NaN" 与 "Infinity" 不是 JSON）。
+        raise ConversionError("a number that is not finite (nan, inf) cannot be a Remote Config value") from error
 
 
 def parameter(value):
@@ -155,6 +159,61 @@ BADGE_SAMPLE = {
 }
 
 
+# [EN] Top-level scalars of every kind (no sample file has a top-level number or boolean), checked by --self-test. [CN] 各种顶层标量（示例文件中没有顶层数字或布尔值），由 --self-test 检查。
+SCALAR_SAMPLE = {
+    "CYLTabBarControllerTabBarItemAnimationSpeed": 1.5,
+    "CYLTabBarControllerShowsAllTabs": True,
+    "CYLTabBarControllerSwipeToSwitchTab": False,
+    "CYLTabBarControllerConfigurationVersion": 12,
+    "CYLTabBarControllerStyleType": "flatDesign",
+    "CYLTabBarControllerTabBarItemsAttributes": [{"CYLTabBarItemTitle": "[New] Home", "CYLTabBarItemIdentifier": "home"}],
+}
+
+
+def string_rule_problems():
+    """[EN] What is wrong with the STRING rules of `decoded`, which the library shares: valid JSON text is parsed also when typed
+    STRING, "[Beta]" typed STRING stays text, without a type it is an error that names the parameter, and a defaults XML types
+    its scalars. [CN] `decoded` 的 STRING 规则（与本库相同）有什么问题：合法的 JSON 文本即使标为 STRING 也会解析，标为 STRING 的 "[Beta]" 保持文本，
+    没有类型时是带参数名的错误，默认值 XML 会为标量确定类型。"""
+    problems = []
+    typed = configuration_from_values({"CYLTabBarControllerContext": "[1,2]", "CYLTabBarControllerStyleType": "[Beta]"},
+                                      {"CYLTabBarControllerContext": "STRING", "CYLTabBarControllerStyleType": "STRING"})
+    if typed != {"CYLTabBarControllerContext": [1, 2], "CYLTabBarControllerStyleType": "[Beta]"}:
+        problems.append(f"  FAIL STRING rule: {typed!r}")
+    try:
+        configuration_from_values({"CYLTabBarControllerStyleType": "[Beta]"})
+        problems.append("  FAIL untyped \"[Beta]\" was accepted")
+    except ConversionError as error:
+        if "CYLTabBarControllerStyleType" not in str(error):
+            problems.append("  FAIL the error for untyped \"[Beta]\" does not name the parameter")
+    typeless = configuration_from_values({"CYLA": "12", "CYLB": "TRUE", "CYLC": "1.5", "CYLD": "012", "CYLE": "text"}, typeless=True)
+    if typeless != {"CYLA": 12, "CYLB": True, "CYLC": 1.5, "CYLD": "012", "CYLE": "text"}:
+        problems.append(f"  FAIL defaults XML scalars: {typeless!r}")
+    for broken in ('{"parameters": []}', '{"parameters": {"CYLA": 1}}', '[]'):
+        try:
+            path = os.path.join(tempfile.gettempdir(), "cyl-remote-config-self-test.json")
+            with open(path, "w", encoding="utf-8") as handle:
+                handle.write(broken)
+            read_remote_config_file(path)
+            problems.append(f"  FAIL the malformed template {broken} was accepted")
+        except ConversionError:
+            pass
+        except Exception as error:  # [EN] a traceback instead of a reason. [CN] 得到的是调用栈而不是原因。
+            problems.append(f"  FAIL the malformed template {broken} raised {type(error).__name__}")
+        finally:
+            if os.path.exists(path):
+                os.remove(path)
+    for text in ("{1.2.3}",):
+        if native_geometry(text, "CYLTabBarControllerImageInsets") != text:
+            problems.append(f"  FAIL {text} did not stay text")
+    try:
+        json_text(float("nan"))
+        problems.append("  FAIL nan was written")
+    except ConversionError:
+        pass
+    return problems
+
+
 def badge_sample_problems():
     """[EN] What is wrong with BADGE_SAMPLE as Remote Config parameters: the badge text "12" must stay a JSON string, the offsets become
     arrays. [CN] BADGE_SAMPLE 作为 Remote Config 参数时的问题：角标文字 "12" 必须保持 JSON 字符串，偏移变为数组。"""
@@ -181,7 +240,11 @@ def native_geometry(value, key=None):
         return [native_geometry(item, key) for item in value]
     if isinstance(value, str) and key and GEOMETRY.match(value.strip()):
         count = next((expected for pattern, expected in GEOMETRY_KEYS if pattern.match(key)), None)
-        numbers = [float(part) for part in value.strip().strip("{}").split(",")]
+        try:
+            numbers = [float(part) for part in value.strip().strip("{}").split(",")]
+        except ValueError:
+            # [EN] "{1.2.3}": the pattern lets it through, and it is not a number list; kept as text. [CN] "{1.2.3}"：能通过该模式，但不是数字列表；保持文本。
+            return value
         if count == len(numbers):
             return [int(number) if number == int(number) else number for number in numbers]
     return value
@@ -226,7 +289,13 @@ def template_json(configuration, whole=False):
 def defaults_xml(configuration, whole=False):
     """[EN] An Android `remote_config_defaults.xml`. [CN] Android 的 `remote_config_defaults.xml`。"""
     root = ElementTree.Element("defaultsMap")
-    for key, (value, _) in parameters_of(configuration, whole).items():
+    for key, (value, value_type) in parameters_of(configuration, whole).items():
+        # [EN] A defaults XML holds strings only, so the library types each by its look. [CN] 默认值 XML 只保存字符串，本库按外观为每个值确定类型。
+        if value_type == "STRING" and (not isinstance(typed_scalar(value), str) or (value.strip()[:1] in ("{", "[") and not GEOMETRY.match(value.strip()))):
+            print(f"remote-config.py: warning: \"{key}\" is the text {value!r}; from a defaults XML the library reads it as a number, "
+                  "a boolean or JSON. Use a template with valueType STRING to keep it text.", file=sys.stderr)
+        if value == "":
+            print(f"remote-config.py: warning: \"{key}\" is empty; the library leaves an empty value out.", file=sys.stderr)
         entry = ElementTree.SubElement(root, "entry")
         ElementTree.SubElement(entry, "key").text = key
         ElementTree.SubElement(entry, "value").text = value
@@ -250,40 +319,71 @@ def defaults_plist(configuration, whole=False):
 
 # MARK: - Reading Remote Config files back 读取 Remote Config 文件
 
-def decoded(value):
-    """[EN] One value as the library decodes it: JSON objects and arrays parsed, other strings kept. The library also
-    types scalar strings ("true", "12") as the .properties reader does; this script keeps the types the input had.
-    [CN] 按本库的方式解码一个值：解析 JSON 对象与数组，其他字符串保持不变。本库还会像 .properties 读取器一样转换标量字符串（"true"、"12"）的类型；
-    本脚本保留输入中的类型。"""
-    if isinstance(value, str) and value.strip()[:1] in ("{", "["):
+def typed_scalar(text):
+    """[EN] A string as the library types a value that has no type of its own (the .properties rule): "true" and "false" in any
+    case, then a JSON number, otherwise the text. [CN] 按本库对没有自身类型的值的处理（.properties 规则）转换字符串：不区分大小写的 "true" 与 "false"，
+    然后是 JSON 数字，否则保持文本。"""
+    stripped = text.strip()
+    if stripped.lower() in ("true", "false"):
+        return stripped.lower() == "true"
+    if re.fullmatch(r"-?(0|[1-9][0-9]*)(\.[0-9]+)?([eE][+-]?[0-9]+)?", stripped):
+        number = json.loads(stripped)
+        if isinstance(number, int) or number == number and number not in (float("inf"), float("-inf")):
+            return number
+    return text
+
+
+def decoded(value, key="", is_string=False, typeless=False):
+    """[EN] One value as the library decodes it. Text that starts with "{" or "[" is parsed as JSON, also when the parameter is
+    typed STRING (a tab list typed STRING is still a list in the app); when it does not parse, a geometry ("{0, -2}") and a
+    STRING parameter stay text and anything else is an error, as in the library. `typeless` is a defaults XML, which holds
+    strings only: its scalars are typed by their look ("12" is a number, "true" a boolean), as the library does. Elsewhere this
+    script keeps the types the input had.
+    [CN] 按本库的方式解码一个值。以 "{" 或 "[" 开头的文本按 JSON 解析，参数标为 STRING 时也一样（标为 STRING 的 Tab 列表在 App 中仍是列表）；
+    无法解析时，几何值（"{0, -2}"）与 STRING 参数保持文本，其余与本库相同，都是错误。`typeless` 指默认值 XML，它只保存字符串：其标量按外观
+    转换类型（"12" 是数字，"true" 是布尔值），与本库相同。其他情况下本脚本保留输入中的类型。"""
+    if not isinstance(value, str):
+        return value
+    if value.strip()[:1] in ("{", "["):
         try:
             return json.loads(value)
-        except ValueError:
-            if GEOMETRY.match(value.strip()):
-                # [EN] "{0, -2}": an offset, an inset or a size, not JSON. [CN] 偏移、内边距或尺寸，不是 JSON。
+        except ValueError as error:
+            if is_string or GEOMETRY.match(value.strip()):
+                # [EN] "{0, -2}": an offset, an inset or a size, not JSON; "[Beta]" typed STRING: text. [CN] 偏移、内边距或尺寸，不是 JSON；标为 STRING 的 "[Beta]"：文本。
                 return value
-            raise
-    return value
+            raise ConversionError(f"the parameter \"{key}\" starts with \"{value.strip()[0]}\" and is not valid JSON ({error}); "
+                                  "the library refuses such a value unless the parameter is typed STRING") from error
+    return typed_scalar(value) if typeless and not is_string else value
 
 
-def configuration_from_values(values, types=None):
-    """[EN] Remote Config values (and their value types) as a configuration, as the library reads them.
-    [CN] 按本库的读取方式，把 Remote Config 的值（及其值类型）转换为配置。"""
+def configuration_from_values(values, types=None, typeless=False):
+    """[EN] Remote Config values (and their value types) as a configuration, as the library reads them. An empty value is left
+    out, as the library leaves it out, so an empty string does not survive a round trip. `typeless`: see `decoded`.
+    [CN] 按本库的读取方式，把 Remote Config 的值（及其值类型）转换为配置。空值会被忽略（本库同样忽略），因此空字符串无法往返。`typeless`：见 `decoded`。"""
     types = types or {}
     configuration = {}
     whole = values.get(WHOLE_CONFIGURATION_KEY)
     if isinstance(whole, str) and whole.strip():
-        configuration.update(json.loads(whole))
+        try:
+            file = json.loads(whole)
+        except ValueError as error:
+            raise ConversionError(f"the parameter \"{WHOLE_CONFIGURATION_KEY}\" is not valid JSON ({error})") from error
+        if not isinstance(file, dict):
+            raise ConversionError(f"the parameter \"{WHOLE_CONFIGURATION_KEY}\" is not a dictionary")
+        configuration.update(file)
     for key in sorted(values):
         value = values[key]
         if key == WHOLE_CONFIGURATION_KEY or not key.startswith(PARAMETER_PREFIX) or value in ("", None):
             continue
         value_type = types.get(key)
         if value_type == "NUMBER" and isinstance(value, str):
-            value = json.loads(value)
+            try:
+                value = json.loads(value)
+            except ValueError as error:
+                raise ConversionError(f"the parameter \"{key}\" is typed NUMBER and is not a number ({error})") from error
         elif value_type == "BOOLEAN" and isinstance(value, str):
             value = value.strip().lower() == "true"
-        configuration[key] = value if value_type == "STRING" else decoded(value)
+        configuration[key] = decoded(value, key, is_string=value_type == "STRING", typeless=typeless)
     if not configuration:
         raise ConversionError(f"no {PARAMETER_PREFIX}… parameter (or \"{WHOLE_CONFIGURATION_KEY}\") with a value")
     return configuration
@@ -300,16 +400,27 @@ def read_remote_config_file(path):
         if root.tag != "defaultsMap":
             raise ConversionError(f"{path}: not a Remote Config defaults file (<defaultsMap>)")
         values = {entry.findtext("key", ""): entry.findtext("value", "") for entry in root.iter("entry")}
-        return configuration_from_values(values)
+        return configuration_from_values(values, typeless=True)
     if extension == PLIST_EXTENSION:
-        return configuration_from_values(plistlib.loads(data))
+        values = plistlib.loads(data)
+        if not isinstance(values, dict):
+            raise ConversionError(f"{path}: the top level must be a dictionary")
+        return configuration_from_values(values)
     template = json.loads(data.decode("utf-8-sig"))
+
+    def dictionary(value, what):
+        if not isinstance(value, dict):
+            raise ConversionError(f"{path}: {what} must be a dictionary, not a {type(value).__name__}")
+        return value
+
+    dictionary(template, "the template")
     values, types = {}, {}
-    parameter_sets = [template.get("parameters", {})]
-    parameter_sets += [group.get("parameters", {}) for group in template.get("parameterGroups", {}).values()]
+    parameter_sets = [dictionary(template.get("parameters", {}), "\"parameters\"")]
+    for name, group in dictionary(template.get("parameterGroups", {}), "\"parameterGroups\"").items():
+        parameter_sets.append(dictionary(dictionary(group, f"the group \"{name}\"").get("parameters", {}), f"\"parameters\" of the group \"{name}\""))
     for parameters in parameter_sets:
         for key, item in parameters.items():
-            default = item.get("defaultValue", {})
+            default = dictionary(dictionary(item, f"the parameter \"{key}\"").get("defaultValue", {}), f"\"defaultValue\" of \"{key}\"")
             if default.get("useInAppDefault") or "value" not in default:
                 continue
             values[key] = default["value"]
@@ -397,7 +508,14 @@ def self_test():
         total_failures += len(failures)
         for failure in failures:
             print(failure)
-    print(f"{total_checks} round trips, {total_failures} failures, {samples} sample configurations looked at (and the badge sample)")
+        # [EN] Top-level numbers and booleans through every output, and the STRING rules. [CN] 顶层数字与布尔值经过每种输出，以及 STRING 规则。
+        checks, failures = _round_trips_for_configuration("SCALAR_SAMPLE", SCALAR_SAMPLE, work)
+        failures += string_rule_problems()
+        total_checks += checks + 6
+        total_failures += len(failures)
+        for failure in failures:
+            print(failure)
+    print(f"{total_checks} round trips, {total_failures} failures, {samples} sample configurations looked at (and the badge and scalar samples)")
     return total_failures == 0 and total_checks > 0
 
 
@@ -447,7 +565,7 @@ def main(argv=None):
         return 2
     try:
         write_output(convert(arguments), arguments.output)
-    except (ConversionError, ValueError, TypeError, OSError, ElementTree.ParseError) as error:
+    except (ConversionError, ValueError, TypeError, AttributeError, OSError, ElementTree.ParseError) as error:
         print(f"remote-config.py: {error}", file=sys.stderr)
         return 1
     return 0

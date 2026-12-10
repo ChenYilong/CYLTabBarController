@@ -135,7 +135,8 @@ object CYLFirebaseRemoteConfigMapper : CYLRemoteConfigMapper {
     override fun configuration(payload: CYLRemoteConfigPayload): Map<String, Any?> {
         val configuration = LinkedHashMap(
             try {
-                CYLTabBarConfigurationParser.dictionaryWithRemoteConfigValues(payload.values)
+                CYLRemoteConfigReader.configurationFromValues(payload.values,
+                    payload.valueTypes.filterValues { it == CYLRemoteConfigValueType.STRING }.keys)
             } catch (error: CYLTabBarConfigurationException) {
                 throw CYLTabBarConfiguration.CYLConfigurationException(CYLTabBarConfigurationError.of(error.code), error.message ?: error.code.name)
             })
@@ -153,8 +154,12 @@ object CYLFirebaseRemoteConfigMapper : CYLRemoteConfigMapper {
 
 /**
  * [EN] The outcome of `CYLRemoteConfigLoader.load`: the configuration to build the tab bar from, whether the fetched values
- *      are in it, and why they are not (`error` is null when they are).
+ *      are in it, and why they are not (`error` is null when they are). One exception: when the manifest of the `CYLTabBarManifest`
+ *      parameter was refused and its fallback (cache or embedded) applied, `isRemote` is true and `error` says why the new manifest was
+ *      refused; decide by `isRemote`, not by `error`.
  * [CN] `CYLRemoteConfigLoader.load` 的结果：用于构建 TabBar 的配置、其中是否包含拉取到的值，以及没有包含的原因（包含时 `error` 为 null）。
+ *      一个例外：`CYLTabBarManifest` 参数中的清单被拒绝、并使用了回退（缓存或内置）时，`isRemote` 为 true，`error` 说明新清单被拒绝的原因；
+ *      请按 `isRemote` 判断，不要按 `error` 判断。
  */
 data class CYLRemoteConfigResult(
     val configuration: Map<String, Any?>,
@@ -228,6 +233,10 @@ class CYLRemoteConfigLoader @JvmOverloads constructor(
                     completion(CYLRemoteConfigResult(configuration, true, error, manifestSource))
                 } catch (failure: CYLTabBarConfiguration.CYLConfigurationException) {
                     completion(CYLRemoteConfigResult(defaults - MANIFEST_KEY, false, failure, manifestSource))
+                } catch (failure: Exception) {
+                    // [EN] This runs on the main looper: an exception that is not a configuration error (URLDecoder on a bad "%" escape of an icon path) keeps the defaults instead of ending the app. [CN] 这里在主线程运行：不是配置错误的异常（图标路径中错误的 "%" 转义让 URLDecoder 抛出）保留默认值，而不是让 App 退出。
+                    completion(CYLRemoteConfigResult(defaults - MANIFEST_KEY, false, CYLTabBarConfiguration.CYLConfigurationException(
+                        CYLTabBarConfigurationError.UnsupportedManifest, "The manifest cannot be read as a configuration: ${failure.message ?: failure}"), manifestSource))
                 }
             }
         }

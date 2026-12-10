@@ -27,6 +27,12 @@ on:
       - "CrossPlatform/flutter_cyltabbar/ios/cyl_tab_bar_controller/Package.swift"
       - "CrossPlatform/react-native-cyltabbar/Package.swift"
       - "scripts/write-firebase-settings.py"
+      - "scripts/firebase-installations-check.py"
+      - "scripts/ci-changes.sh"
+      - "scripts/remote-config.py"
+      - "scripts/check-remote-config-template.sh"
+      - "CrossPlatform/harmonyos-cyltabbar/entry/src/main/resources/rawfile/RemoteConfigDemo/**"
+      - "CrossPlatform/wechat-miniprogram-cyltabbar/example/miniprogram/pages/remote-config/**"
       - "CrossPlatform/flutter_cyltabbar/example/**"
       - "CrossPlatform/react-native-cyltabbar/example/**"
       - "CrossPlatform/harmonyos-cyltabbar/entry/src/main/ets/demo/remoteconfig/**"
@@ -122,21 +128,46 @@ jobs:
             echo "::warning::No usable service account key, so no template is published. Publish Example-Android/example-remoteconfig/src/main/assets/RemoteConfigDemo/template.json in the Firebase console (Remote Config > Publish from a file) or fix the secret."
             exit 0
           fi
+          # [EN] The later steps of this job build with third-party plugins and run scripts of the branch: the stored credential is removed when this step ends, however it ends. UNVERIFIED (written 2026-12-10, first run is this push). [CN] 本任务后面的步骤使用第三方插件构建并运行分支中的脚本：本步骤结束时（无论如何结束）移除保存的凭据。未验证（2026-12-10 编写，首次运行即本次推送）。
+          trap 'gcloud auth revoke --all >/dev/null 2>&1 || echo "::warning::gcloud auth revoke failed; the service account stays active in this job."' EXIT
           gcloud auth activate-service-account --key-file="$RUNNER_TEMP/service-account.json"
           rm -f "$RUNNER_TEMP/service-account.json"
           TOKEN="$(gcloud auth print-access-token --scopes=https://www.googleapis.com/auth/firebase.remoteconfig)"
           echo "::add-mask::$TOKEN"
           URL="https://firebaseremoteconfig.googleapis.com/v1/projects/${CYL_FIREBASE_PROJECT_ID}/remoteConfig"
-          STATUS="$(curl -sS --proto '=https' --tlsv1.2 -o "$RUNNER_TEMP/current.json" -w '%{http_code}' -H "Authorization: Bearer $TOKEN" "$URL" || true)"
+          STATUS="$(curl -sS --proto '=https' --tlsv1.2 -D "$RUNNER_TEMP/current.headers" -o "$RUNNER_TEMP/current.json" -w '%{http_code}' -H "Authorization: Bearer $TOKEN" "$URL" || true)"
           echo "GET template: HTTP $STATUS"
-          if [ "$FORCE_PUBLISH" != "true" ] && [ "$STATUS" = "200" ] && grep -q '"parameters"' "$RUNNER_TEMP/current.json"; then
+          # [EN] Only a clear answer leads to a publish: 200 (a template, or none) or 404. Any other status (429, 5xx, 000 when curl fails) says nothing about the project's template, so nothing is published over it. [CN] 只有明确的回答才会发布：200（有模板或没有）或 404。其他状态（429、5xx、curl 失败时的 000）不能说明项目是否有模板，因此不会覆盖发布。
+          case "$STATUS" in
+            200|404) ;;
+            *) echo "::error::The GET of the template answered HTTP $STATUS, so whether the project has a template is unknown; nothing is published."; exit 1 ;;
+          esac
+          HAS_TEMPLATE=false
+          if [ "$STATUS" = "200" ] && grep -q '"parameters"' "$RUNNER_TEMP/current.json"; then HAS_TEMPLATE=true; fi
+          if [ "$FORCE_PUBLISH" != "true" ] && [ "$HAS_TEMPLATE" = "true" ]; then
             echo "The project already has a template; it is left as it is."
             exit 0
           fi
-          python3 -c "import json,sys; print(json.dumps({'parameters': json.load(open(sys.argv[1]))['parameters']}))" \
-            Example-Android/example-remoteconfig/src/main/assets/RemoteConfigDemo/template.json > "$RUNNER_TEMP/publish.json"
+          # [EN] Over an existing template: its ETag (not "*"), and its conditions and parameter groups are kept; only `parameters` is replaced. A project without a template keeps "*". [CN] 覆盖已有模板时：使用它的 ETag（不是 "*"），保留它的条件与参数组；只替换 `parameters`。没有模板的项目仍使用 "*"。
+          ETAG="*"
+          if [ "$HAS_TEMPLATE" = "true" ]; then
+            ETAG="$(tr -d '\r' < "$RUNNER_TEMP/current.headers" | awk 'tolower($1) == "etag:" { print $2 }' | tail -n 1)"
+            if [ -z "$ETAG" ]; then echo "::error::The GET answered no ETag; nothing is published."; exit 1; fi
+          fi
+          python3 - Example-Android/example-remoteconfig/src/main/assets/RemoteConfigDemo/template.json "$RUNNER_TEMP/current.json" > "$RUNNER_TEMP/publish.json" <<'PYTHON'
+          import json, sys
+          body = {"parameters": json.load(open(sys.argv[1], encoding="utf-8"))["parameters"]}
+          try:
+              current = json.load(open(sys.argv[2], encoding="utf-8"))
+          except (OSError, ValueError):
+              current = {}
+          for key in ("conditions", "parameterGroups"):
+              if isinstance(current, dict) and current.get(key):
+                  body[key] = current[key]
+          print(json.dumps(body))
+          PYTHON
           curl -fsS --proto '=https' --tlsv1.2 -X PUT "$URL" \
-            -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json; UTF8" -H "If-Match: *" \
+            -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json; UTF8" -H "If-Match: $ETAG" \
             --data-binary @"$RUNNER_TEMP/publish.json" -o /dev/null
           echo "Published the demo template."
 

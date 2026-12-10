@@ -2526,11 +2526,14 @@ internal object CYLRemoteConfigReader {
     /**
      * [EN] The configuration in Remote Config values (`key` → string, as `FirebaseRemoteConfig.getAll()` gives through
      *      `asString()`; numbers and booleans are accepted too). An invalid JSON value or whole configuration throws, so
-     *      the caller keeps its defaults; empty values are left out.
+     *      the caller keeps its defaults; empty values are left out. `textKeys` are the parameters the service types STRING:
+     *      their text stays text when it starts with "{" or "[" and is not JSON ("[Beta]"), as on iOS. Only the mapper passes them
+     *      (`CYLFirebaseRemoteConfigMapper`, from the payload's value types); a template file read from disk does not.
      * [CN] Remote Config 值中的配置（`key` → 字符串，即 `FirebaseRemoteConfig.getAll()` 经 `asString()` 的结果；也接受数字与布尔值）。无效的
-     *      JSON 值或完整配置会抛出错误，调用方因此保留默认值；空值会被忽略。
+     *      JSON 值或完整配置会抛出错误，调用方因此保留默认值；空值会被忽略。`textKeys` 是服务标为 STRING 的参数：其文本以 "{" 或 "[" 开头但不是
+     *      JSON（"[Beta]"）时保持文本，与 iOS 相同。只有映射器会传入它们（`CYLFirebaseRemoteConfigMapper`，取自内容的值类型）；从磁盘读取的模板文件不会。
      */
-    fun configurationFromValues(values: Map<String, Any?>): Map<String, Any?> {
+    fun configurationFromValues(values: Map<String, Any?>, textKeys: Set<String> = emptySet()): Map<String, Any?> {
         val length = values.values.sumOf { (it as? String)?.toByteArray(Charsets.UTF_8)?.size ?: 0 }
         if (length > CYLTabBarConfigurationMaximumLength) {
             throw configurationError(CYLTabBarConfigurationErrorCode.TooLarge,
@@ -2551,7 +2554,7 @@ internal object CYLRemoteConfigReader {
         }
         for (key in values.keys.sorted()) {
             if (key == WHOLE_CONFIGURATION_KEY || !key.startsWith(PARAMETER_PREFIX)) continue
-            val value = decodedValue(values[key], key) ?: continue
+            val value = decodedValue(values[key], key, key in textKeys) ?: continue
             configuration[key] = value
         }
         if (configuration.isEmpty()) {
@@ -2566,7 +2569,7 @@ internal object CYLRemoteConfigReader {
      *      the .properties reader types them, null for an empty string.
      * [CN] 单个参数的值：JSON 对象或数组会被解码（无法解析时报错），其他字符串按 .properties 读取器的规则转换类型，空字符串返回 null。
      */
-    private fun decodedValue(raw: Any?, key: String): Any? {
+    private fun decodedValue(raw: Any?, key: String, isText: Boolean = false): Any? {
         if (raw !is String) return raw
         val text = trimmed(raw)
         if (text.isEmpty()) return null
@@ -2577,6 +2580,8 @@ internal object CYLRemoteConfigReader {
         } catch (error: CYLTabBarConfigurationException) {
             // [EN] "{0, -2}", "{0, 0, 0, 0}": an offset, an inset or a size, as in every other format. [CN] 偏移、内边距或尺寸，与其他格式相同。
             if (GEOMETRY.matches(text)) return text
+            // [EN] A parameter the service types STRING: "[Beta]" is text, not broken JSON (iOS: `isString`). Without a type the value is still refused: it cannot be told from a truncated JSON value, and a truncated tab list must not pass as a string. [CN] 服务标为 STRING 的参数："[Beta]" 是文本，不是损坏的 JSON（iOS：`isString`）。没有类型时仍然拒绝：它与被截断的 JSON 值无法区分，被截断的 Tab 列表不能当作字符串通过。
+            if (isText) return raw
             throw syntaxError(FORMAT_NAME, 0, "the parameter \"$key\" is not valid JSON: ${error.message}")
         }
     }

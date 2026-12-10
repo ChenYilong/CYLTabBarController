@@ -206,6 +206,17 @@ class CYLTabBarManifestTest {
     }
 
     @Test
+    fun anAssetLargerThanTheLimitIsRefused() {
+        val loader = CYLTabBarManifestLoader(context)
+        loader.maximumAssetLength = 10
+        for (path in listOf("light/home@3x.png", "light/home_selected@3x.png", "dark/home@3x.png", "light/me@3x.png", "light/plus@3x.png")) image(path)
+        val (_, _, error) = load(loader, publish(sample() + mapOf("version" to "9.9.9", "fallback" to mapOf("onError" to "none")), "large.json"))
+        assertEquals(CYLTabBarConfigurationError.AssetInvalid, error?.error)
+        assertTrue(error?.message.orEmpty(), error?.message.orEmpty().contains("larger than"))
+        assertFalse(File(context.cacheDir, "CYLTabBarManifest/9.9.9").exists())
+    }
+
+    @Test
     fun loaderFallbacks() {
         val events = ArrayList<String>()
         val loader = CYLTabBarManifestLoader(context)

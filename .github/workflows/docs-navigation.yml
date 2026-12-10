@@ -15,6 +15,12 @@ on:
       - "scripts/sync-example-shared.py"
       - "scripts/android-library-strings.py"
       - "scripts/android-demo-strings.py"
+      - "scripts/remote-config.py"
+      - "scripts/check-core-without-firebase.py"
+      - "scripts/check-remote-config-template.sh"
+      - "*.podspec"
+      - "Package.swift"
+      - ".github/workflows/docs-navigation.yml"
       - "CYLTabBarController/Resources/**"
       - "CrossPlatform/**"
       - ".agents/**"
@@ -33,6 +39,12 @@ on:
       - "scripts/sync-example-shared.py"
       - "scripts/android-library-strings.py"
       - "scripts/android-demo-strings.py"
+      - "scripts/remote-config.py"
+      - "scripts/check-core-without-firebase.py"
+      - "scripts/check-remote-config-template.sh"
+      - "*.podspec"
+      - "Package.swift"
+      - ".github/workflows/docs-navigation.yml"
       - "CYLTabBarController/Resources/**"
       - "CrossPlatform/**"
       - ".agents/**"
@@ -58,6 +70,13 @@ jobs:
         run: python3 scripts/android-library-strings.py --check
       - name: Check the Android example strings
         run: python3 scripts/android-demo-strings.py --check
+      # [EN] Remote Config (pull request 813): the converter's round trips, "the libraries never depend on Firebase", and identical copies of the demo template. This job runs for every change under CrossPlatform, Example* and the iOS sources, which is where a Firebase import or an edited copy would appear. [CN] Remote Config（PR 813）：转换脚本的往返测试、“库从不依赖 Firebase”，以及演示模板各副本一致。本任务在 CrossPlatform、Example* 与 iOS 源码有改动时运行，Firebase 引用或被改动的副本正是出现在这些位置。
+      - name: Check the Remote Config converter
+        run: python3 scripts/remote-config.py --self-test
+      - name: Check that the libraries do not depend on Firebase
+        run: python3 scripts/check-core-without-firebase.py
+      - name: Check the copies of the Remote Config demo template
+        run: bash scripts/check-remote-config-template.sh
       # [EN] A Swift protocol holds requirements only, no bodies (docs/instructions/code.md): catches Swift written without a compiler. [CN] Swift 协议只含要求、不含函数体：发现未经编译器编写的 Swift 错误。
       - name: Check the Swift protocol bodies
         run: python3 scripts/check-swift-protocol-bodies.py CYLTabBarController

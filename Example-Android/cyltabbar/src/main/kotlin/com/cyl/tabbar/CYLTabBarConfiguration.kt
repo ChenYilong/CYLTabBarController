@@ -171,15 +171,22 @@ object CYLTabBarConfiguration {
     }
 
     /**
-     * [EN] Throws `NoTabs` when `configuration` has no tab. Shared by the Remote Config entry points: a value set alone must have
+     * [EN] Throws `NoTabs` when `configuration` has no tab: no value, an empty one (`{}`, `[]`), or a list of empty items (`[{}]`), which
+     *      normalization would turn into a tab bar without a tab. Whether a page exists for an item is decided later, by the page lookup. Shared by the Remote Config entry points: a value set alone must have
      *      tabs, and so must the remote values merged over the defaults (`CYLRemoteConfigLoader`).
-     * [CN] `configuration` 没有 Tab 时抛出 `NoTabs`。Remote Config 的各入口共用：单独的一组值必须有 Tab，合并到默认值之上的远程值同样如此
+     * [CN] `configuration` 没有 Tab 时抛出 `NoTabs`：没有值、空值（`{}`、`[]`），或只有空项的列表（`[{}]`），它们经规范化后会得到没有 Tab 的 TabBar。
+     *      某一项是否有对应页面由之后的页面查找决定。Remote Config 的各入口共用：单独的一组值必须有 Tab，合并到默认值之上的远程值同样如此
      *      （`CYLRemoteConfigLoader`）。
      */
     @Throws(CYLConfigurationException::class)
     internal fun requireTabs(configuration: Map<String, Any?>) {
         val items = configuration[CYLConstants.CYLTabBarControllerTabBarItemsAttributes]
-        if (items !is Map<*, *> && (items as? List<*>)?.any { it is Map<*, *> } != true) {
+        val usable = when (items) {
+            is Map<*, *> -> items.isNotEmpty()
+            is List<*> -> items.any { (it as? Map<*, *>)?.isNotEmpty() == true }
+            else -> false
+        }
+        if (!usable) {
             throw CYLConfigurationException(CYLTabBarConfigurationError.NoTabs,
                 "The configuration has no tab: CYLTabBarControllerTabBarItemsAttributes is missing or empty.")
         }

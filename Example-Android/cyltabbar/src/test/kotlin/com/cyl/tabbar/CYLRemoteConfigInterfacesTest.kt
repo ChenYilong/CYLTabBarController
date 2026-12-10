@@ -79,6 +79,33 @@ class CYLRemoteConfigInterfacesTest {
     }
 
     @Test
+    fun aStringTypedParameterThatStartsWithABracketStaysText() {
+        val values = mapOf("CYLTabBarControllerContext" to "[Beta] Home", "CYLTabBarControllerStyleType" to "default")
+        val typed = CYLFirebaseRemoteConfigMapper.configuration(CYLRemoteConfigPayload("firebase", values,
+            mapOf("CYLTabBarControllerContext" to CYLRemoteConfigValueType.STRING)))
+        assertEquals("[Beta] Home", typed["CYLTabBarControllerContext"])
+        // [EN] Without a type the value is refused, with the parameter's name: it may be a truncated JSON value. [CN] 没有类型时拒绝该值并给出参数名：它可能是被截断的 JSON 值。
+        val untyped = runCatching { CYLFirebaseRemoteConfigMapper.configuration(CYLRemoteConfigPayload("firebase", values)) }.exceptionOrNull()
+        assertTrue(untyped is CYLTabBarConfiguration.CYLConfigurationException)
+        assertTrue(untyped?.message.orEmpty(), untyped?.message.orEmpty().contains("CYLTabBarControllerContext"))
+        val truncated = runCatching {
+            CYLFirebaseRemoteConfigMapper.configuration(CYLRemoteConfigPayload("firebase",
+                mapOf("CYLTabBarControllerTabBarItemsAttributes" to "[{\"CYLTabBarItemIdentifier\":\"home\"")))
+        }.exceptionOrNull()
+        assertTrue("a truncated tab list is still an error", truncated is CYLTabBarConfiguration.CYLConfigurationException)
+    }
+
+    @Test
+    fun aTabListWithoutAUsableTabKeepsTheDefaults() {
+        for (empty in listOf("{}", "[]", "[{}]", "[{}, {}]")) {
+            val result = load(FakeSource("firebase", CYLRemoteConfigPayload("firebase", mapOf("CYLTabBarControllerTabBarItemsAttributes" to empty))))
+            assertFalse(empty, result.isRemote)
+            assertNotNull(empty, result.error)
+            assertEquals(empty, defaults, result.configuration)
+        }
+    }
+
+    @Test
     fun loaderPutsTheFetchedValuesOverTheDefaults() {
         val source = FakeSource("firebase", CYLRemoteConfigPayload("firebase", mapOf("CYLTabBarControllerStyleType" to "flatDesign")))
         val result = load(source)

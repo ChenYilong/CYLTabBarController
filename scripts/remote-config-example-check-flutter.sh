@@ -49,6 +49,11 @@ if ! adb shell pidof "$PACKAGE" >/dev/null; then
   exit 1
 fi
 
+# [EN] Always, as scripts/remote-config-example-check.sh does: without CYL_EXPECT_SOURCE (a pull request from a fork, or the settings step failed) a
+#      broken fake-server fetch (`remote=false`) must not pass. [CN] 始终检查，与 scripts/remote-config-example-check.sh 相同：没有 CYL_EXPECT_SOURCE 时
+#      （来自 fork 的 PR，或写入设置的步骤失败），fake 服务器拉取失败（`remote=false`）不能通过。
+case "$line" in *"remote=true"*) ;; *) echo "error: the tab bar was not built from remote values: $line" >&2; exit 1 ;; esac
+
 if [[ -n "${CYL_EXPECT_SOURCE:-}" ]]; then
   case "$line" in *"source=$CYL_EXPECT_SOURCE remote=true"*) ;; *) echo "error: expected source=$CYL_EXPECT_SOURCE remote=true" >&2; exit 1 ;; esac
 fi
