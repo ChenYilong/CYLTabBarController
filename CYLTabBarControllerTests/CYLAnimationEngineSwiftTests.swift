@@ -367,6 +367,61 @@ final class CYLAnimationEndCallbackTests: XCTestCase {
         XCTAssertEqual(ends, 1, "the same player reports it again once it plays once")
     }
 
+    /// [EN] Scroll stills (issue #9 of CollectionViewClassifyMenu): a view paused before it showed a frame leaves its still; an item paused
+    ///      before it gets the same file shows that still and builds no engine view until it is resumed; an item with another look
+    ///      (no still) builds at once, so no icon is blank.
+    /// [CN] 滚动静帧（CollectionViewClassifyMenu issue #9）：尚未显示画面就被暂停的视图留下静帧；在获得同一文件之前已暂停的条目显示该静帧，
+    ///      恢复之前不创建引擎视图；外观不同（没有静帧）的条目立即创建，图标不会空白。
+    func testAFileSetDuringAPauseShowsItsCachedStillAndBuildsWhenResumed() throws {
+        let url = try XCTUnwrap(cylTestRemoteURL(host: "example.com", path: "still-\(UUID().uuidString).ending"))
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 320, height: 480))
+        window.isHidden = false
+        func makeItem(iconSide: CGFloat) -> CYLAnimatedItemView {
+            let item = CYLAnimatedItemView(frame: CGRect(x: 0, y: 0, width: 200, height: 44))
+            item.animationSource = makeFactory()
+            item.iconSize = CGSize(width: iconSide, height: iconSide)
+            window.addSubview(item)
+            return item
+        }
+        let first = makeItem(iconSide: 24)
+        first.animationURL = url
+        let firstView = try XCTUnwrap(first.animationView as? CYLEndingPlayableView)
+        firstView.backgroundColor = .red
+        first.layoutIfNeeded()
+        first.playAnimation()
+        first.pauseAnimation()
+        let captured = expectation(description: "the paused frame is cached after 0.3 s")
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { captured.fulfill() }
+        wait(for: [captured], timeout: 5)
+
+        let second = makeItem(iconSide: 24)
+        second.pauseAnimation()
+        second.animationURL = url
+        second.playAnimation()
+        XCTAssertTrue(second.animationView is UIImageView, "a still hit builds no engine view while paused")
+        XCTAssertNotNil((second.animationView as? UIImageView)?.image)
+
+        let other = makeItem(iconSide: 30)
+        other.pauseAnimation()
+        other.animationURL = url
+        XCTAssertTrue(other.animationView is CYLEndingPlayableView, "no still of this size: the view is built, never blank")
+
+        second.resumeAnimation()
+        let built = expectation(description: "the deferred view is built after the resume")
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { built.fulfill() }
+        wait(for: [built], timeout: 5)
+        let secondView = try XCTUnwrap(second.animationView as? CYLEndingPlayableView, "the engine view replaces the still")
+        XCTAssertTrue(secondView.isPlayingNow, "the play asked while deferred runs after the build")
+
+        let third = makeItem(iconSide: 24)
+        third.pauseAnimation()
+        third.animationURL = url
+        XCTAssertTrue(third.animationView is UIImageView)
+        third.animationURL = nil
+        XCTAssertNil(third.animationView, "a removed file drops the still")
+        window.isHidden = true
+    }
+
     func testTheItemReportsOnAnimationEndOnlyForAPlayOncePass() throws {
         let item = CYLAnimatedItemView(frame: CGRect(x: 0, y: 0, width: 200, height: 44))
         item.animationSource = makeFactory()
