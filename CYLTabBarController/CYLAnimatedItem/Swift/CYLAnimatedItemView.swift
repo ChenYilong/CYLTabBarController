@@ -2399,7 +2399,7 @@ open class CYLAnimatedItemView: UIControl, CYLAnimatedItemContent, CYLAnimatedIt
         #if CYL_ANIMATION_ENGINE_AVAILABLE
         stopLoopTimer()
         detachEndHandler()
-        removeAnimationStill()
+        removeAnimationStill(restoringLiveView: false)
         pausedFreshAnimationView = false
         storedAnimationView?.removeFromSuperview()
         storedAnimationView = nil
@@ -2624,6 +2624,8 @@ open class CYLAnimatedItemView: UIControl, CYLAnimatedItemContent, CYLAnimatedIt
         let player = animationPlayer
         let wasPlaying = playing
         playing = false
+        // [EN] The frame shown from here on is not the resting frame, so it is not cached as the still. [CN] 此后显示的不是静止帧，不作为静帧缓存。
+        pausedFreshAnimationView = false
         removeAnimationStill()
         showAnimationAgain()
         stopLoopTimer()
@@ -2648,6 +2650,8 @@ open class CYLAnimatedItemView: UIControl, CYLAnimatedItemContent, CYLAnimatedIt
     open func showAnimationLastFrame() {
         #if CYL_ANIMATION_ENGINE_AVAILABLE
         playing = false
+        // [EN] The frame shown from here on is not the resting frame, so it is not cached as the still. [CN] 此后显示的不是静止帧，不作为静帧缓存。
+        pausedFreshAnimationView = false
         removeAnimationStill()
         showAnimationAgain()
         stopLoopTimer()
@@ -2722,15 +2726,17 @@ open class CYLAnimatedItemView: UIControl, CYLAnimatedItemContent, CYLAnimatedIt
         let view = storedAnimationView
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { [weak self, weak view] in
             guard let self, let view, view === self.storedAnimationView, self.pausedFreshAnimationView, self.animationStillView == nil else { return }
-            self.cacheAnimationStill(atScrollEnd: false)
+            self.cacheAnimationStill()
         }
     }
 
-    /// [EN] Puts the live view back in place of the still. [CN] 用动画视图替换回静帧。
-    private func removeAnimationStill() {
+    /// [EN] Puts the live view back in place of the still; `restoringLiveView` false only drops the still, for a live view that is being
+    ///      removed anyway (a reused cell must not attach its view for a moment mid-scroll).
+    /// [CN] 用动画视图替换回静帧；`restoringLiveView` 为 false 时只移除静帧，用于即将被移除的动画视图（复用的 cell 不应在滚动中短暂挂上它的视图）。
+    private func removeAnimationStill(restoringLiveView: Bool = true) {
         guard let still = animationStillView else { return }
         animationStillView = nil
-        if let view = storedAnimationView, view.superview == nil {
+        if restoringLiveView, let view = storedAnimationView, view.superview == nil {
             insertSubview(view, aboveSubview: imageView)
             view.frame = still.frame
         }
@@ -2747,9 +2753,9 @@ open class CYLAnimatedItemView: UIControl, CYLAnimatedItemContent, CYLAnimatedIt
     ///      只绘制一次。绘制从不经过渲染服务：由 Core Animation 绘制的视图渲染其 presentation layer，PAG 复制自己的最后一帧（`makeSnapshot`），
     ///      两者都不到 1 ms；由 Metal 绘制且自带读回的视图（旧版 Rive 视图，`cyl_captureAnimationStill:`）从 GPU 读回画面，每 150 ms 最多一次，
     ///      图像送达时保留静帧。其他 GPU 视图没有静帧。空白的结果被丢弃，因此使用动画视图。
-    private func cacheAnimationStill(atScrollEnd: Bool) {
-        // [EN] A still is kept for the life of the process: only a view that has shown its paused frame for 0.3 s and is not downloading.
-        // [CN] 静帧在进程生命周期内一直保留：只取暂停画面已显示 0.3 秒、且不在下载中的视图。
+    private func cacheAnimationStill() {
+        // [EN] A still is reused by every later view of its file and look (until NSCache drops it): only a view that has shown its paused frame for 0.3 s and is not downloading.
+        // [CN] 静帧会被同一文件与外观的后续视图复用（直到 NSCache 释放）：只取暂停画面已显示 0.3 秒、且不在下载中的视图。
         guard isEnabled, window != nil, let view = storedAnimationView, view.superview === self, !view.isHidden,
               CACurrentMediaTime() - freshPauseStartedAt >= 0.3, !CYLTabBarItemAnimationIsLoading(view),
               view.bounds.width > 0, view.bounds.height > 0, let key = animationStillKey(for: view),
@@ -2766,7 +2772,8 @@ open class CYLAnimatedItemView: UIControl, CYLAnimatedItemContent, CYLAnimatedIt
             }
         } else {
             let cache = CYLAnimatedItemStillCache.shared
-            guard !cache.isPending(key), cache.takeCaptureSlot() else { return }
+            // [EN] A view without a readback of its own uses no capture slot. [CN] 没有自带读回的视图不占用读回名额。
+            guard cylAnimatedItemHasReadback(view), !cache.isPending(key), cache.takeCaptureSlot() else { return }
             cache.setPending(key, true)
             let started = cylAnimatedItemStartReadback(of: view) { cgImage in
                 cache.setPending(key, false)
@@ -2843,7 +2850,7 @@ open class CYLAnimatedItemView: UIControl, CYLAnimatedItemContent, CYLAnimatedIt
         if animationStillView != nil {
             removeAnimationStill()
         } else if wasPaused, wasFresh {
-            cacheAnimationStill(atScrollEnd: true)
+            cacheAnimationStill()
         }
         guard wasPaused else { return }
         if byPlayback {
@@ -3417,7 +3424,7 @@ extension CYLAnimatedItemView: CYLTabBarItemAnimationFailureHandling {
         }
         stopLoopTimer()
         detachEndHandler()
-        removeAnimationStill()
+        removeAnimationStill(restoringLiveView: false)
         animationView.removeFromSuperview()
         storedAnimationView = nil
         playing = false
@@ -3449,19 +3456,21 @@ private final class CYLAnimatedItemStillCache: @unchecked Sendable {
     }()
     private var captureWindowStart: CFTimeInterval = 0
     private var capturesInWindow = 0
-    private var pendingKeys = Set<String>()
+    /// [EN] When each running readback began. [CN] 每个进行中的读回的开始时间。
+    private var pendingKeys: [String: CFTimeInterval] = [:]
 
     func image(for key: String) -> UIImage? { images.object(forKey: key as NSString) }
     func set(_ image: UIImage, for key: String) { images.setObject(image, forKey: key as NSString) }
     /// [EN] A GPU readback for the key is still running (main thread only). [CN] 该 key 的 GPU 读回仍在进行（仅主线程）。
-    func isPending(_ key: String) -> Bool { pendingKeys.contains(key) }
-    func setPending(_ key: String, _ pending: Bool) {
-        if pending {
-            pendingKeys.insert(key)
-        } else {
-            pendingKeys.remove(key)
-        }
+    ///      A readback that has not answered within 1 s is given up, so a draw that never completes cannot block its key for good.
+    ///      [CN] 1 秒内没有结果的读回视为放弃，绘制始终未完成时不会永久占用该 key。
+    func isPending(_ key: String) -> Bool {
+        guard let started = pendingKeys[key] else { return false }
+        if CACurrentMediaTime() - started < 1 { return true }
+        pendingKeys[key] = nil
+        return false
     }
+    func setPending(_ key: String, _ pending: Bool) { pendingKeys[key] = pending ? CACurrentMediaTime() : nil }
 
     /// [EN] The one GPU readback 150 ms allow, so readbacks never pile up in one frame.
     ///      [CN] 每 150 ms 只允许一次 GPU 读回，读回不会堆积在同一帧。
@@ -3479,7 +3488,13 @@ private final class CYLAnimatedItemStillCache: @unchecked Sendable {
 ///      `CVPixelBuffer`）；否则为 nil。
 private func cylAnimatedItemOwnSnapshot(of view: UIView, scale: CGFloat) -> UIImage? {
     let selector = NSSelectorFromString("makeSnapshot")
-    guard view.responds(to: selector), let object = view.perform(selector)?.takeUnretainedValue(), CFGetTypeID(object) == CVPixelBufferGetTypeID() else { return nil }
+    // [EN] Only a `makeSnapshot` that returns a pointer (PAG: `CVPixelBufferRef`) is called: another view's method of that name may return
+    //      nothing or a struct. [CN] 只调用返回指针的 `makeSnapshot`（PAG：`CVPixelBufferRef`）：其他视图的同名方法可能没有返回值或返回结构体。
+    guard view.responds(to: selector), let method = class_getInstanceMethod(type(of: view), selector) else { return nil }
+    let returnType = method_copyReturnType(method)
+    defer { free(returnType) }
+    guard returnType.pointee == 0x40 || returnType.pointee == 0x5E,  // "@" or "^"
+          let object = view.perform(selector)?.takeUnretainedValue(), CFGetTypeID(object) == CVPixelBufferGetTypeID() else { return nil }
     let buffer = unsafeBitCast(object, to: CVPixelBuffer.self)
     guard CVPixelBufferGetPixelFormatType(buffer) == kCVPixelFormatType_32BGRA else { return nil }
     CVPixelBufferLockBaseAddress(buffer, .readOnly)
@@ -3499,13 +3514,18 @@ private func cylAnimatedItemOwnSnapshot(of view: UIView, scale: CGFloat) -> UIIm
     return UIImage(cgImage: image, scale: scale, orientation: .up)
 }
 
-/// [EN] Starts the view's own GPU readback of the frame it shows, for engines that draw with Metal and offer one (the Rive views,
+/// [EN] Whether the view has a GPU readback of its own (`cyl_captureAnimationStill:`). [CN] 视图是否自带 GPU 读回（`cyl_captureAnimationStill:`）。
+private func cylAnimatedItemHasReadback(_ view: UIView) -> Bool {
+    view.responds(to: NSSelectorFromString("cyl_captureAnimationStill:"))
+}
+
+/// [EN] Starts the view's own GPU readback of the frame it shows, for engines that draw with Metal and offer one (the legacy Rive view,
 ///      `cyl_captureAnimationStill:`); the image arrives on the main thread, nil when the readback fails. Returns whether it started.
 /// [CN] 启动视图自身对当前画面的 GPU 读回，用于用 Metal 绘制且提供该方法的引擎（Rive 视图，`cyl_captureAnimationStill:`）；图像在主线程送达，
 ///      读回失败时为 nil。返回是否已启动。
 private func cylAnimatedItemStartReadback(of view: UIView, completion: @escaping (CGImage?) -> Void) -> Bool {
     let selector = NSSelectorFromString("cyl_captureAnimationStill:")
-    guard view.responds(to: selector) else { return false }
+    guard cylAnimatedItemHasReadback(view) else { return false }
     typealias Capture = @convention(c) (AnyObject, Selector, @escaping @convention(block) (CGImage?) -> Void) -> Bool
     let capture = unsafeBitCast(view.method(for: selector), to: Capture.self)
     return capture(view, selector, completion)
@@ -3538,5 +3558,3 @@ private func cylAnimatedItemStillColorKey(_ color: UIColor) -> String {
     guard color.getRed(&red, green: &green, blue: &blue, alpha: &alpha) else { return color.description }
     return String(format: "%.3f,%.3f,%.3f,%.3f", red, green, blue, alpha)
 }
-
-

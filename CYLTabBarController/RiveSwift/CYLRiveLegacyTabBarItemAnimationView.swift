@@ -412,7 +412,7 @@ public final class CYLRiveLegacyTabBarItemAnimationView: UIView, CYLTabBarItemAn
         metalLayer.framebufferOnly = false
         metalLayer.drawableSize = size
         guard let drawable = metalLayer.nextDrawable() else { return false }
-        let readback = CYLRiveStillReadback(texture: drawable.texture, queue: queue, tint: tintOverlay.color, completion: completion)
+        let readback = CYLRiveStillReadback(drawable: drawable, queue: queue, tint: tintOverlay.color, completion: completion)
         riveView.captureDrawable = drawable
         riveView.draw(in: riveView.bounds) { _ in readback.copy() }
         riveView.captureDrawable = nil
@@ -437,13 +437,15 @@ private final class CYLRiveStillRiveView: RiveView {
 /// [CN] 一次 Rive 画面的 GPU 读回：纹理复制到共享缓冲区，再生成着色后的 `CGImage`，在主线程送达。
 private final class CYLRiveStillReadback: @unchecked Sendable {
     static let queue: MTLCommandQueue? = MTLCreateSystemDefaultDevice()?.makeCommandQueue()
-    private let texture: MTLTexture
+    /// [EN] Held until the copy has finished, so its texture stays valid. [CN] 保留到复制完成，保证其纹理有效。
+    private let drawable: CAMetalDrawable
+    private var texture: MTLTexture { drawable.texture }
     private let queue: MTLCommandQueue
     private let tint: CGColor?
     private let completion: (CGImage?) -> Void
 
-    init(texture: MTLTexture, queue: MTLCommandQueue, tint: CGColor?, completion: @escaping (CGImage?) -> Void) {
-        self.texture = texture
+    init(drawable: CAMetalDrawable, queue: MTLCommandQueue, tint: CGColor?, completion: @escaping (CGImage?) -> Void) {
+        self.drawable = drawable
         self.queue = queue
         self.tint = tint
         self.completion = completion
@@ -560,4 +562,3 @@ final class CYLRiveLegacyFileCache: @unchecked Sendable {
     }
 }
 #endif
-
