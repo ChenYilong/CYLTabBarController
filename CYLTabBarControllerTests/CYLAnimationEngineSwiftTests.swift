@@ -413,6 +413,31 @@ final class CYLAnimationEndCallbackTests: XCTestCase {
         let secondView = try XCTUnwrap(second.animationView as? CYLEndingPlayableView, "the engine view replaces the still")
         XCTAssertTrue(secondView.isPlayingNow, "the play asked while deferred runs after the build")
 
+        // [EN] A reused cell: its view of another file plays, the scroll pauses it, the list pauses it again before the new file.
+        // [CN] 复用的 cell：另一个文件的视图正在播放，滚动将其暂停，列表在换成新文件之前再次暂停它。
+        let reused = makeItem(iconSide: 24)
+        reused.animationURL = try XCTUnwrap(cylTestRemoteURL(host: "example.com", path: "other-\(UUID().uuidString).ending"))
+        reused.playAnimation()
+        reused.pauseAnimation()
+        reused.pauseAnimation()
+        reused.animationURL = url
+        XCTAssertTrue(reused.animationView is UIImageView, "a paused cell that gets a file with a still builds no engine view")
+
+        // [EN] An item that plays nothing: pause then resume changes nothing. [CN] 没有播放的条目：暂停后恢复不改变任何东西。
+        let idle = makeItem(iconSide: 30)
+        idle.animationURL = url
+        let idleView = try XCTUnwrap(idle.animationView as? CYLEndingPlayableView)
+        var events = 0
+        let observer = NotificationCenter.default.addObserver(forName: nil, object: idle, queue: nil) { note in
+            if note.name.rawValue.hasPrefix("cyl.animation.") { events += 1 }
+        }
+        idle.pauseAnimation()
+        idle.resumeAnimation()
+        NotificationCenter.default.removeObserver(observer)
+        XCTAssertEqual(events, 0, "no pause or resume event for an item that played nothing")
+        XCTAssertFalse(idleView.isPlayingNow)
+        XCTAssertTrue(idle.animationView === idleView, "its view is kept")
+
         let third = makeItem(iconSide: 24)
         third.pauseAnimation()
         third.animationURL = url

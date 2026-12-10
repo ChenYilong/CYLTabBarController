@@ -1481,6 +1481,8 @@ open class CYLAnimatedItemView: UIControl, CYLAnimatedItemContent, CYLAnimatedIt
     private var playsAfterDeferredBuild = false
     /// [EN] The deferral began in this main queue turn. [CN] 延后创建开始于本次主队列循环。
     private var deferredInThisTurn = false
+    /// [EN] The deferred build was asked by the 2 s safety net, not by a resume: the pause still holds. [CN] 延后的创建由 2 秒保护触发而不是恢复：暂停仍然有效。
+    private var deferredBuildStaysPaused = false
     /// [EN] The title color this item applied last (explicit or built-in); a title color someone else set (a subclass, the countdown) is left alone. [CN] 本条目最近应用的标题颜色（显式或内置）；他人（子类、倒计时）设置的标题颜色不会被覆盖。
     private var appliedTitleColor: UIColor?
 
@@ -2413,6 +2415,7 @@ open class CYLAnimatedItemView: UIControl, CYLAnimatedItemContent, CYLAnimatedIt
         pausedFreshAnimationView = false
         if deferredBuildPending { CYLAnimatedItemDeferredBuilds.shared.remove(self) }
         deferredBuildPending = false
+        deferredBuildStaysPaused = false
         playsAfterDeferredBuild = false
         storedAnimationView?.removeFromSuperview()
         storedAnimationView = nil
@@ -2568,9 +2571,11 @@ open class CYLAnimatedItemView: UIControl, CYLAnimatedItemContent, CYLAnimatedIt
     }
 
     /**
-     [EN] Pauses a playing animation where it is (speed 0, loop timer off) and posts `cyl.animation.didPause`; does nothing
-          when nothing plays or it is already paused. Used while the user scrolls (docs/Lifecycle-Library.md). An animation view built in
-          the same main queue turn shows a cached still of the same file and look until the pause ends (docs/Animated-Item.md, B31).
+     [EN] Pauses a playing animation where it is (speed 0, loop timer off) and posts `cyl.animation.didPause`. Used while the user scrolls
+          (docs/Lifecycle-Library.md). When nothing plays, or the item is paused already, nothing is posted and the pause is only
+          remembered until `resumeAnimation()` or `playAnimation()`: an `animationURL` set meanwhile shows a cached still of that file and
+          look, with no engine view built, when there is one (docs/Animated-Item.md, B31). During that time `animationView` is an image
+          view, `animationPlayer` is nil, and `onAnimationLoaded` comes when the view is built at the end of the pause.
      [CN] 在当前位置暂停正在播放的动画（速度 0，关闭循环定时器）并发出 `cyl.animation.didPause`；未播放或已暂停时不做任何事。
           用户滚动期间使用（docs/Lifecycle-Library.md）。在同一次主队列循环中创建的动画视图，在暂停结束前显示同一文件、同一外观的缓存静帧
           （docs/Animated-Item.md，B31）。
@@ -2636,10 +2641,12 @@ open class CYLAnimatedItemView: UIControl, CYLAnimatedItemContent, CYLAnimatedIt
         if deferredBuildPending {
             pausedByScroll = false
             pausedBeforeBuild = false
+            deferredBuildStaysPaused = false
             CYLAnimatedItemDeferredBuilds.shared.add(self)
             return
         }
-        if pausedBeforeBuild, animationPlayer == nil {
+        if pausedBeforeBuild, pausedPlayer == nil {
+            // [EN] Only remembered, no player was held: nothing to continue and no event. [CN] 仅被记住，没有播放器被暂停：无需继续，也不发事件。
             pausedByScroll = false
             pausedBeforeBuild = false
             return
@@ -2813,8 +2820,9 @@ open class CYLAnimatedItemView: UIControl, CYLAnimatedItemContent, CYLAnimatedIt
         DispatchQueue.main.asyncAfter(deadline: .now() + 2) { [weak self, weak placeholder] in
             guard let self, let placeholder, self.deferredBuildPending, placeholder === self.storedAnimationView,
                   self.isOnScreenForDeferredBuild else { return }
-            self.pausedByScroll = false
-            self.pausedBeforeBuild = false
+            // [EN] The pause may still hold (a long scroll): the view is built and paused again, so it does not play while the list moves.
+            // [CN] 暂停可能仍然有效（长时间滚动）：创建视图后再次暂停，列表移动期间不会播放。
+            self.deferredBuildStaysPaused = true
             CYLAnimatedItemDeferredBuilds.shared.add(self)
         }
         return true
@@ -2834,7 +2842,13 @@ open class CYLAnimatedItemView: UIControl, CYLAnimatedItemContent, CYLAnimatedIt
         cover.accessibilityElementsHidden = true
         cover.frame = frame
         cover.isHidden = placeholder.isHidden
+        let staysPaused = deferredBuildStaysPaused
+        deferredBuildStaysPaused = false
         deferredBuildPending = false
+        if staysPaused {
+            pausedByScroll = false
+            pausedBeforeBuild = false
+        }
         reloadAnimation()
         if let view = storedAnimationView {
             view.frame = frame
@@ -2842,6 +2856,7 @@ open class CYLAnimatedItemView: UIControl, CYLAnimatedItemContent, CYLAnimatedIt
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) { cover.removeFromSuperview() }
         }
         if plays { playAnimation() }
+        if staysPaused { pauseAnimation() }
     }
 
     /// [EN] Whether the item is on screen now (deferred builds run for these first). [CN] 条目当前是否在屏幕上（延后的创建优先处理这些条目）。
