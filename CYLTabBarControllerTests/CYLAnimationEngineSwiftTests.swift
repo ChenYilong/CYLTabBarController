@@ -558,6 +558,30 @@ final class CYLAnimationEndCallbackTests: XCTestCase {
         second.pauseAnimation()
         second.animationURL = url
         XCTAssertTrue(second.animationView is UIImageView, "the resting frame is cached")
+
+        // [EN] The capture at the end of the pause: the item is off the window when the 0.3 s capture runs, so only the resume can cache.
+        // [CN] 暂停结束时的捕获：0.3 秒的捕获运行时条目不在窗口上，因此只有恢复时才可能缓存。
+        func stillAfterResume(_ change: ((CYLAnimatedItemView) -> Void)?) throws -> Bool {
+            let url = try XCTUnwrap(cylTestRemoteURL(host: "example.com", path: "resumed-\(UUID().uuidString).ending"))
+            let first = makeItem()
+            first.animationURL = url
+            first.animationView?.backgroundColor = .red
+            first.layoutIfNeeded()
+            first.playAnimation()
+            first.pauseAnimation()
+            change?(first)
+            first.removeFromSuperview()
+            pass(seconds: 0.5)
+            window.addSubview(first)
+            first.resumeAnimation()
+            let second = makeItem()
+            second.pauseAnimation()
+            second.animationURL = url
+            return second.animationView is UIImageView
+        }
+        XCTAssertTrue(try stillAfterResume(nil), "the resume caches the resting frame")
+        XCTAssertFalse(try stillAfterResume { $0.showAnimationLastFrame() }, "showAnimationLastFrame: the resume caches nothing")
+        XCTAssertFalse(try stillAfterResume { $0.stopAnimation() }, "stopAnimation: the resume caches nothing")
     }
 
     /// [EN] A host that never resumes: after 2 s the still's engine view is built and stays paused, and the item pauses itself without
