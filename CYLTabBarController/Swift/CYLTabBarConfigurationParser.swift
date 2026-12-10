@@ -339,7 +339,8 @@ public class CYLTabBarConfigurationParser: NSObject {
         if let dictionary = parse(utf8, format, &firstError) {
             // [EN] A Remote Config template or defaults file reads as the configuration it holds (docs/Configuration-File.md).
             // [CN] Remote Config 模板或默认值文件读取为其中的配置（docs/Configuration-File.md）。
-            return try CYLRemoteConfigReader.configuration(fromFileDictionary: dictionary)
+            return try CYLRemoteConfigReader.configuration(
+                fromFileDictionary: dictionary, isPropertyList: (format == .unknown ? self.format(bySniffing: utf8) : format) == .propertyList)
         }
         let retries = firstError?.code == CYLTabBarConfigurationErrorCode.invalidSyntax.rawValue
             || firstError?.code == CYLTabBarConfigurationErrorCode.notADictionary.rawValue
@@ -353,7 +354,7 @@ public class CYLTabBarConfigurationParser: NSObject {
                     NSLog("🟡 CYLTabBarConfigurationParser: the content is %@, not %@; read as %@.",
                           name(of: detected), name(of: format), name(of: detected))
                     #endif
-                    return try CYLRemoteConfigReader.configuration(fromFileDictionary: dictionary)
+                    return try CYLRemoteConfigReader.configuration(fromFileDictionary: dictionary, isPropertyList: detected == .propertyList)
                 }
             }
         }
@@ -682,13 +683,15 @@ enum CYLRemoteConfigReader {
     /**
      * [EN] `dictionary` read back as a configuration when it is a Remote Config file: a template JSON
      *      (`{"parameters": {key: {"defaultValue": {"value": …}}}}`, with `parameterGroups` too) or an Android defaults file
-     *      (`<defaultsMap><entry><key/><value/></entry></defaultsMap>`, read by the XML reader as `entry`). Any other
-     *      dictionary is returned as it is.
+     *      (`<defaultsMap><entry><key/><value/></entry></defaultsMap>`, read by the XML reader as `entry`), or, for a property list only (`isPropertyList`), an iOS defaults property list. Any other
+     *      dictionary is returned as it is: a .json or .yaml configuration file with a JSON string under a "CYL…" key is not a
+     *      defaults file and keeps its keys and strings as written (owner, 2026-12-11).
      * [CN] `dictionary` 是 Remote Config 文件时，将其读取为配置：模板 JSON（`{"parameters": {key: {"defaultValue": {"value": …}}}}`，也包括
      *      `parameterGroups`）或 Android 默认值文件（`<defaultsMap><entry><key/><value/></entry></defaultsMap>`，XML 读取器将其读取为
-     *      `entry`）。其他字典原样返回。
+     *      `entry`），或者仅对属性列表（`isPropertyList`）而言的 iOS 默认值属性列表。其他字典原样返回：某个 "CYL…" key 下是 JSON 字符串的
+     *      .json 或 .yaml 配置文件不是默认值文件，其 key 与字符串保持原样（所有者，2026-12-11）。
      */
-    static func configuration(fromFileDictionary dictionary: [String: Any]) throws -> [String: Any] {
+    static func configuration(fromFileDictionary dictionary: [String: Any], isPropertyList: @autoclosure () -> Bool) throws -> [String: Any] {
         if let values = templateValues(dictionary) {
             var configuration = try configuration(fromValues: values, stringKeys: templateStringKeys(dictionary))
             // [EN] The template's own `version` becomes the version key of the configuration, next to the tabs it describes (as on
@@ -702,7 +705,7 @@ enum CYLRemoteConfigReader {
         if let values = defaultsMapValues(dictionary) {
             return try configuration(fromValues: values)
         }
-        if holdsJSONParameters(dictionary) {
+        if holdsJSONParameters(dictionary), isPropertyList() {
             // [EN] An iOS defaults property list (`setDefaults(fromPlist:)`): nested values as JSON strings.
             // [CN] iOS 默认值属性列表（`setDefaults(fromPlist:)`）：嵌套的值为 JSON 字符串。
             return try configuration(fromValues: dictionary)

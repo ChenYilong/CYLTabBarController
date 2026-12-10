@@ -229,7 +229,8 @@ public final class CYLRemoteConfigResult: NSObject {
     /** [EN] YES when the fetched values are in `configuration`. [CN] `configuration` 中包含拉取到的值时为 YES。 */
     @objc public let isRemote: Bool
 
-    /** [EN] Why the fetched values are not in it. [CN] 没有包含拉取到的值的原因。 */
+    /** [EN] Why the fetched values are not in it; with `isRemote` YES, the part of them that was left out (a `CYLTabBarManifest`
+     *      parameter on iOS). [CN] 没有包含拉取到的值的原因；`isRemote` 为 YES 时，是其中被略过的部分（iOS 上的 `CYLTabBarManifest` 参数）。 */
     @objc public let error: Error?
 
     /** [EN] A result. [CN] 一个结果。 */
@@ -248,12 +249,14 @@ public final class CYLRemoteConfigResult: NSObject {
  *      Remote Config's fetched values replace its in-app defaults. The result must have a tab, so a bad console edit never
  *      breaks the tab bar; a remote version number lower than the defaults' (`CYLTabBarControllerConfigurationVersion`) is
  *      refused as stale. `mapper` defaults to the one registered for the source (`CYLRemoteConfigMappers`).
- *      A `CYLTabBarManifest` parameter is not applied on iOS yet (Android downloads its images): the defaults stay, with
- *      `CYLTabBarConfigurationErrorUnsupportedManifest` (TODO in docs/Configuration-File.md).
+ *      A `CYLTabBarManifest` parameter is not applied on iOS yet (Android downloads its images): it is left out, the other
+ *      fetched values are applied and the result carries `CYLTabBarConfigurationErrorUnsupportedManifest` with `isRemote` YES
+ *      (the defaults stay, `isRemote` NO, when the manifest is the only fetched value; TODO in docs/Configuration-File.md).
  * [CN] 面向接口的拉取策略：拉取失败或值无效时，直接使用默认值（随 App 打包的配置文件）；否则映射后的值按 key 覆盖默认值，与 Remote Config 拉取的值覆盖应用内默认值
  *      的方式相同。结果必须有 Tab，因此控制台的错误编辑不会破坏 TabBar；远程版本号低于默认值的版本号（`CYLTabBarControllerConfigurationVersion`）时视为过期并拒绝。
- *      `mapper` 默认使用为该服务注册的映射器（`CYLRemoteConfigMappers`）。`CYLTabBarManifest` 参数在 iOS 上暂不应用（Android 会下载其图片）：保留默认值，
- *      错误为 `CYLTabBarConfigurationErrorUnsupportedManifest`（TODO 见 docs/Configuration-File.md）。
+ *      `mapper` 默认使用为该服务注册的映射器（`CYLRemoteConfigMappers`）。`CYLTabBarManifest` 参数在 iOS 上暂不应用（Android 会下载其图片）：略过该参数，
+ *      应用其余拉取到的值，结果带有 `CYLTabBarConfigurationErrorUnsupportedManifest` 且 `isRemote` 为 YES（清单是唯一拉取到的值时保留默认值，
+ *      `isRemote` 为 NO；TODO 见 docs/Configuration-File.md）。
  */
 @objc(CYLRemoteConfigLoader)
 public final class CYLRemoteConfigLoader: NSObject {
@@ -321,19 +324,27 @@ public final class CYLRemoteConfigLoader: NSObject {
            remoteVersion < currentVersion {
             return keep(error(.notEligible, "The remote configuration is version \(remoteVersion), older than the version \(currentVersion) in use."))
         }
-        if let manifest = mapped[manifestKey] {
-            // [EN] A manifest that is not a dictionary (e.g. typed STRING in the console) is invalid; a dictionary needs the manifest
-            //      loader's dictionary entry point, which iOS does not have yet. [CN] 非字典的清单（例如控制台中标为 STRING）无效；字典形式的清单需要清单加载器的
-            //      字典入口，iOS 还没有。
-            return keep(error(.unsupportedManifest, manifest is [String: Any]
+        // [EN] A manifest that is not a dictionary (e.g. typed STRING in the console) is invalid; a dictionary needs the manifest
+        //      loader's dictionary entry point, which iOS does not have yet. Either way the manifest is left out and the other values
+        //      are applied with the error, as Android applies them when its manifest fails: one project can serve both apps without
+        //      a platform condition (owner, 2026-12-11). With nothing else fetched the defaults stay.
+        // [CN] 非字典的清单（例如控制台中标为 STRING）无效；字典形式的清单需要清单加载器的字典入口，iOS 还没有。两种情况都略过清单，应用其余的值并带上错误，
+        //      与 Android 清单失败时的做法相同：同一个项目无需平台条件即可同时服务两端（所有者，2026-12-11）。没有拉取到其他值时保留默认值。
+        var remote = mapped
+        var manifestError: Error?
+        if let manifest = remote.removeValue(forKey: manifestKey) {
+            manifestError = error(.unsupportedManifest, manifest is [String: Any]
                 ? "The values have a \(manifestKey) parameter, which iOS does not apply yet (docs/Configuration-File.md, TODO)."
-                : "The \(manifestKey) parameter is not a dictionary."))
+                : "The \(manifestKey) parameter is not a dictionary.")
+        }
+        if let manifestError, remote.isEmpty {
+            return keep(manifestError)
         }
         var result = defaults
-        result.merge(mapped) { _, remote in remote }
+        result.merge(remote) { _, fetched in fetched }
         if let tabsError = CYLConfigurationValues.tabsError(result) {
             return keep(tabsError)
         }
-        return CYLRemoteConfigResult(configuration: result, isRemote: true, error: nil)
+        return CYLRemoteConfigResult(configuration: result, isRemote: true, error: manifestError)
     }
 }

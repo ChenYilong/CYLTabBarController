@@ -239,6 +239,22 @@ static NSDictionary<NSString *, NSString *> *CYLRemoteConfigValues(void) {
     expectedWithOffset[@"CYLTabBarControllerTitlePositionAdjustment"] = @"{0, -2}";
     XCTAssertEqualObjects([CYLTabBarConfigurationParser dictionaryWithData:plist format:CYLTabBarConfigurationFormatPropertyList error:&error], expectedWithOffset);
     XCTAssertNil(error);
+    XCTAssertEqualObjects([CYLTabBarConfigurationParser dictionaryWithData:plist format:CYLTabBarConfigurationFormatUnknown error:&error], expectedWithOffset,
+                          @"a property list found by its content is read the same way");
+    XCTAssertNil(error);
+    // [EN] Only a property list is a defaults file. The same kind of content in a JSON or YAML configuration file comes back as written:
+    //      the JSON text stays a string, "12" and "true" stay strings, and a key without the CYL prefix is kept.
+    // [CN] 只有属性列表才是默认值文件。JSON 或 YAML 配置文件中同样的内容按原样返回：JSON 文本仍是字符串，"12" 与 "true" 仍是字符串，没有 CYL 前缀的 key 被保留。
+    NSDictionary *ordinary = @{ @"CYLTabBarControllerContext" : @"[1,2]", @"CYLTabBarControllerStyleType" : @"12", @"CYLTabBarControllerHidesTitles" : @"true", @"appOwnKey" : @"kept" };
+    NSData *json = [NSJSONSerialization dataWithJSONObject:ordinary options:0 error:NULL];
+    XCTAssertEqualObjects([CYLTabBarConfigurationParser dictionaryWithData:json format:CYLTabBarConfigurationFormatJSON error:&error], ordinary);
+    XCTAssertNil(error);
+    XCTAssertEqualObjects([CYLTabBarConfigurationParser dictionaryWithData:json format:CYLTabBarConfigurationFormatUnknown error:&error], ordinary);
+    XCTAssertNil(error);
+    NSString *yaml = @"CYLTabBarControllerContext: \"[1,2]\"\nCYLTabBarControllerStyleType: \"12\"\nCYLTabBarControllerHidesTitles: \"true\"\nappOwnKey: kept\n";
+    XCTAssertEqualObjects([CYLTabBarConfigurationParser dictionaryWithData:[yaml dataUsingEncoding:NSUTF8StringEncoding]
+                                                                    format:CYLTabBarConfigurationFormatYAML error:&error], ordinary);
+    XCTAssertNil(error);
 }
 
 // [EN] Verified 2026-12-09 (Xcode 27.2): a template parameter typed STRING stays text. [CN] 已于 2026-12-09 验证（Xcode 27.2）：模板中标为 STRING 的参数保持文本。

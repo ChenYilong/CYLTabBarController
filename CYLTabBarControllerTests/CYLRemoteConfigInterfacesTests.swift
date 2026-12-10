@@ -137,23 +137,42 @@ final class CYLRemoteConfigInterfacesTests: XCTestCase {
         XCTAssertEqual(source.fetches, 1)
     }
 
-    func testAManifestThatIsNotADictionaryKeepsTheDefaults() {
-        let result = load(FakeSource("firebase", CYLRemoteConfigPayload(sourceIdentifier: "firebase", values: [
+    // [EN] A manifest that is not a dictionary is left out like any manifest; the other values here leave no tab, so the defaults
+    //      stay with that error. [CN] 非字典的清单与任何清单一样被略过；这里其余的值没有留下任何 Tab，因此保留默认值并报告该错误。
+    func testAManifestThatIsNotADictionaryIsLeftOut() {
+        let noTabs = load(FakeSource("firebase", CYLRemoteConfigPayload(sourceIdentifier: "firebase", values: [
             "CYLTabBarManifest": "not a manifest", "CYLTabBarControllerTabBarItemsAttributes": "[]"])))
-        XCTAssertFalse(result.isRemote)
+        XCTAssertFalse(noTabs.isRemote)
+        XCTAssertNotNil(noTabs.error)
+        XCTAssertNotEqual(code(noTabs.error), CYLTabBarConfigurationErrorCode.unsupportedManifest.rawValue, "the missing tabs are the reason")
+        XCTAssertEqual(noTabs.configuration as NSDictionary, defaults as NSDictionary)
+        let result = load(FakeSource("firebase", CYLRemoteConfigPayload(sourceIdentifier: "firebase", values: [
+            "CYLTabBarManifest": "not a manifest", "CYLTabBarControllerStyleType": "flatDesign"])))
+        XCTAssertTrue(result.isRemote)
         XCTAssertEqual(code(result.error), CYLTabBarConfigurationErrorCode.unsupportedManifest.rawValue)
-        XCTAssertEqual(result.configuration as NSDictionary, defaults as NSDictionary)
+        XCTAssertEqual(result.configuration["CYLTabBarControllerStyleType"] as? String, "flatDesign")
+        XCTAssertNil(result.configuration["CYLTabBarManifest"])
     }
 
-    // [EN] iOS has no dictionary entry point on its manifest loader yet, so a manifest parameter keeps the defaults with a clear
-    //      error instead of being half applied (Android downloads its images). The open item is in docs/Configuration-File.md.
-    // [CN] iOS 的清单加载器还没有字典入口，因此清单参数会保留默认值并给出明确的错误，而不是只应用一半（Android 会下载其图片）。未完成项见 docs/Configuration-File.md。
-    func testAManifestParameterIsNotAppliedOnIOSYet() {
+    // [EN] iOS has no dictionary entry point on its manifest loader yet (Android downloads the manifest's images). One project serves
+    //      both apps, so the manifest is left out, the other fetched values are applied and the error names the manifest (owner,
+    //      2026-12-11). A manifest alone keeps the defaults. The open item is in docs/Configuration-File.md.
+    // [CN] iOS 的清单加载器还没有字典入口（Android 会下载清单的图片）。同一个项目同时服务两端，因此略过清单，应用其余拉取到的值，错误指明清单（所有者，
+    //      2026-12-11）。只有清单时保留默认值。未完成项见 docs/Configuration-File.md。
+    func testAManifestParameterIsLeftOutAndTheOtherValuesApply() {
+        let manifest = #"{"schemaVersion": 1, "configuration": {}}"#
         let result = load(FakeSource("firebase", CYLRemoteConfigPayload(sourceIdentifier: "firebase", values: [
-            "CYLTabBarManifest": #"{"schemaVersion": 1, "configuration": {}}"#, "CYLTabBarControllerStyleType": "flatDesign"])))
-        XCTAssertFalse(result.isRemote)
+            "CYLTabBarManifest": manifest, "CYLTabBarControllerStyleType": "flatDesign"])))
+        XCTAssertTrue(result.isRemote)
         XCTAssertEqual(code(result.error), CYLTabBarConfigurationErrorCode.unsupportedManifest.rawValue)
-        XCTAssertEqual(result.configuration as NSDictionary, defaults as NSDictionary)
+        XCTAssertEqual(result.configuration["CYLTabBarControllerStyleType"] as? String, "flatDesign")
+        XCTAssertNil(result.configuration["CYLTabBarManifest"], "the manifest is not passed on")
+        XCTAssertEqual(result.configuration["CYLTabBarControllerTabBarItemsAttributes"] as? NSArray,
+                       defaults["CYLTabBarControllerTabBarItemsAttributes"] as? NSArray)
+        let alone = load(FakeSource("firebase", CYLRemoteConfigPayload(sourceIdentifier: "firebase", values: ["CYLTabBarManifest": manifest])))
+        XCTAssertFalse(alone.isRemote)
+        XCTAssertEqual(code(alone.error), CYLTabBarConfigurationErrorCode.unsupportedManifest.rawValue)
+        XCTAssertEqual(alone.configuration as NSDictionary, defaults as NSDictionary)
     }
 
     func testAMapperThatThrowsAnythingKeepsTheDefaults() {
