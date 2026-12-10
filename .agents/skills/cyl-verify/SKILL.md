@@ -77,6 +77,13 @@ version by hand, `cd CrossPlatform/<package> && dart pub publish`, then automate
 confirmed with `gh variable list` (rule 19). Report CI as an
 `Item | State` table with the `Local CI` row before the `GitHub CI on <sha>` row (rule 18).
 
+**Dry-run local CI with every CI run (owner, 2026-12-10; `docs/instructions/ci-cd.md` rule 20).** Read
+`docs/instructions/ci-cd.md` in full before the CI operation. When a head goes to CI, run the local equivalent of every CI job
+that applies, on the same commit, at the same time; fix local failures and rerun until the local CI is all green before the
+GitHub CI result arrives; post the dry-run result (head SHA, local macOS and Xcode, one `Item | State` row per job) as a comment
+on the pull request. When GitHub CI fails, find why the local CI missed it (missing job, different command, runner image, warm
+cache, network) and change the CI YAML or the local scripts so both run the same checks.
+
 Before every local build, check the first line of `.github/workflows/ios.yml`, the local environment comment
 (`# local-run-environment: macOS …, Xcode …`): run `scripts/local-run-environment.sh`, which adds it when missing, leaves it
 when the versions are unchanged and rewrites it when macOS or Xcode differs (Xcode of `/Applications/Xcode.app`).

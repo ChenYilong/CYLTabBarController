@@ -100,7 +100,7 @@
 
 | 中文 | English |
 |:---|:---|
-| 本条按用户要求使用英文（见右列）。 | Every time a task must wait for a CI result, do not idle: run the local equivalent of the CI jobs on the same commit (same command or script), and debug and fix CI failures locally first. **Watch the CI run for up to 1 hour and keep fixing CI errors as they appear** (added 2026-12-02, owner). |
+| 本条按用户要求使用英文（见右列）。 | Every time a task must wait for a CI result, do not idle: run the local equivalent of the CI jobs on the same commit (same command or script), and debug and fix CI failures locally first. **Watch the CI run for up to 1 hour and keep fixing CI errors as they appear** (added 2026-12-02, owner). With every CI run, dry-run the local CI on the same commit, fix it until it is all green before GitHub CI reports, post the result on the pull request, and when GitHub CI fails, find why the local CI missed it and align the CI YAML or local scripts (owner, 2026-12-10; rule 20). |
 | 本条按用户要求使用英文（见右列）。 | Push once after the fixes (a push cancels the running CI); no skip markers; read results by the full head SHA; do not poll in short loops. Say where each check ran: GitHub CI (which runner) or locally (macOS and Xcode version). |
 | 本条按用户要求使用英文（见右列）。 | Documents-only pushes skip the CI jobs (job `changes`, `scripts/ci-changes.sh`; a red or unfinished before run means the jobs run); no skip markers; after such a push there is nothing to watch: the checks show `skipped`. |
 | 本条按用户要求使用英文（见右列）。 | **Before any CI/CD operation (push to watch, merge after CI, tag, release, publish, environment, secret or workflow change), read [docs/instructions/ci-cd.md](instructions/ci-cd.md) in full, then operate** (added 2026-12-07, owner). |
