@@ -386,14 +386,14 @@ def library_number(text):
     it has no JSON form. [CN] 按本库读取无类型标量的方式（Swift 的 `number(from:)`、Kotlin 的 `numberFromString`）得到 `text` 中的数字，否则为 None：
     可选的正负号，之后是 "0x" 加最多 16 位十六进制数字，或最多带一个 "." 与一个指数的数字。因此 "012" 是 12、"+3" 是 3、"0x10" 是 16，
     而 JSON 数字检查会把它们当作文本。非有限的值（"1e999"）在这里为 None，因为它没有 JSON 写法。"""
-    body = text[1:] if text[:1] in ("+", "-") else text
-    negative = text[:1] == "-"
+    body = text[1:] if text.startswith(("+", "-")) else text
+    negative = text.startswith("-")
     hexadecimal = re.fullmatch(r"0[xX]([0-9a-fA-F]{1,16})", body)
     if hexadecimal:
         value = int(hexadecimal.group(1), 16)
         value -= (1 << 64) if value >= (1 << 63) else 0
         return -value if negative else value
-    if not re.fullmatch(r"(?=\.?[0-9])[0-9]*\.?[0-9]*([eE][+-]?[0-9]*)?", body) or "e." in body.lower():
+    if not re.fullmatch(r"(\d+\.?\d*|\.\d+)([eE][+-]?\d*)?", body, re.ASCII):
         return None
     if "." in body or "e" in body.lower():
         try:
