@@ -8,6 +8,7 @@
 #import "CYLTabBarItemAnimationColorCount.h"
 #import <UIKit/UIKit.h>
 #import <ImageIO/ImageIO.h>
+#include <sys/stat.h>
 
 static const NSInteger CYLColorCountTolerance = 2;
 static const double CYLColorCountGIFShare = 0.98;
@@ -244,12 +245,19 @@ CYLTabBarItemAnimationColorKind CYLTabBarItemAnimationColorKindOfURL(NSURL *url)
         return CYLTabBarItemAnimationColorKindUndetectable;
     }
     NSString *path = url.path;
-    NSDictionary *attributes = [[NSFileManager defaultManager] attributesOfItemAtPath:path error:nil];
-    unsigned long long size = [attributes fileSize];
-    if (!attributes || size == 0 || size > CYLColorCountMaxFileBytes) {
+    // [EN] stat(), not NSFileManager attributes: a list asks this for every icon it tints, and the attribute dictionary also looks up the
+    //      owner's user and group names, which cost about 10 % of the main thread in a fast scroll of 2,200 animated tags.
+    // [CN] 使用 stat()，不使用 NSFileManager 属性：列表为每个着色的图标都会调用这里，而属性字典还会查询所有者的用户名和组名，
+    //      在 2,200 个动画标签的快速滚动中约占主线程 10 %。
+    struct stat info;
+    if (path.length == 0 || stat(path.fileSystemRepresentation, &info) != 0) {
         return CYLTabBarItemAnimationColorKindUndetectable;
     }
-    NSString *key = [NSString stringWithFormat:@"%@|%llu|%f", path, size, [attributes.fileModificationDate timeIntervalSince1970]];
+    unsigned long long size = info.st_size > 0 ? (unsigned long long)info.st_size : 0;
+    if (size == 0 || size > CYLColorCountMaxFileBytes) {
+        return CYLTabBarItemAnimationColorKindUndetectable;
+    }
+    NSString *key = [NSString stringWithFormat:@"%@|%llu|%lld.%09ld", path, size, (long long)info.st_mtimespec.tv_sec, (long)info.st_mtimespec.tv_nsec];
     static NSMutableDictionary<NSString *, NSNumber *> *cache;
     static dispatch_once_t once;
     dispatch_once(&once, ^{ cache = [NSMutableDictionary dictionary]; });
