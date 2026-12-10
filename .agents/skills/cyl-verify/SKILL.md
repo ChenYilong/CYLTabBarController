@@ -84,6 +84,11 @@ GitHub CI result arrives; post the dry-run result (head SHA, local macOS and Xco
 on the pull request. When GitHub CI fails, find why the local CI missed it (missing job, different command, runner image, warm
 cache, network) and change the CI YAML or the local scripts so both run the same checks.
 
+**Review after green, then fix and reply (owner, 2026-12-10; `docs/instructions/ci-cd.md` rule 21).** When the dry run is all
+green, ask the advisor to review the pull request; without an advisor, the default model reviews it and posts one review comment
+per finding (file, line, failure scenario). Then fix the code from the feedback, rerun the affected local jobs until green, push
+once, and reply to each comment with the fixing commit or the reason it was not changed.
+
 Before every local build, check the first line of `.github/workflows/ios.yml`, the local environment comment
 (`# local-run-environment: macOS …, Xcode …`): run `scripts/local-run-environment.sh`, which adds it when missing, leaves it
 when the versions are unchanged and rewrites it when macOS or Xcode differs (Xcode of `/Applications/Xcode.app`).
