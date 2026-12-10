@@ -545,7 +545,8 @@ final class CYLAnimationEndCallbackTests: XCTestCase {
         item.playAnimation()
         item.layoutIfNeeded()
         XCTAssertTrue(item.animationView is UIImageView, "the still stands in")
-        var pausedEvents = 0, resumedEvents = 0
+        var pausedEvents = 0
+        var resumedEvents = 0
         let observer = NotificationCenter.default.addObserver(forName: nil, object: item, queue: nil) { note in
             if note.name.rawValue == "cyl.animation.didPause" { pausedEvents += 1 }
             if note.name.rawValue == "cyl.animation.didResume" { resumedEvents += 1 }
