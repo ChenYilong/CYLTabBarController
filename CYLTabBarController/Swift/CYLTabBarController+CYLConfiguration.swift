@@ -1111,6 +1111,10 @@ enum CYLConfigurationSkins {
         info[Values.themesDarkKey] = dark
         // [EN] A skin named as both themes is the one to keep in either system appearance: being listed as the dark one does not
         //      make it a dark skin. [CN] 同时被指定为两种主题的皮肤是任一系统外观下都要保留的皮肤：仅被列为深色主题并不使它成为深色皮肤。
+        // [EN] On purpose `base` (the skin the configuration NAMES), not `baseIdentifier`: with no base named, the first skin by name is used,
+        //      and for { "dark", "light" } that is "dark", which must stay a dark skin (testASkinNamedAsBothThemesIsDarkOnlyWhenItSaysSo, last case).
+        // [CN] 有意使用 `base`（配置中写明的皮肤），而不是 `baseIdentifier`：没有写明基础皮肤时使用按名称排序的第一个皮肤，对 { "dark", "light" }
+        //      来说就是 "dark"，它必须仍是深色皮肤（testASkinNamedAsBothThemesIsDarkOnlyWhenItSaysSo 的最后一个用例）。
         info[Values.themesDarkStyleKey] = dark == base ? nil : dark
         info[Values.themesManagerKey] = managerName
         return info
