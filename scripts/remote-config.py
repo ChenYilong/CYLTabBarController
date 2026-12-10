@@ -393,7 +393,7 @@ def library_number(text):
         value = int(hexadecimal.group(1), 16)
         value -= (1 << 64) if value >= (1 << 63) else 0
         return -value if negative else value
-    if not re.fullmatch(r"(\d+\.?\d*|\.\d+)([eE][+-]?\d*)?", body, re.ASCII):
+    if not re.fullmatch(r"(\d+(\.\d*)?|\.\d+)([eE][+-]?\d*)?", body, re.ASCII):
         return None
     if "." in body or "e" in body.lower():
         try:
