@@ -16,6 +16,7 @@ import { CYLAnimatedItemSource } from './CYLAnimatedItemSource';
 import { CYL_RESOURCE_DECODE_FAILED, CYL_RESOURCE_NOT_FOUND } from './CYLAnimatedItemMissing';
 import { CYLAnimatedItemEngineState, CYLAnimatedItemEngineViews } from './CYLAnimatedItemEngine';
 import { CYLSVGAMovie, cylLoadSVGAMovie } from './svga/CYLSVGAMovie';
+import { CYLAnimatedItemSharedLoads } from './CYLAnimatedItemSharedLoads';
 import { cylDrawSVGAFrame } from './svga/CYLSVGARenderer';
 import { cylSVGADurationMs, cylSVGAFrameAt } from './CYLAnimatedItemSVGATiming';
 
@@ -63,6 +64,48 @@ async function cylDecodeSVGABitmaps(movie: CYLSVGAMovie): Promise<Map<string, im
   return bitmaps;
 }
 
+/** [EN] A parsed SVGA file with its decoded images. [CN] 解析后的 SVGA 文件及其解码后的图片。 */
+class CYLSVGAFile {
+  movie: CYLSVGAMovie;
+  bitmaps: Map<string, image.PixelMap>;
+
+  constructor(movie: CYLSVGAMovie, bitmaps: Map<string, image.PixelMap>) {
+    this.movie = movie;
+    this.bitmaps = bitmaps;
+  }
+}
+
+/** [EN] The message of the error for a file that is not there. [CN] 文件不存在时的错误信息。 */
+const CYL_SVGA_NO_BYTES = 'no bytes';
+
+/** [EN] Reads, parses and decodes one SVGA file. [CN] 读取、解析并解码一个 SVGA 文件。 */
+async function cylLoadSVGAFile(context: Context, source: CYLAnimatedItemSource): Promise<CYLSVGAFile> {
+  const bytes = await cylReadSVGA(context, source);
+  if (bytes === undefined) {
+    throw new Error(CYL_SVGA_NO_BYTES);
+  }
+  const movie = await cylLoadSVGAMovie(bytes);
+  return new CYLSVGAFile(movie, await cylDecodeSVGABitmaps(movie));
+}
+
+/**
+ * [EN] The SVGA files of the app's rawfiles in use, shared by the views that show them (B33, docs/Animated-Item.md): a view
+ *      only reads the movie and draws its images, so the views of one file need one parse and one set of images. Up to
+ *      `CYL_SVGA_IDLE_FILES` files no view shows are kept, for a list that brings the same file back while it scrolls.
+ *      A remote file is not shared (its content may change).
+ * [CN] 正在使用的 App rawfile 中的 SVGA 文件，由显示它们的视图共用（B33，docs/Animated-Item.md）：视图只读取动画并绘制其中的图片，
+ *      因此同一文件的多个视图只需解析一次、解码一组图片。最多保留 `CYL_SVGA_IDLE_FILES` 个没有视图显示的文件，供滚动时反复出现同一文件的列表使用。
+ *      远程文件不共用（其内容可能变化）。
+ */
+const CYL_SVGA_IDLE_FILES = 8;
+const CYL_SVGA_FILES: CYLAnimatedItemSharedLoads<CYLSVGAFile> =
+  new CYLAnimatedItemSharedLoads<CYLSVGAFile>(CYL_SVGA_IDLE_FILES, (file: CYLSVGAFile) => {
+    file.bitmaps.forEach((bitmap: image.PixelMap) => {
+      bitmap.release();
+    });
+    file.bitmaps.clear();
+  });
+
 /**
  * [EN] The player of an SVGA movie: `onFrame` draws a frame.
  * [CN] SVGA 动画的播放器：`onFrame` 绘制一帧。
@@ -72,11 +115,14 @@ export class CYLAnimatedItemSVGAPlayer extends CYLAnimatedItemTimedPlayer {
   readonly bitmaps: Map<string, image.PixelMap>;
   onFrame?: (frame: number) => void;
   private shownFrame: number = -1;
+  /** [EN] Gives shared images back; without it the player owns `bitmaps` and releases them. [CN] 归还共用的图片；没有它时播放器拥有 `bitmaps` 并负责释放。 */
+  private releaseShared?: () => void;
 
-  constructor(source: CYLAnimatedItemSource, movie: CYLSVGAMovie, bitmaps: Map<string, image.PixelMap>) {
+  constructor(source: CYLAnimatedItemSource, movie: CYLSVGAMovie, bitmaps: Map<string, image.PixelMap>, releaseShared?: () => void) {
     super('SVGA', source);
     this.movie = movie;
     this.bitmaps = bitmaps;
+    this.releaseShared = releaseShared;
   }
 
   protected get durationMs(): number {
@@ -94,6 +140,13 @@ export class CYLAnimatedItemSVGAPlayer extends CYLAnimatedItemTimedPlayer {
   destroy(): void {
     super.destroy();
     this.onFrame = undefined;
+    const releaseShared = this.releaseShared;
+    if (releaseShared !== undefined) {
+      // [EN] Other views of the file still draw these images. [CN] 该文件的其他视图仍在绘制这些图片。
+      this.releaseShared = undefined;
+      releaseShared();
+      return;
+    }
     this.bitmaps.forEach((bitmap: image.PixelMap) => {
       bitmap.release();
     });
@@ -111,12 +164,15 @@ export struct CYLAnimatedItemSVGAView {
   private binding: CYLAnimatedItemEngineBinding = new CYLAnimatedItemEngineBinding();
   private loadedUrl: string = '';
   private canvasReady: boolean = false;
+  /** [EN] The view is gone: a load that ends now gives its file back and builds no player. [CN] 视图已经消失：此时结束的加载归还文件，不再创建播放器。 */
+  private disappeared: boolean = false;
 
   aboutToAppear(): void {
     this.unlisten = this.state.listen(() => this.cylStateChanged());
   }
 
   aboutToDisappear(): void {
+    this.disappeared = true;
     this.unlisten?.();
     this.binding.release();
   }
@@ -152,18 +208,32 @@ export struct CYLAnimatedItemSVGAView {
   }
 
   private async cylDecode(context: Context, source: CYLAnimatedItemSource): Promise<void> {
-    const bytes = await cylReadSVGA(context, source);
-    this.cylMissingFile = bytes === undefined;
-    if (bytes === undefined) {
-      throw new Error('no bytes');
+    // [EN] A rawfile is shared by its path; a remote file is loaded for this view alone. [CN] rawfile 按路径共用；远程文件只为本视图加载。
+    const key = /^https?:\/\//.test(source.path) ? '' : source.path;
+    let file: CYLSVGAFile;
+    try {
+      file = key === '' ? await cylLoadSVGAFile(context, source)
+        : await CYL_SVGA_FILES.acquire(key, () => cylLoadSVGAFile(context, source));
+      this.cylMissingFile = false;
+    } catch (error) {
+      this.cylMissingFile = (error as Error).message === CYL_SVGA_NO_BYTES;
+      throw error as Error;
     }
-    const movie = await cylLoadSVGAMovie(bytes);
-    const bitmaps = await cylDecodeSVGABitmaps(movie);
-    if (source.url !== this.loadedUrl) {
-      bitmaps.forEach((bitmap: image.PixelMap) => bitmap.release());
+    const movie = file.movie;
+    const bitmaps = file.bitmaps;
+    const releaseShared: (() => void) | undefined = key === '' ? undefined : () => CYL_SVGA_FILES.release(key);
+    // [EN] Also a view that went away while the file loaded: its binding was released before there was a player, so a
+    //      player built now would never be destroyed and its use of the file never given back.
+    // [CN] 文件加载期间已经消失的视图同样如此：它的 binding 在播放器出现之前就已释放，此时创建的播放器永远不会被销毁，对文件的使用也永远不会归还。
+    if (this.disappeared || source.url !== this.loadedUrl) {
+      if (releaseShared !== undefined) {
+        releaseShared();
+      } else {
+        bitmaps.forEach((bitmap: image.PixelMap) => bitmap.release());
+      }
       return;
     }
-    const player = new CYLAnimatedItemSVGAPlayer(source, movie, bitmaps);
+    const player = new CYLAnimatedItemSVGAPlayer(source, movie, bitmaps, releaseShared);
     player.onFrame = (frame: number) => {
       cylDrawSVGAFrame(this.context, movie, bitmaps, frame, this.state.width, this.state.height);
     };
