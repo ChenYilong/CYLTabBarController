@@ -153,6 +153,7 @@ extension CYLTabBarController {
             return tabs
         }
         let slotIndex = min(cylPlusSlotIndex(forTabCount: tabs.count), tabs.count)
+        cylLogTabsMovedToMore(tabs, slotIndex: slotIndex)
         var aligned = tabs
         aligned.insert(slot, at: slotIndex)
         cylAddChildViewController(slot)
@@ -168,6 +169,44 @@ extension CYLTabBarController {
             tabBarItemsAttributes = attributes
         }
         return aligned
+    }
+
+    /// [EN] The most items UIKit shows on an iPhone; with more view controllers the last item is "More".
+    /// [CN] UIKit 在 iPhone 上最多显示的项目数；视图控制器更多时，最后一项为「More」。
+    private static let cylMaximumSystemTabBarItemCount = 5
+
+    /**
+     [EN] The DEBUG notice when the plus button's slot pushes tabs into UIKit's "More", nil when every tab fits. The slot is a view
+          controller too, so a plus button with a page of its own (or a placeholder, on Liquid Glass and FlatDesign) leaves room for
+          four tabs, which is easy to miss: the tab bar just lacks tabs.
+     [CN] PlusButton 的 slot 把 Tab 挤进 UIKit 的「More」时的 DEBUG 提示；所有 Tab 都放得下时为 nil。slot 也是一个视图控制器，因此有自己页面的
+          PlusButton（液态玻璃与扁平样式下还包括占位）只留下四个 Tab 的位置；这一点容易被忽略：看上去只是 TabBar 少了 Tab。
+     */
+    @objc(cyl_moreTabNoticeForTabNames:plusSlotIndex:)
+    static func cylMoreTabNotice(forTabNames tabNames: [String], plusSlotIndex: Int) -> String? {
+        guard tabNames.count + 1 > cylMaximumSystemTabBarItemCount else { return nil }
+        var names = tabNames
+        names.insert("the plus button", at: min(max(plusSlotIndex, 0), names.count))
+        let moved = names.dropFirst(cylMaximumSystemTabBarItemCount - 1).joined(separator: ", ")
+        return "🟡 CYLTabBarController: \(tabNames.count) tabs and the plus button's own tab are \(names.count) view controllers; an iPhone's "
+            + "tab bar shows at most \(cylMaximumSystemTabBarItemCount) items, so UIKit moves these into its More tab: \(moved). "
+            + "Use at most \(cylMaximumSystemTabBarItemCount - 1) tabs to show them all (docs/PlusButton-Slot.md)."
+    }
+
+    /// [EN] Prints the notice on an iPhone, in DEBUG only; more than five tabs stay supported, so it never asserts.
+    /// [CN] 在 iPhone 上输出该提示，仅限 DEBUG；超过五个 Tab 仍受支持，因此不使用断言。
+    private func cylLogTabsMovedToMore(_ tabs: [UIViewController], slotIndex: Int) {
+        #if DEBUG
+        guard UIDevice.current.userInterfaceIdiom == .phone else { return }
+        let names = tabs.indices.map { index -> String in
+            let attributes = index < tabBarItemsAttributes.count ? tabBarItemsAttributes[index] as? [AnyHashable: Any] : nil
+            let name = [cylTabBarItemIdentifier, cylTabBarItemTitle].lazy.compactMap { attributes?[$0] as? String }.first { !$0.isEmpty }
+            return name ?? "tab \(index)"
+        }
+        if let notice = CYLTabBarController.cylMoreTabNotice(forTabNames: names, plusSlotIndex: slotIndex) {
+            NSLog("%@", notice)
+        }
+        #endif
     }
 
     /// [EN] `tabBarItemsAttributes` must have one entry per tab, set before `-setViewControllers:` (debug assertion).

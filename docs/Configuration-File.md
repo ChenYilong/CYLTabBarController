@@ -430,7 +430,7 @@ python3 scripts/export-tabbar-configurations.py --check               # exit 1 w
 | B12 | 重复的 `CYLTabBarItemIdentifier` | A duplicate `CYLTabBarItemIdentifier` | 后出现的改为「标识_2」等并输出警告 | Later ones become "identifier_2"..., with a warning | ✅ 第 4 轮 / round 4 |
 | B13 | 无效的图片 / Lottie URL，或不存在的本地 Lottie 文件 | An invalid image / Lottie URL, or a missing local Lottie file | 只接受 http(s) 与存在的本地文件，否则移除 | Only http(s) URLs and existing local files are kept | ✅ 第 4 轮 / round 4 |
 | B14 | 图片名称或 SF Symbol 不存在 | An image name or SF Symbol that does not exist | 该 Tab 没有图标，不崩溃 | The tab has no icon, no crash | ✅ 第 1 轮 / round 1 |
-| B15 | Tab 很多（超过 5 个） | Many tabs (more than 5) | 由 UIKit 处理（“更多”） | Handled by UIKit ("More") | ✅ 第 1 轮 / round 1 |
+| B15 | Tab 很多（超过 5 个） | Many tabs (more than 5) | 由 UIKit 处理（“更多”）；有自己页面的 PlusButton 也算一个，此时五个 Tab 就会出现“更多”，DEBUG 在日志中列出被移入的 Tab | Handled by UIKit ("More"); a plus button with its own page counts too, so five tabs already give More, and DEBUG logs which tabs moved | ✅ 第 1 轮 / round 1 |
 | B16 | 超长标题 | A very long title | 不崩溃，由 UIKit 截断显示 | No crash; UIKit truncates it | ✅ 第 1 轮 / round 1 |
 | B17 | Lottie 文件不是合法的 JSON 动画 | A Lottie file that is not a valid JSON animation | 解析检查失败时移除，避免 Lottie 内部异常 | Removed when it does not parse as a JSON object, so Lottie never sees it | ✅ 第 6 轮 / round 6 |
 | B18 | 代码中传入的配置不是字典（如类型不明的 JSON 数组） | The configuration passed in code is not a dictionary (e.g. an untyped JSON list) | 视为空配置并输出警告；以前会因 unrecognized selector 崩溃 | Treated as empty, with a warning; this used to crash (unrecognized selector) | ✅ 第 6 轮 / round 6 |

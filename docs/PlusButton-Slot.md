@@ -40,6 +40,8 @@ flowchart LR
 | [用法](#用法--usage) | [Usage](#用法--usage) |
 | [长标题](#长标题--long-titles) | [Long titles](#长标题--long-titles) |
 | [限制](#限制--limits) | [Limits](#限制--limits) |
+| [任务记录](#任务记录--task-log) | [Task log](#任务记录--task-log) |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ [TODO (2026-12-11): DEBUG 提示：PlusButton 把 Tab 挤进「More」](#todo-2026-12-11-debug-提示plusbutton-把-tab-挤进more--debug-notice-the-plus-button-pushes-tabs-into-more) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [DEBUG notice: the plus button pushes tabs into "More"](#todo-2026-12-11-debug-提示plusbutton-把-tab-挤进more--debug-notice-the-plus-button-pushes-tabs-into-more) |
 
 <!-- navigation:end -->
 
@@ -143,3 +145,15 @@ tabBarController.viewControllers = tabBarController.viewControllers;
 | ![扁平样式的 slot](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/plusbutton-slot-flatdesign.png) | ![The FlatDesign slot](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/plusbutton-slot-flatdesign.png) |
 | 液态玻璃仍把 slot 放在中间，不支持自定义 PlusButton 位置（与以前相同）。 | Liquid Glass still puts the slot in the middle and does not support a custom PlusButton position (as before). |
 | 扁平样式超过 5 个 Tab 时显示「More」：slot 落在「More」之后时不显示 PlusButton（不再崩溃）。 | FlatDesign shows "More" with more than 5 tabs: a slot after "More" shows no PlusButton (no longer a crash). |
+| **slot 也算 UIKit 的五个位置之一**：iPhone 上系统最多显示五项，视图控制器更多时最后一项为「More」。有自己页面的 PlusButton（液态玻璃与扁平样式下还包括占位）只留下四个 Tab 的位置：五个 Tab 加 PlusButton 时，后两个 Tab 进入「More」，看上去像是少了 Tab。DEBUG 下 iPhone 会在日志中列出被移入的 Tab（`🟡 CYLTabBarController: 5 tabs and the plus button's own tab…`），不使用断言，因为超过五个 Tab 仍受支持。核心层无法显示六项：给 TabBarController 设置 regular 水平尺寸类（公开 API）在 iOS 17.5 上有效，在 iOS 26.5 上无效（2026-12-11 用只含 UIKit 的原型验证）。Android 可用 `cyl_showsAllTabs`。 | **The slot is one of UIKit's five places too**: an iPhone shows at most five items, and with more view controllers the last one is "More". A plus button with a page of its own (or a placeholder, on Liquid Glass and FlatDesign) leaves room for four tabs: with five tabs and the plus button the last two tabs go into "More", as if tabs were missing. In DEBUG an iPhone logs which tabs moved (`🟡 CYLTabBarController: 5 tabs and the plus button's own tab…`); it never asserts, because more than five tabs stay supported. The core cannot show six items: a regular horizontal size class on the tab bar controller (public API) does it on iOS 17.5 but not on iOS 26.5 (checked on 2026-12-11 with a UIKit-only prototype). Android has `cyl_showsAllTabs`. |
+
+## 任务记录 / Task log
+
+### TODO (2026-12-11): DEBUG 提示：PlusButton 把 Tab 挤进「More」 / DEBUG notice: the plus button pushes tabs into "More"
+
+| 中文 | English |
+|:---|:---|
+| 背景：CYLTableViewPlaceHolder 的 iOS 示例有五个 Tab 与一个带页面的 PlusButton，TabBar 上看不到后两个 Tab。 | Context: the iOS example of CYLTableViewPlaceHolder has five tabs and a plus button with a page; the last two tabs were not on the bar. |
+| 用户原话：“这个tabbar为什么少一个tab 查看core核心代码 修复”，随后选择：“A（推荐）：示例改成 4 个 tab + 加号，核心库加 DEBUG 提示，所有系统版本都有效”。 | Prompt, translated: "Why does this tab bar lack a tab? Look at the core code and fix it", then the choice "A (recommended): the example gets four tabs and the plus button, the core gets a DEBUG notice; works on every system version". |
+| 要求：提示列出进入「More」的 Tab；只在 DEBUG、只在 iPhone 上输出，不使用断言，不改变行为；修正 FAQ 中“PlusButton 不计入”的说法。 | Requirements: the notice names the tabs behind "More"; DEBUG and iPhone only, no assertion, no change of behavior; correct the FAQ, which said that the plus button does not count. |
+| 验收：100 = iOS 17.5 与 iOS 26.5 上测试通过、文档更新、PR 已合并；60 = 已实现，未运行。 | Acceptance: 100 = tests pass on iOS 17.5 and iOS 26.5, documents updated, pull request merged. 60 = written, not run. |
