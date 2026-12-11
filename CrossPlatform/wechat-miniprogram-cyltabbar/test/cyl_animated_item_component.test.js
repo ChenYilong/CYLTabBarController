@@ -399,3 +399,19 @@ test('with autoplay (the default) a play-once item that is deselected stops its 
   item.set({ selected: true })
   assert.deepEqual(engine.calls, [['setProgress', 1]], 'selected again shows the last frame, as without autoplay')
 })
+
+test('B32: a model that did not change is not set again, and ready sets the flag and the model in one setData', () => {
+  const engine = cylEngine((r) => ({ cylSetProgress: r('setProgress') }))
+  const sets = []
+  const { item } = cylMount({ animationUrl: 'a.pag', autoplay: false }, engine)
+  const setData = item.setData
+  item.setData = function (patch, callback) { sets.push(Object.keys(patch).sort().join(',')); return setData.call(this, patch, callback) }
+  item.cylUpdate()
+  item.cylUpdate()
+  assert.deepEqual(sets, [], 'the same model: no setData (each one costs a render pass)')
+  item.cylOnAnimationReady()
+  assert.deepEqual(sets.filter((keys) => keys.includes('m') || keys.includes('animationLoaded')), ['animationLoaded,m'])
+  assert.equal(item.data.animationLoaded, true)
+  item.set({ selected: true })
+  assert.ok(sets.includes('m'), 'a changed model is set')
+})

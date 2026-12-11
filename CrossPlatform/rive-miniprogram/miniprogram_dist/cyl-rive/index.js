@@ -54,6 +54,18 @@ function cylIsDevTools() {
  */
 const CYL_USES_SNAPSHOTS = cylIsDevTools()
 const CYL_SNAPSHOT_INTERVAL_MS = 33
+// [EN] Frames drawn after the last change of an icon that does not move, then its render loop stops (B32,
+//      docs/Animated-Item.md): such an icon draws the same picture every frame, and a list of them kept the logic thread
+//      busy with nothing to show. An icon does not move while it is not playing (nothing advances), or while its state
+//      machine answers that it has settled (a played icon whose input went back, an icon resumed after a scroll).
+//      Two for a resting icon, so a frame drawn before the runtime had applied a change is drawn over once; three for a
+//      settled state machine, whose first frame after a change has no time to advance by.
+// [CN] 不再运动的图标在最后一次变化之后再绘制的帧数，随后其渲染循环停止（B32，docs/Animated-Item.md）：这样的图标每帧画出相同的画面，
+//      列表中的大量此类图标让逻辑线程一直忙于绘制没有变化的内容。图标在未播放时（没有任何内容推进），或其状态机回答已经稳定时
+//      （输入已恢复的播放过的图标、滚动后恢复的图标）不运动。静止图标取 2，使运行时在应用变化之前画出的那一帧被重画一次；
+//      已稳定的状态机取 3，因为变化后的第一帧没有可推进的时间。
+const CYL_REST_FRAMES = 2
+const CYL_SETTLED_FRAMES = 3
 
 /**
  * [EN] The Rive runtime, loaded once for every cyl-rive: WXWebAssembly instantiates the Brotli WebAssembly of the
@@ -227,6 +239,13 @@ Component({
         state.loopTimer = null
       }
     },
+    tint(tint) {
+      // [EN] A resting icon draws no frames: draw it again in the new color. (An observer runs on every set, so compare.)
+      // [CN] 静止图标不再绘制帧：用新颜色重画。（observer 在每次设置时都会运行，因此先比较。）
+      if (this.cylState && String(tint || '') !== this.cylState.drawnTint) {
+        this.cyl_wake()
+      }
+    },
     'path, artboard, stateMachine, colors, fit': function () {
       // [EN] WeChat runs an observer on every set, even with the same value: a host that re-renders (cyl-animated-item
       //      after `ready`) restarted the load dozens of times a second, so the file never played (bugs B8 / B11,
@@ -351,7 +370,7 @@ Component({
       state.viewModelInstance = this.cyl_bindViewModel(state)
       cylRivePoseFirstFrame(state)
       this.cylState = state
-      this.cyl_scheduleFrame()
+      this.cyl_wake()
       this.triggerEvent('ready', {
         artboard: artboard.name,
         stateMachine: isStateMachine ? machine.name : '',
@@ -429,10 +448,27 @@ Component({
 
     cyl_scheduleFrame() {
       const state = this.cylState
-      if (!state?.canvas.requestAnimationFrame) {
+      if (!state?.canvas?.requestAnimationFrame) {
         return
       }
       state.frame = state.canvas.requestAnimationFrame((time) => this.cyl_drawFrame(time))
+    },
+
+    /**
+     * [EN] Draws again after a change (a play, a pause, a stop, a new tint): the render loop of a resting icon has stopped,
+     *      so every change of what it shows calls this. A playing icon's loop already runs.
+     * [CN] 发生变化（播放、暂停、停止、新的 tint）后重新绘制：静止图标的渲染循环已经停止，因此每次改变其画面都要调用它。
+     *      正在播放的图标的循环本来就在运行。
+     */
+    cyl_wake() {
+      const state = this.cylState
+      if (!state) {
+        return
+      }
+      state.stillFrames = 0
+      if (!state.frame) {
+        this.cyl_scheduleFrame()
+      }
     },
 
     cyl_drawFrame(time) {
@@ -440,6 +476,7 @@ Component({
       if (!state) {
         return
       }
+      state.frame = null
       const elapsed = (state.last ? Math.min(0.1, (time - state.last) / 1000) : 0) * this.cyl_speed()
       state.last = time
       const { rive, renderer, artboard, instance, canvas } = state
@@ -462,10 +499,26 @@ Component({
       renderer.restore()
       rive.resolveAnimationFrame()
       this.cyl_applyTint(canvas)
-      if (CYL_USES_SNAPSHOTS && Date.now() - (this.cylSnapshotAt || 0) >= CYL_SNAPSHOT_INTERVAL_MS) {
+      state.drawnTint = String(this.data.tint || '')
+      // [EN] Still: resting (nothing advances, `artboard.advance(0)`), or a playing state machine that has settled. A linear
+      //      animation's `advance` answers something else (whether it looped), so it is never taken as settled.
+      // [CN] 不再运动：静止（没有任何内容推进，`artboard.advance(0)`），或已经稳定的播放中的状态机。线性动画的 `advance` 返回的是
+      //      另一个含义（是否循环），因此从不视为已稳定。
+      const isStill = !state.playing || (state.isStateMachine && state.settled === true)
+      state.stillFrames = isStill ? (state.stillFrames || 0) + 1 : 0
+      if (state.stillFrames < (state.playing ? CYL_SETTLED_FRAMES : CYL_REST_FRAMES)) {
+        if (CYL_USES_SNAPSHOTS && Date.now() - (this.cylSnapshotAt || 0) >= CYL_SNAPSHOT_INTERVAL_MS) {
+          this.cyl_captureSnapshot()
+        }
+        this.cyl_scheduleFrame()
+        return
+      }
+      // [EN] The time of the last frame is dropped, so the first frame of a later play does not count the rest as elapsed.
+      // [CN] 丢弃上一帧的时间，之后播放的第一帧不会把静止的这段时间算作已经过的时间。
+      state.last = 0
+      if (CYL_USES_SNAPSHOTS) {
         this.cyl_captureSnapshot()
       }
-      this.cyl_scheduleFrame()
     },
 
     /**
@@ -525,6 +578,7 @@ Component({
       }
       this.cylPendingPlay = null
       state.playing = true
+      this.cyl_wake()
       const { options } = state
       clearTimeout(state.inputTimer)
       clearTimeout(state.loopTimer)
@@ -542,6 +596,7 @@ Component({
           const restarted = this.cylState === state && options.triggerInput && this.cyl_input(options.triggerInput)
           if (restarted) {
             restarted.asTrigger().fire()
+            this.cyl_wake()
           }
         }, 50)
       } else if (kind === 'viewModelTrigger') {
@@ -586,6 +641,10 @@ Component({
           boolInput.asBool().value = value
         } else if (activeProperty) {
           activeProperty.value = value
+        }
+        // [EN] Also from the timers below: the loop of a settled icon has stopped. [CN] 下面的定时器中同样如此：已稳定的图标的循环已经停止。
+        if (this.cylState === state) {
+          this.cyl_wake()
         }
       }
       // [EN] A play always changes the value. An input already on (held, duration 0) goes off first, and the state
@@ -697,6 +756,7 @@ Component({
     cyl_play() {
       if (this.cylState) {
         this.cylState.playing = true
+        this.cyl_wake()
       }
     },
 
@@ -705,6 +765,7 @@ Component({
       this.cylPendingPlay = null
       if (this.cylState) {
         this.cylState.playing = false
+        this.cyl_wake()
       }
     },
 
@@ -721,6 +782,7 @@ Component({
       if (input) {
         input.asBool().value = false
       }
+      this.cyl_wake()
     },
 
     /** [EN] {rive, file, artboard, instance} or null. [CN] 返回 {rive, file, artboard, instance}，没有时为 null。 */
