@@ -41,7 +41,7 @@ flowchart LR
 | [长标题](#长标题--long-titles) | [Long titles](#长标题--long-titles) |
 | [限制](#限制--limits) | [Limits](#限制--limits) |
 | [任务记录](#任务记录--task-log) | [Task log](#任务记录--task-log) |
-| &nbsp;&nbsp;&nbsp;&nbsp;↳ [TODO (2026-12-11): DEBUG 提示：PlusButton 把 Tab 挤进「More」](#todo-2026-12-11-debug-提示plusbutton-把-tab-挤进more--debug-notice-the-plus-button-pushes-tabs-into-more) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [DEBUG notice: the plus button pushes tabs into "More"](#todo-2026-12-11-debug-提示plusbutton-把-tab-挤进more--debug-notice-the-plus-button-pushes-tabs-into-more) |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ [TODO（待合并 / merge）(2026-12-11): DEBUG 提示：PlusButton 把 Tab 挤进「More」 / DEBUG notice: the plus button pushes tabs into "More"](#todo待合并--merge2026-12-11-debug-提示plusbutton-把-tab-挤进more--debug-notice-the-plus-button-pushes-tabs-into-more) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [TODO（待合并 / merge）(2026-12-11): DEBUG 提示：PlusButton 把 Tab 挤进「More」 / DEBUG notice: the plus button pushes tabs into "More"](#todo待合并--merge2026-12-11-debug-提示plusbutton-把-tab-挤进more--debug-notice-the-plus-button-pushes-tabs-into-more) |
 
 <!-- navigation:end -->
 
@@ -149,7 +149,7 @@ tabBarController.viewControllers = tabBarController.viewControllers;
 
 ## 任务记录 / Task log
 
-### TODO (2026-12-11): DEBUG 提示：PlusButton 把 Tab 挤进「More」 / DEBUG notice: the plus button pushes tabs into "More"
+### TODO（待合并 / merge）(2026-12-11): DEBUG 提示：PlusButton 把 Tab 挤进「More」 / DEBUG notice: the plus button pushes tabs into "More"
 
 | 中文 | English |
 |:---|:---|
@@ -157,3 +157,5 @@ tabBarController.viewControllers = tabBarController.viewControllers;
 | 用户原话：“这个tabbar为什么少一个tab 查看core核心代码 修复”，随后选择：“A（推荐）：示例改成 4 个 tab + 加号，核心库加 DEBUG 提示，所有系统版本都有效”。 | Prompt, translated: "Why does this tab bar lack a tab? Look at the core code and fix it", then the choice "A (recommended): the example gets four tabs and the plus button, the core gets a DEBUG notice; works on every system version". |
 | 要求：提示列出进入「More」的 Tab；只在 DEBUG、只在 iPhone 上输出，不使用断言，不改变行为；修正 FAQ 中“PlusButton 不计入”的说法。 | Requirements: the notice names the tabs behind "More"; DEBUG and iPhone only, no assertion, no change of behavior; correct the FAQ, which said that the plus button does not count. |
 | 验收：100 = iOS 17.5 与 iOS 26.5 上测试通过、文档更新、PR 已合并；60 = 已实现，未运行。 | Acceptance: 100 = tests pass on iOS 17.5 and iOS 26.5, documents updated, pull request merged. 60 = written, not run. |
+| 结果（2026-12-11，本机 macOS 27.3，Xcode 27.2）：iOS 26.5 上全部 469 个单元测试、iOS 17.5 上 `CYLTabBarControllerTests` 的 33 个测试通过，0 失败；带 Swift 的 `DEBUG` 条件时日志为「…UIKit moves these into its More tab: t3, t4…」。 | Result (2026-12-11, locally on macOS 27.3 with Xcode 27.2): all 469 unit tests pass on iOS 26.5 and the 33 of `CYLTabBarControllerTests` on iOS 17.5, 0 failures; with the Swift condition `DEBUG` the log says "…UIKit moves these into its More tab: t3, t4…". |
+| 限制：`CYLTabBarController.xcodeproj` 没有为 Swift 定义 `DEBUG`（只为 Objective-C 定义），所以在该工程中核心层的所有 Swift `#if DEBUG` 日志都不输出；CocoaPods 生成的工程定义了它。本次未改动工程设置。 | Limit: `CYLTabBarController.xcodeproj` does not define `DEBUG` for Swift (only for Objective-C), so none of the core's Swift `#if DEBUG` logs print in that project; the project that CocoaPods generates defines it. The project settings are not changed here. |
