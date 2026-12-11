@@ -271,8 +271,14 @@ final class CYLAnimatedItemSourceOptionsTests: XCTestCase {
 ///      end (SVGA, Rive), reached through the same optional members of `CYLTabBarItemAnimationPlayableView`.
 /// [CN] 由测试决定何时结束一遍播放的可播放视图：代表由其动画库报告结束的引擎视图（SVGA、Rive），经由
 ///      `CYLTabBarItemAnimationPlayableView` 的同一组可选成员。
-private final class CYLEndingPlayableView: UIView, CYLTabBarItemAnimationPlayableView {
+private class CYLEndingPlayableView: UIView, CYLTabBarItemAnimationPlayableView {
     private(set) var isPlayingNow = false
+    /// [EN] How often the view was put into a view hierarchy. [CN] 该视图被加入视图层级的次数。
+    private(set) var attaches = 0
+    override func didMoveToSuperview() {
+        super.didMoveToSuperview()
+        if superview != nil { attaches += 1 }
+    }
     private var endHandler: (() -> Void)?
 
     func playAnimation() { isPlayingNow = true }
@@ -311,6 +317,74 @@ private final class CYLEndingViewProvider: NSObject, CYLTabBarItemAnimationViewP
     }
 }
 
+/// [EN] A view drawn with Metal that offers no readback of its frame: no still can be made of it. [CN] 用 Metal 绘制且不提供画面读回的视图：无法为它生成静帧。
+private class CYLMetalPlayableView: CYLEndingPlayableView {
+    override class var layerClass: AnyClass { CAMetalLayer.self }
+}
+
+/// [EN] A view drawn with Metal that offers the readback the legacy Rive view has (`cyl_captureAnimationStill:`); it counts the calls
+///      and answers with no image. [CN] 用 Metal 绘制并提供旧版 Rive 视图那样的读回（`cyl_captureAnimationStill:`）的视图；记录调用次数，回答没有图像。
+private final class CYLMetalReadbackPlayableView: CYLMetalPlayableView {
+    private(set) var readbacks = 0
+    @objc(cyl_captureAnimationStill:) func captureAnimationStill(_ completion: @escaping (CGImage?) -> Void) -> Bool {
+        readbacks += 1
+        completion(nil)
+        return true
+    }
+}
+
+/// [EN] A view of another library whose `makeSnapshot` returns nothing: the name is PAG's, the method is not. [CN] 另一个库的视图，其 `makeSnapshot`
+///      没有返回值：名字与 PAG 的相同，方法并不相同。
+private final class CYLVoidSnapshotPlayableView: UIView, CYLTabBarItemAnimationPlayableView {
+    private(set) var snapshots = 0
+    func playAnimation() {
+        // Intentionally empty: only the snapshot calls are recorded.
+    }
+
+    func showAnimationLastFrame() {
+        // Intentionally empty: only the snapshot calls are recorded.
+    }
+
+    func stopAnimation() {
+        // Intentionally empty: only the snapshot calls are recorded.
+    }
+
+    func setAnimationLoops(_: Bool) {
+        // Intentionally empty: only the snapshot calls are recorded.
+    }
+
+    func isAnimationPlaying() -> Bool { false }
+    func setAnimationEndHandler(_: (() -> Void)?) {
+        // Intentionally empty: this view never ends a pass.
+    }
+
+    @objc func makeSnapshot() { snapshots += 1 }
+}
+
+@MainActor
+private final class CYLMetalViewProvider: NSObject, CYLTabBarItemAnimationViewProviding {
+    static func makeAnimationView(fileURL _: URL, options _: [String: String],
+                                  contentMode _: UIView.ContentMode) -> (UIView & CYLTabBarItemAnimationPlayableView)? {
+        CYLMetalPlayableView()
+    }
+}
+
+@MainActor
+private final class CYLMetalReadbackViewProvider: NSObject, CYLTabBarItemAnimationViewProviding {
+    static func makeAnimationView(fileURL _: URL, options _: [String: String],
+                                  contentMode _: UIView.ContentMode) -> (UIView & CYLTabBarItemAnimationPlayableView)? {
+        CYLMetalReadbackPlayableView()
+    }
+}
+
+@MainActor
+private final class CYLVoidSnapshotViewProvider: NSObject, CYLTabBarItemAnimationViewProviding {
+    static func makeAnimationView(fileURL _: URL, options _: [String: String],
+                                  contentMode _: UIView.ContentMode) -> (UIView & CYLTabBarItemAnimationPlayableView)? {
+        CYLVoidSnapshotPlayableView()
+    }
+}
+
 /**
  [EN] The end callbacks (`CYLTabBarItemAnimationPlayer.onEnded`, `CYLAnimatedItemView.onAnimationEnd`) of the engines whose view
       is a `CYLTabBarItemAnimationPlayableView` (Rive, SVGA, GIF), through the shared `CYLTabBarItemViewAnimator` with a fake view
@@ -327,6 +401,12 @@ final class CYLAnimationEndCallbackTests: XCTestCase {
         let registry = CYLTabBarItemAnimatorRegistry()
         registry.register(CYLTabBarItemViewAnimator(identifier: "Ending", fileExtensions: ["ending"], attributeKeys: nil,
                                                             viewProvider: CYLEndingViewProvider.self))
+        registry.register(CYLTabBarItemViewAnimator(identifier: "Metal", fileExtensions: ["metal"], attributeKeys: nil,
+                                                            viewProvider: CYLMetalViewProvider.self))
+        registry.register(CYLTabBarItemViewAnimator(identifier: "MetalReadback", fileExtensions: ["metalreadback"], attributeKeys: nil,
+                                                            viewProvider: CYLMetalReadbackViewProvider.self))
+        registry.register(CYLTabBarItemViewAnimator(identifier: "VoidSnapshot", fileExtensions: ["voidsnapshot"], attributeKeys: nil,
+                                                            viewProvider: CYLVoidSnapshotViewProvider.self))
         return CYLTabBarItemAnimationFactory(registry: registry)
     }
 
@@ -582,6 +662,69 @@ final class CYLAnimationEndCallbackTests: XCTestCase {
         XCTAssertTrue(try stillAfterResume(nil), "the resume caches the resting frame")
         XCTAssertFalse(try stillAfterResume { $0.showAnimationLastFrame() }, "showAnimationLastFrame: the resume caches nothing")
         XCTAssertFalse(try stillAfterResume { $0.stopAnimation() }, "stopAnimation: the resume caches nothing")
+    }
+
+    /// [EN] Three findings of the review of the still cache (pull request 844, findings 1, 2 and 7). A live view that a still replaced is
+    ///      not put back in the hierarchy only to be removed when its file goes. A Metal view without a readback takes no capture slot,
+    ///      so the readback of another view in the same 150 ms still runs. A `makeSnapshot` that returns nothing is never called.
+    /// [CN] 静帧缓存评审的三条意见（PR 844，第 1、2、7 条）。被静帧替代的动画视图在其文件被移除时，不会为了被移除而先放回视图层级。没有读回的
+    ///      Metal 视图不占用读回名额，因此同一个 150 ms 内另一个视图的读回仍会执行。没有返回值的 `makeSnapshot` 不会被调用。
+    func testStillTeardownCaptureSlotAndForeignSnapshot() throws {
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 320, height: 480))
+        window.isHidden = false
+        defer { window.isHidden = true }
+        func makeItem(_ fileExtension: String, name: String = UUID().uuidString) throws -> CYLAnimatedItemView {
+            let item = CYLAnimatedItemView(frame: CGRect(x: 0, y: 0, width: 200, height: 44))
+            item.animationSource = makeFactory()
+            item.iconSize = CGSize(width: 24, height: 24)
+            window.addSubview(item)
+            item.animationURL = try XCTUnwrap(cylTestRemoteURL(host: "example.com", path: "\(name).\(fileExtension)"))
+            item.animationView?.backgroundColor = .red
+            item.layoutIfNeeded()
+            return item
+        }
+        func pass(seconds: TimeInterval) {
+            let waited = expectation(description: "waited \(seconds) s")
+            DispatchQueue.main.asyncAfter(deadline: .now() + seconds) { waited.fulfill() }
+            wait(for: [waited], timeout: 5)
+        }
+
+        // [EN] Finding 2 first, before any other capture of this test: the view without a readback is paused first, so its capture runs first.
+        // [CN] 先测第 2 条，在本测试的其他捕获之前：没有读回的视图先被暂停，因此它的捕获先执行。
+        let noReadback = try makeItem("metal")
+        let readback = try makeItem("metalreadback")
+        let readbackView = try XCTUnwrap(readback.animationView as? CYLMetalReadbackPlayableView)
+        noReadback.playAnimation()
+        readback.playAnimation()
+        noReadback.pauseAnimation()
+        readback.pauseAnimation()
+        pass(seconds: 0.6)
+        XCTAssertEqual(readbackView.readbacks, 1, "the view without a readback left the capture slot to the one that has it")
+
+        // [EN] Finding 7. [CN] 第 7 条。
+        let foreign = try makeItem("voidsnapshot")
+        let foreignView = try XCTUnwrap(foreign.animationView as? CYLVoidSnapshotPlayableView)
+        foreign.playAnimation()
+        foreign.pauseAnimation()
+        pass(seconds: 0.6)
+        XCTAssertEqual(foreignView.snapshots, 0, "a makeSnapshot that returns no pointer is not called")
+
+        // [EN] Finding 1: a still of the file exists, so a second live view paused by the scroll is replaced by it. [CN] 第 1 条：该文件已有静帧，
+        //      因此第二个被滚动暂停的动画视图被静帧替代。
+        let name = UUID().uuidString
+        let first = try makeItem("ending", name: name)
+        first.playAnimation()
+        first.pauseAnimation()
+        pass(seconds: 0.6)
+        let second = try makeItem("ending", name: name)
+        let secondView = try XCTUnwrap(second.animationView as? CYLEndingPlayableView)
+        second.playAnimation()
+        second.pauseAnimation()
+        XCTAssertNil(secondView.superview, "the still stands in for the live view")
+        let attaches = secondView.attaches
+        second.animationURL = nil
+        XCTAssertEqual(secondView.attaches, attaches, "the view is dropped without being put back first")
+        XCTAssertNil(second.animationView)
     }
 
     /// [EN] A host that never resumes: after 2 s the still's engine view is built and stays paused, and the item pauses itself without
