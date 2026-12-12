@@ -928,6 +928,7 @@ export struct CYLAnimatedItemView {
 
   private cylLifecycle: LifecycleController<CYLAnimatedItemView> | undefined = undefined;
   private cylScrollPaused: boolean = false;
+  private cylOffScreen: boolean = false;
   private cylStopScrollObserver: (() => void) | undefined = undefined;
 
 
@@ -1015,6 +1016,10 @@ export struct CYLAnimatedItemView {
     this.cylLifecycle = new LifecycleController<CYLAnimatedItemView>(this);
     this.cylLifecycle.registry.addDeallocCallback<CYLAnimatedItemView>((owner: CYLAnimatedItemView) => owner.cylTeardown(), { key: 'cyl.animatedItem.teardown' });
     this.cylLifecycle.aboutToAppear();
+    // [EN] Off the screen the engine stops (speed 0); back on it the same context path plays again, as after a scroll.
+    // [CN] 离开屏幕时引擎停止（速度 0）；回到屏幕时沿用同一条 context 路径恢复播放，与滚动结束后相同。
+    this.cylLifecycle.registry.addLifecycleCallback<CYLAnimatedItemView>('didLeaveScreen', (owner: CYLAnimatedItemView) => owner.cylSetOffScreen(true), { key: 'cyl.animatedItem.leaveScreen' });
+    this.cylLifecycle.registry.addLifecycleCallback<CYLAnimatedItemView>('didEnterScreen', (owner: CYLAnimatedItemView) => owner.cylSetOffScreen(false), { key: 'cyl.animatedItem.enterScreen' });
     if (cylPausesWhileUserScrolls()) {
       this.cylStopScrollObserver = LifecycleCenter.whileUserScrolls(() => this.cylPauseAnimation(), () => this.cylResumeAnimation(),
         { key: `cyl.animatedItem.scroll.${cylNextScrollObserverNumber()}` });
@@ -1251,6 +1256,16 @@ export struct CYLAnimatedItemView {
     this.cylLifecycle?.registry.postLifecycleEvent(name, info);
   }
 
+  /** [EN] The item left or came back to the screen: stops or plays the engine again (speed 0 or the item's speed). */
+  cylSetOffScreen(offScreen: boolean): void {
+    if (this.cylOffScreen === offScreen) {
+      return;
+    }
+    this.cylOffScreen = offScreen;
+    this.cylUpdateContext();
+    this.cylPostAnimationEvent(offScreen ? 'cyl.animation.didPause' : 'cyl.animation.didResume');
+  }
+
   /** [EN] Scrolling pauses the engine: posts didPause. [CN] 滚动暂停动画：发出 didPause。 */
   cylPauseAnimation(): void {
     if (this.cylScrollPaused) {
@@ -1279,7 +1294,7 @@ export struct CYLAnimatedItemView {
     // [EN] Speed 0 only while paused by scrolling: every engine already applies the context's speed. An app's speed of 0 or less keeps the
     //      file's own speed, as on iOS and Android. [CN] 只有滚动暂停时速度为 0：各引擎本来就应用 context 的速度。应用设置 0 或负数时按文件自身速度播放，与 iOS、Android 相同。
     const speed: number = this.animationSpeed > 0 ? this.animationSpeed : 1;
-    context.speed = this.cylScrollPaused ? 0 : speed;
+    context.speed = this.cylScrollPaused || this.cylOffScreen ? 0 : speed;
     context.loops = this.animationLoops;
     context.restartToken = this.animationRestartToken + this.cylControllerRestarts;
     context.setRestartHandler = this.cylSetRestartHandler;
