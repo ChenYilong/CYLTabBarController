@@ -1,9 +1,9 @@
-import { CYLLocalizedString, cyl_localizationKey, CYLTabBarPageRegistry, CYLTabBarPageRequest, CYLTabBarPage } from 'cyltabbar';
+import { CYLLocalizedString, cyl_localizationKey, CYLTabBarPageRegistry, CYLTabBarPageRequest, CYLTabBarPage } from 'cyl-tab-bar-controller';
 import { demoRegisterPages } from '../demo/DemoPages';
 import { router } from '@kit.ArkUI';
 import {
   CYLTabBarController, CYLTabBarConfiguration, CYLTabBarConfigurationResult, CYLTabBarConfigurationError
-} from 'cyltabbar';
+} from 'cyl-tab-bar-controller';
 
 /**
  * [EN] The example's images for the configuration's SF Symbol names ("system:house"): HarmonyOS has no SF Symbols.
@@ -155,7 +155,8 @@ struct ConfigurationDemo {
           unselectedColor: this.result.unselectedColor ?? '#808080',
           iconColor: this.result.iconColor,
           selectedIconColor: this.result.selectedIconColor,
-          tabBarBackgroundColor: this.result.backgroundColor ?? '#F8F8F8',
+          iconRenderingMode: this.result.iconRenderingMode,
+          tabBarBackgroundColor: this.result.backgroundColor ?? '',
           titlePositionAdjustment: this.result.titlePositionAdjustment,
           tabBarItemAnimationLoops: this.loops,
           pageBuilder: (index: number, identifier: string) => {

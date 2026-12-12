@@ -4,7 +4,7 @@
 # [EN] The plus child theme test. Method, scenarios, expected results, known glitches and their causes:
 #      docs/Plus-Child-Theme-Switching-Test.md
 #      (https://github.com/ChenYilong/CYLTabBarController/blob/master/docs/Plus-Child-Theme-Switching-Test.md).
-#      On a Mac with Xcode and CocoaPods: builds the Objective-C demo and launches it once per scenario "A>B" with
+#      On a Mac with Xcode: builds the Objective-C demo and launches it once per scenario "A>B" with
 #      -CYLDemoThemeIdentifier A -CYLDemoSelectIndex $SELECT_INDEX (default 2, the plus child view controller, selected
 #      2 s after launch) -CYLDemoThemeSwitchTo B (the steps run as a chain, each timed from the previous one). The demo checks the plus button's stand-in
 #      in the Liquid Glass selected layer 3 s after the selection ("before") and 3 s after the switch ("after") and logs
@@ -15,7 +15,7 @@
 # [CN] PlusButton 子控制器换肤测试。测试方法、测试场景、预期效果、可能的错乱及推测原因见
 #      docs/Plus-Child-Theme-Switching-Test.md
 #      （https://github.com/ChenYilong/CYLTabBarController/blob/master/docs/Plus-Child-Theme-Switching-Test.md）。
-#      需要装有 Xcode 与 CocoaPods 的 Mac：编译 Objective-C Demo，每个场景 “A>B” 启动一次，参数为 -CYLDemoThemeIdentifier A
+#      需要装有 Xcode 的 Mac：编译 Objective-C Demo，每个场景 “A>B” 启动一次，参数为 -CYLDemoThemeIdentifier A
 #      -CYLDemoSelectIndex $SELECT_INDEX（默认 2，即 PlusButton 子控制器，启动 2 秒后选中）-CYLDemoThemeSwitchTo B
 #      （各步骤按链式执行，每一步从上一步开始计时）。Demo 在选中 3 秒后（“before”）与切换 3 秒后（“after”）检查液态玻璃选中图层中的 PlusButton 替身，
 #      输出 "plus child theme test: PASS|FAIL|SKIP ..."；脚本还会在每次检查之后立即截图（切换前、切换后），保存在
@@ -51,19 +51,19 @@ sys.exit(1)' "$DEVICE_NAME") || { echo "No iPhone simulator"; xcrun simctl list 
 echo "Simulator: $DEVICE_ID"
 xcodebuild -version
 
-# [EN] As scripts/theme-screenshots.sh: the demo's pods, then the app for the simulator.
-# [CN] 与 scripts/theme-screenshots.sh 相同：先安装 Demo 的 pods，再为模拟器编译 App。
-pod install
-find Pods -name 'CYLTabBarController.xcscheme' -print -delete
-if ! xcodebuild -workspace CYLTabBarController.xcworkspace -scheme CYLTabBarController -configuration Debug \
-  -sdk iphonesimulator -destination "id=$DEVICE_ID" -derivedDataPath "$DERIVED" \
-  CODE_SIGNING_ALLOWED=NO IPHONEOS_DEPLOYMENT_TARGET=16.0 build > "$DERIVED/build.log" 2>&1; then
+# [EN] A Swift Package Manager demo per style (owner 2026-12-04): the self-test code is in the library.
+# [CN] 按样式选一个 Swift Package Manager Demo（owner 2026-12-04）：自测代码在库中。
+DEMO=Example-Swift-SwiftManager
+if [ "${STYLE:-}" = "FlatDesign" ]; then DEMO=Example-Swift-SwiftManager-FlatDesign; fi
+rm -rf "build/DerivedData/$DEMO"   # clean build (AGENTS.md)
+mkdir -p "$DERIVED"
+if ! scripts/ci-build-example.sh "$DEMO" > "$DERIVED/build.log" 2>&1; then
   echo "Build failed. Errors:"
   grep -nE "(error|fatal error):|^ld: |Undefined symbols" "$DERIVED/build.log" | sort -u | head -n 60 || true
   tail -n 30 "$DERIVED/build.log"
   exit 1
 fi
-APP=$(find "$DERIVED/Build/Products" -maxdepth 4 -name '*.app' -not -path '*/PlugIns/*' | head -n 1)
+APP=$(find "build/DerivedData/$DEMO/Build/Products" -maxdepth 2 -name '*.app' -not -name '*Runner*' | head -n 1)
 if [ -z "$APP" ] || [ ! -d "$APP" ]; then
   echo "No .app was built"; exit 1
 fi

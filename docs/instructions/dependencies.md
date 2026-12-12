@@ -1,8 +1,34 @@
 # Dependencies and upstream ports (tag: `dependencies`)
 
+**Superseded 2026-12-06 (owner: remove CocoaPods completely):** projects depend through Swift Package Manager (release tag, `revision:` for a commit, or the local package). The Podfile lines below are history.
+
 Full text of the `dependencies` rules. [AGENTS.md](../../AGENTS.md#dependencies-and-upstream-ports-tag-dependencies) keeps the summary of this tag;
 read this file when a task touches the tag. Moved verbatim from AGENTS.md on 2026-11-22 (instruction files are organized
 by tag and kept under 200 lines: see [instructions.md](instructions.md)).
+
+## Mirrors instead of library repositories (owner, 2026-12-09; issue 826)
+
+This rule replaces the commit pins below (the CocoaPods text stays as history).
+
+1. **Every dependency on a ChenYilong library goes through its `-Swift` mirror**: in examples, in the core's
+   sub-components (`Package.swift`, `Package.resolved`, the wrapper packages `CYLTraits/` and `CYLTabBarTraits/`), in
+   React Native and Flutter iOS packages, and in scripts. The mirror is the library URL with `-Swift`
+   (`https://github.com/ChenYilong/CYLTabBarController-Swift.git`). Find the mirrors with
+   `gh api 'users/ChenYilong/repos?per_page=100' --paginate --jq '.[].name' | grep -- '-Swift$'` (2026-12-09:
+   CYLTabBarController, CYLDeallocBlockExecutor, CollectionViewClassifyMenu, CYLTableViewPlaceHolder, CYLSearchViewController).
+2. **Why**: a mirror holds only `Package.swift`, the sources, LICENSE and README, and release tags. A cold SwiftPM resolve of
+   CYLTabBarController went from 703 MB to about 2.8 MB (issue 826, comment of 2026-12-08). A script that fetched every
+   branch of the full repository ran for more than ten minutes.
+3. **Version**: SwiftPM `from: "<tag>"` with the mirror's newest release tag. `scripts/latest-cyl-commit.sh --package` prints
+   the line (`git ls-remote` on the mirror: no commits or files are downloaded, about 2 s); `CYL_REPO_URL=<library url>`
+   picks another library. `--source-commit` keeps the old full-repository fetch, only to check an unreleased change.
+4. **Exceptions**: this repository's own demos use the local package by relative path (`..`), as before. A library without a
+   mirror, or a non-iOS port that the mirror does not contain (the HarmonyOS and Mini Program folders that
+   `scripts/fetch-classifymenu.sh` and `scripts/sync-cyldeallocblockexecutor.sh` copy), keeps its repository; say so in the
+   script's comment. Never mix a mirror and its library repository in one package graph (SwiftPM: "multiple similar targets").
+5. **Check** before a commit that touches dependencies:
+   `grep -rnE 'github.com/ChenYilong/[A-Za-z]+(\.git)?"' --include=Package.swift --include=Package.resolved --include=project.pbxproj .`
+   must print nothing that is not a `-Swift` URL.
 
 ## Depending on CYLTabBarController
 
@@ -43,3 +69,6 @@ a tag. Then, in the iOS examples:
   `docs/CYLTableViewPlaceHolder-Integration-Issues.md`, so it can be fixed in that library.
 
 - **Upstream projects used for translation (added 2026-11-12)**: when a document of this project links to another project's GitHub repository that is the source of a translation or port (for example the projects ported to Kotlin in the Android folder), do not translate only its default branch. (1) Pull requests: visit the upstream's open pull requests and bring them in. If the translation has not started, merge the open pull requests into the source first; if it is already done, translate each open pull request's change and merge it into our port. (2) Issues: list the upstream's open issues in a table in the related document in `docs/` (create one when none fits): column 1 the issue link, column 2 its description, column 3 the fix status (`TODO` by default). Find each issue's counterpart in our code and try to fix it. (3) Score: 100 means every listed issue is resolved; give a score after each fix and continue until 100. (4) Order: for a translation not started yet, merge the open pull requests, fix issues until the score reaches 60, translate, then fix the remaining issues up to 100; for a finished translation, translate and merge the open pull requests, then fix the issues on the translated code up to 100. The same rule applies to every platform.
+
+**Superseded in part (owner, 2026-12-04):** examples take CYLTableViewPlaceHolder and every other dependency through SwiftPM versions,
+not a CocoaPods commit pin; see [examples.md](examples.md), "SwiftPM instead of CocoaPods".

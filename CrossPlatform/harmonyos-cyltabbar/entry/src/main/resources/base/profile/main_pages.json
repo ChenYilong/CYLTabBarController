@@ -2,6 +2,8 @@
   "src": [
     "pages/Index",
     "pages/ConfigurationDemo",
+    "pages/RemoteConfigDemo",
+    "pages/RemoteConfigSkinDemo",
     "pages/TextPage",
     "pages/SystemTabs",
     "pages/AnotherTabBar",
@@ -10,6 +12,13 @@
     "pages/Gallery",
     "pages/GalleryScene",
     "pages/LiquidGlassDock",
-    "pages/AnimatedItemEnd"
+    "pages/AnimatedItemEnd",
+    "pages/DefaultTint",
+    "pages/RiveAndPag",
+    "pages/ContentInset",
+    "pages/RiveColors",
+    "pages/Released",
+    "pages/ResourceMissing",
+    "pages/BadgeTags"
   ]
 }

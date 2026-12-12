@@ -6,6 +6,11 @@
   "author": "ChenYilong",
   "license": "MIT",
   "dependencies": {
-    "cyltabbar": "file:../cyltabbar"
+    "cyl-tab-bar-controller": "file:../cyltabbar",
+    "@cyl/classifymenu": "file:../cylclassifymenu",
+    "cyl-animated-item": "file:../cylanimateditem",
+    "cyl-animated-item-rive": "file:../cylanimateditem_rive",
+    "cyl-animated-item-pag": "file:../cylanimateditem_pag",
+    "@tencent/libpag": "4.4.31"
   }
 }

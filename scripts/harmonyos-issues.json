@@ -1,34 +1,34 @@
 [
   {
     "id": 1,
-    "status": "DONE (harmonyos-verify-home-eba8c44.jpeg: NEW on one line on 我的; Mate 70 Pro emulator, HarmonyOS 6.0.1 (API 21), 127.0.0.1:5557, eba8c44, 2026-11-16)",
+    "status": "DONE (harmonyos-verify-home-eba8c44.png: NEW on one line on 我的; Mate 70 Pro emulator, HarmonyOS 6.0.1 (API 21), 127.0.0.1:5557, eba8c44, 2026-11-16)",
     "scope": "CrossPlatform/harmonyos-cyltabbar (cyltabbar)",
     "title": "Badge text wraps: \"NEW\" on Me shows as \"NE\" / \"W\" on two lines; text badges do not grow with their text",
-    "evidence": "harmonyos-home-mate70pro-api21.jpeg, harmonyos-styles-*-*.png (Me tab, all styles)",
+    "evidence": "harmonyos-home-mate70pro-api21.png, harmonyos-styles-*-*.png (Me tab, all styles)",
     "cause": "CYLBadgeView is a child of the icon Stack, which has a fixed width (imageSize, 26 vp); the badge Text is measured inside that width, so long text wraps. iOS (sizeToFit + margin) and Android (wrap_content) size the badge to its label",
     "fix": "Host stacks no longer fix their width (tab icon, plus button, demo rows), so the badge is measured with the free width; the badge Text is one line (maxLines 1, no wrap) and its width is the text width + margin, at least its height; the badge width is explicit, as Android CYLBadge.onMeasure / iOS -cyl_adjustLabelWidth: max(height, measured text width (MeasureUtils.measureText, bold) + margin); the border width (twice) is added too, as in PR #801"
   },
   {
     "id": 2,
-    "status": "DONE (harmonyos-verify-home-eba8c44.jpeg: title rows from the layout dump: tabs 2675-2716 px, plus title 2676-2717 px (1 px, 0.3 vp); Mate 70 Pro emulator, HarmonyOS 6.0.1 (API 21), 127.0.0.1:5557, eba8c44, 2026-11-16)",
+    "status": "DONE (harmonyos-verify-home-eba8c44.png: title rows from the layout dump: tabs 2675-2716 px, plus title 2676-2717 px (1 px, 0.3 vp); Mate 70 Pro emulator, HarmonyOS 6.0.1 (API 21), 127.0.0.1:5557, eba8c44, 2026-11-16)",
     "scope": "CrossPlatform/harmonyos-cyltabbar (cyltabbar)",
     "title": "Icon and title centre lines differ between the tabs and the plus button: the plus title 发布 sits a few px off the line of the tab titles",
-    "evidence": "harmonyos-home-mate70pro-api21.jpeg (title row: 同城 / 消息 / 我的 vs 发布)",
+    "evidence": "harmonyos-home-mate70pro-api21.png (title row: 同城 / 消息 / 我的 vs 发布)",
     "cause": "Tab buttons centre icon + title vertically (justifyContent Center), the plus title is placed at a fixed y (tabBarHeight - 17): two layouts that only agree by chance",
     "fix": "Tab buttons use the same fixed layout as the plus button: title top at tabBarHeight - 17, icon right above it (3 vp gap); every title shares one baseline and icons one centre line"
   },
   {
     "id": 3,
-    "status": "DONE (harmonyos-verify-home-eba8c44.jpeg: 扁平样式, 液态玻璃, 首页 and 换肤 on one centre line; Mate 70 Pro emulator, HarmonyOS 6.0.1 (API 21), 127.0.0.1:5557, eba8c44, 2026-11-16)",
+    "status": "DONE (harmonyos-verify-home-eba8c44.png: 扁平样式, 液态玻璃, 首页 and 换肤 on one centre line; Mate 70 Pro emulator, HarmonyOS 6.0.1 (API 21), 127.0.0.1:5557, eba8c44, 2026-11-16)",
     "scope": "CrossPlatform/harmonyos-cyltabbar (entry)",
     "title": "Navigation bar: the left buttons (扁平样式, 液态玻璃) and 换肤 sit at the top while the title 首页 is centred: not on one centre line",
-    "evidence": "harmonyos-home-mate70pro-api21.jpeg, harmonyos-styles-*-981db1e / b7995d0 (top bar)",
+    "evidence": "harmonyos-home-mate70pro-api21.png, harmonyos-styles-*-981db1e / b7995d0 (top bar)",
     "cause": "The bar buttons use position({ left / right }) without a height, so they are placed at y = 0 of the 44 vp bar",
     "fix": "Bar buttons get the bar's height (44 vp) and centre their content vertically"
   },
   {
     "id": 4,
-    "status": "DONE (harmonyos-verify-home-eba8c44.jpeg: status bar area gray like the navigation bar; Mate 70 Pro emulator, HarmonyOS 6.0.1 (API 21), 127.0.0.1:5557, eba8c44, 2026-11-16)",
+    "status": "DONE (harmonyos-verify-home-eba8c44.png: status bar area gray like the navigation bar; Mate 70 Pro emulator, HarmonyOS 6.0.1 (API 21), 127.0.0.1:5557, eba8c44, 2026-11-16)",
     "scope": "CrossPlatform/harmonyos-cyltabbar (entry)",
     "title": "Status bar area is white above the gray navigation bar",
     "evidence": "harmonyos-styles-space-skin-981db1e.png (top)",
@@ -37,10 +37,10 @@
   },
   {
     "id": 5,
-    "status": "DONE (harmonyos-verify-home-eba8c44.jpeg: tabBarHidden / cyl_tabBarMinimizeBehavior subtitles in Chinese; Mate 70 Pro emulator, HarmonyOS 6.0.1 (API 21), 127.0.0.1:5557, eba8c44, 2026-11-16)",
+    "status": "DONE (harmonyos-verify-home-eba8c44.png: tabBarHidden / cyl_tabBarMinimizeBehavior subtitles in Chinese; Mate 70 Pro emulator, HarmonyOS 6.0.1 (API 21), 127.0.0.1:5557, eba8c44, 2026-11-16)",
     "scope": "CrossPlatform/harmonyos-cyltabbar (entry)",
     "title": "Untranslated English subtitles in the Chinese UI (tabBarHidden = false; hidden, it comes back after 2 s / cyl_tabBarMinimizeBehavior = Never; tap to choose, then scroll this list)",
-    "evidence": "harmonyos-home-mate70pro-api21.jpeg",
+    "evidence": "harmonyos-home-mate70pro-api21.png",
     "cause": "Dynamic subtitles built with template strings, not CYLLocalizedString",
     "fix": "Subtitles go through CYLLocalizedString with keys in scripts/harmonyos-l10n.json (en, zh-Hans); resources regenerated"
   },
@@ -82,7 +82,7 @@
   },
   {
     "id": 10,
-    "status": "DONE (harmonyos-verify-pushed-page-eba8c44.jpeg: ‹ 返回 and the page title 另一个加号按钮 in Chinese; Mate 70 Pro emulator, HarmonyOS 6.0.1 (API 21), 127.0.0.1:5557, eba8c44, 2026-11-16)",
+    "status": "DONE (harmonyos-verify-pushed-page-eba8c44.png: ‹ 返回 and the page title 另一个加号按钮 in Chinese; Mate 70 Pro emulator, HarmonyOS 6.0.1 (API 21), 127.0.0.1:5557, eba8c44, 2026-11-16)",
     "scope": "CrossPlatform/harmonyos-cyltabbar (entry)",
     "title": "Pushed pages are not localized: ‹ Back, page titles (System tab bar, Another plus button, cyl_pop / cyl_push) and row texts stay English",
     "evidence": "Code review while checking the screenshots (pages/TextPage, SystemTabs, AnotherTabBar, PopPushDemo)",
@@ -109,7 +109,7 @@
   },
   {
     "id": 13,
-    "status": "DONE (harmonyos-verify-replacement-page-eba8c44.jpeg: 替换页 3; Mate 70 Pro emulator, HarmonyOS 6.0.1 (API 21), 127.0.0.1:5557, eba8c44, 2026-11-16)",
+    "status": "DONE (harmonyos-verify-replacement-page-eba8c44.png: 替换页 3; Mate 70 Pro emulator, HarmonyOS 6.0.1 (API 21), 127.0.0.1:5557, eba8c44, 2026-11-16)",
     "scope": "CrossPlatform/harmonyos-cyltabbar (entry)",
     "title": "\"Replacement page N\" (issue #481 demo) is English only",
     "evidence": "Code review (reported by the CYLTableViewPlaceHolder session)",
@@ -118,7 +118,7 @@
   },
   {
     "id": 14,
-    "status": "DONE (harmonyos-verify-configuration-svga-eba8c44.jpeg: the first tap on 发现 right after pushing the page selects it; Mate 70 Pro emulator, HarmonyOS 6.0.1 (API 21), 127.0.0.1:5557, eba8c44, 2026-11-16)",
+    "status": "DONE (harmonyos-verify-configuration-svga-eba8c44.png: the first tap on 发现 right after pushing the page selects it; Mate 70 Pro emulator, HarmonyOS 6.0.1 (API 21), 127.0.0.1:5557, eba8c44, 2026-11-16)",
     "scope": "CrossPlatform/harmonyos-cyltabbar (cyltabbar)",
     "title": "The first tap on a tab right after pushing the configuration demo page does nothing; the next tap works",
     "evidence": "Emulator check of the SVGA demo (CYLTabBarController-folder session, b840da3, 127.0.0.1:5557)",
@@ -127,10 +127,10 @@
   },
   {
     "id": 15,
-    "status": "DONE (harmonyos-verify-home-end-eba8c44.jpeg: the last row (35. 右下角) scrolls fully above the tab bar; Mate 70 Pro emulator, HarmonyOS 6.0.1 (API 21), 127.0.0.1:5557, eba8c44, 2026-11-16)",
+    "status": "DONE (harmonyos-verify-home-end-eba8c44.png: the last row (35. 右下角) scrolls fully above the tab bar; Mate 70 Pro emulator, HarmonyOS 6.0.1 (API 21), 127.0.0.1:5557, eba8c44, 2026-11-16)",
     "scope": "CrossPlatform/harmonyos-cyltabbar (entry)",
     "title": "The last demo rows stay hidden behind the tab bar, the raised plus button and the gesture bar",
-    "evidence": "harmonyos-home-mate70pro-api21.jpeg (bottom rows under the bar; reported in PR #803)",
+    "evidence": "harmonyos-home-mate70pro-api21.png (bottom rows under the bar; reported in PR #803)",
     "cause": "The demo List has no end inset for the bar",
     "fix": "PR #803: List.contentEndOffset(120 vp) so every row can scroll above the bar"
   },
@@ -145,10 +145,10 @@
   },
   {
     "id": 17,
-    "status": "DONE (harmonyos-verify-home-eba8c44.jpeg: 不居中显示 row has the subtitle cyl_itemEdgeInsets：为零，Tab 铺满 TabBar; Mate 70 Pro emulator, HarmonyOS 6.0.1 (API 21), 127.0.0.1:5557, eba8c44, 2026-11-16)",
+    "status": "DONE (harmonyos-verify-home-eba8c44.png: 不居中显示 row has the subtitle cyl_itemEdgeInsets：为零，Tab 铺满 TabBar; Mate 70 Pro emulator, HarmonyOS 6.0.1 (API 21), 127.0.0.1:5557, eba8c44, 2026-11-16)",
     "scope": "CrossPlatform/harmonyos-cyltabbar (entry)",
     "title": "The row CYLFlatDesignTabBarItem 不居中显示（系统效果） has no subtitle, unlike its neighbours",
-    "evidence": "harmonyos-home-mate70pro-api21.jpeg (reported in PR #803)",
+    "evidence": "harmonyos-home-mate70pro-api21.png (reported in PR #803)",
     "cause": "Missing subtitle in appearanceRows",
     "fix": "PR #803: subtitle cyl_itemEdgeInsets: zero, the tabs fill the bar (localized)"
   },
@@ -163,7 +163,7 @@
   },
   {
     "id": 19,
-    "status": "DONE (harmonyos-verify-home-end-eba8c44.jpeg: row 28 边框: the bordered 5 is not clipped; Mate 70 Pro emulator, HarmonyOS 6.0.1 (API 21), 127.0.0.1:5557, eba8c44, 2026-11-16)",
+    "status": "DONE (harmonyos-verify-home-end-eba8c44.png: row 28 边框: the bordered 5 is not clipped; Mate 70 Pro emulator, HarmonyOS 6.0.1 (API 21), 127.0.0.1:5557, eba8c44, 2026-11-16)",
     "scope": "CrossPlatform/harmonyos-cyltabbar (cyltabbar)",
     "title": "A bordered text badge (the Border option) clips its text",
     "evidence": "PR #805 review",
@@ -181,7 +181,7 @@
   },
   {
     "id": 21,
-    "status": "DONE (harmonyos-verify-configuration-svga-eba8c44.jpeg: tab titles 首页 / 发现 / 消息 / 我的 and the page title in Chinese; Mate 70 Pro emulator, HarmonyOS 6.0.1 (API 21), 127.0.0.1:5557, eba8c44, 2026-11-16)",
+    "status": "DONE (harmonyos-verify-configuration-svga-eba8c44.png: tab titles 首页 / 发现 / 消息 / 我的 and the page title in Chinese; Mate 70 Pro emulator, HarmonyOS 6.0.1 (API 21), 127.0.0.1:5557, eba8c44, 2026-11-16)",
     "scope": "CrossPlatform/harmonyos-cyltabbar (cyltabbar, entry)",
     "title": "SVGA configuration demo: tab titles and the page title are English (Home, Discover, Message, Me) in the Chinese UI",
     "evidence": "harmonyos-port-svga-demo-page.png",
@@ -190,7 +190,7 @@
   },
   {
     "id": 22,
-    "status": "DONE (harmonyos-verify-configuration-svga-eba8c44.jpeg: the page shows 页面：svga-home / svga-discover; Mate 70 Pro emulator, HarmonyOS 6.0.1 (API 21), 127.0.0.1:5557, eba8c44, 2026-11-16)",
+    "status": "DONE (harmonyos-verify-configuration-svga-eba8c44.png: the page shows 页面：svga-home / svga-discover; Mate 70 Pro emulator, HarmonyOS 6.0.1 (API 21), 127.0.0.1:5557, eba8c44, 2026-11-16)",
     "scope": "CrossPlatform/harmonyos-cyltabbar (entry)",
     "title": "Configuration demo page: the labels \"identifier:\" and \"page:\" are English, and \"page: -\" shows no page",
     "evidence": "harmonyos-port-svga-demo-page.png",
@@ -217,7 +217,7 @@
   },
   {
     "id": 25,
-    "status": "DONE (harmonyos-verify-home-eba8c44.jpeg: 99+ and NEW centred on the icon corner; Mate 70 Pro emulator, HarmonyOS 6.0.1 (API 21), 127.0.0.1:5557, eba8c44, 2026-11-16)",
+    "status": "DONE (harmonyos-verify-home-eba8c44.png: 99+ and NEW centred on the icon corner; Mate 70 Pro emulator, HarmonyOS 6.0.1 (API 21), 127.0.0.1:5557, eba8c44, 2026-11-16)",
     "scope": "CrossPlatform/harmonyos-cyltabbar (cyltabbar)",
     "title": "Wide badges (99+, NEW) are anchored by their left end at the icon corner and grow only to the right, unlike iOS and Android",
     "evidence": "Code review of 3eb7381 / aaddad4 (PR #806, \"wide badges grow right\") against Example-Android CYLBadge.kt cyl_badgeOrigin (anchorRight + 2 dp - width / 2) and the iOS placement (center 2 pt right of the host's right edge)",
@@ -226,7 +226,7 @@
   },
   {
     "id": 26,
-    "status": "DONE (harmonyos-cvcm-issue26-good.jpeg, harmonyos-cvcm-issue26-all.jpeg; emulator Mate 70 Pro (HarmonyOS 6.0.0.112, API 21, x86_64; Rive / PAG .so excluded), 127.0.0.1:5555, 2026-11-17; CollectionViewClassifyMenu feat/harmony 518946b: tapping 好评(9) selects it and shows the 9 good reviews, hilog CYLTagList \"tap gesture 0-1\"; 全部 shows all 10 again)",
+    "status": "DONE (harmonyos-cvcm-issue26-good.png, harmonyos-cvcm-issue26-all.png; emulator Mate 70 Pro (HarmonyOS 6.0.0.112, API 21, x86_64; Rive / PAG .so excluded), 127.0.0.1:5555, 2026-11-17; CollectionViewClassifyMenu feat/harmony 518946b: tapping 好评(9) selects it and shows the 9 good reviews, hilog CYLTagList \"tap gesture 0-1\"; 全部 shows all 10 again)",
     "scope": "ChenYilong/CollectionViewClassifyMenu (harmony port; other repository, tracker docs/harmony-verification.md)",
     "title": "The review filter 好评(9) does not filter the list when tapped",
     "evidence": "harmonyos-push-*.jpeg on feat/harmony 98df838 (report of session chenyilong-de): reviews-all",
@@ -235,7 +235,7 @@
   },
   {
     "id": 27,
-    "status": "DONE (harmonyos-cvcm-issue27-plus.jpeg, harmonyos-cvcm-issue27-filter-open.jpeg; emulator Mate 70 Pro (HarmonyOS 6.0.0.112, API 21, x86_64; Rive / PAG .so excluded), 127.0.0.1:5555, 2026-11-17; CollectionViewClassifyMenu feat/harmony 518946b: tab-plus has accessibility description 按场景分组的筛选演示 and opens 查询筛选; menuLinkageFilter has description 多选筛选 and opens the filter panel)",
+    "status": "DONE (harmonyos-cvcm-issue27-plus.png, harmonyos-cvcm-issue27-filter-open.png; emulator Mate 70 Pro (HarmonyOS 6.0.0.112, API 21, x86_64; Rive / PAG .so excluded), 127.0.0.1:5555, 2026-11-17; CollectionViewClassifyMenu feat/harmony 518946b: tab-plus has accessibility description 按场景分组的筛选演示 and opens 查询筛选; menuLinkageFilter has description 多选筛选 and opens the filter panel)",
     "scope": "ChenYilong/CollectionViewClassifyMenu (harmony port; other repository, tracker docs/harmony-verification.md)",
     "title": "The plus button and the menu-linkage filter button have no accessibility text and do nothing when tapped",
     "evidence": "harmonyos-push-*.jpeg on feat/harmony 98df838 (report of session chenyilong-de): query-menu-linkage",
@@ -262,7 +262,7 @@
   },
   {
     "id": 30,
-    "status": "DONE (by design, B1: tab titles stay 10 fp and shrink toward 8 fp, then ellipsize, only when a long title such as 场景一：评价筛选 would not fit; harmonyos-push-*.jpeg)",
+    "status": "DONE (by design, B1: tab titles stay 10 fp and shrink toward 8 fp, then ellipsize, only when a long title such as 场景一：评价筛选 would not fit; harmonyos-push-*.jpeg). Superseded in this repository by the owner request of 2026-12-01: cyltabbar sizes tab slots by title width, titles stay 10 fp on one line (1b7fc6dc); the other repository keeps its own state until it moves its pin",
     "scope": "ChenYilong/CollectionViewClassifyMenu (harmony port; other repository, tracker docs/harmony-verification.md)",
     "title": "Bottom tab bar titles are small (8 fp) after the B1 fix",
     "evidence": "harmonyos-push-*.jpeg on feat/harmony 98df838 (report of session chenyilong-de)",
@@ -298,7 +298,7 @@
   },
   {
     "id": 34,
-    "status": "DONE (harmonyos-verify-pushed-page-eba8c44.jpeg: the navigation title fits on one line; Mate 70 Pro emulator, HarmonyOS 6.0.1 (API 21), 127.0.0.1:5557, eba8c44, 2026-11-16)",
+    "status": "DONE (harmonyos-verify-pushed-page-eba8c44.png: the navigation title fits on one line; Mate 70 Pro emulator, HarmonyOS 6.0.1 (API 21), 127.0.0.1:5557, eba8c44, 2026-11-16)",
     "scope": "CrossPlatform/harmonyos-cyltabbar (entry)",
     "title": "Pushed pages: a long navigation title (推入到系统 UITabBarController（另一个加号按钮）) wraps onto two lines and crowds the bar",
     "evidence": "harmonyos-emulator-pages-b7fdf26.png, harmonyos-system-tab-bar-plus-before-after.png (top panel)",
@@ -307,7 +307,7 @@
   },
   {
     "id": 35,
-    "status": "DONE (harmonyos-verify-keyboard-fixed-tab-bar.jpeg: CYLSearchViewController HarmonyOS example (KeyboardAvoidMode.RESIZE) built with cyltabbar 696efb5; with the keyboard up the tab bar stays behind it and the results fill up to the keyboard; after 取消 the bar is back at y 2563 px, unmoved; Mate 70 Pro emulator, HarmonyOS 6.0.1 (API 21), 127.0.0.1:5557, 2026-11-16)",
+    "status": "DONE (harmonyos-verify-keyboard-fixed-tab-bar.png: CYLSearchViewController HarmonyOS example (KeyboardAvoidMode.RESIZE) built with cyltabbar 696efb5; with the keyboard up the tab bar stays behind it and the results fill up to the keyboard; after 取消 the bar is back at y 2563 px, unmoved; Mate 70 Pro emulator, HarmonyOS 6.0.1 (API 21), 127.0.0.1:5557, 2026-11-16)",
     "scope": "CrossPlatform/harmonyos-cyltabbar (cyltabbar)",
     "title": "The tab bar moves up with the keyboard (it sits right above the keyboard while typing); it must stay fixed at the bottom, as on iOS",
     "evidence": "harmonyos-keyboard-moves-tab-bar-cylsearch.png cols. 2-3 (CYLSearchViewController HarmonyOS example on cyltabbar 3ddb96c, Mate 70 Pro emulator API 21, 2026-11-16 10:12; reported by the maintainer)",
@@ -334,7 +334,7 @@
   },
   {
     "id": 38,
-    "status": "DONE (harmonyos-verify-skin-row-picker.jpeg: 太空 / 海洋 / 网络图标 / 默认; Mate 70 Pro emulator, HarmonyOS 6.0.1 (API 21), 127.0.0.1:5557, eba8c44, 2026-11-16)",
+    "status": "DONE (harmonyos-verify-skin-row-picker.png: 太空 / 海洋 / 网络图标 / 默认; Mate 70 Pro emulator, HarmonyOS 6.0.1 (API 21), 127.0.0.1:5557, eba8c44, 2026-11-16)",
     "scope": "CrossPlatform/harmonyos-cyltabbar (entry)",
     "title": "The skin picker lists the skins' English names (Ocean, Network, Default, Grapefruit) in the Chinese UI",
     "evidence": "Emulator check 2026-11-16 (skin picker opened from 换肤)",
@@ -343,7 +343,7 @@
   },
   {
     "id": 39,
-    "status": "DONE (harmonyos-verify-skin-row-picker.jpeg: 当前：海洋 after Ocean; Mate 70 Pro emulator, HarmonyOS 6.0.1 (API 21), 127.0.0.1:5557, eba8c44, 2026-11-16)",
+    "status": "DONE (harmonyos-verify-skin-row-picker.png: 当前：海洋 after Ocean; Mate 70 Pro emulator, HarmonyOS 6.0.1 (API 21), 127.0.0.1:5557, eba8c44, 2026-11-16)",
     "scope": "CrossPlatform/harmonyos-cyltabbar (entry)",
     "title": "The skin row's subtitle stays at 当前：默认 after another skin is applied",
     "evidence": "Emulator check 2026-11-16 (Ocean applied, subtitle still 默认)",
@@ -352,7 +352,7 @@
   },
   {
     "id": 40,
-    "status": "DONE (harmonyos-verify-language-picker.jpeg: 🇺🇸 English, 🇨🇳 简体中文, 🇮🇳 हिन्दी, 🇪🇸 Español, 🇸🇦 العربية, 跟随系统, 取消, and the row 🌐 语言：🇨🇳 简体中文; Spanish and Arabic in harmonyos-verify-spanish.jpeg, harmonyos-verify-arabic.jpeg; Mate 70 Pro emulator, HarmonyOS 6.0.1 (API 21), 127.0.0.1:5557, 2026-11-16)",
+    "status": "DONE (harmonyos-verify-language-picker.png: 🇺🇸 English, 🇨🇳 简体中文, 🇮🇳 हिन्दी, 🇪🇸 Español, 🇸🇦 العربية, 跟随系统, 取消, and the row 🌐 语言：🇨🇳 简体中文; Spanish and Arabic in harmonyos-verify-spanish.png, harmonyos-verify-arabic.png; Mate 70 Pro emulator, HarmonyOS 6.0.1 (API 21), 127.0.0.1:5557, 2026-11-16)",
     "scope": "CrossPlatform/harmonyos-cyltabbar (entry)",
     "title": "The language picker offers only 跟随系统 / English / 简体中文, and the language row does not show the current language, unlike iOS",
     "evidence": "Emulator check 2026-11-16",
@@ -379,7 +379,7 @@
   },
   {
     "id": 43,
-    "status": "DONE (harmonyos-verify-scroll-sim-labels-mate70pro-api21.jpeg: 39. 自测：依次运行所有自动模拟… and the kind labels 恢复 / 自测 in Chinese; the case titles 1-38 stay English, as on iOS and Android)",
+    "status": "DONE (harmonyos-verify-scroll-sim-labels-mate70pro-api21.png: 39. 自测：依次运行所有自动模拟… and the kind labels 恢复 / 自测 in Chinese; the case titles 1-38 stay English, as on iOS and Android)",
     "scope": "CrossPlatform/harmonyos-cyltabbar (entry)",
     "title": "Scroll simulation rows: \"Self-test: run every automatic simulation…\" and the kind labels (Restore, Keep, N/A, Manual, Self-test) are English in the Chinese UI",
     "evidence": "Emulator check 2026-11-16 (Home, scroll simulation section)",

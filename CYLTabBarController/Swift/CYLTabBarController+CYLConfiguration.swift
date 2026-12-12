@@ -6,6 +6,12 @@
 //
 
 import UIKit
+#if canImport(CYLUtilsKit)
+import CYLUtilsKit
+#endif
+#if canImport(CYLBadge)
+import CYLBadge
+#endif
 #if SWIFT_PACKAGE
 import CYLAnimatedItemSwift // [EN] `cylTabBarAnimationURLWithOptionsEntryPoint`. [CN] 提供 `cylTabBarAnimationURLWithOptionsEntryPoint`。
 #endif
@@ -49,6 +55,7 @@ enum CYLConfigurationValues {
     static let themesListKey = "themes"
     static let themesBaseKey = "base"
     static let themesDarkKey = "dark"
+    static let themesDarkStyleKey = "darkStyle"
     static let themesInitialKey = "initial"
     static let themesManagerKey = "manager"
     /** [EN] Private: the folder of the configuration file, set by the file loader. [CN] 私有：配置文件所在目录，由文件加载方法设置。 */
@@ -540,6 +547,11 @@ enum CYLConfigurationValues {
                 attributes[key] = string
             }
         }
+        // [EN] The plus button's badge, as a tab's (PR #813, step 4). [CN] PlusButton 的角标，与 Tab 相同（PR #813 第 4 步）。
+        for key in CYLConfigurationBadges.itemKeys {
+            attributes[key] = value[key]
+        }
+        CYLConfigurationBadges.normalize(&attributes)
         return attributes
     }
 
@@ -580,6 +592,8 @@ enum CYLConfigurationValues {
         cylTabBarControllerKeepsLoadedTabBarItemIdentifiers, cylTabBarControllerLocalization,
         cylTabBarControllerConfigurationRoute, cylTabBarControllerManifestRoute, cylTabBarControllerIconRenderingMode,
         cylTabBarControllerIconColor, cylTabBarControllerSelectedIconColor,
+        // [EN] Badges (PR #813, step 4). [CN] 角标（PR #813 第 4 步）。
+        cylTabBarControllerBadgeAnimationType, cylTabBarItemBadgeBackgroundColor, cylTabBarItemBadgePositionAdjustment,
     ]
 
     static let knownItemKeys: [String] = [
@@ -598,6 +612,8 @@ enum CYLConfigurationValues {
         lottieLoopsWhenUnselected, pagURL, pagFilePath, pagSize, pagDarkURL, pagDarkFilePath, riveURL, riveFilePath, riveSize,
         riveDarkURL, riveDarkFilePath, riveDarkColors, gifURL, gifFilePath, gifSize, gifDarkURL, gifDarkFilePath,
         svgaURL, svgaFilePath, svgaSize, svgaDarkURL, svgaDarkFilePath,
+        // [EN] Badges (PR #813, step 4). [CN] 角标（PR #813 第 4 步）。
+        cylTabBarItemBadgeValue, cylTabBarItemBadgeAttributes,
     ]
 
     /** [EN] Case-insensitive edit distance (at most 64 characters); DEBUG hints only. [CN] 不区分大小写的编辑距离（最多 64 个字符），仅用于 DEBUG 提示。 */
@@ -904,6 +920,8 @@ enum CYLConfigurationValues {
         if let value = item[cylTabBarItemPlatforms] {
             item[cylTabBarItemPlatforms] = platformsValue(value)
         }
+        // [EN] The badge: a value as text, a style as a dictionary (rules 2 and 7). [CN] 角标：值转为文字，样式为字典（规则 2 与 7）。
+        CYLConfigurationBadges.normalize(&item)
         warnUnknownKeys(item.keys, known: knownItemKeys)
         for key in [lottieDarkColors, cylTabBarAnimationDarkColors, cylTabBarAnimationColors, riveDarkColors] {
             guard let value = item[key] else { continue }
@@ -956,7 +974,12 @@ enum CYLConfigurationValues {
     /** [EN] A configuration read from a file or a URL must describe at least one tab (B1, B2, D7). [CN] 从文件或 URL 读取的配置必须至少描述一个 Tab（B1、B2、D7）。 */
     static func tabsError(_ configuration: [String: Any]) -> NSError? {
         let items = configuration[cylTabBarControllerTabBarItemsAttributes]
-        if items is NSDictionary || (items as? [Any])?.contains(where: { $0 is NSDictionary }) == true {
+        // [EN] An item with no key is no tab: `{}`, `[]` and `[{}]` are refused, as on Android (`requireTabs`).
+        // [CN] 没有任何 key 的条目不是 Tab：`{}`、`[]` 与 `[{}]` 会被拒绝，与 Android（`requireTabs`）一致。
+        if let single = items as? NSDictionary, single.count > 0 {
+            return nil
+        }
+        if (items as? [Any])?.contains(where: { ($0 as? NSDictionary).map { $0.count > 0 } ?? false }) == true {
             return nil
         }
         return error(.noTabs, "The configuration has no tab: CYLTabBarControllerTabBarItemsAttributes is missing or empty (was an HTML page downloaded instead?).")
@@ -1086,6 +1109,13 @@ enum CYLConfigurationSkins {
         var info: [String: Any] = [Values.themesListKey: merged, Values.themesInitialKey: initial]
         info[Values.themesBaseKey] = base ?? identifiers.first
         info[Values.themesDarkKey] = dark
+        // [EN] A skin named as both themes is the one to keep in either system appearance: being listed as the dark one does not
+        //      make it a dark skin. [CN] 同时被指定为两种主题的皮肤是任一系统外观下都要保留的皮肤：仅被列为深色主题并不使它成为深色皮肤。
+        // [EN] On purpose `base` (the skin the configuration NAMES), not `baseIdentifier`: with no base named, the first skin by name is used,
+        //      and for { "dark", "light" } that is "dark", which must stay a dark skin (testASkinNamedAsBothThemesIsDarkOnlyWhenItSaysSo, last case).
+        // [CN] 有意使用 `base`（配置中写明的皮肤），而不是 `baseIdentifier`：没有写明基础皮肤时使用按名称排序的第一个皮肤，对 { "dark", "light" }
+        //      来说就是 "dark"，它必须仍是深色皮肤（testASkinNamedAsBothThemesIsDarkOnlyWhenItSaysSo 的最后一个用例）。
+        info[Values.themesDarkStyleKey] = dark == base ? nil : dark
         info[Values.themesManagerKey] = managerName
         return info
     }
@@ -1297,6 +1327,14 @@ extension CYLTabBarController {
         if let value = normalized[cylTabBarControllerPlusButton] {
             normalized[cylTabBarControllerPlusButton] = Values.plusButtonAttributesValue(value)
         }
+        if let value = normalized[cylTabBarControllerBadgeAnimationType] {
+            // [EN] A `CYLBadgeAnimationType` name or number; anything else is ignored (rule 7). [CN] `CYLBadgeAnimationType` 名称或数字；其他值被忽略（规则 7）。
+            let type = CYLBadgeAnimationType(attributeValue: value)
+            if type == nil {
+                Values.logInvalid(cylTabBarControllerBadgeAnimationType, value)
+            }
+            normalized[cylTabBarControllerBadgeAnimationType] = type.map { NSNumber(value: $0.rawValue) }
+        }
         // [EN] Lists of tab identifiers: an array of strings, or a comma-separated string. [CN] Tab 标识列表：字符串数组或逗号分隔的字符串。
         for key in [cylTabBarControllerLoginRequiredTabBarItemIdentifiers, cylTabBarControllerKeepsLoadedTabBarItemIdentifiers] {
             guard let list = normalized[key] else { continue }
@@ -1425,6 +1463,21 @@ extension CYLTabBarController {
         return configuration
     }
 
+    /**
+     * [EN] A configuration from Firebase Remote Config values, without Firebase (docs/Configuration-File.md, "Firebase
+     *      Remote Config"). Throws the parser's error for an invalid value, and `.noTabs` when no tab is left, so the app
+     *      keeps its defaults.
+     * [CN] 根据 Firebase Remote Config 的值生成配置，不依赖 Firebase（docs/Configuration-File.md，“Firebase Remote Config”）。值无效时抛出
+     *      解析器的错误，没有 Tab 时抛出 `.noTabs`，App 因此保留默认值。
+     */
+    class func cylConfiguration(remoteConfigValues values: [String: Any]) throws -> [String: Any] {
+        let configuration = try CYLTabBarConfigurationParser.dictionary(withRemoteConfigValues: values)
+        if let error = Values.tabsError(configuration) {
+            throw error
+        }
+        return configuration
+    }
+
     /** [EN] The path of a route, or a file-not-found error. [CN] 路由对应的路径；没有时抛出“文件不存在”错误。 */
     @objc(cyl_pathOfConfigurationRoute:error:)
     class func cylPathOfConfigurationRoute(_ route: Any?) throws -> String {
@@ -1486,6 +1539,11 @@ extension CYLTabBarController {
 
     // MARK: Skins
 
+    /** [EN] "light", "dark", "system" or a number, as `CYLTabBarControllerUserInterfaceStyle`; nil when it is none of them. [CN] 与 `CYLTabBarControllerUserInterfaceStyle` 相同："light"、"dark"、"system" 或数字；都不是时为 nil。 */
+    class func cylConfigurationUserInterfaceStyle(_ value: Any) -> UIUserInterfaceStyle? {
+        Values.userInterfaceStyleValue(value).flatMap { UIUserInterfaceStyle(rawValue: $0.intValue) }
+    }
+
     @objc(cyl_applyConfigurationThemes:)
     func cylApplyConfigurationThemes(_ normalizedConfiguration: [String: Any]) {
         guard let info = normalizedConfiguration[Values.themesKey] as? [String: Any] else { return }
@@ -1495,6 +1553,7 @@ extension CYLTabBarController {
         let manager = cylThemeManager()
         let themes = info[Values.themesListKey] as? [CYLTabBarConfigurationTheme] ?? []
         for theme in themes {
+            theme.cylIsDarkSkin = theme.identifier == info[Values.themesDarkStyleKey] as? String
             manager.addThemeIdentifier(theme.identifier as NSString, theme: theme)
         }
         let base = info[Values.themesBaseKey] as? String
@@ -1627,6 +1686,18 @@ extension CYLTabBarController {
     @objc(configurationWithRoute:error:)
     open class func configuration(withRoute route: String) throws -> [String: Any] {
         try cylConfiguration(route: route)
+    }
+
+    /**
+     [EN] A configuration from Firebase Remote Config values, without Firebase (docs/Configuration-File.md, "Firebase
+          Remote Config"). Throws the parser's error for an invalid value, and `.noTabs` when no tab is left, so the app
+          keeps its defaults.
+     [CN] 根据 Firebase Remote Config 的值生成配置，不依赖 Firebase（docs/Configuration-File.md，“Firebase Remote Config”）。值无效时抛出
+          解析器的错误，没有 Tab 时抛出 `.noTabs`，App 因此保留默认值。
+     */
+    @objc(configurationWithRemoteConfigValues:error:)
+    open class func configuration(withRemoteConfigValues values: [String: Any]) throws -> [String: Any] {
+        try cylConfiguration(remoteConfigValues: values)
     }
 
     /**

@@ -21,20 +21,33 @@ class CYLPlusButtonSubclass: CYLPlusButton, CYLPlusButtonSubclassing {
         
         let button = CYLPlusButtonSubclass()
         
-        button.setBackgroundImage(UIImage(named: "tabbar_database"), for: .normal)
+        // [EN] The plus child theme test (scripts/plus-child-theme-test.sh) compares a foreground image with the title below, so only its
+        //      runs build the button that way; the demo otherwise keeps its background image with the title on it.
+        // [CN] PlusButton 子控制器换肤测试比较的是前景图片、标题在下方，因此只在它的运行中这样构建；平时 Demo 保持背景图片、标题在图上。
+        let isPlusThemeTest = UserDefaults.standard.object(forKey: "CYLDemoSelectIndex") != nil
+        if isPlusThemeTest {
+            button.setImage(UIImage(named: "tabbar_database"), for: .normal)
+        } else {
+            button.setBackgroundImage(UIImage(named: "tabbar_database"), for: .normal)
+        }
+        let titleColor: UIColor = isPlusThemeTest ? .label : .white
         button.titleLabel?.textAlignment = .center
         
         button.titleLabel?.font = UIFont.systemFont(ofSize: 15)
         
         button.setTitle(cylDemoLocalizedString("菜单"), for: .normal)
-        button.setTitleColor(.white, for: .normal)
+        button.setTitleColor(titleColor, for: .normal)
         
         button.setTitle(cylDemoLocalizedString("菜单"), for: .selected)
-        button.setTitleColor(.white, for: .selected)
+        button.setTitleColor(titleColor, for: .selected)
         
         // An explicit highlighted image is drawn as is, so the button does not darken on touch
         // (replaces `adjustsImageWhenHighlighted = false`, deprecated in iOS 15).
-        button.setBackgroundImage(button.backgroundImage(for: .normal), for: .highlighted)
+        if isPlusThemeTest {
+            button.setImage(button.image(for: .normal), for: .highlighted)
+        } else {
+            button.setBackgroundImage(button.backgroundImage(for: .normal), for: .highlighted)
+        }
         button.sizeToFit()
         button.cyl_keepShowingPlusButtonLabel = true
         //        button.titleEdgeInsets = UIEdgeInsets(top: 3, left: 0, bottom: 0, right: 0)

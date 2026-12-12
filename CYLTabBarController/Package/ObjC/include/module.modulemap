@@ -1,4 +1,25 @@
+// [EN] Swift Package Manager module map of the CYLTabBarControllerObjC target. The folder links to every header of the tab bar so that the headers find
+//      each other by name; only the umbrella header's imports belong to the module, so the others are excluded (no -Wincomplete-umbrella warning).
+// [CN] CYLTabBarControllerObjC target 的 Swift Package Manager module map。本目录链接 TabBar 的全部头文件，使头文件能按名称互相找到；
+//      只有伞头文件导入的头文件属于该模块，其余排除（不再有 -Wincomplete-umbrella 警告）。
 module CYLTabBarControllerObjC {
     umbrella header "CYLTabBarControllerObjC.h"
+    exclude header "CYLTabBarController/CYLTabBarController.h"
+    exclude header "CYLFlatDesignTabBar.h"
+    exclude header "CYLFlatDesignTabBarButton.h"
+    exclude header "CYLFlatDesignTabBarHideTabBar.h"
+    exclude header "CYLFlatDesignTabBarItem.h"
+    exclude header "CYLGIFTabBarItemAnimator.h"
+    exclude header "CYLLottieTabBarItemAnimator.h"
+    exclude header "CYLPAGTabBarItemAnimator.h"
+    exclude header "CYLRiveTabBarItemAnimator.h"
+    exclude header "CYLSVGATabBarItemAnimator.h"
+    exclude header "CYLTabBarItemAnimationEngine.h"
+    exclude header "CYLTabBarItemAnimationService.h"
+    exclude header "UIControl+CYLTabBarItemAnimation.h"
+    exclude header "UINavigationController+CYLFlatDesignTabBarPrivate.h"
+    exclude header "_CYLFlatDesignTabBarControllerTransitionAnimator.h"
+    exclude header "_CYLFlatDesignTabBarControllerTransitionContext.h"
+    exclude header "_CYLFlatDesignTabBarParallaxOverlayView.h"
     export *
 }

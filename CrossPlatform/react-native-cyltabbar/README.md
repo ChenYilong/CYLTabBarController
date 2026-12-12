@@ -1,4 +1,4 @@
-# react-native-cyltabbar
+# cyl-tab-bar-controller-react-native
 
 CYLTabBarController (iOS) and its Android port as a React Native Fabric component
 
@@ -6,7 +6,7 @@ CYLTabBarController (iOS) and its Android port as a React Native Fabric componen
 
 
 ```sh
-npm install react-native-cyltabbar
+npm install cyl-tab-bar-controller-react-native
 ```
 
 
@@ -14,7 +14,7 @@ npm install react-native-cyltabbar
 
 
 ```js
-import { CyltabbarView } from "react-native-cyltabbar";
+import { CyltabbarView } from "cyl-tab-bar-controller-react-native";
 
 // ...
 
@@ -35,3 +35,5 @@ MIT
 ---
 
 Made with [create-react-native-library](https://github.com/callstack/react-native-builder-bob)
+
+`onBottomOverlayInsetChange` (UNVERIFIED): reports the height the bar covers (0 while hidden); use it as a list's bottom content padding.

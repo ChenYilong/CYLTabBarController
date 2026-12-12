@@ -4,6 +4,9 @@
 
 package com.cyl.tabbar
 
+import com.cyl.animateditem.cyl_userInterfaceStyle
+import com.cyl.animateditem.cyl_setUserInterfaceStyle
+import com.cyl.animateditem.cyl_styleConfiguration
 import android.content.Context
 import android.os.Handler
 import android.os.Looper
@@ -22,7 +25,19 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentActivity
 import androidx.fragment.app.FragmentManager
+import com.chenyilong.cyldeallocblockexecutor.LifecycleEvent
+import com.chenyilong.cyldeallocblockexecutor.LifecycleRegistry
+import com.chenyilong.cyldeallocblockexecutor.LifecycleTiming
 import java.util.WeakHashMap
+
+/**
+ * [EN] Ids of the pages containers. The activity's FragmentManager looks a container up with `findViewById` over the whole window, so the id must
+ *      be unique there. `View.generateViewId()` counts up from 1, where a host numbers its own views too (React Native view tags), so these start
+ *      high, below the resource ids (0x01000000 and up).
+ * [CN] 页面容器的 id。Activity 的 FragmentManager 用 `findViewById` 在整个窗口中查找容器，因此该 id 在窗口内必须唯一。`View.generateViewId()` 从 1 递增，
+ *      宿主也在这个区间给自身视图编号（React Native 的视图 tag），所以这里从较大的值开始，且低于资源 id（0x01000000 起）。
+ */
+private val cylNextPagesContainerId = java.util.concurrent.atomic.AtomicInteger(0x00C00000)
 
 /**
  * [EN] `CYLTabBarController` for Android: the pages (Fragments) above a `CYLTabBar`, selected by index, with the
@@ -72,7 +87,7 @@ open class CYLTabBarController(val activity: FragmentActivity) {
      * [EN] The container of the pages. [CN] 页面容器。
      */
     val pagesContainer: FrameLayout = CYLTabBarPagesContainer(activity, this).apply {
-        id = View.generateViewId()
+        id = cylNextPagesContainerId.getAndIncrement()
         // [EN] The root view does not clip (the plus button rises above the bar), so the pages clip themselves to their bounds. [CN] 根视图不裁剪（PlusButton 凸出 TabBar），因此页面自己按边界裁剪。
         outlineProvider = android.view.ViewOutlineProvider.BOUNDS
         clipToOutline = true
@@ -102,7 +117,17 @@ open class CYLTabBarController(val activity: FragmentActivity) {
     /**
      * [EN] A bar floating over the pages (FlatDesign, Liquid Glass) is their bottom inset, so a list can scroll its last rows above it. [CN] 浮在页面之上的 TabBar（扁平样式、液态玻璃）作为页面的底部 inset，列表可把最后几行滚到 TabBar 上方。
      */
-    private fun pagesBottomInset(): Int = if (tabBar.styleRenderer.drawsPagesUnderTabBar) cyl_overlayTabBarHeight() else 0
+    private fun pagesBottomInset(): Int =
+        if (tabBar.styleRenderer.drawsPagesUnderTabBar) maxOf(cyl_overlayTabBarHeight(), tabBar.height) else 0
+
+    /**
+     * [EN] UNVERIFIED (written without a compiler or a device). The bottom inset the pages last got: the bar's height is known only after it
+     *      is laid out, and changes with the style, the plus button, the font scale and the navigation bar, but the insets were dispatched
+     *      only when the window's insets changed, so a page could keep a smaller (or zero) inset and its last rows stayed under the bar.
+     * [CN] 未验证（没有编译器和设备）。页面上一次收到的底部 inset：TabBar 的高度要等布局后才知道，并随样式、加号按钮、字体缩放与导航栏变化，
+     *      但 insets 只在窗口 insets 变化时分发，页面可能保留较小（或为零）的 inset，最后几行就留在 TabBar 下面。
+     */
+    private var lastPagesBottomInset = -1
 
     /**
      * [EN] The part of the window's system bars that overlaps this view on screen. [CN] 窗口系统栏与本视图在屏幕上重叠的部分。
@@ -124,6 +149,12 @@ open class CYLTabBarController(val activity: FragmentActivity) {
     }
 
     /**
+     * [EN] The [CYLTabBarHostView] showing this bar: its pages are empty, so the glass samples what is behind the host.
+     * [CN] 显示本 TabBar 的 [CYLTabBarHostView]：其页面为空，因此玻璃取样宿主后面的内容。
+     */
+    internal var cyl_backdropHost: View? = null
+
+    /**
      * [EN] A bar that shows the pages through it (FlatDesign's blur, Liquid Glass) draws again when the pages changed in this
      *      frame (scrolling, an animation), and only then: invalidating it on every frame asked for the next frame forever
      *      (60 fps while idle), which kept the main thread busy and delayed switching pages.
@@ -131,7 +162,8 @@ open class CYLTabBarController(val activity: FragmentActivity) {
      *      使主线程一直忙碌，延迟页面切换。
      */
     private val backdropListener = android.view.ViewTreeObserver.OnPreDrawListener {
-        if (tabBar.styleRenderer.drawsPagesUnderTabBar && pagesContainer.isDirty) tabBar.invalidate()
+        if (tabBar.styleRenderer.drawsPagesUnderTabBar &&
+            (cyl_backdropHost?.let { host -> com.cyl.animateditem.cyl_viewsBehind(host).any { it.isDirty } } ?: pagesContainer.isDirty)) tabBar.invalidate()
         true
     }
 
@@ -146,6 +178,12 @@ open class CYLTabBarController(val activity: FragmentActivity) {
     init {
         view.addView(pagesContainer, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
         view.addView(tabBar, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        // [EN] Dispatch the pages' bottom inset again when the bar's laid-out height changes. [CN] TabBar 布局后的高度变化时，重新分发页面的底部 inset。
+        tabBar.addOnLayoutChangeListener { _, _, top, _, bottom, _, oldTop, _, oldBottom ->
+            if (bottom - top == oldBottom - oldTop) return@addOnLayoutChangeListener
+            val inset = pagesBottomInset()
+            if (inset != lastPagesBottomInset) ViewCompat.requestApplyInsets(view)
+        }
         // [EN] Edge-to-edge windows (forced from Android 15) draw under the system bars, as iOS does: the pages keep clear of
         //      the status bar and the sides, and the tab bar grows by the navigation bar like iOS's bottom safe area, so the
         //      system bar no longer covers or cuts the items. The bars' insets stop here; the keyboard's go on to the pages.
@@ -154,7 +192,8 @@ open class CYLTabBarController(val activity: FragmentActivity) {
         ViewCompat.setOnApplyWindowInsetsListener(view) { _, insets ->
             receivedInsetsSinceAttach = true
             applySafeArea(insets.getInsets(SYSTEM_BAR_TYPES))
-            WindowInsetsCompat.Builder(insets).setInsets(SYSTEM_BAR_TYPES, Insets.of(0, 0, 0, pagesBottomInset())).build()
+            lastPagesBottomInset = pagesBottomInset()
+            WindowInsetsCompat.Builder(insets).setInsets(SYSTEM_BAR_TYPES, Insets.of(0, 0, 0, lastPagesBottomInset)).build()
         }
         // [EN] A controller shown in place of another (`setContentView` again, e.g. to switch styles) may get no insets: AppCompat's
         //      action bar layout passes them to its content only when they change. Then the safe area is worked out from the
@@ -184,10 +223,36 @@ open class CYLTabBarController(val activity: FragmentActivity) {
             }
         })
         // [EN] The activity pausing (a call, another app, the recents screen) shows a bar hidden by scrolling (#13). [CN] Activity 暂停（来电、其他 App、最近任务）时恢复滚动隐藏的 TabBar（#13）。
+        // [EN] The activity being destroyed runs the controller's teardown blocks (CYLDeallocBlockExecutor), like `dealloc` on iOS: the memory callbacks below unregister there.
+        // [CN] Activity 销毁时运行控制器的销毁块（CYLDeallocBlockExecutor），与 iOS 的 `dealloc` 相同：下面的内存回调在此注销。
         activity.lifecycle.addObserver(androidx.lifecycle.LifecycleEventObserver { _, event ->
-            if (event == androidx.lifecycle.Lifecycle.Event.ON_PAUSE) cyl_restoreTabBarHiddenByScroll()
+            when (event) {
+                androidx.lifecycle.Lifecycle.Event.ON_PAUSE -> cyl_restoreTabBarHiddenByScroll()
+                androidx.lifecycle.Lifecycle.Event.ON_DESTROY -> {
+                    // [EN] The theme managers outlive the activity: a listener left behind keeps it alive and rebuilds its tabs at every skin change. [CN] 主题管理器的生命周期长于 Activity：残留的监听器会使其无法回收，并在每次换肤时重建它的 Tab。
+                    CYLThemeManager.defaultManager.removeListener(themeListener)
+                    cyl_themeManager.removeListener(themeListener)
+                    liveFragmentTags.remove(fragmentTag)
+                    cylLifecycleCallbacks.runDealloc()
+                }
+                else -> Unit
+            }
         })
+        liveFragmentTags.add(fragmentTag)
         registerActive(this)
+    }
+
+    /**
+     * [EN] A recreated activity (a light / dark switch without `configChanges`) restores the pages of the destroyed controller; this controller
+     *      adds its own, so the restored ones are removed, or every recreation would stack one more set. A living controller's pages are kept.
+     * [CN] 重建的 Activity（切换深浅色且未声明 `configChanges`）会恢复已销毁控制器的页面；本控制器会添加自己的页面，因此移除恢复的页面，否则每次重建都会
+     *      多叠一套。仍存活的控制器的页面保持不变。
+     */
+    private fun cyl_removeRestoredPages(transaction: androidx.fragment.app.FragmentTransaction) {
+        for (page in fragmentManager.fragments) {
+            val owner = restoredPageTag.matchEntire(page.tag ?: continue)?.groupValues?.get(1) ?: continue
+            if (owner !in liveFragmentTags && page !in viewControllers) transaction.remove(page)
+        }
     }
 
     /**
@@ -230,6 +295,7 @@ open class CYLTabBarController(val activity: FragmentActivity) {
             return
         }
         val transaction = fragmentManager.beginTransaction()
+        cyl_removeRestoredPages(transaction)
         viewControllers.forEachIndexed { index, page ->
             if (!page.isAdded) transaction.add(pagesContainer.id, page, "$fragmentTag-$index")
             // [EN] A tab unloaded by a memory warning creates its view again when selected (#426). [CN] 被内存警告卸载的 Tab 在选中时重新创建视图（#426）。
@@ -259,6 +325,7 @@ open class CYLTabBarController(val activity: FragmentActivity) {
         set(value) {
             field = value
             tabBar.styleRenderer = CYLTabBarStyleRenderer.forStyle(value)
+            cylSyncThemeInterfaceStyle()
             ViewCompat.requestApplyInsets(view)
             view.requestLayout()
         }
@@ -278,11 +345,11 @@ open class CYLTabBarController(val activity: FragmentActivity) {
     var tabBarItemsAttributes: List<Map<String, Any?>> = emptyList()
         private set
     /**
-     * [EN] The tab bar height, in dp. Without a value set, the system tab bar's height in the activity's theme
-     *      (`CYLConstants.cyl_systemTabBarHeight`: 80 with Material 3); a value the app sets wins.
-     * [CN] TabBar 高度（dp）。未设置时为 activity 主题中系统 TabBar 的高度（`CYLConstants.cyl_systemTabBarHeight`：Material 3 为 80）；App 设置的值优先。
+     * [EN] The tab bar height, in dp. Without a value set, the current Android system navigation bar's
+     *      (`CYLConstants.CYLDefaultTabBarHeight`, 64, the current Android system navigation bar); a value the app sets wins.
+     * [CN] TabBar 高度（dp）。未设置时为 `CYLConstants.CYLDefaultTabBarHeight`（64，当前 Android 系统导航栏高度）；App 设置的值优先。
      */
-    var tabBarHeight: Float = CYLConstants.cyl_systemTabBarHeight(activity)
+    var tabBarHeight: Float = CYLConstants.CYLDefaultTabBarHeight
         set(value) { field = value; tabBar.requestLayout() }
     var imageInsets: CYLEdgeInsets = CYLEdgeInsets.zero
         set(value) { field = value; tabBar.requestLayout() }
@@ -355,6 +422,14 @@ open class CYLTabBarController(val activity: FragmentActivity) {
         set(value) { tabBarStyleType = if (value) CYLEnums.CYLTabBarStyleType.LiquidGlass else CYLEnums.CYLTabBarStyleType.FlatDesign }
     var allowsVerticalBar: Boolean = false
     var viewDidLayoutSubviewsBlock: CYLViewDidLayoutSubViewsBlock? = null
+    // [EN] The callbacks of this controller (CYLDeallocBlockExecutor, as on iOS). The layout block is the keyed `.end` callback `cyl.core.layoutBlock` on `viewDidLayoutSubviews`; it reads `viewDidLayoutSubviewsBlock` when it runs.
+    // [CN] 本控制器的回调（CYLDeallocBlockExecutor，与 iOS 相同）。布局 block 是 viewDidLayoutSubviews 上带 key 的 `.end` 回调 `cyl.core.layoutBlock`，执行时读取 `viewDidLayoutSubviewsBlock`。
+    private val cylLifecycleCallbacks = LifecycleRegistry.of(this).also {
+        // [EN] The core dispatches `.end` of the layout event itself, where the block runs today. [CN] 核心自己在原来执行 block 的位置派发布局事件的 `.end`。
+        it.setManualLifecycleDispatch(true, setOf(LifecycleEvent.viewDidLayoutSubviews), setOf(LifecycleTiming.end))
+        registerLayoutBlockCallback(it, false)
+        registerMemoryWarningCallback(it)
+    }
     /**
      * [EN] The animation file of each animated tab, in tab order (`CYLTabBarAnimation…` and the library keys). [CN] 每个有动画的 Tab 的动画文件，按 Tab 顺序。
      */
@@ -567,10 +642,109 @@ open class CYLTabBarController(val activity: FragmentActivity) {
         identifierList(normalized[CYLConstants.CYLTabBarControllerLoginRequiredTabBarItemIdentifiers])?.let { cyl_loginRequiredTabBarItemIdentifiers = it }
         CYLTabBarConfiguration.boolValue(normalized[CYLConstants.CYLTabBarControllerUnloadsUnselectedViewsOnMemoryWarning])?.let { unloadsUnselectedViewsOnMemoryWarning = it }
         identifierList(normalized[CYLConstants.CYLTabBarControllerKeepsLoadedTabBarItemIdentifiers])?.let { cyl_keepsLoadedTabBarItemIdentifiers = it }
+        cyl_badgeAnimationTypeOfConfiguration = CYLConfigurationBadges.animationType(normalized[CYLConstants.CYLTabBarControllerBadgeAnimationType])
+        // [EN] The badges belong to the kept tabs (rule 3): a tab left out by its platforms, version or missing page takes its badge along.
+        // [CN] 角标属于保留下来的 Tab（规则 3）：因平台、版本或缺少页面被排除的 Tab 连同其角标一起移除。
+        cyl_configurationBadgeStyles = items.map { CYLConfigurationBadges.style(it) }
+        @Suppress("UNCHECKED_CAST")
+        val plusBadge = CYLConfigurationBadges.style(normalized[CYLConstants.CYLTabBarControllerPlusButton] as? Map<String, Any?>)
         setViewControllers(pages, items)
         cyl_adoptPendingPages()
         (normalized[CYLConfigurationThemes.INFO_KEY] as? CYLConfigurationThemes.Info)?.let { cyl_applyConfigurationThemes(it) }
+        cyl_applyConfigurationBadges(plusBadge)
         cyl_didInitialize()
+    }
+
+    // MARK: - Badges of a configuration 配置中的角标
+
+    /**
+     * [EN] `CYLTabBarControllerBadgeAnimationType` of the configuration: the animation of a configuration badge without one of its own. null: none.
+     * [CN] 配置的 `CYLTabBarControllerBadgeAnimationType`：没有自身动画的配置角标所用的动画。null：无。
+     */
+    var cyl_badgeAnimationTypeOfConfiguration: CYLEnums.CYLBadgeAnimationType? = null
+        private set
+
+    /** [EN] Each kept tab's badge style from the configuration (null: none), by tab index. [CN] 配置中每个保留 Tab 的角标样式（null 表示无），按 Tab 下标。 */
+    private var cyl_configurationBadgeStyles: List<Map<String, Any?>?> = emptyList()
+
+    /** [EN] The badge look the current skin gives every tab (`CYLTabBarItemBadgeBackgroundColor`, `…PositionAdjustment`). [CN] 当前皮肤给所有 Tab 的角标外观。 */
+    private var cyl_themeBadgeStyle: Map<String, Any?> = emptyMap()
+
+    /**
+     * [EN] Shows the configuration's badges once the tab buttons (and the plus button) exist, once: a later skin switch, `updateTabBarItemAtIndex`
+     *      or reload never brings a file badge back (rule 5), and a badge the app showed before the buttons were ready wins.
+     * [CN] Tab 按钮（与 PlusButton）存在后显示配置中的角标，只显示一次：之后的换肤、`updateTabBarItemAtIndex` 或重新加载不会恢复文件中的角标（规则 5），
+     *      按钮就绪前 App 已显示的角标优先。
+     */
+    private fun cyl_applyConfigurationBadges(plusStyle: Map<String, Any?>?) {
+        val styles = cyl_configurationBadgeStyles
+        if (styles.all { it == null } && plusStyle == null) return
+        val fallback = cyl_badgeAnimationTypeOfConfiguration ?: CYLEnums.CYLBadgeAnimationType.None
+        val items = tabBarItems
+        performWhenTabBarItemsReady { controller ->
+            // [EN] The tabs were replaced before the buttons were ready: the file's badges belonged to the old ones. [CN] 按钮就绪前 Tab 已被替换：文件中的角标属于旧的 Tab。
+            if (controller.tabBarItems.size != items.size) return@performWhenTabBarItemsReady
+            controller.tabBarItems.forEachIndexed { index, item ->
+                styles.getOrNull(index)?.let { style -> cyl_applyConfigurationBadge(item, style, fallback) }
+            }
+            if (plusStyle != null) controller.cyl_whenPlusButtonReady { plus ->
+                if (!plus.cylIsShowBadge()) CYLConfigurationBadges.show(plus, plusStyle, fallback)
+            }
+        }
+    }
+
+    /** [EN] One tab's file badge, unless the app badged the tab first. [CN] 一个 Tab 的文件角标，除非 App 已先为该 Tab 设置角标。 */
+    private fun cyl_applyConfigurationBadge(item: CYLTabBarItem, style: Map<String, Any?>, fallback: CYLEnums.CYLBadgeAnimationType) {
+        val button = item.cyl_visiableTabButton
+        if (button == null) {
+            // [EN] A tab without a button (rule 6): kept on its item. [CN] 没有按钮的 Tab（规则 6）：保存在其 item 上。
+            CYLConfigurationBadges.text(style[CYLBadgeAttributeKey.VALUE]).takeIf { it.isNotEmpty() && item.badgeValue == null }?.let { item.badgeValue = it }
+            return
+        }
+        if (button.isShowingBadge || button.cylIsShowBadge() || item.badgeValue != null) return
+        CYLConfigurationBadges.show(button, cyl_themeBadgeStyle + style, fallback)
+    }
+
+    /** [EN] Runs `block` with the plus button, now or once a layout adds it (it can join after the tab buttons). [CN] 用 PlusButton 执行 `block`，立即或在布局加入它之后（它可能晚于 Tab 按钮）。 */
+    private fun cyl_whenPlusButtonReady(block: (CYLPlusButton) -> Unit) {
+        tabBar.plusButton?.takeIf { it.width > 0 }?.let { return block(it) }
+        tabBar.addOnLayoutChangeListener(object : View.OnLayoutChangeListener {
+            override fun onLayoutChange(v: View, left: Int, top: Int, right: Int, bottom: Int, oldLeft: Int, oldTop: Int, oldRight: Int, oldBottom: Int) {
+                val plus = tabBar.plusButton?.takeIf { it.width > 0 } ?: return
+                tabBar.removeOnLayoutChangeListener(this)
+                block(plus)
+            }
+        })
+    }
+
+    /**
+     * [EN] The badge look (not the value) on every tab button: the skin's `CYLTabBarItemBadgeBackgroundColor` / `…PositionAdjustment`, under the
+     *      tab's own `CYLTabBarItemBadgeAttributes`. Run after every rebuild of the buttons, so a runtime badge keeps the skin's look.
+     * [CN] 每个 Tab 按钮的角标外观（不含值）：皮肤的 `CYLTabBarItemBadgeBackgroundColor` / `…PositionAdjustment`，其上为该 Tab 自己的
+     *      `CYLTabBarItemBadgeAttributes`。每次重建按钮后执行，使运行时的角标也保持皮肤的外观。
+     */
+    private fun cyl_applyBadgeLook(previousThemeKeys: Set<String> = emptySet()) {
+        val theme = cyl_themeBadgeStyle
+        if (theme.isEmpty() && previousThemeKeys.isEmpty()) return
+        performWhenTabBarItemsReady { controller ->
+            controller.tabBar.tabBarButtonArray.forEachIndexed { index, button ->
+                val own = cyl_configurationBadgeStyles.getOrNull(index).orEmpty()
+                val reset = previousThemeKeys - theme.keys - own.keys
+                val look = theme.filterKeys { it !in own } + own.filterKeys { it in theme || it in previousThemeKeys }
+                // [EN] Both places a tab badge can live: the button (the View badge API) and its icon anchor (`badgeValue`).
+                // [CN] Tab 角标可能所在的两处：按钮（View 角标 API）与其图标锚点（`badgeValue`）。
+                if (reset.isNotEmpty() || look.isNotEmpty()) {
+                    for (host in listOf(button, button.badgeAnchorView)) cyl_restyleBadgeHost(host, reset, look)
+                }
+            }
+        }
+    }
+
+    /** [EN] Resets `reset`, applies `look`, and shows a shown badge again with them. [CN] 重置 `reset`、应用 `look`，并用它们重新显示已显示的角标。 */
+    private fun cyl_restyleBadgeHost(host: View, reset: Set<String>, look: Map<String, Any?>) {
+        if (reset.isNotEmpty()) host.cylResetBadgeAttributes(reset)
+        if (look.isNotEmpty()) host.cylApplyBadgeAttributes(look)
+        CYLConfigurationBadges.restyleShownBadge(host)
     }
 
     /**
@@ -591,9 +765,15 @@ open class CYLTabBarController(val activity: FragmentActivity) {
         if (current == null) manager.currentThemeIdentifier = info.initial
         val keepsChoice = current != null && current != info.base && current != info.dark
         val dark = info.dark
-        if (dark != null && manager.identifierForTrait == null && !keepsChoice) {
-            val base = info.base
-            manager.identifierForTrait = { isDark -> if (isDark) dark else base }
+        if (dark != null && !keepsChoice) {
+            if (manager.identifierForTrait == null) {
+                val base = info.base
+                manager.identifierForTrait = { isDark -> if (isDark) dark else base }
+            }
+            // [EN] Also when the shared manager already follows the mode: an activity recreated after a light / dark switch (no `configChanges`) gets a new
+            //      controller in the same process, which must pick the skin of the NEW mode (reported by the CYLTableViewPlaceHolder session, 2026-11-27).
+            // [CN] 共享的管理器已在跟随模式时也要更新：切换浅色 / 深色后重建的 Activity（未声明 `configChanges`）在同一进程中得到新的控制器，必须选用「新」模式的皮肤
+            //      （CYLTableViewPlaceHolder 会话报告，2026-11-27）。
             manager.updateThemeForTraitCollection(activity.resources.configuration)
         }
     }
@@ -663,23 +843,31 @@ open class CYLTabBarController(val activity: FragmentActivity) {
         cyl_pagesHost?.cyl_pagesDidChange()
         commitPages()
         tabBar.cyl_reloadTabButtons()
+        // [EN] New buttons get the skin's badge look again (a carried-over badge keeps it). [CN] 新按钮重新获得皮肤的角标外观（转移过来的角标保持该外观）。
+        cyl_applyBadgeLook()
         cyl_addTabBarItemAnimations()
         loadImageURLs()
         cyl_applyLaunchTabBarThemeIfNeeded()
         cyl_applyNavigationTitleOfSelectedPage()
-        viewDidLayoutSubviewsBlock?.invoke(this)
+        // [EN] Every new set of tabs (also a theme switch and a reload) lets the one-time layout block run once more, as on iOS (`cylRearmViewDidLayoutSubviewsBlockInvokeOnce`).
+        // [CN] 每次重新设置 Tab（包括换肤与重新加载）都让只执行一次的布局 block 再执行一次，与 iOS 相同（`cylRearmViewDidLayoutSubviewsBlockInvokeOnce`）。
+        cylLifecycleCallbacks.rearmLifecycleCallback(LAYOUT_BLOCK_KEY)
+        cylLifecycleCallbacks.invokeLifecycleCallbacks(LifecycleEvent.viewDidLayoutSubviews, LifecycleTiming.end)
     }
 
     private fun makeItem(attributes: Map<String, Any?>): CYLTabBarItem {
         val item = CYLTabBarItem(attributes)
-        (attributes[CYLConstants.CYLTabBarItemImage] as? String)?.let { item.image = CYLTabBarConfiguration.drawable(activity, it) }
-        (attributes[CYLConstants.CYLTabBarItemSelectedImage] as? String)?.let { item.selectedImage = CYLTabBarConfiguration.drawable(activity, it) }
+        val styled = tabBar.cyl_styleConfiguration()
+        // [EN] While a skin styles the bar, images are also looked up for its night mode (`drawable-night` resources). [CN] 皮肤设置 TabBar 样式时，图片也按其夜间模式查找（`drawable-night` 资源）。
+        val imageContext = cyl_imageContext(styled)
+        (attributes[CYLConstants.CYLTabBarItemImage] as? String)?.let { item.image = CYLTabBarConfiguration.drawable(imageContext, it) }
+        (attributes[CYLConstants.CYLTabBarItemSelectedImage] as? String)?.let { item.selectedImage = CYLTabBarConfiguration.drawable(imageContext, it) }
         (attributes[CYLConstants.CYLTabBarItemImage] as? android.graphics.drawable.Drawable)?.let { item.image = it }
         (attributes[CYLConstants.CYLTabBarItemSelectedImage] as? android.graphics.drawable.Drawable)?.let { item.selectedImage = it }
         // [EN] `CYLTabBarItemDarkImage` / `CYLTabBarItemSelectedDarkImage` in night mode, as iOS picks them in Dark Mode. [CN] 夜间模式下使用 `CYLTabBarItemDarkImage` / `CYLTabBarItemSelectedDarkImage`，与 iOS 深色模式一致。
-        if ((activity.resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) == android.content.res.Configuration.UI_MODE_NIGHT_YES) {
-            imageValue(attributes[CYLConstants.CYLTabBarItemDarkImage])?.let { item.image = it }
-            imageValue(attributes[CYLConstants.CYLTabBarItemSelectedDarkImage])?.let { item.selectedImage = it }
+        if ((styled.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) == android.content.res.Configuration.UI_MODE_NIGHT_YES) {
+            imageValue(attributes[CYLConstants.CYLTabBarItemDarkImage], imageContext)?.let { item.image = it }
+            imageValue(attributes[CYLConstants.CYLTabBarItemSelectedDarkImage], imageContext)?.let { item.selectedImage = it }
         }
         if (item.selectedImage == null) item.selectedImage = item.image
         item.cyl_imageInsets = CYLTabBarConfiguration.edgeInsetsValue(attributes[CYLConstants.CYLTabBarItemImageInsets]) ?: CYLEdgeInsets.zero
@@ -701,9 +889,13 @@ open class CYLTabBarController(val activity: FragmentActivity) {
         return item
     }
 
-    private fun imageValue(value: Any?): android.graphics.drawable.Drawable? = when (value) {
+    private fun cyl_imageContext(styled: android.content.res.Configuration): android.content.Context =
+        if (styled === activity.resources.configuration || styled.uiMode == activity.resources.configuration.uiMode) activity
+        else android.view.ContextThemeWrapper(activity.createConfigurationContext(styled), activity.theme)
+
+    private fun imageValue(value: Any?, context: android.content.Context): android.graphics.drawable.Drawable? = when (value) {
         is android.graphics.drawable.Drawable -> value
-        is String -> CYLTabBarConfiguration.drawable(activity, value)
+        is String -> CYLTabBarConfiguration.drawable(context, value)
         else -> null
     }
 
@@ -722,7 +914,7 @@ open class CYLTabBarController(val activity: FragmentActivity) {
         commitPages()
         cyl_trackSelectedPageScrollView()
         if (cyl_hidesBadgeOfSelectedTab) {
-            tabBar.tabBarButtonArray.forEachIndexed { index, button -> if (index == selectedIndex) button.cyl_pauseBadge() else if (button.cyl_isPauseBadge()) button.cyl_resumeBadge() }
+            tabBar.tabBarButtonArray.forEachIndexed { index, button -> if (index == selectedIndex) button.cylPauseBadge() else if (button.cylIsPauseBadge()) button.cylResumeBadge() }
         }
     }
 
@@ -996,6 +1188,14 @@ open class CYLTabBarController(val activity: FragmentActivity) {
         val merged = ArrayList(tabBarItemsAttributes)
         merged[index] = current + attributes
         setViewControllers(viewControllers, merged)
+        // [EN] Badge keys given to this update are an explicit change: shown now (an update without them keeps the tab's current badge).
+        // [CN] 本次更新中给出的角标键是明确的修改：立即显示（不含这些键的更新保留 Tab 当前的角标）。
+        CYLConfigurationBadges.style(attributes)?.let { style ->
+            val fallback = cyl_badgeAnimationTypeOfConfiguration ?: CYLEnums.CYLBadgeAnimationType.None
+            performWhenTabBarItemsReady { controller ->
+                controller.tabBarItems.getOrNull(index)?.cyl_visiableTabButton?.let { CYLConfigurationBadges.show(it, cyl_themeBadgeStyle + style, fallback) }
+            }
+        }
         cyl_postTabBarItemChanges(previous, tabBarItemsAttributes)
     }
 
@@ -1163,7 +1363,9 @@ open class CYLTabBarController(val activity: FragmentActivity) {
      * [CN] Tab 按钮布局完成后执行 `block`（已布局时立即执行），例如在按钮上显示角标。
      */
     fun performWhenTabBarItemsReady(block: (CYLTabBarController) -> Unit) {
-        val ready = { tabBar.isLaidOut && tabBar.tabBarButtonArray.all { it.width > 0 } }
+        // [EN] Only the buttons on the bar: a tab under "More" keeps a GONE button that never gets a width, so with more than five tabs the block
+        //      never ran (fixed 2026-12-09). [CN] 只看 TabBar 上的按钮：「更多」中的 Tab 保留一个 GONE 按钮，它永远没有宽度，因此超过五个 Tab 时 block 从不执行（2026-12-09 修复）。
+        val ready = { tabBar.isLaidOut && tabBar.tabBarButtonArray.filter { it.visibility != View.GONE }.all { it.width > 0 } }
         if (ready()) return block(this)
         // [EN] Waits for whichever comes first: a global layout, or a layout of the tab bar itself. A view laid out by hand,
         //      outside a layout pass (React Native lays out its native views itself), gets no global layout event, so waiting
@@ -1192,9 +1394,19 @@ open class CYLTabBarController(val activity: FragmentActivity) {
      * [EN] `-reloadBadgesWithBlock:`: `block` sets the badges once the tab buttons are ready. [CN] Tab 按钮就绪后由 `block` 设置角标。
      */
     fun reloadBadgesWithBlock(block: (CYLTabBarController) -> Unit) = performWhenTabBarItemsReady(block)
-    fun setViewDidLayoutSubViewsBlock(block: ((CYLTabBarController) -> Unit)?) { viewDidLayoutSubviewsBlock = block }
+    fun setViewDidLayoutSubViewsBlock(block: ((CYLTabBarController) -> Unit)?) {
+        viewDidLayoutSubviewsBlock = block
+        registerLayoutBlockCallback(cylLifecycleCallbacks, false)
+    }
     fun setViewDidLayoutSubViewsBlockInvokeOnce(once: Boolean, block: ((CYLTabBarController) -> Unit)?) {
-        viewDidLayoutSubviewsBlock = if (once && block != null) { controller -> block(controller); viewDidLayoutSubviewsBlock = null } else block
+        viewDidLayoutSubviewsBlock = block
+        registerLayoutBlockCallback(cylLifecycleCallbacks, once)
+        cylLifecycleCallbacks.rearmLifecycleCallback(LAYOUT_BLOCK_KEY)
+    }
+
+    // [EN] Replaces the keyed layout callback (the replacement starts armed). [CN] 替换带 key 的布局回调（新回调处于未执行状态）。
+    private fun registerLayoutBlockCallback(callbacks: LifecycleRegistry, invokeOnce: Boolean) {
+        callbacks.addLifecycleCallback<CYLTabBarController>(LifecycleEvent.viewDidLayoutSubviews, LifecycleTiming.end, invokeOnce, LAYOUT_BLOCK_KEY) { owner, _, _ -> owner.viewDidLayoutSubviewsBlock?.invoke(owner) }
     }
     fun updateImageInsets(insets: CYLEdgeInsets) { imageInsets = insets }
     fun hideTabBarShadowImageView() { tabBar.cyl_shadowColor = null; tabBar.refreshSelection() }
@@ -1247,8 +1459,17 @@ open class CYLTabBarController(val activity: FragmentActivity) {
      * [EN] A memory warning (`onTrimMemory` / `onLowMemory`): unloads when `unloadsUnselectedViewsOnMemoryWarning`. [CN] 内存警告：`unloadsUnselectedViewsOnMemoryWarning` 时卸载。
      */
     internal fun cyl_didReceiveMemoryWarning() {
-        cyl_restoreTabBarHiddenByScroll()
-        if (unloadsUnselectedViewsOnMemoryWarning) unloadViewsOfUnselectedViewControllers()
+        // [EN] Through CYLDeallocBlockExecutor, like iOS: the keyed `afterSuper` block `cyl.core.memoryWarning` does the work; a real warning
+        //      (`onTrimMemory`, `onLowMemory`) and `cyl_simulateMemoryWarning…` both come here. [CN] 与 iOS 相同，经由 CYLDeallocBlockExecutor：
+        //      带 key 的 `afterSuper` block `cyl.core.memoryWarning` 完成工作；真实内存警告与 `cyl_simulateMemoryWarning…` 都经过这里。
+        cylLifecycleCallbacks.performLifecycle(LifecycleEvent.didReceiveMemoryWarning, callSuper = {}, body = {})
+    }
+
+    private fun registerMemoryWarningCallback(callbacks: LifecycleRegistry) {
+        callbacks.addLifecycleCallback<CYLTabBarController>(LifecycleEvent.didReceiveMemoryWarning, key = MEMORY_WARNING_KEY) { owner, _, _ ->
+            owner.cyl_restoreTabBarHiddenByScroll()
+            if (owner.unloadsUnselectedViewsOnMemoryWarning) owner.unloadViewsOfUnselectedViewControllers()
+        }
     }
 
     private val memoryCallbacks: android.content.ComponentCallbacks2 = object : android.content.ComponentCallbacks2 {
@@ -1259,7 +1480,14 @@ open class CYLTabBarController(val activity: FragmentActivity) {
         override fun onConfigurationChanged(newConfig: android.content.res.Configuration) { /* [EN] Not a memory warning. [CN] 不是内存警告。 */ }
         @Deprecated("Deprecated in Java")
         override fun onLowMemory() = cyl_didReceiveMemoryWarning()
-    }.also { activity.registerComponentCallbacks(it) }
+    }.also { callbacks ->
+        activity.registerComponentCallbacks(callbacks)
+        // [EN] Paired with the registration: the keyed teardown block unregisters it when the activity is destroyed (it was never unregistered before).
+        // [CN] 与注册配对：带 key 的销毁块在 Activity 销毁时注销（之前从未注销）。
+        cylLifecycleCallbacks.addDeallocCallback<CYLTabBarController>("cyl.core.memoryCallbacks") { owner, _, _ ->
+            owner.activity.unregisterComponentCallbacks(callbacks)
+        }
+    }
 
     // MARK: - CYLTabBarItemIdentifier 标识
 
@@ -1568,7 +1796,7 @@ open class CYLTabBarController(val activity: FragmentActivity) {
         val control = item.cyl_visiableTabButton ?: return
         val animation = animationForTabControl(control)
         if (!animation.cyl_implements(CYLTabButtonAnimationStep.BadgeChanged)) return
-        control.post { animation!!.cyl_play(CYLTabButtonAnimationStep.BadgeChanged, control, control.iconView, null, control.cyl_badge) }
+        control.post { animation!!.cyl_play(CYLTabButtonAnimationStep.BadgeChanged, control, control.iconView, null, control.cylBadge) }
     }
 
     /**
@@ -1656,11 +1884,45 @@ open class CYLTabBarController(val activity: FragmentActivity) {
     // MARK: - CYLTheme (#216) 主题
 
     var cyl_themeManager: CYLThemeManager = CYLThemeManager.defaultManager
-        set(value) { field.removeListener(themeListener); field = value; value.addListener(themeListener); cyl_applyTabBarTheme(value.currentTheme) }
+        // [EN] The default manager is always observed (its tab bar skins reach every bar, as on iOS). [CN] 默认管理器始终保持监听（与 iOS 一致，其 TabBar 皮肤对所有 TabBar 生效）。
+        set(value) {
+            if (field !== CYLThemeManager.defaultManager) field.removeListener(themeListener)
+            field = value
+            value.addListener(themeListener)
+            cyl_applyTabBarTheme(value.currentTheme)
+        }
     private var originalAttributes: List<Map<String, Any?>>? = null
+    /** [EN] Undoes what the current skin wrote to the bar. [CN] 撤销当前皮肤写入 TabBar 的值。 */
+    private val themeRestores = ArrayList<() -> Unit>()
+    /**
+     * [EN] The interface style the applied skin asks for (`CYLTabBarUserInterfaceStyle`). Like iOS (`applyThemeInterfaceStyle`: on Liquid Glass
+     *      outside FlatDesign a skin's style has no effect and the system's decides), it is not used while `tabBarStyleType` is LiquidGlass; the classic bar and FlatDesign use it.
+     * [CN] 当前皮肤要求的界面样式（`CYLTabBarUserInterfaceStyle`）。与 iOS（`applyThemeInterfaceStyle`：非扁平样式的液态玻璃上皮肤的样式不生效，
+     *      由系统决定）相同，`tabBarStyleType` 为液态玻璃时不使用；经典样式与扁平样式使用它。
+     */
+    private var themeRequestedStyle = android.content.res.Configuration.UI_MODE_NIGHT_UNDEFINED
+
+    private fun cylEffectiveThemeStyle(): Int =
+        if (tabBarStyleType != CYLEnums.CYLTabBarStyleType.LiquidGlass) themeRequestedStyle else android.content.res.Configuration.UI_MODE_NIGHT_UNDEFINED
+
+    /** [EN] Applies the skin's style again after the bar style changed. [CN] 样式类型改变后重新应用皮肤的界面样式。 */
+    private fun cylSyncThemeInterfaceStyle() {
+        val style = cylEffectiveThemeStyle()
+        if (style == tabBar.cyl_userInterfaceStyle) return
+        tabBar.cyl_setUserInterfaceStyle(style)
+        if (viewControllers.isNotEmpty()) setViewControllers(viewControllers, tabBarItemsAttributes)
+        tabBar.cyl_refreshForStyle()
+    }
+
+    /** [EN] Writes a skin's value and remembers the replaced one; the restore leaves a value the app changed since. [CN] 写入皮肤的值并记住被替换的值；若 App 之后改过该值，恢复时保持不变。 */
+    private fun <T> setByTheme(value: T, get: () -> T, set: (T) -> Unit) {
+        val replaced = get()
+        set(value)
+        themeRestores += { if (get() == value) set(replaced) }
+    }
     private val themeListener = CYLThemeManager.Listener { manager, _, theme ->
-        // [EN] The default manager drives the tab bar; another manager only with a tab bar theme, or null (restore). [CN] 默认管理器决定 TabBar；其他管理器仅在主题为 TabBar 主题或为 null（恢复）时生效。
-        if (manager.name == CYLThemeManager.CYLThemeManagerNameDefault || theme is CYLTabBarTheme || theme == null) cyl_applyTabBarTheme(theme)
+        // [EN] As iOS: the bar's manager (`cyl_themeManager`) drives the tab bar; another manager only with a tab bar theme. [CN] 与 iOS 一致：TabBar 的管理器（`cyl_themeManager`）决定 TabBar；其他管理器仅在主题为 TabBar 主题时生效。
+        if (manager === cyl_themeManager || theme is CYLTabBarTheme) cyl_applyTabBarTheme(theme)
     }
     private var launchThemeApplied = false
 
@@ -1681,37 +1943,61 @@ open class CYLTabBarController(val activity: FragmentActivity) {
         if (originalAttributes == null) originalAttributes = tabBarItemsAttributes
         val previous = tabBarItemsAttributes
         val tabBarTheme = theme as? CYLTabBarTheme
+        // [EN] A new skin starts from what was there before the previous one: what it does not set must not keep the old skin's value. [CN] 新皮肤从上一套皮肤之前的状态开始：它未设置的值不能保留旧皮肤的值。
+        themeRestores.forEach { it() }
+        themeRestores.clear()
+        // [EN] The skin's interface style styles the bar and its views only, never what follows the system (`identifierForTrait`). It is set before the items are made, which pick their dark images with it.
+        // [CN] 皮肤的界面样式只作用于 TabBar 及其视图，从不影响跟随系统的部分（`identifierForTrait`）。在创建 item 之前设置，item 据此选择深色图片。
+        themeRequestedStyle = tabBarTheme?.cyl_userInterfaceStyleForTabBarController(this) ?: android.content.res.Configuration.UI_MODE_NIGHT_UNDEFINED
+        val style = cylEffectiveThemeStyle()
+        val styleChanged = style != tabBar.cyl_userInterfaceStyle
+        if (styleChanged) tabBar.cyl_setUserInterfaceStyle(style)
         if (tabBarTheme == null) {
             originalAttributes?.let { setViewControllers(viewControllers, it) }
+            if (styleChanged) tabBar.cyl_refreshForStyle()
+            cyl_setThemeBadgeStyle(emptyMap())
             cyl_postThemeDidApply(previous, null)
             return
         }
-        tabBarTheme.cyl_tabBarItemsAttributesForTabBarController(this)?.let { attributes ->
-            val merged = (originalAttributes ?: tabBarItemsAttributes).mapIndexed { index, original -> original + (attributes.getOrNull(index) ?: emptyMap()) }
+        val themedAttributes = tabBarTheme.cyl_tabBarItemsAttributesForTabBarController(this)
+        if (themedAttributes != null) {
+            val merged = (originalAttributes ?: tabBarItemsAttributes).mapIndexed { index, original -> original + (themedAttributes.getOrNull(index) ?: emptyMap()) }
             setViewControllers(viewControllers, merged)
+        } else if (styleChanged) {
+            setViewControllers(viewControllers, tabBarItemsAttributes)
         }
         tabBarTheme.cyl_plusButtonAttributesForTabBarController(this)?.let { updatePlusButtonWithAttributes(it) }
         tabBarTheme.cyl_tabBarAppearanceForTabBarController(this)?.let { appearance ->
-            appearance.backgroundColor?.let { cyl_tabBarBackgroundColor = it }
-            appearance.shadowColor?.let { cyl_tabBarShadowColor = it }
-            appearance.titleColor?.let { cyl_tabBarItemTitleColor = it }
-            appearance.selectedTitleColor?.let { cyl_tabBarItemSelectedTitleColor = it }
-            appearance.iconColor?.let { cyl_tabBarItemImageColor = it }
-            appearance.selectedIconColor?.let { cyl_tabBarItemSelectedImageColor = it }
+            appearance.backgroundColor?.let { setByTheme(it, { cyl_tabBarBackgroundColor }) { value -> cyl_tabBarBackgroundColor = value } }
+            appearance.shadowColor?.let { setByTheme(it, { cyl_tabBarShadowColor }) { value -> cyl_tabBarShadowColor = value } }
+            appearance.titleColor?.let { setByTheme(it, { cyl_tabBarItemTitleColor }) { value -> cyl_tabBarItemTitleColor = value } }
+            appearance.selectedTitleColor?.let { setByTheme(it, { cyl_tabBarItemSelectedTitleColor }) { value -> cyl_tabBarItemSelectedTitleColor = value } }
+            appearance.iconColor?.let { setByTheme(it, { cyl_tabBarItemImageColor }) { value -> cyl_tabBarItemImageColor = value } }
+            appearance.selectedIconColor?.let { setByTheme(it, { cyl_tabBarItemSelectedImageColor }) { value -> cyl_tabBarItemSelectedImageColor = value } }
             // [EN] The bar's images and item layout go to the bar's appearance, which the classic and FlatDesign styles draw. [CN] TabBar 的图片与 Item 布局写入 TabBar 的外观，由经典与扁平样式绘制。
             if (appearance.backgroundImage != null || appearance.shadowImage != null || appearance.stackedItemPositioningCentered) {
                 val current = tabBar.standardAppearance ?: CYLTabBarAppearance()
-                tabBar.standardAppearance = current.copy(
+                val themed = current.copy(
                     backgroundImage = appearance.backgroundImage ?: current.backgroundImage,
                     shadowImage = appearance.shadowImage ?: current.shadowImage,
                     stackedItemPositioningCentered = appearance.stackedItemPositioningCentered || current.stackedItemPositioningCentered,
                     stackedItemWidth = if (appearance.stackedItemPositioningCentered) appearance.stackedItemWidth else current.stackedItemWidth,
                     stackedItemSpacing = if (appearance.stackedItemPositioningCentered) appearance.stackedItemSpacing else current.stackedItemSpacing,
                 )
+                setByTheme(themed, { tabBar.standardAppearance }) { value -> tabBar.standardAppearance = value }
             }
         }
+        if (styleChanged) tabBar.cyl_refreshForStyle()
         tabBarTheme.cyl_customizeTabBarController(this)
+        cyl_setThemeBadgeStyle(CYLConfigurationBadges.themeStyle { name -> (tabBarTheme as? CYLThemeValueProviding)?.cyl_themeValueForName(name, activity) })
         cyl_postThemeDidApply(previous, tabBarTheme)
+    }
+
+    /** [EN] A new skin's badge look; a key the old skin set and the new one does not goes back to its default. [CN] 新皮肤的角标外观；旧皮肤设置而新皮肤没有的键恢复默认值。 */
+    private fun cyl_setThemeBadgeStyle(style: Map<String, Any?>) {
+        val previous = cyl_themeBadgeStyle.keys
+        cyl_themeBadgeStyle = style
+        cyl_applyBadgeLook(previous)
     }
 
     /**
@@ -1778,6 +2064,9 @@ open class CYLTabBarController(val activity: FragmentActivity) {
 
     companion object {
         private const val TAG = "CYLTabBarController"
+        /** [EN] The fragment tags of the controllers not destroyed yet, and the form of a page's tag. [CN] 尚未销毁的控制器的 Fragment 标签，以及页面标签的格式。 */
+        private val liveFragmentTags = java.util.Collections.synchronizedSet(HashSet<String>())
+        private val restoredPageTag = Regex("""(CYLTabBarController--?[0-9]+)-([0-9]+|plus|more)""")
         private val active = WeakHashMap<CYLTabBarController, Long>()
         private var created = 0L
 
@@ -1790,6 +2079,11 @@ open class CYLTabBarController(val activity: FragmentActivity) {
          * [EN] The queue that downloads and decodes the tab icons of every tab bar controller. [CN] 为所有 TabBarController 下载并解码 Tab 图标的队列。
          */
         private val iconLoader = java.util.concurrent.Executors.newSingleThreadExecutor()
+        /**
+         * [EN] The key of the layout block in CYLDeallocBlockExecutor; `cyl.core.` keys belong to the core. [CN] 布局 block 在 CYLDeallocBlockExecutor 中的 key；`cyl.core.` 开头的 key 属于核心。
+         */
+        private const val LAYOUT_BLOCK_KEY = "cyl.core.layoutBlock"
+        private const val MEMORY_WARNING_KEY = "cyl.core.memoryWarning"
         /**
          * [EN] Decoded tab icons by URL, shared by every tab bar controller. [CN] 按 URL 缓存的已解码 Tab 图标，所有 TabBarController 共用。
          */
@@ -1875,6 +2169,13 @@ open class CYLTabBarController(val activity: FragmentActivity) {
             if (controller.viewControllers.isEmpty()) throw CYLTabBarConfiguration.CYLConfigurationException(CYLTabBarConfiguration.CYLTabBarConfigurationError.NoPages, "no tab of $path found its page")
             return controller
         }
+
+        /**
+         * [EN] `+configurationWithRemoteConfigValues:error:`: a configuration from Firebase Remote Config values, without Firebase
+         *      (docs/Configuration-File.md, "Firebase Remote Config"). [CN] 根据 Firebase Remote Config 的值生成配置，不依赖 Firebase。
+         */
+        @JvmStatic @Throws(CYLTabBarConfiguration.CYLConfigurationException::class)
+        fun configurationWithRemoteConfigValues(values: Map<String, Any?>) = CYLTabBarConfiguration.configurationWithRemoteConfigValues(values)
 
         /**
          * [EN] `+configurationWithRoute:error:` / `+tabBarControllerWithConfigurationRoute:error:` (docs/Resource-Routes.md). [CN] 从资源路由创建。

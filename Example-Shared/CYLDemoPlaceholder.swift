@@ -89,12 +89,12 @@ enum CYLDemoPlaceholderAnimation: Int {
 
 /**
  * [EN] Gives an example scroll view what every example list has, with CYLTableViewPlaceHolder (written after its
- *      `Examples/Example-Scenarios`): pull to refresh with an animated icon (`cyl_header`, a `CYLRefreshAnimationHeader`),
+ *      `Examples/Example-Scenarios`): pull to refresh with an animated icon (`cylHeader`, a `CYLRefreshAnimationHeader`),
  *      an animated empty-data placeholder, a no-network placeholder while offline, and the red status bar at the top of
- *      the page while offline (`cyl_showsStatusViewWhenOffline`). Call it once, in `viewDidLoad`.
+ *      the page while offline (`cylShowsStatusViewWhenOffline`). Call it once, in `viewDidLoad`.
  * [CN] 用 CYLTableViewPlaceHolder 为示例中的滚动视图提供所有示例列表都具备的功能（参照其 `Examples/Example-Scenarios`）：带动画图标的
- *      下拉刷新（`cyl_header`，即 `CYLRefreshAnimationHeader`）、带动画的无数据占位图、断网时的无网络占位图，以及断网时页面顶部的
- *      红色状态条（`cyl_showsStatusViewWhenOffline`）。
+ *      下拉刷新（`cylHeader`，即 `CYLRefreshAnimationHeader`）、带动画的无数据占位图、断网时的无网络占位图，以及断网时页面顶部的
+ *      红色状态条（`cylShowsStatusViewWhenOffline`）。
  *      在 `viewDidLoad` 中调用一次。
  */
 @objc(CYLDemoPlaceholder)
@@ -141,13 +141,13 @@ final class CYLDemoPlaceholder: NSObject {
         let holdsRefresh = UserDefaults.standard.bool(forKey: "CYLDemoHoldRefresh")
         if holdsRefresh {
             DispatchQueue.main.asyncAfter(deadline: .now() + 1) { [weak scrollView] in
-                scrollView?.cyl_header?.beginRefreshing()
+                scrollView?.cylHeader?.beginRefreshing()
             }
         }
-        let listRefreshingBlock: CYLRefreshComponentAction = scrollView.cyl_header?.refreshingBlock ?? { [weak scrollView] in
+        let listRefreshingBlock: CYLRefreshComponentAction = scrollView.cylHeader?.refreshingBlock ?? { [weak scrollView] in
             let finish = {
                 reload(scrollView)
-                scrollView?.cyl_header?.endRefreshing()
+                scrollView?.cylHeader?.endRefreshing()
             }
             if let refresh {
                 refresh(finish)
@@ -163,14 +163,14 @@ final class CYLDemoPlaceholder: NSObject {
         //      The arrow and spinner header stays only when no refresh icon of the kind is bundled.
         // [CN] 优先使用动画刷新头：列表自带的刷新头保留其回调，换成动画刷新头。资源包中没有该类型的刷新图标时才保留箭头与菊花刷新头。
         if let header = animationHeader(for: animation, refreshingBlock: refreshingBlock) {
-            scrollView.cyl_header = header
-        } else if scrollView.cyl_header == nil {
-            scrollView.cyl_header = CYLRefreshNormalHeader(refreshingBlock: refreshingBlock)
+            scrollView.cylHeader = header
+        } else if scrollView.cylHeader == nil {
+            scrollView.cylHeader = CYLRefreshNormalHeader(refreshingBlock: refreshingBlock)
         }
         // [EN] The red bar at the top while the network is not reachable, removed when it is again.
         // [CN] 网络不可用时页面顶部显示红色状态条，恢复后移除。
-        viewController.cyl_placeholderScrollView = scrollView
-        viewController.cyl_showsStatusViewWhenOffline = true
+        viewController.cylPlaceholderScrollView = scrollView
+        viewController.cylShowsStatusViewWhenOffline = true
         // [EN] The placeholder switches between "no data" and "no network" when the network changes.
         // [CN] 网络变化时，占位图在「无数据」与「无网络」之间切换。
         NotificationCenter.default.addObserver(forName: CYLPlaceholderNetworkMonitor.statusDidChangeNotification, object: nil,
@@ -181,8 +181,8 @@ final class CYLDemoPlaceholder: NSObject {
 
     /**
      * [EN] A second tap on the selected tab: scrolls the page's list back to the top and starts its pull to refresh
-     *      (`cyl_header`). Returns NO when the page has no list with a refresh header.
-     * [CN] 再次点击已选中的 Tab：把页面的列表滚动回顶部并开始下拉刷新（`cyl_header`）。页面中没有带刷新头的列表时返回 NO。
+     *      (`cylHeader`). Returns NO when the page has no list with a refresh header.
+     * [CN] 再次点击已选中的 Tab：把页面的列表滚动回顶部并开始下拉刷新（`cylHeader`）。页面中没有带刷新头的列表时返回 NO。
      */
     @objc(refreshListOfViewController:)
     @discardableResult
@@ -193,7 +193,7 @@ final class CYLDemoPlaceholder: NSObject {
         var views: [UIView] = [viewController.view]
         while !views.isEmpty {
             let view = views.removeFirst()
-            if let scrollView = view as? UIScrollView, let header = scrollView.cyl_header {
+            if let scrollView = view as? UIScrollView, let header = scrollView.cylHeader {
                 if !header.isRefreshing {
                     scrollView.setContentOffset(CGPoint(x: scrollView.contentOffset.x, y: -scrollView.adjustedContentInset.top),
                                                 animated: false)
@@ -300,9 +300,9 @@ final class CYLDemoPlaceholder: NSObject {
 
     private static func installPlaceholder(on scrollView: UIScrollView, animation: CYLDemoPlaceholderAnimation) {
         if let tableView = scrollView as? UITableView {
-            tableView.cyl_placeholderViewBlock { _ in placeholderView(animation: animation) }
+            tableView.cylPlaceholderViewBlock { _ in placeholderView(animation: animation) }
         } else if let collectionView = scrollView as? UICollectionView {
-            collectionView.cyl_placeholderViewBlock { _ in placeholderView(animation: animation) }
+            collectionView.cylPlaceholderViewBlock { _ in placeholderView(animation: animation) }
         }
     }
 

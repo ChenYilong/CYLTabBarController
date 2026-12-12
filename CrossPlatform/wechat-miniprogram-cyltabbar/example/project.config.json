@@ -1,7 +1,7 @@
 {
   "appid": "wx5e29c9d33906f074",
   "projectname": "cyl-tabbar-miniprogram-example",
-  "description": "The example of cyl-tabbar-miniprogram (CYLTabBarController for WeChat Mini Program)",
+  "description": "The example of cyl-tab-bar-controller-miniprogram (CYLTabBarController for WeChat Mini Program)",
   "compileType": "miniprogram",
   "miniprogramRoot": "miniprogram/",
   "libVersion": "latest",

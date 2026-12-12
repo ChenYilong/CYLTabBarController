@@ -1,0 +1,23 @@
+/* UNVERIFIED: written statically on 2026-12-07, never compiled or run. */
+.cyl-remote-page {
+  min-height: 100vh;
+  background: #ffffff;
+}
+
+.cyl-remote-body {
+  padding: 96rpx 32rpx 0;
+}
+
+.cyl-remote-title {
+  display: block;
+  font-size: 48rpx;
+  font-weight: 500;
+}
+
+.cyl-remote-status {
+  display: block;
+  margin-top: 32rpx;
+  font-size: 26rpx;
+  color: #666666;
+  word-break: break-all;
+}

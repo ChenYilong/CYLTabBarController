@@ -8,7 +8,7 @@
 | 运行：DevEco Studio → Device Manager 安装 HarmonyOS 6.0.1 手机模拟器（需华为账号登录），或连接真机，并在 File → Project Structure → Signing Configs 中自动签名。 | Run: install a HarmonyOS 6.0.1 phone emulator in DevEco Studio → Device Manager (a Huawei account sign-in is needed) or connect a phone, then use automatic signing in File → Project Structure → Signing Configs. |
 
 ```ts
-import { CYLTabBarController, CYLTabBarItemAttributes, CYLPlusButton } from 'cyltabbar';
+import { CYLTabBarController, CYLTabBarItemAttributes, CYLPlusButton } from 'cyl-tab-bar-controller';
 
 CYLTabBarController({
   tabBarItemsAttributes: tabs,          // CYLTabBarControllerTabBarItemsAttributes
@@ -18,3 +18,5 @@ CYLTabBarController({
   pageBuilder: (index: number, identifier: string) => { this.page(index, identifier) },
 })
 ```
+
+UNVERIFIED (2026-12-05): FlatDesign and Liquid Glass pages reach under the bar; `onBottomOverlayInsetChange` reports the covered height; `CYLAnimatedItemView.animationRestingProgress`.

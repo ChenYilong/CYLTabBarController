@@ -1,0 +1,25 @@
+{
+  "parameters": {
+    "CYLTabBarControllerThemeIdentifier": {
+      "defaultValue": {
+        "value": "campaign"
+      },
+      "valueType": "STRING"
+    },
+    "CYLTabBarControllerThemes": {
+      "defaultValue": {
+        "value": "{\"classic\": {\"CYLTabBarBackgroundColor\": \"#F9F9F9\", \"CYLTabBarItemTitleColor\": \"#8E8E93\", \"CYLTabBarItemSelectedTitleColor\": \"#007AFF\", \"CYLTabBarItemIconColor\": \"#8E8E93\", \"CYLTabBarItemSelectedIconColor\": \"#007AFF\", \"CYLTabBarUserInterfaceStyle\": \"light\", \"accent\": \"#007AFF\", \"pageBackground\": \"#FFFFFF\", \"pageText\": \"#1C1C1E\"}, \"festival\": {\"CYLTabBarBackgroundColor\": \"#B71C1C\", \"CYLTabBarItemTitleColor\": \"#FFCDD2\", \"CYLTabBarItemSelectedTitleColor\": \"#FFD54F\", \"CYLTabBarItemIconColor\": \"#FFCDD2\", \"CYLTabBarItemSelectedIconColor\": \"#FFD54F\", \"CYLTabBarUserInterfaceStyle\": \"dark\", \"accent\": \"#C62828\", \"pageBackground\": \"#FFEBEE\", \"pageText\": \"#7F0000\"}, \"night\": {\"CYLTabBarBackgroundColor\": \"#1C1C1E\", \"CYLTabBarItemTitleColor\": \"#8E8E93\", \"CYLTabBarItemSelectedTitleColor\": \"#0A84FF\", \"CYLTabBarItemIconColor\": \"#8E8E93\", \"CYLTabBarItemSelectedIconColor\": \"#0A84FF\", \"CYLTabBarUserInterfaceStyle\": \"dark\", \"accent\": \"#0A84FF\", \"pageBackground\": \"#000000\", \"pageText\": \"#F2F2F7\"}, \"campaign\": {\"CYLTabBarBackgroundColor\": \"#004D40\", \"CYLTabBarItemTitleColor\": \"#B2DFDB\", \"CYLTabBarItemSelectedTitleColor\": \"#FFFFFF\", \"CYLTabBarItemIconColor\": \"#B2DFDB\", \"CYLTabBarItemSelectedIconColor\": \"#FFFFFF\", \"CYLTabBarUserInterfaceStyle\": \"dark\", \"accent\": \"#00897B\", \"pageBackground\": \"#E0F2F1\", \"pageText\": \"#004D40\"}}"
+      },
+      "valueType": "JSON"
+    },
+    "CYLTabBarControllerTabBarItemsAttributes": {
+      "defaultValue": {
+        "value": "[{\"CYLTabBarItemTitle\": \"Remote Home\", \"CYLTabBarItemImage\": \"system:house\", \"CYLTabBarItemSelectedImage\": \"system:house.fill\", \"CYLTabBarItemIdentifier\": \"home\"}, {\"CYLTabBarItemTitle\": \"Remote Message\", \"CYLTabBarItemImage\": \"system:message\", \"CYLTabBarItemSelectedImage\": \"system:message.fill\", \"CYLTabBarItemIdentifier\": \"message\", \"CYLTabBarItemBadgeValue\": \"NEW\"}, {\"CYLTabBarItemTitle\": \"Remote Me\", \"CYLTabBarItemImage\": \"system:person\", \"CYLTabBarItemSelectedImage\": \"system:person.fill\", \"CYLTabBarItemIdentifier\": \"me\", \"CYLTabBarItemBadgeValue\": \"dot\"}]"
+      },
+      "valueType": "JSON"
+    }
+  },
+  "version": {
+    "versionNumber": "1001"
+  }
+}

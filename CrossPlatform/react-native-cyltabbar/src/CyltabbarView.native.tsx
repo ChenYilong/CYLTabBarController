@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Image, type ImageSourcePropType, type ViewProps } from 'react-native';
 import NativeCyltabbarView from './CyltabbarViewNativeComponent';
 
@@ -176,6 +176,12 @@ export type CYLTabBarProps = ViewProps & {
    */
   onManifestApply?: (source: string) => void;
   /**
+   * An animation (`cyl.animation.didStart` / `didPause` / `didResume` / `didStop`) or badge (`cyl.badge.didShow` /
+   * `didClear` / `didBecomeReady` / `animationDidStart` / `animationDidStop`) moment of any tab view, with the info the
+   * poster passed. Names match `AnimationEvents` and `BadgeEvents` of the CYLDeallocBlockExecutor library.
+   */
+  onLifecycleEvent?: (name: string, userInfo: Record<string, string>) => void;
+  /**
    * The manifest could not be downloaded; the message says why, and another source was used if there was one.
    */
   onManifestFail?: (message: string) => void;
@@ -202,6 +208,11 @@ export type CYLTabBarProps = ViewProps & {
    * An image covering each tab's icon in both states, null for none.
    */
   tabCoverImages?: (CYLTabBarImage | null)[];
+  /**
+   * The covers while the tab bar is dark (the skin's interface style first, else the system), by the same index as
+   * `tabCoverImages`. Without an entry the light cover shows in both; an entry without a light one shows no cover.
+   */
+  tabCoverDarkImages?: (CYLTabBarImage | null)[];
   /**
    * A tab was tapped; the plus button's own page (`plusButton.pageIdentifier`) gives index -1.
    */
@@ -235,6 +246,13 @@ export type CYLTabBarProps = ViewProps & {
    */
   tabBarHidden?: boolean;
   /**
+   * [EN] UNVERIFIED (static, 2026-12-05). Called with `bottomOverlayInset`: how much of the page the bar covers (its height,
+   *      safe area included; 0 while `tabBarHidden`). Use it as the bottom padding of a list's content, not of the page.
+   * [CN] 未验证（静态编写，2026-12-05）。回调 `bottomOverlayInset`：TabBar 覆盖页面的高度（含安全区；`tabBarHidden` 时为 0）。
+   *      用作列表内容的底部内边距，而不是页面的内边距。
+   */
+  onBottomOverlayInsetChange?: (bottomOverlayInset: number) => void;
+  /**
    * Issue #426: each increase simulates a memory warning once (`+[CYLTabBarController cyl_simulateMemoryWarningForTabBarController:]`);
    * `onMemoryWarning` then reports what happened to each tab, one line per tab, in the library's language. The
    * configuration decides what is unloaded (`CYLTabBarControllerUnloadsUnselectedViewsOnMemoryWarning`,
@@ -258,6 +276,11 @@ export type CYLTabBarProps = ViewProps & {
    * ("Play all", `-[CYLTabBarController cyl_playAllTabBarItemAnimations]`).
    */
   playAllRequest?: number;
+  /**
+   * True pauses every playing tab icon animation, false resumes them (the events `cyl.animation.didPause` / `didResume` follow).
+   * Drive it from scroll events, for example with `LifecycleCenter.whileUserScrolls` and `useLifecycle().scrollHandlers`.
+   */
+  animationsPaused?: boolean;
   /**
    * The title offset of every tab, [horizontal, vertical], set at runtime (`-[CYLTabBarController setTitlePositionAdjustment:]`)
    * without building the tab bar again; it wins over `CYLTabBarControllerTitlePositionAdjustment` of the configuration. A
@@ -423,10 +446,12 @@ export function CYLTabBar(props: CYLTabBarProps) {
     playbackSpeed,
     playbackLoops,
     playAllRequest,
+    animationsPaused,
     onMemoryWarning,
     titlePositionAdjustment,
     manifestURL,
     onManifestApply,
+    onLifecycleEvent,
     onManifestFail,
     selectedIndex,
     badgeValues,
@@ -435,9 +460,17 @@ export function CYLTabBar(props: CYLTabBarProps) {
     badgeStyles,
     plusButtonBadge,
     tabCoverImages,
+    tabCoverDarkImages,
+    onBottomOverlayInsetChange,
     ...rest
   } = props;
   const [height, setHeight] = useState<number | undefined>(undefined);
+  useEffect(() => {
+    if (height !== undefined) {
+      onBottomOverlayInsetChange?.(tabBarHidden ? 0 : height);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [height, tabBarHidden]);
   const configuration = useMemo(
     () => JSON.stringify(buildConfiguration(props)),
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -456,6 +489,7 @@ export function CYLTabBar(props: CYLTabBarProps) {
       badgeStyles={badgeStyles ? JSON.stringify(badgeStyles) : ''}
       plusButtonBadgeStyle={plusButtonBadge ? JSON.stringify(plusButtonBadge) : ''}
       tabCoverImages={(tabCoverImages ?? []).map(imageValue)}
+      tabCoverDarkImages={(tabCoverDarkImages ?? []).map(imageValue)}
       loginState={loginStateValue(loggedIn)}
       language={language ?? ''}
       tabBarHidden={tabBarHidden ?? false}
@@ -463,9 +497,19 @@ export function CYLTabBar(props: CYLTabBarProps) {
       playbackSpeed={playbackSpeed ?? 0}
       playbackLoops={playbackLoops ?? false}
       playAllRequest={playAllRequest ?? 0}
+      animationsPaused={animationsPaused ?? false}
       titlePositionAdjustment={titlePositionAdjustment ?? []}
       manifestURL={manifestURL ?? ''}
       onManifestApply={(event) => onManifestApply?.(event.nativeEvent.source)}
+      onLifecycleEvent={(event) => {
+        let info: Record<string, string> = {};
+        try {
+          info = JSON.parse(event.nativeEvent.userInfo) as Record<string, string>;
+        } catch {
+          // A malformed payload still reports the moment. 载荷无效时仍报告该时机。
+        }
+        onLifecycleEvent?.(event.nativeEvent.name, info);
+      }}
       onManifestFail={(event) => onManifestFail?.(event.nativeEvent.message)}
       onMemoryWarning={(event) => onMemoryWarning?.(event.nativeEvent.report)}
       onLoginStateChange={(event) => onLoginStateChange?.(event.nativeEvent.loggedIn)}

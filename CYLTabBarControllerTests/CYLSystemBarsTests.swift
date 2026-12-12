@@ -1,0 +1,259 @@
+//
+//  CYLSystemBarsTests.swift
+//  CYLTabBarControllerTests
+//
+//  Copyright © 2026 https://github.com/ChenYilong . All rights reserved.
+//
+
+import XCTest
+import UIKit
+import CYLTabBarController
+
+/// [EN] A page with a fixed status bar style. [CN] 状态栏样式固定的页面。
+private final class CYLStatusBarStylePage: UIViewController {
+    private let style: UIStatusBarStyle
+
+    init(style: UIStatusBarStyle) {
+        self.style = style
+        super.init(nibName: nil, bundle: nil)
+    }
+
+    required init?(coder _: NSCoder) {
+        fatalError("init(coder:) is not used")
+    }
+
+    override var preferredStatusBarStyle: UIStatusBarStyle { style }
+}
+
+/**
+ [EN] The status bar follows the tab on screen (docs/Swift-Migration.md, step 129 and its follow-up). Before the first selection `selectedViewController`
+      is nil and `selectedIndex` is -1 while the first tab is shown, so the first tab decides, not the last one.
+ [CN] 状态栏跟随屏幕上显示的 Tab（docs/Swift-Migration.md 第 129 步及其后续）。首次选中之前 `selectedViewController` 为 nil、`selectedIndex` 为 -1，
+      而此时显示的是第一个 Tab，因此由第一个 Tab 决定，而不是最后一个。
+ */
+@MainActor
+final class CYLSystemBarsTests: XCTestCase {
+
+    private func makeTabBarController() -> (CYLTabBarController, [CYLStatusBarStylePage]) {
+        let pages = [CYLStatusBarStylePage(style: .darkContent), CYLStatusBarStylePage(style: .lightContent)]
+        let controller = CYLTabBarController(viewControllers: pages,
+                                             tabBarItemsAttributes: [[CYLTabBarItemTitle: "First"], [CYLTabBarItemTitle: "Second"]])
+        // [EN] The view is not loaded: loading it selects the first tab, and the bug is the state before that.
+        // [CN] 不加载视图：加载视图会选中第一个 Tab，而该缺陷出现在此之前的状态。
+        return (controller, pages)
+    }
+
+    func testStatusBarChildAtLaunchIsTheFirstTab() {
+        let (controller, pages) = makeTabBarController()
+        XCTAssertNil(controller.selectedViewController, "no tab was selected yet")
+        XCTAssertTrue(controller.childForStatusBarStyle === pages[0], "the first tab is on screen, not the last one")
+        XCTAssertEqual(controller.childForStatusBarStyle?.preferredStatusBarStyle, .darkContent)
+        XCTAssertTrue(controller.childForStatusBarHidden === pages[0])
+        XCTAssertTrue(controller.childForHomeIndicatorAutoHidden === pages[0])
+        XCTAssertTrue(controller.childForScreenEdgesDeferringSystemGestures === pages[0])
+    }
+
+    func testStatusBarChildFollowsTheSelectedTab() {
+        let (controller, pages) = makeTabBarController()
+        controller.selectedViewController = pages[1]
+        XCTAssertTrue(controller.childForStatusBarStyle === pages[1])
+        XCTAssertEqual(controller.childForStatusBarStyle?.preferredStatusBarStyle, .lightContent)
+    }
+}
+
+/**
+ [EN] The deprecated `cyl_hideNavigationBarSeparator` does nothing with Liquid Glass; a flat design tab bar and systems without
+      Liquid Glass keep the old behavior (it also makes the navigation bar opaque).
+ [CN] 已废弃的 `cyl_hideNavigationBarSeparator` 在液态玻璃下不起任何作用；扁平样式 TabBar 与无液态玻璃的系统保持原行为（同时使导航栏不透明）。
+ */
+@MainActor
+final class CYLNavigationBarSeparatorTests: XCTestCase {
+
+    override func tearDown() {
+        CYLUtils.liquidGlassActiveOverride = nil
+        super.tearDown()
+    }
+
+    /// [EN] The navigation bar after the deprecated call on a tab's root page. [CN] 对 Tab 根页面调用废弃方法后的导航栏。
+    @available(*, deprecated)
+    private func navigationBar(glass: Bool, style: CYLTabBarStyleType, throughAllInOne: Bool = false) -> UINavigationBar {
+        CYLUtils.liquidGlassActiveOverride = glass
+        let page = UIViewController()
+        let navigation = UINavigationController(rootViewController: page)
+        let controller = CYLTabBarController(viewControllers: [navigation, UIViewController()],
+                                             tabBarItemsAttributes: [[CYLTabBarItemTitle: "First"], [CYLTabBarItemTitle: "Second"]],
+                                             styleType: style, context: "separator-\(UUID().uuidString)")
+        XCTAssertTrue(page.tabBarController === controller, "the page is in the tab bar controller")
+        page.cyl_hideNavigationBarSeparator = true
+        if throughAllInOne {
+            page.cylViewWillAppearNavigationSetting(false)
+        } else {
+            page.cylHideNavigationBarSeparatorIfNeeded()
+        }
+        return navigation.navigationBar
+    }
+
+    @available(*, deprecated)
+    func testItDoesNothingWithLiquidGlass() {
+        for throughAllInOne in [false, true] {
+            let bar = navigationBar(glass: true, style: .default, throughAllInOne: throughAllInOne)
+            XCTAssertTrue(bar.isTranslucent, "the glass bar stays translucent")
+            XCTAssertNil(bar.shadowImage)
+        }
+    }
+
+    @available(*, deprecated)
+    func testAFlatDesignTabBarKeepsTheOldBehaviorWithLiquidGlass() {
+        let bar = navigationBar(glass: true, style: .flatDesign)
+        XCTAssertFalse(bar.isTranslucent)
+        XCTAssertNotNil(bar.shadowImage)
+    }
+
+    @available(*, deprecated)
+    func testWithoutLiquidGlassTheOldBehaviorStays() {
+        for style in [CYLTabBarStyleType.default, .flatDesign] {
+            let bar = navigationBar(glass: false, style: style)
+            XCTAssertFalse(bar.isTranslucent)
+            XCTAssertNotNil(bar.shadowImage)
+        }
+    }
+}
+
+// MARK: - A cover on the first tab follows the appearance 第一个 Tab 的封面随外观切换
+
+/// [EN] The examples' cover is two image buttons, one over the normal and one over the selected content; both must
+///      redraw when the appearance changes while they are on screen.
+/// [CN] 示例的封面是两个图片按钮，分别盖在常态内容与选中内容上；显示期间外观切换时两个都必须重绘。
+@MainActor
+final class CYLTabCoverAppearanceTests: XCTestCase {
+
+    private func spin(_ seconds: TimeInterval) {
+        RunLoop.current.run(until: Date(timeIntervalSinceNow: seconds))
+    }
+
+    private func disc(_ color: UIColor) -> UIImage {
+        UIGraphicsImageRenderer(size: CGSize(width: 37, height: 37)).image { context in
+            color.setFill()
+            context.cgContext.fillEllipse(in: CGRect(x: 0, y: 0, width: 37, height: 37))
+        }.withRenderingMode(.alwaysOriginal)
+    }
+
+    /// [EN] The red and green of the center pixel as the view draws it now; green tells red from white.
+    /// [CN] 视图当前绘制结果中心像素的红、绿分量；绿色分量用于区分红色与白色。
+    private func centerRedGreen(_ view: UIView) -> (Int, Int) {
+        var pixel = [UInt8](repeating: 0, count: 4)
+        let context = CGContext(data: &pixel, width: 1, height: 1, bitsPerComponent: 8, bytesPerRow: 4,
+                                space: CGColorSpaceCreateDeviceRGB(),
+                                bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
+        context.translateBy(x: -view.bounds.midX, y: -view.bounds.midY)
+        view.layer.render(in: context)
+        return (Int(pixel[0]), Int(pixel[1]))
+    }
+
+    private func check(_ makeCover: () -> UIButton, file: StaticString = #filePath, line: UInt = #line) {
+        let pages = (0..<3).map { _ in UINavigationController(rootViewController: UIViewController()) }
+        let attributes = (0..<3).map { [CYLTabBarItemTitle: "Tab \($0)", CYLTabBarItemImage: disc(.gray),
+                                        CYLTabBarItemSelectedImage: disc(.gray)] as [String: Any] }
+        let controller = CYLTabBarController(viewControllers: pages, tabBarItemsAttributes: attributes,
+                                             styleType: .default, context: "cover-\(UUID().uuidString)")
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
+        window.overrideUserInterfaceStyle = .light
+        window.rootViewController = controller
+        window.makeKeyAndVisible()
+        defer { window.isHidden = true }
+        spin(0.5)
+        guard let button = pages[0].cyl_tabButton else {
+            return XCTFail("no first tab button", file: file, line: line)
+        }
+        let covers = [makeCover(), makeCover()]
+        button.cylCoverVisiableTabImageViewOrTabButton(true, contentNewView: covers[0], seclectContentNewView: covers[1],
+                                                       offset: .zero, show: true, delayIfNeededForSeconds: 0.1,
+                                                       completion: nil)
+        spin(0.8)
+        // [EN] The classic bar has one button for both states, so the library hides the first cover under the second;
+        //      Liquid Glass has a selected-state twin and shows both.
+        // [CN] 经典 TabBar 的两种状态共用一个按钮，核心将第一个封面隐藏在第二个之下；液态玻璃有选中态副本，两个都显示。
+        let visible = covers.filter { !$0.isHidden && !$0.layer.isHidden && $0.alpha > 0 }
+        XCTAssertEqual(visible.count, CYLUtils.isLiquidGlassActive() ? 2 : 1, "visible covers", file: file, line: line)
+        XCTAssertTrue(visible.contains(covers[1]), "the selected-state cover is visible", file: file, line: line)
+        for cover in visible {
+            XCTAssertTrue(cover.window === window, "a visible cover is on screen", file: file, line: line)
+            XCTAssertEqual(cover.bounds.size, CGSize(width: 37, height: 37), file: file, line: line)
+        }
+        for (style, expected) in [(UIUserInterfaceStyle.light, 255), (.dark, 100), (.light, 255)] {
+            window.overrideUserInterfaceStyle = style
+            spin(0.5)
+            for (index, cover) in visible.enumerated() {
+                let (red, green) = centerRedGreen(cover)
+                XCTAssertEqual(red, expected, accuracy: 12, "red, cover \(index) in style \(style.rawValue)",
+                               file: file, line: line)
+                XCTAssertEqual(green, 0, accuracy: 12, "green, cover \(index) in style \(style.rawValue)",
+                               file: file, line: line)
+            }
+        }
+    }
+
+    private func cover(_ image: UIImage?) -> UIButton {
+        let cover = UIButton(type: .custom)
+        cover.setImage(image, for: .normal)
+        cover.frame.size = CGSize(width: 37, height: 37)
+        return cover
+    }
+
+    private var lightRed: UIColor { UIColor(red: 1, green: 0, blue: 0, alpha: 1) }
+    private var darkRed: UIColor { UIColor(red: 100.0 / 255, green: 0, blue: 0, alpha: 1) }
+
+    func testALightAndDarkImagePairFollowsTheAppearance() {
+        let pair = UIImage.cylImage(withLight: disc(lightRed), dark: disc(darkRed))
+        check { cover(pair) }
+    }
+
+    /// [EN] An image whose asset only knows the appearance it was made in, as the original-mode copy of an asset
+    ///      catalog image does in an app: asking it for the other appearance returns nothing.
+    /// [CN] 资源中只包含创建时外观的图片（应用中资源目录图片的原图渲染副本即如此）：按另一种外观取图得不到结果。
+    private func singleAppearance(_ color: UIColor) -> UIImage {
+        let asset = UIImageAsset()
+        let light = UITraitCollection(userInterfaceStyle: .light)
+        asset.register(disc(color), with: light)
+        return asset.image(with: light).withRenderingMode(.alwaysOriginal)
+    }
+
+    /// [EN] The red of a bitmap's center pixel, -1 without a bitmap. [CN] 位图中心像素的红色分量，没有位图时为 -1。
+    private func centerRed(of image: CGImage?) -> Int {
+        guard let image, let center = image.cropping(to: CGRect(x: image.width / 2, y: image.height / 2, width: 1, height: 1)) else {
+            return -1
+        }
+        var pixel = [UInt8](repeating: 0, count: 4)
+        let context = CGContext(data: &pixel, width: 1, height: 1, bitsPerComponent: 8, bytesPerRow: 4,
+                                space: CGColorSpaceCreateDeviceRGB(),
+                                bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
+        context.draw(center, in: CGRect(x: 0, y: 0, width: 1, height: 1))
+        return Int(pixel[0])
+    }
+
+    func testAPairKeepsBothImagesWhenASourceKnowsOnlyOneAppearance() {
+        let pair = UIImage.cylImage(withLight: singleAppearance(lightRed), dark: singleAppearance(darkRed))
+        guard let asset = pair?.imageAsset else {
+            return XCTFail("the pair has an asset")
+        }
+        for (style, expected) in [(UIUserInterfaceStyle.light, 255), (.dark, 100)] {
+            let found: UIImage? = asset.image(with: UITraitCollection(userInterfaceStyle: style))
+            guard let found else {
+                XCTFail("no image for style \(style.rawValue)")
+                continue
+            }
+            // [EN] The stored bitmap: a view would ask the asset again with its own traits.
+            // [CN] 直接读取位图：视图会按自身特征重新向资源取图。
+            XCTAssertEqual(centerRed(of: found.cgImage), expected, accuracy: 12, "style \(style.rawValue)")
+        }
+    }
+
+    /// [EN] A view's tint is not enough: on iOS 27.2 a template image inside the tab button is drawn white.
+    /// [CN] 仅设置视图着色不够：iOS 27.2 上 Tab 按钮内的模板图片被绘制成白色。
+    func testOneTemplateImageWithADynamicTintFollowsTheAppearance() {
+        let template = disc(.black).withRenderingMode(.alwaysTemplate)
+        let tinted = UIImage.cylImage(withTemplate: template, tintColor: .cylColor(withLight: lightRed, dark: darkRed))
+        XCTAssertEqual(tinted?.renderingMode, .alwaysOriginal)
+        check { cover(tinted) }
+    }
+}

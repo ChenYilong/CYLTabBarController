@@ -1,7 +1,7 @@
-import { AbilityConstant, UIAbility, Want } from '@kit.AbilityKit';
+import { AbilityConstant, ConfigurationConstant, UIAbility, Want } from '@kit.AbilityKit';
 import { window } from '@kit.ArkUI';
 import { Configuration } from '@kit.AbilityKit';
-import { cyl_updateColorMode, cyl_simulateMemoryWarning, cyl_setLocalizationContext, CYLSetLocalizationLanguage } from 'cyltabbar';
+import { cyl_updateColorMode, cyl_simulateMemoryWarning, cyl_setLocalizationContext, CYLSetLocalizationLanguage } from 'cyl-tab-bar-controller';
 
 /**
  * [EN] The example's ability: one window showing pages/Index (the tab bar controller of the Objective-C Example).
@@ -12,7 +12,22 @@ export default class EntryAbility extends UIAbility {
     cyl_updateColorMode(this.context.config.colorMode);
     cyl_setLocalizationContext(this.context);
     this.cylApplyLaunchLanguage(want);
+    this.cylApplyLaunchColorMode(want);
     this.cylStoreLaunchOptions(want);
+  }
+
+  /**
+   * [EN] Launch parameter cylColorMode (`dark` or `light`, as ClassifyMenu's example) sets the app's color mode instead of the system's,
+   *      for dark mode checks and screenshots: `aa start -b com.cyl.tabbar.harmony -a EntryAbility --ps cylColorMode dark`.
+   * [CN] 启动参数 cylColorMode（`dark` 或 `light`，与 ClassifyMenu 示例一致）设置应用的颜色模式而不是系统的，用于深色模式检查与截图。
+   */
+  private cylApplyLaunchColorMode(want: Want): void {
+    const mode = want.parameters?.['cylColorMode'];
+    if (mode === 'dark' || mode === 'light') {
+      this.context.getApplicationContext().setColorMode(mode === 'dark' ? ConfigurationConstant.ColorMode.COLOR_MODE_DARK
+        : ConfigurationConstant.ColorMode.COLOR_MODE_LIGHT);
+      cyl_updateColorMode(mode === 'dark' ? ConfigurationConstant.ColorMode.COLOR_MODE_DARK : ConfigurationConstant.ColorMode.COLOR_MODE_LIGHT);
+    }
   }
 
   /** [EN] A relaunch with new launch options while the app runs. [CN] 应用运行时以新的启动参数再次启动。 */
@@ -37,6 +52,14 @@ export default class EntryAbility extends UIAbility {
     const options = [text('cylStyle'), text('cylTheme'), text('cylScreen')];
     if (options.some((value: string) => value !== '')) {
       AppStorage.setOrCreate('cylLaunchOptions', options.join('|'));
+    }
+    // [EN] The Remote Config skin demo's hand on its fake server (pages/RemoteConfigSkinDemo reads them once), as the Android demo's launch
+    //      extras: `--ps cylScreen remote-config-skin --ps CYLFakePublish Christmas --ps CYLFakeFollows true --ps CYLFakeOffline false
+    //      --ps CYLFakeBadge 12 --ps CYLRemoteConfigMode live`. Written statically on 2026-12-09, not yet built.
+    // [CN] Remote Config 皮肤演示对其 fake 服务器的操作（pages/RemoteConfigSkinDemo 读取一次），与 Android 演示的启动 extra 相同。2026-12-09 静态编写，尚未编译。
+    const fake = [text('CYLFakePublish'), text('CYLFakeFollows'), text('CYLFakeOffline'), text('CYLFakeBadge'), text('CYLRemoteConfigMode')];
+    if (fake.some((value: string) => value !== '')) {
+      AppStorage.setOrCreate('cylRemoteConfigSkinOptions', fake.join('|'));
     }
   }
 

@@ -1,0 +1,11 @@
+{
+  "name": "cyl-badge",
+  "version": "1.101.2",
+  "description": "CYLBadge for HarmonyOS NEXT (ArkTS / ArkUI): animated badges for any node, on top of cylutils.",
+  "main": "Index.ets",
+  "author": "ChenYilong",
+  "license": "MIT",
+  "dependencies": {
+    "cyl-utils": "file:../cylutils"
+  }
+}

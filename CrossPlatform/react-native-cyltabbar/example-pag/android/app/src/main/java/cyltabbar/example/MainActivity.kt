@@ -18,6 +18,8 @@ class MainActivity : ReactActivity() {
     // [EN] Image names of the configuration ("Home", "tabbar_database") come from the iOS asset catalog in the assets.
     // [CN] 配置中的图片名（"Home"、"tabbar_database"）来自 assets 中的 iOS 资源目录。
     DemoAssets.install()
+    // [EN] The launch theme showed the launch picture. [CN] 启动主题显示启动图。
+    setTheme(R.style.AppTheme)
     super.onCreate(null)
   }
 

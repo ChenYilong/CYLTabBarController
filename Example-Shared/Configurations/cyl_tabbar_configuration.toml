@@ -4,6 +4,7 @@ CYLTabBarControllerContext = "CYLConfigurationDemo"
 CYLTabBarControllerStyleType = "default"
 CYLTabBarControllerImageInsets = "{0, 0, 0, 0}"
 CYLTabBarControllerTitlePositionAdjustment = "{0, -2}"
+CYLTabBarControllerBadgeAnimationType = "scaleOnce"
 
 CYLTabBarControllerThemeManagerName = "CYLConfigurationDemo"
 CYLTabBarControllerThemeIdentifier = "light"
@@ -21,6 +22,7 @@ CYLTabBarItemSelectedIconColor = "#007AFF"
 CYLTabBarItemSelectedTitleColor = "#0A84FF"
 CYLTabBarItemSelectedIconColor = "#0A84FF"
 CYLTabBarBackgroundColor = "#1C1C1E"
+CYLTabBarItemBadgeBackgroundColor = "#FF453A"
 
 [[CYLTabBarControllerTabBarItemsAttributes]]
 CYLTabBarItemTitle = "TOML"
@@ -34,6 +36,7 @@ CYLTabBarItemImage = "system:message"
 CYLTabBarItemSelectedImage = "system:message.fill"
 CYLTabBarItemIdentifier = "message"
 CYLTabBarItemPlatforms = "ios,android"
+CYLTabBarItemBadgeValue = "99+"
 
 [[CYLTabBarControllerTabBarItemsAttributes]]
 CYLTabBarItemTitle = "Discover"
@@ -43,6 +46,8 @@ CYLTabBarItemIdentifier = "discover"
 CYLTabBarItemPageIdentifier = "web"
 CYLTabBarItemPageParameters = { url = "https://github.com/ChenYilong/CYLTabBarController" }
 CYLTabBarItemImageInsets = "{1, 0, -1, 0}"
+CYLTabBarItemBadgeValue = "NEW"
+CYLTabBarItemBadgeAttributes = { color = "#FF9500" }
 
 [[CYLTabBarControllerTabBarItemsAttributes]]
 CYLTabBarItemTitle = 'Me'                       # literal string 字面量字符串
@@ -51,3 +56,4 @@ CYLTabBarItemSelectedImage = "system:person.fill"
 CYLTabBarItemIdentifier = "me"
 CYLTabBarItemMinimumAppVersion = "1.0.0"
 CYLTabBarItemTitlePositionAdjustment = "{0, -1}"
+CYLTabBarItemBadgeValue = "dot"

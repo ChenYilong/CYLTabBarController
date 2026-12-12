@@ -1,5 +1,7 @@
 This is a new [**React Native**](https://reactnative.dev) project, bootstrapped using [`@react-native-community/cli`](https://github.com/react-native-community/cli).
 
+**PAG files / PAG 文件:** the `.pag` files are not in the repository. Before building the iOS app run `python3 scripts/fetch-animation-resources.py PAGResources` in the repository root (checked on a Mac, 2026-12-10: without it the build stops with "The file tab_home.pag couldn't be opened"). / `.pag` 文件不在仓库中，编译 iOS App 之前先在仓库根目录执行上面的命令（已在 Mac 上验证，2026-12-10）。
+
 # Getting Started
 
 > **Note**: Make sure you have completed the [Set Up Your Environment](https://reactnative.dev/docs/set-up-your-environment) guide before proceeding.
@@ -34,21 +36,13 @@ yarn android
 
 ### iOS
 
-For iOS, remember to install CocoaPods dependencies (this only needs to be run on first clone or after updating native deps).
-
-The first time you create a new project, run the Ruby bundler to install CocoaPods itself:
+For iOS the dependencies are Swift packages (built for the simulator on a Mac with Xcode 27.2 on 2026-12-10, not launched). Before the first build, generate them in this folder:
 
 ```sh
-bundle install
+RCT_SPM_AUTOLINKING_CONFIG_COMMAND='["node","../spm-cli-config.js"]' npx react-native spm update
 ```
 
-Then, and every time you update your native dependencies, run:
-
-```sh
-bundle exec pod install
-```
-
-For more information, please visit [CocoaPods Getting Started guide](https://guides.cocoapods.org/using/getting-started.html).
+Then open `ios/CyltabbarExample.xcodeproj`.
 
 ```sh
 # Using npm
@@ -95,3 +89,5 @@ To learn more about React Native, take a look at the following resources:
 - [Learn the Basics](https://reactnative.dev/docs/getting-started) - a **guided tour** of the React Native **basics**.
 - [Blog](https://reactnative.dev/blog) - read the latest official React Native **Blog** posts.
 - [`@facebook/react-native`](https://github.com/facebook/react-native) - the Open Source; GitHub **repository** for React Native.
+
+The examples have no `Podfile`, which the React Native CLI uses to find the `ios` folder: `spm-cli-config.js` (one folder up) supplies it, and the build-time sync reads it from `.spm-injected.json`. / 示例没有 `Podfile`（React Native CLI 靠它定位 `ios` 目录）：由上一级的 `spm-cli-config.js` 提供，构建时同步从 `.spm-injected.json` 读取。

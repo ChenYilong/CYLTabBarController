@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Modify this file to customize your launch splash screen -->
+<!-- [EN] Written by scripts/sync-launch-screens.py: edit the script, not this file. [CN] 由 scripts/sync-launch-screens.py 生成：请修改脚本，不要修改本文件。 -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-    <item android:drawable="@android:color/white" />
-
+    <item android:drawable="@color/cyl_launch_background_color" />
+    <item android:width="360dp" android:height="145dp" android:gravity="center">
+        <bitmap android:gravity="fill" android:src="@drawable/cyl_launch_logo" />
+    </item>
 </layer-list>

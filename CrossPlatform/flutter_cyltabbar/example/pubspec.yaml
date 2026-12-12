@@ -18,9 +18,9 @@ dependencies:
   flutter:
     sdk: flutter
 
-  flutter_cyltabbar:
+  cyl_tab_bar_controller:
     # When depending on this package from a real application you should use:
-    #   flutter_cyltabbar: ^x.y.z
+    #   cyl_tab_bar_controller: ^x.y.z
     # See https://dart.dev/tools/pub/dependencies#version-constraints
     # The example app is bundled with the plugin so we use a path dependency on
     # the parent directory to use the current plugin's version.
@@ -29,6 +29,10 @@ dependencies:
   # The following adds the Cupertino Icons font to your application.
   # Use with the CupertinoIcons class for iOS style icons.
   cupertino_icons: ^1.0.8
+  # [EN] Firebase Remote Config for lib/remote_config_firebase.dart: in this example only, the flutter_cyltabbar package never depends on Firebase.
+  # [CN] lib/remote_config_firebase.dart 使用的 Firebase Remote Config：只在本示例中，flutter_cyltabbar 包从不依赖 Firebase。
+  firebase_core: ^5.2.0
+  firebase_remote_config: ^7.1.0
 
 dev_dependencies:
   flutter_test:
@@ -46,11 +50,11 @@ dev_dependencies:
 
 # The following section is specific to Flutter packages.
 flutter:
-  # [EN] CocoaPods on iOS: the Rive subspec of CYLTabBarController (RiveRuntime) has no Swift Package, and Rive tab
-  #      icons should animate in this example too (as example_rive). [CN] iOS 使用 CocoaPods：CYLTabBarController 的 Rive
-  #      子库（RiveRuntime）没有 Swift Package，本示例中的 Rive Tab 图标也应能播放（与 example_rive 相同）。
+  # [EN] Swift Package Manager on iOS (UNVERIFIED, 2026-12-06): the plugin builds the published mirror, not this repository's sources;
+  #      ios/CYLTabBarTraits asks for the animation traits.
+  # [CN] iOS 使用 Swift Package Manager（未验证，2026-12-06）：插件编译已发布的镜像而非本仓库源码；动画 trait 由 ios/CYLTabBarTraits 声明。
   config:
-    enable-swift-package-manager: false
+    enable-swift-package-manager: true
 
   # The following line ensures that the Material Icons font is
   # included with your application, so that you can use the icons in
@@ -61,6 +65,7 @@ flutter:
     - assets/theme/
     - assets/demo/
     - assets/demo/icons/
+    - assets/remote_config_demo/
 
   # To add assets to your application, add an assets section, like this:
   # assets:

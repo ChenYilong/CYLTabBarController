@@ -245,6 +245,11 @@ CYLThemeManagerCenter.defaultThemeManager.currentThemeIdentifier = "Spring Festi
 | `cyl_themeManager`：TabBar 跟随的管理器，默认为 `CYLThemeManagerCenter.defaultThemeManager`；测试或 TabBar 使用单独管理器的 App 可以注入。 | `cyl_themeManager`: the manager the tab bar follows, `CYLThemeManagerCenter.defaultThemeManager` by default; tests, or an app whose tab bar has a manager of its own, can inject one. |
 | 配置文件中的皮肤：`CYLTabBarControllerThemes` 让一个配置文件带多套皮肤，Tab 的值写成 `"@name"` 引用当前皮肤中的值（参照 QMUI 的换肤）；每个皮肤是一个 `CYLTabBarConfigurationTheme`（`CYLTabBarTheme`），因此切换与恢复与本节相同。见 [配置文件：皮肤](Configuration-File.md#cn皮肤)。 | Skins in a configuration file: `CYLTabBarControllerThemes` gives one configuration file several skins, and a tab value written `"@name"` refers to a value of the current skin (after QMUI's skins); each skin is a `CYLTabBarConfigurationTheme` (a `CYLTabBarTheme`), so switching and restoring work as in this section. See [configuration file: skins](Configuration-File.md#enskins). |
 
+| 中文 | English |
+|:---|:---|
+| 系统为浅色时的深色主题（iOS）：`CYLTabBarTheme` 的可选方法 `cyl_userInterfaceStyle(for:)`（Objective-C：`cyl_userInterfaceStyleForTabBarController:`）返回 `.dark` 时，TabBar、扁平样式 TabBar 与 PlusButton 使用深色风格；控制器与页面保持 App 的风格，下一个主题恢复原值。自带的 `CYLDemoTheme` 深色皮肤返回 `.dark`。液态玻璃下（扁平样式除外）不应用：玻璃外观由系统决定。 | Dark themes while the system is light (iOS): when the optional `CYLTabBarTheme` method `cyl_userInterfaceStyle(for:)` (Objective-C: `cyl_userInterfaceStyleForTabBarController:`) returns `.dark`, the tab bar, the FlatDesign bar and the plus button are shown in the dark style; the controller and the pages keep the app's style, and the next theme gives back what the views had. The shipped `CYLDemoTheme` Dark skin returns `.dark`. Not applied on Liquid Glass outside FlatDesign: the system picks the glass's look. |
+| 其他平台（同一场景）：Android 原生用主题的 `cyl_userInterfaceStyleForTabBarController` 或 `View.cyl_setUserInterfaceStyle`，封面视图用 `CYLTabBarCoverImageView(context, image, darkImage)`；React Native 与 Flutter 在皮肤配置中给出 `CYLTabBarUserInterfaceStyle: 'dark'`，封面用 `tabCoverDarkImages`；微信小程序用皮肤的 `CYLTabBarUserInterfaceStyle`，封面用 `cylSetCoverImage(identifier, image, size, darkImage)`；鸿蒙用 `CYLTabBarController` 的 `userInterfaceStyle`（可取自 `CYLTabBarConfigurationResult.userInterfaceStyle`）与 `tabCoverDarkImages`。样式只作用于 TabBar，不影响页面与皮肤选择。液态玻璃（Android 为 `LiquidGlass` 样式，iOS 为非扁平样式）上皮肤样式不生效，TabBar 跟随系统，四个平台（含 React Native 与 Flutter）与 iOS 一致；经典样式与扁平样式应用皮肤样式。 | Other platforms (same scenario): native Android uses the theme's `cyl_userInterfaceStyleForTabBarController` or `View.cyl_setUserInterfaceStyle`, and `CYLTabBarCoverImageView(context, image, darkImage)` for a cover; React Native and Flutter give `CYLTabBarUserInterfaceStyle: 'dark'` in the skinned configuration and `tabCoverDarkImages`; the Mini Program uses the skin's `CYLTabBarUserInterfaceStyle` and `cylSetCoverImage(identifier, image, size, darkImage)`; HarmonyOS uses `userInterfaceStyle` of `CYLTabBarController` (from `CYLTabBarConfigurationResult.userInterfaceStyle`) and `tabCoverDarkImages`. The style applies to the bar only, never to the pages or the choice of skin. On Liquid Glass (the `LiquidGlass` style on Android, a non-FlatDesign bar on iOS) the skin's style has no effect and the bar follows the system, the same on every platform (React Native and Flutter included); the classic bar and FlatDesign apply it. |
+
 ## [CN]跟随系统深色模式
 ## [EN]Following the system Dark Mode
 
@@ -385,15 +390,15 @@ CYLTabBarController/CYLUtils/
 
 | 下面两张图是 CI 的 “Theme screenshots” workflow 在 iOS 26 模拟器上为 ObjC 示例截取的真实截图拼合（每种样式六个主题：默认、圣诞节、春节、万圣节、深色、网络图标），未经修改：液态玻璃与扁平样式。 | The two images below are montages of real, unedited screenshots of the ObjC example taken by the CI workflow "Theme screenshots" on an iOS 26 simulator (six themes per style: Default, Christmas, Spring Festival, Halloween, Dark, Network icons): Liquid Glass and FlatDesign. |
 
-![Theme switching in Liquid Glass](assets/theme-switching-liquid-glass.png)
+![Theme switching in Liquid Glass](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/theme-switching-liquid-glass.png)
 
-![Theme switching in FlatDesign](assets/theme-switching-flat-design.png)
+![Theme switching in FlatDesign](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/theme-switching-flat-design.png)
 
 | 中文 | English |
 |:---|:---|
 | 下图验证运行时换肤（与点击导航栏“换肤”按钮相同的路径，由启动参数 `-CYLDemoThemeSwitchTo` 触发）：上排液态玻璃、下排扁平样式；左列以圣诞节主题启动，右列为 4 秒后切换到玫瑰粉主题的结果。所有 Tab（包括 PlusButton 后面的 Messages 与 Me）都保留自己的图标与标题，PlusButton 恢复为“+”。截图来自 CI 的 “Theme screenshots” workflow（iOS 26 模拟器），未经修改，只裁剪了下半部分。列表中“当前：圣诞节”未更新是因为启动参数路径不刷新列表；点击按钮时会刷新。 | The image below checks switching at runtime (the same path as the navigation bar's "Skin" button, triggered by the launch argument `-CYLDemoThemeSwitchTo`): Liquid Glass on top, FlatDesign below; the left column launched with the Christmas theme, the right column is the result of switching to Pink Rose 4 seconds later. Every tab, including Messages and Me after the plus button, keeps its own icon and title, and the plus button is back to "+". The screenshots come from the CI workflow "Theme screenshots" (iOS 26 simulator), unedited apart from cropping to the lower part. The list's "Now: Christmas" is not updated because the launch argument path does not reload the list; tapping the button does. |
 
-![Runtime switch from Christmas to Pink Rose](assets/theme-switching-runtime-christmas-to-pink-rose.png)
+![Runtime switch from Christmas to Pink Rose](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/theme-switching-runtime-christmas-to-pink-rose.png)
 
 | 中文 | English |
 |:---|:---|
@@ -445,11 +450,11 @@ CYLTabBarController/CYLUtils/
 |:---|:---|
 | 已在模拟器上运行并截图：见本节下面各行与上方「演示」中的截图（液态玻璃、扁平样式、运行时切换、节日图标、网络皮肤）。 | Run on simulators with screenshots: see the rows below and the screenshots under "Demo" above (Liquid Glass, FlatDesign, a runtime switch, holiday icons, the network skin). |
 | 2026-11-09 在 iPhone 17 Pro Max 模拟器（iOS 26.1，液态玻璃）上运行 ObjC 示例：首页导航栏「换肤」菜单切换主题、列表中的「网络图标、标题与配色」皮肤（Tab 标题加「★」、图标来自网络，跟随 Tab 标题的导航栏显示「★ Me」），再切回「默认」后恢复。扁平样式与真机本次未重新运行。 | 2026-11-09, the ObjC example on an iPhone 17 Pro Max simulator (iOS 26.1, Liquid Glass): the home page's "Skin" menu switches themes; the list's "Network icons, titles and colors" skin adds "★" to the tab titles and downloads the icons (the navigation bar that follows its tab reads "★ Me"); switching back to "Default" restores them. FlatDesign and devices were not run again this time. |
-| ![网络皮肤](assets/update-tab-navigation-title-skin.png) | ![The network skin](assets/update-tab-navigation-title-skin.png) |
+| ![网络皮肤](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/update-tab-navigation-title-skin.png) | ![The network skin](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/update-tab-navigation-title-skin.png) |
 | 后续更新（2026-11-06）：上面的检查已在 iPhone 17 Pro（iOS 26.5）模拟器上补做，ObjC 示例在液态玻璃与扁平样式下换肤正常。截图、发现的问题与尚未验证的内容见 [换肤实现评估第 8 节](Theme-Switching-Evaluation.md)。 | Update (2026-11-06): the check above has now been run on the iPhone 17 Pro (iOS 26.5) simulator, and the ObjC example switches skins correctly in Liquid Glass and FlatDesign. For the screenshots, the problems found and what is still unverified, see [section 8 of the evaluation](Theme-Switching-Evaluation.md). |
 | 由 CI 在 macos-26 runner 上验证：库、全部示例与 Carthage 编译通过，单元测试在 iOS 26 模拟器上运行，截图由 “Theme screenshots” workflow 生成（见上方“演示”）。2026-11-12 本机在 iOS 17.5 模拟器（iPhone 15 Pro，经典样式）上运行全部 122 个单元测试（含 `CYLThemeTests`），全部通过；ObjC 示例在 iOS 17.5 上启动正常（下图，经典样式的 TabBar 与皮肤入口）。运行中发现 `testTabAccessibilityLabelsFollowTitlesAndKeepTheAppsLabels` 假定了液态玻璃（只有液态玻璃下库才写入默认 label），已改为按样式判断。iOS 15 运行时无法在 macOS 15 以后的主机上运行；真机未验证。 | Verified by CI on the macos-26 runner: the library, every example and Carthage build, the unit tests run on an iOS 26 simulator, and the screenshots come from the "Theme screenshots" workflow (see "Demo" above). On 2026-11-12 all 122 unit tests (`CYLThemeTests` included) pass locally on an iOS 17.5 simulator (iPhone 15 Pro, classic style), and the ObjC example launches on iOS 17.5 (below: the classic tab bar and the skin entry). The run found that `testTabAccessibilityLabelsFollowTitlesAndKeepTheAppsLabels` assumed Liquid Glass (the library writes default labels there only); it now checks by style. The iOS 15 runtime does not run on hosts after macOS 15; devices are not verified. |
 
-![ObjC example on iOS 17.5, classic style](assets/objc-demo-classic-ios17.png)
+![ObjC example on iOS 17.5, classic style](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/objc-demo-classic-ios17.png)
 
 | 中文 | English |
 |:---|:---|

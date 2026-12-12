@@ -4,6 +4,7 @@
 package com.cyl.tabbar
 
 import android.content.res.Configuration
+import com.cyl.animateditem.cyl_styleConfiguration
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
@@ -75,7 +76,7 @@ private fun View.cyl_iconSizePx(size: CYLSize?): Pair<Int, Int> {
 
 private fun View.cyl_insertAnimationView(state: CYLTabAnimationState) {
     val host = this as? ViewGroup ?: return
-    val url = CYLTabBarItemAnimationStyleSource.urlForStyle(state.url, resources.configuration)
+    val url = CYLTabBarItemAnimationStyleSource.urlForStyle(state.url, cyl_styleConfiguration())
     val view = CYLTabBarItemAnimationFactory.animationViewWithURL(context, url, state.size ?: CYLSize.zero, state.contentMode) ?: return
     state.view?.let { host.removeView(it) }
     val (width, height) = cyl_iconSizePx(state.size)
@@ -83,13 +84,13 @@ private fun View.cyl_insertAnimationView(state: CYLTabAnimationState) {
     host.addView(view, FrameLayout.LayoutParams(width, height, Gravity.CENTER))
     state.view = view
     state.loadedURL = url
-    (this as? CYLTabBarItemButton)?.cyl_setTabBarItemAnimationView(view)
+    (this as? CYLTabBarItemButton)?.cyl_setTabBarItemAnimationView(view, state.url)
     val player = CYLTabBarItemAnimationFactory.playerForView(view)
     if (state.speed > 0 && state.speed.isFinite()) player?.animationSpeed = state.speed
     if (state.loops) player?.loops = true
-    player?.applyColors(CYLTabBarItemAnimationStyleSource.colorsForStyle(state.url, resources.configuration), resources.configuration)
-    // [EN] The tab's current title color, for an animation with the `tint` option "title" (bug B12). [CN] Tab 当前标题颜色，供 `tint` 选项为 "title" 的动画使用（问题 B12）。
-    (this as? CYLTabBarItemButton)?.let { player?.setTintColor(it.titleLabel.currentTextColor, it.isSelected) }
+    player?.applyColors(CYLTabBarItemAnimationStyleSource.colorsForStyle(state.url, cyl_styleConfiguration()), cyl_styleConfiguration())
+    // [EN] The tab's title colors go to the component, which resolves the tint (bug B12). [CN] Tab 的标题颜色交给组件，由组件解析着色（问题 B12）。
+    (this as? CYLTabBarItemButton)?.cyl_passTitleColorsToAnimation()
     // [EN] The animation replaces the icon. [CN] 动画取代图标。
     when (this) {
         // [EN] While the file downloads, the tab keeps its image (or the placeholder). [CN] 文件下载期间，Tab 保留其图片（或占位图）。
@@ -180,6 +181,7 @@ fun View.cyl_restartTabBarItemAnimation() {
     val player = cyl_tabBarItemAnimationPlayer ?: return
     state.playing = true
     player.play()
+    (this as? CYLTabBarItemButton)?.cyl_hostDidPlayAnimation()
 }
 
 /**
@@ -187,7 +189,7 @@ fun View.cyl_restartTabBarItemAnimation() {
  */
 fun View.cyl_reloadTabBarItemAnimationViewForCurrentStyle() {
     val state = animationStates[this] ?: return
-    val url = CYLTabBarItemAnimationStyleSource.urlForStyle(state.url, resources.configuration)
+    val url = CYLTabBarItemAnimationStyleSource.urlForStyle(state.url, cyl_styleConfiguration())
     if (url != state.loadedURL) {
         cyl_insertAnimationView(state)
         if (state.playing) cyl_tabBarItemAnimationPlayer?.showLastFrame()
@@ -204,6 +206,7 @@ fun View.cyl_replaceTabBarItemAnimationWithURL(url: String?, size: CYLSize?, con
     if (url.isNullOrBlank()) {
         previous?.view?.let { (this as? ViewGroup)?.removeView(it) }
         animationStates.remove(this)
+        (this as? CYLTabBarItemButton)?.cyl_hostDidStopAnimation()
         (this as? CYLTabBarItemButton)?.cyl_setTabBarItemAnimationView(null)
         when (this) {
             is CYLTabBarItemButton -> iconView.visibility = View.VISIBLE
@@ -223,7 +226,7 @@ fun View.cyl_replaceTabBarItemAnimationWithURL(url: String?, size: CYLSize?, con
  */
 fun View.cyl_refreshTabBarItemAnimationColors() {
     val state = animationStates[this] ?: return
-    cyl_tabBarItemAnimationPlayer?.applyColors(CYLTabBarItemAnimationStyleSource.colorsForStyle(state.url, resources.configuration), resources.configuration)
+    cyl_tabBarItemAnimationPlayer?.applyColors(CYLTabBarItemAnimationStyleSource.colorsForStyle(state.url, cyl_styleConfiguration()), cyl_styleConfiguration())
 }
 
 /**
@@ -237,7 +240,13 @@ fun View.cyl_playTabBarItemAnimationWithURL(url: String?, size: CYLSize?, defaul
     val state = animationStates[this] ?: return
     val player = cyl_tabBarItemAnimationPlayer ?: return
     state.playing = true
-    if (defaultSelected) player.showLastFrame() else player.play()
+    if (defaultSelected) {
+        player.showLastFrame()
+        (this as? CYLTabBarItemButton)?.cyl_hostDidStopAnimation()
+    } else {
+        player.play()
+        (this as? CYLTabBarItemButton)?.cyl_hostDidPlayAnimation()
+    }
 }
 
 /**
@@ -247,6 +256,7 @@ fun View.cyl_stopTabBarItemAnimation() {
     val state = animationStates[this] ?: return
     state.playing = false
     cyl_tabBarItemAnimationPlayer?.stop()
+    (this as? CYLTabBarItemButton)?.cyl_hostDidStopAnimation()
 }
 
 // MARK: - The Lottie-named methods (deprecated on iOS) Lottie 命名的方法（iOS 上已废弃）

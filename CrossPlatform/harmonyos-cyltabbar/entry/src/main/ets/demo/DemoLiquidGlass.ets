@@ -1,4 +1,4 @@
-import { CYLLocalizedString } from 'cyltabbar';
+import { CYLLocalizedString } from 'cyl-tab-bar-controller';
 
 /**
  * [EN] Item 8: the Home navigation bar's "LiquidGlass" button (CYLHomeViewController's bar button "LiquidGlass"): a tap

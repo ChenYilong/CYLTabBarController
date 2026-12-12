@@ -19,7 +19,7 @@ const { PAGInit } = require('../libpag/libpag.js')
 //      (cylMiniprogramAssets in package.json); set `wasmPath` when it lives elsewhere ('' keeps this default).
 // [CN] 小程序不能读取 miniprogram_npm 下的文件，因此 WebAssembly 被复制到代码包根目录（package.json 中的
 //      cylMiniprogramAssets）；放在其他位置时设置 `wasmPath`。
-const CYL_DEFAULT_WASM = '/cyl-pag-miniprogram/libpag.wasm.br'
+const CYL_DEFAULT_WASM = '/cyl-animated-item-pag-miniprogram/libpag.wasm.br'
 // [EN] PAGScaleMode of libpag. [CN] libpag 的 PAGScaleMode。
 const CYL_SCALE_MODES = { fill: 1, contain: 2, cover: 3 }
 let cylModule = null

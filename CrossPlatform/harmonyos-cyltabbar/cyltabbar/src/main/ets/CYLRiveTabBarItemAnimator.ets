@@ -16,13 +16,14 @@ export {
   CYLTabBarAnimationOptionRiveLegacyRuntime,
   CYLTabBarAnimationOptionRiveNumberInput,
   CYLTabBarAnimationOptionRiveNumberValues,
+  CYLTabBarAnimationOptionRiveColor,
   cylRiveNextNumber,
   cylRiveFileAndOptions,
   cylRiveRendererType,
   cylRiveIsSupported,
   cylEnsureRiveInitialized,
   CYLRiveIcon
-} from 'cylanimateditemrive';
+} from 'cyl-animated-item-rive-engine';
 
 
 /*

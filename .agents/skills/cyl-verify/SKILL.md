@@ -1,6 +1,6 @@
 ---
 name: cyl-verify
-description: "How to build, test and check CYLTabBarController and its demos, run the simulator safely, and read common failures. Use before saying a change works, before pushing, and when a demo does not build."
+description: "How to build, test and check CYLTabBarController and its demos, run the simulator safely, and read common failures. Use before saying a change works, before pushing, and when a demo does not build. Also for CI: query CI through the GitHub MCP, never an unauthenticated curl."
 ---
 
 # Verify
@@ -9,11 +9,13 @@ Say plainly what could not be verified. Never call something fixed from a build 
 
 ## Before every build of a project that depends on CYLTabBarController
 
-Find the latest commit again, every time: `scripts/latest-cyl-commit.sh` prints the newest commit on any branch by commit
-timestamp (`<sha> <date> <branch>`). A project not named CYLTabBarController must depend on exactly that commit
-(`pod 'CYLTabBarController', :git => '…', :commit => '<sha>'`, then `pod install`); a project named CYLTabBarController uses
-the relative path to the folder with the podspec (`:path => '../'` from a demo). Name the commit in the report. AGENTS.md,
-"Depending on CYLTabBarController".
+Depend on the `-Swift` mirror, never on the library repository (owner, 2026-12-09; issue 826): find the newest release
+again, every time, with `scripts/latest-cyl-commit.sh --package` (it prints
+`.package(url: "https://github.com/ChenYilong/CYLTabBarController-Swift.git", from: "<tag>")` from `git ls-remote` on the
+mirror, in about 2 s; `CYL_REPO_URL=<library url>` for another library such as CYLTableViewPlaceHolder). A project named
+CYLTabBarController uses the local package. Name the tag in the report. Only an unreleased change needs
+`--source-commit` (slow: it fetches every branch of the full repository). Before any example work, read
+`docs/instructions/examples.md` in full. Full rule: `docs/instructions/dependencies.md`, "Mirrors instead of library repositories".
 
 ## Commit message author line
 
@@ -32,9 +34,9 @@ Before pushing: `git log -1 --format=%B | python3 -c "import re,sys; sys.exit(1 
 
 ## Badge debugging: animations off
 
-**Badge debugging: turn badge animations off with the build option (added 2026-11-17)**: while checking badge positions (coordinates, offsets, alignment with the icon), build with the badge-animation build option `CYL_BADGE_ANIMATION_DISABLED` on, so an animation (Bounce, Shake, Scale, Breathe, the one-shot types) never moves a badge while a screenshot or a layout dump is taken: an animated badge is drawn away from its laid-out place, and the measured coordinates are wrong. It exists in the core of each platform: iOS, the Swift compilation condition `CYL_BADGE_ANIMATION_DISABLED` on the CYLTabBarController target (Podfile `post_install`: `SWIFT_ACTIVE_COMPILATION_CONDITIONS = '$(inherited) CYL_BADGE_ANIMATION_DISABLED'`); Android (and the React Native and Flutter components, which use its host view), the Gradle property `-PcylBadgeAnimationDisabled=true` (`BuildConfig.CYL_BADGE_ANIMATION_DISABLED`); HarmonyOS, `CYL_BADGE_ANIMATION_DISABLED: true` in `buildProfileFields` of `CrossPlatform/harmonyos-cyltabbar/cyltabbar/build-profile.json5`; WeChat Mini Program (no compile-time defines), the constant `CYL_BADGE_ANIMATION_DISABLED = true` in `CrossPlatform/wechat-miniprogram-cyltabbar/src/cyl-tab-bar/cyl_debug.js`, then `npm run setup` in the example and recompile in DevTools. Turn it off again before committing (never commit it on, never ship it): after the positions are right, take one more check with animations on, because an animation's own offsets can still be wrong. Say in the report and in the screenshot label that the build option was on. Details: `docs/Badge-Debugging.md`. AGENTS.md, "Code rules".
+**Badge debugging: turn badge animations off with the build option (added 2026-11-17)**: while checking badge positions (coordinates, offsets, alignment with the icon), build with the badge-animation build option `CYL_BADGE_ANIMATION_DISABLED` on, so an animation (Bounce, Shake, Scale, Breathe, the one-shot types) never moves a badge while a screenshot or a layout dump is taken: an animated badge is drawn away from its laid-out place, and the measured coordinates are wrong. It exists in the core of each platform: iOS, the Swift compilation condition `CYL_BADGE_ANIMATION_DISABLED` on the CYLTabBarController target (Podfile `post_install`: `SWIFT_ACTIVE_COMPILATION_CONDITIONS = '$(inherited) CYL_BADGE_ANIMATION_DISABLED'`); Android (and the React Native and Flutter components, which use its host view), the Gradle property `-PcylBadgeAnimationDisabled=true` (`BuildConfig.CYL_BADGE_ANIMATION_DISABLED`); HarmonyOS, `CYL_BADGE_ANIMATION_DISABLED: true` in `buildProfileFields` of `CrossPlatform/harmonyos-cyltabbar/cylbadge/build-profile.json5`; WeChat Mini Program (no compile-time defines), the constant `CYL_BADGE_ANIMATION_DISABLED = true` in `CrossPlatform/wechat-miniprogram-cyltabbar/src/cyl-badge/cyl_badge_debug.js`, then `npm run setup` in the example and recompile in DevTools. Turn it off again before committing (never commit it on, never ship it): after the positions are right, take one more check with animations on, because an animation's own offsets can still be wrong. Say in the report and in the screenshot label that the build option was on. Details: `docs/Badge-Debugging.md`. AGENTS.md, "Code rules".
 
-**Badge animation build controls default to NO (added 2026-11-17)**: every build control that turns badge animations off, including but not limited to the iOS Swift compilation condition `CYL_BADGE_ANIMATION_DISABLED`, the Android Gradle property `-PcylBadgeAnimationDisabled` (`BuildConfig.CYL_BADGE_ANIMATION_DISABLED`, also in the React Native and Flutter Android builds), the HarmonyOS `buildProfileFields` entry `CYL_BADGE_ANIMATION_DISABLED` in `cyltabbar/build-profile.json5`, the WeChat Mini Program constant `CYL_BADGE_ANIMATION_DISABLED` in `src/cyl-tab-bar/cyl_debug.js`, and any badge animation switch added later, defaults to NO (not set, `false`): badges animate as the app asks. Set one to YES (`true`) only while debugging badges: badge coordinates, offsets and alignment with the icon or other views. Set it on locally only; never commit, merge, release or publish it as YES (no Podfile, Xcode project, `gradle.properties`, CI setting or package with it on), and set it back to NO when the debugging is done, then check once more with animations on. Details: `docs/Badge-Debugging.md`.
+**Badge animation build controls default to NO (added 2026-11-17)**: every build control that turns badge animations off, including but not limited to the iOS Swift compilation condition `CYL_BADGE_ANIMATION_DISABLED`, the Android Gradle property `-PcylBadgeAnimationDisabled` (`BuildConfig.CYL_BADGE_ANIMATION_DISABLED`, also in the React Native and Flutter Android builds), the HarmonyOS `buildProfileFields` entry `CYL_BADGE_ANIMATION_DISABLED` in `cylbadge/build-profile.json5`, the WeChat Mini Program constant `CYL_BADGE_ANIMATION_DISABLED` in `src/cyl-badge/cyl_badge_debug.js`, and any badge animation switch added later, defaults to NO (not set, `false`): badges animate as the app asks. Set one to YES (`true`) only while debugging badges: badge coordinates, offsets and alignment with the icon or other views. Set it on locally only; never commit, merge, release or publish it as YES (no Podfile, Xcode project, `gradle.properties`, CI setting or package with it on), and set it back to NO when the debugging is done, then check once more with animations on. Details: `docs/Badge-Debugging.md`.
 
 ## License notice in every published package
 
@@ -50,6 +52,16 @@ ohpm, the WeChat Mini Program npm package) ships the root `LICENSE` inside the p
 Before pushing: `python3 scripts/check-license-notices.py` (exits 1 and names each missing file). A new published package
 gets its license file, a row in `docs/License-Notices.md` and an entry in the script, in the same change.
 
+## Swift written without a compiler (added 2026-11-23)
+
+A Swift protocol lists requirements only (no function body, no stored property); the implementation goes in the class. Run
+`python3 scripts/check-swift-protocol-bodies.py CYLTabBarController` before pushing Swift that was never compiled, anchor every
+scripted insertion on a unique string with the declaration keyword (`open func playAnimation() {`) and assert it occurs once,
+check which declaration encloses what you inserted, and write "not compiled here" in the commit. Downstream repositories pin the
+latest commit on any branch, so one bad commit breaks an integrator before CI has run on it (`cc74a545` / `e0d5e960`:
+`pauseAnimation()` / `resumeAnimation()` bodies inside `CYLAnimatedItemAnimating`, fixed in `c9ca8b05`). A new member of a
+released `@objc` protocol is `@objc optional`. Full rules: `docs/instructions/code.md`, "Protocols hold requirements only".
+
 ## Where a check runs: GitHub CI or locally
 
 GitHub CI/CD for iOS runs on **macOS 26** by default: always read `.github/workflows/ios.yml` on master first to confirm it
@@ -57,6 +69,13 @@ GitHub CI/CD for iOS runs on **macOS 26** by default: always read `.github/workf
 through GitHub CI/CD, directly on this Mac) ignores that limit: the default local system is **macOS 27** with **Xcode 27**
 and its simulators. Name the environment (runner, or local macOS and Xcode versions) in every report. AGENTS.md,
 "CI/CD and where tests run".
+
+**Before any CI/CD operation** (push to watch, merge after CI, tag, release, publish, environment, secret or workflow
+change), read `docs/instructions/ci-cd.md` in full, then operate (owner, 2026-12-07). It also holds the release setup done
+on this machine: the `release` environment and the publish workflow on master through `gh` (rule 16), and the first pub.dev
+version by hand, `cd CrossPlatform/<package> && dart pub publish`, then automated publishing with tag pattern `{{version}}` and "require environment" off (rule 17); `PUB_DEV_ENABLED=true`,
+confirmed with `gh variable list` (rule 19). Report CI as an
+`Item | State` table with the `Local CI` row before the `GitHub CI on <sha>` row (rule 18).
 
 Before every local build, check the first line of `.github/workflows/ios.yml`, the local environment comment
 (`# local-run-environment: macOS …, Xcode …`): run `scripts/local-run-environment.sh`, which adds it when missing, leaves it
@@ -69,7 +88,7 @@ when the versions are unchanged and rewrites it when macOS or Xcode differs (Xco
 ## Commands
 
 ```sh
-pod lib lint CYLTabBarController.podspec --quick            # before every push
+scripts/spm-lint.sh                                          # before every push 
 scripts/unit-tests.sh "iPhone 17 Pro Max"                   # the unit tests (scheme CYLTabBarController-Framework)
 scripts/ci-build-example.sh <demo folder>                   # one demo, as CI builds it
 scripts/plus-child-theme-test.sh "iPhone 17 Pro Max"        # plus child + theme, on a simulator
@@ -80,7 +99,7 @@ python3 scripts/check-public-api-comments.py                    # public API com
 python3 scripts/sync-agent-skills.py --check
 scripts/publish-android.sh staging                          # Android library: Maven bundle, checked (local | staging | central | github)
 (cd Example-Android && LC_ALL=C.UTF-8 gradle testDebugUnitTest :tabpages:test lintDebug assembleRelease)   # Android, as .github/workflows/android.yml runs it
-# React Native component (CrossPlatform/react-native-cyltabbar): yarn; yarn tsc --noEmit; in example/ios: LANG=en_US.UTF-8 pod install,
+# React Native component (CrossPlatform/react-native-cyltabbar): yarn; yarn tsc --noEmit; see docs/React-Native-Component.md for iOS,
 # then xcodebuild; in example/android: JAVA_HOME=<JDK 17> ./gradlew :app:assembleDebug
 # Flutter component (CrossPlatform/flutter_cyltabbar): flutter analyze; flutter test; in example: flutter build ios --simulator
 #   (Swift Package Manager, the plugin depends on this repository's Package.swift) / flutter build apk (JDK 17)
@@ -117,20 +136,15 @@ configuration manifest. Taps with axe are often swallowed under load: prefer the
 | Symptom | Cause | Fix |
 |:---|:---|:---|
 | The ObjC demo runs old code after a library fix | Xcode did not relink: the library lands in the app's binary | Build with a fresh `-derivedDataPath`; check with `nm <app>/<binary>` |
-| `cannot find 'CYLTabBarItemAnimationFactory' in scope`, or `type 'CYLTabBarAnimationOption' has no member` | Stale `Pods/` after headers changed | `pod install` in the demo |
 | Simulator taps do nothing | The simulator's input is stuck | Shut it down, boot it, wait, try again |
-| `pod` fails with a missing `ffi` | The system's CocoaPods | Use the Homebrew one: put `/opt/homebrew/opt/ruby/bin` and its gems `bin` first in `PATH` |
 | Git errors about `._*` files on the exFAT volume | macOS AppleDouble files inside `.git` | `find .git -name '._*' -delete` |
 | `umbrella header for module 'CYLTabBarController' does not include header '._….h'` | Derived data on the exFAT volume: macOS writes `._*` files into the built framework's `Headers` | Build into a folder on the internal disk (`$TMPDIR`); `scripts/unit-tests.sh` does |
 | VoiceOver (`axe describe-ui`) reads a tab's old title on Liquid Glass | The selected layer's tab button reads the item's own `accessibilityLabel`, else its first title | The library writes the title as the item's label on layout (`-cyl_syncTabBarItemAccessibility`); keep that call in the tab bar's `-layoutSubviews` |
 | `-[UIApplication statusBarStyle] ... no-op` | `UIViewControllerBasedStatusBarAppearance = NO` in `Info.plist` | Remove the key |
 | `CVPixelBufferCreate returned err -6680`, simulator only | JPEG assets decoded by the system | Use PNG, or ignore it |
 | `cannot add handler to 0 from 0`, `pointeruid` | UIKit and the system, no app frames | Ignore |
-| `pod install`: `Unicode Normalization not appropriate for ASCII-8BIT` | No UTF-8 locale | `LANG=en_US.UTF-8 LC_ALL=en_US.UTF-8 pod install` |
-| A CrossPlatform example on the exFAT volume: CocoaPods finds no library sources through a symlink, or Gradle fails on `._*` files in `.gradle` / `build` | Symlinked folders are not globbed; AppleDouble files | Use the real repository path (no symlinks); for Gradle, `--project-cache-dir /tmp/...` or build a copy in `/tmp` |
 | A `CYLTabBarHostView` (React Native, Flutter) shows titles cut to "..." | The bar was laid out at width 0 (a platform view starts with an empty frame) | The host builds the controller once it has a window and a real width; keep it that way |
-| Flutter iOS: `duplicate symbols` | CYLTabBarController from both CocoaPods and Swift Package Manager | `example` is Swift Package Manager only (no Podfile); `example_pag` / `example_rive` are CocoaPods only (`enable-swift-package-manager: false`) |
-| React Native iOS: Lottie tabs show the static images | Pods built as static libraries: `<Lottie/Lottie-Swift.h>` is not found, so `__has_include` is false | Static frameworks: the example's Podfile defaults `USE_FRAMEWORKS` to `static`; run `pod install` again |
+| Flutter iOS: `duplicate symbols` | The library linked twice | The examples use Swift Package Manager only; delete a generated `Podfile` |
 | xcodebuild fails in a Swift macro (`swift-plugin-server`) under an agent sandbox | The macro server runs its own sandbox, which a nested sandbox blocks | Run that build outside the agent sandbox |
 | Simulator taps (axe / idb) stop registering | Simulator input state | Reboot the simulator (`xcrun simctl shutdown` / `boot`) |
 | Android emulator: taps you did not send | Another session shares the emulator | Check `adb devices` and take a screenshot before trusting a result |
@@ -139,7 +153,7 @@ configuration manifest. Taps with axe are often swallowed under load: prefer the
 | R8-minified release (RN, Flutter): tabs show images, or a crash `ClassNotFoundException: org.libpag.…` | The wrappers compile the library's sources, so its `consumer-rules.pro` must be added with `consumerProguardFiles` | Keep that line in the wrapper's Gradle file; check a demo with `flutter build apk --release` |
 | Checking the transparent strip (RN Android, Flutter) | Nothing tappable lies below the strip in the demos | In a scratch copy, make a page a tappable color toggle; a tap in the strip must toggle it, a tap on the plus button's upper part must not |
 | Flutter iOS: an axe tap by label or point never selects a tab (added 2026-11-18) | axe's default style sends one simulator tap event; Flutter hands it to the native view only after accepting the gesture, when the touch is gone (UIKit's selection gesture sees 0 touches at {0, 0}) | Use `axe tap --tap-style physical` for the Flutter tab bar; not a library bug (docs/Flutter-Component.md). **Fixed in the core (2026-11-19)**: such a gesture now selects the tab under the touch's hit-test point, so default taps work too. Before the first tap after a launch, run `axe describe-ui` once and wait about 3 s: the first accessibility query turns on Flutter's semantics tree, and the rebuild swallows a tap sent right then (physical taps too) |
-| PAG / Rive demo (RN, Flutter) Android: icons blank | No `.pag` files (fetched by `pod install` in `Example-PAG`), or Rive not initialized | Run `pod install` in `Example-PAG` first; the library calls `Rive.init` itself |
+| PAG / Rive demo (RN, Flutter) Android: icons blank | No `.pag` files (fetched by `scripts/fetch-animation-resources.py`), or Rive not initialized | Run `python3 ../scripts/fetch-animation-resources.py PAGResources` in `Example-PAG` first; the library calls `Rive.init` itself |
 | A resource added to a Flutter Runner project lands in `RunnerTests` | The script took the first Resources phase | Add it to the Resources phase of the application target |
 | `CYLTabBarHostView` shows no tab for an item | Neither a page ID nor an identifier: no page | The host gives such a tab a page ID of its own (`CYLTabBarHostView-tab-<index>`) |
 
@@ -160,15 +174,11 @@ configuration manifest. Taps with axe are often swallowed under load: prefer the
   run the one-time `scripts/free-ram.sh --install` (a sudoers rule that allows only `/usr/sbin/purge`). Never type,
   store or ask for a password to work around that; continue without the purge and mention the hint.
 - It quits no app or simulator, and does nothing outside macOS.
+- **Stop what you started (added 2026-11-25).** After a simulator test or screenshot run ends, immediately kill the app and the simulator processes; start them again only when needed. Never leave an app running or a simulator booted after the task is done. Terminate the app (`xcrun simctl terminate <UDID> <bundle id>`) and shut down the simulator you booted (`xcrun simctl shutdown <UDID>`, by UDID, never `shutdown all`) as the last step of the run, also after a failure. Full text: `docs/instructions/macos.md`, "Simulator run rules".
 
-### CYLTableViewPlaceHolder in every example
+### CYLTableViewPlaceHolder in the root demo
 
-Every example, existing and new, integrates CYLTableViewPlaceHolder with CocoaPods at its latest commit on any branch
-(`CYL_REPO_URL=https://github.com/ChenYilong/CYLTableViewPlaceHolder.git scripts/latest-cyl-commit.sh --sha`, then
-`:git => …, :commit => '<sha>'`, plus the `LottieSwift` subspec). Every iOS example scroll view has pull to refresh
-(`cyl_header`), an empty-data and a no-network placeholder (animated icons preferred) and a red bar at the top while
-offline. MJRefresh is not used (`mj_` → `cyl_`, `MJRefresh…` → `CYLRefresh…`). Library-caused build errors go into
-`docs/CYLTableViewPlaceHolder-Integration-Issues.md`. AGENTS.md, "Depending on CYLTableViewPlaceHolder".
+The root demo takes `CYLTableViewPlaceHolder-Swift` by version; the other examples use only this repository's package (the local package and the published mirror cannot be combined). Every iOS example scroll view that uses it has pull to refresh (`cyl_header`), an empty-data and a no-network placeholder and a red bar while offline. MJRefresh is not used.
 
 ## HarmonyOS: IDE preparation and emulator prerequisites (added 2026-11-16)
 
@@ -228,7 +238,7 @@ the last resort; a control that cannot be found that way is a bug: add the label
 
 ## Fix in the core first (added 2026-11-17)
 
-Change the core code (the code published to CocoaPods, Swift Package Manager, Maven / Gradle, npm, pub.dev, ohpm or
+Change the core code (the code published by podspec, Swift Package Manager, Maven / Gradle, npm, pub.dev, ohpm or
 the WeChat Mini Program component) so that the whole class of bug is avoided; a fix only in the example layer is the
 worst option. If the core cannot fix it, ask the owner first and explain why; after the owner agrees, fix it in the
 example and record the reason in `docs/Example-Layer-Fixes.md` (see AGENTS.md, "Code rules").
@@ -245,7 +255,7 @@ so that they resume tasks paused because of it ("Hung emulator" in that skill).
 
 ## Swift first on iOS (added 2026-11-19)
 
-- **The iOS core is Swift; every new piece of code is Swift first (added 2026-11-19, owner)**: the core code of this project on iOS (the CocoaPods / Swift Package Manager / Carthage sources under `CYLTabBarController/`, including the `CYLAnimatedItem` module) is Swift. Write every new class, extension, test and example in Swift. Use Objective-C only where Swift cannot do the job (a header that must stay importable from Objective-C without modules, a `+load`-time hook, a C macro), and give the reason in a comment and in the task's document in `docs/`. Keep the public API usable from Objective-C (`@objc`, `@objcMembers`, `NS_SWIFT_NAME` counterparts) so existing Objective-C callers keep working. When you touch Objective-C code for a new feature, prefer adding the feature in a Swift file over growing the Objective-C file. Migration log: `docs/Swift-Migration.md`. Details: `AGENTS.md`, "Code rules".
+- **The iOS core is Swift; every new piece of code is Swift first (added 2026-11-19, owner)**: the core code of this project on iOS (the podspec / Swift Package Manager / Carthage sources under `CYLTabBarController/`, including the `CYLAnimatedItem` module) is Swift. Write every new class, extension, test and example in Swift. Use Objective-C only where Swift cannot do the job (a header that must stay importable from Objective-C without modules, a `+load`-time hook, a C macro), and give the reason in a comment and in the task's document in `docs/`. Keep the public API usable from Objective-C (`@objc`, `@objcMembers`, `NS_SWIFT_NAME` counterparts) so existing Objective-C callers keep working. When you touch Objective-C code for a new feature, prefer adding the feature in a Swift file over growing the Objective-C file. Migration log: `docs/Swift-Migration.md`. Details: `AGENTS.md`, "Code rules".
 
 ## HarmonyOS x86_64 emulator and arm64-only engines (added 2026-11-22, owner)
 
@@ -254,3 +264,33 @@ The CollectionViewClassifyMenu HAP won't install on this x86_64 emulator because
 ## Rive and PAG on x86_64: Plan 1 (x86_64 libraries), else Plan 2 (macOS session) (added 2026-11-22, owner)
 
 For tests that only run on arm64 (PAG and Rive playback): Plan 1 changes CYLTabBarController's HarmonyOS `cylanimateditem` to load x86_64 builds of the PAG and Rive libraries, brought in from GitHub, when the running system is x86_64 (`deviceInfo.abiList`). First it must compile and never crash or break other features; then make playback work. Until it passes its tests it stays behind a debug build option (only the emulator triggers it); removing that guard needs the owner's approval: ask first. If Plan 1 fails, Plan 2 hands the test to the macOS (arm64) session. Full text: `instructions.md`, "Rive and PAG on the x86_64 emulator: two plans for arm64-only tests". Status (2026-11-22): Plan 1 done for Rive and PAG behind the debug guard: `cylanimateditem/x86_64-debug-engines/{rive,pag}`, added by `tools/cyl_hap_x86_64.py install` (only the engines the app uses), turned on by `CYLAnimatedItemEngines.loadX86_64DebugEngines` in debug builds; guard removal needs the owner's approval.
+
+## Getting a CI result (added 2026-12-01, owner)
+
+Local first: run the CI job's own command on the commit to be pushed. If it cannot run here, ask the platform's session (`mac*` for iOS, `win*` for other platforms, same repository, online). Only then wait for GitHub CI, the last choice. Job-to-command table and limits: `docs/instructions/testing.md`.
+
+## Screenshot storage (added 2026-12-02)
+
+- **Since 2026-12-02 (issue 826), replacing the older "commit under `docs/assets/`" wording: new screenshots go to the image repository https://github.com/ChenYilong/ChenYilong, in the folder named like this repository plus `docs/assets`, which is `CYLTabBarController/docs/assets` (https://github.com/ChenYilong/ChenYilong/tree/master/CYLTabBarController/docs/assets), and documents link to them as `https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/<file>`; the steps are in `docs/Screenshot-Guidelines.md`, "Where screenshots are stored". All label and layout rules stay.**
+
+## Waiting for a CI result (tag `ci-cd`, added 2026-12-02)
+
+Whenever you wait for CI: do not idle. Run the local equivalent of each applicable job on the same commit (same command or script, see
+`docs/instructions/testing.md`), debug and fix a failing job locally with the job's own command, push once (batch the fixes), read runs by the full head SHA, and report where each check ran (GitHub CI runner, or local macOS and Xcode version). Full rule:
+`docs/instructions/ci-cd.md`.
+After a push, watch the CI run for up to 1 hour and keep fixing CI errors as they appear (a monitor on `gh run list --commit <full head SHA>`,
+fix and push once per failure, watch the new head); a run still queued after the hour is reported as queued.
+
+Documents-only pushes skip the CI jobs (added 2026-12-02): every workflow starts with the job `changes (documents only?)` (`scripts/ci-changes.sh`,
+per push, `before` to head); it runs the jobs unless every file changed since the nearest earlier commit with a green run of that workflow is a document (`*.md`, `docs/`, `LICENSE`). Concurrency is per job (never workflow-level), `cancel-in-progress: false`, so a documents run never cancels or waits behind a code run. A skipped documents head proves nothing about the code: read the last code commit's runs. Rule 10 of `docs/instructions/ci-cd.md`.
+No skip markers in commit messages. After a documents-only push there is nothing to watch: the checks show `skipped`.
+
+## GitHub MCP first for every CI query (added 2026-12-02)
+
+Observed in CYLSearchViewController: a background watcher that polled `api.github.com` with `curl` hit the unauthenticated limit (60 requests per hour per IP, shared by every session on the machine), got an error body, and one version read the empty answer as "all finished" and reported a false result. The GitHub MCP is authenticated and was not limited.
+- To read the state of CI (workflow runs, jobs, job logs, check runs, pull request status, branch protection, rulesets, run cancel or re-run), use the GitHub MCP tools first: `actions_list`, `actions_get`, `get_job_logs`, `pull_request_read` (`get_status`), `list_branches`, `actions_run_trigger`. Do not use `curl`, WebFetch or the unauthenticated REST API for this.
+- `curl` against `api.github.com` is allowed only when the MCP cannot answer, and then with a token (`GH_TOKEN`) and never in a loop faster than one request per 60 seconds. An answer without the expected field (for example no `workflow_runs`), an HTTP 403 or 429, or an empty body means UNKNOWN. UNKNOWN is never "finished", never "green" and never "no failure"; report it and retry through the MCP.
+- A background watcher (Monitor with an until loop) must not decide from a bare `curl` answer. It may only (a) poll slowly with a token and treat any error as UNKNOWN, or (b) just notify when a time limit has passed, after which the agent asks the MCP. The final answer about a run always comes from an MCP call made in the agent's own turn.
+- In CI workflow files, `gh api` with `GH_TOKEN: ${{ github.token }}` is fine (the job token has its own limit).
+- When a result looks surprising (a job "finished" in a minute, a count of zero), check it once through the MCP before reporting.
+- Git downloads use HTTP/1.1 before HTTP/2 (added 2026-12-02): `git -c http.version=HTTP/1.1 fetch|pull|clone|ls-remote ...`; HTTP/2 streams were cancelled while the large repository was downloaded. Rule 12 of `docs/instructions/ci-cd.md`; also in `docs/instructions/git.md`.

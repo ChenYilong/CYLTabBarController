@@ -14,6 +14,7 @@ CYLTabBarControllerTabBarItemsAttributes {
   CYLTabBarItemSelectedImage: "system:message.fill"
   CYLTabBarItemIdentifier: "message"
   CYLTabBarItemPlatforms: "ios,android"
+  CYLTabBarItemBadgeValue: "99+"
 }
 CYLTabBarControllerTabBarItemsAttributes {
   CYLTabBarItemTitle: "Discover"
@@ -23,6 +24,8 @@ CYLTabBarControllerTabBarItemsAttributes {
   CYLTabBarItemIdentifier: "discover"
   CYLTabBarItemPageIdentifier: "web"
   CYLTabBarItemPageParameters { key: "url" value: "https://github.com/ChenYilong/CYLTabBarController" }
+  CYLTabBarItemBadgeValue: "NEW"
+  CYLTabBarItemBadgeAttributes { key: "color" value: "#FF9500" }
 }
 CYLTabBarControllerTabBarItemsAttributes {
   CYLTabBarItemTitle: "Me"
@@ -31,9 +34,11 @@ CYLTabBarControllerTabBarItemsAttributes {
   CYLTabBarItemTitlePositionAdjustment: "{0, -1}"
   CYLTabBarItemIdentifier: "me"
   CYLTabBarItemMinimumAppVersion: "1.0.0"
+  CYLTabBarItemBadgeValue: "dot"
 }
 CYLTabBarControllerImageInsets: "{0, 0, 0, 0}"
 CYLTabBarControllerTitlePositionAdjustment: "{0, -2}"
+CYLTabBarControllerBadgeAnimationType: "scaleOnce"
 CYLTabBarControllerStyleType: "default"
 CYLTabBarControllerContext: "CYLConfigurationDemo"
 CYLTabBarControllerLocalization {
@@ -53,4 +58,5 @@ CYLTabBarControllerThemes {
   CYLTabBarThemeValues { key: "CYLTabBarItemSelectedTitleColor" value: "#0A84FF" }
   CYLTabBarThemeValues { key: "CYLTabBarItemSelectedIconColor" value: "#0A84FF" }
   CYLTabBarThemeValues { key: "CYLTabBarBackgroundColor" value: "#1C1C1E" }
+  CYLTabBarThemeValues { key: "CYLTabBarItemBadgeBackgroundColor" value: "#FF453A" }
 }

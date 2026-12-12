@@ -46,6 +46,8 @@ Find the most relevant document in `docs/` (create one only when none fits) and 
 
 ## 5. Explain the missing points
 
+**When to print it (added 2026-11-25, owner):** only with substantial progress, a score change or a new missing point, and then only the rows that changed this turn (the full table on request). A pure notification, an FYI or a turn that changed nothing gets no table.
+
 When the final score is below 100, say why it cannot reach 100, and print every missing point as a `TODO` at the very
 end of the session's final message:
 
@@ -85,7 +87,7 @@ launch) stays hung until it is restarted. When one does not open at all, restart
 
 ## Swift first on iOS (added 2026-11-19)
 
-- **The iOS core is Swift; every new piece of code is Swift first (added 2026-11-19, owner)**: the core code of this project on iOS (the CocoaPods / Swift Package Manager / Carthage sources under `CYLTabBarController/`, including the `CYLAnimatedItem` module) is Swift. Write every new class, extension, test and example in Swift. Use Objective-C only where Swift cannot do the job (a header that must stay importable from Objective-C without modules, a `+load`-time hook, a C macro), and give the reason in a comment and in the task's document in `docs/`. Keep the public API usable from Objective-C (`@objc`, `@objcMembers`, `NS_SWIFT_NAME` counterparts) so existing Objective-C callers keep working. When you touch Objective-C code for a new feature, prefer adding the feature in a Swift file over growing the Objective-C file. Migration log: `docs/Swift-Migration.md`. Details: `AGENTS.md`, "Code rules".
+- **The iOS core is Swift; every new piece of code is Swift first (added 2026-11-19, owner)**: the core code of this project on iOS (the podspec / Swift Package Manager / Carthage sources under `CYLTabBarController/`, including the `CYLAnimatedItem` module) is Swift. Write every new class, extension, test and example in Swift. Use Objective-C only where Swift cannot do the job (a header that must stay importable from Objective-C without modules, a `+load`-time hook, a C macro), and give the reason in a comment and in the task's document in `docs/`. Keep the public API usable from Objective-C (`@objc`, `@objcMembers`, `NS_SWIFT_NAME` counterparts) so existing Objective-C callers keep working. When you touch Objective-C code for a new feature, prefer adding the feature in a Swift file over growing the Objective-C file. Migration log: `docs/Swift-Migration.md`. Details: `AGENTS.md`, "Code rules".
 
 ## Instruction files: tags and the 200-line limit (added 2026-11-22, owner)
 
@@ -98,3 +100,11 @@ Before any task in this repository, read `docs/instructions/behavioral.md` in fu
 ## Read the git tag file before any git operation (added 2026-11-22, owner)
 
 Before any git operation (commit, push, pull, rebase, merge, branch, tag, reset, pull request), read `docs/instructions/git.md` in full, every line, then run the git command (`docs/instructions/instructions.md`, rule 6).
+
+## Reading outside the repository (updated 2026-11-30, owner)
+
+One project-related file outside the repository may be read without asking. For two or more (counted per task; a listing or search counts as two or more), ask the advisor with the paths and the reason: read if it says needed; if it cannot decide, the owner authorizes. Reads only; never credentials or unrelated folders; the advisor grants no tool permission. Name the outside files read in the reply. Since 2026-11-30 the hook does not check shell commands (owner): follow these rules for shell reads yourself. Full rule: `docs/instructions/file-scope.md`.
+
+## Review a question before asking the owner (added 2026-11-30, owner)
+
+Before ending a turn with a question for the owner: check the task log in `docs/`, the memory files for the topic and `Context/`, then ask the advisor whether the owner needs to be asked. If a written instruction or an earlier owner decision covers it, decide, carry it out, cite the source and list the decision. Ask the owner only when nothing covers it or the advisor cannot decide or is unavailable. Merges, destructive, irreversible or outward actions, credentials and money, permissions and settings, refused actions and facts only the owner knows always stay with the owner. Record "decided by the advisor, basis: …" in the task log; never copy memory or `Context/` content into this public repository. Full rule: `docs/instructions/task-workflow.md`.

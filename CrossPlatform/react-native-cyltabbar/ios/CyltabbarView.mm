@@ -1,14 +1,16 @@
 #import "CyltabbarView.h"
 
-#import <CYLTabBarController/CYLTabBarController.h>
-// [EN] The classes translated to Swift (CYLTabBarHostView, step 36; the animation factory): the umbrella header does not
-//      import the generated Swift header (docs/Swift-Migration.md).
-// [CN] 已翻译为 Swift 的类（CYLTabBarHostView，第 36 步；动画工厂）：伞头文件不导入生成的 Swift 头文件（docs/Swift-Migration.md）。
-#if __has_include(<CYLTabBarController/CYLTabBarController-Swift.h>)
-#import <CYLTabBarController/CYLTabBarController-Swift.h>
-#else
-#import "CYLTabBarController-Swift.h"
+// [EN] Objective-C++ has no `@import`, so the generated Swift header of CYLAnimatedItem cannot import SVGAPlayerLite itself: its
+//      `SVGAPlayer` class must be declared first (the SVGA subspec only).
+// [CN] Objective-C++ 没有 `@import`，CYLAnimatedItem 生成的 Swift 头文件无法自行导入 SVGAPlayerLite：必须先声明 `SVGAPlayer` 类（仅 SVGA 子库）。
+#if __has_include(<SVGAPlayerLite/SVGAPlayer.h>)
+#import <SVGAPlayerLite/SVGAPlayer.h>
 #endif
+
+#import <UIKit/UIKit.h>
+// [EN] Swift Package Manager has no generated Swift headers to include: import the modules (UNVERIFIED, 2026-12-06).
+// [CN] Swift Package Manager 没有可包含的 Swift 生成头文件：直接导入模块（未验证，2026-12-06）。
+#import "CyltabbarSwiftBridge.h"
 
 #import <react/renderer/components/CyltabbarViewSpec/ComponentDescriptors.h>
 #import <react/renderer/components/CyltabbarViewSpec/EventEmitters.h>
@@ -20,7 +22,7 @@ using namespace facebook::react;
 static id CYLRNJSONObject(NSString *JSON);
 
 @implementation CyltabbarView {
-  CYLTabBarHostView *_hostView;
+  UIView<CYLRNHostView> *_hostView;
   NSString *_configurationJSON;
   NSString *_manifestURL;
   NSString *_badgeStylesJSON;
@@ -40,7 +42,7 @@ static id CYLRNJSONObject(NSString *JSON);
   if (self = [super initWithFrame:frame]) {
     static const auto defaultProps = std::make_shared<const CyltabbarViewProps>();
     _props = defaultProps;
-    _hostView = [[CYLTabBarHostView alloc] initWithFrame:self.bounds];
+    _hostView = CYLRNMakeHostView(self.bounds);
     __weak __typeof(self) weakSelf = self;
     _hostView.didSelectTab = ^(NSInteger index, NSString *identifier) {
       [weakSelf emitTabSelectAtIndex:index identifier:identifier];
@@ -59,6 +61,9 @@ static id CYLRNJSONObject(NSString *JSON);
     };
     _hostView.loginStateDidChange = ^(BOOL loggedIn) {
       [weakSelf emitLoginStateChange:loggedIn];
+    };
+    _hostView.didPostLifecycleEvent = ^(NSString *name, NSString *userInfo) {
+      [weakSelf emitLifecycleEventNamed:name userInfo:userInfo];
     };
     _hostView.didApplyManifest = ^(NSString *source) {
       [weakSelf emitManifestApplyWithSource:source];
@@ -113,6 +118,7 @@ static id CYLRNJSONObject(NSString *JSON);
     [_hostView playAllAnimations];
   }
   _playAllRequest = newViewProps.playAllRequest;
+  _hostView.animationsPaused = newViewProps.animationsPaused;
   // [EN] After the selection: logging out may move it away from a tab that needs login. [CN] 在选中之后：退出登录可能使选中离开需要登录的 Tab。
   // [EN] -1: not set, the host uses the cached state. [CN] -1：未设置，宿主使用缓存的状态。
   if (newViewProps.loginState >= 0) {
@@ -152,6 +158,14 @@ static id CYLRNJSONObject(NSString *JSON);
   if (![coverImages isEqualToArray:_hostView.tabCoverImages ?: @[]]) {
     _hostView.tabCoverImages = coverImages;
   }
+  NSMutableArray *darkCoverImages = [NSMutableArray array];
+  for (const auto &value : newViewProps.tabCoverDarkImages) {
+    NSString *image = [NSString stringWithUTF8String:value.c_str()];
+    [darkCoverImages addObject:image.length > 0 ? image : [NSNull null]];
+  }
+  if (![darkCoverImages isEqualToArray:_hostView.tabCoverDarkImages ?: @[]]) {
+    _hostView.tabCoverDarkImages = darkCoverImages;
+  }
   [super updateProps:props oldProps:oldProps];
 }
 
@@ -174,6 +188,7 @@ static id CYLRNJSONObject(NSString *JSON)
   _hostView.badgeAttributes = nil;
   _hostView.plusButtonBadgeAttributes = nil;
   _hostView.tabCoverImages = nil;
+  _hostView.tabCoverDarkImages = nil;
   [_hostView resetLoggedIn];
   _hostView.tabBarHidden = NO;
   _hostView.titlePositionAdjustment = nil;
@@ -255,7 +270,7 @@ static id CYLRNJSONObject(NSString *JSON)
   if (!_eventEmitter) {
     return;
   }
-  std::string context = std::string((_hostView.tabBarController.context ?: @"").UTF8String);
+  std::string context = std::string(_hostView.cylrn_context.UTF8String);
   std::static_pointer_cast<CyltabbarViewEventEmitter const>(_eventEmitter)
       ->onPlusButtonPress(CyltabbarViewEventEmitter::OnPlusButtonPress{.context = context});
 }
@@ -267,6 +282,16 @@ static id CYLRNJSONObject(NSString *JSON)
   }
   std::static_pointer_cast<CyltabbarViewEventEmitter const>(_eventEmitter)
       ->onTabBarLayout(CyltabbarViewEventEmitter::OnTabBarLayout{.height = height});
+}
+
+- (void)emitLifecycleEventNamed:(NSString *)name userInfo:(NSString *)userInfo
+{
+  if (!_eventEmitter) {
+    return;
+  }
+  std::static_pointer_cast<CyltabbarViewEventEmitter const>(_eventEmitter)
+      ->onLifecycleEvent(CyltabbarViewEventEmitter::OnLifecycleEvent{
+          .name = std::string(name.UTF8String), .userInfo = std::string(userInfo.UTF8String)});
 }
 
 - (void)emitManifestApplyWithSource:(NSString *)source

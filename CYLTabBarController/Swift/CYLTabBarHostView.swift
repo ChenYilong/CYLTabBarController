@@ -6,9 +6,16 @@
 //  Copyright © 2026 https://github.com/ChenYilong . All rights reserved.
 //
 
+internal import CYLDeallocBlockExecutor
 import ObjectiveC
 import UIKit
 
+#if canImport(CYLUtilsKit)
+import CYLUtilsKit
+#endif
+#if canImport(CYLBadge)
+import CYLBadge
+#endif
 /**
  * [EN] Helpers of `CYLTabBarHostView`: colors, badge animations, and what the host view shows as a badge. Translated from
  *      Objective-C (docs/Swift-Migration.md, step 36).
@@ -74,17 +81,27 @@ enum CYLTabBarHostSupport {
     static func showBadge(on target: CYLBadgeProtocol, _ attributes: [String: Any], animationType: CYLBadgeAnimationType) {
         let value = attributes[cylTabBarHostBadgeValue]
         let text = (value as? String) ?? (value as? NSNumber)?.stringValue ?? ""
-        if let color = color(attributes[cylTabBarHostBadgeColor]) {
-            target.cyl_badgeBackgroundColor = color
-        }
-        if let radius = attributes[cylTabBarHostBadgeRadius] as? NSNumber {
-            target.cyl_badgeRadius = CGFloat(radius.doubleValue)
-        }
-        let offset = attributes[cylTabBarHostBadgeCenterOffset]
-        if let pair = offset as? [Any], pair.count == 2 {
-            target.cyl_badgeCenterOffset = CGPoint(x: (pair[0] as? NSNumber)?.doubleValue ?? 0, y: (pair[1] as? NSNumber)?.doubleValue ?? 0)
-        } else if let point = offset as? NSValue, String(cString: point.objCType) == String(cString: NSValue(cgPoint: .zero).objCType) {
-            target.cyl_badgeCenterOffset = point.cgPointValue
+        // [EN] The one parser of CYLBadge (S7, docs/Animated-Item-Badge.md), on the view that holds the badge: for a page, its tab
+        //      button. Before PR #813 step 4 a page kept only color, radius and offset, so `textColor`, `maximumNumber`, `font` and the
+        //      rest never reached a tab's badge (host view and configuration alike). A page without a button view yet keeps those three.
+        // [CN] CYLBadge 唯一的解析函数（S7，docs/Animated-Item-Badge.md），作用在承载角标的视图上：页面为其 Tab 按钮。PR #813 第 4 步之前页面只保留颜色、
+        //      半径与偏移，`textColor`、`maximumNumber`、`font` 等从未作用到 Tab 角标（宿主视图与配置都如此）。尚无按钮视图的页面仍只保留这三项。
+        let badgeView = badgeView(of: target)
+        if let badgeView {
+            badgeView.cylApplyBadgeAttributes(attributes)
+        } else {
+            if let color = color(attributes[cylTabBarHostBadgeColor]) {
+                target.cyl_badgeBackgroundColor = color
+            }
+            if let radius = attributes[cylTabBarHostBadgeRadius] as? NSNumber {
+                target.cyl_badgeRadius = CGFloat(radius.doubleValue)
+            }
+            let offset = attributes[cylTabBarHostBadgeCenterOffset]
+            if let pair = offset as? [Any], pair.count == 2 {
+                target.cyl_badgeCenterOffset = CGPoint(x: (pair[0] as? NSNumber)?.doubleValue ?? 0, y: (pair[1] as? NSNumber)?.doubleValue ?? 0)
+            } else if let point = offset as? NSValue, String(cString: point.objCType) == String(cString: NSValue(cgPoint: .zero).objCType) {
+                target.cyl_badgeCenterOffset = point.cgPointValue
+            }
         }
         let animation = animation(attributes[cylTabBarHostBadgeAnimation], fallback: animationType)
         if text.isEmpty {
@@ -98,6 +115,27 @@ enum CYLTabBarHostSupport {
         } else {
             target.cyl_showBadgeValue(text, animationType: animation)
         }
+        // [EN] The border belongs to the badge view, which exists only now. [CN] 边框属于角标视图，此时才存在。
+        if !text.isEmpty {
+            badgeView?.cylApplyBadgeAttributes(attributes)
+        }
+    }
+
+    /**
+     * [EN] The view that holds the badge of `target`: the view itself, or a page's tab button (through its item on Liquid Glass);
+     *      nil while the page has no laid-out button.
+     * [CN] 承载 `target` 角标的视图：视图本身，或页面的 Tab 按钮（液态玻璃下经由其 item）；页面尚无已布局的按钮时为 nil。
+     */
+    static func badgeView(of target: CYLBadgeProtocol) -> UIView? {
+        if let view = target as? UIView {
+            return view
+        }
+        guard let page = target as? UIViewController else { return nil }
+        var host = page.cyl_getActualBadgeSuperView()
+        if let item = host as? UITabBarItem {
+            host = item.cyl_getActualBadgeSuperView()
+        }
+        return host as? UIView
     }
 
     /**
@@ -191,6 +229,38 @@ open class CYLTabBarHostView: UIView {
      * [CN] 导致加载器回退到其他来源的失败原因。
      */
     @objc open var didFailManifest: ((String) -> Void)?
+
+    private static let relayNames = [
+        "cyl.animation.didStart", "cyl.animation.didPause", "cyl.animation.didResume", "cyl.animation.didStop",
+        "cyl.badge.didShow", "cyl.badge.didClear", "cyl.badge.didBecomeReady",
+        "cyl.badge.animationDidStart", "cyl.badge.animationDidStop",
+    ]
+    private var relayKeyPrefix: String { "cyl.hostview.relay.\(UInt(bitPattern: ObjectIdentifier(self).hashValue))." }
+
+    /**
+     [EN] Every animation (`cyl.animation.*`) and badge (`cyl.badge.*`) moment of any view: the event name and the posted info as a
+          JSON object string. Set by the React Native and Flutter wrappers; native code uses `CYLLifecycleCenter` directly.
+     [CN] 任意视图的所有动画（`cyl.animation.*`）与角标（`cyl.badge.*`）时机：事件名与以 JSON 对象字符串表示的附带信息。
+          由 React Native 与 Flutter 包装层设置；原生代码请直接使用 `CYLLifecycleCenter`。
+     */
+    @objc open var didPostLifecycleEvent: ((String, String) -> Void)? {
+        didSet {
+            let prefix = relayKeyPrefix
+            for name in Self.relayNames { CYLLifecycleCenter.cancelCallback(key: prefix + name) }
+            guard didPostLifecycleEvent != nil else { return }
+            for name in Self.relayNames {
+                CYLLifecycleCenter.addCallback(forCustomEvent: name, key: prefix + name) { [weak self] _, _, info in
+                    var json = "{}"
+                    if let userInfo = info.userInfo {
+                        let printable = userInfo.mapValues { "\($0)" }
+                        if let data = try? JSONSerialization.data(withJSONObject: printable),
+                           let text = String(data: data, encoding: .utf8) { json = text }
+                    }
+                    self?.didPostLifecycleEvent?(name, json)
+                }
+            }
+        }
+    }
 
     /**
      * [EN] Builds the tab bar again from the effective configuration (the manifest's first, the app's over it).
@@ -297,6 +367,10 @@ open class CYLTabBarHostView: UIView {
      */
     @objc open var badgeAnimationType = 0
 
+    /// [EN] The pages and the plus button this view has shown a badge on: only those, and tabs it is given a value for, are touched.
+    /// [CN] 本视图显示过角标的页面与 PlusButton：只处理这些对象以及有值的 Tab。
+    private let hostBadgedPages = NSHashTable<AnyObject>.weakObjects()
+
     @objc open var badgeAttributes: [Any]? {
         didSet { applyBadgeValues() }
     }
@@ -309,24 +383,49 @@ open class CYLTabBarHostView: UIView {
      * [EN] An image per tab covering its button (a value, as in the configuration). [CN] 每个 Tab 覆盖其按钮的图片（与配置中相同的值）。
      */
     @objc open var tabCoverImages: [Any]? {
-        didSet {
-            let values = tabCoverImages ?? []
-            let resolver = imageResolver
-            coverGeneration += 1
-            let generation = coverGeneration
-            DispatchQueue.global(qos: .userInitiated).async { [weak self] in
-                let images: [Any] = values.map { value in
-                    var image = CYLTabBarHostView.image(forValue: value, resolver: resolver)
-                    if let name = image as? String {
-                        image = UIImage(named: name) as Any
-                    }
-                    return image is UIImage ? image : NSNull()
+        didSet { reloadTabCovers() }
+    }
+
+    /**
+     * [EN] The dark halves of `tabCoverImages`, by index (values of the same kinds). A cover with one shows it where the tab is
+     *      shown in the dark style (the system's Dark Mode, or a skin's `cyl_userInterfaceStyle(for:)`; on Liquid Glass outside
+     *      FlatDesign a skin has no effect and the system's style decides), and takes its size from the light image. No value at an index (`NSNull`, a shorter list, or one that gives no image): the light image in both
+     *      styles. A value without a light image at its index: no cover. Setting either list covers the tabs again.
+     * [CN] `tabCoverImages` 的深色版本，按下标对应（值的类型相同）。带深色版本的封面在 Tab 以深色风格显示时（系统深色模式，或皮肤的
+     *      `cyl_userInterfaceStyle(for:)`；非扁平样式的液态玻璃上皮肤不生效，由系统风格决定）显示它，尺寸取自浅色图片。某下标没有值（`NSNull`、列表较短或取不到图片）时两种风格都用浅色图片；
+     *      某下标只有深色值而没有浅色图片时不显示封面。设置任一列表都会重新覆盖 Tab。
+     */
+    @objc open var tabCoverDarkImages: [Any]? {
+        didSet { reloadTabCovers() }
+    }
+
+    /**
+     * [EN] Loads both cover lists off the main thread, pairs them and covers the tabs. Only the latest load is applied.
+     * [CN] 在后台线程加载两个封面列表，配对后覆盖 Tab。只应用最新一次加载。
+     */
+    private func reloadTabCovers() {
+        let lightValues = tabCoverImages ?? []
+        let darkValues = tabCoverDarkImages ?? []
+        let resolver = imageResolver
+        coverGeneration += 1
+        let generation = coverGeneration
+        DispatchQueue.global(qos: .userInitiated).async { [weak self] in
+            func load(_ value: Any) -> Any {
+                var image = CYLTabBarHostView.image(forValue: value, resolver: resolver)
+                if let name = image as? String {
+                    image = UIImage(named: name) as Any
                 }
-                DispatchQueue.main.async {
-                    guard let self, generation == self.coverGeneration else { return }
-                    self.loadedTabCoverImages = images
-                    self.applyTabCoverImages()
+                return image is UIImage ? image : NSNull()
+            }
+            let light = lightValues.map(load)
+            let dark = darkValues.map(load)
+            DispatchQueue.main.async {
+                guard let self, generation == self.coverGeneration else { return }
+                self.loadedTabCoverImages = light.enumerated().map { index, value in
+                    guard let lightImage = value as? UIImage, index < dark.count, let darkImage = dark[index] as? UIImage else { return value }
+                    return UIImage.cylImage(withImageInfo: lightImage, darkImageInfo: darkImage) as Any? ?? value
                 }
+                self.applyTabCoverImages()
             }
         }
     }
@@ -400,6 +499,19 @@ open class CYLTabBarHostView: UIView {
     }
 
     /**
+     [EN] True pauses every playing tab icon animation, false resumes them (`cyl.animation.didPause` / `didResume`). A React Native
+          or Flutter list sets it from its own scroll events, as those do not reach the native registry.
+     [CN] 为 true 时暂停所有正在播放的 Tab 图标动画，为 false 时恢复。React Native 或 Flutter 的列表据自己的滚动事件设置它，
+          因为这些事件到不了原生注册表。
+     */
+    @objc open var animationsPaused = false {
+        didSet {
+            guard animationsPaused != oldValue else { return }
+            CYLAnimationEventBridge.setAnimationsPaused(animationsPaused)
+        }
+    }
+
+    /**
      * [EN] The library's language (`CYLSetLocalizationLanguage`); the controller is built again. [CN] 库的语言
      *      （`CYLSetLocalizationLanguage`）；重新创建 controller。
      */
@@ -462,7 +574,7 @@ open class CYLTabBarHostView: UIView {
     private var appConfiguration: [String: Any]?
     /// [EN] The configuration of the manifest that was downloaded. [CN] 已下载清单的配置。
     private var manifestConfiguration: [String: Any]?
-    /// [EN] `tabCoverImages` loaded (UIImage or NSNull), and the tab buttons now covered. [CN] 已加载的 `tabCoverImages`（UIImage 或 NSNull），以及当前被覆盖的 Tab 按钮。
+    /// [EN] `tabCoverImages` loaded and paired with `tabCoverDarkImages` (UIImage or NSNull), and the tab buttons now covered. [CN] 已加载并与 `tabCoverDarkImages` 配对的 `tabCoverImages`（UIImage 或 NSNull），以及当前被覆盖的 Tab 按钮。
     private var loadedTabCoverImages: [Any]?
     private var coveredTabButtons: [(button: UIControl, cover: UIView, selectedCover: UIView)] = []
     private var coverGeneration = 0
@@ -483,6 +595,8 @@ open class CYLTabBarHostView: UIView {
     }
 
     deinit {
+        let prefix = relayKeyPrefix
+        for name in Self.relayNames { CYLLifecycleCenter.cancelCallback(key: prefix + name) }
         removeTabBarController()
     }
 
@@ -739,12 +853,23 @@ open class CYLTabBarHostView: UIView {
                 ?? [cylTabBarHostBadgeValue: host.plusButtonBadgeValue ?? ""]
             for (index, page) in CYLTabBarHostSupport.pages(of: tabBarController).enumerated() {
                 var attributes = (host.badgeAttributes.flatMap { index < $0.count ? $0[index] : nil }) as? [String: Any]
+                // [EN] A tab this view was given nothing for (and never badged) keeps what it has, such as the badge of the
+                //      configuration's `CYLTabBarItemBadgeValue`: the wrappers' empty default `badgeValues` (React Native, Flutter)
+                //      must not clear it. A value of this view wins. As Android (PR #813, step 4).
+                // [CN] 本视图没有为其提供值（且从未显示过角标）的 Tab 保留现有角标，例如配置中 `CYLTabBarItemBadgeValue` 的角标：封装层
+                //      （React Native、Flutter）空的默认 `badgeValues` 不能清除它。本视图的值优先。与 Android 相同（PR #813 第 4 步）。
+                if (attributes?.isEmpty ?? true) && index >= host.badgeValues.count && !host.hostBadgedPages.contains(page) {
+                    continue
+                }
                 if attributes?.isEmpty ?? true {
                     attributes = [cylTabBarHostBadgeValue: index < host.badgeValues.count ? host.badgeValues[index] : ""]
                 }
+                host.hostBadgedPages.add(page)
                 CYLTabBarHostSupport.showBadge(on: page, attributes ?? [:], animationType: animationType)
             }
-            if let plusButton = CYLPlusButton(forTabBarContext: tabBarController.context) {
+            let plusGiven = !(host.plusButtonBadgeAttributes?.isEmpty ?? true) || host.plusButtonBadgeValue != nil
+            if let plusButton = CYLPlusButton(forTabBarContext: tabBarController.context), plusGiven || host.hostBadgedPages.contains(plusButton) {
+                host.hostBadgedPages.add(plusButton)
                 CYLTabBarHostSupport.showBadge(on: plusButton, plusAttributes, animationType: animationType)
             }
         })

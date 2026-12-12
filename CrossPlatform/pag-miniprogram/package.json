@@ -1,6 +1,6 @@
 {
-  "name": "cyl-pag-miniprogram",
-  "version": "0.1.0",
+  "name": "cyl-animated-item-pag-miniprogram",
+  "version": "1.101.2",
   "description": "PAG animations for WeChat Mini Program: the cyl-pag component on libpag-miniprogram 4.5.85 (Tencent/libpag, full WebAssembly + WebGL build, vendored)",
   "license": "MIT",
   "author": "ChenYilong <luohanchenyilong@163.com>",

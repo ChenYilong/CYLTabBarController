@@ -56,6 +56,11 @@ internal class CYLFlutterTabBarView(
     }
     hostView.loginStateDidChange = { loggedIn -> channel.invokeMethod("onLoginStateChange", loggedIn) }
     hostView.didApplyManifest = { source -> channel.invokeMethod("onManifestApply", source) }
+    hostView.didPostLifecycleEvent = { name, userInfo ->
+      android.os.Handler(android.os.Looper.getMainLooper()).post {
+        channel.invokeMethod("onLifecycleEvent", mapOf("name" to name, "userInfo" to userInfo))
+      }
+    }
     hostView.didFailManifest = { message -> channel.invokeMethod("onManifestFail", message) }
     applyLoggedIn(arguments["loggedIn"])
     // [EN] Before the configuration, so it is built once, in this language. [CN] 在配置之前，使 TabBar 以该语言只创建一次。
@@ -71,6 +76,7 @@ internal class CYLFlutterTabBarView(
     hostView.badgeAttributes = badgeStyles(arguments["badgeStyles"])
     hostView.plusButtonBadgeAttributes = badgeStyle(arguments["plusButtonBadge"])
     hostView.tabCoverImages = (arguments["tabCoverImages"] as? List<*>).orEmpty()
+    hostView.tabCoverDarkImages = (arguments["tabCoverDarkImages"] as? List<*>).orEmpty()
     hostView.setConfigurationJSON(arguments["configuration"] as? String)
     // [EN] The manifest to download, after the configuration: the manifest's keys are under the app's own ones.
     // [CN] 要下载的清单，在配置之后：清单的键位于 App 自己的键之下。
@@ -94,11 +100,13 @@ internal class CYLFlutterTabBarView(
       "setBadgeStyles" -> hostView.badgeAttributes = badgeStyles(call.arguments)
       "setPlusButtonBadge" -> hostView.plusButtonBadgeAttributes = badgeStyle(call.arguments)
       "setTabCoverImages" -> hostView.tabCoverImages = (call.arguments as? List<*>).orEmpty()
+      "setTabCoverDarkImages" -> hostView.tabCoverDarkImages = (call.arguments as? List<*>).orEmpty()
       "setLoggedIn" -> applyLoggedIn(call.arguments)
       "setTabBarHidden" -> hostView.tabBarHidden = call.arguments == true
       "setPlaybackSpeed" -> hostView.animationSpeed = (call.arguments as? Number)?.toFloat() ?: 0f
       "setPlaybackLoops" -> hostView.animationLoops = call.arguments == true
       "playAllAnimations" -> hostView.playAllAnimations()
+      "setAnimationsPaused" -> hostView.animationsPaused = call.arguments as? Boolean ?: false
       "setTitlePositionAdjustment" -> hostView.titlePositionAdjustment = titleOffset(call.arguments)
       "simulateMemoryWarning" -> return result.success(hostView.simulateMemoryWarning())
       "setLanguage" -> hostView.language = (call.arguments as? String)?.takeIf { it.isNotEmpty() }

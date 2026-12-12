@@ -8,7 +8,7 @@
 
 #import "SceneDelegate.h"
 #import "CYLMainRootViewController.h"
-#import <CYLTabBarController/CYLLocalization.h>
+@import CYLTabBarController;
 
 NS_ASSUME_NONNULL_BEGIN
 

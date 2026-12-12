@@ -6,7 +6,7 @@
  */
 const { t, cylIsRightToLeft } = require('./cyl_demo_localization');
 const cylDemoStrings = require('./cyl_demo_strings');
-const cylSwipeBehavior = require('cyl-tabbar-miniprogram/cyl-tab-bar/cyl_swipe_behavior');
+const cylSwipeBehavior = require('cyl-tab-bar-controller-miniprogram/cyl-tab-bar/cyl_swipe_behavior');
 
 module.exports = Behavior({
   behaviors: [cylSwipeBehavior],

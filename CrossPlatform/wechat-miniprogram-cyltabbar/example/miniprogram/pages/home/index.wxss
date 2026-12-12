@@ -285,3 +285,16 @@
   text-align: center;
   color: #007aff;
 }
+
+/* [EN] The colorful backing plate of the example (docs/instructions/examples.md): a gradient behind the tag lists, so the Liquid Glass tags and cards have colors to bend. [CN] 示例的彩色背板：TagList 后的渐变色，液态玻璃有可折射的颜色。 */
+page {
+  background: linear-gradient(to bottom right, #a6ffe8 0%, #afdcd9 50%, #b8b8c9 100%);
+  background-attachment: fixed;
+}
+
+@media (prefers-color-scheme: dark) {
+  page {
+    background: linear-gradient(to bottom right, #00033f 0%, #002f55 50%, #005b6b 100%);
+    background-attachment: fixed;
+  }
+}

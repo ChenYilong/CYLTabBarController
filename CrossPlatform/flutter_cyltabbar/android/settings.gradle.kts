@@ -1,1 +1,1 @@
-rootProject.name = "flutter_cyltabbar"
+rootProject.name = "cyl_tab_bar_controller"

@@ -4,13 +4,13 @@
  *      them out, without npm or the network: for every `file:` dependency in package.json, it copies the package's
  *      mini program folder (its "miniprogram" field, else miniprogram_dist) to miniprogram/miniprogram_npm/<name>/, then
  *      does the same for that package's own `file:` dependencies, resolved from the package's folder. So depending on
- *      cyl-tabbar-miniprogram brings in cyl-lottie-miniprogram, its sub-dependency. (npm links `file:` dependencies
+ *      cyl-tab-bar-controller-miniprogram brings in cyl-animated-item-lottie-miniprogram, its sub-dependency. (npm links `file:` dependencies
  *      with symbolic links, which an exFAT drive cannot hold, and `--install-links` resolves nested relative paths
  *      from the wrong folder.) `--check` exits 1 when miniprogram_npm is out of date.
  * [CN] 按微信开发者工具「构建 npm」的目录结构，从相对路径依赖安装示例的组件，不需要 npm 或网络：对 package.json 中的
  *      每个 `file:` 依赖，把该包的小程序目录（"miniprogram" 字段，否则 miniprogram_dist）复制到
  *      miniprogram/miniprogram_npm/<包名>/，再对该包自己的 `file:` 依赖（相对该包的目录解析）做同样的事。因此依赖
- *      cyl-tabbar-miniprogram 时会自动带上它的子依赖 cyl-lottie-miniprogram。（npm 用符号链接安装 `file:` 依赖，
+ *      cyl-tab-bar-controller-miniprogram 时会自动带上它的子依赖 cyl-animated-item-lottie-miniprogram。（npm 用符号链接安装 `file:` 依赖，
  *      exFAT 磁盘无法保存符号链接；`--install-links` 又会从错误的目录解析嵌套的相对路径。）`--check` 在
  *      miniprogram_npm 过期时以 1 退出。
  */

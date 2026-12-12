@@ -6,6 +6,12 @@
 //
 
 import UIKit
+#if canImport(CYLUtilsKit)
+import CYLUtilsKit
+#endif
+#if canImport(CYLBadge)
+import CYLBadge
+#endif
 #if canImport(CYLAnimatedItem)
 import CYLAnimatedItem
 #endif
@@ -147,12 +153,14 @@ extension UIViewController {
     public func cyl_resetInteractivePopGestureRecognizer() { cylResetInteractivePopGestureRecognizer() }
 
     /**
-     [EN] Deprecated: renamed to `cylHideNavigationBarSeparatorIfNeeded`.
-     [CN] 已废弃：已改名为 `cylHideNavigationBarSeparatorIfNeeded`。
+     [EN] Deprecated, as is `cylHideNavigationBarSeparatorIfNeeded`: it does nothing with Liquid Glass. Set
+          `UINavigationBarAppearance.shadowColor = .clear` instead.
+     [CN] 已废弃，`cylHideNavigationBarSeparatorIfNeeded` 同样已废弃：使用液态玻璃时不起任何作用。请改为设置
+          `UINavigationBarAppearance.shadowColor = .clear`。
      */
-    @available(*, deprecated, renamed: "cylHideNavigationBarSeparatorIfNeeded()")
+    @available(*, deprecated, message: "Does nothing with Liquid Glass. Set UINavigationBarAppearance.shadowColor = .clear instead.")
     @nonobjc
-    public func cyl_hideNavigationBarSeparatorIfNeeded() { cylHideNavigationBarSeparatorIfNeeded() }
+    public func cyl_hideNavigationBarSeparatorIfNeeded() { cylApplyHiddenNavigationBarSeparator() }
 
     /**
      [EN] Deprecated: renamed to `cylShouldNavigationBarVisible`.

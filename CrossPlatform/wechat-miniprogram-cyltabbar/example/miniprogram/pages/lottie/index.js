@@ -1,7 +1,7 @@
 /**
- * [EN] The cyl-lottie playground: the component of cyl-lottie-miniprogram (a sub-dependency of
- *      cyl-tabbar-miniprogram) with its properties, methods and events.
- * [CN] cyl-lottie 演示页：cyl-lottie-miniprogram（cyl-tabbar-miniprogram 的子依赖）的组件，以及它的属性、方法与事件。
+ * [EN] The cyl-lottie playground: the component of cyl-animated-item-lottie-miniprogram (a sub-dependency of
+ *      cyl-tab-bar-controller-miniprogram) with its properties, methods and events.
+ * [CN] cyl-lottie 演示页：cyl-animated-item-lottie-miniprogram（cyl-tab-bar-controller-miniprogram 的子依赖）的组件，以及它的属性、方法与事件。
  */
 const { t } = require('../../utils/cyl_demo_localization');
 const cylDemoStrings = require('../../utils/cyl_demo_strings');
@@ -77,21 +77,23 @@ Page({
     const pag = this.cylPAGFiles.find((candidate) => candidate.endsWith(`/${file}.bin`));
     this.setData({ file, path: pag || `/shared/lottie/${file}.json`, isPAG: Boolean(pag) });
   },
-  cyl_play() {
-    // [EN] cyl-rive's cyl_play only resumes; a play from the start sets the next Rooms value of house.riv.
-    // [CN] cyl-rive 的 cyl_play 只是继续播放；从头播放才会设置 house.riv 的下一个 Rooms 值。
+  /** [EN] Calls a documented method of the engine component; the stand-in of a package that is not installed has none. [CN] 调用引擎组件文档中的方法；未安装包的占位组件没有这些方法。 */
+  cyl_callEngine(name) {
     const view = this.cyl_lottie();
-    if (this.data.isRive && typeof view.cyl_playFromStart === 'function') {
-      view.cyl_playFromStart();
-    } else {
-      view.cyl_play();
+    if (view && typeof view[name] === 'function') {
+      view[name]();
     }
   },
-  cyl_pause() {
-    this.cyl_lottie().cyl_pause();
+  cylPlay() {
+    // [EN] cyl-rive's cyl_play only resumes; a play from the start sets the next Rooms value of house.riv.
+    // [CN] cyl-rive 的 cyl_play 只是继续播放；从头播放才会设置 house.riv 的下一个 Rooms 值。
+    this.cyl_callEngine(this.data.isRive ? 'cyl_playFromStart' : 'cyl_play');
   },
-  cyl_stop() {
-    this.cyl_lottie().cyl_stop();
+  cylPause() {
+    this.cyl_callEngine('cyl_pause');
+  },
+  cylStop() {
+    this.cyl_callEngine('cyl_stop');
   },
   cyl_speed(event) {
     this.setData({ speed: Number(event.currentTarget.dataset.value) });

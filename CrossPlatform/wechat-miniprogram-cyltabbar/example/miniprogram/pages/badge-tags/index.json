@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "Badges",
+  "usingComponents": {
+    "cyl-animated-item": "cyl-tab-bar-controller-miniprogram/cyl-animated-item/index"
+  }
+}

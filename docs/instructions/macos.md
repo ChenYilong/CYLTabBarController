@@ -10,43 +10,17 @@ by tag and kept under 200 lines: see [instructions.md](instructions.md)).
   library only, so a reused build tests an old binary and its result means nothing (2026-11-09: two experiments ran
   stale code). Confirm a new symbol is in the app (`strings <app>/<binary> | grep <symbol>`) when in doubt.
 - **Simulator**: run `scripts/free-ram.sh` before every simulator use. Details and common failures: the `cyl-verify` skill.
+- **Releasing RAM by hand** (a developer step, never an agent step unless the owner asks): [docs/Release-RAM.md](../Release-RAM.md) with `release-ram.sh` (macOS) and `release-ram.ps1` (Windows); it quits apps and restarts simulators, so run it only when no session is debugging, and never shut down simulators of other sessions.
 
-## Xcode projects: Podfile, app icon, launch screen
+## Xcode projects: packages, app icon, launch screen
 
-Whenever you work on a project that runs in Xcode (a demo, an example, any app with a Podfile), check these three things first and fix what is missing:
+Whenever you work on a project that runs in Xcode (a demo, an example), check these and fix what is missing:
 
-1. **Top of the Podfile.** It must start with these lines. `<projectname>` is the name of the `.xcodeproj` in the same folder as the Podfile:
-
-   ```ruby
-   platform :ios, '15.0'
-
-   ENV['SWIFT_VERSION'] = '5'
-
-   project '<projectname>.xcodeproj'
-   ```
-
-2. **Bottom of the Podfile.** It must end with this hook. If it is missing, append it at the bottom:
-
-   ```ruby
-   post_install do |installer|
-     installer.pods_project.targets.each do |target|
-       target.build_configurations.each do |config|
-         config.build_settings["IPHONEOS_DEPLOYMENT_TARGET"] = "15.0"
-       end
-     end
-   end
-   ```
-
-   CocoaPods allows only one `post_install` hook per Podfile. If the Podfile already has one (React Native's
-   `react_native_post_install`, Flutter's `flutter_additional_ios_build_settings`), put the `targets.each` loop inside
-   that hook instead of adding a second one. React Native pods need React Native's own minimum (15.1,
-   `min_ios_version_supported`): those Podfiles use it in both places instead of 15.0, so no pod goes below what React
-   Native supports.
-   Flutter Podfiles keep Flutter's build configurations on the project line:
-   `project 'Runner.xcodeproj', { 'Debug' => :debug, 'Profile' => :release, 'Release' => :release }`.
-
+1. **Dependencies are Swift packages** (owner, 2026-12-06): no Podfile. A local `relativePath` or a release tag; non-default traits through
+   a local wrapper package.
+2. **Deployment target** 15.0 (React Native: its own minimum).
 3. **App icon and launch screen.** If the project has no app icon or no launch screen, copy them from the ObjC example
-   (the root `CYLTabBarController.xcodeproj`). Look at every asset catalog the target compiles, not only its own folder:
+   (`Example/CYLTabBarControllerDemo.xcodeproj`). Look at every asset catalog the target compiles, not only its own folder:
    several demos share another demo's catalog (`Example-Rive` and RN `example-rive` use `Example-SwiftUI-Rive`'s, RN
    `example-pag` uses `Example-PAG`'s), and a second `AppIcon` set makes actool warn "used by multiple app icon sets".
    A launch screen can also be a build setting (`INFOPLIST_KEY_UILaunchStoryboardName`); `UILaunchScreen_Generation`
@@ -57,8 +31,6 @@ Whenever you work on a project that runs in Xcode (a demo, an example, any app w
      `Example/Images.xcassets/CYLTabBar.imageset`; set `UILaunchStoryboardName` to `LaunchScreen` in the Info.plist.
    - Add the copied files to the target, keeping the project format of the `cyl-xcode-compat` skill (explicit file
      lists, no folder sync).
-
-The root `Podfile` is the reference: it already has the top lines and the hook.
 
 4. **No copied sources.** SonarCloud counts every copied file as duplicated code. Before copying a file from another
    demo, reference it instead:
@@ -73,3 +45,12 @@ The root `Podfile` is the reference: it already has the top lines and the hook.
    - The sample configuration files are in `Example-Shared/Configurations/`, bundled as a folder reference.
    - Test helpers shared by several test files go into one file (Android: `CYLTestSupport.kt`; scripts:
      `scripts/configuration-tests/confined_paths.py`).
+
+## Simulator run rules (added 2026-11-25)
+
+- **Read this before every simulator run**; the root `AGENTS.md` and `instructions.md` point here.
+- **After a simulator test or screenshot run ends, immediately kill the app and the simulator processes; start them again only when needed. Never leave an app running or a simulator booted after the task is done.**
+- Stop the app with `xcrun simctl terminate <UDID> <bundle id>` and the simulator with `xcrun simctl shutdown <UDID>`, by the UDID of a simulator you booted yourself. Never `simctl shutdown all`: simulators are shared with other sessions. Kill only the Simulator.app, `xcodebuild` and `xcrun` processes you started; leave other sessions' processes alone.
+- Do it as the last step of the run, after the screenshots are saved and checked, also when the run failed or was cancelled (use a trap or a final step). Boot again only when the next run needs it.
+- A task is not done while an app it launched is still running or a simulator it booted is still up; say in the report that they were stopped.
+- The matching skill text is in `cyl-verify`, "Running the simulator".

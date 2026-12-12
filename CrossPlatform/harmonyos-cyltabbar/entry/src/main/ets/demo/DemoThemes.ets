@@ -1,4 +1,4 @@
-import { CYLThemeManagerCenter, cyl_localizationKey } from 'cyltabbar';
+import { CYLThemeManagerCenter, cyl_localizationKey } from 'cyl-tab-bar-controller';
 
 /** [EN] Skin name -> iOS localization key. [CN] 皮肤名 -> iOS 本地化 key。 */
 const DEMO_THEME_KEYS: Map<string, string> = new Map<string, string>([
@@ -40,6 +40,11 @@ export class DemoTheme {
   titlePrefix?: string;
   iconURLs: string[][];
   plusURL?: string;
+
+  /** [EN] The Dark skin keeps the bar dark in a light system too, as on iOS. [CN] Dark 皮肤在浅色系统下也让 TabBar 保持深色，与 iOS 相同。 */
+  get userInterfaceStyle(): string {
+    return this.name === 'Dark' ? 'dark' : '';
+  }
 
   constructor(name: string, tint?: string, bar?: string, normal?: string, icons: string[] = [], titlePrefix?: string,
     iconURLs: string[][] = [], plusURL?: string) {

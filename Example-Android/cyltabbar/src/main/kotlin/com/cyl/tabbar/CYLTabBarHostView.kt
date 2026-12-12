@@ -22,6 +22,7 @@ import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentActivity
 import org.json.JSONArray
 import org.json.JSONObject
+import com.chenyilong.cyldeallocblockexecutor.LifecycleCenter
 import java.net.URI
 import java.util.concurrent.Executors
 
@@ -101,6 +102,39 @@ open class CYLTabBarHostView @JvmOverloads constructor(context: Context, attrs: 
      * [EN] The message of the failure that made the loader fall back to another source. [CN] 导致加载器回退到其他来源的失败原因。
      */
     var didFailManifest: ((String) -> Unit)? = null
+
+    /**
+     * [EN] Every animation (`cyl.animation.*`) and badge (`cyl.badge.*`) moment of any view, with the event name and the
+     *      posted info as a JSON object string. Set by the React Native and Flutter wrappers; observers on the core
+     *      library ([com.chenyilong.cyldeallocblockexecutor.LifecycleCenter]) are the way for native code.
+     * [CN] 任意视图的所有动画（`cyl.animation.*`）与角标（`cyl.badge.*`）时机，参数为事件名与以 JSON 对象字符串表示的附带信息。
+     *      由 React Native 与 Flutter 包装层设置；原生代码请直接使用核心库的 LifecycleCenter 观察者。
+     */
+    var didPostLifecycleEvent: ((name: String, userInfoJSON: String) -> Unit)? = null
+        set(value) {
+            field = value
+            relayLifecycleEvents()
+        }
+
+    /** [EN] (Re)subscribes the relay: only while a listener is set and the view is attached. [CN] （重新）订阅：仅在设置了监听且视图已附加时。 */
+    private fun relayLifecycleEvents() {
+        lifecycleRelayNames.forEach { LifecycleCenter.cancelCallback(key = lifecycleRelayKey + it) }
+        if (didPostLifecycleEvent == null || !isAttachedToWindow) return
+        lifecycleRelayNames.forEach { name ->
+            LifecycleCenter.addCustomCallback<Any>(name, key = lifecycleRelayKey + name) { _, _, info ->
+                val json = JSONObject()
+                info.userInfo?.forEach { (k, v) -> json.put(k, v?.toString()) }
+                didPostLifecycleEvent?.invoke(name, json.toString())
+            }
+        }
+    }
+
+    private val lifecycleRelayKey = "cyl.hostview.relay.${System.identityHashCode(this)}."
+    private val lifecycleRelayNames = listOf(
+        "cyl.animation.didStart", "cyl.animation.didPause", "cyl.animation.didResume", "cyl.animation.didStop",
+        "cyl.badge.didShow", "cyl.badge.didClear", "cyl.badge.didBecomeReady",
+        "cyl.badge.animationDidStart", "cyl.badge.animationDidStop",
+    )
 
     /**
      * [EN] Builds the controller again from `configuration` (images first). [CN] 由 `configuration` 重新创建控制器（先加载图片）。
@@ -224,7 +258,19 @@ open class CYLTabBarHostView @JvmOverloads constructor(context: Context, attrs: 
     var tabCoverImages: List<Any?> = emptyList()
         set(value) {
             field = value
-            loadTabCoverImages(value)
+            loadTabCoverImages()
+        }
+
+    /**
+     * [EN] The covers while the bar is dark ([CYLTabBarCoverImageView]), by the same index as [tabCoverImages] and with the same
+     *      kinds of values. No entry (null or a shorter list): the light image in both; an entry without a light one: no cover.
+     * [CN] TabBar 为深色时的封面（[CYLTabBarCoverImageView]），下标与 [tabCoverImages] 相同，取值类型相同。没有该项（null 或列表较短）：两种
+     *      外观都用浅色图；只有深色图没有浅色图：不显示封面。
+     */
+    var tabCoverDarkImages: List<Any?> = emptyList()
+        set(value) {
+            field = value
+            loadTabCoverImages()
         }
 
     /**
@@ -299,6 +345,19 @@ open class CYLTabBarHostView @JvmOverloads constructor(context: Context, attrs: 
     fun playAllAnimations() {
         tabBarController?.cyl_playAllTabBarItemAnimations()
     }
+
+    /**
+     * [EN] True pauses every playing tab icon animation, false resumes them (`cyl.animation.didPause` / `didResume`). A React
+     *      Native or Flutter list sets it from its own scroll events, as those do not reach the native registry.
+     * [CN] 为 true 时暂停所有正在播放的 Tab 图标动画，为 false 时恢复（`cyl.animation.didPause` / `didResume`）。React Native 或 Flutter 的列表据自己的滚动事件设置它，因为这些事件到不了原生注册表。
+     */
+    var animationsPaused: Boolean = false
+        set(value) {
+            if (field == value) return
+            field = value
+            if (value) com.cyl.animateditem.CYLAnimatedItemView.pauseAllAnimations()
+            else com.cyl.animateditem.CYLAnimatedItemView.resumeAllAnimations()
+        }
     /**
      * [EN] The login state the tab bar uses, reported once it is built: until the app sets [loggedIn], the state the library
      *      cached (`cyl_loggedIn`, kept across launches), so the app can start from it.
@@ -409,6 +468,7 @@ open class CYLTabBarHostView @JvmOverloads constructor(context: Context, attrs: 
      */
     private var manifestConfiguration: Map<String, Any?>? = null
     private val mainHandler = Handler(Looper.getMainLooper())
+    private var requestedSkin: String? = null
 
     init {
         // [EN] The plus button and the badges rise above the bar. [CN] PlusButton 与角标会高出 TabBar。
@@ -505,6 +565,7 @@ open class CYLTabBarHostView @JvmOverloads constructor(context: Context, attrs: 
 
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()
+        relayLifecycleEvents()
         buildIfReady()
     }
 
@@ -515,6 +576,7 @@ open class CYLTabBarHostView @JvmOverloads constructor(context: Context, attrs: 
 
     override fun onDetachedFromWindow() {
         super.onDetachedFromWindow()
+        lifecycleRelayNames.forEach { LifecycleCenter.cancelCallback(key = lifecycleRelayKey + it) }
         // [EN] Rebuilt when attached again: the fragments cannot outlive the view tree. [CN] 再次附加时重新创建：Fragment 不能比视图树存活更久。
         if (tabBarController != null && effectiveConfiguration() != null) {
             // [EN] Loading the same configuration again builds the controller on the next attach.
@@ -537,6 +599,14 @@ open class CYLTabBarHostView @JvmOverloads constructor(context: Context, attrs: 
         }
     }
 
+    /** [EN] Applies `requested` when it is another skin than the last request and the manager knows it. [CN] `requested` 与上次请求不同且管理器认识它时应用。 */
+    private fun applyRequestedSkin(controller: CYLTabBarController, requested: String?) {
+        requested ?: return
+        val manager = controller.cyl_themeManager
+        if (requested != requestedSkin && requested in manager.themeIdentifiers) manager.currentThemeIdentifier = requested
+        requestedSkin = requested
+    }
+
     private fun buildIfReady() {
         val source = pendingConfiguration ?: return
         if (!isAttachedToWindow || width <= 0) return
@@ -554,6 +624,10 @@ open class CYLTabBarHostView @JvmOverloads constructor(context: Context, attrs: 
         }
         val controller = CYLTabBarController.tabBarControllerWithConfiguration(activity, configuration)
         if (controller.viewControllers.isEmpty()) return
+        // [EN] The shared theme manager keeps the skin chosen before, so a configuration that now names ANOTHER skin (Remote Config
+        //      changed it) is applied here; the same skin as last time leaves the app's own choice alone.
+        // [CN] 共享的主题管理器会保留之前选择的皮肤，因此配置中指定了「另一个」皮肤时（Remote Config 改了它）在此应用；与上次相同则不改动 App 自己的选择。
+        applyRequestedSkin(controller, configuration[CYLConstants.CYLTabBarControllerThemeIdentifier] as? String)
         controller.delegate = object : CYLTabBarControllerDelegate {
             override fun tabBarController_didSelectViewController(tabBarController: CYLTabBarController, viewController: CYLViewController) {
                 val index = tabBarController.viewControllers.indexOf(viewController)
@@ -586,6 +660,7 @@ open class CYLTabBarHostView @JvmOverloads constructor(context: Context, attrs: 
             val index = tabBarController.viewControllers.indexOf(page)
             didRequestLogin?.invoke(index, tabBarController.cyl_tabBarItemIdentifiers.getOrNull(index).orEmpty(), tabBarController.tabBarItems.getOrNull(index)?.title.orEmpty())
         }
+        controller.cyl_backdropHost = this
         tabBarController = controller
         preferredHeight = 0f
         addView(controller.view, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
@@ -614,6 +689,9 @@ open class CYLTabBarHostView @JvmOverloads constructor(context: Context, attrs: 
         }
         removeView(controller.view)
         tabBarController = null
+        hostBadgedTabs.clear()
+        hostBadgedPlusButton = false
+        shownPlusButtonBadge = null
         updateTouchableRects()
     }
 
@@ -639,7 +717,13 @@ open class CYLTabBarHostView @JvmOverloads constructor(context: Context, attrs: 
             val styles = badgeAttributes
             tabBarController.tabBarItems.forEachIndexed { index, item ->
                 val button = item.cyl_visiableTabButton ?: return@forEachIndexed
-                val style = styles.getOrNull(index)?.takeIf { it.isNotEmpty() } ?: mapOf(BADGE_VALUE to values.getOrNull(index).orEmpty())
+                val own = styles.getOrNull(index)?.takeIf { it.isNotEmpty() }
+                // [EN] A tab this view was given nothing for (and never badged) keeps what it has, such as the badge of the configuration's
+                //      `CYLTabBarItemBadgeValue`: an empty default prop (Flutter, React Native) must not clear it. A value of the view wins.
+                // [CN] 本视图没有为其提供值（且从未显示过角标）的 Tab 保留现有角标，例如配置中 `CYLTabBarItemBadgeValue` 的角标：空的默认属性
+                //      （Flutter、React Native）不能清除它。本视图的值优先。
+                if (own == null && index >= values.size && index !in hostBadgedTabs) return@forEachIndexed
+                val style = own ?: mapOf(BADGE_VALUE to values.getOrNull(index).orEmpty())
                 showBadge(button, style, animation)
             }
             applyPlusButtonBadge()
@@ -651,6 +735,8 @@ open class CYLTabBarHostView @JvmOverloads constructor(context: Context, attrs: 
      */
     private var shownPlusButtonBadge: Pair<CYLPlusButton, Map<String, Any?>>? = null
 
+    private val appliedBadgeKeys = java.util.WeakHashMap<View, Set<String>>()
+
     /**
      * [EN] The plus button joins the tab bar during a layout, possibly after the tab buttons: applied then too, and only when
      *      the button or the value changed, so an animated badge is not restarted by every layout.
@@ -658,7 +744,10 @@ open class CYLTabBarHostView @JvmOverloads constructor(context: Context, attrs: 
      */
     private fun applyPlusButtonBadge() {
         val plusButton = tabBarController?.tabBar?.plusButton ?: return
-        val style = plusButtonBadgeAttributes?.takeIf { it.isNotEmpty() } ?: mapOf(BADGE_VALUE to plusButtonBadgeValue.orEmpty())
+        val own = plusButtonBadgeAttributes?.takeIf { it.isNotEmpty() }
+        // [EN] Nothing given and never badged by this view: the configuration's plus button badge stays. [CN] 未提供且本视图从未显示过角标：保留配置中 PlusButton 的角标。
+        if (own == null && plusButtonBadgeValue == null && !hostBadgedPlusButton) return
+        val style = own ?: mapOf(BADGE_VALUE to plusButtonBadgeValue.orEmpty())
         val shown = shownPlusButtonBadge
         if (shown != null && shown.first === plusButton && shown.second == style) return
         shownPlusButtonBadge = plusButton to style
@@ -671,51 +760,45 @@ open class CYLTabBarHostView @JvmOverloads constructor(context: Context, attrs: 
      * [EN] Shows the badge `style` describes on `target` (a tab button or the plus button), its look first. [CN] 在 `target`（Tab 按钮或 PlusButton）上显示 `style` 描述的角标，先设置外观。
      */
     private fun showBadge(target: View, style: Map<String, Any?>, fallback: CYLEnums.CYLBadgeAnimationType) {
-        val text = when (val value = style[BADGE_VALUE]) { is String -> value; is Number -> value.toString(); else -> "" }
-        when (val color = style[BADGE_COLOR]) {
-            is Int -> target.cyl_badgeBackgroundColor = color
-            is String -> CYLTabBarConfiguration.colorValue(color)?.let { target.cyl_badgeBackgroundColor = it }
-        }
-        (style[BADGE_RADIUS] as? Number)?.let { target.cyl_badgeRadius = it.toFloat() }
-        (style[BADGE_CENTER_OFFSET] as? List<*>)?.takeIf { it.size == 2 }?.let { offset ->
-            val x = (offset[0] as? Number)?.toFloat(); val y = (offset[1] as? Number)?.toFloat()
-            if (x != null && y != null) target.cyl_badgeCenterOffset = CYLOffset(x, y)
-        }
-        val animation = badgeAnimation(style[BADGE_ANIMATION]) ?: fallback
-        when (text) {
-            "" -> target.cyl_clearBadge()
-            // [EN] A dot animates only with an animation of its own, as on iOS. [CN] 红点仅在自身指定动画时播放，与 iOS 相同。
-            "dot" -> if (style[BADGE_ANIMATION] == null) target.cyl_showBadge() else target.cyl_showBadgeValue("", animation)
-            else -> target.cyl_showBadgeValue(text, animation)
-        }
+        // [EN] The core's one badge path (CYLConfigurationBadges): a key this view applied before and the new style lacks goes back to its default.
+        // [CN] 核心层唯一的角标路径（CYLConfigurationBadges）：本视图之前应用过、新样式中没有的键恢复默认值。
+        CYLConfigurationBadges.show(target, style, fallback, appliedBadgeKeys)
+        val controller = tabBarController ?: return
+        if (target === controller.tabBar.plusButton) hostBadgedPlusButton = true
+        else controller.tabBarItems.indexOfFirst { it.cyl_visiableTabButton === target }.takeIf { it >= 0 }?.let { hostBadgedTabs += it }
     }
 
-    private fun badgeAnimation(value: Any?): CYLEnums.CYLBadgeAnimationType? = when (value) {
-        is CYLEnums.CYLBadgeAnimationType -> value
-        is Number -> CYLEnums.CYLBadgeAnimationType.entries.firstOrNull { it.rawValue == value.toInt() }
-        is String -> CYLEnums.CYLBadgeAnimationType.entries.firstOrNull { it.name.equals(value, ignoreCase = true) }
-        else -> null
-    }
+    /**
+     * [EN] The tabs (by index) and the plus button this host view has shown or cleared a badge on: from then on it manages their badge,
+     *      also on the new buttons of a skin switch. A new controller (a new configuration) starts over.
+     * [CN] 本宿主视图显示或清除过角标的 Tab（按下标）与 PlusButton：此后由它管理其角标，换肤后的新按钮也是如此。新的控制器（新的配置）重新开始。
+     */
+    private val hostBadgedTabs = HashSet<Int>()
+    private var hostBadgedPlusButton = false
 
     /**
      * [EN] [tabCoverImages] loaded (Drawable or null). [CN] 已加载的 [tabCoverImages]（Drawable 或 null）。
      */
     private var loadedTabCoverImages: List<Drawable?>? = null
+    private var loadedTabCoverDarkImages: List<Drawable?> = emptyList()
     private var coverGeneration = 0
 
-    private fun loadTabCoverImages(values: List<Any?>) {
+    private fun loadTabCoverImages() {
         val generation = ++coverGeneration
         val resolver = imageResolver
+        val light = tabCoverImages
+        val dark = tabCoverDarkImages
         imageLoader.execute {
-            val images = values.map { value ->
-                resolver?.invoke(value) ?: when (value) {
-                    is Drawable -> value
-                    is String -> if (value.contains("://")) urlImage(value) else CYLTabBarConfiguration.drawable(context, value)
-                    else -> null
-                }
+            fun load(value: Any?): Drawable? = resolver?.invoke(value) ?: when (value) {
+                is Drawable -> value
+                is String -> if (value.contains("://")) urlImage(value) else CYLTabBarConfiguration.drawable(context, value)
+                else -> null
             }
+            val images = light.map(::load)
+            val darkImages = dark.map(::load)
             mainHandler.post {
                 if (generation != coverGeneration) return@post
+                loadedTabCoverDarkImages = darkImages
                 loadedTabCoverImages = images
                 applyTabCoverImages()
             }
@@ -734,10 +817,8 @@ open class CYLTabBarHostView @JvmOverloads constructor(context: Context, attrs: 
             tabBarController.tabBarItems.forEachIndexed { index, item ->
                 val button = item.cyl_visiableTabButton ?: return@forEachIndexed
                 button.cyl_coverView = images.getOrNull(index)?.let { image ->
-                    android.widget.ImageView(context).apply {
-                        setImageDrawable(image.constantState?.newDrawable()?.mutate() ?: image)
-                        importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
-                    }
+                    fun own(drawable: Drawable) = drawable.constantState?.newDrawable()?.mutate() ?: drawable
+                    CYLTabBarCoverImageView(context, own(image), loadedTabCoverDarkImages.getOrNull(index)?.let(::own))
                 }
             }
         }

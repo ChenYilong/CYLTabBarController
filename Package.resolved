@@ -1,5 +1,15 @@
 {
+  "originHash" : "7aae0866790c98dd054ff42961c179181a981004375ecf5449f6e328e3f41ae7",
   "pins" : [
+    {
+      "identity" : "cyldeallocblockexecutor-swift",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/ChenYilong/CYLDeallocBlockExecutor-Swift.git",
+      "state" : {
+        "revision" : "bfe235d6591fc28df472c7aa6ef4a20a47ba62c1",
+        "version" : "1.5.2"
+      }
+    },
     {
       "identity" : "lottie-spm",
       "kind" : "remoteSourceControl",
@@ -10,5 +20,5 @@
       }
     }
   ],
-  "version" : 2
+  "version" : 3
 }

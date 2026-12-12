@@ -1,0 +1,25 @@
+/* UNVERIFIED: written statically on 2026-12-09, not yet run in WeChat DevTools. */
+.cyl-skin-page {
+  min-height: 100vh;
+}
+
+.cyl-skin-body {
+  padding: 48rpx 40rpx 240rpx;
+}
+
+.cyl-skin-title {
+  display: block;
+  font-size: 52rpx;
+  font-weight: 700;
+}
+
+.cyl-skin-line {
+  display: block;
+  margin-top: 12rpx;
+  font-size: 24rpx;
+  word-break: break-all;
+}
+
+.cyl-skin-section {
+  margin-top: 24rpx;
+}

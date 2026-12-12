@@ -25,6 +25,8 @@
 //     https://github.com/ChenYilong/CYLTabBarController/blob/master/docs/FlatDesign-StandardAppearance.md
 //   - Automatic centering of image-only tabs / 纯图标 Tab 的自动居中
 //     https://github.com/ChenYilong/CYLTabBarController/blob/master/docs/Image-Only-Tabs.md
+//   - The lifecycle library CYLDeallocBlockExecutor / 生命周期库 CYLDeallocBlockExecutor
+//     https://github.com/ChenYilong/CYLTabBarController/blob/master/docs/Lifecycle-Library.md
 //   - Liquid Glass Robustness / 液态玻璃的健壮性改进
 //     https://github.com/ChenYilong/CYLTabBarController/blob/master/docs/Liquid-Glass-Robustness.md
 //   - Tabs That Need Login / 需要登录的 Tab
@@ -99,6 +101,14 @@
 #import "CYLUtils/CYLUtils.h"
 #else
 #import "CYLUtils.h"
+#endif
+// [EN] D7: the animation keys moved here from `CYLUtils.h` (CYLUtils sees nothing above it). [CN] D7：动画 key 从 `CYLUtils.h` 移到这里（CYLUtils 看不到上面的任何层）。
+#if __has_feature(modules) && __has_include(<CYLAnimatedItem/CYLAnimatedItem-umbrella.h>)
+#pragma clang module import CYLAnimatedItem
+#elif __has_include(<CYLAnimatedItem/CYLAnimationKeys.h>)
+#import <CYLAnimatedItem/CYLAnimationKeys.h>
+#elif __has_include("CYLAnimationKeys.h")
+#import "CYLAnimationKeys.h"
 #endif
 // [CN] 动画视图协议（Swift 迁移后为公开头文件）：框架的伞头文件需要包含它，否则 Xcode 警告 "umbrella header ... does not
 //      include header"；CocoaPods 不带动画子模块时没有该文件。
@@ -203,7 +213,11 @@
 
 #if CYL_FLATDESIGN_AVAILABLE
 //#import <CYLTabBarController/CYLTabBarController.h>
+#if __has_include(<CYLTabBarController/CYLFlatDesignTabBar.h>)
 #import <CYLTabBarController/CYLFlatDesignTabBar.h>
+#else
+#import "CYLFlatDesignTabBar.h"
+#endif
 #else
 #endif
 
@@ -663,6 +677,29 @@ NS_ASSUME_NONNULL_BEGIN
 #define CYLTabBarControllerManifestRoute @"CYLTabBarControllerManifestRoute"
 #endif
 /*!
+ * [EN] Configuration key: the version of the configuration, in the shape of a Remote Config template's `version`
+ *      (`versionNumber`, `updateTime`, `description`, `updateOrigin`, `updateType`). A template file's own `version` is read
+ *      into it; `CYLRemoteConfigLoader` refuses remote values with a lower `versionNumber` than the defaults'. Android reads the same key.
+ * [CN] 配置键：配置的版本，形式与 Remote Config 模板的 `version` 相同。模板文件自己的 `version` 会读入该键；远程值的 `versionNumber` 低于默认值时，
+ *      `CYLRemoteConfigLoader` 拒绝这些值。Android 读取同一个键。
+ */
+#ifndef __swift__
+#define CYLTabBarControllerConfigurationVersion @"CYLTabBarControllerConfigurationVersion"
+#endif
+/*!
+ * [EN] Badges from a configuration (since 2026-12-09, PR #813): see the Swift constants `cylTabBarItemBadgeValue`,
+ *      `cylTabBarItemBadgeAttributes`, `cylTabBarControllerBadgeAnimationType`, `cylTabBarItemBadgeBackgroundColor` and
+ *      `cylTabBarItemBadgePositionAdjustment`, and docs/Configuration-File.md, "Setting badges at initialization".
+ * [CN] 配置中的角标（2026-12-09 起，PR #813）：见上述 Swift 常量与 docs/Configuration-File.md「初始化时指定角标」。
+ */
+#ifndef __swift__
+#define CYLTabBarItemBadgeValue @"CYLTabBarItemBadgeValue"
+#define CYLTabBarItemBadgeAttributes @"CYLTabBarItemBadgeAttributes"
+#define CYLTabBarControllerBadgeAnimationType @"CYLTabBarControllerBadgeAnimationType"
+#define CYLTabBarItemBadgeBackgroundColor @"CYLTabBarItemBadgeBackgroundColor"
+#define CYLTabBarItemBadgePositionAdjustment @"CYLTabBarItemBadgePositionAdjustment"
+#endif
+/*!
  * [EN] The strings table, without ".strings" (default "Localizable"). [CN] 字符串表名，不含 ".strings"（默认 "Localizable"）。
  */
 #ifndef __swift__
@@ -711,6 +748,17 @@ NS_ASSUME_NONNULL_BEGIN
  */
 #ifndef __swift__
 #define CYLTabBarShadowColor @"CYLTabBarShadowColor"
+
+/*!
+ * [EN] A skin's value: "light", "dark" or "system", the interface style the tab bar and the plus button are shown in with that
+ *      skin (`cyl_userInterfaceStyleForTabBarController:`). The skin of `CYLTabBarControllerDarkThemeIdentifier` is "dark"
+ *      without it, unless `CYLTabBarControllerThemeIdentifier` names it too. On Liquid Glass outside FlatDesign the value has
+ *      no effect: the system picks the glass's look, and the bar follows the system.
+ * [CN] 皮肤的值："light"、"dark" 或 "system"，即该皮肤下 TabBar 与 PlusButton 使用的界面风格
+ *      （`cyl_userInterfaceStyleForTabBarController:`）。`CYLTabBarControllerDarkThemeIdentifier` 指定的皮肤未给出时为 "dark"
+ *      （`CYLTabBarControllerThemeIdentifier` 同时指定它时除外）。液态玻璃下（扁平样式除外）该值无效：玻璃外观由系统决定，TabBar 跟随系统。
+ */
+#define CYLTabBarUserInterfaceStyle @"CYLTabBarUserInterfaceStyle"
 #endif
 /*!
  * [EN] Skin value name: an image behind the whole tab bar (`UITabBarAppearance.backgroundImage`): a name, "system:<name>" or a path. [CN] 皮肤值名称：整个 TabBar 的背景图片（`UITabBarAppearance.backgroundImage`）：名称、"system:<名称>" 或路径。

@@ -8,6 +8,9 @@
 
 import UIKit
 
+#if canImport(CYLUtilsKit)
+import CYLUtilsKit
+#endif
 /**
  * [EN] Badges on a tab bar item (`UITabBarItem (CYLBadgeExtention)`): the item is not a view, so every badge call goes to
  *      the badge host of its tab button, in both Liquid Glass layers. Translated from Objective-C (docs/Swift-Migration.md,
@@ -89,7 +92,7 @@ extension UITabBarItem {
     }
 
     @objc(cyl_setBadgeValue:)
-    dynamic func cylSetBadgeValue(_ badgeValue: String) {
+    public dynamic func cylSetBadgeValue(_ badgeValue: String) {
         // [EN] No longer required (the deprecated system badge point), kept for apps that still add one.
         // [CN] 已不再必需（废弃的系统角标点），为仍在添加它的 App 保留。
         let removeSelector = NSSelectorFromString("cyl_removeTabBadgePoint")
@@ -130,7 +133,7 @@ extension UITabBarItem {
     }
 
     @objc(cyl_showBadgeValue:animationTypeValue:)
-    dynamic func cyl_showBadgeValue(_ value: String, animationTypeValue: NSNumber) {
+    public dynamic func cyl_showBadgeValue(_ value: String, animationTypeValue: NSNumber) {
         cyl_perform(NSSelectorFromString("cyl_showBadgeValue:animationTypeValue:"), with: value, with: animationTypeValue)
     }
 
@@ -236,17 +239,31 @@ extension UITabBarItem {
      */
     @objc(cyl_moveBadgeToCurrentTabButtonIfNeeded)
     public dynamic func cylMoveBadgeToCurrentTabButtonIfNeeded() {
-        guard CYLTabBarItemBadgeSupport.isCoreAvailable,
-              let oldButton = objc_getAssociatedObject(self, CYLTabBarItemBadgeSupport.lastBadgeButton) as? UIControl,
-              let currentButton = cyl_tabButton, oldButton !== currentButton, !CYLUtils.isLiquidGlassActive(),
-              let oldHost = (oldButton as UIView).cyl_getActualBadgeSuperView() as? UIView,
-              let newHost = (currentButton as UIView).cyl_getActualBadgeSuperView() as? UIView else {
+        cylMoveBadgeToCurrentTabButton(retries: 3)
+    }
+
+    private func cylMoveBadgeToCurrentTabButton(retries: Int) {
+        guard CYLTabBarItemBadgeSupport.isCoreAvailable, !CYLUtils.isLiquidGlassActive(), let currentButton = cyl_tabButton else {
+            return
+        }
+        // [EN] The button is remembered on every call: a badge shown through the view controller or the button never passed the item.
+        // [CN] 每次调用都记录按钮：通过视图控制器或按钮显示的角标不经过 item。
+        let oldButton = objc_getAssociatedObject(self, CYLTabBarItemBadgeSupport.lastBadgeButton) as? UIControl
+        let oldHost = oldButton.flatMap { $0 === currentButton ? nil : cylViewShowingBadge(in: $0) }
+        guard let oldHost, let badge = oldHost.cyl_badge else {
+            objc_setAssociatedObject(self, CYLTabBarItemBadgeSupport.lastBadgeButton, currentButton, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
+            return
+        }
+        // [EN] A replaced button may not have placed its icon yet, and the tab bar may not be laid out again: keep the old
+        //      button's record and try again on the next turn of the main run loop, a few times.
+        // [CN] 新按钮可能尚未排好图标，TabBar 也可能不再布局：保留旧按钮记录，在主 run loop 的下一轮再试，次数有限。
+        guard let newHost = (currentButton as UIView).cyl_getActualBadgeSuperView() as? UIView else {
+            if retries > 0 {
+                DispatchQueue.main.async { [weak self] in self?.cylMoveBadgeToCurrentTabButton(retries: retries - 1) }
+            }
             return
         }
         objc_setAssociatedObject(self, CYLTabBarItemBadgeSupport.lastBadgeButton, currentButton, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
-        guard let badge = oldHost.cyl_badge, oldHost.cyl_isShowBadge() else {
-            return
-        }
         newHost.cyl_badgeFont = oldHost.cyl_badgeFont
         newHost.cyl_badgeBackgroundColor = oldHost.cyl_badgeBackgroundColor
         newHost.cyl_badgeTextColor = oldHost.cyl_badgeTextColor
@@ -259,9 +276,22 @@ extension UITabBarItem {
         newHost.cyl_badgeRadiusValue = oldHost.cyl_badgeRadiusValue
         newHost.cyl_badgeMarginValue = oldHost.cyl_badgeMarginValue
         newHost.cyl_badgeCornerRadiusValue = oldHost.cyl_badgeCornerRadiusValue
+        oldHost.cylCopyBadgeOptions(to: newHost)
         let animationTypeValue = oldHost.cyl_badgeAnimationTypeValue
         oldHost.cyl_clearBadge()
         cyl_showBadgeValue(badge.text ?? "", animationTypeValue: animationTypeValue)
+    }
+
+    /**
+     * [EN] The view in a replaced button that still shows the badge. Looked up, not worked out again: off screen, the old
+     *      button may name another host (a title anchor, or none).
+     * [CN] 被替换按钮中仍在显示角标的视图。直接查找而不重新推算：离开界面后，旧按钮推算出的宿主可能不同（标题锚点或没有）。
+     */
+    private func cylViewShowingBadge(in view: UIView) -> UIView? {
+        for subview in view.subviews {
+            if let found = cylViewShowingBadge(in: subview) { return found }
+        }
+        return view is UIControl || !view.cyl_isShowBadge() ? nil : view
     }
 
     /**
@@ -370,6 +400,46 @@ extension UITabBarItem {
     public dynamic var cyl_badgeMaximumBadgeNumberValue: NSNumber {
         @objc(cyl_badgeMaximumBadgeNumberValue) get { NSNumber(value: cyl_badgeMaximumBadgeNumber) }
         @objc(cyl_setBadgeMaximumBadgeNumberValue:) set { cyl_badgeMaximumBadgeNumber = newValue.intValue }
+    }
+
+    /**
+     * [EN] See `UIView.cylBadgeMinimumSize`: passed to the view that shows the badge.
+     * [CN] 见 `UIView.cylBadgeMinimumSize`：传给显示角标的视图。
+     */
+    @objc(cyl_badgeMinimumSize)
+    public dynamic var cylBadgeMinimumSize: CGSize {
+        @objc(cyl_badgeMinimumSize) get { (cyl_actualBadgeView?.cylBadgeOption(forKey: CYLBadgeAttributeKey.minimumSize) as? NSValue)?.cgSizeValue ?? .zero }
+        @objc(cyl_setBadgeMinimumSize:) set { cyl_perform(NSSelectorFromString("cyl_setBadgeOption:forKey:"), with: NSValue(cgSize: newValue), with: CYLBadgeAttributeKey.minimumSize) }
+    }
+
+    /**
+     * [EN] See `UIView.cylBadgeContentInsets`: passed to the view that shows the badge.
+     * [CN] 见 `UIView.cylBadgeContentInsets`：传给显示角标的视图。
+     */
+    @objc(cyl_badgeContentInsets)
+    public dynamic var cylBadgeContentInsets: UIEdgeInsets {
+        @objc(cyl_badgeContentInsets) get { (cyl_actualBadgeView?.cylBadgeOption(forKey: CYLBadgeAttributeKey.contentInsets) as? NSValue)?.uiEdgeInsetsValue ?? .zero }
+        @objc(cyl_setBadgeContentInsets:) set { cyl_perform(NSSelectorFromString("cyl_setBadgeOption:forKey:"), with: NSValue(uiEdgeInsets: newValue), with: CYLBadgeAttributeKey.contentInsets) }
+    }
+
+    /**
+     * [EN] See `UIView.cylBadgeTextAttributes`: passed to the view that shows the badge.
+     * [CN] 见 `UIView.cylBadgeTextAttributes`：传给显示角标的视图。
+     */
+    @objc(cyl_badgeTextAttributes)
+    public dynamic var cylBadgeTextAttributes: [NSAttributedString.Key: Any]? {
+        @objc(cyl_badgeTextAttributes) get { cyl_actualBadgeView?.cylBadgeOption(forKey: "textAttributes") as? [NSAttributedString.Key: Any] }
+        @objc(cyl_setBadgeTextAttributes:) set { cyl_perform(NSSelectorFromString("cyl_setBadgeOption:forKey:"), with: newValue, with: "textAttributes") }
+    }
+
+    /**
+     * [EN] See `UIView.cylBadgeAccessibilityDescription`: passed to the view that shows the badge.
+     * [CN] 见 `UIView.cylBadgeAccessibilityDescription`：传给显示角标的视图。
+     */
+    @objc(cyl_badgeAccessibilityDescription)
+    public dynamic var cylBadgeAccessibilityDescription: String? {
+        @objc(cyl_badgeAccessibilityDescription) get { cyl_actualBadgeView?.cylBadgeOption(forKey: CYLBadgeAttributeKey.accessibilityDescription) as? String }
+        @objc(cyl_setBadgeAccessibilityDescription:) set { cyl_perform(NSSelectorFromString("cyl_setBadgeOption:forKey:"), with: newValue, with: CYLBadgeAttributeKey.accessibilityDescription) }
     }
 
     @objc(cyl_badgeMargin)

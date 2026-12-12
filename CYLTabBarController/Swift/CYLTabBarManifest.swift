@@ -6,6 +6,12 @@
 //
 
 import UIKit
+#if canImport(CYLUtilsKit)
+import CYLUtilsKit
+#endif
+#if canImport(CYLBadge)
+import CYLBadge
+#endif
 import CryptoKit
 
 /**
@@ -138,7 +144,13 @@ enum CYLManifestValues {
         guard let text, !text.isEmpty else {
             return nil
         }
-        return ISO8601DateFormatter().date(from: text)
+        if let date = ISO8601DateFormatter().date(from: text) {
+            return date
+        }
+        // [EN] UNVERIFIED (written 2026-12-06, never built): Firebase and ISO output may carry fractional seconds ("00:00:00.000Z"). [CN] 未验证（2026-12-06 编写，从未编译）：Firebase 与 ISO 输出可能带小数秒。
+        let fractional = ISO8601DateFormatter()
+        fractional.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        return fractional.date(from: text)
     }
 
     static func merge(_ base: Any?, _ override: Any?) -> Any? {
@@ -830,6 +842,33 @@ public class CYLTabBarManifestLoader: NSObject {
         }.resume()
     }
 
+    private static let assetSession = URLSession(configuration: .ephemeral)
+
+    /**
+     * [EN] UNVERIFIED (written 2026-12-06, never built): http, https and file only, with a 30 second timeout, so a stalled server
+     *      cannot hold the load back for ever. Runs on the download's background queue.
+     * [CN] 未验证（2026-12-06 编写，从未编译）：只允许 http、https 与 file，超时 30 秒，停滞的服务器不会让加载永远等待。在下载的后台队列上运行。
+     */
+    private static func download(_ url: Foundation.URL) throws -> Data {
+        guard let scheme = url.scheme?.lowercased(), ["http", "https", "file"].contains(scheme) else {
+            throw Values.error(.unsupportedManifest, "The URL scheme of \(url.absoluteString) is not http, https or file.")
+        }
+        var outcome: Result<Data, Error> = .failure(Values.error(.assetInvalid, "\(url.lastPathComponent) could not be downloaded."))
+        let finished = DispatchSemaphore(value: 0)
+        // [EN] Not URLSession.shared: this runs inside one of its callbacks (a serial queue), so waiting on another of its tasks
+        //      never returns. [CN] 不能用 URLSession.shared：本方法运行在它的回调（串行队列）里，等待它的另一个任务永远不会返回。
+        CYLTabBarManifestLoader.assetSession.dataTask(with: URLRequest(url: url, timeoutInterval: 30)) { data, _, error in
+            if let data {
+                outcome = .success(data)
+            } else if let error {
+                outcome = .failure(error)
+            }
+            finished.signal()
+        }.resume()
+        finished.wait()
+        return try outcome.get()
+    }
+
     private func save(_ manifest: CYLTabBarManifest, data _: Data, from url: URL) throws -> CYLTabBarManifest {
         let version = manifest.version ?? "0"
         if version.contains("/") || version.contains("..") {
@@ -856,7 +895,7 @@ public class CYLTabBarManifestLoader: NSObject {
             var downloadError: Error?
             if let assetURL, path != nil {
                 do {
-                    assetData = try Data(contentsOf: assetURL)
+                    assetData = try CYLTabBarManifestLoader.download(assetURL)
                 } catch {
                     downloadError = error
                 }

@@ -1,18 +1,21 @@
 package com.cyl.tabbar.demo
 
+import android.graphics.drawable.Drawable
 import android.os.Bundle
 import android.view.Menu
 import android.view.MenuItem
+import android.view.View
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
 import com.cyl.tabbar.CYLConstants
 import com.cyl.tabbar.CYLEnums
 import com.cyl.tabbar.CYLPlusButton
 import com.cyl.tabbar.CYLTabBarController
+import com.cyl.tabbar.CYLTabBarCoverImageView
 import com.cyl.tabbar.CYLTabBarIndicator
 import com.cyl.tabbar.CYLTabBarScrollMode
 import com.cyl.tabbar.cyl_navigationTitleFollowsTabBarItemTitle
-import com.cyl.tabbar.cyl_showBadgeValue
+import com.cyl.tabbar.cylShowBadgeValue
 
 /**
  * [EN] The iOS library's own sample file (shared as an asset) creates a `CYLTabBarController`: the tabs for Android and
@@ -28,6 +31,8 @@ class MainActivity : AppCompatActivity() {
     private var controller: CYLTabBarController? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        // [EN] The launch theme showed the launch picture; the app's own theme from here on. [CN] 启动主题显示启动图；此后使用应用自身主题。
+        setTheme(R.style.Theme_CYLTabBarPages)
         super.onCreate(savedInstanceState)
         DemoText.attach(this)
         DemoPages.registerOnce()
@@ -35,7 +40,8 @@ class MainActivity : AppCompatActivity() {
         DemoAssets.install()
         DemoTheme.registerOnce()
         CYLPlusButton.registerPlusButton(DemoPlusButton.Provider)
-        showTabBar(CYLEnums.CYLTabBarStyleType.Default)
+        // [EN] A light / dark switch recreates the activity; the style chosen from the action bar stays, as on iOS. [CN] 切换深浅色会重建 Activity；ActionBar 中选择的样式保持不变，与 iOS 一致。
+        showTabBar(savedInstanceState?.getString(STATE_STYLE)?.let { CYLEnums.CYLTabBarStyleType.valueOf(it) } ?: CYLEnums.CYLTabBarStyleType.Default)
         // [EN] Back pops the pages pushed on the selected tab first (`cyl_pushViewController`). [CN] 返回键先弹出选中 Tab 上 push 的页面（`cyl_pushViewController`）。
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
@@ -43,6 +49,11 @@ class MainActivity : AppCompatActivity() {
                 if (page != null && page.isAdded && page.childFragmentManager.backStackEntryCount > 0) page.childFragmentManager.popBackStack() else finish()
             }
         })
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        controller?.let { outState.putString(STATE_STYLE, it.tabBarStyleType.name) }
     }
 
     /** [EN] Creates the tab bar controller from the shared file, in `style` (the iOS "FlatDesign" / "LiquidGlass" buttons). [CN] 由共用文件以 `style` 样式创建 TabBarController（对应 iOS 的 "FlatDesign" / "LiquidGlass" 按钮）。 */
@@ -66,9 +77,35 @@ class MainActivity : AppCompatActivity() {
         //      PlusButton 的页面跟随 PlusButton 的标题。
         controller.viewControllers.forEach { it.cyl_navigationTitleFollowsTabBarItemTitle = true }
         DemoPlusButton.Provider.plusChildViewController().cyl_navigationTitleFollowsTabBarItemTitle = true
-        controller.tabBar.tabBarButtonArray.getOrNull(1)?.cyl_showBadgeValue("12")
-        controller.tabBar.tabBarButtonArray.getOrNull(3)?.cyl_showBadgeValue("")
+        controller.tabBar.tabBarButtonArray.getOrNull(1)?.cylShowBadgeValue("12")
+        controller.tabBar.tabBarButtonArray.getOrNull(3)?.cylShowBadgeValue("")
         applyAndroidExtras(controller)
+        controller.view.postDelayed({ showFirstTabCover(controller) }, COVER_DELAY_MS)
+    }
+
+    /** [EN] The cover's image for night mode or not: the iOS example's (tests replace it). [CN] 按是否夜间模式返回封面图：iOS 示例的图片（测试会替换）。 */
+    internal var coverImage: (Boolean) -> Drawable? = { night ->
+        (if (night) DemoAssets.drawable(this, "home_select_cover_dark") else null) ?: DemoAssets.drawable(this, "home_select_cover")
+    }
+
+    /**
+     * [EN] The first tab's cover, as the iOS example shows it (`MainTabBarController.setSelectedCoverShow`): 1.5 s after the tab bar
+     *      is created, over the whole button in both states, the app's own icon from the iOS example's assets, its dark image in
+     *      while the bar is dark (system or skin). The library clears the covered tab's badge. Without Liquid Glass it lands with
+     *      a short scale.
+     * [CN] 第一个 Tab 的封面，与 iOS 示例一致（`MainTabBarController.setSelectedCoverShow`）：创建 TabBar 1.5 秒后覆盖整个按钮（两种状态），
+     *      使用 iOS 示例资源中的本应用图标，TabBar 为深色时（系统或皮肤）用深色图。库会清除被覆盖 Tab 的角标。非液态玻璃样式带一次短缩放动画。
+     */
+    private fun showFirstTabCover(controller: CYLTabBarController) {
+        if (this.controller !== controller) return
+        val button = controller.tabBar.tabBarButtonArray.getOrNull(0) ?: return
+        val cover = CYLTabBarCoverImageView(this, coverImage(false) ?: return, coverImage(true))
+        button.cyl_coverView = cover
+        if (controller.tabBarStyleType != CYLEnums.CYLTabBarStyleType.LiquidGlass) {
+            cover.scaleX = 1.5f
+            cover.scaleY = 1.5f
+            cover.animate().scaleX(1f).scaleY(1f).setDuration(100).start()
+        }
     }
 
     private var androidExtras = false
@@ -113,5 +150,7 @@ class MainActivity : AppCompatActivity() {
         const val MENU_SKINS = 3
         const val MENU_EXTRAS = 4
         const val MENU_SKIN = 100
+        const val COVER_DELAY_MS = 1500L
+        const val STATE_STYLE = "com.cyl.tabbar.demo.tabBarStyle"
     }
 }

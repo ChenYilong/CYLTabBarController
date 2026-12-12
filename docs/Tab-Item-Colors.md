@@ -109,7 +109,7 @@ NSDictionary *live = @{
 | `CYLTabBarItemSelectedTitleColor` | 选中标题颜色。 | Selected title color. |
 | `CYLTabBarItemIconColor` | 未选中图标着色（仅模板图）。 | Unselected icon tint (template images only). |
 | `CYLTabBarItemSelectedIconColor` | 选中图标着色（仅模板图）。 | Selected icon tint (template images only). |
-| `CYLTabBarItemIconRenderingMode` | 图标渲染方式：`"template"`、`"original"` 或 `"automatic"`（#787）。Android 上为 `CYLConstants` 的同名键，`"automatic"` 时有图标颜色才着色。 | Icon rendering mode: `"template"`, `"original"` or `"automatic"` (#787). On Android the same key in `CYLConstants`; `"automatic"` tints only with an icon color. |
+| `CYLTabBarItemIconRenderingMode` | 图标渲染方式：`"template"`、`"original"` 或 `"automatic"`（#787）。Android 上为 `CYLConstants` 的同名键，`"automatic"` 时有图标颜色才着色；HarmonyOS 上同名键，`CYLTabBarControllerIconRenderingMode` 为控制器默认值（模板图标无显式颜色时用 TabBar 的选中/未选中着色）。Android 着色时半透明素材按其最大透明度归一，选中图标以完整着色绘制。HarmonyOS 上 SVG 图标同时用颜色滤镜与填充色（`fillColor`）着色，使用 `fill` 属性的 SVG 也会着色。 | Icon rendering mode: `"template"`, `"original"` or `"automatic"` (#787). On Android the same key in `CYLConstants`; `"automatic"` tints only with an icon color. HarmonyOS has the same key, with `CYLTabBarControllerIconRenderingMode` as the controller default (a template icon without an explicit color takes the bar selected/unselected tint). On Android a translucent asset is normalised by its own maximum alpha when tinted, so a selected icon draws in the full tint. On HarmonyOS an SVG icon is tinted with both the colour filter and the fill colour (`fillColor`), so an SVG whose shapes use `fill` attributes is tinted too. |
 | `CYLTabBarControllerIconRenderingMode`、`CYLTabBarControllerIconColor`、`CYLTabBarControllerSelectedIconColor` | 配置键：没有单独设置的所有 Tab 的渲染方式与图标颜色（#787）。 | Configuration keys: the rendering mode and icon colors of every tab without its own (#787). |
 | `CYLTabBarItemSelectedBackgroundColor` | 选中 Tab 的背景色（经典 TabBar 与扁平样式）。 | Background of the selected tab (classic tab bar and FlatDesign). |
 | `CYLTabBarItemBackgroundColor` | 未选中 Tab 的背景色；未设置选中背景色时，选中后也使用它。 | Background of the tab while not selected; also used when selected if there is no selected background. |
@@ -121,6 +121,7 @@ NSDictionary *live = @{
 | 经典 / 液态玻璃 · Classic / Liquid Glass | 标题与图标颜色写入该 Tab 自己的 `UITabBarItem.standardAppearance`（iOS 15+ 还有 `scrollEdgeAppearance`）：TabBar appearance 的副本，TabBar 的 appearance 改变时自动重建；与 `CYLTabBarItemTitlePositionAdjustment` 共用同一个副本，二者可同时使用。你在 item 上设置的 appearance 会作为基础保留。 | Title and icon colors go into the tab's own `UITabBarItem.standardAppearance` (and `scrollEdgeAppearance` on iOS 15+): a copy of the tab bar's appearance, rebuilt when that one changes, shared with `CYLTabBarItemTitlePositionAdjustment`, so both work together. An appearance you installed on the item is kept as the base. |
 | 经典 · Classic | 选中背景色直接填充选中的 Tab 按钮，切换时移动。 | The selected background fills the selected tab button and moves with the selection. |
 | 扁平样式 · FlatDesign | 标题颜色写入扁平 item 的标题属性，选中背景色写入其 `selectedBackgroundColor`。 | Title colors go to the flat item's title attributes, the background to its `selectedBackgroundColor`. |
+| 扁平样式 · FlatDesign（Android，D2） | 未设置渲染模式时，没有图标颜色的未选中静态图标取 TabBar 的 `unselectedTintColor`（负责人决定 D2，2026-11-27，与 iOS 扁平样式一致）；选中图标保持自身颜色；`original` 从不着色。鸿蒙同日实现（`cylStaticIconTintColor` 的 `fallsBackWhenUnset`，hypium 通过）。小程序同日实现（`cyl-tab-bar` 的 `cylFlatUnselectedIconTint`，取未选中标题颜色，仅做了语法检查）。 | With no rendering mode set, an unselected static icon without an icon color takes the bar's `unselectedTintColor` (owner decision D2, 2026-11-27, as iOS flat); the selected icon keeps its own colors; `original` never tints. HarmonyOS done the same day (`cylStaticIconTintColor`'s `fallsBackWhenUnset`, hypium passes). Mini program done the same day (`cyl-tab-bar` `cylFlatUnselectedIconTint`, the unselected title colour; syntax-checked only). |
 
 ## 限制 / Limits
 
@@ -128,21 +129,28 @@ NSDictionary *live = @{
 |:---|:---|
 | 图标着色只对模板图片生效（`UIImageRenderingModeAlwaysTemplate`、SF Symbols）。以图片名传入的图标默认按原图绘制；设置 `CYLTabBarItemIconRenderingMode` 为 `"template"` 后才会被着色。网络图标（`CYLTabBarItemImageURL`）与动画图标不受渲染方式影响。 | Icon tints apply to template images only (`UIImageRenderingModeAlwaysTemplate`, SF Symbols). Icons given as image names are drawn as original by default; `CYLTabBarItemIconRenderingMode` `"template"` tints them. Network icons (`CYLTabBarItemImageURL`) and animated icons are not affected by the mode. |
 | 液态玻璃自带选中效果，不支持 `CYLTabBarItemSelectedBackgroundColor`。iOS 26 的液态玻璃由系统以自己的颜色绘制未选中的模板图标与标题，`CYLTabBarItemIconColor` 只在选中时可见（见上方 iOS 截图中未选中的 Home）。扁平样式中模板图标由其图片视图着色（所有按钮使用选中 Tab 的 appearance 中的图标颜色），"original" 图标保持原色。 | Liquid Glass draws its own selection, so `CYLTabBarItemSelectedBackgroundColor` does not apply there. On iOS 26, Liquid Glass draws unselected template icons and titles in the system's own color, so `CYLTabBarItemIconColor` shows only once selected (see the unselected Home in the iOS screenshot above). In FlatDesign, template icons are tinted by their image view (every button uses the icon colors of the selected tab's appearance), and "original" icons keep their colors. |
+| 鸿蒙：静态图标着色改为在图片的透明度之上绘制颜色（`BlendMode.SRC_IN`），不再使用 `Image.fillColor`。`53372bce` 加入的 `fillColor` 造成两个回归：未着色时 `fillColor(undefined)` 让 ArkUI 用主题前景色（浅色黑、深色白）绘制 SVG；着色时线条 SVG 的 `fill="none"` 内部被填实。已在 `CYLTabBarController` 与 `CYLAnimatedItemView` 中修复；源码守护测试 `cyltabbar/test/CYLIconFillColorGuard.test.mjs`。 | HarmonyOS: a static icon tint is painted over the picture's alpha (`BlendMode.SRC_IN`), no longer with `Image.fillColor`. The `fillColor` added in `53372bce` caused two regressions: untinted, `fillColor(undefined)` made ArkUI paint SVGs with the theme foreground color (black in light, white in dark); tinted, the `fill="none"` inside of outline SVGs was filled solid. Fixed in `CYLTabBarController` and `CYLAnimatedItemView`; source guard test `cyltabbar/test/CYLIconFillColorGuard.test.mjs`. |
 | 标题与图标颜色需要 iOS 13+（`UITabBarAppearance`），iOS 12 上忽略；经典 TabBar 的选中背景色在 iOS 12 上同样有效。 | Title and icon colors need iOS 13+ (`UITabBarAppearance`) and are ignored on iOS 12; the classic selected background works on iOS 12 too. |
 
 ## 截图 / Screenshots
+
+鸿蒙 SVG Tab 图标着色修复前后。HarmonyOS SVG tab icon tint, before and after the fix.
+
+HarmonyOS 6.0.0.112, Mate 70 Pro emulator, Windows 11, hvigor (DevEco Studio), CYLTabBarController 6bb91067 (before) and the fillColor fix on top of it (after), feat/harmony-animated-item-engines, 2026-11-30. Purpose: HarmonyOS SVG tab icon tint
+
+![HarmonyOS SVG tab icons before and after the tint fix, light and dark](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/harmonyos-tab-icon-tint-fillcolor-fix.png)
 
 | 中文 | English |
 |:---|:---|
 | Android（API 35 模拟器，Demo「Icon rendering mode (#787)」）。从上到下：默认样式选中 Home、选中 Video；液态玻璃选中 Home、选中 Video。Home 与 Video 为 "template"（Home 有自己的图标颜色：灰 / 红；Video 使用 TabBar 着色），Favor 为 "original"（设置了灰色图标颜色仍保持黄色），Shop 为 "automatic"（没有图标颜色，按原图绘制）。| Android (API 35 emulator, demo "Icon rendering mode (#787)"). Top to bottom: default style with Home selected, with Video selected; Liquid Glass with Home selected, with Video selected. Home and Video are "template" (Home has its own icon colors: gray / red; Video takes the bar's tint), Favor is "original" (stays yellow although its icon color is gray), Shop is "automatic" (no icon color, drawn as it is). |
 
-![Icon rendering mode on Android](assets/tab-item-icon-rendering-android.png)
+![Icon rendering mode on Android](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/tab-item-icon-rendering-android.png)
 
 | 中文 | English |
 |:---|:---|
 | iOS 26.1（iPhone 17 Pro Max 模拟器，ObjC Demo 图库「8.5 Icon rendering mode (#787)」）。从上到下：选中 Home、选中 Video。Home 与 Video 为 "template"（Home 选中为自己的红色；Video 选中为 TabBar 的蓝色），Fishpond 为 "original"（设置了灰色图标颜色仍保持原色），Account 为 "automatic"（按原图绘制）。 | iOS 26.1 (iPhone 17 Pro Max simulator, ObjC demo gallery "8.5 Icon rendering mode (#787)"). Top to bottom: Home selected, Video selected. Home and Video are "template" (Home selected in its own red; Video selected in the bar's blue), Fishpond is "original" (keeps its colors although its icon color is gray), Account is "automatic" (drawn as it is). |
 
-![Icon rendering mode on iOS](assets/tab-item-icon-rendering-ios.png)
+![Icon rendering mode on iOS](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/tab-item-icon-rendering-ios.png)
 
 ## 状态 / Status
 

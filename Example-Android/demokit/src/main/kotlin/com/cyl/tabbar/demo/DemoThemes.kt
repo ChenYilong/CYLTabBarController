@@ -47,14 +47,18 @@ class EmojiDrawable(private val emoji: String) : Drawable() {
  */
 class DemoTheme(
     val name: String,
-    private val tint: Int?,
-    private val bar: Int? = null,
-    private val normal: Int? = null,
+    val tint: Int?,
+    val bar: Int? = null,
+    val normal: Int? = null,
     private val iconNames: List<String> = emptyList(),
     private val titlePrefix: String? = null,
     private val iconURLs: List<Pair<String, String>> = emptyList(),
     private val plusButtonIconURLs: Pair<String, String>? = null,
 ) : CYLTabBarTheme {
+
+    /** [EN] The dark skin is dark in a light system too, as on iOS. [CN] 深色皮肤在浅色系统下同样按深色显示，与 iOS 相同。 */
+    override fun cyl_userInterfaceStyleForTabBarController(tabBarController: CYLTabBarController): Int =
+        if (name == "Dark") android.content.res.Configuration.UI_MODE_NIGHT_YES else android.content.res.Configuration.UI_MODE_NIGHT_UNDEFINED
 
     /**
      * [EN] A holiday icon of the app (Example-Shared/Configurations, the assets root): `Skins/1.0.0/<theme>/<icon>@3x.png`,

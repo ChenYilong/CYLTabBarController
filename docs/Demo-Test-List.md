@@ -83,4 +83,4 @@ override func tableView(_ tableView: UITableView, didSelectRowAt indexPath: Inde
 |:---|:---|
 | 依次为：ObjC Demo（经典样式，iOS 17.5）、Example-Rive 的 Bell Tab（上方为纯 UIKit 中的 Rive 动画）、Example-SwiftUI-Rive 的 Bell Tab、Example-PAG 的「我的」Tab（液态玻璃，iOS 26.5）。 | The ObjC demo (classic style, iOS 17.5), Example-Rive's Bell tab (a Rive animation in plain UIKit above the rows), Example-SwiftUI-Rive's Bell tab, and Example-PAG's Me tab (Liquid Glass, iOS 26.5). |
 
-![](assets/demo-test-list-objc-classic.png) ![](assets/rive-animation-test-list.png) ![](assets/rive-animation-swiftui-test-list.png) ![](assets/pag-animation-test-list.png)
+![](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/demo-test-list-objc-classic.png) ![](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/rive-animation-test-list.png) ![](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/rive-animation-swiftui-test-list.png) ![](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/pag-animation-test-list.png)

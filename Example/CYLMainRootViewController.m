@@ -7,6 +7,8 @@
 //
 
 #import "CYLMainRootViewController.h"
+@import CYLTabBarController;
+@import CYLUtilsKit; // [EN] Swift extensions of CYLUtils. [CN] CYLUtils 的 Swift 扩展方法。
 #import "CYLFlatDesignTableViewController.h"
 #import "CYLTabBarControllerDemo-Swift.h"
 #import "CYLDemoLocalization.h"
@@ -38,6 +40,9 @@
         [self createFlatDesignTabBar];
     } else if (manifestTheme.length > 0 && [self createManifestTabBarWithTheme:manifestTheme]) {
         // [EN] Built from the manifest. [CN] 已由清单创建。
+    } else if ([[NSUserDefaults standardUserDefaults] boolForKey:@"CYLDemoFlatStyle"]) {
+        // [EN] The user switched to flat; Liquid Glass otherwise. [CN] 用户已切换为扁平；否则为液态玻璃。
+        [self createFlatDesignTabBar];
     } else {
         [self createLiquidGlassTabBar];
     }
@@ -56,11 +61,11 @@
 #pragma mark - createLiquidGlassTabBar
 // MARK: createLiquidGlassTabBar
 
-- (CYLTabBarController *)createLiquidGlassTabBar {
+- (__kindof UITabBarController *)createLiquidGlassTabBar {
     return [self createLiquidGlassTabBarWithPlusButtonClass:[CYLPlusButtonSubclass class]];
 }
 
-- (CYLTabBarController *)createLiquidGlassTabBarWithPlusButtonClass:(Class)plusButtonClass {
+- (__kindof UITabBarController *)createLiquidGlassTabBarWithPlusButtonClass:(Class)plusButtonClass {
     MainTabBarController *tabBarController = [[self class] newLiquidGlassTabBarControllerWithPlusButtonClass:plusButtonClass];
     self.viewControllers = @[tabBarController];
     return tabBarController;
@@ -76,7 +81,7 @@
     return tabBarController;
 }
 
-- (CYLTabBarController *)createNewTabBarWithContext:(NSString *)context {
+- (__kindof UITabBarController *)createNewTabBarWithContext:(NSString *)context {
     MainTabBarController *tabBarController = [[MainTabBarController alloc] initWithContext:context];
 //    CYLFlatDesignMainTabBarController *tabBarController = [[CYLFlatDesignMainTabBarController alloc] init];
     tabBarController.allowsVerticalBar = YES;

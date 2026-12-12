@@ -17,12 +17,31 @@ Organized by tag (tag: `instructions`): each heading has its tag and a summary; 
 - `docs/instructions/<tag>.md`: the full text of each tag. `docs/instructions.md`: the rules of the documentation folder.
 - `.agents/skills/cyl-*` (linked from `.claude/skills`): the project skills; `cyl-docs` for documents and screenshots,
   `cyl-verify` for builds, tests, simulators and emulators.
+- **Before you run a simulator you must read the simulator run rules** ([docs/instructions/macos.md](docs/instructions/macos.md#simulator-run-rules-added-2026-11-25), or the `cyl-verify` skill, "Running the simulator"), or this text: After a simulator test or screenshot run ends, immediately kill the app and the simulator processes; start them again only when needed. Never leave an app running or a simulator booted after the task is done.
 
 ## Screenshots (tag: `screenshots`)
 
 - Original pixels, labeled header / captions / footer by `scripts/stitch-screenshots.py`, checked by
   `scripts/check-screenshot-labels.py` and the pre-commit hook; one column first; 72 px above a raised plus button.
 - Full text: [docs/instructions/screenshots.md](docs/instructions/screenshots.md) and `docs/Screenshot-Guidelines.md`.
+
+## CI/CD waiting and local verification (tag: `ci-cd`)
+
+- **Before any CI/CD operation (push to watch, merge after CI, tag, release, publish, environment, secret or workflow change), read [docs/instructions/ci-cd.md](docs/instructions/ci-cd.md) in full, then operate (added 2026-12-07, owner).**
+- Set up the `release` environment and the publish workflow on master on this machine with `gh` (it has the `workflow` scope); a new pub.dev package's first version is published by hand here (`dart pub publish`), then automated publishing is turned on: tag pattern `{{version}}`, "require environment" off (rules 16 and 17 of the full text). Set `PUB_DEV_ENABLED=true` and confirm it with `gh variable list` (rule 19).
+- Report CI in an `Item | State` table: the `Local CI` row first, then `GitHub CI on <sha>` (rule 18).
+- Every time a task must wait for a CI result: run the local equivalent of the CI jobs on the same commit meanwhile, and debug and fix CI failures locally first. Watch the CI run for up to 1 hour and keep fixing CI errors as they appear (added 2026-12-02, owner).
+- Documents-only pushes skip the CI jobs (job `changes`, `scripts/ci-changes.sh`; a red or unfinished before run means the jobs run); after such a push the checks show `skipped`, nothing to watch.
+- Query CI through the GitHub MCP first, never an unauthenticated curl (60 requests per hour per IP); an error or empty answer is UNKNOWN, never finished or green.
+- Push once after the fixes; no skip markers; read results by the full head SHA; say where each check ran (CI runner or local macOS/Xcode).
+- Full text: [docs/instructions/ci-cd.md](docs/instructions/ci-cd.md).
+
+## Attachments and images (tag: `assets`)
+
+- Attachments (screenshots and other images) live in the repository `ChenYilong/ChenYilong`, in the folder named like this repository plus `docs/assets`: `CYLTabBarController/docs/assets/`.
+- To download or load an attachment, especially an image, **use the local path first**: `../ChenYilong/CYLTabBarController/docs/assets/<file>` (a sibling of this repository's folder, assumed to exist), not `https://github.com/ChenYilong/ChenYilong/blob/master/CYLTabBarController/docs/assets/<file>`.
+- Not found locally: run `git pull` in `../ChenYilong`, look again; still not found: load the network resource (`https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/<file>`).
+- Full text: [docs/instructions/assets.md](docs/instructions/assets.md).
 
 ## Code rules (tag: `code`)
 

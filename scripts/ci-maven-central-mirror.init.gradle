@@ -1,0 +1,32 @@
+// [EN] A Gradle init script for CI (gradle --init-script, or copied to ~/.gradle/init.d): Google's mirror of Maven Central first for the plugins, and in
+//      place of mavenCentral() for the dependencies, in every build of the run. Maven Central answers "429 Too Many Requests" to the shared
+//      GitHub runners, also behind the Gradle Plugin Portal, which redirects to it (runs 48239093251, 48389816828, 48435651017). An init script also reaches the included
+//      builds of Flutter and React Native, whose settings are not in this repository.
+// [CN] 供 CI 使用的 Gradle init 脚本（gradle --init-script，或复制到 ~/.gradle/init.d）：在本次运行的每个 build 中，插件先用 Google 的 Maven Central 镜像，
+//      依赖则用镜像代替 mavenCentral()。Maven Central 会对共享的 GitHub runner 返回 "429 Too Many Requests"，Gradle Plugin Portal 会重定向到它，
+//      因此也受影响（run 48239093251、48389816828、48435651017）。init 脚本对 Flutter 与 React Native 自带的 included build 同样有效，它们的 settings 不在本仓库中。
+// [EN] Limits: for dependencies the mirror takes Maven Central's place, with no fallback, so an artifact the mirror lacks fails the build
+//      (none seen in the two examples, 2026-12-10). What only the Plugin Portal has (foojay-resolver-convention) still comes from
+//      plugins.gradle.org, which this script cannot replace.
+// [CN] 局限：对依赖而言镜像取代 Maven Central，没有回退，镜像缺少的构件会使构建失败（2026-12-10 两个示例中未出现）。只有 Plugin Portal
+//      才有的内容（foojay-resolver-convention）仍来自 plugins.gradle.org，本脚本无法替换它。
+def mirror = "https://maven-central.storage-download.googleapis.com/maven2"
+def useMirror = { repositories ->
+    repositories.withType(org.gradle.api.artifacts.repositories.MavenArtifactRepository).configureEach { repository ->
+        if (repository.url.host in ["repo.maven.apache.org", "repo1.maven.org"]) { repository.url = uri(mirror) }
+    }
+}
+gradle.beforeSettings { settings ->
+    // [EN] Naming one repository drops Gradle's default, the Plugin Portal, so it is named too. It comes last: what it does not have (the
+    //      Android Gradle plugin), it redirects to Maven Central.
+    // [CN] 声明任一仓库后 Gradle 的默认仓库（Plugin Portal）就不再生效，因此一并声明。它放在最后：它没有的构件（例如 Android Gradle 插件）会被
+    //      重定向到 Maven Central。
+    settings.pluginManagement.repositories { maven { url = uri(mirror) }; google(); gradlePluginPortal() }
+    useMirror(settings.pluginManagement.repositories)
+    useMirror(settings.buildscript.repositories)
+    useMirror(settings.dependencyResolutionManagement.repositories)
+}
+gradle.beforeProject { project ->
+    useMirror(project.buildscript.repositories)
+    useMirror(project.repositories)
+}

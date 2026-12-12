@@ -19,6 +19,7 @@
              cannot change how an app's activity is recreated; its views still follow the mode in onConfigurationChanged. -->
         <activity
             android:name=".MainActivity"
+            android:theme="@style/Theme.CYLLaunch"
             android:configChanges="uiMode"
             android:exported="true">
             <intent-filter>

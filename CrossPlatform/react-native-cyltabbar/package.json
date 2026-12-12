@@ -1,6 +1,6 @@
 {
-  "name": "react-native-cyltabbar",
-  "version": "0.1.0",
+  "name": "cyl-tab-bar-controller-react-native",
+  "version": "1.101.2",
   "description": "CYLTabBarController (iOS) and its Android port as a React Native Fabric component",
   "main": "./lib/module/index.js",
   "types": "./lib/typescript/src/index.d.ts",
@@ -18,6 +18,8 @@
     "android",
     "ios",
     "cpp",
+    "Package.swift",
+    "react-native-spm-prefix.h",
     "*.podspec",
     "react-native.config.js",
     "!ios/build",
@@ -138,5 +140,8 @@
       "jest"
     ],
     "version": "0.64.0"
+  },
+  "swiftpmConfig": {
+    "name": "Cyltabbar"
   }
 }

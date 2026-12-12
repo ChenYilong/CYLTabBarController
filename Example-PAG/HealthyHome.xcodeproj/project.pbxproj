@@ -7,7 +7,9 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		61EEAE4998B948A9964F969F /* Configurations in Resources */ = {isa = PBXBuildFile; fileRef = 2EB8BCF6B804455480E1EEED /* Configurations */; };
+		01E3B59064E46A93C42A7118 /* CYLDemoLocalization.swift in Sources */ = {isa = PBXBuildFile; fileRef = 52E50F1FC40241217FDC22BD /* CYLDemoLocalization.swift */; };
+		05D3619786F99FB46E8A5AA3 /* CYLDemo.bundle in Resources */ = {isa = PBXBuildFile; fileRef = 108E4F0CF7075483CD9F9147 /* CYLDemo.bundle */; };
+		1031C66876F80D39523931C9 /* CYLDemoTraits in Frameworks */ = {isa = PBXBuildFile; productRef = E27641B66FB1F34CB6728DE4 /* CYLDemoTraits */; };
 		184C1C9223F65A2800B23C7F /* ViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 184C1C9123F65A2800B23C7F /* ViewController.swift */; };
 		184C1C9523F65A2800B23C7F /* Main.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 184C1C9323F65A2800B23C7F /* Main.storyboard */; };
 		184C1C9723F65A2A00B23C7F /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 184C1C9623F65A2A00B23C7F /* Assets.xcassets */; };
@@ -36,19 +38,15 @@
 		184F198C23F7E651002DBAE4 /* GuideViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 184F198B23F7E651002DBAE4 /* GuideViewController.swift */; };
 		184F198E23F7E8A3002DBAE4 /* NextVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = 184F198D23F7E8A3002DBAE4 /* NextVC.swift */; };
 		184F199023F7EE40002DBAE4 /* APPDelegate+Categories.swift in Sources */ = {isa = PBXBuildFile; fileRef = 184F198F23F7EE40002DBAE4 /* APPDelegate+Categories.swift */; };
-		4672768B00F7389B9E4E50F8 /* Pods_HealthyHome.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 49A270299539A5C33415EAAA /* Pods_HealthyHome.framework */; };
-		4D1BE67EE402613EB5A9BB00 /* Pods_HealthyHomeTests.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 95B70182D157AED1FB5147B7 /* Pods_HealthyHomeTests.framework */; };
 		556CE842B9062DDC7DF2B7A9 /* tab_me.pag in Resources */ = {isa = PBXBuildFile; fileRef = 57A3DC71B3DDFBD084B169F4 /* tab_me.pag */; };
+		61EEAE4998B948A9964F969F /* Configurations in Resources */ = {isa = PBXBuildFile; fileRef = 2EB8BCF6B804455480E1EEED /* Configurations */; };
 		7FE57915337484F20F4615DE /* tab_health.pag in Resources */ = {isa = PBXBuildFile; fileRef = E33C5186E7E71F551470C4E6 /* tab_health.pag */; };
 		B7D4C755CD143ACE372A53DF /* tab_moments.pag in Resources */ = {isa = PBXBuildFile; fileRef = 5DDBC61E0EFE15EA384C6944 /* tab_moments.pag */; };
 		C1A5CE0E2E00000000000003 /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1A5CE0E2E00000000000004 /* SceneDelegate.swift */; };
-		DC4F14A3D431345E1C719293 /* CYLSettingsDemoTableViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 570F6E92202376D43895876D /* CYLSettingsDemoTableViewController.swift */; };
 		C45007909C53257E911E7E8E /* CYLDemoTabBarStyle.swift in Sources */ = {isa = PBXBuildFile; fileRef = E225CFE82F2484B0A826F124 /* CYLDemoTabBarStyle.swift */; };
+		DC4F14A3D431345E1C719293 /* CYLSettingsDemoTableViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 570F6E92202376D43895876D /* CYLSettingsDemoTableViewController.swift */; };
 		E4527749730DAF427484396C /* tab_home.pag in Resources */ = {isa = PBXBuildFile; fileRef = 15B09426CFDE645588779718 /* tab_home.pag */; };
-		E462EF3903016B48B7150636 /* Pods_HealthyHome_HealthyHomeUITests.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 791B5EAC446039618D1575F4 /* Pods_HealthyHome_HealthyHomeUITests.framework */; };
 		F0D378B6FAC34A5E99CE238D /* CYLPlusButtonBadgeDemo.swift in Sources */ = {isa = PBXBuildFile; fileRef = 78BCD0BDB8E54748A466D7E9 /* CYLPlusButtonBadgeDemo.swift */; };
-		01E3B59064E46A93C42A7118 /* CYLDemoLocalization.swift in Sources */ = {isa = PBXBuildFile; fileRef = 52E50F1FC40241217FDC22BD /* CYLDemoLocalization.swift */; };
-		05D3619786F99FB46E8A5AA3 /* CYLDemo.bundle in Resources */ = {isa = PBXBuildFile; fileRef = 108E4F0CF7075483CD9F9147 /* CYLDemo.bundle */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -69,7 +67,7 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
-		2EB8BCF6B804455480E1EEED /* Configurations */ = {isa = PBXFileReference; lastKnownFileType = folder; name = Configurations; path = "../Example-Shared/Configurations"; sourceTree = SOURCE_ROOT; };
+		108E4F0CF7075483CD9F9147 /* CYLDemo.bundle */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.plug-in"; name = CYLDemo.bundle; path = "../Example-Shared/CYLDemo.bundle"; sourceTree = SOURCE_ROOT; };
 		15B09426CFDE645588779718 /* tab_home.pag */ = {isa = PBXFileReference; lastKnownFileType = file; name = tab_home.pag; path = "../Example-Shared/PAGResources/tab-icons/tab_home.pag"; sourceTree = SOURCE_ROOT; };
 		184C1C8A23F65A2800B23C7F /* HealthyHome.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = HealthyHome.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		184C1C9123F65A2800B23C7F /* ViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ViewController.swift; path = "../Example-Swift-03/HealthyHome/Public/Root/ViewController.swift"; sourceTree = SOURCE_ROOT; };
@@ -105,24 +103,15 @@
 		184F198B23F7E651002DBAE4 /* GuideViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = GuideViewController.swift; path = "../Example-Swift-03/HealthyHome/UI/Guide/GuideViewController.swift"; sourceTree = SOURCE_ROOT; };
 		184F198D23F7E8A3002DBAE4 /* NextVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = NextVC.swift; path = "../Example-Swift-03/HealthyHome/UI/Home/NextVC.swift"; sourceTree = SOURCE_ROOT; };
 		184F198F23F7EE40002DBAE4 /* APPDelegate+Categories.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "APPDelegate+Categories.swift"; path = "../Example-Swift-03/HealthyHome/Public/Main/APPDelegate+Categories.swift"; sourceTree = SOURCE_ROOT; };
-		1B5D87387AC5D7147E41C28C /* Pods-HealthyHomeTests.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-HealthyHomeTests.debug.xcconfig"; path = "Target Support Files/Pods-HealthyHomeTests/Pods-HealthyHomeTests.debug.xcconfig"; sourceTree = "<group>"; };
-		49A270299539A5C33415EAAA /* Pods_HealthyHome.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_HealthyHome.framework; sourceTree = BUILT_PRODUCTS_DIR; };
-		4A14B4CADF8B73766EB93756 /* Pods-HealthyHome.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-HealthyHome.debug.xcconfig"; path = "Target Support Files/Pods-HealthyHome/Pods-HealthyHome.debug.xcconfig"; sourceTree = "<group>"; };
+		2EB8BCF6B804455480E1EEED /* Configurations */ = {isa = PBXFileReference; lastKnownFileType = folder; name = Configurations; path = "../Example-Shared/Configurations"; sourceTree = SOURCE_ROOT; };
+		52E50F1FC40241217FDC22BD /* CYLDemoLocalization.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = CYLDemoLocalization.swift; path = "../Example-Shared/CYLDemoLocalization.swift"; sourceTree = SOURCE_ROOT; };
 		570F6E92202376D43895876D /* CYLSettingsDemoTableViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = CYLSettingsDemoTableViewController.swift; path = "../Example-Shared/CYLSettingsDemoTableViewController.swift"; sourceTree = SOURCE_ROOT; };
-		E225CFE82F2484B0A826F124 /* CYLDemoTabBarStyle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = CYLDemoTabBarStyle.swift; path = "../Example-Shared/CYLDemoTabBarStyle.swift"; sourceTree = SOURCE_ROOT; };
 		57A3DC71B3DDFBD084B169F4 /* tab_me.pag */ = {isa = PBXFileReference; lastKnownFileType = file; name = tab_me.pag; path = "../Example-Shared/PAGResources/tab-icons/tab_me.pag"; sourceTree = SOURCE_ROOT; };
 		5DDBC61E0EFE15EA384C6944 /* tab_moments.pag */ = {isa = PBXFileReference; lastKnownFileType = file; name = tab_moments.pag; path = "../Example-Shared/PAGResources/tab-icons/tab_moments.pag"; sourceTree = SOURCE_ROOT; };
 		78BCD0BDB8E54748A466D7E9 /* CYLPlusButtonBadgeDemo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = CYLPlusButtonBadgeDemo.swift; path = "../Example-Shared/CYLPlusButtonBadgeDemo.swift"; sourceTree = SOURCE_ROOT; };
-		791B5EAC446039618D1575F4 /* Pods_HealthyHome_HealthyHomeUITests.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_HealthyHome_HealthyHomeUITests.framework; sourceTree = BUILT_PRODUCTS_DIR; };
-		8DD79CA3F2DFB6CFCB202B2C /* Pods-HealthyHome-HealthyHomeUITests.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-HealthyHome-HealthyHomeUITests.debug.xcconfig"; path = "Target Support Files/Pods-HealthyHome-HealthyHomeUITests/Pods-HealthyHome-HealthyHomeUITests.debug.xcconfig"; sourceTree = "<group>"; };
-		95B70182D157AED1FB5147B7 /* Pods_HealthyHomeTests.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_HealthyHomeTests.framework; sourceTree = BUILT_PRODUCTS_DIR; };
-		B1BF0CD0D82597168C29F214 /* Pods-HealthyHome-HealthyHomeUITests.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-HealthyHome-HealthyHomeUITests.release.xcconfig"; path = "Target Support Files/Pods-HealthyHome-HealthyHomeUITests/Pods-HealthyHome-HealthyHomeUITests.release.xcconfig"; sourceTree = "<group>"; };
-		BB7EFE8FB9B45E33A24FDB92 /* Pods-HealthyHome.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-HealthyHome.release.xcconfig"; path = "Target Support Files/Pods-HealthyHome/Pods-HealthyHome.release.xcconfig"; sourceTree = "<group>"; };
 		C1A5CE0E2E00000000000004 /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = SceneDelegate.swift; path = "../Example-Swift-03/HealthyHome/Public/Main/SceneDelegate.swift"; sourceTree = SOURCE_ROOT; };
-		D496295660CB726F51EEFE39 /* Pods-HealthyHomeTests.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-HealthyHomeTests.release.xcconfig"; path = "Target Support Files/Pods-HealthyHomeTests/Pods-HealthyHomeTests.release.xcconfig"; sourceTree = "<group>"; };
+		E225CFE82F2484B0A826F124 /* CYLDemoTabBarStyle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = CYLDemoTabBarStyle.swift; path = "../Example-Shared/CYLDemoTabBarStyle.swift"; sourceTree = SOURCE_ROOT; };
 		E33C5186E7E71F551470C4E6 /* tab_health.pag */ = {isa = PBXFileReference; lastKnownFileType = file; name = tab_health.pag; path = "../Example-Shared/PAGResources/tab-icons/tab_health.pag"; sourceTree = SOURCE_ROOT; };
-		52E50F1FC40241217FDC22BD /* CYLDemoLocalization.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = CYLDemoLocalization.swift; path = "../Example-Shared/CYLDemoLocalization.swift"; sourceTree = SOURCE_ROOT; };
-		108E4F0CF7075483CD9F9147 /* CYLDemo.bundle */ = {isa = PBXFileReference; lastKnownFileType = wrapper.plug-in; name = CYLDemo.bundle; path = "../Example-Shared/CYLDemo.bundle"; sourceTree = SOURCE_ROOT; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -130,7 +119,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				4672768B00F7389B9E4E50F8 /* Pods_HealthyHome.framework in Frameworks */,
+				1031C66876F80D39523931C9 /* CYLDemoTraits in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -138,7 +127,6 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				4D1BE67EE402613EB5A9BB00 /* Pods_HealthyHomeTests.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -146,7 +134,6 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				E462EF3903016B48B7150636 /* Pods_HealthyHome_HealthyHomeUITests.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -156,9 +143,6 @@
 		0D2E3A8622A6521A9771DB87 /* Frameworks */ = {
 			isa = PBXGroup;
 			children = (
-				49A270299539A5C33415EAAA /* Pods_HealthyHome.framework */,
-				791B5EAC446039618D1575F4 /* Pods_HealthyHome_HealthyHomeUITests.framework */,
-				95B70182D157AED1FB5147B7 /* Pods_HealthyHomeTests.framework */,
 			);
 			name = Frameworks;
 			sourceTree = "<group>";
@@ -175,7 +159,6 @@
 				184C1CA323F65A2A00B23C7F /* HealthyHomeTests */,
 				184C1CAE23F65A2A00B23C7F /* HealthyHomeUITests */,
 				184C1C8B23F65A2800B23C7F /* Products */,
-				F45CB2C42A8D05A6BD28059F /* Pods */,
 				0D2E3A8622A6521A9771DB87 /* Frameworks */,
 				52E50F1FC40241217FDC22BD /* CYLDemoLocalization.swift */,
 				108E4F0CF7075483CD9F9147 /* CYLDemo.bundle */,
@@ -384,19 +367,6 @@
 			name = PAGResources;
 			sourceTree = "<group>";
 		};
-		F45CB2C42A8D05A6BD28059F /* Pods */ = {
-			isa = PBXGroup;
-			children = (
-				4A14B4CADF8B73766EB93756 /* Pods-HealthyHome.debug.xcconfig */,
-				BB7EFE8FB9B45E33A24FDB92 /* Pods-HealthyHome.release.xcconfig */,
-				8DD79CA3F2DFB6CFCB202B2C /* Pods-HealthyHome-HealthyHomeUITests.debug.xcconfig */,
-				B1BF0CD0D82597168C29F214 /* Pods-HealthyHome-HealthyHomeUITests.release.xcconfig */,
-				1B5D87387AC5D7147E41C28C /* Pods-HealthyHomeTests.debug.xcconfig */,
-				D496295660CB726F51EEFE39 /* Pods-HealthyHomeTests.release.xcconfig */,
-			);
-			path = Pods;
-			sourceTree = "<group>";
-		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
@@ -404,18 +374,18 @@
 			isa = PBXNativeTarget;
 			buildConfigurationList = 184C1CB423F65A2A00B23C7F /* Build configuration list for PBXNativeTarget "HealthyHome" */;
 			buildPhases = (
-				AB837157B237BC44DC1F0928 /* [CP] Check Pods Manifest.lock */,
 				184C1C8623F65A2800B23C7F /* Sources */,
 				184C1C8723F65A2800B23C7F /* Frameworks */,
 				184C1C8823F65A2800B23C7F /* Resources */,
-				EA684B7FB94D5B93FB317CBD /* [CP] Embed Pods Frameworks */,
-				9469AD428895550431C188C9 /* [CP] Copy Pods Resources */,
 			);
 			buildRules = (
 			);
 			dependencies = (
 			);
 			name = HealthyHome;
+			packageProductDependencies = (
+				E27641B66FB1F34CB6728DE4 /* CYLDemoTraits */,
+			);
 			productName = HealthyHome;
 			productReference = 184C1C8A23F65A2800B23C7F /* HealthyHome.app */;
 			productType = "com.apple.product-type.application";
@@ -424,7 +394,6 @@
 			isa = PBXNativeTarget;
 			buildConfigurationList = 184C1CB723F65A2A00B23C7F /* Build configuration list for PBXNativeTarget "HealthyHomeTests" */;
 			buildPhases = (
-				9DC127394A8F508B6622EFB9 /* [CP] Check Pods Manifest.lock */,
 				184C1C9C23F65A2A00B23C7F /* Sources */,
 				184C1C9D23F65A2A00B23C7F /* Frameworks */,
 				184C1C9E23F65A2A00B23C7F /* Resources */,
@@ -443,12 +412,9 @@
 			isa = PBXNativeTarget;
 			buildConfigurationList = 184C1CBA23F65A2A00B23C7F /* Build configuration list for PBXNativeTarget "HealthyHomeUITests" */;
 			buildPhases = (
-				5337B4815FC549C74C6C339D /* [CP] Check Pods Manifest.lock */,
 				184C1CA723F65A2A00B23C7F /* Sources */,
 				184C1CA823F65A2A00B23C7F /* Frameworks */,
 				184C1CA923F65A2A00B23C7F /* Resources */,
-				8B455CDCE3699FEDDBC43073 /* [CP] Embed Pods Frameworks */,
-				8BCC84F3CE16365D7C282F65 /* [CP] Copy Pods Resources */,
 			);
 			buildRules = (
 			);
@@ -493,6 +459,9 @@
 				Base,
 			);
 			mainGroup = 184C1C8123F65A2800B23C7F;
+			packageReferences = (
+				E8B50003853686D7ED34FCEB /* XCLocalSwiftPackageReference "CYLTraits" */,
+			);
 			productRefGroup = 184C1C8B23F65A2800B23C7F /* Products */;
 			projectDirPath = "";
 			projectRoot = "";
@@ -536,151 +505,6 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXResourcesBuildPhase section */
-
-/* Begin PBXShellScriptBuildPhase section */
-		5337B4815FC549C74C6C339D /* [CP] Check Pods Manifest.lock */ = {
-			isa = PBXShellScriptBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			inputFileListPaths = (
-			);
-			inputPaths = (
-				"${PODS_PODFILE_DIR_PATH}/Podfile.lock",
-				"${PODS_ROOT}/Manifest.lock",
-			);
-			name = "[CP] Check Pods Manifest.lock";
-			outputFileListPaths = (
-			);
-			outputPaths = (
-				"$(DERIVED_FILE_DIR)/Pods-HealthyHome-HealthyHomeUITests-checkManifestLockResult.txt",
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "diff \"${PODS_PODFILE_DIR_PATH}/Podfile.lock\" \"${PODS_ROOT}/Manifest.lock\" > /dev/null\nif [ $? != 0 ] ; then\n    # print error to STDERR\n    echo \"error: The sandbox is not in sync with the Podfile.lock. Run 'pod install' or update your CocoaPods installation.\" >&2\n    exit 1\nfi\n# This output is used by Xcode 'outputs' to avoid re-running this script phase.\necho \"SUCCESS\" > \"${SCRIPT_OUTPUT_FILE_0}\"\n";
-			showEnvVarsInLog = 0;
-		};
-		8B455CDCE3699FEDDBC43073 /* [CP] Embed Pods Frameworks */ = {
-			isa = PBXShellScriptBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			inputPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-HealthyHome-HealthyHomeUITests/Pods-HealthyHome-HealthyHomeUITests-frameworks.sh",
-				"${BUILT_PRODUCTS_DIR}/lottie-ios/Lottie.framework",
-				"${PODS_XCFRAMEWORKS_BUILD_DIR}/libpag/libpag.framework/libpag",
-			);
-			name = "[CP] Embed Pods Frameworks";
-			outputPaths = (
-				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/Lottie.framework",
-				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/libpag.framework",
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-HealthyHome-HealthyHomeUITests/Pods-HealthyHome-HealthyHomeUITests-frameworks.sh\"\n";
-			showEnvVarsInLog = 0;
-		};
-		8BCC84F3CE16365D7C282F65 /* [CP] Copy Pods Resources */ = {
-			isa = PBXShellScriptBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			inputPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-HealthyHome-HealthyHomeUITests/Pods-HealthyHome-HealthyHomeUITests-resources.sh",
-				"${PODS_ROOT}/../../CYLTabBarController/Resources/CYLTabBarController.bundle",
-			);
-			name = "[CP] Copy Pods Resources";
-			outputPaths = (
-				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/CYLTabBarController.bundle",
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-HealthyHome-HealthyHomeUITests/Pods-HealthyHome-HealthyHomeUITests-resources.sh\"\n";
-			showEnvVarsInLog = 0;
-		};
-		9469AD428895550431C188C9 /* [CP] Copy Pods Resources */ = {
-			isa = PBXShellScriptBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			inputPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-HealthyHome/Pods-HealthyHome-resources.sh",
-				"${PODS_ROOT}/../../CYLTabBarController/Resources/CYLTabBarController.bundle",
-			);
-			name = "[CP] Copy Pods Resources";
-			outputPaths = (
-				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/CYLTabBarController.bundle",
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-HealthyHome/Pods-HealthyHome-resources.sh\"\n";
-			showEnvVarsInLog = 0;
-		};
-		9DC127394A8F508B6622EFB9 /* [CP] Check Pods Manifest.lock */ = {
-			isa = PBXShellScriptBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			inputFileListPaths = (
-			);
-			inputPaths = (
-				"${PODS_PODFILE_DIR_PATH}/Podfile.lock",
-				"${PODS_ROOT}/Manifest.lock",
-			);
-			name = "[CP] Check Pods Manifest.lock";
-			outputFileListPaths = (
-			);
-			outputPaths = (
-				"$(DERIVED_FILE_DIR)/Pods-HealthyHomeTests-checkManifestLockResult.txt",
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "diff \"${PODS_PODFILE_DIR_PATH}/Podfile.lock\" \"${PODS_ROOT}/Manifest.lock\" > /dev/null\nif [ $? != 0 ] ; then\n    # print error to STDERR\n    echo \"error: The sandbox is not in sync with the Podfile.lock. Run 'pod install' or update your CocoaPods installation.\" >&2\n    exit 1\nfi\n# This output is used by Xcode 'outputs' to avoid re-running this script phase.\necho \"SUCCESS\" > \"${SCRIPT_OUTPUT_FILE_0}\"\n";
-			showEnvVarsInLog = 0;
-		};
-		AB837157B237BC44DC1F0928 /* [CP] Check Pods Manifest.lock */ = {
-			isa = PBXShellScriptBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			inputFileListPaths = (
-			);
-			inputPaths = (
-				"${PODS_PODFILE_DIR_PATH}/Podfile.lock",
-				"${PODS_ROOT}/Manifest.lock",
-			);
-			name = "[CP] Check Pods Manifest.lock";
-			outputFileListPaths = (
-			);
-			outputPaths = (
-				"$(DERIVED_FILE_DIR)/Pods-HealthyHome-checkManifestLockResult.txt",
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "diff \"${PODS_PODFILE_DIR_PATH}/Podfile.lock\" \"${PODS_ROOT}/Manifest.lock\" > /dev/null\nif [ $? != 0 ] ; then\n    # print error to STDERR\n    echo \"error: The sandbox is not in sync with the Podfile.lock. Run 'pod install' or update your CocoaPods installation.\" >&2\n    exit 1\nfi\n# This output is used by Xcode 'outputs' to avoid re-running this script phase.\necho \"SUCCESS\" > \"${SCRIPT_OUTPUT_FILE_0}\"\n";
-			showEnvVarsInLog = 0;
-		};
-		EA684B7FB94D5B93FB317CBD /* [CP] Embed Pods Frameworks */ = {
-			isa = PBXShellScriptBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			inputPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-HealthyHome/Pods-HealthyHome-frameworks.sh",
-				"${BUILT_PRODUCTS_DIR}/lottie-ios/Lottie.framework",
-				"${PODS_XCFRAMEWORKS_BUILD_DIR}/libpag/libpag.framework/libpag",
-			);
-			name = "[CP] Embed Pods Frameworks";
-			outputPaths = (
-				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/Lottie.framework",
-				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/libpag.framework",
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-HealthyHome/Pods-HealthyHome-frameworks.sh\"\n";
-			showEnvVarsInLog = 0;
-		};
-/* End PBXShellScriptBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
 		184C1C8623F65A2800B23C7F /* Sources */ = {
@@ -885,17 +709,16 @@
 		};
 		184C1CB523F65A2A00B23C7F /* Debug */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 4A14B4CADF8B73766EB93756 /* Pods-HealthyHome.debug.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_STYLE = Automatic;
 				DEVELOPMENT_TEAM = 35GDVZ2Q5K;
 				INFOPLIST_FILE = HealthyHome/Info.plist;
-				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) CYL_DEMO_PAG CYL_DEMO_FLATDESIGN_DELEGATE";
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
 				PRODUCT_BUNDLE_IDENTIFIER = com.HealthyHomePAG;
 				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) CYL_DEMO_PAG CYL_DEMO_FLATDESIGN_DELEGATE";
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
@@ -904,17 +727,16 @@
 		};
 		184C1CB623F65A2A00B23C7F /* Release */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = BB7EFE8FB9B45E33A24FDB92 /* Pods-HealthyHome.release.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_STYLE = Automatic;
 				DEVELOPMENT_TEAM = 35GDVZ2Q5K;
 				INFOPLIST_FILE = HealthyHome/Info.plist;
-				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) CYL_DEMO_PAG CYL_DEMO_FLATDESIGN_DELEGATE";
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
 				PRODUCT_BUNDLE_IDENTIFIER = com.HealthyHomePAG;
 				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) CYL_DEMO_PAG CYL_DEMO_FLATDESIGN_DELEGATE";
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
 			};
@@ -922,7 +744,6 @@
 		};
 		184C1CB823F65A2A00B23C7F /* Debug */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 1B5D87387AC5D7147E41C28C /* Pods-HealthyHomeTests.debug.xcconfig */;
 			buildSettings = {
 				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = YES;
 				BUNDLE_LOADER = "$(TEST_HOST)";
@@ -940,7 +761,6 @@
 		};
 		184C1CB923F65A2A00B23C7F /* Release */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = D496295660CB726F51EEFE39 /* Pods-HealthyHomeTests.release.xcconfig */;
 			buildSettings = {
 				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = YES;
 				BUNDLE_LOADER = "$(TEST_HOST)";
@@ -958,7 +778,6 @@
 		};
 		184C1CBB23F65A2A00B23C7F /* Debug */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 8DD79CA3F2DFB6CFCB202B2C /* Pods-HealthyHome-HealthyHomeUITests.debug.xcconfig */;
 			buildSettings = {
 				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = YES;
 				CODE_SIGN_STYLE = Automatic;
@@ -974,7 +793,6 @@
 		};
 		184C1CBC23F65A2A00B23C7F /* Release */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = B1BF0CD0D82597168C29F214 /* Pods-HealthyHome-HealthyHomeUITests.release.xcconfig */;
 			buildSettings = {
 				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = YES;
 				CODE_SIGN_STYLE = Automatic;
@@ -1028,6 +846,21 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		E8B50003853686D7ED34FCEB /* XCLocalSwiftPackageReference "CYLTraits" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = CYLTraits;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		E27641B66FB1F34CB6728DE4 /* CYLDemoTraits */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = E8B50003853686D7ED34FCEB /* XCLocalSwiftPackageReference "CYLTraits" */;
+			productName = CYLDemoTraits;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = 184C1C8223F65A2800B23C7F /* Project object */;
 }

@@ -17,84 +17,83 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: ios-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
-
 jobs:
-  # [EN] Decides whether the macOS jobs need to build. A pull request that only changes docs (docs/, *.md, assets/,
-  #      .github/FUNDING.yml) skips their steps; the jobs still run and report success, so required checks pass.
-  #      Pushes to master and manual runs always build.
-  # [CN] 判断 macOS job 是否需要编译。只修改文档（docs/、*.md、assets/、.github/FUNDING.yml）的 PR 会跳过这些 job 的步骤；job 仍然运行
-  #      并报告成功，因此必需检查可以通过。推送到 master 与手动运行总是编译。
+  # [EN] Decides per push (before to head), not per pull request, whether the jobs below run (owner, 2026-12-02): a push that changed only
+  #      documents skips them (`scripts/ci-docs-only.sh`); every other case runs them, also when no commit near the head has a successful run of this
+  #      workflow (`scripts/ci-changes.sh`; docs/instructions/ci-cd.md, rule 10). Never use a skip marker in a commit message.
+  # [CN] 按每次推送（before 到 head）而不是按 PR 判断下面的 job 是否运行（所有者，2026-12-02）：只改文档的推送会跳过它们；其他情况都运行，
+  #      head 附近没有任何提交在本工作流有成功运行时也运行。提交信息中不要使用跳过标记。
   changes:
-    name: Changes
+    name: changes (documents only?)
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
     outputs:
-      code: ${{ steps.diff.outputs.code }}
+      code: ${{ steps.decide.outputs.code }}
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - id: diff
-        name: Code changed?
+      - id: decide
         env:
-          BASE: ${{ github.event.pull_request.base.sha }}
-        run: |
-          if [[ "${{ github.event_name }}" != "pull_request" ]]; then
-            echo "code=true" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-          CODE=$(git diff --name-only "$BASE"...HEAD | grep -vE '^(docs/|assets/|\.github/FUNDING\.yml$)|\.md$' || true)
-          echo "Code files changed:"
-          echo "${CODE:-(none)}"
-          if [[ -n "$CODE" ]]; then echo "code=true"; else echo "code=false"; fi >> "$GITHUB_OUTPUT"
+          GH_TOKEN: ${{ github.token }}
+          BEFORE: ${{ github.event.before }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: bash scripts/ci-changes.sh ios.yml >> "$GITHUB_OUTPUT"
 
   # [EN] The CI and release scripts. Separate from `changes`, whose failure would skip the macOS jobs.
   # [CN] 检查 CI 与发布脚本。与 `changes` 分开：`changes` 失败会让 macOS job 被跳过。
   shellcheck:
     name: shellcheck
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    # [EN] Concurrency is per job, not per workflow (docs/instructions/ci-cd.md rule 10): a workflow-level group keeps a whole new run, `changes` included, pending behind an older run; a skipped job gets a group of its own run. Never cancel. [CN] 并发按 job 而不是按 workflow：workflow 级别的组会让整个新运行（含 `changes`）排在旧运行后面；被跳过的 job 用自己运行的组；不取消。
+    concurrency:
+      group: ${{ needs.changes.outputs.code == 'true' && format('ios-{0}-shellcheck-{1}', github.ref, matrix.demo) || format('ios-skip-{0}-shellcheck-{1}', github.run_id, matrix.demo) }}
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
       - run: shellcheck scripts/*.sh
 
-  # [EN] Full `pod lib lint`, the verification CLAUDE.md asks for. [CN] 完整的 `pod lib lint`，即 CLAUDE.md 要求的验证。
+  # [EN] Swift Package Manager lint (owner 2026-12-04): undeclared imports, then an explicit-module build.
+  # [CN] Swift Package Manager 检查（owner 2026-12-04）：未声明的 import，以及显式模块构建。
   lint:
-    name: pod lib lint
+    name: SwiftPM lint
     needs: changes
+    if: needs.changes.outputs.code == 'true'
+    # [EN] Concurrency is per job, not per workflow (docs/instructions/ci-cd.md rule 10): a workflow-level group keeps a whole new run, `changes` included, pending behind an older run; a skipped job gets a group of its own run. Never cancel. [CN] 并发按 job 而不是按 workflow：workflow 级别的组会让整个新运行（含 `changes`）排在旧运行后面；被跳过的 job 用自己运行的组；不取消。
+    concurrency:
+      group: ${{ needs.changes.outputs.code == 'true' && format('ios-{0}-lint-{1}', github.ref, matrix.demo) || format('ios-skip-{0}-lint-{1}', github.run_id, matrix.demo) }}
+      cancel-in-progress: false
     runs-on: ${{ vars.MACOS_RUNNER || 'macos-26' }}
-    # [EN] The lint takes 42 to 44 minutes (every subspec, Lottie in Release); 45 cancelled run 44750813149. [CN] lint 需要 42 到 44 分钟（所有子库，Lottie Release 编译）；45 分钟曾取消运行 44750813149。
-    timeout-minutes: 90
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
-      - name: CocoaPods cache
-        if: needs.changes.outputs.code == 'true'
-        uses: actions/cache@v4
-        with:
-          path: |
-            ~/.cocoapods/repos
-            ~/Library/Caches/CocoaPods
-          key: pods-${{ runner.os }}-lint-${{ hashFiles('CYLTabBarController.podspec', '**/Podfile', '**/Podfile.lock') }}
-          restore-keys: pods-${{ runner.os }}-lint-
       - name: Versions
         if: needs.changes.outputs.code == 'true'
         run: |
           sw_vers
           xcodebuild -version
           xcodebuild -showsdks | grep -i iphone
-          pod --version || sudo gem install cocoapods
-      - name: pod lib lint
+      - name: SwiftPM lint
         if: needs.changes.outputs.code == 'true'
-        run: scripts/pod-lint.sh lib --verbose
+        run: scripts/spm-lint.sh
 
   # [EN] The framework target Carthage builds, then the static analyzer; a warning in the library's sources fails the job.
   # [CN] Carthage 使用的 framework target，以及静态分析；本库源码中出现警告时该 job 失败。
   framework:
     name: Framework build and analyze
     needs: changes
+    if: needs.changes.outputs.code == 'true'
+    # [EN] Concurrency is per job, not per workflow (docs/instructions/ci-cd.md rule 10): a workflow-level group keeps a whole new run, `changes` included, pending behind an older run; a skipped job gets a group of its own run. Never cancel. [CN] 并发按 job 而不是按 workflow：workflow 级别的组会让整个新运行（含 `changes`）排在旧运行后面；被跳过的 job 用自己运行的组；不取消。
+    concurrency:
+      group: ${{ needs.changes.outputs.code == 'true' && format('ios-{0}-framework-{1}', github.ref, matrix.demo) || format('ios-skip-{0}-framework-{1}', github.run_id, matrix.demo) }}
+      cancel-in-progress: false
     runs-on: ${{ vars.MACOS_RUNNER || 'macos-26' }}
     timeout-minutes: 45
     steps:
@@ -165,6 +164,11 @@ jobs:
   unit-tests:
     name: Unit tests
     needs: changes
+    if: needs.changes.outputs.code == 'true'
+    # [EN] Concurrency is per job, not per workflow (docs/instructions/ci-cd.md rule 10): a workflow-level group keeps a whole new run, `changes` included, pending behind an older run; a skipped job gets a group of its own run. Never cancel. [CN] 并发按 job 而不是按 workflow：workflow 级别的组会让整个新运行（含 `changes`）排在旧运行后面；被跳过的 job 用自己运行的组；不取消。
+    concurrency:
+      group: ${{ needs.changes.outputs.code == 'true' && format('ios-{0}-unit-tests-{1}', github.ref, matrix.demo) || format('ios-skip-{0}-unit-tests-{1}', github.run_id, matrix.demo) }}
+      cancel-in-progress: false
     runs-on: ${{ vars.MACOS_RUNNER || 'macos-26' }}
     timeout-minutes: 45
     steps:
@@ -183,13 +187,18 @@ jobs:
           if-no-files-found: ignore
 
   # [EN] Carthage: the XCFramework a release attaches for Carthage's binary spec (docs/Carthage.md), built as the
-  #      Release workflow builds it (`scripts/pod-lint.sh xcframework`, from a copy without CrossPlatform/), then a check
+  #      Release workflow builds it (`scripts/release.sh xcframework`, from a copy without CrossPlatform/), then a check
   #      that the binary spec is valid JSON.
   # [CN] Carthage：发布时附在 Release 上、供 Carthage 二进制规格使用的 XCFramework（docs/Carthage.md），构建方式与 Release workflow
-  #      相同（`scripts/pod-lint.sh xcframework`，从去掉 CrossPlatform/ 的副本构建），随后检查二进制规格是合法的 JSON。
+  #      相同（`scripts/release.sh xcframework`，从去掉 CrossPlatform/ 的副本构建），随后检查二进制规格是合法的 JSON。
   carthage:
     name: Carthage
     needs: changes
+    if: needs.changes.outputs.code == 'true'
+    # [EN] Concurrency is per job, not per workflow (docs/instructions/ci-cd.md rule 10): a workflow-level group keeps a whole new run, `changes` included, pending behind an older run; a skipped job gets a group of its own run. Never cancel. [CN] 并发按 job 而不是按 workflow：workflow 级别的组会让整个新运行（含 `changes`）排在旧运行后面；被跳过的 job 用自己运行的组；不取消。
+    concurrency:
+      group: ${{ needs.changes.outputs.code == 'true' && format('ios-{0}-carthage-{1}', github.ref, matrix.demo) || format('ios-skip-{0}-carthage-{1}', github.run_id, matrix.demo) }}
+      cancel-in-progress: false
     runs-on: ${{ vars.MACOS_RUNNER || 'macos-26' }}
     timeout-minutes: 45
     steps:
@@ -200,63 +209,57 @@ jobs:
       - name: XCFramework for the Carthage binary spec
         if: needs.changes.outputs.code == 'true'
         run: |
-          scripts/pod-lint.sh xcframework
+          scripts/release.sh xcframework
           unzip -l build/CYLTabBarController.xcframework.zip | grep -q "CYLTabBarController.xcframework/Info.plist"
           unzip -l build/CYLTabBarController.xcframework.zip | grep -q "CYLAnimatedItem.xcframework/Info.plist"
+          unzip -l build/CYLTabBarController.xcframework.zip | grep -q "CYLBadge.xcframework/Info.plist"
+          unzip -l build/CYLTabBarController.xcframework.zip | grep -q "CYLUtilsKit.xcframework/Info.plist"
           python3 -c 'import json; json.load(open("CYLTabBarController.json"))'
 
   # [EN] Every demo, one job each; one failing demo does not stop the others.
   # [CN] 每个 Demo 一个 job；一个 Demo 失败不会中止其他 Demo。
   examples:
+    # [EN] SwiftPM demos only (owner, 2026-12-04, docs/instructions/examples.md). [CN] 只构建 SwiftPM Demo（owner，2026-12-04）。
     name: Demo ${{ matrix.demo }}
     needs: changes
+    if: needs.changes.outputs.code == 'true'
+    # [EN] Concurrency is per job, not per workflow (docs/instructions/ci-cd.md rule 10): a workflow-level group keeps a whole new run, `changes` included, pending behind an older run; a skipped job gets a group of its own run. Never cancel. [CN] 并发按 job 而不是按 workflow：workflow 级别的组会让整个新运行（含 `changes`）排在旧运行后面；被跳过的 job 用自己运行的组；不取消。
+    concurrency:
+      group: ${{ needs.changes.outputs.code == 'true' && format('ios-{0}-examples-{1}', github.ref, matrix.demo) || format('ios-skip-{0}-examples-{1}', github.run_id, matrix.demo) }}
+      cancel-in-progress: false
     runs-on: ${{ vars.MACOS_RUNNER || 'macos-26' }}
     timeout-minutes: 60
-    # [EN] The SwiftPM demos still run, but may fail: SwiftPM cannot build the library while its core is part Swift, part
-    #      Objective-C (one target cannot mix them, and two targets would import each other). The maintainer accepted
-    #      SwiftPM being red until the core is all Swift (docs/Swift-Migration.md); remove `spm` then.
-    # [CN] SwiftPM Demo 仍会运行，但允许失败：核心层同时包含 Swift 与 Objective-C 时 SwiftPM 无法构建本库（一个 target 不能混用，两个
-    #      target 会互相导入）。维护者已接受核心全部迁移到 Swift 之前 SwiftPM 为红色（docs/Swift-Migration.md）；届时删除 `spm`。
-    continue-on-error: ${{ matrix.spm == true }}
+    # [EN] The SwiftPM demos block like the others since 2026-12-02: the split into Swift and C targets (docs/Swift-Migration.md) made
+    #      the package build, and all three passed on 73a0f774 and locally. Earlier they were allowed to fail until the core was all Swift.
+    # [CN] 自 2026-12-02 起 SwiftPM Demo 与其他 Demo 一样会阻塞：拆成 Swift 与 C target（docs/Swift-Migration.md）后本包可以编译，
+    #      三个 Demo 在 73a0f774 与本机上都通过。此前在核心全部迁移到 Swift 之前允许失败。
     strategy:
       fail-fast: false
       matrix:
         demo:
-          - .
           - Example-Swift
-          - Example-Swift-02
           - Example-Swift-03
-          - Example-Swift-04
           - Example-SwiftUI
           - Example-Swift-SwiftManager
           - Example-Swift-SwiftManager-FlatDesign
           - Example-network-download
           - Example-Swift-Gallery
           - Example-GIF
-        include:
-          - demo: Example-Swift-SwiftManager
-            spm: true
-          - demo: Example-Swift-SwiftManager-FlatDesign
-            spm: true
-          - demo: Example-Swift-Gallery
-            spm: true
+          # [EN] UNVERIFIED (added 2026-12-06): the SwiftPM demos that exercise traits, and the hand-written root demo project, were never built in CI.
+          # [CN] 未验证（2026-12-06 新增）：使用 trait 的 SwiftPM Demo，以及手写的根示例工程，此前从未在 CI 中构建。
+          - Example
+          - Example-Rive
+          - Example-PAG
     steps:
       - uses: actions/checkout@v4
-      - name: CocoaPods
-        if: needs.changes.outputs.code == 'true'
-        run: pod --version || sudo gem install cocoapods
-      - name: CocoaPods cache
-        if: needs.changes.outputs.code == 'true'
-        uses: actions/cache@v4
-        with:
-          path: |
-            ~/.cocoapods/repos
-            ~/Library/Caches/CocoaPods
-          key: pods-${{ runner.os }}-${{ matrix.demo }}-${{ hashFiles('CYLTabBarController.podspec', '**/Podfile', '**/Podfile.lock') }}
-          restore-keys: pods-${{ runner.os }}-${{ matrix.demo }}-
       - name: Build
         if: needs.changes.outputs.code == 'true'
         run: scripts/ci-build-example.sh "${{ matrix.demo }}"
+      # [EN] Each library product of Package.swift must build alone (CYLUtilsKit, CYLBadge, CYLAnimatedItem, CYLTabBarController).
+      # [CN] Package.swift 的每个库产品都必须能单独编译（CYLUtilsKit、CYLBadge、CYLAnimatedItem、CYLTabBarController）。
+      - name: Each SwiftPM product alone
+        if: needs.changes.outputs.code == 'true' && matrix.demo == 'Example-Swift-SwiftManager'
+        run: scripts/ci-spm-products.sh
       - name: Summary
         if: always() && needs.changes.outputs.code == 'true'
         run: |

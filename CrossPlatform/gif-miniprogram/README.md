@@ -1,7 +1,7 @@
-# cyl-gif-miniprogram
+# cyl-animated-item-gif-miniprogram
 
-GIF tab icons for [cyl-tabbar-miniprogram](../wechat-miniprogram-cyltabbar), one of the four animation packages
-(`cyl-lottie-miniprogram`, `cyl-pag-miniprogram`, `cyl-rive-miniprogram`, `cyl-gif-miniprogram`) that an app installs
+GIF tab icons for [cyl-tab-bar-controller-miniprogram](../wechat-miniprogram-cyltabbar), one of the four animation packages
+(`cyl-animated-item-lottie-miniprogram`, `cyl-animated-item-pag-miniprogram`, `cyl-animated-item-rive-miniprogram`, `cyl-animated-item-gif-miniprogram`) that an app installs
 as it needs. GIF needs no runtime: `cyl-tab-bar` shows a GIF with `<image>`, which plays it natively, so this package
 has no component and adds nothing to the code package but the icons you copy.
 

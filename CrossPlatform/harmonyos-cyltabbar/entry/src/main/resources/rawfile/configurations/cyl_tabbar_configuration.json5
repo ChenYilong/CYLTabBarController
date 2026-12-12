@@ -8,11 +8,12 @@
   CYLTabBarControllerDarkThemeIdentifier: 'dark',
   CYLTabBarControllerThemes: {
     light: { CYLTabBarItemSelectedTitleColor: '#007AFF', CYLTabBarItemSelectedIconColor: '#007AFF' },
-    dark: { CYLTabBarItemSelectedTitleColor: '#0A84FF', CYLTabBarItemSelectedIconColor: '#0A84FF', CYLTabBarBackgroundColor: '#1C1C1E' },
+    dark: { CYLTabBarItemSelectedTitleColor: '#0A84FF', CYLTabBarItemSelectedIconColor: '#0A84FF', CYLTabBarBackgroundColor: '#1C1C1E', CYLTabBarItemBadgeBackgroundColor: '#FF453A' },
   },
   CYLTabBarControllerStyleType: 'default',
   CYLTabBarControllerImageInsets: '{0, 0, 0, 0}',
   CYLTabBarControllerTitlePositionAdjustment: '{0, -2}',
+  CYLTabBarControllerBadgeAnimationType: 'scaleOnce',
   /* One dictionary per tab. 每个 Tab 一个字典。 */
   CYLTabBarControllerTabBarItemsAttributes: [
     {
@@ -27,6 +28,7 @@
       CYLTabBarItemSelectedImage: 'system:message.fill',
       CYLTabBarItemIdentifier: 'message',
       CYLTabBarItemPlatforms: 'ios,android',
+      CYLTabBarItemBadgeValue: '99+',
     },
     {
       CYLTabBarItemTitle: 'Discover',
@@ -36,6 +38,8 @@
       CYLTabBarItemPageIdentifier: 'web',
       CYLTabBarItemPageParameters: { url: 'https://github.com/ChenYilong/CYLTabBarController' },
       CYLTabBarItemImageInsets: '{1, 0, -1, 0}',
+      CYLTabBarItemBadgeValue: 'NEW',
+      CYLTabBarItemBadgeAttributes: { color: '#FF9500' },
     },
     {
       CYLTabBarItemTitle: 'Me',
@@ -44,6 +48,7 @@
       CYLTabBarItemIdentifier: 'me',
       CYLTabBarItemMinimumAppVersion: '1.0.0',
       CYLTabBarItemTitlePositionAdjustment: '{0, -1}',
+      CYLTabBarItemBadgeValue: 'dot',
     },
   ],
 }

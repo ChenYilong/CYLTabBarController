@@ -1,5 +1,5 @@
 # [EN] CYLAnimatedItem: the animated icon + title component (CYLAnimatedItemView), its animation engine and one subspec per
-#      animation type, as a pod and module of its own. It depends on no other pod of this repository: not on
+#      animation type, as a pod and module of its own. It depends on CYLBadge and CYLUtils below it, never on
 #      CYLTabBarController. Apps write `import CYLAnimatedItem` (Objective-C: `@import CYLAnimatedItem;`).
 #      CYLTabBarController depends on it (its Core on `CYLAnimatedItem/Core`, its animation subspecs on the matching
 #      `CYLAnimatedItem/<Type>`), never the other way round. Guide: docs/Animated-Item.md.
@@ -12,7 +12,7 @@
 #      引入 CYLTabBarController 的 Podfile 以同样方式写上本 pod。
 Pod::Spec.new do |s|
   s.name         = "CYLAnimatedItem"
-  s.version      = "1.100.0"
+  s.version      = "1.101.2"
   s.summary      = "An animated icon + title view for iOS: Lottie, PAG, Rive, SVGA and GIF, static images without them"
   s.description  = "[EN]CYLAnimatedItemView shows an icon and a title, plays any animation file of its engine (Lottie, PAG, Rive, SVGA, GIF), falls back to the static image, then to a placeholder, and takes an accessory and drag gestures. Shared by CYLTabBarController's tab buttons, CollectionViewClassifyMenu's tags and CYLTableViewPlaceHolder's placeholders. [CN]动效图标 + 标题组件：播放 Lottie、PAG、Rive、SVGA、GIF，没有引擎时显示静态图片与占位图，支持附加图标与拖拽手势。"
   s.homepage     = "https://github.com/ChenYilong/CYLTabBarController"
@@ -46,6 +46,8 @@ Pod::Spec.new do |s|
     core.public_header_files = 'CYLTabBarController/CYLAnimatedItem/*.h', 'CYLTabBarController/CYLUtils/CYLAnimationKeys.h'
     core.resources = ['CYLTabBarController/CYLAnimatedItem/Resources/CYLAnimatedItem.bundle']
     core.frameworks = 'UIKit'
+    # [EN] D7: CYLAnimatedItem sits on CYLBadge (which brings CYLUtils); it never depends on CYLTabBarController. [CN] D7：CYLAnimatedItem 位于 CYLBadge（带入 CYLUtils）之上；从不依赖 CYLTabBarController。
+    core.dependency 'CYLBadge', s.version.to_s
   end
 
   # [EN] The animation engine: animators, players, the registry and the factory. With it `CYL_ANIMATION_ENGINE_AVAILABLE` is 1.
@@ -53,7 +55,7 @@ Pod::Spec.new do |s|
   s.subspec 'Engine' do |engine|
     engine.dependency 'CYLAnimatedItem/Core'
     files = %w[CYLTabBarItemAnimator CYLTabBarItemAnimationPlayer CYLTabBarItemAnimatorRegistry CYLTabBarItemAnimationFactory
-               CYLTabBarItemAnimationPlayableView CYLTabBarItemViewAnimator]
+               CYLTabBarItemAnimationTint CYLTabBarItemAnimationColorCount CYLTabBarItemAnimationPlayableView CYLTabBarItemViewAnimator]
     engine.source_files = files.map { |name| "CYLTabBarController/CYLTabBarItemAnimation/#{name}.{h,m}" } +
                           ['CYLTabBarController/CYLTabBarItemAnimation/Swift/*.swift']
     engine.public_header_files = files.map { |name| "CYLTabBarController/CYLTabBarItemAnimation/#{name}.h" }
@@ -66,20 +68,21 @@ Pod::Spec.new do |s|
 
   # [EN] One subspec per animation type, the same shape for each: Core + Engine + the library.
   # [CN] 每种动画类型一个子库，结构相同：Core + Engine + 动画库。
-  s.subspec 'LottieObjectiveC' do |lottieobjc|
-    lottieobjc.dependency 'CYLAnimatedItem/Engine'
-    lottieobjc.source_files = 'CYLTabBarController/CYLTabBarItemAnimation/Lottie/*.{h,m}'
-    lottieobjc.private_header_files = 'CYLTabBarController/CYLTabBarItemAnimation/Lottie/*.h'
-    lottieobjc.dependency 'lottie-ios', '~> 2.5.3'
-  end
-
+  # [EN] `Lottie` is the old name of the Lottie subspec; it is Lottie-Swift (lottie-ios 4.x) now. Lottie 2.x (`LottieObjectiveC`) is no longer supported.
+  # [CN] `Lottie` 是 Lottie 子库的旧名字，现在等于 Lottie-Swift（lottie-ios 4.x）。不再支持 Lottie 2.x（`LottieObjectiveC`）。
   s.subspec 'Lottie' do |lottie|
-    lottie.dependency 'CYLAnimatedItem/LottieObjectiveC'
+    lottie.dependency 'CYLAnimatedItem/LottieSwift'
+    lottie.ios.deployment_target = '15.0'
   end
 
   s.subspec 'LottieSwift' do |lottieswift|
     lottieswift.dependency 'CYLAnimatedItem/Engine'
     lottieswift.source_files = 'CYLTabBarController/LottieSwift/*.swift', 'CYLTabBarController/CYLTabBarItemAnimation/Lottie/*.{h,m}'
+    # [EN] With static libraries lottie-ios offers only a module map and "Swift Compatibility Header/Lottie-Swift.h", which `__has_include`
+    #      cannot see, so CYL_LOTTIE_AVAILABLE was 0 and the Lottie animator compiled empty. The subspec says it itself.
+    # [CN] 静态库下 lottie-ios 只提供 module map 与 "Swift Compatibility Header/Lottie-Swift.h"，`__has_include` 看不到，导致
+    #      CYL_LOTTIE_AVAILABLE 为 0、Lottie animator 编译为空。因此由子库自己声明。
+    lottieswift.pod_target_xcconfig = { 'GCC_PREPROCESSOR_DEFINITIONS' => '$(inherited) CYL_LOTTIE_SUBSPEC=1' }
     lottieswift.private_header_files = 'CYLTabBarController/CYLTabBarItemAnimation/Lottie/*.h'
     lottieswift.dependency 'lottie-ios', '>= 4.5.1'
     lottieswift.ios.deployment_target = '15.0'
@@ -132,9 +135,9 @@ Pod::Spec.new do |s|
   #      them on a simulator; they depend on the component only.
   # [CN] 需要动画库的测试（远程 Lottie 文件：下载后播放或回退）。`pod lib lint` 会在模拟器上构建并运行；只依赖组件本身。
   s.test_spec 'Tests' do |test|
-    # [EN] lottie-ios 2.x (iOS 12, like the root spec); LottieSwift needs iOS 13, which a test spec of a 12.0 root cannot resolve.
-    # [CN] lottie-ios 2.x（iOS 12，与根 spec 相同）；LottieSwift 需要 iOS 13，12.0 的根 spec 下的 test spec 无法解析。
-    test.dependency 'CYLAnimatedItem/LottieObjectiveC'
+    # [EN] lottie-ios 4.x (LottieSwift, iOS 15 like the root spec); lottie-ios 2.x is no longer supported.
+    # [CN] lottie-ios 4.x（LottieSwift，iOS 15，与根 spec 相同）；不再支持 lottie-ios 2.x。
+    test.dependency 'CYLAnimatedItem/LottieSwift'
     # [EN] One Swift file, so the test bundle links the Swift runtime that the component's Swift code needs
     #      (otherwise Xcode 26 fails with "Undefined symbol: __swift_FORCE_LOAD_$_swiftCompatibility56").
     # [CN] 一个 Swift 文件，使测试 bundle 链接组件 Swift 代码所需的 Swift 运行时（否则 Xcode 26 报

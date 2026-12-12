@@ -24,6 +24,7 @@
 |:---|:---|
 | [胶囊的组成](#cn胶囊的组成) | [How the dock is built](#enhow-the-dock-is-built) |
 | [表面着色](#cn表面着色) | [Surface tint](#ensurface-tint) |
+| [为什么 React Native 与 Flutter 需要额外处理](#cn为什么-react-native-与-flutter-需要额外处理) | [Why React Native and Flutter hosts need extra handling](#enwhy-react-native-and-flutter-hosts-need-extra-handling) |
 | [演示](#cn演示) | [Demo](#endemo) |
 
 <!-- navigation:end -->
@@ -56,11 +57,25 @@ controller.tabBar.cyl_liquidGlassSurfaceColor = Color.WHITE  // [EN] optional [C
 |:---|:---|
 | 同一个胶囊在蓝色页面上的效果（Android 15 模拟器，Example-GIF）： | The same dock over a blue page (Android 15 emulator, Example-GIF): |
 | **0.00**：透明玻璃，只有模糊与折射后的页面，蓝色页面上的文字难以辨认。 | **0.00**: clear glass, only the blurred, refracted page; labels are hard to read on the blue page. |
-| ![0.00](assets/android-liquid-glass-surface-000.png) | ![0.00](assets/android-liquid-glass-surface-000.png) |
+| ![0.00](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/android-liquid-glass-surface-000.png) | ![0.00](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/android-liquid-glass-surface-000.png) |
 | **0.40（默认）**：磨砂玻璃，页面的颜色透过来，文字清晰：在模糊与白板之间取得平衡。 | **0.40 (default)**: frosted glass, the page's color shows through and the labels stay readable: a balance between the blur and a board. |
-| ![0.40](assets/android-liquid-glass-surface-040.png) | ![0.40](assets/android-liquid-glass-surface-040.png) |
+| ![0.40](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/android-liquid-glass-surface-040.png) | ![0.40](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/android-liquid-glass-surface-040.png) |
 | **1.00**：白板，看不到下方的页面。 | **1.00**: a solid board; the page under it no longer shows. |
-| ![1.00](assets/android-liquid-glass-surface-100.png) | ![1.00](assets/android-liquid-glass-surface-100.png) |
+| ![1.00](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/android-liquid-glass-surface-100.png) | ![1.00](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/android-liquid-glass-surface-100.png) |
+
+## [CN]为什么 React Native 与 Flutter 需要额外处理
+## [EN]Why React Native and Flutter hosts need extra handling
+
+| 中文 | English |
+|:---|:---|
+| 本节按用户要求使用英文（见右列）。 | **Question:** the tab bar is see-through on both native iOS and native Android. React Native and Flutter reuse those same native components, so why did they need extra handling to get the same effect? In short: reusing the component reuses the code that draws the glass, but not what the glass has to look through. |
+| 本节按用户要求使用英文（见右列）。 | **iOS: the system draws the glass.** In the default style of an app built with the iOS 26 SDK or later, `UITabBar` is Liquid Glass by itself (not in FlatDesign, where the library draws its own bar, nor in UI compatibility mode), and the system composites it over whatever the app has drawn behind it, whichever framework drew that. `CYLTabBarHostView` only has to stay out of the way: its own view, the tab bar controller's view and the empty page of every tab are clear (`CYLTabBarHostView.swift`). This is read from the code; this note did not re-test React Native or Flutter on an iOS device or simulator. |
+| 本节按用户要求使用英文（见右列）。 | **Android: the library draws the glass.** There is no system Liquid Glass, and a `View` only draws onto its own canvas: it cannot read what lies behind it. So the library has to be told what to look through. It records those views into a `RenderNode` and applies vibrancy, blur and the lens to the recording (`CYLGlassBackdrop`). In a native app the pages belong to `CYLTabBarController`: they are in its `pagesContainer`, beside the tab bar, so that is what it records. |
+| 本节按用户要求使用英文（见右列）。 | **Why a hosted bar was opaque.** `CYLTabBarHostView`, which both the React Native and the Flutter component wrap, shows only the tab bar. Its tabs have empty pages (`CYLTabBarHostEmptyPage`); the real content is drawn by React Native or Flutter outside the controller. The shared drawing code therefore recorded empty pages over the window's color, and the capsule came out a solid board in light and dark. Lowering the surface opacity cannot help: there is nothing behind the tint. |
+| 本节按用户要求使用英文（见右列）。 | **1. Record what is behind the host.** The host now tells the glass to record `cyl_viewsBehind(host)`: at every level of the view tree, the siblings drawn before the branch that holds the host, with the backgrounds of the views that hold it. The tab bar itself is never in the list, so it cannot appear in its own blur. The bar draws again only when one of those views changed in the frame. |
+| 本节按用户要求使用英文（见右列）。 | **2. Flutter's surface.** Flutter normally draws into a `FlutterSurfaceView`. A `SurfaceView` has its own surface, so recording its view does not give its pixels, and drawing it clears what was already recorded. The Android component embeds the bar with hybrid composition (`initExpensiveAndroidView`); on the tested emulator a `FlutterImageView` with Flutter's frame was then beside the surface view, and that one can be recorded. So the library skips every `SurfaceView` and records the rest. The app does not change its render mode or any code. |
+| 本节按用户要求使用英文（见右列）。 | **3. A theme change without a new activity.** Both examples handle `uiMode` themselves (`android:configChanges`), so after a live light-to-dark switch the activity keeps the window background it started with. The glass painted that stale light color behind the content and stayed light gray. A window background that came from the theme is now read from the theme again (`cyl_colorBehindPages`); a color the app set itself is kept. |
+| 本节按用户要求使用英文（见右列）。 | **Checked:** Android emulator (API 37), React Native and Flutter examples: page text shows blurred through the capsule in light and dark, follows scrolling, and the capsule turns dark on a live switch. **Not covered:** content in a `SurfaceView` (video, maps, camera preview) is not seen through the glass; Flutter's other platform view modes, a real device and the redraw count of an idle screen were not tested. Android 12 has the blur only, and older versions draw an almost opaque capsule. |
 
 ## [CN]演示
 ## [EN]Demo
@@ -68,4 +83,4 @@ controller.tabBar.cyl_liquidGlassSurfaceColor = Color.WHITE  // [EN] optional [C
 | 中文 | English |
 |:---|:---|
 | Example-GIF、Example-PAG、Example-Rive 与 `app` 的设置列表 "Tab bar appearance" 中有 "Liquid Glass surface tint (cyl_liquidGlassSurfaceOpacity)" 一行：点击后在屏幕顶部打开不调暗窗口的滑块面板（TabBar 不是液态玻璃时先切换为液态玻璃），拖动滑块即可实时看到底部胶囊的变化，"Reset to 0.40" 恢复默认值。 | The settings list of Example-GIF, Example-PAG, Example-Rive and `app` has a "Liquid Glass surface tint (cyl_liquidGlassSurfaceOpacity)" row under "Tab bar appearance": it opens a slider panel at the top of the screen without dimming the window (switching the bar to Liquid Glass first), so dragging the slider changes the dock at the bottom live; "Reset to 0.40" restores the default. |
-| ![slider](assets/android-liquid-glass-surface-slider.png) | ![slider](assets/android-liquid-glass-surface-slider.png) |
+| ![slider](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/android-liquid-glass-surface-slider.png) | ![slider](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/android-liquid-glass-surface-slider.png) |

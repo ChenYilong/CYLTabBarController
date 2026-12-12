@@ -7,6 +7,12 @@
 
 import UIKit
 
+#if canImport(CYLUtilsKit)
+import CYLUtilsKit
+#endif
+#if canImport(CYLBadge)
+import CYLBadge
+#endif
 /**
  * [EN] A demo theme: its colors and, for a holiday skin, its icons (Fluent Emoji, MIT License, Microsoft; see
  *      `cyl_theme_icons_LICENSE.txt`), or for the network skin, icons downloaded from the network and a title prefix.
@@ -169,6 +175,11 @@ final class CYLDemoTheme: NSObject, CYLTabBarTheme {
         }
         guard let icon = iconNames.last.flatMap(icon(named:)) else { return nil }
         return [cylTabBarItemImage: icon, cylTabBarItemSelectedImage: icon]
+    }
+
+    /// [EN] The Dark skin looks as Dark Mode does, also while the system is light. [CN] “深色”皮肤在系统为浅色时也与深色模式一致。
+    func cyl_userInterfaceStyle(for _: CYLTabBarController) -> UIUserInterfaceStyle {
+        identifier == CYLDemoThemes.darkIdentifier ? .dark : .unspecified
     }
 
     func cyl_tabBarAppearance(for _: CYLTabBarController) -> UITabBarAppearance? {

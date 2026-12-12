@@ -141,6 +141,21 @@ public final class CYLConstants {
     public static final String CYLTabBarControllerAutomaticPageRegistration = "CYLTabBarControllerAutomaticPageRegistration";
     public static final String CYLTabBarControllerTabBarItemAnimationSpeed = "CYLTabBarControllerTabBarItemAnimationSpeed";
     /**
+     * [EN] The badge a tab shows when the tab bar is built from a configuration (docs/Configuration-File.md, "Badges in a configuration"):
+     *      `CYLTabBarItemBadgeValue` is a string ("" or missing: none, "dot": a red dot, anything else: the text; a number becomes its text, 5 -> "5"),
+     *      `CYLTabBarItemBadgeAttributes` a map with the `CYLBadgeAttributeKey` keys; when both are set, the value replaces the map's `value`.
+     *      The same two keys inside `CYLTabBarControllerPlusButton` give the plus button its badge. `CYLTabBarControllerBadgeAnimationType`
+     *      (top level) is the animation of a badge without one of its own. Applied once, when the tab buttons exist; a badge set or cleared
+     *      at run time wins afterwards. Same names as iOS.
+     * [CN] 由配置创建 TabBar 时 Tab 显示的角标（docs/Configuration-File.md，“配置中的角标”）：`CYLTabBarItemBadgeValue` 为字符串（"" 或缺省：无，
+     *      "dot"：红点，其他：文字；数字转为文字，5 -> "5"），`CYLTabBarItemBadgeAttributes` 为包含 `CYLBadgeAttributeKey` 键的 map；两者都有时，
+     *      前者替换 map 中的 `value`。`CYLTabBarControllerPlusButton` 中的同名两个键设置 PlusButton 的角标。`CYLTabBarControllerBadgeAnimationType`
+     *      （顶层）是没有自身动画的角标所用的动画。Tab 按钮创建后应用一次；之后运行时设置或清除的角标优先。与 iOS 同名。
+     */
+    public static final String CYLTabBarItemBadgeValue = "CYLTabBarItemBadgeValue";
+    public static final String CYLTabBarItemBadgeAttributes = "CYLTabBarItemBadgeAttributes";
+    public static final String CYLTabBarControllerBadgeAnimationType = "CYLTabBarControllerBadgeAnimationType";
+    /**
      * [EN] The plus button of a configuration (CYLConfigurationPlusButton): a map, and a code-only tap action.
      * [CN] 配置中的 PlusButton（CYLConfigurationPlusButton）：一个 map，以及仅代码可用的点击回调。
      */
@@ -215,13 +230,34 @@ public final class CYLConstants {
      * [CN] 指向 TabBar 配置清单的资源路由（CYLTabBarManifest）；其他键覆盖清单的配置。
      */
     public static final String CYLTabBarControllerManifestRoute = "CYLTabBarControllerManifestRoute";
+    /**
+     * [EN] The version of the configuration as a whole, as Firebase Remote Config versions a template: an object with
+     *      `versionNumber` (a whole number that only grows; a rollback publishes the old content under a new, higher number),
+     *      and optionally `updateTime` (ISO 8601), `description`, `updateOrigin` and `updateType`. A Remote Config template's
+     *      `version` is read into this key. A remote configuration with a lower number than the app's own is not applied
+     *      (docs/Configuration-File.md, "Versions and routes").
+     * [CN] 整份配置的版本，与 Firebase Remote Config 对模板的版本管理一致：对象，包含 `versionNumber`（只增不减的整数；回滚会以新的更大的编号
+     *      发布旧内容），以及可选的 `updateTime`（ISO 8601）、`description`、`updateOrigin`、`updateType`。Remote Config 模板的 `version` 会读入这个键。
+     *      编号低于 App 自带配置的远程配置不会被应用（docs/Configuration-File.md，“Versions and routes”）。
+     */
+    public static final String CYLTabBarControllerConfigurationVersion = "CYLTabBarControllerConfigurationVersion";
     public static final String CYLTabBarLocalizationTableName = "CYLTabBarLocalizationTableName";
     public static final String CYLTabBarLocalizationPath = "CYLTabBarLocalizationPath";
     public static final String CYLTabBarLocalizationBundleName = "CYLTabBarLocalizationBundleName";
     public static final String CYLTabBarThemeIdentifier = "CYLTabBarThemeIdentifier";
     public static final String CYLTabBarThemeValues = "CYLTabBarThemeValues";
     public static final String CYLTabBarBackgroundColor = "CYLTabBarBackgroundColor";
+    /** [EN] A skin value: the bar's interface style, "light", "dark" or "system", as on iOS. [CN] 皮肤值：TabBar 的界面样式，"light"、"dark" 或 "system"，与 iOS 相同。 */
+    public static final String CYLTabBarUserInterfaceStyle = "CYLTabBarUserInterfaceStyle";
     public static final String CYLTabBarShadowColor = "CYLTabBarShadowColor";
+    /**
+     * [EN] Skin values for every tab's badge (first in the Mini Program, now on every platform): the badge color, and the offset of the badge from its
+     *      default place, "{x, y}" or [x, y] in dp. A tab whose `CYLTabBarItemBadgeAttributes` sets `color` / `centerOffset` keeps its own.
+     * [CN] 作用于所有 Tab 角标的皮肤值（最初只在小程序，现在所有平台都支持）：角标颜色，以及角标相对默认位置的偏移，"{x, y}" 或 [x, y]，单位 dp。
+     *      在 `CYLTabBarItemBadgeAttributes` 中设置了 `color` / `centerOffset` 的 Tab 保留自己的值。
+     */
+    public static final String CYLTabBarItemBadgeBackgroundColor = "CYLTabBarItemBadgeBackgroundColor";
+    public static final String CYLTabBarItemBadgePositionAdjustment = "CYLTabBarItemBadgePositionAdjustment";
     /**
      * [EN] Skin value names of the bar's images and item layout, as on iOS (`UITabBarAppearance`). [CN] TabBar 图片与 Item 布局的皮肤值名称，与 iOS 相同（`UITabBarAppearance`）。
      */
@@ -291,16 +327,23 @@ public final class CYLConstants {
     public static final float CYLTabBarItemImagePlaceholderWidth = 30f;
     public static final float CYLTabBarItemImagePlaceholderHeight = 30f;
     /**
-     * [EN] The iOS tab bar height, in dp (iOS: 49 pt). Since 2026-11-22 it is no longer the default: a CYLTabBarController
-     *      without `tabBarHeight` takes the system tab bar's height, `cyl_systemTabBarHeight(context)`.
-     * [CN] iOS 的 TabBar 高度（dp；iOS 为 49 pt）。2026-11-22 起不再是默认值：未设置 `tabBarHeight` 的 CYLTabBarController 使用系统 TabBar 的高度
-     *      `cyl_systemTabBarHeight(context)`。
+     * [EN] The iOS tab bar height, in dp (iOS: 49 pt). Since 2026-11-22 it is no longer the default: see `CYLDefaultTabBarHeight`.
+     * [CN] iOS 的 TabBar 高度（dp；iOS 为 49 pt）。2026-11-22 起不再是默认值：见 `CYLDefaultTabBarHeight`。
      */
     public static final float CYLTabBarHeight = 49f;
 
     /**
+     * [EN] The height of a CYLTabBarController without `tabBarHeight`, in dp (64), above the bottom safe area: the navigation bar of the system
+     *      apps on Android 17 (API 37, Clock and Phone measured 2026-12-01). Until then the default was `cyl_systemTabBarHeight(context)`, the
+     *      theme's Material height (80 or 56), which leaves the icon far from the title in the FlatDesign style (owner decision 2026-12-01).
+     * [CN] 未设置 `tabBarHeight` 的 CYLTabBarController 的高度（dp，64），位于底部安全区之上：即 Android 17（API 37）系统应用的导航栏（2026-12-01 实测时钟与电话）。
+     *      此前默认值为 `cyl_systemTabBarHeight(context)`，即主题中的 Material 高度（80 或 56），扁平样式下图标与标题相距过远（负责人决定 2026-12-01）。
+     */
+    public static final float CYLDefaultTabBarHeight = 64f;
+
+    /**
      * [EN] The Material 3 navigation bar's height, in dp (80): the system tab bar height when the theme does not say
-     *      otherwise. [CN] Material 3 导航栏高度（dp，80）：主题未另行说明时的系统 TabBar 高度。
+     *      otherwise, as `cyl_systemTabBarHeight` reports it. [CN] Material 3 导航栏高度（dp，80）：主题未另行说明时 `cyl_systemTabBarHeight` 的返回值。
      */
     public static final float CYLSystemTabBarHeightMaterial3 = 80f;
 
@@ -313,12 +356,12 @@ public final class CYLConstants {
      * [EN] The height of the system tab bar (Material `BottomNavigationView`) in this context's theme, in dp: the
      *      `android:minHeight` of the theme's `bottomNavigationStyle` (Material 3: 80), else Material 2's
      *      `design_bottom_navigation_height` (56), else 80 (an app without the Material library: the current Android
-     *      navigation bar). The default height of CYLTabBarController, so that with no `tabBarHeight` it is as tall as
-     *      the system tab bar, as on iOS (UITabBar) and HarmonyOS (`CYLTabBarDefaultHeight`, 56 vp). The library does not
+     *      navigation bar). No longer the default height of CYLTabBarController (`CYLDefaultTabBarHeight`): an app that wants its theme's
+     *      Material height sets `tabBarHeight` to this value. The library does not
      *      depend on Material: the theme attribute and the dimension are looked up by name.
      * [CN] 本 context 主题中系统 TabBar（Material `BottomNavigationView`）的高度（dp）：主题 `bottomNavigationStyle` 的 `android:minHeight`
      *      （Material 3：80），否则为 Material 2 的 `design_bottom_navigation_height`（56），否则为 80（没有 Material 库的 App：当前 Android 导航栏）。
-     *      这是 CYLTabBarController 的默认高度，使未设置 `tabBarHeight` 时与系统 TabBar 等高，与 iOS（UITabBar）、鸿蒙（56 vp）一致。库不依赖
+     *      它已不是 CYLTabBarController 的默认高度（见 `CYLDefaultTabBarHeight`）：需要主题 Material 高度的 App 把 `tabBarHeight` 设为此值。库不依赖
      *      Material：主题属性与尺寸按名称查找。
      */
     public static float cyl_systemTabBarHeight(@NonNull Context context) {

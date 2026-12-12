@@ -1,0 +1,677 @@
+# [EN] Runs the standalone Remote Config demo (Example-Android/example-remoteconfig) on an emulator and checks that its tab bar was built from
+#      remote values. It runs on a pull request that changes the demo, its script or this file (the secrets come from the same repository, never from a
+#      fork), and by hand (`workflow_dispatch`, which GitHub offers only once this file is on the default branch). The Firebase project behind the
+#      secrets must have a template: when it has none, the template of the demo is published first; `publish` publishes it even when one exists
+#      (overwriting it). The secrets and where each comes from: docs/Remote-Config-Example.md. UNVERIFIED: written statically (2026-12-07).
+# [CN] 在模拟器上运行独立的 Remote Config 演示（Example-Android/example-remoteconfig），检查其 TabBar 是否由远程值构建。修改了演示、其脚本或本文件的
+#      PR 会运行它（secrets 来自同一仓库，fork 拿不到），也可以手动触发（`workflow_dispatch`，只有本文件进入默认分支后 GitHub 才提供）。
+#      secrets 所指向的 Firebase 项目必须有模板：没有时先发布演示自带的模板；`publish` 即使已有模板也会发布（覆盖）。
+#      各个 secret 及其来源：docs/Remote-Config-Example.md。未验证：静态编写（2026-12-07）。
+name: Remote Config example
+
+on:
+  pull_request:
+    paths:
+      - "Example-Android/example-remoteconfig/**"
+      - "scripts/remote-config-example-check.sh"
+      - "Example-Shared/RemoteConfigDemo/**"
+      - "Example-Swift/**"
+      - "scripts/remote-config-example-check-ios.sh"
+      - "scripts/remote-config-example-check-flutter.sh"
+      - "scripts/remote-config-example-check-react-native.sh"
+      - "scripts/remote-config-example-check-flutter-ios.sh"
+      - "scripts/remote-config-example-check-react-native-ios.sh"
+      - "scripts/spm-trait-helpers-resolve.sh"
+      - "scripts/ci-maven-central-mirror.init.gradle"
+      - "CrossPlatform/*/example*/ios/CYLTabBarTraits/**"
+      - "CrossPlatform/flutter_cyltabbar/ios/cyl_tab_bar_controller/Package.swift"
+      - "CrossPlatform/react-native-cyltabbar/Package.swift"
+      - "scripts/write-firebase-settings.py"
+      - "scripts/firebase-installations-check.py"
+      - "scripts/ci-changes.sh"
+      - "scripts/remote-config.py"
+      - "scripts/check-remote-config-template.sh"
+      - "CrossPlatform/harmonyos-cyltabbar/entry/src/main/resources/rawfile/RemoteConfigDemo/**"
+      - "CrossPlatform/wechat-miniprogram-cyltabbar/example/miniprogram/pages/remote-config/**"
+      - "CrossPlatform/flutter_cyltabbar/example/**"
+      - "CrossPlatform/react-native-cyltabbar/example/**"
+      - "CrossPlatform/harmonyos-cyltabbar/entry/src/main/ets/demo/remoteconfig/**"
+      - "CrossPlatform/wechat-miniprogram-cyltabbar/example/miniprogram/utils/cyl_firebase_rest.js"
+      - "scripts/remote-config-web-rest-check.mjs"
+      - "CrossPlatform/harmonyos-cyltabbar/entry/test/CYLFirebaseRest.test.mjs"
+      - "CrossPlatform/wechat-miniprogram-cyltabbar/test/firebase_rest_demo.test.js"
+      - ".github/workflows/remote-config-example.yml"
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: "Publish Example-Android/example-remoteconfig/src/main/assets/RemoteConfigDemo/template.json to the Firebase project first, even when it has a template (overwrites it)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  # [EN] The documents-only decision of every workflow (docs/instructions/ci-cd.md, rule 10). [CN] 每个工作流的“只改文档”判断（docs/instructions/ci-cd.md，规则 10）。
+  changes:
+    name: changes (documents only?)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      code: ${{ steps.decide.outputs.code }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: decide
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BEFORE: ${{ github.event.before }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: bash scripts/ci-changes.sh remote-config-example.yml >> "$GITHUB_OUTPUT"
+
+  android:
+    name: Android emulator
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    concurrency:
+      group: ${{ needs.changes.outputs.code == 'true' && format('remote-config-example-{0}-android', github.ref) || format('remote-config-example-skip-{0}-android', github.run_id) }}
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Publish the template when the project has none (or when asked) 项目没有模板（或被要求）时发布模板
+        env:
+          CYL_FIREBASE_PROJECT_ID: ${{ secrets.CYL_FIREBASE_PROJECT_ID }}
+          SERVICE_ACCOUNT_JSON: ${{ secrets.CYL_FIREBASE_SERVICE_ACCOUNT_JSON }}
+          FORCE_PUBLISH: ${{ inputs.publish }}
+        run: |
+          set -eu
+          if [ -z "$CYL_FIREBASE_PROJECT_ID" ] || [ -z "$SERVICE_ACCOUNT_JSON" ]; then
+            echo "No Firebase secrets: the demo uses its bundled template."
+            exit 0
+          fi
+          printf '%s' "$SERVICE_ACCOUNT_JSON" > "$RUNNER_TEMP/service-account.json"
+          chmod 600 "$RUNNER_TEMP/service-account.json"
+          # [EN] Checks the shape of the secret and prints only facts, never a value; a base64 copy of the key file is decoded. [CN] 检查 secret 的结构，只输出事实、不输出任何值；base64 形式的密钥文件会被解码。
+          if ! python3 - "$RUNNER_TEMP/service-account.json" <<'PYTHON'
+          import base64, json, os, sys
+          path = sys.argv[1]
+          raw = open(path, encoding="utf-8", errors="replace").read().strip()
+          if raw and raw[0] not in "{[":
+              try:
+                  raw = base64.b64decode(raw, validate=False).decode("utf-8").strip()
+                  print("The secret was base64; decoded it.")
+              except Exception:
+                  pass
+          try:
+              data = json.loads(raw)
+          except ValueError as error:
+              print("::error::CYL_FIREBASE_SERVICE_ACCOUNT_JSON is not JSON (%s; %d characters, starts with %r). Paste the whole key file the Google Cloud console downloaded." % (error, len(raw), raw[:1]))
+              sys.exit(3)
+          missing = [key for key in ("type", "project_id", "private_key", "client_email") if not isinstance(data, dict) or key not in data]
+          kind = data.get("type") if isinstance(data, dict) else None
+          print("service account key: type=%r, project_id matches=%s, missing keys=%s, top-level key names=%s" % (kind, isinstance(data, dict) and data.get("project_id") == os.environ.get("CYL_FIREBASE_PROJECT_ID"), missing, sorted(data)[:12] if isinstance(data, dict) else type(data).__name__))
+          if missing or kind != "service_account":
+              print("::error::That secret is not a service account key file (a key file has type service_account, project_id, private_key and client_email). google-services.json is not one: create a key under Google Cloud console > IAM and Admin > Service accounts > Keys > Add key > JSON.")
+              sys.exit(3)
+          open(path, "w", encoding="utf-8").write(json.dumps(data))
+          PYTHON
+          then
+            rm -f "$RUNNER_TEMP/service-account.json"
+            echo "::warning::No usable service account key, so no template is published. Publish Example-Android/example-remoteconfig/src/main/assets/RemoteConfigDemo/template.json in the Firebase console (Remote Config > Publish from a file) or fix the secret."
+            exit 0
+          fi
+          # [EN] The later steps of this job build with third-party plugins and run scripts of the branch: the stored credential is removed when this step ends, however it ends. UNVERIFIED (written 2026-12-10, first run is this push). [CN] 本任务后面的步骤使用第三方插件构建并运行分支中的脚本：本步骤结束时（无论如何结束）移除保存的凭据。未验证（2026-12-10 编写，首次运行即本次推送）。
+          trap 'gcloud auth revoke --all >/dev/null 2>&1 || echo "::warning::gcloud auth revoke failed; the service account stays active in this job."' EXIT
+          gcloud auth activate-service-account --key-file="$RUNNER_TEMP/service-account.json"
+          rm -f "$RUNNER_TEMP/service-account.json"
+          TOKEN="$(gcloud auth print-access-token --scopes=https://www.googleapis.com/auth/firebase.remoteconfig)"
+          echo "::add-mask::$TOKEN"
+          URL="https://firebaseremoteconfig.googleapis.com/v1/projects/${CYL_FIREBASE_PROJECT_ID}/remoteConfig"
+          STATUS="$(curl -sS --proto '=https' --tlsv1.2 -D "$RUNNER_TEMP/current.headers" -o "$RUNNER_TEMP/current.json" -w '%{http_code}' -H "Authorization: Bearer $TOKEN" "$URL" || true)"
+          echo "GET template: HTTP $STATUS"
+          # [EN] Only a clear answer leads to a publish: 200 (a template, or none) or 404. Any other status (429, 5xx, 000 when curl fails) says nothing about the project's template, so nothing is published over it. [CN] 只有明确的回答才会发布：200（有模板或没有）或 404。其他状态（429、5xx、curl 失败时的 000）不能说明项目是否有模板，因此不会覆盖发布。
+          case "$STATUS" in
+            200|404) ;;
+            *) echo "::error::The GET of the template answered HTTP $STATUS, so whether the project has a template is unknown; nothing is published."; exit 1 ;;
+          esac
+          HAS_TEMPLATE=false
+          if [ "$STATUS" = "200" ] && grep -q '"parameters"' "$RUNNER_TEMP/current.json"; then HAS_TEMPLATE=true; fi
+          if [ "$FORCE_PUBLISH" != "true" ] && [ "$HAS_TEMPLATE" = "true" ]; then
+            echo "The project already has a template; it is left as it is."
+            exit 0
+          fi
+          # [EN] Over an existing template: its ETag (not "*"), and its conditions and parameter groups are kept; only `parameters` is replaced, and a parameter of a kept group whose key is in the new template is dropped from the group (one key in both places is stale or refused). A project without a template keeps "*". [CN] 覆盖已有模板时：使用它的 ETag（不是 "*"），保留它的条件与参数组；只替换 `parameters`，保留的参数组中 key 出现在新模板里的参数会从组中移除（同一个 key 出现在两处会过期或被拒绝）。没有模板的项目仍使用 "*"。
+          ETAG="*"
+          if [ "$HAS_TEMPLATE" = "true" ]; then
+            ETAG="$(tr -d '\r' < "$RUNNER_TEMP/current.headers" | awk 'tolower($1) == "etag:" { print $2 }' | tail -n 1)"
+            if [ -z "$ETAG" ]; then echo "::error::The GET answered no ETag; nothing is published."; exit 1; fi
+          fi
+          python3 - Example-Android/example-remoteconfig/src/main/assets/RemoteConfigDemo/template.json "$RUNNER_TEMP/current.json" > "$RUNNER_TEMP/publish.json" <<'PYTHON'
+          import json, sys
+          body = {"parameters": json.load(open(sys.argv[1], encoding="utf-8"))["parameters"]}
+          try:
+              current = json.load(open(sys.argv[2], encoding="utf-8"))
+          except (OSError, ValueError):
+              current = {}
+          if not isinstance(current, dict):
+              current = {}
+          if current.get("conditions"):
+              body["conditions"] = current["conditions"]
+          groups = {}
+          kept = current.get("parameterGroups")
+          for name, group in (kept.items() if isinstance(kept, dict) else ()):
+              if not isinstance(group, dict):
+                  continue
+              parameters = group.get("parameters")
+              parameters = {k: v for k, v in (parameters.items() if isinstance(parameters, dict) else ()) if k not in body["parameters"]}
+              if parameters:
+                  groups[name] = dict(group, parameters=parameters)
+          if groups:
+              body["parameterGroups"] = groups
+          print(json.dumps(body))
+          PYTHON
+          curl -fsS --proto '=https' --tlsv1.2 -X PUT "$URL" \
+            -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json; UTF8" -H "If-Match: $ETAG" \
+            --data-binary @"$RUNNER_TEMP/publish.json" -o /dev/null
+          echo "Published the demo template."
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4
+
+      # [EN] Robolectric downloads its android-all jar into ~/.m2 on the first test run (setup-gradle caches ~/.gradle only); run 48220130498 lost all
+      #      20 tests to a failed download (MavenArtifactFetcher, IOException). Keyed by the version catalog, which pins the Robolectric version.
+      # [CN] Robolectric 首次运行测试时把 android-all jar 下载到 ~/.m2（setup-gradle 只缓存 ~/.gradle）；run 48220130498 因下载失败（MavenArtifactFetcher，
+      #      IOException）丢掉了全部 20 个测试。以固定 Robolectric 版本的版本目录为键。
+      - name: Cache the Robolectric jars 缓存 Robolectric jar
+        uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository/org/robolectric
+          key: robolectric-${{ runner.os }}-${{ hashFiles('Example-Android/gradle/libs.versions.toml') }}
+          restore-keys: robolectric-${{ runner.os }}-
+
+      - name: Enable KVM 启用 KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+
+      # [EN] The Firebase settings files from the secrets (scripts/write-firebase-settings.py; a secret that is not set is skipped; the files exist only
+      #      on the runner and are never committed). With google-services.json the demo uses the Firebase SDK (source FirebaseSdk).
+      # [CN] 由 secrets 写出 Firebase 设置文件（scripts/write-firebase-settings.py；未设置的 secret 跳过；文件只在运行器上，从不提交）。有
+      #      google-services.json 时演示使用 Firebase SDK（来源 FirebaseSdk）。
+      - name: Write the Firebase settings 写出 Firebase 设置
+        env:
+          CYL_GOOGLE_SERVICES_JSON_BASE64: ${{ secrets.CYL_GOOGLE_SERVICES_JSON_BASE64 }}
+          CYL_FIREBASE_WEB_CONFIG_JSON_BASE64: ${{ secrets.CYL_FIREBASE_WEB_CONFIG_JSON_BASE64 }}
+          CYL_FIREBASE_WEB_REFERER: ${{ secrets.CYL_FIREBASE_WEB_REFERER }}
+        run: python3 scripts/write-firebase-settings.py android
+
+      # [EN] Diagnostic only: Google's answer to the Installations call the SDK makes first (it names a disabled API or a blocked key).
+      # [CN] 仅用于诊断：Google 对 SDK 首先发出的 Installations 调用的应答（会指明 API 未启用或 key 被限制）。
+      - name: Check Firebase Installations 检查 Firebase Installations
+        continue-on-error: true
+        run: |
+          if [ -f Example-Android/example-remoteconfig/google-services.json ]; then
+            python3 scripts/firebase-installations-check.py Example-Android/example-remoteconfig/google-services.json com.cyl.tabbar.example.remoteconfig
+          else
+            echo "no google-services.json"
+          fi
+
+      - name: Build and test the example 构建并测试演示
+        env:
+          CYL_FIREBASE_PROJECT_ID: ${{ secrets.CYL_FIREBASE_PROJECT_ID }}
+          CYL_FIREBASE_API_KEY: ${{ secrets.CYL_FIREBASE_API_KEY }}
+          CYL_FIREBASE_APP_ID_ANDROID: ${{ secrets.CYL_FIREBASE_APP_ID_ANDROID }}
+        # [EN] One retry after 30 s: Maven Central answered 429 Too Many Requests in run 48389816828. [CN] 30 秒后重试一次：run 48389816828 中 Maven Central 返回 429 Too Many Requests。
+        run: |
+          gradle -p Example-Android --console=plain :example-remoteconfig:testDebugUnitTest :example-remoteconfig:assembleDebug \
+            || { echo "Gradle failed; retrying once in 30 s"; sleep 30; gradle -p Example-Android --console=plain :example-remoteconfig:testDebugUnitTest :example-remoteconfig:assembleDebug; }
+
+      - name: Run it on an emulator 在模拟器上运行
+        uses: reactivecircus/android-emulator-runner@62dbb605bba737720e10b196cb4220d374026a6d # v2.33.0
+        env:
+          # [EN] After a publish the project holds the demo template, so the result line must name its skin. [CN] 发布之后项目持有演示模板，因此结果行必须写出它的皮肤。
+          CYL_EXPECT_SKIN: ${{ inputs.publish && 'campaign' || '' }}
+          # [EN] With google-services.json the demo must use the Firebase SDK. [CN] 有 google-services.json 时演示必须使用 Firebase SDK。
+          CYL_EXPECT_SOURCE: ${{ secrets.CYL_GOOGLE_SERVICES_JSON_BASE64 != '' && 'FirebaseSdk' || '' }}
+        with:
+          api-level: 34
+          arch: x86_64
+          # [EN] A phone-sized screen (1080 x 2400) for the screenshot in the documents; the default is 320 x 640. [CN] 手机尺寸的屏幕（1080 x 2400），供文档中的截图使用；默认是 320 x 640。
+          profile: pixel_6
+          script: bash scripts/remote-config-example-check.sh
+
+      - name: Logcat 日志
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: remote-config-example-logcat
+          path: |
+            build/remote-config-example-logcat.txt
+            build/remote-config-example-screen.png
+          if-no-files-found: ignore
+
+  # [EN] The iOS demo (Example-Swift) with the Firebase SDK source (owner, 2026-12-09: the core does not depend on Firebase, the example
+  #      integrates the Firebase SDK). With CYL_FIREBASE_APP_ID_IOS set, the result line must name the source FirebaseSDK and remote=true.
+  # [CN] iOS 演示（Example-Swift），使用 Firebase SDK 来源（负责人，2026-12-09：核心库不依赖 Firebase，示例集成 Firebase SDK）。
+  #      设置了 CYL_FIREBASE_APP_ID_IOS 时，结果行必须是 FirebaseSDK 来源且 remote=true。
+  ios:
+    name: iOS simulator (Firebase SDK)
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    concurrency:
+      group: ${{ needs.changes.outputs.code == 'true' && format('remote-config-example-{0}-ios', github.ref) || format('remote-config-example-skip-{0}-ios', github.run_id) }}
+      cancel-in-progress: false
+    runs-on: ${{ vars.MACOS_RUNNER || 'macos-26' }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Boot an iPhone simulator 启动 iPhone 模拟器
+        run: |
+          set -eu
+          git config --global http.version HTTP/1.1
+          DEVICE="$(xcrun simctl list devices available -j | python3 -c 'import json,sys
+          devices = json.load(sys.stdin)["devices"]
+          print(next(d["udid"] for runtime, items in sorted(devices.items(), reverse=True) if "iOS" in runtime for d in items if d["name"].startswith("iPhone")))')"
+          echo "Simulator: $DEVICE"
+          xcrun simctl boot "$DEVICE"
+          xcrun simctl bootstatus "$DEVICE" -b
+
+      # [EN] The standard setup when the optional secret exists: Example-Swift/GoogleService-Info.plist, bundled by the build phase and read
+      #      at launch (AppDelegate); the CYL_FIREBASE_* variables are then left out, so the plist path is the one tested. Without the secret
+      #      the variables configure Firebase as before.
+      # [CN] 有可选 secret 时使用标准设置：Example-Swift/GoogleService-Info.plist 由构建阶段打包，启动时读取（AppDelegate）；此时不传
+      #      CYL_FIREBASE_* 变量，测试的就是 plist 路径。没有该 secret 时仍由这些变量配置 Firebase。
+      - name: Write the Firebase settings 写出 Firebase 设置
+        id: settings
+        continue-on-error: true
+        env:
+          CYL_GOOGLE_SERVICE_INFO_PLIST_SWIFT_BASE64: ${{ secrets.CYL_GOOGLE_SERVICE_INFO_PLIST_SWIFT_BASE64 }}
+        run: python3 scripts/write-firebase-settings.py swift
+
+      - name: Build and run the demo 构建并运行演示
+        env:
+          CYL_FIREBASE_PROJECT_ID: ${{ secrets.CYL_GOOGLE_SERVICE_INFO_PLIST_SWIFT_BASE64 == '' && secrets.CYL_FIREBASE_PROJECT_ID || '' }}
+          CYL_FIREBASE_API_KEY: ${{ secrets.CYL_GOOGLE_SERVICE_INFO_PLIST_SWIFT_BASE64 == '' && secrets.CYL_FIREBASE_API_KEY || '' }}
+          CYL_FIREBASE_APP_ID_IOS: ${{ secrets.CYL_GOOGLE_SERVICE_INFO_PLIST_SWIFT_BASE64 == '' && secrets.CYL_FIREBASE_APP_ID_IOS || '' }}
+          CYL_EXPECT_SOURCE: ${{ (secrets.CYL_GOOGLE_SERVICE_INFO_PLIST_SWIFT_BASE64 != '' || secrets.CYL_FIREBASE_APP_ID_IOS != '') && 'FirebaseSDK' || '' }}
+        run: bash scripts/remote-config-example-check-ios.sh
+
+      - name: Demo log 演示日志
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: remote-config-example-ios-log
+          path: |
+            build/remote-config-example-ios.txt
+            build/remote-config-example-ios-screen.png
+          if-no-files-found: ignore
+
+  # [EN] The Flutter example with the Firebase SDK (firebase_core, firebase_remote_config; the flutter_cyltabbar package never depends on
+  #      Firebase): google-services.json from the secret, the pure tests, a release APK of lib/remote_config_demo.dart that fetches once at launch,
+  #      and the result line on an emulator. With the secret the source must be FirebaseSdk and remote=true.
+  # [CN] 带 Firebase SDK 的 Flutter 示例（firebase_core、firebase_remote_config；flutter_cyltabbar 包从不依赖 Firebase）：由 secret 写出 google-services.json，
+  #      运行纯逻辑测试，构建启动时拉取一次的 lib/remote_config_demo.dart 调试 APK，在模拟器上检查结果行。有该 secret 时来源必须是 FirebaseSdk 且 remote=true。
+  flutter:
+    name: Flutter example (Firebase SDK)
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    concurrency:
+      group: ${{ needs.changes.outputs.code == 'true' && format('remote-config-example-{0}-flutter', github.ref) || format('remote-config-example-skip-{0}-flutter', github.run_id) }}
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      # [EN] Fails (without failing the job) while google-services.json lacks this example's Android app: the example is then built and tested
+      #      with its fake server. [CN] google-services.json 中没有本示例的 Android 应用时此步失败（不使整个任务失败）：示例此时以 fake 服务器构建与测试。
+      - name: Write the Firebase settings 写出 Firebase 设置
+        id: settings
+        continue-on-error: true
+        env:
+          CYL_GOOGLE_SERVICES_JSON_BASE64: ${{ secrets.CYL_GOOGLE_SERVICES_JSON_BASE64 }}
+        run: python3 scripts/write-firebase-settings.py flutter
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      # [EN] Caches ~/.gradle as the Android job does: runs 48239093251 and 48241281254 failed when Maven Central answered
+      #      "429 Too Many Requests" for the Kotlin Gradle plugin BOM, which a cached Gradle home does not download again.
+      # [CN] 与 Android 任务一样缓存 ~/.gradle：运行 48239093251 与 48241281254 在 Maven Central 对 Kotlin Gradle 插件 BOM 返回
+      #      "429 Too Many Requests" 时失败；有缓存的 Gradle 目录不会再次下载它。
+      - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4
+
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2
+        with:
+          channel: stable
+
+      - name: Use the Maven Central mirror 使用 Maven Central 镜像
+        run: mkdir -p ~/.gradle/init.d && cp scripts/ci-maven-central-mirror.init.gradle ~/.gradle/init.d/
+
+      - name: Test and build 测试并构建
+        working-directory: CrossPlatform/flutter_cyltabbar/example
+        run: |
+          set -eu
+          # [EN] pubspec.lock is never committed (AGENTS.md); the versions are bounded by the example's pubspec.yaml, and this job only builds a
+          #      test APK. [CN] pubspec.lock 从不提交（AGENTS.md）；版本受示例 pubspec.yaml 约束，该任务只构建测试 APK。
+          flutter pub get  # NOSONAR githubactions:S8550 (lock files are never committed, see the comment above)
+          flutter test test/remote_config_firebase_test.dart test/remote_config_skin_test.dart
+          # [EN] Release (AOT): a debug APK started without the flutter tool stops with "Can't load Kernel binary: Invalid SDK hash".
+          # [CN] Release（AOT）：不经 flutter 工具启动的调试 APK 会因 "Can't load Kernel binary: Invalid SDK hash" 而停止。
+          flutter build apk --release -t lib/remote_config_demo.dart --dart-define=CYL_REMOTE_CONFIG_MODE=live --target-platform android-x64
+          # [EN] Whether the google-services plugin ran (it generates google_app_id). [CN] google-services 插件是否运行（它会生成 google_app_id）。
+          if grep -rqs google_app_id build/app/generated/res/; then echo "google-services: applied"; else echo "google-services: not applied (no secret)"; fi
+
+      - name: Enable KVM 启用 KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+
+      - name: Run it on an emulator 在模拟器上运行
+        uses: reactivecircus/android-emulator-runner@62dbb605bba737720e10b196cb4220d374026a6d # v2.33.0
+        env:
+          CYL_EXPECT_SOURCE: ${{ steps.settings.outcome == 'success' && secrets.CYL_GOOGLE_SERVICES_JSON_BASE64 != '' && 'FirebaseSdk' || '' }}
+        with:
+          api-level: 34
+          arch: x86_64
+          # [EN] A phone-sized screen (1080 x 2400) for the screenshot in the documents; the default is 320 x 640. [CN] 手机尺寸的屏幕（1080 x 2400），供文档中的截图使用；默认是 320 x 640。
+          profile: pixel_6
+          script: bash scripts/remote-config-example-check-flutter.sh CrossPlatform/flutter_cyltabbar/example/build/app/outputs/flutter-apk/app-release.apk
+
+      - name: Logcat 日志
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: remote-config-example-flutter-logcat
+          path: |
+            build/remote-config-example-flutter-logcat.txt
+            build/remote-config-example-flutter-screen.png
+          if-no-files-found: ignore
+
+  # [EN] The React Native example with React Native Firebase (in the example's package.json only): install, the demo's Jest tests, a release
+  #      APK (its JavaScript inside, no Metro) with google-services.json from the secret (the plugin is applied only when the file exists), and
+  #      the result line of the demo's launch fetch on an emulator. With the secret the source must be FirebaseSdk and remote=true.
+  # [CN] 带 React Native Firebase 的 React Native 示例（只在示例的 package.json 中）：安装、演示的 Jest 测试、由 secret 写出 google-services.json 后构建
+  #      release APK（内含 JavaScript，无需 Metro；只有该文件存在时才应用插件），并在模拟器上检查演示启动拉取的结果行。有该 secret 时来源必须是
+  #      FirebaseSdk 且 remote=true。
+  react-native:
+    name: React Native example (Firebase SDK)
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    concurrency:
+      group: ${{ needs.changes.outputs.code == 'true' && format('remote-config-example-{0}-react-native', github.ref) || format('remote-config-example-skip-{0}-react-native', github.run_id) }}
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      # [EN] Fails (without failing the job) while google-services.json lacks this example's Android app: the example is then built and tested
+      #      with its fake server. [CN] google-services.json 中没有本示例的 Android 应用时此步失败（不使整个任务失败）：示例此时以 fake 服务器构建与测试。
+      - name: Write the Firebase settings 写出 Firebase 设置
+        id: settings
+        continue-on-error: true
+        env:
+          CYL_GOOGLE_SERVICES_JSON_BASE64: ${{ secrets.CYL_GOOGLE_SERVICES_JSON_BASE64 }}
+        run: python3 scripts/write-firebase-settings.py react-native
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "24"
+          package-manager-cache: false
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Install and test 安装并测试
+        working-directory: CrossPlatform/react-native-cyltabbar
+        env:
+          # [EN] No yarn.lock is committed. [CN] 仓库中没有 yarn.lock。
+          YARN_ENABLE_IMMUTABLE_INSTALLS: "false"
+        run: |
+          set -eu
+          # [EN] An empty lockfile marks this folder as the Yarn project root (otherwise Yarn climbs to the repository root and refuses).
+          # [CN] 空的 lockfile 表示本目录是 Yarn 项目根（否则 Yarn 会向上找到仓库根目录并拒绝安装）。
+          [ -f yarn.lock ] || touch yarn.lock
+          node .yarn/releases/yarn-4.18.1.cjs install
+          cd example
+          node ../node_modules/jest/bin/jest.js src/demo/__tests__
+
+      - name: Use the Maven Central mirror 使用 Maven Central 镜像
+        run: mkdir -p ~/.gradle/init.d && cp scripts/ci-maven-central-mirror.init.gradle ~/.gradle/init.d/
+
+      - name: Build the Android app 构建 Android 应用
+        working-directory: CrossPlatform/react-native-cyltabbar/example/android
+        run: |
+          set -eu
+          # [EN] Release: the JavaScript bundle is inside (signed with the debug key, build.gradle). [CN] Release：内含 JavaScript bundle（以调试密钥签名，见 build.gradle）。
+          # [EN] One retry after 30 s: the Gradle Plugin Portal does not always serve a plugin (run 48301435951: foojay-resolver-convention
+          #      1.0.0 "was not found", with no change to any Gradle file since the last green run).
+          # [CN] 30 秒后重试一次：Gradle Plugin Portal 不总能提供插件（run 48301435951：foojay-resolver-convention 1.0.0 "was not found"，
+          #      而自上次通过以来没有改动任何 Gradle 文件）。
+          ./gradlew --no-daemon --console=plain :app:assembleRelease -PreactNativeArchitectures=x86_64 \
+            || { echo "Gradle failed; retrying once in 30 s"; sleep 30; ./gradlew --no-daemon --console=plain :app:assembleRelease -PreactNativeArchitectures=x86_64; }
+          if grep -rqs google_app_id app/build/generated/res/; then echo "google-services: applied"; else echo "google-services: not applied (no secret)"; fi
+
+      - name: Enable KVM 启用 KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+
+      - name: Run it on an emulator 在模拟器上运行
+        uses: reactivecircus/android-emulator-runner@62dbb605bba737720e10b196cb4220d374026a6d # v2.33.0
+        env:
+          CYL_EXPECT_SOURCE: ${{ steps.settings.outcome == 'success' && secrets.CYL_GOOGLE_SERVICES_JSON_BASE64 != '' && 'FirebaseSdk' || '' }}
+        with:
+          api-level: 34
+          arch: x86_64
+          # [EN] A phone-sized screen (1080 x 2400) for the screenshot in the documents; the default is 320 x 640. [CN] 手机尺寸的屏幕（1080 x 2400），供文档中的截图使用；默认是 320 x 640。
+          profile: pixel_6
+          script: bash scripts/remote-config-example-check-react-native.sh CrossPlatform/react-native-cyltabbar/example/android/app/build/outputs/apk/release/app-release.apk
+
+      - name: Logcat 日志
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: remote-config-example-react-native-logcat
+          path: |
+            build/remote-config-example-react-native-logcat.txt
+            build/remote-config-example-react-native-screen.png
+          if-no-files-found: ignore
+
+  # [EN] The HarmonyOS and mini program demos' Firebase source (REST as the registered Web app; Firebase has no SDK for either): their own REST
+  #      code fetches from the real project with the Web app's settings from CYL_FIREBASE_WEB_CONFIG_JSON_BASE64 (+ optional
+  #      CYL_FIREBASE_WEB_REFERER). No device: the fetch runs in Node. Skipped while the secret is not set.
+  # [CN] 鸿蒙与小程序演示的 Firebase 来源（以已注册 Web 应用身份调用 REST；两者都没有 Firebase SDK）：用它们自己的 REST 代码，以
+  #      CYL_FIREBASE_WEB_CONFIG_JSON_BASE64（及可选的 CYL_FIREBASE_WEB_REFERER）中的 Web 应用设置从真实项目拉取。无需设备：拉取在 Node 中运行。
+  #      该 secret 未设置时跳过。
+  web-rest:
+    name: HarmonyOS and mini program (Firebase REST)
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "24"
+          package-manager-cache: false
+
+      - name: Write the Firebase settings 写出 Firebase 设置
+        id: settings
+        env:
+          CYL_FIREBASE_WEB_CONFIG_JSON_BASE64: ${{ secrets.CYL_FIREBASE_WEB_CONFIG_JSON_BASE64 }}
+          CYL_FIREBASE_WEB_REFERER: ${{ secrets.CYL_FIREBASE_WEB_REFERER }}
+        run: |
+          python3 scripts/write-firebase-settings.py web
+          if [ -f CrossPlatform/wechat-miniprogram-cyltabbar/example/miniprogram/utils/cyl_firebase_web_config.js ]; then echo "configured=true" >> "$GITHUB_OUTPUT"; fi
+
+      - name: Unit tests 单元测试
+        run: |
+          node --test CrossPlatform/harmonyos-cyltabbar/entry/test/CYLFirebaseRest.test.mjs
+          node --test CrossPlatform/wechat-miniprogram-cyltabbar/test/firebase_rest_demo.test.js
+
+      - name: Fetch from Firebase 从 Firebase 拉取
+        if: steps.settings.outputs.configured == 'true'
+        run: node scripts/remote-config-web-rest-check.mjs harmonyos miniprogram
+
+  # [EN] The Swift package graph of the Flutter and React Native iOS examples, resolved on Linux with Swift 6.3, which fails like the macOS runner's Xcode 26.6 did (that Xcode's own Swift version is printed by the two jobs below): no wait for a macOS runner. It only resolves; the two jobs below build.
+  # [CN] 在 Linux 上用 Swift 6.3（其失败与 macOS runner 的 Xcode 26.6 相同；该 Xcode 自带的 Swift 版本由下面两个 job 输出）解析 Flutter 与 React Native iOS 示例的 Swift 包依赖图，无需等待 macOS runner。只做解析；构建由下面两个 job 完成。
+  swift-package-graph:
+    name: iOS examples Swift package graph (Swift 6.3)
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    concurrency:
+      group: ${{ needs.changes.outputs.code == 'true' && format('remote-config-example-{0}-swift-package-graph', github.ref) || format('remote-config-example-skip-{0}-swift-package-graph', github.run_id) }}
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Resolve 解析
+        run: |
+          docker run --rm -v "$PWD:/repo:ro" \
+            swift:6.3.3@sha256:e8632d8862bd2a9d81c71a1a64f573debfafd2648054ff2c5eceb42a938ab10e \
+            bash /repo/scripts/spm-trait-helpers-resolve.sh
+
+  # [EN] The Flutter example on an iPhone simulator: GoogleService-Info.plist from the secret (scripts/write-firebase-settings.py), a debug build of lib/remote_config_demo.dart that fetches once at launch, and the result line from the unified log. With the secret the source must be FirebaseSdk and remote=true.
+  # [CN] iPhone 模拟器上的 Flutter 示例：由 secret 写出 GoogleService-Info.plist（scripts/write-firebase-settings.py），构建启动时拉取一次的 lib/remote_config_demo.dart 调试版，从统一日志读取结果行。有该 secret 时来源必须是 FirebaseSdk 且 remote=true。
+  flutter-ios:
+    name: Flutter example iOS (Firebase SDK)
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    concurrency:
+      group: ${{ needs.changes.outputs.code == 'true' && format('remote-config-example-{0}-flutter-ios', github.ref) || format('remote-config-example-skip-{0}-flutter-ios', github.run_id) }}
+      cancel-in-progress: false
+    runs-on: ${{ vars.MACOS_RUNNER || 'macos-26' }}
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Write the Firebase settings 写出 Firebase 设置
+        id: settings
+        continue-on-error: true
+        env:
+          CYL_GOOGLE_SERVICE_INFO_PLIST_FLUTTER_BASE64: ${{ secrets.CYL_GOOGLE_SERVICE_INFO_PLIST_FLUTTER_BASE64 }}
+        run: python3 scripts/write-firebase-settings.py flutter
+
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2
+        with:
+          channel: stable
+
+      - name: Boot an iPhone simulator 启动 iPhone 模拟器
+        run: |
+          set -eu
+          git config --global http.version HTTP/1.1
+          DEVICE="$(xcrun simctl list devices available -j | python3 -c 'import json,sys
+          devices = json.load(sys.stdin)["devices"]
+          print(next(d["udid"] for runtime, items in sorted(devices.items(), reverse=True) if "iOS" in runtime for d in items if d["name"].startswith("iPhone")))')"
+          xcodebuild -version
+          xcrun swift --version
+          echo "Simulator: $DEVICE"
+          xcrun simctl boot "$DEVICE"
+          xcrun simctl bootstatus "$DEVICE" -b
+
+      - name: Build and run the demo 构建并运行演示
+        env:
+          CYL_EXPECT_SOURCE: ${{ steps.settings.outcome == 'success' && secrets.CYL_GOOGLE_SERVICE_INFO_PLIST_FLUTTER_BASE64 != '' && 'FirebaseSdk' || '' }}
+        run: bash scripts/remote-config-example-check-flutter-ios.sh
+
+      - name: Demo log 演示日志
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: remote-config-example-flutter-ios
+          path: |
+            build/remote-config-example-flutter-ios.txt
+            build/remote-config-example-flutter-ios-screen.png
+          if-no-files-found: ignore
+
+  # [EN] The React Native example on an iPhone simulator: GoogleService-Info.plist from the secret, a Release build (the JavaScript bundle is inside the app) opened with -cylMainComponent CYLRemoteConfigDemo -cylRemoteConfigMode live, and the result line from the unified log. With the secret the source must be FirebaseSdk and remote=true.
+  # [CN] iPhone 模拟器上的 React Native 示例：由 secret 写出 GoogleService-Info.plist，以 -cylMainComponent CYLRemoteConfigDemo -cylRemoteConfigMode live 打开 Release 构建（JavaScript 包在 App 内），从统一日志读取结果行。有该 secret 时来源必须是 FirebaseSdk 且 remote=true。
+  react-native-ios:
+    name: React Native example iOS (Firebase SDK)
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    concurrency:
+      group: ${{ needs.changes.outputs.code == 'true' && format('remote-config-example-{0}-react-native-ios', github.ref) || format('remote-config-example-skip-{0}-react-native-ios', github.run_id) }}
+      cancel-in-progress: false
+    runs-on: ${{ vars.MACOS_RUNNER || 'macos-26' }}
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Write the Firebase settings 写出 Firebase 设置
+        id: settings
+        continue-on-error: true
+        env:
+          CYL_GOOGLE_SERVICE_INFO_PLIST_RN_BASE64: ${{ secrets.CYL_GOOGLE_SERVICE_INFO_PLIST_RN_BASE64 }}
+        run: python3 scripts/write-firebase-settings.py react-native
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "24"
+          package-manager-cache: false
+
+      - name: Install the JavaScript and Swift package dependencies 安装 JavaScript 与 Swift 包依赖
+        working-directory: CrossPlatform/react-native-cyltabbar
+        env:
+          YARN_ENABLE_IMMUTABLE_INSTALLS: "false"
+        run: |
+          set -eu
+          git config --global http.version HTTP/1.1
+          [ -f yarn.lock ] || touch yarn.lock
+          node .yarn/releases/yarn-4.18.1.cjs install
+          # [EN] No CocoaPods since #832: Swift Package Manager autolinking (example/README.md). [CN] 自 #832 起不用 CocoaPods：Swift Package Manager 自动链接（见 example/README.md）。
+          # [EN] The installed react-native's own command; npx may download one (SonarCloud S6505, S8543). [CN] 使用已安装的 react-native 自己的命令；npx 可能会下载（SonarCloud S6505、S8543）。
+          cd example
+          RCT_SPM_AUTOLINKING_CONFIG_COMMAND='["node","../spm-cli-config.js"]' node "$(dirname "$(node -p 'require.resolve("react-native/package.json")')")/cli.js" spm update
+
+      - name: Boot an iPhone simulator 启动 iPhone 模拟器
+        run: |
+          set -eu
+          git config --global http.version HTTP/1.1
+          DEVICE="$(xcrun simctl list devices available -j | python3 -c 'import json,sys
+          devices = json.load(sys.stdin)["devices"]
+          print(next(d["udid"] for runtime, items in sorted(devices.items(), reverse=True) if "iOS" in runtime for d in items if d["name"].startswith("iPhone")))')"
+          xcodebuild -version
+          xcrun swift --version
+          echo "Simulator: $DEVICE"
+          xcrun simctl boot "$DEVICE"
+          xcrun simctl bootstatus "$DEVICE" -b
+
+      - name: Build and run the demo 构建并运行演示
+        env:
+          CYL_EXPECT_SOURCE: ${{ steps.settings.outcome == 'success' && secrets.CYL_GOOGLE_SERVICE_INFO_PLIST_RN_BASE64 != '' && 'FirebaseSdk' || '' }}
+        run: bash scripts/remote-config-example-check-react-native-ios.sh
+
+      - name: Demo log 演示日志
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: remote-config-example-react-native-ios
+          path: |
+            build/remote-config-example-react-native-ios.txt
+            build/remote-config-react-native-ios-build.log
+            build/remote-config-example-react-native-ios-screen.png
+          if-no-files-found: ignore

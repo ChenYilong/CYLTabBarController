@@ -7,6 +7,12 @@
 
 import UIKit
 
+#if canImport(CYLUtilsKit)
+import CYLUtilsKit
+#endif
+#if canImport(CYLBadge)
+import CYLBadge
+#endif
 /**
  * [EN] The body of the designated initializer and the members that depend on the style, translated from Objective-C
  *      (`-initWithConfiguration:`, `-setTabBarStyleType:`, `-noNeedUIDesignCompatibility`; docs/Swift-Migration.md, the class switch).
@@ -149,8 +155,12 @@ extension CYLTabBarController {
         }
         self.skippedTabs = (skippedTabs as? [CYLTabBarSkippedTab]) ?? []
         // [EN] Step 3, with the setter: after the style (the flat tab bar uses KVC). [CN] 步骤 3，必须用 setter：在样式之后（扁平 TabBar 使用 KVC）。
+        let badgePages = viewControllers ?? []
         self.viewControllers = viewControllers
         cylAdoptPendingPages()
+        // [EN] Badges from the configuration, once the tab buttons exist (PR #813, step 4). [CN] 配置中的角标，在 Tab 按钮创建后显示（PR #813 第 4 步）。
+        cylApplyConfigurationBadges(normalized, items: tabBarItemsAttributes, pages: badgePages,
+                                    plusButtonAttributes: normalized[cylTabBarControllerPlusButton] as? [String: Any])
         if let animationSpeed = normalized[cylTabBarControllerTabBarItemAnimationSpeed] as? NSNumber {
             tabBarItemAnimationSpeed = CGFloat(animationSpeed.doubleValue)
         }

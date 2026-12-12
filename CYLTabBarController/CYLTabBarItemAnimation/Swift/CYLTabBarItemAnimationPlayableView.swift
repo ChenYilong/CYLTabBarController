@@ -7,6 +7,14 @@
 
 import UIKit
 
+// [EN] No `import CYLUtilsKit` here, not even under `#if canImport(CYLUtilsKit)`: the SwiftPM target `CYLAnimatedItemSwift` declares no
+//      dependency (the CYLAnimatedItem layer never depends on the tab bar's utils) and this file uses nothing from it. `canImport` is
+//      true only when the build order has built CYLUtilsKit first, and then an explicit module build (Xcode 26, macos-26) failed with
+//      "Unable to resolve module dependency: 'CYLUtilsObjC'" at random. `scripts/spm-explicit-modules-check.sh` and
+//      `docs/Swift-Package-Slimming.md` ("canImport of an undeclared module") keep it that way.
+// [CN] 这里不导入 CYLUtilsKit，`#if canImport(CYLUtilsKit)` 也不行：SwiftPM target `CYLAnimatedItemSwift` 没有声明任何依赖（CYLAnimatedItem
+//      层从不依赖 TabBar 的工具层），本文件也没有用到它的任何符号。`canImport` 只有在构建顺序先构建了 CYLUtilsKit 时才为真，此时显式模块构建
+//      （Xcode 26、macos-26）会随机报错 "Unable to resolve module dependency: 'CYLUtilsObjC'"。
 // [EN] FIX: issue #415 — the playable view protocols of the `CYLTabBarItemAnimation` subspec, translated from Objective-C
 //      (CYLTabBarItemAnimation/CYLTabBarItemAnimationPlayableView.h; docs/Swift-Migration.md). It lives with the engine (subspec
 //      CYLAnimationEngine), not in Core, so the engine builds without Core. Their Objective-C names,
@@ -109,6 +117,21 @@ public protocol CYLTabBarItemAnimationPlayableView: NSObjectProtocol {
      */
     @objc(cyl_applyAnimationViewTintColor:selected:)
     optional func applyAnimationTintColor(_ color: UIColor?, selected: Bool)
+
+    /**
+     * [EN] Whether a pass is playing now; the player's `isPlaying`. A view that cannot tell leaves it out (the player answers NO).
+     * [CN] 当前是否正在播放一遍；对应播放器的 `isPlaying`。无法判断的视图不实现（播放器回答 NO）。
+     */
+    @objc(cyl_animationViewIsPlaying)
+    optional func isAnimationPlaying() -> Bool
+
+    /**
+     * [EN] The callback of the end of a play-once pass (not of a stop, not while looping); the player's `onEnded` comes
+     *      through it. A view that cannot tell leaves it out and never calls it.
+     * [CN] 只播放一次的一遍播放结束时的回调（停止时不调用，循环时不调用）；播放器的 `onEnded` 经由它触发。无法判断的视图不实现，也从不调用。
+     */
+    @objc(cyl_setAnimationViewEndHandler:)
+    optional func setAnimationEndHandler(_ handler: (() -> Void)?)
 }
 
 /**

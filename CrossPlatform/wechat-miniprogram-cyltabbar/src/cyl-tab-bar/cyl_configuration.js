@@ -279,6 +279,34 @@ function cylIsDark(configuration, systemTheme) {
   return systemTheme === 'dark';
 }
 
+/** [EN] The skin value that styles the bar itself (iOS `CYLTabBarUserInterfaceStyle`). [CN] 设置 TabBar 自身样式的皮肤值（iOS 的 `CYLTabBarUserInterfaceStyle`）。 */
+const CYL_SKIN_USER_INTERFACE_STYLE = 'CYLTabBarUserInterfaceStyle';
+
+/**
+ * [EN] The interface style the skin gives the tab bar: 'light', 'dark', or '' (the bar follows the app). The skin's own value, else the
+ *      base skin's; without either, the skin named by `CYLTabBarControllerDarkThemeIdentifier` is dark. "system" or another value is ''.
+ *      It styles the bar only: which skin the system theme chooses does not change.
+ * [CN] 皮肤赋予 TabBar 的界面样式：'light'、'dark' 或 ''（TabBar 跟随应用）。取皮肤自身的值，否则取基础皮肤的值；两者都没有时，
+ *      `CYLTabBarControllerDarkThemeIdentifier` 指定的皮肤为深色。"system" 或其他值为 ''。只影响 TabBar：系统主题选择哪个皮肤不变。
+ */
+function cylSkinUserInterfaceStyle(configuration, themes, identifier) {
+  const theme = themes[identifier];
+  if (!theme) {
+    return '';
+  }
+  const identifiers = Object.keys(themes).sort((a, b) => String(a).localeCompare(String(b)));
+  const baseIdentifier = configuration.CYLTabBarControllerThemeIdentifier;
+  const base = themes[themes[baseIdentifier] ? baseIdentifier : identifiers[0]];
+  const value = theme[CYL_SKIN_USER_INTERFACE_STYLE] ?? base[CYL_SKIN_USER_INTERFACE_STYLE];
+  if (value === undefined || value === null) {
+    // [EN] One skin named as both the base and the dark one is kept in either system theme; that says nothing about its colors.
+    // [CN] 同时被指定为基础皮肤与深色皮肤的皮肤，用于任一系统主题；这并不说明它的配色是深色。
+    return identifier === configuration.CYLTabBarControllerDarkThemeIdentifier && identifier !== baseIdentifier ? 'dark' : '';
+  }
+  const style = String(value).toLowerCase();
+  return style === 'light' || style === 'dark' ? style : '';
+}
+
 /**
  * [EN] An animation file route as a path: http(s) URLs and absolute package paths ("/…") as they are, a file name
  *      or a relative path under `environment.animationBasePath` (the iOS "file name in the main bundle"); '' when empty.
@@ -351,9 +379,9 @@ function cylRive(attributes, environment) {
 /**
  * [EN] FIX: issue #415. The SVGA icon of a tab, or null: CYLTabBarSVGAURL / CYLTabBarSVGAFilePath (and their Dark
  *      variants), CYLTabBarSVGASize, then the generic animation keys when the file is a .svga (a package copy ends in
- *      .svga.bin). Played by cyl-svga-miniprogram through the `cyl-svga-view` generic.
+ *      .svga.bin). Played by cyl-animated-item-svga-miniprogram through the `cyl-svga-view` generic.
  * [CN] FIX: issue #415。Tab 的 SVGA 图标，没有时返回 null：先读 CYLTabBarSVGAURL / CYLTabBarSVGAFilePath（及其 Dark 版本）、
- *      CYLTabBarSVGASize，再读文件为 .svga 的通用动画键（包内副本以 .svga.bin 结尾）。由 cyl-svga-miniprogram 通过泛型
+ *      CYLTabBarSVGASize，再读文件为 .svga 的通用动画键（包内副本以 .svga.bin 结尾）。由 cyl-animated-item-svga-miniprogram 通过泛型
  *      `cyl-svga-view` 播放。
  */
 function cylSVGA(attributes, environment) {
@@ -408,7 +436,8 @@ function cylFragmentOptions(fragment) {
  */
 function cylTintOption(value, allowsTitle) {
   const text = String(value === undefined || value === null ? '' : value).trim()
-  if (allowsTitle && text.toLowerCase() === 'title') {
+  // [EN] "title" is case-sensitive, as on every platform. [CN] "title" 区分大小写，各平台相同。
+  if (allowsTitle && text === 'title') {
     return 'title'
   }
   return cylColor(text) || ''
@@ -444,8 +473,11 @@ function cylAnimationIcon(attributes, environment, library, pattern) {
   const tintOptions = cylFragmentOptions(fragment)
   const tint = cylTintOption(tintOptions.tint, true)
   const darkTint = cylTintOption(tintOptions.darkTint, false)
+  // [EN] The `renderingMode` option (automatic | alwaysTemplate | alwaysOriginal, case-insensitive), '' when absent or unknown. [CN] `renderingMode` 选项，缺失或未知时为 ''。
+  const renderingMode = { automatic: 'automatic', alwaystemplate: 'alwaysTemplate', alwaysoriginal: 'alwaysOriginal' }[String(tintOptions.renderingMode || '').trim().toLowerCase()] || ''
   return {
     library: library.toLowerCase(),
+    renderingMode,
     tint,
     darkTint,
     path: library === 'Rive' && fragment ? `${path}#${fragment}` : path,
@@ -533,6 +565,49 @@ function cylRenderingMode(value) {
 }
 
 /**
+ * [EN] The text of a badge value: a string as it is, a whole number without a fraction (5 and 5.0 -> "5"), anything else "".
+ * [CN] 角标值的文字：字符串原样使用，整数不带小数（5 与 5.0 -> "5"），其他为 ""。
+ */
+function cylBadgeValueText(value) {
+  if (typeof value === 'string') return value;
+  if (typeof value === 'number' && Number.isFinite(value)) return Number.isInteger(value) ? String(Math.trunc(value)) : String(value);
+  return '';
+}
+
+/**
+ * [EN] The badge a tab or plus button map sets at initialization (docs/Configuration-File.md, "Badges in a configuration"):
+ *      `CYLTabBarItemBadgeValue` ("" none, "dot" a red dot, else the text; a number becomes its text) and `CYLTabBarItemBadgeAttributes`
+ *      (the `CYLBadgeAttributeKey` keys; the value wins over its `value`). `animation`: `CYLTabBarControllerBadgeAnimationType`, used when the
+ *      style has none (never for a dot). null when the map sets neither key. Returns {value, attributes}, the arguments of `cylShowBadgeValue`.
+ * [CN] Tab 或 PlusButton map 在初始化时设置的角标（docs/Configuration-File.md，“配置中的角标”）：`CYLTabBarItemBadgeValue`（"" 无，"dot" 红点，
+ *      其他为文字；数字转为文字）与 `CYLTabBarItemBadgeAttributes`（`CYLBadgeAttributeKey` 的键；前者优先于其中的 `value`）。`animation`：
+ *      `CYLTabBarControllerBadgeAnimationType`，样式中没有动画时使用（红点除外）。两个键都没有时为 null。返回 {value, attributes}，即 `cylShowBadgeValue` 的参数。
+ */
+function cylConfigurationBadge(attributes, animation) {
+  if (!attributes || typeof attributes !== 'object') return null;
+  const value = attributes.CYLTabBarItemBadgeValue;
+  const map = attributes.CYLTabBarItemBadgeAttributes;
+  const hasValue = value !== undefined && value !== null;
+  const hasMap = map && typeof map === 'object' && !Array.isArray(map);
+  if (!hasValue && !hasMap) return null;
+  const style = hasMap ? { ...map } : {};
+  const text = cylBadgeValueText(hasValue ? value : style.value);
+  delete style.value;
+  // [EN] A dot animates only with an animation of its own, as on iOS and Android. [CN] 红点仅在自身指定动画时播放，与 iOS、Android 相同。
+  if (style.animation === undefined && text !== 'dot' && typeof animation === 'string' && animation) style.animation = animation;
+  return { value: text === 'dot' ? '•' : text, attributes: style };
+}
+
+/**
+ * [EN] An offset "{x, y}" from "{x, y}", [x, y] or {horizontal, vertical}; '' when it is none of them.
+ * [CN] 由 "{x, y}"、[x, y] 或 {horizontal, vertical} 得到 "{x, y}"；都不是时为 ''。
+ */
+function cylOffsetText(value) {
+  const numbers = value === undefined || value === null ? null : cylNumbers(value, ['horizontal', 'vertical']);
+  return numbers ? `{${numbers[0]}, ${numbers[1]}}` : '';
+}
+
+/**
  * [EN] One tab, or the plus button, as render data.
  * [CN] 一个 Tab 或 PlusButton 的渲染数据。
  */
@@ -541,7 +616,10 @@ function cylItem(attributes, environment, theme, defaults) {
   const pageIdentifier = String(attributes.CYLTabBarItemPageIdentifier || '') || identifier;
   const title = cylLocalizedTitle(attributes.CYLTabBarItemTitle, environment);
   const selectedTitle = cylLocalizedTitle(attributes.CYLTabBarItemSelectedTitle, environment) || title;
-  const image = cylImagePath(attributes.CYLTabBarItemImage, environment);
+  // [EN] While the bar is dark, `CYLTabBarItemDarkImage` / `CYLTabBarItemSelectedDarkImage` replace the images, as on iOS and Android.
+  // [CN] TabBar 为深色时，`CYLTabBarItemDarkImage` / `CYLTabBarItemSelectedDarkImage` 替换图片，与 iOS、Android 一致。
+  const styled = (light, dark) => cylImagePath((environment.isDark && attributes[dark]) || attributes[light], environment);
+  const image = styled('CYLTabBarItemImage', 'CYLTabBarItemDarkImage');
   const imageInsets = attributes.CYLTabBarItemImageInsets === undefined
     ? defaults.imageInsets
     : cylInsets(attributes.CYLTabBarItemImageInsets);
@@ -557,7 +635,7 @@ function cylItem(attributes, environment, theme, defaults) {
     title,
     selectedTitle,
     image,
-    selectedImage: cylImagePath(attributes.CYLTabBarItemSelectedImage, environment) || image,
+    selectedImage: styled('CYLTabBarItemSelectedImage', 'CYLTabBarItemSelectedDarkImage') || image,
     titleColor: cylColor(attributes.CYLTabBarItemTitleColor) || cylColor(theme.CYLTabBarItemTitleColor),
     selectedTitleColor: cylColor(attributes.CYLTabBarItemSelectedTitleColor)
       || cylColor(theme.CYLTabBarItemSelectedTitleColor),
@@ -577,6 +655,8 @@ function cylItem(attributes, environment, theme, defaults) {
     titleFontStyle: cylFont(attributes.CYLTabBarItemTitleFont),
     selectedTitleFontStyle: cylFont(attributes.CYLTabBarItemSelectedTitleFont) || cylFont(attributes.CYLTabBarItemTitleFont),
     imageSize: cylSize(attributes.CYLTabBarItemImageURLSize),
+    // [EN] The badge of the file, shown once per configuration by the component. [CN] 文件中的角标，由组件对每份配置显示一次。
+    configurationBadge: cylConfigurationBadge(attributes, defaults.badgeAnimationType),
     ...cylIconTint(attributes, theme, defaults),
   };
 }
@@ -678,8 +758,11 @@ function cylReadConfiguration(configuration, environment) {
   const themes = cylThemes(source.CYLTabBarControllerThemes);
   const followsDark = cylIsDark(source, env.systemTheme);
   const themeIdentifier = cylActiveThemeIdentifier(source, themes, followsDark, env.themeIdentifier);
-  const darkIdentifier = source.CYLTabBarControllerDarkThemeIdentifier;
-  const isDark = env.themeIdentifier ? Boolean(darkIdentifier) && themeIdentifier === darkIdentifier : followsDark;
+  const glassValue = source.CYLTabBarControllerStyleType;
+  const onGlass = (typeof glassValue === 'number' ? CYL_STYLE_TYPES[glassValue] : glassValue) === 'liquidGlass';
+  // [EN] Like iOS, a skin's style has no effect on Liquid Glass: the system decides. [CN] 与 iOS 相同，皮肤的样式对液态玻璃不生效，由系统决定。
+  const skinStyle = onGlass ? '' : cylSkinUserInterfaceStyle(source, themes, themeIdentifier);
+  const isDark = skinStyle ? skinStyle === 'dark' : followsDark;
   const theme = themes[themeIdentifier] || {};
   const themedEnvironment = {
     ...env,
@@ -692,6 +775,7 @@ function cylReadConfiguration(configuration, environment) {
     iconRenderingMode: cylRenderingMode(source.CYLTabBarControllerIconRenderingMode),
     iconColor: cylColor(source.CYLTabBarControllerIconColor),
     selectedIconColor: cylColor(source.CYLTabBarControllerSelectedIconColor),
+    badgeAnimationType: typeof source.CYLTabBarControllerBadgeAnimationType === 'string' ? source.CYLTabBarControllerBadgeAnimationType : '',
   };
   const attributesList = cylArray(source.CYLTabBarControllerTabBarItemsAttributes) || [];
   const items = attributesList
@@ -740,9 +824,11 @@ function cylReadConfiguration(configuration, environment) {
     themeIdentifiers: Object.keys(themes).sort((a, b) => String(a).localeCompare(String(b))),
     backgroundColor: themeValues.CYLTabBarBackgroundColor,
     shadowColor: themeValues.CYLTabBarShadowColor,
-    badgeBackgroundColor: themeValues.CYLTabBarItemBadgeBackgroundColor,
-    // [EN] UITabBarItemStateAppearance badgePositionAdjustment, "{x, y}". [CN] 角标偏移，"{x, y}"。
-    badgePositionAdjustment: typeof theme.CYLTabBarItemBadgePositionAdjustment === 'string' ? theme.CYLTabBarItemBadgePositionAdjustment : '',
+    // [EN] The skin's value, else the top level's, as on Android and HarmonyOS. [CN] 先取皮肤的值，否则取顶层的值，与 Android、HarmonyOS 相同。
+    badgeBackgroundColor: themeValues.CYLTabBarItemBadgeBackgroundColor || cylColor(source.CYLTabBarItemBadgeBackgroundColor),
+    // [EN] UITabBarItemStateAppearance badgePositionAdjustment, "{x, y}" (also [x, y]). [CN] 角标偏移，"{x, y}"（也接受 [x, y]）。
+    badgePositionAdjustment: cylOffsetText(theme.CYLTabBarItemBadgePositionAdjustment) || cylOffsetText(source.CYLTabBarItemBadgePositionAdjustment),
+    badgeAnimationType: defaults.badgeAnimationType,
   };
 }
 
@@ -750,6 +836,8 @@ module.exports = {
   CYLTabBarItemStyle: require('./cyl_tab_bar_item_style').CYLTabBarItemStyle,
   CYLGlassLensStyle: require('./cyl_tab_bar_item_style').CYLGlassLensStyle,
   cylReadConfiguration,
+  cylConfigurationBadge,
+  cylBadgeValueText,
   cylAnimationFragment,
   cylPAG,
   cylRive,

@@ -112,7 +112,7 @@ if tabBarController.hasPlusButton(), let plusButton = CYLPlusButton(forOwner: ta
 | ⑤ 角标：没有图片的图片视图不再作为角标的参照，角标对齐整个控件（例如由背景图绘制的按钮）。 | ⑤ Badges: an image view without an image is no longer the badge's reference; the badge follows the whole control (e.g. a button drawn by its background image). |
 | 下图（Example-Rive，临时修改为 2 秒后加载图片）：从上到下依次为加载前、加载 44 pt 图片后、替换为 60 pt 图片后、之后才设置背景图片（标题画在背景上）。 | Below (Example-Rive, changed for this test to load the image after 2 seconds), top to bottom: before the image, after a 44 pt image, after it is replaced by a 60 pt one, and with a background image set later (title on the background). |
 
-![Plus button image loaded later](assets/plusbutton-image-loaded-later.png)
+![Plus button image loaded later](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/plusbutton-image-loaded-later.png)
 
 ## [CN]背景图片按钮：Y 轴代理方法与标题对齐
 ## [EN]Background-image buttons: the Y-axis methods and title alignment
@@ -124,7 +124,7 @@ if tabBarController.hasPlusButton(), let plusButton = CYLPlusButton(forOwner: ta
 | **`+alignsTitleWithTabBarItemTitles`：建议不要实现。** 这种按钮的标题画在背景图上，是图片的一部分，由 UIButton 居中绘制在背景图上。实现并返回 YES 时，库会把标题移到 Tab 标题的中心线上，并使用 Tab 标题的字体和颜色：标题离开图片的中心，落在圆形的下边缘附近（见下文「图标与标题重叠」截图的最后一行），颜色也可能与背景对比不足。不实现（或返回 NO）时，标题保持在背景图的中心。 | **`+alignsTitleWithTabBarItemTitles`: better not implemented.** This kind of button draws its title on the background image, as part of the picture, centered on it by UIButton. Implemented and returning YES, the library moves the title onto the tab titles' center line and gives it their font and colors: the title leaves the middle of the picture for its lower edge (see the last row of the screenshots in "When the icon and the title overlap"), and its color may not contrast with the background. Not implemented (or NO), the title stays in the middle of the background image. |
 | 希望标题与 Tab 标题对齐、位于图片下方时，请用 `setImage(_:for:)`（或 `+cyl_plusButtonWithImage:…`）设置图片，而不是背景图，并实现 `+alignsTitleWithTabBarItemTitles`。Example-PAG 的圆形按钮按此建议没有实现该方法，「菜单」位于圆形中心（下图，液态玻璃，iOS 26.5）。 | To have the title aligned with the tab titles, below the picture, set the picture with `setImage(_:for:)` (or `+cyl_plusButtonWithImage:…`) instead of a background image, and implement `+alignsTitleWithTabBarItemTitles`. Example-PAG's round button follows this and does not implement it: "Menu" sits in the middle of the circle (below, Liquid Glass, iOS 26.5). |
 
-![Example-PAG: the title in the middle of the background image](assets/plusbutton-background-title-centered-pag.png)
+![Example-PAG: the title in the middle of the background image](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/plusbutton-background-title-centered-pag.png)
 
 ```swift
 // 背景图按钮：标题画在图上，按 Y 轴代理方法放置，不实现 alignsTitleWithTabBarItemTitles。
@@ -163,15 +163,15 @@ class BackgroundPlusButton: CYLPlusButton, CYLPlusButtonSubclassing {
 
 经典 TabBar / Classic tab bar (iOS 17.5):
 
-![PlusButton icon and title, classic tab bar](assets/plusbutton-overlap-classic.png)
+![PlusButton icon and title, classic tab bar](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/plusbutton-overlap-classic.png)
 
 扁平样式 / FlatDesign (iOS 26.5):
 
-![PlusButton icon and title, FlatDesign](assets/plusbutton-overlap-flat.png)
+![PlusButton icon and title, FlatDesign](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/plusbutton-overlap-flat.png)
 
 液态玻璃 / Liquid Glass (iOS 26.5):
 
-![PlusButton icon and title, Liquid Glass](assets/plusbutton-overlap-lg.png)
+![PlusButton icon and title, Liquid Glass](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/plusbutton-overlap-lg.png)
 
 ## [CN]同时修复
 ## [EN]Also fixed
@@ -191,19 +191,19 @@ class BackgroundPlusButton: CYLPlusButton, CYLPlusButtonSubclassing {
 |:---|:---|
 | iPhone 17 Pro Max 模拟器，iOS 26.5，液态玻璃，深色模式。PlusButton 居中于「菜单」Tab，高出 TabBar，标题在圆形上，与其他 Tab 标题同一条线（Example-PAG）： | iPhone 17 Pro Max simulator, iOS 26.5, Liquid Glass, Dark Mode. The plus button is centered on the "Menu" tab, raised above the bar, its title on the circle, on the same line as the other tab titles (Example-PAG): |
 
-![Liquid Glass plus button with a background image](assets/plusbutton-background-image-liquid-glass.png)
+![Liquid Glass plus button with a background image](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/plusbutton-background-image-liquid-glass.png)
 
 | 中文 | English |
 |:---|:---|
 | 选中「菜单」：放大镜中的副本与按钮对齐，圆形保持原色（以前玻璃上方的部分会变暗，见「同时修复」）；角标位于圆形右上方，而不是 90 pt 图片的透明边角上。 | "Menu" selected: the copy in the lens lines up with the button and the circle keeps its colors (the part above the glass used to turn dark, see "Also fixed"); the badge sits at the circle's top-right, not at the corner of the 90 pt image's transparent padding. |
 
-![Plus button selected, the lens copy lines up](assets/plusbutton-background-image-liquid-glass-selected.png)
+![Plus button selected, the lens copy lines up](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/plusbutton-background-image-liquid-glass-selected.png)
 
 | 中文 | English |
 |:---|:---|
 | Example-SwiftUI（SwiftUI `App` 生命周期，同一个 PlusButton）： | Example-SwiftUI (SwiftUI `App` life cycle, the same plus button): |
 
-![Example-SwiftUI plus button on Liquid Glass](assets/plusbutton-background-image-liquid-glass-swiftui.png)
+![Example-SwiftUI plus button on Liquid Glass](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/plusbutton-background-image-liquid-glass-swiftui.png)
 
 | 中文 | English |
 |:---|:---|

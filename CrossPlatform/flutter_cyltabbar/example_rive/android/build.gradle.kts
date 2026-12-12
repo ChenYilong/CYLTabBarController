@@ -3,17 +3,17 @@ allprojects {
         google()
         mavenCentral()
         // [EN] Issue #415: SVGAPlayer-Android is only on JitPack. [CN] Issue #415：SVGAPlayer-Android 只在 JitPack 上。
-        maven("https://jitpack.io") { content { includeGroup("com.github.yyued") } }
+        maven("https://jitpack.io") { content { includeGroup("com.github.yyued"); includeGroup("com.github.ChenYilong"); includeGroup("com.github.ChenYilong.CYLDeallocBlockExecutor") } }
     }
 }
 
-// [EN] The root project, the app and the flutter_cyltabbar plugin lock their dependencies (gradle.lockfile next to each
+// [EN] The root project, the app and the cyl_tab_bar_controller plugin lock their dependencies (gradle.lockfile next to each
 //      build file). LENIENT: a new Flutter SDK or plugin version updates the build instead of failing it; refresh with
-//      `./gradlew dependencies :app:dependencies :flutter_cyltabbar:dependencies --write-locks`.
-// [CN] 根工程、App 与 flutter_cyltabbar 插件锁定依赖（各构建文件旁的 gradle.lockfile）。LENIENT：Flutter SDK 或插件升级时继续构建而不是失败；
-//      用 `./gradlew dependencies :app:dependencies :flutter_cyltabbar:dependencies --write-locks` 更新。
+//      `./gradlew dependencies :app:dependencies :cyl_tab_bar_controller:dependencies --write-locks`.
+// [CN] 根工程、App 与 cyl_tab_bar_controller 插件锁定依赖（各构建文件旁的 gradle.lockfile）。LENIENT：Flutter SDK 或插件升级时继续构建而不是失败；
+//      用 `./gradlew dependencies :app:dependencies :cyl_tab_bar_controller:dependencies --write-locks` 更新。
 allprojects {
-    if (this == rootProject || name == "app" || name == "flutter_cyltabbar") {
+    if (this == rootProject || name == "app" || name == "cyl_tab_bar_controller") {
         dependencyLocking {
             lockAllConfigurations()
             lockMode.set(LockMode.LENIENT)

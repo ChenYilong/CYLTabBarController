@@ -13,6 +13,12 @@
 // docs-binding:end
 
 import UIKit
+#if canImport(CYLUtilsKit)
+import CYLUtilsKit
+#endif
+#if canImport(CYLBadge)
+import CYLBadge
+#endif
 import ImageIO
 import CryptoKit
 
@@ -540,6 +546,24 @@ extension UIImage {
     }
 
     /**
+     * [EN] `templateImage` painted with `tintColor`, as an original-mode image; a dynamic color gives a light / dark pair (only these two, no increased-contrast variant). Use it where UIKit ignores a view's tint, as inside an iOS 27 tab button.
+     * [CN] 用 `tintColor` 为 `templateImage` 着色，返回原图渲染的图片；动态颜色生成浅色/深色图片对（只解析这两种，不含增强对比度变体）。用于 UIKit 忽略视图着色的位置，例如 iOS 27 的 Tab 按钮内部。
+     */
+    @objc(cyl_imageWithTemplateImage:tintColor:)
+    public class func cylImage(withTemplate templateImage: UIImage?, tintColor: UIColor) -> UIImage? {
+        guard let templateImage, templateImage.size.width > 0, templateImage.size.height > 0 else {
+            return nil
+        }
+        let lightColor = tintColor.resolvedColor(with: UITraitCollection(userInterfaceStyle: .light))
+        let darkColor = tintColor.resolvedColor(with: UITraitCollection(userInterfaceStyle: .dark))
+        let light = tintedBitmap(variant(of: templateImage, for: .light), color: lightColor)
+        guard lightColor != darkColor else {
+            return light
+        }
+        return cylImage(withLight: light, dark: tintedBitmap(variant(of: templateImage, for: .dark), color: darkColor))
+    }
+
+    /**
      * [EN] The image of `imageInfo` (a name or an image) with the dark one of `darkImageInfo`.
      * [CN] `imageInfo`（名称或图片）对应的图片，以及 `darkImageInfo` 对应的深色图片。
      */
@@ -651,6 +675,18 @@ extension UIImage {
 
     // MARK: - Private
 
+    private class func tintedBitmap(_ image: UIImage, color: UIColor) -> UIImage {
+        // [EN] Drawn into a bitmap: registering a variant keeps only the bitmap, not a pending tint.
+        // [CN] 绘制为位图：注册外观变体时只保留位图，不保留尚未应用的着色。
+        let format = UIGraphicsImageRendererFormat.preferred()
+        format.scale = image.scale
+        format.opaque = false
+        let tinted = image.withTintColor(color, renderingMode: .alwaysOriginal)
+        return UIGraphicsImageRenderer(size: image.size, format: format).image { _ in
+            tinted.draw(in: CGRect(origin: .zero, size: image.size))
+        }.withRenderingMode(.alwaysOriginal)
+    }
+
     private class func image(with color: UIColor, size: CGSize, cornerRadius: CGFloat,
                              renderingMode: UIImage.RenderingMode) -> UIImage? {
         let lightColor = color.resolvedColor(with: UITraitCollection(userInterfaceStyle: .light))
@@ -697,7 +733,11 @@ extension UIImage {
         }
         let traits = UITraitCollection(traitsFrom: [UITraitCollection(displayScale: image.scale),
                                                     UITraitCollection(userInterfaceStyle: style)])
-        return imageAsset.image(with: traits).withRenderingMode(image.renderingMode)
+        // [EN] `image(with:)` can return nil although it is declared non-optional: the original-mode copy of a catalog
+        //      image knows only the appearance it was made in. The image itself is the variant then.
+        // [CN] `image(with:)` 虽声明为非可选，仍可能返回 nil：资源目录图片的原图渲染副本只包含创建时的外观。此时图片本身即该变体。
+        let found: UIImage? = imageAsset.image(with: traits)
+        return found?.withRenderingMode(image.renderingMode) ?? image
     }
 
     private class func darkImageName(for name: String) -> String? {
@@ -715,7 +755,10 @@ extension UIImage {
             return false
         }
         let light = imageAsset.image(with: UITraitCollection(userInterfaceStyle: .light))
-        let dark = imageAsset.image(with: UITraitCollection(userInterfaceStyle: .dark))
+        let found: UIImage? = imageAsset.image(with: UITraitCollection(userInterfaceStyle: .dark))
+        guard let dark = found else {
+            return false
+        }
         return light !== dark && light.cgImage !== dark.cgImage
     }
 

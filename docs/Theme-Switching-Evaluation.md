@@ -226,12 +226,12 @@
 | 使用时要注意：皮肤对动画的修改请放在 `-cyl_themeDidChangeByManager:identifier:theme:` 中、调用 `super` 之后，或控制器视图的 `cyl_themeDidChangeBlock` 中。`CYLThemeDidChangeNotification` 比它先发出，在通知中修改的动画会被 `CYLTheme` 记为 App 的原始外观，切回时恢复错误（Example-Rive 第一版就是这样）。节日皮肤的图标显示在动画之上（`-setTabBarItemIcon:selectedIcon:size:atIndex:`，来自 #777），会遮住动画，因此这里的演示使用配色皮肤。 | One thing to watch: make a skin's animation changes in `-cyl_themeDidChangeByManager:identifier:theme:`, after calling `super`, or in the `cyl_themeDidChangeBlock` of the controller's view. `CYLThemeDidChangeNotification` is posted before it, and an animation changed in the notification is saved by `CYLTheme` as the app's original look, so going back restores the wrong one (the first version of the Example-Rive change did this). A holiday skin's icons are shown over the animations (`-setTabBarItemIcon:selectedIcon:size:atIndex:`, from #777) and hide them, so these demos use a color skin. |
 | 尚未验证：真机；经典样式（iOS 25 及以前）下动画 Tab 的换肤；Rive 的主题颜色（课程的 `icons.riv` 没有 view model，所以 `CYLTabBarAnimationColors` 没有目标）。`testAnInPlaceUpdateWithAnAnimationKeyGivesTheTabTheNewFile` 在测试宿主中仍被跳过。 | Not verified: a real device; theming of animated tabs in the classic style (iOS 25 and earlier); Rive theme colors (the course's `icons.riv` has no view model, so `CYLTabBarAnimationColors` has nothing to act on). `testAnInPlaceUpdateWithAnAnimationKeyGivesTheTabTheNewFile` is still skipped in the test host. |
 
-![Example-PAG, Grapefruit skin / Example-PAG 西柚皮肤](assets/theme-switching-pag-grapefruit.png)
+![Example-PAG, Grapefruit skin / Example-PAG 西柚皮肤](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/theme-switching-pag-grapefruit.png)
 
-![Example-Rive, Grapefruit skin / Example-Rive 西柚皮肤](assets/theme-switching-rive-grapefruit.png)
+![Example-Rive, Grapefruit skin / Example-Rive 西柚皮肤](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/theme-switching-rive-grapefruit.png)
 
-![Example-SwiftUI-Rive, Grapefruit skin / Example-SwiftUI-Rive 西柚皮肤](assets/theme-switching-swiftui-rive-grapefruit.png)
+![Example-SwiftUI-Rive, Grapefruit skin / Example-SwiftUI-Rive 西柚皮肤](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/theme-switching-swiftui-rive-grapefruit.png)
 
-![ObjC demo, Liquid Glass, Grapefruit skin / ObjC Demo 液态玻璃 西柚皮肤](assets/theme-switching-objc-liquid-glass-grapefruit.png)
+![ObjC demo, Liquid Glass, Grapefruit skin / ObjC Demo 液态玻璃 西柚皮肤](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/theme-switching-objc-liquid-glass-grapefruit.png)
 
-![ObjC demo, FlatDesign, Grapefruit skin / ObjC Demo 扁平样式 西柚皮肤](assets/theme-switching-objc-flat-design-grapefruit.png)
+![ObjC demo, FlatDesign, Grapefruit skin / ObjC Demo 扁平样式 西柚皮肤](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/theme-switching-objc-flat-design-grapefruit.png)

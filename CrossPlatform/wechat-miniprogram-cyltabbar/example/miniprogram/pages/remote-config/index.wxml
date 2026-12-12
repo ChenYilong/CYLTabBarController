@@ -1,0 +1,9 @@
+<!-- UNVERIFIED: written statically on 2026-12-07, never compiled or run (no WeChat DevTools run). docs/Remote-Config-Example.md. -->
+<!-- [EN] The standalone Remote Config demo: the tab bar and the line that says which source gave its values. [CN] 独立的 Remote Config 演示：TabBar，以及说明值来自哪个来源的一行文字。 -->
+<view class="cyl-remote-page">
+  <view class="cyl-remote-body">
+    <text class="cyl-remote-title" aria-role="heading">{{title}}</text>
+    <text class="cyl-remote-status" id="cyl-remote-config-status">{{status}}</text>
+  </view>
+  <cyl-tab-bar id="cyl-remote-tab-bar" configuration="{{configuration}}" symbols-by-theme="{{symbolsByTheme}}" selected-identifier="{{selected}}" bind:select="cylOnSelect" />
+</view>

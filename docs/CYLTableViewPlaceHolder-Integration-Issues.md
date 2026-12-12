@@ -38,7 +38,7 @@
 
 | 每个列表使用一种动画类型（`CYLDemoPlaceholderAnimation`），全部类型都有列表使用：Lottie（首页、扁平样式列表、图库重复点击列表）、PAG（同城、扁平样式演示页）、Rive（消息、Pop/Push 演示）、GIF（我的、图库）。 | Every list uses one animation type (`CYLDemoPlaceholderAnimation`), and every type is used: Lottie (Home, the FlatDesign list, the gallery's reselect list), PAG (Nearby, the FlatDesign demo page), Rive (Message, the Pop/Push demo), GIF (Me, the gallery). |
 
-![Refresh icons: Lottie, PAG, Rive, GIF](assets/cyltableviewplaceholder-refresh-icons-ios.png)
+![Refresh icons: Lottie, PAG, Rive, GIF](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/cyltableviewplaceholder-refresh-icons-ios.png)
 
 ## 集成状态 / Status
 
@@ -52,13 +52,13 @@
 |:---|:---|
 | 示例启动参数 `-CYLDemoHoldRefresh YES` 让每个列表开始刷新并保持刷新状态，`-CYLDemoSelectedTab <identifier>`（`home`、`city`、`message`、`CYLMineViewController`）在启动 2 秒后登录并选中该 Tab；再次点击已选中的 Tab 也会回到顶部并开始刷新。从上到下：首页 Lottie（`CYLRefreshMaterialSpinner.json`，细弧旋转）、同城 PAG（`CYLPlaceholderProgress.pag`）、消息 Rive（`CYLRefreshIcon.riv`）、我的 GIF（`CYLRefreshRing.gif`，深色模式页面）。每个都录屏 2.5 秒确认：Lottie、Rive、GIF 图标在动；PAG 圆环在各帧之间几乎不变（问题 4）。 | The example's launch argument `-CYLDemoHoldRefresh YES` makes every list start refreshing and stay refreshing, and `-CYLDemoSelectedTab <identifier>` (`home`, `city`, `message`, `CYLMineViewController`) logs in and selects that tab 2 s after launch; a second tap on the selected tab also scrolls back to the top and starts refreshing. Top to bottom: Home Lottie (`CYLRefreshMaterialSpinner.json`, a thin turning arc), Nearby PAG (`CYLPlaceholderProgress.pag`), Messages Rive (`CYLRefreshIcon.riv`), Me GIF (`CYLRefreshRing.gif`, a dark-mode page). Each was recorded for 2.5 s: the Lottie, Rive and GIF icons move; the PAG ring barely changes from frame to frame (issue 4). |
 
-![Refresh icons at 40ec453: Lottie, PAG, Rive, GIF](assets/cyltableviewplaceholder-refresh-icons-40ec453-ios.png)
+![Refresh icons at 40ec453: Lottie, PAG, Rive, GIF](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/cyltableviewplaceholder-refresh-icons-40ec453-ios.png)
 
 | 中文 | English |
 |:---|:---|
 | **再次点击刷新**（2026-11-12，`511e423`，干净编译，本地 macOS 27.3、Xcode 27.2，iOS 26.1 iPhone 17 Pro）：用 `-CYLDemoSelectedTab` 依次打开首页、同城、消息、我的，录屏中点击已选中的 Tab 一次，每个页面都回到顶部并显示刷新头（「Loading...」与该页的刷新图标），约 1 秒后结束（「Last update: Today」）。从上到下：首页 Lottie、同城 PAG（圆环中的黄色进度段在变化）、消息 Rive、我的 GIF。 | **Second tap refreshes** (2026-11-12, `511e423`, clean build, locally on macOS 27.3 with Xcode 27.2, iOS 26.1 iPhone 17 Pro): Home, Nearby, Messages and Me opened in turn with `-CYLDemoSelectedTab`, and one tap on the selected tab while recording: every page scrolls to the top and shows its refresh header ("Loading..." and that page's refresh icon), which ends about 1 s later ("Last update: Today"). Top to bottom: Home Lottie, Nearby PAG (the yellow progress segment in the ring moves), Messages Rive, Me GIF. |
 
-![Second tap on the selected tab refreshes: Lottie, PAG, Rive, GIF](assets/demo-second-tap-refresh-ios.png)
+![Second tap on the selected tab refreshes: Lottie, PAG, Rive, GIF](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/demo-second-tap-refresh-ios.png)
 
 ## 刷新图标（`2e748b7`） / Refresh icons (`2e748b7`)
 
@@ -66,7 +66,7 @@
 |:---|:---|
 | 2026-11-12，`2e748b7`（PR #22），干净编译，本地 macOS 27.3、Xcode 27.2，iOS 26.1 iPhone 17 Pro，`-CYLDemoHoldRefresh YES -CYLDemoSelectedTab <identifier>`。从上到下：首页 Lottie、同城 PAG、消息 Rive（箭头在透明背景上旋转，问题 2 已修复）、我的 GIF（与文字重叠，问题 5）。 | 2026-11-12, `2e748b7` (PR #22), clean build, locally on macOS 27.3 with Xcode 27.2, iOS 26.1 iPhone 17 Pro, `-CYLDemoHoldRefresh YES -CYLDemoSelectedTab <identifier>`. Top to bottom: Home Lottie, Nearby PAG, Messages Rive (the arrow turns on a transparent background, issue 2 fixed), Me GIF (overlaps the text, issue 5). |
 
-![Refresh icons at 2e748b7: Lottie, PAG, Rive, GIF](assets/cyltableviewplaceholder-refresh-icons-2e748b7-ios.png)
+![Refresh icons at 2e748b7: Lottie, PAG, Rive, GIF](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/cyltableviewplaceholder-refresh-icons-2e748b7-ios.png)
 
 ## 问题 / Issues
 
@@ -81,7 +81,7 @@
 | 不由该库引起（仅记录）：`pod install` 提示 `libpag (4.5.102)` 的 LICENSE 文件无法读取（libpag 的 podspec）；RiveRuntime 的 umbrella header 警告其中的 `._*` 文件，是本机所在磁盘生成的 AppleDouble 文件，不是该库的问题。 | Not caused by the library (noted only): `pod install` says the LICENSE of `libpag (4.5.102)` cannot be read (libpag's podspec); RiveRuntime's umbrella header warns about `._*` files, AppleDouble files this machine's disk creates, not the library. |
 | 部分完成（2026-11-12）：无数据占位图——示例新增启动参数 `-CYLDemoPlaceholderPreview lottie|pag|rive|gif`，全屏显示该类型的空列表占位图（示例列表总有数据，占位图不会自己出现）。四种类型都在播放（截图从左到右：Lottie、PAG、Rive、GIF）；Rive 以前从不播放（示例没有传 `legacy` 选项，已修复），播放后又显示 700×700 深灰色方块（文件自带画板背景，已在 CYLTableViewPlaceHolder PR #24 修复）。TODO：无网络占位图与顶部红条只在设备断网时出现，模拟器使用 Mac 的网络，仍需在真机上关闭网络后截图确认。 | Partly done (2026-11-12): the empty-data placeholder — the example gets the launch argument `-CYLDemoPlaceholderPreview lottie|pag|rive|gif`, which shows that kind's empty-list placeholder full screen (the example lists always have data, so it never shows on its own). All four kinds play (screenshot, left to right: Lottie, PAG, Rive, GIF); Rive never played before (the example passed no `legacy` option; fixed), and once playing it showed a 700 × 700 dark grey square (the file's own artboard background; fixed in CYLTableViewPlaceHolder PR #24). TODO: the no-network placeholder and the red bar appear only when the device is offline; the simulator uses the Mac's network, so they still need a screenshot on a device with the network off. |
 
-![Empty-list placeholders: Lottie, PAG, Rive, GIF](assets/cyltableviewplaceholder-empty-placeholders-ios.png)
+![Empty-list placeholders: Lottie, PAG, Rive, GIF](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/cyltableviewplaceholder-empty-placeholders-ios.png)
 
 | 中文 | English |
 |:---|:---|
