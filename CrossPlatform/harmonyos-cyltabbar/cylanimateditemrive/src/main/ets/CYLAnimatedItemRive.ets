@@ -523,7 +523,7 @@ export class CYLAnimatedItemRivePlayer extends CYLAnimatedItemPlayer {
       if (fixedOffMs >= 0) {
         this.deactivateTimer = setTimeout(turnOn, fixedOffMs);
       } else {
-        this.cylWaitForOffPass(view, 0, duration, turnOn);
+        this.cylWaitForOffPass(view, Date.now(), duration, turnOn);
       }
     } else {
       this.cylReset(view);
@@ -642,10 +642,14 @@ export class CYLAnimatedItemRivePlayer extends CYLAnimatedItemPlayer {
    *      `isPlaying()` every frame on the cancellable `deactivateTimer`.
    * [CN] 在 NO 窗口结束（`cylRiveOffWindowEnds`，上限为输入的 `activeDuration`）时调用 `turnOn`，在可取消的 `deactivateTimer` 上每帧轮询 `isPlaying()`。
    */
-  private cylWaitForOffPass(view: RiveAnimationView, elapsedMs: number, activeDuration: number, turnOn: () => void): void {
+  private cylWaitForOffPass(view: RiveAnimationView, startedAtMs: number, activeDuration: number, turnOn: () => void): void {
     this.deactivateTimer = setTimeout(() => {
       this.deactivateTimer = -1;
-      const elapsed: number = elapsedMs + CYL_RIVE_OFF_POLL_MS;
+      // [EN] The clock, not 16 ms per tick: a busy page fires the timer later than that, so counting ticks made the window
+      //      last longer than the loop period, and the next pass cancelled it before the boolean ever turned on (the icons.riv
+      //      dark tags never animated). [CN] 用时钟而不是每次 16 ms：页面繁忙时定时器会晚触发，按次数累计会使窗口超过循环周期，
+      //      下一遍在布尔值打开之前就把它取消了（icons.riv 深色标签从不播放）。
+      const elapsed: number = Date.now() - startedAtMs;
       let settled = true;
       try {
         settled = this.riveView !== view || !view.isPlaying();
@@ -655,7 +659,7 @@ export class CYLAnimatedItemRivePlayer extends CYLAnimatedItemPlayer {
       if (cylRiveOffWindowEnds(elapsed, settled, activeDuration)) {
         turnOn();
       } else {
-        this.cylWaitForOffPass(view, elapsed, activeDuration, turnOn);
+        this.cylWaitForOffPass(view, startedAtMs, activeDuration, turnOn);
       }
     }, CYL_RIVE_OFF_POLL_MS);
   }
