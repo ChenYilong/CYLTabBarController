@@ -339,6 +339,45 @@ class CYLTabBarHostViewTest {
         assertEquals(1, taps)
     }
 
+    /**
+     * [EN] A plus button that only the routed file describes, with an image name that resolves to nothing: it is shown with
+     *      the default image, its tap reaches `didTapPlusButton`, and its page reports -1 with its page ID.
+     * [CN] 只在路由指向的文件中描述、图片名找不到图片的 PlusButton：使用默认图片显示，点击会调用 `didTapPlusButton`，其页面报告 -1 与页面 ID。
+     */
+    @Test
+    fun plusButtonOfTheRoutedFileGetsItsActionAndADefaultImage() = withActivity { activity ->
+        File(activity.filesDir, "cyl-host-routed.json").writeText(JSONObject(mapOf(
+            CYLConstants.CYLTabBarControllerTabBarItemsAttributes to listOf(mapOf(CYLConstants.CYLTabBarItemTitle to "Home"), mapOf(CYLConstants.CYLTabBarItemTitle to "Me")),
+            CYLConstants.CYLTabBarControllerPlusButton to mapOf(
+                CYLConstants.CYLTabBarItemTitle to "Check",
+                CYLConstants.CYLTabBarItemImage to "cyl_no_such_image",
+                CYLConstants.CYLTabBarItemPageIdentifier to "selfcheck",
+            ),
+        )).toString())
+        val host = hostView(activity)
+        var taps = 0
+        val selected = ArrayList<Pair<Int, String>>()
+        host.didTapPlusButton = { taps++ }
+        host.didSelectTab = { index, identifier -> selected.add(index to identifier) }
+        host.configuration = mapOf(
+            CYLConstants.CYLTabBarControllerContext to "host-test-routed-plus",
+            CYLConstants.CYLTabBarControllerConfigurationRoute to "sandbox:Documents/cyl-host-routed.json",
+        )
+        val controller = waitForController(host)
+        val plusButton = controller.tabBar.plusButton
+        assertNotNull(plusButton)
+        assertNotNull(plusButton!!.imageView.drawable)
+        plusButton.plusChildViewControllerButtonClicked()
+        assertEquals(1, taps)
+        assertTrue((-1 to "selfcheck") in selected)
+    }
+
+    @Test
+    fun plusButtonWithoutAnImageNameIsNotRegistered() = withActivity { activity ->
+        CYLPlusButton.cyl_registerPlusButtonWithAttributes(activity, mapOf(CYLConstants.CYLTabBarItemTitle to "A"), null, "host-test-no-image")
+        assertNull(CYLPlusButton.plusButtonForTabBarContext("host-test-no-image", activity))
+    }
+
     @Test
     fun eachContextKeepsItsOwnPlusButton() = withActivity { activity ->
         var tapsA = 0

@@ -78,6 +78,20 @@ static NSString *CYLHostTestsDrawnColorOf(UIColor *color) {
     XCTAssertEqualObjects([plusButton titleForState:UIControlStateNormal], @"Post");
 }
 
+/// [EN] An image name that resolves to nothing: the plus button is still shown, with the system "ellipsis".
+/// [CN] 图片名找不到图片时：PlusButton 仍会显示，使用系统的 "ellipsis"。
+- (void)testPlusButtonWithAnImageNameThatResolvesToNothingGetsTheDefaultImage {
+    NSDictionary *configuration = @{
+        CYLTabBarControllerContext : @"host-tests-missing-image",
+        CYLTabBarControllerTabBarItemsAttributes : @[ @{ CYLTabBarItemTitle : @"A" }, @{ CYLTabBarItemTitle : @"B" } ],
+        CYLTabBarControllerPlusButton : @{ CYLTabBarItemTitle : @"Check", CYLTabBarItemImage : @"cyl-no-such-image" },
+    };
+    XCTAssertNotNil([CYLTabBarController tabBarControllerWithConfiguration:configuration]);
+    CYLPlusButton *plusButton = [CYLPlusButton plusButtonForTabBarContext:@"host-tests-missing-image"];
+    XCTAssertNotNil(plusButton);
+    XCTAssertNotNil([plusButton imageForState:UIControlStateNormal]);
+}
+
 - (void)testPlusButtonWithoutAnImageIsNotRegistered {
     [CYLPlusButton cyl_registerPlusButtonWithAttributes:@{ CYLTabBarItemTitle : @"No image" } action:nil context:@"host-tests-no-image"];
     XCTAssertNil([CYLPlusButton plusButtonForTabBarContext:@"host-tests-no-image"]);

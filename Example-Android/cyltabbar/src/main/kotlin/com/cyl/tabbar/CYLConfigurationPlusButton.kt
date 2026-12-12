@@ -14,11 +14,12 @@ import androidx.fragment.app.Fragment
  *      path or a Drawable), and optionally `CYLTabBarItemSelectedTitle` and `CYLTabBarItemSelectedTitleColor` ("#RRGGBB" or
  *      a color Int). It is registered for the configuration's `CYLTabBarControllerContext` before the tabs are set: give the
  *      configuration its own context. `CYLTabBarControllerPlusButtonAction` (code only, `(CYLPlusButton) -> Unit`) runs on
- *      each tap. Without an image, nothing is registered.
+ *      each tap. Without an image, nothing is registered; an image name that resolves to nothing gives the library's
+ *      `cyl_tab_more`, with a warning.
  * [CN] `CYLTabBarControllerPlusButton` 的 PlusButton，只用配置（文件、URL、React Native 或 Flutter）也能显示，与 iOS 相同。map 包含
  *      `CYLTabBarItemTitle`、`CYLTabBarItemImage`（名称、"system:<name>"、文件路径或 Drawable），可选 `CYLTabBarItemSelectedTitle` 与
  *      `CYLTabBarItemSelectedTitleColor`（"#RRGGBB" 或颜色 Int）。在设置 Tab 之前为配置的 `CYLTabBarControllerContext` 注册：请为配置设置独立的
- *      context。`CYLTabBarControllerPlusButtonAction`（仅代码，`(CYLPlusButton) -> Unit`）在每次点击时执行。没有图片时不注册。
+ *      context。`CYLTabBarControllerPlusButtonAction`（仅代码，`(CYLPlusButton) -> Unit`）在每次点击时执行。没有图片时不注册；图片名找不到图片时使用库的 `cyl_tab_more` 并打印警告。
  */
 class CYLConfigurationPlusButton(context: Context, private val action: ((CYLPlusButton) -> Unit)?) : CYLPlusButton(context) {
 
@@ -223,6 +224,18 @@ class CYLConfigurationPlusButton(context: Context, private val action: ((CYLPlus
             else -> null
         }
 
+        /**
+         * [EN] A named image that resolves to nothing: the library's `cyl_tab_more`, with a warning, so the plus button is still
+         *      shown (a tab with such an image is shown too, with its title). No image named: nothing.
+         * [CN] 写了图片名但找不到图片时：使用库的 `cyl_tab_more` 并打印警告，PlusButton 仍会显示（这样的 Tab 也会显示其标题）。没有写图片名时：无。
+         */
+        private fun fallbackImage(viewContext: Context, attributes: Map<*, *>, backgroundImage: Drawable?): Drawable? {
+            val named = attributes[CYLConstants.CYLTabBarItemImage]
+            if (backgroundImage != null || named == null || (named is String && named.isEmpty())) return null
+            android.util.Log.w("CYLTabBarController", "configuration: no image for ${CYLConstants.CYLTabBarControllerPlusButton} ${CYLConstants.CYLTabBarItemImage} \"$named\", the default one is used")
+            return androidx.core.content.ContextCompat.getDrawable(viewContext, R.drawable.cyl_tab_more)
+        }
+
         private fun number(value: Any?): Float? = when (value) {
             is Number -> value.toFloat()
             is String -> value.trim().toFloatOrNull()
@@ -232,8 +245,8 @@ class CYLConfigurationPlusButton(context: Context, private val action: ((CYLPlus
         private fun flag(value: Any?): Boolean? = CYLTabBarConfiguration.boolValue(value)
 
         internal fun register(viewContext: Context, attributes: Map<*, *>, action: ((CYLPlusButton) -> Unit)?, tabBarContext: String?) {
-            val image = drawable(viewContext, attributes[CYLConstants.CYLTabBarItemImage])
             val backgroundImage = drawable(viewContext, attributes[CYLConstants.CYLPlusButtonBackgroundImage])
+            val image = drawable(viewContext, attributes[CYLConstants.CYLTabBarItemImage]) ?: fallbackImage(viewContext, attributes, backgroundImage)
             if (image == null && backgroundImage == null) return
             fun color(key: String): Int? = when (val color = attributes[key]) {
                 is Int -> color
@@ -269,9 +282,10 @@ class CYLConfigurationPlusButton(context: Context, private val action: ((CYLPlus
 /**
  * [EN] `+[CYLPlusButton cyl_registerPlusButtonWithAttributes:action:context:]`: registers a plus button described by the
  *      attributes of `CYLTabBarControllerPlusButton` (see [CYLConfigurationPlusButton]) for `tabBarContext`, with `action`
- *      run on each tap. Without an image, nothing is registered.
+ *      run on each tap. Without an image, nothing is registered; an image name that resolves to nothing gives the library's
+ *      `cyl_tab_more`, with a warning.
  * [CN] 用 `CYLTabBarControllerPlusButton` 的属性（见 [CYLConfigurationPlusButton]）为 `tabBarContext` 注册 PlusButton，每次点击执行
- *      `action`。没有图片时不注册。
+ *      `action`。没有图片时不注册；图片名找不到图片时使用库的 `cyl_tab_more` 并打印警告。
  */
 fun CYLPlusButton.Companion.cyl_registerPlusButtonWithAttributes(
     context: Context,
