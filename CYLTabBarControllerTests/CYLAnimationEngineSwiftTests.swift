@@ -784,6 +784,57 @@ final class CYLAnimationEndCallbackTests: XCTestCase {
         XCTAssertEqual(resumedEvents, 1, "the host's resume continues it")
     }
 
+    /// [EN] The host resumes just before the 2 s safety net fires, and many items wait for their build (3 per frame): the net must not
+    ///      pause an item the host has already resumed. It did: the icon was built paused with the list at rest, and nothing resumed it
+    ///      (docs/Animated-Item.md, B31: 2 icons left paused in 2 of 6 runs).
+    /// [CN] 宿主恰好在 2 秒保护触发之前恢复，且许多条目在等待创建（每帧 3 个）：保护不得暂停宿主已经恢复的条目。此前会这样：
+    ///      列表静止时图标在暂停状态下创建，之后没有任何恢复（docs/Animated-Item.md，B31：6 次运行中有 2 次留下 2 个暂停的图标）。
+    func testTheSafetyNetDoesNotPauseAnItemTheHostHasResumed() throws {
+        let url = try XCTUnwrap(cylTestRemoteURL(host: "example.com", path: "net-\(UUID().uuidString).ending"))
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 320, height: 480))
+        window.isHidden = false
+        defer { window.isHidden = true }
+        func makeItem() -> CYLAnimatedItemView {
+            let item = CYLAnimatedItemView(frame: CGRect(x: 0, y: 0, width: 200, height: 44))
+            item.animationSource = makeFactory()
+            item.iconSize = CGSize(width: 24, height: 24)
+            window.addSubview(item)
+            return item
+        }
+        func rest(_ seconds: TimeInterval) { RunLoop.main.run(until: Date(timeIntervalSinceNow: max(0, seconds))) }
+        let first = makeItem()
+        first.animationURL = url
+        (first.animationView as? CYLEndingPlayableView)?.backgroundColor = .red
+        first.layoutIfNeeded()
+        first.playAnimation()
+        first.pauseAnimation()
+        rest(0.6)
+
+        let started = CACurrentMediaTime()
+        let items = (0..<60).map { _ -> CYLAnimatedItemView in
+            let item = makeItem()
+            item.pauseAnimation()
+            item.animationURL = url
+            item.playAnimation()
+            item.layoutIfNeeded()
+            return item
+        }
+        XCTAssertTrue(items.allSatisfy { $0.animationView is UIImageView }, "every item shows the still")
+        rest(1.8 - (CACurrentMediaTime() - started))
+        // [EN] On a machine too slow to resume before the net fires there is nothing to check. [CN] 机器太慢、来不及在保护触发前恢复时，无可检查。
+        try XCTSkipUnless(CACurrentMediaTime() - started < 1.95 && items.allSatisfy { $0.animationView is UIImageView },
+                          "the 2 s safety net fired before the resume")
+        var pausedAfterResume = 0
+        let observer = NotificationCenter.default.addObserver(forName: Notification.Name("cyl.animation.didPause"), object: nil, queue: nil) { note in
+            if let item = note.object as? CYLAnimatedItemView, items.contains(where: { $0 === item }) { pausedAfterResume += 1 }
+        }
+        defer { NotificationCenter.default.removeObserver(observer) }
+        items.forEach { $0.resumeAnimation() }
+        rest(1.2)
+        XCTAssertTrue(items.allSatisfy { ($0.animationView as? CYLEndingPlayableView)?.isPlayingNow == true }, "every engine view is built and plays")
+        XCTAssertEqual(pausedAfterResume, 0, "no item is paused again after the host's resume")
+    }
+
     func testTheItemReportsOnAnimationEndOnlyForAPlayOncePass() throws {
         let item = CYLAnimatedItemView(frame: CGRect(x: 0, y: 0, width: 200, height: 44))
         item.animationSource = makeFactory()

@@ -2829,8 +2829,11 @@ open class CYLAnimatedItemView: UIControl, CYLAnimatedItemContent, CYLAnimatedIt
             guard let self, let placeholder, self.deferredBuildPending, placeholder === self.storedAnimationView,
                   self.isOnScreenForDeferredBuild else { return }
             // [EN] The pause may still hold (a long scroll): the view is built and paused again, so it does not play while the list moves.
-            // [CN] 暂停可能仍然有效（长时间滚动）：创建视图后再次暂停，列表移动期间不会播放。
-            self.deferredBuildStaysPaused = true
+            //      A host that has resumed meanwhile (the item still waits for its build, 3 per frame) is not paused again: nothing
+            //      would resume it.
+            // [CN] 暂停可能仍然有效（长时间滚动）：创建视图后再次暂停，列表移动期间不会播放。宿主此间已恢复的条目（仍在等待创建，每帧 3 个）
+            //      不再暂停：之后不会有任何恢复。
+            self.deferredBuildStaysPaused = self.pausedByScroll
             CYLAnimatedItemDeferredBuilds.shared.add(self)
         }
         return true
