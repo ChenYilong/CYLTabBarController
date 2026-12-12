@@ -830,7 +830,14 @@ final class CYLAnimationEndCallbackTests: XCTestCase {
         }
         defer { NotificationCenter.default.removeObserver(observer) }
         items.forEach { $0.resumeAnimation() }
-        rest(1.2)
+        // [EN] Until every view is built (3 per frame; a slow machine needs seconds) and the 2 s mark of the net has passed.
+        // [CN] 等到所有视图都已创建（每帧 3 个；慢的机器需要数秒）且保护的 2 秒时刻已过。
+        let deadline = CACurrentMediaTime() + 20
+        while CACurrentMediaTime() < deadline,
+              CACurrentMediaTime() - started < 2.5 || !items.allSatisfy({ $0.animationView is CYLEndingPlayableView }) {
+            rest(0.05)
+        }
+        rest(0.3)
         XCTAssertTrue(items.allSatisfy { ($0.animationView as? CYLEndingPlayableView)?.isPlayingNow == true }, "every engine view is built and plays")
         XCTAssertEqual(pausedAfterResume, 0, "no item is paused again after the host's resume")
     }
