@@ -34,7 +34,7 @@ yarn android
 
 ### iOS
 
-For iOS the dependencies are Swift packages (UNVERIFIED, 2026-12-06). Before the first build, generate them in this folder:
+For iOS the dependencies are Swift packages (built for the simulator on a Mac with Xcode 27.2 on 2026-12-12, not launched). Before the first build, generate them in this folder:
 
 ```sh
 RCT_SPM_AUTOLINKING_CONFIG_COMMAND='["node","../spm-cli-config.js"]' npx react-native spm update

@@ -1,6 +1,6 @@
 // swift-tools-version:6.1
-// [EN] An Xcode project cannot name package traits: this local package asks for them. Resolves with Swift 6.3 (scripts/spm-trait-helpers-resolve.sh, 2026-12-10); UNVERIFIED beyond that: never built.
-// [CN] Xcode 工程无法指定 package trait：由这个本地包声明。可用 Swift 6.3 解析（scripts/spm-trait-helpers-resolve.sh，2026-12-10）；除此之外未验证：从未编译。
+// [EN] An Xcode project cannot name package traits: this local package asks for them. Resolves with Swift 6.3 (scripts/spm-trait-helpers-resolve.sh, 2026-12-10); built for the simulator on a Mac (Xcode 27.2, 2026-12-12, not launched); never built on CI.
+// [CN] Xcode 工程无法指定 package trait：由这个本地包声明。可用 Swift 6.3 解析（scripts/spm-trait-helpers-resolve.sh，2026-12-10）；已在 Mac 上为模拟器构建（Xcode 27.2，2026-12-12，未启动）；从未在 CI 上构建。
 import PackageDescription
 
 let package = Package(
