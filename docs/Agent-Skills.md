@@ -28,6 +28,7 @@
 | [指令文件按标签整理](#cn指令文件按标签整理) | [Instruction files by tag](#eninstruction-files-by-tag) |
 | [必须全文阅读的行为准则](#cn必须全文阅读的行为准则) | [Behavioral guidelines read in full](#enbehavioral-guidelines-read-in-full) |
 | [git 操作前全文阅读 git 标签文件](#cngit-操作前全文阅读-git-标签文件) | [Read the git tag file before any git operation](#enread-the-git-tag-file-before-any-git-operation) |
+| [任务记录：第三方集成 skill](#cn任务记录第三方集成-skill) | [Task log: the third-party integration skill](#entask-log-the-third-party-integration-skill) |
 
 <!-- navigation:end -->
 
@@ -113,3 +114,11 @@
 | 中文 | English |
 |:---|:---|
 | DONE（2026-11-22，分支 `feat/cross-platform-components`，chen-yilong-b6）。用户原话："找到本项目instructions 相关文件（可能包含根目录的agent Claude文件instructions 文件， 首先确认下面内容的归类。如果agent Claude文件文件超出每个文件200行限制，则优先放入docs 里的instructions文件夹合适文件，）以及skills相关文件，如果没有就新增文件保证写入成功，全英文写入，并且在本次任务中就执行一次下面的指令： 执行git 操作前，必须全文阅读git 对应的tag文件。再进行git操作。" | DONE (2026-11-22, branch `feat/cross-platform-components`, chen-yilong-b6). The user's prompt is quoted verbatim in the left column (Chinese); in English: in the instruction files (root agent / Claude / instructions files; overflow into `docs/instructions/` first) and the skill files, in English, and once in this task: before any git operation, read the git tag file in full, then run git. **Done**: classified under the `git` tag: the first line of the `git` heading in `AGENTS.md`, a new `git` heading in `instructions.md`, a bold note at the top of `docs/instructions/git.md`, rule 6 of `docs/instructions/instructions.md`, and the skill `cyl-task-workflow`; executed once: `docs/instructions/git.md` read in full before the commit of this change. Score: 100 / 100. |
+
+## [CN]任务记录：第三方集成 skill
+## [EN]Task log: the third-party integration skill
+
+| 中文 | English |
+|:---|:---|
+| 本条按用户要求使用英文（见右列）。 | **DONE 82 / 100 (2026-12-12, branch `claude/cyl-integrate-skill`, Linux session; pass mark 60); TODO below.** User prompt, verbatim: "学习 本项目如何应用在CYLTabBar cvcm cylplaceholder cylsearchviewController 生成人供第三方使用的skills 文件，生成新的skills文件到docs文件夹，并更新readme告知集成方如何使用该skills来集成本仓库。 commit push 创建分支". Result: `docs/skills/cyl-integrate/SKILL.md` (copy-out safe, absolute links to `master`), README Step 1 how-to with a one-line install, stale statuses fixed in `docs/Swift-Package-On-Demand-Engines.md` and `docs/Flutter-Component.md`. Sources READ with line numbers: this repository, the mirror CYLTabBarController-Swift (tags 1.100.0 to 1.101.2, `Package.swift` of 1.100.6, 1.101.0, 1.101.2), CollectionViewClassifyMenu, CYLTableViewPlaceHolder, CYLSearchViewController (shallow clones, 2026-12-12). Nothing was built or run. |
+| 本条按用户要求使用英文（见右列）。 | **Rubric (100):** facts read from the four sources 40 (36: Package.swift and docs read, not every example project); current versions 15 (13: Xcode 26.x never measured, the item-only registration was read, not run); copy-out links work 15 (12: the SKILL.md itself is not on `master` until the pull request merges); other platforms 10 (6: entry points only, availability of the Maven, npm and pub.dev packages unverified); README how-to 10 (9); branch, commit, push, pull request 10 (6: no pull request, more than two are open). **TODO:** open the pull request once the owner answers; re-measure section 3 of the skill on the newest mirror tag and on Xcode 26.x (Mac); confirm the Android and React Native packages are published; run `scripts/ci-spm-item-only.sh` (Mac); recheck the sibling libraries' lines when they change. |

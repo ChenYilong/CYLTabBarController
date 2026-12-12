@@ -138,7 +138,7 @@ The one real option is a **thin repository**: a source mirror that holds only `P
 ## CocoaPods subspecs to SwiftPM products and traits (2026-12-04)
 
 Naming a trait replaces the default one (`Lottie`), so name `Lottie` too if you still want it. The mirror tag that carries `PAG` and
-`SVGA` is not published yet. Engine animators are compiled with the product `CYLTabBarController`, not with `CYLAnimatedItem` alone.
+Update 2026-12-12 (READ from the mirror's tags and manifests): the mirror has tags 1.100.0 to 1.101.2; its manifests from 1.100.6 on declare the traits `Lottie`, `Rive`, `PAG`, `SVGA`, and the engine animators are in the product `CYLAnimatedItem` too (target `CYLAnimatedItemEngines`, released in 1.100.4 according to the manifest comment). The older sentence that SVGA is not published and that animators are only in `CYLTabBarController` no longer holds.
 
 | CocoaPods | SwiftPM | State under SwiftPM |
 |---|---|---|
@@ -147,8 +147,8 @@ Naming a trait replaces the default one (`Lottie`), so name `Lottie` too if you 
 | `CYLAnimatedItem` (view, engine) | product `CYLAnimatedItem`, or part of `CYLTabBarController` | view available; engines only through `CYLTabBarController` |
 | `LottieSwift` (Lottie 4) | trait `Lottie`, default | available |
 | `Rive` | trait `Rive` | available |
-| `PAG` | trait `PAG` (package pag-ios, from 4.5.106) | in the source tree, not published |
-| `SVGA` | trait `SVGA` (package SVGAPlayer-Lite, from 1.0.8; keep its LICENSE and NOTICE) | in the source tree, not published |
+| `PAG` | trait `PAG` (package pag-ios, from 4.5.106) | published (declared in the mirror's manifest from 1.100.6, read 2026-12-12) |
+| `SVGA` | trait `SVGA` (package SVGAPlayer-Lite, from 1.0.8; keep its LICENSE and NOTICE) | published (declared in the mirror's manifest from 1.100.6, read 2026-12-12) |
 | `GIF` | no trait: built in | available |
 | `Lottie`, `LottieObjectiveC` (Lottie 2.5; `Lottie` is its alias) | none: lottie-ios 2.5.3 has no `Package.swift` | missing |
 | `PAGEnterprise` | none: no Swift package checked | missing, not checked |
@@ -169,12 +169,12 @@ Memo (CYLTabBarController, 2026-12-04): move the engine animators into the produ
 
 6. RECOMMENDATION: move the animators in the first release after 1.100.3, on the one fact that the five animators need no tab bar code under SwiftPM (checked by reading the sources, not yet by building the move).
 
-1.100.3: NOT published yet. Tag and commit will follow when it is.
+1.100.3: published (the tag exists on the mirror, read with `git ls-remote --tags`, 2026-12-12).
 
 ### Decision 2026-12-04: move later, in 1.101.0
 
 Source of the authority: the owner forwarded the CYLTableViewPlaceHolder message saying the decision is left to this session (the owner
-can overrule it). Work starts when 1.100.3 is tagged; the 1.101.0 tag needs the owner's approval.
+can overrule it). 1.100.3 is tagged and the move was released in 1.100.4 (see the update above); this paragraph is the history.
 
 | Requirement | Answer |
 |---|---|
@@ -193,7 +193,7 @@ bump all podspecs with `scripts/release.sh bump 1.101.0`.
 
 **Verdict: loading animation engines on demand through SwiftPM package traits is feasible**, and it is the preferred strategy, kept
 aligned with the podspec subspec names. Tested with Swift 6.4.2 / Xcode 27.2, against a tagged `file://` copy of the local tree
-(`1.100.3` is not published).
+(`1.100.3` was not published then; it is now).
 
 | Check | Result |
 |---|---|

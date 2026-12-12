@@ -4,6 +4,16 @@
 # [CN]CYLTabBarController【一行代码实现 Lottie 动画 TabBar】iOS27+ Tested
 # [EN]CYLTabBarController [An animated tabBar supported by Lottie with one line of code]
 
+## [CN]首选集成方式：用 Skills 让 AI 帮你集成（2 分钟）
+## [EN]Preferred way to integrate: let your AI tool do it with a skill (2 minutes)
+
+| 中文 | English |
+|:---|:---|
+| 第三方 App 可把 [`docs/skills/cyl-integrate/SKILL.md`](docs/skills/cyl-integrate/SKILL.md) 交给自己的 AI 编程工具（Claude Code、Codex 等）。这个文件可以单独复制使用，不依赖本仓库的其他文件。Claude Code 一行命令安装：`mkdir -p .claude/skills/cyl-integrate && curl -fsSL https://raw.githubusercontent.com/ChenYilong/CYLTabBarController/master/docs/skills/cyl-integrate/SKILL.md -o .claude/skills/cyl-integrate/SKILL.md`（放到 `~/.claude/skills/` 则所有工程可用），然后说「用 cyl-integrate 集成 CYLTabBarController」。其他工具：把该文件的内容贴给它，或让它先读这个文件。合并之前该文件只在分支 `claude/cyl-integrate-skill` 上，请把命令里的 `master` 换成这个分支名。内容：用哪个镜像网址与产品、各 trait 的含义、各 Swift 版本会下载什么、已知的解析与链接问题、如何验证，以及同系列库 CollectionViewClassifyMenu、CYLTableViewPlaceHolder、CYLSearchViewController 的接入方式。每条事实都标注了读到、运行过或未验证。 | Third-party apps can give [`docs/skills/cyl-integrate/SKILL.md`](docs/skills/cyl-integrate/SKILL.md) to their AI coding tool (Claude Code, Codex, ...). The file works when copied out alone: it needs no other file of this repository. One-line install for Claude Code: `mkdir -p .claude/skills/cyl-integrate && curl -fsSL https://raw.githubusercontent.com/ChenYilong/CYLTabBarController/master/docs/skills/cyl-integrate/SKILL.md -o .claude/skills/cyl-integrate/SKILL.md` (use `~/.claude/skills/` for every project), then say "integrate CYLTabBarController with cyl-integrate". Other tools: paste the file's content, or tell the tool to read it first. Until it is merged the file exists only on the branch `claude/cyl-integrate-skill`: replace `master` in the command with that branch name. It covers which mirror URL and product to use, what each trait means, what each Swift version downloads, the known resolve and link problems, how to verify, and how the sibling libraries CollectionViewClassifyMenu, CYLTableViewPlaceHolder and CYLSearchViewController depend on this library. Every fact is marked as read, ran or unverified. |
+
+> 不用 AI 工具？向下看「快速开始」。 / No AI tool? See "Quick start" below.
+
+
 
 <p align="center">
 <a href="https://github.com/ChenYilong/CYLTabBarController/blob/master/CYLTabBarController.podspec"><img src="https://img.shields.io/badge/Pod-GetLatestVersion-green.svg?style=flat"></a>
@@ -133,6 +143,7 @@ Analyst.ai [App Store Link](https://itunes.apple.com/us/app/analyst-ai/id1345754
 
 | 中文 | English |
 |:---|:---|
+| [首选集成方式：用 Skills 让 AI 帮你集成（2 分钟）](#cn首选集成方式用-skills-让-ai-帮你集成2-分钟) | [Preferred way to integrate: let your AI tool do it with a skill (2 minutes)](#enpreferred-way-to-integrate-let-your-ai-tool-do-it-with-a-skill-2-minutes) |
 | [阅读须知](#cn阅读须知) | [Before Reading](#enbefore-reading) |
 | [最新版本预览](#cn最新版本预览) | [Preview of the latest version](#enpreview-of-the-latest-version) |
 | &nbsp;&nbsp;&nbsp;&nbsp;↳ [1.100.0 新增功能](#cn11000-新增功能) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [What's new in 1.100.0](#enwhats-new-in-11000) |
@@ -394,12 +405,6 @@ targets: [
 | 中文 | English |
 |:---|:---|
 | 四个产品依赖关系：`CYLTabBarController` 包含其余三个；`CYLAnimatedItem` 依赖 `CYLBadge`；`CYLBadge` 依赖 `CYLUtilsKit`。只依赖子组件产品时，TabBar 与 Lottie 不会被编译或链接（SwiftPM 解析时仍会下载 lottie-spm），同一个包里的每个子组件只有一份，不会重复。注意：SPM 的 `CYLTabBarController` 产品没有 CocoaPods 的“只有 Core”变体，总是带扁平样式与 Lottie。需要 iOS 15。三个子组件产品只在本分支的 `Package.swift` 里，合并到 master 前 `master` 只有 `CYLTabBarController` 一个产品。`from:` 版本号写法要等两件事：生命周期库 CYLDeallocBlockExecutor 打 1.4.0 标签，以及本库发布一个包含这份 `Package.swift` 的新版本（见 [使用指南](docs/Usage-Guide.md)）；在此之前请用 `branch:` 或 `revision:`。不要在同一个 App 里把本库既用 SPM 又用 CocoaPods 引入：两边各有一份同名类。按需依赖某个动效引擎的方案见 [Swift package: on-demand engines](docs/Swift-Package-On-Demand-Engines.md)（英文，尚未实现）。 | The four products: `CYLTabBarController` includes the other three; `CYLAnimatedItem` depends on `CYLBadge`; `CYLBadge` depends on `CYLUtilsKit`. A component product alone neither builds nor links the tab bar or Lottie (SwiftPM still downloads lottie-spm when it resolves), and each component is in the package once, so nothing is duplicated. Note: the SPM `CYLTabBarController` product has no Core-only variant like CocoaPods; it always brings FlatDesign and Lottie. iOS 15 is required. The three component products exist only in this branch's `Package.swift`: until it is merged, `master` has the single `CYLTabBarController` product. The `from:` version form needs two things: the lifecycle library CYLDeallocBlockExecutor tagged 1.4.0, and a new release of this library that contains this `Package.swift` (see [docs/Animated-Item-Badge.md](docs/Animated-Item-Badge.md)); until then use `branch:` or `revision:`. Do not bring this library into one app through both SPM and CocoaPods: each has its own copy of the same classes. A plan to depend on one animation engine only is in [Swift package: on-demand engines](docs/Swift-Package-On-Demand-Engines.md) (English, not implemented yet). |
-
-**让 AI 工具替你集成 / Let an AI tool integrate it for you:**
-
-| 中文 | English |
-|:---|:---|
-| 第三方 App 可把 [`docs/skills/cyl-integrate/SKILL.md`](docs/skills/cyl-integrate/SKILL.md) 交给自己的 AI 编程工具（Claude Code、Codex 等）。Claude Code：把文件夹 `docs/skills/cyl-integrate` 复制到你工程的 `.claude/skills/`（或 `~/.claude/skills/`），然后说「用 cyl-integrate 集成 CYLTabBarController」；其他工具：把该文件的内容贴给它，或让它先读这个文件。它说明用哪个镜像网址与产品、各 trait 的含义、旧工具链会多下载什么、已知的解析与链接问题，以及如何验证。同系列库 CollectionViewClassifyMenu、CYLTableViewPlaceHolder、CYLSearchViewController 的接入方式也写在里面（部分为二手信息，已标注）。 | Third-party apps can give [`docs/skills/cyl-integrate/SKILL.md`](docs/skills/cyl-integrate/SKILL.md) to their AI coding tool (Claude Code, Codex, ...). Claude Code: copy the folder `docs/skills/cyl-integrate` into your project's `.claude/skills/` (or `~/.claude/skills/`) and say "integrate CYLTabBarController with cyl-integrate"; other tools: paste the file's content, or tell the tool to read it first. It covers which mirror URL and product to use, what each trait means, what older toolchains download in addition, the known resolve and link problems, and how to verify. How the sibling libraries CollectionViewClassifyMenu, CYLTableViewPlaceHolder and CYLSearchViewController depend on this library is in it too (some of it second-hand, marked). |
 
 ### [CN]第二步：创建 TabBarController
 ### [EN]Step 2: Create the tab bar controller
