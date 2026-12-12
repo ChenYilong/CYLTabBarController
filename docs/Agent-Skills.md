@@ -36,6 +36,7 @@
 
 | Skill | 中文 | English |
 |:---|:---|:---|
+| `cyl-integrate` (in `docs/skills/cyl-integrate`, for third parties) | 供第三方 App 与 AI 工具集成本库：镜像网址、产品、trait、工具链差异、已知问题、验证。不放在 `.agents/skills`，因为它面向外部使用者 | For third-party apps and AI tools that integrate this library: mirror URL, products, traits, toolchain differences, known problems, verification. Kept out of `.agents/skills` because it is for outside users |
 | `cyl-new-project` | 创建新 App 或新 Demo：集成方式、子库、版本、入口代码。今后所有新 Demo 都必须遵循它 | Create a new app or demo: integration, subspec, versions, entry code. Every new demo must follow it |
 | `cyl-plus-button` | PlusButton 的规则与限制。例如强制标题对齐时，不建议 PlusButton 不设置标题 | The plus button's rules and limits. For example, with forced title alignment, a plus button without a title is not recommended |
 | `cyl-xcode-compat` | Xcode 与 iOS 版本兼容性、工程格式 | Xcode and iOS compatibility, project format |
