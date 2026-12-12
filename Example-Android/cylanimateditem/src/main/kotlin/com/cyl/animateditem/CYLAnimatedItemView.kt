@@ -156,6 +156,14 @@ open class CYLAnimatedItemView @JvmOverloads constructor(
     override val cylBadgeAnchorView: ViewGroup get() = badgeAnchorView
 
     /**
+     * [EN] true while the item has a badge: the item reads the badge description after its title in its own `contentDescription`, so the
+     *      badge component writes none (`CYLBadgeHosting`, iOS `cylBadgeHostDescribesBadge`).
+     * [CN] 条目有角标时为 true：条目在自己的 `contentDescription` 中于标题之后朗读角标描述，因此角标组件不再写描述（`CYLBadgeHosting`，
+     *      iOS 的 `cylBadgeHostDescribesBadge`）。
+     */
+    override val cylBadgeHostDescribesBadge: Boolean get() = badgeValue != null
+
+    /**
      * [EN] Creates the view with its background style: `CYLAnimatedItemView(context, CYLAnimatedItemBackgroundStyle.LiquidGlass)` is all an
      *      example needs to switch to Liquid Glass (a capsule by default; flat where the device draws none). Same as setting `itemBackgroundStyle`.
      * [CN] 以背景样式创建视图：`CYLAnimatedItemView(context, CYLAnimatedItemBackgroundStyle.LiquidGlass)` 即可让示例切换为液态玻璃（默认胶囊；设备不绘制时为扁平）。

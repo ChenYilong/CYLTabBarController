@@ -234,6 +234,12 @@ export class CYLAnimatedItemTimedPlayer extends CYLAnimatedItemPlayer {
     const now = this.clock.now();
     const elapsed = now - this.lastTick;
     this.lastTick = now;
+    if (this.playbackRate === 0) {
+      // [EN] Paused is not stopped: the timer stays (`isPlaying` is true) and the frame is held, so there is nothing to draw;
+      //      `lastTick` moves on, so the pass continues from this frame when the pause ends.
+      // [CN] 暂停不是停止：定时器保留（`isPlaying` 为 true），画面保持不变，因此无需绘制；`lastTick` 继续前进，暂停结束后从当前帧继续。
+      return;
+    }
     let p = this.progressValue + elapsed * this.playbackRate / this.durationMs;
     let ended = false;
     if (p >= 1) {

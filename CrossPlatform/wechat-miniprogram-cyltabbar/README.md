@@ -98,6 +98,11 @@ The same contract HarmonyOS defines (`CrossPlatform/harmonyos-cyltabbar/cylanima
   last `stopAtProgress`) and the host plays through `cylAnimatedItemPlayer()`. `playAnimation()`, `restartAnimation()` and `stopAnimation()`
   still do what they are called for. Set it when the item is created. All engines stay behind the four generic nodes
   (`generic:cyl-lottie-view=…`), each package with its own default, so the 2 MB package limit is unchanged.
+- **`animationContentMode`** (String, default `aspectFit`; attribute `animation-content-mode`): how the animation fills the icon box,
+  with the iOS `UIView.ContentMode` names: `aspectFit` shows all of it, `aspectFill` fills the box and crops, `scaleToFill`
+  stretches; any other text counts as `aspectFit`. It reaches the engine component as its `fit` (`contain` | `cover` | `fill`,
+  which cyl-lottie, cyl-pag, cyl-rive and cyl-svga already take) and a playing GIF as the image's `mode`. The still images
+  keep aspect fit, as on iOS. A page that uses an engine component directly sets its `fit`.
 - **`restartToken`** (Number, default 0): each time it grows the item plays again from the start, like `restartAnimation()`;
   the value at creation and a lower value are not restarts. **`animationRestartToken`** is the same property under the HarmonyOS
   name: growth of either one restarts (each has its own baseline).
