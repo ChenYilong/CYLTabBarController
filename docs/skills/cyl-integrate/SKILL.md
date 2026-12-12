@@ -1,28 +1,28 @@
 ---
 name: cyl-integrate
-description: "Integrate CYLTabBarController (tab bar, animated tab icons, badges, plus button) into an app or package with Swift Package Manager or CocoaPods: pick the product and traits, avoid the known resolve and link pitfalls, and verify the result. Use when a third-party app, or a sibling library such as CollectionViewClassifyMenu, CYLTableViewPlaceHolder or CYLSearchViewController, adds this library."
+description: "Integrate CYLTabBarController (tab bar, animated tab icons, badges, plus button) into an app or Swift package: iOS through Swift Package Manager (the CYLTabBarController-Swift mirror) or CocoaPods, plus where to start for Android, Flutter, React Native and HarmonyOS. Covers which product and traits to pick, the known resolve and link pitfalls, and how to verify. Use when a third-party app, or a sibling library such as CollectionViewClassifyMenu, CYLTableViewPlaceHolder or CYLSearchViewController, adds this library."
 ---
 
 # Integrate CYLTabBarController (for third-party apps and AI tools)
 
 | 中文 | English |
 |:---|:---|
-| 本 skill 供第三方 App 与 AI 编程工具把 CYLTabBarController 集成进自己的工程。内容来自本仓库的代码、文档与实测，以及同系列三个库（CollectionViewClassifyMenu、CYLTableViewPlaceHolder、CYLSearchViewController）的集成经验；二手信息已标注。没有实测过的写成「未验证」，请不要当作事实转述。 | For third-party apps and AI coding tools that add CYLTabBarController to their own project. It rests on this repository's code, docs and measurements, and on how the three sibling libraries (CollectionViewClassifyMenu, CYLTableViewPlaceHolder, CYLSearchViewController) integrate it; second-hand facts are marked. Anything not measured is marked UNVERIFIED: do not repeat it as fact. |
+| 本 skill 供第三方 App 与 AI 编程工具把 CYLTabBarController 集成进自己的工程，可单独复制使用，不依赖本仓库的文件。事实来自本仓库的代码与文档、三个同系列库（CollectionViewClassifyMenu、CYLTableViewPlaceHolder、CYLSearchViewController）的 Package.swift 与文档，以及镜像 CYLTabBarController-Swift 的清单；每条事实标注 READ（读到，附文件和行）、RAN（运行过）或 UNVERIFIED（没验证，不要当事实转述）。iOS 为主，其他平台只写本仓库 README 给出的入口。 | For third-party apps and AI coding tools that add CYLTabBarController to their own project. It works when copied out alone: it does not need this repository's files. Its facts come from this repository's code and docs, from the Package.swift files and docs of the three sibling libraries (CollectionViewClassifyMenu, CYLTableViewPlaceHolder, CYLSearchViewController), and from the manifest of the mirror CYLTabBarController-Swift. Each fact is marked READ (read, with file and line), RAN (executed) or UNVERIFIED (do not repeat it as fact). iOS first; other platforms get only the entry points this repository's READMEs give. |
 
-Source of truth: this repository's code, then its `docs/`, then `README.md`. Read `docs/Usage-Guide.md` and `Example-Swift-04` for the tab bar code itself; this skill covers only getting the library into your build.
+Repository (links below use branch `master`): https://github.com/ChenYilong/CYLTabBarController
 
 ## 1. Rules before you write anything
 
-1. Never hard-code a version from this file. Read the newest tag first: `git ls-remote --tags https://github.com/ChenYilong/CYLTabBarController-Swift.git` (the SwiftPM mirror), and depend with `from:` that tag.
+1. Never hard-code a version from this file. Read the newest tag of the SwiftPM mirror first: `git ls-remote --tags https://github.com/ChenYilong/CYLTabBarController-Swift.git`. On 2026-12-12 it listed 1.100.0 to 1.101.2 (RAN). Depend with `from:` that tag.
 2. Minimum iOS is 15.0. Lottie 2.x (Objective-C `lottie-ios`) and the `LottieObjectiveC` subspec are no longer supported: use Lottie-Swift (lottie-ios 4.x).
-3. Use ONE library URL in the whole app: the mirror `https://github.com/ChenYilong/CYLTabBarController-Swift.git`. Declaring this repository's URL as well fails to resolve (same target names). If you also use CYLTableViewPlaceHolder or CYLSearchViewController through SwiftPM, use the URL they use (the mirror).
-4. CocoaPods trunk is read-only since 2026-12-02 and this library's pods are not on it: with CocoaPods use `:git` plus `:tag` or `:commit`. SwiftPM is the default path; use CocoaPods only for what SwiftPM lacks (`PAGEnterprise`, a Podfile-only project).
+3. Use ONE URL for this library in the whole app: the mirror `https://github.com/ChenYilong/CYLTabBarController-Swift.git` (a few MB; the main repository is about 291 MB). Both URLs together fail to resolve (same target names). The three sibling libraries all use the mirror (READ: CollectionViewClassifyMenu `Package.swift:44-46`, CYLSearchViewController `Package.swift:24`, CYLTableViewPlaceHolder `Package.swift:23-26`).
+4. CocoaPods trunk is read-only since 2026-12-02 and this library's pods (`CYLUtils`, `CYLBadge`, `CYLAnimatedItem`) are not on it (READ: CYLTableViewPlaceHolder `docs/Swift-Package-Support.md`, "Still commit references"): with CocoaPods use `:git` plus `:tag` or `:commit`. SwiftPM is the default path; use CocoaPods only for what SwiftPM lacks (`PAGEnterprise`, a Podfile-only project).
 5. Say what you did not verify. Do not write "builds" or "works" without a command and its output.
 
-## 2. SwiftPM: products and traits
+## 2. SwiftPM: products and traits (READ: mirror tag 1.101.2, `Package.swift:18-47`)
 
 ```swift
-// swift-tools-version:6.1   (traits need tools 6.1 or newer)
+// swift-tools-version:6.1   (package traits need tools 6.1, so Xcode 16.3 / Swift 6.1 at least)
 dependencies: [
     .package(url: "https://github.com/ChenYilong/CYLTabBarController-Swift.git", from: "<newest tag>", traits: [/* see table */]),
 ],
@@ -35,63 +35,77 @@ targets: [
 
 | Product | You get | Import |
 |:---|:---|:---|
-| `CYLTabBarController` | the tab bar, badges, plus button, themes | `import CYLTabBarController`; Objective-C: `@import CYLTabBarController;` |
-| `CYLAnimatedItem` | the animated icon plus title view and its engine, without the tab bar | `import CYLAnimatedItemViews` |
+| `CYLTabBarController` | the tab bar, badges, plus button, themes, and the engines | `import CYLTabBarController`; Objective-C: `@import CYLTabBarController;` |
+| `CYLAnimatedItem` | the animated icon plus title view and the engine animators, without the tab bar (the animators are in this product from 1.100.4: READ the manifest comment at `Package.swift:226`; target `CYLAnimatedItemEngines`) | `import CYLAnimatedItemViews` |
 | `CYLBadge` | the badge only | `import CYLBadge` |
 | `CYLUtilsKit` | themes, localization, the library bundle | `import CYLUtilsKit` |
 
 | Trait | Engine (package) | Default |
 |:---|:---|:---|
 | `Lottie` | Lottie 4 (lottie-spm) | on |
-| `Rive` | Rive (rive-ios, a binary download of about 500 MB) | off |
-| `PAG` | PAG (pag-ios, a binary download of about 200 MB) | off |
+| `Rive` | Rive (rive-ios, a binary of about 500 MB) | off |
+| `PAG` | PAG (pag-ios; the repository is about 374 MB plus a binary of about 196 MB, RAN) | off |
 | `SVGA` | SVGA (SVGAPlayer-Lite) | off |
 | none needed | GIF, built in | always |
 
-- Naming a trait replaces the default: `traits: ["Lottie", "Rive"]` keeps Lottie; `traits: []` turns every engine off (the tab bar then shows static images).
-- The library also needs CYLDeallocBlockExecutor-Swift; SwiftPM resolves it for you.
-- Whether a product alone registers the engines (for example `CYLAnimatedItem` without the tab bar product) depends on the release: read `docs/Swift-Package-On-Demand-Engines.md`, "Status", for your tag, and test it (section 5).
+- Naming a trait replaces the default: `traits: ["Lottie", "Rive"]` keeps Lottie; `traits: []` turns every engine off (the tab bar then shows static images). READ: CVCM `Example/CYLMenuExampleDependencies/Package.swift`.
+- SwiftPM unions the traits that all requirements of the same package name (READ: CollectionViewClassifyMenu `Package.swift:41-43`). One dependent that asks for the default trait turns Lottie on for the whole graph.
+- Forwarding your own traits to the mirror, as a library: declare the same trait names in your package and map them with `.trait(name:, condition: .when(traits:))` (READ: CYLTableViewPlaceHolder `Package.swift:15-31`; its default is `.default(enabledTraits: [])`).
+- The mirror declares `lottie-spm` and `rive-ios` unconditionally in its top-level `dependencies:` at 1.100.6, 1.101.0 and 1.101.2 (READ: `Package.swift:52,54`); only target dependencies are gated by traits. So an engine-off consumer is only small on a toolchain that prunes (section 3).
+- Whether `CYLAnimatedItem` alone registers the engines: the manifest says its animators are in the product (READ). The manifest comment at `Package.swift:226` says it was checked on 2026-12-06 with `scripts/ci-spm-item-only.sh`; I did not run that script. Your own check is in section 5.
+- A library that wants the image and the animation without the tab bar: CYLTableViewPlaceHolder links `CYLAnimatedItem`, `CYLBadge` and `CYLUtilsKit` and not the `CYLTabBarController` product, because that product's Lottie engine hid both its image and its animation on 2026-12-02 (READ: its `Package.swift:74-76`), and it sets the Swift define `CYL_ANIMATION_ENGINE_AVAILABLE` itself (READ: `Package.swift:106-110`).
 
-## 3. Toolchain decides what `traits: []` downloads (RAN on Linux, `swift package resolve` only, nothing built)
+## 3. Which toolchain downloads what for `traits: []` (RAN on Linux, `swift package resolve` only, mirror 1.100.2, nothing built)
 
-| Swift | `traits: []` on mirror 1.100.2 fetched |
+| Swift | Fetched |
 |:---|:---|
 | 6.1.x | lottie-spm, rive-ios and both binaries (about 713 MB of artifacts) |
 | 6.2.3 | the lottie-spm repository (about 93 MB), no binary |
 | 6.2.4, 6.3.1 | only the mirror and CYLDeallocBlockExecutor-Swift (about 3 MB) |
 | Xcode 27.2 (Swift 6.4.2) | clean (a Mac run) |
 
-Xcode 26.x was never measured by this repository. Do not promise a small download on an old toolchain; measure with `scripts/spm-trait-resolve.sh` (see section 5).
+This table was measured on mirror 1.100.2; the 1.101.x manifests keep the same top-level dependencies (READ), so expect the same. Xcode 26.x was never measured by this repository: do not promise a small download there; measure it (section 5).
 
-## 4. Known pitfalls (read before debugging)
+## 4. Known pitfalls
 
 | Symptom | What is known | What to do |
 |:---|:---|:---|
-| "binary target 'Lottie' could not be mapped to an artifact with expected name 'Lottie'" on Xcode 26.x | Second-hand, from CYLSearchViewController's CI: appears on the first cold resolve when both `Lottie` and `Rive` traits are on; a second try passes. Cause not found; not reproduced here. | Retry the resolve (up to three times) in CI; report the Swift version, `du -sk repositories artifacts` and the verbose log. |
-| "Undefined symbols ... Lottie.LottieAnimationView" in an Xcode app that gets Lottie only through this library | Second-hand, from CollectionViewClassifyMenu's CI; cause not found. | One derived data folder per app; or add `lottie-spm` as a direct dependency of the app. UNVERIFIED. |
-| "exhausted attempts to resolve the dependencies graph ... 'rive-ios'" in an Xcode workspace | Second-hand, from CollectionViewClassifyMenu's CI. | Declare `lottie-spm` and `rive-ios` directly in your package as a workaround; remove them when the library fixes it. UNVERIFIED. |
+| An Xcode project's package reference cannot name traits | READ: CollectionViewClassifyMenu `Example-SPM/CYLSPMExampleDependencies/Package.swift:3-7`; CYLSearchViewController `CYLSearchExample/Packages/ExampleDependencies/Package.swift:2-3`. A direct reference turns on the default trait `Lottie`. | Put the dependency in a small local package that names the traits, and link that package from the project. |
+| "binary target 'Lottie' could not be mapped to an artifact with expected name 'Lottie'" on Xcode 26.x | Reported by CYLSearchViewController's CI (READ: its `scripts/spm-cold-resolve.sh:1-6` and `docs/Swift-Package-Manager.md:241`); not reproduced by this repository, cause unknown. | Retry the resolve (CYLSearchViewController resolves up to three times in CI, second-hand); report the Swift version, `du -sk repositories artifacts` and the verbose log. |
+| "exhausted attempts to resolve the dependencies graph ... 'rive-ios'" | READ: CVCM `Example/CYLMenuExampleDependencies/Package.swift:38-42`: with mirror 1.100.2 a package reached only through a trait-conditioned product stayed unresolved (CI, Swift 6.2.1). | CVCM also declares `lottie-spm` and `rive-ios` directly with the same requirements as the mirror; remove them if your resolve works without them. UNVERIFIED for newer mirror tags. |
+| Swift 6.1 downloads engines although `traits: []` | READ: CVCM `docs/swift-package-manager.md:243`; matches section 3. | Use Swift 6.2.4 or newer to resolve. |
 | "Multiple commands produce" in an Xcode project | An app target has the same name as a target of a package it depends on. | Name the app target `<Name>-App`. |
-| `#import <CYLTabBarController/CYLTabBarController.h>` fails | Works only from the release after 1.100.2 and needs Clang modules. | Use `@import CYLTabBarController;`. |
-| Animations do not play, only the static image | The engine for the file type is off (trait missing) or not linked. | Turn the trait on; check the registry as in section 5. |
-
-Apps often keep their dependencies in a small local package (for example `Packages/ExampleDependencies/Package.swift`) that declares the mirror with its traits, and the app links that package; this is how CollectionViewClassifyMenu's and CYLSearchViewController's examples do it (second-hand), and it keeps trait spelling out of the Xcode project.
+| `#import <CYLTabBarController/CYLTabBarController.h>` fails | Works from the release after 1.100.2 and needs Clang modules (READ: the repository README, Step 1). | Use `@import CYLTabBarController;`. |
+| Animations do not play, only the static image | The engine for the file type is off (trait missing) or not linked. | Turn the trait on and check the registry as in section 5. |
+| `CYLAnimatedItemView` hides image and animation | READ in CYLTableViewPlaceHolder (above): a compile flag was missing. | Define `CYL_ANIMATION_ENGINE_AVAILABLE` in your own target if it compiles the library's Objective-C or Swift sources. |
 
 ## 5. Verify, and say what you ran
 
-1. Resolve cold, with your Swift version printed: `swift --version`, then `swift package resolve` in a fresh scratch path. Report `du -sk .build/repositories .build/artifacts` (or the Xcode clone folder) and which packages were fetched.
+1. Cold resolve with your Swift version printed: `swift --version`, then `swift package resolve` in a fresh scratch path (or the repository's script: https://raw.githubusercontent.com/ChenYilong/CYLTabBarController/master/scripts/spm-trait-resolve.sh). Report `du -sk` of the repositories and artifacts folders and which packages were fetched.
 2. Build for the simulator: `xcodebuild build -scheme <YourScheme> -destination 'generic/platform=iOS Simulator'`.
-3. For animations, run a test or a launch that reads `CYLTabBarItemAnimatorRegistry.animators()` and checks that the engines you enabled are registered and the ones you did not are absent. This repository's `scripts/ci-spm-runtime.sh` (tab bar product) and `scripts/ci-spm-item-only.sh` (component product, UNVERIFIED) show how.
-4. Accessibility and localization are part of the library's rules: give controls labels and test by label; do not put Chinese string literals in code.
+3. For animations, run a test or a launch that reads `CYLTabBarItemAnimatorRegistry.animators()` and checks that the engines you enabled are registered and the ones you did not are absent. The repository's scripts show how: https://raw.githubusercontent.com/ChenYilong/CYLTabBarController/master/scripts/ci-spm-runtime.sh (tab bar product) and https://raw.githubusercontent.com/ChenYilong/CYLTabBarController/master/scripts/ci-spm-item-only.sh (component product).
+4. The library requires accessible controls (labels, roles) and no Chinese string literals in code; give controls labels and test by label.
 
-## 6. How the sibling libraries use it (second-hand unless marked)
+For the tab bar code itself read https://github.com/ChenYilong/CYLTabBarController/blob/master/docs/Usage-Guide.md and the demo https://github.com/ChenYilong/CYLTabBarController/blob/master/Example-Swift-04 (a CocoaPods demo; its code is what the README's Quick start shows).
 
-| Library | How it depends on this library | Notes |
+## 6. Other platforms (only what this repository's READMEs give)
+
+| Platform | Entry point | Status |
 |:---|:---|:---|
-| CollectionViewClassifyMenu (tag list for demo menus) | the mirror, `traits: []` in the library, engines on in its example | This repository's examples pin it by commit in a Podfile (READ `docs/instructions/examples.md`). It has no SwiftPM product that this repository relies on yet. |
-| CYLTableViewPlaceHolder (placeholders, pull to refresh) | the mirror, `from:` an early 1.100 tag, `traits: []`, forwarding PAG and SVGA on demand | Two of its examples link the local package; its animation example stays on CocoaPods. |
-| CYLSearchViewController | the mirror through an example dependency package with `traits: ["Lottie", "Rive"]` | Resolves up to three times in CI because of the first-cold-resolve error above. |
-| CYLDeallocBlockExecutor | this library depends on its Swift mirror (CYLDeallocBlockExecutor-Swift, `from: "1.4.0"`) | An integrator does not add it. |
+| Android | Gradle: `implementation("io.github.chenyilong:cyltabbarcontroller:<version>")` from https://github.com/ChenYilong/CYLTabBarController/blob/master/docs/Android-Library.md ("once published"); otherwise include the modules of the repository's `Example-Android` build | UNVERIFIED that the artifact is on Maven Central: check before using it |
+| Flutter | the plugin `CrossPlatform/flutter_cyltabbar`, not on pub.dev: reference it by path or git in `pubspec.yaml` (https://github.com/ChenYilong/CYLTabBarController/blob/master/docs/Flutter-Component.md); its iOS side depends on the SwiftPM mirror (READ: its `Package.swift`) | iOS SwiftPM build UNVERIFIED |
+| React Native | `npm install react-native-cyltabbar` (https://github.com/ChenYilong/CYLTabBarController/blob/master/CrossPlatform/react-native-cyltabbar/README.md) | UNVERIFIED that the package is published |
+| HarmonyOS | the vendored component `CrossPlatform/harmonyos-cyltabbar` (https://github.com/ChenYilong/CYLTabBarController/blob/master/CrossPlatform/harmonyos-cyltabbar/README.md) | build from an ASCII path; see its README |
 
-## 7. Report a problem
+## 7. How the sibling libraries use it (READ, 2026-12-12)
 
-Open an issue in this repository with: the Swift and Xcode versions (`xcrun swift --version`), your `Package.swift` dependency line with traits, `du -sk repositories artifacts` after a cold resolve, the first error text, and whether a second try passes. Mark every statement as ran, read or recalled.
+| Library | How it depends on this library |
+|:---|:---|
+| CollectionViewClassifyMenu | `Package.swift:44-52`: the mirror, `from: "1.100.2"`, `traits: []`, product `CYLAnimatedItem` (its tag buttons subclass `CYLAnimatedItemView`). Examples: `Example-SPM` (a local dependency package with `traits: []`), `Example/CYLMenuExampleDependencies` (`traits: ["Lottie","Rive"]` plus direct engine packages). |
+| CYLTableViewPlaceHolder | `Package.swift:15-31`: the mirror `from: "1.100.6"` with the four traits forwarded and all off by default; products `CYLAnimatedItem`, `CYLBadge`, `CYLUtilsKit`. Its `Examples/Example-Scenarios/Podfile` still pins this repository by `:commit` with CocoaPods. |
+| CYLSearchViewController | `Package.swift:24,33-34`: the mirror `from: "1.100.2"`, `traits: []`, products `CYLAnimatedItem`, `CYLBadge`. Its example package `CYLSearchExample/Packages/ExampleDependencies/Package.swift:11` turns on `["Lottie","Rive","SVGA"]` from 1.100.6. |
+| This repository's own examples | the README consumer block (Step 1) and `Example-Swift-04` (CocoaPods). |
+
+## 8. Report a problem
+
+Open an issue in https://github.com/ChenYilong/CYLTabBarController with: the Swift and Xcode versions (`xcrun swift --version`), your `Package.swift` dependency line with traits, `du -sk repositories artifacts` after a cold resolve, the first error text, and whether a second try passes. Mark every statement as ran, read or recalled.
