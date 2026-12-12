@@ -598,7 +598,8 @@ class CYLTabBarManifestLoader(context: Context) {
      *      downloaded from `assets.baseURL` (an absolute URL: there is no manifest URL to resolve against), checked by their
      *      hashes and kept like those of `loadManifestWithURL`; the fallbacks are the same. Stricter than a manifest with a URL
      *      of its own: every asset needs a `hash`, and is downloaded over http or https only (no `file:`), because the service
-     *      that delivers the manifest then decides what is copied into the app's cache.
+     *      that delivers the manifest then decides what is copied into the app's cache. Since 2026-12-13 (owner decision) a manifest
+     *      loaded from its own http or https URL follows the same two rules; one loaded from a `file:` URL needs the hash only.
      * [CN] 加载已经拿到手的清单，例如 Remote Config 的 `CYLTabBarManifest` 参数，在后台线程执行：不再计算其条件（服务已选定），检查其 `runtime`，
      *      并从 `assets.baseURL`（绝对 URL：没有清单 URL 可供解析相对路径）下载资源，按哈希校验并像 `loadManifestWithURL` 一样保存；回退方式相同。
      *      比自带 URL 的清单更严格：每个资源都必须有 `hash`，且只能通过 http 或 https 下载（不允许 `file:`），因为此时由下发清单的服务决定
@@ -680,7 +681,7 @@ class CYLTabBarManifestLoader(context: Context) {
      * [CN] 下载某个资源所用的 URL：资源自己的 `url`，或其 `path` 相对 `baseURL` 解析的结果。已经拿到手的清单（Remote Config，`isInHand`）还需要 `hash`
      *      与 http 或 https 的 URL；按解析后的 URL 检查规则，因为资源自己的 `url` 或绝对的 `path` 可以改变协议；检查在请求该资源之前。
      */
-    private fun sourceOfAsset(entry: Map<*, *>, baseURL: String, isInHand: Boolean): String {
+    private fun sourceOfAsset(entry: Map<*, *>, baseURL: String, isInHand: Boolean, manifestURL: String?): String {
         val name = CYLTabBarManifest.string(entry, "path")
         val explicitURL = CYLTabBarManifest.string(entry, "url")
         if (explicitURL == null && baseURL.isEmpty()) {
@@ -692,12 +693,13 @@ class CYLTabBarManifestLoader(context: Context) {
             // [EN] A path with a space or a bad escape is not a URL: an asset error, not an uncaught IllegalArgumentException. [CN] 带空格或错误转义的路径不是 URL：按资源错误处理，而不是未捕获的 IllegalArgumentException。
             throw CYLConfigurationException(CYLTabBarConfigurationError.AssetInvalid, "Asset $name has a path that is not a valid URL.")
         }
-        if (!isInHand) return source
+        // [EN] Owner decision (PR 813, 2026-12-13): every asset needs a `hash`, whatever delivers the manifest; a manifest that came over the network (in hand, or from an http or https URL) may not name `file:` assets. A manifest read from a `file:` URL may. [CN] 所有者决定（PR 813，2026-12-13）：无论清单由谁下发，每个资源都必须有 `hash`；通过网络得到的清单（已拿到手，或来自 http / https URL）不能指定 `file:` 资源。从 `file:` URL 读取的清单可以。
         if (CYLTabBarManifest.string(entry, "hash") == null) {
-            throw CYLConfigurationException(CYLTabBarConfigurationError.AssetInvalid, "Asset $name has no \"hash\": a manifest without a URL of its own (Remote Config) needs one per asset.")
+            throw CYLConfigurationException(CYLTabBarConfigurationError.AssetInvalid, "Asset $name has no \"hash\": every asset of a manifest needs one.")
         }
-        if (runCatching { URI(source).scheme?.lowercase() }.getOrNull() !in listOf("http", "https")) {
-            throw CYLConfigurationException(CYLTabBarConfigurationError.AssetInvalid, "Asset $name is not at an http or https URL: a manifest without a URL of its own (Remote Config) downloads over http or https only.")
+        val overNetwork = isInHand || runCatching { URI(manifestURL.orEmpty()).scheme?.lowercase() }.getOrNull() in listOf("http", "https")
+        if (overNetwork && runCatching { URI(source).scheme?.lowercase() }.getOrNull() !in listOf("http", "https")) {
+            throw CYLConfigurationException(CYLTabBarConfigurationError.AssetInvalid, "Asset $name is not at an http or https URL: a manifest that came over the network downloads over http or https only.")
         }
         return source
     }
@@ -739,7 +741,7 @@ class CYLTabBarManifestLoader(context: Context) {
             for (entry in staged.assetEntries()) {
                 val name = CYLTabBarManifest.string(entry, "path")
                 val path = staged.pathOfEntry(entry) ?: throw CYLConfigurationException(CYLTabBarConfigurationError.AssetInvalid, "Asset $name is outside the assets folder.")
-                val data = downloadedAsset(sourceOfAsset(entry, baseURL, isInHand = url == null), name)
+                val data = downloadedAsset(sourceOfAsset(entry, baseURL, isInHand = url == null, manifestURL = url), name)
                 File(path).apply { parentFile?.mkdirs(); writeBytes(data) }
                 // [EN] A write into a subfolder does not change the staging folder's own time, which `removeStaleStagingFolders` of another load reads. [CN] 写入子目录不会改变暂存目录自身的时间，而另一次加载的 `removeStaleStagingFolders` 读取的正是它。
                 staging.setLastModified(System.currentTimeMillis())

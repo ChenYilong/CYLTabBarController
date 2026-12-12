@@ -227,6 +227,37 @@ class CYLRemoteConfigManifestTest {
         assertEquals("nothing was requested", emptyList<String>(), requests.toList())
     }
 
+    // [EN] Owner decision (PR 813, 2026-12-13): a manifest loaded from its own http URL follows the rules of one in hand. [CN] 所有者决定（PR 813，2026-12-13）：从自己的 http URL 加载的清单与已拿到手的清单遵循相同规则。
+    private fun loadFromURL(manifest: Map<String, Any?>): Pair<CYLTabBarManifest?, CYLConfigurationException?> {
+        File(cdn, "manifest.json").writeText(JSONObject(manifest).toString())
+        var result: Pair<CYLTabBarManifest?, CYLConfigurationException?>? = null
+        CYLTabBarManifestLoader(context).loadManifestWithURL(baseURL + "manifest.json") { loaded, _, error -> result = Pair(loaded, error) }
+        val deadline = System.currentTimeMillis() + 10_000
+        while (result == null && System.currentTimeMillis() < deadline) {
+            Thread.sleep(20)
+            shadowOf(Looper.getMainLooper()).idle()
+        }
+        return result ?: error("timed out")
+    }
+
+    @Test
+    fun aManifestFromAnHttpURLNeedsAHashAndNoFileAssets() {
+        val withoutHash = loadFromURL(manifest(extra = mapOf("fallback" to mapOf("onError" to "none"),
+            "assets" to mapOf("baseURL" to baseURL, "list" to listOf(mapOf("key" to "home", "theme" to "light", "state" to "normal", "path" to "light/home@3x.png"))))))
+        assertEquals(CYLTabBarConfigurationError.AssetInvalid, withoutHash.second?.error)
+        assertTrue(withoutHash.second?.message.orEmpty(), withoutHash.second?.message.orEmpty().contains("hash"))
+
+        val fileAsset = loadFromURL(manifest(extra = mapOf("fallback" to mapOf("onError" to "none"),
+            "assets" to mapOf("baseURL" to baseURL, "list" to listOf(mapOf("key" to "home", "theme" to "light", "state" to "normal", "path" to "light/home@3x.png",
+                "url" to File(cdn, "light/home@3x.png").toURI().toString(), "hash" to CYLTabBarManifest.hashOf(png)))))))
+        assertEquals(CYLTabBarConfigurationError.AssetInvalid, fileAsset.second?.error)
+        assertTrue(fileAsset.second?.message.orEmpty(), fileAsset.second?.message.orEmpty().contains("http"))
+
+        val good = loadFromURL(manifest())
+        assertNull(good.second?.message, good.second)
+        assertNotNull(good.first)
+    }
+
     @Test
     fun anIconPathWithABadEscapeKeepsTheDefaultsAndIsNotCached() {
         val badEscape = manifest(extra = mapOf("fallback" to mapOf("onError" to "none"),
