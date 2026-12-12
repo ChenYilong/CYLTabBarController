@@ -128,3 +128,28 @@ tag; read this file whenever a task has to wait for a CI result. The commands pe
       `if: vars.PUB_DEV_ENABLED == 'true'`, as CollectionViewClassifyMenu gates its pub.dev steps in `release.yml`. With the
       variable unset or not `true`, the job is skipped.
     - The variable is not a secret: reading and setting it is allowed. Never put a token into a variable.
+20. **Dry-run local CI alongside every CI run, keep it green, post it, and close the gaps (added 2026-12-10, owner).**
+    - **Read first.** Before any CI operation, read this file (the `ci-cd` tag file) in full, every line (rule 15), then operate.
+    - **Dry run in parallel.** When a head is pushed (or about to be pushed) for CI, start a dry run of the local CI on this machine
+      on the same commit at the same time: the local equivalent of every CI job that applies to the change (same command or
+      script, rule 3).
+    - **Fix until green before GitHub CI reports.** While GitHub CI runs, fix every local failure and run the failing job again,
+      as many times as needed, so that the local CI is all green before the GitHub CI result arrives. A local failure caused by the
+      local toolchain or the network is named as such (rule 18) and is not counted as green.
+    - **Post the dry run on the pull request.** Post the dry-run result as a comment on the pull request: the head SHA, the local
+      environment (macOS and Xcode versions), and one `Item | State` row per job with its result line; update it, or post again,
+      after each fix round.
+    - **When GitHub CI fails, explain the gap.** Check why the local CI did not catch the failure (a job missing locally, a
+      different command, toolchain or runner image, a warm cache, the network). If the two check different things, change the CI
+      YAML or the local scripts in the same change so that the local CI and GitHub CI run the same checks, and say which one changed.
+21. **Review the pull request after the local CI is green, then fix and reply (added 2026-12-10, owner).**
+    - **Read first.** Read this file in full before the CI operation (rule 15), as for every CI step.
+    - **When.** Once the dry run of rule 20 is all green on the pull request head (no failure, none caused by the toolchain or
+      the network left open), review the pull request before reporting it ready.
+    - **Who reviews.** Ask the advisor (a stronger reviewer model, when the session has one) to review the pull request diff.
+      Without an advisor, the default model reviews it and posts the findings as review comments on the pull request: one
+      comment per finding, on the file and line, with the failure scenario. A pull request with no review comments yet
+      ("No comments yet") gets this review first.
+    - **Fix and reply.** Then the default model changes the code according to the review feedback, runs the affected local
+      jobs again until they are green, pushes once, and replies to each review comment with the fixing commit, or with the
+      reason a point was not changed. Post the advisor's findings on the pull request too, so the replies have a thread.

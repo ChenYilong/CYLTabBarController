@@ -271,8 +271,14 @@ final class CYLAnimatedItemSourceOptionsTests: XCTestCase {
 ///      end (SVGA, Rive), reached through the same optional members of `CYLTabBarItemAnimationPlayableView`.
 /// [CN] 由测试决定何时结束一遍播放的可播放视图：代表由其动画库报告结束的引擎视图（SVGA、Rive），经由
 ///      `CYLTabBarItemAnimationPlayableView` 的同一组可选成员。
-private final class CYLEndingPlayableView: UIView, CYLTabBarItemAnimationPlayableView {
+private class CYLEndingPlayableView: UIView, CYLTabBarItemAnimationPlayableView {
     private(set) var isPlayingNow = false
+    /// [EN] How often the view was put into a view hierarchy. [CN] 该视图被加入视图层级的次数。
+    private(set) var attaches = 0
+    override func didMoveToSuperview() {
+        super.didMoveToSuperview()
+        if superview != nil { attaches += 1 }
+    }
     private var endHandler: (() -> Void)?
 
     func playAnimation() { isPlayingNow = true }
@@ -289,6 +295,11 @@ private final class CYLEndingPlayableView: UIView, CYLTabBarItemAnimationPlayabl
     func isAnimationPlaying() -> Bool { isPlayingNow }
     func setAnimationEndHandler(_ handler: (() -> Void)?) { endHandler = handler }
 
+    /// [EN] Set by a test: the view then offers its own last frame as PAG does (`makeSnapshot`, a 32-bit BGRA pixel buffer).
+    /// [CN] 由测试设置：此后该视图像 PAG 那样提供自己的最后一帧（`makeSnapshot`，32 位 BGRA 像素缓冲区）。
+    var snapshotBuffer: CVPixelBuffer?
+    @objc func makeSnapshot() -> CVPixelBuffer? { snapshotBuffer }
+
     /// [EN] The library reports that a pass ran to its end, always: the guards against reporting while looping belong to the
     ///      player and the item, and are what the tests check. [CN] 动画库一律报告一遍播放到了结尾：循环时不报告的保护属于播放器与条目，
     ///      正是测试要检查的。
@@ -303,6 +314,74 @@ private final class CYLEndingViewProvider: NSObject, CYLTabBarItemAnimationViewP
     static func makeAnimationView(fileURL _: URL, options _: [String: String],
                                   contentMode _: UIView.ContentMode) -> (UIView & CYLTabBarItemAnimationPlayableView)? {
         CYLEndingPlayableView()
+    }
+}
+
+/// [EN] A view drawn with Metal that offers no readback of its frame: no still can be made of it. [CN] 用 Metal 绘制且不提供画面读回的视图：无法为它生成静帧。
+private class CYLMetalPlayableView: CYLEndingPlayableView {
+    override class var layerClass: AnyClass { CAMetalLayer.self }
+}
+
+/// [EN] A view drawn with Metal that offers the readback the legacy Rive view has (`cyl_captureAnimationStill:`); it counts the calls
+///      and answers with no image. [CN] 用 Metal 绘制并提供旧版 Rive 视图那样的读回（`cyl_captureAnimationStill:`）的视图；记录调用次数，回答没有图像。
+private final class CYLMetalReadbackPlayableView: CYLMetalPlayableView {
+    private(set) var readbacks = 0
+    @objc(cyl_captureAnimationStill:) func captureAnimationStill(_ completion: @escaping (CGImage?) -> Void) -> Bool {
+        readbacks += 1
+        completion(nil)
+        return true
+    }
+}
+
+/// [EN] A view of another library whose `makeSnapshot` returns nothing: the name is PAG's, the method is not. [CN] 另一个库的视图，其 `makeSnapshot`
+///      没有返回值：名字与 PAG 的相同，方法并不相同。
+private final class CYLVoidSnapshotPlayableView: UIView, CYLTabBarItemAnimationPlayableView {
+    private(set) var snapshots = 0
+    func playAnimation() {
+        // Intentionally empty: only the snapshot calls are recorded.
+    }
+
+    func showAnimationLastFrame() {
+        // Intentionally empty: only the snapshot calls are recorded.
+    }
+
+    func stopAnimation() {
+        // Intentionally empty: only the snapshot calls are recorded.
+    }
+
+    func setAnimationLoops(_: Bool) {
+        // Intentionally empty: only the snapshot calls are recorded.
+    }
+
+    func isAnimationPlaying() -> Bool { false }
+    func setAnimationEndHandler(_: (() -> Void)?) {
+        // Intentionally empty: this view never ends a pass.
+    }
+
+    @objc func makeSnapshot() { snapshots += 1 }
+}
+
+@MainActor
+private final class CYLMetalViewProvider: NSObject, CYLTabBarItemAnimationViewProviding {
+    static func makeAnimationView(fileURL _: URL, options _: [String: String],
+                                  contentMode _: UIView.ContentMode) -> (UIView & CYLTabBarItemAnimationPlayableView)? {
+        CYLMetalPlayableView()
+    }
+}
+
+@MainActor
+private final class CYLMetalReadbackViewProvider: NSObject, CYLTabBarItemAnimationViewProviding {
+    static func makeAnimationView(fileURL _: URL, options _: [String: String],
+                                  contentMode _: UIView.ContentMode) -> (UIView & CYLTabBarItemAnimationPlayableView)? {
+        CYLMetalReadbackPlayableView()
+    }
+}
+
+@MainActor
+private final class CYLVoidSnapshotViewProvider: NSObject, CYLTabBarItemAnimationViewProviding {
+    static func makeAnimationView(fileURL _: URL, options _: [String: String],
+                                  contentMode _: UIView.ContentMode) -> (UIView & CYLTabBarItemAnimationPlayableView)? {
+        CYLVoidSnapshotPlayableView()
     }
 }
 
@@ -322,6 +401,12 @@ final class CYLAnimationEndCallbackTests: XCTestCase {
         let registry = CYLTabBarItemAnimatorRegistry()
         registry.register(CYLTabBarItemViewAnimator(identifier: "Ending", fileExtensions: ["ending"], attributeKeys: nil,
                                                             viewProvider: CYLEndingViewProvider.self))
+        registry.register(CYLTabBarItemViewAnimator(identifier: "Metal", fileExtensions: ["metal"], attributeKeys: nil,
+                                                            viewProvider: CYLMetalViewProvider.self))
+        registry.register(CYLTabBarItemViewAnimator(identifier: "MetalReadback", fileExtensions: ["metalreadback"], attributeKeys: nil,
+                                                            viewProvider: CYLMetalReadbackViewProvider.self))
+        registry.register(CYLTabBarItemViewAnimator(identifier: "VoidSnapshot", fileExtensions: ["voidsnapshot"], attributeKeys: nil,
+                                                            viewProvider: CYLVoidSnapshotViewProvider.self))
         return CYLTabBarItemAnimationFactory(registry: registry)
     }
 
@@ -365,6 +450,396 @@ final class CYLAnimationEndCallbackTests: XCTestCase {
         player.play()
         view.finishPass()
         XCTAssertEqual(ends, 1, "the same player reports it again once it plays once")
+    }
+
+    /// [EN] Scroll stills (issue #9 of CollectionViewClassifyMenu): a view paused before it showed a frame leaves its still; an item paused
+    ///      before it gets the same file shows that still and builds no engine view until it is resumed; an item with another look
+    ///      (no still) builds at once, so no icon is blank.
+    /// [CN] 滚动静帧（CollectionViewClassifyMenu issue #9）：尚未显示画面就被暂停的视图留下静帧；在获得同一文件之前已暂停的条目显示该静帧，
+    ///      恢复之前不创建引擎视图；外观不同（没有静帧）的条目立即创建，图标不会空白。
+    func testAFileSetDuringAPauseShowsItsCachedStillAndBuildsWhenResumed() throws {
+        let url = try XCTUnwrap(cylTestRemoteURL(host: "example.com", path: "still-\(UUID().uuidString).ending"))
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 320, height: 480))
+        window.isHidden = false
+        func makeItem(iconSide: CGFloat) -> CYLAnimatedItemView {
+            let item = CYLAnimatedItemView(frame: CGRect(x: 0, y: 0, width: 200, height: 44))
+            item.animationSource = makeFactory()
+            item.iconSize = CGSize(width: iconSide, height: iconSide)
+            window.addSubview(item)
+            return item
+        }
+        let first = makeItem(iconSide: 24)
+        first.animationURL = url
+        let firstView = try XCTUnwrap(first.animationView as? CYLEndingPlayableView)
+        firstView.backgroundColor = .red
+        first.layoutIfNeeded()
+        first.playAnimation()
+        first.pauseAnimation()
+        let captured = expectation(description: "the paused frame is cached after 0.3 s")
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { captured.fulfill() }
+        wait(for: [captured], timeout: 5)
+
+        let second = makeItem(iconSide: 24)
+        second.pauseAnimation()
+        second.animationURL = url
+        second.playAnimation()
+        XCTAssertTrue(second.animationView is UIImageView, "a still hit builds no engine view while paused")
+        XCTAssertNotNil((second.animationView as? UIImageView)?.image)
+
+        let other = makeItem(iconSide: 30)
+        other.pauseAnimation()
+        other.animationURL = url
+        XCTAssertTrue(other.animationView is CYLEndingPlayableView, "no still of this size: the view is built, never blank")
+
+        second.resumeAnimation()
+        let built = expectation(description: "the deferred view is built after the resume")
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { built.fulfill() }
+        wait(for: [built], timeout: 5)
+        let secondView = try XCTUnwrap(second.animationView as? CYLEndingPlayableView, "the engine view replaces the still")
+        XCTAssertTrue(secondView.isPlayingNow, "the play asked while deferred runs after the build")
+
+        // [EN] A reused cell: its view of another file plays, the scroll pauses it, the list pauses it again before the new file.
+        // [CN] 复用的 cell：另一个文件的视图正在播放，滚动将其暂停，列表在换成新文件之前再次暂停它。
+        let reused = makeItem(iconSide: 24)
+        reused.animationURL = try XCTUnwrap(cylTestRemoteURL(host: "example.com", path: "other-\(UUID().uuidString).ending"))
+        reused.playAnimation()
+        reused.pauseAnimation()
+        reused.pauseAnimation()
+        reused.animationURL = url
+        XCTAssertTrue(reused.animationView is UIImageView, "a paused cell that gets a file with a still builds no engine view")
+
+        // [EN] An item that plays nothing: pause then resume changes nothing. [CN] 没有播放的条目：暂停后恢复不改变任何东西。
+        let idle = makeItem(iconSide: 30)
+        idle.animationURL = url
+        let idleView = try XCTUnwrap(idle.animationView as? CYLEndingPlayableView)
+        var events = 0
+        let observer = NotificationCenter.default.addObserver(forName: nil, object: idle, queue: nil) { note in
+            if note.name.rawValue.hasPrefix("cyl.animation.") { events += 1 }
+        }
+        idle.pauseAnimation()
+        idle.resumeAnimation()
+        NotificationCenter.default.removeObserver(observer)
+        XCTAssertEqual(events, 0, "no pause or resume event for an item that played nothing")
+        XCTAssertFalse(idleView.isPlayingNow)
+        XCTAssertTrue(idle.animationView === idleView, "its view is kept")
+
+        let third = makeItem(iconSide: 24)
+        third.pauseAnimation()
+        third.animationURL = url
+        XCTAssertTrue(third.animationView is UIImageView)
+        third.animationURL = nil
+        XCTAssertNil(third.animationView, "a removed file drops the still")
+        window.isHidden = true
+    }
+
+    /// [EN] An engine that hands out its own frame (PAG) is tinted on screen by a layer over its view, which that frame does not hold: the
+    ///      still made from the frame is tinted the same way, and stays clear where the frame is clear.
+    /// [CN] 提供自身画面的引擎（PAG）在屏幕上由其视图上方的图层着色，该画面不包含着色：由该画面生成的静帧以同样方式着色，画面透明处保持透明。
+    func testAStillFromAnEngineSnapshotCarriesTheTint() throws {
+        let url = try XCTUnwrap(cylTestRemoteURL(host: "example.com", path: "tinted-\(UUID().uuidString).ending"))
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 320, height: 480))
+        window.isHidden = false
+        defer { window.isHidden = true }
+        func makeItem() -> CYLAnimatedItemView {
+            let item = CYLAnimatedItemView(frame: CGRect(x: 0, y: 0, width: 200, height: 44))
+            item.animationSource = makeFactory()
+            item.iconSize = CGSize(width: 24, height: 24)
+            item.animationTint = "#FF0000"
+            window.addSubview(item)
+            return item
+        }
+        // [EN] The engine's frame: 8 x 8 opaque white, its first pixel clear. [CN] 引擎的画面：8 x 8 不透明白色，第一个像素透明。
+        var created: CVPixelBuffer?
+        CVPixelBufferCreate(kCFAllocatorDefault, 8, 8, kCVPixelFormatType_32BGRA, nil, &created)
+        let buffer = try XCTUnwrap(created)
+        CVPixelBufferLockBaseAddress(buffer, [])
+        let base = try XCTUnwrap(CVPixelBufferGetBaseAddress(buffer))
+        memset(base, 0xFF, CVPixelBufferGetBytesPerRow(buffer) * 8)
+        memset(base, 0, 4)
+        CVPixelBufferUnlockBaseAddress(buffer, [])
+
+        let first = makeItem()
+        first.animationURL = url
+        let firstView = try XCTUnwrap(first.animationView as? CYLEndingPlayableView)
+        firstView.snapshotBuffer = buffer
+        first.layoutIfNeeded()
+        XCTAssertTrue(firstView.layer.sublayers?.contains { $0.name == "CYLTabBarItemAnimationTintOverlay" } == true,
+                      "a view without a tint API is tinted by the layer over it")
+        first.playAnimation()
+        first.pauseAnimation()
+        let captured = expectation(description: "the paused frame is cached after 0.3 s")
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { captured.fulfill() }
+        wait(for: [captured], timeout: 5)
+
+        let second = makeItem()
+        second.pauseAnimation()
+        second.animationURL = url
+        let still = try XCTUnwrap(((second.animationView as? UIImageView)?.image)?.cgImage, "the snapshot became the still")
+        XCTAssertEqual(still.width, 8)
+        var pixels = [UInt8](repeating: 0, count: 4 * still.width * still.height)
+        let context = try XCTUnwrap(CGContext(data: &pixels, width: still.width, height: still.height, bitsPerComponent: 8,
+                                              bytesPerRow: 4 * still.width, space: CGColorSpaceCreateDeviceRGB(),
+                                              bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
+        context.draw(still, in: CGRect(x: 0, y: 0, width: still.width, height: still.height))
+        let center = 4 * (4 * still.width + 4)
+        XCTAssertEqual(Array(pixels[center..<center + 4]), [255, 0, 0, 255], "the white frame is drawn in the tint")
+        XCTAssertEqual(pixels[3], 0, "a clear pixel of the frame stays clear")
+    }
+
+    /// [EN] A fresh view paused by a scroll and then asked for its last frame, or stopped, no longer shows the resting frame: the capture
+    ///      0.3 s after the pause does not cache that frame as the file's still.
+    /// [CN] 被滚动暂停的新视图随后被要求显示最后一帧或被停止，显示的已不是静止帧：暂停 0.3 秒后的捕获不把该画面缓存为该文件的静帧。
+    func testAFrameShownAfterLastFrameOrStopIsNotCachedAsTheStill() throws {
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 320, height: 480))
+        window.isHidden = false
+        defer { window.isHidden = true }
+        func makeItem() -> CYLAnimatedItemView {
+            let item = CYLAnimatedItemView(frame: CGRect(x: 0, y: 0, width: 200, height: 44))
+            item.animationSource = makeFactory()
+            item.iconSize = CGSize(width: 24, height: 24)
+            window.addSubview(item)
+            return item
+        }
+        func pass(seconds: TimeInterval) {
+            let waited = expectation(description: "waited \(seconds) s")
+            DispatchQueue.main.asyncAfter(deadline: .now() + seconds) { waited.fulfill() }
+            wait(for: [waited], timeout: 5)
+        }
+        let changes: [(name: String, change: (CYLAnimatedItemView) -> Void)] = [
+            ("showAnimationLastFrame", { $0.showAnimationLastFrame() }),
+            ("stopAnimation", { $0.stopAnimation() }),
+        ]
+        for (name, change) in changes {
+            let url = try XCTUnwrap(cylTestRemoteURL(host: "example.com", path: "moved-\(UUID().uuidString).ending"))
+            let first = makeItem()
+            first.animationURL = url
+            // [EN] A frame with something in it: a clear frame is never cached. [CN] 画面有内容：透明画面不会被缓存。
+            first.animationView?.backgroundColor = .red
+            first.layoutIfNeeded()
+            first.playAnimation()
+            first.pauseAnimation()
+            change(first)
+            pass(seconds: 0.6)
+            let second = makeItem()
+            second.pauseAnimation()
+            second.animationURL = url
+            XCTAssertTrue(second.animationView is CYLEndingPlayableView, "\(name): no still was cached, so the view is built")
+        }
+        // [EN] The same steps without the change do cache the still, so the cases above can fail. [CN] 不做该改变的相同步骤会缓存静帧，因此上面的用例可能失败。
+        let url = try XCTUnwrap(cylTestRemoteURL(host: "example.com", path: "rested-\(UUID().uuidString).ending"))
+        let first = makeItem()
+        first.animationURL = url
+        first.animationView?.backgroundColor = .red
+        first.layoutIfNeeded()
+        first.playAnimation()
+        first.pauseAnimation()
+        pass(seconds: 0.6)
+        let second = makeItem()
+        second.pauseAnimation()
+        second.animationURL = url
+        XCTAssertTrue(second.animationView is UIImageView, "the resting frame is cached")
+
+        // [EN] The capture at the end of the pause: the item is off the window when the 0.3 s capture runs, so only the resume can cache.
+        // [CN] 暂停结束时的捕获：0.3 秒的捕获运行时条目不在窗口上，因此只有恢复时才可能缓存。
+        func stillAfterResume(_ change: ((CYLAnimatedItemView) -> Void)?) throws -> Bool {
+            let url = try XCTUnwrap(cylTestRemoteURL(host: "example.com", path: "resumed-\(UUID().uuidString).ending"))
+            let first = makeItem()
+            first.animationURL = url
+            first.animationView?.backgroundColor = .red
+            first.layoutIfNeeded()
+            first.playAnimation()
+            first.pauseAnimation()
+            change?(first)
+            first.removeFromSuperview()
+            pass(seconds: 0.5)
+            window.addSubview(first)
+            first.resumeAnimation()
+            let second = makeItem()
+            second.pauseAnimation()
+            second.animationURL = url
+            return second.animationView is UIImageView
+        }
+        XCTAssertTrue(try stillAfterResume(nil), "the resume caches the resting frame")
+        XCTAssertFalse(try stillAfterResume { $0.showAnimationLastFrame() }, "showAnimationLastFrame: the resume caches nothing")
+        XCTAssertFalse(try stillAfterResume { $0.stopAnimation() }, "stopAnimation: the resume caches nothing")
+    }
+
+    /// [EN] Three findings of the review of the still cache (pull request 844, findings 1, 2 and 7). A live view that a still replaced is
+    ///      not put back in the hierarchy only to be removed when its file goes. A Metal view without a readback takes no capture slot,
+    ///      so the readback of another view in the same 150 ms still runs. A `makeSnapshot` that returns nothing is never called.
+    /// [CN] 静帧缓存评审的三条意见（PR 844，第 1、2、7 条）。被静帧替代的动画视图在其文件被移除时，不会为了被移除而先放回视图层级。没有读回的
+    ///      Metal 视图不占用读回名额，因此同一个 150 ms 内另一个视图的读回仍会执行。没有返回值的 `makeSnapshot` 不会被调用。
+    func testStillTeardownCaptureSlotAndForeignSnapshot() throws {
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 320, height: 480))
+        window.isHidden = false
+        defer { window.isHidden = true }
+        func makeItem(_ fileExtension: String, name: String = UUID().uuidString) throws -> CYLAnimatedItemView {
+            let item = CYLAnimatedItemView(frame: CGRect(x: 0, y: 0, width: 200, height: 44))
+            item.animationSource = makeFactory()
+            item.iconSize = CGSize(width: 24, height: 24)
+            window.addSubview(item)
+            item.animationURL = try XCTUnwrap(cylTestRemoteURL(host: "example.com", path: "\(name).\(fileExtension)"))
+            item.animationView?.backgroundColor = .red
+            item.layoutIfNeeded()
+            return item
+        }
+        func pass(seconds: TimeInterval) {
+            let waited = expectation(description: "waited \(seconds) s")
+            DispatchQueue.main.asyncAfter(deadline: .now() + seconds) { waited.fulfill() }
+            wait(for: [waited], timeout: 5)
+        }
+
+        // [EN] Finding 2 first, before any other capture of this test: the view without a readback is paused first, so its capture runs first.
+        // [CN] 先测第 2 条，在本测试的其他捕获之前：没有读回的视图先被暂停，因此它的捕获先执行。
+        let noReadback = try makeItem("metal")
+        let readback = try makeItem("metalreadback")
+        let readbackView = try XCTUnwrap(readback.animationView as? CYLMetalReadbackPlayableView)
+        noReadback.playAnimation()
+        readback.playAnimation()
+        noReadback.pauseAnimation()
+        readback.pauseAnimation()
+        pass(seconds: 0.6)
+        XCTAssertEqual(readbackView.readbacks, 1, "the view without a readback left the capture slot to the one that has it")
+
+        // [EN] Finding 7. [CN] 第 7 条。
+        let foreign = try makeItem("voidsnapshot")
+        let foreignView = try XCTUnwrap(foreign.animationView as? CYLVoidSnapshotPlayableView)
+        foreign.playAnimation()
+        foreign.pauseAnimation()
+        pass(seconds: 0.6)
+        XCTAssertEqual(foreignView.snapshots, 0, "a makeSnapshot that returns no pointer is not called")
+
+        // [EN] Finding 1: a still of the file exists, so a second live view paused by the scroll is replaced by it. [CN] 第 1 条：该文件已有静帧，
+        //      因此第二个被滚动暂停的动画视图被静帧替代。
+        let name = UUID().uuidString
+        let first = try makeItem("ending", name: name)
+        first.playAnimation()
+        first.pauseAnimation()
+        pass(seconds: 0.6)
+        let second = try makeItem("ending", name: name)
+        let secondView = try XCTUnwrap(second.animationView as? CYLEndingPlayableView)
+        second.playAnimation()
+        second.pauseAnimation()
+        XCTAssertNil(secondView.superview, "the still stands in for the live view")
+        let attaches = secondView.attaches
+        second.animationURL = nil
+        XCTAssertEqual(secondView.attaches, attaches, "the view is dropped without being put back first")
+        XCTAssertNil(second.animationView)
+    }
+
+    /// [EN] A host that never resumes: after 2 s the still's engine view is built and stays paused, and the item pauses itself without
+    ///      calling the open `pauseAnimation()`, so a subclass that overrides it sees only the host's own calls.
+    /// [CN] 宿主始终不恢复：2 秒后创建静帧对应的引擎视图并保持暂停；条目暂停自己时不调用 open 的 `pauseAnimation()`，
+    ///      因此重写该方法的子类只会看到宿主自己的调用。
+    func testTheSafetyNetBuildsPausedWithoutCallingTheOpenPause() throws {
+        final class CountingItemView: CYLAnimatedItemView {
+            var pauses = 0
+            override func pauseAnimation() {
+                pauses += 1
+                super.pauseAnimation()
+            }
+        }
+        let url = try XCTUnwrap(cylTestRemoteURL(host: "example.com", path: "net-\(UUID().uuidString).ending"))
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 320, height: 480))
+        window.isHidden = false
+        defer { window.isHidden = true }
+        func makeItem() -> CountingItemView {
+            let item = CountingItemView(frame: CGRect(x: 0, y: 0, width: 200, height: 44))
+            item.animationSource = makeFactory()
+            item.iconSize = CGSize(width: 24, height: 24)
+            window.addSubview(item)
+            return item
+        }
+        let first = makeItem()
+        first.animationURL = url
+        (first.animationView as? CYLEndingPlayableView)?.backgroundColor = .red
+        first.layoutIfNeeded()
+        first.playAnimation()
+        first.pauseAnimation()
+        let captured = expectation(description: "the paused frame is cached")
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { captured.fulfill() }
+        wait(for: [captured], timeout: 5)
+
+        let item = makeItem()
+        item.pauseAnimation()
+        item.animationURL = url
+        item.playAnimation()
+        item.layoutIfNeeded()
+        XCTAssertTrue(item.animationView is UIImageView, "the still stands in")
+        var pausedEvents = 0
+        var resumedEvents = 0
+        let observer = NotificationCenter.default.addObserver(forName: nil, object: item, queue: nil) { note in
+            if note.name.rawValue == "cyl.animation.didPause" { pausedEvents += 1 }
+            if note.name.rawValue == "cyl.animation.didResume" { resumedEvents += 1 }
+        }
+        defer { NotificationCenter.default.removeObserver(observer) }
+        let waited = expectation(description: "the safety net builds the view after 2 s")
+        DispatchQueue.main.asyncAfter(deadline: .now() + 2.6) { waited.fulfill() }
+        wait(for: [waited], timeout: 8)
+        let view = try XCTUnwrap(item.animationView as? CYLEndingPlayableView, "the engine view is built without a resume")
+        XCTAssertTrue(view.isPlayingNow, "the play asked while deferred started the new view")
+        XCTAssertEqual(pausedEvents, 1, "and the item paused it again: the host has not resumed")
+        XCTAssertEqual(item.pauses, 1, "the open pauseAnimation() ran only for the host's call")
+        item.resumeAnimation()
+        XCTAssertEqual(resumedEvents, 1, "the host's resume continues it")
+    }
+
+    /// [EN] The host resumes just before the 2 s safety net fires, and many items wait for their build (3 per frame): the net must not
+    ///      pause an item the host has already resumed. It did: the icon was built paused with the list at rest, and nothing resumed it
+    ///      (docs/Animated-Item.md, B31: 2 icons left paused in 2 of 6 runs).
+    /// [CN] 宿主恰好在 2 秒保护触发之前恢复，且许多条目在等待创建（每帧 3 个）：保护不得暂停宿主已经恢复的条目。此前会这样：
+    ///      列表静止时图标在暂停状态下创建，之后没有任何恢复（docs/Animated-Item.md，B31：6 次运行中有 2 次留下 2 个暂停的图标）。
+    func testTheSafetyNetDoesNotPauseAnItemTheHostHasResumed() throws {
+        let url = try XCTUnwrap(cylTestRemoteURL(host: "example.com", path: "net-\(UUID().uuidString).ending"))
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 320, height: 480))
+        window.isHidden = false
+        defer { window.isHidden = true }
+        func makeItem() -> CYLAnimatedItemView {
+            let item = CYLAnimatedItemView(frame: CGRect(x: 0, y: 0, width: 200, height: 44))
+            item.animationSource = makeFactory()
+            item.iconSize = CGSize(width: 24, height: 24)
+            window.addSubview(item)
+            return item
+        }
+        func rest(_ seconds: TimeInterval) { RunLoop.main.run(until: Date(timeIntervalSinceNow: max(0, seconds))) }
+        let first = makeItem()
+        first.animationURL = url
+        (first.animationView as? CYLEndingPlayableView)?.backgroundColor = .red
+        first.layoutIfNeeded()
+        first.playAnimation()
+        first.pauseAnimation()
+        rest(0.6)
+
+        let started = CACurrentMediaTime()
+        let items = (0..<60).map { _ -> CYLAnimatedItemView in
+            let item = makeItem()
+            item.pauseAnimation()
+            item.animationURL = url
+            item.playAnimation()
+            item.layoutIfNeeded()
+            return item
+        }
+        XCTAssertTrue(items.allSatisfy { $0.animationView is UIImageView }, "every item shows the still")
+        rest(1.8 - (CACurrentMediaTime() - started))
+        // [EN] On a machine too slow to resume before the net fires there is nothing to check. [CN] 机器太慢、来不及在保护触发前恢复时，无可检查。
+        try XCTSkipUnless(CACurrentMediaTime() - started < 1.95 && items.allSatisfy { $0.animationView is UIImageView },
+                          "the 2 s safety net fired before the resume")
+        var pausedAfterResume = 0
+        let observer = NotificationCenter.default.addObserver(forName: Notification.Name("cyl.animation.didPause"), object: nil, queue: nil) { note in
+            if let item = note.object as? CYLAnimatedItemView, items.contains(where: { $0 === item }) { pausedAfterResume += 1 }
+        }
+        defer { NotificationCenter.default.removeObserver(observer) }
+        items.forEach { $0.resumeAnimation() }
+        // [EN] Until every view is built (3 per frame; a slow machine needs seconds) and the 2 s mark of the net has passed.
+        // [CN] 等到所有视图都已创建（每帧 3 个；慢的机器需要数秒）且保护的 2 秒时刻已过。
+        let deadline = CACurrentMediaTime() + 20
+        while CACurrentMediaTime() < deadline,
+              CACurrentMediaTime() - started < 2.5 || !items.allSatisfy({ $0.animationView is CYLEndingPlayableView }) {
+            rest(0.05)
+        }
+        rest(0.3)
+        XCTAssertTrue(items.allSatisfy { ($0.animationView as? CYLEndingPlayableView)?.isPlayingNow == true }, "every engine view is built and plays")
+        XCTAssertEqual(pausedAfterResume, 0, "no item is paused again after the host's resume")
     }
 
     func testTheItemReportsOnAnimationEndOnlyForAPlayOncePass() throws {

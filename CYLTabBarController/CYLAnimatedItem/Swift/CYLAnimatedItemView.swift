@@ -1457,6 +1457,32 @@ open class CYLAnimatedItemView: UIControl, CYLAnimatedItemContent, CYLAnimatedIt
     private var speedBeforePause: CGFloat = 1
     /// [EN] The player `pauseAnimation()` set to speed 0; a player made later is not paused. [CN] 被 `pauseAnimation()` 设为速度 0 的播放器；之后新建的播放器不处于暂停。
     private weak var pausedPlayer: NSObject?
+    /// [EN] The paused player was held by `pausePlayback`, not by speed 0. [CN] 暂停的播放器由 `pausePlayback` 保持，而不是速度 0。
+    private var pausedByPlayback = false
+    /// [EN] The animation view was built in this main queue turn and has not shown a frame yet. [CN] 动画视图在本次主队列循环中创建，尚未显示过画面。
+    private var animationViewIsFresh = false
+    /// [EN] The scroll pause began before the animation view showed a frame. [CN] 滚动暂停开始时动画视图尚未显示过画面。
+    private var pausedFreshAnimationView = false
+    /// [EN] When that pause began. [CN] 该暂停开始的时间。
+    private var freshPauseStartedAt: CFTimeInterval = 0
+    /// [EN] The size the animation view was built for (part of the still's key). [CN] 动画视图创建时的尺寸（静帧 key 的一部分）。
+    private var animationBuildSize = CGSize.zero
+    /// [EN] The tint pushed to the animation view last (part of the still's key). [CN] 最近推送给动画视图的着色（静帧 key 的一部分）。
+    private var pushedAnimationTintKey = "none"
+    /// [EN] Shows the cached still while the paused live view is out of the hierarchy (CYLAnimatedItemStillCache). [CN] 暂停的动画视图移出视图层级期间显示缓存的静帧（CYLAnimatedItemStillCache）。
+    private var animationStillView: UIImageView?
+    /// [EN] `pauseAnimation()` came before there was an animation view (a host binding an item while its list scrolls).
+    /// [CN] `pauseAnimation()` 在动画视图创建之前调用（宿主在列表滚动时绑定条目）。
+    private var pausedBeforeBuild = false
+    /// [EN] The animation view's place is held by a cached still (an image view) and no engine view is built until the pause ends.
+    /// [CN] 动画视图的位置由缓存的静帧（图片视图）占据，暂停结束前不创建引擎视图。
+    private var deferredBuildPending = false
+    /// [EN] `playAnimation()` was asked while the build was deferred. [CN] 延后创建期间调用过 `playAnimation()`。
+    private var playsAfterDeferredBuild = false
+    /// [EN] The deferral began in this main queue turn. [CN] 延后创建开始于本次主队列循环。
+    private var deferredInThisTurn = false
+    /// [EN] The deferred build was asked by the 2 s safety net, not by a resume: the pause still holds. [CN] 延后的创建由 2 秒保护触发而不是恢复：暂停仍然有效。
+    private var deferredBuildStaysPaused = false
     /// [EN] The title color this item applied last (explicit or built-in); a title color someone else set (a subclass, the countdown) is left alone. [CN] 本条目最近应用的标题颜色（显式或内置）；他人（子类、倒计时）设置的标题颜色不会被覆盖。
     private var appliedTitleColor: UIColor?
 
@@ -1591,6 +1617,7 @@ open class CYLAnimatedItemView: UIControl, CYLAnimatedItemContent, CYLAnimatedIt
         // [EN] `isIconHidden`: another view is shown in the icon's place. [CN] `isIconHidden`：另一个视图显示在图标的位置。
         imageView.isHidden = cylIsDivider || isIconHidden || animationShows()
         animationView?.isHidden = cylIsDivider || isIconHidden || isShowingImageAfterAnimationEnd
+        animationStillView?.isHidden = cylIsDivider || isIconHidden || isShowingImageAfterAnimationEnd
         // [EN] A new animation view or icon takes the current icon color. [CN] 新的动画视图或图标使用当前的图标颜色。
         refreshColors(only: CYLAnimatedItemColorRole.icon.id)
     }
@@ -1710,6 +1737,9 @@ open class CYLAnimatedItemView: UIControl, CYLAnimatedItemContent, CYLAnimatedIt
             return
         }
         layoutContent(in: bounds.inset(by: effectiveContentInsets))
+        // [EN] A subclass may place `animationView` itself (CYLTagButton does); the still takes the frame it got.
+        // [CN] 子类可能自己布局 `animationView`（CYLTagButton 即是）；静帧使用它得到的 frame。
+        if let still = animationStillView, let view = storedAnimationView { still.frame = view.frame }
         cylRelayoutBadge()
         applyCountdownAppearance()
         layoutItemBackground()
@@ -2212,6 +2242,7 @@ open class CYLAnimatedItemView: UIControl, CYLAnimatedItemContent, CYLAnimatedIt
         var resolved = CYLTabBarItemAnimationItemTintColor(
             animationURL, effectiveAnimationTint, effectiveAnimationDarkTint, mode, isSelected, traits.userInterfaceStyle == .dark,
             effective, explicitSelected)?.resolvedColor(with: traits)
+        defer { pushedAnimationTintKey = resolved.map { cylAnimatedItemStillColorKey($0) } ?? "none" }
         // [EN] Drawn dark glass: an explicit tint (a fixed `animationTint`, or the explicit icon color, already adapted) is adapted (3:1); the
         //      subclass and built-in icon colors are not. [CN] 深色玻璃确实绘制时：显式着色（固定 `animationTint`，或已调整的显式图标颜色）按 3:1 调整；
         //      子类与内置图标颜色不调整。
@@ -2380,6 +2411,12 @@ open class CYLAnimatedItemView: UIControl, CYLAnimatedItemContent, CYLAnimatedIt
         #if CYL_ANIMATION_ENGINE_AVAILABLE
         stopLoopTimer()
         detachEndHandler()
+        removeAnimationStill(restoringLiveView: false)
+        pausedFreshAnimationView = false
+        if deferredBuildPending { CYLAnimatedItemDeferredBuilds.shared.remove(self) }
+        deferredBuildPending = false
+        deferredBuildStaysPaused = false
+        playsAfterDeferredBuild = false
         storedAnimationView?.removeFromSuperview()
         storedAnimationView = nil
         playing = false
@@ -2387,12 +2424,19 @@ open class CYLAnimatedItemView: UIControl, CYLAnimatedItemContent, CYLAnimatedIt
         if let url = animationURL, !cylAnimatedItemLocalFileIsMissing(url) {
             let size = (iconSize.width > 0 && iconSize.height > 0)
                 ? iconSize : CGSize(width: cylAnimatedItemDefaultAnimationSide, height: cylAnimatedItemDefaultAnimationSide)
-            if let view = animationSource.animationView(url: url, size: size, contentMode: .scaleAspectFit) {
+            if pausedBeforeBuild, showCachedStillInsteadOfBuilding(size: size) {
+                // [EN] Paused before the build with a still of this file and look cached: the still holds the place and no engine view is built
+                //      while the list scrolls; `resumeAnimation()` builds it (issue #9 of CollectionViewClassifyMenu).
+                // [CN] 创建之前已暂停且缓存了该文件与外观的静帧：由静帧占位，列表滚动期间不创建引擎视图；`resumeAnimation()` 时创建
+                //      （CollectionViewClassifyMenu issue #9）。
+            } else if let view = animationSource.animationView(url: url, size: size, contentMode: .scaleAspectFit) {
                 view.isUserInteractionEnabled = false
                 view.isAccessibilityElement = false
                 view.accessibilityElementsHidden = true
                 insertSubview(view, aboveSubview: imageView)
                 storedAnimationView = view
+                animationBuildSize = size
+                markAnimationViewFresh(view)
                 prepareAnimationTint(view, url: url)
                 attachEndHandler()
                 applyPlayerSettings()
@@ -2502,6 +2546,17 @@ open class CYLAnimatedItemView: UIControl, CYLAnimatedItemContent, CYLAnimatedIt
             return
         }
         #if CYL_ANIMATION_ENGINE_AVAILABLE
+        if deferredBuildPending {
+            // [EN] The play that follows the URL in the same main queue turn (a list binding its cell) waits for the build; a later play
+            //      (the user, the host) builds now. [CN] 与设置 URL 处于同一次主队列循环的播放（列表绑定 cell）等待创建；之后的播放（用户、宿主）立即创建。
+            playsAfterDeferredBuild = true
+            guard !deferredInThisTurn else { return }
+            pausedByScroll = false
+            pausedBeforeBuild = false
+            CYLAnimatedItemDeferredBuilds.shared.remove(self)
+            buildDeferredAnimationView()
+            return
+        }
         guard let player = animationPlayer else { playAnimatedImage(); return }
         showAnimationAgain()
         playing = true
@@ -2516,12 +2571,24 @@ open class CYLAnimatedItemView: UIControl, CYLAnimatedItemContent, CYLAnimatedIt
     }
 
     /**
-     [EN] Pauses a playing animation where it is (speed 0, loop timer off) and posts `cyl.animation.didPause`; does nothing
-          when nothing plays or it is already paused. Used while the user scrolls (docs/Lifecycle-Library.md).
+     [EN] Pauses a playing animation where it is (speed 0, loop timer off) and posts `cyl.animation.didPause`. Used while the user scrolls
+          (docs/Lifecycle-Library.md). When nothing plays, or the item is paused already, nothing is posted and the pause is only
+          remembered until `resumeAnimation()` or `playAnimation()`: an `animationURL` set meanwhile shows a cached still of that file and
+          look, with no engine view built, when there is one (docs/Animated-Item.md, B31). During that time `animationView` is an image
+          view, `animationPlayer` is nil, and `onAnimationLoaded` comes when the view is built at the end of the pause.
      [CN] 在当前位置暂停正在播放的动画（速度 0，关闭循环定时器）并发出 `cyl.animation.didPause`；未播放或已暂停时不做任何事。
-          用户滚动期间使用（docs/Lifecycle-Library.md）。
+          用户滚动期间使用（docs/Lifecycle-Library.md）。在同一次主队列循环中创建的动画视图，在暂停结束前显示同一文件、同一外观的缓存静帧
+          （docs/Animated-Item.md，B31）。
      */
     open func pauseAnimation() {
+        pauseAnimationWithoutOverride()
+    }
+
+    /// [EN] What `pauseAnimation()` does. The item's own code calls this, never the open method: a subclass that overrides
+    ///      `pauseAnimation()` to tell the app's pause from a scroll's (CollectionViewClassifyMenu's tag) must not see the item's own
+    ///      pauses. [CN] `pauseAnimation()` 的实现。本类自己的代码调用这里，从不调用 open 方法：重写 `pauseAnimation()` 以区分 App 的暂停
+    ///      与滚动的暂停的子类（CollectionViewClassifyMenu 的标签）不应看到本类自己发起的暂停。
+    private func pauseAnimationWithoutOverride() {
         // [EN] A GIF icon (animated image): the frames stop and the icon shows its still frame; resume plays them again.
         // [CN] GIF 图标（动图）：帧动画停止并显示静止帧；恢复时重新播放。
         if imageView.isAnimating, !pausedByScroll {
@@ -2532,13 +2599,38 @@ open class CYLAnimatedItemView: UIControl, CYLAnimatedItemContent, CYLAnimatedIt
             return
         }
         #if CYL_ANIMATION_ENGINE_AVAILABLE
-        guard playing, !pausedByScroll, let player = animationPlayer as? NSObject else { return }
+        if deferredBuildPending {
+            // [EN] A new scroll before the deferred build ran: it waits for the next resume. [CN] 延后的创建尚未执行就开始了新的滚动：等待下一次恢复。
+            CYLAnimatedItemDeferredBuilds.shared.remove(self)
+            pausedByScroll = true
+            return
+        }
+        if pausedByScroll || !playing {
+            // [EN] Nothing plays, or the item is paused already (a reused cell about to get another file): the pause is remembered, so an
+            //      animation URL set during it can show a cached still instead of building its view.
+            // [CN] 没有正在播放的动画，或条目已处于暂停（即将换成另一个文件的复用 cell）：记住暂停状态，期间设置的动画 URL 可以显示缓存静帧而不创建视图。
+            pausedByScroll = true
+            pausedBeforeBuild = true
+            return
+        }
+        guard let player = animationPlayer as? NSObject else { return }
         pausedByScroll = true
         pausedPlayer = player
         // [EN] `animationSpeed` is an optional protocol requirement: read and set it by key. [CN] `animationSpeed` 是可选协议要求：按 key 读取与设置。
         speedBeforePause = player.responds(to: NSSelectorFromString("animationSpeed"))
             ? ((player.value(forKey: "animationSpeed") as? CGFloat) ?? animationSpeed) : animationSpeed
-        setPlayerValue(CGFloat(0), for: "animationSpeed")
+        // [EN] A player with `pausePlayback` stops its frame updates; speed 0 left PAG rendering every frame (issue #9 of
+        //      CollectionViewClassifyMenu). [CN] 有 `pausePlayback` 的播放器停止逐帧更新；速度 0 会让 PAG 仍逐帧渲染（CollectionViewClassifyMenu issue #9）。
+        pausedByPlayback = player.responds(to: #selector(CYLTabBarItemAnimationPlayer.pausePlayback))
+        if pausedByPlayback {
+            animationPlayer?.pausePlayback?()
+        } else {
+            setPlayerValue(CGFloat(0), for: "animationSpeed")
+        }
+        pausedFreshAnimationView = animationViewIsFresh
+        freshPauseStartedAt = CACurrentMediaTime()
+        if pausedFreshAnimationView { showAnimationStillIfCached() }
+        if pausedFreshAnimationView, animationStillView == nil { scheduleAnimationStillCapture() }
         stopLoopTimer()
         postAnimationEvent("cyl.animation.didPause")
         #endif
@@ -2554,6 +2646,19 @@ open class CYLAnimatedItemView: UIControl, CYLAnimatedItemContent, CYLAnimatedIt
             return
         }
         #if CYL_ANIMATION_ENGINE_AVAILABLE
+        if deferredBuildPending {
+            pausedByScroll = false
+            pausedBeforeBuild = false
+            deferredBuildStaysPaused = false
+            CYLAnimatedItemDeferredBuilds.shared.add(self)
+            return
+        }
+        if pausedBeforeBuild, pausedPlayer == nil {
+            // [EN] Only remembered, no player was held: nothing to continue and no event. [CN] 仅被记住，没有播放器被暂停：无需继续，也不发事件。
+            pausedByScroll = false
+            pausedBeforeBuild = false
+            return
+        }
         guard pausedByScroll, animationPlayer != nil else { return }
         endPlayerPause()
         startLoopTimerIfNeeded()
@@ -2588,6 +2693,9 @@ open class CYLAnimatedItemView: UIControl, CYLAnimatedItemContent, CYLAnimatedIt
         let player = animationPlayer
         let wasPlaying = playing
         playing = false
+        // [EN] The frame shown from here on is not the resting frame, so it is not cached as the still. [CN] 此后显示的不是静止帧，不作为静帧缓存。
+        pausedFreshAnimationView = false
+        removeAnimationStill()
         showAnimationAgain()
         stopLoopTimer()
         player?.stop()
@@ -2611,6 +2719,9 @@ open class CYLAnimatedItemView: UIControl, CYLAnimatedItemContent, CYLAnimatedIt
     open func showAnimationLastFrame() {
         #if CYL_ANIMATION_ENGINE_AVAILABLE
         playing = false
+        // [EN] The frame shown from here on is not the resting frame, so it is not cached as the still. [CN] 此后显示的不是静止帧，不作为静帧缓存。
+        pausedFreshAnimationView = false
+        removeAnimationStill()
         showAnimationAgain()
         stopLoopTimer()
         animationPlayer?.showLastFrame()
@@ -2629,6 +2740,198 @@ open class CYLAnimatedItemView: UIControl, CYLAnimatedItemContent, CYLAnimatedIt
         loopTimer?.invalidate()
         loopTimer = nil
     }
+
+    #if CYL_ANIMATION_ENGINE_AVAILABLE
+    // MARK: - Scroll stills 滚动静帧
+
+    /// [EN] Marks `view` fresh until the next main queue turn: a view paused within that turn has not shown a frame.
+    /// [CN] 把 `view` 标记为新视图直到下一次主队列循环：在这次循环内被暂停的视图尚未显示过画面。
+    private func markAnimationViewFresh(_ view: UIView) {
+        animationViewIsFresh = true
+        DispatchQueue.main.async { [weak self, weak view] in
+            guard let self, view === self.storedAnimationView else { return }
+            self.animationViewIsFresh = false
+        }
+    }
+
+    /// [EN] What the still depends on: the file (with its size and date), the build size and scale, the tint pushed last, the appearance, the
+    ///      selection, the content mode and the resting progress. Nil without a URL.
+    /// [CN] 静帧取决于：文件（含大小与日期）、创建尺寸与缩放、最近推送的着色、外观、选中状态、内容模式与静止进度。没有 URL 时为 nil。
+    private func animationStillKey(for view: UIView, contentMode: UIView.ContentMode? = nil) -> String? {
+        guard let url = animationURL else { return nil }
+        let file = CYLAnimatedItemStillCache.shared.fileKey(for: url)
+        return [file, "\(animationBuildSize.width)x\(animationBuildSize.height)@\(traitCollection.displayScale)", pushedAnimationTintKey,
+                "\(traitCollection.userInterfaceStyle.rawValue)", "\(isSelected)", "\((contentMode ?? view.contentMode).rawValue)",
+                "\(animationRestingProgress)"].joined(separator: "|")
+    }
+
+    /// [EN] A fresh view paused by a scroll: with a still of the same file and look cached, the still takes its place and the live view leaves
+    ///      the hierarchy, so it draws no first frame and adds no layer to commit while the list moves (issue #9 of CollectionViewClassifyMenu).
+    /// [CN] 被滚动暂停的新视图：若已缓存同一文件、同一外观的静帧，则由静帧替代，动画视图移出视图层级，列表滚动期间不绘制首帧、
+    ///      也不增加需要提交的图层（CollectionViewClassifyMenu issue #9）。
+    private func showAnimationStillIfCached() {
+        guard animationStillView == nil, !deferredBuildPending, isEnabled, let view = storedAnimationView, view.superview === self,
+              !CYLTabBarItemAnimationIsLoading(view), let key = animationStillKey(for: view), let image = CYLAnimatedItemStillCache.shared.image(for: key) else { return }
+        let still = UIImageView(image: image)
+        still.isUserInteractionEnabled = false
+        still.isAccessibilityElement = false
+        still.accessibilityElementsHidden = true
+        still.frame = view.frame
+        still.isHidden = view.isHidden
+        insertSubview(still, aboveSubview: view)
+        view.removeFromSuperview()
+        animationStillView = still
+    }
+
+    /// [EN] A fresh view paused with no still yet: once it has shown its paused frame for a moment, that frame is cached while the scroll goes
+    ///      on, so the next views of the same file in this scroll get the still.
+    /// [CN] 暂停时还没有静帧的新视图：它显示暂停画面片刻之后，在滚动继续期间缓存该画面，本次滚动中同一文件的后续视图即可使用静帧。
+    private func scheduleAnimationStillCapture() {
+        let view = storedAnimationView
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { [weak self, weak view] in
+            guard let self, let view, view === self.storedAnimationView, self.pausedFreshAnimationView, self.animationStillView == nil else { return }
+            self.cacheAnimationStill()
+        }
+    }
+
+    /// [EN] Paused before the build: an image view with the cached still of this file and look becomes the animation view (so the item and
+    ///      its subclasses lay it out as usual) and no engine view is built. False without a still: the caller builds as usual, so the icon
+    ///      is never blank. The tint is pushed first, because it is part of the still's key.
+    /// [CN] 创建之前已暂停：显示该文件与外观缓存静帧的图片视图成为动画视图（条目及其子类照常布局），不创建引擎视图。没有静帧时返回 false，
+    ///      调用方照常创建，图标不会空白。先推送着色，因为它是静帧 key 的一部分。
+    private func showCachedStillInsteadOfBuilding(size: CGSize) -> Bool {
+        guard isEnabled, let url = animationURL, let mode = CYLAnimatedItemStillCache.shared.contentMode(for: url, source: animationSource) else { return false }
+        let placeholder = UIImageView()
+        // [EN] The mode the engine view of this URL gets, so a host that compares `animationView.contentMode` with its own mode sees no
+        //      difference; the still is already drawn at the view's size. [CN] 使用该 URL 的引擎视图的内容模式，宿主比较
+        //      `animationView.contentMode` 与自身模式时不会发现差异；静帧本身已按视图尺寸绘制。
+        placeholder.contentMode = mode
+        placeholder.isUserInteractionEnabled = false
+        placeholder.isAccessibilityElement = false
+        placeholder.accessibilityElementsHidden = true
+        insertSubview(placeholder, aboveSubview: imageView)
+        storedAnimationView = placeholder
+        animationBuildSize = size
+        refreshColors(only: CYLAnimatedItemColorRole.animationTint.id)
+        guard let key = animationStillKey(for: placeholder, contentMode: mode), let image = CYLAnimatedItemStillCache.shared.image(for: key) else {
+            placeholder.removeFromSuperview()
+            storedAnimationView = nil
+            return false
+        }
+        placeholder.image = image
+        deferredBuildPending = true
+        deferredInThisTurn = true
+        DispatchQueue.main.async { [weak self] in self?.deferredInThisTurn = false }
+        // [EN] A host that never resumes must not leave the still for good: an item still deferred and on screen after 2 s (no fling
+        //      keeps an item on screen that long) builds its view. [CN] 宿主始终不恢复时，静帧不能一直留着：2 秒后仍处于延后状态且在屏幕上的条目
+        //      （快速滑动不会让条目在屏幕上停留这么久）创建其视图。
+        DispatchQueue.main.asyncAfter(deadline: .now() + 2) { [weak self, weak placeholder] in
+            guard let self, let placeholder, self.deferredBuildPending, placeholder === self.storedAnimationView,
+                  self.isOnScreenForDeferredBuild else { return }
+            // [EN] The pause may still hold (a long scroll): the view is built and paused again, so it does not play while the list moves.
+            //      A host that has resumed meanwhile (the item still waits for its build, 3 per frame) is not paused again: nothing
+            //      would resume it.
+            // [CN] 暂停可能仍然有效（长时间滚动）：创建视图后再次暂停，列表移动期间不会播放。宿主此间已恢复的条目（仍在等待创建，每帧 3 个）
+            //      不再暂停：之后不会有任何恢复。
+            self.deferredBuildStaysPaused = self.pausedByScroll
+            CYLAnimatedItemDeferredBuilds.shared.add(self)
+        }
+        return true
+    }
+
+    /// [EN] Builds the engine view a still stood in for, in the still's frame, and plays it when that was asked meanwhile. The still stays
+    ///      on top for a moment, so the first frame of the new view is drawn before it shows.
+    /// [CN] 创建此前由静帧代替的引擎视图（使用静帧的 frame），期间若要求过播放则开始播放。静帧在其上方保留片刻，新视图的第一帧绘制后才露出。
+    fileprivate func buildDeferredAnimationView() {
+        guard deferredBuildPending, let placeholder = storedAnimationView as? UIImageView else { return }
+        let plays = playsAfterDeferredBuild
+        let frame = placeholder.frame
+        let cover = UIImageView(image: placeholder.image)
+        cover.contentMode = placeholder.contentMode
+        cover.isUserInteractionEnabled = false
+        cover.isAccessibilityElement = false
+        cover.accessibilityElementsHidden = true
+        cover.frame = frame
+        cover.isHidden = placeholder.isHidden
+        let staysPaused = deferredBuildStaysPaused
+        deferredBuildStaysPaused = false
+        deferredBuildPending = false
+        if staysPaused {
+            pausedByScroll = false
+            pausedBeforeBuild = false
+        }
+        reloadAnimation()
+        if let view = storedAnimationView {
+            view.frame = frame
+            insertSubview(cover, aboveSubview: view)
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) { cover.removeFromSuperview() }
+        }
+        if plays { playAnimation() }
+        if staysPaused { pauseAnimationWithoutOverride() }
+    }
+
+    /// [EN] Whether the item is on screen now (deferred builds run for these first). [CN] 条目当前是否在屏幕上（延后的创建优先处理这些条目）。
+    fileprivate var isOnScreenForDeferredBuild: Bool {
+        guard let window, !isHidden else { return false }
+        return convert(bounds, to: window).intersects(window.bounds)
+    }
+
+    /// [EN] Puts the live view back in place of the still; `restoringLiveView` false only drops the still, for a live view that is being
+    ///      removed anyway (a reused cell must not attach its view for a moment mid-scroll).
+    /// [CN] 用动画视图替换回静帧；`restoringLiveView` 为 false 时只移除静帧，用于即将被移除的动画视图（复用的 cell 不应在滚动中短暂挂上它的视图）。
+    private func removeAnimationStill(restoringLiveView: Bool = true) {
+        guard let still = animationStillView else { return }
+        animationStillView = nil
+        if restoringLiveView, let view = storedAnimationView, view.superview == nil {
+            insertSubview(view, aboveSubview: imageView)
+            view.frame = still.frame
+        }
+        still.removeFromSuperview()
+    }
+
+    /// [EN] The frame a fresh view shows while paused (0.3 s into the pause, or at the scroll end) becomes the still of its file and look,
+    ///      drawn from that view, so it matches what the live view shows; once per file and look. No capture goes through the render
+    ///      server: views drawn by Core Animation render their presentation layer, PAG copies its own last frame (`makeSnapshot`), both
+    ///      under 1 ms; a view drawn by Metal with a readback of its own (the legacy Rive view, `cyl_captureAnimationStill:`) reads its
+    ///      frame back from the GPU, one per 150 ms, and the still is kept when the image arrives. Any other GPU view gets no still.
+    ///      A blank capture is dropped, so the live view is used.
+    /// [CN] 新视图暂停期间显示的画面（暂停 0.3 秒后，或滚动结束时）成为其文件与外观的静帧。静帧从该视图绘制，因此与动画视图一致；每个文件与外观
+    ///      只绘制一次。绘制从不经过渲染服务：由 Core Animation 绘制的视图渲染其 presentation layer，PAG 复制自己的最后一帧（`makeSnapshot`），
+    ///      两者都不到 1 ms；由 Metal 绘制且自带读回的视图（旧版 Rive 视图，`cyl_captureAnimationStill:`）从 GPU 读回画面，每 150 ms 最多一次，
+    ///      图像送达时保留静帧。其他 GPU 视图没有静帧。空白的结果被丢弃，因此使用动画视图。
+    private func cacheAnimationStill() {
+        // [EN] A still is reused by every later view of its file and look (until NSCache drops it): only a view that has shown its paused frame for 0.3 s and is not downloading.
+        // [CN] 静帧会被同一文件与外观的后续视图复用（直到 NSCache 释放）：只取暂停画面已显示 0.3 秒、且不在下载中的视图。
+        guard !deferredBuildPending, isEnabled, window != nil, let view = storedAnimationView, view.superview === self, !view.isHidden,
+              CACurrentMediaTime() - freshPauseStartedAt >= 0.3, !CYLTabBarItemAnimationIsLoading(view),
+              view.bounds.width > 0, view.bounds.height > 0, let key = animationStillKey(for: view),
+              CYLAnimatedItemStillCache.shared.image(for: key) == nil else { return }
+        let scale = traitCollection.displayScale
+        if let url = animationURL { CYLAnimatedItemStillCache.shared.setContentMode(view.contentMode, for: url, source: animationSource) }
+        let image: UIImage?
+        if let snapshot = cylAnimatedItemOwnSnapshot(of: view, scale: scale) {
+            image = cylAnimatedItemSnapshot(snapshot, withTintOverlayOf: view)
+        } else if !cylAnimatedItemDrawsWithGPU(view.layer) {
+            let format = UIGraphicsImageRendererFormat.preferred()
+            format.scale = scale
+            image = UIGraphicsImageRenderer(bounds: view.bounds, format: format).image { context in
+                (view.layer.presentation() ?? view.layer).render(in: context.cgContext)
+            }
+        } else {
+            let cache = CYLAnimatedItemStillCache.shared
+            // [EN] A view without a readback of its own uses no capture slot. [CN] 没有自带读回的视图不占用读回名额。
+            guard cylAnimatedItemHasReadback(view), !cache.isPending(key), cache.takeCaptureSlot() else { return }
+            cache.setPending(key, true)
+            let started = cylAnimatedItemStartReadback(of: view) { cgImage in
+                cache.setPending(key, false)
+                if let cgImage, cylAnimatedItemImageHasInk(cgImage) { cache.set(UIImage(cgImage: cgImage, scale: scale, orientation: .up), for: key) }
+            }
+            if !started { cache.setPending(key, false) }
+            return
+        }
+        if let image, let cgImage = image.cgImage, cylAnimatedItemImageHasInk(cgImage) { CYLAnimatedItemStillCache.shared.set(image, for: key) }
+    }
+    #endif
 
     #if CYL_ANIMATION_ENGINE_AVAILABLE
     /// [EN] Sets an optional player property (`progress`, `animationSpeed`, `loops`) when the player has it. Swift cannot assign
@@ -2683,9 +2986,26 @@ open class CYLAnimatedItemView: UIControl, CYLAnimatedItemContent, CYLAnimatedIt
     /// [EN] Ends the pause of the player, giving back its speed; a player made during the pause keeps its own. [CN] 结束播放器的暂停并恢复其速度；暂停期间新建的播放器保持自身速度。
     private func endPlayerPause() {
         let wasPaused = isPlayerPaused
+        let byPlayback = pausedByPlayback
+        let wasFresh = pausedFreshAnimationView
         pausedByScroll = false
+        pausedBeforeBuild = false
         pausedPlayer = nil
-        if wasPaused { setPlayerValue(speedBeforePause, for: "animationSpeed") }
+        pausedByPlayback = false
+        pausedFreshAnimationView = false
+        // [EN] Before the player moves on: the paused frame is the still a later fresh view of the same file shows.
+        // [CN] 在播放器继续之前：暂停的画面就是之后同一文件的新视图显示的静帧。
+        if animationStillView != nil {
+            removeAnimationStill()
+        } else if wasPaused, wasFresh {
+            cacheAnimationStill()
+        }
+        guard wasPaused else { return }
+        if byPlayback {
+            animationPlayer?.resumePlayback?()
+        } else {
+            setPlayerValue(speedBeforePause, for: "animationSpeed")
+        }
     }
 
     /// [EN] A player without `loops` (or with a `loops` it ignores) is restarted when it reaches the end, as
@@ -3252,6 +3572,7 @@ extension CYLAnimatedItemView: CYLTabBarItemAnimationFailureHandling {
         }
         stopLoopTimer()
         detachEndHandler()
+        removeAnimationStill(restoringLiveView: false)
         animationView.removeFromSuperview()
         storedAnimationView = nil
         playing = false
@@ -3271,3 +3592,202 @@ extension CYLAnimatedItemView: CYLBadgeHosting {
     @objc public var cylBadgeMirrorsInRightToLeft: Bool { mirrorsBadgeInRightToLeft }
 }
 #endif
+
+/// [EN] The stills of fresh animation views paused by a scroll (CYLAnimatedItemView), by file and look. NSCache gives them up under memory
+///      pressure; 128 at most. [CN] 被滚动暂停的新动画视图的静帧（CYLAnimatedItemView），按文件与外观区分。内存紧张时由 NSCache 释放；最多 128 张。
+private final class CYLAnimatedItemStillCache: @unchecked Sendable {
+    static let shared = CYLAnimatedItemStillCache()
+    private let images: NSCache<NSString, UIImage> = {
+        let cache = NSCache<NSString, UIImage>()
+        cache.countLimit = 128
+        return cache
+    }()
+    private var captureWindowStart: CFTimeInterval = 0
+    private var capturesInWindow = 0
+    /// [EN] When each running readback began. [CN] 每个进行中的读回的开始时间。
+    private var pendingKeys: [String: CFTimeInterval] = [:]
+
+    func image(for key: String) -> UIImage? { images.object(forKey: key as NSString) }
+    func set(_ image: UIImage, for key: String) { images.setObject(image, forKey: key as NSString) }
+    /// [EN] A GPU readback for the key is still running (main thread only). [CN] 该 key 的 GPU 读回仍在进行（仅主线程）。
+    ///      A readback that has not answered within 1 s is given up, so a draw that never completes cannot block its key for good.
+    ///      [CN] 1 秒内没有结果的读回视为放弃，绘制始终未完成时不会永久占用该 key。
+    func isPending(_ key: String) -> Bool {
+        guard let started = pendingKeys[key] else { return false }
+        if CACurrentMediaTime() - started < 1 { return true }
+        pendingKeys[key] = nil
+        return false
+    }
+    func setPending(_ key: String, _ pending: Bool) { pendingKeys[key] = pending ? CACurrentMediaTime() : nil }
+
+    /// [EN] The content mode the views of a URL get from an animation source (part of the still's key; known once a view was built).
+    ///      [CN] 某个动画来源为某 URL 创建的视图的内容模式（静帧 key 的一部分；创建过视图后才知道）。
+    private var contentModes: [String: UIView.ContentMode] = [:]
+    func contentMode(for url: URL, source: AnyObject) -> UIView.ContentMode? { contentModes["\(ObjectIdentifier(type(of: source)))|\(url.absoluteString)"] }
+    func setContentMode(_ mode: UIView.ContentMode, for url: URL, source: AnyObject) {
+        contentModes["\(ObjectIdentifier(type(of: source)))|\(url.absoluteString)"] = mode
+    }
+
+    /// [EN] A file's part of the key: its URL with its size and date, read from disk at most once a second per file (a list binds the
+    ///      same few files many times per frame). [CN] key 中属于文件的部分：URL 加大小与日期，每个文件每秒最多从磁盘读取一次（列表每帧会多次绑定同样的几个文件）。
+    private var fileKeys: [URL: (key: String, read: CFTimeInterval)] = [:]
+    func fileKey(for url: URL) -> String {
+        guard url.isFileURL else { return url.absoluteString }
+        let now = CACurrentMediaTime()
+        if let known = fileKeys[url], now - known.read < 1 { return known.key }
+        var key = url.absoluteString
+        if let attributes = try? FileManager.default.attributesOfItem(atPath: url.path) {
+            let size = (attributes[.size] as? NSNumber)?.int64Value ?? 0
+            let date = (attributes[.modificationDate] as? Date)?.timeIntervalSince1970 ?? 0
+            key += "|\(size)|\(date)"
+        }
+        fileKeys[url] = (key, now)
+        return key
+    }
+
+    /// [EN] The one GPU readback 150 ms allow, so readbacks never pile up in one frame.
+    ///      [CN] 每 150 ms 只允许一次 GPU 读回，读回不会堆积在同一帧。
+    func takeCaptureSlot() -> Bool {
+        let now = CACurrentMediaTime()
+        if now - captureWindowStart >= 0.15 { captureWindowStart = now; capturesInWindow = 0 }
+        guard capturesInWindow < 1 else { return false }
+        capturesInWindow += 1
+        return true
+    }
+}
+
+/// [EN] The engine views that stills stood in for while a list scrolled, built after the scroll: a few per frame, items on screen first,
+///      so the end of a scroll has no long frame. Main thread only.
+/// [CN] 列表滚动期间由静帧代替的引擎视图，在滚动结束后创建：每帧少量，屏幕上的条目优先，滚动结束时不会出现长帧。仅主线程使用。
+@MainActor
+private final class CYLAnimatedItemDeferredBuilds {
+    static let shared = CYLAnimatedItemDeferredBuilds()
+    private var waiting: [CYLAnimatedItemWeakView] = []
+    private var isScheduled = false
+    private let buildsPerFrame = 3
+
+    func add(_ item: CYLAnimatedItemView) {
+        guard !waiting.contains(where: { $0.view === item }) else { return }
+        waiting.append(CYLAnimatedItemWeakView(view: item))
+        schedule()
+    }
+
+    func remove(_ item: CYLAnimatedItemView) {
+        waiting.removeAll { $0.view === item || $0.view == nil }
+    }
+
+    private func schedule() {
+        guard !isScheduled, !waiting.isEmpty else { return }
+        isScheduled = true
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.0 / 60) { [self] in
+            isScheduled = false
+            waiting.removeAll { $0.view == nil }
+            for _ in 0..<buildsPerFrame {
+                guard let index = waiting.firstIndex(where: { $0.view?.isOnScreenForDeferredBuild == true }) ?? waiting.indices.first else { break }
+                waiting.remove(at: index).view?.buildDeferredAnimationView()
+            }
+            schedule()
+        }
+    }
+}
+
+private struct CYLAnimatedItemWeakView {
+    weak var view: CYLAnimatedItemView?
+}
+
+/// [EN] The view's own copy of its last frame, for engines that draw with the GPU and offer one (PAG `makeSnapshot`, a 32-bit BGRA
+///      `CVPixelBuffer`); nil otherwise. [CN] 视图自身提供的最后一帧副本，用于用 GPU 绘制且提供该方法的引擎（PAG `makeSnapshot`，32 位 BGRA
+///      `CVPixelBuffer`）；否则为 nil。
+private func cylAnimatedItemOwnSnapshot(of view: UIView, scale: CGFloat) -> UIImage? {
+    let selector = NSSelectorFromString("makeSnapshot")
+    // [EN] Only a `makeSnapshot` that returns a pointer (PAG: `CVPixelBufferRef`) is called: another view's method of that name may return
+    //      nothing or a struct. [CN] 只调用返回指针的 `makeSnapshot`（PAG：`CVPixelBufferRef`）：其他视图的同名方法可能没有返回值或返回结构体。
+    guard view.responds(to: selector), let method = class_getInstanceMethod(type(of: view), selector) else { return nil }
+    let returnType = method_copyReturnType(method)
+    defer { free(returnType) }
+    guard returnType.pointee == 0x40 || returnType.pointee == 0x5E,  // "@" or "^"
+          let object = view.perform(selector)?.takeUnretainedValue(), CFGetTypeID(object) == CVPixelBufferGetTypeID() else { return nil }
+    let buffer = unsafeBitCast(object, to: CVPixelBuffer.self)
+    guard CVPixelBufferGetPixelFormatType(buffer) == kCVPixelFormatType_32BGRA else { return nil }
+    CVPixelBufferLockBaseAddress(buffer, .readOnly)
+    defer { CVPixelBufferUnlockBaseAddress(buffer, .readOnly) }
+    // [EN] The bytes are copied: PAG reuses the buffer for its next frame, and an image made from a bitmap context over it would keep
+    //      reading that memory. `makeSnapshot` returns the buffer unretained (+0), so it is not released here.
+    // [CN] 复制像素：PAG 会在下一帧复用该缓冲区，基于其位图上下文生成的图像会继续读取那块内存。`makeSnapshot` 返回的缓冲区未被保留（+0），因此这里不释放。
+    let width = CVPixelBufferGetWidth(buffer)
+    let height = CVPixelBufferGetHeight(buffer)
+    let bytesPerRow = CVPixelBufferGetBytesPerRow(buffer)
+    guard let base = CVPixelBufferGetBaseAddress(buffer), width > 0, height > 0,
+          let provider = CGDataProvider(data: Data(bytes: base, count: bytesPerRow * height) as CFData),
+          let image = CGImage(width: width, height: height, bitsPerComponent: 8, bitsPerPixel: 32, bytesPerRow: bytesPerRow,
+                              space: CGColorSpaceCreateDeviceRGB(),
+                              bitmapInfo: CGBitmapInfo(rawValue: CGImageAlphaInfo.premultipliedFirst.rawValue | CGBitmapInfo.byteOrder32Little.rawValue),
+                              provider: provider, decode: nil, shouldInterpolate: false, intent: .defaultIntent) else { return nil }
+    return UIImage(cgImage: image, scale: scale, orientation: .up)
+}
+
+/// [EN] The engine's own snapshot with the view's tint drawn on it. An engine without a tint API (PAG) is tinted on screen by a layer
+///      composited "sourceAtop" over its view (`CYLTabBarItemAnimationTintOverlay`), which the engine's own frame does not hold; the same
+///      color is drawn "sourceAtop" here, so the still matches the live view. Without that layer the snapshot is returned as it is.
+/// [CN] 在引擎自身的快照上绘制视图的着色。没有着色 API 的引擎（PAG）在屏幕上由叠加在其视图上方、以 "sourceAtop" 合成的图层
+///      （`CYLTabBarItemAnimationTintOverlay`）着色，引擎自身的画面不包含它；这里以 "sourceAtop" 绘制同一颜色，使静帧与动画视图一致。
+///      没有该图层时原样返回快照。
+private func cylAnimatedItemSnapshot(_ snapshot: UIImage, withTintOverlayOf view: UIView) -> UIImage {
+    guard let overlay = view.layer.sublayers?.first(where: { $0.name == "CYLTabBarItemAnimationTintOverlay" && !$0.isHidden }),
+          let color = overlay.backgroundColor, color.alpha > 0, snapshot.size.width > 0, snapshot.size.height > 0 else { return snapshot }
+    let format = UIGraphicsImageRendererFormat.preferred()
+    format.scale = snapshot.scale
+    format.opaque = false
+    let bounds = CGRect(origin: .zero, size: snapshot.size)
+    return UIGraphicsImageRenderer(bounds: bounds, format: format).image { context in
+        snapshot.draw(in: bounds)
+        context.cgContext.setBlendMode(.sourceAtop)
+        context.cgContext.setFillColor(color)
+        context.cgContext.fill(bounds)
+    }
+}
+
+/// [EN] Whether the view has a GPU readback of its own (`cyl_captureAnimationStill:`). [CN] 视图是否自带 GPU 读回（`cyl_captureAnimationStill:`）。
+private func cylAnimatedItemHasReadback(_ view: UIView) -> Bool {
+    view.responds(to: NSSelectorFromString("cyl_captureAnimationStill:"))
+}
+
+/// [EN] Starts the view's own GPU readback of the frame it shows, for engines that draw with Metal and offer one (the legacy Rive view,
+///      `cyl_captureAnimationStill:`); the image arrives on the main thread, nil when the readback fails. Returns whether it started.
+/// [CN] 启动视图自身对当前画面的 GPU 读回，用于用 Metal 绘制且提供该方法的引擎（Rive 视图，`cyl_captureAnimationStill:`）；图像在主线程送达，
+///      读回失败时为 nil。返回是否已启动。
+private func cylAnimatedItemStartReadback(of view: UIView, completion: @escaping (CGImage?) -> Void) -> Bool {
+    let selector = NSSelectorFromString("cyl_captureAnimationStill:")
+    guard cylAnimatedItemHasReadback(view) else { return false }
+    typealias Capture = @convention(c) (AnyObject, Selector, @escaping @convention(block) (CGImage?) -> Void) -> Bool
+    let capture = unsafeBitCast(view.method(for: selector), to: Capture.self)
+    return capture(view, selector, completion)
+}
+
+/// [EN] Whether the layer tree draws with Metal or OpenGL, which `render(in:)` leaves blank. [CN] 图层树是否用 Metal 或 OpenGL 绘制（`render(in:)` 对其为空白）。
+private func cylAnimatedItemDrawsWithGPU(_ layer: CALayer, depth: Int = 0) -> Bool {
+    if layer is CAMetalLayer { return true }
+    if let glLayerClass = NSClassFromString("CAEAGLLayer"), layer.isKind(of: glLayerClass) { return true }
+    guard depth < 4 else { return false }
+    return layer.sublayers?.contains { cylAnimatedItemDrawsWithGPU($0, depth: depth + 1) } ?? false
+}
+
+/// [EN] Whether any pixel of the image is not transparent (checked on a 24 × 24 copy). [CN] 图像是否有任何不透明像素（在 24 × 24 的副本上检查）。
+private func cylAnimatedItemImageHasInk(_ image: CGImage) -> Bool {
+    let side = 24
+    var pixels = [UInt8](repeating: 0, count: side * side * 4)
+    guard let context = CGContext(data: &pixels, width: side, height: side, bitsPerComponent: 8, bytesPerRow: side * 4,
+                                  space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return true }
+    context.draw(image, in: CGRect(x: 0, y: 0, width: side, height: side))
+    return stride(from: 3, to: pixels.count, by: 4).contains { pixels[$0] > 8 }
+}
+
+/// [EN] A color as sRGB components, for the still's key. [CN] 颜色的 sRGB 分量，用于静帧的 key。
+private func cylAnimatedItemStillColorKey(_ color: UIColor) -> String {
+    var red: CGFloat = 0
+    var green: CGFloat = 0
+    var blue: CGFloat = 0
+    var alpha: CGFloat = 0
+    guard color.getRed(&red, green: &green, blue: &blue, alpha: &alpha) else { return color.description }
+    return String(format: "%.3f,%.3f,%.3f,%.3f", red, green, blue, alpha)
+}

@@ -7,7 +7,7 @@
   "license": "MIT",
   "dependencies": {
     "cyl-tab-bar-controller": "file:../cyltabbar",
-    "@cyl/classifymenu": "file:../cylclassifymenu",
+    "cyl-collection-view-classify-menu": "file:../cylclassifymenu",
     "cyl-animated-item": "file:../cylanimateditem",
     "cyl-animated-item-rive": "file:../cylanimateditem_rive",
     "cyl-animated-item-pag": "file:../cylanimateditem_pag",

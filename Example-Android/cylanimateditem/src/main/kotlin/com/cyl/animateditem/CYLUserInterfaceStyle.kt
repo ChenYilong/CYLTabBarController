@@ -29,9 +29,15 @@ val View.cyl_userInterfaceStyle: Int
  * [CN] 按本视图或某个父视图上最近设置的样式调整 `base` 的夜间模式；没有设置时返回 `base` 本身。所有依赖夜间模式的颜色、文件与图片都据此选择。
  */
 fun View.cyl_styleConfiguration(base: Configuration = resources.configuration): Configuration {
+    // [EN] The tag key is found once, not for every parent: this runs for each cell a list binds while it scrolls, and the lookup by name
+    //      was about 7 % of the main thread after a fling (CollectionViewClassifyMenu issue #9, sampled 2026-12-10).
+    // [CN] tag 的 key 只查找一次，而不是每个父视图查找一次：列表滚动时每绑定一个 cell 都会执行这里，按名称查找曾占快速滑动之后主线程约 7 %
+    //      （CollectionViewClassifyMenu issue #9，2026-12-10 采样）。
+    val key = CYLAnimatedItemResources.id(context, STYLE_TAG)
+    if (key == 0) return base
     var view: View? = this
     while (view != null) {
-        val style = view.cyl_userInterfaceStyle
+        val style = view.getTag(key) as? Int ?: Configuration.UI_MODE_NIGHT_UNDEFINED
         if (style != Configuration.UI_MODE_NIGHT_UNDEFINED) {
             if (base.uiMode and Configuration.UI_MODE_NIGHT_MASK == style) return base
             return Configuration(base).apply { uiMode = (uiMode and Configuration.UI_MODE_NIGHT_MASK.inv()) or style }

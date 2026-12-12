@@ -19,7 +19,7 @@ import {
   DemoRow, DemoSection, DEMO_APPEARANCES, DEMO_TITLE_OFFSETS, DEMO_HOME, DEMO_CITY, DEMO_MESSAGE, DEMO_ME,
   DEMO_LANGUAGES, DEMO_LANGUAGE_NAMES
 } from '../demo/DemoRows';
-import { CYLTagListView } from '@cyl/classifymenu';
+import { CYLTagListView } from 'cyl-collection-view-classify-menu';
 import { DemoTagLists } from '../demo/DemoTagList';
 
 /**

@@ -97,17 +97,17 @@ class CYLGIFTabBarItemAnimationView internal constructor(context: Context, priva
      */
     internal val shownFrame: Int get() = frames?.frameAt(time) ?: 0
 
-    private fun isGIF(bytes: ByteArray): Boolean {
-        if (bytes.size < 13) return false
-        val signature = String(bytes, 0, 6, Charsets.US_ASCII)
-        return signature == "GIF87a" || signature == "GIF89a"
-    }
+    /** [EN] The frames decoded (tests). [CN] 已解码的帧（测试用）。 */
+    internal val decodedFrames: CYLGIFFrames? get() = frames
 
-    internal fun setData(bytes: ByteArray) {
-        // [EN] Bytes that are not a GIF (a corrupted file, an error page saved as .gif): reported, so the host shows its
-        //      image or placeholder; so are GIF bytes with no frame that can be decoded.
-        // [CN] 不是 GIF 的数据（文件损坏、保存为 .gif 的错误页面）：报告失败，宿主显示其图片或占位图；无法解码出任何帧的 GIF 数据同样处理。
-        val decoded = if (isGIF(bytes)) CYLGIFDecoder.decode(bytes) else null
+    internal fun setData(bytes: ByteArray) = setFrames(CYLGIFDecoder.decode(bytes))
+
+    /**
+     * [EN] Null for data that is not a GIF (a corrupted file, an error page saved as .gif) or has no frame that can be decoded: reported, so
+     *      the host shows its image or placeholder.
+     * [CN] 数据不是 GIF（文件损坏、保存为 .gif 的错误页面）或没有可解码的帧时为 null：报告失败，宿主显示其图片或占位图。
+     */
+    internal fun setFrames(decoded: CYLGIFFrames?) {
         if (decoded == null) {
             CYLTabBarItemAnimationFailure.reportLater(this)
             return
@@ -264,8 +264,12 @@ class CYLGIFTabBarItemAnimationView internal constructor(context: Context, priva
             CYLTabBarItemAnimationFiles.localFile(context, fileURL) { file ->
                 // [EN] A missing file, a failed download or an unreadable one: the host shows its image or placeholder.
                 // [CN] 文件不存在、下载失败或无法读取：宿主显示其图片或占位图。
-                val bytes = try { file?.readBytes() } catch (error: java.io.IOException) { null }
-                if (bytes == null || bytes.isEmpty()) CYLTabBarItemAnimationFailure.reportLater(view, if (file == null) CYLResourceMissingReason.NOT_FOUND else CYLResourceMissingReason.UNREADABLE) else view.setData(bytes)
+                val reason = if (file == null) CYLResourceMissingReason.NOT_FOUND else CYLResourceMissingReason.UNREADABLE
+                if (file == null || file.length() == 0L) {
+                    CYLTabBarItemAnimationFailure.reportLater(view, reason)
+                } else {
+                    try { view.setFrames(CYLGIFFramesCache.frames(file)) } catch (error: java.io.IOException) { CYLTabBarItemAnimationFailure.reportLater(view, reason) }
+                }
             }
             return view
         }

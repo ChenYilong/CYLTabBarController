@@ -50,6 +50,40 @@ class CYLGIFFrames internal constructor(
 }
 
 /**
+ * [EN] The decoded frames of local GIF files, shared by the views of a file that are alive at the same time. A list repeats a few files in
+ *      many icons, and each new view read and decoded all frames of its file again on the main thread and kept its own copy of the pixels
+ *      (CollectionViewClassifyMenu issue #9). Keyed by path, size and modification date, so a replaced file is decoded again. The cache
+ *      holds the frames weakly: it keeps nothing alive, so once no view of a file is left its frames are freed as before (a strong
+ *      cache of unused frames cost about 15 MB after three passes of the measuring screen, for no gain in frame rate).
+ * [CN] 本地 GIF 文件解码后的帧，由同一文件同时存在的视图共用。列表会在许多图标中重复使用少量文件，而此前每个新视图都会在主线程重新读取并解码
+ *      该文件的所有帧，并各自保留一份像素（CollectionViewClassifyMenu issue #9）。以路径、大小与修改日期为键，因此文件被替换后会重新解码。
+ *      缓存只弱引用这些帧：它不会让任何帧存活，某文件没有视图之后其帧与以前一样被释放（对未使用帧的强引用缓存在测量页面三轮之后多占约 15 MB，
+ *      帧率却没有提升）。
+ */
+internal object CYLGIFFramesCache {
+    private val inUse = HashMap<String, java.lang.ref.WeakReference<CYLGIFFrames>>()
+
+    /**
+     * [EN] The frames of `file`: shared when a view still uses them, else decoded now; null when it is not a GIF.
+     * [CN] `file` 的帧：仍有视图使用时共用，否则现在解码；不是 GIF 时为 null。
+     * @throws java.io.IOException [EN] when the file cannot be read. [CN] 文件无法读取时。
+     */
+    @Synchronized
+    fun frames(file: java.io.File): CYLGIFFrames? {
+        val key = "${file.absolutePath}|${file.length()}|${file.lastModified()}"
+        inUse[key]?.get()?.let { return it }
+        val frames = CYLGIFDecoder.decode(file.readBytes()) ?: return null
+        inUse.values.removeAll { it.get() == null }
+        inUse[key] = java.lang.ref.WeakReference(frames)
+        return frames
+    }
+
+    /** [EN] Forgets every file (tests). [CN] 清除所有文件（测试用）。 */
+    @Synchronized
+    fun clear() = inUse.clear()
+}
+
+/**
  * [EN] A small GIF87a / GIF89a decoder: LZW image data, local and global color tables, interlacing, transparency and the
  *      frame disposal methods. A frame delay of 10 ms or less shows for 100 ms, as browsers do.
  * [CN] 小型 GIF87a / GIF89a 解码器：LZW 图像数据、局部与全局颜色表、隔行扫描、透明色以及帧处置方式。10 毫秒或更短的帧延时按 100 毫秒显示，与浏览器相同。

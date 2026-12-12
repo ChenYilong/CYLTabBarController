@@ -64,6 +64,20 @@ NS_ASSUME_NONNULL_BEGIN
 @property (nonatomic, assign) CGFloat animationSpeed;
 
 /*!
+ * [EN] Holds the current frame and stops the library's frame updates until `resumePlayback` (`-[CYLAnimatedItemView pauseAnimation]`, for
+ *      example while a list scrolls). A library whose player has no `animationSpeed` (PAG) kept rendering every frame while paused
+ *      (CollectionViewClassifyMenu issue #9); libraries whose speed 0 already stops the updates may leave both out.
+ * [CN] 保持当前帧并停止动画库的逐帧更新，直到 `resumePlayback`（`-[CYLAnimatedItemView pauseAnimation]`，例如列表滚动时）。播放器没有
+ *      `animationSpeed` 的动画库（PAG）在暂停时仍逐帧渲染（CollectionViewClassifyMenu issue #9）；速度为 0 时已停止更新的动画库可以不实现这两个方法。
+ */
+- (void)pausePlayback;
+
+/*!
+ * [EN] Continues from the frame held by `pausePlayback`. [CN] 从 `pausePlayback` 保持的帧继续播放。
+ */
+- (void)resumePlayback;
+
+/*!
  * [EN] Whether it repeats until this is set to NO (NO: plays once and stops). Applies to the animation already playing.
  *      Libraries without a loop mode leave it out.
  * [CN] 是否循环播放，直到设为 NO（NO：播放一次后停止）。对正在播放的动画立即生效。没有循环模式的动画库不实现。
