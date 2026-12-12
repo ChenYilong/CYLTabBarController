@@ -47,7 +47,7 @@ function makeIcon(definition, { playing = false, isStateMachine = true, moving =
     return ran
   }
   icon.setTint = (tint) => { icon.data.tint = tint; definition.observers.tint.call(icon, tint) }
-  return { icon, counts, frames, pending: () => queue.length }
+  return { icon, state: icon.cylState, counts, frames, pending: () => queue.length }
 }
 
 test('a resting icon draws the frames of its last change, then asks for no further frame', () => {
@@ -123,4 +123,23 @@ test('a playing linear animation is never taken as settled', () => {
   icon.cyl_wake()
   assert.equal(frames(50), 50)
   assert.equal(pending(), 1)
+})
+
+test('an input set by a timer draws a settled icon again', (t) => {
+  // [EN] A held input goes off when its duration ends, long after the state machine settled and the loop stopped.
+  // [CN] 保持的输入在时长结束时关闭，此时状态机早已稳定、循环已经停止。
+  t.mock.timers.enable({ apis: ['setTimeout'] })
+  let isMoving = false
+  const { icon, state, frames, pending } = makeIcon(loadComponent(), { playing: true, moving: () => isMoving })
+  const input = { value: false }
+  state.options = { duration: 1 }
+  icon.cyl_playInput(state, { boolInput: { asBool: () => input } }, 0, 1)
+  assert.equal(input.value, true)
+  frames(100)
+  assert.equal(pending(), 0, 'settled with the input on: the loop has stopped')
+  t.mock.timers.tick(1000)
+  assert.equal(input.value, false, 'the duration ended')
+  assert.equal(pending(), 1, 'the icon is drawn in the off state')
+  assert.equal(frames(100), 3)
+  assert.deepEqual(icon.events, ['complete'])
 })
