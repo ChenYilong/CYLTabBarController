@@ -148,6 +148,33 @@ class CYLConfigurationVersionAndRoutesTest {
     }
 
     @Test
+    fun aFileThatCannotBeReadIsReportedAsThatNotAsMissing() {
+        write("{\"CYLTabBarControllerStyleType\": ", "tabbar.json")
+        val broken = "sandbox:Caches/${folder.name}?name=tabbar"
+        val missing = "sandbox:Caches/${folder.name}/nothing?name=tabbar"
+        try {
+            CYLTabBarConfiguration.configurationWithRoutes(context, listOf(missing, broken))
+            fail("expected the syntax error")
+        } catch (error: Exception) {
+            assertFalse("not reported as a missing file", error is CYLConfigurationException && error.error == CYLTabBarConfigurationError.FileNotFound)
+        }
+    }
+
+    @Test
+    fun aStringTypedParameterOfATemplateFileStaysText() {
+        // [EN] As on iOS (`templateStringKeys`): STRING keeps "2024", "true" and "[Beta]" as text. [CN] 与 iOS 相同：STRING 参数的 "2024"、"true"、"[Beta]" 保持文本。
+        val template = """{"parameters": {"CYLTabBarControllerStyleType": {"defaultValue": {"value": "[Beta]"}, "valueType": "STRING"},
+              "CYLTabBarControllerTabBarItemIdentifier": {"defaultValue": {"value": "2024"}, "valueType": "STRING"},
+              "CYLTabBarControllerHidesTabBar": {"defaultValue": {"value": "true"}, "valueType": "STRING"},
+              "CYLTabBarControllerTabBarItemsAttributes": {"defaultValue": {"value": "[{\"CYLTabBarItemTitle\": \"Home\"}]"}, "valueType": "STRING"}}}"""
+        val configuration = CYLTabBarConfigurationParser.dictionaryWithData(template.toByteArray(), CYLTabBarConfigurationFormat.JSON)
+        assertEquals("[Beta]", configuration["CYLTabBarControllerStyleType"])
+        assertEquals("2024", configuration["CYLTabBarControllerTabBarItemIdentifier"])
+        assertEquals("true", configuration["CYLTabBarControllerHidesTabBar"])
+        assertTrue("a tab list typed STRING is still decoded", configuration["CYLTabBarControllerTabBarItemsAttributes"] is List<*>)
+    }
+
+    @Test
     fun theSourceNamesWhereTheResourceComesFrom() {
         fun source(route: String, base: String? = null) = CYLResourceRoute.locationForRoute(context, route, base)!!.source
         assertEquals(CYLResourceRoute.Source.Bundle, source("bundle:Configurations"))

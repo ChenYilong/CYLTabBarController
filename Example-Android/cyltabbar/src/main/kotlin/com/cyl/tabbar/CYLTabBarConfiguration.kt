@@ -212,17 +212,23 @@ object CYLTabBarConfiguration {
      *      priority first, like the conditions of a Remote Config template. The usual list is the downloaded file first and the
      *      built-in one after it, `["sandbox:Caches/tabbar?name=tabbar", "bundle:Configurations?name=tabbar"]`: the app
      *      gets the built-in configuration until a download exists, and again when the download is removed. `FileNotFound`
-     *      when no route matches a file; another error (a file that cannot be read) moves on to the next route.
+     *      when no route matches a file; another error (a file that cannot be read) moves on to the next route, and when no route
+     *      gives a configuration the first such error is thrown (a syntax error is not reported as a missing file).
      * [CN] `routes` 中第一个指向配置文件的路由，返回该文件的配置：有序列表，优先级从高到低，与 Remote Config 模板的条件相同。常见的列表是先下载的文件、
      *      后内置的文件：`["sandbox:Caches/tabbar?name=tabbar", "bundle:Configurations?name=tabbar"]`：下载文件出现之前使用内置配置，下载文件被删除后
-     *      也回到内置配置。没有路由匹配文件时抛出 `FileNotFound`；其他错误（无法读取的文件）会继续尝试下一个路由。
+     *      也回到内置配置。没有路由匹配文件时抛出 `FileNotFound`；其他错误（无法读取的文件）会继续尝试下一个路由，所有路由都没有给出配置时抛出其中第一个这样的错误（语法错误不会被报告为文件不存在）。
      */
     @JvmStatic
     @Throws(CYLConfigurationException::class)
     fun configurationWithRoutes(context: Context, routes: List<String>): Map<String, Any?> {
+        var unreadable: Throwable? = null
         for (route in routes) {
-            runCatching { configurationWithRoute(context, route) }.getOrNull()?.let { return it }
+            val result = runCatching { configurationWithRoute(context, route) }
+            result.getOrNull()?.let { return it }
+            val error = result.exceptionOrNull()
+            if (unreadable == null && !(error is CYLConfigurationException && error.error == CYLTabBarConfigurationError.FileNotFound)) unreadable = error
         }
+        unreadable?.let { throw it }
         throw CYLConfigurationException(CYLTabBarConfigurationError.FileNotFound, "No configuration file matches the routes $routes.")
     }
 

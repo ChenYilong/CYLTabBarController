@@ -2531,10 +2531,10 @@ internal object CYLRemoteConfigReader {
      *      the caller keeps its defaults; empty values are left out. `textKeys` are the parameters the service types STRING:
      *      their text stays text when it starts with "{" or "[" and is not JSON ("[Beta]"), as on iOS, except for the keys that only take a
      *      list or a dictionary (`CONTAINER_KEYS`, the tab list first), where it stays an error. Only the mapper passes them
-     *      (`CYLFirebaseRemoteConfigMapper`, from the payload's value types); a template file read from disk does not.
+     *      (`CYLFirebaseRemoteConfigMapper`, from the payload's value types); a template file read from disk passes the STRING keys of its own parameters, as the Swift reader does.
      * [CN] Remote Config 值中的配置（`key` → 字符串，即 `FirebaseRemoteConfig.getAll()` 经 `asString()` 的结果；也接受数字与布尔值）。无效的
      *      JSON 值或完整配置会抛出错误，调用方因此保留默认值；空值会被忽略。`textKeys` 是服务标为 STRING 的参数：其文本以 "{" 或 "[" 开头但不是
-     *      JSON（"[Beta]"）时保持文本，与 iOS 相同；只接受列表或字典的 key（`CONTAINER_KEYS`，首先是 Tab 列表）除外，此时仍是错误。只有映射器会传入它们（`CYLFirebaseRemoteConfigMapper`，取自内容的值类型）；从磁盘读取的模板文件不会。
+     *      JSON（"[Beta]"）时保持文本，与 iOS 相同；只接受列表或字典的 key（`CONTAINER_KEYS`，首先是 Tab 列表）除外，此时仍是错误。只有映射器会传入它们（`CYLFirebaseRemoteConfigMapper`，取自内容的值类型）；从磁盘读取的模板文件会传入自己参数中的 STRING key，与 Swift 读取器相同。
      */
     fun configurationFromValues(values: Map<String, Any?>, textKeys: Set<String> = emptySet()): Map<String, Any?> {
         val length = values.values.sumOf { (it as? String)?.toByteArray(Charsets.UTF_8)?.size ?: 0 }
@@ -2576,7 +2576,8 @@ internal object CYLRemoteConfigReader {
         if (raw !is String) return raw
         val text = trimmed(raw)
         if (text.isEmpty()) return null
-        if (!text.startsWith("{") && !text.startsWith("[")) return typedScalar(text, false)
+        // [EN] A parameter the service types STRING stays text: "2024" and "true" are not retyped (iOS: `isString`). [CN] 服务标为 STRING 的参数保持文本："2024"、"true" 不会被重新判断类型（iOS：`isString`）。
+        if (!text.startsWith("{") && !text.startsWith("[")) return if (isText) raw else typedScalar(text, false)
         if (bracketDepth(text) > CYLTabBarConfigurationMaximumDepth) throw tooDeepError(FORMAT_NAME)
         return try {
             finished(CYLJSONReader(text).read())
@@ -2626,7 +2627,8 @@ internal object CYLRemoteConfigReader {
      *      或其他配置文件按原样返回（PR 813 中所有者的决定，2026-12-11）。
      */
     fun configurationFromFileDictionary(dictionary: Map<String, Any?>, isPropertyList: Boolean = false): Map<String, Any?> {
-        templateValues(dictionary)?.let { return configurationFromValues(it) }
+        // [EN] A template file passes its STRING keys, as the Swift reader does (`templateStringKeys`). [CN] 模板文件传入它的 STRING key，与 Swift 读取器相同（`templateStringKeys`）。
+        templateValues(dictionary)?.let { return configurationFromValues(it, templateStringKeys(dictionary)) }
         defaultsMapValues(dictionary)?.let { return configurationFromValues(it) }
         // [EN] An iOS defaults property list (`setDefaults(fromPlist:)`): nested values as JSON strings.
         // [CN] iOS 默认值属性列表（`setDefaults(fromPlist:)`）：嵌套的值为 JSON 字符串。
@@ -2646,12 +2648,30 @@ internal object CYLRemoteConfigReader {
             try { CYLJSONReader(text).read(); true } catch (error: CYLTabBarConfigurationException) { false }
     }
 
-    private fun templateValues(dictionary: Map<String, Any?>): Map<String, Any?>? {
+    /**
+     * [EN] The keys of a template's parameters whose `valueType` is STRING. [CN] 模板中 `valueType` 为 STRING 的参数的 key。
+     */
+    private fun templateStringKeys(dictionary: Map<String, Any?>): Set<String> {
+        val keys = HashSet<String>()
+        for (parameters in templateParameterSets(dictionary)) {
+            for ((key, parameter) in parameters) {
+                if (((parameter as? Map<*, *>)?.get("valueType") as? String)?.uppercase() == "STRING") keys += key.toString()
+            }
+        }
+        return keys
+    }
+
+    private fun templateParameterSets(dictionary: Map<String, Any?>): List<Map<*, *>> {
         val parameterSets = ArrayList<Map<*, *>>()
         (dictionary["parameters"] as? Map<*, *>)?.let { parameterSets += it }
         (dictionary["parameterGroups"] as? Map<*, *>)?.values?.forEach { group ->
             ((group as? Map<*, *>)?.get("parameters") as? Map<*, *>)?.let { parameterSets += it }
         }
+        return parameterSets
+    }
+
+    private fun templateValues(dictionary: Map<String, Any?>): Map<String, Any?>? {
+        val parameterSets = templateParameterSets(dictionary)
         val isTemplate = parameterSets.any { parameters -> parameters.values.any { isTemplateParameter(it as? Map<*, *>) } }
         if (!isTemplate || dictionary.keys.any { it.startsWith(PARAMETER_PREFIX) }) return null
         val values = LinkedHashMap<String, Any?>()
