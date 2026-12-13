@@ -339,6 +339,74 @@ class CYLTabBarHostViewTest {
         assertEquals(1, taps)
     }
 
+    /**
+     * [EN] A plus button that only the routed file describes, with an image name that resolves to nothing: it is shown with
+     *      the default image, its tap reaches `didTapPlusButton`, and its page reports -1 with its page ID.
+     * [CN] 只在路由指向的文件中描述、图片名找不到图片的 PlusButton：使用默认图片显示，点击会调用 `didTapPlusButton`，其页面报告 -1 与页面 ID。
+     */
+    @Test
+    fun plusButtonOfTheRoutedFileGetsItsActionAndADefaultImage() = withActivity { activity ->
+        File(activity.filesDir, "cyl-host-routed.json").writeText(JSONObject(mapOf(
+            CYLConstants.CYLTabBarControllerTabBarItemsAttributes to listOf(mapOf(CYLConstants.CYLTabBarItemTitle to "Home"), mapOf(CYLConstants.CYLTabBarItemTitle to "Me")),
+            CYLConstants.CYLTabBarControllerPlusButton to mapOf(
+                CYLConstants.CYLTabBarItemTitle to "Check",
+                CYLConstants.CYLTabBarItemImage to "cyl_no_such_image",
+                CYLConstants.CYLTabBarItemPageIdentifier to "selfcheck",
+            ),
+        )).toString())
+        val host = hostView(activity)
+        var taps = 0
+        val selected = ArrayList<Pair<Int, String>>()
+        host.didTapPlusButton = { taps++ }
+        host.didSelectTab = { index, identifier -> selected.add(index to identifier) }
+        host.configuration = mapOf(
+            CYLConstants.CYLTabBarControllerContext to "host-test-routed-plus",
+            CYLConstants.CYLTabBarControllerConfigurationRoute to "sandbox:Documents/cyl-host-routed.json",
+        )
+        val controller = waitForController(host)
+        val plusButton = controller.tabBar.plusButton
+        assertNotNull(plusButton)
+        assertNotNull(plusButton!!.imageView.drawable)
+        plusButton.plusChildViewControllerButtonClicked()
+        assertEquals(1, taps)
+        assertTrue((-1 to "selfcheck") in selected)
+    }
+
+    /**
+     * [EN] A long press on the plus button reports -1, its page ID as the identifier (it has no `CYLTabBarItemIdentifier`)
+     *      and its title, also when only the routed file describes the button.
+     * [CN] 长按 PlusButton 时报告 -1、以其页面 ID 作为 identifier（它没有 `CYLTabBarItemIdentifier`）与其标题；按钮只在路由文件中描述时也是如此。
+     */
+    @Test
+    fun longPressOnThePlusButtonOfTheRoutedFileReportsItsPageIdentifier() = withActivity { activity ->
+        File(activity.filesDir, "cyl-host-routed-long.json").writeText(JSONObject(mapOf(
+            CYLConstants.CYLTabBarControllerTabBarItemsAttributes to listOf(mapOf(CYLConstants.CYLTabBarItemTitle to "Home"), mapOf(CYLConstants.CYLTabBarItemTitle to "Me")),
+            CYLConstants.CYLTabBarControllerPlusButton to mapOf(
+                CYLConstants.CYLTabBarItemTitle to "Check",
+                CYLConstants.CYLTabBarItemImage to "cyl_no_such_image",
+                CYLConstants.CYLTabBarItemPageIdentifier to "selfcheck",
+            ),
+        )).toString())
+        val host = hostView(activity)
+        val pressed = ArrayList<Triple<Int, String, String>>()
+        host.didLongPressTab = { index, identifier, title -> pressed.add(Triple(index, identifier, title)) }
+        host.configuration = mapOf(
+            CYLConstants.CYLTabBarControllerContext to "host-test-routed-plus-long",
+            CYLConstants.CYLTabBarControllerConfigurationRoute to "sandbox:Documents/cyl-host-routed-long.json",
+        )
+        val controller = waitForController(host)
+        val plusButton = controller.tabBar.plusButton
+        assertNotNull(plusButton)
+        controller.cyl_didLongPressControlBlock!!.invoke(controller, plusButton!!)
+        assertEquals(listOf(Triple(-1, "selfcheck", "Check")), pressed)
+    }
+
+    @Test
+    fun plusButtonWithoutAnImageNameIsNotRegistered() = withActivity { activity ->
+        CYLPlusButton.cyl_registerPlusButtonWithAttributes(activity, mapOf(CYLConstants.CYLTabBarItemTitle to "A"), null, "host-test-no-image")
+        assertNull(CYLPlusButton.plusButtonForTabBarContext("host-test-no-image", activity))
+    }
+
     @Test
     fun eachContextKeepsItsOwnPlusButton() = withActivity { activity ->
         var tapsA = 0
