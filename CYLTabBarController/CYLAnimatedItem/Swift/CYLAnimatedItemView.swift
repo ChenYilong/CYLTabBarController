@@ -112,17 +112,17 @@ public let cylAnimatedItemDividerLength: CGFloat = 20
 }
 
 /**
- [EN] The system style of the Liquid Glass (`UIGlassEffect.Style`) a `liquidGlass` background draws: `clear` (default, as before) lets what is behind show
-      through; `regular` is the adaptive style with the system's own shadow and edge. On a plain white page `clear` has no visible edge (nothing behind
-      it to show), so a host on such a page chooses `regular`. Ignored where the glass is not drawn.
- [CN] `liquidGlass` 背景所绘制液态玻璃的系统样式（`UIGlassEffect.Style`）：`clear`（默认，与之前相同）透出背后的内容；`regular` 为自适应样式，带系统自己的
-      阴影与边缘。在纯白页面上 `clear` 的边缘不可见（背后没有可透出的内容），所以这样的页面由宿主选择 `regular`。不绘制玻璃处忽略。
+ [EN] The system style of the Liquid Glass (`UIGlassEffect.Style`) a `liquidGlass` background draws: `regular` (default, since 2026-12-14, owner) is the
+      adaptive style with the system's own shadow and edge, visible on a plain white page; `clear` (what the default was before) lets what is behind
+      show through, but has no visible edge on plain white (nothing behind it to show). Ignored where the glass is not drawn.
+ [CN] `liquidGlass` 背景所绘制液态玻璃的系统样式（`UIGlassEffect.Style`）：`regular`（默认，自 2026-12-14 起，所有者决定）为自适应样式，带系统自己的
+      阴影与边缘，在纯白页面上可见；`clear`（此前的默认）透出背后的内容，但在纯白上边缘不可见（背后没有可透出的内容）。不绘制玻璃处忽略。
  */
 @objc public enum CYLAnimatedItemGlassStyle: Int {
-    /** [EN] The clear style (default). [CN] clear 样式（默认）。 */
-    case clear = 0
-    /** [EN] The regular style: the system edge and shadow stay visible on plain white. [CN] regular 样式：在纯白上系统边缘与阴影仍可见。 */
-    case regular
+    /** [EN] The regular style (default). [CN] regular 样式（默认）。 */
+    case regular = 0
+    /** [EN] The clear style: what is behind shows through; no visible edge on plain white. [CN] clear 样式：透出背后的内容；纯白上边缘不可见。 */
+    case clear
 }
 
 /**
@@ -730,11 +730,11 @@ open class CYLAnimatedItemView: UIControl, CYLAnimatedItemContent, CYLAnimatedIt
         didSet { if oldValue != itemGlassTintAlpha { itemBackgroundDidChange() } }
     }
     /**
-     [EN] The system style of the Liquid Glass: `clear` (default) or `regular` (the system edge and shadow stay visible on a plain white page, where
-          `clear` shows none). Not used by the flat style.
-     [CN] 液态玻璃的系统样式：`clear`（默认）或 `regular`（在纯白页面上系统边缘与阴影仍可见，而 `clear` 没有）。扁平样式不使用。
+     [EN] The system style of the Liquid Glass: `regular` (default; the system edge and shadow stay visible on a plain white page) or `clear` (shows
+          what is behind, but has no visible edge on plain white). Not used by the flat style.
+     [CN] 液态玻璃的系统样式：`regular`（默认；在纯白页面上系统边缘与阴影仍可见）或 `clear`（透出背后的内容，但在纯白上边缘不可见）。扁平样式不使用。
      */
-    public var itemGlassStyle: CYLAnimatedItemGlassStyle = .clear {
+    public var itemGlassStyle: CYLAnimatedItemGlassStyle = .regular {
         didSet { if oldValue != itemGlassStyle { itemBackgroundDidChange() } }
     }
     /** [EN] The alpha of the default glass tint in light mode, 0.10. [CN] 浅色模式下默认玻璃着色的透明度，0.10。 */

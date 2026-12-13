@@ -156,7 +156,7 @@ final class CYLAnimatedItemSubclassChannelTests: XCTestCase {
 
     // MARK: - Glass style 玻璃样式
 
-    func testTheGlassIsClearByDefaultAndRegularOnRequestAndTheStyleSwitchesLive() throws {
+    func testTheGlassIsRegularByDefaultAndClearOnRequestAndTheStyleSwitchesLive() throws {
         guard #available(iOS 26.0, *) else { throw XCTSkip("UIGlassEffect needs iOS 26") }
         CYLAnimatedItemView.liquidGlassActiveOverride = true
         let item = ChannelTag(frame: .zero)
@@ -168,12 +168,12 @@ final class CYLAnimatedItemSubclassChannelTests: XCTestCase {
             XCTAssertTrue(glass.effect is UIGlassEffect)
             return glass.glassStyle
         }
-        XCTAssertEqual(item.itemGlassStyle, .clear, "the default is unchanged")
-        XCTAssertEqual(try style(), .clear)
-        item.itemGlassStyle = .regular
-        XCTAssertEqual(try style(), .regular, "regular on request, on the same live item")
+        XCTAssertEqual(item.itemGlassStyle, .regular, "the default is regular")
+        XCTAssertEqual(try style(), .regular)
         item.itemGlassStyle = .clear
-        XCTAssertEqual(try style(), .clear, "and back")
+        XCTAssertEqual(try style(), .clear, "clear on request, on the same live item")
+        item.itemGlassStyle = .regular
+        XCTAssertEqual(try style(), .regular, "and back")
     }
 
     func testNoBorderOfOurOwnIsDrawnOnAGlassAndZeroWidthMeansNoBorder() {
@@ -181,7 +181,6 @@ final class CYLAnimatedItemSubclassChannelTests: XCTestCase {
         for dark in [false, true] {
             let item = ChannelTag(frame: .zero)
             item.itemBackgroundStyle = .liquidGlass
-            item.itemGlassStyle = .regular
             place(item, dark: dark)
             XCTAssertEqual(item.layer.borderWidth, 0, "the system draws the edge; we add none (dark: \(dark))")
         }
@@ -198,12 +197,13 @@ final class CYLAnimatedItemSubclassChannelTests: XCTestCase {
         CYLAnimatedItemView.liquidGlassActiveOverride = true
         let stack = CYLAnimatedItemStackView(frame: CGRect(x: 0, y: 0, width: 240, height: 56))
         stack.itemBackgroundStyle = .liquidGlass
-        stack.itemGlassStyle = .regular
+        XCTAssertEqual(stack.itemGlassStyle, .regular, "the default is regular")
+        stack.itemGlassStyle = .clear
         window(dark: false).addSubview(stack)
         stack.layoutIfNeeded()
         let glass = try XCTUnwrap(stack.itemLiquidGlassView as? CYLLiquidGlassView)
         XCTAssertTrue(glass.effect is UIGlassEffect)
-        XCTAssertEqual(glass.glassStyle, .regular)
+        XCTAssertEqual(glass.glassStyle, .clear)
     }
 
     // MARK: - Dark glass 深色玻璃

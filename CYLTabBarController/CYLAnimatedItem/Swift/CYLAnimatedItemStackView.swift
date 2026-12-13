@@ -115,11 +115,11 @@ open class CYLAnimatedItemStackView: UIView, UIGestureRecognizerDelegate {
         didSet { if oldValue != itemGlassTintAlpha { itemBackgroundDidChange() } }
     }
     /**
-     [EN] The system style of the Liquid Glass: `clear` (default) or `regular` (the system edge and shadow stay visible on a plain white page, where
-          `clear` shows none). Not used by the flat style.
-     [CN] 液态玻璃的系统样式：`clear`（默认）或 `regular`（在纯白页面上系统边缘与阴影仍可见，而 `clear` 没有）。扁平样式不使用。
+     [EN] The system style of the Liquid Glass: `regular` (default; the system edge and shadow stay visible on a plain white page) or `clear` (shows
+          what is behind, but has no visible edge on plain white). Not used by the flat style.
+     [CN] 液态玻璃的系统样式：`regular`（默认；在纯白页面上系统边缘与阴影仍可见）或 `clear`（透出背后的内容，但在纯白上边缘不可见）。扁平样式不使用。
      */
-    public var itemGlassStyle: CYLAnimatedItemGlassStyle = .clear {
+    public var itemGlassStyle: CYLAnimatedItemGlassStyle = .regular {
         didSet { if oldValue != itemGlassStyle { itemBackgroundDidChange() } }
     }
 
