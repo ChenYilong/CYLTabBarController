@@ -513,8 +513,15 @@ open class CYLTabBarHostView @JvmOverloads constructor(context: Context, attrs: 
 
     private fun loadImages(source: Map<String, Any?>, generation: Int) {
         val resolver = imageResolver
+        val viewContext = context
         imageLoader.execute {
-            val resolved = configurationWithImages(source, resolver)
+            // [EN] The routed file (`CYLTabBarControllerConfigurationRoute`, `CYLTabBarControllerManifestRoute`) first, so the tabs
+            //      and the plus button that only the file describes get their images, page IDs and tap action too. The route keys
+            //      are removed, so the controller does not read the file again.
+            // [CN] 先读取路由指向的文件（`CYLTabBarControllerConfigurationRoute`、`CYLTabBarControllerManifestRoute`），这样只在文件中描述的
+            //      Tab 与 PlusButton 也能得到图片、页面 ID 与点击操作。路由键会被移除，controller 不会再次读取该文件。
+            val routed = CYLTabBarConfiguration.withRoutedFile(viewContext, source)
+            val resolved = configurationWithImages(routed, resolver)
             mainHandler.post {
                 if (generation != this.generation) return@post
                 pendingConfiguration = resolved
@@ -589,7 +596,7 @@ open class CYLTabBarHostView @JvmOverloads constructor(context: Context, attrs: 
      * [EN] What a tap on the plus button reports. [CN] 点击 PlusButton 时报告的内容。
      */
     private fun plusButtonAction(plus: Map<*, *>): (CYLPlusButton) -> Unit {
-        val plusIdentifier = (plus[CYLConstants.CYLTabBarItemIdentifier] as? String).orEmpty()
+        val plusIdentifier = identifierOfPlusButton(plus)
         val plusHasPage = !(plus[CYLConstants.CYLTabBarItemPageIdentifier] as? String).isNullOrEmpty()
         return {
             didTapPlusButton?.invoke()
@@ -664,7 +671,15 @@ open class CYLTabBarHostView @JvmOverloads constructor(context: Context, attrs: 
     }
 
     private fun plusIdentifier(configuration: Map<String, Any?>): String =
-        ((configuration[CYLConstants.CYLTabBarControllerPlusButton] as? Map<*, *>)?.get(CYLConstants.CYLTabBarItemIdentifier) as? String).orEmpty()
+        (configuration[CYLConstants.CYLTabBarControllerPlusButton] as? Map<*, *>)?.let { identifierOfPlusButton(it) }.orEmpty()
+
+    /**
+     * [EN] The plus button's identifier: `CYLTabBarItemIdentifier`, else its `CYLTabBarItemPageIdentifier`.
+     * [CN] PlusButton 的标识：`CYLTabBarItemIdentifier`，没有时为其 `CYLTabBarItemPageIdentifier`。
+     */
+    private fun identifierOfPlusButton(plus: Map<*, *>): String =
+        (plus[CYLConstants.CYLTabBarItemIdentifier] as? String)?.takeIf { it.isNotEmpty() }
+            ?: (plus[CYLConstants.CYLTabBarItemPageIdentifier] as? String).orEmpty()
 
     private fun removeController() {
         val controller = tabBarController ?: return
