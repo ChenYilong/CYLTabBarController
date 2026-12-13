@@ -808,6 +808,7 @@ Component({
       clearTimeout(this.cylGIFImageTimer)
       this.cylGIFImageStartedAt = Date.now()
       // [EN] Setting the source again restarts the GIF from its first frame. [CN] 重新设置图片来源会让 GIF 从第一帧开始。
+      this.cylModelText = undefined // [EN] `m` is written directly: the model is set again by `cylUpdate`. [CN] 直接写入了 `m`：由 `cylUpdate` 重新设置模型。
       this.setData({ gifImagePlaying: true, 'm.fallbackImage': '' }, () => {
         this.cylUpdate()
         if (!this.data.loop) this.cylScheduleGIFImageEnd()
@@ -979,10 +980,12 @@ Component({
       if (!this.data.gifFirstFrame && !this.data.gifLastFrame) {
         // Without stills the GIF always plays; setting its source again restarts it from the first frame.
         const path = this.data.m.gifPath
+        this.cylModelText = undefined
         this.setData({ 'm.gifPath': '' }, () => this.setData({ 'm.gifPath': path }))
         return
       }
       this.cylGifStartedAt = Date.now()
+      this.cylModelText = undefined
       this.setData({ gifPlaying: false, 'm.gifPath': this.data.gifFirstFrame || this.data.m.gifPath }, () => {
         this.setData({ gifPlaying: true })
         this.cylUpdate()

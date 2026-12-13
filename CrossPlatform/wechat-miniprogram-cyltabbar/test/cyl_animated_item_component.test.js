@@ -400,6 +400,40 @@ test('with autoplay (the default) a play-once item that is deselected stops its 
   assert.deepEqual(engine.calls, [['setProgress', 1]], 'selected again shows the last frame, as without autoplay')
 })
 
+test('B32: a GIF played again while it plays restarts from its first frame (the model cache is not trusted after a direct write)', () => {
+  const { item, detach } = cylMount({ animationUrl: 'star.gif', gifFirstFrame: 'f.png', gifLastFrame: 'l.png', gifDuration: 200, selected: true }, null)
+  item.playAnimation()
+  assert.equal(item.data.m.gifPath, 'star.gif', 'the first play')
+  item.playAnimation()
+  assert.equal(item.data.m.gifPath, 'star.gif', 'played again while playing: it must not stay on the first still')
+  detach()
+})
+
+test('B32: a GIF image played again while it plays shows the GIF again, not a blank', () => {
+  const gif = Buffer.from('R0lGODlhBAAEAIEAAP8AAAAAAAAAAAAAACH/C05FVFNDQVBFMi4wAwEAAAAh+QQECgAAACwAAAAABAAEAAAICQABCBxIsCCAgAAh+QQFFAABACwAAAAABAAEAIEA/wAAAAAAAAAAAAAICQABCBxIsCCAgAAh+QQFHgABACwAAAAABAAEAIEAAP8AAAAAAAAAAAAICQABCBxIsCCAgAA7', 'base64')
+  global.wx = {
+    getAppBaseInfo: () => ({ theme: 'light' }),
+    getFileSystemManager: () => ({ readFile: ({ success }) => success({ data: gif.buffer.slice(gif.byteOffset, gif.byteOffset + gif.byteLength) }) }),
+  }
+  const canvas = { width: 0, height: 0, getContext: () => ({
+    createImageData: (w, h) => ({ data: new Uint8ClampedArray(w * h * 4) }),
+    clearRect() {},
+    fillRect() {},
+    putImageData() {},
+  }) }
+  const query = { select: () => query, fields: () => query, exec: (callback) => callback([{ node: canvas }]) }
+  try {
+    const { item, detach } = cylMount({ image: '/shared/tab_fire.gif', loop: true }, null, { createSelectorQuery: () => query })
+    item.cylPlayFromStart(0)
+    assert.equal(item.data.m.fallbackImage, '/shared/tab_fire.gif', 'the first play shows the GIF')
+    item.cylPlayFromStart(0)
+    assert.equal(item.data.m.fallbackImage, '/shared/tab_fire.gif', 'played again while playing: not blank')
+    detach()
+  } finally {
+    delete global.wx
+  }
+})
+
 test('B32: a model that did not change is not set again, and ready sets the flag and the model in one setData', () => {
   const engine = cylEngine((r) => ({ cylSetProgress: r('setProgress') }))
   const sets = []
