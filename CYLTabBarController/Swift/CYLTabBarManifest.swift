@@ -891,6 +891,22 @@ public class CYLTabBarManifestLoader: NSObject {
             let path = staged.path(ofEntry: entry)
             let assetURL = Values.string(entry, "url").flatMap { Foundation.URL(string: $0) }
                 ?? Foundation.URL(string: name, relativeTo: baseURL)
+            // [EN] Owner decision (pull request 813, 2026-12-13), as on Android: every asset needs a `hash`, whatever delivers the
+            //      manifest; a manifest that came from an http or https URL may not name `file:` assets (the service that delivers the
+            //      manifest would decide what is copied into the app's cache). A manifest from a `file:` URL needs the hash only. Checked
+            //      on the resolved URL before any request, so an asset's own `url` or an absolute `path` cannot bring `file:` back.
+            // [CN] 所有者决定（PR 813，2026-12-13），与 Android 相同：无论清单来自哪里，每个资源都必须有 `hash`；来自 http 或 https URL 的清单
+            //      不得指定 `file:` 资源（否则由下发清单的服务决定什么被复制进应用缓存）。来自 `file:` URL 的清单只需要哈希。按解析后的 URL 在发出任何请求之前检查，
+            //      因此资源自己的 `url` 或绝对的 `path` 无法重新引入 `file:`。
+            if Values.string(entry, "hash") == nil {
+                try? manager.removeItem(atPath: staging)
+                throw Values.error(.assetInvalid, "Asset \(name) has no \"hash\": every asset of a manifest needs one.")
+            }
+            let overNetwork = ["http", "https"].contains(url.scheme?.lowercased() ?? "")
+            if overNetwork, let assetURL, !["http", "https"].contains(assetURL.absoluteURL.scheme?.lowercased() ?? "") {
+                try? manager.removeItem(atPath: staging)
+                throw Values.error(.assetInvalid, "Asset \(name) is not at an http or https URL: a manifest that came over the network downloads over http or https only.")
+            }
             var assetData: Data?
             var downloadError: Error?
             if let assetURL, path != nil {
