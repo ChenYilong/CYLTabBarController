@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Changed: iOS Liquid Glass default style is `.regular`, new `itemGlassStyle` / iOS 液态玻璃默认样式改为 `.regular`，新增 `itemGlassStyle`
+
+- **[EN]** `CYLAnimatedItemView` and `CYLAnimatedItemStackView` get `itemGlassStyle` (`CYLAnimatedItemGlassStyle`: `.regular`, the default, or `.clear`), mapped to `UIGlassEffect.Style`. The default of a drawn Liquid Glass changes from `.clear` to `.regular` (owner, 2026-12-14): `.clear` has no visible edge on a plain white background. A host that wants the old see-through look sets `itemGlassStyle = .clear`. No border of our own is drawn on a glass.
+- **[CN]** `CYLAnimatedItemView` 与 `CYLAnimatedItemStackView` 新增 `itemGlassStyle`（`CYLAnimatedItemGlassStyle`：默认 `.regular`，或 `.clear`），对应 `UIGlassEffect.Style`。已绘制的液态玻璃默认样式由 `.clear` 改为 `.regular`（所有者，2026-12-14）：`.clear` 在纯白背景上边缘不可见。想要原来的透出效果，设置 `itemGlassStyle = .clear`。玻璃上不再绘制我们自己的边框。
+
 ### Deprecated: Swift names renamed to lowerCamelCase / Swift 名称改为 lowerCamelCase
 
 - **[EN]** About 500 public Swift names (functions and properties of the `cyl_` extensions, the `CYL…` global functions, the `CYL…` configuration keys and notification names) have a lowerCamelCase replacement (`cyl_isTabButton()` to `cylIsTabButton()`, `CYLScreenWidth()` to `cylScreenWidth()`, `CYLTabBarItemTitle` to `cylTabBarItemTitle`). Every old Swift name still compiles: it is a deprecated forward (`@available(*, deprecated, renamed:)`, Xcode offers the fix-it) in the `Deprecated/` folders of each subspec, and they are removed at the next major version. Objective-C is not affected: every selector and `@_cdecl` name is unchanged. Names that apps override or implement (open members, the requirements of public protocols) keep their names. List and rule: `docs/Swift-Coding-Style.md`, "Sonar naming rename".
