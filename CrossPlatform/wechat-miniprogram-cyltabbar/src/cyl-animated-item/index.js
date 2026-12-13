@@ -236,6 +236,16 @@ Component({
      */
     animationRenderingMode: { type: String, value: '' },
     /**
+     * [EN] How the animation fills the icon box (iOS `UIView.ContentMode` on the animation view; ClassifyMenu's `animationContentMode`):
+     *      'aspectFit' (default; any other text counts as it) shows the whole animation, 'aspectFill' fills the box and crops,
+     *      'scaleToFill' stretches. It reaches the engine component as its `fit` (contain | cover | fill) and a playing GIF as the
+     *      image's `mode`. The still images keep aspect fit.
+     * [CN] 动画如何填充图标区域（iOS 动画视图上的 `UIView.ContentMode`；ClassifyMenu 的 `animationContentMode`）：'aspectFit'（默认；其他文本
+     *      也按它处理）完整显示动画，'aspectFill' 填满并裁剪，'scaleToFill' 拉伸。它以 `fit`（contain | cover | fill）传给引擎组件，
+     *      以图片的 `mode` 作用于播放中的 GIF。静态图片保持 aspect fit。
+     */
+    animationContentMode: { type: String, value: 'aspectFit' },
+    /**
      * [EN] The built-in SELECTED color (icon, title, rendering-mode tint) when no explicit selected color exists: the host's default selected color (the
      *      stack passes its own, the tab bar its default); '' (default) is systemBlue 0,136,255 (dark 0,145,255). The normal built-in is label.
      * [CN] 没有显式选中颜色时的内置「选中」颜色（图标、标题、渲染模式着色）：宿主的默认选中色（堆叠传入自己的，TabBar 传入其默认值）；'' （默认）为
@@ -438,7 +448,7 @@ Component({
       this.cylUpdate()
     },
     // [EN] The subclass, inherited and built-in color levels and the options that change the model. [CN] 子类、继承与内置颜色层级，以及改变模型的选项。
-    'subclassTitleColor, subclassSelectedTitleColor, subclassDisabledTitleColor, subclassIconColor, subclassSelectedIconColor, subclassDisabledIconColor, builtInTitleColor, builtInSelectedTitleColor, builtInDisabledTitleColor, builtInIconColor, builtInSelectedIconColor, builtInDisabledIconColor, inheritedTitleColor, inheritedIconTint, inheritedSelectedIconTint, itemDisabledAnimationAlpha, disabledWinsImage': function () {
+    'subclassTitleColor, subclassSelectedTitleColor, subclassDisabledTitleColor, subclassIconColor, subclassSelectedIconColor, subclassDisabledIconColor, builtInTitleColor, builtInSelectedTitleColor, builtInDisabledTitleColor, builtInIconColor, builtInSelectedIconColor, builtInDisabledIconColor, inheritedTitleColor, inheritedIconTint, inheritedSelectedIconTint, itemDisabledAnimationAlpha, disabledWinsImage, animationContentMode': function () {
       this.cylUpdate()
     },
     'itemStyle, countdownIdleTitle, countdownRunningTitleFormat, countdownFinishedTitle, countdownImage, countdownRunningTitleColor, countdownDuration': function (itemStyle) {

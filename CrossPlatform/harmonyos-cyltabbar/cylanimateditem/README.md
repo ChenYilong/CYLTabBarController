@@ -11,8 +11,14 @@ Rive view and a working Loop, add the sibling module [cylanimateditemrive](../cy
 example in `EntryAbility.onCreate`); every `CYLAnimatedItemView` without an `animationBuilder` then plays files of those
 types by its selection and playback (selected: once from the start; unselected: progress 0; `animationRestartToken` /
 `controller.restartAnimation()`: again; `animationSpeed`, `animationLoops` at once; `onAnimationEnd`).
+`controller.pauseAnimation()` holds one item's animation on its frame and `controller.resumeAnimation()` continues it (iOS
+`CYLAnimatedItemView.pauseAnimation()` / `resumeAnimation()`; events `cyl.animation.didPause` / `cyl.animation.didResume`). This pause
+is the host's own: the end of a user scroll does not resume it, and `restartAnimation()` ends it.
 [CN] 组件自带引擎视图，App 不再编写自己的播放器。注册一次引擎（例如在 `EntryAbility.onCreate` 中）后，所有未传入 `animationBuilder` 的
 `CYLAnimatedItemView` 都按其选中状态与播放设置播放这些类型的文件。
+`controller.pauseAnimation()` 让单个条目的动画停在当前帧，`controller.resumeAnimation()` 继续播放（对应 iOS 的
+`CYLAnimatedItemView.pauseAnimation()` / `resumeAnimation()`；事件 `cyl.animation.didPause` / `cyl.animation.didResume`）。这是宿主自己的暂停：
+用户滚动结束不会恢复它，`restartAnimation()` 会结束它。
 
 | Type | Where | Register |
 |:---|:---|:---|

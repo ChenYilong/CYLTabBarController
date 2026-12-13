@@ -18,6 +18,7 @@ import BuildProfile from '../../../BuildProfile';
 import { deviceInfo } from '@kit.BasicServicesKit';
 import { CYLAnimatedItemEngineState, CYLAnimatedItemEngineView } from './CYLAnimatedItemEngine';
 import { CYLAnimatedItemPlayer } from './CYLAnimatedItemPlayer';
+import { CYLAnimatedItemPauseState } from './CYLAnimatedItemPauseState';
 import { CYLAnimatedItemSource } from './CYLAnimatedItemSource';
 import {
   CYLAnimatedItemTintInput, CYLAnimatedItemTintResult, cylAnimatedItemResolveTint, cylAnimatedItemEffective,
@@ -173,6 +174,36 @@ export class CYLAnimatedItemController {
   /** [EN] Plays the animation again from progress 0. [CN] 从进度 0 重新播放动画。 */
   restartAnimation(): void {
     this.cylRestart();
+  }
+
+  /** [EN] Set by the item it is attached to. [CN] 由所关联的条目设置。 */
+  cylPause: () => void = () => {
+  };
+  cylResume: () => void = () => {
+  };
+
+  /**
+   * [EN] Pauses the item's animation where it is (iOS `CYLAnimatedItemView.pauseAnimation()`): the engine holds its frame and
+   *      the item posts `cyl.animation.didPause`; nothing happens when the item is already paused. An animation that had
+   *      stopped or ended is not started by a pause. `restartAnimation()` ends this pause and plays. Kept apart from the
+   *      pause while the user scrolls: the end of a scroll does not resume an item paused here. Does nothing before the
+   *      controller is attached to an item.
+   * [CN] 在当前位置暂停条目的动画（iOS 的 `CYLAnimatedItemView.pauseAnimation()`）：引擎保持当前帧，条目发出 `cyl.animation.didPause`；
+   *      条目已暂停时不做任何事。已停止或已结束的动画不会因暂停而开始。`restartAnimation()` 会结束此暂停并播放。它与用户滚动时的暂停
+   *      分开记录：滚动结束不会恢复在此暂停的条目。控制器尚未关联条目时不做任何事。
+   */
+  pauseAnimation(): void {
+    this.cylPause();
+  }
+
+  /**
+   * [EN] Continues after `pauseAnimation()` from the same frame (iOS `resumeAnimation()`) and posts `cyl.animation.didResume`;
+   *      while the user still scrolls the item stays paused until the scroll ends. Does nothing without a pause.
+   * [CN] 在 `pauseAnimation()` 之后从同一帧继续（iOS 的 `resumeAnimation()`）并发出 `cyl.animation.didResume`；用户仍在滚动时，条目保持
+   *      暂停直到滚动结束。没有暂停时不做任何事。
+   */
+  resumeAnimation(): void {
+    this.cylResume();
   }
 
   /** [EN] Set by the item it is attached to. [CN] 由所关联的条目设置。 */
@@ -927,7 +958,8 @@ export struct CYLAnimatedItemView {
   @State private animationContext: CYLAnimatedItemAnimationContext = new CYLAnimatedItemAnimationContext();
 
   private cylLifecycle: LifecycleController<CYLAnimatedItemView> | undefined = undefined;
-  private cylScrollPaused: boolean = false;
+  /** [EN] Paused by the user's scrolling and/or by the host (`controller.pauseAnimation()`). [CN] 因用户滚动和/或宿主（`controller.pauseAnimation()`）而暂停。 */
+  private cylPause: CYLAnimatedItemPauseState = new CYLAnimatedItemPauseState();
   private cylStopScrollObserver: (() => void) | undefined = undefined;
 
 
@@ -1027,6 +1059,8 @@ export struct CYLAnimatedItemView {
         this.cylControllerRestarts += 1;
         this.cylPlaybackDidChange();
       };
+      this.controller.cylPause = () => this.cylApplyPauseEvent(this.cylPause.pauseByHost());
+      this.controller.cylResume = () => this.cylApplyPauseEvent(this.cylPause.resumeByHost());
     }
     this.cylSetUpCountdown();
     this.cylAnimationDidChange();
@@ -1225,8 +1259,12 @@ export struct CYLAnimatedItemView {
    *      file. [CN] 选中、速度、循环或重播发生变化：引擎通过新的 context 获得它们，不重新加载文件。
    */
   cylPlaybackDidChange(): void {
-    this.cylUpdateContext();
     const token = this.animationRestartToken + this.cylControllerRestarts;
+    if (token !== this.cylLastRestartToken) {
+      // [EN] Playing from the start ends the host's pause (iOS `playAnimation()` on a paused item). [CN] 从头播放会结束宿主的暂停（与 iOS 上对已暂停条目调用 `playAnimation()` 相同）。
+      this.cylPause.restart();
+    }
+    this.cylUpdateContext();
     // [EN] A new pass (a restart, a new selection) or looping shows the animation again. [CN] 新的一遍播放（重播、重新选中）或开启循环时重新显示动画。
     if (token !== this.cylLastRestartToken || this.isItemSelected !== this.cylLastSelected || this.animationLoops) {
       this.cylShowsImageAfterEnd = false;
@@ -1253,22 +1291,25 @@ export struct CYLAnimatedItemView {
 
   /** [EN] Scrolling pauses the engine: posts didPause. [CN] 滚动暂停动画：发出 didPause。 */
   cylPauseAnimation(): void {
-    if (this.cylScrollPaused) {
-      return;
-    }
-    this.cylScrollPaused = true;
-    this.cylUpdateContext();
-    this.cylPostAnimationEvent('cyl.animation.didPause');
+    this.cylApplyPauseEvent(this.cylPause.pauseForScroll());
   }
 
   /** [EN] Scrolling ended: posts didResume. [CN] 滚动结束：发出 didResume。 */
   cylResumeAnimation(): void {
-    if (!this.cylScrollPaused) {
+    this.cylApplyPauseEvent(this.cylPause.resumeAfterScroll());
+  }
+
+  /**
+   * [EN] After a change of `cylPause`: with an event the item became paused or is paused no more, so the engine gets the new
+   *      speed and the event is posted; without one nothing the engine sees has changed.
+   * [CN] `cylPause` 变化之后：有事件说明条目刚变为暂停或不再暂停，于是把新的速度交给引擎并发出事件；没有事件则引擎可见的状态没有变化。
+   */
+  private cylApplyPauseEvent(event: string | undefined): void {
+    if (event === undefined) {
       return;
     }
-    this.cylScrollPaused = false;
     this.cylUpdateContext();
-    this.cylPostAnimationEvent('cyl.animation.didResume');
+    this.cylPostAnimationEvent(event);
   }
 
   private cylUpdateContext(): void {
@@ -1276,10 +1317,10 @@ export struct CYLAnimatedItemView {
     context.url = this.animationUrl;
     context.size = this.iconSize;
     context.selected = this.isItemSelected;
-    // [EN] Speed 0 only while paused by scrolling: every engine already applies the context's speed. An app's speed of 0 or less keeps the
+    // [EN] Speed 0 only while paused (by scrolling or by the host's `pauseAnimation()`): every engine already applies the context's speed. An app's speed of 0 or less keeps the
     //      file's own speed, as on iOS and Android. [CN] 只有滚动暂停时速度为 0：各引擎本来就应用 context 的速度。应用设置 0 或负数时按文件自身速度播放，与 iOS、Android 相同。
     const speed: number = this.animationSpeed > 0 ? this.animationSpeed : 1;
-    context.speed = this.cylScrollPaused ? 0 : speed;
+    context.speed = this.cylPause.paused ? 0 : speed;
     context.loops = this.animationLoops;
     context.restartToken = this.animationRestartToken + this.cylControllerRestarts;
     context.setRestartHandler = this.cylSetRestartHandler;

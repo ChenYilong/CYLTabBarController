@@ -149,4 +149,18 @@ class CYLAnimatedItemBadgeTest {
         view.badgeValue = null
         assertEquals(own, view.contentDescription.toString())
     }
+
+    @Test
+    fun theItemDescribesItsBadgeItselfSoTheBadgeViewCarriesNoDescription() {
+        val view = item()
+        assertFalse("no badge: nothing to describe", view.cylBadgeHostDescribesBadge)
+        view.badgeValue = "3"
+        assertTrue(view.cylBadgeHostDescribesBadge)
+        val badge = view.cylBadgeAnchorView.cylBadge!!
+        assertEquals(null, badge.contentDescription)
+        assertEquals(View.IMPORTANT_FOR_ACCESSIBILITY_NO, badge.importantForAccessibility)
+        assertTrue("the item reads it instead", view.contentDescription.toString().isNotEmpty())
+        view.badgeValue = null
+        assertFalse(view.cylBadgeHostDescribesBadge)
+    }
 }

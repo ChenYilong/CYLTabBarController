@@ -17,6 +17,12 @@
 - (void)cyl_recognizeTapOnControl:(UIControl *)control viewController:(UIViewController *)viewController isReselect:(BOOL)isReselect;
 @end
 
+/// [EN] The DEBUG notice about tabs in UIKit's "More" (CYLTabBarController+CYLPlusSlot.swift).
+/// [CN] 关于 Tab 进入 UIKit「More」的 DEBUG 提示（CYLTabBarController+CYLPlusSlot.swift）。
+@interface CYLTabBarController (CYLPlusSlotTests)
++ (nullable NSString *)cyl_moreTabNoticeForTabNames:(NSArray<NSString *> *)tabNames plusSlotIndex:(NSInteger)plusSlotIndex;
+@end
+
 @interface CYLTabBarControllerTests : XCTestCase
 
 @end
@@ -1291,6 +1297,56 @@
     [withPlus.view layoutIfNeeded];
     XCTAssertGreaterThan(withPlus.tabBar.items.count, 0u);
     window.hidden = YES;
+}
+
+/// [EN] A plus button with a page of its own takes one of UIKit's five places: five tabs and it give "More", four do not.
+/// [CN] 有自己页面的 PlusButton 占用 UIKit 五个位置之一：五个 Tab 加上它会出现「More」，四个不会。
+- (void)testPlusButtonPageCountsTowardsTheMoreTab {
+    CYLTabBarController * (^make)(NSUInteger) = ^CYLTabBarController *(NSUInteger count) {
+        NSMutableArray<NSDictionary *> *tabs = [NSMutableArray array];
+        for (NSUInteger index = 0; index < count; index++) {
+            [tabs addObject:@{ CYLTabBarItemIdentifier : [NSString stringWithFormat:@"t%@", @(index)],
+                               CYLTabBarItemPageIdentifier : [NSString stringWithFormat:@"t%@", @(index)],
+                               CYLTabBarItemTitle : [NSString stringWithFormat:@"T%@", @(index)],
+                               CYLTabBarItemImage : [UIImage systemImageNamed:@"house"] }];
+        }
+        return [CYLTabBarController tabBarControllerWithConfiguration:@{
+            CYLTabBarControllerContext : [NSUUID UUID].UUIDString,
+            CYLTabBarControllerTabBarItemsAttributes : tabs,
+            CYLTabBarControllerPlusButton : @{ CYLTabBarItemTitle : @"Post", CYLTabBarItemImage : [UIImage systemImageNamed:@"plus.circle"],
+                                               CYLTabBarItemPageIdentifier : @"post", CYLPlusButtonIndexInTabBar : @2 },
+            CYLTabBarControllerPageResolver : ^UIViewController *(NSString *pageIdentifier, NSDictionary *attributes) {
+                return [[UIViewController alloc] init];
+            },
+        }];
+    };
+    UIWindow *window = [[UIWindow alloc] initWithFrame:CGRectMake(0, 0, 440, 956)];
+    window.hidden = NO;
+
+    CYLTabBarController *four = make(4);
+    window.rootViewController = four;
+    [four.view layoutIfNeeded];
+    XCTAssertTrue([four hasPlusChildViewController]);
+    XCTAssertEqual(four.viewControllers.count, 5u);
+    XCTAssertFalse([four.tabBar.items containsObject:four.moreNavigationController.tabBarItem], @"four tabs and the plus button fit");
+
+    CYLTabBarController *five = make(5);
+    window.rootViewController = five;
+    [five.view layoutIfNeeded];
+    XCTAssertEqual(five.viewControllers.count, 6u);
+    XCTAssertTrue([five.tabBar.items containsObject:five.moreNavigationController.tabBarItem], @"the sixth view controller gives More");
+    window.hidden = YES;
+}
+
+/// [EN] The notice names the tabs behind "More", and there is none while every tab fits. [CN] 提示列出「More」中的 Tab；放得下时没有提示。
+- (void)testMoreTabNoticeNamesTheTabsBehindMore {
+    NSArray<NSString *> *five = @[ @"home", @"find", @"flows", @"feed", @"refresh" ];
+    XCTAssertNil([CYLTabBarController cyl_moreTabNoticeForTabNames:[five subarrayWithRange:NSMakeRange(0, 4)] plusSlotIndex:2]);
+    NSString *notice = [CYLTabBarController cyl_moreTabNoticeForTabNames:five plusSlotIndex:3];
+    XCTAssertTrue([notice containsString:@"More tab: feed, refresh."], @"%@", notice);
+    // [EN] A plus button after the fourth item is behind More too. [CN] 排在第四项之后的 PlusButton 也在 More 中。
+    notice = [CYLTabBarController cyl_moreTabNoticeForTabNames:five plusSlotIndex:5];
+    XCTAssertTrue([notice containsString:@"More tab: refresh, the plus button."], @"%@", notice);
 }
 
 - (void)testPerformanceExample {

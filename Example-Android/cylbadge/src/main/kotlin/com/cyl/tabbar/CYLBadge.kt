@@ -425,6 +425,12 @@ fun View.cylShowBadgeValue(value: String, animationType: CYLEnums.CYLBadgeAnimat
 
 // [EN] The app's own wording replaces the built-in one; "" writes nothing and takes the badge out of TalkBack. [CN] App 自定义描述取代内置描述；"" 不写任何内容，角标不参与朗读。
 private fun View.cylUpdateBadgeAccessibility(badge: CYLBadgeView, value: String?) {
+    // [EN] A host that describes its own badge: writing here too would have it read twice. [CN] 宿主自行描述角标：这里再写会被读两遍。
+    if (cylBadgeIsDescribedByHost()) {
+        badge.contentDescription = null
+        badge.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+        return
+    }
     val custom = cylBadgeState.accessibilityDescription
     badge.contentDescription = if (custom == null) CYLBadgeAccessibilityDescription(context, value) else custom.ifEmpty { null }
     badge.importantForAccessibility = if (custom == "") View.IMPORTANT_FOR_ACCESSIBILITY_NO else View.IMPORTANT_FOR_ACCESSIBILITY_AUTO
@@ -538,6 +544,31 @@ interface CYLBadgeHosting {
      * [CN] true：宿主在自己的布局中放置角标（加号按钮），因此角标没有外边距；默认 false。
      */
     val cylBadgePlacesBadge: Boolean get() = false
+
+    /**
+     * [EN] true while the host puts the badge description into its own `contentDescription` (iOS `cylBadgeHostDescribesBadge`): the badge
+     *      component then writes no description on the badge view and takes it out of TalkBack, so the badge is not read twice. Default false.
+     *      Read each time the badge is shown or its description changes, on this host for the badge on its `cylBadgeAnchorView`.
+     * [CN] 宿主把角标描述写进自己的 `contentDescription` 时为 true（iOS 的 `cylBadgeHostDescribesBadge`）：此时角标组件不在角标视图上写描述，
+     *      并让它不参与 TalkBack 朗读，角标不会被读两遍。默认 false。每次显示角标或其描述变化时读取，针对本宿主 `cylBadgeAnchorView` 上的角标。
+     */
+    val cylBadgeHostDescribesBadge: Boolean get() = false
+}
+
+/**
+ * [EN] Whether a host describes the badge shown on this view itself: this view or one of its ancestors is a [CYLBadgeHosting] whose
+ *      `cylBadgeAnchorView` is this view and whose `cylBadgeHostDescribesBadge` is true (an animated item, or a cell around it).
+ * [CN] 是否有宿主自行描述显示在本视图上的角标：本视图或其某个祖先是 [CYLBadgeHosting]，其 `cylBadgeAnchorView` 就是本视图，且
+ *      `cylBadgeHostDescribesBadge` 为 true（动效 item，或包着它的 cell）。
+ */
+internal fun View.cylBadgeIsDescribedByHost(): Boolean {
+    var view: View? = this
+    while (view != null) {
+        val host = view as? CYLBadgeHosting
+        if (host != null && host.cylBadgeAnchorView === this && host.cylBadgeHostDescribesBadge) return true
+        view = view.parent as? View
+    }
+    return false
 }
 
 /**
