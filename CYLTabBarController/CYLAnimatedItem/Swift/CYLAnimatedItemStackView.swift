@@ -114,6 +114,14 @@ open class CYLAnimatedItemStackView: UIView, UIGestureRecognizerDelegate {
     public var itemGlassTintAlpha: CGFloat? {
         didSet { if oldValue != itemGlassTintAlpha { itemBackgroundDidChange() } }
     }
+    /**
+     [EN] The system style of the Liquid Glass: `clear` (default) or `regular` (the system edge and shadow stay visible on a plain white page, where
+          `clear` shows none). Not used by the flat style.
+     [CN] 液态玻璃的系统样式：`clear`（默认）或 `regular`（在纯白页面上系统边缘与阴影仍可见，而 `clear` 没有）。扁平样式不使用。
+     */
+    public var itemGlassStyle: CYLAnimatedItemGlassStyle = .clear {
+        didSet { if oldValue != itemGlassStyle { itemBackgroundDidChange() } }
+    }
 
     /** [EN] The background really drawn (flat where the system draws no glass). [CN] 实际绘制的背景（系统不使用玻璃时为扁平）。 */
     public var resolvedItemBackgroundStyle: CYLAnimatedItemBackgroundStyle {
@@ -137,7 +145,7 @@ open class CYLAnimatedItemStackView: UIView, UIGestureRecognizerDelegate {
     private func layoutItemBackground() {
         guard usesItemBackground else { return }
         backgroundRenderer.apply(on: self, style: itemBackgroundStyle, color: itemBackgroundColor, cornerRadius: itemCornerRadius,
-                                 borderWidth: itemBorderWidth, borderColor: itemBorderColor, tintAlpha: itemGlassTintAlpha)
+                                 borderWidth: itemBorderWidth, borderColor: itemBorderColor, tintAlpha: itemGlassTintAlpha, glassStyle: itemGlassStyle)
     }
 
     /**
