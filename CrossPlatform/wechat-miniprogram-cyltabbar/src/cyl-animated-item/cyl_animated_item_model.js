@@ -776,6 +776,27 @@ function cylAnimatedItemBadgeState(p, title) {
   return { badge, badgeReserve, label }
 }
 
+/**
+ * [EN] How the animation fills its box (`animationContentMode`, the iOS `UIView.ContentMode` names ClassifyMenu's
+ *      `animationContentMode` uses): 'aspectFit' (default, also any other text) shows all of it, 'aspectFill' fills the box and
+ *      crops, 'scaleToFill' stretches. `fit` is the value the engine components take (cyl-lottie, cyl-pag, cyl-rive, cyl-svga:
+ *      contain | cover | fill); `imageMode` is the `mode` of the `<image>` that plays a GIF. The still images keep aspect fit,
+ *      as the still image view does on iOS.
+ * [CN] 动画如何填充其区域（`animationContentMode`，使用 iOS `UIView.ContentMode` 的名称，与 ClassifyMenu 的 `animationContentMode` 一致）：
+ *      'aspectFit'（默认，其他文本也按它处理）完整显示，'aspectFill' 填满并裁剪，'scaleToFill' 拉伸。`fit` 是引擎组件接受的值
+ *      （cyl-lottie、cyl-pag、cyl-rive、cyl-svga：contain | cover | fill）；`imageMode` 是播放 GIF 的 `<image>` 的 `mode`。
+ *      静态图片保持 aspect fit，与 iOS 的静态图片视图相同。
+ */
+const CYL_ANIMATION_CONTENT_MODES = {
+  aspectFit: { fit: 'contain', imageMode: 'aspectFit' },
+  aspectFill: { fit: 'cover', imageMode: 'aspectFill' },
+  scaleToFill: { fit: 'fill', imageMode: 'scaleToFill' },
+}
+
+function cylAnimatedItemAnimationContentMode(value) {
+  return CYL_ANIMATION_CONTENT_MODES[String(value || '')] || CYL_ANIMATION_CONTENT_MODES.aspectFit
+}
+
 function cylAnimatedItemModel(input) {
   if (input?.cylInternalDivider) {
     // [EN] The divider mode shows no icon, title, animation or badge, only the line, and no screen reader element. [CN] 分割线模式不显示图标、标题、动画与角标，只有一条线，读屏也不朗读。
@@ -850,6 +871,9 @@ function cylAnimatedItemModel(input) {
     badgeAnchorStyle: `margin-inline-start: ${badge.offset.x}px; margin-top: ${badge.offset.y}px;`,
     // [EN] `itemDisabledAnimationAlpha` (0...1; -1 = not set = 1): the alpha of the animation (engine, GIF) while disabled. [CN] `itemDisabledAnimationAlpha`（0...1；-1 为未设置，即 1）：禁用时动画（引擎、GIF）的透明度。
     animationStyle: cylAnimatedItemDisabledAnimationStyle(p),
+    // [EN] `animationContentMode` for the engine (`fit`) and for the playing GIF image (`mode`). [CN] `animationContentMode`：引擎的 `fit` 与播放中 GIF 图片的 `mode`。
+    animationFit: cylAnimatedItemAnimationContentMode(p.animationContentMode).fit,
+    animationImageMode: cylAnimatedItemAnimationContentMode(p.animationContentMode).imageMode,
     // [EN] A tint applies to the static image only; an animation keeps its own colors. [CN] 着色只作用于静态图片。
     iconTint: layers.currentTint,
     still: layers,
@@ -1148,6 +1172,7 @@ module.exports = {
   cylAnimatedItemTintColor,
   cylAnimatedItemTintHex,
   cylAnimatedItemModel,
+  cylAnimatedItemAnimationContentMode,
   cylAnimatedItemType,
   cylAnimatedItemSource,
   cylAnimatedItemPackage,

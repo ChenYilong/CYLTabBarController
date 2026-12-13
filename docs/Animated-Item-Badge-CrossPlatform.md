@@ -384,6 +384,7 @@
 | 是否显示 / showing | `isShowingBadge` | `isShowingBadge` | `isShowingBadge()` | `isShowingBadge()` method | — (native) | — (native) |
 | 测量留空 / reserve room | `reservesBadgeSpace` (default NO) | `reservesBadgeSpace` (false) | `@Prop reservesBadgeSpace` (false) | property `reservesBadgeSpace` (false) | prop `reservesBadgeSpace` | `bool reservesBadgeSpace = false` |
 | 宿主协议 / host protocol | `CYLBadgeHosting` | `CYLBadgeHosting` (interface) | — (component builds its own overlay) | — | — | — |
+| 宿主描述角标 / host describes badge | `cylBadgeHostDescribesBadge` (optional) | `cylBadgeHostDescribesBadge` (default `false`; B36) | — | — | — | — |
 | 角标模块 / badge module | pod `CYLBadge` | module `:cylbadge` | HAR `cylbadge` | component `cyl-badge` | uses native | uses native |
 
 | 中文 | English |

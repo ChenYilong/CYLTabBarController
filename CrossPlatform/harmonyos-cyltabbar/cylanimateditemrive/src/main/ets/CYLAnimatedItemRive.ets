@@ -34,6 +34,7 @@ import {
   cylRiveOptionColor,
   cylRiveUsesLegacyRuntime
 } from './CYLAnimatedItemRiveOptions';
+import { CYLRivePausePolicy } from './CYLRivePausePolicy';
 
 /** [EN] The native ABI of @ohos/rive 1.0.4. [CN] @ohos/rive 1.0.4 的原生 ABI。 */
 const CYL_RIVE_ABI: string = 'arm64-v8a';
@@ -100,6 +101,10 @@ export class CYLAnimatedItemRivePlayer extends CYLAnimatedItemPlayer {
   private loopTimer: number = -1;
   private restingAfterLoad: boolean = false;
   private hasPlayed: boolean = false;
+  /** [EN] `paused` paused what played: the names to continue when the pause ends. [CN] `paused` 暂停了正在播放的内容：暂停结束时要继续的名字。 */
+  private heldByPause: boolean = false;
+  private heldStateMachines: string[] = [];
+  private heldAnimations: string[] = [];
   private fileWaits: number = 0;
   /** [EN] The colors asked for (applied once the view model exists). [CN] 请求的颜色（视图模型存在后应用）。 */
   private requestedColors?: Map<string, string>;
@@ -242,6 +247,8 @@ export class CYLAnimatedItemRivePlayer extends CYLAnimatedItemPlayer {
       return;
     }
     this.active = true;
+    // [EN] A new pass replaces what a pause held. [CN] 新的一遍播放取代暂停所保留的内容。
+    this.cylForgetHeld();
     this.cylCancelRedraw();
     this.cylPlay(view);
   }
@@ -256,6 +263,7 @@ export class CYLAnimatedItemRivePlayer extends CYLAnimatedItemPlayer {
       return;
     }
     this.active = false;
+    this.cylForgetHeld();
     this.cylCancelTimers();
     if (progress >= 1) {
       this.cylSetActive(view, true);
@@ -273,6 +281,61 @@ export class CYLAnimatedItemRivePlayer extends CYLAnimatedItemPlayer {
     this.cylCancelTimers();
     this.riveView = null;
     super.destroy();
+  }
+
+  /**
+   * [EN] @ohos/rive has no playback speed, so the only speed this player applies is the pause (`CYLRivePausePolicy`): it pauses
+   *      the state machines and animations that play, by name, and continues the same ones when the pause ends. Only the file
+   *      controller is paused, as for the first frame: the view's `pause()` also stops its renderer.
+   * [CN] @ohos/rive 没有播放速度，本播放器应用的唯一「速度」就是暂停（`CYLRivePausePolicy`）：按名字暂停正在播放的状态机与动画，暂停结束时
+   *      继续同样的这些。只暂停文件控制器（与停在第一帧时相同）：视图的 `pause()` 还会停止渲染器。
+   */
+  protected applySpeed(): void {
+    const view = this.riveView;
+    if (view === null) {
+      return;
+    }
+    let playing = false;
+    try {
+      playing = view.isPlaying();
+    } catch (e) {
+      playing = false;
+    }
+    const action = CYLRivePausePolicy.action(this.paused, playing, this.heldByPause);
+    try {
+      if (action === CYLRivePausePolicy.Hold && view.controller !== null) {
+        const machines: string[] = [];
+        view.controller.playingStateMachines.forEach((instance): void => {
+          machines.push(instance.name);
+        });
+        const animations: string[] = [];
+        view.controller.playingAnimations.forEach((instance): void => {
+          animations.push(instance.name);
+        });
+        this.heldStateMachines = machines;
+        this.heldAnimations = animations;
+        view.controller.pauseAllAnimations();
+        this.heldByPause = true;
+      } else if (action === CYLRivePausePolicy.Continue) {
+        const machines = this.heldStateMachines;
+        const animations = this.heldAnimations;
+        this.cylForgetHeld();
+        machines.forEach((name: string): void => {
+          view.play(name, undefined, undefined, true, false);
+        });
+        animations.forEach((name: string): void => {
+          view.play(name);
+        });
+      }
+    } catch (e) {
+      this.cylForgetHeld();
+    }
+  }
+
+  private cylForgetHeld(): void {
+    this.heldByPause = false;
+    this.heldStateMachines = [];
+    this.heldAnimations = [];
   }
 
   /** [EN] Turning loop on replays a selected item; off lets the pass finish. [CN] 开启循环时重播选中的条目；关闭时让这一遍播放完。 */
@@ -523,7 +586,7 @@ export class CYLAnimatedItemRivePlayer extends CYLAnimatedItemPlayer {
       if (fixedOffMs >= 0) {
         this.deactivateTimer = setTimeout(turnOn, fixedOffMs);
       } else {
-        this.cylWaitForOffPass(view, 0, duration, turnOn);
+        this.cylWaitForOffPass(view, Date.now(), duration, turnOn);
       }
     } else {
       this.cylReset(view);
@@ -561,7 +624,7 @@ export class CYLAnimatedItemRivePlayer extends CYLAnimatedItemPlayer {
       }
       if (playing) {
         seenPlaying = true;
-      } else if (seenPlaying) {
+      } else if (seenPlaying && CYLRivePausePolicy.mayReportEnd(this.heldByPause)) {
         this.cylCancelEndWatch();
         this.didEnd();
       }
@@ -642,10 +705,14 @@ export class CYLAnimatedItemRivePlayer extends CYLAnimatedItemPlayer {
    *      `isPlaying()` every frame on the cancellable `deactivateTimer`.
    * [CN] 在 NO 窗口结束（`cylRiveOffWindowEnds`，上限为输入的 `activeDuration`）时调用 `turnOn`，在可取消的 `deactivateTimer` 上每帧轮询 `isPlaying()`。
    */
-  private cylWaitForOffPass(view: RiveAnimationView, elapsedMs: number, activeDuration: number, turnOn: () => void): void {
+  private cylWaitForOffPass(view: RiveAnimationView, startedAtMs: number, activeDuration: number, turnOn: () => void): void {
     this.deactivateTimer = setTimeout(() => {
       this.deactivateTimer = -1;
-      const elapsed: number = elapsedMs + CYL_RIVE_OFF_POLL_MS;
+      // [EN] The clock, not 16 ms per tick: a busy page fires the timer later than that, so counting ticks made the window
+      //      last longer than the loop period, and the next pass cancelled it before the boolean ever turned on (the icons.riv
+      //      dark tags never animated). [CN] 用时钟而不是每次 16 ms：页面繁忙时定时器会晚触发，按次数累计会使窗口超过循环周期，
+      //      下一遍在布尔值打开之前就把它取消了（icons.riv 深色标签从不播放）。
+      const elapsed: number = Date.now() - startedAtMs;
       let settled = true;
       try {
         settled = this.riveView !== view || !view.isPlaying();
@@ -655,7 +722,7 @@ export class CYLAnimatedItemRivePlayer extends CYLAnimatedItemPlayer {
       if (cylRiveOffWindowEnds(elapsed, settled, activeDuration)) {
         turnOn();
       } else {
-        this.cylWaitForOffPass(view, elapsed, activeDuration, turnOn);
+        this.cylWaitForOffPass(view, startedAtMs, activeDuration, turnOn);
       }
     }, CYL_RIVE_OFF_POLL_MS);
   }
