@@ -23,6 +23,8 @@ Read the document for the feature before using its API. The public API is in the
 | FAQ | [FAQ](../../../docs/FAQ.md) |
 | Usage guide (installation details, Objective-C setup, plus button protocol, appearance, badges, Dark Mode, localization, orientation, nested tab bars, Storyboard; moved from the README) | [Usage guide](../../../docs/Usage-Guide.md) |
 | Highlights of earlier versions (1.99.x: iOS 27, iPhone Duo, runtime plus button) | [Version highlights](../../../docs/Version-Highlights.md) |
+| What is new in 1.100.0, the full list (README keeps the highlights) | [What's new in 1.100.0](../../../docs/Whats-New-1.100.0.md) |
+| Published apps that use the library | [Published apps](../../../docs/Published-Apps.md) |
 | Plus button rules | [PlusButton](../../../docs/PlusButton.md) |
 | Plus button: slot, counts; on Liquid Glass it follows its slot's center; titles are cut (longest first) only when they overflow the platter; the slot is one of UIKit's five items (DEBUG logs the tabs moved to More) | [PlusButton-Slot](../../../docs/PlusButton-Slot.md) |
 | Lifecycle, dealloc and observable-moment blocks from CYLDeallocBlockExecutor (core dependency, `cyl.core.` keys; badge moments `cyl.badge.*`, `cyl.core.tabBarItemsReady`, window / screen / scroll events, `CYLLifecycleCenter`) | [Lifecycle-Library](../../../docs/Lifecycle-Library.md) |
