@@ -372,6 +372,35 @@ class CYLTabBarHostViewTest {
         assertTrue((-1 to "selfcheck") in selected)
     }
 
+    /**
+     * [EN] A long press on the plus button reports -1, its page ID as the identifier (it has no `CYLTabBarItemIdentifier`)
+     *      and its title, also when only the routed file describes the button.
+     * [CN] 长按 PlusButton 时报告 -1、以其页面 ID 作为 identifier（它没有 `CYLTabBarItemIdentifier`）与其标题；按钮只在路由文件中描述时也是如此。
+     */
+    @Test
+    fun longPressOnThePlusButtonOfTheRoutedFileReportsItsPageIdentifier() = withActivity { activity ->
+        File(activity.filesDir, "cyl-host-routed-long.json").writeText(JSONObject(mapOf(
+            CYLConstants.CYLTabBarControllerTabBarItemsAttributes to listOf(mapOf(CYLConstants.CYLTabBarItemTitle to "Home"), mapOf(CYLConstants.CYLTabBarItemTitle to "Me")),
+            CYLConstants.CYLTabBarControllerPlusButton to mapOf(
+                CYLConstants.CYLTabBarItemTitle to "Check",
+                CYLConstants.CYLTabBarItemImage to "cyl_no_such_image",
+                CYLConstants.CYLTabBarItemPageIdentifier to "selfcheck",
+            ),
+        )).toString())
+        val host = hostView(activity)
+        val pressed = ArrayList<Triple<Int, String, String>>()
+        host.didLongPressTab = { index, identifier, title -> pressed.add(Triple(index, identifier, title)) }
+        host.configuration = mapOf(
+            CYLConstants.CYLTabBarControllerContext to "host-test-routed-plus-long",
+            CYLConstants.CYLTabBarControllerConfigurationRoute to "sandbox:Documents/cyl-host-routed-long.json",
+        )
+        val controller = waitForController(host)
+        val plusButton = controller.tabBar.plusButton
+        assertNotNull(plusButton)
+        controller.cyl_didLongPressControlBlock!!.invoke(controller, plusButton!!)
+        assertEquals(listOf(Triple(-1, "selfcheck", "Check")), pressed)
+    }
+
     @Test
     fun plusButtonWithoutAnImageNameIsNotRegistered() = withActivity { activity ->
         CYLPlusButton.cyl_registerPlusButtonWithAttributes(activity, mapOf(CYLConstants.CYLTabBarItemTitle to "A"), null, "host-test-no-image")
