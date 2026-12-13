@@ -154,6 +154,36 @@ final class CYLAnimatedItemSubclassChannelTests: XCTestCase {
         assertSame(item.imageView.tintColor, .blue, "a new stack appearance still reaches the item")
     }
 
+    // MARK: - Glass rim 玻璃亮边
+
+    func testADrawnGlassHasTheLitRimOfThePlatformsAndAnExplicitBorderWinsOverIt() {
+        CYLAnimatedItemView.liquidGlassActiveOverride = true
+        let light = ChannelTag(frame: .zero)
+        light.itemBackgroundStyle = .liquidGlass
+        place(light, dark: false)
+        XCTAssertEqual(light.layer.borderWidth, 1, "the rim is 1 pt")
+        XCTAssertEqual(light.layer.borderColor.flatMap { UIColor(cgColor: $0) }?.cgColor.alpha ?? -1, 0.70, accuracy: 0.001, "light: white at 70%")
+        let dark = ChannelTag(frame: .zero)
+        dark.itemBackgroundStyle = .liquidGlass
+        place(dark, dark: true)
+        XCTAssertEqual(dark.layer.borderWidth, 1)
+        XCTAssertEqual(dark.layer.borderColor.flatMap { UIColor(cgColor: $0) }?.cgColor.alpha ?? -1, 0.22, accuracy: 0.001, "dark: white at 22%")
+        let bordered = ChannelTag(frame: .zero)
+        bordered.itemBackgroundStyle = .liquidGlass
+        bordered.itemBorderWidth = 3
+        bordered.itemBorderColor = .red
+        place(bordered, dark: false)
+        XCTAssertEqual(bordered.layer.borderWidth, 3, "an explicit border wins")
+    }
+
+    func testAFlatItemHasNoRim() {
+        CYLAnimatedItemView.liquidGlassActiveOverride = false
+        let flat = ChannelTag(frame: .zero)
+        flat.itemBackgroundStyle = .liquidGlass
+        place(flat, dark: false)
+        XCTAssertEqual(flat.layer.borderWidth, 0, "glass is not drawn: no rim")
+    }
+
     // MARK: - Dark glass 深色玻璃
 
     func testSubclassExplicitColorsAreAdaptedOnDrawnDarkGlass() {

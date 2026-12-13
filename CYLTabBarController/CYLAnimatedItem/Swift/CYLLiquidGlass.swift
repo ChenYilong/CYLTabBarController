@@ -168,6 +168,21 @@ final class CYLAnimatedItemBackgroundRenderer {
         explicit ?? (resolvedStyle(style) == .liquidGlass ? cylAnimatedItemLiquidGlassContentInset : 0)
     }
 
+    /**
+     * [EN] The lit rim of a drawn glass, the same on every platform (Android `CYLGlassEdge`, HarmonyOS `CYLLiquidGlass`): 1 pt, white at 70% in
+     *      light mode and 22% in dark mode. Drawn only where the glass is really drawn and the host sets no border of its own (an explicit
+     *      `itemBorderWidth` wins).
+     * [CN] 已绘制玻璃的亮边，各平台相同（Android `CYLGlassEdge`、鸿蒙 `CYLLiquidGlass`）：1 pt，白色，浅色模式 70%、深色模式 22%。仅在玻璃实际绘制
+     *      且宿主未设置自己的边框时绘制（显式的 `itemBorderWidth` 优先）。
+     */
+    static let glassRimWidth: CGFloat = 1
+    static let glassRimLightAlpha: CGFloat = 0.70
+    static let glassRimDarkAlpha: CGFloat = 0.22
+
+    static func glassRimColor(traits: UITraitCollection) -> UIColor {
+        UIColor.white.withAlphaComponent(traits.userInterfaceStyle == .dark ? glassRimDarkAlpha : glassRimLightAlpha)
+    }
+
     func apply(on host: UIView, style: CYLAnimatedItemBackgroundStyle, color: UIColor?, cornerRadius: CGFloat?,
                borderWidth: CGFloat, borderColor: UIColor?, tintAlpha: CGFloat? = nil) {
         let resolved = Self.resolvedStyle(style)
@@ -198,5 +213,9 @@ final class CYLAnimatedItemBackgroundRenderer {
             glassView = nil
         }
         host.backgroundColor = glassDrawn ? nil : color
+        if glassDrawn && borderWidth <= 0 {
+            host.layer.borderWidth = Self.glassRimWidth
+            host.layer.borderColor = Self.glassRimColor(traits: host.traitCollection).cgColor
+        }
     }
 }
