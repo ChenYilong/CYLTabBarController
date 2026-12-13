@@ -33,14 +33,14 @@ class CYLStandaloneTabBarTest {
         val bar = CYLTabBar(activity)
         val recorder = Recorder()
         val back = item("Back")
-        val calls = ArrayList<Pair<String?, Int>>()
-        back.cyl_tapBlock = { tapped, index -> calls.add(tapped.title to index) }
+        val calls = ArrayList<String?>()
+        back.cyl_tapBlock = { tapped -> calls.add(tapped.title) }
         bar.delegate = recorder
         bar.items = listOf(item("Other"), back)
 
         bar.tabBarButtonArray[1].performClick()
 
-        assertEquals(listOf("Back" to 1), calls)
+        assertEquals(listOf<String?>("Back"), calls)
         assertNull(bar.selectedItem)
         assertTrue(recorder.selected.isEmpty())
     }
@@ -67,7 +67,7 @@ class CYLStandaloneTabBarTest {
         val recorder = Recorder()
         val back = item("Back")
         var calls = 0
-        back.cyl_tapBlock = { _, _ -> calls++ }
+        back.cyl_tapBlock = { calls++ }
         bar.delegate = recorder
         bar.items = listOf(back, item("Pages"))
 

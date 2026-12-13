@@ -935,7 +935,7 @@ class CYLTabBar(context: Context) : ViewGroup(context) {
         if (!item.isEnabled) return
         val tapBlock = item.cyl_tapBlock
         if (tapBlock != null) {
-            tapBlock(item, button.index)
+            tapBlock(item)
             return
         }
         selectedItem = item
