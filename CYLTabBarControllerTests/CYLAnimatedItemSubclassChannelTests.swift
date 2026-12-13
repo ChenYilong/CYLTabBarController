@@ -176,6 +176,26 @@ final class CYLAnimatedItemSubclassChannelTests: XCTestCase {
         XCTAssertEqual(bordered.layer.borderWidth, 3, "an explicit border wins")
     }
 
+    func testTheRimIsWhiteAndFollowsALiveSwitchOfTheAppearance() {
+        CYLAnimatedItemView.liquidGlassActiveOverride = true
+        let item = ChannelTag(frame: .zero)
+        item.itemBackgroundStyle = .liquidGlass
+        let host = window(dark: false)
+        item.frame = CGRect(x: 0, y: 0, width: 200, height: 56)
+        item.title = "Home"
+        host.addSubview(item)
+        item.layoutIfNeeded()
+        func rim() -> [CGFloat] { rgba(item.layer.borderColor.map { UIColor(cgColor: $0) }) }
+        XCTAssertEqual(rim().prefix(3).map { $0 }, [1, 1, 1], "white")
+        XCTAssertEqual(rim()[3], 0.70, accuracy: 0.001, "light: 70%")
+        host.overrideUserInterfaceStyle = .dark
+        item.layoutIfNeeded()
+        XCTAssertEqual(rim()[3], 0.22, accuracy: 0.001, "the same live item, switched to dark: 22%")
+        host.overrideUserInterfaceStyle = .light
+        item.layoutIfNeeded()
+        XCTAssertEqual(rim()[3], 0.70, accuracy: 0.001, "and back to light: 70%")
+    }
+
     func testAFlatItemHasNoRim() {
         CYLAnimatedItemView.liquidGlassActiveOverride = false
         let flat = ChannelTag(frame: .zero)
