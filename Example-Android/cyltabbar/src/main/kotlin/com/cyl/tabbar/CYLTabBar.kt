@@ -886,6 +886,63 @@ class CYLTabBar(context: Context) : ViewGroup(context) {
 
     private fun slotCount(): Int = slotButtons.size + (if (plusButton != null) 1 else 0)
 
+    // MARK: - A tab bar used on its own (CYLFlatDesignTabBar) 单独使用的 TabBar
+
+    /**
+     * [EN] `CYLFlatDesignTabBar.delegate`: told about taps while the bar is used on its own (`items`). [CN] 单独使用（`items`）时接收点击的代理。
+     */
+    var delegate: CYLFlatDesignTabBarDelegate? = null
+
+    /**
+     * [EN] `CYLFlatDesignTabBar.items`: the items of a bar used on its own, without a `CYLTabBarController` (the chrome of a
+     *      page, such as the back, forward and new page buttons of a browser). The bar is drawn in the FlatDesign style. A tap
+     *      on an enabled item runs its `cyl_tapBlock`, or, without one, selects it and tells `delegate`. A disabled item
+     *      (`CYLTabBarItem.isEnabled`) ignores taps. Ignored while a controller owns the bar: the controller's tabs are its items.
+     * [CN] 单独使用（不带 `CYLTabBarController`）的 TabBar 的 item，例如浏览器页面的后退、前进、新建页面按钮。以扁平样式绘制。点击可用的
+     *      item：有 `cyl_tapBlock` 时执行它；没有时选中该 item 并通知 `delegate`。不可用的 item（`CYLTabBarItem.isEnabled`）忽略点击。
+     *      由控制器持有时忽略：此时控制器的 Tab 即是它的 item。
+     */
+    var items: List<CYLTabBarItem> = emptyList()
+        set(value) {
+            if (tabBarController != null) return
+            field = value
+            cyl_reloadStandaloneButtons()
+        }
+
+    /**
+     * [EN] `CYLFlatDesignTabBar.selectedItem`: the item the user tapped last that has no `cyl_tapBlock`, of a bar used on its own; null: none. [CN] 单独使用的 TabBar 中，用户最近点击的没有 `cyl_tapBlock` 的 item；null 表示没有。
+     */
+    var selectedItem: CYLTabBarItem? = null
+        private set
+
+    private fun cyl_reloadStandaloneButtons() {
+        for (button in buttons) removeView(button)
+        buttons.clear()
+        if (styleRenderer !is CYLFlatDesignTabBarStyle) styleRenderer = CYLFlatDesignTabBarStyle()
+        items.forEachIndexed { index, item ->
+            val button = CYLTabBarItemButton(context, item, index)
+            button.onTap = { cyl_standaloneTapped(button) }
+            addView(button)
+            buttons.add(button)
+        }
+        if (selectedItem !in items) selectedItem = null
+        refreshSelection()
+        requestLayout()
+    }
+
+    private fun cyl_standaloneTapped(button: CYLTabBarItemButton) {
+        val item = button.item
+        if (!item.isEnabled) return
+        val tapBlock = item.cyl_tapBlock
+        if (tapBlock != null) {
+            tapBlock(item, button.index)
+            return
+        }
+        selectedItem = item
+        refreshSelection()
+        delegate?.tabBar_didSelectItem(this, item)
+    }
+
     /**
      * [EN] `-cyl_reloadTabButtons`: builds the buttons again from the controller's items. [CN] 根据控制器的 item 重新创建按钮。
      */
@@ -1003,7 +1060,12 @@ class CYLTabBar(context: Context) : ViewGroup(context) {
     }
 
     internal fun refreshSelection() {
-        val controller = tabBarController ?: return
+        val controller = tabBarController ?: run {
+            // [EN] A bar used on its own (`items`): the selected item is `selectedItem`. [CN] 单独使用的 TabBar（`items`）：选中的 item 是 `selectedItem`。
+            buttons.forEach { button -> button.apply(button.item === selectedItem, this) }
+            invalidate()
+            return
+        }
         val moreSelected = controller.cyl_isMoreSelected
         buttons.forEachIndexed { index, button -> button.apply(index == controller.selectedIndex && !plusButtonActive && !moreSelected, this) }
         // [EN] "More" is selected while its list or a tab under it shows. [CN] 显示其列表或其下的 Tab 时，「更多」为选中状态。

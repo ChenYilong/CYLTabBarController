@@ -17,7 +17,7 @@
 | 中文 | English |
 |:---|:---|
 | iOS 库的每个公开符号（公开头文件中的类、协议、方法、属性、常量、枚举、函数）及其 Android 版本（`Example-Android/cyltabbar`，Kotlin 与 Java）。状态：done 行为相同；partial 部分行为（见说明）；planned 尚未移植；n/a 仅 iOS（UIKit、扁平样式、液态玻璃、Core Animation 等），不计入完成率。 | Every public symbol of the iOS library (classes, protocols, methods, properties, constants, enums and functions of the public headers) with its Android version (`Example-Android/cyltabbar`, Kotlin and Java). Status: done, the same behavior; partial, part of it (see the note); planned, not ported yet; n/a, iOS only (UIKit, FlatDesign, Liquid Glass, Core Animation...), left out of the score. |
-| **迁移完成率：99 / 100**（done + 0.5 × partial，共 1093 个计入的符号；done 1071、partial 21、planned 1、n/a 387）。 | **Migration score: 99 / 100** (done + 0.5 × partial over 1093 counted symbols; done 1071, partial 21, planned 1, n/a 387). |
+| **迁移完成率：99 / 100**（done + 0.5 × partial，共 1096 个计入的符号；done 1073、partial 21、planned 2、n/a 385）。 | **Migration score: 99 / 100** (done + 0.5 × partial over 1096 counted symbols; done 1073, partial 21, planned 2, n/a 385). |
 
 ## 目录 / Contents
 
@@ -326,8 +326,8 @@
 
 | iOS API | Android API | 状态 Status | 说明 / Note |
 |:---|:---|:---|:---|
-| `CYLFlatDesignTabBarDelegate` | — | n/a | FlatDesign: the iOS-only KVC tab bar; Android has one tab bar layout (`CYLTabBar`) |
-| `CYLFlatDesignTabBarDelegate` `-tabBar:didSelectItem:` | — | n/a | FlatDesign: the iOS-only KVC tab bar; Android has one tab bar layout (`CYLTabBar`) |
+| `CYLFlatDesignTabBarDelegate` | `CYLFlatDesignTabBarDelegate` | done | A `CYLTabBar` used on its own (`CYLTabBar.items`, `delegate`), without a controller; the per-item action is `CYLTabBarItem.cyl_tapBlock`; a disabled item (`isEnabled`) ignores taps |
+| `CYLFlatDesignTabBarDelegate` `-tabBar:didSelectItem:` | `CYLFlatDesignTabBarDelegate.tabBar_didSelectItem` | done | Called for an enabled item without a `cyl_tapBlock` |
 | `CYLFlatDesignTabBar` | `typealias CYLFlatDesignTabBar = CYLTabBar (tabBarStyleType = FlatDesign)` | done |  |
 | `CYLFlatDesignTabBar` `delegate` | — | n/a | FlatDesign: the iOS-only KVC tab bar; Android has one tab bar layout (`CYLTabBar`) |
 | `CYLFlatDesignTabBar` `items` | `CYLTabBarController.tabBarItems` | partial | on the controller |
@@ -1069,6 +1069,7 @@
 |:---|:---|:---|:---|
 | `CYLTabBarItemAnimationPrepareTint()` | `CYLTabBarItemAnimationTint.applyToAnimationView(view, color)` | partial | the item resolves the colour first (CYLAnimatedItemView.refreshAnimationTint) |
 | `CYLTabBarItemAnimationPrepareTabTint()` | `CYLTabBarItemButton (an item) refreshAnimationTint with the host title colours` | partial | internal to the tab button |
+| `CYLTabBarItemAnimationPrepareShownTabTint()` | — | planned |  |
 | `CYLTabBarItemAnimationResetTint()` | `CYLTabBarItemAnimationTint.applyToAnimationView(view, null)` | done |  |
 | `CYLTabBarItemAnimationPrepareItemTint()` | `CYLAnimatedItemView.refreshAnimationTint()` | partial | the item resolves and applies the tint itself |
 | `CYLTabBarItemAnimationRenderingMode` | `CYLAnimationRenderingMode` | done |  |

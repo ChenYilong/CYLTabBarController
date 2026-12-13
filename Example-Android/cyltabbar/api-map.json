@@ -614,12 +614,14 @@
   "android": "CYLTabBarItemButton.titleLabel"
  },
  "CYLFlatDesignTabBarDelegate": {
-  "status": "n/a",
-  "note": "FlatDesign: the iOS-only KVC tab bar; Android has one tab bar layout (`CYLTabBar`)"
+  "status": "done",
+  "android": "CYLFlatDesignTabBarDelegate",
+  "note": "A `CYLTabBar` used on its own (`CYLTabBar.items`, `delegate`), without a controller; the per-item action is `CYLTabBarItem.cyl_tapBlock`; a disabled item (`isEnabled`) ignores taps"
  },
  "CYLFlatDesignTabBarDelegate -tabBar:didSelectItem:": {
-  "status": "n/a",
-  "note": "FlatDesign: the iOS-only KVC tab bar; Android has one tab bar layout (`CYLTabBar`)"
+  "status": "done",
+  "android": "CYLFlatDesignTabBarDelegate.tabBar_didSelectItem",
+  "note": "Called for an enabled item without a `cyl_tapBlock`"
  },
  "CYLFlatDesignTabBarHideTabBar": {
   "status": "n/a",
