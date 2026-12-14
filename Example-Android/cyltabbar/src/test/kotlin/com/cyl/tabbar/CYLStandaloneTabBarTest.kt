@@ -104,4 +104,57 @@ class CYLStandaloneTabBarTest {
         assertEquals(before, bar.tabBarButtonArray.size)
         assertTrue(bar.items.isEmpty())
     }
+
+    @Test
+    fun theTapBlockReceivesTheSameItemInstanceThatWasTapped() = withActivity { activity ->
+        val bar = CYLTabBar(activity)
+        val back = item("Back")
+        val forward = item("Forward")
+        val received = ArrayList<CYLTabBarItem>()
+        back.cyl_tapBlock = { received.add(it) }
+        forward.cyl_tapBlock = { received.add(it) }
+        bar.items = listOf(back, forward)
+
+        bar.tabBarButtonArray[1].performClick()
+        bar.tabBarButtonArray[0].performClick()
+
+        assertEquals(2, received.size)
+        assertSame(forward, received[0])
+        assertSame(back, received[1])
+    }
+
+    @Test
+    fun theSelectedItemIsClearedWhenItemsNoLongerHoldItAndKeptWhenTheyDo() = withActivity { activity ->
+        val bar = CYLTabBar(activity)
+        val pages = item("Pages")
+        val other = item("Other")
+        bar.items = listOf(item("Back"), pages)
+        bar.tabBarButtonArray[1].performClick()
+        assertSame(pages, bar.selectedItem)
+
+        bar.items = listOf(other, pages)
+        assertSame(pages, bar.selectedItem)
+
+        bar.items = listOf(other)
+        assertNull(bar.selectedItem)
+    }
+
+    @Test
+    fun anItemTappedAgainAfterAnotherWasSelectedIsReportedAgain() = withActivity { activity ->
+        val bar = CYLTabBar(activity)
+        val recorder = Recorder()
+        val first = item("First")
+        val second = item("Second")
+        bar.delegate = recorder
+        bar.items = listOf(first, second)
+
+        bar.tabBarButtonArray[0].performClick()
+        bar.tabBarButtonArray[1].performClick()
+        bar.tabBarButtonArray[0].performClick()
+
+        assertEquals(listOf(first, second, first), recorder.selected)
+        assertSame(first, bar.selectedItem)
+        assertTrue(bar.tabBarButtonArray[0].isSelected)
+        assertFalse(bar.tabBarButtonArray[1].isSelected)
+    }
 }

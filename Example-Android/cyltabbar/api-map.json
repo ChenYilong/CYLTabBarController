@@ -546,13 +546,14 @@
   "android": "CYLTabBar.context_"
  },
  "CYLFlatDesignTabBar delegate": {
-  "status": "n/a",
-  "note": "FlatDesign: the iOS-only KVC tab bar; Android has one tab bar layout (`CYLTabBar`)"
+  "status": "done",
+  "android": "CYLTabBar.delegate",
+  "note": "A CYLFlatDesignTabBarDelegate; called for an enabled item without a cyl_tapBlock"
  },
  "CYLFlatDesignTabBar items": {
-  "status": "partial",
-  "android": "CYLTabBarController.tabBarItems",
-  "note": "on the controller"
+  "status": "done",
+  "android": "CYLTabBar.items",
+  "note": "Set on a bar used on its own; a bar owned by a CYLTabBarController ignores it (the controller's CYLTabBarController.tabBarItems fills it)"
  },
  "CYLFlatDesignTabBar respectsVerticalStatusBarSafeArea": {
   "status": "partial",
