@@ -157,4 +157,16 @@ class CYLStandaloneTabBarTest {
         assertTrue(bar.tabBarButtonArray[0].isSelected)
         assertFalse(bar.tabBarButtonArray[1].isSelected)
     }
+
+    @Test
+    fun aTapWithoutADelegateSelectsTheItemAndDoesNotCrash() = withActivity { activity ->
+        val bar = CYLTabBar(activity)
+        val page = item("Pages")
+        bar.items = listOf(page)
+
+        bar.tabBarButtonArray[0].performClick()
+
+        assertNull(bar.delegate)
+        assertSame(page, bar.selectedItem)
+    }
 }

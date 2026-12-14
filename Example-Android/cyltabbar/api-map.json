@@ -566,8 +566,9 @@
   "note": "on the controller"
  },
  "CYLFlatDesignTabBar selectedItem": {
-  "status": "n/a",
-  "note": "FlatDesign: the iOS-only KVC tab bar; Android has one tab bar layout (`CYLTabBar`)"
+  "status": "done",
+  "android": "CYLTabBar.selectedItem",
+  "note": "The item tapped last that has no cyl_tapBlock, of a bar used on its own; null: none"
  },
  "CYLFlatDesignTabBar shadowImage": {
   "status": "done",
