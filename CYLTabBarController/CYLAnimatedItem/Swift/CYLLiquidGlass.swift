@@ -119,6 +119,20 @@ final class CYLLiquidGlassView: UIVisualEffectView {
 }
 
 /**
+ * [EN] What `CYLAnimatedItemBackgroundRenderer.apply(on:_:)` draws: one value instead of eight parameters.
+ * [CN] `CYLAnimatedItemBackgroundRenderer.apply(on:_:)` 要绘制的内容：用一个值代替八个参数。
+ */
+struct CYLAnimatedItemBackgroundSpec {
+    var style: CYLAnimatedItemBackgroundStyle
+    var color: UIColor?
+    var cornerRadius: CGFloat?
+    var borderWidth: CGFloat
+    var borderColor: UIColor?
+    var tintAlpha: CGFloat?
+    var glassStyle: CYLAnimatedItemGlassStyle = .regular
+}
+
+/**
  * [EN] The one implementation of the background of an animated item (the flat color or Liquid Glass, the corner radius, the border),
  *      shared by `CYLAnimatedItemView` and `CYLAnimatedItemStackView`: both only keep the `item…` properties and call `apply`.
  *      `cylAnimatedItemCornerRadiusCapsule` is the capsule (half the height, following the size); any other value is points limited
@@ -177,9 +191,10 @@ final class CYLAnimatedItemBackgroundRenderer {
         explicit ?? (resolvedStyle(style) == .liquidGlass ? cylAnimatedItemLiquidGlassContentInset : 0)
     }
 
-    func apply(on host: UIView, style: CYLAnimatedItemBackgroundStyle, color: UIColor?, cornerRadius: CGFloat?,
-               borderWidth: CGFloat, borderColor: UIColor?, tintAlpha: CGFloat? = nil,
-               glassStyle: CYLAnimatedItemGlassStyle = .regular) {
+    func apply(on host: UIView, _ spec: CYLAnimatedItemBackgroundSpec) {
+        let style = spec.style, color = spec.color, cornerRadius = spec.cornerRadius
+        let borderWidth = spec.borderWidth, borderColor = spec.borderColor
+        let tintAlpha = spec.tintAlpha, glassStyle = spec.glassStyle
         let resolved = Self.resolvedStyle(style)
         let height = host.bounds.height
         let radius: CGFloat

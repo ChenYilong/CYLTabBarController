@@ -144,8 +144,9 @@ open class CYLAnimatedItemStackView: UIView, UIGestureRecognizerDelegate {
 
     private func layoutItemBackground() {
         guard usesItemBackground else { return }
-        backgroundRenderer.apply(on: self, style: itemBackgroundStyle, color: itemBackgroundColor, cornerRadius: itemCornerRadius,
-                                 borderWidth: itemBorderWidth, borderColor: itemBorderColor, tintAlpha: itemGlassTintAlpha, glassStyle: itemGlassStyle)
+        backgroundRenderer.apply(on: self, CYLAnimatedItemBackgroundSpec(
+            style: itemBackgroundStyle, color: itemBackgroundColor, cornerRadius: itemCornerRadius,
+            borderWidth: itemBorderWidth, borderColor: itemBorderColor, tintAlpha: itemGlassTintAlpha, glassStyle: itemGlassStyle))
     }
 
     /**

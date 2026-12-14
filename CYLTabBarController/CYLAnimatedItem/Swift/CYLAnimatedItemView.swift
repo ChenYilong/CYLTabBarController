@@ -983,8 +983,9 @@ open class CYLAnimatedItemView: UIControl, CYLAnimatedItemContent, CYLAnimatedIt
             borderColor = titleLabel.textColor
             borderWidth = max(1, itemBorderWidth)
         }
-        backgroundRenderer.apply(on: self, style: itemBackgroundStyle, color: effectiveItemBackgroundColor, cornerRadius: itemCornerRadius,
-                                 borderWidth: borderWidth, borderColor: borderColor, tintAlpha: itemGlassTintAlpha, glassStyle: itemGlassStyle)
+        backgroundRenderer.apply(on: self, CYLAnimatedItemBackgroundSpec(
+            style: itemBackgroundStyle, color: effectiveItemBackgroundColor, cornerRadius: itemCornerRadius,
+            borderWidth: borderWidth, borderColor: borderColor, tintAlpha: itemGlassTintAlpha, glassStyle: itemGlassStyle))
     }
     /** [EN] The length in seconds, 60 by default. Used by `startCountdown()`. [CN] 总时长（秒），默认 60。`startCountdown()` 使用。 */
     public var countdownDuration: TimeInterval = 60
