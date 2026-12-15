@@ -3,6 +3,11 @@
 pluginManagement {
     repositories {
         google()
+        // [EN] The mirror first for the plugins too (see below): Maven Central answered 429 for the build classpath (kotlin-reflect's guava) in
+        //      runs 48389816828 and 48409115176, and a retry after 30 s got the same answer.
+        // [CN] 插件同样先用镜像（见下）：run 48389816828 与 48409115176 中 Maven Central 对构建 classpath（kotlin-reflect 依赖的 guava）返回 429，
+        //      30 秒后重试结果相同。
+        maven("https://maven-central.storage-download.googleapis.com/maven2")
         mavenCentral()
         gradlePluginPortal()
     }
@@ -43,7 +48,7 @@ if (standalone) {
     }
 }
 if (standalone) {
-    include(":tabpages", ":cylutils", ":cylbadge", ":cylanimateditem", ":classifymenu", ":cyltabbar", ":demokit", ":app", ":example-gif", ":example-pag", ":example-rive")
+    include(":tabpages", ":cylutils", ":cylbadge", ":cylanimateditem", ":classifymenu", ":cyltabbar", ":demokit", ":app", ":example-gif", ":example-pag", ":example-rive", ":example-remoteconfig")
     project(":classifymenu").projectDir = file("cylclassifymenu")
 } else {
     include(":tabpages", ":cylutils", ":cylbadge", ":cylanimateditem", ":cyltabbar")

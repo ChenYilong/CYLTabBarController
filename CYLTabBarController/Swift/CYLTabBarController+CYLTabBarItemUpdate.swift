@@ -232,6 +232,8 @@ extension CYLTabBarController {
         guard cylApplyTabBarItemUpdate(at: index, attributes: attributes) else {
             return false
         }
+        // [EN] A badge key is an explicit change: shown now (PR #813, step 4). [CN] 角标键是明确的修改：立即显示（PR #813 第 4 步）。
+        cylShowUpdatedBadge(at: Int(index), attributes: attributes)
         // [EN] After the tab shows the change: the title and icon notifications for their keys, then one for every change.
         // [CN] Tab 显示变化之后：标题与图标 key 分别发送标题、图标通知，然后每次变化发送一次通用通知。
         if attributes[cylTabBarItemTitle] != nil || attributes[cylTabBarItemSelectedTitle] != nil {

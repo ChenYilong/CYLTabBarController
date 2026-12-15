@@ -8,12 +8,20 @@
 import CYLTabBarController
 import UIKit
 
- 
+
 @UIApplicationMain
 class AppDelegate: UIResponder, UIApplicationDelegate, UITabBarControllerDelegate {
     var window: UIWindow?
     func application(_: UIApplication, didFinishLaunchingWithOptions _: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
         CYLPlusButtonSubclass.register()
+        #if canImport(FirebaseRemoteConfig) && canImport(FirebaseCore)
+        // [EN] Firebase's standard setup for the Remote Config demo: configured from a bundled GoogleService-Info.plist (never committed;
+        //      without it nothing happens and the demo uses its other sources). [CN] Remote Config 演示的 Firebase 标准设置：用打包的
+        //      GoogleService-Info.plist 配置（从不提交；没有时什么也不做，演示使用其他来源）。
+        if let problem = CYLRemoteConfigDemoFirebaseSDK.configureFromBundledPlist() {
+            NSLog("CYLRemoteConfigDemo: Firebase not configured: %@", problem)
+        }
+        #endif
 
         // The window is created in SceneDelegate (UIScene life cycle).
         //iOS26 不推荐设置 `UITabBar.appearance().backgroundColor` 不仅无法设置背景，同时会干扰 TabBar 里的 Label 未选中颜色，iOS26 里无选中时的Label颜色为系统内部逻辑， 无法自定义。

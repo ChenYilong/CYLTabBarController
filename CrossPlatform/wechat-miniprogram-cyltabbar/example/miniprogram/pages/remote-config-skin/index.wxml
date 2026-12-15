@@ -1,0 +1,15 @@
+<!-- UNVERIFIED: written statically on 2026-12-09, not yet run in WeChat DevTools. docs/Remote-Config-Example.md, "The skin scenario". -->
+<!-- [EN] The skin demo: the app (title, result lines) over a gradient plate in the skin's colors, the fake console as tag lists, the tab bar. -->
+<!-- [CN] 换肤演示：位于皮肤颜色渐变背板之上的 App（标题、结果行）、以 TagList 呈现的 fake 控制台，以及 TabBar。 -->
+<view class="cyl-skin-page" style="background: {{plate}}; color: {{textColor}};">
+  <view class="cyl-skin-body">
+    <text class="cyl-skin-title" aria-role="heading">{{title}}</text>
+    <text class="cyl-skin-line" id="cyl-remote-config-status">{{status}}</text>
+    <text class="cyl-skin-line" id="cyl-remote-config-badges">{{badges}}</text>
+    <text class="cyl-skin-line" id="cyl-remote-config-server">{{server}}</text>
+    <view wx:for="{{sections}}" wx:for-item="section" wx:key="id" class="cyl-skin-section">
+      <cyl-tag-list id="cyl-skin-tags-{{section.id}}" configuration="{{section.tagConfiguration}}" data-section="{{section.id}}" bind:tagtap="cylOnTag" />
+    </view>
+  </view>
+  <cyl-tab-bar id="cyl-skin-tab-bar" configuration="{{configuration}}" symbols-by-theme="{{symbolsByTheme}}" selected-identifier="{{selected}}" bind:select="cylOnSelect" />
+</view>

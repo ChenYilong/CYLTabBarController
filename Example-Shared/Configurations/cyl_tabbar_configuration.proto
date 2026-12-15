@@ -40,6 +40,9 @@ message CYLTabBarConfiguration {
   string CYLTabBarControllerIconRenderingMode = 13;
   string CYLTabBarControllerIconColor = 14;
   string CYLTabBarControllerSelectedIconColor = 15;
+  // [EN] The animation of a configuration badge without its own (a CYLBadgeAnimationType name, "none" by default).
+  // [CN] 没有自身动画的配置角标所用的动画（CYLBadgeAnimationType 名称，默认 "none"）。
+  string CYLTabBarControllerBadgeAnimationType = 16;
 }
 
 message CYLTabBarTheme {
@@ -115,4 +118,9 @@ message CYLTabBarItem {
   string CYLTabBarGIFDarkFilePath = 61;
   // [EN] "template", "original" or "automatic" (#787). [CN] "template"、"original" 或 "automatic"（#787）。
   string CYLTabBarItemIconRenderingMode = 62;
+  // [EN] The badge at initialization: "" none, "dot" a red dot, anything else the text; and its style (CYLBadgeAttributeKey keys,
+  //      values as strings). Also in CYLTabBarControllerPlusButton for the plus button's badge.
+  // [CN] 初始化时的角标："" 无，"dot" 红点，其他为文字；以及其样式（CYLBadgeAttributeKey 的键，值为字符串）。也可用于 CYLTabBarControllerPlusButton 的角标。
+  string CYLTabBarItemBadgeValue = 63;
+  map<string, string> CYLTabBarItemBadgeAttributes = 64;
 }

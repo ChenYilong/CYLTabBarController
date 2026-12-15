@@ -1,0 +1,30 @@
+{
+  "CYLTabBarControllerStyleType": "default",
+  "CYLTabBarControllerThemeIdentifier": "Default",
+  "CYLTabBarControllerContext": "CYLRemoteConfigSkinDemo",
+  "CYLTabBarControllerPlusButton": {
+    "CYLTabBarItemTitle": "Publish",
+    "CYLTabBarItemImage": "system:plus.circle.fill",
+    "CYLTabBarItemIdentifier": "publish"
+  },
+  "CYLTabBarControllerTabBarItemsAttributes": [
+    {
+      "CYLTabBarItemTitle": "Local Home",
+      "CYLTabBarItemImage": "system:house",
+      "CYLTabBarItemSelectedImage": "system:house.fill",
+      "CYLTabBarItemIdentifier": "home"
+    },
+    {
+      "CYLTabBarItemTitle": "Local Message",
+      "CYLTabBarItemImage": "system:message",
+      "CYLTabBarItemSelectedImage": "system:message.fill",
+      "CYLTabBarItemIdentifier": "message"
+    },
+    {
+      "CYLTabBarItemTitle": "Local Me",
+      "CYLTabBarItemImage": "system:person",
+      "CYLTabBarItemSelectedImage": "system:person.fill",
+      "CYLTabBarItemIdentifier": "me"
+    }
+  ]
+}
