@@ -239,6 +239,36 @@
     XCTAssertEqual(runs, 2, @"a later run loop turn runs it again");
 }
 
+/// [EN] A per-item `cyl_tapBlock`: the tab runs it instead of being selected, the controller's handler and delegate are not called, other tabs are untouched.
+/// [CN] 单个 item 的 `cyl_tapBlock`：点击该 Tab 时执行它而不是选中，控制器的 handler 与 delegate 不会被调用，其他 Tab 不受影响。
+- (void)testItemTapBlockRunsInsteadOfSelectingAndBeatsTheControllerHandler {
+    CYLTabBarController *tabBarController = [self newTabBarController];
+    UIViewController *first = tabBarController.viewControllers.firstObject;
+    UIViewController *second = tabBarController.viewControllers.lastObject;
+    XCTAssertNil(first.tabBarItem.cyl_tapBlock, @"nil by default");
+    XCTAssertFalse([tabBarController cyl_isCustomActionTabViewController:first]);
+    __block NSInteger itemRuns = 0;
+    __block NSInteger handlerRuns = 0;
+    __block UITabBarItem *received = nil;
+    first.tabBarItem.cyl_tapBlock = ^(UITabBarItem *item) {
+        received = item;
+        itemRuns += 1;
+    };
+    tabBarController.cyl_customTabActionHandler = ^(CYLTabBarController *controller, UIViewController *viewController) {
+        handlerRuns += 1;
+    };
+    XCTAssertTrue([tabBarController cyl_isCustomActionTabViewController:first], @"the block makes the tab an action tab");
+    XCTAssertFalse([tabBarController cyl_isCustomActionTabViewController:second], @"other tabs are untouched");
+    XCTAssertTrue([tabBarController cyl_performCustomTabActionIfNeededForViewController:first]);
+    XCTAssertEqual(itemRuns, 1);
+    XCTAssertEqual(received, first.tabBarItem, @"the block gets its own item");
+    XCTAssertEqual(handlerRuns, 0, @"the controller's handler is not called for this item");
+    XCTAssertFalse([tabBarController cyl_performCustomTabActionIfNeededForViewController:second]);
+    XCTAssertEqual(tabBarController.selectedViewController, first, @"the tab stays as it was: the first is still selected");
+    first.tabBarItem.cyl_tapBlock = nil;
+    XCTAssertFalse([tabBarController cyl_isCustomActionTabViewController:first], @"nil restores the normal tab");
+}
+
 - (void)testShouldPerformCustomTabActionHandlerWins {
     CYLTabBarController *tabBarController = [self newTabBarController];
     UIViewController *second = tabBarController.viewControllers.lastObject;

@@ -32,6 +32,7 @@ flowchart LR
 |:---|:---|
 | [用法](#用法--usage) | [Usage](#用法--usage) |
 | [API](#api) | [API](#api) |
+| [Item 的 cyl_tapBlock](#item-的-cyl_tapblock--the-items-cyl_tapblock) | [The item's cyl_tapBlock](#item-的-cyl_tapblock--the-items-cyl_tapblock) |
 | [限制](#限制--limits) | [Limits](#限制--limits) |
 | [截图](#截图--screenshots) | [Screenshots](#截图--screenshots) |
 
@@ -74,9 +75,22 @@ tabBarController.cyl_customTabActionHandler = { tabBarController, viewController
 | `cyl_customActionTabBarItemIdentifiers` | 使用自定义点击操作的 Tab 的标识列表。 | Identifiers of the custom action tabs. |
 | `cyl_shouldPerformCustomTabActionHandler` | 是否执行自定义操作，优先于代理与标识。 | Whether to run the custom action; wins over the delegate and the identifiers. |
 | `cyl_customTabActionHandler` | 执行自定义操作时执行的操作（每次点击一次）。 | The action (once per tap). |
+| `UITabBarItem.cyl_tapBlock` | 单个 Tab 自己的点击操作 `(UITabBarItem) -> Void`：设置后点击该 Tab 执行它，不选中、不回调 delegate，优先于上面的 block 与代理；nil（默认）照常选中。与 Android 的 `CYLTabBarItem.cyl_tapBlock` 同名。 | The tab's own tap action `(UITabBarItem) -> Void`: when set, a tap on that tab runs it, the tab is not selected and the delegate is not called; it wins over the block and the delegate above; nil (the default) selects as usual. Same name as `CYLTabBarItem.cyl_tapBlock` on Android. |
 | `-tabBarController:shouldPerformCustomActionForViewController:` / `-tabBarController:performCustomActionForViewController:` | 代理方式。 | The delegate versions. |
-| `-cyl_isCustomActionTabViewController:` | 是否执行自定义操作（依次判断 block、代理、标识）。 | Whether it runs a custom action (block, delegate, identifiers). |
+| `-cyl_isCustomActionTabViewController:` | 是否执行自定义操作（依次判断 item 的 `cyl_tapBlock`、block、代理、标识）。 | Whether it runs a custom action (the item's `cyl_tapBlock`, block, delegate, identifiers). |
 | `-cyl_performCustomTabActionIfNeededForViewController:` | 执行自定义操作时执行操作并返回 YES（应拒绝选中）。 | Runs the action and returns YES (refuse the selection) when it runs a custom action. |
+
+## Item 的 cyl_tapBlock / The item's cyl_tapBlock
+
+```swift
+viewController.tabBarItem.cyl_tapBlock = { item in
+    // e.g. present a sheet; the tab stays as it was
+}
+```
+
+| 中文 | English |
+|:---|:---|
+| 只想让某一个 Tab 有点击操作时，直接给它的 `tabBarItem` 设置 `cyl_tapBlock`，不需要标识列表或 delegate。验证（2026-12-14，iOS 26.1 模拟器）：单元测试 `testItemTapBlockRunsInsteadOfSelectingAndBeatsTheControllerHandler`（执行一次、收到自己的 item、控制器的 handler 不执行、其他 Tab 不受影响、仍选中原来的 Tab、设为 nil 后恢复）；去掉实现后该测试 4 处断言失败。未在设备上点击验证。 | To give one tab a tap action, set `cyl_tapBlock` on its `tabBarItem`; no identifier list or delegate is needed. Verified (2026-12-14, iOS 26.1 simulator): the unit test `testItemTapBlockRunsInsteadOfSelectingAndBeatsTheControllerHandler` (runs once, receives its own item, the controller's handler does not run, other tabs are untouched, the old tab stays selected, nil restores); with the implementation removed the test fails (4 assertions). Not verified by a tap on a device. |
 
 ## 限制 / Limits
 

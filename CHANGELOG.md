@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### New: UITabBarItem.cyl_tapBlock, a per-item tap action / 新增：UITabBarItem.cyl_tapBlock，单个 item 的点击操作
+
+- **[EN]** `UITabBarItem.cyl_tapBlock` (`(UITabBarItem) -> Void`): a tap on that tab runs the block instead of selecting the tab, and the delegate is not called; it wins over the controller's `cyl_customTabActionHandler` for this item. nil (the default) changes nothing. Same name as `CYLTabBarItem.cyl_tapBlock` on Android.
+- **[CN]** `UITabBarItem.cyl_tapBlock`（`(UITabBarItem) -> Void`）：点击该 Tab 时执行此 block，而不是选中该 Tab，也不调用 delegate；对此 item 优先于控制器的 `cyl_customTabActionHandler`。nil（默认）不改变任何行为。与 Android 的 `CYLTabBarItem.cyl_tapBlock` 同名。
+
 ### Added: a standalone tab bar on Android (`CYLTabBar.items`) / 新增：Android 单独使用的 TabBar（`CYLTabBar.items`）
 
 - **[EN]** `CYLTabBar` can be used without a `CYLTabBarController`: set `items`, the bar is drawn in the FlatDesign style. A tap on an enabled item runs its new `CYLTabBarItem.cyl_tapBlock`, or, without one, selects it and calls `CYLFlatDesignTabBarDelegate.tabBar_didSelectItem` (the Android twin of the iOS `CYLFlatDesignTabBar`). A disabled item ignores taps. A browser page needs this for back, forward and new page.
