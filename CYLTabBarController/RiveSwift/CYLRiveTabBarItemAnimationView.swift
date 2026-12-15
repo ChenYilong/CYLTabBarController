@@ -766,6 +766,9 @@ final class CYLRiveTabBarItemAnimationFileCache: CYLRiveTabBarItemAnimationFileP
 final class CYLRiveTintOverlay {
     private var layer: CALayer?
 
+    /// [EN] The tint now drawn, nil without one. [CN] 当前绘制的着色，没有时为 nil。
+    var color: CGColor? { layer?.backgroundColor }
+
     /// [EN] Draws `color` over `host`'s icon, above its subviews; nil removes the tint. [CN] 在 `host` 的图标上绘制 `color`；nil 移除着色。
     func apply(_ color: UIColor?, in host: UIView) {
         guard let color else {

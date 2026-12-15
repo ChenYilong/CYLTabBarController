@@ -700,9 +700,17 @@ Component({
       this.cylAnimatedItemCountdown().refresh()
     },
 
-    cylUpdate() {
-      const m = cylAnimatedItemModel({ ...this.data })
-      this.setData({ m })
+    cylUpdate(changes) {
+      // [EN] `changes`: data fields set together with the model, in the same `setData` (B32, docs/Animated-Item.md). A model equal
+      //      to the one already set is not set again: each `setData` costs a render pass however small it is, and an item calls
+      //      this several times while its icon loads. [CN] `changes`：与模型在同一次 `setData` 中一起设置的数据字段（B32，
+      //      docs/Animated-Item.md）。与已设置的模型相同时不再设置：无论多小，每次 `setData` 都要一次渲染，而条目在图标加载期间会多次调用本方法。
+      const m = cylAnimatedItemModel({ ...this.data, ...changes })
+      const text = JSON.stringify(m)
+      if (changes || text !== this.cylModelText) {
+        this.cylModelText = text
+        this.setData({ ...changes, m })
+      }
       this.cylDetectColorKind(m)
       if ((m.gifImage || '') !== (this.cylGIFImageSource || '')) this.cylLoadGIFImage(m.gifImage || '')
       else if (m.gifImage && this.cylGIFImageInfo && (m.iconTint || '') !== (this.cylGIFImageTint || '')) this.cylDrawGIFImageStill()
@@ -810,6 +818,7 @@ Component({
       clearTimeout(this.cylGIFImageTimer)
       this.cylGIFImageStartedAt = Date.now()
       // [EN] Setting the source again restarts the GIF from its first frame. [CN] 重新设置图片来源会让 GIF 从第一帧开始。
+      this.cylModelText = undefined // [EN] `m` is written directly: the model is set again by `cylUpdate`. [CN] 直接写入了 `m`：由 `cylUpdate` 重新设置模型。
       this.setData({ gifImagePlaying: true, 'm.fallbackImage': '' }, () => {
         this.cylUpdate()
         if (!this.data.loop) this.cylScheduleGIFImageEnd()
@@ -840,10 +849,10 @@ Component({
 
     /** [EN] The engine component drew the file. [CN] 引擎组件已绘制该文件。 */
     cylOnAnimationReady(event) {
-      this.setData({ animationLoaded: true })
+      // [EN] The flag and the model it changes in one `setData`. [CN] 标记与它所改变的模型在同一次 `setData` 中设置。
+      this.cylUpdate({ animationLoaded: true })
       // [EN] Forwarded as `animationready` with the engine's detail (e.g. `duration`). [CN] 以 `animationready` 转发，带引擎的 detail（如 `duration`）。
       this.triggerEvent('animationready', event?.detail || {})
-      this.cylUpdate()
       if (this.cylPendingPlay) {
         this.playAnimation()
       } else if (!this.data.autoplay && this.data.drivesAnimationPlayback) {
@@ -981,10 +990,12 @@ Component({
       if (!this.data.gifFirstFrame && !this.data.gifLastFrame) {
         // Without stills the GIF always plays; setting its source again restarts it from the first frame.
         const path = this.data.m.gifPath
+        this.cylModelText = undefined
         this.setData({ 'm.gifPath': '' }, () => this.setData({ 'm.gifPath': path }))
         return
       }
       this.cylGifStartedAt = Date.now()
+      this.cylModelText = undefined
       this.setData({ gifPlaying: false, 'm.gifPath': this.data.gifFirstFrame || this.data.m.gifPath }, () => {
         this.setData({ gifPlaying: true })
         this.cylUpdate()

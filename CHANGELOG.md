@@ -6,6 +6,12 @@
 
 - **[EN]** `CYLAnimatedItemView` and `CYLAnimatedItemStackView` get `itemGlassStyle` (`CYLAnimatedItemGlassStyle`: `.regular`, the default, or `.clear`), mapped to `UIGlassEffect.Style`. The default of a drawn Liquid Glass changes from `.clear` to `.regular` (owner, 2026-12-14): `.clear` has no visible edge on a plain white background. A host that wants the old see-through look sets `itemGlassStyle = .clear`. No border of our own is drawn on a glass.
 - **[CN]** `CYLAnimatedItemView` 与 `CYLAnimatedItemStackView` 新增 `itemGlassStyle`（`CYLAnimatedItemGlassStyle`：默认 `.regular`，或 `.clear`），对应 `UIGlassEffect.Style`。已绘制的液态玻璃默认样式由 `.clear` 改为 `.regular`（所有者，2026-12-14）：`.clear` 在纯白背景上边缘不可见。想要原来的透出效果，设置 `itemGlassStyle = .clear`。玻璃上不再绘制我们自己的边框。
+
+### Added: a standalone tab bar on Android (`CYLTabBar.items`) / 新增：Android 单独使用的 TabBar（`CYLTabBar.items`）
+
+- **[EN]** `CYLTabBar` can be used without a `CYLTabBarController`: set `items`, the bar is drawn in the FlatDesign style. A tap on an enabled item runs its new `CYLTabBarItem.cyl_tapBlock`, or, without one, selects it and calls `CYLFlatDesignTabBarDelegate.tabBar_didSelectItem` (the Android twin of the iOS `CYLFlatDesignTabBar`). A disabled item ignores taps. A browser page needs this for back, forward and new page.
+- **[CN]** `CYLTabBar` 可不带 `CYLTabBarController` 单独使用：设置 `items` 即以扁平样式绘制。点击可用的 item 会执行新增的 `CYLTabBarItem.cyl_tapBlock`；没有时选中该 item 并调用 `CYLFlatDesignTabBarDelegate.tabBar_didSelectItem`（对应 iOS 的 `CYLFlatDesignTabBar`）。不可用的 item 忽略点击。浏览器页面的后退、前进、新建页面需要它。
+
 ### Fixed: the plus button of a routed configuration in CYLTabBarHostView / 修复：CYLTabBarHostView 中路由配置的 PlusButton
 
 - **[EN]** `CYLTabBarHostView` (iOS and Android, so the React Native and Flutter components) reads `CYLTabBarControllerConfigurationRoute` / `CYLTabBarControllerManifestRoute` before it sets the plus button's tap action, so a plus button that only the routed file describes now gets taps. On iOS the tap action that the host view gives as a block was dropped by `as?`; it is now reinterpreted as the block it is (as the page provider is). Its page reports index -1 with `CYLTabBarItemIdentifier`, else `CYLTabBarItemPageIdentifier`. A plus button whose image name resolves to nothing is shown with the library's default icon (Android `cyl_tab_more`, iOS the system "ellipsis") and a warning, instead of not at all; with no image named it is still not registered. Details: docs/Cross-Platform-Components.md, "How it works".

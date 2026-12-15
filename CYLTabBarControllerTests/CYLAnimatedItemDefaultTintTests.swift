@@ -309,6 +309,23 @@ final class CYLAnimatedItemDefaultTintTests: XCTestCase {
         XCTAssertEqual(CYLTabBarItemAnimationColorKindOfURL(nil), .undetectable)
     }
 
+    /// The URL entry point reads the file's size and date with `stat()`: a rewritten file is detected again, and a path with no
+    /// readable file answers "undetectable".
+    func testDetectorFollowsTheFileOnDisk() throws {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent("cyl-color-kind-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let url = directory.appendingPathComponent("icon.json")
+        XCTAssertEqual(CYLTabBarItemAnimationColorKindOfURL(url), .undetectable, "no file yet")
+        try Data(contentsOf: try fixture("camera-one-color")).write(to: url)
+        XCTAssertEqual(CYLTabBarItemAnimationColorKindOfURL(url), .oneColor)
+        try Data(contentsOf: try fixture("gradient-multi-color")).write(to: url)
+        XCTAssertEqual(CYLTabBarItemAnimationColorKindOfURL(url), .multiColor, "another file at the same path is read again")
+        try Data().write(to: url)
+        XCTAssertEqual(CYLTabBarItemAnimationColorKindOfURL(url), .undetectable, "an empty file")
+        XCTAssertEqual(CYLTabBarItemAnimationColorKindOfURL(directory), .undetectable, "a directory")
+    }
+
     func testDetectorRules() {
         func lottie(_ shapes: String, assets: String = "[]", layerType: Int = 4) -> Data {
             Data("""
