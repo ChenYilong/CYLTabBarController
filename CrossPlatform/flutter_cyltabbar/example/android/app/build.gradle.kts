@@ -4,6 +4,14 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+// [EN] google-services.json (never committed, see .gitignore) configures Firebase for lib/remote_config_firebase.dart. Without it the plugin is
+//      not applied: the example still builds, and the Remote Config demo uses its fake server.
+// [CN] google-services.json（不提交，见 .gitignore）为 lib/remote_config_firebase.dart 配置 Firebase。没有它时不应用该插件：示例仍可构建，
+//      Remote Config 演示使用 fake 服务器。
+if (file("google-services.json").exists()) {
+    apply(plugin = "com.google.gms.google-services")
+}
+
 // [EN] The Lottie tab icons of the Objective-C example (Example/Classes/Other/LottieResources), read as assets.
 // [CN] Objective-C 示例的 Lottie Tab 图标（Example/Classes/Other/LottieResources），作为 assets 读取。
 val cylRepository = file("$projectDir/../../../../..")

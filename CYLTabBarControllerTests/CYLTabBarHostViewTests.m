@@ -51,6 +51,26 @@ static NSString *CYLHostTestsDrawnColorOf(UIColor *color) {
 + (id)imageForValue:(id)value resolver:(UIImage * (^)(id))resolver;
 @end
 
+/// [EN] A remote configuration source written in Objective-C: it answers with one payload at once. [CN] 用 Objective-C 编写的远程配置来源：立即返回一份内容。
+@interface CYLRemoteConfigTestSource : NSObject <CYLRemoteConfigSource>
+@property (nonatomic, strong) CYLRemoteConfigPayload *payload;
++ (instancetype)sourceWithPayload:(CYLRemoteConfigPayload *)payload;
+@end
+
+@implementation CYLRemoteConfigTestSource
++ (instancetype)sourceWithPayload:(CYLRemoteConfigPayload *)payload {
+    CYLRemoteConfigTestSource *source = [[self alloc] init];
+    source.payload = payload;
+    return source;
+}
+- (NSString *)identifier {
+    return self.payload.sourceIdentifier;
+}
+- (void)fetchWithCompletion:(void (^)(CYLRemoteConfigPayload *, NSError *))completion {
+    completion(self.payload, nil);
+}
+@end
+
 @interface CYLTabBarHostViewTests : XCTestCase
 @property (nonatomic, strong) UIWindow *window;
 @end
@@ -144,6 +164,178 @@ static void CYLHostTestsTap(CYLPlusButton *plusButton) {
     XCTAssertEqualObjects([CYLTabBarConfigurationParser dictionaryWithData:json format:CYLTabBarConfigurationFormatJSON error:NULL][CYLTabBarControllerPlusButton], expected);
     NSData *text = [@"CYLTabBarControllerPlusButton { CYLTabBarItemTitle: \"Post\" CYLTabBarItemImage: \"post\" }" dataUsingEncoding:NSUTF8StringEncoding];
     XCTAssertEqualObjects([CYLTabBarConfigurationParser dictionaryWithData:text format:CYLTabBarConfigurationFormatProtobufText error:NULL][CYLTabBarControllerPlusButton], expected);
+}
+
+#pragma mark - Firebase Remote Config (docs/Configuration-File.md)
+
+/// [EN] The configuration the Remote Config tests compare with, as the `.json` file gives it. [CN] Remote Config 测试用来比较的配置，与 `.json` 文件读取的结果相同。
+static NSDictionary *CYLRemoteConfigExpectedConfiguration(void) {
+    NSString *json = @"{\"CYLTabBarControllerStyleType\": \"flatDesign\", \"CYLTabBarControllerContext\": \"remote\","
+                     @" \"CYLTabBarControllerTabBarItemsAttributes\": [{\"CYLTabBarItemIdentifier\": \"home\", \"CYLTabBarItemTitle\": \"Home\"},"
+                     @" {\"CYLTabBarItemIdentifier\": \"me\", \"CYLTabBarItemTitle\": \"Me\"}],"
+                     @" \"CYLTabBarControllerPlusButton\": {\"CYLTabBarItemTitle\": \"Post\", \"CYLTabBarItemImage\": \"post\"}}";
+    return [CYLTabBarConfigurationParser dictionaryWithData:[json dataUsingEncoding:NSUTF8StringEncoding]
+                                                     format:CYLTabBarConfigurationFormatJSON error:NULL];
+}
+
+/// [EN] The same configuration as Remote Config values: scalars as strings, nested values as JSON strings.
+/// [CN] 同样的配置，以 Remote Config 值表示：标量为字符串，嵌套的值为 JSON 字符串。
+static NSDictionary<NSString *, NSString *> *CYLRemoteConfigValues(void) {
+    return @{
+        @"CYLTabBarControllerStyleType" : @"flatDesign",
+        @"CYLTabBarControllerContext" : @"remote",
+        @"CYLTabBarControllerTabBarItemsAttributes" : @"[{\"CYLTabBarItemIdentifier\": \"home\", \"CYLTabBarItemTitle\": \"Home\"},"
+                                                      @" {\"CYLTabBarItemIdentifier\": \"me\", \"CYLTabBarItemTitle\": \"Me\"}]",
+        @"CYLTabBarControllerPlusButton" : @"{\"CYLTabBarItemTitle\": \"Post\", \"CYLTabBarItemImage\": \"post\"}",
+    };
+}
+
+- (void)testRemoteConfigValuesGiveTheConfigurationOfTheJSONFile {
+    NSMutableDictionary *values = [CYLRemoteConfigValues() mutableCopy];
+    // [EN] The app's other parameters and parameters Firebase does not have (empty) are left out.
+    // [CN] App 的其他参数，以及 Firebase 中没有的参数（空值）都会被忽略。
+    values[@"welcome_message"] = @"Hello";
+    values[@"CYLTabBarControllerThemeIdentifier"] = @"";
+    NSError *error;
+    NSDictionary *configuration = [CYLTabBarController configurationWithRemoteConfigValues:values error:&error];
+    XCTAssertNil(error);
+    XCTAssertEqualObjects(configuration, CYLRemoteConfigExpectedConfiguration());
+}
+
+- (void)testRemoteConfigWholeConfigurationParameter {
+    NSDictionary *expected = CYLRemoteConfigExpectedConfiguration();
+    NSString *file = [[NSString alloc] initWithData:[NSJSONSerialization dataWithJSONObject:expected options:0 error:NULL]
+                                           encoding:NSUTF8StringEncoding];
+    NSError *error;
+    XCTAssertEqualObjects([CYLTabBarController configurationWithRemoteConfigValues:@{ @"CYLTabBarConfiguration" : file } error:&error], expected);
+    XCTAssertNil(error);
+    // [EN] A flat parameter replaces the key of the whole configuration. [CN] 扁平参数替换完整配置中的 key。
+    NSDictionary *both = [CYLTabBarController configurationWithRemoteConfigValues:@{ @"CYLTabBarConfiguration" : file,
+                                                                                     @"CYLTabBarControllerStyleType" : @"liquidGlass" }
+                                                                            error:NULL];
+    XCTAssertEqualObjects(both[@"CYLTabBarControllerStyleType"], @"liquidGlass");
+    XCTAssertEqualObjects(both[CYLTabBarControllerPlusButton], expected[CYLTabBarControllerPlusButton]);
+}
+
+- (void)testRemoteConfigTemplateAndAndroidDefaultsFiles {
+    NSDictionary *expected = CYLRemoteConfigExpectedConfiguration();
+    NSMutableDictionary *parameters = [NSMutableDictionary dictionary];
+    [CYLRemoteConfigValues() enumerateKeysAndObjectsUsingBlock:^(NSString *key, NSString *value, BOOL *stop) {
+        BOOL isJSON = [value hasPrefix:@"{"] || [value hasPrefix:@"["];
+        parameters[key] = @{ @"defaultValue" : @{ @"value" : value }, @"valueType" : isJSON ? @"JSON" : @"STRING" };
+    }];
+    // [EN] A parameter that uses the in-app default is left out. [CN] 使用 App 内默认值的参数会被忽略。
+    parameters[@"CYLTabBarControllerThemeIdentifier"] = @{ @"defaultValue" : @{ @"useInAppDefault" : @YES } };
+    NSDictionary *template = @{ @"parameters" : parameters, @"version" : @{ @"versionNumber" : @"7" } };
+    NSData *templateData = [NSJSONSerialization dataWithJSONObject:template options:0 error:NULL];
+    NSError *error;
+    // [EN] The template's own version becomes CYLTabBarControllerConfigurationVersion, as on Android (the REST API's string "7" a number).
+    // [CN] 模板自己的版本成为 CYLTabBarControllerConfigurationVersion，与 Android 相同（REST API 的字符串 "7" 转换为数字）。
+    NSMutableDictionary *expectedWithVersion = [expected mutableCopy];
+    expectedWithVersion[CYLTabBarControllerConfigurationVersion] = @{ @"versionNumber" : @7 };
+    XCTAssertEqualObjects([CYLTabBarConfigurationParser dictionaryWithData:templateData format:CYLTabBarConfigurationFormatUnknown error:&error], expectedWithVersion);
+    XCTAssertNil(error);
+    NSMutableString *xml = [NSMutableString stringWithString:@"<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<defaultsMap>\n"];
+    [CYLRemoteConfigValues() enumerateKeysAndObjectsUsingBlock:^(NSString *key, NSString *value, BOOL *stop) {
+        NSString *escaped = [[value stringByReplacingOccurrencesOfString:@"&" withString:@"&amp;"] stringByReplacingOccurrencesOfString:@"<" withString:@"&lt;"];
+        [xml appendFormat:@"  <entry><key>%@</key><value>%@</value></entry>\n", key, escaped];
+    }];
+    [xml appendString:@"</defaultsMap>\n"];
+    XCTAssertEqualObjects([CYLTabBarConfigurationParser dictionaryWithData:[xml dataUsingEncoding:NSUTF8StringEncoding]
+                                                                    format:CYLTabBarConfigurationFormatXML error:&error], expected);
+    XCTAssertNil(error);
+    // [EN] An iOS defaults property list (`setDefaults(fromPlist:)`): nested values as JSON strings, a geometry string kept.
+    // [CN] iOS 默认值属性列表（`setDefaults(fromPlist:)`）：嵌套的值为 JSON 字符串，几何字符串保持不变。
+    NSMutableDictionary *defaults = [CYLRemoteConfigValues() mutableCopy];
+    defaults[@"CYLTabBarControllerTitlePositionAdjustment"] = @"{0, -2}";
+    NSData *plist = [NSPropertyListSerialization dataWithPropertyList:defaults format:NSPropertyListXMLFormat_v1_0 options:0 error:NULL];
+    NSMutableDictionary *expectedWithOffset = [expected mutableCopy];
+    expectedWithOffset[@"CYLTabBarControllerTitlePositionAdjustment"] = @"{0, -2}";
+    XCTAssertEqualObjects([CYLTabBarConfigurationParser dictionaryWithData:plist format:CYLTabBarConfigurationFormatPropertyList error:&error], expectedWithOffset);
+    XCTAssertNil(error);
+    XCTAssertEqualObjects([CYLTabBarConfigurationParser dictionaryWithData:plist format:CYLTabBarConfigurationFormatUnknown error:&error], expectedWithOffset,
+                          @"a property list found by its content is read the same way");
+    XCTAssertNil(error);
+    // [EN] Only a property list is a defaults file. The same kind of content in a JSON or YAML configuration file comes back as written:
+    //      the JSON text stays a string, "12" and "true" stay strings, and a key without the CYL prefix is kept.
+    // [CN] 只有属性列表才是默认值文件。JSON 或 YAML 配置文件中同样的内容按原样返回：JSON 文本仍是字符串，"12" 与 "true" 仍是字符串，没有 CYL 前缀的 key 被保留。
+    NSDictionary *ordinary = @{ @"CYLTabBarControllerContext" : @"[1,2]", @"CYLTabBarControllerStyleType" : @"12", @"CYLTabBarControllerHidesTitles" : @"true", @"appOwnKey" : @"kept" };
+    NSData *json = [NSJSONSerialization dataWithJSONObject:ordinary options:0 error:NULL];
+    XCTAssertEqualObjects([CYLTabBarConfigurationParser dictionaryWithData:json format:CYLTabBarConfigurationFormatJSON error:&error], ordinary);
+    XCTAssertNil(error);
+    XCTAssertEqualObjects([CYLTabBarConfigurationParser dictionaryWithData:json format:CYLTabBarConfigurationFormatUnknown error:&error], ordinary);
+    XCTAssertNil(error);
+    NSString *yaml = @"CYLTabBarControllerContext: \"[1,2]\"\nCYLTabBarControllerStyleType: \"12\"\nCYLTabBarControllerHidesTitles: \"true\"\nappOwnKey: kept\n";
+    XCTAssertEqualObjects([CYLTabBarConfigurationParser dictionaryWithData:[yaml dataUsingEncoding:NSUTF8StringEncoding]
+                                                                    format:CYLTabBarConfigurationFormatYAML error:&error], ordinary);
+    XCTAssertNil(error);
+}
+
+// [EN] Verified 2026-12-09 (Xcode 27.2): a template parameter typed STRING stays text. [CN] 已于 2026-12-09 验证（Xcode 27.2）：模板中标为 STRING 的参数保持文本。
+- (void)testRemoteConfigStringTypedParametersStayText {
+    NSDictionary *parameters = @{
+        @"CYLTabBarControllerContext" : @{ @"defaultValue" : @{ @"value" : @"2024" }, @"valueType" : @"STRING" },
+        @"CYLTabBarControllerStyleType" : @{ @"defaultValue" : @{ @"value" : @"[Beta]" }, @"valueType" : @"STRING" },
+    };
+    NSData *data = [NSJSONSerialization dataWithJSONObject:@{ @"parameters" : parameters } options:0 error:NULL];
+    NSError *error;
+    NSDictionary *configuration = [CYLTabBarConfigurationParser dictionaryWithData:data format:CYLTabBarConfigurationFormatUnknown error:&error];
+    XCTAssertNil(error);
+    XCTAssertEqualObjects(configuration[@"CYLTabBarControllerContext"], @"2024");
+    XCTAssertEqualObjects(configuration[@"CYLTabBarControllerStyleType"], @"[Beta]");
+    // [EN] A tab list typed STRING and cut short is a syntax error that names the parameter, not text (it would end as "no tabs").
+    // [CN] 标为 STRING 且被截断的 Tab 列表是带参数名的语法错误，而不是文本（否则最终会变成“没有 Tab”）。
+    for (NSString *key in @[ @"CYLTabBarControllerTabBarItemsAttributes", @"CYLTabBarControllerPlusButton", @"CYLTabBarControllerThemes" ]) {
+        NSDictionary *broken = @{ key : @{ @"defaultValue" : @{ @"value" : @"[{\"CYLTabBarItemIdentifier\":\"home\"" }, @"valueType" : @"STRING" } };
+        NSData *brokenData = [NSJSONSerialization dataWithJSONObject:@{ @"parameters" : broken } options:0 error:NULL];
+        NSError *brokenError;
+        XCTAssertNil([CYLTabBarConfigurationParser dictionaryWithData:brokenData format:CYLTabBarConfigurationFormatUnknown error:&brokenError], @"%@", key);
+        XCTAssertEqual(brokenError.code, CYLTabBarConfigurationErrorInvalidSyntax, @"%@", key);
+        XCTAssertTrue([brokenError.localizedDescription containsString:key], @"%@", brokenError.localizedDescription);
+    }
+}
+
+- (void)testRemoteConfigInvalidValuesKeepTheDefaults {
+    NSMutableDictionary *values = [CYLRemoteConfigValues() mutableCopy];
+    values[CYLTabBarControllerPlusButton] = @"{\"CYLTabBarItemTitle\": ";
+    NSError *error;
+    XCTAssertNil([CYLTabBarController configurationWithRemoteConfigValues:values error:&error], @"a bad console edit is rejected");
+    XCTAssertEqual(error.code, CYLTabBarConfigurationErrorInvalidSyntax);
+    XCTAssertTrue([error.localizedDescription containsString:CYLTabBarControllerPlusButton], @"%@", error.localizedDescription);
+    error = nil;
+    XCTAssertNil([CYLTabBarController configurationWithRemoteConfigValues:@{ @"welcome_message" : @"Hello" } error:&error]);
+    XCTAssertEqual(error.code, CYLTabBarConfigurationErrorEmpty);
+    error = nil;
+    XCTAssertNil([CYLTabBarController configurationWithRemoteConfigValues:@{ @"CYLTabBarControllerStyleType" : @"flatDesign" } error:&error]);
+    XCTAssertEqual(error.code, CYLTabBarConfigurationErrorNoTabs);
+    error = nil;
+    XCTAssertNil([CYLTabBarController configurationWithRemoteConfigValues:@{ @"CYLTabBarConfiguration" : @"{ not a configuration" } error:&error]);
+    XCTAssertEqual(error.code, CYLTabBarConfigurationErrorInvalidSyntax);
+}
+
+/// [EN] The remote configuration interfaces from Objective-C (selectors visible, the Firebase mapper registered, the loader merges).
+/// [CN] 从 Objective-C 使用远程配置接口（selector 可见、Firebase 映射器已注册、loader 合并）。
+- (void)testRemoteConfigLoaderFromObjectiveC {
+    XCTAssertEqual([CYLRemoteConfigMappers mapperForSourceIdentifier:CYLFirebaseRemoteConfigMapper.identifier], CYLFirebaseRemoteConfigMapper.sharedMapper);
+    NSDictionary *defaults = @{ @"CYLTabBarControllerTabBarItemsAttributes" : @[ @{ @"CYLTabBarItemTitle" : @"Home" } ] };
+    CYLRemoteConfigPayload *payload = [[CYLRemoteConfigPayload alloc] initWithSourceIdentifier:@"firebase"
+                                                                                       values:@{ @"CYLTabBarControllerStyleType" : @"flatDesign",
+                                                                                                 @"CYLTabBarControllerContext" : @"12" }
+                                                                                   valueTypes:@{ @"CYLTabBarControllerContext" : @(CYLRemoteConfigValueTypeString) }];
+    NSError *error;
+    NSDictionary *mapped = [CYLFirebaseRemoteConfigMapper.sharedMapper configurationWithPayload:payload error:&error];
+    XCTAssertNil(error);
+    XCTAssertEqualObjects(mapped[@"CYLTabBarControllerContext"], @"12");
+    __block CYLRemoteConfigResult *result;
+    CYLRemoteConfigLoader *loader = [[CYLRemoteConfigLoader alloc] initWithSource:[CYLRemoteConfigTestSource sourceWithPayload:payload] mapper:nil];
+    [loader loadWithDefaults:defaults completion:^(CYLRemoteConfigResult *loaded) {
+        result = loaded;
+    }];
+    XCTAssertTrue(result.isRemote);
+    XCTAssertNil(result.error);
+    XCTAssertEqualObjects(result.configuration[@"CYLTabBarControllerStyleType"], @"flatDesign");
+    XCTAssertEqualObjects(result.configuration[@"CYLTabBarControllerTabBarItemsAttributes"], defaults[@"CYLTabBarControllerTabBarItemsAttributes"]);
+    XCTAssertEqualObjects([CYLTabBarConfigurationParser versionNumberOfConfiguration:@{ CYLTabBarControllerConfigurationVersion : @{ @"versionNumber" : @"5" } }], @5);
 }
 
 - (void)testPlusButtonLayoutKeys {
@@ -270,6 +462,82 @@ static void CYLHostTestsTap(CYLPlusButton *plusButton) {
     //      testALanguageTranslatesTheLibraryAndLaysARightToLeftOneOutRightToLeft，2026-12-02）；tab bar controller 一创建就结束等待，
     //      因此机器快时更长的上限没有任何代价。
     [self waitForExpectations:@[ [self expectationForPredicate:built evaluatedWithObject:hostView handler:nil] ] timeout:30];
+}
+
+/// [EN] The badge text shown on page `index` of the host's controller: "" for a dot, nil without a badge.
+/// [CN] 宿主 controller 第 `index` 个页面显示的角标文字：红点为 ""，无角标为 nil。
+/// [EN] The first visible badge view inside `view` (the button, its icon or, without an icon, its title carries it).
+/// [CN] `view` 内第一个可见的角标视图（按钮、其图标或无图标时其标题承载角标）。
+static UIView<CYLBadgeTextDisplaying> *CYLHostTestsVisibleBadge(UIView *view) {
+    UIView<CYLBadgeTextDisplaying> *badge = view.cyl_badge;
+    if (badge && !badge.hidden && badge.alpha > 0.01 && badge.superview) {
+        return badge;
+    }
+    for (UIView *subview in view.subviews) {
+        if (subview.hidden) { continue; }
+        UIView<CYLBadgeTextDisplaying> *found = CYLHostTestsVisibleBadge(subview);
+        if (found) { return found; }
+    }
+    return nil;
+}
+
+static NSString *CYLHostTestsBadgeText(CYLTabBarHostView *hostView, NSUInteger index) {
+    UIViewController *page = hostView.tabBarController.viewControllers[index];
+    id host = [page cyl_getActualBadgeSuperView];
+    if ([host isKindOfClass:[UITabBarItem class]]) {
+        host = [(UITabBarItem *)host cyl_getActualBadgeSuperView];
+    }
+    if (![host isKindOfClass:[UIView class]]) {
+        return nil;
+    }
+    UIView<CYLBadgeTextDisplaying> *badge = CYLHostTestsVisibleBadge(host);
+    return badge ? (badge.text ?: @"") : nil;
+}
+
+/// [EN] Twin of Android's `anEmptyHostPropKeepsTheFilesBadgeAndAHostValueWins`: the wrappers' empty default `badgeValues` must
+///      not clear the configuration's badges; a host value wins; a tab the host badged is cleared by the host.
+/// [CN] Android `anEmptyHostPropKeepsTheFilesBadgeAndAHostValueWins` 的对应测试：封装层空的默认 `badgeValues` 不能清除配置中的角标；
+///      宿主的值优先；宿主显示过角标的 Tab 由宿主清除。
+- (void)testAnEmptyHostValueKeepsTheFilesBadgeAndAHostValueWins {
+    CYLTabBarHostView *hostView = [self hostViewInWindow];
+    hostView.badgeValues = @[];
+    hostView.configuration = @{ CYLTabBarControllerTabBarItemsAttributes : @[
+        @{ CYLTabBarItemTitle : @"Home", @"CYLTabBarItemBadgeValue" : @"3" },
+        @{ CYLTabBarItemTitle : @"Mine", @"CYLTabBarItemBadgeValue" : @"dot" } ] };
+    [self waitForTabBarControllerOf:hostView];
+    [NSRunLoop.mainRunLoop runUntilDate:[NSDate dateWithTimeIntervalSinceNow:1.2]];
+    XCTAssertEqualObjects(CYLHostTestsBadgeText(hostView, 0), @"3", @"the file's badge");
+    XCTAssertEqualObjects(CYLHostTestsBadgeText(hostView, 1), @"", @"the file's dot");
+    hostView.badgeValues = @[ @"8" ];
+    [hostView layoutIfNeeded];
+    [NSRunLoop.mainRunLoop runUntilDate:[NSDate dateWithTimeIntervalSinceNow:1.2]];
+    XCTAssertEqualObjects(CYLHostTestsBadgeText(hostView, 0), @"8", @"the host's value wins");
+    XCTAssertEqualObjects(CYLHostTestsBadgeText(hostView, 1), @"", @"a tab the host was given nothing for keeps the file's badge");
+    hostView.badgeValues = @[];
+    [hostView layoutIfNeeded];
+    [NSRunLoop.mainRunLoop runUntilDate:[NSDate dateWithTimeIntervalSinceNow:1.2]];
+    XCTAssertNil(CYLHostTestsBadgeText(hostView, 0), @"a tab the host badged is cleared by the host");
+}
+
+/// [EN] Every style key reaches a tab's badge through the host view, not only color, radius and offset.
+/// [CN] 通过宿主视图，所有样式键都能作用到 Tab 的角标，而不只是颜色、半径与偏移。
+- (void)testHostBadgeAttributesReachTheTabButton {
+    CYLTabBarHostView *hostView = [self hostViewInWindow];
+    hostView.badgeAttributes = @[ @{ @"value" : @"120", @"textColor" : @"#00FF00", @"maximumNumber" : @50 } ];
+    hostView.configuration = @{ CYLTabBarControllerTabBarItemsAttributes : @[ @{ CYLTabBarItemTitle : @"A" }, @{ CYLTabBarItemTitle : @"B" } ] };
+    [self waitForTabBarControllerOf:hostView];
+    [NSRunLoop.mainRunLoop runUntilDate:[NSDate dateWithTimeIntervalSinceNow:1.2]];
+    UIViewController *page = hostView.tabBarController.viewControllers[0];
+    id host = [page cyl_getActualBadgeSuperView];
+    if ([host isKindOfClass:[UITabBarItem class]]) {
+        host = [(UITabBarItem *)host cyl_getActualBadgeSuperView];
+    }
+    XCTAssertTrue([host isKindOfClass:[UIView class]]);
+    XCTAssertEqual([(UIView *)host cyl_badgeMaximumBadgeNumber], 50);
+    CGFloat red = 1, green = 0;
+    [[(UIView *)host cyl_badgeTextColor] getRed:&red green:&green blue:NULL alpha:NULL];
+    XCTAssertEqualWithAccuracy(red, 0, 0.01, @"#00FF00, not the default white");
+    XCTAssertEqualWithAccuracy(green, 1, 0.01);
 }
 
 /// [EN] The key `cyl_loggedIn` is cached under. [CN] `cyl_loggedIn` 的缓存键。

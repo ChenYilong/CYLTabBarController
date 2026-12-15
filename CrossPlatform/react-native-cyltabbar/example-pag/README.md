@@ -1,6 +1,6 @@
 This is a new [**React Native**](https://reactnative.dev) project, bootstrapped using [`@react-native-community/cli`](https://github.com/react-native-community/cli).
 
-**PAG files / PAG 文件:** the `.pag` files are not in the repository. Before building the iOS app run `python3 scripts/fetch-animation-resources.py PAGResources` in the repository root (UNVERIFIED, 2026-12-06). / `.pag` 文件不在仓库中，编译 iOS App 之前先在仓库根目录执行上面的命令（未验证，2026-12-06）。
+**PAG files / PAG 文件:** the `.pag` files are not in the repository. Before building the iOS app run `python3 scripts/fetch-animation-resources.py PAGResources` in the repository root (checked on a Mac, 2026-12-10: without it the build stops with "The file tab_home.pag couldn't be opened"). / `.pag` 文件不在仓库中，编译 iOS App 之前先在仓库根目录执行上面的命令（已在 Mac 上验证，2026-12-10）。
 
 # Getting Started
 
@@ -36,7 +36,7 @@ yarn android
 
 ### iOS
 
-For iOS the dependencies are Swift packages (UNVERIFIED, 2026-12-06). Before the first build, generate them in this folder:
+For iOS the dependencies are Swift packages (built for the simulator on a Mac with Xcode 27.2 on 2026-12-10, not launched). Before the first build, generate them in this folder:
 
 ```sh
 RCT_SPM_AUTOLINKING_CONFIG_COMMAND='["node","../spm-cli-config.js"]' npx react-native spm update

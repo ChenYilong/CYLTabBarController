@@ -11272,6 +11272,14 @@
    "name": "-cyl_didSelectThemeListRow:",
    "key": "UIViewController(CYLThemeSettings) -cyl_didSelectThemeListRow:",
    "comment": ""
+  },
+  {
+   "header": "CYLTabBarController/CYLTabBarController.h",
+   "kind": "method",
+   "owner": "CYLTabBarController(CYLConfiguration)",
+   "name": "+configurationWithRemoteConfigValues:error:",
+   "key": "CYLTabBarController(CYLConfiguration) +configurationWithRemoteConfigValues:error:",
+   "comment": "A configuration from Firebase Remote Config values, without linking Firebase (docs/Configuration-File.md, \"Firebase Remote Config\")."
   }
  ]
 }

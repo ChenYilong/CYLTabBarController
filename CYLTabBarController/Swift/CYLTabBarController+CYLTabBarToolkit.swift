@@ -244,6 +244,10 @@ extension CYLTabBarController {
         guard !viewController.cyl_isPlaceholder else {
             return false
         }
+        // [EN] The item's own `cyl_tapBlock` makes it a custom action tab. [CN] item 自己的 `cyl_tapBlock` 使它成为自定义点击操作的 Tab。
+        if viewController.tabBarItem.cyl_tapBlock != nil {
+            return true
+        }
         if let decider = cyl_shouldPerformCustomTabActionHandler {
             return decider(self, viewController)
         }
@@ -276,6 +280,10 @@ extension CYLTabBarController {
                 return
             }
             objc_setAssociatedObject(self, CYLTabBarToolkitKeys.customTabActionViewController, nil, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
+        }
+        if let itemBlock = viewController.tabBarItem.cyl_tapBlock {
+            itemBlock(viewController.tabBarItem)
+            return true
         }
         if let handler = cyl_customTabActionHandler {
             handler(self, viewController)

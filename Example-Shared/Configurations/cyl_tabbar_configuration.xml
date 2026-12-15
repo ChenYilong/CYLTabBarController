@@ -19,11 +19,13 @@
             <CYLTabBarItemSelectedTitleColor>#0A84FF</CYLTabBarItemSelectedTitleColor>
             <CYLTabBarItemSelectedIconColor>#0A84FF</CYLTabBarItemSelectedIconColor>
             <CYLTabBarBackgroundColor>#1C1C1E</CYLTabBarBackgroundColor>
+            <CYLTabBarItemBadgeBackgroundColor>#FF453A</CYLTabBarItemBadgeBackgroundColor>
         </dark>
     </CYLTabBarControllerThemes>
     <CYLTabBarControllerStyleType>default</CYLTabBarControllerStyleType>
     <CYLTabBarControllerImageInsets>{0, 0, 0, 0}</CYLTabBarControllerImageInsets>
     <CYLTabBarControllerTitlePositionAdjustment>{0, -2}</CYLTabBarControllerTitlePositionAdjustment>
+    <CYLTabBarControllerBadgeAnimationType>scaleOnce</CYLTabBarControllerBadgeAnimationType>
     <CYLTabBarControllerTabBarItemsAttributes>
         <item>
             <CYLTabBarItemTitle>XML</CYLTabBarItemTitle>
@@ -32,16 +34,20 @@
             <CYLTabBarItemIdentifier>home</CYLTabBarItemIdentifier>
         </item>
         <item CYLTabBarItemTitle="Message" CYLTabBarItemImage="system:message" CYLTabBarItemSelectedImage="system:message.fill"
-              CYLTabBarItemIdentifier="message" CYLTabBarItemPlatforms="ios,android"/>
+              CYLTabBarItemIdentifier="message" CYLTabBarItemPlatforms="ios,android" CYLTabBarItemBadgeValue="99+"/>
         <item CYLTabBarItemTitle="Discover" CYLTabBarItemImage="system:safari" CYLTabBarItemSelectedImage="system:safari.fill"
               CYLTabBarItemIdentifier="discover" CYLTabBarItemPageIdentifier="web"
               CYLTabBarItemImageInsets="{1, 0, -1, 0}">
             <CYLTabBarItemPageParameters>
                 <url>https://github.com/ChenYilong/CYLTabBarController</url>
             </CYLTabBarItemPageParameters>
+            <CYLTabBarItemBadgeValue>NEW</CYLTabBarItemBadgeValue>
+            <CYLTabBarItemBadgeAttributes>
+                <color>#FF9500</color>
+            </CYLTabBarItemBadgeAttributes>
         </item>
         <item CYLTabBarItemTitle="Me" CYLTabBarItemImage="system:person" CYLTabBarItemSelectedImage="system:person.fill"
               CYLTabBarItemIdentifier="me" CYLTabBarItemMinimumAppVersion="1.0.0"
-              CYLTabBarItemTitlePositionAdjustment="{0, -1}"/>
+              CYLTabBarItemTitlePositionAdjustment="{0, -1}" CYLTabBarItemBadgeValue="dot"/>
     </CYLTabBarControllerTabBarItemsAttributes>
 </CYLTabBarController>

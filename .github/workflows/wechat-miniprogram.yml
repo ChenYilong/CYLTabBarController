@@ -1,5 +1,5 @@
-# WeChat Mini Program (CrossPlatform/wechat-miniprogram-cyltabbar, CrossPlatform/lottie-miniprogram).
-# - unit-tests: the Node tests of the component and of cyl-animated-item-lottie-miniprogram, on every change to them.
+# WeChat Mini Program (CrossPlatform/wechat-miniprogram-cyltabbar, CrossPlatform/lottie-miniprogram, CrossPlatform/rive-miniprogram).
+# - unit-tests: the Node tests of the component, of cyl-animated-item-lottie-miniprogram and of cyl-animated-item-rive-miniprogram, on every change to them.
 # - ui-tests: the miniprogram-automator UI tests of the example (example/test-ui), started by hand. They need WeChat
 #   DevTools logged in to a WeChat account, which GitHub's own runners cannot do, so they run on a self-hosted macOS
 #   runner labeled "wechat-devtools" (DevTools installed, logged in, "Settings > Security > Service port" on).
@@ -11,12 +11,14 @@ on:
     paths:
       - "CrossPlatform/wechat-miniprogram-cyltabbar/**"
       - "CrossPlatform/lottie-miniprogram/**"
+      - "CrossPlatform/rive-miniprogram/**"
       - ".github/workflows/wechat-miniprogram.yml"
   push:
     branches: [master, feat/cross-platform-components]
     paths:
       - "CrossPlatform/wechat-miniprogram-cyltabbar/**"
       - "CrossPlatform/lottie-miniprogram/**"
+      - "CrossPlatform/rive-miniprogram/**"
       - ".github/workflows/wechat-miniprogram.yml"
   workflow_dispatch:
     inputs:
@@ -74,6 +76,10 @@ jobs:
         run: npm test
       - name: cyl-animated-item-lottie-miniprogram
         working-directory: CrossPlatform/lottie-miniprogram
+        run: npm test
+      # [EN] No dependency to install: the tests use a fake Rive runtime. [CN] 无需安装依赖：测试使用伪造的 Rive 运行时。
+      - name: cyl-animated-item-rive-miniprogram
+        working-directory: CrossPlatform/rive-miniprogram
         run: npm test
 
   ui-tests:

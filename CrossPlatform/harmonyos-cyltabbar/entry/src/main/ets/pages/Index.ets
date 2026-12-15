@@ -19,7 +19,7 @@ import {
   DemoRow, DemoSection, DEMO_APPEARANCES, DEMO_TITLE_OFFSETS, DEMO_HOME, DEMO_CITY, DEMO_MESSAGE, DEMO_ME,
   DEMO_LANGUAGES, DEMO_LANGUAGE_NAMES
 } from '../demo/DemoRows';
-import { CYLTagListView } from '@cyl/classifymenu';
+import { CYLTagListView } from 'cyl-collection-view-classify-menu';
 import { DemoTagLists } from '../demo/DemoTagList';
 
 /**
@@ -75,6 +75,7 @@ interface DemoPushParams {
   withPlus?: boolean;
   style?: string;
   file?: string;
+  templateUrl?: string;
 }
 
 const CYL_BADGE_ICON: number = 30;
@@ -518,6 +519,27 @@ struct Index {
       // [CN] 第 44 项：损坏与异常的文件（A2–E1）；每个显示错误或安全创建的 TabBar。
       id: 'configuration-failures', title: CYLLocalizedString('配置文件：模拟意外情况'),
       action: () => this.push('pages/ConfigurationFailures', {} as DemoPushParams),
+    } as DemoRow, {
+      // [EN] UNVERIFIED (written 2026-12-07, never built): the standalone Remote Config demo with the template in the app; the result is in hilog
+      //      (tag CYLRemoteConfigDemo). docs/Remote-Config-Example.md. [CN] 未验证（2026-12-07 编写，从未编译）：使用 App 内模板的独立 Remote Config 演示。
+      id: 'remote-config-bundled', title: 'Remote Config (template in the app)',
+      subtitle: 'source=BundledTemplate, no network; the result line is in hilog',
+      action: () => this.push('pages/RemoteConfigDemo', {} as DemoPushParams),
+    } as DemoRow, {
+      // [EN] UNVERIFIED: the same demo with the template read from this repository's branch over https (needs the network and github access).
+      // [CN] 未验证：同一演示，模板通过 https 从本仓库分支读取（需要网络与 GitHub 访问）。
+      id: 'remote-config-url', title: 'Remote Config (https template)',
+      subtitle: 'source=TemplateUrl: raw.githubusercontent.com, branch feat/firebase-remote-config',
+      action: () => this.push('pages/RemoteConfigDemo', {
+        templateUrl: 'https://raw.githubusercontent.com/ChenYilong/CYLTabBarController/feat/firebase-remote-config/' +
+          'Example-Android/example-remoteconfig/src/main/assets/RemoteConfigDemo/template.json'
+      } as DemoPushParams),
+    } as DemoRow, {
+      // [EN] Written statically 2026-12-09, not yet built: the Remote Config skin demo (fake server, 17 skins, badges), as the Android and iOS demos.
+      // [CN] 2026-12-09 静态编写，尚未编译：Remote Config 皮肤演示（fake 服务器、17 个皮肤、角标），与 Android、iOS 演示相同。
+      id: 'remote-config-skin', title: 'Remote Config (skin demo)',
+      subtitle: 'A fake console publishes skins and badges; the app changes when it fetches and activates (hilog tag CYLRemoteConfigDemo)',
+      action: () => this.push('pages/RemoteConfigSkinDemo', {} as DemoPushParams),
     } as DemoRow]);
   }
 

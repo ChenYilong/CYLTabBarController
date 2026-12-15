@@ -677,6 +677,29 @@ NS_ASSUME_NONNULL_BEGIN
 #define CYLTabBarControllerManifestRoute @"CYLTabBarControllerManifestRoute"
 #endif
 /*!
+ * [EN] Configuration key: the version of the configuration, in the shape of a Remote Config template's `version`
+ *      (`versionNumber`, `updateTime`, `description`, `updateOrigin`, `updateType`). A template file's own `version` is read
+ *      into it; `CYLRemoteConfigLoader` refuses remote values with a lower `versionNumber` than the defaults'. Android reads the same key.
+ * [CN] 配置键：配置的版本，形式与 Remote Config 模板的 `version` 相同。模板文件自己的 `version` 会读入该键；远程值的 `versionNumber` 低于默认值时，
+ *      `CYLRemoteConfigLoader` 拒绝这些值。Android 读取同一个键。
+ */
+#ifndef __swift__
+#define CYLTabBarControllerConfigurationVersion @"CYLTabBarControllerConfigurationVersion"
+#endif
+/*!
+ * [EN] Badges from a configuration (since 2026-12-09, PR #813): see the Swift constants `cylTabBarItemBadgeValue`,
+ *      `cylTabBarItemBadgeAttributes`, `cylTabBarControllerBadgeAnimationType`, `cylTabBarItemBadgeBackgroundColor` and
+ *      `cylTabBarItemBadgePositionAdjustment`, and docs/Configuration-File.md, "Setting badges at initialization".
+ * [CN] 配置中的角标（2026-12-09 起，PR #813）：见上述 Swift 常量与 docs/Configuration-File.md「初始化时指定角标」。
+ */
+#ifndef __swift__
+#define CYLTabBarItemBadgeValue @"CYLTabBarItemBadgeValue"
+#define CYLTabBarItemBadgeAttributes @"CYLTabBarItemBadgeAttributes"
+#define CYLTabBarControllerBadgeAnimationType @"CYLTabBarControllerBadgeAnimationType"
+#define CYLTabBarItemBadgeBackgroundColor @"CYLTabBarItemBadgeBackgroundColor"
+#define CYLTabBarItemBadgePositionAdjustment @"CYLTabBarItemBadgePositionAdjustment"
+#endif
+/*!
  * [EN] The strings table, without ".strings" (default "Localizable"). [CN] 字符串表名，不含 ".strings"（默认 "Localizable"）。
  */
 #ifndef __swift__

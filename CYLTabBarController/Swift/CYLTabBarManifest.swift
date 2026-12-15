@@ -144,7 +144,13 @@ enum CYLManifestValues {
         guard let text, !text.isEmpty else {
             return nil
         }
-        return ISO8601DateFormatter().date(from: text)
+        if let date = ISO8601DateFormatter().date(from: text) {
+            return date
+        }
+        // [EN] UNVERIFIED (written 2026-12-06, never built): Firebase and ISO output may carry fractional seconds ("00:00:00.000Z"). [CN] 未验证（2026-12-06 编写，从未编译）：Firebase 与 ISO 输出可能带小数秒。
+        let fractional = ISO8601DateFormatter()
+        fractional.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        return fractional.date(from: text)
     }
 
     static func merge(_ base: Any?, _ override: Any?) -> Any? {
@@ -836,6 +842,33 @@ public class CYLTabBarManifestLoader: NSObject {
         }.resume()
     }
 
+    private static let assetSession = URLSession(configuration: .ephemeral)
+
+    /**
+     * [EN] UNVERIFIED (written 2026-12-06, never built): http, https and file only, with a 30 second timeout, so a stalled server
+     *      cannot hold the load back for ever. Runs on the download's background queue.
+     * [CN] 未验证（2026-12-06 编写，从未编译）：只允许 http、https 与 file，超时 30 秒，停滞的服务器不会让加载永远等待。在下载的后台队列上运行。
+     */
+    private static func download(_ url: Foundation.URL) throws -> Data {
+        guard let scheme = url.scheme?.lowercased(), ["http", "https", "file"].contains(scheme) else {
+            throw Values.error(.unsupportedManifest, "The URL scheme of \(url.absoluteString) is not http, https or file.")
+        }
+        var outcome: Result<Data, Error> = .failure(Values.error(.assetInvalid, "\(url.lastPathComponent) could not be downloaded."))
+        let finished = DispatchSemaphore(value: 0)
+        // [EN] Not URLSession.shared: this runs inside one of its callbacks (a serial queue), so waiting on another of its tasks
+        //      never returns. [CN] 不能用 URLSession.shared：本方法运行在它的回调（串行队列）里，等待它的另一个任务永远不会返回。
+        CYLTabBarManifestLoader.assetSession.dataTask(with: URLRequest(url: url, timeoutInterval: 30)) { data, _, error in
+            if let data {
+                outcome = .success(data)
+            } else if let error {
+                outcome = .failure(error)
+            }
+            finished.signal()
+        }.resume()
+        finished.wait()
+        return try outcome.get()
+    }
+
     private func save(_ manifest: CYLTabBarManifest, data _: Data, from url: URL) throws -> CYLTabBarManifest {
         let version = manifest.version ?? "0"
         if version.contains("/") || version.contains("..") {
@@ -858,11 +891,27 @@ public class CYLTabBarManifestLoader: NSObject {
             let path = staged.path(ofEntry: entry)
             let assetURL = Values.string(entry, "url").flatMap { Foundation.URL(string: $0) }
                 ?? Foundation.URL(string: name, relativeTo: baseURL)
+            // [EN] Owner decision (pull request 813, 2026-12-13), as on Android: every asset needs a `hash`, whatever delivers the
+            //      manifest; a manifest that came from an http or https URL may not name `file:` assets (the service that delivers the
+            //      manifest would decide what is copied into the app's cache). A manifest from a `file:` URL needs the hash only. Checked
+            //      on the resolved URL before any request, so an asset's own `url` or an absolute `path` cannot bring `file:` back.
+            // [CN] 所有者决定（PR 813，2026-12-13），与 Android 相同：无论清单来自哪里，每个资源都必须有 `hash`；来自 http 或 https URL 的清单
+            //      不得指定 `file:` 资源（否则由下发清单的服务决定什么被复制进应用缓存）。来自 `file:` URL 的清单只需要哈希。按解析后的 URL 在发出任何请求之前检查，
+            //      因此资源自己的 `url` 或绝对的 `path` 无法重新引入 `file:`。
+            if Values.string(entry, "hash") == nil {
+                try? manager.removeItem(atPath: staging)
+                throw Values.error(.assetInvalid, "Asset \(name) has no \"hash\": every asset of a manifest needs one.")
+            }
+            let overNetwork = ["http", "https"].contains(url.scheme?.lowercased() ?? "")
+            if overNetwork, let assetURL, !["http", "https"].contains(assetURL.absoluteURL.scheme?.lowercased() ?? "") {
+                try? manager.removeItem(atPath: staging)
+                throw Values.error(.assetInvalid, "Asset \(name) is not at an http or https URL: a manifest that came over the network downloads over http or https only.")
+            }
             var assetData: Data?
             var downloadError: Error?
             if let assetURL, path != nil {
                 do {
-                    assetData = try Data(contentsOf: assetURL)
+                    assetData = try CYLTabBarManifestLoader.download(assetURL)
                 } catch {
                     downloadError = error
                 }

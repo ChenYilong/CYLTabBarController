@@ -56,10 +56,10 @@ class CYLTabBarManifestTest {
             "fallback" to mapOf("onError" to "previous"),
             "assets" to mapOf("baseRoute" to "Skins/2.1.0", "list" to listOf(
                 mapOf("key" to "home", "theme" to "light", "state" to "normal", "path" to "light/home@3x.png", "hash" to CYLTabBarManifest.hashOf(png)),
-                mapOf("key" to "home", "theme" to "light", "state" to "selected", "path" to "light/home_selected@3x.png"),
-                mapOf("key" to "home", "theme" to "dark", "state" to "normal", "path" to "dark/home@3x.png"),
-                mapOf("key" to "me", "theme" to "light", "state" to "normal", "path" to "light/me@3x.png"),
-                mapOf("key" to "plus", "theme" to "light", "state" to "normal", "path" to "light/plus@3x.png"))),
+                mapOf("key" to "home", "theme" to "light", "state" to "selected", "path" to "light/home_selected@3x.png", "hash" to CYLTabBarManifest.hashOf(png)),
+                mapOf("key" to "home", "theme" to "dark", "state" to "normal", "path" to "dark/home@3x.png", "hash" to CYLTabBarManifest.hashOf(png)),
+                mapOf("key" to "me", "theme" to "light", "state" to "normal", "path" to "light/me@3x.png", "hash" to CYLTabBarManifest.hashOf(png)),
+                mapOf("key" to "plus", "theme" to "light", "state" to "normal", "path" to "light/plus@3x.png", "hash" to CYLTabBarManifest.hashOf(png)))),
             "themes" to mapOf("default" to "light", "darkMode" to "dark", "managerName" to "CYLManifestTest", "list" to mapOf(
                 "light" to mapOf("tabColor" to "#8E8E93", "tabSelectedColor" to "#007AFF", "tabBackgroundColor" to "#FFFFFF"),
                 "dark" to mapOf("tabSelectedColor" to "#0A84FF", "tabBackgroundColor" to "#1C1C1E"))),
@@ -203,6 +203,17 @@ class CYLTabBarManifestTest {
             shadowOf(Looper.getMainLooper()).idle()
         }
         return result ?: error("timed out")
+    }
+
+    @Test
+    fun anAssetLargerThanTheLimitIsRefused() {
+        val loader = CYLTabBarManifestLoader(context)
+        loader.maximumAssetLength = 10
+        for (path in listOf("light/home@3x.png", "light/home_selected@3x.png", "dark/home@3x.png", "light/me@3x.png", "light/plus@3x.png")) image(path)
+        val (_, _, error) = load(loader, publish(sample() + mapOf("version" to "9.9.9", "fallback" to mapOf("onError" to "none")), "large.json"))
+        assertEquals(CYLTabBarConfigurationError.AssetInvalid, error?.error)
+        assertTrue(error?.message.orEmpty(), error?.message.orEmpty().contains("larger than"))
+        assertFalse(File(context.cacheDir, "CYLTabBarManifest/9.9.9").exists())
     }
 
     @Test

@@ -525,6 +525,40 @@ Component({
 
   methods: {
     /**
+     * [EN] The badges of the configuration (`CYLTabBarItemBadgeValue` / `CYLTabBarItemBadgeAttributes` of each tab and of the plus button),
+     *      shown once per configuration object: a skin, a dark mode switch or `hiddenIdentifiers` renders again without bringing a file badge
+     *      back, and a badge the app showed itself (cylShowBadgeValue) wins. A new configuration (Remote Config) is applied as a new tab bar
+     *      would be: its badges replace the ones the previous configuration gave. docs/Configuration-File.md, "Badges in a configuration".
+     * [CN] 配置中的角标（每个 Tab 与 PlusButton 的 `CYLTabBarItemBadgeValue` / `CYLTabBarItemBadgeAttributes`），每个配置对象只显示一次：换肤、深色模式切换
+     *      或 `hiddenIdentifiers` 引起的重新渲染不会恢复文件中的角标，App 自己显示的角标（cylShowBadgeValue）优先。新的配置（Remote Config）按新的 TabBar
+     *      处理：其角标替换上一份配置给出的角标。见 docs/Configuration-File.md，“配置中的角标”。
+     */
+    cylApplyConfigurationBadges(model) {
+      const entries = model.items.map((item) => [item.identifier, item.configurationBadge]);
+      if (model.plusButton) entries.push([model.plusButton.identifier || 'cyl-plus-button', model.plusButton.configurationBadge]);
+      // [EN] By content, not by object: a page's setData hands the component a copy of the same configuration. [CN] 按内容而非对象比较：页面的 setData 会把同一配置的副本交给组件。
+      const signature = JSON.stringify(entries);
+      if (signature === this.cylBadgeSignature) return;
+      this.cylBadgeSignature = signature;
+      if (!this.cylConfigurationBadgeIdentifiers) this.cylConfigurationBadgeIdentifiers = new Set();
+      const fromFile = this.cylConfigurationBadgeIdentifiers;
+      entries.forEach(([identifier, badge]) => {
+        if (!identifier || !badge) return;
+        const shown = this.cylBadges[identifier] !== undefined && this.cylBadges[identifier] !== null && this.cylBadges[identifier] !== '';
+        // [EN] A badge the app set wins. [CN] App 设置的角标优先。
+        if (shown && !fromFile.has(identifier)) return;
+        if (badge.value === '') {
+          delete this.cylBadges[identifier];
+          delete this.cylBadgeAttributes[identifier];
+          fromFile.delete(identifier);
+          return;
+        }
+        this.cylBadges[identifier] = badge.value;
+        this.cylBadgeAttributes[identifier] = { ...badge.attributes };
+        fromFile.add(identifier);
+      });
+    },
+    /**
      * [EN] Rebuilds the render data from the configuration, the badges and the skin.
      * [CN] 根据配置、角标与皮肤重新生成渲染数据。
      */
@@ -541,6 +575,8 @@ Component({
         animationBasePath: this.data.animationBasePath,
         themeIdentifier: this.cylRequestedTheme,
       });
+      // [EN] Before hiding: a hidden tab keeps its badge for when it comes back. [CN] 在隐藏之前：被隐藏的 Tab 保留角标，供其恢复时使用。
+      this.cylApplyConfigurationBadges(model);
       const hidden = cylHiddenIdentifiers(this.data.hiddenIdentifiers);
       if (hidden.length > 0) {
         cylHideItems(model, hidden);
@@ -1270,6 +1306,8 @@ Component({
      */
     cylShowBadgeValue(identifier, value, attributes) {
       this.cylBadges[identifier] = value;
+      // [EN] From now on the app owns this badge: a later configuration does not replace it. [CN] 此后该角标归 App 所有：之后的配置不会替换它。
+      if (this.cylConfigurationBadgeIdentifiers) this.cylConfigurationBadgeIdentifiers.delete(identifier);
       // [EN] As iOS, attributes set before cylShowBadgeValue stay until the badge is removed: pass them to change them.
       // [CN] 与 iOS 一样，在 cylShowBadgeValue 之前设置的属性一直保留到角标被移除：传入属性以修改。
       if (attributes) {
@@ -1327,6 +1365,7 @@ Component({
      * [CN] 移除该标识的 Tab 的角标。
      */
     cylClearBadge(identifier) {
+      if (this.cylConfigurationBadgeIdentifiers) this.cylConfigurationBadgeIdentifiers.delete(identifier);
       const had = this.cylBadges[identifier] !== undefined && this.cylBadges[identifier] !== null;
       delete this.cylBadges[identifier];
       delete this.cylBadgeAttributes[identifier];
