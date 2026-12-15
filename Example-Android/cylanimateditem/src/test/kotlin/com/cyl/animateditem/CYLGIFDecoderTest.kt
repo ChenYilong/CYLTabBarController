@@ -7,6 +7,7 @@ import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertSame
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -81,6 +82,42 @@ class CYLGIFDecoderTest {
         player.stop()
         assertEquals("stop shows the first frame", 0, view.shownFrame)
         assertNotNull(CYLGIFDrawable.fromBytes(threeFrames))
+    }
+
+    private fun gifFile(bytes: ByteArray = threeFrames): java.io.File =
+        java.io.File.createTempFile("cyl-gif-cache", ".gif").apply { writeBytes(bytes); deleteOnExit() }
+
+    private fun gifView(file: java.io.File) = CYLGIFTabBarItemAnimationView.Provider.cyl_animationViewWithFileURL(
+        ApplicationProvider.getApplicationContext(), file.absolutePath, emptyMap(), ImageView.ScaleType.FIT_CENTER) as CYLGIFTabBarItemAnimationView
+
+    @Test
+    fun viewsOfOneFileShareItsFramesButNotTheirTime() {
+        CYLGIFFramesCache.clear()
+        val file = gifFile()
+        val first = gifView(file)
+        val second = gifView(file)
+        assertNotNull(first.decodedFrames)
+        assertSame("decoded once", first.decodedFrames, second.decodedFrames)
+        CYLGIFTabBarItemAnimator.animator.playerForAnimationView(first)!!.showLastFrame()
+        assertEquals(2, first.shownFrame)
+        assertEquals("each view keeps its own time", 0, second.shownFrame)
+    }
+
+    @Test
+    fun aReplacedFileIsDecodedAgain() {
+        CYLGIFFramesCache.clear()
+        val file = gifFile()
+        assertEquals(3, CYLGIFFramesCache.frames(file)!!.frameCount)
+        file.writeBytes(Base64.decode(CYLGIFDecoderTestData.NOISE, Base64.DEFAULT))
+        assertEquals(1, CYLGIFFramesCache.frames(file)!!.frameCount)
+    }
+
+    @Test
+    fun aFileThatIsNotAGIFIsNotKept() {
+        CYLGIFFramesCache.clear()
+        val file = gifFile("not a gif at all".toByteArray())
+        assertNull(CYLGIFFramesCache.frames(file))
+        assertNull(gifView(file).decodedFrames)
     }
 
     @Test

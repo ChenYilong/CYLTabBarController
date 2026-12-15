@@ -49,8 +49,7 @@ public final class CYLRiveLegacyTabBarItemAnimationView: UIView, CYLTabBarItemAn
     /// [EN] A local file without a view model: `CYLRiveTabBarItemAnimationView` plays it here (house.riv), not through data binding.
     /// [CN] 没有 view model 的本地文件：由 `CYLRiveTabBarItemAnimationView` 交给本视图播放（house.riv），而不是通过数据绑定。
     public static func cylFileHasNoViewModel(_ fileURL: URL) -> Bool {
-        guard fileURL.isFileURL, let data = try? Data(contentsOf: fileURL),
-              let file = try? RiveFile(data: data, loadCdn: false) else {
+        guard let file = CYLRiveLegacyFileCache.shared.file(at: fileURL) else {
             return false
         }
         return file.viewModelCount == 0
@@ -60,9 +59,7 @@ public final class CYLRiveLegacyTabBarItemAnimationView: UIView, CYLTabBarItemAn
 
     public static func makeAnimationView(fileURL: URL, options: [String: String], contentMode: UIView.ContentMode) -> (UIView & CYLTabBarItemAnimationPlayableView)? {
         let configuration = CYLRiveTabBarItemAnimationConfiguration(fileURL: fileURL, options: options)
-        guard fileURL.isFileURL,
-              let data = try? Data(contentsOf: fileURL),
-              let file = try? RiveFile(data: data, loadCdn: false),
+        guard let file = CYLRiveLegacyFileCache.shared.file(at: fileURL),
               isValid(configuration, in: file) else {
             #if DEBUG
             print("[CYLTabBarController] Could not load the Rive tab animation \(fileURL.lastPathComponent) with \(options)")
@@ -135,7 +132,8 @@ public final class CYLRiveLegacyTabBarItemAnimationView: UIView, CYLTabBarItemAn
         backgroundColor = .clear
         // [EN] The tab button describes itself to VoiceOver. [CN] 由 Tab 按钮向 VoiceOver 描述自己。
         accessibilityElementsHidden = true
-        let riveView = viewModel.createRiveView()
+        let riveView = CYLRiveStillRiveView()
+        viewModel.setView(riveView)
         riveView.frame = bounds
         riveView.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         riveView.isUserInteractionEnabled = false
@@ -389,6 +387,199 @@ public final class CYLRiveLegacyTabBarItemAnimationView: UIView, CYLTabBarItemAn
         } else if let input = configuration.stateMachineInput {
             viewModel.setInput(input, value: false)
         }
+    }
+
+    // MARK: - [EN] Still capture [CN] 静帧绘制
+
+    /// [EN] The frame shown now, read back from the GPU for `CYLAnimatedItemView`'s cached stills (CollectionViewClassifyMenu issue #9):
+    ///      the Rive view draws it once more into a drawable of an offscreen `CAMetalLayer` (`CYLRiveStillRiveView`), a blit copies it
+    ///      to memory when Rive's frame has finished, and the tint is drawn over it like `CYLRiveTintOverlay`. Nothing is presented and
+    ///      nothing goes through the render server (`drawHierarchy` cost 45–200 ms on the simulator). The image arrives on the main
+    ///      thread, nil on failure. Returns whether it started.
+    /// [CN] 当前画面，从 GPU 读回，用于 `CYLAnimatedItemView` 的静帧缓存（CollectionViewClassifyMenu issue #9）：Rive 视图把它再绘制一次到离屏
+    ///      `CAMetalLayer` 的 drawable（`CYLRiveStillRiveView`），Rive 的画面完成后由 blit 复制到内存，再像 `CYLRiveTintOverlay` 一样绘制着色。
+    ///      不呈现到屏幕，也不经过渲染服务（`drawHierarchy` 在模拟器上需 45–200 ms）。图像在主线程送达，失败时为 nil。返回是否已启动。
+    @objc(cyl_captureAnimationStill:)
+    func captureAnimationStill(_ completion: @escaping (CGImage?) -> Void) -> Bool {
+        guard let riveView = subviews.first(where: { $0 is CYLRiveStillRiveView }) as? CYLRiveStillRiveView, let device = riveView.device,
+              let queue = CYLRiveStillReadback.queue, queue.device === device,
+              riveView.colorPixelFormat == .bgra8Unorm || riveView.colorPixelFormat == .bgra8Unorm_srgb else { return false }
+        let size = riveView.drawableSize
+        guard size.width >= 1, size.height >= 1 else { return false }
+        let metalLayer = CAMetalLayer()
+        metalLayer.device = device
+        metalLayer.pixelFormat = riveView.colorPixelFormat
+        metalLayer.framebufferOnly = false
+        metalLayer.drawableSize = size
+        guard let drawable = metalLayer.nextDrawable() else { return false }
+        let readback = CYLRiveStillReadback(drawable: drawable, queue: queue, tint: tintOverlay.color, completion: completion)
+        riveView.captureDrawable = drawable
+        riveView.draw(in: riveView.bounds) { _ in readback.copy() }
+        riveView.captureDrawable = nil
+        return true
+    }
+}
+
+/// [EN] The Rive view of `CYLRiveLegacyTabBarItemAnimationView`: while a still is captured, Rive's draw targets the capture's offscreen
+///      drawable (Rive asks `currentDrawable` for its target; `currentDrawableOverride` is not read by RiveRuntime 6.31), so the
+///      view's own drawables are left alone. Otherwise it is a plain `RiveView`.
+/// [CN] `CYLRiveLegacyTabBarItemAnimationView` 的 Rive 视图：绘制静帧期间，Rive 的绘制目标是本次绘制的离屏 drawable（Rive 通过
+///      `currentDrawable` 取得绘制目标；RiveRuntime 6.31 不读取 `currentDrawableOverride`），视图自身的 drawable 不受影响。其余情况与
+///      `RiveView` 相同。
+@available(*, deprecated, message: "Draws with Rive's legacy API for CYLRiveLegacyTabBarItemAnimationView.")
+private final class CYLRiveStillRiveView: RiveView {
+    var captureDrawable: CAMetalDrawable?
+
+    override var currentDrawable: CAMetalDrawable? { captureDrawable ?? super.currentDrawable }
+}
+
+/// [EN] One GPU readback of a Rive frame: texture to a shared buffer, then a tinted `CGImage`, delivered on the main thread.
+/// [CN] 一次 Rive 画面的 GPU 读回：纹理复制到共享缓冲区，再生成着色后的 `CGImage`，在主线程送达。
+private final class CYLRiveStillReadback: @unchecked Sendable {
+    static let queue: MTLCommandQueue? = MTLCreateSystemDefaultDevice()?.makeCommandQueue()
+    /// [EN] Held until the copy has finished, so its texture stays valid. [CN] 保留到复制完成，保证其纹理有效。
+    private let drawable: CAMetalDrawable
+    private var texture: MTLTexture { drawable.texture }
+    private let queue: MTLCommandQueue
+    private let tint: CGColor?
+    private let completion: (CGImage?) -> Void
+
+    init(drawable: CAMetalDrawable, queue: MTLCommandQueue, tint: CGColor?, completion: @escaping (CGImage?) -> Void) {
+        self.drawable = drawable
+        self.queue = queue
+        self.tint = tint
+        self.completion = completion
+    }
+
+    /// [EN] Called when Rive's frame has finished on the GPU. [CN] Rive 的画面在 GPU 上完成后调用。
+    func copy() {
+        let width = texture.width
+        let height = texture.height
+        let bytesPerRow = width * 4
+        guard let buffer = queue.device.makeBuffer(length: bytesPerRow * height, options: .storageModeShared),
+              let commandBuffer = queue.makeCommandBuffer(), let blit = commandBuffer.makeBlitCommandEncoder() else {
+            finish(nil)
+            return
+        }
+        blit.copy(from: texture, sourceSlice: 0, sourceLevel: 0, sourceOrigin: MTLOrigin(x: 0, y: 0, z: 0),
+                  sourceSize: MTLSize(width: width, height: height, depth: 1), to: buffer, destinationOffset: 0,
+                  destinationBytesPerRow: bytesPerRow, destinationBytesPerImage: bytesPerRow * height)
+        blit.endEncoding()
+        commandBuffer.addCompletedHandler { [self] completed in
+            guard completed.status == .completed else {
+                finish(nil)
+                return
+            }
+            finish(makeImage(Data(bytes: buffer.contents(), count: bytesPerRow * height), width: width, height: height, bytesPerRow: bytesPerRow))
+        }
+        commandBuffer.commit()
+    }
+
+    private func makeImage(_ data: Data, width: Int, height: Int, bytesPerRow: Int) -> CGImage? {
+        let bitmapInfo = CGImageAlphaInfo.premultipliedFirst.rawValue | CGBitmapInfo.byteOrder32Little.rawValue
+        let space = CGColorSpace(name: CGColorSpace.sRGB) ?? CGColorSpaceCreateDeviceRGB()
+        guard let provider = CGDataProvider(data: data as CFData),
+              let image = CGImage(width: width, height: height, bitsPerComponent: 8, bitsPerPixel: 32, bytesPerRow: bytesPerRow, space: space,
+                                  bitmapInfo: CGBitmapInfo(rawValue: bitmapInfo), provider: provider, decode: nil,
+                                  shouldInterpolate: false, intent: .defaultIntent) else { return nil }
+        guard let tint else { return image }
+        // [EN] The tint keeps only the icon's own pixels ("sourceAtop"), as the overlay layer does on screen.
+        // [CN] 着色只作用于图标本身的像素（"sourceAtop"），与屏幕上的着色图层一致。
+        guard let context = CGContext(data: nil, width: width, height: height, bitsPerComponent: 8, bytesPerRow: bytesPerRow, space: space,
+                                      bitmapInfo: bitmapInfo) else { return nil }
+        let rect = CGRect(x: 0, y: 0, width: width, height: height)
+        context.draw(image, in: rect)
+        context.setBlendMode(.sourceAtop)
+        context.setFillColor(tint)
+        context.fill(rect)
+        return context.makeImage()
+    }
+
+    private func finish(_ image: CGImage?) {
+        DispatchQueue.main.async { [self] in completion(image) }
+    }
+}
+
+/**
+ * [EN] Each local .riv file parsed once (issue #9 of CollectionViewClassifyMenu: a list with many Rive icons parsed the file twice
+ *      for every new view, once for `cylFileHasNoViewModel` and once for the view). Views share the parsed `RiveFile`; each view
+ *      makes its own `RiveModel` (artboard instance) from it, so playback state stays per view. Keyed by path, size and
+ *      modification date, so a file replaced on disk is parsed again; at most `limit` files (least recently used dropped first);
+ *      emptied on a memory warning.
+ * [CN] 每个本地 .riv 文件只解析一次（CollectionViewClassifyMenu issue #9：有很多 Rive 图标的列表为每个新视图解析两次文件，一次用于
+ *      `cylFileHasNoViewModel`，一次用于视图）。视图共用解析后的 `RiveFile`；每个视图由它创建自己的 `RiveModel`（画板实例），播放状态仍属于
+ *      各视图。以路径、大小与修改时间为键，磁盘上被替换的文件会重新解析；最多 `limit` 个文件（最久未用的先移除）；收到内存警告时清空。
+ */
+@available(*, deprecated, message: "Holds files of Rive's legacy API for CYLRiveLegacyTabBarItemAnimationView.")
+final class CYLRiveLegacyFileCache: @unchecked Sendable {
+    static let shared = CYLRiveLegacyFileCache()
+    let limit = 64
+    private let lock = NSLock()
+    private var files: [String: RiveFile] = [:]
+    /// [EN] Keys, least recently used first. [CN] 键，最久未用的在前。
+    private var order: [String] = []
+    /// [EN] A path's key and when its size and date were read: a list builds many views of the same few files, so the disk is asked at
+    ///      most once a second per file (as the still cache does); a file replaced on disk is seen at most one second late.
+    /// [CN] 路径对应的键及其大小与日期的读取时间：列表会为同样的几个文件创建许多视图，因此每个文件每秒最多读一次磁盘（与静帧缓存相同）；
+    ///      磁盘上被替换的文件最多晚一秒被发现。
+    private var keys: [String: (key: String, read: CFTimeInterval)] = [:]
+
+    private init() {
+        NotificationCenter.default.addObserver(forName: UIApplication.didReceiveMemoryWarningNotification, object: nil,
+                                               queue: nil) { [weak self] _ in self?.removeAll() }
+    }
+
+    /// [EN] The parsed file, or nil for a file that is not local or cannot be read. [CN] 解析后的文件；不是本地文件或无法读取时为 nil。
+    func file(at url: URL) -> RiveFile? {
+        guard url.isFileURL else { return nil }
+        let path = url.path
+        let now = CACurrentMediaTime()
+        lock.lock()
+        let known = keys[path]
+        lock.unlock()
+        let key: String
+        if let known, now - known.read < 1 {
+            key = known.key
+        } else {
+            guard let attributes = try? FileManager.default.attributesOfItem(atPath: path) else {
+                lock.lock()
+                keys[path] = nil
+                lock.unlock()
+                return nil
+            }
+            let size = (attributes[.size] as? NSNumber)?.int64Value ?? -1
+            let modified = (attributes[.modificationDate] as? Date)?.timeIntervalSince1970 ?? 0
+            key = "\(path)|\(size)|\(modified)"
+        }
+        lock.lock()
+        if known?.key != key || now - (known?.read ?? 0) >= 1 { keys[path] = (key, now) }
+        if let file = files[key] {
+            order.removeAll { $0 == key }
+            order.append(key)
+            lock.unlock()
+            return file
+        }
+        lock.unlock()
+        guard let data = try? Data(contentsOf: url), let file = try? RiveFile(data: data, loadCdn: false) else {
+            return nil
+        }
+        lock.lock()
+        files[key] = file
+        order.removeAll { $0 == key }
+        order.append(key)
+        while order.count > limit {
+            files[order.removeFirst()] = nil
+        }
+        lock.unlock()
+        return file
+    }
+
+    func removeAll() {
+        lock.lock()
+        files.removeAll()
+        order.removeAll()
+        keys.removeAll()
+        lock.unlock()
     }
 }
 #endif

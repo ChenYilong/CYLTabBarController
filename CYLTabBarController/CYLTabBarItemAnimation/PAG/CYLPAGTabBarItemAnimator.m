@@ -97,8 +97,21 @@
     return (CGFloat)[self.pagView getProgress];
 }
 
+- (void)pausePlayback {
+    [self.pagView pause];
+}
+
+- (void)resumePlayback {
+    [self.pagView play];
+}
+
 - (void)setProgress:(CGFloat)progress {
     PAGView *pagView = self.pagView;
+    // [EN] The frame already drawn is not rendered again (the resting progress after the first flush, issue #9 of
+    //      CollectionViewClassifyMenu). [CN] 已绘制的帧不再重新渲染（首次 flush 之后的静止进度，CollectionViewClassifyMenu issue #9）。
+    if (!pagView || fabs([pagView getProgress] - progress) <= 1e-6) {
+        return;
+    }
     [pagView setProgress:progress];
     [pagView flush];
 }
