@@ -110,7 +110,7 @@ final class CYLUnselectedTintLiquidGlassTests: XCTestCase {
         //      value, `cyl_unselectedItemTintColor` returns what the app set.
         // [CN] UIKit 绘制玻璃 TabBar 时会读取 getter，读到的颜色会让标题变黑：getter 保持 UIKit 的值，`cyl_unselectedItemTintColor` 返回 App 设置的值。
         XCTAssertNil(tabBar.unselectedItemTintColor)
-        XCTAssertEqual(tabBar.cyl_unselectedItemTintColor, .systemRed)
+        XCTAssertEqual(tabBar.cylUnselectedItemTintColor, .systemRed)
     }
 
     func testBeforeGlassTheGetterReturnsTheColorAsSet() {
@@ -120,7 +120,7 @@ final class CYLUnselectedTintLiquidGlassTests: XCTestCase {
         tabBar.unselectedItemTintColor = .systemRed
 
         XCTAssertEqual(tabBar.unselectedItemTintColor, .systemRed)
-        XCTAssertEqual(tabBar.cyl_unselectedItemTintColor, .systemRed)
+        XCTAssertEqual(tabBar.cylUnselectedItemTintColor, .systemRed)
     }
 
     func testTheSwitchStillTurnsItOffOnLiquidGlass() {
