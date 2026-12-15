@@ -64,3 +64,74 @@ final class CYLFlatDesignDelegateTests: XCTestCase {
         window.isHidden = true
     }
 }
+
+/**
+ [EN] Issue 855: on Liquid Glass UIKit ignores `UITabBar.unselectedItemTintColor`, so the unselected titles stayed black. `CYLTabBar` writes
+      that color (and only that one) into the item appearances on glass too; before glass it writes all the classic styles.
+ [CN] Issue 855：液态玻璃下 UIKit 会忽略 `UITabBar.unselectedItemTintColor`，未选中标题一直是黑色。`CYLTabBar` 在玻璃下也把该颜色（且只写该颜色）
+      写入 item appearance；玻璃之前则写入全部经典样式。
+ */
+final class CYLUnselectedTintLiquidGlassTests: XCTestCase {
+
+    override func tearDown() {
+        CYLUtils.liquidGlassActiveOverride = nil
+        super.tearDown()
+    }
+
+    private func itemAppearances(_ appearance: UITabBarAppearance) -> [UITabBarItemAppearance] {
+        [appearance.stackedLayoutAppearance, appearance.inlineLayoutAppearance, appearance.compactInlineLayoutAppearance]
+    }
+
+    func testTheUnselectedColorReachesTheAppearanceOnLiquidGlassAndNothingElseDoes() {
+        CYLUtils.liquidGlassActiveOverride = true
+        let tabBar = CYLTabBar(frame: CGRect(x: 0, y: 0, width: 390, height: 83))
+        let backgroundBefore = tabBar.standardAppearance.backgroundColor
+
+        tabBar.unselectedItemTintColor = .systemRed
+        tabBar.tintColor = .systemOrange
+        tabBar.barTintColor = .systemYellow
+
+        for itemAppearance in itemAppearances(tabBar.standardAppearance) {
+            XCTAssertEqual(itemAppearance.normal.titleTextAttributes[.foregroundColor] as? UIColor, .systemRed, "the unselected title")
+            XCTAssertEqual(itemAppearance.normal.iconColor, .systemRed, "the unselected icon")
+            XCTAssertNotEqual(itemAppearance.selected.iconColor, .systemOrange, "the selected tint stays the system's on glass")
+        }
+        XCTAssertEqual(tabBar.standardAppearance.backgroundColor, backgroundBefore, "the bar background stays the system's on glass")
+
+        // [EN] Both appearances carry it: the glass bar uses `scrollEdgeAppearance` at the scroll edge, whose default ignores the color.
+        // [CN] 两个 appearance 都带有该颜色：玻璃 TabBar 在滚动边缘使用 `scrollEdgeAppearance`，其默认值不含该颜色。
+        let edge = tabBar.scrollEdgeAppearance
+        XCTAssertNotNil(edge, "a scroll edge appearance exists on glass")
+        for itemAppearance in itemAppearances(edge ?? UITabBarAppearance()) {
+            XCTAssertEqual(itemAppearance.normal.titleTextAttributes[.foregroundColor] as? UIColor, .systemRed, "the unselected title at the scroll edge")
+        }
+
+        // [EN] UIKit reads the getter while it draws the glass bar, and a color read there makes the titles black: the getter stays UIKit's
+        //      value, `cyl_unselectedItemTintColor` returns what the app set.
+        // [CN] UIKit 绘制玻璃 TabBar 时会读取 getter，读到的颜色会让标题变黑：getter 保持 UIKit 的值，`cyl_unselectedItemTintColor` 返回 App 设置的值。
+        XCTAssertNil(tabBar.unselectedItemTintColor)
+        XCTAssertEqual(tabBar.cyl_unselectedItemTintColor, .systemRed)
+    }
+
+    func testBeforeGlassTheGetterReturnsTheColorAsSet() {
+        CYLUtils.liquidGlassActiveOverride = false
+        let tabBar = CYLTabBar(frame: CGRect(x: 0, y: 0, width: 390, height: 83))
+
+        tabBar.unselectedItemTintColor = .systemRed
+
+        XCTAssertEqual(tabBar.unselectedItemTintColor, .systemRed)
+        XCTAssertEqual(tabBar.cyl_unselectedItemTintColor, .systemRed)
+    }
+
+    func testTheSwitchStillTurnsItOffOnLiquidGlass() {
+        CYLUtils.liquidGlassActiveOverride = true
+        let tabBar = CYLTabBar(frame: CGRect(x: 0, y: 0, width: 390, height: 83))
+        tabBar.syncsClassicStylesToAppearance = false
+
+        tabBar.unselectedItemTintColor = .systemRed
+
+        for itemAppearance in itemAppearances(tabBar.standardAppearance) {
+            XCTAssertNotEqual(itemAppearance.normal.titleTextAttributes[.foregroundColor] as? UIColor, .systemRed)
+        }
+    }
+}

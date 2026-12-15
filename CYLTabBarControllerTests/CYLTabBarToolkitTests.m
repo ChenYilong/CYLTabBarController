@@ -105,6 +105,7 @@
     if ([CYLUtils isLiquidGlassActive]) {
         // [EN] Liquid Glass: the system draws the bar, nothing is synced. [CN] 液态玻璃：由系统绘制 TabBar，不同步。
         XCTAssertNotEqualObjects(appearance.stackedLayoutAppearance.selected.iconColor, UIColor.systemOrangeColor);
+        XCTAssertEqualObjects(appearance.stackedLayoutAppearance.normal.titleTextAttributes[NSForegroundColorAttributeName], UIColor.systemGrayColor, @"issue 855: only the unselected color is synced on glass");
         return;
     }
     XCTAssertEqualObjects(appearance.stackedLayoutAppearance.selected.iconColor, UIColor.systemOrangeColor);

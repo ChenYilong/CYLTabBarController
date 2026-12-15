@@ -34,8 +34,8 @@ open class CYLTabBar: UITabBar, UIGestureRecognizerDelegate {
 
     /**
      [EN] When YES (default, set by the shared init), each classic setter also writes its value into `standardAppearance`
-          (and `scrollEdgeAppearance` when there is one); not with Liquid Glass. NO keeps UIKit's own behavior.
-     [CN] 为 YES（默认，由共用初始化设置）时，每个经典 setter 同时写入 `standardAppearance`（存在 `scrollEdgeAppearance` 时也写入）；液态玻璃时不写。
+          (and `scrollEdgeAppearance` when there is one); with Liquid Glass only `unselectedItemTintColor` (issue 855). NO keeps UIKit's own behavior.
+     [CN] 为 YES（默认，由共用初始化设置）时，每个经典 setter 同时写入 `standardAppearance`（存在 `scrollEdgeAppearance` 时也写入）；液态玻璃时只写 `unselectedItemTintColor`（issue 855）。
           设为 NO 保持 UIKit 原有行为。
      */
     @objc public var syncsClassicStylesToAppearance = false
@@ -145,14 +145,30 @@ open class CYLTabBar: UITabBar, UIGestureRecognizerDelegate {
         }
     }
 
+    /**
+     [EN] On Liquid Glass (issue 855) the getter returns UIKit's own value, not the color the app set: UIKit reads the getter while it
+          draws the glass bar, and a color it reads there makes the unselected titles black. The app's color is in the appearances and in
+          `cyl_unselectedItemTintColor`.
+     [CN] 液态玻璃下（issue 855）getter 返回 UIKit 自己的值，而不是 App 设置的颜色：UIKit 绘制玻璃 TabBar 时会读取 getter，读到的颜色会让
+          未选中标题变黑。App 的颜色在 appearance 中，也可通过 `cyl_unselectedItemTintColor` 读取。
+     */
     open override var unselectedItemTintColor: UIColor? {
         get { super.unselectedItemTintColor }
         set {
-            let previous = super.unselectedItemTintColor
+            let previous = cylGlassUnselectedItemTintColor ?? super.unselectedItemTintColor
+            if cylKeepUnselectedItemTintColorOutOfUIKit(newValue, previous: previous) {
+                return
+            }
             super.unselectedItemTintColor = newValue
             cylTabBarSyncUnselectedItemTintColor(newValue, previous: previous)
         }
     }
+
+    /**
+     [EN] The unselected color the app asked for: `unselectedItemTintColor` as set, also on Liquid Glass where that getter shows UIKit's value.
+     [CN] App 要求的未选中颜色：设置的 `unselectedItemTintColor`；液态玻璃下该 getter 返回 UIKit 的值，这里仍返回设置的值。
+     */
+    @objc public var cyl_unselectedItemTintColor: UIColor? { cylGlassUnselectedItemTintColor ?? unselectedItemTintColor }
 
     open override var barTintColor: UIColor? {
         get { super.barTintColor }
