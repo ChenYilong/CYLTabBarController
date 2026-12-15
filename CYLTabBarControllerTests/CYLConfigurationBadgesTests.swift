@@ -62,6 +62,18 @@ final class CYLConfigurationBadgesTests: XCTestCase {
         return controller
     }
 
+    /// [EN] Lays out, then runs the run loop until `condition` holds, for at most `timeout` seconds (a fixed pause is too short in a loaded run).
+    /// [CN] 先布局，再运行 RunLoop 直到 `condition` 成立，最多 `timeout` 秒（负载高时固定等待太短）。
+    private func settle(_ controller: UIViewController, until condition: () -> Bool, timeout: TimeInterval = 8) {
+        controller.view.setNeedsLayout()
+        controller.view.layoutIfNeeded()
+        let deadline = Date(timeIntervalSinceNow: timeout)
+        while !condition() && Date() < deadline {
+            RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.05))
+            controller.view.layoutIfNeeded()
+        }
+    }
+
     private func settle(_ controller: UIViewController, _ seconds: TimeInterval = 1.2) {
         controller.view.setNeedsLayout()
         controller.view.layoutIfNeeded()
@@ -292,7 +304,9 @@ final class CYLConfigurationBadgesTests: XCTestCase {
         XCTAssertEqual(hex(skinned.cyl_badgeBackgroundColor), "#00FF00", "the skin's color")
         XCTAssertEqual(skinned.cyl_badgeCenterOffset, CGPoint(x: 3, y: 4), "the skin's offset")
         switchSkin(controller, manager: manager, to: "dark")
-        settle(controller)
+        // [EN] Wait for the restyled badge instead of a fixed pause: a loaded full run can be slower than 1.2 s.
+        // [CN] 等待角标完成重新着色，而不是固定等待：负载高的完整测试可能慢于 1.2 秒。
+        settle(controller, until: { self.host(controller.viewControllers![1]).map { self.hex($0.cyl_badgeBackgroundColor) == "#0000FF" } ?? false })
         let skinnedAfter = try XCTUnwrap(host(controller.viewControllers![1]))
         XCTAssertEqual(hex(skinnedAfter.cyl_badgeBackgroundColor), "#0000FF", "a skin switch restyles the badge")
         XCTAssertEqual(skinnedAfter.cyl_badgeCenterOffset, CGPoint(x: 5, y: 6))
