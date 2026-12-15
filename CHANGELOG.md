@@ -7,6 +7,11 @@
 - **[EN]** `UITabBarItem.cyl_tapBlock` (`(UITabBarItem) -> Void`): a tap on that tab runs the block instead of selecting the tab, and the delegate is not called; it wins over the controller's `cyl_customTabActionHandler` for this item. nil (the default) changes nothing. Same name as `CYLTabBarItem.cyl_tapBlock` on Android.
 - **[CN]** `UITabBarItem.cyl_tapBlock`（`(UITabBarItem) -> Void`）：点击该 Tab 时执行此 block，而不是选中该 Tab，也不调用 delegate；对此 item 优先于控制器的 `cyl_customTabActionHandler`。nil（默认）不改变任何行为。与 Android 的 `CYLTabBarItem.cyl_tapBlock` 同名。
 
+### Added: a standalone tab bar on Android (`CYLTabBar.items`) / 新增：Android 单独使用的 TabBar（`CYLTabBar.items`）
+
+- **[EN]** `CYLTabBar` can be used without a `CYLTabBarController`: set `items`, the bar is drawn in the FlatDesign style. A tap on an enabled item runs its new `CYLTabBarItem.cyl_tapBlock`, or, without one, selects it and calls `CYLFlatDesignTabBarDelegate.tabBar_didSelectItem` (the Android twin of the iOS `CYLFlatDesignTabBar`). A disabled item ignores taps. A browser page needs this for back, forward and new page.
+- **[CN]** `CYLTabBar` 可不带 `CYLTabBarController` 单独使用：设置 `items` 即以扁平样式绘制。点击可用的 item 会执行新增的 `CYLTabBarItem.cyl_tapBlock`；没有时选中该 item 并调用 `CYLFlatDesignTabBarDelegate.tabBar_didSelectItem`（对应 iOS 的 `CYLFlatDesignTabBar`）。不可用的 item 忽略点击。浏览器页面的后退、前进、新建页面需要它。
+
 ### Fixed: the plus button of a routed configuration in CYLTabBarHostView / 修复：CYLTabBarHostView 中路由配置的 PlusButton
 
 - **[EN]** `CYLTabBarHostView` (iOS and Android, so the React Native and Flutter components) reads `CYLTabBarControllerConfigurationRoute` / `CYLTabBarControllerManifestRoute` before it sets the plus button's tap action, so a plus button that only the routed file describes now gets taps. On iOS the tap action that the host view gives as a block was dropped by `as?`; it is now reinterpreted as the block it is (as the page provider is). Its page reports index -1 with `CYLTabBarItemIdentifier`, else `CYLTabBarItemPageIdentifier`. A plus button whose image name resolves to nothing is shown with the library's default icon (Android `cyl_tab_more`, iOS the system "ellipsis") and a warning, instead of not at all; with no image named it is still not registered. Details: docs/Cross-Platform-Components.md, "How it works".

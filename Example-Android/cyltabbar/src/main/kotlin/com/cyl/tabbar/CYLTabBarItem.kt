@@ -119,6 +119,15 @@ class CYLTabBarItem(attributes: Map<String, Any?> = emptyMap()) {
      */
     var cyl_doubleTapBlock: ((CYLTabBarItem, Int) -> Unit)? = null
     /**
+     * [EN] `cyl_tapBlock`: the item's own click action, called with the item. In a `CYLTabBar` used on its own
+     *      (`CYLTabBar.items`) a tap on an enabled item runs it instead of selecting the item, and the bar's delegate is not
+     *      told (as a `CYLCustomTabAction` tab of a controller). Ignored in a bar owned by a controller: use `CYLCustomTabAction` there.
+     * [CN] item 自己的点击动作，参数为该 item。在单独使用的 `CYLTabBar`（`CYLTabBar.items`）中，点击可用的 item 会执行它，
+     *      而不是选中该 item，也不通知 TabBar 的代理（与控制器中的 `CYLCustomTabAction` Tab 相同）。由控制器持有的 TabBar 忽略它：
+     *      那里请使用 `CYLCustomTabAction`。
+     */
+    var cyl_tapBlock: ((CYLTabBarItem) -> Unit)? = null
+    /**
      * [EN] `cyl_viewDidLayoutSubviewsBlock`: called after the tab bar laid the tab's button out. [CN] 该 Tab 按钮布局完成后的回调。
      */
     var cyl_viewDidLayoutSubviewsBlock: ((CYLTabBar, CYLTabBarItem, Int) -> Unit)? = null

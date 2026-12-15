@@ -1,7 +1,7 @@
 import {
   CYLConfiguration, CYLIndexPath, CYLMenuFoldControlKey, CYLMenuStyleKey, CYLTagItemKey, CYLTagListKey, CYLTagListState,
   CYLTagSectionKey
-} from '@cyl/classifymenu';
+} from 'cyl-collection-view-classify-menu';
 import { DemoRow, DemoSection } from './DemoRows';
 
 /**
