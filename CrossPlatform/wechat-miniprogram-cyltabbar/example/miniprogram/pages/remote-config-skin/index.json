@@ -1,0 +1,8 @@
+{
+  "navigationBarTitleText": "Remote Config Skins",
+  "usingComponents": {
+    "cyl-tab-bar": "cyl-tabbar-miniprogram/cyl-tab-bar/index",
+    "cyl-tab-bar-item": "cyl-tabbar-miniprogram/cyl-tab-bar-item/index",
+    "cyl-tag-list": "cyl-tag-list-miniprogram/cyl-tag-list/cyl-tag-list"
+  }
+}

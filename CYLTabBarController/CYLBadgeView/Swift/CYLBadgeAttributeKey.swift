@@ -96,7 +96,8 @@ extension UIView {
         if let radius = Self.cylBadgeNumber(attributes[CYLBadgeAttributeKey.radius]) { cyl_badgeRadius = CGFloat(radius) }
         if let offset = Self.cylBadgePoint(attributes[CYLBadgeAttributeKey.centerOffset]) { cyl_badgeCenterOffset = offset }
         if let maximum = Self.cylBadgeNumber(attributes[CYLBadgeAttributeKey.maximumNumber]) { cyl_badgeMaximumBadgeNumber = Int(maximum) }
-        if let respects = attributes[CYLBadgeAttributeKey.respectsReduceMotion] as? Bool { cyl_badgeRespectsReduceMotion = respects }
+        // [EN] A Protobuf map gives "true" / "false" (PR #813 step 4, as Android). [CN] Protobuf 的 map 给出 "true" / "false"（PR #813 第 4 步，与 Android 相同）。
+        if let respects = Self.cylBadgeBool(attributes[CYLBadgeAttributeKey.respectsReduceMotion]) { cyl_badgeRespectsReduceMotion = respects }
         if let size = Self.cylBadgeSize(attributes[CYLBadgeAttributeKey.minimumSize]) { cylBadgeMinimumSize = size }
         if let insets = Self.cylBadgeInsets(attributes[CYLBadgeAttributeKey.contentInsets]) { cylBadgeContentInsets = insets }
         if let text = attributes[CYLBadgeAttributeKey.accessibilityDescription] as? String { cylBadgeAccessibilityDescription = text }
@@ -119,6 +120,15 @@ extension UIView {
         let b = CGFloat((rgba >> (hasAlpha ? 8 : 0)) & 0xFF) / 255
         let a = hasAlpha ? CGFloat(rgba & 0xFF) / 255 : 1
         return UIColor(red: r, green: g, blue: b, alpha: a)
+    }
+
+    private static func cylBadgeBool(_ value: Any?) -> Bool? {
+        if let bool = value as? Bool { return bool }
+        switch (value as? String)?.lowercased() {
+        case "true", "yes", "1": return true
+        case "false", "no", "0": return false
+        default: return nil
+        }
     }
 
     private static func cylBadgeNumber(_ value: Any?) -> Double? {
@@ -160,7 +170,9 @@ extension UIView {
         if let pair = value as? [Any], pair.count == 2, let x = (pair[0] as? NSNumber)?.doubleValue, let y = (pair[1] as? NSNumber)?.doubleValue {
             return CGPoint(x: x, y: y)
         }
-        if let point = value as? NSValue { return point.cgPointValue }
+        // [EN] Only a boxed CGPoint: an NSNumber is an NSValue too, and `cgPointValue` of it raised (rule 7, PR #813 step 4).
+        // [CN] 仅接受封装的 CGPoint：NSNumber 也是 NSValue，对其调用 `cgPointValue` 会抛出异常（规则 7，PR #813 第 4 步）。
+        if let point = cylBadgeValue(value, type: "CGPoint") { return point.cgPointValue }
         if let text = value as? String, text.hasPrefix("{") { return NSCoder.cgPoint(for: text) }
         return nil
     }

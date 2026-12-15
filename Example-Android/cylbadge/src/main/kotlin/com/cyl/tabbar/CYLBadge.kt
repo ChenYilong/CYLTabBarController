@@ -35,6 +35,17 @@ private fun badgeResourceId(context: Context, name: String, type: String): Int =
     badgeResourceIds.getOrPut("$type/$name") { context.resources.getIdentifier(name, type, context.packageName) }
 
 /**
+ * [EN] The library text `name` in [CYLLocalization.language], else `english` (formatted with `arguments`) when the app has no such resource:
+ *      resource shrinking once removed them and `getString(0)` crashed the app (res/raw/cyl_badge_keep.xml now keeps them).
+ * [CN] [CYLLocalization.language] 中名为 `name` 的库文字；App 中没有该资源时为 `english`（用 `arguments` 格式化）：资源压缩曾删除它们，
+ *      `getString(0)` 使 App 崩溃（现在 res/raw/cyl_badge_keep.xml 保留它们）。
+ */
+private fun badgeString(context: Context, name: String, english: String, vararg arguments: Any): String {
+    val id = badgeResourceId(context, name, "string")
+    return if (id != 0) CYLLocalization.string(context, id, *arguments) else english.format(*arguments)
+}
+
+/**
  * [EN] The badge debugging build option (docs/Badge-Debugging.md), a generated bool resource; false when it is absent.
  * [CN] 角标调试编译选项（docs/Badge-Debugging.md），是一个生成的 bool 资源；不存在时为 false。
  */
@@ -343,9 +354,9 @@ val View.cylBadgeState: CYLBadgeState
  */
 fun CYLBadgeAccessibilityDescription(context: Context, value: String?): String? = when {
     value == null -> null
-    value.isEmpty() -> CYLLocalization.string(context, badgeResourceId(context, "cyl_badge_new_content", "string"))
+    value.isEmpty() -> badgeString(context, "cyl_badge_new_content", "New content")
     Regex("^[0-9]+\\+?$").matches(value) ->
-        if ((value.trimEnd('+').toLongOrNull() ?: 0L) > 0L) CYLLocalization.string(context, badgeResourceId(context, "cyl_badge_new_messages", "string"), value) else null
+        if ((value.trimEnd('+').toLongOrNull() ?: 0L) > 0L) badgeString(context, "cyl_badge_new_messages", "%1\$s new messages", value) else null
     else -> value
 }
 
@@ -389,8 +400,8 @@ fun View.cylShowBadgeValue(value: String, animationType: CYLEnums.CYLBadgeAnimat
         number != null && number <= 0 -> null
         // [EN] "new" / "NEW" are tokens, shown in [CYLLocalization.language], as iOS `-cyl_showNewBadge:`.
         // [CN] "new" / "NEW" 是标记，使用 [CYLLocalization.language] 显示，与 iOS `-cyl_showNewBadge:` 相同。
-        value == "new" -> CYLLocalization.string(context, badgeResourceId(context, "cyl_badge_new_lowercase", "string"))
-        value == "NEW" -> CYLLocalization.string(context, badgeResourceId(context, "cyl_badge_new_uppercase", "string"))
+        value == "new" -> badgeString(context, "cyl_badge_new_lowercase", "new")
+        value == "NEW" -> badgeString(context, "cyl_badge_new_uppercase", "NEW")
         else -> value
     }
     if (number != null && number <= 0) {

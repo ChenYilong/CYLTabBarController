@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  [EN] CYLAnimatedItemResources finds the module's resources by name (Resources.getIdentifier), because the React Native and Flutter
+       wrappers compile its sources into their own namespace. Kept here so an app built with isShrinkResources = true does not remove them.
+  [CN] CYLAnimatedItemResources 按名称（Resources.getIdentifier）查找本模块的资源，因为 React Native 与 Flutter 封装把它的源码编译进自己的
+       命名空间。这里保留它们，使以 isShrinkResources = true 构建的 App 不会删除这些资源。
+-->
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@drawable/cyl_animated_item_*,@id/cyl_*" />

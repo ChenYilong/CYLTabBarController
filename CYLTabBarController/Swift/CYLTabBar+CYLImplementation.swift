@@ -90,6 +90,13 @@ final class CYLTabBarStorage: NSObject {
     var animationPlayingObserver: NSObjectProtocol?
     /// [EN] While the library sets a classic style for itself: not synced to the appearances. [CN] 本库自己设置经典样式期间：不同步到 appearance。
     var isSettingClassicStyleInternally = false
+    /// [EN] Issue 855: on Liquid Glass the app's `unselectedItemTintColor` is kept here, not handed to UIKit: a color assigned to UIKit
+    ///      makes it draw the unselected titles black whatever the appearance says (measured on iOS 26.1), while the appearance
+    ///      alone, with the color the layout presets, draws them in the app's color. The getter returns this value.
+    /// [CN] Issue 855：液态玻璃下，App 设置的 `unselectedItemTintColor` 保存在这里，不交给 UIKit：交给 UIKit 的颜色会让它把未选中标题画成黑色
+    ///      （不管 appearance 怎么写，iOS 26.1 实测）；只用 appearance，配合布局预设的颜色，才会用 App 的颜色绘制。getter 返回该值。
+    var glassUnselectedItemTintColor: UIColor?
+    var didPresetUnselectedItemTintColor = false
     /// [EN] The platter width when titles were last cut. [CN] 上次截断标题时的 platter 宽度。
     var cutPlatterWidth: CGFloat = 0
 
@@ -386,9 +393,12 @@ extension CYLTabBar {
     // MARK: - [EN] Classic styles and UITabBarAppearance [CN] 经典样式与 UITabBarAppearance
 
     private func cylPresetUnselectedItemTintColor() {
-        if unselectedItemTintColor != nil {
+        // [EN] On Liquid Glass the getter may return the app's kept color (issue 855) while UIKit's own value is still nil: preset once. [CN] 液态玻璃下 getter 可能返回 App 保存的颜色（issue 855），而 UIKit 自己的值仍为 nil：只预设一次。
+        let storage = cylTabBarStorage
+        if storage.glassUnselectedItemTintColor == nil ? unselectedItemTintColor != nil : storage.didPresetUnselectedItemTintColor {
             return
         }
+        storage.didPresetUnselectedItemTintColor = true
         var tabLabelTextColor = UIColor.cyl_systemGray
         for childView in cylTabBarStorage.tabBarButtonArray where !childView.isSelected {
             if childView.cylTabEffectView() != nil, let label = childView.cylTabLabel() {
@@ -405,7 +415,6 @@ extension CYLTabBar {
             }
         }
         // [EN] The color the items already show: not an app's style to sync. [CN] item 当前已显示的颜色：不是需要同步的 App 样式。
-        let storage = cylTabBarStorage
         storage.isSettingClassicStyleInternally = true
         unselectedItemTintColor = tabLabelTextColor
         storage.isSettingClassicStyleInternally = false
@@ -415,19 +424,26 @@ extension CYLTabBar {
      * [EN] Since iOS 13, once a tab bar uses `UITabBarAppearance` (any `standardAppearance = ...`), UIKit ignores the classic
      *      styles (`tintColor`, `barTintColor`, `unselectedItemTintColor`, `backgroundImage`, `shadowImage`, `barStyle`).
      *      Each classic setter therefore also writes its value into `standardAppearance` (and `scrollEdgeAppearance` when
-     *      there is one), so both ways of styling keep working together. Only a value that changed is written. Not with
-     *      Liquid Glass, where the system draws the bar, nor while `syncsClassicStylesToAppearance` is NO.
+     *      there is one), so both ways of styling keep working together. Only a value that changed is written. Not while
+     *      `syncsClassicStylesToAppearance` is NO. With Liquid Glass, where the system draws the bar, only `unselectedItemTintColor`
+     *      is written (the unselected title and icon colors, which UIKit ignores on glass, issue 855); the other styles are not.
      * [CN] iOS 13 起，TabBar 一旦使用 `UITabBarAppearance`（任何 `standardAppearance = ...`），UIKit 就会忽略经典样式（`tintColor`、
      *      `barTintColor`、`unselectedItemTintColor`、`backgroundImage`、`shadowImage`、`barStyle`）。因此每个经典 setter 同时把值写入
-     *      `standardAppearance`（存在 `scrollEdgeAppearance` 时也写入），两种设置方式可以同时使用。只写入发生变化的值。液态玻璃（由系统
-     *      绘制 TabBar）以及 `syncsClassicStylesToAppearance` 为 NO 时不同步。
+     *      `standardAppearance`（存在 `scrollEdgeAppearance` 时也写入），两种设置方式可以同时使用。只写入发生变化的值。`syncsClassicStylesToAppearance`
+     *      为 NO 时不同步。液态玻璃（由系统绘制 TabBar）下只写入 `unselectedItemTintColor`（未选中的标题与图标颜色，UIKit 在玻璃下会忽略它，
+     *      issue 855），其他样式不写入。
      */
-    private func cylShouldSyncClassicStyle() -> Bool {
-        syncsClassicStylesToAppearance && !cylTabBarStorage.isSettingClassicStyleInternally && !CYLUtils.isLiquidGlassActive()
+    /// [EN] `allowingLiquidGlass`: the unselected item color, which UIKit ignores on Liquid Glass (issue 855), so it must reach the
+    ///      appearance there too; the bar's own look (background, shadow, blur, selected tint) stays the system's on glass.
+    /// [CN] `allowingLiquidGlass`：未选中 item 的颜色。液态玻璃下 UIKit 会忽略它（issue 855），因此也要写入 appearance；
+    ///      TabBar 自身的外观（背景、阴影、模糊、选中色）在玻璃下仍由系统决定。
+    private func cylShouldSyncClassicStyle(allowingLiquidGlass: Bool = false) -> Bool {
+        syncsClassicStylesToAppearance && !cylTabBarStorage.isSettingClassicStyleInternally && (allowingLiquidGlass || !CYLUtils.isLiquidGlassActive())
     }
 
     private func cylSyncClassicStyle(bar barBlock: ((UITabBarAppearance) -> Void)?,
-                                     item itemBlock: ((UITabBarItemAppearance) -> Void)?) {
+                                     item itemBlock: ((UITabBarItemAppearance) -> Void)?,
+                                     ensuringScrollEdge: Bool = false) {
         let apply: (UITabBarAppearance) -> Void = { appearance in
             barBlock?(appearance)
             if let itemBlock {
@@ -440,6 +456,9 @@ extension CYLTabBar {
         if let scrollEdgeAppearance = scrollEdgeAppearance?.copy() {
             apply(scrollEdgeAppearance)
             self.scrollEdgeAppearance = scrollEdgeAppearance
+        } else if ensuringScrollEdge {
+            // [EN] Liquid Glass draws the bar at the scroll edge with `scrollEdgeAppearance`, whose default ignores the unselected color. [CN] 液态玻璃在滚动边缘使用 `scrollEdgeAppearance`，其默认值不含未选中颜色。
+            self.scrollEdgeAppearance = standardAppearance.copy()
         }
     }
 
@@ -455,11 +474,23 @@ extension CYLTabBar {
 
     @objc(cyl_tabBarSyncUnselectedItemTintColor:previous:)
     func cylTabBarSyncUnselectedItemTintColor(_ color: UIColor?, previous: UIColor?) {
-        guard color != previous, cylShouldSyncClassicStyle() else { return }
-        cylSyncClassicStyle(bar: nil) { itemAppearance in
+        guard color != previous, cylShouldSyncClassicStyle(allowingLiquidGlass: true) else { return }
+        cylSyncClassicStyle(bar: nil, item: { itemAppearance in
             itemAppearance.normal.iconColor = color
             itemAppearance.normal.titleTextAttributes = cylTitleAttributesWithColor(itemAppearance.normal.titleTextAttributes, color)
-        }
+        }, ensuringScrollEdge: CYLUtils.isLiquidGlassActive())
+    }
+
+    /// [EN] Issue 855: the value the app set on Liquid Glass (see `glassUnselectedItemTintColor`), if any. [CN] Issue 855：液态玻璃下 App 设置的值（见 `glassUnselectedItemTintColor`），没有则为 nil。
+    var cylGlassUnselectedItemTintColor: UIColor? { cylTabBarStorage.glassUnselectedItemTintColor }
+
+    /// [EN] On Liquid Glass: keeps the app's color, writes it into the appearances and does not hand it to UIKit; true when it did. [CN] 液态玻璃下：保存 App 的颜色、写入 appearance，不交给 UIKit；已处理时返回 true。
+    func cylKeepUnselectedItemTintColorOutOfUIKit(_ color: UIColor?, previous: UIColor?) -> Bool {
+        let storage = cylTabBarStorage
+        guard CYLUtils.isLiquidGlassActive(), !storage.isSettingClassicStyleInternally else { return false }
+        storage.glassUnselectedItemTintColor = color
+        cylTabBarSyncUnselectedItemTintColor(color, previous: previous)
+        return true
     }
 
     @objc(cyl_tabBarSyncBarTintColor:previous:)

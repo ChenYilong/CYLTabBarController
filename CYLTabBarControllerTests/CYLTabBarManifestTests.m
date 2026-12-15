@@ -25,6 +25,26 @@ static NSData *CYLTestPNG(void) {
 @property (nonatomic, strong) NSMutableArray<NSString *> *events;
 @end
 
+/// [EN] Answers requests to https://manifest.test with `body`; nothing else is served. [CN] 用 `body` 回答对 https://manifest.test 的请求，不提供其他内容。
+@interface CYLManifestStubProtocol : NSURLProtocol
+@property (class, nonatomic, copy) NSData *body;
+@end
+
+@implementation CYLManifestStubProtocol
+static NSData *CYLManifestStubBody;
++ (NSData *)body { return CYLManifestStubBody; }
++ (void)setBody:(NSData *)body { CYLManifestStubBody = [body copy]; }
++ (BOOL)canInitWithRequest:(NSURLRequest *)request { return [request.URL.host isEqualToString:@"manifest.test"]; }
++ (NSURLRequest *)canonicalRequestForRequest:(NSURLRequest *)request { return request; }
+- (void)startLoading {
+    NSHTTPURLResponse *response = [[NSHTTPURLResponse alloc] initWithURL:self.request.URL statusCode:200 HTTPVersion:@"HTTP/1.1" headerFields:@{ @"Content-Type" : @"application/json" }];
+    [self.client URLProtocol:self didReceiveResponse:response cacheStoragePolicy:NSURLCacheStorageNotAllowed];
+    [self.client URLProtocol:self didLoadData:CYLManifestStubBody ?: NSData.data];
+    [self.client URLProtocolDidFinishLoading:self];
+}
+- (void)stopLoading {}
+@end
+
 @implementation CYLTabBarManifestTests
 
 - (void)setUp {
@@ -60,10 +80,10 @@ static NSData *CYLTestPNG(void) {
     }
     NSArray *assets = @[
         @{ @"key" : @"home", @"theme" : @"light", @"state" : @"normal", @"path" : @"light/home@3x.png", @"hash" : [self hashOf:@"Skins/2.1.0/light/home@3x.png"] },
-        @{ @"key" : @"home", @"theme" : @"light", @"state" : @"selected", @"path" : @"light/home_selected@3x.png" },
-        @{ @"key" : @"home", @"theme" : @"dark", @"state" : @"normal", @"path" : @"dark/home@3x.png" },
-        @{ @"key" : @"me", @"theme" : @"light", @"state" : @"normal", @"path" : @"light/me@3x.png" },
-        @{ @"key" : @"plus", @"theme" : @"light", @"state" : @"normal", @"path" : @"light/plus@3x.png" },
+        @{ @"key" : @"home", @"theme" : @"light", @"state" : @"selected", @"path" : @"light/home_selected@3x.png", @"hash" : [self hashOf:@"Skins/2.1.0/light/home_selected@3x.png"] },
+        @{ @"key" : @"home", @"theme" : @"dark", @"state" : @"normal", @"path" : @"dark/home@3x.png", @"hash" : [self hashOf:@"Skins/2.1.0/dark/home@3x.png"] },
+        @{ @"key" : @"me", @"theme" : @"light", @"state" : @"normal", @"path" : @"light/me@3x.png", @"hash" : [self hashOf:@"Skins/2.1.0/light/me@3x.png"] },
+        @{ @"key" : @"plus", @"theme" : @"light", @"state" : @"normal", @"path" : @"light/plus@3x.png", @"hash" : [self hashOf:@"Skins/2.1.0/light/plus@3x.png"] },
     ];
     return [@{
         @"schemaVersion" : @1, @"id" : @"test-manifest", @"version" : @"2.1.0",
@@ -297,6 +317,54 @@ static NSData *CYLTestPNG(void) {
         [done fulfill];
     }];
     [self waitForExpectations:@[ done ] timeout:10];
+}
+
+/// [EN] Owner decision of 2026-12-13 (pull request 813): every asset needs a hash, also in a manifest loaded from its own URL; a manifest
+///      that came from an http or https URL may not name file: assets (checked on the resolved URL, before any request).
+/// [CN] 2026-12-13 所有者决定（PR 813）：每个资源都需要哈希，也包括从自己 URL 加载的清单；来自 http 或 https URL 的清单不得指定 file: 资源（按解析后的 URL 在发出任何请求之前检查）。
+- (void)testEveryAssetNeedsAHashAndANetworkManifestNamesNoFileAssets {
+    CYLTabBarManifestLoader *loader = [[CYLTabBarManifestLoader alloc] init];
+    loader.delegate = self;
+    for (NSString *path in @[ @"light/home@3x.png", @"light/home_selected@3x.png", @"dark/home@3x.png", @"light/me@3x.png", @"light/plus@3x.png" ]) {
+        [self writeImage:path];
+    }
+    NSMutableDictionary *noHash = [self sampleManifest];
+    noHash[@"version"] = @"4.0.0";
+    noHash[@"fallback"] = @{ @"onError" : @"none" };
+    NSMutableDictionary *assets = [noHash[@"assets"] mutableCopy];
+    NSMutableArray *list = [assets[@"list"] mutableCopy];
+    NSMutableDictionary *first = [list[1] mutableCopy];
+    [first removeObjectForKey:@"hash"];
+    list[1] = first;
+    assets[@"list"] = list;
+    noHash[@"assets"] = assets;
+    [self load:[self publish:noHash name:@"nohash.json"] loader:loader check:^(CYLTabBarManifest *manifest, CYLTabBarManifestSource source, NSError *error) {
+        XCTAssertNil(manifest, @"an asset without a hash refuses the manifest");
+        XCTAssertEqual(error.code, CYLTabBarConfigurationErrorAssetInvalid);
+        XCTAssertTrue([error.localizedDescription containsString:@"hash"], @"%@", error.localizedDescription);
+    }];
+    // [EN] A manifest served from an https URL (a stub protocol answers the one request) whose first asset is a file: URL: refused
+    //      before any asset is requested. A manifest read from a file: URL (testLoaderFallbacks) needs the hash only.
+    // [CN] 由 https URL 提供的清单（桩协议回答这一个请求），其第一个资源是 file: URL：在请求任何资源之前被拒绝。从 file: URL 读取的清单
+    //      （testLoaderFallbacks）只需要哈希。
+    NSMutableDictionary *fileAsset = [self sampleManifest];
+    fileAsset[@"version"] = @"4.1.0";
+    fileAsset[@"fallback"] = @{ @"onError" : @"none" };
+    NSMutableDictionary *fileAssets = [fileAsset[@"assets"] mutableCopy];
+    NSMutableArray *fileList = [fileAssets[@"list"] mutableCopy];
+    NSMutableDictionary *entry = [fileList[0] mutableCopy];
+    entry[@"url"] = [NSURL fileURLWithPath:[self.folder stringByAppendingPathComponent:@"light/home@3x.png"]].absoluteString;
+    fileList[0] = entry;
+    fileAssets[@"list"] = fileList;
+    fileAsset[@"assets"] = fileAssets;
+    CYLManifestStubProtocol.body = [NSJSONSerialization dataWithJSONObject:fileAsset options:0 error:NULL];
+    [NSURLProtocol registerClass:CYLManifestStubProtocol.class];
+    [self load:[NSURL URLWithString:@"https://manifest.test/manifest.json"] loader:loader check:^(CYLTabBarManifest *manifest, CYLTabBarManifestSource source, NSError *error) {
+        XCTAssertNil(manifest, @"a network manifest may not name a file: asset");
+        XCTAssertEqual(error.code, CYLTabBarConfigurationErrorAssetInvalid);
+        XCTAssertTrue([error.localizedDescription containsString:@"http or https"], @"%@", error.localizedDescription);
+    }];
+    [NSURLProtocol unregisterClass:CYLManifestStubProtocol.class];
 }
 
 /// [EN] M13–M14: download and cache, then a broken update falls back to the cache, then to the built-in manifest.

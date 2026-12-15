@@ -8,6 +8,7 @@ module.exports = {
   "CYLTabBarControllerStyleType": "default",
   "CYLTabBarControllerImageInsets": "{0, 0, 0, 0}",
   "CYLTabBarControllerTitlePositionAdjustment": "{0, -2}",
+  "CYLTabBarControllerBadgeAnimationType": "scaleOnce",
   "CYLTabBarControllerThemeManagerName": "CYLConfigurationDemo",
   "CYLTabBarControllerThemeIdentifier": "light",
   "CYLTabBarControllerDarkThemeIdentifier": "dark",
@@ -19,7 +20,8 @@ module.exports = {
     "dark": {
       "CYLTabBarItemSelectedTitleColor": "#0A84FF",
       "CYLTabBarItemSelectedIconColor": "#0A84FF",
-      "CYLTabBarBackgroundColor": "#1C1C1E"
+      "CYLTabBarBackgroundColor": "#1C1C1E",
+      "CYLTabBarItemBadgeBackgroundColor": "#FF453A"
     }
   },
   "CYLTabBarControllerTabBarItemsAttributes": [
@@ -34,7 +36,8 @@ module.exports = {
       "CYLTabBarItemImage": "system:message",
       "CYLTabBarItemSelectedImage": "system:message.fill",
       "CYLTabBarItemIdentifier": "message",
-      "CYLTabBarItemPlatforms": "ios,android"
+      "CYLTabBarItemPlatforms": "ios,android",
+      "CYLTabBarItemBadgeValue": "99+"
     },
     {
       "CYLTabBarItemTitle": "Discover",
@@ -45,7 +48,11 @@ module.exports = {
       "CYLTabBarItemPageParameters": {
         "url": "https://github.com/ChenYilong/CYLTabBarController"
       },
-      "CYLTabBarItemImageInsets": "{1, 0, -1, 0}"
+      "CYLTabBarItemImageInsets": "{1, 0, -1, 0}",
+      "CYLTabBarItemBadgeValue": "NEW",
+      "CYLTabBarItemBadgeAttributes": {
+        "color": "#FF9500"
+      }
     },
     {
       "CYLTabBarItemTitle": "Me",
@@ -53,7 +60,8 @@ module.exports = {
       "CYLTabBarItemSelectedImage": "system:person.fill",
       "CYLTabBarItemIdentifier": "me",
       "CYLTabBarItemMinimumAppVersion": "1.0.0",
-      "CYLTabBarItemTitlePositionAdjustment": "{0, -1}"
+      "CYLTabBarItemTitlePositionAdjustment": "{0, -1}",
+      "CYLTabBarItemBadgeValue": "dot"
     }
   ]
 };

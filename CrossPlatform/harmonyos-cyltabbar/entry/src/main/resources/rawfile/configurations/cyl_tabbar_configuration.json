@@ -4,12 +4,13 @@
   "CYLTabBarControllerStyleType": "default",
   "CYLTabBarControllerImageInsets": "{0, 0, 0, 0}",
   "CYLTabBarControllerTitlePositionAdjustment": "{0, -2}",
+  "CYLTabBarControllerBadgeAnimationType": "scaleOnce",
   "CYLTabBarControllerThemeManagerName": "CYLConfigurationDemo",
   "CYLTabBarControllerThemeIdentifier": "light",
   "CYLTabBarControllerDarkThemeIdentifier": "dark",
   "CYLTabBarControllerThemes": {
     "light": { "CYLTabBarItemSelectedTitleColor": "#007AFF", "CYLTabBarItemSelectedIconColor": "#007AFF" },
-    "dark": { "CYLTabBarItemSelectedTitleColor": "#0A84FF", "CYLTabBarItemSelectedIconColor": "#0A84FF", "CYLTabBarBackgroundColor": "#1C1C1E" }
+    "dark": { "CYLTabBarItemSelectedTitleColor": "#0A84FF", "CYLTabBarItemSelectedIconColor": "#0A84FF", "CYLTabBarBackgroundColor": "#1C1C1E", "CYLTabBarItemBadgeBackgroundColor": "#FF453A" }
   },
   "CYLTabBarControllerTabBarItemsAttributes": [
     {
@@ -23,7 +24,8 @@
       "CYLTabBarItemImage": "system:message",
       "CYLTabBarItemSelectedImage": "system:message.fill",
       "CYLTabBarItemIdentifier": "message",
-      "CYLTabBarItemPlatforms": "ios,android"
+      "CYLTabBarItemPlatforms": "ios,android",
+      "CYLTabBarItemBadgeValue": "99+"
     },
     {
       "CYLTabBarItemTitle": "Discover",
@@ -32,7 +34,9 @@
       "CYLTabBarItemIdentifier": "discover",
       "CYLTabBarItemPageIdentifier": "web",
       "CYLTabBarItemPageParameters": { "url": "https://github.com/ChenYilong/CYLTabBarController" },
-      "CYLTabBarItemImageInsets": "{1, 0, -1, 0}"
+      "CYLTabBarItemImageInsets": "{1, 0, -1, 0}",
+      "CYLTabBarItemBadgeValue": "NEW",
+      "CYLTabBarItemBadgeAttributes": { "color": "#FF9500" }
     },
     {
       "CYLTabBarItemTitle": "Me",
@@ -40,7 +44,8 @@
       "CYLTabBarItemSelectedImage": "system:person.fill",
       "CYLTabBarItemIdentifier": "me",
       "CYLTabBarItemMinimumAppVersion": "1.0.0",
-      "CYLTabBarItemTitlePositionAdjustment": "{0, -1}"
+      "CYLTabBarItemTitlePositionAdjustment": "{0, -1}",
+      "CYLTabBarItemBadgeValue": "dot"
     }
   ]
 }

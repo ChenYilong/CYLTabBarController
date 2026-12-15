@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  [EN] CYLBadge finds its resources by name (Resources.getIdentifier), because the React Native and Flutter wrappers compile its sources
+       into their own namespace. An app built with isShrinkResources = true removed them, so the "NEW" badge crashed with
+       "Resources$NotFoundException: String resource ID #0x0" (the Flutter Remote Config example, 2026-12-10). Kept here for every app.
+  [CN] CYLBadge 按名称（Resources.getIdentifier）查找资源，因为 React Native 与 Flutter 封装把它的源码编译进自己的命名空间。以
+       isShrinkResources = true 构建的 App 会删除这些资源，"NEW" 角标因此崩溃："Resources$NotFoundException: String resource ID #0x0"
+       （Flutter Remote Config 示例，2026-12-10）。这里为所有 App 保留它们。
+-->
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@string/cyl_badge_*,@bool/cyl_badge_*" />

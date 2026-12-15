@@ -178,6 +178,8 @@ Android API 37 emulator (1080x2400, headless), Windows 11, CYLTabBarController b
   for `CollectionViewClassifyMenu`; "every example pins CYLTableViewPlaceHolder's latest commit" (use the
   `CYLTableViewPlaceHolder-Swift` package by version).
 - CocoaPods instructions for library users move to `docs/CocoaPods.md`; they are not demonstrated in README or in examples.
+- **Firebase in the example only (owner, 2026-12-09):** `Example-Swift` links `FirebaseCore` and `FirebaseRemoteConfig` (package `firebase-ios-sdk`, no
+  `-Swift` mirror exists) for the Remote Config demo; the core, `Package.swift` and the podspecs never depend on Firebase.
 - **Updated 2026-12-06 (owner's task "replace CocoaPods with SwiftPM, write the code statically"):** PAG and SVGA now have SwiftPM
   traits, so `Example-Swift-02`, `Example-PAG`, `Example-Rive` and `Example-SwiftUI-Rive` use SwiftPM (a local `CYLTraits` package asks
   for the traits). **UNVERIFIED**; the owner can revert it. This replaces the 2026-12-04 line that kept them on CocoaPods.
@@ -190,5 +192,16 @@ Android API 37 emulator (1080x2400, headless), Windows 11, CYLTabBarController b
   Rive subspecs (`cyl-new-project`) still describes those two engines until the trial shows otherwise.
 - **Also still CocoaPods (found 2026-12-04):** `Example-Swift-04`. It needs the local library and `CollectionViewClassifyMenu-Swift`,
   which depends on the `-Swift` mirror; SwiftPM refuses the two packages together ("multiple similar targets").
+  **Way around it, RAN 2026-12-08 in `Example-Swift`:** a local package takes its identity from the last path component, so the
+  project links the library through the symlink `Example-Swift/LocalPackages/CYLTabBarController-Swift -> ../..`; that local package
+  then stands in for the mirror ClassifyMenu asks for (SwiftPM warns "Conflicting identity", a warning today). ClassifyMenu's
+  `traits: []` then turns `Lottie` off for the whole graph, and the project file names no traits here (choosing traits from
+  Xcode is not tested, see Swift-Package-On-Demand-Engines.md), so the wrapper package
+  `Example-Swift/LocalPackages/CYLDemoLottieTrait` asks for `traits: ["Lottie"]` (without it the build fails in
+  `CYLLottieTabBarItemAnimator.m`: `unknown receiver 'CYLLottieSwiftTabBarItemAnimationPlayer'`). A checkout with
+  `core.symlinks=false` (Windows default) gets a text file instead of the symlink; build on macOS.
+  Two trait sets on one path dependency (`[]` from ClassifyMenu, `["Lottie"]` from the wrapper) resolved and built with Xcode 27.2
+  (Swift 6.4.2), unlike the "exhausted attempts" failure in Swift-Package-On-Demand-Engines.md; the CI runner `macos-26` (Xcode
+  26.x) is not tested.
 - **Superseded the same day (owner, 2026-12-04):** "移除pod lib lint 完成spm版本同等效果的指令". `pod lib lint` left CI and the instructions;
   `scripts/spm-lint.sh` is the check. CI runs no CocoaPods command.

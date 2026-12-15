@@ -18,6 +18,9 @@
 		69A7AB74931112BD2779B631 /* ReactNativeDependenciesHeaders in Frameworks */ = {isa = PBXBuildFile; productRef = 8332BE36B9C49BD2E49347C1 /* ReactNativeDependenciesHeaders */; };
 		761780ED2CA45674006654EE /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 761780EC2CA45674006654EE /* AppDelegate.swift */; };
 		761780EF2CA45674006654EF /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 761780EE2CA45674006654EF /* SceneDelegate.swift */; };
+		CAFEF1000000000000000210 /* CYLFirebaseRemoteConfig.m in Sources */ = {isa = PBXBuildFile; fileRef = CAFEF1000000000000000211 /* CYLFirebaseRemoteConfig.m */; };
+		CAFEF1000000000000000212 /* FirebaseCore in Frameworks */ = {isa = PBXBuildFile; productRef = CAFEF1000000000000000214 /* FirebaseCore */; };
+		CAFEF1000000000000000213 /* FirebaseRemoteConfig in Frameworks */ = {isa = PBXBuildFile; productRef = CAFEF1000000000000000215 /* FirebaseRemoteConfig */; };
 		7C675A0A460E4FF4941C4455 /* green_lottie_tab_mine.json in Resources */ = {isa = PBXBuildFile; fileRef = 5745430701C14866B9ED5C41 /* green_lottie_tab_mine.json */; };
 		81AB9BB82411601600AC10FF /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */; };
 		854F26919C5B48578653DD22 /* green_lottie_tab_home.json in Resources */ = {isa = PBXBuildFile; fileRef = 3B989A598E344D8D9C95E5A2 /* green_lottie_tab_home.json */; };
@@ -39,6 +42,7 @@
 		5745430701C14866B9ED5C41 /* green_lottie_tab_mine.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; name = green_lottie_tab_mine.json; path = ../../../../Example/Classes/Other/LottieResources/green_lottie_tab_mine.json; sourceTree = SOURCE_ROOT; };
 		761780EC2CA45674006654EE /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = AppDelegate.swift; path = CyltabbarExample/AppDelegate.swift; sourceTree = "<group>"; };
 		761780EE2CA45674006654EF /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = SceneDelegate.swift; path = CyltabbarExample/SceneDelegate.swift; sourceTree = "<group>"; };
+		CAFEF1000000000000000211 /* CYLFirebaseRemoteConfig.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; name = CYLFirebaseRemoteConfig.m; path = CyltabbarExample/CYLFirebaseRemoteConfig.m; sourceTree = "<group>"; };
 		81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.storyboard; name = LaunchScreen.storyboard; path = CyltabbarExample/LaunchScreen.storyboard; sourceTree = "<group>"; };
 		9532E828EBA4407F86B2AE1A /* green_lottie_tab_home_dark.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; name = green_lottie_tab_home_dark.json; path = ../../../../Example/Classes/Other/LottieResources/green_lottie_tab_home_dark.json; sourceTree = SOURCE_ROOT; };
 		9DA7B521B8514204A8080998 /* green_lottie_tab_news_dark.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; name = green_lottie_tab_news_dark.json; path = ../../../../Example/Classes/Other/LottieResources/green_lottie_tab_news_dark.json; sourceTree = SOURCE_ROOT; };
@@ -54,6 +58,8 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				CAFEF1000000000000000212 /* FirebaseCore in Frameworks */,
+				CAFEF1000000000000000213 /* FirebaseRemoteConfig in Frameworks */,
 				94F7C9B714A718310DA6BE9C /* ReactHeaders in Frameworks */,
 				17CA21E30A8FFCB9D0FC1E35 /* ReactNativeHeaders in Frameworks */,
 				69A7AB74931112BD2779B631 /* ReactNativeDependenciesHeaders in Frameworks */,
@@ -73,6 +79,7 @@
 				13B07FB51A68108700A75B9A /* Images.xcassets */,
 				761780EC2CA45674006654EE /* AppDelegate.swift */,
 				761780EE2CA45674006654EF /* SceneDelegate.swift */,
+				CAFEF1000000000000000211 /* CYLFirebaseRemoteConfig.m */,
 				13B07FB61A68108700A75B9A /* Info.plist */,
 				81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */,
 				13B07FB81A68108700A75B9A /* PrivacyInfo.xcprivacy */,
@@ -136,6 +143,7 @@
 				13B07F8C1A680F5B00A75B9A /* Frameworks */,
 				B174F870C259554596A4373B /* Embed React Native Flavored Frameworks */,
 				13B07F8E1A680F5B00A75B9A /* Resources */,
+				CAFEF1000000000000000201 /* Copy GoogleService-Info.plist */,
 				00DD1BFF1BD5951E006B06BC /* Bundle React Native code and images */,
 			);
 			buildRules = (
@@ -144,6 +152,8 @@
 			);
 			name = CyltabbarExample;
 			packageProductDependencies = (
+				CAFEF1000000000000000214 /* FirebaseCore */,
+				CAFEF1000000000000000215 /* FirebaseRemoteConfig */,
 				512EBECF5434FD7A6AF7C967 /* ReactHeaders */,
 				920F69A9DF98D37C8308D020 /* ReactNativeHeaders */,
 				8332BE36B9C49BD2E49347C1 /* ReactNativeDependenciesHeaders */,
@@ -179,6 +189,7 @@
 			);
 			mainGroup = 83CBB9F61A601CBA00E9B192;
 			packageReferences = (
+				CAFEF1000000000000000216 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */,
 				27BDE9D743CB351F53154525 /* XCLocalSwiftPackageReference "xcframeworks" */,
 				C2FECF1430FDAAE3BF355839 /* XCLocalSwiftPackageReference "autolinking" */,
 				A700952B9A737913514EB28F /* XCLocalSwiftPackageReference "ios" */,
@@ -216,6 +227,21 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXShellScriptBuildPhase section */
+		CAFEF1000000000000000201 /* Copy GoogleService-Info.plist */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputPaths = (
+			);
+			name = "Copy GoogleService-Info.plist";
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "# Firebase in the example only (owner, 2026-12-09). The plist is never committed (.gitignore): scripts/write-firebase-settings.py\n# writes it from CYL_GOOGLE_SERVICE_INFO_PLIST_RN_BASE64. Without it AppDelegate skips FirebaseApp.configure().\nPLIST=\"$SRCROOT/CyltabbarExample/GoogleService-Info.plist\"\nif [ -f \"$PLIST\" ]; then\n  cp \"$PLIST\" \"$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH/GoogleService-Info.plist\"\nelse\n  # An earlier build's copy must not stay in the app.\n  rm -f \"$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH/GoogleService-Info.plist\"\nfi\n";
+		};
 		00DD1BFF1BD5951E006B06BC /* Bundle React Native code and images */ = {
 			isa = PBXShellScriptBuildPhase;
 			alwaysOutOfDate = 1;
@@ -285,6 +311,7 @@
 			files = (
 				761780ED2CA45674006654EE /* AppDelegate.swift in Sources */,
 				761780EF2CA45674006654EF /* SceneDelegate.swift in Sources */,
+				CAFEF1000000000000000210 /* CYLFirebaseRemoteConfig.m in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -712,7 +739,28 @@
 		};
 /* End XCLocalSwiftPackageReference section */
 
+/* Begin XCRemoteSwiftPackageReference section */
+		CAFEF1000000000000000216 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/firebase/firebase-ios-sdk.git";
+			requirement = {
+				kind = exactVersion;
+				version = 13.1.1;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
 /* Begin XCSwiftPackageProductDependency section */
+		CAFEF1000000000000000214 /* FirebaseCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = CAFEF1000000000000000216 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseCore;
+		};
+		CAFEF1000000000000000215 /* FirebaseRemoteConfig */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = CAFEF1000000000000000216 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseRemoteConfig;
+		};
 		14915ACB39D4BC8A619B0376 /* CYLTabBarTraits */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = CYLTabBarTraits;

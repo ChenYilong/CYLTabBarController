@@ -1,6 +1,13 @@
 apply plugin: "com.android.application"
 apply plugin: "org.jetbrains.kotlin.android"
 apply plugin: "com.facebook.react"
+// [EN] google-services.json (never committed, see .gitignore) configures React Native Firebase for src/demo/RemoteConfigFirebase.ts. Without it
+//      the plugin is not applied: the example still builds, and the Remote Config demo uses its fake server.
+// [CN] google-services.json（不提交，见 .gitignore）为 src/demo/RemoteConfigFirebase.ts 配置 React Native Firebase。没有它时不应用该插件：
+//      示例仍可构建，Remote Config 演示使用 fake 服务器。
+if (file("google-services.json").exists()) {
+    apply plugin: "com.google.gms.google-services"
+}
 
 /**
  * This is the configuration block to customize your React Native Android app.
