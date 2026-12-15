@@ -151,6 +151,27 @@ extension UITabBarItem {
     }
 
     /**
+     * [EN] A per-item tap action: a tap on the item's tab runs this block instead of selecting the tab, and the tab bar controller's
+     *      delegate is not called (the item is a custom action tab, see `CYLCustomTabAction`). It wins over the controller's
+     *      `cyl_customTabActionHandler` and the delegate for this item. nil (the default): the tab is selected as usual. The same name
+     *      as `CYLTabBarItem.cyl_tapBlock` on Android.
+     * [CN] 单个 item 的点击操作：点击该 item 的 Tab 时执行此 block，而不是选中该 Tab，也不会调用 TabBarController 的 delegate
+     *      （该 item 是自定义点击操作的 Tab，见 `CYLCustomTabAction`）。对此 item 优先于控制器的 `cyl_customTabActionHandler` 与 delegate。
+     *      nil（默认）：照常选中 Tab。与 Android 的 `CYLTabBarItem.cyl_tapBlock` 同名。
+     */
+    @objc public var cyl_tapBlock: (@convention(block) (UITabBarItem) -> Void)? {
+        @objc(cyl_tapBlock) get {
+            objc_getAssociatedObject(self, UITabBarItem.tapKey).map {
+                unsafeBitCast($0 as AnyObject, to: (@convention(block) (UITabBarItem) -> Void).self)
+            }
+        }
+        @objc(cyl_setTapBlock:) set {
+            objc_setAssociatedObject(self, UITabBarItem.tapKey, newValue.map { unsafeBitCast($0, to: AnyObject.self) },
+                                     .OBJC_ASSOCIATION_COPY_NONATOMIC)
+        }
+    }
+
+    /**
      * [EN] Called after the item's tab button laid out its subviews.
      * [CN] TabBarItem 的 Tab 按钮布局子视图后调用。
      */
@@ -191,6 +212,7 @@ extension UITabBarItem {
     // [EN] The selector keys the Objective-C version used. [CN] 与 Objective-C 版本相同的 selector key。
     private static let positionKey = CYLUtilsKeys.key("cyl_imagePositionAdjustment")
     private static let doubleTapKey = CYLUtilsKeys.key("cyl_doubleTapBlock")
+    private static let tapKey = CYLUtilsKeys.key("cyl_tapBlock")
     private static let layoutKey = CYLUtilsKeys.key("cyl_viewDidLayoutSubviewsBlock")
 }
 

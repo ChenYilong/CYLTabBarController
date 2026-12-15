@@ -7,6 +7,11 @@
 - **[EN]** `CYLAnimatedItemView` and `CYLAnimatedItemStackView` get `itemGlassStyle` (`CYLAnimatedItemGlassStyle`: `.regular`, the default, or `.clear`), mapped to `UIGlassEffect.Style`. The default of a drawn Liquid Glass changes from `.clear` to `.regular` (owner, 2026-12-14): `.clear` has no visible edge on a plain white background. A host that wants the old see-through look sets `itemGlassStyle = .clear`. No border of our own is drawn on a glass.
 - **[CN]** `CYLAnimatedItemView` 与 `CYLAnimatedItemStackView` 新增 `itemGlassStyle`（`CYLAnimatedItemGlassStyle`：默认 `.regular`，或 `.clear`），对应 `UIGlassEffect.Style`。已绘制的液态玻璃默认样式由 `.clear` 改为 `.regular`（所有者，2026-12-14）：`.clear` 在纯白背景上边缘不可见。想要原来的透出效果，设置 `itemGlassStyle = .clear`。玻璃上不再绘制我们自己的边框。
 
+### New: UITabBarItem.cyl_tapBlock, a per-item tap action / 新增：UITabBarItem.cyl_tapBlock，单个 item 的点击操作
+
+- **[EN]** `UITabBarItem.cyl_tapBlock` (`(UITabBarItem) -> Void`): a tap on that tab runs the block instead of selecting the tab, and the delegate is not called; it wins over the controller's `cyl_customTabActionHandler` for this item. nil (the default) changes nothing. Same name as `CYLTabBarItem.cyl_tapBlock` on Android.
+- **[CN]** `UITabBarItem.cyl_tapBlock`（`(UITabBarItem) -> Void`）：点击该 Tab 时执行此 block，而不是选中该 Tab，也不调用 delegate；对此 item 优先于控制器的 `cyl_customTabActionHandler`。nil（默认）不改变任何行为。与 Android 的 `CYLTabBarItem.cyl_tapBlock` 同名。
+
 ### Added: a standalone tab bar on Android (`CYLTabBar.items`) / 新增：Android 单独使用的 TabBar（`CYLTabBar.items`）
 
 - **[EN]** `CYLTabBar` can be used without a `CYLTabBarController`: set `items`, the bar is drawn in the FlatDesign style. A tap on an enabled item runs its new `CYLTabBarItem.cyl_tapBlock`, or, without one, selects it and calls `CYLFlatDesignTabBarDelegate.tabBar_didSelectItem` (the Android twin of the iOS `CYLFlatDesignTabBar`). A disabled item ignores taps. A browser page needs this for back, forward and new page.
