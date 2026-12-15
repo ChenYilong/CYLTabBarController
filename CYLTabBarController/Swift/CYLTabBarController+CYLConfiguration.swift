@@ -526,6 +526,15 @@ enum CYLConfigurationValues {
         attributes[cylTabBarItemTitleColor] = colorValue(value[cylTabBarItemTitleColor])
         attributes[cylTabBarItemTitleFont] = fontValue(value[cylTabBarItemTitleFont])
         attributes[cylPlusButtonBackgroundImage] = plusButtonImage(value[cylPlusButtonBackgroundImage])
+        // [EN] An image name that resolves to nothing: the system's "ellipsis" (as Android's `cyl_tab_more`), so the plus button is
+        //      still shown, as a tab with such an image is. No image named: nothing, as before.
+        // [CN] 写了图片名但找不到图片时：使用系统的 "ellipsis"（与 Android 的 `cyl_tab_more` 相同），PlusButton 仍会显示，与这样的 Tab 一样。
+        //      没有写图片名时：与之前相同，不显示。
+        if attributes[cylTabBarItemImage] == nil, attributes[cylPlusButtonBackgroundImage] == nil,
+           let named = value[cylTabBarItemImage], !((named as? String)?.isEmpty ?? false) {
+            logInvalid(cylTabBarItemImage, named)
+            attributes[cylTabBarItemImage] = UIImage(systemName: "ellipsis")
+        }
         // [EN] Numbers: a position and a vertical center. [CN] 数字：位置与垂直中心。
         for key in [cylPlusButtonIndexInTabBar, cylPlusButtonCenterYMultiplier, cylPlusButtonCenterYOffset] {
             guard let raw = value[key] else { continue }

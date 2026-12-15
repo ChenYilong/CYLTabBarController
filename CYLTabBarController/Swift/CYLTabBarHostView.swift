@@ -277,7 +277,14 @@ open class CYLTabBarHostView: UIView {
         let resolver = imageResolver
         // [EN] Image loads can be slow (a dev server, a big file): never on the main queue. [CN] 图片加载可能较慢（开发服务器、大文件）：不在主队列进行。
         DispatchQueue.global(qos: .userInitiated).async { [weak self] in
-            let resolved = CYLTabBarHostView.configuration(withImagesOf: source, resolver: resolver)
+            // [EN] The routed file (`CYLTabBarControllerConfigurationRoute`, `CYLTabBarControllerManifestRoute`) first, so the tabs
+            //      and the plus button that only the file describes get their images, page IDs and tap action too. The route keys
+            //      are removed, so the controller does not read the file again.
+            // [CN] 先读取路由指向的文件（`CYLTabBarControllerConfigurationRoute`、`CYLTabBarControllerManifestRoute`），这样只在文件中描述的
+            //      Tab 与 PlusButton 也能得到图片、页面 ID 与点击操作。路由键会被移除，controller 不会再次读取该文件。
+            var routed = source
+            CYLConfigurationLocalization.applyRoutes(&routed)
+            let resolved = CYLTabBarHostView.configuration(withImagesOf: routed, resolver: resolver)
             DispatchQueue.main.async {
                 guard let self, generation == self.generation else { return }
                 self.pendingConfiguration = resolved
@@ -582,6 +589,8 @@ open class CYLTabBarHostView: UIView {
     private var loggedInSet = false
     private var currentLoggedIn = false
     private var currentSelectedIndex = -1
+    /** [EN] The plus button's identifier for `didSelectTab` (-1). [CN] `didSelectTab`（-1）中 PlusButton 的标识。 */
+    private var plusButtonIdentifier = ""
 
     override public init(frame: CGRect) {
         super.init(frame: frame)
@@ -695,9 +704,15 @@ open class CYLTabBarHostView: UIView {
         }
         configuration[cylTabBarControllerPageResolver] = resolver
         configuration[cylTabBarControllerPageLookupOrder] = [cylTabBarPageSourceResolver]
-        if configuration[cylTabBarControllerPlusButton] is [String: Any] {
+        if let plusButton = configuration[cylTabBarControllerPlusButton] as? [String: Any] {
             let action: @convention(block) (CYLPlusButton) -> Void = { [weak self] _ in self?.didTapPlusButton?() }
             configuration[cylTabBarControllerPlusButtonAction] = action
+            // [EN] Reported with index -1: `CYLTabBarItemIdentifier`, else `CYLTabBarItemPageIdentifier`, as on Android.
+            // [CN] 下标 -1 时报告的标识：`CYLTabBarItemIdentifier`，没有时为 `CYLTabBarItemPageIdentifier`，与 Android 相同。
+            plusButtonIdentifier = [cylTabBarItemIdentifier, cylTabBarItemPageIdentifier]
+                .compactMap { plusButton[$0] as? String }.first { !$0.isEmpty } ?? ""
+        } else {
+            plusButtonIdentifier = ""
         }
         let tabBarController = CYLTabBarController(configuration: configuration)
         guard let pageCount = tabBarController.viewControllers?.count, pageCount > 0 else { return }
@@ -920,7 +935,12 @@ open class CYLTabBarHostView: UIView {
 
     private func didLongPress(_ control: UIControl) {
         guard let didLongPressTab else { return }
-        let identifier = control.cyl_tabBarItemIdentifier ?? ""
+        var identifier = control.cyl_tabBarItemIdentifier ?? ""
+        // [EN] The plus button: its configured identifier (or page ID) first, as `didSelectTab` and Android.
+        // [CN] PlusButton：先用配置的标识（或页面 ID），与 `didSelectTab` 及 Android 相同。
+        if control.cylIsPlusControl(), !plusButtonIdentifier.isEmpty {
+            identifier = plusButtonIdentifier
+        }
         var index = -1
         if !control.cylIsPlusControl(), !identifier.isEmpty {
             index = CYLTabBarHostSupport.pages(of: tabBarController).firstIndex { $0.cyl_tabBarItemIdentifier == identifier } ?? -1
@@ -1018,6 +1038,9 @@ extension CYLTabBarHostView {
               viewController === CYLPlusButton.plusChildViewController(forTabBarContext: controller.context) else {
             return
         }
-        didSelectTab?(-1, CYLPlusButton(forTabBarContext: controller.context)?.cyl_tabBarItemIdentifier ?? "")
+        // [EN] The configured identifier (or page ID) first: without one the plus button's identifier is its run-time class name.
+        // [CN] 先用配置的标识（或页面 ID）：没有时 PlusButton 的标识是其运行时类名。
+        let identifier = plusButtonIdentifier.isEmpty ? CYLPlusButton(forTabBarContext: controller.context)?.cyl_tabBarItemIdentifier : plusButtonIdentifier
+        didSelectTab?(-1, identifier ?? "")
     }
 }

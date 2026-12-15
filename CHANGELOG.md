@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+### Added: a standalone tab bar on Android (`CYLTabBar.items`) / 新增：Android 单独使用的 TabBar（`CYLTabBar.items`）
+
+- **[EN]** `CYLTabBar` can be used without a `CYLTabBarController`: set `items`, the bar is drawn in the FlatDesign style. A tap on an enabled item runs its new `CYLTabBarItem.cyl_tapBlock`, or, without one, selects it and calls `CYLFlatDesignTabBarDelegate.tabBar_didSelectItem` (the Android twin of the iOS `CYLFlatDesignTabBar`). A disabled item ignores taps. A browser page needs this for back, forward and new page.
+- **[CN]** `CYLTabBar` 可不带 `CYLTabBarController` 单独使用：设置 `items` 即以扁平样式绘制。点击可用的 item 会执行新增的 `CYLTabBarItem.cyl_tapBlock`；没有时选中该 item 并调用 `CYLFlatDesignTabBarDelegate.tabBar_didSelectItem`（对应 iOS 的 `CYLFlatDesignTabBar`）。不可用的 item 忽略点击。浏览器页面的后退、前进、新建页面需要它。
+
+### Fixed: the plus button of a routed configuration in CYLTabBarHostView / 修复：CYLTabBarHostView 中路由配置的 PlusButton
+
+- **[EN]** `CYLTabBarHostView` (iOS and Android, so the React Native and Flutter components) reads `CYLTabBarControllerConfigurationRoute` / `CYLTabBarControllerManifestRoute` before it sets the plus button's tap action, so a plus button that only the routed file describes now gets taps. On iOS the tap action that the host view gives as a block was dropped by `as?`; it is now reinterpreted as the block it is (as the page provider is). Its page reports index -1 with `CYLTabBarItemIdentifier`, else `CYLTabBarItemPageIdentifier`. A plus button whose image name resolves to nothing is shown with the library's default icon (Android `cyl_tab_more`, iOS the system "ellipsis") and a warning, instead of not at all; with no image named it is still not registered. Details: docs/Cross-Platform-Components.md, "How it works".
+- **[CN]** `CYLTabBarHostView`（iOS 与 Android，即 React Native 与 Flutter 组件）先读取 `CYLTabBarControllerConfigurationRoute` / `CYLTabBarControllerManifestRoute`，再设置 PlusButton 的点击回调，因此只在路由文件中描述的 PlusButton 现在可以点击。iOS 上，宿主视图以 block 形式给出的点击回调曾被 `as?` 丢弃，现按其实际的 block 类型重新解释（与页面提供者相同）。其页面以下标 -1 报告 `CYLTabBarItemIdentifier`，没有时为 `CYLTabBarItemPageIdentifier`。写了图片名但找不到图片的 PlusButton 会使用库的默认图标（Android `cyl_tab_more`，iOS 系统 "ellipsis"）并打印警告，而不是不显示；没有写图片名时仍不注册。详见 docs/Cross-Platform-Components.md 的「工作方式」。
+
 ### Deprecated: Swift names renamed to lowerCamelCase / Swift 名称改为 lowerCamelCase
 
 - **[EN]** About 500 public Swift names (functions and properties of the `cyl_` extensions, the `CYL…` global functions, the `CYL…` configuration keys and notification names) have a lowerCamelCase replacement (`cyl_isTabButton()` to `cylIsTabButton()`, `CYLScreenWidth()` to `cylScreenWidth()`, `CYLTabBarItemTitle` to `cylTabBarItemTitle`). Every old Swift name still compiles: it is a deprecated forward (`@available(*, deprecated, renamed:)`, Xcode offers the fix-it) in the `Deprecated/` folders of each subspec, and they are removed at the next major version. Objective-C is not affected: every selector and `@_cdecl` name is unchanged. Names that apps override or implement (open members, the requirements of public protocols) keep their names. List and rule: `docs/Swift-Coding-Style.md`, "Sonar naming rename".

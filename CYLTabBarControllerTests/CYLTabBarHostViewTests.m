@@ -98,6 +98,20 @@ static NSString *CYLHostTestsDrawnColorOf(UIColor *color) {
     XCTAssertEqualObjects([plusButton titleForState:UIControlStateNormal], @"Post");
 }
 
+/// [EN] An image name that resolves to nothing: the plus button is still shown, with the system "ellipsis".
+/// [CN] 图片名找不到图片时：PlusButton 仍会显示，使用系统的 "ellipsis"。
+- (void)testPlusButtonWithAnImageNameThatResolvesToNothingGetsTheDefaultImage {
+    NSDictionary *configuration = @{
+        CYLTabBarControllerContext : @"host-tests-missing-image",
+        CYLTabBarControllerTabBarItemsAttributes : @[ @{ CYLTabBarItemTitle : @"A" }, @{ CYLTabBarItemTitle : @"B" } ],
+        CYLTabBarControllerPlusButton : @{ CYLTabBarItemTitle : @"Check", CYLTabBarItemImage : @"cyl-no-such-image" },
+    };
+    XCTAssertNotNil([CYLTabBarController tabBarControllerWithConfiguration:configuration]);
+    CYLPlusButton *plusButton = [CYLPlusButton plusButtonForTabBarContext:@"host-tests-missing-image"];
+    XCTAssertNotNil(plusButton);
+    XCTAssertNotNil([plusButton imageForState:UIControlStateNormal]);
+}
+
 - (void)testPlusButtonWithoutAnImageIsNotRegistered {
     [CYLPlusButton cyl_registerPlusButtonWithAttributes:@{ CYLTabBarItemTitle : @"No image" } action:nil context:@"host-tests-no-image"];
     XCTAssertNil([CYLPlusButton plusButtonForTabBarContext:@"host-tests-no-image"]);
@@ -974,6 +988,54 @@ static NSString *const CYLHostTestsLoggedInKey = @"CYLTabBarControllerLoggedIn";
     [(id<UITabBarControllerDelegate>)hostView tabBarController:tabBarController didSelectViewController:plusPage];
     XCTAssertEqual(selectedIndex, -1);
     XCTAssertEqualObjects(selectedIdentifier, @"plus");
+}
+
+/// [EN] A plus button that only the routed file describes: it gets the tap action, and its page reports index -1 with the page ID.
+/// [CN] 只在路由文件中描述的 PlusButton：得到点击操作，其页面以页面 ID 报告下标 -1。
+- (void)testThePlusButtonOfARoutedFileGetsItsTapActionAndReportsItsPageID {
+    NSString *caches = NSSearchPathForDirectoriesInDomains(NSCachesDirectory, NSUserDomainMask, YES).firstObject;
+    NSString *folder = [caches stringByAppendingPathComponent:[@"cyl-host-route-" stringByAppendingString:NSUUID.UUID.UUIDString]];
+    XCTAssertTrue([NSFileManager.defaultManager createDirectoryAtPath:folder withIntermediateDirectories:YES attributes:nil error:NULL]);
+    NSString *json = @"{\"CYLTabBarControllerTabBarItemsAttributes\": [{\"CYLTabBarItemTitle\": \"A\"}, {\"CYLTabBarItemTitle\": \"B\"}], "
+                     @"\"CYLTabBarControllerPlusButton\": {\"CYLTabBarItemTitle\": \"Menu\", \"CYLTabBarItemImage\": \"cyl-no-such-image\", "
+                     @"\"CYLTabBarItemPageIdentifier\": \"menu\"}}";
+    XCTAssertTrue([json writeToFile:[folder stringByAppendingPathComponent:@"tabbar.json"] atomically:YES encoding:NSUTF8StringEncoding error:NULL]);
+    CYLTabBarHostView *hostView = [self hostViewInWindow];
+    __block NSInteger taps = 0;
+    __block NSInteger selectedIndex = 99;
+    __block NSString *selectedIdentifier;
+    hostView.didTapPlusButton = ^{ taps++; };
+    hostView.didSelectTab = ^(NSInteger index, NSString *identifier) {
+        selectedIndex = index;
+        selectedIdentifier = identifier;
+    };
+    hostView.configuration = @{ CYLTabBarControllerConfigurationRoute : [NSString stringWithFormat:@"sandbox:Caches/%@?name=tabbar", folder.lastPathComponent] };
+    [self waitForTabBarControllerOf:hostView];
+    CYLTabBarController *tabBarController = hostView.tabBarController;
+    CYLPlusButton *plusButton = [CYLPlusButton plusButtonForTabBarContext:tabBarController.context];
+    XCTAssertNotNil(plusButton, @"an image name that resolves to nothing still gives the default image");
+    CYLHostTestsTap(plusButton);
+    XCTAssertEqual(taps, 1, @"the tap action is set after the routed file is read");
+    UIViewController *plusPage = [CYLPlusButton plusChildViewControllerForTabBarContext:tabBarController.context];
+    XCTAssertNotNil(plusPage);
+    [(id<UITabBarControllerDelegate>)hostView tabBarController:tabBarController didSelectViewController:plusPage];
+    XCTAssertEqual(selectedIndex, -1);
+    XCTAssertEqualObjects(selectedIdentifier, @"menu");
+    [NSFileManager.defaultManager removeItemAtPath:folder error:NULL];
+}
+
+- (void)testATapOnThePlusButtonReachesDidTapPlusButtonOfTheHost {
+    CYLTabBarHostView *hostView = [self hostViewInWindow];
+    __block NSInteger taps = 0;
+    hostView.didTapPlusButton = ^{ taps++; };
+    hostView.configuration = @{
+        CYLTabBarControllerTabBarItemsAttributes : @[ @{ CYLTabBarItemTitle : @"A" }, @{ CYLTabBarItemTitle : @"B" } ],
+        CYLTabBarControllerPlusButton : @{ CYLTabBarItemTitle : @"Menu", CYLTabBarItemImage : CYLHostTestsImage(), CYLTabBarItemPageIdentifier : @"menu" },
+    };
+    [self waitForTabBarControllerOf:hostView];
+    CYLPlusButton *plusButton = [CYLPlusButton plusButtonForTabBarContext:hostView.tabBarController.context];
+    CYLHostTestsTap(plusButton);
+    XCTAssertEqual(taps, 1);
 }
 
 - (void)testPreferredHeightIncludesTheOverflowWhenAsked {

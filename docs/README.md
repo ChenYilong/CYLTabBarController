@@ -67,6 +67,7 @@
 | [PlusButton 子控件响应各自的点击事件](PlusButton-Subview-Touches.md) | [Subviews of the PlusButton receive their own touches](PlusButton-Subview-Touches.md) |
 | [PlusButton 点击范围：扩大、按倍数放大与调试显示](PlusButton-Touchable-Area.md) | [PlusButton touchable area: grow it, scale it, and see it](PlusButton-Touchable-Area.md) |
 | [PlusButton 的实现：真实按钮、液态玻璃替身与选中态图片](PlusButton.md) | [How the PlusButton works: the real button, its Liquid Glass stand-in and selected images](PlusButton.md) |
+| [谁在使用？已上架 App 列表](Published-Apps.md) | [Who is using it? Published apps](Published-Apps.md) |
 | [在任意位置获取导航控制器并 Push](Push-From-Anywhere.md) | [Get the navigation controller and push from anywhere](Push-From-Anywhere.md) |
 | [React Native 接入：cyl-tab-bar-controller-react-native](React-Native-Component.md) | [React Native integration: cyl-tab-bar-controller-react-native](React-Native-Component.md) |
 | [Release RAM](Release-RAM.md) | [Release RAM](Release-RAM.md) |
@@ -110,6 +111,7 @@
 | [CYLTabBarController 使用指南](Usage-Guide.md) | [CYLTabBarController usage guide](Usage-Guide.md) |
 | [CYLTabBarController 历史版本亮点](Version-Highlights.md) | [CYLTabBarController highlights of earlier versions](Version-Highlights.md) |
 | [微信小程序版 CYLTabBarController](WeChat-Mini-Program.md) | [CYLTabBarController for WeChat Mini Program](WeChat-Mini-Program.md) |
+| [CYLTabBarController 1.100.0 新增功能（完整列表）](Whats-New-1.100.0.md) | [What's new in CYLTabBarController 1.100.0 (full list)](Whats-New-1.100.0.md) |
 | [提交前准备规则](commit-readiness-2026-11-09.md) | [Commit Readiness Rules](commit-readiness-2026-11-09.md) |
 | [文档文件夹说明](instructions.md) | [Documentation Folder Instructions](instructions.md) |
 
@@ -183,6 +185,7 @@ docs/
 ├── PlusButton-Subview-Touches.md
 ├── PlusButton-Touchable-Area.md
 ├── PlusButton.md
+├── Published-Apps.md
 ├── Push-From-Anywhere.md
 ├── README.md
 ├── React-Native-Component.md
@@ -227,6 +230,7 @@ docs/
 ├── Usage-Guide.md
 ├── Version-Highlights.md
 ├── WeChat-Mini-Program.md
+├── Whats-New-1.100.0.md
 ├── assets/
 │   ├── android-liquid-glass-surface-000.png
 │   ├── android-liquid-glass-surface-040.png

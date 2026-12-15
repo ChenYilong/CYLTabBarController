@@ -48,6 +48,21 @@ extension CYLTabBarController {
         return { block($0, $1) }
     }
 
+    /**
+     * [EN] The plus button's action block of a configuration. As the page provider: a block that Objective-C, React Native, Flutter
+     *      or `CYLTabBarHostView` puts in the dictionary is an `NSBlock`, which `as? (CYLPlusButton) -> Void` cannot convert (the
+     *      action was silently dropped), so it is reinterpreted as the block it is.
+     * [CN] 配置中 PlusButton 的回调 block。与页面提供者相同：Objective-C、React Native、Flutter 或 `CYLTabBarHostView` 放入字典的 block 是 `NSBlock`，
+     *      `as? (CYLPlusButton) -> Void` 无法转换（回调会被悄悄丢弃），因此按它实际的 block 类型重新解释。
+     */
+    private static func cylPlusButtonAction(_ value: Any?) -> ((CYLPlusButton) -> Void)? {
+        guard let object = value as AnyObject?, let blockClass = NSClassFromString("NSBlock"), object.isKind(of: blockClass) else {
+            return value as? ((CYLPlusButton) -> Void)
+        }
+        let block = unsafeBitCast(object, to: (@convention(block) (CYLPlusButton) -> Void).self)
+        return { block($0) }
+    }
+
 /**
      * [EN] Sets the tab bar controller up from a configuration, in the order that matters: the style first (it decides how
      *      `viewControllers` is read), the tab bar, the context (the plus button lookup), the tabs (excluded ones are skipped and
@@ -108,7 +123,7 @@ extension CYLTabBarController {
                 }
             }
             CYLPlusButton.cyl_register(attributes: plusButtonAttributes,
-                                       action: normalized[cylTabBarControllerPlusButtonAction] as? ((CYLPlusButton) -> Void), context: context)
+                                       action: Self.cylPlusButtonAction(normalized[cylTabBarControllerPlusButtonAction]), context: context)
         }
 
         self.imageInsets = imageInsets
