@@ -44,6 +44,9 @@ jobs:
         with:
           fetch-depth: 0
 
+      - name: Version is not lower than the master podspec (floor)
+        run: sh scripts/version-floor.sh check "$TAG"
+
       - name: Tag matches the podspec version
         run: scripts/release.sh check-tag "$TAG" || { echo "::error::The tag $TAG does not match s.version in CYLTabBarController.podspec. Run scripts/release.sh bump $TAG in a pull request first."; exit 1; }
 

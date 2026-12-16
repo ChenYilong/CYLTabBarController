@@ -163,6 +163,8 @@ update_navigation() {
 # The tag of a release must be the podspec's version (s.source uses it). 发布的 tag 必须等于 podspec 的版本（s.source 使用它）。
 check_tag() {
   tag="$1"
+  # [EN] The release may not be lower than master's podspec version (scripts/version-floor.sh; docs/instructions/ci-cd.md, rule 22). [CN] 发布版本不得低于 master podspec 的版本。
+  sh "$(dirname "$0")/version-floor.sh" check "$tag" || exit 1
   release_version
   if [ "$tag" != "$version" ]; then
     echo "error: the tag '$tag' does not match s.version $version in $PODSPEC. Bump it first (scripts/release.sh bump $tag), merge, then tag that commit." >&2
@@ -188,6 +190,7 @@ bump_version() {
     echo "error: '$new_version' is not a version like 1.99.73" >&2
     exit 1
   fi
+  sh "$(dirname "$0")/version-floor.sh" check "$new_version" || exit 1
   release_version
   old_version=$version
   for spec in $ALL_PODSPECS; do
