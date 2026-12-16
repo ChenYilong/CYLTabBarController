@@ -192,9 +192,13 @@ final class CYLAnimatedItemBackgroundRenderer {
     }
 
     func apply(on host: UIView, _ spec: CYLAnimatedItemBackgroundSpec) {
-        let style = spec.style, color = spec.color, cornerRadius = spec.cornerRadius
-        let borderWidth = spec.borderWidth, borderColor = spec.borderColor
-        let tintAlpha = spec.tintAlpha, glassStyle = spec.glassStyle
+        let style = spec.style
+        let color = spec.color
+        let cornerRadius = spec.cornerRadius
+        let borderWidth = spec.borderWidth
+        let borderColor = spec.borderColor
+        let tintAlpha = spec.tintAlpha
+        let glassStyle = spec.glassStyle
         let resolved = Self.resolvedStyle(style)
         let height = host.bounds.height
         let radius: CGFloat
