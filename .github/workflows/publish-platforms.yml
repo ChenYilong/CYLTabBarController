@@ -30,6 +30,8 @@ jobs:
         with:
           ref: ${{ github.event.inputs.tag || github.ref }}
           fetch-depth: 0
+      - name: Version is not lower than the master podspec (floor, every platform)
+        run: sh scripts/version-floor.sh check "$TAG"
       - run: sh scripts/release.sh check-tag "$TAG"
       - run: test -f scripts/publish-platforms.sh || { echo "::error::$TAG has no scripts/publish-platforms.sh"; exit 1; }
 
