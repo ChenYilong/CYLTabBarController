@@ -1,34 +1,33 @@
-> Commit read: `05448162` (branch `feat/cross-platform-components`) · date: 2026-11-29 · status: **unverified**
+> Commit read: `e63965aa3` (branch `master`) · date: 2026-12-16 · status: **unverified, partial coverage**
 
 # CYLTabBarController: codebase notes, entry point (`report.md`)
 
-> **UNVERIFIED.** Notes from a partial static reading on 2026-11-29; they were not re-checked against the code, and coverage is
-> incomplete (see the table below). Later commits may have changed what is described, including the badge task's state.
+> **UNVERIFIED.** Static reading only: nothing was built, run or tested. Defect claims are leads. **This is not a complete read:** the table below says what was read and what was not. Re-read an area before you rely on it.
 
-Project: CYLTabBarController · exported 2026-11-29 for `claude-mem:learn-codebase`
+Project: CYLTabBarController · weekly run of 2026-12-16 for `claude-mem:learn-codebase`: six read-only agents, one per area, over the files changed since `05448162` (2233 files, about 112k added lines).
 
+| Area | Note | Coverage of the changed files |
+|---|---|---|
+| iOS core, tests, iOS examples | [notes-ios-1.md](notes-ios-1.md), per-file table in [notes-ios-2.md](notes-ios-2.md) | 365 text files as diffs (27.5k lines); 235 small ones in full, 72 core files partly, the 3 largest files as declarations only; no file read top to bottom |
+| Android | [notes-android-1.md](notes-android-1.md) | 27 files in full plus the diffs of the core classes; 109 source files and 84 test files not read |
+| React Native, Flutter, Flutter HarmonyOS plugin | [notes-cross-platform-1.md](notes-cross-platform-1.md) | 96 of 173 files (core libraries and tests in full); 77 example-app files not read |
+| WeChat Mini Program (all packages) | [notes-miniprogram-1.md](notes-miniprogram-1.md) | about 11% of changed lines; the core components (`cyl-tab-bar`, `cyl-animated-item`, `cyl-tab-bar-item`), tests and example pages not read: **next reader starts here** |
+| HarmonyOS | [notes-harmonyos-1.md](notes-harmonyos-1.md) | 40 of 205 source files in full, 32 as outlines, 133 line-counted only |
+| Repo rules, scripts, CI, skills, docs, install routes | [notes-repo-overview-1.md](notes-repo-overview-1.md) | about 30 of 201 files in full; the rest checked by script (links, paths, versions) |
 
-**This is not a complete read of the codebase.** The `learn-codebase` pass stopped early and did not reach its own 60-point line (all library source).
+Other files: [notes-badge-task-1.md](notes-badge-task-1.md) and [notes-progress-1.md](notes-progress-1.md) are from the 2026-11-29 run (commit `05448162`) and were not refreshed; [ios-core-read-order.txt](ios-core-read-order.txt), [inventory-1.tsv](inventory-1.tsv) and [inventory-2.tsv](inventory-2.tsv) are the 2026-11-29 inventory (known to miss some files).
 
-| Area | State |
-|---|---|
-| Repo rules (`AGENTS.md`) | read in full |
-| iOS public headers | read, with Chinese comment lines filtered out partway through |
-| iOS core | partly read (about 77 of 81 chunks left in the rebuilt queue) |
-| Android, HarmonyOS, Mini Program, React Native, Flutter libraries | not read systematically |
-| Tests, examples, scripts, workflows | not read systematically |
+## Open leads from this run (all unverified unless marked)
 
-Source commit for the learn-codebase notes: `feat/cross-platform-components` @ `05448162`.
-
-## Files
-- [notes-repo-overview-1.md](notes-repo-overview-1.md): rules, layout, sizes
-- [notes-ios-1.md](notes-ios-1.md): headers, plus button, other iOS notes
-- [notes-cross-platform-1.md](notes-cross-platform-1.md): notes from other platforms
-- [notes-badge-task-1.md](notes-badge-task-1.md): badge docs and current CI state
-- [notes-progress-1.md](notes-progress-1.md): progress and resume point
-- [ios-core-read-order.txt](ios-core-read-order.txt): the 197-file iOS core reading order
-- [inventory-1.tsv](inventory-1.tsv), [inventory-2.tsv](inventory-2.tsv): the file inventory from the start of the read (known to miss some config files)
+1. Android: the badge functions were renamed (`cyl_showBadge` to `cylShowBadge`, and others) with no deprecated alias; this conflicts with the "never remove a public API" rule (checked by diff and grep).
+2. `CrossPlatform/flutter_cyltabbar_ohos/.dart_tool/` is tracked and its `package_config.json` holds a user-profile path: a privacy leak in a public repository (checked in source).
+3. `release.sh bump` does not update `package.json`, `pubspec.yaml` or `oh-package.json5`, but `publish-platforms.sh` requires them to equal the tag (checked in source).
+4. React Native `README.md` imports `CyltabbarView`; the package exports `CYLTabBar` (checked in source).
+5. Flutter HarmonyOS: asset images likely broken (`flutter-asset:` versus a rewrite that matches `"asset:`).
+6. iOS: with only lottie-ios 2.x installed `CYL_LOTTIE_AVAILABLE` is 1 but the Lottie animator builds nothing (macro lines in `CYLAnimatedItemMacros.h`, animator in `CYLLottieTabBarItemAnimator.m`).
+7. Mini Program: `cylAnimationFragment` and `cylFragmentOptions` call `decodeURIComponent` unguarded.
+8. Docs and skills stale after this run's fixes: `docs/Usage-Guide.md` (`~> 1.100.0`, one xcframework), six docs that cite the missing `scripts/pod-lint.sh`, `docs/CocoaPods.md` (tag 1.100.0), `docs/Android-Library.md` (1.101.1), `docs/instructions/dependencies.md`, skills that cite `AGENTS.md` sections that moved to `docs/instructions/`, `AGENTS.md` lines with links outside the final table, `docs/Publishing-Platforms.md` untracked.
 
 ## Run history
 
-One entry per run is in [CHANGES.md](CHANGES.md). Commit read by the newest run: `05448162` (2026-11-29). The area files above keep their own commit header; re-read before trusting them (sections 1 and 7 of [../README.md](../README.md)).
+One entry per run is in [CHANGES.md](CHANGES.md). Newest run: commit `e63965aa3`, 2026-12-16. Each area file keeps its own commit header (sections 1 and 7 of [../README.md](../README.md)).

@@ -1,382 +1,287 @@
-> Commit read: `05448162` (branch `feat/cross-platform-components`) · date: 2026-11-29 · status: **unverified**
+# Cross-platform components: React Native, Flutter, Flutter HarmonyOS (area note 1)
+
+- commit read: e63965aa3 (branch master; diff base 05448162)
+- date: 2026-12-16
+- status: unverified (static reading only; nothing was built, run or tested)
+- area: CrossPlatform/react-native-cyltabbar, CrossPlatform/flutter_cyltabbar, CrossPlatform/flutter_cyltabbar_ohos
+- previous content of this file: it held the claude-mem observation dump about Android contrast lifting, the WeChat mini program and HarmonyOS contrast rounding (not part of this area). It was replaced; git history keeps it. Those topics belong to the Android, HarmonyOS and mini program notes.
+- scope of this reading: every file of the area that changed since 05448162 and is project-owned source. The core libraries and their tests were read in full; the large example apps were NOT read (see the coverage table, "lines read 0").
 
-# Android, HarmonyOS and WeChat Mini Program
+## 1. What the area is and how it is built
 
-> **UNVERIFIED.** Notes from a partial static reading on 2026-11-29; they were not re-checked against the code, and coverage is
-> incomplete (see this folder's `README.md`). Later commits may have changed what is described, including the badge task's state.
+Three thin wrappers around the native host view of CYLTabBarController (iOS `CYLTabBarHostView`, Android `com.cyl.tabbar.CYLTabBarHostView`) and around `CYLAnimatedItemView` (the cross-platform engine, docs/Animated-Item.md "Engine API across platforms"). No tab bar or animation logic lives in Dart or TypeScript: JS/Dart build a configuration (JSON with the same keys as the native configuration file) and forward props; the native side owns everything.
 
-Project: CYLTabBarController · exported 2026-11-29 for `claude-mem:learn-codebase`
+### 1.1 React Native (`CrossPlatform/react-native-cyltabbar`)
 
-**Coverage: not part of the systematic read.** These notes come from files seen in passing. The Android, HarmonyOS, Mini Program, React Native and Flutter library groups are still unread.
-
-
-## Observations (17)
-
-> The entries under "Observations" are copied verbatim from claude-mem. They are its automatic summaries of what was read; I have not re-checked each one against the source. No build or test was run during the learn-codebase read.
-
-### #203 — HarmonyOS contrast lift only applies to dark glass or a static flat fill (GitHub)
-discovery · 2026-11-27 12:15 UTC
-The HarmonyOS adaptedForContrastState rule leaves a dark item unchanged unless it draws glass or has a static non-clear flat fill.
-
-This is the HarmonyOS version of the contrast rule that the Android and iOS flat-fill logic mirrors. Dark-mode lifting happens only in two cases: the glass is drawn, or the item has a static, non-clear flat fill. An item with no fill, or with a resource or clear fill, is never adapted. This explains why the Harmony dark flat-fill test failed earlier: a flat item whose backgroundColor is unset gives an undefined reference, so the cross colour is never lifted. The lift is also lift-only, so light text on a light fill is kept.
-
-- CYLAnimatedItemContrast.adaptedForContrastState in CrossPlatform/harmonyos-cyltabbar/cylanimateditem/src/main/ets/CYLAnimatedItemContrast.ets returns the colour unchanged when dark is false.
-- When dark is true and drawsGlass is true, the function delegates to adaptedOnGlassState using the glass tint and tint alpha.
-- When dark is true and drawsGlass is false, the function uses flatReferenceLuminance(flatFill) as the reference, and returns the colour unchanged if that reference is undefined.
-- flatReferenceLuminance returns undefined for a fill that is a resource rather than a static colour, or whose alpha is 0, and it applies no luminance floor, which is glass-only.
-- The flat reference is the fill's RGB multiplied by its alpha and then taken as relative luminance over black.
-- The minimum contrast is minimumIconContrast for the icon kind and minimumTextContrast otherwise.
-- adjustedToReference only lifts lightness in steps of 0.005 until contrast passes or reaches white, and if white cannot pass it keeps whichever of the original and lifted colours has more contrast.
-
-Files read: CrossPlatform/harmonyos-cyltabbar/cylanimateditem/src/main/ets/CYLAnimatedItemContrast.ets
-
-Concepts: how-it-works, gotcha
-
----
-
-### #206 — HarmonyOS contrast lift rounds to bytes after the minimum-contrast check (GitHub)
-discovery · 2026-11-27 12:15 UTC
-Code inspection confirms the reported rounding gap in the HarmonyOS adjustedToReference path.
-
-Inspected the colour rounding code paths in three platform implementations of the automatic contrast lift for tag and animated-item icons, to check the rounding issue reported in HarmonyOS d5f1b436. The HarmonyOS version lifts lightness in HSL, converts to RGB, rounds each channel to bytes, and returns without re-verifying the ratio, which is the root cause of a lifted colour landing just under the 3:1 floor. The Android version avoids this by iterating lightness in 0.005 steps and re-evaluating passes() each step, which suggests it is less exposed, though the passes() body was not visible in this output. The mini program has a rounding helper and a lift function but no visible step loop, so whether it shares the pattern is still open.
-
-- CYLAnimatedItemContrast.adjustedToReference in the HarmonyOS cylanimateditem module checks ratio(hsl, lightness, reference) against minimumContrast on unrounded HSL values.
-- After the check passes, the lifted colour is built with rgbFromHSL and each channel is converted to a byte with Math.round(clamped component * BYTE_MAX).
-- No contrast re-check runs after the byte rounding, so rounding down can push the final colour below the minimum contrast ratio.
-- The early-return guard in that function returns the original colour only when the original already exceeds the lifted ratio and the lift is still below the minimum.
-- The same ratio helper is used for the check and calculates relative luminance from rgbFromHSL output, not from the rounded bytes.
-- The Android CYLAnimatedItemContrast.kt adjusted() function uses a while loop that steps hsl[2] by LIGHTNESS_STEP (0.005 per the KDoc) until passes() succeeds or lightness reaches 1.
-- The Android loop has a final !passes() branch at around line 112, which handles the case where no lightness step passes.
-- In the WeChat mini program, cyl_animated_item_contrast.js defines cylAnimatedItemContrastLiftToReference at about line 155 and uses Math.round in a clamp helper at about line 123.
-- A grep for lightness step terms in the mini program contrast file returned no matching step constant, so its lift loop structure is not yet confirmed.
-
-Files read: CrossPlatform/harmonyos-cyltabbar/cylanimateditem/src/main/ets/CYLAnimatedItemContrast.ets, Example-Android/cylanimateditem/src/main/kotlin/com/cyl/animateditem/CYLAnimatedItemContrast.kt, CrossPlatform/wechat-miniprogram-cyltabbar/src/cyl-animated-item/cyl_animated_item_contrast.js
-
-Concepts: problem-solution, gotcha
-
----
-
-### #207 — Android and mini program lift loops differ on rounding and re-checking (GitHub)
-discovery · 2026-11-27 12:15 UTC
-The Android lift re-checks passes() each step, while the mini program re-checks on whole-byte ratios but returns bytes without a final guard.
-
-Compared the lift loops for the rounding gap reported in HarmonyOS adjustedToReference. The Android version steps lightness against unrounded RGB and then rounds to bytes without re-running passes(), so a lifted colour can still land just under the minimum after rounding. It only has a fallback to the original colour, not a re-check. The mini program version is safer: its loop evaluates contrast on the byte-rounded colour that it returns, so the returned colour keeps the ratio it was judged by. The HarmonyOS version still needs the same re-check or byte-aware loop that the mini program already uses.
-
-- Android CYLAnimatedItemContrast.adjusted() in CYLAnimatedItemContrast.kt runs passes() on unrounded HSL-derived RGB, stepping hsl[2] by LIGHTNESS_STEP (0.005) while below 1.
-- Android adjusted() builds the returned colour with channel() = Math.round(value * 255).coerceIn(0, 255) after the loop, so the final bytes are not re-verified by passes().
-- Android adjusted() has a fallback: if !passes() after rounding, it returns the original colour when its contrast is at least that of the lifted colour, otherwise the lifted colour.
-- Mini program cylAnimatedItemContrastLiftToReference in cyl_animated_item_contrast.js uses ratioAt(lightness), which rounds each channel with byteOf() before computing relative luminance, so its loop tests the same bytes it returns.
-- Mini program byteOf(x) clamps to 0..RGB_MAX with Math.round(x * RGB_MAX), and the returned hex or rgb() string is built from those same rounded bytes.
-- Mini program has a final guard: if ratioAt(lightness) is below minimumContrast and the original ratio is at least ratioAt(lightness), it returns the original colour.
-- The mini program's ratioAt loop tests whole-byte colours, so it does not share the HarmonyOS flaw of checking unrounded HSL and then rounding down below the floor.
-- The Android loop checks unrounded values, so the same rounding-below-floor gap as HarmonyOS remains possible in Android's returned colour.
-
-Files read: Example-Android/cylanimateditem/src/main/kotlin/com/cyl/animateditem/CYLAnimatedItemContrast.kt, CrossPlatform/wechat-miniprogram-cyltabbar/src/cyl-animated-item/cyl_animated_item_contrast.js
-
-Concepts: problem-solution, gotcha
-
----
-
-### #208 — Android CYLAnimatedItemView applies rendering-mode tint to one-colour static images (GitHub)
-feature · 2026-11-27 12:15 UTC
-Static icons now follow Automatic, AlwaysTemplate, and AlwaysOriginal rendering modes when no explicit icon colour is set.
-
-The Android core CYLAnimatedItemView now tints one-colour static images the same way it tints animations, instead of ignoring tint for static icons. This fixes the ClassifyMenu tag icons that ignored dark-mode tint rules. Under Automatic, the image is tinted only when its colour kind is OneColor, so multi-colour images keep their colours. AlwaysTemplate tints any image and AlwaysOriginal never tints. An explicit iconColor still tints the whole image. The change follows the handover that the ClassifyMenu side should drop its line-444 filter and route static icons through this core rule.
-
-- CYLAnimatedItemView gained `protected open val tintsStaticImageAutomatically` (default true); a subclass that tints its own icon, such as the tab bar button, returns false.
-- `staticImageRenderingColor` resolves the static tint: AlwaysOriginal gives no tint, AlwaysTemplate tints any image, and Automatic tints only when `CYLAnimationColorCount.drawableKind` reports Kind.OneColor.
-- The rendering mode is read from `animationRenderingMode`, falling back to `stackAnimationRenderingMode`, then to CYLAnimationRenderingMode.Automatic.
-- A DisabledBuiltIn colour is used as-is; all other resolved colours pass through `adaptedIconColor` for the contrast rule.
-- `staticImageKind` caches each drawable's colour kind in a WeakHashMap keyed by Drawable.
-- `applyIconColor` uses an explicit effective icon colour first, then the rendering-mode colour, and skips the rendering-mode path when the host has set its own colorFilter on iconView.
-- When the view clears a filter it set itself, it now tracks the applied filter in `appliedIconFilter` so host filters are not cleared.
-- Setting a static image now calls `applyIconColor()` again when tintsStaticImageAutomatically is true, so a newly shown image gets the correct tint.
-- Filter type changed from `setColorFilter(color, SRC_IN)` to a `PorterDuffColorFilter(color, SRC_IN)` assigned to iconView.colorFilter.
-- The `applyIconTintColor` doc now says the built-in colour also tints one-colour static images under Automatic, where before it applied only to animations.
-- The diff spans d5f1b436..5958f8a3 and changes 59 insertions and 5 deletions in Example-Android/cylanimateditem/src/main/kotlin/com/cyl/animateditem/CYLAnimatedItemView.kt.
-
-Files read: Example-Android/cylanimateditem/src/main/kotlin/com/cyl/animateditem/CYLAnimatedItemView.kt
-
-Concepts: what-changed, how-it-works, trade-off
-
----
-
-### #210 — Android and HarmonyOS contrast checks now judge the byte-rounded colour (GitHub)
-bugfix · 2026-11-27 12:15 UTC
-The lift loop tests contrast on whole-byte channel values, so rounding can no longer drop a lifted colour below the minimum ratio.
-
-Applied the requested fix for the rounding gap in contrast lifting. On HarmonyOS, the ratio helper now evaluates contrast on the same whole-byte colour that adjustedToReference writes, so the lifted result keeps the ratio it was judged by. On Android, passes() in the adjusted() loop now uses the same byte rounding before comparing against the minimum, which closes the equivalent gap that earlier inspection found. The mini program already tests byte-rounded colours, so it needed no change. The edits were made with a scripted replace that enforces a single match and preserves line endings.
-
-- Android CYLAnimatedItemContrast.kt adjusted() gained a local byte(value) helper that rounds each channel to 0..255 and divides by 255 before computing relative luminance.
-- Android passes() in CYLAnimatedItemContrast.kt now calls relativeLuminance(byte(rgb[0]), byte(rgb[1]), byte(rgb[2])) instead of the unrounded channel values.
-- HarmonyOS CYLAnimatedItemContrast.ets private static ratio() now rounds each RGB component with Math.round(clamped value * BYTE_MAX) / BYTE_MAX before computing contrast.
-- The HarmonyOS fix is documented in a bilingual comment citing the observed failure: #FF007373 on #FF1C1C1E measured 2.9977:1, below the 3:1 floor.
-- BYTE_MAX is defined as 255 in CrossPlatform/harmonyos-cyltabbar/cylanimateditem/src/main/ets/CYLAnimatedItemContrast.ets at line 15.
-- Both edits preserve CRLF line endings, detected from the existing file contents by a Python script that asserts each target string occurs exactly once.
-- The mini program contrast file was not edited in this step because its ratioAt() already uses byte-rounded values.
-
-Files read: CrossPlatform/harmonyos-cyltabbar/cylanimateditem/src/main/ets/CYLAnimatedItemContrast.ets, Example-Android/cylanimateditem/src/main/kotlin/com/cyl/animateditem/CYLAnimatedItemContrast.kt
-
-Concepts: problem-solution, gotcha
-
----
-
-### #267 — WeChat miniprogram Liquid Glass gallery page defines four panels driven by the core cyl-tab-bar (GitHub)
-discovery · 2026-11-28 11:48 UTC
-The glass example page under example/miniprogram/pages/glass shows checkin, feed, cards, and landing panels, switched by a cyl-tab-bar with item-style and glass-lens-style bindings.
-
-Reading pages/glass/index.wxml shows the Liquid Glass example in the WeChat miniprogram port. One page holds four panels (check-in, feed, cards, landing) and the core cyl-tab-bar switches between them through the panel value, while item-style and glass-lens-style control the glass look. The landing panel is where the tab item styles and tap animations are demonstrated. Search and tag filtering appear only in the feed panel. Labels pass through a localization map, and interactive elements carry ARIA attributes.
-
-- pages/glass/index.wxml is a 107-line WeChat miniprogram template in CrossPlatform/wechat-miniprogram-cyltabbar/example/miniprogram.
-- The page root view applies a class cyl-glass-page-{{panel}}, so the active panel name drives page-level styling.
-- The page renders four panels conditionally by wx:if on panel: checkin, feed, cards, and landing.
-- A cyl-tab-bar element with id cyl-gallery-tab-bar at the bottom takes configuration, symbols-by-theme, selected-identifier bound to panel, item-style, and glass-lens-style, and emits bind:select to cyl_onSelect.
-- The landing panel renders cyl-tab-bar-item elements with animation-class bound to playing[item] and animation-duration 500, and a button that toggles item style between flat and liquidGlass.
-- The feed panel has a search input shown only when panel is feed, bound to cyl_search, and a horizontally scrolling tag pill row bound to cyl_selectTag.
-- Accessibility attributes such as aria-role, aria-label, and aria-selected are applied to interactive elements, and all visible labels come from a texts lookup.
-- The page's visual structure comes from comments naming inspirations: mirror-landing for the landing and blobs, sports-checkin for check-in, and chatnote plus a community project for the feed.
-
-Files read: CrossPlatform\wechat-miniprogram-cyltabbar\example\miniprogram\pages\glass\index.wxml, CYLTabBarController/CrossPlatform/wechat-miniprogram-cyltabbar/example/miniprogram/pages/glass/index.wxml
-
-Concepts: how-it-works, pattern
-
----
-
-### #270 — WeChat miniprogram glass gallery page styles defined in index.wxss (GitHub)
-discovery · 2026-11-28 11:48 UTC
-The gallery page's own stylesheet covers backgrounds, glass cards, nav, and tiles, while tab bar and lens styling come from the core.
-
-The glass gallery page's index.wxss was read in the WeChat miniprogram example. It holds only the page-level look: gradient backgrounds, floating blobs, translucent nav and search, cards, grids, a check-in circle, feed pills, and a landing hero. The tab bar and its liquid glass lens are excluded and come from the core CYLTabBarItemStyle liquidGlass setting. The header documents inspiration from three other miniprogram projects with code written fresh.
-
-- The glass gallery page stylesheet is example/miniprogram/pages/glass/index.wxss in the wechat-miniprogram-cyltabbar CrossPlatform package.
-- The stylesheet states that the tab bar and its Liquid Glass lens are not styled there; they come from the core via CYLTabBarItemStyle liquidGlass.
-- The page defines three gradient background variants: .cyl-glass-page (purple #667eea to #764ba2), .cyl-glass-page-feed (dark teal), .cyl-glass-page-cards (purple to orange), and .cyl-glass-page-landing (solid #0b0b14).
-- Floating blur blobs (.cyl-glass-blob-1 to -3) animate through the cyl-glass-float keyframes over 18s, with blur(60px) and 0.55 opacity.
-- Translucent cards (.cyl-glass-card) use a 20px radius, rgba white 0.15 background, backdrop-filter blur(16px), and an inset highlight shadow.
-- The navigation bar and search box use backdrop-filter blur(20px) saturate(160%) with rgba white translucent fills.
-- Entry animations use spring-like cubic-bezier(0.19, 1, 0.22, 1) easing for slide-up, scale-in, and check-in transitions.
-- Feed pills, tiles (two-column grid), check-in circle (180px, gradient toggling to green when checked), and landing CTA are styled in the same file.
-- The file header states that design ideas came from sports-checkin-miniprogram, chatnote-miniprogram, and mirror-landing, and that the code was written anew with no code copied.
-
-Files read: CrossPlatform\wechat-miniprogram-cyltabbar\example\miniprogram\pages\glass\index.wxss, CrossPlatform/wechat-miniprogram-cyltabbar/example/miniprogram/pages/glass/index.wxss
-
-Concepts: how-it-works, pattern
-
----
-
-### #271 — WeChat miniprogram home page mirrors the iOS Objective-C example's first tab (GitHub)
-discovery · 2026-11-28 11:48 UTC
-The home page's demo rows, badge rows, language switching, skin menu, and tab bar actions are driven by shared demo-list data and globalData tab bar state.
-
-The home page of the WeChat miniprogram example was read in full. It reproduces the iOS Objective-C home table: shared demo sections, a Tab Bar Gallery row, and badge rows in matching order. Row data is sourced from the generated shared demo list. Rows the miniprogram supports (language, skins, selected index, login, swipe, touchable area, tab title and icon updates, scroll-hiding) act on the core tab bar through globalData.cylTabBarState via cyl_updateTabBarState. Other rows delegate to cylHomeAction. Language switching and skin selection both persist through the global state and, for language, relaunch the page. The file gives a complete map of which demo rows are functional in the miniprogram versus iOS-only.
-
-- The miniprogram home page at example/miniprogram/pages/home/index.js mirrors the iOS Objective-C example's CYLHomeViewController table, following the AGENTS.md "Demo table rows" rule.
-- Demo rows come from Example-Shared/DemoList/demo-list.json, surfaced through shared/demo_list.js, which is generated by scripts/cyl_sync_shared.js.
-- Rows the miniprogram supports act on the app's TabBar state; unsupported rows state they are only in the iOS example.
-- Supported languages are en, zh-Hans, hi, es, and ar; Arabic is treated as RTL, and unknown languages fall back to a "🌐 language" label.
-- Navigation frame is computed from wx.getWindowInfo and wx.getMenuButtonBoundingClientRect, with a fallback of top 20, height 44, right 100, menuHeight 400.
-- Badge rows use five animation names (scale, shake, bounce, breathe, rotation), with only the first five CSS-animated and others static; badge text clamps to "${maximum}+" when value exceeds maximum, default 99.
-- Badge styling converts sample fields to inline CSS, mapping radius to width and height at 2× radius and borderColor 'dynamic' to var(--cyl-background, #ffffff).
-- The skin menu lists each CYL_DEMO_SKINS entry plus a "Follow the system Dark Mode" option; selecting the system option toggles cyl_setSkinFollowsSystem, otherwise cyl_setSkin(id) is called.
-- Changing language calls cylSetLanguage, writes globalData.cylLanguage, and relaunches the page via wx.reLaunch to /pages/home/index.
-- The selectedIndex row advances to the next non-plus tab with wrap-around, computed as (current+1) % count, and calls bar.cyl_onTap.
-- onPageScroll hides or shows the tab bar under OnScrollDown or OnScrollUp behavior when scroll delta is at least 8px and top exceeds 60px; Automatic and Never do nothing.
-- The touchableArea row toggles overrides.cylDemoTouchableArea.shows and sets a scale from 1 to 3 in 0.1 steps.
-- The page's cyl_values builds status labels for tap-animation step, sound step, login state, and login-required tab titles from CYLTabBarController attributes.
-
-Files read: CrossPlatform\wechat-miniprogram-cyltabbar\example\miniprogram\pages\home\index.js, CrossPlatform/wechat-miniprogram-cyltabbar/example/miniprogram/pages/home/index.js
-
-Concepts: how-it-works, pattern
-
----
-
-### #272 — WeChat miniprogram home page template structure and nav controls (GitHub)
-discovery · 2026-11-28 11:48 UTC
-The home page WXML lays out a custom nav with flat-design, skin, and liquid-glass buttons, a skin menu, and section rows with switch, slider, arrow, and badge accessories.
-
-The home page WXML was read in full. It implements the miniprogram version of the iOS CYLHomeViewController navigation bar, with the flat-design and liquid-glass buttons carrying animated colored dots and a skin button opening a popup theme menu. Section rows are generic and render accessories conditionally by row.accessory value. Switches and sliders suppress row taps with catchtap, and arrows drive adjacent tab switching. Badge rows reuse the same row layout with the badge positioned at the right. RTL layout is handled through a page-meta page-style binding.
-
-- The home page template at example/miniprogram/pages/home/index.wxml sets page-style direction to rtl when cylRTL is true, supporting Arabic layout.
-- The custom nav bar has a "Flat Design" button with a breathing dot, and "Skin" and "Liquid Glass" buttons, with the Liquid Glass button carrying a shaking dot; dot colors come from nav.dots.
-- The nav buttons bind to cyl_onFlatDesign, cyl_onSkinButton, and cyl_onLiquidGlass, and the nav container uses nav.top, nav.height, and nav.right for padding to clear the WeChat capsule.
-- The skin menu renders only when skinMenu is non-null, as a backdrop with a scroll-view capped at nav.menuHeight, listing rows with a ✓ check on the current skin and a "system" row preceded by a separator.
-- Each skin row shows either an icon image or a colored swatch with a glyph, and binds cyl_onSkinMenuRow with data-id.
-- The large navigation title element with id cyl-navigation-title displays navigationTitle, because the capsule leaves no room for it between the nav buttons.
-- Section rows support five accessory types: switch (cyl_onSwitch), chevron, check, arrows (cyl_onArrow with step -1 and 1), and a slider with min 1, max 3, step 0.1 (cyl_onTouchSlider).
-- Switches and sliders use catchtap="cyl_noop" so taps on them do not propagate to the parent row's cyl_onRow handler.
-- Badge rows bind cyl_onBadge with data-index, and render a badge element with position class, animation class, and inline style, showing no text when the badge is a dot.
-- The page header text references Example-Shared/Configurations/cyl_tabbar_configuration.json and a raised plus button, and all user-facing strings resolve through the texts map.
-
-Files read: CrossPlatform\wechat-miniprogram-cyltabbar\example\miniprogram\pages\home\index.wxml, CrossPlatform/wechat-miniprogram-cyltabbar/example/miniprogram/pages/home/index.wxml
-
-Concepts: how-it-works, pattern
-
----
-
-### #284 — WeChat miniprogram home page stylesheet defines badge, nav bar, and skin menu styling (GitHub)
-discovery · 2026-11-28 11:48 UTC
-The home page index.wxss mirrors the iOS Objective-C table's subtitle rows, badge animations, nav bar, and skin menu.
-
-The WeChat miniprogram home page styles are a direct port of the iOS Objective-C example's first tab. The stylesheet reproduces subtitle table rows, corner badges with five animation variants, a custom Liquid Glass-style navigation bar drawn by the page, and a skin menu opened under the Skin button. Dark mode is handled through prefers-color-scheme media queries that override the row separator, badge host, nav background, and menu colors. Comments reference the exact iOS symbols (CYLBadgeAppearance defaults, UITableViewCell+CYLBadgeExtention, -cyl_themeMenuWithCompletion:), so the miniprogram defaults stay traceable to the native implementation.
-
-- The miniprogram home page stylesheet at example/miniprogram/pages/home/index.wxss is 288 lines and mirrors the iOS Objective-C example's table cells and controls.
-- Subtitle rows (.cyl-home-row) use a 44px minimum height, 10px/16px padding, and a 1rpx top border that turns rgba(255,255,255,0.15) in prefers-color-scheme: dark.
-- Badges (.cyl-home-badge) default to red #ff3b30, 9px bold white text, 16px height, and 8px radius, positioned at one of four corners with offsets of -8px vertically and 22px horizontally.
-- Badge animation classes cover scale (0.8s), shake (0.6s), bounce (0.8s), breathe (1.6s), and rotation (1.2s) using shared @keyframes cyl-badge-*.
-- The custom navigation bar (.cyl-nav) is fixed at the top with z-index 10, a rgba(242,242,247,0.92) background, and a dark-mode background of rgba(0,0,0,0.88).
-- Navigation bar buttons (.cyl-nav-button) are 30px tall with a 15px radius and a rgba(120,120,128,0.16) background, and nav dots (.cyl-nav-dot) are 8px circles.
-- The skin menu (.cyl-menu) is absolutely positioned 260px wide at right 12px with a 14px radius, a 0.98-opacity background, and a dark-mode background of rgba(44,44,46,0.98).
-- Each stylesheet rule carries bilingual [EN] and [CN] comments that name the iOS source symbol it reproduces, such as CYLBadgeAppearance defaults and UITableViewCell+CYLBadgeExtention.
-
-Files read: CrossPlatform\wechat-miniprogram-cyltabbar\example\miniprogram\pages\home\index.wxss, CrossPlatform/wechat-miniprogram-cyltabbar/example/miniprogram/pages/home/index.wxss
-
-Concepts: how-it-works, pattern
-
----
-
-### #285 — WeChat miniprogram item playground exercises every cyl-tab-bar-item API group in one page (GitHub)
-discovery · 2026-11-28 11:48 UTC
-The item/index.js page renders eleven tiles, one per CYLFlatDesignTabBarItem API group, and toggles selection on tap.
-
-The item playground is the miniprogram counterpart of the iOS CYLFlatDesignTabBarItem API. Each tile isolates one property group so the cyl-tab-bar-item component can be verified without a full tab bar. Tapping a tile flips its selected state, mirroring how a real tab behaves, and disabled tiles are inert. The page documents its own mapping to the iOS docs in bilingual comments, which keeps the WeChat port traceable to the native API surface.
-
-- The item playground page at example/miniprogram/pages/item/index.js defines 11 tiles in data.tiles, each with a caption naming the API properties it demonstrates.
-- Tile captions cover title/image/selectedImage, lottieFilePath/lottieSizeValue, badgeValue/badgeColor, badgeSize/badgePositionAdjustment, badgeContentInset/badgeTextAttributes, titleTextAttributes, titlePositionAdjustment/imagePositionAdjustment, imageInsets, layoutCentered, backgroundColor/selectedBackgroundColor, standardAppearance, and enabled.
-- Badge tile values are badgeValue '8' with badgeColor '#34C759', a dot badge with badgeSize '{10, 10}', and an inset badge with badgeValue 'NEW' and badgeContentInset '{2, 8, 2, 8}'.
-- The standardAppearance tile sets stackedLayoutAppearance.selected with iconColor, titleTextAttributes, and badgeBackgroundColor all '#AF52DE'.
-- The cyl_itemTap handler ignores taps on tiles whose props.enabled is false, toggles props.selected through setData on the tapped index, and shows a wx.showToast reading "itemtap <index>".
-- Image and Lottie assets load from the /shared/skins/2.1.0/light/ and /shared/lottie/ paths.
-- The page file is 38 lines and its comments cite docs/WeChat-Mini-Program.md, section "cyl-tab-bar-item and CYLFlatDesignTabBarItem".
-
-Files read: CrossPlatform\wechat-miniprogram-cyltabbar\example\miniprogram\pages\item\index.js, CrossPlatform/wechat-miniprogram-cyltabbar/example/miniprogram/pages/item/index.js
-
-Concepts: how-it-works, pattern
-
----
-
-### #286 — Item playground template binds each tile's props to cyl-tab-bar-item attributes via kebab-case (GitHub)
-discovery · 2026-11-28 11:48 UTC
-The item/index.wxml template renders one cyl-tab-bar-item per tile, wiring 22 props and the itemtap event to the page's data.
-
-The item playground template is a thin renderer over the tiles data defined in pages/item/index.js. It passes every CYLFlatDesignTabBarItem property through as a kebab-case component attribute, so the same prop names documented for iOS work in the WeChat component. Enabled state is normalized in the template rather than in data, and accessibility labeling is handled at the tile wrapper level to avoid duplicate announcements from the caption.
-
-- The item playground template at example/miniprogram/pages/item/index.wxml loops over {{tiles}} with wx:for and keys each tile by caption.
-- Each tile renders one cyl-tab-bar-item with id "cyl-demo-item-{{index}}" and class "cyl-item-demo", and passes index and 21 other props bound from item.props.
-- Camel-case props map to kebab-case attributes, for example selectedImage to selected-image, badgeContentInset to badge-content-inset, and standardAppearance to standard-appearance.
-- The enabled attribute is bound as {{item.props.enabled !== false}}, so tiles without an explicit enabled value default to enabled.
-- The itemtap event is bound with bind:itemtap="cyl_itemTap", which the page's handler in pages/item/index.js consumes.
-- Each tile has an aria-label set to its caption, and a visible caption text element is marked aria-hidden="true", so screen readers get the label from the tile wrapper.
-
-Files read: CrossPlatform\wechat-miniprogram-cyltabbar\example\miniprogram\pages\item\index.wxml, CrossPlatform/wechat-miniprogram-cyltabbar/example/miniprogram/pages/item/index.wxml
-
-Concepts: how-it-works, pattern
-
----
-
-### #288 — WeChat miniprogram lottie playground switches between Lottie, PAG, and Rive assets at runtime (GitHub)
-discovery · 2026-11-28 11:48 UTC
-The lottie/index.js page selects its animation backend from the installed package and, for Rive, advances house.riv's Rooms number input on each play.
-
-The lottie playground is a single page that exercises one cyl-lottie-miniprogram component across three animation backends. The backend is chosen at load time from the installed package, so the same controls drive Lottie JSON, PAG binaries, or Rive state machines. The Rive path needs special handling: cyl-rive's play only resumes, so the page calls cyl_playFromStart to actually trigger house.riv's Rooms transition, cycling through 3 to 6. The page also localizes its labels from the shared demo string table and wires end-of-animation, recolor, and event-logging demos into the same view.
-
-- The lottie playground at example/miniprogram/pages/lottie/index.js targets the cyl-lottie-miniprogram component, a sub-dependency of cyl-tabbar-miniprogram.
-- onLoad branches on cylInstalledAnimation(): 'pag' loads PAG icon files from cylAvailableAnimationFiles(), and 'rive' maps CYL_RIVE_FILES onto installed .riv.bin files.
-- CYL_RIVE_FILES defines icons.riv (artboard CHAT, state machine CHAT_Interactivity, boolean input active) and house.riv (state machine "State Machine 1", NUMBER input Rooms, values 3,4,5,6).
-- Rive entries are skipped when their file is not among the installed animation files, and the page only switches to Rive mode when at least one entry matches.
-- cyl_play calls cyl_playFromStart on the cyl-playground component when isRive is set, because cyl-rive's cyl_play only resumes playback and does not set the next Rooms value.
-- The default Lottie files are green_lottie_tab_home, green_lottie_tab_discover, and green_lottie_tab_mine, loaded from /shared/lottie/<name>.json.
-- The end-of-animation demo uses the #cyl-end-item component's playAnimation, tracks completed passes in endCount, and toggles endImage for showsImageWhenAnimationEnds.
-- The event log keeps the four most recent events, and tapping an event row copies its text via wx.setClipboardData.
-- Recolor sets colors to {'**': '#FF3B30'} when toggled on and to null when toggled off.
-
-Files read: CrossPlatform\wechat-miniprogram-cyltabbar\example\miniprogram\pages\lottie\index.js, CrossPlatform/wechat-miniprogram-cyltabbar/example/miniprogram/pages/lottie/index.js
-
-Concepts: how-it-works, gotcha, pattern
-
----
-
-### #289 — Lottie playground template selects cyl-pag, cyl-rive, or cyl-lottie by wx:if branch and reuses one playground id (GitHub)
-discovery · 2026-11-28 11:48 UTC
-The lottie/index.wxml template renders exactly one animation backend per load, all bound to the same #cyl-playground id that the page's JS calls.
-
-The lottie playground template uses a three-way conditional so one page can host the PAG, Rive, or Lottie backend without duplicating controls. Because every branch reuses id="cyl-playground", the page logic can call the same methods regardless of backend. The Recolor and speed attributes exist only on some branches, so those controls are effectively Lottie-only. The showsImageWhenAnimationEnds demo is also gated to Lottie, since PAG and Rive files do not use that option. Accessibility is handled by aria-label on interactive rows and aria-hidden on the visible text inside them.
-
-- The lottie playground template at example/miniprogram/pages/lottie/index.wxml chooses one of three components with wx:if="{{isPAG}}", wx:elif="{{isRive}}", and wx:else.
-- All three playground components share id="cyl-playground", which matches the selectComponent('#cyl-playground') lookup in pages/lottie/index.js.
-- The cyl-lottie branch is the only one that binds colors="{{colors}}", so the Recolor switch has no effect in PAG or Rive mode.
-- The cyl-rive and cyl-pag branches omit the speed and colors attributes, while cyl-pag also omits speed.
-- The showsImageWhenAnimationEnds section renders only when !isPAG && !isRive, using a cyl-animated-item with id="cyl-end-item" and generic:cyl-lottie-view="cyl-lottie".
-- The end-item demo uses animation-url /shared/lottie/green_lottie_tab_home.json, a static image /shared/objc/home_highlight.png, and icon-size 72.
-- Each animation view binds bind:ready, bind:complete, bind:loopcomplete, and bind:error to the cyl_event handler, while the end item binds bind:animationcomplete to cyl_endItemComplete.
-- Rows for files, speeds, and fits use aria-role="button" with aria-selected, and labels use texts from the localization map.
-
-Files read: CrossPlatform\wechat-miniprogram-cyltabbar\example\miniprogram\pages\lottie\index.wxml, CrossPlatform/wechat-miniprogram-cyltabbar/example/miniprogram/pages/lottie/index.wxml
-
-Concepts: how-it-works, gotcha, pattern
-
----
-
-### #300 — Android CYLTabBar "More" tab behavior pinned by Robolectric tests (GitHub)
-discovery · 2026-11-28 11:48 UTC
-CYLTabBarMoreTest.kt defines how the Android tab bar overflows extra view controllers into a "More" list, matching iOS.
-
-The Android test class CYLTabBarMoreTest specifies the "More" overflow tab behavior for CYLTabBarController. The rule mirrors iOS: with more than five view controllers, the bar shows the first four tabs (three when a plus button has its own page) and a More button, which opens a scrollable list of the hidden tabs. The tests cover selection and delegate callbacks (shouldSelect can veto More), row selection with badge text in the content description, highlight state of More for hidden tabs, and opt-out paths through cyl_showsAllTabs, the configuration key CYLTabBarControllerShowsAllTabs, and the Scrollable scroll mode. Together these tests define the intended contract for Android overflow navigation.
-
-- Android CYLTabBarController shows the first four tabs and a "More" button when it has more than five view controllers, matching the iOS behavior.
-- When a plus button has its own page, the overflow rule shows only three regular tabs plus "More" (five tabs plus the plus page equals six, so the count is three).
-- Exactly five tabs produce no More button and all five tab buttons are visible.
-- With seven tabs, the hidden tab buttons are set to View.GONE, the More button has the same width as the other tab buttons, and every tab keeps its button in tabBarButtonArray.
-- Selecting More calls the delegate's shouldSelect and didSelect with the More view controller, and the More list shows the three hidden tabs as rows.
-- The delegate can refuse selection of the More view controller, in which case the selected index stays at 0 and More is not selected.
-- Tapping a hidden-tab row selects that tab, keeps the More button highlighted while that tab is active, and clears the highlight when a visible tab is selected.
-- A badge on a hidden tab is read into its More row's contentDescription, which begins with the tab title and includes the badge value.
-- Setting cyl_showsAllTabs to true, or the CYLTabBarControllerShowsAllTabs configuration key, removes the More button and shows all seven tabs. Setting it back to false restores More.
-- Switching cyl_scrollMode to Scrollable also removes the More button and shows all tabs.
-- Selecting a hidden tab in code via selectedIndex shows its page and highlights More.
-- The test suite is a Robolectric RobolectricTestRunner class configured with sdk 34.
-
-Files read: Example-Android\cyltabbar\src\test\kotlin\com\cyl\tabbar\CYLTabBarMoreTest.kt, Example-Android/cyltabbar/src/test/kotlin/com/cyl/tabbar/CYLTabBarMoreTest.kt
-
-Concepts: how-it-works, pattern
-
----
-
-### #306 — Android demokit DemoInteractions exercises the CYLTabBarController API surface (GitHub)
-discovery · 2026-11-28 11:49 UTC
-DemoInteractions.kt mirrors the iOS settings and tab-item update demos, covering tab icons, animations, feedback, plus-button variants, and gesture settings.
-
-DemoInteractions.kt is the Android counterpart of the iOS settings demos in the example app. It is organized into sections: in-place tab updates (titles, icons, network and local icons, GIFs), page replacement and selection, login gating, PlusButton variants, tap animations and feedback, long-press and swipe gestures, slide transitions, and helper utilities. Each section maps to a numbered issue in the CYLTabBarController tracker, such as #481, #515, #535, and #202. The file therefore serves as a manual integration catalog of the Android API, and it is the place to look when checking which features Android exposes and how they are configured.
-
-- DemoInteractions.kt is a 449-line Kotlin object in the Android demokit module that mirrors iOS UIViewController+CYLSettingsSection and UIViewController+CYLTabBarItemUpdate.
-- Tab updates in place are tracked in a WeakHashMap keyed by CYLTabBarController, and each toggle applies a change on first tap and restores the original on second tap.
-- The demo downloads four pairs of flaticon PNGs for network tab icons and uses setTabBarItemIconWithURL with CYLSize(24,24).
-- The "Use local icons for every tab" option cycles index % 3 across android.R.drawable.star_big_on, the asset cyl_tab_sample_animated.gif, and a 48x48 green oval.
-- The GIF icon option sets CYLTabBarGIFFilePath to file:///android_asset/cyl_tab_sample_animated.gif.
-- Tab tap animation choices include None, Scale, ZoomIn, Bounce, BounceWithFireworks, Rotation, Flip, Fume, slow Scale and ZoomIn at 1.2 s, Star fireworks, Curl up, and a single-tab rotation.
-- Tap feedback choices are Off, default tap sound, custom notification sound, light, medium, or heavy haptic, and tap sound plus medium haptic.
-- Long-press duration options are 0.3, 0.5, and 1.0 s, crossed with double-tap intervals of 0.2, 0.3, and 0.5 s.
-- Login-state demo sets cyl_loginRequiredTabBarItemIdentifiers to DemoCatalog.ME and "me", and shows an AlertDialog that completes with true or false.
-- The PlusButton touchable-area demo uses a SeekBar with max 20 and scale 1 + progress/10, and shows a message when the tab bar has no plus button.
-- LateImagePlusButton delays its image by 2000 ms and swaps to a large image after a further 1000 ms.
-- CloseSubviewPlusButton draws a red close control at the top right that clears to a random color instead of triggering the plus action, with multiplierOfTabBarHeight set to 0.3f.
-- NavigationBarHiddenPage hides supportActionBar in onResume and restores it in onPause.
-
-Files read: Example-Android\demokit\src\main\kotlin\com\cyl\tabbar\demo\DemoInteractions.kt, Example-Android/demokit/src/main/kotlin/com/cyl/tabbar/demo/DemoInteractions.kt
-
-Concepts: how-it-works, pattern
-
----
-
-### #308 — CYLTabBarController working tree has uncommitted miniprogram edits and stray untracked artifacts (GitHub)
-discovery · 2026-11-28 11:53 UTC
-git status on feat/cross-platform-components shows two modified miniprogram example files plus untracked pages, a stray HarmonyOS "C" entry, and a React Native build cache.
-
-A short git status on CYLTabBarController shows the working tree is dirty. The miniprogram example has modified package files and two new page stylesheets that have not been committed. A stray untracked entry named "C" appeared under the HarmonyOS package, and a .cxx.longpath-old build cache sits under the React Native Android example. The learn-codebase rule keeps dirty files in place and excludes them from commits, so these are noted as state to preserve, not cleanup targets.
-
-- CrossPlatform/wechat-miniprogram-cyltabbar/example/package-lock.json and example/package.json have uncommitted modifications.
-- CrossPlatform/wechat-miniprogram-cyltabbar/example/miniprogram/pages/message/index.wxss and pages/publish/index.wxss are untracked files.
-- An untracked entry named "C" exists under CrossPlatform/harmonyos-cyltabbar/, which looks like a stray file or a path created by a shell mistake.
-- CrossPlatform/react-native-cyltabbar/example/android/app/.cxx.longpath-old/ is an untracked native build cache directory.
-- The status check used rtk git status --short and made no changes to the repository.
-
-Concepts: problem-solution, gotcha
+- npm name `cyl-tab-bar-controller-react-native` 1.101.2 (package.json). Fabric (new architecture only) components, codegen name `CyltabbarViewSpec`, two components: `CyltabbarView` (the tab bar) and `CyltabbarAnimationView` (one animated item). React Native 0.88.0, React 19.3.0 (devDependencies; peer deps "*"). Build tool: react-native-builder-bob, yarn 4.18.1 workspace with three examples (`example`, `example-pag`, `example-rive`).
+- JS (src/): `CyltabbarView.native.tsx` exports `CYLTabBar` (+ types), `CYLAnimationView.native.tsx` exports `CYLAnimationView`, `animationURLWithOptions`, `cylBadgeNativeProps`, `CYLBadgeAttributeKey`, the constants `cylAnimatedItemCornerRadiusCapsule` (1000) and `cylAnimatedItemLiquidGlassContentInset` (14). `CYLAnimationView.tsx` (non-native) throws "only supported on iOS and Android". `index.tsx` re-exports. The `CyltabbarView.tsx` non-native twin was not in the diff (unchanged).
+- `buildConfiguration(props)` (exported from CyltabbarView.native.tsx) maps props to configuration keys with a 'truthy' / 'defined' rule table (CONTROLLER_KEYS, ITEM_KEYS, PLUS_BUTTON_KEYS); images given as `require()` become Metro URIs via `Image.resolveAssetSource`; the free-form `configuration` prop wins over all other props. The result is `JSON.stringify`ed into the native prop `configuration` (memoised on 13 props only: items, styleType, plusButton, configuration, configurationRoute, manifestRoute, userInterfaceStyle, tapAnimation, swipeToSwitchTab, animationSpeed, iconRenderingMode, iconColor, selectedIconColor).
+- iOS (ios/): Objective-C++ `CyltabbarView.mm` and `CyltabbarAnimationView.mm` are compiled WITHOUT Clang modules (they clash with React's headers), so they only see the plain-Objective-C protocols of `CyltabbarSwiftBridge.h` (`CYLRNHostView`, `CYLRNAnimatedItem`, `CYLRNAnimationPlayer`). Only `CyltabbarSwiftBridge.m` (modules on) imports the Swift modules and creates the Swift views (`CYLRNMakeHostView`, `CYLRNMakeAnimatedItem`), casting by selector (no compiler check). Two build paths: CocoaPods podspec `Cyltabbar.podspec` (depends on pod `CYLTabBarController`; HEADER_SEARCH_PATHS lists the four "Swift Compatibility Header" folders: CYLTabBarController, CYLAnimatedItem, CYLBadge, CYLUtils) and Swift Package Manager `Package.swift` (swift-tools 6.1, iOS 15.1, depends on CYLTabBarController-Swift from 1.100.6: products CYLTabBarController, CYLAnimatedItem, CYLBadge, CYLUtilsKit; the target path is "." with an exclude list, sources are six files; unsafeFlags prefix header `react-native-spm-prefix.h`). `spm-cli-config.js` + `spm-run-ios.sh` exist because the examples have no Podfile (CLI finds ios folder by Podfile).
+- Android (android/): Kotlin; `CyltabbarViewManager`/`CyltabbarView` (a `CYLTabBarHostView` subclass with `ReactPointerEventsView` BOX_NONE) and `CyltabbarAnimationViewManager`/`CyltabbarAnimationView` (FrameLayout around `CYLAnimatedItemView`). `build.gradle`: inside this repository (when ../../../Example-Android/cyltabbar/src/main/kotlin exists) it COMPILES the local library sources (cyltabbar, tabpages, and cylanimateditem + cylutils + cylbadge unless :cylanimateditem is provided by the app/included build, or `cylAnimatedItemProvided=true`) and adds consumer ProGuard rules; elsewhere it uses `io.github.chenyilong:cyl-tab-bar-controller:${cylAndroidVersion}` (default 1.101.1). Property switches: `cylAndroidRoot`, `cylAndroidVersion`, `cylAnimatedItemProvided`, `cylBadgeAnimationDisabled` (sets bool resource cyl_badge_animation_disabled). JitPack is needed for com.github.ChenYilong.CYLDeallocBlockExecutor (core 1.4.0).
+- Tests: Jest `src/__tests__/animationView.test.tsx` (reads shared fixture `CrossPlatform/animated-item-fixtures/source-options.json` via `../../../animated-item-fixtures`, and greps the codegen spec text for frozen names/defaults); example demo tests (RemoteConfigDemo/Firebase/Skin); XCTest `example-rive/ios/CyltabbarExampleTests/CyltabbarAnimationViewTests.mm` (not read).
+
+### 1.2 Flutter (`CrossPlatform/flutter_cyltabbar`, pub package `cyl_tab_bar_controller` 1.101.2)
+
+- The folder keeps the old name; since 1.101.1 the package is `cyl_tab_bar_controller` (import `package:cyl_tab_bar_controller/cyl_tab_bar_controller.dart`; the old package `flutter_cyltabbar` is discontinued, CHANGELOG 1.101.1). The Android plugin package (`com.cyl.tabbar.flutter_cyltabbar`), plugin class `FlutterCyltabbarPlugin` and channel names (`flutter_cyltabbar/...`) were NOT renamed.
+- Dart (lib/src): `cyl_tab_bar.dart` (`CYLTabBar`, `CYLTabBarItem`, `CYLTabBarPlusButton`, `CYLTabBarBadge`, `CYLTabBarImage`, `CYLTabBarBadgeAnimation`, `cylParseLifecycleEvent`), `cyl_animation_view.dart` (`CYLAnimationView`, `CYLAnimationController`, `animationURLWithOptions`, constants, enums `CYLAnimatedItemBackgroundStyle`, `CYLAnimationRenderingMode`), `cyl_badge_attribute_key.dart`, `cyl_touch_regions.dart` (unchanged, internal). Barrel: lib/cyl_tab_bar_controller.dart exports cyl_tab_bar.dart and cyl_animation_view.dart (the latter re-exports the badge keys). `CYLTouchRegions` is not exported.
+- Platform views: iOS `UiKitView`; Android `PlatformViewLink` + `initExpensiveAndroidView` (hybrid composition; the activity must be a `FlutterFragmentActivity`, logged as error otherwise); other platforms: `CYLTabBar.platformViewBuilder` (static hook, set by the OHOS package) or `SizedBox.shrink()`. The animation view returns `SizedBox.shrink()` on every other platform (no OHOS builder for it).
+- iOS (ios/cyl_tab_bar_controller): one Objective-C file `FlutterCyltabbarPlugin.m` (679 lines) holding the plugin, two factories and two platform views (`CYLFlutterTabBarView`, `CYLFlutterAnimationView`). SwiftPM manifest `Package.swift` (swift-tools 5.9, iOS 15.0, product `cyl-tab-bar-controller`, depends on CYLTabBarController-Swift from 1.100.4: products CYLTabBarController and CYLAnimatedItem). Guarded by `CYL_FLUTTER_ANIMATION_AVAILABLE` (0 without the CYLAnimatedItem module: the animation view stays empty and every call returns not-implemented).
+- Android (android/): Kotlin `CYLFlutterTabBarView` (CYLTabBarHostView), `CYLFlutterAnimationView` (FrameLayout around CYLAnimatedItemView), `CYLFlutterStillImage`, plus `FlutterCyltabbarPlugin.kt` (unchanged, not read). `build.gradle.kts` mirrors the RN gradle logic (local sources vs published artifact, B9 guard, JitPack regex filter); it hard-codes AGP 9.1.1 and Kotlin 2.4.0 in its own buildscript, compileSdk 36, minSdk 24, Java 17; group `com.cyl.tabbar.flutter_cyltabbar` and version `0.1.0` (stale vs pubspec).
+- Tests: `test/cyl_tab_bar_test.dart`, `cyl_animation_view_test.dart` (also reads ../animated-item-fixtures/source-options.json), `cyl_touch_regions_test.dart`; example tests for the Remote Config demo; iOS XCTest `example/ios/RunnerTests/FlutterAnimationViewTests.m` (fake factory/player/messenger; reads private ivar `_item` and `animationSource` by KVC; asserts selection/playing/restart-token rules, item background, border, onResourceMissing once per resource).
+- Examples: `example` (main demo; Remote Config demo with a fake server and an optional Firebase source; assets from Example/Classes/Other/LottieResources and Example-SwiftUI-Rive/AnimatedApp/RiveAssets), `example_pag` (twin of Example-PAG; needs .pag files fetched with scripts/fetch-animation-resources.py), `example_rive` (Rive + SVGA, a course app). Each iOS example has a local SwiftPM package `CYLTabBarTraits` that asks for traits (Rive, PAG, SVGA) because an Xcode project cannot name package traits; it also names the engine packages directly (workaround for "exhausted attempts to resolve the dependencies graph" on Swift 6.3). Flutter examples keep `objectVersion = 54`; the RN examples 46 (checked in source; matches cyl-xcode-compat).
+
+### 1.3 Flutter HarmonyOS (`CrossPlatform/flutter_cyltabbar_ohos`, package `cyl_tab_bar_controller_ohos` 0.1.0, publish_to none)
+
+- Federated implementation (`implements: cyl_tab_bar_controller`, `dartPluginClass: FlutterCyltabbarOhos`, `pluginClass: FlutterCyltabbarOhosPlugin`). Dart: `FlutterCyltabbarOhos.registerWith()` sets `CYLTabBar.platformViewBuilder` to an `OhosView`; it rewrites the string `"asset:` to `"asset:flutter_assets/` inside the `configuration` creation parameter only.
+- ArkTS (`ohos/src/main/ets/components/plugin/FlutterCyltabbarOhosPlugin.ets`, 177 lines, "never compiled"): registers view type `flutter_cyltabbar/CYLTabBar`; the platform view parses the JSON with `CYLTabBarConfigurationParser` and renders the HarmonyOS `CYLTabBarController` (npm-style dependency `cyl-tab-bar-controller` = `file:../../harmonyos-cyltabbar/cyltabbar` in oh-package.json5). Handled methods: `setConfiguration`, `setSelectedIndex`, `setTabBarHidden`; event: `onTabSelect` only. Every other method returns success silently ("Dart does not await these calls"). Not handled: plus button page/badge, badges, covers, language, login, manifest, playback, touch rectangles, layout height (`onTabBarLayout` is never sent, so the Dart widget keeps its default height 83).
+- Marked UNVERIFIED in pubspec description, Dart doc and ArkTS header. The folder tracks generated `.dart_tool/` files (see leads).
+
+## 2. Public API and configuration keys
+
+### 2.1 Tab bar view (RN `CYLTabBar` props = Flutter `CYLTabBar` fields, same names unless noted)
+
+Configuration builders: styleType (`CYLTabBarControllerStyleType`: default | system | flatDesign | liquidGlass), userInterfaceStyle (light|dark|system), tapAnimation (`...TabButtonTapAnimation`), swipeToSwitchTab, animationSpeed (`...TabBarItemAnimationSpeed`, read when the bar is built: changing it rebuilds), iconRenderingMode / iconColor / selectedIconColor (issue #787; item values win), items (`CYLTabBarControllerTabBarItemsAttributes`), plusButton (`CYLTabBarControllerPlusButton`: image, selectedImage, backgroundImage, size, imageSize, title, titleColor, selectedTitleColor, titleFont, index, centerYMultiplier, centerYOffset, alignsTitle, keepsTitleVisible, showsSelection, identifier, pageIdentifier), configurationRoute (`CYLTabBarControllerConfigurationRoute`), manifestRoute (`...ManifestRoute`), free-form configuration map (wins over everything). Runtime props: selectedIndex (-1 = leave to the user), badgeValues, plusButtonBadgeValue, badgeAnimation (index of 10 names), badgeStyles, plusButtonBadge (RN prop name; native prop `plusButtonBadgeStyle`), tabCoverImages / tabCoverDarkImages, loggedIn (RN native prop `loginState` -1/0/1), language, tabBarHidden, memoryWarningRequest, playbackSpeed, playbackLoops, playAllRequest, animationsPaused, titlePositionAdjustment [dx, dy], manifestURL. Events: onTabSelect(index, identifier) (plus button page gives -1), onPlusButtonPress, onTabLongPress(index, identifier, title) (plus = -1), onLoginRequest, onLoginStateChange, onMemoryWarning(report), onLifecycleEvent(name, userInfo map), onManifestApply(source: remote|cache|embedded), onManifestFail(message). RN only: onBottomOverlayInsetChange(height, 0 while hidden) (JS-side, from onTabBarLayout; marked UNVERIFIED). Flutter only: static `platformViewBuilder`, `CYLTabBarImage.asset(path)` => value `flutter-asset:<path>` (resolved natively with 2.0x/3.0x variants), `CYLTabBarImage.name` (native name, `system:house.fill` on iOS, drawable on Android).
+
+Native Flutter channel (`flutter_cyltabbar/CYLTabBar/<viewId>`): Dart to native: setConfiguration, setSelectedIndex, setBadgeValues, setPlusButtonBadgeValue, setBadgeAnimation, setBadgeStyles, setPlusButtonBadge, setTabCoverImages, setTabCoverDarkImages, setLoggedIn, setTabBarHidden, setPlaybackSpeed, setPlaybackLoops, playAllAnimations, setAnimationsPaused, setTitlePositionAdjustment, simulateMemoryWarning (returns the report String), setLanguage, setManifestURL. Native to Dart: onTabSelect, onPlusButtonPress, onTabBarLayout (height), onTouchableRects ([[x,y,w,h]...]), onTabLongPress, onLoginRequest, onLoginStateChange, onManifestApply, onManifestFail, onLifecycleEvent. Creation params: configuration (JSON string), selectedIndex, badgeValues, plusButtonBadgeValue, badgeAnimation, badgeStyles, plusButtonBadge, tabCoverImages, tabCoverDarkImages, loggedIn, language, tabBarHidden, playbackSpeed, playbackLoops, titlePositionAdjustment, manifestURL.
+
+### 2.2 Animation view (RN `CYLAnimationView` = Flutter `CYLAnimationView`)
+
+Props: file (+ options map written to the URL fragment, sorted by code unit, percent-encoded, empty values dropped; same output on both platforms and checked against the shared fixture), playing, selected, animationSpeed (1), animationLoops, animationRestartToken (the value at creation is not a restart), drivesAnimationPlayback (default true), showsImageWhenAnimationEnds, image (still image, resolved like the file; without it the library placeholder is shown, "HarmonyOS rule"), iconSize (0/null fills), tintColor (null = built-in, never forced), animationTint ("title" | #RRGGBB[AA]), animationDarkTint, animationRenderingMode (automatic | alwaysTemplate | alwaysOriginal; also written as URL option `renderingMode=` unless automatic or already present), itemBackgroundStyle (flat | liquidGlass), itemBackgroundColor, itemCornerRadius (null/negative = unset; 1000 = capsule), itemContentHorizontalInset (unset: 14 on drawn glass, 0 flat), itemBorderWidth, itemBorderColor, badgeValue (null/undefined none, '' dot, text), badgeAttributes (keys of `CYLBadgeAttributeKey`: value, color, animation, radius, centerOffset, textColor, font, borderColor, borderWidth, maximumNumber, respectsReduceMotion, minimumSize, contentInsets, accessibilityDescription), reservesBadgeSpace. Events: onAnimationLoaded, onAnimationFailed, onAnimationEnd (play-once only), onResourceMissing({resource, reason}: "not found" | "unreadable" | "decode failed" | "engine library missing", once per resource). Commands (RN ref handle / Flutter `CYLAnimationController`): play, stopAtProgress(0..1), restart.
+RN codegen detail: a badge travels as three internal props `badgeValue` (default ''), `badgeHidden` (default true), `badgeAttributesJSON` (string); `cylBadgeNativeProps` builds them. Codegen sentinel defaults: itemCornerRadius -1, itemContentHorizontalInset -1.
+Flutter channel (`flutter_cyltabbar/CYLAnimationView/<viewId>`) methods: setSource, setSelected, setAnimationSpeed, setAnimationLoops, setAnimationRestartToken, setDrivesAnimationPlayback, setShowsImageWhenAnimationEnds, setImage, setPlaying, setIconSize, setTintColor, setAnimationTint, setAnimationDarkTint, setAnimationRenderingMode, setItemBackgroundStyle, setItemBackgroundColor, setItemCornerRadius, setItemContentHorizontalInset, setItemBorderWidth, setItemBorderColor, setBadge ({value, attributes}), setReservesBadgeSpace, commands play, stopAtProgress, restart; native callbacks onAnimationLoaded, onAnimationFailed, onAnimationEnd, onResourceMissing. Colors are ARGB ints (`Color.toARGB32()`).
+
+### 2.3 Build/config switches
+
+Android Gradle properties (both packages): cylAndroidRoot, cylAndroidVersion (default 1.101.1), cylAnimatedItemProvided, cylBadgeAnimationDisabled. iOS: SwiftPM traits via the app's local CYLTabBarTraits package (Rive, PAG, SVGA); CocoaPods subspecs for the RN pod path. Flutter example enables `enable-swift-package-manager: true`.
+
+## 3. Behaviours and invariants docs/ or skills should state
+
+1. Pages are never drawn by the component: only the bar (plus what rises above it). Flutter/RN host pages and switch them in onTabSelect. The Flutter widget height is reported by the native side (onTabBarLayout, default 83, only changes when the delta is at least 0.5); on Android and Flutter `heightIncludesOverflow = true` so the plus button area is part of the widget; RN Android sets the same.
+2. Touch model: Flutter hit-tests via native-reported rects (`onTouchableRects`, `CYLTouchRegions`): outside the rects taps pass to widgets below; before the first report the whole view takes taps. RN: iOS `hitTest` forwards touches outside the bounds to the host view; Android uses pointerEvents BOX_NONE.
+3. Config changes: Flutter re-sends `setConfiguration` only when the encoded JSON string differs, and resends after creation if the config changed before the native view reported its id (`_creationConfigurationJSON`). Language is applied BEFORE the configuration, manifestURL AFTER it (manifest keys sit under the app's keys; the other props and configuration win over a manifest).
+4. Login: loggedIn null/undefined = use the library-cached state (resetLoggedIn); a bool sets it. RN encodes it as loginState -1/0/1.
+5. Request counters: memoryWarningRequest and playAllRequest act only when the value INCREASES (Flutter: compared with the old widget; RN: compared with the last handled value in the native view, starting at 0 - see lead 6).
+6. Animation view contract: with drivesAnimationPlayback true, selection plays from the resting frame and deselection stops at resting progress (iOS: bridge implements `followSelection`; a selected item that becomes ready also plays); with false the host plays via commands, but `playing` and restart tokens still act and the end event is still forwarded. `playing` true blocks the selection rule. The restart token is read-only on iOS (core increments it), so the bridges compare and call restartAnimation(); Android assigns the token.
+7. Image/source resolution: file name in the app (iOS main bundle, Android assets), absolute path, file:// or URL; http(s) images are downloaded off the main thread and applied only if the value did not change meanwhile (iOS: string compare; Android: request counter). Options in the fragment are preserved when a bundle file name is turned into a file URL.
+8. Android Flutter animation view with a badge: the Dart widget enlarges the platform view by 16 logical px on every side (cylAnimationViewBadgeOverflow) and the native container pads by 16 dp, so the badge can draw outside the item; the constants in Dart and Kotlin must stay equal. Badges are drawn by the native item, never by a Flutter widget.
+9. Setting the badge only on change (Dart compares value + attributes; RN compares value/JSON natively) so the badge animation does not replay on every build.
+10. iOS CocoaPods RN build needs the SVGAPlayer header declared before the generated Swift header when the SVGA subspec is used; import order of generated Swift headers is bottom layer first (CYLUtilsKit, CYLBadge, CYLAnimatedItem, CYLTabBarController).
+11. Flutter on Android: the library sources are compiled into the plugin when the repository layout is present; an app that already has :cylanimateditem must use it (the plugin detects module, included build or `cylAnimatedItemProvided`) or the component is packaged twice (docs/Animated-Item.md bug B9).
+12. Flutter OHOS is a stub: only configuration, selected index, hidden flag and tab selection work; docs must not promise the rest.
+13. Names after the 1.101.1 rename: Flutter package `cyl_tab_bar_controller`, HarmonyOS federated package `cyl_tab_bar_controller_ohos` (folder `flutter_cyltabbar_ohos`), RN `cyl-tab-bar-controller-react-native` (folder `react-native-cyltabbar`, codegen/pod names `Cyltabbar*` unchanged), SwiftPM product `cyl-tab-bar-controller`, Maven `io.github.chenyilong:cyl-tab-bar-controller`. Channel names and the Android package keep `flutter_cyltabbar`.
+14. Version floors disagree (see lead 9): Flutter SwiftPM manifest 1.100.4, RN SwiftPM manifest and the example trait packages 1.100.6, Android default artifact 1.101.1, package version 1.101.2.
+
+## 4. Defects and leads
+
+Status key: unverified | checked in source | reproduced (none reproduced; nothing was run).
+
+1. README of the RN package shows `import { CyltabbarView } ...; <CyltabbarView color="#32a852" />` (create-react-native-library boilerplate). `src/index.tsx` exports `CYLTabBar`, not `CyltabbarView`, and there is no `color` prop. The README also links CONTRIBUTING.md and CODE_OF_CONDUCT.md (existence not checked). Status: checked in source.
+2. `flutter_cyltabbar/README.md`: title still "flutter_cyltabbar", boilerplate "Getting Started"; `CHANGELOG.md` keeps a "0.0.1 * TODO: Describe initial release." entry; example pubspec and example Dart comments still say "flutter_cyltabbar plugin/package". AGENTS.md asks to check docs for stale TODO notes. Status: checked in source.
+3. Stale header comments: `CyltabbarAnimationView.mm` top comment lists only the old prop set (no image, showsImageWhenAnimationEnds, tints, badge, resource-missing event); `FlutterCyltabbarPlugin.m` doc block and the Android Kotlin KDoc list a subset of the methods (missing setAnimationTint, setAnimationDarkTint, setAnimationRenderingMode, setBadge, setReservesBadgeSpace, setItemContentHorizontalInset on some). The code is the truth. Status: checked in source.
+4. Invalid configuration handling differs by platform: Flutter Android (`CYLFlutterTabBarView`) and RN Android (`applyConfigurationJSON`) set `configuration = null` when `setConfigurationJSON` returns false (the bar disappears); Flutter iOS and RN iOS ignore the return value (keep the last bar). OHOS keeps the last configuration. Docs should state one rule. Status: checked in source (behaviour of the native setter not run).
+5. Flutter `CYLAnimationView` does not re-sync a prop that changed between the first build (creation params) and the platform view's creation callback, whereas `CYLTabBar` does (`_creationConfigurationJSON`). A later widget update only sends diffs against the previous widget, so such a change could be lost. Status: unverified (reasoned from `didUpdateWidget` and `_created`).
+6. RN request props fire at mount: in both native views the handled value starts at 0 (iOS `_memoryWarningRequest`/`_playAllRequest`; Android property setters with default 0), so mounting or recycling a view whose prop is already greater than 0 simulates a memory warning / plays all animations once. iOS `prepareForRecycle` resets both to 0 on purpose. Flutter does not (it compares old and new widget). Status: checked in source (effect not run).
+7. RN iOS `CyltabbarView.prepareForRecycle` does not reset `language`, `badgeAnimationType` or `animationsPaused` (props set every update, so likely harmless) and `CyltabbarAnimationView.prepareForRecycle` keeps `_badgeValue`/`_badgeAttributesJSON` with the item's badge (consistent). Status: unverified.
+8. Android still-image loader (Flutter `CYLFlutterStillImage`, RN `CyltabbarStillImage`, identical code duplicated): `URI.toURL().openStream()` has no connect/read timeout, a new `Thread` per URL, no size down-sampling, no cancel; the request counter only drops stale results. Status: checked in source; impact unverified.
+9. Version/name drift: Flutter `android/build.gradle.kts` `version = "0.1.0"` vs package 1.101.2; both Gradle files default `cylAndroidVersion` 1.101.1 vs package 1.101.2 (CHANGELOG 1.101.2 says "No Flutter change"); SwiftPM floors 1.100.4 (Flutter) vs 1.100.6 (RN, trait packages); `flutter_cyltabbar_ohos` pubspec sdk ^3.11.0 vs main ^3.13.7; ohos `oh-package.json5` description still says "flutter_cyltabbar Flutter plugin". Status: checked in source.
+10. HarmonyOS asset images: `CYLTabBarImage.asset` produces `flutter-asset:<path>`, but `FlutterCyltabbarOhos` only rewrites `"asset:` (it needs the quote directly before `asset:`, so `"flutter-asset:...` is never matched) and the ArkTS plugin has no `flutter-asset:` handling. Whether the HarmonyOS library resolves that prefix itself was not checked. Status: unverified.
+11. Tracked generated files in `flutter_cyltabbar_ohos/.dart_tool/` (package_config.json, package_graph.json, version) were committed; package_config.json contains absolute Windows user-profile pub-cache paths with a personal name (10 matches). Hygiene/privacy lead: remove from git and add to .gitignore (check .gitignore and the secrets/PII scan). Status: checked in source (not reproduced; the path is deliberately not quoted here).
+12. Dart casts `arguments['index'] as int` in `onTabSelect`/`onTabLongPress`/`onLoginRequest` without a null check; a malformed native payload throws inside the channel handler. Low risk. Status: unverified.
+13. Flutter Android plugin pins AGP 9.1.1 and Kotlin 2.4.0 in its own buildscript classpath; a host app on other versions may conflict. RN uses the root project's ext values. Status: unverified.
+14. `CyltabbarView` JS memo omits non-config props on purpose, but note that `animationSpeed` (configuration key) and `playbackSpeed` (live) are different props with different update paths; `example/README.md` still says SPM iOS is UNVERIFIED 2026-12-06 while the pag/rive example READMEs say built (not launched) 2026-12-10/12. Doc consistency. Status: checked in source.
+15. `FlutterAnimationViewTests.m` depends on private names (class `CYLFlutterAnimationView`, ivar `_item`, KVC key `animationSource`); renaming them breaks the tests silently at runtime (NSClassFromString/KVC), not at compile time. Status: checked in source.
+16. RN Android `CyltabbarAnimationView.applyAnimationRenderingMode` falls back to `Automatic` when parse returns null, Flutter Android passes the parse result directly (nullability of `CYLAnimationRenderingMode.parse` not checked). Status: unverified.
+17. The example iOS Package.swift for RN `example` and `example-pag` name only Rive (+SVGA for rive) traits; not checked against what the example apps actually use. The large example apps were not read. Status: unverified.
+
+## 5. Open questions
+
+- Does docs/Flutter-Component.md or docs/React-Native-Component.md state the version floors, the invalid-configuration rule (lead 4), the request-prop mount behaviour (lead 6) and that `CYLAnimationView` does nothing on HarmonyOS (no platformViewBuilder for it)?
+- Does the HarmonyOS library accept the `flutter-asset:` prefix (lead 10)? Is `onTabBarLayout` needed for OHOS so the Dart widget gets the right height?
+- Is the Flutter Android plugin class `FlutterCyltabbarPlugin.kt` (unchanged, not read) registering both view factories and passing a `FragmentActivity` correctly for the new animation view?
+- Why does the OHOS Dart package depend on the main package by path while its own SDK floor is lower (^3.11.0)?
+- Should the Flutter folder names be renamed to match the new package names, or is the old folder name a permanent exception?
+
+## 6. For skills and docs (not edited; report only)
+
+- No skill under .agents/skills was found wrong for this area. cyl-xcode-compat (Flutter example objectVersion 54, RN 46) matches the pbxproj files. cyl-api-map rows for RN/Flutter match the files and channel names.
+- Candidate additions: the 20-method tab bar channel and 24-method animation channel (section 2); the badge overflow constant pairing; the RN Swift-bridge rule (no Clang modules in the .mm files); Gradle property names; the trait-package workaround.
+
+## 7. Coverage table (TSV: file, total lines, lines read)
+
+Totals: 173 listed files, 16638 lines; 96 files read in full or in the stated part (9804 lines); 77 files NOT read (large example apps, Android/iOS launch resources, xcconfig, .gitignore of examples, one-line Swift stubs, licenses). The listed rows exclude the skipped files below.
+Skipped (not source): 37 PNG images, 6 project.pbxproj, 3 xcscheme, 6 storyboards, 3 xcworkspacedata, 16 JSON files (Contents.json, .spm-injected.json, strings.json, tsconfig.json, generated .dart_tool/package_graph.json and the rest of package_config.json) - images, binaries, generated or project-file formats. Lockfiles: none in the diff. Vendored copies: none in the area.
+
+file	total_lines	lines_read
+flutter_cyltabbar/CHANGELOG.md	25	25
+flutter_cyltabbar/README.md	19	19
+flutter_cyltabbar/android/build.gradle.kts	148	148
+flutter_cyltabbar/android/settings.gradle.kts	1	1
+flutter_cyltabbar/android/src/main/kotlin/com/cyl/tabbar/flutter_cyltabbar/CYLFlutterAnimationView.kt	160	160
+flutter_cyltabbar/android/src/main/kotlin/com/cyl/tabbar/flutter_cyltabbar/CYLFlutterStillImage.kt	38	38
+flutter_cyltabbar/android/src/main/kotlin/com/cyl/tabbar/flutter_cyltabbar/CYLFlutterTabBarView.kt	162	162
+flutter_cyltabbar/example/android/app/build.gradle.kts	81	81
+flutter_cyltabbar/example/android/app/src/main/AndroidManifest.xml	52	0
+flutter_cyltabbar/example/android/app/src/main/res/drawable-v21/launch_background.xml	8	0
+flutter_cyltabbar/example/android/app/src/main/res/drawable/cyl_launch_splash_icon.xml	10	0
+flutter_cyltabbar/example/android/app/src/main/res/drawable/launch_background.xml	8	0
+flutter_cyltabbar/example/android/app/src/main/res/values-night-v31/cyl_launch_styles.xml	9	0
+flutter_cyltabbar/example/android/app/src/main/res/values-v31/cyl_launch_styles.xml	9	0
+flutter_cyltabbar/example/android/app/src/main/res/values/cyl_launch_colors.xml	5	0
+flutter_cyltabbar/example/android/build.gradle.kts	42	42
+flutter_cyltabbar/example/android/settings.gradle.kts	30	0
+flutter_cyltabbar/example/assets/remote_config_demo/template.json	25	25
+flutter_cyltabbar/example/ios/CYLTabBarTraits/Package.swift	25	25
+flutter_cyltabbar/example/ios/CYLTabBarTraits/Sources/CYLTabBarTraits/CYLTabBarTraits.swift	1	0
+flutter_cyltabbar/example/ios/Flutter/Debug.xcconfig	1	0
+flutter_cyltabbar/example/ios/Flutter/Release.xcconfig	1	0
+flutter_cyltabbar/example/ios/RunnerTests/FlutterAnimationViewTests.m	432	432
+flutter_cyltabbar/example/lib/demo/cyl_badge_tags_page.dart	132	0
+flutter_cyltabbar/example/lib/demo/cyl_demo_list.dart	489	0
+flutter_cyltabbar/example/lib/main.dart	1096	0
+flutter_cyltabbar/example/lib/remote_config_demo.dart	320	0
+flutter_cyltabbar/example/lib/remote_config_firebase.dart	58	58
+flutter_cyltabbar/example/lib/remote_config_skin.dart	365	0
+flutter_cyltabbar/example/pubspec.yaml	99	99
+flutter_cyltabbar/example/test/remote_config_demo_test.dart	47	47
+flutter_cyltabbar/example/test/remote_config_firebase_test.dart	28	28
+flutter_cyltabbar/example/test/remote_config_skin_test.dart	132	132
+flutter_cyltabbar/example_pag/README.md	19	19
+flutter_cyltabbar/example_pag/android/app/src/main/res/drawable-v21/launch_background.xml	8	0
+flutter_cyltabbar/example_pag/android/app/src/main/res/drawable/cyl_launch_splash_icon.xml	10	0
+flutter_cyltabbar/example_pag/android/app/src/main/res/drawable/launch_background.xml	8	0
+flutter_cyltabbar/example_pag/android/app/src/main/res/values-night-v31/cyl_launch_styles.xml	9	0
+flutter_cyltabbar/example_pag/android/app/src/main/res/values-v31/cyl_launch_styles.xml	9	0
+flutter_cyltabbar/example_pag/android/app/src/main/res/values/cyl_launch_colors.xml	5	0
+flutter_cyltabbar/example_pag/android/build.gradle.kts	42	42
+flutter_cyltabbar/example_pag/ios/CYLTabBarTraits/Package.swift	25	25
+flutter_cyltabbar/example_pag/ios/CYLTabBarTraits/Sources/CYLTabBarTraits/CYLTabBarTraits.swift	1	0
+flutter_cyltabbar/example_pag/ios/Flutter/Debug.xcconfig	1	0
+flutter_cyltabbar/example_pag/ios/Flutter/Profile.xcconfig	1	0
+flutter_cyltabbar/example_pag/ios/Flutter/Release.xcconfig	1	0
+flutter_cyltabbar/example_pag/lib/main.dart	256	256
+flutter_cyltabbar/example_pag/pubspec.yaml	99	99
+flutter_cyltabbar/example_rive/android/app/src/main/res/drawable-v21/launch_background.xml	8	0
+flutter_cyltabbar/example_rive/android/app/src/main/res/drawable/cyl_launch_splash_icon.xml	10	0
+flutter_cyltabbar/example_rive/android/app/src/main/res/drawable/launch_background.xml	8	0
+flutter_cyltabbar/example_rive/android/app/src/main/res/values-night-v31/cyl_launch_styles.xml	9	0
+flutter_cyltabbar/example_rive/android/app/src/main/res/values-v31/cyl_launch_styles.xml	9	0
+flutter_cyltabbar/example_rive/android/app/src/main/res/values/cyl_launch_colors.xml	5	0
+flutter_cyltabbar/example_rive/android/build.gradle.kts	42	42
+flutter_cyltabbar/example_rive/ios/CYLTabBarTraits/Package.swift	27	27
+flutter_cyltabbar/example_rive/ios/CYLTabBarTraits/Sources/CYLTabBarTraits/CYLTabBarTraits.swift	1	0
+flutter_cyltabbar/example_rive/ios/Flutter/Debug.xcconfig	1	0
+flutter_cyltabbar/example_rive/ios/Flutter/Profile.xcconfig	1	0
+flutter_cyltabbar/example_rive/ios/Flutter/Release.xcconfig	1	0
+flutter_cyltabbar/example_rive/lib/main.dart	700	0
+flutter_cyltabbar/example_rive/pubspec.yaml	113	113
+flutter_cyltabbar/ios/cyl_tab_bar_controller/Package.swift	35	35
+flutter_cyltabbar/ios/cyl_tab_bar_controller/Sources/cyl_tab_bar_controller/FlutterCyltabbarPlugin.m	679	679
+flutter_cyltabbar/lib/src/cyl_animation_view.dart	403	403
+flutter_cyltabbar/lib/src/cyl_badge_attribute_key.dart	51	51
+flutter_cyltabbar/lib/src/cyl_tab_bar.dart	635	635
+flutter_cyltabbar/pubspec.yaml	71	71
+flutter_cyltabbar/test/cyl_animation_view_test.dart	179	179
+flutter_cyltabbar/test/cyl_tab_bar_test.dart	100	100
+flutter_cyltabbar/test/cyl_touch_regions_test.dart	45	45
+flutter_cyltabbar_ohos/.dart_tool/version	0	0
+flutter_cyltabbar_ohos/LICENSE	19	0
+flutter_cyltabbar_ohos/lib/cyl_tab_bar_controller_ohos.dart	23	23
+flutter_cyltabbar_ohos/ohos/.gitignore	10	10
+flutter_cyltabbar_ohos/ohos/LICENSE	19	0
+flutter_cyltabbar_ohos/ohos/hvigorfile.ts	6	6
+flutter_cyltabbar_ohos/ohos/index.ets	3	3
+flutter_cyltabbar_ohos/ohos/src/main/ets/components/plugin/FlutterCyltabbarOhosPlugin.ets	177	177
+flutter_cyltabbar_ohos/ohos/src/main/module.json5	10	10
+flutter_cyltabbar_ohos/pubspec.yaml	22	22
+react-native-cyltabbar/.gitignore	75	75
+react-native-cyltabbar/Cyltabbar.podspec	38	38
+react-native-cyltabbar/Package.swift	64	64
+react-native-cyltabbar/README.md	39	39
+react-native-cyltabbar/android/build.gradle	126	126
+react-native-cyltabbar/android/src/main/java/com/cyltabbar/CyltabbarAnimationView.kt	164	164
+react-native-cyltabbar/android/src/main/java/com/cyltabbar/CyltabbarAnimationViewManager.kt	190	190
+react-native-cyltabbar/android/src/main/java/com/cyltabbar/CyltabbarStillImage.kt	38	38
+react-native-cyltabbar/android/src/main/java/com/cyltabbar/CyltabbarView.kt	157	157
+react-native-cyltabbar/android/src/main/java/com/cyltabbar/CyltabbarViewManager.kt	157	157
+react-native-cyltabbar/example-pag/.gitignore	72	0
+react-native-cyltabbar/example-pag/README.md	93	93
+react-native-cyltabbar/example-pag/android/app/src/main/AndroidManifest.xml	28	0
+react-native-cyltabbar/example-pag/android/app/src/main/java/cyltabbar/example/MainActivity.kt	32	32
+react-native-cyltabbar/example-pag/android/app/src/main/res/drawable/cyl_launch_background.xml	8	0
+react-native-cyltabbar/example-pag/android/app/src/main/res/drawable/cyl_launch_splash_icon.xml	10	0
+react-native-cyltabbar/example-pag/android/app/src/main/res/values-v31/cyl_launch_themes.xml	9	0
+react-native-cyltabbar/example-pag/android/app/src/main/res/values/cyl_launch_colors.xml	5	0
+react-native-cyltabbar/example-pag/android/app/src/main/res/values/cyl_launch_themes.xml	7	0
+react-native-cyltabbar/example-pag/android/build.gradle	45	45
+react-native-cyltabbar/example-pag/ios/.gitignore	6	0
+react-native-cyltabbar/example-pag/ios/CYLTabBarTraits/Package.swift	25	0
+react-native-cyltabbar/example-pag/ios/CYLTabBarTraits/Sources/CYLTabBarTraits/CYLTabBarTraits.swift	1	0
+react-native-cyltabbar/example-pag/package.json	35	35
+react-native-cyltabbar/example-pag/react-native.config.js	16	16
+react-native-cyltabbar/example-pag/src/App.tsx	229	229
+react-native-cyltabbar/example-rive/.gitignore	72	0
+react-native-cyltabbar/example-rive/README.md	91	91
+react-native-cyltabbar/example-rive/android/app/src/main/AndroidManifest.xml	30	0
+react-native-cyltabbar/example-rive/android/app/src/main/java/cyltabbar/example/MainActivity.kt	32	32
+react-native-cyltabbar/example-rive/android/app/src/main/res/drawable/cyl_launch_background.xml	8	0
+react-native-cyltabbar/example-rive/android/app/src/main/res/drawable/cyl_launch_splash_icon.xml	10	0
+react-native-cyltabbar/example-rive/android/app/src/main/res/values-v31/cyl_launch_themes.xml	9	0
+react-native-cyltabbar/example-rive/android/app/src/main/res/values/cyl_launch_colors.xml	5	0
+react-native-cyltabbar/example-rive/android/app/src/main/res/values/cyl_launch_themes.xml	7	0
+react-native-cyltabbar/example-rive/android/build.gradle	45	45
+react-native-cyltabbar/example-rive/ios/.gitignore	6	0
+react-native-cyltabbar/example-rive/ios/CYLTabBarTraits/Package.swift	27	0
+react-native-cyltabbar/example-rive/ios/CYLTabBarTraits/Sources/CYLTabBarTraits/CYLTabBarTraits.swift	1	0
+react-native-cyltabbar/example-rive/ios/CyltabbarExampleTests/CyltabbarAnimationViewTests.mm	477	0
+react-native-cyltabbar/example-rive/package.json	35	35
+react-native-cyltabbar/example-rive/react-native.config.js	16	16
+react-native-cyltabbar/example-rive/src/App.tsx	610	0
+react-native-cyltabbar/example/.gitignore	72	0
+react-native-cyltabbar/example/README.md	91	91
+react-native-cyltabbar/example/android/app/build.gradle	142	142
+react-native-cyltabbar/example/android/app/src/main/AndroidManifest.xml	28	0
+react-native-cyltabbar/example/android/app/src/main/java/cyltabbar/example/MainActivity.kt	49	49
+react-native-cyltabbar/example/android/app/src/main/res/drawable/cyl_launch_background.xml	8	0
+react-native-cyltabbar/example/android/app/src/main/res/drawable/cyl_launch_splash_icon.xml	10	0
+react-native-cyltabbar/example/android/app/src/main/res/values-v31/cyl_launch_themes.xml	9	0
+react-native-cyltabbar/example/android/app/src/main/res/values/cyl_launch_colors.xml	5	0
+react-native-cyltabbar/example/android/app/src/main/res/values/cyl_launch_themes.xml	7	0
+react-native-cyltabbar/example/android/build.gradle	47	47
+react-native-cyltabbar/example/index.js	21	21
+react-native-cyltabbar/example/ios/.gitignore	6	0
+react-native-cyltabbar/example/ios/CYLTabBarTraits/Package.swift	25	0
+react-native-cyltabbar/example/ios/CYLTabBarTraits/Sources/CYLTabBarTraits/CYLTabBarTraits.swift	1	0
+react-native-cyltabbar/example/ios/CyltabbarExample/AppDelegate.swift	20	20
+react-native-cyltabbar/example/ios/CyltabbarExample/CYLFirebaseRemoteConfig.m	88	88
+react-native-cyltabbar/example/ios/CyltabbarExample/SceneDelegate.swift	70	70
+react-native-cyltabbar/example/package.json	38	38
+react-native-cyltabbar/example/react-native.config.js	25	25
+react-native-cyltabbar/example/src/App.tsx	776	0
+react-native-cyltabbar/example/src/CYLSkins.ts	114	114
+react-native-cyltabbar/example/src/demo/CYLBadgeTagsPage.tsx	92	0
+react-native-cyltabbar/example/src/demo/CYLDemoList.tsx	270	0
+react-native-cyltabbar/example/src/demo/RemoteConfigDemo.tsx	296	0
+react-native-cyltabbar/example/src/demo/RemoteConfigDemo/template.json	25	25
+react-native-cyltabbar/example/src/demo/RemoteConfigFirebase.ts	131	131
+react-native-cyltabbar/example/src/demo/RemoteConfigSkin.ts	354	0
+react-native-cyltabbar/example/src/demo/__tests__/RemoteConfigDemo.test.ts	49	49
+react-native-cyltabbar/example/src/demo/__tests__/RemoteConfigFirebase.test.ts	77	77
+react-native-cyltabbar/example/src/demo/__tests__/RemoteConfigSkin.test.ts	142	142
+react-native-cyltabbar/ios/CyltabbarAnimationView.mm	340	340
+react-native-cyltabbar/ios/CyltabbarSwiftBridge.h	109	109
+react-native-cyltabbar/ios/CyltabbarSwiftBridge.m	68	68
+react-native-cyltabbar/ios/CyltabbarView.mm	315	315
+react-native-cyltabbar/package.json	147	147
+react-native-cyltabbar/react-native-spm-prefix.h	10	10
+react-native-cyltabbar/spm-cli-config.js	25	25
+react-native-cyltabbar/spm-run-ios.sh	30	30
+react-native-cyltabbar/src/CYLAnimationView.native.tsx	247	247
+react-native-cyltabbar/src/CYLAnimationView.tsx	7	7
+react-native-cyltabbar/src/CyltabbarAnimationViewNativeComponent.ts	154	154
+react-native-cyltabbar/src/CyltabbarView.native.tsx	530	530
+react-native-cyltabbar/src/CyltabbarViewNativeComponent.ts	159	159
+react-native-cyltabbar/src/__tests__/animationView.test.tsx	182	182
+react-native-cyltabbar/src/index.tsx	12	12
+flutter_cyltabbar_ohos/ohos/oh-package.json5	11	11
+flutter_cyltabbar_ohos/ohos/build-profile.json5	10	10
+flutter_cyltabbar_ohos/.dart_tool/package_config.json	70	8 (head only; generated, see leads)

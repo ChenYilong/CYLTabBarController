@@ -24,6 +24,7 @@
 | 中文 | English |
 |:---|:---|
 | [项目专属 Skill](#cn项目专属-skill) | [Project skills](#enproject-skills) |
+| [用 Skill 集成本库：详细步骤](#cn用-skill-集成本库详细步骤) | [Integrating with the skills: step by step](#enintegrating-with-the-skills-step-by-step) |
 | [第三方 Skill](#cn第三方-skill) | [Third-party skills](#enthird-party-skills) |
 | [指令文件按标签整理](#cn指令文件按标签整理) | [Instruction files by tag](#eninstruction-files-by-tag) |
 | [必须全文阅读的行为准则](#cn必须全文阅读的行为准则) | [Behavioral guidelines read in full](#enbehavioral-guidelines-read-in-full) |
@@ -49,6 +50,65 @@
 | 中文 | English |
 |:---|:---|
 | 每次新增 API、功能、限制或 Demo，都要在同一次改动中更新 `docs/`、README 和相关的 `cyl-*` skill。`python3 scripts/sync-agent-skills.py --check` 会在文档或 Demo 未写入 skill 时失败，`Docs navigation` workflow 会运行它。 | Every new API, feature, limit or demo updates `docs/`, the README and the `cyl-*` skills it affects, in the same change. `python3 scripts/sync-agent-skills.py --check` fails when a document or a demo is missing from the skills, and the `Docs navigation` workflow runs it. |
+
+## [CN]用 Skill 集成本库：详细步骤
+## [EN]Integrating with the skills: step by step
+
+| 中文 | English |
+|:---|:---|
+| 面向使用本库的开发者（集成方）。Skill 是给 AI 编程工具读的指引：它告诉工具该用哪个 API、哪些限制不能碰、改哪份文档。库与 Skill 必须使用同一个版本（tag）。**状态（2026-12-16）**：插件清单已用 `claude plugin validate .` 校验，但镜像仓库还没有做过包含 `.claude-plugin` 的同步，下面“方案 B”需要先同步一次；两种方案都没有在真实的 `claude plugin install` 中实际装过。 | For developers who use this library (integrators). A skill is guidance that an AI coding tool reads: which API to use, which limits not to touch, which document to change. Use the same version (tag) for the library and the skills. **State (2026-12-16):** the plugin manifest passes `claude plugin validate .`, but the mirror has not yet been synced with a commit that contains `.claude-plugin`, so route B below needs one sync first; neither route has been run as a real `claude plugin install`. |
+
+| 步骤 | 中文 | English |
+|:---|:---|:---|
+| 1 | 确认环境：Swift 6.1 工具链（Xcode 16.3 或更新，包 traits 需要）、App 最低 iOS 15、已安装 Claude Code（或能读取 `.agents/skills` 的其他工具）。 | Check the environment: a Swift 6.1 toolchain (Xcode 16.3 or later; package traits need it), the app's minimum iOS 15, Claude Code installed (or another tool that reads `.agents/skills`). |
+| 2 | 选一个版本。用最新的 tag（当前 1.101.2）；库与 Skill 用同一个。 | Pick one version: the latest tag (1.101.2 today), the same for the library and the skills. |
+| 3 | 添加库（见下方代码 1）。App 里不要同时用 SPM 和 CocoaPods 引入本库。PAG、SVGA、Rive 用同名 trait 开启，默认只有 Lottie；写出 trait 名会替换默认值，所以要同时写上 Lottie。 | Add the library (code 1 below). Never bring the library in through both SPM and CocoaPods. PAG, SVGA and Rive are switched on with traits of the same name; Lottie is the default, and naming a trait replaces the default, so name Lottie too. |
+| 4 | 安装 Skill，方案 A（源码仓库，现在可用）：见下方代码 2，把 `<tag>` 换成 tag；在下一个发布前，源码仓库的 tag 里还没有 `.claude-plugin`，请改用 `#master`。方案 B（镜像，体积小）：同一命令，把仓库换成 `ChenYilong/CYLTabBarController-Swift`，需要所有者先做一次同步。其他工具：把同一个 tag 的 `.agents/skills` 复制进你的项目。 | Install the skills. Route A (source repository, usable now): code 2 below with `<tag>` replaced; until the next release the tags of the source repository contain no `.claude-plugin`, so use `#master`. Route B (the small mirror): the same commands with the repository `ChenYilong/CYLTabBarController-Swift`, after the owner has synced it once. Other tools: copy `.agents/skills` of the same tag into your project. |
+| 5 | 重启会话。Claude Code 把它们显示为 `/cyltabbarcontroller-skills:<skill>`。 | Restart the session. Claude Code shows them as `/cyltabbarcontroller-skills:<skill>`. |
+| 6 | 先问地图：让工具先用 `cyl-api-map` 找功能对应的 API 与文档，再写代码。 | Ask the map first: have the tool use `cyl-api-map` to find the API and document of a feature before it writes code. |
+| 7 | 按任务选 Skill（下方表）。每个请求都点名 Skill，并写明页面、Tab 数、是否要 PlusButton。 | Pick the skill by task (table below). Name the skill in each request and say the screen, the number of tabs and whether you want a plus button. |
+| 8 | 让工具先列出计划与要改的文件，你确认后再改；改完用 `cyl-xcode-compat` 检查部署目标与样式可用性。 | Have the tool list its plan and the files it will change first, confirm, then let it edit; afterwards check the deployment target and style availability with `cyl-xcode-compat`. |
+| 9 | 自己验证：编译、运行，在 VoiceOver 与深色模式下看一遍；Skill 只是指引，不能代替验证。 | Verify yourself: build, run, and look once with VoiceOver and in Dark Mode. A skill is guidance, not a check. |
+| 10 | 升级：换新 tag 时一起升级 Skill：`claude plugin marketplace update cyltabbarcontroller`，再 `claude plugin update cyltabbarcontroller-skills@cyltabbarcontroller`。 | Upgrade: move the skills with the library to a new tag: `claude plugin marketplace update cyltabbarcontroller`, then `claude plugin update cyltabbarcontroller-skills@cyltabbarcontroller`. |
+
+Code 1 (SwiftPM, `Package.swift` of your app, or Xcode: File ▸ Add Package Dependencies):
+
+```swift
+dependencies: [
+    .package(url: "https://github.com/ChenYilong/CYLTabBarController-Swift.git", exact: "1.101.2"),
+],
+// Lottie is the default trait. Naming a trait replaces the default, so list Lottie too:
+// .package(url: "https://github.com/ChenYilong/CYLTabBarController-Swift.git", exact: "1.101.2", traits: [.trait(name: "Lottie"), .trait(name: "PAG")])
+```
+
+Code 2 (Claude Code; replace `<ref>` with a tag or `master`):
+
+```sh
+claude plugin marketplace add ChenYilong/CYLTabBarController#<ref>
+claude plugin install cyltabbarcontroller-skills@cyltabbarcontroller
+```
+
+| Skill | 用在什么时候 | When to use it | Example request |
+|:---|:---|:---|:---|
+| `cyl-api-map` | 写代码前找 API 与文档 | Before writing code: find the API and document | "Use cyl-api-map: which API and document cover a badge on a tab?" |
+| `cyl-plus-button` | 凸起的 PlusButton、标题对齐、图片 | The raised plus button, its title alignment and images | "Use cyl-plus-button: align the plus button's title with the tab titles." |
+| `cyl-tab-animation` | Lottie、PAG、Rive、GIF、SVGA 图标 | Lottie, PAG, Rive, GIF or SVGA tab icons | "Use cyl-tab-animation to add a Lottie icon to the first tab." |
+| `cyl-theme` | 换肤 | Theme (skin) switching | "Use cyl-theme to add a dark skin." |
+| `cyl-xcode-compat` | 工程设置、部署目标、液态玻璃与 FlatDesign 可用性 | Project settings, deployment target, Liquid Glass and FlatDesign availability | "Use cyl-xcode-compat: which iOS versions does Liquid Glass need?" |
+| `ios-accessibility`, `accessibility-audit` | 无障碍 | Accessibility | "Audit my tab bar screens with accessibility-audit." |
+| `ios-localization` | 标题与文案本地化 | Localizing titles and texts | "Use ios-localization to localize my tab titles." |
+
+| 平台 | 中文 | English |
+|:---|:---|:---|
+| Android | 坐标 `io.github.chenyilong:cyl-tab-bar-controller:1.101.2`；文档写明尚未上传到 Maven Central，见 [Android-Library](Android-Library.md)。 | Coordinates `io.github.chenyilong:cyl-tab-bar-controller:1.101.2`; the document says it is not yet uploaded to Maven Central, see [Android-Library](Android-Library.md). |
+| React Native | npm `cyl-tab-bar-controller-react-native`，见 [React-Native-Component](React-Native-Component.md)。 | npm `cyl-tab-bar-controller-react-native`, see [React-Native-Component](React-Native-Component.md). |
+| Flutter | pub.dev `cyl_tab_bar_controller`；文档写明尚未发布，见 [Flutter-Component](Flutter-Component.md)。 | pub.dev `cyl_tab_bar_controller`; the document says it is not yet published, see [Flutter-Component](Flutter-Component.md). |
+| 微信小程序 | npm `cyl-tab-bar-controller-miniprogram`，见 [WeChat-Mini-Program](WeChat-Mini-Program.md)。 | npm `cyl-tab-bar-controller-miniprogram`, see [WeChat-Mini-Program](WeChat-Mini-Program.md). |
+| 鸿蒙 | 手动发布的 `cyl-*` 模块，见 [HarmonyOS-API-Map](HarmonyOS-API-Map.md)。 | Manually published `cyl-*` modules, see [HarmonyOS-API-Map](HarmonyOS-API-Map.md). |
+
+| 中文 | English |
+|:---|:---|
+| 非 iOS 平台没有对应的 Skill 包，但 `cyl-api-map` 会把功能指到各平台的文档。各仓库（npm、Maven、pub.dev、ohpm）的上线状态我没有查询，以各文档为准。 | The non-iOS platforms have no skill package of their own, but `cyl-api-map` points each feature to the platform document. I did not query the registries (npm, Maven, pub.dev, ohpm); the documents are the reference. |
 
 ## [CN]第三方 Skill
 ## [EN]Third-party skills

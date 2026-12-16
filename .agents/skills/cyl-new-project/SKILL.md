@@ -17,15 +17,15 @@ from their `<library>-Swift` mirror, never the library repository (owner, 2026-1
 
 | Need | Integration | Nearest demo to copy | Minimum iOS |
 |:---|:---|:---|:---|
-| Tab bar, plus button, badges, themes (no animation) | SwiftPM, default traits | `Example-Swift-04` (smallest UIKit), `Example-Swift-03` | podspec 12.0; use 15.0 |
+| Tab bar, plus button, badges, themes (no animation) | SwiftPM, default traits | `Example-Swift-04` (smallest UIKit), `Example-Swift-03` | podspec 15.0 |
 | SwiftUI app | same package, `UIViewControllerRepresentable` + `UIHostingController` | `Example-SwiftUI` | 15.0 |
 | Lottie 4.x tab icons | SwiftPM, trait `Lottie` (default) | `Example-Swift` | subspec 15.0 |
 | Lottie 4 (Lottie-Swift; Lottie 2.x is removed) | SwiftPM, trait `Lottie` (default) | `Example-Swift-02` | use 15.0 |
 | PAG tab icons | SwiftPM, trait `PAG` (wrapper package) | `Example-PAG` | use 15.0 |
-| Rive tab icons | SwiftPM, trait `Rive` (wrapper package) | `Example-Rive`, `Example-SwiftUI-Rive` | subspec 14.0; demos use 15.0 |
+| Rive tab icons | SwiftPM, trait `Rive` (wrapper package) | `Example-Rive`, `Example-SwiftUI-Rive` | subspec 15.0 |
 | GIF tab icons that play once | SwiftPM (built in) | `Example-GIF` | use 15.0 |
 | FlatDesign (the classic layout on every system) | SwiftPM (always in the product) | `Example-network-download`, the root ObjC demo | subspec 15.0 |
-| Swift Package Manager | package URL or `relativePath = ..` (Core + FlatDesign + Lottie 4.x; no PAG or Rive) | `Example-Swift-SwiftManager-FlatDesign`, `Example-Swift-Gallery`, `Example-Swift-SwiftManager` (iOS 26) | package iOS 13; use 15.0 |
+| Swift Package Manager | package URL or `relativePath = ..` (Core + FlatDesign + Lottie 4.x by default; traits `Rive`, `PAG` and `SVGA` add the other engines) | `Example-Swift-SwiftManager-FlatDesign`, `Example-Swift-Gallery`, `Example-Swift-SwiftManager` (iOS 26) | package iOS 13; use 15.0 |
 | Carthage | `binary "https://raw.githubusercontent.com/ChenYilong/CYLTabBarController/master/CYLTabBarController.json"`, a prebuilt XCFramework (up to 1.100.0: `github "ChenYilong/CYLTabBarController"`; no Lottie, PAG or Rive; see docs/Carthage.md) | `Example-Swift-Carthage` | 15.0 |
 | Objective-C, every feature | `Example/CYLTabBarControllerDemo.xcodeproj` | `Example/` (the Tab Bar Gallery has a scene per API) | 15.0 |
 | Android app: `CYLTabBarController` for Android (the iOS API in Kotlin and Java) from the same configuration file | `Example-Android/cyltabbar` (Gradle; depends on `tabpages`) | `Example-Android` | minSdk 23, compileSdk 35; see [Android-Library](../../../docs/Android-Library.md) |
