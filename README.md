@@ -1,8 +1,11 @@
 <p align="center"><a href="https://github.com/ChenYilong/CYLTabBarController"><img src="https://repository-images.githubusercontent.com/44896762/c1d6e880-a8d8-11e9-8bb4-2da8ebc06f0a"></a></p>
 
 
-# [CN]CYLTabBarController【一行代码实现 Lottie 动画 TabBar】iOS27+ Tested
-# [EN]CYLTabBarController [An animated tabBar supported by Lottie with one line of code]
+# [CN]CYLTabBarController【跨平台 TabBar：Lottie / PAG / Rive / GIF 动画图标、液态玻璃、凸起的中间 + 号】iOS27+ Tested
+# [EN]CYLTabBarController [A cross-platform tab bar: Lottie, PAG, Rive and GIF animated icons, Liquid Glass, a raised center plus button]
+
+[CN]【中国特色 TabBar】跨平台 TabBar 组件库（iOS、Android、Flutter、React Native、微信小程序、鸿蒙）：经典、液态玻璃（Liquid Glass）、FlatDesign 三种样式，一行代码实现 Lottie / PAG / Rive / GIF 动画图标，支持中间凸起的 + 号按钮、自带红点角标（支持动态刷新）、主题（皮肤）切换，以及无障碍与多语言。【iOS27 & Dark Mode tested】<br>
+[EN]A cross-platform tab bar library (iOS, Android, Flutter, React Native, WeChat Mini Program and HarmonyOS) with classic, Liquid Glass and FlatDesign styles; Lottie, PAG, Rive and GIF animated tab icons; a raised center plus button; built-in badges with live updates; theme (skin) switching; accessibility and localization. Tested on iOS 27 and in Dark Mode.
 
 
 <p align="center">
