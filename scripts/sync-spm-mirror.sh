@@ -13,12 +13,12 @@
 #      不一致则报错退出。推送镜像需要写权限，GITHUB_TOKEN 没有：设置 CYL_SPM_MIRROR_TOKEN（仓库 Secret SPM_MIRROR_TOKEN，对
 #      ChenYilong/CYLTabBarController-Swift 具有 Contents 读写权限的细粒度 token）。可重复执行：失败后重跑会继续。
 #
-# [EN] Copies Package.swift, CYLTabBarController/ and LICENSE of a PUSHED branch of this repository into the same-named branch of the
+# [EN] Copies Package.swift, CYLTabBarController/, LICENSE, and .agents/skills/ and .claude-plugin/ (each only when the commit has it) of a PUSHED branch of this repository into the same-named branch of the
 #      source mirror ChenYilong/CYLTabBarController-Swift (docs/Swift-Package-Slimming.md). A project that depends on the mirror clones a few
 #      megabytes, not the whole repository (issue 826). Never forces a push; the branch must already be on origin, so the mirror never
 #      holds a commit that the source does not. Everything in the mirror is replaced by the archive, and its README.md is written from
 #      scripts/spm-mirror-README.md. The mirror is the abandoned repository CYLTabBarController-Swift, which the owner released for this on 2026-12-02.
-# [CN] 把本仓库某个【已推送】分支的 Package.swift、CYLTabBarController/ 与 LICENSE 复制到源码镜像 ChenYilong/CYLTabBarController-Swift 的同名分支
+# [CN] 把本仓库某个【已推送】分支的 Package.swift、CYLTabBarController/、LICENSE，以及（提交中存在时的）.agents/skills/ 与 .claude-plugin/ 复制到源码镜像 ChenYilong/CYLTabBarController-Swift 的同名分支
 #      （docs/Swift-Package-Slimming.md）。依赖镜像的项目只克隆几 MB，而不是整个仓库（issue 826）。不会强制推送；分支必须已在 origin 上，
 #      因此镜像不会有源仓库没有的提交。镜像中的内容全部以归档内容替换，其 README.md 由 scripts/spm-mirror-README.md 生成。
 #      镜像使用已废弃的仓库 CYLTabBarController-Swift，所有者于 2026-12-02 授权用于此用途。
@@ -64,7 +64,13 @@ fi
 WORK="$(mktemp -d "${TMPDIR:-/tmp}/cyl-spm-mirror.XXXXXX")"
 trap 'rm -rf "$WORK"' EXIT
 mkdir "$WORK/archive" "$WORK/mirror"
-git archive "$SHA" Package.swift CYLTabBarController LICENSE | tar -x -C "$WORK/archive"
+# [EN] The agent skills and their Claude Code plugin manifests travel with the mirror (docs/learn-codebase/README.md, sections 9 and 10); a commit that predates them simply has neither.
+# [CN] Agent skills 及其 Claude Code 插件清单随镜像一起发布（docs/learn-codebase/README.md 第 9、10 节）；早于它们的提交没有这些路径，则跳过。
+PATHS=(Package.swift CYLTabBarController LICENSE)
+for extra in .agents/skills .claude-plugin; do
+    if git cat-file -e "$SHA:$extra" 2> /dev/null; then PATHS+=("$extra"); fi
+done
+git archive "$SHA" "${PATHS[@]}" | tar -x -C "$WORK/archive"
 
 if "${GIT_MIRROR[@]}" ls-remote --exit-code --heads "$MIRROR_URL" "$BRANCH" > /dev/null 2>&1; then
     "${GIT_MIRROR[@]}" clone -q --depth 1 --branch "$BRANCH" "$MIRROR_URL" "$WORK/mirror"

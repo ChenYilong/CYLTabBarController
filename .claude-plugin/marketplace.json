@@ -1,0 +1,19 @@
+{
+  "name": "cyltabbarcontroller",
+  "description": "Agent skills for integrating CYLTabBarController.",
+  "owner": {
+    "name": "ChenYilong",
+    "url": "https://github.com/ChenYilong"
+  },
+  "plugins": [
+    {
+      "name": "cyltabbarcontroller-skills",
+      "source": "./",
+      "description": "Agent skills for integrating CYLTabBarController.",
+      "author": {
+        "name": "ChenYilong",
+        "url": "https://github.com/ChenYilong"
+      }
+    }
+  ]
+}
