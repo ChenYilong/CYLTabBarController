@@ -1,3 +1,5 @@
+> Commit read: `05448162` (branch `feat/cross-platform-components`) · date: 2026-11-29 · status: **unverified**
+
 # Android, HarmonyOS and WeChat Mini Program
 
 > **UNVERIFIED.** Notes from a partial static reading on 2026-11-29; they were not re-checked against the code, and coverage is

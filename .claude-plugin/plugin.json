@@ -1,0 +1,19 @@
+{
+  "name": "cyltabbarcontroller-skills",
+  "version": "0.1.0",
+  "description": "Agent skills for integrating CYLTabBarController: API map, plus button, animated tab icons, themes, Xcode compatibility, accessibility and localization.",
+  "author": {
+    "name": "ChenYilong",
+    "url": "https://github.com/ChenYilong"
+  },
+  "skills": [
+    "./.agents/skills/cyl-api-map",
+    "./.agents/skills/cyl-plus-button",
+    "./.agents/skills/cyl-tab-animation",
+    "./.agents/skills/cyl-theme",
+    "./.agents/skills/cyl-xcode-compat",
+    "./.agents/skills/ios-accessibility",
+    "./.agents/skills/accessibility-audit",
+    "./.agents/skills/ios-localization"
+  ]
+}
