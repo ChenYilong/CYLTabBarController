@@ -210,6 +210,45 @@ test('the plus button title lines up with the tab titles (default and Liquid Gla
   await cylSetState({ itemStyle: '' });
 });
 
+/**
+ * [EN] A plus button with only a title, an image and identifiers, as the Search example's iOS configuration has it: none
+ *      of its size, image size or center keys (the keys of the example's own button set to undefined), also with the
+ *      titles moved by {0, -2}. Its title must end on the tab titles' line (PR 859: measured 2026-12-16 in WeChat
+ *      DevTools, top 799.5 for every title, plus bottom 1 px above the tab titles' bottom, the title box being 11 px
+ *      high against 12; the tolerance is 1 px).
+ * [CN] 只有标题、图片与标识符的 PlusButton，与 Search 示例的 iOS 配置一致：没有尺寸、图片尺寸与中心的键（示例自己按钮的这些键设为
+ *      undefined），并把标题移动 {0, -2}。其标题必须落在 Tab 标题所在的行（PR 859：2026-12-16 在微信开发者工具中测得，所有标题的顶部
+ *      都是 799.5，PlusButton 标题底边比 Tab 标题高 1 px，因为标题框高 11 px 而不是 12；容差 1 px）。
+ */
+test('the plus button title lines up with the tab titles with default sizes (PR 859)', async () => {
+  const cases = [
+    { name: 'no sizes', plus: { CYLPlusButtonSize: undefined, CYLPlusButtonImageSize: undefined, CYLPlusButtonCenterYMultiplier: undefined, CYLPlusButtonCenterYOffset: undefined }, extra: {} },
+    { name: 'image 44', plus: { CYLPlusButtonSize: undefined, CYLPlusButtonImageSize: '{44, 44}', CYLPlusButtonCenterYMultiplier: undefined, CYLPlusButtonCenterYOffset: undefined }, extra: {} },
+    { name: 'no sizes, titles moved by {0, -2}', plus: { CYLPlusButtonSize: undefined, CYLPlusButtonImageSize: undefined, CYLPlusButtonCenterYMultiplier: undefined, CYLPlusButtonCenterYOffset: undefined }, extra: { CYLTabBarControllerTitlePositionAdjustment: '{0, -2}' } },
+  ];
+  for (const itemStyle of ['', 'liquidGlass']) {
+    for (const { name, plus, extra } of cases) {
+      // [EN] Evaluated in the app: `undefined` does not survive the automator's JSON. [CN] 在 App 中执行：`undefined` 无法经自动化的 JSON 传递。
+      await miniProgram.evaluate((style, plusAttributes, more) => {
+        setTimeout(() => getApp().cyl_updateTabBarState({ itemStyle: style, overrides: { ...more, cylDemoPlusAttributes: plusAttributes } }), 0);
+      }, itemStyle, plus, extra);
+      await cylSleep(CYL_SETTLE_MS * 2);
+      const rects = await cylTitleRects();
+      const label = `${name} (${itemStyle || 'default'})`;
+      assert.equal(rects.plus.length, 1, `plus title, ${label}`);
+      assert.ok(rects.tabs.length >= 4, `tab titles, ${label}`);
+      rects.tabs.forEach((tab) => {
+        assert.ok(Math.abs(tab.top - rects.plus[0].top) <= 1, `top ${tab.top} vs plus ${rects.plus[0].top}, ${label}`);
+        assert.ok(Math.abs(tab.bottom - rects.plus[0].bottom) <= 1, `bottom ${tab.bottom} vs plus ${rects.plus[0].bottom}, ${label}`);
+      });
+    }
+  }
+  await miniProgram.evaluate(() => {
+    setTimeout(() => getApp().cyl_updateTabBarState({ itemStyle: '', overrides: {} }), 0);
+  });
+  await cylSleep(CYL_SETTLE_MS);
+});
+
 test('the playback controls reach the bar: speed, loop, Play all', async () => {
   const result = await miniProgram.evaluate(() => new Promise((resolve) => {
     setTimeout(() => {
