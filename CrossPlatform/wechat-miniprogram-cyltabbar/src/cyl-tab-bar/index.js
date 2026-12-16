@@ -878,6 +878,10 @@ Component({
       const selected = plus.hasPage && plus.key === selectedKey;
       const imageWidth = plus.imageWidth || plus.width || 56;
       const imageHeight = plus.imageHeight || plus.height || 56;
+      const image = selected ? plus.selectedImage : plus.image;
+      // [EN] The image box exists only while an image is shown (index.wxml): without one the title is the first thing in the button.
+      // [CN] 只有显示图片时才有图片位（index.wxml）：没有图片时，标题就是按钮中的第一项。
+      const shownImageHeight = image ? imageHeight : 0;
       const titleHeight = plus.title && plus.keepsTitleVisible ? 16 : 0;
       const height = plus.height || imageHeight + titleHeight;
       const centerY = 50 * plus.centerYMultiplier + plus.centerYOffset;
@@ -888,12 +892,11 @@ Component({
       //      中居中，因此其标题底边位于 TabBar 中线下方（图标 + 标题）的一半处，再加上其标题偏移；PlusButton 标题底边位于其图片下方
       //      CYL_PLUS_TITLE_HEIGHT。
       const alignedTop = barHeight / 2 + (titleLine.iconHeight + CYL_ITEM_TITLE_HEIGHT) / 2 + titleLine.titleOffset
-        - CYL_PLUS_TITLE_HEIGHT - imageHeight;
+        - CYL_PLUS_TITLE_HEIGHT - shownImageHeight;
       const top = plus.alignsTitle && titleHeight ? alignedTop : centerY - imageHeight / 2;
       const color = selected ? plus.selectedTitleColor : plus.titleColor;
       const widthStyle = plus.width ? ` width: ${plus.width}px;` : '';
       const title = cylPlusTitle(plus, selected);
-      const image = selected ? plus.selectedImage : plus.image;
       const badge = this.cylPlusBadge(plus.identifier || 'cyl-plus-button');
       return {
         key: plus.key,
