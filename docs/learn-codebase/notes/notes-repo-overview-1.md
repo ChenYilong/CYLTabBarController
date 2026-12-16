@@ -1,191 +1,154 @@
-> Commit read: `05448162` (branch `feat/cross-platform-components`) · date: 2026-11-29 · status: **unverified**
+# Repository overview, install routes and agent rules (notes-repo-overview-1)
 
-# Repository overview and agent rules
+- commit read: e63965aa3 (branch master); previous snapshot read: 05448162
+- date: 2026-12-16
+- status: **unverified**. Nothing was built, run, installed or published. Registry state (what is really on Maven Central, npm, pub.dev, ohpm, CocoaPods trunk) was NOT queried; every "published" statement below comes from repository text only.
+- scope: scripts, .github, .agents, .claude-plugin, root files, top-level docs/*.md, docs/instructions. Old content of this note (session chatter from the 2026-11-29 run) was replaced; the facts that stay valid are folded in.
 
-> **UNVERIFIED.** Notes from a partial static reading on 2026-11-29; they were not re-checked against the code, and coverage is
-> incomplete (see this folder's `README.md`). Later commits may have changed what is described, including the badge task's state.
+## 0. Coverage (honest)
 
-Project: CYLTabBarController · exported 2026-11-29 for `claude-mem:learn-codebase`
+201 files in the area changed since 05448162 (after excluding docs/assets, docs/wip-patches, docs/learn-codebase; about 8.3 MB). Full line-by-line reading of all of them was **not** possible in one pass. What was done:
 
+- **Read in full or almost in full** (the table below), chosen because they define install routes, release and agent rules.
+- **Machine-checked, not read**: every Markdown link in tracked docs, README, skills and docs/instructions (target exists?), every `scripts/...` or `docs/...` path mentioned in docs, skills, scripts and workflows (exists in git?), index consistency (every docs/*.md listed in README.md, docs/README.md and cyl-api-map), the manifests' name and version fields of all non-iOS packages, workflow triggers and job names.
+- **Not re-read**: the large documents (Animated-Item.md 657 lines / 708 KB, HarmonyOS-API-Map, HarmonyOS-Parity, Android-API-Map, WeChat-Mini-Program, Merge-To-Master, Swift-Migration, Configuration-File, FAQ, Swift-Package-Slimming, Animated-Item-Badge*), the other 10 docs/instructions files, the 11 other skills, 16 of the scripts, 8 of the workflows (only triggers and jobs), the 4 JSON data files (ios-public-api.json 11285 lines, harmonyos-*.json), docs/todo handovers (only the two Rename-* files were read).
+- Skipped as generated or data: scripts/ios-public-api.json, scripts/harmonyos-api-map.json, harmonyos-l10n.json, harmonyos-issues.json, harmonyos-parity.json, docs/HarmonyOS-API-Map.md and docs/Android-API-Map.md (generated API tables).
 
-## Agent rules (my summary after reading the root AGENTS.md in full)
+| file | total lines | lines read |
+|:---|---:|---:|
+| CYLTabBarController.json | 9 | 9 |
+| CYLUtils.podspec | 37 | 37 |
+| CYLBadge.podspec | 30 | 30 |
+| CYLAnimatedItem.podspec | 148 | 148 (comments dropped) |
+| CYLTabBarController.podspec | 309 | about 230 (comment lines after line 219 dropped; lines 1-219 seen with a cut in the middle) |
+| CrossPlatform/react-native-cyltabbar/Cyltabbar.podspec | 38 | 38 |
+| Package.swift | 295 | 295 |
+| .claude-plugin/plugin.json, marketplace.json | 19 + 19 | 19 + 19 |
+| docs/CocoaPods.md | 60 | 60 |
+| README.md | 497 | about 470 (lines 156-179 of the index cut) |
+| AGENTS.md | 199 | 199 |
+| docs/Usage-Guide.md | 1306 | 276 (install part), headings of the rest |
+| scripts/release.sh | 214 | 214 |
+| scripts/release-tag.sh | 74 | 74 |
+| scripts/publish-platforms.sh | 144 | 144 |
+| scripts/publish-android.sh | 193 | about 150 |
+| scripts/latest-cyl-commit.sh | 51 | 51 |
+| scripts/spm-mirror-README.md | 55 | 55 |
+| scripts/sync-spm-mirror.sh | unknown | 40 (header) |
+| scripts/install-git-hooks.sh, .githooks/pre-commit | 22, 40+ | 22, 40 |
+| .github/workflows/release.yml | 122 | 122 |
+| .github/workflows/publish-platforms.yml | 125 | about 120 |
+| other 10 workflows | 1700+ | triggers, jobs, secret names only |
+| docs/instructions/dependencies.md | 74 | 74 (long lines cut at 900 chars) |
+| docs/todo/20261202/Rename-Maven..., Rename-Package-Names... | 29, 41 | 29, 41 |
+| .agents/skills/cyl-new-project/SKILL.md | 141 | 141 (lines cut at 700 chars) |
+| docs/Android-Library.md | 232 | 36 (Maven part) |
+| docs/Carthage.md | 108 | about 15 (grep) |
 
-I read all of the root `AGENTS.md` a moment ago. It's the short index of rules for any tool working in this repo, and the full text for each tag is in `docs/instructions/<tag>.md`.
+## 1. What the area is and how it is built
 
-**Always required**
-- **`behavioral`:** read it in full before any task. Think first, keep it simple, change only what's needed and check the result.
-- **`git`:** read it in full before any git operation.
-- **`reply-greeting`:** start every reply with `Hi, <OS>/<folder>:`.
+- The repository is one product, CYLTabBarController, in six platform ports (iOS, Android, Flutter, React Native, WeChat Mini Program, HarmonyOS). iOS is the reference; the others translate its public API and configuration keys.
+- **One version number for everything: 1.101.2** (CYLUtils, CYLBadge, CYLAnimatedItem, CYLTabBarController podspecs; Flutter, React Native, six mini program npm packages, HarmonyOS modules; the Android Maven version is read from the podspec). Exceptions: the vendored lifecycle library is 1.4.0 (ohpm cyl-dealloc-block-executor, mini program cyl-dealloc-block-executor-miniprogram, SwiftPM CYLDeallocBlockExecutor-Swift from 1.4.0); the HarmonyOS example 'entry' is 1.0.0; the Flutter OHOS plugin cyl_tab_bar_controller_ohos is 0.1.0 and unpublished (publish_to: none).
+- iOS layering (bottom to top): CYLUtils (module CYLUtilsKit) <- CYLBadge <- CYLAnimatedItem <- CYLTabBarController. The lifecycle library comes only through CYLUtils (decision D8). Sources stay in CYLTabBarController/ subfolders; the podspecs and Package.swift select them.
+- **The release is a git tag** (x.y.z, no prefix) on both this repository and the SwiftPM mirror CYLTabBarController-Swift. Flow (scripts/release.sh, docs/Mac-CI-CD.md): `release.sh bump x.y.z` on a branch (sets s.version in the four podspecs, adds the Carthage entry to CYLTabBarController.json, rewrites the Cartfile of Example-Swift-Carthage, rewrites `from:` of this repository's and the mirror's URL in README.md and docs/*.md, regenerates navigation) -> PR -> CI -> merge -> `release.sh tag x.y.z` (tags the mirror first, then this repository; refuses unless HEAD is the tip of master and the tree is clean) -> workflows **Release** (macOS runner, 150 min: check-tag, versions, GitHub Release, mirror sync, Carthage XCFramework upload, PR for version files) and **Publish platforms** (see section 3).
+- Docs: 102 top-level docs/*.md, each listed in README.md, docs/README.md and cyl-api-map (checked by script: no doc is missing from any index). Navigation and bound-class blocks are generated by scripts/update-docs-navigation.py; the pre-commit hook (.githooks/pre-commit, installed by scripts/install-git-hooks.sh) checks screenshot labels, the navigation and `sync-agent-skills.py --check` when a commit adds, deletes or renames a file under docs/.
+- AGENTS.md is a tag-formatted index (199 lines): every rule is a tag with a summary and a reference file docs/instructions/<tag>.md; 23 tags in the final table. New since 05448162: tags `file-scope`, `resources`, `assets`, `ci-cd`; `examples` must be read in full before any example operation; `ci-cd` must be read before any CI/CD, tag, release or publish operation; `git` before any git operation; `behavioral` always.
+- CI workflows (11): android, animation-tests, docs-navigation, harmonyos, ios (jobs: changes, shellcheck, lint, framework, unit-tests, carthage, examples), plus-child-theme-test, publish-platforms, release, remote-config-example (jobs android, ios, flutter, react-native, web-rest, swift-package-graph; uses Firebase secrets), scroll-hide-self-test, theme-screenshots, wechat-miniprogram (ui-tests on a self-hosted runner). Most have a `changes` job (scripts/ci-changes.sh) so documents-only pushes skip the jobs. Runner macOS: `vars.MACOS_RUNNER || 'macos-26'`.
 
-**How to work**
-- **`task-workflow`:**
-  - Check other sessions first and tell them which files you'll change. `Mac*` sessions take iOS; `Win*` sessions take the other platforms.
-  - Start with a TODO list and the branch.
-  - Save your prompt verbatim to memory with a 100 / 60 scoring rubric. Don't stop below 60, and say `DONE` only at 100.
-- **`git`:**
-  - Run `touch .git/hooks/NO_AUTO_SYNC` before each commit.
-  - Write Commitizen messages in English with your author line.
-  - On branches other than `master` or `main`, commit and push at the end of every turn without asking. Each branch needs an open pull request, but ask before opening another if more than two are already open.
-  - Never commit `._*` or `*.lock` files.
-- **`testing`:** verify before pushing and say what couldn't be verified.
-- **`docs-lookup`:** don't scan the contents of every file in `docs/`. Read a document there in full only if you name it and ask, or authorize it.
+## 2. Public install routes and exact coordinates (as of e63965aa3)
 
-**Code and docs**
-- **`code`:** fix bugs in the core library, not just the example. Don't remove or change public APIs, don't introduce warnings, and write comments in English and Chinese. The iOS core is Swift first.
-- **`documentation`:** new APIs, features, limits and demos must update `docs/`, `README.md` and the `cyl-*` skills in the same change.
-- **`accessibility-localization`:** accessibility is required, and code can't contain Chinese string literals.
-- **When they disagree:** code wins over `docs/`. Fix whichever is wrong in the same change.
+Everything is version **1.101.2** unless noted. "Documented" means the repository text says so; "published" was not checked.
 
-**Topic rules** cover animated items, the plus button, badges, examples, React Native and Flutter, dependencies, macOS, Windows and HarmonyOS, and screenshots. The ones most relevant on Windows:
-- Keep the HarmonyOS component and its example buildable, and build from an ASCII path.
-- The local x86_64 emulator can't run Rive or PAG, which are arm64-only.
+| Route | Coordinate / command | Notes |
+|:---|:---|:---|
+| **Swift Package Manager (recommended, README)** | `.package(url: "https://github.com/ChenYilong/CYLTabBarController-Swift.git", from: "1.101.2")`, products `CYLTabBarController`, `CYLAnimatedItem` (import CYLAnimatedItemViews), `CYLBadge`, `CYLUtilsKit` | Thin source mirror. swift-tools-version 6.1 (Xcode 16.3+). iOS 15. Traits: `Lottie` (default on), `Rive`, `PAG`, `SVGA` (off); `traits: []` drops lottie-spm (only with Swift 6.3 / Xcode 27 per README); naming a trait replaces the default. GIF built in. The main repository URL also resolves (docs/Swift-Guide.md uses it) but the owner rule (2026-12-09) is: mirrors only; never both URLs in one graph (duplicate targets). Dependencies of the package: lottie-spm from 4.5.1, rive-ios from 6.29.0, pag-ios from 4.5.106, SVGAPlayer-Lite (a fork) from 1.0.8, CYLDeallocBlockExecutor-Swift from 1.4.0. |
+| **CocoaPods** | by git tag only: `cyl = { :git => 'https://github.com/ChenYilong/CYLTabBarController.git', :tag => '<ver>' }` then `pod 'CYLUtils', cyl`, `pod 'CYLBadge', cyl`, `pod 'CYLAnimatedItem', cyl`, `pod 'CYLTabBarController', cyl`, optional subspecs `/Lottie` (= LottieSwift), `/LottieSwift`, `/PAG`, `/PAGEnterprise` (pick one of the two), `/Rive`, `/SVGA`, `/GIF`, `/CYLFlatDesignTabBar` | CocoaPods Trunk has been read-only since 2026-12-02 (README, docs/CocoaPods.md): the four pods are not on trunk for new versions. Podspec min iOS 15.0, Swift 5.0, static_framework, default_subspec Core. Subspec `Lottie` is an alias of LottieSwift; LottieObjectiveC (Lottie 2.x) is removed. Also subspecs named `CYLUtils`, `CYLBadgeView`, `CYLAnimationEngine`, `CYLAnimatedItem`, `CYLAnimatedItem<Engine>`, `CYLTabBarItemAnimation` (compat names). Deps: lottie-ios >= 4.5.1, libpag >= 4.0 (or libpag-enterprise), RiveRuntime ~> 6.29, SVGAPlayerLite ~> 1.0 >= 1.0.8, CYLDeallocBlockExecutor (latest). |
+| **Carthage** | `binary "https://raw.githubusercontent.com/ChenYilong/CYLTabBarController/master/CYLTabBarController.json" ~> 1.101.2`; `carthage update --use-xcframeworks --platform iOS` | CYLTabBarController.json lists 1.100.3 to 1.101.2 (7 versions) as release-asset URLs of `CYLTabBarController.xcframework.zip`. The zip built by release.sh holds **four** xcframeworks: CYLTabBarController, CYLAnimatedItem, CYLBadge, CYLUtilsKit; no Lottie/PAG/Rive. Versions up to 1.100.0 used `github "ChenYilong/CYLTabBarController"`. There is no Cartfile at the repository root (removed to avoid a dependency cycle). |
+| **Maven Central (Android)** | `io.github.chenyilong:cyl-tab-bar-controller:1.101.2` (aar) | Five artifacts under group io.github.chenyilong: cyl-tab-bar-controller, cyl-tab-bar-controller-pages (jar), cyl-animated-item, cyl-badge, cyl-utils. Renamed in 1.101.1 (old ids cyltabbarcontroller... get no new versions). Built by scripts/publish-android.sh from Example-Android (Gradle modules :tabpages :cylutils :cylbadge :cylanimateditem :cyltabbar), minSdk 23 / compileSdk 35. docs/Android-Library.md says it was **not yet uploaded** to Central or GitHub Packages (needs namespace verification and credentials). Upload is USER_MANAGED (a person presses Publish on the Central Portal). |
+| **npm: React Native** | `cyl-tab-bar-controller-react-native` 1.101.2 | Fabric component; podspec name `Cyltabbar` and SwiftPM package `Cyltabbar` kept. docs/React-Native-Component.md still installs it by `yarn add ...@file:<path>`. Android half takes the local Example-Android source if found, else Maven `io.github.chenyilong:cyl-tab-bar-controller` (default `cylAndroidVersion`). |
+| **pub.dev: Flutter** | `cyl_tab_bar_controller` 1.101.2 (was flutter_cyltabbar) | docs/Flutter-Component.md: "not on pub.dev yet; reference by path or git". First version is to be published by hand; automated publishing only after that and only when repository variable PUB_DEV_ENABLED=true. iOS side: Swift package `ios/cyl_tab_bar_controller/Package.swift` depends on the mirror. `cyl_tab_bar_controller_ohos` 0.1.0 is local only. |
+| **npm: WeChat Mini Program** | `cyl-tab-bar-controller-miniprogram` 1.101.2 plus optional engines `cyl-animated-item-lottie-miniprogram`, `-pag-`, `-rive-`, `-svga-`, `-gif-miniprogram` (all 1.101.2); `cyl-dealloc-block-executor-miniprogram` 1.4.0 (vendored in src) | Old names (cyl-tabbar-miniprogram, cyl-gif-miniprogram...) get no new versions. docs/WeChat-Mini-Program.md line 710 still carries a TODO about verifying the npm build ("build npm" in Chinese) in DevTools. |
+| **ohpm: HarmonyOS** | modules `cyl-utils`, `cyl-badge`, `cyl-animated-item`, `cyl-tab-bar-controller` (1.101.2), engines `cyl-animated-item-lottie`, `cyl-animated-item-pag`, `cyl-animated-item-rive`, shared `cyl-animated-item-rive-engine`, `cyl-dealloc-block-executor` (1.4.0) | **Manual publish only** (DevEco Studio, build HARs, `ohpm publish`, lowest layer first); scripts/publish-platforms.sh harmonyos only prints the steps. Names with hyphens are unverified against ohpm rules (the 2026-12-08 order says fall back to underscores if rejected). Folders on disk keep old names (cyltabbar, cylutils, cylbadge, cylanimateditem, cylanimateditem_lottie, cylanimateditem_pag, cylanimateditem_rive, cylanimateditemrive). |
+| **Claude Code plugin** | `claude plugin marketplace add ChenYilong/CYLTabBarController-Swift#<tag>` then `claude plugin install cyltabbarcontroller-skills@cyltabbarcontroller` | Marketplace name `cyltabbarcontroller`; plugin `cyltabbarcontroller-skills` version 0.1.0 (not bumped with releases). The mirror ships .agents/skills and .claude-plugin, so the plugin comes from the mirror, not from the main repository. |
 
-**One thing that differs:** some lines in the `git` doc can pull against each other. It says to commit and push at the end of every turn, but also to check `docs/` for stale notes and record unfinished work under a `TODO` heading before each commit. A small commit can therefore require documentation updates too.
+### The 8 skills in .claude-plugin/plugin.json
 
-I haven't opened the other tag docs apart from `behavioral` and `git`; I'll read them when a task calls for them. I didn't commit anything, since I haven't changed any files.
+1. cyl-api-map, 2. cyl-plus-button, 3. cyl-tab-animation, 4. cyl-theme, 5. cyl-xcode-compat (all five exist under .agents/skills), 6. ios-accessibility, 7. accessibility-audit, 8. ios-localization (third-party copies under .agents/skills; all eight paths exist). Not in the plugin although they exist in .agents/skills: cyl-new-project, cyl-docs, cyl-naming, cyl-resources, cyl-task-workflow, cyl-verify, cyl-harmonyos-a11y-l10n, cyl-harmonyos-setup (13 cyl-* skills in total; 5 shipped). README.md line 320 and scripts/spm-mirror-README.md tell integrators to use cyl-new-project, which the plugin does not install.
 
-## State of the main checkout when first read
+### Release automation per registry (publish-platforms.yml, tag trigger `[0-9]+.[0-9]+.[0-9]+` or manual dispatch with an existing tag)
 
-I'm now in the repo, on `feat/cross-platform-components`. I didn't fetch, so it's only level with `origin` as of the last fetch. I didn't change, commit or push anything.
+- Gate job `check`: `release.sh check-tag` (tag equals s.version of all four podspecs).
+- Every upload job runs in GitHub environment `release` (required reviewer) and first asks its registry whether the version exists (repair runs are safe).
+- Android: needs secrets MAVEN_CENTRAL_USERNAME, MAVEN_CENTRAL_PASSWORD, SIGNING_KEY, SIGNING_PASSWORD; Gradle 8.14.3, JDK 17.
+- npm (react-native, six mini program packages): NPM_TOKEN only for a package's first publish, then trusted publishing (GitHub OIDC, Node 24, no registry-url in setup-node).
+- pub.dev: OIDC; job skipped unless vars.PUB_DEV_ENABLED == 'true'.
+- Mirror sync needs SWIFT_MIRROR_TOKEN or SPM_MIRROR_TOKEN.
 
-**Latest commits:**
-- `05448162` docs: tag-format `AGENTS.md`, docs-lookup and reply-greeting rules
-- `e274dd7a` docs: progress 3 of the all-platform API score task
-- `21b239ce` fix: define `CYL_ANIMATEDITEM_NOEXCEPT` before its use
+## 3. Behaviours and invariants docs and skills should state
 
-**Uncommitted files (these were there before this request):**
-- **Modified:** `package.json` and `package-lock.json` in `CrossPlatform/wechat-miniprogram-cyltabbar/example/`
-- **Untracked:**
-  - `CrossPlatform/harmonyos-cyltabbar/C`: the name looks like it was created by accident, but I haven't opened it
-  - `CrossPlatform/react-native-cyltabbar/example/android/app/.cxx.longpath-old/`
-  - `index.wxss` under `pages/message/` and `pages/publish/` in the Mini Program example
+1. All published packages of one release carry the **same x.y.z**; the tag must equal s.version in all four podspecs (`check-tag`). Release tag on the mirror first, then on this repository; tags are never moved.
+2. Integrators of the Swift package use the **-Swift mirror**; the owner rule (2026-12-09, issue 826) forbids mixing a mirror and the library repository in one graph. Examples inside this repository use the local package `..`. The newest mirror tag: `scripts/latest-cyl-commit.sh --package` (`--sha` and `--podfile` were removed).
+3. **No Podfile in examples** (owner 2026-12-06): iOS examples, CI and README demos use SwiftPM; the React Native examples are the exception. CocoaPods remains supported only by git tag.
+4. Minimum iOS is **15.0** everywhere (podspecs, Package.swift `.iOS(.v15)`, README). Xcode 27 builds only iOS 15+. Apps built with the iOS 27 SDK need the UIScene life cycle.
+5. Lottie 2.x is gone; `Lottie` means Lottie-Swift 4.x. PAG and SVGA are SwiftPM traits and CocoaPods subspecs; PAG and PAGEnterprise are mutually exclusive.
+6. SwiftPM `CYLTabBarController` product always includes FlatDesign (no Core-only variant), unlike CocoaPods.
+7. Attachments (screenshots) live in the separate image repository, folder CYLTabBarController/docs/assets; documents link to raw URLs (tag `assets`, `screenshots`); the pre-commit hook still checks labels of any docs/assets file.
+8. Instruction files stay under 200 lines; AGENTS.md may contain links only in its final table (tag `instructions`).
+9. A new doc needs: README and docs/README index rows (generated), a cyl-api-map row (checked by `sync-agent-skills.py --check`, in CI job "Docs navigation" and the hook).
+10. Documents-only pushes skip CI jobs (`scripts/ci-changes.sh`); a doc-only reference commit is the nearest commit with a green run of that workflow.
 
-**Worktrees:** there are 29 besides this one. `C:/w/tbc-824` is on `feat/harmony-animated-item-engines-win` at `5958f8a3`, the merge that session notes list as pushed for the Android tag icon tint fix.
+## 4. Defects and leads (all about repository text; none reproduced; nothing was run)
 
-**Open to-do:** the saved `learn-codebase` task still shows as in progress. Its note says it's read-only: don't touch the modified files or commit. It mentions 4 modified files, but only 2 show as modified now, so the note may be out of date.
+Legend: **S** = checked in source (file text read or script-checked), **U** = unverified guess.
 
-I've now read the `behavioral` and `git` docs in full, as the repo requires. I ran my first `git status` and `git log` before reading them; both commands only read the repo.
+### 4.1 Wrong or stale statements in docs and skills (S)
 
-What would you like to do here?
+1. **docs/Usage-Guide.md** (lines 150, 205, 1259): install with `pod 'CYLTabBarController', '~> 1.100.0'`, `pod repo update`, `pod search`. 1.100.0+ is not on trunk (README, CocoaPods.md say so) and `~> 1.100.0` is a 1.100.x range. Step 1 of the Usage Guide is still CocoaPods-first while README says SwiftPM first. (S)
+2. **docs/Usage-Guide.md** line 273, **docs/Carthage.md** (lines 66, 72, 95, 108), **docs/Carthage-Example.md** line 63, and 12 more mentions across Animated-Item.md, Animated-Item-Badge.md, Mac-CI-CD.md, Swift-Migration.md name `scripts/pod-lint.sh` (bump, carthage, xcframework) and `scripts/pod-lint.xcconfig`. Neither exists; release.sh and release.xcconfig replaced them. (S, script-checked: scripts/pod-lint.sh referenced in 4 docs, 12 times; pod-lint.xcconfig in 4 docs)
+3. **docs/Carthage.md** says the zip holds CYLTabBarController.xcframework and CYLAnimatedItem.xcframework and tells the user to drag both; docs/Usage-Guide.md tells to drag only CYLTabBarController.xcframework; scripts/release.sh builds and zips **four** (adds CYLBadge, CYLUtilsKit), and ios.yml has a carthage job. (S)
+4. **README.md line 363** (the SwiftPM table row): says the three component products exist "only in this branch's Package.swift" and "until merged, master has the single CYLTabBarController product", that `from:` "needs two things" (1.4.0 tag and a new release) and to use branch:/revision: until then, and that on-demand engines are "English, not implemented yet". Package.swift at this commit has all four products and the four traits, README line 344 already shows `from: "1.101.2"`, and release.yml puts tags on the mirror. The row is stale. (S)
+5. **docs/CocoaPods.md** line 35 pins `:tag => '1.100.0'` (current 1.101.2) and the "Earlier Swift Package Manager lines" block advertises `branch: "master"` and a mirror branch "feat/harmony-animated-item-engines". (S)
+6. **docs/Android-Library.md** line 168: `io.github.chenyilong:cyl-tab-bar-controller:1.101.1` (current 1.101.2; 1.101.1 may be the first version of the new ids); also the `--version 1.100.1` example. (S)
+7. **docs/Flutter-Component.md** line 104 says the plugin's Package.swift uses `from: "1.100.4"`, line 125 shows `1.101.2`. (S) Check which is current.
+8. **.agents/skills/cyl-new-project/SKILL.md** table: "podspec 12.0; use 15.0", "package iOS 13", "subspec 14.0" (Rive), "Swift Package Manager ... (Core + FlatDesign + Lottie 4.x; no PAG or Rive)". Package.swift is `.iOS(.v15)`; every podspec subspec is 15.0; SwiftPM has PAG, SVGA and Rive traits. (S)
+9. **Skills cite AGENTS.md sections that no longer exist** (AGENTS.md is a tag index now; the text moved to docs/instructions/<tag>.md): "Git and pull requests", "Commit messages", "CI/CD and where tests run", "Localization (i18n / l10n) file structure", "No copied sources", "How the examples set CYLTabBarController up", "Comments on public API", "License notice in every published package", "Code rules" (this one still exists as a heading). Affected: cyl-verify, cyl-docs, cyl-new-project, cyl-plus-button, cyl-xcode-compat, cyl-harmonyos-*. The same pattern is in scripts (local-run-environment.sh, check-public-api-comments.py, check-license-notices.py) and docs (Mac-CI-CD, Example-Layer-Fixes, CYLTableViewPlaceHolder-Integration-Issues, Cross-Platform-Components, Animated-Item, WeChat-Mini-Program). (S)
+10. **docs/instructions/dependencies.md**: the section "Depending on CYLTabBarController" still orders CocoaPods commit pins and `scripts/latest-cyl-commit.sh --sha/--podfile`; the script rejects those flags. A banner at the top says superseded, but the text is the opposite of the current rule. (S)
+11. **AGENTS.md** breaks its own rule "no part may contain links except the final table": line 107 has a Markdown link and line 126 has raw URLs. (S)
+12. **NO_AUTO_SYNC path**: AGENTS.md and docs/instructions/git.md say `touch .git/NO_AUTO_SYNC`; docs/Animated-Item-Badge.md line 893 says `.git/hooks/NO_AUTO_SYNC`. In a linked worktree `.git` is a file, so `touch .git/NO_AUTO_SYNC` fails there (U). (S for the mismatch)
+13. **docs/Swift-Guide.md** links ../Example-Swift/Podfile; docs/PlusButton-Badge.md and docs/Tab-Icon-Animation-Quick-Start.md link ../Example/MainTabBarController.m. Neither file exists in git (Example/ has MainTabBarController.swift). (S)
+14. Comment in Example-Swift-Carthage/Cartfile still says 1.100.0 has no XCFramework "so the line below still builds it from source", while the line is already the binary spec at 1.101.2. (S)
+15. Package.swift line 7: "SPM mirrors the CocoaPods CYLFlatDesignTabBar subspec: Core + FlatDesign + LottieSwift ... there is no Core-only variant" is outdated now that traits and component products exist (U: partly still true for the CYLTabBarController product).
 
-## Observations (6)
+### 4.2 Missing files referenced by tracked text (S, script-checked)
 
-> The entries under "Observations" are copied verbatim from claude-mem. They are its automatic summaries of what was read; I have not re-checked each one against the source. No build or test was run during the learn-codebase read.
+- **docs/Publishing-Platforms.md** is referenced by scripts/publish-platforms.sh (header, two error messages) and .github/workflows/publish-platforms.yml (header) as the place for secrets and registry set-up, but it is **not tracked** at this commit (it appears as untracked in the owner's main checkout). A CI error message therefore points at a missing document.
+- docs/prompts/ci-documents-only.md (docs/instructions/ci-cd.md, docs/Merge-To-Master.md; one more misspelled docs/prompts/ci-documengs-only.md) and scripts/test-ci-docs-only.sh (Merge-To-Master.md) do not exist (scripts/ci-docs-only.sh and test-ci-changes.sh exist).
+- scripts/ci-spm.sh (Swift-Package-Slimming.md), docs/Swift-Package-Manager.md, docs/Swift-Naming.md, docs/WeChat-MiniProgram.md, docs/animated-icon-component.md, docs/component-architecture.md, docs/animated-item-migration.md, docs/issue-progress.md, docs/tag-item-tint-unification.md, docs/harmony-verification.md, docs/Lifecycle-Callbacks.md, docs/Cross-Platform-API.md, docs/Observing-and-Debugging.md, docs/CYLTabBarController-Integration.md and docs/instructions/Behavioral_guidelines_to_reduce_common_LLM_coding_mistakes.md (Agent-Skills.md) are mentioned in prose but not tracked. Several are probably other repositories' documents (Lifecycle-Library.md talks about a sibling library); U.
+- scripts/cyltabbarcontroller-xcframework.sh (Animated-Item.md) does not exist; the rename log says it was "kept" - check.
 
-### #200 — Mac CYLTabBarController session notified of pushed merge 5958f8a3 (GitHub)
-change · 2026-11-27 12:15 UTC
-The Windows side told the Mac session that 5958f8a3 merges its 6baaf74e and c5996d7a and asked it to merge origin before its next push.
+### 4.3 Release and publish leads
 
-The Mac-side CYLTabBarController session was notified that the Windows side pushed a merge commit, 5958f8a3, which incorporates its two recent commits, 6baaf74e and c5996d7a. The message explains that the only doc conflicts were table rows and that they were resolved by keeping rows from both branches. It also records that the iOS parity work was queued and that the Android and HarmonyOS batches are now on the shared branch. Because the Remote Control route reports no read receipt, the Mac session may not have seen the message yet.
+1. scripts/publish-platforms.sh (npm and Flutter checks) says versions are "set by `release.sh bump`" and the error text says "run scripts/release.sh bump". But `bump_version` only edits the four podspecs, the Carthage JSON/Cartfile and the SPM `from:` lines. package.json, pubspec.yaml and oh-package.json5 versions are **not** bumped by it. The next release will fail the npm and Flutter version check unless somebody edits 8 package.json files, pubspec.yaml and 9 oh-package.json5 files by hand, or release.sh gains that step. (S; the 1.101.2 values were set by hand or by another script that was not found.) Docs-check: docs/Mac-CI-CD.md was not read.
+2. `check-tag` covers the four podspecs only, not the non-iOS manifests; `publish-platforms.sh` compares each npm/pubspec version to the tag but the Android version comes from the podspec through `-PcylVersion`. (S)
+3. release.yml: the header comment has a "3b" mirror step and numbering that does not match the CN text (the CN list has no mirror step). The mirror step fails the whole job when no mirror token is set, after the GitHub Release has been created (earlier steps are idempotent). (S)
+4. release.sh `xcframework`: Carthage build is retried three times because Carthage can skip a scheme and exit 0 (seen in 1.100.6 and PR 832). Known flaky; the check lists four frameworks. (S)
+5. The Maven bundle check in publish-android.sh needs all five artifacts signed; the staging step signs only if a key exists. docs say a real upload was never done. (S)
+6. plugin.json version is 0.1.0 and is not bumped by `release.sh bump`; the mirror README says to "use the same tag for the library and the skills". (S, U on effect)
+7. wechat-miniprogram.yml still triggers on pushes to branch feat/cross-platform-components; ui-tests job needs a self-hosted runner labelled wechat-devtools. (S)
+8. docs/learn-codebase/notes is the OUTPUT_DIR and is inside docs/; the pre-commit docs check treats files under docs/ as navigation input (docs/learn-codebase is excluded from my link scan; whether update-docs-navigation.py lists it was not checked). (U)
 
-- Commit 5958f8a3 on feat/harmony-animated-item-engines merges Mac-side commits 6baaf74e and c5996d7a.
-- Two docs table conflicts were resolved by keeping rows from both sides, plus the newer HarmonyOS GIF row.
-- No iOS files were touched in the Windows merge.
-- The Mac session was told that e13c9023 holds the Android static-image automatic tint, which is the iOS parity request queued for after its badge groups.
-- The Mac session was told that 8f461edd holds the HarmonyOS, mini program, and API-map batch.
-- The Mac session was asked to merge origin/feat/harmony-animated-item-engines before its next push to avoid a non-fast-forward conflict.
-- The message was sent with a message id over Remote Control, and the route gives no read receipt, so delivery is unconfirmed.
+## 5. Open questions
 
-Concepts: what-changed, trade-off
+1. Is docs/Publishing-Platforms.md meant to be committed with this branch (it exists untracked in the main checkout)? Until it is, three tracked files point at nothing.
+2. Which registries really hold 1.101.2 today (Maven Central ids, npm names, pub.dev package, ohpm, CocoaPods trunk for CYLDeallocBlockExecutor 1.4.0)? Repository text says Maven and pub.dev were not yet published; npm and ohpm status is unknown.
+3. Should `release.sh bump` also set versions in package.json, pubspec.yaml, oh-package.json5 (and plugin.json)? Several scripts and docs claim it does.
+4. Is the README row 363 intentionally kept as a record, or should it be rewritten now that the mirror has the four products and traits?
+5. Should cyl-new-project be added to plugin.json (README and the mirror README both recommend it)?
+6. Do the pod-lint.sh references in 6 docs refer to a script removed on purpose (CocoaPods removal, 2026-12-06)? If yes, the docs need a rename to release.sh.
+7. Which Flutter iOS pin is right: from "1.100.4" (Flutter-Component.md line 104) or "1.101.2" (line 125 and the plugin)?
 
----
+## 6. Hand-over facts for skill and README writers
 
-### #205 — CYLTabBarController core branch carries 20 commits and 40 changed files since d5f1b436 (GitHub)
-discovery · 2026-11-27 12:15 UTC
-Fetching feat/harmony-animated-item-engines shows the new pin 5958f8a3 bundles static-image tint, Harmony colour roles, badge docs and API maps.
-
-The session fetched the Harmony animated-item engines branch of CYLTabBarController and listed everything between the currently pinned d5f1b436 and the candidate 5958f8a3. The new commit range is large: it mixes code fixes for static-image tint and icon alignment with a set of CYLBadge design and naming documents. The Android consumer currently pins d5f1b436 through gradle.properties, so the repin will pull in all 40 changed files, not only the tint fix. This scope matters for the all-platform repin.
-
-- origin/feat/harmony-animated-item-engines resolves to commit 5958f8a3df75f1c3af34fc72e7849e76e9a07eb3 in the CYLTabBarController checkout at C:\w\CYLTabBarController.
-- Commits from d5f1b436..5958f8a3 include e13c9023 (one-colour static images follow automatic tint) and 8f461edd (HarmonyOS colour roles, GIF tab kind, flat D2, API maps).
-- The range also includes CYLBadge design and documentation commits (dc1e4c11, 7dd1b817, 3cb33902, 80ed54dd, 26ab64a2, d1c4a1a8), the CYLUtils lifecycle decision (4ee6e49e), and naming decisions (25fffb3d, dd97b824, b3cfda27).
-- Functional commits include 6cba553b (animated item icon aligns by the icon, not its badge), 0844babf (noteAnimationRestart() raises the restart token for subclasses), and 6baaf74e (badge tag icon centred; FlatDesign normal title follows dark mode).
-- The diff from d5f1b436 to 5958f8a3 touches 40 files: 2275 insertions and 147 deletions.
-- Android changes include CYLAnimatedItemView.kt, the new CYLAnimationColorCount.kt, and CYLAnimatedItemStaticImageTintTest.kt (122 added lines).
-- Harmony changes include CYLAnimatedItemColorResolver.ets, CYLAnimatedItemView.ets, CYLTabBarController.ets, and the CYLAnimatedItemFlatContrast.test.ets rewrite.
-- The Android consumer pin lives in android/merged/gradle.properties as cyl.tabbar.commit=d5f1b436e112fb88761d99177f294e2155be98ea, with cyl.tabbar.localPath=../../../CYLTabBarController.
-
-Files read: CYLTabBarController/.agents/skills/cyl-naming/SKILL.md, CYLTabBarController/docs/Animated-Item-Badge.md, CYLTabBarController/docs/Animated-Item-Badge-CrossPlatform.md, android/merged/gradle.properties
-
-Concepts: what-changed, trade-off
-
----
-
-### #219 — CYLTabBarController main checkout state and worktree layout inventoried (GitHub)
-discovery · 2026-11-28 11:38 UTC
-Git status and worktree list were read for the CYLTabBarController repo on Windows, showing the active branch, uncommitted edits, and about 30 worktrees.
-
-The git status, recent log, and worktree list were read for the CYLTabBarController repository on Windows. The main checkout sits on feat/cross-platform-components with uncommitted edits to the WeChat miniprogram example package files and several untracked artifacts, including a truncated HarmonyOS path and an old Android .cxx build directory. The repository uses many parallel worktrees, mostly detached, which hold per-task branches for Android, HarmonyOS, miniprogram, and React Native work. The tbc-824 worktree at 5958f8a3 is the one carrying the merged harmony animated-item engines used for the Android tag icon fix. This state matters for later work because pins and merges in other worktrees depend on these commits and branches.
-
-- The CYLTabBarController main checkout at <repository root> is on branch feat/cross-platform-components, tracking origin/feat/cross-platform-components, at commit 05448162.
-- The main checkout has uncommitted modifications to CrossPlatform/wechat-miniprogram-cyltabbar/example/package-lock.json and CrossPlatform/wechat-miniprogram-cyltabbar/example/package.json.
-- The main checkout has untracked paths: CrossPlatform/harmonyos-cyltabbar/C (output truncated), CrossPlatform/react-native-cyltabbar/example/android/app/.cxx.longpath-old/, and two WeChat miniprogram example wxss files under pages/message and pages/publish.
-- Most recent commits on feat/cross-platform-components are 05448162 (tag-format AGENTS.md, docs-lookup and reply-greeting rules), e274dd7a (progress on the all-platform API score task), and 21b239ce (fix: define CYL_ANIMATEDITEM_NOEXCEPT before its use).
-- Git worktree list shows about 30 worktrees under C:/w/, C:/cyl-*, and C:/cylsync/, mostly in detached HEAD state, with the tbc-824 worktree on feat/harmony-animated-item-engines-win at 5958f8a3.
-- Named worktree branches include fix/animated-item-item-style, win-mp-guard, win-content-inset, win-arkts-fix, win-arkts-223, fix/android-animated-playback, feat/glass-backdrop-source, and feat/android-rive-dark.
-
-Files read: CrossPlatform/wechat-miniprogram-cyltabbar/example/package.json, CrossPlatform/wechat-miniprogram-cyltabbar/example/package-lock.json
-
-Concepts: how-it-works, pattern
-
----
-
-### #230 — CYLTabBarController source layout and largest files inventoried (GitHub)
-discovery · 2026-11-28 11:41 UTC
-Line and byte counts across tracked source files show where the animation, badge, and flat-design logic concentrates.
-
-This inventory of tracked source files in the CYLTabBarController repository shows the codebase's shape. The Swift animated-item view and the main Objective-C header are the largest single files, and flat-design and animation engine logic are each split across several files. Animation backends are isolated per library, and badge support has its own Swift and deprecated-name layers. Nine GitHub workflows cover Android, iOS, docs, release, and miniprogram checks. The repo also carries local agent skill scripts. No files were modified.
-
-- CYLTabBarController/CYLAnimatedItem/Swift/CYLAnimatedItemView.swift is the largest tracked source file at 1478 lines and 82254 bytes.
-- CYLTabBarController/CYLTabBarController.h is 1185 lines and 85035 bytes, the largest Objective-C header.
-- CYLTabBarController/CYLTabBarItemAnimation/CYLTabBarItemAnimationEngine.m is 769 lines, the largest animation engine implementation.
-- Flat-design tab bar logic is concentrated in CYLFlatDesignTabBar+CYLImplementation.swift at 854 lines and CYLTabBarController+CYLFlatDesign.swift at 905 lines.
-- Tab animation backends are split into per-library directories: GIF, Lottie, PAG, Rive, and SVGA, each with an Objective-C or Swift animator pair.
-- Badge support lives in CYLTabBarController/CYLBadgeView with Objective-C headers and Swift extensions, plus a Deprecated/ subfolder that maps old API names.
-- Repository CI is defined by nine root .github/workflows files: android, animation-tests, docs-navigation, ios, plus-child-theme-test, release, scroll-hide-self-test, theme-screenshots, and wechat-miniprogram.
-- The repo also vendors .agents/skills and an ios-simulator-skill directory of Python and shell scripts, including hang_watcher.py at 1533 lines.
-
-Files read: CYLTabBarController/CYLAnimatedItem/Swift/CYLAnimatedItemView.swift, CYLTabBarController/CYLTabBarController.h, CYLTabBarController/CYLTabBarItemAnimation/CYLTabBarItemAnimationEngine.m, CYLTabBarController/CYLFlatDesignTabBar/Swift/CYLFlatDesignTabBar+CYLImplementation.swift, .github/workflows/ios.yml
-
-Concepts: how-it-works, pattern
-
----
-
-### #231 — CYLTabBarController tracked-source size totals by directory (GitHub)
-discovery · 2026-11-28 11:41 UTC
-Aggregated line and byte counts show .agents/skills holds the most tracked source bytes, ahead of the tab bar library directories.
-
-An aggregation script grouped the CYLTabBarController repository's tracked source files by top-level directory and summed their line and byte counts. The first pass of the script failed on a regex mismatch, and a second pass that skipped unmatched lines completed. The listing was capped at 200 results, so the totals are a partial view. Within the capped set, the bundled agent skill scripts take the most bytes, while the flat-design, animation, and badge library directories are the largest product-code groups. No files were modified.
-
-- The size aggregate covers 200 tracked source files totaling 39779 lines and about 1.82 MB, but the listing was capped at 200 results, so the totals may be incomplete.
-- The .agents/skills directory holds 49 files, 17670 lines, and 618840 bytes, making it the largest tracked area by bytes.
-- CYLTabBarController/CYLUtils holds 36 files with 3267 lines and 177100 bytes.
-- CYLTabBarController/CYLBadgeView holds 22 files with 4048 lines and 198156 bytes.
-- CYLTabBarController/CYLFlatDesignTabBar holds 26 files with 4385 lines and 237613 bytes.
-- CYLTabBarController/CYLTabBarItemAnimation holds 26 files with 4404 lines and 231151 bytes.
-- CYLTabBarController/CYLAnimatedItem holds 6 files with 2275 lines and 126125 bytes.
-- The .github/workflows directory holds 9 files with 833 lines and 38808 bytes.
-
-Files read: .agents/skills, CYLTabBarController/CYLFlatDesignTabBar, CYLTabBarController/CYLTabBarItemAnimation, CYLTabBarController/CYLBadgeView, .github/workflows
-
-Concepts: how-it-works, gotcha
-
----
-
-### #307 — learn-codebase CYLTabBarController pass scoped to read-only with a 60/100 rubric and checkpointed (GitHub)
-decision · 2026-11-28 11:53 UTC
-The learn-codebase work state for CYLTabBarController records the scoring rubric, read-only rule, remaining size estimates, and a paused checkpoint.
-
-The learn-codebase pass over CYLTabBarController is structured as a read-only survey with a numeric rubric: 60 points for reading all library source, 100 for also covering tests, examples, scripts, workflows, and the report. The work state records the size of each remaining group so the remaining effort can be planned by character count. The pass has been paused after the public headers so the owner can review the size estimates before the larger ios-core and android-libs groups are queued. The next step is to queue ios-core in roughly 28k-character chunks, adding the missing config and manifest files to the inventory first.
-
-- The learn-codebase-cyltabbar work state targets repo CYLTabBarController on branch feat/cross-platform-components at commit 05448162.
-- The rubric scores 60 when all library source is read in full (iOS core, Android libs, HarmonyOS libs, miniprogram source, RN and Flutter wrappers) and 100 when tests, examples, scripts, workflows, and the report are also covered.
-- The rule for this pass is read-only: no edits and no commits, and dirty files are left in place.
-- Excluded from reading are miniprogram_dist bundles, third-party .agents skill scripts, docs/*.md under the docs-lookup rule, and assets, lockfiles, JSON data, strings, and pbxproj files.
-- Remaining estimates by group are tests-examples-scripts at 2,749,446 chars, ios-core at 2,433,181 chars, android-libs at 1,213,001 chars, harmony-libs at 451,299 chars, miniprogram-src at 238,916 chars, and rn-flutter at 129,059 chars.
-- Reading is chunked at about 28k characters per call, with [CN] comment lines and docs-binding blocks stripped first.
-- Before queuing ios-core, the plan adds files missing from the first inventory: json5, AndroidManifest, CMake, modulemap, library package.json, MP component json, gradle properties and toml, proguard, and attrs.xml.
-- The plan drops mode 120000 symlinks and duplicate blob SHAs, and it checks whether lottie-miniprogram and similar packages are vendored upstream.
-- The pass is checkpointed as paused after public headers so the size could be reported to the owner, and the 60-point line has not been reached.
-
-Concepts: trade-off
+- Install order for new integrators: SwiftPM on the -Swift mirror; CocoaPods only by git tag; Carthage binary JSON; Maven/npm/pub.dev/ohpm names above (new names since 1.101.1, old ones frozen).
+- The 8 plugin skills are listed in section 2; cyl-new-project is not one of them.
+- Never describe CocoaPods trunk installs or `~> 1.100.0` as working.

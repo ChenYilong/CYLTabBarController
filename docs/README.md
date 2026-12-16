@@ -388,9 +388,13 @@ docs/
 │       ├── inventory-1.tsv
 │       ├── inventory-2.tsv
 │       ├── ios-core-read-order.txt
+│       ├── notes-android-1.md
 │       ├── notes-badge-task-1.md
 │       ├── notes-cross-platform-1.md
+│       ├── notes-harmonyos-1.md
 │       ├── notes-ios-1.md
+│       ├── notes-ios-2.md
+│       ├── notes-miniprogram-1.md
 │       ├── notes-progress-1.md
 │       ├── notes-repo-overview-1.md
 │       └── report.md

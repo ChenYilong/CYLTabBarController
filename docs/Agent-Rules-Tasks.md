@@ -15,6 +15,7 @@
 | TODO（2026-11-29，Mac 会话）：修正问候语中文件夹名的歧义，并添加文件读取范围规则。分支 `feat/harmony-animated-item-engines`。评分（满分 100，及格 60）：问候语规则指明 Git 项目文件夹，而非启动目录，40；读取范围规则（默认限于本仓库，超出需负责人授权）以英文写入合适章节，40；摘要与全文一致、指令文件少于 200 行、文档导航已更新并推送，20。 | TODO, Mac session, 2026-11-29: fix the ambiguous folder name in the reply greeting and add a file access scope rule. Branch `feat/harmony-animated-item-engines`. Rubric (100, pass 60): the greeting rule names the Git project folder, not the launch directory, 40; the read scope rule (this repository by default, the owner's authorization beyond it) is written in English in a fitting section, 40; summary and full text agree, instruction files stay under 200 lines, docs navigation updated and pushed, 20. |
 | DONE（2026-11-29，Mac 会话）：100 / 100，提交 [b3f7d5a4](https://github.com/ChenYilong/CYLTabBarController/commit/b3f7d5a4)。`AGENTS.md` 与 `docs/instructions/reply-greeting.md` 指明问候语使用 Git 项目文件夹名；新增标签 `file-scope`（`AGENTS.md` 章节与 `docs/instructions/file-scope.md`）。`AGENTS.md` 共 165 行。 | DONE, Mac session, 2026-11-29: **100 / 100**, commit [b3f7d5a4](https://github.com/ChenYilong/CYLTabBarController/commit/b3f7d5a4). `AGENTS.md` and `docs/instructions/reply-greeting.md` say the greeting carries the Git project's folder name; new tag `file-scope` (a section in `AGENTS.md` and `docs/instructions/file-scope.md`). `AGENTS.md` has 165 lines. |
 | TODO（2026-12-16，Mac 会话）：把 CYLTableViewPlaceHolder PR #91 的「learn-codebase 指南 + 技能镜像 + claude 插件」移植到本项目。分支 `docs/learn-codebase-skills-mirror`（来自 `master`）。评分（满分 100，及格 60）：指南 `docs/learn-codebase/README.md` 含全部章节、旧的带日期文件夹用 `git mv` 迁移，25；同步脚本带上 `.agents/skills` 与 `.claude-plugin`、shellcheck 通过，15；镜像 README 模板含「Integrate with the agent skills」，15；`.claude-plugin` 两个清单通过 `claude plugin validate .` 且恰好列出 8 个集成技能，15；对本地裸仓库的演练通过（克隆结果含两者且验证通过），20；文档检查、提交信息检查、PR 标题与正文完整，10。**集成者技能（8 个）**：`cyl-api-map`、`cyl-plus-button`、`cyl-tab-animation`、`cyl-theme`、`cyl-xcode-compat`、`ios-accessibility`、`accessibility-audit`、`ios-localization`；其余为维护者技能（git、CI、任务、命名、文档、示例、资源、HarmonyOS 设置与无障碍）或通用 Apple 平台参考，仍会同步到镜像但不进 `plugin.json`；负责人可修改。**未验证（TODO）**：对真实镜像的首次同步（需负责人授权与令牌）、从镜像安装插件、`#<tag>` 固定写法；镜像只含 `.agents/skills`，而技能链接到源仓库的 `docs/`。 | TODO, Mac session, 2026-12-16: port the "learn-codebase guide + skills mirror + claude plugin" setup of CYLTableViewPlaceHolder PR #91 to this project. Branch `docs/learn-codebase-skills-mirror` (from `master`). Rubric (100, pass 60): the guide `docs/learn-codebase/README.md` has every section and the old dated folder is migrated with `git mv`, 25; the sync script archives `.agents/skills` and `.claude-plugin`, shellcheck clean, 15; the mirror README template has "Integrate with the agent skills", 15; the two `.claude-plugin` manifests pass `claude plugin validate .` and list exactly the 8 integrator skills, 15; the dry run against a local bare repository passes (the clone has both and validates), 20; docs checks, commit message check, complete PR title and body, 10. **Integrator skills (8)**: `cyl-api-map`, `cyl-plus-button`, `cyl-tab-animation`, `cyl-theme`, `cyl-xcode-compat`, `ios-accessibility`, `accessibility-audit`, `ios-localization`. The rest are maintainer skills (git, CI, tasks, naming, docs, examples, resources, HarmonyOS setup and accessibility) or general Apple-platform references: they still sync to the mirror but are not in `plugin.json`; the owner can change the split. **Unverified (TODO)**: the first sync to the real mirror (needs the owner's approval and the token), installing the plugin from the mirror, the `#<tag>` pin form; the mirror holds only `.agents/skills` while the skills link to `docs/` of the source repository. |
+| TODO（2026-12-16，Mac 会话）：在 master 上按 `docs/learn-codebase/README.md` 跑一次 weekly learn-codebase，更新镜像用的 skill、README，并写出集成方使用 skill 的详细步骤。分支 `docs/learn-codebase-weekly-2026-12-16`。评分标准：100 = 六个区域的 `notes/` 已按指南更新并逐文件读完、已核实的 skill 错误已改、README 与 `docs/Agent-Skills.md` 的集成步骤已写、镜像同步与 `claude plugin install` 在真实环境验证；60 = 笔记与已核实的 skill、README、集成步骤已提交。当前 65/100：笔记已写，但覆盖不全（小程序核心组件、鸿蒙与 Android 大部分源码与测试未读，iOS 无文件逐行读完），镜像同步与插件安装未验证（所有者步骤），`AGENTS.md` 章节引用过时的 6 个 skill 与 7 处过时文档未修。用户原话见本文件末尾 prompt #5。 | **TODO** (2026-12-16, Mac session): run one weekly learn-codebase on master following `docs/learn-codebase/README.md`, update the skills that the mirror carries and the README, and write detailed steps for integrators to use the skills. Branch `docs/learn-codebase-weekly-2026-12-16`. Rubric: 100 = the `notes/` of all six areas updated per the guide and every file read in full, every verified skill error fixed, the README and the integrator steps in `docs/Agent-Skills.md` written, the mirror sync and `claude plugin install` verified in a real environment; 60 = notes, verified skill fixes, README and integrator steps committed. Score now 65/100: notes written but coverage is partial (Mini Program core components, most HarmonyOS and Android sources and tests unread, no iOS file read top to bottom), the mirror sync and plugin install are unverified (owner steps), six skills that cite moved `AGENTS.md` sections and seven stale docs are not fixed. The user's words are prompt #5 at the end of this file. |
 
 ## 目录 / Contents
 
@@ -24,6 +25,7 @@
 | 中文 | English |
 |:---|:---|
 | [Prompts, verbatim \| 提示词原文](#prompts-verbatim--提示词原文) | [Prompts, verbatim \| 提示词原文](#prompts-verbatim--提示词原文) |
+| [Prompt #5 (2026-12-16, verbatim) for the weekly learn-codebase task](#prompt-5-2026-12-16-verbatim-for-the-weekly-learn-codebase-task) | [Prompt #5 (2026-12-16, verbatim) for the weekly learn-codebase task](#prompt-5-2026-12-16-verbatim-for-the-weekly-learn-codebase-task) |
 
 <!-- navigation:end -->
 
@@ -122,4 +124,19 @@ HARD RULES (each one caused a real problem in the original run)
   - Report faithfully: what was verified, what was not, what needs the owner.
 
 (The VALUES block was left unfilled by the owner; derived from the repository: PROJECT = CYLTabBarController, OWNER = ChenYilong, MIRROR = CYLTabBarController-Swift, SOURCE_BRANCH = master.)
+```
+
+## Prompt #5 (2026-12-16, verbatim) for the weekly learn-codebase task
+
+```text
+Keep on master / main branch.  Keep on current branch. Follow the
+  instructions in the project documentation
+  (docs/learn-codebase/README.md) to run the learn-codebase command
+  on current branch. read code of current branch.. In accordance
+  with this documentation, generate the learning outputs in the
+  specified directory. Once generation is complete, update the
+  files relating to ‘skills’ in the image repository, update the
+  repository’s README, and provide detailed steps for integrators
+  on how to use the ‘skills’ to integrate this project; the more
+  detailed, the better.
 ```

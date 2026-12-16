@@ -28,7 +28,7 @@ What the library already does (`cyltabbar`):
 - Each tab: group + label "<title>, <badge>" (`cylAccessibilityLabel`) + description "Tab, n of m, Selected"
   (`cylAccessibilityDescription`). The cover image, Lottie canvas and badge are read through the tab.
 - The plus button: group + label "<title or Plus button>, <badge>" + description "Selected" / "Double tap to open".
-- Badges: `CYLBadgeView` has `accessibilityLevel('no')`; `cyl_badgeAccessibilityText(badge)` gives the text the host
+- Badges: `CYLBadgeView` has `accessibilityLevel('no')`; `badgeAccessibilityText(badge)` gives the text the host
   reads ("New content", "99+ new messages", "Badge: NEW").
 - `CYLLottieIcon`, the touchable-area overlay: `accessibilityLevel('no')`, `hitTestBehavior(HitTestMode.Transparent)`
   (they never take the tab's taps).
