@@ -61,6 +61,8 @@ jobs:
       - run: shellcheck scripts/*.sh
       - name: Version floor script tests (docs/instructions/ci-cd.md, rule 22)
         run: sh scripts/test-version-floor.sh
+      - name: Package versions follow the bump (npm, pub.dev, ohpm)
+        run: sh scripts/test-bump-package-versions.sh
 
   # [EN] Swift Package Manager lint (owner 2026-12-04): undeclared imports, then an explicit-module build.
   # [CN] Swift Package Manager 检查（owner 2026-12-04）：未声明的 import，以及显式模块构建。

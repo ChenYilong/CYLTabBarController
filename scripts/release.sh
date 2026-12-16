@@ -13,10 +13,12 @@
 #      After a bump, the places that pin this library's version follow it:
 #      - Carthage: CYLTabBarController.json gets "<version>": "<release asset URL>", and Example-Swift-Carthage/Cartfile requires it.
 #      - SPM: every `.package(url: ..., from: ...)` of this repository or its mirror in README.md and docs/*.md.
+#      - npm, pub.dev and ohpm packages: scripts/bump-package-versions.sh sets the same version (publish-platforms.sh needs it).
 # [CN] 版本即 git tag（docs/Mac-CI-CD.md）：从 master 新建分支执行 `bump`、PR、CI、合并，再执行 `tag`；Release workflow 执行 `check-tag`、
 #      `versions` 与 `xcframework`。根目录 podspec 随该 tag 发布并提供统一版本号。bump 之后，固定本库版本的地方都跟随它：
 #      - Carthage：CYLTabBarController.json 添加 "<版本>": "<Release 附件 URL>"，Example-Swift-Carthage/Cartfile 依赖它。
 #      - SPM：README.md 与 docs/*.md 中本仓库或镜像的 `.package(url: ..., from: ...)`。
+#      - npm、pub.dev、ohpm 包：scripts/bump-package-versions.sh 设置相同版本（publish-platforms.sh 需要）。
 set -e
 case "${1:-}" in
   tag) shift; exec "$(dirname "$0")/release-tag.sh" "$@" ;;
@@ -202,6 +204,9 @@ bump_version() {
     fi
   done
   version=$old_version
+  # [EN] The non-iOS packages (npm, pub.dev, ohpm) carry the same number: publish-platforms.sh stops when one differs from the tag.
+  # [CN] 非 iOS 包（npm、pub.dev、ohpm）使用同一版本号：任何一个与 tag 不同，publish-platforms.sh 都会停止。
+  sh "$(dirname "$0")/bump-package-versions.sh" "$old_version" "$new_version" || exit 1
   echo "Podspecs ($ALL_PODSPECS): s.version $version → $new_version (commit this change, then tag the merged commit $new_version)"
 }
 

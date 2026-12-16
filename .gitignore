@@ -131,3 +131,6 @@ docs/todo/**/memory/
 **/GoogleService-Info.plist
 **/cyl_firebase_web_config.json
 **/cyl_firebase_web_config.js
+
+# Dart/Flutter tool state (holds machine-specific paths)
+**/.dart_tool/

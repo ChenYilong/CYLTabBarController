@@ -147,7 +147,7 @@
 | 在文件 `Podfile` 中加入以下内容： | Add the following content to the `Podfile`: |
 
  ```
- pod 'CYLTabBarController', '~> 1.100.0'
+ pod 'CYLTabBarController', '~> 1.101.2'
  ```
 
 | 中文 | English |
@@ -202,7 +202,7 @@
 | （此处示例可能是旧版本，使用时请替换为最新版，最新版信息可以从这里获取：[podspec](https://github.com/ChenYilong/CYLTabBarController/blob/master/CYLTabBarController.podspec)。） | This example may use an older version. Replace it with the latest version when needed; the latest version is available in the [podspec](https://github.com/ChenYilong/CYLTabBarController/blob/master/CYLTabBarController.podspec). |
 
 ```
-pod 'CYLTabBarController', '~> 1.100.0'
+pod 'CYLTabBarController', '~> 1.101.2'
 ```
 
 ### [CN]升级本地 CocoaPods 源
@@ -1256,7 +1256,7 @@ CYLTabBar(items: items, styleType: 'liquidGlass', selectedIndex: index, badgeVal
  platform :ios, '15.0'
 # Uncomment the next line when you want all Pods as static framework
 # use_modular_headers!
-pod 'CYLTabBarController', '~> 1.100.0', :modular_headers => true
+pod 'CYLTabBarController', '~> 1.101.2', :modular_headers => true
 ```
 
 | 中文 | English |
