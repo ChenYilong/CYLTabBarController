@@ -112,6 +112,20 @@ public let cylAnimatedItemDividerLength: CGFloat = 20
 }
 
 /**
+ [EN] The system style of the Liquid Glass (`UIGlassEffect.Style`) a `liquidGlass` background draws: `regular` (default, since 2026-12-14, owner) is the
+      adaptive style with the system's own shadow and edge, visible on a plain white page; `clear` (what the default was before) lets what is behind
+      show through, but has no visible edge on plain white (nothing behind it to show). Ignored where the glass is not drawn.
+ [CN] `liquidGlass` 背景所绘制液态玻璃的系统样式（`UIGlassEffect.Style`）：`regular`（默认，自 2026-12-14 起，所有者决定）为自适应样式，带系统自己的
+      阴影与边缘，在纯白页面上可见；`clear`（此前的默认）透出背后的内容，但在纯白上边缘不可见（背后没有可透出的内容）。不绘制玻璃处忽略。
+ */
+@objc public enum CYLAnimatedItemGlassStyle: Int {
+    /** [EN] The regular style (default). [CN] regular 样式（默认）。 */
+    case regular = 0
+    /** [EN] The clear style: what is behind shows through; no visible edge on plain white. [CN] clear 样式：透出背后的内容；纯白上边缘不可见。 */
+    case clear
+}
+
+/**
  [EN] What the view's background is made of: the solid `itemBackgroundColor` (`flat`, default), or Liquid Glass tinted with it
       (`liquidGlass`; drawn only where the system draws Liquid Glass, `CYLAnimatedItemView.isLiquidGlassActive()`: iOS 26 and
       later, as CYLTabBarController; elsewhere the style is ignored and the view stays flat).
@@ -715,6 +729,14 @@ open class CYLAnimatedItemView: UIControl, CYLAnimatedItemContent, CYLAnimatedIt
     public var itemGlassTintAlpha: CGFloat? {
         didSet { if oldValue != itemGlassTintAlpha { itemBackgroundDidChange() } }
     }
+    /**
+     [EN] The system style of the Liquid Glass: `regular` (default; the system edge and shadow stay visible on a plain white page) or `clear` (shows
+          what is behind, but has no visible edge on plain white). Not used by the flat style.
+     [CN] 液态玻璃的系统样式：`regular`（默认；在纯白页面上系统边缘与阴影仍可见）或 `clear`（透出背后的内容，但在纯白上边缘不可见）。扁平样式不使用。
+     */
+    public var itemGlassStyle: CYLAnimatedItemGlassStyle = .regular {
+        didSet { if oldValue != itemGlassStyle { itemBackgroundDidChange() } }
+    }
     /** [EN] The alpha of the default glass tint in light mode, 0.10. [CN] 浅色模式下默认玻璃着色的透明度，0.10。 */
     public static let defaultGlassTintAlphaLight: CGFloat = 0.10
     /** [EN] The alpha of the default glass tint in dark mode, 0.04. [CN] 深色模式下默认玻璃着色的透明度，0.04。 */
@@ -961,8 +983,9 @@ open class CYLAnimatedItemView: UIControl, CYLAnimatedItemContent, CYLAnimatedIt
             borderColor = titleLabel.textColor
             borderWidth = max(1, itemBorderWidth)
         }
-        backgroundRenderer.apply(on: self, style: itemBackgroundStyle, color: effectiveItemBackgroundColor, cornerRadius: itemCornerRadius,
-                                 borderWidth: borderWidth, borderColor: borderColor, tintAlpha: itemGlassTintAlpha)
+        backgroundRenderer.apply(on: self, CYLAnimatedItemBackgroundSpec(
+            style: itemBackgroundStyle, color: effectiveItemBackgroundColor, cornerRadius: itemCornerRadius,
+            borderWidth: borderWidth, borderColor: borderColor, tintAlpha: itemGlassTintAlpha, glassStyle: itemGlassStyle))
     }
     /** [EN] The length in seconds, 60 by default. Used by `startCountdown()`. [CN] 总时长（秒），默认 60。`startCountdown()` 使用。 */
     public var countdownDuration: TimeInterval = 60

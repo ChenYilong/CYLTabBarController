@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Changed: iOS Liquid Glass default style is `.regular`, new `itemGlassStyle` / iOS 液态玻璃默认样式改为 `.regular`，新增 `itemGlassStyle`
+
+- **[EN]** `CYLAnimatedItemView` and `CYLAnimatedItemStackView` get `itemGlassStyle` (`CYLAnimatedItemGlassStyle`: `.regular`, the default, or `.clear`), mapped to `UIGlassEffect.Style`. The default of a drawn Liquid Glass changes from `.clear` to `.regular` (owner, 2026-12-14): `.clear` has no visible edge on a plain white background. A host that wants the old see-through look sets `itemGlassStyle = .clear`. No border of our own is drawn on a glass.
+- **[CN]** `CYLAnimatedItemView` 与 `CYLAnimatedItemStackView` 新增 `itemGlassStyle`（`CYLAnimatedItemGlassStyle`：默认 `.regular`，或 `.clear`），对应 `UIGlassEffect.Style`。已绘制的液态玻璃默认样式由 `.clear` 改为 `.regular`（所有者，2026-12-14）：`.clear` 在纯白背景上边缘不可见。想要原来的透出效果，设置 `itemGlassStyle = .clear`。玻璃上不再绘制我们自己的边框。
+
 ### New: UITabBarItem.cyl_tapBlock, a per-item tap action / 新增：UITabBarItem.cyl_tapBlock，单个 item 的点击操作
 
 - **[EN]** `UITabBarItem.cyl_tapBlock` (`(UITabBarItem) -> Void`): a tap on that tab runs the block instead of selecting the tab, and the delegate is not called; it wins over the controller's `cyl_customTabActionHandler` for this item. nil (the default) changes nothing. Same name as `CYLTabBarItem.cyl_tapBlock` on Android.

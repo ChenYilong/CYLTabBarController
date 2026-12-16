@@ -61,6 +61,14 @@ final class CYLLiquidGlassView: UIVisualEffectView {
     }
 
     /**
+     * [EN] The system style of the glass; `regular` unless a host asks for `clear` (see `CYLAnimatedItemGlassStyle`).
+     * [CN] 玻璃的系统样式；除非宿主要求 `clear`（见 `CYLAnimatedItemGlassStyle`），否则为 `regular`。
+     */
+    var glassStyle: CYLAnimatedItemGlassStyle = .regular {
+        didSet { if oldValue != glassStyle { applyEffect() } }
+    }
+
+    /**
      * [EN] The corner radius the glass is clipped to.
      * [CN] 玻璃裁剪所用的圆角半径。
      */
@@ -96,8 +104,9 @@ final class CYLLiquidGlassView: UIVisualEffectView {
     func applyEffect() {
         #if compiler(>=6.2)
         if #available(iOS 26.0, *), CYLLiquidGlass.isActive() {
-            // [EN] The clear style: what is behind shows through (owner, 2026-11-30). [CN] clear 样式：透出背后的内容（所有者，2026-11-30）。
-            let glass = UIGlassEffect(style: .clear)
+            // [EN] The regular style by default (owner, 2026-12-14), because `clear` (the choice of 2026-11-30) has no visible edge on a plain white page;
+            //      `clear` on request. [CN] 默认 regular 样式（所有者，2026-12-14），因为 clear（2026-11-30 的选择）在纯白页面上边缘不可见；按需用 clear。
+            let glass = UIGlassEffect(style: glassStyle == .clear ? .clear : .regular)
             glass.tintColor = glassTintColor
             effect = glass
             isGlassDrawn = true
@@ -107,6 +116,20 @@ final class CYLLiquidGlassView: UIVisualEffectView {
         effect = nil
         isGlassDrawn = false
     }
+}
+
+/**
+ * [EN] What `CYLAnimatedItemBackgroundRenderer.apply(on:_:)` draws: one value instead of eight parameters.
+ * [CN] `CYLAnimatedItemBackgroundRenderer.apply(on:_:)` 要绘制的内容：用一个值代替八个参数。
+ */
+struct CYLAnimatedItemBackgroundSpec {
+    var style: CYLAnimatedItemBackgroundStyle
+    var color: UIColor?
+    var cornerRadius: CGFloat?
+    var borderWidth: CGFloat
+    var borderColor: UIColor?
+    var tintAlpha: CGFloat?
+    var glassStyle: CYLAnimatedItemGlassStyle = .regular
 }
 
 /**
@@ -168,8 +191,10 @@ final class CYLAnimatedItemBackgroundRenderer {
         explicit ?? (resolvedStyle(style) == .liquidGlass ? cylAnimatedItemLiquidGlassContentInset : 0)
     }
 
-    func apply(on host: UIView, style: CYLAnimatedItemBackgroundStyle, color: UIColor?, cornerRadius: CGFloat?,
-               borderWidth: CGFloat, borderColor: UIColor?, tintAlpha: CGFloat? = nil) {
+    func apply(on host: UIView, _ spec: CYLAnimatedItemBackgroundSpec) {
+        let style = spec.style, color = spec.color, cornerRadius = spec.cornerRadius
+        let borderWidth = spec.borderWidth, borderColor = spec.borderColor
+        let tintAlpha = spec.tintAlpha, glassStyle = spec.glassStyle
         let resolved = Self.resolvedStyle(style)
         let height = host.bounds.height
         let radius: CGFloat
@@ -185,6 +210,7 @@ final class CYLAnimatedItemBackgroundRenderer {
         if resolved == .liquidGlass {
             let glass = glassView ?? CYLLiquidGlassView()
             glass.glassTintColor = Self.glassTint(color, traits: host.traitCollection, tintAlpha: tintAlpha)
+            glass.glassStyle = glassStyle
             glass.cornerRadius = radius
             glass.frame = host.bounds
             if glass.superview == nil {

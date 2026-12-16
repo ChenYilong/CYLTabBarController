@@ -154,6 +154,58 @@ final class CYLAnimatedItemSubclassChannelTests: XCTestCase {
         assertSame(item.imageView.tintColor, .blue, "a new stack appearance still reaches the item")
     }
 
+    // MARK: - Glass style 玻璃样式
+
+    func testTheGlassIsRegularByDefaultAndClearOnRequestAndTheStyleSwitchesLive() throws {
+        guard #available(iOS 26.0, *) else { throw XCTSkip("UIGlassEffect needs iOS 26") }
+        CYLAnimatedItemView.liquidGlassActiveOverride = true
+        let item = ChannelTag(frame: .zero)
+        item.itemBackgroundStyle = .liquidGlass
+        place(item)
+        // [EN] `UIGlassEffect.style` is not readable: check the host's style and that an effect is set. [CN] `UIGlassEffect.style` 不可读：检查宿主样式与效果已设置。
+        func style() throws -> CYLAnimatedItemGlassStyle {
+            let glass = try XCTUnwrap(item.itemLiquidGlassView as? CYLLiquidGlassView)
+            XCTAssertTrue(glass.effect is UIGlassEffect)
+            return glass.glassStyle
+        }
+        XCTAssertEqual(item.itemGlassStyle, .regular, "the default is regular")
+        XCTAssertEqual(try style(), .regular)
+        item.itemGlassStyle = .clear
+        XCTAssertEqual(try style(), .clear, "clear on request, on the same live item")
+        item.itemGlassStyle = .regular
+        XCTAssertEqual(try style(), .regular, "and back")
+    }
+
+    func testNoBorderOfOurOwnIsDrawnOnAGlassAndZeroWidthMeansNoBorder() {
+        CYLAnimatedItemView.liquidGlassActiveOverride = true
+        for dark in [false, true] {
+            let item = ChannelTag(frame: .zero)
+            item.itemBackgroundStyle = .liquidGlass
+            place(item, dark: dark)
+            XCTAssertEqual(item.layer.borderWidth, 0, "the system draws the edge; we add none (dark: \(dark))")
+        }
+        let bordered = ChannelTag(frame: .zero)
+        bordered.itemBackgroundStyle = .liquidGlass
+        bordered.itemBorderWidth = 3
+        bordered.itemBorderColor = .red
+        place(bordered)
+        XCTAssertEqual(bordered.layer.borderWidth, 3, "an explicit border still shows")
+    }
+
+    func testTheStackViewTakesTheGlassStyleToo() throws {
+        guard #available(iOS 26.0, *) else { throw XCTSkip("UIGlassEffect needs iOS 26") }
+        CYLAnimatedItemView.liquidGlassActiveOverride = true
+        let stack = CYLAnimatedItemStackView(frame: CGRect(x: 0, y: 0, width: 240, height: 56))
+        stack.itemBackgroundStyle = .liquidGlass
+        XCTAssertEqual(stack.itemGlassStyle, .regular, "the default is regular")
+        stack.itemGlassStyle = .clear
+        window(dark: false).addSubview(stack)
+        stack.layoutIfNeeded()
+        let glass = try XCTUnwrap(stack.itemLiquidGlassView as? CYLLiquidGlassView)
+        XCTAssertTrue(glass.effect is UIGlassEffect)
+        XCTAssertEqual(glass.glassStyle, .clear)
+    }
+
     // MARK: - Dark glass 深色玻璃
 
     func testSubclassExplicitColorsAreAdaptedOnDrawnDarkGlass() {
