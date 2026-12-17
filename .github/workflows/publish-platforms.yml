@@ -51,7 +51,7 @@ jobs:
           distribution: temurin
           java-version: '17'
       # Example-Android has no Gradle wrapper; scripts/publish-android.sh uses gradle from the PATH.
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4
         with:
           gradle-version: '8.14.3'
       - env:
@@ -120,7 +120,7 @@ jobs:
         with:
           ref: ${{ github.event.inputs.tag || github.ref }}
           fetch-depth: 0
-      - uses: dart-lang/setup-dart@v1       # also creates the pub.dev credentials from the OIDC token
+      - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b # v1.8.2, also creates the pub.dev credentials from the OIDC token
       - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2
         with:
           channel: stable
