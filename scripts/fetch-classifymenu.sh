@@ -20,7 +20,8 @@ esac
 REPO="${CYL_CLASSIFYMENU_REPO:-https://github.com/ChenYilong/CollectionViewClassifyMenu.git}"
 if [[ -f "$DEST/.pinned-sha" && "$(cat "$DEST/.pinned-sha")" = "$SHA" ]]; then exit 0; fi
 CACHE="${CYL_CLASSIFYMENU_CACHE:-${TMPDIR:-/tmp}/cyl-classifymenu-cache.git}"
-[[ -d "$CACHE" ]] || git init --bare -q "$CACHE"
+# [EN] A cache folder that is not a git repository (half deleted by a temporary-folder cleanup) is initialized again. [CN] 不是 git 仓库的缓存目录（被临时目录清理删掉一部分）会重新初始化。
+git --git-dir="$CACHE" rev-parse --git-dir > /dev/null 2>&1 || git init --bare -q "$CACHE"
 git --git-dir="$CACHE" cat-file -e "$SHA^{commit}" 2>/dev/null || git --git-dir="$CACHE" fetch -q "$REPO" "$SHA" 2>/dev/null \
   || git --git-dir="$CACHE" fetch -q "$REPO" '+refs/heads/*:refs/cache/*'
 rm -rf "$DEST"; mkdir -p "$DEST"
