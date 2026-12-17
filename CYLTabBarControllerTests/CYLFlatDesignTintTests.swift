@@ -112,6 +112,16 @@ final class CYLFlatDesignTintTests: XCTestCase {
         view.layoutIfNeeded()
     }
 
+    /// [EN] `settle`, then up to 10 more seconds until the condition holds. [CN] 先 `settle`，条件未成立时最多再等 10 秒。
+    private func settle(_ view: UIView, until condition: () -> Bool) {
+        settle(view)
+        var waited = 0
+        while !condition() && waited < 50 {
+            settle(view)
+            waited += 1
+        }
+    }
+
     private func buttons(in view: UIView) -> [CYLAnimatedItemView] {
         guard let buttonClass = NSClassFromString("CYLFlatDesignTabBarButton") else { return [] }
         var found: [CYLAnimatedItemView] = []
@@ -438,10 +448,11 @@ final class CYLFlatDesignTintTests: XCTestCase {
         settle(controller.view)
         XCTAssertTrue(tintOverlays(in: controller.view).isEmpty, "nothing set: the files' own colors")
         controller.tabBarItemAnimationRenderingMode = .alwaysTemplate
-        settle(controller.view)
+        // [EN] The GIFs load asynchronously, so wait for the state instead of one fixed delay (flaky on a loaded runner). [CN] GIF 异步加载，因此等待状态出现，而不是固定等待一次（负载高的 runner 上不稳定）。
+        settle(controller.view, until: { !self.tintOverlays(in: controller.view).isEmpty })
         XCTAssertFalse(tintOverlays(in: controller.view).isEmpty, "alwaysTemplate reaches the system tab bar")
         controller.tabBarItemAnimationRenderingMode = .automatic
-        settle(controller.view)
+        settle(controller.view, until: { self.tintOverlays(in: controller.view).isEmpty })
         XCTAssertTrue(tintOverlays(in: controller.view).isEmpty, "automatic removes it again")
     }
 
