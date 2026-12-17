@@ -52,3 +52,10 @@ test('rawfile names: the path, then its last component', () => {
   assert.equal(S.parse('missing.riv').rawFileContent(reader), undefined);
   assert.equal(S.parse('missing.riv').existingRawFilePath(reader), 'missing.riv');
 });
+
+test('a Flutter asset value is read like an asset: value (the prefix is dropped)', () => {
+  const s = S.parse('flutter-asset:assets/home_normal.png');
+  assert.equal(s.path, 'assets/home_normal.png');
+  assert.deepEqual(s.rawFileCandidates, ['assets/home_normal.png', 'home_normal.png']);
+  assert.equal(S.parse('flutter-asset:[1]').inlineJSON, undefined);
+});

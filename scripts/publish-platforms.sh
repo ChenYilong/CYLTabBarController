@@ -33,6 +33,9 @@ PUBLISH=false; [ "$MODE" = "--publish" ] && PUBLISH=true
 
 # [EN] The tag is the release: it must equal s.version (the same gate as the Release workflow).
 # [CN] tag 即版本：必须等于 s.version（与 Release workflow 相同的检查）。
+# [EN] A dry run may still carry the placeholder CHANGELOG entry of `release.sh bump` (the dry run only needs it to exist); --publish may not.
+# [CN] 演练时 CHANGELOG 可以仍是 `release.sh bump` 的占位条目（演练只要求它存在）；--publish 不行。
+if ! $PUBLISH; then export CYL_ALLOW_PLACEHOLDER_CHANGELOG=1; fi
 sh scripts/release.sh check-tag "$VERSION"
 
 need_secret() { # name, where to read about it
@@ -101,7 +104,20 @@ publish_flutter() {
 }
 
 # --- Android (Maven Central through the Central Portal: scripts/publish-android.sh) ---------------------------------------
+# [EN] The Android build needs JDK 17 or newer; stop early with the way to select it. [CN] Android 构建需要 JDK 17 或更新版本；尽早停止并说明如何选择。
+need_jdk17() {
+  local line major
+  line="$(java -version 2>&1 | head -n 1 || true)"
+  major="$(printf '%s' "$line" | sed -n 's/.*version "\([0-9]*\).*/\1/p')"
+  if [ "$major" = "1" ]; then major="$(printf '%s' "$line" | sed -n 's/.*version "1\.\([0-9]*\).*/\1/p')"; fi
+  if [ -z "$major" ] || [ "$major" -lt 17 ]; then
+    echo "error: the Android publish needs JDK 17 or newer, found: ${line:-no java}. Select one with JAVA_HOME (for example JAVA_HOME=$(/usr/libexec/java_home -v 17) on macOS) and run again." >&2
+    exit 1
+  fi
+}
+
 publish_android() {
+  need_jdk17
   echo "== Maven Central $MAVEN_GROUP:cyl-tab-bar-controller:$VERSION"
   local path="${MAVEN_GROUP//./\/}/cyl-tab-bar-controller/$VERSION/cyl-tab-bar-controller-$VERSION.pom"
   if [ "$(curl -s -o /dev/null -w '%{http_code}' -I "https://repo1.maven.org/maven2/$path")" = "200" ]; then

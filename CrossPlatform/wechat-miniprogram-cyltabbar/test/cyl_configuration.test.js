@@ -273,3 +273,8 @@ test('Rive tint options: "title" or a color from the fragment or CYLTabBarAnimat
   assert.equal(invalid.tint, '');
   assert.equal(reader.cylRive({ CYLTabBarRiveURL: 'https://x/a.riv' }, env).tint, '');
 });
+
+test('a fragment value that cannot be percent-decoded is kept as written and does not throw', () => {
+  assert.doesNotThrow(() => reader.cylAnimationFragment('tab.json#tint=%E0%A4%A&speed=2'));
+  assert.equal(reader.cylAnimationFragment('tab.json#tint=%E0%A4%A&speed=2'), 'tint=%25E0%25A4%25A&speed=2');
+});

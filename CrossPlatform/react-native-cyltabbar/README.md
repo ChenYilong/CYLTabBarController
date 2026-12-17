@@ -14,11 +14,17 @@ npm install cyl-tab-bar-controller-react-native
 
 
 ```js
-import { CyltabbarView } from "cyl-tab-bar-controller-react-native";
+import { CYLTabBar } from "cyl-tab-bar-controller-react-native";
 
 // ...
 
-<CyltabbarView color="#32a852" />
+<CYLTabBar
+  style={{ flex: 1 }}
+  items={[
+    { title: "Home", image: "system:house", selectedImage: "system:house.fill" },
+    { title: "Me", image: "system:person", selectedImage: "system:person.fill" },
+  ]}
+/>
 ```
 
 

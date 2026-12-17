@@ -21,6 +21,7 @@ for v in "$old" "$new"; do
   if printf '%s' "$v" | grep -q '[^0-9.]'; then echo "error: '$v' is not a version like 1.99.73" >&2; exit 1; fi
 done
 changed=0
+flutter_bumped=0
 for f in "$root"/CrossPlatform/*/package.json "$root"/CrossPlatform/harmonyos-cyltabbar/*/oh-package.json5 "$root"/CrossPlatform/flutter_cyltabbar/pubspec.yaml; do
   [ -f "$f" ] || continue
   case "$f" in
@@ -37,6 +38,29 @@ for f in "$root"/CrossPlatform/*/package.json "$root"/CrossPlatform/harmonyos-cy
     { print }
     END { exit hit ? 0 : 3 }
   ' "$f" > "$f.tmp" && rc=0 || rc=$?
-  if [ "$rc" -eq 0 ]; then mv "$f.tmp" "$f"; changed=$((changed + 1)); echo "  $f: $old -> $new"; else rm -f "$f.tmp"; fi
+  if [ "$rc" -eq 0 ]; then mv "$f.tmp" "$f"; changed=$((changed + 1)); echo "  $f: $old -> $new"; case "$f" in *.yaml) flutter_bumped=1 ;; esac; else rm -f "$f.tmp"; fi
 done
+# [EN] `flutter pub publish --dry-run` exits 65 when CHANGELOG.md does not name the version, which stops publish-platforms.sh.
+#      The entry is written only when pubspec.yaml was bumped (a package with its own number keeps its CHANGELOG), only when the
+#      new version is above the top heading (sort -V), and a dated heading such as `## 1.101.3 (2026-12-17)` counts as present.
+#      The text is a placeholder: `release.sh check-tag` stops while it is still there.
+# [CN] CHANGELOG.md 未提及该版本时 `flutter pub publish --dry-run` 退出码为 65，会使 publish-platforms.sh 停止。
+#      仅当 pubspec.yaml 已升级时才写入条目（有独立版本号的包不改其 CHANGELOG）；仅当新版本高于最上面的标题时写入（sort -V）；
+#      带日期的标题（如 `## 1.101.3 (2026-12-17)`）视为已存在。条目文字是占位符：仍是占位符时 `release.sh check-tag` 会停止。
+log="$root/CrossPlatform/flutter_cyltabbar/CHANGELOG.md"
+if [ "$flutter_bumped" = 1 ]; then
+  if [ ! -f "$log" ]; then
+    echo "  warning: $log not found, Flutter CHANGELOG not updated (pub.dev dry run will fail with exit 65)" >&2
+  elif ! grep -q -E "^## $new( |\$)" "$log"; then
+    top=$(sed -n 's/^## \([0-9][0-9.]*\).*/\1/p' "$log" | head -n 1)
+    if [ -n "$top" ] && [ "$(printf '%s\n%s\n' "$top" "$new" | sort -V | tail -n 1)" != "$new" ]; then
+      echo "  warning: $log starts with ## $top, which is above $new: no entry added, put ## $new in order by hand" >&2
+    else
+      { printf '## %s\n\n* Released with CYLTabBarController %s. (placeholder: describe the release)\n\n' "$new" "$new"; cat "$log"; } > "$log.tmp"
+      mv "$log.tmp" "$log"
+      echo "  $log: added ## $new"
+      echo "  reminder: edit the Flutter CHANGELOG entry for $new before the release (release.sh check-tag stops on the placeholder)" >&2
+    fi
+  fi
+fi
 echo "Packages: $changed file(s) now at $new"
