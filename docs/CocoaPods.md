@@ -47,10 +47,10 @@ pod 'CYLTabBarController/Lottie', cyl            # optional animated icons: /Lot
 ## Earlier Swift Package Manager lines
 
 ```swift
-    .package(url: "https://github.com/ChenYilong/CYLTabBarController.git", branch: "master"),
+    .package(url: "https://github.com/ChenYilong/CYLTabBarController.git", from: "1.101.2"),
     // Or the thin source mirror (a few MB, not the whole repository; the package name is then "CYLTabBarController-Swift").
     // The mirror's tags (1.100.6 and later, read 2026-12-12) carry the four products and `traits: []`:
-    // .package(url: "https://github.com/ChenYilong/CYLTabBarController-Swift.git", branch: "master"),
+    // .package(url: "https://github.com/ChenYilong/CYLTabBarController-Swift.git", from: "1.101.2"),
 ```
 
 ## Demos
