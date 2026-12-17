@@ -63,6 +63,9 @@ jobs:
         run: sh scripts/test-version-floor.sh
       - name: Package versions follow the bump (npm, pub.dev, ohpm)
         run: sh scripts/test-bump-package-versions.sh
+      # [EN] This job is named shellcheck but it also runs offline tests; this one preprocesses Objective-C and needs `clang` (present on ubuntu-latest; do not move the job to a minimal image). [CN] 这个 job 叫 shellcheck，但也运行离线测试；这一项预处理 Objective-C，需要 `clang`（ubuntu-latest 自带；不要把 job 换到精简镜像）。
+      - name: CYL_LOTTIE_AVAILABLE ignores the unsupported lottie-ios 2.x (needs clang)
+        run: sh scripts/test-lottie-availability.sh
       - name: ClassifyMenu fetch rebuilds a broken cache (offline)
         run: sh scripts/test-fetch-classifymenu.sh
       - name: Android publish needs JDK 17 (fake java)

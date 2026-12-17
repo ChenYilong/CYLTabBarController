@@ -378,7 +378,7 @@ sequenceDiagram
 |:---|:---|
 | `CYLTabBarPAG…` | `pod 'CYLTabBarController/PAG'`（或 / or `PAGEnterprise`） |
 | `CYLTabBarRive…`、`CYLTabBarAnimationOptionRive…` | `pod 'CYLTabBarController/Rive'` |
-| `CYLTabBarLottie…`（警告，不是错误 / a warning, not an error） | `pod 'CYLTabBarController/Lottie'`（Objective-C 版 lottie-ios 2.x）或 / or `LottieSwift`、`CYLFlatDesignTabBar`（lottie-ios 4.x） |
+| `CYLTabBarLottie…`（警告，不是错误 / a warning, not an error） | `pod 'CYLTabBarController/Lottie'`、`LottieSwift` 或 / or `CYLFlatDesignTabBar`（lottie-ios 4.x） |
 
 ## [CN]集成方式
 ## [EN]Integrations

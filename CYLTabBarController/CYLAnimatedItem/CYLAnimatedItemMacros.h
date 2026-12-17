@@ -28,8 +28,8 @@
 #endif
 
 /*!
- * [EN] 1 when Lottie (lottie-ios 2.x or 4.x) is part of the build.
- * [CN] Lottie（lottie-ios 2.x 或 4.x）参与构建时为 1。
+ * [EN] 1 when Lottie (lottie-ios 4.x) is part of the build.
+ * [CN] Lottie（lottie-ios 4.x）参与构建时为 1。
  */
 // [EN] Lottie 4: its generated header, or the LottieSwift subspec saying so (CocoaPods static libraries have no header to find).
 // [CN] Lottie 4：找到其生成头文件，或由 LottieSwift 子库声明（CocoaPods 静态库下没有可找到的头文件）。
@@ -38,23 +38,23 @@
 #else
 #define CYL_LOTTIE_SWIFT_AVAILABLE 0
 #endif
-#if CYL_LOTTIE_SWIFT_AVAILABLE || __has_include(<Lottie/Lottie.h>)
-#define CYL_LOTTIE_AVAILABLE 1
-#else
-#define CYL_LOTTIE_AVAILABLE 0
-#endif
+// [EN] Same as the Swift switch: the animator builds a view with lottie-ios 4.x only, and 4.x ships no Objective-C header. An
+//      installed lottie-ios 2.x is not supported: it counts as absent, so the Lottie keys warn.
+// [CN] 与 Swift 开关相同：animator 只用 lottie-ios 4.x 创建视图，而 4.x 不提供 Objective-C 头文件。已安装的 lottie-ios 2.x 不受支持：
+//      视为不存在，Lottie key 会给出警告。
+#define CYL_LOTTIE_AVAILABLE CYL_LOTTIE_SWIFT_AVAILABLE
 
 /*!
  * [EN] One switch per animation type, all here in the component's core so that any file can ask (an undefined macro would
  *      silently count as 0 in `#if`). Each is 1 only when that type's engine subspec (`CYLAnimatedItem/GIF`, `PAG`,
  *      `PAGEnterprise`, `Rive`, `SVGA`) is in the build, which brings its animator header, and its library is there.
  *      The header is looked up through the header search paths only, never by a relative path, so a file on disk that
- *      the build does not compile does not count. `CYL_LOTTIE_AVAILABLE` (above) asks for the Lottie library only: the
+ *      the build does not compile does not count. `CYL_LOTTIE_AVAILABLE` (above) asks for the Lottie library only (lottie-ios 4.x; 2.x does not count): the
  *      Lottie animator header is private, and the released Lottie keys depend on it.
  * [CN] 每种动画类型一个开关，统一放在组件核心中，任何文件都能检查（未定义的宏在 `#if` 中会被静默当作 0）。只有该类型的引擎子库
  *      （`CYLAnimatedItem/GIF`、`PAG`、`PAGEnterprise`、`Rive`、`SVGA`，会带入其 animator 头文件）参与构建且其动画库存在时才为 1。
  *      头文件只通过头文件搜索路径查找，不使用相对路径，因此磁盘上存在但未参与编译的文件不算。`CYL_LOTTIE_AVAILABLE`（见上）只检查
- *      Lottie 库：Lottie 的 animator 头文件是私有的，且已发布的 Lottie key 依赖它。
+ *      Lottie 库（lottie-ios 4.x，2.x 不算）：Lottie 的 animator 头文件是私有的，且已发布的 Lottie key 依赖它。
  */
 #if (__has_include(<CYLAnimatedItem/CYLGIFTabBarItemAnimator.h>) || __has_include(<CYLTabBarController/CYLGIFTabBarItemAnimator.h>) || __has_include("CYLGIFTabBarItemAnimator.h")) && __has_include(<ImageIO/ImageIO.h>)
 #define CYL_GIF_AVAILABLE 1

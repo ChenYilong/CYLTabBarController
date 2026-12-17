@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Fixed: iOS `CYL_LOTTIE_AVAILABLE` is 0 with lottie-ios 2.x only, so the Lottie keys warn / 修复：iOS 只安装 lottie-ios 2.x 时 `CYL_LOTTIE_AVAILABLE` 为 0，Lottie key 给出警告
+
+- **[EN]** With only lottie-ios 2.x installed, `CYL_LOTTIE_AVAILABLE` was 1 in every release from 1.100.0 to 1.101.2 (it looked for `<Lottie/Lottie.h>`), but the Lottie animator only builds a view with lottie-ios 4.x, so nothing animated and nothing warned. Now `CYL_LOTTIE_AVAILABLE` equals `CYL_LOTTIE_SWIFT_AVAILABLE` (lottie-ios 4.x, or the `LottieSwift` subspec): 2.x counts as absent. **Visible change for an app that still has lottie-ios 2.x:** the Lottie keys (`CYL_LOTTIE_REQUIRED`) now give a compile warning, the engine table (`CYLAnimationKeys.m`) reports Lottie as unavailable, and the tab shows its static image, as it already did at run time. Nothing changes for lottie-ios 4.x, CocoaPods or SwiftPM. Migration: `pod 'CYLTabBarController/LottieSwift'` (lottie-ios >= 4.5.1). Test: `scripts/test-lottie-availability.sh`.
+- **[CN]** 只安装 lottie-ios 2.x 时，从 1.100.0 到 1.101.2 的每个发布版本里 `CYL_LOTTIE_AVAILABLE` 都是 1（它查找 `<Lottie/Lottie.h>`），但 Lottie animator 只能用 lottie-ios 4.x 创建视图，所以既没有动画也没有警告。现在 `CYL_LOTTIE_AVAILABLE` 等于 `CYL_LOTTIE_SWIFT_AVAILABLE`（lottie-ios 4.x，或 `LottieSwift` 子库）：2.x 视为不存在。**仍在使用 lottie-ios 2.x 的 App 会看到变化：**Lottie key（`CYL_LOTTIE_REQUIRED`）现在给出编译警告，引擎表（`CYLAnimationKeys.m`）把 Lottie 报告为不可用，Tab 显示静态图片（运行时本来就是这样）。lottie-ios 4.x、CocoaPods 与 SwiftPM 不受影响。迁移：`pod 'CYLTabBarController/LottieSwift'`（lottie-ios >= 4.5.1）。测试：`scripts/test-lottie-availability.sh`。
+
 ### Changed: iOS Liquid Glass default style is `.regular`, new `itemGlassStyle` / iOS 液态玻璃默认样式改为 `.regular`，新增 `itemGlassStyle`
 
 - **[EN]** `CYLAnimatedItemView` and `CYLAnimatedItemStackView` get `itemGlassStyle` (`CYLAnimatedItemGlassStyle`: `.regular`, the default, or `.clear`), mapped to `UIGlassEffect.Style`. The default of a drawn Liquid Glass changes from `.clear` to `.regular` (owner, 2026-12-14): `.clear` has no visible edge on a plain white background. A host that wants the old see-through look sets `itemGlassStyle = .clear`. No border of our own is drawn on a glass.
