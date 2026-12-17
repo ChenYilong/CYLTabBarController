@@ -165,7 +165,7 @@ scripts/publish-android.sh central --version 1.100.1 --automatic   # another ver
 
 ```kotlin
 // [EN] In an app, once published. [CN] 发布后在 App 中使用。
-dependencies { implementation("io.github.chenyilong:cyl-tab-bar-controller:1.101.1") }
+dependencies { implementation("io.github.chenyilong:cyl-tab-bar-controller:1.101.2") }
 ```
 
 | 目标 Target | 需要 | Needs |
