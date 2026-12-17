@@ -389,6 +389,19 @@ function cylSVGA(attributes, environment) {
 }
 
 /**
+ * [EN] A percent-decoded fragment value; a value that cannot be decoded (a stray "%") is kept as written, so one bad value never
+ *      throws out of the configuration reader.
+ * [CN] 百分号解码后的 fragment 值；无法解码的值（例如单独的 "%"）保持原样，一个坏值不会让配置读取抛出异常。
+ */
+function cylDecodeFragmentValue(value) {
+  try {
+    return decodeURIComponent(value)
+  } catch {
+    return value
+  }
+}
+
+/**
  * [EN] The options of an animation route: its fragment, plus CYLTabBarAnimationOptions (option name -> string; numbers
  *      become strings; not a dictionary: ignored, B28), as "name=value&…"; '' without any.
  * [CN] 动画路由的选项：其 fragment，加上 CYLTabBarAnimationOptions（选项名 -> 字符串；数字转为字符串；不是字典时忽略，
@@ -401,7 +414,7 @@ function cylAnimationFragment(route, extra) {
     String(route).slice(index + 1).split('&').forEach((pair) => {
       const [key, value] = pair.split('=')
       if (key && value !== undefined) {
-        options[key] = decodeURIComponent(value)
+        options[key] = cylDecodeFragmentValue(value)
       }
     })
   }
@@ -424,7 +437,7 @@ function cylFragmentOptions(fragment) {
   String(fragment || '').split('&').forEach((pair) => {
     const [key, value] = pair.split('=')
     if (key && value !== undefined) {
-      options[key] = decodeURIComponent(value)
+      options[key] = cylDecodeFragmentValue(value)
     }
   })
   return options
