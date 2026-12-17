@@ -147,7 +147,7 @@
 | 在文件 `Podfile` 中加入以下内容： | Add the following content to the `Podfile`: |
 
  ```
- pod 'CYLTabBarController', '~> 1.100.0'
+ pod 'CYLTabBarController', '~> 1.101.2'
  ```
 
 | 中文 | English |
@@ -202,7 +202,7 @@
 | （此处示例可能是旧版本，使用时请替换为最新版，最新版信息可以从这里获取：[podspec](https://github.com/ChenYilong/CYLTabBarController/blob/master/CYLTabBarController.podspec)。） | This example may use an older version. Replace it with the latest version when needed; the latest version is available in the [podspec](https://github.com/ChenYilong/CYLTabBarController/blob/master/CYLTabBarController.podspec). |
 
 ```
-pod 'CYLTabBarController', '~> 1.100.0'
+pod 'CYLTabBarController', '~> 1.101.2'
 ```
 
 ### [CN]升级本地 CocoaPods 源
@@ -270,7 +270,7 @@ carthage update --use-xcframeworks --platform iOS
 
 | 中文 | English |
 |:---|:---|
-| 说明：第一个附带 XCFramework 的版本是 1.100.0 之后的下一个版本，此前（至 1.100.0）仍用 `github "ChenYilong/CYLTabBarController" ~> 1.100.0`。之所以改用预编译版本：本仓库包含 Flutter 示例的 Xcode 工程，Carthage 无法从源码编译本仓库。该 framework 包含核心功能、角标、扁平样式与资源包（多语言文案），不含 Lottie 动画（`LottieSwift` 目录，需要时请使用 CocoaPods 或 SPM）；最低支持 iOS 15.0。发布时 `scripts/pod-lint.sh bump` 更新二进制规格 `CYLTabBarController.json`，Release workflow 上传 zip。详见 [docs/Carthage.md](Carthage.md)（[#384](https://github.com/ChenYilong/CYLTabBarController/issues/384)）。 | Note: the first release with an XCFramework is the one after 1.100.0; up to 1.100.0, use `github "ChenYilong/CYLTabBarController" ~> 1.100.0`. Why prebuilt: this repository holds the Flutter examples' Xcode projects, so Carthage cannot build it from source. The framework contains the core, badges, the flat design style and the resource bundle (localized strings), without Lottie animations (the `LottieSwift` folder; use CocoaPods or SPM for them); it supports iOS 15.0 and later. On release, `scripts/pod-lint.sh bump` updates the binary spec `CYLTabBarController.json` and the Release workflow uploads the zip. See [docs/Carthage.md](Carthage.md) ([#384](https://github.com/ChenYilong/CYLTabBarController/issues/384)). |
+| 说明：第一个附带 XCFramework 的版本是 1.100.0 之后的下一个版本，此前（至 1.100.0）仍用 `github "ChenYilong/CYLTabBarController" ~> 1.100.0`。之所以改用预编译版本：本仓库包含 Flutter 示例的 Xcode 工程，Carthage 无法从源码编译本仓库。该 framework 包含核心功能、角标、扁平样式与资源包（多语言文案），不含 Lottie 动画（`LottieSwift` 目录，需要时请使用 CocoaPods 或 SPM）；最低支持 iOS 15.0。发布时 `scripts/release.sh bump` 更新二进制规格 `CYLTabBarController.json`，Release workflow 上传 zip。详见 [docs/Carthage.md](Carthage.md)（[#384](https://github.com/ChenYilong/CYLTabBarController/issues/384)）。 | Note: the first release with an XCFramework is the one after 1.100.0; up to 1.100.0, use `github "ChenYilong/CYLTabBarController" ~> 1.100.0`. Why prebuilt: this repository holds the Flutter examples' Xcode projects, so Carthage cannot build it from source. The framework contains the core, badges, the flat design style and the resource bundle (localized strings), without Lottie animations (the `LottieSwift` folder; use CocoaPods or SPM for them); it supports iOS 15.0 and later. On release, `scripts/release.sh bump` updates the binary spec `CYLTabBarController.json` and the Release workflow uploads the zip. See [docs/Carthage.md](Carthage.md) ([#384](https://github.com/ChenYilong/CYLTabBarController/issues/384)). |
 | 演示工程：`Example-Swift-Carthage`（复制自 `Example-Swift-03`，改用 Carthage 集成），运行步骤与差异见 [docs/Carthage-Example.md](Carthage-Example.md)。 | Demo project: `Example-Swift-Carthage` (a copy of `Example-Swift-03` integrated with Carthage); see [docs/Carthage-Example.md](Carthage-Example.md) for how to run it and what differs. |
 
 ## [CN]第二步：设置 CYLTabBarController 的两个数组
@@ -1256,7 +1256,7 @@ CYLTabBar(items: items, styleType: 'liquidGlass', selectedIndex: index, badgeVal
  platform :ios, '15.0'
 # Uncomment the next line when you want all Pods as static framework
 # use_modular_headers!
-pod 'CYLTabBarController', '~> 1.100.0', :modular_headers => true
+pod 'CYLTabBarController', '~> 1.101.2', :modular_headers => true
 ```
 
 | 中文 | English |

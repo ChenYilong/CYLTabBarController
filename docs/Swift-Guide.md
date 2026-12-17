@@ -126,7 +126,7 @@ targets: [
 
 | 中文 | English |
 |:---|:---|
-| SPM 的版本就是 git tag，`Package.swift` 中没有版本号。发布时 `scripts/pod-lint.sh push` 会在 `pod trunk push` 成功后，把 `README.md` 与 `docs/` 中本库的 `from: "..."` 更新为 podspec 的 `s.version`；也可以单独执行 `scripts/pod-lint.sh spm`。 | An SPM version is a git tag; `Package.swift` has no version. On release, after `pod trunk push` succeeds, `scripts/pod-lint.sh push` moves this library's `from: "..."` in `README.md` and `docs/` to the podspec's `s.version`; `scripts/pod-lint.sh spm` does only that step. |
+| SPM 的版本就是 git tag，`Package.swift` 中没有版本号。发布时 `scripts/release.sh bump <版本号>` 会把 `README.md` 与 `docs/` 中本库的 `from: "..."` 更新为 podspec 的 `s.version`；也可以单独执行 `scripts/release.sh spm`（CocoaPods Trunk 自 2026-12-02 起只读，不再有 `pod trunk push` 步骤）。 | An SPM version is a git tag; `Package.swift` has no version. On release, `scripts/release.sh bump <version>` moves this library's `from: "..."` in `README.md` and `docs/` to the podspec's `s.version`; `scripts/release.sh spm` does only that step (CocoaPods Trunk has been read-only since 2026-12-02, so there is no `pod trunk push` step). |
 
 ### [CN]方式 D：Carthage
 ### [EN]Option D: Carthage

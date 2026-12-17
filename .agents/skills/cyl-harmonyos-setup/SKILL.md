@@ -102,7 +102,7 @@ UI tests locate controls through accessibility text / description and ids first.
 Change the core code (the code published by podspec, Swift Package Manager, Maven / Gradle, npm, pub.dev, ohpm or
 the WeChat Mini Program component) so that the whole class of bug is avoided; a fix only in the example layer is the
 worst option. If the core cannot fix it, ask the owner first and explain why; after the owner agrees, fix it in the
-example and record the reason in `docs/Example-Layer-Fixes.md` (see AGENTS.md, "Code rules").
+example and record the reason in `docs/Example-Layer-Fixes.md` (see AGENTS.md, tag `code`, `docs/instructions/code.md`).
 
 ## Hung emulator (added 2026-11-18)
 

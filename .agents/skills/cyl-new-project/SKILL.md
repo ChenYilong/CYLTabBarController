@@ -32,7 +32,7 @@ from their `<library>-Swift` mirror, never the library repository (owner, 2026-1
 | React Native or Flutter app: the native tab bar, pages drawn in JS / Dart | `CrossPlatform/react-native-cyltabbar` (Fabric) or `CrossPlatform/flutter_cyltabbar` (platform view); Flutter on Android needs `FlutterFragmentActivity` | `CrossPlatform/*/example` | iOS 15.1 (RN) / 15.0 (Flutter); follow [React-Native-Component](../../../docs/React-Native-Component.md) or [Flutter-Component](../../../docs/Flutter-Component.md); a native app that draws its own pages: `CYLTabBarHostView` |
 | React Native or Flutter app with PAG / Rive tab icons | Flutter: SwiftPM with an app-side `ios/CYLTabBarTraits` package; React Native: see [React-Native-Component](../../../docs/React-Native-Component.md); `CYLAnimationView` for animations in a page | `CrossPlatform/*/example_pag`, `example-pag`, `example_rive`, `example-rive` | 15.0 |
 
-`Example-Shared/` holds Swift sources that the Swift demos share; reuse it instead of copying (SonarCloud counts copies as duplicated code). A new HealthyHome demo references `Example-Swift-03/HealthyHome` and puts its differences behind a compile condition; see AGENTS.md, "No copied sources". See [Tab-Bar-Item-Animation](../../../docs/Tab-Bar-Item-Animation.md) for combining libraries and [Swift-Guide](../../../docs/Swift-Guide.md) for `import` failures.
+`Example-Shared/` holds Swift sources that the Swift demos share; reuse it instead of copying (SonarCloud counts copies as duplicated code). A new HealthyHome demo references `Example-Swift-03/HealthyHome` and puts its differences behind a compile condition; see AGENTS.md, tag `macos` ("no copied sources", `docs/instructions/macos.md`). See [Tab-Bar-Item-Animation](../../../docs/Tab-Bar-Item-Animation.md) for combining libraries and [Swift-Guide](../../../docs/Swift-Guide.md) for `import` failures.
 
 ## 2. Versions (see `cyl-xcode-compat`)
 
@@ -89,11 +89,11 @@ SwiftPM, by release tag (`from:`); inside this repository by the local package (
    target (file references with `SOURCE_ROOT`, as the other demos do), and call the example macro for every demo-only text.
    Never read the core bundle with `NSLocalizedString` / `NSBundle` calls of your own, and never leave loose `.lproj` folders.
    Check with `python3 scripts/check-localization-macros.py`. Other platforms: the same two layers in their own package form
-   (AGENTS.md, "Localization (i18n / l10n) file structure").
+   (AGENTS.md, tag `accessibility-localization`, `docs/instructions/accessibility-localization.md`).
 
 ## App icon, launch screen
 
-Copy the ObjC example's app icon and launch screen when a project has none (AGENTS.md, tag `macos`).
+Copy the ObjC example's app icon and launch screen when a project has none (AGENTS.md, tag `macos`, `docs/instructions/macos.md`).
 
 ### Default setup in the examples
 
@@ -101,7 +101,7 @@ Unless the task says otherwise, an example's CYLTabBarController has a plus butt
 (`plusChildViewController`) and is created **from a local configuration file** with
 `+tabBarControllerWithConfigurationFile:error:` (tabs in `CYLTabBarControllerTabBarItemsAttributes`, the plus button in
 `CYLTabBarControllerPlusButton`, its page by `CYLTabBarItemPageIdentifier`). Another setup is used only on purpose and named
-in the demo. AGENTS.md, "How the examples set CYLTabBarController up".
+in the demo. AGENTS.md, tag `examples` (`docs/instructions/examples.md`).
 
 ### CYLTableViewPlaceHolder in the root demo
 

@@ -32,7 +32,7 @@ Moved from `README.md` on 2026-12-04 (owner: examples, CI and README demos use S
 ```ruby
 # [CN] CocoaPods Trunk 自 2026-12-02 起只读，1.100.0 不在 trunk 上：四个 pod 都按 git tag 引用。
 # [EN] CocoaPods Trunk is read-only since 2026-12-02 and 1.100.0 is not on it: name all four pods by git tag.
-cyl = { :git => 'https://github.com/ChenYilong/CYLTabBarController.git', :tag => '1.100.0' }
+cyl = { :git => 'https://github.com/ChenYilong/CYLTabBarController.git', :tag => '1.101.2' }
 pod 'CYLUtils', cyl
 pod 'CYLBadge', cyl
 pod 'CYLAnimatedItem', cyl
@@ -47,10 +47,10 @@ pod 'CYLTabBarController/Lottie', cyl            # optional animated icons: /Lot
 ## Earlier Swift Package Manager lines
 
 ```swift
-    .package(url: "https://github.com/ChenYilong/CYLTabBarController.git", branch: "master"),
+    .package(url: "https://github.com/ChenYilong/CYLTabBarController.git", from: "1.101.2"),
     // Or the thin source mirror (a few MB, not the whole repository; the package name is then "CYLTabBarController-Swift").
-    // Until this branch is merged, its features (the four products, `traits: []`) are on the mirror branch "feat/harmony-animated-item-engines":
-    // .package(url: "https://github.com/ChenYilong/CYLTabBarController-Swift.git", branch: "master"),
+    // The mirror's tags (1.100.6 and later, read 2026-12-12) carry the four products and `traits: []`:
+    // .package(url: "https://github.com/ChenYilong/CYLTabBarController-Swift.git", from: "1.101.2"),
 ```
 
 ## Demos

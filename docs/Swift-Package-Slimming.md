@@ -441,7 +441,7 @@ A version tag on this repository starts `.github/workflows/release.yml`. After t
    4. Repository permissions: **Contents: Read and write**. Everything else stays "No access" (Metadata is Read automatically).
    5. Generate the token and copy it at once; GitHub shows it only once.
 2. **Store it as a secret.** Open <https://github.com/ChenYilong/CYLTabBarController/settings/secrets/actions>, New repository secret, name exactly `SPM_MIRROR_TOKEN`, paste the token, Add secret (the same page as `COCOAPODS_TRUNK_TOKEN`).
-3. **Check.** The next version tag (the tag must equal `s.version` of the four podspecs, see `scripts/pod-lint.sh bump`) shows the step green and `git ls-remote --tags https://github.com/ChenYilong/CYLTabBarController-Swift.git <version>` lists the tag.
+3. **Check.** The next version tag (the tag must equal `s.version` of the four podspecs, see `scripts/release.sh bump`) shows the step green and `git ls-remote --tags https://github.com/ChenYilong/CYLTabBarController-Swift.git <version>` lists the tag.
 
 **Rules:** never paste the token into a prompt, a document, a commit or a chat; it lives only in the repository secret. Give it no other repository and no write permission besides Contents. A mirror-only tag (like `1.100.1`, made by hand on 2026-12-03 with `scripts/sync-spm-mirror.sh <branch>` and `git tag -a`) needs no secret on the owner's machine but is not what the release does: the release tags the mirror with the same version as the main repository.
 

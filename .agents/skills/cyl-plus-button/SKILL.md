@@ -59,7 +59,7 @@ Unless the task says otherwise, an example's CYLTabBarController has a plus butt
 (`plusChildViewController`) and is created **from a local configuration file** with
 `+tabBarControllerWithConfigurationFile:error:` (tabs in `CYLTabBarControllerTabBarItemsAttributes`, the plus button in
 `CYLTabBarControllerPlusButton`, its page by `CYLTabBarItemPageIdentifier`). Another setup is used only on purpose and named
-in the demo. AGENTS.md, "How the examples set CYLTabBarController up".
+in the demo. AGENTS.md, tag `examples` (`docs/instructions/examples.md`).
 
 ## Demos
 
