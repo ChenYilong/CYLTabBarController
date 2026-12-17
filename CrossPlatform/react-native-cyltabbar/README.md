@@ -1,4 +1,4 @@
-# cyl-tab-bar-controller-react-native
+# react-native-cyltabbar
 
 CYLTabBarController (iOS) and its Android port as a React Native Fabric component
 
@@ -6,7 +6,7 @@ CYLTabBarController (iOS) and its Android port as a React Native Fabric componen
 
 
 ```sh
-npm install cyl-tab-bar-controller-react-native
+npm install react-native-cyltabbar
 ```
 
 
@@ -14,11 +14,17 @@ npm install cyl-tab-bar-controller-react-native
 
 
 ```js
-import { CyltabbarView } from "cyl-tab-bar-controller-react-native";
+import { CYLTabBar } from "react-native-cyltabbar";
 
 // ...
 
-<CyltabbarView color="#32a852" />
+<CYLTabBar
+  style={{ flex: 1 }}
+  items={[
+    { title: "Home", image: "system:house", selectedImage: "system:house.fill" },
+    { title: "Me", image: "system:person", selectedImage: "system:person.fill" },
+  ]}
+/>
 ```
 
 
