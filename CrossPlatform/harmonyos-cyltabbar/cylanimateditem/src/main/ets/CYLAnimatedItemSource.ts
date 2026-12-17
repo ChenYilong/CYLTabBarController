@@ -93,12 +93,14 @@ export class CYLAnimatedItemSource {
     const source = new CYLAnimatedItemSource();
     source.url = value;
     const trimmed = value.trim();
-    if (!trimmed.startsWith('asset:') && (trimmed.startsWith('{') || trimmed.startsWith('['))) {
+    if (!trimmed.startsWith('asset:') && !trimmed.startsWith('flutter-asset:') && (trimmed.startsWith('{') || trimmed.startsWith('['))) {
       source.inlineJSON = trimmed;
       source.type = 'Lottie';
       return source;
     }
-    const raw = trimmed.startsWith('asset:') ? trimmed.substring('asset:'.length) : trimmed;
+    // [EN] Flutter sends assets as `flutter-asset:` (Android strips it itself): same as `asset:`. [CN] Flutter 以 `flutter-asset:` 传递资源（Android 自行去掉前缀）：与 `asset:` 相同。
+    const raw = trimmed.startsWith('asset:') ? trimmed.substring('asset:'.length)
+      : (trimmed.startsWith('flutter-asset:') ? trimmed.substring('flutter-asset:'.length) : trimmed);
     const fileAndOptions = cylAnimatedItemFileAndOptions(raw);
     source.path = fileAndOptions[0];
     source.options = fileAndOptions[1];

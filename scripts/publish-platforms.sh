@@ -101,7 +101,20 @@ publish_flutter() {
 }
 
 # --- Android (Maven Central through the Central Portal: scripts/publish-android.sh) ---------------------------------------
+# [EN] The Android build needs JDK 17 or newer; stop early with the way to select it. [CN] Android 构建需要 JDK 17 或更新版本；尽早停止并说明如何选择。
+need_jdk17() {
+  local line major
+  line="$(java -version 2>&1 | head -n 1 || true)"
+  major="$(printf '%s' "$line" | sed -n 's/.*version "\([0-9]*\).*/\1/p')"
+  if [ "$major" = "1" ]; then major="$(printf '%s' "$line" | sed -n 's/.*version "1\.\([0-9]*\).*/\1/p')"; fi
+  if [ -z "$major" ] || [ "$major" -lt 17 ]; then
+    echo "error: the Android publish needs JDK 17 or newer, found: ${line:-no java}. Select one with JAVA_HOME (for example JAVA_HOME=$(/usr/libexec/java_home -v 17) on macOS) and run again." >&2
+    exit 1
+  fi
+}
+
 publish_android() {
+  need_jdk17
   echo "== Maven Central $MAVEN_GROUP:cyl-tab-bar-controller:$VERSION"
   local path="${MAVEN_GROUP//./\/}/cyl-tab-bar-controller/$VERSION/cyl-tab-bar-controller-$VERSION.pom"
   if [ "$(curl -s -o /dev/null -w '%{http_code}' -I "https://repo1.maven.org/maven2/$path")" = "200" ]; then

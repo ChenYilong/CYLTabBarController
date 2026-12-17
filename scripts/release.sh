@@ -178,6 +178,12 @@ check_tag() {
       exit 1
     fi
   done
+  # [EN] The Flutter CHANGELOG entry that `bump` wrote is a placeholder until a person describes the release. [CN] bump 写入的 Flutter CHANGELOG 条目在有人描述发布内容之前只是占位符。
+  flutter_log="$(dirname "$0")/../CrossPlatform/flutter_cyltabbar/CHANGELOG.md"
+  if [ -f "$flutter_log" ] && grep -q "^\* Released with CYLTabBarController ${tag}[.] (placeholder" "$flutter_log"; then
+    echo "error: the Flutter CHANGELOG entry for $tag is still the placeholder written by bump; describe the release in $flutter_log first." >&2
+    exit 1
+  fi
   echo "Tag $tag matches s.version in $ALL_PODSPECS"
 }
 
