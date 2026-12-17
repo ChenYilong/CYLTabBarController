@@ -28,8 +28,8 @@
 #endif
 
 /*!
- * [EN] 1 when Lottie (lottie-ios 2.x or 4.x) is part of the build.
- * [CN] Lottie（lottie-ios 2.x 或 4.x）参与构建时为 1。
+ * [EN] 1 when Lottie (lottie-ios 4.x) is part of the build.
+ * [CN] Lottie（lottie-ios 4.x）参与构建时为 1。
  */
 // [EN] Lottie 4: its generated header, or the LottieSwift subspec saying so (CocoaPods static libraries have no header to find).
 // [CN] Lottie 4：找到其生成头文件，或由 LottieSwift 子库声明（CocoaPods 静态库下没有可找到的头文件）。
@@ -38,7 +38,10 @@
 #else
 #define CYL_LOTTIE_SWIFT_AVAILABLE 0
 #endif
-#if CYL_LOTTIE_SWIFT_AVAILABLE || __has_include(<Lottie/Lottie.h>)
+// [EN] lottie-ios 2.x (it has Lottie/LOTAnimationView.h) is not supported: the animator builds nothing with it, so it counts as
+//      absent and the Lottie keys warn.
+// [CN] 不支持 lottie-ios 2.x（它带有 Lottie/LOTAnimationView.h）：animator 用它无法创建任何视图，因此视为不存在，Lottie key 会给出警告。
+#if CYL_LOTTIE_SWIFT_AVAILABLE || (__has_include(<Lottie/Lottie.h>) && !__has_include(<Lottie/LOTAnimationView.h>))
 #define CYL_LOTTIE_AVAILABLE 1
 #else
 #define CYL_LOTTIE_AVAILABLE 0

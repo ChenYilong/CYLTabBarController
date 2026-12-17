@@ -24,7 +24,7 @@ Other files: [notes-badge-task-1.md](notes-badge-task-1.md) and [notes-progress-
 3. `release.sh bump` does not update `package.json`, `pubspec.yaml` or `oh-package.json5`, but `publish-platforms.sh` requires them to equal the tag (checked in source).
 4. React Native `README.md` imports `CyltabbarView`; the package exports `CYLTabBar` (checked in source).
 5. Flutter HarmonyOS: asset images likely broken (`flutter-asset:` versus a rewrite that matches `"asset:`).
-6. iOS: with only lottie-ios 2.x installed `CYL_LOTTIE_AVAILABLE` is 1 but the Lottie animator builds nothing (macro lines in `CYLAnimatedItemMacros.h`, animator in `CYLLottieTabBarItemAnimator.m`).
+6. iOS: with only lottie-ios 2.x installed `CYL_LOTTIE_AVAILABLE` is 1 but the Lottie animator builds nothing (macro lines in `CYLAnimatedItemMacros.h`, animator in `CYLLottieTabBarItemAnimator.m`). Fixed 2026-12-17: the macro now counts lottie-ios 2.x as absent (`scripts/test-lottie-availability.sh`).
 7. Mini Program: `cylAnimationFragment` and `cylFragmentOptions` call `decodeURIComponent` unguarded.
 8. Docs and skills stale after this run's fixes: `docs/Usage-Guide.md` (`~> 1.100.0`, one xcframework), six docs that cite the missing `scripts/pod-lint.sh`, `docs/CocoaPods.md` (tag 1.100.0), `docs/Android-Library.md` (1.101.1), `docs/instructions/dependencies.md`, skills that cite `AGENTS.md` sections that moved to `docs/instructions/`, `AGENTS.md` lines with links outside the final table, `docs/Publishing-Platforms.md` untracked.
 
