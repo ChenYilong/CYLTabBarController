@@ -28,6 +28,5 @@ check() { # name, expected "available swift", headers to fake under Lottie/...
 
 check "no Lottie" "0 0"
 check "lottie-ios 4.x with its Swift header" "1 1" Lottie-Swift.h
-check "lottie-ios 4.x, Objective-C umbrella only" "1 0" Lottie.h
-check "lottie-ios 2.x is not supported" "0 0" Lottie.h LOTAnimationView.h
+check "lottie-ios 2.x (Objective-C headers) is not supported" "0 0" Lottie.h LOTAnimationView.h
 exit "$fail"

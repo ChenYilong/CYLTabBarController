@@ -38,14 +38,11 @@
 #else
 #define CYL_LOTTIE_SWIFT_AVAILABLE 0
 #endif
-// [EN] lottie-ios 2.x (it has Lottie/LOTAnimationView.h) is not supported: the animator builds nothing with it, so it counts as
-//      absent and the Lottie keys warn.
-// [CN] 不支持 lottie-ios 2.x（它带有 Lottie/LOTAnimationView.h）：animator 用它无法创建任何视图，因此视为不存在，Lottie key 会给出警告。
-#if CYL_LOTTIE_SWIFT_AVAILABLE || (__has_include(<Lottie/Lottie.h>) && !__has_include(<Lottie/LOTAnimationView.h>))
-#define CYL_LOTTIE_AVAILABLE 1
-#else
-#define CYL_LOTTIE_AVAILABLE 0
-#endif
+// [EN] Same as the Swift switch: the animator builds a view with lottie-ios 4.x only, and 4.x ships no Objective-C header. An
+//      installed lottie-ios 2.x is not supported: it counts as absent, so the Lottie keys warn.
+// [CN] 与 Swift 开关相同：animator 只用 lottie-ios 4.x 创建视图，而 4.x 不提供 Objective-C 头文件。已安装的 lottie-ios 2.x 不受支持：
+//      视为不存在，Lottie key 会给出警告。
+#define CYL_LOTTIE_AVAILABLE CYL_LOTTIE_SWIFT_AVAILABLE
 
 /*!
  * [EN] One switch per animation type, all here in the component's core so that any file can ask (an undefined macro would
