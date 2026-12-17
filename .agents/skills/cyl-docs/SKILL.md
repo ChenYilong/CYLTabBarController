@@ -83,18 +83,18 @@ declaration (Objective-C: `/*!`, ` * text`, ` */`), never `/*! text */` on one l
 Java, TypeScript, JavaScript `/** … */`; Python a docstring on its own lines; Go `/* */`, C# `/** */` with XML tags, Rust
 `/** */`; a language without a block form uses its only doc form. The official documentation rules of each language are
 the reference and win where they name one form (Dart `///`; Go `//`, C# and Rust `///`). Check with
-`python3 scripts/check-public-api-comments.py` (`--fix` rewrites). AGENTS.md, "Comments on public API".
+`python3 scripts/check-public-api-comments.py` (`--fix` rewrites). AGENTS.md, tag `code` (`docs/instructions/code.md`).
 
 ### Commit message author line
 
 Every commit message carries the line `By  @ChenYilong <luohanchenyilong@163.com>` (exactly as written, two spaces after
 `By`) in its body, after the description and before trailers such as `Claude-Session:`. Check it before every push
-(`git log -1 --format=%B`); amend a commit that lacks it. AGENTS.md, "Commit messages".
+(`git log -1 --format=%B`); amend a commit that lacks it. AGENTS.md, tag `git` (`docs/instructions/git.md`).
 
 ### Commit message style: `git cz`, English only
 
 Every commit uses the `git cz` (Commitizen) style and is written entirely in English: no Chinese (and no other non-English text) anywhere in the subject, the body or the trailers. A user's prompt in another language is quoted in the task's document in `docs/`, never in the commit message.
-Before pushing: `git log -1 --format=%B | python3 -c "import re,sys; sys.exit(1 if re.search('[\u4e00-\u9fff]', sys.stdin.read()) else 0)"` prints nothing. AGENTS.md, "Git and pull requests".
+Before pushing: `git log -1 --format=%B | python3 -c "import re,sys; sys.exit(1 if re.search('[\u4e00-\u9fff]', sys.stdin.read()) else 0)"` prints nothing. AGENTS.md, tag `git` (`docs/instructions/git.md`), "Git and pull requests".
 
 ### Swift migration of the core layer
 
@@ -111,8 +111,8 @@ Before pushing: `git log -1 --format=%B | python3 -c "import re,sys; sys.exit(1 
 ### Pull request for every new branch
 
 - **Every new branch gets a pull request, automatically (added 2026-11-12)**: after creating a branch and pushing its first commit, open a pull request right away, without asking. Target branch: the branch it was created from (preferred); otherwise `main` or `master`.
-- **Every commit on a branch goes through an open pull request (added 2026-11-16)**: once a branch is created, every commit on it must reach a pull request. Never create a branch and keep committing to it without a pull request: the commits of a branch without a pull request are all ignored. Before every commit, check that the branch has an open pull request (`gh pr list --head <branch> --state open`); if it has none, open one right away. Target branch: the pull request that was active before this one was created (its head branch) first; only when there is none, `master`. If more than two pull requests are already open, stop and ask the maintainer whether to create a new branch with its own pull request or to keep committing to the current branch: more than two open pull requests make merging hard and leave no sound choice of target branch for each. AGENTS.md, "Git and pull requests".
-- **Commit and push at the end of every turn (added 2026-11-16)**: when a question-and-answer turn ends and the current branch is not `master` or `main`, commit and push the work of that turn, without asking. This is always safe: the code stays on a branch and is never pushed to `master` or `main`, so pushing carries no risk to worry about. The open pull request rule still applies to every such commit (check for an open pull request first, open one if missing). On `master` or `main`, ask first. AGENTS.md, "Git and pull requests".
+- **Every commit on a branch goes through an open pull request (added 2026-11-16)**: once a branch is created, every commit on it must reach a pull request. Never create a branch and keep committing to it without a pull request: the commits of a branch without a pull request are all ignored. Before every commit, check that the branch has an open pull request (`gh pr list --head <branch> --state open`); if it has none, open one right away. Target branch: the pull request that was active before this one was created (its head branch) first; only when there is none, `master`. If more than two pull requests are already open, stop and ask the maintainer whether to create a new branch with its own pull request or to keep committing to the current branch: more than two open pull requests make merging hard and leave no sound choice of target branch for each. AGENTS.md, tag `git` (`docs/instructions/git.md`), "Git and pull requests".
+- **Commit and push at the end of every turn (added 2026-11-16)**: when a question-and-answer turn ends and the current branch is not `master` or `main`, commit and push the work of that turn, without asking. This is always safe: the code stays on a branch and is never pushed to `master` or `main`, so pushing carries no risk to worry about. The open pull request rule still applies to every such commit (check for an open pull request first, open one if missing). On `master` or `main`, ask first. AGENTS.md, tag `git` (`docs/instructions/git.md`), "Git and pull requests".
 
 ### Fix bugs in the core first
 

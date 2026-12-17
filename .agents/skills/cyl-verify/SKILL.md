@@ -21,16 +21,16 @@ CYLTabBarController uses the local package. Name the tag in the report. Only an 
 
 Every commit message carries the line `By  @ChenYilong <luohanchenyilong@163.com>` (exactly as written, two spaces after
 `By`) in its body, after the description and before trailers such as `Claude-Session:`. Check it before every push
-(`git log -1 --format=%B`); amend a commit that lacks it. AGENTS.md, "Commit messages".
+(`git log -1 --format=%B`); amend a commit that lacks it. AGENTS.md, tag `git` (`docs/instructions/git.md`).
 
 ## Commit message style: `git cz`, English only
 
 Every commit uses the `git cz` (Commitizen) style and is written entirely in English: no Chinese (and no other non-English text) anywhere in the subject, the body or the trailers. A user's prompt in another language is quoted in the task's document in `docs/`, never in the commit message.
-Before pushing: `git log -1 --format=%B | python3 -c "import re,sys; sys.exit(1 if re.search('[\u4e00-\u9fff]', sys.stdin.read()) else 0)"` prints nothing. AGENTS.md, "Git and pull requests".
+Before pushing: `git log -1 --format=%B | python3 -c "import re,sys; sys.exit(1 if re.search('[\u4e00-\u9fff]', sys.stdin.read()) else 0)"` prints nothing. AGENTS.md, tag `git` (`docs/instructions/git.md`), "Git and pull requests".
 
 ## Commit and push at the end of every turn
 
-**Commit and push at the end of every turn (added 2026-11-16)**: when a question-and-answer turn ends and the current branch is not `master` or `main`, commit and push the work of that turn, without asking. This is always safe: the code stays on a branch and is never pushed to `master` or `main`, so pushing carries no risk to worry about. The open pull request rule still applies to every such commit (check for an open pull request first, open one if missing). On `master` or `main`, ask first. AGENTS.md, "Git and pull requests".
+**Commit and push at the end of every turn (added 2026-11-16)**: when a question-and-answer turn ends and the current branch is not `master` or `main`, commit and push the work of that turn, without asking. This is always safe: the code stays on a branch and is never pushed to `master` or `main`, so pushing carries no risk to worry about. The open pull request rule still applies to every such commit (check for an open pull request first, open one if missing). On `master` or `main`, ask first. AGENTS.md, tag `git` (`docs/instructions/git.md`), "Git and pull requests".
 
 ## Badge debugging: animations off
 
@@ -118,7 +118,7 @@ scripts/publish-android.sh staging                          # Android library: M
 # Library: CYLTabBarHostViewTests (scripts/unit-tests.sh), CYLTabBarHostViewTest (Android, Robolectric)
 ```
 
-Localization acceptance (AGENTS.md, "Localization (i18n / l10n) file structure"): a project must have at least two different
+Localization acceptance (AGENTS.md, tag `accessibility-localization`, `docs/instructions/accessibility-localization.md`): a project must have at least two different
 macros that read the localized files of two different layers, and a project is accepted only when both exist and are used:
 the **core** macro (iOS: `CYLLocalizedString`, reading `CYLTabBarController.bundle`) and the **example** macro (iOS:
 `CYLDemoLocalizedString`, in Swift `cylDemoLocalizedString`, reading `Example-Shared/CYLDemo.bundle`). Other platforms use another package form, name and folder
@@ -253,7 +253,7 @@ the last resort; a control that cannot be found that way is a bug: add the label
 Change the core code (the code published by podspec, Swift Package Manager, Maven / Gradle, npm, pub.dev, ohpm or
 the WeChat Mini Program component) so that the whole class of bug is avoided; a fix only in the example layer is the
 worst option. If the core cannot fix it, ask the owner first and explain why; after the owner agrees, fix it in the
-example and record the reason in `docs/Example-Layer-Fixes.md` (see AGENTS.md, "Code rules").
+example and record the reason in `docs/Example-Layer-Fixes.md` (see AGENTS.md, tag `code`, `docs/instructions/code.md`).
 
 ## Task workflow and hung emulators (added 2026-11-18)
 

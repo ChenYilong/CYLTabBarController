@@ -5,7 +5,7 @@ description: "How to start, score and finish every task in CYLTabBarController: 
 
 # Task workflow (added 2026-11-18)
 
-The same rules are in `AGENTS.md` ("Git and pull requests"). When they disagree, `AGENTS.md` wins; fix this file.
+The same rules are in `AGENTS.md`, tag `git` (`docs/instructions/git.md`). When they disagree, `AGENTS.md` wins; fix this file.
 
 ## 1. Check other sessions first
 
