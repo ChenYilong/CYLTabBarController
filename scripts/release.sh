@@ -178,6 +178,8 @@ check_tag() {
       exit 1
     fi
   done
+  # [EN] The Flutter CHANGELOG entry that `bump` wrote is a placeholder until a person describes the release. [CN] bump 写入的 Flutter CHANGELOG 条目在有人描述发布内容之前只是占位符。
+  sh "$(dirname "$0")/check-flutter-changelog.sh" "$tag" || exit 1
   echo "Tag $tag matches s.version in $ALL_PODSPECS"
 }
 
