@@ -49,12 +49,12 @@
  *      silently count as 0 in `#if`). Each is 1 only when that type's engine subspec (`CYLAnimatedItem/GIF`, `PAG`,
  *      `PAGEnterprise`, `Rive`, `SVGA`) is in the build, which brings its animator header, and its library is there.
  *      The header is looked up through the header search paths only, never by a relative path, so a file on disk that
- *      the build does not compile does not count. `CYL_LOTTIE_AVAILABLE` (above) asks for the Lottie library only: the
+ *      the build does not compile does not count. `CYL_LOTTIE_AVAILABLE` (above) asks for the Lottie library only (lottie-ios 4.x; 2.x does not count): the
  *      Lottie animator header is private, and the released Lottie keys depend on it.
  * [CN] 每种动画类型一个开关，统一放在组件核心中，任何文件都能检查（未定义的宏在 `#if` 中会被静默当作 0）。只有该类型的引擎子库
  *      （`CYLAnimatedItem/GIF`、`PAG`、`PAGEnterprise`、`Rive`、`SVGA`，会带入其 animator 头文件）参与构建且其动画库存在时才为 1。
  *      头文件只通过头文件搜索路径查找，不使用相对路径，因此磁盘上存在但未参与编译的文件不算。`CYL_LOTTIE_AVAILABLE`（见上）只检查
- *      Lottie 库：Lottie 的 animator 头文件是私有的，且已发布的 Lottie key 依赖它。
+ *      Lottie 库（lottie-ios 4.x，2.x 不算）：Lottie 的 animator 头文件是私有的，且已发布的 Lottie key 依赖它。
  */
 #if (__has_include(<CYLAnimatedItem/CYLGIFTabBarItemAnimator.h>) || __has_include(<CYLTabBarController/CYLGIFTabBarItemAnimator.h>) || __has_include("CYLGIFTabBarItemAnimator.h")) && __has_include(<ImageIO/ImageIO.h>)
 #define CYL_GIF_AVAILABLE 1

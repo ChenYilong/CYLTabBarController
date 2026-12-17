@@ -27,13 +27,13 @@
  *      libraries that do not read them in their own view (Lottie, PAG, SVGA, GIF; Rive does), each through its official
  *      means when it has one: Lottie 4.x takes
  *      a `ColorValueProvider` on the keypath "**.Color" (its player's `-applyColors:traitCollection:`); a library without
- *      a tint API (PAG, SVGA, GIF, Lottie 2.x) gets a layer of that color composited "sourceAtop" over its view, so only the
+ *      a tint API (PAG, SVGA, GIF) gets a layer of that color composited "sourceAtop" over its view, so only the
  *      icon's pixels take it. "title" follows the color the tab bar (or CYLAnimatedItemView's `iconColor`) passes to
  *      `-cyl_applyAnimationViewTintColor:`; "#RRGGBB(AA)" is fixed, with `darkTint` in Dark Mode. The method is added to the
  *      view's class at run time when it lacks one, so no library header is imported; it does nothing on a view without
  *      these options.
  * [CN] 为不在自身视图中读取 `tint` / `darkTint` 选项的动画库（Lottie、PAG、SVGA、GIF；Rive 自己读取）提供着色，有官方方式时使用官方方式：Lottie 4.x 在 keypath "**.Color" 上使用 `ColorValueProvider`（其播放器的
- *      `-applyColors:traitCollection:`）；没有着色 API 的动画库（PAG、SVGA、GIF、Lottie 2.x）在视图上方叠加一层该颜色并以 "sourceAtop" 合成，只有图标的像素
+ *      `-applyColors:traitCollection:`）；没有着色 API 的动画库（PAG、SVGA、GIF）在视图上方叠加一层该颜色并以 "sourceAtop" 合成，只有图标的像素
  *      取该颜色。"title" 跟随 TabBar（或 CYLAnimatedItemView 的 `iconColor`）传给 `-cyl_applyAnimationViewTintColor:` 的颜色；"#RRGGBB(AA)" 为固定颜色，
  *      深色模式下使用 `darkTint`。视图类没有该方法时在运行时添加，因此不导入任何动画库的头文件；没有这些选项的视图不做任何事。
  */
