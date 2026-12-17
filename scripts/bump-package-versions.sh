@@ -39,4 +39,12 @@ for f in "$root"/CrossPlatform/*/package.json "$root"/CrossPlatform/harmonyos-cy
   ' "$f" > "$f.tmp" && rc=0 || rc=$?
   if [ "$rc" -eq 0 ]; then mv "$f.tmp" "$f"; changed=$((changed + 1)); echo "  $f: $old -> $new"; else rm -f "$f.tmp"; fi
 done
+# [EN] `flutter pub publish --dry-run` exits 65 when CHANGELOG.md does not name the version, which stops publish-platforms.sh.
+# [CN] CHANGELOG.md 未提及该版本时 `flutter pub publish --dry-run` 退出码为 65，会使 publish-platforms.sh 停止。
+log="$root/CrossPlatform/flutter_cyltabbar/CHANGELOG.md"
+if [ -f "$log" ] && ! grep -q -x -F "## $new" "$log"; then
+  { printf '## %s\n\n* Released with CYLTabBarController %s.\n\n' "$new" "$new"; cat "$log"; } > "$log.tmp"
+  mv "$log.tmp" "$log"
+  echo "  $log: added ## $new"
+fi
 echo "Packages: $changed file(s) now at $new"

@@ -17,7 +17,11 @@ printf '{\n  name: "a",\n  "version": "1.101.2",\n}\n' > "$tmp/CrossPlatform/har
 printf '{\n  "name": "d",\n  "version": "1.4.0",\n}\n' > "$tmp/CrossPlatform/harmonyos-cyltabbar/cyldeallocblockexecutor/oh-package.json5"
 printf '{\n  "name": "o",\n  "version": "0.1.0"\n}\n' > "$tmp/CrossPlatform/other/package.json"
 
+printf '## 1.101.2\n\n* old\n' > "$tmp/CrossPlatform/flutter_cyltabbar/CHANGELOG.md"
 sh scripts/bump-package-versions.sh 1.101.2 1.101.3 "$tmp" > /dev/null || bad "bump exits 0"
+if [ "$(head -n 1 "$tmp/CrossPlatform/flutter_cyltabbar/CHANGELOG.md")" = "## 1.101.3" ]; then ok; else bad "changelog entry on top"; fi
+sh scripts/bump-package-versions.sh 1.101.2 1.101.3 "$tmp" > /dev/null
+if [ "$(grep -c -x '## 1.101.3' "$tmp/CrossPlatform/flutter_cyltabbar/CHANGELOG.md")" = 1 ]; then ok; else bad "changelog entry added once"; fi
 if grep -q '"version": "1.101.3"' "$tmp/CrossPlatform/rn/package.json"; then ok; else bad "package.json version"; fi
 if grep -q '"x": "1.101.2"' "$tmp/CrossPlatform/rn/package.json"; then ok; else bad "dependency with the same number untouched"; fi
 if grep -q '^version: 1.101.3$' "$tmp/CrossPlatform/flutter_cyltabbar/pubspec.yaml"; then ok; else bad "pubspec version"; fi
