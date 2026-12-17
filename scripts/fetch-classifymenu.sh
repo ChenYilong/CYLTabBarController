@@ -23,9 +23,10 @@ CACHE="${CYL_CLASSIFYMENU_CACHE:-${TMPDIR:-/tmp}/cyl-classifymenu-cache.git}"
 # [EN] A cache folder that is not a git repository (half deleted by a temporary-folder cleanup) is initialized again. [CN] 不是 git 仓库的缓存目录（被临时目录清理删掉一部分）会重新初始化。
 # [EN] One retry on a cache that lost objects (a temporary-folder cleanup removes files by age): remove it and fetch again. [CN] 缓存丢失对象时（临时目录清理按时间删除文件）重试一次：删除缓存后重新拉取。
 fetch_pinned() {
-  git --git-dir="$CACHE" cat-file -e "$SHA^{commit}" 2>/dev/null \
+  git --git-dir="$CACHE" cat-file -e "$SHA:$SRCDIR" 2>/dev/null \
     || git --git-dir="$CACHE" fetch -q "$REPO" "$SHA" 2>/dev/null \
     || git --git-dir="$CACHE" fetch -q "$REPO" '+refs/heads/*:refs/cache/*'
+  git --git-dir="$CACHE" cat-file -e "$SHA:$SRCDIR"
 }
 git --git-dir="$CACHE" rev-parse --git-dir > /dev/null 2>&1 || git init --bare -q "$CACHE"
 fetch_pinned || { rm -rf "$CACHE"; git init --bare -q "$CACHE"; fetch_pinned; }

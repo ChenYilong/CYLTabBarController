@@ -33,6 +33,9 @@ PUBLISH=false; [ "$MODE" = "--publish" ] && PUBLISH=true
 
 # [EN] The tag is the release: it must equal s.version (the same gate as the Release workflow).
 # [CN] tag 即版本：必须等于 s.version（与 Release workflow 相同的检查）。
+# [EN] A dry run may still carry the placeholder CHANGELOG entry of `release.sh bump` (the dry run only needs it to exist); --publish may not.
+# [CN] 演练时 CHANGELOG 可以仍是 `release.sh bump` 的占位条目（演练只要求它存在）；--publish 不行。
+if ! $PUBLISH; then export CYL_ALLOW_PLACEHOLDER_CHANGELOG=1; fi
 sh scripts/release.sh check-tag "$VERSION"
 
 need_secret() { # name, where to read about it
