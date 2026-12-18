@@ -413,7 +413,7 @@ def write(rows, mapping, text, problems):
         print('\n'.join(problems))
         return 1
     existing = open(DOC_PATH, encoding='utf-8').read() if os.path.exists(DOC_PATH) else ''
-    with open(DOC_PATH, 'w', encoding='utf-8') as handle:
+    with open(DOC_PATH, 'w', encoding='utf-8', newline='\n') as handle:
         handle.write(with_navigation_of(existing, text))
     print('wrote %s: %d symbols, score %d' % (os.path.relpath(DOC_PATH, ROOT), len(rows), score(rows, mapping)[0]))
     return 0
