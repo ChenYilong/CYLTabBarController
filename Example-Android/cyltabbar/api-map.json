@@ -1179,40 +1179,42 @@
   "android": "CYLTabBar.cyl_animationLottieImageWithSelectedControl"
  },
  "CYLTabBar(CYLTabBarControllerExtention) -cyl_cachedWidthOffsetWithIndex:": {
-  "status": "done",
-  "android": "CYLTabBar.cyl_cachedWidthOffsetWithIndex"
+  "status": "n/a",
+  "note": "UITabBar subview, layout-cache and platter lens internals; the Android tab bar lays out its own buttons"
  },
  "CYLTabBar(CYLTabBarControllerExtention) -cyl_cachedXOffsetWithIndex:": {
-  "status": "done",
-  "android": "CYLTabBar.cyl_cachedXOffsetWithIndex"
+  "status": "n/a",
+  "note": "UITabBar subview, layout-cache and platter lens internals; the Android tab bar lays out its own buttons"
  },
  "CYLTabBar(CYLTabBarControllerExtention) -cyl_hasPlusChildViewController": {
   "status": "done",
-  "android": "CYLTabBar.cyl_hasPlusChildViewController"
+  "android": "CYLTabBar.cyl_hasPlusChildViewController()"
  },
  "CYLTabBar(CYLTabBarControllerExtention) -cyl_normalContentControlFromSelectedContentControl:": {
-  "status": "done",
-  "android": "CYLTabBar.cyl_normalContentControlFromSelectedContentControl"
+  "status": "n/a",
+  "note": "UITabBar subview, layout-cache and platter lens internals; the Android tab bar lays out its own buttons"
  },
  "CYLTabBar(CYLTabBarControllerExtention) -cyl_originalTabBarButtons": {
-  "status": "done",
-  "android": "CYLTabBar.cyl_originalTabBarButtons"
+  "status": "partial",
+  "android": "CYLTabBar.tabBarButtonArray",
+  "note": "one button per tab, with no plus button; the plus button is `plusButton`"
  },
  "CYLTabBar(CYLTabBarControllerExtention) -cyl_selectedContentControlFromContentControl:": {
-  "status": "done",
-  "android": "CYLTabBar.cyl_selectedContentControlFromContentControl"
+  "status": "n/a",
+  "note": "UITabBar subview, layout-cache and platter lens internals; the Android tab bar lays out its own buttons"
  },
  "CYLTabBar(CYLTabBarControllerExtention) -cyl_selectedControl": {
   "status": "done",
   "android": "CYLTabBar.cyl_selectedControl"
  },
  "CYLTabBar(CYLTabBarControllerExtention) -cyl_selectedIndex": {
-  "status": "done",
-  "android": "CYLTabBar.cyl_selectedIndex"
+  "status": "partial",
+  "android": "CYLTabBar.cyl_selectedIndex()",
+  "note": "the index among cyl_visibleControls, which leaves out the plus button"
  },
  "CYLTabBar(CYLTabBarControllerExtention) -cyl_shouldUpdateHiddenStatueForPlusButtonLabel": {
-  "status": "done",
-  "android": "CYLTabBar.cyl_shouldUpdateHiddenStatueForPlusButtonLabel"
+  "status": "n/a",
+  "note": "UITabBar subview, layout-cache and platter lens internals; the Android tab bar lays out its own buttons"
  },
  "CYLTabBar(CYLTabBarControllerExtention) -cyl_stopAnimationOfAllLottieView": {
   "status": "done",
@@ -1224,15 +1226,16 @@
  },
  "CYLTabBar(CYLTabBarControllerExtention) -cyl_subTabBarButtonsWithoutPlusButton": {
   "status": "done",
-  "android": "CYLTabBar.cyl_subTabBarButtonsWithoutPlusButton"
+  "android": "CYLTabBar.tabBarButtonArray"
  },
  "CYLTabBar(CYLTabBarControllerExtention) -cyl_tabBarButtonWithTabIndex:": {
   "status": "done",
   "android": "CYLTabBar.cyl_tabBarButtonWithTabIndex"
  },
  "CYLTabBar(CYLTabBarControllerExtention) -cyl_visibleControls": {
-  "status": "done",
-  "android": "CYLTabBar.cyl_visibleControls"
+  "status": "partial",
+  "android": "CYLTabBar.cyl_visibleControls()",
+  "note": "the visible tabs, then More; the plus button is `plusButton`"
  },
  "CYLTabBar(CYLTabBarControllerExtention) cyl_selectedControl": {
   "status": "done",
@@ -2379,7 +2382,7 @@
  },
  "CYLTabBarInteractiveTransition -initWithGestureRecognizer:": {
   "status": "done",
-  "android": "CYLTabBarInteractiveTransition.initWithGestureRecognizer",
+  "android": "CYLTabBarInteractiveTransition (constructor)",
   "note": "gestureRecognizer: CYLPanGestureRecognizer (the touches of a view)"
  },
  "CYLTabBarInteractiveTransition gestureRecognizer": {
@@ -2415,7 +2418,7 @@
  },
  "CYLTabBarItemAnimationBasePlayer -initWithAnimationView:": {
   "status": "done",
-  "android": "CYLTabBarItemAnimationBasePlayer.initWithAnimationView"
+  "android": "CYLTabBarItemAnimationBasePlayer (constructor)"
  },
  "CYLTabBarItemAnimationBasePlayer animationView": {
   "status": "done",
@@ -2448,7 +2451,7 @@
  },
  "CYLTabBarItemAnimationFactory -initWithRegistry:": {
   "status": "done",
-  "android": "CYLTabBarItemAnimationFactory.initWithRegistry"
+  "android": "CYLTabBarItemAnimationFactory (constructor)"
  },
  "CYLTabBarItemAnimationFactory registry": {
   "status": "done",
@@ -2837,8 +2840,8 @@
   "note": "updated by the latest tab bar layout (dp)"
  },
  "CYLTabBarItemWidthDidChangeNotification": {
-  "status": "done",
-  "android": "CYLConstants.CYLTabBarItemWidthDidChangeNotification"
+  "status": "planned",
+  "note": "no such constant or post on Android yet (the login state has the `loginStateDidChange` callback)"
  },
  "CYLTabBarItemsAttributesAddingAnimationFiles()": {
   "status": "done",
@@ -2860,8 +2863,8 @@
   "android": "typealias CYLTabBarLoginCompletion"
  },
  "CYLTabBarLoginStateDidChangeNotification": {
-  "status": "done",
-  "android": "CYLConstants.CYLTabBarLoginStateDidChangeNotification"
+  "status": "planned",
+  "note": "no such constant or post on Android yet (the login state has the `loginStateDidChange` callback)"
  },
  "CYLTabBarLottieDarkColors": {
   "status": "done",
@@ -3046,7 +3049,7 @@
  },
  "CYLTabBarPageRequest +requestWithPageIdentifier:attributes:": {
   "status": "done",
-  "android": "CYLTabBarPageRequest.requestWithPageIdentifier"
+  "android": "CYLTabBarPageRequest (constructor)"
  },
  "CYLTabBarPageRequest attributes": {
   "status": "done",
@@ -3078,11 +3081,11 @@
  },
  "CYLTabBarPageSourceAutomaticRegistration": {
   "status": "done",
-  "android": "CYLTabBarPageSource.AUTOMATICREGISTRATION"
+  "android": "CYLTabBarPageSource.AUTOMATIC"
  },
  "CYLTabBarPageSourceInstanceRegistry": {
   "status": "done",
-  "android": "CYLTabBarPageSource.INSTANCEREGISTRY"
+  "android": "CYLTabBarPageSource.INSTANCE"
  },
  "CYLTabBarPageSourceResolver": {
   "status": "done",
@@ -3090,7 +3093,7 @@
  },
  "CYLTabBarPageSourceSharedRegistry": {
   "status": "done",
-  "android": "CYLTabBarPageSource.SHAREDREGISTRY"
+  "android": "CYLTabBarPageSource.SHARED"
  },
  "CYLTabBarReselectBehavior": {
   "status": "done",
@@ -3156,7 +3159,7 @@
  },
  "CYLTabBarSkippedTab +skippedTabWithReason:pageIdentifier:attributes:detail:": {
   "status": "done",
-  "android": "CYLTabBarSkippedTab.skippedTabWithReason"
+  "android": "CYLTabBarSkippedTab (constructor)"
  },
  "CYLTabBarSkippedTab attributes": {
   "status": "done",
@@ -3188,7 +3191,7 @@
  },
  "CYLTabBarSlideTransitionAnimator -initWithTargetEdge:": {
   "status": "done",
-  "android": "CYLTabBarSlideTransitionAnimator.initWithTargetEdge"
+  "android": "CYLTabBarSlideTransitionAnimator (constructor)"
  },
  "CYLTabBarSlideTransitionAnimator duration": {
   "status": "done",
@@ -3204,8 +3207,8 @@
   "android": "CYLEnums.CYLTabBarStyleType"
  },
  "CYLTabBarStyleTypeDidChangeNotification": {
-  "status": "done",
-  "android": "CYLConstants.CYLTabBarStyleTypeDidChangeNotification"
+  "status": "planned",
+  "note": "no such constant or post on Android yet (the login state has the `loginStateDidChange` callback)"
  },
  "CYLTabBarTheme": {
   "status": "done",
@@ -6096,14 +6099,12 @@
   "note": "on the item: a tab button is a CYLAnimatedItemView, so `button.animatedItemPlayer`"
  },
  "CYLTabBarItemAnimationPlayer playing": {
-  "status": "partial",
-  "android": "CYLAnimatedItemPlayer.isPlaying",
-  "note": "on the item: a tab button is a CYLAnimatedItemView, so `button.animatedItemPlayer`"
+  "status": "done",
+  "android": "CYLTabBarItemAnimationPlayer.isPlaying; CYLAnimatedItemPlayer.isPlaying"
  },
  "CYLTabBarItemAnimationPlayer speed": {
-  "status": "partial",
-  "android": "CYLTabBarItemAnimationPlayer.animationSpeed; CYLAnimatedItemPlayer.speed",
-  "note": "on the item: a tab button is a CYLAnimatedItemView, so `button.animatedItemPlayer`"
+  "status": "done",
+  "android": "CYLTabBarItemAnimationPlayer.animationSpeed; CYLAnimatedItemPlayer.speed"
  },
  "CYLTabBarItemAnimationPlayer onEnded": {
   "status": "partial",
@@ -6111,9 +6112,8 @@
   "note": "on the item: a tab button is a CYLAnimatedItemView, so `button.animatedItemPlayer`"
  },
  "CYLTabBarItemAnimationPlayer -applyColors:": {
-  "status": "partial",
-  "android": "CYLAnimatedItemPlayer.applyColors(colors)",
-  "note": "on the item: a tab button is a CYLAnimatedItemView, so `button.animatedItemPlayer`"
+  "status": "done",
+  "android": "CYLTabBarItemAnimationPlayer.applyColors(colors, configuration); CYLAnimatedItemPlayer.applyColors(colors)"
  },
  "CYLTabBarItemAnimationBasePlayer onEnded": {
   "status": "partial",
@@ -6129,5 +6129,25 @@
   "android": "CYLTabBarController.configurationWithRemoteConfigValues / CYLTabBarConfiguration.configurationWithRemoteConfigValues",
   "note": "Firebase Remote Config values without Firebase (docs/Configuration-File.md); NoTabs when no tab is left",
   "status": "done"
+ },
+ "CYLTabBarItemAnimationPlayer -pausePlayback": {
+  "status": "done",
+  "android": "CYLTabBarItemAnimationPlayer.pause",
+  "note": "named `pause()` / `resume()`; Lottie, GIF and SVGA override them, PAG not device-checked"
+ },
+ "CYLTabBarItemAnimationPlayer -resumePlayback": {
+  "status": "done",
+  "android": "CYLTabBarItemAnimationPlayer.resume",
+  "note": "named `pause()` / `resume()`; Lottie, GIF and SVGA override them, PAG not device-checked"
+ },
+ "CYLPlusButtonCurrentWidth()": {
+  "status": "done",
+  "android": "CYLTabBar.CYLPlusButtonCurrentWidth()",
+  "note": "returns CYLTabBar.CYLPlusButtonWidth (dp)"
+ },
+ "CYLTabBarItemAnimationPrepareShownTabTint()": {
+  "status": "partial",
+  "android": "CYLAnimatedItemView.refreshAnimationTint()",
+  "note": "internal to the tab button: the item counts the colours of the file on screen (CYLAnimationColorCount) itself, not a separate function"
  }
 }

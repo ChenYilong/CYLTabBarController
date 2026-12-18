@@ -518,6 +518,34 @@ class CYLTabBar(context: Context) : ViewGroup(context) {
      */
     val tabBarButtonArray: List<CYLTabBarItemButton> get() = buttons.toList()
     /**
+     * [EN] `-cyl_hasPlusChildViewController`: whether the plus button has its own page (the same as [hasPlusChildViewController]).
+     * [CN] PlusButton 是否有自己的页面（与 [hasPlusChildViewController] 相同）。
+     */
+    fun cyl_hasPlusChildViewController(): Boolean = hasPlusChildViewController()
+    /**
+     * [EN] `-cyl_visibleControls`: the controls laid out in the bar, in order: the visible tabs, then "More". The plus button is
+     *      not in it (see [plusButton]). [CN] TabBar 中布局的控件（按顺序）：可见的 Tab，然后是「更多」。不含 PlusButton（见 [plusButton]）。
+     */
+    fun cyl_visibleControls(): List<View> = slotButtons
+    /**
+     * [EN] `cyl_selectedControl`: the control that shows the selection now: the plus button while its page is selected, "More"
+     *      while a tab under it is selected, otherwise the selected tab's button; null without a controller.
+     * [CN] 当前显示选中状态的控件：PlusButton 页面被选中时为 PlusButton，「更多」下的 Tab 被选中时为「更多」，否则为选中 Tab 的按钮；没有控制器时为 null。
+     */
+    val cyl_selectedControl: View?
+        get() {
+            val controller = tabBarController ?: return null
+            if (plusButtonActive) return plusButton
+            val more = cyl_moreButton
+            if (more != null && (controller.cyl_isMoreSelected || controller.selectedIndex >= cyl_visibleTabCount)) return more
+            return buttons.getOrNull(controller.selectedIndex)
+        }
+    /**
+     * [EN] `-cyl_selectedIndex`: the index of [cyl_selectedControl] in [cyl_visibleControls], 0 when none is selected.
+     * [CN] [cyl_selectedControl] 在 [cyl_visibleControls] 中的下标，没有选中项时为 0。
+     */
+    fun cyl_selectedIndex(): Int = cyl_visibleControls().indexOf(cyl_selectedControl).coerceAtLeast(0)
+    /**
      * [EN] `tabBarItemWidth`: the width of one tab, in dp. [CN] 一个 Tab 的宽度（dp）。
      */
     val tabBarItemWidth: Float get() = if (slotCount() == 0) 0f else width / slotCount().toFloat() / resources.displayMetrics.density
@@ -1490,6 +1518,8 @@ class CYLTabBar(context: Context) : ViewGroup(context) {
         @JvmStatic var CYLTabbarItemsCount: Int = 0
         @JvmStatic var CYLPlusButtonIndex: Int = -1
         @JvmStatic var CYLPlusButtonWidth: Float = 0f
+        /** [EN] `CYLPlusButtonCurrentWidth()`: the latest plus button width in dp, 0 without one (the value of `CYLPlusButtonWidth`). [CN] 最近的加号按钮宽度（dp），没有时为 0（即 `CYLPlusButtonWidth` 的值）。 */
+        @JvmStatic fun CYLPlusButtonCurrentWidth(): Float = CYLPlusButtonWidth
         @JvmStatic var CYLTabBarItemWidth: Float = 0f
         @JvmStatic var CYLTabBarHeight: Float = CYLConstants.CYLTabBarHeight
     }

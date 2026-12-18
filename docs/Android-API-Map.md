@@ -17,7 +17,7 @@
 | 中文 | English |
 |:---|:---|
 | iOS 库的每个公开符号（公开头文件中的类、协议、方法、属性、常量、枚举、函数）及其 Android 版本（`Example-Android/cyltabbar`，Kotlin 与 Java）。状态：done 行为相同；partial 部分行为（见说明）；planned 尚未移植；n/a 仅 iOS（UIKit、扁平样式、液态玻璃、Core Animation 等），不计入完成率。 | Every public symbol of the iOS library (classes, protocols, methods, properties, constants, enums and functions of the public headers) with its Android version (`Example-Android/cyltabbar`, Kotlin and Java). Status: done, the same behavior; partial, part of it (see the note); planned, not ported yet; n/a, iOS only (UIKit, FlatDesign, Liquid Glass, Core Animation...), left out of the score. |
-| **迁移完成率：99 / 100**（done + 0.5 × partial，共 1099 个计入的符号；done 1077、partial 20、planned 2、n/a 383）。 | **Migration score: 99 / 100** (done + 0.5 × partial over 1099 counted symbols; done 1077, partial 20, planned 2, n/a 383). |
+| **迁移完成率：99 / 100**（done + 0.5 × partial，共 1096 个计入的符号；done 1072、partial 21、planned 3、n/a 388）。 | **Migration score: 99 / 100** (done + 0.5 × partial over 1096 counted symbols; done 1072, partial 21, planned 3, n/a 388). |
 
 ## 目录 / Contents
 
@@ -527,20 +527,20 @@
 | `CYLTabBar(CYLTabBarControllerExtention)` | `CYLTabBar.CYLTabBar(CYLTabBarControllerExtention)` | done |  |
 | `CYLTabBar(CYLTabBarControllerExtention)` `cyl_selectedControl` | `CYLTabBar.cyl_selectedControl` | done |  |
 | `CYLTabBar(CYLTabBarControllerExtention)` `-cyl_selectedControl` | `CYLTabBar.cyl_selectedControl` | done |  |
-| `CYLTabBar(CYLTabBarControllerExtention)` `-cyl_selectedIndex` | `CYLTabBar.cyl_selectedIndex` | done |  |
-| `CYLTabBar(CYLTabBarControllerExtention)` `-cyl_visibleControls` | `CYLTabBar.cyl_visibleControls` | done |  |
+| `CYLTabBar(CYLTabBarControllerExtention)` `-cyl_selectedIndex` | `CYLTabBar.cyl_selectedIndex()` | partial | the index among cyl_visibleControls, which leaves out the plus button |
+| `CYLTabBar(CYLTabBarControllerExtention)` `-cyl_visibleControls` | `CYLTabBar.cyl_visibleControls()` | partial | the visible tabs, then More; the plus button is `plusButton` |
 | `CYLTabBar(CYLTabBarControllerExtention)` `-cyl_subTabBarButtons` | `CYLTabBar.cyl_subTabBarButtons` | done |  |
-| `CYLTabBar(CYLTabBarControllerExtention)` `-cyl_subTabBarButtonsWithoutPlusButton` | `CYLTabBar.cyl_subTabBarButtonsWithoutPlusButton` | done |  |
+| `CYLTabBar(CYLTabBarControllerExtention)` `-cyl_subTabBarButtonsWithoutPlusButton` | `CYLTabBar.tabBarButtonArray` | done |  |
 | `CYLTabBar(CYLTabBarControllerExtention)` `-cyl_tabBarButtonWithTabIndex:` | `CYLTabBar.cyl_tabBarButtonWithTabIndex` | done |  |
-| `CYLTabBar(CYLTabBarControllerExtention)` `-cyl_normalContentControlFromSelectedContentControl:` | `CYLTabBar.cyl_normalContentControlFromSelectedContentControl` | done |  |
-| `CYLTabBar(CYLTabBarControllerExtention)` `-cyl_selectedContentControlFromContentControl:` | `CYLTabBar.cyl_selectedContentControlFromContentControl` | done |  |
+| `CYLTabBar(CYLTabBarControllerExtention)` `-cyl_normalContentControlFromSelectedContentControl:` | — | n/a | UITabBar subview, layout-cache and platter lens internals; the Android tab bar lays out its own buttons |
+| `CYLTabBar(CYLTabBarControllerExtention)` `-cyl_selectedContentControlFromContentControl:` | — | n/a | UITabBar subview, layout-cache and platter lens internals; the Android tab bar lays out its own buttons |
 | `CYLTabBar(CYLTabBarControllerExtention)` `-cyl_animationLottieImageWithSelectedControl:lottieURL:size:defaultSelected:contentMode:` | `CYLTabBar.cyl_animationLottieImageWithSelectedControl` | done |  |
 | `CYLTabBar(CYLTabBarControllerExtention)` `-cyl_stopAnimationOfAllLottieView` | `CYLTabBar.cyl_stopAnimationOfAllLottieView` | done |  |
-| `CYLTabBar(CYLTabBarControllerExtention)` `-cyl_originalTabBarButtons` | `CYLTabBar.cyl_originalTabBarButtons` | done |  |
-| `CYLTabBar(CYLTabBarControllerExtention)` `-cyl_hasPlusChildViewController` | `CYLTabBar.cyl_hasPlusChildViewController` | done |  |
-| `CYLTabBar(CYLTabBarControllerExtention)` `-cyl_cachedXOffsetWithIndex:` | `CYLTabBar.cyl_cachedXOffsetWithIndex` | done |  |
-| `CYLTabBar(CYLTabBarControllerExtention)` `-cyl_cachedWidthOffsetWithIndex:` | `CYLTabBar.cyl_cachedWidthOffsetWithIndex` | done |  |
-| `CYLTabBar(CYLTabBarControllerExtention)` `-cyl_shouldUpdateHiddenStatueForPlusButtonLabel` | `CYLTabBar.cyl_shouldUpdateHiddenStatueForPlusButtonLabel` | done |  |
+| `CYLTabBar(CYLTabBarControllerExtention)` `-cyl_originalTabBarButtons` | `CYLTabBar.tabBarButtonArray` | partial | one button per tab, with no plus button; the plus button is `plusButton` |
+| `CYLTabBar(CYLTabBarControllerExtention)` `-cyl_hasPlusChildViewController` | `CYLTabBar.cyl_hasPlusChildViewController()` | done |  |
+| `CYLTabBar(CYLTabBarControllerExtention)` `-cyl_cachedXOffsetWithIndex:` | — | n/a | UITabBar subview, layout-cache and platter lens internals; the Android tab bar lays out its own buttons |
+| `CYLTabBar(CYLTabBarControllerExtention)` `-cyl_cachedWidthOffsetWithIndex:` | — | n/a | UITabBar subview, layout-cache and platter lens internals; the Android tab bar lays out its own buttons |
+| `CYLTabBar(CYLTabBarControllerExtention)` `-cyl_shouldUpdateHiddenStatueForPlusButtonLabel` | — | n/a | UITabBar subview, layout-cache and platter lens internals; the Android tab bar lays out its own buttons |
 
 ## `CYLTabBar.h`
 
@@ -724,7 +724,7 @@
 | `CYLTabBarItemWidth` | `CYLTabBar.CYLTabBarItemWidth` | done | updated by the latest tab bar layout (dp) |
 | `CYLTabBarHeight` | `CYLTabBar.CYLTabBarHeight` | done | updated by the latest tab bar layout (dp) |
 | `CYLTabBarLoginCompletion` | `typealias CYLTabBarLoginCompletion` | done |  |
-| `CYLTabBarLoginStateDidChangeNotification` | `CYLConstants.CYLTabBarLoginStateDidChangeNotification` | done |  |
+| `CYLTabBarLoginStateDidChangeNotification` | — | planned | no such constant or post on Android yet (the login state has the `loginStateDidChange` callback) |
 | `CYLTabBarReselectBehavior` | `CYLEnums.CYLTabBarReselectBehavior` | done |  |
 | `CYLTabBarItemGesture` | `CYLEnums.CYLTabBarItemGesture` | done |  |
 | `CYLTabBarItemGestureHandler` | `typealias CYLTabBarItemGestureHandler` | done |  |
@@ -921,8 +921,8 @@
 | `CYLTabBarItemAnimationViewDidAddNotification` | `CYLConstants.CYLTabBarItemAnimationViewDidAddNotification` | done |  |
 | `CYLTabBarItemAnimationPlayingNotification` | `CYLConstants.CYLTabBarItemAnimationPlayingNotification` | done |  |
 | `CYLTabBarItemAnimationViewDidAddNotification` | `CYLConstants.CYLTabBarItemAnimationViewDidAddNotification` | done |  |
-| `CYLTabBarStyleTypeDidChangeNotification` | `CYLConstants.CYLTabBarStyleTypeDidChangeNotification` | done |  |
-| `CYLTabBarItemWidthDidChangeNotification` | `CYLConstants.CYLTabBarItemWidthDidChangeNotification` | done |  |
+| `CYLTabBarStyleTypeDidChangeNotification` | — | planned | no such constant or post on Android yet (the login state has the `loginStateDidChange` callback) |
+| `CYLTabBarItemWidthDidChangeNotification` | — | planned | no such constant or post on Android yet (the login state has the `loginStateDidChange` callback) |
 | `CYLTabBarControllerKey` | `CYLConstants.CYLTabBarControllerKey` | done |  |
 | `CYLTabBarItemViewControllerKey` | `CYLConstants.CYLTabBarItemViewControllerKey` | done |  |
 | `CYLTabBarItemKey` | `CYLConstants.CYLTabBarItemKey` | done | the tab's CYLTabBarItem |
@@ -949,7 +949,7 @@
 
 | iOS API | Android API | 状态 Status | 说明 / Note |
 |:---|:---|:---|:---|
-| `CYLPlusButtonCurrentWidth()` | — | planned |  |
+| `CYLPlusButtonCurrentWidth()` | `CYLTabBar.CYLPlusButtonCurrentWidth()` | done | returns CYLTabBar.CYLPlusButtonWidth (dp) |
 
 ## `CYLTabBarHostView.h`
 
@@ -1007,7 +1007,7 @@
 | `CYLTabBarItemAnimationViewMaking` `-isAnimationView:` | `CYLTabBarItemAnimationViewMaking.isAnimationView` | done |  |
 | `CYLTabBarItemAnimationFactory` | `CYLTabBarItemAnimationFactory` | done | views take a Context on Android; contentMode is an ImageView.ScaleType |
 | `CYLTabBarItemAnimationFactory` `registry` | `CYLTabBarItemAnimationFactory.registry` | done |  |
-| `CYLTabBarItemAnimationFactory` `-initWithRegistry:` | `CYLTabBarItemAnimationFactory.initWithRegistry` | done |  |
+| `CYLTabBarItemAnimationFactory` `-initWithRegistry:` | `CYLTabBarItemAnimationFactory (constructor)` | done |  |
 | `CYLTabBarItemAnimationFactory` `-init` | `CYLTabBarItemAnimationFactory.init` | done |  |
 | `CYLTabBarItemAnimationFactory` `+sharedFactory` | `CYLTabBarItemAnimationFactory.sharedFactory` | done |  |
 | `CYLTabBarItemAnimationFactory` `+animationViewWithURL:size:contentMode:` | `CYLTabBarItemAnimationFactory.animationViewWithURL` | done |  |
@@ -1048,19 +1048,21 @@
 | `CYLTabBarItemAnimationPlayer` `-applyDarkColors:traitCollection:` | `CYLTabBarItemAnimationPlayer.applyDarkColors` | done |  |
 | `CYLTabBarItemAnimationPlayer` `-applyColors:traitCollection:` | `CYLTabBarItemAnimationPlayer.applyColors` | done |  |
 | `CYLTabBarItemAnimationBasePlayer` | `CYLTabBarItemAnimationBasePlayer` | done |  |
-| `CYLTabBarItemAnimationBasePlayer` `-initWithAnimationView:` | `CYLTabBarItemAnimationBasePlayer.initWithAnimationView` | done |  |
+| `CYLTabBarItemAnimationBasePlayer` `-initWithAnimationView:` | `CYLTabBarItemAnimationBasePlayer (constructor)` | done |  |
 | `CYLTabBarItemAnimationBasePlayer` `-init` | `CYLTabBarItemAnimationBasePlayer (constructor)` | done | unavailable on iOS too: use the designated constructor |
 | `CYLTabBarItemAnimationBasePlayer` `+new` | `CYLTabBarItemAnimationBasePlayer (constructor)` | done | unavailable on iOS too: use the designated constructor |
 | `CYLTabBarItemAnimationBasePlayer` `animationView` | `CYLTabBarItemAnimationBasePlayer.animationView` | done |  |
+| `CYLTabBarItemAnimationPlayer` `-pausePlayback` | `CYLTabBarItemAnimationPlayer.pause` | done | named `pause()` / `resume()`; Lottie, GIF and SVGA override them, PAG not device-checked |
+| `CYLTabBarItemAnimationPlayer` `-resumePlayback` | `CYLTabBarItemAnimationPlayer.resume` | done | named `pause()` / `resume()`; Lottie, GIF and SVGA override them, PAG not device-checked |
 | `CYLTabBarItemAnimationPlayer` `loops` | `CYLTabBarItemAnimationPlayer.loops` | done | Lottie (repeat count) and PAG; the other libraries ignore it |
 | `CYLTabBarItemAnimationPlayer` `supportsSpeed` | `CYLAnimatedItemPlayer.supportsSpeed` | partial | on the item: a tab button is a CYLAnimatedItemView, so `button.animatedItemPlayer` |
 | `CYLTabBarItemAnimationPlayer` `supportsLoops` | `CYLAnimatedItemPlayer.supportsLoops` | partial | on the item: a tab button is a CYLAnimatedItemView, so `button.animatedItemPlayer` |
 | `CYLTabBarItemAnimationPlayer` `supportsProgress` | `CYLAnimatedItemPlayer.supportsProgress` | partial | on the item: a tab button is a CYLAnimatedItemView, so `button.animatedItemPlayer` |
 | `CYLTabBarItemAnimationPlayer` `supportsColors` | `CYLAnimatedItemPlayer.supportsColors` | partial | on the item: a tab button is a CYLAnimatedItemView, so `button.animatedItemPlayer` |
-| `CYLTabBarItemAnimationPlayer` `playing` | `CYLAnimatedItemPlayer.isPlaying` | partial | on the item: a tab button is a CYLAnimatedItemView, so `button.animatedItemPlayer` |
-| `CYLTabBarItemAnimationPlayer` `speed` | `CYLTabBarItemAnimationPlayer.animationSpeed; CYLAnimatedItemPlayer.speed` | partial | on the item: a tab button is a CYLAnimatedItemView, so `button.animatedItemPlayer` |
+| `CYLTabBarItemAnimationPlayer` `playing` | `CYLTabBarItemAnimationPlayer.isPlaying; CYLAnimatedItemPlayer.isPlaying` | done |  |
+| `CYLTabBarItemAnimationPlayer` `speed` | `CYLTabBarItemAnimationPlayer.animationSpeed; CYLAnimatedItemPlayer.speed` | done |  |
 | `CYLTabBarItemAnimationPlayer` `onEnded` | `CYLAnimatedItemPlayer.onEnded` | partial | on the item: a tab button is a CYLAnimatedItemView, so `button.animatedItemPlayer` |
-| `CYLTabBarItemAnimationPlayer` `-applyColors:` | `CYLAnimatedItemPlayer.applyColors(colors)` | partial | on the item: a tab button is a CYLAnimatedItemView, so `button.animatedItemPlayer` |
+| `CYLTabBarItemAnimationPlayer` `-applyColors:` | `CYLTabBarItemAnimationPlayer.applyColors(colors, configuration); CYLAnimatedItemPlayer.applyColors(colors)` | done |  |
 | `CYLTabBarItemAnimationBasePlayer` `onEnded` | `CYLAnimatedItemPlayer.onEnded` | partial | on the item: a tab button is a CYLAnimatedItemView, so `button.animatedItemPlayer` |
 | `CYLTabBarItemAnimationBasePlayer` `-notifyPlaybackEnded` | `CYLAnimatedItemView animationEndListener (the item reports the end)` | partial | on the item: a tab button is a CYLAnimatedItemView, so `button.animatedItemPlayer` |
 
@@ -1070,7 +1072,7 @@
 |:---|:---|:---|:---|
 | `CYLTabBarItemAnimationPrepareTint()` | `CYLTabBarItemAnimationTint.applyToAnimationView(view, color)` | partial | the item resolves the colour first (CYLAnimatedItemView.refreshAnimationTint) |
 | `CYLTabBarItemAnimationPrepareTabTint()` | `CYLTabBarItemButton (an item) refreshAnimationTint with the host title colours` | partial | internal to the tab button |
-| `CYLTabBarItemAnimationPrepareShownTabTint()` | — | planned |  |
+| `CYLTabBarItemAnimationPrepareShownTabTint()` | `CYLAnimatedItemView.refreshAnimationTint()` | partial | internal to the tab button: the item counts the colours of the file on screen (CYLAnimationColorCount) itself, not a separate function |
 | `CYLTabBarItemAnimationResetTint()` | `CYLTabBarItemAnimationTint.applyToAnimationView(view, null)` | done |  |
 | `CYLTabBarItemAnimationPrepareItemTint()` | `CYLAnimatedItemView.refreshAnimationTint()` | partial | the item resolves and applies the tint itself |
 | `CYLTabBarItemAnimationRenderingMode` | `CYLAnimationRenderingMode` | done |  |
@@ -1256,10 +1258,10 @@
 | `CYLTabBarPageCompletion` | `typealias CYLTabBarPageCompletion` | done |  |
 | `CYLTabBarAsyncPageFactory` | `typealias CYLTabBarAsyncPageFactory` | done |  |
 | `CYLTabBarPageSource` | `CYLTabBarPageSource (PageSource)` | done |  |
-| `CYLTabBarPageSourceInstanceRegistry` | `CYLTabBarPageSource.INSTANCEREGISTRY` | done |  |
+| `CYLTabBarPageSourceInstanceRegistry` | `CYLTabBarPageSource.INSTANCE` | done |  |
 | `CYLTabBarPageSourceResolver` | `CYLTabBarPageSource.RESOLVER` | done |  |
-| `CYLTabBarPageSourceSharedRegistry` | `CYLTabBarPageSource.SHAREDREGISTRY` | done |  |
-| `CYLTabBarPageSourceAutomaticRegistration` | `CYLTabBarPageSource.AUTOMATICREGISTRATION` | done |  |
+| `CYLTabBarPageSourceSharedRegistry` | `CYLTabBarPageSource.SHARED` | done |  |
+| `CYLTabBarPageSourceAutomaticRegistration` | `CYLTabBarPageSource.AUTOMATIC` | done |  |
 | `CYLTabBarPageSkipReason` | `CYLTabBarPageSkipReason (SkipReason)` | done |  |
 | `CYLTabBarPageProviding` | `CYLTabBarPageProviding` | done |  |
 | `CYLTabBarPageProviding` `-pageProviderForPageIdentifier:` | `CYLTabBarPageProviding.pageProviderForPageIdentifier` | done |  |
@@ -1269,14 +1271,14 @@
 | `CYLTabBarPageRequest` `title` | `CYLTabBarPageRequest.title` | done |  |
 | `CYLTabBarPageRequest` `parameters` | `CYLTabBarPageRequest.parameters` | done |  |
 | `CYLTabBarPageRequest` `attributes` | `CYLTabBarPageRequest.attributes` | done |  |
-| `CYLTabBarPageRequest` `+requestWithPageIdentifier:attributes:` | `CYLTabBarPageRequest.requestWithPageIdentifier` | done |  |
+| `CYLTabBarPageRequest` `+requestWithPageIdentifier:attributes:` | `CYLTabBarPageRequest (constructor)` | done |  |
 | `CYLTabBarSkippedTab` | `CYLTabBarSkippedTab (SkippedTab)` | done |  |
 | `CYLTabBarSkippedTab` `reason` | `CYLTabBarSkippedTab.reason` | done |  |
 | `CYLTabBarSkippedTab` `pageIdentifier` | `CYLTabBarSkippedTab.pageIdentifier` | done |  |
 | `CYLTabBarSkippedTab` `title` | `CYLTabBarSkippedTab.title` | done |  |
 | `CYLTabBarSkippedTab` `attributes` | `CYLTabBarSkippedTab.attributes` | done |  |
 | `CYLTabBarSkippedTab` `detail` | `CYLTabBarSkippedTab.detail` | done |  |
-| `CYLTabBarSkippedTab` `+skippedTabWithReason:pageIdentifier:attributes:detail:` | `CYLTabBarSkippedTab.skippedTabWithReason` | done |  |
+| `CYLTabBarSkippedTab` `+skippedTabWithReason:pageIdentifier:attributes:detail:` | `CYLTabBarSkippedTab (constructor)` | done |  |
 | `CYLTabBarPageRegistry` | `CYLTabBarPageRegistry` | done |  |
 | `CYLTabBarPageRegistry` `sharedRegistry` | `CYLTabBarPageRegistry.sharedRegistry` | done |  |
 | `CYLTabBarPageRegistry` `-registerPageProvider:forPageIdentifier:` | `CYLTabBarPageRegistry.registerPageProvider` | done |  |
@@ -1313,11 +1315,11 @@
 | `CYLTabBarSlideTransitionAnimator` | `CYLTabBarSlideTransitionAnimator (returned from CYLTabBarControllerDelegate.tabBarController_animationControllerForTransition)` | done |  |
 | `CYLTabBarSlideTransitionAnimator` `targetEdge` | `CYLTabBarSlideTransitionAnimator.targetEdge` | done | targetEdge: CYLRectEdge |
 | `CYLTabBarSlideTransitionAnimator` `duration` | `CYLTabBarSlideTransitionAnimator.duration` | done |  |
-| `CYLTabBarSlideTransitionAnimator` `-initWithTargetEdge:` | `CYLTabBarSlideTransitionAnimator.initWithTargetEdge` | done |  |
+| `CYLTabBarSlideTransitionAnimator` `-initWithTargetEdge:` | `CYLTabBarSlideTransitionAnimator (constructor)` | done |  |
 | `CYLTabBarSlideTransitionAnimator` `-init` | `CYLTabBarSlideTransitionAnimator.init` | done |  |
 | `CYLTabBarInteractiveTransition` | `CYLTabBarInteractiveTransition` | done |  |
 | `CYLTabBarInteractiveTransition` `gestureRecognizer` | `CYLTabBarInteractiveTransition.gestureRecognizer` | done | gestureRecognizer: CYLPanGestureRecognizer (the touches of a view) |
-| `CYLTabBarInteractiveTransition` `-initWithGestureRecognizer:` | `CYLTabBarInteractiveTransition.initWithGestureRecognizer` | done | gestureRecognizer: CYLPanGestureRecognizer (the touches of a view) |
+| `CYLTabBarInteractiveTransition` `-initWithGestureRecognizer:` | `CYLTabBarInteractiveTransition (constructor)` | done | gestureRecognizer: CYLPanGestureRecognizer (the touches of a view) |
 | `CYLTabBarInteractiveTransition` `-init` | `CYLTabBarInteractiveTransition.init` | done |  |
 
 ## `CYLTabButtonAnimation.h`
