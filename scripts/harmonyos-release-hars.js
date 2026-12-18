@@ -24,6 +24,9 @@ if (!root || !outDir) { console.error('usage: harmonyos-release-hars.js <harmony
 const SEPARATE_VERSION = new Set(['cyldeallocblockexecutor']);
 const expected = process.env.CYL_EXPECTED_VERSION || '';
 const fail = (m) => { console.error('error: ' + m); process.exit(1); };
+// A fixed tar path, not a PATH lookup (Sonar S4036): the system tar of Windows 10+ or of macOS / Linux.
+const TAR = [path.join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'tar.exe'), '/usr/bin/tar', '/bin/tar'].find((p) => fs.existsSync(p));
+if (!TAR) fail('no system tar found (System32\\tar.exe, /usr/bin/tar or /bin/tar)');
 
 // The oh-package.json5 files are plain JSON (no comments, no trailing commas); keep them so, this script reads them with JSON.parse.
 const readPackage = (file) => JSON.parse(fs.readFileSync(file, 'utf8'));
@@ -57,7 +60,7 @@ for (const folder of order) {
   const work = fs.mkdtempSync(path.join(outDir, `${folder}-`));
   // Copy to plain names inside the work folder: GNU tar reads a path with "C:" as a host name, and a relative path fails across drives.
   fs.copyFileSync(har, path.join(work, 'in.har'));
-  execFileSync('tar', ['-xzf', 'in.har'], { cwd: work });
+  execFileSync(TAR, ['-xzf', 'in.har'], { cwd: work });
   const file = path.join(work, 'package', 'oh-package.json5');
   const p = readPackage(file);
   if (p.name !== pkgs[folder].name || p.version !== pkgs[folder].version) {
@@ -73,7 +76,7 @@ for (const folder of order) {
   if (JSON.stringify(p).includes('"file:')) fail(`${folder}: a file: entry is left outside "dependencies" (dynamicDependencies, devDependencies or overrides)`);
   fs.writeFileSync(file, JSON.stringify(p));
   const out = path.resolve(outDir, `${folder}.har`);
-  execFileSync('tar', ['-czf', 'out.har', 'package'], { cwd: work });
+  execFileSync(TAR, ['-czf', 'out.har', 'package'], { cwd: work });
   fs.copyFileSync(path.join(work, 'out.har'), out);
   fs.rmSync(work, { recursive: true, force: true });
   console.log(`${pkgs[folder].name}@${pkgs[folder].version} ${out}`);
