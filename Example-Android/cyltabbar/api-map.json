@@ -3597,9 +3597,9 @@
   "note": "UIKit view / control / color / image / navigation helpers"
  },
  "NSObject(CYLTabBarControllerExtention) +cyl_topmostViewController": {
-  "status": "done",
+  "status": "partial",
   "android": "cyl_topmostViewController",
-  "note": "FragmentActivity extension: the deepest added, not hidden page; device check: android-parity-extension-helpers-emulator.png"
+  "note": "FragmentActivity extension: the deepest added, not hidden page; dialogs and presented pages are not followed; device check: android-parity-extension-helpers-emulator.png"
  },
  "NSObject(CYLTabBarControllerExtention) -cyl_forceUpdateInterfaceOrientation:": {
   "status": "n/a",

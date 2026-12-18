@@ -17,7 +17,7 @@
 | 中文 | English |
 |:---|:---|
 | iOS 库的每个公开符号（公开头文件中的类、协议、方法、属性、常量、枚举、函数）及其 Android 版本（`Example-Android/cyltabbar`，Kotlin 与 Java）。状态：done 行为相同；partial 部分行为（见说明）；planned 尚未移植；n/a 仅 iOS（UIKit、扁平样式、液态玻璃、Core Animation 等），不计入完成率。 | Every public symbol of the iOS library (classes, protocols, methods, properties, constants, enums and functions of the public headers) with its Android version (`Example-Android/cyltabbar`, Kotlin and Java). Status: done, the same behavior; partial, part of it (see the note); planned, not ported yet; n/a, iOS only (UIKit, FlatDesign, Liquid Glass, Core Animation...), left out of the score. |
-| **迁移完成率：99 / 100**（done + 0.5 × partial，共 1204 个计入的符号；done 1179、partial 25、planned 0、n/a 280）。 | **Migration score: 99 / 100** (done + 0.5 × partial over 1204 counted symbols; done 1179, partial 25, planned 0, n/a 280). |
+| **迁移完成率：99 / 100**（done + 0.5 × partial，共 1204 个计入的符号；done 1178、partial 26、planned 0、n/a 280）。 | **Migration score: 99 / 100** (done + 0.5 × partial over 1204 counted symbols; done 1178, partial 26, planned 0, n/a 280). |
 
 ## 目录 / Contents
 
@@ -1581,7 +1581,7 @@
 | `NSObject(CYLTabBarControllerExtention)` `cyl_isForceLandscape` | — | n/a | UIKit view / control / color / image / navigation helpers |
 | `NSObject(CYLTabBarControllerExtention)` `-cyl_forceUpdateInterfaceOrientation:` | — | n/a | UIKit view / control / color / image / navigation helpers |
 | `NSObject(CYLTabBarControllerExtention)` `-cyl_sharedAppDelegate` | — | n/a | UIKit view / control / color / image / navigation helpers |
-| `NSObject(CYLTabBarControllerExtention)` `+cyl_topmostViewController` | `cyl_topmostViewController` | done | FragmentActivity extension: the deepest added, not hidden page; device check: android-parity-extension-helpers-emulator.png |
+| `NSObject(CYLTabBarControllerExtention)` `+cyl_topmostViewController` | `cyl_topmostViewController` | partial | FragmentActivity extension: the deepest added, not hidden page; dialogs and presented pages are not followed; device check: android-parity-extension-helpers-emulator.png |
 | `NSObject(CYLTabBarControllerExtention)` `+cyl_currentNavigationController` | — | n/a | UIKit view / control / color / image / navigation helpers |
 | `NSObject(CYLTabBarControllerExtention)` `+cyl_dismissAll:` | — | n/a | UIKit view / control / color / image / navigation helpers |
 | `NSObject(CYLTabBarControllerExtention)` `-cyl_ivarList` | — | n/a | UIKit view / control / color / image / navigation helpers |
