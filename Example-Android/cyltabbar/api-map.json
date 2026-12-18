@@ -1210,7 +1210,7 @@
  "CYLTabBar(CYLTabBarControllerExtention) -cyl_selectedControl": {
   "status": "done",
   "android": "CYLTabBar.cyl_selectedControl",
-  "note": "checked on emulator-5558 (API 37) 2026-12-19: https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/android-parity-selected-control-emulator.png; unit test CYLTabBarParityMembersTest"
+  "note": "read back on emulator-5558 (API 37) at a505b2dc7, 2026-12-19: https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/android-parity-selected-control-readout-emulator.png; unit test CYLTabBarParityMembersTest"
  },
  "CYLTabBar(CYLTabBarControllerExtention) -cyl_selectedIndex": {
   "status": "partial",
@@ -1245,7 +1245,7 @@
  "CYLTabBar(CYLTabBarControllerExtention) cyl_selectedControl": {
   "status": "done",
   "android": "CYLTabBar.cyl_selectedControl",
-  "note": "checked on emulator-5558 (API 37) 2026-12-19: https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/android-parity-selected-control-emulator.png; unit test CYLTabBarParityMembersTest"
+  "note": "read back on emulator-5558 (API 37) at a505b2dc7, 2026-12-19: https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/android-parity-selected-control-readout-emulator.png; unit test CYLTabBarParityMembersTest"
  },
  "CYLTabBarAnimationColors": {
   "status": "done",
