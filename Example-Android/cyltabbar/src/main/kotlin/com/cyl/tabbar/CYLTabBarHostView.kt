@@ -23,7 +23,6 @@ import androidx.fragment.app.FragmentActivity
 import org.json.JSONArray
 import org.json.JSONObject
 import com.chenyilong.cyldeallocblockexecutor.LifecycleCenter
-import java.net.URI
 import java.util.concurrent.Executors
 
 /**
@@ -563,7 +562,7 @@ open class CYLTabBarHostView @JvmOverloads constructor(context: Context, attrs: 
     }
 
     private fun urlImage(value: String): Drawable? {
-        val bytes = runCatching { URI(value).toURL().openStream().use { it.readBytes() } }.getOrNull() ?: return null
+        val bytes = runCatching { CYLImageCache.sharedImageCache(context).loadData(value) }.getOrNull() ?: return null
         val bitmap = BitmapFactory.decodeByteArray(bytes, 0, bytes.size) ?: return null
         return BitmapDrawable(resources, bitmap)
     }

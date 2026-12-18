@@ -17,7 +17,7 @@
 | 中文 | English |
 |:---|:---|
 | iOS 库的每个公开符号（公开头文件中的类、协议、方法、属性、常量、枚举、函数）及其 Android 版本（`Example-Android/cyltabbar`，Kotlin 与 Java）。状态：done 行为相同；partial 部分行为（见说明）；planned 尚未移植；n/a 仅 iOS（UIKit、扁平样式、液态玻璃、Core Animation 等），不计入完成率。 | Every public symbol of the iOS library (classes, protocols, methods, properties, constants, enums and functions of the public headers) with its Android version (`Example-Android/cyltabbar`, Kotlin and Java). Status: done, the same behavior; partial, part of it (see the note); planned, not ported yet; n/a, iOS only (UIKit, FlatDesign, Liquid Glass, Core Animation...), left out of the score. |
-| **迁移完成率：99 / 100**（done + 0.5 × partial，共 1114 个计入的符号；done 1096、partial 18、planned 0、n/a 370）。 | **Migration score: 99 / 100** (done + 0.5 × partial over 1114 counted symbols; done 1096, partial 18, planned 0, n/a 370). |
+| **迁移完成率：99 / 100**（done + 0.5 × partial，共 1204 个计入的符号；done 1178、partial 26、planned 0、n/a 280）。 | **Migration score: 99 / 100** (done + 0.5 × partial over 1204 counted symbols; done 1178, partial 26, planned 0, n/a 280). |
 
 ## 目录 / Contents
 
@@ -296,11 +296,11 @@
 
 | iOS API | Android API | 状态 Status | 说明 / Note |
 |:---|:---|:---|:---|
-| `CYLFlatDesignUITabBarControllerDelegate` | — | n/a | FlatDesign: the iOS-only KVC tab bar; Android has one tab bar layout (`CYLTabBar`) |
-| `CYLFlatDesignUITabBarControllerDelegate` `-tabBarController:willShowTabBar:` | — | n/a | FlatDesign |
-| `CYLFlatDesignUITabBarControllerDelegate` `-tabBarController:didShowTabBar:` | — | n/a | FlatDesign |
-| `CYLFlatDesignUITabBarControllerDelegate` `-tabBarController:willHideTabBar:` | — | n/a | FlatDesign |
-| `CYLFlatDesignUITabBarControllerDelegate` `-tabBarController:didHideTabBar:` | — | n/a | FlatDesign |
+| `CYLFlatDesignUITabBarControllerDelegate` | — | n/a | a member of the iOS KVC UITabBar subclass or its UINavigationController hooks; on Android FlatDesign is CYLTabBarStyleType.FlatDesign on the one CYLTabBar |
+| `CYLFlatDesignUITabBarControllerDelegate` `-tabBarController:willShowTabBar:` | — | n/a | a member of the iOS KVC UITabBar subclass or its UINavigationController hooks; on Android FlatDesign is CYLTabBarStyleType.FlatDesign on the one CYLTabBar |
+| `CYLFlatDesignUITabBarControllerDelegate` `-tabBarController:didShowTabBar:` | — | n/a | a member of the iOS KVC UITabBar subclass or its UINavigationController hooks; on Android FlatDesign is CYLTabBarStyleType.FlatDesign on the one CYLTabBar |
+| `CYLFlatDesignUITabBarControllerDelegate` `-tabBarController:willHideTabBar:` | — | n/a | a member of the iOS KVC UITabBar subclass or its UINavigationController hooks; on Android FlatDesign is CYLTabBarStyleType.FlatDesign on the one CYLTabBar |
+| `CYLFlatDesignUITabBarControllerDelegate` `-tabBarController:didHideTabBar:` | — | n/a | a member of the iOS KVC UITabBar subclass or its UINavigationController hooks; on Android FlatDesign is CYLTabBarStyleType.FlatDesign on the one CYLTabBar |
 | `CYLTabBarItemImagePlaceholderWidth` | `CYLConstants.CYLTabBarItemImagePlaceholderWidth` | done | in dp |
 | `CYLTabBarItemImagePlaceholderHeight` | `CYLConstants.CYLTabBarItemImagePlaceholderHeight` | done | in dp |
 | `CYLTabBarStyleType` | `CYLEnums.CYLTabBarStyleType` | done |  |
@@ -308,8 +308,8 @@
 | `CYLConstants` | `CYLConstants` | done |  |
 | `CYLConstants` `+UIBasisWidthScale` | — | n/a | UIKit scale factors / Lottie URL registries |
 | `CYLConstants` `+UIBasisHeightScale` | — | n/a | UIKit scale factors / Lottie URL registries |
-| `CYLConstants` `+isLiquidGlassActive` | — | n/a | Liquid Glass is iOS 26 only |
-| `CYLConstants` `+isUsedLiquidGlass` | — | n/a | Liquid Glass is iOS 26 only |
+| `CYLConstants` `+isLiquidGlassActive` | `CYLAnimatedItemView.isLiquidGlassActive` | done | the one rule the tab bar and the items use: Android 12 and later draws Liquid Glass (iOS: iOS 26) |
+| `CYLConstants` `+isUsedLiquidGlass` | `CYLAnimatedItemView.isLiquidGlassActive` | done | the one rule the tab bar and the items use: Android 12 and later draws Liquid Glass (iOS: iOS 26) |
 | `CYLConstants` `+cyl_getTureLottieSizeValue:fromNormalImage:` | `CYLConstants.cyl_getTureLottieSizeValue (Java static)` | done | sizes in dp |
 | `CYLConstants` `+cyl_tabBarItemAnimationSizeValue:fromNormalImage:` | `CYLConstants.cyl_tabBarItemAnimationSizeValue (Java static)` | done | sizes in dp |
 | `CYLConstants` `+cyl_getURLFromString:` | — | n/a | UIKit scale factors / Lottie URL registries |
@@ -332,11 +332,11 @@
 | `CYLFlatDesignTabBar` `delegate` | `CYLTabBar.delegate` | done | A CYLFlatDesignTabBarDelegate; called for an enabled item without a cyl_tapBlock |
 | `CYLFlatDesignTabBar` `items` | `CYLTabBar.items` | done | Set on a bar used on its own; a bar owned by a CYLTabBarController ignores it (the controller's CYLTabBarController.tabBarItems fills it) |
 | `CYLFlatDesignTabBar` `tabBarItems` | `CYLTabBar.tabBarButtonArray` | done |  |
-| `CYLFlatDesignTabBar` `-addItemWithTitle:tabBarItemImage:tabBarItemSelectedImage:index:titlePositionAdjustment:imageInsets:lottieFilePath:lottieSizeValue:` | — | n/a | FlatDesign: the iOS-only KVC tab bar; Android has one tab bar layout (`CYLTabBar`) |
+| `CYLFlatDesignTabBar` `-addItemWithTitle:tabBarItemImage:tabBarItemSelectedImage:index:titlePositionAdjustment:imageInsets:lottieFilePath:lottieSizeValue:` | — | n/a | a member of the iOS KVC UITabBar subclass or its UINavigationController hooks; on Android FlatDesign is CYLTabBarStyleType.FlatDesign on the one CYLTabBar |
 | `CYLFlatDesignTabBar` `selectedItem` | `CYLTabBar.selectedItem` | done | The item tapped last that has no cyl_tapBlock, of a bar used on its own; null: none |
 | `CYLFlatDesignTabBar` `selectedIndex` | `CYLTabBarController.selectedIndex` | partial | on the controller |
 | `CYLFlatDesignTabBar` `tabBarButtons` | `CYLTabBar.tabBarButtonArray` | done |  |
-| `CYLFlatDesignTabBar` `0` | — | n/a | FlatDesign: the iOS-only KVC tab bar; Android has one tab bar layout (`CYLTabBar`) |
+| `CYLFlatDesignTabBar` `0` | — | n/a | a member of the iOS KVC UITabBar subclass or its UINavigationController hooks; on Android FlatDesign is CYLTabBarStyleType.FlatDesign on the one CYLTabBar |
 | `CYLFlatDesignTabBar` `tintColor` | `CYLTabBar.tintColor` | done |  |
 | `CYLFlatDesignTabBar` `barTintColor` | `CYLTabBar.barTintColor` | done |  |
 | `CYLFlatDesignTabBar` `backgroundImage` | `CYLTabBar.backgroundImage` | done |  |
@@ -352,7 +352,7 @@
 | iOS API | Android API | 状态 Status | 说明 / Note |
 |:---|:---|:---|:---|
 | `CYLFlatDesignTabBarButton` | `typealias CYLFlatDesignTabBarButton = CYLTabBarItemButton` | done |  |
-| `CYLFlatDesignTabBarButton` `-initWithTabBarItem:` | — | n/a | FlatDesign: the iOS-only KVC tab bar; Android has one tab bar layout (`CYLTabBar`) |
+| `CYLFlatDesignTabBarButton` `-initWithTabBarItem:` | — | n/a | a member of the iOS KVC UITabBar subclass or its UINavigationController hooks; on Android FlatDesign is CYLTabBarStyleType.FlatDesign on the one CYLTabBar |
 | `CYLFlatDesignTabBarButton` `tabBarItem` | `CYLTabBarItemButton.item` | done |  |
 | `CYLFlatDesignTabBarButton` `imageView` | `CYLTabBarItemButton.iconView` | done |  |
 | `CYLFlatDesignTabBarButton` `titleLabel` | `CYLTabBarItemButton.titleLabel` | done |  |
@@ -362,43 +362,43 @@
 
 | iOS API | Android API | 状态 Status | 说明 / Note |
 |:---|:---|:---|:---|
-| `CYLFlatDesignTabBarHideTabBar` | — | n/a | FlatDesign: the iOS-only KVC tab bar; Android has one tab bar layout (`CYLTabBar`) |
+| `CYLFlatDesignTabBarHideTabBar` | — | n/a | a member of the iOS KVC UITabBar subclass or its UINavigationController hooks; on Android FlatDesign is CYLTabBarStyleType.FlatDesign on the one CYLTabBar |
 
 ## `CYLFlatDesignTabBar/CYLFlatDesignTabBar-ObjectiveC/CYLFlatDesignTabBar/CYLFlatDesignTabBarItem.h`
 
 | iOS API | Android API | 状态 Status | 说明 / Note |
 |:---|:---|:---|:---|
-| `CYLFlatDesignTabBarItemDidChange` | — | n/a | FlatDesign: the iOS-only KVC tab bar; Android has one tab bar layout (`CYLTabBar`) |
+| `CYLFlatDesignTabBarItemDidChange` | — | n/a | a member of the iOS KVC UITabBar subclass or its UINavigationController hooks; on Android FlatDesign is CYLTabBarStyleType.FlatDesign on the one CYLTabBar |
 | `CYLFlatDesignTabBarItem` | `typealias CYLFlatDesignTabBarItem = CYLTabBarItem` | done |  |
-| `CYLFlatDesignTabBarItem` `-initWithTitle:image:` | — | n/a | FlatDesign: the iOS-only KVC tab bar; Android has one tab bar layout (`CYLTabBar`) |
-| `CYLFlatDesignTabBarItem` `-initWithTitle:image:selectedImage:` | — | n/a | FlatDesign: the iOS-only KVC tab bar; Android has one tab bar layout (`CYLTabBar`) |
-| `CYLFlatDesignTabBarItem` `-initWithTitle:image:selectedImage:index:titlePositionAdjustment:imagePositionAdjustment:imageInsets:lottieFilePath:lottieSizeValue:` | — | n/a | FlatDesign: the iOS-only KVC tab bar; Android has one tab bar layout (`CYLTabBar`) |
+| `CYLFlatDesignTabBarItem` `-initWithTitle:image:` | `CYLTabBarItem` | partial | built from an attributes map (title, images) instead of an initializer |
+| `CYLFlatDesignTabBarItem` `-initWithTitle:image:selectedImage:` | `CYLTabBarItem` | partial | built from an attributes map (title, images) instead of an initializer |
+| `CYLFlatDesignTabBarItem` `-initWithTitle:image:selectedImage:index:titlePositionAdjustment:imagePositionAdjustment:imageInsets:lottieFilePath:lottieSizeValue:` | `CYLTabBarItem` | partial | the same values are properties of CYLTabBarItem (title, image, selectedImage, titlePositionAdjustment, imagePositionAdjustment, cyl_imageInsets, cyl_tabBarItemAnimationURL, cyl_tabBarItemAnimationSizeValue); there is no one-call initializer |
 | `CYLFlatDesignTabBarItem` `tabBarButton` | `CYLTabBarItem.cyl_visiableTabButton` | done |  |
 | `CYLFlatDesignTabBarItem` `enabled` | `CYLTabBarItem.isEnabled` | done |  |
-| `CYLFlatDesignTabBarItem` `index` | — | n/a | FlatDesign: the iOS-only KVC tab bar; Android has one tab bar layout (`CYLTabBar`) |
+| `CYLFlatDesignTabBarItem` `index` | — | n/a | a member of the iOS KVC UITabBar subclass or its UINavigationController hooks; on Android FlatDesign is CYLTabBarStyleType.FlatDesign on the one CYLTabBar |
 | `CYLFlatDesignTabBarItem` `title` | `CYLTabBarItem.title` | done |  |
 | `CYLFlatDesignTabBarItem` `image` | `CYLTabBarItem.image` | done |  |
 | `CYLFlatDesignTabBarItem` `selectedImage` | `CYLTabBarItem.selectedImage` | done |  |
-| `CYLFlatDesignTabBarItem` `childViewController` | — | n/a | FlatDesign: the iOS-only KVC tab bar; Android has one tab bar layout (`CYLTabBar`) |
+| `CYLFlatDesignTabBarItem` `childViewController` | — | n/a | a member of the iOS KVC UITabBar subclass or its UINavigationController hooks; on Android FlatDesign is CYLTabBarStyleType.FlatDesign on the one CYLTabBar |
 | `CYLFlatDesignTabBarItem` `badgeValue` | `CYLTabBarItem.badgeValue` | done |  |
 | `CYLFlatDesignTabBarItem` `badgeColor` | `View.cylBadgeBackgroundColor` | partial | on the tab button |
-| `CYLFlatDesignTabBarItem` `cylflatdesign_tabBarController` | — | n/a | FlatDesign: the iOS-only KVC tab bar; Android has one tab bar layout (`CYLTabBar`) |
+| `CYLFlatDesignTabBarItem` `cylflatdesign_tabBarController` | — | n/a | a member of the iOS KVC UITabBar subclass or its UINavigationController hooks; on Android FlatDesign is CYLTabBarStyleType.FlatDesign on the one CYLTabBar |
 | `CYLFlatDesignTabBarItem` `titlePositionAdjustment` | `CYLTabBarItem.titlePositionAdjustment` | done |  |
-| `CYLFlatDesignTabBarItem` `0` | — | n/a | FlatDesign: the iOS-only KVC tab bar; Android has one tab bar layout (`CYLTabBar`) |
-| `CYLFlatDesignTabBarItem` `-setTitleTextAttributes:forState:` | — | n/a | FlatDesign: the iOS-only KVC tab bar; Android has one tab bar layout (`CYLTabBar`) |
-| `CYLFlatDesignTabBarItem` `-titleTextAttributesForState:` | — | n/a | FlatDesign: the iOS-only KVC tab bar; Android has one tab bar layout (`CYLTabBar`) |
-| `CYLFlatDesignTabBarItem` `-setBadgeTextAttributes:forState:` | — | n/a | FlatDesign: the iOS-only KVC tab bar; Android has one tab bar layout (`CYLTabBar`) |
-| `CYLFlatDesignTabBarItem` `-badgeTextAttributesForState:` | — | n/a | FlatDesign: the iOS-only KVC tab bar; Android has one tab bar layout (`CYLTabBar`) |
-| `CYLFlatDesignTabBarItem` `badgeSize` | — | n/a | FlatDesign: the iOS-only KVC tab bar; Android has one tab bar layout (`CYLTabBar`) |
-| `CYLFlatDesignTabBarItem` `badgeContentInset` | — | n/a | FlatDesign: the iOS-only KVC tab bar; Android has one tab bar layout (`CYLTabBar`) |
-| `CYLFlatDesignTabBarItem` `badgePositionAdjustment` | — | n/a | FlatDesign: the iOS-only KVC tab bar; Android has one tab bar layout (`CYLTabBar`) |
+| `CYLFlatDesignTabBarItem` `0` | — | n/a | a member of the iOS KVC UITabBar subclass or its UINavigationController hooks; on Android FlatDesign is CYLTabBarStyleType.FlatDesign on the one CYLTabBar |
+| `CYLFlatDesignTabBarItem` `-setTitleTextAttributes:forState:` | — | n/a | a member of the iOS KVC UITabBar subclass or its UINavigationController hooks; on Android FlatDesign is CYLTabBarStyleType.FlatDesign on the one CYLTabBar |
+| `CYLFlatDesignTabBarItem` `-titleTextAttributesForState:` | — | n/a | a member of the iOS KVC UITabBar subclass or its UINavigationController hooks; on Android FlatDesign is CYLTabBarStyleType.FlatDesign on the one CYLTabBar |
+| `CYLFlatDesignTabBarItem` `-setBadgeTextAttributes:forState:` | — | n/a | a member of the iOS KVC UITabBar subclass or its UINavigationController hooks; on Android FlatDesign is CYLTabBarStyleType.FlatDesign on the one CYLTabBar |
+| `CYLFlatDesignTabBarItem` `-badgeTextAttributesForState:` | — | n/a | a member of the iOS KVC UITabBar subclass or its UINavigationController hooks; on Android FlatDesign is CYLTabBarStyleType.FlatDesign on the one CYLTabBar |
+| `CYLFlatDesignTabBarItem` `badgeSize` | — | n/a | a member of the iOS KVC UITabBar subclass or its UINavigationController hooks; on Android FlatDesign is CYLTabBarStyleType.FlatDesign on the one CYLTabBar |
+| `CYLFlatDesignTabBarItem` `badgeContentInset` | — | n/a | a member of the iOS KVC UITabBar subclass or its UINavigationController hooks; on Android FlatDesign is CYLTabBarStyleType.FlatDesign on the one CYLTabBar |
+| `CYLFlatDesignTabBarItem` `badgePositionAdjustment` | — | n/a | a member of the iOS KVC UITabBar subclass or its UINavigationController hooks; on Android FlatDesign is CYLTabBarStyleType.FlatDesign on the one CYLTabBar |
 | `CYLFlatDesignTabBarItem` `imagePositionAdjustment` | `CYLTabBarItem.imagePositionAdjustment` | done |  |
 | `CYLFlatDesignTabBarItem` `layoutCentered` | `CYLTabBarItem.layoutCentered` | done |  |
 | `CYLFlatDesignTabBarItem` `backgroundColor` | `CYLTabBarItem.cyl_backgroundColor` | done |  |
 | `CYLFlatDesignTabBarItem` `selectedBackgroundColor` | `CYLTabBarItem.cyl_selectedBackgroundColor` | done |  |
 | `CYLFlatDesignTabBarItem` `imageInsets` | `CYLTabBarItem.cyl_imageInsets` | done |  |
 | `CYLFlatDesignTabBarItem` `lottieURL` | `CYLTabBarItem.cyl_lottieURL` | done |  |
-| `CYLFlatDesignTabBarItem` `lottieFilePath` | — | n/a | FlatDesign: the iOS-only KVC tab bar; Android has one tab bar layout (`CYLTabBar`) |
+| `CYLFlatDesignTabBarItem` `lottieFilePath` | `CYLTabBarItem.cyl_tabBarItemAnimationURL` | partial | a URL or resource route, not only a file path |
 | `CYLFlatDesignTabBarItem` `lottieSizeValue` | `CYLTabBarItem.cyl_lottieSizeValue` | done |  |
 | `CYLFlatDesignTabBarItem` `-actualBadgeSuperView` | `View.cylGetActualBadgeSuperView()` | done |  |
 
@@ -406,16 +406,16 @@
 
 | iOS API | Android API | 状态 Status | 说明 / Note |
 |:---|:---|:---|:---|
-| `UINavigationControllerExtensionDelegate` | — | n/a | FlatDesign: the iOS-only KVC tab bar; Android has one tab bar layout (`CYLTabBar`) |
-| `UINavigationControllerExtensionDelegate` `-cylflatdesign_navigationController:navigationBarDidChangeHeight:` | — | n/a | FlatDesign: the iOS-only KVC tab bar; Android has one tab bar layout (`CYLTabBar`) |
-| `UINavigationControllerExtensionDelegate` `-cylflatdesign_navigationController:didBeginTransitionFrom:to:operation:` | — | n/a | FlatDesign: the iOS-only KVC tab bar; Android has one tab bar layout (`CYLTabBar`) |
-| `UINavigationControllerExtensionDelegate` `-cylflatdesign_navigationController:didUpdateInteractiveFrom:to:percentComplete:` | — | n/a | FlatDesign: the iOS-only KVC tab bar; Android has one tab bar layout (`CYLTabBar`) |
-| `UINavigationControllerExtensionDelegate` `-cylflatdesign_navigationController:didUpdateInteractiveFrom:to:popGestureRecognizer:` | — | n/a | FlatDesign: the iOS-only KVC tab bar; Android has one tab bar layout (`CYLTabBar`) |
-| `UINavigationControllerExtensionDelegate` `-cylflatdesign_navigationController:willEndTransitionFrom:to:operation:cancelled:` | — | n/a | FlatDesign: the iOS-only KVC tab bar; Android has one tab bar layout (`CYLTabBar`) |
-| `UINavigationControllerExtensionDelegate` `-cylflatdesign_navigationController:didEndTransitionFrom:to:operation:cancelled:` | — | n/a | FlatDesign: the iOS-only KVC tab bar; Android has one tab bar layout (`CYLTabBar`) |
-| `UINavigationController(CYLFlatDesignTabBarPrivate)` | — | n/a | FlatDesign: the iOS-only KVC tab bar; Android has one tab bar layout (`CYLTabBar`) |
-| `UINavigationController(CYLFlatDesignTabBarPrivate)` `cylflatdesign_customPopGestureRecognizer` | — | n/a | FlatDesign: the iOS-only KVC tab bar; Android has one tab bar layout (`CYLTabBar`) |
-| `UINavigationController(CYLFlatDesignTabBarPrivate)` `+cyl_navigationBarActionHook` | — | n/a | FlatDesign: the iOS-only KVC tab bar; Android has one tab bar layout (`CYLTabBar`) |
+| `UINavigationControllerExtensionDelegate` | — | n/a | a member of the iOS KVC UITabBar subclass or its UINavigationController hooks; on Android FlatDesign is CYLTabBarStyleType.FlatDesign on the one CYLTabBar |
+| `UINavigationControllerExtensionDelegate` `-cylflatdesign_navigationController:navigationBarDidChangeHeight:` | — | n/a | a member of the iOS KVC UITabBar subclass or its UINavigationController hooks; on Android FlatDesign is CYLTabBarStyleType.FlatDesign on the one CYLTabBar |
+| `UINavigationControllerExtensionDelegate` `-cylflatdesign_navigationController:didBeginTransitionFrom:to:operation:` | — | n/a | a member of the iOS KVC UITabBar subclass or its UINavigationController hooks; on Android FlatDesign is CYLTabBarStyleType.FlatDesign on the one CYLTabBar |
+| `UINavigationControllerExtensionDelegate` `-cylflatdesign_navigationController:didUpdateInteractiveFrom:to:percentComplete:` | — | n/a | a member of the iOS KVC UITabBar subclass or its UINavigationController hooks; on Android FlatDesign is CYLTabBarStyleType.FlatDesign on the one CYLTabBar |
+| `UINavigationControllerExtensionDelegate` `-cylflatdesign_navigationController:didUpdateInteractiveFrom:to:popGestureRecognizer:` | — | n/a | a member of the iOS KVC UITabBar subclass or its UINavigationController hooks; on Android FlatDesign is CYLTabBarStyleType.FlatDesign on the one CYLTabBar |
+| `UINavigationControllerExtensionDelegate` `-cylflatdesign_navigationController:willEndTransitionFrom:to:operation:cancelled:` | — | n/a | a member of the iOS KVC UITabBar subclass or its UINavigationController hooks; on Android FlatDesign is CYLTabBarStyleType.FlatDesign on the one CYLTabBar |
+| `UINavigationControllerExtensionDelegate` `-cylflatdesign_navigationController:didEndTransitionFrom:to:operation:cancelled:` | — | n/a | a member of the iOS KVC UITabBar subclass or its UINavigationController hooks; on Android FlatDesign is CYLTabBarStyleType.FlatDesign on the one CYLTabBar |
+| `UINavigationController(CYLFlatDesignTabBarPrivate)` | — | n/a | a member of the iOS KVC UITabBar subclass or its UINavigationController hooks; on Android FlatDesign is CYLTabBarStyleType.FlatDesign on the one CYLTabBar |
+| `UINavigationController(CYLFlatDesignTabBarPrivate)` `cylflatdesign_customPopGestureRecognizer` | — | n/a | a member of the iOS KVC UITabBar subclass or its UINavigationController hooks; on Android FlatDesign is CYLTabBarStyleType.FlatDesign on the one CYLTabBar |
+| `UINavigationController(CYLFlatDesignTabBarPrivate)` `+cyl_navigationBarActionHook` | — | n/a | a member of the iOS KVC UITabBar subclass or its UINavigationController hooks; on Android FlatDesign is CYLTabBarStyleType.FlatDesign on the one CYLTabBar |
 
 ## `CYLLocalization.h`
 
@@ -509,12 +509,12 @@
 | `UITabBar(CYLTabBarControllerExtention)` `-cyl_platterSelectedContentViewWithoutPlusButttonWithIndex:` | — | n/a | UIKit view / control / color / image / navigation helpers |
 | `UITabBar(CYLTabBarControllerExtention)` `-cyl_platterPortalViews` | — | n/a | UIKit view / control / color / image / navigation helpers |
 | `UITabBar(CYLTabBarControllerExtention)` `-cyl_platterPortalViewWithIndex:` | — | n/a | UIKit view / control / color / image / navigation helpers |
-| `UITabBar(CYLTabBarControllerExtention)` `-cyl_platterLiquidLensView` | — | n/a | Liquid Glass is iOS 26 only |
-| `UITabBar(CYLTabBarControllerExtention)` `-cyl_platterLiquidLensViewSubViews` | — | n/a | Liquid Glass is iOS 26 only |
-| `UITabBar(CYLTabBarControllerExtention)` `-cyl_platterLiquidLensViewContentView` | — | n/a | Liquid Glass is iOS 26 only |
+| `UITabBar(CYLTabBarControllerExtention)` `-cyl_platterLiquidLensView` | — | n/a | iOS 26 UIKit platter / lens view hierarchy and its gesture hooks; Android draws its own glass (CYLLiquidGlassTabBarStyle) and has no such views |
+| `UITabBar(CYLTabBarControllerExtention)` `-cyl_platterLiquidLensViewSubViews` | — | n/a | iOS 26 UIKit platter / lens view hierarchy and its gesture hooks; Android draws its own glass (CYLLiquidGlassTabBarStyle) and has no such views |
+| `UITabBar(CYLTabBarControllerExtention)` `-cyl_platterLiquidLensViewContentView` | — | n/a | iOS 26 UIKit platter / lens view hierarchy and its gesture hooks; Android draws its own glass (CYLLiquidGlassTabBarStyle) and has no such views |
 | `UITabBar(CYLTabBarControllerExtention)` `-cyl_platterDestOutView` | — | n/a | UIKit view / control / color / image / navigation helpers |
 | `UITabBar(CYLTabBarControllerExtention)` `-cyl_contentView` | — | n/a | UIKit view / control / color / image / navigation helpers |
-| `UITabBar(CYLTabBarControllerExtention)` `-cyl_platterLiquidLensClearGlassView` | — | n/a | Liquid Glass is iOS 26 only |
+| `UITabBar(CYLTabBarControllerExtention)` `-cyl_platterLiquidLensClearGlassView` | — | n/a | iOS 26 UIKit platter / lens view hierarchy and its gesture hooks; Android draws its own glass (CYLLiquidGlassTabBarStyle) and has no such views |
 | `UITabBar(CYLTabBarControllerExtention)` `-cyl_platterSelectedContentView` | — | n/a | UIKit view / control / color / image / navigation helpers |
 | `UITabBar(CYLTabBarControllerExtention)` `cyl_platterView` | — | n/a | UIKit view / control / color / image / navigation helpers |
 | `UITabBar(CYLTabBarControllerExtention)` `cyl_portalView` | — | n/a | UIKit view / control / color / image / navigation helpers |
@@ -525,8 +525,8 @@
 | `UITabBar(CYLTabBarControllerExtention)` `-cyl_platterSelectedContentViewsWithoutPlusButton` | — | n/a | UIKit view / control / color / image / navigation helpers |
 | `UITabBar(CYLTabBarControllerExtention)` `-cyl_tabBarSubviews` | — | n/a | UIKit view / control / color / image / navigation helpers |
 | `CYLTabBar(CYLTabBarControllerExtention)` | `CYLTabBar.CYLTabBar(CYLTabBarControllerExtention)` | done |  |
-| `CYLTabBar(CYLTabBarControllerExtention)` `cyl_selectedControl` | `CYLTabBar.cyl_selectedControl` | done | checked on emulator-5558 (API 37) 2026-12-19: https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/android-parity-selected-control-emulator.png; unit test CYLTabBarParityMembersTest |
-| `CYLTabBar(CYLTabBarControllerExtention)` `-cyl_selectedControl` | `CYLTabBar.cyl_selectedControl` | done | checked on emulator-5558 (API 37) 2026-12-19: https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/android-parity-selected-control-emulator.png; unit test CYLTabBarParityMembersTest |
+| `CYLTabBar(CYLTabBarControllerExtention)` `cyl_selectedControl` | `CYLTabBar.cyl_selectedControl` | done | read back on emulator-5558 (API 37) at a505b2dc7, 2026-12-19: https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/android-parity-selected-control-readout-emulator.png; unit test CYLTabBarParityMembersTest |
+| `CYLTabBar(CYLTabBarControllerExtention)` `-cyl_selectedControl` | `CYLTabBar.cyl_selectedControl` | done | read back on emulator-5558 (API 37) at a505b2dc7, 2026-12-19: https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/android-parity-selected-control-readout-emulator.png; unit test CYLTabBarParityMembersTest |
 | `CYLTabBar(CYLTabBarControllerExtention)` `-cyl_selectedIndex` | `CYLTabBar.cyl_selectedIndex()` | partial | the index among cyl_visibleControls, which leaves out the plus button |
 | `CYLTabBar(CYLTabBarControllerExtention)` `-cyl_visibleControls` | `CYLTabBar.cyl_visibleControls()` | partial | the visible tabs, then More; the plus button is `plusButton` |
 | `CYLTabBar(CYLTabBarControllerExtention)` `-cyl_subTabBarButtons` | `CYLTabBar.cyl_subTabBarButtons` | done |  |
@@ -537,7 +537,7 @@
 | `CYLTabBar(CYLTabBarControllerExtention)` `-cyl_animationLottieImageWithSelectedControl:lottieURL:size:defaultSelected:contentMode:` | `CYLTabBar.cyl_animationLottieImageWithSelectedControl` | done |  |
 | `CYLTabBar(CYLTabBarControllerExtention)` `-cyl_stopAnimationOfAllLottieView` | `CYLTabBar.cyl_stopAnimationOfAllLottieView` | done |  |
 | `CYLTabBar(CYLTabBarControllerExtention)` `-cyl_originalTabBarButtons` | `CYLTabBar.tabBarButtonArray` | partial | one button per tab, with no plus button; the plus button is `plusButton` |
-| `CYLTabBar(CYLTabBarControllerExtention)` `-cyl_hasPlusChildViewController` | `CYLTabBar.cyl_hasPlusChildViewController()` | done |  |
+| `CYLTabBar(CYLTabBarControllerExtention)` `-cyl_hasPlusChildViewController` | `CYLTabBar.cyl_hasPlusChildViewController()` | done | iOS asks for a child page that is in the controller's viewControllers and was added once; on Android the page is added to the controller on the first tap, so a registered child page counts (CYLPlusButton.cyl_plusViewControllerEverAdded is set then) |
 | `CYLTabBar(CYLTabBarControllerExtention)` `-cyl_cachedXOffsetWithIndex:` | — | n/a | UITabBar subview, layout-cache and platter lens internals; the Android tab bar lays out its own buttons |
 | `CYLTabBar(CYLTabBarControllerExtention)` `-cyl_cachedWidthOffsetWithIndex:` | — | n/a | UITabBar subview, layout-cache and platter lens internals; the Android tab bar lays out its own buttons |
 | `CYLTabBar(CYLTabBarControllerExtention)` `-cyl_shouldUpdateHiddenStatueForPlusButtonLabel` | — | n/a | UITabBar subview, layout-cache and platter lens internals; the Android tab bar lays out its own buttons |
@@ -557,9 +557,9 @@
 | `CYLTabBar` `tabBarItemWidth` | `CYLTabBar.tabBarItemWidth` | done |  |
 | `CYLTabBar` `tabBarButtonArray` | `CYLTabBar.tabBarButtonArray` | done |  |
 | `CYLTabBar` `plusButtonActive` | `CYLTabBar.plusButtonActive` | done |  |
-| `CYLTabBar` `isLensViewLifed` | — | n/a | Liquid Glass is iOS 26 only |
-| `CYLTabBar` `liquidGlassContinuousGestureRecognizer` | — | n/a | Liquid Glass is iOS 26 only |
-| `CYLTabBar` `liquidGlassLongGestureRecognizer` | — | n/a | Liquid Glass is iOS 26 only |
+| `CYLTabBar` `isLensViewLifed` | — | n/a | iOS 26 UIKit platter / lens view hierarchy and its gesture hooks; Android draws its own glass (CYLLiquidGlassTabBarStyle) and has no such views |
+| `CYLTabBar` `liquidGlassContinuousGestureRecognizer` | — | n/a | iOS 26 UIKit platter / lens view hierarchy and its gesture hooks; Android draws its own glass (CYLLiquidGlassTabBarStyle) and has no such views |
+| `CYLTabBar` `liquidGlassLongGestureRecognizer` | — | n/a | iOS 26 UIKit platter / lens view hierarchy and its gesture hooks; Android draws its own glass (CYLLiquidGlassTabBarStyle) and has no such views |
 | `CYLTabBar` `-plusButtonIndex` | `CYLTabBar.plusButtonIndex` | done |  |
 | `CYLTabBar` `-cyl_reloadTabButtons` | `CYLTabBar.cyl_reloadTabButtons` | done |  |
 | `CYLTabBar` `-hasPlusButton` | `CYLTabBar.hasPlusButton` | done |  |
@@ -724,20 +724,20 @@
 | `CYLTabBarItemWidth` | `CYLTabBar.CYLTabBarItemWidth` | done | updated by the latest tab bar layout (dp) |
 | `CYLTabBarHeight` | `CYLTabBar.CYLTabBarHeight` | done | updated by the latest tab bar layout (dp) |
 | `CYLTabBarLoginCompletion` | `typealias CYLTabBarLoginCompletion` | done |  |
-| `CYLTabBarLoginStateDidChangeNotification` | `CYLConstants.CYLTabBarLoginStateDidChangeNotification` | done | posted by every `cyl_loggedIn` set |
+| `CYLTabBarLoginStateDidChangeNotification` | `CYLConstants.CYLTabBarLoginStateDidChangeNotification` | done | posted by every `cyl_loggedIn` set; device check: android-parity-notifications-emulator.png |
 | `CYLTabBarReselectBehavior` | `CYLEnums.CYLTabBarReselectBehavior` | done |  |
 | `CYLTabBarItemGesture` | `CYLEnums.CYLTabBarItemGesture` | done |  |
 | `CYLTabBarItemGestureHandler` | `typealias CYLTabBarItemGestureHandler` | done |  |
 | `CYLTabBarControllerDelegate` | `CYLTabBarControllerDelegate` | done |  |
 | `CYLTabBarControllerDelegate` `-cyl_tabBarController:didLoadPage:forPlaceholder:atIndex:` | `CYLTabBarControllerDelegate.cyl_tabBarController_didLoadPage` | done |  |
-| `CYLTabBarControllerDelegate` `-tabBarController:requiresLoginToSelectViewController:` | `CYLTabBarControllerDelegate.tabBarController_` | done |  |
-| `CYLTabBarControllerDelegate` `-tabBarController:presentLoginForViewController:completion:` | `CYLTabBarControllerDelegate.tabBarController_` | done |  |
-| `CYLTabBarControllerDelegate` `-tabBarController:didSelectControl:` | `CYLTabBarControllerDelegate.tabBarController_` | done |  |
-| `CYLTabBarControllerDelegate` `-tabBarController:didRecognizeTabBarItemGesture:control:viewController:` | `CYLTabBarControllerDelegate.tabBarController_` | done |  |
-| `CYLTabBarControllerDelegate` `-tabBarController:didLongPressControl:` | `CYLTabBarControllerDelegate.tabBarController_` | done |  |
-| `CYLTabBarControllerDelegate` `-tabBarController:shouldPerformCustomActionForViewController:` | `CYLTabBarControllerDelegate.tabBarController_` | done |  |
-| `CYLTabBarControllerDelegate` `-tabBarController:performCustomActionForViewController:` | `CYLTabBarControllerDelegate.tabBarController_` | done |  |
-| `CYLTabBarControllerDelegate` `-tabBarController:shouldShowPlatterLiquidLensViewForControl:` | — | n/a | Liquid Glass only (the platter lens view) |
+| `CYLTabBarControllerDelegate` `-tabBarController:requiresLoginToSelectViewController:` | `CYLTabBarControllerDelegate.tabBarController_requiresLoginToSelectViewController` | done |  |
+| `CYLTabBarControllerDelegate` `-tabBarController:presentLoginForViewController:completion:` | `CYLTabBarControllerDelegate.tabBarController_presentLoginForViewController` | done |  |
+| `CYLTabBarControllerDelegate` `-tabBarController:didSelectControl:` | `CYLTabBarControllerDelegate.tabBarController_didSelectControl` | done |  |
+| `CYLTabBarControllerDelegate` `-tabBarController:didRecognizeTabBarItemGesture:control:viewController:` | `CYLTabBarControllerDelegate.tabBarController_didRecognizeTabBarItemGesture` | done |  |
+| `CYLTabBarControllerDelegate` `-tabBarController:didLongPressControl:` | `CYLTabBarControllerDelegate.tabBarController_didLongPressControl` | done |  |
+| `CYLTabBarControllerDelegate` `-tabBarController:shouldPerformCustomActionForViewController:` | `CYLTabBarControllerDelegate.tabBarController_shouldPerformCustomActionForViewController` | done |  |
+| `CYLTabBarControllerDelegate` `-tabBarController:performCustomActionForViewController:` | `CYLTabBarControllerDelegate.tabBarController_performCustomActionForViewController` | done |  |
+| `CYLTabBarControllerDelegate` `-tabBarController:shouldShowPlatterLiquidLensViewForControl:` | — | n/a | iOS 26 UIKit platter / lens view hierarchy and its gesture hooks; Android draws its own glass (CYLLiquidGlassTabBarStyle) and has no such views |
 | `CYLTabBarController` | `CYLTabBarController` | done |  |
 | `CYLTabBarController` | `CYLTabBarController` | done |  |
 | `CYLTabBarController` `tabBarStyleType` | `CYLTabBarController.tabBarStyleType` | done |  |
@@ -847,7 +847,7 @@
 | `NSObject(CYLTabBarControllerReferenceExtension)` `cyl_tabBarController` | `Fragment.cyl_tabBarController` | done |  |
 | `NSObject(CYLTabBarControllerReferenceExtension)` `-cyl_tabBarControllerForStyleType:` | — | n/a | style-type lookup / FlatDesign |
 | `NSObject(CYLTabBarControllerReferenceExtension)` `-cyl_owningTabBarController` | `Fragment.cyl_owningTabBarController` | done |  |
-| `NSObject(CYLTabBarControllerReferenceExtension)` `cylflatdesign_tabBarController` | — | n/a | FlatDesign: the iOS-only KVC tab bar; Android has one tab bar layout (`CYLTabBar`) |
+| `NSObject(CYLTabBarControllerReferenceExtension)` `cylflatdesign_tabBarController` | — | n/a | a member of the iOS KVC UITabBar subclass or its UINavigationController hooks; on Android FlatDesign is CYLTabBarStyleType.FlatDesign on the one CYLTabBar |
 | `CYLTabBarTheme` | `CYLTabBarTheme` | done |  |
 | `CYLTabBarTheme` `-cyl_tabBarItemsAttributesForTabBarController:` | `CYLTabBarTheme.cyl_tabBarItemsAttributesForTabBarController` | done |  |
 | `CYLTabBarTheme` `-cyl_plusButtonAttributesForTabBarController:` | `CYLTabBarTheme.cyl_plusButtonAttributesForTabBarController` | done |  |
@@ -921,8 +921,8 @@
 | `CYLTabBarItemAnimationViewDidAddNotification` | `CYLConstants.CYLTabBarItemAnimationViewDidAddNotification` | done |  |
 | `CYLTabBarItemAnimationPlayingNotification` | `CYLConstants.CYLTabBarItemAnimationPlayingNotification` | done |  |
 | `CYLTabBarItemAnimationViewDidAddNotification` | `CYLConstants.CYLTabBarItemAnimationViewDidAddNotification` | done |  |
-| `CYLTabBarStyleTypeDidChangeNotification` | `CYLConstants.CYLTabBarStyleTypeDidChangeNotification` | done | posted when `tabBarStyleType` changes |
-| `CYLTabBarItemWidthDidChangeNotification` | `CYLConstants.CYLTabBarItemWidthDidChangeNotification` | done | posted by the tab bar layout when the tab width changes |
+| `CYLTabBarStyleTypeDidChangeNotification` | `CYLConstants.CYLTabBarStyleTypeDidChangeNotification` | done | posted when `tabBarStyleType` changes; device check: android-parity-notifications-emulator.png |
+| `CYLTabBarItemWidthDidChangeNotification` | `CYLConstants.CYLTabBarItemWidthDidChangeNotification` | done | posted by the tab bar layout when the tab width changes; device check: android-parity-notifications-emulator.png |
 | `CYLTabBarControllerKey` | `CYLConstants.CYLTabBarControllerKey` | done |  |
 | `CYLTabBarItemViewControllerKey` | `CYLConstants.CYLTabBarItemViewControllerKey` | done |  |
 | `CYLTabBarItemKey` | `CYLConstants.CYLTabBarItemKey` | done | the tab's CYLTabBarItem |
@@ -1016,7 +1016,7 @@
 | `CYLTabBarItemAnimationFailureHandling` | `CYLTabBarItemAnimationFailureHandling` | done |  |
 | `CYLTabBarItemAnimationFailureHandling` `-cylAnimationViewDidFail:error:` | `CYLTabBarItemAnimationFailureHandling.cyl_animationViewDidFail` | done | no error argument: the view reports the failure, the cause is logged |
 | `CYLTabBarItemAnimationFailureHandling` `-cylAnimationViewDidLoad:` | `CYLTabBarItemAnimationFailureHandling.cyl_animationViewDidLoad` | done |  |
-| `CYLTabBarItemAnimationDidFailNotification` | `CYLTabBarItemAnimationFailure.fallbackHandler` | done | a callback in place of an NSNotification: called with the host when the host does not handle the failure itself |
+| `CYLTabBarItemAnimationDidFailNotification` | `CYLTabBarItemAnimationFailure.fallbackHandler` | partial | a callback (CYLTabBarItemAnimationFailure.fallbackHandler), not a notification |
 | `CYLTabBarItemAnimationReportFailure()` | `CYLTabBarItemAnimationFailure.report / reportLater` | done |  |
 | `CYLTabBarItemAnimationMarkLoading()` | `CYLTabBarItemAnimationFailure.markLoading` | done |  |
 | `CYLTabBarItemAnimationIsLoading()` | `CYLTabBarItemAnimationFailure.isLoading` | done |  |
@@ -1061,10 +1061,10 @@
 | `CYLTabBarItemAnimationPlayer` `supportsColors` | `CYLTabBarItemAnimationPlayer.supportsColors; CYLAnimatedItemPlayer.supportsColors` | done | each engine's player overrides it (false by default) |
 | `CYLTabBarItemAnimationPlayer` `playing` | `CYLTabBarItemAnimationPlayer.isPlaying; CYLAnimatedItemPlayer.isPlaying` | done |  |
 | `CYLTabBarItemAnimationPlayer` `speed` | `CYLTabBarItemAnimationPlayer.animationSpeed; CYLAnimatedItemPlayer.speed` | done |  |
-| `CYLTabBarItemAnimationPlayer` `onEnded` | `CYLAnimatedItemPlayer.onEnded` | partial | on the item: a tab button is a CYLAnimatedItemView, so `button.animatedItemPlayer` |
+| `CYLTabBarItemAnimationPlayer` `onEnded` | `CYLTabBarItemAnimationPlayer.onEnded; CYLAnimatedItemPlayer.onEnded` | done |  |
 | `CYLTabBarItemAnimationPlayer` `-applyColors:` | `CYLTabBarItemAnimationPlayer.applyColors(colors, configuration); CYLAnimatedItemPlayer.applyColors(colors)` | done |  |
-| `CYLTabBarItemAnimationBasePlayer` `onEnded` | `CYLAnimatedItemPlayer.onEnded` | partial | on the item: a tab button is a CYLAnimatedItemView, so `button.animatedItemPlayer` |
-| `CYLTabBarItemAnimationBasePlayer` `-notifyPlaybackEnded` | `CYLAnimatedItemView animationEndListener (the item reports the end)` | partial | on the item: a tab button is a CYLAnimatedItemView, so `button.animatedItemPlayer` |
+| `CYLTabBarItemAnimationBasePlayer` `onEnded` | `CYLTabBarItemAnimationBasePlayer.onEnded` | done |  |
+| `CYLTabBarItemAnimationBasePlayer` `-notifyPlaybackEnded` | `CYLTabBarItemAnimationBasePlayer.notifyPlaybackEnded` | done | the item calls it when a pass ends |
 
 ## `CYLTabBarItemAnimation/CYLTabBarItemAnimationTint.h`
 
@@ -1525,7 +1525,7 @@
 | iOS API | Android API | 状态 Status | 说明 / Note |
 |:---|:---|:---|:---|
 | `CYLUtils` | — | n/a | CYLUtils: UIKit helpers (frames, images, runtime) with no Android counterpart |
-| `CYLUtils` `+isLiquidGlassActive` | — | n/a | Liquid Glass is iOS 26 only |
+| `CYLUtils` `+isLiquidGlassActive` | `CYLAnimatedItemView.isLiquidGlassActive` | done | the one rule the tab bar and the items use: Android 12 and later draws Liquid Glass (iOS: iOS 26) |
 
 ## `CYLUtils/NSObject+CYLUtils.h`
 
@@ -1581,7 +1581,7 @@
 | `NSObject(CYLTabBarControllerExtention)` `cyl_isForceLandscape` | — | n/a | UIKit view / control / color / image / navigation helpers |
 | `NSObject(CYLTabBarControllerExtention)` `-cyl_forceUpdateInterfaceOrientation:` | — | n/a | UIKit view / control / color / image / navigation helpers |
 | `NSObject(CYLTabBarControllerExtention)` `-cyl_sharedAppDelegate` | — | n/a | UIKit view / control / color / image / navigation helpers |
-| `NSObject(CYLTabBarControllerExtention)` `+cyl_topmostViewController` | — | n/a | UIKit view / control / color / image / navigation helpers |
+| `NSObject(CYLTabBarControllerExtention)` `+cyl_topmostViewController` | `cyl_topmostViewController` | partial | FragmentActivity extension: the deepest added, not hidden page; dialogs and presented pages are not followed; device check: android-parity-extension-helpers-emulator.png |
 | `NSObject(CYLTabBarControllerExtention)` `+cyl_currentNavigationController` | — | n/a | UIKit view / control / color / image / navigation helpers |
 | `NSObject(CYLTabBarControllerExtention)` `+cyl_dismissAll:` | — | n/a | UIKit view / control / color / image / navigation helpers |
 | `NSObject(CYLTabBarControllerExtention)` `-cyl_ivarList` | — | n/a | UIKit view / control / color / image / navigation helpers |
@@ -1596,44 +1596,44 @@
 
 | iOS API | Android API | 状态 Status | 说明 / Note |
 |:---|:---|:---|:---|
-| `UIColor(CYLTabBarControllerExtention)` | — | n/a | UIKit view / control / color / image / navigation helpers |
-| `UIColor(CYLTabBarControllerExtention)` `cyl_systemRedColor` | — | n/a | UIKit view / control / color / image / navigation helpers |
-| `UIColor(CYLTabBarControllerExtention)` `cyl_systemGreenColor` | — | n/a | UIKit view / control / color / image / navigation helpers |
-| `UIColor(CYLTabBarControllerExtention)` `cyl_systemBlueColor` | — | n/a | UIKit view / control / color / image / navigation helpers |
-| `UIColor(CYLTabBarControllerExtention)` `cyl_systemOrangeColor` | — | n/a | UIKit view / control / color / image / navigation helpers |
-| `UIColor(CYLTabBarControllerExtention)` `cyl_systemYellowColor` | — | n/a | UIKit view / control / color / image / navigation helpers |
-| `UIColor(CYLTabBarControllerExtention)` `cyl_systemPinkColor` | — | n/a | UIKit view / control / color / image / navigation helpers |
-| `UIColor(CYLTabBarControllerExtention)` `cyl_systemPurpleColor` | — | n/a | UIKit view / control / color / image / navigation helpers |
-| `UIColor(CYLTabBarControllerExtention)` `cyl_systemTealColor` | — | n/a | UIKit view / control / color / image / navigation helpers |
-| `UIColor(CYLTabBarControllerExtention)` `cyl_systemIndigoColor` | — | n/a | UIKit view / control / color / image / navigation helpers |
-| `UIColor(CYLTabBarControllerExtention)` `cyl_systemGrayColor` | — | n/a | UIKit view / control / color / image / navigation helpers |
-| `UIColor(CYLTabBarControllerExtention)` `cyl_systemGray2Color` | — | n/a | UIKit view / control / color / image / navigation helpers |
-| `UIColor(CYLTabBarControllerExtention)` `cyl_systemGray3Color` | — | n/a | UIKit view / control / color / image / navigation helpers |
-| `UIColor(CYLTabBarControllerExtention)` `cyl_systemGray4Color` | — | n/a | UIKit view / control / color / image / navigation helpers |
-| `UIColor(CYLTabBarControllerExtention)` `cyl_systemGray5Color` | — | n/a | UIKit view / control / color / image / navigation helpers |
-| `UIColor(CYLTabBarControllerExtention)` `cyl_systemGray6Color` | — | n/a | UIKit view / control / color / image / navigation helpers |
-| `UIColor(CYLTabBarControllerExtention)` `cyl_labelColor` | — | n/a | UIKit view / control / color / image / navigation helpers |
-| `UIColor(CYLTabBarControllerExtention)` `cyl_secondaryLabelColor` | — | n/a | UIKit view / control / color / image / navigation helpers |
-| `UIColor(CYLTabBarControllerExtention)` `cyl_tertiaryLabelColor` | — | n/a | UIKit view / control / color / image / navigation helpers |
-| `UIColor(CYLTabBarControllerExtention)` `cyl_quaternaryLabelColor` | — | n/a | UIKit view / control / color / image / navigation helpers |
-| `UIColor(CYLTabBarControllerExtention)` `cyl_linkColor` | — | n/a | UIKit view / control / color / image / navigation helpers |
-| `UIColor(CYLTabBarControllerExtention)` `cyl_placeholderTextColor` | — | n/a | UIKit view / control / color / image / navigation helpers |
-| `UIColor(CYLTabBarControllerExtention)` `cyl_separatorColor` | — | n/a | UIKit view / control / color / image / navigation helpers |
-| `UIColor(CYLTabBarControllerExtention)` `cyl_opaqueSeparatorColor` | — | n/a | UIKit view / control / color / image / navigation helpers |
-| `UIColor(CYLTabBarControllerExtention)` `cyl_systemBackgroundColor` | — | n/a | UIKit view / control / color / image / navigation helpers |
-| `UIColor(CYLTabBarControllerExtention)` `cyl_secondarySystemBackgroundColor` | — | n/a | UIKit view / control / color / image / navigation helpers |
-| `UIColor(CYLTabBarControllerExtention)` `cyl_tertiarySystemBackgroundColor` | — | n/a | UIKit view / control / color / image / navigation helpers |
-| `UIColor(CYLTabBarControllerExtention)` `cyl_systemGroupedBackgroundColor` | — | n/a | UIKit view / control / color / image / navigation helpers |
-| `UIColor(CYLTabBarControllerExtention)` `cyl_secondarySystemGroupedBackgroundColor` | — | n/a | UIKit view / control / color / image / navigation helpers |
-| `UIColor(CYLTabBarControllerExtention)` `cyl_tertiarySystemGroupedBackgroundColor` | — | n/a | UIKit view / control / color / image / navigation helpers |
-| `UIColor(CYLTabBarControllerExtention)` `cyl_systemFillColor` | — | n/a | UIKit view / control / color / image / navigation helpers |
-| `UIColor(CYLTabBarControllerExtention)` `cyl_secondarySystemFillColor` | — | n/a | UIKit view / control / color / image / navigation helpers |
-| `UIColor(CYLTabBarControllerExtention)` `cyl_tertiarySystemFillColor` | — | n/a | UIKit view / control / color / image / navigation helpers |
-| `UIColor(CYLTabBarControllerExtention)` `cyl_quaternarySystemFillColor` | — | n/a | UIKit view / control / color / image / navigation helpers |
-| `UIColor(CYLTabBarControllerExtention)` `cyl_lightTextColor` | — | n/a | UIKit view / control / color / image / navigation helpers |
-| `UIColor(CYLTabBarControllerExtention)` `cyl_darkTextColor` | — | n/a | UIKit view / control / color / image / navigation helpers |
-| `UIColor(CYLTabBarControllerExtention)` `+cyl_colorWithLightColor:darkColor:` | — | n/a | UIKit view / control / color / image / navigation helpers |
-| `UIColor(CYLTabBarControllerExtention)` `cyl_randomColor` | — | n/a | UIKit view / control / color / image / navigation helpers |
+| `UIColor(CYLTabBarControllerExtention)` | `CYLColors` | done | returns a CYLDynamicColor: resolve(context) or resolve(view) gives the value of the current appearance (the view form follows the skin); device check: android-parity-extension-helpers-emulator.png |
+| `UIColor(CYLTabBarControllerExtention)` `cyl_systemRedColor` | `CYLColors.cyl_systemRedColor` | done | iOS 13+ light and dark values; returns a CYLDynamicColor: resolve(context) or resolve(view) gives the value of the current appearance (the view form follows the skin) |
+| `UIColor(CYLTabBarControllerExtention)` `cyl_systemGreenColor` | `CYLColors.cyl_systemGreenColor` | done | iOS 13+ light and dark values; returns a CYLDynamicColor: resolve(context) or resolve(view) gives the value of the current appearance (the view form follows the skin) |
+| `UIColor(CYLTabBarControllerExtention)` `cyl_systemBlueColor` | `CYLColors.cyl_systemBlueColor` | done | iOS 13+ light and dark values; returns a CYLDynamicColor: resolve(context) or resolve(view) gives the value of the current appearance (the view form follows the skin); device check: android-parity-extension-helpers-emulator.png |
+| `UIColor(CYLTabBarControllerExtention)` `cyl_systemOrangeColor` | `CYLColors.cyl_systemOrangeColor` | done | iOS 13+ light and dark values; returns a CYLDynamicColor: resolve(context) or resolve(view) gives the value of the current appearance (the view form follows the skin) |
+| `UIColor(CYLTabBarControllerExtention)` `cyl_systemYellowColor` | `CYLColors.cyl_systemYellowColor` | done | iOS 13+ light and dark values; returns a CYLDynamicColor: resolve(context) or resolve(view) gives the value of the current appearance (the view form follows the skin) |
+| `UIColor(CYLTabBarControllerExtention)` `cyl_systemPinkColor` | `CYLColors.cyl_systemPinkColor` | done | iOS 13+ light and dark values; returns a CYLDynamicColor: resolve(context) or resolve(view) gives the value of the current appearance (the view form follows the skin) |
+| `UIColor(CYLTabBarControllerExtention)` `cyl_systemPurpleColor` | `CYLColors.cyl_systemPurpleColor` | done | iOS 13+ light and dark values; returns a CYLDynamicColor: resolve(context) or resolve(view) gives the value of the current appearance (the view form follows the skin) |
+| `UIColor(CYLTabBarControllerExtention)` `cyl_systemTealColor` | `CYLColors.cyl_systemTealColor` | done | iOS 13+ light and dark values; returns a CYLDynamicColor: resolve(context) or resolve(view) gives the value of the current appearance (the view form follows the skin) |
+| `UIColor(CYLTabBarControllerExtention)` `cyl_systemIndigoColor` | `CYLColors.cyl_systemIndigoColor` | done | iOS 13+ light and dark values; returns a CYLDynamicColor: resolve(context) or resolve(view) gives the value of the current appearance (the view form follows the skin) |
+| `UIColor(CYLTabBarControllerExtention)` `cyl_systemGrayColor` | `CYLColors.cyl_systemGrayColor` | done | iOS 13+ light and dark values; returns a CYLDynamicColor: resolve(context) or resolve(view) gives the value of the current appearance (the view form follows the skin) |
+| `UIColor(CYLTabBarControllerExtention)` `cyl_systemGray2Color` | `CYLColors.cyl_systemGray2Color` | done | iOS 13+ light and dark values; returns a CYLDynamicColor: resolve(context) or resolve(view) gives the value of the current appearance (the view form follows the skin) |
+| `UIColor(CYLTabBarControllerExtention)` `cyl_systemGray3Color` | `CYLColors.cyl_systemGray3Color` | done | iOS 13+ light and dark values; returns a CYLDynamicColor: resolve(context) or resolve(view) gives the value of the current appearance (the view form follows the skin) |
+| `UIColor(CYLTabBarControllerExtention)` `cyl_systemGray4Color` | `CYLColors.cyl_systemGray4Color` | done | iOS 13+ light and dark values; returns a CYLDynamicColor: resolve(context) or resolve(view) gives the value of the current appearance (the view form follows the skin) |
+| `UIColor(CYLTabBarControllerExtention)` `cyl_systemGray5Color` | `CYLColors.cyl_systemGray5Color` | done | iOS 13+ light and dark values; returns a CYLDynamicColor: resolve(context) or resolve(view) gives the value of the current appearance (the view form follows the skin) |
+| `UIColor(CYLTabBarControllerExtention)` `cyl_systemGray6Color` | `CYLColors.cyl_systemGray6Color` | done | iOS 13+ light and dark values; returns a CYLDynamicColor: resolve(context) or resolve(view) gives the value of the current appearance (the view form follows the skin) |
+| `UIColor(CYLTabBarControllerExtention)` `cyl_labelColor` | `CYLColors.cyl_labelColor` | done | iOS 13+ light and dark values; returns a CYLDynamicColor: resolve(context) or resolve(view) gives the value of the current appearance (the view form follows the skin) |
+| `UIColor(CYLTabBarControllerExtention)` `cyl_secondaryLabelColor` | `CYLColors.cyl_secondaryLabelColor` | done | iOS 13+ light and dark values; returns a CYLDynamicColor: resolve(context) or resolve(view) gives the value of the current appearance (the view form follows the skin) |
+| `UIColor(CYLTabBarControllerExtention)` `cyl_tertiaryLabelColor` | `CYLColors.cyl_tertiaryLabelColor` | done | iOS 13+ light and dark values; returns a CYLDynamicColor: resolve(context) or resolve(view) gives the value of the current appearance (the view form follows the skin) |
+| `UIColor(CYLTabBarControllerExtention)` `cyl_quaternaryLabelColor` | `CYLColors.cyl_quaternaryLabelColor` | done | iOS 13+ light and dark values; returns a CYLDynamicColor: resolve(context) or resolve(view) gives the value of the current appearance (the view form follows the skin) |
+| `UIColor(CYLTabBarControllerExtention)` `cyl_linkColor` | `CYLColors.cyl_linkColor` | done | iOS 13+ light and dark values; returns a CYLDynamicColor: resolve(context) or resolve(view) gives the value of the current appearance (the view form follows the skin) |
+| `UIColor(CYLTabBarControllerExtention)` `cyl_placeholderTextColor` | `CYLColors.cyl_placeholderTextColor` | done | iOS 13+ light and dark values; returns a CYLDynamicColor: resolve(context) or resolve(view) gives the value of the current appearance (the view form follows the skin) |
+| `UIColor(CYLTabBarControllerExtention)` `cyl_separatorColor` | `CYLColors.cyl_separatorColor` | done | iOS 13+ light and dark values; returns a CYLDynamicColor: resolve(context) or resolve(view) gives the value of the current appearance (the view form follows the skin) |
+| `UIColor(CYLTabBarControllerExtention)` `cyl_opaqueSeparatorColor` | `CYLColors.cyl_opaqueSeparatorColor` | done | iOS 13+ light and dark values; returns a CYLDynamicColor: resolve(context) or resolve(view) gives the value of the current appearance (the view form follows the skin) |
+| `UIColor(CYLTabBarControllerExtention)` `cyl_systemBackgroundColor` | `CYLColors.cyl_systemBackgroundColor` | done | iOS 13+ light and dark values; returns a CYLDynamicColor: resolve(context) or resolve(view) gives the value of the current appearance (the view form follows the skin) |
+| `UIColor(CYLTabBarControllerExtention)` `cyl_secondarySystemBackgroundColor` | `CYLColors.cyl_secondarySystemBackgroundColor` | done | iOS 13+ light and dark values; returns a CYLDynamicColor: resolve(context) or resolve(view) gives the value of the current appearance (the view form follows the skin) |
+| `UIColor(CYLTabBarControllerExtention)` `cyl_tertiarySystemBackgroundColor` | `CYLColors.cyl_tertiarySystemBackgroundColor` | done | iOS 13+ light and dark values; returns a CYLDynamicColor: resolve(context) or resolve(view) gives the value of the current appearance (the view form follows the skin) |
+| `UIColor(CYLTabBarControllerExtention)` `cyl_systemGroupedBackgroundColor` | `CYLColors.cyl_systemGroupedBackgroundColor` | done | iOS 13+ light and dark values; returns a CYLDynamicColor: resolve(context) or resolve(view) gives the value of the current appearance (the view form follows the skin) |
+| `UIColor(CYLTabBarControllerExtention)` `cyl_secondarySystemGroupedBackgroundColor` | `CYLColors.cyl_secondarySystemGroupedBackgroundColor` | done | iOS 13+ light and dark values; returns a CYLDynamicColor: resolve(context) or resolve(view) gives the value of the current appearance (the view form follows the skin) |
+| `UIColor(CYLTabBarControllerExtention)` `cyl_tertiarySystemGroupedBackgroundColor` | `CYLColors.cyl_tertiarySystemGroupedBackgroundColor` | done | iOS 13+ light and dark values; returns a CYLDynamicColor: resolve(context) or resolve(view) gives the value of the current appearance (the view form follows the skin) |
+| `UIColor(CYLTabBarControllerExtention)` `cyl_systemFillColor` | `CYLColors.cyl_systemFillColor` | done | iOS 13+ light and dark values; returns a CYLDynamicColor: resolve(context) or resolve(view) gives the value of the current appearance (the view form follows the skin) |
+| `UIColor(CYLTabBarControllerExtention)` `cyl_secondarySystemFillColor` | `CYLColors.cyl_secondarySystemFillColor` | done | iOS 13+ light and dark values; returns a CYLDynamicColor: resolve(context) or resolve(view) gives the value of the current appearance (the view form follows the skin) |
+| `UIColor(CYLTabBarControllerExtention)` `cyl_tertiarySystemFillColor` | `CYLColors.cyl_tertiarySystemFillColor` | done | iOS 13+ light and dark values; returns a CYLDynamicColor: resolve(context) or resolve(view) gives the value of the current appearance (the view form follows the skin) |
+| `UIColor(CYLTabBarControllerExtention)` `cyl_quaternarySystemFillColor` | `CYLColors.cyl_quaternarySystemFillColor` | done | iOS 13+ light and dark values; returns a CYLDynamicColor: resolve(context) or resolve(view) gives the value of the current appearance (the view form follows the skin) |
+| `UIColor(CYLTabBarControllerExtention)` `cyl_lightTextColor` | `CYLColors.cyl_lightTextColor` | done | iOS 13+ light and dark values; returns a CYLDynamicColor: resolve(context) or resolve(view) gives the value of the current appearance (the view form follows the skin) |
+| `UIColor(CYLTabBarControllerExtention)` `cyl_darkTextColor` | `CYLColors.cyl_darkTextColor` | done | iOS 13+ light and dark values; returns a CYLDynamicColor: resolve(context) or resolve(view) gives the value of the current appearance (the view form follows the skin) |
+| `UIColor(CYLTabBarControllerExtention)` `+cyl_colorWithLightColor:darkColor:` | `CYLColors.cyl_colorWithLightColor` | done | returns a CYLDynamicColor: resolve(context) or resolve(view) gives the value of the current appearance (the view form follows the skin) |
+| `UIColor(CYLTabBarControllerExtention)` `cyl_randomColor` | `CYLColors.cyl_randomColor` | done | a random bright color as an Int, same hue, saturation and brightness ranges as iOS |
 | `UIColor(CYLTabBarControllerDeprecated)` | — | n/a | UIKit view / control / color / image / navigation helpers |
 | `UIColor(CYLTabBarControllerDeprecated)` `cyl_systemBrownColor` | — | n/a | UIKit view / control / color / image / navigation helpers |
 
@@ -1641,18 +1641,18 @@
 
 | iOS API | Android API | 状态 Status | 说明 / Note |
 |:---|:---|:---|:---|
-| `UIControl(CYLTabBarControllerExtention)` | — | n/a | UIKit view / control / color / image / navigation helpers |
+| `UIControl(CYLTabBarControllerExtention)` | `cyl_isPlusControl` | partial | the replace and cover methods and the platter controls (UITabBar internals) have no twin yet |
 | `UIControl(CYLTabBarControllerExtention)` `-cyl_lottieAnimationView` | `View.cyl_lottieAnimationView` | done | forwards to the generic cyl_…TabBarItemAnimation… method, as on iOS |
-| `UIControl(CYLTabBarControllerExtention)` `-cyl_isChildViewControllerPlusButton` | — | n/a | UIKit view / control / color / image / navigation helpers |
-| `UIControl(CYLTabBarControllerExtention)` `-cyl_isSelected` | — | n/a | UIKit view / control / color / image / navigation helpers |
+| `UIControl(CYLTabBarControllerExtention)` `-cyl_isChildViewControllerPlusButton` | `cyl_isChildViewControllerPlusButton` | partial | a plus button whose page is registered; iOS also asks whether the page was ever added and returns true for the tab control at the plus button's visible index |
+| `UIControl(CYLTabBarControllerExtention)` `-cyl_isSelected` | `cyl_isSelected` | done | the control that cyl_selectedControl names; device check: android-parity-extension-helpers-emulator.png |
 | `UIControl(CYLTabBarControllerExtention)` `-cyl_isLottieReady` | `View.cyl_isLottieReady` | done | forwards to the generic cyl_…TabBarItemAnimation… method, as on iOS |
-| `UIControl(CYLTabBarControllerExtention)` `-cyl_isPlusControl` | — | n/a | UIKit view / control / color / image / navigation helpers |
-| `UIControl(CYLTabBarControllerExtention)` `cyl_tabBarChildViewControllerIndex` | — | n/a | UIKit view / control / color / image / navigation helpers |
-| `UIControl(CYLTabBarControllerExtention)` `cyl_tabBarItemIdentifier` | — | n/a | UIKit view / control / color / image / navigation helpers |
-| `UIControl(CYLTabBarControllerExtention)` `cyl_tabBarItemDisplayName` | — | n/a | UIKit view / control / color / image / navigation helpers |
-| `UIControl(CYLTabBarControllerExtention)` `cyl_tabBarItemVisibleIndex` | — | n/a | UIKit view / control / color / image / navigation helpers |
-| `UIControl(CYLTabBarControllerExtention)` `cyl_shouldNotSelect` | — | n/a | UIKit view / control / color / image / navigation helpers |
-| `UIControl(CYLTabBarControllerExtention)` `cyl_userInteractionDisabled` | — | n/a | UIKit view / control / color / image / navigation helpers |
+| `UIControl(CYLTabBarControllerExtention)` `-cyl_isPlusControl` | `cyl_isPlusControl` | done | device check: android-parity-extension-helpers-emulator.png |
+| `UIControl(CYLTabBarControllerExtention)` `cyl_tabBarChildViewControllerIndex` | `cyl_tabBarChildViewControllerIndex` | done | -1 stands for NSNotFound; device check: android-parity-extension-helpers-emulator.png |
+| `UIControl(CYLTabBarControllerExtention)` `cyl_tabBarItemIdentifier` | `cyl_tabBarItemIdentifier` | done | View extension: of a tab button or the plus button (CYLTabBarItem and CYLPlusButton have the same member) |
+| `UIControl(CYLTabBarControllerExtention)` `cyl_tabBarItemDisplayName` | `cyl_tabBarItemDisplayName` | done | View extension: the title, else the identifier; device check: android-parity-extension-helpers-emulator.png |
+| `UIControl(CYLTabBarControllerExtention)` `cyl_tabBarItemVisibleIndex` | `cyl_tabBarItemVisibleIndex` | done | -1 for views that are not slots of the bar; device check: android-parity-extension-helpers-emulator.png |
+| `UIControl(CYLTabBarControllerExtention)` `cyl_shouldNotSelect` | `cyl_shouldNotSelect` | partial | deprecated on iOS; on Android it is !reportsTapsToDelegate of a plus button and has no effect on a tab button |
+| `UIControl(CYLTabBarControllerExtention)` `cyl_userInteractionDisabled` | `cyl_shouldNotSelect` | partial | deprecated on iOS; on Android it is !reportsTapsToDelegate of a plus button and has no effect on a tab button |
 | `UIControl(CYLTabBarControllerExtention)` `-cyl_addLottieImageWithLottieURL:size:contentMode:` | `View.cyl_addLottieImageWithLottieURL` | done | forwards to the generic cyl_…TabBarItemAnimation… method, as on iOS |
 | `UIControl(CYLTabBarControllerExtention)` `-cyl_addLottieImageWithLottieFilePath:size:contentMode:` | `View.cyl_addLottieImageWithLottieFilePath` | done | forwards to the generic cyl_…TabBarItemAnimation… method, as on iOS |
 | `UIControl(CYLTabBarControllerExtention)` `-cyl_addLottieImageWithLottieURL:size:contentMode:animationSpeed:` | `View.cyl_addLottieImageWithLottieURL` | done | forwards to the generic cyl_…TabBarItemAnimation… method, as on iOS |
@@ -1664,15 +1664,15 @@
 | `UIControl(CYLTabBarControllerExtention)` `-cyl_replaceTabImageViewWithNewView:offset:show:completion:` | — | n/a | UIKit view / control / color / image / navigation helpers |
 | `UIControl(CYLTabBarControllerExtention)` `-cyl_replaceTabButtonWithNewView:show:` | — | n/a | UIKit view / control / color / image / navigation helpers |
 | `UIControl(CYLTabBarControllerExtention)` `-cyl_replaceTabButtonWithNewView:offset:show:completion:` | — | n/a | UIKit view / control / color / image / navigation helpers |
-| `UIControl(CYLTabBarControllerExtention)` `-cyl_isPlatterSelectedControl` | — | n/a | Liquid Glass is iOS 26 only |
+| `UIControl(CYLTabBarControllerExtention)` `-cyl_isPlatterSelectedControl` | — | n/a | iOS 26 UIKit platter / lens view hierarchy and its gesture hooks; Android draws its own glass (CYLLiquidGlassTabBarStyle) and has no such views |
 | `UIControl(CYLTabBarControllerExtention)` `-cyl_platterSelectedControl` | — | n/a | UIKit view / control / color / image / navigation helpers |
-| `UIControl(CYLTabBarControllerExtention)` `-cyl_isPlatterNormalControl` | — | n/a | Liquid Glass is iOS 26 only |
+| `UIControl(CYLTabBarControllerExtention)` `-cyl_isPlatterNormalControl` | — | n/a | iOS 26 UIKit platter / lens view hierarchy and its gesture hooks; Android draws its own glass (CYLLiquidGlassTabBarStyle) and has no such views |
 | `UIControl(CYLTabBarControllerExtention)` `-cyl_platterNormalControl` | — | n/a | UIKit view / control / color / image / navigation helpers |
 | `UIControl(CYLTabBarControllerExtention)` `-cyl_coverTabImageViewOrTabButton:newView:offset:show:delayIfNeededForSeconds:completion:` | — | n/a | UIKit view / control / color / image / navigation helpers |
 | `UIControl(CYLTabBarControllerExtention)` `-cyl_coverSeclectContentTabImageViewOrTabButton:newView:offset:show:delayIfNeededForSeconds:completion:` | — | n/a | UIKit view / control / color / image / navigation helpers |
 | `UIControl(CYLTabBarControllerExtention)` `-cyl_coverVisiableTabImageViewOrTabButton:newView:offset:show:delayIfNeededForSeconds:completion:` | — | n/a | UIKit view / control / color / image / navigation helpers |
 | `UIControl(CYLTabBarControllerExtention)` `-cyl_coverVisiableTabImageViewOrTabButton:contentNewView:seclectContentNewView:offset:show:delayIfNeededForSeconds:completion:` | — | n/a | UIKit view / control / color / image / navigation helpers |
-| `UIControl(CYLTabBarControllerExtention)` `-cyl_hideControl` | — | n/a | UIKit view / control / color / image / navigation helpers |
+| `UIControl(CYLTabBarControllerExtention)` `-cyl_hideControl` | `cyl_hideControl` | done | INVISIBLE and disabled; Android has no separate selected-state counterpart |
 | `UIControl(CYLTabBarControllerExtentionDeprecated)` | `View deprecated badge members` | done |  |
 | `UIControl(CYLTabBarControllerExtentionDeprecated)` `cyl_tabBadgePointView` | `View.cylTabBadgePointView` | done | deprecated, forwards to the badge API as on iOS |
 | `UIControl(CYLTabBarControllerExtentionDeprecated)` `cyl_tabBadgePointViewOffset` | `View.cylTabBadgePointViewOffset` | done | deprecated, forwards to the badge API as on iOS |
@@ -1695,42 +1695,42 @@
 
 | iOS API | Android API | 状态 Status | 说明 / Note |
 |:---|:---|:---|:---|
-| `CYLImageLoadOptions` | — | n/a | UIKit view / control / color / image / navigation helpers |
+| `CYLImageLoadOptions` | `CYLImageLoadOptions` | done |  |
 | `CYLImageCacheExpireType` | `CYLImageCacheExpireType` | done |  |
-| `CYLImageCache` | `CYLImageCache` | done |  |
-| `CYLImageCache` `+sharedImageCache` | `CYLImageCache.sharedImageCache(context)` | done | takes a Context (the first call makes the cache); not wired into the network icon loading yet |
+| `CYLImageCache` | `CYLImageCache` | done | device check: android-parity-image-cache-emulator.png |
+| `CYLImageCache` `+sharedImageCache` | `CYLImageCache.sharedImageCache(context)` | done | takes a Context (the first call makes the cache); the network tab icons load through it (CYLTabBarController.loadDrawable, CYLTabBarHostView.urlImage); device check: android-parity-image-cache-emulator.png |
 | `CYLImageCache` `shouldCacheImagesInMemory` | `CYLImageCache.shouldCacheImagesInMemory` | done |  |
-| `CYLImageCache` `shouldCacheImagesOnDisk` | `CYLImageCache.shouldCacheImagesOnDisk` | done |  |
+| `CYLImageCache` `shouldCacheImagesOnDisk` | `CYLImageCache.shouldCacheImagesOnDisk` | done | device check: android-parity-image-cache-emulator.png |
 | `CYLImageCache` `maxMemoryCount` | `CYLImageCache.maxMemoryCount` | done |  |
 | `CYLImageCache` `maxMemoryCost` | `CYLImageCache.maxMemoryCost` | done |  |
 | `CYLImageCache` `maxDiskAge` | `CYLImageCache.maxDiskAge` | done |  |
 | `CYLImageCache` `diskCacheExpireType` | `CYLImageCache.diskCacheExpireType` | partial | Android keeps no access date for plain files: both types use the modification date, AccessDate refreshes it on every read |
 | `CYLImageCache` `maxDiskSize` | `CYLImageCache.maxDiskSize` | done |  |
-| `CYLImageCache` `diskCachePath` | `CYLImageCache.diskCachePath` | done |  |
-| `CYLImageCache` `downloadTimeout` | `CYLImageCache.downloadTimeout` | done |  |
+| `CYLImageCache` `diskCachePath` | `CYLImageCache.diskCachePath` | done | device check: android-parity-image-cache-emulator.png |
+| `CYLImageCache` `downloadTimeout` | `CYLImageCache.downloadTimeout` | done | device check: android-parity-image-cache-emulator.png |
 | `CYLImageCache` `-imageFromCacheForURL:` | `CYLImageCache.imageFromCacheForURL` | done |  |
 | `CYLImageCache` `-removeImageForURL:` | `CYLImageCache.removeImageForURL` | done |  |
 | `CYLImageCache` `-clearMemory` | `CYLImageCache.clearMemory` | done | also run by the memory and background callbacks of the shared cache |
 | `CYLImageCache` `-clearDiskOnCompletion:` | `CYLImageCache.clearDiskOnCompletion` | done |  |
 | `CYLImageCache` `-deleteOldFilesWithCompletion:` | `CYLImageCache.deleteOldFilesWithCompletion` | done | also run by the memory and background callbacks of the shared cache |
-| `CYLImageCache` `-totalDiskSize` | `CYLImageCache.totalDiskSize` | done |  |
-| `UIImage(CYLTabBarControllerExtention)` | — | n/a | UIKit view / control / color / image / navigation helpers |
-| `UIImage(CYLTabBarControllerExtention)` `+cyl_imageWithColor:size:` | — | n/a | UIKit view / control / color / image / navigation helpers |
-| `UIImage(CYLTabBarControllerExtention)` `+cyl_imageWithColor:size:cornerRadius:` | — | n/a | UIKit view / control / color / image / navigation helpers |
-| `UIImage(CYLTabBarControllerExtention)` `+cyl_imageWithLightImage:darkImage:` | — | n/a | UIKit view / control / color / image / navigation helpers |
-| `UIImage(CYLTabBarControllerExtention)` `+cyl_imageWithImageInfo:darkImageInfo:` | — | n/a | UIKit view / control / color / image / navigation helpers |
-| `UIImage(CYLTabBarControllerExtention)` `+cyl_lightOrDarkModeImageWithLightImage:darkImage:` | — | n/a | UIKit view / control / color / image / navigation helpers |
-| `UIImage(CYLTabBarControllerExtention)` `+cyl_lightOrDarkModeImageWithOwner:lightImage:darkImage:` | — | n/a | UIKit view / control / color / image / navigation helpers |
-| `UIImage(CYLTabBarControllerExtention)` `+cyl_lightOrDarkModeImageWithOwner:lightImageName:darkImageName:` | — | n/a | UIKit view / control / color / image / navigation helpers |
-| `UIImage(CYLTabBarControllerExtention)` `+cyl_assetImageName:userInterfaceStyle:` | — | n/a | UIKit view / control / color / image / navigation helpers |
-| `UIImage(CYLTabBarControllerExtention)` `cyl_darkImageNameSuffix` | — | n/a | UIKit view / control / color / image / navigation helpers |
-| `UIImage(CYLTabBarControllerExtention)` `+cyl_imageNamed:` | — | n/a | UIKit view / control / color / image / navigation helpers |
-| `UIImage(CYLTabBarControllerExtention)` `+cyl_getImageFromImageInfo:` | — | n/a | UIKit view / control / color / image / navigation helpers |
-| `UIImage(CYLTabBarControllerExtention)` `+cyl_tabItemPlaceholderImage` | — | n/a | UIKit view / control / color / image / navigation helpers |
+| `CYLImageCache` `-totalDiskSize` | `CYLImageCache.totalDiskSize` | done | device check: android-parity-image-cache-emulator.png |
+| `UIImage(CYLTabBarControllerExtention)` | `CYLImages` | done | bitmaps and drawables stand for UIImage |
+| `UIImage(CYLTabBarControllerExtention)` `+cyl_imageWithColor:size:` | `CYLImages.cyl_imageWithColor` | done | size in pixels; null for a null color or an empty size |
+| `UIImage(CYLTabBarControllerExtention)` `+cyl_imageWithColor:size:cornerRadius:` | `CYLImages.cyl_imageWithColor` | done | size in pixels |
+| `UIImage(CYLTabBarControllerExtention)` `+cyl_imageWithLightImage:darkImage:` | `CYLImages.cyl_imageWithLightImage` | done | CYLDynamicDrawable switches at every draw with the appearance of its context |
+| `UIImage(CYLTabBarControllerExtention)` `+cyl_imageWithImageInfo:darkImageInfo:` | `CYLImages.cyl_imageWithImageInfo` | done |  |
+| `UIImage(CYLTabBarControllerExtention)` `+cyl_lightOrDarkModeImageWithLightImage:darkImage:` | `CYLImages.cyl_lightOrDarkModeImageWithLightImage` | done |  |
+| `UIImage(CYLTabBarControllerExtention)` `+cyl_lightOrDarkModeImageWithOwner:lightImage:darkImage:` | `CYLImages.cyl_lightOrDarkModeImageWithOwner` | done | the owner is a View; its appearance follows the skin |
+| `UIImage(CYLTabBarControllerExtention)` `+cyl_lightOrDarkModeImageWithOwner:lightImageName:darkImageName:` | `CYLImages.cyl_lightOrDarkModeImageWithOwner` | done |  |
+| `UIImage(CYLTabBarControllerExtention)` `+cyl_assetImageName:userInterfaceStyle:` | `CYLImages.cyl_assetImageName` | done | the style is a Boolean (null: the current appearance) |
+| `UIImage(CYLTabBarControllerExtention)` `cyl_darkImageNameSuffix` | `CYLImages.cyl_darkImageNameSuffix` | done |  |
+| `UIImage(CYLTabBarControllerExtention)` `+cyl_imageNamed:` | `CYLImages.cyl_imageNamed` | done | a null info returns the placeholder |
+| `UIImage(CYLTabBarControllerExtention)` `+cyl_getImageFromImageInfo:` | `CYLImages.cyl_getImageFromImageInfo` | done | image info is a drawable resource name (the "_dark" one in dark mode when it exists), a Drawable or a Bitmap |
+| `UIImage(CYLTabBarControllerExtention)` `+cyl_tabItemPlaceholderImage` | `CYLImages.cyl_tabItemPlaceholderImage` | done |  |
 | `UIImage(CYLTabBarControllerExtention)` `+cyl_animatedImageWithGIFData:` | `CYLGIFDrawable.fromBytes(bytes)` | done | a looping Drawable (android.graphics.Movie); null when the bytes are not a GIF; used for GIF icons given as images |
 | `UIImage(CYLTabBarControllerExtention)` `+cyl_GIFFrameDelayWithProperties:` | — | n/a | reads ImageIO frame properties (CGImageSourceCopyPropertiesAtIndex); Android decodes GIF timing itself |
-| `UIImage(CYLTabBarControllerExtention)` `+cyl_loadImageWithURL:completion:` | — | n/a | UIKit view / control / color / image / navigation helpers |
-| `UIImage(CYLTabBarControllerExtention)` `+cyl_loadImageWithURL:options:completion:` | — | n/a | UIKit view / control / color / image / navigation helpers |
+| `UIImage(CYLTabBarControllerExtention)` `+cyl_loadImageWithURL:completion:` | `CYLImages.cyl_loadImageWithURL` | done | needs a Context; loads off the main thread and calls back on the main thread; device check: android-parity-extension-helpers-emulator.png |
+| `UIImage(CYLTabBarControllerExtention)` `+cyl_loadImageWithURL:options:completion:` | `CYLImages.cyl_loadImageWithURL` | done | options are CYLImageLoadOptions (the same raw values); device check: android-parity-extension-helpers-emulator.png |
 
 ## `UITabBarItem+CYLTabBarControllerExtention.h`
 
@@ -1774,43 +1774,43 @@
 | iOS API | Android API | 状态 Status | 说明 / Note |
 |:---|:---|:---|:---|
 | `UIView(CYLTabBarControllerExtention)` | — | n/a | UIKit view / control / color / image / navigation helpers |
-| `UIView(CYLTabBarControllerExtention)` `-cyl_isPlusButton` | — | n/a | UIKit view / control / color / image / navigation helpers |
+| `UIView(CYLTabBarControllerExtention)` `-cyl_isPlusButton` | `cyl_isPlusButton` | done |  |
 | `UIView(CYLTabBarControllerExtention)` `-cyl_isRightToLeftLayout` | `CYLTabBar.cyl_isRightToLeftLayout` | done | on the tab bar; the chosen CYLLocalization.language decides, else the resolved layout direction |
-| `UIView(CYLTabBarControllerExtention)` `-cyl_isTabButton` | — | n/a | UIKit view / control / color / image / navigation helpers |
-| `UIView(CYLTabBarControllerExtention)` `-cyl_isPlatterView` | — | n/a | Liquid Glass is iOS 26 only |
-| `UIView(CYLTabBarControllerExtention)` `-cyl_isPlatterContentView` | — | n/a | Liquid Glass is iOS 26 only |
-| `UIView(CYLTabBarControllerExtention)` `-cyl_isPlatterSelectedContentView` | — | n/a | Liquid Glass is iOS 26 only |
-| `UIView(CYLTabBarControllerExtention)` `-cyl_isPlatterPortalView` | — | n/a | Liquid Glass is iOS 26 only |
-| `UIView(CYLTabBarControllerExtention)` `-cyl_isPlatterLiquidLensView` | — | n/a | Liquid Glass is iOS 26 only |
-| `UIView(CYLTabBarControllerExtention)` `-cyl_isPlatterDestOutView` | — | n/a | Liquid Glass is iOS 26 only |
-| `UIView(CYLTabBarControllerExtention)` `-cyl_isPlatterLiquidLensClearGlassView` | — | n/a | Liquid Glass is iOS 26 only |
-| `UIView(CYLTabBarControllerExtention)` `-cyl_isPlatterLiquidLensTabSelectionView` | — | n/a | Liquid Glass is iOS 26 only |
-| `UIView(CYLTabBarControllerExtention)` `-cyl_isPlatterLiquidLensBackdropView` | — | n/a | Liquid Glass is iOS 26 only |
-| `UIView(CYLTabBarControllerExtention)` `-cyl_isPlatterVisualProviderFloatingSelectedContentView` | — | n/a | Liquid Glass is iOS 26 only |
-| `UIView(CYLTabBarControllerExtention)` `-cyl_imageView` | — | n/a | UIKit view / control / color / image / navigation helpers |
-| `UIView(CYLTabBarControllerExtention)` `-cyl_isTabImageView` | — | n/a | UIKit view / control / color / image / navigation helpers |
+| `UIView(CYLTabBarControllerExtention)` `-cyl_isTabButton` | `cyl_isTabButton` | done |  |
+| `UIView(CYLTabBarControllerExtention)` `-cyl_isPlatterView` | — | n/a | iOS 26 UIKit platter / lens view hierarchy and its gesture hooks; Android draws its own glass (CYLLiquidGlassTabBarStyle) and has no such views |
+| `UIView(CYLTabBarControllerExtention)` `-cyl_isPlatterContentView` | — | n/a | iOS 26 UIKit platter / lens view hierarchy and its gesture hooks; Android draws its own glass (CYLLiquidGlassTabBarStyle) and has no such views |
+| `UIView(CYLTabBarControllerExtention)` `-cyl_isPlatterSelectedContentView` | — | n/a | iOS 26 UIKit platter / lens view hierarchy and its gesture hooks; Android draws its own glass (CYLLiquidGlassTabBarStyle) and has no such views |
+| `UIView(CYLTabBarControllerExtention)` `-cyl_isPlatterPortalView` | — | n/a | iOS 26 UIKit platter / lens view hierarchy and its gesture hooks; Android draws its own glass (CYLLiquidGlassTabBarStyle) and has no such views |
+| `UIView(CYLTabBarControllerExtention)` `-cyl_isPlatterLiquidLensView` | — | n/a | iOS 26 UIKit platter / lens view hierarchy and its gesture hooks; Android draws its own glass (CYLLiquidGlassTabBarStyle) and has no such views |
+| `UIView(CYLTabBarControllerExtention)` `-cyl_isPlatterDestOutView` | — | n/a | iOS 26 UIKit platter / lens view hierarchy and its gesture hooks; Android draws its own glass (CYLLiquidGlassTabBarStyle) and has no such views |
+| `UIView(CYLTabBarControllerExtention)` `-cyl_isPlatterLiquidLensClearGlassView` | — | n/a | iOS 26 UIKit platter / lens view hierarchy and its gesture hooks; Android draws its own glass (CYLLiquidGlassTabBarStyle) and has no such views |
+| `UIView(CYLTabBarControllerExtention)` `-cyl_isPlatterLiquidLensTabSelectionView` | — | n/a | iOS 26 UIKit platter / lens view hierarchy and its gesture hooks; Android draws its own glass (CYLLiquidGlassTabBarStyle) and has no such views |
+| `UIView(CYLTabBarControllerExtention)` `-cyl_isPlatterLiquidLensBackdropView` | — | n/a | iOS 26 UIKit platter / lens view hierarchy and its gesture hooks; Android draws its own glass (CYLLiquidGlassTabBarStyle) and has no such views |
+| `UIView(CYLTabBarControllerExtention)` `-cyl_isPlatterVisualProviderFloatingSelectedContentView` | — | n/a | iOS 26 UIKit platter / lens view hierarchy and its gesture hooks; Android draws its own glass (CYLLiquidGlassTabBarStyle) and has no such views |
+| `UIView(CYLTabBarControllerExtention)` `-cyl_imageView` | `cyl_imageView` | done | the first image view among the direct children |
+| `UIView(CYLTabBarControllerExtention)` `-cyl_isTabImageView` | `cyl_isTabImageView` | done |  |
 | `UIView(CYLTabBarControllerExtention)` `cyl_tabBarItemIconView` | — | n/a | UIKit view / control / color / image / navigation helpers |
 | `UIView(CYLTabBarControllerExtention)` `cyl_tabButtonCoverView` | — | n/a | UIKit view / control / color / image / navigation helpers |
-| `UIView(CYLTabBarControllerExtention)` `-cyl_isTabLabel` | — | n/a | UIKit view / control / color / image / navigation helpers |
-| `UIView(CYLTabBarControllerExtention)` `-cyl_isButtonLabel` | — | n/a | UIKit view / control / color / image / navigation helpers |
+| `UIView(CYLTabBarControllerExtention)` `-cyl_isTabLabel` | `cyl_isTabLabel` | done |  |
+| `UIView(CYLTabBarControllerExtention)` `-cyl_isButtonLabel` | `cyl_isButtonLabel` | done | a text view inside a tab button or the plus button |
 | `UIView(CYLTabBarControllerExtention)` `-cyl_isTabBadgeView` | — | n/a | UIKit view / control / color / image / navigation helpers |
 | `UIView(CYLTabBarControllerExtention)` `-cyl_tabBadgeView` | — | n/a | UIKit view / control / color / image / navigation helpers |
 | `UIView(CYLTabBarControllerExtention)` `-cyl_isTabBackgroundView` | — | n/a | UIKit view / control / color / image / navigation helpers |
-| `UIView(CYLTabBarControllerExtention)` `-cyl_tabImageView` | — | n/a | UIKit view / control / color / image / navigation helpers |
-| `UIView(CYLTabBarControllerExtention)` `-cyl_tabLabel` | — | n/a | UIKit view / control / color / image / navigation helpers |
+| `UIView(CYLTabBarControllerExtention)` `-cyl_tabImageView` | `cyl_tabImageView` | done |  |
+| `UIView(CYLTabBarControllerExtention)` `-cyl_tabLabel` | `cyl_tabLabel` | done | device check: android-parity-extension-helpers-emulator.png |
 | `UIView(CYLTabBarControllerExtention)` `-cyl_tabShadowImageView` | — | n/a | UIKit view / control / color / image / navigation helpers |
 | `UIView(CYLTabBarControllerExtention)` `-cyl_tabEffectView` | — | n/a | UIKit view / control / color / image / navigation helpers |
 | `UIView(CYLTabBarControllerExtention)` `-cyl_isLottieAnimationView` | `View.cyl_isLottieAnimationView` | done |  |
 | `UIView(CYLTabBarControllerExtention)` `-cyl_tabBackgroundView` | — | n/a | UIKit view / control / color / image / navigation helpers |
-| `UIView(CYLTabBarControllerExtention)` `-cyl_allSubviews` | — | n/a | UIKit view / control / color / image / navigation helpers |
-| `UIView(CYLTabBarControllerExtention)` `-cyl_imageViewInTabBarButton` | — | n/a | UIKit view / control / color / image / navigation helpers |
+| `UIView(CYLTabBarControllerExtention)` `-cyl_allSubviews` | `cyl_allSubviews` | done |  |
+| `UIView(CYLTabBarControllerExtention)` `-cyl_imageViewInTabBarButton` | `cyl_imageViewInTabBarButton` | done |  |
 | `UIView(CYLTabBarControllerExtention)` `-cyl_bringSubviewToFront:` | — | n/a | UIKit view / control / color / image / navigation helpers |
 | `UIView(CYLTabBarControllerExtention)` `-cyl_bringSubviewToTop:` | — | n/a | UIKit view / control / color / image / navigation helpers |
-| `UIView(CYLTabBarControllerExtention)` `-cyl_addPlatterViewThenBringSubviewToFront:` | — | n/a | Liquid Glass is iOS 26 only |
-| `UIView(CYLTabBarControllerExtention)` `-cyl_isViewAddedToPlatterView:` | — | n/a | Liquid Glass is iOS 26 only |
+| `UIView(CYLTabBarControllerExtention)` `-cyl_addPlatterViewThenBringSubviewToFront:` | — | n/a | iOS 26 UIKit platter / lens view hierarchy and its gesture hooks; Android draws its own glass (CYLLiquidGlassTabBarStyle) and has no such views |
+| `UIView(CYLTabBarControllerExtention)` `-cyl_isViewAddedToPlatterView:` | — | n/a | iOS 26 UIKit platter / lens view hierarchy and its gesture hooks; Android draws its own glass (CYLLiquidGlassTabBarStyle) and has no such views |
 | `UIView(CYLTabBarControllerExtention)` `-cyl_swappableImageViewViewInTabBarButton` | — | n/a | UIKit view / control / color / image / navigation helpers |
-| `UIView(CYLTabBarControllerExtention)` `-cyl_takeSnapshot` | — | n/a | UIKit view / control / color / image / navigation helpers |
-| `UIView(CYLTabBarControllerExtention)` `-cyl_takeSnapshotWithoutViews:` | — | n/a | UIKit view / control / color / image / navigation helpers |
+| `UIView(CYLTabBarControllerExtention)` `-cyl_takeSnapshot` | `cyl_takeSnapshot` | partial | iOS also hides the Liquid Glass platter, which Android does not have; device check: android-parity-extension-helpers-emulator.png |
+| `UIView(CYLTabBarControllerExtention)` `-cyl_takeSnapshotWithoutViews:` | `cyl_takeSnapshotWithoutViews` | done |  |
 | `UIView(CYLTabBarControllerExtention)` `-cyl_markAsInsertedForTabControl:` | — | n/a | UIKit view / control / color / image / navigation helpers |
 | `UIView(CYLTabBarControllerExtention)` `cyl_insertedForTabControl` | — | n/a | UIKit view / control / color / image / navigation helpers |
 | `UIView(CYLTabBarControllerExtention)` `+cyl_insertedTabControlViews` | — | n/a | UIKit view / control / color / image / navigation helpers |
@@ -1818,11 +1818,11 @@
 | `UIView(CYLTabBarControllerExtentionDeprecated)` `-cyl_tabBadgeBackgroundView` | — | n/a | UIKit view / control / color / image / navigation helpers |
 | `UIView(CYLTabBarControllerExtentionDeprecated)` `-cyl_tabBadgeBackgroundSeparator` | — | n/a | UIKit view / control / color / image / navigation helpers |
 | `UIView(CYLTabBarControllerExtentionDeprecated)` `+cyl_tabBadgePointViewWithClolor:radius:` | — | n/a | UIKit view / control / color / image / navigation helpers |
-| `UIView(CYLTabBarMetrics)` | — | n/a | UIKit view / control / color / image / navigation helpers |
-| `UIView(CYLTabBarMetrics)` `cyl_tabbarItemsCount` | — | n/a | UIKit view / control / color / image / navigation helpers |
-| `UIView(CYLTabBarMetrics)` `cyl_tabBarItemWidth` | — | n/a | UIKit view / control / color / image / navigation helpers |
-| `UIView(CYLTabBarMetrics)` `-cyl_plusButtonIndex` | — | n/a | UIKit view / control / color / image / navigation helpers |
-| `UIView(CYLTabBarMetrics)` `-cyl_plusButtonWidth` | — | n/a | UIKit view / control / color / image / navigation helpers |
+| `UIView(CYLTabBarMetrics)` | `cyl_tabbarItemsCount` | done | per tab bar, like iOS: the globals CYLTabbarItemsCount, CYLPlusButtonIndex, CYLPlusButtonWidth and CYLTabBarItemWidth hold the latest bar; device check: android-parity-extension-helpers-emulator.png |
+| `UIView(CYLTabBarMetrics)` `cyl_tabbarItemsCount` | `CYLTabBar.cyl_tabbarItemsCount` | done | per tab bar, like iOS: the globals CYLTabbarItemsCount, CYLPlusButtonIndex, CYLPlusButtonWidth and CYLTabBarItemWidth hold the latest bar; device check: android-parity-extension-helpers-emulator.png |
+| `UIView(CYLTabBarMetrics)` `cyl_tabBarItemWidth` | `CYLTabBar.cyl_tabBarItemWidth` | done | per tab bar, like iOS: the globals CYLTabbarItemsCount, CYLPlusButtonIndex, CYLPlusButtonWidth and CYLTabBarItemWidth hold the latest bar; dp; device check: android-parity-extension-helpers-emulator.png |
+| `UIView(CYLTabBarMetrics)` `-cyl_plusButtonIndex` | `CYLTabBar.cyl_plusButtonIndex` | done | per tab bar, like iOS: the globals CYLTabbarItemsCount, CYLPlusButtonIndex, CYLPlusButtonWidth and CYLTabBarItemWidth hold the latest bar; device check: android-parity-extension-helpers-emulator.png |
+| `UIView(CYLTabBarMetrics)` `-cyl_plusButtonWidth` | `CYLTabBar.cyl_plusButtonWidth` | done | per tab bar, like iOS: the globals CYLTabbarItemsCount, CYLPlusButtonIndex, CYLPlusButtonWidth and CYLTabBarItemWidth hold the latest bar; dp; device check: android-parity-extension-helpers-emulator.png |
 
 ## `UIViewController+CYLConfigurationDemo.h`
 
@@ -1852,25 +1852,25 @@
 
 | iOS API | Android API | 状态 Status | 说明 / Note |
 |:---|:---|:---|:---|
-| `UIViewController(CYLNavigationControllerExtention)` | — | n/a | UIKit view / control / color / image / navigation helpers |
-| `UIViewController(CYLNavigationControllerExtention)` `cyl_disablePopGestureRecognizer` | — | n/a | UIKit view / control / color / image / navigation helpers |
-| `UIViewController(CYLNavigationControllerExtention)` `cyl_hideNavigationBarSeparator` | — | n/a | UIKit view / control / color / image / navigation helpers |
-| `UIViewController(CYLNavigationControllerExtention)` `cyl_navigationBarHidden` | — | n/a | UIKit view / control / color / image / navigation helpers |
-| `UIViewController(CYLNavigationControllerExtention)` `cyl_hidesBottomBarWhenPushed` | — | n/a | UIKit view / control / color / image / navigation helpers |
-| `UIViewController(CYLNavigationControllerExtention)` `cyl_hidesAncestorNavigationBars` | — | n/a | UIKit view / control / color / image / navigation helpers |
-| `UIViewController(CYLNavigationControllerExtention)` `cyl_automaticNavigationSettingEnabled` | — | n/a | UIKit view / control / color / image / navigation helpers |
-| `UIViewController(CYLNavigationControllerExtention)` `-cyl_disableInteractivePopGestureRecognizer` | — | n/a | UIKit view / control / color / image / navigation helpers |
-| `UIViewController(CYLNavigationControllerExtention)` `-cyl_enableInteractivePopGestureRecognizer` | — | n/a | UIKit view / control / color / image / navigation helpers |
-| `UIViewController(CYLNavigationControllerExtention)` `-cyl_resetInteractivePopGestureRecognizer` | — | n/a | UIKit view / control / color / image / navigation helpers |
-| `UIViewController(CYLNavigationControllerExtention)` `-cyl_hideNavigationBarSeparatorIfNeeded` | — | n/a | UIKit view / control / color / image / navigation helpers |
-| `UIViewController(CYLNavigationControllerExtention)` `-cyl_shouldNavigationBarVisible` | — | n/a | UIKit view / control / color / image / navigation helpers |
-| `UIViewController(CYLNavigationControllerExtention)` `-cyl_setNavigationBarVisibleIfNeeded:` | — | n/a | UIKit view / control / color / image / navigation helpers |
-| `UIViewController(CYLNavigationControllerExtention)` `-cyl_setNavigationBarHiddenIfNeeded:` | — | n/a | UIKit view / control / color / image / navigation helpers |
-| `UIViewController(CYLNavigationControllerExtention)` `-cyl_viewWillAppearNavigationSetting:` | — | n/a | UIKit view / control / color / image / navigation helpers |
-| `UIViewController(CYLNavigationControllerExtention)` `-cyl_viewWillDisappearNavigationSetting:` | — | n/a | UIKit view / control / color / image / navigation helpers |
-| `UIViewController(CYLNavigationControllerExtention)` `-cyl_viewDidDisappearNavigationSetting:` | — | n/a | UIKit view / control / color / image / navigation helpers |
-| `UIViewController(CYLNavigationControllerExtention)` `-cyl_viewDidAppearNavigationSetting:` | — | n/a | UIKit view / control / color / image / navigation helpers |
-| `UIViewController(CYLNavigationControllerExtention)` `-cyl_deallocNavigationSetting` | — | n/a | UIKit view / control / color / image / navigation helpers |
+| `UIViewController(CYLNavigationControllerExtention)` | — | n/a | UINavigationController bar and pop-gesture automation; Android pages are Fragments with no navigation controller (the title that follows the tab title is cyl_navigationTitleFollowsTabBarItemTitle) |
+| `UIViewController(CYLNavigationControllerExtention)` `cyl_disablePopGestureRecognizer` | — | n/a | UINavigationController bar and pop-gesture automation; Android pages are Fragments with no navigation controller (the title that follows the tab title is cyl_navigationTitleFollowsTabBarItemTitle) |
+| `UIViewController(CYLNavigationControllerExtention)` `cyl_hideNavigationBarSeparator` | — | n/a | UINavigationController bar and pop-gesture automation; Android pages are Fragments with no navigation controller (the title that follows the tab title is cyl_navigationTitleFollowsTabBarItemTitle) |
+| `UIViewController(CYLNavigationControllerExtention)` `cyl_navigationBarHidden` | — | n/a | UINavigationController bar and pop-gesture automation; Android pages are Fragments with no navigation controller (the title that follows the tab title is cyl_navigationTitleFollowsTabBarItemTitle) |
+| `UIViewController(CYLNavigationControllerExtention)` `cyl_hidesBottomBarWhenPushed` | — | n/a | UINavigationController bar and pop-gesture automation; Android pages are Fragments with no navigation controller (the title that follows the tab title is cyl_navigationTitleFollowsTabBarItemTitle) |
+| `UIViewController(CYLNavigationControllerExtention)` `cyl_hidesAncestorNavigationBars` | — | n/a | UINavigationController bar and pop-gesture automation; Android pages are Fragments with no navigation controller (the title that follows the tab title is cyl_navigationTitleFollowsTabBarItemTitle) |
+| `UIViewController(CYLNavigationControllerExtention)` `cyl_automaticNavigationSettingEnabled` | — | n/a | UINavigationController bar and pop-gesture automation; Android pages are Fragments with no navigation controller (the title that follows the tab title is cyl_navigationTitleFollowsTabBarItemTitle) |
+| `UIViewController(CYLNavigationControllerExtention)` `-cyl_disableInteractivePopGestureRecognizer` | — | n/a | UINavigationController bar and pop-gesture automation; Android pages are Fragments with no navigation controller (the title that follows the tab title is cyl_navigationTitleFollowsTabBarItemTitle) |
+| `UIViewController(CYLNavigationControllerExtention)` `-cyl_enableInteractivePopGestureRecognizer` | — | n/a | UINavigationController bar and pop-gesture automation; Android pages are Fragments with no navigation controller (the title that follows the tab title is cyl_navigationTitleFollowsTabBarItemTitle) |
+| `UIViewController(CYLNavigationControllerExtention)` `-cyl_resetInteractivePopGestureRecognizer` | — | n/a | UINavigationController bar and pop-gesture automation; Android pages are Fragments with no navigation controller (the title that follows the tab title is cyl_navigationTitleFollowsTabBarItemTitle) |
+| `UIViewController(CYLNavigationControllerExtention)` `-cyl_hideNavigationBarSeparatorIfNeeded` | — | n/a | UINavigationController bar and pop-gesture automation; Android pages are Fragments with no navigation controller (the title that follows the tab title is cyl_navigationTitleFollowsTabBarItemTitle) |
+| `UIViewController(CYLNavigationControllerExtention)` `-cyl_shouldNavigationBarVisible` | — | n/a | UINavigationController bar and pop-gesture automation; Android pages are Fragments with no navigation controller (the title that follows the tab title is cyl_navigationTitleFollowsTabBarItemTitle) |
+| `UIViewController(CYLNavigationControllerExtention)` `-cyl_setNavigationBarVisibleIfNeeded:` | — | n/a | UINavigationController bar and pop-gesture automation; Android pages are Fragments with no navigation controller (the title that follows the tab title is cyl_navigationTitleFollowsTabBarItemTitle) |
+| `UIViewController(CYLNavigationControllerExtention)` `-cyl_setNavigationBarHiddenIfNeeded:` | — | n/a | UINavigationController bar and pop-gesture automation; Android pages are Fragments with no navigation controller (the title that follows the tab title is cyl_navigationTitleFollowsTabBarItemTitle) |
+| `UIViewController(CYLNavigationControllerExtention)` `-cyl_viewWillAppearNavigationSetting:` | — | n/a | UINavigationController bar and pop-gesture automation; Android pages are Fragments with no navigation controller (the title that follows the tab title is cyl_navigationTitleFollowsTabBarItemTitle) |
+| `UIViewController(CYLNavigationControllerExtention)` `-cyl_viewWillDisappearNavigationSetting:` | — | n/a | UINavigationController bar and pop-gesture automation; Android pages are Fragments with no navigation controller (the title that follows the tab title is cyl_navigationTitleFollowsTabBarItemTitle) |
+| `UIViewController(CYLNavigationControllerExtention)` `-cyl_viewDidDisappearNavigationSetting:` | — | n/a | UINavigationController bar and pop-gesture automation; Android pages are Fragments with no navigation controller (the title that follows the tab title is cyl_navigationTitleFollowsTabBarItemTitle) |
+| `UIViewController(CYLNavigationControllerExtention)` `-cyl_viewDidAppearNavigationSetting:` | — | n/a | UINavigationController bar and pop-gesture automation; Android pages are Fragments with no navigation controller (the title that follows the tab title is cyl_navigationTitleFollowsTabBarItemTitle) |
+| `UIViewController(CYLNavigationControllerExtention)` `-cyl_deallocNavigationSetting` | — | n/a | UINavigationController bar and pop-gesture automation; Android pages are Fragments with no navigation controller (the title that follows the tab title is cyl_navigationTitleFollowsTabBarItemTitle) |
 
 ## `UIViewController+CYLSettingsSection.h`
 
@@ -1902,8 +1902,8 @@
 | `CYLPushOrPopCompletionHandler` | `typealias CYLPushOrPopCompletionHandler` | done |  |
 | `CYLPushOrPopCallback` | `typealias CYLPushOrPopCallback` | done |  |
 | `UIViewController(CYLTabBarControllerExtention)` | `Fragment extensions (UIViewController+CYLTabBarControllerExtention.kt)` | done |  |
-| `UIViewController(CYLTabBarControllerExtention)` `cyl_tabBarItem` | — | n/a | FlatDesign |
-| `UIViewController(CYLTabBarControllerExtention)` `cylflatdesign_tabBarController` | — | n/a | FlatDesign |
+| `UIViewController(CYLTabBarControllerExtention)` `cyl_tabBarItem` | — | n/a | a member of the iOS KVC UITabBar subclass or its UINavigationController hooks; on Android FlatDesign is CYLTabBarStyleType.FlatDesign on the one CYLTabBar |
+| `UIViewController(CYLTabBarControllerExtention)` `cylflatdesign_tabBarController` | — | n/a | a member of the iOS KVC UITabBar subclass or its UINavigationController hooks; on Android FlatDesign is CYLTabBarStyleType.FlatDesign on the one CYLTabBar |
 | `UIViewController(CYLTabBarControllerExtention)` `-cyl_isSystemStyleTabBar` | `Fragment.cyl_isSystemStyleTabBar()` | done |  |
 | `UIViewController(CYLTabBarControllerExtention)` `-cyl_isFlatDesignStyleTabBar` | `Fragment.cyl_isFlatDesignStyleTabBar()` | done |  |
 | `UIViewController(CYLTabBarControllerExtention)` `cyl_embedInTabBarController` | `Fragment.cyl_isEmbedInTabBarController` | done |  |

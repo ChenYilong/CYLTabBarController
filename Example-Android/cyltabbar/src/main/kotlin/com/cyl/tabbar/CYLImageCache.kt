@@ -57,7 +57,7 @@ class CYLImageCache(diskCachePath: String) {
     private fun newMemory(): LruCache<String, Bitmap> =
         if (maxMemoryCost > 0) object : LruCache<String, Bitmap>(maxMemoryCost.coerceAtMost(Int.MAX_VALUE.toLong()).toInt()) {
             override fun sizeOf(key: String, value: Bitmap) = value.byteCount
-        } else object : LruCache<String, Bitmap>(maxMemoryCount.coerceIn(1, Int.MAX_VALUE.toLong()).toInt()) {
+        } else object : LruCache<String, Bitmap>(if (maxMemoryCount <= 0) Int.MAX_VALUE else maxMemoryCount.coerceAtMost(Int.MAX_VALUE.toLong()).toInt()) {
             override fun sizeOf(key: String, value: Bitmap) = 1
         }
 
@@ -67,11 +67,9 @@ class CYLImageCache(diskCachePath: String) {
      */
     internal fun memoryCallbacks() = object : android.content.ComponentCallbacks2 {
         override fun onTrimMemory(level: Int) {
-            if (level >= android.content.ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW && level != android.content.ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN) clearMemory()
             if (level == android.content.ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN) deleteOldFilesWithCompletion(null)
         }
         override fun onConfigurationChanged(newConfig: android.content.res.Configuration) {}
-        @Deprecated("Replaced by onTrimMemory")
         override fun onLowMemory() = clearMemory()
     }
 
@@ -122,12 +120,59 @@ class CYLImageCache(diskCachePath: String) {
     fun totalDiskSize(): Long = files().sumOf { it.length() }
 
     /** [EN] Keeps downloaded `data` of `url` (on disk when allowed, and its decoded image in memory). [CN] 保存 `url` 下载的 `data`（允许时写入磁盘，并把解码后的图片放入内存）。 */
-    internal fun storeImageData(data: ByteArray, url: String) {
+    internal fun storeImageData(data: ByteArray, url: String, toMemory: Boolean = true, toDisk: Boolean = true) {
         val key = keyOf(url)
-        BitmapFactory.decodeByteArray(data, 0, data.size)?.let { storeInMemory(it, key) }
-        if (!shouldCacheImagesOnDisk) return
+        if (toMemory) BitmapFactory.decodeByteArray(data, 0, data.size)?.let { storeInMemory(it, key) }
+        if (!toDisk || !shouldCacheImagesOnDisk) return
         File(diskCachePath).mkdirs()
-        File(diskCachePath, key).writeBytes(data)
+        // [EN] Written whole, then renamed, so a reader never sees half a file (iOS writes atomically). [CN] 先完整写入再重命名，读取方不会看到不完整的文件（iOS 为原子写入）。
+        val target = File(diskCachePath, key)
+        val temporary = File(diskCachePath, "$key.tmp")
+        temporary.writeBytes(data)
+        if (!temporary.renameTo(target)) throw java.io.IOException("Cannot move " + temporary + " to " + target)
+    }
+
+    /**
+     * [EN] The bytes of the image at `url` (the loading path of the network tab icons): the disk cache first, otherwise a download
+     *      with `downloadTimeout`, kept as the settings allow; null when the download fails or answers other than 2xx. Blocking:
+     *      call it off the main thread.
+     * [CN] `url` 处图片的字节（网络 Tab 图标的加载路径）：先查磁盘缓存，否则按 `downloadTimeout` 下载并按设置缓存；下载失败或状态不是 2xx 时为 null。会阻塞：请在主线程之外调用。
+     */
+    internal fun loadData(url: String): ByteArray? {
+        diskData(keyOf(url))?.let { return it }
+        val bytes = download(url) ?: return null
+        // [EN] A failed disk write must not lose the downloaded bytes. [CN] 磁盘写入失败不应丢掉已下载的数据。
+        runCatching { storeImageData(bytes, url) }
+        return bytes
+    }
+
+    /**
+     * [EN] `+[UIImage cyl_loadImageWithURL:options:completion:]` without the main-thread hop: memory, then disk, then the network,
+     *      as `options` (`CYLImageLoadOptions`) ask; null when nothing is found. Blocking: call it off the main thread.
+     * [CN] `+[UIImage cyl_loadImageWithURL:options:completion:]` 去掉切回主线程后的部分：按 `options`（`CYLImageLoadOptions`）依次查内存、磁盘、网络；找不到时为 null。会阻塞：请在主线程之外调用。
+     */
+    internal fun loadBitmap(url: String, options: Int): Bitmap? {
+        if (options and CYLImageLoadOptions.RefreshCached == 0) imageFromCacheForURL(url)?.let { return it }
+        if (options and CYLImageLoadOptions.FromCacheOnly != 0) return null
+        val bytes = download(url) ?: return null
+        val bitmap = BitmapFactory.decodeByteArray(bytes, 0, bytes.size) ?: return null
+        runCatching {
+            storeImageData(bytes, url, toMemory = options and CYLImageLoadOptions.AvoidMemoryCache == 0,
+                toDisk = options and CYLImageLoadOptions.MemoryCacheOnly == 0)
+        }
+        return bitmap
+    }
+
+    private fun download(url: String): ByteArray? {
+        return runCatching {
+            val connection = java.net.URI(url).toURL().openConnection()
+            connection.connectTimeout = (downloadTimeout * 1000).toInt()
+            connection.readTimeout = (downloadTimeout * 1000).toInt()
+            val http = connection as? java.net.HttpURLConnection
+            try {
+                if (http != null && http.responseCode / 100 != 2) null else connection.getInputStream().use { it.readBytes() }
+            } finally { http?.disconnect() }
+        }.onFailure { android.util.Log.w("CYLImageCache", "Download of $url failed: $it") }.getOrNull()
     }
 
     private fun storeInMemory(bitmap: Bitmap, key: String) {
@@ -136,7 +181,7 @@ class CYLImageCache(diskCachePath: String) {
             memory.put(key, bitmap)
             // [EN] As NSCache: the count limit and the cost limit apply together; the eldest go first. [CN] 与 NSCache 相同：数量上限与占用上限同时生效，最旧的先删除。
             val order = memory.snapshot().keys.toList()
-            order.take((order.size - maxMemoryCount.coerceAtLeast(1)).coerceAtLeast(0).toInt()).forEach { memory.remove(it) }
+            if (maxMemoryCount > 0) order.take((order.size - maxMemoryCount).coerceAtLeast(0).toInt()).forEach { memory.remove(it) }
         }
     }
 
@@ -147,7 +192,7 @@ class CYLImageCache(diskCachePath: String) {
         runCatching { file.readBytes().also { if (diskCacheExpireType == CYLImageCacheExpireType.AccessDate) file.setLastModified(System.currentTimeMillis()) } }.getOrNull()
     }
 
-    private fun files(): List<File> = File(diskCachePath).listFiles()?.filter { it.isFile }.orEmpty()
+    private fun files(): List<File> = File(diskCachePath).listFiles()?.filter { it.isFile && !it.name.endsWith(".tmp") }.orEmpty()
 
     /** [EN] A file's age date: Android keeps no access date for plain files, so both types use the modification date; `AccessDate` refreshes it on every read. [CN] 文件的计时日期：Android 不为普通文件保存访问时间，两种类型都使用修改时间；`AccessDate` 在每次读取时刷新它。 */
     private fun dateOf(file: File): Long = file.lastModified()

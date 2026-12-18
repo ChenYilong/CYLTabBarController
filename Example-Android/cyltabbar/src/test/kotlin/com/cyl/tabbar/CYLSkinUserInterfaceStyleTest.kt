@@ -218,9 +218,9 @@ class CYLSkinUserInterfaceStyleTest {
     fun barCodeDoesNotReadTheSystemNightModeDirectly() {
         val roots = listOf("src/main/kotlin", "../cylanimateditem/src/main/kotlin").map { File(it) }
         // [EN] Controller: the skin choice from the system theme (twice) and the image context. Bar: the system configuration handed to the
-        //      children, which style it. Badge extensions: the sample rows. Component: public forms and unused default arguments.
+        //      children, which style it. Extention: the context-only form of `CYLUserInterface.isDark` (the view form uses the skin). Badge extensions: the sample rows. Component: public forms and unused default arguments.
         // [CN] 控制器：按系统主题选择皮肤（两处）与图片 Context。TabBar：交给子视图的系统配置（子视图自行套用样式）。角标扩展：示例行。组件：公开形式与未使用的默认参数。
-        val allowed = mapOf("CYLTabBarController.kt" to 3, "CYLTabBar.kt" to 1, "CYLBadgeExtensions.kt" to 1,
+        val allowed = mapOf("CYLTabBarController.kt" to 3, "CYLTabBar.kt" to 1, "CYLTabBarControllerExtention.kt" to 1, "CYLBadgeExtensions.kt" to 1,
             "CYLAnimatedItemBuiltInColors.kt" to 5, "CYLAnimatedItemBackgroundRenderer.kt" to 1, "CYLGlassEdge.kt" to 1)
         val found = HashMap<String, Int>()
         for (file in roots.flatMap { root -> root.walk().filter { it.extension == "kt" }.toList() }) {
