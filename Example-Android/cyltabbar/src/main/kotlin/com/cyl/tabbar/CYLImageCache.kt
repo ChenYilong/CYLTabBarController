@@ -67,11 +67,9 @@ class CYLImageCache(diskCachePath: String) {
      */
     internal fun memoryCallbacks() = object : android.content.ComponentCallbacks2 {
         override fun onTrimMemory(level: Int) {
-            if (level == android.content.ComponentCallbacks2.TRIM_MEMORY_RUNNING_CRITICAL) clearMemory()
             if (level == android.content.ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN) deleteOldFilesWithCompletion(null)
         }
         override fun onConfigurationChanged(newConfig: android.content.res.Configuration) {}
-        @Deprecated("Replaced by onTrimMemory")
         override fun onLowMemory() = clearMemory()
     }
 
@@ -132,6 +130,27 @@ class CYLImageCache(diskCachePath: String) {
         val temporary = File(diskCachePath, "$key.tmp")
         temporary.writeBytes(data)
         if (!temporary.renameTo(target)) { target.delete(); temporary.renameTo(target) }
+    }
+
+    /**
+     * [EN] The bytes of the image at `url` (the loading path of the network tab icons): the disk cache first, otherwise a download
+     *      with `downloadTimeout`, kept as the settings allow; null when the download fails or answers other than 2xx. Blocking:
+     *      call it off the main thread.
+     * [CN] `url` 处图片的字节（网络 Tab 图标的加载路径）：先查磁盘缓存，否则按 `downloadTimeout` 下载并按设置缓存；下载失败或状态不是 2xx 时为 null。会阻塞：请在主线程之外调用。
+     */
+    internal fun loadData(url: String): ByteArray? {
+        diskData(keyOf(url))?.let { return it }
+        val bytes = runCatching {
+            val connection = java.net.URI(url).toURL().openConnection()
+            connection.connectTimeout = (downloadTimeout * 1000).toInt()
+            connection.readTimeout = (downloadTimeout * 1000).toInt()
+            val http = connection as? java.net.HttpURLConnection
+            try {
+                if (http != null && http.responseCode / 100 != 2) null else connection.getInputStream().use { it.readBytes() }
+            } finally { http?.disconnect() }
+        }.getOrNull() ?: return null
+        storeImageData(bytes, url)
+        return bytes
     }
 
     private fun storeInMemory(bitmap: Bitmap, key: String) {

@@ -1698,7 +1698,7 @@
 | `CYLImageLoadOptions` | — | n/a | UIKit view / control / color / image / navigation helpers |
 | `CYLImageCacheExpireType` | `CYLImageCacheExpireType` | done |  |
 | `CYLImageCache` | `CYLImageCache` | done |  |
-| `CYLImageCache` `+sharedImageCache` | `CYLImageCache.sharedImageCache(context)` | done | takes a Context (the first call makes the cache); not wired into the network icon loading yet |
+| `CYLImageCache` `+sharedImageCache` | `CYLImageCache.sharedImageCache(context)` | done | takes a Context (the first call makes the cache); the network tab icons load through it (CYLTabBarController.loadDrawable, CYLTabBarHostView.urlImage) |
 | `CYLImageCache` `shouldCacheImagesInMemory` | `CYLImageCache.shouldCacheImagesInMemory` | done |  |
 | `CYLImageCache` `shouldCacheImagesOnDisk` | `CYLImageCache.shouldCacheImagesOnDisk` | done |  |
 | `CYLImageCache` `maxMemoryCount` | `CYLImageCache.maxMemoryCount` | done |  |
