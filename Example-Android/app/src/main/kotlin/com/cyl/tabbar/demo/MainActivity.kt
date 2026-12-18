@@ -7,15 +7,27 @@ import android.view.MenuItem
 import android.view.View
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
+import com.cyl.tabbar.CYLColors
 import com.cyl.tabbar.CYLConstants
 import com.cyl.tabbar.CYLEnums
+import com.cyl.tabbar.CYLImageLoadOptions
+import com.cyl.tabbar.CYLImages
 import com.cyl.tabbar.CYLNotificationCenter
 import com.cyl.tabbar.CYLPlusButton
 import com.cyl.tabbar.CYLTabBarController
 import com.cyl.tabbar.CYLTabBarCoverImageView
 import com.cyl.tabbar.CYLTabBarIndicator
 import com.cyl.tabbar.CYLTabBarScrollMode
+import com.cyl.tabbar.cyl_isChildViewControllerPlusButton
+import com.cyl.tabbar.cyl_isPlusControl
+import com.cyl.tabbar.cyl_isSelected
 import com.cyl.tabbar.cyl_navigationTitleFollowsTabBarItemTitle
+import com.cyl.tabbar.cyl_tabBarChildViewControllerIndex
+import com.cyl.tabbar.cyl_tabBarItemDisplayName
+import com.cyl.tabbar.cyl_tabBarItemVisibleIndex
+import com.cyl.tabbar.cyl_tabLabel
+import com.cyl.tabbar.cyl_takeSnapshot
+import com.cyl.tabbar.cyl_topmostViewController
 import com.cyl.tabbar.cylShowBadgeValue
 
 private var notificationToken: CYLNotificationCenter.Token? = null
@@ -32,6 +44,28 @@ private var notificationToken: CYLNotificationCenter.Token? = null
 class MainActivity : AppCompatActivity() {
 
     private var controller: CYLTabBarController? = null
+
+    /**
+     * [EN] Logs what the extension helpers answer on this device (`CYLColors`, `CYLImages`, the control helpers, the snapshot and the
+     *      topmost page) under the tag `CYLDemoParity`: `adb logcat -s CYLDemoParity`. [CN] 以 `CYLDemoParity` 为标签记录扩展方法在本设备上的结果。
+     */
+    private fun logParityValues(controller: CYLTabBarController) {
+        val bar = controller.tabBar
+        val tag = "CYLDemoParity"
+        val blue = CYLColors.cyl_systemBlueColor
+        android.util.Log.i(tag, "systemBlue light=%08X dark=%08X resolved=%08X".format(blue.resolve(false), blue.resolve(true), blue.resolve(bar)))
+        val buttons = bar.tabBarButtonArray
+        android.util.Log.i(tag, "tabs=%d plusIndex=%d plusWidth=%.1f itemWidth=%.1f".format(bar.cyl_tabbarItemsCount, bar.cyl_plusButtonIndex, bar.cyl_plusButtonWidth, bar.cyl_tabBarItemWidth))
+        android.util.Log.i(tag, buttons.joinToString(" ") { "[%s child=%d visible=%d selected=%s]".format(it.cyl_tabBarItemDisplayName, it.cyl_tabBarChildViewControllerIndex, it.cyl_tabBarItemVisibleIndex, it.cyl_isSelected) })
+        android.util.Log.i(tag, "plus isPlusControl=%s childPlus=%s label=%s".format(bar.plusButton?.cyl_isPlusControl, bar.plusButton?.cyl_isChildViewControllerPlusButton, buttons.firstOrNull()?.cyl_tabLabel()?.text))
+        android.util.Log.i(tag, "snapshot=%s topmost=%s".format(bar.cyl_takeSnapshot()?.let { "${it.width}x${it.height}" }, cyl_topmostViewController()?.javaClass?.simpleName))
+        CYLImages.cyl_loadImageWithURL(this, "https://cdn-icons-png.flaticon.com/512/3132/3132732.png", CYLImageLoadOptions.RefreshCached) { bitmap ->
+            android.util.Log.i(tag, "loadImage refreshCached=%s".format(bitmap?.let { "${it.width}x${it.height}" }))
+            CYLImages.cyl_loadImageWithURL(this, "https://cdn-icons-png.flaticon.com/512/3132/3132732.png", CYLImageLoadOptions.FromCacheOnly) { cached ->
+                android.util.Log.i(tag, "loadImage fromCacheOnly=%s".format(cached?.let { "${it.width}x${it.height}" }))
+            }
+        }
+    }
 
     /**
      * [EN] Logs the tab bar notifications (`CYLTabBarLoginStateDidChangeNotification`, `CYLTabBarStyleTypeDidChangeNotification`,
@@ -87,6 +121,7 @@ class MainActivity : AppCompatActivity() {
         }
         this.controller = controller
         setContentView(controller.view)
+        controller.tabBar.post { logParityValues(controller) }
         // [EN] As in the iOS example: the action bar shows the selected page's tab title, also after it changes in place
         //      ("Change every title", skins, the plus button's title). The plus button's page follows the plus button's title.
         // [CN] 与 iOS 示例相同：ActionBar 显示选中页面的 Tab 标题，原地修改后（「Change every title」、皮肤、PlusButton 的标题）也会同步。

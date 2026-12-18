@@ -3599,7 +3599,7 @@
  "NSObject(CYLTabBarControllerExtention) +cyl_topmostViewController": {
   "status": "done",
   "android": "cyl_topmostViewController",
-  "note": "FragmentActivity extension: the deepest added, not hidden page"
+  "note": "FragmentActivity extension: the deepest added, not hidden page; device check: android-parity-extension-helpers-emulator.png"
  },
  "NSObject(CYLTabBarControllerExtention) -cyl_forceUpdateInterfaceOrientation:": {
   "status": "n/a",
@@ -3737,7 +3737,7 @@
  "UIColor(CYLTabBarControllerExtention)": {
   "status": "done",
   "android": "CYLColors",
-  "note": "returns a CYLDynamicColor: resolve(context) or resolve(view) gives the value of the current appearance (the view form follows the skin)"
+  "note": "returns a CYLDynamicColor: resolve(context) or resolve(view) gives the value of the current appearance (the view form follows the skin); device check: android-parity-extension-helpers-emulator.png"
  },
  "UIColor(CYLTabBarControllerExtention) +cyl_colorWithLightColor:darkColor:": {
   "status": "done",
@@ -3822,7 +3822,7 @@
  "UIColor(CYLTabBarControllerExtention) cyl_systemBlueColor": {
   "status": "done",
   "android": "CYLColors.cyl_systemBlueColor",
-  "note": "iOS 13+ light and dark values; returns a CYLDynamicColor: resolve(context) or resolve(view) gives the value of the current appearance (the view form follows the skin)"
+  "note": "iOS 13+ light and dark values; returns a CYLDynamicColor: resolve(context) or resolve(view) gives the value of the current appearance (the view form follows the skin); device check: android-parity-extension-helpers-emulator.png"
  },
  "UIColor(CYLTabBarControllerExtention) cyl_systemFillColor": {
   "status": "done",
@@ -4052,12 +4052,13 @@
  },
  "UIControl(CYLTabBarControllerExtention) -cyl_isPlusControl": {
   "status": "done",
-  "android": "cyl_isPlusControl"
+  "android": "cyl_isPlusControl",
+  "note": "device check: android-parity-extension-helpers-emulator.png"
  },
  "UIControl(CYLTabBarControllerExtention) -cyl_isSelected": {
   "status": "done",
   "android": "cyl_isSelected",
-  "note": "the control that cyl_selectedControl names"
+  "note": "the control that cyl_selectedControl names; device check: android-parity-extension-helpers-emulator.png"
  },
  "UIControl(CYLTabBarControllerExtention) -cyl_lottieAnimationView": {
   "status": "done",
@@ -4111,12 +4112,12 @@
  "UIControl(CYLTabBarControllerExtention) cyl_tabBarChildViewControllerIndex": {
   "status": "done",
   "android": "cyl_tabBarChildViewControllerIndex",
-  "note": "-1 stands for NSNotFound"
+  "note": "-1 stands for NSNotFound; device check: android-parity-extension-helpers-emulator.png"
  },
  "UIControl(CYLTabBarControllerExtention) cyl_tabBarItemDisplayName": {
   "status": "done",
   "android": "cyl_tabBarItemDisplayName",
-  "note": "View extension: the title, else the identifier"
+  "note": "View extension: the title, else the identifier; device check: android-parity-extension-helpers-emulator.png"
  },
  "UIControl(CYLTabBarControllerExtention) cyl_tabBarItemIdentifier": {
   "status": "done",
@@ -4126,7 +4127,7 @@
  "UIControl(CYLTabBarControllerExtention) cyl_tabBarItemVisibleIndex": {
   "status": "done",
   "android": "cyl_tabBarItemVisibleIndex",
-  "note": "-1 for views that are not slots of the bar"
+  "note": "-1 for views that are not slots of the bar; device check: android-parity-extension-helpers-emulator.png"
  },
  "UIControl(CYLTabBarControllerExtention) cyl_userInteractionDisabled": {
   "status": "partial",
@@ -4279,12 +4280,12 @@
  "UIImage(CYLTabBarControllerExtention) +cyl_loadImageWithURL:completion:": {
   "status": "done",
   "android": "CYLImages.cyl_loadImageWithURL",
-  "note": "needs a Context; loads off the main thread and calls back on the main thread"
+  "note": "needs a Context; loads off the main thread and calls back on the main thread; device check: android-parity-extension-helpers-emulator.png"
  },
  "UIImage(CYLTabBarControllerExtention) +cyl_loadImageWithURL:options:completion:": {
   "status": "done",
   "android": "CYLImages.cyl_loadImageWithURL",
-  "note": "options are CYLImageLoadOptions (the same raw values)"
+  "note": "options are CYLImageLoadOptions (the same raw values); device check: android-parity-extension-helpers-emulator.png"
  },
  "UIImage(CYLTabBarControllerExtention) +cyl_tabItemPlaceholderImage": {
   "status": "done",
@@ -4866,7 +4867,8 @@
  },
  "UIView(CYLTabBarControllerExtention) -cyl_tabLabel": {
   "status": "done",
-  "android": "cyl_tabLabel"
+  "android": "cyl_tabLabel",
+  "note": "device check: android-parity-extension-helpers-emulator.png"
  },
  "UIView(CYLTabBarControllerExtention) -cyl_tabShadowImageView": {
   "status": "n/a",
@@ -4875,7 +4877,7 @@
  "UIView(CYLTabBarControllerExtention) -cyl_takeSnapshot": {
   "status": "partial",
   "android": "cyl_takeSnapshot",
-  "note": "iOS also hides the Liquid Glass platter, which Android does not have"
+  "note": "iOS also hides the Liquid Glass platter, which Android does not have; device check: android-parity-extension-helpers-emulator.png"
  },
  "UIView(CYLTabBarControllerExtention) -cyl_takeSnapshotWithoutViews:": {
   "status": "done",
@@ -4912,27 +4914,27 @@
  "UIView(CYLTabBarMetrics)": {
   "status": "done",
   "android": "cyl_tabbarItemsCount",
-  "note": "per tab bar, like iOS: the globals CYLTabbarItemsCount, CYLPlusButtonIndex, CYLPlusButtonWidth and CYLTabBarItemWidth hold the latest bar"
+  "note": "per tab bar, like iOS: the globals CYLTabbarItemsCount, CYLPlusButtonIndex, CYLPlusButtonWidth and CYLTabBarItemWidth hold the latest bar; device check: android-parity-extension-helpers-emulator.png"
  },
  "UIView(CYLTabBarMetrics) -cyl_plusButtonIndex": {
   "status": "done",
   "android": "CYLTabBar.cyl_plusButtonIndex",
-  "note": "per tab bar, like iOS: the globals CYLTabbarItemsCount, CYLPlusButtonIndex, CYLPlusButtonWidth and CYLTabBarItemWidth hold the latest bar"
+  "note": "per tab bar, like iOS: the globals CYLTabbarItemsCount, CYLPlusButtonIndex, CYLPlusButtonWidth and CYLTabBarItemWidth hold the latest bar; device check: android-parity-extension-helpers-emulator.png"
  },
  "UIView(CYLTabBarMetrics) -cyl_plusButtonWidth": {
   "status": "done",
   "android": "CYLTabBar.cyl_plusButtonWidth",
-  "note": "per tab bar, like iOS: the globals CYLTabbarItemsCount, CYLPlusButtonIndex, CYLPlusButtonWidth and CYLTabBarItemWidth hold the latest bar; dp"
+  "note": "per tab bar, like iOS: the globals CYLTabbarItemsCount, CYLPlusButtonIndex, CYLPlusButtonWidth and CYLTabBarItemWidth hold the latest bar; dp; device check: android-parity-extension-helpers-emulator.png"
  },
  "UIView(CYLTabBarMetrics) cyl_tabBarItemWidth": {
   "status": "done",
   "android": "CYLTabBar.cyl_tabBarItemWidth",
-  "note": "per tab bar, like iOS: the globals CYLTabbarItemsCount, CYLPlusButtonIndex, CYLPlusButtonWidth and CYLTabBarItemWidth hold the latest bar; dp"
+  "note": "per tab bar, like iOS: the globals CYLTabbarItemsCount, CYLPlusButtonIndex, CYLPlusButtonWidth and CYLTabBarItemWidth hold the latest bar; dp; device check: android-parity-extension-helpers-emulator.png"
  },
  "UIView(CYLTabBarMetrics) cyl_tabbarItemsCount": {
   "status": "done",
   "android": "CYLTabBar.cyl_tabbarItemsCount",
-  "note": "per tab bar, like iOS: the globals CYLTabbarItemsCount, CYLPlusButtonIndex, CYLPlusButtonWidth and CYLTabBarItemWidth hold the latest bar"
+  "note": "per tab bar, like iOS: the globals CYLTabbarItemsCount, CYLPlusButtonIndex, CYLPlusButtonWidth and CYLTabBarItemWidth hold the latest bar; device check: android-parity-extension-helpers-emulator.png"
  },
  "UIView(CYLTheme)": {
   "status": "done",
