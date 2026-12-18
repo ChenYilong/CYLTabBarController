@@ -100,7 +100,7 @@ object CYLColors {
     @JvmStatic val cyl_tertiarySystemFillColor = rgba(0x767680, percent(12), 0x767680, percent(24))
     @JvmStatic val cyl_quaternarySystemFillColor = rgba(0x747480, percent(8), 0x767680, percent(18))
     @JvmStatic val cyl_lightTextColor = rgba(0xFFFFFF, percent(60), 0xFFFFFF, percent(60))
-    @JvmStatic val cyl_darkTextColor = rgba(0x000000, percent(60), 0x000000, percent(60))
+    @JvmStatic val cyl_darkTextColor = rgb(0x000000)
 }
 
 // MARK: - Images 图片
@@ -292,3 +292,47 @@ var View.cyl_shouldNotSelect: Boolean
 var View.cyl_userInteractionDisabled: Boolean
     get() = cyl_shouldNotSelect
     set(value) { cyl_shouldNotSelect = value }
+
+// MARK: - View hierarchy 视图层级
+
+/** [EN] `-[UIView cyl_allSubviews]`: the view and all its descendants, depth first. [CN] 本视图及其所有后代视图（深度优先）。 */
+fun View.cyl_allSubviews(): List<View> = listOf(this) + ((this as? android.view.ViewGroup)?.let { group -> (0 until group.childCount).flatMap { group.getChildAt(it).cyl_allSubviews() } } ?: emptyList())
+
+/** [EN] `-[UIView cyl_isTabLabel]` and `cyl_isButtonLabel`: a text view inside a tab button or the plus button. [CN] Tab 按钮或 PlusButton 内的文字视图。 */
+val View.cyl_isTabLabel: Boolean get() = this is android.widget.TextView && (parent is CYLTabBarItemButton || parent is CYLPlusButton)
+val View.cyl_isButtonLabel: Boolean get() = cyl_isTabLabel
+
+/** [EN] `-[UIView cyl_isTabImageView]`: the icon of a tab button or the plus button. [CN] Tab 按钮或 PlusButton 的图标视图。 */
+val View.cyl_isTabImageView: Boolean get() = this is android.widget.ImageView && (parent is CYLTabBarItemButton || parent is CYLPlusButton)
+
+/** [EN] `-[UIView cyl_tabLabel]`: the first tab label inside this view, null when none. [CN] 本视图内第一个 Tab 标题，没有则为 null。 */
+fun View.cyl_tabLabel(): android.widget.TextView? = cyl_allSubviews().firstOrNull { it.cyl_isTabLabel } as? android.widget.TextView
+
+/** [EN] `-[UIView cyl_imageView]`: the first image view among the direct children. [CN] 直接子视图中的第一个图片视图。 */
+fun View.cyl_imageView(): android.widget.ImageView? = (this as? android.view.ViewGroup)?.let { group -> (0 until group.childCount).map { group.getChildAt(it) }.firstOrNull { it is android.widget.ImageView } as? android.widget.ImageView }
+
+/** [EN] `-[UIView cyl_imageViewInTabBarButton]` and `cyl_tabImageView`: the icon of the tab button this view is or contains. [CN] 本视图所是或所含的 Tab 按钮的图标。 */
+fun View.cyl_tabImageView(): android.widget.ImageView? = cyl_allSubviews().firstOrNull { it.cyl_isTabImageView } as? android.widget.ImageView
+fun View.cyl_imageViewInTabBarButton(): android.widget.ImageView? = cyl_tabImageView()
+
+/**
+ * [EN] `-[UIView cyl_takeSnapshotWithoutViews:]`: a bitmap of this view with `hideViews` hidden; each one is restored afterwards (a view hidden
+ *      already stays hidden). Null for an empty view. [CN] 隐藏 `hideViews` 后的本视图位图；之后逐个恢复（原本就隐藏的保持隐藏）。视图为空时返回 null。
+ */
+fun View.cyl_takeSnapshotWithoutViews(hideViews: List<View>): Bitmap? {
+    if (width <= 0 || height <= 0) return null
+    val toRestore = hideViews.filter { it.visibility == View.VISIBLE }
+    toRestore.forEach { it.visibility = View.INVISIBLE }
+    try {
+        return Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888).also { draw(Canvas(it)) }
+    } finally { toRestore.forEach { it.visibility = View.VISIBLE } }
+}
+
+/** [EN] `-[UIView cyl_takeSnapshot]`: a bitmap of this view (iOS also hides the Liquid Glass platter, which Android does not have). [CN] 本视图的位图（iOS 还会隐藏液态玻璃托盘，Android 没有该视图）。 */
+fun View.cyl_takeSnapshot(): Bitmap? = cyl_takeSnapshotWithoutViews(emptyList())
+
+/** [EN] `+[NSObject cyl_topmostViewController]`: the deepest shown page of the activity (added, not hidden) (nested pages included), null without one. [CN] Activity 中最深层的可见页面（含嵌套页面），没有则为 null。 */
+fun androidx.fragment.app.FragmentActivity.cyl_topmostViewController(): androidx.fragment.app.Fragment? {
+    var top = supportFragmentManager.fragments.lastOrNull { it.isAdded && !it.isHidden } ?: return null
+    while (true) top = top.childFragmentManager.fragments.lastOrNull { it.isAdded && !it.isHidden } ?: return top
+}

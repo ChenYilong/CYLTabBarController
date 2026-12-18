@@ -3597,8 +3597,9 @@
   "note": "UIKit view / control / color / image / navigation helpers"
  },
  "NSObject(CYLTabBarControllerExtention) +cyl_topmostViewController": {
-  "status": "n/a",
-  "note": "UIKit view / control / color / image / navigation helpers"
+  "status": "done",
+  "android": "cyl_topmostViewController",
+  "note": "FragmentActivity extension: the deepest added, not hidden page"
  },
  "NSObject(CYLTabBarControllerExtention) -cyl_forceUpdateInterfaceOrientation:": {
   "status": "n/a",
@@ -4032,9 +4033,9 @@
   "note": "INVISIBLE and disabled; Android has no separate selected-state counterpart"
  },
  "UIControl(CYLTabBarControllerExtention) -cyl_isChildViewControllerPlusButton": {
-  "status": "done",
+  "status": "partial",
   "android": "cyl_isChildViewControllerPlusButton",
-  "note": "true for a plus button with its own page (iOS also asks whether the page was ever added)"
+  "note": "a plus button whose page is registered; iOS also asks whether the page was ever added and returns true for the tab control at the plus button's visible index"
  },
  "UIControl(CYLTabBarControllerExtention) -cyl_isLottieReady": {
   "status": "done",
@@ -4737,8 +4738,8 @@
   "note": "iOS 26 UIKit platter / lens view hierarchy and its gesture hooks; Android draws its own glass (CYLLiquidGlassTabBarStyle) and has no such views"
  },
  "UIView(CYLTabBarControllerExtention) -cyl_allSubviews": {
-  "status": "n/a",
-  "note": "UIKit view / control / color / image / navigation helpers"
+  "status": "done",
+  "android": "cyl_allSubviews"
  },
  "UIView(CYLTabBarControllerExtention) -cyl_bringSubviewToFront:": {
   "status": "n/a",
@@ -4749,16 +4750,18 @@
   "note": "UIKit view / control / color / image / navigation helpers"
  },
  "UIView(CYLTabBarControllerExtention) -cyl_imageView": {
-  "status": "n/a",
-  "note": "UIKit view / control / color / image / navigation helpers"
+  "status": "done",
+  "android": "cyl_imageView",
+  "note": "the first image view among the direct children"
  },
  "UIView(CYLTabBarControllerExtention) -cyl_imageViewInTabBarButton": {
-  "status": "n/a",
-  "note": "UIKit view / control / color / image / navigation helpers"
+  "status": "done",
+  "android": "cyl_imageViewInTabBarButton"
  },
  "UIView(CYLTabBarControllerExtention) -cyl_isButtonLabel": {
-  "status": "n/a",
-  "note": "UIKit view / control / color / image / navigation helpers"
+  "status": "done",
+  "android": "cyl_isButtonLabel",
+  "note": "a text view inside a tab button or the plus button"
  },
  "UIView(CYLTabBarControllerExtention) -cyl_isLottieAnimationView": {
   "status": "done",
@@ -4826,12 +4829,12 @@
   "android": "cyl_isTabButton"
  },
  "UIView(CYLTabBarControllerExtention) -cyl_isTabImageView": {
-  "status": "n/a",
-  "note": "UIKit view / control / color / image / navigation helpers"
+  "status": "done",
+  "android": "cyl_isTabImageView"
  },
  "UIView(CYLTabBarControllerExtention) -cyl_isTabLabel": {
-  "status": "n/a",
-  "note": "UIKit view / control / color / image / navigation helpers"
+  "status": "done",
+  "android": "cyl_isTabLabel"
  },
  "UIView(CYLTabBarControllerExtention) -cyl_isViewAddedToPlatterView:": {
   "status": "n/a",
@@ -4858,24 +4861,25 @@
   "note": "UIKit view / control / color / image / navigation helpers"
  },
  "UIView(CYLTabBarControllerExtention) -cyl_tabImageView": {
-  "status": "n/a",
-  "note": "UIKit view / control / color / image / navigation helpers"
+  "status": "done",
+  "android": "cyl_tabImageView"
  },
  "UIView(CYLTabBarControllerExtention) -cyl_tabLabel": {
-  "status": "n/a",
-  "note": "UIKit view / control / color / image / navigation helpers"
+  "status": "done",
+  "android": "cyl_tabLabel"
  },
  "UIView(CYLTabBarControllerExtention) -cyl_tabShadowImageView": {
   "status": "n/a",
   "note": "UIKit view / control / color / image / navigation helpers"
  },
  "UIView(CYLTabBarControllerExtention) -cyl_takeSnapshot": {
-  "status": "n/a",
-  "note": "UIKit view / control / color / image / navigation helpers"
+  "status": "partial",
+  "android": "cyl_takeSnapshot",
+  "note": "iOS also hides the Liquid Glass platter, which Android does not have"
  },
  "UIView(CYLTabBarControllerExtention) -cyl_takeSnapshotWithoutViews:": {
-  "status": "n/a",
-  "note": "UIKit view / control / color / image / navigation helpers"
+  "status": "done",
+  "android": "cyl_takeSnapshotWithoutViews"
  },
  "UIView(CYLTabBarControllerExtention) cyl_insertedForTabControl": {
   "status": "n/a",
@@ -5063,79 +5067,79 @@
  },
  "UIViewController(CYLNavigationControllerExtention)": {
   "status": "n/a",
-  "note": "UIKit view / control / color / image / navigation helpers"
+  "note": "UINavigationController bar and pop-gesture automation; Android pages are Fragments with no navigation controller (the title that follows the tab title is cyl_navigationTitleFollowsTabBarItemTitle)"
  },
  "UIViewController(CYLNavigationControllerExtention) -cyl_deallocNavigationSetting": {
   "status": "n/a",
-  "note": "UIKit view / control / color / image / navigation helpers"
+  "note": "UINavigationController bar and pop-gesture automation; Android pages are Fragments with no navigation controller (the title that follows the tab title is cyl_navigationTitleFollowsTabBarItemTitle)"
  },
  "UIViewController(CYLNavigationControllerExtention) -cyl_disableInteractivePopGestureRecognizer": {
   "status": "n/a",
-  "note": "UIKit view / control / color / image / navigation helpers"
+  "note": "UINavigationController bar and pop-gesture automation; Android pages are Fragments with no navigation controller (the title that follows the tab title is cyl_navigationTitleFollowsTabBarItemTitle)"
  },
  "UIViewController(CYLNavigationControllerExtention) -cyl_enableInteractivePopGestureRecognizer": {
   "status": "n/a",
-  "note": "UIKit view / control / color / image / navigation helpers"
+  "note": "UINavigationController bar and pop-gesture automation; Android pages are Fragments with no navigation controller (the title that follows the tab title is cyl_navigationTitleFollowsTabBarItemTitle)"
  },
  "UIViewController(CYLNavigationControllerExtention) -cyl_hideNavigationBarSeparatorIfNeeded": {
   "status": "n/a",
-  "note": "UIKit view / control / color / image / navigation helpers"
+  "note": "UINavigationController bar and pop-gesture automation; Android pages are Fragments with no navigation controller (the title that follows the tab title is cyl_navigationTitleFollowsTabBarItemTitle)"
  },
  "UIViewController(CYLNavigationControllerExtention) -cyl_resetInteractivePopGestureRecognizer": {
   "status": "n/a",
-  "note": "UIKit view / control / color / image / navigation helpers"
+  "note": "UINavigationController bar and pop-gesture automation; Android pages are Fragments with no navigation controller (the title that follows the tab title is cyl_navigationTitleFollowsTabBarItemTitle)"
  },
  "UIViewController(CYLNavigationControllerExtention) -cyl_setNavigationBarHiddenIfNeeded:": {
   "status": "n/a",
-  "note": "UIKit view / control / color / image / navigation helpers"
+  "note": "UINavigationController bar and pop-gesture automation; Android pages are Fragments with no navigation controller (the title that follows the tab title is cyl_navigationTitleFollowsTabBarItemTitle)"
  },
  "UIViewController(CYLNavigationControllerExtention) -cyl_setNavigationBarVisibleIfNeeded:": {
   "status": "n/a",
-  "note": "UIKit view / control / color / image / navigation helpers"
+  "note": "UINavigationController bar and pop-gesture automation; Android pages are Fragments with no navigation controller (the title that follows the tab title is cyl_navigationTitleFollowsTabBarItemTitle)"
  },
  "UIViewController(CYLNavigationControllerExtention) -cyl_shouldNavigationBarVisible": {
   "status": "n/a",
-  "note": "UIKit view / control / color / image / navigation helpers"
+  "note": "UINavigationController bar and pop-gesture automation; Android pages are Fragments with no navigation controller (the title that follows the tab title is cyl_navigationTitleFollowsTabBarItemTitle)"
  },
  "UIViewController(CYLNavigationControllerExtention) -cyl_viewDidAppearNavigationSetting:": {
   "status": "n/a",
-  "note": "UIKit view / control / color / image / navigation helpers"
+  "note": "UINavigationController bar and pop-gesture automation; Android pages are Fragments with no navigation controller (the title that follows the tab title is cyl_navigationTitleFollowsTabBarItemTitle)"
  },
  "UIViewController(CYLNavigationControllerExtention) -cyl_viewDidDisappearNavigationSetting:": {
   "status": "n/a",
-  "note": "UIKit view / control / color / image / navigation helpers"
+  "note": "UINavigationController bar and pop-gesture automation; Android pages are Fragments with no navigation controller (the title that follows the tab title is cyl_navigationTitleFollowsTabBarItemTitle)"
  },
  "UIViewController(CYLNavigationControllerExtention) -cyl_viewWillAppearNavigationSetting:": {
   "status": "n/a",
-  "note": "UIKit view / control / color / image / navigation helpers"
+  "note": "UINavigationController bar and pop-gesture automation; Android pages are Fragments with no navigation controller (the title that follows the tab title is cyl_navigationTitleFollowsTabBarItemTitle)"
  },
  "UIViewController(CYLNavigationControllerExtention) -cyl_viewWillDisappearNavigationSetting:": {
   "status": "n/a",
-  "note": "UIKit view / control / color / image / navigation helpers"
+  "note": "UINavigationController bar and pop-gesture automation; Android pages are Fragments with no navigation controller (the title that follows the tab title is cyl_navigationTitleFollowsTabBarItemTitle)"
  },
  "UIViewController(CYLNavigationControllerExtention) cyl_automaticNavigationSettingEnabled": {
   "status": "n/a",
-  "note": "UIKit view / control / color / image / navigation helpers"
+  "note": "UINavigationController bar and pop-gesture automation; Android pages are Fragments with no navigation controller (the title that follows the tab title is cyl_navigationTitleFollowsTabBarItemTitle)"
  },
  "UIViewController(CYLNavigationControllerExtention) cyl_disablePopGestureRecognizer": {
   "status": "n/a",
-  "note": "UIKit view / control / color / image / navigation helpers"
+  "note": "UINavigationController bar and pop-gesture automation; Android pages are Fragments with no navigation controller (the title that follows the tab title is cyl_navigationTitleFollowsTabBarItemTitle)"
  },
  "UIViewController(CYLNavigationControllerExtention) cyl_hideNavigationBarSeparator": {
   "status": "n/a",
-  "note": "UIKit view / control / color / image / navigation helpers"
+  "note": "UINavigationController bar and pop-gesture automation; Android pages are Fragments with no navigation controller (the title that follows the tab title is cyl_navigationTitleFollowsTabBarItemTitle)"
  },
  "UIViewController(CYLNavigationControllerExtention) cyl_hidesAncestorNavigationBars": {
   "status": "n/a",
-  "note": "UIKit view / control / color / image / navigation helpers"
+  "note": "UINavigationController bar and pop-gesture automation; Android pages are Fragments with no navigation controller (the title that follows the tab title is cyl_navigationTitleFollowsTabBarItemTitle)"
  },
  "UIViewController(CYLNavigationControllerExtention) cyl_hidesBottomBarWhenPushed": {
   "status": "n/a",
-  "note": "UIKit view / control / color / image / navigation helpers"
+  "note": "UINavigationController bar and pop-gesture automation; Android pages are Fragments with no navigation controller (the title that follows the tab title is cyl_navigationTitleFollowsTabBarItemTitle)"
  },
  "UIViewController(CYLNavigationControllerExtention) cyl_navigationBarHidden": {
   "status": "n/a",
-  "note": "UIKit view / control / color / image / navigation helpers"
+  "note": "UINavigationController bar and pop-gesture automation; Android pages are Fragments with no navigation controller (the title that follows the tab title is cyl_navigationTitleFollowsTabBarItemTitle)"
  },
  "UIViewController(CYLScrollHideSimulation)": {
   "status": "n/a",

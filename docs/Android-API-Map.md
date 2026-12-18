@@ -17,7 +17,7 @@
 | 中文 | English |
 |:---|:---|
 | iOS 库的每个公开符号（公开头文件中的类、协议、方法、属性、常量、枚举、函数）及其 Android 版本（`Example-Android/cyltabbar`，Kotlin 与 Java）。状态：done 行为相同；partial 部分行为（见说明）；planned 尚未移植；n/a 仅 iOS（UIKit、扁平样式、液态玻璃、Core Animation 等），不计入完成率。 | Every public symbol of the iOS library (classes, protocols, methods, properties, constants, enums and functions of the public headers) with its Android version (`Example-Android/cyltabbar`, Kotlin and Java). Status: done, the same behavior; partial, part of it (see the note); planned, not ported yet; n/a, iOS only (UIKit, FlatDesign, Liquid Glass, Core Animation...), left out of the score. |
-| **迁移完成率：99 / 100**（done + 0.5 × partial，共 1193 个计入的符号；done 1170、partial 23、planned 0、n/a 291）。 | **Migration score: 99 / 100** (done + 0.5 × partial over 1193 counted symbols; done 1170, partial 23, planned 0, n/a 291). |
+| **迁移完成率：99 / 100**（done + 0.5 × partial，共 1204 个计入的符号；done 1179、partial 25、planned 0、n/a 280）。 | **Migration score: 99 / 100** (done + 0.5 × partial over 1204 counted symbols; done 1179, partial 25, planned 0, n/a 280). |
 
 ## 目录 / Contents
 
@@ -1581,7 +1581,7 @@
 | `NSObject(CYLTabBarControllerExtention)` `cyl_isForceLandscape` | — | n/a | UIKit view / control / color / image / navigation helpers |
 | `NSObject(CYLTabBarControllerExtention)` `-cyl_forceUpdateInterfaceOrientation:` | — | n/a | UIKit view / control / color / image / navigation helpers |
 | `NSObject(CYLTabBarControllerExtention)` `-cyl_sharedAppDelegate` | — | n/a | UIKit view / control / color / image / navigation helpers |
-| `NSObject(CYLTabBarControllerExtention)` `+cyl_topmostViewController` | — | n/a | UIKit view / control / color / image / navigation helpers |
+| `NSObject(CYLTabBarControllerExtention)` `+cyl_topmostViewController` | `cyl_topmostViewController` | done | FragmentActivity extension: the deepest added, not hidden page |
 | `NSObject(CYLTabBarControllerExtention)` `+cyl_currentNavigationController` | — | n/a | UIKit view / control / color / image / navigation helpers |
 | `NSObject(CYLTabBarControllerExtention)` `+cyl_dismissAll:` | — | n/a | UIKit view / control / color / image / navigation helpers |
 | `NSObject(CYLTabBarControllerExtention)` `-cyl_ivarList` | — | n/a | UIKit view / control / color / image / navigation helpers |
@@ -1643,7 +1643,7 @@
 |:---|:---|:---|:---|
 | `UIControl(CYLTabBarControllerExtention)` | `cyl_isPlusControl` | partial | the replace and cover methods and the platter controls (UITabBar internals) have no twin yet |
 | `UIControl(CYLTabBarControllerExtention)` `-cyl_lottieAnimationView` | `View.cyl_lottieAnimationView` | done | forwards to the generic cyl_…TabBarItemAnimation… method, as on iOS |
-| `UIControl(CYLTabBarControllerExtention)` `-cyl_isChildViewControllerPlusButton` | `cyl_isChildViewControllerPlusButton` | done | true for a plus button with its own page (iOS also asks whether the page was ever added) |
+| `UIControl(CYLTabBarControllerExtention)` `-cyl_isChildViewControllerPlusButton` | `cyl_isChildViewControllerPlusButton` | partial | a plus button whose page is registered; iOS also asks whether the page was ever added and returns true for the tab control at the plus button's visible index |
 | `UIControl(CYLTabBarControllerExtention)` `-cyl_isSelected` | `cyl_isSelected` | done | the control that cyl_selectedControl names |
 | `UIControl(CYLTabBarControllerExtention)` `-cyl_isLottieReady` | `View.cyl_isLottieReady` | done | forwards to the generic cyl_…TabBarItemAnimation… method, as on iOS |
 | `UIControl(CYLTabBarControllerExtention)` `-cyl_isPlusControl` | `cyl_isPlusControl` | done |  |
@@ -1787,30 +1787,30 @@
 | `UIView(CYLTabBarControllerExtention)` `-cyl_isPlatterLiquidLensTabSelectionView` | — | n/a | iOS 26 UIKit platter / lens view hierarchy and its gesture hooks; Android draws its own glass (CYLLiquidGlassTabBarStyle) and has no such views |
 | `UIView(CYLTabBarControllerExtention)` `-cyl_isPlatterLiquidLensBackdropView` | — | n/a | iOS 26 UIKit platter / lens view hierarchy and its gesture hooks; Android draws its own glass (CYLLiquidGlassTabBarStyle) and has no such views |
 | `UIView(CYLTabBarControllerExtention)` `-cyl_isPlatterVisualProviderFloatingSelectedContentView` | — | n/a | iOS 26 UIKit platter / lens view hierarchy and its gesture hooks; Android draws its own glass (CYLLiquidGlassTabBarStyle) and has no such views |
-| `UIView(CYLTabBarControllerExtention)` `-cyl_imageView` | — | n/a | UIKit view / control / color / image / navigation helpers |
-| `UIView(CYLTabBarControllerExtention)` `-cyl_isTabImageView` | — | n/a | UIKit view / control / color / image / navigation helpers |
+| `UIView(CYLTabBarControllerExtention)` `-cyl_imageView` | `cyl_imageView` | done | the first image view among the direct children |
+| `UIView(CYLTabBarControllerExtention)` `-cyl_isTabImageView` | `cyl_isTabImageView` | done |  |
 | `UIView(CYLTabBarControllerExtention)` `cyl_tabBarItemIconView` | — | n/a | UIKit view / control / color / image / navigation helpers |
 | `UIView(CYLTabBarControllerExtention)` `cyl_tabButtonCoverView` | — | n/a | UIKit view / control / color / image / navigation helpers |
-| `UIView(CYLTabBarControllerExtention)` `-cyl_isTabLabel` | — | n/a | UIKit view / control / color / image / navigation helpers |
-| `UIView(CYLTabBarControllerExtention)` `-cyl_isButtonLabel` | — | n/a | UIKit view / control / color / image / navigation helpers |
+| `UIView(CYLTabBarControllerExtention)` `-cyl_isTabLabel` | `cyl_isTabLabel` | done |  |
+| `UIView(CYLTabBarControllerExtention)` `-cyl_isButtonLabel` | `cyl_isButtonLabel` | done | a text view inside a tab button or the plus button |
 | `UIView(CYLTabBarControllerExtention)` `-cyl_isTabBadgeView` | — | n/a | UIKit view / control / color / image / navigation helpers |
 | `UIView(CYLTabBarControllerExtention)` `-cyl_tabBadgeView` | — | n/a | UIKit view / control / color / image / navigation helpers |
 | `UIView(CYLTabBarControllerExtention)` `-cyl_isTabBackgroundView` | — | n/a | UIKit view / control / color / image / navigation helpers |
-| `UIView(CYLTabBarControllerExtention)` `-cyl_tabImageView` | — | n/a | UIKit view / control / color / image / navigation helpers |
-| `UIView(CYLTabBarControllerExtention)` `-cyl_tabLabel` | — | n/a | UIKit view / control / color / image / navigation helpers |
+| `UIView(CYLTabBarControllerExtention)` `-cyl_tabImageView` | `cyl_tabImageView` | done |  |
+| `UIView(CYLTabBarControllerExtention)` `-cyl_tabLabel` | `cyl_tabLabel` | done |  |
 | `UIView(CYLTabBarControllerExtention)` `-cyl_tabShadowImageView` | — | n/a | UIKit view / control / color / image / navigation helpers |
 | `UIView(CYLTabBarControllerExtention)` `-cyl_tabEffectView` | — | n/a | UIKit view / control / color / image / navigation helpers |
 | `UIView(CYLTabBarControllerExtention)` `-cyl_isLottieAnimationView` | `View.cyl_isLottieAnimationView` | done |  |
 | `UIView(CYLTabBarControllerExtention)` `-cyl_tabBackgroundView` | — | n/a | UIKit view / control / color / image / navigation helpers |
-| `UIView(CYLTabBarControllerExtention)` `-cyl_allSubviews` | — | n/a | UIKit view / control / color / image / navigation helpers |
-| `UIView(CYLTabBarControllerExtention)` `-cyl_imageViewInTabBarButton` | — | n/a | UIKit view / control / color / image / navigation helpers |
+| `UIView(CYLTabBarControllerExtention)` `-cyl_allSubviews` | `cyl_allSubviews` | done |  |
+| `UIView(CYLTabBarControllerExtention)` `-cyl_imageViewInTabBarButton` | `cyl_imageViewInTabBarButton` | done |  |
 | `UIView(CYLTabBarControllerExtention)` `-cyl_bringSubviewToFront:` | — | n/a | UIKit view / control / color / image / navigation helpers |
 | `UIView(CYLTabBarControllerExtention)` `-cyl_bringSubviewToTop:` | — | n/a | UIKit view / control / color / image / navigation helpers |
 | `UIView(CYLTabBarControllerExtention)` `-cyl_addPlatterViewThenBringSubviewToFront:` | — | n/a | iOS 26 UIKit platter / lens view hierarchy and its gesture hooks; Android draws its own glass (CYLLiquidGlassTabBarStyle) and has no such views |
 | `UIView(CYLTabBarControllerExtention)` `-cyl_isViewAddedToPlatterView:` | — | n/a | iOS 26 UIKit platter / lens view hierarchy and its gesture hooks; Android draws its own glass (CYLLiquidGlassTabBarStyle) and has no such views |
 | `UIView(CYLTabBarControllerExtention)` `-cyl_swappableImageViewViewInTabBarButton` | — | n/a | UIKit view / control / color / image / navigation helpers |
-| `UIView(CYLTabBarControllerExtention)` `-cyl_takeSnapshot` | — | n/a | UIKit view / control / color / image / navigation helpers |
-| `UIView(CYLTabBarControllerExtention)` `-cyl_takeSnapshotWithoutViews:` | — | n/a | UIKit view / control / color / image / navigation helpers |
+| `UIView(CYLTabBarControllerExtention)` `-cyl_takeSnapshot` | `cyl_takeSnapshot` | partial | iOS also hides the Liquid Glass platter, which Android does not have |
+| `UIView(CYLTabBarControllerExtention)` `-cyl_takeSnapshotWithoutViews:` | `cyl_takeSnapshotWithoutViews` | done |  |
 | `UIView(CYLTabBarControllerExtention)` `-cyl_markAsInsertedForTabControl:` | — | n/a | UIKit view / control / color / image / navigation helpers |
 | `UIView(CYLTabBarControllerExtention)` `cyl_insertedForTabControl` | — | n/a | UIKit view / control / color / image / navigation helpers |
 | `UIView(CYLTabBarControllerExtention)` `+cyl_insertedTabControlViews` | — | n/a | UIKit view / control / color / image / navigation helpers |
@@ -1852,25 +1852,25 @@
 
 | iOS API | Android API | 状态 Status | 说明 / Note |
 |:---|:---|:---|:---|
-| `UIViewController(CYLNavigationControllerExtention)` | — | n/a | UIKit view / control / color / image / navigation helpers |
-| `UIViewController(CYLNavigationControllerExtention)` `cyl_disablePopGestureRecognizer` | — | n/a | UIKit view / control / color / image / navigation helpers |
-| `UIViewController(CYLNavigationControllerExtention)` `cyl_hideNavigationBarSeparator` | — | n/a | UIKit view / control / color / image / navigation helpers |
-| `UIViewController(CYLNavigationControllerExtention)` `cyl_navigationBarHidden` | — | n/a | UIKit view / control / color / image / navigation helpers |
-| `UIViewController(CYLNavigationControllerExtention)` `cyl_hidesBottomBarWhenPushed` | — | n/a | UIKit view / control / color / image / navigation helpers |
-| `UIViewController(CYLNavigationControllerExtention)` `cyl_hidesAncestorNavigationBars` | — | n/a | UIKit view / control / color / image / navigation helpers |
-| `UIViewController(CYLNavigationControllerExtention)` `cyl_automaticNavigationSettingEnabled` | — | n/a | UIKit view / control / color / image / navigation helpers |
-| `UIViewController(CYLNavigationControllerExtention)` `-cyl_disableInteractivePopGestureRecognizer` | — | n/a | UIKit view / control / color / image / navigation helpers |
-| `UIViewController(CYLNavigationControllerExtention)` `-cyl_enableInteractivePopGestureRecognizer` | — | n/a | UIKit view / control / color / image / navigation helpers |
-| `UIViewController(CYLNavigationControllerExtention)` `-cyl_resetInteractivePopGestureRecognizer` | — | n/a | UIKit view / control / color / image / navigation helpers |
-| `UIViewController(CYLNavigationControllerExtention)` `-cyl_hideNavigationBarSeparatorIfNeeded` | — | n/a | UIKit view / control / color / image / navigation helpers |
-| `UIViewController(CYLNavigationControllerExtention)` `-cyl_shouldNavigationBarVisible` | — | n/a | UIKit view / control / color / image / navigation helpers |
-| `UIViewController(CYLNavigationControllerExtention)` `-cyl_setNavigationBarVisibleIfNeeded:` | — | n/a | UIKit view / control / color / image / navigation helpers |
-| `UIViewController(CYLNavigationControllerExtention)` `-cyl_setNavigationBarHiddenIfNeeded:` | — | n/a | UIKit view / control / color / image / navigation helpers |
-| `UIViewController(CYLNavigationControllerExtention)` `-cyl_viewWillAppearNavigationSetting:` | — | n/a | UIKit view / control / color / image / navigation helpers |
-| `UIViewController(CYLNavigationControllerExtention)` `-cyl_viewWillDisappearNavigationSetting:` | — | n/a | UIKit view / control / color / image / navigation helpers |
-| `UIViewController(CYLNavigationControllerExtention)` `-cyl_viewDidDisappearNavigationSetting:` | — | n/a | UIKit view / control / color / image / navigation helpers |
-| `UIViewController(CYLNavigationControllerExtention)` `-cyl_viewDidAppearNavigationSetting:` | — | n/a | UIKit view / control / color / image / navigation helpers |
-| `UIViewController(CYLNavigationControllerExtention)` `-cyl_deallocNavigationSetting` | — | n/a | UIKit view / control / color / image / navigation helpers |
+| `UIViewController(CYLNavigationControllerExtention)` | — | n/a | UINavigationController bar and pop-gesture automation; Android pages are Fragments with no navigation controller (the title that follows the tab title is cyl_navigationTitleFollowsTabBarItemTitle) |
+| `UIViewController(CYLNavigationControllerExtention)` `cyl_disablePopGestureRecognizer` | — | n/a | UINavigationController bar and pop-gesture automation; Android pages are Fragments with no navigation controller (the title that follows the tab title is cyl_navigationTitleFollowsTabBarItemTitle) |
+| `UIViewController(CYLNavigationControllerExtention)` `cyl_hideNavigationBarSeparator` | — | n/a | UINavigationController bar and pop-gesture automation; Android pages are Fragments with no navigation controller (the title that follows the tab title is cyl_navigationTitleFollowsTabBarItemTitle) |
+| `UIViewController(CYLNavigationControllerExtention)` `cyl_navigationBarHidden` | — | n/a | UINavigationController bar and pop-gesture automation; Android pages are Fragments with no navigation controller (the title that follows the tab title is cyl_navigationTitleFollowsTabBarItemTitle) |
+| `UIViewController(CYLNavigationControllerExtention)` `cyl_hidesBottomBarWhenPushed` | — | n/a | UINavigationController bar and pop-gesture automation; Android pages are Fragments with no navigation controller (the title that follows the tab title is cyl_navigationTitleFollowsTabBarItemTitle) |
+| `UIViewController(CYLNavigationControllerExtention)` `cyl_hidesAncestorNavigationBars` | — | n/a | UINavigationController bar and pop-gesture automation; Android pages are Fragments with no navigation controller (the title that follows the tab title is cyl_navigationTitleFollowsTabBarItemTitle) |
+| `UIViewController(CYLNavigationControllerExtention)` `cyl_automaticNavigationSettingEnabled` | — | n/a | UINavigationController bar and pop-gesture automation; Android pages are Fragments with no navigation controller (the title that follows the tab title is cyl_navigationTitleFollowsTabBarItemTitle) |
+| `UIViewController(CYLNavigationControllerExtention)` `-cyl_disableInteractivePopGestureRecognizer` | — | n/a | UINavigationController bar and pop-gesture automation; Android pages are Fragments with no navigation controller (the title that follows the tab title is cyl_navigationTitleFollowsTabBarItemTitle) |
+| `UIViewController(CYLNavigationControllerExtention)` `-cyl_enableInteractivePopGestureRecognizer` | — | n/a | UINavigationController bar and pop-gesture automation; Android pages are Fragments with no navigation controller (the title that follows the tab title is cyl_navigationTitleFollowsTabBarItemTitle) |
+| `UIViewController(CYLNavigationControllerExtention)` `-cyl_resetInteractivePopGestureRecognizer` | — | n/a | UINavigationController bar and pop-gesture automation; Android pages are Fragments with no navigation controller (the title that follows the tab title is cyl_navigationTitleFollowsTabBarItemTitle) |
+| `UIViewController(CYLNavigationControllerExtention)` `-cyl_hideNavigationBarSeparatorIfNeeded` | — | n/a | UINavigationController bar and pop-gesture automation; Android pages are Fragments with no navigation controller (the title that follows the tab title is cyl_navigationTitleFollowsTabBarItemTitle) |
+| `UIViewController(CYLNavigationControllerExtention)` `-cyl_shouldNavigationBarVisible` | — | n/a | UINavigationController bar and pop-gesture automation; Android pages are Fragments with no navigation controller (the title that follows the tab title is cyl_navigationTitleFollowsTabBarItemTitle) |
+| `UIViewController(CYLNavigationControllerExtention)` `-cyl_setNavigationBarVisibleIfNeeded:` | — | n/a | UINavigationController bar and pop-gesture automation; Android pages are Fragments with no navigation controller (the title that follows the tab title is cyl_navigationTitleFollowsTabBarItemTitle) |
+| `UIViewController(CYLNavigationControllerExtention)` `-cyl_setNavigationBarHiddenIfNeeded:` | — | n/a | UINavigationController bar and pop-gesture automation; Android pages are Fragments with no navigation controller (the title that follows the tab title is cyl_navigationTitleFollowsTabBarItemTitle) |
+| `UIViewController(CYLNavigationControllerExtention)` `-cyl_viewWillAppearNavigationSetting:` | — | n/a | UINavigationController bar and pop-gesture automation; Android pages are Fragments with no navigation controller (the title that follows the tab title is cyl_navigationTitleFollowsTabBarItemTitle) |
+| `UIViewController(CYLNavigationControllerExtention)` `-cyl_viewWillDisappearNavigationSetting:` | — | n/a | UINavigationController bar and pop-gesture automation; Android pages are Fragments with no navigation controller (the title that follows the tab title is cyl_navigationTitleFollowsTabBarItemTitle) |
+| `UIViewController(CYLNavigationControllerExtention)` `-cyl_viewDidDisappearNavigationSetting:` | — | n/a | UINavigationController bar and pop-gesture automation; Android pages are Fragments with no navigation controller (the title that follows the tab title is cyl_navigationTitleFollowsTabBarItemTitle) |
+| `UIViewController(CYLNavigationControllerExtention)` `-cyl_viewDidAppearNavigationSetting:` | — | n/a | UINavigationController bar and pop-gesture automation; Android pages are Fragments with no navigation controller (the title that follows the tab title is cyl_navigationTitleFollowsTabBarItemTitle) |
+| `UIViewController(CYLNavigationControllerExtention)` `-cyl_deallocNavigationSetting` | — | n/a | UINavigationController bar and pop-gesture automation; Android pages are Fragments with no navigation controller (the title that follows the tab title is cyl_navigationTitleFollowsTabBarItemTitle) |
 
 ## `UIViewController+CYLSettingsSection.h`
 

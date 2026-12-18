@@ -159,4 +159,41 @@ class CYLTabBarControllerExtentionTest {
         assertEquals(0f, bar.cyl_plusButtonWidth, 0f)
         assertEquals(bar.tabBarItemWidth, bar.cyl_tabBarItemWidth, 0f)
     }
+
+    @Test
+    fun hierarchyHelpersFindTheTabParts() = withActivity { activity ->
+        val bar = controller(activity, "Home", "Message", "Me").tabBar
+        val button = bar.tabBarButtonArray[1]
+        assertTrue(bar.cyl_allSubviews().contains(button))
+        assertEquals(bar, bar.cyl_allSubviews().first())
+        assertEquals("Message", bar.tabBarButtonArray[1].cyl_tabLabel()?.text?.toString())
+        assertTrue(button.cyl_tabLabel()!!.cyl_isTabLabel)
+        assertTrue(button.cyl_tabLabel()!!.cyl_isButtonLabel)
+        assertFalse(button.cyl_isTabLabel)
+        assertNotNull(button.cyl_tabImageView())
+        assertTrue(button.cyl_tabImageView()!!.cyl_isTabImageView)
+        assertNotNull(button.cyl_imageViewInTabBarButton())
+        assertNull(View(activity).cyl_tabLabel())
+    }
+
+    @Test
+    fun snapshotRestoresTheHiddenViewsAndNeedsASize() = withActivity { activity ->
+        val bar = controller(activity, "Home", "Me").tabBar
+        val first = bar.tabBarButtonArray[0]
+        val second = bar.tabBarButtonArray[1].also { it.visibility = View.GONE }
+        val snapshot = bar.cyl_takeSnapshotWithoutViews(listOf(first, second))
+        assertNotNull(snapshot)
+        assertEquals(bar.width, snapshot!!.width)
+        assertEquals(View.VISIBLE, first.visibility)
+        assertEquals("a view hidden already stays hidden", View.GONE, second.visibility)
+        assertNotNull(bar.cyl_takeSnapshot())
+        assertNull(View(activity).cyl_takeSnapshot())
+    }
+
+    @Test
+    fun topmostViewControllerIsTheDeepestVisiblePage() = withActivity { activity ->
+        assertNull(activity.cyl_topmostViewController())
+        val controller = controller(activity, "Home", "Me")
+        assertSame(controller.selectedViewController, activity.cyl_topmostViewController())
+    }
 }
