@@ -205,9 +205,9 @@ dry-run the release script for
 
 | Platform | Command | Exit | Notes |
 |:---|:---|:---|:---|
-| All | `release.sh bump 1.101.3`, then `check-tag` (scratch worktree, master 12bb25229) | 49 then 0; 1 then 0 | `bump` failed on the Store `python3` stub and passed with a real one; `check-tag` passes with `CYL_ALLOW_PLACEHOLDER_CHANGELOG=1`. |
+| All | `release.sh bump 1.101.3`, then `check-tag` (scratch worktree, master 12bb25229) | 49 (stub), then 0; 1 (placeholder changelog), then 0 | `bump` failed on the Store `python3` stub and passed with a real one; `check-tag` passes with `CYL_ALLOW_PLACEHOLDER_CHANGELOG=1`. |
 | Android | `publish-platforms.sh android 1.101.3` (dry run, Gradle 8.14.3, JDK 17) | 0 | 125-file staging bundle. The Kotlin warning at `CYLAnimatedItemView.kt:1533` is fixed (`:cylanimateditem:compileReleaseKotlin` BUILD SUCCESSFUL, no warning); without Gradle the script now stops early with a message (exit 1). |
-| HarmonyOS | `hvigorw assembleHar` x9, then `ohpm prepublish` | 0 / 1 for 4 HARs | `Local dependency cannot be configured in the package during release` (`file:` dependencies); hvigor also warns about SemVer for every 1.101.x (its regex allows 0 to 99 only). |
+| HarmonyOS | `hvigorw assembleHar` x9, then `ohpm prepublish` | 0; exit 1 for 4 of 9 HARs | `Local dependency cannot be configured in the package during release` (`file:` dependencies); hvigor also warns about SemVer for every 1.101.x (its regex allows 0 to 99 only). |
 | HarmonyOS | `harmonyos-release-hars.js` (rewrites `file:` in copies), then `ohpm prepublish` | 0 for all 9 | `cyl-dealloc-block-executor` 1.4.0 and 8 modules, lowest layer first, at 1.101.3 and again at 1.101.2 on merged master. |
 | React Native, Mini program, Flutter | `publish-platforms.sh react-native` without `rsync`, `npm pack --dry-run` x7, `flutter pub publish --dry-run` | tar copy ok, 0, 65 | The `tar` copy keeps the rsync excludes (sample tree); Flutter 65 is only the dirty git check of the uncommitted bump. |
 

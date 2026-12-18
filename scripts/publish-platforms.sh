@@ -194,7 +194,7 @@ publish_harmonyos() {
       # [EN] Registry versions can never be replaced: skip what is already there, stop when the registry cannot be asked.
       # [CN] 仓库中的版本不能覆盖：已存在则跳过；无法查询仓库时停止。
       if out="$(ohpm info "${line%% *}" < /dev/null 2>&1)"; then echo "already published: ${line%% *}"; continue; fi
-      printf '%s' "$out" | grep -q -E 'NOTFOUND|404 Not Found|\b404\b.*undefined' || { echo "error: cannot ask the registry about ${line%% *}: $out" >&2; exit 1; }
+      printf '%s' "$out" | grep -q -E 'NOTFOUND' || { echo "error: cannot ask the registry about ${line%% *}: $out" >&2; exit 1; }
       ohpm publish "$har" < /dev/null
     else
       ohpm prepublish "$har" < /dev/null
