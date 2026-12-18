@@ -1759,6 +1759,7 @@ open class CYLAnimatedItemView @JvmOverloads constructor(
         }
         animationEndListener?.onAnimationEnd(this)
         playerEndedCallback?.invoke()
+        animationPlayer?.let { player -> (player as? CYLTabBarItemAnimationBasePlayer)?.notifyPlaybackEnded() ?: player.onEnded?.invoke() }
     }
 
     /**

@@ -40,4 +40,26 @@ class CYLPlayerSupportsFlagsTest {
         assertFalse(player.supportsProgress)
         assertFalse(player.supportsColors)
     }
+
+    @Test
+    fun notifyPlaybackEndedCallsOnEndedUnlessThePlayerLoops() {
+        val activity = Robolectric.buildActivity(Activity::class.java).setup().get()
+        val player = object : CYLTabBarItemAnimationBasePlayer(android.view.View(activity)) {
+            override var loops: Boolean = false
+            override fun play() {}
+            override fun showLastFrame() {}
+            override fun stop() {}
+        }
+        var ended = 0
+        player.onEnded = { ended++ }
+        player.notifyPlaybackEnded()
+        assertTrue(ended == 1)
+        player.loops = true
+        player.notifyPlaybackEnded()
+        assertTrue("a looping player never ends", ended == 1)
+        player.onEnded = null
+        player.loops = false
+        player.notifyPlaybackEnded()
+        assertTrue(ended == 1)
+    }
 }

@@ -6116,23 +6116,21 @@
   "android": "CYLTabBarItemAnimationPlayer.animationSpeed; CYLAnimatedItemPlayer.speed"
  },
  "CYLTabBarItemAnimationPlayer onEnded": {
-  "status": "partial",
-  "android": "CYLAnimatedItemPlayer.onEnded",
-  "note": "on the item: a tab button is a CYLAnimatedItemView, so `button.animatedItemPlayer`"
+  "status": "done",
+  "android": "CYLTabBarItemAnimationPlayer.onEnded; CYLAnimatedItemPlayer.onEnded"
  },
  "CYLTabBarItemAnimationPlayer -applyColors:": {
   "status": "done",
   "android": "CYLTabBarItemAnimationPlayer.applyColors(colors, configuration); CYLAnimatedItemPlayer.applyColors(colors)"
  },
  "CYLTabBarItemAnimationBasePlayer onEnded": {
-  "status": "partial",
-  "android": "CYLAnimatedItemPlayer.onEnded",
-  "note": "on the item: a tab button is a CYLAnimatedItemView, so `button.animatedItemPlayer`"
+  "status": "done",
+  "android": "CYLTabBarItemAnimationBasePlayer.onEnded"
  },
  "CYLTabBarItemAnimationBasePlayer -notifyPlaybackEnded": {
-  "status": "partial",
-  "android": "CYLAnimatedItemView animationEndListener (the item reports the end)",
-  "note": "on the item: a tab button is a CYLAnimatedItemView, so `button.animatedItemPlayer`"
+  "status": "done",
+  "android": "CYLTabBarItemAnimationBasePlayer.notifyPlaybackEnded",
+  "note": "the item calls it when a pass ends"
  },
  "CYLTabBarController(CYLConfiguration) +configurationWithRemoteConfigValues:error:": {
   "android": "CYLTabBarController.configurationWithRemoteConfigValues / CYLTabBarConfiguration.configurationWithRemoteConfigValues",
