@@ -141,12 +141,12 @@ need_gradle_and_python() {
 
 publish_android() {
   need_jdk17
-  need_gradle_and_python
   echo "== Maven Central $MAVEN_GROUP:cyl-tab-bar-controller:$VERSION"
   local path="${MAVEN_GROUP//./\/}/cyl-tab-bar-controller/$VERSION/cyl-tab-bar-controller-$VERSION.pom"
   if [ "$(curl -s -o /dev/null -w '%{http_code}' -I "https://repo1.maven.org/maven2/$path")" = "200" ]; then
     echo "already published: $MAVEN_GROUP:cyl-tab-bar-controller:$VERSION"; return 0
   fi
+  need_gradle_and_python
   if $PUBLISH; then
     need_secret MAVEN_CENTRAL_USERNAME "Central Portal user token; see docs/Publishing-Platforms.md"
     need_secret MAVEN_CENTRAL_PASSWORD "Central Portal user token; see docs/Publishing-Platforms.md"
@@ -180,7 +180,12 @@ publish_harmonyos() {
   CYL_EXPECTED_VERSION="$VERSION" node scripts/harmonyos-release-hars.js "$ROOT/CrossPlatform/harmonyos-cyltabbar" "$WORK/har" \
     cyltabbar cylanimateditem_pag cylanimateditem_rive > "$WORK/har.list"
   if $PUBLISH; then
-    [ -n "$(ohpm config get key_path < /dev/null 2> /dev/null | tr -d '[:space:]')" ] || { echo "error: ohpm config key_path is not set (and publish_id): see 'ohpm config set'" >&2; exit 1; }
+    local key
+    for key in key_path publish_id; do
+      case "$(ohpm config get "$key" < /dev/null 2> /dev/null | tr -d '[:space:]')" in
+        ""|undefined|null) echo "error: ohpm config $key is not set (ohpm config set $key <value>)" >&2; exit 1 ;;
+      esac
+    done
   fi
   while read -r line; do
     har="${line#* }"
@@ -189,7 +194,7 @@ publish_harmonyos() {
       # [EN] Registry versions can never be replaced: skip what is already there, stop when the registry cannot be asked.
       # [CN] 仓库中的版本不能覆盖：已存在则跳过；无法查询仓库时停止。
       if out="$(ohpm info "${line%% *}" < /dev/null 2>&1)"; then echo "already published: ${line%% *}"; continue; fi
-      printf '%s' "$out" | grep -q -i -E 'NOTFOUND|404' || { echo "error: cannot ask the registry about ${line%% *}: $out" >&2; exit 1; }
+      printf '%s' "$out" | grep -q -E 'NOTFOUND|404 Not Found|\b404\b.*undefined' || { echo "error: cannot ask the registry about ${line%% *}: $out" >&2; exit 1; }
       ohpm publish "$har" < /dev/null
     else
       ohpm prepublish "$har" < /dev/null

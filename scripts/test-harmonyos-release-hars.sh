@@ -27,6 +27,9 @@ if [ "$before" = "$(cat "$tmp/m/top/oh-package.json5")" ]; then ok; else bad "so
 if (cd "$tmp" && CYL_EXPECTED_VERSION=3.0.0 node "$root/scripts/harmonyos-release-hars.js" m out2 top > /dev/null 2>&1); then bad "wrong version is refused"; else ok; fi
 mod wrong cyl-wrong 2.0.0 '{"cyl-other":"file:../low","@ohos/x":"^1.0.0"}'
 if (cd "$tmp" && node "$root/scripts/harmonyos-release-hars.js" m out4 wrong 2>&1 | grep -q 'package name'); then ok; else bad "a dependency name that differs from the target is refused"; fi
+printf '{"name":"cyl-low","version":"1.0.0","dependencies":{}}' > "$tmp/m/low/oh-package.json5"
+if (cd "$tmp" && node "$root/scripts/harmonyos-release-hars.js" m out5 low 2>&1 | grep -q 'stale'); then ok; else bad "a stale HAR is refused"; fi
+printf '{"name":"cyl-low","version":"2.0.0","dependencies":{}}' > "$tmp/m/low/oh-package.json5"
 rm "$tmp/m/low/build/default/outputs/default/low.har"
 if (cd "$tmp" && node "$root/scripts/harmonyos-release-hars.js" m out3 top 2>&1 | grep -q 'build the HARs first'); then ok; else bad "missing HAR names the fix"; fi
 echo "$pass passed, $fail failed"

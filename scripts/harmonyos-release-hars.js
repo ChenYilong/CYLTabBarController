@@ -60,6 +60,9 @@ for (const folder of order) {
   execFileSync('tar', ['-xzf', 'in.har'], { cwd: work });
   const file = path.join(work, 'package', 'oh-package.json5');
   const p = readPackage(file);
+  if (p.name !== pkgs[folder].name || p.version !== pkgs[folder].version) {
+    fail(`${har} holds ${p.name}@${p.version} but ${folder}/oh-package.json5 says ${pkgs[folder].name}@${pkgs[folder].version}: the HAR is stale, build it again`);
+  }
   for (const [name, spec] of Object.entries(p.dependencies || {})) {
     if (!String(spec).startsWith('file:')) continue;
     const target = folderOf(spec);
@@ -67,6 +70,7 @@ for (const folder of order) {
     if (pkgs[target].name !== name) fail(`${folder}: dependency "${name}" points at ${target}, whose package name is "${pkgs[target].name}"`);
     p.dependencies[name] = pkgs[target].version;
   }
+  if (JSON.stringify(p).includes('"file:')) fail(`${folder}: a file: entry is left outside "dependencies" (dynamicDependencies, devDependencies or overrides)`);
   fs.writeFileSync(file, JSON.stringify(p));
   const out = path.resolve(outDir, `${folder}.har`);
   execFileSync('tar', ['-czf', 'out.har', 'package'], { cwd: work });
