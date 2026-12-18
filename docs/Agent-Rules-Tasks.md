@@ -31,12 +31,17 @@
 | [Prompt #5 (2026-12-16, verbatim) for the weekly learn-codebase task](#prompt-5-2026-12-16-verbatim-for-the-weekly-learn-codebase-task) | [Prompt #5 (2026-12-16, verbatim) for the weekly learn-codebase task](#prompt-5-2026-12-16-verbatim-for-the-weekly-learn-codebase-task) |
 | [Prompt #6 (2026-12-16, verbatim) for the release version floor task](#prompt-6-2026-12-16-verbatim-for-the-release-version-floor-task) | [Prompt #6 (2026-12-16, verbatim) for the release version floor task](#prompt-6-2026-12-16-verbatim-for-the-release-version-floor-task) |
 | [Prompt #7 (2026-12-17, verbatim) for the open pull request todos](#prompt-7-2026-12-17-verbatim-for-the-open-pull-request-todos) | [Prompt #7 (2026-12-17, verbatim) for the open pull request todos](#prompt-7-2026-12-17-verbatim-for-the-open-pull-request-todos) |
+| [Prompt #8 (2026-12-18, verbatim) for the HarmonyOS parity pull request](#prompt-8-2026-12-18-verbatim-for-the-harmonyos-parity-pull-request) | [Prompt #8 (2026-12-18, verbatim) for the HarmonyOS parity pull request](#prompt-8-2026-12-18-verbatim-for-the-harmonyos-parity-pull-request) |
+| [Prompt #9 (2026-12-18, verbatim) for the all-platform score and hand-offs](#prompt-9-2026-12-18-verbatim-for-the-all-platform-score-and-hand-offs) | [Prompt #9 (2026-12-18, verbatim) for the all-platform score and hand-offs](#prompt-9-2026-12-18-verbatim-for-the-all-platform-score-and-hand-offs) |
+| [Prompt #10 (2026-12-18, verbatim) for the simslim rule](#prompt-10-2026-12-18-verbatim-for-the-simslim-rule) | [Prompt #10 (2026-12-18, verbatim) for the simslim rule](#prompt-10-2026-12-18-verbatim-for-the-simslim-rule) |
 
 <!-- navigation:end -->
 
 | TODO（2026-11-29，Mac 会话）：用 hook 强制执行读取范围；仓库有 `.git/NO_AUTO_SYNC` 时不再注入上级 `instructions.md`。评分（满分 100，及格 60）：存在标记时不注入仓库之外的 `instructions.md`，35；读取仓库外内容时 hook 请求负责人授权（Read、Glob、Grep、Bash），35；合成输入测试通过且在真实会话中确认，20；规则文档写明强制方式及其局限，10。 | TODO, Mac session, 2026-11-29: enforce the read scope with a hook, and stop injecting parent `instructions.md` files when the repository has `.git/NO_AUTO_SYNC`. Rubric (100, pass 60): with the marker, no `instructions.md` above or outside the repository is injected, 35; a read outside the repository makes the hook ask for the owner's authorization (Read, Glob, Grep, Bash), 35; synthetic-input tests pass and the guard is confirmed in a live session, 20; the rule document states how it is enforced and its limits, 10. |
 
 | TODO（进度，2026-11-29）：45 / 100。另一个会话先写好了两处改动（`.claude/hooks/instructions_hook.py` 的 NO_AUTO_SYNC 过滤与 `file_scope.py`，位于笔记库，不在本仓库）；本会话未修改它们，只用模拟输入验证。通过：工作目录是带规则的工作树时，读取其他仓库会弹出授权请求，读取本仓库与运行 `xcrun` 不会；工作目录是本仓库时不再注入上级 `instructions.md`。缺口：工作目录是笔记库根目录时（本会话即如此），读取保护不启用，提示词仍会注入根目录和其他文件夹的 `instructions.md`；笔记库中本仓库检出的 `AGENTS.md` 还没有 `file-scope` 标签，在那里保护也不启用。未在真实会话中确认。规则文档尚未写明强制方式。 | TODO, progress, 2026-11-29: **45 / 100**. Another session wrote both changes first (the NO_AUTO_SYNC filter in `.claude/hooks/instructions_hook.py` and `file_scope.py`, in the vault, outside this repository); this session did not edit them and only tested them with synthetic input. Pass: with a working tree that has the rule as the working directory, reading another repository asks, while reading this repository and running `xcrun` do not; with this repository as the working directory, no parent `instructions.md` is injected. Gaps: with the vault root as the working directory (this session's case) the guard is off, and prompts still inject the vault root's and other folders' `instructions.md`; the vault checkout of this repository has no `file-scope` tag in its `AGENTS.md` yet, so the guard is off there too. Not confirmed in a live session. The rule document does not describe the enforcement yet. |
+| 本条按用户要求使用英文（见右列）。 | TODO (2026-12-18, Mac session; score 75 / 100, ceiling after the owner waived the emulator and ohosTest gates): HarmonyOS parity PR 870 (review of the feat(harmony) parity work). Done: found the PR, confirmed the review points, review fixes pushed, maps regenerated on macOS (1424 of 1699, the Windows regeneration had read the include symlinks as text), hand-off posted on the PR. Missing: batches 2 and 3 (about 156 more done rows), owner decision on the three Objective-C bridge N/A rows, the macOS HarmonyOS build (hung in `ohpm install`, replaced by the Windows BUILD SUCCESSFUL). Prompt #8. |
+| 本条按用户要求使用英文（见右列）。 | DONE (2026-12-18, Mac session; 100 / 100): ci-cd rule 23 (simslim first for simulator work in the local CI dry run), AGENTS.md summary and table row, cyl-verify skill, PR 871 merged as 15450b97c; both tag files were read in full and simslim 0.18.0 installed. Also answered the request of the classify-menu session: animationContentMode already exists in 34abb8eca (7 of 7 tests pass). Prompts #9 and #10. |
 
 ## Prompts, verbatim | 提示词原文
 
@@ -156,4 +161,29 @@ Locate the relevant 'instructions' files for this project (…root instructions 
 
 ```text
 阅读所有open pr的评论区， 提取todo，完成todo项
+```
+
+## Prompt #8 (2026-12-18, verbatim) for the HarmonyOS parity pull request
+
+```text
+Find pr of feat(harmony): then review this go ahead and open the feat(harmony): parity PR and give review comments about how to get 90 scores and keep fix code to get 90 scores
+```
+
+## Prompt #9 (2026-12-18, verbatim) for the all-platform score and hand-offs
+
+```text
+continue TODO (missing points): advisor opus
+advisor点评目前全平台接口实现得分 以及下一步计划与建议。并立即让默认模型sonnet按照建议去实现。将得分优化到100转发合适任务给其他session 直接
+dry-run the release script for
+使用本机环境进行测试，iOS在macos机器，其余在windows机器。转发任务给相应session无需等待ci结果。集成方自己测试，只保留编译检查，不跑上面这完整套件
+```
+
+## Prompt #10 (2026-12-18, verbatim) for the simslim rule
+
+```text
+找到本项目instructions 相关文件（可能包含根目录的agent Claude文件instructions 文件， 首先确认下面内容的归类。如果agent Claude文件文件超出每个文件200行限制，则优先放入docs 里的instructions文件夹合适文件，）以及skills相关文件，如果没有就新增文件保证写入成功，全英文写入，并且在本次任务中就执行一次下面的指令：
+
+执行example 操作前，必须全文阅读example 对应的tag文件。
+
+执行ci cd 操作前，必须全文阅读ci cd 对应的tag文件。再进行ci cd操作。 进行dry run local ci的时候，优先使用mobai 进行模拟器操作，如果本地机器没有安装就安装并优先使用以此完成模拟器调试截图等行为：brew install mobai-app/tap/simslim
 ```
