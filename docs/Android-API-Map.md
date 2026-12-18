@@ -17,7 +17,7 @@
 | 中文 | English |
 |:---|:---|
 | iOS 库的每个公开符号（公开头文件中的类、协议、方法、属性、常量、枚举、函数）及其 Android 版本（`Example-Android/cyltabbar`，Kotlin 与 Java）。状态：done 行为相同；partial 部分行为（见说明）；planned 尚未移植；n/a 仅 iOS（UIKit、扁平样式、液态玻璃、Core Animation 等），不计入完成率。 | Every public symbol of the iOS library (classes, protocols, methods, properties, constants, enums and functions of the public headers) with its Android version (`Example-Android/cyltabbar`, Kotlin and Java). Status: done, the same behavior; partial, part of it (see the note); planned, not ported yet; n/a, iOS only (UIKit, FlatDesign, Liquid Glass, Core Animation...), left out of the score. |
-| **迁移完成率：99 / 100**（done + 0.5 × partial，共 1227 个计入的符号；done 1199、partial 28、planned 0、n/a 257）。 | **Migration score: 99 / 100** (done + 0.5 × partial over 1227 counted symbols; done 1199, partial 28, planned 0, n/a 257). |
+| **迁移完成率：99 / 100**（done + 0.5 × partial，共 1228 个计入的符号；done 1200、partial 28、planned 0、n/a 256）。 | **Migration score: 99 / 100** (done + 0.5 × partial over 1228 counted symbols; done 1200, partial 28, planned 0, n/a 256). |
 
 ## 目录 / Contents
 
@@ -1545,7 +1545,7 @@
 | `UIBarItem(CYLUtils)` | — | n/a | CYLUtils: UIKit helpers (frames, images, runtime) with no Android counterpart |
 | `UIBarItem(CYLUtils)` `-cyl_view` | — | n/a | CYLUtils: UIKit helpers (frames, images, runtime) with no Android counterpart |
 | `UITabBarItem(CYLUtils)` | — | n/a | CYLUtils: UIKit helpers (frames, images, runtime) with no Android counterpart |
-| `UITabBarItem(CYLUtils)` `cyl_tabButton` | — | n/a | CYLUtils: UIKit helpers (frames, images, runtime) with no Android counterpart |
+| `UITabBarItem(CYLUtils)` `cyl_tabButton` | `CYLTabBarItem.cyl_visiableTabButton` | done | the tab button the item is shown by (the visible one), null before the bar made it |
 
 ## `CYLUtils/UIView+CYLHitTestOutsideBounds.h`
 
