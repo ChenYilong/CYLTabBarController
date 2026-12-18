@@ -161,6 +161,7 @@ Preview of the latest version on iOS 27+
 | [Flutter 接入：cyl_tab_bar_controller](docs/Flutter-Component.md) | [Flutter integration: cyl_tab_bar_controller](docs/Flutter-Component.md) |
 | [GIF Tab 图标：循环的图片，或点击播放一次的动画](docs/GIF-Animation.md) | [GIF tab icons: a looping image, or an animation that plays once when tapped](docs/GIF-Animation.md) |
 | [鸿蒙 API 对照表](docs/HarmonyOS-API-Map.md) | [The HarmonyOS API map](docs/HarmonyOS-API-Map.md) |
+| [鸿蒙适配评估：Flutter 与 React Native](docs/HarmonyOS-Flutter-React-Native-Assessment.md) | [HarmonyOS assessment: Flutter and React Native](docs/HarmonyOS-Flutter-React-Native-Assessment.md) |
 | [鸿蒙端问题清单](docs/HarmonyOS-Issues.md) | [HarmonyOS issues](docs/HarmonyOS-Issues.md) |
 | [鸿蒙液态玻璃对标](docs/HarmonyOS-Liquid-Glass-Parity.md) | [HarmonyOS Liquid Glass parity](docs/HarmonyOS-Liquid-Glass-Parity.md) |
 | [鸿蒙端对齐](docs/HarmonyOS-Parity.md) | [HarmonyOS parity](docs/HarmonyOS-Parity.md) |
