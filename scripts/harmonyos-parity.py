@@ -16,6 +16,7 @@ Score = 100 * (done APIs + done demos) / (all APIs + all demos); no TODO left = 
 Example 全部演示（docs/ObjC-Example-Parity/README.md 的行）。第二列为鸿蒙对应实现，未实现时为 TODO。
 完成率 = 100 × (已完成 API + 已完成演示) / (全部 API + 全部演示)；没有 TODO 即满分。
 """
+import difflib
 import importlib.util
 import json
 import os
@@ -153,6 +154,8 @@ def main():
             return 1
         if api_map.android.without_navigation(current) != api_map.android.without_navigation(text):
             print('docs/HarmonyOS-Parity.md is stale: run python3 scripts/harmonyos-parity.py')
+            # [EN] The first differing lines, so a CI log shows what differs. [CN] 前几处不同的行，让 CI 日志显示差异所在。
+            print('\n'.join(list(difflib.unified_diff(api_map.android.without_navigation(current).splitlines(), api_map.android.without_navigation(text).splitlines(), 'committed', 'generated', lineterm='', n=0))[:30]))
             return 1
         return 0
     with open(DOC_PATH, 'w', encoding='utf-8', newline='\n') as handle:
