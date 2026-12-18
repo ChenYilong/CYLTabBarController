@@ -79,7 +79,9 @@
     "Color: %@": "Color: %@",
     "The file's colors": "The file's colors",
     "Red": "Red",
-    "Blue": "Blue"
+    "Blue": "Blue",
+    "HarmonyOS parity batch 1": "HarmonyOS parity batch 1",
+    "Resting progress, last frame, pause / resume, countdown, badge space, glass alphas and stack dividers": "Resting progress, last frame, pause / resume, countdown, badge space, glass alphas and stack dividers"
   },
   "zh-Hans": {
     "Previous tab (cyl_selectPreviousTab, issue #535)": "上一个 Tab（cyl_selectPreviousTab，issue #535）",
