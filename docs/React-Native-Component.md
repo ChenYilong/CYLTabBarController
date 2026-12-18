@@ -14,6 +14,7 @@
 | 中文 | English |
 |:---|:---|
 | `cyl-tab-bar-controller-react-native` 把 CYLTabBarController（iOS）与它的 Android 版本封装为一个 React Native 组件 `<CYLTabBar>`：TabBar 是原生的（液态玻璃、扁平样式、凸起的 PlusButton、角标都来自原生库），页面由你用 React Native 绘制。本文按步骤说明如何接入。总览与原理见 [React Native 与 Flutter 组件](Cross-Platform-Components.md)。 | `cyl-tab-bar-controller-react-native` wraps CYLTabBarController (iOS) and its Android port as one React Native component, `<CYLTabBar>`: the tab bar is native (Liquid Glass, FlatDesign, the raised plus button and the badges all come from the native libraries) and you draw the pages with React Native. This page walks through the integration step by step. For the overview and how it works, see [React Native and Flutter components](Cross-Platform-Components.md). |
+| 鸿蒙：本包没有鸿蒙代码，可行性评估见 [HarmonyOS-Flutter-React-Native-Assessment](HarmonyOS-Flutter-React-Native-Assessment.md)。 | HarmonyOS: this package has no HarmonyOS code; the feasibility assessment is in [HarmonyOS-Flutter-React-Native-Assessment](HarmonyOS-Flutter-React-Native-Assessment.md). |
 
 | iOS | Android |
 |:---|:---|
