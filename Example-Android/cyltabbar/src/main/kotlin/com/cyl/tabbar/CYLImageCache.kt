@@ -57,7 +57,7 @@ class CYLImageCache(diskCachePath: String) {
     private fun newMemory(): LruCache<String, Bitmap> =
         if (maxMemoryCost > 0) object : LruCache<String, Bitmap>(maxMemoryCost.coerceAtMost(Int.MAX_VALUE.toLong()).toInt()) {
             override fun sizeOf(key: String, value: Bitmap) = value.byteCount
-        } else object : LruCache<String, Bitmap>(maxMemoryCount.coerceIn(1, Int.MAX_VALUE.toLong()).toInt()) {
+        } else object : LruCache<String, Bitmap>(if (maxMemoryCount <= 0) Int.MAX_VALUE else maxMemoryCount.coerceAtMost(Int.MAX_VALUE.toLong()).toInt()) {
             override fun sizeOf(key: String, value: Bitmap) = 1
         }
 
@@ -67,7 +67,7 @@ class CYLImageCache(diskCachePath: String) {
      */
     internal fun memoryCallbacks() = object : android.content.ComponentCallbacks2 {
         override fun onTrimMemory(level: Int) {
-            if (level >= android.content.ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW && level != android.content.ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN) clearMemory()
+            if (level == android.content.ComponentCallbacks2.TRIM_MEMORY_RUNNING_CRITICAL) clearMemory()
             if (level == android.content.ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN) deleteOldFilesWithCompletion(null)
         }
         override fun onConfigurationChanged(newConfig: android.content.res.Configuration) {}
@@ -127,7 +127,11 @@ class CYLImageCache(diskCachePath: String) {
         BitmapFactory.decodeByteArray(data, 0, data.size)?.let { storeInMemory(it, key) }
         if (!shouldCacheImagesOnDisk) return
         File(diskCachePath).mkdirs()
-        File(diskCachePath, key).writeBytes(data)
+        // [EN] Written whole, then renamed, so a reader never sees half a file (iOS writes atomically). [CN] 先完整写入再重命名，读取方不会看到不完整的文件（iOS 为原子写入）。
+        val target = File(diskCachePath, key)
+        val temporary = File(diskCachePath, "$key.tmp")
+        temporary.writeBytes(data)
+        if (!temporary.renameTo(target)) { target.delete(); temporary.renameTo(target) }
     }
 
     private fun storeInMemory(bitmap: Bitmap, key: String) {
@@ -136,7 +140,7 @@ class CYLImageCache(diskCachePath: String) {
             memory.put(key, bitmap)
             // [EN] As NSCache: the count limit and the cost limit apply together; the eldest go first. [CN] 与 NSCache 相同：数量上限与占用上限同时生效，最旧的先删除。
             val order = memory.snapshot().keys.toList()
-            order.take((order.size - maxMemoryCount.coerceAtLeast(1)).coerceAtLeast(0).toInt()).forEach { memory.remove(it) }
+            if (maxMemoryCount > 0) order.take((order.size - maxMemoryCount).coerceAtLeast(0).toInt()).forEach { memory.remove(it) }
         }
     }
 

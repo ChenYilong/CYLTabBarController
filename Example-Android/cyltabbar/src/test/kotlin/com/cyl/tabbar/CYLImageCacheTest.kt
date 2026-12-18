@@ -147,4 +147,11 @@ class CYLImageCacheTest {
         Thread.sleep(300)
         assertEquals(0, File(old.diskCachePath).listFiles()!!.size)
     }
+
+    @Test
+    fun zeroCountMeansNoCountLimit() {
+        val cache = cache().apply { shouldCacheImagesOnDisk = false; maxMemoryCount = 0 }
+        (1..5).forEach { cache.storeImageData(png(), "https://example.com/$it.png") }
+        assertNotNull(cache.imageFromCacheForURL("https://example.com/1.png"))
+    }
 }
