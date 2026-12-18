@@ -20,9 +20,9 @@ class CYLPlayerSupportsFlagsTest {
     fun aPlayerThatSaysNothingSupportsNothing() {
         val activity = Robolectric.buildActivity(Activity::class.java).setup().get()
         val player = object : CYLTabBarItemAnimationBasePlayer(android.view.View(activity)) {
-            override fun play() {}
-            override fun showLastFrame() {}
-            override fun stop() {}
+            override fun play() { /* [EN] Not played in this test. [CN] 本测试不播放。 */ }
+            override fun showLastFrame() { /* [EN] Not used. [CN] 未使用。 */ }
+            override fun stop() { /* [EN] Not used. [CN] 未使用。 */ }
         }
         assertFalse(player.supportsSpeed)
         assertFalse(player.supportsLoops)
@@ -39,5 +39,27 @@ class CYLPlayerSupportsFlagsTest {
         assertFalse(player.supportsSpeed)
         assertFalse(player.supportsProgress)
         assertFalse(player.supportsColors)
+    }
+
+    @Test
+    fun notifyPlaybackEndedCallsOnEndedUnlessThePlayerLoops() {
+        val activity = Robolectric.buildActivity(Activity::class.java).setup().get()
+        val player = object : CYLTabBarItemAnimationBasePlayer(android.view.View(activity)) {
+            override var loops: Boolean = false
+            override fun play() { /* [EN] Not played in this test. [CN] 本测试不播放。 */ }
+            override fun showLastFrame() { /* [EN] Not used. [CN] 未使用。 */ }
+            override fun stop() { /* [EN] Not used. [CN] 未使用。 */ }
+        }
+        var ended = 0
+        player.onEnded = { ended++ }
+        player.notifyPlaybackEnded()
+        assertTrue(ended == 1)
+        player.loops = true
+        player.notifyPlaybackEnded()
+        assertTrue("a looping player never ends", ended == 1)
+        player.onEnded = null
+        player.loops = false
+        player.notifyPlaybackEnded()
+        assertTrue(ended == 1)
     }
 }

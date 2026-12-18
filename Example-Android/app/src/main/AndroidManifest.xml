@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
+    <!-- [EN] The network tab icons (CYLImageCache) and remote configurations download over HTTPS; the library leaves the permission to the app (as HarmonyOS). [CN] 网络 Tab 图标（CYLImageCache）与远程配置通过 HTTPS 下载；库不声明该权限，由 App 声明（与鸿蒙一致）。 -->
+    <uses-permission android:name="android.permission.INTERNET" />
+
     <application
         android:allowBackup="false"
         android:dataExtractionRules="@xml/data_extraction_rules"

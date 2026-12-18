@@ -7,15 +7,30 @@ import android.view.MenuItem
 import android.view.View
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
+import com.cyl.tabbar.CYLColors
 import com.cyl.tabbar.CYLConstants
 import com.cyl.tabbar.CYLEnums
+import com.cyl.tabbar.CYLImageLoadOptions
+import com.cyl.tabbar.CYLImages
+import com.cyl.tabbar.CYLNotificationCenter
 import com.cyl.tabbar.CYLPlusButton
 import com.cyl.tabbar.CYLTabBarController
 import com.cyl.tabbar.CYLTabBarCoverImageView
 import com.cyl.tabbar.CYLTabBarIndicator
 import com.cyl.tabbar.CYLTabBarScrollMode
+import com.cyl.tabbar.cyl_isChildViewControllerPlusButton
+import com.cyl.tabbar.cyl_isPlusControl
+import com.cyl.tabbar.cyl_isSelected
 import com.cyl.tabbar.cyl_navigationTitleFollowsTabBarItemTitle
+import com.cyl.tabbar.cyl_tabBarChildViewControllerIndex
+import com.cyl.tabbar.cyl_tabBarItemDisplayName
+import com.cyl.tabbar.cyl_tabBarItemVisibleIndex
+import com.cyl.tabbar.cyl_tabLabel
+import com.cyl.tabbar.cyl_takeSnapshot
+import com.cyl.tabbar.cyl_topmostViewController
 import com.cyl.tabbar.cylShowBadgeValue
+
+private var notificationToken: CYLNotificationCenter.Token? = null
 
 /**
  * [EN] The iOS library's own sample file (shared as an asset) creates a `CYLTabBarController`: the tabs for Android and
@@ -30,6 +45,40 @@ class MainActivity : AppCompatActivity() {
 
     private var controller: CYLTabBarController? = null
 
+    /**
+     * [EN] Logs what the extension helpers answer on this device (`CYLColors`, `CYLImages`, the control helpers, the snapshot and the
+     *      topmost page) under the tag `CYLDemoParity`: `adb logcat -s CYLDemoParity`. [CN] 以 `CYLDemoParity` 为标签记录扩展方法在本设备上的结果。
+     */
+    private fun logParityValues(controller: CYLTabBarController) {
+        val bar = controller.tabBar
+        val tag = "CYLDemoParity"
+        val blue = CYLColors.cyl_systemBlueColor
+        android.util.Log.i(tag, "systemBlue light=%08X dark=%08X resolved=%08X".format(blue.resolve(false), blue.resolve(true), blue.resolve(bar)))
+        val buttons = bar.tabBarButtonArray
+        android.util.Log.i(tag, "tabs=%d plusIndex=%d plusWidth=%.1f itemWidth=%.1f".format(bar.cyl_tabbarItemsCount, bar.cyl_plusButtonIndex, bar.cyl_plusButtonWidth, bar.cyl_tabBarItemWidth))
+        android.util.Log.i(tag, buttons.joinToString(" ") { "[%s child=%d visible=%d selected=%s]".format(it.cyl_tabBarItemDisplayName, it.cyl_tabBarChildViewControllerIndex, it.cyl_tabBarItemVisibleIndex, it.cyl_isSelected) })
+        android.util.Log.i(tag, "plus isPlusControl=%s childPlus=%s label=%s".format(bar.plusButton?.cyl_isPlusControl, bar.plusButton?.cyl_isChildViewControllerPlusButton, buttons.firstOrNull()?.cyl_tabLabel()?.text))
+        android.util.Log.i(tag, "snapshot=%s topmost=%s".format(bar.cyl_takeSnapshot()?.let { "${it.width}x${it.height}" }, cyl_topmostViewController()?.javaClass?.simpleName))
+        CYLImages.cyl_loadImageWithURL(this, "https://cdn-icons-png.flaticon.com/512/3132/3132732.png", CYLImageLoadOptions.RefreshCached) { bitmap ->
+            android.util.Log.i(tag, "loadImage refreshCached=%s".format(bitmap?.let { "${it.width}x${it.height}" }))
+            CYLImages.cyl_loadImageWithURL(this, "https://cdn-icons-png.flaticon.com/512/3132/3132732.png", CYLImageLoadOptions.FromCacheOnly) { cached ->
+                android.util.Log.i(tag, "loadImage fromCacheOnly=%s".format(cached?.let { "${it.width}x${it.height}" }))
+            }
+        }
+    }
+
+    /**
+     * [EN] Logs the tab bar notifications (`CYLTabBarLoginStateDidChangeNotification`, `CYLTabBarStyleTypeDidChangeNotification`,
+     *      `CYLTabBarItemWidthDidChangeNotification`, ...) under the tag `CYLDemoNotification`, once per process: `adb logcat -s CYLDemoNotification`.
+     * [CN] 以 `CYLDemoNotification` 为标签记录 TabBar 的通知，每个进程只注册一次：`adb logcat -s CYLDemoNotification`。
+     */
+    private fun logNotificationsOnce() {
+        if (notificationToken != null) return
+        notificationToken = CYLNotificationCenter.addObserver(null) { notification ->
+            if (notification.name.startsWith("CYLTabBar")) android.util.Log.i("CYLDemoNotification", notification.name)
+        }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         // [EN] The launch theme showed the launch picture; the app's own theme from here on. [CN] 启动主题显示启动图；此后使用应用自身主题。
         setTheme(R.style.Theme_CYLTabBarPages)
@@ -39,6 +88,7 @@ class MainActivity : AppCompatActivity() {
         // [EN] Image names come from the iOS example's asset catalog first. [CN] 图片名称先在 iOS 示例的资源目录中查找。
         DemoAssets.install()
         DemoTheme.registerOnce()
+        logNotificationsOnce()
         CYLPlusButton.registerPlusButton(DemoPlusButton.Provider)
         // [EN] A light / dark switch recreates the activity; the style chosen from the action bar stays, as on iOS. [CN] 切换深浅色会重建 Activity；ActionBar 中选择的样式保持不变，与 iOS 一致。
         showTabBar(savedInstanceState?.getString(STATE_STYLE)?.let { CYLEnums.CYLTabBarStyleType.valueOf(it) } ?: CYLEnums.CYLTabBarStyleType.Default)
@@ -71,6 +121,7 @@ class MainActivity : AppCompatActivity() {
         }
         this.controller = controller
         setContentView(controller.view)
+        controller.tabBar.post { logParityValues(controller) }
         // [EN] As in the iOS example: the action bar shows the selected page's tab title, also after it changes in place
         //      ("Change every title", skins, the plus button's title). The plus button's page follows the plus button's title.
         // [CN] 与 iOS 示例相同：ActionBar 显示选中页面的 Tab 标题，原地修改后（「Change every title」、皮肤、PlusButton 的标题）也会同步。

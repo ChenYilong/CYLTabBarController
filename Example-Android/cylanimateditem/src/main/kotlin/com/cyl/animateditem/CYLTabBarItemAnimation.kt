@@ -185,6 +185,16 @@ interface CYLTabBarItemAnimationPlayer {
      * [EN] Whether `applyColors` recolors this engine's animation (iOS `supportsColors`); false by default. [CN] `applyColors` 能否为该引擎的动画换色（iOS 的 `supportsColors`）；默认 false。
      */
     val supportsColors: Boolean get() = false
+    /**
+     * [EN] Called on the main thread when a play-once pass ends (iOS `onEnded`); null by default. A player that keeps no
+     *      callback (the default) ignores it; [CYLTabBarItemAnimationBasePlayer] keeps it. The item calls it at the end of
+     *      a pass, the same moment as `animationEndListener`.
+     * [CN] 只播放一次的一遍播放结束时在主线程调用（iOS 的 `onEnded`）；默认 null。不保存回调的播放器（默认）会忽略它；
+     *      [CYLTabBarItemAnimationBasePlayer] 会保存。条目在一遍播放结束时调用它，与 `animationEndListener` 同一时刻。
+     */
+    var onEnded: (() -> Unit)?
+        get() = null
+        set(@Suppress("UNUSED_PARAMETER") value) { /* [EN] Optional. [CN] 可选。 */ }
 }
 
 /**
@@ -193,6 +203,16 @@ interface CYLTabBarItemAnimationPlayer {
 abstract class CYLTabBarItemAnimationBasePlayer(animationView: View) : CYLTabBarItemAnimationPlayer {
     private val viewReference = WeakReference(animationView)
     override val animationView: View? get() = viewReference.get()
+    override var onEnded: (() -> Unit)? = null
+    /**
+     * [EN] `-notifyPlaybackEnded`, for subclasses: a play-once pass ended; calls [onEnded] on the main thread unless the player loops.
+     * [CN] 供子类调用：只播放一次的一遍播放结束；除非播放器在循环，否则在主线程调用 [onEnded]。
+     */
+    fun notifyPlaybackEnded() {
+        if (loops) return
+        val callback = onEnded ?: return
+        if (android.os.Looper.myLooper() == android.os.Looper.getMainLooper()) callback() else android.os.Handler(android.os.Looper.getMainLooper()).post(callback)
+    }
 }
 
 // MARK: - Animators 动画库

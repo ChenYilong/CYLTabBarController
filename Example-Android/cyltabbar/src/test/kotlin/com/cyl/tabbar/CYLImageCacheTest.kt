@@ -134,11 +134,12 @@ class CYLImageCacheTest {
         assertNotNull(cache.imageFromCacheForURL("https://example.com/2.png"))
     }
 
+    @Suppress("DEPRECATION")
     @Test
     fun aMemoryWarningEmptiesMemoryAndHidingTheUiDeletesOldFiles() {
         val cache = cache().apply { shouldCacheImagesOnDisk = false }
         cache.storeImageData(png(), "https://example.com/m.png")
-        cache.memoryCallbacks().onTrimMemory(android.content.ComponentCallbacks2.TRIM_MEMORY_RUNNING_CRITICAL)
+        cache.memoryCallbacks().onLowMemory()
         assertNull(cache.imageFromCacheForURL("https://example.com/m.png"))
         val old = cache()
         old.storeImageData(png(), "https://example.com/o.png")
@@ -146,5 +147,52 @@ class CYLImageCacheTest {
         old.memoryCallbacks().onTrimMemory(android.content.ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN)
         Thread.sleep(300)
         assertEquals(0, File(old.diskCachePath).listFiles()!!.size)
+    }
+
+    @Test
+    fun zeroCountMeansNoCountLimit() {
+        val cache = cache().apply { shouldCacheImagesOnDisk = false; maxMemoryCount = 0 }
+        (1..5).forEach { cache.storeImageData(png(), "https://example.com/$it.png") }
+        assertNotNull(cache.imageFromCacheForURL("https://example.com/1.png"))
+    }
+
+    @Test
+    fun loadDataDownloadsOnceThenReadsTheDisk() {
+        val source = folder.newFile("remote.png").apply { writeBytes(png()) }
+        val url = source.toURI().toString()
+        val cache = cache()
+        assertEquals(png().size, cache.loadData(url)!!.size)
+        assertTrue("kept on disk", cache.totalDiskSize() > 0)
+        source.delete()
+        assertNotNull("the second read comes from the cache", cache.loadData(url))
+        assertNull("a missing file is a failed download", cache().loadData(folder.root.toURI().toString() + "absent.png"))
+    }
+
+    @Test
+    fun loadBitmapFollowsTheOptions() {
+        val source = folder.newFile("options.png").apply { writeBytes(png()) }
+        val url = source.toURI().toString()
+        val cache = cache()
+        assertNull("from cache only never downloads", cache.loadBitmap(url, CYLImageLoadOptions.FromCacheOnly))
+        assertNotNull(cache.loadBitmap(url, CYLImageLoadOptions.Default))
+        assertTrue("kept on disk", cache.totalDiskSize() > 0)
+        assertNotNull("now cached", cache.loadBitmap(url, CYLImageLoadOptions.FromCacheOnly))
+        source.writeBytes(png(Color.BLUE))
+        val refreshed = cache.loadBitmap(url, CYLImageLoadOptions.RefreshCached)!!
+        assertEquals(Color.BLUE, refreshed.getPixel(0, 0))
+    }
+
+    @Test
+    fun memoryCacheOnlySkipsTheDiskAndAvoidMemoryCacheSkipsMemory() {
+        val source = folder.newFile("flags.png").apply { writeBytes(png()) }
+        val url = source.toURI().toString()
+        val memoryOnly = cache()
+        assertNotNull(memoryOnly.loadBitmap(url, CYLImageLoadOptions.MemoryCacheOnly))
+        assertEquals(0L, memoryOnly.totalDiskSize())
+        val diskOnly = CYLImageCache(File(folder.root, "disk-only").path)
+        assertNotNull(diskOnly.loadBitmap(url, CYLImageLoadOptions.AvoidMemoryCache))
+        assertTrue(diskOnly.totalDiskSize() > 0)
+        diskOnly.clearMemory()
+        assertNotNull("read back from the disk", diskOnly.imageFromCacheForURL(url))
     }
 }

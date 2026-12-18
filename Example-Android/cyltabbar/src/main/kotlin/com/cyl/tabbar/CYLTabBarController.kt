@@ -1304,7 +1304,7 @@ open class CYLTabBarController(val activity: FragmentActivity) {
 
     private fun decodeDrawable(url: String): android.graphics.drawable.Drawable? = try {
         val bytes = when {
-            url.startsWith("http") -> java.net.URI(url).toURL().openStream().use { it.readBytes() }
+            url.startsWith("http") -> CYLImageCache.sharedImageCache(activity).loadData(url)
             else -> CYLTabBarItemAnimationFiles.openLocal(activity, url)?.use { it.readBytes() }
         }
         when (bytes) {
