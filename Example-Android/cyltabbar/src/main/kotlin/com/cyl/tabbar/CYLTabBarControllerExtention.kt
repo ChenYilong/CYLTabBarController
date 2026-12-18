@@ -245,6 +245,16 @@ private val View.cyl_tabBar: CYLTabBar? get() = parent as? CYLTabBar
 /** [EN] `-[UIControl cyl_isChildViewControllerPlusButton]`: the plus button that has its own page. [CN] 带有自己页面的 PlusButton。 */
 val View.cyl_isChildViewControllerPlusButton: Boolean get() = this is CYLPlusButton && cyl_tabBar?.hasPlusChildViewController() == true
 
+/**
+ * [EN] `-[NSObject cyl_isPlusViewControllerAdded:]`: whether the plus child page of this controller's tab bar context is among `viewControllers`
+ *      (false without a plus button page). iOS asks it of any object; Android asks the controller, which owns the context.
+ * [CN] 此控制器 TabBar 上下文的 PlusButton 子页面是否在 `viewControllers` 中（没有 PlusButton 页面时为 false）。iOS 可向任意对象询问；Android 向持有该上下文的控制器询问。
+ */
+fun CYLTabBarController.cyl_isPlusViewControllerAdded(viewControllers: List<androidx.fragment.app.Fragment>?): Boolean {
+    val plusPage = CYLPlusButton.plusChildViewControllerForTabBarContext(tabBar.context_) ?: return false
+    return viewControllers.orEmpty().any { it === plusPage }
+}
+
 /** [EN] `-[UIControl cyl_isSelected]`: whether the bar shows the selection on this control. [CN] TabBar 是否在该控件上显示选中状态。 */
 val View.cyl_isSelected: Boolean get() = cyl_tabBar?.cyl_selectedControl === this
 
@@ -314,6 +324,60 @@ fun View.cyl_imageView(): android.widget.ImageView? = (this as? android.view.Vie
 /** [EN] `-[UIView cyl_imageViewInTabBarButton]` and `cyl_tabImageView`: the icon of the tab button this view is or contains. [CN] 本视图所是或所含的 Tab 按钮的图标。 */
 fun View.cyl_tabImageView(): android.widget.ImageView? = cyl_allSubviews().firstOrNull { it.cyl_isTabImageView } as? android.widget.ImageView
 fun View.cyl_imageViewInTabBarButton(): android.widget.ImageView? = cyl_tabImageView()
+
+// MARK: - Finding the badge and background views 查找角标与背景视图
+
+/**
+ * [EN] `-[UIView cyl_isTabBadgeView]`: the badge view of a tab. iOS finds UIKit's own badge; Android has no system badge, the badge of a
+ *      tab is the library's [CYLBadgeView].
+ * [CN] 是否为 Tab 的角标视图。iOS 找的是 UIKit 自带的角标；Android 没有系统角标，Tab 的角标就是本库的 [CYLBadgeView]。
+ */
+val View.cyl_isTabBadgeView: Boolean get() = this is CYLBadgeView
+
+/** [EN] `-[UIView cyl_tabBadgeView]`: the first badge view in this view's tree, null when none. [CN] 本视图树中第一个角标视图，没有则为 null。 */
+fun View.cyl_tabBadgeView(): View? = cyl_allSubviews().firstOrNull { it.cyl_isTabBadgeView }
+
+/**
+ * [EN] `-[UIView cyl_isTabBackgroundView]`: the view behind the tabs of a [CYLTabBar] (`cyl_backgroundView`). A bar that never made it has none:
+ *      asking does not add it.
+ * [CN] 是否为 [CYLTabBar] 中 Tab 后面的背景视图（`cyl_backgroundView`）。从未创建它的 TabBar 没有背景视图：查询不会添加它。
+ */
+val View.cyl_isTabBackgroundView: Boolean get() = (parent as? CYLTabBar)?.cyl_createdBackgroundView === this
+
+/** [EN] `-[UIView cyl_tabBackgroundView]`: the background view among the direct children, null when none. [CN] 直接子视图中的背景视图，没有则为 null。 */
+fun View.cyl_tabBackgroundView(): View? = (this as? android.view.ViewGroup)?.let { group -> (0 until group.childCount).map { group.getChildAt(it) }.firstOrNull { it.cyl_isTabBackgroundView } }
+
+/** [EN] `-[UIView cyl_tabShadowImageView]`: the line at the top of a [CYLTabBar] (`cyl_shadowImageView`). [CN] [CYLTabBar] 顶部的线条（`cyl_shadowImageView`）。 */
+fun View.cyl_tabShadowImageView(): View? = (this as? CYLTabBar)?.cyl_shadowImageView
+
+/** [EN] `-[UIView cyl_tabEffectView]`: the effect view behind the tabs of a [CYLTabBar] (`cyl_backgroundEffect`), null when none. [CN] [CYLTabBar] 中 Tab 后面的效果视图（`cyl_backgroundEffect`），没有则为 null。 */
+fun View.cyl_tabEffectView(): View? = (this as? CYLTabBar)?.cyl_effectView
+
+/** [EN] `-[UIView cyl_tabBadgeBackgroundView]` (deprecated): `cyl_tabBackgroundView`. [CN] 已废弃：即 `cyl_tabBackgroundView`。 */
+@Suppress("kotlin:S1133")
+@Deprecated("Use cyl_tabBackgroundView", ReplaceWith("cyl_tabBackgroundView()"))
+fun View.cyl_tabBadgeBackgroundView(): View? = cyl_tabBackgroundView()
+
+/** [EN] `-[UIView cyl_tabBadgeBackgroundSeparator]` (deprecated): `cyl_tabShadowImageView`. [CN] 已废弃：即 `cyl_tabShadowImageView`。 */
+@Suppress("kotlin:S1133")
+@Deprecated("Use cyl_tabShadowImageView", ReplaceWith("cyl_tabShadowImageView()"))
+fun View.cyl_tabBadgeBackgroundSeparator(): View? = cyl_tabShadowImageView()
+
+/**
+ * [EN] `+[UIView cyl_tabBadgePointViewWithClolor:radius:]` (deprecated; the name keeps the iOS typo): a hidden round view of `color`, `radius` dp
+ *      in radius (a fixed size, not constraints).
+ * [CN] 已废弃（名称沿用 iOS 的拼写错误）：颜色为 `color`、半径为 `radius`（dp）的圆形视图，初始隐藏（固定尺寸，不使用约束）。
+ */
+@Suppress("kotlin:S1133")
+@Deprecated("Use the badge of CYLBadgeProtocol", ReplaceWith("cylShowBadge()"))
+fun cyl_tabBadgePointViewWithClolor(context: Context, @ColorInt color: Int, radius: Float): View {
+    val size = (radius * 2 * context.resources.displayMetrics.density).toInt()
+    return View(context).apply {
+        layoutParams = android.view.ViewGroup.LayoutParams(size, size)
+        background = android.graphics.drawable.GradientDrawable().apply { shape = android.graphics.drawable.GradientDrawable.OVAL; setColor(color) }
+        visibility = View.INVISIBLE
+    }
+}
 
 /**
  * [EN] `-[UIView cyl_takeSnapshotWithoutViews:]`: a bitmap of this view with `hideViews` hidden; each one is restored afterwards (a view hidden

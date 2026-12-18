@@ -393,6 +393,14 @@ open class CYLPlusButton(context: Context) : FrameLayout(context), CYLBadgeHosti
         val titleTop = if (imageView.drawable == null && background != null) (height - titleHeight) / 2 else height - titleHeight
         titleLabel.layout(0, titleTop, width, titleTop + titleHeight)
         selectedContent?.layout(0, 0, width, height)
+        cyl_tabButtonReplacement()?.let { replacement ->
+            // [EN] A view of `cyl_replaceTab...` / `cyl_coverTab...`: centered on the icon (on the button for isTabButton), moved by its offset (translation). [CN] `cyl_replaceTab...` / `cyl_coverTab...` 的视图：居中于图标（isTabButton 时为按钮），再按偏移（translation）移动。
+            val view = replacement.view
+            view.measure(MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED), MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED))
+            val centerX = width / 2
+            val centerY = if (replacement.isTabButton) height / 2 else (imageView.top + imageView.bottom) / 2
+            view.layout(centerX - view.measuredWidth / 2, centerY - view.measuredHeight / 2, centerX + view.measuredWidth / 2, centerY + view.measuredHeight / 2)
+        }
         // [EN] Badges sit on the icon's top-right corner plus `cylBadgeCenterOffset`, as on the tab buttons. [CN] 角标位于图标右上角并加上 `cylBadgeCenterOffset`，与 Tab 按钮相同。
         val density = resources.displayMetrics.density
         val state = cylBadgeState
