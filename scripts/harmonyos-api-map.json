@@ -1672,7 +1672,7 @@
   "CYLAnimatedItemView -adaptedOnGlass:kind:": "`CYLAnimatedItemView.adaptedOnGlass(color, kind)` (forwards to `adaptedForContrast`) (built; emulator check pending / 已编译，模拟器验证待做)",
   "CYLAnimatedItemView -startCountdown": "`CYLAnimatedItemController.startCountdown()` (verified on emulator: Mate 70 Pro HarmonyOS 6.0.1 API 21, 2026-12-19 / 已在模拟器验证) screenshot: https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/harmonyos-parity-batch1-b.png",
   "CYLAnimatedItemView -resetCountdown": "`CYLAnimatedItemController.resetCountdown()` (verified on emulator: Mate 70 Pro HarmonyOS 6.0.1 API 21, 2026-12-19 / 已在模拟器验证) screenshot: https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/harmonyos-parity-batch1-b.png",
-  "CYLAnimatedItemView -refreshCountdown": "`CYLAnimatedItemController.refreshCountdown()` (built; emulator check pending / 已编译，模拟器验证待做)
+  "CYLAnimatedItemView -refreshCountdown": "`CYLAnimatedItemController.refreshCountdown()` (built; emulator check pending / 已编译，模拟器验证待做)",
   "CYLAnimatedItemView +isLiquidGlassActive": "`CYLLiquidGlass.isActive()` (built; emulator check pending / 已编译，模拟器验证待做)",
   "CYLAnimatedItemView liquidGlassActiveOverride": "`CYLLiquidGlass.activeOverride` (built; emulator check pending / 已编译，模拟器验证待做)",
   "CYLAnimatedItemView inheritedAnimationTint": "`CYLAnimatedItemView.stackAnimationTint` (set by `CYLAnimatedItemStackView`) (built; emulator check pending / 已编译，模拟器验证待做)",
@@ -1704,5 +1704,5 @@
   "CYLAnimatedItemStackView dividerColor": "`CYLAnimatedItemStackModel.dividerColor` (cylanimateditem) (verified on emulator: Mate 70 Pro HarmonyOS 6.0.1 API 21, 2026-12-19 / 已在模拟器验证) screenshot: https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/harmonyos-parity-batch1-b.png",
   "CYLAnimatedItemStackView dividerLength": "`CYLAnimatedItemStackModel.dividerLength` (cylanimateditem) (verified on emulator: Mate 70 Pro HarmonyOS 6.0.1 API 21, 2026-12-19 / 已在模拟器验证) screenshot: https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/harmonyos-parity-batch1-b.png",
   "CYLAnimatedItemStackView showsDividers": "`CYLAnimatedItemStackModel.showsDividers` (cylanimateditem) (verified on emulator: Mate 70 Pro HarmonyOS 6.0.1 API 21, 2026-12-19 / 已在模拟器验证) screenshot: https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/harmonyos-parity-batch1-b.png",
-  "CYLAnimatedItemStackView dividerSpacingBefore": "`CYLAnimatedItemStackModel.dividerSpacingBefore` (cylanimateditem) (built; emulator check pending / 已编译，模拟器验证待做)
+  "CYLAnimatedItemStackView dividerSpacingBefore": "`CYLAnimatedItemStackModel.dividerSpacingBefore` (cylanimateditem) (built; emulator check pending / 已编译，模拟器验证待做)"
 }
