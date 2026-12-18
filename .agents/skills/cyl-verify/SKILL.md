@@ -182,6 +182,10 @@ configuration manifest. Taps with axe are often swallowed under load: prefer the
 
 - **Before every run of the iOS Simulator** (`xcrun simctl boot`, `xcodebuild test`, installing and launching an app,
   opening Simulator.app, simulator screenshots), AI agents first run `scripts/free-ram.sh` to free up RAM.
+- **`simslim` (Mobai) first in the local CI dry run (added 2026-12-18, owner; `docs/instructions/ci-cd.md` rule 23).** Simulator
+  debugging and screenshots of the dry run use `simslim`: `command -v simslim`, else `brew install mobai-app/tap/simslim` (on an arm64 Mac with
+  the Intel `brew` first in PATH, `/opt/homebrew/bin/brew`). Slim only your own simulator by UDID (`simslim on <udid>`), restore it with
+  `simslim off <udid>` when done, never touch another session's simulator; fall back to `xcrun simctl` and say why.
 - It never asks for a password: `purge` runs through `sudo -n`, and is skipped with a hint when the maintainer has not
   run the one-time `scripts/free-ram.sh --install` (a sudoers rule that allows only `/usr/sbin/purge`). Never type,
   store or ask for a password to work around that; continue without the purge and mention the hint.

@@ -158,3 +158,14 @@ tag; read this file whenever a task has to wait for a CI result. The commands pe
     - **Where it is enforced:** `scripts/version-floor.sh check <x.y.z>` is called by `scripts/release.sh bump` and `check-tag` (so also `scripts/release-tag.sh` and `scripts/publish-platforms.sh`, for every platform), by the `Release` workflow and by the `check` job of `publish-platforms.yml`. Versions are compared number by number (1.99.100 is lower than 1.100.0). `release.sh bump` also sets the same version in the npm, pub.dev and ohpm packages (`scripts/bump-package-versions.sh`, tested offline by `scripts/test-bump-package-versions.sh`), so `publish-platforms.sh` finds the tag in each of them.
     - **A floor that cannot be read is a failure**, never a pass (rule 11: UNKNOWN is not green). `VERSION_FLOOR_FILE` and `VERSION_FLOOR_URL` override the source for tests and mirrors; never set them in a real release.
     - **Tests:** `sh scripts/test-version-floor.sh` (no network); the `shellcheck` job of `ios.yml` runs it. A project that copies the scripts keeps the URL: the floor is always this repository's master.
+23. **Simulator work in the local CI dry run uses `simslim` (Mobai) first (added 2026-12-18, owner).** Applies to the dry run of rule 20 and
+    to every simulator step it needs: boot, install, launch, debugging, screenshots.
+    - **Read first.** Read this file in full (rule 15), then operate. For example work, read `docs/instructions/examples.md` in full first.
+    - **Install when missing.** Check `command -v simslim`. If it is not found, install it: `brew install mobai-app/tap/simslim`. On an
+      arm64 Mac whose first `brew` is the Intel one (`/usr/local/bin/brew` fails with "The arm64 architecture is required"), use
+      `/opt/homebrew/bin/brew install mobai-app/tap/simslim`. It needs Xcode with an iOS Simulator runtime. Checked 2026-12-18: `simslim 0.18.0`, `simslim list` works.
+    - **Use it first.** Slim only a simulator of this session, by its UDID, before the dry run uses it: `simslim on <udid>` (it disables
+      background daemons, so more simulators fit on the Mac; see `simslim --help`). Boot, install, debug and take screenshots on that slimmed simulator. Restore
+      it with `simslim off <udid>` when the task ends, or delete a simulator the session created. Never slim, restore or reboot a simulator of another session.
+    - **Fallback.** If `simslim` cannot be installed or fails on the runtime, say why in the report (rule 18) and use `xcrun simctl` with the
+      rules of `cyl-verify` ("Running the simulator"). Still run `scripts/free-ram.sh` first.
