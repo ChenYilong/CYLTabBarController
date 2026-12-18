@@ -23,6 +23,7 @@ JSON 中的符号在头文件中已不存在、或 JSON 中的状态无效时失
 import json
 import os
 import re
+import subprocess
 import sys
 
 # [EN] The separator row of the two-column tables. [CN] 两列表格的分隔行。
@@ -344,16 +345,13 @@ def with_navigation_of(existing, text):
 
 
 def android_sources():
-    """[EN] The text of every Kotlin and Java file under Example-Android/*/src/main (not tests, not build output). [CN] Example-Android/*/src/main 下全部 Kotlin 与 Java 文件的文本（不含测试与构建输出）。"""
+    """[EN] The text of every tracked Kotlin and Java file under Example-Android/*/src/main (not tests, not build output), so a checkout and a CI run read the same files. [CN] Example-Android/*/src/main 下全部已被 git 跟踪的 Kotlin 与 Java 文件的文本（不含测试与构建输出），这样本地与 CI 读取相同的文件。"""
+    listing = subprocess.run(['git', 'ls-files', 'Example-Android'], cwd=ROOT, capture_output=True, text=True, check=True).stdout.splitlines()
     chunks = []
-    for folder, names_, files in os.walk(os.path.join(ROOT, 'Example-Android')):
-        normalized = folder.replace(os.sep, '/')
-        if '/build' in normalized or '/src/main' not in normalized:
-            continue
-        for name in files:
-            if name.endswith(('.kt', '.java')):
-                with open(os.path.join(folder, name), encoding='utf-8', errors='ignore') as handle:
-                    chunks.append(handle.read())
+    for name in listing:
+        if '/src/main/' in name and name.endswith(('.kt', '.java')):
+            with open(os.path.join(ROOT, name), encoding='utf-8', errors='ignore') as handle:
+                chunks.append(handle.read())
     return '\n'.join(chunks)
 
 

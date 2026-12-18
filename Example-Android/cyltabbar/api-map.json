@@ -2834,7 +2834,7 @@
  },
  "CYLTabBarItemViewAnimator -initWithIdentifier:fileExtensions:attributeKeys:viewProvider:": {
   "status": "done",
-  "android": "CYLTabBarItemViewAnimator.initWithIdentifier"
+  "android": "CYLTabBarItemViewAnimator (constructor)"
  },
  "CYLTabBarItemViewAnimator viewProvider": {
   "status": "done",
