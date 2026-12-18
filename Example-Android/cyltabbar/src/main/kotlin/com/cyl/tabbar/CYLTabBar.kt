@@ -68,14 +68,28 @@ class CYLTabBarItemButton(context: Context, val item: CYLTabBarItem, val index: 
             field = value
             // [EN] Drawn above the icon, the animation view added later and the title. [CN] 绘制在图标、之后添加的动画视图与标题之上。
             value?.let { cover -> (cover.parent as? ViewGroup)?.removeView(cover); cover.translationZ = 1000f; addView(cover) }
-            val covered = value != null
-            iconView.alpha = if (covered) 0f else 1f
-            cyl_customIconView?.alpha = if (covered) 0f else 1f
-            cyl_tabBarItemAnimationView?.alpha = if (covered) 0f else 1f
-            titleLabel.alpha = if (covered) 0f else 1f
-            if (covered) cylClearBadge() else cylResumeBadge()
+            cyl_applyHiddenParts()
+            if (value != null) cylClearBadge() else cylResumeBadge()
             requestLayout()
         }
+
+    /**
+     * [EN] Hides what a cover or a replacement view takes the place of, shows it again when none is left: the icon, the animation and
+     *      the custom icon view for a replaced image view, those and the title for a cover or a replaced button
+     *      (`cyl_replaceTabImageViewWithNewView`, `cyl_coverTabImageViewOrTabButton`).
+     * [CN] 隐藏封面或替换视图所取代的内容，没有时重新显示：替换图片视图时是图标、动画与自定义图标视图，封面或替换整个按钮时再加上标题
+     *      （`cyl_replaceTabImageViewWithNewView`、`cyl_coverTabImageViewOrTabButton`）。
+     */
+    internal fun cyl_applyHiddenParts() {
+        val replacement = cyl_tabButtonReplacement()
+        val covered = cyl_coverView != null || replacement?.isCover == true
+        val iconHidden = covered || replacement != null
+        val titleHidden = covered || replacement?.isTabButton == true
+        iconView.alpha = if (iconHidden) 0f else 1f
+        cyl_customIconView?.alpha = if (iconHidden) 0f else 1f
+        cyl_tabBarItemAnimationView?.alpha = if (iconHidden) 0f else 1f
+        titleLabel.alpha = if (titleHidden) 0f else 1f
+    }
     /**
      * [EN] The view iOS puts the badge on: the tab's image view. Liquid Glass (UIKit's floating tab bar) draws it 22 pt
      *      square; the other styles at the image's size, within the icon box. Centered on the icon.
@@ -252,6 +266,14 @@ class CYLTabBarItemButton(context: Context, val item: CYLTabBarItem, val index: 
             val coverCenterX = width / 2
             val coverCenterY = height / 2
             cover.layout(coverCenterX - cover.measuredWidth / 2, coverCenterY - cover.measuredHeight / 2, coverCenterX + cover.measuredWidth / 2, coverCenterY + cover.measuredHeight / 2)
+        }
+        cyl_tabButtonReplacement()?.let { replacement ->
+            // [EN] A view of `cyl_replaceTab...` / `cyl_coverTab...`: centered on the icon (on the button for isTabButton), moved by its offset (translation). [CN] `cyl_replaceTab...` / `cyl_coverTab...` 的视图：居中于图标（isTabButton 时为按钮），再按偏移（translation）移动。
+            val view = replacement.view
+            view.measure(MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED), MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED))
+            val centerX = if (replacement.isTabButton) width / 2 else iconLeft + iconSize / 2
+            val centerY = if (replacement.isTabButton) height / 2 else iconTop + iconSize / 2
+            view.layout(centerX - view.measuredWidth / 2, centerY - view.measuredHeight / 2, centerX + view.measuredWidth / 2, centerY + view.measuredHeight / 2)
         }
         cyl_tabBarItemAnimationView?.let { animation ->
             // [EN] The animation view sits where the icon is, at its own size. [CN] 动画视图位于图标处，使用自己的尺寸。
@@ -846,7 +868,12 @@ class CYLTabBar(context: Context) : ViewGroup(context) {
     /**
      * [EN] `cyl_backgroundView`: a full-size view behind the tabs, for a background color, image or drawable. [CN] Tab 后面的全尺寸视图，用于背景颜色、图片或 drawable。
      */
-    val cyl_backgroundView: View by lazy { View(context).also { addView(it, 0) } }
+    val cyl_backgroundView: View get() = backgroundViewLazy.value
+    private val backgroundViewLazy = lazy { View(context).also { addView(it, 0) } }
+    /**
+     * [EN] [cyl_backgroundView] if it was made already, else null: the finder `cyl_tabBackgroundView` must not add a view to the bar. [CN] 已创建的 [cyl_backgroundView]，否则为 null：查找方法 `cyl_tabBackgroundView` 不能向 TabBar 添加视图。
+     */
+    internal val cyl_createdBackgroundView: View? get() = if (backgroundViewLazy.isInitialized()) backgroundViewLazy.value else null
     private var effectView: View? = null
     /**
      * [EN] `cyl_effectViews`: the effect views behind the tabs (the blur of `cyl_backgroundEffect`). [CN] Tab 后面的效果视图（`cyl_backgroundEffect` 的模糊）。
@@ -986,6 +1013,7 @@ class CYLTabBar(context: Context) : ViewGroup(context) {
         val controller = tabBarController ?: return
         // [EN] A cover belongs to its tab, not to one button view: it moves to the rebuilt button, as iOS puts it back. [CN] 封面属于 Tab 而非某个按钮视图：随重建移到新按钮上，与 iOS 放回封面一致。
         val covers = buttons.map { button -> button.cyl_coverView.also { button.cyl_coverView = null } }
+        val replacements = buttons.map { button -> button.cyl_tabButtonReplacement()?.also { button.cyl_detachTabButtonReplacement() } }
         val oldButtons = buttons.toList()
         val oldPlus = plusButton
         for (button in buttons) removeView(button)
@@ -1014,6 +1042,7 @@ class CYLTabBar(context: Context) : ViewGroup(context) {
         cyl_moreButton = null
         cyl_updateMoreButton()
         covers.forEachIndexed { index, cover -> if (cover != null) buttons.getOrNull(index)?.cyl_coverView = cover }
+        replacements.forEachIndexed { index, replacement -> if (replacement != null) buttons.getOrNull(index)?.cyl_attachTabButtonReplacement(replacement) }
         cyl_carryBadgesOver(oldButtons, oldPlus)
     }
 

@@ -24,8 +24,15 @@ object CYLLocalization {
      * [EN] `context` with [language] applied, or `context` itself when it follows the device. [CN] 应用 [language] 后的 `context`；跟随设备时为 `context` 本身。
      */
     @JvmStatic
-    fun localizedContext(context: Context): Context {
-        val tag = language ?: return context
+    fun localizedContext(context: Context): Context = localizedContext(context, language)
+
+    /**
+     * [EN] `context` in the language `tag` (a BCP 47 tag such as "ar"), or `context` itself when `tag` is null (the device language).
+     * [CN] 使用语言 `tag`（BCP 47 标签，如 "ar"）的 `context`；`tag` 为 null（设备语言）时为 `context` 本身。
+     */
+    @JvmStatic
+    fun localizedContext(context: Context, tag: String?): Context {
+        if (tag == null) return context
         val configuration = Configuration(context.resources.configuration)
         configuration.setLocale(Locale.forLanguageTag(tag))
         return context.createConfigurationContext(configuration)

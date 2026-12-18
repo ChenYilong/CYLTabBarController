@@ -18,7 +18,15 @@ import com.cyl.tabbar.CYLTabBarController
 import com.cyl.tabbar.CYLTabBarCoverImageView
 import com.cyl.tabbar.CYLTabBarIndicator
 import com.cyl.tabbar.CYLTabBarScrollMode
+import com.cyl.animateditem.CYLOffset
+import com.cyl.tabbar.CYLLocalizedString
+import com.cyl.tabbar.cyl_coverTabImageViewOrTabButton
 import com.cyl.tabbar.cyl_isChildViewControllerPlusButton
+import com.cyl.tabbar.cyl_replaceTabImageViewWithNewView
+import com.cyl.tabbar.cyl_tabBackgroundView
+import com.cyl.tabbar.cyl_tabBadgeView
+import com.cyl.tabbar.cyl_tabButtonCoverView
+import com.cyl.tabbar.cyl_tabShadowImageView
 import com.cyl.tabbar.cyl_isPlusControl
 import com.cyl.tabbar.cyl_isSelected
 import com.cyl.tabbar.cyl_navigationTitleFollowsTabBarItemTitle
@@ -65,6 +73,57 @@ class MainActivity : AppCompatActivity() {
                 android.util.Log.i(tag, "loadImage fromCacheOnly=%s".format(cached?.let { "${it.width}x${it.height}" }))
             }
         }
+    }
+
+    /**
+     * [EN] Device check of the parity members (`adb shell am start -n com.cyl.tabbar.demo/.MainActivity --ez cylParityDemo true`): the
+     *      `supports…` flags of the players the tabs have, the badge and background finders, a replaced icon, a covered tab and
+     *      `CYLLocalizedString`, written under the tag `CYLDemoParity` and shown as a readout over the page. Off unless the extra is set.
+     * [CN] 对照表成员的真机检查（`adb shell am start -n com.cyl.tabbar.demo/.MainActivity --ez cylParityDemo true`）：Tab 播放器的 `supports…`
+     *      标志、角标与背景视图查找、被替换的图标、被覆盖的 Tab 与 `CYLLocalizedString`，以 `CYLDemoParity` 为标签记录，并作为读数显示在页面上。未设置该
+     *      extra 时关闭。
+     */
+    private fun showParityReadout(controller: CYLTabBarController) {
+        val bar = controller.tabBar
+        val buttons = bar.tabBarButtonArray
+        fun marker(text: String, color: Int) = android.widget.TextView(this).apply {
+            this.text = text; setTextColor(android.graphics.Color.WHITE); setBackgroundColor(color); textSize = 11f; setPadding(8, 2, 8, 2)
+        }
+        buttons.getOrNull(0)?.cylShowBadgeValue("3")
+        buttons.getOrNull(1)?.cyl_coverTabImageViewOrTabButton(false, marker("COVER", 0xFFC0392B.toInt()), CYLOffset.zero, true, 0f) { replaced, _, view ->
+            android.util.Log.i("CYLDemoParity", "cover replaced=%s isCoverView=%s".format(replaced, view.cyl_tabButtonCoverView))
+        }
+        buttons.getOrNull(2)?.cyl_replaceTabImageViewWithNewView(marker("NEW", 0xFF2874A6.toInt()), CYLOffset(0f, 0f), true) { replaced, _, _ ->
+            android.util.Log.i("CYLDemoParity", "replaceImageView replaced=%s".format(replaced))
+        }
+        // [EN] The tabs of this demo are static images: two items playing a GIF and a Lottie file give the players whose flags are read. [CN] 本 Demo 的 Tab 是静态图片：两个分别播放 GIF 与 Lottie 文件的 item 提供要读取标志的播放器。
+        val items = listOf("GIF" to "file:///android_asset/cyl_tab_sample_animated.gif", "Lottie" to "file:///android_asset/green_lottie_tab_discover.json").map { (name, url) ->
+            name to com.cyl.animateditem.CYLAnimatedItemView(this).apply { animationURL = url; title = name }
+        }
+        val readout = android.widget.TextView(this).apply {
+            textSize = 10f; setTextColor(android.graphics.Color.WHITE); setPadding(12, 8, 12, 8); contentDescription = "Parity readout"
+        }
+        fun refresh() {
+            val flags = items.map { (name, item) ->
+                item.animationPlayer?.let { "%s player %s: speed=%s loops=%s progress=%s colors=%s".format(name, it.javaClass.simpleName, it.supportsSpeed, it.supportsLoops, it.supportsProgress, it.supportsColors) } ?: "$name: no player"
+            }
+            val lines = flags + listOf(
+                "badgeView=%s".format(bar.cyl_tabBadgeView()?.javaClass?.simpleName),
+                "tabBackgroundView=%s shadow=%s".format(bar.cyl_tabBackgroundView(), bar.cyl_tabShadowImageView()?.javaClass?.simpleName),
+                "CYLLocalizedString(plus)=%s / more=%s".format(CYLLocalizedString(this, "加号按钮"), CYLLocalizedString(this, "更多")),
+            )
+            lines.forEach { android.util.Log.i("CYLDemoParity", it) }
+            readout.text = lines.joinToString("\n")
+        }
+        // [EN] Below the action bar (96 dp). [CN] 位于 ActionBar 下方（96 dp）。
+        val panel = android.widget.LinearLayout(this).apply {
+            orientation = android.widget.LinearLayout.VERTICAL; setBackgroundColor(0xCC000000.toInt())
+            addView(android.widget.LinearLayout(context).apply { items.forEach { (_, item) -> addView(item, android.widget.LinearLayout.LayoutParams(160, 160)) } })
+            addView(readout)
+        }
+        addContentView(panel, android.widget.FrameLayout.LayoutParams(android.widget.FrameLayout.LayoutParams.MATCH_PARENT, android.widget.FrameLayout.LayoutParams.WRAP_CONTENT, android.view.Gravity.TOP)
+            .apply { topMargin = (96 * resources.displayMetrics.density).toInt() })
+        panel.postDelayed({ refresh() }, 2500)
     }
 
     /**
@@ -122,6 +181,8 @@ class MainActivity : AppCompatActivity() {
         this.controller = controller
         setContentView(controller.view)
         controller.tabBar.post { logParityValues(controller) }
+        // [EN] After the tab animations loaded, so the players are there. [CN] 等 Tab 动画加载后，播放器才存在。
+        if (intent.getBooleanExtra("cylParityDemo", false)) controller.tabBar.postDelayed({ showParityReadout(controller) }, 4000)
         // [EN] As in the iOS example: the action bar shows the selected page's tab title, also after it changes in place
         //      ("Change every title", skins, the plus button's title). The plus button's page follows the plus button's title.
         // [CN] 与 iOS 示例相同：ActionBar 显示选中页面的 Tab 标题，原地修改后（「Change every title」、皮肤、PlusButton 的标题）也会同步。
