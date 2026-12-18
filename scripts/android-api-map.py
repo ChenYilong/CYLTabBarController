@@ -20,9 +20,11 @@ JSON 中的符号在头文件中已不存在、或 JSON 中的状态无效时失
 状态：done（行为相同）、partial（部分行为，见说明）、planned（尚未移植）、n/a（仅 iOS：UIKit、Lottie / PAG / Rive 运行库、扁平样式的 KVC、
 液态玻璃等，不计入完成率）。完成率 = (done + 0.5 * partial) / (所有非 n/a 的符号)。
 """
+import difflib
 import json
 import os
 import re
+import subprocess
 import sys
 
 # [EN] The separator row of the two-column tables. [CN] 两列表格的分隔行。
@@ -61,12 +63,19 @@ def selector_of(declaration):
     return kind + selector
 
 
+def tracked_symlinks():
+    """[EN] The paths git tracks as symbolic links (mode 120000): a checkout with symlinks resolves them to a second copy of a header, one without (Windows) leaves a text file, so they are left out on every system. [CN] git 以符号链接（模式 120000）跟踪的路径：支持符号链接的检出会把它们解析为头文件的第二份副本，不支持的（Windows）只留下文本文件，所以在所有系统上都排除。"""
+    listing = subprocess.run(['git', 'ls-files', '-s', 'CYLTabBarController'], cwd=ROOT, capture_output=True, text=True, check=True).stdout.splitlines()
+    return {line.split('\t', 1)[1] for line in listing if line.startswith('120000')}
+
+
 def public_headers():
     headers = []
+    links = tracked_symlinks()
     for folder, _, files in os.walk(HEADERS_ROOT):
         for name in files:
             path = os.path.relpath(os.path.join(folder, name), ROOT).replace(os.sep, '/')  # [EN] '/' on every OS, as PRIVATE. [CN] 各系统统一用 '/'。
-            if name.endswith('.h') and path not in PRIVATE and not name.startswith('_'):
+            if name.endswith('.h') and path not in PRIVATE and path not in links and not name.startswith('_'):
                 headers.append(path)
     return sorted(headers)
 
@@ -344,16 +353,13 @@ def with_navigation_of(existing, text):
 
 
 def android_sources():
-    """[EN] The text of every Kotlin and Java file under Example-Android/*/src/main (not tests, not build output). [CN] Example-Android/*/src/main 下全部 Kotlin 与 Java 文件的文本（不含测试与构建输出）。"""
+    """[EN] The text of every tracked Kotlin and Java file under Example-Android/*/src/main (not tests, not build output), so a checkout and a CI run read the same files. [CN] Example-Android/*/src/main 下全部已被 git 跟踪的 Kotlin 与 Java 文件的文本（不含测试与构建输出），这样本地与 CI 读取相同的文件。"""
+    listing = subprocess.run(['git', 'ls-files', 'Example-Android'], cwd=ROOT, capture_output=True, text=True, check=True).stdout.splitlines()
     chunks = []
-    for folder, names_, files in os.walk(os.path.join(ROOT, 'Example-Android')):
-        normalized = folder.replace(os.sep, '/')
-        if '/build' in normalized or '/src/main' not in normalized:
-            continue
-        for name in files:
-            if name.endswith(('.kt', '.java')):
-                with open(os.path.join(folder, name), encoding='utf-8', errors='ignore') as handle:
-                    chunks.append(handle.read())
+    for name in listing:
+        if '/src/main/' in name and name.endswith(('.kt', '.java')):
+            with open(os.path.join(ROOT, name), encoding='utf-8', errors='ignore') as handle:
+                chunks.append(handle.read())
     return '\n'.join(chunks)
 
 
@@ -393,6 +399,9 @@ def check(rows, mapping, text, problems):
     if without_navigation(current).rstrip('\n') != without_navigation(text).rstrip('\n'):
         problems.append('%s is out of date: run python3 scripts/android-api-map.py' % os.path.relpath(DOC_PATH, ROOT))
         print(problems[-1])
+        # [EN] The first differing lines, so a CI log shows what differs. [CN] 前几处不同的行，让 CI 日志显示差异所在。
+        differences = difflib.unified_diff(without_navigation(current).rstrip('\n').splitlines(), without_navigation(text).rstrip('\n').splitlines(), 'committed', 'generated', lineterm='', n=0)
+        print('\n'.join(list(differences)[:30]))
     if not problems:
         print('docs/Android-API-Map.md is up to date (%d symbols, score %d).' % (len(rows), score(rows, mapping)[0]))
     return 1 if problems else 0
