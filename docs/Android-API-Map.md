@@ -17,7 +17,7 @@
 | 中文 | English |
 |:---|:---|
 | iOS 库的每个公开符号（公开头文件中的类、协议、方法、属性、常量、枚举、函数）及其 Android 版本（`Example-Android/cyltabbar`，Kotlin 与 Java）。状态：done 行为相同；partial 部分行为（见说明）；planned 尚未移植；n/a 仅 iOS（UIKit、扁平样式、液态玻璃、Core Animation 等），不计入完成率。 | Every public symbol of the iOS library (classes, protocols, methods, properties, constants, enums and functions of the public headers) with its Android version (`Example-Android/cyltabbar`, Kotlin and Java). Status: done, the same behavior; partial, part of it (see the note); planned, not ported yet; n/a, iOS only (UIKit, FlatDesign, Liquid Glass, Core Animation...), left out of the score. |
-| **迁移完成率：99 / 100**（done + 0.5 × partial，共 1096 个计入的符号；done 1079、partial 17、planned 0、n/a 388）。 | **Migration score: 99 / 100** (done + 0.5 × partial over 1096 counted symbols; done 1079, partial 17, planned 0, n/a 388). |
+| **迁移完成率：99 / 100**（done + 0.5 × partial，共 1114 个计入的符号；done 1097、partial 17、planned 0、n/a 370）。 | **Migration score: 99 / 100** (done + 0.5 × partial over 1114 counted symbols; done 1097, partial 17, planned 0, n/a 370). |
 
 ## 目录 / Contents
 
@@ -1696,24 +1696,24 @@
 | iOS API | Android API | 状态 Status | 说明 / Note |
 |:---|:---|:---|:---|
 | `CYLImageLoadOptions` | — | n/a | UIKit view / control / color / image / navigation helpers |
-| `CYLImageCacheExpireType` | — | n/a | UIKit view / control / color / image / navigation helpers |
-| `CYLImageCache` | — | n/a | UIKit view / control / color / image / navigation helpers |
-| `CYLImageCache` `+sharedImageCache` | — | n/a | UIKit view / control / color / image / navigation helpers |
-| `CYLImageCache` `shouldCacheImagesInMemory` | — | n/a | UIKit view / control / color / image / navigation helpers |
-| `CYLImageCache` `shouldCacheImagesOnDisk` | — | n/a | UIKit view / control / color / image / navigation helpers |
-| `CYLImageCache` `maxMemoryCount` | — | n/a | UIKit view / control / color / image / navigation helpers |
-| `CYLImageCache` `maxMemoryCost` | — | n/a | UIKit view / control / color / image / navigation helpers |
-| `CYLImageCache` `maxDiskAge` | — | n/a | UIKit view / control / color / image / navigation helpers |
-| `CYLImageCache` `diskCacheExpireType` | — | n/a | UIKit view / control / color / image / navigation helpers |
-| `CYLImageCache` `maxDiskSize` | — | n/a | UIKit view / control / color / image / navigation helpers |
-| `CYLImageCache` `diskCachePath` | — | n/a | UIKit view / control / color / image / navigation helpers |
-| `CYLImageCache` `downloadTimeout` | — | n/a | UIKit view / control / color / image / navigation helpers |
-| `CYLImageCache` `-imageFromCacheForURL:` | — | n/a | UIKit view / control / color / image / navigation helpers |
-| `CYLImageCache` `-removeImageForURL:` | — | n/a | UIKit view / control / color / image / navigation helpers |
-| `CYLImageCache` `-clearMemory` | — | n/a | UIKit view / control / color / image / navigation helpers |
-| `CYLImageCache` `-clearDiskOnCompletion:` | — | n/a | UIKit view / control / color / image / navigation helpers |
-| `CYLImageCache` `-deleteOldFilesWithCompletion:` | — | n/a | UIKit view / control / color / image / navigation helpers |
-| `CYLImageCache` `-totalDiskSize` | — | n/a | UIKit view / control / color / image / navigation helpers |
+| `CYLImageCacheExpireType` | `CYLImageCacheExpireType` | done |  |
+| `CYLImageCache` | `CYLImageCache` | done |  |
+| `CYLImageCache` `+sharedImageCache` | `CYLImageCache.sharedImageCache(context)` | done | takes a Context (the first call makes the cache); not wired into the network icon loading yet |
+| `CYLImageCache` `shouldCacheImagesInMemory` | `CYLImageCache.shouldCacheImagesInMemory` | done |  |
+| `CYLImageCache` `shouldCacheImagesOnDisk` | `CYLImageCache.shouldCacheImagesOnDisk` | done |  |
+| `CYLImageCache` `maxMemoryCount` | `CYLImageCache.maxMemoryCount` | done |  |
+| `CYLImageCache` `maxMemoryCost` | `CYLImageCache.maxMemoryCost` | done |  |
+| `CYLImageCache` `maxDiskAge` | `CYLImageCache.maxDiskAge` | done |  |
+| `CYLImageCache` `diskCacheExpireType` | `CYLImageCache.diskCacheExpireType` | done |  |
+| `CYLImageCache` `maxDiskSize` | `CYLImageCache.maxDiskSize` | done |  |
+| `CYLImageCache` `diskCachePath` | `CYLImageCache.diskCachePath` | done |  |
+| `CYLImageCache` `downloadTimeout` | `CYLImageCache.downloadTimeout` | done |  |
+| `CYLImageCache` `-imageFromCacheForURL:` | `CYLImageCache.imageFromCacheForURL` | done |  |
+| `CYLImageCache` `-removeImageForURL:` | `CYLImageCache.removeImageForURL` | done |  |
+| `CYLImageCache` `-clearMemory` | `CYLImageCache.clearMemory` | done |  |
+| `CYLImageCache` `-clearDiskOnCompletion:` | `CYLImageCache.clearDiskOnCompletion` | done |  |
+| `CYLImageCache` `-deleteOldFilesWithCompletion:` | `CYLImageCache.deleteOldFilesWithCompletion` | done |  |
+| `CYLImageCache` `-totalDiskSize` | `CYLImageCache.totalDiskSize` | done |  |
 | `UIImage(CYLTabBarControllerExtention)` | — | n/a | UIKit view / control / color / image / navigation helpers |
 | `UIImage(CYLTabBarControllerExtention)` `+cyl_imageWithColor:size:` | — | n/a | UIKit view / control / color / image / navigation helpers |
 | `UIImage(CYLTabBarControllerExtention)` `+cyl_imageWithColor:size:cornerRadius:` | — | n/a | UIKit view / control / color / image / navigation helpers |

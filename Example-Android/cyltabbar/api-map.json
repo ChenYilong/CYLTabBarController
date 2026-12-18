@@ -792,76 +792,77 @@
   "android": "CYLGIFTabBarItemAnimator.animator"
  },
  "CYLImageCache": {
-  "status": "n/a",
-  "note": "UIKit view / control / color / image / navigation helpers"
+  "status": "done",
+  "android": "CYLImageCache"
  },
  "CYLImageCache +sharedImageCache": {
-  "status": "n/a",
-  "note": "UIKit view / control / color / image / navigation helpers"
+  "status": "done",
+  "android": "CYLImageCache.sharedImageCache(context)",
+  "note": "takes a Context (the first call makes the cache); not wired into the network icon loading yet"
  },
  "CYLImageCache -clearDiskOnCompletion:": {
-  "status": "n/a",
-  "note": "UIKit view / control / color / image / navigation helpers"
+  "status": "done",
+  "android": "CYLImageCache.clearDiskOnCompletion"
  },
  "CYLImageCache -clearMemory": {
-  "status": "n/a",
-  "note": "UIKit view / control / color / image / navigation helpers"
+  "status": "done",
+  "android": "CYLImageCache.clearMemory"
  },
  "CYLImageCache -deleteOldFilesWithCompletion:": {
-  "status": "n/a",
-  "note": "UIKit view / control / color / image / navigation helpers"
+  "status": "done",
+  "android": "CYLImageCache.deleteOldFilesWithCompletion"
  },
  "CYLImageCache -imageFromCacheForURL:": {
-  "status": "n/a",
-  "note": "UIKit view / control / color / image / navigation helpers"
+  "status": "done",
+  "android": "CYLImageCache.imageFromCacheForURL"
  },
  "CYLImageCache -removeImageForURL:": {
-  "status": "n/a",
-  "note": "UIKit view / control / color / image / navigation helpers"
+  "status": "done",
+  "android": "CYLImageCache.removeImageForURL"
  },
  "CYLImageCache -totalDiskSize": {
-  "status": "n/a",
-  "note": "UIKit view / control / color / image / navigation helpers"
+  "status": "done",
+  "android": "CYLImageCache.totalDiskSize"
  },
  "CYLImageCache diskCacheExpireType": {
-  "status": "n/a",
-  "note": "UIKit view / control / color / image / navigation helpers"
+  "status": "done",
+  "android": "CYLImageCache.diskCacheExpireType"
  },
  "CYLImageCache diskCachePath": {
-  "status": "n/a",
-  "note": "UIKit view / control / color / image / navigation helpers"
+  "status": "done",
+  "android": "CYLImageCache.diskCachePath"
  },
  "CYLImageCache downloadTimeout": {
-  "status": "n/a",
-  "note": "UIKit view / control / color / image / navigation helpers"
+  "status": "done",
+  "android": "CYLImageCache.downloadTimeout"
  },
  "CYLImageCache maxDiskAge": {
-  "status": "n/a",
-  "note": "UIKit view / control / color / image / navigation helpers"
+  "status": "done",
+  "android": "CYLImageCache.maxDiskAge"
  },
  "CYLImageCache maxDiskSize": {
-  "status": "n/a",
-  "note": "UIKit view / control / color / image / navigation helpers"
+  "status": "done",
+  "android": "CYLImageCache.maxDiskSize"
  },
  "CYLImageCache maxMemoryCost": {
-  "status": "n/a",
-  "note": "UIKit view / control / color / image / navigation helpers"
+  "status": "done",
+  "android": "CYLImageCache.maxMemoryCost"
  },
  "CYLImageCache maxMemoryCount": {
-  "status": "n/a",
-  "note": "UIKit view / control / color / image / navigation helpers"
+  "status": "done",
+  "android": "CYLImageCache.maxMemoryCount"
  },
  "CYLImageCache shouldCacheImagesInMemory": {
-  "status": "n/a",
-  "note": "UIKit view / control / color / image / navigation helpers"
+  "status": "done",
+  "android": "CYLImageCache.shouldCacheImagesInMemory"
  },
  "CYLImageCache shouldCacheImagesOnDisk": {
-  "status": "n/a",
-  "note": "UIKit view / control / color / image / navigation helpers"
+  "status": "done",
+  "android": "CYLImageCache.shouldCacheImagesOnDisk"
  },
  "CYLImageCacheExpireType": {
-  "status": "n/a",
-  "note": "UIKit view / control / color / image / navigation helpers"
+  "status": "done",
+  "android": "CYLImageCacheExpireType"
  },
  "CYLImageLoadOptions": {
   "status": "n/a",
