@@ -792,76 +792,80 @@
   "android": "CYLGIFTabBarItemAnimator.animator"
  },
  "CYLImageCache": {
-  "status": "n/a",
-  "note": "UIKit view / control / color / image / navigation helpers"
+  "status": "done",
+  "android": "CYLImageCache"
  },
  "CYLImageCache +sharedImageCache": {
-  "status": "n/a",
-  "note": "UIKit view / control / color / image / navigation helpers"
+  "status": "done",
+  "android": "CYLImageCache.sharedImageCache(context)",
+  "note": "takes a Context (the first call makes the cache); not wired into the network icon loading yet"
  },
  "CYLImageCache -clearDiskOnCompletion:": {
-  "status": "n/a",
-  "note": "UIKit view / control / color / image / navigation helpers"
+  "status": "done",
+  "android": "CYLImageCache.clearDiskOnCompletion"
  },
  "CYLImageCache -clearMemory": {
-  "status": "n/a",
-  "note": "UIKit view / control / color / image / navigation helpers"
+  "status": "done",
+  "android": "CYLImageCache.clearMemory",
+  "note": "also run by the memory and background callbacks of the shared cache"
  },
  "CYLImageCache -deleteOldFilesWithCompletion:": {
-  "status": "n/a",
-  "note": "UIKit view / control / color / image / navigation helpers"
+  "status": "done",
+  "android": "CYLImageCache.deleteOldFilesWithCompletion",
+  "note": "also run by the memory and background callbacks of the shared cache"
  },
  "CYLImageCache -imageFromCacheForURL:": {
-  "status": "n/a",
-  "note": "UIKit view / control / color / image / navigation helpers"
+  "status": "done",
+  "android": "CYLImageCache.imageFromCacheForURL"
  },
  "CYLImageCache -removeImageForURL:": {
-  "status": "n/a",
-  "note": "UIKit view / control / color / image / navigation helpers"
+  "status": "done",
+  "android": "CYLImageCache.removeImageForURL"
  },
  "CYLImageCache -totalDiskSize": {
-  "status": "n/a",
-  "note": "UIKit view / control / color / image / navigation helpers"
+  "status": "done",
+  "android": "CYLImageCache.totalDiskSize"
  },
  "CYLImageCache diskCacheExpireType": {
-  "status": "n/a",
-  "note": "UIKit view / control / color / image / navigation helpers"
+  "status": "partial",
+  "android": "CYLImageCache.diskCacheExpireType",
+  "note": "Android keeps no access date for plain files: both types use the modification date, AccessDate refreshes it on every read"
  },
  "CYLImageCache diskCachePath": {
-  "status": "n/a",
-  "note": "UIKit view / control / color / image / navigation helpers"
+  "status": "done",
+  "android": "CYLImageCache.diskCachePath"
  },
  "CYLImageCache downloadTimeout": {
-  "status": "n/a",
-  "note": "UIKit view / control / color / image / navigation helpers"
+  "status": "done",
+  "android": "CYLImageCache.downloadTimeout"
  },
  "CYLImageCache maxDiskAge": {
-  "status": "n/a",
-  "note": "UIKit view / control / color / image / navigation helpers"
+  "status": "done",
+  "android": "CYLImageCache.maxDiskAge"
  },
  "CYLImageCache maxDiskSize": {
-  "status": "n/a",
-  "note": "UIKit view / control / color / image / navigation helpers"
+  "status": "done",
+  "android": "CYLImageCache.maxDiskSize"
  },
  "CYLImageCache maxMemoryCost": {
-  "status": "n/a",
-  "note": "UIKit view / control / color / image / navigation helpers"
+  "status": "done",
+  "android": "CYLImageCache.maxMemoryCost"
  },
  "CYLImageCache maxMemoryCount": {
-  "status": "n/a",
-  "note": "UIKit view / control / color / image / navigation helpers"
+  "status": "done",
+  "android": "CYLImageCache.maxMemoryCount"
  },
  "CYLImageCache shouldCacheImagesInMemory": {
-  "status": "n/a",
-  "note": "UIKit view / control / color / image / navigation helpers"
+  "status": "done",
+  "android": "CYLImageCache.shouldCacheImagesInMemory"
  },
  "CYLImageCache shouldCacheImagesOnDisk": {
-  "status": "n/a",
-  "note": "UIKit view / control / color / image / navigation helpers"
+  "status": "done",
+  "android": "CYLImageCache.shouldCacheImagesOnDisk"
  },
  "CYLImageCacheExpireType": {
-  "status": "n/a",
-  "note": "UIKit view / control / color / image / navigation helpers"
+  "status": "done",
+  "android": "CYLImageCacheExpireType"
  },
  "CYLImageLoadOptions": {
   "status": "n/a",
@@ -1179,40 +1183,43 @@
   "android": "CYLTabBar.cyl_animationLottieImageWithSelectedControl"
  },
  "CYLTabBar(CYLTabBarControllerExtention) -cyl_cachedWidthOffsetWithIndex:": {
-  "status": "done",
-  "android": "CYLTabBar.cyl_cachedWidthOffsetWithIndex"
+  "status": "n/a",
+  "note": "UITabBar subview, layout-cache and platter lens internals; the Android tab bar lays out its own buttons"
  },
  "CYLTabBar(CYLTabBarControllerExtention) -cyl_cachedXOffsetWithIndex:": {
-  "status": "done",
-  "android": "CYLTabBar.cyl_cachedXOffsetWithIndex"
+  "status": "n/a",
+  "note": "UITabBar subview, layout-cache and platter lens internals; the Android tab bar lays out its own buttons"
  },
  "CYLTabBar(CYLTabBarControllerExtention) -cyl_hasPlusChildViewController": {
   "status": "done",
-  "android": "CYLTabBar.cyl_hasPlusChildViewController"
+  "android": "CYLTabBar.cyl_hasPlusChildViewController()"
  },
  "CYLTabBar(CYLTabBarControllerExtention) -cyl_normalContentControlFromSelectedContentControl:": {
-  "status": "done",
-  "android": "CYLTabBar.cyl_normalContentControlFromSelectedContentControl"
+  "status": "n/a",
+  "note": "UITabBar subview, layout-cache and platter lens internals; the Android tab bar lays out its own buttons"
  },
  "CYLTabBar(CYLTabBarControllerExtention) -cyl_originalTabBarButtons": {
-  "status": "done",
-  "android": "CYLTabBar.cyl_originalTabBarButtons"
+  "status": "partial",
+  "android": "CYLTabBar.tabBarButtonArray",
+  "note": "one button per tab, with no plus button; the plus button is `plusButton`"
  },
  "CYLTabBar(CYLTabBarControllerExtention) -cyl_selectedContentControlFromContentControl:": {
-  "status": "done",
-  "android": "CYLTabBar.cyl_selectedContentControlFromContentControl"
+  "status": "n/a",
+  "note": "UITabBar subview, layout-cache and platter lens internals; the Android tab bar lays out its own buttons"
  },
  "CYLTabBar(CYLTabBarControllerExtention) -cyl_selectedControl": {
   "status": "done",
-  "android": "CYLTabBar.cyl_selectedControl"
+  "android": "CYLTabBar.cyl_selectedControl",
+  "note": "checked on emulator-5558 (API 37) 2026-12-19: https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/android-parity-selected-control-emulator.png; unit test CYLTabBarParityMembersTest"
  },
  "CYLTabBar(CYLTabBarControllerExtention) -cyl_selectedIndex": {
-  "status": "done",
-  "android": "CYLTabBar.cyl_selectedIndex"
+  "status": "partial",
+  "android": "CYLTabBar.cyl_selectedIndex()",
+  "note": "the index among cyl_visibleControls, which leaves out the plus button"
  },
  "CYLTabBar(CYLTabBarControllerExtention) -cyl_shouldUpdateHiddenStatueForPlusButtonLabel": {
-  "status": "done",
-  "android": "CYLTabBar.cyl_shouldUpdateHiddenStatueForPlusButtonLabel"
+  "status": "n/a",
+  "note": "UITabBar subview, layout-cache and platter lens internals; the Android tab bar lays out its own buttons"
  },
  "CYLTabBar(CYLTabBarControllerExtention) -cyl_stopAnimationOfAllLottieView": {
   "status": "done",
@@ -1224,19 +1231,21 @@
  },
  "CYLTabBar(CYLTabBarControllerExtention) -cyl_subTabBarButtonsWithoutPlusButton": {
   "status": "done",
-  "android": "CYLTabBar.cyl_subTabBarButtonsWithoutPlusButton"
+  "android": "CYLTabBar.tabBarButtonArray"
  },
  "CYLTabBar(CYLTabBarControllerExtention) -cyl_tabBarButtonWithTabIndex:": {
   "status": "done",
   "android": "CYLTabBar.cyl_tabBarButtonWithTabIndex"
  },
  "CYLTabBar(CYLTabBarControllerExtention) -cyl_visibleControls": {
-  "status": "done",
-  "android": "CYLTabBar.cyl_visibleControls"
+  "status": "partial",
+  "android": "CYLTabBar.cyl_visibleControls()",
+  "note": "the visible tabs, then More; the plus button is `plusButton`"
  },
  "CYLTabBar(CYLTabBarControllerExtention) cyl_selectedControl": {
   "status": "done",
-  "android": "CYLTabBar.cyl_selectedControl"
+  "android": "CYLTabBar.cyl_selectedControl",
+  "note": "checked on emulator-5558 (API 37) 2026-12-19: https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/android-parity-selected-control-emulator.png; unit test CYLTabBarParityMembersTest"
  },
  "CYLTabBarAnimationColors": {
   "status": "done",
@@ -2379,7 +2388,7 @@
  },
  "CYLTabBarInteractiveTransition -initWithGestureRecognizer:": {
   "status": "done",
-  "android": "CYLTabBarInteractiveTransition.initWithGestureRecognizer",
+  "android": "CYLTabBarInteractiveTransition (constructor)",
   "note": "gestureRecognizer: CYLPanGestureRecognizer (the touches of a view)"
  },
  "CYLTabBarInteractiveTransition gestureRecognizer": {
@@ -2415,7 +2424,7 @@
  },
  "CYLTabBarItemAnimationBasePlayer -initWithAnimationView:": {
   "status": "done",
-  "android": "CYLTabBarItemAnimationBasePlayer.initWithAnimationView"
+  "android": "CYLTabBarItemAnimationBasePlayer (constructor)"
  },
  "CYLTabBarItemAnimationBasePlayer animationView": {
   "status": "done",
@@ -2448,7 +2457,7 @@
  },
  "CYLTabBarItemAnimationFactory -initWithRegistry:": {
   "status": "done",
-  "android": "CYLTabBarItemAnimationFactory.initWithRegistry"
+  "android": "CYLTabBarItemAnimationFactory (constructor)"
  },
  "CYLTabBarItemAnimationFactory registry": {
   "status": "done",
@@ -2838,7 +2847,8 @@
  },
  "CYLTabBarItemWidthDidChangeNotification": {
   "status": "done",
-  "android": "CYLConstants.CYLTabBarItemWidthDidChangeNotification"
+  "android": "CYLConstants.CYLTabBarItemWidthDidChangeNotification",
+  "note": "posted by the tab bar layout when the tab width changes"
  },
  "CYLTabBarItemsAttributesAddingAnimationFiles()": {
   "status": "done",
@@ -2861,7 +2871,8 @@
  },
  "CYLTabBarLoginStateDidChangeNotification": {
   "status": "done",
-  "android": "CYLConstants.CYLTabBarLoginStateDidChangeNotification"
+  "android": "CYLConstants.CYLTabBarLoginStateDidChangeNotification",
+  "note": "posted by every `cyl_loggedIn` set"
  },
  "CYLTabBarLottieDarkColors": {
   "status": "done",
@@ -3046,7 +3057,7 @@
  },
  "CYLTabBarPageRequest +requestWithPageIdentifier:attributes:": {
   "status": "done",
-  "android": "CYLTabBarPageRequest.requestWithPageIdentifier"
+  "android": "CYLTabBarPageRequest (constructor)"
  },
  "CYLTabBarPageRequest attributes": {
   "status": "done",
@@ -3078,11 +3089,11 @@
  },
  "CYLTabBarPageSourceAutomaticRegistration": {
   "status": "done",
-  "android": "CYLTabBarPageSource.AUTOMATICREGISTRATION"
+  "android": "CYLTabBarPageSource.AUTOMATIC"
  },
  "CYLTabBarPageSourceInstanceRegistry": {
   "status": "done",
-  "android": "CYLTabBarPageSource.INSTANCEREGISTRY"
+  "android": "CYLTabBarPageSource.INSTANCE"
  },
  "CYLTabBarPageSourceResolver": {
   "status": "done",
@@ -3090,7 +3101,7 @@
  },
  "CYLTabBarPageSourceSharedRegistry": {
   "status": "done",
-  "android": "CYLTabBarPageSource.SHAREDREGISTRY"
+  "android": "CYLTabBarPageSource.SHARED"
  },
  "CYLTabBarReselectBehavior": {
   "status": "done",
@@ -3156,7 +3167,7 @@
  },
  "CYLTabBarSkippedTab +skippedTabWithReason:pageIdentifier:attributes:detail:": {
   "status": "done",
-  "android": "CYLTabBarSkippedTab.skippedTabWithReason"
+  "android": "CYLTabBarSkippedTab (constructor)"
  },
  "CYLTabBarSkippedTab attributes": {
   "status": "done",
@@ -3188,7 +3199,7 @@
  },
  "CYLTabBarSlideTransitionAnimator -initWithTargetEdge:": {
   "status": "done",
-  "android": "CYLTabBarSlideTransitionAnimator.initWithTargetEdge"
+  "android": "CYLTabBarSlideTransitionAnimator (constructor)"
  },
  "CYLTabBarSlideTransitionAnimator duration": {
   "status": "done",
@@ -3205,7 +3216,8 @@
  },
  "CYLTabBarStyleTypeDidChangeNotification": {
   "status": "done",
-  "android": "CYLConstants.CYLTabBarStyleTypeDidChangeNotification"
+  "android": "CYLConstants.CYLTabBarStyleTypeDidChangeNotification",
+  "note": "posted when `tabBarStyleType` changes"
  },
  "CYLTabBarTheme": {
   "status": "done",
@@ -6076,34 +6088,32 @@
   "note": "computed inside the item, not a separate function"
  },
  "CYLTabBarItemAnimationPlayer supportsSpeed": {
-  "status": "partial",
-  "android": "CYLAnimatedItemPlayer.supportsSpeed",
-  "note": "on the item: a tab button is a CYLAnimatedItemView, so `button.animatedItemPlayer`"
+  "status": "done",
+  "android": "CYLTabBarItemAnimationPlayer.supportsSpeed; CYLAnimatedItemPlayer.supportsSpeed",
+  "note": "each engine's player overrides it (false by default)"
  },
  "CYLTabBarItemAnimationPlayer supportsLoops": {
-  "status": "partial",
-  "android": "CYLAnimatedItemPlayer.supportsLoops",
-  "note": "on the item: a tab button is a CYLAnimatedItemView, so `button.animatedItemPlayer`"
+  "status": "done",
+  "android": "CYLTabBarItemAnimationPlayer.supportsLoops; CYLAnimatedItemPlayer.supportsLoops",
+  "note": "each engine's player overrides it (false by default)"
  },
  "CYLTabBarItemAnimationPlayer supportsProgress": {
-  "status": "partial",
-  "android": "CYLAnimatedItemPlayer.supportsProgress",
-  "note": "on the item: a tab button is a CYLAnimatedItemView, so `button.animatedItemPlayer`"
+  "status": "done",
+  "android": "CYLTabBarItemAnimationPlayer.supportsProgress; CYLAnimatedItemPlayer.supportsProgress",
+  "note": "each engine's player overrides it (false by default)"
  },
  "CYLTabBarItemAnimationPlayer supportsColors": {
-  "status": "partial",
-  "android": "CYLAnimatedItemPlayer.supportsColors",
-  "note": "on the item: a tab button is a CYLAnimatedItemView, so `button.animatedItemPlayer`"
+  "status": "done",
+  "android": "CYLTabBarItemAnimationPlayer.supportsColors; CYLAnimatedItemPlayer.supportsColors",
+  "note": "each engine's player overrides it (false by default)"
  },
  "CYLTabBarItemAnimationPlayer playing": {
-  "status": "partial",
-  "android": "CYLAnimatedItemPlayer.isPlaying",
-  "note": "on the item: a tab button is a CYLAnimatedItemView, so `button.animatedItemPlayer`"
+  "status": "done",
+  "android": "CYLTabBarItemAnimationPlayer.isPlaying; CYLAnimatedItemPlayer.isPlaying"
  },
  "CYLTabBarItemAnimationPlayer speed": {
-  "status": "partial",
-  "android": "CYLTabBarItemAnimationPlayer.animationSpeed; CYLAnimatedItemPlayer.speed",
-  "note": "on the item: a tab button is a CYLAnimatedItemView, so `button.animatedItemPlayer`"
+  "status": "done",
+  "android": "CYLTabBarItemAnimationPlayer.animationSpeed; CYLAnimatedItemPlayer.speed"
  },
  "CYLTabBarItemAnimationPlayer onEnded": {
   "status": "partial",
@@ -6111,9 +6121,8 @@
   "note": "on the item: a tab button is a CYLAnimatedItemView, so `button.animatedItemPlayer`"
  },
  "CYLTabBarItemAnimationPlayer -applyColors:": {
-  "status": "partial",
-  "android": "CYLAnimatedItemPlayer.applyColors(colors)",
-  "note": "on the item: a tab button is a CYLAnimatedItemView, so `button.animatedItemPlayer`"
+  "status": "done",
+  "android": "CYLTabBarItemAnimationPlayer.applyColors(colors, configuration); CYLAnimatedItemPlayer.applyColors(colors)"
  },
  "CYLTabBarItemAnimationBasePlayer onEnded": {
   "status": "partial",
@@ -6129,5 +6138,25 @@
   "android": "CYLTabBarController.configurationWithRemoteConfigValues / CYLTabBarConfiguration.configurationWithRemoteConfigValues",
   "note": "Firebase Remote Config values without Firebase (docs/Configuration-File.md); NoTabs when no tab is left",
   "status": "done"
+ },
+ "CYLTabBarItemAnimationPlayer -pausePlayback": {
+  "status": "done",
+  "android": "CYLTabBarItemAnimationPlayer.pause",
+  "note": "named `pause()` / `resume()`; Lottie, GIF and SVGA override them, PAG not device-checked"
+ },
+ "CYLTabBarItemAnimationPlayer -resumePlayback": {
+  "status": "done",
+  "android": "CYLTabBarItemAnimationPlayer.resume",
+  "note": "named `pause()` / `resume()`; Lottie, GIF and SVGA override them, PAG not device-checked"
+ },
+ "CYLPlusButtonCurrentWidth()": {
+  "status": "done",
+  "android": "CYLTabBar.CYLPlusButtonCurrentWidth()",
+  "note": "returns CYLTabBar.CYLPlusButtonWidth (dp)"
+ },
+ "CYLTabBarItemAnimationPrepareShownTabTint()": {
+  "status": "partial",
+  "android": "CYLAnimatedItemView.refreshAnimationTint()",
+  "note": "internal to the tab button: the item counts the colours of the file on screen (CYLAnimationColorCount) itself, not a separate function"
  }
 }

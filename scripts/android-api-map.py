@@ -343,15 +343,45 @@ def with_navigation_of(existing, text):
     return text
 
 
+def android_sources():
+    """[EN] The text of every Kotlin and Java file under Example-Android/*/src/main (not tests, not build output). [CN] Example-Android/*/src/main 下全部 Kotlin 与 Java 文件的文本（不含测试与构建输出）。"""
+    chunks = []
+    for folder, names_, files in os.walk(os.path.join(ROOT, 'Example-Android')):
+        normalized = folder.replace(os.sep, '/')
+        if '/build' in normalized or '/src/main' not in normalized:
+            continue
+        for name in files:
+            if name.endswith(('.kt', '.java')):
+                with open(os.path.join(folder, name), encoding='utf-8', errors='ignore') as handle:
+                    chunks.append(handle.read())
+    return '\n'.join(chunks)
+
+
+def missing_android_symbols(entry, sources):
+    """[EN] The names of a `done` entry's Android symbols that are in no source file. [CN] `done` 条目中不在任何源文件里的 Android 符号名。"""
+    missing = []
+    for part in entry['android'].split(';'):
+        names = re.findall(r'[A-Za-z_]\w*', part.split('(')[0])
+        if names and not re.search(r'\b' + re.escape(names[-1]) + r'\b', sources):
+            missing.append(names[-1])
+    return missing
+
+
 def problems_of(rows, mapping):
-    """[EN] Entries of the map that are not public symbols, or have an unknown status. [CN] 不是公开符号或状态未知的条目。"""
+    """[EN] Entries of the map that are not public symbols, have an unknown status, or are `done` with an Android symbol that is in no source file. [CN] 不是公开符号、状态未知、或状态为 done 但 Android 符号不在任何源文件中的条目。"""
     problems = []
     keys = {row['key'] for row in rows}
+    sources = None
     for key, entry in mapping.items():
         if key not in keys:
             problems.append('api-map.json: %s is not a public iOS symbol' % key)
         if entry.get('status') not in STATUSES:
             problems.append('api-map.json: %s has the status %r; use one of %s' % (key, entry.get('status'), ', '.join(STATUSES)))
+        if entry.get('status') != 'done' or entry.get('android') in (None, '', '—'):
+            continue
+        sources = android_sources() if sources is None else sources
+        for name in missing_android_symbols(entry, sources):
+            problems.append('api-map.json: %s is done, but %r is in no Android source file' % (key, name))
     return problems
 
 

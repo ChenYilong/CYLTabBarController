@@ -323,11 +323,13 @@ open class CYLTabBarController(val activity: FragmentActivity) {
      */
     var tabBarStyleType: CYLEnums.CYLTabBarStyleType = CYLEnums.CYLTabBarStyleType.Default
         set(value) {
+            val changed = field != value
             field = value
             tabBar.styleRenderer = CYLTabBarStyleRenderer.forStyle(value)
             cylSyncThemeInterfaceStyle()
             ViewCompat.requestApplyInsets(view)
             view.requestLayout()
+            if (changed) CYLNotificationCenter.post(CYLConstants.CYLTabBarStyleTypeDidChangeNotification, this)
         }
     /**
      * [EN] `context`: selects the plus button (`CYLPlusButtonSubclassing.tabBarContext`). [CN] 选择 PlusButton 的 context。
@@ -1520,12 +1522,16 @@ open class CYLTabBarController(val activity: FragmentActivity) {
             loginPreferences().edit().putBoolean(LOGGED_IN_KEY, value).apply()
             // [EN] As iOS: logging out while a tab that needs login is selected selects the first tab that does not.
             // [CN] 与 iOS 相同：选中需要登录的 Tab 时退出登录，会选中第一个不需要登录的 Tab。
-            if (value) return
-            fun requiresLogin(page: Fragment) = delegate?.tabBarController_requiresLoginToSelectViewController(this, page) ?: cyl_isLoginRequiredForViewController(page)
-            val selected = viewControllers.getOrNull(selectedIndex) ?: return
-            if (!requiresLogin(selected)) return
-            viewControllers.indexOfFirst { !requiresLogin(it) }.takeIf { it >= 0 }?.let { selectedIndex = it }
+            if (!value) leaveTabRequiringLoginIfNeeded()
+            // [EN] As iOS (`CYLTabBarLoginStateDidChangeNotification`): posted for every set, after the tab was left. [CN] 与 iOS 相同：每次设置都发送，在离开 Tab 之后。
+            CYLNotificationCenter.post(CYLConstants.CYLTabBarLoginStateDidChangeNotification, this)
         }
+    private fun leaveTabRequiringLoginIfNeeded() {
+        fun requiresLogin(page: Fragment) = delegate?.tabBarController_requiresLoginToSelectViewController(this, page) ?: cyl_isLoginRequiredForViewController(page)
+        val selected = viewControllers.getOrNull(selectedIndex) ?: return
+        if (!requiresLogin(selected)) return
+        viewControllers.indexOfFirst { !requiresLogin(it) }.takeIf { it >= 0 }?.let { selectedIndex = it }
+    }
     private fun loginPreferences() = activity.getSharedPreferences(LOGIN_PREFERENCES, android.content.Context.MODE_PRIVATE)
     /**
      * [EN] `cyl_loginStateProvider`: your app's own login state. [CN] App 自己的登录状态。

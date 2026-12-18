@@ -280,8 +280,8 @@ export interface CYLAnimatedItemPlayback {
    */
   showsLastFrameWhenSelected?: boolean;
   /**
-   * [EN] UNVERIFIED (static, 2026-12-05). Where an unselected item rests (0...1, iOS / Android `animationRestingProgress`). Absent = 0.
-   * [CN] 未验证（静态编写，2026-12-05）。未选中条目停留的进度（0...1，对应 iOS / Android `animationRestingProgress`）。缺省为 0。
+   * [EN] Checked on the Mate 70 Pro emulator (2026-12-19, entry ParityBatch1 page). Where an unselected item rests (0...1, iOS / Android `animationRestingProgress`). Absent = 0.
+   * [CN] 已在 Mate 70 Pro 模拟器验证（2026-12-19，entry 的 ParityBatch1 页面）。未选中条目停留的进度（0...1，对应 iOS / Android `animationRestingProgress`）。缺省为 0。
    */
   restingProgress?: number;
 }

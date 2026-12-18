@@ -1,0 +1,150 @@
+package com.cyl.tabbar
+
+import android.graphics.Bitmap
+import android.graphics.Color
+import androidx.test.core.app.ApplicationProvider
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertSame
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.rules.TemporaryFolder
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import java.io.ByteArrayOutputStream
+import java.io.File
+
+/**
+ * [EN] `CYLImageCache`, the memory and disk cache of the images loaded by URL (the Android twin of the iOS class).
+ * [CN] `CYLImageCache`：通过 URL 加载的图片的内存与磁盘缓存（iOS 同名类在 Android 上的对应）。
+ */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [34])
+class CYLImageCacheTest {
+    @get:Rule val folder = TemporaryFolder()
+
+    private fun png(color: Int = Color.RED): ByteArray {
+        val bitmap = Bitmap.createBitmap(4, 4, Bitmap.Config.ARGB_8888).apply { eraseColor(color) }
+        return ByteArrayOutputStream().also { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }.toByteArray()
+    }
+
+    private fun cache() = CYLImageCache(File(folder.root, "images").path)
+
+    @Test
+    fun defaultsMatchIOS() {
+        val cache = cache()
+        assertTrue(cache.shouldCacheImagesInMemory && cache.shouldCacheImagesOnDisk)
+        assertEquals(100L, cache.maxMemoryCount)
+        assertEquals(0L, cache.maxMemoryCost)
+        assertEquals(7.0 * 24 * 60 * 60, cache.maxDiskAge, 0.0)
+        assertEquals(CYLImageCacheExpireType.AccessDate, cache.diskCacheExpireType)
+        assertEquals(0L, cache.maxDiskSize)
+        assertEquals(15.0, cache.downloadTimeout, 0.0)
+    }
+
+    @Test
+    fun sharedCacheLivesInTheAppCacheFolder() {
+        val context = ApplicationProvider.getApplicationContext<android.content.Context>()
+        val shared = CYLImageCache.sharedImageCache(context)
+        assertSame(shared, CYLImageCache.sharedImageCache(context))
+        assertTrue(shared.diskCachePath.replace(File.separatorChar, '/').endsWith("CYLTabBarController/RemoteImages"))
+    }
+
+    @Test
+    fun memoryThenDiskThenGone() {
+        val cache = cache()
+        assertNull(cache.imageFromCacheForURL("https://example.com/a.png"))
+        assertNull(cache.imageFromCacheForURL(null))
+        cache.storeImageData(png(), "https://example.com/a.png")
+        val fromMemory = cache.imageFromCacheForURL("https://example.com/a.png")
+        assertNotNull(fromMemory)
+        cache.clearMemory()
+        assertNotNull("read back from disk", cache.imageFromCacheForURL("https://example.com/a.png"))
+        assertTrue(cache.totalDiskSize() > 0)
+        cache.removeImageForURL("https://example.com/a.png")
+        assertNull(cache.imageFromCacheForURL("https://example.com/a.png"))
+        assertEquals(0L, cache.totalDiskSize())
+    }
+
+    @Test
+    fun diskCachingCanBeTurnedOff() {
+        val cache = cache().apply { shouldCacheImagesOnDisk = false }
+        cache.storeImageData(png(), "https://example.com/b.png")
+        assertEquals(0L, cache.totalDiskSize())
+        assertNotNull(cache.imageFromCacheForURL("https://example.com/b.png"))
+        cache.shouldCacheImagesInMemory = false
+        cache.clearMemory()
+        assertNull(cache.imageFromCacheForURL("https://example.com/b.png"))
+    }
+
+    @Test
+    fun memoryCountEvictsTheOldest() {
+        val cache = cache().apply { shouldCacheImagesOnDisk = false; maxMemoryCount = 2 }
+        listOf("1", "2", "3").forEach { cache.storeImageData(png(), "https://example.com/$it.png") }
+        assertNull("the oldest left", cache.imageFromCacheForURL("https://example.com/1.png"))
+        assertNotNull(cache.imageFromCacheForURL("https://example.com/3.png"))
+    }
+
+    @Test
+    fun oldAndOversizedFilesAreDeleted() {
+        val cache = cache()
+        cache.storeImageData(png(Color.RED), "https://example.com/old.png")
+        cache.storeImageData(png(Color.BLUE), "https://example.com/new.png")
+        val files = File(cache.diskCachePath).listFiles()!!
+        files.first().setLastModified(System.currentTimeMillis() - 8L * 24 * 60 * 60 * 1000)
+        var done = false
+        cache.deleteOldFilesWithCompletion { done = true }
+        org.robolectric.shadows.ShadowLooper.idleMainLooper()
+        Thread.sleep(300)
+        org.robolectric.shadows.ShadowLooper.idleMainLooper()
+        assertTrue("completion ran on the main thread", done)
+        assertEquals("the expired file went", 1, File(cache.diskCachePath).listFiles()!!.size)
+        cache.maxDiskSize = 1
+        cache.deleteOldFilesWithCompletion(null)
+        Thread.sleep(300)
+        assertEquals("above maxDiskSize the oldest go", 0, File(cache.diskCachePath).listFiles()!!.size)
+        cache.storeImageData(png(), "https://example.com/c.png")
+        var cleared = false
+        cache.clearDiskOnCompletion { cleared = true }
+        Thread.sleep(300)
+        org.robolectric.shadows.ShadowLooper.idleMainLooper()
+        assertTrue(cleared)
+        assertEquals(0L, cache.totalDiskSize())
+    }
+
+    @Test
+    fun anExpiredFileIsNotReadBack() {
+        val cache = cache()
+        cache.storeImageData(png(), "https://example.com/e.png")
+        cache.clearMemory()
+        File(cache.diskCachePath).listFiles()!!.single().setLastModified(System.currentTimeMillis() - 8L * 24 * 60 * 60 * 1000)
+        assertNull(cache.imageFromCacheForURL("https://example.com/e.png"))
+        assertEquals("the expired file went", 0, File(cache.diskCachePath).listFiles()!!.size)
+    }
+
+    @Test
+    fun countAndCostLimitsApplyTogether() {
+        val cache = cache().apply { shouldCacheImagesOnDisk = false; maxMemoryCost = 1_000_000; maxMemoryCount = 1 }
+        cache.storeImageData(png(Color.RED), "https://example.com/1.png")
+        cache.storeImageData(png(Color.BLUE), "https://example.com/2.png")
+        assertNull("the count limit still holds with a cost limit", cache.imageFromCacheForURL("https://example.com/1.png"))
+        assertNotNull(cache.imageFromCacheForURL("https://example.com/2.png"))
+    }
+
+    @Test
+    fun aMemoryWarningEmptiesMemoryAndHidingTheUiDeletesOldFiles() {
+        val cache = cache().apply { shouldCacheImagesOnDisk = false }
+        cache.storeImageData(png(), "https://example.com/m.png")
+        cache.memoryCallbacks().onTrimMemory(android.content.ComponentCallbacks2.TRIM_MEMORY_RUNNING_CRITICAL)
+        assertNull(cache.imageFromCacheForURL("https://example.com/m.png"))
+        val old = cache()
+        old.storeImageData(png(), "https://example.com/o.png")
+        File(old.diskCachePath).listFiles()!!.single().setLastModified(System.currentTimeMillis() - 8L * 24 * 60 * 60 * 1000)
+        old.memoryCallbacks().onTrimMemory(android.content.ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN)
+        Thread.sleep(300)
+        assertEquals(0, File(old.diskCachePath).listFiles()!!.size)
+    }
+}

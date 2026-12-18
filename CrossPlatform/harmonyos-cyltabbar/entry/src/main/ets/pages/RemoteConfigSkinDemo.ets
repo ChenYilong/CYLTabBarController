@@ -44,8 +44,8 @@ import {
 } from '../demo/remoteconfig/CYLFirebaseRest';
 import {
   CYLTabBarController, CYLTabBarConfiguration, CYLTabBarItemAttributes, CYLBadge, CYLTabBarStyleType
-} from 'cyltabbar';
-import { CYLTagListView } from '@cyl/classifymenu';
+} from 'cyl-tab-bar-controller';
+import { CYLTagListView } from 'cyl-collection-view-classify-menu';
 import { DemoTheme, DEMO_THEMES } from '../demo/DemoThemes';
 import { DemoRow, DemoSection } from '../demo/DemoRows';
 import { DemoTagLists } from '../demo/DemoTagList';

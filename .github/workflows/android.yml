@@ -72,6 +72,10 @@ jobs:
       LC_ALL: C.UTF-8
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      # [EN] The Android API map is generated and checked against the iOS headers and the Android sources (a `done` row must name a symbol that exists); a stale map failed no job before.
+      # [CN] Android API 对照表由脚本生成，并与 iOS 头文件和 Android 源码核对（`done` 行必须指向存在的符号）；以前对照表过期不会让任何 job 失败。
+      - name: Android API map is current 对照表是最新的
+        run: python3 scripts/android-api-map.py --check
       - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
         with:
           distribution: temurin
