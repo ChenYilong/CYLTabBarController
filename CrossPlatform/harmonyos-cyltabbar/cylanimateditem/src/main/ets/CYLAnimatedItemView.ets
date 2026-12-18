@@ -546,9 +546,9 @@ export struct CYLAnimatedItemView {
    */
   @Prop @Watch('cylPlaybackDidChange') animationRestartToken: number = 0;
   /**
-   * [EN] Built (scripts/harmonyos-build.sh, 2026-12-18), not yet checked on the emulator. Where the animation rests while the item is not selected, 0...1, 0 by default
+   * [EN] Built (scripts/harmonyos-build.sh) and checked on the emulator (2026-12-19, entry ParityBatch1 page). Where the animation rests while the item is not selected, 0...1, 0 by default
    *      (iOS / Android `animationRestingProgress`). Applied by the default engine view.
-   * [CN] 已编译（scripts/harmonyos-build.sh，2026-12-18），尚未在模拟器上验证。条目未选中时动画停留的进度，0...1，默认 0（对应 iOS / Android `animationRestingProgress`）。
+   * [CN] 已编译（scripts/harmonyos-build.sh），并在模拟器上验证（2026-12-19，entry 的 ParityBatch1 页面）。条目未选中时动画停留的进度，0...1，默认 0（对应 iOS / Android `animationRestingProgress`）。
    *      由默认引擎视图应用。
    */
   @Prop @Watch('cylPlaybackDidChange') animationRestingProgress: number = 0;
@@ -592,10 +592,10 @@ export struct CYLAnimatedItemView {
   // [EN] The item's badge (docs/Animated-Item-Badge-CrossPlatform.md, HarmonyOS phase 2), the iOS names: `badgeValue` undefined (the default) no badge, '' a
   //      dot, otherwise the text; `badgeAttributes` the style keys of `CYLBadgeAttributeKey`; `reservesBadgeSpace` reserves the badge's overhang when
   //      measuring (default false: the badge is not measured); `badgeAccessibilityLabel` the localized description read after the label. The badge is
-  //      drawn by `CYLBadgeView` in the icon's own stack, never merged into an image. Built (scripts/harmonyos-build.sh, 2026-12-18), not yet checked on the emulator.
+  //      drawn by `CYLBadgeView` in the icon's own stack, never merged into an image. Built (scripts/harmonyos-build.sh) and checked on the emulator (2026-12-19, the BadgeTags and ParityBatch1 pages).
   // [CN] item 的角标（docs/Animated-Item-Badge-CrossPlatform.md，鸿蒙阶段 2），使用 iOS 的名称：`badgeValue` 为 undefined（默认）无角标、'' 红点，其余为文字；
   //      `badgeAttributes` 为 `CYLBadgeAttributeKey` 的样式键；`reservesBadgeSpace` 在测量时预留角标伸出的部分（默认 false：不计入角标）；
-  //      `badgeAccessibilityLabel` 为在标签之后朗读的本地化描述。角标由图标自己的 Stack 中的 `CYLBadgeView` 绘制，从不合成进图片。已编译（scripts/harmonyos-build.sh，2026-12-18），尚未在模拟器上验证。
+  //      `badgeAccessibilityLabel` 为在标签之后朗读的本地化描述。角标由图标自己的 Stack 中的 `CYLBadgeView` 绘制，从不合成进图片。已编译（scripts/harmonyos-build.sh），并在模拟器上验证（2026-12-19，BadgeTags 与 ParityBatch1 页面）。
   @Prop @Watch('cylBadgeDidChange') badgeValue: string | undefined = undefined;
   @Prop @Watch('cylBadgeDidChange') badgeAttributes: Record<string, Object> | undefined = undefined;
   @Prop reservesBadgeSpace: boolean = false;

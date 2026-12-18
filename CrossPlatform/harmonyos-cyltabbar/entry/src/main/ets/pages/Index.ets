@@ -1071,6 +1071,13 @@ struct Index {
         subtitle: CYLLocalizedString('itemContentHorizontalInset unset: a flat and a Liquid Glass item, normal and selected'),
         action: () => this.push('pages/ContentInset', {} as DemoPushParams),
       } as DemoRow] } as DemoSection] : []),
+      // [EN] HarmonyOS parity batch 1 (PR 870): the members of its API-map rows, on one page for the emulator check.
+      // [CN] 鸿蒙对等批次 1（PR 870）：其 API 对照表各行的成员，集中在一个页面上做模拟器检查。
+      ...(page === DEMO_CITY ? [{ title: CYLLocalizedString('HarmonyOS parity batch 1'), rows: [{
+        id: 'parity-batch-1', title: CYLLocalizedString('HarmonyOS parity batch 1'),
+        subtitle: CYLLocalizedString('Resting progress, last frame, pause / resume, countdown, badge space, glass alphas and stack dividers'),
+        action: () => this.push('pages/ParityBatch1', {} as DemoPushParams),
+      } as DemoRow] } as DemoSection] : []),
       // [EN] The Rive colors hook (docs/Animated-Item.md, "Colors"): applyColors on a data-bound .riv.
       // [CN] Rive 颜色钩子（docs/Animated-Item.md，“颜色”）：对数据绑定的 .riv 调用 applyColors。
       ...(page === DEMO_CITY ? [{ title: CYLLocalizedString('Rive colors'), rows: [{
