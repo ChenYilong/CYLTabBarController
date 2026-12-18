@@ -2840,8 +2840,9 @@
   "note": "updated by the latest tab bar layout (dp)"
  },
  "CYLTabBarItemWidthDidChangeNotification": {
-  "status": "planned",
-  "note": "no such constant or post on Android yet (the login state has the `loginStateDidChange` callback)"
+  "status": "done",
+  "android": "CYLConstants.CYLTabBarItemWidthDidChangeNotification",
+  "note": "posted by the tab bar layout when the tab width changes"
  },
  "CYLTabBarItemsAttributesAddingAnimationFiles()": {
   "status": "done",
@@ -2863,8 +2864,9 @@
   "android": "typealias CYLTabBarLoginCompletion"
  },
  "CYLTabBarLoginStateDidChangeNotification": {
-  "status": "planned",
-  "note": "no such constant or post on Android yet (the login state has the `loginStateDidChange` callback)"
+  "status": "done",
+  "android": "CYLConstants.CYLTabBarLoginStateDidChangeNotification",
+  "note": "posted by every `cyl_loggedIn` set"
  },
  "CYLTabBarLottieDarkColors": {
   "status": "done",
@@ -3207,8 +3209,9 @@
   "android": "CYLEnums.CYLTabBarStyleType"
  },
  "CYLTabBarStyleTypeDidChangeNotification": {
-  "status": "planned",
-  "note": "no such constant or post on Android yet (the login state has the `loginStateDidChange` callback)"
+  "status": "done",
+  "android": "CYLConstants.CYLTabBarStyleTypeDidChangeNotification",
+  "note": "posted when `tabBarStyleType` changes"
  },
  "CYLTabBarTheme": {
   "status": "done",
@@ -6079,24 +6082,24 @@
   "note": "computed inside the item, not a separate function"
  },
  "CYLTabBarItemAnimationPlayer supportsSpeed": {
-  "status": "partial",
-  "android": "CYLAnimatedItemPlayer.supportsSpeed",
-  "note": "on the item: a tab button is a CYLAnimatedItemView, so `button.animatedItemPlayer`"
+  "status": "done",
+  "android": "CYLTabBarItemAnimationPlayer.supportsSpeed; CYLAnimatedItemPlayer.supportsSpeed",
+  "note": "each engine's player overrides it (false by default)"
  },
  "CYLTabBarItemAnimationPlayer supportsLoops": {
-  "status": "partial",
-  "android": "CYLAnimatedItemPlayer.supportsLoops",
-  "note": "on the item: a tab button is a CYLAnimatedItemView, so `button.animatedItemPlayer`"
+  "status": "done",
+  "android": "CYLTabBarItemAnimationPlayer.supportsLoops; CYLAnimatedItemPlayer.supportsLoops",
+  "note": "each engine's player overrides it (false by default)"
  },
  "CYLTabBarItemAnimationPlayer supportsProgress": {
-  "status": "partial",
-  "android": "CYLAnimatedItemPlayer.supportsProgress",
-  "note": "on the item: a tab button is a CYLAnimatedItemView, so `button.animatedItemPlayer`"
+  "status": "done",
+  "android": "CYLTabBarItemAnimationPlayer.supportsProgress; CYLAnimatedItemPlayer.supportsProgress",
+  "note": "each engine's player overrides it (false by default)"
  },
  "CYLTabBarItemAnimationPlayer supportsColors": {
-  "status": "partial",
-  "android": "CYLAnimatedItemPlayer.supportsColors",
-  "note": "on the item: a tab button is a CYLAnimatedItemView, so `button.animatedItemPlayer`"
+  "status": "done",
+  "android": "CYLTabBarItemAnimationPlayer.supportsColors; CYLAnimatedItemPlayer.supportsColors",
+  "note": "each engine's player overrides it (false by default)"
  },
  "CYLTabBarItemAnimationPlayer playing": {
   "status": "done",

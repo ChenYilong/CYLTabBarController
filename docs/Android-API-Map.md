@@ -17,7 +17,7 @@
 | 中文 | English |
 |:---|:---|
 | iOS 库的每个公开符号（公开头文件中的类、协议、方法、属性、常量、枚举、函数）及其 Android 版本（`Example-Android/cyltabbar`，Kotlin 与 Java）。状态：done 行为相同；partial 部分行为（见说明）；planned 尚未移植；n/a 仅 iOS（UIKit、扁平样式、液态玻璃、Core Animation 等），不计入完成率。 | Every public symbol of the iOS library (classes, protocols, methods, properties, constants, enums and functions of the public headers) with its Android version (`Example-Android/cyltabbar`, Kotlin and Java). Status: done, the same behavior; partial, part of it (see the note); planned, not ported yet; n/a, iOS only (UIKit, FlatDesign, Liquid Glass, Core Animation...), left out of the score. |
-| **迁移完成率：99 / 100**（done + 0.5 × partial，共 1096 个计入的符号；done 1072、partial 21、planned 3、n/a 388）。 | **Migration score: 99 / 100** (done + 0.5 × partial over 1096 counted symbols; done 1072, partial 21, planned 3, n/a 388). |
+| **迁移完成率：99 / 100**（done + 0.5 × partial，共 1096 个计入的符号；done 1079、partial 17、planned 0、n/a 388）。 | **Migration score: 99 / 100** (done + 0.5 × partial over 1096 counted symbols; done 1079, partial 17, planned 0, n/a 388). |
 
 ## 目录 / Contents
 
@@ -724,7 +724,7 @@
 | `CYLTabBarItemWidth` | `CYLTabBar.CYLTabBarItemWidth` | done | updated by the latest tab bar layout (dp) |
 | `CYLTabBarHeight` | `CYLTabBar.CYLTabBarHeight` | done | updated by the latest tab bar layout (dp) |
 | `CYLTabBarLoginCompletion` | `typealias CYLTabBarLoginCompletion` | done |  |
-| `CYLTabBarLoginStateDidChangeNotification` | — | planned | no such constant or post on Android yet (the login state has the `loginStateDidChange` callback) |
+| `CYLTabBarLoginStateDidChangeNotification` | `CYLConstants.CYLTabBarLoginStateDidChangeNotification` | done | posted by every `cyl_loggedIn` set |
 | `CYLTabBarReselectBehavior` | `CYLEnums.CYLTabBarReselectBehavior` | done |  |
 | `CYLTabBarItemGesture` | `CYLEnums.CYLTabBarItemGesture` | done |  |
 | `CYLTabBarItemGestureHandler` | `typealias CYLTabBarItemGestureHandler` | done |  |
@@ -921,8 +921,8 @@
 | `CYLTabBarItemAnimationViewDidAddNotification` | `CYLConstants.CYLTabBarItemAnimationViewDidAddNotification` | done |  |
 | `CYLTabBarItemAnimationPlayingNotification` | `CYLConstants.CYLTabBarItemAnimationPlayingNotification` | done |  |
 | `CYLTabBarItemAnimationViewDidAddNotification` | `CYLConstants.CYLTabBarItemAnimationViewDidAddNotification` | done |  |
-| `CYLTabBarStyleTypeDidChangeNotification` | — | planned | no such constant or post on Android yet (the login state has the `loginStateDidChange` callback) |
-| `CYLTabBarItemWidthDidChangeNotification` | — | planned | no such constant or post on Android yet (the login state has the `loginStateDidChange` callback) |
+| `CYLTabBarStyleTypeDidChangeNotification` | `CYLConstants.CYLTabBarStyleTypeDidChangeNotification` | done | posted when `tabBarStyleType` changes |
+| `CYLTabBarItemWidthDidChangeNotification` | `CYLConstants.CYLTabBarItemWidthDidChangeNotification` | done | posted by the tab bar layout when the tab width changes |
 | `CYLTabBarControllerKey` | `CYLConstants.CYLTabBarControllerKey` | done |  |
 | `CYLTabBarItemViewControllerKey` | `CYLConstants.CYLTabBarItemViewControllerKey` | done |  |
 | `CYLTabBarItemKey` | `CYLConstants.CYLTabBarItemKey` | done | the tab's CYLTabBarItem |
@@ -1055,10 +1055,10 @@
 | `CYLTabBarItemAnimationPlayer` `-pausePlayback` | `CYLTabBarItemAnimationPlayer.pause` | done | named `pause()` / `resume()`; Lottie, GIF and SVGA override them, PAG not device-checked |
 | `CYLTabBarItemAnimationPlayer` `-resumePlayback` | `CYLTabBarItemAnimationPlayer.resume` | done | named `pause()` / `resume()`; Lottie, GIF and SVGA override them, PAG not device-checked |
 | `CYLTabBarItemAnimationPlayer` `loops` | `CYLTabBarItemAnimationPlayer.loops` | done | Lottie (repeat count) and PAG; the other libraries ignore it |
-| `CYLTabBarItemAnimationPlayer` `supportsSpeed` | `CYLAnimatedItemPlayer.supportsSpeed` | partial | on the item: a tab button is a CYLAnimatedItemView, so `button.animatedItemPlayer` |
-| `CYLTabBarItemAnimationPlayer` `supportsLoops` | `CYLAnimatedItemPlayer.supportsLoops` | partial | on the item: a tab button is a CYLAnimatedItemView, so `button.animatedItemPlayer` |
-| `CYLTabBarItemAnimationPlayer` `supportsProgress` | `CYLAnimatedItemPlayer.supportsProgress` | partial | on the item: a tab button is a CYLAnimatedItemView, so `button.animatedItemPlayer` |
-| `CYLTabBarItemAnimationPlayer` `supportsColors` | `CYLAnimatedItemPlayer.supportsColors` | partial | on the item: a tab button is a CYLAnimatedItemView, so `button.animatedItemPlayer` |
+| `CYLTabBarItemAnimationPlayer` `supportsSpeed` | `CYLTabBarItemAnimationPlayer.supportsSpeed; CYLAnimatedItemPlayer.supportsSpeed` | done | each engine's player overrides it (false by default) |
+| `CYLTabBarItemAnimationPlayer` `supportsLoops` | `CYLTabBarItemAnimationPlayer.supportsLoops; CYLAnimatedItemPlayer.supportsLoops` | done | each engine's player overrides it (false by default) |
+| `CYLTabBarItemAnimationPlayer` `supportsProgress` | `CYLTabBarItemAnimationPlayer.supportsProgress; CYLAnimatedItemPlayer.supportsProgress` | done | each engine's player overrides it (false by default) |
+| `CYLTabBarItemAnimationPlayer` `supportsColors` | `CYLTabBarItemAnimationPlayer.supportsColors; CYLAnimatedItemPlayer.supportsColors` | done | each engine's player overrides it (false by default) |
 | `CYLTabBarItemAnimationPlayer` `playing` | `CYLTabBarItemAnimationPlayer.isPlaying; CYLAnimatedItemPlayer.isPlaying` | done |  |
 | `CYLTabBarItemAnimationPlayer` `speed` | `CYLTabBarItemAnimationPlayer.animationSpeed; CYLAnimatedItemPlayer.speed` | done |  |
 | `CYLTabBarItemAnimationPlayer` `onEnded` | `CYLAnimatedItemPlayer.onEnded` | partial | on the item: a tab button is a CYLAnimatedItemView, so `button.animatedItemPlayer` |

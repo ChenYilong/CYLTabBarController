@@ -99,6 +99,10 @@ object CYLSVGATabBarItemAnimator : CYLTabBarItemAnimator {
     }
 
     private class SVGAPlayer(view: View) : CYLTabBarItemAnimationBasePlayer(view) {
+        override val supportsSpeed: Boolean get() = true
+        override val supportsLoops: Boolean get() = true
+        override val supportsProgress: Boolean get() = true
+        override val supportsColors: Boolean get() = false
         private val state: SVGAState? get() = animationView?.cyl_getTag("cyl_svga_state") as? SVGAState
 
         // [EN] SVGAImageView.loops: 0 repeats without end, 1 plays once. [CN] SVGAImageView.loops：0 为无限重复，1 为播放一次。

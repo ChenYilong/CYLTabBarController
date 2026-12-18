@@ -290,6 +290,18 @@ public final class CYLConstants {
      */
     public static final String CYLTabBarItemTitleDidChangeNotification = "CYLTabBarItemTitleDidChangeNotification";
     /**
+     * [EN] The width of one tab changed (the tab bar was laid out with another width); object: the tab bar. [CN] 一个 Tab 的宽度变化（TabBar 以新的宽度布局）；object 为 TabBar。
+     */
+    public static final String CYLTabBarItemWidthDidChangeNotification = "CYLTabBarItemWidthDidChangeNotification";
+    /**
+     * [EN] `cyl_loggedIn` was set (logged in or out); object: the tab bar controller. [CN] 设置了 `cyl_loggedIn`（登录或退出登录）；object 为 TabBarController。
+     */
+    public static final String CYLTabBarLoginStateDidChangeNotification = "CYLTabBarLoginStateDidChangeNotification";
+    /**
+     * [EN] `tabBarStyleType` changed; object: the tab bar controller. [CN] `tabBarStyleType` 变化；object 为 TabBarController。
+     */
+    public static final String CYLTabBarStyleTypeDidChangeNotification = "CYLTabBarStyleTypeDidChangeNotification";
+    /**
      * [EN] A tab's icon changed (image keys, URLs, `setTabBarItemIcon`, an icon view provider); object: the tab's page. [CN] Tab 的图标变化；object 为该 Tab 的页面。
      */
     public static final String CYLTabBarItemIconDidChangeNotification = "CYLTabBarItemIconDidChangeNotification";

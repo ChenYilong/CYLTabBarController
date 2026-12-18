@@ -1079,11 +1079,16 @@ class CYLTabBar(context: Context) : ViewGroup(context) {
     /**
      * [EN] The iOS globals `CYLTabbarItemsCount`, `CYLPlusButtonIndex`, `CYLPlusButtonWidth`, `CYLTabBarItemWidth`, `CYLTabBarHeight`: the latest tab bar's values. [CN] iOS 的全局变量：最近布局的 TabBar 的值。
      */
+    private var postedItemWidth = -1f
     private fun updateGlobals() {
         CYLTabbarItemsCount = slotButtons.size
         CYLPlusButtonIndex = plusButtonIndex()
         CYLPlusButtonWidth = plusButton?.let { it.width / resources.displayMetrics.density } ?: 0f
         CYLTabBarItemWidth = tabBarItemWidth
+        if (postedItemWidth != tabBarItemWidth) {
+            postedItemWidth = tabBarItemWidth
+            CYLNotificationCenter.post(CYLConstants.CYLTabBarItemWidthDidChangeNotification, this)
+        }
         CYLTabBarHeight = height / resources.displayMetrics.density
     }
 

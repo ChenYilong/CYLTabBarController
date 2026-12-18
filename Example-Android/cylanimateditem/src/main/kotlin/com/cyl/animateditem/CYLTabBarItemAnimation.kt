@@ -168,6 +168,23 @@ interface CYLTabBarItemAnimationPlayer {
      *      （`showsImageWhenAnimationEnds`、`animationEndListener`）；为 null 时改为判断 `progress` 是否到达 1。
      */
     val isPlaying: Boolean? get() = null
+
+    /**
+     * [EN] Whether `animationSpeed` changes this engine's playback (iOS `supportsSpeed`); false by default. [CN] `animationSpeed` 是否改变该引擎的播放（iOS 的 `supportsSpeed`）；默认 false。
+     */
+    val supportsSpeed: Boolean get() = false
+    /**
+     * [EN] Whether `loops` changes this engine's playback (iOS `supportsLoops`); false by default. [CN] `loops` 是否改变该引擎的播放（iOS 的 `supportsLoops`）；默认 false。
+     */
+    val supportsLoops: Boolean get() = false
+    /**
+     * [EN] Whether `progress` can be set for this engine (iOS `supportsProgress`); false by default. [CN] 该引擎能否设置 `progress`（iOS 的 `supportsProgress`）；默认 false。
+     */
+    val supportsProgress: Boolean get() = false
+    /**
+     * [EN] Whether `applyColors` recolors this engine's animation (iOS `supportsColors`); false by default. [CN] `applyColors` 能否为该引擎的动画换色（iOS 的 `supportsColors`）；默认 false。
+     */
+    val supportsColors: Boolean get() = false
 }
 
 /**
@@ -567,6 +584,10 @@ open class CYLTabBarItemViewAnimator(
         if (owner != null && owner != identifier) return null
         view.cyl_setTag("cyl_tab_bar_item_view_animator", identifier)
         return object : CYLTabBarItemAnimationBasePlayer(view) {
+            // [EN] Rive: speed and colors; GIF and others: neither (as `CYLAnimatedItemPlayer`). [CN] Rive：速度与颜色；GIF 等：都不支持（与 `CYLAnimatedItemPlayer` 相同）。
+            override val supportsSpeed: Boolean get() = identifier == "Rive"
+            override val supportsLoops: Boolean get() = true
+            override val supportsColors: Boolean get() = identifier == "Rive"
             private var appliedColors: Map<String, Int>? = null
             override fun play() = playable.cyl_playAnimationView()
             override fun showLastFrame() = playable.cylShowAnimationViewLastFrame()
@@ -962,6 +983,10 @@ object CYLLottieTabBarItemAnimator : CYLTabBarItemAnimator {
         if (view.javaClass.name == VIEW_CLASS || CYLReflection.type(VIEW_CLASS)?.isInstance(view) == true) LottiePlayer(view) else null
 
     private class LottiePlayer(view: View) : CYLTabBarItemAnimationBasePlayer(view) {
+        override val supportsSpeed: Boolean get() = true
+        override val supportsLoops: Boolean get() = true
+        override val supportsProgress: Boolean get() = true
+        override val supportsColors: Boolean get() = true
         private val appliedKeyPaths = HashSet<String>()
 
         override fun play() { animationView?.let { CYLReflection.call(it, "setProgress", 0f); CYLReflection.call(it, "playAnimation") } }
@@ -1065,6 +1090,10 @@ object CYLPAGTabBarItemAnimator : CYLTabBarItemAnimator {
      * [CN] `PAGImageView`：进度为帧（`numFrames` 中的 `setCurrentFrame` / `currentFrame`）。
      */
     private class PAGImagePlayer(view: View) : CYLTabBarItemAnimationBasePlayer(view) {
+        override val supportsSpeed: Boolean get() = true
+        override val supportsLoops: Boolean get() = true
+        override val supportsProgress: Boolean get() = true
+        override val supportsColors: Boolean get() = false
         // [EN] setRepeatCount: 0 repeats without end, 1 plays once. [CN] setRepeatCount：0 为无限重复，1 为播放一次。
         override var loops: Boolean = false
             set(value) { field = value; animationView?.let { CYLReflection.call(it, "setRepeatCount", if (value) 0 else 1) } }
@@ -1094,6 +1123,10 @@ object CYLPAGTabBarItemAnimator : CYLTabBarItemAnimator {
     }
 
     private class PAGPlayer(view: View) : CYLTabBarItemAnimationBasePlayer(view) {
+        override val supportsSpeed: Boolean get() = true
+        override val supportsLoops: Boolean get() = true
+        override val supportsProgress: Boolean get() = true
+        override val supportsColors: Boolean get() = false
         // [EN] PAGView.setRepeatCount: 0 repeats without end, 1 plays once. [CN] PAGView.setRepeatCount：0 为无限重复，1 为播放一次。
         override var loops: Boolean = false
             set(value) { field = value; animationView?.let { CYLReflection.call(it, "setRepeatCount", if (value) 0 else 1) } }
