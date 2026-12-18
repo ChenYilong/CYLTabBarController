@@ -2,7 +2,7 @@
 # Publishes the non-iOS packages of one release tag (iOS is the SwiftPM tag and its mirror: scripts/release.sh).
 #
 #   scripts/publish-platforms.sh <platform> <x.y.z> [--publish]
-#   platform: android | react-native | mini-program | flutter | all | harmonyos (prints the manual steps)
+#   platform: android | react-native | mini-program | flutter | all | harmonyos (rewrites the HARs' file: dependencies, then ohpm; the HARs are built by hand)
 #
 # [EN] Without --publish nothing is uploaded: every package is packed and checked (a dry run). With --publish the upload runs,
 #      and a missing credential stops with the name of the secret. Registry versions can never be replaced, so every package
@@ -59,7 +59,14 @@ publish_npm() { # directory under CrossPlatform
   #      otherwise claim it) without the example apps.
   #      React Native 的 yarn.lock 不在仓库中，因此在临时副本中构建（位于仓库之外，否则根目录 package.json 会把它当作子项目），不含示例 App。
   if [ "$1" = react-native-cyltabbar ]; then
-    rsync -a --exclude '/example*' --exclude node_modules --exclude /lib "$dir/" "$WORK/rn/"
+    # [EN] rsync is missing on Windows (Git Bash): tar, which Git Bash and macOS both have, makes the same copy.
+    # [CN] Windows（Git Bash）没有 rsync：用 Git Bash 和 macOS 都有的 tar 做同样的复制。
+    mkdir -p "$WORK/rn"
+    if command -v rsync > /dev/null 2>&1; then
+      rsync -a --exclude '/example*' --exclude node_modules --exclude /lib "$dir/" "$WORK/rn/"
+    else
+      tar -C "$dir" --exclude='./example*' --exclude=./node_modules --exclude=./lib -cf - . | tar -C "$WORK/rn" -xf -
+    fi
     dir="$WORK/rn"
     (cd "$dir" && touch yarn.lock && YARN_ENABLE_IMMUTABLE_INSTALLS=false node .yarn/releases/yarn-4.18.1.cjs install \
       && node .yarn/releases/yarn-4.18.1.cjs prepare)
@@ -116,8 +123,25 @@ need_jdk17() {
   fi
 }
 
+# [EN] The Android build also needs Gradle (the project wrapper, else gradle on the PATH) and a working python3 (the Microsoft Store
+#      stub of Windows does not count): stop before the build, not after it. Example-Android has no wrapper; on Windows put a
+#      Gradle 8.9+ distribution on the PATH.
+# [CN] Android 构建还需要 Gradle（项目 wrapper，否则 PATH 中的 gradle）和可用的 python3（Windows 的 Microsoft Store 占位程序不算）：
+#      在构建之前就停止，而不是之后。Example-Android 没有 wrapper；Windows 上请把 Gradle 8.9+ 发行版放到 PATH。
+need_gradle_and_python() {
+  if [ ! -x "$ROOT/Example-Android/gradlew" ] && ! command -v gradle > /dev/null 2>&1; then
+    echo "error: the Android publish needs Gradle: Example-Android has no gradlew and gradle is not on the PATH. Install Gradle 8.9 or newer and put its bin folder on the PATH." >&2
+    exit 1
+  fi
+  if ! python3 -c 'import json, sys' > /dev/null 2>&1; then
+    echo "error: the Android publish needs a working python3 (found none, or only the Microsoft Store stub). Install Python 3 and put it first on the PATH." >&2
+    exit 1
+  fi
+}
+
 publish_android() {
   need_jdk17
+  need_gradle_and_python
   echo "== Maven Central $MAVEN_GROUP:cyl-tab-bar-controller:$VERSION"
   local path="${MAVEN_GROUP//./\/}/cyl-tab-bar-controller/$VERSION/cyl-tab-bar-controller-$VERSION.pom"
   if [ "$(curl -s -o /dev/null -w '%{http_code}' -I "https://repo1.maven.org/maven2/$path")" = "200" ]; then
@@ -136,15 +160,30 @@ publish_android() {
   fi
 }
 
-harmonyos() {
-  cat << 'T'
-HarmonyOS (ohpm) is published by hand from a machine with DevEco Studio; there is no non-interactive path for the key passphrase.
-  1. Open CrossPlatform/harmonyos-cyltabbar in DevEco Studio and build the HARs (Build > Build Hap(s)/APP(s) > Build HAR(s)):
-     cyl-utils, cyl-badge, cyl-animated-item, cyl-tab-bar-controller (and the animation modules that should ship; folders cylutils, cylbadge, cylanimateditem, cyltabbar).
-  2. Check that each module's oh-package.json5 version equals the tag (release.sh bump sets it).
-  3. ohpm publish <module>/build/default/outputs/default/<module>.har, lowest layer first (ohpm config key_path and publish_id;
-     see docs/Publishing-Platforms.md).
-T
+# [EN] HarmonyOS: the HARs are built by hand (DevEco Studio or hvigorw assembleHar). The sources keep `file:` dependencies on the sibling
+#      modules, which `ohpm publish` rejects, so this step copies each built HAR and rewrites those dependencies to the module versions
+#      inside the copy only (scripts/harmonyos-release-hars.js; nothing in the repository changes), lowest layer first. Without
+#      --publish every copy goes through `ohpm prepublish` (the dry run of ohpm). With --publish the copies are uploaded: ohpm needs
+#      its key (ohpm config key_path and publish_id), which only a machine with DevEco Studio has.
+#      Known warning, not fixable here: hvigor prints "The version number ... does not comply with the SemVer specification" for 1.101.x,
+#      because its check (regex ^[1-9]\d?(\.([1-9]?\d)){2}$ in DevEco Studio's abstract-pre-build.js) accepts only 0 to 99 as minor and
+#      patch; real SemVer allows 101. The release number is shared by every platform, so the warning stays while the minor number is 100+.
+# [CN] HarmonyOS：HAR 需手动构建（DevEco Studio 或 hvigorw assembleHar）。源码中同级模块使用 `file:` 依赖，`ohpm publish` 会拒绝，
+#      所以本步骤复制每个已构建的 HAR，只在副本内把这些依赖改写为模块版本（scripts/harmonyos-release-hars.js；仓库内容不变），
+#      由底层到上层。不带 --publish 时每个副本执行 `ohpm prepublish`（ohpm 的演练）；带 --publish 时上传副本（需要 ohpm 密钥）。
+#      已知警告，无法在此修复：hvigor 对 1.101.x 打印 SemVer 警告，因为其检查只接受 0 到 99 的次版本号和修订号（真正的 SemVer 允许 101）。
+publish_harmonyos() {
+  command -v node > /dev/null 2>&1 || { echo "error: node is needed for the HarmonyOS release step" >&2; exit 1; }
+  command -v ohpm > /dev/null 2>&1 || { echo "error: ohpm is not on the PATH (it ships with DevEco Studio: <DevEco>/tools/ohpm/bin)" >&2; exit 1; }
+  echo "== ohpm HARs $VERSION (build them first: hvigorw assembleHar per module)"
+  local line har
+  CYL_EXPECTED_VERSION="$VERSION" node scripts/harmonyos-release-hars.js "$ROOT/CrossPlatform/harmonyos-cyltabbar" "$WORK/har" \
+    cyltabbar cylanimateditem_pag cylanimateditem_rive > "$WORK/har.list"
+  while read -r line; do
+    har="${line#* }"
+    echo "-- ${line%% *}"
+    if $PUBLISH; then ohpm publish "$har" < /dev/null; else ohpm prepublish "$har" < /dev/null; fi
+  done < "$WORK/har.list"
 }
 
 case "$PLATFORM" in
@@ -152,7 +191,7 @@ case "$PLATFORM" in
   react-native)  publish_npm react-native-cyltabbar ;;
   mini-program)  publish_mini_programs ;;
   flutter)       publish_flutter ;;
-  harmonyos)     harmonyos ;;
+  harmonyos)     publish_harmonyos ;;
   all)           failed=""
                  for p in android react-native mini-program flutter; do bash "$0" "$p" "$VERSION" "$MODE" || failed="$failed $p"; done
                  [ -z "$failed" ] || { echo "FAILED:$failed" >&2; exit 1; } ;;
