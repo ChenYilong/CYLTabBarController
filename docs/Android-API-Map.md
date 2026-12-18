@@ -537,7 +537,7 @@
 | `CYLTabBar(CYLTabBarControllerExtention)` `-cyl_animationLottieImageWithSelectedControl:lottieURL:size:defaultSelected:contentMode:` | `CYLTabBar.cyl_animationLottieImageWithSelectedControl` | done |  |
 | `CYLTabBar(CYLTabBarControllerExtention)` `-cyl_stopAnimationOfAllLottieView` | `CYLTabBar.cyl_stopAnimationOfAllLottieView` | done |  |
 | `CYLTabBar(CYLTabBarControllerExtention)` `-cyl_originalTabBarButtons` | `CYLTabBar.tabBarButtonArray` | partial | one button per tab, with no plus button; the plus button is `plusButton` |
-| `CYLTabBar(CYLTabBarControllerExtention)` `-cyl_hasPlusChildViewController` | `CYLTabBar.cyl_hasPlusChildViewController()` | done |  |
+| `CYLTabBar(CYLTabBarControllerExtention)` `-cyl_hasPlusChildViewController` | `CYLTabBar.cyl_hasPlusChildViewController()` | done | iOS asks for a child page that is in the controller's viewControllers and was added once; on Android the page is added to the controller on the first tap, so a registered child page counts (CYLPlusButton.cyl_plusViewControllerEverAdded is set then) |
 | `CYLTabBar(CYLTabBarControllerExtention)` `-cyl_cachedXOffsetWithIndex:` | — | n/a | UITabBar subview, layout-cache and platter lens internals; the Android tab bar lays out its own buttons |
 | `CYLTabBar(CYLTabBarControllerExtention)` `-cyl_cachedWidthOffsetWithIndex:` | — | n/a | UITabBar subview, layout-cache and platter lens internals; the Android tab bar lays out its own buttons |
 | `CYLTabBar(CYLTabBarControllerExtention)` `-cyl_shouldUpdateHiddenStatueForPlusButtonLabel` | — | n/a | UITabBar subview, layout-cache and platter lens internals; the Android tab bar lays out its own buttons |
@@ -724,19 +724,19 @@
 | `CYLTabBarItemWidth` | `CYLTabBar.CYLTabBarItemWidth` | done | updated by the latest tab bar layout (dp) |
 | `CYLTabBarHeight` | `CYLTabBar.CYLTabBarHeight` | done | updated by the latest tab bar layout (dp) |
 | `CYLTabBarLoginCompletion` | `typealias CYLTabBarLoginCompletion` | done |  |
-| `CYLTabBarLoginStateDidChangeNotification` | `CYLConstants.CYLTabBarLoginStateDidChangeNotification` | done | posted by every `cyl_loggedIn` set |
+| `CYLTabBarLoginStateDidChangeNotification` | `CYLConstants.CYLTabBarLoginStateDidChangeNotification` | done | posted by every `cyl_loggedIn` set; device check: android-parity-notifications-emulator.png |
 | `CYLTabBarReselectBehavior` | `CYLEnums.CYLTabBarReselectBehavior` | done |  |
 | `CYLTabBarItemGesture` | `CYLEnums.CYLTabBarItemGesture` | done |  |
 | `CYLTabBarItemGestureHandler` | `typealias CYLTabBarItemGestureHandler` | done |  |
 | `CYLTabBarControllerDelegate` | `CYLTabBarControllerDelegate` | done |  |
 | `CYLTabBarControllerDelegate` `-cyl_tabBarController:didLoadPage:forPlaceholder:atIndex:` | `CYLTabBarControllerDelegate.cyl_tabBarController_didLoadPage` | done |  |
-| `CYLTabBarControllerDelegate` `-tabBarController:requiresLoginToSelectViewController:` | `CYLTabBarControllerDelegate.tabBarController_` | done |  |
-| `CYLTabBarControllerDelegate` `-tabBarController:presentLoginForViewController:completion:` | `CYLTabBarControllerDelegate.tabBarController_` | done |  |
-| `CYLTabBarControllerDelegate` `-tabBarController:didSelectControl:` | `CYLTabBarControllerDelegate.tabBarController_` | done |  |
-| `CYLTabBarControllerDelegate` `-tabBarController:didRecognizeTabBarItemGesture:control:viewController:` | `CYLTabBarControllerDelegate.tabBarController_` | done |  |
-| `CYLTabBarControllerDelegate` `-tabBarController:didLongPressControl:` | `CYLTabBarControllerDelegate.tabBarController_` | done |  |
-| `CYLTabBarControllerDelegate` `-tabBarController:shouldPerformCustomActionForViewController:` | `CYLTabBarControllerDelegate.tabBarController_` | done |  |
-| `CYLTabBarControllerDelegate` `-tabBarController:performCustomActionForViewController:` | `CYLTabBarControllerDelegate.tabBarController_` | done |  |
+| `CYLTabBarControllerDelegate` `-tabBarController:requiresLoginToSelectViewController:` | `CYLTabBarControllerDelegate.tabBarController_requiresLoginToSelectViewController` | done |  |
+| `CYLTabBarControllerDelegate` `-tabBarController:presentLoginForViewController:completion:` | `CYLTabBarControllerDelegate.tabBarController_presentLoginForViewController` | done |  |
+| `CYLTabBarControllerDelegate` `-tabBarController:didSelectControl:` | `CYLTabBarControllerDelegate.tabBarController_didSelectControl` | done |  |
+| `CYLTabBarControllerDelegate` `-tabBarController:didRecognizeTabBarItemGesture:control:viewController:` | `CYLTabBarControllerDelegate.tabBarController_didRecognizeTabBarItemGesture` | done |  |
+| `CYLTabBarControllerDelegate` `-tabBarController:didLongPressControl:` | `CYLTabBarControllerDelegate.tabBarController_didLongPressControl` | done |  |
+| `CYLTabBarControllerDelegate` `-tabBarController:shouldPerformCustomActionForViewController:` | `CYLTabBarControllerDelegate.tabBarController_shouldPerformCustomActionForViewController` | done |  |
+| `CYLTabBarControllerDelegate` `-tabBarController:performCustomActionForViewController:` | `CYLTabBarControllerDelegate.tabBarController_performCustomActionForViewController` | done |  |
 | `CYLTabBarControllerDelegate` `-tabBarController:shouldShowPlatterLiquidLensViewForControl:` | — | n/a | iOS 26 UIKit platter / lens view hierarchy and its gesture hooks; Android draws its own glass (CYLLiquidGlassTabBarStyle) and has no such views |
 | `CYLTabBarController` | `CYLTabBarController` | done |  |
 | `CYLTabBarController` | `CYLTabBarController` | done |  |
@@ -921,8 +921,8 @@
 | `CYLTabBarItemAnimationViewDidAddNotification` | `CYLConstants.CYLTabBarItemAnimationViewDidAddNotification` | done |  |
 | `CYLTabBarItemAnimationPlayingNotification` | `CYLConstants.CYLTabBarItemAnimationPlayingNotification` | done |  |
 | `CYLTabBarItemAnimationViewDidAddNotification` | `CYLConstants.CYLTabBarItemAnimationViewDidAddNotification` | done |  |
-| `CYLTabBarStyleTypeDidChangeNotification` | `CYLConstants.CYLTabBarStyleTypeDidChangeNotification` | done | posted when `tabBarStyleType` changes |
-| `CYLTabBarItemWidthDidChangeNotification` | `CYLConstants.CYLTabBarItemWidthDidChangeNotification` | done | posted by the tab bar layout when the tab width changes |
+| `CYLTabBarStyleTypeDidChangeNotification` | `CYLConstants.CYLTabBarStyleTypeDidChangeNotification` | done | posted when `tabBarStyleType` changes; device check: android-parity-notifications-emulator.png |
+| `CYLTabBarItemWidthDidChangeNotification` | `CYLConstants.CYLTabBarItemWidthDidChangeNotification` | done | posted by the tab bar layout when the tab width changes; device check: android-parity-notifications-emulator.png |
 | `CYLTabBarControllerKey` | `CYLConstants.CYLTabBarControllerKey` | done |  |
 | `CYLTabBarItemViewControllerKey` | `CYLConstants.CYLTabBarItemViewControllerKey` | done |  |
 | `CYLTabBarItemKey` | `CYLConstants.CYLTabBarItemKey` | done | the tab's CYLTabBarItem |
@@ -1697,23 +1697,23 @@
 |:---|:---|:---|:---|
 | `CYLImageLoadOptions` | `CYLImageLoadOptions` | done |  |
 | `CYLImageCacheExpireType` | `CYLImageCacheExpireType` | done |  |
-| `CYLImageCache` | `CYLImageCache` | done |  |
-| `CYLImageCache` `+sharedImageCache` | `CYLImageCache.sharedImageCache(context)` | done | takes a Context (the first call makes the cache); the network tab icons load through it (CYLTabBarController.loadDrawable, CYLTabBarHostView.urlImage) |
+| `CYLImageCache` | `CYLImageCache` | done | device check: android-parity-image-cache-emulator.png |
+| `CYLImageCache` `+sharedImageCache` | `CYLImageCache.sharedImageCache(context)` | done | takes a Context (the first call makes the cache); the network tab icons load through it (CYLTabBarController.loadDrawable, CYLTabBarHostView.urlImage); device check: android-parity-image-cache-emulator.png |
 | `CYLImageCache` `shouldCacheImagesInMemory` | `CYLImageCache.shouldCacheImagesInMemory` | done |  |
-| `CYLImageCache` `shouldCacheImagesOnDisk` | `CYLImageCache.shouldCacheImagesOnDisk` | done |  |
+| `CYLImageCache` `shouldCacheImagesOnDisk` | `CYLImageCache.shouldCacheImagesOnDisk` | done | device check: android-parity-image-cache-emulator.png |
 | `CYLImageCache` `maxMemoryCount` | `CYLImageCache.maxMemoryCount` | done |  |
 | `CYLImageCache` `maxMemoryCost` | `CYLImageCache.maxMemoryCost` | done |  |
 | `CYLImageCache` `maxDiskAge` | `CYLImageCache.maxDiskAge` | done |  |
 | `CYLImageCache` `diskCacheExpireType` | `CYLImageCache.diskCacheExpireType` | partial | Android keeps no access date for plain files: both types use the modification date, AccessDate refreshes it on every read |
 | `CYLImageCache` `maxDiskSize` | `CYLImageCache.maxDiskSize` | done |  |
-| `CYLImageCache` `diskCachePath` | `CYLImageCache.diskCachePath` | done |  |
-| `CYLImageCache` `downloadTimeout` | `CYLImageCache.downloadTimeout` | done |  |
+| `CYLImageCache` `diskCachePath` | `CYLImageCache.diskCachePath` | done | device check: android-parity-image-cache-emulator.png |
+| `CYLImageCache` `downloadTimeout` | `CYLImageCache.downloadTimeout` | done | device check: android-parity-image-cache-emulator.png |
 | `CYLImageCache` `-imageFromCacheForURL:` | `CYLImageCache.imageFromCacheForURL` | done |  |
 | `CYLImageCache` `-removeImageForURL:` | `CYLImageCache.removeImageForURL` | done |  |
 | `CYLImageCache` `-clearMemory` | `CYLImageCache.clearMemory` | done | also run by the memory and background callbacks of the shared cache |
 | `CYLImageCache` `-clearDiskOnCompletion:` | `CYLImageCache.clearDiskOnCompletion` | done |  |
 | `CYLImageCache` `-deleteOldFilesWithCompletion:` | `CYLImageCache.deleteOldFilesWithCompletion` | done | also run by the memory and background callbacks of the shared cache |
-| `CYLImageCache` `-totalDiskSize` | `CYLImageCache.totalDiskSize` | done |  |
+| `CYLImageCache` `-totalDiskSize` | `CYLImageCache.totalDiskSize` | done | device check: android-parity-image-cache-emulator.png |
 | `UIImage(CYLTabBarControllerExtention)` | `CYLImages` | done | bitmaps and drawables stand for UIImage |
 | `UIImage(CYLTabBarControllerExtention)` `+cyl_imageWithColor:size:` | `CYLImages.cyl_imageWithColor` | done | size in pixels; null for a null color or an empty size |
 | `UIImage(CYLTabBarControllerExtention)` `+cyl_imageWithColor:size:cornerRadius:` | `CYLImages.cyl_imageWithColor` | done | size in pixels |

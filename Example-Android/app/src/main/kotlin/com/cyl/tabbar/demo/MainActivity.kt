@@ -9,6 +9,7 @@ import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
 import com.cyl.tabbar.CYLConstants
 import com.cyl.tabbar.CYLEnums
+import com.cyl.tabbar.CYLNotificationCenter
 import com.cyl.tabbar.CYLPlusButton
 import com.cyl.tabbar.CYLTabBarController
 import com.cyl.tabbar.CYLTabBarCoverImageView
@@ -16,6 +17,8 @@ import com.cyl.tabbar.CYLTabBarIndicator
 import com.cyl.tabbar.CYLTabBarScrollMode
 import com.cyl.tabbar.cyl_navigationTitleFollowsTabBarItemTitle
 import com.cyl.tabbar.cylShowBadgeValue
+
+private var notificationToken: CYLNotificationCenter.Token? = null
 
 /**
  * [EN] The iOS library's own sample file (shared as an asset) creates a `CYLTabBarController`: the tabs for Android and
@@ -30,6 +33,18 @@ class MainActivity : AppCompatActivity() {
 
     private var controller: CYLTabBarController? = null
 
+    /**
+     * [EN] Logs the tab bar notifications (`CYLTabBarLoginStateDidChangeNotification`, `CYLTabBarStyleTypeDidChangeNotification`,
+     *      `CYLTabBarItemWidthDidChangeNotification`, ...) under the tag `CYLDemoNotification`, once per process: `adb logcat -s CYLDemoNotification`.
+     * [CN] 以 `CYLDemoNotification` 为标签记录 TabBar 的通知，每个进程只注册一次：`adb logcat -s CYLDemoNotification`。
+     */
+    private fun logNotificationsOnce() {
+        if (notificationToken != null) return
+        notificationToken = CYLNotificationCenter.addObserver(null) { notification ->
+            if (notification.name.startsWith("CYLTabBar")) android.util.Log.i("CYLDemoNotification", notification.name)
+        }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         // [EN] The launch theme showed the launch picture; the app's own theme from here on. [CN] 启动主题显示启动图；此后使用应用自身主题。
         setTheme(R.style.Theme_CYLTabBarPages)
@@ -39,6 +54,7 @@ class MainActivity : AppCompatActivity() {
         // [EN] Image names come from the iOS example's asset catalog first. [CN] 图片名称先在 iOS 示例的资源目录中查找。
         DemoAssets.install()
         DemoTheme.registerOnce()
+        logNotificationsOnce()
         CYLPlusButton.registerPlusButton(DemoPlusButton.Provider)
         // [EN] A light / dark switch recreates the activity; the style chosen from the action bar stays, as on iOS. [CN] 切换深浅色会重建 Activity；ActionBar 中选择的样式保持不变，与 iOS 一致。
         showTabBar(savedInstanceState?.getString(STATE_STYLE)?.let { CYLEnums.CYLTabBarStyleType.valueOf(it) } ?: CYLEnums.CYLTabBarStyleType.Default)

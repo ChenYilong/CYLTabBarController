@@ -799,12 +799,13 @@
  },
  "CYLImageCache": {
   "status": "done",
-  "android": "CYLImageCache"
+  "android": "CYLImageCache",
+  "note": "device check: android-parity-image-cache-emulator.png"
  },
  "CYLImageCache +sharedImageCache": {
   "status": "done",
   "android": "CYLImageCache.sharedImageCache(context)",
-  "note": "takes a Context (the first call makes the cache); the network tab icons load through it (CYLTabBarController.loadDrawable, CYLTabBarHostView.urlImage)"
+  "note": "takes a Context (the first call makes the cache); the network tab icons load through it (CYLTabBarController.loadDrawable, CYLTabBarHostView.urlImage); device check: android-parity-image-cache-emulator.png"
  },
  "CYLImageCache -clearDiskOnCompletion:": {
   "status": "done",
@@ -830,7 +831,8 @@
  },
  "CYLImageCache -totalDiskSize": {
   "status": "done",
-  "android": "CYLImageCache.totalDiskSize"
+  "android": "CYLImageCache.totalDiskSize",
+  "note": "device check: android-parity-image-cache-emulator.png"
  },
  "CYLImageCache diskCacheExpireType": {
   "status": "partial",
@@ -839,11 +841,13 @@
  },
  "CYLImageCache diskCachePath": {
   "status": "done",
-  "android": "CYLImageCache.diskCachePath"
+  "android": "CYLImageCache.diskCachePath",
+  "note": "device check: android-parity-image-cache-emulator.png"
  },
  "CYLImageCache downloadTimeout": {
   "status": "done",
-  "android": "CYLImageCache.downloadTimeout"
+  "android": "CYLImageCache.downloadTimeout",
+  "note": "device check: android-parity-image-cache-emulator.png"
  },
  "CYLImageCache maxDiskAge": {
   "status": "done",
@@ -867,7 +871,8 @@
  },
  "CYLImageCache shouldCacheImagesOnDisk": {
   "status": "done",
-  "android": "CYLImageCache.shouldCacheImagesOnDisk"
+  "android": "CYLImageCache.shouldCacheImagesOnDisk",
+  "note": "device check: android-parity-image-cache-emulator.png"
  },
  "CYLImageCacheExpireType": {
   "status": "done",
@@ -1198,7 +1203,8 @@
  },
  "CYLTabBar(CYLTabBarControllerExtention) -cyl_hasPlusChildViewController": {
   "status": "done",
-  "android": "CYLTabBar.cyl_hasPlusChildViewController()"
+  "android": "CYLTabBar.cyl_hasPlusChildViewController()",
+  "note": "iOS asks for a child page that is in the controller's viewControllers and was added once; on Android the page is added to the controller on the first tap, so a registered child page counts (CYLPlusButton.cyl_plusViewControllerEverAdded is set then)"
  },
  "CYLTabBar(CYLTabBarControllerExtention) -cyl_normalContentControlFromSelectedContentControl:": {
   "status": "n/a",
@@ -2181,31 +2187,31 @@
  },
  "CYLTabBarControllerDelegate -tabBarController:didLongPressControl:": {
   "status": "done",
-  "android": "CYLTabBarControllerDelegate.tabBarController_"
+  "android": "CYLTabBarControllerDelegate.tabBarController_didLongPressControl"
  },
  "CYLTabBarControllerDelegate -tabBarController:didRecognizeTabBarItemGesture:control:viewController:": {
   "status": "done",
-  "android": "CYLTabBarControllerDelegate.tabBarController_"
+  "android": "CYLTabBarControllerDelegate.tabBarController_didRecognizeTabBarItemGesture"
  },
  "CYLTabBarControllerDelegate -tabBarController:didSelectControl:": {
   "status": "done",
-  "android": "CYLTabBarControllerDelegate.tabBarController_"
+  "android": "CYLTabBarControllerDelegate.tabBarController_didSelectControl"
  },
  "CYLTabBarControllerDelegate -tabBarController:performCustomActionForViewController:": {
   "status": "done",
-  "android": "CYLTabBarControllerDelegate.tabBarController_"
+  "android": "CYLTabBarControllerDelegate.tabBarController_performCustomActionForViewController"
  },
  "CYLTabBarControllerDelegate -tabBarController:presentLoginForViewController:completion:": {
   "status": "done",
-  "android": "CYLTabBarControllerDelegate.tabBarController_"
+  "android": "CYLTabBarControllerDelegate.tabBarController_presentLoginForViewController"
  },
  "CYLTabBarControllerDelegate -tabBarController:requiresLoginToSelectViewController:": {
   "status": "done",
-  "android": "CYLTabBarControllerDelegate.tabBarController_"
+  "android": "CYLTabBarControllerDelegate.tabBarController_requiresLoginToSelectViewController"
  },
  "CYLTabBarControllerDelegate -tabBarController:shouldPerformCustomActionForViewController:": {
   "status": "done",
-  "android": "CYLTabBarControllerDelegate.tabBarController_"
+  "android": "CYLTabBarControllerDelegate.tabBarController_shouldPerformCustomActionForViewController"
  },
  "CYLTabBarControllerDelegate -tabBarController:shouldShowPlatterLiquidLensViewForControl:": {
   "status": "n/a",
@@ -2854,7 +2860,7 @@
  "CYLTabBarItemWidthDidChangeNotification": {
   "status": "done",
   "android": "CYLConstants.CYLTabBarItemWidthDidChangeNotification",
-  "note": "posted by the tab bar layout when the tab width changes"
+  "note": "posted by the tab bar layout when the tab width changes; device check: android-parity-notifications-emulator.png"
  },
  "CYLTabBarItemsAttributesAddingAnimationFiles()": {
   "status": "done",
@@ -2878,7 +2884,7 @@
  "CYLTabBarLoginStateDidChangeNotification": {
   "status": "done",
   "android": "CYLConstants.CYLTabBarLoginStateDidChangeNotification",
-  "note": "posted by every `cyl_loggedIn` set"
+  "note": "posted by every `cyl_loggedIn` set; device check: android-parity-notifications-emulator.png"
  },
  "CYLTabBarLottieDarkColors": {
   "status": "done",
@@ -3223,7 +3229,7 @@
  "CYLTabBarStyleTypeDidChangeNotification": {
   "status": "done",
   "android": "CYLConstants.CYLTabBarStyleTypeDidChangeNotification",
-  "note": "posted when `tabBarStyleType` changes"
+  "note": "posted when `tabBarStyleType` changes; device check: android-parity-notifications-emulator.png"
  },
  "CYLTabBarTheme": {
   "status": "done",

@@ -172,7 +172,7 @@ class CYLImageCache(diskCachePath: String) {
             try {
                 if (http != null && http.responseCode / 100 != 2) null else connection.getInputStream().use { it.readBytes() }
             } finally { http?.disconnect() }
-        }.getOrNull()
+        }.onFailure { android.util.Log.w("CYLImageCache", "Download of $url failed: $it") }.getOrNull()
     }
 
     private fun storeInMemory(bitmap: Bitmap, key: String) {
