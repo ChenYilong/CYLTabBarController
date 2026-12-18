@@ -120,10 +120,10 @@ class CYLImageCache(diskCachePath: String) {
     fun totalDiskSize(): Long = files().sumOf { it.length() }
 
     /** [EN] Keeps downloaded `data` of `url` (on disk when allowed, and its decoded image in memory). [CN] 保存 `url` 下载的 `data`（允许时写入磁盘，并把解码后的图片放入内存）。 */
-    internal fun storeImageData(data: ByteArray, url: String) {
+    internal fun storeImageData(data: ByteArray, url: String, toMemory: Boolean = true, toDisk: Boolean = true) {
         val key = keyOf(url)
-        BitmapFactory.decodeByteArray(data, 0, data.size)?.let { storeInMemory(it, key) }
-        if (!shouldCacheImagesOnDisk) return
+        if (toMemory) BitmapFactory.decodeByteArray(data, 0, data.size)?.let { storeInMemory(it, key) }
+        if (!toDisk || !shouldCacheImagesOnDisk) return
         File(diskCachePath).mkdirs()
         // [EN] Written whole, then renamed, so a reader never sees half a file (iOS writes atomically). [CN] 先完整写入再重命名，读取方不会看到不完整的文件（iOS 为原子写入）。
         val target = File(diskCachePath, key)
@@ -140,7 +140,31 @@ class CYLImageCache(diskCachePath: String) {
      */
     internal fun loadData(url: String): ByteArray? {
         diskData(keyOf(url))?.let { return it }
-        val bytes = runCatching {
+        val bytes = download(url) ?: return null
+        // [EN] A failed disk write must not lose the downloaded bytes. [CN] 磁盘写入失败不应丢掉已下载的数据。
+        runCatching { storeImageData(bytes, url) }
+        return bytes
+    }
+
+    /**
+     * [EN] `+[UIImage cyl_loadImageWithURL:options:completion:]` without the main-thread hop: memory, then disk, then the network,
+     *      as `options` (`CYLImageLoadOptions`) ask; null when nothing is found. Blocking: call it off the main thread.
+     * [CN] `+[UIImage cyl_loadImageWithURL:options:completion:]` 去掉切回主线程后的部分：按 `options`（`CYLImageLoadOptions`）依次查内存、磁盘、网络；找不到时为 null。会阻塞：请在主线程之外调用。
+     */
+    internal fun loadBitmap(url: String, options: Int): Bitmap? {
+        if (options and CYLImageLoadOptions.RefreshCached == 0) imageFromCacheForURL(url)?.let { return it }
+        if (options and CYLImageLoadOptions.FromCacheOnly != 0) return null
+        val bytes = download(url) ?: return null
+        val bitmap = BitmapFactory.decodeByteArray(bytes, 0, bytes.size) ?: return null
+        runCatching {
+            storeImageData(bytes, url, toMemory = options and CYLImageLoadOptions.AvoidMemoryCache == 0,
+                toDisk = options and CYLImageLoadOptions.MemoryCacheOnly == 0)
+        }
+        return bitmap
+    }
+
+    private fun download(url: String): ByteArray? {
+        return runCatching {
             val connection = java.net.URI(url).toURL().openConnection()
             connection.connectTimeout = (downloadTimeout * 1000).toInt()
             connection.readTimeout = (downloadTimeout * 1000).toInt()
@@ -148,10 +172,7 @@ class CYLImageCache(diskCachePath: String) {
             try {
                 if (http != null && http.responseCode / 100 != 2) null else connection.getInputStream().use { it.readBytes() }
             } finally { http?.disconnect() }
-        }.getOrNull() ?: return null
-        // [EN] A failed disk write must not lose the downloaded bytes. [CN] 磁盘写入失败不应丢掉已下载的数据。
-        runCatching { storeImageData(bytes, url) }
-        return bytes
+        }.getOrNull()
     }
 
     private fun storeInMemory(bitmap: Bitmap, key: String) {

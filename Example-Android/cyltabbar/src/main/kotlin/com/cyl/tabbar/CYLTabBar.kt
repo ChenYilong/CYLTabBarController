@@ -546,6 +546,14 @@ class CYLTabBar(context: Context) : ViewGroup(context) {
      */
     fun cyl_selectedIndex(): Int = cyl_visibleControls().indexOf(cyl_selectedControl).coerceAtLeast(0)
     /**
+     * [EN] `-[UIView cyl_tabbarItemsCount]`, `cyl_plusButtonIndex`, `cyl_plusButtonWidth`, `cyl_tabBarItemWidth`: the values of this bar
+     *      (the iOS globals hold the latest bar's). Widths are in dp. [CN] 本 TabBar 自己的值（iOS 全局变量保存最近一个 TabBar 的值），宽度单位 dp。
+     */
+    val cyl_tabbarItemsCount: Int get() = slotButtons.size
+    val cyl_plusButtonIndex: Int get() = plusButtonIndex()
+    val cyl_plusButtonWidth: Float get() = plusButton?.let { it.width / resources.displayMetrics.density } ?: 0f
+    val cyl_tabBarItemWidth: Float get() = tabBarItemWidth
+    /**
      * [EN] `tabBarItemWidth`: the width of one tab, in dp. [CN] 一个 Tab 的宽度（dp）。
      */
     val tabBarItemWidth: Float get() = if (slotCount() == 0) 0f else width / slotCount().toFloat() / resources.displayMetrics.density

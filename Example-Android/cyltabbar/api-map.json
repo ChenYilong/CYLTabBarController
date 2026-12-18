@@ -494,8 +494,9 @@
   "note": "sizes in dp"
  },
  "CYLConstants +isLiquidGlassActive": {
-  "status": "n/a",
-  "note": "Liquid Glass is iOS 26 only"
+  "status": "done",
+  "android": "CYLAnimatedItemView.isLiquidGlassActive",
+  "note": "the one rule the tab bar and the items use: Android 12 and later draws Liquid Glass (iOS: iOS 26)"
  },
  "CYLConstants +isLottieEnabledFromlottieURLs:tabBarItemsAttributes:": {
   "status": "done",
@@ -506,8 +507,9 @@
   "android": "CYLConstants.isTabBarItemAnimationEnabledWithURLs (Java static)"
  },
  "CYLConstants +isUsedLiquidGlass": {
-  "status": "n/a",
-  "note": "Liquid Glass is iOS 26 only"
+  "status": "done",
+  "android": "CYLAnimatedItemView.isLiquidGlassActive",
+  "note": "the one rule the tab bar and the items use: Android 12 and later draws Liquid Glass (iOS: iOS 26)"
  },
  "CYLExternPlusButton": {
   "status": "done",
@@ -519,7 +521,7 @@
  },
  "CYLFlatDesignTabBar -addItemWithTitle:tabBarItemImage:tabBarItemSelectedImage:index:titlePositionAdjustment:imageInsets:lottieFilePath:lottieSizeValue:": {
   "status": "n/a",
-  "note": "FlatDesign: the iOS-only KVC tab bar; Android has one tab bar layout (`CYLTabBar`)"
+  "note": "a member of the iOS KVC UITabBar subclass or its UINavigationController hooks; on Android FlatDesign is CYLTabBarStyleType.FlatDesign on the one CYLTabBar"
  },
  "CYLFlatDesignTabBar -hasPlusButton": {
   "status": "done",
@@ -531,7 +533,7 @@
  },
  "CYLFlatDesignTabBar 0": {
   "status": "n/a",
-  "note": "FlatDesign: the iOS-only KVC tab bar; Android has one tab bar layout (`CYLTabBar`)"
+  "note": "a member of the iOS KVC UITabBar subclass or its UINavigationController hooks; on Android FlatDesign is CYLTabBarStyleType.FlatDesign on the one CYLTabBar"
  },
  "CYLFlatDesignTabBar backgroundImage": {
   "status": "done",
@@ -601,7 +603,7 @@
  },
  "CYLFlatDesignTabBarButton -initWithTabBarItem:": {
   "status": "n/a",
-  "note": "FlatDesign: the iOS-only KVC tab bar; Android has one tab bar layout (`CYLTabBar`)"
+  "note": "a member of the iOS KVC UITabBar subclass or its UINavigationController hooks; on Android FlatDesign is CYLTabBarStyleType.FlatDesign on the one CYLTabBar"
  },
  "CYLFlatDesignTabBarButton imageView": {
   "status": "done",
@@ -627,7 +629,7 @@
  },
  "CYLFlatDesignTabBarHideTabBar": {
   "status": "n/a",
-  "note": "FlatDesign: the iOS-only KVC tab bar; Android has one tab bar layout (`CYLTabBar`)"
+  "note": "a member of the iOS KVC UITabBar subclass or its UINavigationController hooks; on Android FlatDesign is CYLTabBarStyleType.FlatDesign on the one CYLTabBar"
  },
  "CYLFlatDesignTabBarItem": {
   "status": "done",
@@ -639,35 +641,38 @@
  },
  "CYLFlatDesignTabBarItem -badgeTextAttributesForState:": {
   "status": "n/a",
-  "note": "FlatDesign: the iOS-only KVC tab bar; Android has one tab bar layout (`CYLTabBar`)"
+  "note": "a member of the iOS KVC UITabBar subclass or its UINavigationController hooks; on Android FlatDesign is CYLTabBarStyleType.FlatDesign on the one CYLTabBar"
  },
  "CYLFlatDesignTabBarItem -initWithTitle:image:": {
-  "status": "n/a",
-  "note": "FlatDesign: the iOS-only KVC tab bar; Android has one tab bar layout (`CYLTabBar`)"
+  "status": "partial",
+  "android": "CYLTabBarItem",
+  "note": "built from an attributes map (title, images) instead of an initializer"
  },
  "CYLFlatDesignTabBarItem -initWithTitle:image:selectedImage:": {
-  "status": "n/a",
-  "note": "FlatDesign: the iOS-only KVC tab bar; Android has one tab bar layout (`CYLTabBar`)"
+  "status": "partial",
+  "android": "CYLTabBarItem",
+  "note": "built from an attributes map (title, images) instead of an initializer"
  },
  "CYLFlatDesignTabBarItem -initWithTitle:image:selectedImage:index:titlePositionAdjustment:imagePositionAdjustment:imageInsets:lottieFilePath:lottieSizeValue:": {
-  "status": "n/a",
-  "note": "FlatDesign: the iOS-only KVC tab bar; Android has one tab bar layout (`CYLTabBar`)"
+  "status": "partial",
+  "android": "CYLTabBarItem",
+  "note": "the same values are properties of CYLTabBarItem (title, image, selectedImage, titlePositionAdjustment, imagePositionAdjustment, cyl_imageInsets, cyl_tabBarItemAnimationURL, cyl_tabBarItemAnimationSizeValue); there is no one-call initializer"
  },
  "CYLFlatDesignTabBarItem -setBadgeTextAttributes:forState:": {
   "status": "n/a",
-  "note": "FlatDesign: the iOS-only KVC tab bar; Android has one tab bar layout (`CYLTabBar`)"
+  "note": "a member of the iOS KVC UITabBar subclass or its UINavigationController hooks; on Android FlatDesign is CYLTabBarStyleType.FlatDesign on the one CYLTabBar"
  },
  "CYLFlatDesignTabBarItem -setTitleTextAttributes:forState:": {
   "status": "n/a",
-  "note": "FlatDesign: the iOS-only KVC tab bar; Android has one tab bar layout (`CYLTabBar`)"
+  "note": "a member of the iOS KVC UITabBar subclass or its UINavigationController hooks; on Android FlatDesign is CYLTabBarStyleType.FlatDesign on the one CYLTabBar"
  },
  "CYLFlatDesignTabBarItem -titleTextAttributesForState:": {
   "status": "n/a",
-  "note": "FlatDesign: the iOS-only KVC tab bar; Android has one tab bar layout (`CYLTabBar`)"
+  "note": "a member of the iOS KVC UITabBar subclass or its UINavigationController hooks; on Android FlatDesign is CYLTabBarStyleType.FlatDesign on the one CYLTabBar"
  },
  "CYLFlatDesignTabBarItem 0": {
   "status": "n/a",
-  "note": "FlatDesign: the iOS-only KVC tab bar; Android has one tab bar layout (`CYLTabBar`)"
+  "note": "a member of the iOS KVC UITabBar subclass or its UINavigationController hooks; on Android FlatDesign is CYLTabBarStyleType.FlatDesign on the one CYLTabBar"
  },
  "CYLFlatDesignTabBarItem backgroundColor": {
   "status": "done",
@@ -680,15 +685,15 @@
  },
  "CYLFlatDesignTabBarItem badgeContentInset": {
   "status": "n/a",
-  "note": "FlatDesign: the iOS-only KVC tab bar; Android has one tab bar layout (`CYLTabBar`)"
+  "note": "a member of the iOS KVC UITabBar subclass or its UINavigationController hooks; on Android FlatDesign is CYLTabBarStyleType.FlatDesign on the one CYLTabBar"
  },
  "CYLFlatDesignTabBarItem badgePositionAdjustment": {
   "status": "n/a",
-  "note": "FlatDesign: the iOS-only KVC tab bar; Android has one tab bar layout (`CYLTabBar`)"
+  "note": "a member of the iOS KVC UITabBar subclass or its UINavigationController hooks; on Android FlatDesign is CYLTabBarStyleType.FlatDesign on the one CYLTabBar"
  },
  "CYLFlatDesignTabBarItem badgeSize": {
   "status": "n/a",
-  "note": "FlatDesign: the iOS-only KVC tab bar; Android has one tab bar layout (`CYLTabBar`)"
+  "note": "a member of the iOS KVC UITabBar subclass or its UINavigationController hooks; on Android FlatDesign is CYLTabBarStyleType.FlatDesign on the one CYLTabBar"
  },
  "CYLFlatDesignTabBarItem badgeValue": {
   "status": "done",
@@ -696,11 +701,11 @@
  },
  "CYLFlatDesignTabBarItem childViewController": {
   "status": "n/a",
-  "note": "FlatDesign: the iOS-only KVC tab bar; Android has one tab bar layout (`CYLTabBar`)"
+  "note": "a member of the iOS KVC UITabBar subclass or its UINavigationController hooks; on Android FlatDesign is CYLTabBarStyleType.FlatDesign on the one CYLTabBar"
  },
  "CYLFlatDesignTabBarItem cylflatdesign_tabBarController": {
   "status": "n/a",
-  "note": "FlatDesign: the iOS-only KVC tab bar; Android has one tab bar layout (`CYLTabBar`)"
+  "note": "a member of the iOS KVC UITabBar subclass or its UINavigationController hooks; on Android FlatDesign is CYLTabBarStyleType.FlatDesign on the one CYLTabBar"
  },
  "CYLFlatDesignTabBarItem enabled": {
   "status": "done",
@@ -720,15 +725,16 @@
  },
  "CYLFlatDesignTabBarItem index": {
   "status": "n/a",
-  "note": "FlatDesign: the iOS-only KVC tab bar; Android has one tab bar layout (`CYLTabBar`)"
+  "note": "a member of the iOS KVC UITabBar subclass or its UINavigationController hooks; on Android FlatDesign is CYLTabBarStyleType.FlatDesign on the one CYLTabBar"
  },
  "CYLFlatDesignTabBarItem layoutCentered": {
   "status": "done",
   "android": "CYLTabBarItem.layoutCentered"
  },
  "CYLFlatDesignTabBarItem lottieFilePath": {
-  "status": "n/a",
-  "note": "FlatDesign: the iOS-only KVC tab bar; Android has one tab bar layout (`CYLTabBar`)"
+  "status": "partial",
+  "android": "CYLTabBarItem.cyl_tabBarItemAnimationURL",
+  "note": "a URL or resource route, not only a file path"
  },
  "CYLFlatDesignTabBarItem lottieSizeValue": {
   "status": "done",
@@ -760,27 +766,27 @@
  },
  "CYLFlatDesignTabBarItemDidChange": {
   "status": "n/a",
-  "note": "FlatDesign: the iOS-only KVC tab bar; Android has one tab bar layout (`CYLTabBar`)"
+  "note": "a member of the iOS KVC UITabBar subclass or its UINavigationController hooks; on Android FlatDesign is CYLTabBarStyleType.FlatDesign on the one CYLTabBar"
  },
  "CYLFlatDesignUITabBarControllerDelegate": {
   "status": "n/a",
-  "note": "FlatDesign: the iOS-only KVC tab bar; Android has one tab bar layout (`CYLTabBar`)"
+  "note": "a member of the iOS KVC UITabBar subclass or its UINavigationController hooks; on Android FlatDesign is CYLTabBarStyleType.FlatDesign on the one CYLTabBar"
  },
  "CYLFlatDesignUITabBarControllerDelegate -tabBarController:didHideTabBar:": {
   "status": "n/a",
-  "note": "FlatDesign"
+  "note": "a member of the iOS KVC UITabBar subclass or its UINavigationController hooks; on Android FlatDesign is CYLTabBarStyleType.FlatDesign on the one CYLTabBar"
  },
  "CYLFlatDesignUITabBarControllerDelegate -tabBarController:didShowTabBar:": {
   "status": "n/a",
-  "note": "FlatDesign"
+  "note": "a member of the iOS KVC UITabBar subclass or its UINavigationController hooks; on Android FlatDesign is CYLTabBarStyleType.FlatDesign on the one CYLTabBar"
  },
  "CYLFlatDesignUITabBarControllerDelegate -tabBarController:willHideTabBar:": {
   "status": "n/a",
-  "note": "FlatDesign"
+  "note": "a member of the iOS KVC UITabBar subclass or its UINavigationController hooks; on Android FlatDesign is CYLTabBarStyleType.FlatDesign on the one CYLTabBar"
  },
  "CYLFlatDesignUITabBarControllerDelegate -tabBarController:willShowTabBar:": {
   "status": "n/a",
-  "note": "FlatDesign"
+  "note": "a member of the iOS KVC UITabBar subclass or its UINavigationController hooks; on Android FlatDesign is CYLTabBarStyleType.FlatDesign on the one CYLTabBar"
  },
  "CYLGIFTabBarItemAnimator": {
   "status": "done",
@@ -868,8 +874,8 @@
   "android": "CYLImageCacheExpireType"
  },
  "CYLImageLoadOptions": {
-  "status": "n/a",
-  "note": "UIKit view / control / color / image / navigation helpers"
+  "status": "done",
+  "android": "CYLImageLoadOptions"
  },
  "CYLLocalizationLanguage()": {
   "status": "done",
@@ -1140,15 +1146,15 @@
  },
  "CYLTabBar isLensViewLifed": {
   "status": "n/a",
-  "note": "Liquid Glass is iOS 26 only"
+  "note": "iOS 26 UIKit platter / lens view hierarchy and its gesture hooks; Android draws its own glass (CYLLiquidGlassTabBarStyle) and has no such views"
  },
  "CYLTabBar liquidGlassContinuousGestureRecognizer": {
   "status": "n/a",
-  "note": "Liquid Glass is iOS 26 only"
+  "note": "iOS 26 UIKit platter / lens view hierarchy and its gesture hooks; Android draws its own glass (CYLLiquidGlassTabBarStyle) and has no such views"
  },
  "CYLTabBar liquidGlassLongGestureRecognizer": {
   "status": "n/a",
-  "note": "Liquid Glass is iOS 26 only"
+  "note": "iOS 26 UIKit platter / lens view hierarchy and its gesture hooks; Android draws its own glass (CYLLiquidGlassTabBarStyle) and has no such views"
  },
  "CYLTabBar plusButton": {
   "status": "done",
@@ -2203,7 +2209,7 @@
  },
  "CYLTabBarControllerDelegate -tabBarController:shouldShowPlatterLiquidLensViewForControl:": {
   "status": "n/a",
-  "note": "Liquid Glass only (the platter lens view)"
+  "note": "iOS 26 UIKit platter / lens view hierarchy and its gesture hooks; Android draws its own glass (CYLLiquidGlassTabBarStyle) and has no such views"
  },
  "CYLTabBarControllerDidLongPressControlBlock": {
   "status": "done",
@@ -3564,8 +3570,9 @@
   "note": "CYLUtils: UIKit helpers (frames, images, runtime) with no Android counterpart"
  },
  "CYLUtils +isLiquidGlassActive": {
-  "status": "n/a",
-  "note": "Liquid Glass is iOS 26 only"
+  "status": "done",
+  "android": "CYLAnimatedItemView.isLiquidGlassActive",
+  "note": "the one rule the tab bar and the items use: Android 12 and later draws Liquid Glass (iOS: iOS 26)"
  },
  "CYLViewDidLayoutSubViewsBlock": {
   "status": "done",
@@ -3645,7 +3652,7 @@
  },
  "NSObject(CYLTabBarControllerReferenceExtension) cylflatdesign_tabBarController": {
   "status": "n/a",
-  "note": "FlatDesign: the iOS-only KVC tab bar; Android has one tab bar layout (`CYLTabBar`)"
+  "note": "a member of the iOS KVC UITabBar subclass or its UINavigationController hooks; on Android FlatDesign is CYLTabBarStyleType.FlatDesign on the one CYLTabBar"
  },
  "NSObject(CYLUtils)": {
   "status": "n/a",
@@ -3721,156 +3728,194 @@
   "note": "UIKit view / control / color / image / navigation helpers"
  },
  "UIColor(CYLTabBarControllerExtention)": {
-  "status": "n/a",
-  "note": "UIKit view / control / color / image / navigation helpers"
+  "status": "done",
+  "android": "CYLColors",
+  "note": "returns a CYLDynamicColor: resolve(context) or resolve(view) gives the value of the current appearance (the view form follows the skin)"
  },
  "UIColor(CYLTabBarControllerExtention) +cyl_colorWithLightColor:darkColor:": {
-  "status": "n/a",
-  "note": "UIKit view / control / color / image / navigation helpers"
+  "status": "done",
+  "android": "CYLColors.cyl_colorWithLightColor",
+  "note": "returns a CYLDynamicColor: resolve(context) or resolve(view) gives the value of the current appearance (the view form follows the skin)"
  },
  "UIColor(CYLTabBarControllerExtention) cyl_darkTextColor": {
-  "status": "n/a",
-  "note": "UIKit view / control / color / image / navigation helpers"
+  "status": "done",
+  "android": "CYLColors.cyl_darkTextColor",
+  "note": "iOS 13+ light and dark values; returns a CYLDynamicColor: resolve(context) or resolve(view) gives the value of the current appearance (the view form follows the skin)"
  },
  "UIColor(CYLTabBarControllerExtention) cyl_labelColor": {
-  "status": "n/a",
-  "note": "UIKit view / control / color / image / navigation helpers"
+  "status": "done",
+  "android": "CYLColors.cyl_labelColor",
+  "note": "iOS 13+ light and dark values; returns a CYLDynamicColor: resolve(context) or resolve(view) gives the value of the current appearance (the view form follows the skin)"
  },
  "UIColor(CYLTabBarControllerExtention) cyl_lightTextColor": {
-  "status": "n/a",
-  "note": "UIKit view / control / color / image / navigation helpers"
+  "status": "done",
+  "android": "CYLColors.cyl_lightTextColor",
+  "note": "iOS 13+ light and dark values; returns a CYLDynamicColor: resolve(context) or resolve(view) gives the value of the current appearance (the view form follows the skin)"
  },
  "UIColor(CYLTabBarControllerExtention) cyl_linkColor": {
-  "status": "n/a",
-  "note": "UIKit view / control / color / image / navigation helpers"
+  "status": "done",
+  "android": "CYLColors.cyl_linkColor",
+  "note": "iOS 13+ light and dark values; returns a CYLDynamicColor: resolve(context) or resolve(view) gives the value of the current appearance (the view form follows the skin)"
  },
  "UIColor(CYLTabBarControllerExtention) cyl_opaqueSeparatorColor": {
-  "status": "n/a",
-  "note": "UIKit view / control / color / image / navigation helpers"
+  "status": "done",
+  "android": "CYLColors.cyl_opaqueSeparatorColor",
+  "note": "iOS 13+ light and dark values; returns a CYLDynamicColor: resolve(context) or resolve(view) gives the value of the current appearance (the view form follows the skin)"
  },
  "UIColor(CYLTabBarControllerExtention) cyl_placeholderTextColor": {
-  "status": "n/a",
-  "note": "UIKit view / control / color / image / navigation helpers"
+  "status": "done",
+  "android": "CYLColors.cyl_placeholderTextColor",
+  "note": "iOS 13+ light and dark values; returns a CYLDynamicColor: resolve(context) or resolve(view) gives the value of the current appearance (the view form follows the skin)"
  },
  "UIColor(CYLTabBarControllerExtention) cyl_quaternaryLabelColor": {
-  "status": "n/a",
-  "note": "UIKit view / control / color / image / navigation helpers"
+  "status": "done",
+  "android": "CYLColors.cyl_quaternaryLabelColor",
+  "note": "iOS 13+ light and dark values; returns a CYLDynamicColor: resolve(context) or resolve(view) gives the value of the current appearance (the view form follows the skin)"
  },
  "UIColor(CYLTabBarControllerExtention) cyl_quaternarySystemFillColor": {
-  "status": "n/a",
-  "note": "UIKit view / control / color / image / navigation helpers"
+  "status": "done",
+  "android": "CYLColors.cyl_quaternarySystemFillColor",
+  "note": "iOS 13+ light and dark values; returns a CYLDynamicColor: resolve(context) or resolve(view) gives the value of the current appearance (the view form follows the skin)"
  },
  "UIColor(CYLTabBarControllerExtention) cyl_randomColor": {
-  "status": "n/a",
-  "note": "UIKit view / control / color / image / navigation helpers"
+  "status": "done",
+  "android": "CYLColors.cyl_randomColor",
+  "note": "a random bright color as an Int, same hue, saturation and brightness ranges as iOS"
  },
  "UIColor(CYLTabBarControllerExtention) cyl_secondaryLabelColor": {
-  "status": "n/a",
-  "note": "UIKit view / control / color / image / navigation helpers"
+  "status": "done",
+  "android": "CYLColors.cyl_secondaryLabelColor",
+  "note": "iOS 13+ light and dark values; returns a CYLDynamicColor: resolve(context) or resolve(view) gives the value of the current appearance (the view form follows the skin)"
  },
  "UIColor(CYLTabBarControllerExtention) cyl_secondarySystemBackgroundColor": {
-  "status": "n/a",
-  "note": "UIKit view / control / color / image / navigation helpers"
+  "status": "done",
+  "android": "CYLColors.cyl_secondarySystemBackgroundColor",
+  "note": "iOS 13+ light and dark values; returns a CYLDynamicColor: resolve(context) or resolve(view) gives the value of the current appearance (the view form follows the skin)"
  },
  "UIColor(CYLTabBarControllerExtention) cyl_secondarySystemFillColor": {
-  "status": "n/a",
-  "note": "UIKit view / control / color / image / navigation helpers"
+  "status": "done",
+  "android": "CYLColors.cyl_secondarySystemFillColor",
+  "note": "iOS 13+ light and dark values; returns a CYLDynamicColor: resolve(context) or resolve(view) gives the value of the current appearance (the view form follows the skin)"
  },
  "UIColor(CYLTabBarControllerExtention) cyl_secondarySystemGroupedBackgroundColor": {
-  "status": "n/a",
-  "note": "UIKit view / control / color / image / navigation helpers"
+  "status": "done",
+  "android": "CYLColors.cyl_secondarySystemGroupedBackgroundColor",
+  "note": "iOS 13+ light and dark values; returns a CYLDynamicColor: resolve(context) or resolve(view) gives the value of the current appearance (the view form follows the skin)"
  },
  "UIColor(CYLTabBarControllerExtention) cyl_separatorColor": {
-  "status": "n/a",
-  "note": "UIKit view / control / color / image / navigation helpers"
+  "status": "done",
+  "android": "CYLColors.cyl_separatorColor",
+  "note": "iOS 13+ light and dark values; returns a CYLDynamicColor: resolve(context) or resolve(view) gives the value of the current appearance (the view form follows the skin)"
  },
  "UIColor(CYLTabBarControllerExtention) cyl_systemBackgroundColor": {
-  "status": "n/a",
-  "note": "UIKit view / control / color / image / navigation helpers"
+  "status": "done",
+  "android": "CYLColors.cyl_systemBackgroundColor",
+  "note": "iOS 13+ light and dark values; returns a CYLDynamicColor: resolve(context) or resolve(view) gives the value of the current appearance (the view form follows the skin)"
  },
  "UIColor(CYLTabBarControllerExtention) cyl_systemBlueColor": {
-  "status": "n/a",
-  "note": "UIKit view / control / color / image / navigation helpers"
+  "status": "done",
+  "android": "CYLColors.cyl_systemBlueColor",
+  "note": "iOS 13+ light and dark values; returns a CYLDynamicColor: resolve(context) or resolve(view) gives the value of the current appearance (the view form follows the skin)"
  },
  "UIColor(CYLTabBarControllerExtention) cyl_systemFillColor": {
-  "status": "n/a",
-  "note": "UIKit view / control / color / image / navigation helpers"
+  "status": "done",
+  "android": "CYLColors.cyl_systemFillColor",
+  "note": "iOS 13+ light and dark values; returns a CYLDynamicColor: resolve(context) or resolve(view) gives the value of the current appearance (the view form follows the skin)"
  },
  "UIColor(CYLTabBarControllerExtention) cyl_systemGray2Color": {
-  "status": "n/a",
-  "note": "UIKit view / control / color / image / navigation helpers"
+  "status": "done",
+  "android": "CYLColors.cyl_systemGray2Color",
+  "note": "iOS 13+ light and dark values; returns a CYLDynamicColor: resolve(context) or resolve(view) gives the value of the current appearance (the view form follows the skin)"
  },
  "UIColor(CYLTabBarControllerExtention) cyl_systemGray3Color": {
-  "status": "n/a",
-  "note": "UIKit view / control / color / image / navigation helpers"
+  "status": "done",
+  "android": "CYLColors.cyl_systemGray3Color",
+  "note": "iOS 13+ light and dark values; returns a CYLDynamicColor: resolve(context) or resolve(view) gives the value of the current appearance (the view form follows the skin)"
  },
  "UIColor(CYLTabBarControllerExtention) cyl_systemGray4Color": {
-  "status": "n/a",
-  "note": "UIKit view / control / color / image / navigation helpers"
+  "status": "done",
+  "android": "CYLColors.cyl_systemGray4Color",
+  "note": "iOS 13+ light and dark values; returns a CYLDynamicColor: resolve(context) or resolve(view) gives the value of the current appearance (the view form follows the skin)"
  },
  "UIColor(CYLTabBarControllerExtention) cyl_systemGray5Color": {
-  "status": "n/a",
-  "note": "UIKit view / control / color / image / navigation helpers"
+  "status": "done",
+  "android": "CYLColors.cyl_systemGray5Color",
+  "note": "iOS 13+ light and dark values; returns a CYLDynamicColor: resolve(context) or resolve(view) gives the value of the current appearance (the view form follows the skin)"
  },
  "UIColor(CYLTabBarControllerExtention) cyl_systemGray6Color": {
-  "status": "n/a",
-  "note": "UIKit view / control / color / image / navigation helpers"
+  "status": "done",
+  "android": "CYLColors.cyl_systemGray6Color",
+  "note": "iOS 13+ light and dark values; returns a CYLDynamicColor: resolve(context) or resolve(view) gives the value of the current appearance (the view form follows the skin)"
  },
  "UIColor(CYLTabBarControllerExtention) cyl_systemGrayColor": {
-  "status": "n/a",
-  "note": "UIKit view / control / color / image / navigation helpers"
+  "status": "done",
+  "android": "CYLColors.cyl_systemGrayColor",
+  "note": "iOS 13+ light and dark values; returns a CYLDynamicColor: resolve(context) or resolve(view) gives the value of the current appearance (the view form follows the skin)"
  },
  "UIColor(CYLTabBarControllerExtention) cyl_systemGreenColor": {
-  "status": "n/a",
-  "note": "UIKit view / control / color / image / navigation helpers"
+  "status": "done",
+  "android": "CYLColors.cyl_systemGreenColor",
+  "note": "iOS 13+ light and dark values; returns a CYLDynamicColor: resolve(context) or resolve(view) gives the value of the current appearance (the view form follows the skin)"
  },
  "UIColor(CYLTabBarControllerExtention) cyl_systemGroupedBackgroundColor": {
-  "status": "n/a",
-  "note": "UIKit view / control / color / image / navigation helpers"
+  "status": "done",
+  "android": "CYLColors.cyl_systemGroupedBackgroundColor",
+  "note": "iOS 13+ light and dark values; returns a CYLDynamicColor: resolve(context) or resolve(view) gives the value of the current appearance (the view form follows the skin)"
  },
  "UIColor(CYLTabBarControllerExtention) cyl_systemIndigoColor": {
-  "status": "n/a",
-  "note": "UIKit view / control / color / image / navigation helpers"
+  "status": "done",
+  "android": "CYLColors.cyl_systemIndigoColor",
+  "note": "iOS 13+ light and dark values; returns a CYLDynamicColor: resolve(context) or resolve(view) gives the value of the current appearance (the view form follows the skin)"
  },
  "UIColor(CYLTabBarControllerExtention) cyl_systemOrangeColor": {
-  "status": "n/a",
-  "note": "UIKit view / control / color / image / navigation helpers"
+  "status": "done",
+  "android": "CYLColors.cyl_systemOrangeColor",
+  "note": "iOS 13+ light and dark values; returns a CYLDynamicColor: resolve(context) or resolve(view) gives the value of the current appearance (the view form follows the skin)"
  },
  "UIColor(CYLTabBarControllerExtention) cyl_systemPinkColor": {
-  "status": "n/a",
-  "note": "UIKit view / control / color / image / navigation helpers"
+  "status": "done",
+  "android": "CYLColors.cyl_systemPinkColor",
+  "note": "iOS 13+ light and dark values; returns a CYLDynamicColor: resolve(context) or resolve(view) gives the value of the current appearance (the view form follows the skin)"
  },
  "UIColor(CYLTabBarControllerExtention) cyl_systemPurpleColor": {
-  "status": "n/a",
-  "note": "UIKit view / control / color / image / navigation helpers"
+  "status": "done",
+  "android": "CYLColors.cyl_systemPurpleColor",
+  "note": "iOS 13+ light and dark values; returns a CYLDynamicColor: resolve(context) or resolve(view) gives the value of the current appearance (the view form follows the skin)"
  },
  "UIColor(CYLTabBarControllerExtention) cyl_systemRedColor": {
-  "status": "n/a",
-  "note": "UIKit view / control / color / image / navigation helpers"
+  "status": "done",
+  "android": "CYLColors.cyl_systemRedColor",
+  "note": "iOS 13+ light and dark values; returns a CYLDynamicColor: resolve(context) or resolve(view) gives the value of the current appearance (the view form follows the skin)"
  },
  "UIColor(CYLTabBarControllerExtention) cyl_systemTealColor": {
-  "status": "n/a",
-  "note": "UIKit view / control / color / image / navigation helpers"
+  "status": "done",
+  "android": "CYLColors.cyl_systemTealColor",
+  "note": "iOS 13+ light and dark values; returns a CYLDynamicColor: resolve(context) or resolve(view) gives the value of the current appearance (the view form follows the skin)"
  },
  "UIColor(CYLTabBarControllerExtention) cyl_systemYellowColor": {
-  "status": "n/a",
-  "note": "UIKit view / control / color / image / navigation helpers"
+  "status": "done",
+  "android": "CYLColors.cyl_systemYellowColor",
+  "note": "iOS 13+ light and dark values; returns a CYLDynamicColor: resolve(context) or resolve(view) gives the value of the current appearance (the view form follows the skin)"
  },
  "UIColor(CYLTabBarControllerExtention) cyl_tertiaryLabelColor": {
-  "status": "n/a",
-  "note": "UIKit view / control / color / image / navigation helpers"
+  "status": "done",
+  "android": "CYLColors.cyl_tertiaryLabelColor",
+  "note": "iOS 13+ light and dark values; returns a CYLDynamicColor: resolve(context) or resolve(view) gives the value of the current appearance (the view form follows the skin)"
  },
  "UIColor(CYLTabBarControllerExtention) cyl_tertiarySystemBackgroundColor": {
-  "status": "n/a",
-  "note": "UIKit view / control / color / image / navigation helpers"
+  "status": "done",
+  "android": "CYLColors.cyl_tertiarySystemBackgroundColor",
+  "note": "iOS 13+ light and dark values; returns a CYLDynamicColor: resolve(context) or resolve(view) gives the value of the current appearance (the view form follows the skin)"
  },
  "UIColor(CYLTabBarControllerExtention) cyl_tertiarySystemFillColor": {
-  "status": "n/a",
-  "note": "UIKit view / control / color / image / navigation helpers"
+  "status": "done",
+  "android": "CYLColors.cyl_tertiarySystemFillColor",
+  "note": "iOS 13+ light and dark values; returns a CYLDynamicColor: resolve(context) or resolve(view) gives the value of the current appearance (the view form follows the skin)"
  },
  "UIColor(CYLTabBarControllerExtention) cyl_tertiarySystemGroupedBackgroundColor": {
-  "status": "n/a",
-  "note": "UIKit view / control / color / image / navigation helpers"
+  "status": "done",
+  "android": "CYLColors.cyl_tertiarySystemGroupedBackgroundColor",
+  "note": "iOS 13+ light and dark values; returns a CYLDynamicColor: resolve(context) or resolve(view) gives the value of the current appearance (the view form follows the skin)"
  },
  "UIColor(CYLTheme)": {
   "status": "done",
@@ -3935,8 +3980,9 @@
   "android": "View.cylShowBadgeValue"
  },
  "UIControl(CYLTabBarControllerExtention)": {
-  "status": "n/a",
-  "note": "UIKit view / control / color / image / navigation helpers"
+  "status": "partial",
+  "android": "cyl_isPlusControl",
+  "note": "the replace and cover methods and the platter controls (UITabBar internals) have no twin yet"
  },
  "UIControl(CYLTabBarControllerExtention) -cyl_addLottieImageWithLottieFilePath:size:contentMode:": {
   "status": "done",
@@ -3975,12 +4021,14 @@
   "note": "UIKit view / control / color / image / navigation helpers"
  },
  "UIControl(CYLTabBarControllerExtention) -cyl_hideControl": {
-  "status": "n/a",
-  "note": "UIKit view / control / color / image / navigation helpers"
+  "status": "done",
+  "android": "cyl_hideControl",
+  "note": "INVISIBLE and disabled; Android has no separate selected-state counterpart"
  },
  "UIControl(CYLTabBarControllerExtention) -cyl_isChildViewControllerPlusButton": {
-  "status": "n/a",
-  "note": "UIKit view / control / color / image / navigation helpers"
+  "status": "done",
+  "android": "cyl_isChildViewControllerPlusButton",
+  "note": "true for a plus button with its own page (iOS also asks whether the page was ever added)"
  },
  "UIControl(CYLTabBarControllerExtention) -cyl_isLottieReady": {
   "status": "done",
@@ -3989,19 +4037,20 @@
  },
  "UIControl(CYLTabBarControllerExtention) -cyl_isPlatterNormalControl": {
   "status": "n/a",
-  "note": "Liquid Glass is iOS 26 only"
+  "note": "iOS 26 UIKit platter / lens view hierarchy and its gesture hooks; Android draws its own glass (CYLLiquidGlassTabBarStyle) and has no such views"
  },
  "UIControl(CYLTabBarControllerExtention) -cyl_isPlatterSelectedControl": {
   "status": "n/a",
-  "note": "Liquid Glass is iOS 26 only"
+  "note": "iOS 26 UIKit platter / lens view hierarchy and its gesture hooks; Android draws its own glass (CYLLiquidGlassTabBarStyle) and has no such views"
  },
  "UIControl(CYLTabBarControllerExtention) -cyl_isPlusControl": {
-  "status": "n/a",
-  "note": "UIKit view / control / color / image / navigation helpers"
+  "status": "done",
+  "android": "cyl_isPlusControl"
  },
  "UIControl(CYLTabBarControllerExtention) -cyl_isSelected": {
-  "status": "n/a",
-  "note": "UIKit view / control / color / image / navigation helpers"
+  "status": "done",
+  "android": "cyl_isSelected",
+  "note": "the control that cyl_selectedControl names"
  },
  "UIControl(CYLTabBarControllerExtention) -cyl_lottieAnimationView": {
   "status": "done",
@@ -4048,28 +4097,34 @@
   "note": "forwards to the generic cyl_…TabBarItemAnimation… method, as on iOS"
  },
  "UIControl(CYLTabBarControllerExtention) cyl_shouldNotSelect": {
-  "status": "n/a",
-  "note": "UIKit view / control / color / image / navigation helpers"
+  "status": "partial",
+  "android": "cyl_shouldNotSelect",
+  "note": "deprecated on iOS; on Android it is !reportsTapsToDelegate of a plus button and has no effect on a tab button"
  },
  "UIControl(CYLTabBarControllerExtention) cyl_tabBarChildViewControllerIndex": {
-  "status": "n/a",
-  "note": "UIKit view / control / color / image / navigation helpers"
+  "status": "done",
+  "android": "cyl_tabBarChildViewControllerIndex",
+  "note": "-1 stands for NSNotFound"
  },
  "UIControl(CYLTabBarControllerExtention) cyl_tabBarItemDisplayName": {
-  "status": "n/a",
-  "note": "UIKit view / control / color / image / navigation helpers"
+  "status": "done",
+  "android": "cyl_tabBarItemDisplayName",
+  "note": "View extension: the title, else the identifier"
  },
  "UIControl(CYLTabBarControllerExtention) cyl_tabBarItemIdentifier": {
-  "status": "n/a",
-  "note": "UIKit view / control / color / image / navigation helpers"
+  "status": "done",
+  "android": "cyl_tabBarItemIdentifier",
+  "note": "View extension: of a tab button or the plus button (CYLTabBarItem and CYLPlusButton have the same member)"
  },
  "UIControl(CYLTabBarControllerExtention) cyl_tabBarItemVisibleIndex": {
-  "status": "n/a",
-  "note": "UIKit view / control / color / image / navigation helpers"
+  "status": "done",
+  "android": "cyl_tabBarItemVisibleIndex",
+  "note": "-1 for views that are not slots of the bar"
  },
  "UIControl(CYLTabBarControllerExtention) cyl_userInteractionDisabled": {
-  "status": "n/a",
-  "note": "UIKit view / control / color / image / navigation helpers"
+  "status": "partial",
+  "android": "cyl_shouldNotSelect",
+  "note": "deprecated on iOS; on Android it is !reportsTapsToDelegate of a plus button and has no effect on a tab button"
  },
  "UIControl(CYLTabBarControllerExtentionDeprecated)": {
   "status": "done",
@@ -4154,8 +4209,9 @@
   "android": "View.cyl_tabBarItemAnimationPlayer"
  },
  "UIImage(CYLTabBarControllerExtention)": {
-  "status": "n/a",
-  "note": "UIKit view / control / color / image / navigation helpers"
+  "status": "done",
+  "android": "CYLImages",
+  "note": "bitmaps and drawables stand for UIImage"
  },
  "UIImage(CYLTabBarControllerExtention) +cyl_GIFFrameDelayWithProperties:": {
   "status": "n/a",
@@ -4167,60 +4223,69 @@
   "note": "a looping Drawable (android.graphics.Movie); null when the bytes are not a GIF; used for GIF icons given as images"
  },
  "UIImage(CYLTabBarControllerExtention) +cyl_assetImageName:userInterfaceStyle:": {
-  "status": "n/a",
-  "note": "UIKit view / control / color / image / navigation helpers"
+  "status": "done",
+  "android": "CYLImages.cyl_assetImageName",
+  "note": "the style is a Boolean (null: the current appearance)"
  },
  "UIImage(CYLTabBarControllerExtention) +cyl_getImageFromImageInfo:": {
-  "status": "n/a",
-  "note": "UIKit view / control / color / image / navigation helpers"
+  "status": "done",
+  "android": "CYLImages.cyl_getImageFromImageInfo",
+  "note": "image info is a drawable resource name (the \"_dark\" one in dark mode when it exists), a Drawable or a Bitmap"
  },
  "UIImage(CYLTabBarControllerExtention) +cyl_imageNamed:": {
-  "status": "n/a",
-  "note": "UIKit view / control / color / image / navigation helpers"
+  "status": "done",
+  "android": "CYLImages.cyl_imageNamed",
+  "note": "a null info returns the placeholder"
  },
  "UIImage(CYLTabBarControllerExtention) +cyl_imageWithColor:size:": {
-  "status": "n/a",
-  "note": "UIKit view / control / color / image / navigation helpers"
+  "status": "done",
+  "android": "CYLImages.cyl_imageWithColor",
+  "note": "size in pixels; null for a null color or an empty size"
  },
  "UIImage(CYLTabBarControllerExtention) +cyl_imageWithColor:size:cornerRadius:": {
-  "status": "n/a",
-  "note": "UIKit view / control / color / image / navigation helpers"
+  "status": "done",
+  "android": "CYLImages.cyl_imageWithColor",
+  "note": "size in pixels"
  },
  "UIImage(CYLTabBarControllerExtention) +cyl_imageWithImageInfo:darkImageInfo:": {
-  "status": "n/a",
-  "note": "UIKit view / control / color / image / navigation helpers"
+  "status": "done",
+  "android": "CYLImages.cyl_imageWithImageInfo"
  },
  "UIImage(CYLTabBarControllerExtention) +cyl_imageWithLightImage:darkImage:": {
-  "status": "n/a",
-  "note": "UIKit view / control / color / image / navigation helpers"
+  "status": "done",
+  "android": "CYLImages.cyl_imageWithLightImage",
+  "note": "CYLDynamicDrawable switches at every draw with the appearance of its context"
  },
  "UIImage(CYLTabBarControllerExtention) +cyl_lightOrDarkModeImageWithLightImage:darkImage:": {
-  "status": "n/a",
-  "note": "UIKit view / control / color / image / navigation helpers"
+  "status": "done",
+  "android": "CYLImages.cyl_lightOrDarkModeImageWithLightImage"
  },
  "UIImage(CYLTabBarControllerExtention) +cyl_lightOrDarkModeImageWithOwner:lightImage:darkImage:": {
-  "status": "n/a",
-  "note": "UIKit view / control / color / image / navigation helpers"
+  "status": "done",
+  "android": "CYLImages.cyl_lightOrDarkModeImageWithOwner",
+  "note": "the owner is a View; its appearance follows the skin"
  },
  "UIImage(CYLTabBarControllerExtention) +cyl_lightOrDarkModeImageWithOwner:lightImageName:darkImageName:": {
-  "status": "n/a",
-  "note": "UIKit view / control / color / image / navigation helpers"
+  "status": "done",
+  "android": "CYLImages.cyl_lightOrDarkModeImageWithOwner"
  },
  "UIImage(CYLTabBarControllerExtention) +cyl_loadImageWithURL:completion:": {
-  "status": "n/a",
-  "note": "UIKit view / control / color / image / navigation helpers"
+  "status": "done",
+  "android": "CYLImages.cyl_loadImageWithURL",
+  "note": "needs a Context; loads off the main thread and calls back on the main thread"
  },
  "UIImage(CYLTabBarControllerExtention) +cyl_loadImageWithURL:options:completion:": {
-  "status": "n/a",
-  "note": "UIKit view / control / color / image / navigation helpers"
+  "status": "done",
+  "android": "CYLImages.cyl_loadImageWithURL",
+  "note": "options are CYLImageLoadOptions (the same raw values)"
  },
  "UIImage(CYLTabBarControllerExtention) +cyl_tabItemPlaceholderImage": {
-  "status": "n/a",
-  "note": "UIKit view / control / color / image / navigation helpers"
+  "status": "done",
+  "android": "CYLImages.cyl_tabItemPlaceholderImage"
  },
  "UIImage(CYLTabBarControllerExtention) cyl_darkImageNameSuffix": {
-  "status": "n/a",
-  "note": "UIKit view / control / color / image / navigation helpers"
+  "status": "done",
+  "android": "CYLImages.cyl_darkImageNameSuffix"
  },
  "UIImage(CYLTheme)": {
   "status": "done",
@@ -4261,43 +4326,43 @@
  },
  "UINavigationController(CYLFlatDesignTabBarPrivate)": {
   "status": "n/a",
-  "note": "FlatDesign: the iOS-only KVC tab bar; Android has one tab bar layout (`CYLTabBar`)"
+  "note": "a member of the iOS KVC UITabBar subclass or its UINavigationController hooks; on Android FlatDesign is CYLTabBarStyleType.FlatDesign on the one CYLTabBar"
  },
  "UINavigationController(CYLFlatDesignTabBarPrivate) +cyl_navigationBarActionHook": {
   "status": "n/a",
-  "note": "FlatDesign: the iOS-only KVC tab bar; Android has one tab bar layout (`CYLTabBar`)"
+  "note": "a member of the iOS KVC UITabBar subclass or its UINavigationController hooks; on Android FlatDesign is CYLTabBarStyleType.FlatDesign on the one CYLTabBar"
  },
  "UINavigationController(CYLFlatDesignTabBarPrivate) cylflatdesign_customPopGestureRecognizer": {
   "status": "n/a",
-  "note": "FlatDesign: the iOS-only KVC tab bar; Android has one tab bar layout (`CYLTabBar`)"
+  "note": "a member of the iOS KVC UITabBar subclass or its UINavigationController hooks; on Android FlatDesign is CYLTabBarStyleType.FlatDesign on the one CYLTabBar"
  },
  "UINavigationControllerExtensionDelegate": {
   "status": "n/a",
-  "note": "FlatDesign: the iOS-only KVC tab bar; Android has one tab bar layout (`CYLTabBar`)"
+  "note": "a member of the iOS KVC UITabBar subclass or its UINavigationController hooks; on Android FlatDesign is CYLTabBarStyleType.FlatDesign on the one CYLTabBar"
  },
  "UINavigationControllerExtensionDelegate -cylflatdesign_navigationController:didBeginTransitionFrom:to:operation:": {
   "status": "n/a",
-  "note": "FlatDesign: the iOS-only KVC tab bar; Android has one tab bar layout (`CYLTabBar`)"
+  "note": "a member of the iOS KVC UITabBar subclass or its UINavigationController hooks; on Android FlatDesign is CYLTabBarStyleType.FlatDesign on the one CYLTabBar"
  },
  "UINavigationControllerExtensionDelegate -cylflatdesign_navigationController:didEndTransitionFrom:to:operation:cancelled:": {
   "status": "n/a",
-  "note": "FlatDesign: the iOS-only KVC tab bar; Android has one tab bar layout (`CYLTabBar`)"
+  "note": "a member of the iOS KVC UITabBar subclass or its UINavigationController hooks; on Android FlatDesign is CYLTabBarStyleType.FlatDesign on the one CYLTabBar"
  },
  "UINavigationControllerExtensionDelegate -cylflatdesign_navigationController:didUpdateInteractiveFrom:to:percentComplete:": {
   "status": "n/a",
-  "note": "FlatDesign: the iOS-only KVC tab bar; Android has one tab bar layout (`CYLTabBar`)"
+  "note": "a member of the iOS KVC UITabBar subclass or its UINavigationController hooks; on Android FlatDesign is CYLTabBarStyleType.FlatDesign on the one CYLTabBar"
  },
  "UINavigationControllerExtensionDelegate -cylflatdesign_navigationController:didUpdateInteractiveFrom:to:popGestureRecognizer:": {
   "status": "n/a",
-  "note": "FlatDesign: the iOS-only KVC tab bar; Android has one tab bar layout (`CYLTabBar`)"
+  "note": "a member of the iOS KVC UITabBar subclass or its UINavigationController hooks; on Android FlatDesign is CYLTabBarStyleType.FlatDesign on the one CYLTabBar"
  },
  "UINavigationControllerExtensionDelegate -cylflatdesign_navigationController:navigationBarDidChangeHeight:": {
   "status": "n/a",
-  "note": "FlatDesign: the iOS-only KVC tab bar; Android has one tab bar layout (`CYLTabBar`)"
+  "note": "a member of the iOS KVC UITabBar subclass or its UINavigationController hooks; on Android FlatDesign is CYLTabBarStyleType.FlatDesign on the one CYLTabBar"
  },
  "UINavigationControllerExtensionDelegate -cylflatdesign_navigationController:willEndTransitionFrom:to:operation:cancelled:": {
   "status": "n/a",
-  "note": "FlatDesign: the iOS-only KVC tab bar; Android has one tab bar layout (`CYLTabBar`)"
+  "note": "a member of the iOS KVC UITabBar subclass or its UINavigationController hooks; on Android FlatDesign is CYLTabBarStyleType.FlatDesign on the one CYLTabBar"
  },
  "UITabBar(CYLBarBackground)": {
   "status": "done",
@@ -4364,19 +4429,19 @@
  },
  "UITabBar(CYLTabBarControllerExtention) -cyl_platterLiquidLensClearGlassView": {
   "status": "n/a",
-  "note": "Liquid Glass is iOS 26 only"
+  "note": "iOS 26 UIKit platter / lens view hierarchy and its gesture hooks; Android draws its own glass (CYLLiquidGlassTabBarStyle) and has no such views"
  },
  "UITabBar(CYLTabBarControllerExtention) -cyl_platterLiquidLensView": {
   "status": "n/a",
-  "note": "Liquid Glass is iOS 26 only"
+  "note": "iOS 26 UIKit platter / lens view hierarchy and its gesture hooks; Android draws its own glass (CYLLiquidGlassTabBarStyle) and has no such views"
  },
  "UITabBar(CYLTabBarControllerExtention) -cyl_platterLiquidLensViewContentView": {
   "status": "n/a",
-  "note": "Liquid Glass is iOS 26 only"
+  "note": "iOS 26 UIKit platter / lens view hierarchy and its gesture hooks; Android draws its own glass (CYLLiquidGlassTabBarStyle) and has no such views"
  },
  "UITabBar(CYLTabBarControllerExtention) -cyl_platterLiquidLensViewSubViews": {
   "status": "n/a",
-  "note": "Liquid Glass is iOS 26 only"
+  "note": "iOS 26 UIKit platter / lens view hierarchy and its gesture hooks; Android draws its own glass (CYLLiquidGlassTabBarStyle) and has no such views"
  },
  "UITabBar(CYLTabBarControllerExtention) -cyl_platterPortalViewWithIndex:": {
   "status": "n/a",
@@ -4663,7 +4728,7 @@
  },
  "UIView(CYLTabBarControllerExtention) -cyl_addPlatterViewThenBringSubviewToFront:": {
   "status": "n/a",
-  "note": "Liquid Glass is iOS 26 only"
+  "note": "iOS 26 UIKit platter / lens view hierarchy and its gesture hooks; Android draws its own glass (CYLLiquidGlassTabBarStyle) and has no such views"
  },
  "UIView(CYLTabBarControllerExtention) -cyl_allSubviews": {
   "status": "n/a",
@@ -4695,47 +4760,47 @@
  },
  "UIView(CYLTabBarControllerExtention) -cyl_isPlatterContentView": {
   "status": "n/a",
-  "note": "Liquid Glass is iOS 26 only"
+  "note": "iOS 26 UIKit platter / lens view hierarchy and its gesture hooks; Android draws its own glass (CYLLiquidGlassTabBarStyle) and has no such views"
  },
  "UIView(CYLTabBarControllerExtention) -cyl_isPlatterDestOutView": {
   "status": "n/a",
-  "note": "Liquid Glass is iOS 26 only"
+  "note": "iOS 26 UIKit platter / lens view hierarchy and its gesture hooks; Android draws its own glass (CYLLiquidGlassTabBarStyle) and has no such views"
  },
  "UIView(CYLTabBarControllerExtention) -cyl_isPlatterLiquidLensBackdropView": {
   "status": "n/a",
-  "note": "Liquid Glass is iOS 26 only"
+  "note": "iOS 26 UIKit platter / lens view hierarchy and its gesture hooks; Android draws its own glass (CYLLiquidGlassTabBarStyle) and has no such views"
  },
  "UIView(CYLTabBarControllerExtention) -cyl_isPlatterLiquidLensClearGlassView": {
   "status": "n/a",
-  "note": "Liquid Glass is iOS 26 only"
+  "note": "iOS 26 UIKit platter / lens view hierarchy and its gesture hooks; Android draws its own glass (CYLLiquidGlassTabBarStyle) and has no such views"
  },
  "UIView(CYLTabBarControllerExtention) -cyl_isPlatterLiquidLensTabSelectionView": {
   "status": "n/a",
-  "note": "Liquid Glass is iOS 26 only"
+  "note": "iOS 26 UIKit platter / lens view hierarchy and its gesture hooks; Android draws its own glass (CYLLiquidGlassTabBarStyle) and has no such views"
  },
  "UIView(CYLTabBarControllerExtention) -cyl_isPlatterLiquidLensView": {
   "status": "n/a",
-  "note": "Liquid Glass is iOS 26 only"
+  "note": "iOS 26 UIKit platter / lens view hierarchy and its gesture hooks; Android draws its own glass (CYLLiquidGlassTabBarStyle) and has no such views"
  },
  "UIView(CYLTabBarControllerExtention) -cyl_isPlatterPortalView": {
   "status": "n/a",
-  "note": "Liquid Glass is iOS 26 only"
+  "note": "iOS 26 UIKit platter / lens view hierarchy and its gesture hooks; Android draws its own glass (CYLLiquidGlassTabBarStyle) and has no such views"
  },
  "UIView(CYLTabBarControllerExtention) -cyl_isPlatterSelectedContentView": {
   "status": "n/a",
-  "note": "Liquid Glass is iOS 26 only"
+  "note": "iOS 26 UIKit platter / lens view hierarchy and its gesture hooks; Android draws its own glass (CYLLiquidGlassTabBarStyle) and has no such views"
  },
  "UIView(CYLTabBarControllerExtention) -cyl_isPlatterView": {
   "status": "n/a",
-  "note": "Liquid Glass is iOS 26 only"
+  "note": "iOS 26 UIKit platter / lens view hierarchy and its gesture hooks; Android draws its own glass (CYLLiquidGlassTabBarStyle) and has no such views"
  },
  "UIView(CYLTabBarControllerExtention) -cyl_isPlatterVisualProviderFloatingSelectedContentView": {
   "status": "n/a",
-  "note": "Liquid Glass is iOS 26 only"
+  "note": "iOS 26 UIKit platter / lens view hierarchy and its gesture hooks; Android draws its own glass (CYLLiquidGlassTabBarStyle) and has no such views"
  },
  "UIView(CYLTabBarControllerExtention) -cyl_isPlusButton": {
-  "status": "n/a",
-  "note": "UIKit view / control / color / image / navigation helpers"
+  "status": "done",
+  "android": "cyl_isPlusButton"
  },
  "UIView(CYLTabBarControllerExtention) -cyl_isRightToLeftLayout": {
   "status": "done",
@@ -4751,8 +4816,8 @@
   "note": "UIKit view / control / color / image / navigation helpers"
  },
  "UIView(CYLTabBarControllerExtention) -cyl_isTabButton": {
-  "status": "n/a",
-  "note": "UIKit view / control / color / image / navigation helpers"
+  "status": "done",
+  "android": "cyl_isTabButton"
  },
  "UIView(CYLTabBarControllerExtention) -cyl_isTabImageView": {
   "status": "n/a",
@@ -4764,7 +4829,7 @@
  },
  "UIView(CYLTabBarControllerExtention) -cyl_isViewAddedToPlatterView:": {
   "status": "n/a",
-  "note": "Liquid Glass is iOS 26 only"
+  "note": "iOS 26 UIKit platter / lens view hierarchy and its gesture hooks; Android draws its own glass (CYLLiquidGlassTabBarStyle) and has no such views"
  },
  "UIView(CYLTabBarControllerExtention) -cyl_markAsInsertedForTabControl:": {
   "status": "n/a",
@@ -4835,24 +4900,29 @@
   "note": "UIKit view / control / color / image / navigation helpers"
  },
  "UIView(CYLTabBarMetrics)": {
-  "status": "n/a",
-  "note": "UIKit view / control / color / image / navigation helpers"
+  "status": "done",
+  "android": "cyl_tabbarItemsCount",
+  "note": "per tab bar, like iOS: the globals CYLTabbarItemsCount, CYLPlusButtonIndex, CYLPlusButtonWidth and CYLTabBarItemWidth hold the latest bar"
  },
  "UIView(CYLTabBarMetrics) -cyl_plusButtonIndex": {
-  "status": "n/a",
-  "note": "UIKit view / control / color / image / navigation helpers"
+  "status": "done",
+  "android": "CYLTabBar.cyl_plusButtonIndex",
+  "note": "per tab bar, like iOS: the globals CYLTabbarItemsCount, CYLPlusButtonIndex, CYLPlusButtonWidth and CYLTabBarItemWidth hold the latest bar"
  },
  "UIView(CYLTabBarMetrics) -cyl_plusButtonWidth": {
-  "status": "n/a",
-  "note": "UIKit view / control / color / image / navigation helpers"
+  "status": "done",
+  "android": "CYLTabBar.cyl_plusButtonWidth",
+  "note": "per tab bar, like iOS: the globals CYLTabbarItemsCount, CYLPlusButtonIndex, CYLPlusButtonWidth and CYLTabBarItemWidth hold the latest bar; dp"
  },
  "UIView(CYLTabBarMetrics) cyl_tabBarItemWidth": {
-  "status": "n/a",
-  "note": "UIKit view / control / color / image / navigation helpers"
+  "status": "done",
+  "android": "CYLTabBar.cyl_tabBarItemWidth",
+  "note": "per tab bar, like iOS: the globals CYLTabbarItemsCount, CYLPlusButtonIndex, CYLPlusButtonWidth and CYLTabBarItemWidth hold the latest bar; dp"
  },
  "UIView(CYLTabBarMetrics) cyl_tabbarItemsCount": {
-  "status": "n/a",
-  "note": "UIKit view / control / color / image / navigation helpers"
+  "status": "done",
+  "android": "CYLTabBar.cyl_tabbarItemsCount",
+  "note": "per tab bar, like iOS: the globals CYLTabbarItemsCount, CYLPlusButtonIndex, CYLPlusButtonWidth and CYLTabBarItemWidth hold the latest bar"
  },
  "UIView(CYLTheme)": {
   "status": "done",
@@ -5236,7 +5306,7 @@
  },
  "UIViewController(CYLTabBarControllerExtention) cyl_tabBarItem": {
   "status": "n/a",
-  "note": "FlatDesign"
+  "note": "a member of the iOS KVC UITabBar subclass or its UINavigationController hooks; on Android FlatDesign is CYLTabBarStyleType.FlatDesign on the one CYLTabBar"
  },
  "UIViewController(CYLTabBarControllerExtention) cyl_tabBarItemIdentifier": {
   "status": "done",
@@ -5252,7 +5322,7 @@
  },
  "UIViewController(CYLTabBarControllerExtention) cylflatdesign_tabBarController": {
   "status": "n/a",
-  "note": "FlatDesign"
+  "note": "a member of the iOS KVC UITabBar subclass or its UINavigationController hooks; on Android FlatDesign is CYLTabBarStyleType.FlatDesign on the one CYLTabBar"
  },
  "UIViewController(CYLTabBarControllerExtentionDeprecated)": {
   "status": "done",
