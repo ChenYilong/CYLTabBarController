@@ -70,7 +70,7 @@ jobs:
         run: sh scripts/test-fetch-classifymenu.sh
       - name: Android publish needs JDK 17 (fake java)
         run: sh scripts/test-publish-jdk.sh
-      - name: HarmonyOS release rewrites file: dependencies in HAR copies (offline)
+      - name: "HarmonyOS release rewrites file: dependencies in HAR copies (offline)"
         run: sh scripts/test-harmonyos-release-hars.sh
 
   # [EN] Swift Package Manager lint (owner 2026-12-04): undeclared imports, then an explicit-module build.
