@@ -77,7 +77,11 @@ private fun View.cyl_applyHiddenPartsOfTabButton() {
     }
 }
 
-/** [EN] Whether the tab's animation is loaded, so a cover lands where the icon is (`-cyl_isReady`). [CN] Tab 的动画是否已加载，封面才能落在图标位置（`-cyl_isReady`）。 */
+/**
+ * [EN] Whether the tab's animation is loaded, so a cover lands where the icon is (`-cyl_isReady`): a tab with an animation file is ready
+ *      once its animation view exists (iOS also asks that the image view is laid out); any other button is ready.
+ * [CN] Tab 的动画是否已加载，封面才能落在图标位置（`-cyl_isReady`）：有动画文件的 Tab 在动画视图存在后就绪（iOS 还要求图片视图已布局）；其他按钮始终就绪。
+ */
 private fun View.cylIsTabButtonReady(): Boolean =
     this !is CYLTabBarItemButton || item.cyl_tabBarItemAnimationURL.isNullOrEmpty() || cyl_isTabBarItemAnimationReady()
 

@@ -148,6 +148,59 @@ class CYLTabButtonReplaceTest : CYLRobolectricTestCase() {
     }
 
     @Test
+    fun theReplacementIsLaidOutOnTheIconAndTheButton() = withActivity { activity ->
+        val button = bar(activity).tabBarButtonArray[1]
+        val onIcon = View(activity).apply { minimumWidth = 20; minimumHeight = 10 }
+        val onButton = View(activity).apply { minimumWidth = 30; minimumHeight = 12 }
+        button.cyl_replaceTabImageViewWithNewView(onIcon, true)
+        idle()
+        assertTrue("the view has a size", onIcon.width > 0 && onIcon.height > 0)
+        assertEquals((button.iconView.left + button.iconView.right) / 2, (onIcon.left + onIcon.right) / 2)
+        assertEquals((button.iconView.top + button.iconView.bottom) / 2, (onIcon.top + onIcon.bottom) / 2)
+        button.cyl_replaceTabButtonWithNewView(onButton, true)
+        idle()
+        assertEquals(button.width / 2, (onButton.left + onButton.right) / 2)
+        assertEquals(button.height / 2, (onButton.top + onButton.bottom) / 2)
+    }
+
+    @Test
+    fun thePlusButtonLaysTheReplacementOut() = withActivity { activity ->
+        val plus = CYLPlusButton(activity)
+        val cover = View(activity).apply { minimumWidth = 40; minimumHeight = 16 }
+        plus.cyl_coverTabImageViewOrTabButton(true, cover, CYLOffset.zero, true, 0f, null)
+        plus.measure(View.MeasureSpec.makeMeasureSpec(200, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(120, View.MeasureSpec.EXACTLY))
+        plus.layout(0, 0, 200, 120)
+        assertEquals(40, cover.width)
+        assertEquals(16, cover.height)
+        assertEquals(100, (cover.left + cover.right) / 2)
+        assertEquals(60, (cover.top + cover.bottom) / 2)
+    }
+
+    object RebuildPlusButton : CYLPlusButtonSubclassing {
+        override fun plusButton(context: android.content.Context) = CYLPlusButton(context)
+        override fun indexOfPlusButtonInTabBar() = 1
+        override fun tabBarContext() = "replace-rebuild-test"
+    }
+
+    @Test
+    fun aPlusButtonReplacementSurvivesTheButtonsBeingRebuilt() = withActivity { activity ->
+        CYLPlusButton.registerPlusButton(RebuildPlusButton)
+        try {
+            val controller = CYLTabBarController(activity, listOf(CYLTestPage(), CYLTestPage()), attributes("Home", "Me"), CYLEnums.CYLTabBarStyleType.Default, "replace-rebuild-test")
+            activity.setContentView(controller.view)
+            idle()
+            val cover = View(activity)
+            controller.tabBar.plusButton!!.cyl_coverTabImageViewOrTabButton(true, cover, CYLOffset.zero, true, 0f, null)
+            controller.tabBar.cyl_reloadTabButtons()
+            idle()
+            assertSame(controller.tabBar.plusButton, cover.parent)
+            assertEquals(0f, controller.tabBar.plusButton!!.imageView.alpha, 0f)
+        } finally {
+            CYLPlusButton.removePlusButtonForTabBarContext("replace-rebuild-test")
+        }
+    }
+
+    @Test
     fun theBadgeViewIsFoundInTheTree() = withActivity { activity ->
         val bar = bar(activity)
         assertNull(bar.cyl_tabBadgeView())

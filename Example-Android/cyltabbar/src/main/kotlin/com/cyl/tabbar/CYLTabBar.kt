@@ -1014,6 +1014,7 @@ class CYLTabBar(context: Context) : ViewGroup(context) {
         // [EN] A cover belongs to its tab, not to one button view: it moves to the rebuilt button, as iOS puts it back. [CN] 封面属于 Tab 而非某个按钮视图：随重建移到新按钮上，与 iOS 放回封面一致。
         val covers = buttons.map { button -> button.cyl_coverView.also { button.cyl_coverView = null } }
         val replacements = buttons.map { button -> button.cyl_tabButtonReplacement()?.also { button.cyl_detachTabButtonReplacement() } }
+        val plusReplacement = plusButton?.cyl_tabButtonReplacement()?.also { plusButton?.cyl_detachTabButtonReplacement() }
         val oldButtons = buttons.toList()
         val oldPlus = plusButton
         for (button in buttons) removeView(button)
@@ -1043,6 +1044,7 @@ class CYLTabBar(context: Context) : ViewGroup(context) {
         cyl_updateMoreButton()
         covers.forEachIndexed { index, cover -> if (cover != null) buttons.getOrNull(index)?.cyl_coverView = cover }
         replacements.forEachIndexed { index, replacement -> if (replacement != null) buttons.getOrNull(index)?.cyl_attachTabButtonReplacement(replacement) }
+        if (plusReplacement != null) plusButton?.cyl_attachTabButtonReplacement(plusReplacement)
         cyl_carryBadgesOver(oldButtons, oldPlus)
     }
 
