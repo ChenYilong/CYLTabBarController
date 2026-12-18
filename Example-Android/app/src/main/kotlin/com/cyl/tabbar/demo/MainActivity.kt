@@ -85,10 +85,14 @@ class MainActivity : AppCompatActivity() {
      */
     private fun showParityReadout(controller: CYLTabBarController) {
         val bar = controller.tabBar
-        val buttons = bar.tabBarButtonArray
         fun marker(text: String, color: Int) = android.widget.TextView(this).apply {
             this.text = text; setTextColor(android.graphics.Color.WHITE); setBackgroundColor(color); textSize = 11f; setPadding(8, 2, 8, 2)
         }
+        // [EN] The plus button's icon is replaced, then the buttons are rebuilt: the replacement must come along. [CN] 先替换 PlusButton 的图标再重建按钮：替换视图必须保留。
+        val plusMarker = marker("PLUS", 0xFF1E8449.toInt())
+        bar.plusButton?.cyl_replaceTabImageViewWithNewView(plusMarker, true)
+        bar.cyl_reloadTabButtons()
+        val buttons = bar.tabBarButtonArray
         buttons.getOrNull(0)?.cylShowBadgeValue("3")
         buttons.getOrNull(1)?.cyl_coverTabImageViewOrTabButton(false, marker("COVER", 0xFFC0392B.toInt()), CYLOffset.zero, true, 0f) { replaced, _, view ->
             android.util.Log.i("CYLDemoParity", "cover replaced=%s isCoverView=%s".format(replaced, view.cyl_tabButtonCoverView))
@@ -108,6 +112,7 @@ class MainActivity : AppCompatActivity() {
                 item.animationPlayer?.let { "%s player %s: speed=%s loops=%s progress=%s colors=%s".format(name, it.javaClass.simpleName, it.supportsSpeed, it.supportsLoops, it.supportsProgress, it.supportsColors) } ?: "$name: no player"
             }
             val lines = flags + listOf(
+                "plus replacement after the rebuild: parent is the plus button=%s".format(plusMarker.parent === bar.plusButton),
                 "badgeView=%s".format(bar.cyl_tabBadgeView()?.javaClass?.simpleName),
                 "tabBackgroundView=%s shadow=%s".format(bar.cyl_tabBackgroundView(), bar.cyl_tabShadowImageView()?.javaClass?.simpleName),
                 "CYLLocalizedString(plus)=%s / more=%s".format(CYLLocalizedString(this, "加号按钮"), CYLLocalizedString(this, "更多")),

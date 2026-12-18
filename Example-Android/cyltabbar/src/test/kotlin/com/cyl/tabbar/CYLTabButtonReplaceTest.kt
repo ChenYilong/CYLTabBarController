@@ -249,4 +249,24 @@ class CYLTabButtonReplaceTest : CYLRobolectricTestCase() {
         assertFalse("no plus page: false", controller.cyl_isPlusViewControllerAdded(controller.viewControllers))
         assertFalse(controller.cyl_isPlusViewControllerAdded(null))
     }
+
+    object PlusWithPage : CYLPlusButtonSubclassing {
+        val page = CYLTestPage()
+        override fun plusButton(context: android.content.Context) = CYLPlusButton(context)
+        override fun indexOfPlusButtonInTabBar() = 1
+        override fun plusChildViewController() = page
+        override fun tabBarContext() = "plus-added-test"
+    }
+
+    @Test
+    fun plusViewControllerAddedIsTrueWhenThePlusPageIsInTheList() = withActivity { activity ->
+        CYLPlusButton.registerPlusButton(PlusWithPage)
+        try {
+            val controller = CYLTabBarController(activity, listOf(CYLTestPage(), CYLTestPage()), attributes("Home", "Me"), CYLEnums.CYLTabBarStyleType.Default, "plus-added-test")
+            assertTrue(controller.cyl_isPlusViewControllerAdded(listOf(CYLTestPage(), PlusWithPage.page)))
+            assertFalse(controller.cyl_isPlusViewControllerAdded(controller.viewControllers))
+        } finally {
+            CYLPlusButton.removePlusButtonForTabBarContext("plus-added-test")
+        }
+    }
 }
