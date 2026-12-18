@@ -1530,7 +1530,7 @@ open class CYLAnimatedItemView @JvmOverloads constructor(
         isShowingImageAfterAnimationEnd = false
         val url = animationURL
         val fileMissing = !url.isNullOrBlank() && localFileIsMissing(url)
-        if (fileMissing && url != null) {
+        if (fileMissing) {
             resourceMissing(url.substringBefore('#'), if (localFileExists(url)) CYLResourceMissingReason.UNREADABLE else CYLResourceMissingReason.NOT_FOUND)
         }
         if (!url.isNullOrBlank() && !fileMissing) makeAnimationView(url)
