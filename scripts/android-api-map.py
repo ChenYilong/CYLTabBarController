@@ -63,12 +63,19 @@ def selector_of(declaration):
     return kind + selector
 
 
+def tracked_symlinks():
+    """[EN] The paths git tracks as symbolic links (mode 120000): a checkout with symlinks resolves them to a second copy of a header, one without (Windows) leaves a text file, so they are left out on every system. [CN] git 以符号链接（模式 120000）跟踪的路径：支持符号链接的检出会把它们解析为头文件的第二份副本，不支持的（Windows）只留下文本文件，所以在所有系统上都排除。"""
+    listing = subprocess.run(['git', 'ls-files', '-s', 'CYLTabBarController'], cwd=ROOT, capture_output=True, text=True, check=True).stdout.splitlines()
+    return {line.split('\t', 1)[1] for line in listing if line.startswith('120000')}
+
+
 def public_headers():
     headers = []
+    links = tracked_symlinks()
     for folder, _, files in os.walk(HEADERS_ROOT):
         for name in files:
             path = os.path.relpath(os.path.join(folder, name), ROOT).replace(os.sep, '/')  # [EN] '/' on every OS, as PRIVATE. [CN] 各系统统一用 '/'。
-            if name.endswith('.h') and path not in PRIVATE and not name.startswith('_'):
+            if name.endswith('.h') and path not in PRIVATE and path not in links and not name.startswith('_'):
                 headers.append(path)
     return sorted(headers)
 
