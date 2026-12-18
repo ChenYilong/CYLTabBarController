@@ -21,7 +21,7 @@ import { http } from '@kit.NetworkKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { util } from '@kit.ArkTS';
 import { router } from '@kit.ArkUI';
-import { CYLTabBarController, CYLTabBarConfiguration, CYLTabBarConfigurationResult, CYLBadge } from 'cyltabbar';
+import { CYLTabBarController, CYLTabBarConfiguration, CYLTabBarConfigurationResult, CYLBadge } from 'cyl-tab-bar-controller';
 
 /**
  * [EN] Shows `source`'s badge on `target`, a badge the tab bar already draws (the controller takes its `badges` once, then observes each one):

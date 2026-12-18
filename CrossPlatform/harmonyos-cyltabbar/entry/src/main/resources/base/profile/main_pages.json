@@ -19,6 +19,7 @@
     "pages/RiveColors",
     "pages/Released",
     "pages/ResourceMissing",
-    "pages/BadgeTags"
+    "pages/BadgeTags",
+    "pages/ParityBatch1"
   ]
 }
