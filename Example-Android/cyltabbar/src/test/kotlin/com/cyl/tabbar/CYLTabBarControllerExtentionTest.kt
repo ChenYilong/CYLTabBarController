@@ -110,14 +110,15 @@ class CYLTabBarControllerExtentionTest {
         CYLImages.cyl_loadImageWithURL(context, file.toURI().toString(), CYLImageLoadOptions.MemoryCacheOnly) { loaded = it; done.countDown() }
         val deadline = System.currentTimeMillis() + 5000
         while (done.count > 0 && System.currentTimeMillis() < deadline) {
-            org.robolectric.shadows.ShadowLooper.idleMainLooper(); done.await(20, TimeUnit.MILLISECONDS)
+            org.robolectric.shadows.ShadowLooper.idleMainLooper()
+            if (done.await(20, TimeUnit.MILLISECONDS)) break
         }
         assertNotNull(loaded)
         var missing: android.graphics.Bitmap? = bitmap
         CYLImages.cyl_loadImageWithURL(context, null) { missing = it }
         org.robolectric.shadows.ShadowLooper.idleMainLooper()
         assertNull(missing)
-        file.delete()
+        assertTrue(file.delete())
     }
 
     private fun controller(activity: androidx.fragment.app.FragmentActivity, vararg titles: String): CYLTabBarController {
