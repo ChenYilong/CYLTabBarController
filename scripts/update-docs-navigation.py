@@ -551,7 +551,7 @@ def main():
             print("Run: python3 scripts/update-docs-navigation.py")
         return 1 if stale else 0
     for path in stale:
-        with open(path, "w", encoding=ENCODING) as handle:
+        with open(path, "w", encoding=ENCODING, newline="\n") as handle:
             handle.write(results[path][1])
         print("updated " + os.path.relpath(path, ROOT))
     return 0

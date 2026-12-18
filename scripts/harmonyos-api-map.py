@@ -14,6 +14,7 @@ Score = 100 * implemented / all symbols; 100 means every iOS public API has a Ha
 scripts/android-api-map.py 相同的清单），附其文档注释的英文部分，以及 scripts/harmonyos-api-map.json 中对应的 HarmonyOS NEXT（ArkTS / ArkUI）
 接口（尚无时为 "TODO"）。与 Android 对照表不同，液态玻璃相关符号也计入：鸿蒙版本要实现液态玻璃 TabBar。完成率 = 100 × 已实现 / 全部符号。
 """
+import difflib
 import importlib.util
 import json
 import os
@@ -253,6 +254,8 @@ def main():
         current = open(DOC_PATH, encoding='utf-8').read() if os.path.exists(DOC_PATH) else ''
         if android.without_navigation(current) != android.without_navigation(text):
             print('docs/HarmonyOS-API-Map.md is stale: run python3 scripts/harmonyos-api-map.py')
+            # [EN] The first differing lines, so a CI log shows what differs. [CN] 前几处不同的行，让 CI 日志显示差异所在。
+            print('\n'.join(list(difflib.unified_diff(android.without_navigation(current).splitlines(), android.without_navigation(text).splitlines(), 'committed', 'generated', lineterm='', n=0))[:30]))
             return 1
         return 0
     existing = open(DOC_PATH, encoding='utf-8').read() if os.path.exists(DOC_PATH) else ''

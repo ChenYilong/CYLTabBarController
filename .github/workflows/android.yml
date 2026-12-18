@@ -15,7 +15,10 @@ on:
       - "Example-*/**/*.xcassets/**"
       - "scripts/publish-android.sh"
       - "scripts/android-api-map.py"
-      - "scripts/harmonyos-*"
+      - "scripts/harmonyos-api-map.py"
+      - "scripts/harmonyos-api-map.json"
+      - "scripts/harmonyos-parity.py"
+      - "scripts/harmonyos-parity.json"
       - "scripts/configuration-tests/**"
       - ".github/workflows/android.yml"
   push:
@@ -26,7 +29,10 @@ on:
       - "Example-*/**/*.xcassets/**"
       - "scripts/publish-android.sh"
       - "scripts/android-api-map.py"
-      - "scripts/harmonyos-*"
+      - "scripts/harmonyos-api-map.py"
+      - "scripts/harmonyos-api-map.json"
+      - "scripts/harmonyos-parity.py"
+      - "scripts/harmonyos-parity.json"
       - "scripts/configuration-tests/**"
       - ".github/workflows/android.yml"
   workflow_dispatch:

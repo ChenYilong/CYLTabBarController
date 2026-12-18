@@ -70,6 +70,11 @@ jobs:
         run: python3 scripts/android-library-strings.py --check
       - name: Check the Android example strings
         run: python3 scripts/android-demo-strings.py --check
+      # [EN] The HarmonyOS API map and parity table read the public headers and docs/ (android.yml checks them too, but does not run for a header-only or docs-only change). [CN] 鸿蒙 API 对照表与对等表读取公开头文件与 docs/（android.yml 也检查，但仅改头文件或文档时不会运行）。
+      - name: HarmonyOS API map and parity table are current
+        run: |
+          python3 scripts/harmonyos-api-map.py --check
+          python3 scripts/harmonyos-parity.py --check
       # [EN] Remote Config (pull request 813): the converter's round trips, "the libraries never depend on Firebase", and identical copies of the demo template. This job runs for every change under CrossPlatform, Example* and the iOS sources, which is where a Firebase import or an edited copy would appear. [CN] Remote Config（PR 813）：转换脚本的往返测试、“库从不依赖 Firebase”，以及演示模板各副本一致。本任务在 CrossPlatform、Example* 与 iOS 源码有改动时运行，Firebase 引用或被改动的副本正是出现在这些位置。
       - name: Check the Remote Config converter
         run: python3 scripts/remote-config.py --self-test
