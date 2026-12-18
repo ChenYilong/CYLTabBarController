@@ -806,11 +806,13 @@
  },
  "CYLImageCache -clearMemory": {
   "status": "done",
-  "android": "CYLImageCache.clearMemory"
+  "android": "CYLImageCache.clearMemory",
+  "note": "also run by the memory and background callbacks of the shared cache"
  },
  "CYLImageCache -deleteOldFilesWithCompletion:": {
   "status": "done",
-  "android": "CYLImageCache.deleteOldFilesWithCompletion"
+  "android": "CYLImageCache.deleteOldFilesWithCompletion",
+  "note": "also run by the memory and background callbacks of the shared cache"
  },
  "CYLImageCache -imageFromCacheForURL:": {
   "status": "done",
@@ -825,8 +827,9 @@
   "android": "CYLImageCache.totalDiskSize"
  },
  "CYLImageCache diskCacheExpireType": {
-  "status": "done",
-  "android": "CYLImageCache.diskCacheExpireType"
+  "status": "partial",
+  "android": "CYLImageCache.diskCacheExpireType",
+  "note": "Android keeps no access date for plain files: both types use the modification date, AccessDate refreshes it on every read"
  },
  "CYLImageCache diskCachePath": {
   "status": "done",

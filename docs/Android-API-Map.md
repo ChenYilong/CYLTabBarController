@@ -17,7 +17,7 @@
 | 中文 | English |
 |:---|:---|
 | iOS 库的每个公开符号（公开头文件中的类、协议、方法、属性、常量、枚举、函数）及其 Android 版本（`Example-Android/cyltabbar`，Kotlin 与 Java）。状态：done 行为相同；partial 部分行为（见说明）；planned 尚未移植；n/a 仅 iOS（UIKit、扁平样式、液态玻璃、Core Animation 等），不计入完成率。 | Every public symbol of the iOS library (classes, protocols, methods, properties, constants, enums and functions of the public headers) with its Android version (`Example-Android/cyltabbar`, Kotlin and Java). Status: done, the same behavior; partial, part of it (see the note); planned, not ported yet; n/a, iOS only (UIKit, FlatDesign, Liquid Glass, Core Animation...), left out of the score. |
-| **迁移完成率：99 / 100**（done + 0.5 × partial，共 1114 个计入的符号；done 1097、partial 17、planned 0、n/a 370）。 | **Migration score: 99 / 100** (done + 0.5 × partial over 1114 counted symbols; done 1097, partial 17, planned 0, n/a 370). |
+| **迁移完成率：99 / 100**（done + 0.5 × partial，共 1114 个计入的符号；done 1096、partial 18、planned 0、n/a 370）。 | **Migration score: 99 / 100** (done + 0.5 × partial over 1114 counted symbols; done 1096, partial 18, planned 0, n/a 370). |
 
 ## 目录 / Contents
 
@@ -1704,15 +1704,15 @@
 | `CYLImageCache` `maxMemoryCount` | `CYLImageCache.maxMemoryCount` | done |  |
 | `CYLImageCache` `maxMemoryCost` | `CYLImageCache.maxMemoryCost` | done |  |
 | `CYLImageCache` `maxDiskAge` | `CYLImageCache.maxDiskAge` | done |  |
-| `CYLImageCache` `diskCacheExpireType` | `CYLImageCache.diskCacheExpireType` | done |  |
+| `CYLImageCache` `diskCacheExpireType` | `CYLImageCache.diskCacheExpireType` | partial | Android keeps no access date for plain files: both types use the modification date, AccessDate refreshes it on every read |
 | `CYLImageCache` `maxDiskSize` | `CYLImageCache.maxDiskSize` | done |  |
 | `CYLImageCache` `diskCachePath` | `CYLImageCache.diskCachePath` | done |  |
 | `CYLImageCache` `downloadTimeout` | `CYLImageCache.downloadTimeout` | done |  |
 | `CYLImageCache` `-imageFromCacheForURL:` | `CYLImageCache.imageFromCacheForURL` | done |  |
 | `CYLImageCache` `-removeImageForURL:` | `CYLImageCache.removeImageForURL` | done |  |
-| `CYLImageCache` `-clearMemory` | `CYLImageCache.clearMemory` | done |  |
+| `CYLImageCache` `-clearMemory` | `CYLImageCache.clearMemory` | done | also run by the memory and background callbacks of the shared cache |
 | `CYLImageCache` `-clearDiskOnCompletion:` | `CYLImageCache.clearDiskOnCompletion` | done |  |
-| `CYLImageCache` `-deleteOldFilesWithCompletion:` | `CYLImageCache.deleteOldFilesWithCompletion` | done |  |
+| `CYLImageCache` `-deleteOldFilesWithCompletion:` | `CYLImageCache.deleteOldFilesWithCompletion` | done | also run by the memory and background callbacks of the shared cache |
 | `CYLImageCache` `-totalDiskSize` | `CYLImageCache.totalDiskSize` | done |  |
 | `UIImage(CYLTabBarControllerExtention)` | — | n/a | UIKit view / control / color / image / navigation helpers |
 | `UIImage(CYLTabBarControllerExtention)` `+cyl_imageWithColor:size:` | — | n/a | UIKit view / control / color / image / navigation helpers |

@@ -114,4 +114,37 @@ class CYLImageCacheTest {
         assertTrue(cleared)
         assertEquals(0L, cache.totalDiskSize())
     }
+
+    @Test
+    fun anExpiredFileIsNotReadBack() {
+        val cache = cache()
+        cache.storeImageData(png(), "https://example.com/e.png")
+        cache.clearMemory()
+        File(cache.diskCachePath).listFiles()!!.single().setLastModified(System.currentTimeMillis() - 8L * 24 * 60 * 60 * 1000)
+        assertNull(cache.imageFromCacheForURL("https://example.com/e.png"))
+        assertEquals("the expired file went", 0, File(cache.diskCachePath).listFiles()!!.size)
+    }
+
+    @Test
+    fun countAndCostLimitsApplyTogether() {
+        val cache = cache().apply { shouldCacheImagesOnDisk = false; maxMemoryCost = 1_000_000; maxMemoryCount = 1 }
+        cache.storeImageData(png(Color.RED), "https://example.com/1.png")
+        cache.storeImageData(png(Color.BLUE), "https://example.com/2.png")
+        assertNull("the count limit still holds with a cost limit", cache.imageFromCacheForURL("https://example.com/1.png"))
+        assertNotNull(cache.imageFromCacheForURL("https://example.com/2.png"))
+    }
+
+    @Test
+    fun aMemoryWarningEmptiesMemoryAndHidingTheUiDeletesOldFiles() {
+        val cache = cache().apply { shouldCacheImagesOnDisk = false }
+        cache.storeImageData(png(), "https://example.com/m.png")
+        cache.memoryCallbacks().onTrimMemory(android.content.ComponentCallbacks2.TRIM_MEMORY_RUNNING_CRITICAL)
+        assertNull(cache.imageFromCacheForURL("https://example.com/m.png"))
+        val old = cache()
+        old.storeImageData(png(), "https://example.com/o.png")
+        File(old.diskCachePath).listFiles()!!.single().setLastModified(System.currentTimeMillis() - 8L * 24 * 60 * 60 * 1000)
+        old.memoryCallbacks().onTrimMemory(android.content.ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN)
+        Thread.sleep(300)
+        assertEquals(0, File(old.diskCachePath).listFiles()!!.size)
+    }
 }

@@ -61,6 +61,20 @@ class CYLImageCache(diskCachePath: String) {
             override fun sizeOf(key: String, value: Bitmap) = 1
         }
 
+    /**
+     * [EN] The iOS notifications: a memory warning empties the memory cache, and going to the background deletes the old files.
+     * [CN] iOS 的通知：内存警告时清空内存缓存，进入后台时删除旧文件。
+     */
+    internal fun memoryCallbacks() = object : android.content.ComponentCallbacks2 {
+        override fun onTrimMemory(level: Int) {
+            if (level >= android.content.ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW && level != android.content.ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN) clearMemory()
+            if (level == android.content.ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN) deleteOldFilesWithCompletion(null)
+        }
+        override fun onConfigurationChanged(newConfig: android.content.res.Configuration) {}
+        @Deprecated("Replaced by onTrimMemory")
+        override fun onLowMemory() = clearMemory()
+    }
+
     private fun resizeMemory() = synchronized(lock) {
         val snapshot = memory.snapshot()
         memory = newMemory()
@@ -118,10 +132,18 @@ class CYLImageCache(diskCachePath: String) {
 
     private fun storeInMemory(bitmap: Bitmap, key: String) {
         if (!shouldCacheImagesInMemory) return
-        synchronized(lock) { memory.put(key, bitmap) }
+        synchronized(lock) {
+            memory.put(key, bitmap)
+            // [EN] As NSCache: the count limit and the cost limit apply together; the eldest go first. [CN] 与 NSCache 相同：数量上限与占用上限同时生效，最旧的先删除。
+            val order = memory.snapshot().keys.toList()
+            order.take((order.size - maxMemoryCount.coerceAtLeast(1)).coerceAtLeast(0).toInt()).forEach { memory.remove(it) }
+        }
     }
 
-    private fun diskData(key: String): ByteArray? = File(diskCachePath, key).takeIf { it.isFile }?.let { file ->
+    /** [EN] An expired file is not returned (and goes), as on iOS. [CN] 过期的文件不会返回（并被删除），与 iOS 相同。 */
+    private fun diskData(key: String): ByteArray? = File(diskCachePath, key).takeIf { it.isFile }?.takeUnless { file ->
+        (maxDiskAge > 0 && System.currentTimeMillis() - dateOf(file) > maxDiskAge * 1000).also { if (it) file.delete() }
+    }?.let { file ->
         runCatching { file.readBytes().also { if (diskCacheExpireType == CYLImageCacheExpireType.AccessDate) file.setLastModified(System.currentTimeMillis()) } }.getOrNull()
     }
 
@@ -155,7 +177,10 @@ class CYLImageCache(diskCachePath: String) {
          */
         @JvmStatic fun sharedImageCache(context: Context): CYLImageCache =
             shared ?: synchronized(this) {
-                shared ?: CYLImageCache(File(context.applicationContext.cacheDir, "CYLTabBarController/RemoteImages").path).also { shared = it }
+                shared ?: CYLImageCache(File(context.applicationContext.cacheDir, "CYLTabBarController/RemoteImages").path).also { cache ->
+                    shared = cache
+                    context.applicationContext.registerComponentCallbacks(cache.memoryCallbacks())
+                }
             }
 
         private fun keyOf(url: String): String =
