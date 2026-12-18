@@ -17,7 +17,7 @@
 | 中文 | English |
 |:---|:---|
 | iOS 库的每个公开符号、其注释（英文部分）与 HarmonyOS NEXT（ArkTS / ArkUI）对应接口；尚未实现时为 TODO。液态玻璃相关接口也计入。任务与参考项目见 [Android-Library.md](Android-Library.md) 的任务记录。 | Every public symbol of the iOS library, its comment (English part) and its HarmonyOS NEXT (ArkTS / ArkUI) counterpart; TODO while not implemented. Liquid Glass APIs count too. Task and reference projects: the task log of [Android-Library.md](Android-Library.md). |
-| **完成率：82 / 100**（已实现 1410 / 共 1699 个符号）。每实现一个接口，在 `scripts/harmonyos-api-map.json` 中写入其鸿蒙接口并重新生成本文档。 | **Score: 82 / 100** (1410 of 1699 symbols implemented). For each API implemented, write its HarmonyOS API into `scripts/harmonyos-api-map.json` and regenerate this document. |
+| **完成率：84 / 100**（已实现 1424 / 共 1692 个符号）。每实现一个接口，在 `scripts/harmonyos-api-map.json` 中写入其鸿蒙接口并重新生成本文档。 | **Score: 84 / 100** (1424 of 1692 symbols implemented). For each API implemented, write its HarmonyOS API into `scripts/harmonyos-api-map.json` and regenerate this document. |
 
 
 ### `CYLBadgeView/CAAnimation+CYLBadgeExtention.h`
@@ -912,6 +912,14 @@
 | `CYLTabBarItemAnimationFactory +animationViewWithURL:size:contentMode:` | — | `CYLAnimatedItemView.animationBuilder(context: CYLAnimatedItemAnimationContext)` with `context.url` / `context.size` (no content mode parameter) (built; emulator check pending / 已编译，模拟器验证待做) |
 | `CYLTabBarItemAnimationFactory +playerForView:` | — | N/A on HarmonyOS: no player object: playback reaches the engine view declaratively through `CYLAnimatedItemAnimationContext` (`speed`, `loops`, `restartToken`) / 不适用：没有播放器对象：播放设置通过 `CYLAnimatedItemAnimationContext`（`speed`、`loops`、`restartToken`）以声明式传给引擎视图 |
 | `CYLTabBarItemAnimationFactory +isAnimationView:` | — | N/A on HarmonyOS: ArkUI builders return no view instance to inspect; the item only calls `animationBuilder` for files `CYLAnimatedItemEngines.canPlay(url)` accepts / 不适用：ArkUI builder 不返回可检查的视图实例；条目只为 `CYLAnimatedItemEngines.canPlay(url)` 接受的文件调用 `animationBuilder` |
+| `CYLTabBarItemAnimationFailureHandling` | A view that holds an animation view and wants to know when its file fails after the view was made: a corrupted file, a parse error, a failed download. `CYLAnimatedItemView` adopts it: it drops the animation and shows its static image, or its placeholder when it has none. | `CYLAnimatedItemAnimationContext.onLoaded` / `onFailed` (the item shows its static image until loaded and after a failure) (built; emulator check pending / 已编译，模拟器验证待做) |
+| `CYLTabBarItemAnimationFailureHandling -cylAnimationViewDidFail:error:` | — | `CYLAnimatedItemAnimationContext.onFailed()` (no error object; engine views report `onLoadError(message)`) (built; emulator check pending / 已编译，模拟器验证待做) |
+| `CYLTabBarItemAnimationFailureHandling -cylAnimationViewDidLoad:` | — | `CYLAnimatedItemAnimationContext.onLoaded()` (built; emulator check pending / 已编译，模拟器验证待做) |
+| `CYLTabBarItemAnimationDidFailNotification` | Posted on the main thread when a failed animation view has no superview that adopts `CYLTabBarItemAnimationFailureHandling`; the object is the animation view, `NSUnderlyingErrorKey` the error. | N/A on HarmonyOS: failures are reported per item through the `onFailed` callback, which restores the static image; there is no global failure notification / 不适用：失败通过各条目的 `onFailed` 回调报告并恢复静态图片，没有全局失败通知 |
+| `CYLTabBarItemAnimationReportFailure()` | — | `CYLAnimatedItemAnimationContext.onFailed()` (built; emulator check pending / 已编译，模拟器验证待做) |
+| `CYLTabBarItemAnimationMarkLoading()` | — | N/A on HarmonyOS: `CYLAnimatedItemView` tracks loading itself: the static image stays until the engine calls `onLoaded` / 不适用：`CYLAnimatedItemView` 自行跟踪加载状态：引擎调用 `onLoaded` 之前一直显示静态图片 |
+| `CYLTabBarItemAnimationIsLoading()` | — | N/A on HarmonyOS: `CYLAnimatedItemView` tracks loading itself: the static image stays until the engine calls `onLoaded` / 不适用：`CYLAnimatedItemView` 自行跟踪加载状态：引擎调用 `onLoaded` 之前一直显示静态图片 |
+| `CYLTabBarItemAnimationReportLoaded()` | — | `CYLAnimatedItemAnimationContext.onLoaded()` (built; emulator check pending / 已编译，模拟器验证待做) |
 
 ### `CYLTabBarItemAnimation/CYLTabBarItemAnimationPlayableView.h`
 
@@ -943,6 +951,19 @@
 | `CYLTabBarItemAnimationBasePlayer -init` | — | N/A on HarmonyOS: no player class: engine views (`CYLLottieIcon`, `CYLRiveIcon`, `CYLSVGAView`) take playback as props / 不适用：没有播放器类：引擎视图（`CYLLottieIcon`、`CYLRiveIcon`、`CYLSVGAView`）通过 prop 获得播放设置 |
 | `CYLTabBarItemAnimationBasePlayer +new` | — | N/A on HarmonyOS: no player class: engine views (`CYLLottieIcon`, `CYLRiveIcon`, `CYLSVGAView`) take playback as props / 不适用：没有播放器类：引擎视图（`CYLLottieIcon`、`CYLRiveIcon`、`CYLSVGAView`）通过 prop 获得播放设置 |
 | `CYLTabBarItemAnimationBasePlayer animationView` | The view it controls. | N/A on HarmonyOS: no player class: engine views (`CYLLottieIcon`, `CYLRiveIcon`, `CYLSVGAView`) take playback as props / 不适用：没有播放器类：引擎视图（`CYLLottieIcon`、`CYLRiveIcon`、`CYLSVGAView`）通过 prop 获得播放设置 |
+| `CYLTabBarItemAnimationPlayer -pausePlayback` | — | TODO |
+| `CYLTabBarItemAnimationPlayer -resumePlayback` | — | TODO |
+| `CYLTabBarItemAnimationPlayer loops` | Whether it repeats until this is set to NO (NO: plays once and stops). Applies to the animation already playing. Libraries without a loop mode leave it out. | `CYLAnimatedItemAnimationContext.loops` (from `CYLAnimatedItemView.animationLoops`; cyltabbar `CYLTabBarController.tabBarItemAnimationLoops`) (built; emulator check pending / 已编译，模拟器验证待做) |
+| `CYLTabBarItemAnimationPlayer supportsSpeed` | Whether `animationSpeed` / `speed` changes the playback rate (the setter exists). | `CYLAnimatedItemPlayer.supportsSpeed` (built; emulator check pending / 已编译，模拟器验证待做) |
+| `CYLTabBarItemAnimationPlayer supportsLoops` | Whether the player itself loops when `loops` is YES (the setter exists); NO: the host keeps its own loop. | `CYLAnimatedItemPlayer.supportsLoops` (built; emulator check pending / 已编译，模拟器验证待做) |
+| `CYLTabBarItemAnimationPlayer supportsProgress` | Whether `progress` can be read and set. | `CYLAnimatedItemPlayer.supportsProgress` (built; emulator check pending / 已编译，模拟器验证待做) |
+| `CYLTabBarItemAnimationPlayer supportsColors` | Whether `-applyColors:` recolors the animation. | `CYLAnimatedItemPlayer.supportsColors` (built; emulator check pending / 已编译，模拟器验证待做) |
+| `CYLTabBarItemAnimationPlayer playing` | Whether a pass is playing now; NO for a player that cannot tell. | TODO |
+| `CYLTabBarItemAnimationPlayer speed` | The playback rate, the name HarmonyOS uses for `animationSpeed`: 0 or less is 1; a no-op where `supportsSpeed` is NO. | `CYLAnimatedItemPlayer` speed (`CYLAnimatedItemPlayback.speed`) (built; emulator check pending / 已编译，模拟器验证待做) |
+| `CYLTabBarItemAnimationPlayer onEnded` | Called on the main queue when a play-once pass (`loops` NO) reaches its end; never on `-stop`, never while looping. A player that cannot tell never calls it. | `CYLAnimatedItemPlayer.onEnded` (built; emulator check pending / 已编译，模拟器验证待做) |
+| `CYLTabBarItemAnimationPlayer -applyColors:` | — | `CYLAnimatedItemPlayer.applyColors(colors)` (built; emulator check pending / 已编译，模拟器验证待做) |
+| `CYLTabBarItemAnimationBasePlayer onEnded` | Called on the main queue when a play-once pass (`loops` NO) reaches its end; never on `-stop`, never while looping. A player that cannot tell never calls it. | `CYLAnimatedItemPlayer.onEnded` (built; emulator check pending / 已编译，模拟器验证待做) |
+| `CYLTabBarItemAnimationBasePlayer -notifyPlaybackEnded` | — | TODO |
 
 ### `CYLTabBarItemAnimation/CYLTabBarItemAnimator.h`
 
@@ -987,6 +1008,21 @@
 | `CYLTabBarItemAnimatorRegistry +bindURL:toAnimator:` | — | N/A on HarmonyOS: the engine is chosen by the typed attribute field or the file extension; there is no URL-to-animator binding table / 不适用：引擎由类型化属性字段或文件扩展名决定，没有 URL 到 animator 的绑定表 |
 | `CYLTabBarItemAnimatorRegistry +attributeKeysForGenericKey:` | — | N/A on HarmonyOS: tabs use typed `CYLTabBarItemAttributes` fields (`lottieFilePath`, `riveFilePath`, `svgaFilePath`, `gifFilePath`), not generic dictionary keys with per-library aliases / 不适用：Tab 使用类型化的 `CYLTabBarItemAttributes` 字段（`lottieFilePath`、`riveFilePath`、`svgaFilePath`、`gifFilePath`），而非带各库别名的通用字典 key |
 | `CYLTabBarItemAnimatorRegistry +fileExtensions` | — | TODO: `CYLAnimatedItemEngines` has no public list of a type's / all registered extensions (`CYLAnimatedItemTypeRegistry.extensionsOf` is internal, not exported) / 待做：`CYLAnimatedItemEngines` 没有公开某类型或全部已注册扩展名的列表（`CYLAnimatedItemTypeRegistry.extensionsOf` 为内部方法，未导出） |
+| `CYLTabBarItemAnimatorRegistry +registeredIdentifiers` | — | `CYLAnimatedItemEngines.registeredTypes()` (unit tests) (built; emulator check pending / 已编译，模拟器验证待做) |
+| `CYLTabBarItemAnimatorRegistry -registeredIdentifiers` | — | `CYLAnimatedItemEngines.registeredTypes()` (unit tests) (built; emulator check pending / 已编译，模拟器验证待做) |
+| `CYLTabBarItemAnimatorRegistry +isAnimatorRegisteredWithIdentifier:` | — | `CYLAnimatedItemEngines.isRegistered(type)` (built; emulator check pending / 已编译，模拟器验证待做) |
+| `CYLTabBarItemAnimatorRegistry -isAnimatorRegisteredWithIdentifier:` | — | `CYLAnimatedItemEngines.isRegistered(type)` (built; emulator check pending / 已编译，模拟器验证待做) |
+| `CYLTabBarItemAnimatorRegistry +missingKnownIdentifiers` | — | `CYLAnimatedItemEngines.missingTypes()` (unit tests) (built; emulator check pending / 已编译，模拟器验证待做) |
+| `CYLTabBarItemAnimatorRegistry -missingKnownIdentifiers` | — | `CYLAnimatedItemEngines.missingTypes()` (unit tests) (built; emulator check pending / 已编译，模拟器验证待做) |
+| `CYLTabBarItemAnimatorRegistry +conflictDescriptions` | — | N/A on HarmonyOS: registration is one table keyed by type name; a type an app adds deliberately wins over a built-in type for the same extension, so there is nothing to report / 不适用：注册表以类型名为键；同一扩展名时 App 添加的类型有意优先于内置类型，因此无冲突可报告 |
+| `CYLTabBarItemAnimatorRegistry -conflictDescriptions` | — | N/A on HarmonyOS: registration is one table keyed by type name; a type an app adds deliberately wins over a built-in type for the same extension, so there is nothing to report / 不适用：注册表以类型名为键；同一扩展名时 App 添加的类型有意优先于内置类型，因此无冲突可报告 |
+| `CYLTabBarItemAnimatorRegistry +registrationReport` | — | N/A on HarmonyOS: no registration report; debug builds log once per type a file that no registered engine can play (`CYLAnimatedItemEngines.warnMissingEngine(url)`) / 不适用：没有注册报告；debug 构建中，对没有已注册引擎可播放的文件，每种类型记录一次日志（`CYLAnimatedItemEngines.warnMissingEngine(url)`） |
+| `CYLTabBarItemAnimatorRegistry -registrationReport` | — | N/A on HarmonyOS: no registration report; debug builds log once per type a file that no registered engine can play (`CYLAnimatedItemEngines.warnMissingEngine(url)`) / 不适用：没有注册报告；debug 构建中，对没有已注册引擎可播放的文件，每种类型记录一次日志（`CYLAnimatedItemEngines.warnMissingEngine(url)`） |
+| `CYLTabBarItemAnimatorRegistry +logRegistrationReport` | — | N/A on HarmonyOS: no registration report; debug builds log once per type a file that no registered engine can play (`CYLAnimatedItemEngines.warnMissingEngine(url)`) / 不适用：没有注册报告；debug 构建中，对没有已注册引擎可播放的文件，每种类型记录一次日志（`CYLAnimatedItemEngines.warnMissingEngine(url)`） |
+| `CYLTabBarItemAnimatorRegistry logsRegistrationReportOnLaunch` | Whether debug builds (`DEBUG`) log `+registrationReport` once, when the main queue first runs after launch (after every engine's `+load`). Default YES; set NO in `main()` or `+load` to silence it. Release builds never log it. | N/A on HarmonyOS: no launch-time report (no Objective-C `+load` phase); only the debug-build missing-engine warning (`CYLAnimatedItemEngines.warnMissingEngine(url)`) / 不适用：没有启动时报告（没有 Objective-C `+load` 阶段）；只有 debug 构建中的缺少引擎警告（`CYLAnimatedItemEngines.warnMissingEngine(url)`） |
+| `CYLTabBarItemAnimatorRegistryDidChangeNotification` | Posted by a registry after an animator is registered or unregistered; `object` is the registry and `userInfo` holds `CYLTabBarItemAnimatorRegistryIdentifierKey`. Posted on the thread that changed the registry. | N/A on HarmonyOS: no registry notifications: apps register engines (e.g. in `aboutToAppear`) before the items are built / 不适用：没有注册表通知：App 在条目构建之前（如 `aboutToAppear` 中）注册引擎 |
+| `CYLTabBarItemAnimatorRegistryIdentifierKey` | The identifier of the animator that was registered or unregistered (`NSString`). | N/A on HarmonyOS: no registry notifications: apps register engines (e.g. in `aboutToAppear`) before the items are built / 不适用：没有注册表通知：App 在条目构建之前（如 `aboutToAppear` 中）注册引擎 |
+| `CYLTabBarItemAnimationURLMayBeLottie()` | — | `cylAnimatedItemTypeOf(url) === 'Lottie'` (unit tests) (built; emulator check pending / 已编译，模拟器验证待做) |
 
 ### `CYLTabBarItemAnimation/CYLTabBarItemViewAnimator.h`
 
@@ -1787,7 +1823,44 @@
 |:---|:---|:---|
 | `CYLTabBarController(CYLConfiguration) +configurationWithRemoteConfigValues:error:` | A configuration from Firebase Remote Config values, without linking Firebase (docs/Configuration-File.md, "Firebase Remote Config"). | TODO |
 
-### `CYLAnimatedItem/include/CYLAnimationKeys.h`
+### `CYLTabBarControllerTypedefs.h`
+
+| iOS 公开 API / iOS public API | 接口注释 / Comment | 鸿蒙对应接口 / HarmonyOS API |
+|:---|:---|:---|
+| `CYLPlusButtonCurrentWidth()` | — | N/A on HarmonyOS: the plus button slot is laid out by the component; `cyl_plusButtonOverhang(plusButton, tabBarHeight)` gives how far it rises / 不适用：加号按钮槽位由组件布局；`cyl_plusButtonOverhang` 给出凸起高度 |
+
+### `CYLTabBarItemAnimation/CYLTabBarItemAnimationColorCount.h`
+
+| iOS 公开 API / iOS public API | 接口注释 / Comment | 鸿蒙对应接口 / HarmonyOS API |
+|:---|:---|:---|
+| `CYLTabBarItemAnimationColorKind` | What the one-color detector says about an animation file (the same algorithm and fixtures on every platform). | TODO |
+| `CYLTabBarItemAnimationColorKindOfData()` | — | TODO |
+| `CYLTabBarItemAnimationColorKindOfURL()` | — | TODO |
+
+### `CYLTabBarItemAnimation/CYLTabBarItemAnimationTint.h`
+
+| iOS 公开 API / iOS public API | 接口注释 / Comment | 鸿蒙对应接口 / HarmonyOS API |
+|:---|:---|:---|
+| `CYLTabBarItemAnimationPrepareTint()` | — | TODO |
+| `CYLTabBarItemAnimationPrepareTabTint()` | — | TODO |
+| `CYLTabBarItemAnimationPrepareShownTabTint()` | — | TODO |
+| `CYLTabBarItemAnimationResetTint()` | — | TODO |
+| `CYLTabBarItemAnimationPrepareItemTint()` | — | TODO |
+| `CYLTabBarItemAnimationRenderingMode` | The animation rendering mode, applied only while the tint is unset (an explicit `tint` always wins): automatic (default) tints with the effective icon color only when the file is detected as ONE color (`CYLTabBarItemAnimationColorKindOfURL`), alwaysTemplate always, alwaysOriginal never. The URL option is `renderingMode=automatic\|alwaysTemplate\|alwaysOriginal`. | TODO |
+| `CYLTabBarItemAnimationRenderingModeFromString()` | — | TODO |
+| `CYLTabBarItemAnimationTabFlowRenderingMode()` | — | TODO |
+| `CYLTabBarItemAnimationResolveTint()` | — | TODO |
+| `CYLTabBarItemAnimationResolveTintWithRenderingMode()` | — | TODO |
+| `CYLTabBarItemAnimationItemTintColor()` | — | TODO |
+
+### `CYLTabBarItemAnimation/SVGA/CYLSVGATabBarItemAnimator.h`
+
+| iOS 公开 API / iOS public API | 接口注释 / Comment | 鸿蒙对应接口 / HarmonyOS API |
+|:---|:---|:---|
+| `CYLSVGATabBarItemAnimator` | SVGA tab icon animations (`SVGAPlayer`), the same way as Rive, PAG and Lottie, through the short path of the `CYLTabBarItemAnimation` subspec: a `CYLTabBarItemViewAnimator` for ".svga" files, whose views wrap an `SVGAPlayer`. Selecting a tab plays its animation once and keeps the last frame; deselecting shows the first frame again. This class only registers it and declares SVGA's keys; there is no SVGA player class of the library: the view plays itself. See docs/SVGA-Animation.md. | `CYLSVGAView` (svga/CYLSVGAView.ets) (verified on emulator: Mate 70 Pro HarmonyOS 6.0.1 API 21, 2026-11-16 / 已在模拟器验证) |
+| `CYLSVGATabBarItemAnimator animator` | The registered animator, e.g. to inject another view provider. | N/A on HarmonyOS: no animator registry in cyltabbar: `cylTabEngine` picks the engine view from the tab's typed attribute field / 不适用：cyltabbar 没有 animator 注册表：`cylTabEngine` 按 Tab 的类型化属性字段选择引擎视图 |
+
+### `CYLUtils/CYLAnimationKeys.h`
 
 | iOS 公开 API / iOS public API | 接口注释 / Comment | 鸿蒙对应接口 / HarmonyOS API |
 |:---|:---|:---|
@@ -1810,106 +1883,6 @@
 | `CYLAnimationSubspecOfType()` | — | N/A on HarmonyOS: CocoaPods subspecs; the package to add is the `packageName` of `CYLAnimatedItemEngines.register`, shown in the missing-engine warning / 不适用：CocoaPods 子模块；需加入的包为 `CYLAnimatedItemEngines.register` 的 `packageName`，显示在缺少引擎的警告中 |
 | `CYLAnimationFileExtensionsOfType()` | — | TODO: `CYLAnimatedItemEngines` has no public list of a type's / all registered extensions (`CYLAnimatedItemTypeRegistry.extensionsOf` is internal, not exported) / 待做：`CYLAnimatedItemEngines` 没有公开某类型或全部已注册扩展名的列表（`CYLAnimatedItemTypeRegistry.extensionsOf` 为内部方法，未导出） |
 | `CYLAnimationWarnMissingEngine()` | — | `CYLAnimatedItemEngines.warnMissingEngine(url)` (debug builds, once per type) (built; emulator check pending / 已编译，模拟器验证待做) |
-
-### `CYLAnimatedItem/include/CYLTabBarItemAnimationColorCount.h`
-
-| iOS 公开 API / iOS public API | 接口注释 / Comment | 鸿蒙对应接口 / HarmonyOS API |
-|:---|:---|:---|
-| `CYLTabBarItemAnimationColorKind` | What the one-color detector says about an animation file (the same algorithm and fixtures on every platform). | TODO |
-| `CYLTabBarItemAnimationColorKindOfData()` | — | TODO |
-| `CYLTabBarItemAnimationColorKindOfURL()` | — | TODO |
-
-### `CYLAnimatedItem/include/CYLTabBarItemAnimationFactory.h`
-
-| iOS 公开 API / iOS public API | 接口注释 / Comment | 鸿蒙对应接口 / HarmonyOS API |
-|:---|:---|:---|
-| `CYLTabBarItemAnimationFailureHandling` | A view that holds an animation view and wants to know when its file fails after the view was made: a corrupted file, a parse error, a failed download. `CYLAnimatedItemView` adopts it: it drops the animation and shows its static image, or its placeholder when it has none. | `CYLAnimatedItemAnimationContext.onLoaded` / `onFailed` (the item shows its static image until loaded and after a failure) (built; emulator check pending / 已编译，模拟器验证待做) |
-| `CYLTabBarItemAnimationFailureHandling -cylAnimationViewDidFail:error:` | — | `CYLAnimatedItemAnimationContext.onFailed()` (no error object; engine views report `onLoadError(message)`) (built; emulator check pending / 已编译，模拟器验证待做) |
-| `CYLTabBarItemAnimationFailureHandling -cylAnimationViewDidLoad:` | — | `CYLAnimatedItemAnimationContext.onLoaded()` (built; emulator check pending / 已编译，模拟器验证待做) |
-| `CYLTabBarItemAnimationDidFailNotification` | Posted on the main thread when a failed animation view has no superview that adopts `CYLTabBarItemAnimationFailureHandling`; the object is the animation view, `NSUnderlyingErrorKey` the error. | N/A on HarmonyOS: failures are reported per item through the `onFailed` callback, which restores the static image; there is no global failure notification / 不适用：失败通过各条目的 `onFailed` 回调报告并恢复静态图片，没有全局失败通知 |
-| `CYLTabBarItemAnimationReportFailure()` | — | `CYLAnimatedItemAnimationContext.onFailed()` (built; emulator check pending / 已编译，模拟器验证待做) |
-| `CYLTabBarItemAnimationMarkLoading()` | — | N/A on HarmonyOS: `CYLAnimatedItemView` tracks loading itself: the static image stays until the engine calls `onLoaded` / 不适用：`CYLAnimatedItemView` 自行跟踪加载状态：引擎调用 `onLoaded` 之前一直显示静态图片 |
-| `CYLTabBarItemAnimationIsLoading()` | — | N/A on HarmonyOS: `CYLAnimatedItemView` tracks loading itself: the static image stays until the engine calls `onLoaded` / 不适用：`CYLAnimatedItemView` 自行跟踪加载状态：引擎调用 `onLoaded` 之前一直显示静态图片 |
-| `CYLTabBarItemAnimationReportLoaded()` | — | `CYLAnimatedItemAnimationContext.onLoaded()` (built; emulator check pending / 已编译，模拟器验证待做) |
-
-### `CYLAnimatedItem/include/CYLTabBarItemAnimationPlayer.h`
-
-| iOS 公开 API / iOS public API | 接口注释 / Comment | 鸿蒙对应接口 / HarmonyOS API |
-|:---|:---|:---|
-| `CYLTabBarItemAnimationPlayer -pausePlayback` | — | TODO |
-| `CYLTabBarItemAnimationPlayer -resumePlayback` | — | TODO |
-| `CYLTabBarItemAnimationPlayer loops` | Whether it repeats until this is set to NO (NO: plays once and stops). Applies to the animation already playing. Libraries without a loop mode leave it out. | `CYLAnimatedItemAnimationContext.loops` (from `CYLAnimatedItemView.animationLoops`; cyltabbar `CYLTabBarController.tabBarItemAnimationLoops`) (built; emulator check pending / 已编译，模拟器验证待做) |
-| `CYLTabBarItemAnimationPlayer supportsSpeed` | Whether `animationSpeed` / `speed` changes the playback rate (the setter exists). | `CYLAnimatedItemPlayer.supportsSpeed` (built; emulator check pending / 已编译，模拟器验证待做) |
-| `CYLTabBarItemAnimationPlayer supportsLoops` | Whether the player itself loops when `loops` is YES (the setter exists); NO: the host keeps its own loop. | `CYLAnimatedItemPlayer.supportsLoops` (built; emulator check pending / 已编译，模拟器验证待做) |
-| `CYLTabBarItemAnimationPlayer supportsProgress` | Whether `progress` can be read and set. | `CYLAnimatedItemPlayer.supportsProgress` (built; emulator check pending / 已编译，模拟器验证待做) |
-| `CYLTabBarItemAnimationPlayer supportsColors` | Whether `-applyColors:` recolors the animation. | `CYLAnimatedItemPlayer.supportsColors` (built; emulator check pending / 已编译，模拟器验证待做) |
-| `CYLTabBarItemAnimationPlayer playing` | Whether a pass is playing now; NO for a player that cannot tell. | TODO |
-| `CYLTabBarItemAnimationPlayer speed` | The playback rate, the name HarmonyOS uses for `animationSpeed`: 0 or less is 1; a no-op where `supportsSpeed` is NO. | `CYLAnimatedItemPlayer` speed (`CYLAnimatedItemPlayback.speed`) (built; emulator check pending / 已编译，模拟器验证待做) |
-| `CYLTabBarItemAnimationPlayer onEnded` | Called on the main queue when a play-once pass (`loops` NO) reaches its end; never on `-stop`, never while looping. A player that cannot tell never calls it. | `CYLAnimatedItemPlayer.onEnded` (built; emulator check pending / 已编译，模拟器验证待做) |
-| `CYLTabBarItemAnimationPlayer -applyColors:` | — | `CYLAnimatedItemPlayer.applyColors(colors)` (built; emulator check pending / 已编译，模拟器验证待做) |
-| `CYLTabBarItemAnimationBasePlayer onEnded` | Called on the main queue when a play-once pass (`loops` NO) reaches its end; never on `-stop`, never while looping. A player that cannot tell never calls it. | `CYLAnimatedItemPlayer.onEnded` (built; emulator check pending / 已编译，模拟器验证待做) |
-| `CYLTabBarItemAnimationBasePlayer -notifyPlaybackEnded` | — | TODO |
-
-### `CYLAnimatedItem/include/CYLTabBarItemAnimationTint.h`
-
-| iOS 公开 API / iOS public API | 接口注释 / Comment | 鸿蒙对应接口 / HarmonyOS API |
-|:---|:---|:---|
-| `CYLTabBarItemAnimationPrepareTint()` | — | TODO |
-| `CYLTabBarItemAnimationPrepareTabTint()` | — | TODO |
-| `CYLTabBarItemAnimationPrepareShownTabTint()` | — | TODO |
-| `CYLTabBarItemAnimationResetTint()` | — | TODO |
-| `CYLTabBarItemAnimationPrepareItemTint()` | — | TODO |
-| `CYLTabBarItemAnimationRenderingMode` | The animation rendering mode, applied only while the tint is unset (an explicit `tint` always wins): automatic (default) tints with the effective icon color only when the file is detected as ONE color (`CYLTabBarItemAnimationColorKindOfURL`), alwaysTemplate always, alwaysOriginal never. The URL option is `renderingMode=automatic\|alwaysTemplate\|alwaysOriginal`. | TODO |
-| `CYLTabBarItemAnimationRenderingModeFromString()` | — | TODO |
-| `CYLTabBarItemAnimationTabFlowRenderingMode()` | — | TODO |
-| `CYLTabBarItemAnimationResolveTint()` | — | TODO |
-| `CYLTabBarItemAnimationResolveTintWithRenderingMode()` | — | TODO |
-| `CYLTabBarItemAnimationItemTintColor()` | — | TODO |
-
-### `CYLAnimatedItem/include/CYLTabBarItemAnimatorRegistry.h`
-
-| iOS 公开 API / iOS public API | 接口注释 / Comment | 鸿蒙对应接口 / HarmonyOS API |
-|:---|:---|:---|
-| `CYLTabBarItemAnimatorRegistry +registeredIdentifiers` | — | `CYLAnimatedItemEngines.registeredTypes()` (unit tests) (built; emulator check pending / 已编译，模拟器验证待做) |
-| `CYLTabBarItemAnimatorRegistry -registeredIdentifiers` | — | `CYLAnimatedItemEngines.registeredTypes()` (unit tests) (built; emulator check pending / 已编译，模拟器验证待做) |
-| `CYLTabBarItemAnimatorRegistry +isAnimatorRegisteredWithIdentifier:` | — | `CYLAnimatedItemEngines.isRegistered(type)` (built; emulator check pending / 已编译，模拟器验证待做) |
-| `CYLTabBarItemAnimatorRegistry -isAnimatorRegisteredWithIdentifier:` | — | `CYLAnimatedItemEngines.isRegistered(type)` (built; emulator check pending / 已编译，模拟器验证待做) |
-| `CYLTabBarItemAnimatorRegistry +missingKnownIdentifiers` | — | `CYLAnimatedItemEngines.missingTypes()` (unit tests) (built; emulator check pending / 已编译，模拟器验证待做) |
-| `CYLTabBarItemAnimatorRegistry -missingKnownIdentifiers` | — | `CYLAnimatedItemEngines.missingTypes()` (unit tests) (built; emulator check pending / 已编译，模拟器验证待做) |
-| `CYLTabBarItemAnimatorRegistry +conflictDescriptions` | — | N/A on HarmonyOS: registration is one table keyed by type name; a type an app adds deliberately wins over a built-in type for the same extension, so there is nothing to report / 不适用：注册表以类型名为键；同一扩展名时 App 添加的类型有意优先于内置类型，因此无冲突可报告 |
-| `CYLTabBarItemAnimatorRegistry -conflictDescriptions` | — | N/A on HarmonyOS: registration is one table keyed by type name; a type an app adds deliberately wins over a built-in type for the same extension, so there is nothing to report / 不适用：注册表以类型名为键；同一扩展名时 App 添加的类型有意优先于内置类型，因此无冲突可报告 |
-| `CYLTabBarItemAnimatorRegistry +registrationReport` | — | N/A on HarmonyOS: no registration report; debug builds log once per type a file that no registered engine can play (`CYLAnimatedItemEngines.warnMissingEngine(url)`) / 不适用：没有注册报告；debug 构建中，对没有已注册引擎可播放的文件，每种类型记录一次日志（`CYLAnimatedItemEngines.warnMissingEngine(url)`） |
-| `CYLTabBarItemAnimatorRegistry -registrationReport` | — | N/A on HarmonyOS: no registration report; debug builds log once per type a file that no registered engine can play (`CYLAnimatedItemEngines.warnMissingEngine(url)`) / 不适用：没有注册报告；debug 构建中，对没有已注册引擎可播放的文件，每种类型记录一次日志（`CYLAnimatedItemEngines.warnMissingEngine(url)`） |
-| `CYLTabBarItemAnimatorRegistry +logRegistrationReport` | — | N/A on HarmonyOS: no registration report; debug builds log once per type a file that no registered engine can play (`CYLAnimatedItemEngines.warnMissingEngine(url)`) / 不适用：没有注册报告；debug 构建中，对没有已注册引擎可播放的文件，每种类型记录一次日志（`CYLAnimatedItemEngines.warnMissingEngine(url)`） |
-| `CYLTabBarItemAnimatorRegistry logsRegistrationReportOnLaunch` | Whether debug builds (`DEBUG`) log `+registrationReport` once, when the main queue first runs after launch (after every engine's `+load`). Default YES; set NO in `main()` or `+load` to silence it. Release builds never log it. | N/A on HarmonyOS: no launch-time report (no Objective-C `+load` phase); only the debug-build missing-engine warning (`CYLAnimatedItemEngines.warnMissingEngine(url)`) / 不适用：没有启动时报告（没有 Objective-C `+load` 阶段）；只有 debug 构建中的缺少引擎警告（`CYLAnimatedItemEngines.warnMissingEngine(url)`） |
-| `CYLTabBarItemAnimatorRegistryDidChangeNotification` | Posted by a registry after an animator is registered or unregistered; `object` is the registry and `userInfo` holds `CYLTabBarItemAnimatorRegistryIdentifierKey`. Posted on the thread that changed the registry. | N/A on HarmonyOS: no registry notifications: apps register engines (e.g. in `aboutToAppear`) before the items are built / 不适用：没有注册表通知：App 在条目构建之前（如 `aboutToAppear` 中）注册引擎 |
-| `CYLTabBarItemAnimatorRegistryIdentifierKey` | The identifier of the animator that was registered or unregistered (`NSString`). | N/A on HarmonyOS: no registry notifications: apps register engines (e.g. in `aboutToAppear`) before the items are built / 不适用：没有注册表通知：App 在条目构建之前（如 `aboutToAppear` 中）注册引擎 |
-| `CYLTabBarItemAnimationURLMayBeLottie()` | — | `cylAnimatedItemTypeOf(url) === 'Lottie'` (unit tests) (built; emulator check pending / 已编译，模拟器验证待做) |
-
-### `CYLTabBarControllerTypedefs.h`
-
-| iOS 公开 API / iOS public API | 接口注释 / Comment | 鸿蒙对应接口 / HarmonyOS API |
-|:---|:---|:---|
-| `CYLPlusButtonCurrentWidth()` | — | N/A on HarmonyOS: the plus button slot is laid out by the component; `cyl_plusButtonOverhang(plusButton, tabBarHeight)` gives how far it rises / 不适用：加号按钮槽位由组件布局；`cyl_plusButtonOverhang` 给出凸起高度 |
-
-### `CYLTabBarItemAnimation/SVGA/CYLSVGATabBarItemAnimator.h`
-
-| iOS 公开 API / iOS public API | 接口注释 / Comment | 鸿蒙对应接口 / HarmonyOS API |
-|:---|:---|:---|
-| `CYLSVGATabBarItemAnimator` | SVGA tab icon animations (`SVGAPlayer`), the same way as Rive, PAG and Lottie, through the short path of the `CYLTabBarItemAnimation` subspec: a `CYLTabBarItemViewAnimator` for ".svga" files, whose views wrap an `SVGAPlayer`. Selecting a tab plays its animation once and keeps the last frame; deselecting shows the first frame again. This class only registers it and declares SVGA's keys; there is no SVGA player class of the library: the view plays itself. See docs/SVGA-Animation.md. | `CYLSVGAView` (svga/CYLSVGAView.ets) (verified on emulator: Mate 70 Pro HarmonyOS 6.0.1 API 21, 2026-11-16 / 已在模拟器验证) |
-| `CYLSVGATabBarItemAnimator animator` | The registered animator, e.g. to inject another view provider. | N/A on HarmonyOS: no animator registry in cyltabbar: `cylTabEngine` picks the engine view from the tab's typed attribute field / 不适用：cyltabbar 没有 animator 注册表：`cylTabEngine` 按 Tab 的类型化属性字段选择引擎视图 |
-
-### `Package/ObjC/include/CYLTabBarItemAnimationEngine.h`
-
-| iOS 公开 API / iOS public API | 接口注释 / Comment | 鸿蒙对应接口 / HarmonyOS API |
-|:---|:---|:---|
-| `CYLTabBarItemAnimationEngine` | — | TODO |
-| `CYLTabBarItemAnimationEngine registry` | Chooses the library of a tab. | TODO |
-| `CYLTabBarItemAnimationEngine factory` | Makes the animation views and finds their players. | TODO |
-| `CYLTabBarItemAnimationEngine styleSource` | The animation for the current style (#442). | TODO |
-| `CYLTabBarItemAnimationEngine host` | The tab bar: its state, layout and notifications. | TODO |
-| `CYLTabBarItemAnimationEngine -initWithRegistry:factory:styleSource:host:` | — | TODO |
-| `CYLTabBarItemAnimationEngine -init` | — | TODO |
 
 ### `CYLAnimatedItem/Swift/CYLAnimatedItemView.swift`
 
@@ -1982,8 +1955,8 @@
 | `CYLAnimatedItemView itemBorderColor` | The border color; nil for none. | `CYLAnimatedItemView.itemBorderColor` (built; emulator check pending / 已编译，模拟器验证待做) |
 | `CYLAnimatedItemView itemGlassTintAlpha` | The share of the color's alpha that tints a Liquid Glass: nil (the default) is 0.75, so an opaque color tints the glass instead of covering it; 1 uses the color as it is (a selected tag keeps its full color, still glass). Not used by the flat style. | `CYLAnimatedItemView.itemGlassTintAlpha` (built; emulator check pending / 已编译，模拟器验证待做) |
 | `CYLAnimatedItemView itemGlassStyle` | The system style of the Liquid Glass: `regular` (default; the system edge and shadow stay visible on a plain white page) or `clear` (shows what is behind, but has no visible edge on plain white). Not used by the flat style. | TODO |
-| `CYLAnimatedItemView defaultGlassTintAlphaLight` | The alpha of the default glass tint in light mode, 0.10. | TODO |
-| `CYLAnimatedItemView defaultGlassTintAlphaDark` | The alpha of the default glass tint in dark mode, 0.04. | TODO |
+| `CYLAnimatedItemView defaultGlassTintAlphaLight` | The alpha of the default glass tint in light mode, 0.10. | `CYLAnimatedItemBackground.DEFAULT_GLASS_TINT_ALPHA_LIGHT` (0.10, cylanimateditem) (built; emulator check pending / 已编译，模拟器验证待做) |
+| `CYLAnimatedItemView defaultGlassTintAlphaDark` | The alpha of the default glass tint in dark mode, 0.04. | `CYLAnimatedItemBackground.DEFAULT_GLASS_TINT_ALPHA_DARK` (0.04, cylanimateditem) (built; emulator check pending / 已编译，模拟器验证待做) |
 | `CYLAnimatedItemView defaultGlassTint` | The tint of a Liquid Glass whose `itemBackgroundColor` is nil or fully transparent: a frosted gray (225, 222, 220) at `defaultGlassTintAlphaLight` in light mode, white at `defaultGlassTintAlphaDark` in dark mode, used as it is (not times 0.75, not times `itemGlassTintAlpha`). A host with no color of its own (a tag with no explicit background, a section board) passes nil. iOS only for now: the other platforms keep 0.5 / 0.14 until they port it. | `CYLAnimatedItemBackgroundModifier.defaultGlassTint()` (built; emulator check pending / 已编译，模拟器验证待做) |
 | `CYLAnimatedItemView +resolvedContentHorizontalInset:style:` | The content inset in use for an explicit `itemContentHorizontalInset` (nil: not set) and a style: `explicit` when set (0 included), else the glass constant where Liquid Glass is really drawn (`resolvedItemBackgroundStyle` rule), 0 when flat. What `resolvedItemContentHorizontalInset` computes for an instance; for a layout that measures before the item exists (a tag's size). | `CYLAnimatedItemView.resolvedContentHorizontalInset` (built; emulator check pending / 已编译，模拟器验证待做) |
 | `CYLAnimatedItemView isAnimationEngineAvailable` | Whether an animation engine is in the app (`CYLTabBarItemAnimationFactory`, brought by an engine subspec such as `CYLAnimatedItem/LottieSwift`). Without one an animation file cannot play and the static image shows. A runtime check, unlike the compile-time `CYL_ANIMATION_ENGINE_AVAILABLE`. | `CYLAnimatedItemView.isAnimationEngineAvailable` (built; emulator check pending / 已编译，模拟器验证待做) |
@@ -2036,7 +2009,7 @@
 | `CYLAnimatedItemView onAnimationFailed` | Called on the main queue when the animation of `animationURL` cannot play: a missing file, a corrupted file, a parse error or a failed download (the static image or the placeholder shows instead), HarmonyOS's `onAnimationFailed`. | TODO |
 | `CYLAnimatedItemView onResourceMissing` | Called on the main queue when the file of `animationURL` cannot be shown, with the file name or path as configured and a short reason: "not found", "unreadable", "decode failed" or "engine library missing". Once per resource per view; the static image or the placeholder shows as before. `CYLAnimationEngines.resourceMissingListener` hears the same call. Android: `onResourceMissing`; HarmonyOS: the `onResourceMissing` prop; React Native and Flutter forward it. | `CYLAnimatedItemView.onResourceMissing` (built; emulator check pending / 已编译，模拟器验证待做) |
 | `CYLAnimatedItemView -reportResourceMissing:reason:` | For a host that resolves the file name itself (the React Native and Flutter bridges: a name that is not in the app) and has no `animationURL` to give: reports `resource` as missing once per view, as `onResourceMissing` and `CYLAnimationEngines.resourceMissingListener` do for the item's own failures, on the next main queue turn. | TODO |
-| `CYLAnimatedItemView animationRestingProgress` | The progress shown while not playing, clamped to 0...1. | TODO: exists as `CYLAnimatedItemView.animationRestingProgress` (@Prop, 0...1, applied by the default engine view); written statically, never built in DevEco, no emulator check / 待做：已有 `CYLAnimatedItemView.animationRestingProgress`（@Prop，0...1，由默认引擎视图应用）；静态编写，未在 DevEco 构建，未做模拟器验证 |
+| `CYLAnimatedItemView animationRestingProgress` | The progress shown while not playing, clamped to 0...1. | `CYLAnimatedItemView.animationRestingProgress` (@Prop, 0...1) (built; emulator check pending / 已编译，模拟器验证待做) |
 | `CYLAnimatedItemView animationReady` | Whether the animation view is in place. | TODO: partial on HarmonyOS: internal `@State animationLoaded`, set through `CYLAnimatedItemAnimationContext.onLoaded`; not readable by a parent in ArkUI (cylanimateditem; built / 已实现) |
 | `CYLAnimatedItemView -playAnimatedImage` | Plays the frames of an animated `image` / `selectedImage` from the first one (once, or looping with `animationLoops`); false when the icon is not an animated image. `playAnimation()` and `restartAnimation()` call it when there is no animation file; a subclass whose own animation is elsewhere (the FlatDesign tab button) calls it too. | TODO: partial on HarmonyOS: for tab images, cyltabbar `CYLGIFImagePlayback.play(index)` plays a GIF once or looping (`CYLGIFImageState`); in cylanimateditem a GIF plays through `animationUrl` (the 'GIF' type) (cyltabbar; unit tests / 单元测试) |
 | `CYLAnimatedItemView -playAnimatedImage:` | Plays the frames of `animatedImage` on the icon (once, or looping with `animationLoops`), then shows the resting icon again; false when it is not an animated image. For a subclass whose animated source is not its current `image`. | N/A on HarmonyOS: a subclass hook for an animated source other than the current image; the struct cannot be subclassed, pass the file as `animationUrl` / 不适用：子类钩子，用于非当前图片的动图源；struct 不能被继承，把文件作为 `animationUrl` 传入 |
@@ -2055,23 +2028,23 @@
 | `CYLAnimatedItemView -applyItemAppearance` | Applies `itemAppearance` for the current state and the built-in colors where nothing is explicit; called on state, appearance, tint and trait changes and when the animation view loads. | N/A on HarmonyOS: ArkUI re-renders when the color props change, nothing to apply by hand / 不适用：ArkUI 在颜色 prop 变化时自动重新渲染，无需手动应用 |
 | `CYLAnimatedItemView -reloadAnimation` | Builds the animation view for `animationURL` again (after a source, a size or a file change). | N/A on HarmonyOS: a new `animationUrl` rebuilds the animation by itself (`@Watch('cylAnimationDidChange')`) / 不适用：`animationUrl` 变化时自动重建动画（`@Watch('cylAnimationDidChange')`） |
 | `CYLAnimatedItemView itemDisabledAnimationAlpha` | The alpha of the animation view while the item is disabled; nil (the default) is 1 (unchanged). The static image is not changed. | `CYLAnimatedItemView.itemDisabledAnimationAlpha` (built; emulator check pending / 已编译，模拟器验证待做) |
-| `CYLAnimatedItemView showsLastFrameWhenSelected` | Whether a selected item shows the animation's last frame and an unselected one its resting progress, without playing (off by default; a selected tab's icon). Applied when the selection changes and when the animation view is built. | TODO: exists as `CYLAnimatedItemView.showsLastFrameWhenSelected` (@Prop, off by default, applied by the default engine view); written statically, never built in DevEco, no emulator check / 待做：已有 `CYLAnimatedItemView.showsLastFrameWhenSelected`（@Prop，默认关闭，由默认引擎视图应用）；静态编写，未在 DevEco 构建，未做模拟器验证 |
+| `CYLAnimatedItemView showsLastFrameWhenSelected` | Whether a selected item shows the animation's last frame and an unselected one its resting progress, without playing (off by default; a selected tab's icon). Applied when the selection changes and when the animation view is built. | `CYLAnimatedItemView.showsLastFrameWhenSelected` (@Prop) (built; emulator check pending / 已编译，模拟器验证待做) |
 | `CYLAnimatedItemView respectsReduceMotion` | Whether `playAnimation()` honours Reduce Motion (off by default): with the system's Reduce Motion on it does not play but shows the state's frame (the last frame when selected, else the resting progress). | TODO: N/A on HarmonyOS: no public system signal; `CYLAnimatedItemView.respectsReduceMotion` is kept for API parity and has no effect, see the property comment / 待做：HarmonyOS 不适用：没有公开的系统信号；`CYLAnimatedItemView.respectsReduceMotion` 为 API 一致性保留，不起作用，见属性注释 |
 | `CYLAnimatedItemView disabledWinsImage` | The disabled-wins image rule (off by default): `selectedImage` shows only while `isSelected && isEnabled`; a disabled selected item shows `image`. | `CYLAnimatedItemView.disabledWinsImage` (built; emulator check pending / 已编译，模拟器验证待做) |
 | `CYLAnimatedItemView -playAnimation` | Plays from the current progress. | TODO: no play-from-current-progress; only a restart from 0 (`CYLAnimatedItemController.restartAnimation()`) / 待做：没有从当前进度播放；只有从 0 重播（`CYLAnimatedItemController.restartAnimation()`） |
-| `CYLAnimatedItemView -pauseAnimation` | Pauses a playing animation where it is (speed 0, loop timer off) and posts `cyl.animation.didPause`. Used while the user scrolls (docs/Lifecycle-Library.md). When nothing plays, or the item is paused already, nothing is posted and the pause is only remembered until `resumeAnimation()` or `playAnimation()`: an `animationURL` set meanwhile shows a cached still of that file and look, with no engine view built, when there is one (docs/Animated-Item.md, B31). During that time `animationView` is an image view, `animationPlayer` is nil, and `onAnimationLoaded` comes when the view is built at the end of the pause. | TODO |
-| `CYLAnimatedItemView -resumeAnimation` | Continues after `pauseAnimation()` and posts `cyl.animation.didResume`. | TODO |
+| `CYLAnimatedItemView -pauseAnimation` | Pauses a playing animation where it is (speed 0, loop timer off) and posts `cyl.animation.didPause`. Used while the user scrolls (docs/Lifecycle-Library.md). When nothing plays, or the item is paused already, nothing is posted and the pause is only remembered until `resumeAnimation()` or `playAnimation()`: an `animationURL` set meanwhile shows a cached still of that file and look, with no engine view built, when there is one (docs/Animated-Item.md, B31). During that time `animationView` is an image view, `animationPlayer` is nil, and `onAnimationLoaded` comes when the view is built at the end of the pause. | `CYLAnimatedItemView.pauseAnimation()` (cylanimateditem) (built; emulator check pending / 已编译，模拟器验证待做) |
+| `CYLAnimatedItemView -resumeAnimation` | Continues after `pauseAnimation()` and posts `cyl.animation.didResume`. | `CYLAnimatedItemView.resumeAnimation()` (cylanimateditem) (built; emulator check pending / 已编译，模拟器验证待做) |
 | `CYLAnimatedItemView -noteAnimationRestart` | Raises `animationRestartToken` by one and does nothing else. `restartAnimation()` calls it first; a subclass that overrides `restartAnimation()` without calling super (its own playback policy) calls it, so hosts still see the restart. | TODO |
 | `CYLAnimatedItemView -restartAnimation` | Plays from progress 0 (the examples' "Play all"). | `CYLAnimatedItemController.restartAnimation()` (as `CYLAnimatedItemView.controller`), or a new `animationRestartToken` (`@Prop`) (built; emulator check pending / 已编译，模拟器验证待做) |
 | `CYLAnimatedItemView -stopAnimation` | Stops and shows the resting progress. | TODO: no stop API on the item / 待做：条目没有停止接口 |
 | `CYLAnimatedItemView -showAnimationLastFrame` | Shows the last frame without playing. | TODO: no API to show the last frame without playing / 待做：没有不播放而显示最后一帧的接口 |
 | `CYLAnimatedItemView -startCountdown` | Starts (or restarts) for `countdownDuration` seconds. Switches the style to countdown when it is not. | `CYLAnimatedItemView.startCountdown()` (built; emulator check pending / 已编译，模拟器验证待做) |
-| `CYLAnimatedItemView -startCountdownWithDuration:` | Starts for `duration` seconds, e.g. the "retry after" the server sent. | TODO: exists as `CYLAnimatedItemController.startCountdown(seconds)` (`CYLAnimatedItemView.ets`); not built in DevEco, no emulator check / 待做：已有 `CYLAnimatedItemController.startCountdown(seconds)`（`CYLAnimatedItemView.ets`）；未在 DevEco 构建，未做模拟器验证 |
+| `CYLAnimatedItemView -startCountdownWithDuration:` | Starts for `duration` seconds, e.g. the "retry after" the server sent. | `CYLAnimatedItemController.startCountdown(seconds)` (`CYLAnimatedItemView.ets`) (built; emulator check pending / 已编译，模拟器验证待做) |
 | `CYLAnimatedItemView -resetCountdown` | Stops and shows the idle title, with no finish callback. | `CYLAnimatedItemView.resetCountdown()` (built; emulator check pending / 已编译，模拟器验证待做) |
 | `CYLAnimatedItemView -refreshCountdown` | Reads the clock now: a tick on demand, e.g. after the app returns (done by the control itself). | `CYLAnimatedItemView.refreshCountdown()` (built; emulator check pending / 已编译，模拟器验证待做) |
-| `CYLAnimatedItemView badgeValue` | nil: no badge (default); "": a dot; otherwise the text (a number above the maximum shows "99+"). Sets the badge on `badgeAnchorView` through CYLBadge; `cyl_showBadgeValue(_:animationType:)` on the item reaches the same view. | TODO: exists as `CYLAnimatedItemView.badgeValue` (@Prop; undefined = no badge, '' = dot); written statically, not built in DevEco, no emulator check / 待做：已有 `CYLAnimatedItemView.badgeValue`（@Prop；undefined 无角标，'' 红点）；静态编写，未在 DevEco 构建，未做模拟器验证 |
-| `CYLAnimatedItemView badgeAttributes` | Badge style, keys `CYLBadgeAttributeKey`. nil: CYLBadge's defaults (`CYLBadgeAppearance`). | TODO: exists as `CYLAnimatedItemView.badgeAttributes` (@Prop, `CYLBadgeAttributeKey` style keys); written statically, not built in DevEco, no emulator check / 待做：已有 `CYLAnimatedItemView.badgeAttributes`（@Prop，`CYLBadgeAttributeKey` 样式键）；静态编写，未在 DevEco 构建，未做模拟器验证 |
-| `CYLAnimatedItemView reservesBadgeSpace` | NO (default): the badge is not measured. YES: measuring reserves its overhang on both sides (D6). | TODO: exists as `CYLAnimatedItemView.reservesBadgeSpace` (@Prop, default false); written statically, not built in DevEco, no emulator check / 待做：已有 `CYLAnimatedItemView.reservesBadgeSpace`（@Prop，默认 false）；静态编写，未在 DevEco 构建，未做模拟器验证 |
+| `CYLAnimatedItemView badgeValue` | nil: no badge (default); "": a dot; otherwise the text (a number above the maximum shows "99+"). Sets the badge on `badgeAnchorView` through CYLBadge; `cyl_showBadgeValue(_:animationType:)` on the item reaches the same view. | `CYLAnimatedItemView.badgeValue` (@Prop; undefined = no badge, '' = dot) (built; emulator check pending / 已编译，模拟器验证待做) |
+| `CYLAnimatedItemView badgeAttributes` | Badge style, keys `CYLBadgeAttributeKey`. nil: CYLBadge's defaults (`CYLBadgeAppearance`). | `CYLAnimatedItemView.badgeAttributes` (@Prop, `CYLBadgeAttributeKey` style keys) (built; emulator check pending / 已编译，模拟器验证待做) |
+| `CYLAnimatedItemView reservesBadgeSpace` | NO (default): the badge is not measured. YES: measuring reserves its overhang on both sides (D6). | `CYLAnimatedItemView.reservesBadgeSpace` (@Prop, default false) (built; emulator check pending / 已编译，模拟器验证待做) |
 | `CYLAnimatedItemView isShowingBadge` | True while a badge is shown. | TODO |
 | `CYLAnimatedItemView badgeAnchorView` | A transparent view kept on the icon itself (the image minus its `alignmentRectInsets`, or the animation) at every layout, above the icon and the animation view; with no icon it is on the title's visible text. Created once, never replaced, so an image / animation switch never hides the badge. Not measured, not touchable, hidden from accessibility. A subclass that overrides `layoutContent(in:)` calls `super`, or sets this view's frame itself. | TODO |
 | `CYLAnimatedItemView mirrorsBadgeInRightToLeft` | Whether the badge moves to the icon's top left corner when the item lays out right-to-left. True for an animated item; a subclass returns false to keep the top right corner (`CYLFlatDesignTabBarButton`: tab bar badges stay where they were). | TODO |
@@ -2104,10 +2077,10 @@
 | `CYLAnimatedItemStackView animationTint` | The default `animationTint` of every item ("title" or "#RRGGBB" / "#RRGGBBAA"), existing and appended later; an item's own `animationTint` wins when it is set (non-empty), nil on the item inherits. Set back to nil it is removed from the items that did not set their own. Resolved inside the item against the item's own traits, with the truth table of `CYLAnimatedItemView.animationTint`. nil by default. | `CYLAnimatedItemStackModel.animationTint` (built; emulator check pending / 已编译，模拟器验证待做) |
 | `CYLAnimatedItemStackView animationDarkTint` | The default `animationDarkTint` of every item, with the rules of `animationTint`. nil by default. | `CYLAnimatedItemStackModel.animationDarkTint` (built; emulator check pending / 已编译，模拟器验证待做) |
 | `CYLAnimatedItemStackView animationRenderingMode` | The default `animationRenderingMode` of every item (automatic, alwaysTemplate, alwaysOriginal), existing and appended later; an item's own non-automatic value wins. Applies only where the tint is unset. automatic by default. | `CYLAnimatedItemStackModel.animationRenderingMode` (built; emulator check pending / 已编译，模拟器验证待做) |
-| `CYLAnimatedItemStackView dividerColor` | The color of the dividers, resolved by each divider with its own traits (a dynamic color follows light and dark; a fixed one is used as it is). nil (default): the EXPLICIT normal-state icon color of `itemAppearance` at alpha `cylAnimatedItemDividerAlpha` (0.6), else `UIColor.secondaryLabel` (about 3:1 on light and dark bars; re-resolved on every appearance change). | TODO |
-| `CYLAnimatedItemStackView dividerLength` | The length of the dividers' line, `cylAnimatedItemDividerLength` (20) by default; the line is 1 pixel thick and centered in a slot of 1 point by this length (swapped in a vertical stack). | TODO |
-| `CYLAnimatedItemStackView showsDividers` | Whether a divider is drawn between every two visible items (false by default). `setDividerAfter(_:_:)` overrides it for one gap. Never before the first or after the last visible item; a hidden item leaves no divider and no spacing. | TODO |
-| `CYLAnimatedItemStackView dividerSpacingBefore` | The default space before a divider (between its owner item and the line); nil (default): `spacing`. A divider's own value wins. | TODO |
+| `CYLAnimatedItemStackView dividerColor` | The color of the dividers, resolved by each divider with its own traits (a dynamic color follows light and dark; a fixed one is used as it is). nil (default): the EXPLICIT normal-state icon color of `itemAppearance` at alpha `cylAnimatedItemDividerAlpha` (0.6), else `UIColor.secondaryLabel` (about 3:1 on light and dark bars; re-resolved on every appearance change). | `CYLAnimatedItemStackModel.dividerColor` (cylanimateditem) (built; emulator check pending / 已编译，模拟器验证待做) |
+| `CYLAnimatedItemStackView dividerLength` | The length of the dividers' line, `cylAnimatedItemDividerLength` (20) by default; the line is 1 pixel thick and centered in a slot of 1 point by this length (swapped in a vertical stack). | `CYLAnimatedItemStackModel.dividerLength` (cylanimateditem) (built; emulator check pending / 已编译，模拟器验证待做) |
+| `CYLAnimatedItemStackView showsDividers` | Whether a divider is drawn between every two visible items (false by default). `setDividerAfter(_:_:)` overrides it for one gap. Never before the first or after the last visible item; a hidden item leaves no divider and no spacing. | `CYLAnimatedItemStackModel.showsDividers` (cylanimateditem) (built; emulator check pending / 已编译，模拟器验证待做) |
+| `CYLAnimatedItemStackView dividerSpacingBefore` | The default space before a divider (between its owner item and the line); nil (default): `spacing`. A divider's own value wins. | `CYLAnimatedItemStackModel.dividerSpacingBefore` (cylanimateditem) (built; emulator check pending / 已编译，模拟器验证待做) |
 | `CYLAnimatedItemStackView dividerSpacingAfter` | The default space after a divider (between the line and the next visible item); nil (default): that item's `spacingBefore`, else `spacing`. A divider's own value wins. | TODO |
 | `CYLAnimatedItemStackView -removeDividerAfterItemView:` | Turns the gap after `itemView` off, also when `showsDividers` is true. Not in the stack: ignored. | TODO |
 | `CYLAnimatedItemStackView -hasDividerAfterItemView:` | Whether a divider is configured after `itemView` (its own, else `showsDividers` unless removed). Whether it is drawn also depends on visibility (see `setDivider`). false for an item not in the stack. | TODO |
