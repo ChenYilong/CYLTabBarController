@@ -256,7 +256,7 @@ def main():
             return 1
         return 0
     existing = open(DOC_PATH, encoding='utf-8').read() if os.path.exists(DOC_PATH) else ''
-    with open(DOC_PATH, 'w', encoding='utf-8') as handle:
+    with open(DOC_PATH, 'w', encoding='utf-8', newline='\n') as handle:
         handle.write(android.with_navigation_of(existing, text) if existing else text)
     print(text.split('\n')[10][:160])
     return 0
