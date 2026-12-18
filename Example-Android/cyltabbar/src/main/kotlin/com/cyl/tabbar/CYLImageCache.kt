@@ -129,7 +129,7 @@ class CYLImageCache(diskCachePath: String) {
         val target = File(diskCachePath, key)
         val temporary = File(diskCachePath, "$key.tmp")
         temporary.writeBytes(data)
-        java.nio.file.Files.move(temporary.toPath(), target.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING)
+        if (!temporary.renameTo(target)) throw java.io.IOException("Cannot move " + temporary + " to " + target)
     }
 
     /**
@@ -149,7 +149,8 @@ class CYLImageCache(diskCachePath: String) {
                 if (http != null && http.responseCode / 100 != 2) null else connection.getInputStream().use { it.readBytes() }
             } finally { http?.disconnect() }
         }.getOrNull() ?: return null
-        storeImageData(bytes, url)
+        // [EN] A failed disk write must not lose the downloaded bytes. [CN] 磁盘写入失败不应丢掉已下载的数据。
+        runCatching { storeImageData(bytes, url) }
         return bytes
     }
 
