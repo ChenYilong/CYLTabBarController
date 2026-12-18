@@ -20,12 +20,14 @@ mod low cyl-low 2.0.0 '{}'
 mod top cyl-top 2.0.0 '{"cyl-low":"file:../low"}'
 before=$(cat "$tmp/m/top/oh-package.json5")
 (cd "$tmp" && CYL_EXPECTED_VERSION=2.0.0 node "$root/scripts/harmonyos-release-hars.js" m out top > list 2>&1) || bad "run succeeds"
-[ "$(sed -n 1p "$tmp/list" | cut -d' ' -f1)" = "cyl-low@2.0.0" ] && [ "$(sed -n 2p "$tmp/list" | cut -d' ' -f1)" = "cyl-top@2.0.0" ] && ok || bad "lowest layer first"
-tar -xzOf "$tmp/out/top.har" package/oh-package.json5 | grep -q '"cyl-low":"2.0.0"' && ok || bad "file: rewritten to the version"
-tar -xzOf "$tmp/out/top.har" package/oh-package.json5 | grep -q 'file:' && bad "no file: left"
-[ "$before" = "$(cat "$tmp/m/top/oh-package.json5")" ] && ok || bad "source untouched"
-(cd "$tmp" && CYL_EXPECTED_VERSION=3.0.0 node "$root/scripts/harmonyos-release-hars.js" m out2 top > /dev/null 2>&1) && bad "wrong version is refused" || ok
+if [ "$(sed -n 1p "$tmp/list" | cut -d' ' -f1)" = "cyl-low@2.0.0" ] && [ "$(sed -n 2p "$tmp/list" | cut -d' ' -f1)" = "cyl-top@2.0.0" ]; then ok; else bad "lowest layer first"; fi
+if tar -xzOf "$tmp/out/top.har" package/oh-package.json5 | grep -q '"cyl-low":"2.0.0"'; then ok; else bad "file: rewritten to the version"; fi
+if tar -xzOf "$tmp/out/top.har" package/oh-package.json5 | grep -q 'file:'; then bad "no file: left"; else ok; fi
+if [ "$before" = "$(cat "$tmp/m/top/oh-package.json5")" ]; then ok; else bad "source untouched"; fi
+if (cd "$tmp" && CYL_EXPECTED_VERSION=3.0.0 node "$root/scripts/harmonyos-release-hars.js" m out2 top > /dev/null 2>&1); then bad "wrong version is refused"; else ok; fi
+mod wrong cyl-wrong 2.0.0 '{"cyl-other":"file:../low","@ohos/x":"^1.0.0"}'
+if (cd "$tmp" && node "$root/scripts/harmonyos-release-hars.js" m out4 wrong 2>&1 | grep -q 'package name'); then ok; else bad "a dependency name that differs from the target is refused"; fi
 rm "$tmp/m/low/build/default/outputs/default/low.har"
-(cd "$tmp" && node "$root/scripts/harmonyos-release-hars.js" m out3 top 2>&1 | grep -q 'build the HARs first') && ok || bad "missing HAR names the fix"
+if (cd "$tmp" && node "$root/scripts/harmonyos-release-hars.js" m out3 top 2>&1 | grep -q 'build the HARs first'); then ok; else bad "missing HAR names the fix"; fi
 echo "$pass passed, $fail failed"
 [ "$fail" -eq 0 ]

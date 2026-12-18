@@ -211,5 +211,5 @@ dry-run the release script for
 | HarmonyOS | `hvigorw assembleHar` for 9 modules (scratch copy, version 1.101.3) | 0 each | hvigor SemVer warning for every 1.101.x: its regex allows only 0 to 99 as minor and patch (known, documented in `publish-platforms.sh`). |
 | HarmonyOS | `ohpm prepublish` on the HARs as built | 1 for 4 HARs | `Local dependency cannot be configured in the package during release` (`file:` dependencies). |
 | HarmonyOS | `harmonyos-release-hars.js` (rewrites `file:` to versions in a copy), then `ohpm prepublish` | 0 for all 9 | cyl-dealloc-block-executor 1.4.0 and 8 modules at 1.101.3, lowest layer first; only the "contains source code" warning remains. |
-| React Native | `publish-platforms.sh react-native` without `rsync` | - | Now copies with `tar` (same excludes; checked on a sample tree). |
+| React Native | `publish-platforms.sh react-native` without `rsync` | - | Now copies with `tar` (same excludes at any depth; checked on a sample tree). |
 | React Native, Mini program, Flutter | `npm pack --dry-run` (6 mini program packages, React Native), `flutter pub publish --dry-run` | 0 / 0 / 65 | Flutter 65 is only the uncommitted bump (dirty git check). |

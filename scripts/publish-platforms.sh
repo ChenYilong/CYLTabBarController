@@ -65,7 +65,7 @@ publish_npm() { # directory under CrossPlatform
     if command -v rsync > /dev/null 2>&1; then
       rsync -a --exclude '/example*' --exclude node_modules --exclude /lib "$dir/" "$WORK/rn/"
     else
-      tar -C "$dir" --exclude='./example*' --exclude=./node_modules --exclude=./lib -cf - . | tar -C "$WORK/rn" -xf -
+      tar -C "$dir" --exclude='./example*' --exclude=node_modules --exclude=./lib -cf - . | tar -C "$WORK/rn" -xf -
     fi
     dir="$WORK/rn"
     (cd "$dir" && touch yarn.lock && YARN_ENABLE_IMMUTABLE_INSTALLS=false node .yarn/releases/yarn-4.18.1.cjs install \
@@ -167,7 +167,7 @@ publish_android() {
 #      its key (ohpm config key_path and publish_id), which only a machine with DevEco Studio has.
 #      Known warning, not fixable here: hvigor prints "The version number ... does not comply with the SemVer specification" for 1.101.x,
 #      because its check (regex ^[1-9]\d?(\.([1-9]?\d)){2}$ in DevEco Studio's abstract-pre-build.js) accepts only 0 to 99 as minor and
-#      patch; real SemVer allows 101. The release number is shared by every platform, so the warning stays while the minor number is 100+.
+#      patch (checked in DevEco Studio 6.0.1.251); real SemVer allows 101. The release number is shared by every platform, so the warning stays while the minor number is 100+.
 # [CN] HarmonyOS：HAR 需手动构建（DevEco Studio 或 hvigorw assembleHar）。源码中同级模块使用 `file:` 依赖，`ohpm publish` 会拒绝，
 #      所以本步骤复制每个已构建的 HAR，只在副本内把这些依赖改写为模块版本（scripts/harmonyos-release-hars.js；仓库内容不变），
 #      由底层到上层。不带 --publish 时每个副本执行 `ohpm prepublish`（ohpm 的演练）；带 --publish 时上传副本（需要 ohpm 密钥）。
@@ -179,10 +179,21 @@ publish_harmonyos() {
   local line har
   CYL_EXPECTED_VERSION="$VERSION" node scripts/harmonyos-release-hars.js "$ROOT/CrossPlatform/harmonyos-cyltabbar" "$WORK/har" \
     cyltabbar cylanimateditem_pag cylanimateditem_rive > "$WORK/har.list"
+  if $PUBLISH; then
+    [ -n "$(ohpm config get key_path < /dev/null 2> /dev/null | tr -d '[:space:]')" ] || { echo "error: ohpm config key_path is not set (and publish_id): see 'ohpm config set'" >&2; exit 1; }
+  fi
   while read -r line; do
     har="${line#* }"
     echo "-- ${line%% *}"
-    if $PUBLISH; then ohpm publish "$har" < /dev/null; else ohpm prepublish "$har" < /dev/null; fi
+    if $PUBLISH; then
+      # [EN] Registry versions can never be replaced: skip what is already there, stop when the registry cannot be asked.
+      # [CN] 仓库中的版本不能覆盖：已存在则跳过；无法查询仓库时停止。
+      if out="$(ohpm info "${line%% *}" < /dev/null 2>&1)"; then echo "already published: ${line%% *}"; continue; fi
+      printf '%s' "$out" | grep -q -i -E 'NOTFOUND|404' || { echo "error: cannot ask the registry about ${line%% *}: $out" >&2; exit 1; }
+      ohpm publish "$har" < /dev/null
+    else
+      ohpm prepublish "$har" < /dev/null
+    fi
   done < "$WORK/har.list"
 }
 
