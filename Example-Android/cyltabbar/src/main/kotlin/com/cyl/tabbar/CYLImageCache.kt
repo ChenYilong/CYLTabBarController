@@ -170,7 +170,7 @@ class CYLImageCache(diskCachePath: String) {
         runCatching { file.readBytes().also { if (diskCacheExpireType == CYLImageCacheExpireType.AccessDate) file.setLastModified(System.currentTimeMillis()) } }.getOrNull()
     }
 
-    private fun files(): List<File> = File(diskCachePath).listFiles()?.filter { it.isFile }.orEmpty()
+    private fun files(): List<File> = File(diskCachePath).listFiles()?.filter { it.isFile && !it.name.endsWith(".tmp") }.orEmpty()
 
     /** [EN] A file's age date: Android keeps no access date for plain files, so both types use the modification date; `AccessDate` refreshes it on every read. [CN] 文件的计时日期：Android 不为普通文件保存访问时间，两种类型都使用修改时间；`AccessDate` 在每次读取时刷新它。 */
     private fun dateOf(file: File): Long = file.lastModified()

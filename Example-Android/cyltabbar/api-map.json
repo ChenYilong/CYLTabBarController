@@ -5864,9 +5864,9 @@
   "android": "CYLTabBarItemAnimationFailureHandling.cyl_animationViewDidLoad"
  },
  "CYLTabBarItemAnimationDidFailNotification": {
-  "status": "done",
+  "status": "partial",
   "android": "CYLTabBarItemAnimationFailure.fallbackHandler",
-  "note": "a callback in place of an NSNotification: called with the host when the host does not handle the failure itself"
+  "note": "a callback (CYLTabBarItemAnimationFailure.fallbackHandler), not a notification"
  },
  "CYLTabBarItemAnimationReportFailure()": {
   "status": "done",
