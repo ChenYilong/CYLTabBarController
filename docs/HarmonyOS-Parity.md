@@ -1067,7 +1067,7 @@
 | `CYLTabBarAnimationOptionRiveActiveProperty` | `CYLTabBarAnimationOptionRiveActiveProperty` ("active", view model boolean) (built; emulator check pending / 已编译，模拟器验证待做) | — |
 | `CYLTabBarAnimationOptionRiveActiveDuration` | `CYLTabBarAnimationOptionRiveActiveDuration` ("duration", default 1 s; 0 keeps it) (built; emulator check pending / 已编译，模拟器验证待做) | — |
 | `CYLTabBarAnimationOptionRiveTriggerProperty` | `CYLTabBarAnimationOptionRiveTriggerProperty` ("trigger") (built; emulator check pending / 已编译，模拟器验证待做) | — |
-| `CYLTabBarAnimationOptionRiveColor` | `CYLTabBarAnimationOptionRiveColor` ("color", set on the view model color `color` when the file loads; files without a view model or with legacy options keep their colors) (unit tests) (built; emulator check pending, Rive is arm64-only and not checkable on the x86_64 emulator / 已编译，模拟器验证待做，Rive 仅 arm64，x86_64 模拟器无法检查) | — |
+| `CYLTabBarAnimationOptionRiveColor` | `CYLTabBarAnimationOptionRiveColor` ("color", set on the view model color `color` when the file loads; files without a view model or with legacy options keep their colors; Rive is arm64-only, not checkable on the x86_64 emulator) (unit tests) (built; emulator check pending / 已编译，模拟器验证待做) | — |
 | `CYLTabBarAnimationOptionRiveInput` | `CYLTabBarAnimationOptionRiveInput` ("input", state machine boolean) (built; emulator check pending / 已编译，模拟器验证待做) | — |
 | `CYLTabBarAnimationOptionRiveTriggerInput` | `CYLTabBarAnimationOptionRiveTriggerInput` ("triggerInput") (built; emulator check pending / 已编译，模拟器验证待做) | — |
 | `CYLTabBarAnimationOptionRiveAnimation` | `CYLTabBarAnimationOptionRiveAnimation` ("animation", linear) (built; emulator check pending / 已编译，模拟器验证待做) | — |
