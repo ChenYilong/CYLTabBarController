@@ -1146,7 +1146,7 @@
 | iOS API | Android API | 状态 Status | 说明 / Note |
 |:---|:---|:---|:---|
 | `CYLTabBarItemViewAnimator` | `CYLTabBarItemViewAnimator` | done |  |
-| `CYLTabBarItemViewAnimator` `-initWithIdentifier:fileExtensions:attributeKeys:viewProvider:` | `CYLTabBarItemViewAnimator.initWithIdentifier` | done |  |
+| `CYLTabBarItemViewAnimator` `-initWithIdentifier:fileExtensions:attributeKeys:viewProvider:` | `CYLTabBarItemViewAnimator (constructor)` | done |  |
 | `CYLTabBarItemViewAnimator` `-init` | `CYLTabBarItemViewAnimator (constructor)` | done | unavailable on iOS too: use the designated constructor |
 | `CYLTabBarItemViewAnimator` `+new` | `CYLTabBarItemViewAnimator (constructor)` | done | unavailable on iOS too: use the designated constructor |
 | `CYLTabBarItemViewAnimator` `viewProvider` | `CYLTabBarItemViewAnimator.viewProvider` | done |  |
