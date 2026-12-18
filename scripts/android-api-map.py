@@ -20,6 +20,7 @@ JSON 中的符号在头文件中已不存在、或 JSON 中的状态无效时失
 状态：done（行为相同）、partial（部分行为，见说明）、planned（尚未移植）、n/a（仅 iOS：UIKit、Lottie / PAG / Rive 运行库、扁平样式的 KVC、
 液态玻璃等，不计入完成率）。完成率 = (done + 0.5 * partial) / (所有非 n/a 的符号)。
 """
+import difflib
 import json
 import os
 import re
@@ -391,6 +392,9 @@ def check(rows, mapping, text, problems):
     if without_navigation(current).rstrip('\n') != without_navigation(text).rstrip('\n'):
         problems.append('%s is out of date: run python3 scripts/android-api-map.py' % os.path.relpath(DOC_PATH, ROOT))
         print(problems[-1])
+        # [EN] The first differing lines, so a CI log shows what differs. [CN] 前几处不同的行，让 CI 日志显示差异所在。
+        differences = difflib.unified_diff(without_navigation(current).rstrip('\n').splitlines(), without_navigation(text).rstrip('\n').splitlines(), 'committed', 'generated', lineterm='', n=0)
+        print('\n'.join(list(differences)[:30]))
     if not problems:
         print('docs/Android-API-Map.md is up to date (%d symbols, score %d).' % (len(rows), score(rows, mapping)[0]))
     return 1 if problems else 0

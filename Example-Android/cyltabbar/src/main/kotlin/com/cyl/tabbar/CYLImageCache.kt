@@ -129,7 +129,7 @@ class CYLImageCache(diskCachePath: String) {
         val target = File(diskCachePath, key)
         val temporary = File(diskCachePath, "$key.tmp")
         temporary.writeBytes(data)
-        if (!temporary.renameTo(target)) { target.delete(); temporary.renameTo(target) }
+        java.nio.file.Files.move(temporary.toPath(), target.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING)
     }
 
     /**
