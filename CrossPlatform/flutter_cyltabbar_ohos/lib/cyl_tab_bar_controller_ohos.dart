@@ -12,9 +12,10 @@ class FlutterCyltabbarOhos {
   static void registerWith() {
     CYLTabBar.platformViewBuilder = (viewType, creationParams, onCreated) => OhosView(
           viewType: viewType,
-          // Flutter's assets are rawfiles under `flutter_assets/` on HarmonyOS.
+          // Flutter's assets are rawfiles under `flutter_assets/` on HarmonyOS (UNVERIFIED, never built). The package sends
+          // `flutter-asset:` (CYLTabBarImage.asset), the examples write `asset:`; both get the directory, and ArkTS strips either prefix.
           creationParams: creationParams.map((key, value) => MapEntry(key, key == 'configuration' && value is String
-              ? value.replaceAll(RegExp(r'"asset:(?!flutter_assets/)'), '"asset:flutter_assets/')
+              ? value.replaceAll(RegExp(r'"(?:flutter-)?asset:(?!flutter_assets/)'), '"asset:flutter_assets/')
               : value)),
           creationParamsCodec: const StandardMessageCodec(),
           onPlatformViewCreated: onCreated,
