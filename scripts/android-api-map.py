@@ -357,6 +357,16 @@ def android_sources():
     return '\n'.join(chunks)
 
 
+def missing_android_symbols(entry, sources):
+    """[EN] The names of a `done` entry's Android symbols that are in no source file. [CN] `done` 条目中不在任何源文件里的 Android 符号名。"""
+    missing = []
+    for part in entry['android'].split(';'):
+        names = re.findall(r'[A-Za-z_]\w*', part.split('(')[0])
+        if names and not re.search(r'\b' + re.escape(names[-1]) + r'\b', sources):
+            missing.append(names[-1])
+    return missing
+
+
 def problems_of(rows, mapping):
     """[EN] Entries of the map that are not public symbols, have an unknown status, or are `done` with an Android symbol that is in no source file. [CN] 不是公开符号、状态未知、或状态为 done 但 Android 符号不在任何源文件中的条目。"""
     problems = []
@@ -367,12 +377,11 @@ def problems_of(rows, mapping):
             problems.append('api-map.json: %s is not a public iOS symbol' % key)
         if entry.get('status') not in STATUSES:
             problems.append('api-map.json: %s has the status %r; use one of %s' % (key, entry.get('status'), ', '.join(STATUSES)))
-        if entry.get('status') == 'done' and entry.get('android') and entry['android'] != '—':
-            sources = android_sources() if sources is None else sources
-            for part in entry['android'].split(';'):
-                names = re.findall(r'[A-Za-z_][A-Za-z0-9_]*', part.split('(')[0])
-                if names and not re.search(r'\b' + re.escape(names[-1]) + r'\b', sources):
-                    problems.append('api-map.json: %s is done, but %r is in no Android source file' % (key, names[-1]))
+        if entry.get('status') != 'done' or entry.get('android') in (None, '', '—'):
+            continue
+        sources = android_sources() if sources is None else sources
+        for name in missing_android_symbols(entry, sources):
+            problems.append('api-map.json: %s is done, but %r is in no Android source file' % (key, name))
     return problems
 
 
