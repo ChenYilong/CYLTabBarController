@@ -66,7 +66,7 @@ async function cylProps(driver: Driver): Promise<CYLP3Props> {
 }
 
 /**
- * [EN] PR 885: the layout props of `CYLAnimatedItemView` (`alignment`, `contentInset…`, `accessoryWidth` / `accessoryHeight`, `iconHidden`,
+ * [EN] The layout props of `CYLAnimatedItemView` (`alignment`, `contentInset…`, `accessoryWidth` / `accessoryHeight`, `iconHidden`,
  *      `dragMovesView`). The entry app's page `testability/pages/ParityBatch3` (pages/ParityBatch3) measures its items and writes px values into labels;
  *      this suite opens it, presses Measure, reads the labels and the components' bounds and compares them in vp (px / display density). Tolerance 2 vp.
  *      Every case opens the page when its Measure button is not on screen: a case that scrolled the page gets a fresh copy of it, the others share the open one;
@@ -75,7 +75,7 @@ async function cylProps(driver: Driver): Promise<CYLP3Props> {
  *      Measured, not asserted against the item's constants: a sizesToContent item's accessory box is at least 44 x 44 vp (`constraintSize`
  *      in `cylAccessory`), so an accessory side below 44 vp changes the image but not the item's size; the cases derive that box from a
  *      default item on the page.
- * [CN] PR 885：`CYLAnimatedItemView` 的布局属性。entry 应用的 `testability/pages/ParityBatch3` 页面（pages/ParityBatch3）测量各条目并把 px 数值写入标签；
+ * [CN] `CYLAnimatedItemView` 的布局属性。entry 应用的 `testability/pages/ParityBatch3` 页面（pages/ParityBatch3）测量各条目并把 px 数值写入标签；
  *      本套件打开该页，点 Measure，读取标签与组件边界，并以 vp（px / 屏幕密度）比较。容差 2 vp。用例在 Measure 按钮不在屏幕上时打开页面：滚动过页面的用例得到页面的新副本，其余沿用已打开的页面；
  *      除拖动用例外不改变页面，可任意顺序运行。仅限从左到右：页面不镜像，所以左 / 右互换会在内边距用例中表现为符号错误。
  *      测量值而非条目常量：sizesToContent 条目的附件框至少 44 x 44 vp（`cylAccessory` 中的 `constraintSize`），所以小于 44 vp 的附件边长只改变图片、不改变条目大小；
@@ -101,10 +101,11 @@ export default function parityBatch3Test() {
       done();
     });
 
-    it('contentInset adds left + right to the width, and makes the item taller than the plain one by at least the smaller of top and bottom', 0, async (done: Function) => {
+    it('contentInset adds left + right to the width, and the item is as high as the larger of the plain item and content + padding + top + bottom', 0, async (done: Function) => {
       const driver = await cylMeasured();
       const props = await cylProps(driver);
       const density = display.getDefaultDisplaySync().densityPixels;
+      const contentAndPadding = await cylContentAndPadding(driver, props, density);
       const inset = cylNumbers(await cylText(driver, 'cyl-p3-inset-size'));
       const plain = cylNumbers(await cylText(driver, 'cyl-p3-plain-size'));
       console.info(`[ParityBatch3] inset ${inset} px, plain ${plain} px`);
@@ -112,7 +113,6 @@ export default function parityBatch3Test() {
       // [EN] The 'Edges' item has the same four insets and a title of the same height: its height minus top + bottom is the content plus the fixed padding (valid above the minimum
       //      height). The inset item is as high as the larger of that sum plus top + bottom and the plain item (which rests on the minimum height when its content is smaller).
       // [CN] “Edges” 条目有相同的四个内边距、相同高度的标题：其高度减去 top + bottom 即内容加固定内边距（高于最小高度时成立）。有内边距的条目的高度等于“该和加 top + bottom”与无内边距条目（内容较小时停在最小高度）两者中的较大者。
-      const contentAndPadding = await cylContentAndPadding(driver, props, density);
       cylExpectNear('the inset item height', inset[1] / density, Math.max(plain[1] / density, contentAndPadding + props.top + props.bottom), 2);
       done();
     });
@@ -123,7 +123,7 @@ export default function parityBatch3Test() {
       const density = display.getDefaultDisplaySync().densityPixels;
       // [EN] The title's gaps to the item's left, right, top and bottom edges; the fixed padding is equal on both sides of an axis, so the
       //      difference of the two gaps is the difference of the two insets (left - right, top - bottom), whatever the fixed padding is.
-      // [CN] 标题到条目左、右、上、下边缘的间距；同一轴上两侧的固定内边距相等，所以两侧间距之差等于两个内边距之差（leading - trailing、top - bottom），与固定内边距无关。
+      // [CN] 标题到条目左、右、上、下边缘的间距；同一轴上两侧的固定内边距相等，所以两侧间距之差等于两个内边距之差（left - right、top - bottom），与固定内边距无关。
       const gaps = cylNumbers(await cylText(driver, 'cyl-p3-edges-gaps')).map((px: number) => px / density);
       console.info(`[ParityBatch3] edge gaps l/r/t/b ${gaps} vp for insets left ${props.left}, right ${props.right}, top ${props.top}, bottom ${props.bottom}`);
       expect(gaps.length === 4 && gaps.every((gap: number) => Number.isFinite(gap))).assertTrue();
@@ -162,8 +162,12 @@ export default function parityBatch3Test() {
       // [EN] The title follows the icon group: at the leading edge for Leading (its box is narrower than the item, so the text is not just centered in a full-width box), centered for Center.
       // [CN] 标题跟随图标组：Leading 时靠前缘（标题框比条目窄，因此不是在全宽框内居中），Center 时居中。
       cylExpect('vertical Leading: the title is at the leading edge', leadingTitle[0] >= 0 && leadingTitle[0] < leadingTitle[2] * 0.1, `${leadingTitle[0]} vp of ${leadingTitle[2]} vp`);
+      cylExpectNear('vertical Leading: the title left equals the icon group left', leadingTitle[0], leading[0], 2);
       cylExpect('vertical Leading: the title box is narrower than the item', leadingTitle[1] < leadingTitle[2] * 0.6, `${leadingTitle[1]} vp of ${leadingTitle[2]} vp`);
       cylExpectNear('vertical Center: the title is centered (left gap = right gap)', centeredTitle[0], centeredTitle[2] - centeredTitle[0] - centeredTitle[1], 2);
+      // [EN] For Center the title and the icon group have different widths, so their centres are compared: the title centre equals the icon group centre (both in the item's coordinates, vp).
+      // [CN] Center 时标题与图标组的宽度不同，所以比较它们的中心：标题中心等于图标组中心（均为条目坐标，vp）。
+      cylExpectNear('vertical Center: the title centre equals the icon group centre', centeredTitle[0] + centeredTitle[1] / 2, (centered[0] + centeredTitle[2] - centered[1]) / 2, 2);
       done();
     });
 
@@ -171,6 +175,7 @@ export default function parityBatch3Test() {
       const driver = await cylMeasured();
       const props = await cylProps(driver);
       const density = display.getDefaultDisplaySync().densityPixels;
+      const contentAndPadding = await cylContentAndPadding(driver, props, density);
       // [EN] The page measures the four one-sided items and, next to them, the same items without insets; the size grows by the inset on that axis only (the title's place per edge is the case above). [CN] 页面测量四个单边内边距条目，以及紧挨着的无内边距的同样条目；尺寸只在对应的轴上增加该内边距（标题在各边的位置见上一个用例）。
       const sizes = (await cylText(driver, 'cyl-p3-side-sizes')).split(';').map((pair: string) => pair.trim().split(' ').map((px: string) => Number(px) / density));
       console.info(`[ParityBatch3] side items w h (vp): ${JSON.stringify(sizes)}`);
@@ -184,7 +189,6 @@ export default function parityBatch3Test() {
       //      its reference and content + padding + the inset, where content + padding comes from the 'Edges' item, so the height grows by the inset only above the minimum.
       //      The top and the bottom item (same inset, same title height) must be equally high.
       // [CN] 条目至少与其参照条目一样高（内容较小时参照条目停在最小高度）：单边内边距条目的高度等于“参照条目高度”与“内容 + 固定内边距 + 该内边距”两者中的较大者，其中“内容 + 固定内边距”取自 “Edges” 条目，所以只有超过最小高度的部分才随内边距增长。上、下条目（相同的内边距、相同的标题高度）高度必须相同。
-      const contentAndPadding = await cylContentAndPadding(driver, props, density);
       cylExpectNear('top inset: the item height', sizes[0][1], Math.max(sizes[4][1], contentAndPadding + props.sideTop), 2);
       cylExpectNear('top and bottom items are equally high', sizes[0][1], sizes[1][1], 2);
       cylExpectNear('top inset: the width stays', top[0], 0, 2);
@@ -254,13 +258,13 @@ export default function parityBatch3Test() {
       const driver = await cylOpenScreen('testability/pages/ParityBatch3', 'cyl-p3-measure');
       const density = display.getDefaultDisplaySync().densityPixels;
       for (const round of ['first', 'second']) {
-        // [EN] The item is at the bottom of a long page: the first read can be taken while the list still moves after the scroll search, so it is read again once it has settled (the second round finds the page still there). [CN] 条目在长页面底部：滚动查找后第一次读取时列表可能还在滚动，所以等其停稳后再读（第二轮时页面仍在原处）。
+        // [EN] The page may still be settling after the Measure click or an earlier scroll, so the first read is repeated after 700 ms (the second round finds the page still there). [CN] 点击 Measure 或之前的滚动之后页面可能还在稳定，所以第一次读取在 700 ms 后重复一次（第二轮时页面仍在原处）。
         const bounds = round === 'first' ? await cylSettledBounds(driver, 'cyl-p3-drag') : await cylBounds(driver, 'cyl-p3-drag');
         const y = Math.round((bounds.top + bounds.bottom) / 2);
         // [EN] The labels keep what the previous round wrote, so the count of ended drags must go up by one: a swipe that never reached the item leaves it as it was. [CN] 标签保留上一轮写入的内容，所以已结束拖动的计数必须加一：没有到达条目的滑动会使其保持不变。
         const countBefore = Number(await cylText(driver, 'cyl-p3-drag-count'));
         expect(Number.isFinite(countBefore)).assertTrue();
-        await driver.swipe(Math.round(bounds.left + 10), y, Math.round(bounds.left + 410), y, 400);
+        await driver.swipe(Math.round(bounds.left + 10), y, Math.round(bounds.left + 410), y, 800);
         await driver.delayMs(1200);
         cylExpectNear(`${round} drag: one more drag ended`, Number(await cylText(driver, 'cyl-p3-drag-count')), countBefore + 1, 0);
         const dx = Number(await cylText(driver, 'cyl-p3-drag-dx'));
@@ -278,9 +282,10 @@ export default function parityBatch3Test() {
     it('dragMovesView false (control): the drag is reported but the title does not move', 0, async (done: Function) => {
       const driver = await cylOpenScreen('testability/pages/ParityBatch3', 'cyl-p3-measure');
       const density = display.getDefaultDisplaySync().densityPixels;
+      // [EN] The page may still be settling after the Measure click, so the first read is repeated after 700 ms. [CN] 点击 Measure 之后页面可能还在稳定，所以第一次读取在 700 ms 后重复一次。
       const bounds = await cylSettledBounds(driver, 'cyl-p3-still');
       const y = Math.round((bounds.top + bounds.bottom) / 2);
-      await driver.swipe(Math.round(bounds.left + 10), y, Math.round(bounds.left + 410), y, 400);
+      await driver.swipe(Math.round(bounds.left + 10), y, Math.round(bounds.left + 410), y, 800);
       await driver.delayMs(800);
       const dx = Number(await cylText(driver, 'cyl-p3-still-dx'));
       const shift = Number(await cylText(driver, 'cyl-p3-still-shift'));

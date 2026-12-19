@@ -25,10 +25,15 @@ test('the page uses every member of batches 2 to 5', () => {
   for (const m of members) assert.ok(page.includes(m), `uses ${m}`);
 });
 
-test('every control has an id for the emulator check', () => {
-  const ids = ['cyl-all-p2-read', 'cyl-all-p2-readout', 'cyl-all-p2-cd-start', 'cyl-all-p2-cd-read', 'cyl-all-p2-cd-reset', 'cyl-all-p2-cd-readout', 'cyl-all-p3-align-leading', 'cyl-all-p3-inset-8-16',
-    'cyl-all-p3-accessory-28', 'cyl-all-p3-icon-hidden', 'cyl-all-p4-drag-item', 'cyl-all-p4-veto', 'cyl-all-p4-drag-log', 'cyl-all-p5-stop', 'cyl-all-p5-last', 'cyl-all-p5-restart'];
-  for (const id of ids) assert.ok(page.includes(`'${id}'`), `has ${id}`);
+const PAGE_IDS = ['cyl-all-p2-readout-item', 'cyl-all-p2-read', 'cyl-all-p2-restart', 'cyl-all-p2-readout', 'cyl-all-p2-countdown', 'cyl-all-p2-cd-start',
+  'cyl-all-p2-cd-read', 'cyl-all-p2-cd-reset', 'cyl-all-p2-cd-readout', 'cyl-all-p3-align-center', 'cyl-all-p3-align-leading', 'cyl-all-p3-inset-0',
+  'cyl-all-p3-inset-8-16', 'cyl-all-p3-accessory-18', 'cyl-all-p3-accessory-28', 'cyl-all-p3-icon-shown', 'cyl-all-p3-icon-hidden', 'cyl-all-p4-drag-item',
+  'cyl-all-p4-veto', 'cyl-all-p4-drag-log', 'cyl-all-p5-hold-item', 'cyl-all-p5-stop', 'cyl-all-p5-last', 'cyl-all-p5-restart'];
+
+test('the page has exactly the expected ids, each with the cyl-all-pN- prefix', () => {
+  const own = [...page.matchAll(/\.id\('(cyl-[^']+)'\)/g)].map((m) => m[1]).filter((id) => id !== 'cyl-back');
+  for (const id of own) assert.match(id, /^cyl-all-p[2-5]-/, `${id} has the prefix`);
+  assert.deepEqual([...own].sort(), [...PAGE_IDS].sort());
 });
 
 // [EN] The ids of this page all start with `cyl-all-pN-`, so none of them equals an id of the per-batch Content pages that the ohosTest

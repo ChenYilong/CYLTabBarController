@@ -9,8 +9,8 @@ import { Component, Driver, ON, Rect } from '@kit.TestKit';
  *      （`Number('')` 为 0，数值读取可能在没有页面时通过），`cylClick` 与 `cylBounds` 同样会失败。
  */
 
-// [EN] Speed (px/s) of the swipes of the scroll search. A swipe of half the screen lasts distance / speed: 0.78 s at 1800 px/s against 1.75 s at 800 px/s, which the cases that look for items far down a long page need to stay inside the 15 s a case may run.
-// [CN] 滚动查找中滑动的速度（px/s）。半屏滑动的时长为 距离 / 速度：1800 px/s 下为 0.78 秒，800 px/s 下为 1.75 秒；在长页面中查找靠下条目的用例需要这样才能留在用例允许的 15 秒之内。
+// [EN] Speed (px/s) of the swipes of the scroll search. A swipe of half the screen lasts distance / speed, so the scroll search swipes at 1800 px/s to stay inside the 15 s a case may run when an item is far down a long page.
+// [CN] 滚动查找中滑动的速度（px/s）。半屏滑动的时长为 距离 / 速度，所以滚动查找以 1800 px/s 滑动，使条目在长页面靠下时用例仍能留在允许的 15 秒之内。
 const CYL_SCROLL_SEARCH_SPEED: number = 1800;
 
 /**
@@ -99,15 +99,18 @@ export async function cylWaitText(driver: Driver, id: string, expected: string, 
 }
 
 /**
- * [EN] Reads the numeric label `id` every 150 ms for up to `timeoutMs` and returns the first value that differs from `first` (or the last value when none does):
+ * [EN] Reads the numeric label `id` every 150 ms in a loop of `timeoutMs` (the sum of its 150 ms sleeps, so the wall time is longer by the reads) and returns the first finite value that differs from `first` (or the last value read when none does; a non-finite read is not a move):
  *      a moving value is read as moving whatever the loop length and the driver's latency are, where two reads a fixed time apart can land on the same phase.
- * [CN] 每 150 ms 读取一次数值标签 `id`，最多 `timeoutMs`，返回第一个与 `first` 不同的值（都相同时返回最后一个值）：无论循环长度与驱动延迟如何，变化的值都会被读作变化；而间隔固定时间的两次读取可能落在同一相位。
+ * [CN] 每 150 ms 读取一次数值标签 `id`，循环共 `timeoutMs`（即其 150 ms 等待之和，所以实际耗时因读取而更长），返回第一个与 `first` 不同的有限值（都相同时返回最后读到的值；非有限值不算变化）：无论循环长度与驱动延迟如何，变化的值都会被读作变化；而间隔固定时间的两次读取可能落在同一相位。
  */
 export async function cylReadMoved(driver: Driver, id: string, first: number, timeoutMs: number): Promise<number> {
   let value = first;
-  for (let waited = 0; value === first && waited < timeoutMs; waited += 150) {
+  for (let waited = 0; waited < timeoutMs; waited += 150) {
     await driver.delayMs(150);
     value = Number(await cylText(driver, id));
+    if (Number.isFinite(value) && value !== first) {
+      break;
+    }
   }
   return value;
 }
