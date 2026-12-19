@@ -1,3 +1,4 @@
+import { CYLLocalizedString } from 'cyl-tab-bar-controller';
 import { CYLAnimatedItemController, CYLAnimatedItemEngines, CYLAnimatedItemStyle, CYLAnimatedItemView } from 'cyl-animated-item';
 
 /**
@@ -57,76 +58,78 @@ export struct ParityBatch2Content {
 
   @Builder
   caption(text: string) {
-    Text(text).fontSize(13).fontColor('#8E8E93').margin({ top: 18, bottom: 6 })
+    Text(text).fontSize(13).fontColor($r('app.color.cyl_inset_caption')).margin({ top: 18, bottom: 6 })
   }
 
   @Builder
   row(item: CYLP2Row) {
     Row() {
-      Text(item.label).fontSize(14).width(190)
-      Text(item.value).fontSize(14).fontWeight(FontWeight.Bold).id(item.id)
+      Text(item.label).fontSize(14).width(190).fontColor($r('app.color.cyl_label'))
+      Text(item.value).fontSize(14).fontWeight(FontWeight.Bold).fontColor($r('app.color.cyl_label')).id(item.id)
     }
     .width('100%')
     .padding({ left: 16 })
+    .accessibilityGroup(true)
+    .accessibilityText(`${item.label}: ${item.value}`)
   }
 
   build() {
     Scroll() {
       Column() {
-        this.caption('animationReady / animationRestartCount (a Lottie file, controller.restartAnimation())')
+        this.caption(CYLLocalizedString('animationReady / animationRestartCount (a Lottie file, controller.restartAnimation())'))
         Column({ space: 8 }) {
           CYLAnimatedItemView({
-            itemTitle: 'Lottie', image: $r('app.media.startIcon'), animationUrl: 'lottie/green_lottie_tab_home.json',
+            itemTitle: CYLLocalizedString('Lottie'), itemAccessibilityText: CYLLocalizedString('Lottie item'), image: $r('app.media.startIcon'), animationUrl: 'lottie/green_lottie_tab_home.json',
             iconSize: 56, isItemSelected: true, controller: this.loaded,
           })
             .id('cyl-p2-loaded-item')
-          Button('Restart').id('cyl-p2-restart').onClick(() => {
+          Button(CYLLocalizedString('Restart')).accessibilityText(CYLLocalizedString('Restart')).accessibilityDescription(CYLLocalizedString('Calls restartAnimation()')).id('cyl-p2-restart').onClick(() => {
             this.loaded.restartAnimation();
             this.note('restartAnimation()');
           })
         }
         .width('100%')
-        this.row({ label: 'animationReady', value: this.ready, id: 'cyl-p2-ready' })
-        this.row({ label: 'animationRestartCount', value: this.restarts, id: 'cyl-p2-restarts' })
-        this.row({ label: 'animationFailed (the loaded one)', value: this.loadedFailed, id: 'cyl-p2-loaded-failed' })
+        this.row({ label: CYLLocalizedString('animationReady'), value: this.ready, id: 'cyl-p2-ready' })
+        this.row({ label: CYLLocalizedString('animationRestartCount'), value: this.restarts, id: 'cyl-p2-restarts' })
+        this.row({ label: CYLLocalizedString('animationFailed (the loaded one)'), value: this.loadedFailed, id: 'cyl-p2-loaded-failed' })
 
-        this.caption('animationFailed (a file that does not exist)')
+        this.caption(CYLLocalizedString('animationFailed (a file that does not exist)'))
         CYLAnimatedItemView({
-          itemTitle: 'Missing', image: $r('app.media.startIcon'), animationUrl: 'lottie/does_not_exist.json',
+          itemTitle: CYLLocalizedString('Missing'), itemAccessibilityText: CYLLocalizedString('Missing file item'), image: $r('app.media.startIcon'), animationUrl: 'lottie/does_not_exist.json',
           iconSize: 40, isItemSelected: true, controller: this.missing,
         })
           .id('cyl-p2-missing-item')
-        this.row({ label: 'animationFailed', value: this.failed, id: 'cyl-p2-failed' })
-        this.row({ label: 'animationReady (the missing one)', value: this.missingReady, id: 'cyl-p2-missing-ready' })
+        this.row({ label: CYLLocalizedString('animationFailed'), value: this.failed, id: 'cyl-p2-failed' })
+        this.row({ label: CYLLocalizedString('animationReady (the missing one)'), value: this.missingReady, id: 'cyl-p2-missing-ready' })
 
-        this.caption('countdownState (0 idle, 1 running, 2 finished) / countdownRemainingSeconds')
+        this.caption(CYLLocalizedString('countdownState (0 idle, 1 running, 2 finished) / countdownRemainingSeconds'))
         CYLAnimatedItemView({
-          itemTitle: '', itemStyle: CYLAnimatedItemStyle.Countdown, countdownDuration: 20, countdownIdleTitle: 'Get code',
-          countdownRunningTitleFormat: '%d s left', countdownFinishedTitle: 'Resend', controller: this.countdown,
+          itemTitle: '', itemAccessibilityText: CYLLocalizedString('Countdown item'), itemStyle: CYLAnimatedItemStyle.Countdown, countdownDuration: 20,
+          countdownIdleTitle: CYLLocalizedString('Get code'), countdownRunningTitleFormat: CYLLocalizedString('%d s left'), countdownFinishedTitle: CYLLocalizedString('Resend'), controller: this.countdown,
         })
           .id('cyl-p2-countdown-item')
         Row({ space: 8 }) {
-          Button('Start 5 s').id('cyl-p2-cd-start').onClick(() => {
+          Button(CYLLocalizedString('Start 5 s')).accessibilityText(CYLLocalizedString('Start 5 s')).accessibilityDescription(CYLLocalizedString('Calls startCountdown(5)')).id('cyl-p2-cd-start').onClick(() => {
             this.countdown.startCountdown(5);
             this.note('startCountdown(5)');
           })
-          Button('Reset').id('cyl-p2-cd-reset').onClick(() => {
+          Button(CYLLocalizedString('Reset')).accessibilityText(CYLLocalizedString('Reset')).accessibilityDescription(CYLLocalizedString('Calls resetCountdown()')).id('cyl-p2-cd-reset').onClick(() => {
             this.countdown.resetCountdown();
             this.note('resetCountdown()');
           })
         }
         .margin({ top: 8 })
-        this.row({ label: 'countdownState', value: this.cdState, id: 'cyl-p2-cd-state' })
-        this.row({ label: 'countdownRemainingSeconds', value: this.cdRemaining, id: 'cyl-p2-cd-remaining' })
+        this.row({ label: CYLLocalizedString('countdownState'), value: this.cdState, id: 'cyl-p2-cd-state' })
+        this.row({ label: CYLLocalizedString('countdownRemainingSeconds'), value: this.cdRemaining, id: 'cyl-p2-cd-remaining' })
 
-        this.caption('log')
-        Text(this.log).fontSize(12).id('cyl-p2-log').width('100%').padding({ left: 16 })
+        this.caption(CYLLocalizedString('log'))
+        Text(this.log).fontSize(12).fontColor($r('app.color.cyl_label')).id('cyl-p2-log').width('100%').padding({ left: 16 })
       }
       .width('100%')
       .padding({ bottom: 40 })
     }
     .width('100%')
     .height('100%')
-    .backgroundColor('#F2F2F7')
+    .backgroundColor($r('app.color.cyl_grouped_background'))
   }
 }
