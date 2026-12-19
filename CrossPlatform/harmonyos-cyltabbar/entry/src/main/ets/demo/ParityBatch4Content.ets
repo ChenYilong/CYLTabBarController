@@ -26,7 +26,7 @@ class CYLP4Counts {
  *      no case presses HOME or another system key during a drag.
  * [CN] 鸿蒙对等批次 4：`CYLAnimatedItemView` 的拖动否决 `shouldBeginDrag` 与带取消标志的结束 `onItemDragEndWithCancel`。四个可拖动条目：
  *      无否决（拖动开始）、否决返回 true、否决返回 false（拖动被阻止）、否决抛出异常（同样被阻止）。每个条目的标签（id `cyl-p4-<名称>`）统计否决被询问
- *      的次数、开始 / 移动 / 结束回调的次数，以及最后一次结束的取消标志。由 pages/ParityBatch4（`cylScreen parity-batch-4`）与 ohosTest 的回退页面显示；`ParityBatch4.test`用 UI 驱动
+ *      的次数、开始 / 移动 / 结束回调的次数，以及最后一次结束的取消标志。由 pages/ParityBatch4（`cylScreen parity-batch-4`）与 ohosTest 的回退页面显示；ohosTest 的 `ParityBatch4.test` 用 UI 驱动
  *      拖动每个条目。`cancelled` 为 true 的路径（系统取消的拖动）未驱动：没有任何用例在拖动期间按 HOME 或其他系统按键。
  */
 @Component

@@ -13,14 +13,14 @@ async function cylProgress(driver: Driver, id: string): Promise<number> {
 }
 
 /**
- * [EN] `CYLAnimatedItemController.stopAnimation()`, `showAnimationLastFrame()` and `restartAnimation()`. The entry app's page
- *      `testability/pages/ParityBatch5` (pages/ParityBatch5) shows the progress and the playing flag of the engine players of two selected, looping
+ * [EN] `CYLAnimatedItemController.stopAnimation()`, `showAnimationLastFrame()` and `restartAnimation()`. The page,
+ *      the fixture page `testability/pages/ParityBatch5` of the ohosTest module (it shows the entry app's demo content in the test ability's window), shows the progress and the playing flag of the engine players of two selected, looping
  *      Lottie items: one with `animationRestingProgress` 0.5 (`cyl-p5-*`) and one without (`cyl-p5-plain-*`, resting 0); this suite presses the
  *      buttons with the UI driver and reads them. Tolerance 0.05 of progress (Lottie rounds to whole frames).
  *      All cases share ONE page (opened by the first, kept for the rest) and may run in any order: every case starts by putting the item it
  *      checks into the state it needs with a button of its own, and none depends on the state a previous case left.
- * [CN] `CYLAnimatedItemController.stopAnimation()`、`showAnimationLastFrame()` 与 `restartAnimation()`。entry 应用的 `testability/pages/ParityBatch5`
- *      页面（pages/ParityBatch5）显示两个选中、循环播放的 Lottie 条目的引擎播放器进度与播放标志：一个 `animationRestingProgress` 为 0.5（`cyl-p5-*`），
+ * [CN] `CYLAnimatedItemController.stopAnimation()`、`showAnimationLastFrame()` 与 `restartAnimation()`。该页，即
+ *      ohosTest 模块的夹具页面 `testability/pages/ParityBatch5`（在测试 ability 的窗口中显示 entry 应用的演示内容），显示两个选中、循环播放的 Lottie 条目的引擎播放器进度与播放标志：一个 `animationRestingProgress` 为 0.5（`cyl-p5-*`），
  *      一个没有（`cyl-p5-plain-*`，静止进度 0）；本套件用 UI 驱动点击按钮并读取。进度容差 0.05（Lottie 取整到帧）。
  *      所有用例共用同一个页面（由第一个打开，其余沿用），可任意顺序运行：每个用例先用自己的按钮把所检查的条目放入所需状态，不依赖上一个用例留下的状态。
  */

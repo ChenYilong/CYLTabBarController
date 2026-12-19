@@ -50,23 +50,24 @@ const CYL_P3_ACCESSORY_SMALL: number = 28;
 const CYL_P3_SIDE_TOP: number = 40;
 const CYL_P3_SIDE_LEFT: number = 20;
 
-/**
- * [EN] HarmonyOS parity batch 3: the layout props of `CYLAnimatedItemView`: `alignment` (Center / Leading), `contentInsetTop /
- *      Bottom / Left / Right`, `accessoryWidth` / `accessoryHeight`, `iconHidden` and `dragMovesView`. The page measures its items
- *      (the button "Measure", also run once after 1 s) and writes px values into labels (ids `cyl-p3-*`): a title's distance from the
- *      item's leading edge, the size of items that fit their content, and, for the drag item, what a drag reports and where the item is
- *      during and after the drag. Shown by pages/ParityBatch3 (`cylScreen parity-batch-3`) and by the ohosTest fixture page; `ParityBatch3.test` (ohosTest) reads the labels.
- * [CN] 鸿蒙对等批次 3：`CYLAnimatedItemView` 的布局属性：`alignment`（居中 / 靠前缘）、`contentInsetTop / Bottom / Left / Right`、
- *      `accessoryWidth` / `accessoryHeight`、`iconHidden`、`dragMovesView`。页面测量各条目（按钮 “Measure”，1 秒后也自动运行一次），把 px 数值写入标签
- *      （id `cyl-p3-*`）：标题到条目前缘的距离、随内容大小的条目的尺寸，以及拖动条目上报的内容和拖动中与拖动后条目的位置。由 pages/ParityBatch3（`cylScreen parity-batch-3`）与 ohosTest 的回退页面显示；
- *      `ParityBatch3.test`（ohosTest）读取这些标签。
- */
+/** [EN] One label row: the text, the value and the id. [CN] 一个标签行：文字、数值与 id。 */
 interface CYLP3Row {
   label: string;
   value: string;
   id: string;
 }
 
+/**
+ * [EN] HarmonyOS parity batch 3: the layout props of `CYLAnimatedItemView`: `alignment` (Center / Leading), `contentInsetTop /
+ *      Bottom / Left / Right`, `accessoryWidth` / `accessoryHeight`, `iconHidden` and `dragMovesView`. The page measures its items
+ *      (the button "Measure", also run once after 1 s) and writes values into labels (px unless a label says otherwise; ids `cyl-p3-*`): a title's distance from the
+ *      item's leading edge, the size of items that fit their content, and, for the drag item, what a drag reports and where the item is
+ *      during and after the drag. Shown by pages/ParityBatch3 (`cylScreen parity-batch-3`) and by the ohosTest fixture page; `ParityBatch3.test` (ohosTest) reads the labels.
+ * [CN] 鸿蒙对等批次 3：`CYLAnimatedItemView` 的布局属性：`alignment`（居中 / 靠前缘）、`contentInsetTop / Bottom / Left / Right`、
+ *      `accessoryWidth` / `accessoryHeight`、`iconHidden`、`dragMovesView`。页面测量各条目（按钮 “Measure”，1 秒后也自动运行一次），把数值写入标签
+ *      （除非标签另有说明，单位为 px；id `cyl-p3-*`）：标题到条目前缘的距离、随内容大小的条目的尺寸，以及拖动条目上报的内容和拖动中与拖动后条目的位置。由 pages/ParityBatch3（`cylScreen parity-batch-3`）与 ohosTest 的回退页面显示；
+ *      `ParityBatch3.test`（ohosTest）读取这些标签。
+ */
 @Component
 export struct ParityBatch3Content {
   @State centerLeft: string = '?';
@@ -218,7 +219,7 @@ export struct ParityBatch3Content {
         this.caption(CYLLocalizedString('the values this page gives its items (vp): item width, inset top / bottom / left / right, accessory w / h / small, one-sided inset top / left'))
         Text([CYL_P3_ITEM_WIDTH, CYL_P3_INSET_TOP, CYL_P3_INSET_BOTTOM, CYL_P3_INSET_LEFT, CYL_P3_INSET_RIGHT,
           CYL_P3_ACCESSORY_WIDTH, CYL_P3_ACCESSORY_HEIGHT, CYL_P3_ACCESSORY_SMALL, CYL_P3_SIDE_TOP, CYL_P3_SIDE_LEFT].join(' / ')).fontSize(13).padding({ left: 16 }).fontColor($r('app.color.cyl_label')).id('cyl-p3-props')
-        // [EN] The sizes of the two iconHidden items, whose row follows these two rows, so the labels, the items and their icons are on the first screen. [CN] 两个 iconHidden 条目的尺寸；它们所在的行紧跟在这两行之后，所以标签、条目与其图标都在第一屏。
+        // [EN] The sizes of the two iconHidden items, whose row follows (below) these two rows. [CN] 两个 iconHidden 条目的尺寸；两个条目所在的行在这两行之下。
         this.caption(CYLLocalizedString('sizes of the iconHidden items below'))
         this.value({ label: CYLLocalizedString('hidden w / h (px)'), value: `${this.hiddenW} / ${this.hiddenH}`, id: 'cyl-p3-icon-hidden-size' })
         this.value({ label: CYLLocalizedString('shown w / h (px)'), value: `${this.shownW} / ${this.shownH}`, id: 'cyl-p3-icon-shown-size' })
@@ -233,7 +234,7 @@ export struct ParityBatch3Content {
         }
         .padding({ left: 16 })
 
-        // [EN] The iconHidden row and the two drag items come first, so the iconHidden case and the drag cases find them on the first screen without a scroll search (a case may run 15 s). [CN] iconHidden 行与两个拖动条目放在最前面，所以 iconHidden 用例与拖动用例在第一屏就能找到它们，无需滚动查找（一个用例最长运行 15 秒）。
+        // [EN] The iconHidden row and the two drag items come first, below the label rows at the top of the page. [CN] iconHidden 行与两个拖动条目排在最前面，位于页面顶部的标签行之下。
         this.caption(CYLLocalizedString('dragMovesView: drag the item right; it follows and springs back'))
         CYLAnimatedItemView({
           itemTitle: CYLLocalizedString('Drag me'), sizesToContent: true, isDragEnabled: true, dragMovesView: true,
@@ -360,7 +361,7 @@ export struct ParityBatch3Content {
         this.value({ label: CYLLocalizedString('default item w / h (px)'), value: `${this.accDefaultW} / ${this.accDefaultH}`, id: 'cyl-p3-accessory-default-size' })
         this.value({ label: CYLLocalizedString('accessory images 80 x 60, 28 x 28, default, and the default box: w h (px)'), value: this.accImages, id: 'cyl-p3-accessory-images' })
         this.value({ label: CYLLocalizedString('28 x 28 item w / h (px)'), value: `${this.accSmallW} / ${this.accSmallH}`, id: 'cyl-p3-accessory-small-size' })
-        // [EN] The scroll search on the emulator does not reach the last rows of the scrolled content (the scrollable range ends above them), so the page ends with this spacer and no row that a case reads is placed there. [CN] 在模拟器上，滚动查找到不了滚动内容的最后几行（可滚动范围止于它们之上），所以页面以这个空白块结束，用例读取的行都不放在那里。
+        // [EN] On the x86_64 emulator the scroll search of the test does not reach the last rows of this page, so the page ends with this spacer and the rows a case reads are placed above it. [CN] 在 x86_64 模拟器上，测试的滚动查找到不了本页的最后几行，所以页面以这个空白块结束，用例读取的行都放在它之上。
         Column().width('100%').height(500).accessibilityLevel('no')
       }
       .width('100%')

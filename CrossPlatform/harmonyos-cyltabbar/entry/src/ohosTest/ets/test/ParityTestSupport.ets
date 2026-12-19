@@ -13,7 +13,7 @@ import { Component, Driver, ON, Rect } from '@kit.TestKit';
 // [CN] 滚动查找中滑动的速度（px/s）：查找滑动以该速度滑过半个屏幕高度。`cylFind` 中的时间预算会结束耗时过长的查找。
 const CYL_SCROLL_SEARCH_SPEED: number = 1800;
 
-// [EN] The time (ms) a search in `cylFind` may take after the case started (`cylOpenScreen` records the start); a case may run 15 s. [CN] 用例开始（由 `cylOpenScreen` 记录）之后，`cylFind` 中的查找最多可用的时间（毫秒）；一个用例最长运行 15 秒。
+// [EN] The time (ms) after the case started (`cylOpenScreen` records the start) after which `cylFind` starts no further swipe; a case may run 15 s. [CN] 用例开始（由 `cylOpenScreen` 记录）后超过多少毫秒，`cylFind` 就不开始新的滑动；一个用例最长运行 15 秒。
 const CYL_CASE_BUDGET_MS: number = 12000;
 
 // [EN] When the current case started, in ms (`Date.now()`), set by `cylOpenScreen`. [CN] 当前用例开始的时间（毫秒，`Date.now()`），由 `cylOpenScreen` 设置。
@@ -73,7 +73,7 @@ export function cylExpect(what: string, condition: boolean, detail: string): voi
 export async function cylOpenScreen(url: string, probeId: string): Promise<Driver> {
   cylCaseStart = Date.now();
   const driver = Driver.create();
-  // [EN] No scrolling here: the probe is at the top, and searching a page that is not open would take longer than the 15 s a case may run. [CN] 这里不滚动：探测标签在页面顶部，在未打开的页面上搜索会超过用例允许的 15 秒。
+  // [EN] No scrolling here: the probe is at the top, and searching a page that is not open would run into the 15 s limit of a case. [CN] 这里不滚动：探测标签在页面顶部，在未打开的页面上搜索会撞上用例的 15 秒限制。
   const probe = await driver.findComponent(ON.id(probeId));
   if (probe === null || probe === undefined) {
     const uiContext = AppStorage.get<UIContext>('cylTestUIContext');
