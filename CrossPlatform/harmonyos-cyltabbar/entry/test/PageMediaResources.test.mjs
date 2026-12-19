@@ -1,10 +1,10 @@
-// [EN] Guards the image resources of the example pages: every `$r('app.media.<name>')` in `src/main/ets/pages/*.ets` (code only, comments removed) must have a file
+// [EN] Guards the image resources of the page files `src/main/ets/pages/*.ets` (not `src/main/ets/demo/` and not the ohosTest fixtures): every `$r('app.media.<name>')` in them (code only, comments removed, single-quoted form) must have a file
 //      `<name>.<ext>` in a media folder of the entry module (`src/main/resources/base/media`, `src/main/resources/dark/media`) or of the app (`AppScope/resources/base/media`),
-//      and the gallery scene must give each of its eight tab titles its own normal and selected icon. A missing image only shows at run time, as a blank tab.
+//      and the gallery scene must list eight entries in `ICONS` and in `SELECTED`, all different, for its eight tab titles. CI never builds `entry`, so nothing else reports a missing image.
 //      Node 22.18+: node --test CrossPlatform/harmonyos-cyltabbar/entry/test/PageMediaResources.test.mjs
-// [CN] 守护示例页面的图片资源：`src/main/ets/pages/*.ets` 中（只看代码，去掉注释）每个 `$r('app.media.<name>')` 都必须在 entry 模块的 media 目录
+// [CN] 守护页面文件 `src/main/ets/pages/*.ets`（不含 `src/main/ets/demo/` 与 ohosTest 的夹具）的图片资源：其中（只看代码，去掉注释，单引号写法）每个 `$r('app.media.<name>')` 都必须在 entry 模块的 media 目录
 //      （`src/main/resources/base/media`、`src/main/resources/dark/media`）或应用的 `AppScope/resources/base/media` 中有文件 `<name>.<ext>`，
-//      并且画廊场景的八个 Tab 标题各自使用不同的常规图标与选中图标。缺少图片只会在运行时表现为空白 Tab。
+//      并且画廊场景的 `ICONS` 与 `SELECTED` 各列出八项、各项互不相同，对应八个 Tab 标题。CI 从不构建 `entry`，所以没有其他检查会报告缺少的图片。
 //      Node 22.18+：node --test CrossPlatform/harmonyos-cyltabbar/entry/test/PageMediaResources.test.mjs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -40,6 +40,8 @@ test('GalleryScene: eight titles, eight different normal icons and eight differe
   const normal = list('ICONS');
   const selected = list('SELECTED');
   assert.equal(titles.length, 8);
+  assert.equal(normal.length, 8, `normal icons: ${normal}`);
+  assert.equal(selected.length, 8, `selected icons: ${selected}`);
   assert.equal(new Set(normal).size, 8, `normal icons: ${normal}`);
   assert.equal(new Set(selected).size, 8, `selected icons: ${selected}`);
   assert.notDeepEqual(normal, selected);
