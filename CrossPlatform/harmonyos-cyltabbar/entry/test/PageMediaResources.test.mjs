@@ -1,10 +1,10 @@
 // [EN] Guards the image resources of the page files `src/main/ets/pages/*.ets` (not `src/main/ets/demo/` and not the ohosTest fixtures): every `$r('app.media.<name>')` in them (code only, comments removed, single-quoted form) must have a file
 //      `<name>.<ext>` in a media folder of the entry module (`src/main/resources/base/media`, `src/main/resources/dark/media`) or of the app (`AppScope/resources/base/media`),
-//      and the gallery scene must list eight entries in `ICONS` and in `SELECTED`, all different, for its eight tab titles. CI never builds `entry`, so nothing else reports a missing image.
+//      and the gallery scene must have eight tab titles and eight different entries in each of `ICONS` and `SELECTED`, and the two lists must differ. CI never builds `entry`, so no CI job reports a missing image of `entry`, and this test is the only CI check of the images.
 //      Node 22.18+: node --test CrossPlatform/harmonyos-cyltabbar/entry/test/PageMediaResources.test.mjs
 // [CN] 守护页面文件 `src/main/ets/pages/*.ets`（不含 `src/main/ets/demo/` 与 ohosTest 的夹具）的图片资源：其中（只看代码，去掉注释，单引号写法）每个 `$r('app.media.<name>')` 都必须在 entry 模块的 media 目录
 //      （`src/main/resources/base/media`、`src/main/resources/dark/media`）或应用的 `AppScope/resources/base/media` 中有文件 `<name>.<ext>`，
-//      并且画廊场景的 `ICONS` 与 `SELECTED` 各列出八项、各项互不相同，对应八个 Tab 标题。CI 从不构建 `entry`，所以没有其他检查会报告缺少的图片。
+//      并且画廊场景必须有八个 Tab 标题，`ICONS` 与 `SELECTED` 各有八个互不相同的项，且两个列表不相同。CI 从不构建 `entry`，所以没有任何 CI 任务会报告 `entry` 缺少的图片，该测试是 CI 中对图片的唯一检查。
 //      Node 22.18+：node --test CrossPlatform/harmonyos-cyltabbar/entry/test/PageMediaResources.test.mjs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
