@@ -258,11 +258,12 @@ export class CYLAnimatedItemController {
    *      restart or selection plays again. Does nothing before the controller is attached to an item (as `pauseAnimation()`).
    *      Built and checked on the x86_64 emulator (`ParityBatch5.test`, a Lottie item, with and without a resting progress). Lottie and the
    *      timed players (PAG, GIF, SVGA; same code path, not run on a device) stop at the progress; Rive exposes no progress (arm64 only,
-   *      not run here): progress 1 turns its state on, any other value stops it and turns the state off.
+   *      not run here): progress 1 turns its state on; any other value stops the animation (when the `ANIMATION` option is set) or turns the
+   *      state off (otherwise).
    * [CN] 让动画停在静止进度（`animationRestingProgress`，默认 0）（iOS 的 `stopAnimation()`）；之后的重播或选中会再次播放。控制器尚未关联条目时不做任何事
    *      （与 `pauseAnimation()` 相同）。已编译并在 x86_64 模拟器上验证（`ParityBatch5.test`，Lottie 条目，有与无静止进度）；
    *      Lottie 与定时播放器（PAG、GIF、SVGA；同一代码路径，未在真机运行）会停在该进度；Rive 不提供进度（仅 arm64，此处未运行）：
-   *      进度 1 打开其状态，其他值则停止并关闭状态。
+   *      进度 1 打开其状态；其他值则停止动画（设置了 `ANIMATION` 选项时）或关闭状态（否则）。
    */
   stopAnimation(): void {
     this.cylHold(false);
