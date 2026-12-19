@@ -1,3 +1,4 @@
+import { CYLLocalizedString } from 'cyl-tab-bar-controller';
 import { CYLAnimatedItemView } from 'cyl-animated-item';
 
 /** [EN] What one item reported. [CN] 一个条目上报的内容。 */
@@ -8,9 +9,11 @@ class CYLP4Counts {
   ends: number = 0;
   endsWithCancel: number = 0;
   lastCancelled: string = 'none';
+  lastDx: number = 0;
+  lastDy: number = 0;
 
   text(): string {
-    return `asked ${this.asked}, starts ${this.starts}, moves ${this.moves}, ends ${this.ends}, endsWithCancel ${this.endsWithCancel}, cancelled ${this.lastCancelled}`;
+    return `asked ${this.asked}, starts ${this.starts}, moves ${this.moves}, ends ${this.ends}, endsWithCancel ${this.endsWithCancel}, cancelled ${this.lastCancelled}, lastDx ${Math.round(this.lastDx)}, lastDy ${Math.round(this.lastDy)}`;
   }
 }
 
@@ -64,33 +67,40 @@ export struct ParityBatch4Content {
     this.refresh();
   }
 
-  private onEndWithCancel(counts: CYLP4Counts, cancelled: boolean): void {
+  private onEndWithCancel(counts: CYLP4Counts, dx: number, dy: number, cancelled: boolean): void {
     counts.endsWithCancel += 1;
+    counts.lastDx = dx;
+    counts.lastDy = dy;
     counts.lastCancelled = `${cancelled}`;
     this.refresh();
   }
 
   @Builder
   caption(text: string) {
-    Text(text).fontSize(13).fontColor('#8E8E93').margin({ top: 16, bottom: 4 })
+    Text(text).fontSize(13).fontColor($r('app.color.cyl_inset_caption')).margin({ top: 16, bottom: 4 })
   }
 
   build() {
     Scroll() {
       Column() {
-        this.caption('no shouldBeginDrag: the drag begins')
+        this.caption(CYLLocalizedString('no shouldBeginDrag: the drag begins'))
         CYLAnimatedItemView({
-          itemTitle: 'Drag: no veto', sizesToContent: true, isDragEnabled: true,
+          itemTitle: CYLLocalizedString('Drag: no veto'), sizesToContent: true, isDragEnabled: true,
           onItemDragStart: () => this.onStart(this.unset),
           onItemDragMove: () => this.onMove(this.unset),
           onItemDragEnd: () => this.onEnd(this.unset),
-          onItemDragEndWithCancel: (dx: number, dy: number, cancelled: boolean) => this.onEndWithCancel(this.unset, cancelled),
+          onItemDragEndWithCancel: (dx: number, dy: number, cancelled: boolean) => this.onEndWithCancel(this.unset, dx, dy, cancelled),
         }).id('cyl-p4-unset-item').margin({ left: 16 })
-        Text(this.unsetText).fontSize(12).id('cyl-p4-unset').padding({ left: 16 })
+        Row() {
+          Text(this.unsetText).fontSize(12).fontColor($r('app.color.cyl_label')).id('cyl-p4-unset')
+        }
+        .padding({ left: 16 })
+        .accessibilityGroup(true)
+        .accessibilityText(`${CYLLocalizedString('Drag: no veto')}: ${this.unsetText}`)
 
-        this.caption('shouldBeginDrag returns true: the drag begins')
+        this.caption(CYLLocalizedString('shouldBeginDrag returns true: the drag begins'))
         CYLAnimatedItemView({
-          itemTitle: 'Drag: veto true', sizesToContent: true, isDragEnabled: true,
+          itemTitle: CYLLocalizedString('Drag: veto true'), sizesToContent: true, isDragEnabled: true,
           shouldBeginDrag: () => {
             this.allow.asked += 1;
             this.refresh();
@@ -99,13 +109,18 @@ export struct ParityBatch4Content {
           onItemDragStart: () => this.onStart(this.allow),
           onItemDragMove: () => this.onMove(this.allow),
           onItemDragEnd: () => this.onEnd(this.allow),
-          onItemDragEndWithCancel: (dx: number, dy: number, cancelled: boolean) => this.onEndWithCancel(this.allow, cancelled),
+          onItemDragEndWithCancel: (dx: number, dy: number, cancelled: boolean) => this.onEndWithCancel(this.allow, dx, dy, cancelled),
         }).id('cyl-p4-allow-item').margin({ left: 16 })
-        Text(this.allowText).fontSize(12).id('cyl-p4-allow').padding({ left: 16 })
+        Row() {
+          Text(this.allowText).fontSize(12).fontColor($r('app.color.cyl_label')).id('cyl-p4-allow')
+        }
+        .padding({ left: 16 })
+        .accessibilityGroup(true)
+        .accessibilityText(`${CYLLocalizedString('Drag: veto true')}: ${this.allowText}`)
 
-        this.caption('shouldBeginDrag returns false: the drag is stopped')
+        this.caption(CYLLocalizedString('shouldBeginDrag returns false: the drag is stopped'))
         CYLAnimatedItemView({
-          itemTitle: 'Drag: veto false', sizesToContent: true, isDragEnabled: true,
+          itemTitle: CYLLocalizedString('Drag: veto false'), sizesToContent: true, isDragEnabled: true,
           shouldBeginDrag: () => {
             this.deny.asked += 1;
             this.refresh();
@@ -114,13 +129,18 @@ export struct ParityBatch4Content {
           onItemDragStart: () => this.onStart(this.deny),
           onItemDragMove: () => this.onMove(this.deny),
           onItemDragEnd: () => this.onEnd(this.deny),
-          onItemDragEndWithCancel: (dx: number, dy: number, cancelled: boolean) => this.onEndWithCancel(this.deny, cancelled),
+          onItemDragEndWithCancel: (dx: number, dy: number, cancelled: boolean) => this.onEndWithCancel(this.deny, dx, dy, cancelled),
         }).id('cyl-p4-deny-item').margin({ left: 16 })
-        Text(this.denyText).fontSize(12).id('cyl-p4-deny').padding({ left: 16 })
+        Row() {
+          Text(this.denyText).fontSize(12).fontColor($r('app.color.cyl_label')).id('cyl-p4-deny')
+        }
+        .padding({ left: 16 })
+        .accessibilityGroup(true)
+        .accessibilityText(`${CYLLocalizedString('Drag: veto false')}: ${this.denyText}`)
 
-        this.caption('shouldBeginDrag throws: the drag is stopped')
+        this.caption(CYLLocalizedString('shouldBeginDrag throws: the drag is stopped'))
         CYLAnimatedItemView({
-          itemTitle: 'Drag: veto throws', sizesToContent: true, isDragEnabled: true,
+          itemTitle: CYLLocalizedString('Drag: veto throws'), sizesToContent: true, isDragEnabled: true,
           shouldBeginDrag: () => {
             this.thrower.asked += 1;
             this.refresh();
@@ -129,18 +149,23 @@ export struct ParityBatch4Content {
           onItemDragStart: () => this.onStart(this.thrower),
           onItemDragMove: () => this.onMove(this.thrower),
           onItemDragEnd: () => this.onEnd(this.thrower),
-          onItemDragEndWithCancel: (dx: number, dy: number, cancelled: boolean) => this.onEndWithCancel(this.thrower, cancelled),
+          onItemDragEndWithCancel: (dx: number, dy: number, cancelled: boolean) => this.onEndWithCancel(this.thrower, dx, dy, cancelled),
         }).id('cyl-p4-throw-item').margin({ left: 16 })
-        Text(this.throwText).fontSize(12).id('cyl-p4-throw').padding({ left: 16 })
+        Row() {
+          Text(this.throwText).fontSize(12).fontColor($r('app.color.cyl_label')).id('cyl-p4-throw')
+        }
+        .padding({ left: 16 })
+        .accessibilityGroup(true)
+        .accessibilityText(`${CYLLocalizedString('Drag: veto throws')}: ${this.throwText}`)
 
         // [EN] Makes the page longer than the screen, so the parent Scroll can scroll (a vetoed vertical drag must not stop it). [CN] 让页面比屏幕长，使父 Scroll 可以滚动（被否决的纵向拖动不应阻止它）。
-        Row().width(1).height(1400)
+        Row().width(1).height(1400).accessibilityLevel('no')
       }
       .width('100%')
       .padding({ bottom: 40 })
     }
     .width('100%')
     .height('100%')
-    .backgroundColor('#F2F2F7')
+    .backgroundColor($r('app.color.cyl_grouped_background'))
   }
 }
