@@ -1,10 +1,14 @@
 // [EN] The drag of an animated item as iOS `CYLAnimatedItemViewDelegate` has it: the app may veto a drag before it begins
 //      (`animatedItemViewShouldBeginDrag:`), and the end says whether the drag was cancelled
-//      (`animatedItemView:didEndDragWithTranslation:cancelled:`). Plain TypeScript, unit-tested on Node. Written statically,
-//      never built: UNVERIFIED on HarmonyOS.
+//      (`animatedItemView:didEndDragWithTranslation:cancelled:`). Plain TypeScript, unit-tested on Node. Built with hvigor;
+//      the veto and the counters are checked on the x86_64 emulator by `ParityBatch4.test` (no veto, true, false and throwing, a vetoed
+//      vertical swipe over a parent Scroll). The `cancelled` true path is NOT checked on the emulator (the UI driver cannot inject a
+//      system cancel): `end()` is tested on Node only.
 // [CN] 动效条目的拖动，与 iOS 的 `CYLAnimatedItemViewDelegate` 一致：App 可在拖动开始前否决
 //      （`animatedItemViewShouldBeginDrag:`），结束时说明拖动是否被取消
-//      （`animatedItemView:didEndDragWithTranslation:cancelled:`）。纯 TypeScript，在 Node 上做单元测试。静态编写，未编译：在 HarmonyOS 上未验证。
+//      （`animatedItemView:didEndDragWithTranslation:cancelled:`）。纯 TypeScript，在 Node 上做单元测试。已用 hvigor 编译；
+//      否决与计数由 `ParityBatch4.test` 在 x86_64 模拟器上验证（无否决、返回 true、返回 false、抛出异常，以及在父 Scroll 上的被否决纵向滑动）。
+//      `cancelled` 为 true 的路径未在模拟器上验证（UI 驱动无法注入系统取消）：`end()` 只在 Node 上测试。
 
 /**
  * [EN] What an ended drag reports: the translation (vp) and whether the system cancelled it.

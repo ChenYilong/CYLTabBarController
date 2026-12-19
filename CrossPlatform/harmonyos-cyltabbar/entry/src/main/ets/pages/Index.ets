@@ -1106,8 +1106,8 @@ struct Index {
         subtitle: 'stopAnimation and showAnimationLastFrame',
         action: () => this.push('pages/ParityBatch5', {} as DemoPushParams),
       } as DemoRow] } as DemoSection] : []),
-      // [EN] HarmonyOS parity batches 2 to 5 (PRs 884 to 887): the controller readout, layout props, drag callbacks and stop / last frame, written statically.
-      // [CN] 鸿蒙对等批次 2 至 5（PR 884 至 887）：控制器读数、布局属性、拖动回调与停止 / 最后一帧，静态编写。
+      // [EN] HarmonyOS parity batches 2 to 5 (PRs 884 to 887): the controller readout, layout props, drag callbacks and stop / last frame (built; checked on the emulator by the `ParityBatchN` tests).
+      // [CN] 鸿蒙对等批次 2 至 5（PR 884 至 887）：控制器读数、布局属性、拖动回调与停止 / 最后一帧（已编译；由 `ParityBatchN` 测试在模拟器上验证）。
       ...(page === DEMO_CITY ? [{ title: CYLLocalizedString('HarmonyOS parity batches 2 to 5'), rows: [{
         id: 'parity-batch-2-5', title: CYLLocalizedString('HarmonyOS parity batches 2 to 5'),
         subtitle: CYLLocalizedString('Controller readout, alignment, insets, accessory size, icon hidden, drag veto, stop and last frame'),

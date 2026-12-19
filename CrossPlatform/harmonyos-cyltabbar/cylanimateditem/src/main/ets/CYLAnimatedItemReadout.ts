@@ -2,11 +2,13 @@
 //      copies the values it already has into this plain object, which the `CYLAnimatedItemController` exposes read-only
 //      (iOS `animationReady`, `countdownState`, `countdownRemainingSeconds`). Plain TypeScript, unit-tested on Node.
 //      The values are a snapshot: they do not trigger a render, read them from a callback or an event.
-//      Written statically, never built: UNVERIFIED on HarmonyOS.
+//      Built with hvigor and checked on the x86_64 emulator by `ParityBatch2.test` (ready and failed files, the restart count, the countdown
+//      running, finished and reset); resetting a controller that is attached again is covered on Node only.
 // [CN] 父组件可以读取的动效条目状态。ArkUI 不允许父组件访问子组件的 @State，所以条目把已有的值复制到这个普通对象中，
 //      由 `CYLAnimatedItemController` 以只读方式提供（对应 iOS 的 `animationReady`、`countdownState`、`countdownRemainingSeconds`）。
 //      纯 TypeScript，在 Node 上做单元测试。这些值是快照：不会触发渲染，请在回调或事件中读取。
-//      静态编写，未编译：在 HarmonyOS 上未验证。
+//      已用 hvigor 编译，并由 `ParityBatch2.test` 在 x86_64 模拟器上验证（就绪与失败的文件、重播次数、倒计时运行、结束与重置）；
+//      重新关联的控制器被重置这一点只在 Node 上覆盖。
 
 export class CYLAnimatedItemReadout {
   /** [EN] The animation file is loaded and ready (`onLoaded`). [CN] 动画文件已加载就绪（`onLoaded`）。 */

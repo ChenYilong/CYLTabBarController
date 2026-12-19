@@ -10,10 +10,10 @@ const CYL_PARITY_LOTTIE: string = 'lottie/green_lottie_tab_home.json';
  * [EN] HarmonyOS parity batches 2 to 5 (PRs 884 to 887), one page for the members that no `entry` page used: the controller readout
  *      (`animationReady`, `animationFailed`, `animationRestartCount`, `countdownState`, `countdownRemainingSeconds`), the layout props
  *      (`alignment`, `contentInset…`, `accessoryWidth` / `accessoryHeight`, `iconHidden`, `dragMovesView`), the drag callbacks
- *      (`shouldBeginDrag`, `onItemDragEndWithCancel`) and `stopAnimation()` / `showAnimationLastFrame()`. Written statically, never built,
- *      not run: UNVERIFIED. Open it with `cylScreen parity-batch-2-5`. Every control and value has an id for the emulator check.
+ *      (`shouldBeginDrag`, `onItemDragEndWithCancel`) and `stopAnimation()` / `showAnimationLastFrame()`. Built with hvigor (the run of
+ *      0c2541566), never opened or driven on a device: the evidence is the demo pages of ParityBatch2 to 5 and their `ParityBatchN.test`. Open it with `cylScreen parity-batch-2-5`. Every control and value has an id for the emulator check.
  * [CN] 鸿蒙对等批次 2 至 5（PR 884 至 887）：一个页面集中展示此前没有 `entry` 页面使用的成员：控制器读数、布局属性、拖动回调、
- *      `stopAnimation()` / `showAnimationLastFrame()`。静态编写，未编译，未运行：未验证。用 `cylScreen parity-batch-2-5` 打开。
+ *      `stopAnimation()` / `showAnimationLastFrame()`。已用 hvigor 编译（0c2541566 的运行），从未在设备上打开或操作：证据是 ParityBatch2 至 5 的演示页及其 `ParityBatchN.test`。用 `cylScreen parity-batch-2-5` 打开。
  *      每个控件与数值都有 id，供模拟器检查使用。
  */
 @Entry

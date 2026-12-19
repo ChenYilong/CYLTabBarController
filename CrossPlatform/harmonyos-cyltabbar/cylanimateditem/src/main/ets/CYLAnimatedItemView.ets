@@ -928,12 +928,12 @@ export struct CYLAnimatedItemView {
   @Prop accessoryPlacement: CYLAnimatedItemAccessoryPlacement = CYLAnimatedItemAccessoryPlacement.Trailing;
   @Prop isDragEnabled: boolean = false;
   /**
-   * [EN] Layout props (iOS `alignment`, `contentInsets`, `accessorySize`, `iconHidden`, `dragMovesView`); written statically, UNVERIFIED
-   *      on HarmonyOS. `alignment`: `CYLAnimatedItemAlignment.Center` (0, default) or `.Leading` (1, against the leading edge, visible
+   * [EN] Layout props (iOS `alignment`, `contentInsets`, `accessorySize`, `iconHidden`, `dragMovesView`); built and checked on the x86_64
+   *      emulator by `ParityBatch3.test`, left-to-right only (right-to-left is not handled, negative insets count as 0). `alignment`: `CYLAnimatedItemAlignment.Center` (0, default) or `.Leading` (1, against the leading edge, visible
    *      when the item is wider than its content). `contentInset…` (vp, default 0) add to the fixed padding. `accessoryWidth` /
    *      `accessoryHeight` (vp): 0 or less keeps 18. `iconHidden` keeps the icon hidden (another view shows in its place).
    *      `dragMovesView` makes the item follow a drag (needs `isDragEnabled`) and spring back when it ends.
-   * [CN] 布局属性（iOS 的 `alignment`、`contentInsets`、`accessorySize`、`iconHidden`、`dragMovesView`）；静态编写，在 HarmonyOS 上未验证。
+   * [CN] 布局属性（iOS 的 `alignment`、`contentInsets`、`accessorySize`、`iconHidden`、`dragMovesView`）；已编译并由 `ParityBatch3.test` 在 x86_64 模拟器上验证，仅限从左到右（不处理从右到左，负的内边距按 0）。
    *      `alignment`：`CYLAnimatedItemAlignment.Center`（0，默认）或 `.Leading`（1，靠前缘，条目比内容宽时可见）。`contentInset…`（vp，默认 0）
    *      叠加到固定内边距上。`accessoryWidth` / `accessoryHeight`（vp）：0 或更小时保持 18。`iconHidden` 让图标保持隐藏（由其他视图替代）。
    *      `dragMovesView` 让条目跟随拖动（需要 `isDragEnabled`），结束后回弹。
@@ -1050,8 +1050,10 @@ export struct CYLAnimatedItemView {
   onItemDragEnd?: (dx: number, dy: number) => void;
   /**
    * [EN] Veto before a drag begins (iOS `animatedItemViewShouldBeginDrag:`); return false to stop it. Unset: a drag begins when
-   *      `isDragEnabled`. Written statically, UNVERIFIED on HarmonyOS. [CN] 拖动开始前的否决（iOS 的 `animatedItemViewShouldBeginDrag:`）；返回 false 阻止。
-   *      未设置时，`isDragEnabled` 为 true 即开始。静态编写，在 HarmonyOS 上未验证。
+   *      `isDragEnabled`. The veto is asked in the pan's `onActionStart`, after ArkUI recognised the pan, and cancels the drag, not the
+   *      recognition. Built and checked on the x86_64 emulator by `ParityBatch4.test`. [CN] 拖动开始前的否决（iOS 的 `animatedItemViewShouldBeginDrag:`）；返回 false 阻止。
+   *      未设置时，`isDragEnabled` 为 true 即开始。否决在平移的 `onActionStart` 中询问，此时 ArkUI 已识别出平移；它取消的是拖动，而不是识别。
+   *      已编译并由 `ParityBatch4.test` 在 x86_64 模拟器上验证。
    */
   shouldBeginDrag?: () => boolean;
   /**
