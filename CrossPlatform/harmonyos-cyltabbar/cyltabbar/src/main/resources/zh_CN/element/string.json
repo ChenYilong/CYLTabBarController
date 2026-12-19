@@ -17,6 +17,10 @@
       "value": "%@，%@"
     },
     {
+      "name": "cyl_l10n_2772a4c5e4ef",
+      "value": "A one-color file takes the built-in tint of its state and color mode; a multi-color file keeps its colors"
+    },
+    {
       "name": "cyl_l10n_0b0ae9062c5a",
       "value": "另一个 context 的 TabBarController，使用方形加号按钮"
     },
@@ -109,6 +113,14 @@
       "value": "配置文件：%@"
     },
     {
+      "name": "cyl_l10n_bec51e8131ae",
+      "value": "Content inset"
+    },
+    {
+      "name": "cyl_l10n_f13fc5d66d83",
+      "value": "Controller readout, alignment, insets, accessory size, icon hidden, drag veto, stop and last frame"
+    },
+    {
       "name": "cyl_l10n_158b3b19e868",
       "value": "圆角"
     },
@@ -129,6 +141,10 @@
       "value": "深色模式"
     },
     {
+      "name": "cyl_l10n_b3798b4d0ae9",
+      "value": "Default tint"
+    },
+    {
       "name": "cyl_l10n_b9c74f4cd786",
       "value": "不可用"
     },
@@ -143,6 +159,10 @@
     {
       "name": "cyl_l10n_7e0a1ad9a767",
       "value": "淡入一次"
+    },
+    {
+      "name": "cyl_l10n_c64e7e832d2d",
+      "value": "Flat: itemContentHorizontalInset unset"
     },
     {
       "name": "cyl_l10n_153407d52fed",
@@ -161,6 +181,14 @@
       "value": "GIF 动图图标"
     },
     {
+      "name": "cyl_l10n_835678d37ec7",
+      "value": "HarmonyOS parity batch 1"
+    },
+    {
+      "name": "cyl_l10n_dfc71eadb93f",
+      "value": "HarmonyOS parity batches 2 to 5"
+    },
+    {
       "name": "cyl_l10n_8cf04a973413",
       "value": "首页"
     },
@@ -171,6 +199,10 @@
     {
       "name": "cyl_l10n_1aae3277f8d3",
       "value": "液态玻璃（参考工程）"
+    },
+    {
+      "name": "cyl_l10n_c3c1379e0a46",
+      "value": "Liquid Glass: itemContentHorizontalInset unset"
     },
     {
       "name": "cyl_l10n_32f643a9aa26",
@@ -189,6 +221,14 @@
       "value": "长按任意 Tab 或加号按钮"
     },
     {
+      "name": "cyl_l10n_e64b49f61686",
+      "value": "Loop: off"
+    },
+    {
+      "name": "cyl_l10n_28cb8cb37341",
+      "value": "Loop: on"
+    },
+    {
       "name": "cyl_l10n_983696096694",
       "value": "边距"
     },
@@ -199,6 +239,10 @@
     {
       "name": "cyl_l10n_4c2a8fe7eaf2",
       "value": "消息"
+    },
+    {
+      "name": "cyl_l10n_4da1f92d547e",
+      "value": "Multi-color file: its own colors"
     },
     {
       "name": "cyl_l10n_24d459a81449",
@@ -215,6 +259,10 @@
     {
       "name": "cyl_l10n_3826b8552c94",
       "value": "下一首"
+    },
+    {
+      "name": "cyl_l10n_960b44c579bc",
+      "value": "Normal"
     },
     {
       "name": "cyl_l10n_b2ee912b91d6",
@@ -237,8 +285,24 @@
       "value": "开启：%@；新页面从其 Tab 所在一侧滑入"
     },
     {
+      "name": "cyl_l10n_de09e540925e",
+      "value": "One color file: the built-in tint"
+    },
+    {
+      "name": "cyl_l10n_6fa296e11172",
+      "value": "Open: off"
+    },
+    {
+      "name": "cyl_l10n_920cb18a1e71",
+      "value": "Open: on"
+    },
+    {
       "name": "cyl_l10n_287e78fd65af",
       "value": "其他文字"
+    },
+    {
+      "name": "cyl_l10n_e1f235df9c18",
+      "value": "PAG file: plain and tinted"
     },
     {
       "name": "cyl_l10n_84432607fd87",
@@ -309,6 +373,10 @@
       "value": "重新播放"
     },
     {
+      "name": "cyl_l10n_251f28c83b2b",
+      "value": "Resting progress, last frame, pause / resume, countdown, badge space, glass alphas and stack dividers"
+    },
+    {
       "name": "cyl_l10n_7aac5e07b16d",
       "value": "从右到左一次"
     },
@@ -321,8 +389,16 @@
       "value": "Rive Tab 图标：house.riv（数字输入 Rooms）"
     },
     {
+      "name": "cyl_l10n_7de49365f7bd",
+      "value": "Rive and PAG"
+    },
+    {
       "name": "cyl_l10n_bdd66081cc94",
       "value": "Rive 颜色"
+    },
+    {
+      "name": "cyl_l10n_58be83d00391",
+      "value": "Rive menu button (menu_button.riv, isOpen): plain and tinted"
     },
     {
       "name": "cyl_l10n_f0c792c049bc",
@@ -351,6 +427,10 @@
     {
       "name": "cyl_l10n_13348442cc6a",
       "value": "搜索"
+    },
+    {
+      "name": "cyl_l10n_91b442d385b5",
+      "value": "Selected"
     },
     {
       "name": "cyl_l10n_9ae56cc36e81",
@@ -445,6 +525,10 @@
       "value": "本页面 Tab 的图片来自应用的 rawfile（即 iOS 的资源 bundle）；再次点击恢复"
     },
     {
+      "name": "cyl_l10n_0bcecd5c01ec",
+      "value": "The menu button (menu_button.riv, isOpen) with Loop on and off, and a PAG file, plain and tinted"
+    },
+    {
       "name": "cyl_l10n_2e6d648945c0",
       "value": "加号按钮超出 TabBar；超出部分也能响应（红色显示）"
     },
@@ -513,8 +597,28 @@
       "value": "harmonyos-liquid-glass-tabbar：页签胶囊、搜索球与音乐条悬浮在彩色内容之上；滚动即可缩小"
     },
     {
+      "name": "cyl_l10n_324025a89515",
+      "value": "itemContentHorizontalInset unset: a flat and a Liquid Glass item, normal and selected"
+    },
+    {
+      "name": "cyl_l10n_fea087517c26",
+      "value": "normal"
+    },
+    {
       "name": "cyl_l10n_3b4e07b5542e",
       "value": "numberInput=Rooms：每次选中或再次点击时 Rooms 变为下一个值（3、4、5、6）"
+    },
+    {
+      "name": "cyl_l10n_dc9b65d5f8de",
+      "value": "pag/demo.pag is missing: run scripts/fetch-animation-resources.py PAGResources, then build again"
+    },
+    {
+      "name": "cyl_l10n_ac7938d40cfc",
+      "value": "plain"
+    },
+    {
+      "name": "cyl_l10n_ef7de3f48517",
+      "value": "selected"
     },
     {
       "name": "cyl_l10n_f3f4ecf4a4a6",
@@ -543,6 +647,14 @@
     {
       "name": "cyl_l10n_a797e7328b1f",
       "value": "销毁：%d 秒后释放"
+    },
+    {
+      "name": "cyl_l10n_d3c807baa15c",
+      "value": "tint #34C759FF"
+    },
+    {
+      "name": "cyl_l10n_1024c6e58e88",
+      "value": "tint #FF3B30FF"
     },
     {
       "name": "cyl_l10n_2a0608059131",

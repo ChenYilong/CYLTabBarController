@@ -17,6 +17,10 @@
       "value": "%@, %@"
     },
     {
+      "name": "cyl_l10n_2772a4c5e4ef",
+      "value": "A one-color file takes the built-in tint of its state and color mode; a multi-color file keeps its colors"
+    },
+    {
       "name": "cyl_l10n_0b0ae9062c5a",
       "value": "A tab bar controller of another context, with a square plus button"
     },
@@ -109,6 +113,14 @@
       "value": "Configuration file: %@"
     },
     {
+      "name": "cyl_l10n_bec51e8131ae",
+      "value": "Content inset"
+    },
+    {
+      "name": "cyl_l10n_f13fc5d66d83",
+      "value": "Controller readout, alignment, insets, accessory size, icon hidden, drag veto, stop and last frame"
+    },
+    {
       "name": "cyl_l10n_158b3b19e868",
       "value": "Corner radius"
     },
@@ -129,6 +141,10 @@
       "value": "Dark mode"
     },
     {
+      "name": "cyl_l10n_b3798b4d0ae9",
+      "value": "Default tint"
+    },
+    {
       "name": "cyl_l10n_b9c74f4cd786",
       "value": "Dimmed"
     },
@@ -143,6 +159,10 @@
     {
       "name": "cyl_l10n_7e0a1ad9a767",
       "value": "Fade in once"
+    },
+    {
+      "name": "cyl_l10n_c64e7e832d2d",
+      "value": "Flat: itemContentHorizontalInset unset"
     },
     {
       "name": "cyl_l10n_153407d52fed",
@@ -161,6 +181,14 @@
       "value": "GIF icon"
     },
     {
+      "name": "cyl_l10n_835678d37ec7",
+      "value": "HarmonyOS parity batch 1"
+    },
+    {
+      "name": "cyl_l10n_dfc71eadb93f",
+      "value": "HarmonyOS parity batches 2 to 5"
+    },
+    {
       "name": "cyl_l10n_8cf04a973413",
       "value": "Home"
     },
@@ -171,6 +199,10 @@
     {
       "name": "cyl_l10n_1aae3277f8d3",
       "value": "Liquid Glass (reference)"
+    },
+    {
+      "name": "cyl_l10n_c3c1379e0a46",
+      "value": "Liquid Glass: itemContentHorizontalInset unset"
     },
     {
       "name": "cyl_l10n_32f643a9aa26",
@@ -189,6 +221,14 @@
       "value": "Long press a tab or the plus button"
     },
     {
+      "name": "cyl_l10n_e64b49f61686",
+      "value": "Loop: off"
+    },
+    {
+      "name": "cyl_l10n_28cb8cb37341",
+      "value": "Loop: on"
+    },
+    {
       "name": "cyl_l10n_983696096694",
       "value": "Margin"
     },
@@ -199,6 +239,10 @@
     {
       "name": "cyl_l10n_4c2a8fe7eaf2",
       "value": "Message"
+    },
+    {
+      "name": "cyl_l10n_4da1f92d547e",
+      "value": "Multi-color file: its own colors"
     },
     {
       "name": "cyl_l10n_24d459a81449",
@@ -215,6 +259,10 @@
     {
       "name": "cyl_l10n_3826b8552c94",
       "value": "Next track"
+    },
+    {
+      "name": "cyl_l10n_960b44c579bc",
+      "value": "Normal"
     },
     {
       "name": "cyl_l10n_b2ee912b91d6",
@@ -237,8 +285,24 @@
       "value": "On: %@; the new page slides in from the side of its tab"
     },
     {
+      "name": "cyl_l10n_de09e540925e",
+      "value": "One color file: the built-in tint"
+    },
+    {
+      "name": "cyl_l10n_6fa296e11172",
+      "value": "Open: off"
+    },
+    {
+      "name": "cyl_l10n_920cb18a1e71",
+      "value": "Open: on"
+    },
+    {
       "name": "cyl_l10n_287e78fd65af",
       "value": "Other text"
+    },
+    {
+      "name": "cyl_l10n_e1f235df9c18",
+      "value": "PAG file: plain and tinted"
     },
     {
       "name": "cyl_l10n_84432607fd87",
@@ -309,6 +373,10 @@
       "value": "Replay"
     },
     {
+      "name": "cyl_l10n_251f28c83b2b",
+      "value": "Resting progress, last frame, pause / resume, countdown, badge space, glass alphas and stack dividers"
+    },
+    {
       "name": "cyl_l10n_7aac5e07b16d",
       "value": "Right to left once"
     },
@@ -321,8 +389,16 @@
       "value": "Rive tab icon: house.riv (number input Rooms)"
     },
     {
+      "name": "cyl_l10n_7de49365f7bd",
+      "value": "Rive and PAG"
+    },
+    {
       "name": "cyl_l10n_bdd66081cc94",
       "value": "Rive colors"
+    },
+    {
+      "name": "cyl_l10n_58be83d00391",
+      "value": "Rive menu button (menu_button.riv, isOpen): plain and tinted"
     },
     {
       "name": "cyl_l10n_f0c792c049bc",
@@ -351,6 +427,10 @@
     {
       "name": "cyl_l10n_13348442cc6a",
       "value": "Search"
+    },
+    {
+      "name": "cyl_l10n_91b442d385b5",
+      "value": "Selected"
     },
     {
       "name": "cyl_l10n_9ae56cc36e81",
@@ -445,6 +525,10 @@
       "value": "The image of this page's tab from the app's rawfile (the resource bundle of iOS); tap again to restore"
     },
     {
+      "name": "cyl_l10n_0bcecd5c01ec",
+      "value": "The menu button (menu_button.riv, isOpen) with Loop on and off, and a PAG file, plain and tinted"
+    },
+    {
       "name": "cyl_l10n_2e6d648945c0",
       "value": "The plus button sticks out of the bar; its part above the bar responds (shown in red)"
     },
@@ -513,8 +597,28 @@
       "value": "harmonyos-liquid-glass-tabbar: tab capsule, search ball and music bar over colorful content; scroll to minimize"
     },
     {
+      "name": "cyl_l10n_324025a89515",
+      "value": "itemContentHorizontalInset unset: a flat and a Liquid Glass item, normal and selected"
+    },
+    {
+      "name": "cyl_l10n_fea087517c26",
+      "value": "normal"
+    },
+    {
       "name": "cyl_l10n_3b4e07b5542e",
       "value": "numberInput=Rooms: each select or tap again sets Rooms to the next value (3, 4, 5, 6)"
+    },
+    {
+      "name": "cyl_l10n_dc9b65d5f8de",
+      "value": "pag/demo.pag is missing: run scripts/fetch-animation-resources.py PAGResources, then build again"
+    },
+    {
+      "name": "cyl_l10n_ac7938d40cfc",
+      "value": "plain"
+    },
+    {
+      "name": "cyl_l10n_ef7de3f48517",
+      "value": "selected"
     },
     {
       "name": "cyl_l10n_f3f4ecf4a4a6",
@@ -543,6 +647,14 @@
     {
       "name": "cyl_l10n_a797e7328b1f",
       "value": "teardown: releasing in %d s"
+    },
+    {
+      "name": "cyl_l10n_d3c807baa15c",
+      "value": "tint #34C759FF"
+    },
+    {
+      "name": "cyl_l10n_1024c6e58e88",
+      "value": "tint #FF3B30FF"
     },
     {
       "name": "cyl_l10n_2a0608059131",
