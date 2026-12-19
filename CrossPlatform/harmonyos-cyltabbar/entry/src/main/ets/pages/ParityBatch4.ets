@@ -2,9 +2,9 @@ import { CYLLocalizedString } from 'cyl-tab-bar-controller';
 import { ParityBatch4Content } from '../demo/ParityBatch4Content';
 
 /**
- * [EN] HarmonyOS parity batch 4 (PR 886): the demo page. The content is `demo/ParityBatch4Content`, which the ohosTest fixture page
+ * [EN] HarmonyOS parity batch 4: the demo page. The content is `demo/ParityBatch4Content`, which the ohosTest fixture page
  *      (`testability/pages/ParityBatch4`) shows too. Open it with `cylScreen parity-batch-4`.
- * [CN] 鸿蒙对等批次 4（PR 886）：演示页。内容是 `demo/ParityBatch4Content`，ohosTest 的回退页面（`testability/pages/ParityBatch4`）也显示它。
+ * [CN] 鸿蒙对等批次 4：演示页。内容是 `demo/ParityBatch4Content`，ohosTest 的回退页面（`testability/pages/ParityBatch4`）也显示它。
  *      用 `cylScreen parity-batch-4` 打开。
  */
 @Entry

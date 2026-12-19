@@ -7,16 +7,16 @@ import {
 const CYL_PARITY_LOTTIE: string = 'lottie/green_lottie_tab_home.json';
 
 /**
- * [EN] HarmonyOS parity batches 2 to 5 (PRs 884 to 887), one page for the members that no `entry` page used: the controller readout
+ * [EN] HarmonyOS parity batches 2 to 5, one page for the members that no `entry` page used: the controller readout
  *      (`animationReady`, `animationFailed`, `animationRestartCount`, `countdownState`, `countdownRemainingSeconds`), the layout props
  *      (`alignment`, `contentInset…`, `accessoryWidth` / `accessoryHeight`, `iconHidden`, `dragMovesView`), the drag callbacks
- *      (`shouldBeginDrag`, `onItemDragEndWithCancel`) and `stopAnimation()` / `showAnimationLastFrame()`. Built with hvigor. Opened and driven by
- *      hand (uitest, x86_64 emulator) by the Windows session on 2026-12-20: first before the Read button and the finish refresh existed (the countdown readout stayed at state 1
- *      after the finish), and again after them (Start 5 s, wait, Read: state 2, left 0). No ohosTest drives this page; the ParityBatch2 to 5 demo pages and their `ParityBatchN.test` cover the same members.
+ *      (`shouldBeginDrag`, `onItemDragEndWithCancel`) and `stopAnimation()` / `showAnimationLastFrame()`. Built with hvigor. The Windows session drove
+ *      this page by hand (uitest, x86_64 emulator) on 2026-12-20: the countdown (Start 5 s, Read, the refresh at the finish, Reset), the alignment, inset, accessory and icon items,
+ *      the drag and veto items, and the stop / last frame / restart items. No ohosTest drives this page; the ParityBatch2 to 5 demo pages and their `ParityBatchN.test` cover the same members.
  *      Open it with `cylScreen parity-batch-2-5`. Every control and value has an id (`cyl-all-pN-*`) for the emulator check.
- * [CN] 鸿蒙对等批次 2 至 5（PR 884 至 887）：一个页面集中展示此前没有 `entry` 页面使用的成员：控制器读数、布局属性、拖动回调、
- *      `stopAnimation()` / `showAnimationLastFrame()`。已用 hvigor 编译。Windows 会话于 2026-12-20 在 x86_64 模拟器上用 uitest 手动打开并操作过：先是在读取按钮和结束刷新出现之前
- *      （结束后倒计时读数停在状态 1），之后又操作了一次（Start 5 s，等待，Read：state 2, left 0）。没有 ohosTest 驱动本页；ParityBatch2 至 5 的演示页及其 `ParityBatchN.test` 覆盖相同的成员。
+ * [CN] 鸿蒙对等批次 2 至 5：一个页面集中展示此前没有 `entry` 页面使用的成员：控制器读数、布局属性、拖动回调、
+ *      `stopAnimation()` / `showAnimationLastFrame()`。已用 hvigor 编译。Windows 会话于 2026-12-20 在 x86_64 模拟器上用 uitest 手动操作过本页：倒计时（Start 5 s、Read、结束时的刷新、Reset）、
+ *      对齐、内边距、附件与图标条目、拖动与否决条目，以及停止 / 最后一帧 / 重新开始条目。没有 ohosTest 驱动本页；ParityBatch2 至 5 的演示页及其 `ParityBatchN.test` 覆盖相同的成员。
  *      用 `cylScreen parity-batch-2-5` 打开。每个控件与数值都有 id（`cyl-all-pN-*`），供模拟器检查使用。
  */
 @Entry
@@ -152,7 +152,7 @@ struct ParityBatch2to5 {
           .width(300)
         }
 
-        this.caption(CYLLocalizedString('batch 3: contentInset 0 / top 8, leading 16'))
+        this.caption(CYLLocalizedString('batch 3: contentInset 0 / top 8, left 16'))
         Row({ space: 12 }) {
           CYLAnimatedItemView({
             itemTitle: CYLLocalizedString('inset 0'),

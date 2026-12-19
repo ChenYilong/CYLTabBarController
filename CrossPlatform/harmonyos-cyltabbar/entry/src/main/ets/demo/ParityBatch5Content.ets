@@ -2,12 +2,12 @@ import { CYLLocalizedString } from 'cyl-tab-bar-controller';
 import { CYLAnimatedItemController, CYLAnimatedItemEngines, CYLAnimatedItemPlayer, CYLAnimatedItemView } from 'cyl-animated-item';
 
 /**
- * [EN] HarmonyOS parity batch 5 (PR 887): `stopAnimation()` and `showAnimationLastFrame()` of `CYLAnimatedItemController`. A selected,
+ * [EN] HarmonyOS parity batch 5: `stopAnimation()` and `showAnimationLastFrame()` of `CYLAnimatedItemController`. A selected,
  *      looping Lottie item with `animationRestingProgress` 0.5; the page keeps the item's engine player (`onAnimationPlayer`) and polls
  *      its `progress` and `isPlaying` into labels (ids `cyl-p5-*`) every 200 ms. The buttons call `stopAnimation()` (progress goes to the
  *      resting progress 0.5, not playing), `showAnimationLastFrame()` (progress 1, not playing) and `restartAnimation()` (plays again).
  *      Shown by pages/ParityBatch5 (`cylScreen parity-batch-5`) and by the ohosTest fixture page; `ParityBatch5.test` drives it with the UI driver.
- * [CN] 鸿蒙对等批次 5（PR 887）：`CYLAnimatedItemController` 的 `stopAnimation()` 与 `showAnimationLastFrame()`。一个选中、循环播放的 Lottie 条目，
+ * [CN] 鸿蒙对等批次 5：`CYLAnimatedItemController` 的 `stopAnimation()` 与 `showAnimationLastFrame()`。一个选中、循环播放的 Lottie 条目，
  *      `animationRestingProgress` 为 0.5；页面保存条目的引擎播放器（`onAnimationPlayer`），每 200 ms 把其 `progress` 与 `isPlaying` 轮询写入标签
  *      （id `cyl-p5-*`）。按钮调用 `stopAnimation()`（进度回到静止进度 0.5，不播放）、`showAnimationLastFrame()`（进度 1，不播放）与
  *      `restartAnimation()`（重新播放）。由 pages/ParityBatch5（`cylScreen parity-batch-5`）与 ohosTest 的回退页面显示；`ParityBatch5.test`用 UI 驱动操作它。

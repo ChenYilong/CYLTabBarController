@@ -51,12 +51,12 @@ const CYL_P3_SIDE_TOP: number = 40;
 const CYL_P3_SIDE_LEFT: number = 20;
 
 /**
- * [EN] HarmonyOS parity batch 3 (PR 885): the layout props of `CYLAnimatedItemView`: `alignment` (Center / Leading), `contentInsetTop /
- *      Bottom / Leading / Trailing`, `accessoryWidth` / `accessoryHeight`, `iconHidden` and `dragMovesView`. The page measures its items
+ * [EN] HarmonyOS parity batch 3: the layout props of `CYLAnimatedItemView`: `alignment` (Center / Leading), `contentInsetTop /
+ *      Bottom / Left / Right`, `accessoryWidth` / `accessoryHeight`, `iconHidden` and `dragMovesView`. The page measures its items
  *      (the button "Measure", also run once after 1 s) and writes px values into labels (ids `cyl-p3-*`): a title's distance from the
  *      item's leading edge, the size of items that fit their content, and, for the drag item, what a drag reports and where the item is
  *      during and after the drag. Shown by pages/ParityBatch3 (`cylScreen parity-batch-3`) and by the ohosTest fixture page; `ParityBatch3.test` reads the labels.
- * [CN] 鸿蒙对等批次 3（PR 885）：`CYLAnimatedItemView` 的布局属性：`alignment`（居中 / 靠前缘）、`contentInsetTop / Bottom / Left / Right`、
+ * [CN] 鸿蒙对等批次 3：`CYLAnimatedItemView` 的布局属性：`alignment`（居中 / 靠前缘）、`contentInsetTop / Bottom / Left / Right`、
  *      `accessoryWidth` / `accessoryHeight`、`iconHidden`、`dragMovesView`。页面测量各条目（按钮 “Measure”，1 秒后也自动运行一次），把 px 数值写入标签
  *      （id `cyl-p3-*`）：标题到条目前缘的距离、随内容大小的条目的尺寸，以及拖动条目在拖动中与拖动后的位置。用 `cylScreen parity-batch-3` 打开；
  *      `ParityBatch3.test`（ohosTest）读取这些标签。
@@ -171,7 +171,7 @@ export struct ParityBatch3Content {
     this.vLeadingTitle = this.titleBox(tree, 'VLeading', 'cyl-p3-vleading');
     this.edgeGaps = this.gapsOf(tree, 'Edges');
     this.edgesSize = `${this.px(this.rectOf('cyl-p3-edges').size.width)} / ${this.px(this.rectOf('cyl-p3-edges').size.height)}`;
-    // [EN] The size (px) of each one-sided inset item, then of its reference without insets (same title): "w h ; w h ; ...", 8 pairs. [CN] 每个单边内边距条目的尺寸（px），然后是同标题、无内边距的参照条目的尺寸：“w h / w h / ...”，共 8 对。
+    // [EN] The size (px) of each one-sided inset item, then of its reference without insets (same title): "w h ; w h ; ...", 8 pairs. [CN] 每个单边内边距条目的尺寸（px），然后是同标题、无内边距的参照条目的尺寸：“w h ; w h ; ...”，共 8 对。
     this.sideSizes = ['top', 'bottom', 'leading', 'trailing', 'ref-top', 'ref-bottom', 'ref-leading', 'ref-trailing']
       .map((name: string) => `${this.px(this.rectOf('cyl-p3-side-' + name).size.width)} ${this.px(this.rectOf('cyl-p3-side-' + name).size.height)}`).join(' ; ');
     this.insetW = this.px(this.rectOf('cyl-p3-inset').size.width);
@@ -219,7 +219,7 @@ export struct ParityBatch3Content {
         Text([CYL_P3_ITEM_WIDTH, CYL_P3_INSET_TOP, CYL_P3_INSET_BOTTOM, CYL_P3_INSET_LEFT, CYL_P3_INSET_RIGHT,
           CYL_P3_ACCESSORY_WIDTH, CYL_P3_ACCESSORY_HEIGHT, CYL_P3_ACCESSORY_SMALL, CYL_P3_SIDE_TOP, CYL_P3_SIDE_LEFT].join(' / ')).fontSize(13).padding({ left: 16 }).fontColor($r('app.color.cyl_label')).id('cyl-p3-props')
 
-        // [EN] The two drag items come first: the drag cases swipe over them, and a scroll search down a long page used up most of the 15 s a case may run. [CN] 两个拖动条目放在最前面：拖动用例在其上滑动，而在长页面上向下滚动查找会用掉用例允许的 15 秒中的大部分。
+        // [EN] The two drag items come first, so the drag cases find them on the first screen without a scroll search (a case may run 15 s). [CN] 两个拖动条目放在最前面，所以拖动用例在第一屏就能找到它们，无需滚动查找（一个用例最长运行 15 秒）。
         this.caption(CYLLocalizedString('dragMovesView: drag the item right; it follows and springs back'))
         CYLAnimatedItemView({
           itemTitle: CYLLocalizedString('Drag me'), sizesToContent: true, isDragEnabled: true, dragMovesView: true,

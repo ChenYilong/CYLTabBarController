@@ -20,11 +20,11 @@ function cylParityStackModel(): CYLAnimatedItemStackModel {
 }
 
 /**
- * [EN] HarmonyOS parity batch 1 (PR 870), one page for the members whose API-map rows wait for an emulator check: `animationRestingProgress`,
+ * [EN] HarmonyOS parity batch 1, one page for the members whose API-map rows wait for an emulator check: `animationRestingProgress`,
  *      `showsLastFrameWhenSelected`, `pauseAnimation` / `resumeAnimation`, `startCountdown` (with and without a duration), `resetCountdown`,
  *      `refreshCountdown`, `reservesBadgeSpace`, the two default glass tint alphas and the four stack divider properties. Open it with
  *      `cylScreen parity-batch-1`. Badge value and attributes are on the BadgeTags page.
- * [CN] 鸿蒙对等批次 1（PR 870）：一个页面集中展示 API 对照表中等待模拟器验证的成员：`animationRestingProgress`、`showsLastFrameWhenSelected`、
+ * [CN] 鸿蒙对等批次 1：一个页面集中展示 API 对照表中等待模拟器验证的成员：`animationRestingProgress`、`showsLastFrameWhenSelected`、
  *      `pauseAnimation` / `resumeAnimation`、`startCountdown`（带与不带时长）、`resetCountdown`、`refreshCountdown`、`reservesBadgeSpace`、两个默认
  *      玻璃着色透明度与四个堆叠分隔线属性。用 `cylScreen parity-batch-1` 打开。角标的值与属性见 BadgeTags 页面。
  */
