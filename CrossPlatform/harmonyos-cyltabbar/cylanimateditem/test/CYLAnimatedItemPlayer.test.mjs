@@ -192,17 +192,52 @@ test('a hold command stops the player at its progress (stopAnimation, showAnimat
   assert.deepEqual(player.calls, ['stop 0'], 'a negative progress is clamped to 0');
   player.calls.length = 0;
   driver.update(playback({ selected: true, holdToken: 5, holdProgress: NaN }));
-  assert.deepEqual(player.calls, ['stop 0'], 'NaN counts as 0');
+  assert.deepEqual(player.calls, ['stop 0'], 'NaN gives 0');
+  player.calls.length = 0;
+  driver.update(playback({ selected: true, holdToken: 6, holdProgress: Infinity }));
+  assert.deepEqual(player.calls, ['stop 1'], '+Infinity gives 1, as iOS min(1, max(0, v))');
+  player.calls.length = 0;
+  driver.update(playback({ selected: true, holdToken: 7, holdProgress: -Infinity }));
+  assert.deepEqual(player.calls, ['stop 0'], '-Infinity gives 0');
   player.calls.length = 0;
   driver.update(playback({ selected: true, holdToken: 4, holdProgress: 1, restartToken: 1 }));
   assert.deepEqual(player.calls, ['play'], 'a restart wins');
+});
+
+test('the resting progress goes through the same clamp: NaN gives 0 once, Infinity gives 1', () => {
+  assert.equal(P.cylAnimatedItemClampProgress(NaN), 0);
+  assert.equal(P.cylAnimatedItemClampProgress(Infinity), 1);
+  assert.equal(P.cylAnimatedItemClampProgress(-Infinity), 0);
+  assert.equal(P.cylAnimatedItemClampProgress(0.4), 0.4);
+  const player = new Recorder('Lottie', CYLAnimatedItemSource.parse('a.json'));
+  const driver = new P.CYLAnimatedItemPlaybackDriver();
+  driver.attach(player, playback({ selected: false, restingProgress: NaN }));
+  assert.deepEqual(player.calls, ['stop 0'], 'a NaN resting progress stops at 0 on attach');
+  player.calls.length = 0;
+  driver.update(playback({ selected: false, restingProgress: NaN }));
+  assert.deepEqual(player.calls, [], 'an identical NaN update does not stop again');
+  driver.update(playback({ selected: false, restingProgress: Infinity }));
+  assert.deepEqual(player.calls, ['stop 1'], 'a resting Infinity stops at 1');
+  player.calls.length = 0;
+  driver.update(playback({ selected: false, restingProgress: Infinity }));
+  assert.deepEqual(player.calls, [], 'an identical Infinity update does not stop again');
+  driver.update(playback({ selected: true, restingProgress: NaN }));
+  player.calls.length = 0;
+  driver.update(playback({ selected: false, restingProgress: NaN }));
+  assert.deepEqual(player.calls, ['stop 0'], 'deselecting with a NaN resting progress stops at 0');
+});
+
+test('the clamp helper is not exported by the package index', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const index = await readFile(new URL('../Index.ets', import.meta.url), 'utf8');
+  assert.ok(!index.includes('cylAnimatedItemClampProgress'));
 });
 
 test('stopAnimation holds on the resting progress, showAnimationLastFrame on 1 (iOS)', () => {
   assert.equal(P.cylAnimatedItemHoldProgress(true, 0.4), 1);
   assert.equal(P.cylAnimatedItemHoldProgress(false, 0.4), 0.4);
   assert.equal(P.cylAnimatedItemHoldProgress(false, 0), 0);
-  // [EN] The helper returns the raw resting progress; the driver does the one clamp (the test above: 7, -2, NaN). [CN] 辅助函数返回原始静止进度；唯一的限制在驱动中（上面的测试：7、-2、NaN）。
+  // [EN] The helper returns the raw resting progress; the driver passes it through `cylAnimatedItemClampProgress` (the tests above and below: 7, -2, NaN, Infinity). [CN] 辅助函数返回原始静止进度；驱动用 `cylAnimatedItemClampProgress` 处理它（上下的测试：7、-2、NaN、Infinity）。
   assert.equal(P.cylAnimatedItemHoldProgress(false, 3), 3);
   assert.equal(P.cylAnimatedItemHoldProgress(false, -1), -1);
   assert.ok(Number.isNaN(P.cylAnimatedItemHoldProgress(false, NaN)));
@@ -214,7 +249,7 @@ test('the item and the controller have the stop and last-frame commands', async 
   const view = await readFile(new URL('../src/main/ets/CYLAnimatedItemView.ets', import.meta.url), 'utf8');
   const engine = await readFile(new URL('../src/main/ets/CYLAnimatedItemEngine.ets', import.meta.url), 'utf8');
   for (const s of ['stopAnimation(): void', 'showAnimationLastFrame(): void', 'cylHold: (lastFrame: boolean) => void', 'this.cylHold(false)', 'this.cylHold(true)',
-    'cylAnimatedItemHoldProgress(lastFrame, this.animationRestingProgress)', 'state.holdToken', 'state.holdProgress']) {
+    'cylAnimatedItemHoldProgress(lastFrame, this.animationRestingProgress)', 'state.restingProgress = cylAnimatedItemClampProgress(this.animationRestingProgress)', 'state.holdToken', 'state.holdProgress']) {
     assert.ok(view.includes(s), `view has ${s}`);
   }
   assert.ok(engine.includes('holdToken') && engine.includes('holdProgress'), 'the engine state carries the hold');

@@ -19,7 +19,7 @@ import { ApplicationStateChangeCallback, common } from '@kit.AbilityKit';
 import BuildProfile from '../../../BuildProfile';
 import { deviceInfo } from '@kit.BasicServicesKit';
 import { CYLAnimatedItemEngineState, CYLAnimatedItemEngineView } from './CYLAnimatedItemEngine';
-import { CYLAnimatedItemPlayer, cylAnimatedItemHoldProgress } from './CYLAnimatedItemPlayer';
+import { CYLAnimatedItemPlayer, cylAnimatedItemClampProgress, cylAnimatedItemHoldProgress } from './CYLAnimatedItemPlayer';
 import { CYLAnimatedItemPauseState } from './CYLAnimatedItemPauseState';
 import { CYLAnimatedItemReadout } from './CYLAnimatedItemReadout';
 import { CYLAnimatedItemSource } from './CYLAnimatedItemSource';
@@ -253,7 +253,8 @@ export class CYLAnimatedItemController {
   };
 
   /**
-   * [EN] Stops the animation on the resting progress (`animationRestingProgress`, 0 by default; iOS `stopAnimation()`); a later
+   * [EN] Stops the animation on the resting progress (`animationRestingProgress`, 0 by default, passed through `cylAnimatedItemClampProgress`
+   *      as the hold path does: 0...1, NaN gives 0; iOS `stopAnimation()`); a later
    *      restart or selection plays again. Does nothing before the controller is attached to an item (as `pauseAnimation()`).
    *      Built and checked on the x86_64 emulator (`ParityBatch5.test`, a Lottie item, with and without a resting progress). Lottie and the
    *      timed players (PAG, GIF, SVGA; same code path, not run on a device) stop at the progress; Rive exposes no progress (arm64 only,
@@ -1737,7 +1738,9 @@ export struct CYLAnimatedItemView {
     state.onEnded = context.onEnded;
     state.onPlayer = (player: CYLAnimatedItemPlayer | undefined) => this.onAnimationPlayer?.(player);
     state.showsLastFrameWhenSelected = this.showsLastFrameWhenSelected;
-    state.restingProgress = Math.min(1, Math.max(0, this.animationRestingProgress));
+    // [EN] The same helper as the hold path (`cylAnimatedItemClampProgress`: 0...1, NaN gives 0, +Infinity gives 1); the driver passes the resting progress through it again.
+    // [CN] 与停住路径相同的辅助函数（`cylAnimatedItemClampProgress`：0...1，NaN 得 0，+Infinity 得 1）；驱动对静止进度会再处理一次。
+    state.restingProgress = cylAnimatedItemClampProgress(this.animationRestingProgress);
     // [EN] Last, so the engine view reads the playback above when it reacts. [CN] 最后设置，使引擎视图响应时读到上面的播放设置。
     state.selected = context.selected;
     state.restartToken = context.restartToken;

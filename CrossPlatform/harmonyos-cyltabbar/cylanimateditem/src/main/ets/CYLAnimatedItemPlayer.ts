@@ -286,9 +286,9 @@ export interface CYLAnimatedItemPlayback {
   restingProgress?: number;
   /**
    * [EN] Built and checked on the x86_64 emulator (`ParityBatch5.test`, a Lottie item). A change of `holdToken` stops the player at
-   *      `holdProgress` (the driver clamps it to 0...1, NaN counts as 0): `cylAnimatedItemHoldProgress` gives the raw value (the resting
-   *      progress for `stopAnimation()`, 1 for `showAnimationLastFrame()`). Absent = 0. A restart in the same update wins.
-   * [CN] 已编译并在 x86_64 模拟器上验证（`ParityBatch5.test`，Lottie 条目）。`holdToken` 变化时播放器停在 `holdProgress`（驱动将其限制在 0...1，NaN 按 0）：
+   *      `holdProgress` (the driver passes it through `cylAnimatedItemClampProgress`: 0...1, NaN gives 0): `cylAnimatedItemHoldProgress` gives the raw
+   *      value (the resting progress for `stopAnimation()`, 1 for `showAnimationLastFrame()`). Absent = 0. A restart in the same update wins.
+   * [CN] 已编译并在 x86_64 模拟器上验证（`ParityBatch5.test`，Lottie 条目）。`holdToken` 变化时播放器停在 `holdProgress`（驱动用 `cylAnimatedItemClampProgress` 处理：0...1，NaN 得 0）：
    *      `cylAnimatedItemHoldProgress` 给出原始值（`stopAnimation()` 为静止进度，`showAnimationLastFrame()` 为 1）。缺省为 0。同一次更新中的重播优先。
    */
   holdToken?: number;
@@ -297,14 +297,24 @@ export interface CYLAnimatedItemPlayback {
 
 /**
  * [EN] Where a hold stops the player, as iOS: `showAnimationLastFrame()` on progress 1, `stopAnimation()` on the resting
- *      progress (`animationRestingProgress`). The value is RAW: the one clamp (0...1, NaN counts as 0) is in the playback driver, the last
- *      line before the player. Built and checked on the x86_64 emulator (`ParityBatch5.test`).
+ *      progress (`animationRestingProgress`). The value is RAW: the playback driver passes it through `cylAnimatedItemClampProgress`
+ *      (0...1, NaN gives 0), the one helper of the hold path and of the resting path. Built and checked on the x86_64 emulator (`ParityBatch5.test`).
  * [CN] 停住时播放器停在哪里，与 iOS 一致：`showAnimationLastFrame()` 停在进度 1，`stopAnimation()` 停在静止进度
- *      （`animationRestingProgress`）。返回值是原始值：唯一的限制（0...1，NaN 按 0）在播放驱动中，即播放器之前的最后一环。
+ *      （`animationRestingProgress`）。返回值是原始值：播放驱动用 `cylAnimatedItemClampProgress`（0...1，NaN 得 0）处理它，停住路径与静止路径用的是同一个辅助函数。
  *      已编译并在 x86_64 模拟器上验证（`ParityBatch5.test`）。
  */
 export function cylAnimatedItemHoldProgress(lastFrame: boolean, restingProgress: number): number {
   return lastFrame ? 1 : restingProgress;
+}
+
+/**
+ * [EN] The one clamp of a progress that stops a player, used on the hold path and on the resting path: NaN gives 0, otherwise
+ *      `min(1, max(0, value))` (+Infinity gives 1, -Infinity gives 0, as iOS `min(1, max(0, newValue))`). Not exported by the package index.
+ * [CN] 停住播放器的进度唯一的限制，停住路径与静止路径都用它：NaN 得 0，其余为 `min(1, max(0, value))`（+Infinity 得 1，-Infinity 得 0，
+ *      与 iOS 的 `min(1, max(0, newValue))` 一致）。不由包的 index 导出。
+ */
+export function cylAnimatedItemClampProgress(value: number): number {
+  return Number.isNaN(value) ? 0 : Math.min(1, Math.max(0, value));
 }
 
 /**
@@ -323,7 +333,7 @@ export class CYLAnimatedItemPlaybackDriver {
     if (playback.selected) {
       CYLAnimatedItemPlaybackDriver.playSelected(player, playback);
     } else {
-      player.stopAtProgress(playback.restingProgress ?? 0);
+      player.stopAtProgress(cylAnimatedItemClampProgress(playback.restingProgress ?? 0));
     }
     this.last = CYLAnimatedItemPlaybackDriver.copy(playback);
   }
@@ -362,19 +372,18 @@ export class CYLAnimatedItemPlaybackDriver {
     if (playback.restartToken !== last.restartToken) {
       player.play();
     } else if ((playback.holdToken ?? 0) !== (last.holdToken ?? 0)) {
-      // [EN] The one clamp of the hold progress: 0...1, a NaN or infinite value counts as 0. [CN] 停住进度唯一的限制：0...1，NaN 或无穷大按 0。
-      const hold: number = playback.holdProgress ?? 0;
-      player.stopAtProgress(Number.isFinite(hold) ? Math.min(1, Math.max(0, hold)) : 0);
+      // [EN] The same clamp as the resting progress (`cylAnimatedItemClampProgress`): 0...1, NaN gives 0, +Infinity gives 1. [CN] 与静止进度相同的限制（`cylAnimatedItemClampProgress`）：0...1，NaN 得 0，+Infinity 得 1。
+      player.stopAtProgress(cylAnimatedItemClampProgress(playback.holdProgress ?? 0));
     } else if (playback.selected !== last.selected) {
       if (playback.selected) {
         CYLAnimatedItemPlaybackDriver.playSelected(player, playback);
       } else {
-        player.stopAtProgress(playback.restingProgress ?? 0);
+        player.stopAtProgress(cylAnimatedItemClampProgress(playback.restingProgress ?? 0));
       }
     } else if (playback.selected && (playback.showsLastFrameWhenSelected === true) !== (last.showsLastFrameWhenSelected === true)) {
       CYLAnimatedItemPlaybackDriver.playSelected(player, playback);
-    } else if (!playback.selected && (playback.restingProgress ?? 0) !== (last.restingProgress ?? 0)) {
-      player.stopAtProgress(playback.restingProgress ?? 0);
+    } else if (!playback.selected && cylAnimatedItemClampProgress(playback.restingProgress ?? 0) !== cylAnimatedItemClampProgress(last.restingProgress ?? 0)) {
+      player.stopAtProgress(cylAnimatedItemClampProgress(playback.restingProgress ?? 0));
     }
   }
 
