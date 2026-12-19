@@ -28,13 +28,13 @@ export default function parityBatch5Test() {
   describe('ParityBatch5', () => {
     it('both items play and their engine players report a progress between 0 and 1', 0, async (done: Function) => {
       const driver = await cylOpenBatch5();
-      // [EN] Its own starting state: both items restarted by this case, so it does not depend on what an earlier case left (a stopped or held item). [CN] 自己的起始状态：两个条目都由本用例重新开始，不依赖之前用例留下的状态（已停止或停在某一帧的条目）。
+      // [EN] Its own starting state: both items restarted by this case, so it does not depend on what another case left (a stopped or held item). [CN] 自己的起始状态：两个条目都由本用例重新开始，不依赖其他用例留下的状态（已停止或停在某一帧的条目）。
       await cylClick(driver, 'cyl-p5-restart');
       await cylClick(driver, 'cyl-p5-plain-restart');
       await driver.delayMs(500);
       const progress = await cylProgress(driver, 'cyl-p5-progress');
       const plain = await cylProgress(driver, 'cyl-p5-plain-progress');
-      // [EN] Playing means moving: reading again until the value differs from the first read (for up to 2 s) succeeds for both items, whatever the loop length (1 s for the plain item) and the driver's latency. [CN] 播放即在变化：反复读取直到与第一次读取的值不同（最多 2 秒），两个条目都应成功，与循环长度（无静止进度的条目为 1 秒）和驱动延迟无关。
+      // [EN] Playing means moving: reading again until the value differs from the first read (for about 2 s) succeeds for both items, whatever the loop length (1 s for the plain item) and the driver's latency. [CN] 播放即在变化：反复读取直到与第一次读取的值不同（约 2 秒），两个条目都应成功，与循环长度（无静止进度的条目为 1 秒）和驱动延迟无关。
       const later = await cylReadMoved(driver, 'cyl-p5-progress', progress, 2000);
       const plainLater = await cylReadMoved(driver, 'cyl-p5-plain-progress', plain, 2000);
       const playing = await cylText(driver, 'cyl-p5-playing');
@@ -105,7 +105,7 @@ export default function parityBatch5Test() {
       const playing = await cylText(driver, 'cyl-p5-plain-playing');
       console.info(`[ParityBatch5] after restartAnimation(): progress ${first} -> ${second}, playing ${playing}`);
       expect(playing).assertEqual('true');
-      // [EN] 300 ms after the restart the item is near the start, not still held on the last frame. [CN] 重新开始 300 ms 后条目靠近起点，不再停在最后一帧。
+      // [EN] 300 ms after the restart the item is near the start, not still held on the last frame. [CN] 重新开始 300 ms 后条目靠近起点，而不是仍停在最后一帧。
       expect(first < 0.95).assertTrue();
       expect(Number.isFinite(first) && Number.isFinite(second)).assertTrue();
       expect(first !== second).assertTrue();

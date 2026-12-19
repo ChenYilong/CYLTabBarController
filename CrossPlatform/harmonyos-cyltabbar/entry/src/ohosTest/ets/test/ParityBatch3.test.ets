@@ -1,7 +1,7 @@
 import { display } from '@kit.ArkUI';
 import { describe, it, expect } from '@ohos/hypium';
 import { Driver, ON } from '@kit.TestKit';
-import { cylBounds, cylSettledBounds, cylClick, cylExpect, cylExpectNear, cylOpenScreen, cylText } from './ParityTestSupport';
+import { cylBounds, cylFind, cylSettledBounds, cylClick, cylExpect, cylExpectNear, cylOpenScreen, cylText } from './ParityTestSupport';
 
 /** [EN] A size as a box at the origin (px). [CN] 以原点为起点的尺寸方框（px）。 */
 interface CYLBox {
@@ -17,9 +17,9 @@ function cylNumbers(text: string): number[] {
 }
 
 /**
- * [EN] The values the page gave its items (vp), read from its `cyl-p3-props` label, so no expectation below copies a number of the page or of
- *      the item: item width, insets top / bottom / left / right, accessory width / height / small side.
- * [CN] 页面传给各条目的值（vp），从其 `cyl-p3-props` 标签读取，所以下面的期望值不再抄写页面或条目里的数字：条目宽度、四个内边距、附件宽 / 高 / 小边长。
+ * [EN] The values the page gave its items (vp), read from its `cyl-p3-props` label, so the expectations below take these numbers from the page; the one number of the item they assert is the default accessory side, 18 vp (the documented default of
+ *      `accessoryWidth` / `accessoryHeight` in `CYLAnimatedItemView.ets`): item width, insets top / bottom / left / right, accessory width / height / small side.
+ * [CN] 页面传给各条目的值（vp），从其 `cyl-p3-props` 标签读取，所以下面的期望值从页面取这些数字；它们断言的条目数字只有默认附件边长 18 vp（`CYLAnimatedItemView.ets` 中 `accessoryWidth` / `accessoryHeight` 的文档化默认值）：条目宽度、四个内边距、附件宽 / 高 / 小边长。
  */
 interface CYLP3Props {
   itemWidth: number;
@@ -36,16 +36,16 @@ interface CYLP3Props {
 
 /**
  * [EN] Content plus the fixed padding (vp) of a title one line high, measured on the page's 'Edges' item: its height minus its top and bottom insets.
- *      Valid only while the item is above the minimum height, which the check below makes sure of.
- * [CN] 一行标题的内容加固定内边距（vp），取自页面的 “Edges” 条目：其高度减去上、下内边距。仅当该条目高于最小高度时有效，下面的检查保证这一点。
+ *      Valid only while the item is higher than the minimum height of 44 vp, which the check below asserts directly.
+ * [CN] 一行标题的内容加固定内边距（vp），取自页面的 “Edges” 条目：其高度减去上、下内边距。仅当该条目高于 44 vp 的最小高度时有效，下面的检查直接断言这一点。
  */
 async function cylContentAndPadding(driver: Driver, props: CYLP3Props, density: number): Promise<number> {
-  // [EN] The height comes from the page's layout rectangle (`cyl-p3-edges-size`): the bounds the driver reads are clipped to the screen. [CN] 高度取自页面的布局矩形（`cyl-p3-edges-size`）：驱动读到的边界会被屏幕裁剪。
+  // [EN] The height comes from the page's layout rectangle (`cyl-p3-edges-size`): the UI driver only finds components that are on screen, so the item itself need not be. [CN] 高度取自页面的布局矩形（`cyl-p3-edges-size`）：UI 驱动只能找到屏幕上的组件，而条目本身不必在屏幕上。
   const edges = cylNumbers(await cylText(driver, 'cyl-p3-edges-size'));
   expect(edges.length === 2 && edges.every((px: number) => Number.isFinite(px))).assertTrue();
   const value = edges[1] / density - (props.top + props.bottom);
   console.info(`[ParityBatch3] content + padding from the Edges item: ${value} vp`);
-  cylExpect('the Edges item is above the minimum height, so its height minus the insets is content + padding', value > 0, `${value} vp`);
+  cylExpect('the Edges item is higher than the minimum height of 44 vp, so its height minus the insets is content + padding', edges[1] / density > 44, `${edges[1] / density} vp`);
   return value;
 }
 
@@ -72,13 +72,13 @@ async function cylProps(driver: Driver): Promise<CYLP3Props> {
  *      Every case opens the page when its Measure button is not on screen: a case that scrolled the page gets a fresh copy of it, the others share the open one;
  *      the cases change nothing on the page except the drag cases, and may run in any order.
  *      Left-to-right only: the page is not mirrored, so a swapped left / right shows as a wrong sign in the inset case.
- *      Measured, not asserted against the item's constants: a sizesToContent item's accessory box is at least 44 x 44 vp (`constraintSize`
+ *      Measured, apart from the default accessory side (18 vp) that is asserted: a sizesToContent item's accessory box is at least 44 x 44 vp (`constraintSize`
  *      in `cylAccessory`), so an accessory side below 44 vp changes the image but not the item's size; the cases derive that box from a
  *      default item on the page.
  * [CN] `CYLAnimatedItemView` 的布局属性。entry 应用的 `testability/pages/ParityBatch3` 页面（pages/ParityBatch3）测量各条目并把 px 数值写入标签；
  *      本套件打开该页，点 Measure，读取标签与组件边界，并以 vp（px / 屏幕密度）比较。容差 2 vp。用例在 Measure 按钮不在屏幕上时打开页面：滚动过页面的用例得到页面的新副本，其余沿用已打开的页面；
  *      除拖动用例外不改变页面，可任意顺序运行。仅限从左到右：页面不镜像，所以左 / 右互换会在内边距用例中表现为符号错误。
- *      测量值而非条目常量：sizesToContent 条目的附件框至少 44 x 44 vp（`cylAccessory` 中的 `constraintSize`），所以小于 44 vp 的附件边长只改变图片、不改变条目大小；
+ *      取测量值，只有默认附件边长（18 vp）是断言的常量：sizesToContent 条目的附件框至少 44 x 44 vp（`cylAccessory` 中的 `constraintSize`），所以小于 44 vp 的附件边长只改变图片、不改变条目大小；
  *      用例用页面上的默认条目推出该框。
  */
 export default function parityBatch3Test() {
@@ -171,7 +171,7 @@ export default function parityBatch3Test() {
       done();
     });
 
-    it('an inset on one side only grows the item by the inset on that axis alone, for each of the four sides', 0, async (done: Function) => {
+    it('an inset on one side only: a left or right inset grows the width by it, and the height is the larger of the reference and content + padding + the top or bottom inset', 0, async (done: Function) => {
       const driver = await cylMeasured();
       const props = await cylProps(driver);
       const density = display.getDefaultDisplaySync().densityPixels;
@@ -183,8 +183,8 @@ export default function parityBatch3Test() {
       const grow = (index: number): number[] => [sizes[index][0] - sizes[index + 4][0], sizes[index][1] - sizes[index + 4][1]];
       const top: number[] = grow(0);
       const bottom: number[] = grow(1);
-      const lead: number[] = grow(2);
-      const trail: number[] = grow(3);
+      const left: number[] = grow(2);
+      const right: number[] = grow(3);
       // [EN] An item is at least as high as its reference item (which rests on the minimum height when its content is smaller): a one-sided inset item is as high as the larger of
       //      its reference and content + padding + the inset, where content + padding comes from the 'Edges' item, so the height grows by the inset only above the minimum.
       //      The top and the bottom item (same inset, same title height) must be equally high.
@@ -194,10 +194,10 @@ export default function parityBatch3Test() {
       cylExpectNear('top inset: the width stays', top[0], 0, 2);
       cylExpectNear('bottom inset: the item height', sizes[1][1], Math.max(sizes[5][1], contentAndPadding + props.sideTop), 2);
       cylExpectNear('bottom inset: the width stays', bottom[0], 0, 2);
-      cylExpectNear('left inset: the width grows by it', lead[0], props.sideLeft, 2);
-      cylExpectNear('left inset: the height stays', lead[1], 0, 2);
-      cylExpectNear('right inset: the width grows by it', trail[0], props.sideLeft, 2);
-      cylExpectNear('right inset: the height stays', trail[1], 0, 2);
+      cylExpectNear('left inset: the width grows by it', left[0], props.sideLeft, 2);
+      cylExpectNear('left inset: the height stays', left[1], 0, 2);
+      cylExpectNear('right inset: the width grows by it', right[0], props.sideLeft, 2);
+      cylExpectNear('right inset: the height stays', right[1], 0, 2);
       done();
     });
 
@@ -205,7 +205,7 @@ export default function parityBatch3Test() {
       const driver = await cylMeasured();
       const props = await cylProps(driver);
       const density = display.getDefaultDisplaySync().densityPixels;
-      // [EN] The sizes come from the page's layout rectangles: the bounds the driver reads are clipped to the screen, and a tall image at the edge of the screen reads short. [CN] 尺寸取自页面的布局矩形：驱动读到的边界会被屏幕裁剪，位于屏幕边缘的高图片会读得偏小。
+      // [EN] The sizes come from the page's layout rectangles: the UI driver only finds components that are on screen, so the images need not be. [CN] 尺寸取自页面的布局矩形：UI 驱动只能找到屏幕上的组件，而图片不必在屏幕上。
       const images = (await cylText(driver, 'cyl-p3-accessory-images')).split(';').map((pair: string) => pair.trim().split(' ').map((px: string) => Number(px)));
       expect(images.length === 4 && images.every((pair: number[]) => pair.length === 2 && pair.every((value: number) => Number.isFinite(value)))).assertTrue();
       const sizeOf = (index: number): CYLBox => ({ left: 0, top: 0, right: images[index][0], bottom: images[index][1] });
@@ -244,10 +244,9 @@ export default function parityBatch3Test() {
       cylExpectNear('iconHidden: the item width', hidden[0], shown[0], 1);
       cylExpectNear('iconHidden: the item height', hidden[1], shown[1], 1);
       // [EN] The icon group has the id `<itemId>-icon`; a hidden one is not in the component tree. Both items are on screen after the first read. [CN] 图标组的 id 为 `<itemId>-icon`；被隐藏的不在组件树中。第一次读取后两个条目都在屏幕上。
-      await cylSettledBounds(driver, 'cyl-p3-icon-hidden');
+      const hiddenItem = await cylFind(driver, 'cyl-p3-icon-hidden');
       const shownIcon = await driver.findComponent(ON.id('cyl-p3-icon-shown-icon'));
       const hiddenIcon = await driver.findComponent(ON.id('cyl-p3-icon-hidden-icon'));
-      const hiddenItem = await driver.findComponent(ON.id('cyl-p3-icon-hidden'));
       cylExpect('the icon of the shown item is found by its id', shownIcon !== null && shownIcon !== undefined, 'not found');
       cylExpect('the hidden item is on screen', hiddenItem !== null && hiddenItem !== undefined, 'not found');
       cylExpect('the icon of iconHidden is not visible', hiddenIcon === null || hiddenIcon === undefined, 'the icon group is still in the tree');
@@ -258,7 +257,7 @@ export default function parityBatch3Test() {
       const driver = await cylOpenScreen('testability/pages/ParityBatch3', 'cyl-p3-measure');
       const density = display.getDefaultDisplaySync().densityPixels;
       for (const round of ['first', 'second']) {
-        // [EN] The page may still be settling after the Measure click or an earlier scroll, so the first read is repeated after 700 ms (the second round finds the page still there). [CN] 点击 Measure 或之前的滚动之后页面可能还在稳定，所以第一次读取在 700 ms 后重复一次（第二轮时页面仍在原处）。
+        // [EN] The first read is repeated after 700 ms, so the bounds are read once the page has stopped moving (the second round finds the page still there). [CN] 第一次读取在 700 ms 后重复一次，所以边界是在页面停止移动之后读到的（第二轮时页面仍在原处）。
         const bounds = round === 'first' ? await cylSettledBounds(driver, 'cyl-p3-drag') : await cylBounds(driver, 'cyl-p3-drag');
         const y = Math.round((bounds.top + bounds.bottom) / 2);
         // [EN] The labels keep what the previous round wrote, so the count of ended drags must go up by one: a swipe that never reached the item leaves it as it was. [CN] 标签保留上一轮写入的内容，所以已结束拖动的计数必须加一：没有到达条目的滑动会使其保持不变。
@@ -282,7 +281,7 @@ export default function parityBatch3Test() {
     it('dragMovesView false (control): the drag is reported but the title does not move', 0, async (done: Function) => {
       const driver = await cylOpenScreen('testability/pages/ParityBatch3', 'cyl-p3-measure');
       const density = display.getDefaultDisplaySync().densityPixels;
-      // [EN] The page may still be settling after the Measure click, so the first read is repeated after 700 ms. [CN] 点击 Measure 之后页面可能还在稳定，所以第一次读取在 700 ms 后重复一次。
+      // [EN] The first read is repeated after 700 ms, so the bounds are read once the page has stopped moving. [CN] 第一次读取在 700 ms 后重复一次，所以边界是在页面停止移动之后读到的。
       const bounds = await cylSettledBounds(driver, 'cyl-p3-still');
       const y = Math.round((bounds.top + bounds.bottom) / 2);
       await driver.swipe(Math.round(bounds.left + 10), y, Math.round(bounds.left + 410), y, 800);

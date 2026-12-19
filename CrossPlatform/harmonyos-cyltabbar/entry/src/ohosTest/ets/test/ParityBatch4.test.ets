@@ -31,10 +31,9 @@ function cylExpectLastDelta(name: string, text: string, downPx: number): void {
 /**
  * [EN] `CYLAnimatedItemView.shouldBeginDrag` (veto) and `onItemDragEndWithCancel`. The entry app's page `testability/pages/ParityBatch4`
  *      (pages/ParityBatch4) counts what each draggable item reports; this suite drags every item with the UI driver and reads the counts.
- *      Whether a vertical swipe that starts on an item still scrolls the parent Scroll is NOT tested: the Windows session tried it by hand once on the x86_64 emulator on 2026-12-20 and the result depended on the scroll position. The `cancelled` true path (the system cancels the gesture) is not covered here: no case presses HOME or another system key during a drag.
+ *      Whether a vertical swipe that starts on an item still scrolls the parent Scroll is NOT tested here. The `cancelled` true path (the system cancels the gesture) is not covered here: no case presses HOME or another system key during a drag.
  * [CN] `CYLAnimatedItemView.shouldBeginDrag`（否决）与 `onItemDragEndWithCancel`。entry 应用的 `testability/pages/ParityBatch4` 页面（pages/ParityBatch4）
- *      统计每个可拖动条目上报的内容；本套件用 UI 驱动拖动每个条目并读取计数。从子条目上开始的纵向滑动是否仍会滚动父 Scroll，没有被测试：Windows 会话于 2026-12-20 在 x86_64 模拟器上手动试过一次，
- *      结果取决于滚动位置。`cancelled` 为 true 的路径（系统取消手势）不在此覆盖：没有任何用例在拖动期间按 HOME 或其他系统按键。
+ *      统计每个可拖动条目上报的内容；本套件用 UI 驱动拖动每个条目并读取计数。从子条目上开始的纵向滑动是否仍会滚动父 Scroll，在此没有被测试。`cancelled` 为 true 的路径（系统取消手势）不在此覆盖：没有任何用例在拖动期间按 HOME 或其他系统按键。
  */
 export default function parityBatch4Test() {
   describe('ParityBatch4', () => {
