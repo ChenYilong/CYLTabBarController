@@ -63,6 +63,8 @@ struct DefaultTint {
           .fontSize(16)
           .fontColor('#007AFF')
           .id('cyl-back')
+          .accessibilityGroup(true)
+          .accessibilityText(CYLLocalizedString('Back'))
           .onClick(() => this.getUIContext().getRouter().back())
         Text(CYLLocalizedString('Default tint'))
           .fontSize(17)

@@ -690,7 +690,7 @@ struct Index {
         action: () => this.selectedIndex = this.selectedIndex < 0 ? 0 : (this.selectedIndex + 1) % CYL_TABS.length,
       },
       {
-        id: 'login', title: CYLLocalizedString(this.loggedIn ? '登录状态：已登录' : '登录状态：未登录'), subtitle: CYLLocalizedString('The “Me” tab needs a login (issue #19); tap to toggle'),
+        id: 'login', title: this.loggedIn ? CYLLocalizedString('登录状态：已登录') : CYLLocalizedString('登录状态：未登录'), subtitle: CYLLocalizedString('The “Me” tab needs a login (issue #19); tap to toggle'),
         action: () => {
           this.loggedIn = !this.loggedIn;
           if (!this.loggedIn && this.selectedIndex === 3) {
@@ -890,7 +890,7 @@ struct Index {
   private demoRunScrollSimulation(index: number, quiet: boolean, done?: () => void): void {
     const sim = DEMO_SCROLL_SIMULATIONS[index];
     if (sim.kind === DemoScrollKind.NotApplicable || sim.kind === DemoScrollKind.Manual) {
-      this.toast(sim.kind === DemoScrollKind.Manual ? CYLLocalizedString('手动操作：点击开启滚动隐藏，向下滚动隐藏 TabBar 后按标题操作。预期：TabBar 立即恢复显示。') : `${demoScrollTitle(sim)}: N/A on HarmonyOS`);
+      this.toast(sim.kind === DemoScrollKind.Manual ? CYLLocalizedString('手动操作：点击开启滚动隐藏，向下滚动隐藏 TabBar 后按标题操作。预期：TabBar 立即恢复显示。') : CYLLocalizedString('%@: N/A on HarmonyOS', demoScrollTitle(sim)));
       done?.();
       return;
     }
@@ -1000,11 +1000,12 @@ struct Index {
         action: () => {
           const identifiers = cyl_tabBarItemIdentifiers(this.tabs);
           const lines = identifiers.map((identifier: string) =>
-            `${identifier}: tab and page at index ${cyl_indexOfTabBarItemWithIdentifier(this.tabs, identifier)}`);
+            CYLLocalizedString('%@: tab and page at index %@', identifier, cyl_indexOfTabBarItemWithIdentifier(this.tabs, identifier)));
           const weak = new WeakRef<Object>(this.tabs);
           this.getUIContext().getPromptAction().showDialog({
             title: 'CYLUtils',
-            message: `${lines.join('\n')}\n\nWeak reference: ${weak.deref() !== undefined}\nselected: ${identifiers[this.selectedIndex] ?? 'plus'}\n\nOK selects "message".`,
+            message: `${lines.join('\n')}\n\n${CYLLocalizedString('Weak reference: %@', `${weak.deref() !== undefined}`)}\n` +
+              `${CYLLocalizedString('selected: %@', identifiers[this.selectedIndex] ?? 'plus')}\n\n${CYLLocalizedString('OK selects "message".')}`,
             buttons: [{ text: CYLLocalizedString('OK'), color: '#007AFF' }],
           }).then(() => cyl_selectTabBarItemWithIdentifier(DEMO_MESSAGE)).catch(() => {});
         },
@@ -1106,8 +1107,11 @@ struct Index {
         subtitle: CYLLocalizedString('stopAnimation and showAnimationLastFrame'),
         action: () => this.push('pages/ParityBatch5', {} as DemoPushParams),
       } as DemoRow] } as DemoSection] : []),
-      // [EN] HarmonyOS parity batches 2 to 5 (PRs 884 to 887): the controller readout, layout props, drag callbacks and stop / last frame (built; checked on the emulator by the `ParityBatchN` tests).
-      // [CN] 鸿蒙对等批次 2 至 5（PR 884 至 887）：控制器读数、布局属性、拖动回调与停止 / 最后一帧（已编译；由 `ParityBatchN` 测试在模拟器上验证）。
+      // [EN] HarmonyOS parity batches 2 to 5 (PRs 884 to 887): the controller readout, layout props, drag callbacks and stop / last frame (built). The members are covered by the `ParityBatchN`
+      //      ohosTests on the per-batch pages (`ParityBatch2` to `ParityBatch5`); this combined page was driven by hand (uitest, emulator) by the Windows session
+      //      on 2026-12-20, and no ohosTest drives it.
+      // [CN] 鸿蒙对等批次 2 至 5（PR 884 至 887）：控制器读数、布局属性、拖动回调与停止 / 最后一帧（已编译）。这些成员由各批次页面（`ParityBatch2` 至 `ParityBatch5`）上的
+      //      `ParityBatchN` ohosTest 覆盖；本合并页面由 Windows 会话于 2026-12-20 在模拟器上用 uitest 手动操作过，没有 ohosTest 驱动它。
       ...(page === DEMO_CITY ? [{ title: CYLLocalizedString('HarmonyOS parity batches 2 to 5'), rows: [{
         id: 'parity-batch-2-5', title: CYLLocalizedString('HarmonyOS parity batches 2 to 5'),
         subtitle: CYLLocalizedString('Controller readout, alignment, insets, accessory size, icon hidden, drag veto, stop and last frame'),
@@ -1417,11 +1421,11 @@ struct Index {
           }
         },
         didLongPress: (index: number, identifier: string) => this.toast(CYLLocalizedString('长按了「%@」', identifier)),
-        didDoubleTap: (index: number, identifier: string) => this.toast(`Double tap: ${identifier} (${index})`),
+        didDoubleTap: (index: number, identifier: string) => this.toast(CYLLocalizedString('Double tap: %@ (%@)', identifier, index)),
         loginRequiredTabBarItemIdentifiers: [DEMO_ME],
         presentLogin: (index: number, identifier: string, completion: (loggedIn: boolean) => void) => {
           this.getUIContext().getPromptAction().showDialog({
-            title: CYLLocalizedString('登录'), message: `"${identifier}" needs a login (issue #19)`,
+            title: CYLLocalizedString('登录'), message: CYLLocalizedString('"%@" needs a login (issue #19)', identifier),
             buttons: [{ text: CYLLocalizedString('取消'), color: '#8A8A8E' }, { text: CYLLocalizedString('登录'), color: '#007AFF' }],
           }).then((result: promptAction.ShowDialogSuccessResponse) => {
             const ok = result.index === 1;
@@ -1455,7 +1459,7 @@ struct Index {
           // [EN] Item 5: the badge goes up by one per tap. [CN] 第 5 项：每次点击角标加 1。
           this.plusBadge += 1;
           this.plusButtonBadge.showBadgeValue(`${this.plusBadge}`);
-          this.toast(`Post tapped (${this.plusBadge - 1})`);
+          this.toast(CYLLocalizedString('Post tapped (%@)', this.plusBadge - 1));
         },
         pageBuilder: (index: number, identifier: string) => {
           this.cylPage(index, identifier)

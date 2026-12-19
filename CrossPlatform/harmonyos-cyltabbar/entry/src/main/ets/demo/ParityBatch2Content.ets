@@ -104,7 +104,7 @@ export struct ParityBatch2Content {
 
         this.caption(CYLLocalizedString('countdownState (0 idle, 1 running, 2 finished) / countdownRemainingSeconds'))
         CYLAnimatedItemView({
-          itemTitle: '', itemAccessibilityText: CYLLocalizedString('Countdown item'), itemStyle: CYLAnimatedItemStyle.Countdown, countdownDuration: 20,
+          itemTitle: '', itemStyle: CYLAnimatedItemStyle.Countdown, countdownDuration: 20,
           countdownIdleTitle: CYLLocalizedString('Get code'), countdownRunningTitleFormat: CYLLocalizedString('%d s left'), countdownFinishedTitle: CYLLocalizedString('Resend'), controller: this.countdown,
         })
           .id('cyl-p2-countdown-item')

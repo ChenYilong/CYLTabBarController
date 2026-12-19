@@ -77,6 +77,8 @@ struct RiveAndPag {
           .fontSize(16)
           .fontColor('#007AFF')
           .id('cyl-back')
+          .accessibilityGroup(true)
+          .accessibilityText(CYLLocalizedString('Back'))
           .onClick(() => this.getUIContext().getRouter().back())
         Text(CYLLocalizedString('Rive and PAG'))
           .fontSize(17)
@@ -104,6 +106,7 @@ struct RiveAndPag {
           .layoutWeight(1)
         Toggle({ type: ToggleType.Switch, isOn: this.showsPag })
           .id('cyl-pag-show')
+          .accessibilityText(CYLLocalizedString('PAG file: plain and tinted'))
           .onChange((isOn: boolean) => {
             if (isOn) {
               CYLAnimatedItemPAG.register();
