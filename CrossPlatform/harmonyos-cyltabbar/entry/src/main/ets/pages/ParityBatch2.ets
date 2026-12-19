@@ -4,7 +4,7 @@ import { ParityBatch2Content } from '../demo/ParityBatch2Content';
 /**
  * [EN] HarmonyOS parity batch 2: the demo page. The content is `demo/ParityBatch2Content`, which the ohosTest fixture page
  *      (`testability/pages/ParityBatch2`) shows too. Open it with `cylScreen parity-batch-2`.
- * [CN] 鸿蒙对等批次 2：演示页。内容是 `demo/ParityBatch2Content`，ohosTest 的回退页面（`testability/pages/ParityBatch2`）也显示它。
+ * [CN] 鸿蒙对等批次 2：演示页。内容是 `demo/ParityBatch2Content`，ohosTest 的夹具页面（`testability/pages/ParityBatch2`）也显示它。
  *      用 `cylScreen parity-batch-2` 打开。
  */
 @Entry

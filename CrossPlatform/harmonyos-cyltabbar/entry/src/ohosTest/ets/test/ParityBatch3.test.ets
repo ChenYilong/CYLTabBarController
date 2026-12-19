@@ -20,7 +20,7 @@ function cylNumbers(text: string): number[] {
  * [EN] The values the page gave its items (vp), read from its `cyl-p3-props` label: item width, insets top / bottom / left / right, accessory width / height / small side,
  *      one-sided inset top / left. The expectations take these numbers from the page; the constants asserted are the default accessory side, 18 vp (the documented default of
  *      `accessoryWidth` / `accessoryHeight` in `CYLAnimatedItemView.ets`), and the minimum item height, 44 vp.
- * [CN] 页面传给各条目的值（vp），从其 `cyl-p3-props` 标签读取：条目宽度、四个内边距、附件宽 / 高 / 小边长、
+ * [CN] 页面传给各条目的值（vp），从其 `cyl-p3-props` 标签读取：条目宽度、四个内边距 top / bottom / left / right、附件宽 / 高 / 小边长、
  *      单边内边距 top / left。期望值从页面取这些数字；断言的常量是默认附件边长 18 vp（`CYLAnimatedItemView.ets` 中 `accessoryWidth` / `accessoryHeight` 的文档化默认值）与最小条目高度 44 vp。
  */
 interface CYLP3Props {
@@ -69,18 +69,18 @@ async function cylProps(driver: Driver): Promise<CYLP3Props> {
 
 /**
  * [EN] The layout props of `CYLAnimatedItemView` (`alignment`, `contentInset…`, `accessoryWidth` / `accessoryHeight`, `iconHidden`,
- *      `dragMovesView`). The page, the fixture page `testability/pages/ParityBatch3` of the ohosTest module (it shows the entry app's demo content in the test ability's window), measures its items and writes values into labels (px unless a label says otherwise);
+ *      `dragMovesView`). The page, the fixture page `testability/pages/ParityBatch3` of the ohosTest module (it shows the entry app's demo content in the test ability's window), measures its items and writes values into labels;
  *      this suite opens it, presses Measure, reads the labels and the components' bounds and compares them in vp (px / display density). Tolerance 2 vp unless a check says otherwise.
  *      A case opens the page when its Measure button is not on screen, otherwise it keeps the open page.
- *      The cases write only the Measure labels and move nothing except the drag cases; they may run in any order.
+ *      Apart from the two drag cases, which move an item and change the drag labels, the cases change only the labels that Measure writes and the scroll position of the page; they may run in any order.
  *      Left-to-right only: the page is not mirrored, so a swapped left / right shows as a wrong sign in the inset case.
- *      The constants of the item that are asserted: the default accessory side (18 vp) and a minimum item height of 44 vp (the Edges item is checked to be taller); the other numbers are measured on the page. A sizesToContent item's accessory box is at least 44 x 44 vp (`constraintSize`
+ *      The constants of the item that are asserted: the default accessory side (18 vp) and a minimum item height of 44 vp (the Edges item is checked to be taller); the other numbers are read from the page. A sizesToContent item's accessory box is at least 44 x 44 vp (`constraintSize`
  *      in `cylAccessory`), so an accessory side below 44 vp changes the image but not the item's size; the cases derive that box from a
  *      default item on the page.
- * [CN] `CYLAnimatedItemView` 的布局属性（`alignment`、`contentInset…`、`accessoryWidth` / `accessoryHeight`、`iconHidden`、`dragMovesView`）。该页，即 ohosTest 模块的夹具页面 `testability/pages/ParityBatch3`（在测试 ability 的窗口中显示 entry 应用的演示内容），测量各条目并把数值写入标签（除非标签另有说明，单位为 px）；
+ * [CN] `CYLAnimatedItemView` 的布局属性（`alignment`、`contentInset…`、`accessoryWidth` / `accessoryHeight`、`iconHidden`、`dragMovesView`）。该页，即 ohosTest 模块的夹具页面 `testability/pages/ParityBatch3`（在测试 ability 的窗口中显示 entry 应用的演示内容），测量各条目并把值写入标签；
  *      本套件打开该页，点 Measure，读取标签与组件边界，并以 vp（px / 屏幕密度）比较。容差 2 vp，除非某项检查另有说明。用例在 Measure 按钮不在屏幕上时打开页面，否则沿用已打开的页面。
- *      用例只写入 Measure 的标签，除拖动用例外不移动任何东西；可任意顺序运行。仅限从左到右：页面不镜像，所以左 / 右互换会在内边距用例中表现为符号错误。
- *      断言的条目常量：默认附件边长（18 vp）与 44 vp 的最小条目高度（检查 Edges 条目高于它）；其他数字取自页面的测量。sizesToContent 条目的附件框至少 44 x 44 vp（`cylAccessory` 中的 `constraintSize`），所以小于 44 vp 的附件边长只改变图片、不改变条目大小；
+ *      除两个拖动用例（它们移动条目并改变拖动标签）外，用例只改变 Measure 写入的标签与页面的滚动位置；可任意顺序运行。仅限从左到右：页面不镜像，所以左 / 右互换会在内边距用例中表现为符号错误。
+ *      断言的条目常量：默认附件边长（18 vp）与 44 vp 的最小条目高度（检查 Edges 条目高于它）；其他数字从页面读取。sizesToContent 条目的附件框至少 44 x 44 vp（`cylAccessory` 中的 `constraintSize`），所以小于 44 vp 的附件边长只改变图片、不改变条目大小；
  *      用例用页面上的默认条目推出该框。
  */
 export default function parityBatch3Test() {
@@ -178,7 +178,7 @@ export default function parityBatch3Test() {
       const props = await cylProps(driver);
       const density = display.getDefaultDisplaySync().densityPixels;
       const contentAndPadding = await cylContentAndPadding(driver, props, density);
-      // [EN] The page measures the four one-sided items and, next to them, the same items without insets; the width of a left / right item grows by the inset (within 2 vp), and the height of a top / bottom item follows the rule below (the title's place per edge is the case above). [CN] 页面测量四个单边内边距条目，以及紧挨着的无内边距的同样条目；左 / 右条目的宽度增加该内边距（误差 2 vp 以内），上 / 下条目的高度遵循下面的规则（标题在各边的位置见上一个用例）。
+      // [EN] The page measures the four one-sided items and the same items without insets (`cyl-p3-side-ref-*`); the width of a left / right item grows by the inset (within 2 vp), and the height of a top / bottom item follows the rule below (the title's place per edge is checked in the case 'the four insets together'). [CN] 页面测量四个单边内边距条目，以及无内边距的同样条目（`cyl-p3-side-ref-*`）；左 / 右条目的宽度增加该内边距（误差 2 vp 以内），上 / 下条目的高度遵循下面的规则（标题在各边的位置在用例 'the four insets together' 中检查）。
       const sizes = (await cylText(driver, 'cyl-p3-side-sizes')).split(';').map((pair: string) => pair.trim().split(' ').map((px: string) => Number(px) / density));
       console.info(`[ParityBatch3] side items w h (vp): ${JSON.stringify(sizes)}`);
       expect(sizes.length === 8 && sizes.every((pair: number[]) => pair.length === 2 && pair.every((value: number) => Number.isFinite(value)))).assertTrue();
@@ -245,7 +245,7 @@ export default function parityBatch3Test() {
       console.info(`[ParityBatch3] icon hidden ${hidden} px, shown ${shown} px`);
       cylExpectNear('iconHidden: the item width', hidden[0], shown[0], 1);
       cylExpectNear('iconHidden: the item height', hidden[1], shown[1], 1);
-      // [EN] The icon group has the id `<itemId>-icon`; the UI driver does not report the icon group of an item with `iconHidden` (and does report the shown one). The sizes above come from labels at the top of the page, and the two items are in one row below them; `cylSettledBounds` reads the bounds twice, 700 ms apart: the icon lookups only see what is on screen. [CN] 图标组的 id 为 `<itemId>-icon`；UI 驱动不会报告 `iconHidden` 条目的图标组（而会报告显示的那个）。上面的尺寸来自页面顶部的标签；两个条目在它们下方的同一行；`cylSettledBounds` 间隔 700 ms 读取两次边界：图标查找只能看到屏幕上的内容。
+      // [EN] The icon group has the id `<itemId>-icon`; the UI driver does not report the icon group of an item with `iconHidden` (and does report the shown one). The sizes above come from labels at the top of the page, and the two items are in one row below them; `cylSettledBounds` reads the bounds twice, 700 ms apart. The icon lookups only see what is on screen. [CN] 图标组的 id 为 `<itemId>-icon`；UI 驱动不会报告 `iconHidden` 条目的图标组（而会报告显示的那个）。上面的尺寸来自页面顶部的标签；两个条目在它们下方的同一行；`cylSettledBounds` 间隔 700 ms 读取两次边界。图标查找只能看到屏幕上的内容。
       const settled = await cylSettledBounds(driver, 'cyl-p3-icon-hidden');
       const shownIcon = await driver.findComponent(ON.id('cyl-p3-icon-shown-icon'));
       const hiddenIcon = await driver.findComponent(ON.id('cyl-p3-icon-hidden-icon'));
@@ -259,7 +259,7 @@ export default function parityBatch3Test() {
       const driver = await cylOpenScreen('testability/pages/ParityBatch3', 'cyl-p3-measure');
       const density = display.getDefaultDisplaySync().densityPixels;
       for (const round of ['first', 'second']) {
-        // [EN] The first read is repeated after 700 ms. [CN] 第一次读取在 700 ms 后重复一次。
+        // [EN] In the first round the read is repeated after 700 ms. [CN] 第一轮中的读取在 700 ms 后重复一次。
         const bounds = round === 'first' ? await cylSettledBounds(driver, 'cyl-p3-drag') : await cylBounds(driver, 'cyl-p3-drag');
         const y = Math.round((bounds.top + bounds.bottom) / 2);
         // [EN] The labels keep what the previous round wrote, so the count of ended drags must go up by one: a swipe that never reached the item leaves it as it was. [CN] 标签保留上一轮写入的内容，所以已结束拖动的计数必须加一：没有到达条目的滑动会使其保持不变。

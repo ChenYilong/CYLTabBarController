@@ -6,10 +6,10 @@ import { cylClick, cylOpenScreen, cylText, cylWaitText } from './ParityTestSuppo
  * [EN] The parent-readable state of `CYLAnimatedItemController` (`animationReady`, `animationFailed`, `animationRestartCount`,
  *      `countdownState`, `countdownRemainingSeconds`). The first case reads a controller in the test process; the others drive
  *      the fixture page `testability/pages/ParityBatch2` of the ohosTest module (it shows the entry app's demo content in the test ability's window), which polls the controllers of its items into labels, with the UI driver.
- *      The cases share one page (opened by the first of them, kept for the rest) and run in file order; each case that needs a countdown starts it itself.
+ *      Every case after the first opens the fixture page when its probe label `cyl-p2-ready` is not on screen and otherwise keeps the open page; they run in file order, and each case that needs a countdown starts it itself.
  * [CN] `CYLAnimatedItemController` 供父组件读取的状态（`animationReady`、`animationFailed`、`animationRestartCount`、`countdownState`、`countdownRemainingSeconds`）。第一个用例在测试进程中读取控制器；其余用例用 UI 驱动操作
- *      ohosTest 模块的夹具页面 `testability/pages/ParityBatch2`（在测试 ability 的窗口中显示 entry 应用的演示内容），该页轮询各条目的控制器并写入标签。各用例共用一个页面（由第一个用例打开，
- *      其余沿用），按文件顺序运行；每个需要倒计时的用例都自己启动它。
+ *      ohosTest 模块的夹具页面 `testability/pages/ParityBatch2`（在测试 ability 的窗口中显示 entry 应用的演示内容），该页轮询各条目的控制器并写入标签。第一个用例之后的每个用例，在其探测标签 `cyl-p2-ready` 不在屏幕上时打开夹具页面，
+ *      否则沿用已打开的页面；按文件顺序运行；每个需要倒计时的用例都自己启动它。
  */
 export default function parityBatch2Test() {
   describe('ParityBatch2', () => {

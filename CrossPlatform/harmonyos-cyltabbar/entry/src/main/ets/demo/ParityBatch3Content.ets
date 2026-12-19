@@ -50,7 +50,7 @@ const CYL_P3_ACCESSORY_SMALL: number = 28;
 const CYL_P3_SIDE_TOP: number = 40;
 const CYL_P3_SIDE_LEFT: number = 20;
 
-/** [EN] One label row: the text, the value and the id. [CN] 一个标签行：文字、数值与 id。 */
+/** [EN] One label row: the label text, the value and the id of the value text. [CN] 一个标签行：标签文字、值与值文本的 id。 */
 interface CYLP3Row {
   label: string;
   value: string;
@@ -60,12 +60,12 @@ interface CYLP3Row {
 /**
  * [EN] HarmonyOS parity batch 3: the layout props of `CYLAnimatedItemView`: `alignment` (Center / Leading), `contentInsetTop /
  *      Bottom / Left / Right`, `accessoryWidth` / `accessoryHeight`, `iconHidden` and `dragMovesView`. The page measures its items
- *      (the button "Measure", also run once after 1 s) and writes values into labels (px unless a label says otherwise; ids `cyl-p3-*`): a title's distance from the
+ *      (the button "Measure", also run once after 1 s) and writes values into labels (ids `cyl-p3-*`): a title's distance from the
  *      item's leading edge, the size of items that fit their content, and, for the drag item, what a drag reports and where the item is
  *      during and after the drag. Shown by pages/ParityBatch3 (`cylScreen parity-batch-3`) and by the ohosTest fixture page; `ParityBatch3.test` (ohosTest) reads the labels.
  * [CN] 鸿蒙对等批次 3：`CYLAnimatedItemView` 的布局属性：`alignment`（居中 / 靠前缘）、`contentInsetTop / Bottom / Left / Right`、
- *      `accessoryWidth` / `accessoryHeight`、`iconHidden`、`dragMovesView`。页面测量各条目（按钮 “Measure”，1 秒后也自动运行一次），把数值写入标签
- *      （除非标签另有说明，单位为 px；id `cyl-p3-*`）：标题到条目前缘的距离、随内容大小的条目的尺寸，以及拖动条目上报的内容和拖动中与拖动后条目的位置。由 pages/ParityBatch3（`cylScreen parity-batch-3`）与 ohosTest 的回退页面显示；
+ *      `accessoryWidth` / `accessoryHeight`、`iconHidden`、`dragMovesView`。页面测量各条目（按钮 “Measure”，1 秒后也自动运行一次），把值写入标签
+ *      （id `cyl-p3-*`）：标题到条目前缘的距离、随内容大小的条目的尺寸，以及拖动条目上报的内容和拖动中与拖动后条目的位置。由 pages/ParityBatch3（`cylScreen parity-batch-3`）与 ohosTest 的夹具页面显示；
  *      `ParityBatch3.test`（ohosTest）读取这些标签。
  */
 @Component
@@ -361,7 +361,7 @@ export struct ParityBatch3Content {
         this.value({ label: CYLLocalizedString('default item w / h (px)'), value: `${this.accDefaultW} / ${this.accDefaultH}`, id: 'cyl-p3-accessory-default-size' })
         this.value({ label: CYLLocalizedString('accessory images 80 x 60, 28 x 28, default, and the default box: w h (px)'), value: this.accImages, id: 'cyl-p3-accessory-images' })
         this.value({ label: CYLLocalizedString('28 x 28 item w / h (px)'), value: `${this.accSmallW} / ${this.accSmallH}`, id: 'cyl-p3-accessory-small-size' })
-        // [EN] On the x86_64 emulator the scroll search of the test does not reach the last rows of this page, so the page ends with this spacer and the rows a case reads are placed above it. [CN] 在 x86_64 模拟器上，测试的滚动查找到不了本页的最后几行，所以页面以这个空白块结束，用例读取的行都放在它之上。
+        // [EN] The page ends with this 500 vp spacer, so no row that a case reads is within the last 500 vp of the scrolled content. [CN] 页面以这个 500 vp 的空白块结束，所以用例读取的行都不在滚动内容最后的 500 vp 之内。
         Column().width('100%').height(500).accessibilityLevel('no')
       }
       .width('100%')

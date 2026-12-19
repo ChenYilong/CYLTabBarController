@@ -64,16 +64,16 @@ export function cylExpect(what: string, condition: boolean, detail: string): voi
 }
 
 /**
- * [EN] Shows the fixture page `url` (a page of the demo content, registered in test_pages.json) in the test ability's window through its router,
+ * [EN] Shows the fixture page `url` (a page of the ohosTest module that wraps the demo content of the entry module, registered in test_pages.json) in the test ability's window through its router,
  *      unless the page's `probeId` label is already on screen, and returns the UI driver. The demo is not started as a second ability: launching the entry
  *      ability from inside the test run blocks the shared process (THREAD_BLOCK_6S, "App died").
- * [CN] 通过路由在测试 Ability 的窗口中显示回退页面 `url`（演示内容页，已在 test_pages.json 注册），除非该页的 `probeId` 标签已在屏幕上；返回 UI 驱动。
+ * [CN] 通过路由在测试 Ability 的窗口中显示夹具页面 `url`（ohosTest 模块中包装 entry 模块演示内容的页面，已在 test_pages.json 注册），除非该页的 `probeId` 标签已在屏幕上；返回 UI 驱动。
  *      不把演示作为第二个 Ability 启动：在测试运行中启动 entry Ability 会使共用的进程卡死（THREAD_BLOCK_6S，“App died”）。
  */
 export async function cylOpenScreen(url: string, probeId: string): Promise<Driver> {
   cylCaseStart = Date.now();
   const driver = Driver.create();
-  // [EN] No scrolling here: the probe is at the top, and searching a page that is not open would run into the 15 s limit of a case. [CN] 这里不滚动：探测标签在页面顶部，在未打开的页面上搜索会撞上用例的 15 秒限制。
+  // [EN] No scrolling here: the probe label is near the top of the page, so `findComponent` alone is enough. [CN] 这里不滚动：探测标签靠近页面顶部，直接查找即可。
   const probe = await driver.findComponent(ON.id(probeId));
   if (probe === null || probe === undefined) {
     const uiContext = AppStorage.get<UIContext>('cylTestUIContext');
@@ -149,8 +149,7 @@ export function cylCount(text: string, name: string): number {
 }
 
 /**
- * [EN] The bounds (px) of the component `id` once the page has stopped scrolling: after a scroll search the first read can be taken
- *      while the list still moves, so it is read again after 700 ms. [CN] 页面停止滚动后组件 `id` 的边界（px）：滚动查找后第一次读取时列表可能还在滚动，因此 700 ms 后再读一次。
+ * [EN] The bounds (px) of the component `id`: reads the bounds, waits 700 ms and reads them again; returns the second read. [CN] 组件 `id` 的边界（px）：读取边界，等待 700 ms，再读一次；返回第二次读取的结果。
  */
 export async function cylSettledBounds(driver: Driver, id: string): Promise<Rect> {
   await cylBounds(driver, id);
