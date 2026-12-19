@@ -19,6 +19,8 @@ interface CYLP2Row {
 export struct ParityBatch2Content {
   @State ready: string = '?';
   @State failed: string = '?';
+  @State loadedFailed: string = '?';
+  @State missingReady: string = '?';
   @State restarts: string = '?';
   @State cdState: string = '?';
   @State cdRemaining: string = '?';
@@ -42,6 +44,8 @@ export struct ParityBatch2Content {
   private poll(): void {
     this.ready = `${this.loaded.animationReady}`;
     this.failed = `${this.missing.animationFailed}`;
+    this.loadedFailed = `${this.loaded.animationFailed}`;
+    this.missingReady = `${this.missing.animationReady}`;
     this.restarts = `${this.loaded.animationRestartCount}`;
     this.cdState = `${this.countdown.countdownState}`;
     this.cdRemaining = `${this.countdown.countdownRemainingSeconds}`;
@@ -84,6 +88,7 @@ export struct ParityBatch2Content {
         .width('100%')
         this.row({ label: 'animationReady', value: this.ready, id: 'cyl-p2-ready' })
         this.row({ label: 'animationRestartCount', value: this.restarts, id: 'cyl-p2-restarts' })
+        this.row({ label: 'animationFailed (the loaded one)', value: this.loadedFailed, id: 'cyl-p2-loaded-failed' })
 
         this.caption('animationFailed (a file that does not exist)')
         CYLAnimatedItemView({
@@ -92,6 +97,7 @@ export struct ParityBatch2Content {
         })
           .id('cyl-p2-missing-item')
         this.row({ label: 'animationFailed', value: this.failed, id: 'cyl-p2-failed' })
+        this.row({ label: 'animationReady (the missing one)', value: this.missingReady, id: 'cyl-p2-missing-ready' })
 
         this.caption('countdownState (0 idle, 1 running, 2 finished) / countdownRemainingSeconds')
         CYLAnimatedItemView({

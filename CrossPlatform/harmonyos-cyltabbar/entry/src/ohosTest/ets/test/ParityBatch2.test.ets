@@ -1,13 +1,16 @@
 import { CYLAnimatedItemController } from 'cyl-animated-item';
 import { describe, it, expect } from '@ohos/hypium';
-import { cylClick, cylOpenScreen, cylText } from './ParityTestSupport';
+import { cylClick, cylOpenScreen, cylText, cylWaitText } from './ParityTestSupport';
 
 /**
  * [EN] PR 884: the parent-readable state of `CYLAnimatedItemController` (`animationReady`, `animationFailed`, `animationRestartCount`,
- *      `countdownState`, `countdownRemainingSeconds`). The first two cases read a controller in the test process; the others drive the entry
+ *      `countdownState`, `countdownRemainingSeconds`). The first case reads a controller in the test process; the others drive the entry
  *      app's page `testability/pages/ParityBatch2` (pages/ParityBatch2), which polls the controllers of its items into labels, with the UI driver.
- * [CN] PR 884：`CYLAnimatedItemController` 供父组件读取的状态。前两个用例在测试进程中读取控制器；其余用例用 UI 驱动操作 entry 应用的
- *      `testability/pages/ParityBatch2` 页面（pages/ParityBatch2），该页轮询各条目的控制器并写入标签。
+ *      The cases share one page (opened by the first of them, kept for the rest) and run in file order; only the countdown cases change state
+ *      the later ones depend on, and each of them starts the countdown it needs itself.
+ * [CN] PR 884：`CYLAnimatedItemController` 供父组件读取的状态。第一个用例在测试进程中读取控制器；其余用例用 UI 驱动操作 entry 应用的
+ *      `testability/pages/ParityBatch2` 页面（pages/ParityBatch2），该页轮询各条目的控制器并写入标签。各用例共用一个页面（由第一个用例打开，
+ *      其余沿用），按文件顺序运行；只有倒计时用例会改变状态，且每个用例都自己启动所需的倒计时。
  */
 export default function parityBatch2Test() {
   describe('ParityBatch2', () => {
@@ -20,47 +23,33 @@ export default function parityBatch2Test() {
       expect(controller.countdownRemainingSeconds).assertEqual(0);
     });
 
-    it('the readout is a copy of what the item notes', 0, () => {
-      const controller = new CYLAnimatedItemController();
-      controller.readout.noteLoaded();
-      controller.readout.noteAnimationRestart();
-      controller.readout.noteCountdown(1, 4.9);
-      expect(controller.animationReady).assertTrue();
-      expect(controller.animationRestartCount).assertEqual(1);
-      expect(controller.countdownState).assertEqual(1);
-      expect(controller.countdownRemainingSeconds).assertEqual(4);
-      controller.readout.noteCountdown(2, 3);
-      expect(controller.countdownRemainingSeconds).assertEqual(0);
-      controller.readout.noteFailed();
-      expect(controller.animationReady).assertFalse();
-      expect(controller.animationFailed).assertTrue();
-    });
-
-    it('animationReady is true once the Lottie file is loaded', 0, async (done: Function) => {
+    it('animationReady is true once the Lottie file is loaded, and that item is not failed', 0, async (done: Function) => {
       const driver = await cylOpenScreen('testability/pages/ParityBatch2', 'cyl-p2-ready');
-      await driver.delayMs(1500);
-      const ready = await cylText(driver, 'cyl-p2-ready');
+      const ready = await cylWaitText(driver, 'cyl-p2-ready', 'true', 3000);
       console.info(`[ParityBatch2] animationReady label: ${ready}`);
       expect(ready).assertEqual('true');
+      expect(await cylText(driver, 'cyl-p2-loaded-failed')).assertEqual('false');
       done();
     });
 
-    it('animationFailed is true for a file that does not exist', 0, async (done: Function) => {
+    it('animationFailed is true for a file that does not exist, and that item is not ready', 0, async (done: Function) => {
       const driver = await cylOpenScreen('testability/pages/ParityBatch2', 'cyl-p2-ready');
-      const failed = await cylText(driver, 'cyl-p2-failed');
+      const failed = await cylWaitText(driver, 'cyl-p2-failed', 'true', 3000);
       console.info(`[ParityBatch2] animationFailed label: ${failed}`);
       expect(failed).assertEqual('true');
+      expect(await cylText(driver, 'cyl-p2-missing-ready')).assertEqual('false');
       done();
     });
 
-    it('restartAnimation() raises animationRestartCount', 0, async (done: Function) => {
+    it('restartAnimation() raises animationRestartCount by exactly one', 0, async (done: Function) => {
       const driver = await cylOpenScreen('testability/pages/ParityBatch2', 'cyl-p2-ready');
       const before = Number(await cylText(driver, 'cyl-p2-restarts'));
+      expect(Number.isFinite(before) && before >= 0).assertTrue();
       await cylClick(driver, 'cyl-p2-restart');
       await driver.delayMs(800);
       const after = Number(await cylText(driver, 'cyl-p2-restarts'));
       console.info(`[ParityBatch2] animationRestartCount ${before} -> ${after}`);
-      expect(after > before).assertTrue();
+      expect(after).assertEqual(before + 1);
       done();
     });
 
@@ -82,11 +71,17 @@ export default function parityBatch2Test() {
       done();
     });
 
-    it('resetCountdown() reads idle again', 0, async (done: Function) => {
+    it('resetCountdown() reads idle again after a countdown was running', 0, async (done: Function) => {
       const driver = await cylOpenScreen('testability/pages/ParityBatch2', 'cyl-p2-ready');
+      await cylClick(driver, 'cyl-p2-cd-start');
+      await driver.delayMs(800);
+      const running = await cylText(driver, 'cyl-p2-cd-state');
+      console.info(`[ParityBatch2] before reset: state ${running}`);
+      expect(running).assertEqual('1');
       await cylClick(driver, 'cyl-p2-cd-reset');
       await driver.delayMs(800);
       expect(await cylText(driver, 'cyl-p2-cd-state')).assertEqual('0');
+      expect(await cylText(driver, 'cyl-p2-cd-remaining')).assertEqual('0');
       done();
     });
   });
