@@ -27,7 +27,7 @@ struct ContentInset {
     }
     .layoutWeight(1)
     .accessibilityGroup(true)
-    .accessibilityText(label)
+    .accessibilityText(`${style === CYLAnimatedItemBackgroundStyle.flat ? CYLLocalizedString('Flat item') : CYLLocalizedString('Liquid Glass item')}, ${label}`)
   }
 
   build() {

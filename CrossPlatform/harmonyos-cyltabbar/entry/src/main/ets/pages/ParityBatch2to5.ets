@@ -19,10 +19,10 @@ const CYL_PARITY_LOTTIE: string = 'lottie/green_lottie_tab_home.json';
 @Entry
 @Component
 struct ParityBatch2to5 {
-  @State readoutText: string = 'not read yet';
-  @State countdownText: string = 'tick -';
+  @State readoutText: string = CYLLocalizedString('not read yet');
+  @State countdownText: string = CYLLocalizedString('tick -');
   @State allowDrag: boolean = true;
-  @State dragLog: string = 'no drag yet';
+  @State dragLog: string = CYLLocalizedString('no drag yet');
   private readoutController: CYLAnimatedItemController = new CYLAnimatedItemController();
   private countdownController: CYLAnimatedItemController = new CYLAnimatedItemController();
   private holdController: CYLAnimatedItemController = new CYLAnimatedItemController();
@@ -52,6 +52,8 @@ struct ParityBatch2to5 {
             .fontSize(16)
             .fontColor('#007AFF')
             .id('cyl-back')
+            .accessibilityGroup(true)
+            .accessibilityText(CYLLocalizedString('Back'))
             .onClick(() => this.getUIContext().getRouter().back())
           Text(CYLLocalizedString('HarmonyOS parity batches 2 to 5'))
             .fontSize(17)
@@ -66,9 +68,9 @@ struct ParityBatch2to5 {
         .backgroundColor($r('app.color.cyl_bar_background'))
 
         // [EN] Batch 2: the controller's readout. [CN] 批次 2：控制器读数。
-        this.caption('batch 2: controller.animationReady / animationFailed / animationRestartCount')
+        this.caption(CYLLocalizedString('batch 2: controller.animationReady / animationFailed / animationRestartCount'))
         CYLAnimatedItemView({
-          itemTitle: 'readout',
+          itemTitle: CYLLocalizedString('readout'), itemAccessibilityText: CYLLocalizedString('readout'),
           image: $r('app.media.home_highlight'),
           animationUrl: CYL_PARITY_LOTTIE,
           iconSize: 56,
@@ -77,44 +79,53 @@ struct ParityBatch2to5 {
         })
           .id('cyl-p2-readout-item')
         Row({ space: 8 }) {
-          Button('Read').id('cyl-p2-read').onClick(() => {
+          Button(CYLLocalizedString('Read')).accessibilityText(CYLLocalizedString('Read')).id('cyl-p2-read').onClick(() => {
             const c: CYLAnimatedItemController = this.readoutController;
             this.readoutText = `ready ${c.animationReady}, failed ${c.animationFailed}, restarts ${c.animationRestartCount}`;
           })
-          Button('Restart').id('cyl-p2-restart').onClick(() => this.readoutController.restartAnimation())
-          Text(this.readoutText).id('cyl-p2-readout').fontSize(13)
+          Button(CYLLocalizedString('Restart')).accessibilityText(CYLLocalizedString('Restart')).id('cyl-p2-restart').onClick(() => this.readoutController.restartAnimation())
+          Text(this.readoutText).id('cyl-p2-readout').fontSize(13).accessibilityGroup(true).accessibilityText(this.readoutText)
         }
 
-        this.caption('batch 2: controller.countdownState / countdownRemainingSeconds (0 idle, 1 running, 2 finished)')
+        this.caption(CYLLocalizedString('batch 2: controller.countdownState / countdownRemainingSeconds (0 idle, 1 running, 2 finished)'))
         CYLAnimatedItemView({
           itemTitle: '',
           itemStyle: CYLAnimatedItemStyle.Countdown,
           countdownDuration: 20,
-          countdownIdleTitle: 'Get code',
-          countdownRunningTitleFormat: '%d s left',
-          countdownFinishedTitle: 'Resend',
+          countdownIdleTitle: CYLLocalizedString('Get code'),
+          countdownRunningTitleFormat: CYLLocalizedString('%d s left'),
+          countdownFinishedTitle: CYLLocalizedString('Resend'),
           controller: this.countdownController,
           onCountdownTick: (_remaining: number) => {
             this.countdownText = this.readCountdown();
           },
+          // [EN] The tick never delivers 0: read the state again when the countdown finishes, so the label does not stay at "running". [CN] tick 从不给出 0：倒计时结束时再读一次状态，使标签不停在“运行中”。
+          onCountdownFinish: () => {
+            setTimeout(() => {
+              this.countdownText = this.readCountdown();
+            }, 50);
+          },
         })
           .id('cyl-p2-countdown')
         Row({ space: 8 }) {
-          Button('Start 5 s').id('cyl-p2-cd-start').onClick(() => this.countdownController.startCountdown(5))
-          Button('Reset').id('cyl-p2-cd-reset').onClick(() => {
+          Button(CYLLocalizedString('Start 5 s')).accessibilityText(CYLLocalizedString('Start 5 s')).id('cyl-p2-cd-start').onClick(() => this.countdownController.startCountdown(5))
+          Button(CYLLocalizedString('Read')).accessibilityText(CYLLocalizedString('Read the countdown')).id('cyl-p2-cd-read').onClick(() => {
+            this.countdownText = this.readCountdown();
+          })
+          Button(CYLLocalizedString('Reset')).accessibilityText(CYLLocalizedString('Reset')).id('cyl-p2-cd-reset').onClick(() => {
             this.countdownController.resetCountdown();
             this.countdownText = this.readCountdown();
           })
-          Text(this.countdownText).id('cyl-p2-cd-readout').fontSize(13)
+          Text(this.countdownText).id('cyl-p2-cd-readout').fontSize(13).accessibilityGroup(true).accessibilityText(this.countdownText)
         }
         .margin({ top: 8 })
 
         // [EN] Batch 3: layout props. [CN] 批次 3：布局属性。
-        this.caption('batch 3: alignment Center / Leading in a 300 vp wide container')
+        this.caption(CYLLocalizedString('batch 3: alignment Center / Leading in a 300 vp wide container'))
         Column({ space: 8 }) {
           Column() {
             CYLAnimatedItemView({
-              itemTitle: 'center',
+              itemTitle: CYLLocalizedString('center'), itemAccessibilityText: CYLLocalizedString('center'),
               image: $r('app.media.fishpond_normal'),
               iconSize: 28,
               itemBackgroundStyle: CYLAnimatedItemBackgroundStyle.flat,
@@ -126,7 +137,7 @@ struct ParityBatch2to5 {
           .width(300)
           Column() {
             CYLAnimatedItemView({
-              itemTitle: 'leading',
+              itemTitle: CYLLocalizedString('leading'), itemAccessibilityText: CYLLocalizedString('leading'),
               image: $r('app.media.fishpond_normal'),
               iconSize: 28,
               itemBackgroundStyle: CYLAnimatedItemBackgroundStyle.flat,
@@ -138,10 +149,10 @@ struct ParityBatch2to5 {
           .width(300)
         }
 
-        this.caption('batch 3: contentInset 0 / top 8, leading 16')
+        this.caption(CYLLocalizedString('batch 3: contentInset 0 / top 8, leading 16'))
         Row({ space: 12 }) {
           CYLAnimatedItemView({
-            itemTitle: 'inset 0',
+            itemTitle: CYLLocalizedString('inset 0'), itemAccessibilityText: CYLLocalizedString('inset 0'),
             image: $r('app.media.fishpond_normal'),
             iconSize: 28,
             itemBackgroundStyle: CYLAnimatedItemBackgroundStyle.flat,
@@ -150,7 +161,7 @@ struct ParityBatch2to5 {
           })
             .id('cyl-p3-inset-0')
           CYLAnimatedItemView({
-            itemTitle: 'inset 8 / 16',
+            itemTitle: CYLLocalizedString('inset 8 / 16'), itemAccessibilityText: CYLLocalizedString('inset 8 / 16'),
             image: $r('app.media.fishpond_normal'),
             iconSize: 28,
             itemBackgroundStyle: CYLAnimatedItemBackgroundStyle.flat,
@@ -162,10 +173,10 @@ struct ParityBatch2to5 {
             .id('cyl-p3-inset-8-16')
         }
 
-        this.caption('batch 3: accessory 18 (default) / 28 x 28')
+        this.caption(CYLLocalizedString('batch 3: accessory 18 (default) / 28 x 28'))
         Row({ space: 12 }) {
           CYLAnimatedItemView({
-            itemTitle: 'acc 18',
+            itemTitle: CYLLocalizedString('acc 18'), itemAccessibilityText: CYLLocalizedString('acc 18'),
             image: $r('app.media.fishpond_normal'),
             iconSize: 28,
             accessoryImage: $r('app.media.home_highlight'),
@@ -173,7 +184,7 @@ struct ParityBatch2to5 {
           })
             .id('cyl-p3-accessory-18')
           CYLAnimatedItemView({
-            itemTitle: 'acc 28',
+            itemTitle: CYLLocalizedString('acc 28'), itemAccessibilityText: CYLLocalizedString('acc 28'),
             image: $r('app.media.fishpond_normal'),
             iconSize: 28,
             accessoryImage: $r('app.media.home_highlight'),
@@ -184,17 +195,17 @@ struct ParityBatch2to5 {
             .id('cyl-p3-accessory-28')
         }
 
-        this.caption('batch 3: iconHidden false / true (the title stays)')
+        this.caption(CYLLocalizedString('batch 3: iconHidden false / true (the title stays)'))
         Row({ space: 12 }) {
           CYLAnimatedItemView({
-            itemTitle: 'icon',
+            itemTitle: CYLLocalizedString('icon'), itemAccessibilityText: CYLLocalizedString('icon'),
             image: $r('app.media.fishpond_normal'),
             iconSize: 28,
             sizesToContent: true,
           })
             .id('cyl-p3-icon-shown')
           CYLAnimatedItemView({
-            itemTitle: 'hidden',
+            itemTitle: CYLLocalizedString('hidden'), itemAccessibilityText: CYLLocalizedString('hidden'),
             image: $r('app.media.fishpond_normal'),
             iconSize: 28,
             iconHidden: true,
@@ -204,9 +215,9 @@ struct ParityBatch2to5 {
         }
 
         // [EN] Batches 3 and 4: dragMovesView and the drag callbacks. [CN] 批次 3 与 4：dragMovesView 与拖动回调。
-        this.caption('batches 3 and 4: dragMovesView, shouldBeginDrag, onItemDragEndWithCancel')
+        this.caption(CYLLocalizedString('batches 3 and 4: dragMovesView, shouldBeginDrag, onItemDragEndWithCancel'))
         CYLAnimatedItemView({
-          itemTitle: 'drag me',
+          itemTitle: CYLLocalizedString('drag me'), itemAccessibilityText: CYLLocalizedString('drag me'),
           image: $r('app.media.fishpond_normal'),
           iconSize: 28,
           itemBackgroundStyle: CYLAnimatedItemBackgroundStyle.flat,
@@ -230,18 +241,18 @@ struct ParityBatch2to5 {
         })
           .id('cyl-p4-drag-item')
         Row({ space: 8 }) {
-          Button(this.allowDrag ? 'Veto: off' : 'Veto: on').id('cyl-p4-veto').onClick(() => {
+          Button(this.allowDrag ? CYLLocalizedString('Veto: off') : CYLLocalizedString('Veto: on')).accessibilityText(this.allowDrag ? CYLLocalizedString('Veto: off') : CYLLocalizedString('Veto: on')).id('cyl-p4-veto').onClick(() => {
             this.allowDrag = !this.allowDrag;
-            this.dragLog = 'no drag yet';
+            this.dragLog = CYLLocalizedString('no drag yet');
           })
-          Text(this.dragLog).id('cyl-p4-drag-log').fontSize(13)
+          Text(this.dragLog).id('cyl-p4-drag-log').fontSize(13).accessibilityGroup(true).accessibilityText(this.dragLog)
         }
         .margin({ top: 8 })
 
         // [EN] Batch 5: stopAnimation and showAnimationLastFrame. [CN] 批次 5：stopAnimation 与 showAnimationLastFrame。
-        this.caption('batch 5: stopAnimation (first frame) / showAnimationLastFrame / restartAnimation (plays)')
+        this.caption(CYLLocalizedString('batch 5: stopAnimation (first frame) / showAnimationLastFrame / restartAnimation (plays)'))
         CYLAnimatedItemView({
-          itemTitle: 'hold',
+          itemTitle: CYLLocalizedString('hold'), itemAccessibilityText: CYLLocalizedString('hold'),
           image: $r('app.media.home_highlight'),
           animationUrl: CYL_PARITY_LOTTIE,
           iconSize: 56,
@@ -252,9 +263,9 @@ struct ParityBatch2to5 {
         })
           .id('cyl-p5-hold-item')
         Row({ space: 8 }) {
-          Button('Stop').id('cyl-p5-stop').onClick(() => this.holdController.stopAnimation())
-          Button('Last frame').id('cyl-p5-last').onClick(() => this.holdController.showAnimationLastFrame())
-          Button('Restart').id('cyl-p5-restart').onClick(() => this.holdController.restartAnimation())
+          Button(CYLLocalizedString('Stop')).accessibilityText(CYLLocalizedString('Stop')).id('cyl-p5-stop').onClick(() => this.holdController.stopAnimation())
+          Button(CYLLocalizedString('Last frame')).accessibilityText(CYLLocalizedString('Last frame')).id('cyl-p5-last').onClick(() => this.holdController.showAnimationLastFrame())
+          Button(CYLLocalizedString('Restart')).accessibilityText(CYLLocalizedString('Restart')).id('cyl-p5-restart').onClick(() => this.holdController.restartAnimation())
         }
         .margin({ top: 8 })
       }

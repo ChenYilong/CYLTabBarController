@@ -67,7 +67,7 @@ struct RiveAndPag {
     }
     .layoutWeight(1)
     .accessibilityGroup(true)
-    .accessibilityText(label)
+    .accessibilityText(`${url === PAG_FILE ? CYLLocalizedString('PAG animated icon') : CYLLocalizedString('Rive animated icon')}, ${label}`)
   }
 
   build() {
@@ -121,7 +121,7 @@ struct RiveAndPag {
         .width('100%')
       }
       if (this.showsPag && !this.pagAvailable) {
-        Text(CYLLocalizedString('pag/demo.pag is missing: run scripts/fetch-animation-resources.py PAGResources, then build again'))
+        Text(CYLLocalizedString('PAG sample missing: run python3 scripts/fetch-animation-resources.py PAGResources, then build with scripts/harmonyos-build.sh'))
           .fontSize(12)
           .fontColor('#FF3B30')
           .margin({ top: 8 })
