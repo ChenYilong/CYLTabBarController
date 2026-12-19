@@ -1092,6 +1092,13 @@ struct Index {
         subtitle: 'layout props alignment, content insets, accessory size, icon hidden, drag moves view',
         action: () => this.push('pages/ParityBatch3', {} as DemoPushParams),
       } as DemoRow] } as DemoSection] : []),
+      // [EN] HarmonyOS parity batch 4 (PR 886): drag veto and cancelled end, on one page for the emulator check and for ParityBatch4.test.
+      // [CN] 鸿蒙对等批次 4（PR 886）：用于模拟器检查与 ParityBatch4.test 的页面。
+      ...(page === DEMO_CITY ? [{ title: 'HarmonyOS parity batch 4', rows: [{
+        id: 'parity-batch-4', title: 'HarmonyOS parity batch 4',
+        subtitle: 'drag veto and cancelled end',
+        action: () => this.push('pages/ParityBatch4', {} as DemoPushParams),
+      } as DemoRow] } as DemoSection] : []),
       // [EN] The Rive colors hook (docs/Animated-Item.md, "Colors"): applyColors on a data-bound .riv.
       // [CN] Rive 颜色钩子（docs/Animated-Item.md，“颜色”）：对数据绑定的 .riv 调用 applyColors。
       ...(page === DEMO_CITY ? [{ title: CYLLocalizedString('Rive colors'), rows: [{

@@ -15,6 +15,7 @@ import cylSkinUserInterfaceStyleTest from './CYLSkinUserInterfaceStyle.test';
 import cylTabSlotWidthsTest from './CYLTabSlotWidths.test';
 import parityBatch2Test from './ParityBatch2.test';
 import parityBatch3Test from './ParityBatch3.test';
+import parityBatch4Test from './ParityBatch4.test';
 
 export default function testsuite() {
   cylAnimatedItemFallbackTest();
@@ -35,4 +36,5 @@ export default function testsuite() {
   // [EN] Last: it replaces the test window's page, which the UI tests above must not see. [CN] 最后运行：它会替换测试窗口的页面，上面的 UI 测试不能受其影响。
   parityBatch2Test();
   parityBatch3Test();
+  parityBatch4Test();
 }
