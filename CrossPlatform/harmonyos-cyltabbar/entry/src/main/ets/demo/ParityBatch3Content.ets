@@ -92,6 +92,12 @@ export struct ParityBatch3Content {
   @State dragDx: string = '?';
   @State dragShift: string = '?';
   @State dragAfter: string = '?';
+  @State dragCount: string = '0';
+  @State stillBase: string = '?';
+  @State centerGaps: string = '?';
+  @State vCenterTitle: string = '?';
+  @State vLeadingTitle: string = '?';
+  private dragCountValue: number = 0;
   private dragMaxShift: number = 0;
   private dragBaseLeft: number = 0;
   private stillMaxShift: number = 0;
@@ -110,10 +116,14 @@ export struct ParityBatch3Content {
     return this.getUIContext().getComponentUtils().getRectangleById(id);
   }
 
-  /** [EN] The left edge (px) of the drag item's title in the component tree, which includes the item's translate. [CN] 组件树中拖动条目标题的左边缘（px），包含条目的位移。 */
+  /**
+   * [EN] The left edge (px) of the title `content` in the component tree, which includes the item's translate; NaN when the title is not in the tree
+   *      (so a failed lookup shows as NaN in a label and fails a comparison, and never reads as "did not move").
+   * [CN] 组件树中标题 `content` 的左边缘（px），包含条目的位移；标题不在树中时为 NaN（查找失败在标签中显示为 NaN 并使比较失败，不会被当作“没有移动”）。
+   */
   private dragTitleLeft(content: string = 'Drag me'): number {
     const title = cylP3TextRect(JSON.parse(this.getUIContext().getFilteredInspectorTree(['content'])) as Object, CYLLocalizedString(content));
-    return title === undefined ? 0 : title.left;
+    return title === undefined ? Number.NaN : title.left;
   }
 
   /**
@@ -132,6 +142,17 @@ export struct ParityBatch3Content {
     ].map((gap: number) => this.px(gap)).join(' / ');
   }
 
+  /**
+   * [EN] "title left in the item / title width / item width" (px) of the title `content` of the item `id`, or 'missing'.
+   * [CN] 条目 `id` 的标题 `content`：“标题在条目内的左位置 / 标题宽度 / 条目宽度”（px），找不到时为 'missing'。
+   */
+  private titleBox(tree: Object, content: string, id: string): string {
+    const title = cylP3TextRect(tree, CYLLocalizedString(content));
+    const item = this.rectOf(id);
+    return title === undefined ? 'missing'
+      : `${this.px(title.left - item.windowOffset.x)} / ${this.px(title.right - title.left)} / ${this.px(item.size.width)}`;
+  }
+
   /** [EN] Writes the measurements into the labels. [CN] 把测量值写入标签。 */
   private measure(): void {
     const tree = JSON.parse(this.getUIContext().getFilteredInspectorTree(['content'])) as Object;
@@ -141,6 +162,11 @@ export struct ParityBatch3Content {
     const leadingItem = this.rectOf('cyl-p3-leading');
     this.centerLeft = centerTitle === undefined ? 'missing' : this.px(centerTitle.left - centerItem.windowOffset.x);
     this.leadingLeft = leadingTitle === undefined ? 'missing' : this.px(leadingTitle.left - leadingItem.windowOffset.x);
+    // [EN] "left gap / right gap" (px) of the Center title inside its item. [CN] 居中标题在其条目内的“左间距 / 右间距”（px）。
+    this.centerGaps = centerTitle === undefined ? 'missing'
+      : `${this.px(centerTitle.left - centerItem.windowOffset.x)} / ${this.px(centerItem.windowOffset.x + centerItem.size.width - centerTitle.right)}`;
+    this.vCenterTitle = this.titleBox(tree, 'VCenter', 'cyl-p3-vcenter');
+    this.vLeadingTitle = this.titleBox(tree, 'VLeading', 'cyl-p3-vleading');
     this.edgeGaps = this.gapsOf(tree, 'Edges');
     // [EN] The size (px) of each one-sided inset item, then of its reference without insets (same title): "w h ; w h ; ...", 8 pairs. [CN] 每个单边内边距条目的尺寸（px），然后是同标题、无内边距的参照条目的尺寸：“w h / w h / ...”，共 8 对。
     this.sideSizes = ['top', 'bottom', 'leading', 'trailing', 'ref-top', 'ref-bottom', 'ref-leading', 'ref-trailing']
@@ -198,6 +224,7 @@ export struct ParityBatch3Content {
         CYLAnimatedItemView({ itemTitle: CYLLocalizedString('Centered'), alignment: CYLAnimatedItemAlignment.Center }).width(CYL_P3_ITEM_WIDTH).id('cyl-p3-center')
         CYLAnimatedItemView({ itemTitle: CYLLocalizedString('Leading'), alignment: CYLAnimatedItemAlignment.Leading }).width(CYL_P3_ITEM_WIDTH).id('cyl-p3-leading')
         this.value({ label: CYLLocalizedString('title left, Center (px)'), value: this.centerLeft, id: 'cyl-p3-center-left' })
+        this.value({ label: CYLLocalizedString('title gaps l / r, Center (px)'), value: this.centerGaps, id: 'cyl-p3-center-gaps' })
         this.value({ label: CYLLocalizedString('title left, Leading (px)'), value: this.leadingLeft, id: 'cyl-p3-leading-left' })
 
         this.caption(CYLLocalizedString('vertical axis, alignment Center / Leading, items 260 vp wide: the group stays centered vertically, Leading moves it to the leading edge'))
@@ -209,6 +236,8 @@ export struct ParityBatch3Content {
           itemId: 'cyl-p3-vleading', itemTitle: CYLLocalizedString('VLeading'), image: $r('app.media.startIcon'), iconSize: 28, axis: CYLAnimatedItemAxis.Vertical,
           alignment: CYLAnimatedItemAlignment.Leading,
         }).width(CYL_P3_ITEM_WIDTH).height(90).id('cyl-p3-vleading')
+        this.value({ label: CYLLocalizedString('title left / width / item width, VCenter (px)'), value: this.vCenterTitle, id: 'cyl-p3-vcenter-title' })
+        this.value({ label: CYLLocalizedString('title left / width / item width, VLeading (px)'), value: this.vLeadingTitle, id: 'cyl-p3-vleading-title' })
 
         this.caption(CYLLocalizedString('contentInset top 40, bottom 20, leading 8, trailing 12 vs none (sizesToContent, same title)'))
         Row({ space: 16 }) {
@@ -242,15 +271,15 @@ export struct ParityBatch3Content {
         this.caption(CYLLocalizedString('accessory 80 x 60, 28 x 28 and the default 18 x 18; the accessory box is at least 44 x 44 (sizesToContent)'))
         Row({ space: 16 }) {
           CYLAnimatedItemView({
-            itemId: 'cyl-p3-accessory', itemTitle: CYLLocalizedString('Acc'), sizesToContent: true, accessoryImage: $r('app.media.startIcon'),
+            itemId: 'cyl-p3-accessory', itemTitle: CYLLocalizedString('Acc'), itemAccessibilityText: CYLLocalizedString('Accessory 80 x 60'), sizesToContent: true, accessoryImage: $r('app.media.startIcon'),
             accessoryWidth: CYL_P3_ACCESSORY_WIDTH, accessoryHeight: CYL_P3_ACCESSORY_HEIGHT,
           }).id('cyl-p3-accessory')
           CYLAnimatedItemView({
-            itemId: 'cyl-p3-accessory-small', itemTitle: CYLLocalizedString('Acc'), sizesToContent: true, accessoryImage: $r('app.media.startIcon'),
+            itemId: 'cyl-p3-accessory-small', itemTitle: CYLLocalizedString('Acc'), itemAccessibilityText: CYLLocalizedString('Accessory 28 x 28'), sizesToContent: true, accessoryImage: $r('app.media.startIcon'),
             accessoryWidth: CYL_P3_ACCESSORY_SMALL, accessoryHeight: CYL_P3_ACCESSORY_SMALL,
           }).id('cyl-p3-accessory-small')
           CYLAnimatedItemView({
-            itemId: 'cyl-p3-accessory-default', itemTitle: CYLLocalizedString('Acc'), sizesToContent: true, accessoryImage: $r('app.media.startIcon'),
+            itemId: 'cyl-p3-accessory-default', itemTitle: CYLLocalizedString('Acc'), itemAccessibilityText: CYLLocalizedString('Default accessory'), sizesToContent: true, accessoryImage: $r('app.media.startIcon'),
           }).id('cyl-p3-accessory-default')
         }
         .padding({ left: 16 })
@@ -261,10 +290,10 @@ export struct ParityBatch3Content {
         this.caption(CYLLocalizedString('iconHidden true vs false (icon 32 vp, sizesToContent)'))
         Row({ space: 16 }) {
           CYLAnimatedItemView({
-            itemId: 'cyl-p3-icon-hidden', itemTitle: CYLLocalizedString('Hid'), image: $r('app.media.startIcon'), iconSize: 32, sizesToContent: true, iconHidden: true,
+            itemId: 'cyl-p3-icon-hidden', itemTitle: CYLLocalizedString('Hid'), itemAccessibilityText: CYLLocalizedString('Icon hidden'), image: $r('app.media.startIcon'), iconSize: 32, sizesToContent: true, iconHidden: true,
           }).id('cyl-p3-icon-hidden')
           CYLAnimatedItemView({
-            itemId: 'cyl-p3-icon-shown', itemTitle: CYLLocalizedString('Hid'), image: $r('app.media.startIcon'), iconSize: 32, sizesToContent: true,
+            itemId: 'cyl-p3-icon-shown', itemTitle: CYLLocalizedString('Hid'), itemAccessibilityText: CYLLocalizedString('Icon shown'), image: $r('app.media.startIcon'), iconSize: 32, sizesToContent: true,
           }).id('cyl-p3-icon-shown')
         }
         .padding({ left: 16 })
@@ -284,6 +313,8 @@ export struct ParityBatch3Content {
             this.dragShift = this.px(this.dragMaxShift);
           },
           onItemDragEnd: (dx: number) => {
+            this.dragCountValue += 1;
+            this.dragCount = `${this.dragCountValue}`;
             this.dragDx = this.px(dx);
             this.dragMaxShift = Math.max(this.dragMaxShift, this.dragTitleLeft() - this.dragBaseLeft);
             this.dragShift = this.px(this.dragMaxShift);
@@ -294,6 +325,7 @@ export struct ParityBatch3Content {
         })
           .id('cyl-p3-drag')
           .margin({ left: 16 })
+        this.value({ label: CYLLocalizedString('drags that ended'), value: this.dragCount, id: 'cyl-p3-drag-count' })
         this.value({ label: CYLLocalizedString('last reported dx (vp)'), value: this.dragDx, id: 'cyl-p3-drag-dx' })
         this.value({ label: CYLLocalizedString('largest title shift seen (px)'), value: this.dragShift, id: 'cyl-p3-drag-shift' })
         this.value({ label: CYLLocalizedString('title shift after the end (px)'), value: this.dragAfter, id: 'cyl-p3-drag-after' })
@@ -303,6 +335,7 @@ export struct ParityBatch3Content {
           itemTitle: CYLLocalizedString('Still'), sizesToContent: true, isDragEnabled: true, dragMovesView: false,
           onItemDragStart: () => {
             this.stillBaseLeft = this.dragTitleLeft('Still');
+            this.stillBase = this.px(this.stillBaseLeft);
             this.stillMaxShift = 0;
           },
           onItemDragMove: (dx: number) => {
@@ -313,6 +346,7 @@ export struct ParityBatch3Content {
         })
           .id('cyl-p3-still')
           .margin({ left: 16 })
+        this.value({ label: CYLLocalizedString('control: title left at the start (px)'), value: this.stillBase, id: 'cyl-p3-still-base' })
         this.value({ label: CYLLocalizedString('control: last reported dx (vp)'), value: this.stillDx, id: 'cyl-p3-still-dx' })
         this.value({ label: CYLLocalizedString('control: largest title shift (px)'), value: this.stillShift, id: 'cyl-p3-still-shift' })
       }

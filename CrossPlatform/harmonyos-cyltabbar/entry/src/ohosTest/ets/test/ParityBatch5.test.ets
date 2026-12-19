@@ -1,6 +1,6 @@
 import { describe, it, expect } from '@ohos/hypium';
 import { Driver } from '@kit.TestKit';
-import { cylClick, cylOpenScreen, cylText } from './ParityTestSupport';
+import { cylClick, cylOpenScreen, cylReadMoved, cylText } from './ParityTestSupport';
 
 /** [EN] Opens the page of this suite (or keeps it when it is on screen). [CN] 打开本套件的页面（已在屏幕上则沿用）。 */
 async function cylOpenBatch5(): Promise<Driver> {
@@ -28,21 +28,23 @@ export default function parityBatch5Test() {
   describe('ParityBatch5', () => {
     it('both items play and their engine players report a progress between 0 and 1', 0, async (done: Function) => {
       const driver = await cylOpenBatch5();
-      await driver.delayMs(1500);
+      // [EN] Its own starting state: both items restarted by this case, so it does not depend on what an earlier case left (a stopped or held item). [CN] 自己的起始状态：两个条目都由本用例重新开始，不依赖之前用例留下的状态（已停止或停在某一帧的条目）。
+      await cylClick(driver, 'cyl-p5-restart');
+      await cylClick(driver, 'cyl-p5-plain-restart');
+      await driver.delayMs(500);
       const progress = await cylProgress(driver, 'cyl-p5-progress');
       const plain = await cylProgress(driver, 'cyl-p5-plain-progress');
-      // [EN] Playing means moving: a second read 400 ms later differs from the first on both items (the loop is longer than 400 ms, a wrap-around gives a different number too). [CN] 播放即在变化：400 ms 后第二次读取与第一次不同（两个条目都是；循环长于 400 ms，回绕同样得到不同的数）。
-      await driver.delayMs(400);
-      const later = await cylProgress(driver, 'cyl-p5-progress');
-      const plainLater = await cylProgress(driver, 'cyl-p5-plain-progress');
+      // [EN] Playing means moving: reading again until the value differs from the first read (for up to 2 s) succeeds for both items, whatever the loop length (1 s for the plain item) and the driver's latency. [CN] 播放即在变化：反复读取直到与第一次读取的值不同（最多 2 秒），两个条目都应成功，与循环长度（无静止进度的条目为 1 秒）和驱动延迟无关。
+      const later = await cylReadMoved(driver, 'cyl-p5-progress', progress, 2000);
+      const plainLater = await cylReadMoved(driver, 'cyl-p5-plain-progress', plain, 2000);
       const playing = await cylText(driver, 'cyl-p5-playing');
       const plainPlaying = await cylText(driver, 'cyl-p5-plain-playing');
-      console.info(`[ParityBatch5] before any call: progress ${progress} / ${plain}, playing ${playing} / ${plainPlaying}`);
+      console.info(`[ParityBatch5] after both restarts: progress ${progress} / ${plain}, playing ${playing} / ${plainPlaying}`);
       expect(Number.isFinite(progress) && progress >= 0 && progress <= 1).assertTrue();
       expect(Number.isFinite(plain) && plain >= 0 && plain <= 1).assertTrue();
       expect(playing).assertEqual('true');
       expect(plainPlaying).assertEqual('true');
-      console.info(`[ParityBatch5] 400 ms later: progress ${later} / ${plainLater}`);
+      console.info(`[ParityBatch5] later: progress ${later} / ${plainLater}`);
       expect(later !== progress).assertTrue();
       expect(plainLater !== plain).assertTrue();
       done();
@@ -98,10 +100,9 @@ export default function parityBatch5Test() {
       await cylClick(driver, 'cyl-p5-plain-restart');
       await driver.delayMs(300);
       const first = await cylProgress(driver, 'cyl-p5-plain-progress');
-      await driver.delayMs(400);
-      const second = await cylProgress(driver, 'cyl-p5-plain-progress');
+      const second = await cylReadMoved(driver, 'cyl-p5-plain-progress', first, 2000);
       const playing = await cylText(driver, 'cyl-p5-plain-playing');
-      console.info(`[ParityBatch5] after restartAnimation(): progress ${first} -> ${second} in 400 ms, playing ${playing}`);
+      console.info(`[ParityBatch5] after restartAnimation(): progress ${first} -> ${second}, playing ${playing}`);
       expect(playing).assertEqual('true');
       // [EN] 300 ms after the restart the item is near the start, not still held on the last frame. [CN] 重新开始 300 ms 后条目靠近起点，不再停在最后一帧。
       expect(first < 0.95).assertTrue();

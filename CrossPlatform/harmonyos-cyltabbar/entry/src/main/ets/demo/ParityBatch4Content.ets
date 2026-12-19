@@ -158,7 +158,7 @@ export struct ParityBatch4Content {
         .accessibilityGroup(true)
         .accessibilityText(`${CYLLocalizedString('Drag: veto throws')}: ${this.throwText}`)
 
-        // [EN] Makes the page longer than the screen, so the parent Scroll can scroll (a vetoed vertical drag must not stop it). [CN] 让页面比屏幕长，使父 Scroll 可以滚动（被否决的纵向拖动不应阻止它）。
+        // [EN] Makes the page longer than the screen, so the parent Scroll can scroll. It supports a manual check (does a vetoed vertical drag still scroll the page?) that no test covers. [CN] 让页面比屏幕长，使父 Scroll 可以滚动。它用于手动检查（被否决的纵向拖动是否仍能滚动页面？），没有任何测试覆盖这一点。
         Row().width(1).height(1400).accessibilityLevel('no')
       }
       .width('100%')

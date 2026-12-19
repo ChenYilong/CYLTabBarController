@@ -94,6 +94,20 @@ export async function cylWaitText(driver: Driver, id: string, expected: string, 
   return text;
 }
 
+/**
+ * [EN] Reads the numeric label `id` every 150 ms for up to `timeoutMs` and returns the first value that differs from `first` (or the last value when none does):
+ *      a moving value is read as moving whatever the loop length and the driver's latency are, where two reads a fixed time apart can land on the same phase.
+ * [CN] 每 150 ms 读取一次数值标签 `id`，最多 `timeoutMs`，返回第一个与 `first` 不同的值（都相同时返回最后一个值）：无论循环长度与驱动延迟如何，变化的值都会被读作变化；而间隔固定时间的两次读取可能落在同一相位。
+ */
+export async function cylReadMoved(driver: Driver, id: string, first: number, timeoutMs: number): Promise<number> {
+  let value = first;
+  for (let waited = 0; value === first && waited < timeoutMs; waited += 150) {
+    await driver.delayMs(150);
+    value = Number(await cylText(driver, id));
+  }
+  return value;
+}
+
 /** [EN] Clicks the button `id`; a missing button fails the test. [CN] 点击按钮 `id`；按钮不存在则测试失败。 */
 export async function cylClick(driver: Driver, id: string): Promise<void> {
   const component = await cylFind(driver, id);
