@@ -4,12 +4,23 @@ import { display } from '@kit.ArkUI';
 import { cylBounds, cylCount, cylExpect, cylOpenScreen, cylText } from './ParityTestSupport';
 
 /**
- * [EN] How much the field `field` of the item `name`'s label grew from the text `before` to the text `after`. The page's counts only ever go up and are never reset, and a case does not
- *      reopen the page when its probe label is on screen, so a case compares the counts of its own drags instead of reading absolute values.
- * [CN] 条目 `name` 的标签中字段 `field` 从文字 `before` 到文字 `after` 增加了多少。页面的计数只增不减且从不重置，而探测标签在屏幕上时用例不会重新打开页面，所以用例比较自己拖动造成的计数变化，而不读取绝对值。
+ * [EN] How much the field `field` grew from the text `before` to the text `after`. The page's counts only go up within one page instance; a case reads `before` after `cylOpenScreen` because a page pushed again starts at 0.
+ * [CN] 字段 `field` 从文字 `before` 到文字 `after` 增加了多少。页面的计数只在同一个页面实例内递增；用例在 `cylOpenScreen` 之后读取 `before`，因为再次推入的页面从 0 开始。
  */
 function cylGrew(before: string, after: string, field: string): number {
   return cylCount(after, field) - cylCount(before, field);
+}
+
+/**
+ * [EN] What one drag of a vetoed item did, from the label text `from` to the label text `to`: the veto was asked once; with `begun` true the drag started once, moved, ended once and ended with cancel once, otherwise none of these grew.
+ * [CN] 一次拖动对有否决条目的影响，从标签文字 `from` 到标签文字 `to`：否决被询问一次；`begun` 为 true 时拖动开始一次、移动、结束一次且带取消标志结束一次，否则这些计数都没有增加。
+ */
+function cylExpectOneDrag(which: string, from: string, to: string, begun: boolean): void {
+  cylExpect(`${which} drag: asked once`, cylGrew(from, to, 'asked') === 1, `asked grew by ${cylGrew(from, to, 'asked')}`);
+  cylExpect(`${which} drag: starts`, cylGrew(from, to, 'starts') === (begun ? 1 : 0), `starts grew by ${cylGrew(from, to, 'starts')}`);
+  cylExpect(`${which} drag: moves`, begun ? cylGrew(from, to, 'moves') >= 1 : cylGrew(from, to, 'moves') === 0, `moves grew by ${cylGrew(from, to, 'moves')}`);
+  cylExpect(`${which} drag: ends`, cylGrew(from, to, 'ends') === (begun ? 1 : 0), `ends grew by ${cylGrew(from, to, 'ends')}`);
+  cylExpect(`${which} drag: ends with cancel`, cylGrew(from, to, 'endsWithCancel') === (begun ? 1 : 0), `endsWithCancel grew by ${cylGrew(from, to, 'endsWithCancel')}`);
 }
 
 /**
@@ -62,13 +73,12 @@ export default function parityBatch4Test() {
     it('a veto that answers true lets each of two drags begin, move and end, and is asked once per drag', 0, async (done: Function) => {
       const driver = await cylOpenScreen('testability/pages/ParityBatch4', 'cyl-p4-unset');
       const before = await cylText(driver, 'cyl-p4-allow');
-      await cylDragItem(driver, 'allow', 60);
+      const first = await cylDragItem(driver, 'allow', 60);
       const text = await cylDragItem(driver, 'allow', 60);
+      // [EN] Per drag: the first drag from `before`, the second from the text after the first. [CN] 逐次断言：第一次拖动相对 `before`，第二次相对第一次之后的文字。
+      cylExpectOneDrag('first', before, first, true);
+      cylExpectOneDrag('second', first, text, true);
       expect(cylGrew(before, text, 'asked')).assertEqual(2);
-      expect(cylGrew(before, text, 'starts')).assertEqual(2);
-      expect(cylGrew(before, text, 'moves') >= 2).assertTrue();
-      expect(cylGrew(before, text, 'ends')).assertEqual(2);
-      expect(cylGrew(before, text, 'endsWithCancel')).assertEqual(2);
       expect(text.indexOf('cancelled false') >= 0).assertTrue();
       cylExpectLastDelta('veto true', text, 60);
       done();
@@ -77,17 +87,15 @@ export default function parityBatch4Test() {
     it('a veto that answers false stops each of two drags: asked once per drag, no start, no move, no end', 0, async (done: Function) => {
       const driver = await cylOpenScreen('testability/pages/ParityBatch4', 'cyl-p4-unset');
       const before = await cylText(driver, 'cyl-p4-deny');
-      await cylDragItem(driver, 'deny');
+      const first = await cylDragItem(driver, 'deny');
       const text = await cylDragItem(driver, 'deny');
+      cylExpectOneDrag('first', before, first, false);
+      cylExpectOneDrag('second', first, text, false);
       expect(cylGrew(before, text, 'asked')).assertEqual(2);
-      expect(cylGrew(before, text, 'starts')).assertEqual(0);
-      expect(cylGrew(before, text, 'moves')).assertEqual(0);
-      expect(cylGrew(before, text, 'ends')).assertEqual(0);
-      expect(cylGrew(before, text, 'endsWithCancel')).assertEqual(0);
       done();
     });
 
-    it('a veto that throws stops the drag too, and a drag of the next item still works afterwards', 0, async (done: Function) => {
+    it('a veto that throws stops the drag too, and a drag of an item without a veto still works afterwards', 0, async (done: Function) => {
       const driver = await cylOpenScreen('testability/pages/ParityBatch4', 'cyl-p4-unset');
       const beforeThrow = await cylText(driver, 'cyl-p4-throw');
       const beforeNext = await cylText(driver, 'cyl-p4-unset');
@@ -97,7 +105,7 @@ export default function parityBatch4Test() {
       expect(cylGrew(beforeThrow, thrown, 'moves')).assertEqual(0);
       expect(cylGrew(beforeThrow, thrown, 'ends')).assertEqual(0);
       expect(cylGrew(beforeThrow, thrown, 'endsWithCancel')).assertEqual(0);
-      // [EN] The second swipe is a real swipe of the next item, an item without a veto: it must begin and end as usual. [CN] 第二次滑动是对下一个条目（没有否决）的真实滑动：它必须照常开始与结束。
+      // [EN] The second swipe is a real swipe of the item without a veto (`unset`): it must begin and end as usual. [CN] 第二次滑动是对没有否决的条目（`unset`）的真实滑动：它必须照常开始与结束。
       const next = await cylDragItem(driver, 'unset', 60);
       expect(cylGrew(beforeNext, next, 'starts')).assertEqual(1);
       expect(cylGrew(beforeNext, next, 'ends')).assertEqual(1);
@@ -105,19 +113,19 @@ export default function parityBatch4Test() {
       done();
     });
 
-    it('dragMovesView true without isDragEnabled: the swipe starts no drag and the item is where it was, while a swipe of an enabled item on the same page does start one', 0, async (done: Function) => {
+    it('dragMovesView true without isDragEnabled: the swipe starts no drag and the item is back where it was afterwards, while a swipe of an enabled item on the same page does start one', 0, async (done: Function) => {
       const driver = await cylOpenScreen('testability/pages/ParityBatch4', 'cyl-p4-unset');
       const beforeText = await cylText(driver, 'cyl-p4-nodrag');
       const beforeBounds = await cylBounds(driver, 'cyl-p4-nodrag-item');
       const beforeControl = await cylText(driver, 'cyl-p4-unset');
-      const text = await cylDragItem(driver, 'nodrag', 60);
-      // [EN] Only the callbacks and the bounds after the swipe are read: the driver cannot read while a swipe runs, so the item's place during the swipe is not sampled. [CN] 只读取回调计数与滑动之后的边界：驱动在滑动进行时不能读取，所以滑动期间条目的位置没有采样。
+      const text = await cylDragItem(driver, 'nodrag');
+      // [EN] The detection is the four counts that stay (a drag that begins nothing stays horizontal, so the swipe has dy 0). The bounds are read only after the swipe, when a followed item would have sprung back, so they do not detect following; the driver cannot read while a swipe runs, so the item's place during the swipe is not sampled. [CN] 检测依据是四个保持不变的计数（不开始任何事情的拖动保持水平，所以滑动的 dy 为 0）。边界只在滑动之后读取，此时跟随的条目已经回弹，所以边界检测不到跟随；驱动在滑动进行时不能读取，所以滑动期间条目的位置没有采样。
       const afterBounds = await cylBounds(driver, 'cyl-p4-nodrag-item');
       for (const field of ['starts', 'moves', 'ends', 'endsWithCancel']) {
         cylExpect(`not enabled: ${field} stays`, cylGrew(beforeText, text, field) === 0, `${field} grew by ${cylGrew(beforeText, text, field)}`);
       }
-      cylExpect('not enabled: the item is where it was', afterBounds.left === beforeBounds.left && afterBounds.top === beforeBounds.top, `${beforeBounds.left}, ${beforeBounds.top} -> ${afterBounds.left}, ${afterBounds.top}`);
-      // [EN] The control: the same kind of swipe on an enabled item begins a drag, so the swipe of the first item did not stay silent because the swipes do not reach items. [CN] 对照：对已启用的条目做同样的滑动会开始拖动，所以第一个条目的滑动没有回调并不是因为滑动到不了条目。
+      cylExpect('not enabled: the item is back where it was afterwards', afterBounds.left === beforeBounds.left && afterBounds.top === beforeBounds.top, `${beforeBounds.left}, ${beforeBounds.top} -> ${afterBounds.left}, ${afterBounds.top}`);
+      // [EN] The control: the same kind of swipe on an enabled item begins a drag, so the control shows only that a swipe reaches an enabled item on this page. [CN] 对照：对已启用的条目做同样的滑动会开始拖动，所以对照只说明滑动能够到达本页上已启用的条目。
       const control = await cylDragItem(driver, 'unset', 60);
       cylExpect('control: an enabled item begins a drag', cylGrew(beforeControl, control, 'starts') === 1, `starts grew by ${cylGrew(beforeControl, control, 'starts')}`);
       done();

@@ -143,9 +143,9 @@ export async function cylBounds(driver: Driver, id: string): Promise<Rect> {
 }
 
 /**
- * [EN] The number after `name` in a label such as "asked 1, starts 1, ...". A text without the field FAILS the test with a message that names the field and shows the text (the failing assertion throws; the `return Number.NaN`
+ * [EN] The number after `name` in a label such as "asked 1, starts 1, ...". A text without the field FAILS the test with a message that names the field and shows the text (the `return Number.NaN`
  *      after it only satisfies the return type).
- * [CN] 形如 “asked 1, starts 1, ...” 的标签中 `name` 后面的数字。文字中没有该字段会使测试失败，失败信息写出字段名并显示该文字（失败的断言会抛出异常；其后的 `return Number.NaN` 只是满足返回类型）。
+ * [CN] 形如 “asked 1, starts 1, ...” 的标签中 `name` 后面的数字。文字中没有该字段会使测试失败，失败信息写出字段名并显示该文字（其后的 `return Number.NaN` 只是满足返回类型）。
  */
 export function cylCount(text: string, name: string): number {
   const match = text.match(new RegExp(`${name} (-?[0-9]+)`));

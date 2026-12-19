@@ -238,7 +238,7 @@ export struct ParityBatch3Content {
         this.value({ label: CYLLocalizedString('shown w / h (px)'), value: `${this.shownW} / ${this.shownH}`, id: 'cyl-p3-icon-shown-size' })
         this.caption(CYLLocalizedString('iconHidden true vs false (icon 32 vp, sizesToContent)'))
         Row({ space: 16 }) {
-          // [EN] A host view (`cyl-p3-icon-host`, text "H" and the number of its clicks) stacked at the hidden icon's rect; it takes no layout space (`position`), so the row is as high as before. [CN] 叠放在隐藏图标矩形处的宿主视图（`cyl-p3-icon-host`，文字为 “H” 加其被点击次数）；它不占布局空间（`position`），所以该行高度不变。
+          // [EN] A host view (`cyl-p3-icon-host`, text "H" and the number of its clicks) stacked at the hidden icon's rect; the host lies inside the item's rect, so the Stack and the row are as high as the item. [CN] 叠放在隐藏图标矩形处的宿主视图（`cyl-p3-icon-host`，文字为 “H” 加其被点击次数）；宿主视图位于条目的矩形之内，所以 Stack 与该行和条目一样高。
           Stack({ alignContent: Alignment.TopStart }) {
             CYLAnimatedItemView({
               itemId: 'cyl-p3-icon-hidden', itemTitle: CYLLocalizedString('Hid'), itemAccessibilityText: CYLLocalizedString('Icon hidden'), image: $r('app.media.startIcon'), iconSize: 32, sizesToContent: true, iconHidden: true,
