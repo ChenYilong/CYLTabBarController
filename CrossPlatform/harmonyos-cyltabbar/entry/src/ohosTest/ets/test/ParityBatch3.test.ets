@@ -1,7 +1,7 @@
 import { display } from '@kit.ArkUI';
 import { describe, it, expect } from '@ohos/hypium';
-import { Driver } from '@kit.TestKit';
-import { cylBounds, cylClick, cylExpect, cylExpectNear, cylOpenScreen, cylText } from './ParityTestSupport';
+import { Driver, ON } from '@kit.TestKit';
+import { cylBounds, cylSettledBounds, cylClick, cylExpect, cylExpectNear, cylOpenScreen, cylText } from './ParityTestSupport';
 
 /** [EN] "w / h" or "l / r / t / b" of a label as numbers. [CN] 标签中 “w / h” 或 “l / r / t / b” 的数值。 */
 function cylNumbers(text: string): number[] {
@@ -22,6 +22,8 @@ interface CYLP3Props {
   accessoryWidth: number;
   accessoryHeight: number;
   accessorySmall: number;
+  sideTop: number;
+  sideLeading: number;
 }
 
 async function cylMeasured(): Promise<Driver> {
@@ -33,10 +35,10 @@ async function cylMeasured(): Promise<Driver> {
 
 async function cylProps(driver: Driver): Promise<CYLP3Props> {
   const n = cylNumbers(await cylText(driver, 'cyl-p3-props'));
-  expect(n.length === 8 && n.every((value: number) => Number.isFinite(value))).assertTrue();
+  expect(n.length === 10 && n.every((value: number) => Number.isFinite(value))).assertTrue();
   return {
     itemWidth: n[0], top: n[1], bottom: n[2], leading: n[3], trailing: n[4],
-    accessoryWidth: n[5], accessoryHeight: n[6], accessorySmall: n[7]
+    accessoryWidth: n[5], accessoryHeight: n[6], accessorySmall: n[7], sideTop: n[8], sideLeading: n[9]
   };
 }
 
@@ -84,7 +86,7 @@ export default function parityBatch3Test() {
       done();
     });
 
-    it('each inset lands on its own edge: the gaps to the left and right, top and bottom differ by the inset difference', 0, async (done: Function) => {
+    it('the four insets together:  the gaps to the left and right, top and bottom differ by the inset difference', 0, async (done: Function) => {
       const driver = await cylMeasured();
       const props = await cylProps(driver);
       const density = display.getDefaultDisplaySync().densityPixels;
@@ -97,6 +99,52 @@ export default function parityBatch3Test() {
       cylExpectNear('left - right gap', gaps[0] - gaps[1], props.leading - props.trailing, 2);
       cylExpectNear('top - bottom gap', gaps[2] - gaps[3], props.top - props.bottom, 2);
       expect(gaps[0] >= props.leading && gaps[1] >= props.trailing && gaps[2] >= props.top && gaps[3] >= props.bottom).assertTrue();
+      done();
+    });
+
+    it('vertical axis: Center keeps the group centered, Leading moves its left edge (the icon group) to the leading edge', 0, async (done: Function) => {
+      const driver = await cylMeasured();
+      const props = await cylProps(driver);
+      const density = display.getDefaultDisplaySync().densityPixels;
+      // [EN] The title box of a vertical item spans the item (its text is centered inside), so the group's left edge is the icon group's (id `<itemId>-icon`). [CN] 竖排条目的标题框占满条目宽度（文字在其中居中），因此以图标组（id `<itemId>-icon`）的左边缘代表内容组。
+      const leftOf = async (name: string): Promise<number> => {
+        const item = await cylSettledBounds(driver, `cyl-p3-${name}`);
+        const icon = await cylBounds(driver, `cyl-p3-${name}-icon`);
+        console.info(`[ParityBatch3] ${name}: item ${(item.right - item.left) / density} vp wide, icon group at ${(icon.left - item.left) / density} vp, ${(icon.right - icon.left) / density} vp wide`);
+        return (icon.left - item.left) / density;
+      };
+      const centered = await leftOf('vcenter');
+      const leading = await leftOf('vleading');
+      console.info(`[ParityBatch3] vertical axis group left: Center ${centered} vp, Leading ${leading} vp (item ${props.itemWidth} vp)`);
+      cylExpect('vertical Leading: the group is at the leading edge', leading >= 0 && leading < props.itemWidth * 0.1, `${leading} vp`);
+      cylExpect('vertical Center: the group is centered', centered - leading > props.itemWidth * 0.2, `${centered} vs ${leading} vp`);
+      done();
+    });
+
+    it('an inset on one side only grows the item by the inset on that axis alone, for each of the four sides', 0, async (done: Function) => {
+      const driver = await cylMeasured();
+      const props = await cylProps(driver);
+      const density = display.getDefaultDisplaySync().densityPixels;
+      // [EN] The page measures the four one-sided items and, next to them, the same items without insets; the size grows by the inset on that axis only (the title's place per edge is the case above). [CN] 页面测量四个单边内边距条目，以及紧挨着的无内边距的同样条目；尺寸只在对应的轴上增加该内边距（标题在各边的位置见上一个用例）。
+      const sizes = (await cylText(driver, 'cyl-p3-side-sizes')).split(';').map((pair: string) => pair.trim().split(' ').map((px: string) => Number(px) / density));
+      console.info(`[ParityBatch3] side items w h (vp): ${JSON.stringify(sizes)}`);
+      expect(sizes.length === 8 && sizes.every((pair: number[]) => pair.length === 2 && pair.every((value: number) => Number.isFinite(value)))).assertTrue();
+      const grow = (index: number): number[] => [sizes[index][0] - sizes[index + 4][0], sizes[index][1] - sizes[index + 4][1]];
+      const top: number[] = grow(0);
+      const bottom: number[] = grow(1);
+      const lead: number[] = grow(2);
+      const trail: number[] = grow(3);
+      // [EN] An item is at least 44 vp high, so a reference item (about 24 vp of content) is 44 and the 40 vp inset item is content + 40: the height grows by 20..40, not exactly 40.
+      //      The top and the bottom item (same inset, same title height) must be equally high. [CN] 条目高度至少 44 vp，参照条目（内容约 24 vp）为 44，40 vp 内边距的条目为内容 + 40：高度增加 20 到 40，不是恰好 40。上、下条目（相同的内边距、相同的标题高度）高度必须相同。
+      cylExpect('top inset: the height grows', top[1] >= props.sideTop / 2 && top[1] <= props.sideTop + 2, `${top[1]} vp`);
+      cylExpectNear('top and bottom items are equally high', sizes[0][1], sizes[1][1], 2);
+      cylExpectNear('top inset: the width stays', top[0], 0, 2);
+      cylExpect('bottom inset: the height grows', bottom[1] >= props.sideTop / 2 && bottom[1] <= props.sideTop + 2, `${bottom[1]} vp`);
+      cylExpectNear('bottom inset: the width stays', bottom[0], 0, 2);
+      cylExpectNear('leading inset: the width grows by it', lead[0], props.sideLeading, 2);
+      cylExpectNear('leading inset: the height stays', lead[1], 0, 2);
+      cylExpectNear('trailing inset: the width grows by it', trail[0], props.sideLeading, 2);
+      cylExpectNear('trailing inset: the height stays', trail[1], 0, 2);
       done();
     });
 
@@ -131,30 +179,56 @@ export default function parityBatch3Test() {
       done();
     });
 
-    it('iconHidden removes the icon from the item', 0, async (done: Function) => {
+    it('iconHidden keeps the size of the item and hides the icon', 0, async (done: Function) => {
       const driver = await cylMeasured();
-      const density = display.getDefaultDisplaySync().densityPixels;
       const hidden = cylNumbers(await cylText(driver, 'cyl-p3-icon-hidden-size'));
       const shown = cylNumbers(await cylText(driver, 'cyl-p3-icon-shown-size'));
       console.info(`[ParityBatch3] icon hidden ${hidden} px, shown ${shown} px`);
-      expect((shown[0] - hidden[0]) / density > 10 || (shown[1] - hidden[1]) / density > 10).assertTrue();
+      cylExpectNear('iconHidden: the item width', hidden[0], shown[0], 1);
+      cylExpectNear('iconHidden: the item height', hidden[1], shown[1], 1);
+      // [EN] The icon group has the id `<itemId>-icon`; a hidden one is not in the component tree. Both items are on screen after the first read. [CN] 图标组的 id 为 `<itemId>-icon`；被隐藏的不在组件树中。第一次读取后两个条目都在屏幕上。
+      await cylSettledBounds(driver, 'cyl-p3-icon-hidden');
+      const shownIcon = await driver.findComponent(ON.id('cyl-p3-icon-shown-icon'));
+      const hiddenIcon = await driver.findComponent(ON.id('cyl-p3-icon-hidden-icon'));
+      const hiddenItem = await driver.findComponent(ON.id('cyl-p3-icon-hidden'));
+      cylExpect('the icon of the shown item is found by its id', shownIcon !== null && shownIcon !== undefined, 'not found');
+      cylExpect('the hidden item is on screen', hiddenItem !== null && hiddenItem !== undefined, 'not found');
+      cylExpect('the icon of iconHidden is not visible', hiddenIcon === null || hiddenIcon === undefined, 'the icon group is still in the tree');
       done();
     });
 
-    it('dragMovesView follows the drag and springs back', 0, async (done: Function) => {
+    it('dragMovesView: the title follows the finger (dx in vp, shift in px), springs back, and a second swipe starts at 0 again', 0, async (done: Function) => {
       const driver = await cylOpenScreen('testability/pages/ParityBatch3', 'cyl-p3-measure');
-      const bounds = await cylBounds(driver, 'cyl-p3-drag');
+      const density = display.getDefaultDisplaySync().densityPixels;
+      for (const round of ['first', 'second']) {
+        const bounds = await cylBounds(driver, 'cyl-p3-drag');
+        const y = Math.round((bounds.top + bounds.bottom) / 2);
+        await driver.swipe(Math.round(bounds.left + 10), y, Math.round(bounds.left + 410), y, 400);
+        await driver.delayMs(1200);
+        const dx = Number(await cylText(driver, 'cyl-p3-drag-dx'));
+        const shift = Number(await cylText(driver, 'cyl-p3-drag-shift'));
+        const after = Number(await cylText(driver, 'cyl-p3-drag-after'));
+        console.info(`[ParityBatch3] ${round} drag: reported dx ${dx} vp (${dx * density} px), largest title shift ${shift} px, title shift after the end ${after} px`);
+        cylExpect(`${round} drag: dx`, dx > 20, `${dx} vp`);
+        // [EN] The title is at most as far as the finger (the last move may be missed by a frame) and not much less; a second swipe that did not restart at 0 would be about twice. [CN] 标题与手指距离大致相同（最后一次移动可能差一帧）；若第二次滑动没有从 0 重新开始，则约为两倍。
+        cylExpect(`${round} drag: the title shift follows dx * density`, Math.abs(shift - dx * density) <= dx * density * 0.25 + 10, `shift ${shift} px vs dx ${dx} vp * ${density}`);
+        cylExpectNear(`${round} drag: the shift after the end`, after / density, 0, 2);
+      }
+      done();
+    });
+
+    it('dragMovesView false (control): the drag is reported but the title does not move', 0, async (done: Function) => {
+      const driver = await cylOpenScreen('testability/pages/ParityBatch3', 'cyl-p3-measure');
+      const density = display.getDefaultDisplaySync().densityPixels;
+      const bounds = await cylBounds(driver, 'cyl-p3-still');
       const y = Math.round((bounds.top + bounds.bottom) / 2);
       await driver.swipe(Math.round(bounds.left + 10), y, Math.round(bounds.left + 410), y, 400);
-      await driver.delayMs(1200);
-      const density = display.getDefaultDisplaySync().densityPixels;
-      const dx = Number(await cylText(driver, 'cyl-p3-drag-dx'));
-      const shift = Number(await cylText(driver, 'cyl-p3-drag-shift'));
-      const after = Number(await cylText(driver, 'cyl-p3-drag-after'));
-      console.info(`[ParityBatch3] drag: reported dx ${dx} px, largest title shift ${shift} px, title shift after the end ${after} px`);
-      expect(dx / density > 20).assertTrue();
-      expect(shift / density > 5).assertTrue();
-      expect(Math.abs(after / density) <= 2).assertTrue();
+      await driver.delayMs(800);
+      const dx = Number(await cylText(driver, 'cyl-p3-still-dx'));
+      const shift = Number(await cylText(driver, 'cyl-p3-still-shift'));
+      console.info(`[ParityBatch3] control drag: reported dx ${dx} vp, largest title shift ${shift} px`);
+      cylExpect('the control drag is reported', dx > 20, `${dx} vp`);
+      cylExpect('the control title does not move', shift <= density * 2, `${shift} px`);
       done();
     });
   });

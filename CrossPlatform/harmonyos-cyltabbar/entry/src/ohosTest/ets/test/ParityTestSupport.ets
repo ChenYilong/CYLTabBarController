@@ -113,3 +113,13 @@ export function cylCount(text: string, name: string): number {
   const match = text.match(new RegExp(`${name} (-?[0-9]+)`));
   return match === null ? -1 : Number(match[1]);
 }
+
+/**
+ * [EN] The bounds (px) of the component `id` once the page has stopped scrolling: after a scroll search the first read can be taken
+ *      while the list still moves, so it is read again after 700 ms. [CN] 页面停止滚动后组件 `id` 的边界（px）：滚动查找后第一次读取时列表可能还在滚动，因此 700 ms 后再读一次。
+ */
+export async function cylSettledBounds(driver: Driver, id: string): Promise<Rect> {
+  await cylBounds(driver, id);
+  await driver.delayMs(700);
+  return await cylBounds(driver, id);
+}
