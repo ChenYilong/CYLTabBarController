@@ -1,3 +1,4 @@
+import { CYLAnimatedItemDragState } from './CYLAnimatedItemDragState';
 import { CYLAnimatedItemTypeRegistry, CYLAnimatedItemBadgeAnchorPlace, cylAnimatedItemBadgeAnchor } from './CYLAnimatedItemTypes';
 import { CYLLiquidGlass } from './CYLLiquidGlass';
 import { CYLAnimatedItemBackgroundStyle, CYLAnimatedItemBackgroundModifier } from './CYLAnimatedItemBackground';
@@ -955,6 +956,19 @@ export struct CYLAnimatedItemView {
   onItemDragStart?: () => void;
   onItemDragMove?: (dx: number, dy: number) => void;
   onItemDragEnd?: (dx: number, dy: number) => void;
+  /**
+   * [EN] Veto before a drag begins (iOS `animatedItemViewShouldBeginDrag:`); return false to stop it. Unset: a drag begins when
+   *      `isDragEnabled`. Written statically, UNVERIFIED on HarmonyOS. [CN] 拖动开始前的否决（iOS 的 `animatedItemViewShouldBeginDrag:`）；返回 false 阻止。
+   *      未设置时，`isDragEnabled` 为 true 即开始。静态编写，在 HarmonyOS 上未验证。
+   */
+  shouldBeginDrag?: () => boolean;
+  /**
+   * [EN] The end of a drag with a `cancelled` flag (iOS `animatedItemView:didEndDragWithTranslation:cancelled:`); true when the system cancelled the
+   *      gesture. `onItemDragEnd` still reports a normal end. [CN] 带 `cancelled` 标志的拖动结束（iOS 的
+   *      `animatedItemView:didEndDragWithTranslation:cancelled:`）；系统取消手势时为 true。`onItemDragEnd` 仍只上报正常结束。
+   */
+  onItemDragEndWithCancel?: (dx: number, dy: number, cancelled: boolean) => void;
+  private cylDrag: CYLAnimatedItemDragState = new CYLAnimatedItemDragState();
   @State private animationContext: CYLAnimatedItemAnimationContext = new CYLAnimatedItemAnimationContext();
 
   private cylLifecycle: LifecycleController<CYLAnimatedItemView> | undefined = undefined;
@@ -2025,18 +2039,25 @@ export struct CYLAnimatedItemView {
     .parallelGesture(
       PanGesture()
         .onActionStart(() => {
-          if (this.isDragEnabled && this.onItemDragStart) {
+          if (this.cylDrag.begin(this.isDragEnabled, this.shouldBeginDrag) && this.onItemDragStart) {
             this.onItemDragStart();
           }
         })
         .onActionUpdate((event: GestureEvent) => {
-          if (this.isDragEnabled && this.onItemDragMove) {
+          if (this.cylDrag.reportsMove(this.isDragEnabled) && this.onItemDragMove) {
             this.onItemDragMove(event.offsetX, event.offsetY);
           }
         })
         .onActionEnd((event: GestureEvent) => {
-          if (this.isDragEnabled && this.onItemDragEnd) {
-            this.onItemDragEnd(event.offsetX, event.offsetY);
+          if (this.cylDrag.finish()) {
+            this.onItemDragEnd?.(event.offsetX, event.offsetY);
+            this.onItemDragEndWithCancel?.(event.offsetX, event.offsetY, false);
+          }
+        })
+        .onActionCancel(() => {
+          // [EN] The system cancelled the gesture: no translation is known, so 0 / 0 with `cancelled` true. [CN] 系统取消了手势：位移未知，上报 0 / 0 且 `cancelled` 为 true。
+          if (this.cylDrag.finish()) {
+            this.onItemDragEndWithCancel?.(0, 0, true);
           }
         })
     )
