@@ -6,6 +6,16 @@
 //      （`animatedItemViewShouldBeginDrag:`），结束时说明拖动是否被取消
 //      （`animatedItemView:didEndDragWithTranslation:cancelled:`）。纯 TypeScript，在 Node 上做单元测试。静态编写，未编译：在 HarmonyOS 上未验证。
 
+/**
+ * [EN] What an ended drag reports: the translation (vp) and whether the system cancelled it.
+ * [CN] 已结束的拖动上报的内容：位移（vp）以及是否被系统取消。
+ */
+export interface CYLAnimatedItemDragEnd {
+  dx: number;
+  dy: number;
+  cancelled: boolean;
+}
+
 export class CYLAnimatedItemDragState {
   /** [EN] A drag began and was not vetoed, and has not ended. [CN] 拖动已开始、未被否决且尚未结束。 */
   active: boolean = false;
@@ -61,5 +71,21 @@ export class CYLAnimatedItemDragState {
     const wasActive: boolean = this.active;
     this.active = false;
     return wasActive;
+  }
+
+  /**
+   * [EN] What the end of the drag reports, or undefined when no drag is active (a vetoed drag, a second end): a normal end reports the
+   *      translation of the gesture event (`dx`, `dy`), a cancelled end the LAST translation seen by `reportsMove` (as iOS, whose cancelled
+   *      gesture has no final event). Clears the drag, like `finish()`.
+   * [CN] 拖动结束时上报的内容；没有进行中的拖动（被否决的拖动、第二次结束）时为 undefined：正常结束上报手势事件的位移（`dx`、`dy`），
+   *      被取消的结束上报 `reportsMove` 记下的最后位移（与 iOS 一致，被取消的手势没有最终事件）。与 `finish()` 一样清除拖动。
+   */
+  end(cancelled: boolean, dx: number, dy: number): CYLAnimatedItemDragEnd | undefined {
+    const lastX: number = this.lastX;
+    const lastY: number = this.lastY;
+    if (!this.finish()) {
+      return undefined;
+    }
+    return cancelled ? { dx: lastX, dy: lastY, cancelled: true } : { dx: dx, dy: dy, cancelled: false };
   }
 }

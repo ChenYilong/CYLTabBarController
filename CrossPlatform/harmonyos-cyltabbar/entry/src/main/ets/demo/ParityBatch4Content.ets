@@ -132,6 +132,9 @@ export struct ParityBatch4Content {
           onItemDragEndWithCancel: (dx: number, dy: number, cancelled: boolean) => this.onEndWithCancel(this.thrower, cancelled),
         }).id('cyl-p4-throw-item').margin({ left: 16 })
         Text(this.throwText).fontSize(12).id('cyl-p4-throw').padding({ left: 16 })
+
+        // [EN] Makes the page longer than the screen, so the parent Scroll can scroll (a vetoed vertical drag must not stop it). [CN] 让页面比屏幕长，使父 Scroll 可以滚动（被否决的纵向拖动不应阻止它）。
+        Row().width(1).height(1400)
       }
       .width('100%')
       .padding({ bottom: 40 })

@@ -2179,16 +2179,18 @@ export struct CYLAnimatedItemView {
         })
         .onActionEnd((event: GestureEvent) => {
           this.cylSpringBack();
-          if (this.cylDrag.finish()) {
-            this.onItemDragEnd?.(event.offsetX, event.offsetY);
-            this.onItemDragEndWithCancel?.(event.offsetX, event.offsetY, false);
+          const end = this.cylDrag.end(false, event.offsetX, event.offsetY);
+          if (end !== undefined) {
+            this.onItemDragEnd?.(end.dx, end.dy);
+            this.onItemDragEndWithCancel?.(end.dx, end.dy, end.cancelled);
           }
         })
         .onActionCancel(() => {
           // [EN] A cancelled drag springs back too (iOS `.cancelled`) and reports the last translation with `cancelled` true. [CN] 被取消的拖动同样回弹（iOS 的 `.cancelled`），并以 `cancelled` 为 true 上报最后位移。
           this.cylSpringBack();
-          if (this.cylDrag.finish()) {
-            this.onItemDragEndWithCancel?.(this.cylDrag.lastX, this.cylDrag.lastY, true);
+          const end = this.cylDrag.end(true, 0, 0);
+          if (end !== undefined) {
+            this.onItemDragEndWithCancel?.(end.dx, end.dy, end.cancelled);
           }
         })
     )
