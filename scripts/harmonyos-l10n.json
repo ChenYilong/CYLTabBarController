@@ -189,7 +189,30 @@
     "Color: %@": "颜色：%@",
     "The file's colors": "文件自身的颜色",
     "Red": "红色",
-    "Blue": "蓝色"
+    "Blue": "蓝色",
+    "A one-color file takes the built-in tint of its state and color mode; a multi-color file keeps its colors": "单色文件使用其状态与颜色模式的内置着色；多色文件保持自身颜色",
+    "Default tint": "默认着色",
+    "Loop: off": "循环：关",
+    "Loop: on": "循环：开",
+    "Multi-color file: its own colors": "多色文件：保持自身颜色",
+    "Normal": "正常",
+    "One color file: the built-in tint": "单色文件：内置着色",
+    "Open: off": "打开：关",
+    "Open: on": "打开：开",
+    "PAG file: plain and tinted": "PAG 文件：原色与着色",
+    "Rive and PAG": "Rive 与 PAG",
+    "Rive menu button (menu_button.riv, isOpen): plain and tinted": "Rive 菜单按钮（menu_button.riv，isOpen）：原色与着色",
+    "Selected": "选中",
+    "The menu button (menu_button.riv, isOpen) with Loop on and off, and a PAG file, plain and tinted": "菜单按钮（menu_button.riv，isOpen）的循环开与关，以及 PAG 文件的原色与着色",
+    "normal": "正常",
+    "plain": "原色",
+    "selected": "选中",
+    "tint #34C759FF": "着色 #34C759FF",
+    "tint #FF3B30FF": "着色 #FF3B30FF",
+    "Content inset": "内容边距",
+    "Flat: itemContentHorizontalInset unset": "扁平：itemContentHorizontalInset 未设置",
+    "Liquid Glass: itemContentHorizontalInset unset": "液态玻璃：itemContentHorizontalInset 未设置",
+    "itemContentHorizontalInset unset: a flat and a Liquid Glass item, normal and selected": "itemContentHorizontalInset 未设置：扁平和液态玻璃条目，常规与选中状态"
   },
   "zh-Hant": {
     "Previous tab (cyl_selectPreviousTab, issue #535)": "上一個 Tab（cyl_selectPreviousTab，issue #535）",
@@ -271,7 +294,11 @@
     "Color: %@": "顏色：%@",
     "The file's colors": "檔案自身的顏色",
     "Red": "紅色",
-    "Blue": "藍色"
+    "Blue": "藍色",
+    "Content inset": "內容邊距",
+    "Flat: itemContentHorizontalInset unset": "扁平：itemContentHorizontalInset 未設定",
+    "Liquid Glass: itemContentHorizontalInset unset": "液態玻璃：itemContentHorizontalInset 未設定",
+    "itemContentHorizontalInset unset: a flat and a Liquid Glass item, normal and selected": "itemContentHorizontalInset 未設定：扁平與液態玻璃條目，一般與選取狀態"
   },
   "de": {
     "Previous tab (cyl_selectPreviousTab, issue #535)": "Vorheriger Tab (cyl_selectPreviousTab, issue #535)",
@@ -335,7 +362,11 @@
     "teardown: releasing in %d s": "Abbau: Freigabe in %d s",
     "dealloc callbacks ran: %d / %d": "dealloc-Callbacks ausgeführt: %d / %d",
     "dealloc callbacks ran: %d / %d (%@)": "dealloc-Callbacks ausgeführt: %d / %d (%@)",
-    "Tab bar controller released": "TabBarController freigegeben"
+    "Tab bar controller released": "TabBarController freigegeben",
+    "Content inset": "Inhaltsabstand",
+    "Flat: itemContentHorizontalInset unset": "Flach: itemContentHorizontalInset nicht gesetzt",
+    "Liquid Glass: itemContentHorizontalInset unset": "Liquid Glass: itemContentHorizontalInset nicht gesetzt",
+    "itemContentHorizontalInset unset: a flat and a Liquid Glass item, normal and selected": "itemContentHorizontalInset nicht gesetzt: ein flaches und ein Liquid-Glass-Element, normal und ausgewählt"
   },
   "fr": {
     "Previous tab (cyl_selectPreviousTab, issue #535)": "Onglet précédent (cyl_selectPreviousTab, issue #535)",
@@ -399,7 +430,11 @@
     "teardown: releasing in %d s": "libération : dans %d s",
     "dealloc callbacks ran: %d / %d": "callbacks dealloc exécutés : %d / %d",
     "dealloc callbacks ran: %d / %d (%@)": "callbacks dealloc exécutés : %d / %d (%@)",
-    "Tab bar controller released": "Contrôleur de la barre d’onglets libéré"
+    "Tab bar controller released": "Contrôleur de la barre d’onglets libéré",
+    "Content inset": "Marge intérieure du contenu",
+    "Flat: itemContentHorizontalInset unset": "Plat : itemContentHorizontalInset non défini",
+    "Liquid Glass: itemContentHorizontalInset unset": "Liquid Glass : itemContentHorizontalInset non défini",
+    "itemContentHorizontalInset unset: a flat and a Liquid Glass item, normal and selected": "itemContentHorizontalInset non défini : un élément plat et un élément Liquid Glass, normal et sélectionné"
   },
   "es": {
     "Previous tab (cyl_selectPreviousTab, issue #535)": "Pestaña anterior (cyl_selectPreviousTab, issue #535)",
@@ -463,7 +498,11 @@
     "teardown: releasing in %d s": "liberación: se libera en %d s",
     "dealloc callbacks ran: %d / %d": "callbacks de dealloc ejecutados: %d / %d",
     "dealloc callbacks ran: %d / %d (%@)": "callbacks de dealloc ejecutados: %d / %d (%@)",
-    "Tab bar controller released": "Controlador de la barra de pestañas liberado"
+    "Tab bar controller released": "Controlador de la barra de pestañas liberado",
+    "Content inset": "Margen interior del contenido",
+    "Flat: itemContentHorizontalInset unset": "Plano: itemContentHorizontalInset sin definir",
+    "Liquid Glass: itemContentHorizontalInset unset": "Liquid Glass: itemContentHorizontalInset sin definir",
+    "itemContentHorizontalInset unset: a flat and a Liquid Glass item, normal and selected": "itemContentHorizontalInset sin definir: un elemento plano y uno de Liquid Glass, normal y seleccionado"
   },
   "it": {
     "Previous tab (cyl_selectPreviousTab, issue #535)": "Scheda precedente (cyl_selectPreviousTab, issue #535)",
@@ -527,7 +566,11 @@
     "teardown: releasing in %d s": "rilascio: tra %d s",
     "dealloc callbacks ran: %d / %d": "callback dealloc eseguiti: %d / %d",
     "dealloc callbacks ran: %d / %d (%@)": "callback dealloc eseguiti: %d / %d (%@)",
-    "Tab bar controller released": "Controller della barra delle schede rilasciato"
+    "Tab bar controller released": "Controller della barra delle schede rilasciato",
+    "Content inset": "Margine interno del contenuto",
+    "Flat: itemContentHorizontalInset unset": "Piatto: itemContentHorizontalInset non impostato",
+    "Liquid Glass: itemContentHorizontalInset unset": "Liquid Glass: itemContentHorizontalInset non impostato",
+    "itemContentHorizontalInset unset: a flat and a Liquid Glass item, normal and selected": "itemContentHorizontalInset non impostato: un elemento piatto e uno Liquid Glass, normale e selezionato"
   },
   "pt-BR": {
     "Previous tab (cyl_selectPreviousTab, issue #535)": "Aba anterior (cyl_selectPreviousTab, issue #535)",
@@ -591,7 +634,11 @@
     "teardown: releasing in %d s": "liberação: em %d s",
     "dealloc callbacks ran: %d / %d": "callbacks de dealloc executados: %d / %d",
     "dealloc callbacks ran: %d / %d (%@)": "callbacks de dealloc executados: %d / %d (%@)",
-    "Tab bar controller released": "Controlador da barra de abas liberado"
+    "Tab bar controller released": "Controlador da barra de abas liberado",
+    "Content inset": "Margem interna do conteúdo",
+    "Flat: itemContentHorizontalInset unset": "Plano: itemContentHorizontalInset não definido",
+    "Liquid Glass: itemContentHorizontalInset unset": "Liquid Glass: itemContentHorizontalInset não definido",
+    "itemContentHorizontalInset unset: a flat and a Liquid Glass item, normal and selected": "itemContentHorizontalInset não definido: um item plano e um item Liquid Glass, normal e selecionado"
   },
   "ca": {
     "Previous tab (cyl_selectPreviousTab, issue #535)": "Pestanya anterior (cyl_selectPreviousTab, issue #535)",
@@ -654,7 +701,11 @@
     "teardown: releasing in %d s": "alliberament: s’alliberarà en %d s",
     "dealloc callbacks ran: %d / %d": "callbacks de dealloc executats: %d / %d",
     "dealloc callbacks ran: %d / %d (%@)": "callbacks de dealloc executats: %d / %d (%@)",
-    "Tab bar controller released": "Controlador de la barra de pestanyes alliberat"
+    "Tab bar controller released": "Controlador de la barra de pestanyes alliberat",
+    "Content inset": "Marge interior del contingut",
+    "Flat: itemContentHorizontalInset unset": "Pla: itemContentHorizontalInset sense definir",
+    "Liquid Glass: itemContentHorizontalInset unset": "Liquid Glass: itemContentHorizontalInset sense definir",
+    "itemContentHorizontalInset unset: a flat and a Liquid Glass item, normal and selected": "itemContentHorizontalInset sense definir: un element pla i un de Liquid Glass, normal i seleccionat"
   },
   "nl": {
     "Previous tab (cyl_selectPreviousTab, issue #535)": "Vorig tabblad (cyl_selectPreviousTab, issue #535)",
@@ -717,7 +768,11 @@
     "teardown: releasing in %d s": "afbouw: vrijgave over %d s",
     "dealloc callbacks ran: %d / %d": "dealloc-callbacks uitgevoerd: %d / %d",
     "dealloc callbacks ran: %d / %d (%@)": "dealloc-callbacks uitgevoerd: %d / %d (%@)",
-    "Tab bar controller released": "Tabbalkcontroller vrijgegeven"
+    "Tab bar controller released": "Tabbalkcontroller vrijgegeven",
+    "Content inset": "Binnenmarge van inhoud",
+    "Flat: itemContentHorizontalInset unset": "Plat: itemContentHorizontalInset niet ingesteld",
+    "Liquid Glass: itemContentHorizontalInset unset": "Liquid Glass: itemContentHorizontalInset niet ingesteld",
+    "itemContentHorizontalInset unset: a flat and a Liquid Glass item, normal and selected": "itemContentHorizontalInset niet ingesteld: een plat en een Liquid Glass-item, normaal en geselecteerd"
   },
   "da": {
     "Previous tab (cyl_selectPreviousTab, issue #535)": "Forrige fane (cyl_selectPreviousTab, issue #535)",
@@ -780,7 +835,11 @@
     "teardown: releasing in %d s": "nedrivning: frigiver om %d s",
     "dealloc callbacks ran: %d / %d": "dealloc-callbacks kørt: %d / %d",
     "dealloc callbacks ran: %d / %d (%@)": "dealloc-callbacks kørt: %d / %d (%@)",
-    "Tab bar controller released": "Fanebjælke-controlleren er frigivet"
+    "Tab bar controller released": "Fanebjælke-controlleren er frigivet",
+    "Content inset": "Indre margen",
+    "Flat: itemContentHorizontalInset unset": "Flad: itemContentHorizontalInset ikke angivet",
+    "Liquid Glass: itemContentHorizontalInset unset": "Liquid Glass: itemContentHorizontalInset ikke angivet",
+    "itemContentHorizontalInset unset: a flat and a Liquid Glass item, normal and selected": "itemContentHorizontalInset ikke angivet: et fladt og et Liquid Glass-element, normalt og valgt"
   },
   "sv": {
     "Previous tab (cyl_selectPreviousTab, issue #535)": "Föregående flik (cyl_selectPreviousTab, issue #535)",
@@ -843,7 +902,11 @@
     "teardown: releasing in %d s": "nedmontering: frigörs om %d s",
     "dealloc callbacks ran: %d / %d": "dealloc-återanrop körda: %d / %d",
     "dealloc callbacks ran: %d / %d (%@)": "dealloc-återanrop körda: %d / %d (%@)",
-    "Tab bar controller released": "Flikradens controller har frigjorts"
+    "Tab bar controller released": "Flikradens controller har frigjorts",
+    "Content inset": "Inre marginal",
+    "Flat: itemContentHorizontalInset unset": "Platt: itemContentHorizontalInset inte angiven",
+    "Liquid Glass: itemContentHorizontalInset unset": "Liquid Glass: itemContentHorizontalInset inte angiven",
+    "itemContentHorizontalInset unset: a flat and a Liquid Glass item, normal and selected": "itemContentHorizontalInset inte angiven: ett platt och ett Liquid Glass-objekt, normalt och valt"
   },
   "nb": {
     "Previous tab (cyl_selectPreviousTab, issue #535)": "Forrige fane (cyl_selectPreviousTab, issue #535)",
@@ -906,7 +969,11 @@
     "teardown: releasing in %d s": "nedrigging: frigjøres om %d s",
     "dealloc callbacks ran: %d / %d": "dealloc-tilbakekall kjørt: %d / %d",
     "dealloc callbacks ran: %d / %d (%@)": "dealloc-tilbakekall kjørt: %d / %d (%@)",
-    "Tab bar controller released": "Fanelinje-kontrolleren er frigitt"
+    "Tab bar controller released": "Fanelinje-kontrolleren er frigitt",
+    "Content inset": "Indre marg",
+    "Flat: itemContentHorizontalInset unset": "Flat: itemContentHorizontalInset ikke angitt",
+    "Liquid Glass: itemContentHorizontalInset unset": "Liquid Glass: itemContentHorizontalInset ikke angitt",
+    "itemContentHorizontalInset unset: a flat and a Liquid Glass item, normal and selected": "itemContentHorizontalInset ikke angitt: et flatt og et Liquid Glass-element, normalt og valgt"
   },
   "fi": {
     "Previous tab (cyl_selectPreviousTab, issue #535)": "Edellinen välilehti (cyl_selectPreviousTab, issue #535)",
@@ -969,7 +1036,11 @@
     "teardown: releasing in %d s": "purku: vapautus %d s kuluttua",
     "dealloc callbacks ran: %d / %d": "dealloc-takaisinkutsuja suoritettu: %d / %d",
     "dealloc callbacks ran: %d / %d (%@)": "dealloc-takaisinkutsuja suoritettu: %d / %d (%@)",
-    "Tab bar controller released": "Välilehtipalkin ohjain vapautettu"
+    "Tab bar controller released": "Välilehtipalkin ohjain vapautettu",
+    "Content inset": "Sisällön sisämarginaali",
+    "Flat: itemContentHorizontalInset unset": "Tasainen: itemContentHorizontalInset ei asetettu",
+    "Liquid Glass: itemContentHorizontalInset unset": "Liquid Glass: itemContentHorizontalInset ei asetettu",
+    "itemContentHorizontalInset unset: a flat and a Liquid Glass item, normal and selected": "itemContentHorizontalInset ei asetettu: tasainen ja Liquid Glass -kohde, normaali ja valittu"
   },
   "pl": {
     "Previous tab (cyl_selectPreviousTab, issue #535)": "Poprzednia karta (cyl_selectPreviousTab, issue #535)",
@@ -1032,7 +1103,11 @@
     "teardown: releasing in %d s": "zwolnienie: za %d s",
     "dealloc callbacks ran: %d / %d": "wykonane wywołania zwrotne dealloc: %d / %d",
     "dealloc callbacks ran: %d / %d (%@)": "wykonane wywołania zwrotne dealloc: %d / %d (%@)",
-    "Tab bar controller released": "Kontroler paska kart został zwolniony"
+    "Tab bar controller released": "Kontroler paska kart został zwolniony",
+    "Content inset": "Margines wewnętrzny treści",
+    "Flat: itemContentHorizontalInset unset": "Płaski: itemContentHorizontalInset nie ustawiono",
+    "Liquid Glass: itemContentHorizontalInset unset": "Liquid Glass: itemContentHorizontalInset nie ustawiono",
+    "itemContentHorizontalInset unset: a flat and a Liquid Glass item, normal and selected": "itemContentHorizontalInset nie ustawiono: element płaski i element Liquid Glass, normalny i zaznaczony"
   },
   "cs": {
     "Previous tab (cyl_selectPreviousTab, issue #535)": "Předchozí karta (cyl_selectPreviousTab, issue #535)",
@@ -1095,7 +1170,11 @@
     "teardown: releasing in %d s": "uvolnění: uvolní se za %d s",
     "dealloc callbacks ran: %d / %d": "zpětná volání dealloc proběhla: %d / %d",
     "dealloc callbacks ran: %d / %d (%@)": "zpětná volání dealloc proběhla: %d / %d (%@)",
-    "Tab bar controller released": "Řadič lišty karet byl uvolněn"
+    "Tab bar controller released": "Řadič lišty karet byl uvolněn",
+    "Content inset": "Odsazení obsahu",
+    "Flat: itemContentHorizontalInset unset": "Ploché: itemContentHorizontalInset nenastaveno",
+    "Liquid Glass: itemContentHorizontalInset unset": "Liquid Glass: itemContentHorizontalInset nenastaveno",
+    "itemContentHorizontalInset unset: a flat and a Liquid Glass item, normal and selected": "itemContentHorizontalInset nenastaveno: plochá položka a položka Liquid Glass, normální a vybraná"
   },
   "sk": {
     "Previous tab (cyl_selectPreviousTab, issue #535)": "Predchádzajúca karta (cyl_selectPreviousTab, issue #535)",
@@ -1158,7 +1237,11 @@
     "teardown: releasing in %d s": "uvoľnenie: o %d s",
     "dealloc callbacks ran: %d / %d": "vykonané spätné volania dealloc: %d / %d",
     "dealloc callbacks ran: %d / %d (%@)": "vykonané spätné volania dealloc: %d / %d (%@)",
-    "Tab bar controller released": "Kontrolér panela kariet bol uvoľnený"
+    "Tab bar controller released": "Kontrolér panela kariet bol uvoľnený",
+    "Content inset": "Odsadenie obsahu",
+    "Flat: itemContentHorizontalInset unset": "Plochý: itemContentHorizontalInset nenastavené",
+    "Liquid Glass: itemContentHorizontalInset unset": "Liquid Glass: itemContentHorizontalInset nenastavené",
+    "itemContentHorizontalInset unset: a flat and a Liquid Glass item, normal and selected": "itemContentHorizontalInset nenastavené: plochá položka a položka Liquid Glass, normálna a vybraná"
   },
   "hr": {
     "Previous tab (cyl_selectPreviousTab, issue #535)": "Prethodna kartica (cyl_selectPreviousTab, issue #535)",
@@ -1221,7 +1304,11 @@
     "teardown: releasing in %d s": "rušenje: oslobađanje za %d s",
     "dealloc callbacks ran: %d / %d": "dealloc povratni pozivi izvršeni: %d / %d",
     "dealloc callbacks ran: %d / %d (%@)": "dealloc povratni pozivi izvršeni: %d / %d (%@)",
-    "Tab bar controller released": "Kontroler trake kartica je oslobođen"
+    "Tab bar controller released": "Kontroler trake kartica je oslobođen",
+    "Content inset": "Unutarnja margina sadržaja",
+    "Flat: itemContentHorizontalInset unset": "Ravno: itemContentHorizontalInset nije postavljeno",
+    "Liquid Glass: itemContentHorizontalInset unset": "Liquid Glass: itemContentHorizontalInset nije postavljeno",
+    "itemContentHorizontalInset unset: a flat and a Liquid Glass item, normal and selected": "itemContentHorizontalInset nije postavljeno: ravna stavka i stavka Liquid Glass, normalna i odabrana"
   },
   "hu": {
     "Previous tab (cyl_selectPreviousTab, issue #535)": "Előző lap (cyl_selectPreviousTab, issue #535)",
@@ -1284,7 +1371,11 @@
     "teardown: releasing in %d s": "lebontás: felszabadítás %d mp múlva",
     "dealloc callbacks ran: %d / %d": "lefutott dealloc visszahívások: %d / %d",
     "dealloc callbacks ran: %d / %d (%@)": "lefutott dealloc visszahívások: %d / %d (%@)",
-    "Tab bar controller released": "A lapfülsáv-vezérlő felszabadult"
+    "Tab bar controller released": "A lapfülsáv-vezérlő felszabadult",
+    "Content inset": "Tartalom belső margója",
+    "Flat: itemContentHorizontalInset unset": "Lapos: itemContentHorizontalInset nincs beállítva",
+    "Liquid Glass: itemContentHorizontalInset unset": "Liquid Glass: itemContentHorizontalInset nincs beállítva",
+    "itemContentHorizontalInset unset: a flat and a Liquid Glass item, normal and selected": "itemContentHorizontalInset nincs beállítva: egy lapos és egy Liquid Glass elem, normál és kijelölt"
   },
   "ro": {
     "Previous tab (cyl_selectPreviousTab, issue #535)": "Fila anterioară (cyl_selectPreviousTab, issue #535)",
@@ -1347,7 +1438,11 @@
     "teardown: releasing in %d s": "eliberare: în %d s",
     "dealloc callbacks ran: %d / %d": "callback-uri dealloc executate: %d / %d",
     "dealloc callbacks ran: %d / %d (%@)": "callback-uri dealloc executate: %d / %d (%@)",
-    "Tab bar controller released": "Controlerul barei de file a fost eliberat"
+    "Tab bar controller released": "Controlerul barei de file a fost eliberat",
+    "Content inset": "Margine interioară a conținutului",
+    "Flat: itemContentHorizontalInset unset": "Plat: itemContentHorizontalInset nesetat",
+    "Liquid Glass: itemContentHorizontalInset unset": "Liquid Glass: itemContentHorizontalInset nesetat",
+    "itemContentHorizontalInset unset: a flat and a Liquid Glass item, normal and selected": "itemContentHorizontalInset nesetat: un element plat și unul Liquid Glass, normal și selectat"
   },
   "ru": {
     "Previous tab (cyl_selectPreviousTab, issue #535)": "Предыдущая вкладка (cyl_selectPreviousTab, issue #535)",
@@ -1410,7 +1505,11 @@
     "teardown: releasing in %d s": "освобождение: через %d с",
     "dealloc callbacks ran: %d / %d": "выполнено обратных вызовов dealloc: %d / %d",
     "dealloc callbacks ran: %d / %d (%@)": "выполнено обратных вызовов dealloc: %d / %d (%@)",
-    "Tab bar controller released": "Контроллер панели вкладок освобождён"
+    "Tab bar controller released": "Контроллер панели вкладок освобождён",
+    "Content inset": "Внутренний отступ содержимого",
+    "Flat: itemContentHorizontalInset unset": "Плоский: itemContentHorizontalInset не задан",
+    "Liquid Glass: itemContentHorizontalInset unset": "Liquid Glass: itemContentHorizontalInset не задан",
+    "itemContentHorizontalInset unset: a flat and a Liquid Glass item, normal and selected": "itemContentHorizontalInset не задан: плоский элемент и элемент Liquid Glass, обычное и выбранное состояние"
   },
   "uk": {
     "Previous tab (cyl_selectPreviousTab, issue #535)": "Попередня вкладка (cyl_selectPreviousTab, issue #535)",
@@ -1473,7 +1572,11 @@
     "teardown: releasing in %d s": "звільнення: через %d с",
     "dealloc callbacks ran: %d / %d": "виконано зворотних викликів dealloc: %d / %d",
     "dealloc callbacks ran: %d / %d (%@)": "виконано зворотних викликів dealloc: %d / %d (%@)",
-    "Tab bar controller released": "Контролер панелі вкладок звільнено"
+    "Tab bar controller released": "Контролер панелі вкладок звільнено",
+    "Content inset": "Відступ вмісту",
+    "Flat: itemContentHorizontalInset unset": "Плаский: itemContentHorizontalInset не задано",
+    "Liquid Glass: itemContentHorizontalInset unset": "Liquid Glass: itemContentHorizontalInset не задано",
+    "itemContentHorizontalInset unset: a flat and a Liquid Glass item, normal and selected": "itemContentHorizontalInset не задано: плаский елемент і елемент Liquid Glass, звичайний і вибраний"
   },
   "el": {
     "Previous tab (cyl_selectPreviousTab, issue #535)": "Προηγούμενη καρτέλα (cyl_selectPreviousTab, issue #535)",
@@ -1536,7 +1639,11 @@
     "teardown: releasing in %d s": "αποδέσμευση: σε %d δ",
     "dealloc callbacks ran: %d / %d": "εκτελέστηκαν callbacks dealloc: %d / %d",
     "dealloc callbacks ran: %d / %d (%@)": "εκτελέστηκαν callbacks dealloc: %d / %d (%@)",
-    "Tab bar controller released": "Ο tab bar controller αποδεσμεύτηκε"
+    "Tab bar controller released": "Ο tab bar controller αποδεσμεύτηκε",
+    "Content inset": "Εσωτερικό περιθώριο περιεχομένου",
+    "Flat: itemContentHorizontalInset unset": "Επίπεδο: itemContentHorizontalInset δεν έχει οριστεί",
+    "Liquid Glass: itemContentHorizontalInset unset": "Liquid Glass: itemContentHorizontalInset δεν έχει οριστεί",
+    "itemContentHorizontalInset unset: a flat and a Liquid Glass item, normal and selected": "itemContentHorizontalInset δεν έχει οριστεί: ένα επίπεδο και ένα στοιχείο Liquid Glass, κανονικό και επιλεγμένο"
   },
   "ja": {
     "Previous tab (cyl_selectPreviousTab, issue #535)": "前のタブ（cyl_selectPreviousTab、issue #535）",
@@ -1604,7 +1711,11 @@
     "teardown: releasing in %d s": "解放: %d 秒後に実行",
     "dealloc callbacks ran: %d / %d": "dealloc コールバック実行数: %d / %d",
     "dealloc callbacks ran: %d / %d (%@)": "dealloc コールバック実行数: %d / %d (%@)",
-    "Tab bar controller released": "タブバーコントローラを解放しました"
+    "Tab bar controller released": "タブバーコントローラを解放しました",
+    "Content inset": "コンテンツの余白",
+    "Flat: itemContentHorizontalInset unset": "フラット: itemContentHorizontalInset 未設定",
+    "Liquid Glass: itemContentHorizontalInset unset": "Liquid Glass: itemContentHorizontalInset 未設定",
+    "itemContentHorizontalInset unset: a flat and a Liquid Glass item, normal and selected": "itemContentHorizontalInset 未設定: フラットと Liquid Glass の項目、通常時と選択時"
   },
   "ko": {
     "Previous tab (cyl_selectPreviousTab, issue #535)": "이전 탭 (cyl_selectPreviousTab, issue #535)",
@@ -1669,7 +1780,11 @@
     "teardown: releasing in %d s": "해제: %d초 후",
     "dealloc callbacks ran: %d / %d": "dealloc 콜백 실행: %d / %d",
     "dealloc callbacks ran: %d / %d (%@)": "dealloc 콜백 실행: %d / %d (%@)",
-    "Tab bar controller released": "탭 바 컨트롤러가 해제되었습니다"
+    "Tab bar controller released": "탭 바 컨트롤러가 해제되었습니다",
+    "Content inset": "콘텐츠 여백",
+    "Flat: itemContentHorizontalInset unset": "플랫: itemContentHorizontalInset 설정 안 됨",
+    "Liquid Glass: itemContentHorizontalInset unset": "Liquid Glass: itemContentHorizontalInset 설정 안 됨",
+    "itemContentHorizontalInset unset: a flat and a Liquid Glass item, normal and selected": "itemContentHorizontalInset 설정 안 됨: 플랫 항목과 Liquid Glass 항목, 일반 및 선택 상태"
   },
   "ar": {
     "Previous tab (cyl_selectPreviousTab, issue #535)": "علامة التبويب السابقة (cyl_selectPreviousTab، issue #535)",
@@ -1732,7 +1847,11 @@
     "teardown: releasing in %d s": "التفكيك: التحرير خلال %d ث",
     "dealloc callbacks ran: %d / %d": "اكتملت استدعاءات dealloc: %d / %d",
     "dealloc callbacks ran: %d / %d (%@)": "اكتملت استدعاءات dealloc: %d / %d (%@)",
-    "Tab bar controller released": "تم تحرير وحدة التحكم في شريط علامات التبويب"
+    "Tab bar controller released": "تم تحرير وحدة التحكم في شريط علامات التبويب",
+    "Content inset": "الهامش الداخلي للمحتوى",
+    "Flat: itemContentHorizontalInset unset": "مسطح: itemContentHorizontalInset غير معيّن",
+    "Liquid Glass: itemContentHorizontalInset unset": "Liquid Glass: itemContentHorizontalInset غير معيّن",
+    "itemContentHorizontalInset unset: a flat and a Liquid Glass item, normal and selected": "itemContentHorizontalInset غير معيّن: عنصر مسطح وعنصر Liquid Glass، في الحالة العادية والمحددة"
   },
   "he": {
     "Previous tab (cyl_selectPreviousTab, issue #535)": "הכרטיסייה הקודמת (cyl_selectPreviousTab, issue #535)",
@@ -1795,7 +1914,11 @@
     "teardown: releasing in %d s": "פירוק: שחרור בעוד %d שנ׳",
     "dealloc callbacks ran: %d / %d": "קריאות חוזרות של dealloc שהורצו: %d / %d",
     "dealloc callbacks ran: %d / %d (%@)": "קריאות חוזרות של dealloc שהורצו: %d / %d (%@)",
-    "Tab bar controller released": "בקר סרגל הלשוניות שוחרר"
+    "Tab bar controller released": "בקר סרגל הלשוניות שוחרר",
+    "Content inset": "ריווח פנימי של התוכן",
+    "Flat: itemContentHorizontalInset unset": "שטוח: itemContentHorizontalInset לא הוגדר",
+    "Liquid Glass: itemContentHorizontalInset unset": "Liquid Glass: itemContentHorizontalInset לא הוגדר",
+    "itemContentHorizontalInset unset: a flat and a Liquid Glass item, normal and selected": "itemContentHorizontalInset לא הוגדר: פריט שטוח ופריט Liquid Glass, במצב רגיל ובמצב נבחר"
   },
   "hi": {
     "Previous tab (cyl_selectPreviousTab, issue #535)": "पिछला टैब (cyl_selectPreviousTab, issue #535)",
@@ -1858,7 +1981,11 @@
     "teardown: releasing in %d s": "टियरडाउन: %d सेकंड में रिलीज़",
     "dealloc callbacks ran: %d / %d": "dealloc कॉलबैक चले: %d / %d",
     "dealloc callbacks ran: %d / %d (%@)": "dealloc कॉलबैक चले: %d / %d (%@)",
-    "Tab bar controller released": "टैब बार कंट्रोलर रिलीज़ हो गया"
+    "Tab bar controller released": "टैब बार कंट्रोलर रिलीज़ हो गया",
+    "Content inset": "सामग्री इनसेट",
+    "Flat: itemContentHorizontalInset unset": "फ़्लैट: itemContentHorizontalInset सेट नहीं",
+    "Liquid Glass: itemContentHorizontalInset unset": "Liquid Glass: itemContentHorizontalInset सेट नहीं",
+    "itemContentHorizontalInset unset: a flat and a Liquid Glass item, normal and selected": "itemContentHorizontalInset सेट नहीं: एक फ़्लैट और एक Liquid Glass आइटम, सामान्य और चयनित"
   },
   "th": {
     "Previous tab (cyl_selectPreviousTab, issue #535)": "แท็บก่อนหน้า (cyl_selectPreviousTab, issue #535)",
@@ -1921,7 +2048,11 @@
     "teardown: releasing in %d s": "การปล่อย: ใน %d วินาที",
     "dealloc callbacks ran: %d / %d": "คอลแบ็ก dealloc ที่ทำงานแล้ว: %d / %d",
     "dealloc callbacks ran: %d / %d (%@)": "คอลแบ็ก dealloc ที่ทำงานแล้ว: %d / %d (%@)",
-    "Tab bar controller released": "ปล่อย Tab Bar Controller แล้ว"
+    "Tab bar controller released": "ปล่อย Tab Bar Controller แล้ว",
+    "Content inset": "ระยะขอบเนื้อหา",
+    "Flat: itemContentHorizontalInset unset": "แบบแบน: itemContentHorizontalInset ไม่ได้ตั้งค่า",
+    "Liquid Glass: itemContentHorizontalInset unset": "Liquid Glass: itemContentHorizontalInset ไม่ได้ตั้งค่า",
+    "itemContentHorizontalInset unset: a flat and a Liquid Glass item, normal and selected": "itemContentHorizontalInset ไม่ได้ตั้งค่า: รายการแบบแบนและรายการ Liquid Glass ทั้งสถานะปกติและที่เลือก"
   },
   "tr": {
     "Previous tab (cyl_selectPreviousTab, issue #535)": "Önceki sekme (cyl_selectPreviousTab, issue #535)",
@@ -1984,7 +2115,11 @@
     "teardown: releasing in %d s": "serbest bırakma: %d sn sonra",
     "dealloc callbacks ran: %d / %d": "çalışan dealloc geri çağrıları: %d / %d",
     "dealloc callbacks ran: %d / %d (%@)": "çalışan dealloc geri çağrıları: %d / %d (%@)",
-    "Tab bar controller released": "Sekme çubuğu denetleyicisi serbest bırakıldı"
+    "Tab bar controller released": "Sekme çubuğu denetleyicisi serbest bırakıldı",
+    "Content inset": "İçerik iç boşluğu",
+    "Flat: itemContentHorizontalInset unset": "Düz: itemContentHorizontalInset ayarlanmadı",
+    "Liquid Glass: itemContentHorizontalInset unset": "Liquid Glass: itemContentHorizontalInset ayarlanmadı",
+    "itemContentHorizontalInset unset: a flat and a Liquid Glass item, normal and selected": "itemContentHorizontalInset ayarlanmadı: düz bir öğe ve bir Liquid Glass öğesi, normal ve seçili"
   },
   "vi": {
     "Previous tab (cyl_selectPreviousTab, issue #535)": "Tab trước (cyl_selectPreviousTab, issue #535)",
@@ -2047,7 +2182,11 @@
     "teardown: releasing in %d s": "giải phóng: sau %d giây",
     "dealloc callbacks ran: %d / %d": "số callback dealloc đã chạy: %d / %d",
     "dealloc callbacks ran: %d / %d (%@)": "số callback dealloc đã chạy: %d / %d (%@)",
-    "Tab bar controller released": "Đã giải phóng bộ điều khiển thanh tab"
+    "Tab bar controller released": "Đã giải phóng bộ điều khiển thanh tab",
+    "Content inset": "Lề nội dung",
+    "Flat: itemContentHorizontalInset unset": "Phẳng: itemContentHorizontalInset chưa đặt",
+    "Liquid Glass: itemContentHorizontalInset unset": "Liquid Glass: itemContentHorizontalInset chưa đặt",
+    "itemContentHorizontalInset unset: a flat and a Liquid Glass item, normal and selected": "itemContentHorizontalInset chưa đặt: một mục phẳng và một mục Liquid Glass, bình thường và được chọn"
   },
   "id": {
     "Previous tab (cyl_selectPreviousTab, issue #535)": "Tab sebelumnya (cyl_selectPreviousTab, issue #535)",
@@ -2110,7 +2249,11 @@
     "teardown: releasing in %d s": "teardown: dilepas dalam %d dtk",
     "dealloc callbacks ran: %d / %d": "callback dealloc dijalankan: %d / %d",
     "dealloc callbacks ran: %d / %d (%@)": "callback dealloc dijalankan: %d / %d (%@)",
-    "Tab bar controller released": "Tab bar controller telah dilepas"
+    "Tab bar controller released": "Tab bar controller telah dilepas",
+    "Content inset": "Inset konten",
+    "Flat: itemContentHorizontalInset unset": "Datar: itemContentHorizontalInset tidak diatur",
+    "Liquid Glass: itemContentHorizontalInset unset": "Liquid Glass: itemContentHorizontalInset tidak diatur",
+    "itemContentHorizontalInset unset: a flat and a Liquid Glass item, normal and selected": "itemContentHorizontalInset tidak diatur: satu item datar dan satu item Liquid Glass, normal dan terpilih"
   },
   "ms": {
     "Previous tab (cyl_selectPreviousTab, issue #535)": "Tab sebelumnya (cyl_selectPreviousTab, issue #535)",
@@ -2173,6 +2316,10 @@
     "teardown: releasing in %d s": "teardown: dilepaskan dalam %d s",
     "dealloc callbacks ran: %d / %d": "panggilan balik dealloc dijalankan: %d / %d",
     "dealloc callbacks ran: %d / %d (%@)": "panggilan balik dealloc dijalankan: %d / %d (%@)",
-    "Tab bar controller released": "Pengawal bar tab telah dilepaskan"
+    "Tab bar controller released": "Pengawal bar tab telah dilepaskan",
+    "Content inset": "Inset kandungan",
+    "Flat: itemContentHorizontalInset unset": "Rata: itemContentHorizontalInset tidak ditetapkan",
+    "Liquid Glass: itemContentHorizontalInset unset": "Liquid Glass: itemContentHorizontalInset tidak ditetapkan",
+    "itemContentHorizontalInset unset: a flat and a Liquid Glass item, normal and selected": "itemContentHorizontalInset tidak ditetapkan: satu item rata dan satu item Liquid Glass, biasa dan dipilih"
   }
 }

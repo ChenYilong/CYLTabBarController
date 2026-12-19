@@ -114,7 +114,7 @@
     },
     {
       "name": "cyl_l10n_bec51e8131ae",
-      "value": "Content inset"
+      "value": "コンテンツの余白"
     },
     {
       "name": "cyl_l10n_f13fc5d66d83",
@@ -162,7 +162,7 @@
     },
     {
       "name": "cyl_l10n_c64e7e832d2d",
-      "value": "Flat: itemContentHorizontalInset unset"
+      "value": "フラット: itemContentHorizontalInset 未設定"
     },
     {
       "name": "cyl_l10n_153407d52fed",
@@ -202,7 +202,7 @@
     },
     {
       "name": "cyl_l10n_c3c1379e0a46",
-      "value": "Liquid Glass: itemContentHorizontalInset unset"
+      "value": "Liquid Glass: itemContentHorizontalInset 未設定"
     },
     {
       "name": "cyl_l10n_32f643a9aa26",
@@ -598,7 +598,7 @@
     },
     {
       "name": "cyl_l10n_324025a89515",
-      "value": "itemContentHorizontalInset unset: a flat and a Liquid Glass item, normal and selected"
+      "value": "itemContentHorizontalInset 未設定: フラットと Liquid Glass の項目、通常時と選択時"
     },
     {
       "name": "cyl_l10n_fea087517c26",

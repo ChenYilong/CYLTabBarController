@@ -18,7 +18,7 @@
     },
     {
       "name": "cyl_l10n_2772a4c5e4ef",
-      "value": "A one-color file takes the built-in tint of its state and color mode; a multi-color file keeps its colors"
+      "value": "单色文件使用其状态与颜色模式的内置着色；多色文件保持自身颜色"
     },
     {
       "name": "cyl_l10n_0b0ae9062c5a",
@@ -114,7 +114,7 @@
     },
     {
       "name": "cyl_l10n_bec51e8131ae",
-      "value": "Content inset"
+      "value": "内容边距"
     },
     {
       "name": "cyl_l10n_f13fc5d66d83",
@@ -142,7 +142,7 @@
     },
     {
       "name": "cyl_l10n_b3798b4d0ae9",
-      "value": "Default tint"
+      "value": "默认着色"
     },
     {
       "name": "cyl_l10n_b9c74f4cd786",
@@ -162,7 +162,7 @@
     },
     {
       "name": "cyl_l10n_c64e7e832d2d",
-      "value": "Flat: itemContentHorizontalInset unset"
+      "value": "扁平：itemContentHorizontalInset 未设置"
     },
     {
       "name": "cyl_l10n_153407d52fed",
@@ -202,7 +202,7 @@
     },
     {
       "name": "cyl_l10n_c3c1379e0a46",
-      "value": "Liquid Glass: itemContentHorizontalInset unset"
+      "value": "液态玻璃：itemContentHorizontalInset 未设置"
     },
     {
       "name": "cyl_l10n_32f643a9aa26",
@@ -222,11 +222,11 @@
     },
     {
       "name": "cyl_l10n_e64b49f61686",
-      "value": "Loop: off"
+      "value": "循环：关"
     },
     {
       "name": "cyl_l10n_28cb8cb37341",
-      "value": "Loop: on"
+      "value": "循环：开"
     },
     {
       "name": "cyl_l10n_983696096694",
@@ -242,7 +242,7 @@
     },
     {
       "name": "cyl_l10n_4da1f92d547e",
-      "value": "Multi-color file: its own colors"
+      "value": "多色文件：保持自身颜色"
     },
     {
       "name": "cyl_l10n_24d459a81449",
@@ -262,7 +262,7 @@
     },
     {
       "name": "cyl_l10n_960b44c579bc",
-      "value": "Normal"
+      "value": "正常"
     },
     {
       "name": "cyl_l10n_b2ee912b91d6",
@@ -286,15 +286,15 @@
     },
     {
       "name": "cyl_l10n_de09e540925e",
-      "value": "One color file: the built-in tint"
+      "value": "单色文件：内置着色"
     },
     {
       "name": "cyl_l10n_6fa296e11172",
-      "value": "Open: off"
+      "value": "打开：关"
     },
     {
       "name": "cyl_l10n_920cb18a1e71",
-      "value": "Open: on"
+      "value": "打开：开"
     },
     {
       "name": "cyl_l10n_287e78fd65af",
@@ -302,7 +302,7 @@
     },
     {
       "name": "cyl_l10n_e1f235df9c18",
-      "value": "PAG file: plain and tinted"
+      "value": "PAG 文件：原色与着色"
     },
     {
       "name": "cyl_l10n_84432607fd87",
@@ -390,7 +390,7 @@
     },
     {
       "name": "cyl_l10n_7de49365f7bd",
-      "value": "Rive and PAG"
+      "value": "Rive 与 PAG"
     },
     {
       "name": "cyl_l10n_bdd66081cc94",
@@ -398,7 +398,7 @@
     },
     {
       "name": "cyl_l10n_58be83d00391",
-      "value": "Rive menu button (menu_button.riv, isOpen): plain and tinted"
+      "value": "Rive 菜单按钮（menu_button.riv，isOpen）：原色与着色"
     },
     {
       "name": "cyl_l10n_f0c792c049bc",
@@ -430,7 +430,7 @@
     },
     {
       "name": "cyl_l10n_91b442d385b5",
-      "value": "Selected"
+      "value": "选中"
     },
     {
       "name": "cyl_l10n_9ae56cc36e81",
@@ -526,7 +526,7 @@
     },
     {
       "name": "cyl_l10n_0bcecd5c01ec",
-      "value": "The menu button (menu_button.riv, isOpen) with Loop on and off, and a PAG file, plain and tinted"
+      "value": "菜单按钮（menu_button.riv，isOpen）的循环开与关，以及 PAG 文件的原色与着色"
     },
     {
       "name": "cyl_l10n_2e6d648945c0",
@@ -598,11 +598,11 @@
     },
     {
       "name": "cyl_l10n_324025a89515",
-      "value": "itemContentHorizontalInset unset: a flat and a Liquid Glass item, normal and selected"
+      "value": "itemContentHorizontalInset 未设置：扁平和液态玻璃条目，常规与选中状态"
     },
     {
       "name": "cyl_l10n_fea087517c26",
-      "value": "normal"
+      "value": "正常"
     },
     {
       "name": "cyl_l10n_3b4e07b5542e",
@@ -614,11 +614,11 @@
     },
     {
       "name": "cyl_l10n_ac7938d40cfc",
-      "value": "plain"
+      "value": "原色"
     },
     {
       "name": "cyl_l10n_ef7de3f48517",
-      "value": "selected"
+      "value": "选中"
     },
     {
       "name": "cyl_l10n_f3f4ecf4a4a6",
@@ -650,11 +650,11 @@
     },
     {
       "name": "cyl_l10n_d3c807baa15c",
-      "value": "tint #34C759FF"
+      "value": "着色 #34C759FF"
     },
     {
       "name": "cyl_l10n_1024c6e58e88",
-      "value": "tint #FF3B30FF"
+      "value": "着色 #FF3B30FF"
     },
     {
       "name": "cyl_l10n_2a0608059131",
