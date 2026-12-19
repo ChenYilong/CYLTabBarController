@@ -1,6 +1,6 @@
 import { promptAction } from '@kit.ArkUI';
 import {
-  CYLLocalizedString, CYLTabBarController, CYLTabBarItemAttributes, CYLPlusButton, CYLBadge, CYLBadgeAnimationType,
+  CYLLocalizedString, cyl_localizationKey, CYLTabBarController, CYLTabBarItemAttributes, CYLPlusButton, CYLBadge, CYLBadgeAnimationType,
   CYLTabBarStyleType, CYLTabButtonTapAnimationType, CYLEdgeInsets
 } from 'cyl-tab-bar-controller';
 import { DEMO_GALLERY, DemoGalleryScene } from '../demo/DemoGalleryScenes';
@@ -13,7 +13,10 @@ interface GalleryParams {
   id: string;
 }
 
-const TITLES: string[] = ['Home', 'Video', 'Photo', 'Message', 'Me', 'Favor', 'Shop', 'Read'];
+// [EN] Each title goes through cyl_localizationKey so that scripts/harmonyos-l10n.py collects it; the key is the English title.
+// [CN] 每个标题都经过 cyl_localizationKey，脚本 scripts/harmonyos-l10n.py 由此收集它；key 就是英文标题。
+const TITLES: string[] = [cyl_localizationKey('Home'), cyl_localizationKey('Video'), cyl_localizationKey('Photo'), cyl_localizationKey('Message'),
+  cyl_localizationKey('Me'), cyl_localizationKey('Favor'), cyl_localizationKey('Shop'), cyl_localizationKey('Read')];
 const ICONS: Resource[] = [$r('app.media.home_normal'), $r('app.media.fishpond_normal'), $r('app.media.img_tab_home_0'),
   $r('app.media.message_normal'), $r('app.media.account_normal'), $r('app.media.img_tab_message_0'),
   $r('app.media.home_normal'), $r('app.media.message_normal')];
@@ -165,7 +168,7 @@ struct GalleryScene {
               const button: promptAction.Button = { text: CYLLocalizedString(title), color: '#007AFF' };
               return button;
             });
-            this.getUIContext().getPromptAction().showActionMenu({ title: 'More', buttons: rest as [promptAction.Button, promptAction.Button?, promptAction.Button?, promptAction.Button?, promptAction.Button?, promptAction.Button?] })
+            this.getUIContext().getPromptAction().showActionMenu({ title: CYLLocalizedString('More'), buttons: rest as [promptAction.Button, promptAction.Button?, promptAction.Button?, promptAction.Button?, promptAction.Button?, promptAction.Button?] })
               .then((result: promptAction.ActionMenuSuccessResponse) => {
                 this.label = CYLLocalizedString(TITLES[4 + result.index]);
                 this.selectedIndex = 4;
