@@ -2,19 +2,21 @@
 //      (`animatedItemViewShouldBeginDrag:`), and the end says whether the drag was cancelled
 //      (`animatedItemView:didEndDragWithTranslation:cancelled:`). Plain TypeScript, unit-tested on Node. Built with hvigor;
 //      the veto and the counters are checked on the x86_64 emulator by `ParityBatch4.test` (no veto, true, false and throwing).
-//      A vertical swipe that starts on an item and a parent Scroll was tried on the emulator and is not tested. The `cancelled` true
-//      path is not covered by an ohosTest (the UI driver cannot inject a system cancel); the Windows session did it once by hand
-//      on 2026-12-20 (HOME pressed 2 s into a drag on the combined demo page of the example app, x86_64 emulator: `endWithCancel -19,
-//      0, cancelled true`) with an earlier handler body that did not call `end()`, so that run does not cover the current handler.
-//      `end()` itself is tested on Node.
+//      A vertical swipe that starts on an item and a parent Scroll was tried on the emulator and is not tested. No ohosTest case presses
+//      HOME or another system key during a drag, so the `cancelled` true path is not covered by an ohosTest. The Windows session
+//      cancelled a drag once by hand on 2026-12-20: HOME pressed 2 s into a drag on the `entry` app's page `pages/ParityBatch2to5`,
+//      x86_64 emulator, which showed:
+//      `endWithCancel -19, 0, cancelled true`. The `onActionCancel` handler of the build that run used read `lastX` / `lastY` itself and
+//      did not call `end()`; the handler in this file, which calls `end()`, has not been run on a cancel. `end()` itself is tested on Node.
 // [CN] 动效条目的拖动，与 iOS 的 `CYLAnimatedItemViewDelegate` 一致：App 可在拖动开始前否决
 //      （`animatedItemViewShouldBeginDrag:`），结束时说明拖动是否被取消
 //      （`animatedItemView:didEndDragWithTranslation:cancelled:`）。纯 TypeScript，在 Node 上做单元测试。已用 hvigor 编译；
 //      否决与计数由 `ParityBatch4.test` 在 x86_64 模拟器上验证（无否决、返回 true、返回 false、抛出异常）。
-//      在条目上开始的纵向滑动与父 Scroll 的关系在模拟器上试过，没有测试。`cancelled` 为 true 的路径没有 ohosTest 覆盖
-//      （UI 驱动无法注入系统取消）；Windows 会话于 2026-12-20 手动做过一次（在示例应用的组合演示页拖动 2 秒时按 HOME，
-//      x86_64 模拟器：`endWithCancel -19, 0, cancelled true`），当时的处理函数尚未调用 `end()`，因此该次运行不覆盖当前的处理函数。
-//      `end()` 本身在 Node 上测试。
+//      在条目上开始的纵向滑动与父 Scroll 的关系在模拟器上试过，没有测试。没有 ohosTest 用例在拖动期间按 HOME 或其他系统键，
+//      所以 `cancelled` 为 true 的路径没有 ohosTest 覆盖。Windows 会话于 2026-12-20 手动取消过一次拖动：在 `entry` 应用的页面
+//      `pages/ParityBatch2to5` 上拖动 2 秒时按 HOME，x86_64 模拟器，显示：
+//      `endWithCancel -19, 0, cancelled true`。该次运行所用构建的 `onActionCancel` 处理函数自己读取 `lastX` / `lastY`，没有调用 `end()`；
+//      本文件中调用 `end()` 的处理函数没有在取消时运行过。`end()` 本身在 Node 上测试。
 
 /**
  * [EN] What an ended drag reports: the translation (vp) and whether the system cancelled it.
@@ -62,9 +64,10 @@ export class CYLAnimatedItemDragState {
 
   /**
    * [EN] Whether a move is reported: only during an active drag while dragging is enabled. An active drag keeps the translation
-   *      even when it is not reported, for a cancelled end (iOS reports the last translation with `cancelled` true).
-   *      [CN] 是否上报移动：只在拖动进行中且拖动已启用时。进行中的拖动即使不上报也会记下位移，供被取消的结束使用（iOS 在
-   *      `cancelled` 为 true 时上报最后的位移）。
+   *      even when it is not reported, because the `onActionCancel` handler of this port receives no event, so the last translation seen
+   *      here is the one reported on a cancel (iOS passes `recognizer.translation(in:)` read in its `.cancelled` case).
+   *      [CN] 是否上报移动：只在拖动进行中且拖动已启用时。进行中的拖动即使不上报也会记下位移：本移植的 `onActionCancel` 处理函数收不到事件，
+   *      所以取消时上报的是这里记下的最后位移（iOS 上报在 `.cancelled` 时读取的 `recognizer.translation(in:)`）。
    */
   reportsMove(enabled: boolean, dx: number, dy: number): boolean {
     if (this.active) {
@@ -86,10 +89,10 @@ export class CYLAnimatedItemDragState {
 
   /**
    * [EN] What the end of the drag reports, or undefined when no drag is active (a vetoed drag, a second end): a normal end reports the
-   *      translation of the gesture event (`dx`, `dy`), a cancelled end the LAST translation seen by `reportsMove` (as iOS, whose cancelled
-   *      gesture has no final event). Clears the drag, like `finish()`.
+   *      translation of the gesture event (`dx`, `dy`), a cancelled end the LAST translation seen by `reportsMove` (the
+   *      `onActionCancel` handler takes no event; iOS reads `recognizer.translation(in:)` in its `.cancelled` case). Clears the drag, like `finish()`.
    * [CN] 拖动结束时上报的内容；没有进行中的拖动（被否决的拖动、第二次结束）时为 undefined：正常结束上报手势事件的位移（`dx`、`dy`），
-   *      被取消的结束上报 `reportsMove` 记下的最后位移（与 iOS 一致，被取消的手势没有最终事件）。与 `finish()` 一样清除拖动。
+   *      被取消的结束上报 `reportsMove` 记下的最后位移（`onActionCancel` 处理函数不带事件；iOS 在 `.cancelled` 时读取 `recognizer.translation(in:)`）。与 `finish()` 一样清除拖动。
    */
   end(cancelled: boolean, dx: number, dy: number): CYLAnimatedItemDragEnd | undefined {
     const lastX: number = this.lastX;
