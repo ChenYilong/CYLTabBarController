@@ -19,9 +19,11 @@
     // without them (phones and arm64 emulators keep -p buildMode=test).
     { "buildModeName": "emulatorTest", "mappings": [{ "targetName": "ohosTest", "buildOptionName": "emulator" }] }
   ],
+  // src/shared/resources holds the files the app and the ohosTest HAP both read (rawfile/lottie/green_lottie_tab_home.json): one copy, listed
+  // by every target. A target that lists directories replaces its default, so each one also lists its own.
   "targets": [
-    { "name": "default" },
-    { "name": "ohosTest" },
-    { "name": "emulator" }
+    { "name": "default", "resource": { "directories": ["./src/main/resources", "./src/shared/resources"] } },
+    { "name": "ohosTest", "resource": { "directories": ["./src/ohosTest/resources", "./src/shared/resources"] } },
+    { "name": "emulator", "resource": { "directories": ["./src/main/resources", "./src/shared/resources"] } }
   ]
 }
