@@ -1,1 +1,1 @@
-{ "src": ["testability/pages/Index"] }
+{ "src": ["testability/pages/Index", "testability/pages/ParityBatch4"] }
