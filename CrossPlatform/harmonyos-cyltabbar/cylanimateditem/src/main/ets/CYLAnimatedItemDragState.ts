@@ -9,6 +9,9 @@
 export class CYLAnimatedItemDragState {
   /** [EN] A drag began and was not vetoed, and has not ended. [CN] 拖动已开始、未被否决且尚未结束。 */
   active: boolean = false;
+  /** [EN] The last translation of the active drag, in vp. [CN] 进行中拖动的最后位移（vp）。 */
+  lastX: number = 0;
+  lastY: number = 0;
 
   /**
    * [EN] A drag starts: it begins when dragging is enabled and the veto (when set) answers true. A veto that throws or
@@ -17,6 +20,8 @@ export class CYLAnimatedItemDragState {
    */
   begin(enabled: boolean, shouldBegin?: () => boolean): boolean {
     this.active = false;
+    this.lastX = 0;
+    this.lastY = 0;
     if (!enabled) {
       return false;
     }
@@ -35,8 +40,16 @@ export class CYLAnimatedItemDragState {
     return true;
   }
 
-  /** [EN] Whether a move is reported: only during an active drag. [CN] 是否上报移动：只在拖动进行中。 */
-  reportsMove(enabled: boolean): boolean {
+  /**
+   * [EN] Whether a move is reported: only during an active drag, which keeps its translation for a cancelled end (iOS reports
+   *      the last translation with `cancelled` true). [CN] 是否上报移动：只在拖动进行中，并记下位移，供被取消的结束使用（iOS 在
+   *      `cancelled` 为 true 时上报最后的位移）。
+   */
+  reportsMove(enabled: boolean, dx: number, dy: number): boolean {
+    if (this.active) {
+      this.lastX = dx;
+      this.lastY = dy;
+    }
     return this.active && enabled;
   }
 
