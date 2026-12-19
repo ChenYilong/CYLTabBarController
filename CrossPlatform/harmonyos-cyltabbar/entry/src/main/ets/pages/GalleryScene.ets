@@ -17,12 +17,14 @@ interface GalleryParams {
 // [CN] 每个标题都经过 cyl_localizationKey，脚本 scripts/harmonyos-l10n.py 由此收集它；key 就是英文标题。
 const TITLES: string[] = [cyl_localizationKey('Home'), cyl_localizationKey('Video'), cyl_localizationKey('Photo'), cyl_localizationKey('Message'),
   cyl_localizationKey('Me'), cyl_localizationKey('Favor'), cyl_localizationKey('Shop'), cyl_localizationKey('Read')];
-const ICONS: Resource[] = [$r('app.media.home_normal'), $r('app.media.fishpond_normal'), $r('app.media.img_tab_home_0'),
-  $r('app.media.message_normal'), $r('app.media.account_normal'), $r('app.media.img_tab_message_0'),
-  $r('app.media.home_normal'), $r('app.media.message_normal')];
-const SELECTED: Resource[] = [$r('app.media.home_highlight'), $r('app.media.fishpond_highlight'), $r('app.media.img_tab_home_1'),
-  $r('app.media.message_highlight'), $r('app.media.account_highlight'), $r('app.media.img_tab_message_1'),
-  $r('app.media.home_highlight'), $r('app.media.message_highlight')];
+// [EN] One distinct icon per title (home, video, photo, message, me, favor, shop, read), like the eight SF Symbols of the iOS gallery; a bar shows the first N.
+// [CN] 每个标题一个不同的图标（首页、视频、照片、消息、我的、收藏、商店、阅读），与 iOS 画廊的八个 SF Symbol 对应；Tab 栏取前 N 个。
+const ICONS: Resource[] = [$r('app.media.home_normal'), $r('app.media.video_normal'), $r('app.media.camera_normal'),
+  $r('app.media.message_normal'), $r('app.media.account_normal'), $r('app.media.heart_normal'),
+  $r('app.media.cart_normal'), $r('app.media.book_normal')];
+const SELECTED: Resource[] = [$r('app.media.home_highlight'), $r('app.media.video_highlight'), $r('app.media.camera_highlight'),
+  $r('app.media.message_highlight'), $r('app.media.account_highlight'), $r('app.media.heart_highlight'),
+  $r('app.media.cart_highlight'), $r('app.media.book_highlight')];
 const LOTTIE: string[] = ['lottie/green_lottie_tab_home.json', 'lottie/green_lottie_tab_discover.json',
   'lottie/green_lottie_tab_news.json', 'lottie/green_lottie_tab_mine.json'];
 
