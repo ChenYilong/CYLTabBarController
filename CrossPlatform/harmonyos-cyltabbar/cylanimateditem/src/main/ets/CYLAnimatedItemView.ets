@@ -948,7 +948,7 @@ export struct CYLAnimatedItemView {
   @Prop alignment: CYLAnimatedItemAlignmentValue = 0;
   @Prop contentInsetTop: number = 0;
   @Prop contentInsetBottom: number = 0;
-  // [EN] `contentInsetLeft` and `contentInsetRight` are the physical left and right edges (the code does not mirror them); not run in a right-to-left layout. [CN] `contentInsetLeft` 与 `contentInsetRight` 是物理的左、右边（代码不做镜像）；没有在从右到左的布局中运行过）。
+  // [EN] `contentInsetLeft` and `contentInsetRight` are the physical left and right edges (the code does not mirror them); it has not been run in a right-to-left layout. [CN] `contentInsetLeft` 与 `contentInsetRight` 是物理的左、右边（代码不做镜像）；没有在从右到左的布局中运行过。
   @Prop contentInsetLeft: number = 0;
   @Prop contentInsetRight: number = 0;
   @Prop accessoryWidth: number = 0;
@@ -1061,12 +1061,12 @@ export struct CYLAnimatedItemView {
    *      cancelled drag, only `onItemDragEndWithCancel` is (iOS has one method for both). `shouldBeginDrag` is asked in the pan gesture's
    *      `onActionStart`, after ArkUI has recognised the pan and claimed the touch, so a vetoed drag can still keep a parent Scroll or List from
    *      receiving it; iOS asks `animatedItemViewShouldBeginDrag:` before the recognition (`gestureRecognizerShouldBegin`), so the touch stays
-   *      with the parent. A vertical swipe over a parent Scroll was tried on the emulator and is not tested.
+   *      with the parent. No ohosTest case covers whether a vertical swipe that starts on an item still scrolls a parent Scroll.
    * [CN] `onItemDragStart` / `onItemDragMove` / `onItemDragEnd` / `onItemDragEndWithCancel` 只对已经开始的拖动上报（平移开始时
    *      `isDragEnabled` 为 true 且 `shouldBeginDrag` 否决回调没有拒绝）。被取消的拖动不调用 `onItemDragEnd`，只调用
    *      `onItemDragEndWithCancel`（iOS 对两者只有一个方法）。`shouldBeginDrag` 在平移手势的 `onActionStart` 中询问，此时 ArkUI 已识别出平移并占有了触摸，
    *      所以被否决的拖动仍可能让父 Scroll 或 List 收不到这次触摸；iOS 在识别之前询问 `animatedItemViewShouldBeginDrag:`
-   *      （`gestureRecognizerShouldBegin`），触摸仍留在父视图。在父 Scroll 上的纵向滑动在模拟器上试过，没有测试。
+   *      （`gestureRecognizerShouldBegin`），触摸仍留在父视图。没有 ohosTest 用例覆盖“在条目上开始的纵向滑动是否仍会滚动父 Scroll”。
    */
   onItemDragStart?: () => void;
   onItemDragMove?: (dx: number, dy: number) => void;
