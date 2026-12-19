@@ -253,6 +253,10 @@
       "value": "Drag: no veto"
     },
     {
+      "name": "cyl_l10n_39c31443f9a8",
+      "value": "Drag: not enabled"
+    },
+    {
       "name": "cyl_l10n_d3ea2ddce532",
       "value": "Drag: veto false"
     },
@@ -339,6 +343,10 @@
     {
       "name": "cyl_l10n_8cf04a973413",
       "value": "Start"
+    },
+    {
+      "name": "cyl_l10n_d51477dc9bc8",
+      "value": "Host view in the place of the hidden icon"
     },
     {
       "name": "cyl_l10n_90d087156796",
@@ -1047,6 +1055,10 @@
     {
       "name": "cyl_l10n_22bc72eccb53",
       "value": "dragMovesView false (control): the item reports the drag but does not move"
+    },
+    {
+      "name": "cyl_l10n_8dc15683ebc8",
+      "value": "dragMovesView true without isDragEnabled: no drag begins"
     },
     {
       "name": "cyl_l10n_9711f8bd180a",

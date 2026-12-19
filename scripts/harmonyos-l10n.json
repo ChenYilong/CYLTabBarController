@@ -267,7 +267,10 @@
     "Photo": "Photo",
     "Shop": "Shop",
     "Video": "Video",
-    "More": "More"
+    "More": "More",
+    "Drag: not enabled": "Drag: not enabled",
+    "Host view in the place of the hidden icon": "Host view in the place of the hidden icon",
+    "dragMovesView true without isDragEnabled: no drag begins": "dragMovesView true without isDragEnabled: no drag begins"
   },
   "zh-Hans": {
     "Previous tab (cyl_selectPreviousTab, issue #535)": "上一个 Tab（cyl_selectPreviousTab，issue #535）",
@@ -537,7 +540,10 @@
     "Photo": "照片",
     "Shop": "商城",
     "Video": "视频",
-    "More": "更多"
+    "More": "更多",
+    "Drag: not enabled": "拖动：未启用",
+    "Host view in the place of the hidden icon": "宿主视图位于被隐藏图标的位置",
+    "dragMovesView true without isDragEnabled: no drag begins": "dragMovesView 为 true 但 isDragEnabled 为 false：不会开始拖动"
   },
   "zh-Hant": {
     "Previous tab (cyl_selectPreviousTab, issue #535)": "上一個 Tab（cyl_selectPreviousTab，issue #535）",

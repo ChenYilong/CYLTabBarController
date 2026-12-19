@@ -253,6 +253,10 @@
       "value": "拖动：不否决"
     },
     {
+      "name": "cyl_l10n_39c31443f9a8",
+      "value": "拖动：未启用"
+    },
+    {
       "name": "cyl_l10n_d3ea2ddce532",
       "value": "拖动：shouldBeginDrag 返回 false"
     },
@@ -339,6 +343,10 @@
     {
       "name": "cyl_l10n_8cf04a973413",
       "value": "首页"
+    },
+    {
+      "name": "cyl_l10n_d51477dc9bc8",
+      "value": "宿主视图位于被隐藏图标的位置"
     },
     {
       "name": "cyl_l10n_90d087156796",
@@ -1047,6 +1055,10 @@
     {
       "name": "cyl_l10n_22bc72eccb53",
       "value": "dragMovesView 为 false（对照）：条目报告拖动但不移动"
+    },
+    {
+      "name": "cyl_l10n_8dc15683ebc8",
+      "value": "dragMovesView 为 true 但 isDragEnabled 为 false：不会开始拖动"
     },
     {
       "name": "cyl_l10n_9711f8bd180a",
