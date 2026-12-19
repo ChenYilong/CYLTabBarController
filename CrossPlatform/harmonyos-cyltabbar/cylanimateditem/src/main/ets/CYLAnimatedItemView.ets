@@ -1015,8 +1015,10 @@ export struct CYLAnimatedItemView {
   @Prop isBare: boolean = false;
   /**
    * [EN] Sized by its content in both directions (B29), as in a stack (`CYLAnimatedItemStackView`); otherwise (default)
-   *      the item fills its parent, as a `Flex` without a size does, which suits a tag in a fixed-size cell.
-   * [CN] 两个方向都按内容决定尺寸（B29），用于堆叠（`CYLAnimatedItemStackView`）；否则（默认）条目与未设置尺寸的 `Flex` 一样填满父组件，适合固定尺寸单元格中的标签。
+   *      the item fills its parent (a horizontal item, a Row `Flex` without a size, by itself; a vertical item through a width of 100% of
+   *      the parent, see the width rule in the item's `build`), which suits a tag in a fixed-size cell.
+   * [CN] 两个方向都按内容决定尺寸（B29），用于堆叠（`CYLAnimatedItemStackView`）；否则（默认）条目填满父组件（横排条目即未设置尺寸的
+   *      Row `Flex` 自身填满；竖排条目通过父组件 100% 的宽度，见条目 `build` 中的宽度规则），适合固定尺寸单元格中的标签。
    */
   @Prop sizesToContent: boolean = false;
   @State animationLoaded: boolean = false;
@@ -2141,13 +2143,18 @@ export struct CYLAnimatedItemView {
     .zIndex(this.cylBadge.value !== null ? 1 : 0)
     .translate({ x: cylAnimatedItemDragOffset(this.dragMovesView, this.cylDragging, this.cylDragX),
       y: cylAnimatedItemDragOffset(this.dragMovesView, this.cylDragging, this.cylDragY) })
-    // [EN] A Flex without a size fills its parent. A bare icon (a host's tab icon, no title, no accessory) is exactly the
-    //      icon, so a host can place things against its edges: the tab bar puts the badge at the icon's top-right, and an
-    //      item as wide as the tab slot moved it to the icon's top-left (HarmonyOS issue list #51). `undefined` keeps the
-    //      default size everywhere else.
-    // [CN] 未设置尺寸的 Flex 会填满父组件。纯图标（宿主的 Tab 图标，无标题、无附件）的尺寸就是图标尺寸，宿主才能依据其边缘布局：TabBar 把角标放在
-    //      图标右上角，而与 Tab 槽位同宽的条目把角标挪到了图标左上角（鸿蒙问题列表 #51）。其他情况为 `undefined`，保持默认尺寸。
-    // [EN] A vertical item (a Column) is as wide as its content unless told otherwise: the width is the parent's, so `alignment` has room to work. [CN] 竖排条目（Column）的宽度默认只有内容那么宽：取父组件的宽度，`alignment` 才有空间起作用。
+    // [EN] The width rule: a Row `Flex` without a size fills its parent, a Column `Flex` is as wide as its content. So an item that is
+    //      not `sizesToContent` and not a bare icon gets `undefined` when it is horizontal (the Row fills its parent) and `100%` of
+    //      the parent when it is vertical, which gives `alignment` room to work. A host that wants a narrower item gives it a width or a
+    //      `layoutWeight`; in a Row without a weight or a width the first such item takes the whole Row. A bare icon (a host's tab
+    //      icon, no title, no accessory) is exactly the icon, so a host can place things against its edges: the tab bar puts the badge
+    //      at the icon's top-right, and an item as wide as the tab slot moved it to the icon's top-left (HarmonyOS issue list #51).
+    //      `sizesToContent` is `auto`.
+    // [CN] 宽度规则：未设置尺寸的 Row `Flex` 填满父组件，Column `Flex` 的宽度只有内容那么宽。因此既不是 `sizesToContent` 也不是纯图标的条目：
+    //      横排时为 `undefined`（Row 填满父组件），竖排时为父组件的 `100%`，使 `alignment` 有空间起作用。想要更窄条目的宿主给它设置宽度或
+    //      `layoutWeight`；在没有权重也没有宽度的 Row 中，第一个这样的条目会占满整个 Row。纯图标（宿主的 Tab 图标，无标题、无附件）的尺寸就是
+    //      图标尺寸，宿主才能依据其边缘布局：TabBar 把角标放在图标右上角，而与 Tab 槽位同宽的条目把角标挪到了图标左上角（鸿蒙问题列表 #51）。
+    //      `sizesToContent` 为 `auto`。
     .width(this.cylInternalDivider ? (this.cylInternalDividerVertical ? 1 : this.cylInternalDividerLength) :
       (this.cylIsBareIcon() ? this.iconSize : (this.sizesToContent ? 'auto' : (this.axis === CYLAnimatedItemAxis.Vertical ? '100%' : undefined))))
     .height(this.cylInternalDivider ? (this.cylInternalDividerVertical ? this.cylInternalDividerLength : 1) :
