@@ -1,4 +1,4 @@
-import { cylAnimatedItemPadding, cylAnimatedItemAccessorySide, cylAnimatedItemIsLeading, cylAnimatedItemDragOffset, CYLAnimatedItemAlignmentValue } from './CYLAnimatedItemLayout';
+import { cylAnimatedItemPadding, cylAnimatedItemAccessorySide, cylAnimatedItemPlacement, cylAnimatedItemDragOffset, CYLAnimatedItemAlignmentValue, CYLAnimatedItemPlacementValue } from './CYLAnimatedItemLayout';
 import { CYLAnimatedItemDragState } from './CYLAnimatedItemDragState';
 import { CYLAnimatedItemTypeRegistry, CYLAnimatedItemBadgeAnchorPlace, cylAnimatedItemBadgeAnchor } from './CYLAnimatedItemTypes';
 import { CYLLiquidGlass } from './CYLLiquidGlass';
@@ -931,11 +931,11 @@ export struct CYLAnimatedItemView {
    * [EN] Layout props (iOS `alignment`, `contentInsets`, `accessorySize`, `iconHidden`, `dragMovesView`); built and checked on the x86_64
    *      emulator by `ParityBatch3.test`, left-to-right only (right-to-left is not handled, negative insets count as 0). `alignment`: `CYLAnimatedItemAlignment.Center` (0, default) or `.Leading` (1, against the leading edge, visible
    *      when the item is wider than its content). `contentInset…` (vp, default 0) add to the fixed padding. `accessoryWidth` /
-   *      `accessoryHeight` (vp): 0 or less keeps 18. `iconHidden` keeps the icon hidden (another view shows in its place).
+   *      `accessoryHeight` (vp): 0 or less keeps 18. `iconHidden` hides the icon but keeps its size and place (another view can sit there).
    *      `dragMovesView` makes the item follow a drag (needs `isDragEnabled`) and spring back when it ends.
    * [CN] 布局属性（iOS 的 `alignment`、`contentInsets`、`accessorySize`、`iconHidden`、`dragMovesView`）；已编译并由 `ParityBatch3.test` 在 x86_64 模拟器上验证，仅限从左到右（不处理从右到左，负的内边距按 0）。
    *      `alignment`：`CYLAnimatedItemAlignment.Center`（0，默认）或 `.Leading`（1，靠前缘，条目比内容宽时可见）。`contentInset…`（vp，默认 0）
-   *      叠加到固定内边距上。`accessoryWidth` / `accessoryHeight`（vp）：0 或更小时保持 18。`iconHidden` 让图标保持隐藏（由其他视图替代）。
+   *      叠加到固定内边距上。`accessoryWidth` / `accessoryHeight`（vp）：0 或更小时保持 18。`iconHidden` 隐藏图标但保留其大小与位置（可放置其他视图）。
    *      `dragMovesView` 让条目跟随拖动（需要 `isDragEnabled`），结束后回弹。
    */
   @Prop alignment: CYLAnimatedItemAlignmentValue = 0;
@@ -1787,7 +1787,7 @@ export struct CYLAnimatedItemView {
   }
 
   cylShowsIcon(): boolean {
-    return !this.iconHidden && (!this.cylIsEmpty(this.cylFallbackImage()) || this.cylMakesAnimation());
+    return !this.cylIsEmpty(this.cylFallbackImage()) || this.cylMakesAnimation();
   }
 
   cylAccessibilityText(): string {
@@ -1922,6 +1922,8 @@ export struct CYLAnimatedItemView {
     }
     .alignContent(Alignment.TopEnd)
     .margin(this.cylBadgeReserve())
+    // [EN] `iconHidden` hides the icon (and its badge) but keeps its size and place, so a host view can sit there (iOS `cylShowsIcon` ignores `isIconHidden`). [CN] `iconHidden` 隐藏图标（及其角标）但保留其大小与位置，宿主视图可放在该处（iOS 的 `cylShowsIcon` 忽略 `isIconHidden`）。
+    .visibility(this.iconHidden ? Visibility.Hidden : Visibility.Visible)
     // [EN] The badge overlaps the title's side: the icon is drawn above it. [CN] 角标会伸到标题一侧：图标绘制在标题之上。
     .zIndex(this.cylBadge.value !== null ? 1 : 0)
   }
@@ -2090,10 +2092,11 @@ export struct CYLAnimatedItemView {
   }
 
   build() {
+    const placement: CYLAnimatedItemPlacementValue = cylAnimatedItemPlacement(this.axis === CYLAnimatedItemAxis.Vertical, this.alignment);
     Flex({
       direction: this.axis === CYLAnimatedItemAxis.Vertical ? FlexDirection.Column : FlexDirection.Row,
-      alignItems: ItemAlign.Center,
-      justifyContent: cylAnimatedItemIsLeading(this.alignment) ? FlexAlign.Start : FlexAlign.Center
+      alignItems: placement.crossAtStart ? ItemAlign.Start : ItemAlign.Center,
+      justifyContent: placement.mainAtStart ? FlexAlign.Start : FlexAlign.Center
     }) {
       if (this.cylInternalDivider) {
         this.cylDividerLine()

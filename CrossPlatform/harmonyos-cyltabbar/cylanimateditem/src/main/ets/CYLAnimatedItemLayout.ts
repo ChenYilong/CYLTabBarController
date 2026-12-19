@@ -67,6 +67,24 @@ export function cylAnimatedItemIsLeading(alignment: number): boolean {
   return alignment === CYLAnimatedItemAlignment.Leading;
 }
 
+/** [EN] Where the content group sits in the item's Flex: on its main axis and on its cross axis (true: at the start). [CN] 内容组在条目 Flex 中的位置：主轴与交叉轴（true：靠起点）。 */
+export interface CYLAnimatedItemPlacementValue {
+  mainAtStart: boolean;
+  crossAtStart: boolean;
+}
+
+/**
+ * [EN] The placement of the content group (iOS `alignment`, which is about the horizontal edge): horizontal axis, the main axis is horizontal, so
+ *      Leading puts the group at the start of it; vertical axis, the main axis is vertical, so the group stays centered there and Leading
+ *      moves it to the start of the CROSS axis (the leading edge), as every element of a stack is leading-aligned on iOS.
+ * [CN] 内容组的位置（iOS 的 `alignment` 指水平方向的边）：水平排列时主轴为水平，靠前缘即靠主轴起点；垂直排列时主轴为垂直，内容组在其上保持居中，
+ *      靠前缘使其靠交叉轴起点（前缘），与 iOS 上堆叠的每个元素都靠前缘对齐一致。
+ */
+export function cylAnimatedItemPlacement(vertical: boolean, alignment: number): CYLAnimatedItemPlacementValue {
+  const leading: boolean = cylAnimatedItemIsLeading(alignment);
+  return vertical ? { mainAtStart: false, crossAtStart: leading } : { mainAtStart: leading, crossAtStart: false };
+}
+
 /**
  * [EN] Where a drag that moves the view leaves it (iOS `dragMovesView`): under the finger while it drags, back at 0 once
  *      the drag ends or when the view does not move.

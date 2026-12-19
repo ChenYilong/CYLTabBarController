@@ -51,10 +51,11 @@ test('the item has the props and uses the rules', () => {
     'contentInsetTrailing: number', 'accessoryWidth: number', 'accessoryHeight: number', 'iconHidden: boolean', 'dragMovesView: boolean']) {
     assert.ok(new RegExp(`@Prop[^\\n]*\\b${prop}`).test(view), `prop ${prop}`);
   }
-  for (const use of ['cylAnimatedItemPadding(', 'cylAnimatedItemAccessorySide(', 'cylAnimatedItemIsLeading(', 'cylAnimatedItemDragOffset(']) {
+  for (const use of ['cylAnimatedItemPadding(', 'cylAnimatedItemAccessorySide(', 'cylAnimatedItemPlacement(', 'cylAnimatedItemDragOffset(']) {
     assert.ok(view.includes(use), `uses ${use}`);
   }
-  assert.match(view, /!this\.iconHidden/);
+  assert.match(view, /\.visibility\(this\.iconHidden \? Visibility\.Hidden : Visibility\.Visible\)/, 'iconHidden hides the icon but keeps its place');
+  assert.doesNotMatch(view, /cylShowsIcon\(\): boolean \{\s*return !this\.iconHidden/, 'iconHidden does not remove the icon from the layout (iOS cylShowsIcon ignores isIconHidden)');
 });
 
 test('only a drag that moves the view writes state, and a cancelled drag springs back too', () => {
@@ -68,4 +69,15 @@ test('only a drag that moves the view writes state, and a cancelled drag springs
 test('a new drag starts at 0, not at the offset of the last drag', () => {
   const start = view.slice(view.indexOf('PanGesture()'), view.indexOf('.onActionUpdate('));
   assert.match(start, /this\.cylDragX = 0;\s*this\.cylDragY = 0;\s*this\.cylDragging = /);
+});
+
+test('the vertical axis keeps the group centered vertically and moves it to the leading edge horizontally', () => {
+  assert.deepEqual(L.cylAnimatedItemPlacement(true, L.CYLAnimatedItemAlignment.Leading), { mainAtStart: false, crossAtStart: true });
+  assert.deepEqual(L.cylAnimatedItemPlacement(true, L.CYLAnimatedItemAlignment.Center), { mainAtStart: false, crossAtStart: false });
+  assert.deepEqual(L.cylAnimatedItemPlacement(false, L.CYLAnimatedItemAlignment.Leading), { mainAtStart: true, crossAtStart: false });
+  assert.deepEqual(L.cylAnimatedItemPlacement(false, L.CYLAnimatedItemAlignment.Center), { mainAtStart: false, crossAtStart: false });
+  assert.deepEqual(L.cylAnimatedItemPlacement(true, 7), { mainAtStart: false, crossAtStart: false }, 'any other number is centered');
+  assert.match(view, /cylAnimatedItemPlacement\(this\.axis === CYLAnimatedItemAxis\.Vertical, this\.alignment\)/);
+  assert.match(view, /alignItems: placement\.crossAtStart \? ItemAlign\.Start : ItemAlign\.Center/);
+  assert.match(view, /justifyContent: placement\.mainAtStart \? FlexAlign\.Start : FlexAlign\.Center/);
 });
