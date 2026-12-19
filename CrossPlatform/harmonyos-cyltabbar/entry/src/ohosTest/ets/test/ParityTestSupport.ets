@@ -22,10 +22,10 @@ let cylCaseStart: number = Date.now();
 /**
  * [EN] The component `id`, or undefined. The driver only sees what is on screen, so when it is not found the page is scrolled down (up to 8
  *      swipes at the right edge, away from the controls), then back up (up to 16), until it is. The page keeps the scroll position it ends on.
- *      The search stops and returns undefined once more than 12 s have passed after the case started (`cylOpenScreen`), so `cylText`, `cylClick` and `cylBounds` fail with their
- *      "<id> missing" message instead of the case hitting the 15 s limit with a swipe still running (a running driver call makes every later case fail with "uitest-api dose not allow calling concurrently").
+ *      The search stops and returns undefined once more than 12 s have passed after the case started (`cylOpenScreen`), so `cylText` fails with its
+ *      "<id> missing" message, and `cylClick` and `cylBounds` fail on their check that the component exists, instead of the case hitting the 15 s limit with a swipe still running (a running driver call makes every later case fail with "uitest-api dose not allow calling concurrently").
  * [CN] 组件 `id`，找不到时为 undefined。驱动只能看到屏幕上的内容，所以找不到时先向下滚动页面（在右边缘最多滑动 8 次，避开控件），再向上滚动（最多 16 次），直到找到。页面停在最后的滚动位置。
- *      用例开始（`cylOpenScreen`）后超过 12 秒时，查找停止并返回 undefined，于是 `cylText`、`cylClick`、`cylBounds` 以其“<id> missing”信息失败，而不是用例在滑动仍在进行时撞上 15 秒限制（仍在运行的驱动调用会使之后的每个用例都以 “uitest-api dose not allow calling concurrently” 失败）。
+ *      用例开始（`cylOpenScreen`）后超过 12 秒时，查找停止并返回 undefined，于是 `cylText` 以其“<id> missing”信息失败，`cylClick` 与 `cylBounds` 在其“组件存在”的检查上失败，而不是用例在滑动仍在进行时撞上 15 秒限制（仍在运行的驱动调用会使之后的每个用例都以 “uitest-api dose not allow calling concurrently” 失败）。
  */
 export async function cylFind(driver: Driver, id: string): Promise<Component | undefined> {
   let component = await driver.findComponent(ON.id(id));

@@ -12,8 +12,10 @@ const CYL_PARITY_LOTTIE: string = 'lottie/green_lottie_tab_home.json';
  *      (`alignment`, `contentInset…`, `accessoryWidth` / `accessoryHeight`, `iconHidden`, `dragMovesView`), the drag callbacks
  *      (`shouldBeginDrag`, `onItemDragEndWithCancel`) and `stopAnimation()` / `showAnimationLastFrame()`. No ohosTest drives this page; the ParityBatch2 to 5 demo pages and their `ParityBatchN.test` cover the same members.
  *      Open it with `cylScreen parity-batch-2-5`. Every control and value has an id (`cyl-all-pN-*`), except the Back button (`cyl-back`), for the emulator check.
- * [CN] 鸿蒙对等批次 2 至 5：一个页面集中展示这些批次的成员：控制器读数、布局属性、拖动回调、
- *      `stopAnimation()` / `showAnimationLastFrame()`。没有 ohosTest 驱动本页；ParityBatch2 至 5 的演示页及其 `ParityBatchN.test` 覆盖相同的成员。
+ * [CN] 鸿蒙对等批次 2 至 5：一个页面集中展示这些批次的成员：控制器读数
+ *      （`animationReady`、`animationFailed`、`animationRestartCount`、`countdownState`、`countdownRemainingSeconds`）、布局属性
+ *      （`alignment`、`contentInset…`、`accessoryWidth` / `accessoryHeight`、`iconHidden`、`dragMovesView`）、拖动回调
+ *      （`shouldBeginDrag`、`onItemDragEndWithCancel`）以及 `stopAnimation()` / `showAnimationLastFrame()`。没有 ohosTest 驱动本页；ParityBatch2 至 5 的演示页及其 `ParityBatchN.test` 覆盖相同的成员。
  *      用 `cylScreen parity-batch-2-5` 打开。除返回按钮（`cyl-back`）外，每个控件与数值都有 id（`cyl-all-pN-*`），供模拟器检查使用。
  */
 @Entry

@@ -17,9 +17,9 @@ function cylNumbers(text: string): number[] {
 }
 
 /**
- * [EN] The values the page gave its items (vp), read from its `cyl-p3-props` label, so the expectations below take these numbers from the page; the one number of the item they assert is the default accessory side, 18 vp (the documented default of
- *      `accessoryWidth` / `accessoryHeight` in `CYLAnimatedItemView.ets`): item width, insets top / bottom / left / right, accessory width / height / small side.
- * [CN] 页面传给各条目的值（vp），从其 `cyl-p3-props` 标签读取，所以下面的期望值从页面取这些数字；它们断言的条目数字只有默认附件边长 18 vp（`CYLAnimatedItemView.ets` 中 `accessoryWidth` / `accessoryHeight` 的文档化默认值）：条目宽度、四个内边距、附件宽 / 高 / 小边长。
+ * [EN] The values the page gave its items (vp), read from its `cyl-p3-props` label, so the expectations below take these numbers from the page; the numbers of the item they assert are the default accessory side, 18 vp (the documented default of
+ *      `accessoryWidth` / `accessoryHeight` in `CYLAnimatedItemView.ets`), and the minimum item height, 44 vp: item width, insets top / bottom / left / right, accessory width / height / small side.
+ * [CN] 页面传给各条目的值（vp），从其 `cyl-p3-props` 标签读取，所以下面的期望值从页面取这些数字；它们断言的条目数字是默认附件边长 18 vp（`CYLAnimatedItemView.ets` 中 `accessoryWidth` / `accessoryHeight` 的文档化默认值）与最小条目高度 44 vp：条目宽度、四个内边距、附件宽 / 高 / 小边长。
  */
 interface CYLP3Props {
   itemWidth: number;
@@ -68,17 +68,17 @@ async function cylProps(driver: Driver): Promise<CYLP3Props> {
 /**
  * [EN] The layout props of `CYLAnimatedItemView` (`alignment`, `contentInset…`, `accessoryWidth` / `accessoryHeight`, `iconHidden`,
  *      `dragMovesView`). The entry app's page `testability/pages/ParityBatch3` (pages/ParityBatch3) measures its items and writes px values into labels;
- *      this suite opens it, presses Measure, reads the labels and the components' bounds and compares them in vp (px / display density). Tolerance 2 vp.
- *      Every case opens the page when its Measure button is not on screen: a case that scrolled the page gets a fresh copy of it, the others share the open one;
+ *      this suite opens it, presses Measure, reads the labels and the components' bounds and compares them in vp (px / display density). Tolerance 2 vp unless a check says otherwise.
+ *      Every case opens the page when its Measure button is not on screen: after a case that scrolled the page the next case pushes a fresh copy of it, the others share the open one;
  *      the cases change nothing on the page except the drag cases, and may run in any order.
  *      Left-to-right only: the page is not mirrored, so a swapped left / right shows as a wrong sign in the inset case.
- *      Measured, apart from the default accessory side (18 vp) that is asserted: a sizesToContent item's accessory box is at least 44 x 44 vp (`constraintSize`
+ *      Measured, apart from the default accessory side (18 vp) and the minimum item height (44 vp) that are asserted: a sizesToContent item's accessory box is at least 44 x 44 vp (`constraintSize`
  *      in `cylAccessory`), so an accessory side below 44 vp changes the image but not the item's size; the cases derive that box from a
  *      default item on the page.
- * [CN] `CYLAnimatedItemView` 的布局属性。entry 应用的 `testability/pages/ParityBatch3` 页面（pages/ParityBatch3）测量各条目并把 px 数值写入标签；
- *      本套件打开该页，点 Measure，读取标签与组件边界，并以 vp（px / 屏幕密度）比较。容差 2 vp。用例在 Measure 按钮不在屏幕上时打开页面：滚动过页面的用例得到页面的新副本，其余沿用已打开的页面；
+ * [CN] `CYLAnimatedItemView` 的布局属性（`alignment`、`contentInset…`、`accessoryWidth` / `accessoryHeight`、`iconHidden`、`dragMovesView`）。entry 应用的 `testability/pages/ParityBatch3` 页面（pages/ParityBatch3）测量各条目并把 px 数值写入标签；
+ *      本套件打开该页，点 Measure，读取标签与组件边界，并以 vp（px / 屏幕密度）比较。容差 2 vp，除非某项检查另有说明。用例在 Measure 按钮不在屏幕上时打开页面：滚动过页面之后的下一个用例会推入页面的新副本，其余沿用已打开的页面；
  *      除拖动用例外不改变页面，可任意顺序运行。仅限从左到右：页面不镜像，所以左 / 右互换会在内边距用例中表现为符号错误。
- *      取测量值，只有默认附件边长（18 vp）是断言的常量：sizesToContent 条目的附件框至少 44 x 44 vp（`cylAccessory` 中的 `constraintSize`），所以小于 44 vp 的附件边长只改变图片、不改变条目大小；
+ *      取测量值，只有默认附件边长（18 vp）与最小条目高度（44 vp）是断言的常量：sizesToContent 条目的附件框至少 44 x 44 vp（`cylAccessory` 中的 `constraintSize`），所以小于 44 vp 的附件边长只改变图片、不改变条目大小；
  *      用例用页面上的默认条目推出该框。
  */
 export default function parityBatch3Test() {
@@ -176,7 +176,7 @@ export default function parityBatch3Test() {
       const props = await cylProps(driver);
       const density = display.getDefaultDisplaySync().densityPixels;
       const contentAndPadding = await cylContentAndPadding(driver, props, density);
-      // [EN] The page measures the four one-sided items and, next to them, the same items without insets; the size grows by the inset on that axis only (the title's place per edge is the case above). [CN] 页面测量四个单边内边距条目，以及紧挨着的无内边距的同样条目；尺寸只在对应的轴上增加该内边距（标题在各边的位置见上一个用例）。
+      // [EN] The page measures the four one-sided items and, next to them, the same items without insets; the width of a left / right item grows by exactly the inset, and the height of a top / bottom item follows the rule below (the title's place per edge is the case above). [CN] 页面测量四个单边内边距条目，以及紧挨着的无内边距的同样条目；左 / 右条目的宽度恰好增加该内边距，上 / 下条目的高度遵循下面的规则（标题在各边的位置见上一个用例）。
       const sizes = (await cylText(driver, 'cyl-p3-side-sizes')).split(';').map((pair: string) => pair.trim().split(' ').map((px: string) => Number(px) / density));
       console.info(`[ParityBatch3] side items w h (vp): ${JSON.stringify(sizes)}`);
       expect(sizes.length === 8 && sizes.every((pair: number[]) => pair.length === 2 && pair.every((value: number) => Number.isFinite(value)))).assertTrue();
@@ -243,13 +243,13 @@ export default function parityBatch3Test() {
       console.info(`[ParityBatch3] icon hidden ${hidden} px, shown ${shown} px`);
       cylExpectNear('iconHidden: the item width', hidden[0], shown[0], 1);
       cylExpectNear('iconHidden: the item height', hidden[1], shown[1], 1);
-      // [EN] The icon group has the id `<itemId>-icon`; a hidden one is not in the component tree. The sizes above come from labels at the top of the page, and the two items are in one row below them on the first screen; `cylSettledBounds` still waits until the page rests: the icon lookups only see what is on screen, and a lookup while the page still moves can miss an icon. [CN] 图标组的 id 为 `<itemId>-icon`；被隐藏的不在组件树中。上面的尺寸来自页面顶部的标签；两个条目在它们下方第一屏上的同一行；`cylSettledBounds` 仍会等页面静止：图标查找只能看到屏幕上的内容，页面仍在移动时查找可能漏掉图标。
+      // [EN] The icon group has the id `<itemId>-icon`; the UI driver does not report the icon group of an item with `iconHidden` (and does report the shown one). The sizes above come from labels at the top of the page, and the two items are in one row below them on the first screen; `cylSettledBounds` still waits until the page rests: the icon lookups only see what is on screen, and a lookup while the page still moves can miss an icon. [CN] 图标组的 id 为 `<itemId>-icon`；UI 驱动不会报告 `iconHidden` 条目的图标组（而会报告显示的那个）。上面的尺寸来自页面顶部的标签；两个条目在它们下方第一屏上的同一行；`cylSettledBounds` 仍会等页面静止：图标查找只能看到屏幕上的内容，页面仍在移动时查找可能漏掉图标。
       const settled = await cylSettledBounds(driver, 'cyl-p3-icon-hidden');
       const shownIcon = await driver.findComponent(ON.id('cyl-p3-icon-shown-icon'));
       const hiddenIcon = await driver.findComponent(ON.id('cyl-p3-icon-hidden-icon'));
       cylExpect('the icon of the shown item is found by its id', shownIcon !== null && shownIcon !== undefined, 'not found');
       cylExpect('the hidden item is on screen', settled.bottom > settled.top, `bounds ${settled.left}, ${settled.top}, ${settled.right}, ${settled.bottom}`);
-      cylExpect('the icon of iconHidden is not visible', hiddenIcon === null || hiddenIcon === undefined, 'the icon group is still in the tree');
+      cylExpect('the icon of iconHidden is not visible', hiddenIcon === null || hiddenIcon === undefined, 'the driver still finds the icon group');
       done();
     });
 

@@ -310,9 +310,9 @@ export function cylAnimatedItemHoldProgress(lastFrame: boolean, restingProgress:
 
 /**
  * [EN] The NaN-safe clamp the playback driver applies to a progress that stops a player, on the hold path and on the resting path (the item view
- *      uses this helper; the engine players, `stopAtProgress` in this file and the Lottie player, clamp to 0..1 themselves without handling NaN): NaN gives 0, otherwise `min(1, max(0, value))` (+Infinity gives 1,
+ *      uses this helper; the timed player's `stopAtProgress` in this file and the Lottie player (`CYLAnimatedItemLottie.ets`) clamp to 0..1 themselves without handling NaN; the Rive player does not clamp: it treats a progress >= 1 as the end and every other value, NaN included, as not the end): NaN gives 0, otherwise `min(1, max(0, value))` (+Infinity gives 1,
  *      -Infinity gives 0, as iOS `min(1, max(0, newValue))`). Not exported by the package index.
- * [CN] 播放驱动对停住播放器的进度使用的、能处理 NaN 的限制，用于停住路径与静止路径（条目视图使用这个辅助函数；引擎播放器，即本文件中的 `stopAtProgress` 与 Lottie 播放器，各自限制到 0..1，但不处理 NaN）：NaN 得 0，
+ * [CN] 播放驱动对停住播放器的进度使用的、能处理 NaN 的限制，用于停住路径与静止路径（条目视图使用这个辅助函数；本文件中定时播放器的 `stopAtProgress` 与 Lottie 播放器（`CYLAnimatedItemLottie.ets`）各自限制到 0..1，但不处理 NaN；Rive 播放器不做限制：进度 >= 1 视为结束，其余值（包括 NaN）都视为未结束）：NaN 得 0，
  *      其余为 `min(1, max(0, value))`（+Infinity 得 1，-Infinity 得 0，与 iOS 的 `min(1, max(0, newValue))` 一致）。不由包的 index 导出。
  */
 export function cylAnimatedItemClampProgress(value: number): number {

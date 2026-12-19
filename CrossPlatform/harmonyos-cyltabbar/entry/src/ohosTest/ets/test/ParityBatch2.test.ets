@@ -6,9 +6,9 @@ import { cylClick, cylOpenScreen, cylText, cylWaitText } from './ParityTestSuppo
  * [EN] The parent-readable state of `CYLAnimatedItemController` (`animationReady`, `animationFailed`, `animationRestartCount`,
  *      `countdownState`, `countdownRemainingSeconds`). The first case reads a controller in the test process; the others drive the entry
  *      app's page `testability/pages/ParityBatch2` (pages/ParityBatch2), which polls the controllers of its items into labels, with the UI driver.
- *      The cases share one page (opened by the first of them, kept for the rest) and run in file order; only the countdown cases change state
- *      the later ones depend on, and each of them starts the countdown it needs itself.
- * [CN] `CYLAnimatedItemController` 供父组件读取的状态。第一个用例在测试进程中读取控制器；其余用例用 UI 驱动操作 entry 应用的
+ *      The cases share one page (opened by the first of them, kept for the rest) and run in file order; only the countdown cases change state,
+ *      and each of them starts the countdown it needs itself.
+ * [CN] `CYLAnimatedItemController` 供父组件读取的状态（`animationReady`、`animationFailed`、`animationRestartCount`、`countdownState`、`countdownRemainingSeconds`）。第一个用例在测试进程中读取控制器；其余用例用 UI 驱动操作 entry 应用的
  *      `testability/pages/ParityBatch2` 页面（pages/ParityBatch2），该页轮询各条目的控制器并写入标签。各用例共用一个页面（由第一个用例打开，
  *      其余沿用），按文件顺序运行；只有倒计时用例会改变状态，且每个用例都自己启动所需的倒计时。
  */

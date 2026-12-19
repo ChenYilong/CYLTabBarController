@@ -55,10 +55,10 @@ const CYL_P3_SIDE_LEFT: number = 20;
  *      Bottom / Left / Right`, `accessoryWidth` / `accessoryHeight`, `iconHidden` and `dragMovesView`. The page measures its items
  *      (the button "Measure", also run once after 1 s) and writes px values into labels (ids `cyl-p3-*`): a title's distance from the
  *      item's leading edge, the size of items that fit their content, and, for the drag item, what a drag reports and where the item is
- *      during and after the drag. Shown by pages/ParityBatch3 (`cylScreen parity-batch-3`) and by the ohosTest fixture page; `ParityBatch3.test` reads the labels.
+ *      during and after the drag. Shown by pages/ParityBatch3 (`cylScreen parity-batch-3`) and by the ohosTest fixture page; `ParityBatch3.test` (ohosTest) reads the labels.
  * [CN] 鸿蒙对等批次 3：`CYLAnimatedItemView` 的布局属性：`alignment`（居中 / 靠前缘）、`contentInsetTop / Bottom / Left / Right`、
  *      `accessoryWidth` / `accessoryHeight`、`iconHidden`、`dragMovesView`。页面测量各条目（按钮 “Measure”，1 秒后也自动运行一次），把 px 数值写入标签
- *      （id `cyl-p3-*`）：标题到条目前缘的距离、随内容大小的条目的尺寸，以及拖动条目在拖动中与拖动后的位置。用 `cylScreen parity-batch-3` 打开；
+ *      （id `cyl-p3-*`）：标题到条目前缘的距离、随内容大小的条目的尺寸，以及拖动条目上报的内容和拖动中与拖动后条目的位置。由 pages/ParityBatch3（`cylScreen parity-batch-3`）与 ohosTest 的回退页面显示；
  *      `ParityBatch3.test`（ohosTest）读取这些标签。
  */
 interface CYLP3Row {
@@ -215,7 +215,7 @@ export struct ParityBatch3Content {
       Column() {
         Button(CYLLocalizedString('Measure')).accessibilityText(CYLLocalizedString('Measure')).accessibilityDescription(CYLLocalizedString('Measures the items and writes the values into the rows')).id('cyl-p3-measure').margin({ top: 8 }).onClick(() => this.measure())
 
-        this.caption(CYLLocalizedString('the values this page gives its items (vp): item width, inset top / bottom / left / right, accessory w / h / small'))
+        this.caption(CYLLocalizedString('the values this page gives its items (vp): item width, inset top / bottom / left / right, accessory w / h / small, one-sided inset top / left'))
         Text([CYL_P3_ITEM_WIDTH, CYL_P3_INSET_TOP, CYL_P3_INSET_BOTTOM, CYL_P3_INSET_LEFT, CYL_P3_INSET_RIGHT,
           CYL_P3_ACCESSORY_WIDTH, CYL_P3_ACCESSORY_HEIGHT, CYL_P3_ACCESSORY_SMALL, CYL_P3_SIDE_TOP, CYL_P3_SIDE_LEFT].join(' / ')).fontSize(13).padding({ left: 16 }).fontColor($r('app.color.cyl_label')).id('cyl-p3-props')
         // [EN] The sizes of the two iconHidden items, whose row follows these two rows, so the labels, the items and their icons are on the first screen. [CN] 两个 iconHidden 条目的尺寸；它们所在的行紧跟在这两行之后，所以标签、条目与其图标都在第一屏。

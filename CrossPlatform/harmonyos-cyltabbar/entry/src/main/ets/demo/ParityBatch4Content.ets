@@ -21,7 +21,7 @@ class CYLP4Counts {
  * [EN] HarmonyOS parity batch 4: the drag veto `shouldBeginDrag` and the end with a cancel flag `onItemDragEndWithCancel` of
  *      `CYLAnimatedItemView`. Four draggable items: no veto (the drag begins), a veto answering true, a veto answering false (the drag is
  *      stopped), a veto that throws (stopped too). Each item's label (ids `cyl-p4-<name>`) counts how often the veto was asked and the
- *      start / move / end callbacks ran, and the cancel flag of the last end. Open it with `cylScreen parity-batch-4`;
+ *      start / move / end callbacks ran, and the cancel flag of the last end. Shown by pages/ParityBatch4 (`cylScreen parity-batch-4`) and by the ohosTest fixture page;
  *      `ParityBatch4.test` (ohosTest) drags each item with the UI driver. The `cancelled` true path (a system-cancelled drag) is not driven:
  *      no case presses HOME or another system key during a drag.
  * [CN] 鸿蒙对等批次 4：`CYLAnimatedItemView` 的拖动否决 `shouldBeginDrag` 与带取消标志的结束 `onItemDragEndWithCancel`。四个可拖动条目：

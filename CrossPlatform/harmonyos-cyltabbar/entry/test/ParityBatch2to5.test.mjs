@@ -36,9 +36,9 @@ test('the page has exactly the expected ids, each with the cyl-all-pN- prefix', 
   assert.deepEqual([...own].sort(), [...PAGE_IDS].sort());
 });
 
-// [EN] The ids of this page all start with `cyl-all-pN-`, so none of them equals an id of the per-batch Content pages that the ohosTest
+// [EN] The ids of this page all start with `cyl-all-pN-`, except `cyl-back`, which the test skips, so none of them equals an id of the per-batch Content pages that the ohosTest
 //      suites look up (`cyl-p2-restart`, `cyl-p3-icon-hidden`, ...).
-// [CN] 本页的 id 全部以 `cyl-all-pN-` 开头，因此与 ohosTest 用例查找的各批次 Content 页面的 id（`cyl-p2-restart`、`cyl-p3-icon-hidden` 等）都不相同。
+// [CN] 本页的 id 全部以 `cyl-all-pN-` 开头（`cyl-back` 除外，测试跳过它），因此与 ohosTest 用例查找的各批次 Content 页面的 id（`cyl-p2-restart`、`cyl-p3-icon-hidden` 等）都不相同。
 test('no id of the page is used by a per-batch Content page', async () => {
   const own = [...page.matchAll(/\.id\('([^']+)'\)/g)].map((m) => m[1]).filter((id) => id !== 'cyl-back');
   assert.ok(own.length >= 24, `found ${own.length} ids`);
