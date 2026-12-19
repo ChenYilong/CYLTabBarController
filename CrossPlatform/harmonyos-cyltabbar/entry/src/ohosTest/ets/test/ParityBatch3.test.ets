@@ -3,6 +3,14 @@ import { describe, it, expect } from '@ohos/hypium';
 import { Driver, ON } from '@kit.TestKit';
 import { cylBounds, cylSettledBounds, cylClick, cylExpect, cylExpectNear, cylOpenScreen, cylText } from './ParityTestSupport';
 
+/** [EN] A size as a box at the origin (px). [CN] 以原点为起点的尺寸方框（px）。 */
+interface CYLBox {
+  left: number;
+  top: number;
+  right: number;
+  bottom: number;
+}
+
 /** [EN] "w / h" or "l / r / t / b" of a label as numbers. [CN] 标签中 “w / h” 或 “l / r / t / b” 的数值。 */
 function cylNumbers(text: string): number[] {
   return text.split('/').map((part: string) => Number(part.trim()));
@@ -191,10 +199,14 @@ export default function parityBatch3Test() {
       const driver = await cylMeasured();
       const props = await cylProps(driver);
       const density = display.getDefaultDisplaySync().densityPixels;
-      const big = await cylBounds(driver, 'cyl-p3-accessory-accessory-image');
-      const small = await cylBounds(driver, 'cyl-p3-accessory-small-accessory-image');
-      const normal = await cylBounds(driver, 'cyl-p3-accessory-default-accessory-image');
-      const box = await cylBounds(driver, 'cyl-p3-accessory-default-accessory');
+      // [EN] The sizes come from the page's layout rectangles: the bounds the driver reads are clipped to the screen, and a tall image at the edge of the screen reads short. [CN] 尺寸取自页面的布局矩形：驱动读到的边界会被屏幕裁剪，位于屏幕边缘的高图片会读得偏小。
+      const images = (await cylText(driver, 'cyl-p3-accessory-images')).split(';').map((pair: string) => pair.trim().split(' ').map((px: string) => Number(px)));
+      expect(images.length === 4 && images.every((pair: number[]) => pair.length === 2 && pair.every((value: number) => Number.isFinite(value)))).assertTrue();
+      const sizeOf = (index: number): CYLBox => ({ left: 0, top: 0, right: images[index][0], bottom: images[index][1] });
+      const big = sizeOf(0);
+      const small = sizeOf(1);
+      const normal = sizeOf(2);
+      const box = sizeOf(3);
       const bigItem = cylNumbers(await cylText(driver, 'cyl-p3-accessory-size'));
       const smallItem = cylNumbers(await cylText(driver, 'cyl-p3-accessory-small-size'));
       const normalItem = cylNumbers(await cylText(driver, 'cyl-p3-accessory-default-size'));

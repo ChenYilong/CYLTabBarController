@@ -94,6 +94,7 @@ export struct ParityBatch3Content {
   @State dragAfter: string = '?';
   @State dragCount: string = '0';
   @State stillBase: string = '?';
+  @State accImages: string = '?';
   @State centerGaps: string = '?';
   @State vCenterTitle: string = '?';
   @State vLeadingTitle: string = '?';
@@ -181,6 +182,9 @@ export struct ParityBatch3Content {
     this.accSmallH = this.px(this.rectOf('cyl-p3-accessory-small').size.height);
     this.accDefaultW = this.px(this.rectOf('cyl-p3-accessory-default').size.width);
     this.accDefaultH = this.px(this.rectOf('cyl-p3-accessory-default').size.height);
+    // [EN] The sizes (px) of the accessory images and of the default accessory box: "w h ; w h ; w h ; w h" (80 x 60, small, default, default box); the component tree clips what is off screen, the layout rectangle does not. [CN] 附件图片与默认附件框的尺寸（px）：“w h ; w h ; w h ; w h”（80 x 60、小、默认、默认框）；组件树会裁掉屏幕外的部分，布局矩形不会。
+    this.accImages = ['cyl-p3-accessory-accessory-image', 'cyl-p3-accessory-small-accessory-image', 'cyl-p3-accessory-default-accessory-image', 'cyl-p3-accessory-default-accessory']
+      .map((id: string) => `${this.px(this.rectOf(id).size.width)} ${this.px(this.rectOf(id).size.height)}`).join(' ; ');
     this.hiddenW = this.px(this.rectOf('cyl-p3-icon-hidden').size.width);
     this.hiddenH = this.px(this.rectOf('cyl-p3-icon-hidden').size.height);
     this.shownW = this.px(this.rectOf('cyl-p3-icon-shown').size.width);
@@ -212,6 +216,58 @@ export struct ParityBatch3Content {
         this.caption(CYLLocalizedString('the values this page gives its items (vp): item width, inset top / bottom / left / right, accessory w / h / small'))
         Text([CYL_P3_ITEM_WIDTH, CYL_P3_INSET_TOP, CYL_P3_INSET_BOTTOM, CYL_P3_INSET_LEFT, CYL_P3_INSET_RIGHT,
           CYL_P3_ACCESSORY_WIDTH, CYL_P3_ACCESSORY_HEIGHT, CYL_P3_ACCESSORY_SMALL, CYL_P3_SIDE_TOP, CYL_P3_SIDE_LEFT].join(' / ')).fontSize(13).padding({ left: 16 }).fontColor($r('app.color.cyl_label')).id('cyl-p3-props')
+
+        // [EN] The two drag items come first: the drag cases swipe over them, and a scroll search down a long page used up most of the 15 s a case may run. [CN] 两个拖动条目放在最前面：拖动用例在其上滑动，而在长页面上向下滚动查找会用掉用例允许的 15 秒中的大部分。
+        this.caption(CYLLocalizedString('dragMovesView: drag the item right; it follows and springs back'))
+        CYLAnimatedItemView({
+          itemTitle: CYLLocalizedString('Drag me'), sizesToContent: true, isDragEnabled: true, dragMovesView: true,
+          onItemDragStart: () => {
+            this.dragBaseLeft = this.dragTitleLeft();
+            this.dragMaxShift = 0;
+          },
+          onItemDragMove: (dx: number) => {
+            this.dragDx = this.px(dx);
+            this.dragMaxShift = Math.max(this.dragMaxShift, this.dragTitleLeft() - this.dragBaseLeft);
+            this.dragShift = this.px(this.dragMaxShift);
+          },
+          onItemDragEnd: (dx: number) => {
+            this.dragCountValue += 1;
+            this.dragCount = `${this.dragCountValue}`;
+            this.dragDx = this.px(dx);
+            this.dragMaxShift = Math.max(this.dragMaxShift, this.dragTitleLeft() - this.dragBaseLeft);
+            this.dragShift = this.px(this.dragMaxShift);
+            setTimeout(() => {
+              this.dragAfter = this.px(this.dragTitleLeft() - this.dragBaseLeft);
+            }, 700);
+          },
+        })
+          .id('cyl-p3-drag')
+          .margin({ left: 16 })
+        this.value({ label: CYLLocalizedString('drags that ended'), value: this.dragCount, id: 'cyl-p3-drag-count' })
+        this.value({ label: CYLLocalizedString('last reported dx (vp)'), value: this.dragDx, id: 'cyl-p3-drag-dx' })
+        this.value({ label: CYLLocalizedString('largest title shift seen (px)'), value: this.dragShift, id: 'cyl-p3-drag-shift' })
+        this.value({ label: CYLLocalizedString('title shift after the end (px)'), value: this.dragAfter, id: 'cyl-p3-drag-after' })
+
+        this.caption(CYLLocalizedString('dragMovesView false (control): the item reports the drag but does not move'))
+        CYLAnimatedItemView({
+          itemTitle: CYLLocalizedString('Still'), sizesToContent: true, isDragEnabled: true, dragMovesView: false,
+          onItemDragStart: () => {
+            this.stillBaseLeft = this.dragTitleLeft('Still');
+            this.stillBase = this.px(this.stillBaseLeft);
+            this.stillMaxShift = 0;
+          },
+          onItemDragMove: (dx: number) => {
+            this.stillDx = this.px(dx);
+            this.stillMaxShift = Math.max(this.stillMaxShift, Math.abs(this.dragTitleLeft('Still') - this.stillBaseLeft));
+            this.stillShift = this.px(this.stillMaxShift);
+          },
+        })
+          .id('cyl-p3-still')
+          .margin({ left: 16 })
+        this.value({ label: CYLLocalizedString('control: title left at the start (px)'), value: this.stillBase, id: 'cyl-p3-still-base' })
+        this.value({ label: CYLLocalizedString('control: last reported dx (vp)'), value: this.stillDx, id: 'cyl-p3-still-dx' })
+        this.value({ label: CYLLocalizedString('control: largest title shift (px)'), value: this.stillShift, id: 'cyl-p3-still-shift' })
+
 
         this.caption(CYLLocalizedString('the same four insets on a title of its own: the gaps to each edge differ per edge (left / right / top / bottom)'))
         CYLAnimatedItemView({
@@ -285,6 +341,7 @@ export struct ParityBatch3Content {
         .padding({ left: 16 })
         this.value({ label: CYLLocalizedString('80 x 60 item w / h (px)'), value: `${this.accW} / ${this.accH}`, id: 'cyl-p3-accessory-size' })
         this.value({ label: CYLLocalizedString('default item w / h (px)'), value: `${this.accDefaultW} / ${this.accDefaultH}`, id: 'cyl-p3-accessory-default-size' })
+        this.value({ label: CYLLocalizedString('accessory images 80 x 60, 28 x 28, default, and the default box: w h (px)'), value: this.accImages, id: 'cyl-p3-accessory-images' })
         this.value({ label: CYLLocalizedString('28 x 28 item w / h (px)'), value: `${this.accSmallW} / ${this.accSmallH}`, id: 'cyl-p3-accessory-small-size' })
 
         this.caption(CYLLocalizedString('iconHidden true vs false (icon 32 vp, sizesToContent)'))
@@ -299,56 +356,6 @@ export struct ParityBatch3Content {
         .padding({ left: 16 })
         this.value({ label: CYLLocalizedString('hidden w / h (px)'), value: `${this.hiddenW} / ${this.hiddenH}`, id: 'cyl-p3-icon-hidden-size' })
         this.value({ label: CYLLocalizedString('shown w / h (px)'), value: `${this.shownW} / ${this.shownH}`, id: 'cyl-p3-icon-shown-size' })
-
-        this.caption(CYLLocalizedString('dragMovesView: drag the item right; it follows and springs back'))
-        CYLAnimatedItemView({
-          itemTitle: CYLLocalizedString('Drag me'), sizesToContent: true, isDragEnabled: true, dragMovesView: true,
-          onItemDragStart: () => {
-            this.dragBaseLeft = this.dragTitleLeft();
-            this.dragMaxShift = 0;
-          },
-          onItemDragMove: (dx: number) => {
-            this.dragDx = this.px(dx);
-            this.dragMaxShift = Math.max(this.dragMaxShift, this.dragTitleLeft() - this.dragBaseLeft);
-            this.dragShift = this.px(this.dragMaxShift);
-          },
-          onItemDragEnd: (dx: number) => {
-            this.dragCountValue += 1;
-            this.dragCount = `${this.dragCountValue}`;
-            this.dragDx = this.px(dx);
-            this.dragMaxShift = Math.max(this.dragMaxShift, this.dragTitleLeft() - this.dragBaseLeft);
-            this.dragShift = this.px(this.dragMaxShift);
-            setTimeout(() => {
-              this.dragAfter = this.px(this.dragTitleLeft() - this.dragBaseLeft);
-            }, 700);
-          },
-        })
-          .id('cyl-p3-drag')
-          .margin({ left: 16 })
-        this.value({ label: CYLLocalizedString('drags that ended'), value: this.dragCount, id: 'cyl-p3-drag-count' })
-        this.value({ label: CYLLocalizedString('last reported dx (vp)'), value: this.dragDx, id: 'cyl-p3-drag-dx' })
-        this.value({ label: CYLLocalizedString('largest title shift seen (px)'), value: this.dragShift, id: 'cyl-p3-drag-shift' })
-        this.value({ label: CYLLocalizedString('title shift after the end (px)'), value: this.dragAfter, id: 'cyl-p3-drag-after' })
-
-        this.caption(CYLLocalizedString('dragMovesView false (control): the item reports the drag but does not move'))
-        CYLAnimatedItemView({
-          itemTitle: CYLLocalizedString('Still'), sizesToContent: true, isDragEnabled: true, dragMovesView: false,
-          onItemDragStart: () => {
-            this.stillBaseLeft = this.dragTitleLeft('Still');
-            this.stillBase = this.px(this.stillBaseLeft);
-            this.stillMaxShift = 0;
-          },
-          onItemDragMove: (dx: number) => {
-            this.stillDx = this.px(dx);
-            this.stillMaxShift = Math.max(this.stillMaxShift, Math.abs(this.dragTitleLeft('Still') - this.stillBaseLeft));
-            this.stillShift = this.px(this.stillMaxShift);
-          },
-        })
-          .id('cyl-p3-still')
-          .margin({ left: 16 })
-        this.value({ label: CYLLocalizedString('control: title left at the start (px)'), value: this.stillBase, id: 'cyl-p3-still-base' })
-        this.value({ label: CYLLocalizedString('control: last reported dx (vp)'), value: this.stillDx, id: 'cyl-p3-still-dx' })
-        this.value({ label: CYLLocalizedString('control: largest title shift (px)'), value: this.stillShift, id: 'cyl-p3-still-shift' })
       }
       .width('100%')
       .padding({ bottom: 40 })
