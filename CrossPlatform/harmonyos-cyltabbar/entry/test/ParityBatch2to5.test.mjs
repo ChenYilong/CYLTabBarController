@@ -26,18 +26,18 @@ test('the page uses every member of batches 2 to 5', () => {
 });
 
 test('every control has an id for the emulator check', () => {
-  const ids = ['cyl-all-read', 'cyl-all-readout', 'cyl-all-cd-start', 'cyl-all-cd-read', 'cyl-all-cd-reset', 'cyl-all-cd-readout', 'cyl-all-align-leading', 'cyl-all-inset-8-16',
-    'cyl-all-accessory-28', 'cyl-all-icon-hidden', 'cyl-all-drag-item', 'cyl-all-veto', 'cyl-all-drag-log', 'cyl-all-stop', 'cyl-all-last', 'cyl-all-hold-restart'];
+  const ids = ['cyl-all-p2-read', 'cyl-all-p2-readout', 'cyl-all-p2-cd-start', 'cyl-all-p2-cd-read', 'cyl-all-p2-cd-reset', 'cyl-all-p2-cd-readout', 'cyl-all-p3-align-leading', 'cyl-all-p3-inset-8-16',
+    'cyl-all-p3-accessory-28', 'cyl-all-p3-icon-hidden', 'cyl-all-p4-drag-item', 'cyl-all-p4-veto', 'cyl-all-p4-drag-log', 'cyl-all-p5-stop', 'cyl-all-p5-last', 'cyl-all-p5-restart'];
   for (const id of ids) assert.ok(page.includes(`'${id}'`), `has ${id}`);
 });
 
-// [EN] The ids of this page all start with `cyl-all-`, so none of them equals an id of the per-batch Content pages that the ohosTest
+// [EN] The ids of this page all start with `cyl-all-pN-`, so none of them equals an id of the per-batch Content pages that the ohosTest
 //      suites look up (`cyl-p2-restart`, `cyl-p3-icon-hidden`, ...).
-// [CN] 本页的 id 全部以 `cyl-all-` 开头，因此与 ohosTest 用例查找的各批次 Content 页面的 id（`cyl-p2-restart`、`cyl-p3-icon-hidden` 等）都不相同。
+// [CN] 本页的 id 全部以 `cyl-all-pN-` 开头，因此与 ohosTest 用例查找的各批次 Content 页面的 id（`cyl-p2-restart`、`cyl-p3-icon-hidden` 等）都不相同。
 test('no id of the page is used by a per-batch Content page', async () => {
   const own = [...page.matchAll(/\.id\('([^']+)'\)/g)].map((m) => m[1]).filter((id) => id !== 'cyl-back');
   assert.ok(own.length >= 24, `found ${own.length} ids`);
-  for (const id of own) assert.ok(id.startsWith('cyl-all-'), `${id} starts with cyl-all-`);
+  for (const id of own) assert.ok(id.startsWith('cyl-all-p'), `${id} starts with cyl-all-p`);
   for (const n of [2, 3, 4, 5]) {
     const content = await read(`../src/main/ets/demo/ParityBatch${n}Content.ets`);
     for (const id of own) assert.ok(!content.includes(`'${id}'`), `${id} is not in ParityBatch${n}Content`);
