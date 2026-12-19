@@ -19,7 +19,7 @@ import { ApplicationStateChangeCallback, common } from '@kit.AbilityKit';
 import BuildProfile from '../../../BuildProfile';
 import { deviceInfo } from '@kit.BasicServicesKit';
 import { CYLAnimatedItemEngineState, CYLAnimatedItemEngineView } from './CYLAnimatedItemEngine';
-import { CYLAnimatedItemPlayer } from './CYLAnimatedItemPlayer';
+import { CYLAnimatedItemPlayer, cylAnimatedItemHoldProgress } from './CYLAnimatedItemPlayer';
 import { CYLAnimatedItemPauseState } from './CYLAnimatedItemPauseState';
 import { CYLAnimatedItemReadout } from './CYLAnimatedItemReadout';
 import { CYLAnimatedItemSource } from './CYLAnimatedItemSource';
@@ -238,6 +238,29 @@ export class CYLAnimatedItemController {
   /** [EN] Whole seconds left, 0 when not running (iOS `countdownRemainingSeconds`). [CN] 剩余整秒数，未运行时为 0（iOS 的 `countdownRemainingSeconds`）。 */
   get countdownRemainingSeconds(): number {
     return this.readout.countdownRemainingSeconds;
+  }
+
+  /** [EN] Set by the item it is attached to. [CN] 由所关联的条目设置。 */
+  cylHold: (lastFrame: boolean) => void = (_lastFrame: boolean) => {
+  };
+
+  /**
+   * [EN] Stops the animation on the resting progress (`animationRestingProgress`, 0 by default; iOS `stopAnimation()`); a later
+   *      restart or selection plays again.
+   *      Written statically, UNVERIFIED on HarmonyOS; needs a player that supports progress (all engines of the default view).
+   * [CN] 让动画停在静止进度（`animationRestingProgress`，默认 0）（iOS 的 `stopAnimation()`）；之后的重播或选中会再次播放。静态编写，在 HarmonyOS 上未验证；
+   *      需要支持进度的播放器（默认视图的各引擎都支持）。
+   */
+  stopAnimation(): void {
+    this.cylHold(false);
+  }
+
+  /**
+   * [EN] Shows the last frame without playing (iOS `showAnimationLastFrame()`). Written statically, UNVERIFIED on HarmonyOS.
+   * [CN] 不播放而显示最后一帧（iOS 的 `showAnimationLastFrame()`）。静态编写，在 HarmonyOS 上未验证。
+   */
+  showAnimationLastFrame(): void {
+    this.cylHold(true);
   }
 
   /** [EN] Set by the item it is attached to. [CN] 由所关联的条目设置。 */
@@ -617,6 +640,8 @@ export struct CYLAnimatedItemView {
   /** [EN] Optional imperative control (`restartAnimation()`). [CN] 可选的命令式控制（`restartAnimation()`）。 */
   controller?: CYLAnimatedItemController;
   @State private cylControllerRestarts: number = 0;
+  @State private cylHoldToken: number = 0;
+  @State private cylHoldProgress: number = 0;
   /** [EN] The engine view's replay (B23) and the token it last saw. [CN] 引擎视图的重播（B23）及其上次看到的标记。 */
   private cylRestartHandler?: () => void;
   private cylLastRestartToken: number = 0;
@@ -1128,6 +1153,11 @@ export struct CYLAnimatedItemView {
       this.controller.cylRestart = () => {
         this.cylControllerRestarts += 1;
         this.cylPlaybackDidChange();
+      };
+      this.controller.cylHold = (lastFrame: boolean) => {
+        this.cylHoldProgress = cylAnimatedItemHoldProgress(lastFrame, this.animationRestingProgress);
+        this.cylHoldToken += 1;
+        this.cylUpdateContext();
       };
       this.controller.cylPause = () => this.cylApplyPauseEvent(this.cylPause.pauseByHost());
       this.controller.cylResume = () => this.cylApplyPauseEvent(this.cylPause.resumeByHost());
@@ -1684,6 +1714,8 @@ export struct CYLAnimatedItemView {
     // [EN] Last, so the engine view reads the playback above when it reacts. [CN] 最后设置，使引擎视图响应时读到上面的播放设置。
     state.selected = context.selected;
     state.restartToken = context.restartToken;
+    state.holdProgress = this.cylHoldProgress;
+    state.holdToken = this.cylHoldToken;
     state.changed();
   }
 
