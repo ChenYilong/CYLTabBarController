@@ -1,3 +1,4 @@
+import { cylAnimatedItemPadding, cylAnimatedItemAccessorySide, cylAnimatedItemIsLeading, cylAnimatedItemDragOffset } from './CYLAnimatedItemLayout';
 import { CYLAnimatedItemTypeRegistry, CYLAnimatedItemBadgeAnchorPlace, cylAnimatedItemBadgeAnchor } from './CYLAnimatedItemTypes';
 import { CYLLiquidGlass } from './CYLLiquidGlass';
 import { CYLAnimatedItemBackgroundStyle, CYLAnimatedItemBackgroundModifier } from './CYLAnimatedItemBackground';
@@ -890,6 +891,29 @@ export struct CYLAnimatedItemView {
   @Prop accessoryPlacement: CYLAnimatedItemAccessoryPlacement = CYLAnimatedItemAccessoryPlacement.Trailing;
   @Prop isDragEnabled: boolean = false;
   /**
+   * [EN] Layout props (iOS `alignment`, `contentInsets`, `accessorySize`, `iconHidden`, `dragMovesView`); written statically, UNVERIFIED
+   *      on HarmonyOS. `alignment`: `CYLAnimatedItemAlignment.Center` (0, default) or `.Leading` (1, against the leading edge, visible
+   *      when the item is wider than its content). `contentInset…` (vp, default 0) add to the fixed padding. `accessoryWidth` /
+   *      `accessoryHeight` (vp): 0 or less keeps 18. `iconHidden` keeps the icon hidden (another view shows in its place).
+   *      `dragMovesView` makes the item follow a drag (needs `isDragEnabled`) and spring back when it ends.
+   * [CN] 布局属性（iOS 的 `alignment`、`contentInsets`、`accessorySize`、`iconHidden`、`dragMovesView`）；静态编写，在 HarmonyOS 上未验证。
+   *      `alignment`：`CYLAnimatedItemAlignment.Center`（0，默认）或 `.Leading`（1，靠前缘，条目比内容宽时可见）。`contentInset…`（vp，默认 0）
+   *      叠加到固定内边距上。`accessoryWidth` / `accessoryHeight`（vp）：0 或更小时保持 18。`iconHidden` 让图标保持隐藏（由其他视图替代）。
+   *      `dragMovesView` 让条目跟随拖动（需要 `isDragEnabled`），结束后回弹。
+   */
+  @Prop alignment: number = 0;
+  @Prop contentInsetTop: number = 0;
+  @Prop contentInsetBottom: number = 0;
+  @Prop contentInsetLeading: number = 0;
+  @Prop contentInsetTrailing: number = 0;
+  @Prop accessoryWidth: number = 0;
+  @Prop accessoryHeight: number = 0;
+  @Prop iconHidden: boolean = false;
+  @Prop dragMovesView: boolean = false;
+  @State private cylDragging: boolean = false;
+  @State private cylDragX: number = 0;
+  @State private cylDragY: number = 0;
+  /**
    * [EN] The look: plain (default) or a countdown button (iOS `itemStyle`). Set the `countdown…` props, then call
    *      `controller.startCountdown()` (or set `startsCountdownOnTap`). The end is a time read from the local clock, so the
    *      seconds in the background count (FIX: issue #1 of SMSCodeButton); a clock past the longest duration, or set back to
@@ -1229,13 +1253,24 @@ export struct CYLAnimatedItemView {
 
   private cylPadding(): Padding | number {
     const inset: number = this.cylContentInset();
-    if (this.isBare) {
-      return inset > 0 ? { top: 0, bottom: 0, left: inset, right: inset } : 0;
+    // [EN] The fixed padding of the style plus the app's `contentInset…` and the background style's horizontal inset. [CN] 样式的固定内边距，加上 App 的 `contentInset…` 与背景样式的水平间距。
+    const fixedVertical: number = this.isBare ? 0 : (this.cylIsCountdown() ? 8 : 4);
+    const fixedHorizontal: number = this.isBare ? 0 : (this.cylIsCountdown() ? 12 : 4);
+    const padding = cylAnimatedItemPadding(fixedVertical, fixedHorizontal, this.contentInsetTop, this.contentInsetBottom,
+      this.contentInsetLeading, this.contentInsetTrailing, inset);
+    if (padding.top === 0 && padding.bottom === 0 && padding.left === 0 && padding.right === 0) {
+      return 0;
     }
-    if (this.cylIsCountdown()) {
-      return { top: 8, bottom: 8, left: 12 + inset, right: 12 + inset };
+    return { top: padding.top, bottom: padding.bottom, left: padding.left, right: padding.right };
+  }
+
+  /** [EN] A drag that moved the view ends: the view springs back to 0. [CN] 移动视图的拖动结束：视图回弹到 0。 */
+  private cylSpringBack(): void {
+    if (this.cylDragging) {
+      animateTo({ duration: 250, curve: Curve.EaseOut }, () => {
+        this.cylDragging = false;
+      });
     }
-    return inset > 0 ? { top: 4, bottom: 4, left: 4 + inset, right: 4 + inset } : 4;
   }
 
   /** [EN] A tap: the callback, then the countdown when `startsCountdownOnTap`. [CN] 点击：先回调，再在 `startsCountdownOnTap` 时开始倒计时。 */
@@ -1689,7 +1724,7 @@ export struct CYLAnimatedItemView {
   }
 
   cylShowsIcon(): boolean {
-    return !this.cylIsEmpty(this.cylFallbackImage()) || this.cylMakesAnimation();
+    return !this.iconHidden && (!this.cylIsEmpty(this.cylFallbackImage()) || this.cylMakesAnimation());
   }
 
   cylAccessibilityText(): string {
@@ -1833,7 +1868,7 @@ export struct CYLAnimatedItemView {
     if (!this.cylIsEmpty(this.accessoryImage) || this.accessoryText.length > 0) {
       Row() {
         if (!this.cylIsEmpty(this.accessoryImage)) {
-          Image(this.accessoryImage).width(18).height(18).objectFit(ImageFit.Contain)
+          Image(this.accessoryImage).width(cylAnimatedItemAccessorySide(this.accessoryWidth)).height(cylAnimatedItemAccessorySide(this.accessoryHeight)).objectFit(ImageFit.Contain)
         } else {
           Text(this.accessoryText).fontSize(this.titleFontSize).fontColor(this.cylEffectiveTitleColor())
         }
@@ -1994,7 +2029,7 @@ export struct CYLAnimatedItemView {
     Flex({
       direction: this.axis === CYLAnimatedItemAxis.Vertical ? FlexDirection.Column : FlexDirection.Row,
       alignItems: ItemAlign.Center,
-      justifyContent: FlexAlign.Center
+      justifyContent: cylAnimatedItemIsLeading(this.alignment) ? FlexAlign.Start : FlexAlign.Center
     }) {
       if (this.cylInternalDivider) {
         this.cylDividerLine()
@@ -2017,6 +2052,8 @@ export struct CYLAnimatedItemView {
     //      它还绘制在同级视图之上。
     .clip(this.cylItemGlassDrawn() && this.cylBadge.value === null)
     .zIndex(this.cylBadge.value !== null ? 1 : 0)
+    .translate({ x: cylAnimatedItemDragOffset(this.dragMovesView, this.cylDragging, this.cylDragX),
+      y: cylAnimatedItemDragOffset(this.dragMovesView, this.cylDragging, this.cylDragY) })
     // [EN] A Flex without a size fills its parent. A bare icon (a host's tab icon, no title, no accessory) is exactly the
     //      icon, so a host can place things against its edges: the tab bar puts the badge at the icon's top-right, and an
     //      item as wide as the tab slot moved it to the icon's top-left (HarmonyOS issue list #51). `undefined` keeps the
@@ -2062,19 +2099,34 @@ export struct CYLAnimatedItemView {
     .parallelGesture(
       PanGesture()
         .onActionStart(() => {
+          // [EN] A new drag starts at 0, not at the offset where the last one ended. [CN] 新的拖动从 0 开始，而不是上一次结束时的偏移。
+          this.cylDragX = 0;
+          this.cylDragY = 0;
+          this.cylDragging = this.isDragEnabled && this.dragMovesView;
           if (this.isDragEnabled && this.onItemDragStart) {
             this.onItemDragStart();
           }
         })
         .onActionUpdate((event: GestureEvent) => {
+          // [EN] Only a drag that moves the view writes state, so other pans (a list scrolling over the item) do not render it
+          //      again on every frame. [CN] 只有移动视图的拖动才写入状态，其他平移（列表在条目上滚动）不会每帧重新渲染它。
+          if (this.cylDragging) {
+            this.cylDragX = event.offsetX;
+            this.cylDragY = event.offsetY;
+          }
           if (this.isDragEnabled && this.onItemDragMove) {
             this.onItemDragMove(event.offsetX, event.offsetY);
           }
         })
         .onActionEnd((event: GestureEvent) => {
+          this.cylSpringBack();
           if (this.isDragEnabled && this.onItemDragEnd) {
             this.onItemDragEnd(event.offsetX, event.offsetY);
           }
+        })
+        .onActionCancel(() => {
+          // [EN] A cancelled drag springs back too (iOS `.cancelled`). [CN] 被取消的拖动同样回弹（iOS 的 `.cancelled`）。
+          this.cylSpringBack();
         })
     )
   }
