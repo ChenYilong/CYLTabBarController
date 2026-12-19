@@ -254,15 +254,15 @@
     },
     {
       "name": "cyl_l10n_d3ea2ddce532",
-      "value": "拖动：否决为 false"
+      "value": "拖动：shouldBeginDrag 返回 false"
     },
     {
       "name": "cyl_l10n_33aec00facb0",
-      "value": "拖动：否决时抛出异常"
+      "value": "拖动：shouldBeginDrag 抛出异常"
     },
     {
       "name": "cyl_l10n_cd08e12cb965",
-      "value": "拖动：否决为 true"
+      "value": "拖动：shouldBeginDrag 返回 true"
     },
     {
       "name": "cyl_l10n_484afb8d54ec",
@@ -270,7 +270,7 @@
     },
     {
       "name": "cyl_l10n_6c9c8521b88d",
-      "value": "边缘条目宽 / 高（px）"
+      "value": "边缘条目 宽 / 高（px）"
     },
     {
       "name": "cyl_l10n_7e0a1ad9a767",
@@ -398,11 +398,11 @@
     },
     {
       "name": "cyl_l10n_e64b49f61686",
-      "value": "循环：关"
+      "value": "循环播放：关"
     },
     {
       "name": "cyl_l10n_28cb8cb37341",
-      "value": "循环：开"
+      "value": "循环播放：开"
     },
     {
       "name": "cyl_l10n_336ebd54a734",
@@ -974,7 +974,7 @@
     },
     {
       "name": "cyl_l10n_bd5db79767fb",
-      "value": "对照：标题起始处的左边缘（px）"
+      "value": "对照：拖动开始时的标题左边缘（px）"
     },
     {
       "name": "cyl_l10n_84f65e5aace4",
@@ -1282,23 +1282,23 @@
     },
     {
       "name": "cyl_l10n_d20deb1c9dfb",
-      "value": "标题间距 左 / 右，Center（px）"
+      "value": "标题间距 左 / 右，居中条目（px）"
     },
     {
       "name": "cyl_l10n_371659f49838",
-      "value": "标题左边缘 / 宽度 / 条目宽度，VCenter（px）"
+      "value": "标题左边缘 / 宽度 / 条目宽度，纵向居中条目（px）"
     },
     {
       "name": "cyl_l10n_223216466552",
-      "value": "标题左边缘 / 宽度 / 条目宽度，VLeading（px）"
+      "value": "标题左边缘 / 宽度 / 条目宽度，纵向前缘条目（px）"
     },
     {
       "name": "cyl_l10n_4e9214e6c854",
-      "value": "标题左边缘，Center（px）"
+      "value": "居中条目的标题左边缘（px）"
     },
     {
       "name": "cyl_l10n_b4bfca9e3e03",
-      "value": "标题左边缘，Leading（px）"
+      "value": "前缘条目的标题左边缘（px）"
     },
     {
       "name": "cyl_l10n_943e781d3094",
