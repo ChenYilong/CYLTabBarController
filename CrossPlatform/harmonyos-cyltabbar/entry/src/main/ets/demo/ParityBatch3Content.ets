@@ -95,6 +95,7 @@ export struct ParityBatch3Content {
   @State dragCount: string = '0';
   @State stillBase: string = '?';
   @State accImages: string = '?';
+  @State edgesSize: string = '?';
   @State centerGaps: string = '?';
   @State vCenterTitle: string = '?';
   @State vLeadingTitle: string = '?';
@@ -169,6 +170,7 @@ export struct ParityBatch3Content {
     this.vCenterTitle = this.titleBox(tree, 'VCenter', 'cyl-p3-vcenter');
     this.vLeadingTitle = this.titleBox(tree, 'VLeading', 'cyl-p3-vleading');
     this.edgeGaps = this.gapsOf(tree, 'Edges');
+    this.edgesSize = `${this.px(this.rectOf('cyl-p3-edges').size.width)} / ${this.px(this.rectOf('cyl-p3-edges').size.height)}`;
     // [EN] The size (px) of each one-sided inset item, then of its reference without insets (same title): "w h ; w h ; ...", 8 pairs. [CN] 每个单边内边距条目的尺寸（px），然后是同标题、无内边距的参照条目的尺寸：“w h / w h / ...”，共 8 对。
     this.sideSizes = ['top', 'bottom', 'leading', 'trailing', 'ref-top', 'ref-bottom', 'ref-leading', 'ref-trailing']
       .map((name: string) => `${this.px(this.rectOf('cyl-p3-side-' + name).size.width)} ${this.px(this.rectOf('cyl-p3-side-' + name).size.height)}`).join(' ; ');
@@ -275,6 +277,7 @@ export struct ParityBatch3Content {
           contentInsetLeft: CYL_P3_INSET_LEFT, contentInsetRight: CYL_P3_INSET_RIGHT,
         }).id('cyl-p3-edges').margin({ left: 16 })
         this.value({ label: CYLLocalizedString('title gaps l / r / t / b (px)'), value: this.edgeGaps, id: 'cyl-p3-edges-gaps' })
+        this.value({ label: CYLLocalizedString('Edges item w / h (px)'), value: this.edgesSize, id: 'cyl-p3-edges-size' })
 
         this.caption(CYLLocalizedString('alignment: Center (default) / Leading, items 260 vp wide'))
         CYLAnimatedItemView({ itemTitle: CYLLocalizedString('Centered'), alignment: CYLAnimatedItemAlignment.Center }).width(CYL_P3_ITEM_WIDTH).id('cyl-p3-center')

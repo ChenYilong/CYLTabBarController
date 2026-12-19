@@ -40,8 +40,10 @@ interface CYLP3Props {
  * [CN] 一行标题的内容加固定内边距（vp），取自页面的 “Edges” 条目：其高度减去上、下内边距。仅当该条目高于最小高度时有效，下面的检查保证这一点。
  */
 async function cylContentAndPadding(driver: Driver, props: CYLP3Props, density: number): Promise<number> {
-  const edges = await cylBounds(driver, 'cyl-p3-edges');
-  const value = (edges.bottom - edges.top) / density - (props.top + props.bottom);
+  // [EN] The height comes from the page's layout rectangle (`cyl-p3-edges-size`): the bounds the driver reads are clipped to the screen. [CN] 高度取自页面的布局矩形（`cyl-p3-edges-size`）：驱动读到的边界会被屏幕裁剪。
+  const edges = cylNumbers(await cylText(driver, 'cyl-p3-edges-size'));
+  expect(edges.length === 2 && edges.every((px: number) => Number.isFinite(px))).assertTrue();
+  const value = edges[1] / density - (props.top + props.bottom);
   console.info(`[ParityBatch3] content + padding from the Edges item: ${value} vp`);
   cylExpect('the Edges item is above the minimum height, so its height minus the insets is content + padding', value > 0, `${value} vp`);
   return value;
