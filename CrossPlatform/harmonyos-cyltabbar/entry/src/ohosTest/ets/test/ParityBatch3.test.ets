@@ -72,14 +72,14 @@ async function cylProps(driver: Driver): Promise<CYLP3Props> {
  *      `dragMovesView`). The page, the fixture page `testability/pages/ParityBatch3` of the ohosTest module (it shows the entry app's demo content in the test ability's window), measures its items and writes values into labels;
  *      this suite opens it, presses Measure, reads the labels and the components' bounds and compares them in vp (px / display density). Tolerance 2 vp unless a check says otherwise.
  *      A case opens the page when its Measure button is not on screen, otherwise it keeps the open page.
- *      Apart from the two drag cases, which drag an item and change the drag labels, and the host-view case, which clicks the host view and raises its click count, the cases change only the labels that Measure writes and the scroll position of the page; they may run in any order.
+ *      Apart from the two drag cases, which drag an item and change the drag labels, and the host-view case, which clicks the host view and raises its click count, the cases change only what Measure writes (the labels and the rect of the host view) and the scroll position of the page; they may run in any order.
  *      Left-to-right only: the page is not mirrored, so a swapped left / right shows as a wrong sign in the inset case.
  *      The constants of the item that are asserted: the default accessory side (18 vp) and a minimum item height of 44 vp (the Edges item is checked to be taller); the other numbers are read from the page. A sizesToContent item's accessory box is at least 44 x 44 vp (`constraintSize`
  *      in `cylAccessory`), so an accessory side below 44 vp changes the image but not the item's size; the cases derive that box from a
  *      default item on the page.
  * [CN] `CYLAnimatedItemView` 的布局属性（`alignment`、`contentInset…`、`accessoryWidth` / `accessoryHeight`、`iconHidden`、`dragMovesView`）。该页，即 ohosTest 模块的夹具页面 `testability/pages/ParityBatch3`（在测试 ability 的窗口中显示 entry 应用的演示内容），测量各条目并把值写入标签；
  *      本套件打开该页，点 Measure，读取标签与组件边界，并以 vp（px / 屏幕密度）比较。容差 2 vp，除非某项检查另有说明。用例在 Measure 按钮不在屏幕上时打开页面，否则沿用已打开的页面。
- *      除两个拖动用例（它们拖动条目并改变拖动标签）和宿主视图用例（它点击宿主视图并增加其点击计数）外，用例只改变 Measure 写入的标签与页面的滚动位置；可任意顺序运行。仅限从左到右：页面不镜像，所以左 / 右互换会在内边距用例中表现为符号错误。
+ *      除两个拖动用例（它们拖动条目并改变拖动标签）和宿主视图用例（它点击宿主视图并增加其点击计数）外，用例只改变 Measure 写入的内容（标签与宿主视图的矩形）与页面的滚动位置；可任意顺序运行。仅限从左到右：页面不镜像，所以左 / 右互换会在内边距用例中表现为符号错误。
  *      断言的条目常量：默认附件边长（18 vp）与 44 vp 的最小条目高度（检查 Edges 条目高于它）；其他数字从页面读取。sizesToContent 条目的附件框至少 44 x 44 vp（`cylAccessory` 中的 `constraintSize`），所以小于 44 vp 的附件边长只改变图片、不改变条目大小；
  *      用例用页面上的默认条目推出该框。
  */
@@ -255,10 +255,10 @@ export default function parityBatch3Test() {
       done();
     });
 
-    it('iconHidden: a host view stacked at the hidden icon\'s place has the rect of the shown twin\'s icon group (within 2 vp), is readable and takes a click', 0, async (done: Function) => {
+    it('iconHidden: a host view stacked at the hidden icon\'s rect has the rect of the shown twin\'s icon group (within 2 vp), is readable and takes a click', 0, async (done: Function) => {
       const driver = await cylMeasured();
       const density = display.getDefaultDisplaySync().densityPixels;
-      // [EN] The host `Text` (`cyl-p3-icon-host`, "H" and its click count) is placed by the page at the rect of the hidden item's icon group. Its bounds relative to the hidden item must equal the bounds of the shown twin's icon group relative to the shown item (the hidden item and its shown twin have the same size; the case 'iconHidden keeps the size of the item ...' asserts it), within 2 vp. [CN] 宿主 `Text`（`cyl-p3-icon-host`，文字为 “H” 加点击次数）由页面放在隐藏条目的图标组矩形处。它相对隐藏条目的边界必须等于显示的孪生条目的图标组相对显示条目的边界（隐藏条目与其显示的孪生条目大小相同；标题以 'iconHidden keeps the size of the item' 开头的用例断言了这一点），误差 2 vp 以内。
+      // [EN] The host `Text` (`cyl-p3-icon-host`, "H" and its click count) is placed by the page at the rect of the hidden item's icon group. Its bounds relative to the hidden item must equal the bounds of the shown twin's icon group relative to the shown item (the hidden item and its shown twin have the same width and height within 1 px; the case whose title begins 'iconHidden keeps the size of the item' asserts it), within 2 vp. [CN] 宿主 `Text`（`cyl-p3-icon-host`，文字为 “H” 加点击次数）由页面放在隐藏条目的图标组矩形处。它相对隐藏条目的边界必须等于显示的孪生条目的图标组相对显示条目的边界（隐藏条目与其显示的孪生条目的宽和高相差在 1 px 以内；标题以 'iconHidden keeps the size of the item' 开头的用例断言了这一点），误差 2 vp 以内。
       const hiddenItem = await cylSettledBounds(driver, 'cyl-p3-icon-hidden');
       const host = await cylBounds(driver, 'cyl-p3-icon-host');
       const shownItem = await cylBounds(driver, 'cyl-p3-icon-shown');
@@ -283,7 +283,7 @@ export default function parityBatch3Test() {
         // [EN] In the first round the read is repeated after 700 ms. [CN] 第一轮中的读取在 700 ms 后重复一次。
         const bounds = round === 'first' ? await cylSettledBounds(driver, 'cyl-p3-drag') : await cylBounds(driver, 'cyl-p3-drag');
         const y = Math.round((bounds.top + bounds.bottom) / 2);
-        // [EN] The labels keep what the previous round wrote, so the count of ended drags must go up by one: a swipe that never reached the item leaves it as it was. [CN] 标签保留上一轮写入的内容，所以已结束拖动的计数必须加一：没有到达条目的滑动会使其保持不变。
+        // [EN] The labels keep what the previous round wrote, so the count of ended drags must go up by one: a swipe that never reached the item does not raise the count. [CN] 标签保留上一轮写入的内容，所以已结束拖动的计数必须加一：没有到达条目的滑动不会使该计数增加。
         const countBefore = Number(await cylText(driver, 'cyl-p3-drag-count'));
         expect(Number.isFinite(countBefore)).assertTrue();
         await driver.swipe(Math.round(bounds.left + 10), y, Math.round(bounds.left + 410), y, 800);

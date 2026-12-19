@@ -85,8 +85,8 @@ export async function cylOpenScreen(url: string, probeId: string): Promise<Drive
 }
 
 /**
- * [EN] The text of the label `id`. The label not being on screen fails the test (and the text then is `<missing id>`, which is no number).
- * [CN] 标签 `id` 的文字。标签不在屏幕上会使测试失败（此时文字为 `<missing id>`，不是数字）。
+ * [EN] The text of the label `id`. The label not being on screen fails the test; the value `<missing id>` that is returned after the failing `expect` only satisfies the return type, and the test does not depend on it.
+ * [CN] 标签 `id` 的文字。标签不在屏幕上会使测试失败；失败的 `expect` 之后返回的 `<missing id>` 只是满足返回类型，测试不依赖它。
  */
 export async function cylText(driver: Driver, id: string): Promise<string> {
   const component = await cylFind(driver, id);
@@ -143,9 +143,9 @@ export async function cylBounds(driver: Driver, id: string): Promise<Rect> {
 }
 
 /**
- * [EN] The number after `name` in a label such as "asked 1, starts 1, ...". A text without the field FAILS the test with a message that names the field and shows the text (the `return Number.NaN`
- *      after it only satisfies the return type).
- * [CN] 形如 “asked 1, starts 1, ...” 的标签中 `name` 后面的数字。文字中没有该字段会使测试失败，失败信息写出字段名并显示该文字（其后的 `return Number.NaN` 只是满足返回类型）。
+ * [EN] The number after `name` in a label such as "asked 1, starts 1, ...". A text without the field FAILS the test with a message that names the field and shows the text; the `Number.NaN` that is returned after the failing `cylExpect`
+ *      only satisfies the return type, and the test does not depend on it.
+ * [CN] 形如 “asked 1, starts 1, ...” 的标签中 `name` 后面的数字。文字中没有该字段会使测试失败，失败信息写出字段名并显示该文字；失败的 `cylExpect` 之后返回的 `Number.NaN` 只是满足返回类型，测试不依赖它。
  */
 export function cylCount(text: string, name: string): number {
   const match = text.match(new RegExp(`${name} (-?[0-9]+)`));

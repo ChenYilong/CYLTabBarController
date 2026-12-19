@@ -62,11 +62,11 @@ interface CYLP3Row {
  *      Bottom / Left / Right`, `accessoryWidth` / `accessoryHeight`, `iconHidden` and `dragMovesView`. The page measures its items
  *      (the button "Measure", also run once after 1 s) and writes values into labels (ids `cyl-p3-*`): a title's distance from the
  *      item's leading edge, the size of items that fit their content, and, for the drag item, what a drag reports and where the item is
- *      during and after the drag. A host `Text` (`cyl-p3-icon-host`) is stacked at the icon rect of the `iconHidden` item. Shown by pages/ParityBatch3 (`cylScreen parity-batch-3`) and by the ohosTest fixture page; `ParityBatch3.test` (ohosTest) reads the labels.
+ *      during and after the drag. A host `Text` (`cyl-p3-icon-host`) is stacked at the icon rect of the `iconHidden` item. Shown by pages/ParityBatch3 (`cylScreen parity-batch-3`) and by the ohosTest fixture page; `ParityBatch3.test` (ohosTest) presses Measure, reads the labels and the bounds of components, drags items and clicks the host view.
  * [CN] 鸿蒙对等批次 3：`CYLAnimatedItemView` 的布局属性：`alignment`（居中 / 靠前缘）、`contentInsetTop / Bottom / Left / Right`、
  *      `accessoryWidth` / `accessoryHeight`、`iconHidden`、`dragMovesView`。页面测量各条目（按钮 “Measure”，1 秒后也自动运行一次），把值写入标签
  *      （id `cyl-p3-*`）：标题到条目前缘的距离、随内容大小的条目的尺寸，以及拖动条目上报的内容和拖动中与拖动后条目的位置。一个宿主 `Text`（`cyl-p3-icon-host`）叠放在 `iconHidden` 条目的图标矩形处。由 pages/ParityBatch3（`cylScreen parity-batch-3`）与 ohosTest 的夹具页面显示；
- *      `ParityBatch3.test`（ohosTest）读取这些标签。
+ *      `ParityBatch3.test`（ohosTest）点 Measure，读取这些标签与组件边界，拖动条目并点击宿主视图。
  */
 @Component
 export struct ParityBatch3Content {
