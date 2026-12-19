@@ -29,12 +29,12 @@ function cylExpectLastDelta(name: string, text: string, downPx: number): void {
 }
 
 /**
- * [EN] PR 886: `CYLAnimatedItemView.shouldBeginDrag` (veto) and `onItemDragEndWithCancel`. The entry app's page `testability/pages/ParityBatch4`
+ * [EN] `CYLAnimatedItemView.shouldBeginDrag` (veto) and `onItemDragEndWithCancel`. The entry app's page `testability/pages/ParityBatch4`
  *      (pages/ParityBatch4) counts what each draggable item reports; this suite drags every item with the UI driver and reads the counts.
- *      Whether a vertical swipe that starts on an item still scrolls the parent Scroll was tried on the emulator and is NOT tested: the swipe over a label scrolled the page once, a swipe over any item (with or without a veto) moved it by 0 px, and the result changed with the scroll position the earlier cases left. The `cancelled` true path (the system cancels the gesture) cannot be injected by the UI driver and is not covered here.
- * [CN] PR 886：`CYLAnimatedItemView.shouldBeginDrag`（否决）与 `onItemDragEndWithCancel`。entry 应用的 `testability/pages/ParityBatch4` 页面（pages/ParityBatch4）
+ *      Whether a vertical swipe that starts on an item still scrolls the parent Scroll was tried on the emulator and is NOT tested: the swipe over a label scrolled the page once, a swipe over any item (with or without a veto) moved it by 0 px, and the result changed with the scroll position the earlier cases left. The `cancelled` true path (the system cancels the gesture) is not covered here: no case presses HOME or another system key during a drag.
+ * [CN] `CYLAnimatedItemView.shouldBeginDrag`（否决）与 `onItemDragEndWithCancel`。entry 应用的 `testability/pages/ParityBatch4` 页面（pages/ParityBatch4）
  *      统计每个可拖动条目上报的内容；本套件用 UI 驱动拖动每个条目并读取计数。从子条目上开始的纵向滑动是否仍会滚动父 Scroll，曾在模拟器上尝试过，没有被测试：在标签上滑动曾使页面滚动一次，
- *      在任何条目上（无论有无否决）滑动使页面移动 0 px，结果还随之前用例留下的滚动位置而变。`cancelled` 为 true 的路径（系统取消手势）无法由 UI 驱动注入，不在此覆盖。
+ *      在任何条目上（无论有无否决）滑动使页面移动 0 px，结果还随之前用例留下的滚动位置而变。`cancelled` 为 true 的路径（系统取消手势）不在此覆盖：没有任何用例在拖动期间按 HOME 或其他系统按键。
  */
 export default function parityBatch4Test() {
   describe('ParityBatch4', () => {

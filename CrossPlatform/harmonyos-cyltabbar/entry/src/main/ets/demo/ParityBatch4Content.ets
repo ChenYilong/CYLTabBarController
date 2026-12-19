@@ -18,16 +18,16 @@ class CYLP4Counts {
 }
 
 /**
- * [EN] HarmonyOS parity batch 4 (PR 886): the drag veto `shouldBeginDrag` and the end with a cancel flag `onItemDragEndWithCancel` of
+ * [EN] HarmonyOS parity batch 4: the drag veto `shouldBeginDrag` and the end with a cancel flag `onItemDragEndWithCancel` of
  *      `CYLAnimatedItemView`. Four draggable items: no veto (the drag begins), a veto answering true, a veto answering false (the drag is
  *      stopped), a veto that throws (stopped too). Each item's label (ids `cyl-p4-<name>`) counts how often the veto was asked and the
  *      start / move / end callbacks ran, and the cancel flag of the last end. Open it with `cylScreen parity-batch-4`;
- *      `ParityBatch4.test` (ohosTest) drags each item with the UI driver. A system-cancelled drag (`cancelled` true) cannot be injected
- *      by the UI driver: that path is not driven.
- * [CN] 鸿蒙对等批次 4（PR 886）：`CYLAnimatedItemView` 的拖动否决 `shouldBeginDrag` 与带取消标志的结束 `onItemDragEndWithCancel`。四个可拖动条目：
+ *      `ParityBatch4.test` (ohosTest) drags each item with the UI driver. The `cancelled` true path (a system-cancelled drag) is not driven:
+ *      no case presses HOME or another system key during a drag.
+ * [CN] 鸿蒙对等批次 4：`CYLAnimatedItemView` 的拖动否决 `shouldBeginDrag` 与带取消标志的结束 `onItemDragEndWithCancel`。四个可拖动条目：
  *      无否决（拖动开始）、否决返回 true、否决返回 false（拖动被阻止）、否决抛出异常（同样被阻止）。每个条目的标签（id `cyl-p4-<名称>`）统计否决被询问
  *      的次数、开始 / 移动 / 结束回调的次数，以及最后一次结束的取消标志。由 pages/ParityBatch4（`cylScreen parity-batch-4`）与 ohosTest 的回退页面显示；`ParityBatch4.test`用 UI 驱动
- *      拖动每个条目。系统取消的拖动（`cancelled` 为 true）无法由 UI 驱动注入：该路径未驱动。
+ *      拖动每个条目。`cancelled` 为 true 的路径（系统取消的拖动）未驱动：没有任何用例在拖动期间按 HOME 或其他系统按键。
  */
 @Component
 export struct ParityBatch4Content {
