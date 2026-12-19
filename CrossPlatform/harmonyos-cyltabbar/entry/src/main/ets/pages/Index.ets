@@ -1078,6 +1078,13 @@ struct Index {
         subtitle: CYLLocalizedString('Resting progress, last frame, pause / resume, countdown, badge space, glass alphas and stack dividers'),
         action: () => this.push('pages/ParityBatch1', {} as DemoPushParams),
       } as DemoRow] } as DemoSection] : []),
+      // [EN] HarmonyOS parity batches 2 to 5 (PRs 884 to 887): the controller readout, layout props, drag callbacks and stop / last frame, written statically.
+      // [CN] 鸿蒙对等批次 2 至 5（PR 884 至 887）：控制器读数、布局属性、拖动回调与停止 / 最后一帧，静态编写。
+      ...(page === DEMO_CITY ? [{ title: CYLLocalizedString('HarmonyOS parity batches 2 to 5'), rows: [{
+        id: 'parity-batch-2-5', title: CYLLocalizedString('HarmonyOS parity batches 2 to 5'),
+        subtitle: CYLLocalizedString('Controller readout, alignment, insets, accessory size, icon hidden, drag veto, stop and last frame'),
+        action: () => this.push('pages/ParityBatch2to5', {} as DemoPushParams),
+      } as DemoRow] } as DemoSection] : []),
       // [EN] The Rive colors hook (docs/Animated-Item.md, "Colors"): applyColors on a data-bound .riv.
       // [CN] Rive 颜色钩子（docs/Animated-Item.md，“颜色”）：对数据绑定的 .riv 调用 applyColors。
       ...(page === DEMO_CITY ? [{ title: CYLLocalizedString('Rive colors'), rows: [{
