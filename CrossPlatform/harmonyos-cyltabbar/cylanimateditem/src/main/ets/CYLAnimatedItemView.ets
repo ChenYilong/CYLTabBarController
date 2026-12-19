@@ -1,4 +1,5 @@
 import { cylAnimatedItemPadding, cylAnimatedItemAccessorySide, cylAnimatedItemIsLeading, cylAnimatedItemDragOffset } from './CYLAnimatedItemLayout';
+import { CYLAnimatedItemDragState } from './CYLAnimatedItemDragState';
 import { CYLAnimatedItemTypeRegistry, CYLAnimatedItemBadgeAnchorPlace, cylAnimatedItemBadgeAnchor } from './CYLAnimatedItemTypes';
 import { CYLLiquidGlass } from './CYLLiquidGlass';
 import { CYLAnimatedItemBackgroundStyle, CYLAnimatedItemBackgroundModifier } from './CYLAnimatedItemBackground';
@@ -1011,6 +1012,19 @@ export struct CYLAnimatedItemView {
   onItemDragStart?: () => void;
   onItemDragMove?: (dx: number, dy: number) => void;
   onItemDragEnd?: (dx: number, dy: number) => void;
+  /**
+   * [EN] Veto before a drag begins (iOS `animatedItemViewShouldBeginDrag:`); return false to stop it. Unset: a drag begins when
+   *      `isDragEnabled`. Written statically, UNVERIFIED on HarmonyOS. [CN] 拖动开始前的否决（iOS 的 `animatedItemViewShouldBeginDrag:`）；返回 false 阻止。
+   *      未设置时，`isDragEnabled` 为 true 即开始。静态编写，在 HarmonyOS 上未验证。
+   */
+  shouldBeginDrag?: () => boolean;
+  /**
+   * [EN] The end of a drag with a `cancelled` flag (iOS `animatedItemView:didEndDragWithTranslation:cancelled:`); true when the system cancelled the
+   *      gesture. `onItemDragEnd` still reports a normal end. [CN] 带 `cancelled` 标志的拖动结束（iOS 的
+   *      `animatedItemView:didEndDragWithTranslation:cancelled:`）；系统取消手势时为 true。`onItemDragEnd` 仍只上报正常结束。
+   */
+  onItemDragEndWithCancel?: (dx: number, dy: number, cancelled: boolean) => void;
+  private cylDrag: CYLAnimatedItemDragState = new CYLAnimatedItemDragState();
   @State private animationContext: CYLAnimatedItemAnimationContext = new CYLAnimatedItemAnimationContext();
 
   private cylLifecycle: LifecycleController<CYLAnimatedItemView> | undefined = undefined;
@@ -2102,8 +2116,8 @@ export struct CYLAnimatedItemView {
           // [EN] A new drag starts at 0, not at the offset where the last one ended. [CN] 新的拖动从 0 开始，而不是上一次结束时的偏移。
           this.cylDragX = 0;
           this.cylDragY = 0;
-          this.cylDragging = this.isDragEnabled && this.dragMovesView;
-          if (this.isDragEnabled && this.onItemDragStart) {
+          this.cylDragging = this.cylDrag.begin(this.isDragEnabled, this.shouldBeginDrag) && this.dragMovesView;
+          if (this.cylDrag.active && this.onItemDragStart) {
             this.onItemDragStart();
           }
         })
@@ -2114,19 +2128,23 @@ export struct CYLAnimatedItemView {
             this.cylDragX = event.offsetX;
             this.cylDragY = event.offsetY;
           }
-          if (this.isDragEnabled && this.onItemDragMove) {
+          if (this.cylDrag.reportsMove(this.isDragEnabled, event.offsetX, event.offsetY) && this.onItemDragMove) {
             this.onItemDragMove(event.offsetX, event.offsetY);
           }
         })
         .onActionEnd((event: GestureEvent) => {
           this.cylSpringBack();
-          if (this.isDragEnabled && this.onItemDragEnd) {
-            this.onItemDragEnd(event.offsetX, event.offsetY);
+          if (this.cylDrag.finish()) {
+            this.onItemDragEnd?.(event.offsetX, event.offsetY);
+            this.onItemDragEndWithCancel?.(event.offsetX, event.offsetY, false);
           }
         })
         .onActionCancel(() => {
-          // [EN] A cancelled drag springs back too (iOS `.cancelled`). [CN] 被取消的拖动同样回弹（iOS 的 `.cancelled`）。
+          // [EN] A cancelled drag springs back too (iOS `.cancelled`) and reports the last translation with `cancelled` true. [CN] 被取消的拖动同样回弹（iOS 的 `.cancelled`），并以 `cancelled` 为 true 上报最后位移。
           this.cylSpringBack();
+          if (this.cylDrag.finish()) {
+            this.onItemDragEndWithCancel?.(this.cylDrag.lastX, this.cylDrag.lastY, true);
+          }
         })
     )
   }
