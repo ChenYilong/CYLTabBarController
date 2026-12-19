@@ -95,4 +95,11 @@ test('the item uses the state, the veto and the cancel callback', () => {
   for (const use of ['cylDrag.begin(', 'cylDrag.reportsMove(', 'cylDrag.end(', '.onActionCancel(']) {
     assert.ok(view.includes(use), `uses ${use}`);
   }
+  // [EN] Source-text checks (the handlers are not executed on Node). [CN] 源码文本检查（处理函数不在 Node 上执行）。
+  assert.match(view, /this\.cylDrag\.reportsMove\(this\.isDragEnabled, event\.offsetX, event\.offsetY\)/, 'the last translation comes from the gesture event');
+  assert.match(view, /this\.cylDrag\.begin\(this\.isDragEnabled, this\.shouldBeginDrag\)/, 'the veto is passed to begin()');
+  const finish = view.slice(view.indexOf('.onActionEnd('), view.indexOf('.onActionCancel('));
+  assert.match(finish, /this\.cylSpringBack\(\);\s*const end = this\.cylDrag\.end\(false/, 'a normal end springs back, then ends');
+  const cancel = view.slice(view.indexOf('.onActionCancel('));
+  assert.match(cancel, /this\.cylSpringBack\(\);\s*const end = this\.cylDrag\.end\(true/, 'a cancel springs back, then ends with cancelled true');
 });

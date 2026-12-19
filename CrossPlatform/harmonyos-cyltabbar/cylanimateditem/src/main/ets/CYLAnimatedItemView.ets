@@ -1047,6 +1047,14 @@ export struct CYLAnimatedItemView {
   onItemTap?: () => void;
   onItemLongPress?: () => void;
   onAccessoryTap?: () => void;
+  /**
+   * [EN] `onItemDragStart` / `onItemDragMove` / `onItemDragEnd` / `onItemDragEndWithCancel` are reported only for a drag that began
+   *      (`isDragEnabled` true and the `shouldBeginDrag` veto did not refuse it when the pan starts). `onItemDragEnd` is not called for a
+   *      cancelled drag, only `onItemDragEndWithCancel` is (iOS has one method for both).
+   * [CN] `onItemDragStart` / `onItemDragMove` / `onItemDragEnd` / `onItemDragEndWithCancel` 只对已经开始的拖动上报（平移开始时
+   *      `isDragEnabled` 为 true 且 `shouldBeginDrag` 否决回调没有拒绝）。被取消的拖动不调用 `onItemDragEnd`，只调用
+   *      `onItemDragEndWithCancel`（iOS 对两者只有一个方法）。
+   */
   onItemDragStart?: () => void;
   onItemDragMove?: (dx: number, dy: number) => void;
   onItemDragEnd?: (dx: number, dy: number) => void;
