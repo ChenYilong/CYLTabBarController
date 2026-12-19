@@ -27,6 +27,16 @@ function cylP3TextRect(node: Object, content: string): CYLP3Rect | undefined {
   return undefined;
 }
 
+/** [EN] The values the page gives its items; `cyl-p3-props` shows them so the test computes its expectations from them. [CN] 页面传给各条目的值；`cyl-p3-props` 显示它们，测试据此计算期望值。 */
+const CYL_P3_ITEM_WIDTH: number = 260;
+const CYL_P3_INSET_TOP: number = 40;
+const CYL_P3_INSET_BOTTOM: number = 20;
+const CYL_P3_INSET_LEADING: number = 8;
+const CYL_P3_INSET_TRAILING: number = 12;
+const CYL_P3_ACCESSORY_WIDTH: number = 80;
+const CYL_P3_ACCESSORY_HEIGHT: number = 60;
+const CYL_P3_ACCESSORY_SMALL: number = 28;
+
 /**
  * [EN] HarmonyOS parity batch 3 (PR 885): the layout props of `CYLAnimatedItemView`: `alignment` (Center / Leading), `contentInsetTop /
  *      Bottom / Leading / Trailing`, `accessoryWidth` / `accessoryHeight`, `iconHidden` and `dragMovesView`. The page measures its items
@@ -54,8 +64,11 @@ export struct ParityBatch3Content {
   @State plainH: string = '?';
   @State accW: string = '?';
   @State accH: string = '?';
+  @State accSmallW: string = '?';
+  @State accSmallH: string = '?';
   @State accDefaultW: string = '?';
   @State accDefaultH: string = '?';
+  @State edgeGaps: string = '?';
   @State hiddenW: string = '?';
   @State hiddenH: string = '?';
   @State shownW: string = '?';
@@ -94,12 +107,23 @@ export struct ParityBatch3Content {
     const leadingItem = this.rectOf('cyl-p3-leading');
     this.centerLeft = centerTitle === undefined ? 'missing' : this.px(centerTitle.left - centerItem.windowOffset.x);
     this.leadingLeft = leadingTitle === undefined ? 'missing' : this.px(leadingTitle.left - leadingItem.windowOffset.x);
+    // [EN] The gaps (px) between the "Edges" item's edges and its title: left, right, top, bottom. [CN] “Edges” 条目各边与其标题之间的间距（px）：左、右、上、下。
+    const edgesTitle = cylP3TextRect(tree, 'Edges');
+    const edges = this.rectOf('cyl-p3-edges');
+    this.edgeGaps = edgesTitle === undefined ? 'missing' : [
+      edgesTitle.left - edges.windowOffset.x,
+      edges.windowOffset.x + edges.size.width - edgesTitle.right,
+      edgesTitle.top - edges.windowOffset.y,
+      edges.windowOffset.y + edges.size.height - edgesTitle.bottom
+    ].map((gap: number) => this.px(gap)).join(' / ');
     this.insetW = this.px(this.rectOf('cyl-p3-inset').size.width);
     this.insetH = this.px(this.rectOf('cyl-p3-inset').size.height);
     this.plainW = this.px(this.rectOf('cyl-p3-plain').size.width);
     this.plainH = this.px(this.rectOf('cyl-p3-plain').size.height);
     this.accW = this.px(this.rectOf('cyl-p3-accessory').size.width);
     this.accH = this.px(this.rectOf('cyl-p3-accessory').size.height);
+    this.accSmallW = this.px(this.rectOf('cyl-p3-accessory-small').size.width);
+    this.accSmallH = this.px(this.rectOf('cyl-p3-accessory-small').size.height);
     this.accDefaultW = this.px(this.rectOf('cyl-p3-accessory-default').size.width);
     this.accDefaultH = this.px(this.rectOf('cyl-p3-accessory-default').size.height);
     this.hiddenW = this.px(this.rectOf('cyl-p3-icon-hidden').size.width);
@@ -128,17 +152,21 @@ export struct ParityBatch3Content {
       Column() {
         Button('Measure').id('cyl-p3-measure').margin({ top: 8 }).onClick(() => this.measure())
 
+        this.caption('the values this page gives its items (vp): item width, inset top / bottom / leading / trailing, accessory w / h / small')
+        Text([CYL_P3_ITEM_WIDTH, CYL_P3_INSET_TOP, CYL_P3_INSET_BOTTOM, CYL_P3_INSET_LEADING, CYL_P3_INSET_TRAILING,
+          CYL_P3_ACCESSORY_WIDTH, CYL_P3_ACCESSORY_HEIGHT, CYL_P3_ACCESSORY_SMALL].join(' / ')).fontSize(13).padding({ left: 16 }).id('cyl-p3-props')
+
         this.caption('alignment: Center (default) / Leading, items 260 vp wide')
-        CYLAnimatedItemView({ itemTitle: 'Centered', alignment: 0 }).width(260).id('cyl-p3-center')
-        CYLAnimatedItemView({ itemTitle: 'Leading', alignment: 1 }).width(260).id('cyl-p3-leading')
+        CYLAnimatedItemView({ itemTitle: 'Centered', alignment: 0 }).width(CYL_P3_ITEM_WIDTH).id('cyl-p3-center')
+        CYLAnimatedItemView({ itemTitle: 'Leading', alignment: 1 }).width(CYL_P3_ITEM_WIDTH).id('cyl-p3-leading')
         this.value({ label: 'title left, Center (px)', value: this.centerLeft, id: 'cyl-p3-center-left' })
         this.value({ label: 'title left, Leading (px)', value: this.leadingLeft, id: 'cyl-p3-leading-left' })
 
         this.caption('contentInset top 40, bottom 20, leading 8, trailing 12 vs none (sizesToContent, same title)')
         Row({ space: 16 }) {
           CYLAnimatedItemView({
-            itemTitle: 'Item', sizesToContent: true, contentInsetTop: 40, contentInsetBottom: 20, contentInsetLeading: 8,
-            contentInsetTrailing: 12,
+            itemTitle: 'Item', sizesToContent: true, contentInsetTop: CYL_P3_INSET_TOP, contentInsetBottom: CYL_P3_INSET_BOTTOM,
+            contentInsetLeading: CYL_P3_INSET_LEADING, contentInsetTrailing: CYL_P3_INSET_TRAILING,
           }).id('cyl-p3-inset')
           CYLAnimatedItemView({ itemTitle: 'Item', sizesToContent: true }).id('cyl-p3-plain')
         }
@@ -146,19 +174,31 @@ export struct ParityBatch3Content {
         this.value({ label: 'inset w / h (px)', value: `${this.insetW} / ${this.insetH}`, id: 'cyl-p3-inset-size' })
         this.value({ label: 'plain w / h (px)', value: `${this.plainW} / ${this.plainH}`, id: 'cyl-p3-plain-size' })
 
-        this.caption('accessoryWidth 80, accessoryHeight 60 vs default 18 x 18, whose box is at least 44 x 44 (sizesToContent)')
+        this.caption('the same four insets on a title of its own: the gaps to each edge differ per edge (left / right / top / bottom)')
+        CYLAnimatedItemView({
+          itemTitle: 'Edges', sizesToContent: true, contentInsetTop: CYL_P3_INSET_TOP, contentInsetBottom: CYL_P3_INSET_BOTTOM,
+          contentInsetLeading: CYL_P3_INSET_LEADING, contentInsetTrailing: CYL_P3_INSET_TRAILING,
+        }).id('cyl-p3-edges').margin({ left: 16 })
+        this.value({ label: 'title gaps l / r / t / b (px)', value: this.edgeGaps, id: 'cyl-p3-edges-gaps' })
+
+        this.caption('accessory 80 x 60, 28 x 28 and the default 18 x 18; the accessory box is at least 44 x 44 (sizesToContent)')
         Row({ space: 16 }) {
           CYLAnimatedItemView({
-            itemTitle: 'Acc', sizesToContent: true, accessoryImage: $r('app.media.startIcon'), accessoryWidth: 80,
-            accessoryHeight: 60,
+            itemId: 'cyl-p3-accessory', itemTitle: 'Acc', sizesToContent: true, accessoryImage: $r('app.media.startIcon'),
+            accessoryWidth: CYL_P3_ACCESSORY_WIDTH, accessoryHeight: CYL_P3_ACCESSORY_HEIGHT,
           }).id('cyl-p3-accessory')
           CYLAnimatedItemView({
-            itemTitle: 'Acc', sizesToContent: true, accessoryImage: $r('app.media.startIcon'),
+            itemId: 'cyl-p3-accessory-small', itemTitle: 'Acc', sizesToContent: true, accessoryImage: $r('app.media.startIcon'),
+            accessoryWidth: CYL_P3_ACCESSORY_SMALL, accessoryHeight: CYL_P3_ACCESSORY_SMALL,
+          }).id('cyl-p3-accessory-small')
+          CYLAnimatedItemView({
+            itemId: 'cyl-p3-accessory-default', itemTitle: 'Acc', sizesToContent: true, accessoryImage: $r('app.media.startIcon'),
           }).id('cyl-p3-accessory-default')
         }
         .padding({ left: 16 })
         this.value({ label: '80 x 60 item w / h (px)', value: `${this.accW} / ${this.accH}`, id: 'cyl-p3-accessory-size' })
         this.value({ label: 'default item w / h (px)', value: `${this.accDefaultW} / ${this.accDefaultH}`, id: 'cyl-p3-accessory-default-size' })
+        this.value({ label: '28 x 28 item w / h (px)', value: `${this.accSmallW} / ${this.accSmallH}`, id: 'cyl-p3-accessory-small-size' })
 
         this.caption('iconHidden true vs false (icon 32 vp, sizesToContent)')
         Row({ space: 16 }) {

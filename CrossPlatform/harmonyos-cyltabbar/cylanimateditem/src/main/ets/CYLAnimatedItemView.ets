@@ -1915,6 +1915,7 @@ export struct CYLAnimatedItemView {
       Row() {
         if (!this.cylIsEmpty(this.accessoryImage)) {
           Image(this.accessoryImage).width(cylAnimatedItemAccessorySide(this.accessoryWidth)).height(cylAnimatedItemAccessorySide(this.accessoryHeight)).objectFit(ImageFit.Contain)
+            .id(this.itemId.length > 0 ? `${this.itemId}-accessory-image` : '')
         } else {
           Text(this.accessoryText).fontSize(this.titleFontSize).fontColor(this.cylEffectiveTitleColor())
         }
