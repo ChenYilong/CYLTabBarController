@@ -61,7 +61,7 @@ struct DefaultTint {
       Row() {
         Text('‹ ' + CYLLocalizedString('Back'))
           .fontSize(16)
-          .fontColor('#007AFF')
+          .fontColor($r('app.color.cyl_back_link'))
           .id('cyl-back')
           .accessibilityGroup(true)
           .accessibilityText(CYLLocalizedString('Back'))

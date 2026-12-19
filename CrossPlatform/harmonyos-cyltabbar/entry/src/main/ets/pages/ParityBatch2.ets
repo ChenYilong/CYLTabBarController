@@ -13,7 +13,7 @@ struct ParityBatch2 {
   build() {
     Column() {
       Row() {
-        Text('‹ ' + CYLLocalizedString('Back')).fontSize(16).fontColor('#007AFF').id('cyl-back')
+        Text('‹ ' + CYLLocalizedString('Back')).fontSize(16).fontColor($r('app.color.cyl_back_link')).id('cyl-back')
           .accessibilityGroup(true).accessibilityText(CYLLocalizedString('Back'))
           .onClick(() => this.getUIContext().getRouter().back())
         Text(CYLLocalizedString('HarmonyOS parity batch 2')).fontSize(17).fontWeight(FontWeight.Medium).layoutWeight(1)

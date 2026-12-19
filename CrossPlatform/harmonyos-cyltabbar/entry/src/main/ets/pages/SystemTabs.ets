@@ -44,7 +44,7 @@ struct SystemTabs {
       Row() {
         Text('‹ ' + CYLLocalizedString('Back'))
           .fontSize(16)
-          .fontColor('#007AFF')
+          .fontColor($r('app.color.cyl_back_link'))
           .id('cyl-back')
           .onClick(() => this.getUIContext().getRouter().back())
         Text(CYLLocalizedString('和系统 UITabBar 比较'))
