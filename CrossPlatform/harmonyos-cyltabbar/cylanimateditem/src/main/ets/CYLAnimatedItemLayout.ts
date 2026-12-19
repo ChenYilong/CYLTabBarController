@@ -1,0 +1,66 @@
+// [EN] Layout rules of `CYLAnimatedItemView` that iOS has as `alignment`, `contentInsets` and `accessorySize`: where the
+//      content group goes, how the insets add to the fixed padding, and which accessory size is used. Plain TypeScript,
+//      unit-tested on Node. Written statically, never built: UNVERIFIED on HarmonyOS.
+// [CN] `CYLAnimatedItemView` 中与 iOS 的 `alignment`、`contentInsets`、`accessorySize` 对应的布局规则：内容组的位置、内边距如何叠加到
+//      固定内边距上、使用哪个附件尺寸。纯 TypeScript，在 Node 上做单元测试。静态编写，未编译：在 HarmonyOS 上未验证。
+
+/** [EN] Where the content group goes (iOS `CYLAnimatedItemAlignment`). [CN] 内容组的位置（iOS 的 `CYLAnimatedItemAlignment`）。 */
+export class CYLAnimatedItemAlignment {
+  /** [EN] Centered (default). [CN] 居中（默认）。 */
+  static readonly Center: number = 0;
+  /** [EN] Against the leading edge. [CN] 靠前缘。 */
+  static readonly Leading: number = 1;
+}
+
+/** [EN] The accessory image side in vp when no size is set (iOS `accessorySize` 18 x 18). [CN] 未设置尺寸时附件图片的边长（vp）（iOS 的 `accessorySize` 为 18 x 18）。 */
+export const CYL_ANIMATED_ITEM_ACCESSORY_DEFAULT_SIDE: number = 18;
+
+export interface CYLAnimatedItemPaddingValue {
+  top: number;
+  bottom: number;
+  left: number;
+  right: number;
+}
+
+/**
+ * [EN] An accessory side: a number above 0 is used as it is, 0, a negative number or NaN falls back to the default 18.
+ * [CN] 附件边长：大于 0 的数值原样使用，0、负数或 NaN 回到默认的 18。
+ */
+export function cylAnimatedItemAccessorySide(side: number): number {
+  return Number.isFinite(side) && side > 0 ? side : CYL_ANIMATED_ITEM_ACCESSORY_DEFAULT_SIDE;
+}
+
+/**
+ * [EN] The padding: the fixed padding of the style plus the app's insets (negative or NaN insets count as 0) plus the
+ *      horizontal inset of the background style on the left and right (iOS `contentInsets` + the horizontal inset).
+ * [CN] 内边距：样式的固定内边距，加上 App 设置的内边距（负数或 NaN 按 0），再在左右加上背景样式的水平间距
+ *      （iOS 的 `contentInsets` 加水平间距）。
+ */
+export function cylAnimatedItemPadding(fixedVertical: number, fixedHorizontal: number, top: number, bottom: number,
+  leading: number, trailing: number, horizontalInset: number): CYLAnimatedItemPaddingValue {
+  const clean = (value: number): number => (Number.isFinite(value) && value > 0 ? value : 0);
+  return {
+    top: fixedVertical + clean(top),
+    bottom: fixedVertical + clean(bottom),
+    left: fixedHorizontal + clean(horizontalInset) + clean(leading),
+    right: fixedHorizontal + clean(horizontalInset) + clean(trailing)
+  };
+}
+
+/**
+ * [EN] Whether the content group sits against the leading edge: only `CYLAnimatedItemAlignment.Leading` does, any other
+ *      number is centered.
+ * [CN] 内容组是否靠前缘：只有 `CYLAnimatedItemAlignment.Leading` 靠前缘，其他数值都居中。
+ */
+export function cylAnimatedItemIsLeading(alignment: number): boolean {
+  return alignment === CYLAnimatedItemAlignment.Leading;
+}
+
+/**
+ * [EN] Where a drag that moves the view leaves it (iOS `dragMovesView`): under the finger while it drags, back at 0 once
+ *      the drag ends or when the view does not move.
+ * [CN] 随拖动移动视图时（iOS 的 `dragMovesView`）视图所处的位置：拖动期间跟随手指，拖动结束或视图不移动时回到 0。
+ */
+export function cylAnimatedItemDragOffset(moves: boolean, dragging: boolean, offset: number): number {
+  return moves && dragging && Number.isFinite(offset) ? offset : 0;
+}
