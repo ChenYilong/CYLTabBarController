@@ -1,3 +1,4 @@
+import { CYLLocalizedString } from 'cyl-tab-bar-controller';
 import { CYLAnimatedItemController, CYLAnimatedItemEngines, CYLAnimatedItemPlayer, CYLAnimatedItemView } from 'cyl-animated-item';
 
 /**
@@ -61,10 +62,10 @@ export struct ParityBatch5Content {
   build() {
     Scroll() {
       Column() {
-        Text('selected, looping Lottie item, animationRestingProgress 0.5').fontSize(13)
-          .fontColor('#8E8E93').margin({ top: 16, bottom: 8 })
+        Text(CYLLocalizedString('selected, looping Lottie item, animationRestingProgress 0.5')).fontSize(13)
+          .fontColor($r('app.color.cyl_inset_caption')).margin({ top: 16, bottom: 8 })
         CYLAnimatedItemView({
-          itemTitle: 'Lottie', image: $r('app.media.startIcon'), animationUrl: 'lottie/green_lottie_tab_home.json',
+          itemTitle: CYLLocalizedString('Lottie'), itemAccessibilityText: CYLLocalizedString('Lottie item with a resting progress of 0.5'), image: $r('app.media.startIcon'), animationUrl: 'lottie/green_lottie_tab_home.json',
           iconSize: 96, isItemSelected: true, animationLoops: true, animationSpeed: 0.3, animationRestingProgress: 0.5,
           controller: this.controller,
           onAnimationPlayer: (player: CYLAnimatedItemPlayer | undefined) => {
@@ -73,34 +74,38 @@ export struct ParityBatch5Content {
         })
           .id('cyl-p5-item')
         Row({ space: 8 }) {
-          Button('Stop').id('cyl-p5-stop').onClick(() => {
+          Button(CYLLocalizedString('Stop')).accessibilityText(CYLLocalizedString('Stop')).accessibilityDescription(CYLLocalizedString('Calls stopAnimation()')).id('cyl-p5-stop').onClick(() => {
             this.controller.stopAnimation();
             this.note('stopAnimation()');
           })
-          Button('Last frame').id('cyl-p5-last').onClick(() => {
+          Button(CYLLocalizedString('Last frame')).accessibilityText(CYLLocalizedString('Last frame')).accessibilityDescription(CYLLocalizedString('Calls showAnimationLastFrame()')).id('cyl-p5-last').onClick(() => {
             this.controller.showAnimationLastFrame();
             this.note('showAnimationLastFrame()');
           })
-          Button('Restart').id('cyl-p5-restart').onClick(() => {
+          Button(CYLLocalizedString('Restart')).accessibilityText(CYLLocalizedString('Restart')).accessibilityDescription(CYLLocalizedString('Calls restartAnimation()')).id('cyl-p5-restart').onClick(() => {
             this.controller.restartAnimation();
             this.note('restartAnimation()');
           })
         }
         .margin({ top: 12 })
         Row() {
-          Text('player.progress').fontSize(14).width(170)
-          Text(this.progress).fontSize(14).fontWeight(FontWeight.Bold).id('cyl-p5-progress')
+          Text(CYLLocalizedString('player.progress')).fontSize(14).width(170).fontColor($r('app.color.cyl_label'))
+          Text(this.progress).fontSize(14).fontWeight(FontWeight.Bold).fontColor($r('app.color.cyl_label')).id('cyl-p5-progress')
         }
+        .accessibilityGroup(true)
+        .accessibilityText(`${CYLLocalizedString('player.progress')}: ${this.progress}`)
         .width('100%').padding({ left: 16 }).margin({ top: 12 })
         Row() {
-          Text('player.isPlaying').fontSize(14).width(170)
-          Text(this.playing).fontSize(14).fontWeight(FontWeight.Bold).id('cyl-p5-playing')
+          Text(CYLLocalizedString('player.isPlaying')).fontSize(14).width(170).fontColor($r('app.color.cyl_label'))
+          Text(this.playing).fontSize(14).fontWeight(FontWeight.Bold).fontColor($r('app.color.cyl_label')).id('cyl-p5-playing')
         }
+        .accessibilityGroup(true)
+        .accessibilityText(`${CYLLocalizedString('player.isPlaying')}: ${this.playing}`)
         .width('100%').padding({ left: 16 })
-        Text('a second item without a resting progress (resting 0), looping at speed 1').fontSize(13)
-          .fontColor('#8E8E93').margin({ top: 16, bottom: 8 })
+        Text(CYLLocalizedString('a second item without a resting progress (resting 0), looping at speed 1')).fontSize(13)
+          .fontColor($r('app.color.cyl_inset_caption')).margin({ top: 16, bottom: 8 })
         CYLAnimatedItemView({
-          itemTitle: 'Plain', image: $r('app.media.startIcon'), animationUrl: 'lottie/green_lottie_tab_home.json',
+          itemTitle: CYLLocalizedString('Plain'), itemAccessibilityText: CYLLocalizedString('Lottie item without a resting progress'), image: $r('app.media.startIcon'), animationUrl: 'lottie/green_lottie_tab_home.json',
           iconSize: 96, isItemSelected: true, animationLoops: true, controller: this.plainController,
           onAnimationPlayer: (player: CYLAnimatedItemPlayer | undefined) => {
             this.plainPlayer = player;
@@ -108,37 +113,41 @@ export struct ParityBatch5Content {
         })
           .id('cyl-p5-plain-item')
         Row({ space: 8 }) {
-          Button('Stop').id('cyl-p5-plain-stop').onClick(() => {
+          Button(CYLLocalizedString('Stop')).accessibilityText(CYLLocalizedString('Stop')).accessibilityDescription(CYLLocalizedString('Calls stopAnimation()')).id('cyl-p5-plain-stop').onClick(() => {
             this.plainController.stopAnimation();
             this.note('plain stopAnimation()');
           })
-          Button('Last frame').id('cyl-p5-plain-last').onClick(() => {
+          Button(CYLLocalizedString('Last frame')).accessibilityText(CYLLocalizedString('Last frame')).accessibilityDescription(CYLLocalizedString('Calls showAnimationLastFrame()')).id('cyl-p5-plain-last').onClick(() => {
             this.plainController.showAnimationLastFrame();
             this.note('plain showAnimationLastFrame()');
           })
-          Button('Restart').id('cyl-p5-plain-restart').onClick(() => {
+          Button(CYLLocalizedString('Restart')).accessibilityText(CYLLocalizedString('Restart')).accessibilityDescription(CYLLocalizedString('Calls restartAnimation()')).id('cyl-p5-plain-restart').onClick(() => {
             this.plainController.restartAnimation();
             this.note('plain restartAnimation()');
           })
         }
         .margin({ top: 12 })
         Row() {
-          Text('plain player.progress').fontSize(14).width(170)
-          Text(this.plainProgress).fontSize(14).fontWeight(FontWeight.Bold).id('cyl-p5-plain-progress')
+          Text(CYLLocalizedString('plain player.progress')).fontSize(14).width(170).fontColor($r('app.color.cyl_label'))
+          Text(this.plainProgress).fontSize(14).fontWeight(FontWeight.Bold).fontColor($r('app.color.cyl_label')).id('cyl-p5-plain-progress')
         }
+        .accessibilityGroup(true)
+        .accessibilityText(`${CYLLocalizedString('plain player.progress')}: ${this.plainProgress}`)
         .width('100%').padding({ left: 16 }).margin({ top: 12 })
         Row() {
-          Text('plain player.isPlaying').fontSize(14).width(170)
-          Text(this.plainPlaying).fontSize(14).fontWeight(FontWeight.Bold).id('cyl-p5-plain-playing')
+          Text(CYLLocalizedString('plain player.isPlaying')).fontSize(14).width(170).fontColor($r('app.color.cyl_label'))
+          Text(this.plainPlaying).fontSize(14).fontWeight(FontWeight.Bold).fontColor($r('app.color.cyl_label')).id('cyl-p5-plain-playing')
         }
+        .accessibilityGroup(true)
+        .accessibilityText(`${CYLLocalizedString('plain player.isPlaying')}: ${this.plainPlaying}`)
         .width('100%').padding({ left: 16 })
-        Text(this.log).fontSize(12).id('cyl-p5-log').width('100%').padding({ left: 16, top: 12 })
+        Text(this.log).fontSize(12).fontColor($r('app.color.cyl_label')).id('cyl-p5-log').width('100%').padding({ left: 16, top: 12 })
       }
       .width('100%')
       .padding({ bottom: 40 })
     }
     .width('100%')
     .height('100%')
-    .backgroundColor('#F2F2F7')
+    .backgroundColor($r('app.color.cyl_grouped_background'))
   }
 }

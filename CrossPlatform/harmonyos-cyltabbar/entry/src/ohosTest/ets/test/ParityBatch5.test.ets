@@ -28,9 +28,13 @@ export default function parityBatch5Test() {
   describe('ParityBatch5', () => {
     it('both items play and their engine players report a progress between 0 and 1', 0, async (done: Function) => {
       const driver = await cylOpenBatch5();
-      await driver.delayMs(2000);
+      await driver.delayMs(1500);
       const progress = await cylProgress(driver, 'cyl-p5-progress');
       const plain = await cylProgress(driver, 'cyl-p5-plain-progress');
+      // [EN] Playing means moving: a second read 400 ms later differs from the first on both items (the loop is longer than 400 ms, a wrap-around gives a different number too). [CN] 播放即在变化：400 ms 后第二次读取与第一次不同（两个条目都是；循环长于 400 ms，回绕同样得到不同的数）。
+      await driver.delayMs(400);
+      const later = await cylProgress(driver, 'cyl-p5-progress');
+      const plainLater = await cylProgress(driver, 'cyl-p5-plain-progress');
       const playing = await cylText(driver, 'cyl-p5-playing');
       const plainPlaying = await cylText(driver, 'cyl-p5-plain-playing');
       console.info(`[ParityBatch5] before any call: progress ${progress} / ${plain}, playing ${playing} / ${plainPlaying}`);
@@ -38,6 +42,9 @@ export default function parityBatch5Test() {
       expect(Number.isFinite(plain) && plain >= 0 && plain <= 1).assertTrue();
       expect(playing).assertEqual('true');
       expect(plainPlaying).assertEqual('true');
+      console.info(`[ParityBatch5] 400 ms later: progress ${later} / ${plainLater}`);
+      expect(later !== progress).assertTrue();
+      expect(plainLater !== plain).assertTrue();
       done();
     });
 
@@ -96,6 +103,8 @@ export default function parityBatch5Test() {
       const playing = await cylText(driver, 'cyl-p5-plain-playing');
       console.info(`[ParityBatch5] after restartAnimation(): progress ${first} -> ${second} in 400 ms, playing ${playing}`);
       expect(playing).assertEqual('true');
+      // [EN] 300 ms after the restart the item is near the start, not still held on the last frame. [CN] 重新开始 300 ms 后条目靠近起点，不再停在最后一帧。
+      expect(first < 0.95).assertTrue();
       expect(Number.isFinite(first) && Number.isFinite(second)).assertTrue();
       expect(first !== second).assertTrue();
       done();
