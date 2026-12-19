@@ -12,9 +12,9 @@ function cylGrew(before: string, after: string, field: string): number {
 }
 
 /**
- * [EN] What one drag of an item with a veto did, from the label text `from` to the label text `to`: the veto was asked once. With `begun` true, `starts`, `ends` and `endsWithCancel` each grew by one and `moves` grew;
+ * [EN] Asserts what one drag of an item with a veto did, from the label text `from` to the label text `to`: the veto was asked once. With `begun` true, `starts`, `ends` and `endsWithCancel` each grew by one and `moves` grew;
  *      with `begun` false none of these four grew. `endsWithCancel` counts the calls of `onItemDragEndWithCancel`.
- * [CN] 一次拖动对有否决条目的影响，从标签文字 `from` 到标签文字 `to`：否决被询问一次。`begun` 为 true 时，`starts`、`ends`、`endsWithCancel` 各增加一，`moves` 增加；
+ * [CN] 断言一次拖动对有否决条目产生的影响，从标签文字 `from` 到标签文字 `to`：否决被询问一次。`begun` 为 true 时，`starts`、`ends`、`endsWithCancel` 各增加一，`moves` 增加；
  *      `begun` 为 false 时这四个计数都没有增加。`endsWithCancel` 统计 `onItemDragEndWithCancel` 的调用次数。
  */
 function cylExpectOneDrag(which: string, from: string, to: string, begun: boolean): void {
@@ -46,7 +46,7 @@ function cylExpectLastDelta(name: string, text: string, downPx: number): void {
   const density = display.getDefaultDisplaySync().densityPixels;
   const dx = Number(/lastDx (-?\d+)/.exec(text)?.[1]);
   const dy = Number(/lastDy (-?\d+)/.exec(text)?.[1]);
-  // [EN] The page rounds to whole vp; the driver stops about one frame short of 200 px, so 15% + 3 vp. [CN] 页面取整到 vp；驱动可能差约一帧，因此容差为 15% + 3 vp。
+  // [EN] The page rounds to whole vp and the driver's end point is not exact, so the tolerance is 15% of the distance + 3 vp. [CN] 页面取整到 vp，且驱动的终点不精确，因此容差为距离的 15% + 3 vp。
   cylExpect(`${name}: the last dx is about 200 px`, Number.isFinite(dx) && Math.abs(dx - 200 / density) <= 200 / density * 0.15 + 3, `dx ${dx} vp (200 px = ${200 / density} vp)`);
   cylExpect(`${name}: the last dy is about ${downPx} px`, Number.isFinite(dy) && Math.abs(dy - downPx / density) <= downPx / density * 0.15 + 3, `dy ${dy} vp (${downPx} px = ${downPx / density} vp)`);
 }

@@ -2,11 +2,11 @@ import { expect } from '@ohos/hypium';
 import { Component, Driver, ON, Rect } from '@kit.TestKit';
 
 /**
- * [EN] The helpers the `ParityBatchN.test` suites share (one copy, so a fix such as the 2000 ms delay is made once). A component that is not on
- *      screen FAILS the test: `cylText` never answers `''` (`Number('')` is 0, so a numeric read could pass without the page), `cylClick` and
- *      `cylBounds` fail too.
- * [CN] `ParityBatchN.test` 各套件共用的辅助函数（只有一份，修改如 2000 ms 延时时只需改一处）。不在屏幕上的组件会使测试失败：`cylText` 从不返回 `''`
- *      （`Number('')` 为 0，数值读取可能在没有页面时通过），`cylClick` 与 `cylBounds` 同样会失败。
+ * [EN] The helpers the `ParityBatchN.test` suites share (one copy, so a fix such as the 2000 ms delay is made once). A component that `cylFind` does not find
+ *      FAILS the test: `cylText` never answers `''` for it (`Number('')` is 0, so a numeric read could pass without the page), and `cylClick` and
+ *      `cylBounds` fail on it too.
+ * [CN] `ParityBatchN.test` 各套件共用的辅助函数（只有一份，修改如 2000 ms 延时时只需改一处）。`cylFind` 找不到的组件会使测试失败：对它 `cylText` 不会返回 `''`
+ *      （`Number('')` 为 0，数值读取可能在没有页面时通过），`cylClick` 与 `cylBounds` 对它同样会失败。
  */
 
 // [EN] Speed (px/s) of the swipes of the scroll search: a search swipe covers half the display height at that speed. The time budget in `cylFind` ends a search that takes too long.
@@ -22,10 +22,10 @@ let cylCaseStart: number = Date.now();
 /**
  * [EN] The component `id`, or undefined. The driver only sees what is on screen, so when it is not found the page is scrolled down (up to 8
  *      swipes at the right edge, away from the controls), then back up (up to 16), until it is. The page keeps the scroll position it ends on.
- *      The search stops and returns undefined once more than 12 s have passed after the case started (`cylOpenScreen`), so `cylText` fails with its
+ *      The search starts no further swipe once more than 12 s have passed after the case started (`cylOpenScreen`) and returns undefined when the component has not been found by then, so `cylText` fails with its
  *      "<id> missing" message, and `cylClick` and `cylBounds` fail on their check that the component exists, instead of the case hitting the 15 s limit with a swipe still running (a running driver call makes every later case fail with "uitest-api dose not allow calling concurrently").
  * [CN] 组件 `id`，找不到时为 undefined。驱动只能看到屏幕上的内容，所以找不到时先向下滚动页面（在右边缘最多滑动 8 次，避开控件），再向上滚动（最多 16 次），直到找到。页面停在最后的滚动位置。
- *      用例开始（`cylOpenScreen`）后超过 12 秒时，查找停止并返回 undefined，于是 `cylText` 以其“<id> missing”信息失败，`cylClick` 与 `cylBounds` 在其“组件存在”的检查上失败，而不是用例在滑动仍在进行时撞上 15 秒限制（仍在运行的驱动调用会使之后的每个用例都以 “uitest-api dose not allow calling concurrently” 失败）。
+ *      用例开始（`cylOpenScreen`）后超过 12 秒时，查找不再开始新的滑动，此时仍未找到组件则返回 undefined，于是 `cylText` 以其“<id> missing”信息失败，`cylClick` 与 `cylBounds` 在其“组件存在”的检查上失败，而不是用例在滑动仍在进行时撞上 15 秒限制（仍在运行的驱动调用会使之后的每个用例都以 “uitest-api dose not allow calling concurrently” 失败）。
  */
 export async function cylFind(driver: Driver, id: string): Promise<Component | undefined> {
   let component = await driver.findComponent(ON.id(id));
@@ -85,8 +85,8 @@ export async function cylOpenScreen(url: string, probeId: string): Promise<Drive
 }
 
 /**
- * [EN] The text of the label `id`. The label not being on screen fails the test; the value `<missing id>` that is returned after the failing `expect` only satisfies the return type, and the test does not depend on it.
- * [CN] 标签 `id` 的文字。标签不在屏幕上会使测试失败；失败的 `expect` 之后返回的 `<missing id>` 只是满足返回类型，测试不依赖它。
+ * [EN] The text of the label `id`. A label that `cylFind` does not find fails the test: a failed `expect` throws in hypium, so the `return` of `<missing id>` after it is never reached and only satisfies the return type.
+ * [CN] 标签 `id` 的文字。`cylFind` 找不到的标签会使测试失败：hypium 中失败的 `expect` 会抛出异常，所以其后返回 `<missing id>` 的 `return` 不会被执行，只是满足返回类型。
  */
 export async function cylText(driver: Driver, id: string): Promise<string> {
   const component = await cylFind(driver, id);
@@ -99,8 +99,8 @@ export async function cylText(driver: Driver, id: string): Promise<string> {
 }
 
 /**
- * [EN] Reads the label `id` every 200 ms until it says `expected` or `timeoutMs` has passed, and returns the last text (the caller asserts it).
- * [CN] 每 200 ms 读取一次标签 `id`，直到其文字为 `expected` 或超过 `timeoutMs`，返回最后一次的文字（由调用者断言）。
+ * [EN] Reads the label `id`, and again after each 200 ms sleep, until it says `expected` or the sleeps add up to `timeoutMs` (rounded up to whole 200 ms; the reads take extra time), and returns the last text (the caller asserts it).
+ * [CN] 读取标签 `id`，并在每次 200 ms 等待之后再读一次，直到其文字为 `expected`，或等待累计达到 `timeoutMs`（向上取整为完整的 200 ms；读取另外耗时），返回最后一次的文字（由调用者断言）。
  */
 export async function cylWaitText(driver: Driver, id: string, expected: string, timeoutMs: number): Promise<string> {
   let text = await cylText(driver, id);
@@ -112,9 +112,10 @@ export async function cylWaitText(driver: Driver, id: string, expected: string, 
 }
 
 /**
- * [EN] Reads the numeric label `id` every 150 ms in a loop of about `timeoutMs` (whole 150 ms sleeps, rounded up, so the wall time is longer by the reads) and returns the first finite value that differs from `first` (or the last value read when none does; a non-finite read is not a move):
- *      a moving value is read as moving whatever the loop length and the driver's latency are, where two reads a fixed time apart can land on the same phase.
- * [CN] 每 150 ms 读取一次数值标签 `id`，循环约 `timeoutMs`（由完整的 150 ms 等待组成，向上取整，所以实际耗时因读取而更长），返回第一个与 `first` 不同的有限值（都相同时返回最后读到的值；非有限值不算变化）：无论循环长度与驱动延迟如何，变化的值都会被读作变化；而间隔固定时间的两次读取可能落在同一相位。
+ * [EN] Reads the numeric label `id` every 150 ms in a loop of about `timeoutMs` (whole 150 ms sleeps, rounded up, so the wall time is longer by the reads) and returns the first finite value that differs from `first`, or the last value read when none does (`first` when no read was made); a non-finite read is not a move.
+ *      Reading in a loop catches a moving value more likely than two reads a fixed time apart, which can land on the same phase.
+ * [CN] 每 150 ms 读取一次数值标签 `id`，循环约 `timeoutMs`（由完整的 150 ms 等待组成，向上取整，所以实际耗时因读取而更长），返回第一个与 `first` 不同的有限值；都相同时返回最后读到的值（没有读取时为 `first`）；非有限值不算变化。
+ *      循环读取比间隔固定时间的两次读取更容易捕捉到变化的值，后者可能落在同一相位。
  */
 export async function cylReadMoved(driver: Driver, id: string, first: number, timeoutMs: number): Promise<number> {
   let value = first;
@@ -128,7 +129,7 @@ export async function cylReadMoved(driver: Driver, id: string, first: number, ti
   return value;
 }
 
-/** [EN] Clicks the button `id`; a missing button fails the test. [CN] 点击按钮 `id`；按钮不存在则测试失败。 */
+/** [EN] Clicks the component `id`; a missing component fails the test. [CN] 点击组件 `id`；组件不存在则测试失败。 */
 export async function cylClick(driver: Driver, id: string): Promise<void> {
   const component = await cylFind(driver, id);
   expect(component !== undefined).assertTrue();
@@ -143,9 +144,8 @@ export async function cylBounds(driver: Driver, id: string): Promise<Rect> {
 }
 
 /**
- * [EN] The number after `name` in a label such as "asked 1, starts 1, ...". A text without the field FAILS the test with a message that names the field and shows the text; the `Number.NaN` that is returned after the failing `cylExpect`
- *      only satisfies the return type, and the test does not depend on it.
- * [CN] 形如 “asked 1, starts 1, ...” 的标签中 `name` 后面的数字。文字中没有该字段会使测试失败，失败信息写出字段名并显示该文字；失败的 `cylExpect` 之后返回的 `Number.NaN` 只是满足返回类型，测试不依赖它。
+ * [EN] The number after `name` in a label such as "asked 1, starts 1, ...". A text without the field FAILS the test with a message that names the field and shows the text: the failed `cylExpect` throws in hypium, so the `return Number.NaN` after it is never reached and only satisfies the return type.
+ * [CN] 形如 “asked 1, starts 1, ...” 的标签中 `name` 后面的数字。文字中没有该字段会使测试失败，失败信息写出字段名并显示该文字：hypium 中失败的 `cylExpect` 会抛出异常，所以其后的 `return Number.NaN` 不会被执行，只是满足返回类型。
  */
 export function cylCount(text: string, name: string): number {
   const match = text.match(new RegExp(`${name} (-?[0-9]+)`));

@@ -11,7 +11,7 @@ interface CYLBox {
   bottom: number;
 }
 
-/** [EN] "w / h" or "l / r / t / b" of a label as numbers. [CN] 标签中 “w / h” 或 “l / r / t / b” 的数值。 */
+/** [EN] The numbers of a label whose parts are separated by "/" (for example "w / h", "l / r" or "l / r / t / b"). [CN] 标签中以 “/” 分隔的各部分的数值（例如 “w / h”、“l / r” 或 “l / r / t / b”）。 */
 function cylNumbers(text: string): number[] {
   return text.split('/').map((part: string) => Number(part.trim()));
 }
@@ -70,16 +70,16 @@ async function cylProps(driver: Driver): Promise<CYLP3Props> {
 /**
  * [EN] The layout props of `CYLAnimatedItemView` (`alignment`, `contentInset…`, `accessoryWidth` / `accessoryHeight`, `iconHidden`,
  *      `dragMovesView`). The page, the fixture page `testability/pages/ParityBatch3` of the ohosTest module (it shows the entry app's demo content in the test ability's window), measures its items and writes values into labels;
- *      this suite opens it, presses Measure, reads the labels and the components' bounds and compares them in vp (px / display density). Tolerance 2 vp unless a check says otherwise.
+ *      this suite opens it, presses Measure, reads the labels and the components' bounds and compares them in vp (px / display density). Tolerance 2 vp unless a check says otherwise; some checks compare px.
  *      A case opens the page when its Measure button is not on screen, otherwise it keeps the open page.
  *      Apart from the two drag cases, which drag an item and change the drag labels, and the host-view case, which clicks the host view and raises its click count, the cases change only what Measure writes (the labels and the rect of the host view) and the scroll position of the page; they may run in any order.
- *      Left-to-right only: the page is not mirrored, so a swapped left / right shows as a wrong sign in the inset case.
+ *      Left-to-right only: the cases assume a left-to-right layout, so a swapped left / right shows as a wrong sign in the case whose title begins 'the four insets together'.
  *      The constants of the item that are asserted: the default accessory side (18 vp) and a minimum item height of 44 vp (the Edges item is checked to be taller); the other numbers are read from the page. A sizesToContent item's accessory box is at least 44 x 44 vp (`constraintSize`
  *      in `cylAccessory`), so an accessory side below 44 vp changes the image but not the item's size; the cases derive that box from a
  *      default item on the page.
  * [CN] `CYLAnimatedItemView` 的布局属性（`alignment`、`contentInset…`、`accessoryWidth` / `accessoryHeight`、`iconHidden`、`dragMovesView`）。该页，即 ohosTest 模块的夹具页面 `testability/pages/ParityBatch3`（在测试 ability 的窗口中显示 entry 应用的演示内容），测量各条目并把值写入标签；
- *      本套件打开该页，点 Measure，读取标签与组件边界，并以 vp（px / 屏幕密度）比较。容差 2 vp，除非某项检查另有说明。用例在 Measure 按钮不在屏幕上时打开页面，否则沿用已打开的页面。
- *      除两个拖动用例（它们拖动条目并改变拖动标签）和宿主视图用例（它点击宿主视图并增加其点击计数）外，用例只改变 Measure 写入的内容（标签与宿主视图的矩形）与页面的滚动位置；可任意顺序运行。仅限从左到右：页面不镜像，所以左 / 右互换会在内边距用例中表现为符号错误。
+ *      本套件打开该页，点 Measure，读取标签与组件边界，并以 vp（px / 屏幕密度）比较。容差 2 vp，除非某项检查另有说明；有些检查比较 px。用例在 Measure 按钮不在屏幕上时打开页面，否则沿用已打开的页面。
+ *      除两个拖动用例（它们拖动条目并改变拖动标签）和宿主视图用例（它点击宿主视图并增加其点击计数）外，用例只改变 Measure 写入的内容（标签与宿主视图的矩形）与页面的滚动位置；可任意顺序运行。仅限从左到右：用例假定从左到右的布局，所以左 / 右互换会在标题以 'the four insets together' 开头的用例中表现为符号错误。
  *      断言的条目常量：默认附件边长（18 vp）与 44 vp 的最小条目高度（检查 Edges 条目高于它）；其他数字从页面读取。sizesToContent 条目的附件框至少 44 x 44 vp（`cylAccessory` 中的 `constraintSize`），所以小于 44 vp 的附件边长只改变图片、不改变条目大小；
  *      用例用页面上的默认条目推出该框。
  */
@@ -161,11 +161,11 @@ export default function parityBatch3Test() {
       cylExpect('vertical Leading: the group is at the leading edge', leading[0] >= 0 && leading[0] < props.itemWidth * 0.1, `${leading[0]} vp`);
       cylExpect('vertical Center: the group is away from the leading edge', centered[0] - leading[0] > props.itemWidth * 0.2, `${centered[0]} vs ${leading[0]} vp`);
       cylExpectNear('vertical Center: the group is centered (left gap = right gap)', centered[0], centered[1], 2);
-      // [EN] The title follows the icon group: at the leading edge for Leading (its box is narrower than the item, so the text is not just centered in a full-width box), centered for Center.
-      // [CN] 标题跟随图标组：Leading 时靠前缘（标题框比条目窄，因此不是在全宽框内居中），Center 时居中。
+      // [EN] The title follows the icon group: at the leading edge for Leading (its box is under 60% of the item width, so the text is not just centered in a full-width box), centered for Center.
+      // [CN] 标题跟随图标组：Leading 时靠前缘（标题框的宽度不到条目宽度的 60%，因此不是在全宽框内居中），Center 时居中。
       cylExpect('vertical Leading: the title is at the leading edge', leadingTitle[0] >= 0 && leadingTitle[0] < leadingTitle[2] * 0.1, `${leadingTitle[0]} vp of ${leadingTitle[2]} vp`);
       cylExpectNear('vertical Leading: the title left equals the icon group left', leadingTitle[0], leading[0], 2);
-      cylExpect('vertical Leading: the title box is narrower than the item', leadingTitle[1] < leadingTitle[2] * 0.6, `${leadingTitle[1]} vp of ${leadingTitle[2]} vp`);
+      cylExpect('vertical Leading: the title box is under 60% of the item width', leadingTitle[1] < leadingTitle[2] * 0.6, `${leadingTitle[1]} vp of ${leadingTitle[2]} vp`);
       cylExpectNear('vertical Center: the title is centered (left gap = right gap)', centeredTitle[0], centeredTitle[2] - centeredTitle[0] - centeredTitle[1], 2);
       // [EN] For Center the title and the icon group have different widths, so their centres are compared: the title centre equals the icon group centre (both in the item's coordinates, vp).
       // [CN] Center 时标题与图标组的宽度不同，所以比较它们的中心：标题中心等于图标组中心（均为条目坐标，vp）。
@@ -178,7 +178,7 @@ export default function parityBatch3Test() {
       const props = await cylProps(driver);
       const density = display.getDefaultDisplaySync().densityPixels;
       const contentAndPadding = await cylContentAndPadding(driver, props, density);
-      // [EN] The page measures the four one-sided items and the same items without insets (`cyl-p3-side-ref-*`); the width of a left / right item grows by the inset (within 2 vp), and the height of a top / bottom item follows the rule below (the title's place per edge is checked in the case whose title begins 'the four insets together'). [CN] 页面测量四个单边内边距条目，以及无内边距的同样条目（`cyl-p3-side-ref-*`）；左 / 右条目的宽度增加该内边距（误差 2 vp 以内），上 / 下条目的高度遵循下面的规则（标题在各边的位置在标题以 'the four insets together' 开头的用例中检查）。
+      // [EN] The page measures the four one-sided items and the same items without insets (`cyl-p3-side-ref-*`); the width of a left / right item grows by the inset (within 2 vp), and the height of a top / bottom item follows the rule below. [CN] 页面测量四个单边内边距条目，以及无内边距的同样条目（`cyl-p3-side-ref-*`）；左 / 右条目的宽度增加该内边距（误差 2 vp 以内），上 / 下条目的高度遵循下面的规则。
       const sizes = (await cylText(driver, 'cyl-p3-side-sizes')).split(';').map((pair: string) => pair.trim().split(' ').map((px: string) => Number(px) / density));
       console.info(`[ParityBatch3] side items w h (vp): ${JSON.stringify(sizes)}`);
       expect(sizes.length === 8 && sizes.every((pair: number[]) => pair.length === 2 && pair.every((value: number) => Number.isFinite(value)))).assertTrue();
@@ -255,7 +255,7 @@ export default function parityBatch3Test() {
       done();
     });
 
-    it('iconHidden: a host view stacked at the hidden icon\'s rect has the rect of the shown twin\'s icon group (within 2 vp), is readable and takes a click', 0, async (done: Function) => {
+    it('iconHidden: a host view stacked at the hidden icon\'s rect lies in its item where the shown twin\'s icon group lies in its item (within 2 vp), is readable and takes a click', 0, async (done: Function) => {
       const driver = await cylMeasured();
       const density = display.getDefaultDisplaySync().densityPixels;
       // [EN] The host `Text` (`cyl-p3-icon-host`, "H" and its click count) is placed by the page at the rect of the hidden item's icon group. Its bounds relative to the hidden item must equal the bounds of the shown twin's icon group relative to the shown item (the hidden item and its shown twin have the same width and height within 1 px; the case whose title begins 'iconHidden keeps the size of the item' asserts it), within 2 vp. [CN] 宿主 `Text`（`cyl-p3-icon-host`，文字为 “H” 加点击次数）由页面放在隐藏条目的图标组矩形处。它相对隐藏条目的边界必须等于显示的孪生条目的图标组相对显示条目的边界（隐藏条目与其显示的孪生条目的宽和高相差在 1 px 以内；标题以 'iconHidden keeps the size of the item' 开头的用例断言了这一点），误差 2 vp 以内。
@@ -294,7 +294,7 @@ export default function parityBatch3Test() {
         const after = Number(await cylText(driver, 'cyl-p3-drag-after'));
         console.info(`[ParityBatch3] ${round} drag: reported dx ${dx} vp (${dx * density} px), largest title shift ${shift} px, title shift after the end ${after} px`);
         cylExpect(`${round} drag: dx`, dx > 20, `${dx} vp`);
-        // [EN] The title is at most as far as the finger (the last move may be missed by a frame) and not much less; a second swipe that did not restart at 0 would be about twice. [CN] 标题与手指距离大致相同（最后一次移动可能差一帧）；若第二次滑动没有从 0 重新开始，则约为两倍。
+        // [EN] The title moves about as far as the finger (the tolerance is 25% + 10 px, either way); a second swipe that did not restart at 0 would be about twice. [CN] 标题移动的距离与手指大致相同（容差为 25% + 10 px，两个方向都算）；若第二次滑动没有从 0 重新开始，则约为两倍。
         cylExpect(`${round} drag: the title shift follows dx * density`, Math.abs(shift - dx * density) <= dx * density * 0.25 + 10, `shift ${shift} px vs dx ${dx} vp * ${density}`);
         cylExpectNear(`${round} drag: the shift after the end`, after / density, 0, 2);
       }
@@ -314,7 +314,7 @@ export default function parityBatch3Test() {
       const base = Number(await cylText(driver, 'cyl-p3-still-base'));
       console.info(`[ParityBatch3] control drag: reported dx ${dx} vp, title left at the start ${base} px, largest title shift ${shift} px`);
       cylExpect('the control drag is reported', dx > 20, `${dx} vp`);
-      // [EN] The title must have been found at the start (a lookup that fails reads NaN, never 0), otherwise "does not move" would also hold for a title that was not found. [CN] 开始时必须找到标题（查找失败读作 NaN，而不是 0），否则标题未找到时“不移动”也会成立。
+      // [EN] A title that is not found reads NaN (never 0), and a NaN shift fails "does not move"; this check reports a failed lookup at the start by its own message. [CN] 未找到的标题读作 NaN（而不是 0），而 NaN 的位移会使“不移动”检查失败；本检查用它自己的信息报告开始时的查找失败。
       cylExpect('the control title was found at the start of the drag', Number.isFinite(base) && base > 0, `${base} px`);
       cylExpect('the control title does not move', Number.isFinite(shift) && shift <= density * 2, `${shift} px`);
       done();
