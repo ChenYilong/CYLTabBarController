@@ -246,7 +246,7 @@
     },
     {
       "name": "cyl_l10n_e4858945d500",
-      "value": "Drag me"
+      "value": "Kéo tôi"
     },
     {
       "name": "cyl_l10n_1df2c55ec760",
@@ -275,6 +275,10 @@
     {
       "name": "cyl_l10n_7e0a1ad9a767",
       "value": "Hiện dần một lần"
+    },
+    {
+      "name": "cyl_l10n_4570a22d0dec",
+      "value": "Yêu thích"
     },
     {
       "name": "cyl_l10n_cea22048a266",
@@ -445,6 +449,10 @@
       "value": "Missing file item"
     },
     {
+      "name": "cyl_l10n_d3da97e2d9ae",
+      "value": "More"
+    },
+    {
       "name": "cyl_l10n_f52beaaf8a8d",
       "value": "Multi-color animated icon"
     },
@@ -470,7 +478,7 @@
     },
     {
       "name": "cyl_l10n_960b44c579bc",
-      "value": "Normal"
+      "value": "Bình thường"
     },
     {
       "name": "cyl_l10n_b2ee912b91d6",
@@ -537,6 +545,10 @@
       "value": "Tạm dừng"
     },
     {
+      "name": "cyl_l10n_c03d53b70feb",
+      "value": "Ảnh"
+    },
+    {
       "name": "cyl_l10n_4cd841320762",
       "value": "Plain"
     },
@@ -586,7 +598,7 @@
     },
     {
       "name": "cyl_l10n_7a1a5f3e79fd",
-      "value": "Read"
+      "value": "Đọc"
     },
     {
       "name": "cyl_l10n_a95f3e2c8ee2",
@@ -715,6 +727,10 @@
     {
       "name": "cyl_l10n_b10d33d5ad4d",
       "value": "Rung, dừng khi bật Giảm chuyển động"
+    },
+    {
+      "name": "cyl_l10n_9f82518d468b",
+      "value": "Cửa hàng"
     },
     {
       "name": "cyl_l10n_6cbe015b00fb",
@@ -847,6 +863,10 @@
     {
       "name": "cyl_l10n_b3b24a4aa597",
       "value": "Veto: on"
+    },
+    {
+      "name": "cyl_l10n_34e2d1989a1d",
+      "value": "Video"
     },
     {
       "name": "cyl_l10n_c44b7c4d0973",

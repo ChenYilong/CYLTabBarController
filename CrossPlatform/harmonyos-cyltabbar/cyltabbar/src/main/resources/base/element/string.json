@@ -277,6 +277,10 @@
       "value": "Fade in once"
     },
     {
+      "name": "cyl_l10n_4570a22d0dec",
+      "value": "Favor"
+    },
+    {
       "name": "cyl_l10n_cea22048a266",
       "value": "Flat item"
     },
@@ -445,6 +449,10 @@
       "value": "Missing file item"
     },
     {
+      "name": "cyl_l10n_d3da97e2d9ae",
+      "value": "More"
+    },
+    {
       "name": "cyl_l10n_f52beaaf8a8d",
       "value": "Multi-color animated icon"
     },
@@ -535,6 +543,10 @@
     {
       "name": "cyl_l10n_105b296a83f9",
       "value": "Pause"
+    },
+    {
+      "name": "cyl_l10n_c03d53b70feb",
+      "value": "Photo"
     },
     {
       "name": "cyl_l10n_4cd841320762",
@@ -717,6 +729,10 @@
       "value": "Shake, stops with Reduce Motion"
     },
     {
+      "name": "cyl_l10n_9f82518d468b",
+      "value": "Shop"
+    },
+    {
       "name": "cyl_l10n_6cbe015b00fb",
       "value": "Show / hide CYLFlatDesignTabBar"
     },
@@ -847,6 +863,10 @@
     {
       "name": "cyl_l10n_b3b24a4aa597",
       "value": "Veto: on"
+    },
+    {
+      "name": "cyl_l10n_34e2d1989a1d",
+      "value": "Video"
     },
     {
       "name": "cyl_l10n_c44b7c4d0973",

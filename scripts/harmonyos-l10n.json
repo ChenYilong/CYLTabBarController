@@ -262,7 +262,12 @@
     "the values this page gives its items (vp): item width, inset top / bottom / left / right, accessory w / h / small, one-sided inset top / left": "the values this page gives its items (vp): item width, inset top / bottom / left / right, accessory w / h / small, one-sided inset top / left",
     "title gaps l / r, Center (px)": "title gaps l / r, Center (px)",
     "title left / width / item width, VCenter (px)": "title left / width / item width, VCenter (px)",
-    "title left / width / item width, VLeading (px)": "title left / width / item width, VLeading (px)"
+    "title left / width / item width, VLeading (px)": "title left / width / item width, VLeading (px)",
+    "Favor": "Favor",
+    "Photo": "Photo",
+    "Shop": "Shop",
+    "Video": "Video",
+    "More": "More"
   },
   "zh-Hans": {
     "Previous tab (cyl_selectPreviousTab, issue #535)": "上一个 Tab（cyl_selectPreviousTab，issue #535）",
@@ -347,7 +352,7 @@
     "Loop: off": "循环：关",
     "Loop: on": "循环：开",
     "Multi-color file: its own colors": "多色文件：保持自身颜色",
-    "Normal": "正常",
+    "Normal": "常规",
     "One color file: the built-in tint": "单色文件：内置着色",
     "Open: off": "打开：关",
     "Open: on": "打开：开",
@@ -368,7 +373,7 @@
     "80 x 60 item w / h (px)": "80 x 60 条目 宽 / 高（px）",
     "A fake console publishes skins and badges; the app changes when it fetches and activates (hilog tag CYLRemoteConfigDemo)": "模拟控制台发布皮肤和角标；应用在拉取并激活后发生变化（hilog 标签 CYLRemoteConfigDemo）",
     "A missing GIF, SVGA, PAG, Lottie and Rive file, and an unknown type: the callback and the global listener": "缺失的 GIF、SVGA、PAG、Lottie 和 Rive 文件，以及未知类型：回调与全局监听",
-    "Acc": "附件",
+    "Acc": "附加图标",
     "Bottom": "下",
     "CYLDetailsViewController (navigation bar hidden)": "CYLDetailsViewController（隐藏导航栏）",
     "Calls resetCountdown()": "调用 resetCountdown()",
@@ -406,7 +411,7 @@
     "One-color animated icon": "单色动画图标",
     "PAG animated icon": "PAG 动画图标",
     "PAG sample missing: run python3 scripts/fetch-animation-resources.py PAGResources, then build with scripts/harmonyos-build.sh": "缺少 PAG 示例：运行 python3 scripts/fetch-animation-resources.py PAGResources，然后用 scripts/harmonyos-build.sh 构建",
-    "Plain": "原色",
+    "Plain": "无静止进度",
     "Read": "读取",
     "Read the countdown": "读取倒计时",
     "Remote Config (https template)": "远程配置（https 模板）",
@@ -421,14 +426,14 @@
     "Stop": "停止",
     "The navigation bar is hidden while this page is shown": "显示此页面时导航栏被隐藏",
     "Top": "上",
-    "VCenter": "垂直居中",
-    "VLeading": "垂直前缘",
+    "VCenter": "纵向居中",
+    "VLeading": "纵向前缘",
     "Veto: off": "否决：关",
     "Veto: on": "否决：开",
     "a second item without a resting progress (resting 0), looping at speed 1": "第二个没有静止进度（静止 0）的条目，以速度 1 循环播放",
-    "acc 18": "附件 18",
-    "acc 28": "附件 28",
-    "accessory 80 x 60, 28 x 28 and the default 18 x 18; the accessory box is at least 44 x 44 (sizesToContent)": "附件 80 x 60、28 x 28 和默认 18 x 18；附件框至少为 44 x 44（sizesToContent）",
+    "acc 18": "附加图标 18",
+    "acc 28": "附加图标 28",
+    "accessory 80 x 60, 28 x 28 and the default 18 x 18; the accessory box is at least 44 x 44 (sizesToContent)": "附加图标 80 x 60、28 x 28 和默认 18 x 18；附加图标框至少为 44 x 44（sizesToContent）",
     "alignment: Center (default) / Leading, items 260 vp wide": "alignment：Center（默认）/ Leading，条目宽 260 vp",
     "animationFailed": "animationFailed",
     "animationFailed (a file that does not exist)": "animationFailed（不存在的文件）",
@@ -439,7 +444,7 @@
     "animationRestartCount": "animationRestartCount",
     "batch 2: controller.animationReady / animationFailed / animationRestartCount": "第 2 批：controller.animationReady / animationFailed / animationRestartCount",
     "batch 2: controller.countdownState / countdownRemainingSeconds (0 idle, 1 running, 2 finished)": "第 2 批：controller.countdownState / countdownRemainingSeconds（0 待机，1 运行中，2 已结束）",
-    "batch 3: accessory 18 (default) / 28 x 28": "第 3 批：附件 18（默认）/ 28 x 28",
+    "batch 3: accessory 18 (default) / 28 x 28": "第 3 批：附加图标 18（默认）/ 28 x 28",
     "batch 3: alignment Center / Leading in a 300 vp wide container": "第 3 批：300 vp 宽容器中的 alignment Center / Leading",
     "batch 3: iconHidden false / true (the title stays)": "第 3 批：iconHidden false / true（标题保留）",
     "batch 5: stopAnimation (first frame) / showAnimationLastFrame / restartAnimation (plays)": "第 5 批：stopAnimation（第一帧）/ showAnimationLastFrame / restartAnimation（播放）",
@@ -464,14 +469,14 @@
     "inset w / h (px)": "有边距 宽 / 高（px）",
     "largest title shift seen (px)": "观察到的标题最大位移（px）",
     "last reported dx (vp)": "最后报告的 dx（vp）",
-    "layout props alignment, content insets, accessory size, icon hidden, drag moves view": "布局属性 alignment、内容边距、附件尺寸、图标隐藏、拖动移动视图",
+    "layout props alignment, content insets, accessory size, icon hidden, drag moves view": "布局属性 alignment、内容边距、附加图标尺寸、图标隐藏、拖动移动视图",
     "log": "日志",
     "no drag yet": "尚未拖动",
     "no shouldBeginDrag: the drag begins": "没有 shouldBeginDrag：拖动开始",
     "not read yet": "尚未读取",
     "parent-readable item state on the controller": "控制器上父组件可读取的条目状态",
-    "plain player.isPlaying": "无边距 player.isPlaying",
-    "plain player.progress": "无边距 player.progress",
+    "plain player.isPlaying": "无静止进度的条目 player.isPlaying",
+    "plain player.progress": "无静止进度的条目 player.progress",
     "plain w / h (px)": "无边距 宽 / 高（px）",
     "player.isPlaying": "player.isPlaying",
     "player.progress": "player.progress",
@@ -484,30 +489,30 @@
     "source=BundledTemplate, no network; the result line is in hilog": "source=BundledTemplate，无网络；结果行在 hilog 中",
     "source=TemplateUrl: raw.githubusercontent.com, branch feat/firebase-remote-config": "source=TemplateUrl：raw.githubusercontent.com，分支 feat/firebase-remote-config",
     "stopAnimation and showAnimationLastFrame": "stopAnimation 与 showAnimationLastFrame",
-    "the same four insets on a title of its own: the gaps to each edge differ per edge (left / right / top / bottom)": "同样的四个边距作用于各自的标题：到每条边的间隙各不相同（左 / 右 / 上 / 下）",
+    "the same four insets on a title of its own: the gaps to each edge differ per edge (left / right / top / bottom)": "同样的四个边距作用于各自的标题：到每条边的间距各不相同（左 / 右 / 上 / 下）",
     "tick -": "计时 -",
-    "title gaps l / r / t / b (px)": "标题间隙 左 / 右 / 上 / 下（px）",
+    "title gaps l / r / t / b (px)": "标题间距 左 / 右 / 上 / 下（px）",
     "title left, Center (px)": "标题左边缘，Center（px）",
     "title left, Leading (px)": "标题左边缘，Leading（px）",
     "title shift after the end (px)": "结束后标题位移（px）",
     "vertical axis, alignment Center / Leading, items 260 vp wide: the group stays centered vertically, Leading moves it to the leading edge": "纵向布局，alignment Center / Leading，条目宽 260 vp：内容组保持垂直居中，Leading 把它移到前缘",
-    "\"%@\" needs a login (issue #19)": "“%@”需要登录（issue #19）",
+    "\"%@\" needs a login (issue #19)": "「%@」需要登录（issue #19）",
     "%@: N/A on HarmonyOS": "%@：在 HarmonyOS 上不适用",
-    "%@: tab and page at index %@": "%@：索引 %@ 处的标签和页面",
+    "%@: tab and page at index %@": "%@：索引 %@ 处的 Tab 和页面",
     "%@; endWithCancel %d, %d, cancelled %@": "%@；endWithCancel %d, %d，cancelled %@",
-    "Accessory 28 x 28": "附件 28 x 28",
-    "Accessory 80 x 60": "附件 80 x 60",
-    "Default accessory": "默认附件",
+    "Accessory 28 x 28": "附加图标 28 x 28",
+    "Accessory 80 x 60": "附加图标 80 x 60",
+    "Default accessory": "默认附加图标",
     "Double tap: %@ (%@)": "双击：%@（%@）",
     "Edges item w / h (px)": "边缘条目宽 / 高（px）",
     "Icon hidden": "图标已隐藏",
     "Icon shown": "图标已显示",
     "Left": "左",
-    "OK selects \"message\".": "确定选中“message”。",
-    "Post tapped (%@)": "已点击帖子（%@）",
+    "OK selects \"message\".": "点击“好”将选中“message”。",
+    "Post tapped (%@)": "已点击“发布”（%@）",
     "Right": "右",
     "Weak reference: %@": "弱引用：%@",
-    "accessory images 80 x 60, 28 x 28, default, and the default box: w h (px)": "附件图片 80 x 60、28 x 28、默认，以及默认框：宽 高（px）",
+    "accessory images 80 x 60, 28 x 28, default, and the default box: w h (px)": "附加图标的图片 80 x 60、28 x 28、默认，以及默认框：宽 高（px）",
     "batch 3: contentInset 0 / top 8, left 16": "第 3 批：contentInset 为 0 / 上 8、左 16",
     "contentInset top 40, bottom 20, left 8, right 12 vs none (sizesToContent, same title)": "contentInset 上 40、下 20、左 8、右 12 与无 contentInset 对比（sizesToContent，相同标题）",
     "control: title left at the start (px)": "对照：标题起始处的左边缘（px）",
@@ -515,17 +520,24 @@
     "end %d, %d": "结束 %d, %d",
     "move %d, %d": "移动 %d, %d",
     "one inset per item, the others 0: top 40, bottom 40, left 20, right 20 (the gap on that side is larger than on the opposite one)": "每个条目只设一个边距，其余为 0：上 40、下 40、左 20、右 20（该侧的间距大于对侧）",
-    "ready %@, failed %@, restarts %d": "就绪 %@，失败 %@，重启 %d 次",
+    "ready %@, failed %@, restarts %d": "就绪 %@，失败 %@，重新播放 %d 次",
     "selected: %@": "已选中：%@",
     "sizes of the iconHidden items below": "下方 iconHidden 条目的尺寸",
     "start": "开始",
     "state %d, left %d": "状态 %d，剩余 %d",
-    "the values this page gives its items (vp): item width, inset top / bottom / left / right, accessory w / h / small, one-sided inset top / left": "本页给条目设置的值（vp）：条目宽度、边距上 / 下 / 左 / 右、附件宽 / 高 / 小、单侧边距上 / 左",
+    "the values this page gives its items (vp): item width, inset top / bottom / left / right, accessory w / h / small, one-sided inset top / left": "本页给条目设置的值（vp）：条目宽度、边距上 / 下 / 左 / 右、附加图标宽 / 高 / 小、单侧边距上 / 左",
     "title gaps l / r, Center (px)": "标题间距 左 / 右，Center（px）",
     "title left / width / item width, VCenter (px)": "标题左边缘 / 宽度 / 条目宽度，VCenter（px）",
     "title left / width / item width, VLeading (px)": "标题左边缘 / 宽度 / 条目宽度，VLeading（px）",
-    "HarmonyOS parity batches 2 to 5": "HarmonyOS 对齐批次 2 至 5",
-    "Controller readout, alignment, insets, accessory size, icon hidden, drag veto, stop and last frame": "控制器读数、对齐、边距、附件尺寸、图标隐藏、拖动否决、停止与最后一帧"
+    "HarmonyOS parity batches 2 to 5": "鸿蒙对齐第 2 至 5 批",
+    "Controller readout, alignment, insets, accessory size, icon hidden, drag veto, stop and last frame": "控制器读数、对齐、边距、附加图标尺寸、图标隐藏、拖动否决、停止与最后一帧",
+    "HarmonyOS parity batch 1": "鸿蒙对齐第 1 批",
+    "Resting progress, last frame, pause / resume, countdown, badge space, glass alphas and stack dividers": "静止进度、最后一帧、暂停 / 恢复、倒计时、角标空间、玻璃透明度与堆叠分隔线",
+    "Favor": "收藏",
+    "Photo": "照片",
+    "Shop": "商城",
+    "Video": "视频",
+    "More": "更多"
   },
   "zh-Hant": {
     "Previous tab (cyl_selectPreviousTab, issue #535)": "上一個 Tab（cyl_selectPreviousTab，issue #535）",
@@ -609,8 +621,26 @@
     "Flat: itemContentHorizontalInset unset": "扁平：itemContentHorizontalInset 未設定",
     "Liquid Glass: itemContentHorizontalInset unset": "液態玻璃：itemContentHorizontalInset 未設定",
     "itemContentHorizontalInset unset: a flat and a Liquid Glass item, normal and selected": "itemContentHorizontalInset 未設定：扁平與液態玻璃條目，一般與選取狀態",
-    "HarmonyOS parity batches 2 to 5": "HarmonyOS 對齊批次 2 至 5",
-    "Controller readout, alignment, insets, accessory size, icon hidden, drag veto, stop and last frame": "控制器讀數、對齊、邊距、附件尺寸、圖示隱藏、拖動否決、停止與最後一影格"
+    "HarmonyOS parity batches 2 to 5": "鴻蒙對齊第 2 至 5 批",
+    "Controller readout, alignment, insets, accessory size, icon hidden, drag veto, stop and last frame": "控制器讀數、對齊、邊距、附加圖示尺寸、圖示隱藏、拖曳否決、停止與最後一幀",
+    "HarmonyOS parity batch 1": "鴻蒙對齊第 1 批",
+    "Resting progress, last frame, pause / resume, countdown, badge space, glass alphas and stack dividers": "靜止進度、最後一幀、暫停 / 恢復、倒數計時、角標空間、玻璃透明度與堆疊分隔線",
+    "Drag me": "拖曳我",
+    "Read": "讀取",
+    "Normal": "一般",
+    "Favor": "收藏",
+    "Photo": "照片",
+    "Shop": "商城",
+    "Video": "影片",
+    "HarmonyOS parity batch 2": "鴻蒙對齊第 2 批",
+    "HarmonyOS parity batch 3": "鴻蒙對齊第 3 批",
+    "HarmonyOS parity batch 4": "鴻蒙對齊第 4 批",
+    "HarmonyOS parity batch 5": "鴻蒙對齊第 5 批",
+    "parent-readable item state on the controller": "控制器上父元件可讀取的條目狀態",
+    "layout props alignment, content insets, accessory size, icon hidden, drag moves view": "佈局屬性 alignment、內容邊距、附加圖示尺寸、圖示隱藏、拖曳移動視圖",
+    "drag veto and cancelled end": "拖曳否決與取消結束",
+    "stopAnimation and showAnimationLastFrame": "stopAnimation 與 showAnimationLastFrame",
+    "More": "更多"
   },
   "de": {
     "Previous tab (cyl_selectPreviousTab, issue #535)": "Vorheriger Tab (cyl_selectPreviousTab, issue #535)",
@@ -675,7 +705,14 @@
     "Content inset": "Inhaltsabstand",
     "Flat: itemContentHorizontalInset unset": "Flach: itemContentHorizontalInset nicht gesetzt",
     "Liquid Glass: itemContentHorizontalInset unset": "Liquid Glass: itemContentHorizontalInset nicht gesetzt",
-    "itemContentHorizontalInset unset: a flat and a Liquid Glass item, normal and selected": "itemContentHorizontalInset nicht gesetzt: ein flaches und ein Liquid-Glass-Element, normal und ausgewählt"
+    "itemContentHorizontalInset unset: a flat and a Liquid Glass item, normal and selected": "itemContentHorizontalInset nicht gesetzt: ein flaches und ein Liquid-Glass-Element, normal und ausgewählt",
+    "Drag me": "Zieh mich",
+    "Read": "Lesen",
+    "Normal": "Normal",
+    "Favor": "Favoriten",
+    "Photo": "Foto",
+    "Shop": "Shop",
+    "Video": "Video"
   },
   "fr": {
     "Previous tab (cyl_selectPreviousTab, issue #535)": "Onglet précédent (cyl_selectPreviousTab, issue #535)",
@@ -740,7 +777,14 @@
     "Content inset": "Marge intérieure du contenu",
     "Flat: itemContentHorizontalInset unset": "Plat : itemContentHorizontalInset non défini",
     "Liquid Glass: itemContentHorizontalInset unset": "Liquid Glass : itemContentHorizontalInset non défini",
-    "itemContentHorizontalInset unset: a flat and a Liquid Glass item, normal and selected": "itemContentHorizontalInset non défini : un élément plat et un élément Liquid Glass, normal et sélectionné"
+    "itemContentHorizontalInset unset: a flat and a Liquid Glass item, normal and selected": "itemContentHorizontalInset non défini : un élément plat et un élément Liquid Glass, normal et sélectionné",
+    "Drag me": "Faites-moi glisser",
+    "Read": "Lire",
+    "Normal": "Normal",
+    "Favor": "Favoris",
+    "Photo": "Photo",
+    "Shop": "Boutique",
+    "Video": "Vidéo"
   },
   "es": {
     "Previous tab (cyl_selectPreviousTab, issue #535)": "Pestaña anterior (cyl_selectPreviousTab, issue #535)",
@@ -805,7 +849,14 @@
     "Content inset": "Margen interior del contenido",
     "Flat: itemContentHorizontalInset unset": "Plano: itemContentHorizontalInset sin definir",
     "Liquid Glass: itemContentHorizontalInset unset": "Liquid Glass: itemContentHorizontalInset sin definir",
-    "itemContentHorizontalInset unset: a flat and a Liquid Glass item, normal and selected": "itemContentHorizontalInset sin definir: un elemento plano y uno de Liquid Glass, normal y seleccionado"
+    "itemContentHorizontalInset unset: a flat and a Liquid Glass item, normal and selected": "itemContentHorizontalInset sin definir: un elemento plano y uno de Liquid Glass, normal y seleccionado",
+    "Drag me": "Arrástrame",
+    "Read": "Leer",
+    "Normal": "Normal",
+    "Favor": "Favoritos",
+    "Photo": "Foto",
+    "Shop": "Tienda",
+    "Video": "Vídeo"
   },
   "it": {
     "Previous tab (cyl_selectPreviousTab, issue #535)": "Scheda precedente (cyl_selectPreviousTab, issue #535)",
@@ -870,7 +921,14 @@
     "Content inset": "Margine interno del contenuto",
     "Flat: itemContentHorizontalInset unset": "Piatto: itemContentHorizontalInset non impostato",
     "Liquid Glass: itemContentHorizontalInset unset": "Liquid Glass: itemContentHorizontalInset non impostato",
-    "itemContentHorizontalInset unset: a flat and a Liquid Glass item, normal and selected": "itemContentHorizontalInset non impostato: un elemento piatto e uno Liquid Glass, normale e selezionato"
+    "itemContentHorizontalInset unset: a flat and a Liquid Glass item, normal and selected": "itemContentHorizontalInset non impostato: un elemento piatto e uno Liquid Glass, normale e selezionato",
+    "Drag me": "Trascinami",
+    "Read": "Leggi",
+    "Normal": "Normale",
+    "Favor": "Preferiti",
+    "Photo": "Foto",
+    "Shop": "Negozio",
+    "Video": "Video"
   },
   "pt-BR": {
     "Previous tab (cyl_selectPreviousTab, issue #535)": "Aba anterior (cyl_selectPreviousTab, issue #535)",
@@ -935,7 +993,14 @@
     "Content inset": "Margem interna do conteúdo",
     "Flat: itemContentHorizontalInset unset": "Plano: itemContentHorizontalInset não definido",
     "Liquid Glass: itemContentHorizontalInset unset": "Liquid Glass: itemContentHorizontalInset não definido",
-    "itemContentHorizontalInset unset: a flat and a Liquid Glass item, normal and selected": "itemContentHorizontalInset não definido: um item plano e um item Liquid Glass, normal e selecionado"
+    "itemContentHorizontalInset unset: a flat and a Liquid Glass item, normal and selected": "itemContentHorizontalInset não definido: um item plano e um item Liquid Glass, normal e selecionado",
+    "Drag me": "Arraste-me",
+    "Read": "Ler",
+    "Normal": "Normal",
+    "Favor": "Favoritos",
+    "Photo": "Foto",
+    "Shop": "Loja",
+    "Video": "Vídeo"
   },
   "ca": {
     "Previous tab (cyl_selectPreviousTab, issue #535)": "Pestanya anterior (cyl_selectPreviousTab, issue #535)",
@@ -999,7 +1064,14 @@
     "Content inset": "Marge interior del contingut",
     "Flat: itemContentHorizontalInset unset": "Pla: itemContentHorizontalInset sense definir",
     "Liquid Glass: itemContentHorizontalInset unset": "Liquid Glass: itemContentHorizontalInset sense definir",
-    "itemContentHorizontalInset unset: a flat and a Liquid Glass item, normal and selected": "itemContentHorizontalInset sense definir: un element pla i un de Liquid Glass, normal i seleccionat"
+    "itemContentHorizontalInset unset: a flat and a Liquid Glass item, normal and selected": "itemContentHorizontalInset sense definir: un element pla i un de Liquid Glass, normal i seleccionat",
+    "Drag me": "Arrossega'm",
+    "Read": "Llegeix",
+    "Normal": "Normal",
+    "Favor": "Preferits",
+    "Photo": "Foto",
+    "Shop": "Botiga",
+    "Video": "Vídeo"
   },
   "nl": {
     "Previous tab (cyl_selectPreviousTab, issue #535)": "Vorig tabblad (cyl_selectPreviousTab, issue #535)",
@@ -1063,7 +1135,14 @@
     "Content inset": "Binnenmarge van inhoud",
     "Flat: itemContentHorizontalInset unset": "Plat: itemContentHorizontalInset niet ingesteld",
     "Liquid Glass: itemContentHorizontalInset unset": "Liquid Glass: itemContentHorizontalInset niet ingesteld",
-    "itemContentHorizontalInset unset: a flat and a Liquid Glass item, normal and selected": "itemContentHorizontalInset niet ingesteld: een plat en een Liquid Glass-item, normaal en geselecteerd"
+    "itemContentHorizontalInset unset: a flat and a Liquid Glass item, normal and selected": "itemContentHorizontalInset niet ingesteld: een plat en een Liquid Glass-item, normaal en geselecteerd",
+    "Drag me": "Sleep mij",
+    "Read": "Lezen",
+    "Normal": "Normaal",
+    "Favor": "Favorieten",
+    "Photo": "Foto",
+    "Shop": "Winkel",
+    "Video": "Video"
   },
   "da": {
     "Previous tab (cyl_selectPreviousTab, issue #535)": "Forrige fane (cyl_selectPreviousTab, issue #535)",
@@ -1127,7 +1206,14 @@
     "Content inset": "Indre margen",
     "Flat: itemContentHorizontalInset unset": "Flad: itemContentHorizontalInset ikke angivet",
     "Liquid Glass: itemContentHorizontalInset unset": "Liquid Glass: itemContentHorizontalInset ikke angivet",
-    "itemContentHorizontalInset unset: a flat and a Liquid Glass item, normal and selected": "itemContentHorizontalInset ikke angivet: et fladt og et Liquid Glass-element, normalt og valgt"
+    "itemContentHorizontalInset unset: a flat and a Liquid Glass item, normal and selected": "itemContentHorizontalInset ikke angivet: et fladt og et Liquid Glass-element, normalt og valgt",
+    "Drag me": "Træk mig",
+    "Read": "Læs",
+    "Normal": "Normal",
+    "Favor": "Favoritter",
+    "Photo": "Foto",
+    "Shop": "Butik",
+    "Video": "Video"
   },
   "sv": {
     "Previous tab (cyl_selectPreviousTab, issue #535)": "Föregående flik (cyl_selectPreviousTab, issue #535)",
@@ -1191,7 +1277,14 @@
     "Content inset": "Inre marginal",
     "Flat: itemContentHorizontalInset unset": "Platt: itemContentHorizontalInset inte angiven",
     "Liquid Glass: itemContentHorizontalInset unset": "Liquid Glass: itemContentHorizontalInset inte angiven",
-    "itemContentHorizontalInset unset: a flat and a Liquid Glass item, normal and selected": "itemContentHorizontalInset inte angiven: ett platt och ett Liquid Glass-objekt, normalt och valt"
+    "itemContentHorizontalInset unset: a flat and a Liquid Glass item, normal and selected": "itemContentHorizontalInset inte angiven: ett platt och ett Liquid Glass-objekt, normalt och valt",
+    "Drag me": "Dra mig",
+    "Read": "Läs",
+    "Normal": "Normal",
+    "Favor": "Favoriter",
+    "Photo": "Foto",
+    "Shop": "Butik",
+    "Video": "Video"
   },
   "nb": {
     "Previous tab (cyl_selectPreviousTab, issue #535)": "Forrige fane (cyl_selectPreviousTab, issue #535)",
@@ -1255,7 +1348,14 @@
     "Content inset": "Indre marg",
     "Flat: itemContentHorizontalInset unset": "Flat: itemContentHorizontalInset ikke angitt",
     "Liquid Glass: itemContentHorizontalInset unset": "Liquid Glass: itemContentHorizontalInset ikke angitt",
-    "itemContentHorizontalInset unset: a flat and a Liquid Glass item, normal and selected": "itemContentHorizontalInset ikke angitt: et flatt og et Liquid Glass-element, normalt og valgt"
+    "itemContentHorizontalInset unset: a flat and a Liquid Glass item, normal and selected": "itemContentHorizontalInset ikke angitt: et flatt og et Liquid Glass-element, normalt og valgt",
+    "Drag me": "Dra meg",
+    "Read": "Les",
+    "Normal": "Normal",
+    "Favor": "Favoritter",
+    "Photo": "Bilde",
+    "Shop": "Butikk",
+    "Video": "Video"
   },
   "fi": {
     "Previous tab (cyl_selectPreviousTab, issue #535)": "Edellinen välilehti (cyl_selectPreviousTab, issue #535)",
@@ -1319,7 +1419,14 @@
     "Content inset": "Sisällön sisämarginaali",
     "Flat: itemContentHorizontalInset unset": "Tasainen: itemContentHorizontalInset ei asetettu",
     "Liquid Glass: itemContentHorizontalInset unset": "Liquid Glass: itemContentHorizontalInset ei asetettu",
-    "itemContentHorizontalInset unset: a flat and a Liquid Glass item, normal and selected": "itemContentHorizontalInset ei asetettu: tasainen ja Liquid Glass -kohde, normaali ja valittu"
+    "itemContentHorizontalInset unset: a flat and a Liquid Glass item, normal and selected": "itemContentHorizontalInset ei asetettu: tasainen ja Liquid Glass -kohde, normaali ja valittu",
+    "Drag me": "Vedä minua",
+    "Read": "Lue",
+    "Normal": "Normaali",
+    "Favor": "Suosikit",
+    "Photo": "Kuva",
+    "Shop": "Kauppa",
+    "Video": "Video"
   },
   "pl": {
     "Previous tab (cyl_selectPreviousTab, issue #535)": "Poprzednia karta (cyl_selectPreviousTab, issue #535)",
@@ -1383,7 +1490,14 @@
     "Content inset": "Margines wewnętrzny treści",
     "Flat: itemContentHorizontalInset unset": "Płaski: itemContentHorizontalInset nie ustawiono",
     "Liquid Glass: itemContentHorizontalInset unset": "Liquid Glass: itemContentHorizontalInset nie ustawiono",
-    "itemContentHorizontalInset unset: a flat and a Liquid Glass item, normal and selected": "itemContentHorizontalInset nie ustawiono: element płaski i element Liquid Glass, normalny i zaznaczony"
+    "itemContentHorizontalInset unset: a flat and a Liquid Glass item, normal and selected": "itemContentHorizontalInset nie ustawiono: element płaski i element Liquid Glass, normalny i zaznaczony",
+    "Drag me": "Przeciągnij mnie",
+    "Read": "Czytaj",
+    "Normal": "Normalne",
+    "Favor": "Ulubione",
+    "Photo": "Zdjęcie",
+    "Shop": "Sklep",
+    "Video": "Wideo"
   },
   "cs": {
     "Previous tab (cyl_selectPreviousTab, issue #535)": "Předchozí karta (cyl_selectPreviousTab, issue #535)",
@@ -1447,7 +1561,14 @@
     "Content inset": "Odsazení obsahu",
     "Flat: itemContentHorizontalInset unset": "Ploché: itemContentHorizontalInset nenastaveno",
     "Liquid Glass: itemContentHorizontalInset unset": "Liquid Glass: itemContentHorizontalInset nenastaveno",
-    "itemContentHorizontalInset unset: a flat and a Liquid Glass item, normal and selected": "itemContentHorizontalInset nenastaveno: plochá položka a položka Liquid Glass, normální a vybraná"
+    "itemContentHorizontalInset unset: a flat and a Liquid Glass item, normal and selected": "itemContentHorizontalInset nenastaveno: plochá položka a položka Liquid Glass, normální a vybraná",
+    "Drag me": "Přetáhni mě",
+    "Read": "Číst",
+    "Normal": "Normální",
+    "Favor": "Oblíbené",
+    "Photo": "Fotka",
+    "Shop": "Obchod",
+    "Video": "Video"
   },
   "sk": {
     "Previous tab (cyl_selectPreviousTab, issue #535)": "Predchádzajúca karta (cyl_selectPreviousTab, issue #535)",
@@ -1511,7 +1632,14 @@
     "Content inset": "Odsadenie obsahu",
     "Flat: itemContentHorizontalInset unset": "Plochý: itemContentHorizontalInset nenastavené",
     "Liquid Glass: itemContentHorizontalInset unset": "Liquid Glass: itemContentHorizontalInset nenastavené",
-    "itemContentHorizontalInset unset: a flat and a Liquid Glass item, normal and selected": "itemContentHorizontalInset nenastavené: plochá položka a položka Liquid Glass, normálna a vybraná"
+    "itemContentHorizontalInset unset: a flat and a Liquid Glass item, normal and selected": "itemContentHorizontalInset nenastavené: plochá položka a položka Liquid Glass, normálna a vybraná",
+    "Drag me": "Potiahni ma",
+    "Read": "Čítať",
+    "Normal": "Normálne",
+    "Favor": "Obľúbené",
+    "Photo": "Fotka",
+    "Shop": "Obchod",
+    "Video": "Video"
   },
   "hr": {
     "Previous tab (cyl_selectPreviousTab, issue #535)": "Prethodna kartica (cyl_selectPreviousTab, issue #535)",
@@ -1575,7 +1703,14 @@
     "Content inset": "Unutarnja margina sadržaja",
     "Flat: itemContentHorizontalInset unset": "Ravno: itemContentHorizontalInset nije postavljeno",
     "Liquid Glass: itemContentHorizontalInset unset": "Liquid Glass: itemContentHorizontalInset nije postavljeno",
-    "itemContentHorizontalInset unset: a flat and a Liquid Glass item, normal and selected": "itemContentHorizontalInset nije postavljeno: ravna stavka i stavka Liquid Glass, normalna i odabrana"
+    "itemContentHorizontalInset unset: a flat and a Liquid Glass item, normal and selected": "itemContentHorizontalInset nije postavljeno: ravna stavka i stavka Liquid Glass, normalna i odabrana",
+    "Drag me": "Povuci me",
+    "Read": "Čitaj",
+    "Normal": "Normalno",
+    "Favor": "Omiljeno",
+    "Photo": "Fotografija",
+    "Shop": "Trgovina",
+    "Video": "Video"
   },
   "hu": {
     "Previous tab (cyl_selectPreviousTab, issue #535)": "Előző lap (cyl_selectPreviousTab, issue #535)",
@@ -1639,7 +1774,14 @@
     "Content inset": "Tartalom belső margója",
     "Flat: itemContentHorizontalInset unset": "Lapos: itemContentHorizontalInset nincs beállítva",
     "Liquid Glass: itemContentHorizontalInset unset": "Liquid Glass: itemContentHorizontalInset nincs beállítva",
-    "itemContentHorizontalInset unset: a flat and a Liquid Glass item, normal and selected": "itemContentHorizontalInset nincs beállítva: egy lapos és egy Liquid Glass elem, normál és kijelölt"
+    "itemContentHorizontalInset unset: a flat and a Liquid Glass item, normal and selected": "itemContentHorizontalInset nincs beállítva: egy lapos és egy Liquid Glass elem, normál és kijelölt",
+    "Drag me": "Húzz el",
+    "Read": "Olvasás",
+    "Normal": "Normál",
+    "Favor": "Kedvencek",
+    "Photo": "Fotó",
+    "Shop": "Bolt",
+    "Video": "Videó"
   },
   "ro": {
     "Previous tab (cyl_selectPreviousTab, issue #535)": "Fila anterioară (cyl_selectPreviousTab, issue #535)",
@@ -1703,7 +1845,14 @@
     "Content inset": "Margine interioară a conținutului",
     "Flat: itemContentHorizontalInset unset": "Plat: itemContentHorizontalInset nesetat",
     "Liquid Glass: itemContentHorizontalInset unset": "Liquid Glass: itemContentHorizontalInset nesetat",
-    "itemContentHorizontalInset unset: a flat and a Liquid Glass item, normal and selected": "itemContentHorizontalInset nesetat: un element plat și unul Liquid Glass, normal și selectat"
+    "itemContentHorizontalInset unset: a flat and a Liquid Glass item, normal and selected": "itemContentHorizontalInset nesetat: un element plat și unul Liquid Glass, normal și selectat",
+    "Drag me": "Trage-mă",
+    "Read": "Citește",
+    "Normal": "Normal",
+    "Favor": "Favorite",
+    "Photo": "Fotografie",
+    "Shop": "Magazin",
+    "Video": "Video"
   },
   "ru": {
     "Previous tab (cyl_selectPreviousTab, issue #535)": "Предыдущая вкладка (cyl_selectPreviousTab, issue #535)",
@@ -1767,7 +1916,14 @@
     "Content inset": "Внутренний отступ содержимого",
     "Flat: itemContentHorizontalInset unset": "Плоский: itemContentHorizontalInset не задан",
     "Liquid Glass: itemContentHorizontalInset unset": "Liquid Glass: itemContentHorizontalInset не задан",
-    "itemContentHorizontalInset unset: a flat and a Liquid Glass item, normal and selected": "itemContentHorizontalInset не задан: плоский элемент и элемент Liquid Glass, обычное и выбранное состояние"
+    "itemContentHorizontalInset unset: a flat and a Liquid Glass item, normal and selected": "itemContentHorizontalInset не задан: плоский элемент и элемент Liquid Glass, обычное и выбранное состояние",
+    "Drag me": "Перетащите меня",
+    "Read": "Читать",
+    "Normal": "Обычное",
+    "Favor": "Избранное",
+    "Photo": "Фото",
+    "Shop": "Магазин",
+    "Video": "Видео"
   },
   "uk": {
     "Previous tab (cyl_selectPreviousTab, issue #535)": "Попередня вкладка (cyl_selectPreviousTab, issue #535)",
@@ -1831,7 +1987,14 @@
     "Content inset": "Відступ вмісту",
     "Flat: itemContentHorizontalInset unset": "Плаский: itemContentHorizontalInset не задано",
     "Liquid Glass: itemContentHorizontalInset unset": "Liquid Glass: itemContentHorizontalInset не задано",
-    "itemContentHorizontalInset unset: a flat and a Liquid Glass item, normal and selected": "itemContentHorizontalInset не задано: плаский елемент і елемент Liquid Glass, звичайний і вибраний"
+    "itemContentHorizontalInset unset: a flat and a Liquid Glass item, normal and selected": "itemContentHorizontalInset не задано: плаский елемент і елемент Liquid Glass, звичайний і вибраний",
+    "Drag me": "Перетягніть мене",
+    "Read": "Читати",
+    "Normal": "Звичайний",
+    "Favor": "Обране",
+    "Photo": "Фото",
+    "Shop": "Магазин",
+    "Video": "Відео"
   },
   "el": {
     "Previous tab (cyl_selectPreviousTab, issue #535)": "Προηγούμενη καρτέλα (cyl_selectPreviousTab, issue #535)",
@@ -1895,7 +2058,14 @@
     "Content inset": "Εσωτερικό περιθώριο περιεχομένου",
     "Flat: itemContentHorizontalInset unset": "Επίπεδο: itemContentHorizontalInset δεν έχει οριστεί",
     "Liquid Glass: itemContentHorizontalInset unset": "Liquid Glass: itemContentHorizontalInset δεν έχει οριστεί",
-    "itemContentHorizontalInset unset: a flat and a Liquid Glass item, normal and selected": "itemContentHorizontalInset δεν έχει οριστεί: ένα επίπεδο και ένα στοιχείο Liquid Glass, κανονικό και επιλεγμένο"
+    "itemContentHorizontalInset unset: a flat and a Liquid Glass item, normal and selected": "itemContentHorizontalInset δεν έχει οριστεί: ένα επίπεδο και ένα στοιχείο Liquid Glass, κανονικό και επιλεγμένο",
+    "Drag me": "Σύρε με",
+    "Read": "Ανάγνωση",
+    "Normal": "Κανονικό",
+    "Favor": "Αγαπημένα",
+    "Photo": "Φωτογραφία",
+    "Shop": "Κατάστημα",
+    "Video": "Βίντεο"
   },
   "ja": {
     "Previous tab (cyl_selectPreviousTab, issue #535)": "前のタブ（cyl_selectPreviousTab、issue #535）",
@@ -1964,7 +2134,14 @@
     "Content inset": "コンテンツの余白",
     "Flat: itemContentHorizontalInset unset": "フラット: itemContentHorizontalInset 未設定",
     "Liquid Glass: itemContentHorizontalInset unset": "Liquid Glass: itemContentHorizontalInset 未設定",
-    "itemContentHorizontalInset unset: a flat and a Liquid Glass item, normal and selected": "itemContentHorizontalInset 未設定: フラットと Liquid Glass の項目、通常時と選択時"
+    "itemContentHorizontalInset unset: a flat and a Liquid Glass item, normal and selected": "itemContentHorizontalInset 未設定: フラットと Liquid Glass の項目、通常時と選択時",
+    "Drag me": "ドラッグしてください",
+    "Read": "読む",
+    "Normal": "通常",
+    "Favor": "お気に入り",
+    "Photo": "写真",
+    "Shop": "ショップ",
+    "Video": "動画"
   },
   "ko": {
     "Previous tab (cyl_selectPreviousTab, issue #535)": "이전 탭 (cyl_selectPreviousTab, issue #535)",
@@ -2030,7 +2207,14 @@
     "Content inset": "콘텐츠 여백",
     "Flat: itemContentHorizontalInset unset": "플랫: itemContentHorizontalInset 설정 안 됨",
     "Liquid Glass: itemContentHorizontalInset unset": "Liquid Glass: itemContentHorizontalInset 설정 안 됨",
-    "itemContentHorizontalInset unset: a flat and a Liquid Glass item, normal and selected": "itemContentHorizontalInset 설정 안 됨: 플랫 항목과 Liquid Glass 항목, 일반 및 선택 상태"
+    "itemContentHorizontalInset unset: a flat and a Liquid Glass item, normal and selected": "itemContentHorizontalInset 설정 안 됨: 플랫 항목과 Liquid Glass 항목, 일반 및 선택 상태",
+    "Drag me": "드래그하세요",
+    "Read": "읽기",
+    "Normal": "일반",
+    "Favor": "즐겨찾기",
+    "Photo": "사진",
+    "Shop": "쇼핑",
+    "Video": "동영상"
   },
   "ar": {
     "Previous tab (cyl_selectPreviousTab, issue #535)": "علامة التبويب السابقة (cyl_selectPreviousTab، issue #535)",
@@ -2094,7 +2278,14 @@
     "Content inset": "الهامش الداخلي للمحتوى",
     "Flat: itemContentHorizontalInset unset": "مسطح: itemContentHorizontalInset غير معيّن",
     "Liquid Glass: itemContentHorizontalInset unset": "Liquid Glass: itemContentHorizontalInset غير معيّن",
-    "itemContentHorizontalInset unset: a flat and a Liquid Glass item, normal and selected": "itemContentHorizontalInset غير معيّن: عنصر مسطح وعنصر Liquid Glass، في الحالة العادية والمحددة"
+    "itemContentHorizontalInset unset: a flat and a Liquid Glass item, normal and selected": "itemContentHorizontalInset غير معيّن: عنصر مسطح وعنصر Liquid Glass، في الحالة العادية والمحددة",
+    "Drag me": "اسحبني",
+    "Read": "قراءة",
+    "Normal": "عادي",
+    "Favor": "المفضلة",
+    "Photo": "صورة",
+    "Shop": "المتجر",
+    "Video": "فيديو"
   },
   "he": {
     "Previous tab (cyl_selectPreviousTab, issue #535)": "הכרטיסייה הקודמת (cyl_selectPreviousTab, issue #535)",
@@ -2158,7 +2349,14 @@
     "Content inset": "ריווח פנימי של התוכן",
     "Flat: itemContentHorizontalInset unset": "שטוח: itemContentHorizontalInset לא הוגדר",
     "Liquid Glass: itemContentHorizontalInset unset": "Liquid Glass: itemContentHorizontalInset לא הוגדר",
-    "itemContentHorizontalInset unset: a flat and a Liquid Glass item, normal and selected": "itemContentHorizontalInset לא הוגדר: פריט שטוח ופריט Liquid Glass, במצב רגיל ובמצב נבחר"
+    "itemContentHorizontalInset unset: a flat and a Liquid Glass item, normal and selected": "itemContentHorizontalInset לא הוגדר: פריט שטוח ופריט Liquid Glass, במצב רגיל ובמצב נבחר",
+    "Drag me": "גרור אותי",
+    "Read": "קריאה",
+    "Normal": "רגיל",
+    "Favor": "מועדפים",
+    "Photo": "תמונה",
+    "Shop": "חנות",
+    "Video": "וידאו"
   },
   "hi": {
     "Previous tab (cyl_selectPreviousTab, issue #535)": "पिछला टैब (cyl_selectPreviousTab, issue #535)",
@@ -2222,7 +2420,14 @@
     "Content inset": "सामग्री इनसेट",
     "Flat: itemContentHorizontalInset unset": "फ़्लैट: itemContentHorizontalInset सेट नहीं",
     "Liquid Glass: itemContentHorizontalInset unset": "Liquid Glass: itemContentHorizontalInset सेट नहीं",
-    "itemContentHorizontalInset unset: a flat and a Liquid Glass item, normal and selected": "itemContentHorizontalInset सेट नहीं: एक फ़्लैट और एक Liquid Glass आइटम, सामान्य और चयनित"
+    "itemContentHorizontalInset unset: a flat and a Liquid Glass item, normal and selected": "itemContentHorizontalInset सेट नहीं: एक फ़्लैट और एक Liquid Glass आइटम, सामान्य और चयनित",
+    "Drag me": "मुझे ड्रैग करें",
+    "Read": "पढ़ें",
+    "Normal": "सामान्य",
+    "Favor": "पसंदीदा",
+    "Photo": "फ़ोटो",
+    "Shop": "शॉप",
+    "Video": "वीडियो"
   },
   "th": {
     "Previous tab (cyl_selectPreviousTab, issue #535)": "แท็บก่อนหน้า (cyl_selectPreviousTab, issue #535)",
@@ -2286,7 +2491,14 @@
     "Content inset": "ระยะขอบเนื้อหา",
     "Flat: itemContentHorizontalInset unset": "แบบแบน: itemContentHorizontalInset ไม่ได้ตั้งค่า",
     "Liquid Glass: itemContentHorizontalInset unset": "Liquid Glass: itemContentHorizontalInset ไม่ได้ตั้งค่า",
-    "itemContentHorizontalInset unset: a flat and a Liquid Glass item, normal and selected": "itemContentHorizontalInset ไม่ได้ตั้งค่า: รายการแบบแบนและรายการ Liquid Glass ทั้งสถานะปกติและที่เลือก"
+    "itemContentHorizontalInset unset: a flat and a Liquid Glass item, normal and selected": "itemContentHorizontalInset ไม่ได้ตั้งค่า: รายการแบบแบนและรายการ Liquid Glass ทั้งสถานะปกติและที่เลือก",
+    "Drag me": "ลากฉัน",
+    "Read": "อ่าน",
+    "Normal": "ปกติ",
+    "Favor": "รายการโปรด",
+    "Photo": "รูปภาพ",
+    "Shop": "ร้านค้า",
+    "Video": "วิดีโอ"
   },
   "tr": {
     "Previous tab (cyl_selectPreviousTab, issue #535)": "Önceki sekme (cyl_selectPreviousTab, issue #535)",
@@ -2350,7 +2562,14 @@
     "Content inset": "İçerik iç boşluğu",
     "Flat: itemContentHorizontalInset unset": "Düz: itemContentHorizontalInset ayarlanmadı",
     "Liquid Glass: itemContentHorizontalInset unset": "Liquid Glass: itemContentHorizontalInset ayarlanmadı",
-    "itemContentHorizontalInset unset: a flat and a Liquid Glass item, normal and selected": "itemContentHorizontalInset ayarlanmadı: düz bir öğe ve bir Liquid Glass öğesi, normal ve seçili"
+    "itemContentHorizontalInset unset: a flat and a Liquid Glass item, normal and selected": "itemContentHorizontalInset ayarlanmadı: düz bir öğe ve bir Liquid Glass öğesi, normal ve seçili",
+    "Drag me": "Beni sürükle",
+    "Read": "Oku",
+    "Normal": "Normal",
+    "Favor": "Favoriler",
+    "Photo": "Fotoğraf",
+    "Shop": "Mağaza",
+    "Video": "Video"
   },
   "vi": {
     "Previous tab (cyl_selectPreviousTab, issue #535)": "Tab trước (cyl_selectPreviousTab, issue #535)",
@@ -2414,7 +2633,14 @@
     "Content inset": "Lề nội dung",
     "Flat: itemContentHorizontalInset unset": "Phẳng: itemContentHorizontalInset chưa đặt",
     "Liquid Glass: itemContentHorizontalInset unset": "Liquid Glass: itemContentHorizontalInset chưa đặt",
-    "itemContentHorizontalInset unset: a flat and a Liquid Glass item, normal and selected": "itemContentHorizontalInset chưa đặt: một mục phẳng và một mục Liquid Glass, bình thường và được chọn"
+    "itemContentHorizontalInset unset: a flat and a Liquid Glass item, normal and selected": "itemContentHorizontalInset chưa đặt: một mục phẳng và một mục Liquid Glass, bình thường và được chọn",
+    "Drag me": "Kéo tôi",
+    "Read": "Đọc",
+    "Normal": "Bình thường",
+    "Favor": "Yêu thích",
+    "Photo": "Ảnh",
+    "Shop": "Cửa hàng",
+    "Video": "Video"
   },
   "id": {
     "Previous tab (cyl_selectPreviousTab, issue #535)": "Tab sebelumnya (cyl_selectPreviousTab, issue #535)",
@@ -2478,7 +2704,14 @@
     "Content inset": "Inset konten",
     "Flat: itemContentHorizontalInset unset": "Datar: itemContentHorizontalInset tidak diatur",
     "Liquid Glass: itemContentHorizontalInset unset": "Liquid Glass: itemContentHorizontalInset tidak diatur",
-    "itemContentHorizontalInset unset: a flat and a Liquid Glass item, normal and selected": "itemContentHorizontalInset tidak diatur: satu item datar dan satu item Liquid Glass, normal dan terpilih"
+    "itemContentHorizontalInset unset: a flat and a Liquid Glass item, normal and selected": "itemContentHorizontalInset tidak diatur: satu item datar dan satu item Liquid Glass, normal dan terpilih",
+    "Drag me": "Seret saya",
+    "Read": "Baca",
+    "Normal": "Normal",
+    "Favor": "Favorit",
+    "Photo": "Foto",
+    "Shop": "Toko",
+    "Video": "Video"
   },
   "ms": {
     "Previous tab (cyl_selectPreviousTab, issue #535)": "Tab sebelumnya (cyl_selectPreviousTab, issue #535)",
@@ -2542,6 +2775,13 @@
     "Content inset": "Inset kandungan",
     "Flat: itemContentHorizontalInset unset": "Rata: itemContentHorizontalInset tidak ditetapkan",
     "Liquid Glass: itemContentHorizontalInset unset": "Liquid Glass: itemContentHorizontalInset tidak ditetapkan",
-    "itemContentHorizontalInset unset: a flat and a Liquid Glass item, normal and selected": "itemContentHorizontalInset tidak ditetapkan: satu item rata dan satu item Liquid Glass, biasa dan dipilih"
+    "itemContentHorizontalInset unset: a flat and a Liquid Glass item, normal and selected": "itemContentHorizontalInset tidak ditetapkan: satu item rata dan satu item Liquid Glass, biasa dan dipilih",
+    "Drag me": "Seret saya",
+    "Read": "Baca",
+    "Normal": "Biasa",
+    "Favor": "Kegemaran",
+    "Photo": "Foto",
+    "Shop": "Kedai",
+    "Video": "Video"
   }
 }

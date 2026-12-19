@@ -246,7 +246,7 @@
     },
     {
       "name": "cyl_l10n_e4858945d500",
-      "value": "Drag me"
+      "value": "Faites-moi glisser"
     },
     {
       "name": "cyl_l10n_1df2c55ec760",
@@ -275,6 +275,10 @@
     {
       "name": "cyl_l10n_7e0a1ad9a767",
       "value": "Fondu entrant une fois"
+    },
+    {
+      "name": "cyl_l10n_4570a22d0dec",
+      "value": "Favoris"
     },
     {
       "name": "cyl_l10n_cea22048a266",
@@ -445,6 +449,10 @@
       "value": "Missing file item"
     },
     {
+      "name": "cyl_l10n_d3da97e2d9ae",
+      "value": "More"
+    },
+    {
       "name": "cyl_l10n_f52beaaf8a8d",
       "value": "Multi-color animated icon"
     },
@@ -537,6 +545,10 @@
       "value": "Pause"
     },
     {
+      "name": "cyl_l10n_c03d53b70feb",
+      "value": "Photo"
+    },
+    {
       "name": "cyl_l10n_4cd841320762",
       "value": "Plain"
     },
@@ -586,7 +598,7 @@
     },
     {
       "name": "cyl_l10n_7a1a5f3e79fd",
-      "value": "Read"
+      "value": "Lire"
     },
     {
       "name": "cyl_l10n_a95f3e2c8ee2",
@@ -715,6 +727,10 @@
     {
       "name": "cyl_l10n_b10d33d5ad4d",
       "value": "Secousse, arrêtée par « Réduire les animations »"
+    },
+    {
+      "name": "cyl_l10n_9f82518d468b",
+      "value": "Boutique"
     },
     {
       "name": "cyl_l10n_6cbe015b00fb",
@@ -847,6 +863,10 @@
     {
       "name": "cyl_l10n_b3b24a4aa597",
       "value": "Veto: on"
+    },
+    {
+      "name": "cyl_l10n_34e2d1989a1d",
+      "value": "Vidéo"
     },
     {
       "name": "cyl_l10n_c44b7c4d0973",

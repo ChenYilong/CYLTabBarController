@@ -198,7 +198,7 @@
     },
     {
       "name": "cyl_l10n_f13fc5d66d83",
-      "value": "控制器讀數、對齊、邊距、附件尺寸、圖示隱藏、拖動否決、停止與最後一影格"
+      "value": "控制器讀數、對齊、邊距、附加圖示尺寸、圖示隱藏、拖曳否決、停止與最後一幀"
     },
     {
       "name": "cyl_l10n_158b3b19e868",
@@ -246,7 +246,7 @@
     },
     {
       "name": "cyl_l10n_e4858945d500",
-      "value": "Drag me"
+      "value": "拖曳我"
     },
     {
       "name": "cyl_l10n_1df2c55ec760",
@@ -275,6 +275,10 @@
     {
       "name": "cyl_l10n_7e0a1ad9a767",
       "value": "淡入一次"
+    },
+    {
+      "name": "cyl_l10n_4570a22d0dec",
+      "value": "收藏"
     },
     {
       "name": "cyl_l10n_cea22048a266",
@@ -306,27 +310,27 @@
     },
     {
       "name": "cyl_l10n_835678d37ec7",
-      "value": "HarmonyOS parity batch 1"
+      "value": "鴻蒙對齊第 1 批"
     },
     {
       "name": "cyl_l10n_70117ddf9603",
-      "value": "HarmonyOS parity batch 2"
+      "value": "鴻蒙對齊第 2 批"
     },
     {
       "name": "cyl_l10n_ce376f0f83a7",
-      "value": "HarmonyOS parity batch 3"
+      "value": "鴻蒙對齊第 3 批"
     },
     {
       "name": "cyl_l10n_98720734820f",
-      "value": "HarmonyOS parity batch 4"
+      "value": "鴻蒙對齊第 4 批"
     },
     {
       "name": "cyl_l10n_64c68c9f1564",
-      "value": "HarmonyOS parity batch 5"
+      "value": "鴻蒙對齊第 5 批"
     },
     {
       "name": "cyl_l10n_dfc71eadb93f",
-      "value": "HarmonyOS 對齊批次 2 至 5"
+      "value": "鴻蒙對齊第 2 至 5 批"
     },
     {
       "name": "cyl_l10n_d3616a0a736b",
@@ -445,6 +449,10 @@
       "value": "Missing file item"
     },
     {
+      "name": "cyl_l10n_d3da97e2d9ae",
+      "value": "更多"
+    },
+    {
       "name": "cyl_l10n_f52beaaf8a8d",
       "value": "Multi-color animated icon"
     },
@@ -470,7 +478,7 @@
     },
     {
       "name": "cyl_l10n_960b44c579bc",
-      "value": "Normal"
+      "value": "一般"
     },
     {
       "name": "cyl_l10n_b2ee912b91d6",
@@ -537,6 +545,10 @@
       "value": "暫停"
     },
     {
+      "name": "cyl_l10n_c03d53b70feb",
+      "value": "照片"
+    },
+    {
       "name": "cyl_l10n_4cd841320762",
       "value": "Plain"
     },
@@ -586,7 +598,7 @@
     },
     {
       "name": "cyl_l10n_7a1a5f3e79fd",
-      "value": "Read"
+      "value": "讀取"
     },
     {
       "name": "cyl_l10n_a95f3e2c8ee2",
@@ -638,7 +650,7 @@
     },
     {
       "name": "cyl_l10n_251f28c83b2b",
-      "value": "Resting progress, last frame, pause / resume, countdown, badge space, glass alphas and stack dividers"
+      "value": "靜止進度、最後一幀、暫停 / 恢復、倒數計時、角標空間、玻璃透明度與堆疊分隔線"
     },
     {
       "name": "cyl_l10n_92b09c7c48c5",
@@ -715,6 +727,10 @@
     {
       "name": "cyl_l10n_b10d33d5ad4d",
       "value": "抖動，開啟「減少動態效果」時停止"
+    },
+    {
+      "name": "cyl_l10n_9f82518d468b",
+      "value": "商城"
     },
     {
       "name": "cyl_l10n_6cbe015b00fb",
@@ -847,6 +863,10 @@
     {
       "name": "cyl_l10n_b3b24a4aa597",
       "value": "Veto: on"
+    },
+    {
+      "name": "cyl_l10n_34e2d1989a1d",
+      "value": "影片"
     },
     {
       "name": "cyl_l10n_c44b7c4d0973",
@@ -1022,7 +1042,7 @@
     },
     {
       "name": "cyl_l10n_4401592e8970",
-      "value": "drag veto and cancelled end"
+      "value": "拖曳否決與取消結束"
     },
     {
       "name": "cyl_l10n_22bc72eccb53",
@@ -1094,7 +1114,7 @@
     },
     {
       "name": "cyl_l10n_b23cfde24bbb",
-      "value": "layout props alignment, content insets, accessory size, icon hidden, drag moves view"
+      "value": "佈局屬性 alignment、內容邊距、附加圖示尺寸、圖示隱藏、拖曳移動視圖"
     },
     {
       "name": "cyl_l10n_dc1d71bbb5c4",
@@ -1126,7 +1146,7 @@
     },
     {
       "name": "cyl_l10n_396d0b4182a1",
-      "value": "parent-readable item state on the controller"
+      "value": "控制器上父元件可讀取的條目狀態"
     },
     {
       "name": "cyl_l10n_ac7938d40cfc",
@@ -1222,7 +1242,7 @@
     },
     {
       "name": "cyl_l10n_93d5c9f6511d",
-      "value": "stopAnimation and showAnimationLastFrame"
+      "value": "stopAnimation 與 showAnimationLastFrame"
     },
     {
       "name": "cyl_l10n_c4376b477be8",
