@@ -948,7 +948,7 @@ export struct CYLAnimatedItemView {
   @Prop alignment: CYLAnimatedItemAlignmentValue = 0;
   @Prop contentInsetTop: number = 0;
   @Prop contentInsetBottom: number = 0;
-  // [EN] `contentInsetLeft` and `contentInsetRight` are the physical left and right edges (not leading and trailing: they do not swap in a right-to-left layout). [CN] `contentInsetLeft` 与 `contentInsetRight` 是物理的左、右边（不是前缘与后缘：从右到左的布局中不会互换）。
+  // [EN] `contentInsetLeft` and `contentInsetRight` are the physical left and right edges (the code does not mirror them); not run in a right-to-left layout. [CN] `contentInsetLeft` 与 `contentInsetRight` 是物理的左、右边（代码不做镜像）；没有在从右到左的布局中运行过）。
   @Prop contentInsetLeft: number = 0;
   @Prop contentInsetRight: number = 0;
   @Prop accessoryWidth: number = 0;
