@@ -7,17 +7,14 @@ import {
 const CYL_PARITY_LOTTIE: string = 'lottie/green_lottie_tab_home.json';
 
 /**
- * [EN] HarmonyOS parity batches 2 to 5, one page for the members that no `entry` page used: the controller readout
+ * [EN] HarmonyOS parity batches 2 to 5, one page that shows the members of these batches together: the controller readout
  *      (`animationReady`, `animationFailed`, `animationRestartCount`, `countdownState`, `countdownRemainingSeconds`), the layout props
  *      (`alignment`, `contentInset…`, `accessoryWidth` / `accessoryHeight`, `iconHidden`, `dragMovesView`), the drag callbacks
- *      (`shouldBeginDrag`, `onItemDragEndWithCancel`) and `stopAnimation()` / `showAnimationLastFrame()`. Built with hvigor. The Windows session drove
- *      this page by hand (uitest, x86_64 emulator) on 2026-12-20: the countdown (Start 5 s, Read, the refresh at the finish, Reset), the alignment, inset, accessory and icon items,
- *      the drag and veto items, and the stop / last frame / restart items. No ohosTest drives this page; the ParityBatch2 to 5 demo pages and their `ParityBatchN.test` cover the same members.
- *      Open it with `cylScreen parity-batch-2-5`. Every control and value has an id (`cyl-all-pN-*`) for the emulator check.
- * [CN] 鸿蒙对等批次 2 至 5：一个页面集中展示此前没有 `entry` 页面使用的成员：控制器读数、布局属性、拖动回调、
- *      `stopAnimation()` / `showAnimationLastFrame()`。已用 hvigor 编译。Windows 会话于 2026-12-20 在 x86_64 模拟器上用 uitest 手动操作过本页：倒计时（Start 5 s、Read、结束时的刷新、Reset）、
- *      对齐、内边距、附件与图标条目、拖动与否决条目，以及停止 / 最后一帧 / 重新开始条目。没有 ohosTest 驱动本页；ParityBatch2 至 5 的演示页及其 `ParityBatchN.test` 覆盖相同的成员。
- *      用 `cylScreen parity-batch-2-5` 打开。每个控件与数值都有 id（`cyl-all-pN-*`），供模拟器检查使用。
+ *      (`shouldBeginDrag`, `onItemDragEndWithCancel`) and `stopAnimation()` / `showAnimationLastFrame()`. No ohosTest drives this page; the ParityBatch2 to 5 demo pages and their `ParityBatchN.test` cover the same members.
+ *      Open it with `cylScreen parity-batch-2-5`. Every control and value has an id (`cyl-all-pN-*`), except the Back button (`cyl-back`), for the emulator check.
+ * [CN] 鸿蒙对等批次 2 至 5：一个页面集中展示这些批次的成员：控制器读数、布局属性、拖动回调、
+ *      `stopAnimation()` / `showAnimationLastFrame()`。没有 ohosTest 驱动本页；ParityBatch2 至 5 的演示页及其 `ParityBatchN.test` 覆盖相同的成员。
+ *      用 `cylScreen parity-batch-2-5` 打开。除返回按钮（`cyl-back`）外，每个控件与数值都有 id（`cyl-all-pN-*`），供模拟器检查使用。
  */
 @Entry
 @Component

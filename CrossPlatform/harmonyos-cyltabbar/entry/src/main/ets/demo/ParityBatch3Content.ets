@@ -172,7 +172,7 @@ export struct ParityBatch3Content {
     this.edgeGaps = this.gapsOf(tree, 'Edges');
     this.edgesSize = `${this.px(this.rectOf('cyl-p3-edges').size.width)} / ${this.px(this.rectOf('cyl-p3-edges').size.height)}`;
     // [EN] The size (px) of each one-sided inset item, then of its reference without insets (same title): "w h ; w h ; ...", 8 pairs. [CN] 每个单边内边距条目的尺寸（px），然后是同标题、无内边距的参照条目的尺寸：“w h ; w h ; ...”，共 8 对。
-    this.sideSizes = ['top', 'bottom', 'leading', 'trailing', 'ref-top', 'ref-bottom', 'ref-leading', 'ref-trailing']
+    this.sideSizes = ['top', 'bottom', 'left', 'right', 'ref-top', 'ref-bottom', 'ref-left', 'ref-right']
       .map((name: string) => `${this.px(this.rectOf('cyl-p3-side-' + name).size.width)} ${this.px(this.rectOf('cyl-p3-side-' + name).size.height)}`).join(' ; ');
     this.insetW = this.px(this.rectOf('cyl-p3-inset').size.width);
     this.insetH = this.px(this.rectOf('cyl-p3-inset').size.height);
@@ -184,7 +184,7 @@ export struct ParityBatch3Content {
     this.accSmallH = this.px(this.rectOf('cyl-p3-accessory-small').size.height);
     this.accDefaultW = this.px(this.rectOf('cyl-p3-accessory-default').size.width);
     this.accDefaultH = this.px(this.rectOf('cyl-p3-accessory-default').size.height);
-    // [EN] The sizes (px) of the accessory images and of the default accessory box: "w h ; w h ; w h ; w h" (80 x 60, small, default, default box); the component tree clips what is off screen, the layout rectangle does not. [CN] 附件图片与默认附件框的尺寸（px）：“w h ; w h ; w h ; w h”（80 x 60、小、默认、默认框）；组件树会裁掉屏幕外的部分，布局矩形不会。
+    // [EN] The sizes (px) of the accessory images and of the default accessory box: "w h ; w h ; w h ; w h" (80 x 60, small, default, default box); the UI driver only finds components that are on screen, the layout rectangle does not depend on that. [CN] 附件图片与默认附件框的尺寸（px）：“w h ; w h ; w h ; w h”（80 x 60、小、默认、默认框）；UI 驱动只能找到屏幕上的组件，而布局矩形与此无关。
     this.accImages = ['cyl-p3-accessory-accessory-image', 'cyl-p3-accessory-small-accessory-image', 'cyl-p3-accessory-default-accessory-image', 'cyl-p3-accessory-default-accessory']
       .map((id: string) => `${this.px(this.rectOf(id).size.width)} ${this.px(this.rectOf(id).size.height)}`).join(' ; ');
     this.hiddenW = this.px(this.rectOf('cyl-p3-icon-hidden').size.width);
@@ -310,8 +310,8 @@ export struct ParityBatch3Content {
         Row({ space: 12 }) {
           CYLAnimatedItemView({ itemTitle: CYLLocalizedString('Top'), sizesToContent: true }).id('cyl-p3-side-ref-top')
           CYLAnimatedItemView({ itemTitle: CYLLocalizedString('Bottom'), sizesToContent: true }).id('cyl-p3-side-ref-bottom')
-          CYLAnimatedItemView({ itemTitle: CYLLocalizedString('Lead'), sizesToContent: true }).id('cyl-p3-side-ref-leading')
-          CYLAnimatedItemView({ itemTitle: CYLLocalizedString('Trail'), sizesToContent: true }).id('cyl-p3-side-ref-trailing')
+          CYLAnimatedItemView({ itemTitle: CYLLocalizedString('Left'), sizesToContent: true }).id('cyl-p3-side-ref-left')
+          CYLAnimatedItemView({ itemTitle: CYLLocalizedString('Right'), sizesToContent: true }).id('cyl-p3-side-ref-right')
         }
         .padding({ left: 16 })
         this.value({ label: CYLLocalizedString('inset items, then the same items without insets: w h (px)'), value: this.sideSizes, id: 'cyl-p3-side-sizes' })
@@ -322,8 +322,8 @@ export struct ParityBatch3Content {
         Row({ space: 12 }) {
           CYLAnimatedItemView({ itemTitle: CYLLocalizedString('Top'), sizesToContent: true, contentInsetTop: CYL_P3_SIDE_TOP }).id('cyl-p3-side-top')
           CYLAnimatedItemView({ itemTitle: CYLLocalizedString('Bottom'), sizesToContent: true, contentInsetBottom: CYL_P3_SIDE_TOP }).id('cyl-p3-side-bottom')
-          CYLAnimatedItemView({ itemTitle: CYLLocalizedString('Lead'), sizesToContent: true, contentInsetLeft: CYL_P3_SIDE_LEFT }).id('cyl-p3-side-leading')
-          CYLAnimatedItemView({ itemTitle: CYLLocalizedString('Trail'), sizesToContent: true, contentInsetRight: CYL_P3_SIDE_LEFT }).id('cyl-p3-side-trailing')
+          CYLAnimatedItemView({ itemTitle: CYLLocalizedString('Left'), sizesToContent: true, contentInsetLeft: CYL_P3_SIDE_LEFT }).id('cyl-p3-side-left')
+          CYLAnimatedItemView({ itemTitle: CYLLocalizedString('Right'), sizesToContent: true, contentInsetRight: CYL_P3_SIDE_LEFT }).id('cyl-p3-side-right')
         }
         .padding({ left: 16 })
 

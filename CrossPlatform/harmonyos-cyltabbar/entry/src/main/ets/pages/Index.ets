@@ -1080,38 +1080,37 @@ struct Index {
         action: () => this.push('pages/ParityBatch1', {} as DemoPushParams),
       } as DemoRow] } as DemoSection] : []),
       // [EN] HarmonyOS parity batch 2: parent-readable item state on the controller, on one page for the emulator check and for ParityBatch2.test.
-      // [CN] 鸿蒙对等批次 2：用于模拟器检查与 ParityBatch2.test 的页面。
+      // [CN] 鸿蒙对等批次 2：控制器上父组件可读取的条目状态，放在一个页面上，用于模拟器检查与 ParityBatch2.test。
       ...(page === DEMO_CITY ? [{ title: CYLLocalizedString('HarmonyOS parity batch 2'), rows: [{
         id: 'parity-batch-2', title: CYLLocalizedString('HarmonyOS parity batch 2'),
         subtitle: CYLLocalizedString('parent-readable item state on the controller'),
         action: () => this.push('pages/ParityBatch2', {} as DemoPushParams),
       } as DemoRow] } as DemoSection] : []),
       // [EN] HarmonyOS parity batch 3: layout props alignment, content insets, accessory size, icon hidden, drag moves view, on one page for the emulator check and for ParityBatch3.test.
-      // [CN] 鸿蒙对等批次 3：用于模拟器检查与 ParityBatch3.test 的页面。
+      // [CN] 鸿蒙对等批次 3：布局属性 alignment、内边距、附件尺寸、图标隐藏、拖动移动视图，放在一个页面上，用于模拟器检查与 ParityBatch3.test。
       ...(page === DEMO_CITY ? [{ title: CYLLocalizedString('HarmonyOS parity batch 3'), rows: [{
         id: 'parity-batch-3', title: CYLLocalizedString('HarmonyOS parity batch 3'),
         subtitle: CYLLocalizedString('layout props alignment, content insets, accessory size, icon hidden, drag moves view'),
         action: () => this.push('pages/ParityBatch3', {} as DemoPushParams),
       } as DemoRow] } as DemoSection] : []),
       // [EN] HarmonyOS parity batch 4: drag veto and cancelled end, on one page for the emulator check and for ParityBatch4.test.
-      // [CN] 鸿蒙对等批次 4：用于模拟器检查与 ParityBatch4.test 的页面。
+      // [CN] 鸿蒙对等批次 4：拖动否决与取消结束，放在一个页面上，用于模拟器检查与 ParityBatch4.test。
       ...(page === DEMO_CITY ? [{ title: CYLLocalizedString('HarmonyOS parity batch 4'), rows: [{
         id: 'parity-batch-4', title: CYLLocalizedString('HarmonyOS parity batch 4'),
         subtitle: CYLLocalizedString('drag veto and cancelled end'),
         action: () => this.push('pages/ParityBatch4', {} as DemoPushParams),
       } as DemoRow] } as DemoSection] : []),
       // [EN] HarmonyOS parity batch 5: stopAnimation and showAnimationLastFrame, on one page for the emulator check and for ParityBatch5.test.
-      // [CN] 鸿蒙对等批次 5：用于模拟器检查与 ParityBatch5.test 的页面。
+      // [CN] 鸿蒙对等批次 5：stopAnimation 与 showAnimationLastFrame，放在一个页面上，用于模拟器检查与 ParityBatch5.test。
       ...(page === DEMO_CITY ? [{ title: CYLLocalizedString('HarmonyOS parity batch 5'), rows: [{
         id: 'parity-batch-5', title: CYLLocalizedString('HarmonyOS parity batch 5'),
         subtitle: CYLLocalizedString('stopAnimation and showAnimationLastFrame'),
         action: () => this.push('pages/ParityBatch5', {} as DemoPushParams),
       } as DemoRow] } as DemoSection] : []),
       // [EN] HarmonyOS parity batches 2 to 5: the controller readout, layout props, drag callbacks and stop / last frame (built). The members are covered by the `ParityBatchN`
-      //      ohosTests on the per-batch pages (`ParityBatch2` to `ParityBatch5`); no ohosTest drives this combined page; the Windows session drove it by hand (uitest, x86_64 emulator)
-      //      on 2026-12-20.
+      //      ohosTests on the per-batch pages (`ParityBatch2` to `ParityBatch5`); no ohosTest drives this combined page.
       // [CN] 鸿蒙对等批次 2 至 5：控制器读数、布局属性、拖动回调与停止 / 最后一帧（已编译）。这些成员由各批次页面（`ParityBatch2` 至 `ParityBatch5`）上的
-      //      `ParityBatchN` ohosTest 覆盖；没有 ohosTest 驱动本合并页面；Windows 会话于 2026-12-20 在 x86_64 模拟器上用 uitest 手动操作过它。
+      //      `ParityBatchN` ohosTest 覆盖；没有 ohosTest 驱动本合并页面。
       ...(page === DEMO_CITY ? [{ title: CYLLocalizedString('HarmonyOS parity batches 2 to 5'), rows: [{
         id: 'parity-batch-2-5', title: CYLLocalizedString('HarmonyOS parity batches 2 to 5'),
         subtitle: CYLLocalizedString('Controller readout, alignment, insets, accessory size, icon hidden, drag veto, stop and last frame'),
