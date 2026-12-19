@@ -284,6 +284,14 @@ export interface CYLAnimatedItemPlayback {
    * [CN] 已在 Mate 70 Pro 模拟器验证（2026-12-19，entry 的 ParityBatch1 页面）。未选中条目停留的进度（0...1，对应 iOS / Android `animationRestingProgress`）。缺省为 0。
    */
   restingProgress?: number;
+  /**
+   * [EN] Written statically, UNVERIFIED on HarmonyOS. A change of `holdToken` stops the player at `holdProgress` (0...1, clamped):
+   *      0 is `stopAnimation()`, 1 is `showAnimationLastFrame()`. Absent = 0. A restart in the same update wins.
+   * [CN] 静态编写，在 HarmonyOS 上未验证。`holdToken` 变化时播放器停在 `holdProgress`（0...1，会被限制）：0 即 `stopAnimation()`，
+   *      1 即 `showAnimationLastFrame()`。缺省为 0。同一次更新中的重播优先。
+   */
+  holdToken?: number;
+  holdProgress?: number;
 }
 
 /**
@@ -327,6 +335,8 @@ export class CYLAnimatedItemPlaybackDriver {
     }
     if (playback.restartToken !== last.restartToken) {
       player.play();
+    } else if ((playback.holdToken ?? 0) !== (last.holdToken ?? 0)) {
+      player.stopAtProgress(Math.min(1, Math.max(0, playback.holdProgress ?? 0)));
     } else if (playback.selected !== last.selected) {
       if (playback.selected) {
         CYLAnimatedItemPlaybackDriver.playSelected(player, playback);
@@ -368,7 +378,8 @@ export class CYLAnimatedItemPlaybackDriver {
   private static copy(playback: CYLAnimatedItemPlayback): CYLAnimatedItemPlayback {
     return {
       selected: playback.selected, speed: playback.speed, loops: playback.loops, restartToken: playback.restartToken,
-      showsLastFrameWhenSelected: playback.showsLastFrameWhenSelected, restingProgress: playback.restingProgress
+      showsLastFrameWhenSelected: playback.showsLastFrameWhenSelected, restingProgress: playback.restingProgress,
+      holdToken: playback.holdToken, holdProgress: playback.holdProgress
     };
   }
 }
