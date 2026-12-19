@@ -1,14 +1,20 @@
 // [EN] Static check of the parity batches 2 to 5 demo page: it is registered, reachable from Index, and uses every member it is meant to
-//      exercise, each control with an id. It does not run the page (that needs the emulator).
+//      exercise, each control with an id. Every assertion reads the page source with its comments removed (the header comment names every
+//      member), and a member counts only when the code uses it (a call, a property read or a prop of the item), not when a displayed text names it.
+//      It does not run the page (that needs the emulator).
 //      Node 22.18+: node --test CrossPlatform/harmonyos-cyltabbar/entry/test/ParityBatch2to5.test.mjs
-// [CN] 对等批次 2 至 5 演示页的静态检查：页面已注册、可从 Index 进入，并使用它要演示的每个成员，每个控件都有 id。不运行页面（需要模拟器）。
+// [CN] 对等批次 2 至 5 演示页的静态检查：页面已注册、可从 Index 进入，并使用它要演示的每个成员，每个控件都有 id。每条断言读取去掉注释后的页面源码
+//      （头部注释列出了每个成员），成员只有在代码中被使用（调用、属性读取或条目的属性）才算数，显示文字中提到不算。不运行页面（需要模拟器）。
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
+import { cylSourceCode } from './cyl-source-text.mjs';
 
 const read = (p) => readFile(new URL(p, import.meta.url), 'utf8');
-const page = await read('../src/main/ets/pages/ParityBatch2to5.ets');
-const index = await read('../src/main/ets/pages/Index.ets');
+const rawPage = await read('../src/main/ets/pages/ParityBatch2to5.ets');
+const page = cylSourceCode(rawPage); // comments removed, string literals kept (ids)
+const pageCode = cylSourceCode(rawPage, { blankStrings: true }); // comments and the text of string literals removed
+const index = cylSourceCode(await read('../src/main/ets/pages/Index.ets'));
 const pages = JSON.parse(await read('../src/main/resources/base/profile/main_pages.json'));
 
 test('the page is registered and reachable', () => {
@@ -16,13 +22,29 @@ test('the page is registered and reachable', () => {
   assert.ok(index.includes("this.push('pages/ParityBatch2to5'"));
 });
 
-test('the page uses every member of batches 2 to 5', () => {
-  const members = [
-    'animationReady', 'animationFailed', 'animationRestartCount', 'countdownState', 'countdownRemainingSeconds',
-    'alignment: CYLAnimatedItemAlignment.Leading', 'contentInsetTop', 'contentInsetLeft', 'accessoryWidth', 'accessoryHeight',
-    'iconHidden: true', 'dragMovesView: true', 'shouldBeginDrag', 'onItemDragEndWithCancel', 'stopAnimation()', 'showAnimationLastFrame()',
-  ];
-  for (const m of members) assert.ok(page.includes(m), `uses ${m}`);
+// [EN] One entry per member: the pattern matches the usage in the page code (a property read, a prop of the item, a call or a callback prop).
+// [CN] 每个成员一条：正则匹配页面代码中的使用方式（属性读取、条目的属性、调用或回调属性）。
+const MEMBERS = {
+  animationReady: /\.animationReady\b/,
+  animationFailed: /\.animationFailed\b/,
+  animationRestartCount: /\.animationRestartCount\b/,
+  countdownState: /\.countdownState\b/,
+  countdownRemainingSeconds: /\.countdownRemainingSeconds\b/,
+  'alignment: Leading': /\balignment:\s*CYLAnimatedItemAlignment\.Leading\b/,
+  contentInsetTop: /\bcontentInsetTop:\s*8\b/,
+  contentInsetLeft: /\bcontentInsetLeft:\s*16\b/,
+  accessoryWidth: /\baccessoryWidth:\s*28\b/,
+  accessoryHeight: /\baccessoryHeight:\s*28\b/,
+  'iconHidden: true': /\biconHidden:\s*true\b/,
+  'dragMovesView: true': /\bdragMovesView:\s*true\b/,
+  shouldBeginDrag: /\bshouldBeginDrag:\s*\(\)\s*=>/,
+  onItemDragEndWithCancel: /\bonItemDragEndWithCancel:\s*\(/,
+  'stopAnimation()': /\.stopAnimation\(\)/,
+  'showAnimationLastFrame()': /\.showAnimationLastFrame\(\)/,
+};
+
+test('the page code uses every member of batches 2 to 5', () => {
+  for (const [name, usage] of Object.entries(MEMBERS)) assert.match(pageCode, usage, `the code uses ${name}`);
 });
 
 const PAGE_IDS = ['cyl-all-p2-readout-item', 'cyl-all-p2-read', 'cyl-all-p2-restart', 'cyl-all-p2-readout', 'cyl-all-p2-countdown', 'cyl-all-p2-cd-start',
@@ -30,21 +52,29 @@ const PAGE_IDS = ['cyl-all-p2-readout-item', 'cyl-all-p2-read', 'cyl-all-p2-rest
   'cyl-all-p3-inset-8-16', 'cyl-all-p3-accessory-18', 'cyl-all-p3-accessory-28', 'cyl-all-p3-icon-shown', 'cyl-all-p3-icon-hidden', 'cyl-all-p4-drag-item',
   'cyl-all-p4-veto', 'cyl-all-p4-drag-log', 'cyl-all-p5-hold-item', 'cyl-all-p5-stop', 'cyl-all-p5-last', 'cyl-all-p5-restart'];
 
-test('the page has exactly the expected ids, each with the cyl-all-pN- prefix', () => {
-  const own = [...page.matchAll(/\.id\('(cyl-[^']+)'\)/g)].map((m) => m[1]).filter((id) => id !== 'cyl-back');
-  for (const id of own) assert.match(id, /^cyl-all-p[2-5]-/, `${id} has the prefix`);
+const idCalls = (source) => [...source.matchAll(/\.id\('([^']+)'\)/g)].map((m) => m[1]);
+
+test('the page sets exactly the expected ids with .id(), each once, and cyl-back separately', () => {
+  const calls = idCalls(page);
+  assert.equal(calls.filter((id) => id === 'cyl-back').length, 1, 'cyl-back is set once');
+  const own = calls.filter((id) => id !== 'cyl-back');
   assert.deepEqual([...own].sort(), [...PAGE_IDS].sort());
+  for (const id of PAGE_IDS) assert.equal(own.filter((x) => x === id).length, 1, `${id} is set once`);
 });
 
-// [EN] The ids of this page all start with `cyl-all-pN-`, except `cyl-back`, which the test skips, so none of them equals an id of the per-batch Content pages that the ohosTest
-//      suites look up (`cyl-p2-restart`, `cyl-p3-icon-hidden`, ...).
-// [CN] 本页的 id 全部以 `cyl-all-pN-` 开头（`cyl-back` 除外，测试跳过它），因此与 ohosTest 用例查找的各批次 Content 页面的 id（`cyl-p2-restart`、`cyl-p3-icon-hidden` 等）都不相同。
+test('no string with the cyl-all-pN- prefix in the code is outside the .id() calls', () => {
+  const literals = [...page.matchAll(/'(cyl-all-p[^']*)'/g)].map((m) => m[1]);
+  assert.deepEqual([...literals].sort(), [...PAGE_IDS].sort());
+});
+
+// [EN] The ids of this page all start with `cyl-all-pN-`, except `cyl-back`, so none of them equals an id of the per-batch Content pages that the
+//      ohosTest suites look up (`cyl-p2-restart`, `cyl-p3-icon-hidden`, ...). The Content sources are read with their comments removed.
+// [CN] 本页的 id 全部以 `cyl-all-pN-` 开头（`cyl-back` 除外），因此与 ohosTest 用例查找的各批次 Content 页面的 id（`cyl-p2-restart`、`cyl-p3-icon-hidden` 等）都不相同。
+//      Content 源码按去掉注释后读取。
 test('no id of the page is used by a per-batch Content page', async () => {
-  const own = [...page.matchAll(/\.id\('([^']+)'\)/g)].map((m) => m[1]).filter((id) => id !== 'cyl-back');
-  assert.ok(own.length >= 24, `found ${own.length} ids`);
-  for (const id of own) assert.ok(id.startsWith('cyl-all-p'), `${id} starts with cyl-all-p`);
+  for (const id of PAGE_IDS) assert.match(id, /^cyl-all-p[2-5]-/, `${id} has the prefix`);
   for (const n of [2, 3, 4, 5]) {
-    const content = await read(`../src/main/ets/demo/ParityBatch${n}Content.ets`);
-    for (const id of own) assert.ok(!content.includes(`'${id}'`), `${id} is not in ParityBatch${n}Content`);
+    const content = cylSourceCode(await read(`../src/main/ets/demo/ParityBatch${n}Content.ets`));
+    for (const id of PAGE_IDS) assert.ok(!content.includes(`'${id}'`), `${id} is not in ParityBatch${n}Content`);
   }
 });
