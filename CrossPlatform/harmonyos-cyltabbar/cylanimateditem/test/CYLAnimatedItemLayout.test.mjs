@@ -43,3 +43,11 @@ test('the item has the props and uses the rules', () => {
   }
   assert.match(view, /!this\.iconHidden/);
 });
+
+test('only a drag that moves the view writes state, and a cancelled drag springs back too', () => {
+  const update = view.slice(view.indexOf('.onActionUpdate('), view.indexOf('.onActionEnd('));
+  assert.match(update, /if \(this\.cylDragging\) \{\s*this\.cylDragX = event\.offsetX;/, 'state only while the view follows');
+  const cancel = view.slice(view.indexOf('.onActionCancel('));
+  assert.ok(view.includes('.onActionCancel('), 'a cancel handler');
+  assert.match(cancel, /this\.cylSpringBack\(\)/, 'the cancel springs back');
+});

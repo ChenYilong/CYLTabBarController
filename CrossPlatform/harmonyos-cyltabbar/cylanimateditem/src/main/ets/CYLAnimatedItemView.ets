@@ -1231,6 +1231,15 @@ export struct CYLAnimatedItemView {
     return { top: padding.top, bottom: padding.bottom, left: padding.left, right: padding.right };
   }
 
+  /** [EN] A drag that moved the view ends: the view springs back to 0. [CN] 移动视图的拖动结束：视图回弹到 0。 */
+  private cylSpringBack(): void {
+    if (this.cylDragging) {
+      animateTo({ duration: 250, curve: Curve.EaseOut }, () => {
+        this.cylDragging = false;
+      });
+    }
+  }
+
   /** [EN] A tap: the callback, then the countdown when `startsCountdownOnTap`. [CN] 点击：先回调，再在 `startsCountdownOnTap` 时开始倒计时。 */
   private cylHandleTap(): void {
     if (this.cylInternalDivider || !this.cylEnabled()) {
@@ -2059,20 +2068,25 @@ export struct CYLAnimatedItemView {
           }
         })
         .onActionUpdate((event: GestureEvent) => {
-          this.cylDragX = event.offsetX;
-          this.cylDragY = event.offsetY;
+          // [EN] Only a drag that moves the view writes state, so other pans (a list scrolling over the item) do not render it
+          //      again on every frame. [CN] 只有移动视图的拖动才写入状态，其他平移（列表在条目上滚动）不会每帧重新渲染它。
+          if (this.cylDragging) {
+            this.cylDragX = event.offsetX;
+            this.cylDragY = event.offsetY;
+          }
           if (this.isDragEnabled && this.onItemDragMove) {
             this.onItemDragMove(event.offsetX, event.offsetY);
           }
         })
         .onActionEnd((event: GestureEvent) => {
-          // [EN] The view springs back to 0. [CN] 视图回弹到 0。
-          animateTo({ duration: 250, curve: Curve.EaseOut }, () => {
-            this.cylDragging = false;
-          });
+          this.cylSpringBack();
           if (this.isDragEnabled && this.onItemDragEnd) {
             this.onItemDragEnd(event.offsetX, event.offsetY);
           }
+        })
+        .onActionCancel(() => {
+          // [EN] A cancelled drag springs back too (iOS `.cancelled`). [CN] 被取消的拖动同样回弹（iOS 的 `.cancelled`）。
+          this.cylSpringBack();
         })
     )
   }
