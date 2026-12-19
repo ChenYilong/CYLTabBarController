@@ -360,10 +360,11 @@ export struct ParityBatch3Content {
         this.value({ label: CYLLocalizedString('default item w / h (px)'), value: `${this.accDefaultW} / ${this.accDefaultH}`, id: 'cyl-p3-accessory-default-size' })
         this.value({ label: CYLLocalizedString('accessory images 80 x 60, 28 x 28, default, and the default box: w h (px)'), value: this.accImages, id: 'cyl-p3-accessory-images' })
         this.value({ label: CYLLocalizedString('28 x 28 item w / h (px)'), value: `${this.accSmallW} / ${this.accSmallH}`, id: 'cyl-p3-accessory-small-size' })
+        // [EN] The scroll search on the emulator does not reach the last rows of the scrolled content (the scrollable range ends above them), so the page ends with this spacer and no row that a case reads is placed there. [CN] 在模拟器上，滚动查找到不了滚动内容的最后几行（可滚动范围止于它们之上），所以页面以这个空白块结束，用例读取的行都不放在那里。
+        Column().width('100%').height(500).accessibilityLevel('no')
       }
       .width('100%')
-      // [EN] Bottom space, so that the last labels a case reads stay away from the end of the scrolled page, where the driver does not reliably see them. [CN] 底部留白，使用例读取的最后几个标签远离滚动页面的末端（驱动在那里不能可靠地看到它们）。
-      .padding({ bottom: 240 })
+      .padding({ bottom: 40 })
     }
     .width('100%')
     .height('100%')
