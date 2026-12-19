@@ -25,7 +25,7 @@ let cylCaseStart: number = Date.now();
  *      The search starts no further swipe once more than 12 s have passed after the case started (`cylOpenScreen`) and returns undefined when the component has not been found by then, so `cylText` fails with its
  *      "<id> missing" message, and `cylClick` and `cylBounds` fail on their check that the component exists, instead of the case hitting the 15 s limit with a swipe still running (a running driver call makes every later case fail with "uitest-api dose not allow calling concurrently").
  * [CN] 组件 `id`，找不到时为 undefined。驱动只能看到屏幕上的内容，所以找不到时先向下滚动页面（在右边缘最多滑动 8 次，避开控件），再向上滚动（最多 16 次），直到找到。页面停在最后的滚动位置。
- *      用例开始（`cylOpenScreen`）后超过 12 秒时，查找不再开始新的滑动，此时仍未找到组件则返回 undefined，于是 `cylText` 以其“<id> missing”信息失败，`cylClick` 与 `cylBounds` 在其“组件存在”的检查上失败，而不是用例在滑动仍在进行时撞上 15 秒限制（仍在运行的驱动调用会使之后的每个用例都以 “uitest-api dose not allow calling concurrently” 失败）。
+ *      用例开始（`cylOpenScreen`）后超过 12 秒时，查找不会开始新的滑动，此时仍未找到组件则返回 undefined，于是 `cylText` 以其“<id> missing”信息失败，`cylClick` 与 `cylBounds` 在其“组件存在”的检查上失败，而不是用例在滑动仍在进行时撞上 15 秒限制（仍在运行的驱动调用会使之后的每个用例都以 “uitest-api dose not allow calling concurrently” 失败）。
  */
 export async function cylFind(driver: Driver, id: string): Promise<Component | undefined> {
   let component = await driver.findComponent(ON.id(id));
@@ -114,7 +114,7 @@ export async function cylWaitText(driver: Driver, id: string, expected: string, 
 /**
  * [EN] Reads the numeric label `id` every 150 ms in a loop of about `timeoutMs` (whole 150 ms sleeps, rounded up, so the wall time is longer by the reads) and returns the first finite value that differs from `first`, or the last value read when none does (`first` when no read was made); a non-finite read is not a move.
  *      Reading in a loop catches a moving value more likely than two reads a fixed time apart, which can land on the same phase.
- * [CN] 每 150 ms 读取一次数值标签 `id`，循环约 `timeoutMs`（由完整的 150 ms 等待组成，向上取整，所以实际耗时因读取而更长），返回第一个与 `first` 不同的有限值；都相同时返回最后读到的值（没有读取时为 `first`）；非有限值不算变化。
+ * [CN] 每 150 ms 读取一次数值标签 `id`，循环约 `timeoutMs`（由完整的 150 ms 等待组成，向上取整，所以实际耗时因读取而更长），返回第一个与 `first` 不同的有限值；没有这样的值时返回最后读到的值（没有读取时为 `first`）；非有限值不算变化。
  *      循环读取比间隔固定时间的两次读取更容易捕捉到变化的值，后者可能落在同一相位。
  */
 export async function cylReadMoved(driver: Driver, id: string, first: number, timeoutMs: number): Promise<number> {

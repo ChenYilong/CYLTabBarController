@@ -294,7 +294,7 @@ export default function parityBatch3Test() {
         const after = Number(await cylText(driver, 'cyl-p3-drag-after'));
         console.info(`[ParityBatch3] ${round} drag: reported dx ${dx} vp (${dx * density} px), largest title shift ${shift} px, title shift after the end ${after} px`);
         cylExpect(`${round} drag: dx`, dx > 20, `${dx} vp`);
-        // [EN] The title moves about as far as the finger (the tolerance is 25% + 10 px, either way); a second swipe that did not restart at 0 would be about twice. [CN] 标题移动的距离与手指大致相同（容差为 25% + 10 px，两个方向都算）；若第二次滑动没有从 0 重新开始，则约为两倍。
+        // [EN] The title moves about as far as the finger (the tolerance is 25% of the finger distance + 10 px, too far or too short); a second swipe that did not restart at 0 would be about twice. [CN] 标题移动的距离与手指大致相同（容差为手指移动距离的 25% + 10 px，过远或过近都算）；若第二次滑动没有从 0 重新开始，则约为两倍。
         cylExpect(`${round} drag: the title shift follows dx * density`, Math.abs(shift - dx * density) <= dx * density * 0.25 + 10, `shift ${shift} px vs dx ${dx} vp * ${density}`);
         cylExpectNear(`${round} drag: the shift after the end`, after / density, 0, 2);
       }
