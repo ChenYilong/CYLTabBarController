@@ -1,0 +1,45 @@
+// [EN] Unit tests of CYLAnimatedItemLayout.ts (alignment, content insets, accessory size, drag offset) and of their wiring in the item.
+//      Node 22.18+: node --test CrossPlatform/harmonyos-cyltabbar/cylanimateditem/test/*.test.mjs
+// [CN] CYLAnimatedItemLayout.ts（对齐、内边距、附件尺寸、拖动偏移）及其在条目中接线的单元测试。
+import './cyl-ts-import.mjs';
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+
+const L = await import('../src/main/ets/CYLAnimatedItemLayout.ts');
+const view = await readFile(new URL('../src/main/ets/CYLAnimatedItemView.ets', import.meta.url), 'utf8');
+
+test('the accessory side falls back to 18', () => {
+  assert.equal(L.cylAnimatedItemAccessorySide(24), 24);
+  for (const bad of [0, -4, NaN, Infinity]) assert.equal(L.cylAnimatedItemAccessorySide(bad), 18);
+});
+
+test('the padding adds the insets to the fixed padding; bad insets count as 0', () => {
+  assert.deepEqual(L.cylAnimatedItemPadding(4, 4, 0, 0, 0, 0, 0), { top: 4, bottom: 4, left: 4, right: 4 });
+  assert.deepEqual(L.cylAnimatedItemPadding(4, 4, 2, 3, 5, 6, 8), { top: 6, bottom: 7, left: 17, right: 18 });
+  assert.deepEqual(L.cylAnimatedItemPadding(0, 0, -2, NaN, -1, 7, -9), { top: 0, bottom: 0, left: 0, right: 7 });
+});
+
+test('only Leading is leading', () => {
+  assert.equal(L.cylAnimatedItemIsLeading(L.CYLAnimatedItemAlignment.Leading), true);
+  assert.equal(L.cylAnimatedItemIsLeading(L.CYLAnimatedItemAlignment.Center), false);
+  assert.equal(L.cylAnimatedItemIsLeading(7), false);
+});
+
+test('a drag moves the view only while dragging and only when it moves', () => {
+  assert.equal(L.cylAnimatedItemDragOffset(true, true, 12), 12);
+  assert.equal(L.cylAnimatedItemDragOffset(true, false, 12), 0);
+  assert.equal(L.cylAnimatedItemDragOffset(false, true, 12), 0);
+  assert.equal(L.cylAnimatedItemDragOffset(true, true, NaN), 0);
+});
+
+test('the item has the props and uses the rules', () => {
+  for (const prop of ['alignment: number', 'contentInsetTop: number', 'contentInsetBottom: number', 'contentInsetLeading: number',
+    'contentInsetTrailing: number', 'accessoryWidth: number', 'accessoryHeight: number', 'iconHidden: boolean', 'dragMovesView: boolean']) {
+    assert.ok(new RegExp(`@Prop[^\\n]*\\b${prop}`).test(view), `prop ${prop}`);
+  }
+  for (const use of ['cylAnimatedItemPadding(', 'cylAnimatedItemAccessorySide(', 'cylAnimatedItemIsLeading(', 'cylAnimatedItemDragOffset(']) {
+    assert.ok(view.includes(use), `uses ${use}`);
+  }
+  assert.match(view, /!this\.iconHidden/);
+});
