@@ -934,11 +934,13 @@ export struct CYLAnimatedItemView {
   /**
    * [EN] Layout props (iOS `alignment`, `contentInsets`, `accessorySize`, `iconHidden`, `dragMovesView`); built and checked on the x86_64
    *      emulator by `ParityBatch3.test`, left-to-right only (right-to-left is not handled, negative insets count as 0). `alignment`: `CYLAnimatedItemAlignment.Center` (0, default) or `.Leading` (1, against the leading edge, visible
-   *      when the item is wider than its content). `contentInset…` (vp, default 0) add to the fixed padding. `accessoryWidth` /
+   *      when the item is wider than its content; Leading uses the start edge, `ItemAlign.Start` / `FlexAlign.Start`, which ArkUI resolves by the layout
+   *      direction, while the content insets are physical left and right edges; not run in a right-to-left layout). `contentInset…` (vp, default 0) add to the fixed padding. `accessoryWidth` /
    *      `accessoryHeight` (vp): 0 or less keeps 18; sizes below 44 vp change the image, not the item size: the accessory box has a minimum of 44 x 44 vp. `iconHidden` hides the icon but keeps its size and place (another view can sit there).
    *      `dragMovesView` makes the item follow a drag (needs `isDragEnabled`) and spring back when it ends.
    * [CN] 布局属性（iOS 的 `alignment`、`contentInsets`、`accessorySize`、`iconHidden`、`dragMovesView`）；已编译并由 `ParityBatch3.test` 在 x86_64 模拟器上验证，仅限从左到右（不处理从右到左，负的内边距按 0）。
-   *      `alignment`：`CYLAnimatedItemAlignment.Center`（0，默认）或 `.Leading`（1，靠前缘，条目比内容宽时可见）。`contentInset…`（vp，默认 0）
+   *      `alignment`：`CYLAnimatedItemAlignment.Center`（0，默认）或 `.Leading`（1，靠前缘，条目比内容宽时可见；Leading 用起始边，即 `ItemAlign.Start` / `FlexAlign.Start`，ArkUI 按布局方向解析，
+   *      而内容内边距是物理的左、右边；未在从右到左的布局中运行）。`contentInset…`（vp，默认 0）
    *      叠加到固定内边距上。`accessoryWidth` / `accessoryHeight`（vp）：0 或更小时保持 18；小于 44 vp 的尺寸只改变图片，不改变条目尺寸：附件框的最小尺寸为 44 x 44 vp。`iconHidden` 隐藏图标但保留其大小与位置（可放置其他视图）。
    *      `dragMovesView` 让条目跟随拖动（需要 `isDragEnabled`），结束后回弹。
    */
@@ -1054,10 +1056,15 @@ export struct CYLAnimatedItemView {
   /**
    * [EN] `onItemDragStart` / `onItemDragMove` / `onItemDragEnd` / `onItemDragEndWithCancel` are reported only for a drag that began
    *      (`isDragEnabled` true and the `shouldBeginDrag` veto did not refuse it when the pan starts). `onItemDragEnd` is not called for a
-   *      cancelled drag, only `onItemDragEndWithCancel` is (iOS has one method for both).
+   *      cancelled drag, only `onItemDragEndWithCancel` is (iOS has one method for both). `shouldBeginDrag` is asked in the pan gesture's
+   *      `onActionStart`, after ArkUI has recognised the pan and claimed the touch, so a vetoed drag can still keep a parent Scroll or List from
+   *      receiving it; iOS asks `animatedItemViewShouldBeginDrag:` before the recognition (`gestureRecognizerShouldBegin`), so the touch stays
+   *      with the parent. A vertical swipe over a parent Scroll was tried on the emulator and is not tested.
    * [CN] `onItemDragStart` / `onItemDragMove` / `onItemDragEnd` / `onItemDragEndWithCancel` 只对已经开始的拖动上报（平移开始时
    *      `isDragEnabled` 为 true 且 `shouldBeginDrag` 否决回调没有拒绝）。被取消的拖动不调用 `onItemDragEnd`，只调用
-   *      `onItemDragEndWithCancel`（iOS 对两者只有一个方法）。
+   *      `onItemDragEndWithCancel`（iOS 对两者只有一个方法）。`shouldBeginDrag` 在平移手势的 `onActionStart` 中询问，此时 ArkUI 已识别出平移并占有了触摸，
+   *      所以被否决的拖动仍可能让父 Scroll 或 List 收不到这次触摸；iOS 在识别之前询问 `animatedItemViewShouldBeginDrag:`
+   *      （`gestureRecognizerShouldBegin`），触摸仍留在父视图。在父 Scroll 上的纵向滑动在模拟器上试过，没有测试。
    */
   onItemDragStart?: () => void;
   onItemDragMove?: (dx: number, dy: number) => void;
