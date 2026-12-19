@@ -78,6 +78,10 @@ test('the vertical axis keeps the group centered vertically and moves it to the 
   assert.deepEqual(L.cylAnimatedItemPlacement(false, L.CYLAnimatedItemAlignment.Center), { mainAtStart: false, crossAtStart: false });
   assert.deepEqual(L.cylAnimatedItemPlacement(true, 7), { mainAtStart: false, crossAtStart: false }, 'any other number is centered');
   assert.match(view, /cylAnimatedItemPlacement\(this\.axis === CYLAnimatedItemAxis\.Vertical, this\.alignment\)/);
-  assert.match(view, /alignItems: placement\.crossAtStart \? ItemAlign\.Start : ItemAlign\.Center/);
-  assert.match(view, /justifyContent: placement\.mainAtStart \? FlexAlign\.Start : FlexAlign\.Center/);
+  assert.match(view, /alignItems: this\.cylPlacement\(\)\.crossAtStart \? ItemAlign\.Start : ItemAlign\.Center/);
+  assert.match(view, /justifyContent: this\.cylPlacement\(\)\.mainAtStart \? FlexAlign\.Start : FlexAlign\.Center/);
+});
+
+test('a vertical item takes the width of its parent, so Center and Leading differ in a wide slot (emulator: a Column Flex is content-wide otherwise)', () => {
+  assert.match(view, /this\.sizesToContent \? 'auto' : \(this\.axis === CYLAnimatedItemAxis\.Vertical \? '100%' : undefined\)/);
 });

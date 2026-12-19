@@ -255,11 +255,13 @@ export class CYLAnimatedItemController {
   /**
    * [EN] Stops the animation on the resting progress (`animationRestingProgress`, 0 by default; iOS `stopAnimation()`); a later
    *      restart or selection plays again. Does nothing before the controller is attached to an item (as `pauseAnimation()`).
-   *      Built and checked on the x86_64 emulator (`ParityBatch5.test`, a Lottie item, with and without a resting progress); needs a player
-   *      that supports progress (all engines of the default view).
+   *      Built and checked on the x86_64 emulator (`ParityBatch5.test`, a Lottie item, with and without a resting progress). Lottie and the
+   *      timed players (PAG, GIF, SVGA; same code path, not run on a device) stop at the progress; Rive exposes no progress (arm64 only,
+   *      not run here): progress 1 turns its state on, any other value stops it and turns the state off.
    * [CN] 让动画停在静止进度（`animationRestingProgress`，默认 0）（iOS 的 `stopAnimation()`）；之后的重播或选中会再次播放。控制器尚未关联条目时不做任何事
    *      （与 `pauseAnimation()` 相同）。已编译并在 x86_64 模拟器上验证（`ParityBatch5.test`，Lottie 条目，有与无静止进度）；
-   *      需要支持进度的播放器（默认视图的各引擎都支持）。
+   *      Lottie 与定时播放器（PAG、GIF、SVGA；同一代码路径，未在真机运行）会停在该进度；Rive 不提供进度（仅 arm64，此处未运行）：
+   *      进度 1 打开其状态，其他值则停止并关闭状态。
    */
   stopAnimation(): void {
     this.cylHold(false);
@@ -1922,6 +1924,8 @@ export struct CYLAnimatedItemView {
     }
     .alignContent(Alignment.TopEnd)
     .margin(this.cylBadgeReserve())
+    // [EN] The icon group has the id `<itemId>-icon` (empty without an `itemId`), so a test can tell whether it is shown. [CN] 图标组的 id 为 `<itemId>-icon`（没有 `itemId` 时为空），测试据此判断是否显示。
+    .id(this.itemId.length > 0 ? `${this.itemId}-icon` : '')
     // [EN] `iconHidden` hides the icon (and its badge) but keeps its size and place, so a host view can sit there (iOS `cylShowsIcon` ignores `isIconHidden`). [CN] `iconHidden` 隐藏图标（及其角标）但保留其大小与位置，宿主视图可放在该处（iOS 的 `cylShowsIcon` 忽略 `isIconHidden`）。
     .visibility(this.iconHidden ? Visibility.Hidden : Visibility.Visible)
     // [EN] The badge overlaps the title's side: the icon is drawn above it. [CN] 角标会伸到标题一侧：图标绘制在标题之上。
@@ -2091,12 +2095,16 @@ export struct CYLAnimatedItemView {
     return this.itemBackgroundColor !== '' ? this.itemBackgroundColor : Color.Transparent;
   }
 
+  /** [EN] Where the content sits in the item for the axis and alignment (a method: `build()` takes no statements). [CN] 按轴与对齐得到内容在条目中的位置（用方法：`build()` 内不能放语句）。 */
+  private cylPlacement(): CYLAnimatedItemPlacementValue {
+    return cylAnimatedItemPlacement(this.axis === CYLAnimatedItemAxis.Vertical, this.alignment);
+  }
+
   build() {
-    const placement: CYLAnimatedItemPlacementValue = cylAnimatedItemPlacement(this.axis === CYLAnimatedItemAxis.Vertical, this.alignment);
     Flex({
       direction: this.axis === CYLAnimatedItemAxis.Vertical ? FlexDirection.Column : FlexDirection.Row,
-      alignItems: placement.crossAtStart ? ItemAlign.Start : ItemAlign.Center,
-      justifyContent: placement.mainAtStart ? FlexAlign.Start : FlexAlign.Center
+      alignItems: this.cylPlacement().crossAtStart ? ItemAlign.Start : ItemAlign.Center,
+      justifyContent: this.cylPlacement().mainAtStart ? FlexAlign.Start : FlexAlign.Center
     }) {
       if (this.cylInternalDivider) {
         this.cylDividerLine()
@@ -2127,8 +2135,9 @@ export struct CYLAnimatedItemView {
     //      default size everywhere else.
     // [CN] 未设置尺寸的 Flex 会填满父组件。纯图标（宿主的 Tab 图标，无标题、无附件）的尺寸就是图标尺寸，宿主才能依据其边缘布局：TabBar 把角标放在
     //      图标右上角，而与 Tab 槽位同宽的条目把角标挪到了图标左上角（鸿蒙问题列表 #51）。其他情况为 `undefined`，保持默认尺寸。
+    // [EN] A vertical item (a Column) is as wide as its content unless told otherwise: the width is the parent's, so `alignment` has room to work. [CN] 竖排条目（Column）的宽度默认只有内容那么宽：取父组件的宽度，`alignment` 才有空间起作用。
     .width(this.cylInternalDivider ? (this.cylInternalDividerVertical ? 1 : this.cylInternalDividerLength) :
-      (this.cylIsBareIcon() ? this.iconSize : (this.sizesToContent ? 'auto' : undefined)))
+      (this.cylIsBareIcon() ? this.iconSize : (this.sizesToContent ? 'auto' : (this.axis === CYLAnimatedItemAxis.Vertical ? '100%' : undefined))))
     .height(this.cylInternalDivider ? (this.cylInternalDividerVertical ? this.cylInternalDividerLength : 1) :
       (this.cylIsBareIcon() ? this.iconSize : (this.sizesToContent ? 'auto' : undefined)))
     .opacity(this.cylEnabled() ? 1 : 0.5)
