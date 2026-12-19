@@ -44,17 +44,18 @@ export function cylAnimatedItemAccessorySide(side: number): number {
 /**
  * [EN] The padding: the fixed padding of the style plus the app's insets (negative or NaN insets count as 0) plus the
  *      horizontal inset of the background style on the left and right (iOS `contentInsets` + the horizontal inset).
+ *      `left` and `right` are the physical left and right edges, not leading and trailing.
  * [CN] 内边距：样式的固定内边距，加上 App 设置的内边距（负数或 NaN 按 0），再在左右加上背景样式的水平间距
- *      （iOS 的 `contentInsets` 加水平间距）。
+ *      （iOS 的 `contentInsets` 加水平间距）。`left` 与 `right` 是物理的左、右边，不是前缘与后缘。
  */
 export function cylAnimatedItemPadding(fixedVertical: number, fixedHorizontal: number, top: number, bottom: number,
-  leading: number, trailing: number, horizontalInset: number): CYLAnimatedItemPaddingValue {
+  left: number, right: number, horizontalInset: number): CYLAnimatedItemPaddingValue {
   const clean = (value: number): number => (Number.isFinite(value) && value > 0 ? value : 0);
   return {
     top: fixedVertical + clean(top),
     bottom: fixedVertical + clean(bottom),
-    left: fixedHorizontal + clean(horizontalInset) + clean(leading),
-    right: fixedHorizontal + clean(horizontalInset) + clean(trailing)
+    left: fixedHorizontal + clean(horizontalInset) + clean(left),
+    right: fixedHorizontal + clean(horizontalInset) + clean(right)
   };
 }
 

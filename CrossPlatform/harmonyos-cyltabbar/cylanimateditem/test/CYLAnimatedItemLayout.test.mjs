@@ -47,8 +47,8 @@ test('a drag moves the view only while dragging and only when it moves', () => {
 });
 
 test('the item has the props and uses the rules', () => {
-  for (const prop of ['alignment: CYLAnimatedItemAlignmentValue', 'contentInsetTop: number', 'contentInsetBottom: number', 'contentInsetLeading: number',
-    'contentInsetTrailing: number', 'accessoryWidth: number', 'accessoryHeight: number', 'iconHidden: boolean', 'dragMovesView: boolean']) {
+  for (const prop of ['alignment: CYLAnimatedItemAlignmentValue', 'contentInsetTop: number', 'contentInsetBottom: number', 'contentInsetLeft: number',
+    'contentInsetRight: number', 'accessoryWidth: number', 'accessoryHeight: number', 'iconHidden: boolean', 'dragMovesView: boolean']) {
     assert.ok(new RegExp(`@Prop[^\\n]*\\b${prop}`).test(view), `prop ${prop}`);
   }
   for (const use of ['cylAnimatedItemPadding(', 'cylAnimatedItemAccessorySide(', 'cylAnimatedItemPlacement(', 'cylAnimatedItemDragOffset(']) {

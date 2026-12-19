@@ -42,8 +42,8 @@ function cylP3Rect(record: Record<string, Object>): CYLP3Rect {
 const CYL_P3_ITEM_WIDTH: number = 260;
 const CYL_P3_INSET_TOP: number = 40;
 const CYL_P3_INSET_BOTTOM: number = 20;
-const CYL_P3_INSET_LEADING: number = 8;
-const CYL_P3_INSET_TRAILING: number = 12;
+const CYL_P3_INSET_LEFT: number = 8;
+const CYL_P3_INSET_RIGHT: number = 12;
 const CYL_P3_ACCESSORY_WIDTH: number = 80;
 const CYL_P3_ACCESSORY_HEIGHT: number = 60;
 const CYL_P3_ACCESSORY_SMALL: number = 28;
@@ -56,7 +56,7 @@ const CYL_P3_SIDE_LEFT: number = 20;
  *      (the button "Measure", also run once after 1 s) and writes px values into labels (ids `cyl-p3-*`): a title's distance from the
  *      item's leading edge, the size of items that fit their content, and, for the drag item, what a drag reports and where the item is
  *      during and after the drag. Shown by pages/ParityBatch3 (`cylScreen parity-batch-3`) and by the ohosTest fixture page; `ParityBatch3.test` reads the labels.
- * [CN] 鸿蒙对等批次 3（PR 885）：`CYLAnimatedItemView` 的布局属性：`alignment`（居中 / 靠前缘）、`contentInsetTop / Bottom / Leading / Trailing`、
+ * [CN] 鸿蒙对等批次 3（PR 885）：`CYLAnimatedItemView` 的布局属性：`alignment`（居中 / 靠前缘）、`contentInsetTop / Bottom / Left / Right`、
  *      `accessoryWidth` / `accessoryHeight`、`iconHidden`、`dragMovesView`。页面测量各条目（按钮 “Measure”，1 秒后也自动运行一次），把 px 数值写入标签
  *      （id `cyl-p3-*`）：标题到条目前缘的距离、随内容大小的条目的尺寸，以及拖动条目在拖动中与拖动后的位置。用 `cylScreen parity-batch-3` 打开；
  *      `ParityBatch3.test`（ohosTest）读取这些标签。
@@ -209,14 +209,14 @@ export struct ParityBatch3Content {
       Column() {
         Button(CYLLocalizedString('Measure')).accessibilityText(CYLLocalizedString('Measure')).accessibilityDescription(CYLLocalizedString('Measures the items and writes the values into the rows')).id('cyl-p3-measure').margin({ top: 8 }).onClick(() => this.measure())
 
-        this.caption(CYLLocalizedString('the values this page gives its items (vp): item width, inset top / bottom / leading / trailing, accessory w / h / small'))
-        Text([CYL_P3_ITEM_WIDTH, CYL_P3_INSET_TOP, CYL_P3_INSET_BOTTOM, CYL_P3_INSET_LEADING, CYL_P3_INSET_TRAILING,
+        this.caption(CYLLocalizedString('the values this page gives its items (vp): item width, inset top / bottom / left / right, accessory w / h / small'))
+        Text([CYL_P3_ITEM_WIDTH, CYL_P3_INSET_TOP, CYL_P3_INSET_BOTTOM, CYL_P3_INSET_LEFT, CYL_P3_INSET_RIGHT,
           CYL_P3_ACCESSORY_WIDTH, CYL_P3_ACCESSORY_HEIGHT, CYL_P3_ACCESSORY_SMALL, CYL_P3_SIDE_TOP, CYL_P3_SIDE_LEFT].join(' / ')).fontSize(13).padding({ left: 16 }).fontColor($r('app.color.cyl_label')).id('cyl-p3-props')
 
         this.caption(CYLLocalizedString('the same four insets on a title of its own: the gaps to each edge differ per edge (left / right / top / bottom)'))
         CYLAnimatedItemView({
           itemTitle: CYLLocalizedString('Edges'), sizesToContent: true, contentInsetTop: CYL_P3_INSET_TOP, contentInsetBottom: CYL_P3_INSET_BOTTOM,
-          contentInsetLeading: CYL_P3_INSET_LEADING, contentInsetTrailing: CYL_P3_INSET_TRAILING,
+          contentInsetLeft: CYL_P3_INSET_LEFT, contentInsetRight: CYL_P3_INSET_RIGHT,
         }).id('cyl-p3-edges').margin({ left: 16 })
         this.value({ label: CYLLocalizedString('title gaps l / r / t / b (px)'), value: this.edgeGaps, id: 'cyl-p3-edges-gaps' })
 
@@ -239,11 +239,11 @@ export struct ParityBatch3Content {
         this.value({ label: CYLLocalizedString('title left / width / item width, VCenter (px)'), value: this.vCenterTitle, id: 'cyl-p3-vcenter-title' })
         this.value({ label: CYLLocalizedString('title left / width / item width, VLeading (px)'), value: this.vLeadingTitle, id: 'cyl-p3-vleading-title' })
 
-        this.caption(CYLLocalizedString('contentInset top 40, bottom 20, leading 8, trailing 12 vs none (sizesToContent, same title)'))
+        this.caption(CYLLocalizedString('contentInset top 40, bottom 20, left 8, right 12 vs none (sizesToContent, same title)'))
         Row({ space: 16 }) {
           CYLAnimatedItemView({
             itemTitle: CYLLocalizedString('Item'), sizesToContent: true, contentInsetTop: CYL_P3_INSET_TOP, contentInsetBottom: CYL_P3_INSET_BOTTOM,
-            contentInsetLeading: CYL_P3_INSET_LEADING, contentInsetTrailing: CYL_P3_INSET_TRAILING,
+            contentInsetLeft: CYL_P3_INSET_LEFT, contentInsetRight: CYL_P3_INSET_RIGHT,
           }).id('cyl-p3-inset')
           CYLAnimatedItemView({ itemTitle: CYLLocalizedString('Item'), sizesToContent: true }).id('cyl-p3-plain')
         }
@@ -259,12 +259,12 @@ export struct ParityBatch3Content {
         this.value({ label: CYLLocalizedString('inset w / h (px)'), value: `${this.insetW} / ${this.insetH}`, id: 'cyl-p3-inset-size' })
         this.value({ label: CYLLocalizedString('plain w / h (px)'), value: `${this.plainW} / ${this.plainH}`, id: 'cyl-p3-plain-size' })
 
-        this.caption(CYLLocalizedString('one inset per item, the others 0: top 40, bottom 40, leading 20, trailing 20 (the gap on that side is larger than on the opposite one)'))
+        this.caption(CYLLocalizedString('one inset per item, the others 0: top 40, bottom 40, left 20, right 20 (the gap on that side is larger than on the opposite one)'))
         Row({ space: 12 }) {
           CYLAnimatedItemView({ itemTitle: CYLLocalizedString('Top'), sizesToContent: true, contentInsetTop: CYL_P3_SIDE_TOP }).id('cyl-p3-side-top')
           CYLAnimatedItemView({ itemTitle: CYLLocalizedString('Bottom'), sizesToContent: true, contentInsetBottom: CYL_P3_SIDE_TOP }).id('cyl-p3-side-bottom')
-          CYLAnimatedItemView({ itemTitle: CYLLocalizedString('Lead'), sizesToContent: true, contentInsetLeading: CYL_P3_SIDE_LEFT }).id('cyl-p3-side-leading')
-          CYLAnimatedItemView({ itemTitle: CYLLocalizedString('Trail'), sizesToContent: true, contentInsetTrailing: CYL_P3_SIDE_LEFT }).id('cyl-p3-side-trailing')
+          CYLAnimatedItemView({ itemTitle: CYLLocalizedString('Lead'), sizesToContent: true, contentInsetLeft: CYL_P3_SIDE_LEFT }).id('cyl-p3-side-leading')
+          CYLAnimatedItemView({ itemTitle: CYLLocalizedString('Trail'), sizesToContent: true, contentInsetRight: CYL_P3_SIDE_LEFT }).id('cyl-p3-side-trailing')
         }
         .padding({ left: 16 })
 

@@ -10,20 +10,20 @@ function cylNumbers(text: string): number[] {
 
 /**
  * [EN] The values the page gave its items (vp), read from its `cyl-p3-props` label, so no expectation below copies a number of the page or of
- *      the item: item width, insets top / bottom / leading / trailing, accessory width / height / small side.
+ *      the item: item width, insets top / bottom / left / right, accessory width / height / small side.
  * [CN] 页面传给各条目的值（vp），从其 `cyl-p3-props` 标签读取，所以下面的期望值不再抄写页面或条目里的数字：条目宽度、四个内边距、附件宽 / 高 / 小边长。
  */
 interface CYLP3Props {
   itemWidth: number;
   top: number;
   bottom: number;
-  leading: number;
-  trailing: number;
+  left: number;
+  right: number;
   accessoryWidth: number;
   accessoryHeight: number;
   accessorySmall: number;
   sideTop: number;
-  sideLeading: number;
+  sideLeft: number;
 }
 
 /**
@@ -50,8 +50,8 @@ async function cylProps(driver: Driver): Promise<CYLP3Props> {
   const n = cylNumbers(await cylText(driver, 'cyl-p3-props'));
   expect(n.length === 10 && n.every((value: number) => Number.isFinite(value))).assertTrue();
   return {
-    itemWidth: n[0], top: n[1], bottom: n[2], leading: n[3], trailing: n[4],
-    accessoryWidth: n[5], accessoryHeight: n[6], accessorySmall: n[7], sideTop: n[8], sideLeading: n[9]
+    itemWidth: n[0], top: n[1], bottom: n[2], left: n[3], right: n[4],
+    accessoryWidth: n[5], accessoryHeight: n[6], accessorySmall: n[7], sideTop: n[8], sideLeft: n[9]
   };
 }
 
@@ -61,13 +61,13 @@ async function cylProps(driver: Driver): Promise<CYLP3Props> {
  *      this suite opens it, presses Measure, reads the labels and the components' bounds and compares them in vp (px / display density). Tolerance 2 vp.
  *      Every case opens the page when its Measure button is not on screen: a case that scrolled the page gets a fresh copy of it, the others share the open one;
  *      the cases change nothing on the page except the drag cases, and may run in any order.
- *      Left-to-right only: the page is not mirrored, so a swapped leading / trailing shows as a wrong sign in the inset case.
+ *      Left-to-right only: the page is not mirrored, so a swapped left / right shows as a wrong sign in the inset case.
  *      Measured, not asserted against the item's constants: a sizesToContent item's accessory box is at least 44 x 44 vp (`constraintSize`
  *      in `cylAccessory`), so an accessory side below 44 vp changes the image but not the item's size; the cases derive that box from a
  *      default item on the page.
  * [CN] PR 885：`CYLAnimatedItemView` 的布局属性。entry 应用的 `testability/pages/ParityBatch3` 页面（pages/ParityBatch3）测量各条目并把 px 数值写入标签；
  *      本套件打开该页，点 Measure，读取标签与组件边界，并以 vp（px / 屏幕密度）比较。容差 2 vp。用例在 Measure 按钮不在屏幕上时打开页面：滚动过页面的用例得到页面的新副本，其余沿用已打开的页面；
- *      除拖动用例外不改变页面，可任意顺序运行。仅限从左到右：页面不镜像，所以前缘 / 后缘互换会在内边距用例中表现为符号错误。
+ *      除拖动用例外不改变页面，可任意顺序运行。仅限从左到右：页面不镜像，所以左 / 右互换会在内边距用例中表现为符号错误。
  *      测量值而非条目常量：sizesToContent 条目的附件框至少 44 x 44 vp（`cylAccessory` 中的 `constraintSize`），所以小于 44 vp 的附件边长只改变图片、不改变条目大小；
  *      用例用页面上的默认条目推出该框。
  */
@@ -91,14 +91,14 @@ export default function parityBatch3Test() {
       done();
     });
 
-    it('contentInset adds leading + trailing to the width, and makes the item taller than the plain one by at least the smaller of top and bottom', 0, async (done: Function) => {
+    it('contentInset adds left + right to the width, and makes the item taller than the plain one by at least the smaller of top and bottom', 0, async (done: Function) => {
       const driver = await cylMeasured();
       const props = await cylProps(driver);
       const density = display.getDefaultDisplaySync().densityPixels;
       const inset = cylNumbers(await cylText(driver, 'cyl-p3-inset-size'));
       const plain = cylNumbers(await cylText(driver, 'cyl-p3-plain-size'));
       console.info(`[ParityBatch3] inset ${inset} px, plain ${plain} px`);
-      expect(Math.abs((inset[0] - plain[0]) / density - (props.leading + props.trailing)) <= 2).assertTrue();
+      expect(Math.abs((inset[0] - plain[0]) / density - (props.left + props.right)) <= 2).assertTrue();
       // [EN] The 'Edges' item has the same four insets and a title of the same height: its height minus top + bottom is the content plus the fixed padding (valid above the minimum
       //      height). The inset item is as high as the larger of that sum plus top + bottom and the plain item (which rests on the minimum height when its content is smaller).
       // [CN] “Edges” 条目有相同的四个内边距、相同高度的标题：其高度减去 top + bottom 即内容加固定内边距（高于最小高度时成立）。有内边距的条目的高度等于“该和加 top + bottom”与无内边距条目（内容较小时停在最小高度）两者中的较大者。
@@ -112,14 +112,14 @@ export default function parityBatch3Test() {
       const props = await cylProps(driver);
       const density = display.getDefaultDisplaySync().densityPixels;
       // [EN] The title's gaps to the item's left, right, top and bottom edges; the fixed padding is equal on both sides of an axis, so the
-      //      difference of the two gaps is the difference of the two insets (leading - trailing, top - bottom), whatever the fixed padding is.
+      //      difference of the two gaps is the difference of the two insets (left - right, top - bottom), whatever the fixed padding is.
       // [CN] 标题到条目左、右、上、下边缘的间距；同一轴上两侧的固定内边距相等，所以两侧间距之差等于两个内边距之差（leading - trailing、top - bottom），与固定内边距无关。
       const gaps = cylNumbers(await cylText(driver, 'cyl-p3-edges-gaps')).map((px: number) => px / density);
-      console.info(`[ParityBatch3] edge gaps l/r/t/b ${gaps} vp for insets leading ${props.leading}, trailing ${props.trailing}, top ${props.top}, bottom ${props.bottom}`);
+      console.info(`[ParityBatch3] edge gaps l/r/t/b ${gaps} vp for insets left ${props.left}, right ${props.right}, top ${props.top}, bottom ${props.bottom}`);
       expect(gaps.length === 4 && gaps.every((gap: number) => Number.isFinite(gap))).assertTrue();
-      cylExpectNear('left - right gap', gaps[0] - gaps[1], props.leading - props.trailing, 2);
+      cylExpectNear('left - right gap', gaps[0] - gaps[1], props.left - props.right, 2);
       cylExpectNear('top - bottom gap', gaps[2] - gaps[3], props.top - props.bottom, 2);
-      expect(gaps[0] >= props.leading && gaps[1] >= props.trailing && gaps[2] >= props.top && gaps[3] >= props.bottom).assertTrue();
+      expect(gaps[0] >= props.left && gaps[1] >= props.right && gaps[2] >= props.top && gaps[3] >= props.bottom).assertTrue();
       done();
     });
 
@@ -180,10 +180,10 @@ export default function parityBatch3Test() {
       cylExpectNear('top inset: the width stays', top[0], 0, 2);
       cylExpectNear('bottom inset: the item height', sizes[1][1], Math.max(sizes[5][1], contentAndPadding + props.sideTop), 2);
       cylExpectNear('bottom inset: the width stays', bottom[0], 0, 2);
-      cylExpectNear('leading inset: the width grows by it', lead[0], props.sideLeading, 2);
-      cylExpectNear('leading inset: the height stays', lead[1], 0, 2);
-      cylExpectNear('trailing inset: the width grows by it', trail[0], props.sideLeading, 2);
-      cylExpectNear('trailing inset: the height stays', trail[1], 0, 2);
+      cylExpectNear('left inset: the width grows by it', lead[0], props.sideLeft, 2);
+      cylExpectNear('left inset: the height stays', lead[1], 0, 2);
+      cylExpectNear('right inset: the width grows by it', trail[0], props.sideLeft, 2);
+      cylExpectNear('right inset: the height stays', trail[1], 0, 2);
       done();
     });
 

@@ -19,7 +19,7 @@ test('the page is registered and reachable', () => {
 test('the page uses every member of batches 2 to 5', () => {
   const members = [
     'animationReady', 'animationFailed', 'animationRestartCount', 'countdownState', 'countdownRemainingSeconds',
-    'alignment: CYLAnimatedItemAlignment.Leading', 'contentInsetTop', 'contentInsetLeading', 'accessoryWidth', 'accessoryHeight',
+    'alignment: CYLAnimatedItemAlignment.Leading', 'contentInsetTop', 'contentInsetLeft', 'accessoryWidth', 'accessoryHeight',
     'iconHidden: true', 'dragMovesView: true', 'shouldBeginDrag', 'onItemDragEndWithCancel', 'stopAnimation()', 'showAnimationLastFrame()',
   ];
   for (const m of members) assert.ok(page.includes(m), `uses ${m}`);

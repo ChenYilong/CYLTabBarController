@@ -947,8 +947,9 @@ export struct CYLAnimatedItemView {
   @Prop alignment: CYLAnimatedItemAlignmentValue = 0;
   @Prop contentInsetTop: number = 0;
   @Prop contentInsetBottom: number = 0;
-  @Prop contentInsetLeading: number = 0;
-  @Prop contentInsetTrailing: number = 0;
+  // [EN] `contentInsetLeft` and `contentInsetRight` are the physical left and right edges (not leading and trailing: they do not swap in a right-to-left layout). [CN] `contentInsetLeft` 与 `contentInsetRight` 是物理的左、右边（不是前缘与后缘：从右到左的布局中不会互换）。
+  @Prop contentInsetLeft: number = 0;
+  @Prop contentInsetRight: number = 0;
   @Prop accessoryWidth: number = 0;
   @Prop accessoryHeight: number = 0;
   @Prop iconHidden: boolean = false;
@@ -1339,7 +1340,7 @@ export struct CYLAnimatedItemView {
     const fixedVertical: number = this.isBare ? 0 : (this.cylIsCountdown() ? 8 : 4);
     const fixedHorizontal: number = this.isBare ? 0 : (this.cylIsCountdown() ? 12 : 4);
     const padding = cylAnimatedItemPadding(fixedVertical, fixedHorizontal, this.contentInsetTop, this.contentInsetBottom,
-      this.contentInsetLeading, this.contentInsetTrailing, inset);
+      this.contentInsetLeft, this.contentInsetRight, inset);
     if (padding.top === 0 && padding.bottom === 0 && padding.left === 0 && padding.right === 0) {
       return 0;
     }

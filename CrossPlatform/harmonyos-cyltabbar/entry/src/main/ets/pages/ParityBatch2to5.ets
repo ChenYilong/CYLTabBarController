@@ -171,7 +171,7 @@ struct ParityBatch2to5 {
             itemBackgroundColor: $r('app.color.cyl_inset_flat_item'),
             sizesToContent: true,
             contentInsetTop: 8,
-            contentInsetLeading: 16,
+            contentInsetLeft: 16,
           })
             .id('cyl-all-p3-inset-8-16')
         }
