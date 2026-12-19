@@ -81,6 +81,11 @@ which runs just before `animationReady` becomes true; use one controller per ite
 或控制器尚未附加到条目时，两者都不起作用；Lottie 与定时播放器（PAG、GIF、SVGA）停在该进度，Rive 没有进度（1 打开其状态，其他值停止它）；`stopAnimation()` 不发出 `cyl.animation.didStop`；`restartAnimation()` 重新播放。
 详情、证据与限制见 [docs/Animated-Item.md](../../../docs/Animated-Item.md) 的 B38 至 B41 行。
 
+### Behaviour change: the width of a vertical item / 行为变更：垂直条目的宽度
+
+[EN] **Behaviour change of the released prop `axis` (in tags since 1.100.0):** since the Windows series a vertical-axis item that is neither a bare icon (`isBare` with no title, accessory image or accessory text) nor `sizesToContent` fills its parent's width (`100%`), like the horizontal axis; before it was as wide as its content. A host that gave such an item no width or weight (for example three vertical items in a Row) now gets the first item taking the whole row, an `isBare` item with a title fills it too, and a host width or `layoutWeight` is now honoured, so `alignment` Leading and Center then differ. Give the item a `layoutWeight` or a width. Tab bars (`isBare`, horizontal axis) and `CYLAnimatedItemStackView` (`sizesToContent`) are unchanged. iOS has no such rule: no line makes a vertical item as wide as its parent, the width is the host's constraint (`layoutContent`, `intrinsicContentSize`). Details and evidence: row B39 of [docs/Animated-Item.md](../../../docs/Animated-Item.md).
+[CN] **已发布属性 `axis`（自 1.100.0 起在发布标签中）的行为变更：** 自 Windows 系列提交起，既不是裸图标（`isBare` 且没有标题、附件图片和附件文字）也不是 `sizesToContent` 的垂直排列条目会占满父组件宽度（`100%`），与水平排列一致；此前宽度只等于内容宽度。此前没有给这类条目设置宽度或权重的宿主（例如 Row 中的三个垂直条目），现在第一个条目会占满整行，带标题的 `isBare` 条目同样占满；宿主设置的宽度或 `layoutWeight` 现在会被遵守，此时 `alignment` 的 Leading 与 Center 才有区别。请给条目设置 `layoutWeight` 或宽度。标签栏（`isBare`，水平排列）与 `CYLAnimatedItemStackView`（`sizesToContent`）不变。iOS 没有这条规则：没有任何一行让垂直条目与父视图一样宽，宽度由宿主的约束决定（`layoutContent`、`intrinsicContentSize`）。 详情与证据见 [docs/Animated-Item.md](../../../docs/Animated-Item.md) 的 B39 行。
+
 ## x86_64 emulator
 
 The local HarmonyOS emulator (Mate 70 Pro image, HarmonyOS 6.0.1) is x86_64. `@ohos/rive` 1.0.4 (`libohos_rive.so`) and
