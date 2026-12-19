@@ -73,7 +73,7 @@ export function cylExpect(what: string, condition: boolean, detail: string): voi
 export async function cylOpenScreen(url: string, probeId: string): Promise<Driver> {
   cylCaseStart = Date.now();
   const driver = Driver.create();
-  // [EN] No scrolling here: the probe label is near the top of the page, so `findComponent` alone is enough. [CN] 这里不滚动：探测标签靠近页面顶部，直接查找即可。
+  // [EN] No scrolling here: the probe label is looked up without a scroll search, so a probe that has scrolled off screen counts as not on screen. [CN] 这里不滚动：探测标签不经滚动查找直接查找，所以已滚出屏幕的探测标签视为不在屏幕上。
   const probe = await driver.findComponent(ON.id(probeId));
   if (probe === null || probe === undefined) {
     const uiContext = AppStorage.get<UIContext>('cylTestUIContext');
