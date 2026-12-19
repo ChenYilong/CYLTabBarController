@@ -13,15 +13,15 @@ test('a drag begins when enabled and not vetoed', () => {
   const d = new D();
   assert.equal(d.begin(false), false);
   assert.equal(d.begin(true), true);
-  assert.equal(d.reportsMove(true), true);
-  assert.equal(d.reportsMove(false), false);
+  assert.equal(d.reportsMove(true, 1, 2), true);
+  assert.equal(d.reportsMove(false, 3, 4), false);
   assert.equal(d.begin(true, () => true), true);
 });
 
 test('a veto, a non-true answer and a throwing veto stop the drag', () => {
   const d = new D();
   assert.equal(d.begin(true, () => false), false);
-  assert.equal(d.reportsMove(true), false);
+  assert.equal(d.reportsMove(true, 1, 1), false);
   assert.equal(d.begin(true, () => 1), false);
   assert.equal(d.begin(true, () => { throw new Error('x'); }), false);
   assert.equal(d.finish(), false, 'a vetoed drag reports no end');
@@ -32,7 +32,21 @@ test('an end is reported once, for an active drag only', () => {
   d.begin(true);
   assert.equal(d.finish(), true);
   assert.equal(d.finish(), false);
-  assert.equal(d.reportsMove(true), false);
+  assert.equal(d.reportsMove(true, 1, 1), false);
+});
+
+test('a cancelled end has the last translation of the drag, as iOS', () => {
+  const d = new D();
+  d.begin(true);
+  d.reportsMove(true, 12, -5);
+  d.reportsMove(true, 30, -8);
+  assert.equal(d.finish(), true);
+  assert.deepEqual([d.lastX, d.lastY], [30, -8]);
+  d.reportsMove(true, 99, 99);
+  assert.deepEqual([d.lastX, d.lastY], [30, -8], 'no drag, no translation');
+  d.begin(true);
+  assert.deepEqual([d.lastX, d.lastY], [0, 0], 'a new drag starts at 0');
+  assert.ok(view.includes('this.onItemDragEndWithCancel?.(this.cylDrag.lastX, this.cylDrag.lastY, true)'));
 });
 
 test('the item uses the state, the veto and the cancel callback', () => {

@@ -2044,7 +2044,7 @@ export struct CYLAnimatedItemView {
           }
         })
         .onActionUpdate((event: GestureEvent) => {
-          if (this.cylDrag.reportsMove(this.isDragEnabled) && this.onItemDragMove) {
+          if (this.cylDrag.reportsMove(this.isDragEnabled, event.offsetX, event.offsetY) && this.onItemDragMove) {
             this.onItemDragMove(event.offsetX, event.offsetY);
           }
         })
@@ -2055,9 +2055,9 @@ export struct CYLAnimatedItemView {
           }
         })
         .onActionCancel(() => {
-          // [EN] The system cancelled the gesture: no translation is known, so 0 / 0 with `cancelled` true. [CN] 系统取消了手势：位移未知，上报 0 / 0 且 `cancelled` 为 true。
+          // [EN] The system cancelled the gesture: the last translation of the drag with `cancelled` true, as iOS. [CN] 系统取消了手势：与 iOS 一样上报拖动的最后位移，`cancelled` 为 true。
           if (this.cylDrag.finish()) {
-            this.onItemDragEndWithCancel?.(0, 0, true);
+            this.onItemDragEndWithCancel?.(this.cylDrag.lastX, this.cylDrag.lastY, true);
           }
         })
     )
