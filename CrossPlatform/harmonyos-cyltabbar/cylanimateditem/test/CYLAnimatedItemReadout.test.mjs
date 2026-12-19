@@ -39,13 +39,36 @@ test('the countdown is copied; only a running one has seconds left', () => {
 
 test('the item feeds the readout and the controller exposes it', () => {
   assert.match(view, /import \{ CYLAnimatedItemReadout \} from '\.\/CYLAnimatedItemReadout'/);
-  assert.match(view, /readout: CYLAnimatedItemReadout = new CYLAnimatedItemReadout\(\)/);
-  for (const call of ['readout.resetAnimation()', 'readout.noteLoaded()', 'readout.noteFailed()',
-    'readout.noteAnimationRestart()', 'readout.noteCountdown(']) {
+  assert.match(view, /cylReadout: CYLAnimatedItemReadout = new CYLAnimatedItemReadout\(\)/);
+  for (const call of ['cylReadout.resetAnimation()', 'cylReadout.noteLoaded()', 'cylReadout.noteFailed()',
+    'cylReadout.noteAnimationRestart()', 'cylReadout.noteCountdown(']) {
     assert.ok(view.includes(call), `the item calls ${call}`);
   }
   for (const getter of ['get animationReady()', 'get animationFailed()', 'get countdownState()',
     'get countdownRemainingSeconds()', 'get animationRestartCount()']) {
     assert.ok(view.includes(getter), `the controller has ${getter}`);
   }
+});
+
+test('a second file after a failed one: noteFailed, then resetAnimation, then noteLoaded', () => {
+  const r = new R();
+  r.noteFailed();
+  r.noteAnimationRestart();
+  assert.deepEqual([r.animationReady, r.animationFailed, r.restartCount], [false, true, 1]);
+  r.resetAnimation();
+  assert.deepEqual([r.animationReady, r.animationFailed, r.restartCount], [false, false, 0]);
+  r.noteLoaded();
+  assert.deepEqual([r.animationReady, r.animationFailed, r.restartCount], [true, false, 0]);
+});
+
+test('the field is internal (cylReadout), only the five getters are public', () => {
+  assert.doesNotMatch(view, /\n {2}readout: CYLAnimatedItemReadout/);
+  assert.doesNotMatch(view, /controller\??\.readout\./);
+});
+
+test('attaching a controller resets its readout before the countdown takes up a cached one', () => {
+  const attach = view.indexOf('this.controller.cylReadout.resetAnimation()');
+  assert.ok(attach > 0, 'the item resets the readout where the controller is attached');
+  assert.ok(view.indexOf('this.controller.cylReadout.noteCountdown(0, 0)') > attach);
+  assert.ok(attach < view.indexOf('this.cylSetUpCountdown();', attach), 'before cylSetUpCountdown() runs in aboutToAppear');
 });
