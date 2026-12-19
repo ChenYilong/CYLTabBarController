@@ -17,12 +17,36 @@
       "value": "%@, %@"
     },
     {
+      "name": "cyl_l10n_85b7fb36068d",
+      "value": "%d s left"
+    },
+    {
+      "name": "cyl_l10n_f2661cccba3f",
+      "value": "28 x 28 item w / h (px)"
+    },
+    {
+      "name": "cyl_l10n_11c10e292292",
+      "value": "80 x 60 item w / h (px)"
+    },
+    {
+      "name": "cyl_l10n_3bace5e10a4d",
+      "value": "A fake console publishes skins and badges; the app changes when it fetches and activates (hilog tag CYLRemoteConfigDemo)"
+    },
+    {
+      "name": "cyl_l10n_f76391cdec21",
+      "value": "A missing GIF, SVGA, PAG, Lottie and Rive file, and an unknown type: the callback and the global listener"
+    },
+    {
       "name": "cyl_l10n_2772a4c5e4ef",
       "value": "A one-color file takes the built-in tint of its state and color mode; a multi-color file keeps its colors"
     },
     {
       "name": "cyl_l10n_0b0ae9062c5a",
       "value": "Un controlador de barra de pestanyes d’un altre context, amb un botó més quadrat"
+    },
+    {
+      "name": "cyl_l10n_2e02ea728361",
+      "value": "Acc"
     },
     {
       "name": "cyl_l10n_4d3d8ce4d921",
@@ -61,6 +85,10 @@
       "value": "Vora que segueix el mode fosc"
     },
     {
+      "name": "cyl_l10n_2ad9d63b69c4",
+      "value": "Bottom"
+    },
+    {
       "name": "cyl_l10n_b67554192c50",
       "value": "A baix a l’esquerra"
     },
@@ -81,6 +109,10 @@
       "value": "Respiració (contínua)"
     },
     {
+      "name": "cyl_l10n_a85ef4189ffe",
+      "value": "CYLDetailsViewController (navigation bar hidden)"
+    },
+    {
       "name": "cyl_l10n_8795570ddeef",
       "value": "CYLTabBarItemBackgroundColor / CYLTabBarItemSelectedBackgroundColor"
     },
@@ -95,6 +127,30 @@
     {
       "name": "cyl_l10n_132201f60522",
       "value": "CYLUtils: objectes associats febles i cerca del botó (issue #535)"
+    },
+    {
+      "name": "cyl_l10n_37c31b4150ae",
+      "value": "Calls resetCountdown()"
+    },
+    {
+      "name": "cyl_l10n_e49e33fb5463",
+      "value": "Calls restartAnimation()"
+    },
+    {
+      "name": "cyl_l10n_f2489291a197",
+      "value": "Calls showAnimationLastFrame()"
+    },
+    {
+      "name": "cyl_l10n_106a2716cdd7",
+      "value": "Calls startCountdown(5)"
+    },
+    {
+      "name": "cyl_l10n_32079991278a",
+      "value": "Calls stopAnimation()"
+    },
+    {
+      "name": "cyl_l10n_dc5ffc2b7205",
+      "value": "Centered"
     },
     {
       "name": "cyl_l10n_fa3d06c1b1e9",
@@ -123,6 +179,10 @@
     {
       "name": "cyl_l10n_158b3b19e868",
       "value": "Radi de la cantonada"
+    },
+    {
+      "name": "cyl_l10n_9e0a0146e2e8",
+      "value": "Countdown item"
     },
     {
       "name": "cyl_l10n_4d242c36821c",
@@ -157,8 +217,36 @@
       "value": "Toca dues vegades per obrir"
     },
     {
+      "name": "cyl_l10n_e4858945d500",
+      "value": "Drag me"
+    },
+    {
+      "name": "cyl_l10n_1df2c55ec760",
+      "value": "Drag: no veto"
+    },
+    {
+      "name": "cyl_l10n_d3ea2ddce532",
+      "value": "Drag: veto false"
+    },
+    {
+      "name": "cyl_l10n_33aec00facb0",
+      "value": "Drag: veto throws"
+    },
+    {
+      "name": "cyl_l10n_cd08e12cb965",
+      "value": "Drag: veto true"
+    },
+    {
+      "name": "cyl_l10n_484afb8d54ec",
+      "value": "Edges"
+    },
+    {
       "name": "cyl_l10n_7e0a1ad9a767",
       "value": "Aparició un cop"
+    },
+    {
+      "name": "cyl_l10n_cea22048a266",
+      "value": "Flat item"
     },
     {
       "name": "cyl_l10n_c64e7e832d2d",
@@ -181,16 +269,56 @@
       "value": "Icona GIF"
     },
     {
+      "name": "cyl_l10n_4035f3750bef",
+      "value": "Get code"
+    },
+    {
       "name": "cyl_l10n_835678d37ec7",
       "value": "HarmonyOS parity batch 1"
+    },
+    {
+      "name": "cyl_l10n_70117ddf9603",
+      "value": "HarmonyOS parity batch 2"
+    },
+    {
+      "name": "cyl_l10n_ce376f0f83a7",
+      "value": "HarmonyOS parity batch 3"
+    },
+    {
+      "name": "cyl_l10n_98720734820f",
+      "value": "HarmonyOS parity batch 4"
+    },
+    {
+      "name": "cyl_l10n_64c68c9f1564",
+      "value": "HarmonyOS parity batch 5"
     },
     {
       "name": "cyl_l10n_dfc71eadb93f",
       "value": "HarmonyOS parity batches 2 to 5"
     },
     {
+      "name": "cyl_l10n_d3616a0a736b",
+      "value": "Hid"
+    },
+    {
       "name": "cyl_l10n_8cf04a973413",
       "value": "Inici"
+    },
+    {
+      "name": "cyl_l10n_7d74f3b92b19",
+      "value": "Item"
+    },
+    {
+      "name": "cyl_l10n_7af422717fea",
+      "value": "Last frame"
+    },
+    {
+      "name": "cyl_l10n_a745d95c3ce1",
+      "value": "Lead"
+    },
+    {
+      "name": "cyl_l10n_2dce4eff1485",
+      "value": "Leading"
     },
     {
       "name": "cyl_l10n_d52d30723b2f",
@@ -199,6 +327,10 @@
     {
       "name": "cyl_l10n_1aae3277f8d3",
       "value": "Liquid Glass (referència)"
+    },
+    {
+      "name": "cyl_l10n_4b896e9a3dde",
+      "value": "Liquid Glass item"
     },
     {
       "name": "cyl_l10n_c3c1379e0a46",
@@ -229,6 +361,22 @@
       "value": "Loop: on"
     },
     {
+      "name": "cyl_l10n_336ebd54a734",
+      "value": "Lottie"
+    },
+    {
+      "name": "cyl_l10n_6fa22f350f1a",
+      "value": "Lottie item"
+    },
+    {
+      "name": "cyl_l10n_0baac688596e",
+      "value": "Lottie item with a resting progress of 0.5"
+    },
+    {
+      "name": "cyl_l10n_f8ec08906064",
+      "value": "Lottie item without a resting progress"
+    },
+    {
       "name": "cyl_l10n_983696096694",
       "value": "Marge"
     },
@@ -237,8 +385,28 @@
       "value": "Jo"
     },
     {
+      "name": "cyl_l10n_0cbbe0321e0c",
+      "value": "Measure"
+    },
+    {
+      "name": "cyl_l10n_83cd7333d60d",
+      "value": "Measures the items and writes the values into the rows"
+    },
+    {
       "name": "cyl_l10n_4c2a8fe7eaf2",
       "value": "Missatges"
+    },
+    {
+      "name": "cyl_l10n_2aee0be2678e",
+      "value": "Missing"
+    },
+    {
+      "name": "cyl_l10n_d78b81c85e40",
+      "value": "Missing file item"
+    },
+    {
+      "name": "cyl_l10n_f52beaaf8a8d",
+      "value": "Multi-color animated icon"
     },
     {
       "name": "cyl_l10n_4da1f92d547e",
@@ -289,6 +457,10 @@
       "value": "One color file: the built-in tint"
     },
     {
+      "name": "cyl_l10n_5745fcaaf4fb",
+      "value": "One-color animated icon"
+    },
+    {
       "name": "cyl_l10n_6fa296e11172",
       "value": "Open: off"
     },
@@ -301,8 +473,16 @@
       "value": "Altre text"
     },
     {
+      "name": "cyl_l10n_11390d71d5b2",
+      "value": "PAG animated icon"
+    },
+    {
       "name": "cyl_l10n_e1f235df9c18",
       "value": "PAG file: plain and tinted"
+    },
+    {
+      "name": "cyl_l10n_46e7b75d850f",
+      "value": "PAG sample missing: run python3 scripts/fetch-animation-resources.py PAGResources, then build with scripts/harmonyos-build.sh"
     },
     {
       "name": "cyl_l10n_84432607fd87",
@@ -311,6 +491,10 @@
     {
       "name": "cyl_l10n_105b296a83f9",
       "value": "Pausa"
+    },
+    {
+      "name": "cyl_l10n_4cd841320762",
+      "value": "Plain"
     },
     {
       "name": "cyl_l10n_de3c731be563",
@@ -353,6 +537,14 @@
       "value": "Obre un controlador la imatge del botó més del qual canvia 2 s després; el disseny no s’ha de moure"
     },
     {
+      "name": "cyl_l10n_7a1a5f3e79fd",
+      "value": "Read"
+    },
+    {
+      "name": "cyl_l10n_a95f3e2c8ee2",
+      "value": "Read the countdown"
+    },
+    {
       "name": "cyl_l10n_ee38e4d5dd68",
       "value": "Red"
     },
@@ -369,8 +561,32 @@
       "value": "Allibera el controlador de la barra de pestanyes (en 3 s)"
     },
     {
+      "name": "cyl_l10n_2b4b497db414",
+      "value": "Remote Config (https template)"
+    },
+    {
+      "name": "cyl_l10n_8f29fc387452",
+      "value": "Remote Config (skin demo)"
+    },
+    {
+      "name": "cyl_l10n_544bc7d752ad",
+      "value": "Remote Config (template in the app)"
+    },
+    {
       "name": "cyl_l10n_56e8fac7007d",
       "value": "Replay"
+    },
+    {
+      "name": "cyl_l10n_1c0b8f236cc7",
+      "value": "Resend"
+    },
+    {
+      "name": "cyl_l10n_526d688f37a8",
+      "value": "Reset"
+    },
+    {
+      "name": "cyl_l10n_51cfbcff36da",
+      "value": "Restart"
     },
     {
       "name": "cyl_l10n_251f28c83b2b",
@@ -391,6 +607,10 @@
     {
       "name": "cyl_l10n_7de49365f7bd",
       "value": "Rive and PAG"
+    },
+    {
+      "name": "cyl_l10n_e84e9458d6a6",
+      "value": "Rive animated icon"
     },
     {
       "name": "cyl_l10n_bdd66081cc94",
@@ -469,8 +689,20 @@
       "value": "Molla un cop"
     },
     {
+      "name": "cyl_l10n_266389c346f1",
+      "value": "Start 5 s"
+    },
+    {
+      "name": "cyl_l10n_cddbd3031f6f",
+      "value": "Still"
+    },
+    {
       "name": "cyl_l10n_f1f3db859899",
       "value": "Still image after the animation ends"
+    },
+    {
+      "name": "cyl_l10n_11a755d598c0",
+      "value": "Stop"
     },
     {
       "name": "cyl_l10n_28cbf33cd2d5",
@@ -529,6 +761,10 @@
       "value": "The menu button (menu_button.riv, isOpen) with Loop on and off, and a PAG file, plain and tinted"
     },
     {
+      "name": "cyl_l10n_48740e1a57dd",
+      "value": "The navigation bar is hidden while this page is shown"
+    },
+    {
       "name": "cyl_l10n_2e6d648945c0",
       "value": "El botó més sobresurt de la barra; la part de sobre també respon (en vermell)"
     },
@@ -537,12 +773,144 @@
       "value": "La pestanya «Jo» requereix iniciar sessió (issue #19); toca per alternar"
     },
     {
+      "name": "cyl_l10n_a4ffdcf0dc1f",
+      "value": "Top"
+    },
+    {
       "name": "cyl_l10n_a4d0d101d6a3",
       "value": "A dalt a l’esquerra"
     },
     {
+      "name": "cyl_l10n_d518a06262ac",
+      "value": "Trail"
+    },
+    {
+      "name": "cyl_l10n_0c008dad7670",
+      "value": "VCenter"
+    },
+    {
+      "name": "cyl_l10n_fbb0748ff96f",
+      "value": "VLeading"
+    },
+    {
+      "name": "cyl_l10n_61c3f77a300a",
+      "value": "Veto: off"
+    },
+    {
+      "name": "cyl_l10n_b3b24a4aa597",
+      "value": "Veto: on"
+    },
+    {
+      "name": "cyl_l10n_c6d27d953da9",
+      "value": "a second item without a resting progress (resting 0), looping at speed 1"
+    },
+    {
+      "name": "cyl_l10n_b09bf821b296",
+      "value": "acc 18"
+    },
+    {
+      "name": "cyl_l10n_c29104d1b891",
+      "value": "acc 28"
+    },
+    {
+      "name": "cyl_l10n_4c99d1f5c851",
+      "value": "accessory 80 x 60, 28 x 28 and the default 18 x 18; the accessory box is at least 44 x 44 (sizesToContent)"
+    },
+    {
+      "name": "cyl_l10n_89b2b85bfca8",
+      "value": "alignment: Center (default) / Leading, items 260 vp wide"
+    },
+    {
+      "name": "cyl_l10n_02b6db899162",
+      "value": "animationFailed"
+    },
+    {
+      "name": "cyl_l10n_d22e1b726413",
+      "value": "animationFailed (a file that does not exist)"
+    },
+    {
+      "name": "cyl_l10n_b8ce50b4c8ab",
+      "value": "animationFailed (the loaded one)"
+    },
+    {
+      "name": "cyl_l10n_55c9c39c1c87",
+      "value": "animationReady"
+    },
+    {
+      "name": "cyl_l10n_94dd28bea874",
+      "value": "animationReady (the missing one)"
+    },
+    {
+      "name": "cyl_l10n_1e9cd08e520f",
+      "value": "animationReady / animationRestartCount (a Lottie file, controller.restartAnimation())"
+    },
+    {
+      "name": "cyl_l10n_8ed7f7c523e0",
+      "value": "animationRestartCount"
+    },
+    {
       "name": "cyl_l10n_e38d6ac40a62",
       "value": "applyColors: a view model color property of a data-bound .riv"
+    },
+    {
+      "name": "cyl_l10n_b58520050854",
+      "value": "batch 2: controller.animationReady / animationFailed / animationRestartCount"
+    },
+    {
+      "name": "cyl_l10n_6845422f8c5e",
+      "value": "batch 2: controller.countdownState / countdownRemainingSeconds (0 idle, 1 running, 2 finished)"
+    },
+    {
+      "name": "cyl_l10n_872e1620bf8d",
+      "value": "batch 3: accessory 18 (default) / 28 x 28"
+    },
+    {
+      "name": "cyl_l10n_fabbd3f8e3c2",
+      "value": "batch 3: alignment Center / Leading in a 300 vp wide container"
+    },
+    {
+      "name": "cyl_l10n_042f89933e02",
+      "value": "batch 3: contentInset 0 / top 8, leading 16"
+    },
+    {
+      "name": "cyl_l10n_1f4cf7f6422c",
+      "value": "batch 3: iconHidden false / true (the title stays)"
+    },
+    {
+      "name": "cyl_l10n_61e5fa25d8de",
+      "value": "batch 5: stopAnimation (first frame) / showAnimationLastFrame / restartAnimation (plays)"
+    },
+    {
+      "name": "cyl_l10n_d9c55b52f38e",
+      "value": "batches 3 and 4: dragMovesView, shouldBeginDrag, onItemDragEndWithCancel"
+    },
+    {
+      "name": "cyl_l10n_adb115059e28",
+      "value": "center"
+    },
+    {
+      "name": "cyl_l10n_a694da3ad4ba",
+      "value": "contentInset top 40, bottom 20, leading 8, trailing 12 vs none (sizesToContent, same title)"
+    },
+    {
+      "name": "cyl_l10n_0a172b8d29d6",
+      "value": "control: largest title shift (px)"
+    },
+    {
+      "name": "cyl_l10n_fae2e3eb487c",
+      "value": "control: last reported dx (vp)"
+    },
+    {
+      "name": "cyl_l10n_84f65e5aace4",
+      "value": "countdownRemainingSeconds"
+    },
+    {
+      "name": "cyl_l10n_697304097b08",
+      "value": "countdownState"
+    },
+    {
+      "name": "cyl_l10n_f9e724cd2c72",
+      "value": "countdownState (0 idle, 1 running, 2 finished) / countdownRemainingSeconds"
     },
     {
       "name": "cyl_l10n_2306a585ae00",
@@ -593,32 +961,144 @@
       "value": "callbacks de dealloc executats: %d / %d (%@)"
     },
     {
+      "name": "cyl_l10n_b0b02633ca52",
+      "value": "default item w / h (px)"
+    },
+    {
+      "name": "cyl_l10n_a48e98b5d626",
+      "value": "drag me"
+    },
+    {
+      "name": "cyl_l10n_4401592e8970",
+      "value": "drag veto and cancelled end"
+    },
+    {
+      "name": "cyl_l10n_22bc72eccb53",
+      "value": "dragMovesView false (control): the item reports the drag but does not move"
+    },
+    {
+      "name": "cyl_l10n_9711f8bd180a",
+      "value": "dragMovesView: drag the item right; it follows and springs back"
+    },
+    {
       "name": "cyl_l10n_4abddd944c2e",
       "value": "harmonyos-liquid-glass-tabbar: càpsula de pestanyes, bola de cerca i barra de música sobre contingut de colors; desplaça per minimitzar"
+    },
+    {
+      "name": "cyl_l10n_662f707d5491",
+      "value": "hidden"
+    },
+    {
+      "name": "cyl_l10n_e2b2f1199499",
+      "value": "hidden w / h (px)"
+    },
+    {
+      "name": "cyl_l10n_af1d8213f4a2",
+      "value": "hold"
+    },
+    {
+      "name": "cyl_l10n_baec6461b0d6",
+      "value": "icon"
+    },
+    {
+      "name": "cyl_l10n_389dc5181e59",
+      "value": "iconHidden true vs false (icon 32 vp, sizesToContent)"
+    },
+    {
+      "name": "cyl_l10n_5b949ba41c6e",
+      "value": "inset 0"
+    },
+    {
+      "name": "cyl_l10n_6ee06da4849b",
+      "value": "inset 8 / 16"
+    },
+    {
+      "name": "cyl_l10n_b0902bd78126",
+      "value": "inset items, then the same items without insets: w h (px)"
+    },
+    {
+      "name": "cyl_l10n_963dec1bf61f",
+      "value": "inset w / h (px)"
     },
     {
       "name": "cyl_l10n_324025a89515",
       "value": "itemContentHorizontalInset sense definir: un element pla i un de Liquid Glass, normal i seleccionat"
     },
     {
-      "name": "cyl_l10n_fea087517c26",
-      "value": "normal"
+      "name": "cyl_l10n_c5d082be4321",
+      "value": "largest title shift seen (px)"
+    },
+    {
+      "name": "cyl_l10n_4709bafcadbc",
+      "value": "last reported dx (vp)"
+    },
+    {
+      "name": "cyl_l10n_b23cfde24bbb",
+      "value": "layout props alignment, content insets, accessory size, icon hidden, drag moves view"
+    },
+    {
+      "name": "cyl_l10n_4c8c5196b43f",
+      "value": "leading"
+    },
+    {
+      "name": "cyl_l10n_dc1d71bbb5c4",
+      "value": "log"
+    },
+    {
+      "name": "cyl_l10n_e366b80e6a3b",
+      "value": "no drag yet"
+    },
+    {
+      "name": "cyl_l10n_007ef4f1459a",
+      "value": "no shouldBeginDrag: the drag begins"
+    },
+    {
+      "name": "cyl_l10n_ab092a2fbb46",
+      "value": "not read yet"
     },
     {
       "name": "cyl_l10n_3b4e07b5542e",
       "value": "numberInput=Rooms: each select or tap again sets Rooms to the next value (3, 4, 5, 6)"
     },
     {
-      "name": "cyl_l10n_dc9b65d5f8de",
-      "value": "pag/demo.pag is missing: run scripts/fetch-animation-resources.py PAGResources, then build again"
+      "name": "cyl_l10n_94703091a921",
+      "value": "one inset per item, the others 0: top 40, bottom 40, leading 20, trailing 20 (the gap on that side is larger than on the opposite one)"
+    },
+    {
+      "name": "cyl_l10n_396d0b4182a1",
+      "value": "parent-readable item state on the controller"
     },
     {
       "name": "cyl_l10n_ac7938d40cfc",
       "value": "plain"
     },
     {
-      "name": "cyl_l10n_ef7de3f48517",
-      "value": "selected"
+      "name": "cyl_l10n_c48e290de200",
+      "value": "plain player.isPlaying"
+    },
+    {
+      "name": "cyl_l10n_3519bb8119c4",
+      "value": "plain player.progress"
+    },
+    {
+      "name": "cyl_l10n_1d1283a42277",
+      "value": "plain w / h (px)"
+    },
+    {
+      "name": "cyl_l10n_636ceb20a87b",
+      "value": "player.isPlaying"
+    },
+    {
+      "name": "cyl_l10n_c82d39dfd600",
+      "value": "player.progress"
+    },
+    {
+      "name": "cyl_l10n_700cc7f1544e",
+      "value": "readout"
+    },
+    {
+      "name": "cyl_l10n_5ecd2945118d",
+      "value": "selected, looping Lottie item, animationRestingProgress 0.5"
     },
     {
       "name": "cyl_l10n_f3f4ecf4a4a6",
@@ -629,12 +1109,40 @@
       "value": "selectedIndex i el PlusButton (issue #515)"
     },
     {
+      "name": "cyl_l10n_720470c4e021",
+      "value": "shouldBeginDrag returns false: the drag is stopped"
+    },
+    {
+      "name": "cyl_l10n_d247c4c7dff7",
+      "value": "shouldBeginDrag returns true: the drag begins"
+    },
+    {
+      "name": "cyl_l10n_eab5d809e07b",
+      "value": "shouldBeginDrag throws: the drag is stopped"
+    },
+    {
+      "name": "cyl_l10n_c15c45f2f8db",
+      "value": "shown w / h (px)"
+    },
+    {
       "name": "cyl_l10n_30be5f67de2b",
       "value": "showsImageWhenAnimationEnds: a play-once Lottie icon, then its still image"
     },
     {
+      "name": "cyl_l10n_57609997e4fb",
+      "value": "source=BundledTemplate, no network; the result line is in hilog"
+    },
+    {
+      "name": "cyl_l10n_afa6a6e88951",
+      "value": "source=TemplateUrl: raw.githubusercontent.com, branch feat/firebase-remote-config"
+    },
+    {
       "name": "cyl_l10n_2de6d572f86b",
       "value": "Tema de standardAppearance (compartit per Liquid Glass i FlatDesign)"
+    },
+    {
+      "name": "cyl_l10n_93d5c9f6511d",
+      "value": "stopAnimation and showAnimationLastFrame"
     },
     {
       "name": "cyl_l10n_c4376b477be8",
@@ -649,12 +1157,44 @@
       "value": "alliberament: s’alliberarà en %d s"
     },
     {
+      "name": "cyl_l10n_3b24f32421d6",
+      "value": "the same four insets on a title of its own: the gaps to each edge differ per edge (left / right / top / bottom)"
+    },
+    {
+      "name": "cyl_l10n_4c506dc50637",
+      "value": "the values this page gives its items (vp): item width, inset top / bottom / leading / trailing, accessory w / h / small"
+    },
+    {
+      "name": "cyl_l10n_5b912b882efd",
+      "value": "tick -"
+    },
+    {
       "name": "cyl_l10n_d3c807baa15c",
       "value": "tint #34C759FF"
     },
     {
       "name": "cyl_l10n_1024c6e58e88",
       "value": "tint #FF3B30FF"
+    },
+    {
+      "name": "cyl_l10n_39ce5c8d19a4",
+      "value": "title gaps l / r / t / b (px)"
+    },
+    {
+      "name": "cyl_l10n_4e9214e6c854",
+      "value": "title left, Center (px)"
+    },
+    {
+      "name": "cyl_l10n_b4bfca9e3e03",
+      "value": "title left, Leading (px)"
+    },
+    {
+      "name": "cyl_l10n_943e781d3094",
+      "value": "title shift after the end (px)"
+    },
+    {
+      "name": "cyl_l10n_df35d4fea551",
+      "value": "vertical axis, alignment Center / Leading, items 260 vp wide: the group stays centered vertically, Leading moves it to the leading edge"
     },
     {
       "name": "cyl_l10n_2a0608059131",
