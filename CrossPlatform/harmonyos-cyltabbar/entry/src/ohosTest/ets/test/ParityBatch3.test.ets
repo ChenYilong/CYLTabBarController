@@ -243,7 +243,7 @@ export default function parityBatch3Test() {
       console.info(`[ParityBatch3] icon hidden ${hidden} px, shown ${shown} px`);
       cylExpectNear('iconHidden: the item width', hidden[0], shown[0], 1);
       cylExpectNear('iconHidden: the item height', hidden[1], shown[1], 1);
-      // [EN] The icon group has the id `<itemId>-icon`; a hidden one is not in the component tree. Both items are on screen after the first read. [CN] 图标组的 id 为 `<itemId>-icon`；被隐藏的不在组件树中。第一次读取后两个条目都在屏幕上。
+      // [EN] The icon group has the id `<itemId>-icon`; a hidden one is not in the component tree. The sizes above come from labels at the top of the page; the two items are in one row at the end of the page, so `cylFind` scrolls to them before the icon lookups, which only see what is on screen. [CN] 图标组的 id 为 `<itemId>-icon`；被隐藏的不在组件树中。上面的尺寸来自页面顶部的标签；两个条目在页面末尾的同一行，所以 `cylFind` 先滚动到它们，再做图标查找（只能看到屏幕上的内容）。
       const hiddenItem = await cylFind(driver, 'cyl-p3-icon-hidden');
       const shownIcon = await driver.findComponent(ON.id('cyl-p3-icon-shown-icon'));
       const hiddenIcon = await driver.findComponent(ON.id('cyl-p3-icon-hidden-icon'));

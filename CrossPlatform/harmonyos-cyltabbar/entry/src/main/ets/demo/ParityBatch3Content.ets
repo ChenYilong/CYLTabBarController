@@ -218,6 +218,10 @@ export struct ParityBatch3Content {
         this.caption(CYLLocalizedString('the values this page gives its items (vp): item width, inset top / bottom / left / right, accessory w / h / small'))
         Text([CYL_P3_ITEM_WIDTH, CYL_P3_INSET_TOP, CYL_P3_INSET_BOTTOM, CYL_P3_INSET_LEFT, CYL_P3_INSET_RIGHT,
           CYL_P3_ACCESSORY_WIDTH, CYL_P3_ACCESSORY_HEIGHT, CYL_P3_ACCESSORY_SMALL, CYL_P3_SIDE_TOP, CYL_P3_SIDE_LEFT].join(' / ')).fontSize(13).padding({ left: 16 }).fontColor($r('app.color.cyl_label')).id('cyl-p3-props')
+        // [EN] The sizes of the two iconHidden items at the end of the page, kept up here so reading them needs no scroll search to the end of the page. [CN] 页面末尾两个 iconHidden 条目的尺寸，放在页面上方，读取它们不必一直滚动查找到页面末尾。
+        this.caption(CYLLocalizedString('sizes of the iconHidden items at the end of the page'))
+        this.value({ label: CYLLocalizedString('hidden w / h (px)'), value: `${this.hiddenW} / ${this.hiddenH}`, id: 'cyl-p3-icon-hidden-size' })
+        this.value({ label: CYLLocalizedString('shown w / h (px)'), value: `${this.shownW} / ${this.shownH}`, id: 'cyl-p3-icon-shown-size' })
 
         // [EN] The two drag items come first, so the drag cases find them on the first screen without a scroll search (a case may run 15 s). [CN] 两个拖动条目放在最前面，所以拖动用例在第一屏就能找到它们，无需滚动查找（一个用例最长运行 15 秒）。
         this.caption(CYLLocalizedString('dragMovesView: drag the item right; it follows and springs back'))
@@ -357,8 +361,6 @@ export struct ParityBatch3Content {
           }).id('cyl-p3-icon-shown')
         }
         .padding({ left: 16 })
-        this.value({ label: CYLLocalizedString('hidden w / h (px)'), value: `${this.hiddenW} / ${this.hiddenH}`, id: 'cyl-p3-icon-hidden-size' })
-        this.value({ label: CYLLocalizedString('shown w / h (px)'), value: `${this.shownW} / ${this.shownH}`, id: 'cyl-p3-icon-shown-size' })
       }
       .width('100%')
       .padding({ bottom: 40 })
