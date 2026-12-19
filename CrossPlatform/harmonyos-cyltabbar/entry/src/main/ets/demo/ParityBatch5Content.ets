@@ -15,9 +15,13 @@ import { CYLAnimatedItemController, CYLAnimatedItemEngines, CYLAnimatedItemPlaye
 export struct ParityBatch5Content {
   @State progress: string = 'no player';
   @State playing: string = '?';
+  @State plainProgress: string = 'no player';
+  @State plainPlaying: string = '?';
   @State log: string = '';
   private controller: CYLAnimatedItemController = new CYLAnimatedItemController();
   private player: CYLAnimatedItemPlayer | undefined = undefined;
+  private plainController: CYLAnimatedItemController = new CYLAnimatedItemController();
+  private plainPlayer: CYLAnimatedItemPlayer | undefined = undefined;
   private timer: number = -1;
 
   aboutToAppear(): void {
@@ -34,11 +38,20 @@ export struct ParityBatch5Content {
     if (player === undefined) {
       this.progress = 'no player';
       this.playing = '?';
-      return;
+    } else {
+      const value = player.progress;
+      this.progress = value === undefined ? 'none' : value.toFixed(2);
+      this.playing = `${player.isPlaying}`;
     }
-    const value = player.progress;
-    this.progress = value === undefined ? 'none' : value.toFixed(2);
-    this.playing = `${player.isPlaying}`;
+    const plain = this.plainPlayer;
+    if (plain === undefined) {
+      this.plainProgress = 'no player';
+      this.plainPlaying = '?';
+    } else {
+      const plainValue = plain.progress;
+      this.plainProgress = plainValue === undefined ? 'none' : plainValue.toFixed(2);
+      this.plainPlaying = `${plain.isPlaying}`;
+    }
   }
 
   private note(text: string): void {
@@ -82,6 +95,41 @@ export struct ParityBatch5Content {
         Row() {
           Text('player.isPlaying').fontSize(14).width(170)
           Text(this.playing).fontSize(14).fontWeight(FontWeight.Bold).id('cyl-p5-playing')
+        }
+        .width('100%').padding({ left: 16 })
+        Text('a second item without a resting progress (resting 0), looping at speed 1').fontSize(13)
+          .fontColor('#8E8E93').margin({ top: 16, bottom: 8 })
+        CYLAnimatedItemView({
+          itemTitle: 'Plain', image: $r('app.media.startIcon'), animationUrl: 'lottie/green_lottie_tab_home.json',
+          iconSize: 96, isItemSelected: true, animationLoops: true, controller: this.plainController,
+          onAnimationPlayer: (player: CYLAnimatedItemPlayer | undefined) => {
+            this.plainPlayer = player;
+          },
+        })
+          .id('cyl-p5-plain-item')
+        Row({ space: 8 }) {
+          Button('Stop').id('cyl-p5-plain-stop').onClick(() => {
+            this.plainController.stopAnimation();
+            this.note('plain stopAnimation()');
+          })
+          Button('Last frame').id('cyl-p5-plain-last').onClick(() => {
+            this.plainController.showAnimationLastFrame();
+            this.note('plain showAnimationLastFrame()');
+          })
+          Button('Restart').id('cyl-p5-plain-restart').onClick(() => {
+            this.plainController.restartAnimation();
+            this.note('plain restartAnimation()');
+          })
+        }
+        .margin({ top: 12 })
+        Row() {
+          Text('plain player.progress').fontSize(14).width(170)
+          Text(this.plainProgress).fontSize(14).fontWeight(FontWeight.Bold).id('cyl-p5-plain-progress')
+        }
+        .width('100%').padding({ left: 16 }).margin({ top: 12 })
+        Row() {
+          Text('plain player.isPlaying').fontSize(14).width(170)
+          Text(this.plainPlaying).fontSize(14).fontWeight(FontWeight.Bold).id('cyl-p5-plain-playing')
         }
         .width('100%').padding({ left: 16 })
         Text(this.log).fontSize(12).id('cyl-p5-log').width('100%').padding({ left: 16, top: 12 })
