@@ -56,21 +56,29 @@ CollectionViewClassifyMenu (every tag icon; no players of its own), CYLTableView
 ## Controller readout, layout props, drag and stop (HarmonyOS parity batches 2 to 5)
 
 [EN] Batch 2: a parent reads an item through its `CYLAnimatedItemController`: `animationReady`, `countdownState` (0 idle, 1 running,
-2 finished) and `countdownRemainingSeconds` (iOS `animationReady`, `countdownState`, `countdownRemainingSeconds`), plus the additions
-`animationFailed` and `animationRestartCount` (no iOS counterpart). The values are snapshots: read them in a callback; use one
-controller per item. Batch 3, props of `CYLAnimatedItemView`: `alignment` (`CYLAnimatedItemAlignment.Center` or `.Leading`),
+2 finished) and `countdownRemainingSeconds` (iOS `animationReady`, `countdownState`, `countdownRemainingSeconds`), plus `animationFailed`
+(iOS reports it as the event `onAnimationFailed`; this item has no such event) and `animationRestartCount` (iOS: the read-only counter
+`animationRestartToken`; here it restarts at 0 for each new file). The values are snapshots: read them in `onAnimationEnd`,
+`onResourceMissing` (a failure), `onCountdownStart` / `onCountdownTick` / `onCountdownFinish` or a tap handler, not in `onAnimationPlayer`,
+which runs just before `animationReady` becomes true; use one controller per item. Batch 3, props of `CYLAnimatedItemView`: `alignment` (`CYLAnimatedItemAlignment.Center` or `.Leading`),
 `contentInsetTop` / `contentInsetBottom` / `contentInsetLeading` / `contentInsetTrailing` (vp), `accessoryWidth` / `accessoryHeight`
 (vp, 0 keeps 18), `iconHidden`, `dragMovesView` (needs `isDragEnabled`). Batch 4: `shouldBeginDrag` (return false to veto a drag) and
-`onItemDragEndWithCancel(dx, dy, cancelled)`; `onItemDragEnd` stays. Batch 5: `controller.stopAnimation()` stops on
-`animationRestingProgress` and `controller.showAnimationLastFrame()` on progress 1 (iOS `stopAnimation()` / `showAnimationLastFrame()`);
-`restartAnimation()` plays again. Details, evidence and limits: rows B38 to B41 of [docs/Animated-Item.md](../../../docs/Animated-Item.md).
+`onItemDragEndWithCancel(dx, dy, cancelled)`; `onItemDragEnd` stays. Batch 5: in the default engine view with `drivesAnimationPlayback` true (the default),
+`controller.stopAnimation()` stops on `animationRestingProgress` and `controller.showAnimationLastFrame()` on progress 1 (iOS
+`stopAnimation()` / `showAnimationLastFrame()`); both do nothing when the host drives the player (`drivesAnimationPlayback: false`), with an own
+`animationBuilder`, or before the controller is attached to an item; Rive has no progress, so any value below 1 only rests it;
+`stopAnimation()` posts no `cyl.animation.didStop`; `restartAnimation()` plays again. Details, evidence and limits: rows B38 to B41 of [docs/Animated-Item.md](../../../docs/Animated-Item.md).
 [CN] 第 2 批：父组件通过条目的 `CYLAnimatedItemController` 读取状态：`animationReady`、`countdownState`（0 待机，1 运行中，2 已结束）和
-`countdownRemainingSeconds`（对应 iOS 的同名属性），另有没有 iOS 对应项的 `animationFailed` 与 `animationRestartCount`。这些值是快照：请在回调中读取；
+`countdownRemainingSeconds`（对应 iOS 的同名属性），另有 `animationFailed`（iOS 以事件 `onAnimationFailed` 报告，本条目没有该事件）与 `animationRestartCount`（iOS 为只读计数
+`animationRestartToken`；这里每个新文件从 0 重新计数）。这些值是快照：请在 `onAnimationEnd`、`onResourceMissing`（失败时）、
+`onCountdownStart` / `onCountdownTick` / `onCountdownFinish` 或点击处理中读取，不要在 `onAnimationPlayer` 中读取（它恰好在 `animationReady` 变为 true 之前运行）；
 每个条目使用一个控制器。第 3 批，`CYLAnimatedItemView` 的属性：`alignment`（`CYLAnimatedItemAlignment.Center` 或 `.Leading`）、
 `contentInsetTop` / `contentInsetBottom` / `contentInsetLeading` / `contentInsetTrailing`（vp）、`accessoryWidth` / `accessoryHeight`（vp，0 保持 18）、
 `iconHidden`、`dragMovesView`（需要 `isDragEnabled`）。第 4 批：`shouldBeginDrag`（返回 false 否决拖动）和
-`onItemDragEndWithCancel(dx, dy, cancelled)`；`onItemDragEnd` 保留。第 5 批：`controller.stopAnimation()` 停在 `animationRestingProgress`，
-`controller.showAnimationLastFrame()` 停在进度 1（对应 iOS 的 `stopAnimation()` / `showAnimationLastFrame()`）；`restartAnimation()` 重新播放。
+`onItemDragEndWithCancel(dx, dy, cancelled)`；`onItemDragEnd` 保留。第 5 批：在默认引擎视图且 `drivesAnimationPlayback` 为 true（默认）时，
+`controller.stopAnimation()` 停在 `animationRestingProgress`，`controller.showAnimationLastFrame()` 停在进度 1（对应 iOS 的
+`stopAnimation()` / `showAnimationLastFrame()`）；由宿主驱动播放器（`drivesAnimationPlayback: false`）、使用自己的 `animationBuilder`、
+或控制器尚未附加到条目时，两者都不起作用；Rive 没有进度，小于 1 的值只让它静止；`stopAnimation()` 不发出 `cyl.animation.didStop`；`restartAnimation()` 重新播放。
 详情、证据与限制见 [docs/Animated-Item.md](../../../docs/Animated-Item.md) 的 B38 至 B41 行。
 
 ## x86_64 emulator
