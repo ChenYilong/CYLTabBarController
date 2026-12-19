@@ -62,10 +62,10 @@ interface CYLP3Row {
  *      Bottom / Left / Right`, `accessoryWidth` / `accessoryHeight`, `iconHidden` and `dragMovesView`. The page measures its items
  *      (the button "Measure", also run once after 1 s) and writes values into labels (ids `cyl-p3-*`): a title's distance from the
  *      item's leading edge, the size of items that fit their content, and, for the drag item, what a drag reports and where the item is
- *      during and after the drag. Shown by pages/ParityBatch3 (`cylScreen parity-batch-3`) and by the ohosTest fixture page; `ParityBatch3.test` (ohosTest) reads the labels.
+ *      during and after the drag. A host `Text` (`cyl-p3-icon-host`) is stacked at the icon rect of the `iconHidden` item. Shown by pages/ParityBatch3 (`cylScreen parity-batch-3`) and by the ohosTest fixture page; `ParityBatch3.test` (ohosTest) reads the labels.
  * [CN] 鸿蒙对等批次 3：`CYLAnimatedItemView` 的布局属性：`alignment`（居中 / 靠前缘）、`contentInsetTop / Bottom / Left / Right`、
  *      `accessoryWidth` / `accessoryHeight`、`iconHidden`、`dragMovesView`。页面测量各条目（按钮 “Measure”，1 秒后也自动运行一次），把值写入标签
- *      （id `cyl-p3-*`）：标题到条目前缘的距离、随内容大小的条目的尺寸，以及拖动条目上报的内容和拖动中与拖动后条目的位置。由 pages/ParityBatch3（`cylScreen parity-batch-3`）与 ohosTest 的夹具页面显示；
+ *      （id `cyl-p3-*`）：标题到条目前缘的距离、随内容大小的条目的尺寸，以及拖动条目上报的内容和拖动中与拖动后条目的位置。一个宿主 `Text`（`cyl-p3-icon-host`）叠放在 `iconHidden` 条目的图标矩形处。由 pages/ParityBatch3（`cylScreen parity-batch-3`）与 ohosTest 的夹具页面显示；
  *      `ParityBatch3.test`（ohosTest）读取这些标签。
  */
 @Component
@@ -98,6 +98,11 @@ export struct ParityBatch3Content {
   @State accImages: string = '?';
   @State edgesSize: string = '?';
   @State centerGaps: string = '?';
+  @State hostX: number = 0;
+  @State hostY: number = 0;
+  @State hostW: number = 0;
+  @State hostH: number = 0;
+  @State hostClicks: number = 0;
   @State vCenterTitle: string = '?';
   @State vLeadingTitle: string = '?';
   private dragCountValue: number = 0;
@@ -192,6 +197,14 @@ export struct ParityBatch3Content {
     this.hiddenH = this.px(this.rectOf('cyl-p3-icon-hidden').size.height);
     this.shownW = this.px(this.rectOf('cyl-p3-icon-shown').size.width);
     this.shownH = this.px(this.rectOf('cyl-p3-icon-shown').size.height);
+    // [EN] The host view `cyl-p3-icon-host` is placed at the rect (vp, relative to its item) of the iconHidden item's icon group `cyl-p3-icon-hidden-icon`, which keeps its layout while hidden. [CN] 宿主视图 `cyl-p3-icon-host` 放在 iconHidden 条目的图标组 `cyl-p3-icon-hidden-icon` 的矩形处（vp，相对其条目）；图标组隐藏时仍保留布局。
+    const hiddenItem = this.rectOf('cyl-p3-icon-hidden');
+    const hiddenIcon = this.rectOf('cyl-p3-icon-hidden-icon');
+    const ui = this.getUIContext();
+    this.hostX = ui.px2vp(hiddenIcon.windowOffset.x - hiddenItem.windowOffset.x);
+    this.hostY = ui.px2vp(hiddenIcon.windowOffset.y - hiddenItem.windowOffset.y);
+    this.hostW = ui.px2vp(hiddenIcon.size.width);
+    this.hostH = ui.px2vp(hiddenIcon.size.height);
   }
 
   @Builder
@@ -225,9 +238,17 @@ export struct ParityBatch3Content {
         this.value({ label: CYLLocalizedString('shown w / h (px)'), value: `${this.shownW} / ${this.shownH}`, id: 'cyl-p3-icon-shown-size' })
         this.caption(CYLLocalizedString('iconHidden true vs false (icon 32 vp, sizesToContent)'))
         Row({ space: 16 }) {
-          CYLAnimatedItemView({
-            itemId: 'cyl-p3-icon-hidden', itemTitle: CYLLocalizedString('Hid'), itemAccessibilityText: CYLLocalizedString('Icon hidden'), image: $r('app.media.startIcon'), iconSize: 32, sizesToContent: true, iconHidden: true,
-          }).id('cyl-p3-icon-hidden')
+          // [EN] A host view (`cyl-p3-icon-host`, text "H" and the number of its clicks) stacked at the hidden icon's rect; it takes no layout space (`position`), so the row is as high as before. [CN] 叠放在隐藏图标矩形处的宿主视图（`cyl-p3-icon-host`，文字为 “H” 加其被点击次数）；它不占布局空间（`position`），所以该行高度不变。
+          Stack({ alignContent: Alignment.TopStart }) {
+            CYLAnimatedItemView({
+              itemId: 'cyl-p3-icon-hidden', itemTitle: CYLLocalizedString('Hid'), itemAccessibilityText: CYLLocalizedString('Icon hidden'), image: $r('app.media.startIcon'), iconSize: 32, sizesToContent: true, iconHidden: true,
+            }).id('cyl-p3-icon-hidden')
+            Text(`H${this.hostClicks}`).fontSize(14).textAlign(TextAlign.Center)
+              .width(this.hostW).height(this.hostH).position({ x: this.hostX, y: this.hostY })
+              .backgroundColor('#55FF8800').fontColor($r('app.color.cyl_label'))
+              .accessibilityText(CYLLocalizedString('Host view in the place of the hidden icon'))
+              .id('cyl-p3-icon-host').onClick(() => { this.hostClicks += 1; })
+          }
           CYLAnimatedItemView({
             itemId: 'cyl-p3-icon-shown', itemTitle: CYLLocalizedString('Hid'), itemAccessibilityText: CYLLocalizedString('Icon shown'), image: $r('app.media.startIcon'), iconSize: 32, sizesToContent: true,
           }).id('cyl-p3-icon-shown')

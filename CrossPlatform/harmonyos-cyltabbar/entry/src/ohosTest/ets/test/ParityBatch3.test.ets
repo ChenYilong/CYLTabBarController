@@ -255,6 +255,27 @@ export default function parityBatch3Test() {
       done();
     });
 
+    it('iconHidden: a host view stacked at the hidden icon\'s rect lies inside the shown twin\'s icon rect, is readable and takes a click', 0, async (done: Function) => {
+      const driver = await cylMeasured();
+      const density = display.getDefaultDisplaySync().densityPixels;
+      // [EN] The host `Text` (`cyl-p3-icon-host`, "H" and its click count) is placed by the page at the rect of the hidden item's icon group. Its bounds relative to the hidden item must equal the bounds of the shown twin's icon group relative to the shown item (both items have the same size, asserted above), within 2 vp. [CN] 宿主 `Text`（`cyl-p3-icon-host`，文字为 “H” 加点击次数）由页面放在隐藏条目的图标组矩形处。它相对隐藏条目的边界必须等于显示的孪生条目的图标组相对显示条目的边界（两个条目大小相同，见上一个用例），误差 2 vp 以内。
+      const hiddenItem = await cylSettledBounds(driver, 'cyl-p3-icon-hidden');
+      const host = await cylBounds(driver, 'cyl-p3-icon-host');
+      const shownItem = await cylBounds(driver, 'cyl-p3-icon-shown');
+      const shownIcon = await cylBounds(driver, 'cyl-p3-icon-shown-icon');
+      cylExpectNear('host left in the item', (host.left - hiddenItem.left) / density, (shownIcon.left - shownItem.left) / density, 2);
+      cylExpectNear('host top in the item', (host.top - hiddenItem.top) / density, (shownIcon.top - shownItem.top) / density, 2);
+      cylExpectNear('host right in the item', (host.right - hiddenItem.left) / density, (shownIcon.right - shownItem.left) / density, 2);
+      cylExpectNear('host bottom in the item', (host.bottom - hiddenItem.top) / density, (shownIcon.bottom - shownItem.top) / density, 2);
+      const hostText = await cylText(driver, 'cyl-p3-icon-host');
+      cylExpect('the host text is readable: "H" and a number', /^H[0-9]+$/.test(hostText), `"${hostText}"`);
+      await cylClick(driver, 'cyl-p3-icon-host');
+      await driver.delayMs(300);
+      const clicked = await cylText(driver, 'cyl-p3-icon-host');
+      cylExpectNear('the click reached the host view', Number(clicked.substring(1)), Number(hostText.substring(1)) + 1, 0);
+      done();
+    });
+
     it('dragMovesView: the title follows the finger (dx in vp, shift in px), springs back, and a second swipe starts at 0 again', 0, async (done: Function) => {
       const driver = await cylOpenScreen('testability/pages/ParityBatch3', 'cyl-p3-measure');
       const density = display.getDefaultDisplaySync().densityPixels;
