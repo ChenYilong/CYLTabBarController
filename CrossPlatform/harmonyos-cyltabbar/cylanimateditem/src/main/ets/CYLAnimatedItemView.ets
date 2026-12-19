@@ -20,6 +20,7 @@ import { deviceInfo } from '@kit.BasicServicesKit';
 import { CYLAnimatedItemEngineState, CYLAnimatedItemEngineView } from './CYLAnimatedItemEngine';
 import { CYLAnimatedItemPlayer } from './CYLAnimatedItemPlayer';
 import { CYLAnimatedItemPauseState } from './CYLAnimatedItemPauseState';
+import { CYLAnimatedItemReadout } from './CYLAnimatedItemReadout';
 import { CYLAnimatedItemSource } from './CYLAnimatedItemSource';
 import {
   CYLAnimatedItemTintInput, CYLAnimatedItemTintResult, cylAnimatedItemResolveTint, cylAnimatedItemEffective,
@@ -205,6 +206,37 @@ export class CYLAnimatedItemController {
    */
   resumeAnimation(): void {
     this.cylResume();
+  }
+
+  /**
+   * [EN] What the attached item reports (UNVERIFIED, written statically): a snapshot copied by the item, not a state that
+   *      renders. [CN] 所关联条目报告的状态（未验证，静态编写）：由条目复制的快照，不是会触发渲染的状态。
+   */
+  readout: CYLAnimatedItemReadout = new CYLAnimatedItemReadout();
+
+  /** [EN] The animation file is loaded (iOS `animationReady`). [CN] 动画文件已加载（iOS 的 `animationReady`）。 */
+  get animationReady(): boolean {
+    return this.readout.animationReady;
+  }
+
+  /** [EN] The animation file cannot play. [CN] 动画文件无法播放。 */
+  get animationFailed(): boolean {
+    return this.readout.animationFailed;
+  }
+
+  /** [EN] How often the animation restarted since the file was set. [CN] 自设置文件以来动画重播的次数。 */
+  get animationRestartCount(): number {
+    return this.readout.restartCount;
+  }
+
+  /** [EN] 0 idle, 1 running, 2 finished (iOS `countdownState`). [CN] 0 待机，1 运行中，2 已结束（iOS 的 `countdownState`）。 */
+  get countdownState(): number {
+    return this.readout.countdownState;
+  }
+
+  /** [EN] Whole seconds left, 0 when not running (iOS `countdownRemainingSeconds`). [CN] 剩余整秒数，未运行时为 0（iOS 的 `countdownRemainingSeconds`）。 */
+  get countdownRemainingSeconds(): number {
+    return this.readout.countdownRemainingSeconds;
   }
 
   /** [EN] Set by the item it is attached to. [CN] 由所关联的条目设置。 */
@@ -1164,6 +1196,7 @@ export struct CYLAnimatedItemView {
     }
     this.cylCountdownState = this.cylCountdown.state;
     this.cylCountdownSeconds = this.cylCountdown.shownSeconds;
+    this.controller?.readout.noteCountdown(this.cylCountdown.state, this.cylCountdown.remainingSeconds);
     if (this.cylCountdown.state === CYLCountdownRunning) {
       if (this.cylCountdownTimer < 0) {
         this.cylCountdownTimer = setInterval(() => {
@@ -1268,6 +1301,7 @@ export struct CYLAnimatedItemView {
   cylAnimationDidChange(): void {
     this.animationLoaded = false;
     this.animationFailed = false;
+    this.controller?.readout.resetAnimation();
     this.cylShowsImageAfterEnd = false;
     this.cylUpdateContext();
     this.cylDetectColorKind();
@@ -1307,6 +1341,7 @@ export struct CYLAnimatedItemView {
     this.cylLastSelected = this.isItemSelected;
     if (token !== this.cylLastRestartToken) {
       this.cylLastRestartToken = token;
+      this.controller?.readout.noteAnimationRestart();
       this.cylPostAnimationEvent('cyl.animation.didStart');
       this.cylRestartHandler?.();
     }
@@ -1363,11 +1398,13 @@ export struct CYLAnimatedItemView {
     context.onLoaded = () => {
       if (url === this.animationUrl) {
         this.animationLoaded = true;
+        this.controller?.readout.noteLoaded();
       }
     };
     context.onFailed = (reason?: string) => {
       if (url === this.animationUrl) {
         this.animationFailed = true;
+        this.controller?.readout.noteFailed();
         this.cylReportResourceMissing(url, reason ?? CYL_RESOURCE_DECODE_FAILED);
       }
     };
