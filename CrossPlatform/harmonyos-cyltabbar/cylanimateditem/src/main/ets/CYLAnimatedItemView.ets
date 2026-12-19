@@ -2062,6 +2062,9 @@ export struct CYLAnimatedItemView {
     .parallelGesture(
       PanGesture()
         .onActionStart(() => {
+          // [EN] A new drag starts at 0, not at the offset where the last one ended. [CN] 新的拖动从 0 开始，而不是上一次结束时的偏移。
+          this.cylDragX = 0;
+          this.cylDragY = 0;
           this.cylDragging = this.isDragEnabled && this.dragMovesView;
           if (this.isDragEnabled && this.onItemDragStart) {
             this.onItemDragStart();

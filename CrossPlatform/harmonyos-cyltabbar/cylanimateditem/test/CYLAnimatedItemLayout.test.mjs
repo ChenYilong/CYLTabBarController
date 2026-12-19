@@ -51,3 +51,8 @@ test('only a drag that moves the view writes state, and a cancelled drag springs
   assert.ok(view.includes('.onActionCancel('), 'a cancel handler');
   assert.match(cancel, /this\.cylSpringBack\(\)/, 'the cancel springs back');
 });
+
+test('a new drag starts at 0, not at the offset of the last drag', () => {
+  const start = view.slice(view.indexOf('PanGesture()'), view.indexOf('.onActionUpdate('));
+  assert.match(start, /this\.cylDragX = 0;\s*this\.cylDragY = 0;\s*this\.cylDragging = /);
+});
