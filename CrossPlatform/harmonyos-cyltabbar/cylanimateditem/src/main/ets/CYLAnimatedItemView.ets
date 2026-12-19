@@ -1,4 +1,4 @@
-import { cylAnimatedItemPadding, cylAnimatedItemAccessorySide, cylAnimatedItemIsLeading, cylAnimatedItemDragOffset } from './CYLAnimatedItemLayout';
+import { cylAnimatedItemPadding, cylAnimatedItemAccessorySide, cylAnimatedItemIsLeading, cylAnimatedItemDragOffset, CYLAnimatedItemAlignmentValue } from './CYLAnimatedItemLayout';
 import { CYLAnimatedItemDragState } from './CYLAnimatedItemDragState';
 import { CYLAnimatedItemTypeRegistry, CYLAnimatedItemBadgeAnchorPlace, cylAnimatedItemBadgeAnchor } from './CYLAnimatedItemTypes';
 import { CYLLiquidGlass } from './CYLLiquidGlass';
@@ -935,7 +935,7 @@ export struct CYLAnimatedItemView {
    *      叠加到固定内边距上。`accessoryWidth` / `accessoryHeight`（vp）：0 或更小时保持 18。`iconHidden` 让图标保持隐藏（由其他视图替代）。
    *      `dragMovesView` 让条目跟随拖动（需要 `isDragEnabled`），结束后回弹。
    */
-  @Prop alignment: number = 0;
+  @Prop alignment: CYLAnimatedItemAlignmentValue = 0;
   @Prop contentInsetTop: number = 0;
   @Prop contentInsetBottom: number = 0;
   @Prop contentInsetLeading: number = 0;

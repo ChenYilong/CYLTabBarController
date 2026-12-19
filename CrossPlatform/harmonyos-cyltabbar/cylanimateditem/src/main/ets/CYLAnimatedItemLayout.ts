@@ -4,12 +4,20 @@
 // [CN] `CYLAnimatedItemView` 中与 iOS 的 `alignment`、`contentInsets`、`accessorySize` 对应的布局规则：内容组的位置、内边距如何叠加到
 //      固定内边距上、使用哪个附件尺寸。纯 TypeScript，在 Node 上做单元测试。静态编写，未编译：在 HarmonyOS 上未验证。
 
+/**
+ * [EN] The values of the `alignment` prop: 0 (`CYLAnimatedItemAlignment.Center`) or 1 (`.Leading`). The prop has this type, so `alignment: 7`
+ *      does not compile; the layout rules still treat any other number as centered (a value from a configuration file, not typed).
+ * [CN] `alignment` prop 的取值：0（`CYLAnimatedItemAlignment.Center`）或 1（`.Leading`）。prop 使用该类型，所以 `alignment: 7` 无法编译；
+ *      布局规则对其他数值仍按居中处理（来自配置文件、没有类型的值）。
+ */
+export type CYLAnimatedItemAlignmentValue = 0 | 1;
+
 /** [EN] Where the content group goes (iOS `CYLAnimatedItemAlignment`). [CN] 内容组的位置（iOS 的 `CYLAnimatedItemAlignment`）。 */
 export class CYLAnimatedItemAlignment {
   /** [EN] Centered (default). [CN] 居中（默认）。 */
-  static readonly Center: number = 0;
+  static readonly Center: CYLAnimatedItemAlignmentValue = 0;
   /** [EN] Against the leading edge. [CN] 靠前缘。 */
-  static readonly Leading: number = 1;
+  static readonly Leading: CYLAnimatedItemAlignmentValue = 1;
 }
 
 /** [EN] The accessory image side in vp when no size is set (iOS `accessorySize` 18 x 18). [CN] 未设置尺寸时附件图片的边长（vp）（iOS 的 `accessorySize` 为 18 x 18）。 */

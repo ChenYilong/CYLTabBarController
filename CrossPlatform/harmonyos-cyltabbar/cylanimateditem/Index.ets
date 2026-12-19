@@ -9,7 +9,7 @@ export {
   CYLAnimatedItemView, CYLAnimatedItemStyle, CYLAnimatedItemAxis, CYLAnimatedItemAccessoryPlacement, CYLAnimatedItemAnimationContext, CYLAnimatedItemController,
   CYLAnimatedItemEngines, CYLAnimatedItemStatics, cylAnimatedItemTypeOf, cylIconColorFilter, cylSetPausesWhileUserScrolls, cylPausesWhileUserScrolls
 } from './src/main/ets/CYLAnimatedItemView';
-export { CYLAnimatedItemAlignment, CYL_ANIMATED_ITEM_ACCESSORY_DEFAULT_SIDE } from './src/main/ets/CYLAnimatedItemLayout';
+export { CYLAnimatedItemAlignment, CYLAnimatedItemAlignmentValue, CYL_ANIMATED_ITEM_ACCESSORY_DEFAULT_SIDE } from './src/main/ets/CYLAnimatedItemLayout';
 export { CYLAnimatedItemStackView } from './src/main/ets/CYLAnimatedItemStackView';
 export { CYLAnimatedItemColorResolver, CYLAnimatedItemColorInput, CYLAnimatedItemColorStates } from './src/main/ets/CYLAnimatedItemColorResolver';
 export { CYLLiquidGlass } from './src/main/ets/CYLLiquidGlass';

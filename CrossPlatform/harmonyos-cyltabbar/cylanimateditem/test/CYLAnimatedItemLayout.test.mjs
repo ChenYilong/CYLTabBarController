@@ -5,6 +5,7 @@ import './cyl-ts-import.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
+import { readFileSync } from 'node:fs';
 
 const L = await import('../src/main/ets/CYLAnimatedItemLayout.ts');
 const view = await readFile(new URL('../src/main/ets/CYLAnimatedItemView.ets', import.meta.url), 'utf8');
@@ -26,6 +27,18 @@ test('only Leading is leading', () => {
   assert.equal(L.cylAnimatedItemIsLeading(7), false);
 });
 
+test('the alignment prop is typed 0 | 1, the class values have that type, the fallback for other numbers stays', () => {
+  const layout = readFileSync(new URL('../src/main/ets/CYLAnimatedItemLayout.ts', import.meta.url), 'utf8');
+  assert.match(layout, /export type CYLAnimatedItemAlignmentValue = 0 \| 1;/);
+  assert.match(layout, /static readonly Center: CYLAnimatedItemAlignmentValue = 0;/);
+  assert.match(layout, /static readonly Leading: CYLAnimatedItemAlignmentValue = 1;/);
+  assert.match(view, /@Prop alignment: CYLAnimatedItemAlignmentValue = 0;/);
+  assert.doesNotMatch(view, /@Prop alignment: number/);
+  assert.equal(L.CYLAnimatedItemAlignment.Center, 0);
+  assert.equal(L.CYLAnimatedItemAlignment.Leading, 1);
+  for (const other of [2, -1, NaN]) assert.equal(L.cylAnimatedItemIsLeading(other), false);
+});
+
 test('a drag moves the view only while dragging and only when it moves', () => {
   assert.equal(L.cylAnimatedItemDragOffset(true, true, 12), 12);
   assert.equal(L.cylAnimatedItemDragOffset(true, false, 12), 0);
@@ -34,7 +47,7 @@ test('a drag moves the view only while dragging and only when it moves', () => {
 });
 
 test('the item has the props and uses the rules', () => {
-  for (const prop of ['alignment: number', 'contentInsetTop: number', 'contentInsetBottom: number', 'contentInsetLeading: number',
+  for (const prop of ['alignment: CYLAnimatedItemAlignmentValue', 'contentInsetTop: number', 'contentInsetBottom: number', 'contentInsetLeading: number',
     'contentInsetTrailing: number', 'accessoryWidth: number', 'accessoryHeight: number', 'iconHidden: boolean', 'dragMovesView: boolean']) {
     assert.ok(new RegExp(`@Prop[^\\n]*\\b${prop}`).test(view), `prop ${prop}`);
   }
