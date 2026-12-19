@@ -189,7 +189,10 @@ test('a hold command stops the player at its progress (stopAnimation, showAnimat
   assert.deepEqual(player.calls, ['stop 1'], 'the progress is clamped to 0...1');
   player.calls.length = 0;
   driver.update(playback({ selected: true, holdToken: 3, holdProgress: -2 }));
-  assert.deepEqual(player.calls, ['stop 0'], 'stopAnimation');
+  assert.deepEqual(player.calls, ['stop 0'], 'a negative progress is clamped to 0');
+  player.calls.length = 0;
+  driver.update(playback({ selected: true, holdToken: 5, holdProgress: NaN }));
+  assert.deepEqual(player.calls, ['stop 0'], 'NaN counts as 0');
   player.calls.length = 0;
   driver.update(playback({ selected: true, holdToken: 4, holdProgress: 1, restartToken: 1 }));
   assert.deepEqual(player.calls, ['play'], 'a restart wins');
@@ -199,9 +202,11 @@ test('stopAnimation holds on the resting progress, showAnimationLastFrame on 1 (
   assert.equal(P.cylAnimatedItemHoldProgress(true, 0.4), 1);
   assert.equal(P.cylAnimatedItemHoldProgress(false, 0.4), 0.4);
   assert.equal(P.cylAnimatedItemHoldProgress(false, 0), 0);
-  assert.equal(P.cylAnimatedItemHoldProgress(false, 3), 1);
-  assert.equal(P.cylAnimatedItemHoldProgress(false, -1), 0);
-  assert.equal(P.cylAnimatedItemHoldProgress(false, NaN), 0);
+  // [EN] The helper returns the raw resting progress; the driver does the one clamp (the test above: 7, -2, NaN). [CN] 辅助函数返回原始静止进度；唯一的限制在驱动中（上面的测试：7、-2、NaN）。
+  assert.equal(P.cylAnimatedItemHoldProgress(false, 3), 3);
+  assert.equal(P.cylAnimatedItemHoldProgress(false, -1), -1);
+  assert.ok(Number.isNaN(P.cylAnimatedItemHoldProgress(false, NaN)));
+  assert.equal(P.cylAnimatedItemHoldProgress(true, NaN), 1);
 });
 
 test('the item and the controller have the stop and last-frame commands', async () => {

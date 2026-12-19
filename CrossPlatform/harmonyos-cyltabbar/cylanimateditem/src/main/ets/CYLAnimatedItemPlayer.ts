@@ -285,11 +285,11 @@ export interface CYLAnimatedItemPlayback {
    */
   restingProgress?: number;
   /**
-   * [EN] Written statically, UNVERIFIED on HarmonyOS. A change of `holdToken` stops the player at `holdProgress` (0...1, clamped):
-   *      `cylAnimatedItemHoldProgress` gives it (the resting progress for `stopAnimation()`, 1 for `showAnimationLastFrame()`).
-   *      Absent = 0. A restart in the same update wins.
-   * [CN] 静态编写，在 HarmonyOS 上未验证。`holdToken` 变化时播放器停在 `holdProgress`（0...1，会被限制）：
-   *      由 `cylAnimatedItemHoldProgress` 给出（`stopAnimation()` 为静止进度，`showAnimationLastFrame()` 为 1）。缺省为 0。同一次更新中的重播优先。
+   * [EN] Built and checked on the x86_64 emulator (`ParityBatch5.test`, a Lottie item). A change of `holdToken` stops the player at
+   *      `holdProgress` (the driver clamps it to 0...1, NaN counts as 0): `cylAnimatedItemHoldProgress` gives the raw value (the resting
+   *      progress for `stopAnimation()`, 1 for `showAnimationLastFrame()`). Absent = 0. A restart in the same update wins.
+   * [CN] 已编译并在 x86_64 模拟器上验证（`ParityBatch5.test`，Lottie 条目）。`holdToken` 变化时播放器停在 `holdProgress`（驱动将其限制在 0...1，NaN 按 0）：
+   *      `cylAnimatedItemHoldProgress` 给出原始值（`stopAnimation()` 为静止进度，`showAnimationLastFrame()` 为 1）。缺省为 0。同一次更新中的重播优先。
    */
   holdToken?: number;
   holdProgress?: number;
@@ -297,15 +297,14 @@ export interface CYLAnimatedItemPlayback {
 
 /**
  * [EN] Where a hold stops the player, as iOS: `showAnimationLastFrame()` on progress 1, `stopAnimation()` on the resting
- *      progress (`animationRestingProgress`, clamped to 0...1; NaN counts as 0). Written statically, UNVERIFIED on HarmonyOS.
+ *      progress (`animationRestingProgress`). The value is RAW: the one clamp (0...1, NaN counts as 0) is in the playback driver, the last
+ *      line before the player. Built and checked on the x86_64 emulator (`ParityBatch5.test`).
  * [CN] 停住时播放器停在哪里，与 iOS 一致：`showAnimationLastFrame()` 停在进度 1，`stopAnimation()` 停在静止进度
- *      （`animationRestingProgress`，限制在 0...1；NaN 按 0）。静态编写，在 HarmonyOS 上未验证。
+ *      （`animationRestingProgress`）。返回值是原始值：唯一的限制（0...1，NaN 按 0）在播放驱动中，即播放器之前的最后一环。
+ *      已编译并在 x86_64 模拟器上验证（`ParityBatch5.test`）。
  */
 export function cylAnimatedItemHoldProgress(lastFrame: boolean, restingProgress: number): number {
-  if (lastFrame) {
-    return 1;
-  }
-  return Number.isFinite(restingProgress) ? Math.min(1, Math.max(0, restingProgress)) : 0;
+  return lastFrame ? 1 : restingProgress;
 }
 
 /**
@@ -363,7 +362,9 @@ export class CYLAnimatedItemPlaybackDriver {
     if (playback.restartToken !== last.restartToken) {
       player.play();
     } else if ((playback.holdToken ?? 0) !== (last.holdToken ?? 0)) {
-      player.stopAtProgress(Math.min(1, Math.max(0, playback.holdProgress ?? 0)));
+      // [EN] The one clamp of the hold progress: 0...1, a NaN or infinite value counts as 0. [CN] 停住进度唯一的限制：0...1，NaN 或无穷大按 0。
+      const hold: number = playback.holdProgress ?? 0;
+      player.stopAtProgress(Number.isFinite(hold) ? Math.min(1, Math.max(0, hold)) : 0);
     } else if (playback.selected !== last.selected) {
       if (playback.selected) {
         CYLAnimatedItemPlaybackDriver.playSelected(player, playback);

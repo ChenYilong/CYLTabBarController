@@ -254,9 +254,11 @@ export class CYLAnimatedItemController {
 
   /**
    * [EN] Stops the animation on the resting progress (`animationRestingProgress`, 0 by default; iOS `stopAnimation()`); a later
-   *      restart or selection plays again.
-   *      Written statically, UNVERIFIED on HarmonyOS; needs a player that supports progress (all engines of the default view).
-   * [CN] 让动画停在静止进度（`animationRestingProgress`，默认 0）（iOS 的 `stopAnimation()`）；之后的重播或选中会再次播放。静态编写，在 HarmonyOS 上未验证；
+   *      restart or selection plays again. Does nothing before the controller is attached to an item (as `pauseAnimation()`).
+   *      Built and checked on the x86_64 emulator (`ParityBatch5.test`, a Lottie item, with and without a resting progress); needs a player
+   *      that supports progress (all engines of the default view).
+   * [CN] 让动画停在静止进度（`animationRestingProgress`，默认 0）（iOS 的 `stopAnimation()`）；之后的重播或选中会再次播放。控制器尚未关联条目时不做任何事
+   *      （与 `pauseAnimation()` 相同）。已编译并在 x86_64 模拟器上验证（`ParityBatch5.test`，Lottie 条目，有与无静止进度）；
    *      需要支持进度的播放器（默认视图的各引擎都支持）。
    */
   stopAnimation(): void {
@@ -264,8 +266,9 @@ export class CYLAnimatedItemController {
   }
 
   /**
-   * [EN] Shows the last frame without playing (iOS `showAnimationLastFrame()`). Written statically, UNVERIFIED on HarmonyOS.
-   * [CN] 不播放而显示最后一帧（iOS 的 `showAnimationLastFrame()`）。静态编写，在 HarmonyOS 上未验证。
+   * [EN] Shows the last frame without playing (iOS `showAnimationLastFrame()`). Does nothing before the controller is attached to an item.
+   *      Built and checked on the x86_64 emulator (`ParityBatch5.test`, a Lottie item).
+   * [CN] 不播放而显示最后一帧（iOS 的 `showAnimationLastFrame()`）。控制器尚未关联条目时不做任何事。已编译并在 x86_64 模拟器上验证（`ParityBatch5.test`，Lottie 条目）。
    */
   showAnimationLastFrame(): void {
     this.cylHold(true);
