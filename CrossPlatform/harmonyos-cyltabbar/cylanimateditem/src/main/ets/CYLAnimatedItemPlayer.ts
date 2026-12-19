@@ -322,6 +322,12 @@ export class CYLAnimatedItemPlaybackDriver {
       return;
     }
     this.last = CYLAnimatedItemPlaybackDriver.copy(playback);
+    CYLAnimatedItemPlaybackDriver.applyRate(player, playback, last);
+    CYLAnimatedItemPlaybackDriver.applyPosition(player, playback, last);
+  }
+
+  /** [EN] The speed and the loop flag changed. [CN] 速度与循环标志的变化。 */
+  private static applyRate(player: CYLAnimatedItemPlayer, playback: CYLAnimatedItemPlayback, last: CYLAnimatedItemPlayback): void {
     if (playback.speed !== last.speed) {
       CYLAnimatedItemPlaybackDriver.applySpeed(player, playback.speed);
     }
@@ -333,6 +339,13 @@ export class CYLAnimatedItemPlaybackDriver {
         player.play();
       }
     }
+  }
+
+  /**
+   * [EN] What the player shows next: a restart, then a hold, then the selection, the last-frame flag and the resting progress.
+   * [CN] 播放器接下来显示什么：依次是重播、停住、选中、最后一帧标志与静止进度。
+   */
+  private static applyPosition(player: CYLAnimatedItemPlayer, playback: CYLAnimatedItemPlayback, last: CYLAnimatedItemPlayback): void {
     if (playback.restartToken !== last.restartToken) {
       player.play();
     } else if ((playback.holdToken ?? 0) !== (last.holdToken ?? 0)) {
