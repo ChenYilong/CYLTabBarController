@@ -81,7 +81,9 @@
     "Red": "Red",
     "Blue": "Blue",
     "HarmonyOS parity batch 1": "HarmonyOS parity batch 1",
-    "Resting progress, last frame, pause / resume, countdown, badge space, glass alphas and stack dividers": "Resting progress, last frame, pause / resume, countdown, badge space, glass alphas and stack dividers"
+    "Resting progress, last frame, pause / resume, countdown, badge space, glass alphas and stack dividers": "Resting progress, last frame, pause / resume, countdown, badge space, glass alphas and stack dividers",
+    "HarmonyOS parity batches 2 to 5": "HarmonyOS parity batches 2 to 5",
+    "Controller readout, alignment, insets, accessory size, icon hidden, drag veto, stop and last frame": "Controller readout, alignment, insets, accessory size, icon hidden, drag veto, stop and last frame"
   },
   "zh-Hans": {
     "Previous tab (cyl_selectPreviousTab, issue #535)": "上一个 Tab（cyl_selectPreviousTab，issue #535）",

@@ -20,6 +20,11 @@
     "pages/Released",
     "pages/ResourceMissing",
     "pages/BadgeTags",
-    "pages/ParityBatch1"
+    "pages/ParityBatch1",
+    "pages/ParityBatch2",
+    "pages/ParityBatch3",
+    "pages/ParityBatch4",
+    "pages/ParityBatch5",
+    "pages/ParityBatch2to5"
   ]
 }
