@@ -9,6 +9,10 @@ import { Component, Driver, ON, Rect } from '@kit.TestKit';
  *      （`Number('')` 为 0，数值读取可能在没有页面时通过），`cylClick` 与 `cylBounds` 同样会失败。
  */
 
+// [EN] Speed (px/s) of the swipes of the scroll search. A swipe of half the screen lasts distance / speed: 0.78 s at 1800 px/s against 1.75 s at 800 px/s, which the cases that look for items far down a long page need to stay inside the 15 s a case may run.
+// [CN] 滚动查找中滑动的速度（px/s）。半屏滑动的时长为 距离 / 速度：1800 px/s 下为 0.78 秒，800 px/s 下为 1.75 秒；在长页面中查找靠下条目的用例需要这样才能留在用例允许的 15 秒之内。
+const CYL_SCROLL_SEARCH_SPEED: number = 1800;
+
 /**
  * [EN] The component `id`, or undefined. The driver only sees what is on screen, so when it is not found the page is scrolled down (up to 8
  *      swipes at the right edge, away from the controls), then back up (up to 16), until it is. The page keeps the scroll position it ends on.
@@ -25,9 +29,9 @@ export async function cylFind(driver: Driver, id: string): Promise<Component | u
   const high = Math.round(size.y * 0.25);
   for (let i = 0; i < 24; i++) {
     if (i < 8) {
-      await driver.swipe(x, low, x, high, 800);
+      await driver.swipe(x, low, x, high, CYL_SCROLL_SEARCH_SPEED);
     } else {
-      await driver.swipe(x, high, x, low, 800);
+      await driver.swipe(x, high, x, low, CYL_SCROLL_SEARCH_SPEED);
     }
     component = await driver.findComponent(ON.id(id));
     if (component !== null && component !== undefined) {
