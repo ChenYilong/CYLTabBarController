@@ -20,12 +20,12 @@ class CYLP4Counts {
 /**
  * [EN] HarmonyOS parity batch 4: the drag veto `shouldBeginDrag` and the end with a cancel flag `onItemDragEndWithCancel` of
  *      `CYLAnimatedItemView`. Four draggable items: no veto (the drag begins), a veto answering true, a veto answering false (the drag is
- *      stopped), a veto that throws (stopped too). Each item's label (ids `cyl-p4-<name>`) counts how often the veto was asked and the
+ *      stopped), a veto that throws (stopped too); a fifth item has `dragMovesView` true and `isDragEnabled` false. Each item's label (ids `cyl-p4-<name>`) counts how often the veto was asked and the
  *      start / move / end callbacks ran, and the cancel flag of the last end. Shown by pages/ParityBatch4 (`cylScreen parity-batch-4`) and by the ohosTest fixture page;
  *      `ParityBatch4.test` (ohosTest) drags each item with the UI driver. The `cancelled` true path (a system-cancelled drag) is not driven:
  *      no case presses HOME or another system key during a drag.
  * [CN] 鸿蒙对等批次 4：`CYLAnimatedItemView` 的拖动否决 `shouldBeginDrag` 与带取消标志的结束 `onItemDragEndWithCancel`。四个可拖动条目：
- *      无否决（拖动开始）、否决返回 true、否决返回 false（拖动被阻止）、否决抛出异常（同样被阻止）。每个条目的标签（id `cyl-p4-<名称>`）统计否决被询问
+ *      无否决（拖动开始）、否决返回 true、否决返回 false（拖动被阻止）、否决抛出异常（同样被阻止）；第五个条目的 `dragMovesView` 为 true、`isDragEnabled` 为 false。每个条目的标签（id `cyl-p4-<名称>`）统计否决被询问
  *      的次数、开始 / 移动 / 结束回调的次数，以及最后一次结束的取消标志。由 pages/ParityBatch4（`cylScreen parity-batch-4`）与 ohosTest 的夹具页面显示；ohosTest 的 `ParityBatch4.test` 用 UI 驱动
  *      拖动每个条目。`cancelled` 为 true 的路径（系统取消的拖动）未驱动：没有任何用例在拖动期间按 HOME 或其他系统按键。
  */
@@ -35,10 +35,12 @@ export struct ParityBatch4Content {
   @State allowText: string = '';
   @State denyText: string = '';
   @State throwText: string = '';
+  @State nodragText: string = '';
   private unset: CYLP4Counts = new CYLP4Counts();
   private allow: CYLP4Counts = new CYLP4Counts();
   private deny: CYLP4Counts = new CYLP4Counts();
   private thrower: CYLP4Counts = new CYLP4Counts();
+  private nodrag: CYLP4Counts = new CYLP4Counts();
 
   aboutToAppear(): void {
     this.refresh();
@@ -49,6 +51,7 @@ export struct ParityBatch4Content {
     this.allowText = this.allow.text();
     this.denyText = this.deny.text();
     this.throwText = this.thrower.text();
+    this.nodragText = this.nodrag.text();
   }
 
   /** [EN] Wires the callbacks of one item to its counters. [CN] 把一个条目的回调接到其计数。 */
@@ -157,6 +160,21 @@ export struct ParityBatch4Content {
         .padding({ left: 16 })
         .accessibilityGroup(true)
         .accessibilityText(`${CYLLocalizedString('Drag: veto throws')}: ${this.throwText}`)
+
+        this.caption(CYLLocalizedString('dragMovesView true without isDragEnabled: no drag begins'))
+        CYLAnimatedItemView({
+          itemTitle: CYLLocalizedString('Drag: not enabled'), sizesToContent: true, isDragEnabled: false, dragMovesView: true,
+          onItemDragStart: () => this.onStart(this.nodrag),
+          onItemDragMove: () => this.onMove(this.nodrag),
+          onItemDragEnd: () => this.onEnd(this.nodrag),
+          onItemDragEndWithCancel: (dx: number, dy: number, cancelled: boolean) => this.onEndWithCancel(this.nodrag, dx, dy, cancelled),
+        }).id('cyl-p4-nodrag-item').margin({ left: 16 })
+        Row() {
+          Text(this.nodragText).fontSize(12).fontColor($r('app.color.cyl_label')).id('cyl-p4-nodrag')
+        }
+        .padding({ left: 16 })
+        .accessibilityGroup(true)
+        .accessibilityText(`${CYLLocalizedString('Drag: not enabled')}: ${this.nodragText}`)
 
         // [EN] Makes the page longer than the screen, so the parent Scroll can scroll. It supports a manual check (does a vetoed vertical drag still scroll the page?) that no test covers. [CN] 让页面比屏幕长，使父 Scroll 可以滚动。它用于手动检查（被否决的纵向拖动是否仍能滚动页面？），没有任何测试覆盖这一点。
         Row().width(1).height(1400).accessibilityLevel('no')
