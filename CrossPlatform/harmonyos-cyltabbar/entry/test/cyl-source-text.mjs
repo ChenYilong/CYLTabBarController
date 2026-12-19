@@ -10,7 +10,7 @@
 export function cylSourceCode(text, { blankStrings = false } = {}) {
   let out = '';
   let i = 0;
-  // Reads code from `i` until the end, or until the `}` that closes a `${` when `inTemplate`.
+  // [EN] Reads code from `i` until the end, or until the `}` that closes a `${` when `inTemplate`. [CN] 从 `i` 读取代码直到末尾，或在 `inTemplate` 时直到闭合 `${` 的 `}`。
   const code = (inTemplate) => {
     let depth = 0;
     while (i < text.length) {

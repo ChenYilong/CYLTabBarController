@@ -1,10 +1,10 @@
 // [EN] Guards the shared resource folder of the entry module. `green_lottie_tab_home.json` lives once in `src/shared/resources/rawfile/lottie/`, and every
 //      target of `build-profile.json5` that lists resource directories must list `./src/shared/resources`: a target that lists directories replaces its
-//      default, and CI never builds `entry`, so a dropped folder would only show as a missing animation on the emulator. Drop or rewrite these tests if the
+//      default, and CI never builds `entry`, so a dropped folder would only show at run time, as a missing animation. Drop or rewrite these tests if the
 //      fixture moves back into the resources of the app and of the ohosTest HAP.
 //      Node 22.18+: node --test CrossPlatform/harmonyos-cyltabbar/entry/test/BuildProfileResources.test.mjs
 // [CN] 守护 entry 模块的共享资源目录。`green_lottie_tab_home.json` 只在 `src/shared/resources/rawfile/lottie/` 中保存一份，`build-profile.json5` 中每个列出资源目录的
-//      target 都必须列出 `./src/shared/resources`：列出目录的 target 会替换其默认目录，而 CI 从不构建 `entry`，目录被删掉后只会表现为模拟器上缺少动画。
+//      target 都必须列出 `./src/shared/resources`：列出目录的 target 会替换其默认目录，而 CI 从不构建 `entry`，目录被删掉后只会在运行时表现为缺少动画。
 //      如果该测试资源搬回应用与 ohosTest HAP 各自的资源目录，请删除或改写这些测试。
 //      Node 22.18+：node --test CrossPlatform/harmonyos-cyltabbar/entry/test/BuildProfileResources.test.mjs
 import { test } from 'node:test';

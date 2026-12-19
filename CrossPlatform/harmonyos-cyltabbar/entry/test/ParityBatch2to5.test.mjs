@@ -1,10 +1,10 @@
 // [EN] Static check of the parity batches 2 to 5 demo page: it is registered, reachable from Index, and uses every member it is meant to
-//      exercise, each control with an id. Every assertion reads the page source with its comments removed (the header comment names every
-//      member), and a member counts only when the code uses it (a call, a property read or a prop of the item), not when a displayed text names it.
+//      exercise, each control with an id. The member, id and literal assertions read the page source with its comments removed, and a member counts only
+//      when the code uses it (a call, a property read or a prop of the item), not when a displayed text names it.
 //      It does not run the page (that needs the emulator).
 //      Node 22.18+: node --test CrossPlatform/harmonyos-cyltabbar/entry/test/ParityBatch2to5.test.mjs
-// [CN] 对等批次 2 至 5 演示页的静态检查：页面已注册、可从 Index 进入，并使用它要演示的每个成员，每个控件都有 id。每条断言读取去掉注释后的页面源码
-//      （头部注释列出了每个成员），成员只有在代码中被使用（调用、属性读取或条目的属性）才算数，显示文字中提到不算。不运行页面（需要模拟器）。
+// [CN] 对等批次 2 至 5 演示页的静态检查：页面已注册、可从 Index 进入，并使用它要演示的每个成员，每个控件都有 id。成员、id 与字面量断言读取去掉注释后的页面源码，
+//      成员只有在代码中被使用（调用、属性读取或条目的属性）才算数，显示文字中提到不算。不运行页面（需要模拟器）。
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
@@ -12,8 +12,8 @@ import { cylSourceCode } from './cyl-source-text.mjs';
 
 const read = (p) => readFile(new URL(p, import.meta.url), 'utf8');
 const rawPage = await read('../src/main/ets/pages/ParityBatch2to5.ets');
-const page = cylSourceCode(rawPage); // comments removed, string literals kept (ids)
-const pageCode = cylSourceCode(rawPage, { blankStrings: true }); // comments and the text of string literals removed
+const page = cylSourceCode(rawPage); // [EN] comments removed, string literals kept (ids) [CN] 去掉注释，保留字符串字面量（id）
+const pageCode = cylSourceCode(rawPage, { blankStrings: true }); // [EN] comments and the text of string literals removed [CN] 去掉注释与字符串字面量的文本
 const index = cylSourceCode(await read('../src/main/ets/pages/Index.ets'));
 const pages = JSON.parse(await read('../src/main/resources/base/profile/main_pages.json'));
 
@@ -62,8 +62,8 @@ test('the page sets exactly the expected ids with .id(), each once, and cyl-back
   for (const id of PAGE_IDS) assert.equal(own.filter((x) => x === id).length, 1, `${id} is set once`);
 });
 
-test('no string with the cyl-all-pN- prefix in the code is outside the .id() calls', () => {
-  const literals = [...page.matchAll(/'(cyl-all-p[^']*)'/g)].map((m) => m[1]);
+test('no string literal (any quote kind) with the cyl-all-pN- prefix in the code is outside the .id() calls', () => {
+  const literals = [...page.matchAll(/(['"`])(cyl-all-p[^'"`]*)\1/g)].map((m) => m[2]);
   assert.deepEqual([...literals].sort(), [...PAGE_IDS].sort());
 });
 
@@ -72,9 +72,8 @@ test('no string with the cyl-all-pN- prefix in the code is outside the .id() cal
 // [CN] 本页的 id 全部以 `cyl-all-pN-` 开头（`cyl-back` 除外），因此与 ohosTest 用例查找的各批次 Content 页面的 id（`cyl-p2-restart`、`cyl-p3-icon-hidden` 等）都不相同。
 //      Content 源码按去掉注释后读取。
 test('no id of the page is used by a per-batch Content page', async () => {
-  for (const id of PAGE_IDS) assert.match(id, /^cyl-all-p[2-5]-/, `${id} has the prefix`);
   for (const n of [2, 3, 4, 5]) {
     const content = cylSourceCode(await read(`../src/main/ets/demo/ParityBatch${n}Content.ets`));
-    for (const id of PAGE_IDS) assert.ok(!content.includes(`'${id}'`), `${id} is not in ParityBatch${n}Content`);
+    for (const id of PAGE_IDS) assert.ok(!['\'', '"', '`'].some((q) => content.includes(`${q}${id}${q}`)), `${id} is not in ParityBatch${n}Content`);
   }
 });
