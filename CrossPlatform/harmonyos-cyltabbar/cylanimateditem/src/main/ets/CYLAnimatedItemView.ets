@@ -17,7 +17,7 @@ import { ApplicationStateChangeCallback, common } from '@kit.AbilityKit';
 import BuildProfile from '../../../BuildProfile';
 import { deviceInfo } from '@kit.BasicServicesKit';
 import { CYLAnimatedItemEngineState, CYLAnimatedItemEngineView } from './CYLAnimatedItemEngine';
-import { CYLAnimatedItemPlayer } from './CYLAnimatedItemPlayer';
+import { CYLAnimatedItemPlayer, cylAnimatedItemHoldProgress } from './CYLAnimatedItemPlayer';
 import { CYLAnimatedItemPauseState } from './CYLAnimatedItemPauseState';
 import { CYLAnimatedItemSource } from './CYLAnimatedItemSource';
 import {
@@ -207,17 +207,18 @@ export class CYLAnimatedItemController {
   }
 
   /** [EN] Set by the item it is attached to. [CN] 由所关联的条目设置。 */
-  cylHold: (progress: number) => void = (_progress: number) => {
+  cylHold: (lastFrame: boolean) => void = (_lastFrame: boolean) => {
   };
 
   /**
-   * [EN] Stops the animation on its first frame, progress 0 (iOS `stopAnimation()`); a later restart or selection plays again.
+   * [EN] Stops the animation on the resting progress (`animationRestingProgress`, 0 by default; iOS `stopAnimation()`); a later
+   *      restart or selection plays again.
    *      Written statically, UNVERIFIED on HarmonyOS; needs a player that supports progress (all engines of the default view).
-   * [CN] 让动画停在第一帧（进度 0）（iOS 的 `stopAnimation()`）；之后的重播或选中会再次播放。静态编写，在 HarmonyOS 上未验证；
+   * [CN] 让动画停在静止进度（`animationRestingProgress`，默认 0）（iOS 的 `stopAnimation()`）；之后的重播或选中会再次播放。静态编写，在 HarmonyOS 上未验证；
    *      需要支持进度的播放器（默认视图的各引擎都支持）。
    */
   stopAnimation(): void {
-    this.cylHold(0);
+    this.cylHold(false);
   }
 
   /**
@@ -225,7 +226,7 @@ export class CYLAnimatedItemController {
    * [CN] 不播放而显示最后一帧（iOS 的 `showAnimationLastFrame()`）。静态编写，在 HarmonyOS 上未验证。
    */
   showAnimationLastFrame(): void {
-    this.cylHold(1);
+    this.cylHold(true);
   }
 
   /** [EN] Set by the item it is attached to. [CN] 由所关联的条目设置。 */
@@ -1083,8 +1084,8 @@ export struct CYLAnimatedItemView {
         this.cylControllerRestarts += 1;
         this.cylPlaybackDidChange();
       };
-      this.controller.cylHold = (progress: number) => {
-        this.cylHoldProgress = progress;
+      this.controller.cylHold = (lastFrame: boolean) => {
+        this.cylHoldProgress = cylAnimatedItemHoldProgress(lastFrame, this.animationRestingProgress);
         this.cylHoldToken += 1;
         this.cylUpdateContext();
       };

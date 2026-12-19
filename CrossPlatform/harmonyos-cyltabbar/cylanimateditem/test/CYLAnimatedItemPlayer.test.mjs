@@ -195,11 +195,21 @@ test('a hold command stops the player at its progress (stopAnimation, showAnimat
   assert.deepEqual(player.calls, ['play'], 'a restart wins');
 });
 
+test('stopAnimation holds on the resting progress, showAnimationLastFrame on 1 (iOS)', () => {
+  assert.equal(P.cylAnimatedItemHoldProgress(true, 0.4), 1);
+  assert.equal(P.cylAnimatedItemHoldProgress(false, 0.4), 0.4);
+  assert.equal(P.cylAnimatedItemHoldProgress(false, 0), 0);
+  assert.equal(P.cylAnimatedItemHoldProgress(false, 3), 1);
+  assert.equal(P.cylAnimatedItemHoldProgress(false, -1), 0);
+  assert.equal(P.cylAnimatedItemHoldProgress(false, NaN), 0);
+});
+
 test('the item and the controller have the stop and last-frame commands', async () => {
   const { readFile } = await import('node:fs/promises');
   const view = await readFile(new URL('../src/main/ets/CYLAnimatedItemView.ets', import.meta.url), 'utf8');
   const engine = await readFile(new URL('../src/main/ets/CYLAnimatedItemEngine.ets', import.meta.url), 'utf8');
-  for (const s of ['stopAnimation(): void', 'showAnimationLastFrame(): void', 'cylHold: (progress: number) => void', 'state.holdToken', 'state.holdProgress']) {
+  for (const s of ['stopAnimation(): void', 'showAnimationLastFrame(): void', 'cylHold: (lastFrame: boolean) => void', 'this.cylHold(false)', 'this.cylHold(true)',
+    'cylAnimatedItemHoldProgress(lastFrame, this.animationRestingProgress)', 'state.holdToken', 'state.holdProgress']) {
     assert.ok(view.includes(s), `view has ${s}`);
   }
   assert.ok(engine.includes('holdToken') && engine.includes('holdProgress'), 'the engine state carries the hold');
