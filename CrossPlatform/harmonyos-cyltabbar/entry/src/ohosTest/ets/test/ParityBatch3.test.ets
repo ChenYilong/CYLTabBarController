@@ -243,7 +243,7 @@ export default function parityBatch3Test() {
       console.info(`[ParityBatch3] icon hidden ${hidden} px, shown ${shown} px`);
       cylExpectNear('iconHidden: the item width', hidden[0], shown[0], 1);
       cylExpectNear('iconHidden: the item height', hidden[1], shown[1], 1);
-      // [EN] The icon group has the id `<itemId>-icon`; a hidden one is not in the component tree. The sizes above come from labels at the top of the page; the two items are in one row at the end of the page, so `cylSettledBounds` scrolls to them and waits until the page rests: the icon lookups only see what is on screen, and a lookup while the page still moves can miss an icon. [CN] 图标组的 id 为 `<itemId>-icon`；被隐藏的不在组件树中。上面的尺寸来自页面顶部的标签；两个条目在页面末尾的同一行，所以 `cylSettledBounds` 先滚动到它们并等页面静止：图标查找只能看到屏幕上的内容，页面仍在移动时查找可能漏掉图标。
+      // [EN] The icon group has the id `<itemId>-icon`; a hidden one is not in the component tree. The sizes above come from labels at the top of the page, and the two items are in one row below them on the first screen; `cylSettledBounds` still waits until the page rests: the icon lookups only see what is on screen, and a lookup while the page still moves can miss an icon. [CN] 图标组的 id 为 `<itemId>-icon`；被隐藏的不在组件树中。上面的尺寸来自页面顶部的标签；两个条目在它们下方第一屏上的同一行；`cylSettledBounds` 仍会等页面静止：图标查找只能看到屏幕上的内容，页面仍在移动时查找可能漏掉图标。
       const settled = await cylSettledBounds(driver, 'cyl-p3-icon-hidden');
       const shownIcon = await driver.findComponent(ON.id('cyl-p3-icon-shown-icon'));
       const hiddenIcon = await driver.findComponent(ON.id('cyl-p3-icon-hidden-icon'));

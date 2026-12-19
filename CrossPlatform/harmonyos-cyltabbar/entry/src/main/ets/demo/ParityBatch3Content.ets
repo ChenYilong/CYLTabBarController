@@ -218,12 +218,22 @@ export struct ParityBatch3Content {
         this.caption(CYLLocalizedString('the values this page gives its items (vp): item width, inset top / bottom / left / right, accessory w / h / small'))
         Text([CYL_P3_ITEM_WIDTH, CYL_P3_INSET_TOP, CYL_P3_INSET_BOTTOM, CYL_P3_INSET_LEFT, CYL_P3_INSET_RIGHT,
           CYL_P3_ACCESSORY_WIDTH, CYL_P3_ACCESSORY_HEIGHT, CYL_P3_ACCESSORY_SMALL, CYL_P3_SIDE_TOP, CYL_P3_SIDE_LEFT].join(' / ')).fontSize(13).padding({ left: 16 }).fontColor($r('app.color.cyl_label')).id('cyl-p3-props')
-        // [EN] The sizes of the two iconHidden items at the end of the page, kept up here so reading them needs no scroll search to the end of the page. [CN] 页面末尾两个 iconHidden 条目的尺寸，放在页面上方，读取它们不必一直滚动查找到页面末尾。
-        this.caption(CYLLocalizedString('sizes of the iconHidden items at the end of the page'))
+        // [EN] The sizes of the two iconHidden items, whose row follows these two rows, so the labels, the items and their icons are on the first screen. [CN] 两个 iconHidden 条目的尺寸；它们所在的行紧跟在这两行之后，所以标签、条目与其图标都在第一屏。
+        this.caption(CYLLocalizedString('sizes of the iconHidden items below'))
         this.value({ label: CYLLocalizedString('hidden w / h (px)'), value: `${this.hiddenW} / ${this.hiddenH}`, id: 'cyl-p3-icon-hidden-size' })
         this.value({ label: CYLLocalizedString('shown w / h (px)'), value: `${this.shownW} / ${this.shownH}`, id: 'cyl-p3-icon-shown-size' })
+        this.caption(CYLLocalizedString('iconHidden true vs false (icon 32 vp, sizesToContent)'))
+        Row({ space: 16 }) {
+          CYLAnimatedItemView({
+            itemId: 'cyl-p3-icon-hidden', itemTitle: CYLLocalizedString('Hid'), itemAccessibilityText: CYLLocalizedString('Icon hidden'), image: $r('app.media.startIcon'), iconSize: 32, sizesToContent: true, iconHidden: true,
+          }).id('cyl-p3-icon-hidden')
+          CYLAnimatedItemView({
+            itemId: 'cyl-p3-icon-shown', itemTitle: CYLLocalizedString('Hid'), itemAccessibilityText: CYLLocalizedString('Icon shown'), image: $r('app.media.startIcon'), iconSize: 32, sizesToContent: true,
+          }).id('cyl-p3-icon-shown')
+        }
+        .padding({ left: 16 })
 
-        // [EN] The two drag items come first, so the drag cases find them on the first screen without a scroll search (a case may run 15 s). [CN] 两个拖动条目放在最前面，所以拖动用例在第一屏就能找到它们，无需滚动查找（一个用例最长运行 15 秒）。
+        // [EN] The iconHidden row and the two drag items come first, so the iconHidden case and the drag cases find them on the first screen without a scroll search (a case may run 15 s). [CN] iconHidden 行与两个拖动条目放在最前面，所以 iconHidden 用例与拖动用例在第一屏就能找到它们，无需滚动查找（一个用例最长运行 15 秒）。
         this.caption(CYLLocalizedString('dragMovesView: drag the item right; it follows and springs back'))
         CYLAnimatedItemView({
           itemTitle: CYLLocalizedString('Drag me'), sizesToContent: true, isDragEnabled: true, dragMovesView: true,
@@ -350,20 +360,10 @@ export struct ParityBatch3Content {
         this.value({ label: CYLLocalizedString('default item w / h (px)'), value: `${this.accDefaultW} / ${this.accDefaultH}`, id: 'cyl-p3-accessory-default-size' })
         this.value({ label: CYLLocalizedString('accessory images 80 x 60, 28 x 28, default, and the default box: w h (px)'), value: this.accImages, id: 'cyl-p3-accessory-images' })
         this.value({ label: CYLLocalizedString('28 x 28 item w / h (px)'), value: `${this.accSmallW} / ${this.accSmallH}`, id: 'cyl-p3-accessory-small-size' })
-
-        this.caption(CYLLocalizedString('iconHidden true vs false (icon 32 vp, sizesToContent)'))
-        Row({ space: 16 }) {
-          CYLAnimatedItemView({
-            itemId: 'cyl-p3-icon-hidden', itemTitle: CYLLocalizedString('Hid'), itemAccessibilityText: CYLLocalizedString('Icon hidden'), image: $r('app.media.startIcon'), iconSize: 32, sizesToContent: true, iconHidden: true,
-          }).id('cyl-p3-icon-hidden')
-          CYLAnimatedItemView({
-            itemId: 'cyl-p3-icon-shown', itemTitle: CYLLocalizedString('Hid'), itemAccessibilityText: CYLLocalizedString('Icon shown'), image: $r('app.media.startIcon'), iconSize: 32, sizesToContent: true,
-          }).id('cyl-p3-icon-shown')
-        }
-        .padding({ left: 16 })
       }
       .width('100%')
-      .padding({ bottom: 40 })
+      // [EN] Bottom space, so that the last labels a case reads stay away from the end of the scrolled page, where the driver does not reliably see them. [CN] 底部留白，使用例读取的最后几个标签远离滚动页面的末端（驱动在那里不能可靠地看到它们）。
+      .padding({ bottom: 240 })
     }
     .width('100%')
     .height('100%')
