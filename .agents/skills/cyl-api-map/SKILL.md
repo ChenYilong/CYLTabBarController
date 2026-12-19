@@ -164,3 +164,11 @@ Read the document for the feature before using its API. The public API is in the
 
 - `animationRestingProgress` (HarmonyOS `CYLAnimatedItemView`), `onBottomOverlayInsetChange` (React Native `CYLTabBar`, HarmonyOS `CYLTabBarController`), `CYLTabBar.platformViewBuilder` (Flutter, used by `flutter_cyltabbar_ohos`): status and verification commands in `docs/Merge-To-Master.md`, "Static code batch".
 - Objective-C with SwiftPM (2026-12-05): both `@import CYLTabBarController;` and `#import <CYLTabBarController/CYLTabBarController.h>` build; the latter is a forwarding header under `CYLTabBarController/Package/ObjC/include/` (SwiftPM only). Check: `scripts/probe-objc-import.sh`.
+
+## Added 2026-12-20 (HarmonyOS parity batches 2 to 5; built, rows verified on the emulator where the map says so)
+
+- Batch 2, readout (HarmonyOS `CYLAnimatedItemController`): `animationReady`, `countdownState` (0 idle, 1 running, 2 finished), `countdownRemainingSeconds`; `animationFailed` and `animationRestartCount` are additions with no iOS counterpart. Snapshots, read in a callback; one controller per item. Row B38 in `docs/Animated-Item.md`, rows in `docs/HarmonyOS-API-Map.md`.
+- Batch 3, layout props (HarmonyOS `CYLAnimatedItemView`): `alignment` (`CYLAnimatedItemAlignment`), `contentInsetTop` / `Bottom` / `Leading` / `Trailing`, `accessoryWidth` / `accessoryHeight`, `iconHidden`, `dragMovesView`. Row B39.
+- Batch 4, drag (HarmonyOS `CYLAnimatedItemView`): `shouldBeginDrag` (false vetoes), `onItemDragEndWithCancel(dx, dy, cancelled)`; `onItemDragEnd` stays. `CYLAnimatedItemStackView dispatchesItemTaps` is `TODO: partial`. Row B40.
+- Batch 5, playback (HarmonyOS `CYLAnimatedItemController`): `stopAnimation()` (stops on `animationRestingProgress`), `showAnimationLastFrame()` (progress 1); Lottie driven on the emulator, GIF and SVGA share the driver, Rive and PAG are arm64 only. Row B41.
+

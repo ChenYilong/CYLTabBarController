@@ -53,6 +53,26 @@ CollectionViewClassifyMenu (every tag icon; no players of its own), CYLTableView
   (`test/CYLAnimatedItemSVGADecoder.test.mjs`). SVGA tabs on the x86_64 emulator (2026-11-22):
   ![SVGA tabs on the pure TypeScript decoder](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/harmonyos-x86-64-svga-tabs-on-pure-ts-decoder.png)
 
+## Controller readout, layout props, drag and stop (HarmonyOS parity batches 2 to 5)
+
+[EN] Batch 2: a parent reads an item through its `CYLAnimatedItemController`: `animationReady`, `countdownState` (0 idle, 1 running,
+2 finished) and `countdownRemainingSeconds` (iOS `animationReady`, `countdownState`, `countdownRemainingSeconds`), plus the additions
+`animationFailed` and `animationRestartCount` (no iOS counterpart). The values are snapshots: read them in a callback; use one
+controller per item. Batch 3, props of `CYLAnimatedItemView`: `alignment` (`CYLAnimatedItemAlignment.Center` or `.Leading`),
+`contentInsetTop` / `contentInsetBottom` / `contentInsetLeading` / `contentInsetTrailing` (vp), `accessoryWidth` / `accessoryHeight`
+(vp, 0 keeps 18), `iconHidden`, `dragMovesView` (needs `isDragEnabled`). Batch 4: `shouldBeginDrag` (return false to veto a drag) and
+`onItemDragEndWithCancel(dx, dy, cancelled)`; `onItemDragEnd` stays. Batch 5: `controller.stopAnimation()` stops on
+`animationRestingProgress` and `controller.showAnimationLastFrame()` on progress 1 (iOS `stopAnimation()` / `showAnimationLastFrame()`);
+`restartAnimation()` plays again. Details, evidence and limits: rows B38 to B41 of [docs/Animated-Item.md](../../../docs/Animated-Item.md).
+[CN] 第 2 批：父组件通过条目的 `CYLAnimatedItemController` 读取状态：`animationReady`、`countdownState`（0 待机，1 运行中，2 已结束）和
+`countdownRemainingSeconds`（对应 iOS 的同名属性），另有没有 iOS 对应项的 `animationFailed` 与 `animationRestartCount`。这些值是快照：请在回调中读取；
+每个条目使用一个控制器。第 3 批，`CYLAnimatedItemView` 的属性：`alignment`（`CYLAnimatedItemAlignment.Center` 或 `.Leading`）、
+`contentInsetTop` / `contentInsetBottom` / `contentInsetLeading` / `contentInsetTrailing`（vp）、`accessoryWidth` / `accessoryHeight`（vp，0 保持 18）、
+`iconHidden`、`dragMovesView`（需要 `isDragEnabled`）。第 4 批：`shouldBeginDrag`（返回 false 否决拖动）和
+`onItemDragEndWithCancel(dx, dy, cancelled)`；`onItemDragEnd` 保留。第 5 批：`controller.stopAnimation()` 停在 `animationRestingProgress`，
+`controller.showAnimationLastFrame()` 停在进度 1（对应 iOS 的 `stopAnimation()` / `showAnimationLastFrame()`）；`restartAnimation()` 重新播放。
+详情、证据与限制见 [docs/Animated-Item.md](../../../docs/Animated-Item.md) 的 B38 至 B41 行。
+
 ## x86_64 emulator
 
 The local HarmonyOS emulator (Mate 70 Pro image, HarmonyOS 6.0.1) is x86_64. `@ohos/rive` 1.0.4 (`libohos_rive.so`) and
