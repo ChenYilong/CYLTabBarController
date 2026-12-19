@@ -1078,6 +1078,34 @@ struct Index {
         subtitle: CYLLocalizedString('Resting progress, last frame, pause / resume, countdown, badge space, glass alphas and stack dividers'),
         action: () => this.push('pages/ParityBatch1', {} as DemoPushParams),
       } as DemoRow] } as DemoSection] : []),
+      // [EN] HarmonyOS parity batch 2 (PR 884): parent-readable item state on the controller, on one page for the emulator check and for ParityBatch2.test.
+      // [CN] 鸿蒙对等批次 2（PR 884）：用于模拟器检查与 ParityBatch2.test 的页面。
+      ...(page === DEMO_CITY ? [{ title: 'HarmonyOS parity batch 2', rows: [{
+        id: 'parity-batch-2', title: 'HarmonyOS parity batch 2',
+        subtitle: 'parent-readable item state on the controller',
+        action: () => this.push('pages/ParityBatch2', {} as DemoPushParams),
+      } as DemoRow] } as DemoSection] : []),
+      // [EN] HarmonyOS parity batch 3 (PR 885): layout props alignment, content insets, accessory size, icon hidden, drag moves view, on one page for the emulator check and for ParityBatch3.test.
+      // [CN] 鸿蒙对等批次 3（PR 885）：用于模拟器检查与 ParityBatch3.test 的页面。
+      ...(page === DEMO_CITY ? [{ title: 'HarmonyOS parity batch 3', rows: [{
+        id: 'parity-batch-3', title: 'HarmonyOS parity batch 3',
+        subtitle: 'layout props alignment, content insets, accessory size, icon hidden, drag moves view',
+        action: () => this.push('pages/ParityBatch3', {} as DemoPushParams),
+      } as DemoRow] } as DemoSection] : []),
+      // [EN] HarmonyOS parity batch 4 (PR 886): drag veto and cancelled end, on one page for the emulator check and for ParityBatch4.test.
+      // [CN] 鸿蒙对等批次 4（PR 886）：用于模拟器检查与 ParityBatch4.test 的页面。
+      ...(page === DEMO_CITY ? [{ title: 'HarmonyOS parity batch 4', rows: [{
+        id: 'parity-batch-4', title: 'HarmonyOS parity batch 4',
+        subtitle: 'drag veto and cancelled end',
+        action: () => this.push('pages/ParityBatch4', {} as DemoPushParams),
+      } as DemoRow] } as DemoSection] : []),
+      // [EN] HarmonyOS parity batch 5 (PR 887): stopAnimation and showAnimationLastFrame, on one page for the emulator check and for ParityBatch5.test.
+      // [CN] 鸿蒙对等批次 5（PR 887）：用于模拟器检查与 ParityBatch5.test 的页面。
+      ...(page === DEMO_CITY ? [{ title: 'HarmonyOS parity batch 5', rows: [{
+        id: 'parity-batch-5', title: 'HarmonyOS parity batch 5',
+        subtitle: 'stopAnimation and showAnimationLastFrame',
+        action: () => this.push('pages/ParityBatch5', {} as DemoPushParams),
+      } as DemoRow] } as DemoSection] : []),
       // [EN] HarmonyOS parity batches 2 to 5 (PRs 884 to 887): the controller readout, layout props, drag callbacks and stop / last frame, written statically.
       // [CN] 鸿蒙对等批次 2 至 5（PR 884 至 887）：控制器读数、布局属性、拖动回调与停止 / 最后一帧，静态编写。
       ...(page === DEMO_CITY ? [{ title: CYLLocalizedString('HarmonyOS parity batches 2 to 5'), rows: [{
