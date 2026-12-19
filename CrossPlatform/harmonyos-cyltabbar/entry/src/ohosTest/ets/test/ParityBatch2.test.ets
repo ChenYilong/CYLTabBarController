@@ -1,41 +1,6 @@
 import { CYLAnimatedItemController } from 'cyl-animated-item';
 import { describe, it, expect } from '@ohos/hypium';
-import { Driver, ON } from '@kit.TestKit';
-
-/**
- * [EN] Shows the fixture page `url` (a page of the demo content, registered in test_pages.json) in the test ability's window through its router,
- *      unless the page's `probeId` label is already on screen, and returns the UI driver. The demo is not started as a second ability: launching the entry
- *      ability from inside the test run froze the shared process (THREAD_BLOCK_6S, "App died", 2026-12-19).
- * [CN] 通过路由在测试 Ability 的窗口中显示回退页面 `url`（演示内容页，已在 test_pages.json 注册），除非该页的 `probeId` 标签已在屏幕上；返回 UI 驱动。
- *      不把演示作为第二个 Ability 启动：在测试运行中启动 entry Ability 曾使共用的进程卡死（THREAD_BLOCK_6S，“App died”，2026-12-19）。
- */
-async function cylOpenScreen(url: string, probeId: string): Promise<Driver> {
-  const driver = Driver.create();
-  const probe = await driver.findComponent(ON.id(probeId));
-  if (probe === null || probe === undefined) {
-    const uiContext = AppStorage.get<UIContext>('cylTestUIContext');
-    expect(uiContext !== undefined).assertTrue();
-    await uiContext!.getRouter().pushUrl({ url: url });
-    await driver.delayMs(2000);
-  }
-  return driver;
-}
-
-/** [EN] The text of the label `id` ('' when it is not on screen). [CN] 标签 `id` 的文字（不在屏幕上时为 ''）。 */
-async function cylText(driver: Driver, id: string): Promise<string> {
-  const component = await driver.findComponent(ON.id(id));
-  if (component === null || component === undefined) {
-    return '';
-  }
-  return await component.getText();
-}
-
-/** [EN] Clicks the button `id`. [CN] 点击按钮 `id`。 */
-async function cylClick(driver: Driver, id: string): Promise<void> {
-  const component = await driver.findComponent(ON.id(id));
-  expect(component !== null && component !== undefined).assertTrue();
-  await component.click();
-}
+import { cylClick, cylOpenScreen, cylText } from './ParityTestSupport';
 
 /**
  * [EN] PR 884: the parent-readable state of `CYLAnimatedItemController` (`animationReady`, `animationFailed`, `animationRestartCount`,
