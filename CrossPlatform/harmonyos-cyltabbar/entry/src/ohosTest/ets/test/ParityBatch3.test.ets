@@ -1,7 +1,7 @@
 import { display } from '@kit.ArkUI';
 import { describe, it, expect } from '@ohos/hypium';
-import { Driver, ON } from '@kit.TestKit';
-import { cylBounds, cylClick, cylOpenScreen, cylText } from './ParityTestSupport';
+import { Driver } from '@kit.TestKit';
+import { cylBounds, cylClick, cylExpect, cylExpectNear, cylOpenScreen, cylText } from './ParityTestSupport';
 
 /** [EN] "w / h" or "l / r / t / b" of a label as numbers. [CN] 标签中 “w / h” 或 “l / r / t / b” 的数值。 */
 function cylNumbers(text: string): number[] {
@@ -94,8 +94,8 @@ export default function parityBatch3Test() {
       const gaps = cylNumbers(await cylText(driver, 'cyl-p3-edges-gaps')).map((px: number) => px / density);
       console.info(`[ParityBatch3] edge gaps l/r/t/b ${gaps} vp for insets leading ${props.leading}, trailing ${props.trailing}, top ${props.top}, bottom ${props.bottom}`);
       expect(gaps.length === 4 && gaps.every((gap: number) => Number.isFinite(gap))).assertTrue();
-      expect(Math.abs((gaps[0] - gaps[1]) - (props.leading - props.trailing)) <= 2).assertTrue();
-      expect(Math.abs((gaps[2] - gaps[3]) - (props.top - props.bottom)) <= 2).assertTrue();
+      cylExpectNear('left - right gap', gaps[0] - gaps[1], props.leading - props.trailing, 2);
+      cylExpectNear('top - bottom gap', gaps[2] - gaps[3], props.top - props.bottom, 2);
       expect(gaps[0] >= props.leading && gaps[1] >= props.trailing && gaps[2] >= props.top && gaps[3] >= props.bottom).assertTrue();
       done();
     });
@@ -117,17 +117,17 @@ export default function parityBatch3Test() {
         `${props.accessorySmall} x ${props.accessorySmall}: ${small.right - small.left} x ${small.bottom - small.top} px, default: ` +
         `${normal.right - normal.left} x ${normal.bottom - normal.top} px, default box ${boxWidth} x ${boxHeight} vp`);
       // [EN] The image's own size follows the props (the default is the 18 vp of iOS). [CN] 图片自身大小随 prop 变化（默认为 iOS 的 18 vp）。
-      expect(Math.abs((big.right - big.left) / density - props.accessoryWidth) <= 1).assertTrue();
-      expect(Math.abs((big.bottom - big.top) / density - props.accessoryHeight) <= 1).assertTrue();
-      expect(Math.abs((small.right - small.left) / density - props.accessorySmall) <= 1).assertTrue();
-      expect(Math.abs((small.bottom - small.top) / density - props.accessorySmall) <= 1).assertTrue();
-      expect(Math.abs((normal.right - normal.left) / density - 18) <= 1).assertTrue();
-      expect(Math.abs((normal.bottom - normal.top) / density - 18) <= 1).assertTrue();
+      cylExpectNear('image 80 wide', (big.right - big.left) / density, props.accessoryWidth, 1);
+      cylExpectNear('image 60 high', (big.bottom - big.top) / density, props.accessoryHeight, 1);
+      cylExpectNear('small image wide', (small.right - small.left) / density, props.accessorySmall, 1);
+      cylExpectNear('small image high', (small.bottom - small.top) / density, props.accessorySmall, 1);
+      cylExpectNear('default image wide', (normal.right - normal.left) / density, 18, 1);
+      cylExpectNear('default image high', (normal.bottom - normal.top) / density, 18, 1);
       // [EN] The item grows by what the image exceeds the box by; an image inside the box (28, 18) leaves the item's size alone. [CN] 图片超出框的部分使条目增大；框内的图片（28、18）不改变条目大小。
-      expect(Math.abs((bigItem[0] - normalItem[0]) / density - (props.accessoryWidth - boxWidth)) <= 3).assertTrue();
-      expect((bigItem[1] - normalItem[1]) / density >= props.accessoryHeight - boxHeight - 6).assertTrue();
-      expect(Math.abs((smallItem[0] - normalItem[0]) / density) <= 2).assertTrue();
-      expect(Math.abs((smallItem[1] - normalItem[1]) / density) <= 2).assertTrue();
+      cylExpectNear('item width growth', (bigItem[0] - normalItem[0]) / density, props.accessoryWidth - boxWidth, 3);
+      cylExpect('item height growth', (bigItem[1] - normalItem[1]) / density >= props.accessoryHeight - boxHeight - 6, `${bigItem} vs ${normalItem} px`);
+      cylExpectNear('small item width', (smallItem[0] - normalItem[0]) / density, 0, 2);
+      cylExpectNear('small item height', (smallItem[1] - normalItem[1]) / density, 0, 2);
       done();
     });
 
@@ -143,9 +143,7 @@ export default function parityBatch3Test() {
 
     it('dragMovesView follows the drag and springs back', 0, async (done: Function) => {
       const driver = await cylOpenScreen('testability/pages/ParityBatch3', 'cyl-p3-measure');
-      const item = await driver.findComponent(ON.id('cyl-p3-drag'));
-      expect(item !== null && item !== undefined).assertTrue();
-      const bounds = await item.getBounds();
+      const bounds = await cylBounds(driver, 'cyl-p3-drag');
       const y = Math.round((bounds.top + bounds.bottom) / 2);
       await driver.swipe(Math.round(bounds.left + 10), y, Math.round(bounds.left + 410), y, 400);
       await driver.delayMs(1200);

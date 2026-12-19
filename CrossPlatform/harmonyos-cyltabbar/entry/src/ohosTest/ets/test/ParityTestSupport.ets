@@ -1,5 +1,5 @@
 import { expect } from '@ohos/hypium';
-import { Driver, ON, Rect } from '@kit.TestKit';
+import { Component, Driver, ON, Rect } from '@kit.TestKit';
 
 /**
  * [EN] The helpers the `ParityBatchN.test` suites share (one copy, so a fix such as the 2000 ms delay is made once). A component that is not on
@@ -10,6 +10,44 @@ import { Driver, ON, Rect } from '@kit.TestKit';
  */
 
 /**
+ * [EN] The component `id`, or undefined. The driver only sees what is on screen, so when it is not found the page is scrolled down (up to 8
+ *      swipes at the right edge, away from the controls), then back up (up to 16), until it is. The page keeps the scroll position it ends on.
+ * [CN] 组件 `id`，找不到时为 undefined。驱动只能看到屏幕上的内容，所以找不到时先向下滚动页面（在右边缘最多滑动 8 次，避开控件），再向上滚动（最多 16 次），直到找到。页面停在最后的滚动位置。
+ */
+export async function cylFind(driver: Driver, id: string): Promise<Component | undefined> {
+  let component = await driver.findComponent(ON.id(id));
+  if (component !== null && component !== undefined) {
+    return component;
+  }
+  const size = await driver.getDisplaySize();
+  const x = Math.round(size.x * 0.97);
+  const low = Math.round(size.y * 0.75);
+  const high = Math.round(size.y * 0.25);
+  for (let i = 0; i < 24; i++) {
+    if (i < 8) {
+      await driver.swipe(x, low, x, high, 800);
+    } else {
+      await driver.swipe(x, high, x, low, 800);
+    }
+    component = await driver.findComponent(ON.id(id));
+    if (component !== null && component !== undefined) {
+      return component;
+    }
+  }
+  return undefined;
+}
+
+/** [EN] Fails with the numbers when `actual` is not within `tolerance` of `expected`. [CN] `actual` 与 `expected` 相差超过 `tolerance` 时失败，并给出数值。 */
+export function cylExpectNear(what: string, actual: number, expected: number, tolerance: number): void {
+  expect(Math.abs(actual - expected) <= tolerance ? 'ok' : `${what}: ${actual} is not ${expected} +- ${tolerance}`).assertEqual('ok');
+}
+
+/** [EN] Fails with `what` and `detail` when `condition` is false. [CN] `condition` 为 false 时失败，并给出 `what` 与 `detail`。 */
+export function cylExpect(what: string, condition: boolean, detail: string): void {
+  expect(condition ? 'ok' : `${what}: ${detail}`).assertEqual('ok');
+}
+
+/**
  * [EN] Shows the fixture page `url` (a page of the demo content, registered in test_pages.json) in the test ability's window through its router,
  *      unless the page's `probeId` label is already on screen, and returns the UI driver. The demo is not started as a second ability: launching the entry
  *      ability from inside the test run froze the shared process (THREAD_BLOCK_6S, "App died", 2026-12-19).
@@ -18,6 +56,7 @@ import { Driver, ON, Rect } from '@kit.TestKit';
  */
 export async function cylOpenScreen(url: string, probeId: string): Promise<Driver> {
   const driver = Driver.create();
+  // [EN] No scrolling here: the probe is at the top, and searching a page that is not open would take longer than the 15 s a case may run. [CN] 这里不滚动：探测标签在页面顶部，在未打开的页面上搜索会超过用例允许的 15 秒。
   const probe = await driver.findComponent(ON.id(probeId));
   if (probe === null || probe === undefined) {
     const uiContext = AppStorage.get<UIContext>('cylTestUIContext');
@@ -33,8 +72,8 @@ export async function cylOpenScreen(url: string, probeId: string): Promise<Drive
  * [CN] 标签 `id` 的文字。标签不在屏幕上会使测试失败（此时文字为 `<missing id>`，不是数字）。
  */
 export async function cylText(driver: Driver, id: string): Promise<string> {
-  const component = await driver.findComponent(ON.id(id));
-  if (component === null || component === undefined) {
+  const component = await cylFind(driver, id);
+  if (component === undefined) {
     console.error(`[ParityTestSupport] the label ${id} is not on screen`);
     expect(`${id} on screen`).assertEqual(`${id} missing`);
     return `<missing ${id}>`;
@@ -57,16 +96,16 @@ export async function cylWaitText(driver: Driver, id: string, expected: string, 
 
 /** [EN] Clicks the button `id`; a missing button fails the test. [CN] 点击按钮 `id`；按钮不存在则测试失败。 */
 export async function cylClick(driver: Driver, id: string): Promise<void> {
-  const component = await driver.findComponent(ON.id(id));
-  expect(component !== null && component !== undefined).assertTrue();
-  await component.click();
+  const component = await cylFind(driver, id);
+  expect(component !== undefined).assertTrue();
+  await component!.click();
 }
 
 /** [EN] The bounds (px) of the component `id`; a missing component fails the test. [CN] 组件 `id` 的边界（px）；组件不存在则测试失败。 */
 export async function cylBounds(driver: Driver, id: string): Promise<Rect> {
-  const component = await driver.findComponent(ON.id(id));
-  expect(component !== null && component !== undefined).assertTrue();
-  return await component.getBounds();
+  const component = await cylFind(driver, id);
+  expect(component !== undefined).assertTrue();
+  return await component!.getBounds();
 }
 
 /** [EN] The number after `name` in a label such as "asked 1, starts 1, ...", -1 when absent. [CN] 形如 “asked 1, starts 1, ...” 的标签中 `name` 后面的数字，不存在时为 -1。 */

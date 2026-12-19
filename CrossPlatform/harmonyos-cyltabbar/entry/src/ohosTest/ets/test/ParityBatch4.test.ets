@@ -1,12 +1,10 @@
 import { describe, it, expect } from '@ohos/hypium';
-import { Driver, ON } from '@kit.TestKit';
-import { cylBounds, cylCount, cylOpenScreen, cylText } from './ParityTestSupport';
+import { Driver } from '@kit.TestKit';
+import { cylBounds, cylCount, cylExpect, cylOpenScreen, cylText } from './ParityTestSupport';
 
 /** [EN] Drags the item `id` to the right by 200 px and returns its label's text. [CN] 把条目 `id` 向右拖动 200 px，并返回其标签文字。 */
 async function cylDragItem(driver: Driver, name: string): Promise<string> {
-  const item = await driver.findComponent(ON.id(`cyl-p4-${name}-item`));
-  expect(item !== null && item !== undefined).assertTrue();
-  const bounds = await item.getBounds();
+  const bounds = await cylBounds(driver, `cyl-p4-${name}-item`);
   const y = Math.round((bounds.top + bounds.bottom) / 2);
   await driver.drag(Math.round(bounds.left + 10), y, Math.round(bounds.left + 210), y, 300);
   await driver.delayMs(600);
@@ -76,7 +74,7 @@ export default function parityBatch4Test() {
       const moved = reference.top - (await cylBounds(driver, 'cyl-p4-unset-item')).top;
       const text = await cylText(driver, 'cyl-p4-deny');
       console.info(`[ParityBatch4] vetoed vertical swipe over the deny item: the page scrolled by ${moved} px; ${text}`);
-      expect(moved > 50).assertTrue();
+      cylExpect('the vetoed vertical swipe scrolls the parent', moved > 50, `the page scrolled by ${moved} px`);
       expect(cylCount(text, 'ends')).assertEqual(0);
       done();
     });
