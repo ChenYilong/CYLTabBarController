@@ -26,9 +26,9 @@ function cylExpectOneDrag(which: string, from: string, to: string, begun: boolea
 }
 
 /**
- * [EN] Drags the item `name` to the right by 200 px and down by `downPx` px, and returns its label's text. A swipe that is expected to begin a drag goes down by a little (`downPx` 60): the drag runs through `parallelGesture`,
+ * [EN] Drags the item `name` to the right by 200 px and down by `downPx` px, and returns its label's text. The gesture is one `driver.drag` at 300 px/s, which this file calls a swipe. A swipe that is expected to begin a drag goes down by a little (`downPx` 60): the drag runs through `parallelGesture`,
  *      so a large vertical part could also scroll the parent Scroll. A swipe that is expected to begin none (the veto answers false or throws, or the item is not enabled) passes no `downPx` and stays horizontal.
- * [CN] 把条目 `name` 向右拖动 200 px、向下拖动 `downPx` px，并返回其标签文字。预期会开始拖动的滑动稍向下（`downPx` 为 60）：拖动经由 `parallelGesture`，较大的纵向分量也可能滚动父 Scroll。
+ * [CN] 把条目 `name` 向右拖动 200 px、向下拖动 `downPx` px，并返回其标签文字。手势是一次速度为 300 px/s 的 `driver.drag`，本文件称之为滑动。预期会开始拖动的滑动稍向下（`downPx` 为 60）：拖动经由 `parallelGesture`，较大的纵向分量也可能滚动父 Scroll。
  *      预期不会开始拖动的滑动（否决返回 false 或抛出异常，或条目未启用）不传 `downPx`，保持水平。
  */
 async function cylDragItem(driver: Driver, name: string, downPx: number = 0): Promise<string> {
@@ -73,7 +73,7 @@ export default function parityBatch4Test() {
       done();
     });
 
-    it('a veto that answers true lets each of two drags begin, move and end, and is asked once per drag', 0, async (done: Function) => {
+    it('a veto that answers true lets each of two drags begin, move and end, is asked once per drag, and the last drag reports cancelled false and a delta of about 200 x 60 px', 0, async (done: Function) => {
       const driver = await cylOpenScreen('testability/pages/ParityBatch4', 'cyl-p4-unset');
       const before = await cylText(driver, 'cyl-p4-allow');
       const first = await cylDragItem(driver, 'allow', 60);

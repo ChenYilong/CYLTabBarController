@@ -135,8 +135,8 @@ export struct ParityBatch3Content {
   }
 
   /**
-   * [EN] The gaps (px) from the item `id`'s left, right, top and bottom edges to its title `content`: "l / r / t / b", or 'missing'.
-   * [CN] 条目 `id` 的左、右、上、下边缘到其标题 `content` 的间距（px）：“l / r / t / b”，找不到时为 'missing'。
+   * [EN] The gaps (px) from the left, right, top and bottom edges of the parent node of the title `content` (looked up in `tree`; for the title-only item of this page, the item's root Flex) to that title: "l / r / t / b", or 'missing'.
+   * [CN] 标题 `content`（在 `tree` 中查找）的父节点（本页仅有标题的条目中，即条目的根 Flex）的左、右、上、下边缘到该标题的间距（px）：“l / r / t / b”，找不到时为 'missing'。
    */
   private gapsOf(tree: Object, content: string): string {
     const title = cylP3TextRect(tree, CYLLocalizedString(content));

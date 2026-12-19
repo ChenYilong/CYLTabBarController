@@ -224,13 +224,13 @@ export default function parityBatch3Test() {
         `${props.accessorySmall} x ${props.accessorySmall}: ${small.right - small.left} x ${small.bottom - small.top} px, default: ` +
         `${normal.right - normal.left} x ${normal.bottom - normal.top} px, default box ${boxWidth} x ${boxHeight} vp`);
       // [EN] The image's own size follows the props (the default is the 18 vp of iOS). [CN] 图片自身大小随 prop 变化（默认为 iOS 的 18 vp）。
-      cylExpectNear('image 80 wide', (big.right - big.left) / density, props.accessoryWidth, 1);
-      cylExpectNear('image 60 high', (big.bottom - big.top) / density, props.accessoryHeight, 1);
+      cylExpectNear('the big image is accessoryWidth wide', (big.right - big.left) / density, props.accessoryWidth, 1);
+      cylExpectNear('the big image is accessoryHeight high', (big.bottom - big.top) / density, props.accessoryHeight, 1);
       cylExpectNear('small image wide', (small.right - small.left) / density, props.accessorySmall, 1);
       cylExpectNear('small image high', (small.bottom - small.top) / density, props.accessorySmall, 1);
       cylExpectNear('default image wide', (normal.right - normal.left) / density, 18, 1);
       cylExpectNear('default image high', (normal.bottom - normal.top) / density, 18, 1);
-      // [EN] The item grows by what the image exceeds the box by; an image inside the box (28, 18) leaves the item's size alone. [CN] 图片超出框的部分使条目增大；框内的图片（28、18）不改变条目大小。
+      // [EN] The item grows by what the image exceeds the box by; an image inside the box (the small and the default one) leaves the item's size alone. [CN] 图片超出框的部分使条目增大；框内的图片（小图与默认图）不改变条目大小。
       cylExpectNear('item width growth', (bigItem[0] - normalItem[0]) / density, props.accessoryWidth - boxWidth, 3);
       cylExpectNear('item height growth', (bigItem[1] - normalItem[1]) / density, props.accessoryHeight - boxHeight, 3);
       cylExpectNear('small item width', (smallItem[0] - normalItem[0]) / density, 0, 2);
