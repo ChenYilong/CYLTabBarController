@@ -935,11 +935,11 @@ export struct CYLAnimatedItemView {
    * [EN] Layout props (iOS `alignment`, `contentInsets`, `accessorySize`, `iconHidden`, `dragMovesView`); built and checked on the x86_64
    *      emulator by `ParityBatch3.test`, left-to-right only (right-to-left is not handled, negative insets count as 0). `alignment`: `CYLAnimatedItemAlignment.Center` (0, default) or `.Leading` (1, against the leading edge, visible
    *      when the item is wider than its content). `contentInset…` (vp, default 0) add to the fixed padding. `accessoryWidth` /
-   *      `accessoryHeight` (vp): 0 or less keeps 18. `iconHidden` hides the icon but keeps its size and place (another view can sit there).
+   *      `accessoryHeight` (vp): 0 or less keeps 18; sizes below 44 vp change the image, not the item size: the accessory box has a minimum of 44 x 44 vp. `iconHidden` hides the icon but keeps its size and place (another view can sit there).
    *      `dragMovesView` makes the item follow a drag (needs `isDragEnabled`) and spring back when it ends.
    * [CN] 布局属性（iOS 的 `alignment`、`contentInsets`、`accessorySize`、`iconHidden`、`dragMovesView`）；已编译并由 `ParityBatch3.test` 在 x86_64 模拟器上验证，仅限从左到右（不处理从右到左，负的内边距按 0）。
    *      `alignment`：`CYLAnimatedItemAlignment.Center`（0，默认）或 `.Leading`（1，靠前缘，条目比内容宽时可见）。`contentInset…`（vp，默认 0）
-   *      叠加到固定内边距上。`accessoryWidth` / `accessoryHeight`（vp）：0 或更小时保持 18。`iconHidden` 隐藏图标但保留其大小与位置（可放置其他视图）。
+   *      叠加到固定内边距上。`accessoryWidth` / `accessoryHeight`（vp）：0 或更小时保持 18；小于 44 vp 的尺寸只改变图片，不改变条目尺寸：附件框的最小尺寸为 44 x 44 vp。`iconHidden` 隐藏图标但保留其大小与位置（可放置其他视图）。
    *      `dragMovesView` 让条目跟随拖动（需要 `isDragEnabled`），结束后回弹。
    */
   @Prop alignment: CYLAnimatedItemAlignmentValue = 0;
