@@ -237,7 +237,7 @@ test('stopAnimation holds on the resting progress, showAnimationLastFrame on 1 (
   assert.equal(P.cylAnimatedItemHoldProgress(true, 0.4), 1);
   assert.equal(P.cylAnimatedItemHoldProgress(false, 0.4), 0.4);
   assert.equal(P.cylAnimatedItemHoldProgress(false, 0), 0);
-  // [EN] The helper returns the raw resting progress; the driver passes it through `cylAnimatedItemClampProgress` (the tests above and below: 7, -2, NaN, Infinity). [CN] 辅助函数返回原始静止进度；驱动用 `cylAnimatedItemClampProgress` 处理它（上下的测试：7、-2、NaN、Infinity）。
+  // [EN] The helper returns the raw resting progress; the driver passes it through `cylAnimatedItemClampProgress` (the tests above: 7, -2, NaN, Infinity). [CN] 辅助函数返回原始静止进度；驱动用 `cylAnimatedItemClampProgress` 处理它（上面的测试：7、-2、NaN、Infinity）。
   assert.equal(P.cylAnimatedItemHoldProgress(false, 3), 3);
   assert.equal(P.cylAnimatedItemHoldProgress(false, -1), -1);
   assert.ok(Number.isNaN(P.cylAnimatedItemHoldProgress(false, NaN)));

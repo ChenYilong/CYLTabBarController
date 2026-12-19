@@ -254,8 +254,9 @@ export class CYLAnimatedItemRivePlayer extends CYLAnimatedItemPlayer {
   }
 
   /**
-   * [EN] 1 (the end of the selected state): the boolean on, nothing restarted; otherwise stopped and the boolean off.
-   * [CN] 1（选中状态的结尾）：布尔值打开，不重新开始；否则停止并关闭布尔值。
+   * [EN] 1 (the end of the selected state): the boolean on, nothing restarted; any other value: `view.stop()` when the `ANIMATION` option
+   *      is set, otherwise the boolean off (the view is not stopped).
+   * [CN] 1（选中状态的结尾）：布尔值打开，不重新开始；其他值：设置了 `ANIMATION` 选项时执行 `view.stop()`，否则关闭布尔值（不停止视图）。
    */
   stopAtProgress(progress: number): void {
     const view = this.riveView;

@@ -285,10 +285,10 @@ export interface CYLAnimatedItemPlayback {
    */
   restingProgress?: number;
   /**
-   * [EN] Built and checked on the x86_64 emulator (`ParityBatch5.test`, a Lottie item). A change of `holdToken` stops the player at
+   * [EN] Built and checked on the x86_64 emulator (`ParityBatch5.test`, a Lottie item; the clamp of NaN and Infinity is checked by the Node test only). A change of `holdToken` stops the player at
    *      `holdProgress` (the driver passes it through `cylAnimatedItemClampProgress`: 0...1, NaN gives 0): `cylAnimatedItemHoldProgress` gives the raw
    *      value (the resting progress for `stopAnimation()`, 1 for `showAnimationLastFrame()`). Absent = 0. A restart in the same update wins.
-   * [CN] 已编译并在 x86_64 模拟器上验证（`ParityBatch5.test`，Lottie 条目）。`holdToken` 变化时播放器停在 `holdProgress`（驱动用 `cylAnimatedItemClampProgress` 处理：0...1，NaN 得 0）：
+   * [CN] 已编译并在 x86_64 模拟器上验证（`ParityBatch5.test`，Lottie 条目；NaN 与 Infinity 的限制只由 Node 测试验证）。`holdToken` 变化时播放器停在 `holdProgress`（驱动用 `cylAnimatedItemClampProgress` 处理：0...1，NaN 得 0）：
    *      `cylAnimatedItemHoldProgress` 给出原始值（`stopAnimation()` 为静止进度，`showAnimationLastFrame()` 为 1）。缺省为 0。同一次更新中的重播优先。
    */
   holdToken?: number;
@@ -298,20 +298,22 @@ export interface CYLAnimatedItemPlayback {
 /**
  * [EN] Where a hold stops the player, as iOS: `showAnimationLastFrame()` on progress 1, `stopAnimation()` on the resting
  *      progress (`animationRestingProgress`). The value is RAW: the playback driver passes it through `cylAnimatedItemClampProgress`
- *      (0...1, NaN gives 0), the one helper of the hold path and of the resting path. Built and checked on the x86_64 emulator (`ParityBatch5.test`).
+ *      (0...1, NaN gives 0) on the hold path and on the resting path. Built and checked on the x86_64 emulator (`ParityBatch5.test`): the
+ *      resting progress 0 and 0.5; the clamp of NaN and Infinity is checked by the Node test only.
  * [CN] 停住时播放器停在哪里，与 iOS 一致：`showAnimationLastFrame()` 停在进度 1，`stopAnimation()` 停在静止进度
- *      （`animationRestingProgress`）。返回值是原始值：播放驱动用 `cylAnimatedItemClampProgress`（0...1，NaN 得 0）处理它，停住路径与静止路径用的是同一个辅助函数。
- *      已编译并在 x86_64 模拟器上验证（`ParityBatch5.test`）。
+ *      （`animationRestingProgress`）。返回值是原始值：播放驱动用 `cylAnimatedItemClampProgress`（0...1，NaN 得 0）处理它，停住路径与静止路径都用它。
+ *      已编译并在 x86_64 模拟器上验证（`ParityBatch5.test`）：静止进度 0 和 0.5；NaN 与 Infinity 的限制只由 Node 测试验证。
  */
 export function cylAnimatedItemHoldProgress(lastFrame: boolean, restingProgress: number): number {
   return lastFrame ? 1 : restingProgress;
 }
 
 /**
- * [EN] The one clamp of a progress that stops a player, used on the hold path and on the resting path: NaN gives 0, otherwise
- *      `min(1, max(0, value))` (+Infinity gives 1, -Infinity gives 0, as iOS `min(1, max(0, newValue))`). Not exported by the package index.
- * [CN] 停住播放器的进度唯一的限制，停住路径与静止路径都用它：NaN 得 0，其余为 `min(1, max(0, value))`（+Infinity 得 1，-Infinity 得 0，
- *      与 iOS 的 `min(1, max(0, newValue))` 一致）。不由包的 index 导出。
+ * [EN] The NaN-safe clamp the playback driver applies to a progress that stops a player, on the hold path and on the resting path (the
+ *      item view and the engine players clamp too, without handling NaN): NaN gives 0, otherwise `min(1, max(0, value))` (+Infinity gives 1,
+ *      -Infinity gives 0, as iOS `min(1, max(0, newValue))`). Not exported by the package index.
+ * [CN] 播放驱动对停住播放器的进度使用的、能处理 NaN 的限制，用于停住路径与静止路径（条目视图与引擎播放器也各自限制，但不处理 NaN）：NaN 得 0，
+ *      其余为 `min(1, max(0, value))`（+Infinity 得 1，-Infinity 得 0，与 iOS 的 `min(1, max(0, newValue))` 一致）。不由包的 index 导出。
  */
 export function cylAnimatedItemClampProgress(value: number): number {
   return Number.isNaN(value) ? 0 : Math.min(1, Math.max(0, value));
