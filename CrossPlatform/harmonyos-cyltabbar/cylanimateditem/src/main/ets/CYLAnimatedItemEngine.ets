@@ -37,6 +37,9 @@ export class CYLAnimatedItemEngineState implements CYLAnimatedItemEngineHost {
   restingProgress: number = 0;
   /** [EN] Grows on every restart: the engine plays from progress 0. [CN] 每次重播时增长：引擎从进度 0 播放。 */
   restartToken: number = 0;
+  /** [EN] A change stops the player at `holdProgress` (`stopAnimation()` / `showAnimationLastFrame()`). [CN] 变化时让播放器停在 `holdProgress`。 */
+  holdToken: number = 0;
+  holdProgress: number = 0;
   /**
    * [EN] true (default): the engine view plays its player by the default rules (selected: once from the start; unselected:
    *      progress 0). false: it only hands its player out (`onPlayer`) and the host drives it.
@@ -77,7 +80,8 @@ export class CYLAnimatedItemEngineState implements CYLAnimatedItemEngineHost {
   /** [EN] The playback as the driver reads it. [CN] 驱动读取的播放设置。 */
   playback(): CYLAnimatedItemPlayback {
     return { selected: this.selected, speed: this.speed, loops: this.loops, restartToken: this.restartToken,
-      showsLastFrameWhenSelected: this.showsLastFrameWhenSelected, restingProgress: this.restingProgress };
+      showsLastFrameWhenSelected: this.showsLastFrameWhenSelected, restingProgress: this.restingProgress,
+      holdToken: this.holdToken, holdProgress: this.holdProgress };
   }
 }
 

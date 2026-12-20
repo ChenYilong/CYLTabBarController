@@ -67,7 +67,7 @@ struct RiveAndPag {
     }
     .layoutWeight(1)
     .accessibilityGroup(true)
-    .accessibilityText(label)
+    .accessibilityText(`${url === PAG_FILE ? CYLLocalizedString('PAG animated icon') : CYLLocalizedString('Rive animated icon')}, ${label}`)
   }
 
   build() {
@@ -75,8 +75,10 @@ struct RiveAndPag {
       Row() {
         Text('‹ ' + CYLLocalizedString('Back'))
           .fontSize(16)
-          .fontColor('#007AFF')
+          .fontColor($r('app.color.cyl_back_link'))
           .id('cyl-back')
+          .accessibilityGroup(true)
+          .accessibilityText(CYLLocalizedString('Back'))
           .onClick(() => this.getUIContext().getRouter().back())
         Text(CYLLocalizedString('Rive and PAG'))
           .fontSize(17)
@@ -104,6 +106,7 @@ struct RiveAndPag {
           .layoutWeight(1)
         Toggle({ type: ToggleType.Switch, isOn: this.showsPag })
           .id('cyl-pag-show')
+          .accessibilityText(CYLLocalizedString('PAG file: plain and tinted'))
           .onChange((isOn: boolean) => {
             if (isOn) {
               CYLAnimatedItemPAG.register();
@@ -121,7 +124,7 @@ struct RiveAndPag {
         .width('100%')
       }
       if (this.showsPag && !this.pagAvailable) {
-        Text(CYLLocalizedString('pag/demo.pag is missing: run scripts/fetch-animation-resources.py PAGResources, then build again'))
+        Text(CYLLocalizedString('PAG sample missing: run python3 scripts/fetch-animation-resources.py PAGResources, then build with scripts/harmonyos-build.sh'))
           .fontSize(12)
           .fontColor('#FF3B30')
           .margin({ top: 8 })
