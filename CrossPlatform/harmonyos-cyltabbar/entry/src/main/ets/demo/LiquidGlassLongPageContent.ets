@@ -7,14 +7,23 @@ const CYL_LG_ROW_COUNT: number = 24;
 /**
  * [EN] A tab bar controller whose pages are taller than the screen, to see where the end of a page stops: tab 1 is a vertical Scroll, tab 2 a
  *      List, tab 3 a Grid and tab 4 a WaterFlow, each with 24 rows or cells (last ones `cyl-lg-scroll-last`, `cyl-lg-list-last`, `cyl-lg-grid-last`,
- *      `cyl-lg-waterflow-last`). A button (`cyl-lg-style`) cycles the bar style LiquidGlass, Default, System; the FlatDesign switch overrides it. Three switches set the FlatDesign style instead of the style of the
- *      button (`cyl-lg-flat`), a raised plus button (`cyl-lg-plus`) and the bar minimizing while the pages scroll down (`cyl-lg-minimize`, off at the start) and the app hiding the bar (`cyl-lg-hidden`). The Scroll page has a coloured background. The bar is
- *      `cyl-tab-bar-container`. Shown by pages/LiquidGlassLongPage (`cylScreen liquid-glass-long-page`) and by the ohosTest fixture page;
- *      `CYLLiquidGlassLongPage.test` scrolls both pages to their end with the UI driver and compares the last row with the bar.
+ *      `cyl-lg-waterflow-last`). A button (`cyl-lg-style`) cycles the bar style LiquidGlass, Default, System. Switches: the FlatDesign style instead of the style
+ *      of the button (`cyl-lg-flat`), a raised plus button (`cyl-lg-plus`), the bar minimizing while the pages scroll down (`cyl-lg-minimize`, off at the
+ *      start), the app hiding the bar (`cyl-lg-hidden`) and `drawsPagesUnderTabBar` (`cyl-lg-under`, off at the start): on, the pages run under the bar and
+ *      the demo pads the end of each page with 16 vp plus the inset the controller reports. The ohosTest fixture page (`showFixtureControls`) adds
+ *      the switch `cyl-lg-host-pads` (whether the demo pads with the reported inset), the switch `cyl-lg-second` (a second, hidden Default-style
+ *      controller), the text `cyl-lg-inset` (the key `CYLBottomOverlayInsetStorageKey`) and the texts `cyl-lg-calls` and `cyl-lg-last` (how often
+ *      `onBottomOverlayInsetChange` ran since the page started, and its last value). The Scroll page has a coloured background and dark row text.
+ *      The bar is `cyl-tab-bar-container`. Shown by pages/LiquidGlassLongPage (`cylScreen liquid-glass-long-page`) and by the ohosTest fixture page;
+ *      `CYLLiquidGlassLongPage.test` scrolls the pages to their end with the UI driver and compares the last row with the bar.
  * [CN] 页面高于屏幕的 TabBar 控制器，用来查看页面末尾停在哪里：Tab 1 是竖向 Scroll，Tab 2 是 List，Tab 3 是 Grid，Tab 4 是 WaterFlow，各 24 行或 24 格（最后一项 `cyl-lg-scroll-last`、
- *      `cyl-lg-list-last`、`cyl-lg-grid-last`、`cyl-lg-waterflow-last`）。按钮（`cyl-lg-style`）在液态玻璃、默认、系统样式间循环；FlatDesign 开关优先。三个开关分别设置用 FlatDesign 样式代替按钮选择的样式（`cyl-lg-flat`）、
- *      凸起的加号按钮（`cyl-lg-plus`）、页面向下滚动时 TabBar 缩小（`cyl-lg-minimize`，初始为关）、App 隐藏 TabBar（`cyl-lg-hidden`）。Scroll 页面有彩色背景。TabBar 为 `cyl-tab-bar-container`。由 pages/LiquidGlassLongPage（`cylScreen liquid-glass-long-page`）与
- *      ohosTest 的回退页面显示；`CYLLiquidGlassLongPage.test` 用 UI 驱动把两个页面滚动到末尾，并比较最后一行与 TabBar。
+ *      `cyl-lg-list-last`、`cyl-lg-grid-last`、`cyl-lg-waterflow-last`）。按钮（`cyl-lg-style`）在液态玻璃、默认、系统样式间循环。开关：用 FlatDesign 样式代替按钮选择的样式
+ *      （`cyl-lg-flat`）、凸起的加号按钮（`cyl-lg-plus`）、页面向下滚动时 TabBar 缩小（`cyl-lg-minimize`，初始为关）、App 隐藏 TabBar（`cyl-lg-hidden`）与
+ *      `drawsPagesUnderTabBar`（`cyl-lg-under`，初始为关）：开启时页面延伸到 TabBar 下方，演示用 16 vp 加控制器报告的内边距设置每个页面的末尾内边距。
+ *      ohosTest 测试页（`showFixtureControls`）另有开关 `cyl-lg-host-pads`（演示是否用报告的内边距设置内边距）、开关 `cyl-lg-second`（第二个隐藏的默认样式控制器）、
+ *      文本 `cyl-lg-inset`（键 `CYLBottomOverlayInsetStorageKey`）以及文本 `cyl-lg-calls` 与 `cyl-lg-last`（页面启动后 `onBottomOverlayInsetChange` 被调用的次数与最后一个值）。
+ *      Scroll 页面有彩色背景与深色行文字。TabBar 为 `cyl-tab-bar-container`。由 pages/LiquidGlassLongPage（`cylScreen liquid-glass-long-page`）与
+ *      ohosTest 的测试页显示；`CYLLiquidGlassLongPage.test` 用 UI 驱动把页面滚动到末尾，并比较最后一行与 TabBar。
  */
 @Component
 export struct LiquidGlassLongPageContent {
@@ -23,7 +32,7 @@ export struct LiquidGlassLongPageContent {
   @State withPlus: boolean = false;
   @State minimizes: boolean = false;
   @State hidden: boolean = false;
-  /** [EN] The one switch of the demo: `drawsPagesUnderTabBar`; on, the pages pad their ends with 16 vp plus the reported inset. [CN] 演示的唯一开关：`drawsPagesUnderTabBar`；开启时页面用 16 vp 加报告的内边距设置末尾内边距。 */
+  /** [EN] The demo's switch `drawsPagesUnderTabBar` (the only one the demo page shows for this); on, the pages pad their ends with 16 vp plus the reported inset. [CN] 演示中 `drawsPagesUnderTabBar` 的开关（演示页只为此显示这一个）；开启时页面用 16 vp 加报告的内边距设置末尾内边距。 */
   @State underBar: boolean = false;
   /** [EN] Test fixture only: whether the pages pad with the reported inset while the pages are under the bar. [CN] 仅测试页使用：页面延伸到 TabBar 下方时，页面是否用报告的内边距设置内边距。 */
   @State hostPads: boolean = true;
@@ -31,6 +40,13 @@ export struct LiquidGlassLongPageContent {
   @StorageProp(CYLBottomOverlayInsetStorageKey) bottomInset: number = 0;
   /** [EN] Set by the ohosTest fixture: shows the switch `cyl-lg-host-pads` and the text `cyl-lg-inset`. [CN] 由 ohosTest 测试页设置：显示开关 `cyl-lg-host-pads` 与文本 `cyl-lg-inset`。 */
   showFixtureControls: boolean = false;
+  /** [EN] Test fixture only: a second controller (Default style, hidden bar) is on the page. [CN] 仅测试页使用：页面上有第二个控制器（默认样式、TabBar 隐藏）。 */
+  private insetCallback?: (inset: number) => void = undefined;
+  @State secondController: boolean = false;
+  @State secondIndex: number = 0;
+  /** [EN] Test fixture only: how often `onBottomOverlayInsetChange` ran since this page started, and its last value (kept in AppStorage). [CN] 仅测试页使用：本页启动后 `onBottomOverlayInsetChange` 的调用次数与最后一个值（存于 AppStorage）。 */
+  @StorageProp('cylTestInsetCalls') insetCalls: number = 0;
+  @StorageProp('cylTestInsetLast') insetLast: number = -1;
   @State baseStyle: number = 0;
   private rows: number[] = [];
   private tabs: CYLTabBarItemAttributes[] = [];
@@ -38,6 +54,11 @@ export struct LiquidGlassLongPageContent {
     centerYOffset: -14, imageSize: 52, alignsTitle: true, identifier: 'plus' };
 
   aboutToAppear(): void {
+    if (this.showFixtureControls) {
+      AppStorage.setOrCreate<number>('cylTestInsetCalls', 0);
+      AppStorage.setOrCreate<number>('cylTestInsetLast', -1);
+      this.insetCallback = (inset: number): void => this.recordInset(inset);
+    }
     for (let i = 1; i <= CYL_LG_ROW_COUNT; i++) {
       this.rows.push(i);
     }
@@ -68,6 +89,12 @@ export struct LiquidGlassLongPageContent {
     }
     .layoutWeight(1)
     .padding({ left: 8, right: 8 })
+  }
+
+  /** [EN] The recorder of the fixture: counts the calls of the callback and keeps the last value. [CN] 测试页的记录器：统计回调的调用次数并保存最后一个值。 */
+  recordInset(inset: number): void {
+    AppStorage.setOrCreate<number>('cylTestInsetCalls', (AppStorage.get<number>('cylTestInsetCalls') ?? 0) + 1);
+    AppStorage.setOrCreate<number>('cylTestInsetLast', inset);
   }
 
   @Builder
@@ -191,11 +218,22 @@ export struct LiquidGlassLongPageContent {
       .width('100%')
       .height(40)
 
+      if (this.showFixtureControls) {
+        Row() {
+          this.switchRow('Second controller', 'cyl-lg-second', this.secondController, (value: boolean) => this.secondController = value)
+          Text(`${this.insetCalls}`).fontSize(12).width(36).id('cyl-lg-calls')
+          Text(`${Math.round(this.insetLast * 100) / 100}`).fontSize(12).width(48).id('cyl-lg-last')
+        }
+        .width('100%')
+        .height(40)
+      }
+
       CYLTabBarController({
         tabBarItemsAttributes: this.tabs,
         plusButton: this.withPlus ? this.plus : undefined,
         tabBarHidden: this.hidden,
         drawsPagesUnderTabBar: this.underBar,
+        onBottomOverlayInsetChange: this.insetCallback,
         selectedIndex: $selectedIndex,
         tabBarStyleType: this.flat ? CYLTabBarStyleType.FlatDesign : [CYLTabBarStyleType.LiquidGlass, CYLTabBarStyleType.Default, CYLTabBarStyleType.System][this.baseStyle],
         tintColor: '#007AFF',
@@ -205,8 +243,26 @@ export struct LiquidGlassLongPageContent {
         },
       })
       .layoutWeight(1)
+
+      if (this.showFixtureControls && this.secondController) {
+        CYLTabBarController({
+          tabBarItemsAttributes: this.tabs,
+          tabBarHidden: true,
+          selectedIndex: $secondIndex,
+          tabBarStyleType: CYLTabBarStyleType.Default,
+          pageBuilder: (index: number, identifier: string) => {
+            this.emptyPage()
+          },
+        })
+        .height(1)
+      }
     }
     .width('100%')
     .height('100%')
+  }
+
+  @Builder
+  emptyPage() {
+    Row()
   }
 }
