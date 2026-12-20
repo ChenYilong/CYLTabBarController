@@ -10,12 +10,12 @@
 // [EN] Scanner state shared by the helpers below: the source `text`, the read position `i`, the result `out` and the `blank` flag (`blankStrings`).
 // [CN] 下面各辅助函数共用的扫描状态：源码 `text`、读取位置 `i`、结果 `out` 与 `blank` 标志（即 `blankStrings`）。
 
-// [EN] Skips a `//` comment up to, not including, the line break. [CN] 跳过 `//` 注释，停在换行符之前（不含换行符）。
+// [EN] Skips a `//` comment up to, not including, the LF (`\n`) that ends its line; a CR before that LF is skipped with the comment. [CN] 跳过 `//` 注释，停在结束该行的 LF（`\n`）之前；LF 前的 CR 随注释一起被跳过。
 function skipLineComment(s) {
   while (s.i < s.text.length && s.text[s.i] !== '\n') s.i++;
 }
 
-// [EN] Skips a block comment (to the end of the text when it is not closed) and keeps its line breaks. [CN] 跳过块注释（未闭合时直到文本末尾），并保留其中的换行符。
+// [EN] Skips a block comment (to the end of the text when it is not closed) and keeps the LF (`\n`) characters inside it; a CR is dropped. [CN] 跳过块注释（未闭合时直到文本末尾），并保留其中的 LF（`\n`）；CR 被丢弃。
 function skipBlockComment(s) {
   const end = s.text.indexOf('*/', s.i + 2);
   const stop = end < 0 ? s.text.length : end + 2;
@@ -48,7 +48,7 @@ function copyTemplateExpression(s) {
   s.out += '}';
 }
 
-// [EN] Copies one text character of a template literal; with `blank` only the line breaks stay. [CN] 复制模板字面量文本部分的一个字符；`blank` 时只保留换行符。
+// [EN] Copies one text character of a template literal; with `blank` only the LF (`\n`) characters stay. [CN] 复制模板字面量文本部分的一个字符；`blank` 时只保留 LF（`\n`）。
 function copyTemplateText(s) {
   if (!s.blank || s.text[s.i] === '\n') s.out += s.text[s.i];
   s.i++;
