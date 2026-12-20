@@ -1113,6 +1113,13 @@ struct Index {
         subtitle: CYLLocalizedString('Controller readout, alignment, insets, accessory size, icon hidden, drag veto, stop and last frame'),
         action: () => this.push('pages/ParityBatch2to5', {} as DemoPushParams),
       } as DemoRow] } as DemoSection] : []),
+      // [EN] The bottom inset of the pages: a Scroll, List, Grid and WaterFlow page taller than the screen; the last row ends above the bar.
+      // [CN] 页面的底部高度：高于屏幕的 Scroll、List、Grid 与 WaterFlow 页面；最后一行止于 TabBar 之上。
+      ...(page === DEMO_CITY ? [{ title: CYLLocalizedString('Liquid Glass long page'), rows: [{
+        id: 'liquid-glass-long-page', title: CYLLocalizedString('Liquid Glass long page'),
+        subtitle: CYLLocalizedString('Scroll, List, Grid and WaterFlow pages taller than the screen: the last row ends above the bar'),
+        action: () => this.push('pages/LiquidGlassLongPage', {} as DemoPushParams),
+      } as DemoRow] } as DemoSection] : []),
       // [EN] The Rive colors hook (docs/Animated-Item.md, "Colors"): applyColors on a data-bound .riv.
       // [CN] Rive 颜色钩子（docs/Animated-Item.md，“颜色”）：对数据绑定的 .riv 调用 applyColors。
       ...(page === DEMO_CITY ? [{ title: CYLLocalizedString('Rive colors'), rows: [{
