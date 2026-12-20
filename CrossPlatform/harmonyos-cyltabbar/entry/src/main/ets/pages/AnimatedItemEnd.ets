@@ -43,6 +43,8 @@ struct AnimatedItemEnd {
           .fontSize(16)
           .fontColor($r('app.color.cyl_back_link'))
           .id('cyl-back')
+          .accessibilityGroup(true)
+          .accessibilityText(CYLLocalizedString('Back'))
           .onClick(() => this.getUIContext().getRouter().back())
         Text(CYLLocalizedString('Still image after the animation ends'))
           .fontSize(17)

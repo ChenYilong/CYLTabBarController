@@ -108,6 +108,8 @@ struct ConfigurationFailures {
           .fontSize(16)
           .fontColor($r('app.color.cyl_back_link'))
           .id('cyl-back')
+          .accessibilityGroup(true)
+          .accessibilityText(CYLLocalizedString('Back'))
           .onClick(() => this.getUIContext().getRouter().back())
         Text(CYLLocalizedString('配置文件：模拟意外情况'))
           .fontSize(17)

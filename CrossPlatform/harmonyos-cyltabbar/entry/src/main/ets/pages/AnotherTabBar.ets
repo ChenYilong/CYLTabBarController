@@ -88,6 +88,8 @@ struct AnotherTabBar {
           .fontSize(16)
           .fontColor($r('app.color.cyl_back_link'))
           .id('cyl-back')
+          .accessibilityGroup(true)
+          .accessibilityText(CYLLocalizedString('Back'))
           .onClick(() => this.getUIContext().getRouter().back())
         Text(CYLLocalizedString('Another plus button'))
           .fontSize(17)

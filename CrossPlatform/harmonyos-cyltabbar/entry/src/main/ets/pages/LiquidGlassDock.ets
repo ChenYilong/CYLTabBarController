@@ -68,6 +68,8 @@ struct LiquidGlassDock {
             .fontSize(16)
             .fontColor('#0A84FF')
             .id('cyl-back')
+            .accessibilityGroup(true)
+            .accessibilityText(CYLLocalizedString('Back'))
             .onClick(() => router.back())
           Text(CYLLocalizedString('Liquid Glass (reference)'))
             .fontSize(17)
