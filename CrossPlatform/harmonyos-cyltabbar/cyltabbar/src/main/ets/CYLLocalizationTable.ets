@@ -82,6 +82,7 @@ export const CYL_LOCALIZATION_KEYS: Map<string, string> = new Map<string, string
   ["Other text", "cyl_l10n_287e78fd65af"],
   ["PAG file: plain and tinted", "cyl_l10n_e1f235df9c18"],
   ["Page: %@", "cyl_l10n_84432607fd87"],
+  ["Pages under the bar", "cyl_l10n_fae4d7a597d9"],
   ["Pause", "cyl_l10n_105b296a83f9"],
   ["Play", "cyl_l10n_de3c731be563"],
   ["Plus button", "cyl_l10n_dc0d2815e7bf"],
