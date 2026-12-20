@@ -34,18 +34,18 @@ export interface CYLAnimatedItemPaddingValue {
 }
 
 /**
- * [EN] An accessory side: a number above 0 is used as it is, 0, a negative number or NaN falls back to the default 18.
- * [CN] 附件边长：大于 0 的数值原样使用，0、负数或 NaN 回到默认的 18。
+ * [EN] An accessory side: a number above 0 is used as it is, 0, a negative, NaN or infinite number falls back to the default 18.
+ * [CN] 附件边长：大于 0 的数值原样使用，0、负数、NaN 或无穷大回到默认的 18。
  */
 export function cylAnimatedItemAccessorySide(side: number): number {
   return Number.isFinite(side) && side > 0 ? side : CYL_ANIMATED_ITEM_ACCESSORY_DEFAULT_SIDE;
 }
 
 /**
- * [EN] The padding: the fixed padding of the style plus the app's insets (negative or NaN insets count as 0) plus the
+ * [EN] The padding: the fixed padding of the style plus the app's insets (negative, NaN or infinite insets count as 0) plus the
  *      horizontal inset of the background style on the left and right (iOS `contentInsets` + the horizontal inset).
  *      `left` and `right` are the physical left and right edges, not leading and trailing.
- * [CN] 内边距：样式的固定内边距，加上 App 设置的内边距（负数或 NaN 按 0），再在左右加上背景样式的水平间距
+ * [CN] 内边距：样式的固定内边距，加上 App 设置的内边距（负数、NaN 或无穷大按 0），再在左右加上背景样式的水平间距
  *      （iOS 的 `contentInsets` 加水平间距）。`left` 与 `right` 是物理的左、右边，不是前缘与后缘。
  */
 export function cylAnimatedItemPadding(fixedVertical: number, fixedHorizontal: number, top: number, bottom: number,

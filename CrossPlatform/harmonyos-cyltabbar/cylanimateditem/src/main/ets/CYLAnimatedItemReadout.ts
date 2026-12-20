@@ -47,8 +47,8 @@ export class CYLAnimatedItemReadout {
   }
 
   /**
-   * [EN] Copies the countdown: a negative or NaN number of seconds counts as 0, and a countdown that does not run has none left.
-   * [CN] 复制倒计时：负数或 NaN 的秒数按 0 处理，未运行的倒计时没有剩余秒数。
+   * [EN] Copies the countdown: a negative, NaN or infinite number of seconds counts as 0, and a countdown that does not run has none left.
+   * [CN] 复制倒计时：负数、NaN 或无穷大的秒数按 0 处理，未运行的倒计时没有剩余秒数。
    */
   noteCountdown(state: number, remainingSeconds: number): void {
     this.countdownState = state;
