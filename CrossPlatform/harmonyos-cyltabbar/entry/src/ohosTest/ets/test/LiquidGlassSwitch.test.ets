@@ -6,11 +6,12 @@ const CYL_SW_URL: string = 'testability/pages/LiquidGlassSwitch';
 const CYL_SW_PROBE: string = 'cyl-sw-state';
 
 /**
- * [EN] Opens the fixture page, vetoes the tab `veto` ('' = none) and resets its counters and selection (a reset writes selectedIndex 0 from the parent).
- * [CN] 打开夹具页面，设置被拒绝的 Tab `veto`（'' 表示无），并重置计数与选中项（重置由父组件写入 selectedIndex 0）。
+ * [EN] Opens the fixture page, vetoes the tab `veto` ('' = none), makes the tab `login` need a login ('' = none; the user is then logged out) and resets its counters and selection (a reset writes selectedIndex 0 from the parent).
+ * [CN] 打开夹具页面，设置被拒绝的 Tab `veto`（'' 表示无），让 Tab `login` 需要登录（'' 表示无，此时用户未登录），并重置计数与选中项（重置由父组件写入 selectedIndex 0）。
  */
-async function cylOpenSwitch(veto: string): Promise<Driver> {
+async function cylOpenSwitch(veto: string, login: string = ''): Promise<Driver> {
   AppStorage.setOrCreate('cylTestSwVeto', veto);
+  AppStorage.setOrCreate('cylTestSwLogin', login);
   const driver = await cylOpenScreen(CYL_SW_URL, CYL_SW_PROBE);
   await cylClick(driver, 'cyl-sw-reset');
   await driver.delayMs(1500);
@@ -146,6 +147,46 @@ export default function liquidGlassSwitchTest() {
       cylExpect('didSelect once', cylCount(text, 'did') === 1, text);
       cylExpect('select animation once', cylCount(text, 'select') === 1, text);
       cylExpect('deselect animation once', cylCount(text, 'deselect') === 1, text);
+      done();
+    });
+
+    it('a tap on a login-required tab while logged out presents the login and plays and reports nothing', 0, async (done: Function) => {
+      const driver = await cylOpenSwitch('', 'cylSwD');
+      await cylClick(driver, 'cyl-tab-cylSwD');
+      await driver.delayMs(900);
+      const text = await cylReadout(driver);
+      cylExpect('the login was presented once', cylCount(text, 'login') === 1, text);
+      cylExpect('nothing was selected', cylCount(text, 'selected') === 0, text);
+      cylExpect('no animation, didSelectControl or didSelect', cylCount(text, 'control') === 0 && cylCount(text, 'select') === 0 &&
+        cylCount(text, 'deselect') === 0 && cylCount(text, 'did') === 0, text);
+      done();
+    });
+
+    it('after the login succeeds the tab is selected with the animation, didSelectControl and didSelect once', 0, async (done: Function) => {
+      const driver = await cylOpenSwitch('', 'cylSwD');
+      await cylClick(driver, 'cyl-tab-cylSwD');
+      await driver.delayMs(900);
+      await cylClick(driver, 'cyl-sw-login-ok');
+      await driver.delayMs(900);
+      const text = await cylReadout(driver);
+      cylExpect('the login was presented once', cylCount(text, 'login') === 1, text);
+      cylExpect('the tab is selected', cylCount(text, 'selected') === 3, text);
+      cylExpect('the select and deselect animation each ran once', cylCount(text, 'select') === 1 && cylCount(text, 'deselect') === 1, text);
+      cylExpect('didSelectControl ran once with the previous index 0', cylCount(text, 'control') === 1 && cylCount(text, 'prev') === 0, text);
+      cylExpect('didSelect ran once', cylCount(text, 'did') === 1, text);
+      done();
+    });
+
+    it('a login that is refused selects nothing and reports no didSelectControl', 0, async (done: Function) => {
+      const driver = await cylOpenSwitch('', 'cylSwD');
+      await cylClick(driver, 'cyl-tab-cylSwD');
+      await driver.delayMs(900);
+      await cylClick(driver, 'cyl-sw-login-no');
+      await driver.delayMs(900);
+      const text = await cylReadout(driver);
+      cylExpect('nothing was selected', cylCount(text, 'selected') === 0, text);
+      cylExpect('no animation, didSelectControl or didSelect', cylCount(text, 'control') === 0 && cylCount(text, 'select') === 0 &&
+        cylCount(text, 'deselect') === 0 && cylCount(text, 'did') === 0, text);
       done();
     });
   });
