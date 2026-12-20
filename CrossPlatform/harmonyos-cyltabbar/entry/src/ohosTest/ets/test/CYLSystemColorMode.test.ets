@@ -14,8 +14,11 @@ import { CYLColor, cyl_updateColorMode } from 'cyl-tab-bar-controller';
 export default function cylSystemColorModeTest() {
   describe('CYLSystemColorMode', () => {
     it('AppStorage colorMode equals the real system mode and the bar rules decide dark from it', 0, async (done: Function) => {
+      const storedAtStart: number | undefined = AppStorage.get<number>('colorMode');
       const real: number = await cylFollowSystemColorMode();
+      const bound: boolean = CYLLiquidGlass.trackSystemColorMode();
       const stored: number | undefined = AppStorage.get<number>('colorMode');
+      console.info(`[CYLSystemColorMode] diag: storedAtStart=${storedAtStart} has=${AppStorage.has('colorMode')} bound=${bound} stored=${stored} real=${real}`);
       console.info(`[CYLSystemColorMode] real=${real} stored=${stored} host=${AppStorage.get<string>('cyl_colorMode')}`);
       // [EN] The host configuration reports ConfigurationConstant.ColorMode (0 dark, 1 light); AppStorage 'colorMode' holds the ArkUI ColorMode (DARK 1, LIGHT 0). [CN] 宿主配置报告 ConfigurationConstant.ColorMode（0 深色，1 浅色）；AppStorage 的 'colorMode' 保存 ArkUI 的 ColorMode（DARK 为 1，LIGHT 为 0）。
       expect(stored).assertEqual(real === 0 ? ColorMode.DARK : ColorMode.LIGHT);
