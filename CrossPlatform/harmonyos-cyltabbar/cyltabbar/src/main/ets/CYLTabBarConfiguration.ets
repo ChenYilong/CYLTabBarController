@@ -419,9 +419,9 @@ export class CYLTabBarConfiguration {
           selectedTitle: typeof item['CYLTabBarItemSelectedTitle'] === 'string' ? item['CYLTabBarItemSelectedTitle'] as string : undefined,
           image: typeof image === 'string' ? CYLTabBarConfiguration.imageResolver(image) : undefined,
           selectedImage: typeof selectedImage === 'string' ? CYLTabBarConfiguration.imageResolver(selectedImage) : undefined,
-          // [EN] CYLTabBarItemDarkImage / CYLTabBarItemSelectedDarkImage: the images in dark mode (iOS, Android keys). [CN] 深色模式图片（与 iOS、Android 的键相同）。
-          darkImage: typeof darkImage === 'string' ? CYLTabBarConfiguration.imageResolver(darkImage) : undefined,
-          darkSelectedImage: typeof darkSelectedImage === 'string' ? CYLTabBarConfiguration.imageResolver(darkSelectedImage) : undefined,
+          // [EN] CYLTabBarItemDarkImage / CYLTabBarItemSelectedDarkImage: the images in dark mode (iOS, Android keys); an empty string is unset. [CN] 深色模式图片（与 iOS、Android 的键相同）；空字符串视为未设置。
+          darkImage: typeof darkImage === 'string' && darkImage.length > 0 ? CYLTabBarConfiguration.imageResolver(darkImage) : undefined,
+          darkSelectedImage: typeof darkSelectedImage === 'string' && darkSelectedImage.length > 0 ? CYLTabBarConfiguration.imageResolver(darkSelectedImage) : undefined,
           identifier: identifier,
           lottieFilePath: typeof item['CYLTabBarLottieFilePath'] === 'string' ? item['CYLTabBarLottieFilePath'] as string : undefined,
           svgaFilePath: CYLTabBarConfiguration.stringValue(item['CYLTabBarSVGAFilePath']),
