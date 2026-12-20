@@ -1,5 +1,5 @@
 import { describe, it, expect } from '@ohos/hypium';
-import { common } from '@kit.AbilityKit';
+import { cylFollowSystemColorMode } from './ParityTestSupport';
 import { CYLLiquidGlass } from 'cyl-animated-item';
 import { CYLColor, cyl_updateColorMode } from 'cyl-tab-bar-controller';
 
@@ -13,19 +13,16 @@ import { CYLColor, cyl_updateColorMode } from 'cyl-tab-bar-controller';
  */
 export default function cylSystemColorModeTest() {
   describe('CYLSystemColorMode', () => {
-    it('AppStorage colorMode equals the real system mode and the bar rules decide dark from it', 0, () => {
-      const uiContext = AppStorage.get<UIContext>('cylTestUIContext');
-      expect(uiContext !== undefined).assertTrue();
-      const real: number | undefined = (uiContext!.getHostContext() as common.UIAbilityContext | undefined)?.config.colorMode;
+    it('AppStorage colorMode equals the real system mode and the bar rules decide dark from it', 0, async (done: Function) => {
+      const real: number = await cylFollowSystemColorMode();
       const stored: number | undefined = AppStorage.get<number>('colorMode');
       console.info(`[CYLSystemColorMode] real=${real} stored=${stored} host=${AppStorage.get<string>('cyl_colorMode')}`);
-      expect(real !== undefined).assertTrue();
       expect(stored).assertEqual(real);
+      done();
     });
 
-    it('with the host mode unset, CYLLiquidGlass.isDark and CYLColor follow the system; a host mode wins', 0, () => {
-      const uiContext = AppStorage.get<UIContext>('cylTestUIContext');
-      const real: number | undefined = (uiContext!.getHostContext() as common.UIAbilityContext | undefined)?.config.colorMode;
+    it('with the host mode unset, CYLLiquidGlass.isDark and CYLColor follow the system; a host mode wins', 0, async (done: Function) => {
+      const real: number = await cylFollowSystemColorMode();
       const saved: string | undefined = AppStorage.get<string>('cyl_colorMode');
       try {
         cyl_updateColorMode(undefined);
@@ -39,6 +36,7 @@ export default function cylSystemColorModeTest() {
       } finally {
         AppStorage.setOrCreate<string>('cyl_colorMode', saved ?? '');
       }
+      done();
     });
   });
 }

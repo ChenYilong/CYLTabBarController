@@ -1,5 +1,6 @@
 import { expect } from '@ohos/hypium';
 import { Component, Driver, ON, Rect } from '@kit.TestKit';
+import { common, ConfigurationConstant } from '@kit.AbilityKit';
 
 /**
  * [EN] The helpers the `ParityBatchN.test` suites share (one copy, so a fix such as the 2000 ms delay is made once). A component that `cylFind` does not find
@@ -203,4 +204,21 @@ export async function cylSettledBounds(driver: Driver, id: string): Promise<Rect
     console.error(`[ParityTestSupport] cylSettledBounds ${id} threw: ${error}`);
     throw error as Error;
   }
+}
+
+/**
+ * [EN] Lets the test app follow the system dark / light mode again (the entry app's launch option cylColorMode sets an app-level mode that survives a reinstall and that
+ *      `config.colorMode` reports instead of the system's), then waits until the host configuration reports a mode. Returns that mode (ConfigurationConstant.ColorMode: 0 dark, 1 light).
+ * [CN] 让测试应用重新跟随系统深浅色（entry 应用的启动参数 cylColorMode 设置的应用级模式在重装后仍然保留，`config.colorMode` 报告的是它而不是系统的），然后等待宿主配置报告一个模式。
+ *      返回该模式（ConfigurationConstant.ColorMode：0 深色，1 浅色）。
+ */
+export async function cylFollowSystemColorMode(): Promise<number> {
+  const uiContext = AppStorage.get<UIContext>('cylTestUIContext');
+  expect(uiContext !== undefined).assertTrue();
+  const host = uiContext!.getHostContext() as common.UIAbilityContext;
+  host.getApplicationContext().setColorMode(ConfigurationConstant.ColorMode.COLOR_MODE_NOT_SET);
+  const driver = Driver.create();
+  await driver.delayMs(1500);
+  const mode: number | undefined = host.config.colorMode;
+  return mode === undefined ? -2 : mode;
 }

@@ -1,6 +1,6 @@
 import { describe, it, expect } from '@ohos/hypium';
 import { abilityDelegatorRegistry } from '@kit.TestKit';
-import { cylOpenScreen, cylText } from './ParityTestSupport';
+import { cylFollowSystemColorMode, cylOpenScreen, cylText } from './ParityTestSupport';
 
 /**
  * [EN] The page `testability/pages/ColorModeOrder` binds `@StorageProp('colorMode')` itself and reads a CYLColor getter before its tab bar is built. With the host color mode
@@ -12,6 +12,7 @@ export default function cylColorOrderTest() {
   describe('CYLColorOrder', () => {
     it('a page that binds colorMode and reads CYLColor before the bar still follows the system mode', 0, async (done: Function) => {
       AppStorage.setOrCreate<string>('cyl_colorMode', '');
+      await cylFollowSystemColorMode();
       const driver = await cylOpenScreen('testability/pages/ColorModeOrder', 'cyl-cm-real');
       const real = await cylText(driver, 'cyl-cm-real');
       const parent = await cylText(driver, 'cyl-cm-parent');
@@ -35,6 +36,7 @@ export default function cylColorOrderTest() {
         return;
       }
       AppStorage.setOrCreate<string>('cyl_colorMode', '');
+      await cylFollowSystemColorMode();
       const driver = await cylOpenScreen('testability/pages/ColorModeOrder', 'cyl-cm-real');
       const before = await cylText(driver, 'cyl-cm-parent');
       console.info(`[CYLColorOrder] live: waiting for the system mode to change from ${before}`);
