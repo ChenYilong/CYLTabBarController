@@ -21,6 +21,14 @@ test('the configuration reads both dark image keys of a tab into darkImage and d
   assert.match(source, /darkSelectedImage:\s*typeof darkSelectedImage === 'string'/);
 });
 
+test('each key feeds its own field, and only one key set leaves the other field undefined', () => {
+  const source = read('src/main/ets/CYLTabBarConfiguration.ets');
+  assert.match(source, /const darkImage = item\['CYLTabBarItemDarkImage'\];/);
+  assert.match(source, /const darkSelectedImage = item\['CYLTabBarItemSelectedDarkImage'\];/);
+  assert.match(source, /darkImage: typeof darkImage === 'string' && darkImage\.length > 0 \? CYLTabBarConfiguration\.imageResolver\(darkImage\) : undefined/);
+  assert.match(source, /darkSelectedImage: typeof darkSelectedImage === 'string' && darkSelectedImage\.length > 0 \? CYLTabBarConfiguration\.imageResolver\(darkSelectedImage\) : undefined/);
+});
+
 // [EN] An empty string is unset, as on iOS (`cylGetImage` of "" is nil) and Android (no drawable named ""): the resolver is not called for it. [CN] 空字符串视为未设置（与 iOS、Android 相同）：不再调用解析器。
 test('an empty dark image string is unset, for both dark keys', () => {
   const source = read('src/main/ets/CYLTabBarConfiguration.ets');
@@ -28,11 +36,11 @@ test('an empty dark image string is unset, for both dark keys', () => {
   assert.match(source, /darkSelectedImage:\s*typeof darkSelectedImage === 'string' && darkSelectedImage\.length > 0 \?/);
 });
 
-// [EN] The values equal the configuration keys they are named after. [CN] 常量的值等于其名称对应的配置键。
+// [EN] The values are the typed field names, like the sibling constants (CYLTabBarItemImage = 'image'): the keys of code that keeps attributes as dictionaries. [CN] 常量的值是带类型的字段名，与同级常量（CYLTabBarItemImage = 'image'）一致：供以字典保存属性的代码使用。
 test('CYLTabBarItem.ets exports the two constants and Index.ets re-exports them', () => {
   const item = read('src/main/ets/CYLTabBarItem.ets');
-  assert.match(item, /export const CYLTabBarItemDarkImage: string = 'CYLTabBarItemDarkImage';/);
-  assert.match(item, /export const CYLTabBarItemSelectedDarkImage: string = 'CYLTabBarItemSelectedDarkImage';/);
+  assert.match(item, /export const CYLTabBarItemDarkImage: string = 'darkImage';/);
+  assert.match(item, /export const CYLTabBarItemSelectedDarkImage: string = 'darkSelectedImage';/);
   const index = read('Index.ets');
   assert.match(index, /CYLTabBarItemDarkImage, CYLTabBarItemSelectedDarkImage/);
 });
