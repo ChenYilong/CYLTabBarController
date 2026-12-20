@@ -28,7 +28,7 @@ function copyChar(s) {
   s.i++;
 }
 
-// [EN] Copies a '...' or "..." literal that starts at `i`; it ends at the closing quote or at a line break (the line break is consumed, not copied). [CN] 复制从 `i` 开始的 '...' 或 "..." 字面量；在闭合引号或换行处结束（换行符被消耗，不复制）。
+// [EN] Copies a '...' or "..." literal that starts at `i`; it ends at the closing quote or at an LF (the LF is consumed, not copied; the CR of a CRLF is copied). [CN] 复制从 `i` 开始的 '...' 或 "..." 字面量；在闭合引号或 LF 处结束（LF 被消耗，不复制；CRLF 中的 CR 会被复制）。
 function copyQuoted(s, quote) {
   s.out += quote;
   s.i++;

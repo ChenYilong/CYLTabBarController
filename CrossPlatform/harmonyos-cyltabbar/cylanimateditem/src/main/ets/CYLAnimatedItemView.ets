@@ -633,11 +633,11 @@ export struct CYLAnimatedItemView {
    *      `showsImageWhenAnimationEnds`): the animation is hidden and `selectedImage` / `image` (else the placeholder)
    *      shows. Off by default, so the last frame stays. The next play (a restart, a new selection) shows the animation
    *      again, and so do `stopAnimation()` and `showAnimationLastFrame()` of the controller; with `drivesAnimationPlayback` false or an own `animationBuilder`
-   *      they only show it again (un-hide it) and do not move the player. Needs an engine that reports the end (`CYLAnimatedItemAnimationContext.onEnded`: the default Lottie, GIF, SVGA, PAG and Rive engine views, and Lottie, Rive and SVGA in cyltabbar).
+   *      they only show it again (un-hide it) and do not move the player. Needs an engine that reports the end (`CYLAnimatedItemAnimationContext.onEnded`: the default Lottie, GIF, SVGA, PAG and Rive engine views, and Lottie, Rive and SVGA in cyltabbar; exception: the GIF last-resort path, an ArkUI `Image` of a cache copy, reports no end).
    * [CN] 只播放一次的动画（`animationLoops` 关闭）结束时是否换成静态图片（iOS / Android 的 `showsImageWhenAnimationEnds`）：隐藏动画，
    *      显示 `selectedImage` / `image`（没有时为占位图）。默认关闭，保留最后一帧。下一次播放（重播、重新选中）重新显示动画，控制器的 `stopAnimation()` 与 `showAnimationLastFrame()` 也会；`drivesAnimationPlayback` 为 false 或使用自己的
    *      `animationBuilder` 时它们只重新显示动画（取消隐藏），不移动播放器。需要能报告结束的引擎
-   *      （`CYLAnimatedItemAnimationContext.onEnded`：默认的 Lottie、GIF、SVGA、PAG 与 Rive 引擎视图，以及 cyltabbar 中的 Lottie、Rive 与 SVGA）。
+   *      （`CYLAnimatedItemAnimationContext.onEnded`：默认的 Lottie、GIF、SVGA、PAG 与 Rive 引擎视图，以及 cyltabbar 中的 Lottie、Rive 与 SVGA；例外：GIF 的最后手段路径（ArkUI `Image` 绘制缓存副本）不报告结束）。
    */
   @Prop @Watch('cylEndImageDidChange') showsImageWhenAnimationEnds: boolean = false;
   /**

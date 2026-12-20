@@ -18,12 +18,14 @@ types by its selection and playback (selected: once from the start; unselected: 
 `controller.pauseAnimation()` holds one item's animation on its frame and `controller.resumeAnimation()` continues it (iOS
 `CYLAnimatedItemView.pauseAnimation()` / `resumeAnimation()`; events `cyl.animation.didPause` / `cyl.animation.didResume`). This pause
 is the host's own: the end of a user scroll does not resume it, and `restartAnimation()` ends it.
+`onAnimationEnd` comes from the engine view's player (`onEnded`); one exception: the GIF last-resort path (`CYLAnimatedItemGIF.ets`), an ArkUI `Image` of a cache copy that is used when ImageKit cannot decode the file, reports no end.
 [CN] 组件自带引擎视图，App 不再编写自己的播放器。注册一次引擎（例如在 `EntryAbility.onCreate` 中）后，所有未传入 `animationBuilder` 的
 `CYLAnimatedItemView` 都按其选中状态与播放设置播放这些类型的文件（选中：从头播放一次；未选中：进度 0；`animationRestartToken` /
 `controller.restartAnimation()`：重新播放；`animationSpeed`、`animationLoops` 立即生效；`onAnimationEnd`）。
 `controller.pauseAnimation()` 让单个条目的动画停在当前帧，`controller.resumeAnimation()` 继续播放（对应 iOS 的
 `CYLAnimatedItemView.pauseAnimation()` / `resumeAnimation()`；事件 `cyl.animation.didPause` / `cyl.animation.didResume`）。这是宿主自己的暂停：
 用户滚动结束不会恢复它，`restartAnimation()` 会结束它。
+`onAnimationEnd` 来自引擎视图播放器的 `onEnded`；一个例外：GIF 的最后手段路径（`CYLAnimatedItemGIF.ets`，ImageKit 无法解码文件时使用的、绘制缓存副本的 ArkUI `Image`）不报告结束。
 
 | Type | Where | Register |
 |:---|:---|:---|
