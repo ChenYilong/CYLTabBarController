@@ -19,6 +19,7 @@ test('the padding adds the insets to the fixed padding; bad insets count as 0', 
   assert.deepEqual(L.cylAnimatedItemPadding(4, 4, 0, 0, 0, 0, 0), { top: 4, bottom: 4, left: 4, right: 4 });
   assert.deepEqual(L.cylAnimatedItemPadding(4, 4, 2, 3, 5, 6, 8), { top: 6, bottom: 7, left: 17, right: 18 });
   assert.deepEqual(L.cylAnimatedItemPadding(0, 0, -2, NaN, -1, 7, -9), { top: 0, bottom: 0, left: 0, right: 7 });
+  assert.deepEqual(L.cylAnimatedItemPadding(0, 0, Infinity, -Infinity, Infinity, 7, Infinity), { top: 0, bottom: 0, left: 0, right: 7 });
 });
 
 test('only Leading is leading', () => {

@@ -667,12 +667,17 @@ export struct CYLAnimatedItemView {
   /** [EN] The engine view's replay (B23) and the token it last saw. [CN] 引擎视图的重播（B23）及其上次看到的标记。 */
   private cylRestartHandler?: () => void;
   private cylLastRestartToken: number = 0;
-  // [EN] The four playback closures this item installs in its controller (`aboutToAppear`); `cylTeardown` compares against them.
-  // [CN] 本条目安装到其控制器中的四个播放闭包（`aboutToAppear`）；`cylTeardown` 与它们比较。
+  // [EN] The four playback closures this item installs in its controller (`aboutToAppear`); `cylDetachController` (called by `cylTeardown`) compares against them.
+  // [CN] 本条目安装到其控制器中的四个播放闭包（`aboutToAppear`）；`cylDetachController`（由 `cylTeardown` 调用）与它们比较。
   private cylAttachedRestart?: () => void;
   private cylAttachedHold?: (lastFrame: boolean) => void;
   private cylAttachedPause?: () => void;
   private cylAttachedResume?: () => void;
+  // [EN] The three countdown closures this item installs in its controller (`cylSetUpCountdown`), compared the same way.
+  // [CN] 本条目安装到其控制器中的三个倒计时闭包（`cylSetUpCountdown`），以同样方式比较。
+  private cylAttachedStartCountdown?: (seconds: number) => void;
+  private cylAttachedResetCountdown?: () => void;
+  private cylAttachedRefreshCountdown?: () => void;
   private cylSetRestartHandler: (handler: () => void) => void = (handler: () => void) => {
     this.cylRestartHandler = handler;
   };
@@ -1209,8 +1214,8 @@ export struct CYLAnimatedItemView {
       const hold: (lastFrame: boolean) => void = (lastFrame: boolean) => {
         this.cylHoldProgress = cylAnimatedItemHoldProgress(lastFrame, this.animationRestingProgress);
         this.cylHoldToken += 1;
-        // [EN] A pass that ended on the still image (`showsImageWhenAnimationEnds`) shows the animation again, held at the progress above.
-        // [CN] 已在静态图片上结束的一遍播放（`showsImageWhenAnimationEnds`）会重新显示动画，并停在上面的进度。
+        // [EN] A pass that ended on the still image (`showsImageWhenAnimationEnds`) shows the animation again.
+        // [CN] 已在静态图片上结束的一遍播放（`showsImageWhenAnimationEnds`）会重新显示动画。
         this.cylShowsImageAfterEnd = false;
         this.cylUpdateContext();
       };
@@ -1247,12 +1252,12 @@ export struct CYLAnimatedItemView {
   }
 
   /**
-   * [EN] Gives each of the controller's four playback members (restart, hold, pause, resume) an empty closure, as a controller
-   *      that was never attached has, only when the controller still holds this item's closure for it, and clears the readout
-   *      only when it still holds this item's restart closure; a controller that was attached to another item keeps that item's
-   *      closures and readout. The three countdown members of the controller are not touched.
-   * [CN] 仅当控制器仍持有本条目的闭包时，才把控制器的四个播放成员（重播、停住、暂停、恢复）各设为空闭包（与从未关联过的控制器相同），
-   *      并且仅当控制器仍持有本条目的重播闭包时才清除读数；已关联到其他条目的控制器保留该条目的闭包与读数。控制器的三个倒计时成员不处理。
+   * [EN] Gives each of the controller's seven members (restart, hold, pause, resume, start countdown, reset countdown, refresh
+   *      countdown) an empty closure, as a controller that was never attached has, only when the controller still holds this
+   *      item's closure for it, and clears the readout only when it still holds this item's restart closure; a controller that
+   *      was attached to another item keeps that item's closures and readout.
+   * [CN] 仅当控制器仍持有本条目的闭包时，才把控制器的七个成员（重播、停住、暂停、恢复、开始倒计时、重置倒计时、刷新倒计时）各设为空闭包
+   *      （与从未关联过的控制器相同），并且仅当控制器仍持有本条目的重播闭包时才清除读数；已关联到其他条目的控制器保留该条目的闭包与读数。
    */
   private cylDetachController(): void {
     const controller: CYLAnimatedItemController | undefined = this.controller;
@@ -1274,6 +1279,18 @@ export struct CYLAnimatedItemView {
     }
     if (this.cylAttachedResume !== undefined && controller.cylResume === this.cylAttachedResume) {
       controller.cylResume = () => {
+      };
+    }
+    if (this.cylAttachedStartCountdown !== undefined && controller.cylStartCountdown === this.cylAttachedStartCountdown) {
+      controller.cylStartCountdown = (_seconds: number) => {
+      };
+    }
+    if (this.cylAttachedResetCountdown !== undefined && controller.cylResetCountdown === this.cylAttachedResetCountdown) {
+      controller.cylResetCountdown = () => {
+      };
+    }
+    if (this.cylAttachedRefreshCountdown !== undefined && controller.cylRefreshCountdown === this.cylAttachedRefreshCountdown) {
+      controller.cylRefreshCountdown = () => {
       };
     }
     if (ownsReadout) {
@@ -1313,15 +1330,21 @@ export struct CYLAnimatedItemView {
       // [EN] No application context (a preview): the timer still reads the clock. [CN] 没有 application context（预览）：定时器仍会读取时钟。
     }
     if (this.controller) {
-      this.controller.cylStartCountdown = (seconds: number) => {
+      const start: (seconds: number) => void = (seconds: number) => {
         this.cylCountdown?.start(seconds > 0 ? seconds : this.countdownDuration);
       };
-      this.controller.cylResetCountdown = () => {
+      const reset: () => void = () => {
         this.cylCountdown?.reset();
       };
-      this.controller.cylRefreshCountdown = () => {
+      const refresh: () => void = () => {
         this.cylCountdown?.refresh();
       };
+      this.cylAttachedStartCountdown = start;
+      this.cylAttachedResetCountdown = reset;
+      this.cylAttachedRefreshCountdown = refresh;
+      this.controller.cylStartCountdown = start;
+      this.controller.cylResetCountdown = reset;
+      this.controller.cylRefreshCountdown = refresh;
     }
     this.cylCountdownKeyDidChange();
   }

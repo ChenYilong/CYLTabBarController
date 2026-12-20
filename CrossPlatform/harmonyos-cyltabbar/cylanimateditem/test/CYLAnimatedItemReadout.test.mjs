@@ -33,6 +33,8 @@ test('the countdown is copied; only a running one has seconds left', () => {
   assert.equal(r.countdownRemainingSeconds, 0);
   r.noteCountdown(1, NaN);
   assert.equal(r.countdownRemainingSeconds, 0);
+  r.noteCountdown(1, Infinity);
+  assert.equal(r.countdownRemainingSeconds, 0);
   r.noteCountdown(0, 9);
   assert.deepEqual([r.countdownState, r.countdownRemainingSeconds], [0, 0]);
 });
@@ -74,8 +76,15 @@ test('attaching a controller resets its readout before the countdown takes up a 
 });
 
 test('the teardown detaches the controller only where it still holds the closures of this item', () => {
-  assert.match(view, /private cylTeardown\(\): void \{[\s\S]*this\.cylDetachController\(\);\s*\}/);
-  for (const member of ['Restart', 'Hold', 'Pause', 'Resume']) {
+  for (const [m, local] of [['Restart', 'restart'], ['Hold', 'hold'], ['Pause', 'pause'], ['Resume', 'resume'],
+    ['StartCountdown', 'start'], ['ResetCountdown', 'reset'], ['RefreshCountdown', 'refresh']]) {
+    assert.match(view, new RegExp(`this\\.cylAttached${m} = ${local};`));
+    assert.match(view, new RegExp(`this\\.controller\\.cyl${m} = ${local};`));
+  }
+  const teardown = view.slice(view.indexOf('private cylTeardown(): void {'), view.indexOf('private cylDetachController(): void {'));
+  assert.match(teardown, /this\.cylDetachController\(\);\s*\}/);
+  assert.ok(teardown.indexOf("'cyl.animation.didStop'") >= 0 && teardown.indexOf("'cyl.animation.didStop'") < teardown.indexOf('this.cylDetachController()'), 'the controller is detached after the didStop event');
+  for (const member of ['Restart', 'Hold', 'Pause', 'Resume', 'StartCountdown', 'ResetCountdown', 'RefreshCountdown']) {
     assert.match(view, new RegExp(`controller\\.cyl${member} === this\\.cylAttached${member}\\b`));
   }
   assert.match(view, /if \(ownsReadout\) \{\s*controller\.cylReadout\.resetAnimation\(\);\s*controller\.cylReadout\.noteCountdown\(0, 0\);/);
