@@ -4,6 +4,7 @@ import { CYLLiquidGlassTokens, CYLLiquidGlassCapsuleModifier, CYLLiquidGlassCont
 import { curves, window, KeyboardAvoidMode } from '@kit.ArkUI';
 import { CYLTabBarItemAttributes, CYLTitleOffset } from './CYLTabBarItem';
 import { CYLPlusButton, cyl_liquidGlassContentDy } from './CYLPlusButton';
+import { cylPagesBottomInset } from './CYLPagesBottomInset';
 import { CYLBadge, CYLBadgeView, CYLBadgeAccessibility, cylBadgeAccessibilityText } from 'cyl-badge';
 import { CYLLottieIcon } from './CYLLottieIcon';
 import { CYLSVGAView } from './svga/CYLSVGAView';
@@ -137,8 +138,10 @@ export function cyl_addTabBarControllerDeallocCallback(key: string, callback: ()
 /** [EN] AppStorage key bumped by cyl_restoreTabBar. [CN] cyl_restoreTabBar 递增的 AppStorage 键。 */
 export const CYLRestoreTabBarStorageKey: string = 'cyl_restoreTabBar';
 /**
- * [EN] UNVERIFIED (static, 2026-12-05). AppStorage key: how much of a page the tab bar covers, in vp (`onBottomOverlayInsetChange`).
- * [CN] 未验证（静态编写，2026-12-05）。AppStorage 键：TabBar 覆盖页面的高度（vp）。
+ * [EN] AppStorage key `bottomOverlayInset`, kept for hosts that read it: it is never written and `onBottomOverlayInsetChange` is never
+ *      called, because every page keeps the bar's height free at its bottom itself. A host that reads it with @StorageProp gets its default 0.
+ * [CN] AppStorage 键 `bottomOverlayInset`，供读取它的宿主保留：它从不被写入，`onBottomOverlayInsetChange` 也从不被调用，因为每个页面
+ *      自己在底部保留了 TabBar 的高度。用 @StorageProp 读取它的宿主得到默认值 0。
  */
 export const CYLBottomOverlayInsetStorageKey: string = 'cyl_bottomOverlayInset';
 
@@ -532,11 +535,10 @@ export struct CYLTabBarController {
   @State private cylBarHeight: number = 0;
   private cylReportedBottomInset: number = 0;
   /**
-   * [EN] UNVERIFIED (static, 2026-12-05). With FlatDesign and Liquid Glass the pages reach under the bar (as Android's
-   *      `drawsPagesUnderTabBar`); this reports `bottomOverlayInset`, how much of a page the bar covers in vp (0 with the classic
-   *      style or while the bar is hidden). Use it as the bottom padding of a list's content.
-   * [CN] 未验证（静态编写，2026-12-05）。扁平样式与液态玻璃下页面延伸到 TabBar 下方（与 Android 的 `drawsPagesUnderTabBar` 一致）；
-   *      回调 `bottomOverlayInset`：TabBar 覆盖页面的高度（vp；经典样式或 TabBar 隐藏时为 0）。用作列表内容的底部内边距。
+   * [EN] Never called: every page keeps the bar's height free at its bottom itself (FlatDesign and Liquid Glass), so a host needs no inset
+   *      for the end of a list. The prop and the AppStorage key `CYLBottomOverlayInsetStorageKey` are kept for hosts that use the names.
+   * [CN] 从不被调用：每个页面（FlatDesign 与液态玻璃）自己在底部保留了 TabBar 的高度，宿主不需要为列表末尾再设置内边距。
+   *      保留该属性与 AppStorage 键 `CYLBottomOverlayInsetStorageKey`，供使用这些名称的宿主。
    */
   onBottomOverlayInsetChange?: (bottomOverlayInset: number) => void;
   /**
@@ -2263,9 +2265,21 @@ export struct CYLTabBarController {
     return this.tabBarStyleType === CYLTabBarStyleType.LiquidGlass || this.tabBarStyleType === CYLTabBarStyleType.FlatDesign;
   }
 
+  /**
+   * [EN] The bottom height (vp) every page keeps free: the bar's height while the bar lies over the pages (FlatDesign, Liquid Glass; the
+   *      Default and System pages already end above it); 0 while the bar is hidden. The raised plus button takes no part (as on iOS and
+   *      Android it rises over the content above the bar), so the last row of a long Scroll, List, Grid or WaterFlow stops at the bar's top edge.
+   * [CN] 每个页面底部保留的高度（vp）：TabBar 覆盖在页面之上时（FlatDesign、液态玻璃；默认与系统样式的页面本来就止于 TabBar 之上）为 TabBar 的高度；
+   *      TabBar 隐藏时为 0。凸起的加号按钮不参与（与 iOS、Android 相同，它盖在 TabBar 上方的内容之上），因此很长的 Scroll、List、Grid 或 WaterFlow
+   *      的最后一行止于 TabBar 的上边缘。
+   */
+  private cylPagesBottomPadding(): number {
+    const visible = !this.tabBarHidden && !this.scrollHidden && !this.keyboardCoversTabBar;
+    return cylPagesBottomInset(visible, this.cylPagesUnderTabBar(), this.cylBarHeight);
+  }
+
   cylReportBottomOverlayInset(): void {
-    const covers = this.cylPagesUnderTabBar() && !this.tabBarHidden && !this.scrollHidden && !this.keyboardCoversTabBar;
-    const inset = covers ? this.cylBarHeight : 0;
+    const inset = 0;
     if (inset !== this.cylReportedBottomInset) {
       this.cylReportedBottomInset = inset;
       AppStorage.setOrCreate<number>(CYLBottomOverlayInsetStorageKey, inset);
@@ -2283,6 +2297,7 @@ export struct CYLTabBarController {
             }
             .width('100%')
             .height('100%')
+            .padding({ bottom: this.cylPagesBottomPadding() })
             .translate({ x: this.selectedIndex === index ? `${this.slideOffset}%` : 0 })
             .visibility(this.selectedIndex === index ? Visibility.Visible : Visibility.Hidden)
           }
