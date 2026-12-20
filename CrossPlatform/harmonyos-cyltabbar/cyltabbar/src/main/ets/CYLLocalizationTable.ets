@@ -143,6 +143,7 @@ export const CYL_LOCALIZATION_KEYS: Map<string, string> = new Map<string, string
   ["PAG file: plain and tinted", "cyl_l10n_e1f235df9c18"],
   ["PAG sample missing: run python3 scripts/fetch-animation-resources.py PAGResources, then build with scripts/harmonyos-build.sh", "cyl_l10n_46e7b75d850f"],
   ["Page: %@", "cyl_l10n_84432607fd87"],
+  ["Pages under the bar", "cyl_l10n_fae4d7a597d9"],
   ["Pause", "cyl_l10n_105b296a83f9"],
   ["Photo", "cyl_l10n_c03d53b70feb"],
   ["Plain", "cyl_l10n_4cd841320762"],
