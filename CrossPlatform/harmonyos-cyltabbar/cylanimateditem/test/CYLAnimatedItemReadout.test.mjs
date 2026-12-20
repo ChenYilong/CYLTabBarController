@@ -75,17 +75,11 @@ test('attaching a controller resets its readout before the countdown takes up a 
   assert.ok(attach < view.indexOf('this.cylSetUpCountdown();', attach), 'before cylSetUpCountdown() runs in aboutToAppear');
 });
 
-test('the teardown detaches the controller only where it still holds the closures of this item', () => {
-  for (const [m, local] of [['Restart', 'restart'], ['Hold', 'hold'], ['Pause', 'pause'], ['Resume', 'resume'],
-    ['StartCountdown', 'start'], ['ResetCountdown', 'reset'], ['RefreshCountdown', 'refresh']]) {
-    assert.match(view, new RegExp(`this\\.cylAttached${m} = ${local};`));
-    assert.match(view, new RegExp(`this\\.controller\\.cyl${m} = ${local};`));
-  }
+test('the item installs its closures through the link and detaches through it after the didStop event (the behaviour is in CYLAnimatedItemControllerLink.test.mjs)', () => {
+  assert.match(view, /this\.cylControllerLink\.attachPlayback\(this\.controller, restart, hold, pause, resume\);/);
+  assert.match(view, /this\.cylControllerLink\.attachCountdown\(this\.controller, start, reset, refresh\);/);
   const teardown = view.slice(view.indexOf('private cylTeardown(): void {'), view.indexOf('private cylDetachController(): void {'));
   assert.match(teardown, /this\.cylDetachController\(\);\s*\}/);
   assert.ok(teardown.indexOf("'cyl.animation.didStop'") >= 0 && teardown.indexOf("'cyl.animation.didStop'") < teardown.indexOf('this.cylDetachController()'), 'the controller is detached after the didStop event');
-  for (const member of ['Restart', 'Hold', 'Pause', 'Resume', 'StartCountdown', 'ResetCountdown', 'RefreshCountdown']) {
-    assert.match(view, new RegExp(`controller\\.cyl${member} === this\\.cylAttached${member}\\b`));
-  }
-  assert.match(view, /if \(ownsReadout\) \{\s*controller\.cylReadout\.resetAnimation\(\);\s*controller\.cylReadout\.noteCountdown\(0, 0\);/);
+  assert.match(view, /private cylDetachController\(\): void \{\s*this\.cylControllerLink\.detach\(\);\s*\}/);
 });
