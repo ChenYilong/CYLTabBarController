@@ -1,5 +1,5 @@
 import {
-  CYLLocalizedString, CYLTabBarController, CYLTabBarItemAttributes, CYLPlusButton, CYLTabBarStyleType, CYLTabBarMinimizeBehavior, cyl_reportScroll
+  CYLBottomOverlayInsetStorageKey, CYLLocalizedString, CYLTabBarController, CYLTabBarItemAttributes, CYLPlusButton, CYLTabBarStyleType, CYLTabBarMinimizeBehavior, cyl_reportScroll
 } from 'cyl-tab-bar-controller';
 
 const CYL_LG_ROW_COUNT: number = 24;
@@ -23,6 +23,14 @@ export struct LiquidGlassLongPageContent {
   @State withPlus: boolean = false;
   @State minimizes: boolean = false;
   @State hidden: boolean = false;
+  /** [EN] The one switch of the demo: `drawsPagesUnderTabBar`; on, the pages pad their ends with 16 vp plus the reported inset. [CN] 演示的唯一开关：`drawsPagesUnderTabBar`；开启时页面用 16 vp 加报告的内边距设置末尾内边距。 */
+  @State underBar: boolean = false;
+  /** [EN] Test fixture only: whether the pages pad with the reported inset while the pages are under the bar. [CN] 仅测试页使用：页面延伸到 TabBar 下方时，页面是否用报告的内边距设置内边距。 */
+  @State hostPads: boolean = true;
+  /** [EN] The inset the controller reports: how much of a page the bar covers (0 while the pages end above the bar). [CN] 控制器报告的内边距：TabBar 覆盖页面的高度（页面止于 TabBar 之上时为 0）。 */
+  @StorageProp(CYLBottomOverlayInsetStorageKey) bottomInset: number = 0;
+  /** [EN] Set by the ohosTest fixture: shows the switch `cyl-lg-host-pads` and the text `cyl-lg-inset`. [CN] 由 ohosTest 测试页设置：显示开关 `cyl-lg-host-pads` 与文本 `cyl-lg-inset`。 */
+  showFixtureControls: boolean = false;
   @State baseStyle: number = 0;
   private rows: number[] = [];
   private tabs: CYLTabBarItemAttributes[] = [];
@@ -44,6 +52,11 @@ export struct LiquidGlassLongPageContent {
     this.tabs = [home, video, photo, message];
   }
 
+  /** [EN] The end padding of a page in vp: 16 plus the reported inset when the pages are under the bar and the host pads, else 0. [CN] 页面的末尾内边距（vp）：页面延伸到 TabBar 下方且宿主设置内边距时为 16 加报告的内边距，否则为 0。 */
+  endPadding(): number {
+    return this.underBar && this.hostPads ? 16 + this.bottomInset : 0;
+  }
+
   @Builder
   switchRow(label: string, id: string, isOn: boolean, onChange: (value: boolean) => void) {
     Row({ space: 6 }) {
@@ -55,6 +68,11 @@ export struct LiquidGlassLongPageContent {
     }
     .layoutWeight(1)
     .padding({ left: 8, right: 8 })
+  }
+
+  @Builder
+  endFooter() {
+    Row().width('100%').height(this.endPadding())
   }
 
   @Builder
@@ -70,6 +88,7 @@ export struct LiquidGlassLongPageContent {
               .padding({ left: 16 })
               .id(row === CYL_LG_ROW_COUNT ? 'cyl-lg-scroll-last' : `cyl-lg-scroll-row-${row}`)
           }, (row: number) => `${row}`)
+          Row().width('100%').height(this.endPadding())
         }
         .width('100%')
       }
@@ -90,6 +109,12 @@ export struct LiquidGlassLongPageContent {
               .id(row === CYL_LG_ROW_COUNT ? 'cyl-lg-grid-last' : `cyl-lg-grid-row-${row}`)
           }
         }, (row: number) => `${row}`)
+        GridItem() {
+          Row().width('100%').height(this.endPadding())
+        }
+        GridItem() {
+          Row().width('100%').height(this.endPadding())
+        }
       }
       .columnsTemplate('1fr 1fr')
       .width('100%')
@@ -97,7 +122,7 @@ export struct LiquidGlassLongPageContent {
       .onDidScroll((offset: number) => cyl_reportScroll(offset))
       .id('cyl-lg-grid')
     } else if (index === 3) {
-      WaterFlow() {
+      WaterFlow({ footer: this.endFooter() }) {
         ForEach(this.rows, (row: number) => {
           FlowItem() {
             Text(CYLLocalizedString('Row %@', row))
@@ -129,6 +154,7 @@ export struct LiquidGlassLongPageContent {
       }
       .width('100%')
       .height('100%')
+      .contentEndOffset(this.endPadding())
       .onDidScroll((offset: number) => cyl_reportScroll(offset))
       .id('cyl-lg-list')
     }
@@ -155,10 +181,21 @@ export struct LiquidGlassLongPageContent {
       .width('100%')
       .height(40)
 
+      Row() {
+        this.switchRow(CYLLocalizedString('Pages under the bar'), 'cyl-lg-under', this.underBar, (value: boolean) => this.underBar = value)
+        if (this.showFixtureControls) {
+          this.switchRow('Host pads', 'cyl-lg-host-pads', this.hostPads, (value: boolean) => this.hostPads = value)
+          Text(`${Math.round(this.bottomInset * 100) / 100}`).fontSize(12).width(48).id('cyl-lg-inset')
+        }
+      }
+      .width('100%')
+      .height(40)
+
       CYLTabBarController({
         tabBarItemsAttributes: this.tabs,
         plusButton: this.withPlus ? this.plus : undefined,
         tabBarHidden: this.hidden,
+        drawsPagesUnderTabBar: this.underBar,
         selectedIndex: $selectedIndex,
         tabBarStyleType: this.flat ? CYLTabBarStyleType.FlatDesign : [CYLTabBarStyleType.LiquidGlass, CYLTabBarStyleType.Default, CYLTabBarStyleType.System][this.baseStyle],
         tintColor: '#007AFF',

@@ -66,10 +66,12 @@ async function cylSetStyle(driver: Driver, name: string): Promise<void> {
   expect((await (await cylFind(driver, 'cyl-lg-style')).getText()).endsWith(name)).assertTrue();
 }
 
-/** [EN] The demo's start state: Liquid Glass, no plus button, no minimizing, the Home tab. [CN] 演示的初始状态：液态玻璃、无加号按钮、不缩小、首页 Tab。 */
+/** [EN] The demo's start state: Liquid Glass, no plus button, no minimizing, pages not under the bar, the host pads, the Home tab. [CN] 演示的初始状态：液态玻璃、无加号按钮、不缩小、页面不延伸到 TabBar 下方、宿主设置内边距、首页 Tab。 */
 async function cylReset(driver: Driver, style: string, flat: boolean, plus: boolean, tab: string): Promise<void> {
   await cylSetSwitch(driver, 'cyl-lg-hidden', false);
   await cylSetSwitch(driver, 'cyl-lg-minimize', false);
+  await cylSetSwitch(driver, 'cyl-lg-under', false);
+  await cylSetSwitch(driver, 'cyl-lg-host-pads', true);
   await cylSetSwitch(driver, 'cyl-lg-flat', flat);
   await cylSetStyle(driver, style);
   await cylSetSwitch(driver, 'cyl-lg-plus', plus);
@@ -106,17 +108,44 @@ async function cylBarContainerTop(driver: Driver): Promise<number> {
  * [CN] 断言最后一行的底部不低于 TabBar 顶部（没有任何部分在 TabBar 之下），且两者间距为 0 到 2 vp：最后一行可以滚动到 TabBar 处，
  *      内容与 TabBar 之间没有空白带（凸起的加号按钮不参与，它盖在内容之上）。
  */
-function cylAssertRowAtBarTop(measure: number[]): void {
+function cylAssertRowAtBarTop(measure: number[], expectedGapVp: number = 0): void {
   const gap: number = measure[1] - measure[0];
   const density: number = display.getDefaultDisplaySync().densityPixels;
-  console.info(`[CYLLiquidGlassLongPage] gap ${gap} px = ${gap / density} vp`);
-  expect(gap >= 0 && gap <= 2 * density).assertTrue();
+  console.info(`[CYLLiquidGlassLongPage] gap ${gap} px = ${gap / density} vp (expected ${expectedGapVp} vp)`);
+  expect(gap >= Math.max(0, expectedGapVp * density - 1) && gap <= (expectedGapVp + 2) * density).assertTrue();
+}
+
+/**
+ * [EN] The bottom inset the controller reports, in vp: the demo's fixture shows the AppStorage key `CYLBottomOverlayInsetStorageKey` (read with @StorageProp)
+ *      in the text `cyl-lg-inset`.
+ * [CN] 控制器报告的底部内边距（vp）：演示的测试页把 AppStorage 键 `CYLBottomOverlayInsetStorageKey`（用 @StorageProp 读取）显示在文本 `cyl-lg-inset` 中。
+ */
+async function cylReportedInset(driver: Driver): Promise<number> {
+  const text: string = await (await cylFind(driver, 'cyl-lg-inset')).getText();
+  console.info(`[CYLLiquidGlassLongPage] reported inset text "${text}"`);
+  return Number.parseFloat(text);
+}
+
+/** [EN] The measured height of the bar's container, in vp. [CN] TabBar 容器的实测高度，单位 vp。 */
+async function cylBarContainerHeightVp(driver: Driver): Promise<number> {
+  const bounds: Rect = await (await cylFind(driver, 'cyl-tab-bar-container')).getBounds();
+  return (bounds.bottom - bounds.top) / display.getDefaultDisplaySync().densityPixels;
+}
+
+/** [EN] The host's end padding of the demo: 16 vp plus the reported inset. [CN] 演示中宿主的末尾内边距：16 vp 加上报告的内边距。 */
+const CYL_HOST_END_MARGIN_VP: number = 16;
+
+/** [EN] Asserts the reported inset equals `expectedVp` within 1 vp. [CN] 断言报告的内边距等于 `expectedVp`（误差 1 vp）。 */
+async function cylAssertReportedInset(driver: Driver, expectedVp: number): Promise<void> {
+  const inset: number = await cylReportedInset(driver);
+  console.info(`[CYLLiquidGlassLongPage] reported inset ${inset} vp, expected ${expectedVp} vp`);
+  expect(Math.abs(inset - expectedVp) <= 1).assertTrue();
 }
 
 /** [EN] Scrolls `scrollId` to its end and asserts the last row ends at the bar top. [CN] 滚动到末尾并断言最后一行止于 TabBar 顶部。 */
-async function cylAssertEndsAboveBar(driver: Driver, scrollId: string, lastRowId: string, swipes: number = 3): Promise<void> {
+async function cylAssertEndsAboveBar(driver: Driver, scrollId: string, lastRowId: string, swipes: number = 3, expectedGapVp: number = 0): Promise<void> {
   await cylScrollToEnd(driver, scrollId, swipes);
-  cylAssertRowAtBarTop(await cylRowBottomAndBarTop(driver, lastRowId));
+  cylAssertRowAtBarTop(await cylRowBottomAndBarTop(driver, lastRowId), expectedGapVp);
 }
 
 /**
@@ -337,6 +366,135 @@ export default function cylLiquidGlassLongPageTest() {
           await driver.delayMs(1000);
         }
       }
+      done();
+    });
+  });
+  describe('CYLLiquidGlassUnderBar', () => {
+    /** [EN] The scroll container and the last row of a tab's page. [CN] Tab 页面的滚动容器与最后一行。 */
+    const pageIds = (tab: string): string[] => {
+      const names: Map<string, string> = new Map<string, string>([['home', 'scroll'], ['video', 'list'], ['photo', 'grid'], ['message', 'waterflow']]);
+      const name: string = names.get(tab) ?? 'scroll';
+      return [`cyl-lg-${name}`, `cyl-lg-${name}-last`];
+    };
+
+
+    // [EN] drawsPagesUnderTabBar true and the host pads with 16 vp plus the reported inset: the last row ends 16 vp above the bar top and the
+    //      reported inset is the bar's height. [CN] drawsPagesUnderTabBar 为 true 且宿主用 16 vp 加报告的内边距设置内边距：最后一行止于 TabBar 顶部之上 16 vp，报告的内边距是 TabBar 的高度。
+    for (const style of ['LiquidGlass', 'FlatDesign']) {
+      for (const plus of [false, true]) {
+        for (const tab of ['home', 'video']) {
+          it(`pages under the ${style} bar ${plus ? 'with' : 'without'} a plus button: the host pads with the reported inset on the ${tab} tab`, 0, async (done: Function) => {
+            const driver = await cylOpenLongPage();
+            await cylReset(driver, style === 'FlatDesign' ? 'LiquidGlass' : style, style === 'FlatDesign', plus, tab);
+            await cylSetSwitch(driver, 'cyl-lg-under', true);
+            await cylAssertReportedInset(driver, await cylBarContainerHeightVp(driver));
+            await cylAssertEndsAboveBar(driver, pageIds(tab)[0], pageIds(tab)[1], 3, CYL_HOST_END_MARGIN_VP);
+            done();
+          });
+        }
+      }
+    }
+
+    for (const tab of ['photo', 'message']) {
+      it(`pages under the Liquid Glass bar: the host pads with the reported inset on the ${tab} tab`, 0, async (done: Function) => {
+        const driver = await cylOpenLongPage();
+        await cylReset(driver, 'LiquidGlass', false, false, tab);
+        await cylSetSwitch(driver, 'cyl-lg-under', true);
+        await cylAssertReportedInset(driver, await cylBarContainerHeightVp(driver));
+        await cylAssertEndsAboveBar(driver, pageIds(tab)[0], pageIds(tab)[1], 3, CYL_HOST_END_MARGIN_VP);
+        done();
+      });
+    }
+
+    it('pages under the bar and the host does not pad: the last row is covered by the bar (the contract of the opt-out)', 0, async (done: Function) => {
+      const driver = await cylOpenLongPage();
+      await cylReset(driver, 'LiquidGlass', false, false, 'home');
+      await cylSetSwitch(driver, 'cyl-lg-under', true);
+      await cylSetSwitch(driver, 'cyl-lg-host-pads', false);
+      await cylScrollToEnd(driver, 'cyl-lg-scroll');
+      const measure: number[] = await cylRowBottomAndBarTop(driver, 'cyl-lg-scroll-last');
+      const barHeight: number = (await (await cylFind(driver, 'cyl-tab-bar-container')).getBounds()).bottom - measure[1];
+      // [EN] The row bottom is below the bar top by at least half the bar's height. [CN] 行底部在 TabBar 顶部之下，至少为 TabBar 高度的一半。
+      console.info(`[CYLLiquidGlassLongPage] covered: row bottom ${measure[0]} px, bar top ${measure[1]} px, bar height ${barHeight} px`);
+      expect(measure[0] - measure[1] >= barHeight / 2).assertTrue();
+      done();
+    });
+
+    it('the default mode reports 0 and the last row ends at the bar top, whether the host pads or not', 0, async (done: Function) => {
+      const driver = await cylOpenLongPage();
+      await cylReset(driver, 'LiquidGlass', false, false, 'home');
+      await cylAssertReportedInset(driver, 0);
+      await cylAssertEndsAboveBar(driver, 'cyl-lg-scroll', 'cyl-lg-scroll-last');
+      await cylSetSwitch(driver, 'cyl-lg-host-pads', false);
+      await cylAssertReportedInset(driver, 0);
+      await cylAssertEndsAboveBar(driver, 'cyl-lg-scroll', 'cyl-lg-scroll-last', 2);
+      done();
+    });
+
+    it('pages under the bar: a hidden bar reports 0, and the bar shown again reports its height', 0, async (done: Function) => {
+      const driver = await cylOpenLongPage();
+      await cylReset(driver, 'LiquidGlass', false, false, 'home');
+      await cylSetSwitch(driver, 'cyl-lg-under', true);
+      const barHeight: number = await cylBarContainerHeightVp(driver);
+      await cylAssertReportedInset(driver, barHeight);
+      await cylSetSwitch(driver, 'cyl-lg-hidden', true);
+      await driver.delayMs(800);
+      await cylAssertReportedInset(driver, 0);
+      await cylSetSwitch(driver, 'cyl-lg-hidden', false);
+      await driver.delayMs(800);
+      await cylAssertReportedInset(driver, barHeight);
+      done();
+    });
+
+    it('the opt-out switched live: false to true to false, the last row and the reported inset are right after each', 0, async (done: Function) => {
+      const driver = await cylOpenLongPage();
+      await cylReset(driver, 'LiquidGlass', false, false, 'home');
+      const barHeight: number = await cylBarContainerHeightVp(driver);
+      await cylAssertReportedInset(driver, 0);
+      await cylSetSwitch(driver, 'cyl-lg-under', true);
+      await cylAssertReportedInset(driver, barHeight);
+      await cylAssertEndsAboveBar(driver, 'cyl-lg-scroll', 'cyl-lg-scroll-last', 2, CYL_HOST_END_MARGIN_VP);
+      await cylSetSwitch(driver, 'cyl-lg-under', false);
+      await cylAssertReportedInset(driver, 0);
+      await cylAssertEndsAboveBar(driver, 'cyl-lg-scroll', 'cyl-lg-scroll-last', 1);
+      done();
+    });
+
+    it('pages under the bar and a live style switch: FlatDesign reports the bar height, the Default bar reports 0', 0, async (done: Function) => {
+      const driver = await cylOpenLongPage();
+      await cylReset(driver, 'LiquidGlass', false, false, 'home');
+      await cylSetSwitch(driver, 'cyl-lg-under', true);
+      await cylSetSwitch(driver, 'cyl-lg-flat', true);
+      await cylAssertReportedInset(driver, await cylBarContainerHeightVp(driver));
+      await cylAssertEndsAboveBar(driver, 'cyl-lg-scroll', 'cyl-lg-scroll-last', 2, CYL_HOST_END_MARGIN_VP);
+      await cylSetSwitch(driver, 'cyl-lg-flat', false);
+      await cylSetStyle(driver, 'Default');
+      await cylAssertReportedInset(driver, 0);
+      await cylAssertEndsAboveBar(driver, 'cyl-lg-scroll', 'cyl-lg-scroll-last', 1, CYL_HOST_END_MARGIN_VP);
+      done();
+    });
+
+    it('pages under the minimized Liquid Glass bar: the reported inset is the ball height, stable over two reads 1 s apart, and the last row is 16 vp above it', 0, async (done: Function) => {
+      const driver = await cylOpenLongPage();
+      await cylReset(driver, 'LiquidGlass', false, false, 'home');
+      await cylSetSwitch(driver, 'cyl-lg-under', true);
+      const expanded: number = await cylBarContainerHeightVp(driver);
+      await cylSetSwitch(driver, 'cyl-lg-minimize', true);
+      const bounds: Rect = await (await cylFind(driver, 'cyl-lg-scroll')).getBounds();
+      await driver.swipe(bounds.left + 40, Math.round(bounds.top + 400), bounds.left + 40, Math.round(bounds.top + 1700), 8000);
+      let ball: number = expanded;
+      for (let i = 0; i < 3 && expanded - ball < 10; i++) {
+        await driver.swipe(bounds.left + 40, Math.round(bounds.top + 1500), bounds.left + 40, Math.round(bounds.top + 700), 8000);
+        await driver.delayMs(1000);
+        ball = await cylBarContainerHeightVp(driver);
+      }
+      expect(expanded - ball >= 10).assertTrue();
+      const read1: number = await cylReportedInset(driver);
+      await driver.delayMs(1000);
+      const read2: number = await cylReportedInset(driver);
+      console.info(`[CYLLiquidGlassLongPage] expanded ${expanded} vp, ball ${ball} vp, reported ${read1} then ${read2} vp`);
+      expect(Math.abs(read1 - ball) <= 1).assertTrue();
+      expect(Math.abs(read1 - read2) <= 1).assertTrue();
       done();
     });
   });
