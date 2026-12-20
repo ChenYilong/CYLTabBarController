@@ -175,3 +175,51 @@ test('a second detach does nothing even when the controller holds the first deta
   }
   assert.deepEqual(c.calls, []);
 });
+
+// [EN] A mixed attach: playback on c1, countdown on c2. The second attach does not move the closures the first one installed, and
+//      the link follows the documented rule (a later attach replaces the kept controller): detach acts on c2, not on c1.
+// [CN] 混合关联：播放闭包给 c1，倒计时闭包给 c2。后一次 attach 不会移动前一次安装的闭包，并且 link 遵循已记录的规则
+//      （后一次 attach 替换所保存的控制器）：detach 作用于 c2，而不是 c1。
+test('playback on one controller, then countdown on another: the second attach does not move the first, detach acts on the second', () => {
+  const c1 = stubController();
+  const c2 = stubController();
+  const link = new Link();
+  const restart = () => 'restart', hold = () => 'hold', pause = () => 'pause', resume = () => 'resume';
+  const start = () => 'start', reset = () => 'reset', refresh = () => 'refresh';
+  link.attachPlayback(c1, restart, hold, pause, resume);
+  link.attachCountdown(c2, start, reset, refresh);
+  assert.deepEqual([c1.cylRestart, c1.cylHold, c1.cylPause, c1.cylResume], [restart, hold, pause, resume], 'c1 keeps the playback closures');
+  assert.deepEqual([c1.cylStartCountdown, c1.cylResetCountdown, c1.cylRefreshCountdown],
+    [EMPTY.cylStartCountdown, EMPTY.cylResetCountdown, EMPTY.cylRefreshCountdown], 'c1 got no countdown closure');
+  assert.deepEqual([c2.cylStartCountdown, c2.cylResetCountdown, c2.cylRefreshCountdown], [start, reset, refresh], 'c2 has the countdown closures');
+  assert.deepEqual([c2.cylRestart, c2.cylHold, c2.cylPause, c2.cylResume],
+    [EMPTY.cylRestart, EMPTY.cylHold, EMPTY.cylPause, EMPTY.cylResume], 'c2 got no playback closure');
+  link.detach();
+  assert.deepEqual([c2.cylStartCountdown, c2.cylResetCountdown, c2.cylRefreshCountdown],
+    [EMPTY.cylStartCountdown, EMPTY.cylResetCountdown, EMPTY.cylRefreshCountdown], 'detach emptied the countdown members of c2');
+  assert.deepEqual([c1.cylRestart, c1.cylHold, c1.cylPause, c1.cylResume], [restart, hold, pause, resume], 'detach left c1 as it was');
+  assert.deepEqual(c1.calls, [], 'the readout of c1 is untouched');
+  assert.deepEqual(c2.calls, [], 'c2 does not hold this item\'s restart closure, so its readout is untouched');
+});
+
+// [EN] The same in the other order: countdown on c1, then playback on c2.
+// [CN] 相反的顺序：倒计时闭包给 c1，然后播放闭包给 c2。
+test('countdown on one controller, then playback on another: the second attach does not move the first, detach acts on the second', () => {
+  const c1 = stubController();
+  const c2 = stubController();
+  const link = new Link();
+  const restart = () => 'restart', hold = () => 'hold', pause = () => 'pause', resume = () => 'resume';
+  const start = () => 'start', reset = () => 'reset', refresh = () => 'refresh';
+  link.attachCountdown(c1, start, reset, refresh);
+  link.attachPlayback(c2, restart, hold, pause, resume);
+  assert.deepEqual([c1.cylStartCountdown, c1.cylResetCountdown, c1.cylRefreshCountdown], [start, reset, refresh], 'c1 keeps the countdown closures');
+  assert.deepEqual([c1.cylRestart, c1.cylHold, c1.cylPause, c1.cylResume],
+    [EMPTY.cylRestart, EMPTY.cylHold, EMPTY.cylPause, EMPTY.cylResume], 'c1 got no playback closure');
+  assert.deepEqual([c2.cylRestart, c2.cylHold, c2.cylPause, c2.cylResume], [restart, hold, pause, resume], 'c2 has the playback closures');
+  link.detach();
+  assert.deepEqual([c2.cylRestart, c2.cylHold, c2.cylPause, c2.cylResume],
+    [EMPTY.cylRestart, EMPTY.cylHold, EMPTY.cylPause, EMPTY.cylResume], 'detach emptied the playback members of c2');
+  assert.deepEqual(c2.calls, ['resetAnimation', 'noteCountdown(0, 0)'], 'c2 held the restart closure, so its readout was reset');
+  assert.deepEqual([c1.cylStartCountdown, c1.cylResetCountdown, c1.cylRefreshCountdown], [start, reset, refresh], 'detach left c1 as it was');
+  assert.deepEqual(c1.calls, [], 'the readout of c1 is untouched');
+});
