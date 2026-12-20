@@ -297,6 +297,10 @@
       "value": "플랫"
     },
     {
+      "name": "cyl_l10n_dd56ad1f11c0",
+      "value": "FlatDesign bar"
+    },
+    {
       "name": "cyl_l10n_5cfed317a99d",
       "value": "플랫 디자인 스타일"
     },
@@ -573,6 +577,10 @@
       "value": "재생"
     },
     {
+      "name": "cyl_l10n_dc0d2815e7bf",
+      "value": "Plus button"
+    },
+    {
       "name": "cyl_l10n_41b77539cc64",
       "value": "나중에 불러오는 PlusButton 이미지"
     },
@@ -713,6 +721,10 @@
       "value": "회전(계속)"
     },
     {
+      "name": "cyl_l10n_1642c816a950",
+      "value": "Row %@"
+    },
+    {
       "name": "cyl_l10n_bd001817e373",
       "value": "SVGA 탭 아이콘 (구성 파일)"
     },
@@ -727,6 +739,10 @@
     {
       "name": "cyl_l10n_dbd4f5e49888",
       "value": "크기 변화 ×3"
+    },
+    {
+      "name": "cyl_l10n_ebe510425f05",
+      "value": "Scroll, List, Grid and WaterFlow pages taller than the screen: the last row ends above the bar"
     },
     {
       "name": "cyl_l10n_13348442cc6a",

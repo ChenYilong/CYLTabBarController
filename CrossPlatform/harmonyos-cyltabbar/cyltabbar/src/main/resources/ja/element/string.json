@@ -297,6 +297,10 @@
       "value": "フラット"
     },
     {
+      "name": "cyl_l10n_dd56ad1f11c0",
+      "value": "FlatDesign bar"
+    },
+    {
       "name": "cyl_l10n_5cfed317a99d",
       "value": "フラットデザイン"
     },
@@ -573,6 +577,10 @@
       "value": "再生"
     },
     {
+      "name": "cyl_l10n_dc0d2815e7bf",
+      "value": "Plus button"
+    },
+    {
       "name": "cyl_l10n_41b77539cc64",
       "value": "PlusButton の画像を後から読み込む"
     },
@@ -713,6 +721,10 @@
       "value": "回転（継続）"
     },
     {
+      "name": "cyl_l10n_1642c816a950",
+      "value": "Row %@"
+    },
+    {
       "name": "cyl_l10n_bd001817e373",
       "value": "SVGA タブアイコン（設定ファイル）"
     },
@@ -727,6 +739,10 @@
     {
       "name": "cyl_l10n_dbd4f5e49888",
       "value": "拡大縮小 ×3"
+    },
+    {
+      "name": "cyl_l10n_ebe510425f05",
+      "value": "Scroll, List, Grid and WaterFlow pages taller than the screen: the last row ends above the bar"
     },
     {
       "name": "cyl_l10n_13348442cc6a",
