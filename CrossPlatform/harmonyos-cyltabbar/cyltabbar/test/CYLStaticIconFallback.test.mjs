@@ -5,6 +5,7 @@
 // [CN] 守护静态 Tab 图标的回退颜色（CYLTabBarController.ets 的 `cylStaticTintOf`）：没有图标颜色的模板图标（以及扁平样式的未选中图标）取 TabBar 的着色：
 //      选中时为解析后的选中着色，否则为解析后的未选中着色，不是条目的标题颜色，也不是原始的 `tintColor` / `unselectedColor` 属性（默认为空）。
 //      该方法属于组件，不能在 Node 中运行，因此测试读取其源码。
+//      Node 22.18+：node --test CrossPlatform/harmonyos-cyltabbar/cyltabbar/test/CYLStaticIconFallback.test.mjs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

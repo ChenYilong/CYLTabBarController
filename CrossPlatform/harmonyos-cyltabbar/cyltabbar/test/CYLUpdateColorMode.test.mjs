@@ -3,6 +3,7 @@
 //      Node 22.18+: node --test CrossPlatform/harmonyos-cyltabbar/cyltabbar/test/CYLUpdateColorMode.test.mjs
 // [CN] 守护 `cyl_updateColorMode`（CYLTabBarController.ets）：0 记为 'dark'，1 记为 'light'，其他值（undefined、COLOR_MODE_NOT_SET = -1）记为 ''，由系统模式决定；
 //      错误的值不得让深色系统上固定为浅色 TabBar。函数在从源码截取的 AppStorage 替身上运行。
+//      Node 22.18+：node --test CrossPlatform/harmonyos-cyltabbar/cyltabbar/test/CYLUpdateColorMode.test.mjs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

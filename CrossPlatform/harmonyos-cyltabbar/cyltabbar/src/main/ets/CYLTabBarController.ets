@@ -1746,15 +1746,6 @@ export struct CYLTabBarController {
   }
 
   /**
-   * [EN] The color filter of a GIF tab icon with the `tint` option (`gifFilePath` "gif/a.gif?tint=title"): RGB = the tint,
-   *      alpha = the GIF's alpha times the tint's, the same as the SRC_IN tint layer of the other engines
-   *      (`CYLAnimatedItemView.animationTint`), resolved by the same `cylAnimatedItemResolveTint`, since a GIF is drawn as an Image, not an engine view. The identity
-   *      matrix without a tint (or with a color that is not "#RRGGBB" / "#AARRGGBB"): the GIF keeps its own colors.
-   * [CN] 带 `tint` 选项的 GIF Tab 图标（`gifFilePath` "gif/a.gif?tint=title"）的颜色滤镜：RGB = 着色，alpha = GIF 的 alpha 乘以着色的 alpha，
-   *      与其他引擎的 SRC_IN 着色层（`CYLAnimatedItemView.animationTint`）相同，由同一个 `cylAnimatedItemResolveTint` 解析，因为 GIF 由 Image 绘制而不是引擎视图。没有着色（或颜色
-   *      不是 "#RRGGBB" / "#AARRGGBB"）时为单位矩阵：GIF 保持自身颜色。
-   */
-  /**
    * [EN] The detected kind of a GIF tab file (`CYL_COLOR_COUNT_ONE`, `..._MULTI`, `..._UNKNOWN`), detected once per file in the background; unknown until the
    *      result arrives (the GIF keeps its colors meanwhile), then the bar re-renders. [CN] GIF Tab 文件的检测结果，每个文件在后台检测一次；结果到达前为 unknown
    *      （此时 GIF 保持自身颜色），之后 TabBar 重新渲染。
@@ -1776,6 +1767,15 @@ export struct CYLTabBarController {
     return CYL_COLOR_COUNT_UNKNOWN;
   }
 
+  /**
+   * [EN] The color filter of a GIF tab icon with the `tint` option (`gifFilePath` "gif/a.gif?tint=title"): RGB = the tint,
+   *      alpha = the GIF's alpha times the tint's, the same as the SRC_IN tint layer of the other engines
+   *      (`CYLAnimatedItemView.animationTint`), resolved by the same `cylAnimatedItemResolveTint`, since a GIF is drawn as an Image, not an engine view. The identity
+   *      matrix without a tint (or with a color that is not "#RRGGBB" / "#AARRGGBB"): the GIF keeps its own colors.
+   * [CN] 带 `tint` 选项的 GIF Tab 图标（`gifFilePath` "gif/a.gif?tint=title"）的颜色滤镜：RGB = 着色，alpha = GIF 的 alpha 乘以着色的 alpha，
+   *      与其他引擎的 SRC_IN 着色层（`CYLAnimatedItemView.animationTint`）相同，由同一个 `cylAnimatedItemResolveTint` 解析，因为 GIF 由 Image 绘制而不是引擎视图。没有着色（或颜色
+   *      不是 "#RRGGBB" / "#AARRGGBB"）时为单位矩阵：GIF 保持自身颜色。
+   */
   cylGifColorFilter(index: number): ColorFilter {
     // [EN] A GIF is an Image, not an animated item: the component's resolver, with the same inputs the item gets. [CN] GIF 是 Image 而不是
     //      动效条目：使用组件的解析函数，输入与条目相同。
@@ -2471,10 +2471,8 @@ export struct CYLTabBarController {
 }
 
 /**
- * [EN] An SRC_IN color filter for `tint`: RGB = the tint, alpha = the image's alpha times the tint's. "#RRGGBB" /
- *      "#AARRGGBB" strings and 0xAARRGGBB numbers; anything else (none, '', a resource) gives the identity matrix.
- * [CN] `tint` 的 SRC_IN 颜色滤镜：RGB = 着色，alpha = 图像的 alpha 乘以着色的 alpha。支持 "#RRGGBB" / "#AARRGGBB" 字符串与 0xAARRGGBB
- *      数字；其他（无、''、资源）为单位矩阵。
+ * [EN] The rendering mode of a static tab icon: 'template' or 'original' (case-insensitive), any other value acts as 'automatic'.
+ * [CN] 静态 Tab 图标的渲染方式：'template' 或 'original'（不区分大小写），其他值按 'automatic' 处理。
  */
 export function cylIconRenderingMode(mode: string | undefined): string {
   const lower = (mode ?? '').toLowerCase();
@@ -2516,6 +2514,12 @@ export function cylIconFillColorOf(tint: ResourceColor): ResourceColor | undefin
   return tint === '' ? undefined : tint;
 }
 
+/**
+ * [EN] An SRC_IN color filter for `tint`: RGB = the tint, alpha = the image's alpha times the tint's. "#RRGGBB" /
+ *      "#AARRGGBB" strings and 0xAARRGGBB numbers; anything else (none, '', a resource) gives the identity matrix.
+ * [CN] `tint` 的 SRC_IN 颜色滤镜：RGB = 着色，alpha = 图像的 alpha 乘以着色的 alpha。支持 "#RRGGBB" / "#AARRGGBB" 字符串与 0xAARRGGBB
+ *      数字；其他（无、''、资源）为单位矩阵。
+ */
 export function cylTintColorFilter(tint: ResourceColor): ColorFilter {
   const identity: number[] = [1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0];
   let hex: string;

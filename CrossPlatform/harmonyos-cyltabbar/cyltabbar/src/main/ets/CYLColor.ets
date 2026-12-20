@@ -1,13 +1,5 @@
 import { CYLLiquidGlass } from 'cyl-animated-item';
 
-/**
- * [EN] UIColor+CYLTabBarControllerExtention: the iOS system and semantic colors (light / dark values of UIKit), picked by
- *      the app's color mode (AppStorage cyl_colorMode, set by cyl_updateColorMode; the system dark / light mode while the host sets none), plus cyl_colorWithLightColor:darkColor:
- *      and cyl_randomColor. Read a getter again after a color mode change (a @StorageProp('cyl_colorMode') and a
- *      @StorageProp('colorMode') in the page re-render it).
- * [CN] UIColor+CYLTabBarControllerExtention：iOS 系统与语义颜色（UIKit 的浅色 / 深色值），按应用颜色模式（AppStorage cyl_colorMode）选择，
- *      并提供 cyl_colorWithLightColor:darkColor: 与 cyl_randomColor。宿主未设置时取系统深浅色。颜色模式变化后重新读取即可（页面中的 @StorageProp('cyl_colorMode') 与 @StorageProp('colorMode') 会使其重新渲染）。
- */
 function cylIsDark(): boolean {
   return CYLLiquidGlass.isDark();
 }
@@ -16,6 +8,15 @@ function cylPick(light: string, dark: string): string {
   return cylIsDark() ? dark : light;
 }
 
+/**
+ * [EN] UIColor+CYLTabBarControllerExtention: the iOS system and semantic colors (light / dark values of UIKit), picked by the app's color mode
+ *      (AppStorage cyl_colorMode, set by cyl_updateColorMode; the system dark / light mode while the host sets none), plus cyl_colorWithLightColor:darkColor:
+ *      and cyl_randomColor. A getter reads AppStorage when it is called and records no dependency: a page repaints on a mode change only in an element that also
+ *      reads its own @StorageProp('cyl_colorMode') or @StorageProp('colorMode') variable while rendering, and that element calls the getter again.
+ * [CN] UIColor+CYLTabBarControllerExtention：iOS 系统与语义颜色（UIKit 的浅色 / 深色值），按应用颜色模式选择（AppStorage cyl_colorMode，由 cyl_updateColorMode 设置；
+ *      宿主未设置时取系统深浅色），并提供 cyl_colorWithLightColor:darkColor: 与 cyl_randomColor。获取器在被调用时读取 AppStorage，不记录依赖：页面只有在某个元素
+ *      渲染时同时读取了自己的 @StorageProp('cyl_colorMode') 或 @StorageProp('colorMode') 变量、并在该元素中再次调用获取器时，才会随模式变化重绘。
+ */
 export class CYLColor {
   /** [EN] +cyl_colorWithLightColor:darkColor:. [CN] 浅色 / 深色模式下的颜色。 */
   static cyl_colorWithLightColorDarkColor(light: ResourceColor, dark: ResourceColor): ResourceColor {

@@ -5,6 +5,7 @@
 // [CN] 库默认 Tab 颜色（CYLDefaultTintColors.ts，对应 Android `defaultTintColors`）及其在控制器中的使用的单元测试：未设置的 `tintColor` / `unselectedColor`（默认为空字符串）
 //      按 TabBar 样式与颜色模式解析，明确设置的值优先，所有标题、图标与角标的读取都经过这两个解析方法。对比度数值按不透明的 TabBar 颜色 #1C1C1E 与 #F8F8F8 / #F9F9F9 测得，
 //      不是半透明的玻璃填充。
+//      Node 22.18+：node --test CrossPlatform/harmonyos-cyltabbar/cyltabbar/test/CYLDefaultTintColors.test.mjs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

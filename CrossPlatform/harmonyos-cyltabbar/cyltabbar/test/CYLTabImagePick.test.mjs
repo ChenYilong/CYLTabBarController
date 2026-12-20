@@ -1,9 +1,10 @@
-// [EN] Unit tests of the image a tab shows (CYLTabImagePick.ts), the rule of iOS (`cylImage(withImageInfo:darkImageInfo:)`, per state) and Android (night mode:
+// [EN] Unit tests of the image a tab shows (CYLTabImagePick.ts), the rule of Android (night mode, per state:
 //      the dark image replaces the image, the selected dark image replaces the selected image, a missing selected image is the image): every state takes its own dark image
 //      on a dark bar; a state without a dark image keeps its light image; a tab without a selected image shows its (dark) image when selected.
 //      Node 22.18+: node --test CrossPlatform/harmonyos-cyltabbar/cyltabbar/test/CYLTabImagePick.test.mjs
-// [CN] 单元测试：Tab 显示哪张图片（CYLTabImagePick.ts），规则同 iOS（按状态合成）与 Android（夜间模式：深色图替换图片，选中深色图替换选中图，缺少选中图时取图片）：
+// [CN] 单元测试：Tab 显示哪张图片（CYLTabImagePick.ts），规则同 Android（夜间模式，按状态：深色图替换图片，选中深色图替换选中图，缺少选中图时取图片）：
 //      深色 TabBar 上每个状态取自己的深色图；没有深色图的状态保持浅色图；没有选中图的 Tab 选中时显示（深色的）图片。
+//      Node 22.18+：node --test CrossPlatform/harmonyos-cyltabbar/cyltabbar/test/CYLTabImagePick.test.mjs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

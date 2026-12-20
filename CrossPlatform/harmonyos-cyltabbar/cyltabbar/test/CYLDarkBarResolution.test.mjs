@@ -6,6 +6,7 @@
 // [CN] 守护 TabBar 判断深色或浅色的方式（CYLTabBarController.ets 的 `cylIsDarkBar`）：先看皮肤样式，再看宿主设置的颜色模式（`cyl_colorMode`），
 //      否则经 `CYLLiquidGlass.resolveDark`（cylanimateditem 使用的同一解析器）取系统模式。组件不能在 Node 中运行，因此测试读取其源码。
 //      未设置必须保持未设置：`@StorageProp('cyl_colorMode')` 的默认值必须为空，否则控制器自己会向 AppStorage 写入 'light'，遮住系统模式。
+//      Node 22.18+：node --test CrossPlatform/harmonyos-cyltabbar/cyltabbar/test/CYLDarkBarResolution.test.mjs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
