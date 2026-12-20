@@ -424,16 +424,16 @@ export struct CYLTabBarController {
    *      minimized Liquid Glass ball, the ball's height), so the last row of a long page is never covered and the host needs no code. true: the pages reach under
    *      the bar and the host keeps the end of its scrollable content clear itself with the number reported through `CYLBottomOverlayInsetStorageKey` /
    *      `onBottomOverlayInsetChange` (for example `contentEndOffset(16 + inset)` of a List). The Default and System pages end above the bar in both
-   *      modes. Changing it at run time lays the pages out again and reports the inset again. Neither platform library has such a switch. Android: true is what
-   *      Android always does for these two styles (the style renderer's read-only flag of the same name, constant per style, and the pages get the bar height
-   *      as a window inset). iOS: false matches the padding of the iOS FlatDesign, which pads the pages by the tab bar's height (`additionalSafeAreaInsets.bottom`);
-   *      on iOS the pages still draw behind the blur, on HarmonyOS they stop at the bar's top edge.
+   *      modes. Changing it at run time lays the pages out again and reports the inset again. Neither platform library has a switch that makes these pages end above the bar.
+   *      By default the page ends at the bar top and the last row of a long page can always be scrolled above the bar. On iOS FlatDesign and on Android the pages run behind the bar
+   *      and the scroll content is padded by the bar height (iOS through additionalSafeAreaInsets, Android by the page itself); true gives that picture here and the host pads with
+   *      the reported inset.
    * [CN] `drawsPagesUnderTabBar`：FlatDesign 与液态玻璃样式的页面是否在 TabBar 下方占满全高，使内容在玻璃后面滚动。
    *      false（默认）：每个页面止于 TabBar 的上边缘（页面底部保留 TabBar 的高度；液态玻璃缩小成球时为球的高度），长页面的最后一行不会被遮住，宿主无需任何代码。
    *      true：页面延伸到 TabBar 下方，宿主用 `CYLBottomOverlayInsetStorageKey` / `onBottomOverlayInsetChange` 报告的数值自己为可滚动内容的末尾留出空间
    *      （例如 List 的 `contentEndOffset(16 + inset)`）。默认与系统样式的页面在两种模式下都止于 TabBar 之上。运行时改变它会重新布局页面并重新报告内边距。
-   *      两个平台库都没有这样的开关。Android：true 对应 Android 对这两种样式一直所做的（样式渲染器中同名的只读标志，每种样式固定，页面以窗口内边距得到 TabBar 高度）。
-   *      iOS：false 的内边距与 iOS FlatDesign 一致，后者按 TabBar 的高度为页面设置内边距（`additionalSafeAreaInsets.bottom`）；在 iOS 上页面仍绘制在模糊之后，在 HarmonyOS 上页面止于 TabBar 的上边缘。
+   *      两个平台库都没有让这些页面止于 TabBar 之上的开关。默认情况下页面止于 TabBar 的上边缘，长页面的最后一行始终可以滚动到 TabBar 之上。在 iOS FlatDesign 与 Android 上，
+   *      页面延伸到 TabBar 之后，滚动内容按 TabBar 的高度设置内边距（iOS 通过 additionalSafeAreaInsets，Android 由页面自己设置）；true 在这里给出的就是那样的画面，宿主用报告的内边距设置内边距。
    */
   @Prop @Watch('cylReportBottomOverlayInset') drawsPagesUnderTabBar: boolean = false;
   /**
