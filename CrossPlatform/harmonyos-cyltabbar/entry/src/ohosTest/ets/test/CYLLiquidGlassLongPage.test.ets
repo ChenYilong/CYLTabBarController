@@ -142,7 +142,10 @@ async function cylReopenLongPage(): Promise<Driver> {
   const driver = await cylOpenLongPage();
   const uiContext = AppStorage.get<UIContext>('cylTestUIContext');
   expect(uiContext !== undefined).assertTrue();
-  await uiContext!.getRouter().replaceUrl({ url: 'testability/pages/LiquidGlassLongPage' });
+  // [EN] Pages that an earlier case pushed stay alive under the top page and keep their own value in the key: clear them first, so only the page that is replaced is left. [CN] 前面用例压入的页面仍在顶部页面之下存活，并在键中保留各自的值：先清除它们，只剩被替换的页面。
+  const router = uiContext!.getRouter();
+  router.clear();
+  await router.replaceUrl({ url: 'testability/pages/LiquidGlassLongPage' });
   await driver.delayMs(2000);
   return driver;
 }
