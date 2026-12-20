@@ -159,8 +159,12 @@ export const CYLRestoreTabBarStorageKey: string = 'cyl_restoreTabBar';
  *      of the most recent surviving writer, or to 0, unless another controller has changed it since. With several controllers alive the key holds ONE value for the
  *      whole app (a hidden page of a router stack that has an opt-out controller is a live owner too), so a host should pad with the key only when its own page's
  *      controller has `drawsPagesUnderTabBar` true; the callback carries the controller's own value. A controller makes its first report before the bar has been laid
- *      out, so an opt-out controller reports 0 until its first layout. A report that arrives after the controller has gone away is not ruled out and has not been tested.
- *      Without a test: the keyboard factor, rotation and a start with a hidden bar.
+ *      out, so an opt-out controller reports 0 until its first layout. An opt-out controller that reports 0 (a hidden bar, or that first report) is registered as an owner
+ *      with the value 0: the key is written by the rule above, and when that controller goes away the key returns to the newest surviving owner, or to 0 when none is left.
+ *      The key follows the newest live opt-out controller and a hidden bar makes it 0, so a host with several controllers should pad from the `onBottomOverlayInsetChange`
+ *      of its own controller (that callback reports only the controller's own value), not from the shared key. A controller that has gone away reports nothing, writes
+ *      nothing and does not register again (a flag, read in the report; only the registry rule is covered by a node test). Without a test: rotation (the landscape case
+ *      only logs without display rotation) and a start with a hidden bar.
  * [CN] AppStorage 键（常量 `CYLBottomOverlayInsetStorageKey`，存储的字符串为 `cyl_bottomOverlayInset`；单位 vp）：TabBar 覆盖页面的高度。
  *      控制器启动时若键不存在则以 0 创建它，之后每次变化都更新：`drawsPagesUnderTabBar` 为 true 且 FlatDesign 或液态玻璃的 TabBar 显示时，为 TabBar 的高度
  *      （不含凸起加号按钮的凸出部分；液态玻璃缩小成球时为球的高度），与默认模式在页面底部保留的数值相同；页面止于 TabBar 之上时为 0（默认模式、默认与系统样式、
@@ -169,7 +173,10 @@ export const CYLRestoreTabBarStorageKey: string = 'cyl_restoreTabBar';
  *      选择加入的控制器只要键与其值不同就写入，因此有多个选择加入的控制器时以最后写入者为准。写入过非零值的控制器消失时，键回到仍存活的最近写入者的值或 0，
  *      除非此后已被其他控制器改写。有多个控制器存活时，键对整个 App 只有一个值（路由栈中带有选择加入控制器的隐藏页面同样是存活的拥有者），因此宿主只应在自己页面的控制器
  *      `drawsPagesUnderTabBar` 为 true 时用此键设置内边距；回调携带的是控制器自己的值。控制器在 TabBar 布局之前就做第一次报告，因此选择加入的控制器在第一次布局之前报告 0。
- *      控制器消失之后才到达的报告不能排除，也没有测试过。没有测试的情形：键盘因素、旋转、TabBar 隐藏时启动。
+ *      报告 0 的选择加入控制器（TabBar 隐藏，或上述第一次报告）会以值 0 登记为拥有者：键按上述规则写入，该控制器消失时键回到仍存活的最近拥有者的值，没有则为 0。
+ *      键跟随最新的存活的选择加入控制器，TabBar 隐藏使它为 0，因此有多个控制器的宿主应使用自己控制器的 `onBottomOverlayInsetChange`（该回调只报告控制器自己的值）
+ *      设置内边距，而不是共享的键。已消失的控制器不再报告、不再写入、不再登记（一个标志，在报告中读取；只有注册表规则有 node 测试）。没有测试的情形：旋转
+ *      （没有显示旋转时横屏用例只记录日志）、TabBar 隐藏时启动。
  */
 export const CYLBottomOverlayInsetStorageKey: string = 'cyl_bottomOverlayInset';
 
@@ -425,15 +432,16 @@ export struct CYLTabBarController {
    *      the bar and the host keeps the end of its scrollable content clear itself with the number reported through `CYLBottomOverlayInsetStorageKey` /
    *      `onBottomOverlayInsetChange` (for example `contentEndOffset(16 + inset)` of a List). The Default and System pages end above the bar in both
    *      modes. Changing it at run time lays the pages out again and reports the inset again. Neither platform library has a switch that makes these pages end above the bar.
-   *      By default the page ends at the bar top and the last row of a long page can always be scrolled above the bar. On iOS FlatDesign and on Android the pages run behind the bar
-   *      and the scroll content is padded by the bar height (iOS through additionalSafeAreaInsets, Android by the page itself); true gives that picture here and the host pads with
-   *      the reported inset.
+   *      By default the page ends at the bar top and the last row of a long page can always be scrolled above the bar. On Android the pages run behind the bar and the page pads its
+   *      scroll content by the bar height; on iOS FlatDesign the scroll content is padded by the bar height (additionalSafeAreaInsets). true lets the pages run behind the bar here
+   *      too and the host pads with the reported inset.
    * [CN] `drawsPagesUnderTabBar`：FlatDesign 与液态玻璃样式的页面是否在 TabBar 下方占满全高，使内容在玻璃后面滚动。
    *      false（默认）：每个页面止于 TabBar 的上边缘（页面底部保留 TabBar 的高度；液态玻璃缩小成球时为球的高度），长页面的最后一行不会被遮住，宿主无需任何代码。
    *      true：页面延伸到 TabBar 下方，宿主用 `CYLBottomOverlayInsetStorageKey` / `onBottomOverlayInsetChange` 报告的数值自己为可滚动内容的末尾留出空间
    *      （例如 List 的 `contentEndOffset(16 + inset)`）。默认与系统样式的页面在两种模式下都止于 TabBar 之上。运行时改变它会重新布局页面并重新报告内边距。
-   *      两个平台库都没有让这些页面止于 TabBar 之上的开关。默认情况下页面止于 TabBar 的上边缘，长页面的最后一行始终可以滚动到 TabBar 之上。在 iOS FlatDesign 与 Android 上，
-   *      页面延伸到 TabBar 之后，滚动内容按 TabBar 的高度设置内边距（iOS 通过 additionalSafeAreaInsets，Android 由页面自己设置）；true 在这里给出的就是那样的画面，宿主用报告的内边距设置内边距。
+   *      两个平台库都没有让这些页面止于 TabBar 之上的开关。默认情况下页面止于 TabBar 的上边缘，长页面的最后一行始终可以滚动到 TabBar 之上。在 Android 上页面延伸到 TabBar 之后，
+   *      由页面自己按 TabBar 的高度设置滚动内容的内边距；在 iOS FlatDesign 上滚动内容按 TabBar 的高度设置内边距（additionalSafeAreaInsets）。true 让页面在这里也延伸到 TabBar 之后，
+   *      宿主用报告的内边距设置内边距。
    */
   @Prop @Watch('cylReportBottomOverlayInset') drawsPagesUnderTabBar: boolean = false;
   /**
@@ -2510,7 +2518,7 @@ export struct CYLTabBarController {
         .transition(TransitionEffect.move(TransitionEdge.BOTTOM)
           .animation({ duration: this.tabBarHiddenAnimated ? 250 : 0 }))
         .id('cyl-tab-bar-container')
-        // [EN] UNVERIFIED: a negative top margin lays the bar over the pages, which then take the whole height. [CN] 未验证：负的上外边距使 TabBar 覆盖页面，页面占满全高。
+        // [EN] A negative top margin lays the bar over the pages, which then take the whole height (measured on the emulator with the opt-out: the page ends at the container's bottom, the bar's top is its height above it). [CN] 负的上外边距使 TabBar 覆盖页面，页面占满全高（模拟器上选择加入时实测：页面止于容器底部，TabBar 顶部在其上方一个 TabBar 高度处）。
         .margin({ top: this.cylPagesUnderTabBar() && !this.keyboardCoversTabBar ? -this.cylBarHeight : 0 })
         .onAreaChange((_old: Area, area: Area) => {
           this.cylBarHeight = Number(area.height);
