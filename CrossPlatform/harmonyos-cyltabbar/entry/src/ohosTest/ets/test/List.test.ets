@@ -38,10 +38,11 @@ export default function testsuite() {
   cylPlusButtonTitleBadgeAnchorTest();
   cylSkinUserInterfaceStyleTest();
   cylTabSlotWidthsTest();
-  cylColorOrderTest();
   // [EN] Last: these four suites replace the test window's page (testability/pages/Index) with fixture pages; the UI tests above read that page. [CN] 最后运行：这四个套件会把测试窗口的页面（testability/pages/Index）替换为夹具页面；上面的 UI 测试读取的是该页面。
   parityBatch2Test();
   parityBatch3Test();
   parityBatch4Test();
   parityBatch5Test();
+  // [EN] Absolutely last: it replaces the test window's page like the suites above. [CN] 绝对最后：与上面的套件一样，它会替换测试窗口的页面。
+  cylColorOrderTest();
 }
