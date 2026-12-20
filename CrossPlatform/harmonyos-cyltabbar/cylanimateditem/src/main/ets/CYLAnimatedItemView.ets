@@ -1197,6 +1197,9 @@ export struct CYLAnimatedItemView {
       this.controller.cylHold = (lastFrame: boolean) => {
         this.cylHoldProgress = cylAnimatedItemHoldProgress(lastFrame, this.animationRestingProgress);
         this.cylHoldToken += 1;
+        // [EN] A pass that ended on the still image (`showsImageWhenAnimationEnds`) shows the animation again, held at the progress above.
+        // [CN] 已在静态图片上结束的一遍播放（`showsImageWhenAnimationEnds`）会重新显示动画，并停在上面的进度。
+        this.cylShowsImageAfterEnd = false;
         this.cylUpdateContext();
       };
       this.controller.cylPause = () => this.cylApplyPauseEvent(this.cylPause.pauseByHost());
