@@ -1,13 +1,15 @@
+import { CYLLiquidGlass } from 'cyl-animated-item';
+
 /**
  * [EN] UIColor+CYLTabBarControllerExtention: the iOS system and semantic colors (light / dark values of UIKit), picked by
- *      the app's color mode (AppStorage cyl_colorMode, set by cyl_updateColorMode), plus cyl_colorWithLightColor:darkColor:
- *      and cyl_randomColor. Read a getter again after a color mode change (a @StorageProp('cyl_colorMode') in the page
- *      re-renders).
+ *      the app's color mode (AppStorage cyl_colorMode, set by cyl_updateColorMode; the system dark / light mode while the host sets none), plus cyl_colorWithLightColor:darkColor:
+ *      and cyl_randomColor. Read a getter again after a color mode change (a @StorageProp('cyl_colorMode') and a
+ *      @StorageProp('colorMode') in the page re-render it).
  * [CN] UIColor+CYLTabBarControllerExtention：iOS 系统与语义颜色（UIKit 的浅色 / 深色值），按应用颜色模式（AppStorage cyl_colorMode）选择，
- *      并提供 cyl_colorWithLightColor:darkColor: 与 cyl_randomColor。颜色模式变化后重新读取即可。
+ *      并提供 cyl_colorWithLightColor:darkColor: 与 cyl_randomColor。宿主未设置时取系统深浅色。颜色模式变化后重新读取即可（页面中的 @StorageProp('cyl_colorMode') 与 @StorageProp('colorMode') 会使其重新渲染）。
  */
 function cylIsDark(): boolean {
-  return AppStorage.get<string>('cyl_colorMode') === 'dark';
+  return CYLLiquidGlass.isDark();
 }
 
 function cylPick(light: string, dark: string): string {
