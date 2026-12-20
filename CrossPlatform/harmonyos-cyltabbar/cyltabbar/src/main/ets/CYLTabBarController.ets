@@ -390,6 +390,8 @@ export struct CYLTabBarController {
    * [CN] TabBar 样式（iOS CYLConstants.h）：默认、系统、扁平或液态玻璃（第 7 项：扁平样式）。
    */
   @Prop @Watch('cylReportBottomOverlayInset') tabBarStyleType: CYLTabBarStyleType = CYLTabBarStyleType.Default;
+  /** [EN] STUB (no behaviour yet): pages under the FlatDesign and Liquid Glass bar. [CN] 占位（尚无行为）：页面延伸到 FlatDesign 与液态玻璃 TabBar 下方。 */
+  @Prop drawsPagesUnderTabBar: boolean = false;
   /**
    * [EN] `-[CYLFlatDesignTabBar barTintColor]`: the FlatDesign bar's tint over its blur; undefined (default) for none.
    * [CN] 扁平样式 TabBar 模糊之上的着色；undefined（默认）表示不着色。

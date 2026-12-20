@@ -11,7 +11,7 @@ import { LiquidGlassLongPageContent } from '../../../../main/ets/demo/LiquidGlas
 struct LiquidGlassLongPageFixture {
   build() {
     Column() {
-      LiquidGlassLongPageContent()
+      LiquidGlassLongPageContent({ showFixtureControls: true })
     }
     .width('100%')
     .height('100%')
