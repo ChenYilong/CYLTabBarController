@@ -6,6 +6,8 @@ import { CYLAnimatedItemController, CYLAnimatedItemEngines, CYLAnimatedItemPlaye
  *      looping Lottie item with `animationRestingProgress` 0.5; the page keeps the item's engine player (`onAnimationPlayer`) and polls
  *      its `progress` and `isPlaying` into labels (ids `cyl-p5-*`) every 200 ms. The buttons call `stopAnimation()` (progress goes to the
  *      resting progress 0.5, not playing), `showAnimationLastFrame()` (progress 1, not playing) and `restartAnimation()` (plays again).
+ *      A second, plain item (ids `cyl-p5-plain-item`, `cyl-p5-plain-stop`, `cyl-p5-plain-last`, `cyl-p5-plain-restart`) is a selected, looping Lottie item that sets neither `animationRestingProgress` nor `animationSpeed`; the page keeps its engine player the same way,
+ *      polls its `progress` and `isPlaying` into the labels `cyl-p5-plain-progress` and `cyl-p5-plain-playing`, and its buttons call the same three methods on its own controller.
  *      A third, selected Lottie item plays once (`animationLoops` off) and shows its still image when the pass ends (`showsImageWhenAnimationEnds`); the page counts its `onAnimationEnd` calls (id `cyl-p5-once-ends`), and its
  *      buttons (ids `cyl-p5-once-stop`, `cyl-p5-once-last`, `cyl-p5-once-restart`) call the same three controller methods.
  *      The labels `cyl-p5-progress`, `cyl-p5-playing`, `cyl-p5-plain-progress`, `cyl-p5-plain-playing` and `cyl-p5-once-ends` carry machine-readable English text on purpose (the ohosTest parses it). They are not marked `accessibilityLevel('no')`: on the emulator the UI driver reads a label marked that way as empty text.
@@ -13,7 +15,10 @@ import { CYLAnimatedItemController, CYLAnimatedItemEngines, CYLAnimatedItemPlaye
  * [CN] 鸿蒙对等批次 5：`CYLAnimatedItemController` 的 `stopAnimation()` 与 `showAnimationLastFrame()`。一个选中、循环播放的 Lottie 条目，
  *      `animationRestingProgress` 为 0.5；页面保存条目的引擎播放器（`onAnimationPlayer`），每 200 ms 把其 `progress` 与 `isPlaying` 轮询写入标签
  *      （id `cyl-p5-*`）。按钮调用 `stopAnimation()`（进度回到静止进度 0.5，不播放）、`showAnimationLastFrame()`（进度 1，不播放）与
- *      `restartAnimation()`（重新播放）。第三个选中的 Lottie 条目只播放一次（`animationLoops` 关闭），播放结束时显示静态图片（`showsImageWhenAnimationEnds`）；页面统计其 `onAnimationEnd` 的调用次数（id `cyl-p5-once-ends`），
+ *      `restartAnimation()`（重新播放）。
+ *      第二个是普通条目（id `cyl-p5-plain-item`、`cyl-p5-plain-stop`、`cyl-p5-plain-last`、`cyl-p5-plain-restart`），为选中、循环播放的 Lottie 条目，既不设置 `animationRestingProgress` 也不设置 `animationSpeed`；页面以同样的方式保存其引擎播放器，
+ *      把其 `progress` 与 `isPlaying` 轮询写入标签 `cyl-p5-plain-progress` 与 `cyl-p5-plain-playing`，其按钮在它自己的控制器上调用同样的三个方法。
+ *      第三个选中的 Lottie 条目只播放一次（`animationLoops` 关闭），播放结束时显示静态图片（`showsImageWhenAnimationEnds`）；页面统计其 `onAnimationEnd` 的调用次数（id `cyl-p5-once-ends`），
  *      其按钮（id `cyl-p5-once-stop`、`cyl-p5-once-last`、`cyl-p5-once-restart`）调用同样的三个控制器方法。
  *      标签 `cyl-p5-progress`、`cyl-p5-playing`、`cyl-p5-plain-progress`、`cyl-p5-plain-playing` 与 `cyl-p5-once-ends` 有意携带可由机器解析的英文文字（ohosTest 会解析它）。它们没有标记 `accessibilityLevel('no')`：在模拟器上，UI 驱动把这样标记的标签读成空文字。
  *      由 pages/ParityBatch5（`cylScreen parity-batch-5`）与 ohosTest 的夹具页面显示；`ParityBatch5.test`用 UI 驱动操作它。
