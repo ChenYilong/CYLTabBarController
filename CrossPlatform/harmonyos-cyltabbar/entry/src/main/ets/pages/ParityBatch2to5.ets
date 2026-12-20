@@ -101,11 +101,9 @@ struct ParityBatch2to5 {
           onCountdownTick: (_remaining: number) => {
             this.countdownText = this.readCountdown();
           },
-          // [EN] The tick never delivers 0: read the state again when the countdown finishes, so the label does not stay at "running". [CN] tick 从不给出 0：倒计时结束时再读一次状态，使标签不停在“运行中”。
+          // [EN] The tick never delivers 0: read the state when the countdown finishes, so the label does not stay at "running". The readout already holds the finished state when this callback runs. [CN] tick 从不给出 0：倒计时结束时读取状态，使标签不停在“运行中”。此回调运行时，读数已是结束状态。
           onCountdownFinish: () => {
-            setTimeout(() => {
-              this.countdownText = this.readCountdown();
-            }, 50);
+            this.countdownText = this.readCountdown();
           },
         })
           .id('cyl-all-p2-countdown')

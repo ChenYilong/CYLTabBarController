@@ -110,9 +110,21 @@ export struct ParityBatch3Content {
   private dragBaseLeft: number = 0;
   private stillMaxShift: number = 0;
   private stillBaseLeft: number = 0;
+  private timers: number[] = [];
 
   aboutToAppear(): void {
-    setTimeout(() => this.measure(), 1000);
+    this.timers.push(setTimeout(() => this.measure(), 1000));
+  }
+
+  /**
+   * [EN] Clears the timers this page started (the first measure and the reads after a drag end), so none runs after the page is gone.
+   * [CN] 清除本页启动的定时器（首次测量与拖动结束后的读取），页面销毁后没有定时器再运行。
+   */
+  aboutToDisappear(): void {
+    for (const timer of this.timers) {
+      clearTimeout(timer);
+    }
+    this.timers = [];
   }
 
   private px(value: number): string {
@@ -274,9 +286,9 @@ export struct ParityBatch3Content {
             this.dragDx = this.px(dx);
             this.dragMaxShift = Math.max(this.dragMaxShift, this.dragTitleLeft() - this.dragBaseLeft);
             this.dragShift = this.px(this.dragMaxShift);
-            setTimeout(() => {
+            this.timers.push(setTimeout(() => {
               this.dragAfter = this.px(this.dragTitleLeft() - this.dragBaseLeft);
-            }, 700);
+            }, 700));
           },
         })
           .id('cyl-p3-drag')
