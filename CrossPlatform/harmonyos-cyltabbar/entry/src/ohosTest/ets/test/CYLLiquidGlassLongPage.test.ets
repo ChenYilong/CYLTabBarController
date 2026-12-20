@@ -532,7 +532,8 @@ export default function cylLiquidGlassLongPageTest() {
       const driver = await cylReopenLongPage();
       expect((await cylCallbackCalls(driver)) === 1).assertTrue();
       expect((await cylCallbackLast(driver)) === 0).assertTrue();
-      // [EN] The key itself is not asserted here: a default-mode controller never overwrites a value an earlier opt-out controller left in it. [CN] 这里不断言键本身：默认模式的控制器从不覆盖之前选择加入的控制器留在其中的值。
+      // [EN] The case before leaves the pages under the bar, so the key held the bar height: the old page released it as it went away, in whichever order the pages ran. [CN] 前一个用例让页面延伸到 TabBar 下方，键中是 TabBar 的高度：旧页面消失时释放了它，无论两个页面的运行顺序如何。
+      expect((await cylReportedInset(driver)) === 0).assertTrue();
       done();
     });
 

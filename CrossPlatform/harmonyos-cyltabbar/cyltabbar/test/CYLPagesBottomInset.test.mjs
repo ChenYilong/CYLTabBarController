@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import './cyl-ts-import.mjs';
 
-const { cylPagesBottomInset, cylCoveredBottomInset, cylBottomInsetPlan } = await import('../src/main/ets/CYLPagesBottomInset.ts');
+const { cylPagesBottomInset, cylCoveredBottomInset, cylBottomInsetPlan, cylInsetOwnersNote, cylInsetOwnersRelease } = await import('../src/main/ets/CYLPagesBottomInset.ts');
 
 test('a hidden bar (hidden, hidden by scrolling, keyboard) keeps nothing free', () => {
   assert.equal(cylPagesBottomInset(false, true, 85), 0);
@@ -61,7 +61,9 @@ test('a default-mode controller that starts while the key is absent writes 0, so
   assert.equal(plan.callCallback, true);
 });
 
-test('an opt-out controller writes whenever the key differs from its inset, also when its own cache already equals it (a stale 0 is repaired)', () => {
+test('an opt-out controller writes whenever the key differs from its inset, whatever its own cache holds (a stale 0 is repaired, a value of another controller is replaced)', () => {
+  assert.equal(cylBottomInsetPlan(true, 85, 85, 0).writeKey, true);
+  assert.equal(cylBottomInsetPlan(true, 85, 56, 85).writeKey, true);
   assert.equal(cylBottomInsetPlan(true, 85, 0, 85).writeKey, true);
   assert.equal(cylBottomInsetPlan(true, 85, 0, 85).callCallback, false);
   assert.equal(cylBottomInsetPlan(true, -1, undefined, 0).writeKey, true);
@@ -78,4 +80,115 @@ test('a default-mode controller whose value does not change neither writes nor c
   const plan = cylBottomInsetPlan(false, 0, 85, 0);
   assert.equal(plan.writeKey, false);
   assert.equal(plan.callCallback, false);
+});
+
+test('a live switch to default never overwrites the value of another controller in the key', () => {
+  const plan = cylBottomInsetPlan(false, 85, 56, 0);
+  assert.equal(plan.writeKey, false);
+  assert.equal(plan.callCallback, true);
+});
+
+// [EN] A model of the shared key and the registry, driven the way the controller drives them. [CN] 共享键与注册表的模型，驱动方式与控制器相同。
+function world() {
+  let owners = [];
+  let seq = 0;
+  let key;
+  return {
+    optOut(id, inset) { key = inset; seq++; owners = cylInsetOwnersNote(owners, id, inset, seq); },
+    defaultMode(id) { if (key === undefined) { key = 0; } seq++; owners = cylInsetOwnersNote(owners, id, 0, seq); },
+    leave(id) { const r = cylInsetOwnersRelease(owners, id, key); owners = r.owners; if (r.writeKey) { key = r.value; } },
+    get key() { return key; },
+    get owners() { return owners; },
+  };
+}
+
+test('a single opt-out owner that disappears leaves 0 in the key', () => {
+  const w = world();
+  w.optOut(1, 85);
+  w.leave(1);
+  assert.equal(w.key, 0);
+  assert.equal(w.owners.length, 0);
+});
+
+test('two owners with the same height: the first disappearing keeps the key, the second disappearing zeroes it', () => {
+  const w = world();
+  w.optOut(1, 85);
+  w.optOut(2, 85);
+  w.leave(1);
+  assert.equal(w.key, 85);
+  w.leave(2);
+  assert.equal(w.key, 0);
+});
+
+test('owner B (56) disappearing restores the 85 of owner A, then A disappearing gives 0', () => {
+  const w = world();
+  w.optOut(1, 85);
+  w.optOut(2, 56);
+  w.leave(2);
+  assert.equal(w.key, 85);
+  w.leave(1);
+  assert.equal(w.key, 0);
+});
+
+test('an owner whose value was overwritten by another controller leaves the key untouched', () => {
+  const w = world();
+  w.optOut(1, 85);
+  w.optOut(2, 56);
+  w.leave(1);
+  assert.equal(w.key, 56);
+  assert.equal(w.owners.length, 1);
+});
+
+test('releasing an unknown id is a no-op: no write, the registry unchanged', () => {
+  const w = world();
+  w.optOut(1, 85);
+  const r = cylInsetOwnersRelease(w.owners, 99, 85);
+  assert.equal(r.writeKey, false);
+  assert.equal(r.owners.length, 1);
+  w.leave(99);
+  assert.equal(w.key, 85);
+});
+
+test('an owner whose value became 0 no longer owns anything: leaving it writes nothing', () => {
+  const w = world();
+  w.optOut(1, 85);
+  w.optOut(1, 0);
+  assert.equal(w.owners.length, 0);
+  w.optOut(2, 56);
+  w.leave(1);
+  assert.equal(w.key, 56);
+});
+
+test('the new opt-out controller registers before the old one releases, and the reverse: both end with the new value', () => {
+  const a = world();
+  a.optOut(1, 85);
+  a.optOut(2, 56);
+  a.leave(1);
+  assert.equal(a.key, 56);
+  const b = world();
+  b.optOut(1, 85);
+  b.leave(1);
+  b.optOut(2, 56);
+  assert.equal(b.key, 56);
+});
+
+test('a new default-mode controller after an opt-out one: both orders end with 0', () => {
+  const a = world();
+  a.optOut(1, 85);
+  a.defaultMode(2);
+  assert.equal(a.key, 85);
+  a.leave(1);
+  assert.equal(a.key, 0);
+  const b = world();
+  b.optOut(1, 85);
+  b.leave(1);
+  b.defaultMode(2);
+  assert.equal(b.key, 0);
+});
+
+test('release does not mutate the registry it was given', () => {
+  const owners = cylInsetOwnersNote([], 1, 85, 1);
+  const r = cylInsetOwnersRelease(owners, 1, 85);
+  assert.equal(owners.length, 1);
+  assert.equal(r.owners.length, 0);
 });
