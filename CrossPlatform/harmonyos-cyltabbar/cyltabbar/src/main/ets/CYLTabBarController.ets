@@ -518,7 +518,10 @@ export struct CYLTabBarController {
    */
   @Prop slideTransitionDuration: number = 0;
   @State private slideOffset: number = 0;
-  @StorageProp('cyl_colorMode') private colorMode: string = 'light';
+  /** [EN] The color mode the host set ('dark' / 'light'); empty while the host sets none, then the system mode decides. [CN] 宿主设置的颜色模式（'dark' / 'light'）；宿主未设置时为空，此时由系统模式决定。 */
+  @StorageProp('cyl_colorMode') private colorMode: string = '';
+  /** [EN] The system color mode (ColorMode), live. [CN] 系统颜色模式（ColorMode），实时。 */
+  @StorageProp('colorMode') private cylSystemColorMode: number = ColorMode.LIGHT;
   /**
    * [EN] -tabBarController:didSelectControl:: every reported tap, with the index selected before it (a re-tap has
    *      previous === index).
@@ -1629,10 +1632,24 @@ export struct CYLTabBarController {
     return this.tabBarStyleType === CYLTabBarStyleType.LiquidGlass ? '' : this.userInterfaceStyle;
   }
 
+  /**
+   * [EN] Whether the bar is dark: the skin style first, else the color mode the host set (`cyl_updateColorMode`, always wins), else the system dark / light
+   *      mode (the same resolver as cylanimateditem, `CYLLiquidGlass.resolveDark`), so a host that never sets a mode still gets a dark bar in a dark system.
+   * [CN] TabBar 是否为深色：先看皮肤样式，再看宿主设置的颜色模式（`cyl_updateColorMode`，始终优先），否则取系统深浅色
+   *      （与 cylanimateditem 相同的解析器 `CYLLiquidGlass.resolveDark`），因此从不设置模式的宿主在深色系统中也得到深色 TabBar。
+   */
   private cylIsDarkBar(): boolean {
     // [EN] Like iOS, a skin's style has no effect on Liquid Glass: the app's color mode decides. [CN] 与 iOS 相同，皮肤的样式对液态玻璃不生效，由 App 颜色模式决定。
     const style = this.cylSkinStyle();
-    return style === 'dark' || (style !== 'light' && this.colorMode === 'dark');
+    if (style === 'dark') {
+      return true;
+    }
+    if (style === 'light') {
+      return false;
+    }
+    CYLLiquidGlass.trackSystemColorMode();
+    const live: number | undefined = AppStorage.get<number>('colorMode');
+    return CYLLiquidGlass.resolveDark(this.colorMode, live !== undefined ? live : this.cylSystemColorMode);
   }
 
   private cylCoverImage(index: number): ResourceStr | undefined {
