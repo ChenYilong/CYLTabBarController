@@ -2482,13 +2482,6 @@ export function cylIconRenderingMode(mode: string | undefined): string {
 }
 
 /**
- * [EN] The tint of a static tab icon for its state: 'original' none (''), 'template' the explicit icon color, else `fallback` (the bar's
- *      selected / unselected tint: `tintColor` / `unselectedColor`, not a title color of the tab), 'automatic' the explicit icon color only ('' without one: the image keeps its colors), except with
- *      `fallsBackWhenUnset` (an unselected FlatDesign icon, owner decision D2): then `fallback` too.
- * [CN] 静态 Tab 图标在其状态下的着色：'original' 无（''），'template' 为显式图标颜色，否则用 `fallback`（TabBar 的选中 / 未选中着色：`tintColor` / `unselectedColor`，不是 Tab 自己的标题颜色），
- *      'automatic' 只用显式图标颜色（没有则为 ''：图片保持原色）。
- */
-/**
  * [EN] The classic bar's background: `color` when set (not ''), else '#F8F8F8' light / '#1C1C1E' dark (owner decision D3, 2026-11-27, as Android).
  * [CN] 经典 TabBar 的背景：设置了（不是 ''）时为 `color`，否则浅色 '#F8F8F8' / 深色 '#1C1C1E'（负责人决定 D3，2026-11-27，与 Android 一致）。
  */
@@ -2499,6 +2492,13 @@ export function cylTabBarBackgroundColor(color: ResourceColor, dark: boolean): R
   return dark ? CYLFlatDesignDarkBackgroundColor : '#F8F8F8';
 }
 
+/**
+ * [EN] The tint of a static tab icon for its state: 'original' none (''), 'template' the explicit icon color, else `fallback` (the bar's selected / unselected tint,
+ *      `tintColor` / `unselectedColor` or their library defaults, not a title color of the tab), 'automatic' the explicit icon color only ('' without one: the image keeps
+ *      its colors), except with `fallsBackWhenUnset` (an unselected FlatDesign icon, owner decision D2): then `fallback` too.
+ * [CN] 静态 Tab 图标在其状态下的着色：'original' 无（''），'template' 为显式图标颜色，否则用 `fallback`（TabBar 的选中 / 未选中着色：`tintColor` / `unselectedColor`
+ *      或其库默认色，不是 Tab 的标题颜色）；'automatic' 只用显式图标颜色（没有则为 ''：图片保持原色），但 `fallsBackWhenUnset`（扁平样式的未选中图标，负责人决定 D2）时同样用 `fallback`。
+ */
 export function cylStaticIconTintColor(mode: string | undefined, explicit: ResourceColor | undefined, fallback: ResourceColor,
   fallsBackWhenUnset: boolean = false): ResourceColor {
   const resolved = cylIconRenderingMode(mode);
