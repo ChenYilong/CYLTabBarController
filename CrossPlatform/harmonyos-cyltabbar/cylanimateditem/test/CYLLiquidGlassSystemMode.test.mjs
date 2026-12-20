@@ -25,3 +25,22 @@ test('trackSystemColorMode returns whether envProp bound the key, not a flag it 
   assert.match(body, /const bound: boolean = Environment\.envProp<ColorMode>\('colorMode', ColorMode\.LIGHT\);/);
   assert.match(body, /return CYLLiquidGlass\.systemModeBound;/);
 });
+
+// [EN] Emulator, system dark at launch: AppStorage 'colorMode' was LIGHT although `Environment.envProp` reported the key bound, and the host configuration said dark. The library therefore writes the
+//      mode of the host configuration itself, from the first component that appears and on every configuration update. [CN] 模拟器、启动时系统为深色：尽管 `Environment.envProp` 报告键已绑定、
+//      宿主配置显示为深色，AppStorage 的 'colorMode' 仍为 LIGHT。因此库自己写入宿主配置的模式，从第一个出现的组件开始，并在每次配置更新时写入。
+test('CYLLiquidGlass writes the host configuration mode into AppStorage and listens for updates', () => {
+  assert.match(source, /static followHostColorMode\(context: Context \| undefined\): void/);
+  assert.match(source, /AppStorage\.setOrCreate<number>\('colorMode', ColorMode\.DARK\)/);
+  assert.match(source, /AppStorage\.setOrCreate<number>\('colorMode', ColorMode\.LIGHT\)/);
+  assert.match(source, /onConfigurationUpdated\(config: Configuration\): void \{\s*CYLLiquidGlass\.storeSystemColorMode\(config\.colorMode\);/);
+});
+
+test('the tab bar and the animated item call followHostColorMode when they appear', () => {
+  for (const file of ['../../cyltabbar/src/main/ets/CYLTabBarController.ets', '../src/main/ets/CYLAnimatedItemView.ets']) {
+    const text = cylSourceCode(readFileSync(new URL(file, import.meta.url), 'utf8').replaceAll('\r\n', '\n'));
+    const start = text.indexOf('aboutToAppear(): void {');
+    assert.ok(start > 0, `${file} has aboutToAppear`);
+    assert.match(text.slice(start, start + 1200), /CYLLiquidGlass\.followHostColorMode\(this\.getUIContext\(\)\.getHostContext\(\)\);/, file);
+  }
+});
