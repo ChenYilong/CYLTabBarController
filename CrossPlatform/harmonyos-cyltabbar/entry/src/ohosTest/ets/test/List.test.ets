@@ -1,3 +1,4 @@
+import cylSystemColorModeTest from './CYLSystemColorMode.test';
 import cylAnimatedItemFallbackTest from './CYLAnimatedItemFallback.test';
 import cylRiveLoopPolicyTest from './CYLRiveLoopPolicy.test';
 import cylRiveOptionsTest from './CYLRiveOptions.test';
@@ -19,6 +20,8 @@ import parityBatch4Test from './ParityBatch4.test';
 import parityBatch5Test from './ParityBatch5.test';
 
 export default function testsuite() {
+  // [EN] First: the key 'colorMode' must be read before any case changes the color mode. [CN] 第一个：必须在任何用例改变颜色模式之前读取 'colorMode'。
+  cylSystemColorModeTest();
   cylAnimatedItemFallbackTest();
   cylRiveLoopPolicyTest();
   cylRiveOptionsTest();
