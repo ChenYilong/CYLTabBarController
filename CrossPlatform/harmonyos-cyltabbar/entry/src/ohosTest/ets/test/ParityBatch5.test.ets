@@ -1,6 +1,6 @@
 import { describe, it, expect } from '@ohos/hypium';
 import { Driver } from '@kit.TestKit';
-import { cylClick, cylOpenScreen, cylReadMoved, cylText } from './ParityTestSupport';
+import { cylClick, cylExpect, cylOpenScreen, cylReadMoved, cylText } from './ParityTestSupport';
 
 /** [EN] Opens the page of this suite (or keeps it when it is on screen). [CN] 打开本套件的页面（已在屏幕上则沿用）。 */
 async function cylOpenBatch5(): Promise<Driver> {
@@ -12,16 +12,87 @@ async function cylProgress(driver: Driver, id: string): Promise<number> {
   return Number(await cylText(driver, id));
 }
 
+/** [EN] The attribute `name` of a node of the component tree (`$attrs`, or the node itself), or undefined. [CN] 组件树节点的属性 `name`（在 `$attrs` 中，或在节点本身上），没有则为 undefined。 */
+function cylP5Attr(node: Object, name: string): Object | undefined {
+  const record = node as Record<string, Object>;
+  const attrs = (record['$attrs'] ?? record) as Record<string, Object>;
+  return attrs[name];
+}
+
+/** [EN] The first node of the tree below `node` (itself included) whose `id` is `id`, or undefined. [CN] `node` 之下（含自身）第一个 `id` 为 `id` 的节点，没有则为 undefined。 */
+function cylP5Find(node: Object, id: string): Object | undefined {
+  if (String(cylP5Attr(node, 'id')) === id) {
+    return node;
+  }
+  for (const child of ((node as Record<string, Object>)['$children'] ?? []) as Object[]) {
+    const found = cylP5Find(child, id);
+    if (found !== undefined) {
+      return found;
+    }
+  }
+  return undefined;
+}
+
+/** [EN] Adds to `found` the opacity of every Image below `node`, multiplied by the opacities of its ancestors from `node` on (`inherited` is the product above `node`; an `opacity` attribute that is missing counts as 1). [CN] 把 `node` 之下每个 Image 的不透明度（乘以从 `node` 起其各级祖先的不透明度；`inherited` 为 `node` 之上的乘积；缺少 `opacity` 属性按 1 计）加入 `found`。 */
+function cylP5ImageOpacities(node: Object, inherited: number, found: number[]): void {
+  const raw = cylP5Attr(node, 'opacity');
+  const own = raw === undefined ? 1 : Number(raw);
+  const opacity = inherited * (Number.isFinite(own) ? own : 1);
+  if ((node as Record<string, Object>)['$type'] === 'Image') {
+    found.push(opacity);
+  }
+  for (const child of ((node as Record<string, Object>)['$children'] ?? []) as Object[]) {
+    cylP5ImageOpacities(child, opacity, found);
+  }
+}
+
+/**
+ * [EN] The opacity the still image of the play-once item (`itemId` `cyl-p5-once`) is drawn with, read from the component tree of the test window (the icon group `cyl-p5-once-icon`): 1 while the still image is shown, 0 while the animation is shown instead.
+ *      A tree without that icon group, or without an Image in it, fails the test. The icon group's subtree is printed to the log.
+ * [CN] 只播放一次的条目（`itemId` 为 `cyl-p5-once`）的静态图片的绘制不透明度，从测试窗口的组件树（图标组 `cyl-p5-once-icon`）读取：显示静态图片时为 1，改为显示动画时为 0。
+ *      树中没有该图标组或其中没有 Image 会使测试失败。图标组的子树会打印到日志。
+ */
+function cylOnceImageOpacity(): number {
+  const uiContext = AppStorage.get<UIContext>('cylTestUIContext')!;
+  const tree = JSON.parse(uiContext.getFilteredInspectorTree(['id', 'opacity'])) as Object;
+  const icon = cylP5Find(tree, 'cyl-p5-once-icon');
+  console.info(`[ParityBatch5] once icon subtree: ${icon === undefined ? 'not found' : JSON.stringify(icon).substring(0, 1500)}`);
+  cylExpect('the component tree has the icon group cyl-p5-once-icon', icon !== undefined, 'not found');
+  const found: number[] = [];
+  cylP5ImageOpacities(icon!, 1, found);
+  cylExpect('the icon group holds an Image', found.length > 0, 'no Image in the subtree');
+  let largest = 0;
+  for (const opacity of found) {
+    largest = Math.max(largest, opacity);
+  }
+  return largest;
+}
+
+/**
+ * [EN] Restarts the play-once item and waits for its pass to end: `onAnimationEnd` ran once more (the label `cyl-p5-once-ends` grew by 1) and the still image is shown (opacity 1). Fails when it did not end within 3 s.
+ * [CN] 重新开始只播放一次的条目并等待这一遍播放结束：`onAnimationEnd` 又被调用了一次（标签 `cyl-p5-once-ends` 增加 1），且显示静态图片（不透明度为 1）。3 秒内没有结束则失败。
+ */
+async function cylRestartOnceUntilEnded(driver: Driver): Promise<void> {
+  const before = Number(await cylText(driver, 'cyl-p5-once-ends'));
+  await cylClick(driver, 'cyl-p5-once-restart');
+  const after = await cylReadMoved(driver, 'cyl-p5-once-ends', before, 3000);
+  cylExpect('the play-once pass ended: onAnimationEnd ran once more', after === before + 1, `ends ${before} -> ${after}`);
+  await driver.delayMs(300);
+  const still = cylOnceImageOpacity();
+  console.info(`[ParityBatch5] play-once item after the end: onAnimationEnd calls ${before} -> ${after}, still image opacity ${still}`);
+  cylExpect('before the call: the still image is shown after the end', still >= 0.99, `still image opacity ${still}`);
+}
+
 /**
  * [EN] `CYLAnimatedItemController.stopAnimation()`, `showAnimationLastFrame()` and `restartAnimation()`. The page,
  *      the fixture page `testability/pages/ParityBatch5` of the ohosTest module (it shows the entry app's demo content in the test ability's window), shows the progress and the playing flag of the engine players of two selected, looping
  *      Lottie items: one with `animationRestingProgress` 0.5 (`cyl-p5-*`) and one without (`cyl-p5-plain-*`, resting 0); this suite presses the
- *      buttons with the UI driver and reads them. Tolerance 0.05 of progress (Lottie rounds to whole frames).
+ *      buttons with the UI driver and reads them. A third item plays once and shows its still image when the pass ends (`cyl-p5-once-*`): two cases let it end, call `showAnimationLastFrame()` or `stopAnimation()` and read from the component tree of the test window (`getFilteredInspectorTree`) whether its still image is drawn (opacity 1) or hidden (opacity 0). Tolerance 0.05 of progress (Lottie rounds to whole frames).
  *      All cases share ONE page (opened by the first, kept for the rest) and may run in any order: every case starts by putting the item it
  *      checks into the state it needs with a button of its own, and none depends on the state a previous case left.
  * [CN] `CYLAnimatedItemController.stopAnimation()`、`showAnimationLastFrame()` 与 `restartAnimation()`。该页，即
  *      ohosTest 模块的夹具页面 `testability/pages/ParityBatch5`（在测试 ability 的窗口中显示 entry 应用的演示内容），显示两个选中、循环播放的 Lottie 条目的引擎播放器进度与播放标志：一个 `animationRestingProgress` 为 0.5（`cyl-p5-*`），
- *      一个没有（`cyl-p5-plain-*`，静止进度 0）；本套件用 UI 驱动点击按钮并读取。进度容差 0.05（Lottie 取整到帧）。
+ *      一个没有（`cyl-p5-plain-*`，静止进度 0）；本套件用 UI 驱动点击按钮并读取。第三个条目只播放一次，结束时显示静态图片（`cyl-p5-once-*`）：两个用例让它播放结束，调用 `showAnimationLastFrame()` 或 `stopAnimation()`，并从测试窗口的组件树（`getFilteredInspectorTree`）读取其静态图片是被绘制（不透明度 1）还是被隐藏（不透明度 0）。进度容差 0.05（Lottie 取整到帧）。
  *      所有用例共用同一个页面（由第一个打开，其余沿用），可任意顺序运行：每个用例先用自己的按钮把所检查的条目放入所需状态，不依赖上一个用例留下的状态。
  */
 export default function parityBatch5Test() {
@@ -109,6 +180,28 @@ export default function parityBatch5Test() {
       expect(first < 0.95).assertTrue();
       expect(Number.isFinite(first) && Number.isFinite(second)).assertTrue();
       expect(first !== second).assertTrue();
+      done();
+    });
+
+    it('showAnimationLastFrame() after a play-once pass ended on its still image shows the animation again (still image hidden)', 0, async (done: Function) => {
+      const driver = await cylOpenBatch5();
+      await cylRestartOnceUntilEnded(driver);
+      await cylClick(driver, 'cyl-p5-once-last');
+      await driver.delayMs(500);
+      const still = cylOnceImageOpacity();
+      console.info(`[ParityBatch5] play-once item after showAnimationLastFrame(): still image opacity ${still}`);
+      cylExpect('after showAnimationLastFrame(): the animation is shown again, the still image is hidden', still <= 0.01, `still image opacity ${still}`);
+      done();
+    });
+
+    it('stopAnimation() after a play-once pass ended on its still image shows the animation again (still image hidden)', 0, async (done: Function) => {
+      const driver = await cylOpenBatch5();
+      await cylRestartOnceUntilEnded(driver);
+      await cylClick(driver, 'cyl-p5-once-stop');
+      await driver.delayMs(500);
+      const still = cylOnceImageOpacity();
+      console.info(`[ParityBatch5] play-once item after stopAnimation(): still image opacity ${still}`);
+      cylExpect('after stopAnimation(): the animation is shown again, the still image is hidden', still <= 0.01, `still image opacity ${still}`);
       done();
     });
   });

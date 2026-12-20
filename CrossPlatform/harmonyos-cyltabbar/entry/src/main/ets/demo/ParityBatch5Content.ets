@@ -6,11 +6,17 @@ import { CYLAnimatedItemController, CYLAnimatedItemEngines, CYLAnimatedItemPlaye
  *      looping Lottie item with `animationRestingProgress` 0.5; the page keeps the item's engine player (`onAnimationPlayer`) and polls
  *      its `progress` and `isPlaying` into labels (ids `cyl-p5-*`) every 200 ms. The buttons call `stopAnimation()` (progress goes to the
  *      resting progress 0.5, not playing), `showAnimationLastFrame()` (progress 1, not playing) and `restartAnimation()` (plays again).
+ *      A third, selected Lottie item plays once (`animationLoops` off) and shows its still image when the pass ends (`showsImageWhenAnimationEnds`); the page counts its `onAnimationEnd` calls (id `cyl-p5-once-ends`), and its
+ *      buttons (ids `cyl-p5-once-stop`, `cyl-p5-once-last`, `cyl-p5-once-restart`) call the same three controller methods.
+ *      The labels with the ids `cyl-p5-*` carry machine-readable English text on purpose (the ohosTest parses it). They are not marked `accessibilityLevel('no')`: on the emulator the UI driver reads a label marked that way as empty text.
  *      Shown by pages/ParityBatch5 (`cylScreen parity-batch-5`) and by the ohosTest fixture page; `ParityBatch5.test` drives it with the UI driver.
  * [CN] 鸿蒙对等批次 5：`CYLAnimatedItemController` 的 `stopAnimation()` 与 `showAnimationLastFrame()`。一个选中、循环播放的 Lottie 条目，
  *      `animationRestingProgress` 为 0.5；页面保存条目的引擎播放器（`onAnimationPlayer`），每 200 ms 把其 `progress` 与 `isPlaying` 轮询写入标签
  *      （id `cyl-p5-*`）。按钮调用 `stopAnimation()`（进度回到静止进度 0.5，不播放）、`showAnimationLastFrame()`（进度 1，不播放）与
- *      `restartAnimation()`（重新播放）。由 pages/ParityBatch5（`cylScreen parity-batch-5`）与 ohosTest 的回退页面显示；`ParityBatch5.test`用 UI 驱动操作它。
+ *      `restartAnimation()`（重新播放）。第三个选中的 Lottie 条目只播放一次（`animationLoops` 关闭），播放结束时显示静态图片（`showsImageWhenAnimationEnds`）；页面统计其 `onAnimationEnd` 的调用次数（id `cyl-p5-once-ends`），
+ *      其按钮（id `cyl-p5-once-stop`、`cyl-p5-once-last`、`cyl-p5-once-restart`）调用同样的三个控制器方法。
+ *      id 为 `cyl-p5-*` 的标签有意携带可由机器解析的英文文字（ohosTest 会解析它）。它们没有标记 `accessibilityLevel('no')`：在模拟器上，UI 驱动把这样标记的标签读成空文字。
+ *      由 pages/ParityBatch5（`cylScreen parity-batch-5`）与 ohosTest 的回退页面显示；`ParityBatch5.test`用 UI 驱动操作它。
  */
 @Component
 export struct ParityBatch5Content {
@@ -18,11 +24,13 @@ export struct ParityBatch5Content {
   @State playing: string = '?';
   @State plainProgress: string = 'no player';
   @State plainPlaying: string = '?';
+  @State onceEnds: number = 0;
   @State log: string = '';
   private controller: CYLAnimatedItemController = new CYLAnimatedItemController();
   private player: CYLAnimatedItemPlayer | undefined = undefined;
   private plainController: CYLAnimatedItemController = new CYLAnimatedItemController();
   private plainPlayer: CYLAnimatedItemPlayer | undefined = undefined;
+  private onceController: CYLAnimatedItemController = new CYLAnimatedItemController();
   private timer: number = -1;
 
   aboutToAppear(): void {
@@ -142,6 +150,40 @@ export struct ParityBatch5Content {
         .accessibilityText(`${CYLLocalizedString('plain player.isPlaying')}: ${this.plainPlaying}`)
         .width('100%').padding({ left: 16 })
         Text(this.log).fontSize(12).fontColor($r('app.color.cyl_label')).id('cyl-p5-log').width('100%').padding({ left: 16, top: 12 })
+        Text(CYLLocalizedString('a third item that plays once and shows its image when the animation ends')).fontSize(13)
+          .fontColor($r('app.color.cyl_inset_caption')).margin({ top: 16, bottom: 8 })
+        CYLAnimatedItemView({
+          itemId: 'cyl-p5-once', itemTitle: CYLLocalizedString('Once'), itemAccessibilityText: CYLLocalizedString('Lottie item that plays once'), image: $r('app.media.startIcon'), animationUrl: 'lottie/green_lottie_tab_home.json',
+          iconSize: 96, isItemSelected: true, animationLoops: false, showsImageWhenAnimationEnds: true, animationSpeed: 2, controller: this.onceController,
+          onAnimationEnd: () => {
+            this.onceEnds += 1;
+          },
+        })
+          .id('cyl-p5-once-item')
+        Row({ space: 8 }) {
+          Button(CYLLocalizedString('Stop')).accessibilityText(CYLLocalizedString('Stop')).accessibilityDescription(CYLLocalizedString('Calls stopAnimation()')).id('cyl-p5-once-stop').onClick(() => {
+            this.onceController.stopAnimation();
+            this.note('once stopAnimation()');
+          })
+          Button(CYLLocalizedString('Last frame')).accessibilityText(CYLLocalizedString('Last frame')).accessibilityDescription(CYLLocalizedString('Calls showAnimationLastFrame()')).id('cyl-p5-once-last').onClick(() => {
+            this.onceController.showAnimationLastFrame();
+            this.note('once showAnimationLastFrame()');
+          })
+          Button(CYLLocalizedString('Restart')).accessibilityText(CYLLocalizedString('Restart')).accessibilityDescription(CYLLocalizedString('Calls restartAnimation()')).id('cyl-p5-once-restart').onClick(() => {
+            this.onceController.restartAnimation();
+            this.note('once restartAnimation()');
+          })
+        }
+        .margin({ top: 12 })
+        Row() {
+          Text(CYLLocalizedString('onAnimationEnd calls')).fontSize(14).width(170).fontColor($r('app.color.cyl_label'))
+          Text(`${this.onceEnds}`).fontSize(14).fontWeight(FontWeight.Bold).fontColor($r('app.color.cyl_label')).id('cyl-p5-once-ends')
+        }
+        .accessibilityGroup(true)
+        .accessibilityText(`${CYLLocalizedString('onAnimationEnd calls')}: ${this.onceEnds}`)
+        .width('100%').padding({ left: 16 }).margin({ top: 12 })
+        // [EN] The page ends with this 500 vp spacer, so no label that a case reads is within the last 500 vp of the scrolled content. [CN] 页面以这个 500 vp 的空白块结束，所以用例读取的标签都不在滚动内容最后的 500 vp 之内。
+        Column().width('100%').height(500).accessibilityLevel('no')
       }
       .width('100%')
       .padding({ bottom: 40 })
