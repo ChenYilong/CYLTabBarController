@@ -1,6 +1,8 @@
 import { describe, it, expect } from '@ohos/hypium';
 import { cylFollowSystemColorMode } from './ParityTestSupport';
 import { CYLLiquidGlass } from 'cyl-animated-item';
+import { ConfigurationConstant, common } from '@kit.AbilityKit';
+import { Driver } from '@kit.TestKit';
 import { CYLColor, cyl_updateColorMode } from 'cyl-tab-bar-controller';
 
 /**
@@ -39,6 +41,40 @@ export default function cylSystemColorModeTest() {
         expect(CYLColor.cyl_systemRedColor).assertEqual('#FF3B30');
       } finally {
         AppStorage.setOrCreate<string>('cyl_colorMode', saved ?? '');
+      }
+      done();
+    });
+    // [EN] A host mode set by the app wins: with `cyl_colorMode` 'dark' / 'light' the library leaves AppStorage 'colorMode' as it was, on a component's context and on a configuration
+    //      update; once it is unset again, the next write puts the system mode back. Runs in either system mode (the stored value is first set to the opposite of the system mode).
+    //      Measured on the Windows x86_64 emulator, OpenHarmony API 21, not on a real device.
+    // [CN] 应用设置的宿主模式优先：`cyl_colorMode` 为 'dark' / 'light' 时，库在组件的上下文与配置更新上都保持 AppStorage 的 'colorMode' 不变；再次取消设置后，下一次写入把系统模式写回。
+    //      在任一系统模式下都能运行（先把存储值设为与系统模式相反的值）。在 Windows x86_64 模拟器（OpenHarmony API 21）上测得，未在真机上。
+    it('a host mode set by the app leaves colorMode alone; unset again, the next write stores the system mode', 0, async (done: Function) => {
+      const real: number = await cylFollowSystemColorMode();
+      const system: number = real === 0 ? ColorMode.DARK : ColorMode.LIGHT;
+      const opposite: number = real === 0 ? ColorMode.LIGHT : ColorMode.DARK;
+      const uiContext = AppStorage.get<UIContext>('cylTestUIContext');
+      expect(uiContext !== undefined).assertTrue();
+      const host = uiContext!.getHostContext() as common.UIAbilityContext;
+      const saved: string | undefined = AppStorage.get<string>('cyl_colorMode');
+      try {
+        cyl_updateColorMode(real === 0 ? 1 : 0);
+        AppStorage.setOrCreate<number>('colorMode', opposite);
+        CYLLiquidGlass.trackSystemColorMode(host);
+        expect(AppStorage.get<number>('colorMode')).assertEqual(opposite);
+        // [EN] The listener: a configuration update (the app-level mode changes) must not write either. [CN] 监听器：配置更新（应用级模式变化）同样不得写入。
+        const driver = Driver.create();
+        host.getApplicationContext().setColorMode(real === 0 ? ConfigurationConstant.ColorMode.COLOR_MODE_LIGHT : ConfigurationConstant.ColorMode.COLOR_MODE_DARK);
+        await driver.delayMs(1500);
+        expect(AppStorage.get<number>('colorMode')).assertEqual(opposite);
+        cyl_updateColorMode(undefined);
+        CYLLiquidGlass.trackSystemColorMode(host);
+        host.getApplicationContext().setColorMode(ConfigurationConstant.ColorMode.COLOR_MODE_NOT_SET);
+        await driver.delayMs(1500);
+        expect(AppStorage.get<number>('colorMode')).assertEqual(system);
+      } finally {
+        AppStorage.setOrCreate<string>('cyl_colorMode', saved ?? '');
+        await cylFollowSystemColorMode();
       }
       done();
     });

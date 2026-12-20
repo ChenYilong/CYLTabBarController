@@ -20,7 +20,7 @@ test('the registration also runs once when the module is loaded, after the class
 });
 
 test('trackSystemColorMode returns whether envProp bound the key, not a flag it set itself', () => {
-  const start = source.indexOf('static trackSystemColorMode()');
+  const start = source.indexOf('static trackSystemColorMode(');
   const body = source.slice(start, source.indexOf('\n  }\n', start));
   assert.match(body, /const bound: boolean = Environment\.envProp<ColorMode>\('colorMode', ColorMode\.LIGHT\);/);
   assert.match(body, /return CYLLiquidGlass\.systemModeBound;/);
@@ -30,17 +30,57 @@ test('trackSystemColorMode returns whether envProp bound the key, not a flag it 
 //      mode of the host configuration itself, from the first component that appears and on every configuration update. [CN] 模拟器、启动时系统为深色：尽管 `Environment.envProp` 报告键已绑定、
 //      宿主配置显示为深色，AppStorage 的 'colorMode' 仍为 LIGHT。因此库自己写入宿主配置的模式，从第一个出现的组件开始，并在每次配置更新时写入。
 test('CYLLiquidGlass writes the host configuration mode into AppStorage and listens for updates', () => {
-  assert.match(source, /static followHostColorMode\(context: Context \| undefined\): void/);
+  assert.match(source, /static trackSystemColorMode\(context\?: Context\): boolean/);
   assert.match(source, /AppStorage\.setOrCreate<number>\('colorMode', ColorMode\.DARK\)/);
   assert.match(source, /AppStorage\.setOrCreate<number>\('colorMode', ColorMode\.LIGHT\)/);
-  assert.match(source, /onConfigurationUpdated\(config: Configuration\): void \{\s*CYLLiquidGlass\.storeSystemColorMode\(config\.colorMode\);/);
+  assert.match(source, /onConfigurationUpdated\(config: Configuration\): void \{\s*cylStoreSystemColorMode\(config\.colorMode\);/);
 });
 
-test('the tab bar and the animated item call followHostColorMode when they appear', () => {
+// [EN] No new exported name: the follow and store steps are module-private functions, and nothing of the class besides trackSystemColorMode(context?) is new. [CN] 没有新的导出名称：
+//      跟随与写入两步是模块私有函数，类中除 trackSystemColorMode(context?) 外没有新增成员。
+test('followHostColorMode and storeSystemColorMode are not public statics', () => {
+  assert.doesNotMatch(source, /static\s+(followHostColorMode|storeSystemColorMode)/);
+  assert.match(source, /^function cylFollowHostColorMode\(context: Context\): void/m);
+  assert.match(source, /^function cylStoreSystemColorMode\(mode: number \| undefined\): void/m);
+  assert.doesNotMatch(source, /^export (function|const|let)/m);
+});
+
+// [EN] A host-set cyl_colorMode wins: the write reads the key at the moment of each write (the listener too), never once. [CN] 宿主设置的 cyl_colorMode 优先：每次写入的当下读取该键（监听器也是），不是只读一次。
+test('the write is skipped while cyl_colorMode is dark or light, read at the moment of the write', () => {
+  const start = source.indexOf('function cylStoreSystemColorMode');
+  const body = source.slice(start, source.indexOf('\n}\n', start));
+  assert.match(body, /const host: string \| undefined = AppStorage\.get<string>\('cyl_colorMode'\);/);
+  assert.match(body, /if \(host === 'dark' \|\| host === 'light'\) \{\s*return;\s*\}/);
+  assert.ok(body.indexOf("AppStorage.get<string>('cyl_colorMode')") < body.indexOf('AppStorage.setOrCreate'), 'read before write');
+  const listener = source.slice(source.indexOf('const CYL_COLOR_MODE_LISTENER'));
+  assert.doesNotMatch(listener, /cyl_colorMode/, 'the listener goes through the one writer');
+});
+
+test('the environment listener is registered once, only after the registration succeeded', () => {
+  const start = source.indexOf('function cylFollowHostColorMode');
+  const body = source.slice(start, source.indexOf('\n}\n', start));
+  assert.equal(body.split("on('environment'").length - 1, 1);
+  assert.match(body, /if \(!cylHostColorModeListening\) \{\s*context\.getApplicationContext\(\)\.on\('environment', CYL_COLOR_MODE_LISTENER\);\s*cylHostColorModeListening = true;/);
+  const raw = readFileSync(new URL('../src/main/ets/CYLLiquidGlass.ets', import.meta.url), 'utf8');
+  assert.match(raw, /lives for the\s+\*\s+whole app \(it is never removed\)/);
+  assert.match(raw, /从不移除/);
+  assert.doesNotMatch(source, /\.off\('environment'/);
+});
+
+test('the doc says where it was measured', () => {
+  const raw = readFileSync(new URL('../src/main/ets/CYLLiquidGlass.ets', import.meta.url), 'utf8');
+  assert.match(raw, /Windows x86_64 emulator \(OpenHarmony API 21, not on a real device\)/);
+  assert.match(raw, /Windows x86_64 模拟器（OpenHarmony API 21，未在真机上）/);
+});
+
+test('the tab bar and the animated item pass their host context to trackSystemColorMode in aboutToAppear, once', () => {
   for (const file of ['../../cyltabbar/src/main/ets/CYLTabBarController.ets', '../src/main/ets/CYLAnimatedItemView.ets']) {
     const text = cylSourceCode(readFileSync(new URL(file, import.meta.url), 'utf8').replaceAll('\r\n', '\n'));
     const start = text.indexOf('aboutToAppear(): void {');
     assert.ok(start > 0, `${file} has aboutToAppear`);
-    assert.match(text.slice(start, start + 1200), /CYLLiquidGlass\.followHostColorMode\(this\.getUIContext\(\)\.getHostContext\(\)\);/, file);
+    const body = text.slice(start, text.indexOf('\n  }\n', start));
+    assert.equal(body.split('CYLLiquidGlass.trackSystemColorMode(').length - 1 <= 1, true, `${file}: one call`);
+    assert.match(body, /CYLLiquidGlass\.trackSystemColorMode\(this\.getUIContext\(\)\.getHostContext\(\)\);/, file);
+    assert.doesNotMatch(text, /followHostColorMode/, file);
   }
 });
