@@ -21,10 +21,18 @@ test('the configuration reads both dark image keys of a tab into darkImage and d
   assert.match(source, /darkSelectedImage:\s*typeof darkSelectedImage === 'string'/);
 });
 
+// [EN] An empty string is unset, as on iOS (`cylGetImage` of "" is nil) and Android (no drawable named ""): the resolver is not called for it. [CN] 空字符串视为未设置（与 iOS、Android 相同）：不再调用解析器。
+test('an empty dark image string is unset, for both dark keys', () => {
+  const source = read('src/main/ets/CYLTabBarConfiguration.ets');
+  assert.match(source, /darkImage:\s*typeof darkImage === 'string' && darkImage\.length > 0 \?/);
+  assert.match(source, /darkSelectedImage:\s*typeof darkSelectedImage === 'string' && darkSelectedImage\.length > 0 \?/);
+});
+
+// [EN] The values equal the configuration keys they are named after. [CN] 常量的值等于其名称对应的配置键。
 test('CYLTabBarItem.ets exports the two constants and Index.ets re-exports them', () => {
   const item = read('src/main/ets/CYLTabBarItem.ets');
-  assert.match(item, /export const CYLTabBarItemDarkImage: string = 'darkImage';/);
-  assert.match(item, /export const CYLTabBarItemSelectedDarkImage: string = 'darkSelectedImage';/);
+  assert.match(item, /export const CYLTabBarItemDarkImage: string = 'CYLTabBarItemDarkImage';/);
+  assert.match(item, /export const CYLTabBarItemSelectedDarkImage: string = 'CYLTabBarItemSelectedDarkImage';/);
   const index = read('Index.ets');
   assert.match(index, /CYLTabBarItemDarkImage, CYLTabBarItemSelectedDarkImage/);
 });
