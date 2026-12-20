@@ -1,7 +1,7 @@
 import { AbilityConstant, ConfigurationConstant, UIAbility, Want } from '@kit.AbilityKit';
 import { window } from '@kit.ArkUI';
 import { Configuration } from '@kit.AbilityKit';
-import { cyl_updateColorMode, cyl_simulateMemoryWarning, cyl_setLocalizationContext, CYLSetLocalizationLanguage } from 'cyl-tab-bar-controller';
+import { cyl_updateColorMode, cyl_simulateMemoryWarning, cyl_setLocalizationContext, CYLSetLocalizationLanguage, CYLThemeManagerCenter } from 'cyl-tab-bar-controller';
 
 /**
  * [EN] The example's ability: one window showing pages/Index (the tab bar controller of the Objective-C Example).
@@ -9,11 +9,21 @@ import { cyl_updateColorMode, cyl_simulateMemoryWarning, cyl_setLocalizationCont
  */
 export default class EntryAbility extends UIAbility {
   onCreate(want: Want, launchParam: AbilityConstant.LaunchParam): void {
-    cyl_updateColorMode(this.context.config.colorMode);
+    this.cylFollowColorMode(this.context.config.colorMode);
     cyl_setLocalizationContext(this.context);
     this.cylApplyLaunchLanguage(want);
     this.cylApplyLaunchColorMode(want);
     this.cylStoreLaunchOptions(want);
+  }
+
+  /**
+   * [EN] Records the color mode for the tab bars (cyl_updateColorMode) and lets every theme manager that follows the system pick the skin of that mode
+   *      (CYLThemeManagerCenter.updateThemesForTraitCollection, as iOS does on a trait change).
+   * [CN] 为 TabBar 记录颜色模式（cyl_updateColorMode），并让每个跟随系统的主题管理器选择该模式的皮肤（CYLThemeManagerCenter.updateThemesForTraitCollection，与 iOS 在 trait 变化时相同）。
+   */
+  private cylFollowColorMode(colorMode: number | undefined): void {
+    cyl_updateColorMode(colorMode);
+    CYLThemeManagerCenter.updateThemesForTraitCollection(colorMode === ConfigurationConstant.ColorMode.COLOR_MODE_DARK ? 'dark' : 'light');
   }
 
   /**
@@ -26,7 +36,7 @@ export default class EntryAbility extends UIAbility {
     if (mode === 'dark' || mode === 'light') {
       this.context.getApplicationContext().setColorMode(mode === 'dark' ? ConfigurationConstant.ColorMode.COLOR_MODE_DARK
         : ConfigurationConstant.ColorMode.COLOR_MODE_LIGHT);
-      cyl_updateColorMode(mode === 'dark' ? ConfigurationConstant.ColorMode.COLOR_MODE_DARK : ConfigurationConstant.ColorMode.COLOR_MODE_LIGHT);
+      this.cylFollowColorMode(mode === 'dark' ? ConfigurationConstant.ColorMode.COLOR_MODE_DARK : ConfigurationConstant.ColorMode.COLOR_MODE_LIGHT);
     }
   }
 
@@ -80,7 +90,7 @@ export default class EntryAbility extends UIAbility {
 
   /** [EN] Item 54: follow the system's dark / light mode. [CN] 第 54 项：跟随系统深色 / 浅色模式。 */
   onConfigurationUpdate(config: Configuration): void {
-    cyl_updateColorMode(config.colorMode);
+    this.cylFollowColorMode(config.colorMode);
     this.cylUpdateSystemBars(config.colorMode);
   }
 
