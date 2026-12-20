@@ -158,7 +158,9 @@ export const CYLRestoreTabBarStorageKey: string = 'cyl_restoreTabBar';
  *      from its value, so with several opt-out controllers the last writer wins. When a controller that wrote a non-zero value goes away, the key goes back to the value
  *      of the most recent surviving writer, or to 0, unless another controller has changed it since. With several controllers alive the key holds ONE value for the
  *      whole app (a hidden page of a router stack that has an opt-out controller is a live owner too), so a host should pad with the key only when its own page's
- *      controller has `drawsPagesUnderTabBar` true; the callback carries the controller's own value.
+ *      controller has `drawsPagesUnderTabBar` true; the callback carries the controller's own value. A controller makes its first report before the bar has been laid
+ *      out, so an opt-out controller reports 0 until its first layout. A report that arrives after the controller has gone away is not ruled out and has not been tested.
+ *      Without a test: the keyboard factor, rotation and a start with a hidden bar.
  * [CN] AppStorage 键（常量 `CYLBottomOverlayInsetStorageKey`，存储的字符串为 `cyl_bottomOverlayInset`；单位 vp）：TabBar 覆盖页面的高度。
  *      控制器启动时若键不存在则以 0 创建它，之后每次变化都更新：`drawsPagesUnderTabBar` 为 true 且 FlatDesign 或液态玻璃的 TabBar 显示时，为 TabBar 的高度
  *      （不含凸起加号按钮的凸出部分；液态玻璃缩小成球时为球的高度），与默认模式在页面底部保留的数值相同；页面止于 TabBar 之上时为 0（默认模式、默认与系统样式、
@@ -166,7 +168,8 @@ export const CYLRestoreTabBarStorageKey: string = 'cyl_restoreTabBar';
  *      此键每个 App 只有一个。默认模式的控制器在键不存在时以 0 创建它，从不覆盖其他控制器写入的值，只改变它自己写入的值（自己从选择加入切换到默认模式时：键取仍存活的最近选择加入的控制器的值，没有则为 0）。
  *      选择加入的控制器只要键与其值不同就写入，因此有多个选择加入的控制器时以最后写入者为准。写入过非零值的控制器消失时，键回到仍存活的最近写入者的值或 0，
  *      除非此后已被其他控制器改写。有多个控制器存活时，键对整个 App 只有一个值（路由栈中带有选择加入控制器的隐藏页面同样是存活的拥有者），因此宿主只应在自己页面的控制器
- *      `drawsPagesUnderTabBar` 为 true 时用此键设置内边距；回调携带的是控制器自己的值。
+ *      `drawsPagesUnderTabBar` 为 true 时用此键设置内边距；回调携带的是控制器自己的值。控制器在 TabBar 布局之前就做第一次报告，因此选择加入的控制器在第一次布局之前报告 0。
+ *      控制器消失之后才到达的报告不能排除，也没有测试过。没有测试的情形：键盘因素、旋转、TabBar 隐藏时启动。
  */
 export const CYLBottomOverlayInsetStorageKey: string = 'cyl_bottomOverlayInset';
 
@@ -421,15 +424,16 @@ export struct CYLTabBarController {
    *      minimized Liquid Glass ball, the ball's height), so the last row of a long page is never covered and the host needs no code. true: the pages reach under
    *      the bar and the host keeps the end of its scrollable content clear itself with the number reported through `CYLBottomOverlayInsetStorageKey` /
    *      `onBottomOverlayInsetChange` (for example `contentEndOffset(16 + inset)` of a List). The Default and System pages end above the bar in both
-   *      modes. Changing it at run time lays the pages out again and reports the inset again. Neither platform library has such a switch: true is what
+   *      modes. Changing it at run time lays the pages out again and reports the inset again. Neither platform library has such a switch. Android: true is what
    *      Android always does for these two styles (the style renderer's read-only flag of the same name, constant per style, and the pages get the bar height
-   *      as a window inset); false is what the iOS FlatDesign does (it pads the pages by `additionalSafeAreaInsets.bottom` = the tab bar height).
+   *      as a window inset). iOS: false matches the padding of the iOS FlatDesign, which pads the pages by the tab bar's height (`additionalSafeAreaInsets.bottom`);
+   *      on iOS the pages still draw behind the blur, on HarmonyOS they stop at the bar's top edge.
    * [CN] `drawsPagesUnderTabBar`：FlatDesign 与液态玻璃样式的页面是否在 TabBar 下方占满全高，使内容在玻璃后面滚动。
    *      false（默认）：每个页面止于 TabBar 的上边缘（页面底部保留 TabBar 的高度；液态玻璃缩小成球时为球的高度），长页面的最后一行不会被遮住，宿主无需任何代码。
    *      true：页面延伸到 TabBar 下方，宿主用 `CYLBottomOverlayInsetStorageKey` / `onBottomOverlayInsetChange` 报告的数值自己为可滚动内容的末尾留出空间
    *      （例如 List 的 `contentEndOffset(16 + inset)`）。默认与系统样式的页面在两种模式下都止于 TabBar 之上。运行时改变它会重新布局页面并重新报告内边距。
-   *      两个平台库都没有这样的开关：true 对应 Android 对这两种样式一直所做的（样式渲染器中同名的只读标志，每种样式固定，页面以窗口内边距得到 TabBar 高度）；
-   *      false 对应 iOS FlatDesign 所做的（用 `additionalSafeAreaInsets.bottom` = TabBar 高度为页面设置内边距）。
+   *      两个平台库都没有这样的开关。Android：true 对应 Android 对这两种样式一直所做的（样式渲染器中同名的只读标志，每种样式固定，页面以窗口内边距得到 TabBar 高度）。
+   *      iOS：false 的内边距与 iOS FlatDesign 一致，后者按 TabBar 的高度为页面设置内边距（`additionalSafeAreaInsets.bottom`）；在 iOS 上页面仍绘制在模糊之后，在 HarmonyOS 上页面止于 TabBar 的上边缘。
    */
   @Prop @Watch('cylReportBottomOverlayInset') drawsPagesUnderTabBar: boolean = false;
   /**
