@@ -192,3 +192,37 @@ test('release does not mutate the registry it was given', () => {
   assert.equal(owners.length, 1);
   assert.equal(r.owners.length, 0);
 });
+
+test('three owners leave newest first: each release restores the value of the newest survivor', () => {
+  const w = world();
+  w.optOut(1, 85);
+  w.optOut(2, 56);
+  w.optOut(3, 40);
+  assert.equal(w.key, 40);
+  w.leave(3);
+  assert.equal(w.key, 56);
+  w.leave(2);
+  assert.equal(w.key, 85);
+  w.leave(1);
+  assert.equal(w.key, 0);
+});
+
+test('an owner that reports again is the newest: when the other one leaves, the key goes to its value', () => {
+  const w = world();
+  w.optOut(1, 85);
+  w.optOut(2, 56);
+  w.optOut(1, 85);
+  assert.equal(w.key, 85);
+  w.leave(1);
+  assert.equal(w.key, 56);
+});
+
+test('the middle of three owners leaving while the key holds the newest value leaves the key untouched', () => {
+  const w = world();
+  w.optOut(1, 85);
+  w.optOut(2, 56);
+  w.optOut(3, 40);
+  w.leave(2);
+  assert.equal(w.key, 40);
+  assert.equal(w.owners.length, 2);
+});
