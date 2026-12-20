@@ -47,6 +47,12 @@ export default function cylSystemColorModeTest() {
     // [EN] A host mode set by the app wins: with `cyl_colorMode` 'dark' / 'light' the library leaves AppStorage 'colorMode' as it was, on a component's context and on a configuration
     //      update; once it is unset again, the next write puts the system mode back. Runs in either system mode (the stored value is first set to the opposite of the system mode).
     //      Measured on the Windows x86_64 emulator, OpenHarmony API 21, not on a real device.
+    //      What it proves and what not: the context call and the final write (unset again, then the app-level mode returns to NOT_SET) are real assertions that fail on a writer which ignores the host mode or never writes.
+    //      The step after the app-level `setColorMode` to the opposite mode would also pass if the configuration update never reached the listener (an unchanged key is what it expects), so it does not prove
+    //      that the listener skips; the Node cases (CYLLiquidGlassHostMode.test.mjs) prove the listener logic. The context cast `as common.UIAbilityContext` is checked only by the ArkTS compiler.
+    // [CN] 能证明与不能证明的：传入上下文的调用，以及最后的写入（再次取消设置，应用级模式回到 NOT_SET）是真正的断言，忽略宿主模式或从不写入的写入者会使它们失败。
+    //      应用级 `setColorMode` 设为相反模式之后的那一步，在配置更新从未到达监听器时同样会通过（它期望键不变），因此它不能证明监听器会跳过；监听器的逻辑由 Node 用例
+    //      （CYLLiquidGlassHostMode.test.mjs）证明。上下文转换 `as common.UIAbilityContext` 只由 ArkTS 编译器检查。
     // [CN] 应用设置的宿主模式优先：`cyl_colorMode` 为 'dark' / 'light' 时，库在组件的上下文与配置更新上都保持 AppStorage 的 'colorMode' 不变；再次取消设置后，下一次写入把系统模式写回。
     //      在任一系统模式下都能运行（先把存储值设为与系统模式相反的值）。在 Windows x86_64 模拟器（OpenHarmony API 21）上测得，未在真机上。
     it('a host mode set by the app leaves colorMode alone; unset again, the next write stores the system mode', 0, async (done: Function) => {
