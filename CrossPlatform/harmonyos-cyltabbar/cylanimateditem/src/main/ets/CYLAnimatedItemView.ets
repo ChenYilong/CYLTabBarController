@@ -635,9 +635,11 @@ export struct CYLAnimatedItemView {
    * [EN] Whether a play-once animation (`animationLoops` off) is replaced by the still image when it ends (iOS / Android
    *      `showsImageWhenAnimationEnds`): the animation is hidden and `selectedImage` / `image` (else the placeholder)
    *      shows. Off by default, so the last frame stays. The next play (a restart, a new selection) shows the animation
-   *      again. Needs an engine that reports the end (`CYLAnimatedItemAnimationContext.onEnded`: Lottie and SVGA in cyltabbar).
+   *      again, and so do `stopAnimation()` and `showAnimationLastFrame()` of the controller; with `drivesAnimationPlayback` false or an own `animationBuilder`
+   *      they only show it again (un-hide it) and do not move the player. Needs an engine that reports the end (`CYLAnimatedItemAnimationContext.onEnded`: Lottie and SVGA in cyltabbar).
    * [CN] 只播放一次的动画（`animationLoops` 关闭）结束时是否换成静态图片（iOS / Android 的 `showsImageWhenAnimationEnds`）：隐藏动画，
-   *      显示 `selectedImage` / `image`（没有时为占位图）。默认关闭，保留最后一帧。下一次播放（重播、重新选中）重新显示动画。需要能报告结束的引擎
+   *      显示 `selectedImage` / `image`（没有时为占位图）。默认关闭，保留最后一帧。下一次播放（重播、重新选中）重新显示动画，控制器的 `stopAnimation()` 与 `showAnimationLastFrame()` 也会；`drivesAnimationPlayback` 为 false 或使用自己的
+   *      `animationBuilder` 时它们只重新显示动画（取消隐藏），不移动播放器。需要能报告结束的引擎
    *      （`CYLAnimatedItemAnimationContext.onEnded`：cyltabbar 中的 Lottie 与 SVGA）。
    */
   @Prop @Watch('cylEndImageDidChange') showsImageWhenAnimationEnds: boolean = false;
