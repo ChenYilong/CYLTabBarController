@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, afterEach } from '@ohos/hypium';
+import { describe, it, expect, beforeAll, beforeEach, afterAll } from '@ohos/hypium';
 import { CYLTabBarConfiguration, CYLTabBarImageResolver } from 'cyl-tab-bar-controller';
 
 function cylStyle(themes: Record<string, Object>, base: string, dark: string, darkMode: boolean): string {
@@ -17,13 +17,16 @@ function cylStyle(themes: Record<string, Object>, base: string, dark: string, da
  */
 export default function cylSkinUserInterfaceStyleTest() {
   describe('CYLSkinUserInterfaceStyle', () => {
-    // [EN] The image resolver is global: the test sets the identity resolver it relies on and restores the previous one. [CN] 图片解析器是全局的：测试设置自己依赖的恒等解析器，并在结束后恢复原值。
+    // [EN] The image resolver is global: it is captured once before the cases and restored after all of them (an afterEach does not run after a failed case); each case starts with the identity resolver it relies on.
+    // [CN] 图片解析器是全局的：在所有用例之前只捕获一次，并在全部结束后恢复（用例失败后 afterEach 不会执行）；每个用例以其依赖的恒等解析器开始。
     let savedResolver: CYLTabBarImageResolver = CYLTabBarConfiguration.imageResolver;
-    beforeEach(() => {
+    beforeAll(() => {
       savedResolver = CYLTabBarConfiguration.imageResolver;
+    });
+    beforeEach(() => {
       CYLTabBarConfiguration.imageResolver = (name: string) => name;
     });
-    afterEach(() => {
+    afterAll(() => {
       CYLTabBarConfiguration.imageResolver = savedResolver;
     });
     it('a configuration item reads CYLTabBarItemDarkImage and CYLTabBarItemSelectedDarkImage', 0, () => {
