@@ -16,7 +16,7 @@ interface GalleryParams {
 // [EN] Each title goes through cyl_localizationKey so that scripts/harmonyos-l10n.py collects it; the key is the English title.
 // [CN] 每个标题都经过 cyl_localizationKey，脚本 scripts/harmonyos-l10n.py 由此收集它；key 就是英文标题。
 const TITLES: string[] = [cyl_localizationKey('Home'), cyl_localizationKey('Video'), cyl_localizationKey('Photo'), cyl_localizationKey('Message'),
-  cyl_localizationKey('Me'), cyl_localizationKey('Favor'), cyl_localizationKey('Shop'), cyl_localizationKey('Read')];
+  cyl_localizationKey('Me'), cyl_localizationKey('Favor'), cyl_localizationKey('Shop'), cyl_localizationKey('Reading')];
 // [EN] One distinct icon per title (home, video, photo, message, me, favor, shop, read). The iOS gallery also has eight distinct SF Symbols, six of which show the same things (house, camera, heart, person, message, cart); Video and Read take the places of the iOS tabs Find and Cardboard. A bar shows the first N entries, N being the tab count of its scene (3, 4, 5 or 8).
 // [CN] 每个标题一个不同的图标（首页、视频、照片、消息、我的、收藏、商店、阅读）。iOS 画廊同样有八个不同的 SF Symbol，其中六个表示相同的事物（房子、相机、爱心、人像、消息、购物车）；视频与阅读取代了 iOS 的 Find 与 Cardboard 两个 Tab。Tab 栏取前 N 项，N 为其场景的 Tab 数（3、4、5 或 8）。
 const ICONS: Resource[] = [$r('app.media.home_normal'), $r('app.media.video_normal'), $r('app.media.camera_normal'),
