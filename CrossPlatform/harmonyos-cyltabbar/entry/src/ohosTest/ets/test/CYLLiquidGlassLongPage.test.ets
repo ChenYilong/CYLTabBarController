@@ -1,0 +1,343 @@
+import { describe, it, expect } from '@ohos/hypium';
+import { Driver, ON, Component, Rect, DisplayRotation } from '@kit.TestKit';
+import { display } from '@kit.ArkUI';
+
+/**
+ * [EN] Shows the fixture page `testability/pages/LiquidGlassLongPage` (the content of pages/LiquidGlassLongPage) in the test ability's window through its
+ *      router, unless its Scroll page is already on screen, and returns the UI driver.
+ * [CN] 通过路由在测试 Ability 的窗口中显示回退页面 `testability/pages/LiquidGlassLongPage`（pages/LiquidGlassLongPage 的内容），除非其 Scroll 页已在屏幕上；
+ *      返回 UI 驱动。
+ */
+async function cylOpenLongPage(): Promise<Driver> {
+  const driver = Driver.create();
+  const probe = await driver.findComponent(ON.id('cyl-lg-scroll'));
+  if (probe === null || probe === undefined) {
+    const uiContext = AppStorage.get<UIContext>('cylTestUIContext');
+    expect(uiContext !== undefined).assertTrue();
+    await uiContext!.getRouter().pushUrl({ url: 'testability/pages/LiquidGlassLongPage' });
+    await driver.delayMs(2000);
+  }
+  return driver;
+}
+
+async function cylFind(driver: Driver, id: string): Promise<Component> {
+  const component = await driver.findComponent(ON.id(id));
+  if (component === null || component === undefined) {
+    console.info(`[CYLLiquidGlassLongPage] component ${id} not found`);
+  }
+  expect(component !== null && component !== undefined).assertTrue();
+  return component;
+}
+
+/** [EN] Swipes the scroll container `id` up until its content has reached the end. [CN] 向上滑动滚动容器 `id`，直到内容到达末尾。 */
+async function cylScrollToEnd(driver: Driver, id: string, swipes: number = 3): Promise<void> {
+  const container = await cylFind(driver, id);
+  const bounds: Rect = await container.getBounds();
+  const height = bounds.bottom - bounds.top;
+  // [EN] x = 40 px from the left edge: a swipe that starts on a row may be taken by it. [CN] 距左边缘 40 px：从行上开始的滑动可能被该行吞掉。
+  for (let i = 0; i < swipes; i++) {
+    await driver.swipe(bounds.left + 40, Math.round(bounds.top + height * 0.85), bounds.left + 40, Math.round(bounds.top + height * 0.1), 8000);
+  }
+  await driver.delayMs(500);
+}
+
+/** [EN] Switches the switch `id` when it is not in the state `on`. [CN] 开关 `id` 不是状态 `on` 时切换它。 */
+async function cylSetSwitch(driver: Driver, id: string, on: boolean): Promise<void> {
+  const toggle = await cylFind(driver, id);
+  if ((await toggle.isChecked()) !== on) {
+    await toggle.click();
+    await driver.delayMs(800);
+  }
+  // [EN] The precondition of the case: the switch is in the state asked for, or the case fails. [CN] 用例的前置条件：开关处于要求的状态，否则用例失败。
+  expect((await (await cylFind(driver, id)).isChecked()) === on).assertTrue();
+}
+
+/** [EN] Presses the style button until its label ends with `name` (LiquidGlass, Default, System). [CN] 点击样式按钮，直到其标签以 `name` 结尾。 */
+async function cylSetStyle(driver: Driver, name: string): Promise<void> {
+  for (let i = 0; i < 3; i++) {
+    const text = await (await cylFind(driver, 'cyl-lg-style')).getText();
+    if (text.endsWith(name)) {
+      return;
+    }
+    await (await cylFind(driver, 'cyl-lg-style')).click();
+    await driver.delayMs(800);
+  }
+  // [EN] The precondition of the case: the label ends with the style asked for, or the case fails. [CN] 用例的前置条件：标签以要求的样式结尾，否则用例失败。
+  expect((await (await cylFind(driver, 'cyl-lg-style')).getText()).endsWith(name)).assertTrue();
+}
+
+/** [EN] The demo's start state: Liquid Glass, no plus button, no minimizing, the Home tab. [CN] 演示的初始状态：液态玻璃、无加号按钮、不缩小、首页 Tab。 */
+async function cylReset(driver: Driver, style: string, flat: boolean, plus: boolean, tab: string): Promise<void> {
+  await cylSetSwitch(driver, 'cyl-lg-hidden', false);
+  await cylSetSwitch(driver, 'cyl-lg-minimize', false);
+  await cylSetSwitch(driver, 'cyl-lg-flat', flat);
+  await cylSetStyle(driver, style);
+  await cylSetSwitch(driver, 'cyl-lg-plus', plus);
+  await (await cylFind(driver, `cyl-tab-${tab}`)).click();
+  await driver.delayMs(800);
+  // [EN] The precondition of the case: the raised plus button is on screen exactly when the case asks for it. [CN] 用例的前置条件：凸起的加号按钮恰好在用例要求时显示。
+  const plusButton = await driver.findComponent(ON.id('cyl-plus-button'));
+  expect((plusButton !== null && plusButton !== undefined) === plus).assertTrue();
+}
+
+/**
+ * [EN] The bottom of the component `lastRowId` and the top of the bar, in px (`cyl-tab-bar-container`; it is the bar the user sees in every style).
+ * [CN] 组件 `lastRowId` 的底部与 TabBar 的顶部，单位 px（`cyl-tab-bar-container`，各样式下用户看到的 TabBar）。
+ */
+async function cylRowBottomAndBarTop(driver: Driver, lastRowId: string): Promise<number[]> {
+  const row: Rect = await (await cylFind(driver, lastRowId)).getBounds();
+  const barTop: number = (await (await cylFind(driver, 'cyl-tab-bar-container')).getBounds()).top;
+  console.info(`[CYLLiquidGlassLongPage] ${lastRowId}: bottom ${row.bottom} px, bar top ${barTop} px`);
+  return [row.bottom, barTop];
+}
+
+/**
+ * [EN] The measured top of the bar's container, in px: the minimized ball keeps the container's height and moves it down instead.
+ * [CN] TabBar 容器的实测顶部，单位 px：缩小成球后容器高度不变，而是整体下移。
+ */
+async function cylBarContainerTop(driver: Driver): Promise<number> {
+  return (await (await cylFind(driver, 'cyl-tab-bar-container')).getBounds()).top;
+}
+
+/**
+ * [EN] Asserts the last row's bottom is at or above the bar's top (no part of it under the bar) and the gap between them is 0 to 2 vp: the
+ *      last row can be scrolled up to the bar, and there is no strip between the content and the bar (the raised plus button takes no
+ *      part, it rises over the content).
+ * [CN] 断言最后一行的底部不低于 TabBar 顶部（没有任何部分在 TabBar 之下），且两者间距为 0 到 2 vp：最后一行可以滚动到 TabBar 处，
+ *      内容与 TabBar 之间没有空白带（凸起的加号按钮不参与，它盖在内容之上）。
+ */
+function cylAssertRowAtBarTop(measure: number[]): void {
+  const gap: number = measure[1] - measure[0];
+  const density: number = display.getDefaultDisplaySync().densityPixels;
+  console.info(`[CYLLiquidGlassLongPage] gap ${gap} px = ${gap / density} vp`);
+  expect(gap >= 0 && gap <= 2 * density).assertTrue();
+}
+
+/** [EN] Scrolls `scrollId` to its end and asserts the last row ends at the bar top. [CN] 滚动到末尾并断言最后一行止于 TabBar 顶部。 */
+async function cylAssertEndsAboveBar(driver: Driver, scrollId: string, lastRowId: string, swipes: number = 3): Promise<void> {
+  await cylScrollToEnd(driver, scrollId, swipes);
+  cylAssertRowAtBarTop(await cylRowBottomAndBarTop(driver, lastRowId));
+}
+
+/**
+ * [EN] The bar is hidden (hidden by the app, or hidden while the pages scroll): nothing is kept free, the last row ends at the bottom of the
+ *      scroll container within 2 vp and reaches at least the default bar height (56 vp) below where the bar was (`barTop`, px).
+ * [CN] TabBar 隐藏（App 隐藏，或页面滚动时隐藏）：不保留空间，最后一行止于滚动容器底部（误差 2 vp），并且到达原来 TabBar 所在位置（`barTop`，px）
+ *      之下至少默认 TabBar 高度（56 vp）。
+ */
+async function cylAssertReachesBottom(driver: Driver, scrollId: string, lastRowId: string, barTop: number, swipes: number = 3): Promise<void> {
+  await cylScrollToEnd(driver, scrollId, swipes);
+  const row: Rect = await (await cylFind(driver, lastRowId)).getBounds();
+  const view: Rect = await (await cylFind(driver, scrollId)).getBounds();
+  const density: number = display.getDefaultDisplaySync().densityPixels;
+  console.info(`[CYLLiquidGlassLongPage] hidden bar: ${lastRowId} bottom ${row.bottom} px, container bottom ${view.bottom} px, bar was at ${barTop} px`);
+  expect(row.bottom >= barTop + 56 * density).assertTrue();
+  expect(Math.abs(view.bottom - row.bottom) <= 2 * density).assertTrue();
+}
+
+/**
+ * [EN] The last row of a long page can always be scrolled up to the bar's top edge, whatever the bar style: a vertical Scroll, a List, a Grid and a WaterFlow page of
+ *      24 rows or cells taller than the screen are swiped to their end, in the Liquid Glass, FlatDesign, Default and System styles, with and without the raised
+ *      plus button (the plus button takes no part: the last row bottom is 0 to 2 vp above the bar top), after a live style switch, while the bar is a minimized ball and after it is restored, after a
+ *      tab switch and, when the display can rotate, in landscape. The first case sets nothing: it runs on the demo's start state, so it fails when the
+ *      controller does not keep the bar's height free at the bottom of its pages. The check is the bounds of the last row against the bar, not pixels.
+ * [CN] 很长页面的最后一行始终可以滚动到 TabBar 的上边缘，与 TabBar 样式无关：竖向 Scroll、List、Grid 与 WaterFlow 页面（各 24 行或 24 格，高于屏幕）滑到末尾，
+ *      样式为液态玻璃、FlatDesign、默认与系统，有无凸起的加号按钮（加号按钮不参与：最后一行底部在 TabBar 顶部之上 0 到 2 vp），实时切换样式后，TabBar 缩成球时与恢复后，切换 Tab 后，
+ *      显示可旋转时还有横屏。第一个用例不设置任何东西：它在演示的初始状态下运行，因此控制器没有在页面底部为 TabBar 高度预留空间时会失败。
+ *      检查的是最后一行与 TabBar 的组件边界，不是像素。
+ */
+export default function cylLiquidGlassLongPageTest() {
+  describe('CYLLiquidGlassLongPage', () => {
+    it('the start state: a Scroll page ends above the Liquid Glass bar', 0, async (done: Function) => {
+      const driver = await cylOpenLongPage();
+      await cylAssertEndsAboveBar(driver, 'cyl-lg-scroll', 'cyl-lg-scroll-last');
+      done();
+    });
+
+    for (const style of ['LiquidGlass', 'FlatDesign', 'Default', 'System']) {
+      for (const plus of [false, true]) {
+        it(`a Scroll page ends at the ${style} bar ${plus ? 'with' : 'without'} a raised plus button`, 0, async (done: Function) => {
+          const driver = await cylOpenLongPage();
+          await cylReset(driver, style === 'FlatDesign' ? 'LiquidGlass' : style, style === 'FlatDesign', plus, 'home');
+          await cylAssertEndsAboveBar(driver, 'cyl-lg-scroll', 'cyl-lg-scroll-last');
+          done();
+        });
+
+        it(`a List page ends at the ${style} bar ${plus ? 'with' : 'without'} a raised plus button after a tab switch`, 0, async (done: Function) => {
+          const driver = await cylOpenLongPage();
+          await cylReset(driver, style === 'FlatDesign' ? 'LiquidGlass' : style, style === 'FlatDesign', plus, 'video');
+          await cylAssertEndsAboveBar(driver, 'cyl-lg-list', 'cyl-lg-list-last');
+          done();
+        });
+      }
+    }
+
+    it('a Grid page ends at the Liquid Glass bar', 0, async (done: Function) => {
+      const driver = await cylOpenLongPage();
+      await cylReset(driver, 'LiquidGlass', false, false, 'photo');
+      await cylAssertEndsAboveBar(driver, 'cyl-lg-grid', 'cyl-lg-grid-last');
+      done();
+    });
+
+    it('a WaterFlow page ends at the Liquid Glass bar', 0, async (done: Function) => {
+      const driver = await cylOpenLongPage();
+      await cylReset(driver, 'LiquidGlass', false, false, 'message');
+      await cylAssertEndsAboveBar(driver, 'cyl-lg-waterflow', 'cyl-lg-waterflow-last');
+      done();
+    });
+
+    for (const style of ['LiquidGlass', 'Default']) {
+      it(`a Scroll page reaches the screen bottom while the app hides the ${style} bar`, 0, async (done: Function) => {
+        const driver = await cylOpenLongPage();
+        await cylReset(driver, style, false, true, 'home');
+        const barTop: number = (await (await cylFind(driver, 'cyl-tab-bar-container')).getBounds()).top;
+        await cylSetSwitch(driver, 'cyl-lg-hidden', true);
+        await driver.delayMs(800);
+        await cylAssertReachesBottom(driver, 'cyl-lg-scroll', 'cyl-lg-scroll-last', barTop);
+        await cylSetSwitch(driver, 'cyl-lg-hidden', false);
+        await driver.delayMs(800);
+        await cylAssertEndsAboveBar(driver, 'cyl-lg-scroll', 'cyl-lg-scroll-last', 2);
+        done();
+      });
+    }
+
+    it('a Scroll page keeps no inset while the Default bar is hidden by scrolling: its last row reaches the bottom', 0, async (done: Function) => {
+      const driver = await cylOpenLongPage();
+      await cylReset(driver, 'Default', false, false, 'home');
+      const barTop: number = (await (await cylFind(driver, 'cyl-tab-bar-container')).getBounds()).top;
+      const container = await cylFind(driver, 'cyl-lg-scroll');
+      const bounds: Rect = await container.getBounds();
+      // [EN] Away from the end first: the page may still be at its end from an earlier case, where a scroll down moves nothing. [CN] 先离开末尾：页面可能还停在上一个用例的末尾，在那里向下滚动不会产生移动。
+      await driver.swipe(bounds.left + 40, Math.round(bounds.top + 400), bounds.left + 40, Math.round(bounds.top + 1700), 8000);
+      await cylSetSwitch(driver, 'cyl-lg-minimize', true);
+      let barHidden = false;
+      for (let i = 0; i < 2 && !barHidden; i++) {
+        await driver.swipe(bounds.left + 40, Math.round(bounds.top + 1500), bounds.left + 40, Math.round(bounds.top + 700), 8000);
+        await driver.delayMs(800);
+        const shownBar = await driver.findComponent(ON.id('cyl-tab-bar-container'));
+        barHidden = shownBar === null || shownBar === undefined;
+        console.info(`[CYLLiquidGlassLongPage] after swipe ${i + 1}: bar hidden ${barHidden}`);
+      }
+      expect(barHidden).assertTrue();
+      await cylAssertReachesBottom(driver, 'cyl-lg-scroll', 'cyl-lg-scroll-last', barTop);
+      done();
+    });
+
+    it('the last row stays above the bar after a live style switch at the end of the page', 0, async (done: Function) => {
+      const driver = await cylOpenLongPage();
+      await cylReset(driver, 'LiquidGlass', false, false, 'home');
+      await cylScrollToEnd(driver, 'cyl-lg-scroll');
+      await cylSetSwitch(driver, 'cyl-lg-flat', true);
+      await driver.delayMs(1000);
+      let measure = await cylRowBottomAndBarTop(driver, 'cyl-lg-scroll-last');
+      cylAssertRowAtBarTop(measure);
+      await cylSetSwitch(driver, 'cyl-lg-flat', false);
+      await driver.delayMs(1000);
+      measure = await cylRowBottomAndBarTop(driver, 'cyl-lg-scroll-last');
+      cylAssertRowAtBarTop(measure);
+      done();
+    });
+
+    it('a Scroll page keeps no inset while the FlatDesign bar is hidden by scrolling, and ends at the bar again when it returns', 0, async (done: Function) => {
+      const driver = await cylOpenLongPage();
+      await cylReset(driver, 'LiquidGlass', true, false, 'home');
+      const barTop: number = (await (await cylFind(driver, 'cyl-tab-bar-container')).getBounds()).top;
+      const bounds: Rect = await (await cylFind(driver, 'cyl-lg-scroll')).getBounds();
+      await driver.swipe(bounds.left + 40, Math.round(bounds.top + 400), bounds.left + 40, Math.round(bounds.top + 1700), 8000);
+      await cylSetSwitch(driver, 'cyl-lg-minimize', true);
+      let barHidden = false;
+      for (let i = 0; i < 2 && !barHidden; i++) {
+        await driver.swipe(bounds.left + 40, Math.round(bounds.top + 1500), bounds.left + 40, Math.round(bounds.top + 700), 8000);
+        await driver.delayMs(800);
+        const shownBar = await driver.findComponent(ON.id('cyl-tab-bar-container'));
+        barHidden = shownBar === null || shownBar === undefined;
+      }
+      expect(barHidden).assertTrue();
+      await cylAssertReachesBottom(driver, 'cyl-lg-scroll', 'cyl-lg-scroll-last', barTop, 2);
+      // [EN] Scrolling the other way brings the bar back; its height is kept free again. [CN] 反向滚动使 TabBar 回来；其高度再次被保留。
+      let barReturned = false;
+      for (let i = 0; i < 2 && !barReturned; i++) {
+        await driver.swipe(bounds.left + 40, Math.round(bounds.top + 400), bounds.left + 40, Math.round(bounds.top + 1700), 8000);
+        await driver.delayMs(1500);
+        const returnedBar = await driver.findComponent(ON.id('cyl-tab-bar-container'));
+        barReturned = returnedBar !== null && returnedBar !== undefined;
+        console.info(`[CYLLiquidGlassLongPage] after swipe back ${i + 1}: bar returned ${barReturned}`);
+      }
+      expect(barReturned).assertTrue();
+      // [EN] Minimize off, so the final scroll to the end cannot hide the bar again. [CN] 关闭缩小，使最后滚动到末尾时不会再次隐藏 TabBar。
+      await cylSetSwitch(driver, 'cyl-lg-minimize', false);
+      await driver.delayMs(800);
+      await cylAssertEndsAboveBar(driver, 'cyl-lg-scroll', 'cyl-lg-scroll-last', 2);
+      done();
+    });
+
+    it('the minimized Liquid Glass bar sits lower as a ball, stable over two reads, and the last row ends above the bar at the end', 0, async (done: Function) => {
+      const driver = await cylOpenLongPage();
+      await cylReset(driver, 'LiquidGlass', false, false, 'home');
+      const expandedTop: number = await cylBarContainerTop(driver);
+      await cylSetSwitch(driver, 'cyl-lg-minimize', true);
+      // [EN] A short scroll down (not to the end) minimizes the bar to a ball, which sits lower and is shorter; the end of the page expands it again. [CN] 向下短距离滚动（不到末尾）使 TabBar 缩小成球，球更低更矮；到达页面末尾时会再次展开。
+      const bounds: Rect = await (await cylFind(driver, 'cyl-lg-scroll')).getBounds();
+      await driver.swipe(bounds.left + 40, Math.round(bounds.top + 400), bounds.left + 40, Math.round(bounds.top + 1700), 8000);
+      const density: number = display.getDefaultDisplaySync().densityPixels;
+      let ballTop1: number = expandedTop;
+      for (let i = 0; i < 3 && ballTop1 - expandedTop < 10 * density; i++) {
+        await driver.swipe(bounds.left + 40, Math.round(bounds.top + 1500), bounds.left + 40, Math.round(bounds.top + 700), 8000);
+        await driver.delayMs(1000);
+        ballTop1 = await cylBarContainerTop(driver);
+        console.info(`[CYLLiquidGlassLongPage] after swipe ${i + 1}: bar container top ${ballTop1} px`);
+      }
+      await driver.delayMs(1000);
+      const ballTop2: number = await cylBarContainerTop(driver);
+      console.info(`[CYLLiquidGlassLongPage] bar container top: expanded ${expandedTop} px, ball ${ballTop1} px then ${ballTop2} px (${(ballTop1 - expandedTop) / density} vp lower)`);
+      expect(ballTop1 - expandedTop >= 10 * density).assertTrue();
+      expect(Math.abs(ballTop1 - ballTop2) <= 1).assertTrue();
+      await cylAssertEndsAboveBar(driver, 'cyl-lg-scroll', 'cyl-lg-scroll-last');
+      done();
+    });
+
+    it('the last row ends at the bar again, at its first position, stable over two reads, after the minimized bar is restored', 0, async (done: Function) => {
+      const driver = await cylOpenLongPage();
+      await cylReset(driver, 'LiquidGlass', false, false, 'home');
+      const expanded: number = await cylBarContainerTop(driver);
+      await cylSetSwitch(driver, 'cyl-lg-minimize', true);
+      await cylScrollToEnd(driver, 'cyl-lg-scroll');
+      await cylSetSwitch(driver, 'cyl-lg-minimize', false);
+      await driver.delayMs(1000);
+      const restored1: number = await cylBarContainerTop(driver);
+      await driver.delayMs(1000);
+      const restored2: number = await cylBarContainerTop(driver);
+      console.info(`[CYLLiquidGlassLongPage] bar container top: expanded ${expanded} px, restored ${restored1} px then ${restored2} px`);
+      expect(Math.abs(restored1 - expanded) <= 1).assertTrue();
+      expect(Math.abs(restored1 - restored2) <= 1).assertTrue();
+      await cylAssertEndsAboveBar(driver, 'cyl-lg-scroll', 'cyl-lg-scroll-last', 2);
+      done();
+    });
+
+    it('the last row ends above the bar in landscape (needs display rotation: only logs "landscape not checked" without it)', 0, async (done: Function) => {
+      const driver = await cylOpenLongPage();
+      await cylReset(driver, 'LiquidGlass', false, false, 'home');
+      let rotated = false;
+      try {
+        await driver.setDisplayRotation(DisplayRotation.ROTATION_90);
+        rotated = (await driver.getDisplayRotation()) === DisplayRotation.ROTATION_90;
+      } catch (error) {
+        console.info(`[CYLLiquidGlassLongPage] the display cannot rotate: ${JSON.stringify(error)}`);
+      }
+      try {
+        if (rotated) {
+          await driver.delayMs(1500);
+          await cylAssertEndsAboveBar(driver, 'cyl-lg-scroll', 'cyl-lg-scroll-last');
+        } else {
+          console.info('[CYLLiquidGlassLongPage] landscape not checked');
+        }
+      } finally {
+        if (rotated) {
+          await driver.setDisplayRotation(DisplayRotation.ROTATION_0);
+          await driver.delayMs(1000);
+        }
+      }
+      done();
+    });
+  });
+}
