@@ -2,10 +2,10 @@
 //      content group goes, how the insets add to the fixed padding, and which accessory size is used. Plain TypeScript,
 //      unit-tested on Node. Built with hvigor and checked on the x86_64 emulator by `ParityBatch3.test` (alignment, the contentInset
 //      edges and sum, accessory size, iconHidden, dragMovesView), left-to-right only: right-to-left is not handled (the padding is
-//      left / right, not mirrored) and negative insets count as 0.
+//      left / right, not mirrored) and negative, NaN or infinite insets count as 0.
 // [CN] `CYLAnimatedItemView` 中与 iOS 的 `alignment`、`contentInsets`、`accessorySize` 对应的布局规则：内容组的位置、内边距如何叠加到
 //      固定内边距上、使用哪个附件尺寸。纯 TypeScript，在 Node 上做单元测试。已用 hvigor 编译，并由 `ParityBatch3.test` 在 x86_64 模拟器上验证
-//      （对齐、各边内边距及其和、附件尺寸、iconHidden、dragMovesView），仅限从左到右：不处理从右到左（内边距为左 / 右，不镜像），负的内边距按 0。
+//      （对齐、各边内边距及其和、附件尺寸、iconHidden、dragMovesView），仅限从左到右：不处理从右到左（内边距为左 / 右，不镜像），负数、NaN 或无穷大的内边距按 0。
 
 /**
  * [EN] The values of the `alignment` prop: 0 (`CYLAnimatedItemAlignment.Center`) or 1 (`.Leading`). The prop has this type, so `alignment: 7`
