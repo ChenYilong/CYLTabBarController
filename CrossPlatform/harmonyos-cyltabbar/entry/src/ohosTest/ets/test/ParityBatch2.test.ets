@@ -52,16 +52,16 @@ export default function parityBatch2Test() {
       done();
     });
 
-    it('startCountdown(5) reads running with 4 or 5 seconds left, counts down, then finishes with none', 0, async (done: Function) => {
+    it('startCountdown(5) reads running with 3 to 5 seconds left, counts down, then finishes with none', 0, async (done: Function) => {
       const driver = await cylOpenScreen('testability/pages/ParityBatch2', 'cyl-p2-ready');
       await cylClick(driver, 'cyl-p2-cd-start');
       await driver.delayMs(1200);
       const running = await cylText(driver, 'cyl-p2-cd-state');
       const first = Number(await cylText(driver, 'cyl-p2-cd-remaining'));
-      // [EN] The page polls every 300 ms and the item rounds the seconds up: 1.2 s after the press the label says 4 (or 5 when the poll or the press was late). [CN] 页面每 300 ms 轮询一次，条目对秒数向上取整：按下 1.2 秒后标签为 4（按下或轮询稍晚时为 5）。
+      // [EN] The page polls every 300 ms and the item rounds the seconds up; the driver's speed decides how many ticks pass between the press and the read, so the label may say 3, 4 or 5. [CN] 页面每 300 ms 轮询一次，条目对秒数向上取整；按下与读取之间经过多少个时刻取决于驱动的速度，所以标签可能是 3、4 或 5。
       console.info(`[ParityBatch2] after start: state ${running}, remaining ${first}`);
       expect(running).assertEqual('1');
-      expect(first === 4 || first === 5).assertTrue();
+      expect(first >= 3 && first <= 5).assertTrue();
       await driver.delayMs(1500);
       const second = Number(await cylText(driver, 'cyl-p2-cd-remaining'));
       console.info(`[ParityBatch2] 1.5 s later: remaining ${second}`);

@@ -64,10 +64,10 @@ export function cylExpect(what: string, condition: boolean, detail: string): voi
 }
 
 /**
- * [EN] Shows the fixture page `url` (a page of the ohosTest module that wraps the demo content of the entry module, registered in test_pages.json) in the test ability's window through its router,
+ * [EN] Shows the fixture page `url` (a page of the ohosTest module that wraps the demo content of the entry module, registered in test_pages.json) in the test ability's window through its router (`replaceUrl`: the page takes the place of the page on screen, so the pages of earlier cases do not stay on the router stack),
  *      unless the page's `probeId` label is already on screen, and returns the UI driver. The demo is not started as a second ability: launching the entry
  *      ability from inside the test run blocks the shared process (THREAD_BLOCK_6S, "App died").
- * [CN] 通过路由在测试 Ability 的窗口中显示夹具页面 `url`（ohosTest 模块中包装 entry 模块演示内容的页面，已在 test_pages.json 注册），除非该页的 `probeId` 标签已在屏幕上；返回 UI 驱动。
+ * [CN] 通过路由在测试 Ability 的窗口中显示夹具页面 `url`（ohosTest 模块中包装 entry 模块演示内容的页面，已在 test_pages.json 注册；用 `replaceUrl`：该页取代屏幕上的页面，所以之前用例的页面不会留在路由栈中），除非该页的 `probeId` 标签已在屏幕上；返回 UI 驱动。
  *      不把演示作为第二个 Ability 启动：在测试运行中启动 entry Ability 会使共用的进程卡死（THREAD_BLOCK_6S，“App died”）。
  */
 export async function cylOpenScreen(url: string, probeId: string): Promise<Driver> {
@@ -78,7 +78,7 @@ export async function cylOpenScreen(url: string, probeId: string): Promise<Drive
   if (probe === null || probe === undefined) {
     const uiContext = AppStorage.get<UIContext>('cylTestUIContext');
     expect(uiContext !== undefined).assertTrue();
-    await uiContext!.getRouter().pushUrl({ url: url });
+    await uiContext!.getRouter().replaceUrl({ url: url });
     await driver.delayMs(2000);
   }
   return driver;
