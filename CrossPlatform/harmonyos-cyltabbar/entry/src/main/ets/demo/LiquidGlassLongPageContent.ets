@@ -113,6 +113,8 @@ export struct LiquidGlassLongPageContent {
               .width('100%')
               .height(48)
               .padding({ left: 16 })
+              // [EN] A fixed dark colour: the page background is a fixed peach, so the theme's white text in dark mode would not be readable. [CN] 固定的深色：页面背景是固定的桃色，深色模式下主题的白色文字将无法阅读。
+              .fontColor('#1A1A1A')
               .id(row === CYL_LG_ROW_COUNT ? 'cyl-lg-scroll-last' : `cyl-lg-scroll-row-${row}`)
           }, (row: number) => `${row}`)
           Row().width('100%').height(this.endPadding())
