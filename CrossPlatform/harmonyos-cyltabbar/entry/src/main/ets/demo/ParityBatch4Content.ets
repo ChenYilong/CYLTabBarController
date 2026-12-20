@@ -106,7 +106,7 @@ export struct ParityBatch4Content {
 
         this.caption(CYLLocalizedString('shouldBeginDrag returns true: the drag begins'))
         CYLAnimatedItemView({
-          itemTitle: CYLLocalizedString('Drag: veto true'), sizesToContent: true, isDragEnabled: true,
+          itemTitle: CYLLocalizedString('Drag: shouldBeginDrag true'), sizesToContent: true, isDragEnabled: true,
           shouldBeginDrag: () => {
             this.allow.asked += 1;
             this.refresh();
@@ -122,11 +122,11 @@ export struct ParityBatch4Content {
         }
         .padding({ left: 16 })
         .accessibilityGroup(true)
-        .accessibilityText(`${CYLLocalizedString('Drag: veto true')}: ${this.allowText}`)
+        .accessibilityText(`${CYLLocalizedString('Drag: shouldBeginDrag true')}: ${this.allowText}`)
 
         this.caption(CYLLocalizedString('shouldBeginDrag returns false: the drag is stopped'))
         CYLAnimatedItemView({
-          itemTitle: CYLLocalizedString('Drag: veto false'), sizesToContent: true, isDragEnabled: true,
+          itemTitle: CYLLocalizedString('Drag: shouldBeginDrag false'), sizesToContent: true, isDragEnabled: true,
           shouldBeginDrag: () => {
             this.deny.asked += 1;
             this.refresh();
@@ -142,11 +142,11 @@ export struct ParityBatch4Content {
         }
         .padding({ left: 16 })
         .accessibilityGroup(true)
-        .accessibilityText(`${CYLLocalizedString('Drag: veto false')}: ${this.denyText}`)
+        .accessibilityText(`${CYLLocalizedString('Drag: shouldBeginDrag false')}: ${this.denyText}`)
 
         this.caption(CYLLocalizedString('shouldBeginDrag throws: the drag is stopped'))
         CYLAnimatedItemView({
-          itemTitle: CYLLocalizedString('Drag: veto throws'), sizesToContent: true, isDragEnabled: true,
+          itemTitle: CYLLocalizedString('Drag: shouldBeginDrag throws'), sizesToContent: true, isDragEnabled: true,
           shouldBeginDrag: () => {
             this.thrower.asked += 1;
             this.refresh();
@@ -162,7 +162,7 @@ export struct ParityBatch4Content {
         }
         .padding({ left: 16 })
         .accessibilityGroup(true)
-        .accessibilityText(`${CYLLocalizedString('Drag: veto throws')}: ${this.throwText}`)
+        .accessibilityText(`${CYLLocalizedString('Drag: shouldBeginDrag throws')}: ${this.throwText}`)
 
         this.caption(CYLLocalizedString('dragMovesView true without isDragEnabled: no drag begins'))
         CYLAnimatedItemView({

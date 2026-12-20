@@ -257,15 +257,15 @@
       "value": "拖动：未启用"
     },
     {
-      "name": "cyl_l10n_d3ea2ddce532",
+      "name": "cyl_l10n_93e8fa2a60f2",
       "value": "拖动：shouldBeginDrag 返回 false"
     },
     {
-      "name": "cyl_l10n_33aec00facb0",
+      "name": "cyl_l10n_f58fbf4cca17",
       "value": "拖动：shouldBeginDrag 抛出异常"
     },
     {
-      "name": "cyl_l10n_cd08e12cb965",
+      "name": "cyl_l10n_f567a884b989",
       "value": "拖动：shouldBeginDrag 返回 true"
     },
     {
