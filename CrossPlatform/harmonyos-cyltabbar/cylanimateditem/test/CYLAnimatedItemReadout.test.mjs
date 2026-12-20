@@ -83,3 +83,11 @@ test('the item installs its closures through the link and detaches through it af
   assert.ok(teardown.indexOf("'cyl.animation.didStop'") >= 0 && teardown.indexOf("'cyl.animation.didStop'") < teardown.indexOf('this.cylDetachController()'), 'the controller is detached after the didStop event');
   assert.match(view, /private cylDetachController\(\): void \{\s*this\.cylControllerLink\.detach\(\);\s*\}/);
 });
+
+test('the view: the controller class implements the target, every default is the matching empty closure, the link is per item', () => {
+  assert.match(view, /export class CYLAnimatedItemController implements CYLAnimatedItemControllerTarget \{/);
+  for (const m of ['Restart', 'Hold', 'Pause', 'Resume', 'StartCountdown', 'ResetCountdown', 'RefreshCountdown']) {
+    assert.match(view, new RegExp(`\\n {2}cyl${m}: .+ = cylControllerNo${m};`), `cyl${m} starts as the empty closure`);
+  }
+  assert.match(view, /\n {2}private cylControllerLink: CYLAnimatedItemControllerLink = new CYLAnimatedItemControllerLink\(\);/);
+});
