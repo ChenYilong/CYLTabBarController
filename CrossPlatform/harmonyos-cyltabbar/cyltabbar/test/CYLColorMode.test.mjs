@@ -3,6 +3,7 @@
 //      Node 22.18+: node --test CrossPlatform/harmonyos-cyltabbar/cyltabbar/test/CYLColorMode.test.mjs
 // [CN] 守护 iOS 颜色获取器（CYLColor.ets）判断深色或浅色的方式：与 TabBar 相同的解析器（`CYLLiquidGlass.isDark()`：宿主颜色模式，否则系统模式），而不是只看宿主键，
 //      因此从不设置模式的宿主在深色系统中得到深色的值。CYLColor 是 ArkTS 文件，测试读取其源码。
+//      Node 22.18+：node --test CrossPlatform/harmonyos-cyltabbar/cyltabbar/test/CYLColorMode.test.mjs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
