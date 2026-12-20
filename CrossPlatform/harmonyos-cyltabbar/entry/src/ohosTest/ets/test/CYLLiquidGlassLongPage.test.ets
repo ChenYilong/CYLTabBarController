@@ -454,7 +454,8 @@ export default function cylLiquidGlassLongPageTest() {
     });
 
     it('the default mode: the key stays 0 and the last row ends at the bar top', 0, async (done: Function) => {
-      const driver = await cylOpenLongPage();
+      // [EN] A fresh page: a live switch to the default mode gives the key to the newest surviving owner, so no page of an earlier case may be alive. [CN] 全新的页面：运行时切换到默认模式时键交给仍存活的最近拥有者，因此之前用例的页面不能还存活。
+      const driver = await cylReopenLongPage();
       await cylReset(driver, 'LiquidGlass', false, false, 'home');
       await cylAssertReportedInset(driver, 0);
       await cylAssertEndsAboveBar(driver, 'cyl-lg-scroll', 'cyl-lg-scroll-last');
@@ -479,7 +480,8 @@ export default function cylLiquidGlassLongPageTest() {
     });
 
     it('the opt-out switched live: false to true to false, the last row and the reported inset are right after each', 0, async (done: Function) => {
-      const driver = await cylOpenLongPage();
+      // [EN] A fresh page: a live switch to the default mode gives the key to the newest surviving owner, so no page of an earlier case may be alive. [CN] 全新的页面：运行时切换到默认模式时键交给仍存活的最近拥有者，因此之前用例的页面不能还存活。
+      const driver = await cylReopenLongPage();
       await cylReset(driver, 'LiquidGlass', false, false, 'home');
       const barHeight: number = await cylBarContainerHeightVp(driver);
       await cylAssertReportedInset(driver, 0);
