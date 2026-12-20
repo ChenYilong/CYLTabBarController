@@ -1,5 +1,6 @@
 import { CYLColor, CYLTabBarController, CYLTabBarItemAttributes, CYLTabBarStyleType } from 'cyl-tab-bar-controller';
 import { CYLLiquidGlass } from 'cyl-animated-item';
+import { common } from '@kit.AbilityKit';
 
 /** [EN] Two tabs of the bar below the page's own bindings. [CN] 页面自身绑定之下的 TabBar 的两个 Tab。 */
 const CYL_ORDER_TABS: CYLTabBarItemAttributes[] = [
@@ -21,7 +22,7 @@ struct ColorModeOrderFixture {
   @State selectedIndex: number = 0;
 
   private realMode(): number {
-    const mode: number | undefined = this.getUIContext().getHostContext()?.config.colorMode;
+    const mode: number | undefined = (this.getUIContext().getHostContext() as common.UIAbilityContext | undefined)?.config.colorMode;
     return mode === undefined ? -2 : mode;
   }
 
