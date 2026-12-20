@@ -1,6 +1,6 @@
 import { describe, it, expect } from '@ohos/hypium';
 import { Driver, ON, Component, Rect, DisplayRotation } from '@kit.TestKit';
-import { display } from '@kit.ArkUI';
+import { display, KeyboardAvoidMode } from '@kit.ArkUI';
 
 /**
  * [EN] Shows the fixture page `testability/pages/LiquidGlassLongPage` (the content of pages/LiquidGlassLongPage) in the test ability's window through its
@@ -338,7 +338,7 @@ export default function cylLiquidGlassLongPageTest() {
       await cylReset(driver, 'LiquidGlass', false, false, 'home');
       const expandedTop: number = await cylBarContainerTop(driver);
       await cylSetSwitch(driver, 'cyl-lg-minimize', true);
-      // [EN] A short scroll down (not to the end) minimizes the bar to a ball, which sits lower and is shorter; the end of the page expands it again. [CN] 向下短距离滚动（不到末尾）使 TabBar 缩小成球，球更低更矮；到达页面末尾时会再次展开。
+      // [EN] A short scroll down (not to the end) minimizes the bar to a ball, which sits lower and is shorter; scrolling on to the end keeps it a ball (measured on the emulator: bar top 2573 px at the end, the same as before). [CN] 向下短距离滚动（不到末尾）使 TabBar 缩小成球，球更低更矮；继续滚动到页面末尾时仍是球（模拟器实测：末尾时 TabBar 顶部为 2573 px，与之前相同）。
       const bounds: Rect = await (await cylFind(driver, 'cyl-lg-scroll')).getBounds();
       await driver.swipe(bounds.left + 40, Math.round(bounds.top + 400), bounds.left + 40, Math.round(bounds.top + 1700), 8000);
       const density: number = display.getDefaultDisplaySync().densityPixels;
@@ -354,7 +354,44 @@ export default function cylLiquidGlassLongPageTest() {
       console.info(`[CYLLiquidGlassLongPage] bar container top: expanded ${expandedTop} px, ball ${ballTop1} px then ${ballTop2} px (${(ballTop1 - expandedTop) / density} vp lower)`);
       expect(ballTop1 - expandedTop >= 10 * density).assertTrue();
       expect(Math.abs(ballTop1 - ballTop2) <= 1).assertTrue();
-      await cylAssertEndsAboveBar(driver, 'cyl-lg-scroll', 'cyl-lg-scroll-last');
+      // [EN] At the end of the page the bar is read after it has settled, twice: it is still the ball (it is not expanded again), and the last row ends at the ball's top. [CN] 在页面末尾读取 TabBar 两次（已稳定）：它仍是球（没有再次展开），最后一行止于球的顶部。
+      await cylScrollToEnd(driver, 'cyl-lg-scroll');
+      await driver.delayMs(1000);
+      const endTop1: number = await cylBarContainerTop(driver);
+      await driver.delayMs(1000);
+      const endTop2: number = await cylBarContainerTop(driver);
+      console.info(`[CYLLiquidGlassLongPage] at the end of the page: bar top ${endTop1} px then ${endTop2} px (ball ${ballTop1} px, expanded ${expandedTop} px)`);
+      expect(Math.abs(endTop1 - endTop2) <= 1).assertTrue();
+      expect(endTop1 - expandedTop >= 10 * density).assertTrue();
+      cylAssertRowAtBarTop(await cylRowBottomAndBarTop(driver, 'cyl-lg-scroll-last'));
+      done();
+    });
+
+    // [EN] The soft keyboard with the window resizing for it: the bar leaves the layout, so nothing is kept free; after the keyboard closes the bar is back at its first position and the last row ends at its top.
+    // [CN] 窗口为软键盘缩小时：TabBar 退出布局，因此不保留空间；键盘收起后 TabBar 回到原来的位置，最后一行止于其顶部。
+    it('the keyboard resizes the window: the bar leaves the layout, and the bar and the last row are right again after the keyboard closes', 0, async (done: Function) => {
+      const driver = await cylReopenLongPage();
+      await cylReset(driver, 'LiquidGlass', false, false, 'home');
+      const uiContext = AppStorage.get<UIContext>('cylTestUIContext');
+      expect(uiContext !== undefined).assertTrue();
+      const barTop: number = await cylBarContainerTop(driver);
+      uiContext!.setKeyboardAvoidMode(KeyboardAvoidMode.RESIZE);
+      try {
+        await (await cylFind(driver, 'cyl-lg-text')).click();
+        await driver.delayMs(2500);
+        const barWhileKeyboard = await driver.findComponent(ON.id('cyl-tab-bar-container'));
+        const barGone: boolean = barWhileKeyboard === null || barWhileKeyboard === undefined;
+        console.info(`[CYLLiquidGlassLongPage] keyboard up: the bar is out of the layout: ${barGone}`);
+        expect(barGone).assertTrue();
+        await driver.pressBack();
+        await driver.delayMs(2500);
+        const backTop: number = await cylBarContainerTop(driver);
+        console.info(`[CYLLiquidGlassLongPage] keyboard closed: bar top ${backTop} px, before ${barTop} px`);
+        expect(Math.abs(backTop - barTop) <= 1).assertTrue();
+        await cylAssertEndsAboveBar(driver, 'cyl-lg-scroll', 'cyl-lg-scroll-last');
+      } finally {
+        uiContext!.setKeyboardAvoidMode(KeyboardAvoidMode.OFFSET);
+      }
       done();
     });
 

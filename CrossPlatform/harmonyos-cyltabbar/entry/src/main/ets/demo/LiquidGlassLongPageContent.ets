@@ -46,6 +46,7 @@ export struct LiquidGlassLongPageContent {
   @State secondController: boolean = false;
   /** [EN] Test fixture only: the selected tab of the second controller. [CN] 仅测试页使用：第二个控制器选中的 Tab。 */
   @State secondIndex: number = 0;
+  /** [EN] Test fixture only: the text field `cyl-lg-text` in the second fixture row opens the soft keyboard. [CN] 仅测试页使用：第二行测试控件中的文本框 `cyl-lg-text` 用来打开软键盘。 */
   /** [EN] Test fixture only: how often `onBottomOverlayInsetChange` ran since this page started, and its last value (kept in AppStorage). [CN] 仅测试页使用：本页启动后 `onBottomOverlayInsetChange` 的调用次数与最后一个值（存于 AppStorage）。 */
   @StorageProp('cylTestInsetCalls') insetCalls: number = 0;
   @StorageProp('cylTestInsetLast') insetLast: number = -1;
@@ -227,6 +228,7 @@ export struct LiquidGlassLongPageContent {
           this.switchRow('Second controller', 'cyl-lg-second', this.secondController, (value: boolean) => this.secondController = value)
           Text(`${this.insetCalls}`).fontSize(12).width(36).id('cyl-lg-calls')
           Text(`${Math.round(this.insetLast * 100) / 100}`).fontSize(12).width(48).id('cyl-lg-last')
+          TextInput({ placeholder: 'text' }).id('cyl-lg-text').height(36).layoutWeight(1)
         }
         .width('100%')
         .height(40)
