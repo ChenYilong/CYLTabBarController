@@ -13,8 +13,22 @@ const start = source.indexOf('function cylIsDark()');
 assert.ok(start >= 0, 'cylIsDark exists');
 const body = source.slice(start, source.indexOf('\n}\n', start));
 
-test('cylIsDark resolves through CYLLiquidGlass (host mode, else system mode)', () => {
-  assert.match(body, /CYLLiquidGlass\.isDark\(\)/);
+test('cylIsDark is the return statement of CYLLiquidGlass.isDark() (host mode, else system mode)', () => {
+  const inner = body.slice(body.indexOf('{') + 1).trim();
+  assert.equal(inner, 'return CYLLiquidGlass.isDark();');
+});
+
+test('every getter and method of CYLColor decides through cylPick or cylIsDark, none reads a storage key', () => {
+  const cls = source.slice(source.indexOf('export class CYLColor'));
+  assert.doesNotMatch(cls, /AppStorage|cyl_colorMode|colorMode/);
+  const getters = [...cls.matchAll(/static get (cyl_\w+)\(\): string \{([^}]*)\}/g)].filter((m) => m[1] !== 'cyl_randomColor');
+  assert.ok(getters.length > 20, 'the color getters are found');
+  for (const [, name, inner] of getters) {
+    assert.match(inner, /cylPick\(|return '#[0-9A-F]{6,8}';/, `${name} picks through cylPick or is a fixed color`);
+  }
+  assert.match(cls, /cyl_colorWithLightColorDarkColor\(light: ResourceColor, dark: ResourceColor\): ResourceColor \{\s*return cylIsDark\(\) \? dark : light;/);
+  const pick = source.slice(source.indexOf('function cylPick('), source.indexOf('export class CYLColor'));
+  assert.match(pick, /return cylIsDark\(\) \? dark : light;/);
 });
 
 test('cylIsDark does not read the host key alone', () => {
