@@ -70,7 +70,7 @@ struct CYLBadgeTag {
       itemId: this.tagId,
       image: $r('app.media.fishpond_normal'),
       iconSize: 30,
-      titleColor: $r('app.color.cyl_tag_text'),
+      titleColor: $r('app.color.cyl_label'),
       // [EN] The badge is an overlay: the gap keeps the title clear of it, as the iOS tags do. [CN] 角标是浮层：此间距使标题避开角标，与 iOS 的 Tag 相同。
       spacing: 16,
       reservesBadgeSpace: true,
