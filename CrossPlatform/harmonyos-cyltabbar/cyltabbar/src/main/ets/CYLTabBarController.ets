@@ -644,6 +644,7 @@ export struct CYLTabBarController {
   }
 
   aboutToAppear(): void {
+    CYLLiquidGlass.trackSystemColorMode(this.getUIContext().getHostContext());
     // [EN] cyltabbar plays Lottie (@ohos/lottie), Rive (@ohos/rive) and SVGA (its own player): CYLAnimatedItemView draws them.
     // [CN] cyltabbar 播放 Lottie、Rive 与 SVGA（自带播放器）：由 CYLAnimatedItemView 绘制。
     this.cylLifecycle = new LifecycleController<CYLTabBarController>(this);
