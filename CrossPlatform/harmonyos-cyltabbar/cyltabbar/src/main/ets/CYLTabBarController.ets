@@ -583,6 +583,8 @@ export struct CYLTabBarController {
   private cylReportedBottomInset: number = -1;
   /** [EN] The id of this controller in the registry of inset owners. [CN] 本控制器在内边距拥有者注册表中的 id。 */
   private cylInsetOwnerId: number = ++cylInsetOwnerCounter;
+  /** [EN] Set when the controller goes away: it reports nothing and writes nothing after that, so a late watch or area change cannot write the key or register it again. [CN] 控制器消失时设置：此后不再报告也不再写入，因此迟到的 watch 或区域变化不会写键，也不会让它再次登记。 */
+  private cylInsetReleased: boolean = false;
   /**
    * [EN] Called once with 0 when the controller starts, then whenever this controller's own inset changes: how much of a page the bar covers, in vp (the bar's
    *      height with `drawsPagesUnderTabBar` true and the bar shown in FlatDesign or Liquid Glass; 0 otherwise). It carries this controller's own value; the
@@ -718,6 +720,7 @@ export struct CYLTabBarController {
     }
     // [EN] Release the inset this controller wrote: the key goes to the newest surviving owner or to 0, and stays as it is when another controller changed it since. The callbacks of the survivors do not run.
     // [CN] 释放本控制器写入的内边距：键回到仍存活的最新拥有者的值或 0；若此后已被其他控制器改写则保持不变。存活控制器的回调不会运行。
+    this.cylInsetReleased = true;
     const keyValue: number | undefined = AppStorage.has(CYLBottomOverlayInsetStorageKey) ? AppStorage.get<number>(CYLBottomOverlayInsetStorageKey) : undefined;
     const release: CYLInsetRelease = cylInsetOwnersRelease(cylInsetOwners, this.cylInsetOwnerId, keyValue);
     cylInsetOwners = release.owners;
@@ -2355,12 +2358,15 @@ export struct CYLTabBarController {
    *      键 `CYLBottomOverlayInsetStorageKey` 的写入由 `cylBottomInsetPlan` 决定（默认模式的控制器从不覆盖其他控制器写入的值）。
    */
   cylReportBottomOverlayInset(): void {
+    if (this.cylInsetReleased) {
+      return;
+    }
     const inset = cylCoveredBottomInset(this.drawsPagesUnderTabBar, this.cylBarVisible(), this.cylPagesUnderTabBar(), this.cylBarHeight);
     const keyValue: number | undefined = AppStorage.has(CYLBottomOverlayInsetStorageKey) ? AppStorage.get<number>(CYLBottomOverlayInsetStorageKey) : undefined;
     const plan = cylBottomInsetPlan(this.drawsPagesUnderTabBar, this.cylReportedBottomInset, keyValue, inset);
     this.cylReportedBottomInset = inset;
     cylInsetWriteCounter++;
-    cylInsetOwners = cylInsetOwnersNote(cylInsetOwners, this.cylInsetOwnerId, inset, cylInsetWriteCounter);
+    cylInsetOwners = cylInsetOwnersNote(cylInsetOwners, this.cylInsetOwnerId, inset, cylInsetWriteCounter, this.drawsPagesUnderTabBar, !this.cylInsetReleased);
     if (plan.writeKey) {
       AppStorage.setOrCreate<number>(CYLBottomOverlayInsetStorageKey, cylInsetKeyValue(this.drawsPagesUnderTabBar, keyValue, inset, cylInsetOwners));
     }
