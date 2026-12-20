@@ -1327,6 +1327,15 @@ export struct CYLTabBarController {
     if (!this.cylAllows(index, identifier)) {
       return;
     }
+    this.cylSelectFromTap(index, identifier);
+  }
+
+  /**
+   * [EN] What a tap does for a tab that may be selected: feedback, the button animation, the selection, then didSelectControl with the index selected
+   *      before. A tap on a tab that waited for a login runs it after the login succeeded.
+   * [CN] 点击一个可以选中的 Tab 所做的事：反馈、按钮动画、选中，然后以之前选中的索引调用 didSelectControl。等待登录的 Tab 在登录成功后执行同样的流程。
+   */
+  private cylSelectFromTap(index: number, identifier: string): void {
     this.cylTapFeedback(index);
     const previous = this.selectedIndex;
     this.cylPlayTabButtonAnimation(index, previous);
@@ -1369,7 +1378,7 @@ export struct CYLTabBarController {
             if (this.loginStateDidChange !== undefined) {
               this.loginStateDidChange(true);
             }
-            this.cylDoSelect(index, identifier);
+            this.cylSelectFromTap(index, identifier);
           }
         });
       }
