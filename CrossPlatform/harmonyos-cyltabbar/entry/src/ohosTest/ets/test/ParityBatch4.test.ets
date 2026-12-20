@@ -114,14 +114,15 @@ export default function parityBatch4Test() {
       done();
     });
 
-    it('dragMovesView true without isDragEnabled: the swipe starts no drag and the item is back where it was afterwards, while a swipe of an enabled item without a veto on the same page does start one', 0, async (done: Function) => {
+    it('dragMovesView true without isDragEnabled: the swipe reaches the item (one touch-down) and starts no drag, and the item is back where it was afterwards, while a swipe of an enabled item without a veto on the same page does start one', 0, async (done: Function) => {
       const driver = await cylOpenScreen('testability/pages/ParityBatch4', 'cyl-p4-unset');
       const beforeText = await cylText(driver, 'cyl-p4-nodrag');
       const beforeControl = await cylText(driver, 'cyl-p4-unset');
       const beforeBounds = await cylBounds(driver, 'cyl-p4-nodrag-item');
       const text = await cylDragItem(driver, 'nodrag');
-      // [EN] The detection is the counts of the four fields `starts`, `moves`, `ends` and `endsWithCancel`, which must not grow. The bounds of the item are read before and after the swipe and never during it, so the comparison finds an item that is left displaced, and does not find an item that follows the finger and then springs back. The swipe has no vertical part (`downPx` stays 0): a vertical part could scroll the parent Scroll and move the item. [CN] 检测依据是 `starts`、`moves`、`ends`、`endsWithCancel` 四个字段的计数不得增加。条目的边界在滑动之前与之后读取，滑动期间不读取，所以这个比较能发现条目被留在偏移的位置，发现不了条目跟随手指之后又回弹。该滑动没有纵向分量（`downPx` 保持为 0）：纵向分量可能滚动父 Scroll 并移动条目。
+      // [EN] The swipe reached the item when `touches` (the touch-down events the page counts on this item) grew by exactly 1 for the one swipe; the detection of a drag is the counts of the four fields `starts`, `moves`, `ends` and `endsWithCancel`, which must not grow. The bounds of the item are read before and after the swipe and never during it, so the comparison finds an item that is left displaced, and does not find an item that follows the finger and then springs back. The swipe has no vertical part (`downPx` stays 0): a vertical part could scroll the parent Scroll and move the item. [CN] 滑动到达了条目的依据是 `touches`（页面在该条目上统计的按下事件）因这一次滑动恰好增加 1；拖动的检测依据是 `starts`、`moves`、`ends`、`endsWithCancel` 四个字段的计数不得增加。条目的边界在滑动之前与之后读取，滑动期间不读取，所以这个比较能发现条目被留在偏移的位置，发现不了条目跟随手指之后又回弹。该滑动没有纵向分量（`downPx` 保持为 0）：纵向分量可能滚动父 Scroll 并移动条目。
       const afterBounds = await cylBounds(driver, 'cyl-p4-nodrag-item');
+      cylExpect('not enabled: the swipe reaches the item (one touch-down)', cylGrew(beforeText, text, 'touches') === 1, `touches grew by ${cylGrew(beforeText, text, 'touches')}`);
       for (const field of ['starts', 'moves', 'ends', 'endsWithCancel']) {
         cylExpect(`not enabled: ${field} stays`, cylGrew(beforeText, text, field) === 0, `${field} grew by ${cylGrew(beforeText, text, field)}`);
       }

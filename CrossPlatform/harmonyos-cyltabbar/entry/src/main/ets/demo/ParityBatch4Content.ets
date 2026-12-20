@@ -8,24 +8,27 @@ class CYLP4Counts {
   moves: number = 0;
   ends: number = 0;
   endsWithCancel: number = 0;
+  touches: number = 0;
   lastCancelled: string = 'none';
   lastDx: number = 0;
   lastDy: number = 0;
 
   text(): string {
-    return `asked ${this.asked}, starts ${this.starts}, moves ${this.moves}, ends ${this.ends}, endsWithCancel ${this.endsWithCancel}, cancelled ${this.lastCancelled}, lastDx ${Math.round(this.lastDx)}, lastDy ${Math.round(this.lastDy)}`;
+    return `asked ${this.asked}, starts ${this.starts}, moves ${this.moves}, ends ${this.ends}, endsWithCancel ${this.endsWithCancel}, touches ${this.touches}, cancelled ${this.lastCancelled}, lastDx ${Math.round(this.lastDx)}, lastDy ${Math.round(this.lastDy)}`;
   }
 }
 
 /**
  * [EN] HarmonyOS parity batch 4: the drag veto `shouldBeginDrag` and the end with a cancel flag `onItemDragEndWithCancel` of
  *      `CYLAnimatedItemView`. Four draggable items: no veto (the drag begins), a veto answering true, a veto answering false (the drag is
- *      stopped), a veto that throws (stopped too); a fifth item has `dragMovesView` true and `isDragEnabled` false. Each item's label (ids `cyl-p4-<name>`) counts how often the veto was asked and the
+ *      stopped), a veto that throws (stopped too); a fifth item has `dragMovesView` true and `isDragEnabled` false and counts the touch-down events that reach it (`touches`). Each item's label (ids `cyl-p4-<name>`) counts how often the veto was asked and the
  *      start / move / end callbacks ran, and the cancel flag of the last end. Shown by pages/ParityBatch4 (`cylScreen parity-batch-4`) and by the ohosTest fixture page;
+ *      The labels with the ids `cyl-p4-<name>` carry machine-readable English text on purpose (the ohosTest parses it). They are not marked `accessibilityLevel('no')`: on the emulator the UI driver reads a label marked that way as empty text.
  *      `ParityBatch4.test` (ohosTest) drags each item with the UI driver. The `cancelled` true path (a system-cancelled drag) is not driven:
  *      no case presses HOME or another system key during a drag.
  * [CN] 鸿蒙对等批次 4：`CYLAnimatedItemView` 的拖动否决 `shouldBeginDrag` 与带取消标志的结束 `onItemDragEndWithCancel`。四个可拖动条目：
- *      无否决（拖动开始）、否决返回 true、否决返回 false（拖动被阻止）、否决抛出异常（同样被阻止）；第五个条目的 `dragMovesView` 为 true、`isDragEnabled` 为 false。每个条目的标签（id `cyl-p4-<名称>`）统计否决被询问
+ *      无否决（拖动开始）、否决返回 true、否决返回 false（拖动被阻止）、否决抛出异常（同样被阻止）；第五个条目的 `dragMovesView` 为 true、`isDragEnabled` 为 false，并统计到达它的按下事件（`touches`）。每个条目的标签（id `cyl-p4-<名称>`）统计否决被询问
+ *      id 为 `cyl-p4-<名称>` 的标签有意携带可由机器解析的英文文字（ohosTest 会解析它）。它们没有标记 `accessibilityLevel('no')`：在模拟器上，UI 驱动把这样标记的标签读成空文字。
  *      的次数、开始 / 移动 / 结束回调的次数，以及最后一次结束的取消标志。由 pages/ParityBatch4（`cylScreen parity-batch-4`）与 ohosTest 的夹具页面显示；ohosTest 的 `ParityBatch4.test` 用 UI 驱动
  *      拖动每个条目。`cancelled` 为 true 的路径（系统取消的拖动）未驱动：没有任何用例在拖动期间按 HOME 或其他系统按键。
  */
@@ -169,6 +172,13 @@ export struct ParityBatch4Content {
           onItemDragEnd: () => this.onEnd(this.nodrag),
           onItemDragEndWithCancel: (dx: number, dy: number, cancelled: boolean) => this.onEndWithCancel(this.nodrag, dx, dy, cancelled),
         }).id('cyl-p4-nodrag-item').margin({ left: 16 })
+          // [EN] Counts the touch-down events that reach this item (`touches` in its label), so a test can tell a swipe that reached the item from one that did not. [CN] 统计到达该条目的按下事件（标签中的 `touches`），测试据此区分到达条目的滑动与没有到达的滑动。
+          .onTouch((event: TouchEvent) => {
+            if (event.type === TouchType.Down) {
+              this.nodrag.touches += 1;
+              this.refresh();
+            }
+          })
         Row() {
           Text(this.nodragText).fontSize(12).fontColor($r('app.color.cyl_label')).id('cyl-p4-nodrag')
         }
