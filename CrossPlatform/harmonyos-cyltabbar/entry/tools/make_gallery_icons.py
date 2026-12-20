@@ -1,11 +1,11 @@
 # [EN] Draws the ten tab icons `{video,camera,heart,cart,book}_{normal,highlight}.png` of the gallery scene into the folder given as the first argument
 #      (the committed copies are in `entry/src/main/resources/base/media/`): 66 x 66 RGBA, drawn at 8 times the size and reduced with `Image.LANCZOS`,
-#      stroke #222222 4 px, selected icons filled #FFDE44. Pillow only, no downloaded assets.
-#      Usage: py -3 entry/tools/make_gallery_icons.py <output folder>
+#      stroke #222222, selected icons filled #FFDE44. Pillow only, no downloaded assets.
+#      Usage: py -3 CrossPlatform/harmonyos-cyltabbar/entry/tools/make_gallery_icons.py <output folder>
 # [CN] 把画廊场景的十个 Tab 图标 `{video,camera,heart,cart,book}_{normal,highlight}.png` 画到第一个参数给出的目录
 #      （提交的副本在 `entry/src/main/resources/base/media/`）：66 x 66 RGBA，按 8 倍尺寸绘制后用 `Image.LANCZOS` 缩小，
-#      描边 #222222、4 px，选中图标填充 #FFDE44。只用 Pillow，没有下载任何素材。
-#      用法：py -3 entry/tools/make_gallery_icons.py <输出目录>
+#      描边 #222222，选中图标填充 #FFDE44。只用 Pillow，没有下载任何素材。
+#      用法：py -3 CrossPlatform/harmonyos-cyltabbar/entry/tools/make_gallery_icons.py <输出目录>
 import sys
 from PIL import Image, ImageDraw
 S = 8; N = 66; INK = (34, 34, 34, 255); FILL = (255, 222, 68, 255); W = 4
