@@ -171,6 +171,8 @@ export async function cylSettledBounds(driver: Driver, id: string): Promise<Rect
  *      `config.colorMode` reports instead of the system's), then waits until the host configuration reports a mode. Returns that mode (ConfigurationConstant.ColorMode: 0 dark, 1 light).
  * [CN] 让测试应用重新跟随系统深浅色（entry 应用的启动参数 cylColorMode 设置的应用级模式在重装后仍然保留，`config.colorMode` 报告的是它而不是系统的），然后等待宿主配置报告一个模式。
  *      返回该模式（ConfigurationConstant.ColorMode：0 深色，1 浅色）。
+ *      It waits a fixed 1500 ms (no event) and maps "no mode reported" to -2, so a slow configuration update reads the old mode and a missing one only shows as -2 in a later assertion.
+ *      它固定等待 1500 毫秒（不等事件），并把「没有报告模式」映射为 -2，因此较慢的配置更新会读到旧模式，缺失只会在之后的断言中以 -2 显现。
  */
 export async function cylFollowSystemColorMode(): Promise<number> {
   const uiContext = AppStorage.get<UIContext>('cylTestUIContext');

@@ -10,6 +10,11 @@ import { cylFollowSystemColorMode, cylOpenScreen, cylText } from './ParityTestSu
  *      unset, its binding, the getter and the library's dark decision must follow the real system mode (run with the system in dark mode: in light mode the case passes trivially).
  * [CN] 页面 `testability/pages/ColorModeOrder` 自己绑定 `@StorageProp('colorMode')`，并在 TabBar 构建之前读取 CYLColor 获取器。宿主颜色模式未设置时，页面的绑定、获取器与库的深浅色判断
  *      必须跟随真实的系统模式（请在系统为深色模式时运行：浅色模式下用例必然通过）。
+ *      [EN] Honest limits: case 1 compares the page labels with the mode the host configuration reported after `cylFollowSystemColorMode`; it only fails when the page disagrees with that mode in a cold
+ *      start (it passes in light mode by construction and cannot see a flip later). The live case cannot fail unattended: without an outside flip it logs `live: no flip` and passes, and only a run with
+ *      `live: after` in the log counts as a live proof.
+ *      [CN] 诚实的局限：用例 1 把页面标签与 `cylFollowSystemColorMode` 之后宿主配置报告的模式比较；只有页面在冷启动时与该模式不一致才会失败（浅色模式下按构造必然通过，也看不到之后的切换）。
+ *      实时用例无人值守时不会失败：没有外部切换时它记录 `live: no flip` 并通过，只有日志中出现 `live: after` 的运行才算实时证明。
  */
 export default function cylColorOrderTest() {
   describe('CYLColorOrder', () => {
