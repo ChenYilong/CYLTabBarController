@@ -34,17 +34,22 @@ export class CYLLiquidGlass {
    */
   static readonly RIM_WIDTH: number = 1;
   /**
-   * [EN] Registers ArkUI's system color mode in AppStorage under 'colorMode' (`Environment.envProp`); idempotent, safe to call often. Without it
-   *      the system mode is not tracked. [CN] 把系统颜色模式登记到 AppStorage 的 'colorMode'（`Environment.envProp`）；幂等，可反复调用。
+   * [EN] Registers ArkUI's system color mode in AppStorage under 'colorMode' (`Environment.envProp`); idempotent, safe to call often. It also runs once when this module is loaded
+   *      (the last statement of the file), before any component is built: `Environment.envProp` changes nothing when the key already exists, and a `@StorageProp('colorMode')`
+   *      with a default creates the key, so a registration that came later would leave the key at its default LIGHT in a dark system. Returns whether `envProp` bound the key.
+   * [CN] 把系统颜色模式登记到 AppStorage 的 'colorMode'（`Environment.envProp`）；幂等，可反复调用。模块加载时也会执行一次（文件的最后一条语句），早于任何组件的构建：键已存在时
+   *      `Environment.envProp` 什么也不改变，而带默认值的 `@StorageProp('colorMode')` 会创建该键，所以较晚的登记会让深色系统中的键停留在默认的 LIGHT。返回 `envProp` 是否绑定了该键。
    */
   static trackSystemColorMode(): boolean {
     if (!CYLLiquidGlass.systemModeTracked) {
       CYLLiquidGlass.systemModeTracked = true;
-      Environment.envProp<ColorMode>('colorMode', ColorMode.LIGHT);
+      const bound: boolean = Environment.envProp<ColorMode>('colorMode', ColorMode.LIGHT);
+      CYLLiquidGlass.systemModeBound = bound;
     }
-    return CYLLiquidGlass.systemModeTracked;
+    return CYLLiquidGlass.systemModeBound;
   }
   private static systemModeTracked: boolean = false;
+  private static systemModeBound: boolean = false;
 
   /**
    * [EN] The one resolver of the color mode: `explicit` (AppStorage `cyl_colorMode`, set by cyltabbar's `cyl_updateColorMode`) when it is 'dark' or
@@ -111,3 +116,6 @@ export class CYLLiquidGlass {
     return override !== undefined ? override : true;
   }
 }
+
+// [EN] Registers the system color mode when the module is loaded (see `trackSystemColorMode`). [CN] 模块加载时登记系统颜色模式（见 `trackSystemColorMode`）。
+CYLLiquidGlass.trackSystemColorMode();
