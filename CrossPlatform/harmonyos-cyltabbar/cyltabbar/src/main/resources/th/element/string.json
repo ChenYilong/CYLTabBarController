@@ -17,6 +17,10 @@
       "value": "%@, %@"
     },
     {
+      "name": "cyl_l10n_2772a4c5e4ef",
+      "value": "A one-color file takes the built-in tint of its state and color mode; a multi-color file keeps its colors"
+    },
+    {
       "name": "cyl_l10n_0b0ae9062c5a",
       "value": "ตัวควบคุมแถบแท็บจากบริบทอื่น พร้อมปุ่มบวกสี่เหลี่ยม"
     },
@@ -109,6 +113,10 @@
       "value": "ไฟล์การตั้งค่า: %@"
     },
     {
+      "name": "cyl_l10n_bec51e8131ae",
+      "value": "Content inset"
+    },
+    {
       "name": "cyl_l10n_158b3b19e868",
       "value": "ความโค้งมุม"
     },
@@ -129,6 +137,10 @@
       "value": "โหมดมืด"
     },
     {
+      "name": "cyl_l10n_b3798b4d0ae9",
+      "value": "Default tint"
+    },
+    {
       "name": "cyl_l10n_b9c74f4cd786",
       "value": "จาง"
     },
@@ -145,8 +157,16 @@
       "value": "ค่อยๆ ปรากฏ 1 ครั้ง"
     },
     {
+      "name": "cyl_l10n_c64e7e832d2d",
+      "value": "Flat: itemContentHorizontalInset unset"
+    },
+    {
       "name": "cyl_l10n_153407d52fed",
       "value": "แบบแบน"
+    },
+    {
+      "name": "cyl_l10n_dd56ad1f11c0",
+      "value": "FlatDesign bar"
     },
     {
       "name": "cyl_l10n_5cfed317a99d",
@@ -161,6 +181,14 @@
       "value": "ไอคอน GIF"
     },
     {
+      "name": "cyl_l10n_835678d37ec7",
+      "value": "HarmonyOS parity batch 1"
+    },
+    {
+      "name": "cyl_l10n_32d232f2c42c",
+      "value": "Hide bar"
+    },
+    {
       "name": "cyl_l10n_8cf04a973413",
       "value": "หน้าแรก"
     },
@@ -171,6 +199,14 @@
     {
       "name": "cyl_l10n_1aae3277f8d3",
       "value": "Liquid Glass (ต้นแบบ)"
+    },
+    {
+      "name": "cyl_l10n_e317ef6507fa",
+      "value": "Liquid Glass long page"
+    },
+    {
+      "name": "cyl_l10n_c3c1379e0a46",
+      "value": "Liquid Glass: itemContentHorizontalInset unset"
     },
     {
       "name": "cyl_l10n_32f643a9aa26",
@@ -189,6 +225,14 @@
       "value": "กดค้างที่แท็บหรือปุ่มบวก"
     },
     {
+      "name": "cyl_l10n_e64b49f61686",
+      "value": "Loop: off"
+    },
+    {
+      "name": "cyl_l10n_28cb8cb37341",
+      "value": "Loop: on"
+    },
+    {
       "name": "cyl_l10n_983696096694",
       "value": "ระยะขอบ"
     },
@@ -199,6 +243,14 @@
     {
       "name": "cyl_l10n_4c2a8fe7eaf2",
       "value": "ข้อความ"
+    },
+    {
+      "name": "cyl_l10n_1ba3131a1a2a",
+      "value": "Minimize on scroll"
+    },
+    {
+      "name": "cyl_l10n_4da1f92d547e",
+      "value": "Multi-color file: its own colors"
     },
     {
       "name": "cyl_l10n_24d459a81449",
@@ -215,6 +267,10 @@
     {
       "name": "cyl_l10n_3826b8552c94",
       "value": "เพลงถัดไป"
+    },
+    {
+      "name": "cyl_l10n_960b44c579bc",
+      "value": "Normal"
     },
     {
       "name": "cyl_l10n_b2ee912b91d6",
@@ -237,8 +293,24 @@
       "value": "เปิด: %@; หน้าใหม่เลื่อนเข้ามาจากด้านของแท็บ"
     },
     {
+      "name": "cyl_l10n_de09e540925e",
+      "value": "One color file: the built-in tint"
+    },
+    {
+      "name": "cyl_l10n_6fa296e11172",
+      "value": "Open: off"
+    },
+    {
+      "name": "cyl_l10n_920cb18a1e71",
+      "value": "Open: on"
+    },
+    {
       "name": "cyl_l10n_287e78fd65af",
       "value": "ข้อความอื่น"
+    },
+    {
+      "name": "cyl_l10n_e1f235df9c18",
+      "value": "PAG file: plain and tinted"
     },
     {
       "name": "cyl_l10n_84432607fd87",
@@ -251,6 +323,10 @@
     {
       "name": "cyl_l10n_de3c731be563",
       "value": "เล่น"
+    },
+    {
+      "name": "cyl_l10n_dc0d2815e7bf",
+      "value": "Plus button"
     },
     {
       "name": "cyl_l10n_41b77539cc64",
@@ -309,6 +385,10 @@
       "value": "Replay"
     },
     {
+      "name": "cyl_l10n_251f28c83b2b",
+      "value": "Resting progress, last frame, pause / resume, countdown, badge space, glass alphas and stack dividers"
+    },
+    {
       "name": "cyl_l10n_7aac5e07b16d",
       "value": "ขวาไปซ้าย 1 ครั้ง"
     },
@@ -321,8 +401,16 @@
       "value": "Rive tab icon: house.riv (number input Rooms)"
     },
     {
+      "name": "cyl_l10n_7de49365f7bd",
+      "value": "Rive and PAG"
+    },
+    {
       "name": "cyl_l10n_bdd66081cc94",
       "value": "Rive colors"
+    },
+    {
+      "name": "cyl_l10n_58be83d00391",
+      "value": "Rive menu button (menu_button.riv, isOpen): plain and tinted"
     },
     {
       "name": "cyl_l10n_f0c792c049bc",
@@ -331,6 +419,10 @@
     {
       "name": "cyl_l10n_401ea21c7a44",
       "value": "หมุน (ต่อเนื่อง)"
+    },
+    {
+      "name": "cyl_l10n_1642c816a950",
+      "value": "Row %@"
     },
     {
       "name": "cyl_l10n_bd001817e373",
@@ -349,8 +441,16 @@
       "value": "ย่อขยาย ×3"
     },
     {
+      "name": "cyl_l10n_ebe510425f05",
+      "value": "Scroll, List, Grid and WaterFlow pages taller than the screen: the last row ends above the bar"
+    },
+    {
       "name": "cyl_l10n_13348442cc6a",
       "value": "ค้นหา"
+    },
+    {
+      "name": "cyl_l10n_91b442d385b5",
+      "value": "Selected"
     },
     {
       "name": "cyl_l10n_9ae56cc36e81",
@@ -391,6 +491,10 @@
     {
       "name": "cyl_l10n_f1f3db859899",
       "value": "Still image after the animation ends"
+    },
+    {
+      "name": "cyl_l10n_d060f83aa5e1",
+      "value": "Style: %@"
     },
     {
       "name": "cyl_l10n_28cbf33cd2d5",
@@ -443,6 +547,10 @@
     {
       "name": "cyl_l10n_7c4aecba91c3",
       "value": "รูปภาพของแท็บในหน้านี้จาก rawfile ของแอป (บันเดิลทรัพยากรของ iOS); แตะอีกครั้งเพื่อคืนค่า"
+    },
+    {
+      "name": "cyl_l10n_0bcecd5c01ec",
+      "value": "The menu button (menu_button.riv, isOpen) with Loop on and off, and a PAG file, plain and tinted"
     },
     {
       "name": "cyl_l10n_2e6d648945c0",
@@ -513,8 +621,28 @@
       "value": "harmonyos-liquid-glass-tabbar: แคปซูลแท็บ ลูกบอลค้นหา และแถบเพลงเหนือเนื้อหาสีสันสดใส เลื่อนเพื่อย่อ"
     },
     {
+      "name": "cyl_l10n_324025a89515",
+      "value": "itemContentHorizontalInset unset: a flat and a Liquid Glass item, normal and selected"
+    },
+    {
+      "name": "cyl_l10n_fea087517c26",
+      "value": "normal"
+    },
+    {
       "name": "cyl_l10n_3b4e07b5542e",
       "value": "numberInput=Rooms: each select or tap again sets Rooms to the next value (3, 4, 5, 6)"
+    },
+    {
+      "name": "cyl_l10n_dc9b65d5f8de",
+      "value": "pag/demo.pag is missing: run scripts/fetch-animation-resources.py PAGResources, then build again"
+    },
+    {
+      "name": "cyl_l10n_ac7938d40cfc",
+      "value": "plain"
+    },
+    {
+      "name": "cyl_l10n_ef7de3f48517",
+      "value": "selected"
     },
     {
       "name": "cyl_l10n_f3f4ecf4a4a6",
@@ -543,6 +671,14 @@
     {
       "name": "cyl_l10n_a797e7328b1f",
       "value": "การปล่อย: ใน %d วินาที"
+    },
+    {
+      "name": "cyl_l10n_d3c807baa15c",
+      "value": "tint #34C759FF"
+    },
+    {
+      "name": "cyl_l10n_1024c6e58e88",
+      "value": "tint #FF3B30FF"
     },
     {
       "name": "cyl_l10n_2a0608059131",
