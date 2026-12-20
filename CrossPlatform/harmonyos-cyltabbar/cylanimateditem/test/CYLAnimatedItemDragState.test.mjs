@@ -40,7 +40,7 @@ test('a cancelled end has the last translation of the drag, as iOS', () => {
   d.begin(true);
   d.reportsMove(true, 12, -5);
   d.reportsMove(true, 30, -8);
-  assert.equal(d.finish(), true);
+  assert.deepEqual(d.end(true, 0, 0), { dx: 30, dy: -8, cancelled: true }, 'end(true, ...) reports the last translation, not the event one');
   assert.deepEqual([d.lastX, d.lastY], [30, -8]);
   d.reportsMove(true, 99, 99);
   assert.deepEqual([d.lastX, d.lastY], [30, -8], 'no drag, no translation');
