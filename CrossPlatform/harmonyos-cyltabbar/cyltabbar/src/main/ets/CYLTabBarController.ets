@@ -1,6 +1,7 @@
 import { CYLTabBarStyleType, cyl_tabBarStyleModifier, CYLFlatDesignDarkBackgroundColor } from './CYLFlatDesignTabBar';
 import { CYLTabBarDefaultHeight } from './CYLConstants';
 import { cylDefaultTintColors } from './CYLDefaultTintColors';
+import { cylPickTabImage } from './CYLTabImagePick';
 import { CYLLiquidGlassTokens, CYLLiquidGlassCapsuleModifier, CYLLiquidGlassContainerModifier, CYLLiquidGlassCapsuleEdge } from './CYLLiquidGlass';
 import { curves, window, KeyboardAvoidMode } from '@kit.ArkUI';
 import { CYLTabBarItemAttributes, CYLTitleOffset } from './CYLTabBarItem';
@@ -1473,15 +1474,7 @@ export struct CYLTabBarController {
     if (item.imageURL !== undefined) {
       return selected ? (item.selectedImageURL ?? item.imageURL) : item.imageURL;
     }
-    if (this.cylIsDarkBar()) {
-      if (selected && item.darkSelectedImage !== undefined) {
-        return item.darkSelectedImage;
-      }
-      if (!selected && item.darkImage !== undefined) {
-        return item.darkImage;
-      }
-    }
-    return selected ? (item.selectedImage ?? item.image) : item.image;
+    return cylPickTabImage(this.cylIsDarkBar(), selected, item.image, item.selectedImage, item.darkImage, item.darkSelectedImage);
   }
 
   /**
