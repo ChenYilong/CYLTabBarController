@@ -19,8 +19,8 @@ const fallback = /const fallback\b[^;]*;/.exec(body);
 
 test('the fallback of a template icon is the bar tint: tintColor selected, unselectedColor otherwise', () => {
   assert.ok(fallback, 'cylStaticTintOf declares a fallback');
-  assert.match(fallback[0], /this\.tintColor/);
-  assert.match(fallback[0], /this\.unselectedColor/);
+  assert.match(fallback[0], /this\.(tintColor|cylBarTintColor\(\))/);
+  assert.match(fallback[0], /this\.(unselectedColor|cylBarUnselectedColor\(\))/);
 });
 
 test('the fallback uses no title color of the item and not the animation icon color helpers', () => {
