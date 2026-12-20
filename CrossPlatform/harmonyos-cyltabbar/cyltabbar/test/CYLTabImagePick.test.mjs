@@ -39,6 +39,20 @@ test('without any dark image a dark bar shows the light images', () => {
   assert.equal(cylPickTabImage(true, false, 'n', 's', undefined, undefined), 'n');
 });
 
+test('a dark bar, selected, no light selected image: the selected dark image alone is used', () => {
+  assert.equal(cylPickTabImage(true, true, 'n', undefined, 'dn', 'ds'), 'ds');
+});
+
+// [EN] An empty dark image is unset (iOS and Android keep the light image); a name that only looks odd is not special. [CN] 空的深色图视为未设置（iOS、Android 保持浅色图）；只是看起来怪的名称没有特殊处理。
+test('an empty dark image is unset in both states', () => {
+  assert.equal(cylPickTabImage(true, false, 'n', 's', '', ''), 'n');
+  assert.equal(cylPickTabImage(true, true, 'n', 's', '', ''), 's');
+  assert.equal(cylPickTabImage(true, true, 'n', undefined, '', ''), 'n');
+  assert.equal(cylPickTabImage(true, true, 'n', 's', 'dn', ''), 's');
+  assert.equal(cylPickTabImage(true, false, 'n', 's', '', 'ds'), 'n');
+  assert.equal(cylPickTabImage(true, false, 'n', 's', ' ', ' '), ' ');
+});
+
 test('cylIcon picks the static image through cylPickTabImage', () => {
   const source = cylSourceCode(readFileSync(new URL('../src/main/ets/CYLTabBarController.ets', import.meta.url), 'utf8'));
   assert.match(source, /cylPickTabImage\(this\.cylIsDarkBar\(\), selected, item\.image, item\.selectedImage, item\.darkImage, item\.darkSelectedImage\)/);
