@@ -42,8 +42,11 @@ test('CYLLiquidGlass writes the host configuration mode into AppStorage and list
 
 // [EN] No new exported name: the follow and store steps are module-private functions, and nothing of the class besides trackSystemColorMode(context?) is new. [CN] 没有新的导出名称：
 //      跟随与写入两步是模块私有函数，类中除 trackSystemColorMode(context?) 外没有新增成员。
-test('followHostColorMode and storeSystemColorMode are not public statics', () => {
-  assert.doesNotMatch(source, /static\s+(followHostColorMode|storeSystemColorMode)/);
+test('the class has exactly these static members, so no new one (the follow and store steps are module-private functions)', () => {
+  const classStart = source.indexOf('export class CYLLiquidGlass');
+  const classBody = source.slice(classStart, source.indexOf('\n}\n', classStart));
+  const statics = [...classBody.matchAll(/^ {2}(?:private |public )?static (?:readonly )?(\w+)/gm)].map((m) => m[1]);
+  assert.deepEqual(statics, ['BLUR_RADIUS', 'GLASS_TINT_ALPHA', 'BLUR_SATURATION', 'LIGHT_BRIGHTNESS', 'DARK_BRIGHTNESS', 'RIM_WIDTH', 'trackSystemColorMode', 'systemModeTracked', 'resolveDark', 'isDark', 'rimEdgeColors', 'sheenColors', 'activeOverride', 'isActive']);
   assert.match(source, /^function cylFollowHostColorMode\(context: Context\): void/m);
   assert.match(source, /^function cylStoreSystemColorMode\(mode: number \| undefined\): void/m);
   assert.doesNotMatch(source, /^export (function|const|let)/m);

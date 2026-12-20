@@ -38,6 +38,7 @@ function load(systemMode = 0, preset = []) {
 
 test('without a context nothing is written and no listener is registered (the old behavior)', () => {
   const { lib, store, env, registrations } = load(0);
+  assert.equal(env.envCalls, 1, 'the module-level call registers envProp before any explicit call');
   assert.equal(lib.trackSystemColorMode(), true);
   assert.equal(lib.trackSystemColorMode(undefined), true);
   assert.equal(store.has('colorMode'), false);
@@ -45,14 +46,28 @@ test('without a context nothing is written and no listener is registered (the ol
   assert.equal(env.envCalls, 1, 'envProp once, at module load');
 });
 
-test('a context writes the host mode once per call and registers one listener, however often it is passed', () => {
+test('a context writes the host mode on every call and registers one listener, however often it is passed', () => {
   const { lib, store, registrations, context } = load(0);
   lib.trackSystemColorMode(context);
   assert.equal(store.get('colorMode'), 1, 'host config 0 (dark) is the ArkUI ColorMode DARK');
+  assert.equal(registrations.length, 1);
+  context.config.colorMode = 1;
   lib.trackSystemColorMode(context);
+  assert.equal(store.get('colorMode'), 0, 'the second call writes the new light mode (not only the first call)');
+  context.config.colorMode = 0;
   lib.trackSystemColorMode(context);
+  assert.equal(store.get('colorMode'), 1, 'and the dark mode again');
   assert.equal(registrations.length, 1);
   assert.equal(registrations[0].kind, 'environment');
+  // [EN] A call after the host mode was unset again writes; while it is set, it does not. [CN] 宿主模式再次取消设置后的调用会写入；设置期间不写入。
+  store.set('cyl_colorMode', 'light');
+  context.config.colorMode = 1;
+  lib.trackSystemColorMode(context);
+  assert.equal(store.get('colorMode'), 1, 'host mode set: untouched');
+  store.set('cyl_colorMode', '');
+  lib.trackSystemColorMode(context);
+  assert.equal(store.get('colorMode'), 0, 'host mode unset: the call writes the light config');
+  assert.equal(registrations.length, 1);
 });
 
 test('a second controller or item with a second context object still registers once', () => {
@@ -82,9 +97,11 @@ test('a set cyl_colorMode keeps colorMode as it was, on a call and in the listen
   assert.equal(store.get('colorMode'), 0, 'dark system, host light: untouched');
   registrations[0].callback.onConfigurationUpdated({ colorMode: 0 });
   assert.equal(store.get('colorMode'), 0, 'the listener reads the key at that moment');
+  store.set('colorMode', 1);
   store.set('cyl_colorMode', 'dark');
   registrations[0].callback.onConfigurationUpdated({ colorMode: 1 });
-  assert.equal(store.get('colorMode'), 0);
+  assert.equal(store.get('colorMode'), 1, 'host dark in a light system: the stored DARK stays (a guard without its dark half would write LIGHT)');
+  store.set('colorMode', 0);
   store.set('cyl_colorMode', '');
   registrations[0].callback.onConfigurationUpdated({ colorMode: 0 });
   assert.equal(store.get('colorMode'), 1, 'unset again: the update writes DARK');
@@ -93,7 +110,12 @@ test('a set cyl_colorMode keeps colorMode as it was, on a call and in the listen
   assert.equal(store.get('colorMode'), 0, 'undefined counts as unset');
   registrations[0].callback.onConfigurationUpdated({ colorMode: -1 });
   registrations[0].callback.onConfigurationUpdated({ colorMode: undefined });
-  assert.equal(store.get('colorMode'), 0, 'other values change nothing');
+  assert.equal(store.get('colorMode'), 0, 'other values change nothing (LIGHT stays)');
+  store.set('colorMode', 1);
+  for (const other of [-1, undefined, 2, null]) {
+    registrations[0].callback.onConfigurationUpdated({ colorMode: other });
+    assert.equal(store.get('colorMode'), 1, `config ${other} leaves DARK as it was`);
+  }
 });
 
 // [EN] `Environment.envProp` answers false when the key already exists (another module created 'colorMode' first). The no-argument call still returns true on every call, as before the context parameter;
