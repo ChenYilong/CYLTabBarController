@@ -466,5 +466,50 @@
     "evidence": "Maintainer report 2026-11-18, verbatim: \"鸿蒙 液态dock的边框 黑线 遮挡了plus button，请确保plus button总是在顶端。不应该被黑线遮挡\" (English: HarmonyOS, the dock's border, a black line, covers the plus button; make sure the plus button is always on top, never covered by the black line); screenshot: the FlatDesign demo page, a dark line across the raised plus button",
     "cause": "The 0.5 vp top line is the tab Row's top border (and a custom shadowImage its overlay); ArkUI paints a border and an overlay over the children, so the line crosses the raised plus button. Liquid Glass already has no row border for this reason (its rim is drawn under the tabs)",
     "fix": "Core fix in CYLTabBarController.ets (cyltabbar): the classic / FlatDesign top line (0.5 vp of the shadow color, or shadowImage) is drawn by cylTopLine as the tab row's first child, absolutely positioned at its top, so the tabs and the raised plus button are drawn over it (the line is kept, not removed: the plus button is simply on top); the row has no border and no overlay in any style. Liquid Glass already drew its rim under the tabs"
+  },
+  {
+    "id": 53,
+    "status": "TODO",
+    "scope": "CrossPlatform/harmonyos-cyltabbar (entry; the main thread is inside the system text measure path)",
+    "title": "Tab-switch app freeze on the x86_64 emulator: after a fresh start, switching to City, Message or Me and waiting 25 s gives an appfreeze (THREAD_BLOCK_6S), also on master; possibly an emulator key-event flood (not proven)",
+    "evidence": "Windows' report for the gate of 9807977fd (own run, not independent; the logs stay on the Windows computer; PR 893 comment 7881957792), x86_64 emulator, OpenHarmony 6.0.1 API 21, 2026-12-20: the main thread is inside the native text measure path (libmeasure.z.so, then libace_compatible MeasureText / Typography::Layout, or the ScopedDelegate destructor). Fresh start, tap, wait 25 s: master 887d98aaf City 4 of 4, Message 2 of 4, Me 3 of 4, idle 0 (runs of the idle cell not stated); 9807977fd City 4 of 4, Message 4 of 4, Me 4 of 4, idle 1 of 2. Four samples per cell cannot show a difference between the two builds. Later on 2026-12-20 Windows reported that the emulator had been receiving about 40 key down and up events per second (hilog DispatchKeyEvent failed, ret:48; qemu log get express-keyboard irq not ok; Windows' statement, no log in this repository); it survived a guest reboot and stopped after a cold restart. Row B42 of docs/Animated-Item.md",
+    "cause": "Not known. It also happens on master 887d98aaf, so the HarmonyOS parity series (PR 893) does not cause it; Windows did not bisect, and both builds hang in the same native text measure call. Windows cannot say whether the key-event flood was present at these probes, so the freeze is neither proven an app defect nor proven an emulator artifact; Windows re-measures on the clean emulator (10 tab rounds on 9807977fd) and this entry is updated with the result",
+    "fix": "None in this PR. Seen on the x86_64 emulator only; not tried on a device"
+  },
+  {
+    "id": 54,
+    "status": "TODO",
+    "scope": "CrossPlatform/harmonyos-cyltabbar (entry)",
+    "title": "Dark mode: the unselected icons of the 8-tab gallery scene are almost invisible (dark ink on the dark bar)",
+    "evidence": "https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/harmonyos-893-h-gallery-9807977fd.png (header: sha 9807977fdd567c35904ced63401527d8dc40ab61, x86_64, API 21 (OpenHarmony 6.0.1), dark mode, English): the seven unselected icons can hardly be seen, their labels can be read, the selected Reading tab is orange-yellow; Windows estimates the contrast at about 1.1 to 1 (its statement)",
+    "cause": "Dark ink on the dark bar. The Mac's read-only study of 2026-12-20 (the PNGs decoded, nothing run) and Windows' emulator run (own run, not independent): the unselected gallery PNGs are #222222 ink on the dark bar #1C1C1E, a contrast of about 1.07 to 1; GalleryScene.ets sets no icon rendering mode, icon colour or dark image, so a plain image is drawn as it is, which iOS and Android also do for a plain image (the iOS gallery avoids it with template SF Symbols). Owner decision D1 of docs/Dark-Mode-Adaptation.md already says the examples set the template mode; no example does. On the emulator Windows saw Home, Photo and Favor in dark and lost Video, Message, Me, Shop and Read",
+    "fix": "None in this PR. Planned as a separate example-only pull request: the template mode and a per-style unselected colour in GalleryScene.ets (AGENTS.md line 46 needs the owner's approval for an example-layer fix); changes of the library defaults wait for the owner's decision"
+  },
+  {
+    "id": 55,
+    "status": "TODO",
+    "scope": "CrossPlatform/harmonyos-cyltabbar (entry)",
+    "title": "Arabic: the label of the eighth gallery tab stays English (Reading)",
+    "evidence": "https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/harmonyos-893-i-gallery-9807977fd.png (header: sha 9807977fdd567c35904ced63401527d8dc40ab61, x86_64, API 21 (OpenHarmony 6.0.1), light mode, Arabic (ar), right to left): the tab order is mirrored, the other seven labels are Arabic, the label of the selected tab reads Reading",
+    "cause": "In scripts/harmonyos-l10n.json the key Reading has texts for en, zh-Hans and zh-Hant only (read in this tree), so the other 30 languages show the English text",
+    "fix": "None in this PR. A text for the key Reading in the other languages, then python3 scripts/harmonyos-l10n.py"
+  },
+  {
+    "id": 56,
+    "status": "TODO",
+    "scope": "CrossPlatform/harmonyos-cyltabbar (entry)",
+    "title": "The page title of the gallery scenes (CYLTabBarController with 8 tabs) stays English in every language",
+    "evidence": "https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/harmonyos-893-d-reading-zh-Hans-9807977fd.png (zh-Hans: the tab labels are Chinese, the title is English) and https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/harmonyos-893-i-gallery-9807977fd.png (Arabic: the title is English too); both headers name sha 9807977fdd567c35904ced63401527d8dc40ab61",
+    "cause": "Read from the code: pages/GalleryScene.ets shows Text(this.scene.title), a literal string of entry/src/main/ets/demo/DemoGalleryScenes.ets; it goes through no CYLLocalizedString and the title has no key in scripts/harmonyos-l10n.json",
+    "fix": "None in this PR. The scene titles need keys and texts"
+  },
+  {
+    "id": 57,
+    "status": "TODO",
+    "scope": "CrossPlatform/harmonyos-cyltabbar (entry)",
+    "title": "Arabic (right to left): the back link of the gallery scene touches the right screen edge",
+    "evidence": "https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/harmonyos-893-i-gallery-9807977fd.png (header: sha 9807977fdd567c35904ced63401527d8dc40ab61, x86_64, API 21 (OpenHarmony 6.0.1), light mode, Arabic (ar), right to left): the link at the top right has no margin to the edge",
+    "cause": "Read from the code, not tried: the header row of pages/GalleryScene.ets pads only its physical left side (.padding({ left: 12 })), so in right to left the link sits at the right edge without padding. The back links of the other pages were not checked",
+    "fix": "None in this PR"
   }
 ]
