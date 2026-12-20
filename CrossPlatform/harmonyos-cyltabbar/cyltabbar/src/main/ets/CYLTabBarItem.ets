@@ -125,15 +125,17 @@ export interface CYLTabBarItemAttributes {
 export type CYLTitleOffset = CYLOffset;
 
 /**
- * [EN] The keys of the iOS library, for code that keeps the attributes as dictionaries (CYLTabBarItem* constants).
- * [CN] iOS 库的键名（CYLTabBarItem* 常量），供以字典保存属性的代码使用。
+ * [EN] The field names of `CYLTabBarItemAttributes` ('image', 'selectedImage', 'darkImage', ...), named after the iOS keys, for code that keeps the attributes as dictionaries
+ *      (CYLTabBarItem* constants). A configuration file uses the iOS key strings themselves (`CYLTabBarItemImage`, `CYLTabBarItemDarkImage`, ...).
+ * [CN] `CYLTabBarItemAttributes` 的字段名（'image'、'selectedImage'、'darkImage' 等），以 iOS 的键命名，供以字典保存属性的代码使用（CYLTabBarItem* 常量）。
+ *      配置文件使用 iOS 的键字符串本身（`CYLTabBarItemImage`、`CYLTabBarItemDarkImage` 等）。
  */
 export const CYLTabBarItemTitle: string = 'title';
 export const CYLTabBarItemSelectedTitle: string = 'selectedTitle';
 export const CYLTabBarItemImage: string = 'image';
 export const CYLTabBarItemSelectedImage: string = 'selectedImage';
-export const CYLTabBarItemDarkImage: string = 'CYLTabBarItemDarkImage';
-export const CYLTabBarItemSelectedDarkImage: string = 'CYLTabBarItemSelectedDarkImage';
+export const CYLTabBarItemDarkImage: string = 'darkImage';
+export const CYLTabBarItemSelectedDarkImage: string = 'darkSelectedImage';
 export const CYLTabBarItemIdentifier: string = 'identifier';
 export const CYLTabBarItemTitleColor: string = 'titleColor';
 export const CYLTabBarItemSelectedTitleColor: string = 'selectedTitleColor';
