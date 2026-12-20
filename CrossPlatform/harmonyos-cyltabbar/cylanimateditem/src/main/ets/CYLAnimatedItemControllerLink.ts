@@ -60,7 +60,9 @@ export class CYLAnimatedItemControllerLink {
 
   /**
    * [EN] Installs the four playback closures in the controller and keeps the controller and the closures.
+   *      Pass the same controller to attachPlayback and attachCountdown: a later attach replaces the kept controller.
    * [CN] 把四个播放闭包安装到控制器，并保存该控制器与这些闭包。
+   *      attachPlayback 与 attachCountdown 应传入同一个控制器：后一次 attach 会替换所保存的控制器。
    */
   attachPlayback(controller: CYLAnimatedItemControllerTarget, restart: () => void, hold: (lastFrame: boolean) => void,
     pause: () => void, resume: () => void): void {
@@ -77,7 +79,9 @@ export class CYLAnimatedItemControllerLink {
 
   /**
    * [EN] Installs the three countdown closures in the controller and keeps the controller and the closures.
+   *      Pass the same controller to attachPlayback and attachCountdown: a later attach replaces the kept controller.
    * [CN] 把三个倒计时闭包安装到控制器，并保存该控制器与这些闭包。
+   *      attachPlayback 与 attachCountdown 应传入同一个控制器：后一次 attach 会替换所保存的控制器。
    */
   attachCountdown(controller: CYLAnimatedItemControllerTarget, start: (seconds: number) => void, reset: () => void,
     refresh: () => void): void {
