@@ -261,10 +261,13 @@ export class CYLAnimatedItemController {
    *      timed players (PAG, GIF, SVGA; same code path, not run on a device) stop at the progress; Rive exposes no progress (arm64-v8a, or
    *      x86_64 with the debug engine kit; `ParityBatch5.test` has no Rive item): progress 1 sets the Rive boolean to true when the file has
    *      one; any other value stops the animation (`ANIMATION` option set) or sets that boolean to false (otherwise).
+   *      Does not move the animation while `drivesAnimationPlayback` is false or with an own `animationBuilder`: only the default
+   *      engine view with `drivesAnimationPlayback` true applies the hold.
    * [CN] 让动画停在静止进度（`animationRestingProgress`，默认 0；播放驱动用 `cylAnimatedItemClampProgress` 处理：0...1，NaN 得 0）（iOS 的 `stopAnimation()`）；之后的重播或选中会再次播放。控制器尚未关联条目时不做任何事
    *      （与 `pauseAnimation()` 相同）。已编译并在 x86_64 模拟器上验证（`ParityBatch5.test`，Lottie 条目，静止进度 0 和 0.5；NaN 与 Infinity 的限制只由 Node 测试验证）；
    *      Lottie 与定时播放器（PAG、GIF、SVGA；同一代码路径，未在真机运行）会停在该进度；Rive 不提供进度（arm64-v8a，或装有调试引擎包的 x86_64；
    *      `ParityBatch5.test` 里没有 Rive 条目）：进度 1 在文件有 Rive 布尔值时把它设为 true；其他值则停止动画（设置了 `ANIMATION` 选项时）或把该布尔值设为 false（否则）。
+   *      `drivesAnimationPlayback` 为 false 或使用自己的 `animationBuilder` 时不会移动动画：只有 `drivesAnimationPlayback` 为 true 的默认引擎视图才会应用此停住。
    */
   stopAnimation(): void {
     this.cylHold(false);
@@ -272,8 +275,11 @@ export class CYLAnimatedItemController {
 
   /**
    * [EN] Shows the last frame without playing (iOS `showAnimationLastFrame()`). Does nothing before the controller is attached to an item.
+   *      Does not move the animation while `drivesAnimationPlayback` is false or with an own `animationBuilder`: only the default
+   *      engine view with `drivesAnimationPlayback` true applies the hold.
    *      Built and checked on the x86_64 emulator (`ParityBatch5.test`, a Lottie item).
-   * [CN] 不播放而显示最后一帧（iOS 的 `showAnimationLastFrame()`）。控制器尚未关联条目时不做任何事。已编译并在 x86_64 模拟器上验证（`ParityBatch5.test`，Lottie 条目）。
+   * [CN] 不播放而显示最后一帧（iOS 的 `showAnimationLastFrame()`）。控制器尚未关联条目时不做任何事。`drivesAnimationPlayback` 为 false 或使用自己的
+   *      `animationBuilder` 时不会移动动画：只有 `drivesAnimationPlayback` 为 true 的默认引擎视图才会应用此停住。已编译并在 x86_64 模拟器上验证（`ParityBatch5.test`，Lottie 条目）。
    */
   showAnimationLastFrame(): void {
     this.cylHold(true);
