@@ -1,6 +1,7 @@
 import { describe, it, expect } from '@ohos/hypium';
 import { abilityDelegatorRegistry } from '@kit.TestKit';
 import { common } from '@kit.AbilityKit';
+import { fileIo } from '@kit.CoreFileKit';
 import { CYLColor } from 'cyl-tab-bar-controller';
 import { CYLLiquidGlass } from 'cyl-animated-item';
 import { cylFollowSystemColorMode, cylOpenScreen, cylText } from './ParityTestSupport';
@@ -29,14 +30,15 @@ export default function cylColorOrderTest() {
       done();
     });
 
-    // [EN] Opt-in (`aa test ... -s timeout 300000 -s breakOnError false -s class CYLColorOrder`: the runner passes only its own keys on, and `breakOnError false` is the switch): the case shows the page, then reads the system color mode (host configuration, AppStorage 'colorMode', the library's
-    //      decision) without the UI driver until the system mode changes (up to 150 s, flipped from the outside), checks that all follow, and holds the page 60 s more so the bar can be photographed.
-    //      Without it the case passes at once.
-    // [CN] 选择性运行（`aa test ... -s timeout 300000 -s breakOnError false -s class CYLColorOrder`：运行器只传递自己的键，`breakOnError false` 就是开关）：用例显示页面，然后不借助 UI 驱动读取系统颜色模式（宿主配置、AppStorage 的 'colorMode'、库的判断），
-    //      直到系统模式改变（最多 150 秒，由外部切换），检查它们都随之变化，再保持页面 60 秒以便给 TabBar 截图。没有它时用例立即通过。
+    // [EN] Opt-in: the case runs only while the marker file `cyl_live_flip` exists in the test module's files folder (the runner passes no custom parameter on). It shows the page, then reads the system color mode
+    //      (host configuration, AppStorage 'colorMode', the library's decision) without the UI driver until the system mode changes (up to 150 s, flipped from the outside), checks that all follow, and holds the
+    //      page 60 s more so the bar can be photographed. Without the file it passes at once.
+    // [CN] 选择性运行：只有测试模块的 files 目录中存在标记文件 `cyl_live_flip` 时才运行（运行器不传递自定义参数）。它显示页面，然后不借助 UI 驱动读取系统颜色模式（宿主配置、AppStorage 的 'colorMode'、
+    //      库的判断），直到系统模式改变（最多 150 秒，由外部切换），检查它们都随之变化，再保持页面 60 秒以便给 TabBar 截图。没有该文件时立即通过。
     it('a live system mode switch under the open page is followed by AppStorage and the library (opt-in)', 0, async (done: Function) => {
-      const parameters = abilityDelegatorRegistry.getArguments().parameters;
-      if (parameters['breakOnError'] !== 'false') {
+      const marker: string = `${(AppStorage.get<UIContext>('cylTestUIContext')!.getHostContext() as common.UIAbilityContext).filesDir}/cyl_live_flip`;
+      console.info(`[CYLColorOrder] live marker: ${marker} exists=${fileIo.accessSync(marker)}`);
+      if (!fileIo.accessSync(marker)) {
         done();
         return;
       }
