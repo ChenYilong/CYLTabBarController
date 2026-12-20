@@ -19,11 +19,15 @@ test('the registration also runs once when the module is loaded, after the class
   assert.match(source.slice(end + 3), /^\s*CYLLiquidGlass\.trackSystemColorMode\(\);\s*$/m);
 });
 
-test('trackSystemColorMode returns whether envProp bound the key, not a flag it set itself', () => {
+// [EN] The no-argument call keeps its old meaning: true on every call after the first, whatever `Environment.envProp` answered (it answers false when another module created the key first). The
+//      behavior is checked by running the code in CYLLiquidGlassHostMode.test.mjs; this guard pins the source: the return is the flag the class sets itself, and no second flag exists.
+// [CN] 不带参数的调用保持旧含义：首次之后每次都返回 true，无论 `Environment.envProp` 回答什么（别的模块先创建了该键时它回答 false）。行为由 CYLLiquidGlassHostMode.test.mjs 运行代码来检查；
+//      本守护固定源码：返回的是类自己设置的标志，不存在第二个标志。
+test('trackSystemColorMode returns the flag the class sets itself, not what envProp answered', () => {
   const start = source.indexOf('static trackSystemColorMode(');
   const body = source.slice(start, source.indexOf('\n  }\n', start));
-  assert.match(body, /const bound: boolean = Environment\.envProp<ColorMode>\('colorMode', ColorMode\.LIGHT\);/);
-  assert.match(body, /return CYLLiquidGlass\.systemModeBound;/);
+  assert.match(body, /return CYLLiquidGlass\.systemModeTracked;/);
+  assert.doesNotMatch(source, /systemModeBound/);
 });
 
 // [EN] Emulator, system dark at launch: AppStorage 'colorMode' was LIGHT although `Environment.envProp` reported the key bound, and the host configuration said dark. The library therefore writes the

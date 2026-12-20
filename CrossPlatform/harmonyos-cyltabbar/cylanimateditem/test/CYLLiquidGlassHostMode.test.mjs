@@ -16,8 +16,8 @@ const text = readFileSync(new URL('../src/main/ets/CYLLiquidGlass.ets', import.m
 const code = stripTypeScriptTypes(text.replace(/^import .*$/m, '').replace('export class CYLLiquidGlass', 'class CYLLiquidGlass'), { mode: 'strip' });
 
 // [EN] A fresh module instance with fake ArkUI globals; `registrations` counts `on('environment', ...)` calls. [CN] 带伪造 ArkUI 全局对象的全新模块实例；`registrations` 统计 `on('environment', ...)` 的调用次数。
-function load(systemMode = 0) {
-  const store = new Map();
+function load(systemMode = 0, preset = []) {
+  const store = new Map(preset);
   const env = { envCalls: 0 };
   const sandbox = {
     ColorMode: { LIGHT: 0, DARK: 1 },
@@ -25,7 +25,7 @@ function load(systemMode = 0) {
       get: (k) => store.get(k),
       setOrCreate: (k, v) => { store.set(k, v); },
     },
-    Environment: { envProp: () => { env.envCalls += 1; return true; } },
+    Environment: { envProp: (key) => { env.envCalls += 1; return !store.has(key); } },
   };
   const registrations = [];
   const context = {
@@ -94,4 +94,17 @@ test('a set cyl_colorMode keeps colorMode as it was, on a call and in the listen
   registrations[0].callback.onConfigurationUpdated({ colorMode: -1 });
   registrations[0].callback.onConfigurationUpdated({ colorMode: undefined });
   assert.equal(store.get('colorMode'), 0, 'other values change nothing');
+});
+
+// [EN] `Environment.envProp` answers false when the key already exists (another module created 'colorMode' first). The no-argument call still returns true on every call, as before the context parameter;
+//      the call with a context returns true as well (the same flag). [CN] 键已存在（别的模块先创建了 'colorMode'）时 `Environment.envProp` 回答 false。不带参数的调用仍每次返回 true，与加入 context 参数之前一致；
+//      带 context 的调用同样返回 true（同一个标志）。
+test('trackSystemColorMode() returns true on every call even when envProp answered false because the key existed', () => {
+  const { lib, env, context } = load(0, [['colorMode', 0]]);
+  assert.equal(env.envCalls, 1);
+  assert.equal(lib.trackSystemColorMode(), true);
+  assert.equal(lib.trackSystemColorMode(), true);
+  assert.equal(lib.trackSystemColorMode(undefined), true);
+  assert.equal(lib.trackSystemColorMode(context), true);
+  assert.equal(env.envCalls, 1, 'envProp is called once only');
 });
