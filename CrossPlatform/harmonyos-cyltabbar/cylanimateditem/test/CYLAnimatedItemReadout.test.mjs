@@ -72,3 +72,11 @@ test('attaching a controller resets its readout before the countdown takes up a 
   assert.ok(view.indexOf('this.controller.cylReadout.noteCountdown(0, 0)') > attach);
   assert.ok(attach < view.indexOf('this.cylSetUpCountdown();', attach), 'before cylSetUpCountdown() runs in aboutToAppear');
 });
+
+test('the teardown detaches the controller only where it still holds the closures of this item', () => {
+  assert.match(view, /private cylTeardown\(\): void \{[\s\S]*this\.cylDetachController\(\);\s*\}/);
+  for (const member of ['Restart', 'Hold', 'Pause', 'Resume']) {
+    assert.match(view, new RegExp(`controller\\.cyl${member} === this\\.cylAttached${member}\\b`));
+  }
+  assert.match(view, /if \(ownsReadout\) \{\s*controller\.cylReadout\.resetAnimation\(\);\s*controller\.cylReadout\.noteCountdown\(0, 0\);/);
+});

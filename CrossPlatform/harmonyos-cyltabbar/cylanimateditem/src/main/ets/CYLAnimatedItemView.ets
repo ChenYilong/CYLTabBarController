@@ -661,6 +661,12 @@ export struct CYLAnimatedItemView {
   /** [EN] The engine view's replay (B23) and the token it last saw. [CN] 引擎视图的重播（B23）及其上次看到的标记。 */
   private cylRestartHandler?: () => void;
   private cylLastRestartToken: number = 0;
+  // [EN] The four playback closures this item installs in its controller (`aboutToAppear`); `cylTeardown` compares against them.
+  // [CN] 本条目安装到其控制器中的四个播放闭包（`aboutToAppear`）；`cylTeardown` 与它们比较。
+  private cylAttachedRestart?: () => void;
+  private cylAttachedHold?: (lastFrame: boolean) => void;
+  private cylAttachedPause?: () => void;
+  private cylAttachedResume?: () => void;
   private cylSetRestartHandler: (handler: () => void) => void = (handler: () => void) => {
     this.cylRestartHandler = handler;
   };
@@ -1190,11 +1196,11 @@ export struct CYLAnimatedItemView {
       // [CN] 之前关联过其他条目的控制器从待机状态开始（在下面的倒计时接续缓存的倒计时之前）。
       this.controller.cylReadout.resetAnimation();
       this.controller.cylReadout.noteCountdown(0, 0);
-      this.controller.cylRestart = () => {
+      const restart: () => void = () => {
         this.cylControllerRestarts += 1;
         this.cylPlaybackDidChange();
       };
-      this.controller.cylHold = (lastFrame: boolean) => {
+      const hold: (lastFrame: boolean) => void = (lastFrame: boolean) => {
         this.cylHoldProgress = cylAnimatedItemHoldProgress(lastFrame, this.animationRestingProgress);
         this.cylHoldToken += 1;
         // [EN] A pass that ended on the still image (`showsImageWhenAnimationEnds`) shows the animation again, held at the progress above.
@@ -1202,8 +1208,16 @@ export struct CYLAnimatedItemView {
         this.cylShowsImageAfterEnd = false;
         this.cylUpdateContext();
       };
-      this.controller.cylPause = () => this.cylApplyPauseEvent(this.cylPause.pauseByHost());
-      this.controller.cylResume = () => this.cylApplyPauseEvent(this.cylPause.resumeByHost());
+      const pause: () => void = () => this.cylApplyPauseEvent(this.cylPause.pauseByHost());
+      const resume: () => void = () => this.cylApplyPauseEvent(this.cylPause.resumeByHost());
+      this.cylAttachedRestart = restart;
+      this.cylAttachedHold = hold;
+      this.cylAttachedPause = pause;
+      this.cylAttachedResume = resume;
+      this.controller.cylRestart = restart;
+      this.controller.cylHold = hold;
+      this.controller.cylPause = pause;
+      this.controller.cylResume = resume;
     }
     this.cylSetUpCountdown();
     this.cylAnimationDidChange();
@@ -1222,6 +1236,43 @@ export struct CYLAnimatedItemView {
       this.getUIContext().getHostContext()?.getApplicationContext().off('applicationStateChange', this.cylForegroundCallback);
     } catch (error) {
       // [EN] No application context (a preview): nothing to remove. [CN] 没有 application context（预览）：没有可移除的内容。
+    }
+    this.cylDetachController();
+  }
+
+  /**
+   * [EN] Gives each of the controller's four playback members (restart, hold, pause, resume) an empty closure, as a controller
+   *      that was never attached has, only when the controller still holds this item's closure for it, and clears the readout
+   *      only when it still holds this item's restart closure; a controller that was attached to another item keeps that item's
+   *      closures and readout. The three countdown members of the controller are not touched.
+   * [CN] 仅当控制器仍持有本条目的闭包时，才把控制器的四个播放成员（重播、停住、暂停、恢复）各设为空闭包（与从未关联过的控制器相同），
+   *      并且仅当控制器仍持有本条目的重播闭包时才清除读数；已关联到其他条目的控制器保留该条目的闭包与读数。控制器的三个倒计时成员不处理。
+   */
+  private cylDetachController(): void {
+    const controller: CYLAnimatedItemController | undefined = this.controller;
+    if (!controller) {
+      return;
+    }
+    const ownsReadout: boolean = this.cylAttachedRestart !== undefined && controller.cylRestart === this.cylAttachedRestart;
+    if (ownsReadout) {
+      controller.cylRestart = () => {
+      };
+    }
+    if (this.cylAttachedHold !== undefined && controller.cylHold === this.cylAttachedHold) {
+      controller.cylHold = (_lastFrame: boolean) => {
+      };
+    }
+    if (this.cylAttachedPause !== undefined && controller.cylPause === this.cylAttachedPause) {
+      controller.cylPause = () => {
+      };
+    }
+    if (this.cylAttachedResume !== undefined && controller.cylResume === this.cylAttachedResume) {
+      controller.cylResume = () => {
+      };
+    }
+    if (ownsReadout) {
+      controller.cylReadout.resetAnimation();
+      controller.cylReadout.noteCountdown(0, 0);
     }
   }
 

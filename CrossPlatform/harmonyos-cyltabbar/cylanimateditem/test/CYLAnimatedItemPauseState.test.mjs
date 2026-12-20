@@ -124,8 +124,9 @@ test('a pause does not start a player that was stopped', () => {
 });
 
 test('the view: the controller reaches the host pause, the scroll observer the scroll pause, and the engine gets speed 0 for either', () => {
-  assert.match(view, /this\.controller\.cylPause = \(\) => this\.cylApplyPauseEvent\(this\.cylPause\.pauseByHost\(\)\);/);
-  assert.match(view, /this\.controller\.cylResume = \(\) => this\.cylApplyPauseEvent\(this\.cylPause\.resumeByHost\(\)\);/);
+  assert.match(view, /const pause: \(\) => void = \(\) => this\.cylApplyPauseEvent\(this\.cylPause\.pauseByHost\(\)\);/);
+  assert.match(view, /const resume: \(\) => void = \(\) => this\.cylApplyPauseEvent\(this\.cylPause\.resumeByHost\(\)\);/);
+  assert.match(view, /this\.controller\.cylPause = pause;\s*this\.controller\.cylResume = resume;/);
   assert.match(view, /cylPauseAnimation\(\): void \{\s*this\.cylApplyPauseEvent\(this\.cylPause\.pauseForScroll\(\)\);/);
   assert.match(view, /cylResumeAnimation\(\): void \{\s*this\.cylApplyPauseEvent\(this\.cylPause\.resumeAfterScroll\(\)\);/);
   assert.match(view, /context\.speed = this\.cylPause\.paused \? 0 : speed;/);
