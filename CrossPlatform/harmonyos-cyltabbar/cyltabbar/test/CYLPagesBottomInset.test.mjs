@@ -94,8 +94,8 @@ function world() {
   let seq = 0;
   let key;
   return {
-    optOut(id, inset) { key = inset; seq++; owners = cylInsetOwnersNote(owners, id, inset, seq); },
-    defaultMode(id) { if (key === undefined) { key = 0; } seq++; owners = cylInsetOwnersNote(owners, id, 0, seq); },
+    optOut(id, inset) { key = inset; seq++; owners = cylInsetOwnersNote(owners, id, inset, seq, true, true); },
+    defaultMode(id) { if (key === undefined) { key = 0; } seq++; owners = cylInsetOwnersNote(owners, id, 0, seq, false, true); },
     leave(id) { const r = cylInsetOwnersRelease(owners, id, key); owners = r.owners; if (r.writeKey) { key = r.value; } },
     get key() { return key; },
     get owners() { return owners; },
@@ -149,11 +149,11 @@ test('releasing an unknown id is a no-op: no write, the registry unchanged', () 
   assert.equal(w.key, 85);
 });
 
-test('an owner whose value became 0 no longer owns anything: leaving it writes nothing', () => {
+test('an owner whose value became 0 is still an owner: leaving it while the key holds another value writes nothing', () => {
   const w = world();
   w.optOut(1, 85);
   w.optOut(1, 0);
-  assert.equal(w.owners.length, 0);
+  assert.equal(w.owners.length, 1);
   w.optOut(2, 56);
   w.leave(1);
   assert.equal(w.key, 56);
@@ -187,7 +187,7 @@ test('a new default-mode controller after an opt-out one: both orders end with 0
 });
 
 test('release does not mutate the registry it was given', () => {
-  const owners = cylInsetOwnersNote([], 1, 85, 1);
+  const owners = cylInsetOwnersNote([], 1, 85, 1, true, true);
   const r = cylInsetOwnersRelease(owners, 1, 85);
   assert.equal(owners.length, 1);
   assert.equal(r.owners.length, 0);
@@ -241,7 +241,7 @@ function liveWorld() {
       const keyBefore = key;
       cache.set(id, inset);
       seq++;
-      owners = cylInsetOwnersNote(owners, id, inset, seq);
+      owners = cylInsetOwnersNote(owners, id, inset, seq, draws, true);
       if (plan.writeKey) { key = cylInsetKeyValue(draws, keyBefore, inset, owners); }
       if (plan.callCallback) { calls.set(id, inset); }
     },
@@ -293,4 +293,69 @@ test('a default-mode controller that starts with the key absent creates it with 
   w.report(1, false, 0);
   assert.equal(w.key, 0);
   assert.equal(w.callback(1), 0);
+});
+
+test('an opt-out owner that reports 0 stays registered: it is the newest owner and the key holds its 0', () => {
+  const w = world();
+  w.optOut(1, 85);
+  w.optOut(2, 56);
+  w.optOut(2, 0);
+  assert.equal(w.key, 0);
+  assert.equal(w.owners.length, 2);
+});
+
+test('a new opt-out controller whose first report is 0 and that leaves gives the key back to the live owner', () => {
+  const w = world();
+  w.optOut(1, 85);
+  w.optOut(2, 0);
+  assert.equal(w.key, 0);
+  w.leave(2);
+  assert.equal(w.key, 85);
+});
+
+test('a default-mode controller is no owner: it never takes part in the restore', () => {
+  const w = world();
+  w.optOut(1, 85);
+  w.defaultMode(2);
+  assert.equal(w.owners.length, 1);
+  w.leave(2);
+  assert.equal(w.key, 85);
+});
+
+test('a report after the controller has gone away does not register it again', () => {
+  let owners = cylInsetOwnersNote([], 1, 85, 1, true, true);
+  const left = cylInsetOwnersRelease(owners, 1, 85);
+  owners = cylInsetOwnersNote(left.owners, 1, 85, 2, true, false);
+  assert.equal(owners.length, 0);
+  owners = cylInsetOwnersNote(left.owners, 1, 0, 3, true, false);
+  assert.equal(owners.length, 0);
+});
+
+test('the whole sequence A 85, B 56, B hides, B shows, B hides, B leaves, A leaves: the key after every step', () => {
+  const w = world();
+  const keys = [];
+  w.optOut(1, 85); keys.push(w.key);
+  w.optOut(2, 56); keys.push(w.key);
+  w.optOut(2, 0); keys.push(w.key);
+  w.optOut(2, 56); keys.push(w.key);
+  w.optOut(2, 0); keys.push(w.key);
+  w.leave(2); keys.push(w.key);
+  w.leave(1); keys.push(w.key);
+  assert.deepEqual(keys, [85, 56, 0, 56, 0, 85, 0]);
+});
+
+test('the release guard: a key that holds a value no owner wrote (here 70) is left alone', () => {
+  const owners = cylInsetOwnersNote(cylInsetOwnersNote([], 1, 85, 1, true, true), 2, 56, 2, true, true);
+  const r = cylInsetOwnersRelease(owners, 2, 70);
+  assert.equal(r.writeKey, false);
+  assert.equal(r.owners.length, 1);
+  assert.equal(cylInsetOwnersRelease(owners, 2, 56).writeKey, true);
+  assert.equal(cylInsetOwnersRelease(owners, 2, 56).value, 85);
+});
+
+test('the release guard: an absent key is not created by a release', () => {
+  const owners = cylInsetOwnersNote([], 1, 85, 1, true, true);
+  const r = cylInsetOwnersRelease(owners, 1, undefined);
+  assert.equal(r.writeKey, false);
+  assert.equal(r.owners.length, 0);
 });
