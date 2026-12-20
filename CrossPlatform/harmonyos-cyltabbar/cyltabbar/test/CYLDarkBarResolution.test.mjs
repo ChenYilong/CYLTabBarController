@@ -20,13 +20,27 @@ test('an unset host color mode is empty, not light, so the system mode can decid
   assert.match(source, /@StorageProp\('cyl_colorMode'\) private colorMode: string = '';/);
 });
 
-test('cylIsDarkBar resolves through CYLLiquidGlass.resolveDark with the system mode', () => {
-  assert.match(body, /CYLLiquidGlass\.resolveDark\(/);
-  assert.match(body, /CYLLiquidGlass\.trackSystemColorMode\(\)/);
+test('cylIsDarkBar resolves through CYLLiquidGlass.resolveDark(host mode, system mode), in that order', () => {
+  assert.match(body, /CYLLiquidGlass\.resolveDark\(this\.colorMode, this\.cylSystemColorMode\)/);
   assert.match(source, /@StorageProp\('colorMode'\) private cylSystemColorMode: number = /);
 });
 
-test('the skin style still decides first', () => {
-  assert.match(body, /style === 'dark'/);
-  assert.match(body, /style === 'light'/);
+test('the system mode is read through the reactive field, so a system switch repaints the bar', () => {
+  assert.doesNotMatch(body, /AppStorage\.get/);
+  assert.match(body, /this\.cylSystemColorMode/);
+});
+
+test('the system mode is registered before the controller creates its own colorMode binding', () => {
+  const track = source.indexOf('CYLLiquidGlass.trackSystemColorMode()');
+  const binding = source.indexOf("@StorageProp('colorMode')");
+  assert.ok(track > 0 && binding > 0, 'both exist');
+  assert.ok(track < binding, 'the registration comes first: a binding created first would pin the key to light');
+  assert.match(source.slice(Math.max(0, track - 80), track), /private cylSystemModeTracked: boolean = $/);
+});
+
+test('the skin style is checked before the color mode, dark and light', () => {
+  const dark = body.indexOf("style === 'dark'");
+  const light = body.indexOf("style === 'light'");
+  const resolve = body.indexOf('CYLLiquidGlass.resolveDark(');
+  assert.ok(dark >= 0 && light > dark && resolve > light);
 });
