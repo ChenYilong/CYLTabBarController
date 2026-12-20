@@ -2274,6 +2274,11 @@ export struct CYLTabBarController {
       }
     }))
     .onClick(() => {
+      // [EN] Liquid Glass minimized: the first tap on the ball only expands it, for the plus button as for a tab. [CN] 液态玻璃缩小时，点按球只展开，加号按钮与 Tab 相同。
+      if (this.cylGlassMinimized()) {
+        this.cylSetGlassCollapsed(false);
+        return;
+      }
       this.cylTapFeedback(CYLPlusButtonPageIndex);
       if (this.plusButton?.selectable) {
         this.cylSelect(CYLPlusButtonPageIndex);
