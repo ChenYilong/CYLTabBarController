@@ -58,7 +58,7 @@ test('attach installs the seven closures in the controller', () => {
   assert.deepEqual(c.calls, [], 'attach does not touch the readout');
 });
 
-test('attach then detach: the seven members are the empty closures again and the readout is reset, in that order', () => {
+test('attach then detach: the seven members are the empty closures again and the readout is reset (resetAnimation, then noteCountdown(0, 0))', () => {
   const c = stubController();
   const link = new Link();
   attachItem(link, c);
@@ -93,7 +93,7 @@ test('the controller the closures were installed on is detached, not the one the
   const link = new Link();
   const mine = attachItem(link, c1);
   const others = attachItem(new Link(), c2);
-  // [EN] The item's `controller` prop now reads c2; the link has no access to it, only to c1. [CN] 条目的 `controller` prop 现在读到 c2；link 只持有 c1。
+  // [EN] Suppose the item's `controller` prop reads c2 at teardown: the link has no access to it, only to c1. [CN] 假设拆除时条目的 `controller` prop 读到 c2：link 无法访问它，只持有 c1。
   link.detach();
   for (const m of MEMBERS) {
     assert.equal(c1[m], EMPTY[m], `${m} of the attached controller is the empty closure`);
@@ -104,7 +104,7 @@ test('the controller the closures were installed on is detached, not the one the
   assert.deepEqual(c2.calls, []);
 });
 
-test('a detach before any attach and a second detach do nothing', () => {
+test('a detach before any attach does not throw, and a repeated detach leaves the closures another item installed in between', () => {
   const link = new Link();
   link.detach();
   const c = stubController();
@@ -143,7 +143,9 @@ test('an item whose controller only got the countdown closures (no playback atta
   const start = () => 'start';
   link.attachCountdown(c, start, () => 'reset', () => 'refresh');
   link.detach();
-  assert.equal(c.cylStartCountdown, EMPTY.cylStartCountdown);
+  for (const m of ['cylStartCountdown', 'cylResetCountdown', 'cylRefreshCountdown']) {
+    assert.equal(c[m], EMPTY[m], `${m} is the empty closure`);
+  }
   assert.deepEqual(c.calls, [], 'no restart closure of this item: the readout is not reset');
 });
 
