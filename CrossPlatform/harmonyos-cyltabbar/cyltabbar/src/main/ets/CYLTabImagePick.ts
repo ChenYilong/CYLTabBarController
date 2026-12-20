@@ -7,10 +7,13 @@
  */
 export function cylPickTabImage<T>(dark: boolean, selected: boolean, image: T | undefined, selectedImage: T | undefined,
   darkImage: T | undefined, darkSelectedImage: T | undefined): T | undefined {
-  const normal: T | undefined = dark && darkImage !== undefined ? darkImage : image;
+  // [EN] An empty name is unset, as iOS and Android treat it; no other name is special. [CN] 空名称视为未设置（与 iOS、Android 一致）；其他名称没有特殊处理。
+  const hasDark: boolean = darkImage !== undefined && darkImage !== '';
+  const hasDarkSelected: boolean = darkSelectedImage !== undefined && darkSelectedImage !== '';
+  const normal: T | undefined = dark && hasDark ? darkImage : image;
   if (!selected) {
     return normal;
   }
   const selectedLight: T | undefined = selectedImage !== undefined ? selectedImage : normal;
-  return dark && darkSelectedImage !== undefined ? darkSelectedImage : selectedLight;
+  return dark && hasDarkSelected ? darkSelectedImage : selectedLight;
 }
