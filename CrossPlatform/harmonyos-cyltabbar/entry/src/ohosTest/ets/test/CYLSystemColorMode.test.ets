@@ -17,7 +17,8 @@ export default function cylSystemColorModeTest() {
       const real: number = await cylFollowSystemColorMode();
       const stored: number | undefined = AppStorage.get<number>('colorMode');
       console.info(`[CYLSystemColorMode] real=${real} stored=${stored} host=${AppStorage.get<string>('cyl_colorMode')}`);
-      expect(stored).assertEqual(real);
+      // [EN] The host configuration reports ConfigurationConstant.ColorMode (0 dark, 1 light); AppStorage 'colorMode' holds the ArkUI ColorMode (DARK 1, LIGHT 0). [CN] 宿主配置报告 ConfigurationConstant.ColorMode（0 深色，1 浅色）；AppStorage 的 'colorMode' 保存 ArkUI 的 ColorMode（DARK 为 1，LIGHT 为 0）。
+      expect(stored).assertEqual(real === 0 ? ColorMode.DARK : ColorMode.LIGHT);
       done();
     });
 
