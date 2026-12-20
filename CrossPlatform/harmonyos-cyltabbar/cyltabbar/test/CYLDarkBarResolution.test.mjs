@@ -11,13 +11,18 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { cylSourceCode } from '../../entry/test/cyl-source-text.mjs';
 
-const source = cylSourceCode(readFileSync(new URL('../src/main/ets/CYLTabBarController.ets', import.meta.url), 'utf8'));
+const source = cylSourceCode(readFileSync(new URL('../src/main/ets/CYLTabBarController.ets', import.meta.url), 'utf8').replaceAll('\r\n', '\n'));
 const start = source.indexOf('private cylIsDarkBar(');
 assert.ok(start > 0, 'cylIsDarkBar exists');
 const body = source.slice(start, source.indexOf('\n  }\n', start));
 
 test('an unset host color mode is empty, not light, so the system mode can decide', () => {
   assert.match(source, /@StorageProp\('cyl_colorMode'\) private colorMode: string = '';/);
+});
+
+test('cylIsDarkBar is exactly: skin dark, skin light, then the resolver as the return statement', () => {
+  const code = body.replace(/\/\/[^\n]*/g, '').replace(/\s+/g, ' ').trim();
+  assert.equal(code, "private cylIsDarkBar(): boolean { const style = this.cylSkinStyle(); if (style === 'dark') { return true; } if (style === 'light') { return false; } return CYLLiquidGlass.resolveDark(this.colorMode, this.cylSystemColorMode);");
 });
 
 test('cylIsDarkBar resolves through CYLLiquidGlass.resolveDark(host mode, system mode), in that order', () => {
