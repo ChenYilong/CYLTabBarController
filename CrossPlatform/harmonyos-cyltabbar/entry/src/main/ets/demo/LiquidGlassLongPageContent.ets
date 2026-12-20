@@ -40,9 +40,11 @@ export struct LiquidGlassLongPageContent {
   @StorageProp(CYLBottomOverlayInsetStorageKey) bottomInset: number = 0;
   /** [EN] Set by the ohosTest fixture: shows the switch `cyl-lg-host-pads` and the text `cyl-lg-inset`. [CN] 由 ohosTest 测试页设置：显示开关 `cyl-lg-host-pads` 与文本 `cyl-lg-inset`。 */
   showFixtureControls: boolean = false;
-  /** [EN] Test fixture only: a second controller (Default style, hidden bar) is on the page. [CN] 仅测试页使用：页面上有第二个控制器（默认样式、TabBar 隐藏）。 */
+  /** [EN] Test fixture only: the callback handed to `onBottomOverlayInsetChange`; set when the fixture controls are shown. [CN] 仅测试页使用：交给 `onBottomOverlayInsetChange` 的回调；显示测试控件时才设置。 */
   private insetCallback?: (inset: number) => void = undefined;
+  /** [EN] Test fixture only: a second controller (Default style, hidden bar) is on the page. [CN] 仅测试页使用：页面上有第二个控制器（默认样式、TabBar 隐藏）。 */
   @State secondController: boolean = false;
+  /** [EN] Test fixture only: the selected tab of the second controller. [CN] 仅测试页使用：第二个控制器选中的 Tab。 */
   @State secondIndex: number = 0;
   /** [EN] Test fixture only: how often `onBottomOverlayInsetChange` ran since this page started, and its last value (kept in AppStorage). [CN] 仅测试页使用：本页启动后 `onBottomOverlayInsetChange` 的调用次数与最后一个值（存于 AppStorage）。 */
   @StorageProp('cylTestInsetCalls') insetCalls: number = 0;

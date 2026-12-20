@@ -450,7 +450,7 @@ export default function cylLiquidGlassLongPageTest() {
       done();
     });
 
-    it('the default mode reports 0 and the last row ends at the bar top', 0, async (done: Function) => {
+    it('the default mode: the key stays 0 and the last row ends at the bar top', 0, async (done: Function) => {
       const driver = await cylOpenLongPage();
       await cylReset(driver, 'LiquidGlass', false, false, 'home');
       await cylAssertReportedInset(driver, 0);
