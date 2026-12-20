@@ -1179,7 +1179,7 @@ export struct CYLAnimatedItemView {
   }
 
   aboutToAppear(): void {
-    CYLLiquidGlass.trackSystemColorMode();
+    CYLLiquidGlass.trackSystemColorMode(this.getUIContext().getHostContext());
     // [EN] A badge set at creation: @Watch does not fire for the first value. [CN] 创建时设置的角标：@Watch 对第一个值不会触发。
     this.cylBadgeDidChange();
     this.cylDetectStaticImageKinds();
