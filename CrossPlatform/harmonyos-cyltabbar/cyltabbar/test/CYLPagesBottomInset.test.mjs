@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import './cyl-ts-import.mjs';
 
-const { cylPagesBottomInset, cylCoveredBottomInset, cylBottomInsetPlan, cylInsetOwnersNote, cylInsetOwnersRelease } = await import('../src/main/ets/CYLPagesBottomInset.ts');
+const { cylPagesBottomInset, cylCoveredBottomInset, cylBottomInsetPlan, cylInsetOwnersNote, cylInsetOwnersRelease, cylInsetKeyValue } = await import('../src/main/ets/CYLPagesBottomInset.ts');
 
 test('a hidden bar (hidden, hidden by scrolling, keyboard) keeps nothing free', () => {
   assert.equal(cylPagesBottomInset(false, true, 85), 0);
@@ -225,4 +225,72 @@ test('the middle of three owners leaving while the key holds the newest value le
   w.leave(2);
   assert.equal(w.key, 40);
   assert.equal(w.owners.length, 2);
+});
+
+// [EN] A model driven the way the controller drives the plan, the registry and the key at every report. [CN] 与控制器相同的方式驱动计划、注册表与键的模型。
+function liveWorld() {
+  let owners = [];
+  let seq = 0;
+  let key;
+  const cache = new Map();
+  const calls = new Map();
+  return {
+    report(id, draws, inset) {
+      const own = cache.has(id) ? cache.get(id) : -1;
+      const plan = cylBottomInsetPlan(draws, own, key, inset);
+      const keyBefore = key;
+      cache.set(id, inset);
+      seq++;
+      owners = cylInsetOwnersNote(owners, id, inset, seq);
+      if (plan.writeKey) { key = cylInsetKeyValue(draws, keyBefore, inset, owners); }
+      if (plan.callCallback) { calls.set(id, inset); }
+    },
+    get key() { return key; },
+    callback(id) { return calls.get(id); },
+  };
+}
+
+test('a live switch to default writes the value of the newest surviving owner, the callback still gets 0', () => {
+  const w = liveWorld();
+  w.report(2, true, 56);
+  w.report(1, true, 85);
+  assert.equal(w.key, 85);
+  w.report(1, false, 0);
+  assert.equal(w.key, 56);
+  assert.equal(w.callback(1), 0);
+});
+
+test('a live switch to default of the only owner writes 0', () => {
+  const w = liveWorld();
+  w.report(1, true, 85);
+  w.report(1, false, 0);
+  assert.equal(w.key, 0);
+});
+
+test('a live switch to default leaves the key alone when another controller wrote it last', () => {
+  const w = liveWorld();
+  w.report(1, true, 85);
+  w.report(2, true, 56);
+  assert.equal(w.key, 56);
+  w.report(1, false, 0);
+  assert.equal(w.key, 56);
+});
+
+test('three owners switching to default one after the other: the key follows the newest survivor', () => {
+  const w = liveWorld();
+  w.report(1, true, 85);
+  w.report(2, true, 56);
+  w.report(3, true, 40);
+  assert.equal(w.key, 40);
+  w.report(3, false, 0);
+  assert.equal(w.key, 56);
+  w.report(2, false, 0);
+  assert.equal(w.key, 85);
+});
+
+test('a default-mode controller that starts with the key absent creates it with its own 0 and nothing else', () => {
+  const w = liveWorld();
+  w.report(1, false, 0);
+  assert.equal(w.key, 0);
+  assert.equal(w.callback(1), 0);
 });
