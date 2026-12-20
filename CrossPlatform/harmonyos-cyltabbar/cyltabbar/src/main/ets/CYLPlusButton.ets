@@ -48,15 +48,17 @@ export interface CYLPlusButtonInsets {
 }
 
 /**
- * [EN] How far (vp) the plus button rises above the top of the tab bar, 0 when it stays inside the bar. Pages end at the top of
- *      the bar (CYLTabBarController keeps the bar's height free), so this is the part of the button that rises over the content above
- *      the bar; an app can use it as a small margin below the last row. Same layout as the plus slot of
+ * [EN] How far (vp) the plus button rises above the top of the tab bar, 0 when it stays inside the bar. In the default mode of CYLTabBarController
+ *      pages end at the top of the bar (it keeps the bar's height free); with `drawsPagesUnderTabBar` the pages reach under the bar and the host pads
+ *      with the reported inset. In both modes the raised button rises over the content above the bar and is never part of the reported inset, so this
+ *      is the part of the button that rises over the content; an app can use it as a small margin below the last row. Same layout as the plus slot of
  *      CYLTabBarController: with an aligned title the image sits right above the title, whose top is at tabBarHeight - 17;
  *      otherwise the image (and a title under it, 14 vp) is centred in the bar and moved by centerYOffset. In Liquid Glass
  *      the content moves down by (capsule height 61 - tabBarHeight) / 2 inside the taller capsule: pass that as contentDy
  *      (the result is then measured from the capsule's top).
- * [CN] 加号按钮高出 TabBar 顶部的距离（vp），未高出时为 0。页面止于 TabBar 的上边缘（CYLTabBarController 保留了
- *      TabBar 的高度），所以这是按钮盖在 TabBar 上方内容之上的部分；App 可用它作为最后一行下方的小留白。与 CYLTabBarController 中加号槽位的布局相同：
+ * [CN] 加号按钮高出 TabBar 顶部的距离（vp），未高出时为 0。在 CYLTabBarController 的默认模式下页面止于 TabBar 的上边缘（它保留了
+ *      TabBar 的高度）；开启 `drawsPagesUnderTabBar` 时页面延伸到 TabBar 下方，宿主用报告的内边距设置内边距。两种模式下凸起的按钮都盖在 TabBar 上方的内容之上，
+ *      且从不计入报告的内边距，所以这是按钮盖在内容之上的部分；App 可用它作为最后一行下方的小留白。与 CYLTabBarController 中加号槽位的布局相同：
  *      标题对齐时图片紧贴标题上方，标题顶部在 tabBarHeight - 17；否则图片（及其下方 14 vp 的标题）在 TabBar 中居中并按
  *      centerYOffset 移动。液态玻璃中内容在更高的胶囊内下移 (61 - tabBarHeight) / 2：将其作为 contentDy 传入（结果从胶囊顶部量起）。
  */

@@ -399,16 +399,20 @@ export struct CYLTabBarController {
    */
   @Prop @Watch('cylReportBottomOverlayInset') tabBarStyleType: CYLTabBarStyleType = CYLTabBarStyleType.Default;
   /**
-   * [EN] `drawsPagesUnderTabBar` (Android: `CYLTabBarStyle.drawsPagesUnderTabBar`): whether the pages of the FlatDesign and Liquid Glass styles are full height under the bar,
+   * [EN] `drawsPagesUnderTabBar`: whether the pages of the FlatDesign and Liquid Glass styles are full height under the bar,
    *      so the content scrolls behind the glass. false (default): every page ends at the bar's top edge (its bottom keeps the bar's height free; for the
    *      minimized Liquid Glass ball, the ball's height), so the last row of a long page is never covered and the host needs no code. true: the pages reach under
    *      the bar and the host keeps the end of its scrollable content clear itself with the number reported through `CYLBottomOverlayInsetStorageKey` /
    *      `onBottomOverlayInsetChange` (for example `contentEndOffset(16 + inset)` of a List). The Default and System pages end above the bar in both
-   *      modes. Changing it at run time lays the pages out again and reports the inset again.
-   * [CN] `drawsPagesUnderTabBar`（Android：`CYLTabBarStyle.drawsPagesUnderTabBar`）：FlatDesign 与液态玻璃样式的页面是否在 TabBar 下方占满全高，使内容在玻璃后面滚动。
+   *      modes. Changing it at run time lays the pages out again and reports the inset again. Neither platform library has such a switch: true is what
+   *      Android always does for these two styles (the style renderer's read-only flag of the same name, constant per style, and the pages get the bar height
+   *      as a window inset); false is what the iOS FlatDesign does (it pads the pages by `additionalSafeAreaInsets.bottom` = the tab bar height).
+   * [CN] `drawsPagesUnderTabBar`：FlatDesign 与液态玻璃样式的页面是否在 TabBar 下方占满全高，使内容在玻璃后面滚动。
    *      false（默认）：每个页面止于 TabBar 的上边缘（页面底部保留 TabBar 的高度；液态玻璃缩小成球时为球的高度），长页面的最后一行不会被遮住，宿主无需任何代码。
    *      true：页面延伸到 TabBar 下方，宿主用 `CYLBottomOverlayInsetStorageKey` / `onBottomOverlayInsetChange` 报告的数值自己为可滚动内容的末尾留出空间
    *      （例如 List 的 `contentEndOffset(16 + inset)`）。默认与系统样式的页面在两种模式下都止于 TabBar 之上。运行时改变它会重新布局页面并重新报告内边距。
+   *      两个平台库都没有这样的开关：true 对应 Android 对这两种样式一直所做的（样式渲染器中同名的只读标志，每种样式固定，页面以窗口内边距得到 TabBar 高度）；
+   *      false 对应 iOS FlatDesign 所做的（用 `additionalSafeAreaInsets.bottom` = TabBar 高度为页面设置内边距）。
    */
   @Prop @Watch('cylReportBottomOverlayInset') drawsPagesUnderTabBar: boolean = false;
   /**
@@ -2292,13 +2296,12 @@ export struct CYLTabBarController {
 
   /**
    * [EN] The bottom height (vp) every page keeps free, in the default mode (`drawsPagesUnderTabBar` false): the bar's height while the bar lies over the pages (FlatDesign, Liquid Glass; the
-   *      Default and System pages already end above it); 0 while the bar is hidden. The raised plus button takes no part (as on iOS and
-   *      Android it rises over the content above the bar), so the last row of a long Scroll, List, Grid or WaterFlow stops at the bar's top edge.
-   * [CN] 每个页面底部保留的高度（vp）：TabBar 覆盖在页面之上时（FlatDesign、液态玻璃；默认与系统样式的页面本来就止于 TabBar 之上）为 TabBar 的高度；
+   *      Default and System pages already end above it); 0 while the bar is hidden. The raised plus button takes no part (it rises over the content
+   *      above the bar), so the last row of a long Scroll, List, Grid or WaterFlow stops at the bar's top edge. With `drawsPagesUnderTabBar` true it is 0: the
+   *      pages are full height under the bar and the host pads with the reported inset.
+   * [CN] 每个页面底部保留的高度（vp），默认模式（`drawsPagesUnderTabBar` 为 false）下：TabBar 覆盖在页面之上时（FlatDesign、液态玻璃；默认与系统样式的页面本来就止于 TabBar 之上）为 TabBar 的高度；
    *      TabBar 隐藏时为 0。凸起的加号按钮不参与（与 iOS、Android 相同，它盖在 TabBar 上方的内容之上），因此很长的 Scroll、List、Grid 或 WaterFlow
-   *      的最后一行止于 TabBar 的上边缘。
-   *      With `drawsPagesUnderTabBar` true it is 0: the pages are full height under the bar and the host pads with the reported inset.
-   *      `drawsPagesUnderTabBar` 为 true 时为 0：页面在 TabBar 下方占满全高，宿主用报告的内边距设置内边距。
+   *      的最后一行止于 TabBar 的上边缘。`drawsPagesUnderTabBar` 为 true 时为 0：页面在 TabBar 下方占满全高，宿主用报告的内边距设置内边距。
    */
   private cylPagesBottomPadding(): number {
     if (this.drawsPagesUnderTabBar) {

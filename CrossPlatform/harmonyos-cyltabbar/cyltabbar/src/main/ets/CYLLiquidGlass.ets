@@ -108,9 +108,10 @@ export class CYLLiquidGlassCapsuleModifier implements AttributeModifier<RowAttri
 }
 
 /**
- * [EN] The bar container of Liquid Glass floats over the pages: out of the column's flow, pinned to the bottom, so the pages
- *      reach under the capsule and the glass blurs them. The other styles keep the bar below the pages.
- * [CN] 液态玻璃的 TabBar 容器悬浮在页面之上：脱离 Column 布局、固定在底部，页面延伸到胶囊下方，玻璃模糊的是页面。其他样式的 TabBar 仍在页面下方。
+ * [EN] The bar container of Liquid Glass floats over the pages: out of the column's flow, pinned to the bottom. With `drawsPagesUnderTabBar` the pages
+ *      reach under the capsule and the glass blurs them; in the default mode the pages end at the top of the capsule. The other styles keep the bar below the pages.
+ * [CN] 液态玻璃的 TabBar 容器悬浮在页面之上：脱离 Column 布局、固定在底部。开启 `drawsPagesUnderTabBar` 时页面延伸到胶囊下方，玻璃模糊的是页面；
+ *      在默认模式下页面止于胶囊的上边缘。其他样式的 TabBar 仍在页面下方。
  */
 export class CYLLiquidGlassContainerModifier implements AttributeModifier<ColumnAttribute> {
   floating: boolean;
