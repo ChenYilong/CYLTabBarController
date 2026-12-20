@@ -58,7 +58,7 @@ def book(sel):
     for p in (left, right): d.line(p + p[:2], fill=INK, width=W * S, joint='curve')
     return im
 if len(sys.argv) != 2:
-    sys.stderr.write('[EN] usage: make_gallery_icons.py <output folder> [CN] 用法：make_gallery_icons.py <输出目录>\n')
+    sys.stderr.write('usage: make_gallery_icons.py <output folder>\n')
     sys.exit(2)
 out = sys.argv[1]
 for name, fn in (('video', video), ('camera', camera), ('heart', heart), ('cart', cart), ('book', book)):
