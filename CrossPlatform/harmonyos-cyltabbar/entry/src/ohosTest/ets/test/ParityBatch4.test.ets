@@ -4,8 +4,8 @@ import { display } from '@kit.ArkUI';
 import { cylBounds, cylCount, cylExpect, cylOpenScreen, cylText } from './ParityTestSupport';
 
 /**
- * [EN] How much the field `field` grew from the text `before` to the text `after`. The page's counts only go up within one page instance; a case reads `before` after `cylOpenScreen` because a page pushed again starts at 0.
- * [CN] 字段 `field` 从文字 `before` 到文字 `after` 增加了多少。页面的计数在同一个页面实例内只增不减；用例在 `cylOpenScreen` 之后读取 `before`，因为再次推入的页面从 0 开始。
+ * [EN] How much the field `field` grew from the text `before` to the text `after`. The page's counts only go up within one page instance; a case reads `before` after `cylOpenScreen` because a page opened again starts at 0.
+ * [CN] 字段 `field` 从文字 `before` 到文字 `after` 增加了多少。页面的计数在同一个页面实例内只增不减；用例在 `cylOpenScreen` 之后读取 `before`，因为再次打开的页面从 0 开始。
  */
 function cylGrew(before: string, after: string, field: string): number {
   return cylCount(after, field) - cylCount(before, field);

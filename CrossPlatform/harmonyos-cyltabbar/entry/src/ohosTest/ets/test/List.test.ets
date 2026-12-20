@@ -34,7 +34,7 @@ export default function testsuite() {
   cylPlusButtonTitleBadgeAnchorTest();
   cylSkinUserInterfaceStyleTest();
   cylTabSlotWidthsTest();
-  // [EN] These four suites open fixture pages in the test window; the UI tests above must not see them. [CN] 这四个套件会在测试窗口中打开夹具页面；上面的 UI 测试不能受其影响。
+  // [EN] Last: these four suites replace the test window's page (testability/pages/Index) with fixture pages; the UI tests above read that page. [CN] 最后运行：这四个套件会把测试窗口的页面（testability/pages/Index）替换为夹具页面；上面的 UI 测试读取的是该页面。
   parityBatch2Test();
   parityBatch3Test();
   parityBatch4Test();

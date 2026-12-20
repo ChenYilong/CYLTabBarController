@@ -58,7 +58,7 @@ export default function parityBatch2Test() {
       await driver.delayMs(1200);
       const running = await cylText(driver, 'cyl-p2-cd-state');
       const first = Number(await cylText(driver, 'cyl-p2-cd-remaining'));
-      // [EN] The page polls every 300 ms and the item rounds the seconds up; the driver's speed decides how many ticks pass between the press and the read, so the label may say 3, 4 or 5. [CN] 页面每 300 ms 轮询一次，条目对秒数向上取整；按下与读取之间经过多少个时刻取决于驱动的速度，所以标签可能是 3、4 或 5。
+      // [EN] The page polls every 300 ms and the item rounds the seconds up; the read happens 1.2 s plus the driver's own time after the press and shows the last poll, so the label may say 3, 4 or 5. [CN] 页面每 300 ms 轮询一次，条目对秒数向上取整；读取发生在按下之后 1.2 秒加驱动自身耗时，读到的是最近一次轮询的结果，所以标签可能是 3、4 或 5。
       console.info(`[ParityBatch2] after start: state ${running}, remaining ${first}`);
       expect(running).assertEqual('1');
       expect(first >= 3 && first <= 5).assertTrue();
