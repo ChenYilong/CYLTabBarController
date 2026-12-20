@@ -1321,10 +1321,16 @@ export struct CYLTabBarController {
       this.lastTapIndex = index;
       this.lastTapTime = now;
     }
+    // [EN] A tap that shouldSelect refuses, or that waits for a login, plays no feedback and no animation and reports no didSelectControl.
+    // [CN] 被 shouldSelect 拒绝或在等待登录的点击不播放反馈与动画，也不报告 didSelectControl。
+    const identifier = this.cylIdentifier(index);
+    if (!this.cylAllows(index, identifier)) {
+      return;
+    }
     this.cylTapFeedback(index);
     const previous = this.selectedIndex;
     this.cylPlayTabButtonAnimation(index, previous);
-    this.cylSelect(index);
+    this.cylDoSelect(index, identifier);
     if (this.didSelectControl !== undefined) {
       this.didSelectControl(index, previous);
     }
@@ -1342,8 +1348,19 @@ export struct CYLTabBarController {
 
   cylSelect(index: number): void {
     const identifier = this.cylIdentifier(index);
+    if (this.cylAllows(index, identifier)) {
+      this.cylDoSelect(index, identifier);
+    }
+  }
+
+  /**
+   * [EN] Whether the tab may be selected now: shouldSelect accepts it and no login is needed. With a login needed it presents the login and selects
+   *      after it succeeds, and answers false.
+   * [CN] 该 Tab 现在是否可以选中：shouldSelect 接受且不需要登录。需要登录时弹出登录，成功后再选中，并返回 false。
+   */
+  private cylAllows(index: number, identifier: string): boolean {
     if (this.shouldSelect !== undefined && !this.shouldSelect(index, identifier)) {
-      return;
+      return false;
     }
     if (!this.loggedIn && this.loginRequiredTabBarItemIdentifiers.indexOf(identifier) >= 0) {
       if (this.presentLogin !== undefined) {
@@ -1356,9 +1373,9 @@ export struct CYLTabBarController {
           }
         });
       }
-      return;
+      return false;
     }
-    this.cylDoSelect(index, identifier);
+    return true;
   }
 
   private cylDoSelect(index: number, identifier: string): void {
