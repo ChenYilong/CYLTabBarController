@@ -1,5 +1,6 @@
 import { CYLTabBarStyleType, cyl_tabBarStyleModifier, CYLFlatDesignDarkBackgroundColor } from './CYLFlatDesignTabBar';
 import { CYLTabBarDefaultHeight } from './CYLConstants';
+import { cylDefaultTintColors } from './CYLDefaultTintColors';
 import { CYLLiquidGlassTokens, CYLLiquidGlassCapsuleModifier, CYLLiquidGlassContainerModifier, CYLLiquidGlassCapsuleEdge } from './CYLLiquidGlass';
 import { curves, window, KeyboardAvoidMode } from '@kit.ArkUI';
 import { CYLTabBarItemAttributes, CYLTitleOffset } from './CYLTabBarItem';
@@ -349,10 +350,18 @@ export struct CYLTabBarController {
   @Prop @Watch('cylOnTabBarHiddenChange') tabBarHidden: boolean = false;
   /** [EN] -setTabBarHidden:animated:: whether hiding and showing slide (true) or jump. [CN] 隐藏与显示是否带滑动动画。 */
   @Prop tabBarHiddenAnimated: boolean = true;
-  /** [EN] cyl_tabBarItemSelectedTitleColor / CYLTabBarItemSelectedTitleColor. [CN] 选中标题颜色。 */
-  @Prop tintColor: ResourceColor = '#FF8000';
-  /** [EN] cyl_tabBarItemTitleColor / CYLTabBarItemTitleColor. [CN] 未选中标题颜色。 */
-  @Prop unselectedColor: ResourceColor = '#808080';
+  /**
+   * [EN] cyl_tabBarItemSelectedTitleColor / CYLTabBarItemSelectedTitleColor: the selected tint. Empty (default): the library chooses per bar style and color mode
+   *      (Classic / FlatDesign #007AFF; Liquid Glass #0091FF dark, #0088FF light); an explicit value always wins.
+   * [CN] 选中标题颜色（选中着色）。为空（默认）时由库按 TabBar 样式与颜色模式选择（经典 / 扁平 #007AFF；液态玻璃深色 #0091FF、浅色 #0088FF）；明确设置的值始终优先。
+   */
+  @Prop tintColor: ResourceColor = '';
+  /**
+   * [EN] cyl_tabBarItemTitleColor / CYLTabBarItemTitleColor: the unselected tint. Empty (default): the library chooses per bar style and color mode (Classic / FlatDesign
+   *      #8E8E93; Liquid Glass #EBEBF5 dark, #1C1C1E light); an explicit value always wins.
+   * [CN] 未选中标题颜色（未选中着色）。为空（默认）时由库按 TabBar 样式与颜色模式选择（经典 / 扁平 #8E8E93；液态玻璃深色 #EBEBF5、浅色 #1C1C1E）；明确设置的值始终优先。
+   */
+  @Prop unselectedColor: ResourceColor = '';
   /**
    * [EN] CYLTabBarControllerIconColor: the unselected icon color of every tab without its own `iconColor`; undefined
    *      (default): a template static icon takes `unselectedColor`, an animated icon with `tint=title` the title color of its tab.
@@ -1612,7 +1621,7 @@ export struct CYLTabBarController {
           Circle()
             .width(4)
             .height(4)
-            .fill(this.tintColor)
+            .fill(this.cylBarTintColor())
             .translate({
               x: Math.cos(particle * Math.PI / 4) * 22 * (this.tapFireworks[index] ?? 0),
               y: Math.sin(particle * Math.PI / 4) * 22 * (this.tapFireworks[index] ?? 0),
@@ -1638,6 +1647,22 @@ export struct CYLTabBarController {
    * [CN] TabBar 是否为深色：先看皮肤样式，再看宿主设置的颜色模式（`cyl_updateColorMode`，始终优先），否则取系统深浅色
    *      （与 cylanimateditem 相同的解析器 `CYLLiquidGlass.resolveDark`），因此从不设置模式的宿主在深色系统中也得到深色 TabBar。
    */
+  /**
+   * [EN] The selected tint of the bar: `tintColor` when the app sets one, else the library default of the bar style and color mode (`cylDefaultTintColors`).
+   * [CN] TabBar 的选中着色：App 设置了 `tintColor` 时取它，否则取该 TabBar 样式与颜色模式的库默认色（`cylDefaultTintColors`）。
+   */
+  private cylBarTintColor(): ResourceColor {
+    return this.tintColor !== '' ? this.tintColor : cylDefaultTintColors(this.tabBarStyleType, this.cylIsDarkBar()).selected;
+  }
+
+  /**
+   * [EN] The unselected tint of the bar: `unselectedColor` when the app sets one, else the library default of the bar style and color mode.
+   * [CN] TabBar 的未选中着色：App 设置了 `unselectedColor` 时取它，否则取该 TabBar 样式与颜色模式的库默认色。
+   */
+  private cylBarUnselectedColor(): ResourceColor {
+    return this.unselectedColor !== '' ? this.unselectedColor : cylDefaultTintColors(this.tabBarStyleType, this.cylIsDarkBar()).unselected;
+  }
+
   private cylIsDarkBar(): boolean {
     // [EN] Like iOS, a skin's style has no effect on Liquid Glass: the app's color mode decides. [CN] 与 iOS 相同，皮肤的样式对液态玻璃不生效，由 App 颜色模式决定。
     const style = this.cylSkinStyle();
@@ -1695,7 +1720,7 @@ export struct CYLTabBarController {
    */
   cylTabNormalIconColor(index: number): ResourceColor {
     const item = this.tabBarItemsAttributes[index];
-    return item.iconColor ?? this.iconColor ?? item.titleColor ?? this.unselectedColor;
+    return item.iconColor ?? this.iconColor ?? item.titleColor ?? this.cylBarUnselectedColor();
   }
 
   /**
@@ -1705,7 +1730,7 @@ export struct CYLTabBarController {
    */
   cylTabSelectedIconColor(index: number): ResourceColor {
     const item = this.tabBarItemsAttributes[index];
-    return item.selectedIconColor ?? this.selectedIconColor ?? item.selectedTitleColor ?? this.tintColor;
+    return item.selectedIconColor ?? this.selectedIconColor ?? item.selectedTitleColor ?? this.cylBarTintColor();
   }
 
   /**
@@ -1792,7 +1817,7 @@ export struct CYLTabBarController {
     const item = this.tabBarItemsAttributes[index];
     const selected = this.selectedIndex === index;
     const explicit = selected ? (item.selectedIconColor ?? this.selectedIconColor) : (item.iconColor ?? this.iconColor);
-    const fallback = selected ? this.tintColor : this.unselectedColor;
+    const fallback = selected ? this.cylBarTintColor() : this.cylBarUnselectedColor();
     // [EN] FlatDesign (owner decision D2, 2026-11-27): an unselected icon without an icon color takes the unselected tint, as iOS flat and Android.
     // [CN] 扁平样式（负责人决定 D2，2026-11-27）：没有图标颜色的未选中图标取未选中着色，与 iOS 扁平样式、Android 一致。
     const flatUnselected: boolean = !selected && this.tabBarStyleType === CYLTabBarStyleType.FlatDesign;
@@ -2034,8 +2059,8 @@ export struct CYLTabBarController {
           .opacity(this.cylGlassMinimized() ? 0 : (this.tapTitleOpacity[index] ?? 1))
           .scale({ x: this.tapTitleScale[index] ?? 1, y: this.tapTitleScale[index] ?? 1 })
           .fontColor(this.selectedIndex === index
-            ? (this.tabBarItemsAttributes[index].selectedTitleColor ?? this.tintColor)
-            : (this.tabBarItemsAttributes[index].titleColor ?? this.unselectedColor))
+            ? (this.tabBarItemsAttributes[index].selectedTitleColor ?? this.cylBarTintColor())
+            : (this.tabBarItemsAttributes[index].titleColor ?? this.cylBarUnselectedColor()))
           .offset({
             x: (this.tabBarItemsAttributes[index].titlePositionAdjustment ?? this.titlePositionAdjustment).horizontal,
             y: (this.tabBarItemsAttributes[index].titlePositionAdjustment ?? this.titlePositionAdjustment).vertical,
@@ -2136,7 +2161,7 @@ export struct CYLTabBarController {
     Text(this.plusButton?.title ?? '')
       .fontSize(10)
       .fontColor(this.selectedIndex === CYLPlusButtonPageIndex
-        ? (this.plusButtonTitleSelectedColor ?? this.tintColor) : this.unselectedColor)
+        ? (this.plusButtonTitleSelectedColor ?? this.cylBarTintColor()) : this.cylBarUnselectedColor())
       .maxLines(1)
       .textOverflow({ overflow: TextOverflow.Ellipsis })
       .textAlign(TextAlign.Center)
