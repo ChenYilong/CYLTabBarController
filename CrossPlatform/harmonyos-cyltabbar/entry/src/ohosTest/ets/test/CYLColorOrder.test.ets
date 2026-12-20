@@ -19,7 +19,8 @@ export default function cylColorOrderTest() {
       const red = await cylText(driver, 'cyl-cm-red');
       const dark = await cylText(driver, 'cyl-cm-dark');
       console.info(`[CYLColorOrder] real=${real} parent=${parent} red=${red} dark=${dark}`);
-      expect(parent).assertEqual(real);
+      // [EN] The page binds the ArkUI ColorMode (DARK 1), the label `real` shows ConfigurationConstant.ColorMode (dark 0). [CN] 页面绑定 ArkUI 的 ColorMode（DARK 为 1），标签 `real` 显示 ConfigurationConstant.ColorMode（深色为 0）。
+      expect(parent).assertEqual(real === '0' ? '1' : '0');
       expect(red).assertEqual(real === '0' ? '#FF453A' : '#FF3B30');
       expect(dark).assertEqual(real === '0' ? 'true' : 'false');
       done();
@@ -51,7 +52,7 @@ export default function cylColorOrderTest() {
       const dark = await cylText(driver, 'cyl-cm-dark');
       console.info(`[CYLColorOrder] live: before=${before} now=${now} real=${real} red=${red} dark=${dark}`);
       expect(now !== before).assertTrue();
-      expect(now).assertEqual(real);
+      expect(now).assertEqual(real === '0' ? '1' : '0');
       expect(dark).assertEqual(real === '0' ? 'true' : 'false');
       await driver.delayMs(20000);
       done();
