@@ -390,7 +390,7 @@ struct RemoteConfigSkinDemo {
           }, (revision: number) => `${identifier}-${revision}`)
         }
         .alignItems(HorizontalAlign.Start)
-        .padding({ left: 20, right: 20, top: 24, bottom: 120 })
+        .padding({ left: 20, right: 20, top: 24, bottom: 24 })
       }
       .width('100%')
       .height('100%')
