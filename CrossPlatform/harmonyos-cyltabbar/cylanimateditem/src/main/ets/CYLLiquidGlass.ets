@@ -47,6 +47,7 @@ export class CYLLiquidGlass {
    *      while AppStorage 'cyl_colorMode' is unset ('' or undefined, read at the moment of each write, also in the listener): an app's own mode ('dark' / 'light', see
    *      `cyl_updateColorMode`) wins and leaves 'colorMode' as it was. The listener is registered once per process, however many components pass a context, and lives for the
    *      whole app (it is never removed). A configuration mode other than 0 and 1 changes nothing.
+   *      After a host unsets its mode with `cyl_updateColorMode(-1)`, 'colorMode' is re-synced only at the next configuration update or the next `aboutToAppear` of a tab bar or an animated item.
    * [CN] 把系统颜色模式登记到 AppStorage 的 'colorMode'（`Environment.envProp`）；幂等，可反复调用。模块加载时也会执行一次（文件的最后一条语句，不带参数），早于任何组件的构建：
    *      键已存在时 `Environment.envProp` 什么也不改变，而带默认值的 `@StorageProp('colorMode')` 会创建该键，所以较晚的登记会让深色系统中的键停留在默认的 LIGHT。
    *      每次调用都返回 true（本类自己的标志，带 `context` 时也是），无论 `envProp` 回答什么：别的模块先创建了该键时它回答 false。
@@ -56,6 +57,7 @@ export class CYLLiquidGlass {
    *      不传 `context` 时不写入任何东西，也不登记监听器（只有上面的 `envProp` 登记）。只有在 AppStorage 的 'cyl_colorMode' 未设置（'' 或 undefined；每次写入时读取，监听器中也是）时才写入：
    *      应用自己的模式（'dark' / 'light'，见 `cyl_updateColorMode`）优先，'colorMode' 保持原值。监听器每个进程只登记一次，无论多少组件传入上下文，并在整个应用生命周期内存在
    *      （从不移除）。0 与 1 以外的配置模式不改变任何东西。
+   *      宿主用 `cyl_updateColorMode(-1)` 取消自己的模式后，'colorMode' 只在下一次配置更新或下一个 TabBar 或动效条目的 `aboutToAppear` 时重新同步。
    */
   static trackSystemColorMode(context?: Context): boolean {
     if (!CYLLiquidGlass.systemModeTracked) {
