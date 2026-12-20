@@ -4,7 +4,7 @@ import { CYLLiquidGlassTokens, CYLLiquidGlassCapsuleModifier, CYLLiquidGlassCont
 import { curves, window, KeyboardAvoidMode } from '@kit.ArkUI';
 import { CYLTabBarItemAttributes, CYLTitleOffset } from './CYLTabBarItem';
 import { CYLPlusButton, cyl_liquidGlassContentDy } from './CYLPlusButton';
-import { cylPagesBottomInset, cylCoveredBottomInset, cylBottomInsetPlan, cylInsetOwnersNote, cylInsetOwnersRelease, CYLInsetOwner, CYLInsetRelease } from './CYLPagesBottomInset';
+import { cylPagesBottomInset, cylCoveredBottomInset, cylBottomInsetPlan, cylInsetOwnersNote, cylInsetOwnersRelease, cylInsetKeyValue, CYLInsetOwner, CYLInsetRelease } from './CYLPagesBottomInset';
 import { CYLBadge, CYLBadgeView, CYLBadgeAccessibility, cylBadgeAccessibilityText } from 'cyl-badge';
 import { CYLLottieIcon } from './CYLLottieIcon';
 import { CYLSVGAView } from './svga/CYLSVGAView';
@@ -154,7 +154,7 @@ export const CYLRestoreTabBarStorageKey: string = 'cyl_restoreTabBar';
  *      default mode keeps free at the bottom of its pages; 0 when the page ends above the bar (the default mode, the Default and System styles, a hidden bar, a bar
  *      hidden by scrolling, the keyboard). A host that pads the end of its list with this key (@StorageProp) gets what it needs in the opt-out mode and nothing extra
  *      in the default mode. The key is one per app. A default-mode controller creates it with 0 when it is absent, never overwrites a value another controller put
- *      there, and only changes a value it wrote itself (when it is switched from the opt-out to the default mode). An opt-out controller writes whenever the key differs
+ *      there, and only changes a value it wrote itself (when it is switched from the opt-out to the default mode: the key then takes the value of the most recent surviving opt-out controller, or 0). An opt-out controller writes whenever the key differs
  *      from its value, so with several opt-out controllers the last writer wins. When a controller that wrote a non-zero value goes away, the key goes back to the value
  *      of the most recent surviving writer, or to 0, unless another controller has changed it since. With several controllers alive the key holds ONE value for the
  *      whole app (a hidden page of a router stack that has an opt-out controller is a live owner too), so a host should pad with the key only when its own page's
@@ -163,7 +163,7 @@ export const CYLRestoreTabBarStorageKey: string = 'cyl_restoreTabBar';
  *      控制器启动时若键不存在则以 0 创建它，之后每次变化都更新：`drawsPagesUnderTabBar` 为 true 且 FlatDesign 或液态玻璃的 TabBar 显示时，为 TabBar 的高度
  *      （不含凸起加号按钮的凸出部分；液态玻璃缩小成球时为球的高度），与默认模式在页面底部保留的数值相同；页面止于 TabBar 之上时为 0（默认模式、默认与系统样式、
  *      TabBar 隐藏、因滚动隐藏、键盘）。用此键（@StorageProp）设置列表末尾内边距的宿主，在选择加入的模式下得到所需数值，在默认模式下没有多余的内边距。
- *      此键每个 App 只有一个。默认模式的控制器在键不存在时以 0 创建它，从不覆盖其他控制器写入的值，只改变它自己写入的值（自己从选择加入切换到默认模式时）。
+ *      此键每个 App 只有一个。默认模式的控制器在键不存在时以 0 创建它，从不覆盖其他控制器写入的值，只改变它自己写入的值（自己从选择加入切换到默认模式时：键取仍存活的最近选择加入的控制器的值，没有则为 0）。
  *      选择加入的控制器只要键与其值不同就写入，因此有多个选择加入的控制器时以最后写入者为准。写入过非零值的控制器消失时，键回到仍存活的最近写入者的值或 0，
  *      除非此后已被其他控制器改写。有多个控制器存活时，键对整个 App 只有一个值（路由栈中带有选择加入控制器的隐藏页面同样是存活的拥有者），因此宿主只应在自己页面的控制器
  *      `drawsPagesUnderTabBar` 为 true 时用此键设置内边距；回调携带的是控制器自己的值。
@@ -2355,11 +2355,11 @@ export struct CYLTabBarController {
     const keyValue: number | undefined = AppStorage.has(CYLBottomOverlayInsetStorageKey) ? AppStorage.get<number>(CYLBottomOverlayInsetStorageKey) : undefined;
     const plan = cylBottomInsetPlan(this.drawsPagesUnderTabBar, this.cylReportedBottomInset, keyValue, inset);
     this.cylReportedBottomInset = inset;
-    if (plan.writeKey) {
-      AppStorage.setOrCreate<number>(CYLBottomOverlayInsetStorageKey, inset);
-    }
     cylInsetWriteCounter++;
     cylInsetOwners = cylInsetOwnersNote(cylInsetOwners, this.cylInsetOwnerId, inset, cylInsetWriteCounter);
+    if (plan.writeKey) {
+      AppStorage.setOrCreate<number>(CYLBottomOverlayInsetStorageKey, cylInsetKeyValue(this.drawsPagesUnderTabBar, keyValue, inset, cylInsetOwners));
+    }
     if (plan.callCallback) {
       this.onBottomOverlayInsetChange?.(inset);
     }

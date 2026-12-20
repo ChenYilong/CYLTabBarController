@@ -50,11 +50,11 @@ export interface CYLBottomInsetPlan {
  *      once at the start and on every change of the controller's own value. An opt-out controller (`drawsPagesUnder` true) writes whenever the key differs
  *      from its inset, so a stale value is repaired. A default-mode controller never overwrites a value another controller put there: it creates the key
  *      with its 0 when the key is absent, and otherwise changes the key only when the value changed and the key still holds the value it wrote itself (a live
- *      switch from opt-out to default). When the controller goes away its value is released (`cylInsetOwnersRelease`). Internal, not exported from Index.ets.
+ *      switch from opt-out to default; then it writes the value of the newest surviving owner, see `cylInsetKeyValue`). When the controller goes away its value is released (`cylInsetOwnersRelease`). Internal, not exported from Index.ets.
  * [CN] 控制器每次报告时如何处理共享的内边距键。`drawsPagesUnder` 为该属性，`ownCache` 为控制器上次报告的值（第一次报告前为 -1），`keyValue` 为键当前的值
  *      （键不存在时为 undefined），`inset` 为要报告的值。回调在启动时调用一次，之后控制器自己的值每次变化时调用。选择加入的控制器（`drawsPagesUnder` 为 true）
  *      只要键与其内边距不同就写入，因此过期的值会被修复。默认模式的控制器从不覆盖其他控制器写入的值：键不存在时以自己的 0 创建它，否则只在值发生变化、
- *      且键中仍是它自己写入的值时才改变键（运行时从选择加入切换到默认）。控制器消失时释放它的值（`cylInsetOwnersRelease`）。内部使用，不从 Index.ets 导出。
+ *      且键中仍是它自己写入的值时才改变键（运行时从选择加入切换到默认；此时写入仍存活的最近拥有者的值，见 `cylInsetKeyValue`）。控制器消失时释放它的值（`cylInsetOwnersRelease`）。内部使用，不从 Index.ets 导出。
  */
 export function cylBottomInsetPlan(drawsPagesUnder: boolean, ownCache: number, keyValue: number | undefined, inset: number): CYLBottomInsetPlan {
   const changed: boolean = inset !== ownCache;
@@ -118,13 +118,35 @@ export function cylInsetOwnersRelease(owners: CYLInsetOwner[], id: number, keyVa
   if (keyValue !== mine.value) {
     return { owners: rest, writeKey: false, value: 0 };
   }
+  return { owners: rest, writeKey: true, value: cylNewestOwnerValue(rest) };
+}
+
+/**
+ * [EN] The value of the most recent owner in the registry (the largest write sequence number), or 0 when there is none.
+ * [CN] 注册表中最近一个拥有者的值（写入序号最大），没有拥有者时为 0。
+ */
+export function cylNewestOwnerValue(owners: CYLInsetOwner[]): number {
   let value: number = 0;
   let latestSeq: number = -1;
-  for (const owner of rest) {
+  for (const owner of owners) {
     if (owner.seq > latestSeq) {
       latestSeq = owner.seq;
       value = owner.value;
     }
   }
-  return { owners: rest, writeKey: true, value: value };
+  return value;
+}
+
+/**
+ * [EN] The value a controller writes into the key when `cylBottomInsetPlan` says to write: its own `inset` when it is an opt-out controller or when the key is
+ *      absent (a default-mode controller that starts creates the key with its own 0); otherwise it is a live switch to the default mode, and the key takes the value
+ *      of the newest surviving owner, or 0 (`owners` is the registry after this controller was noted with 0). `keyValue` is the value in the key before the write.
+ * [CN] 当 `cylBottomInsetPlan` 决定写入时，控制器写入键的值：选择加入的控制器，或键不存在时（启动的默认模式控制器以自己的 0 创建键），为它自己的 `inset`；
+ *      否则是运行时切换到默认模式，键取仍存活的最近拥有者的值，没有则为 0（`owners` 是本控制器以 0 登记之后的注册表）。`keyValue` 是写入前键中的值。
+ */
+export function cylInsetKeyValue(drawsPagesUnder: boolean, keyValue: number | undefined, inset: number, owners: CYLInsetOwner[]): number {
+  if (drawsPagesUnder || keyValue === undefined) {
+    return inset;
+  }
+  return cylNewestOwnerValue(owners);
 }
