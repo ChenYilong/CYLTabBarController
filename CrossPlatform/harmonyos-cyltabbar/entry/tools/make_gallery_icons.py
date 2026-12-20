@@ -9,25 +9,25 @@
 import sys
 from PIL import Image, ImageDraw
 S = 8; N = 66; INK = (34, 34, 34, 255); FILL = (255, 222, 68, 255); W = 4
-def P(*v): return [x * S for x in v]
+def scaled(*v): return [x * S for x in v]
 def new(): return Image.new('RGBA', (N * S, N * S), (0, 0, 0, 0))
 def done(im, path): im.resize((N, N), Image.LANCZOS).save(path, optimize=True)
-def rr(d, box, r, fill, sel):
-    d.rounded_rectangle(P(*box), radius=r * S, outline=INK, width=W * S, fill=FILL if sel else None)
-def line(d, pts, w=W): d.line(P(*pts), fill=INK, width=w * S, joint='curve')
-def dot(d, x, y, r, col=INK): d.ellipse(P(x - r, y - r, x + r, y + r), fill=col)
+def rr(d, box, r, sel):
+    d.rounded_rectangle(scaled(*box), radius=r * S, outline=INK, width=W * S, fill=FILL if sel else None)
+def line(d, pts, w=W): d.line(scaled(*pts), fill=INK, width=w * S, joint='curve')
+def dot(d, x, y, r, col=INK): d.ellipse(scaled(x - r, y - r, x + r, y + r), fill=col)
 def video(sel):
     im = new(); d = ImageDraw.Draw(im)
-    rr(d, (5, 12, 61, 54), 9, FILL, sel)
-    tri = P(27, 24, 27, 42, 43, 33)
+    rr(d, (5, 12, 61, 54), 9, sel)
+    tri = scaled(27, 24, 27, 42, 43, 33)
     d.polygon(tri, fill=INK) if sel else d.polygon(tri, outline=INK, width=W * S // 2 * 1)
     if not sel: d.line(tri + tri[:2], fill=INK, width=3 * S, joint='curve')
     return im
 def camera(sel):
     im = new(); d = ImageDraw.Draw(im)
-    d.polygon(P(22, 12, 44, 12, 48, 19, 22, 19), fill=INK)  # viewfinder bump
-    rr(d, (5, 17, 61, 54), 8, FILL, sel)
-    d.ellipse(P(21, 25, 45, 49), outline=INK, width=W * S, fill=(255, 255, 255, 255) if sel else None)
+    d.polygon(scaled(22, 12, 44, 12, 48, 19, 22, 19), fill=INK)  # [EN] viewfinder bump [CN] 取景器凸起
+    rr(d, (5, 17, 61, 54), 8, sel)
+    d.ellipse(scaled(21, 25, 45, 49), outline=INK, width=W * S, fill=(255, 255, 255, 255) if sel else None)
     return im
 def heart(sel):
     im = new(); d = ImageDraw.Draw(im)
@@ -44,7 +44,7 @@ def heart(sel):
     return im
 def cart(sel):
     im = new(); d = ImageDraw.Draw(im)
-    body = P(18, 20, 58, 20, 53, 40, 22, 40)
+    body = scaled(18, 20, 58, 20, 53, 40, 22, 40)
     if sel: d.polygon(body, fill=FILL)
     line(d, (4, 9, 12, 9, 22, 44, 52, 44))
     d.line(body + body[:2], fill=INK, width=W * S, joint='curve')
@@ -52,11 +52,14 @@ def cart(sel):
     return im
 def book(sel):
     im = new(); d = ImageDraw.Draw(im)
-    left = P(33, 18, 20, 12, 6, 15, 6, 52, 20, 49, 33, 55)
-    right = P(33, 18, 46, 12, 60, 15, 60, 52, 46, 49, 33, 55)
+    left = scaled(33, 18, 20, 12, 6, 15, 6, 52, 20, 49, 33, 55)
+    right = scaled(33, 18, 46, 12, 60, 15, 60, 52, 46, 49, 33, 55)
     if sel: d.polygon(left, fill=FILL); d.polygon(right, fill=FILL)
     for p in (left, right): d.line(p + p[:2], fill=INK, width=W * S, joint='curve')
     return im
+if len(sys.argv) != 2:
+    sys.stderr.write('[EN] usage: make_gallery_icons.py <output folder> [CN] 用法：make_gallery_icons.py <输出目录>\n')
+    sys.exit(2)
 out = sys.argv[1]
 for name, fn in (('video', video), ('camera', camera), ('heart', heart), ('cart', cart), ('book', book)):
     done(fn(False), f'{out}/{name}_normal.png'); done(fn(True), f'{out}/{name}_highlight.png')
