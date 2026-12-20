@@ -29,14 +29,14 @@ export default function cylColorOrderTest() {
       done();
     });
 
-    // [EN] Opt-in (`aa test ... -s timeout 300000 -s class CYLColorOrder`: the runner passes only `class` and `timeout` on, so a timeout of 300000 ms is the switch): the case shows the page, then reads the system color mode (host configuration, AppStorage 'colorMode', the library's
+    // [EN] Opt-in (`aa test ... -s timeout 300000 -s breakOnError false -s class CYLColorOrder`: the runner passes only its own keys on, and `breakOnError false` is the switch): the case shows the page, then reads the system color mode (host configuration, AppStorage 'colorMode', the library's
     //      decision) without the UI driver until the system mode changes (up to 150 s, flipped from the outside), checks that all follow, and holds the page 60 s more so the bar can be photographed.
-    //      With any other timeout it passes at once.
-    // [CN] 选择性运行（`aa test ... -s timeout 300000 -s class CYLColorOrder`：运行器只传递 `class` 与 `timeout`，所以 300000 毫秒的超时就是开关）：用例显示页面，然后不借助 UI 驱动读取系统颜色模式（宿主配置、AppStorage 的 'colorMode'、库的判断），
-    //      直到系统模式改变（最多 150 秒，由外部切换），检查它们都随之变化，再保持页面 60 秒以便给 TabBar 截图。超时为其他值时立即通过。
+    //      Without it the case passes at once.
+    // [CN] 选择性运行（`aa test ... -s timeout 300000 -s breakOnError false -s class CYLColorOrder`：运行器只传递自己的键，`breakOnError false` 就是开关）：用例显示页面，然后不借助 UI 驱动读取系统颜色模式（宿主配置、AppStorage 的 'colorMode'、库的判断），
+    //      直到系统模式改变（最多 150 秒，由外部切换），检查它们都随之变化，再保持页面 60 秒以便给 TabBar 截图。没有它时用例立即通过。
     it('a live system mode switch under the open page is followed by AppStorage and the library (opt-in)', 0, async (done: Function) => {
       const parameters = abilityDelegatorRegistry.getArguments().parameters;
-      if (parameters['timeout'] !== '300000') {
+      if (parameters['breakOnError'] !== 'false') {
         done();
         return;
       }
