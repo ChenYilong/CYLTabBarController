@@ -1,5 +1,5 @@
-import { describe, it, expect } from '@ohos/hypium';
-import { CYLTabBarConfiguration } from 'cyl-tab-bar-controller';
+import { describe, it, expect, beforeEach, afterEach } from '@ohos/hypium';
+import { CYLTabBarConfiguration, CYLTabBarImageResolver } from 'cyl-tab-bar-controller';
 
 function cylStyle(themes: Record<string, Object>, base: string, dark: string, darkMode: boolean): string {
   const configuration: Record<string, Object> = {
@@ -17,8 +17,17 @@ function cylStyle(themes: Record<string, Object>, base: string, dark: string, da
  */
 export default function cylSkinUserInterfaceStyleTest() {
   describe('CYLSkinUserInterfaceStyle', () => {
+    // [EN] The image resolver is global: the test sets the identity resolver it relies on and restores the previous one. [CN] 图片解析器是全局的：测试设置自己依赖的恒等解析器，并在结束后恢复原值。
+    let savedResolver: CYLTabBarImageResolver = CYLTabBarConfiguration.imageResolver;
+    beforeEach(() => {
+      savedResolver = CYLTabBarConfiguration.imageResolver;
+      CYLTabBarConfiguration.imageResolver = (name: string) => name;
+    });
+    afterEach(() => {
+      CYLTabBarConfiguration.imageResolver = savedResolver;
+    });
     it('a configuration item reads CYLTabBarItemDarkImage and CYLTabBarItemSelectedDarkImage', 0, () => {
-      // [EN] G4: the keys of iOS and Android become darkImage / darkSelectedImage of the item; a missing key stays undefined. [CN] G4：iOS、Android 的键成为条目的 darkImage / darkSelectedImage；缺少的键保持 undefined。
+      // [EN] The keys of iOS and Android become darkImage / darkSelectedImage of the item; a missing key stays undefined. [CN] iOS、Android 的键成为条目的 darkImage / darkSelectedImage；缺少的键保持 undefined。
       const configuration: Record<string, Object> = {
         'CYLTabBarControllerTabBarItemsAttributes': [
           { 'CYLTabBarItemTitle': 'A', 'CYLTabBarItemImage': 'a', 'CYLTabBarItemDarkImage': 'a_dark', 'CYLTabBarItemSelectedDarkImage': 'a_sel_dark' } as Record<string, Object>,
@@ -30,6 +39,17 @@ export default function cylSkinUserInterfaceStyleTest() {
       expect(items[0].darkSelectedImage).assertEqual('a_sel_dark');
       expect(items[1].darkImage).assertEqual(undefined);
       expect(items[1].darkSelectedImage).assertEqual(undefined);
+    });
+
+    it('an empty dark image string is unset', 0, () => {
+      const configuration: Record<string, Object> = {
+        'CYLTabBarControllerTabBarItemsAttributes': [
+          { 'CYLTabBarItemTitle': 'A', 'CYLTabBarItemImage': 'a', 'CYLTabBarItemDarkImage': '', 'CYLTabBarItemSelectedDarkImage': '' } as Record<string, Object>,
+        ],
+      };
+      const items = CYLTabBarConfiguration.resultWithConfiguration(configuration, '1.0.0', false).items;
+      expect(items[0].darkImage).assertEqual(undefined);
+      expect(items[0].darkSelectedImage).assertEqual(undefined);
     });
 
     it('the skin value wins, in any case of letters', 0, () => {
