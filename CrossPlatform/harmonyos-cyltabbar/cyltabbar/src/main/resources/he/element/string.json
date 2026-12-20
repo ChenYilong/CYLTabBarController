@@ -421,6 +421,10 @@
       "value": "Lottie item"
     },
     {
+      "name": "cyl_l10n_3dd15ab45544",
+      "value": "Lottie item that plays once"
+    },
+    {
       "name": "cyl_l10n_0baac688596e",
       "value": "Lottie item with a resting progress of 0.5"
     },
@@ -511,6 +515,10 @@
     {
       "name": "cyl_l10n_06eb0a05de97",
       "value": "פועל: %@; הדף החדש מחליק מצד הכרטיסייה שלו"
+    },
+    {
+      "name": "cyl_l10n_e1a9dc9f2353",
+      "value": "Once"
     },
     {
       "name": "cyl_l10n_de09e540925e",
@@ -611,6 +619,10 @@
     {
       "name": "cyl_l10n_a95f3e2c8ee2",
       "value": "Read the countdown"
+    },
+    {
+      "name": "cyl_l10n_26fccddf2f94",
+      "value": "Reading"
     },
     {
       "name": "cyl_l10n_ee38e4d5dd68",
@@ -885,6 +897,10 @@
       "value": "a second item without a resting progress (resting 0), looping at speed 1"
     },
     {
+      "name": "cyl_l10n_807b47d2ae75",
+      "value": "a third item that plays once and shows its image when the animation ends"
+    },
+    {
       "name": "cyl_l10n_b09bf821b296",
       "value": "acc 18"
     },
@@ -1151,6 +1167,10 @@
     {
       "name": "cyl_l10n_3b4e07b5542e",
       "value": "numberInput=Rooms: each select or tap again sets Rooms to the next value (3, 4, 5, 6)"
+    },
+    {
+      "name": "cyl_l10n_47a695466e49",
+      "value": "onAnimationEnd calls"
     },
     {
       "name": "cyl_l10n_6af66fab7dbc",

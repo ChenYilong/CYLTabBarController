@@ -270,7 +270,12 @@
     "More": "More",
     "Drag: not enabled": "Drag: not enabled",
     "Host view in the place of the hidden icon": "Host view in the place of the hidden icon",
-    "dragMovesView true without isDragEnabled: no drag begins": "dragMovesView true without isDragEnabled: no drag begins"
+    "dragMovesView true without isDragEnabled: no drag begins": "dragMovesView true without isDragEnabled: no drag begins",
+    "Reading": "Reading",
+    "Once": "Once",
+    "Lottie item that plays once": "Lottie item that plays once",
+    "a third item that plays once and shows its image when the animation ends": "a third item that plays once and shows its image when the animation ends",
+    "onAnimationEnd calls": "onAnimationEnd calls"
   },
   "zh-Hans": {
     "Previous tab (cyl_selectPreviousTab, issue #535)": "上一个 Tab（cyl_selectPreviousTab，issue #535）",
@@ -543,7 +548,12 @@
     "More": "更多",
     "Drag: not enabled": "拖动：未启用",
     "Host view in the place of the hidden icon": "宿主视图位于被隐藏图标的位置",
-    "dragMovesView true without isDragEnabled: no drag begins": "dragMovesView 为 true 但 isDragEnabled 为 false：不会开始拖动"
+    "dragMovesView true without isDragEnabled: no drag begins": "dragMovesView 为 true 但 isDragEnabled 为 false：不会开始拖动",
+    "Reading": "阅读",
+    "Once": "一次",
+    "Lottie item that plays once": "只播放一次的 Lottie 条目",
+    "a third item that plays once and shows its image when the animation ends": "第三个条目：只播放一次，动画结束时显示图片",
+    "onAnimationEnd calls": "onAnimationEnd 的调用次数"
   },
   "zh-Hant": {
     "Previous tab (cyl_selectPreviousTab, issue #535)": "上一個 Tab（cyl_selectPreviousTab，issue #535）",
@@ -647,7 +657,12 @@
     "drag veto and cancelled end": "拖曳否決與取消結束",
     "stopAnimation and showAnimationLastFrame": "stopAnimation 與 showAnimationLastFrame",
     "More": "更多",
-    "Selected": "選取"
+    "Selected": "選取",
+    "Reading": "閱讀",
+    "Once": "一次",
+    "Lottie item that plays once": "只播放一次的 Lottie 條目",
+    "a third item that plays once and shows its image when the animation ends": "第三個條目：只播放一次，動畫結束時顯示圖片",
+    "onAnimationEnd calls": "onAnimationEnd 的呼叫次數"
   },
   "de": {
     "Previous tab (cyl_selectPreviousTab, issue #535)": "Vorheriger Tab (cyl_selectPreviousTab, issue #535)",

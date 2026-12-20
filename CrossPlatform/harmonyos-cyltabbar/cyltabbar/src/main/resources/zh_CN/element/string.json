@@ -421,6 +421,10 @@
       "value": "Lottie 条目"
     },
     {
+      "name": "cyl_l10n_3dd15ab45544",
+      "value": "只播放一次的 Lottie 条目"
+    },
+    {
       "name": "cyl_l10n_0baac688596e",
       "value": "静止进度为 0.5 的 Lottie 条目"
     },
@@ -511,6 +515,10 @@
     {
       "name": "cyl_l10n_06eb0a05de97",
       "value": "开启：%@；新页面从其 Tab 所在一侧滑入"
+    },
+    {
+      "name": "cyl_l10n_e1a9dc9f2353",
+      "value": "一次"
     },
     {
       "name": "cyl_l10n_de09e540925e",
@@ -611,6 +619,10 @@
     {
       "name": "cyl_l10n_a95f3e2c8ee2",
       "value": "读取倒计时"
+    },
+    {
+      "name": "cyl_l10n_26fccddf2f94",
+      "value": "阅读"
     },
     {
       "name": "cyl_l10n_ee38e4d5dd68",
@@ -885,6 +897,10 @@
       "value": "第二个没有静止进度（静止 0）的条目，以速度 1 循环播放"
     },
     {
+      "name": "cyl_l10n_807b47d2ae75",
+      "value": "第三个条目：只播放一次，动画结束时显示图片"
+    },
+    {
       "name": "cyl_l10n_b09bf821b296",
       "value": "附加图标 18"
     },
@@ -1151,6 +1167,10 @@
     {
       "name": "cyl_l10n_3b4e07b5542e",
       "value": "numberInput=Rooms：每次选中或再次点击时 Rooms 变为下一个值（3、4、5、6）"
+    },
+    {
+      "name": "cyl_l10n_47a695466e49",
+      "value": "onAnimationEnd 的调用次数"
     },
     {
       "name": "cyl_l10n_6af66fab7dbc",
