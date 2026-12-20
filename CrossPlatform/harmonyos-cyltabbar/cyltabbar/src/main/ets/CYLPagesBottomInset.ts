@@ -16,3 +16,21 @@ export function cylPagesBottomInset(visible: boolean, overlays: boolean, barHeig
   }
   return Math.max(0, barHeight);
 }
+
+/**
+ * [EN] How much of a page the bar covers, in vp: the number the controller reports through `CYLBottomOverlayInsetStorageKey` and
+ *      `onBottomOverlayInsetChange`. With `drawsPagesUnderTabBar` the pages are full height under the bar (FlatDesign, Liquid Glass), so the bar covers
+ *      its height while it is shown (for the minimized Liquid Glass ball, the ball's height), the same number the default mode keeps free; 0 while the bar
+ *      is hidden, hidden by scrolling or the keyboard resizes the pages, for the Default and System styles, and 0 in the default mode, where the pages end
+ *      above the bar and nothing is covered. The raised plus button does not take part.
+ * [CN] TabBar 覆盖页面的高度（vp）：控制器通过 `CYLBottomOverlayInsetStorageKey` 与 `onBottomOverlayInsetChange` 报告的数值。开启
+ *      `drawsPagesUnderTabBar` 时页面在 TabBar 下方占满全高（FlatDesign、液态玻璃），因此 TabBar 显示时覆盖其高度（液态玻璃缩小成球时为球的高度），
+ *      与默认模式保留的数值相同；TabBar 隐藏、因滚动隐藏、键盘缩小页面时为 0，默认与系统样式为 0；默认模式下页面止于 TabBar 之上，不覆盖任何东西，也为 0。
+ *      凸起的加号按钮不参与。
+ */
+export function cylCoveredBottomInset(drawsPagesUnder: boolean, visible: boolean, overlays: boolean, barHeight: number): number {
+  if (!drawsPagesUnder) {
+    return 0;
+  }
+  return cylPagesBottomInset(visible, overlays, barHeight);
+}
