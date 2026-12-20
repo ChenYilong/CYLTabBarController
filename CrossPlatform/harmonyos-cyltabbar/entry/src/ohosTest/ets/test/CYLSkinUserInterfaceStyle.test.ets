@@ -17,6 +17,21 @@ function cylStyle(themes: Record<string, Object>, base: string, dark: string, da
  */
 export default function cylSkinUserInterfaceStyleTest() {
   describe('CYLSkinUserInterfaceStyle', () => {
+    it('a configuration item reads CYLTabBarItemDarkImage and CYLTabBarItemSelectedDarkImage', 0, () => {
+      // [EN] G4: the keys of iOS and Android become darkImage / darkSelectedImage of the item; a missing key stays undefined. [CN] G4：iOS、Android 的键成为条目的 darkImage / darkSelectedImage；缺少的键保持 undefined。
+      const configuration: Record<string, Object> = {
+        'CYLTabBarControllerTabBarItemsAttributes': [
+          { 'CYLTabBarItemTitle': 'A', 'CYLTabBarItemImage': 'a', 'CYLTabBarItemDarkImage': 'a_dark', 'CYLTabBarItemSelectedDarkImage': 'a_sel_dark' } as Record<string, Object>,
+          { 'CYLTabBarItemTitle': 'B', 'CYLTabBarItemImage': 'b' } as Record<string, Object>,
+        ],
+      };
+      const items = CYLTabBarConfiguration.resultWithConfiguration(configuration, '1.0.0', false).items;
+      expect(items[0].darkImage).assertEqual('a_dark');
+      expect(items[0].darkSelectedImage).assertEqual('a_sel_dark');
+      expect(items[1].darkImage).assertEqual(undefined);
+      expect(items[1].darkSelectedImage).assertEqual(undefined);
+    });
+
     it('the skin value wins, in any case of letters', 0, () => {
       const themes: Record<string, Object> = {
         'day': { 'CYLTabBarUserInterfaceStyle': 'Dark' } as Record<string, Object>,

@@ -21,7 +21,7 @@ export interface CYLTabBarItemAttributes {
   identifier?: string;
   /** [EN] CYLTabBarItemDarkImage: the image in dark mode. [CN] 深色模式图片。 */
   darkImage?: ResourceStr;
-  /** [EN] CYLTabBarItemDarkSelectedImage: the selected image in dark mode. [CN] 深色模式选中图片。 */
+  /** [EN] CYLTabBarItemSelectedDarkImage: the selected image in dark mode. [CN] 深色模式选中图片。 */
   darkSelectedImage?: ResourceStr;
   /** [EN] CYLTabBarLottieFilePath: a rawfile path of a Lottie JSON (shown instead of the images). [CN] Lottie JSON 的 rawfile 路径（代替图片显示）。 */
   lottieFilePath?: string;
@@ -130,6 +130,8 @@ export const CYLTabBarItemTitle: string = 'title';
 export const CYLTabBarItemSelectedTitle: string = 'selectedTitle';
 export const CYLTabBarItemImage: string = 'image';
 export const CYLTabBarItemSelectedImage: string = 'selectedImage';
+export const CYLTabBarItemDarkImage: string = 'darkImage';
+export const CYLTabBarItemSelectedDarkImage: string = 'darkSelectedImage';
 export const CYLTabBarItemIdentifier: string = 'identifier';
 export const CYLTabBarItemTitleColor: string = 'titleColor';
 export const CYLTabBarItemSelectedTitleColor: string = 'selectedTitleColor';
