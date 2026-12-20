@@ -38,8 +38,8 @@ export class CYLLiquidGlass {
   /**
    * [EN] Registers ArkUI's system color mode in AppStorage under 'colorMode' (`Environment.envProp`); idempotent, safe to call often. It also runs once when this module is loaded
    *      (the last statement of the file, without an argument), before any component is built: `Environment.envProp` changes nothing when the key already exists, and a
-   *      `@StorageProp('colorMode')` with a default creates the key, so a registration that came later would leave the key at its default LIGHT in a dark system. Returns whether
-   *      `envProp` bound the key.
+   *      `@StorageProp('colorMode')` with a default creates the key, so a registration that came later would leave the key at its default LIGHT in a dark system. Returns true on every call (the
+   *      flag of this class, also with a `context`), whatever `envProp` answered: it answers false when another module created the key first.
    *      With a `context` (the host context of a component, `this.getUIContext().getHostContext()`, passed by a tab bar or an animated item in `aboutToAppear`) it also writes the
    *      color mode of the host configuration (ConfigurationConstant.ColorMode: 0 dark, 1 light) into 'colorMode' as the ArkUI ColorMode, and listens for configuration updates:
    *      measured on the Windows x86_64 emulator (OpenHarmony API 21, not on a real device), a dark system at launch left the key `envProp` bound at LIGHT; a real device is not proven. 'colorMode' is an app-wide key that ArkUI's `Environment` owns, and with a `context` this
@@ -49,7 +49,7 @@ export class CYLLiquidGlass {
    *      whole app (it is never removed). A configuration mode other than 0 and 1 changes nothing.
    * [CN] 把系统颜色模式登记到 AppStorage 的 'colorMode'（`Environment.envProp`）；幂等，可反复调用。模块加载时也会执行一次（文件的最后一条语句，不带参数），早于任何组件的构建：
    *      键已存在时 `Environment.envProp` 什么也不改变，而带默认值的 `@StorageProp('colorMode')` 会创建该键，所以较晚的登记会让深色系统中的键停留在默认的 LIGHT。
-   *      返回 `envProp` 是否绑定了该键。
+   *      每次调用都返回 true（本类自己的标志，带 `context` 时也是），无论 `envProp` 回答什么：别的模块先创建了该键时它回答 false。
    *      传入 `context`（组件的宿主上下文 `this.getUIContext().getHostContext()`，由 TabBar 或动效条目在 `aboutToAppear` 中传入）时，还会把宿主配置的颜色模式
    *      （ConfigurationConstant.ColorMode：0 深色，1 浅色）以 ArkUI 的 ColorMode 写入 'colorMode'，并监听配置更新：在 Windows x86_64 模拟器（OpenHarmony API 21，未在真机上）上
    *      测得，启动时系统为深色，`envProp` 绑定的键停留在 LIGHT；真机未证实。'colorMode' 是 ArkUI 的 `Environment` 所拥有的应用级键，传入 `context` 时本函数会写入它。
@@ -60,16 +60,14 @@ export class CYLLiquidGlass {
   static trackSystemColorMode(context?: Context): boolean {
     if (!CYLLiquidGlass.systemModeTracked) {
       CYLLiquidGlass.systemModeTracked = true;
-      const bound: boolean = Environment.envProp<ColorMode>('colorMode', ColorMode.LIGHT);
-      CYLLiquidGlass.systemModeBound = bound;
+      Environment.envProp<ColorMode>('colorMode', ColorMode.LIGHT);
     }
     if (context !== undefined) {
       cylFollowHostColorMode(context);
     }
-    return CYLLiquidGlass.systemModeBound;
+    return CYLLiquidGlass.systemModeTracked;
   }
   private static systemModeTracked: boolean = false;
-  private static systemModeBound: boolean = false;
 
   /**
    * [EN] The one resolver of the color mode: `explicit` (AppStorage `cyl_colorMode`, set by cyltabbar's `cyl_updateColorMode`) when it is 'dark' or
