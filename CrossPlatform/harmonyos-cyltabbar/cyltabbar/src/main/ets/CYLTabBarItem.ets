@@ -89,9 +89,11 @@ export interface CYLTabBarItemAttributes {
   selectedIconColor?: ResourceColor;
   /**
    * [EN] CYLTabBarItemIconRenderingMode: how this tab's static icon is drawn (docs/Tab-Item-Colors.md, #787, as iOS and Android): 'template'
-   *      tints it (unselected: iconColor, else the title color; selected: selectedIconColor, else the selected title color), 'original'
-   *      never tints it, 'automatic' (default, also unset) tints only when an icon color is set. Case-insensitive; other values act as 'automatic'.
-   * [CN] 此 Tab 静态图标的渲染方式（与 iOS、Android 一致）：'template' 着色（未选中：iconColor，否则标题色；选中：selectedIconColor，否则选中标题色），
+   *      tints it (unselected: iconColor, else the bar's unselectedColor; selected: selectedIconColor, else the bar's tintColor; the title colors
+   *      of the tab do not apply), 'original' never tints it, 'automatic' (default, also unset) tints only when an icon color is set.
+   *      Case-insensitive; other values act as 'automatic'.
+   * [CN] 此 Tab 静态图标的渲染方式（与 iOS、Android 一致）：'template' 着色（未选中：iconColor，否则 TabBar 的 unselectedColor；选中：selectedIconColor，
+   *      否则 TabBar 的 tintColor；Tab 自己的标题颜色不参与），
    *      'original' 从不着色，'automatic'（默认，未设置时同）只有设置了图标颜色才着色。不区分大小写；其他值按 'automatic' 处理。
    */
   iconRenderingMode?: string;

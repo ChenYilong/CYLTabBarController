@@ -355,8 +355,10 @@ export struct CYLTabBarController {
   @Prop unselectedColor: ResourceColor = '#808080';
   /**
    * [EN] CYLTabBarControllerIconColor: the unselected icon color of every tab without its own `iconColor`; undefined
-   *      (default) = the title color. Animated icons with `tint=title` are drawn in it.
-   * [CN] 未单独设置 `iconColor` 的 Tab 的未选中图标颜色；未设置（默认）时用标题颜色。`tint=title` 的动效图标以此颜色绘制。
+   *      (default): a template static icon takes `unselectedColor`, an animated icon with `tint=title` the title color of its tab.
+   *      Animated icons with `tint=title` are drawn in it when it is set.
+   * [CN] 未单独设置 `iconColor` 的 Tab 的未选中图标颜色；未设置（默认）时：模板静态图标取 `unselectedColor`，`tint=title` 的动效图标取其 Tab 的标题颜色。
+   *      设置后，`tint=title` 的动效图标以此颜色绘制。
    */
   @Prop iconColor: ResourceColor | undefined = undefined;
   /**
@@ -1773,7 +1775,7 @@ export struct CYLTabBarController {
     const item = this.tabBarItemsAttributes[index];
     const selected = this.selectedIndex === index;
     const explicit = selected ? (item.selectedIconColor ?? this.selectedIconColor) : (item.iconColor ?? this.iconColor);
-    const fallback = selected ? this.cylTabSelectedIconColor(index) : this.cylTabNormalIconColor(index);
+    const fallback = selected ? this.tintColor : this.unselectedColor;
     // [EN] FlatDesign (owner decision D2, 2026-11-27): an unselected icon without an icon color takes the unselected tint, as iOS flat and Android.
     // [CN] 扁平样式（负责人决定 D2，2026-11-27）：没有图标颜色的未选中图标取未选中着色，与 iOS 扁平样式、Android 一致。
     const flatUnselected: boolean = !selected && this.tabBarStyleType === CYLTabBarStyleType.FlatDesign;
@@ -2439,9 +2441,9 @@ export function cylIconRenderingMode(mode: string | undefined): string {
 
 /**
  * [EN] The tint of a static tab icon for its state: 'original' none (''), 'template' the explicit icon color, else `fallback` (the bar's
- *      selected / unselected title color), 'automatic' the explicit icon color only ('' without one: the image keeps its colors), except with
+ *      selected / unselected tint: `tintColor` / `unselectedColor`, not a title color of the tab), 'automatic' the explicit icon color only ('' without one: the image keeps its colors), except with
  *      `fallsBackWhenUnset` (an unselected FlatDesign icon, owner decision D2): then `fallback` too.
- * [CN] 静态 Tab 图标在其状态下的着色：'original' 无（''），'template' 为显式图标颜色，否则用 `fallback`（TabBar 的选中 / 未选中标题色），
+ * [CN] 静态 Tab 图标在其状态下的着色：'original' 无（''），'template' 为显式图标颜色，否则用 `fallback`（TabBar 的选中 / 未选中着色：`tintColor` / `unselectedColor`，不是 Tab 自己的标题颜色），
  *      'automatic' 只用显式图标颜色（没有则为 ''：图片保持原色）。
  */
 /**
