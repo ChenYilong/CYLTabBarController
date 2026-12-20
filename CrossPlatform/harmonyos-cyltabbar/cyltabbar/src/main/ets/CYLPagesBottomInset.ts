@@ -3,12 +3,12 @@
  *      List, Grid or WaterFlow) can always be scrolled up to the top edge of the bar. `visible` is whether the bar is shown (false while it is
  *      hidden or hidden by scrolling, and while the keyboard resizes the pages). `overlays` is whether the bar lies over the pages (FlatDesign and
  *      Liquid Glass; Default and System pages already end above it): then the bar's measured height is kept free (for the minimized Liquid Glass
- *      ball, the ball's height). The raised plus button does not take part: as on iOS and Android it rises over the page content above the bar.
+ *      ball, the ball's height). The raised plus button does not take part: it rises over the page content above the bar.
  *      Pure logic, unit tested with Node (test/CYLPagesBottomInset.test.mjs).
  * [CN] `CYLTabBarController` 在每个页面底部保留的高度（vp），使页面内容（很长的 Scroll、List、Grid 或 WaterFlow）的最后一行始终可以滚动到
  *      TabBar 的上边缘。`visible` 表示 TabBar 是否显示（隐藏、因滚动隐藏、键盘缩小页面时为 false）。`overlays` 表示 TabBar 是否覆盖在页面之上
  *      （FlatDesign 与液态玻璃；默认与系统样式的页面本来就止于 TabBar 之上）：此时保留 TabBar 的实测高度（液态玻璃缩小成球时为球的高度）。
- *      凸起的加号按钮不参与：与 iOS、Android 相同，它盖在 TabBar 上方的页面内容之上。纯逻辑，用 Node 做单元测试（test/CYLPagesBottomInset.test.mjs）。
+ *      凸起的加号按钮不参与：它盖在 TabBar 上方的页面内容之上。纯逻辑，用 Node 做单元测试（test/CYLPagesBottomInset.test.mjs）。
  */
 export function cylPagesBottomInset(visible: boolean, overlays: boolean, barHeight: number): number {
   if (!visible || !overlays) {
@@ -36,29 +36,95 @@ export function cylCoveredBottomInset(drawsPagesUnder: boolean, visible: boolean
 }
 
 /**
- * [EN] What a controller does with the shared inset key at one report: `writeKey` (write `inset` to the AppStorage key) and `callCallback` (call
- *      `onBottomOverlayInsetChange`). `drawsPagesUnder` is the property, `ownCache` the controller's last reported value (-1 before the first report),
- *      `keyValue` the value in the key now (undefined when the key is absent), `inset` the value to report. The callback runs once at the start and on
- *      every change of the controller's own value. An opt-out controller writes whenever the key differs from its inset, so a stale value is repaired.
- *      A default-mode controller never overwrites a value another controller put there: it writes only when the key is absent (so the key exists from
- *      the start) or when it changes a value it wrote itself (a live switch from opt-out to default). Internal, not exported from Index.ets.
- * [CN] 控制器每次报告时如何处理共享的内边距键：`writeKey`（把 `inset` 写入 AppStorage 键）与 `callCallback`（调用 `onBottomOverlayInsetChange`）。
- *      `drawsPagesUnder` 为该属性，`ownCache` 为控制器上次报告的值（第一次报告前为 -1），`keyValue` 为键当前的值（键不存在时为 undefined），`inset` 为要报告的值。
- *      回调在启动时调用一次，之后控制器自己的值每次变化时调用。选择加入的控制器只要键与其内边距不同就写入，因此过期的值会被修复。
- *      默认模式的控制器从不覆盖其他控制器写入的值：只在键不存在（因此键从一开始就存在）或改变它自己写入的值（运行时从选择加入切换到默认）时写入。内部使用，不从 Index.ets 导出。
+ * [EN] What `cylBottomInsetPlan` decides: `writeKey` (write the inset to the AppStorage key) and `callCallback` (call `onBottomOverlayInsetChange`).
+ * [CN] `cylBottomInsetPlan` 的决定：`writeKey`（把内边距写入 AppStorage 键）与 `callCallback`（调用 `onBottomOverlayInsetChange`）。
  */
 export interface CYLBottomInsetPlan {
   writeKey: boolean;
   callCallback: boolean;
 }
 
+/**
+ * [EN] What a controller does with the shared inset key at one report. `drawsPagesUnder` is the property, `ownCache` the controller's last reported value
+ *      (-1 before the first report), `keyValue` the value in the key now (undefined when the key is absent), `inset` the value to report. The callback runs
+ *      once at the start and on every change of the controller's own value. An opt-out controller (`drawsPagesUnder` true) writes whenever the key differs
+ *      from its inset, so a stale value is repaired. A default-mode controller never overwrites a value another controller put there: it creates the key
+ *      with its 0 when the key is absent, and otherwise changes the key only when the value changed and the key still holds the value it wrote itself (a live
+ *      switch from opt-out to default). When the controller goes away its value is released (`cylInsetOwnersRelease`). Internal, not exported from Index.ets.
+ * [CN] 控制器每次报告时如何处理共享的内边距键。`drawsPagesUnder` 为该属性，`ownCache` 为控制器上次报告的值（第一次报告前为 -1），`keyValue` 为键当前的值
+ *      （键不存在时为 undefined），`inset` 为要报告的值。回调在启动时调用一次，之后控制器自己的值每次变化时调用。选择加入的控制器（`drawsPagesUnder` 为 true）
+ *      只要键与其内边距不同就写入，因此过期的值会被修复。默认模式的控制器从不覆盖其他控制器写入的值：键不存在时以自己的 0 创建它，否则只在值发生变化、
+ *      且键中仍是它自己写入的值时才改变键（运行时从选择加入切换到默认）。控制器消失时释放它的值（`cylInsetOwnersRelease`）。内部使用，不从 Index.ets 导出。
+ */
 export function cylBottomInsetPlan(drawsPagesUnder: boolean, ownCache: number, keyValue: number | undefined, inset: number): CYLBottomInsetPlan {
   const changed: boolean = inset !== ownCache;
   let writeKey: boolean;
   if (drawsPagesUnder) {
     writeKey = keyValue !== inset;
   } else {
-    writeKey = keyValue === undefined || (changed && ownCache > 0);
+    writeKey = keyValue === undefined || (changed && ownCache > 0 && keyValue === ownCache);
   }
   return { writeKey: writeKey, callCallback: changed };
+}
+
+/**
+ * [EN] A live controller that owns a non-zero value of the shared inset key: its unique `id`, the `value` it last reported and the write sequence number
+ *      `seq` of that report (a larger `seq` is later).
+ * [CN] 拥有共享内边距键中非零值的存活控制器：唯一的 `id`、它最后报告的 `value`，以及该次报告的写入序号 `seq`（`seq` 越大越晚）。
+ */
+export interface CYLInsetOwner {
+  id: number;
+  value: number;
+  seq: number;
+}
+
+/**
+ * [EN] What `cylInsetOwnersRelease` decides: the `owners` that remain, and whether the key is rewritten (`writeKey`) to `value`.
+ * [CN] `cylInsetOwnersRelease` 的决定：剩下的 `owners`，以及是否把键重写（`writeKey`）为 `value`。
+ */
+export interface CYLInsetRelease {
+  owners: CYLInsetOwner[];
+  writeKey: boolean;
+  value: number;
+}
+
+/**
+ * [EN] Records a report of the controller `id` in the registry of owners and returns the new registry (the given one is not changed): a non-zero `inset`
+ *      makes it the owner of that value with the write sequence number `seq`; 0 (or less) means it owns nothing, so it is removed.
+ * [CN] 在拥有者注册表中记录控制器 `id` 的一次报告并返回新的注册表（传入的不被修改）：`inset` 非零时它成为该值的拥有者，写入序号为 `seq`；
+ *      0（或更小）表示它不拥有任何值，因此被移除。
+ */
+export function cylInsetOwnersNote(owners: CYLInsetOwner[], id: number, inset: number, seq: number): CYLInsetOwner[] {
+  const rest: CYLInsetOwner[] = owners.filter((owner: CYLInsetOwner): boolean => owner.id !== id);
+  if (inset > 0) {
+    rest.push({ id: id, value: inset, seq: seq });
+  }
+  return rest;
+}
+
+/**
+ * [EN] The controller `id` goes away: removes it from the registry and decides about the key. If the key still holds the value this controller wrote, it is
+ *      rewritten to the value of the most recent surviving owner, or to 0 when none is left; if the key holds anything else, or the id is unknown, the key
+ *      is left alone. The given registry is not changed.
+ * [CN] 控制器 `id` 消失：把它从注册表中移除并决定如何处理键。若键中仍是该控制器写入的值，则重写为最近一个仍存活的拥有者的值，没有则为 0；
+ *      若键中是其他值，或 id 未知，则不动键。传入的注册表不被修改。
+ */
+export function cylInsetOwnersRelease(owners: CYLInsetOwner[], id: number, keyValue: number | undefined): CYLInsetRelease {
+  const mine: CYLInsetOwner | undefined = owners.find((owner: CYLInsetOwner): boolean => owner.id === id);
+  if (mine === undefined) {
+    return { owners: owners, writeKey: false, value: 0 };
+  }
+  const rest: CYLInsetOwner[] = owners.filter((owner: CYLInsetOwner): boolean => owner.id !== id);
+  if (keyValue !== mine.value) {
+    return { owners: rest, writeKey: false, value: 0 };
+  }
+  let value: number = 0;
+  let latestSeq: number = -1;
+  for (const owner of rest) {
+    if (owner.seq > latestSeq) {
+      latestSeq = owner.seq;
+      value = owner.value;
+    }
+  }
+  return { owners: rest, writeKey: true, value: value };
 }

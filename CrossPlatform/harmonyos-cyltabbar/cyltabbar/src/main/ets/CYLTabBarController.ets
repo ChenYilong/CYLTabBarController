@@ -4,7 +4,7 @@ import { CYLLiquidGlassTokens, CYLLiquidGlassCapsuleModifier, CYLLiquidGlassCont
 import { curves, window, KeyboardAvoidMode } from '@kit.ArkUI';
 import { CYLTabBarItemAttributes, CYLTitleOffset } from './CYLTabBarItem';
 import { CYLPlusButton, cyl_liquidGlassContentDy } from './CYLPlusButton';
-import { cylPagesBottomInset, cylCoveredBottomInset, cylBottomInsetPlan } from './CYLPagesBottomInset';
+import { cylPagesBottomInset, cylCoveredBottomInset, cylBottomInsetPlan, cylInsetOwnersNote, cylInsetOwnersRelease, CYLInsetOwner, CYLInsetRelease } from './CYLPagesBottomInset';
 import { CYLBadge, CYLBadgeView, CYLBadgeAccessibility, cylBadgeAccessibilityText } from 'cyl-badge';
 import { CYLLottieIcon } from './CYLLottieIcon';
 import { CYLSVGAView } from './svga/CYLSVGAView';
@@ -118,6 +118,16 @@ export function cyl_reportScrollStopped(): void {
  *      （对应 iOS 的 `cylWillDealloc`；示例的「Release the tab bar controller」行统计已执行的回调数）。
  */
 let cylActiveLifecycle: LifecycleController<CYLTabBarController> | undefined = undefined;
+/**
+ * [EN] The live controllers that own a non-zero value of `CYLBottomOverlayInsetStorageKey` (see `cylInsetOwnersNote` / `cylInsetOwnersRelease`), so the key
+ *      goes back to the value of the newest surviving owner, or to 0, when an owner goes away. Module level, like `cylActiveLifecycle`.
+ * [CN] 拥有 `CYLBottomOverlayInsetStorageKey` 中非零值的存活控制器（见 `cylInsetOwnersNote` / `cylInsetOwnersRelease`），使拥有者消失时键回到仍存活的最新拥有者的值，
+ *      或回到 0。模块级，与 `cylActiveLifecycle` 相同。
+ */
+let cylInsetOwners: CYLInsetOwner[] = [];
+/** [EN] The counters of the owner ids and of the write sequence numbers. [CN] 拥有者 id 与写入序号的计数器。 */
+let cylInsetOwnerCounter: number = 0;
+let cylInsetWriteCounter: number = 0;
 
 /**
  * [EN] Registers a keyed dealloc callback on the tab bar controller on screen: it runs once, when the controller's page disappears
@@ -560,6 +570,8 @@ export struct CYLTabBarController {
   @State private cylBarHeight: number = 0;
   /** [EN] The last inset written; -1 before the first report, so the key exists and the callback runs once with 0 at the start. [CN] 上次写入的内边距；第一次报告前为 -1，因此启动时键会存在且回调以 0 运行一次。 */
   private cylReportedBottomInset: number = -1;
+  /** [EN] The id of this controller in the registry of inset owners. [CN] 本控制器在内边距拥有者注册表中的 id。 */
+  private cylInsetOwnerId: number = ++cylInsetOwnerCounter;
   /**
    * [EN] Called once with 0 when the controller starts, then whenever the inset changes: how much of a page the bar covers, in vp, the same number as the
    *      AppStorage key `CYLBottomOverlayInsetStorageKey` (the bar's height with `drawsPagesUnderTabBar` true and the bar shown in FlatDesign or
@@ -690,6 +702,14 @@ export struct CYLTabBarController {
     this.cylLifecycle?.aboutToDisappear();
     if (cylActiveLifecycle === this.cylLifecycle) {
       cylActiveLifecycle = undefined;
+    }
+    // [EN] Release the inset this controller wrote: the key goes to the newest surviving owner or to 0, and stays as it is when another controller changed it since. The callbacks of the survivors do not run.
+    // [CN] 释放本控制器写入的内边距：键回到仍存活的最新拥有者的值或 0；若此后已被其他控制器改写则保持不变。存活控制器的回调不会运行。
+    const keyValue: number | undefined = AppStorage.has(CYLBottomOverlayInsetStorageKey) ? AppStorage.get<number>(CYLBottomOverlayInsetStorageKey) : undefined;
+    const release: CYLInsetRelease = cylInsetOwnersRelease(cylInsetOwners, this.cylInsetOwnerId, keyValue);
+    cylInsetOwners = release.owners;
+    if (release.writeKey) {
+      AppStorage.setOrCreate<number>(CYLBottomOverlayInsetStorageKey, release.value);
     }
   }
 
@@ -2329,6 +2349,8 @@ export struct CYLTabBarController {
     if (plan.writeKey) {
       AppStorage.setOrCreate<number>(CYLBottomOverlayInsetStorageKey, inset);
     }
+    cylInsetWriteCounter++;
+    cylInsetOwners = cylInsetOwnersNote(cylInsetOwners, this.cylInsetOwnerId, inset, cylInsetWriteCounter);
     if (plan.callCallback) {
       this.onBottomOverlayInsetChange?.(inset);
     }
