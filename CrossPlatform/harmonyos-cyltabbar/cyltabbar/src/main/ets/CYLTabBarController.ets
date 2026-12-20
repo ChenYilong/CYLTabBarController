@@ -4,7 +4,7 @@ import { CYLLiquidGlassTokens, CYLLiquidGlassCapsuleModifier, CYLLiquidGlassCont
 import { curves, window, KeyboardAvoidMode } from '@kit.ArkUI';
 import { CYLTabBarItemAttributes, CYLTitleOffset } from './CYLTabBarItem';
 import { CYLPlusButton, cyl_liquidGlassContentDy } from './CYLPlusButton';
-import { cylPagesBottomInset, cylCoveredBottomInset } from './CYLPagesBottomInset';
+import { cylPagesBottomInset, cylCoveredBottomInset, cylBottomInsetPlan } from './CYLPagesBottomInset';
 import { CYLBadge, CYLBadgeView, CYLBadgeAccessibility, cylBadgeAccessibilityText } from 'cyl-badge';
 import { CYLLottieIcon } from './CYLLottieIcon';
 import { CYLSVGAView } from './svga/CYLSVGAView';
@@ -138,16 +138,18 @@ export function cyl_addTabBarControllerDeallocCallback(key: string, callback: ()
 /** [EN] AppStorage key bumped by cyl_restoreTabBar. [CN] cyl_restoreTabBar 递增的 AppStorage 键。 */
 export const CYLRestoreTabBarStorageKey: string = 'cyl_restoreTabBar';
 /**
- * [EN] AppStorage key `bottomOverlayInset` (vp): how much of a page the bar COVERS. The controller writes it once with 0 when it starts, then on every change:
- *      with `drawsPagesUnderTabBar` true and the bar shown in FlatDesign or Liquid Glass, the bar's height (never the raised plus button's overhang; the
- *      minimized Liquid Glass ball's height while it is a ball), the number the default mode keeps free at the bottom of its pages; 0 when the page ends above the bar
- *      (the default mode, the Default and System styles, a hidden bar, a bar hidden by scrolling, the keyboard). A host that pads the end of its list with
- *      this key (@StorageProp) gets what it needs in the opt-out mode and nothing extra in the default mode. The key is one per app: with several controllers
- *      the last writer wins.
- * [CN] AppStorage 键 `bottomOverlayInset`（vp）：TabBar 覆盖页面的高度。控制器启动时先写入一次 0，之后每次变化都写入：`drawsPagesUnderTabBar` 为 true 且
- *      FlatDesign 或液态玻璃的 TabBar 显示时，为 TabBar 的高度（不含凸起加号按钮的凸出部分；液态玻璃缩小成球时为球的高度），与默认模式在页面底部保留的数值相同；
- *      页面止于 TabBar 之上时为 0（默认模式、默认与系统样式、TabBar 隐藏、因滚动隐藏、键盘）。用此键（@StorageProp）设置列表末尾内边距的宿主，
- *      在选择加入的模式下得到所需数值，在默认模式下没有多余的内边距。此键每个 App 只有一个：多个控制器时以最后写入者为准。
+ * [EN] The AppStorage key (the constant `CYLBottomOverlayInsetStorageKey`, the stored string `cyl_bottomOverlayInset`; vp): how much of a page the bar COVERS.
+ *      A controller creates it with 0 when it starts and the key is absent, then updates it on every change: with `drawsPagesUnderTabBar` true and the bar shown in
+ *      FlatDesign or Liquid Glass, the bar's height (never the raised plus button's overhang; the minimized Liquid Glass ball's height while it is a ball), the number the
+ *      default mode keeps free at the bottom of its pages; 0 when the page ends above the bar (the default mode, the Default and System styles, a hidden bar, a bar
+ *      hidden by scrolling, the keyboard). A host that pads the end of its list with this key (@StorageProp) gets what it needs in the opt-out mode and nothing extra
+ *      in the default mode. The key is one per app: with several opt-out controllers the last writer wins, and a default-mode controller never overwrites a value
+ *      that is already there (it only changes a value it wrote itself, when it is switched from the opt-out to the default mode).
+ * [CN] AppStorage 键（常量 `CYLBottomOverlayInsetStorageKey`，存储的字符串为 `cyl_bottomOverlayInset`；单位 vp）：TabBar 覆盖页面的高度。
+ *      控制器启动时若键不存在则以 0 创建它，之后每次变化都更新：`drawsPagesUnderTabBar` 为 true 且 FlatDesign 或液态玻璃的 TabBar 显示时，为 TabBar 的高度
+ *      （不含凸起加号按钮的凸出部分；液态玻璃缩小成球时为球的高度），与默认模式在页面底部保留的数值相同；页面止于 TabBar 之上时为 0（默认模式、默认与系统样式、
+ *      TabBar 隐藏、因滚动隐藏、键盘）。用此键（@StorageProp）设置列表末尾内边距的宿主，在选择加入的模式下得到所需数值，在默认模式下没有多余的内边距。
+ *      此键每个 App 只有一个：多个选择加入的控制器时以最后写入者为准，默认模式的控制器从不覆盖已有的值（只在自己从选择加入切换到默认模式时改变它自己写入的值）。
  */
 export const CYLBottomOverlayInsetStorageKey: string = 'cyl_bottomOverlayInset';
 
@@ -2311,14 +2313,20 @@ export struct CYLTabBarController {
   }
 
   /**
-   * [EN] Writes the inset the bar covers (`cylCoveredBottomInset`) to `CYLBottomOverlayInsetStorageKey` and calls `onBottomOverlayInsetChange`, when it changed.
-   * [CN] 把 TabBar 覆盖的内边距（`cylCoveredBottomInset`）写入 `CYLBottomOverlayInsetStorageKey` 并调用 `onBottomOverlayInsetChange`，仅在变化时。
+   * [EN] Reports the inset the bar covers (`cylCoveredBottomInset`): the callback `onBottomOverlayInsetChange` when the controller's own value changed (and once at the
+   *      start), the key `CYLBottomOverlayInsetStorageKey` as `cylBottomInsetPlan` decides (a default-mode controller never overwrites a value another controller wrote).
+   * [CN] 报告 TabBar 覆盖的内边距（`cylCoveredBottomInset`）：控制器自己的值变化时（以及启动时一次）调用回调 `onBottomOverlayInsetChange`，
+   *      键 `CYLBottomOverlayInsetStorageKey` 的写入由 `cylBottomInsetPlan` 决定（默认模式的控制器从不覆盖其他控制器写入的值）。
    */
   cylReportBottomOverlayInset(): void {
     const inset = cylCoveredBottomInset(this.drawsPagesUnderTabBar, this.cylBarVisible(), this.cylPagesUnderTabBar(), this.cylBarHeight);
-    if (inset !== this.cylReportedBottomInset) {
-      this.cylReportedBottomInset = inset;
+    const keyValue: number | undefined = AppStorage.has(CYLBottomOverlayInsetStorageKey) ? AppStorage.get<number>(CYLBottomOverlayInsetStorageKey) : undefined;
+    const plan = cylBottomInsetPlan(this.drawsPagesUnderTabBar, this.cylReportedBottomInset, keyValue, inset);
+    this.cylReportedBottomInset = inset;
+    if (plan.writeKey) {
       AppStorage.setOrCreate<number>(CYLBottomOverlayInsetStorageKey, inset);
+    }
+    if (plan.callCallback) {
       this.onBottomOverlayInsetChange?.(inset);
     }
   }

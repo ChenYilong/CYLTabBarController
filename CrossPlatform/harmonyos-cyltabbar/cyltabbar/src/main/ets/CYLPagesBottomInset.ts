@@ -34,3 +34,31 @@ export function cylCoveredBottomInset(drawsPagesUnder: boolean, visible: boolean
   }
   return cylPagesBottomInset(visible, overlays, barHeight);
 }
+
+/**
+ * [EN] What a controller does with the shared inset key at one report: `writeKey` (write `inset` to the AppStorage key) and `callCallback` (call
+ *      `onBottomOverlayInsetChange`). `drawsPagesUnder` is the property, `ownCache` the controller's last reported value (-1 before the first report),
+ *      `keyValue` the value in the key now (undefined when the key is absent), `inset` the value to report. The callback runs once at the start and on
+ *      every change of the controller's own value. An opt-out controller writes whenever the key differs from its inset, so a stale value is repaired.
+ *      A default-mode controller never overwrites a value another controller put there: it writes only when the key is absent (so the key exists from
+ *      the start) or when it changes a value it wrote itself (a live switch from opt-out to default). Internal, not exported from Index.ets.
+ * [CN] 控制器每次报告时如何处理共享的内边距键：`writeKey`（把 `inset` 写入 AppStorage 键）与 `callCallback`（调用 `onBottomOverlayInsetChange`）。
+ *      `drawsPagesUnder` 为该属性，`ownCache` 为控制器上次报告的值（第一次报告前为 -1），`keyValue` 为键当前的值（键不存在时为 undefined），`inset` 为要报告的值。
+ *      回调在启动时调用一次，之后控制器自己的值每次变化时调用。选择加入的控制器只要键与其内边距不同就写入，因此过期的值会被修复。
+ *      默认模式的控制器从不覆盖其他控制器写入的值：只在键不存在（因此键从一开始就存在）或改变它自己写入的值（运行时从选择加入切换到默认）时写入。内部使用，不从 Index.ets 导出。
+ */
+export interface CYLBottomInsetPlan {
+  writeKey: boolean;
+  callCallback: boolean;
+}
+
+export function cylBottomInsetPlan(drawsPagesUnder: boolean, ownCache: number, keyValue: number | undefined, inset: number): CYLBottomInsetPlan {
+  const changed: boolean = inset !== ownCache;
+  let writeKey: boolean;
+  if (drawsPagesUnder) {
+    writeKey = keyValue !== inset;
+  } else {
+    writeKey = keyValue === undefined || (changed && ownCache > 0);
+  }
+  return { writeKey: writeKey, callCallback: changed };
+}
