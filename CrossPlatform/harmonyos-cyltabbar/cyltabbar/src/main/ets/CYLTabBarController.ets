@@ -265,15 +265,19 @@ export enum CYLTabButtonTapAnimationType {
 }
 
 /**
- * [EN] The AppStorage key of the system color mode ('dark' / 'light'); set it from UIAbility.onCreate and
- *      onConfigurationUpdate with cyl_updateColorMode (Dark Mode images, CYLTabBarItemDarkImage).
- * [CN] 系统颜色模式的 AppStorage 键（'dark' / 'light'）；在 UIAbility.onCreate 与 onConfigurationUpdate 中用 cyl_updateColorMode 设置。
+ * [EN] The AppStorage key of the color mode the host sets ('dark' / 'light'; empty while unset, then the system dark / light mode decides); set it from
+ *      UIAbility.onCreate and onConfigurationUpdate with cyl_updateColorMode (Dark Mode images, CYLTabBarItemDarkImage). A value set here always wins over the system mode.
+ * [CN] 宿主设置的颜色模式的 AppStorage 键（'dark' / 'light'；未设置时为空，此时由系统深浅色决定）；在 UIAbility.onCreate 与 onConfigurationUpdate 中用
+ *      cyl_updateColorMode 设置。在此设置的值始终优先于系统模式。
  */
 export const CYLColorModeStorageKey: string = 'cyl_colorMode';
 
-/** [EN] Records the color mode (ConfigurationConstant.ColorMode: 0 dark, 1 light). [CN] 记录颜色模式（0 深色，1 浅色）。 */
+/**
+ * [EN] Records the host color mode (ConfigurationConstant.ColorMode): 0 dark, 1 light; any other value (undefined, COLOR_MODE_NOT_SET = -1) leaves it unset, so the system mode decides.
+ * [CN] 记录宿主颜色模式（ConfigurationConstant.ColorMode）：0 深色，1 浅色；其他值（undefined、COLOR_MODE_NOT_SET = -1）视为未设置，由系统模式决定。
+ */
 export function cyl_updateColorMode(colorMode: number | undefined): void {
-  AppStorage.setOrCreate<string>(CYLColorModeStorageKey, colorMode === 0 ? 'dark' : 'light');
+  AppStorage.setOrCreate<string>(CYLColorModeStorageKey, colorMode === 0 ? 'dark' : (colorMode === 1 ? 'light' : ''));
 }
 
 /** [EN] CYLImpactFeedbackStyle (cyl_tabButtonHapticFeedbackStyle). [CN] 触感强度。 */
