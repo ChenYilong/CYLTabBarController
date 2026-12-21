@@ -3,18 +3,28 @@
 #   sources directly), on every change to the modules. No HarmonyOS SDK is needed for them.
 # - Not here: the build of the modules and of the example (hvigor, DevEco Studio's SDK) and the device tests (hypium on an
 #   emulator); GitHub's runners have neither. Run those locally with scripts/harmonyos-build.sh [--run-ohos-test].
+# - The unit-tests job also runs `python3 scripts/harmonyos-l10n.py --check`: it fails when the generated string resources are stale or a
+#   key has no English text (it reads the iOS strings bundle; no HarmonyOS SDK is needed).
+#   [CN] unit-tests 任务还运行 `python3 scripts/harmonyos-l10n.py --check`：生成的字符串资源过期或某个 key 没有英文文本时失败
+#   （它读取 iOS 字符串资源包，不需要鸿蒙 SDK）。
 # Run the unit tests locally with: for d in CrossPlatform/harmonyos-cyltabbar/*/test; do node --test $d/*.test.mjs; done
+#   and the string check with: python3 scripts/harmonyos-l10n.py --check
+#   [CN] 本地运行单元测试：for d in CrossPlatform/harmonyos-cyltabbar/*/test; do node --test $d/*.test.mjs; done；字符串检查：python3 scripts/harmonyos-l10n.py --check
 name: HarmonyOS
 
 on:
   pull_request:
     paths:
       - "CrossPlatform/harmonyos-cyltabbar/**"
+      - "scripts/harmonyos-l10n.*"
+      - "CYLTabBarController/Resources/CYLTabBarController.bundle/*.lproj/CYLTabBarController.strings"
       - ".github/workflows/harmonyos.yml"
   push:
     branches: [master]
     paths:
       - "CrossPlatform/harmonyos-cyltabbar/**"
+      - "scripts/harmonyos-l10n.*"
+      - "CYLTabBarController/Resources/CYLTabBarController.bundle/*.lproj/CYLTabBarController.strings"
       - ".github/workflows/harmonyos.yml"
 
 permissions:
@@ -77,3 +87,10 @@ jobs:
           done
           echo "modules with Node tests: $ran"
           [ "$ran" -gt 0 ]
+      # [EN] The generated string resources must match what `scripts/harmonyos-l10n.py` writes from the HarmonyOS sources, the iOS strings bundle and
+      #      `scripts/harmonyos-l10n.json`; --check only reads, it never writes. The script imports only the Python 3 standard library, and the
+      #      other `--check` steps of this repository (android.yml, docs-navigation.yml) call `python3` without a setup step.
+      # [CN] 生成的字符串资源必须与 `scripts/harmonyos-l10n.py` 根据鸿蒙源码、iOS 字符串资源包与 `scripts/harmonyos-l10n.json` 写出的结果一致；
+      #      --check 只读取、不写入。脚本只导入 Python 3 标准库，本仓库其他 `--check` 步骤（android.yml、docs-navigation.yml）也不经 setup 步骤直接调用 `python3`。
+      - name: HarmonyOS string resources are current 鸿蒙字符串资源是最新的
+        run: python3 scripts/harmonyos-l10n.py --check
