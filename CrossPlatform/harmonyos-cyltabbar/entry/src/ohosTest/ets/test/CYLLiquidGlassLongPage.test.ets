@@ -472,19 +472,17 @@ export default function cylLiquidGlassLongPageTest() {
       await cylSetSwitch(driver, 'cyl-lg-under', true);
       const expanded: number = await cylBarContainerTop(driver);
       await cylSetSwitch(driver, 'cyl-lg-minimize', true);
-      await cylScrollToEnd(driver, 'cyl-lg-scroll', 4);
-      await driver.delayMs(1000);
+      await cylScrollToEnd(driver, 'cyl-lg-scroll');
       const ball: number = await cylBarContainerTop(driver);
       expect(ball - expanded >= 10 * display.getDefaultDisplaySync().densityPixels).assertTrue();
       cylAssertRowAtBarTop(await cylRowBottomAndBarTop(driver, 'cyl-lg-scroll-last'), CYL_HOST_END_MARGIN_VP);
       await cylSetSwitch(driver, 'cyl-lg-minimize', false);
-      await driver.delayMs(1000);
       const read1: number[] = await cylRowBottomAndBarTop(driver, 'cyl-lg-scroll-last');
       await driver.delayMs(1000);
       const read2: number[] = await cylRowBottomAndBarTop(driver, 'cyl-lg-scroll-last');
       console.info(`[CYLLiquidGlassLongPage] restored: row bottom ${read1[0]} then ${read2[0]} px, bar top ${read1[1]} then ${read2[1]} px`);
       expect(Math.abs(read1[0] - read2[0]) <= 1 && Math.abs(read2[1] - expanded) <= 1).assertTrue();
-      await cylAssertEndsAboveBar(driver, 'cyl-lg-scroll', 'cyl-lg-scroll-last', 2, CYL_HOST_END_MARGIN_VP);
+      await cylAssertEndsAboveBar(driver, 'cyl-lg-scroll', 'cyl-lg-scroll-last', 1, CYL_HOST_END_MARGIN_VP);
       done();
     });
 
@@ -526,7 +524,6 @@ export default function cylLiquidGlassLongPageTest() {
       const driver = await cylReopenLongPage();
       await cylReset(driver, 'LiquidGlass', false, false, 'home');
       await cylSetSwitch(driver, 'cyl-lg-under', true);
-      await driver.delayMs(800);
       const uiContext = AppStorage.get<UIContext>('cylTestUIContext');
       expect(uiContext !== undefined).assertTrue();
       const barTop: number = await cylBarContainerTop(driver);
@@ -534,22 +531,22 @@ export default function cylLiquidGlassLongPageTest() {
       uiContext!.setKeyboardAvoidMode(KeyboardAvoidMode.RESIZE);
       try {
         await (await cylFind(driver, 'cyl-lg-text')).click();
-        await driver.delayMs(2500);
+        await driver.delayMs(1500);
         const barWhileKeyboard = await driver.findComponent(ON.id('cyl-tab-bar-container'));
         expect(barWhileKeyboard === null || barWhileKeyboard === undefined).assertTrue();
         await cylAssertReportedInset(driver, 0);
         expect((await cylCallbackLast(driver)) === 0).assertTrue();
-        await cylScrollToEnd(driver, 'cyl-lg-scroll');
+        await cylScrollToEnd(driver, 'cyl-lg-scroll', 2);
         const resized: Rect = await (await cylFind(driver, 'cyl-lg-scroll')).getBounds();
         const row: Rect = await (await cylFind(driver, 'cyl-lg-scroll-last')).getBounds();
         console.info(`[CYLLiquidGlassLongPage] keyboard up: page bottom ${resized.bottom} px (before ${page.bottom} px), last row bottom ${row.bottom} px`);
         expect(page.bottom - resized.bottom >= 200).assertTrue();
         cylAssertRowAtBarTop([row.bottom, resized.bottom], CYL_HOST_END_MARGIN_VP);
         await driver.pressBack();
-        await driver.delayMs(2500);
+        await driver.delayMs(1500);
         expect(Math.abs((await cylBarContainerTop(driver)) - barTop) <= 1).assertTrue();
         await cylAssertReportedInset(driver, await cylBarContainerHeightVp(driver));
-        await cylAssertEndsAboveBar(driver, 'cyl-lg-scroll', 'cyl-lg-scroll-last', 2, CYL_HOST_END_MARGIN_VP);
+        await cylAssertEndsAboveBar(driver, 'cyl-lg-scroll', 'cyl-lg-scroll-last', 1, CYL_HOST_END_MARGIN_VP);
       } finally {
         uiContext!.getFocusController().clearFocus();
         uiContext!.setKeyboardAvoidMode(KeyboardAvoidMode.OFFSET);
@@ -561,19 +558,16 @@ export default function cylLiquidGlassLongPageTest() {
       const driver = await cylReopenLongPage();
       await cylReset(driver, 'LiquidGlass', false, false, 'home');
       await cylSetSwitch(driver, 'cyl-lg-under', true);
-      await driver.delayMs(800);
       const barHeight: number = await cylBarContainerHeightVp(driver);
       await cylAssertReportedInset(driver, barHeight);
       await cylSetSwitch(driver, 'cyl-lg-second-under', true);
       await cylSetSwitch(driver, 'cyl-lg-second', true);
-      await driver.delayMs(800);
       await cylAssertReportedInset(driver, 0);
       await cylSetSwitch(driver, 'cyl-lg-second-under', false);
       await cylAssertReportedInset(driver, barHeight);
       await cylSetSwitch(driver, 'cyl-lg-second-under', true);
       await cylAssertReportedInset(driver, 0);
       await cylSetSwitch(driver, 'cyl-lg-second', false);
-      await driver.delayMs(800);
       await cylAssertReportedInset(driver, barHeight);
       await cylSetSwitch(driver, 'cyl-lg-second-under', false);
       done();
