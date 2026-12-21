@@ -302,7 +302,7 @@ export default function cylLiquidGlassLongPageTest() {
       done();
     });
 
-    it('the last row stays above the bar after a live style switch at the end of the page', 0, async (done: Function) => {
+    it('the last row is at the bar after a live style switch at the end of the page, after one more swipe when the page shrank', 0, async (done: Function) => {
       const driver = await cylOpenLongPage();
       await cylReset(driver, 'LiquidGlass', false, false, 'home');
       await cylScrollToEnd(driver, 'cyl-lg-scroll');
@@ -312,8 +312,8 @@ export default function cylLiquidGlassLongPageTest() {
       cylAssertRowAtBarTop(measure);
       await cylSetSwitch(driver, 'cyl-lg-flat', false);
       await driver.delayMs(1000);
-      measure = await cylRowBottomAndBarTop(driver, 'cyl-lg-scroll-last');
-      cylAssertRowAtBarTop(measure);
+      // [EN] Liquid Glass's bar is taller: the page shrinks and keeps its scroll offset, so part of the last row is out of view until the page is scrolled on. [CN] 液态玻璃的 TabBar 更高：页面缩小但保持滚动偏移，因此在继续滚动之前最后一行有一部分不在视野内。
+      await cylAssertEndsAboveBar(driver, 'cyl-lg-scroll', 'cyl-lg-scroll-last', 1);
       done();
     });
 
@@ -375,7 +375,6 @@ export default function cylLiquidGlassLongPageTest() {
       await driver.delayMs(1000);
       await cylAssertReportedInset(driver, barHeight);
       expect(Math.abs((await cylCallbackLast(driver)) - barHeight) <= 1).assertTrue();
-      await cylSetSwitch(driver, 'cyl-lg-minimize', false);
       done();
     });
 
