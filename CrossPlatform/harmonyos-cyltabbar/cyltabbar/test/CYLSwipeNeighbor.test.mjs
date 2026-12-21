@@ -33,7 +33,7 @@ test('a selected tab is the start, and without a plus slot the start is tab 0', 
   assert.equal(cylSwipeFrom(-1, 1, -1), 0);
 });
 
-test('the controller starts the step from the plus slot', () => {
+test('source text: the controller starts the step from the plus slot', () => {
   const controller = readFileSync(new URL('../src/main/ets/CYLTabBarController.ets', import.meta.url), 'utf8');
-  assert.match(controller, /cylSwipeFrom\(this\.selectedIndex, step, this\.cylSlots\(\)\.findIndex\(/);
+  assert.match(controller, /cylSwipeFrom\(this\.selectedIndex, step, this\.cylSlots\(\)\.findIndex\(\(slot: CYLSlot\) => slot\.tabIndex === CYLPlusButtonPageIndex\)\)/);
 });

@@ -219,6 +219,24 @@ export default function liquidGlassSwitchTest() {
       done();
     });
 
+    // [EN] Slots A, B, plus, C, D: the tab after the plus slot is C; counting from tab 0 would select B. Disabling D only turns the fixture's swipe on.
+    //      UNVERIFIED (static, 2026-12-21).
+    // [CN] 槽位 A、B、加号、C、D：加号槽位之后的 Tab 是 C；从 Tab 0 计算会选中 B。禁用 D 只是为了打开夹具的滑动开关。未验证（静态编写，2026-12-21）。
+    it('a swipe of the plus page selects the tab after the plus slot', 0, async (done: Function) => {
+      const driver = await cylOpenSwitch('', '', 'cylSwD');
+      await cylClick(driver, 'cyl-plus-button');
+      await driver.delayMs(1200);
+      const before = await cylReadout(driver);
+      cylExpect('the plus page is selected', cylCount(before, 'selected') === -1, before);
+      const display = await driver.getDisplaySize();
+      const y = Math.round(display.y * 0.45);
+      await driver.swipe(Math.round(display.x * 0.85), y, Math.round(display.x * 0.15), y, 900);
+      await driver.delayMs(1200);
+      const text = await cylReadout(driver);
+      cylExpect('the swipe to the next tab selected C, the tab after the plus slot', cylCount(text, 'selected') === 2, text);
+      done();
+    });
+
     it('a select request for a disabled tab selects nothing', 0, async (done: Function) => {
       const driver = await cylOpenSwitch('', '', 'cylSwB');
       await cylClick(driver, 'cyl-sw-request');

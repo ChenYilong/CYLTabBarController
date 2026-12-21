@@ -23,7 +23,7 @@ test('no restore for a bar that is shown, a keyboard already up or a keyboard go
   assert.equal(cylKeyboardRestores(0, false, true, true), false);
 });
 
-test('the controller passes glassCollapsed to the check', () => {
+test('source text: the controller passes glassCollapsed to the check and then restores the bar', () => {
   const controller = readFileSync(new URL('../src/main/ets/CYLTabBarController.ets', import.meta.url), 'utf8');
-  assert.match(controller, /cylKeyboardRestores\(height, this\.cylKeyboardShown, this\.scrollHidden, this\.glassCollapsed\)/);
+  assert.match(controller, /cylKeyboardRestores\(height, this\.cylKeyboardShown, this\.scrollHidden, this\.glassCollapsed\)\) \{\s*this\.cylRestoreFromScroll\(\);/);
 });
