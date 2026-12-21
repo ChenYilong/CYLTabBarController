@@ -114,15 +114,19 @@ export class CYLLiquidGlassCapsuleModifier implements AttributeModifier<RowAttri
  *      在默认模式下页面止于胶囊的上边缘。其他样式的 TabBar 仍在页面下方。
  */
 export class CYLLiquidGlassContainerModifier implements AttributeModifier<ColumnAttribute> {
+  glass: boolean;
   floating: boolean;
 
-  constructor(floating: boolean) {
+  constructor(glass: boolean, floating: boolean) {
+    this.glass = glass;
     this.floating = floating;
   }
 
   applyNormalAttribute(instance: ColumnAttribute): void {
     if (this.floating) {
       instance.position({ left: 0, bottom: 0 });
+    }
+    if (this.glass) {
       instance.hitTestBehavior(HitTestMode.Transparent);
     }
   }

@@ -2360,6 +2360,15 @@ export struct CYLTabBarController {
   }
 
   /**
+   * [EN] Whether the bar's container floats: Liquid Glass in the default mode. With `drawsPagesUnderTabBar` it stays in the column like FlatDesign's and
+   *      expands into the bottom safe area, so the pages reach the bottom of the screen.
+   * [CN] TabBar 容器是否悬浮：默认模式下的液态玻璃。开启 `drawsPagesUnderTabBar` 时它与 FlatDesign 一样留在 Column 布局中并扩展到底部安全区，使页面到达屏幕底部。
+   */
+  private cylGlassFloats(): boolean {
+    return this.tabBarStyleType === CYLTabBarStyleType.LiquidGlass && !this.drawsPagesUnderTabBar;
+  }
+
+  /**
    * [EN] Reports the inset the bar covers (`cylCoveredBottomInset`): the callback `onBottomOverlayInsetChange` when the controller's own value changed (and once at the
    *      start), the key `CYLBottomOverlayInsetStorageKey` as `cylBottomInsetPlan` decides (a default-mode controller never overwrites a value another controller wrote).
    * [CN] 报告 TabBar 覆盖的内边距（`cylCoveredBottomInset`）：控制器自己的值变化时（以及启动时一次）调用回调 `onBottomOverlayInsetChange`，
@@ -2506,13 +2515,13 @@ export struct CYLTabBarController {
           bottom: Math.max(4, CYLLiquidGlassTokens.BAR_BOTTOM_MARGIN - this.glassGestureBarHeight),
         } : 0)
         .alignItems(this.cylGlassMinimized() ? HorizontalAlign.Start : HorizontalAlign.Center)
-        .attributeModifier(new CYLLiquidGlassContainerModifier(this.tabBarStyleType === CYLTabBarStyleType.LiquidGlass))
+        .attributeModifier(new CYLLiquidGlassContainerModifier(this.tabBarStyleType === CYLTabBarStyleType.LiquidGlass, this.cylGlassFloats()))
         // [EN] The bar color continues under the gesture bar (classic and FlatDesign); clear around the Liquid Glass capsule.
         // [CN] 经典与扁平样式的 TabBar 颜色延伸到手势条下方；液态玻璃胶囊四周透明。
         .backgroundColor(this.tabBarStyleType === CYLTabBarStyleType.LiquidGlass ? Color.Transparent
           : (this.tabBarStyleType === CYLTabBarStyleType.FlatDesign ? (this.barTintColor ?? (this.cylIsDarkBar() ? CYLFlatDesignDarkBackgroundColor : '#F9F9F9'))
             : cylTabBarBackgroundColor(this.tabBarBackgroundColor, this.cylIsDarkBar())))
-        .expandSafeArea(this.tabBarStyleType === CYLTabBarStyleType.LiquidGlass ? [] : [SafeAreaType.SYSTEM], [SafeAreaEdge.BOTTOM])
+        .expandSafeArea(this.cylGlassFloats() ? [] : [SafeAreaType.SYSTEM], [SafeAreaEdge.BOTTOM])
         // [EN] Issue list #31: out of the layout while a resizing keyboard is up, so it never moves above the keyboard.
         // [CN] 问题清单 #31：缩小页面的键盘弹出时退出布局，因此不会移到键盘上方。
         .visibility(this.keyboardCoversTabBar ? Visibility.None : Visibility.Visible)
