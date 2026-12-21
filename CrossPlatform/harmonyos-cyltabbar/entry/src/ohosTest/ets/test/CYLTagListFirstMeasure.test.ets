@@ -13,7 +13,7 @@ import { Driver, ON } from '@kit.TestKit';
  */
 export default function cylTagListFirstMeasureTest() {
   describe('CYLTagListFirstMeasure', () => {
-    it('shows 360 tags within 8 s, with a list of height above 0 and its first tag', 0, async (done: Function) => {
+    it('lays out a 360-tag list within 8 s, with a list of height above 0 and its first tag', 0, async (done: Function) => {
       const uiContext = AppStorage.get<UIContext>('cylTestUIContext');
       expect(uiContext !== undefined).assertTrue();
       const start = Date.now();

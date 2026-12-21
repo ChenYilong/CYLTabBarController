@@ -32,7 +32,7 @@ export default function testsuite() {
   cylPlusButtonTitleBadgeAnchorTest();
   cylSkinUserInterfaceStyleTest();
   cylTabSlotWidthsTest();
-  // [EN] Last: it replaces the test window's page, which the UI tests above must not see. [CN] 最后运行：它会替换测试窗口的页面，上面的 UI 测试不能受其影响。
+  // [EN] The last two replace the test window's page, which the UI tests above must not see. [CN] 最后两个会替换测试窗口的页面，上面的 UI 测试不能受其影响。
   parityBatch2Test();
   cylTagListFirstMeasureTest();
 }
