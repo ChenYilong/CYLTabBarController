@@ -155,7 +155,7 @@ export const CYLRestoreTabBarStorageKey: string = 'cyl_restoreTabBar';
  *      container, the bottom safe area it expands into included (never the raised plus button's overhang; the ball's while the Liquid Glass bar is a ball). For
  *      FlatDesign that is the number the default mode keeps free at the bottom of its pages; for Liquid Glass it is larger by the bottom safe area, because only
  *      the pages under the bar reach the bottom of the screen. It is 0 when the page ends above the bar (the default mode, the Default and System styles, a
- *      hidden bar, a bar hidden by scrolling, the keyboard).
+ *      hidden bar, a bar hidden by scrolling, a keyboard up in any avoid mode other than OFFSET).
  *      The key is one per app and holds ONE value; the last writer wins while it is alive. A controller with `drawsPagesUnderTabBar` true writes whenever the key
  *      differs from its value each time it reports, and that can be a hidden page's controller (a router stack): scrolling, restoring the bar, the keyboard and
  *      property changes make it report. When the controller whose value the key holds goes away, or switches to the default mode, the key takes the value of the
@@ -171,7 +171,7 @@ export const CYLRestoreTabBarStorageKey: string = 'cyl_restoreTabBar';
  *      控制器启动时若键不存在则以 0 创建它，之后每次变化都更新。`drawsPagesUnderTabBar` 为 true 且 FlatDesign 或液态玻璃的 TabBar 显示时，该值是页面底部到
  *      TabBar 上边缘的距离：TabBar 容器的实测高度，含它扩展进去的底部安全区（不含凸起加号按钮的凸出部分；液态玻璃缩小成球时为球的高度）。FlatDesign 下它就是默认
  *      模式在页面底部保留的数值；液态玻璃下它比该数值多出底部安全区，因为只有延伸到 TabBar 下方的页面才到达屏幕底部。页面止于 TabBar 之上时为 0（默认模式、默认与
- *      系统样式、TabBar 隐藏、因滚动隐藏、键盘）。
+ *      系统样式、TabBar 隐藏、因滚动隐藏、避让模式不是 OFFSET 时键盘弹出）。
  *      此键每个 App 只有一个，只存一个值；存活期间以最后写入者为准。开启 `drawsPagesUnderTabBar` 的控制器每次报告时，只要键与其值不同就写入，这可能是隐藏页面的控制器
  *      （路由栈）：滚动、恢复 TabBar、键盘与属性变化都会使它报告。键中值所属的控制器消失或切换到默认模式时，键取仍存活的、开启 `drawsPagesUnderTabBar` 的控制器中最近一次报告者（按其最后一次报告，即使那次没有写入任何内容）
  *      的值，没有则为 0；此后被其他控制器写入的值保持不变。控制器在 TabBar 布局之前报告 0；`drawsPagesUnderTabBar` 为 true 时，这样的报告与 TabBar 隐藏一样，以值 0 登记拥有者。默认模式的控制器在键不存在时
@@ -431,18 +431,18 @@ export struct CYLTabBarController {
   /**
    * [EN] `drawsPagesUnderTabBar`: whether the pages of the FlatDesign and Liquid Glass styles are full height under the bar,
    *      so the content scrolls behind the glass. false (default): every page ends at the bar's top edge (its bottom keeps the bar's height free; for the
-   *      minimized Liquid Glass ball, the ball's height), so the last row of a long page is never covered and the host needs no code. true: the pages reach under
+   *      minimized Liquid Glass ball, the ball's height), so the bar never covers the last row of a long page (a raised plus button rises over the content) and the host needs no code. true: the pages reach under
    *      the bar, to the bottom of the screen (the Liquid Glass bar's container then expands into the bottom safe area; its capsule stays where it is; with the bar hidden the page ends at the bottom safe area again, as in FlatDesign), and the host keeps the end of its scrollable content clear itself with the number reported through `CYLBottomOverlayInsetStorageKey` /
    *      `onBottomOverlayInsetChange` (for example `contentEndOffset(16 + inset)` of a List). The Default and System pages end above the bar in both
    *      modes. Changing it at run time lays the pages out again and reports the inset again. Neither platform library has a switch that makes these pages end above the bar.
-   *      By default the page ends at the bar top and the last row of a long page can always be scrolled above the bar. On Android the pages run behind the bar and the page pads its
+   *      On Android the pages run behind the bar and the page pads its
    *      scroll content by the bar height; on iOS FlatDesign the scroll content is padded by the bar height (additionalSafeAreaInsets). true lets the pages run behind the bar here
    *      too and the host pads with the reported inset.
    * [CN] `drawsPagesUnderTabBar`：FlatDesign 与液态玻璃样式的页面是否在 TabBar 下方占满全高，使内容在玻璃后面滚动。
-   *      false（默认）：每个页面止于 TabBar 的上边缘（页面底部保留 TabBar 的高度；液态玻璃缩小成球时为球的高度），长页面的最后一行不会被遮住，宿主无需任何代码。
+   *      false（默认）：每个页面止于 TabBar 的上边缘（页面底部保留 TabBar 的高度；液态玻璃缩小成球时为球的高度），TabBar 不会遮住长页面的最后一行（凸起的加号按钮盖在内容之上），宿主无需任何代码。
    *      true：页面延伸到 TabBar 下方直到屏幕底部（此时液态玻璃的 TabBar 容器扩展到底部安全区，胶囊位置不变；TabBar 隐藏时页面与 FlatDesign 一样重新止于底部安全区之上），宿主用 `CYLBottomOverlayInsetStorageKey` / `onBottomOverlayInsetChange` 报告的数值自己为可滚动内容的末尾留出空间
    *      （例如 List 的 `contentEndOffset(16 + inset)`）。默认与系统样式的页面在两种模式下都止于 TabBar 之上。运行时改变它会重新布局页面并重新报告内边距。
-   *      两个平台库都没有让这些页面止于 TabBar 之上的开关。默认情况下页面止于 TabBar 的上边缘，长页面的最后一行始终可以滚动到 TabBar 之上。在 Android 上页面延伸到 TabBar 之后，
+   *      两个平台库都没有让这些页面止于 TabBar 之上的开关。在 Android 上页面延伸到 TabBar 之后，
    *      由页面自己按 TabBar 的高度设置滚动内容的内边距；在 iOS FlatDesign 上滚动内容按 TabBar 的高度设置内边距（additionalSafeAreaInsets）。true 让页面在这里也延伸到 TabBar 之后，
    *      宿主用报告的内边距设置内边距。
    */
@@ -729,8 +729,8 @@ export struct CYLTabBarController {
     if (cylActiveLifecycle === this.cylLifecycle) {
       cylActiveLifecycle = undefined;
     }
-    // [EN] Release the inset this controller wrote: the key goes to the newest surviving owner or to 0, and stays as it is when another controller changed it since. The callbacks of the survivors do not run.
-    // [CN] 释放本控制器写入的内边距：键回到仍存活的最新拥有者的值或 0；若此后已被其他控制器改写则保持不变。存活控制器的回调不会运行。
+    // [EN] Release this controller's inset: when the key holds the value it last reported, the key goes to the newest surviving owner or to 0; otherwise it stays as it is. The callbacks of the survivors do not run.
+    // [CN] 释放本控制器的内边距：键中是它最后报告的值时，键回到仍存活的最新拥有者的值或 0；否则保持不变。存活控制器的回调不会运行。
     this.cylInsetReleased = true;
     const keyValue: number | undefined = AppStorage.has(CYLBottomOverlayInsetStorageKey) ? AppStorage.get<number>(CYLBottomOverlayInsetStorageKey) : undefined;
     const release: CYLInsetRelease = cylInsetOwnersRelease(cylInsetOwners, this.cylInsetOwnerId, keyValue);
@@ -2336,7 +2336,7 @@ export struct CYLTabBarController {
     }
   }
 
-  /** [EN] Whether the pages reach under the bar. [CN] 页面是否延伸到 TabBar 下方。 */
+  /** [EN] Whether the bar lies over the pages (FlatDesign, Liquid Glass): the default mode then keeps its height free at the bottom of each page; with `drawsPagesUnderTabBar` the pages run under it. [CN] TabBar 是否覆盖在页面之上（FlatDesign、液态玻璃）：默认模式下每个页面在底部保留它的高度；开启 `drawsPagesUnderTabBar` 时页面延伸到它下方。 */
   private cylPagesUnderTabBar(): boolean {
     return this.tabBarStyleType === CYLTabBarStyleType.LiquidGlass || this.tabBarStyleType === CYLTabBarStyleType.FlatDesign;
   }
