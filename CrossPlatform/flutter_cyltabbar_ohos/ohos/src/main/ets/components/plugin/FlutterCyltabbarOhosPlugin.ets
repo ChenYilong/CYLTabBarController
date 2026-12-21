@@ -151,8 +151,10 @@ struct CYLTabBarFlutterHost {
         CYLTabBarController({
           tabBarItemsAttributes: this.view.result.items,
           selectedIndex: $selected,
-          tintColor: this.view.result.tintColor ?? '#007AFF',
-          unselectedColor: this.view.result.unselectedColor ?? '#808080',
+          // [EN] UNVERIFIED (static, 2026-12-21; the plugin cannot be compiled here, no OHOS Flutter SDK): '' is the library default per bar style and color mode.
+          // [CN] 未验证（静态编写，2026-12-21；本机没有 OHOS Flutter SDK，插件无法编译）：'' 表示按 TabBar 样式与颜色模式取库的默认色。
+          tintColor: this.view.result.tintColor ?? '',
+          unselectedColor: this.view.result.unselectedColor ?? '',
           iconColor: this.view.result.iconColor,
           selectedIconColor: this.view.result.selectedIconColor,
           iconRenderingMode: this.view.result.iconRenderingMode,
