@@ -522,14 +522,14 @@ struct Index {
     } as DemoRow, {
       // [EN] UNVERIFIED (written 2026-12-07, never built): the standalone Remote Config demo with the template in the app; the result is in hilog
       //      (tag CYLRemoteConfigDemo). docs/Remote-Config-Example.md. [CN] 未验证（2026-12-07 编写，从未编译）：使用 App 内模板的独立 Remote Config 演示。
-      id: 'remote-config-bundled', title: 'Remote Config (template in the app)',
-      subtitle: 'source=BundledTemplate, no network; the result line is in hilog',
+      id: 'remote-config-bundled', title: CYLLocalizedString('Remote Config (template in the app)'),
+      subtitle: CYLLocalizedString('source=BundledTemplate, no network; the result line is in hilog'),
       action: () => this.push('pages/RemoteConfigDemo', {} as DemoPushParams),
     } as DemoRow, {
       // [EN] UNVERIFIED: the same demo with the template read from this repository's branch over https (needs the network and github access).
       // [CN] 未验证：同一演示，模板通过 https 从本仓库分支读取（需要网络与 GitHub 访问）。
-      id: 'remote-config-url', title: 'Remote Config (https template)',
-      subtitle: 'source=TemplateUrl: raw.githubusercontent.com, branch feat/firebase-remote-config',
+      id: 'remote-config-url', title: CYLLocalizedString('Remote Config (https template)'),
+      subtitle: CYLLocalizedString('source=TemplateUrl: raw.githubusercontent.com, branch feat/firebase-remote-config'),
       action: () => this.push('pages/RemoteConfigDemo', {
         templateUrl: 'https://raw.githubusercontent.com/ChenYilong/CYLTabBarController/feat/firebase-remote-config/' +
           'Example-Android/example-remoteconfig/src/main/assets/RemoteConfigDemo/template.json'
@@ -537,8 +537,8 @@ struct Index {
     } as DemoRow, {
       // [EN] Written statically 2026-12-09, not yet built: the Remote Config skin demo (fake server, 17 skins, badges), as the Android and iOS demos.
       // [CN] 2026-12-09 静态编写，尚未编译：Remote Config 皮肤演示（fake 服务器、17 个皮肤、角标），与 Android、iOS 演示相同。
-      id: 'remote-config-skin', title: 'Remote Config (skin demo)',
-      subtitle: 'A fake console publishes skins and badges; the app changes when it fetches and activates (hilog tag CYLRemoteConfigDemo)',
+      id: 'remote-config-skin', title: CYLLocalizedString('Remote Config (skin demo)'),
+      subtitle: CYLLocalizedString('A fake console publishes skins and badges; the app changes when it fetches and activates (hilog tag CYLRemoteConfigDemo)'),
       action: () => this.push('pages/RemoteConfigSkinDemo', {} as DemoPushParams),
     } as DemoRow]);
   }
@@ -563,7 +563,7 @@ struct Index {
     } else if (page === DEMO_MESSAGE) {
       this.push('pages/AnotherTabBar', {} as DemoPushParams);
     } else if (page === DEMO_CITY) {
-      this.push('pages/TextPage', { title: 'CYLDetailsViewController (navigation bar hidden)', color: '#5AC8FA', hidesNavigationBar: true } as DemoPushParams);
+      this.push('pages/TextPage', { title: CYLLocalizedString('CYLDetailsViewController (navigation bar hidden)'), color: '#5AC8FA', hidesNavigationBar: true } as DemoPushParams);
     } else {
       this.badges[3].showBadgeValue(`${row}`, CYLBadgeAnimationType.None);
       this.push('pages/TextPage', { title: 'testPush', color: '#FF0000' } as DemoPushParams);
@@ -690,7 +690,7 @@ struct Index {
         action: () => this.selectedIndex = this.selectedIndex < 0 ? 0 : (this.selectedIndex + 1) % CYL_TABS.length,
       },
       {
-        id: 'login', title: CYLLocalizedString(this.loggedIn ? '登录状态：已登录' : '登录状态：未登录'), subtitle: CYLLocalizedString('The “Me” tab needs a login (issue #19); tap to toggle'),
+        id: 'login', title: this.loggedIn ? CYLLocalizedString('登录状态：已登录') : CYLLocalizedString('登录状态：未登录'), subtitle: CYLLocalizedString('The “Me” tab needs a login (issue #19); tap to toggle'),
         action: () => {
           this.loggedIn = !this.loggedIn;
           if (!this.loggedIn && this.selectedIndex === 3) {
@@ -890,7 +890,7 @@ struct Index {
   private demoRunScrollSimulation(index: number, quiet: boolean, done?: () => void): void {
     const sim = DEMO_SCROLL_SIMULATIONS[index];
     if (sim.kind === DemoScrollKind.NotApplicable || sim.kind === DemoScrollKind.Manual) {
-      this.toast(sim.kind === DemoScrollKind.Manual ? CYLLocalizedString('手动操作：点击开启滚动隐藏，向下滚动隐藏 TabBar 后按标题操作。预期：TabBar 立即恢复显示。') : `${demoScrollTitle(sim)}: N/A on HarmonyOS`);
+      this.toast(sim.kind === DemoScrollKind.Manual ? CYLLocalizedString('手动操作：点击开启滚动隐藏，向下滚动隐藏 TabBar 后按标题操作。预期：TabBar 立即恢复显示。') : CYLLocalizedString('%@: N/A on HarmonyOS', demoScrollTitle(sim)));
       done?.();
       return;
     }
@@ -966,7 +966,7 @@ struct Index {
       {
         id: 'hide-navigation-bar', title: CYLLocalizedString('不继承基类隐藏导航栏（issue #535）'),
         subtitle: CYLLocalizedString('Pushes a page that hides the navigation bar while shown, with no base class'),
-        action: () => this.push('pages/TextPage', { title: 'The navigation bar is hidden while this page is shown', color: '#FFCC00', hidesNavigationBar: true } as DemoPushParams),
+        action: () => this.push('pages/TextPage', { title: CYLLocalizedString('The navigation bar is hidden while this page is shown'), color: '#FFCC00', hidesNavigationBar: true } as DemoPushParams),
       },
       {
         id: 'outside-superview', title: CYLLocalizedString('超出父视图响应点击（issue #535）'),
@@ -1000,11 +1000,12 @@ struct Index {
         action: () => {
           const identifiers = cyl_tabBarItemIdentifiers(this.tabs);
           const lines = identifiers.map((identifier: string) =>
-            `${identifier}: tab and page at index ${cyl_indexOfTabBarItemWithIdentifier(this.tabs, identifier)}`);
+            CYLLocalizedString('%@: tab and page at index %@', identifier, cyl_indexOfTabBarItemWithIdentifier(this.tabs, identifier)));
           const weak = new WeakRef<Object>(this.tabs);
           this.getUIContext().getPromptAction().showDialog({
             title: 'CYLUtils',
-            message: `${lines.join('\n')}\n\nWeak reference: ${weak.deref() !== undefined}\nselected: ${identifiers[this.selectedIndex] ?? 'plus'}\n\nOK selects "message".`,
+            message: `${lines.join('\n')}\n\n${CYLLocalizedString('Weak reference: %@', `${weak.deref() !== undefined}`)}\n` +
+              `${CYLLocalizedString('selected: %@', identifiers[this.selectedIndex] ?? 'plus')}\n\n${CYLLocalizedString('OK selects "message".')}`,
             buttons: [{ text: CYLLocalizedString('OK'), color: '#007AFF' }],
           }).then(() => cyl_selectTabBarItemWithIdentifier(DEMO_MESSAGE)).catch(() => {});
         },
@@ -1071,19 +1072,49 @@ struct Index {
         subtitle: CYLLocalizedString('itemContentHorizontalInset unset: a flat and a Liquid Glass item, normal and selected'),
         action: () => this.push('pages/ContentInset', {} as DemoPushParams),
       } as DemoRow] } as DemoSection] : []),
-      // [EN] HarmonyOS parity batch 1 (PR 870): the members of its API-map rows, on one page for the emulator check.
-      // [CN] 鸿蒙对等批次 1（PR 870）：其 API 对照表各行的成员，集中在一个页面上做模拟器检查。
+      // [EN] HarmonyOS parity batch 1: the members of its API-map rows, on one page for the emulator check.
+      // [CN] 鸿蒙对等批次 1：其 API 对照表各行的成员，集中在一个页面上做模拟器检查。
       ...(page === DEMO_CITY ? [{ title: CYLLocalizedString('HarmonyOS parity batch 1'), rows: [{
         id: 'parity-batch-1', title: CYLLocalizedString('HarmonyOS parity batch 1'),
         subtitle: CYLLocalizedString('Resting progress, last frame, pause / resume, countdown, badge space, glass alphas and stack dividers'),
         action: () => this.push('pages/ParityBatch1', {} as DemoPushParams),
       } as DemoRow] } as DemoSection] : []),
-      // [EN] HarmonyOS parity batch 2 (PR 884): parent-readable item state on the controller, on one page for the emulator check and for ParityBatch2.test.
-      // [CN] 鸿蒙对等批次 2（PR 884）：用于模拟器检查与 ParityBatch2.test 的页面。
-      ...(page === DEMO_CITY ? [{ title: 'HarmonyOS parity batch 2', rows: [{
-        id: 'parity-batch-2', title: 'HarmonyOS parity batch 2',
-        subtitle: 'parent-readable item state on the controller',
+      // [EN] HarmonyOS parity batch 2: parent-readable item state on the controller, on one page for the emulator check and for ParityBatch2.test.
+      // [CN] 鸿蒙对等批次 2：控制器上父组件可读取的条目状态，放在一个页面上，用于模拟器检查与 ParityBatch2.test。
+      ...(page === DEMO_MESSAGE ? [{ title: CYLLocalizedString('HarmonyOS parity batch 2'), rows: [{
+        id: 'parity-batch-2', title: CYLLocalizedString('HarmonyOS parity batch 2'),
+        subtitle: CYLLocalizedString('parent-readable item state on the controller'),
         action: () => this.push('pages/ParityBatch2', {} as DemoPushParams),
+      } as DemoRow] } as DemoSection] : []),
+      // [EN] HarmonyOS parity batch 3: layout props alignment, content insets, accessory size, icon hidden, drag moves view, on one page for the emulator check and for ParityBatch3.test.
+      // [CN] 鸿蒙对等批次 3：布局属性 alignment、内边距、附件尺寸、图标隐藏、拖动移动视图，放在一个页面上，用于模拟器检查与 ParityBatch3.test。
+      ...(page === DEMO_ME ? [{ title: CYLLocalizedString('HarmonyOS parity batch 3'), rows: [{
+        id: 'parity-batch-3', title: CYLLocalizedString('HarmonyOS parity batch 3'),
+        subtitle: CYLLocalizedString('layout props alignment, content insets, accessory size, icon hidden, drag moves view'),
+        action: () => this.push('pages/ParityBatch3', {} as DemoPushParams),
+      } as DemoRow] } as DemoSection] : []),
+      // [EN] HarmonyOS parity batch 4: drag veto and cancelled end, on one page for the emulator check and for ParityBatch4.test.
+      // [CN] 鸿蒙对等批次 4：拖动否决与取消结束，放在一个页面上，用于模拟器检查与 ParityBatch4.test。
+      ...(page === DEMO_MESSAGE ? [{ title: CYLLocalizedString('HarmonyOS parity batch 4'), rows: [{
+        id: 'parity-batch-4', title: CYLLocalizedString('HarmonyOS parity batch 4'),
+        subtitle: CYLLocalizedString('drag veto and cancelled end'),
+        action: () => this.push('pages/ParityBatch4', {} as DemoPushParams),
+      } as DemoRow] } as DemoSection] : []),
+      // [EN] HarmonyOS parity batch 5: stopAnimation and showAnimationLastFrame, on one page for the emulator check and for ParityBatch5.test.
+      // [CN] 鸿蒙对等批次 5：stopAnimation 与 showAnimationLastFrame，放在一个页面上，用于模拟器检查与 ParityBatch5.test。
+      ...(page === DEMO_ME ? [{ title: CYLLocalizedString('HarmonyOS parity batch 5'), rows: [{
+        id: 'parity-batch-5', title: CYLLocalizedString('HarmonyOS parity batch 5'),
+        subtitle: CYLLocalizedString('stopAnimation and showAnimationLastFrame'),
+        action: () => this.push('pages/ParityBatch5', {} as DemoPushParams),
+      } as DemoRow] } as DemoSection] : []),
+      // [EN] HarmonyOS parity batches 2 to 5: the controller readout, layout props, drag callbacks and stop / last frame (built). The members are covered by the `ParityBatchN`
+      //      ohosTests on the per-batch pages (`ParityBatch2` to `ParityBatch5`); no ohosTest drives this combined page.
+      // [CN] 鸿蒙对等批次 2 至 5：控制器读数、布局属性、拖动回调与停止 / 最后一帧（已编译）。这些成员由各批次页面（`ParityBatch2` 至 `ParityBatch5`）上的
+      //      `ParityBatchN` ohosTest 覆盖；没有 ohosTest 驱动本合并页面。
+      ...(page === DEMO_CITY ? [{ title: CYLLocalizedString('HarmonyOS parity batches 2 to 5'), rows: [{
+        id: 'parity-batch-2-5', title: CYLLocalizedString('HarmonyOS parity batches 2 to 5'),
+        subtitle: CYLLocalizedString('Controller readout, alignment, insets, accessory size, icon hidden, drag veto, stop and last frame'),
+        action: () => this.push('pages/ParityBatch2to5', {} as DemoPushParams),
       } as DemoRow] } as DemoSection] : []),
       // [EN] The Rive colors hook (docs/Animated-Item.md, "Colors"): applyColors on a data-bound .riv.
       // [CN] Rive 颜色钩子（docs/Animated-Item.md，“颜色”）：对数据绑定的 .riv 调用 applyColors。
@@ -1095,7 +1126,7 @@ struct Index {
       // [EN] onResourceMissing (docs/Animated-Item.md): a missing file per type reports its reason. [CN] onResourceMissing：每种类型的缺失文件报告原因。
       ...(page === DEMO_CITY ? [{ title: 'onResourceMissing', rows: [{
         id: 'resource-missing', title: 'onResourceMissing',
-        subtitle: 'A missing GIF, SVGA, PAG, Lottie and Rive file, and an unknown type: the callback and the global listener',
+        subtitle: CYLLocalizedString('A missing GIF, SVGA, PAG, Lottie and Rive file, and an unknown type: the callback and the global listener'),
         action: () => this.push('pages/ResourceMissing', {} as DemoPushParams),
       } as DemoRow] } as DemoSection] : []),
       // [EN] The teardown row (iOS CYLDemoReleaseRow, docs/Lifecycle-Library.md step 21), on the second tab: leaves this page after 3 s
@@ -1389,11 +1420,11 @@ struct Index {
           }
         },
         didLongPress: (index: number, identifier: string) => this.toast(CYLLocalizedString('长按了「%@」', identifier)),
-        didDoubleTap: (index: number, identifier: string) => this.toast(`Double tap: ${identifier} (${index})`),
+        didDoubleTap: (index: number, identifier: string) => this.toast(CYLLocalizedString('Double tap: %@ (%@)', identifier, index)),
         loginRequiredTabBarItemIdentifiers: [DEMO_ME],
         presentLogin: (index: number, identifier: string, completion: (loggedIn: boolean) => void) => {
           this.getUIContext().getPromptAction().showDialog({
-            title: CYLLocalizedString('登录'), message: `"${identifier}" needs a login (issue #19)`,
+            title: CYLLocalizedString('登录'), message: CYLLocalizedString('"%@" needs a login (issue #19)', identifier),
             buttons: [{ text: CYLLocalizedString('取消'), color: '#8A8A8E' }, { text: CYLLocalizedString('登录'), color: '#007AFF' }],
           }).then((result: promptAction.ShowDialogSuccessResponse) => {
             const ok = result.index === 1;
@@ -1427,7 +1458,7 @@ struct Index {
           // [EN] Item 5: the badge goes up by one per tap. [CN] 第 5 项：每次点击角标加 1。
           this.plusBadge += 1;
           this.plusButtonBadge.showBadgeValue(`${this.plusBadge}`);
-          this.toast(`Post tapped (${this.plusBadge - 1})`);
+          this.toast(CYLLocalizedString('Post tapped (%@)', this.plusBadge - 1));
         },
         pageBuilder: (index: number, identifier: string) => {
           this.cylPage(index, identifier)

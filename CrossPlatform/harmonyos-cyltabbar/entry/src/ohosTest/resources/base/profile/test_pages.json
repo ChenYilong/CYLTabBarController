@@ -1,1 +1,1 @@
-{ "src": ["testability/pages/Index", "testability/pages/ParityBatch2", "testability/pages/TagListFixture"] }
+{ "src": ["testability/pages/Index", "testability/pages/ParityBatch2", "testability/pages/ParityBatch3", "testability/pages/ParityBatch4", "testability/pages/ParityBatch5", "testability/pages/TagListFixture"] }
