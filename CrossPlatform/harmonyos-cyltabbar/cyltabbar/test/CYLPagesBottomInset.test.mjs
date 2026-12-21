@@ -34,7 +34,7 @@ test('the default mode covers nothing: the reported inset is 0 whatever the bar 
   assert.equal(cylCoveredBottomInset(false, true, true, 42), 0);
 });
 
-test('the opt-out reports the bar height (the ball height while minimized) for FlatDesign and Liquid Glass, the number the default mode pads', () => {
+test('the opt-out reports the measured bar height (the ball height while minimized) when the bar lies over the pages', () => {
   assert.equal(cylCoveredBottomInset(true, true, true, 85), 85);
   assert.equal(cylCoveredBottomInset(true, true, true, 42), cylPagesBottomInset(true, true, 42));
 });
@@ -106,7 +106,7 @@ function liveWorld() {
       const keyBefore = key;
       cache.set(id, inset);
       seq++;
-      owners = cylInsetOwnersNote(owners, id, inset, seq, draws, true);
+      owners = cylInsetOwnersNote(owners, id, inset, seq, draws);
       if (plan.writeKey) { key = cylInsetKeyValue(draws, keyBefore, inset, owners); }
       if (plan.callCallback) { calls.set(id, inset); }
     },
@@ -222,7 +222,7 @@ test('a new default-mode controller after an opt-out one: both orders end with 0
 });
 
 test('release does not mutate the registry it was given', () => {
-  const owners = cylInsetOwnersNote([], 1, 85, 1, true, true);
+  const owners = cylInsetOwnersNote([], 1, 85, 1, true);
   const r = cylInsetOwnersRelease(owners, 1, 85);
   assert.equal(owners.length, 1);
   assert.equal(r.owners.length, 0);
@@ -334,15 +334,6 @@ test('a default-mode controller is no owner: it never takes part in the restore'
   assert.equal(w.key, 85);
 });
 
-test('a report after the controller has gone away does not register it again', () => {
-  let owners = cylInsetOwnersNote([], 1, 85, 1, true, true);
-  const left = cylInsetOwnersRelease(owners, 1, 85);
-  owners = cylInsetOwnersNote(left.owners, 1, 85, 2, true, false);
-  assert.equal(owners.length, 0);
-  owners = cylInsetOwnersNote(left.owners, 1, 0, 3, true, false);
-  assert.equal(owners.length, 0);
-});
-
 test('the whole sequence A 85, B 56, B hides, B shows, B hides, B leaves, A leaves: the key after every step', () => {
   const w = world();
   const keys = [];
@@ -357,7 +348,7 @@ test('the whole sequence A 85, B 56, B hides, B shows, B hides, B leaves, A leav
 });
 
 test('the release guard: a key that holds a value no owner wrote (here 70) is left alone', () => {
-  const owners = cylInsetOwnersNote(cylInsetOwnersNote([], 1, 85, 1, true, true), 2, 56, 2, true, true);
+  const owners = cylInsetOwnersNote(cylInsetOwnersNote([], 1, 85, 1, true), 2, 56, 2, true);
   const r = cylInsetOwnersRelease(owners, 2, 70);
   assert.equal(r.writeKey, false);
   assert.equal(r.owners.length, 1);
@@ -366,7 +357,7 @@ test('the release guard: a key that holds a value no owner wrote (here 70) is le
 });
 
 test('the release guard: an absent key is not created by a release', () => {
-  const owners = cylInsetOwnersNote([], 1, 85, 1, true, true);
+  const owners = cylInsetOwnersNote([], 1, 85, 1, true);
   const r = cylInsetOwnersRelease(owners, 1, undefined);
   assert.equal(r.writeKey, false);
   assert.equal(r.owners.length, 0);
@@ -406,19 +397,19 @@ test('the older controller reports again after the newer one: the last writer ha
 });
 
 test('the release guard: a foreign value lower than the owner value is left alone, for a zero owner too', () => {
-  const owners = cylInsetOwnersNote(cylInsetOwnersNote([], 1, 85, 1, true, true), 2, 56, 2, true, true);
+  const owners = cylInsetOwnersNote(cylInsetOwnersNote([], 1, 85, 1, true), 2, 56, 2, true);
   assert.equal(cylInsetOwnersRelease(owners, 2, 10).writeKey, false);
-  const zero = cylInsetOwnersNote(owners, 3, 0, 3, true, true);
+  const zero = cylInsetOwnersNote(owners, 3, 0, 3, true);
   assert.equal(cylInsetOwnersRelease(zero, 3, 10).writeKey, false);
   assert.equal(cylInsetOwnersRelease(zero, 3, 70).writeKey, false);
 });
 
 test('note does not change the registry it was given', () => {
-  const owners = cylInsetOwnersNote([], 1, 85, 1, true, true);
+  const owners = cylInsetOwnersNote([], 1, 85, 1, true);
   const before = JSON.stringify(owners);
-  cylInsetOwnersNote(owners, 1, 56, 2, true, true);
-  cylInsetOwnersNote(owners, 2, 40, 3, true, true);
-  cylInsetOwnersNote(owners, 1, 0, 4, false, true);
+  cylInsetOwnersNote(owners, 1, 56, 2, true);
+  cylInsetOwnersNote(owners, 2, 40, 3, true);
+  cylInsetOwnersNote(owners, 1, 0, 4, false);
   assert.equal(JSON.stringify(owners), before);
 });
 
