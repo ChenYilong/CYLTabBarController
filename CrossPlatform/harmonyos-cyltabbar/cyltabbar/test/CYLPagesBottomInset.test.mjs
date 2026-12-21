@@ -419,3 +419,25 @@ test('note does not change the registry it was given', () => {
   cylInsetOwnersNote(owners, 1, 0, 4, false, true);
   assert.equal(JSON.stringify(owners), before);
 });
+
+test('an owner that hid its bar and switches to default gives the key back to the newest survivor', () => {
+  const w = world();
+  w.optOut(1, 85);
+  w.optOut(2, 56);
+  w.optOut(2, 0);
+  assert.equal(w.key, 0);
+  w.defaultMode(2);
+  assert.equal(w.key, 85);
+  w.leave(2);
+  assert.equal(w.key, 85);
+});
+
+test('an owner that only ever reported 0 (Default style) and switches to default gives the key back too', () => {
+  const w = world();
+  w.optOut(1, 85);
+  w.optOut(2, 0);
+  w.defaultMode(2);
+  assert.equal(w.key, 85);
+  w.leave(2);
+  assert.equal(w.key, 85);
+});
