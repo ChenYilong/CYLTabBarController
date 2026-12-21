@@ -1,6 +1,6 @@
 import { CYLAnimatedItemView, CYLAnimatedItemBackgroundStyle, CYLAnimatedItemCornerRadiusCapsule } from 'cyl-animated-item';
 import { LengthMetrics } from '@kit.ArkUI';
-import { CYLBadge } from 'cyl-tab-bar-controller';
+import { CYLBadge, CYLLocalizedString } from 'cyl-tab-bar-controller';
 
 /**
  * [EN] docs/Animated-Item-Badge-CrossPlatform.md, step H10: badges on tags that are a CYLAnimatedItemView. A tag only passes badgeValue
@@ -70,7 +70,7 @@ struct CYLBadgeTag {
       itemId: this.tagId,
       image: $r('app.media.fishpond_normal'),
       iconSize: 30,
-      titleColor: $r('app.color.cyl_tag_text'),
+      titleColor: $r('app.color.cyl_label'),
       // [EN] The badge is an overlay: the gap keeps the title clear of it, as the iOS tags do. [CN] 角标是浮层：此间距使标题避开角标，与 iOS 的 Tag 相同。
       spacing: 16,
       reservesBadgeSpace: true,
@@ -96,7 +96,7 @@ struct BadgeTags {
   build() {
     Column({ space: CYL_BADGE_TAG_SPACING }) {
       Row({ space: 8 }) {
-        Button('‹ Back').fontSize(13).id('cyl-back').onClick(() => this.getUIContext().getRouter().back())
+        Button('‹ ' + CYLLocalizedString('Back')).fontSize(13).id('cyl-back').accessibilityText(CYLLocalizedString('Back')).onClick(() => this.getUIContext().getRouter().back())
         Button(this.shows ? 'badgeValue = undefined' : 'badgeValue').fontSize(13).id('cyl-badge-toggle').onClick(() => {
           this.shows = !this.shows;
         })

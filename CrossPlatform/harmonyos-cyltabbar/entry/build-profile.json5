@@ -19,9 +19,18 @@
     // without them (phones and arm64 emulators keep -p buildMode=test).
     { "buildModeName": "emulatorTest", "mappings": [{ "targetName": "ohosTest", "buildOptionName": "emulator" }] }
   ],
+  // [EN] src/shared/resources holds the two files that the app and the ohosTest HAP both read, one copy each, and every target lists it: rawfile/lottie/green_lottie_tab_home.json
+  //      (the Lottie file of the pages and demo content; without it those Lottie items have no animation file) and base/media/startIcon.png (`$r('app.media.startIcon')`
+  //      of demo/ParityBatch2Content, ParityBatch3Content, ParityBatch5Content and of the ohosTest page Index.ets, and `$media:startIcon` as icon and startWindowIcon of src/ohosTest/module.json5;
+  //      without it those references point at no file of this repository). The ohosTest target lists src/ohosTest/resources and src/shared/resources but not src/main/resources, which is why the icon is in
+  //      shared. A target that lists directories replaces its default, so each one also lists its own.
+  // [CN] src/shared/resources 保存应用与 ohosTest HAP 都读取的两个文件，各只有一份，且每个 target 都列出它：rawfile/lottie/green_lottie_tab_home.json
+  //      （页面与演示内容使用的 Lottie 文件；缺少它，这些 Lottie 项没有动画文件）和 base/media/startIcon.png（demo/ParityBatch2Content、ParityBatch3Content、ParityBatch5Content
+  //      以及 ohosTest 页面 Index.ets 中的 `$r('app.media.startIcon')`，还有 src/ohosTest/module.json5 中作为 icon 与 startWindowIcon 的 `$media:startIcon`；缺少它，这些引用在本仓库中没有对应的文件）。
+  //      ohosTest target 列出 src/ohosTest/resources 与 src/shared/resources，不列出 src/main/resources，所以图标放在 shared 中。列出目录的 target 会替换其默认目录，因此每个 target 也要列出自己的目录。
   "targets": [
-    { "name": "default" },
-    { "name": "ohosTest" },
-    { "name": "emulator" }
+    { "name": "default", "resource": { "directories": ["./src/main/resources", "./src/shared/resources"] } },
+    { "name": "ohosTest", "resource": { "directories": ["./src/ohosTest/resources", "./src/shared/resources"] } },
+    { "name": "emulator", "resource": { "directories": ["./src/main/resources", "./src/shared/resources"] } }
   ]
 }

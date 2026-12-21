@@ -2,11 +2,13 @@
 //      copies the values it already has into this plain object, which the `CYLAnimatedItemController` exposes read-only
 //      (iOS `animationReady`, `countdownState`, `countdownRemainingSeconds`). Plain TypeScript, unit-tested on Node.
 //      The values are a snapshot: they do not trigger a render, read them from a callback or an event.
-//      Written statically, never built: UNVERIFIED on HarmonyOS.
+//      Built with hvigor and checked on the x86_64 emulator by `ParityBatch2.test` (ready and failed files, the restart count, the countdown
+//      running, finished and reset). The reset itself is unit-tested on Node; its call at attach is pinned only by a source-order test (not executed).
 // [CN] 父组件可以读取的动效条目状态。ArkUI 不允许父组件访问子组件的 @State，所以条目把已有的值复制到这个普通对象中，
 //      由 `CYLAnimatedItemController` 以只读方式提供（对应 iOS 的 `animationReady`、`countdownState`、`countdownRemainingSeconds`）。
 //      纯 TypeScript，在 Node 上做单元测试。这些值是快照：不会触发渲染，请在回调或事件中读取。
-//      静态编写，未编译：在 HarmonyOS 上未验证。
+//      已用 hvigor 编译，并由 `ParityBatch2.test` 在 x86_64 模拟器上验证（就绪与失败的文件、重播次数、倒计时运行、结束与重置）；
+//      重置本身在 Node 上做了单元测试；它在关联时被调用这一点只由源码顺序测试固定（未执行）。
 
 export class CYLAnimatedItemReadout {
   /** [EN] The animation file is loaded and ready (`onLoaded`). [CN] 动画文件已加载就绪（`onLoaded`）。 */
@@ -45,8 +47,8 @@ export class CYLAnimatedItemReadout {
   }
 
   /**
-   * [EN] Copies the countdown: a negative or NaN number of seconds counts as 0, and a countdown that does not run has none left.
-   * [CN] 复制倒计时：负数或 NaN 的秒数按 0 处理，未运行的倒计时没有剩余秒数。
+   * [EN] Copies the countdown: a negative, NaN or infinite number of seconds counts as 0, and a countdown that does not run has none left.
+   * [CN] 复制倒计时：负数、NaN 或无穷大的秒数按 0 处理，未运行的倒计时没有剩余秒数。
    */
   noteCountdown(state: number, remainingSeconds: number): void {
     this.countdownState = state;
