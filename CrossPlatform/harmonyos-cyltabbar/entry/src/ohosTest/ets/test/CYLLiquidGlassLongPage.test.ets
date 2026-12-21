@@ -73,6 +73,7 @@ async function cylReset(driver: Driver, style: string, flat: boolean, plus: bool
   await cylSetSwitch(driver, 'cyl-lg-under', false);
   await cylSetSwitch(driver, 'cyl-lg-host-pads', true);
   await cylSetSwitch(driver, 'cyl-lg-second', false);
+  await cylSetSwitch(driver, 'cyl-lg-second-under', false);
   await cylSetSwitch(driver, 'cyl-lg-flat', flat);
   await cylSetStyle(driver, style);
   await cylSetSwitch(driver, 'cyl-lg-plus', plus);
@@ -205,9 +206,9 @@ async function cylAssertReachesBottom(driver: Driver, scrollId: string, lastRowI
  */
 // [EN] Which cases pin the bar-visible factor (`!tabBarHidden && !scrollHidden && !keyboardCoversTabBar`) of the pages' bottom padding and of the reported inset: the Liquid
 //      Glass bar hidden by the app, the FlatDesign bar hidden by scrolling, and the opt-out hidden-bar report. The two Default-bar hidden cases do not: the Default page
-//      ends above the bar whether it is shown or not. The keyboard factor has no case.
+//      ends above the bar whether it is shown or not. The keyboard factor of the reported inset has the opt-out keyboard case.
 // [CN] 哪些用例钉住页面底部内边距与报告内边距的「TabBar 可见」因子（`!tabBarHidden && !scrollHidden && !keyboardCoversTabBar`）：App 隐藏液态玻璃 TabBar、因滚动隐藏
-//      FlatDesign TabBar、选择加入模式下隐藏 TabBar 的报告。两个默认样式 TabBar 隐藏的用例不能：默认样式页面无论 TabBar 显示与否都止于其上。键盘因子没有用例。
+//      FlatDesign TabBar、选择加入模式下隐藏 TabBar 的报告。两个默认样式 TabBar 隐藏的用例不能：默认样式页面无论 TabBar 显示与否都止于其上。报告内边距的键盘因子由选择加入的键盘用例覆盖。
 export default function cylLiquidGlassLongPageTest() {
   describe('CYLLiquidGlassLongPage', () => {
     it('the start state: a Scroll page ends above the Liquid Glass bar', 0, async (done: Function) => {
@@ -362,6 +363,7 @@ export default function cylLiquidGlassLongPageTest() {
       const endTop2: number = await cylBarContainerTop(driver);
       console.info(`[CYLLiquidGlassLongPage] at the end of the page: bar top ${endTop1} px then ${endTop2} px (ball ${ballTop1} px, expanded ${expandedTop} px)`);
       expect(Math.abs(endTop1 - endTop2) <= 1).assertTrue();
+      expect(Math.abs(endTop1 - ballTop1) <= 1).assertTrue();
       expect(endTop1 - expandedTop >= 10 * density).assertTrue();
       cylAssertRowAtBarTop(await cylRowBottomAndBarTop(driver, 'cyl-lg-scroll-last'));
       done();
@@ -390,6 +392,8 @@ export default function cylLiquidGlassLongPageTest() {
         expect(Math.abs(backTop - barTop) <= 1).assertTrue();
         await cylAssertEndsAboveBar(driver, 'cyl-lg-scroll', 'cyl-lg-scroll-last');
       } finally {
+        // [EN] Dismisses a keyboard that a failed step left up; unlike pressBack it cannot pop the page. [CN] 收起失败步骤留下的键盘；与 pressBack 不同，它不会退出页面。
+        uiContext!.getFocusController().clearFocus();
         uiContext!.setKeyboardAvoidMode(KeyboardAvoidMode.OFFSET);
       }
       done();
@@ -440,6 +444,141 @@ export default function cylLiquidGlassLongPageTest() {
     });
   });
   describe('CYLLiquidGlassUnderBar', () => {
+    it('opt-out Liquid Glass: the pages reach the bottom of the screen and the capsule stays where the default mode has it, and back', 0, async (done: Function) => {
+      const driver = await cylReopenLongPage();
+      await cylReset(driver, 'LiquidGlass', false, false, 'home');
+      const capsule: number = (await (await cylFind(driver, 'cyl-tab-bar')).getBounds()).top;
+      const container: Rect = await (await cylFind(driver, 'cyl-tab-bar-container')).getBounds();
+      await cylSetSwitch(driver, 'cyl-lg-under', true);
+      await driver.delayMs(800);
+      const page: Rect = await (await cylFind(driver, 'cyl-lg-scroll')).getBounds();
+      const height: number = display.getDefaultDisplaySync().height;
+      const optOutCapsule: number = (await (await cylFind(driver, 'cyl-tab-bar')).getBounds()).top;
+      console.info(`[CYLLiquidGlassLongPage] opt-out: page bottom ${page.bottom} px of ${height} px, capsule top ${optOutCapsule} px (default ${capsule} px)`);
+      expect(Math.abs(page.bottom - height) <= 1).assertTrue();
+      expect(Math.abs(optOutCapsule - capsule) <= 1).assertTrue();
+      // [EN] Back in the default mode the container is where it was. [CN] 回到默认模式后容器回到原处。
+      await cylSetSwitch(driver, 'cyl-lg-under', false);
+      await driver.delayMs(800);
+      const after: Rect = await (await cylFind(driver, 'cyl-tab-bar-container')).getBounds();
+      console.info(`[CYLLiquidGlassLongPage] container ${container.top}-${container.bottom} px before, ${after.top}-${after.bottom} px after`);
+      expect(Math.abs(after.top - container.top) <= 1 && Math.abs(after.bottom - container.bottom) <= 1).assertTrue();
+      done();
+    });
+
+    it('opt-out Liquid Glass at the end of the page: 16 vp above the ball, and above the bar again after it is restored', 0, async (done: Function) => {
+      const driver = await cylReopenLongPage();
+      await cylReset(driver, 'LiquidGlass', false, false, 'home');
+      await cylSetSwitch(driver, 'cyl-lg-under', true);
+      const expanded: number = await cylBarContainerTop(driver);
+      await cylSetSwitch(driver, 'cyl-lg-minimize', true);
+      await cylScrollToEnd(driver, 'cyl-lg-scroll', 4);
+      await driver.delayMs(1000);
+      const ball: number = await cylBarContainerTop(driver);
+      expect(ball - expanded >= 10 * display.getDefaultDisplaySync().densityPixels).assertTrue();
+      cylAssertRowAtBarTop(await cylRowBottomAndBarTop(driver, 'cyl-lg-scroll-last'), CYL_HOST_END_MARGIN_VP);
+      await cylSetSwitch(driver, 'cyl-lg-minimize', false);
+      await driver.delayMs(1000);
+      const read1: number[] = await cylRowBottomAndBarTop(driver, 'cyl-lg-scroll-last');
+      await driver.delayMs(1000);
+      const read2: number[] = await cylRowBottomAndBarTop(driver, 'cyl-lg-scroll-last');
+      console.info(`[CYLLiquidGlassLongPage] restored: row bottom ${read1[0]} then ${read2[0]} px, bar top ${read1[1]} then ${read2[1]} px`);
+      expect(Math.abs(read1[0] - read2[0]) <= 1 && Math.abs(read2[1] - expanded) <= 1).assertTrue();
+      await cylAssertEndsAboveBar(driver, 'cyl-lg-scroll', 'cyl-lg-scroll-last', 2, CYL_HOST_END_MARGIN_VP);
+      done();
+    });
+
+    it('opt-out Liquid Glass: taps reach the page rows beside and below the capsule, and the tab items still switch', 0, async (done: Function) => {
+      const driver = await cylReopenLongPage();
+      await cylReset(driver, 'LiquidGlass', false, false, 'home');
+      await cylSetSwitch(driver, 'cyl-lg-under', true);
+      await driver.delayMs(800);
+      const capsule: Rect = await (await cylFind(driver, 'cyl-tab-bar')).getBounds();
+      const screen: display.Display = display.getDefaultDisplaySync();
+      const points: number[][] = [[15, Math.round((capsule.top + capsule.bottom) / 2)], [Math.round(screen.width * 0.2), Math.round((capsule.bottom + screen.height) / 2)]];
+      for (const point of points) {
+        let expected: number = 0;
+        for (let row = 1; row < 24 && expected === 0; row++) {
+          const found = await driver.findComponent(ON.id(`cyl-lg-scroll-row-${row}`));
+          if (found !== null && found !== undefined) {
+            const bounds: Rect = await found.getBounds();
+            if (point[1] >= bounds.top && point[1] < bounds.bottom) {
+              expected = row;
+            }
+          }
+        }
+        await driver.click(point[0], point[1]);
+        await driver.delayMs(800);
+        const tapped: string = await (await cylFind(driver, 'cyl-lg-tapped')).getText();
+        console.info(`[CYLLiquidGlassLongPage] tap at ${point[0]},${point[1]}: row under the point ${expected}, tapped ${tapped}`);
+        expect(expected > 0 && tapped === `${expected}`).assertTrue();
+      }
+      await (await cylFind(driver, 'cyl-tab-video')).click();
+      await driver.delayMs(800);
+      await cylFind(driver, 'cyl-lg-list');
+      await (await cylFind(driver, 'cyl-tab-home')).click();
+      await driver.delayMs(800);
+      await cylFind(driver, 'cyl-lg-scroll');
+      done();
+    });
+
+    it('opt-out with the keyboard up: the inset and the callback are 0 and the page is resized; after it closes the bar height again', 0, async (done: Function) => {
+      const driver = await cylReopenLongPage();
+      await cylReset(driver, 'LiquidGlass', false, false, 'home');
+      await cylSetSwitch(driver, 'cyl-lg-under', true);
+      await driver.delayMs(800);
+      const uiContext = AppStorage.get<UIContext>('cylTestUIContext');
+      expect(uiContext !== undefined).assertTrue();
+      const barTop: number = await cylBarContainerTop(driver);
+      const page: Rect = await (await cylFind(driver, 'cyl-lg-scroll')).getBounds();
+      uiContext!.setKeyboardAvoidMode(KeyboardAvoidMode.RESIZE);
+      try {
+        await (await cylFind(driver, 'cyl-lg-text')).click();
+        await driver.delayMs(2500);
+        const barWhileKeyboard = await driver.findComponent(ON.id('cyl-tab-bar-container'));
+        expect(barWhileKeyboard === null || barWhileKeyboard === undefined).assertTrue();
+        await cylAssertReportedInset(driver, 0);
+        expect((await cylCallbackLast(driver)) === 0).assertTrue();
+        await cylScrollToEnd(driver, 'cyl-lg-scroll');
+        const resized: Rect = await (await cylFind(driver, 'cyl-lg-scroll')).getBounds();
+        const row: Rect = await (await cylFind(driver, 'cyl-lg-scroll-last')).getBounds();
+        console.info(`[CYLLiquidGlassLongPage] keyboard up: page bottom ${resized.bottom} px (before ${page.bottom} px), last row bottom ${row.bottom} px`);
+        expect(page.bottom - resized.bottom >= 200).assertTrue();
+        cylAssertRowAtBarTop([row.bottom, resized.bottom], CYL_HOST_END_MARGIN_VP);
+        await driver.pressBack();
+        await driver.delayMs(2500);
+        expect(Math.abs((await cylBarContainerTop(driver)) - barTop) <= 1).assertTrue();
+        await cylAssertReportedInset(driver, await cylBarContainerHeightVp(driver));
+        await cylAssertEndsAboveBar(driver, 'cyl-lg-scroll', 'cyl-lg-scroll-last', 2, CYL_HOST_END_MARGIN_VP);
+      } finally {
+        uiContext!.getFocusController().clearFocus();
+        uiContext!.setKeyboardAvoidMode(KeyboardAvoidMode.OFFSET);
+      }
+      done();
+    });
+
+    it('a second opt-out controller that reports 0 takes the key; switching it to default or removing it gives the key back', 0, async (done: Function) => {
+      const driver = await cylReopenLongPage();
+      await cylReset(driver, 'LiquidGlass', false, false, 'home');
+      await cylSetSwitch(driver, 'cyl-lg-under', true);
+      await driver.delayMs(800);
+      const barHeight: number = await cylBarContainerHeightVp(driver);
+      await cylAssertReportedInset(driver, barHeight);
+      await cylSetSwitch(driver, 'cyl-lg-second-under', true);
+      await cylSetSwitch(driver, 'cyl-lg-second', true);
+      await driver.delayMs(800);
+      await cylAssertReportedInset(driver, 0);
+      await cylSetSwitch(driver, 'cyl-lg-second-under', false);
+      await cylAssertReportedInset(driver, barHeight);
+      await cylSetSwitch(driver, 'cyl-lg-second-under', true);
+      await cylAssertReportedInset(driver, 0);
+      await cylSetSwitch(driver, 'cyl-lg-second', false);
+      await driver.delayMs(800);
+      await cylAssertReportedInset(driver, barHeight);
+      await cylSetSwitch(driver, 'cyl-lg-second-under', false);
+      done();
+    });
+
     /** [EN] The scroll container and the last row of a tab's page. [CN] Tab 页面的滚动容器与最后一行。 */
     const pageIds = (tab: string): string[] => {
       const names: Map<string, string> = new Map<string, string>([['home', 'scroll'], ['video', 'list'], ['photo', 'grid'], ['message', 'waterflow']]);
@@ -520,10 +659,10 @@ export default function cylLiquidGlassLongPageTest() {
       // [EN] A fresh page: a live switch to the default mode gives the key to the newest surviving owner, so no page of an earlier case may be alive. [CN] 全新的页面：运行时切换到默认模式时键交给仍存活的最近拥有者，因此之前用例的页面不能还存活。
       const driver = await cylReopenLongPage();
       await cylReset(driver, 'LiquidGlass', false, false, 'home');
-      const barHeight: number = await cylBarContainerHeightVp(driver);
       await cylAssertReportedInset(driver, 0);
       await cylSetSwitch(driver, 'cyl-lg-under', true);
-      await cylAssertReportedInset(driver, barHeight);
+      // [EN] Read after the switch: the opt-out bar's container can differ from the default mode's. [CN] 切换之后读取：选择加入时 TabBar 容器可能与默认模式不同。
+      await cylAssertReportedInset(driver, await cylBarContainerHeightVp(driver));
       await cylAssertEndsAboveBar(driver, 'cyl-lg-scroll', 'cyl-lg-scroll-last', 2, CYL_HOST_END_MARGIN_VP);
       await cylSetSwitch(driver, 'cyl-lg-under', false);
       await cylAssertReportedInset(driver, 0);

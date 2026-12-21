@@ -12,7 +12,8 @@ const CYL_LG_ROW_COUNT: number = 24;
  *      start), the app hiding the bar (`cyl-lg-hidden`) and `drawsPagesUnderTabBar` (`cyl-lg-under`, off at the start): on, the pages run under the bar and
  *      the demo pads the end of each page with 16 vp plus the inset the controller reports. The ohosTest fixture page (`showFixtureControls`) adds
  *      the switch `cyl-lg-host-pads` (whether the demo pads with the reported inset), the switch `cyl-lg-second` (a second, hidden Default-style
- *      controller), the text `cyl-lg-inset` (the key `CYLBottomOverlayInsetStorageKey`) and the texts `cyl-lg-calls` and `cyl-lg-last` (how often
+ *      controller above the main one) and `cyl-lg-second-under` (its `drawsPagesUnderTabBar`), the text `cyl-lg-tapped` (the Scroll row tapped last), the text
+ *      field `cyl-lg-text` (opens the soft keyboard), the text `cyl-lg-inset` (the key `CYLBottomOverlayInsetStorageKey`) and the texts `cyl-lg-calls` and `cyl-lg-last` (how often
  *      `onBottomOverlayInsetChange` ran since the page started, and its last value). The Scroll page has a coloured background and dark row text.
  *      The bar is `cyl-tab-bar-container`. Shown by pages/LiquidGlassLongPage (`cylScreen liquid-glass-long-page`) and by the ohosTest fixture page;
  *      `CYLLiquidGlassLongPage.test` scrolls the pages to their end with the UI driver and compares the last row with the bar.
@@ -20,7 +21,8 @@ const CYL_LG_ROW_COUNT: number = 24;
  *      `cyl-lg-list-last`、`cyl-lg-grid-last`、`cyl-lg-waterflow-last`）。按钮（`cyl-lg-style`）在液态玻璃、默认、系统样式间循环。开关：用 FlatDesign 样式代替按钮选择的样式
  *      （`cyl-lg-flat`）、凸起的加号按钮（`cyl-lg-plus`）、页面向下滚动时 TabBar 缩小（`cyl-lg-minimize`，初始为关）、App 隐藏 TabBar（`cyl-lg-hidden`）与
  *      `drawsPagesUnderTabBar`（`cyl-lg-under`，初始为关）：开启时页面延伸到 TabBar 下方，演示用 16 vp 加控制器报告的内边距设置每个页面的末尾内边距。
- *      ohosTest 测试页（`showFixtureControls`）另有开关 `cyl-lg-host-pads`（演示是否用报告的内边距设置内边距）、开关 `cyl-lg-second`（第二个隐藏的默认样式控制器）、
+ *      ohosTest 测试页（`showFixtureControls`）另有开关 `cyl-lg-host-pads`（演示是否用报告的内边距设置内边距）、开关 `cyl-lg-second`（主控制器之上的第二个隐藏的默认样式控制器）与 `cyl-lg-second-under`（它的 `drawsPagesUnderTabBar`）、
+ *      文本 `cyl-lg-tapped`（最后点击的 Scroll 行）、文本框 `cyl-lg-text`（打开软键盘）、
  *      文本 `cyl-lg-inset`（键 `CYLBottomOverlayInsetStorageKey`）以及文本 `cyl-lg-calls` 与 `cyl-lg-last`（页面启动后 `onBottomOverlayInsetChange` 被调用的次数与最后一个值）。
  *      Scroll 页面有彩色背景与深色行文字。TabBar 为 `cyl-tab-bar-container`。由 pages/LiquidGlassLongPage（`cylScreen liquid-glass-long-page`）与
  *      ohosTest 的测试页显示；`CYLLiquidGlassLongPage.test` 用 UI 驱动把页面滚动到末尾，并比较最后一行与 TabBar。
@@ -46,7 +48,10 @@ export struct LiquidGlassLongPageContent {
   @State secondController: boolean = false;
   /** [EN] Test fixture only: the selected tab of the second controller. [CN] 仅测试页使用：第二个控制器选中的 Tab。 */
   @State secondIndex: number = 0;
-  /** [EN] Test fixture only: the text field `cyl-lg-text` in the second fixture row opens the soft keyboard. [CN] 仅测试页使用：第二行测试控件中的文本框 `cyl-lg-text` 用来打开软键盘。 */
+  /** [EN] Test fixture only: `drawsPagesUnderTabBar` of the second controller. [CN] 仅测试页使用：第二个控制器的 `drawsPagesUnderTabBar`。 */
+  @State secondUnder: boolean = false;
+  /** [EN] Test fixture only: the number of the Scroll row tapped last (0 before the first tap). [CN] 仅测试页使用：最后点击的 Scroll 行号（第一次点击前为 0）。 */
+  @State tappedRow: number = 0;
   /** [EN] Test fixture only: how often `onBottomOverlayInsetChange` ran since this page started, and its last value (kept in AppStorage). [CN] 仅测试页使用：本页启动后 `onBottomOverlayInsetChange` 的调用次数与最后一个值（存于 AppStorage）。 */
   @StorageProp('cylTestInsetCalls') insetCalls: number = 0;
   @StorageProp('cylTestInsetLast') insetLast: number = -1;
@@ -119,6 +124,7 @@ export struct LiquidGlassLongPageContent {
               // [EN] A fixed dark colour: the page background is a fixed peach, so the theme's white text in dark mode would not be readable. [CN] 固定的深色：页面背景是固定的桃色，深色模式下主题的白色文字将无法阅读。
               .fontColor('#1A1A1A')
               .id(row === CYL_LG_ROW_COUNT ? 'cyl-lg-scroll-last' : `cyl-lg-scroll-row-${row}`)
+              .onClick(() => this.tappedRow = row)
           }, (row: number) => `${row}`)
           Row().width('100%').height(this.endPadding())
         }
@@ -217,6 +223,7 @@ export struct LiquidGlassLongPageContent {
         this.switchRow(CYLLocalizedString('Pages under the bar'), 'cyl-lg-under', this.underBar, (value: boolean) => this.underBar = value)
         if (this.showFixtureControls) {
           this.switchRow('Host pads', 'cyl-lg-host-pads', this.hostPads, (value: boolean) => this.hostPads = value)
+          this.switchRow('Second under', 'cyl-lg-second-under', this.secondUnder, (value: boolean) => this.secondUnder = value)
           Text(`${Math.round(this.bottomInset * 100) / 100}`).fontSize(12).width(48).id('cyl-lg-inset')
         }
       }
@@ -228,10 +235,27 @@ export struct LiquidGlassLongPageContent {
           this.switchRow('Second controller', 'cyl-lg-second', this.secondController, (value: boolean) => this.secondController = value)
           Text(`${this.insetCalls}`).fontSize(12).width(36).id('cyl-lg-calls')
           Text(`${Math.round(this.insetLast * 100) / 100}`).fontSize(12).width(48).id('cyl-lg-last')
+          Text(`${this.tappedRow}`).fontSize(12).width(28).id('cyl-lg-tapped')
+          // [EN] Test fixture only: the text field opens the soft keyboard. [CN] 仅测试页使用：该文本框用来打开软键盘。
           TextInput({ placeholder: 'text' }).id('cyl-lg-text').height(36).layoutWeight(1)
         }
         .width('100%')
         .height(40)
+      }
+
+      // [EN] Above the main controller, so the main one stays at the bottom edge of the screen. [CN] 放在主控制器之上，使主控制器仍位于屏幕底部边缘。
+      if (this.showFixtureControls && this.secondController) {
+        CYLTabBarController({
+          tabBarItemsAttributes: this.tabs,
+          tabBarHidden: true,
+          drawsPagesUnderTabBar: this.secondUnder,
+          selectedIndex: $secondIndex,
+          tabBarStyleType: CYLTabBarStyleType.Default,
+          pageBuilder: (index: number, identifier: string) => {
+            this.emptyPage()
+          },
+        })
+        .height(1)
       }
 
       CYLTabBarController({
@@ -249,19 +273,6 @@ export struct LiquidGlassLongPageContent {
         },
       })
       .layoutWeight(1)
-
-      if (this.showFixtureControls && this.secondController) {
-        CYLTabBarController({
-          tabBarItemsAttributes: this.tabs,
-          tabBarHidden: true,
-          selectedIndex: $secondIndex,
-          tabBarStyleType: CYLTabBarStyleType.Default,
-          pageBuilder: (index: number, identifier: string) => {
-            this.emptyPage()
-          },
-        })
-        .height(1)
-      }
     }
     .width('100%')
     .height('100%')
