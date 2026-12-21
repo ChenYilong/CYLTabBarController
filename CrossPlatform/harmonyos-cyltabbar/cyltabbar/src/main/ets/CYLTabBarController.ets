@@ -431,7 +431,7 @@ export struct CYLTabBarController {
    * [EN] `drawsPagesUnderTabBar`: whether the pages of the FlatDesign and Liquid Glass styles are full height under the bar,
    *      so the content scrolls behind the glass. false (default): every page ends at the bar's top edge (its bottom keeps the bar's height free; for the
    *      minimized Liquid Glass ball, the ball's height), so the last row of a long page is never covered and the host needs no code. true: the pages reach under
-   *      the bar, to the bottom of the screen (the Liquid Glass bar's container then expands into the bottom safe area; its capsule stays where it is), and the host keeps the end of its scrollable content clear itself with the number reported through `CYLBottomOverlayInsetStorageKey` /
+   *      the bar, to the bottom of the screen (the Liquid Glass bar's container then expands into the bottom safe area; its capsule stays where it is; with the bar hidden the page ends at the bottom safe area again, as in FlatDesign), and the host keeps the end of its scrollable content clear itself with the number reported through `CYLBottomOverlayInsetStorageKey` /
    *      `onBottomOverlayInsetChange` (for example `contentEndOffset(16 + inset)` of a List). The Default and System pages end above the bar in both
    *      modes. Changing it at run time lays the pages out again and reports the inset again. Neither platform library has a switch that makes these pages end above the bar.
    *      By default the page ends at the bar top and the last row of a long page can always be scrolled above the bar. On Android the pages run behind the bar and the page pads its
@@ -439,7 +439,7 @@ export struct CYLTabBarController {
    *      too and the host pads with the reported inset.
    * [CN] `drawsPagesUnderTabBar`：FlatDesign 与液态玻璃样式的页面是否在 TabBar 下方占满全高，使内容在玻璃后面滚动。
    *      false（默认）：每个页面止于 TabBar 的上边缘（页面底部保留 TabBar 的高度；液态玻璃缩小成球时为球的高度），长页面的最后一行不会被遮住，宿主无需任何代码。
-   *      true：页面延伸到 TabBar 下方直到屏幕底部（此时液态玻璃的 TabBar 容器扩展到底部安全区，胶囊位置不变），宿主用 `CYLBottomOverlayInsetStorageKey` / `onBottomOverlayInsetChange` 报告的数值自己为可滚动内容的末尾留出空间
+   *      true：页面延伸到 TabBar 下方直到屏幕底部（此时液态玻璃的 TabBar 容器扩展到底部安全区，胶囊位置不变；TabBar 隐藏时页面与 FlatDesign 一样重新止于底部安全区之上），宿主用 `CYLBottomOverlayInsetStorageKey` / `onBottomOverlayInsetChange` 报告的数值自己为可滚动内容的末尾留出空间
    *      （例如 List 的 `contentEndOffset(16 + inset)`）。默认与系统样式的页面在两种模式下都止于 TabBar 之上。运行时改变它会重新布局页面并重新报告内边距。
    *      两个平台库都没有让这些页面止于 TabBar 之上的开关。默认情况下页面止于 TabBar 的上边缘，长页面的最后一行始终可以滚动到 TabBar 之上。在 Android 上页面延伸到 TabBar 之后，
    *      由页面自己按 TabBar 的高度设置滚动内容的内边距；在 iOS FlatDesign 上滚动内容按 TabBar 的高度设置内边距（additionalSafeAreaInsets）。true 让页面在这里也延伸到 TabBar 之后，
@@ -2363,8 +2363,9 @@ export struct CYLTabBarController {
 
   /**
    * [EN] Whether the bar's container floats: Liquid Glass in the default mode. With `drawsPagesUnderTabBar` it stays in the column like FlatDesign's and
-   *      expands into the bottom safe area, so the pages reach the bottom of the screen.
-   * [CN] TabBar 容器是否悬浮：默认模式下的液态玻璃。开启 `drawsPagesUnderTabBar` 时它与 FlatDesign 一样留在 Column 布局中并扩展到底部安全区，使页面到达屏幕底部。
+   *      expands into the bottom safe area, so the pages reach the bottom of the screen. `ignoreLayoutSafeArea` is not used: it needs API 20 (the project is
+   *      compatible with 12), and `expandSafeArea` (API 10) is enough.
+   * [CN] TabBar 容器是否悬浮：默认模式下的液态玻璃。开启 `drawsPagesUnderTabBar` 时它与 FlatDesign 一样留在 Column 布局中并扩展到底部安全区，使页面到达屏幕底部。不使用 `ignoreLayoutSafeArea`：它需要 API 20（项目兼容到 12），而 `expandSafeArea`（API 10）已经足够。
    */
   private cylGlassFloats(): boolean {
     return this.tabBarStyleType === CYLTabBarStyleType.LiquidGlass && !this.drawsPagesUnderTabBar;
