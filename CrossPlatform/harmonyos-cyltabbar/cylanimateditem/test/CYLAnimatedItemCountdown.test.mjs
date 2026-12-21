@@ -134,3 +134,15 @@ test('one width for every title', () => {
   assert.ok(width >= Math.ceil(cylCountdownTitleWidth('', '%d s left', '', 9, 16)));
   assert.ok(cylCountdownTitleWidth('获取验证码', '还剩%d秒', '重新获取', 60, 16) >= 16 * 5);
 });
+
+// [EN] `remainingSeconds` rounds up: both reads fail with `Math.floor`, the first also with `Math.round`.
+// [CN] `remainingSeconds` 向上取整：两次读取用 `Math.floor` 都会失败，第一次用 `Math.round` 也会失败。
+test('remainingSeconds rounds a part of a second up to a whole second', () => {
+  const c = clock(1000);
+  const { countdown } = make(c);
+  countdown.start(10);
+  c.set(1000.6);
+  assert.equal(countdown.remainingSeconds, 10, '9.4 s left is 10');
+  c.set(1009.8);
+  assert.equal(countdown.remainingSeconds, 1, '0.2 s left is 1, not 0');
+});

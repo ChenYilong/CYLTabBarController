@@ -223,3 +223,15 @@ test('countdown on one controller, then playback on another: the second attach d
   assert.deepEqual([c1.cylStartCountdown, c1.cylResetCountdown, c1.cylRefreshCountdown], [start, reset, refresh], 'detach left c1 as it was');
   assert.deepEqual(c1.calls, [], 'the readout of c1 is untouched');
 });
+
+// [EN] Source-text check of the hold closure of the view (it is not executed on Node): `stopAnimation()` and `showAnimationLastFrame()`
+//      show the animation again after a pass that ended on the still image. The line is matched inside the closure only, and not when commented out.
+// [CN] 视图中 hold 闭包的源码文本检查（不在 Node 上执行）：`stopAnimation()` 与 `showAnimationLastFrame()` 在已停在静态图片上的一遍播放后
+//      重新显示动画。只在闭包内匹配该行，注释掉的行不算。
+test('the hold closure of the view shows the animation again after a pass that ended on the still image', async () => {
+  const source = await (await import('node:fs/promises')).readFile(new URL('../src/main/ets/CYLAnimatedItemView.ets', import.meta.url), 'utf8');
+  const start = source.indexOf('const hold: (lastFrame: boolean) => void');
+  const end = source.indexOf('const pause:', start);
+  assert.ok(start >= 0 && end > start, 'the hold closure is found');
+  assert.match(source.slice(start, end), /^\s*this\.cylShowsImageAfterEnd = false;\s*$/m);
+});
