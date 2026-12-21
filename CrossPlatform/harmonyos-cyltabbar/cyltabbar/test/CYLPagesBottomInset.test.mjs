@@ -50,40 +50,40 @@ test('a negative measure reports 0 and a fractional one is reported as it is (no
 });
 
 test('a default-mode controller that starts while the key holds 85 does not write it, and still calls the callback once', () => {
-  const plan = cylBottomInsetPlan(false, -1, 85, 0);
+  const plan = cylBottomInsetPlan(false, -1, 85, 0, false);
   assert.equal(plan.writeKey, false);
   assert.equal(plan.callCallback, true);
 });
 
 test('a default-mode controller that starts while the key is absent writes 0, so the key exists from the start', () => {
-  const plan = cylBottomInsetPlan(false, -1, undefined, 0);
+  const plan = cylBottomInsetPlan(false, -1, undefined, 0, false);
   assert.equal(plan.writeKey, true);
   assert.equal(plan.callCallback, true);
 });
 
 test('an opt-out controller writes whenever the key differs from its inset, whatever its own cache holds (a stale 0 is repaired, a value of another controller is replaced)', () => {
-  assert.equal(cylBottomInsetPlan(true, 85, 85, 0).writeKey, true);
-  assert.equal(cylBottomInsetPlan(true, 85, 56, 85).writeKey, true);
-  assert.equal(cylBottomInsetPlan(true, 85, 0, 85).writeKey, true);
-  assert.equal(cylBottomInsetPlan(true, 85, 0, 85).callCallback, false);
-  assert.equal(cylBottomInsetPlan(true, -1, undefined, 0).writeKey, true);
-  assert.equal(cylBottomInsetPlan(true, 85, 85, 85).writeKey, false);
+  assert.equal(cylBottomInsetPlan(true, 85, 85, 0, true).writeKey, true);
+  assert.equal(cylBottomInsetPlan(true, 85, 56, 85, true).writeKey, true);
+  assert.equal(cylBottomInsetPlan(true, 85, 0, 85, true).writeKey, true);
+  assert.equal(cylBottomInsetPlan(true, 85, 0, 85, true).callCallback, false);
+  assert.equal(cylBottomInsetPlan(true, -1, undefined, 0, false).writeKey, true);
+  assert.equal(cylBottomInsetPlan(true, 85, 85, 85, true).writeKey, false);
 });
 
 test('a live switch from opt-out to default writes 0 over the value the controller wrote itself', () => {
-  const plan = cylBottomInsetPlan(false, 85, 85, 0);
+  const plan = cylBottomInsetPlan(false, 85, 85, 0, true);
   assert.equal(plan.writeKey, true);
   assert.equal(plan.callCallback, true);
 });
 
 test('a default-mode controller whose value does not change neither writes nor calls', () => {
-  const plan = cylBottomInsetPlan(false, 0, 85, 0);
+  const plan = cylBottomInsetPlan(false, 0, 85, 0, false);
   assert.equal(plan.writeKey, false);
   assert.equal(plan.callCallback, false);
 });
 
 test('a live switch to default never overwrites the value of another controller in the key', () => {
-  const plan = cylBottomInsetPlan(false, 85, 56, 0);
+  const plan = cylBottomInsetPlan(false, 85, 56, 0, true);
   assert.equal(plan.writeKey, false);
   assert.equal(plan.callCallback, true);
 });
@@ -102,7 +102,7 @@ function liveWorld() {
     report(id, draws, inset) {
       if (released.has(id)) { return; }
       const own = cache.has(id) ? cache.get(id) : -1;
-      const plan = cylBottomInsetPlan(draws, own, key, inset);
+      const plan = cylBottomInsetPlan(draws, own, key, inset, owners.some((o) => o.id === id));
       const keyBefore = key;
       cache.set(id, inset);
       seq++;
