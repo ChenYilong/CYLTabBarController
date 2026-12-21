@@ -60,8 +60,10 @@ test('it ticks once per second and finishes exactly', () => {
   c.set(500.4); countdown.refresh();
   c.set(500.9); countdown.refresh();
   assert.equal(countdown.shownSeconds, 3);
+  assert.equal(countdown.remainingSeconds, 3);
   c.set(501.1); countdown.refresh();
   assert.equal(countdown.shownSeconds, 2);
+  assert.equal(countdown.remainingSeconds, 2);
   c.set(503); countdown.refresh();
   assert.equal(countdown.state, CYLCountdownFinished);
   countdown.refresh();

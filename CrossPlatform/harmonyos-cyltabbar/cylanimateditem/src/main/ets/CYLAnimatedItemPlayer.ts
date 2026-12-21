@@ -284,6 +284,39 @@ export interface CYLAnimatedItemPlayback {
    * [CN] 已在 Mate 70 Pro 模拟器验证（2026-12-19，entry 的 ParityBatch1 页面）。未选中条目停留的进度（0...1，对应 iOS / Android `animationRestingProgress`）。缺省为 0。
    */
   restingProgress?: number;
+  /**
+   * [EN] Built and checked on the x86_64 emulator (`ParityBatch5.test`, a Lottie item; the clamp of NaN and Infinity is checked by the Node test only). A change of `holdToken` stops the player at
+   *      `holdProgress` (the driver passes it through `cylAnimatedItemClampProgress`: 0...1, NaN gives 0): `cylAnimatedItemHoldProgress` gives the raw
+   *      value (the resting progress for `stopAnimation()`, 1 for `showAnimationLastFrame()`). Absent = 0. A restart in the same update wins.
+   * [CN] 已编译并在 x86_64 模拟器上验证（`ParityBatch5.test`，Lottie 条目；NaN 与 Infinity 的限制只由 Node 测试验证）。`holdToken` 变化时播放器停在 `holdProgress`（驱动用 `cylAnimatedItemClampProgress` 处理：0...1，NaN 得 0）：
+   *      `cylAnimatedItemHoldProgress` 给出原始值（`stopAnimation()` 为静止进度，`showAnimationLastFrame()` 为 1）。缺省为 0。同一次更新中的重播优先。
+   */
+  holdToken?: number;
+  holdProgress?: number;
+}
+
+/**
+ * [EN] Where a hold stops the player, as iOS: `showAnimationLastFrame()` on progress 1, `stopAnimation()` on the resting
+ *      progress (`animationRestingProgress`). The value is RAW: the playback driver passes it through `cylAnimatedItemClampProgress`
+ *      (0...1, NaN gives 0) on the hold path and on the resting path. Built and checked on the x86_64 emulator (`ParityBatch5.test`): the
+ *      resting progress 0 and 0.5; the clamp of NaN and Infinity is checked by the Node test only.
+ * [CN] 停住时播放器停在哪里，与 iOS 一致：`showAnimationLastFrame()` 停在进度 1，`stopAnimation()` 停在静止进度
+ *      （`animationRestingProgress`）。返回值是原始值：播放驱动用 `cylAnimatedItemClampProgress`（0...1，NaN 得 0）处理它，停住路径与静止路径都用它。
+ *      已编译并在 x86_64 模拟器上验证（`ParityBatch5.test`）：静止进度 0 和 0.5；NaN 与 Infinity 的限制只由 Node 测试验证。
+ */
+export function cylAnimatedItemHoldProgress(lastFrame: boolean, restingProgress: number): number {
+  return lastFrame ? 1 : restingProgress;
+}
+
+/**
+ * [EN] The NaN-safe clamp the playback driver applies to a progress that stops a player, on the hold path and on the resting path (the item view
+ *      uses this helper; the timed player's `stopAtProgress` in this file and the Lottie player (`CYLAnimatedItemLottie.ets`) clamp to 0..1 themselves without handling NaN; the Rive player does not clamp: it treats a progress >= 1 as the end and every other value, NaN included, as not the end): NaN gives 0, otherwise `min(1, max(0, value))` (+Infinity gives 1,
+ *      -Infinity gives 0, as iOS `min(1, max(0, newValue))`). Not exported by the package index.
+ * [CN] 播放驱动对停住播放器的进度使用的、能处理 NaN 的限制，用于停住路径与静止路径（条目视图使用这个辅助函数；本文件中定时播放器的 `stopAtProgress` 与 Lottie 播放器（`CYLAnimatedItemLottie.ets`）各自限制到 0..1，但不处理 NaN；Rive 播放器不做限制：进度 >= 1 视为结束，其余值（包括 NaN）都视为未结束）：NaN 得 0，
+ *      其余为 `min(1, max(0, value))`（+Infinity 得 1，-Infinity 得 0，与 iOS 的 `min(1, max(0, newValue))` 一致）。不由包的 index 导出。
+ */
+export function cylAnimatedItemClampProgress(value: number): number {
+  return Number.isNaN(value) ? 0 : Math.min(1, Math.max(0, value));
 }
 
 /**
@@ -302,7 +335,7 @@ export class CYLAnimatedItemPlaybackDriver {
     if (playback.selected) {
       CYLAnimatedItemPlaybackDriver.playSelected(player, playback);
     } else {
-      player.stopAtProgress(playback.restingProgress ?? 0);
+      player.stopAtProgress(cylAnimatedItemClampProgress(playback.restingProgress ?? 0));
     }
     this.last = CYLAnimatedItemPlaybackDriver.copy(playback);
   }
@@ -314,6 +347,12 @@ export class CYLAnimatedItemPlaybackDriver {
       return;
     }
     this.last = CYLAnimatedItemPlaybackDriver.copy(playback);
+    CYLAnimatedItemPlaybackDriver.applyRate(player, playback, last);
+    CYLAnimatedItemPlaybackDriver.applyPosition(player, playback, last);
+  }
+
+  /** [EN] The speed and the loop flag changed. [CN] 速度与循环标志的变化。 */
+  private static applyRate(player: CYLAnimatedItemPlayer, playback: CYLAnimatedItemPlayback, last: CYLAnimatedItemPlayback): void {
     if (playback.speed !== last.speed) {
       CYLAnimatedItemPlaybackDriver.applySpeed(player, playback.speed);
     }
@@ -325,18 +364,28 @@ export class CYLAnimatedItemPlaybackDriver {
         player.play();
       }
     }
+  }
+
+  /**
+   * [EN] What the player shows next: a restart, then a hold, then the selection, the last-frame flag and the resting progress.
+   * [CN] 播放器接下来显示什么：依次是重播、停住、选中、最后一帧标志与静止进度。
+   */
+  private static applyPosition(player: CYLAnimatedItemPlayer, playback: CYLAnimatedItemPlayback, last: CYLAnimatedItemPlayback): void {
     if (playback.restartToken !== last.restartToken) {
       player.play();
+    } else if ((playback.holdToken ?? 0) !== (last.holdToken ?? 0)) {
+      // [EN] The same clamp as the resting progress (`cylAnimatedItemClampProgress`): 0...1, NaN gives 0, +Infinity gives 1. [CN] 与静止进度相同的限制（`cylAnimatedItemClampProgress`）：0...1，NaN 得 0，+Infinity 得 1。
+      player.stopAtProgress(cylAnimatedItemClampProgress(playback.holdProgress ?? 0));
     } else if (playback.selected !== last.selected) {
       if (playback.selected) {
         CYLAnimatedItemPlaybackDriver.playSelected(player, playback);
       } else {
-        player.stopAtProgress(playback.restingProgress ?? 0);
+        player.stopAtProgress(cylAnimatedItemClampProgress(playback.restingProgress ?? 0));
       }
     } else if (playback.selected && (playback.showsLastFrameWhenSelected === true) !== (last.showsLastFrameWhenSelected === true)) {
       CYLAnimatedItemPlaybackDriver.playSelected(player, playback);
-    } else if (!playback.selected && (playback.restingProgress ?? 0) !== (last.restingProgress ?? 0)) {
-      player.stopAtProgress(playback.restingProgress ?? 0);
+    } else if (!playback.selected && cylAnimatedItemClampProgress(playback.restingProgress ?? 0) !== cylAnimatedItemClampProgress(last.restingProgress ?? 0)) {
+      player.stopAtProgress(cylAnimatedItemClampProgress(playback.restingProgress ?? 0));
     }
   }
 
@@ -368,7 +417,8 @@ export class CYLAnimatedItemPlaybackDriver {
   private static copy(playback: CYLAnimatedItemPlayback): CYLAnimatedItemPlayback {
     return {
       selected: playback.selected, speed: playback.speed, loops: playback.loops, restartToken: playback.restartToken,
-      showsLastFrameWhenSelected: playback.showsLastFrameWhenSelected, restingProgress: playback.restingProgress
+      showsLastFrameWhenSelected: playback.showsLastFrameWhenSelected, restingProgress: playback.restingProgress,
+      holdToken: playback.holdToken, holdProgress: playback.holdProgress
     };
   }
 }

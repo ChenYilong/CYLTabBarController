@@ -59,7 +59,7 @@ state changes (selected, on / off) are in the description; texts are localized (
 
 1. Locate by accessibility text / description or by id. Every control has an id:
    `cyl-tab-<identifier>`, `cyl-plus-button`, `cyl-tab-bar`, `cyl-badge`, `cyl-row-<page>-<rowId>`, `cyl-nav-skin-<page>`,
-   `cyl-back`, `cyl-page-<identifier>`.
+   `cyl-back` (`cyl-all-back`, `cyl-p3-back` to `cyl-p5-back` on the `ParityBatch2to5` and `ParityBatch3` to `ParityBatch5` pages), `cyl-page-<identifier>`.
 2. Act on the element: tap, long press (`longPressDuration`, 500 ms by default), double tap, swipe the page
    (`swipeToSwitchTabEnabled`), and chain steps for complex flows (open a row, act in the pushed page, go back, check
    the tab bar).
