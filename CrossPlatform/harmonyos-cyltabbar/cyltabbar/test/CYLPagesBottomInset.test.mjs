@@ -117,6 +117,8 @@ function liveWorld() {
       if (r.writeKey) { key = r.value; }
     },
     get key() { return key; },
+    // [EN] A write by something that is not a controller. [CN] 由控制器之外的代码写入。
+    set key(value) { key = value; },
     get owners() { return owners; },
     callback(id) { return calls.get(id); },
   };
@@ -440,4 +442,14 @@ test('an owner that only ever reported 0 (Default style) and switches to default
   assert.equal(w.key, 85);
   w.leave(2);
   assert.equal(w.key, 85);
+});
+
+test('a default-mode controller that never was an owner leaves a key written by something that is not a controller, even one equal to its own 0', () => {
+  const w = liveWorld();
+  w.report(1, true, 85);
+  w.report(2, false, 0);
+  w.key = 0;
+  w.report(2, false, 0);
+  assert.equal(w.key, 0);
+  assert.equal(cylBottomInsetPlan(false, 0, 0, 0, false).writeKey, false);
 });
