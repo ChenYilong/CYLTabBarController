@@ -49,7 +49,18 @@ export class CYLAnimatedItemDragState {
         answer = shouldBegin() === true;
       } catch (error) {
         answer = false;
-        onVetoError?.(error instanceof Error ? error : new Error(String(error)));
+        if (error instanceof Error) {
+          onVetoError?.(error);
+        } else {
+          let message: string = 'shouldBeginDrag threw a value that is not an Error';
+          try {
+            message = String(error);
+          } catch (_e) {
+            // [EN] `String` throws for some values (an object without a prototype): the fixed message stays, and the drag is still vetoed.
+            // [CN] 对某些值（没有原型的对象）`String` 会抛出异常：保留固定消息，拖动仍被否决。
+          }
+          onVetoError?.(new Error(message));
+        }
       }
       if (!answer) {
         return false;

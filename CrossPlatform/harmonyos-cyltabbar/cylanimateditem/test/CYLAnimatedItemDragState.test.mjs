@@ -38,6 +38,11 @@ test('a throwing veto reports its error to the caller, once; other answers repor
   assert.equal(errors[0], thrown, 'the same error object');
   assert.equal(d.begin(true, () => { throw 'text'; }, report), false);
   assert.ok(errors[1] instanceof Error && errors[1].message === 'text', 'a non-Error is wrapped');
+  // [EN] `String(value)` throws for an object without a prototype: the drag is still vetoed, with a fixed message.
+  // [CN] 对没有原型的对象 `String(value)` 会抛出异常：拖动仍被否决，使用固定的消息。
+  assert.equal(d.begin(true, () => { throw Object.create(null); }, report), false);
+  assert.ok(errors[2] instanceof Error && errors[2].message === 'shouldBeginDrag threw a value that is not an Error');
+  errors.pop();
   d.begin(true, () => false, report);
   d.begin(true, () => true, report);
   d.begin(false, () => { throw thrown; }, report);
