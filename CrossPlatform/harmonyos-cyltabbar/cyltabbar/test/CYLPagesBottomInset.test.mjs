@@ -453,3 +453,14 @@ test('a default-mode controller that never was an owner leaves a key written by 
   assert.equal(w.key, 0);
   assert.equal(cylBottomInsetPlan(false, 0, 0, 0, false).writeKey, false);
 });
+
+test('a controller that has gone away reports nothing: the key, the registry and its callback stay as they were', () => {
+  const w = liveWorld();
+  w.report(1, true, 85);
+  w.report(2, true, 56);
+  w.leave(2);
+  w.report(2, true, 40);
+  assert.equal(w.key, 85);
+  assert.equal(w.owners.length, 1);
+  assert.equal(w.callback(2), 56);
+});
