@@ -50,6 +50,11 @@ test('cylReportBottomOverlayInset: a released controller returns first, and the 
   ]);
 });
 
+test('the released flag starts false and only aboutToDisappear assigns it', () => {
+  assert.equal(lines.filter((line) => line.trim() === 'private cylInsetReleased: boolean = false;').length, 1);
+  assert.equal(lines.join('\n').match(/cylInsetReleased\s*=(?!=)/g)?.length, 1);
+});
+
 test('aboutToDisappear: the released flag is set before the release, and the release writes what it decides', () => {
   const statements = body('aboutToDisappear(): void {');
   const flag = statements.indexOf('this.cylInsetReleased = true;');
