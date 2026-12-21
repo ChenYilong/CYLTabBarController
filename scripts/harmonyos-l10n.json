@@ -275,7 +275,10 @@
     "Once": "Once",
     "Lottie item that plays once": "Lottie item that plays once",
     "a third item that plays once and shows its image when the animation ends": "a third item that plays once and shows its image when the animation ends",
-    "onAnimationEnd calls": "onAnimationEnd calls"
+    "onAnimationEnd calls": "onAnimationEnd calls",
+    "a GIF item and an SVGA item, selected and looping": "a GIF item and an SVGA item, selected and looping",
+    "GIF item": "GIF item",
+    "SVGA item": "SVGA item"
   },
   "zh-Hans": {
     "Previous tab (cyl_selectPreviousTab, issue #535)": "上一个 Tab（cyl_selectPreviousTab，issue #535）",
@@ -553,7 +556,10 @@
     "Once": "一次",
     "Lottie item that plays once": "只播放一次的 Lottie 条目",
     "a third item that plays once and shows its image when the animation ends": "第三个条目：只播放一次，动画结束时显示图片",
-    "onAnimationEnd calls": "onAnimationEnd 的调用次数"
+    "onAnimationEnd calls": "onAnimationEnd 的调用次数",
+    "a GIF item and an SVGA item, selected and looping": "一个 GIF 条目与一个 SVGA 条目，选中并循环播放",
+    "GIF item": "GIF 条目",
+    "SVGA item": "SVGA 条目"
   },
   "zh-Hant": {
     "Previous tab (cyl_selectPreviousTab, issue #535)": "上一個 Tab（cyl_selectPreviousTab，issue #535）",
@@ -662,7 +668,10 @@
     "Once": "一次",
     "Lottie item that plays once": "只播放一次的 Lottie 條目",
     "a third item that plays once and shows its image when the animation ends": "第三個條目：只播放一次，動畫結束時顯示圖片",
-    "onAnimationEnd calls": "onAnimationEnd 的呼叫次數"
+    "onAnimationEnd calls": "onAnimationEnd 的呼叫次數",
+    "a GIF item and an SVGA item, selected and looping": "一個 GIF 項目與一個 SVGA 項目，已選取並循環播放",
+    "GIF item": "GIF 項目",
+    "SVGA item": "SVGA 項目"
   },
   "de": {
     "Previous tab (cyl_selectPreviousTab, issue #535)": "Vorheriger Tab (cyl_selectPreviousTab, issue #535)",

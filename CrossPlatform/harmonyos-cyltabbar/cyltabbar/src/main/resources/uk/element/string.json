@@ -305,6 +305,10 @@
       "value": "Переворот ×2"
     },
     {
+      "name": "cyl_l10n_578053c70095",
+      "value": "GIF item"
+    },
+    {
       "name": "cyl_l10n_c5d4cd682981",
       "value": "Значок GIF"
     },
@@ -717,6 +721,10 @@
       "value": "Значки вкладок SVGA (файл конфігурації)"
     },
     {
+      "name": "cyl_l10n_1a766021ecc8",
+      "value": "SVGA item"
+    },
+    {
       "name": "cyl_l10n_b5fcd68edd9f",
       "value": "Масштабування (безперервно)"
     },
@@ -891,6 +899,10 @@
     {
       "name": "cyl_l10n_c44b7c4d0973",
       "value": "Weak reference: %@"
+    },
+    {
+      "name": "cyl_l10n_ec373c9e40a5",
+      "value": "a GIF item and an SVGA item, selected and looping"
     },
     {
       "name": "cyl_l10n_c6d27d953da9",

@@ -305,6 +305,10 @@
       "value": "翻转 ×2"
     },
     {
+      "name": "cyl_l10n_578053c70095",
+      "value": "GIF 条目"
+    },
+    {
       "name": "cyl_l10n_c5d4cd682981",
       "value": "GIF 动图图标"
     },
@@ -717,6 +721,10 @@
       "value": "SVGA Tab 图标（配置文件）"
     },
     {
+      "name": "cyl_l10n_1a766021ecc8",
+      "value": "SVGA 条目"
+    },
+    {
       "name": "cyl_l10n_b5fcd68edd9f",
       "value": "缩放（持续）"
     },
@@ -891,6 +899,10 @@
     {
       "name": "cyl_l10n_c44b7c4d0973",
       "value": "弱引用：%@"
+    },
+    {
+      "name": "cyl_l10n_ec373c9e40a5",
+      "value": "一个 GIF 条目与一个 SVGA 条目，选中并循环播放"
     },
     {
       "name": "cyl_l10n_c6d27d953da9",

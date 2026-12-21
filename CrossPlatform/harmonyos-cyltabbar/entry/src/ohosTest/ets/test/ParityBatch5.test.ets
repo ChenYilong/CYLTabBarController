@@ -84,6 +84,35 @@ async function cylRestartOnceUntilEnded(driver: Driver): Promise<void> {
 }
 
 /**
+ * [EN] For the `gif` or `svga` item: waits (up to about 5 s) for its player, presses Last frame (progress 1, not playing), then Stop (progress 0, not
+ *      playing). The progress going from 1 to 0 shows that each call applied, whatever state an earlier case left. UNVERIFIED (static, 2026-12-21).
+ * [CN] 针对 `gif` 或 `svga` 条目：等待其播放器（最多约 5 秒），点击“最后一帧”（进度 1，不播放），再点击“停止”（进度 0，不播放）。
+ *      进度从 1 变为 0 说明两次调用都生效，与之前用例留下的状态无关。未验证（静态编写，2026-12-21）。
+ */
+async function cylLastFrameThenStop(driver: Driver, kind: string): Promise<void> {
+  let ready = Number(await cylText(driver, `cyl-p5-${kind}-progress`));
+  for (let waited = 0; !Number.isFinite(ready) && waited < 5000; waited += 200) {
+    await driver.delayMs(200);
+    ready = Number(await cylText(driver, `cyl-p5-${kind}-progress`));
+  }
+  cylExpect(`the ${kind} item has a player with a progress`, Number.isFinite(ready), `progress ${ready}`);
+  await cylClick(driver, `cyl-p5-${kind}-last`);
+  await driver.delayMs(800);
+  const last = await cylProgress(driver, `cyl-p5-${kind}-progress`);
+  const playingLast = await cylText(driver, `cyl-p5-${kind}-playing`);
+  console.info(`[ParityBatch5] ${kind} after showAnimationLastFrame(): progress ${last}, playing ${playingLast}`);
+  cylExpect(`${kind}: the last frame is shown`, last >= 0.95, `progress ${last}`);
+  expect(playingLast).assertEqual('false');
+  await cylClick(driver, `cyl-p5-${kind}-stop`);
+  await driver.delayMs(800);
+  const stopped = await cylProgress(driver, `cyl-p5-${kind}-progress`);
+  const playingStopped = await cylText(driver, `cyl-p5-${kind}-playing`);
+  console.info(`[ParityBatch5] ${kind} after stopAnimation(): progress ${stopped}, playing ${playingStopped}`);
+  cylExpect(`${kind}: stopped on progress 0`, Math.abs(stopped) <= 0.05, `progress ${stopped}`);
+  expect(playingStopped).assertEqual('false');
+}
+
+/**
  * [EN] `CYLAnimatedItemController.stopAnimation()`, `showAnimationLastFrame()` and `restartAnimation()`. The page,
  *      the fixture page `testability/pages/ParityBatch5` of the ohosTest module (it shows the entry app's demo content in the test ability's window), shows the progress and the playing flag of the engine players of two selected, looping
  *      Lottie items: one with `animationRestingProgress` 0.5 (`cyl-p5-*`) and one without (`cyl-p5-plain-*`, resting 0); this suite presses the
@@ -202,6 +231,18 @@ export default function parityBatch5Test() {
       const still = cylOnceImageOpacity();
       console.info(`[ParityBatch5] play-once item after stopAnimation(): still image opacity ${still}`);
       cylExpect('after stopAnimation(): the animation is shown again, the still image is hidden', still <= 0.01, `still image opacity ${still}`);
+      done();
+    });
+
+    it('a GIF item shows its last frame and stops on 0', 0, async (done: Function) => {
+      const driver = await cylOpenBatch5();
+      await cylLastFrameThenStop(driver, 'gif');
+      done();
+    });
+
+    it('a SVGA item shows its last frame and stops on 0', 0, async (done: Function) => {
+      const driver = await cylOpenBatch5();
+      await cylLastFrameThenStop(driver, 'svga');
       done();
     });
   });

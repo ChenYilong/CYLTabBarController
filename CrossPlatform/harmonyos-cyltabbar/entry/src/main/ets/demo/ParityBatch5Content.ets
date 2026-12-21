@@ -1,5 +1,7 @@
 import { CYLLocalizedString } from 'cyl-tab-bar-controller';
-import { CYLAnimatedItemController, CYLAnimatedItemEngines, CYLAnimatedItemPlayer, CYLAnimatedItemView } from 'cyl-animated-item';
+import {
+  CYLAnimatedItemController, CYLAnimatedItemEngines, CYLAnimatedItemGIF, CYLAnimatedItemPlayer, CYLAnimatedItemSVGA, CYLAnimatedItemView
+} from 'cyl-animated-item';
 
 /**
  * [EN] HarmonyOS parity batch 5: `stopAnimation()` and `showAnimationLastFrame()` of `CYLAnimatedItemController`. A selected,
@@ -11,6 +13,8 @@ import { CYLAnimatedItemController, CYLAnimatedItemEngines, CYLAnimatedItemPlaye
  *      A third, selected Lottie item plays once (`animationLoops` off) and shows its still image when the pass ends (`showsImageWhenAnimationEnds`); the page counts its `onAnimationEnd` calls (id `cyl-p5-once-ends`), and its
  *      buttons (ids `cyl-p5-once-stop`, `cyl-p5-once-last`, `cyl-p5-once-restart`) call the same three controller methods.
  *      The labels `cyl-p5-progress`, `cyl-p5-playing`, `cyl-p5-plain-progress`, `cyl-p5-plain-playing` and `cyl-p5-once-ends` carry machine-readable English text on purpose (the ohosTest parses it). They are not marked `accessibilityLevel('no')`: on the emulator the UI driver reads a label marked that way as empty text.
+ *      A GIF item and an SVGA item (ids `cyl-p5-gif-*`, `cyl-p5-svga-*`; selected, looping) have the same two labels and the buttons for `stopAnimation()` and
+ *      `showAnimationLastFrame()`: UNVERIFIED (static, 2026-12-21).
  *      Shown by pages/ParityBatch5 (`cylScreen parity-batch-5`) and by the ohosTest fixture page; `ParityBatch5.test` drives it with the UI driver.
  * [CN] 鸿蒙对等批次 5：`CYLAnimatedItemController` 的 `stopAnimation()` 与 `showAnimationLastFrame()`。一个选中、循环播放的 Lottie 条目，
  *      `animationRestingProgress` 为 0.5；页面保存条目的引擎播放器（`onAnimationPlayer`），每 200 ms 把其 `progress` 与 `isPlaying` 轮询写入标签
@@ -21,6 +25,8 @@ import { CYLAnimatedItemController, CYLAnimatedItemEngines, CYLAnimatedItemPlaye
  *      第三个选中的 Lottie 条目只播放一次（`animationLoops` 关闭），播放结束时显示静态图片（`showsImageWhenAnimationEnds`）；页面统计其 `onAnimationEnd` 的调用次数（id `cyl-p5-once-ends`），
  *      其按钮（id `cyl-p5-once-stop`、`cyl-p5-once-last`、`cyl-p5-once-restart`）调用同样的三个控制器方法。
  *      标签 `cyl-p5-progress`、`cyl-p5-playing`、`cyl-p5-plain-progress`、`cyl-p5-plain-playing` 与 `cyl-p5-once-ends` 有意携带可由机器解析的英文文字（ohosTest 会解析它）。它们没有标记 `accessibilityLevel('no')`：在模拟器上，UI 驱动把这样标记的标签读成空文字。
+ *      另有一个 GIF 条目与一个 SVGA 条目（id `cyl-p5-gif-*`、`cyl-p5-svga-*`；选中、循环播放），带同样的两个标签以及调用 `stopAnimation()` 和
+ *      `showAnimationLastFrame()` 的按钮：未验证（静态编写，2026-12-21）。
  *      由 pages/ParityBatch5（`cylScreen parity-batch-5`）与 ohosTest 的夹具页面显示；`ParityBatch5.test`用 UI 驱动操作它。
  */
 @Component
@@ -31,6 +37,14 @@ export struct ParityBatch5Content {
   @State plainPlaying: string = '?';
   @State onceEnds: number = 0;
   @State log: string = '';
+  @State gifProgress: string = 'no player';
+  @State gifPlaying: string = '?';
+  @State svgaProgress: string = 'no player';
+  @State svgaPlaying: string = '?';
+  private gifController: CYLAnimatedItemController = new CYLAnimatedItemController();
+  private gifPlayer: CYLAnimatedItemPlayer | undefined = undefined;
+  private svgaController: CYLAnimatedItemController = new CYLAnimatedItemController();
+  private svgaPlayer: CYLAnimatedItemPlayer | undefined = undefined;
   private controller: CYLAnimatedItemController = new CYLAnimatedItemController();
   private player: CYLAnimatedItemPlayer | undefined = undefined;
   private plainController: CYLAnimatedItemController = new CYLAnimatedItemController();
@@ -40,6 +54,8 @@ export struct ParityBatch5Content {
 
   aboutToAppear(): void {
     CYLAnimatedItemEngines.register('Lottie');
+    CYLAnimatedItemGIF.register();
+    CYLAnimatedItemSVGA.register();
     this.timer = setInterval(() => this.poll(), 200);
   }
 
@@ -66,6 +82,18 @@ export struct ParityBatch5Content {
       this.plainProgress = plainValue === undefined ? 'none' : plainValue.toFixed(2);
       this.plainPlaying = `${plain.isPlaying}`;
     }
+    this.gifProgress = this.progressText(this.gifPlayer);
+    this.gifPlaying = this.gifPlayer === undefined ? '?' : `${this.gifPlayer.isPlaying}`;
+    this.svgaProgress = this.progressText(this.svgaPlayer);
+    this.svgaPlaying = this.svgaPlayer === undefined ? '?' : `${this.svgaPlayer.isPlaying}`;
+  }
+
+  private progressText(player: CYLAnimatedItemPlayer | undefined): string {
+    if (player === undefined) {
+      return 'no player';
+    }
+    const value = player.progress;
+    return value === undefined ? 'none' : value.toFixed(2);
   }
 
   private note(text: string): void {
@@ -187,6 +215,74 @@ export struct ParityBatch5Content {
         .accessibilityGroup(true)
         .accessibilityText(`${CYLLocalizedString('onAnimationEnd calls')}: ${this.onceEnds}`)
         .width('100%').padding({ left: 16 }).margin({ top: 12 })
+        Text(CYLLocalizedString('a GIF item and an SVGA item, selected and looping')).fontSize(13)
+          .fontColor($r('app.color.cyl_inset_caption')).margin({ top: 16, bottom: 8 })
+        CYLAnimatedItemView({
+          itemTitle: 'GIF', itemAccessibilityText: CYLLocalizedString('GIF item'), image: $r('app.media.startIcon'), animationUrl: 'gif/cyl_tab_sample_animated.gif',
+          iconSize: 96, isItemSelected: true, animationLoops: true, controller: this.gifController,
+          onAnimationPlayer: (player: CYLAnimatedItemPlayer | undefined) => {
+            this.gifPlayer = player;
+          },
+        })
+          .id('cyl-p5-gif-item')
+        Row({ space: 8 }) {
+          Button(CYLLocalizedString('Stop')).accessibilityText(`GIF: ${CYLLocalizedString('Stop')}`).accessibilityDescription(CYLLocalizedString('Calls stopAnimation()')).id('cyl-p5-gif-stop').onClick(() => {
+            this.gifController.stopAnimation();
+            this.note('gif stopAnimation()');
+          })
+          Button(CYLLocalizedString('Last frame')).accessibilityText(`GIF: ${CYLLocalizedString('Last frame')}`).accessibilityDescription(CYLLocalizedString('Calls showAnimationLastFrame()')).id('cyl-p5-gif-last').onClick(() => {
+            this.gifController.showAnimationLastFrame();
+            this.note('gif showAnimationLastFrame()');
+          })
+        }
+        .margin({ top: 12 })
+        Row() {
+          Text(CYLLocalizedString('player.progress')).fontSize(14).width(170).fontColor($r('app.color.cyl_label'))
+          Text(this.gifProgress).fontSize(14).fontWeight(FontWeight.Bold).fontColor($r('app.color.cyl_label')).id('cyl-p5-gif-progress')
+        }
+        .accessibilityGroup(true)
+        .accessibilityText(`GIF ${CYLLocalizedString('player.progress')}: ${this.gifProgress}`)
+        .width('100%').padding({ left: 16 }).margin({ top: 12 })
+        Row() {
+          Text(CYLLocalizedString('player.isPlaying')).fontSize(14).width(170).fontColor($r('app.color.cyl_label'))
+          Text(this.gifPlaying).fontSize(14).fontWeight(FontWeight.Bold).fontColor($r('app.color.cyl_label')).id('cyl-p5-gif-playing')
+        }
+        .accessibilityGroup(true)
+        .accessibilityText(`GIF ${CYLLocalizedString('player.isPlaying')}: ${this.gifPlaying}`)
+        .width('100%').padding({ left: 16 })
+        CYLAnimatedItemView({
+          itemTitle: 'SVGA', itemAccessibilityText: CYLLocalizedString('SVGA item'), image: $r('app.media.startIcon'), animationUrl: 'svga/tab_home.svga',
+          iconSize: 96, isItemSelected: true, animationLoops: true, controller: this.svgaController,
+          onAnimationPlayer: (player: CYLAnimatedItemPlayer | undefined) => {
+            this.svgaPlayer = player;
+          },
+        })
+          .id('cyl-p5-svga-item')
+        Row({ space: 8 }) {
+          Button(CYLLocalizedString('Stop')).accessibilityText(`SVGA: ${CYLLocalizedString('Stop')}`).accessibilityDescription(CYLLocalizedString('Calls stopAnimation()')).id('cyl-p5-svga-stop').onClick(() => {
+            this.svgaController.stopAnimation();
+            this.note('svga stopAnimation()');
+          })
+          Button(CYLLocalizedString('Last frame')).accessibilityText(`SVGA: ${CYLLocalizedString('Last frame')}`).accessibilityDescription(CYLLocalizedString('Calls showAnimationLastFrame()')).id('cyl-p5-svga-last').onClick(() => {
+            this.svgaController.showAnimationLastFrame();
+            this.note('svga showAnimationLastFrame()');
+          })
+        }
+        .margin({ top: 12 })
+        Row() {
+          Text(CYLLocalizedString('player.progress')).fontSize(14).width(170).fontColor($r('app.color.cyl_label'))
+          Text(this.svgaProgress).fontSize(14).fontWeight(FontWeight.Bold).fontColor($r('app.color.cyl_label')).id('cyl-p5-svga-progress')
+        }
+        .accessibilityGroup(true)
+        .accessibilityText(`SVGA ${CYLLocalizedString('player.progress')}: ${this.svgaProgress}`)
+        .width('100%').padding({ left: 16 }).margin({ top: 12 })
+        Row() {
+          Text(CYLLocalizedString('player.isPlaying')).fontSize(14).width(170).fontColor($r('app.color.cyl_label'))
+          Text(this.svgaPlaying).fontSize(14).fontWeight(FontWeight.Bold).fontColor($r('app.color.cyl_label')).id('cyl-p5-svga-playing')
+        }
+        .accessibilityGroup(true)
+        .accessibilityText(`SVGA ${CYLLocalizedString('player.isPlaying')}: ${this.svgaPlaying}`)
+        .width('100%').padding({ left: 16 })
         // [EN] The page ends with this 500 vp spacer, so no label that a case reads is within the last 500 vp of the scrolled content. [CN] 页面以这个 500 vp 的空白块结束，所以用例读取的标签都不在滚动内容最后的 500 vp 之内。
         Column().width('100%').height(500).accessibilityLevel('no')
       }
