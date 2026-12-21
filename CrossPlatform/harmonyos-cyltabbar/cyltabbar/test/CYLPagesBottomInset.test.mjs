@@ -88,17 +88,50 @@ test('a live switch to default never overwrites the value of another controller 
   assert.equal(plan.callCallback, true);
 });
 
-// [EN] A model of the shared key and the registry, driven the way the controller drives them. [CN] 共享键与注册表的模型，驱动方式与控制器相同。
-function world() {
+// [EN] A model that mirrors `cylReportBottomOverlayInset` and `aboutToDisappear` of the controller (CYLInsetReportGuard.test.mjs pins their source
+//      text): the plan, the registry, the key, and a released controller that reports nothing.
+// [CN] 镜像控制器的 `cylReportBottomOverlayInset` 与 `aboutToDisappear`（CYLInsetReportGuard.test.mjs 钉住其源码）：计划、注册表、键，以及释放后不再报告的控制器。
+function liveWorld() {
   let owners = [];
   let seq = 0;
   let key;
+  const cache = new Map();
+  const calls = new Map();
+  const released = new Set();
   return {
-    optOut(id, inset) { key = inset; seq++; owners = cylInsetOwnersNote(owners, id, inset, seq, true, true); },
-    defaultMode(id) { if (key === undefined) { key = 0; } seq++; owners = cylInsetOwnersNote(owners, id, 0, seq, false, true); },
-    leave(id) { const r = cylInsetOwnersRelease(owners, id, key); owners = r.owners; if (r.writeKey) { key = r.value; } },
+    report(id, draws, inset) {
+      if (released.has(id)) { return; }
+      const own = cache.has(id) ? cache.get(id) : -1;
+      const plan = cylBottomInsetPlan(draws, own, key, inset);
+      const keyBefore = key;
+      cache.set(id, inset);
+      seq++;
+      owners = cylInsetOwnersNote(owners, id, inset, seq, draws, true);
+      if (plan.writeKey) { key = cylInsetKeyValue(draws, keyBefore, inset, owners); }
+      if (plan.callCallback) { calls.set(id, inset); }
+    },
+    leave(id) {
+      released.add(id);
+      const r = cylInsetOwnersRelease(owners, id, key);
+      owners = r.owners;
+      if (r.writeKey) { key = r.value; }
+    },
     get key() { return key; },
     get owners() { return owners; },
+    callback(id) { return calls.get(id); },
+  };
+}
+
+// [EN] The short form of `liveWorld` (below): every report goes through the plan, the registry and the key helpers, so no case asserts a key value it
+//      wrote itself. [CN] `liveWorld`(见下文)的简写：每次报告都经过计划、注册表与键的辅助函数，因此没有用例断言它自己写入的键值。
+function world() {
+  const w = liveWorld();
+  return {
+    optOut(id, inset) { w.report(id, true, inset); },
+    defaultMode(id) { w.report(id, false, 0); },
+    leave(id) { w.leave(id); },
+    get key() { return w.key; },
+    get owners() { return w.owners; },
   };
 }
 
@@ -227,29 +260,6 @@ test('the middle of three owners leaving while the key holds the newest value le
   assert.equal(w.owners.length, 2);
 });
 
-// [EN] A model driven the way the controller drives the plan, the registry and the key at every report. [CN] 与控制器相同的方式驱动计划、注册表与键的模型。
-function liveWorld() {
-  let owners = [];
-  let seq = 0;
-  let key;
-  const cache = new Map();
-  const calls = new Map();
-  return {
-    report(id, draws, inset) {
-      const own = cache.has(id) ? cache.get(id) : -1;
-      const plan = cylBottomInsetPlan(draws, own, key, inset);
-      const keyBefore = key;
-      cache.set(id, inset);
-      seq++;
-      owners = cylInsetOwnersNote(owners, id, inset, seq, draws, true);
-      if (plan.writeKey) { key = cylInsetKeyValue(draws, keyBefore, inset, owners); }
-      if (plan.callCallback) { calls.set(id, inset); }
-    },
-    get key() { return key; },
-    callback(id) { return calls.get(id); },
-  };
-}
-
 test('a live switch to default writes the value of the newest surviving owner, the callback still gets 0', () => {
   const w = liveWorld();
   w.report(2, true, 56);
@@ -358,4 +368,54 @@ test('the release guard: an absent key is not created by a release', () => {
   const r = cylInsetOwnersRelease(owners, 1, undefined);
   assert.equal(r.writeKey, false);
   assert.equal(r.owners.length, 0);
+});
+
+test('three controllers: A re-reports, then C comes and leaves, the key goes back to A and not to B', () => {
+  const w = world();
+  w.optOut(1, 85);
+  w.optOut(2, 56);
+  w.optOut(1, 85);
+  w.optOut(3, 40);
+  w.leave(3);
+  assert.equal(w.key, 85);
+});
+
+test('a zero-valued newest survivor is restored as 0, not skipped', () => {
+  const w = world();
+  w.optOut(1, 85);
+  w.optOut(2, 0);
+  w.optOut(3, 40);
+  w.leave(3);
+  assert.equal(w.key, 0);
+});
+
+test('the older controller reports again after the newer one: the last writer has the key, and its release gives it back', () => {
+  const w = world();
+  w.optOut(1, 85);
+  w.optOut(2, 56);
+  w.optOut(1, 85);
+  assert.equal(w.key, 85);
+  w.optOut(2, 0);
+  assert.equal(w.key, 0);
+  w.optOut(1, 85);
+  assert.equal(w.key, 85);
+  w.leave(1);
+  assert.equal(w.key, 0);
+});
+
+test('the release guard: a foreign value lower than the owner value is left alone, for a zero owner too', () => {
+  const owners = cylInsetOwnersNote(cylInsetOwnersNote([], 1, 85, 1, true, true), 2, 56, 2, true, true);
+  assert.equal(cylInsetOwnersRelease(owners, 2, 10).writeKey, false);
+  const zero = cylInsetOwnersNote(owners, 3, 0, 3, true, true);
+  assert.equal(cylInsetOwnersRelease(zero, 3, 10).writeKey, false);
+  assert.equal(cylInsetOwnersRelease(zero, 3, 70).writeKey, false);
+});
+
+test('note does not change the registry it was given', () => {
+  const owners = cylInsetOwnersNote([], 1, 85, 1, true, true);
+  const before = JSON.stringify(owners);
+  cylInsetOwnersNote(owners, 1, 56, 2, true, true);
+  cylInsetOwnersNote(owners, 2, 40, 3, true, true);
+  cylInsetOwnersNote(owners, 1, 0, 4, false, true);
+  assert.equal(JSON.stringify(owners), before);
 });
