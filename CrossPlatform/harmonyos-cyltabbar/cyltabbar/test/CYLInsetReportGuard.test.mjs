@@ -40,7 +40,7 @@ test('cylReportBottomOverlayInset: a released controller returns first, and the 
     'const plan = cylBottomInsetPlan(this.drawsPagesUnderTabBar, this.cylReportedBottomInset, keyValue, inset, wasOwner);',
     'this.cylReportedBottomInset = inset;',
     'cylInsetWriteCounter++;',
-    'cylInsetOwners = cylInsetOwnersNote(cylInsetOwners, this.cylInsetOwnerId, inset, cylInsetWriteCounter, this.drawsPagesUnderTabBar, !this.cylInsetReleased);',
+    'cylInsetOwners = cylInsetOwnersNote(cylInsetOwners, this.cylInsetOwnerId, inset, cylInsetWriteCounter, this.drawsPagesUnderTabBar);',
     'if (plan.writeKey) {',
     'AppStorage.setOrCreate<number>(CYLBottomOverlayInsetStorageKey, cylInsetKeyValue(this.drawsPagesUnderTabBar, keyValue, inset, cylInsetOwners));',
     '}',

@@ -93,15 +93,12 @@ export interface CYLInsetRelease {
  * [EN] Records a report of the controller `id` in the registry of owners and returns the new registry (the given one is not changed). An opt-out controller
  *      (`drawsPagesUnder` true) owns its value with the report sequence number `seq`, also when the value is 0 (a hidden bar, or the first report before the
  *      first layout), so that its release gives the key back to the newest owner that is still alive. A default-mode controller owns nothing and is removed. A
- *      controller that is no longer `alive` (it went away) changes nothing, so a report that arrives late cannot register it again.
+ *      controller that has gone away does not call this: its report returns first.
  * [CN] 在拥有者注册表中记录控制器 `id` 的一次报告并返回新的注册表（传入的不被修改）。开启 `drawsPagesUnderTabBar` 的控制器（`drawsPagesUnder` 为 true）以报告序号 `seq`
  *      拥有它的值，值为 0 时也一样（TabBar 隐藏，或第一次布局之前的第一次报告），因此它消失时键回到仍存活的最近拥有者的值。默认模式的控制器不拥有任何值，
- *      会被移除。已不再 `alive`（已消失）的控制器不改变任何东西，因此迟到的报告不会让它再次登记。
+ *      会被移除。已消失的控制器不会调用它：它的报告先行返回。
  */
-export function cylInsetOwnersNote(owners: CYLInsetOwner[], id: number, inset: number, seq: number, drawsPagesUnder: boolean, alive: boolean): CYLInsetOwner[] {
-  if (!alive) {
-    return owners;
-  }
+export function cylInsetOwnersNote(owners: CYLInsetOwner[], id: number, inset: number, seq: number, drawsPagesUnder: boolean): CYLInsetOwner[] {
   const rest: CYLInsetOwner[] = owners.filter((owner: CYLInsetOwner): boolean => owner.id !== id);
   if (drawsPagesUnder) {
     rest.push({ id: id, value: Math.max(0, inset), seq: seq });
