@@ -28,6 +28,10 @@
   //      （页面与演示内容使用的 Lottie 文件；缺少它，这些 Lottie 项没有动画文件）和 base/media/startIcon.png（demo/ParityBatch2Content、ParityBatch3Content、ParityBatch5Content
   //      以及 ohosTest 页面 Index.ets 中的 `$r('app.media.startIcon')`，还有 src/ohosTest/module.json5 中作为 icon 与 startWindowIcon 的 `$media:startIcon`；缺少它，这些引用在本仓库中没有对应的文件）。
   //      ohosTest target 列出 src/ohosTest/resources 与 src/shared/resources，不列出 src/main/resources，所以图标放在 shared 中。列出目录的 target 会替换其默认目录，因此每个 target 也要列出自己的目录。
+  // [EN] src/ohosTest/resources/rawfile holds copies of svga/tab_home.svga and gif/cyl_tab_sample_animated.gif from src/main, for the GIF and SVGA items of
+  //      ParityBatch5 (UNVERIFIED, static, 2026-12-21).
+  // [CN] src/ohosTest/resources/rawfile 保存 src/main 中 svga/tab_home.svga 与 gif/cyl_tab_sample_animated.gif 的副本，供 ParityBatch5 的 GIF 与 SVGA 条目使用
+  //      （未验证，静态编写，2026-12-21）。
   "targets": [
     { "name": "default", "resource": { "directories": ["./src/main/resources", "./src/shared/resources"] } },
     { "name": "ohosTest", "resource": { "directories": ["./src/ohosTest/resources", "./src/shared/resources"] } },

@@ -13,8 +13,8 @@ import {
  *      A third, selected Lottie item plays once (`animationLoops` off) and shows its still image when the pass ends (`showsImageWhenAnimationEnds`); the page counts its `onAnimationEnd` calls (id `cyl-p5-once-ends`), and its
  *      buttons (ids `cyl-p5-once-stop`, `cyl-p5-once-last`, `cyl-p5-once-restart`) call the same three controller methods.
  *      The labels `cyl-p5-progress`, `cyl-p5-playing`, `cyl-p5-plain-progress`, `cyl-p5-plain-playing` and `cyl-p5-once-ends` carry machine-readable English text on purpose (the ohosTest parses it). They are not marked `accessibilityLevel('no')`: on the emulator the UI driver reads a label marked that way as empty text.
- *      A GIF item and an SVGA item (ids `cyl-p5-gif-*`, `cyl-p5-svga-*`; selected, looping) have the same two labels and the buttons for `stopAnimation()` and
- *      `showAnimationLastFrame()`: UNVERIFIED (static, 2026-12-21).
+ *      A GIF item and an SVGA item (ids `cyl-p5-gif-*`, `cyl-p5-svga-*`; selected, looping) have the same two labels and the buttons for `stopAnimation()`,
+ *      `showAnimationLastFrame()` and `restartAnimation()`: UNVERIFIED (static, 2026-12-21).
  *      Shown by pages/ParityBatch5 (`cylScreen parity-batch-5`) and by the ohosTest fixture page; `ParityBatch5.test` drives it with the UI driver.
  * [CN] 鸿蒙对等批次 5：`CYLAnimatedItemController` 的 `stopAnimation()` 与 `showAnimationLastFrame()`。一个选中、循环播放的 Lottie 条目，
  *      `animationRestingProgress` 为 0.5；页面保存条目的引擎播放器（`onAnimationPlayer`），每 200 ms 把其 `progress` 与 `isPlaying` 轮询写入标签
@@ -25,8 +25,8 @@ import {
  *      第三个选中的 Lottie 条目只播放一次（`animationLoops` 关闭），播放结束时显示静态图片（`showsImageWhenAnimationEnds`）；页面统计其 `onAnimationEnd` 的调用次数（id `cyl-p5-once-ends`），
  *      其按钮（id `cyl-p5-once-stop`、`cyl-p5-once-last`、`cyl-p5-once-restart`）调用同样的三个控制器方法。
  *      标签 `cyl-p5-progress`、`cyl-p5-playing`、`cyl-p5-plain-progress`、`cyl-p5-plain-playing` 与 `cyl-p5-once-ends` 有意携带可由机器解析的英文文字（ohosTest 会解析它）。它们没有标记 `accessibilityLevel('no')`：在模拟器上，UI 驱动把这样标记的标签读成空文字。
- *      另有一个 GIF 条目与一个 SVGA 条目（id `cyl-p5-gif-*`、`cyl-p5-svga-*`；选中、循环播放），带同样的两个标签以及调用 `stopAnimation()` 和
- *      `showAnimationLastFrame()` 的按钮：未验证（静态编写，2026-12-21）。
+ *      另有一个 GIF 条目与一个 SVGA 条目（id `cyl-p5-gif-*`、`cyl-p5-svga-*`；选中、循环播放），带同样的两个标签以及调用 `stopAnimation()`、
+ *      `showAnimationLastFrame()` 和 `restartAnimation()` 的按钮：未验证（静态编写，2026-12-21）。
  *      由 pages/ParityBatch5（`cylScreen parity-batch-5`）与 ohosTest 的夹具页面显示；`ParityBatch5.test`用 UI 驱动操作它。
  */
 @Component
@@ -234,6 +234,10 @@ export struct ParityBatch5Content {
             this.gifController.showAnimationLastFrame();
             this.note('gif showAnimationLastFrame()');
           })
+          Button(CYLLocalizedString('Restart')).accessibilityText(`GIF: ${CYLLocalizedString('Restart')}`).accessibilityDescription(CYLLocalizedString('Calls restartAnimation()')).id('cyl-p5-gif-restart').onClick(() => {
+            this.gifController.restartAnimation();
+            this.note('gif restartAnimation()');
+          })
         }
         .margin({ top: 12 })
         Row() {
@@ -266,6 +270,10 @@ export struct ParityBatch5Content {
           Button(CYLLocalizedString('Last frame')).accessibilityText(`SVGA: ${CYLLocalizedString('Last frame')}`).accessibilityDescription(CYLLocalizedString('Calls showAnimationLastFrame()')).id('cyl-p5-svga-last').onClick(() => {
             this.svgaController.showAnimationLastFrame();
             this.note('svga showAnimationLastFrame()');
+          })
+          Button(CYLLocalizedString('Restart')).accessibilityText(`SVGA: ${CYLLocalizedString('Restart')}`).accessibilityDescription(CYLLocalizedString('Calls restartAnimation()')).id('cyl-p5-svga-restart').onClick(() => {
+            this.svgaController.restartAnimation();
+            this.note('svga restartAnimation()');
           })
         }
         .margin({ top: 12 })

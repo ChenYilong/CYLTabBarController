@@ -8,10 +8,11 @@ import { CYLAnimatedItemRive } from 'cyl-animated-item-rive';
  *      per file type, each pointed at a file that does not exist. SVGA, Lottie and Rive have their engine registered (SVGA by
  *      cyltabbar by default), so the engine reports the missing file ("not found"); GIF and PAG have none registered here, so the
  *      item reports "engine library missing"; a file of no known type reports "decode failed". Each line shows the item callback
- *      and the global listener.
+ *      and the global listener. The GIF engine registry is global: once parity batch 5 (which registers it) has been opened in the same process, the GIF row
+ *      reports "not found" instead.
  * [CN] `onResourceMissing` 与 `CYLAnimatedItemEngines.resourceMissingListener`（docs/Animated-Item.md）：每种文件类型一个
  *      CYLAnimatedItemView，各指向一个不存在的文件。SVGA（cyltabbar 默认注册）、Lottie 与 Rive 已注册引擎，由引擎报告文件缺失（"not found"）；
- *      GIF、PAG 在此没有注册，条目报告 "engine library missing"；不属于任何已知类型的文件报告 "decode failed"。每一行显示条目回调与全局监听。
+ *      GIF、PAG 在此没有注册，条目报告 "engine library missing"；不属于任何已知类型的文件报告 "decode failed"。每一行显示条目回调与全局监听。引擎注册是全局的：同一进程中打开过对等批次 5（它注册了 GIF 引擎）之后，GIF 行改为报告 "not found"。
  */
 const CYL_MISSING_FILES: string[] = [
   'missing/cyl_missing.gif',

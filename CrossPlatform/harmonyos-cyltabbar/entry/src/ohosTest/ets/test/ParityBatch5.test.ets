@@ -84,18 +84,29 @@ async function cylRestartOnceUntilEnded(driver: Driver): Promise<void> {
 }
 
 /**
- * [EN] For the `gif` or `svga` item: waits (up to about 5 s) for its player, presses Last frame (progress 1, not playing), then Stop (progress 0, not
- *      playing). The progress going from 1 to 0 shows that each call applied, whatever state an earlier case left. UNVERIFIED (static, 2026-12-21).
- * [CN] 针对 `gif` 或 `svga` 条目：等待其播放器（最多约 5 秒），点击“最后一帧”（进度 1，不播放），再点击“停止”（进度 0，不播放）。
- *      进度从 1 变为 0 说明两次调用都生效，与之前用例留下的状态无关。未验证（静态编写，2026-12-21）。
+ * [EN] For the `gif` or `svga` item: waits (up to 4 s of wall time) for its player, presses Restart and requires it to play with a moving progress (a
+ *      player without frames does not), then presses Last frame (progress 1, not playing) and Stop (progress 0, not playing). Restart first makes the
+ *      steps independent of the state an earlier case left. UNVERIFIED (static, 2026-12-21).
+ * [CN] 针对 `gif` 或 `svga` 条目：等待其播放器（实际时间最多 4 秒），点击“重新开始”并要求它正在播放且进度在变化（没有帧的播放器不会），
+ *      再点击“最后一帧”（进度 1，不播放）和“停止”（进度 0，不播放）。先重新开始使这些步骤与之前用例留下的状态无关。未验证（静态编写，2026-12-21）。
  */
 async function cylLastFrameThenStop(driver: Driver, kind: string): Promise<void> {
   let ready = Number(await cylText(driver, `cyl-p5-${kind}-progress`));
-  for (let waited = 0; !Number.isFinite(ready) && waited < 5000; waited += 200) {
+  const deadline = Date.now() + 4000;
+  while (!Number.isFinite(ready) && Date.now() < deadline) {
     await driver.delayMs(200);
     ready = Number(await cylText(driver, `cyl-p5-${kind}-progress`));
   }
   cylExpect(`the ${kind} item has a player with a progress`, Number.isFinite(ready), `progress ${ready}`);
+  await cylClick(driver, `cyl-p5-${kind}-restart`);
+  // [EN] Longer than the page's 200 ms poll, so the labels are those after the restart. [CN] 长于页面 200 ms 的轮询间隔，使标签为重新开始之后的值。
+  await driver.delayMs(500);
+  const playing = await cylText(driver, `cyl-p5-${kind}-playing`);
+  cylExpect(`${kind}: playing after restartAnimation()`, playing === 'true', `playing ${playing}`);
+  const first = await cylProgress(driver, `cyl-p5-${kind}-progress`);
+  const moved = await cylReadMoved(driver, `cyl-p5-${kind}-progress`, first, 1500);
+  console.info(`[ParityBatch5] ${kind} after restartAnimation(): progress ${first} -> ${moved}, playing ${playing}`);
+  cylExpect(`${kind}: the progress moves`, Number.isFinite(moved) && moved !== first, `progress ${first} -> ${moved}`);
   await cylClick(driver, `cyl-p5-${kind}-last`);
   await driver.delayMs(800);
   const last = await cylProgress(driver, `cyl-p5-${kind}-progress`);
