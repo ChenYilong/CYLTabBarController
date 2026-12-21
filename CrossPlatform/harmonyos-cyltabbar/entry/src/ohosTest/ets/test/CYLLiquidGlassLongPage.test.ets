@@ -1,6 +1,6 @@
 import { describe, it, expect } from '@ohos/hypium';
 import { Driver, ON, Component, Rect, DisplayRotation } from '@kit.TestKit';
-import { display, KeyboardAvoidMode } from '@kit.ArkUI';
+import { display, KeyboardAvoidMode, window } from '@kit.ArkUI';
 
 /**
  * [EN] Shows the fixture page `testability/pages/LiquidGlassLongPage` (the content of pages/LiquidGlassLongPage) in the test ability's window through its
@@ -413,8 +413,8 @@ export default function cylLiquidGlassLongPageTest() {
       done();
     });
 
-    // [EN] The soft keyboard with the window resizing for it: the bar leaves the layout and the page keeps nothing free, so the last row ends at the resized page's bottom; after the keyboard closes the bar is back at its first position and the last row ends at its top.
-    // [CN] 窗口为软键盘缩小时：TabBar 退出布局，页面不保留任何空间，最后一行止于缩小后页面的底部；键盘收起后 TabBar 回到原来的位置，最后一行止于其顶部。
+    // [EN] The soft keyboard with the window resizing for it: the bar leaves the layout and the page keeps nothing free, so the page ends at the keyboard's top edge (taken from the window, not from the page, which a kept-free strip would shrink) and the last row at the page's bottom; after the keyboard closes the bar is back at its first position and the last row ends at its top.
+    // [CN] 窗口为软键盘缩小时：TabBar 退出布局，页面不保留任何空间，因此页面止于键盘的上边缘（取自窗口而非页面：保留的空白带会使页面缩小），最后一行止于页面底部；键盘收起后 TabBar 回到原来的位置，最后一行止于其顶部。
     it('the keyboard resizes the window: the bar leaves the layout, and the bar and the last row are right again after the keyboard closes', 0, async (done: Function) => {
       const driver = await cylReopenLongPage();
       await cylReset(driver, 'LiquidGlass', false, false, 'home');
@@ -433,8 +433,11 @@ export default function cylLiquidGlassLongPageTest() {
         await cylScrollToEnd(driver, 'cyl-lg-scroll', 2);
         const resized: Rect = await (await cylFind(driver, 'cyl-lg-scroll')).getBounds();
         const row: Rect = await (await cylFind(driver, 'cyl-lg-scroll-last')).getBounds();
-        console.info(`[CYLLiquidGlassLongPage] keyboard up: page bottom ${resized.bottom} px (before ${page.bottom} px), last row bottom ${row.bottom} px`);
+        const appWindow: window.Window = await window.getLastWindow(uiContext!.getHostContext()!);
+        const keyboardTop: number = appWindow.getWindowAvoidArea(window.AvoidAreaType.TYPE_KEYBOARD).bottomRect.top;
+        console.info(`[CYLLiquidGlassLongPage] keyboard up: keyboard top ${keyboardTop} px, page bottom ${resized.bottom} px (before ${page.bottom} px), last row bottom ${row.bottom} px`);
         expect(page.bottom - resized.bottom >= 200).assertTrue();
+        expect(Math.abs(keyboardTop - resized.bottom) <= 2 * display.getDefaultDisplaySync().densityPixels).assertTrue();
         cylAssertRowAtBarTop([row.bottom, resized.bottom]);
         cylAssertFullRow(row, 'cyl-lg-scroll-last');
         await driver.pressBack();
