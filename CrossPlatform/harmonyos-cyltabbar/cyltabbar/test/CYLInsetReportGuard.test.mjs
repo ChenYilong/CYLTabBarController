@@ -23,6 +23,11 @@ function body(signature) {
   return lines.slice(start + 1, end).map((line) => line.trim()).filter((line) => line !== '');
 }
 
+test('the comment stripper keeps a regex literal that holds slashes, and the code after it', () => {
+  const source = "if (/^https?:\\/\\//.test(path)) { return 1; } // gone\nconst a = x / 2; /* gone */ const b = [/[/]*/g, '//kept'];";
+  assert.equal(stripComments(source), "if (/^https?:\\/\\//.test(path)) { return 1; } \nconst a = x / 2;  const b = [/[/]*/g, '//kept'];");
+});
+
 test('cylReportBottomOverlayInset: a released controller returns first, and the arguments of the plan, the note and the key value', () => {
   assert.deepEqual(body('cylReportBottomOverlayInset(): void {'), [
     'if (this.cylInsetReleased) {',
