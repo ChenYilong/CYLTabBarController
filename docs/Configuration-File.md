@@ -659,8 +659,8 @@ Our file and Remote Config, one to one (2026-11-20). Every row is what the code 
 | `CYLTabBarControllerManifestRoute` | yes | yes | no | no | no | Only in [Configuration-Manifest.md](Configuration-Manifest.md): add to the key table |
 | `CYLTabBarControllerLocalization` | yes | yes | yes | yes | no | Described under "Localized texts", not in the key table; no proto field |
 | `CYLTabBarItemImageURL`, `CYLTabBarItemSelectedImageURL` | yes | yes | no | no | yes | Item key table (only `CYLTabBarItemImageURLSize` is listed); HarmonyOS parity |
-| `CYLTabBarItemDarkImage` | yes | yes | no | no | yes | Item key table; HarmonyOS parity |
-| `CYLTabBarItemSelectedDarkImage` | yes | yes | no | no | yes | Item key table; HarmonyOS parity |
+| `CYLTabBarItemDarkImage` | yes | yes | yes, UNVERIFIED (static, 2026-12-21) / 未验证（静态编写，2026-12-21） | no | yes | Item key table |
+| `CYLTabBarItemSelectedDarkImage` | yes | yes | yes, UNVERIFIED (static, 2026-12-21) / 未验证（静态编写，2026-12-21） | no | yes | Item key table |
 | `CYLTabBarItemImagePositionAdjustment` | yes | yes | no | no | yes | Item key table |
 | `CYLTabBarItemTitlePositionAdjustment` | yes | yes | yes | yes | yes | Named in the document, not in the item key table |
 
@@ -677,7 +677,7 @@ Our file and Remote Config, one to one (2026-11-20). Every row is what the code 
 | `CYLTabBarItemDarkImage`, `…SelectedDarkImage` | `CYLTabBarController+CYLConfiguration.swift:830` | `CYLTabBarController.kt:707`–`708` |
 | `CYLTabBarItemImagePositionAdjustment` | `CYLTabBarController+CYLTabBarItemSetup.swift:122` | `CYLTabBarController.kt:713` |
 
-HarmonyOS: the item keys its configuration parser reads (`CYLTabBarConfiguration.ets`, lines 336–392) are `CYLTabBarItemPlatforms`, `…MinimumAppVersion`, `…Identifier`, `…Image`, `…SelectedImage`, `…Title`, `…SelectedTitle`, `…PageIdentifier`, `…PageParameters`, `…TitlePositionAdjustment`, `…IconColor`, `…SelectedIconColor`, `…IconRenderingMode`, `CYLTabBarLottieFilePath`, the SVGA keys (`FilePath`, `URL`, `DarkFilePath`, `DarkURL`, `Size`) and the Rive keys (`URL`, `FilePath`, `DarkURL`, `DarkFilePath`, `Size`). Every other item key, the generic `CYLTabBarAnimationURL` included, is not read by that parser (it can still be set in code). `CYLTabBarControllerLocalization` is read at line 99.
+HarmonyOS: the item keys its configuration parser reads (`CYLTabBarConfiguration.ets`, lines 336–392) are `CYLTabBarItemPlatforms`, `…MinimumAppVersion`, `…Identifier`, `…Image`, `…SelectedImage`, `…Title`, `…SelectedTitle`, `…PageIdentifier`, `…PageParameters`, `…TitlePositionAdjustment`, `…IconColor`, `…SelectedIconColor`, `…IconRenderingMode`, `CYLTabBarLottieFilePath`, the SVGA keys (`FilePath`, `URL`, `DarkFilePath`, `DarkURL`, `Size`) and the Rive keys (`URL`, `FilePath`, `DarkURL`, `DarkFilePath`, `Size`). Every other item key, the generic `CYLTabBarAnimationURL` included, is not read by that parser (it can still be set in code). `CYLTabBarControllerLocalization` is read at line 99. Added after that merge, UNVERIFIED (static, 2026-12-21) / 未验证（静态编写，2026-12-21）: the parser also reads `CYLTabBarItemDarkImage` and `CYLTabBarItemSelectedDarkImage` (`CYLTabBarConfiguration.ets`, lines 415–416 at `8ef6f616c`; an empty string is unset), so these two are no longer among the keys it does not read. / 该合并之后新增：解析器现在也读取 `CYLTabBarItemDarkImage` 与 `CYLTabBarItemSelectedDarkImage`（`CYLTabBarConfiguration.ets` 第 415–416 行，提交 `8ef6f616c`；空字符串视为未设置）。
 
 | 中文 | English |
 |:---|:---|
