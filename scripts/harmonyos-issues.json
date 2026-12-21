@@ -466,5 +466,23 @@
     "evidence": "Maintainer report 2026-11-18, verbatim: \"鸿蒙 液态dock的边框 黑线 遮挡了plus button，请确保plus button总是在顶端。不应该被黑线遮挡\" (English: HarmonyOS, the dock's border, a black line, covers the plus button; make sure the plus button is always on top, never covered by the black line); screenshot: the FlatDesign demo page, a dark line across the raised plus button",
     "cause": "The 0.5 vp top line is the tab Row's top border (and a custom shadowImage its overlay); ArkUI paints a border and an overlay over the children, so the line crosses the raised plus button. Liquid Glass already has no row border for this reason (its rim is drawn under the tabs)",
     "fix": "Core fix in CYLTabBarController.ets (cyltabbar): the classic / FlatDesign top line (0.5 vp of the shadow color, or shadowImage) is drawn by cylTopLine as the tab row's first child, absolutely positioned at its top, so the tabs and the raised plus button are drawn over it (the line is kept, not removed: the plus button is simply on top); the row has no border and no overlay in any style. Liquid Glass already drew its rim under the tabs"
+  },
+  {
+    "id": 53,
+    "status": "TODO",
+    "scope": "CrossPlatform/harmonyos-cyltabbar (entry; the pinned CollectionViewClassifyMenu, cylclassifymenu)",
+    "title": "Long-press tag callout is first placed against a 0x0 target at a wrong offset and moved a few milliseconds later; a faint ghost of its text can show (new with classifymenu.pin 3d09f5c7)",
+    "evidence": "Windows bot, PR 894 gate round 2 (own run, not independent), build of 1f27c1af5, Mate 70 Pro x86_64 emulator, HarmonyOS 6.0.1. Steps: (1) build and install the entry app with classifymenu.pin at 3d09f5c7; (2) cold start with `aa start -b com.cyl.tabbar.harmony -a EntryAbility --ps cylColorMode light --ps CYLDemoLanguage en --ps cylStyle flat` (for the skin page add `--ps cylScreen remote-config-skin`); (3) open Home, City, Message, Me or the skin page, one cold start each (an open callout swallows the next tab tap); (4) `uitest uiInput longClick` on the first tag (node CYLTagListItem-0-0); (5) read the hilog of the app: `popup targetOffset_ ... targetSize_: [0.00 x 0.00]` comes first and the real target 4 to 16 ms later (all 10 new-pin logs; none of the 5 logs of the old pin, which ran only with the DemoTagList workaround). A ghost of the callout text shows in 2 of the 10 published new-pin press pictures: image repository ChenYilong/ChenYilong commit 964be81d4, CYLTabBarController/docs/assets/harmonyos-pr894-r2-longpress-city-press-new.jpg and harmonyos-pr894-r2-longpress-remote-config-skin-press-new.jpg. Dark mode and Arabic not run",
+    "cause": "From reading the library code, not run to prove it: commit eadc6a42 (2026-12-09) replaced the per-tag bindPopup with one anchor over the pressed tag that is created with its popup already open (calloutAnchor, `bindPopup(true, ...)`), so the popup opens before the first layout of the anchor",
+    "fix": "None in this repository. A fix belongs in the library: mount the anchor, open the popup one layout later, then move the pin"
+  },
+  {
+    "id": 54,
+    "status": "TODO",
+    "scope": "CrossPlatform/harmonyos-cyltabbar (entry, Remote Config skin demo)",
+    "title": "Remote Config skin page in dark mode: white section headers and tag text on a light teal gradient are very hard to read (old and new classifymenu.pin)",
+    "evidence": "Same run and build as row 53. Steps: (1) `aa start -b com.cyl.tabbar.harmony -a EntryAbility --ps cylColorMode dark --ps cylScreen remote-config-skin`; (2) look at the tab Local Home with skin Default (Follow system: off). Seen with pin c8e913ff (with the DemoTagList workaround) and with 3d09f5c7 (with and without it). The page title and the status lines stay readable. Image repository ChenYilong/ChenYilong commit 0f4197707, CYLTabBarController/docs/assets/harmonyos-pr894-r2-sheet-remote-config-skin-top-dark.jpg. The other two tabs were not looked at",
+    "cause": "From reading the code, not run to prove it: the Default skin has no bar color, so cylPlateColors draws the same light mint-gray gradient in light and dark mode, while the headers and tags of the tag list are drawn in white in dark mode",
+    "fix": "None yet. A separate change: it shows with the old pin too"
   }
 ]
