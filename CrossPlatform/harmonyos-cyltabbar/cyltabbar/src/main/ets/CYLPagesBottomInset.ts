@@ -50,12 +50,12 @@ export interface CYLBottomInsetPlan {
  *      the controller is in the registry of owners before this report. The callback runs
  *      once at the start and on every change of the controller's own value. An opt-out controller (`drawsPagesUnder` true) writes whenever the key differs
  *      from its inset, so a stale value is repaired. A default-mode controller never overwrites a value another controller put there: it creates the key
- *      with its 0 when the key is absent, and otherwise changes the key only when it was an owner and the key still holds the value it wrote itself, 0 included (a live
+ *      with its 0 when the key is absent, and otherwise changes the key only when it was an owner and the key still holds the value it last reported, 0 included (a live
  *      switch from opt-out to default, the same rule as leaving; it writes the value of the newest surviving owner, see `cylInsetKeyValue`). When the controller goes away its value is released (`cylInsetOwnersRelease`). Internal, not exported from Index.ets.
  * [CN] 控制器每次报告时如何处理共享的内边距键。`drawsPagesUnder` 为该属性，`ownCache` 为控制器上次报告的值（第一次报告前为 -1），`keyValue` 为键当前的值
  *      （键不存在时为 undefined），`inset` 为要报告的值，`wasOwner` 为本次报告之前控制器是否在拥有者注册表中。回调在启动时调用一次，之后控制器自己的值每次变化时调用。开启 `drawsPagesUnderTabBar` 的控制器（`drawsPagesUnder` 为 true）
  *      只要键与其内边距不同就写入，因此过期的值会被修复。默认模式的控制器从不覆盖其他控制器写入的值：键不存在时以自己的 0 创建它，否则只在它原是拥有者、
- *      且键中仍是它自己写入的值（含 0）时才改变键（运行时从开启 `drawsPagesUnderTabBar` 切换到默认，规则与消失时相同；写入仍存活的最近拥有者的值，见 `cylInsetKeyValue`）。控制器消失时释放它的值（`cylInsetOwnersRelease`）。内部使用，不从 Index.ets 导出。
+ *      且键中仍是它最后报告的值（含 0）时才改变键（运行时从开启 `drawsPagesUnderTabBar` 切换到默认，规则与消失时相同；写入仍存活的最近拥有者的值，见 `cylInsetKeyValue`）。控制器消失时释放它的值（`cylInsetOwnersRelease`）。内部使用，不从 Index.ets 导出。
  */
 export function cylBottomInsetPlan(drawsPagesUnder: boolean, ownCache: number, keyValue: number | undefined, inset: number, wasOwner: boolean): CYLBottomInsetPlan {
   const changed: boolean = inset !== ownCache;
@@ -107,10 +107,10 @@ export function cylInsetOwnersNote(owners: CYLInsetOwner[], id: number, inset: n
 }
 
 /**
- * [EN] The controller `id` goes away: removes it from the registry and decides about the key. If the key still holds the value this controller wrote, it is
+ * [EN] The controller `id` goes away: removes it from the registry and decides about the key. If the key holds the value this controller last reported, it is
  *      rewritten to the value of the most recent surviving owner, or to 0 when none is left; if the key holds anything else, or the id is unknown, the key
  *      is left alone. The given registry is not changed.
- * [CN] 控制器 `id` 消失：把它从注册表中移除并决定如何处理键。若键中仍是该控制器写入的值，则重写为最近一个仍存活的拥有者的值，没有则为 0；
+ * [CN] 控制器 `id` 消失：把它从注册表中移除并决定如何处理键。若键中是该控制器最后报告的值，则重写为最近一个仍存活的拥有者的值，没有则为 0；
  *      若键中是其他值，或 id 未知，则不动键。传入的注册表不被修改。
  */
 export function cylInsetOwnersRelease(owners: CYLInsetOwner[], id: number, keyValue: number | undefined): CYLInsetRelease {
@@ -144,9 +144,9 @@ export function cylNewestOwnerValue(owners: CYLInsetOwner[]): number {
 /**
  * [EN] The value a controller writes into the key when `cylBottomInsetPlan` says to write: its own `inset` when it is an opt-out controller or when the key is
  *      absent (a default-mode controller that starts creates the key with its own 0); otherwise it is a live switch to the default mode, and the key takes the value
- *      of the newest surviving owner, or 0 (`owners` is the registry after this controller was noted with 0). `keyValue` is the value in the key before the write.
+ *      of the newest surviving owner, or 0 (`owners` is the registry after this controller's default-mode report was noted, which removed it). `keyValue` is the value in the key before the write.
  * [CN] 当 `cylBottomInsetPlan` 决定写入时，控制器写入键的值：开启 `drawsPagesUnderTabBar` 的控制器，或键不存在时（启动的默认模式控制器以自己的 0 创建键），为它自己的 `inset`；
- *      否则是运行时切换到默认模式，键取仍存活的最近拥有者的值，没有则为 0（`owners` 是本控制器以 0 登记之后的注册表）。`keyValue` 是写入前键中的值。
+ *      否则是运行时切换到默认模式，键取仍存活的最近拥有者的值，没有则为 0（`owners` 是记录本控制器的默认模式报告之后的注册表，其中已将它移除）。`keyValue` 是写入前键中的值。
  */
 export function cylInsetKeyValue(drawsPagesUnder: boolean, keyValue: number | undefined, inset: number, owners: CYLInsetOwner[]): number {
   if (drawsPagesUnder || keyValue === undefined) {
