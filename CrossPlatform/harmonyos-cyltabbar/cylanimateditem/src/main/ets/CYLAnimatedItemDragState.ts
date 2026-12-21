@@ -31,10 +31,12 @@ export class CYLAnimatedItemDragState {
 
   /**
    * [EN] A drag starts: it begins when dragging is enabled and the veto (when set) answers true. A veto that throws or
-   *      answers anything but true stops it. Returns whether it began.
-   * [CN] 拖动开始：拖动已启用且否决回调（若设置）返回 true 时才开始。回调抛出异常或返回非 true 都会阻止。返回是否开始。
+   *      answers anything but true stops it. The error of a throwing veto goes to `onVetoError` (a thrown value that is not an
+   *      `Error` is wrapped in one; UNVERIFIED (static, 2026-12-21)). Returns whether it began.
+   * [CN] 拖动开始：拖动已启用且否决回调（若设置）返回 true 时才开始。回调抛出异常或返回非 true 都会阻止。抛出异常时错误交给
+   *      `onVetoError`（抛出的值不是 `Error` 时包装为 `Error`；未验证（静态编写，2026-12-21））。返回是否开始。
    */
-  begin(enabled: boolean, shouldBegin?: () => boolean): boolean {
+  begin(enabled: boolean, shouldBegin?: () => boolean, onVetoError?: (error: Error) => void): boolean {
     this.active = false;
     this.lastX = 0;
     this.lastY = 0;
@@ -45,8 +47,9 @@ export class CYLAnimatedItemDragState {
       let answer: boolean = false;
       try {
         answer = shouldBegin() === true;
-      } catch (_error) {
+      } catch (error) {
         answer = false;
+        onVetoError?.(error instanceof Error ? error : new Error(String(error)));
       }
       if (!answer) {
         return false;

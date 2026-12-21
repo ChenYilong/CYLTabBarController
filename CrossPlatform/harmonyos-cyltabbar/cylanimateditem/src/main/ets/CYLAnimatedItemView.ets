@@ -18,6 +18,7 @@ import { preferences } from '@kit.ArkData';
 import { ApplicationStateChangeCallback, common } from '@kit.AbilityKit';
 import BuildProfile from '../../../BuildProfile';
 import { deviceInfo } from '@kit.BasicServicesKit';
+import { hilog } from '@kit.PerformanceAnalysisKit';
 import { CYLAnimatedItemEngineState, CYLAnimatedItemEngineView } from './CYLAnimatedItemEngine';
 import { CYLAnimatedItemPlayer, cylAnimatedItemClampProgress, cylAnimatedItemHoldProgress } from './CYLAnimatedItemPlayer';
 import { CYLAnimatedItemPauseState } from './CYLAnimatedItemPauseState';
@@ -1085,6 +1086,8 @@ export struct CYLAnimatedItemView {
    *      recognition. Built and checked on the x86_64 emulator by `ParityBatch4.test`. [CN] 拖动开始前的否决（iOS 的 `animatedItemViewShouldBeginDrag:`）；返回 false 阻止。
    *      未设置时，`isDragEnabled` 为 true 即开始。否决在平移的 `onActionStart` 中询问，此时 ArkUI 已识别出平移；它取消的是拖动，而不是识别。
    *      已编译并由 `ParityBatch4.test` 在 x86_64 模拟器上验证。
+   *      [EN] A throwing veto is also logged with `hilog.warn` (tag `CYLAnimatedItem`): UNVERIFIED (static, 2026-12-21).
+   *      [CN] 抛出异常的否决同时用 `hilog.warn`（标签 `CYLAnimatedItem`）记录：未验证（静态编写，2026-12-21）。
    */
   shouldBeginDrag?: () => boolean;
   /**
@@ -2231,10 +2234,14 @@ export struct CYLAnimatedItemView {
     .parallelGesture(
       PanGesture()
         .onActionStart(() => {
+          // [EN] A throwing `shouldBeginDrag` vetoes the drag and is logged. UNVERIFIED (static, 2026-12-21).
+          // [CN] 抛出异常的 `shouldBeginDrag` 否决拖动并记录日志。未验证（静态编写，2026-12-21）。
           // [EN] A new drag starts at 0, not at the offset where the last one ended. [CN] 新的拖动从 0 开始，而不是上一次结束时的偏移。
           this.cylDragX = 0;
           this.cylDragY = 0;
-          this.cylDragging = this.cylDrag.begin(this.isDragEnabled, this.shouldBeginDrag) && this.dragMovesView;
+          this.cylDragging = this.cylDrag.begin(this.isDragEnabled, this.shouldBeginDrag, (error: Error) => {
+            hilog.warn(0x0000, 'CYLAnimatedItem', 'shouldBeginDrag threw, the drag is vetoed: %{public}s', `${error.name}: ${error.message}`);
+          }) && this.dragMovesView;
           if (this.cylDrag.active && this.onItemDragStart) {
             this.onItemDragStart();
           }

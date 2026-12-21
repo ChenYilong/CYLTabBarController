@@ -27,6 +27,29 @@ test('a veto, a non-true answer and a throwing veto stop the drag', () => {
   assert.equal(d.finish(), false, 'a vetoed drag reports no end');
 });
 
+// [EN] UNVERIFIED on a device (static, 2026-12-21). [CN] 未在设备上验证（静态编写，2026-12-21）。
+test('a throwing veto reports its error to the caller, once; other answers report none', () => {
+  const d = new D();
+  const errors = [];
+  const report = (error) => errors.push(error);
+  const thrown = new Error('veto failed');
+  assert.equal(d.begin(true, () => { throw thrown; }, report), false);
+  assert.deepEqual(errors, [thrown]);
+  assert.equal(errors[0], thrown, 'the same error object');
+  assert.equal(d.begin(true, () => { throw 'text'; }, report), false);
+  assert.ok(errors[1] instanceof Error && errors[1].message === 'text', 'a non-Error is wrapped');
+  d.begin(true, () => false, report);
+  d.begin(true, () => true, report);
+  d.begin(false, () => { throw thrown; }, report);
+  assert.equal(errors.length, 2);
+});
+
+test('the view logs the error of a throwing veto with hilog.warn', () => {
+  const start = view.slice(view.indexOf('.onActionStart('), view.indexOf('.onActionUpdate('));
+  assert.match(start, /this\.cylDrag\.begin\(this\.isDragEnabled, this\.shouldBeginDrag,\s*\(error: Error\) => \{\s*hilog\.warn\(/);
+  assert.match(view, /import \{ hilog \} from '@kit\.PerformanceAnalysisKit';/);
+});
+
 test('an end is reported once, for an active drag only', () => {
   const d = new D();
   d.begin(true);
@@ -97,7 +120,7 @@ test('the item uses the state, the veto and the cancel callback', () => {
   }
   // [EN] Source-text checks (the handlers are not executed on Node). [CN] 源码文本检查（处理函数不在 Node 上执行）。
   assert.match(view, /this\.cylDrag\.reportsMove\(this\.isDragEnabled, event\.offsetX, event\.offsetY\)/, 'the last translation comes from the gesture event');
-  assert.match(view, /this\.cylDrag\.begin\(this\.isDragEnabled, this\.shouldBeginDrag\)/, 'the veto is passed to begin()');
+  assert.match(view, /this\.cylDrag\.begin\(this\.isDragEnabled, this\.shouldBeginDrag,/, 'the veto is passed to begin()');
   const finish = view.slice(view.indexOf('.onActionEnd('), view.indexOf('.onActionCancel('));
   assert.match(finish, /this\.cylSpringBack\(\);\s*const end = this\.cylDrag\.end\(false/, 'a normal end springs back, then ends');
   const cancel = view.slice(view.indexOf('.onActionCancel('));
