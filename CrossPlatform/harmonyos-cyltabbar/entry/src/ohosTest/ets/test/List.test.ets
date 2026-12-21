@@ -37,6 +37,7 @@ export default function testsuite() {
   cylSkinUserInterfaceStyleTest();
   cylTabSlotWidthsTest();
   // [EN] Last: these five suites replace the test window's page (testability/pages/Index) with fixture pages; the UI tests above read that page. [CN] 最后运行：这五个套件会把测试窗口的页面（testability/pages/Index）替换为夹具页面；上面的 UI 测试读取的是该页面。
+  // [EN] The last two replace the test window's page, which the UI tests above must not see. [CN] 最后两个套件会替换测试窗口的页面，上面的 UI 测试不能受其影响。
   parityBatch2Test();
   parityBatch3Test();
   parityBatch4Test();
