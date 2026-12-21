@@ -6,10 +6,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
-// [EN] `source` without `//` and `/* */` comments, so a commented-out copy of a method satisfies nothing. String literals are matched first and kept, and the
-//      line breaks of a block comment stay. [CN] 去掉 `source` 中的 `//` 与 `/* */` 注释，使注释掉的方法副本无法满足检查。先匹配并保留字符串字面量，保留块注释中的换行。
+// [EN] `source` without `//` and `/* */` comments, so a commented-out copy of a method satisfies nothing. String and regex literals are matched first and
+//      kept (a `/` starts a regex only where an operand can start), and the line breaks of a block comment stay. [CN] 去掉 `source` 中的 `//` 与 `/* */` 注释，使注释掉的方法
+//      副本无法满足检查。先匹配并保留字符串与正则字面量（只有能开始一个操作数的位置上的 `/` 才开始正则），保留块注释中的换行。
 function stripComments(source) {
-  const token = /('(?:\\.|[^'\\\n])*'|"(?:\\.|[^"\\\n])*"|`(?:\\.|[^`\\])*`)|\/\/[^\n]*|\/\*[\s\S]*?\*\//g;
+  const token = /('(?:\\.|[^'\\\n])*'|"(?:\\.|[^"\\\n])*"|`(?:\\.|[^`\\])*`|(?<=(?:^|[(,=:[!&|?{};]|\breturn)[ \t]*)\/(?![/*])(?:\\.|\[(?:\\.|[^\]\\\n])*\]|[^/\\\n[])+\/[a-z]*)|\/\/[^\n]*|\/\*[\s\S]*?\*\//gm;
   return source.replace(token, (match, literal) => literal ?? match.replace(/[^\n]/g, ''));
 }
 
