@@ -85,13 +85,27 @@ async function cylReset(driver: Driver, style: string, flat: boolean, plus: bool
 }
 
 /**
+ * [EN] Asserts the last row `lastRowId` (bounds `row`) is on screen at its full height, 96 vp for a Grid or WaterFlow cell and 48 vp for a Scroll or List row:
+ *      `getBounds` reports the visible part only, so a row that is partly scrolled out is shorter, although its bottom sits where a fully shown row's would.
+ * [CN] 断言最后一行 `lastRowId`（边界 `row`）以完整高度显示在屏幕上：Grid 与 WaterFlow 的格子为 96 vp，Scroll 与 List 的行为 48 vp。`getBounds` 只报告可见部分，因此部分滚出的行更矮，尽管它的底部与完整显示时相同。
+ */
+function cylAssertFullRow(row: Rect, lastRowId: string): void {
+  const height: number = (lastRowId.includes('grid') || lastRowId.includes('waterflow') ? 96 : 48) * display.getDefaultDisplaySync().densityPixels;
+  console.info(`[CYLLiquidGlassLongPage] ${lastRowId}: ${row.top}-${row.bottom} px, full height ${height} px`);
+  expect(Math.abs(row.bottom - row.top - height) <= 2).assertTrue();
+}
+
+/**
  * [EN] The bottom of the component `lastRowId` and the top of the bar, in px (`cyl-tab-bar-container`; it is the bar the user sees in every style).
  * [CN] 组件 `lastRowId` 的底部与 TabBar 的顶部，单位 px（`cyl-tab-bar-container`，各样式下用户看到的 TabBar）。
  */
-async function cylRowBottomAndBarTop(driver: Driver, lastRowId: string): Promise<number[]> {
+async function cylRowBottomAndBarTop(driver: Driver, lastRowId: string, fullRow: boolean = true): Promise<number[]> {
   const row: Rect = await (await cylFind(driver, lastRowId)).getBounds();
   const barTop: number = (await (await cylFind(driver, 'cyl-tab-bar-container')).getBounds()).top;
   console.info(`[CYLLiquidGlassLongPage] ${lastRowId}: bottom ${row.bottom} px, bar top ${barTop} px`);
+  if (fullRow) {
+    cylAssertFullRow(row, lastRowId);
+  }
   return [row.bottom, barTop];
 }
 
@@ -191,6 +205,7 @@ async function cylAssertReachesBottom(driver: Driver, scrollId: string, lastRowI
   console.info(`[CYLLiquidGlassLongPage] hidden bar: ${lastRowId} bottom ${row.bottom} px, container bottom ${view.bottom} px, bar was at ${barTop} px`);
   expect(row.bottom >= barTop + 56 * density).assertTrue();
   expect(Math.abs(view.bottom - row.bottom) <= 2 * density).assertTrue();
+  cylAssertFullRow(row, lastRowId);
 }
 
 /**
@@ -205,11 +220,11 @@ async function cylAssertReachesBottom(driver: Driver, scrollId: string, lastRowI
  *      检查的是最后一行与 TabBar 的组件边界，不是像素。
  */
 // [EN] Which cases pin the hidden terms (`!tabBarHidden && !scrollHidden`) of the bar-visible factor of the pages' bottom padding and of the reported inset: the Liquid
-//      Glass bar hidden by the app, the FlatDesign bar hidden by scrolling, and the opt-out hidden-bar report. The two Default-bar hidden cases do not: the Default page
-//      ends above the bar whether it is shown or not. The opt-out keyboard case
+//      Glass bar hidden by the app, the FlatDesign bar hidden by scrolling, and the opt-out hidden-bar report. The two Default-bar hidden cases do not: the Default page's
+//      bottom padding is 0 either way. The opt-out keyboard case
 //      exercises the keyboard, but it has not been shown to fail without the keyboard factor (`!keyboardCoversTabBar`) of the reported inset.
 // [CN] 哪些用例钉住页面底部内边距与报告内边距的「TabBar 可见」因子中的隐藏项（`!tabBarHidden && !scrollHidden`）：App 隐藏液态玻璃 TabBar、因滚动隐藏
-//      FlatDesign TabBar、开启 `drawsPagesUnderTabBar` 时隐藏 TabBar 的报告。两个默认样式 TabBar 隐藏的用例不能：默认样式页面无论 TabBar 显示与否都止于其上。开启 `drawsPagesUnderTabBar` 的键盘用例会用到键盘，但尚未证明去掉报告内边距的键盘因子（`!keyboardCoversTabBar`）时它会失败。
+//      FlatDesign TabBar、开启 `drawsPagesUnderTabBar` 时隐藏 TabBar 的报告。两个默认样式 TabBar 隐藏的用例不能：默认样式页面的底部内边距两种情况下都是 0。开启 `drawsPagesUnderTabBar` 的键盘用例会用到键盘，但尚未证明去掉报告内边距的键盘因子（`!keyboardCoversTabBar`）时它会失败。
 export default function cylLiquidGlassLongPageTest() {
   describe('CYLLiquidGlassLongPage', () => {
     it('the start state: a Scroll page ends above the Liquid Glass bar', 0, async (done: Function) => {
@@ -251,7 +266,7 @@ export default function cylLiquidGlassLongPageTest() {
     });
 
     for (const style of ['LiquidGlass', 'Default']) {
-      it(style === 'Default' ? 'a Scroll page reaches the screen bottom while the app hides the Default bar (the Default page ends above the bar whether it is shown or hidden)' : `a Scroll page reaches the screen bottom while the app hides the ${style} bar`, 0, async (done: Function) => {
+      it(style === 'Default' ? 'a Scroll page reaches the screen bottom while the app hides the Default bar (the Default page pads 0 either way)' : `a Scroll page reaches the screen bottom while the app hides the ${style} bar`, 0, async (done: Function) => {
         const driver = await cylOpenLongPage();
         await cylReset(driver, style, false, true, 'home');
         const barTop: number = (await (await cylFind(driver, 'cyl-tab-bar-container')).getBounds()).top;
@@ -265,7 +280,7 @@ export default function cylLiquidGlassLongPageTest() {
       });
     }
 
-    it('a Scroll page reaches the bottom while the Default bar is hidden by scrolling (the Default page ends above the bar whether it is shown or hidden)', 0, async (done: Function) => {
+    it('a Scroll page reaches the bottom while the Default bar is hidden by scrolling (the Default page pads 0 either way)', 0, async (done: Function) => {
       const driver = await cylOpenLongPage();
       await cylReset(driver, 'Default', false, false, 'home');
       const barTop: number = (await (await cylFind(driver, 'cyl-tab-bar-container')).getBounds()).top;
@@ -335,6 +350,35 @@ export default function cylLiquidGlassLongPageTest() {
       done();
     });
 
+    it('opt-out FlatDesign bar hidden by scrolling: the inset and the callback are 0, and the bar height again when it returns', 0, async (done: Function) => {
+      const driver = await cylOpenLongPage();
+      await cylReset(driver, 'LiquidGlass', true, false, 'home');
+      await cylSetSwitch(driver, 'cyl-lg-under', true);
+      const barHeight: number = await cylBarContainerHeightVp(driver);
+      await cylAssertReportedInset(driver, barHeight);
+      const bounds: Rect = await (await cylFind(driver, 'cyl-lg-scroll')).getBounds();
+      // [EN] Away from the end first: the page may still be at its end from an earlier case, where a scroll down moves nothing. [CN] 先离开末尾：页面可能还停在上一个用例的末尾，在那里向下滚动不会产生移动。
+      await driver.swipe(bounds.left + 40, Math.round(bounds.top + 400), bounds.left + 40, Math.round(bounds.top + 1700), 8000);
+      await cylSetSwitch(driver, 'cyl-lg-minimize', true);
+      let barHidden = false;
+      for (let i = 0; i < 2 && !barHidden; i++) {
+        await driver.swipe(bounds.left + 40, Math.round(bounds.top + 1500), bounds.left + 40, Math.round(bounds.top + 700), 8000);
+        await driver.delayMs(800);
+        const shownBar = await driver.findComponent(ON.id('cyl-tab-bar-container'));
+        barHidden = shownBar === null || shownBar === undefined;
+      }
+      expect(barHidden).assertTrue();
+      await cylAssertReportedInset(driver, 0);
+      expect((await cylCallbackLast(driver)) === 0).assertTrue();
+      // [EN] Scrolling the other way brings the bar back. [CN] 反向滚动使 TabBar 回来。
+      await driver.swipe(bounds.left + 40, Math.round(bounds.top + 400), bounds.left + 40, Math.round(bounds.top + 1700), 8000);
+      await driver.delayMs(1000);
+      await cylAssertReportedInset(driver, barHeight);
+      expect(Math.abs((await cylCallbackLast(driver)) - barHeight) <= 1).assertTrue();
+      await cylSetSwitch(driver, 'cyl-lg-minimize', false);
+      done();
+    });
+
     it('the minimized Liquid Glass bar sits lower as a ball, stable over two reads, and the last row ends above the bar at the end', 0, async (done: Function) => {
       const driver = await cylOpenLongPage();
       await cylReset(driver, 'LiquidGlass', false, false, 'home');
@@ -370,28 +414,36 @@ export default function cylLiquidGlassLongPageTest() {
       done();
     });
 
-    // [EN] The soft keyboard with the window resizing for it: the bar leaves the layout (while the keyboard is up only that is asserted); after the keyboard closes the bar is back at its first position and the last row ends at its top.
-    // [CN] 窗口为软键盘缩小时：TabBar 退出布局（键盘弹出期间只断言这一点）；键盘收起后 TabBar 回到原来的位置，最后一行止于其顶部。
+    // [EN] The soft keyboard with the window resizing for it: the bar leaves the layout and the page keeps nothing free, so the last row ends at the resized page's bottom; after the keyboard closes the bar is back at its first position and the last row ends at its top.
+    // [CN] 窗口为软键盘缩小时：TabBar 退出布局，页面不保留任何空间，最后一行止于缩小后页面的底部；键盘收起后 TabBar 回到原来的位置，最后一行止于其顶部。
     it('the keyboard resizes the window: the bar leaves the layout, and the bar and the last row are right again after the keyboard closes', 0, async (done: Function) => {
       const driver = await cylReopenLongPage();
       await cylReset(driver, 'LiquidGlass', false, false, 'home');
       const uiContext = AppStorage.get<UIContext>('cylTestUIContext');
       expect(uiContext !== undefined).assertTrue();
       const barTop: number = await cylBarContainerTop(driver);
+      const page: Rect = await (await cylFind(driver, 'cyl-lg-scroll')).getBounds();
       uiContext!.setKeyboardAvoidMode(KeyboardAvoidMode.RESIZE);
       try {
         await (await cylFind(driver, 'cyl-lg-text')).click();
-        await driver.delayMs(2500);
+        await driver.delayMs(1500);
         const barWhileKeyboard = await driver.findComponent(ON.id('cyl-tab-bar-container'));
         const barGone: boolean = barWhileKeyboard === null || barWhileKeyboard === undefined;
         console.info(`[CYLLiquidGlassLongPage] keyboard up: the bar is out of the layout: ${barGone}`);
         expect(barGone).assertTrue();
+        await cylScrollToEnd(driver, 'cyl-lg-scroll', 2);
+        const resized: Rect = await (await cylFind(driver, 'cyl-lg-scroll')).getBounds();
+        const row: Rect = await (await cylFind(driver, 'cyl-lg-scroll-last')).getBounds();
+        console.info(`[CYLLiquidGlassLongPage] keyboard up: page bottom ${resized.bottom} px (before ${page.bottom} px), last row bottom ${row.bottom} px`);
+        expect(page.bottom - resized.bottom >= 200).assertTrue();
+        cylAssertRowAtBarTop([row.bottom, resized.bottom]);
+        cylAssertFullRow(row, 'cyl-lg-scroll-last');
         await driver.pressBack();
-        await driver.delayMs(2500);
+        await driver.delayMs(1500);
         const backTop: number = await cylBarContainerTop(driver);
         console.info(`[CYLLiquidGlassLongPage] keyboard closed: bar top ${backTop} px, before ${barTop} px`);
         expect(Math.abs(backTop - barTop) <= 1).assertTrue();
-        await cylAssertEndsAboveBar(driver, 'cyl-lg-scroll', 'cyl-lg-scroll-last');
+        await cylAssertEndsAboveBar(driver, 'cyl-lg-scroll', 'cyl-lg-scroll-last', 1);
       } finally {
         // [EN] Dismisses a keyboard that a failed step left up; unlike pressBack it cannot pop the page. [CN] 收起失败步骤留下的键盘；与 pressBack 不同，它不会退出页面。
         uiContext!.getFocusController().clearFocus();
@@ -543,6 +595,7 @@ export default function cylLiquidGlassLongPageTest() {
         console.info(`[CYLLiquidGlassLongPage] keyboard up: page bottom ${resized.bottom} px (before ${page.bottom} px), last row bottom ${row.bottom} px`);
         expect(page.bottom - resized.bottom >= 200).assertTrue();
         cylAssertRowAtBarTop([row.bottom, resized.bottom], CYL_HOST_END_MARGIN_VP);
+        cylAssertFullRow(row, 'cyl-lg-scroll-last');
         await driver.pressBack();
         await driver.delayMs(1500);
         expect(Math.abs((await cylBarContainerTop(driver)) - barTop) <= 1).assertTrue();
@@ -616,7 +669,7 @@ export default function cylLiquidGlassLongPageTest() {
       await cylSetSwitch(driver, 'cyl-lg-under', true);
       await cylSetSwitch(driver, 'cyl-lg-host-pads', false);
       await cylScrollToEnd(driver, 'cyl-lg-scroll');
-      const measure: number[] = await cylRowBottomAndBarTop(driver, 'cyl-lg-scroll-last');
+      const measure: number[] = await cylRowBottomAndBarTop(driver, 'cyl-lg-scroll-last', false);
       const barHeight: number = (await (await cylFind(driver, 'cyl-tab-bar-container')).getBounds()).bottom - measure[1];
       // [EN] The row bottom is below the bar top by at least half the bar's height. [CN] 行底部在 TabBar 顶部之下，至少为 TabBar 高度的一半。
       console.info(`[CYLLiquidGlassLongPage] covered: row bottom ${measure[0]} px, bar top ${measure[1]} px, bar height ${barHeight} px`);
