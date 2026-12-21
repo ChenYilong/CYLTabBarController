@@ -204,11 +204,12 @@ async function cylAssertReachesBottom(driver: Driver, scrollId: string, lastRowI
  *      显示可旋转时还有横屏。第一个用例不设置任何东西：它在演示的初始状态下运行，因此控制器没有在页面底部为 TabBar 高度预留空间时会失败。
  *      检查的是最后一行与 TabBar 的组件边界，不是像素。
  */
-// [EN] Which cases pin the bar-visible factor (`!tabBarHidden && !scrollHidden && !keyboardCoversTabBar`) of the pages' bottom padding and of the reported inset: the Liquid
+// [EN] Which cases pin the hidden terms (`!tabBarHidden && !scrollHidden`) of the bar-visible factor of the pages' bottom padding and of the reported inset: the Liquid
 //      Glass bar hidden by the app, the FlatDesign bar hidden by scrolling, and the opt-out hidden-bar report. The two Default-bar hidden cases do not: the Default page
-//      ends above the bar whether it is shown or not. The keyboard factor of the reported inset has the opt-out keyboard case.
-// [CN] 哪些用例钉住页面底部内边距与报告内边距的「TabBar 可见」因子（`!tabBarHidden && !scrollHidden && !keyboardCoversTabBar`）：App 隐藏液态玻璃 TabBar、因滚动隐藏
-//      FlatDesign TabBar、开启 `drawsPagesUnderTabBar` 时隐藏 TabBar 的报告。两个默认样式 TabBar 隐藏的用例不能：默认样式页面无论 TabBar 显示与否都止于其上。报告内边距的键盘因子由开启 `drawsPagesUnderTabBar`的键盘用例覆盖。
+//      ends above the bar whether it is shown or not. The opt-out keyboard case
+//      exercises the keyboard, but it has not been shown to fail without the keyboard factor (`!keyboardCoversTabBar`) of the reported inset.
+// [CN] 哪些用例钉住页面底部内边距与报告内边距的「TabBar 可见」因子中的隐藏项（`!tabBarHidden && !scrollHidden`）：App 隐藏液态玻璃 TabBar、因滚动隐藏
+//      FlatDesign TabBar、开启 `drawsPagesUnderTabBar` 时隐藏 TabBar 的报告。两个默认样式 TabBar 隐藏的用例不能：默认样式页面无论 TabBar 显示与否都止于其上。开启 `drawsPagesUnderTabBar` 的键盘用例会用到键盘，但尚未证明去掉报告内边距的键盘因子（`!keyboardCoversTabBar`）时它会失败。
 export default function cylLiquidGlassLongPageTest() {
   describe('CYLLiquidGlassLongPage', () => {
     it('the start state: a Scroll page ends above the Liquid Glass bar', 0, async (done: Function) => {
@@ -369,8 +370,8 @@ export default function cylLiquidGlassLongPageTest() {
       done();
     });
 
-    // [EN] The soft keyboard with the window resizing for it: the bar leaves the layout, so nothing is kept free; after the keyboard closes the bar is back at its first position and the last row ends at its top.
-    // [CN] 窗口为软键盘缩小时：TabBar 退出布局，因此不保留空间；键盘收起后 TabBar 回到原来的位置，最后一行止于其顶部。
+    // [EN] The soft keyboard with the window resizing for it: the bar leaves the layout (while the keyboard is up only that is asserted); after the keyboard closes the bar is back at its first position and the last row ends at its top.
+    // [CN] 窗口为软键盘缩小时：TabBar 退出布局（键盘弹出期间只断言这一点）；键盘收起后 TabBar 回到原来的位置，最后一行止于其顶部。
     it('the keyboard resizes the window: the bar leaves the layout, and the bar and the last row are right again after the keyboard closes', 0, async (done: Function) => {
       const driver = await cylReopenLongPage();
       await cylReset(driver, 'LiquidGlass', false, false, 'home');

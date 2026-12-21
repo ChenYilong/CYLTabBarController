@@ -119,14 +119,14 @@ export function cyl_reportScrollStopped(): void {
  */
 let cylActiveLifecycle: LifecycleController<CYLTabBarController> | undefined = undefined;
 /**
- * [EN] The live controllers with `drawsPagesUnderTabBar` true and the value each wrote into `CYLBottomOverlayInsetStorageKey`, 0 included (see
+ * [EN] The live controllers with `drawsPagesUnderTabBar` true and the value each last reported for `CYLBottomOverlayInsetStorageKey`, 0 included (see
  *      `cylInsetOwnersNote` / `cylInsetOwnersRelease`), so the key goes to the value of the newest surviving owner, or to 0, when the owner of its value goes
  *      away or switches to the default mode. Module level, like `cylActiveLifecycle`.
- * [CN] 开启 `drawsPagesUnderTabBar` 的存活控制器及各自写入 `CYLBottomOverlayInsetStorageKey` 的值（含 0，见 `cylInsetOwnersNote` / `cylInsetOwnersRelease`），
+ * [CN] 开启 `drawsPagesUnderTabBar` 的存活控制器及各自最后一次为 `CYLBottomOverlayInsetStorageKey` 报告的值（含 0，见 `cylInsetOwnersNote` / `cylInsetOwnersRelease`），
  *      使键中值的拥有者消失或切换到默认模式时，键取仍存活的最新拥有者的值，或为 0。模块级，与 `cylActiveLifecycle` 相同。
  */
 let cylInsetOwners: CYLInsetOwner[] = [];
-/** [EN] The counters of the owner ids and of the write sequence numbers. [CN] 拥有者 id 与写入序号的计数器。 */
+/** [EN] The counters of the owner ids and of the report sequence numbers. [CN] 拥有者 id 与报告序号的计数器。 */
 let cylInsetOwnerCounter: number = 0;
 let cylInsetWriteCounter: number = 0;
 
@@ -159,26 +159,27 @@ export const CYLRestoreTabBarStorageKey: string = 'cyl_restoreTabBar';
  *      The key is one per app and holds ONE value; the last writer wins while it is alive. A controller with `drawsPagesUnderTabBar` true writes whenever the key
  *      differs from its value each time it reports, and that can be a hidden page's controller (a router stack): scrolling, restoring the bar, the keyboard and
  *      property changes make it report. When the controller whose value the key holds goes away, or switches to the default mode, the key takes the value of the
- *      most recent surviving writer with `drawsPagesUnderTabBar` true, or 0 when none is left; a value another controller has put there since is left alone. A
- *      controller reports 0 before its bar has been laid out; such a report, like a hidden bar, registers an owner with the value 0. A default-mode controller
+ *      surviving controller with `drawsPagesUnderTabBar` true that reported most recently (its latest report, even one that wrote nothing), or 0 when none is left; a value another controller has put there since is left alone. A
+ *      controller reports 0 before its bar has been laid out; with `drawsPagesUnderTabBar` true such a report, like a hidden bar, registers an owner with the value 0. A default-mode controller
  *      creates the key with 0 when it is absent and never overwrites a value another controller put there.
  *      Padding: with one tab bar controller a host may pad the end of its content with this key (@StorageProp). With several controllers, pad from the
  *      `onBottomOverlayInsetChange` of your own controller, which carries only that controller's value, not from the shared key.
  *      A controller that has gone away reports nothing, writes nothing and does not register again (a flag read in the report, pinned by a source guard and a
- *      node model, without a device case). Without a test: rotation (the landscape case only logs without display rotation) and a start with a hidden bar.
+ *      node model, without a device case). Without a test: rotation (the landscape case only logs without display rotation), a start with a hidden bar, and the keyboard
+ *      factor of the page padding and of the reported inset.
  * [CN] AppStorage 键（常量 `CYLBottomOverlayInsetStorageKey`，存储的字符串为 `cyl_bottomOverlayInset`；单位 vp）：TabBar 覆盖页面的高度。
  *      控制器启动时若键不存在则以 0 创建它，之后每次变化都更新。`drawsPagesUnderTabBar` 为 true 且 FlatDesign 或液态玻璃的 TabBar 显示时，该值是页面底部到
  *      TabBar 上边缘的距离：TabBar 容器的实测高度，含它扩展进去的底部安全区（不含凸起加号按钮的凸出部分；液态玻璃缩小成球时为球的高度）。FlatDesign 下它就是默认
  *      模式在页面底部保留的数值；液态玻璃下它比该数值多出底部安全区，因为只有延伸到 TabBar 下方的页面才到达屏幕底部。页面止于 TabBar 之上时为 0（默认模式、默认与
  *      系统样式、TabBar 隐藏、因滚动隐藏、键盘）。
  *      此键每个 App 只有一个，只存一个值；存活期间以最后写入者为准。开启 `drawsPagesUnderTabBar` 的控制器每次报告时，只要键与其值不同就写入，这可能是隐藏页面的控制器
- *      （路由栈）：滚动、恢复 TabBar、键盘与属性变化都会使它报告。键中值所属的控制器消失或切换到默认模式时，键取仍存活的、开启 `drawsPagesUnderTabBar` 的最近写入者
- *      的值，没有则为 0；此后被其他控制器写入的值保持不变。控制器在 TabBar 布局之前报告 0；这样的报告与 TabBar 隐藏一样，以值 0 登记拥有者。默认模式的控制器在键不存在时
+ *      （路由栈）：滚动、恢复 TabBar、键盘与属性变化都会使它报告。键中值所属的控制器消失或切换到默认模式时，键取仍存活的、开启 `drawsPagesUnderTabBar` 的控制器中最近一次报告者（按其最后一次报告，即使那次没有写入任何内容）
+ *      的值，没有则为 0；此后被其他控制器写入的值保持不变。控制器在 TabBar 布局之前报告 0；`drawsPagesUnderTabBar` 为 true 时，这样的报告与 TabBar 隐藏一样，以值 0 登记拥有者。默认模式的控制器在键不存在时
  *      以 0 创建它，从不覆盖其他控制器写入的值。
  *      设置内边距：只有一个 TabBar 控制器时，宿主可以用此键（@StorageProp）设置内容末尾的内边距。有多个控制器时，请用自己控制器的 `onBottomOverlayInsetChange`
  *      （它只携带该控制器自己的值），而不是共享的键。
  *      已消失的控制器不再报告、不再写入、不再登记（在报告中读取的一个标志，由源码守卫与 node 模型钉住，没有设备用例）。没有测试的情形：旋转（没有显示旋转时横屏用例只记录
- *      日志）、TabBar 隐藏时启动。
+ *      日志）、TabBar 隐藏时启动，以及页面内边距与报告内边距的键盘因子。
  */
 export const CYLBottomOverlayInsetStorageKey: string = 'cyl_bottomOverlayInset';
 
