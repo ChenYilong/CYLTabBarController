@@ -111,10 +111,11 @@ export class CYLLiquidGlassCapsuleModifier implements AttributeModifier<RowAttri
  * [EN] The bar container of Liquid Glass. In the default mode it floats over the pages (`floating`: out of the column's flow, pinned to the bottom) and the
  *      pages end at the top of the capsule. With `drawsPagesUnderTabBar` it stays in the column like FlatDesign's, so that the controller can expand it into the
  *      bottom safe area and the pages reach under the capsule to the bottom of the screen. In both modes (`glass`) touches beside and below the capsule reach the
- *      pages. The other styles keep the bar below the pages.
+ *      pages. FlatDesign's bar lies over the pages too: in the default mode they
+ *      keep its height free at their bottom, with `drawsPagesUnderTabBar` they are full height under it. The Default and System bars are below the pages.
  * [CN] 液态玻璃的 TabBar 容器。默认模式下它悬浮在页面之上（`floating`：脱离 Column 布局、固定在底部），页面止于胶囊的上边缘。开启 `drawsPagesUnderTabBar` 时它与
  *      FlatDesign 一样留在 Column 布局中，控制器因此能把它扩展到底部安全区，页面在胶囊下方一直到屏幕底部。两种模式下（`glass`）胶囊旁边与下方的触摸都会传给页面。
- *      其他样式的 TabBar 仍在页面下方。
+ *      FlatDesign 的 TabBar 也覆盖在页面之上：默认模式下页面在底部保留它的高度，开启 `drawsPagesUnderTabBar` 时页面在它下方占满全高。默认与系统样式的 TabBar 在页面下方。
  */
 export class CYLLiquidGlassContainerModifier implements AttributeModifier<ColumnAttribute> {
   glass: boolean;

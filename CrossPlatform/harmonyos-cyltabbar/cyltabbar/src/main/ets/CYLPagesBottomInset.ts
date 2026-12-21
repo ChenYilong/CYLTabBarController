@@ -69,9 +69,9 @@ export function cylBottomInsetPlan(drawsPagesUnder: boolean, ownCache: number, k
 }
 
 /**
- * [EN] A live opt-out controller that owns a value of the shared inset key (0 included): its unique `id`, the `value` it last reported and the write sequence number
- *      `seq` of that report (a larger `seq` is later).
- * [CN] 拥有共享内边距键中的值（含 0）且存活、开启 `drawsPagesUnderTabBar` 的控制器：唯一的 `id`、它最后报告的 `value`，以及该次报告的写入序号 `seq`（`seq` 越大越晚）。
+ * [EN] A live opt-out controller that owns a value of the shared inset key (0 included): its unique `id`, the `value` it last reported and `seq`, the sequence number of
+ *      that controller's latest report, whether or not it wrote the key (a larger `seq` is later).
+ * [CN] 拥有共享内边距键中的值（含 0）且存活、开启 `drawsPagesUnderTabBar` 的控制器：唯一的 `id`、它最后报告的 `value`，以及该控制器最后一次报告的序号 `seq`（无论该次是否写入了键；`seq` 越大越晚）。
  */
 export interface CYLInsetOwner {
   id: number;
@@ -91,10 +91,10 @@ export interface CYLInsetRelease {
 
 /**
  * [EN] Records a report of the controller `id` in the registry of owners and returns the new registry (the given one is not changed). An opt-out controller
- *      (`drawsPagesUnder` true) owns its value with the write sequence number `seq`, also when the value is 0 (a hidden bar, or the first report before the
+ *      (`drawsPagesUnder` true) owns its value with the report sequence number `seq`, also when the value is 0 (a hidden bar, or the first report before the
  *      first layout), so that its release gives the key back to the newest owner that is still alive. A default-mode controller owns nothing and is removed. A
  *      controller that is no longer `alive` (it went away) changes nothing, so a report that arrives late cannot register it again.
- * [CN] 在拥有者注册表中记录控制器 `id` 的一次报告并返回新的注册表（传入的不被修改）。开启 `drawsPagesUnderTabBar` 的控制器（`drawsPagesUnder` 为 true）以写入序号 `seq`
+ * [CN] 在拥有者注册表中记录控制器 `id` 的一次报告并返回新的注册表（传入的不被修改）。开启 `drawsPagesUnderTabBar` 的控制器（`drawsPagesUnder` 为 true）以报告序号 `seq`
  *      拥有它的值，值为 0 时也一样（TabBar 隐藏，或第一次布局之前的第一次报告），因此它消失时键回到仍存活的最近拥有者的值。默认模式的控制器不拥有任何值，
  *      会被移除。已不再 `alive`（已消失）的控制器不改变任何东西，因此迟到的报告不会让它再次登记。
  */
@@ -129,8 +129,8 @@ export function cylInsetOwnersRelease(owners: CYLInsetOwner[], id: number, keyVa
 }
 
 /**
- * [EN] The value of the most recent owner in the registry (the largest write sequence number), or 0 when there is none.
- * [CN] 注册表中最近一个拥有者的值（写入序号最大），没有拥有者时为 0。
+ * [EN] The value of the most recent owner in the registry (the largest report sequence number), or 0 when there is none.
+ * [CN] 注册表中最近一个拥有者的值（报告序号最大），没有拥有者时为 0。
  */
 export function cylNewestOwnerValue(owners: CYLInsetOwner[]): number {
   let value: number = 0;
