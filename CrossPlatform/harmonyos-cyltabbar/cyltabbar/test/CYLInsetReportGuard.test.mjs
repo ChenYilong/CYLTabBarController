@@ -6,14 +6,21 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
-const lines = readFileSync(new URL('../src/main/ets/CYLTabBarController.ets', import.meta.url), 'utf8').split(/\r?\n/);
+// [EN] `source` without `//` and `/* */` comments, so a commented-out copy of a method satisfies nothing. String literals are matched first and kept, and the
+//      line breaks of a block comment stay. [CN] 去掉 `source` 中的 `//` 与 `/* */` 注释，使注释掉的方法副本无法满足检查。先匹配并保留字符串字面量，保留块注释中的换行。
+function stripComments(source) {
+  const token = /('(?:\\.|[^'\\\n])*'|"(?:\\.|[^"\\\n])*"|`(?:\\.|[^`\\])*`)|\/\/[^\n]*|\/\*[\s\S]*?\*\//g;
+  return source.replace(token, (match, literal) => literal ?? match.replace(/[^\n]/g, ''));
+}
+
+const lines = stripComments(readFileSync(new URL('../src/main/ets/CYLTabBarController.ets', import.meta.url), 'utf8')).split(/\r?\n/).map((line) => line.trimEnd());
 
 // [EN] The statements of the method that starts with `signature`, one per line, comments removed. [CN] 以 `signature` 开头的方法的语句（去掉注释），每行一条。
 function body(signature) {
   const start = lines.findIndex((line) => line.trim() === signature);
   assert.notEqual(start, -1, signature);
   const end = lines.findIndex((line, index) => index > start && line === '  }');
-  return lines.slice(start + 1, end).map((line) => line.trim()).filter((line) => line !== '' && !line.startsWith('//'));
+  return lines.slice(start + 1, end).map((line) => line.trim()).filter((line) => line !== '');
 }
 
 test('cylReportBottomOverlayInset: a released controller returns first, and the arguments of the plan, the note and the key value', () => {
@@ -39,7 +46,10 @@ test('cylReportBottomOverlayInset: a released controller returns first, and the 
 
 test('aboutToDisappear: the released flag is set before the release, and the release writes what it decides', () => {
   const statements = body('aboutToDisappear(): void {');
-  assert.deepEqual(statements.slice(statements.indexOf('this.cylInsetReleased = true;')), [
+  const flag = statements.indexOf('this.cylInsetReleased = true;');
+  // [EN] A `return` above the flag would leave it unset. [CN] 标志之前的 `return` 会使它不被设置。
+  assert.deepEqual(statements.slice(0, flag).filter((statement) => /\breturn\b/.test(statement)), []);
+  assert.deepEqual(statements.slice(flag), [
     'this.cylInsetReleased = true;',
     'const keyValue: number | undefined = AppStorage.has(CYLBottomOverlayInsetStorageKey) ? AppStorage.get<number>(CYLBottomOverlayInsetStorageKey) : undefined;',
     'const release: CYLInsetRelease = cylInsetOwnersRelease(cylInsetOwners, this.cylInsetOwnerId, keyValue);',
