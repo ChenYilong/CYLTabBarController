@@ -46,23 +46,24 @@ export interface CYLBottomInsetPlan {
 
 /**
  * [EN] What a controller does with the shared inset key at one report. `drawsPagesUnder` is the property, `ownCache` the controller's last reported value
- *      (-1 before the first report), `keyValue` the value in the key now (undefined when the key is absent), `inset` the value to report. The callback runs
+ *      (-1 before the first report), `keyValue` the value in the key now (undefined when the key is absent), `inset` the value to report, `wasOwner` whether
+ *      the controller is in the registry of owners before this report. The callback runs
  *      once at the start and on every change of the controller's own value. An opt-out controller (`drawsPagesUnder` true) writes whenever the key differs
  *      from its inset, so a stale value is repaired. A default-mode controller never overwrites a value another controller put there: it creates the key
- *      with its 0 when the key is absent, and otherwise changes the key only when the value changed and the key still holds the value it wrote itself (a live
- *      switch from opt-out to default; then it writes the value of the newest surviving owner, see `cylInsetKeyValue`). When the controller goes away its value is released (`cylInsetOwnersRelease`). Internal, not exported from Index.ets.
+ *      with its 0 when the key is absent, and otherwise changes the key only when it was an owner and the key still holds the value it wrote itself, 0 included (a live
+ *      switch from opt-out to default, the same rule as leaving; it writes the value of the newest surviving owner, see `cylInsetKeyValue`). When the controller goes away its value is released (`cylInsetOwnersRelease`). Internal, not exported from Index.ets.
  * [CN] 控制器每次报告时如何处理共享的内边距键。`drawsPagesUnder` 为该属性，`ownCache` 为控制器上次报告的值（第一次报告前为 -1），`keyValue` 为键当前的值
- *      （键不存在时为 undefined），`inset` 为要报告的值。回调在启动时调用一次，之后控制器自己的值每次变化时调用。选择加入的控制器（`drawsPagesUnder` 为 true）
- *      只要键与其内边距不同就写入，因此过期的值会被修复。默认模式的控制器从不覆盖其他控制器写入的值：键不存在时以自己的 0 创建它，否则只在值发生变化、
- *      且键中仍是它自己写入的值时才改变键（运行时从选择加入切换到默认；此时写入仍存活的最近拥有者的值，见 `cylInsetKeyValue`）。控制器消失时释放它的值（`cylInsetOwnersRelease`）。内部使用，不从 Index.ets 导出。
+ *      （键不存在时为 undefined），`inset` 为要报告的值，`wasOwner` 为本次报告之前控制器是否在拥有者注册表中。回调在启动时调用一次，之后控制器自己的值每次变化时调用。选择加入的控制器（`drawsPagesUnder` 为 true）
+ *      只要键与其内边距不同就写入，因此过期的值会被修复。默认模式的控制器从不覆盖其他控制器写入的值：键不存在时以自己的 0 创建它，否则只在它原是拥有者、
+ *      且键中仍是它自己写入的值（含 0）时才改变键（运行时从选择加入切换到默认，规则与消失时相同；写入仍存活的最近拥有者的值，见 `cylInsetKeyValue`）。控制器消失时释放它的值（`cylInsetOwnersRelease`）。内部使用，不从 Index.ets 导出。
  */
-export function cylBottomInsetPlan(drawsPagesUnder: boolean, ownCache: number, keyValue: number | undefined, inset: number): CYLBottomInsetPlan {
+export function cylBottomInsetPlan(drawsPagesUnder: boolean, ownCache: number, keyValue: number | undefined, inset: number, wasOwner: boolean): CYLBottomInsetPlan {
   const changed: boolean = inset !== ownCache;
   let writeKey: boolean;
   if (drawsPagesUnder) {
     writeKey = keyValue !== inset;
   } else {
-    writeKey = keyValue === undefined || (changed && ownCache > 0 && keyValue === ownCache);
+    writeKey = keyValue === undefined || (wasOwner && keyValue === ownCache);
   }
   return { writeKey: writeKey, callCallback: changed };
 }
