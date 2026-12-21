@@ -12,7 +12,7 @@ const CYL_LG_ROW_COUNT: number = 24;
  *      start), the app hiding the bar (`cyl-lg-hidden`) and `drawsPagesUnderTabBar` (`cyl-lg-under`, off at the start): on, the pages run under the bar and
  *      the demo pads the end of each page with 16 vp plus the inset the controller reports. The ohosTest fixture page (`showFixtureControls`) adds
  *      the switch `cyl-lg-host-pads` (whether the demo pads with the reported inset), the switch `cyl-lg-second` (a second, hidden Default-style
- *      controller above the main one) and `cyl-lg-second-under` (its `drawsPagesUnderTabBar`), the text `cyl-lg-tapped` (the Scroll row tapped last), the text
+ *      controller out of the layout flow) and `cyl-lg-second-under` (its `drawsPagesUnderTabBar`), the text `cyl-lg-tapped` (the Scroll row tapped last), the text
  *      field `cyl-lg-text` (opens the soft keyboard), the text `cyl-lg-inset` (the key `CYLBottomOverlayInsetStorageKey`) and the texts `cyl-lg-calls` and `cyl-lg-last` (how often
  *      `onBottomOverlayInsetChange` ran since the page started, and its last value). The Scroll page has a coloured background and dark row text.
  *      The bar is `cyl-tab-bar-container`. Shown by pages/LiquidGlassLongPage (`cylScreen liquid-glass-long-page`) and by the ohosTest fixture page;
@@ -21,7 +21,7 @@ const CYL_LG_ROW_COUNT: number = 24;
  *      `cyl-lg-list-last`、`cyl-lg-grid-last`、`cyl-lg-waterflow-last`）。按钮（`cyl-lg-style`）在液态玻璃、默认、系统样式间循环。开关：用 FlatDesign 样式代替按钮选择的样式
  *      （`cyl-lg-flat`）、凸起的加号按钮（`cyl-lg-plus`）、页面向下滚动时 TabBar 缩小（`cyl-lg-minimize`，初始为关）、App 隐藏 TabBar（`cyl-lg-hidden`）与
  *      `drawsPagesUnderTabBar`（`cyl-lg-under`，初始为关）：开启时页面延伸到 TabBar 下方，演示用 16 vp 加控制器报告的内边距设置每个页面的末尾内边距。
- *      ohosTest 测试页（`showFixtureControls`）另有开关 `cyl-lg-host-pads`（演示是否用报告的内边距设置内边距）、开关 `cyl-lg-second`（主控制器之上的第二个隐藏的默认样式控制器）与 `cyl-lg-second-under`（它的 `drawsPagesUnderTabBar`）、
+ *      ohosTest 测试页（`showFixtureControls`）另有开关 `cyl-lg-host-pads`（演示是否用报告的内边距设置内边距）、开关 `cyl-lg-second`（第二个隐藏的、不占布局的默认样式控制器）与 `cyl-lg-second-under`（它的 `drawsPagesUnderTabBar`）、
  *      文本 `cyl-lg-tapped`（最后点击的 Scroll 行）、文本框 `cyl-lg-text`（打开软键盘）、
  *      文本 `cyl-lg-inset`（键 `CYLBottomOverlayInsetStorageKey`）以及文本 `cyl-lg-calls` 与 `cyl-lg-last`（页面启动后 `onBottomOverlayInsetChange` 被调用的次数与最后一个值）。
  *      Scroll 页面有彩色背景与深色行文字。TabBar 为 `cyl-tab-bar-container`。由 pages/LiquidGlassLongPage（`cylScreen liquid-glass-long-page`）与
@@ -243,21 +243,6 @@ export struct LiquidGlassLongPageContent {
         .height(40)
       }
 
-      // [EN] Above the main controller, so the main one stays at the bottom edge of the screen. [CN] 放在主控制器之上，使主控制器仍位于屏幕底部边缘。
-      if (this.showFixtureControls && this.secondController) {
-        CYLTabBarController({
-          tabBarItemsAttributes: this.tabs,
-          tabBarHidden: true,
-          drawsPagesUnderTabBar: this.secondUnder,
-          selectedIndex: $secondIndex,
-          tabBarStyleType: CYLTabBarStyleType.Default,
-          pageBuilder: (index: number, identifier: string) => {
-            this.emptyPage()
-          },
-        })
-        .height(1)
-      }
-
       CYLTabBarController({
         tabBarItemsAttributes: this.tabs,
         plusButton: this.withPlus ? this.plus : undefined,
@@ -273,6 +258,22 @@ export struct LiquidGlassLongPageContent {
         },
       })
       .layoutWeight(1)
+
+      if (this.showFixtureControls && this.secondController) {
+        CYLTabBarController({
+          tabBarItemsAttributes: this.tabs,
+          tabBarHidden: true,
+          drawsPagesUnderTabBar: this.secondUnder,
+          selectedIndex: $secondIndex,
+          tabBarStyleType: CYLTabBarStyleType.Default,
+          pageBuilder: (index: number, identifier: string) => {
+            this.emptyPage()
+          },
+        })
+        .height(1)
+        // [EN] Out of the column's flow, so the main controller neither moves nor resizes (and so does not report again) when this one comes or goes. [CN] 脱离 Column 布局，使它出现或消失时主控制器既不移动也不改变大小（因此不会再次报告）。
+        .position({ x: 0, y: 0 })
+      }
     }
     .width('100%')
     .height('100%')
