@@ -119,10 +119,11 @@ export function cyl_reportScrollStopped(): void {
  */
 let cylActiveLifecycle: LifecycleController<CYLTabBarController> | undefined = undefined;
 /**
- * [EN] The live controllers that own a non-zero value of `CYLBottomOverlayInsetStorageKey` (see `cylInsetOwnersNote` / `cylInsetOwnersRelease`), so the key
- *      goes back to the value of the newest surviving owner, or to 0, when an owner goes away. Module level, like `cylActiveLifecycle`.
- * [CN] 拥有 `CYLBottomOverlayInsetStorageKey` 中非零值的存活控制器（见 `cylInsetOwnersNote` / `cylInsetOwnersRelease`），使拥有者消失时键回到仍存活的最新拥有者的值，
- *      或回到 0。模块级，与 `cylActiveLifecycle` 相同。
+ * [EN] The live controllers with `drawsPagesUnderTabBar` true and the value each wrote into `CYLBottomOverlayInsetStorageKey`, 0 included (see
+ *      `cylInsetOwnersNote` / `cylInsetOwnersRelease`), so the key goes to the value of the newest surviving owner, or to 0, when the owner of its value goes
+ *      away or switches to the default mode. Module level, like `cylActiveLifecycle`.
+ * [CN] 开启 `drawsPagesUnderTabBar` 的存活控制器及各自写入 `CYLBottomOverlayInsetStorageKey` 的值（含 0，见 `cylInsetOwnersNote` / `cylInsetOwnersRelease`），
+ *      使键中值的拥有者消失或切换到默认模式时，键取仍存活的最新拥有者的值，或为 0。模块级，与 `cylActiveLifecycle` 相同。
  */
 let cylInsetOwners: CYLInsetOwner[] = [];
 /** [EN] The counters of the owner ids and of the write sequence numbers. [CN] 拥有者 id 与写入序号的计数器。 */
@@ -149,34 +150,35 @@ export function cyl_addTabBarControllerDeallocCallback(key: string, callback: ()
 export const CYLRestoreTabBarStorageKey: string = 'cyl_restoreTabBar';
 /**
  * [EN] The AppStorage key (the constant `CYLBottomOverlayInsetStorageKey`, the stored string `cyl_bottomOverlayInset`; vp): how much of a page the bar COVERS.
- *      A controller creates it with 0 when it starts and the key is absent, then updates it on every change: with `drawsPagesUnderTabBar` true and the bar shown in
- *      FlatDesign or Liquid Glass, the bar's height (never the raised plus button's overhang; the minimized Liquid Glass ball's height while it is a ball), the number the
- *      default mode keeps free at the bottom of its pages; 0 when the page ends above the bar (the default mode, the Default and System styles, a hidden bar, a bar
- *      hidden by scrolling, the keyboard). A host that pads the end of its list with this key (@StorageProp) gets what it needs in the opt-out mode and nothing extra
- *      in the default mode. The key is one per app. A default-mode controller creates it with 0 when it is absent, never overwrites a value another controller put
- *      there, and only changes a value it wrote itself (when it is switched from the opt-out to the default mode: the key then takes the value of the most recent surviving opt-out controller, or 0). An opt-out controller writes whenever the key differs
- *      from its value, so with several opt-out controllers the last writer wins. When a controller that wrote a non-zero value goes away, the key goes back to the value
- *      of the most recent surviving writer, or to 0, unless another controller has changed it since. With several controllers alive the key holds ONE value for the
- *      whole app (a hidden page of a router stack that has an opt-out controller is a live owner too), so a host should pad with the key only when its own page's
- *      controller has `drawsPagesUnderTabBar` true; the callback carries the controller's own value. A controller makes its first report before the bar has been laid
- *      out, so an opt-out controller reports 0 until its first layout. An opt-out controller that reports 0 (a hidden bar, or that first report) is registered as an owner
- *      with the value 0: the key is written by the rule above, and when that controller goes away the key returns to the newest surviving owner, or to 0 when none is left.
- *      The key follows the newest live opt-out controller and a hidden bar makes it 0, so a host with several controllers should pad from the `onBottomOverlayInsetChange`
- *      of its own controller (that callback reports only the controller's own value), not from the shared key. A controller that has gone away reports nothing, writes
- *      nothing and does not register again (a flag, read in the report; only the registry rule is covered by a node test). Without a test: rotation (the landscape case
- *      only logs without display rotation) and a start with a hidden bar.
+ *      A controller creates it with 0 when it starts and the key is absent, then updates it on every change. With `drawsPagesUnderTabBar` true and the bar shown
+ *      in FlatDesign or Liquid Glass the value is the distance from the bottom of the page to the top edge of the bar: the measured height of the bar's
+ *      container, the bottom safe area it expands into included (never the raised plus button's overhang; the ball's while the Liquid Glass bar is a ball). For
+ *      FlatDesign that is the number the default mode keeps free at the bottom of its pages; for Liquid Glass it is larger by the bottom safe area, because only
+ *      the pages under the bar reach the bottom of the screen. It is 0 when the page ends above the bar (the default mode, the Default and System styles, a
+ *      hidden bar, a bar hidden by scrolling, the keyboard).
+ *      The key is one per app and holds ONE value; the last writer wins while it is alive. A controller with `drawsPagesUnderTabBar` true writes whenever the key
+ *      differs from its value each time it reports, and that can be a hidden page's controller (a router stack): scrolling, restoring the bar, the keyboard and
+ *      property changes make it report. When the controller whose value the key holds goes away, or switches to the default mode, the key takes the value of the
+ *      most recent surviving writer with `drawsPagesUnderTabBar` true, or 0 when none is left; a value another controller has put there since is left alone. A
+ *      controller reports 0 before its bar has been laid out; such a report, like a hidden bar, registers an owner with the value 0. A default-mode controller
+ *      creates the key with 0 when it is absent and never overwrites a value another controller put there.
+ *      Padding: with one tab bar controller a host may pad the end of its content with this key (@StorageProp). With several controllers, pad from the
+ *      `onBottomOverlayInsetChange` of your own controller, which carries only that controller's value, not from the shared key.
+ *      A controller that has gone away reports nothing, writes nothing and does not register again (a flag read in the report, pinned by a source guard and a
+ *      node model, without a device case). Without a test: rotation (the landscape case only logs without display rotation) and a start with a hidden bar.
  * [CN] AppStorage 键（常量 `CYLBottomOverlayInsetStorageKey`，存储的字符串为 `cyl_bottomOverlayInset`；单位 vp）：TabBar 覆盖页面的高度。
- *      控制器启动时若键不存在则以 0 创建它，之后每次变化都更新：`drawsPagesUnderTabBar` 为 true 且 FlatDesign 或液态玻璃的 TabBar 显示时，为 TabBar 的高度
- *      （不含凸起加号按钮的凸出部分；液态玻璃缩小成球时为球的高度），与默认模式在页面底部保留的数值相同；页面止于 TabBar 之上时为 0（默认模式、默认与系统样式、
- *      TabBar 隐藏、因滚动隐藏、键盘）。用此键（@StorageProp）设置列表末尾内边距的宿主，在选择加入的模式下得到所需数值，在默认模式下没有多余的内边距。
- *      此键每个 App 只有一个。默认模式的控制器在键不存在时以 0 创建它，从不覆盖其他控制器写入的值，只改变它自己写入的值（自己从选择加入切换到默认模式时：键取仍存活的最近选择加入的控制器的值，没有则为 0）。
- *      选择加入的控制器只要键与其值不同就写入，因此有多个选择加入的控制器时以最后写入者为准。写入过非零值的控制器消失时，键回到仍存活的最近写入者的值或 0，
- *      除非此后已被其他控制器改写。有多个控制器存活时，键对整个 App 只有一个值（路由栈中带有选择加入控制器的隐藏页面同样是存活的拥有者），因此宿主只应在自己页面的控制器
- *      `drawsPagesUnderTabBar` 为 true 时用此键设置内边距；回调携带的是控制器自己的值。控制器在 TabBar 布局之前就做第一次报告，因此选择加入的控制器在第一次布局之前报告 0。
- *      报告 0 的选择加入控制器（TabBar 隐藏，或上述第一次报告）会以值 0 登记为拥有者：键按上述规则写入，该控制器消失时键回到仍存活的最近拥有者的值，没有则为 0。
- *      键跟随最新的存活的选择加入控制器，TabBar 隐藏使它为 0，因此有多个控制器的宿主应使用自己控制器的 `onBottomOverlayInsetChange`（该回调只报告控制器自己的值）
- *      设置内边距，而不是共享的键。已消失的控制器不再报告、不再写入、不再登记（一个标志，在报告中读取；只有注册表规则有 node 测试）。没有测试的情形：旋转
- *      （没有显示旋转时横屏用例只记录日志）、TabBar 隐藏时启动。
+ *      控制器启动时若键不存在则以 0 创建它，之后每次变化都更新。`drawsPagesUnderTabBar` 为 true 且 FlatDesign 或液态玻璃的 TabBar 显示时，该值是页面底部到
+ *      TabBar 上边缘的距离：TabBar 容器的实测高度，含它扩展进去的底部安全区（不含凸起加号按钮的凸出部分；液态玻璃缩小成球时为球的高度）。FlatDesign 下它就是默认
+ *      模式在页面底部保留的数值；液态玻璃下它比该数值多出底部安全区，因为只有延伸到 TabBar 下方的页面才到达屏幕底部。页面止于 TabBar 之上时为 0（默认模式、默认与
+ *      系统样式、TabBar 隐藏、因滚动隐藏、键盘）。
+ *      此键每个 App 只有一个，只存一个值；存活期间以最后写入者为准。开启 `drawsPagesUnderTabBar` 的控制器每次报告时，只要键与其值不同就写入，这可能是隐藏页面的控制器
+ *      （路由栈）：滚动、恢复 TabBar、键盘与属性变化都会使它报告。键中值所属的控制器消失或切换到默认模式时，键取仍存活的、开启 `drawsPagesUnderTabBar` 的最近写入者
+ *      的值，没有则为 0；此后被其他控制器写入的值保持不变。控制器在 TabBar 布局之前报告 0；这样的报告与 TabBar 隐藏一样，以值 0 登记拥有者。默认模式的控制器在键不存在时
+ *      以 0 创建它，从不覆盖其他控制器写入的值。
+ *      设置内边距：只有一个 TabBar 控制器时，宿主可以用此键（@StorageProp）设置内容末尾的内边距。有多个控制器时，请用自己控制器的 `onBottomOverlayInsetChange`
+ *      （它只携带该控制器自己的值），而不是共享的键。
+ *      已消失的控制器不再报告、不再写入、不再登记（在报告中读取的一个标志，由源码守卫与 node 模型钉住，没有设备用例）。没有测试的情形：旋转（没有显示旋转时横屏用例只记录
+ *      日志）、TabBar 隐藏时启动。
  */
 export const CYLBottomOverlayInsetStorageKey: string = 'cyl_bottomOverlayInset';
 
@@ -429,7 +431,7 @@ export struct CYLTabBarController {
    * [EN] `drawsPagesUnderTabBar`: whether the pages of the FlatDesign and Liquid Glass styles are full height under the bar,
    *      so the content scrolls behind the glass. false (default): every page ends at the bar's top edge (its bottom keeps the bar's height free; for the
    *      minimized Liquid Glass ball, the ball's height), so the last row of a long page is never covered and the host needs no code. true: the pages reach under
-   *      the bar and the host keeps the end of its scrollable content clear itself with the number reported through `CYLBottomOverlayInsetStorageKey` /
+   *      the bar, to the bottom of the screen (the Liquid Glass bar's container then expands into the bottom safe area; its capsule stays where it is), and the host keeps the end of its scrollable content clear itself with the number reported through `CYLBottomOverlayInsetStorageKey` /
    *      `onBottomOverlayInsetChange` (for example `contentEndOffset(16 + inset)` of a List). The Default and System pages end above the bar in both
    *      modes. Changing it at run time lays the pages out again and reports the inset again. Neither platform library has a switch that makes these pages end above the bar.
    *      By default the page ends at the bar top and the last row of a long page can always be scrolled above the bar. On Android the pages run behind the bar and the page pads its
@@ -437,7 +439,7 @@ export struct CYLTabBarController {
    *      too and the host pads with the reported inset.
    * [CN] `drawsPagesUnderTabBar`：FlatDesign 与液态玻璃样式的页面是否在 TabBar 下方占满全高，使内容在玻璃后面滚动。
    *      false（默认）：每个页面止于 TabBar 的上边缘（页面底部保留 TabBar 的高度；液态玻璃缩小成球时为球的高度），长页面的最后一行不会被遮住，宿主无需任何代码。
-   *      true：页面延伸到 TabBar 下方，宿主用 `CYLBottomOverlayInsetStorageKey` / `onBottomOverlayInsetChange` 报告的数值自己为可滚动内容的末尾留出空间
+   *      true：页面延伸到 TabBar 下方直到屏幕底部（此时液态玻璃的 TabBar 容器扩展到底部安全区，胶囊位置不变），宿主用 `CYLBottomOverlayInsetStorageKey` / `onBottomOverlayInsetChange` 报告的数值自己为可滚动内容的末尾留出空间
    *      （例如 List 的 `contentEndOffset(16 + inset)`）。默认与系统样式的页面在两种模式下都止于 TabBar 之上。运行时改变它会重新布局页面并重新报告内边距。
    *      两个平台库都没有让这些页面止于 TabBar 之上的开关。默认情况下页面止于 TabBar 的上边缘，长页面的最后一行始终可以滚动到 TabBar 之上。在 Android 上页面延伸到 TabBar 之后，
    *      由页面自己按 TabBar 的高度设置滚动内容的内边距；在 iOS FlatDesign 上滚动内容按 TabBar 的高度设置内边距（additionalSafeAreaInsets）。true 让页面在这里也延伸到 TabBar 之后，
@@ -594,12 +596,12 @@ export struct CYLTabBarController {
   /** [EN] Set when the controller goes away: it reports nothing and writes nothing after that, so a late watch or area change cannot write the key or register it again. [CN] 控制器消失时设置：此后不再报告也不再写入，因此迟到的 watch 或区域变化不会写键，也不会让它再次登记。 */
   private cylInsetReleased: boolean = false;
   /**
-   * [EN] Called once with 0 when the controller starts, then whenever this controller's own inset changes: how much of a page the bar covers, in vp (the bar's
-   *      height with `drawsPagesUnderTabBar` true and the bar shown in FlatDesign or Liquid Glass; 0 otherwise). It carries this controller's own value; the
-   *      AppStorage key `CYLBottomOverlayInsetStorageKey` holds the value of the controller that owns it, so the two are equal while one controller is alive.
+   * [EN] Called once with 0 when the controller starts, then whenever this controller's own inset changes: how much of a page the bar covers, in vp (the measured
+   *      height of the bar's container with `drawsPagesUnderTabBar` true and the bar shown in FlatDesign or Liquid Glass; 0 otherwise). It carries this
+   *      controller's own value; the AppStorage key `CYLBottomOverlayInsetStorageKey` holds the value written last, so the two are equal while one controller is alive.
    *      While the Liquid Glass bar morphs into the ball and back it is called with the heights in between.
    * [CN] 控制器启动时以 0 调用一次，之后本控制器自己的内边距每次变化时调用：TabBar 覆盖页面的高度（vp）（`drawsPagesUnderTabBar` 为 true 且 FlatDesign 或液态玻璃的 TabBar
-   *      显示时为 TabBar 的高度，否则为 0）。它携带本控制器自己的值；AppStorage 键 `CYLBottomOverlayInsetStorageKey` 中是拥有该键的控制器的值，因此只有一个控制器存活时两者相等。
+   *      显示时为 TabBar 容器的实测高度，否则为 0）。它携带本控制器自己的值；AppStorage 键 `CYLBottomOverlayInsetStorageKey` 中是最后写入的值，因此只有一个控制器存活时两者相等。
    *      液态玻璃 TabBar 变成球及恢复的过程中，以中间高度调用。
    */
   onBottomOverlayInsetChange?: (bottomOverlayInset: number) => void;
@@ -2528,7 +2530,7 @@ export struct CYLTabBarController {
         .transition(TransitionEffect.move(TransitionEdge.BOTTOM)
           .animation({ duration: this.tabBarHiddenAnimated ? 250 : 0 }))
         .id('cyl-tab-bar-container')
-        // [EN] A negative top margin lays the bar over the pages, which then take the whole height (measured on the emulator with the opt-out: the page ends at the container's bottom, the bar's top is its height above it). [CN] 负的上外边距使 TabBar 覆盖页面，页面占满全高（模拟器上选择加入时实测：页面止于容器底部，TabBar 顶部在其上方一个 TabBar 高度处）。
+        // [EN] A negative top margin lays the bar over the pages, which then take the whole height (measured on the emulator with the opt-out: the page ends at the container's bottom, the bar's top is its height above it). [CN] 负的上外边距使 TabBar 覆盖页面，页面占满全高（模拟器上开启 `drawsPagesUnderTabBar` 时实测：页面止于容器底部，TabBar 顶部在其上方一个 TabBar 高度处）。
         .margin({ top: this.cylPagesUnderTabBar() && !this.keyboardCoversTabBar ? -this.cylBarHeight : 0 })
         .onAreaChange((_old: Area, area: Area) => {
           this.cylBarHeight = Number(area.height);

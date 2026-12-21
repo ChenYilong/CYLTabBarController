@@ -208,7 +208,7 @@ async function cylAssertReachesBottom(driver: Driver, scrollId: string, lastRowI
 //      Glass bar hidden by the app, the FlatDesign bar hidden by scrolling, and the opt-out hidden-bar report. The two Default-bar hidden cases do not: the Default page
 //      ends above the bar whether it is shown or not. The keyboard factor of the reported inset has the opt-out keyboard case.
 // [CN] 哪些用例钉住页面底部内边距与报告内边距的「TabBar 可见」因子（`!tabBarHidden && !scrollHidden && !keyboardCoversTabBar`）：App 隐藏液态玻璃 TabBar、因滚动隐藏
-//      FlatDesign TabBar、选择加入模式下隐藏 TabBar 的报告。两个默认样式 TabBar 隐藏的用例不能：默认样式页面无论 TabBar 显示与否都止于其上。报告内边距的键盘因子由选择加入的键盘用例覆盖。
+//      FlatDesign TabBar、开启 `drawsPagesUnderTabBar` 时隐藏 TabBar 的报告。两个默认样式 TabBar 隐藏的用例不能：默认样式页面无论 TabBar 显示与否都止于其上。报告内边距的键盘因子由开启 `drawsPagesUnderTabBar`的键盘用例覆盖。
 export default function cylLiquidGlassLongPageTest() {
   describe('CYLLiquidGlassLongPage', () => {
     it('the start state: a Scroll page ends above the Liquid Glass bar', 0, async (done: Function) => {
@@ -661,7 +661,7 @@ export default function cylLiquidGlassLongPageTest() {
       await cylReset(driver, 'LiquidGlass', false, false, 'home');
       await cylAssertReportedInset(driver, 0);
       await cylSetSwitch(driver, 'cyl-lg-under', true);
-      // [EN] Read after the switch: the opt-out bar's container can differ from the default mode's. [CN] 切换之后读取：选择加入时 TabBar 容器可能与默认模式不同。
+      // [EN] Read after the switch: the opt-out bar's container can differ from the default mode's. [CN] 切换之后读取：开启 `drawsPagesUnderTabBar` 时 TabBar 容器可能与默认模式不同。
       await cylAssertReportedInset(driver, await cylBarContainerHeightVp(driver));
       await cylAssertEndsAboveBar(driver, 'cyl-lg-scroll', 'cyl-lg-scroll-last', 2, CYL_HOST_END_MARGIN_VP);
       await cylSetSwitch(driver, 'cyl-lg-under', false);
@@ -738,7 +738,7 @@ export default function cylLiquidGlassLongPageTest() {
     });
 
     // [EN] The key is one per app: a second controller in the default mode starts and goes away while the opt-out controller is on screen; the key keeps the bar height.
-    // [CN] 此键每个 App 只有一个：第二个默认模式的控制器在选择加入的控制器显示时启动并消失；键保持为 TabBar 高度。
+    // [CN] 此键每个 App 只有一个：第二个默认模式的控制器在开启 `drawsPagesUnderTabBar` 的控制器显示时启动并消失；键保持为 TabBar 高度。
     it('a second default-mode controller that starts and goes away does not overwrite the key of the opt-out controller', 0, async (done: Function) => {
       const driver = await cylOpenLongPage();
       await cylReset(driver, 'LiquidGlass', false, false, 'home');

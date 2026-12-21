@@ -20,12 +20,12 @@ export function cylPagesBottomInset(visible: boolean, overlays: boolean, barHeig
 /**
  * [EN] How much of a page the bar covers, in vp: the number the controller reports through `CYLBottomOverlayInsetStorageKey` and
  *      `onBottomOverlayInsetChange`. With `drawsPagesUnderTabBar` the pages are full height under the bar (FlatDesign, Liquid Glass), so the bar covers
- *      its height while it is shown (for the minimized Liquid Glass ball, the ball's height), the same number the default mode keeps free; 0 while the bar
+ *      its height while it is shown (for the minimized Liquid Glass ball, the ball's height), the measured height of the bar's container; for Liquid Glass it includes the bottom safe area and is then larger than what the default mode keeps free; 0 while the bar
  *      is hidden, hidden by scrolling or the keyboard resizes the pages, for the Default and System styles, and 0 in the default mode, where the pages end
  *      above the bar and nothing is covered. The raised plus button does not take part.
  * [CN] TabBar 覆盖页面的高度（vp）：控制器通过 `CYLBottomOverlayInsetStorageKey` 与 `onBottomOverlayInsetChange` 报告的数值。开启
  *      `drawsPagesUnderTabBar` 时页面在 TabBar 下方占满全高（FlatDesign、液态玻璃），因此 TabBar 显示时覆盖其高度（液态玻璃缩小成球时为球的高度），
- *      与默认模式保留的数值相同；TabBar 隐藏、因滚动隐藏、键盘缩小页面时为 0，默认与系统样式为 0；默认模式下页面止于 TabBar 之上，不覆盖任何东西，也为 0。
+ *      即 TabBar 容器的实测高度；液态玻璃下它含底部安全区，因此大于默认模式保留的数值；TabBar 隐藏、因滚动隐藏、键盘缩小页面时为 0，默认与系统样式为 0；默认模式下页面止于 TabBar 之上，不覆盖任何东西，也为 0。
  *      凸起的加号按钮不参与。
  */
 export function cylCoveredBottomInset(drawsPagesUnder: boolean, visible: boolean, overlays: boolean, barHeight: number): number {
@@ -53,9 +53,9 @@ export interface CYLBottomInsetPlan {
  *      with its 0 when the key is absent, and otherwise changes the key only when it was an owner and the key still holds the value it wrote itself, 0 included (a live
  *      switch from opt-out to default, the same rule as leaving; it writes the value of the newest surviving owner, see `cylInsetKeyValue`). When the controller goes away its value is released (`cylInsetOwnersRelease`). Internal, not exported from Index.ets.
  * [CN] 控制器每次报告时如何处理共享的内边距键。`drawsPagesUnder` 为该属性，`ownCache` 为控制器上次报告的值（第一次报告前为 -1），`keyValue` 为键当前的值
- *      （键不存在时为 undefined），`inset` 为要报告的值，`wasOwner` 为本次报告之前控制器是否在拥有者注册表中。回调在启动时调用一次，之后控制器自己的值每次变化时调用。选择加入的控制器（`drawsPagesUnder` 为 true）
+ *      （键不存在时为 undefined），`inset` 为要报告的值，`wasOwner` 为本次报告之前控制器是否在拥有者注册表中。回调在启动时调用一次，之后控制器自己的值每次变化时调用。开启 `drawsPagesUnderTabBar` 的控制器（`drawsPagesUnder` 为 true）
  *      只要键与其内边距不同就写入，因此过期的值会被修复。默认模式的控制器从不覆盖其他控制器写入的值：键不存在时以自己的 0 创建它，否则只在它原是拥有者、
- *      且键中仍是它自己写入的值（含 0）时才改变键（运行时从选择加入切换到默认，规则与消失时相同；写入仍存活的最近拥有者的值，见 `cylInsetKeyValue`）。控制器消失时释放它的值（`cylInsetOwnersRelease`）。内部使用，不从 Index.ets 导出。
+ *      且键中仍是它自己写入的值（含 0）时才改变键（运行时从开启 `drawsPagesUnderTabBar` 切换到默认，规则与消失时相同；写入仍存活的最近拥有者的值，见 `cylInsetKeyValue`）。控制器消失时释放它的值（`cylInsetOwnersRelease`）。内部使用，不从 Index.ets 导出。
  */
 export function cylBottomInsetPlan(drawsPagesUnder: boolean, ownCache: number, keyValue: number | undefined, inset: number, wasOwner: boolean): CYLBottomInsetPlan {
   const changed: boolean = inset !== ownCache;
@@ -71,7 +71,7 @@ export function cylBottomInsetPlan(drawsPagesUnder: boolean, ownCache: number, k
 /**
  * [EN] A live opt-out controller that owns a value of the shared inset key (0 included): its unique `id`, the `value` it last reported and the write sequence number
  *      `seq` of that report (a larger `seq` is later).
- * [CN] 拥有共享内边距键中的值（含 0）的存活的选择加入控制器：唯一的 `id`、它最后报告的 `value`，以及该次报告的写入序号 `seq`（`seq` 越大越晚）。
+ * [CN] 拥有共享内边距键中的值（含 0）且存活、开启 `drawsPagesUnderTabBar` 的控制器：唯一的 `id`、它最后报告的 `value`，以及该次报告的写入序号 `seq`（`seq` 越大越晚）。
  */
 export interface CYLInsetOwner {
   id: number;
@@ -94,7 +94,7 @@ export interface CYLInsetRelease {
  *      (`drawsPagesUnder` true) owns its value with the write sequence number `seq`, also when the value is 0 (a hidden bar, or the first report before the
  *      first layout), so that its release gives the key back to the newest owner that is still alive. A default-mode controller owns nothing and is removed. A
  *      controller that is no longer `alive` (it went away) changes nothing, so a report that arrives late cannot register it again.
- * [CN] 在拥有者注册表中记录控制器 `id` 的一次报告并返回新的注册表（传入的不被修改）。选择加入的控制器（`drawsPagesUnder` 为 true）以写入序号 `seq`
+ * [CN] 在拥有者注册表中记录控制器 `id` 的一次报告并返回新的注册表（传入的不被修改）。开启 `drawsPagesUnderTabBar` 的控制器（`drawsPagesUnder` 为 true）以写入序号 `seq`
  *      拥有它的值，值为 0 时也一样（TabBar 隐藏，或第一次布局之前的第一次报告），因此它消失时键回到仍存活的最近拥有者的值。默认模式的控制器不拥有任何值，
  *      会被移除。已不再 `alive`（已消失）的控制器不改变任何东西，因此迟到的报告不会让它再次登记。
  */
@@ -148,7 +148,7 @@ export function cylNewestOwnerValue(owners: CYLInsetOwner[]): number {
  * [EN] The value a controller writes into the key when `cylBottomInsetPlan` says to write: its own `inset` when it is an opt-out controller or when the key is
  *      absent (a default-mode controller that starts creates the key with its own 0); otherwise it is a live switch to the default mode, and the key takes the value
  *      of the newest surviving owner, or 0 (`owners` is the registry after this controller was noted with 0). `keyValue` is the value in the key before the write.
- * [CN] 当 `cylBottomInsetPlan` 决定写入时，控制器写入键的值：选择加入的控制器，或键不存在时（启动的默认模式控制器以自己的 0 创建键），为它自己的 `inset`；
+ * [CN] 当 `cylBottomInsetPlan` 决定写入时，控制器写入键的值：开启 `drawsPagesUnderTabBar` 的控制器，或键不存在时（启动的默认模式控制器以自己的 0 创建键），为它自己的 `inset`；
  *      否则是运行时切换到默认模式，键取仍存活的最近拥有者的值，没有则为 0（`owners` 是本控制器以 0 登记之后的注册表）。`keyValue` 是写入前键中的值。
  */
 export function cylInsetKeyValue(drawsPagesUnder: boolean, keyValue: number | undefined, inset: number, owners: CYLInsetOwner[]): number {
