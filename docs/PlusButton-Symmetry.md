@@ -38,6 +38,7 @@ Status: design only. No platform code exists yet. The method and key below are n
 | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Layout](#layout) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Layout](#layout) |
 | &nbsp;&nbsp;&nbsp;&nbsp;↳ ["More" on iOS Liquid Glass](#more-on-ios-liquid-glass) | &nbsp;&nbsp;&nbsp;&nbsp;↳ ["More" on iOS Liquid Glass](#more-on-ios-liquid-glass) |
 | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Indexes today](#indexes-today) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Indexes today](#indexes-today) |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ ["More" in the iOS host view](#more-in-the-ios-host-view) | &nbsp;&nbsp;&nbsp;&nbsp;↳ ["More" in the iOS host view](#more-in-the-ios-host-view) |
 | [Index notes for Android and HarmonyOS](#index-notes-for-android-and-harmonyos) | [Index notes for Android and HarmonyOS](#index-notes-for-android-and-harmonyos) |
 | [Platform status](#platform-status) | [Platform status](#platform-status) |
 | [Test plan](#test-plan) | [Test plan](#test-plan) |
@@ -492,6 +493,18 @@ Identity with true (implemented, unverified until a simulator run):
   red dot on "More"; `tabBarItem.badgeValue` counts too. A badge set on a button or item directly is not seen.
 - Selected state: left to UIKit (FlatDesign selects its "More" item itself). What UIKit's "More" shows for a folded tab's
   badge or selection has not been observed.
+
+### "More" in the iOS host view
+
+Implemented for React Native and Flutter (`CYLTabBarHostView.swift`), unverified until a simulator run:
+
+- A tap on "More" presents an action sheet with the folded tabs' titles and Cancel, from the view controller that holds
+  the host view. UIKit's own list is not shown: it has no room in a view as high as the bar.
+- A chosen row is selected (after the same login check as a tap) and reported as `onTabSelect(index, identifier)`, with
+  `index` the tab's position in the configured tabs, the PlusButton not counted: the shape a tap on the bar reports.
+  "More" itself reports nothing. Cancel reports nothing.
+- The Android host view uses the same event; its list is Android's existing "More" list.
+- The sheet shows no badge or selection mark per row.
 
 ## Index notes for Android and HarmonyOS
 
