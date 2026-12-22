@@ -89,6 +89,9 @@ enum CYLTabOrder {
         return next
     }
 
+    // [EN] `moveStep` and `target` are reference only: the sheet uses UIKit's reorder control, only the case tests call them.
+    // [CN] `moveStep` 与 `target` 仅作参考：面板使用系统排序控件，只有用例测试调用它们。
+
     /// [EN] One place earlier (-1) or later (1), across the divider too. [CN] 前移（-1）或后移（1）一位，可越过分隔行。
     static func moveStep(_ order: [String], index: Int, delta: Int, locked: Int) -> [String]? {
         let lockedCount = clamp(locked, 0, order.count)

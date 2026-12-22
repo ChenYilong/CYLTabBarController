@@ -70,7 +70,12 @@ final class CYLMoreSheetOrderTests: XCTestCase {
         XCTAssertFalse(symmetric.isEmpty)
         for row in symmetric {
             let layout = CYLPlusSymmetry.layout(tabCount: try int(row, "n"), capacity: row["capacity"] as? Int)
-            XCTAssertEqual(CYLTabOrder.slotsFor(layout: layout), try XCTUnwrap(row["visible"] as? [Int]).count, "\(row)")
+            let slots = try XCTUnwrap(row["visible"] as? [Int]).count
+            XCTAssertEqual(CYLTabOrder.slotsFor(layout: layout), slots, "\(row)")
+            XCTAssertEqual(layout.more.count, try XCTUnwrap(row["more"] as? [Int]).count, "\(row)")
+            let order = (0..<(try int(row, "n"))).map { "t\($0)" }
+            let divider = CYLTabOrder.rows(order, slots: slots, locked: 0).firstIndex(of: .split)
+            XCTAssertEqual(divider, layout.hasMore ? slots : nil, "\(row)")
         }
     }
 

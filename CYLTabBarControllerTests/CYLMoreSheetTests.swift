@@ -94,16 +94,19 @@ final class CYLMoreSheetTests: XCTestCase {
                 }
             }
             var reads = 0
+            var writes = 0
             controller.cylMoreSheetState.store.read = { _ in reads += 1; return nil }
+            controller.cylMoreSheetState.store.write = { _, _ in writes += 1 }
             let sheet = try present(controller)
             XCTAssertEqual(sheet.order, [])
             XCTAssertFalse(sheet.tableView.isEditing)
             XCTAssertNil(sheet.navigationItem.leftBarButtonItem)
             XCTAssertNil(sheet.tableView(sheet.tableView, viewForHeaderInSection: 0))
             XCTAssertEqual(sheet.tableView(sheet.tableView, numberOfRowsInSection: 0), 2, "the folded tabs")
-            XCTAssertEqual(reads, 0)
             sheet.doneTapped()
             waitUntil("dismissed") { self.screen.shown == nil }
+            XCTAssertEqual(reads, 0)
+            XCTAssertEqual(writes, 0)
         }
     }
 
@@ -134,6 +137,11 @@ final class CYLMoreSheetTests: XCTestCase {
                 sheet.viewDidDisappear(false)
             }),
             ("external", { _, sheet in sheet.viewDidDisappear(false) }),
+            ("done, then the swipe callback", { controller, sheet in
+                sheet.doneTapped()
+                sheet.presentationControllerDidDismiss(UIPresentationController(presentedViewController: sheet, presenting: controller))
+            }),
+            ("escape", { _, sheet in XCTAssertTrue(sheet.accessibilityPerformEscape()) }),
         ]
         for (name, route) in routes {
             let controller = shownController()
@@ -316,6 +324,7 @@ final class CYLMoreSheetTests: XCTestCase {
         XCTAssertNil(movable.accessoryView)
         let content = try XCTUnwrap(movable.contentConfiguration as? UIListContentConfiguration)
         XCTAssertEqual(content.secondaryAttributedText?.string, "●")
+        XCTAssertNotNil(movable.accessibilityValue)
         let locked = sheet.tableView(sheet.tableView, cellForRowAt: IndexPath(row: 0, section: 0))
         XCTAssertNotNil(locked.editingAccessoryView)
         XCTAssertFalse(locked.accessoryView === locked.editingAccessoryView)
@@ -434,6 +443,232 @@ final class CYLMoreSheetTests: XCTestCase {
         XCTAssertEqual(identifiers(of: controller), titles(0..<8, prefix: "t"))
     }
 
+    func testTheChosenTabIsAskedOnlyAfterTheDismissal() throws {
+        let controller = shownController()
+        let spy = SelectionSpy()
+        controller.delegate = spy
+        var log: [String] = []
+        screen.onDismiss = { log.append("dismiss") }
+        spy.answer = { _, _ in
+            log.append("shouldSelect")
+            return false
+        }
+        let selected = controller.selectedViewController
+        var chosen = 0
+        let sheet = try present(controller) { _ in chosen += 1 }
+        let row = try XCTUnwrap(sheet.rows.firstIndex(of: .folded("t1")))
+        sheet.tableView(sheet.tableView, didSelectRowAt: IndexPath(row: row, section: 0))
+        waitUntil("asked") { !spy.asked.isEmpty }
+        XCTAssertEqual(log, ["dismiss", "shouldSelect"])
+        // [EN] Refused: nothing is selected or reported. [CN] 被拒绝：不选中、不上报。
+        XCTAssertTrue(controller.selectedViewController === selected)
+        XCTAssertEqual(spy.selected.count, 0)
+        XCTAssertEqual(chosen, 0)
+    }
+
+    func testADropOnItsOwnPlaceSavesAndReportsNothing() throws {
+        let controller = shownController(tabCount: 8)
+        var writes = 0
+        var reports = 0
+        controller.cylMoreSheetState.store.write = { _, _ in writes += 1 }
+        controller.cylMoreSheetState.didReorder = { _ in reports += 1 }
+        let sheet = try present(controller)
+        sheet.tableView(sheet.tableView, moveRowAt: IndexPath(row: 1, section: 0), to: IndexPath(row: 1, section: 0))
+        sheet.doneTapped()
+        XCTAssertEqual(writes, 0)
+        XCTAssertEqual(reports, 0)
+    }
+
+    /// [EN] A presentation by UIKit, not by the fake screen. Skipped when the test host cannot complete one.
+    /// [CN] 由 UIKit 真正弹出（不使用假屏幕）。测试宿主无法完成弹出时跳过。
+    func testARealPresentationFinishesOnce() throws {
+        let controller = shownController()
+        var real = CYLMoreSheetScreen()
+        real.dismiss = { $0.dismiss(animated: false, completion: $1) }
+        controller.cylMoreSheetState.screen = real
+        controller.cylPresentMoreSheet()
+        let sheet = try XCTUnwrap(controller.cylPresentedMoreSheet)
+        let navigation = try XCTUnwrap(sheet.navigationController)
+        let start = Date()
+        while (navigation.presentingViewController == nil || navigation.isBeingPresented) && Date().timeIntervalSince(start) < 10 {
+            RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.01))
+        }
+        guard navigation.presentingViewController != nil, !navigation.isBeingPresented else {
+            throw XCTSkip("the test host did not complete a presentation")
+        }
+        controller.cylPresentMoreSheet()
+        XCTAssertTrue(controller.cylPresentedMoreSheet === sheet)
+        var finishes = 0
+        let finish = sheet.onFinish
+        sheet.onFinish = { finishes += 1; finish?($0) }
+        sheet.doneTapped()
+        waitUntil("finished") { finishes > 0 }
+        RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.5))
+        XCTAssertEqual(finishes, 1)
+        XCTAssertNil(controller.cylPresentedMoreSheet)
+    }
+
+    // MARK: - [EN] One test per way of tapping "More" [CN] 点击「更多」的每条路径各一个测试
+    // [EN] A test that sets `controller.delegate = spy` replaces the library's tap delegate: it runs the E15 configuration
+    //      (docs/More-Sheet.md). The first test below keeps the installed delegate.
+    // [CN] 设置 `controller.delegate = spy` 的测试会替换库的点击代理，即运行在 E15 配置下（docs/More-Sheet.md）。下面第一个测试保留已安装的代理。
+
+    func testTheLibraryTapDelegateRefusesMore() throws {
+        let controller = shownController()
+        let tapDelegate = try XCTUnwrap((controller as UITabBarController).delegate as? CYLLibraryMoreTapDelegate)
+        var reports = 0
+        controller.cylMoreSheetState.didReorder = { _ in reports += 1 }
+        let selected = controller.selectedViewController
+        let more = try XCTUnwrap(controller.cylLibraryMore)
+        XCTAssertFalse(tapDelegate.tabBarController(controller, shouldSelect: more))
+        XCTAssertNotNil(controller.cylPresentedMoreSheet)
+        XCTAssertTrue(controller.selectedViewController === selected)
+        XCTAssertNil(controller.cylDelegate, "no app delegate that could be told")
+        XCTAssertEqual(reports, 0)
+    }
+
+    func testTheControllerAsItsOwnDelegateRefusesMore() throws {
+        let controller = shownController()
+        // [EN] The conformance is declared outside Swift, so it is cast. [CN] 协议遵循声明在 Swift 之外，因此做类型转换。
+        controller.delegate = try XCTUnwrap((controller as AnyObject) as? UITabBarControllerDelegate)
+        let selected = controller.selectedViewController
+        let more = try XCTUnwrap(controller.cylLibraryMore)
+        XCTAssertFalse(controller.tabBarController(controller, shouldSelect: more))
+        XCTAssertNotNil(controller.cylPresentedMoreSheet)
+        XCTAssertTrue(controller.selectedViewController === selected)
+    }
+
+    func testAFlatDesignTapOnMoreReportsNothing() throws {
+        guard NSClassFromString("CYLFlatDesignTabBar") != nil else { throw XCTSkip("FlatDesign is not compiled into this target") }
+        let context = UUID().uuidString
+        let image = UIImage(systemName: "house") ?? UIImage()
+        CYLPlusButton.cyl_register(attributes: [cylTabBarItemTitle: "Post", cylTabBarItemImage: image,
+                                                cylPlusButtonKeepsItemsSymmetric: true], action: nil, context: context)
+        let attributes: [[AnyHashable: Any]] = (0..<8).map { [cylTabBarItemTitle: "T\($0)", cylTabBarItemImage: image] }
+        let controller = CYLTabBarController(viewControllers: (0..<8).map { _ in UIViewController() },
+                                             tabBarItemsAttributes: attributes, styleType: .flatDesign, context: context)
+        screen = FakeScreen()
+        controller.cylMoreSheetState.screen = screen.replacement
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
+        window.rootViewController = controller
+        window.makeKeyAndVisible()
+        window.layoutIfNeeded()
+        RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.3))
+        windows.append(window)
+        var queue: [UIView] = [controller.view]
+        var found: CYLFlatDesignTabBar?
+        while found == nil && !queue.isEmpty {
+            let next = queue.removeFirst()
+            found = next as? CYLFlatDesignTabBar
+            queue.append(contentsOf: next.subviews)
+        }
+        let bar = try XCTUnwrap(found)
+        let more = try XCTUnwrap(controller.cylLibraryMore)
+        let index = try XCTUnwrap(bar.cylFlatDesignStorage.items?.firstIndex { $0 === more.cyl_tabBarItem })
+        let spy = SelectionSpy()
+        controller.delegate = spy
+        let selected = controller.selectedViewController
+        bar.cylTabBarDidSelectButton(bar.cylFlatDesignStorage.buttons[index])
+        XCTAssertNotNil(controller.cylPresentedMoreSheet)
+        XCTAssertTrue(controller.selectedViewController === selected)
+        XCTAssertEqual(spy.asked.count, 0)
+        XCTAssertEqual(spy.selected.count, 0)
+        XCTAssertEqual(spy.controls, 0)
+    }
+
+    func testAHostViewReportsOnlyTheChosenRow() throws {
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
+        let root = UIViewController()
+        window.rootViewController = root
+        window.makeKeyAndVisible()
+        windows.append(window)
+        let hostView = CYLTabBarHostView(frame: CGRect(x: 0, y: 744, width: 390, height: 100))
+        root.view.addSubview(hostView)
+        var reports: [String] = []
+        hostView.didSelectTab = { reports.append("\($0) \($1)") }
+        hostView.configuration = [
+            cylTabBarControllerContext: UUID().uuidString,
+            cylTabBarControllerTabBarItemsAttributes: (0..<8).map { [cylTabBarItemTitle: "T\($0)", cylTabBarItemIdentifier: "t\($0)"] },
+            cylTabBarControllerPlusButton: [cylTabBarItemTitle: "Post",
+                                            cylTabBarItemImage: UIImage(systemName: "plus.circle") ?? UIImage()] as [String: Any],
+        ]
+        waitUntil("built") {
+            hostView.layoutIfNeeded()
+            return hostView.tabBarController != nil
+        }
+        RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.3))
+        let controller = try XCTUnwrap(hostView.tabBarController)
+        screen = FakeScreen()
+        controller.cylMoreSheetState.screen = screen.replacement
+        let more = try XCTUnwrap(controller.cylLibraryMore)
+        let folded = more.tabs.count
+        reports = []
+
+        XCTAssertFalse(hostView.cylTabBarController(controller, shouldSelectViewController: more))
+        var sheet = try XCTUnwrap(controller.cylPresentedMoreSheet)
+        sheet.loadViewIfNeeded()
+        XCTAssertFalse(sheet.tableView.isEditing, "a plain list")
+        sheet.doneTapped()
+        XCTAssertEqual(reports, [], "nothing for a dismissal")
+
+        XCTAssertFalse(hostView.cylTabBarController(controller, shouldSelectViewController: more))
+        sheet = try XCTUnwrap(controller.cylPresentedMoreSheet)
+        sheet.loadViewIfNeeded()
+        sheet.tableView(sheet.tableView, didSelectRowAt: IndexPath(row: 0, section: 0))
+        waitUntil("reported") { !reports.isEmpty }
+        XCTAssertEqual(reports, ["\(8 - folded) t\(8 - folded)"])
+    }
+
+    /// [EN] E15: the app's own delegate lets UIKit select "More"; the sheet opens once the list has appeared. Closing it without
+    /// a choice leaves "More" selected: that is what happens, not a promise.
+    /// [CN] E15：App 自己的代理让 UIKit 选中「更多」，列表出现后弹出面板。不选择直接关闭后「更多」仍为选中项：这是实际行为，并非承诺。
+    func testMoreSelectedByAnAppDelegateOpensTheSheet() throws {
+        let controller = shownController()
+        let spy = SelectionSpy()
+        controller.delegate = spy
+        let more = try XCTUnwrap(controller.cylLibraryMore)
+        controller.selectedViewController = more
+        waitUntil("sheet") { controller.cylPresentedMoreSheet != nil }
+        let asked = spy.asked.count
+        let selected = spy.selected.count
+        let controls = spy.controls
+        let sheet = try XCTUnwrap(controller.cylPresentedMoreSheet)
+        sheet.loadViewIfNeeded()
+        sheet.doneTapped()
+        RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.5))
+        XCTAssertTrue(controller.selectedViewController === more)
+        XCTAssertNil(controller.cylPresentedMoreSheet)
+        XCTAssertEqual(spy.asked.count, asked)
+        XCTAssertEqual(spy.selected.count, selected)
+        XCTAssertEqual(spy.controls, controls)
+    }
+
+    func testALateTouchOnMoreAsksTheAppDelegate() throws {
+        // [EN] A delegate that passes the question to the controller, then one that accepts "More" (E15).
+        // [CN] 先用把问题转给 controller 的代理，再用接受「更多」的代理（E15）。
+        for accepts in [false, true] {
+            let controller = shownController()
+            let spy = SelectionSpy()
+            controller.delegate = spy
+            if !accepts {
+                spy.answer = { tabBarController, viewController in
+                    (tabBarController as? CYLTabBarController)?.tabBarController(tabBarController, shouldSelect: viewController) ?? true
+                }
+            }
+            let more = try XCTUnwrap(controller.cylLibraryMore)
+            let button = try XCTUnwrap(more.cyl_tabButton)
+            let selected = controller.selectedViewController
+            controller.cylSelectTabAfterLostTouch(on: button)
+            XCTAssertEqual(spy.asked.count, 1, "accepts \(accepts)")
+            XCTAssertTrue(controller.selectedViewController === (accepts ? more : selected), "accepts \(accepts)")
+            XCTAssertEqual(spy.selected.count, accepts ? 1 : 0, "accepts \(accepts)")
+            if !accepts {
+                XCTAssertEqual(spy.controls, 0)
+                XCTAssertNotNil(controller.cylPresentedMoreSheet)
+            }
+        }
+    }
+
     // MARK: - [EN] Helpers [CN] 辅助
 
     private func titles(_ range: Range<Int>, prefix: String) -> [String] {
@@ -509,14 +744,16 @@ final class CYLMoreSheetTests: XCTestCase {
 private final class FakeScreen {
     var shown: UIViewController?
     private var presenter: UIViewController?
+    var onDismiss: () -> Void = {}
 
     var replacement: CYLMoreSheetScreen {
-        CYLMoreSheetScreen(presented: { [self] _ in shown },
+        CYLMoreSheetScreen(presented: { [self] host in host === presenter ? shown : nil },
                            present: { [self] host, presented in
                                presenter = host
                                shown = presented
                            },
                            dismiss: { [self] _, completion in
+                               onDismiss()
                                shown = nil
                                completion()
                            },
@@ -548,10 +785,11 @@ private final class SelectionSpy: NSObject, CYLTabBarControllerDelegate {
     var asked: [UIViewController] = []
     var selected: [UIViewController] = []
     var controls = 0
+    var answer: (UITabBarController, UIViewController) -> Bool = { _, _ in true }
 
     func tabBarController(_ tabBarController: UITabBarController, shouldSelect viewController: UIViewController) -> Bool {
         asked.append(viewController)
-        return true
+        return answer(tabBarController, viewController)
     }
 
     func tabBarController(_ tabBarController: UITabBarController, didSelect viewController: UIViewController) {

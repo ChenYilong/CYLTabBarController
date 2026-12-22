@@ -295,7 +295,7 @@ final class CYLPlusSymmetryTests: XCTestCase {
         waitUntilRemoved(card)
     }
 
-    /// [EN] With no listener and no supplier, only the library "More" takes a long press, and and its touch is not cancelled. This
+    /// [EN] With no listener and no supplier, only the library "More" takes a long press, and its touch is not cancelled. This
     /// asks the two decisions; it does not send a touch.
     /// [CN] 无监听、无提供者时，只有库「更多」接管长按，且不取消其触摸。这里只检查两项判断，并不发送触摸。
     func testOnlyMoreTakesALongPressNobodyListensTo() throws {
@@ -310,6 +310,51 @@ final class CYLPlusSymmetryTests: XCTestCase {
         XCTAssertFalse(controller.cylLongPressCancelsTouch(on: more))
         controller.cyl_itemsForLongPressControlBlock = { _, _ in [] }
         XCTAssertFalse(controller.cylLongPressCancelsTouch(on: more))
+    }
+
+    /// [EN] The recognizer itself: it cancels no touch on "More" and does cancel a tab's when rows are supplied. UIKit's Liquid
+    /// Glass recognizers are removed first, else the library's recognizer leaves tab buttons to them.
+    /// [CN] 手势识别器本身：不取消「更多」上的触摸；有卡片行时取消 Tab 上的触摸。先移除系统液态玻璃手势，否则库的手势不处理 Tab 按钮。
+    func testTheRecognizerCancelsATabTouchButNoMoreTouch() throws {
+        let (controller, window) = shownController()
+        defer { window.isHidden = true }
+        controller.cyl_itemsForLongPressControlBlock = { _, _ in [] }
+        let tab = try XCTUnwrap(controller.cylViewControllersIgnoringPlusButton().first?.cyl_tabButton)
+        let more = try XCTUnwrap(controller.cylLibraryMore?.cyl_tabButton)
+        let recognizer = try XCTUnwrap(controller.view.gestureRecognizers?.lazy
+            .compactMap { $0 as? CYLTabButtonLongPressGestureRecognizer }.first)
+        let handler = try XCTUnwrap(recognizer.delegate)
+        for (control, cancels) in [(more, false), (tab, true)] {
+            controller.tabBar.liquidGlassContinuousGestureRecognizer = nil
+            controller.tabBar.liquidGlassLongGestureRecognizer = nil
+            let touch = PointTouch()
+            touch.point = control.convert(CGPoint(x: control.bounds.midX, y: control.bounds.midY), to: controller.view)
+            XCTAssertEqual(handler.gestureRecognizer?(recognizer, shouldReceive: touch), true)
+            XCTAssertEqual(recognizer.cancelsTouchesInView, cancels)
+        }
+    }
+
+    /// [EN] The card of "More" itself: a tap on the dimmed background and a size change close it, and "More" is drawn unselected.
+    /// [CN] 「更多」自身的卡片：点击蒙层或尺寸变化时关闭，且「更多」恢复未选中样式。
+    func testTheMoreCardClosesAndMoreLooksUnselected() throws {
+        let (controller, window) = shownController()
+        defer { window.isHidden = true }
+        let more = try XCTUnwrap(controller.cylLibraryMore)
+        let button = try XCTUnwrap(more.cyl_tabButton)
+        for close in 0..<2 {
+            controller.cylReportLongPress(on: button)
+            let card = try XCTUnwrap(controller.cylPresentedTabCard)
+            card.layoutIfNeeded()
+            XCTAssertNotNil(more.tabBarItem.titleTextAttributes(for: .normal)?[.foregroundColor])
+            if close == 0 {
+                card.perform(NSSelectorFromString("dismissByUser"))
+            } else {
+                card.frame = CGRect(x: 0, y: 0, width: 844, height: 390)
+                card.layoutIfNeeded()
+            }
+            waitUntilRemoved(card, close == 0 ? "background tap" : "resize")
+            XCTAssertNil(more.tabBarItem.titleTextAttributes(for: .normal)?[.foregroundColor])
+        }
     }
 
     /// [EN] The card closes when the app goes to the background and when its size changes. [CN] 进入后台或尺寸变化时卡片关闭。
@@ -433,6 +478,15 @@ final class CYLPlusSymmetryTests: XCTestCase {
             cylTabBarControllerPageResolver: resolver,
             cylTabBarControllerPlusButton: plusButton,
         ])
+    }
+}
+
+/// [EN] A touch at a set point. [CN] 位于指定坐标的触摸。
+private final class PointTouch: UITouch {
+    var point = CGPoint.zero
+
+    override func location(in view: UIView?) -> CGPoint {
+        point
     }
 }
 

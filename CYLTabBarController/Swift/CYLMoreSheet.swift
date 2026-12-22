@@ -157,6 +157,7 @@ extension CYLTabBarController {
             presentation.prefersGrabberVisible = true
         }
         navigation.presentationController?.delegate = sheet
+        navigation.view.accessibilityViewIsModal = true
         cylMoreSheetState.needsRefresh = false
         screen.present(presenter, navigation)
     }
@@ -266,6 +267,12 @@ final class CYLMoreSheetViewController: UIViewController, UITableViewDataSource,
     }
 
     // MARK: - [EN] Closing [CN] 关闭
+
+    /// [EN] VoiceOver's escape gesture ends like Done. [CN] 旁白的退出手势与「完成」相同。
+    override func accessibilityPerformEscape() -> Bool {
+        doneTapped()
+        return true
+    }
 
     @objc func doneTapped() {
         close(choosing: nil)
