@@ -68,7 +68,7 @@ The owner's requirement. Where an implementation or a platform differs from the 
 
 | Part | Value | Tag |
 |:---|:---|:---|
-| Width | `min(300, safe width - 40)` pt, the outer edge, border inside. Measured 301 at the outer edge, 300.5 at the stroke center | [M]; the 300 cap and the `- 40` branch [I] |
+| Width | `min(300, safe width - 40)` pt, the outer edge, border inside. The pictures measure 301.2 to 301.3 at the outer edge: 300 is about 1.3 pt under, an accepted difference pending the owner | [M]; the 300 cap and the `- 40` branch [I] |
 | Side margin | 20 pt inside the safe area (measured 19.4 to the outer edge) | [M] [I] |
 | Horizontal position | centered on the pressed control, then clamped into `[safe left + 20, window - safe right - 20 - width]` | [I] |
 | Vertical position | above the bar; bottom edge 10 pt above the top of the pressed control's frame. Measured 9.0 to 9.9 above the glass highlight capsule (72.5 x 48.15): outer edge 9.05 to 9.29, stroke center 9.40 to 9.63, inner edge 9.76 to 9.97 | [I] |
@@ -137,7 +137,7 @@ frame. A tab with only an animation view (Lottie, PAG, Rive, SVGA) has no image 
 
 ## Colors, dark mode, skins, right to left
 
-The library's theme has tab bar colors only, so the card has its own fixed colors, the same on every platform. Android
+The library's theme has tab bar colors only, so the card has its own fixed colors, meant to be the same on every platform. Android
 dynamic color does not apply. Skins and bar styles (default, FlatDesign, Liquid Glass, and glass in the Mini Program) do
 not change the card.
 
@@ -153,9 +153,11 @@ not change the card.
 | Pressed row | `rgba(120,120,128,0.20)` | `rgba(120,120,128,0.36)` | `systemFill` | that value | that value |
 | Divider | none | none | | | |
 
-Light values from the pictures are [M] where marked "pictures", the veil 75 to 77 % [E] and the dot [E] (the mean of three
-dots). The other light values and every dark value are published UIKit values, not measured here [I]. The Material and
-ArkUI columns are the nearest roles, for the look of a theme only: the hex values are what a platform must show.
+Sources. "pictures" values are [M], the veil's 75 to 77 % [E], the dot [E] (the mean of three dots), and the pressed row
+fill was resolved from UIKit. Every other hex value, all dark values included, is a proposal [I]: the commonly published
+iOS values of those roles (the border: the opaque separator), not resolved or measured here, because a Mac resolves these
+roles differently from an iPhone. Step D9 confirms them; until then a platform uses them as written. The Material and
+ArkUI columns are the nearest roles, for the look of a theme only.
 
 Right to left: placement stays in physical window coordinates (the anchor is the control's frame as drawn); inside the
 card everything mirrors: the icon at the right, the dot or check mark at the left, titles aligned to the right; the

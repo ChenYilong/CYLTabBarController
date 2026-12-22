@@ -155,9 +155,9 @@ extension CYLTabBarController {
         guard let tabBar = cylFlatDesignTabBar, let viewControllers else {
             return
         }
-        // [EN] Symmetric folding: the "More" button opens UIKit's list. Its position is not the index of a tab (it selected the
+        // [EN] Symmetric folding: the "More" button opens the tab card. Its position is not the index of a tab (it selected the
         //      tab at that position, so the folded tabs could not be reached).
-        // [CN] 对称折叠：「更多」按钮打开 UIKit 的列表。它的位置不是某个 Tab 的下标（以前会选中该位置的 Tab，折叠的 Tab 无法进入）。
+        // [CN] 对称折叠：「更多」按钮打开 Tab 卡片。它的位置不是某个 Tab 的下标（以前会选中该位置的 Tab，折叠的 Tab 无法进入）。
         let tabCount = cylViewControllersByRemovingPlusSlot(viewControllers).count
         if cylSymmetricPlusLayout(forTabCount: tabCount)?.hasMore == true, let more = cylMoreViewController,
            tabBarItem === more.cyl_tabBarItem {
