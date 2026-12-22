@@ -803,5 +803,35 @@ export default function cylLiquidGlassLongPageTest() {
       await cylAssertReportedInset(driver, barHeight);
       done();
     });
+
+    // [EN] The minimized ball takes the click (opt-out, Liquid Glass): a click at its centre must not also reach the row under it (the container lets touches through to the
+    //      pages, so the row used to be tapped too); a click beside the capsule still reaches its row. Swipes are not tested here (they scroll the page, as before).
+    // [CN] 缩小成球的 TabBar 接收点击（开启 `drawsPagesUnderTabBar`、液态玻璃）：点击球心不得同时点到其下的行（容器让触摸穿透到页面，所以该行曾被一并点中）；点击胶囊旁边仍到达其行。
+    //      滑动不在此测试（它们照旧滚动页面）。
+    it('the minimized ball takes the click: the row under it is not tapped, a click beside the capsule still reaches its row', 0, async (done: Function) => {
+      const driver = await cylReopenLongPage();
+      await cylReset(driver, 'LiquidGlass', false, false, 'home');
+      await cylSetSwitch(driver, 'cyl-lg-under', true);
+      await cylSetSwitch(driver, 'cyl-lg-minimize', true);
+      await cylScrollToEnd(driver, 'cyl-lg-scroll');
+      const collapsedHeight: number = (await (await cylFind(driver, 'cyl-tab-bar-container')).getBounds()).top;
+      const ball: Rect = await (await cylFind(driver, 'cyl-tab-bar')).getBounds();
+      const x: number = Math.round((ball.left + ball.right) / 2);
+      const y: number = Math.round((ball.top + ball.bottom) / 2);
+      expect((await (await cylFind(driver, 'cyl-lg-tapped')).getText()) === '0').assertTrue();
+      await driver.click(x, y);
+      await driver.delayMs(1000);
+      const tappedAfterBall: string = await (await cylFind(driver, 'cyl-lg-tapped')).getText();
+      const topAfterBall: number = (await (await cylFind(driver, 'cyl-tab-bar-container')).getBounds()).top;
+      console.info(`[CYLLiquidGlassLongPage] ball ${JSON.stringify(ball)} click (${x}, ${y}): row tapped "${tappedAfterBall}", container top ${collapsedHeight} -> ${topAfterBall} px`);
+      expect(tappedAfterBall === '0').assertTrue();
+      // [EN] Control: a click 15 px from the left edge, at the ball's height, is beside the capsule and reaches the row there. [CN] 对照：距左边缘 15 px、与球同高的点击在胶囊旁边，会点到该处的行。
+      await driver.click(15, y);
+      await driver.delayMs(800);
+      const tappedBeside: string = await (await cylFind(driver, 'cyl-lg-tapped')).getText();
+      console.info(`[CYLLiquidGlassLongPage] click beside the capsule (15, ${y}): row tapped "${tappedBeside}"`);
+      expect(tappedBeside !== '0').assertTrue();
+      done();
+    });
   });
 }
