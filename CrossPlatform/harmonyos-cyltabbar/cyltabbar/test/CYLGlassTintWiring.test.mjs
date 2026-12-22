@@ -39,3 +39,27 @@ test('the bar visibility and the keyboard factor go through the pure functions',
   assert.ok(text.includes('this.keyboardCoversTabBar = cylKeyboardCoversTabBar(height, mode, KeyboardAvoidMode.OFFSET);'));
   assert.equal(/!this\.keyboardCoversTabBar/.test(body('private cylBarVisible(): boolean {').join('\n')), false);
 });
+
+test('the ball-sized hit layer: shown by cylBallTakesTouch, ball sized, placed from the ball, blocking, under the container', () => {
+  const start = lines.findIndex((line) => line.trim() === 'if (cylBallTakesTouch(this.cylGlassMinimized(), this.drawsPagesUnderTabBar)) {');
+  assert.notEqual(start, -1, 'the layer is shown by cylBallTakesTouch(minimized, option)');
+  const end = lines.findIndex((line, index) => index > start && line.trim() === '}');
+  assert.deepEqual(lines.slice(start + 1, end).map((line) => line.trim()), [
+    'Column()',
+    '.width(CYLLiquidGlassTokens.ROW_HEIGHT_COLLAPSED)',
+    '.height(CYLLiquidGlassTokens.ROW_HEIGHT_COLLAPSED)',
+    '.position({ x: this.cylBallX - this.cylRootX, y: this.cylBallY - this.cylRootY })',
+    '.hitTestBehavior(HitTestMode.Block)',
+    ".id('cyl-glass-ball-hit')",
+  ]);
+  const container = lines.findIndex((line) => line.trim() === ".id('cyl-tab-bar-container')");
+  assert.ok(start < container, 'the layer is declared before (under) the container');
+  assert.equal(text.includes('CYLLiquidGlassContainerModifier(this.tabBarStyleType === CYLTabBarStyleType.LiquidGlass, this.cylGlassFloats())'), true, 'the container modifier takes no ball argument: it stays touch-transparent');
+});
+
+test('the ball position comes from the ball row and the controller area changes', () => {
+  assert.ok(text.includes('this.cylBallX = Number(area.globalPosition.x);'));
+  assert.ok(text.includes('this.cylBallY = Number(area.globalPosition.y);'));
+  assert.ok(text.includes('this.cylRootX = Number(area.globalPosition.x);'));
+  assert.ok(text.includes('this.cylRootY = Number(area.globalPosition.y);'));
+});

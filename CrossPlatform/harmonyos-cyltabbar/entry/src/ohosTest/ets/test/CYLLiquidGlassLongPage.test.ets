@@ -1,4 +1,4 @@
-import { describe, it, xit, expect } from '@ohos/hypium';
+import { describe, it, expect } from '@ohos/hypium';
 import { Driver, ON, Component, Rect, DisplayRotation } from '@kit.TestKit';
 import { display, KeyboardAvoidMode, window } from '@kit.ArkUI';
 
@@ -805,9 +805,10 @@ export default function cylLiquidGlassLongPageTest() {
       done();
     });
 
-    // [EN] A swipe that starts on the minimized ball still scrolls the page (the ball takes the click, not the swipe).
-    // [CN] 从缩小的球上开始的滑动仍会滚动页面（球只接收点击，不接收滑动）。
-    it('a swipe that starts on the minimized ball still scrolls the page', 0, async (done: Function) => {
+    // [EN] The page is in the middle after the minimizing swipe (rows 7 to 19 are laid out, row 18 under the ball), so an upward swipe can move it: one that starts on the ball does not (the ball takes it),
+    //      the same swipe from x = 700 px at the same height does (row 18 moves up by more than 300 px). Both must differ, so the ball is really hit.
+    // [CN] 缩小滑动之后页面处于中部（第 7 至 19 行已布局，第 18 行在球下方），所以向上滑动可以移动它：从球上开始的滑动不会（球接收触摸），从同一高度 x = 700 px 开始的同样滑动会（第 18 行上移超过 300 px）。二者必须不同，说明球确实被命中。
+    it('a swipe that starts on the minimized ball does not scroll the page, one beside it does', 0, async (done: Function) => {
       const driver = await cylReopenLongPage();
       await cylReset(driver, 'LiquidGlass', false, false, 'home');
       await cylSetSwitch(driver, 'cyl-lg-under', true);
@@ -818,23 +819,25 @@ export default function cylLiquidGlassLongPageTest() {
       const ball: Rect = await (await cylFind(driver, 'cyl-tab-bar')).getBounds();
       const x: number = Math.round((ball.left + ball.right) / 2);
       const y: number = Math.round((ball.top + ball.bottom) / 2);
-      const row: Rect = await (await cylFind(driver, 'cyl-lg-scroll-row-18')).getBounds();
+      const rowBefore: Rect = await (await cylFind(driver, 'cyl-lg-scroll-row-18')).getBounds();
       await driver.swipe(x, y, x, y - 600, 2000);
       await driver.delayMs(1500);
-      const rowAfter: Rect = await (await cylFind(driver, 'cyl-lg-scroll-row-18')).getBounds();
-      console.info(`[CYLLiquidGlassLongPage] swipe up 600 px from the ball (${x}, ${y}): row 18 top ${row.top} -> ${rowAfter.top} px`);
-      expect(rowAfter.top < row.top - 300).assertTrue();
+      const rowAfterBall: Rect = await (await cylFind(driver, 'cyl-lg-scroll-row-18')).getBounds();
+      console.info(`[CYLLiquidGlassLongPage] swipe up 600 px from the ball (${x}, ${y}): row 18 top ${rowBefore.top} -> ${rowAfterBall.top} px`);
+      await driver.swipe(700, y, 700, y - 600, 2000);
+      await driver.delayMs(1500);
+      const rowAfterBeside: Rect = await (await cylFind(driver, 'cyl-lg-scroll-row-18')).getBounds();
+      console.info(`[CYLLiquidGlassLongPage] swipe up 600 px beside the ball (700, ${y}): row 18 top ${rowAfterBall.top} -> ${rowAfterBeside.top} px`);
+      expect(Math.abs(rowAfterBall.top - rowBefore.top)).assertLess(20);
+      expect(rowAfterBall.top - rowAfterBeside.top).assertLarger(300);
       done();
     });
 
-    // [EN] The minimized ball takes the click (opt-out, Liquid Glass): a click at its centre must not also reach the row under it (the container lets touches through to the
-    //      pages, so the row used to be tapped too); a click beside the capsule still reaches its row. Swipes are not tested here (they scroll the page, as before).
-    // [CN] 缩小成球的 TabBar 接收点击（开启 `drawsPagesUnderTabBar`、液态玻璃）：点击球心不得同时点到其下的行（容器让触摸穿透到页面，所以该行曾被一并点中）；点击胶囊旁边仍到达其行。
-    //      滑动不在此测试（它们照旧滚动页面）。
-    // [EN] OPEN, skipped: red on the emulator at 823866d76 and still red with a Block hit test on the capsule row (57d28dde6, reverted): the container lets the touches through to the pages, and a
-    //      fix that stops the click on the ball also stops the swipes that start on it. Needs the owner's decision (round 16 report, E.3); run it by changing `xit` to `it`.
-    // [CN] 未解决，已跳过：在模拟器上于 823866d76 为红；在胶囊行上加 Block 命中测试（57d28dde6，已回退）后仍为红：容器让触摸穿透到页面，而阻止球上点击的修复也会阻止从球上开始的滑动。需要所有者决定（第 16 轮报告 E.3）；把 `xit` 改回 `it` 即可运行。
-    xit('the minimized ball takes the click: the row under it is not tapped, a click beside the capsule still reaches its row', 0, async (done: Function) => {
+    // [EN] The minimized ball takes the touch that starts on it (iOS-like; round 17: the container responds over the ball only while minimized with the option, `cylBallTakesTouch`): a click at its centre must not
+    //      tap the row under it; clicks beside the ball and swipes that start outside it keep reaching the pages. A swipe that starts on the ball is not tested here (it does not scroll the page: documented).
+    // [CN] 缩小成球的 TabBar 接收从它上面开始的触摸（与 iOS 相同；第 17 轮：缩小且开启该选项时，容器只在球上响应，`cylBallTakesTouch`）：点击球心不得点到其下的行；点击球旁边以及从球之外开始的滑动仍传给页面。
+    //      从球上开始的滑动不在此测试（它不会滚动页面，见文档）。
+    it('the minimized ball takes the click: the row under it is not tapped, a click beside the capsule still reaches its row', 0, async (done: Function) => {
       const driver = await cylReopenLongPage();
       await cylReset(driver, 'LiquidGlass', false, false, 'home');
       await cylSetSwitch(driver, 'cyl-lg-under', true);
@@ -848,6 +851,9 @@ export default function cylLiquidGlassLongPageTest() {
       const ball: Rect = await (await cylFind(driver, 'cyl-tab-bar')).getBounds();
       const x: number = Math.round((ball.left + ball.right) / 2);
       const y: number = Math.round((ball.top + ball.bottom) / 2);
+      // [EN] The hit layer sits exactly on the ball (within 3 px). [CN] 命中图层与球完全重合（误差 3 px 内）。
+      const layer: Rect = await (await cylFind(driver, 'cyl-glass-ball-hit')).getBounds();
+      expect(Math.abs(layer.left - ball.left) <= 3 && Math.abs(layer.right - ball.right) <= 3 && Math.abs(layer.top - ball.top) <= 3 && Math.abs(layer.bottom - ball.bottom) <= 3).assertTrue();
       expect((await (await cylFind(driver, 'cyl-lg-tapped')).getText()) === '0').assertTrue();
       await driver.click(x, y);
       await driver.delayMs(1000);
