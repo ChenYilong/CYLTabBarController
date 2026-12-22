@@ -110,7 +110,7 @@ function checkCard({ constants: c, cases: rows }, doc) {
     assert.ok(found, `Tab-Card.md states ${key}`);
     assert.strictEqual(Number(found[1]), c[key], `Tab-Card.md ${key}`);
   }
-  assert.ok(rows.length >= 16, 'card cases');
+  assert.ok(rows.length >= 18, 'card cases');
   for (const { name, window: [width], safe: [left, right, top], anchor: [x, y, w], rows: count, frame, radius } of rows) {
     const cardWidth = Math.min(c.maxWidth, width - left - right - c.windowInset);
     const cardX = Math.min(Math.max(x + w / 2 - cardWidth / 2, left + c.sideMargin), width - right - c.sideMargin - cardWidth);

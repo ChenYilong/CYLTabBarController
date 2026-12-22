@@ -72,10 +72,10 @@ The owner's requirement. Where an implementation or a platform differs from the 
 | Padding | 8.5 pt above the first row and below the last (measured 8.4 to 8.7) | [M] |
 | Height | `17 + 63.3 x rows`: 333.5 pt for 5 rows, 143.6 for 2, 80.3 for 1 | [M] |
 | Corner radius | 40 pt, continuous curve; `min(40, height / 2)`, so one row is almost a capsule. A circle fit reads about 36.4; without a continuous curve use a circle of 40 | [M] [I] |
-| Room | at most `bottom edge - safe top - 8` pt, never below 0; a taller card scrolls, with no bounce and no scroll bar | [I] |
+| Room | at most `bottom edge - safe top - 8` pt, never below 0; a taller card scrolls, with no bounce and no scroll bar. With no room at all (a bar at the top) no card opens | [I] |
 | Border | hairline, about 0.5 pt, darker at the sides than at top and bottom | [M] width, [E] color |
 | Shadow | soft, offset down about 4 to 10 pt, blur about 10 to 20 pt; the screenshots differ | [E] |
-| Fill | frosted surface, about 75 to 80 % opaque, backdrop blurred about 15 pt. Without blur: the opaque surface color | [E] |
+| Fill | frosted surface, about 75 to 80 % opaque, backdrop blurred about 15 pt. Without blur: the opaque surface color. The iOS first version is opaque | [E] |
 | Separators | none between rows | [M] |
 | Arrow | none | [M] |
 
@@ -221,7 +221,9 @@ the same rule. It reports no `didSelect`.
 **iOS mechanism.** "More" is a controller in UIKit's own list of items, not an entry of the library's `viewControllers`;
 the chosen page is shown inside it. UIKit asks the tab bar delegate before selecting it: with no app delegate the library
 sets its own, which refuses. **With the app's own delegate** UIKit selects "More" and the card opens over the folded
-list: a known limit that does not meet requirement 4.
+list: a known limit that does not meet requirement 4 (open question below). A controller that is its own delegate
+(`delegate = self`) is covered, because its `shouldSelect` refuses "More". For an app that sets no delegate,
+`delegate` now returns the library's object instead of nil.
 
 ### The "More" item
 
@@ -238,7 +240,8 @@ list: a known limit that does not meet requirement 4.
 | `shouldSelect` | asked: the app delegate's, else the controller's |
 | Selection | `selectedViewController` returns the folded tab; `cyl_selectedIndexIgnoringPlusButton` its app index |
 | `didSelect` | sent to the app delegate |
-| `didSelectControl`, double tap | not sent: no tab button was tapped |
+| `didSelectControl` | not sent: no tab button was tapped |
+| Tap and double tap gestures | with no app delegate the controller's `shouldSelect` counts the choice as a tap |
 | Host view | `onTabSelect(index, identifier)`, `index` the position among the configured tabs, the PlusButton not counted |
 | The current folded tab chosen again | with no app delegate, refused like any reselected tab |
 
@@ -277,6 +280,8 @@ Each keeps its default until answered.
 | A card on the Android PlusButton? | none until its long press is wired | add the wiring |
 | Separators between rows? The long-press screenshots have none; the earlier "More" screenshot has them | none | hairlines |
 | The API names | as proposed | rename |
+| With the app's own delegate object, iOS selects "More" before the card opens. Fix it? | keep the limit | a forwarding delegate, with `delegate` returning the app's object; needs a run to prove UIKit still asks it |
+| iOS card fill: opaque in the first version, or frosted now? | opaque | a blur material |
 
 ## Acceptance criteria
 

@@ -11330,7 +11330,7 @@
    "comment": "What a row of the tab card is."
   },
   {
-   "header": "CYLTabBarController/CYLTabBarController.h",
+   "header": "CYLTabBarController/Swift/CYLTabBarController.swift",
    "kind": "typedef",
    "owner": "",
    "name": "CYLTabBarControllerItemsForLongPressControlBlock",

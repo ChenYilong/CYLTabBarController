@@ -88,6 +88,7 @@
 | [`CYLUtils/UIView+CYLUtils.h`](#cylutilsuiviewcylutilsh) | [`CYLUtils/UIView+CYLUtils.h`](#cylutilsuiviewcylutilsh) |
 | [`CYLUtils/UIViewController+CYLUtils.h`](#cylutilsuiviewcontrollercylutilsh) | [`CYLUtils/UIViewController+CYLUtils.h`](#cylutilsuiviewcontrollercylutilsh) |
 | [`NSObject+CYLTabBarControllerExtention.h`](#nsobjectcyltabbarcontrollerextentionh) | [`NSObject+CYLTabBarControllerExtention.h`](#nsobjectcyltabbarcontrollerextentionh) |
+| [`Swift/CYLTabBarController.swift`](#swiftcyltabbarcontrollerswift) | [`Swift/CYLTabBarController.swift`](#swiftcyltabbarcontrollerswift) |
 | [`Swift/CYLTabCard.swift`](#swiftcyltabcardswift) | [`Swift/CYLTabCard.swift`](#swiftcyltabcardswift) |
 | [`UIColor+CYLTabBarControllerExtention.h`](#uicolorcyltabbarcontrollerextentionh) | [`UIColor+CYLTabBarControllerExtention.h`](#uicolorcyltabbarcontrollerextentionh) |
 | [`UIControl+CYLTabBarControllerExtention.h`](#uicontrolcyltabbarcontrollerextentionh) | [`UIControl+CYLTabBarControllerExtention.h`](#uicontrolcyltabbarcontrollerextentionh) |
@@ -949,7 +950,6 @@
 | `CYLTabBarController` `tabBarItemAnimationLoops` | `CYLTabBarController.tabBarItemAnimationLoops` | done |  |
 | `CYLTabBarController` `-cyl_playAllTabBarItemAnimations` | `CYLTabBarController.cyl_playAllTabBarItemAnimations()` | done |  |
 | `CYLTabBarController(CYLConfiguration)` `+configurationWithRemoteConfigValues:error:` | `CYLTabBarController.configurationWithRemoteConfigValues / CYLTabBarConfiguration.configurationWithRemoteConfigValues` | done | Firebase Remote Config values without Firebase (docs/Configuration-File.md); NoTabs when no tab is left |
-| `CYLTabBarControllerItemsForLongPressControlBlock` | — | planned |  |
 
 ## `CYLTabBarControllerTypedefs.h`
 
@@ -1597,6 +1597,12 @@
 | `NSObject(CYLTabBarControllerExtention)` `-cyl_removeObserver:forKeyPath:` | — | n/a | UIKit view / control / color / image / navigation helpers |
 | `NSObject(CYLTabBarControllerExtention)` `-cyl_removeObserver:forKeyPath:context:` | — | n/a | UIKit view / control / color / image / navigation helpers |
 | `CYLCatchException()` | — | n/a | Catches an Objective-C exception for Swift callers (Swift cannot catch NSException); Kotlin has try / catch |
+
+## `Swift/CYLTabBarController.swift`
+
+| iOS API | Android API | 状态 Status | 说明 / Note |
+|:---|:---|:---|:---|
+| `CYLTabBarControllerItemsForLongPressControlBlock` | — | planned |  |
 
 ## `Swift/CYLTabCard.swift`
 

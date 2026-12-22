@@ -105,7 +105,9 @@
       {"name": "leftSafeLandscape", "window": [844, 390], "safe": [47, 47, 0], "anchor": [50, 320, 67, 48], "rows": 2, "frame": [67, 166.4, 300, 143.6], "radius": 40},
       {"name": "narrowSafeWidth", "window": [390, 844], "safe": [47, 47, 0], "anchor": [163, 700, 64, 48], "rows": 2, "frame": [67.0, 546.4, 256, 143.6], "radius": 40},
       {"name": "rightToLeftMoreAtLeftEdge", "window": [390, 844], "safe": [0, 0, 47], "anchor": [0, 776, 78, 48], "rows": 2, "frame": [20, 622.4, 300, 143.6], "radius": 40},
-      {"name": "shortRoom", "window": [390, 200], "safe": [0, 0, 47], "anchor": [312, 120, 78, 48], "rows": 2, "frame": [70, 55, 300, 55], "radius": 27.5}
+      {"name": "shortRoom", "window": [390, 200], "safe": [0, 0, 47], "anchor": [312, 120, 78, 48], "rows": 2, "frame": [70, 55, 300, 55], "radius": 27.5},
+      {"name": "rightToLeftAsymmetricInsets", "window": [844, 390], "safe": [44, 0, 0], "anchor": [44, 320, 67, 48], "rows": 2, "frame": [64, 166.4, 300, 143.6], "radius": 40},
+      {"name": "barAtTop", "window": [1024, 768], "safe": [0, 0, 24], "anchor": [480, 40, 64, 48], "rows": 2, "frame": [362.0, 30, 300, 0], "radius": 0.0}
     ]
   }
 }

@@ -1834,7 +1834,7 @@
 | `CYLTabCardItem` | One row of the tab card. | TODO |
 | `CYLTabCardItemKind` | What a row of the tab card is. | TODO |
 
-### `CYLTabBarController.h`
+### `Swift/CYLTabBarController.swift`
 
 | iOS 公开 API / iOS public API | 接口注释 / Comment | 鸿蒙对应接口 / HarmonyOS API |
 |:---|:---|:---|

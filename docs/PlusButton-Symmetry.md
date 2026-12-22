@@ -275,7 +275,7 @@ A `C` of 4 and a `C` of 5 give the same rows, because `V` is even.
 
 - Tab identity: the stable identity of a tab is its position in the app's tab order, ignoring the PlusButton slot (iOS:
   `cyl_selectedIndexIgnoringPlusButton`, and the equivalent on each platform). Keeping it when a tab folds is a design
-  target. What a tab tapped in UIKit's "More" reports is unverified until the simulator run.
+  target. With false, what a tab tapped in UIKit's "More" reports is unverified until the simulator run.
 - Raw positions that include the slot (UIKit's `viewControllers` and `selectedIndex` on iOS) may move when the slot
   moves. These examples are for styles that have a slot:
   - 6 tabs, default position: `t2` goes from raw index 2 to 3.
@@ -294,8 +294,8 @@ A `C` of 4 and a `C` of 5 give the same rows, because `V` is even.
   selected while a folded tab is selected. A "More" on a bar without a PlusButton, or with false, is not changed. On
   Android master "More" shows as selected while a folded tab is selected or while its list shows, and the current tab is
   then deselected (`CYLTabBar.kt:562`, `:1141-1142`). The dot is new: no platform has a folded-tab dot on master.
-  What UIKit's "More" shows for a folded
-  tab's badge is unverified.
+  With false only: what UIKit's "More" shows for a folded tab's
+  badge is unverified.
 - Right to left: the same counts, mirrored.
 - "More" exists today on iOS (UIKit's) and Android. The HarmonyOS library and the Mini Program have none, and the host
   views of React Native and Flutter cannot open one. The HarmonyOS demo fakes one in app code
@@ -510,7 +510,7 @@ Implemented, unverified on every style until a simulator run (Liquid Glass inclu
 | Case | Returns |
 |:---|:---|
 | (a) folded tab, selected in code | the app index |
-| (a) folded tab, tapped in UIKit's "More" list | unverified, needs a run: the app index if UIKit uses the setter with the tab, `NSNotFound` if it stores the "More" controller, the previous tab if it bypasses the setter |
+| (a) folded tab, tapped in UIKit's "More" list, with false only | unverified, needs a run: the app index if UIKit uses the setter with the tab, `NSNotFound` if it stores the "More" controller, the previous tab if it bypasses the setter |
 | (b) tab after a placeholder slot | the app index, which is the raw index minus 1 |
 | (c) tab behind a library "More" | does not exist yet. The app index only if `selectedViewController` returns the tab; `NSNotFound` if it returns the "More" page |
 
@@ -698,7 +698,7 @@ Existing tests that declare or read a PlusButton index, and the demos that set o
 
 100 points. 60 passes. Ready and merge at an independent score of 90, with the merge rule met and every exception decided
 by the owner or measured and recorded. The total is capped at 59 while any acceptance criterion fails or any row of the
-platform status is unverified.
+platform status is not verified, not started included.
 
 | Item | Points | Full points | 60 percent |
 |:---|:---|:---|:---|
@@ -706,7 +706,7 @@ platform status is unverified.
 | Centering | 15 | 1 px test on every committed platform and style; glass measured | every committed platform, not every style |
 | Precedence and default | 10 | true ignores every custom index; not implemented and invalid give true | code path only, not the configuration key |
 | More states | 15 | not selected by opening, selected look, dot, right to left, PlusButton tap, on every platform and both hosts | every folded tab reachable |
-| Tab card: look | 10 | the `card` cases and the pixel checks of [Tab-Card](Tab-Card.md) pass in every style, light and dark | every geometry case and the no-supplier rule |
+| Tab card: look | 10 | the `card` cases pass, the pixel checks of [Tab-Card](Tab-Card.md) in light mode, and every style and dark mode look right | every geometry case and the no-supplier rule |
 | Tab card: reuse and behavior | 10 | one component for long press, "More" and hosts; close paths; accessibility; no items changes nothing | long press and "More" work, close paths not all checked |
 | No regression | 15 | false equals the previous release; every changed test listed | listed tests green, no invariant test |
 | Parity and English | 8 | meaning, default and key equal, names that follow each platform's spelling, API maps updated | names match, API maps complete, one platform behind |
@@ -750,6 +750,9 @@ Request: the requirement above (the owner's words, restated in English). Branch
 
 - 2026-12-22, after review: exceptions list, platform matrix, index readers, FlatDesign sizing, merge rule, rubric,
   acceptance and test lists. Static reading only.
+
+- 2026-12-22, later: iOS code for the layout, the library "More" and the tab card; requirements R8 to R11 added; card
+  documents corrected after an independent review. Nothing run.
 
 - [ ] Layout function and shared table, per platform (iOS written)
 - [ ] "More" on every platform that lacks one (iOS written)
