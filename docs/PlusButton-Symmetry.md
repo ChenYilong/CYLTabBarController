@@ -24,10 +24,12 @@ Status: design only. No platform code exists yet. The method and key below are n
 | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Names](#names) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Names](#names) |
 | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Default mechanism](#default-mechanism) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Default mechanism](#default-mechanism) |
 | [Rules](#rules) | [Rules](#rules) |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ [Platform matrix](#platform-matrix) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Platform matrix](#platform-matrix) |
 | [Precedence over the custom index](#precedence-over-the-custom-index) | [Precedence over the custom index](#precedence-over-the-custom-index) |
 | [Table](#table) | [Table](#table) |
-| [Behaviour and exceptions](#behaviour-and-exceptions) | [Behaviour and exceptions](#behaviour-and-exceptions) |
-| &nbsp;&nbsp;&nbsp;&nbsp;↳ [Centring](#centring) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Centring](#centring) |
+| [Behavior and exceptions](#behavior-and-exceptions) | [Behavior and exceptions](#behavior-and-exceptions) |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ [Exceptions](#exceptions) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Exceptions](#exceptions) |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ [Centering](#centering) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Centering](#centering) |
 | [Wide screens and vertical bars](#wide-screens-and-vertical-bars) | [Wide screens and vertical bars](#wide-screens-and-vertical-bars) |
 | [Open questions for the owner](#open-questions-for-the-owner) | [Open questions for the owner](#open-questions-for-the-owner) |
 | [What changes for existing apps](#what-changes-for-existing-apps) | [What changes for existing apps](#what-changes-for-existing-apps) |
@@ -48,16 +50,33 @@ Status: design only. No platform code exists yet. The method and key below are n
 
 ## Requirement
 
-A tab bar with a PlusButton must not look lopsided. A new PlusButton delegate method lays the bar out so that the
-PlusButton stays in the middle and both sides hold the same number of items. When the app's tabs cannot be split
-evenly, the extra tabs fold into a "More" item. The method returns true by default and has a default implementation,
-following the existing method that aligns the PlusButton title with the tab titles. Every platform offers the same
-interface. The accepted cost of symmetry is the "More" item.
+The owner's rules, restated in English. Where a rule cannot be met, the case is in [Exceptions](#exceptions). In
+particular, `N = 0` and `N = 1` tabs cannot be symmetric: they are the only exceptions on `N` (E1). `C < 2` means no
+symmetry and no folding (E2).
+
+- **R1.** A tab bar with a PlusButton must not look lopsided: the PlusButton is always in the middle and both sides hold
+  the same number of items.
+- **R2.** When the app's tabs cannot be split evenly, the extra tabs fold into a "More" item: the bar's own "More" where
+  it has one. The accepted cost of symmetry is this item.
+- **R3.** A new PlusButton delegate method controls this. It returns true by default and has a default implementation,
+  following the existing method that aligns the PlusButton title with the tab titles.
+- **R4.** The method has a higher priority than the PlusButton's custom index. Only when it explicitly returns false does
+  the custom index take effect.
+  Applied as: an explicit false restores the previous release's behavior; on iOS Liquid Glass the previous release
+  ignores the custom index, so nothing changes there (open question 4).
+- **R5.** The rules apply to all platforms and all styles, including Liquid Glass and FlatDesign.
+- **R6.** Every platform offers the same interface.
+- **R7.** The pull request and the documents are in English only. The bilingual blocks that
+  `scripts/update-docs-navigation.py --check` requires are exempt.
 
 ## Interface
 
 The new method imitates `+alignsTitleWithTabBarItemTitles` (the model) in naming and in its default mechanism. Not
-implemented means true on every platform and style. All changes are additive.
+implemented means true on every platform and style. The API change is additive; the default behavior is not.
+
+The same interface means: the same meaning, default and configuration key everywhere, and a name that follows the model's
+spelling on each platform. There are two spellings: `keepsTabBarItemsSymmetric` (iOS and Android, after
+`alignsTitleWithTabBarItemTitles`) and `keepsItemsSymmetric` (the others, after `alignsTitle`).
 
 | Platform | Name | Default |
 |:---|:---|:---|
@@ -87,7 +106,8 @@ implemented means true on every platform and style. All changes are additive.
 | `alignsTitle` (Flutter field) | `keepsItemsSymmetric` | `cyl_tab_bar.dart:126`, `:152` |
 | `+alignsTitleWithTabBarItemTitles`, `CYLPlusButtonAlignsTitle` rows | `+keepsTabBarItemsSymmetric`, `CYLPlusButtonKeepsItemsSymmetric` rows | `scripts/ios-public-api.json`, `Example-Android/cyltabbar/api-map.json`, `scripts/harmonyos-api-map.json` |
 
-The deprecated uppercase Swift alias of the model (`Deprecated/`) is not copied: it exists for released names only.
+The deprecated uppercase Swift alias of the model's key constant (`Deprecated/CYLConstants+Keys+CYLDeprecatedNames.swift:288-289`) is not
+copied: it exists for released names only.
 
 The key is shortened because the model's is. The `CYLPlusButton` keys that stand beside a class method:
 
@@ -113,192 +133,283 @@ The model has these parts, and the new method copies all of them:
    index, center, identifier and page methods are, `CYLPlusButton.swift:692-715`). It returns the key's value, else the
    default.
 4. A parser that accepts a number or `true`/`yes`/`1`/`false`/`no`/`0`
-   (`CYLTabBarController+CYLConfiguration.swift:776-786`). Any other value is dropped without a log, so the default
-   applies.
+   (`CYLTabBarController+CYLConfiguration.swift:776-786`, the iOS parser; the other platforms' parsers were not read).
+   Any other value is dropped without a log, so the default applies.
 5. Precedence: a subclass written in code answers with its class method and the key is not read. A configuration button
    answers with the key.
 
-The one difference: the default is true, unconditionally, everywhere. The model's iOS default depends on the title and
-the background image, and its Android interface default is false.
+The one difference: the default is true, unconditionally, everywhere. Method not implemented, no provider, key absent and
+key value invalid all give true. The model's defaults are not copied:
+
+| Platform | The model's default today |
+|:---|:---|
+| iOS | depends on the title and the background image |
+| Android | false with no provider (`CYLPlusButton.kt:339`); title based for a configuration button (`CYLConfigurationPlusButton.kt:273`) |
+| HarmonyOS | `title !== undefined && alignsTitle !== false` (`CYLTabBarController.ets:2104`) |
+| Mini Program | title and no background image (`cyl_configuration.js:744`) |
 
 ## Rules
 
-Symmetry applies only with a PlusButton. `N` is the number of the app's tabs, without the PlusButton. `C` is the
-number of items the platform's bar can show beside the PlusButton. "More" counts as one of those items.
+These rules apply while the method returns true, also when it is not implemented. False gives the previous release.
 
-1. `N < 2`: no folding, the PlusButton is at `floor(N / 2)`, and a requested index is ignored as everywhere else.
+Symmetry applies only with a PlusButton. `N` is the number of the app's tabs, without the PlusButton. `C` is the number
+of items the platform's bar can show beside the PlusButton. "More" counts as one of those items. The PlusButton index is
+the number of items to its left, tabs and "More" counted. "More" is always the last item, mirrored for right to left.
+
+0. `C < 2`: no symmetry and no folding. Every tab shows and the PlusButton is at `floor(N / 2)`.
+1. `N < 2`: no folding, the PlusButton is at `floor(N / 2)`.
 2. `N` even and `N <= C`: every tab shows and the PlusButton is at `N / 2`.
 3. Otherwise: `V` is the largest even number not above `min(N, C)`. The first `V - 1` tabs show, then "More" with the
    rest (always two tabs or more), and the PlusButton is at `V / 2`.
 
-"More" has to count: with an odd `N`, folding one tab leaves `N - 1` tabs and "More", which is still odd.
+No custom index acts in any of these rules. "More" has to count: with an odd `N`, folding one tab leaves `N - 1` tabs and
+"More", which is still odd.
 
-Each platform has one layout function: `N` and `C` in; visible tabs, "More" contents and PlusButton index out.
-`C` is read from the platform's existing code, not hard coded. The PlusButton index is an output of this function: no
-path may compute it from all tabs.
+Each platform has one layout function: `N` and `C` in; visible tabs, "More" contents and PlusButton index out. `C` is
+read from the platform's existing code, not hard coded. While the method returns true, the PlusButton index is an output
+of this function: no path may compute it from all tabs. A second function,
+`resolvePlusLayout(n, style row, plusPage, requestedIndex, symmetric)`, picks `C` and the previous behavior, so that the
+tests reach the choice of style and precedence too.
 
-| Platform and style | `C` | Where it comes from |
-|:---|:---|:---|
-| iOS, Liquid Glass | 4 | UIKit shows five items (`CYLTabBarController+CYLTabSetup.swift:490-500`) and the slot takes one |
-| iOS, FlatDesign | 4 | the same UIKit limit; it always has a slot (`CYLTabBarController+CYLPlusSlot.swift:93-103`) |
-| iOS, classic (default, system) with a PlusButton page | 4 | the same UIKit limit; the page is the slot |
-| iOS, classic without a PlusButton page | 5 | it has no slot; it needs a placeholder slot when the bar folds. See [iOS notes](#ios-notes) |
-| Android, every style | 4 with a PlusButton page, 5 without one | `cyl_visibleTabCount` |
-| Android, `cyl_showsAllTabs` or a scroll mode | no limit | an odd `N` still folds into "More" (two tabs) |
-| HarmonyOS and Mini Program, every style | no limit | every tab is drawn |
-| React Native and Flutter host views | as iOS or Android | they show the native bar |
+### Platform matrix
 
-These iOS values are read for an iPhone. iPad, the top bar, the sidebar and the vertical bar are under
+The same row ids are used by [Platform status](#platform-status) and by the case table.
+
+| Row id | `styleType` | PlusButton page | `C` | Condition in the code and source of `C` |
+|:---|:---|:---|:---|:---|
+| `ios-flatDesign` | `flatDesign` | either | 4 | `styleType == .flatDesign` and the stored bar is `CYLFlatDesignTabBar`: always a slot. UIKit's five items less the slot |
+| `ios-liquidGlass` | `default`, `system`, `liquidGlass` | either | 4 | not FlatDesign, Liquid Glass active, the bar is `CYLTabBar`: always a slot. Five items less the slot |
+| `ios-classic-page` | `default`, `system`, `liquidGlass` | yes | 4 | not FlatDesign, Liquid Glass not active: the page is the slot. Five items less the slot |
+| `ios-classic-noPage` | `default`, `system`, `liquidGlass` | no | 5 | not FlatDesign, Liquid Glass not active: no slot; a placeholder when the bar folds. Five items |
+| `ios-systemTabBar-page` | `default`, `system`, `liquidGlass` | yes | 4 | iOS 26 and later: not FlatDesign, Liquid Glass active, the bar is not `CYLTabBar`: the page is the slot |
+| `ios-systemTabBar-noPage` | `default`, `system`, `liquidGlass` | no | 5 | same predicate: no slot, five items. Whether the PlusButton shows on this bar is unverified |
+| `ios-flatDesignWithoutItsBar-page` | `flatDesign` | yes | 4 | `styleType` set to `.flatDesign` in code while the stored bar is not `CYLFlatDesignTabBar` (`tabBarStyleType` is an `open var`; a configuration falls back to the default style, `CYLTabBarController+CYLConfiguration.swift:241-244`): the page is the slot |
+| `ios-flatDesignWithoutItsBar-noPage` | `flatDesign` | no | 5 | same predicate: no slot (`CYLTabBarController+CYLPlusSlot.swift:98-99`), five items. Whether the PlusButton shows as intended is unverified |
+| `android-page` | `default`, `system`, `flatDesign`, `liquidGlass` | yes | 4 | not `cyl_showsAllTabs`, scroll mode fixed: `cyl_visibleTabCount` (`CYLTabBarController.kt:1078-1083`) |
+| `android-noPage` | `default`, `system`, `flatDesign`, `liquidGlass` | no | 5 | not `cyl_showsAllTabs`, scroll mode fixed: `cyl_visibleTabCount` (`CYLTabBarController.kt:1078-1083`) |
+| `android-showsAllTabs` | `default`, `system`, `flatDesign`, `liquidGlass` | either | no limit | `cyl_showsAllTabs`; an odd `N` still folds |
+| `android-scroll` | `default`, `system`, `flatDesign`, `liquidGlass` | either | no limit | a scroll mode; an odd `N` still folds (E3) |
+| `harmonyos` | `default`, `system`, `flatDesign`, `liquidGlass` | either | no limit | every tab is drawn |
+| `miniprogram` | `default`, `system`, `flatDesign`, `liquidGlass` | either | no limit | every tab is drawn |
+| `reactnative-ios` | `default`, `system`, `flatDesign`, `liquidGlass` | either | as `ios-*` | the host shows the native iOS bar |
+| `reactnative-android` | `default`, `system`, `flatDesign`, `liquidGlass` | either | as `android-*` | the host shows the native Android bar |
+| `flutter-ios` | `default`, `system`, `flatDesign`, `liquidGlass` | either | as `ios-*` | the host shows the native iOS bar |
+| `flutter-android` | `default`, `system`, `flatDesign`, `liquidGlass` | either | as `android-*` | the host shows the native Android bar |
+
+"Liquid Glass active" is `CYLConstants.isLiquidGlassActive()`. The iOS slot predicates are in
+`CYLTabBarController+CYLPlusSlot.swift:86-103`; five items is `cylMaximumSystemTabBarItemCount` (`:174-176`).
+
+The iOS values are read for an iPhone. iPad, the top bar, the sidebar and the vertical bar are under
 [Wide screens and vertical bars](#wide-screens-and-vertical-bars).
 
 ## Precedence over the custom index
 
-While the method returns true, also when it is not implemented, no custom PlusButton index acts. Only an explicit false,
-from the subclass or from the key, lets these act:
+While the method returns true, also when it is not implemented, no custom PlusButton index acts. An explicit false, from
+the subclass or from the key, restores the previous release's behavior. On iOS Liquid Glass the previous release ignores
+the custom index (`CYLTabBarController+CYLPlusSlot.swift:120`), so nothing changes there. These are the sources of a
+custom index:
 
 | Platform | Custom index |
 |:---|:---|
-| iOS | `+indexOfPlusButtonInTabBar`, key `CYLPlusButtonIndexInTabBar`, the `tabs / 2` that the configuration path injects for a PlusButton page (`CYLTabBarController+CYLSetUp.swift:120-121`), and the manifest's index (`CYLTabBarManifest.swift:657-658`) |
+| iOS | `+indexOfPlusButtonInTabBar`, an override of the `open class func` `+indexForTabbarItemsCount:` (`CYLPlusButton.swift:505-506`), key `CYLPlusButtonIndexInTabBar`, the `tabs / 2` that the configuration path injects for a PlusButton page (`CYLTabBarController+CYLSetUp.swift:120-121`), and the manifest's index (`CYLTabBarManifest.swift:657-658`) |
 | Android | `indexOfPlusButtonInTabBar()`, key `CYLPlusButtonIndexInTabBar`, and the `tabCount / 2` that the configuration path injects for a PlusButton page (`CYLConfigurationPlusButton.kt:205-209`), and the manifest's index (`CYLTabBarManifest.kt:382`) |
 | HarmonyOS | `CYLPlusButton.index`, key `CYLPlusButtonIndexInTabBar`, and the index its manifest path writes (`CYLTabBarManifest.ets:566`) |
 | Mini Program | key `CYLPlusButtonIndexInTabBar`, else `floor(tabs / 2)` (`cyl_configuration.js:726`, `:735-737`) |
 | React Native, Flutter | the `index` prop and field (`CyltabbarView.native.tsx:64`, `:349`; `cyl_tab_bar.dart:119`, `:149`) |
 
-Every reader of the index goes through the layout function: iOS `cylPlusSlotIndex`
-(`CYLTabBarController+CYLPlusSlot.swift:118-126`) and `cylTabBarPlusButtonIndex`
-(`CYLTabBar+CYLImplementation.swift:1160`), Android `indexForTabbarItemsCount` (`CYLPlusButton.kt:523-530`) and
-`plusButtonIndex()`, HarmonyOS `cylSlots` (`CYLTabBarController.ets:1537`).
+Every reader of the index must go through the layout function. Under true, each public one returns the layout result,
+also when a subclass overrides the class method:
+
+| Platform | Readers |
+|:---|:---|
+| iOS | `cylPlusSlotIndex` (`CYLTabBarController+CYLPlusSlot.swift:118-126`); `cylTabBarPlusButtonIndex` (`CYLTabBar+CYLImplementation.swift:1160-1161`) |
+| iOS | `UIView.cylPlusButtonIndex()` (`UIView+CYLTabBarControllerExtention.swift:506-515`, which returns the custom index when there is no slot, `:514`); `CYLTabBar.plusButtonIndex()` (`CYLTabBar.swift:308-310`) |
+| iOS | the global `CYLPlusButtonIndex`, written at `CYLPlusButton+CYLImplementation.swift:1620` and `CYLTabBar+CYLImplementation.swift:1179` |
+| iOS | calls of `+indexForTabbarItemsCount:` (`CYLPlusButton.swift:575-580`); FlatDesign (`CYLFlatDesignTabBar+CYLImplementation.swift:689`, through `cylPlusButtonIndex()`) |
+| Android | `indexForTabbarItemsCount` (`CYLPlusButton.kt:523-530`); `plusButtonIndex()` (`CYLTabBar.kt:943`); `cyl_plusButtonIndex` (`:575`); the global (`:1124`, `:1563`); `CYLTabBarControllerExtention.kt:276-289` |
+| HarmonyOS | `cylSlots` (`CYLTabBarController.ets:1537`) |
+| Mini Program | `cyl_configuration.js:735-737` |
 
 Messages that assume the old layout stay silent under true:
 
 - The two iOS DEBUG assertions that ask for a custom index: an odd tab count without one
-  (`CYLPlusButton+CYLImplementation.swift:2387-2391`) and a PlusButton page without one (`:1616-1624`).
+  (`CYLPlusButton+CYLImplementation.swift:2387-2391`) and a PlusButton page without one (`:1617-1625`).
 - Android's warning for the same cases (`CYLPlusButton.kt:526-528`).
 - The iOS DEBUG notice `cylMoreTabNotice`, which tells the app to use at most four tabs
   (`CYLTabBarController+CYLPlusSlot.swift:185-210`).
-
-False restores the previous release. The previous release ignores a custom index on iOS Liquid Glass
-(`CYLTabBarController+CYLPlusSlot.swift:120`), so on iOS Liquid Glass false does not make the custom index act.
 
 ## Table
 
 `t0 t1` are tabs, `+` is the PlusButton, `More(...)` lists the folded tabs.
 
-| N | `C` = 4 or 5 | No limit |
-|:---|:---|:---|
-| 0 | + | + |
-| 1 | + t0 | + t0 |
-| 2 | t0 + t1 | t0 + t1 |
-| 3 | t0 + More(t1,t2) | t0 + More(t1,t2) |
-| 4 | t0 t1 + t2 t3 | t0 t1 + t2 t3 |
-| 5 | t0 t1 + t2 More(t3,t4) | t0 t1 + t2 More(t3,t4) |
-| 6 | t0 t1 + t2 More(t3..t5) | t0 t1 t2 + t3 t4 t5 |
-| 7 | t0 t1 + t2 More(t3..t6) | t0 t1 t2 + t3 t4 More(t5,t6) |
-| 8 | t0 t1 + t2 More(t3..t7) | t0 t1 t2 t3 + t4 t5 t6 t7 |
+| N | `C` = 4 or 5 | No limit | `C` < 2 |
+|:---|:---|:---|:---|
+| 0 | + | + | + |
+| 1 | + t0 | + t0 | + t0 |
+| 2 | t0 + t1 | t0 + t1 | t0 + t1 |
+| 3 | t0 + More(t1,t2) | t0 + More(t1,t2) | t0 + t1 t2 |
+| 4 | t0 t1 + t2 t3 | t0 t1 + t2 t3 | t0 t1 + t2 t3 |
+| 5 | t0 t1 + t2 More(t3,t4) | t0 t1 + t2 More(t3,t4) | t0 t1 + t2 t3 t4 |
+| 6 | t0 t1 + t2 More(t3..t5) | t0 t1 t2 + t3 t4 t5 | t0 t1 t2 + t3 t4 t5 |
+| 7 | t0 t1 + t2 More(t3..t6) | t0 t1 t2 + t3 t4 More(t5,t6) | t0 t1 t2 + t3 t4 t5 t6 |
+| 8 | t0 t1 + t2 More(t3..t7) | t0 t1 t2 t3 + t4 t5 t6 t7 | t0 t1 t2 t3 + t4 t5 t6 t7 |
 
 A `C` of 4 and a `C` of 5 give the same rows, because `V` is even.
 
-## Behaviour and exceptions
+## Behavior and exceptions
 
 - Tab identity: the stable identity of a tab is its position in the app's tab order, ignoring the PlusButton slot (iOS:
-  `cyl_selectedIndexIgnoringPlusButton`, and the equivalent on each platform). Folding does not change it.
+  `cyl_selectedIndexIgnoringPlusButton`, and the equivalent on each platform). Keeping it when a tab folds is a design
+  target. What a tab tapped in UIKit's "More" reports is unverified until the simulator run.
 - Raw positions that include the slot (UIKit's `viewControllers` and `selectedIndex` on iOS) may move when the slot
   moves. These examples are for styles that have a slot:
   - 6 tabs, default position: `t2` goes from raw index 2 to 3.
-  - 4 tabs, custom PlusButton index 1, in a style that honours it (classic with a page, FlatDesign): `t1` goes from raw
+  - 4 tabs, custom PlusButton index 1, in a style that honors it (classic with a page, FlatDesign): `t1` goes from raw
     index 2 to 1.
-- Android's `viewControllers` excludes the PlusButton page, so no raw index moves there.
-- Invariant: a bar that is already symmetric in the previous release (even `N` up to `C`, PlusButton at `N / 2`) keeps
-  its order, visible tabs, PlusButton index and raw indexes with true. Slot widths change only where they are not already
-  mirrored.
+- Android's `viewControllers` excludes the PlusButton page, so no index in `viewControllers` moves there. The indexes that
+  include the slot do move with the PlusButton: its own `cyl_tabBarChildViewControllerIndex`,
+  `cyl_tabBarItemVisibleIndex`, `cyl_plusButtonIndex` and the global `CYLPlusButtonIndex`. Only the app order is stable.
+- **Invariant:** a bar whose previous layout already equals the layout the rules give (same visible tabs, same "More"
+  contents, same PlusButton index) keeps its order and raw indexes with true. Slot widths and item insets change only
+  where they are not already mirrored.
 - No PlusButton, or a return of false: no difference from the previous release.
 - While the PlusButton page is selected, iOS returns `NSNotFound` from `cyl_selectedIndexIgnoringPlusButton` and Android
-  keeps the previous tab. This is an existing difference, unchanged: each platform keeps its behaviour.
-- "More" shows a dot while any folded tab has a badge, and shows as selected while a folded tab is selected. This applies
-  to every platform's "More". Android already shows it selected (`CYLTabBar.kt:562`, `:1144`); the dot is new. What
-  UIKit's "More" shows for a folded tab's badge is unverified.
+  keeps the previous tab. This is an existing difference, unchanged: each platform keeps its behavior.
+- A "More" **created by symmetric folding** counts as one item, shows a dot while any folded tab has a badge, and shows as
+  selected while a folded tab is selected. A "More" on a bar without a PlusButton, or with false, is not changed. Android's
+  "More" already shows as selected (`CYLTabBar.kt:562`, `:1144`); the dot is new. What UIKit's "More" shows for a folded
+  tab's badge is unverified.
 - Right to left: the same counts, mirrored.
-- "More" exists today on iOS (UIKit's) and Android. HarmonyOS, the Mini Program and the host views of React Native and
-  Flutter need a new one.
+- "More" exists today on iOS (UIKit's) and Android. The HarmonyOS library and the Mini Program have none, and the host
+  views of React Native and Flutter cannot open one. The HarmonyOS demo fakes one in app code
+  (`DemoGalleryScenes.ets:112`, `GalleryScene.ets:162-173`).
 
-### Centring
+### Exceptions
 
-With true, the center of the PlusButton equals the center of the tab bar, in every style, also with long titles.
+This is the whole list. A new exception needs the owner.
 
+| Id | Case | What happens | State |
+|:---|:---|:---|:---|
+| E1 | `N = 0` and `N = 1` | cannot be symmetric: `+` and `+ t0`. These are the only exceptions on `N` | decided |
+| E2 | `C < 2` | no symmetry and no folding (rule 0) | until `C` is measured |
+| E3 | Android scroll mode | the PlusButton is one of the scrolling slots (`CYLTabBar.kt:1417-1421`), so it moves with the items and cannot stay at the center | open, not blocking |
+| E4 | iOS Liquid Glass with long titles | centering is a target, not a promise: UIKit lays out the platter | simulator measurement, then the owner |
+| E5 | iPad, top bar, sidebar, vertical bar, minimized bar, HarmonyOS collapsed capsule | behavior unknown | not measured |
+
+### Centering
+
+With true, the center of the PlusButton equals the center of the tab bar.
+
+- **Committed**, within 1 px, with a geometry test on every platform: iOS classic, iOS FlatDesign, Android, HarmonyOS,
+  Mini Program and the host views. A host view that shows the iOS Liquid Glass bar has that bar's target.
+- **Target**: iOS Liquid Glass with long titles (E4).
 - Slots on both sides get mirrored widths wherever slots are sized by title width or weight: mirror the inputs (needed
   width, floor or weight of slot `i` and slot `n - 1 - i`, using the larger) before the existing solver.
-- iOS classic: it is centred when the counts match and the left and right item edge insets are equal (`cylItemLayout`,
-  `CYLTabBar+CYLImplementation.swift:909-936`). Use the larger inset on both sides.
+- iOS classic: the PlusButton's x is first set to the bar center (`CYLTabBar+CYLImplementation.swift:1183`) and then to
+  its slot's position (`cylChangeX`, `:1188`, `:709-720`), so it is centered when its slot is: the counts match and the
+  left and right item edge insets are equal (`cylItemLayout`, `:909-936`). Use the larger inset on both sides.
+- iOS FlatDesign: buttons have equal width (`CYLFlatDesignTabBar+CYLImplementation.swift:638`), or a stacked width when
+  the positioning is centered (`:643-651`), mirrored for right to left (`:659`). The PlusButton covers the placeholder at
+  `cylPlusButtonIndex()` with a vertical offset only (`:689-699`), so matching counts center it. The horizontal insets
+  (`:713-720`) can differ only when `respectsVerticalStatusBarSafeArea` keeps a one-sided safe area: mirror them.
 - iOS Liquid Glass: UIKit sizes the items on its platter, a long title widens its button, and the PlusButton follows its
-  slot ([PlusButton-Slot.md](PlusButton-Slot.md), "Long titles"). See [the iOS mechanism](#more-on-ios-liquid-glass).
+  slot ([PlusButton-Slot.md](PlusButton-Slot.md), "Long titles"). With titles that fit, equal slots are expected to center
+  it; unverified. The long title design is open (E4).
 - Android: mirror `cyl_itemWidthWeights` (`CYLTabBar.kt:1372-1382`) and one-sided item insets inside the bar. The safe
   area padding that narrows the whole bar (`CYLTabBarController.kt:113`) moves the bar itself: the measure is against the
   bar, not the screen.
 - HarmonyOS: mirror the title widths before `cylTabSlotWidths` (`CYLTabSlotWidths.ets`).
-- iOS FlatDesign: how `CYLFlatDesignTabBar` sizes its buttons was not read; the same criterion applies.
-- Mini Program: every slot is `flex: 1` (`index.wxss`), so matching counts centre it; unverified on a device.
+- Mini Program: every slot and the PlusButton slot are `flex: 1` (`src/cyl-tab-bar/index.wxss:26-28`, `index.wxml:6`), so
+  matching counts center it; unverified on a device.
+
+Mirrored insets override an app's one-sided insets.
 
 ## Wide screens and vertical bars
 
-The rule applies to every horizontal bar with a PlusButton, with that layout's capacity. Read from the code, not run:
+The rules apply to every bar with a PlusButton, with that layout's `C`. None of these layouts is measured (E5). Each gets
+a row in the test run: its `C`, the two counts and the PlusButton center. Read from the code, not run:
 
-| Layout | What the PlusButton does today |
-|:---|:---|
-| iPad, classic horizontal bar | a regular width centres the items (`CYLTabBar+CYLImplementation.swift:893-895`); capacity to be measured |
-| iPad, iOS 18 and later top bar or sidebar | the library has no code for it; where the PlusButton shows is unverified. [FAQ](FAQ.md) records that Liquid Glass covers it on iPad iOS 26.1 |
-| iOS 27.1 vertical bar (`allowsVerticalBar`) | centred on the slot's tab button in the vertical bar (`CYLTabBar+CYLImplementation.swift:1200-1208`) |
-| Minimized Liquid Glass bar | centred on the slot's tab button in the shrunk platter (same lines) |
-| HarmonyOS collapsed glass capsule | not read |
+| Layout | What the PlusButton does today | `C` and result with true |
+|:---|:---|:---|
+| iPad, horizontal bar | a regular width centers the items (`CYLTabBar+CYLImplementation.swift:893-895`); [FAQ](FAQ.md) records that Liquid Glass covers the PlusButton on iPad iOS 26.1 | not measured |
+| iPad, iOS 18 and later top bar or sidebar | the library has no code for it; where the PlusButton shows is unverified | not measured |
+| iOS 27.1 vertical bar (`allowsVerticalBar`) | centered on the slot's tab button in the vertical bar (`CYLTabBar+CYLImplementation.swift:1200-1208`) | not measured |
+| Minimized Liquid Glass bar | centered on the slot's tab button in the shrunk platter (same lines) | not measured |
+| HarmonyOS collapsed glass capsule | not read | not measured |
 
 ## Open questions for the owner
 
-None of these is decided, and none is silently treated as an exception.
-
-1. The iPad top bar or sidebar, the vertical bar and the minimized or collapsed bars may be unable to show a centred
-   PlusButton. They are the only candidates for an exception. A run on each decides.
-2. iOS classic without a PlusButton page has no slot, so on a vertical bar an already symmetric bar puts the PlusButton
-   over a tab. The invariant keeps that; symmetry needs a slot.
-3. Android scroll mode: the PlusButton is laid out as one of the scrolling slots (`CYLTabBar.kt:1417-1421`), so when the
-   items overflow it moves with them and cannot stay at the center. Not blocking.
-4. iOS Liquid Glass: whether the 1 px criterion can be met where UIKit lays out the platter. Today long titles move the
-   PlusButton off the center with its slot.
-5. False on iOS Liquid Glass still ignores the custom index, as before. Should false make it act there?
+1. E5: these layouts may be unable to show a centered PlusButton. A run on each decides.
+2. E3, Android scroll mode. Not blocking.
+3. E4: can the 1 px criterion be met on iOS Liquid Glass? Today long titles move the PlusButton off the center with its
+   slot.
+4. False on iOS Liquid Glass still ignores the custom index, as before. Should false make it act there? Default: no
+   change on glass.
+5. R2 asks for the bar's own "More". The iOS library "More" for three tabs, and the HarmonyOS and Mini Program "More",
+   are new features. The iOS design is undecided ([iOS notes](#ios-notes)).
+6. New code comments follow the repository's bilingual rule: R7 covers the pull request and the documents. Not blocking.
 
 ## What changes for existing apps
 
 Release note wording. The method returns true by default, so an app with a PlusButton can see these changes:
 
-- **Custom PlusButton index:** it no longer acts. The PlusButton goes to the middle.
-- **Six or more tabs on an iPhone, and on Android with its default settings:** the bar shows three tabs and "More".
+- **Custom PlusButton index:** it no longer acts. The PlusButton goes to the middle. With one tab, an index of 1 gave
+  `t0 +`; it is now `+ t0`.
+- **An explicit "no More" setting is overridden:** Android's `cyl_showsAllTabs` and scroll mode still fold an odd count.
 - **Odd tab counts of three or more, on every platform:** tabs fold into "More". iOS styles with a slot already lay out
   five tabs this way when no custom index moves the slot.
 - **Three tabs:** the bar shows one tab, the PlusButton and a "More" provided by the library.
-- **iOS classic style without a PlusButton page, five or more tabs:** the bar shows three tabs and "More".
-- **Android, odd counts:** three tabs (today 1|2) and five tabs without a PlusButton page (today 2|3, no "More") now
-  fold. The remote configuration example (three tabs and a PlusButton) becomes one tab, the PlusButton and "More" of two.
-- **Six or seven tabs with a PlusButton page from a configuration, on Android and in iOS classic and FlatDesign:** today
-  3|1 by reading (the configuration path injects the index from all tabs); now 2|2. On Android a button registered
-  without an index already shows 2|2.
-- **Slot widths:** slots that were sized by title width or weight become mirrored.
+- **iOS with a slot (`C` = 4), six or more tabs:** the bar shows three tabs and "More". iPad is not measured.
+- **iOS classic without a PlusButton page, five or more tabs:** the bar shows three tabs and "More".
+- **Android with a PlusButton page:** five or more tabs already show three tabs and "More"; the PlusButton index changes.
+- **Android without a PlusButton page:** six or more tabs show three tabs and "More" (today four and "More"); five tabs
+  (today 2|3, no "More") fold.
+- **HarmonyOS and Mini Program:** even counts show every tab; odd counts of three or more fold.
+- **Android remote configuration example:** its local default file (`default_configuration.json`, loaded at
+  `MainActivity.kt:278`) has three tabs and a PlusButton, so it becomes one tab, the PlusButton and "More" of two. Its
+  remote `template.json` has no PlusButton. [Remote-Config-Example.md](Remote-Config-Example.md) says that the demo has no
+  plus button, which contradicts the default file; neither was run.
+- **Six or more tabs with a PlusButton page from a configuration, on Android and in iOS classic and FlatDesign:** by
+  reading, the configuration path injects the index from all tabs: six or seven tabs are 3|1 today and become 2|2; with
+  eight or more the slot is behind "More". On Android a button registered without an index already shows 2|2.
+- **Slot widths and insets:** slots sized by title width or weight become mirrored, and mirrored insets override an app's
+  one-sided insets.
+- **Android indexes that include the slot** change: the PlusButton's `cyl_tabBarChildViewControllerIndex`,
+  `cyl_tabBarItemVisibleIndex`, `cyl_plusButtonIndex` and `CYLPlusButtonIndex`.
 - **Raw iOS indexes that include the slot** can change: `viewControllers`, `selectedIndex`, the index passed to the
-  double tap block, `tabChanged(toSelectedIndex:)` and a tab control's `cyl_tabBarChildViewControllerIndex`. Use
+  double tap block and a tab control's `cyl_tabBarChildViewControllerIndex`. In iOS classic without a PlusButton page,
+  folding adds a placeholder, so `viewControllers.count` and the control's index change. Use
   `cyl_selectedIndexIgnoringPlusButton` to identify a tab.
 
-Return false from `keepsTabBarItemsSymmetric`, or set the key to false, to restore the previous behavior exactly.
+Return false from `keepsTabBarItemsSymmetric`, or set the key to false, to restore the previous release's behavior.
 
 ## Work each platform needs
 
-- React Native and Flutter host views: both show only the bar (`CYLTabBarHostView.kt:672`, `CYLTabBarHostView.swift:735`;
-  the pages are empty), so a "More" list has no room: under the default, folded tabs would be stranded. Both need work.
-  A tap on "More" is dropped today (`CYLTabBarHostView.swift:1022-1028`, `CYLTabBarHostView.kt:637-641`). Android would
-  report a row chosen in its list (`CYLTabBarMoreListFragment.kt:103`); iOS reports only bar taps and the PlusButton
-  page.
-- Android: the "More" list stays on screen when a change of the tab count removes the "More" button
+**Merge rule:** this pull request does not merge, and default true ships on no platform, until every row of
+[Platform status](#platform-status) has its "More" and both host views open it.
+
+- iOS: the library "More" ([the two designs](#more-on-ios-liquid-glass), undecided).
+- HarmonyOS: a new "More": where the list shows, how a row selects, badge dot, selected state, right to left, public API.
+- Mini Program: the same new "More".
+- React Native and Flutter host views: the pages are empty (`CYLTabBarHostView.kt:37-45`, `:626`;
+  `CYLTabBarHostView.swift:697-705`) and only the controller's view is added (`CYLTabBarHostView.kt:672`,
+  `CYLTabBarHostView.swift:735`), so a "More" list has no room. A tap on "More" is dropped today
+  (`CYLTabBarHostView.swift:1022-1028`, `CYLTabBarHostView.kt:637-641`). Both host views must open the "More" of a folded
+  bar and report the chosen tab. Android would report a row chosen in its list (`CYLTabBarMoreListFragment.kt:103`); iOS
+  reports only bar taps and the PlusButton page.
+- Android: the "More" list of a folded bar must close when a change of the tab count removes the "More" button
   (`CYLTabBarController.kt:303`, `:1088-1097`): `setViewControllers` (`:834-850`) clears it only when the selected index
-  goes out of range. Fix and test.
-- HarmonyOS: once it has a "More", row 49 of `scripts/harmonyos-parity.json` and the n/a scene `system-more`
-  (`DemoGalleryScenes.ets:64`) are stale. `more-editing` (`:109`) is UIKit's editor and stays n/a unless the new "More"
-  can edit.
+  goes out of range. Fix and test. Update the `cyl_showsAllTabs` KDoc (`:1036-1046`).
+- Every platform: add `keepsTabBarItemsSymmetric` or `keepsItemsSymmetric` and the key to the API maps, including
+  `+indexForTabbarItemsCount:`'s new behavior in `scripts/ios-public-api.json`.
+- HarmonyOS: once it has a "More", key `49` (line 58) of `scripts/harmonyos-parity.json`, the n/a scene `system-more`
+  (`DemoGalleryScenes.ets:64`) and the fake `more-menu` scene (`:112`) are stale. `more-editing` (`:109`) is UIKit's
+  editor and stays n/a unless the new "More" can edit.
+- Documents and comments that say the opposite: `CYLTabBarControllerTypes.swift:78-86` and `:132-136` ("Required when the
+  item count is odd or +plusChildViewController is implemented"), `.agents/skills/cyl-plus-button/SKILL.md:15` ("must be
+  implemented when the number of tab items is odd"), `CyltabbarView.native.tsx:62`, `cyl_tab_bar.dart:118`,
+  `CYLPlusButton.ets:20`, [PlusButton-Slot.md](PlusButton-Slot.md) lines 127 and 148, and
+  [Remote-Config-Example.md](Remote-Config-Example.md) line 117.
 
 ## iOS notes
 
@@ -315,9 +426,9 @@ Read from the code, not run. Paths are under `CYLTabBarController/Swift/`.
   (`CYLTabBarController+CYLSelectionOverrides.swift:159-165`, `CYLTabBarController+CYLSelection.swift:109-110`).
 - UIKit's "More" needs more than five view controllers, so three tabs need a library "More". Its mechanism is not
   decided yet.
-- Condition on that mechanism: the placeholder and the library "More" are created only when the layout function folds.
-  A bar that does not fold adds neither, and takes only its PlusButton index from the layout function (so a custom index
-  stops acting there too). No part of the invariant was found to break.
+- Condition on that mechanism, in classic without a PlusButton page: the placeholder and the library "More" are created
+  only when the layout function folds. A bar that does not fold adds neither and takes only its PlusButton index from the
+  layout function. Liquid Glass, FlatDesign and classic with a page always have a slot.
 - Requirement: a library "More" keeps `selectedViewController` returning the folded tab, so that
   `cyl_selectedIndexIgnoringPlusButton` gives its app index.
 
@@ -331,7 +442,7 @@ view controllers and the library draws its own "More" over the fifth item.
 |:---|:---|:---|
 | Does UIKit add its own "More"? | No: at most five view controllers, the slot included | Yes above five. With three tabs there are four view controllers and no fifth item, so (B) alone cannot serve them |
 | Who places the slot that the PlusButton follows? | the library puts the placeholder at `V / 2`; UIKit lays it out | the same, among UIKit's first four items |
-| Can `selectedViewController` return the folded tab? | yes, as CYL's stored value (`CYLTabBarController.swift:361-374`), if the setter's guard and the lookup use the app's full list | yes, the tab stays in UIKit's list and the getter returns the stored value; unverified what UIKit selects |
+| Can `selectedViewController` return the folded tab? | yes, as CYL's stored value (`CYLTabBarController.swift:366-369`), if the setter's guard and the lookup use the app's full list | yes, the tab stays in UIKit's list and the getter returns the stored value; unverified what UIKit selects |
 
 Neither design is chosen, and both need a simulator run. Read the limits in
 [PlusButton-Slot.md](PlusButton-Slot.md) first: UIKit makes a long title's button wider and shifts every later slot. The
@@ -341,7 +452,7 @@ Neither design is chosen, and both need a simulator run. Read the limits in
 
 `cyl_selectedIndexIgnoringPlusButton` is the position of `selectedViewController` in `viewControllers` without the slot
 (`CYLTabBarController+CYLTabBarControllerLookup.swift:266-271`), or `NSNotFound`.
-`selectedViewController` returns a stored value (`CYLTabBarController.swift:361-374`) that
+`selectedViewController` returns a stored value (`CYLTabBarController.swift:366-369`) that
 `CYLTabBarController+CYLSelectionOverrides.swift:57` writes.
 
 | Case | Returns |
@@ -364,79 +475,149 @@ Neither design is chosen, and both need a simulator run. Read the limits in
 - Android: indexes are the app order without the PlusButton (`CYLTabBarController.kt:1581`); a "More" row selects with
   that index (`CYLTabBarMoreListFragment.kt:103`), opening "More" keeps the previous `selectedIndex`
   (`CYLTabBarController.kt:1105`), and delegate callbacks pass pages or views, not indexes. While the PlusButton page
-  shows, `cyl_selectedIndexIgnoringPlusButton` also keeps the previous tab (`CYLTabBarController.kt:1131`). iOS returns
-  `NSNotFound` there: an existing difference, unchanged.
+  shows, `cyl_selectedIndexIgnoringPlusButton` also keeps the previous tab (`CYLTabBarController.kt:1120-1139`,
+  `:1581-1583`). iOS returns `NSNotFound` there: an existing difference, unchanged.
 - HarmonyOS: `shouldSelect`, `didSelect` and `didSelectControl` report the app order without the slot
-  (`CYLTabBarController.ets:525`, `:580`). A PlusButton tap with a page gives `shouldSelect` and `didSelect` the index -1
-  (`CYLTabBarController.ets:325`, `:2219`) and does not call `didSelectControl`, whose `previous` argument can be -1.
-  There is no "More".
+  (`CYLTabBarController.ets:581`, `:1257-1272`, `:1285-1304`). A PlusButton tap with a page gives `shouldSelect` and
+  `didSelect` the index -1 (`CYLTabBarController.ets:325`, `:2219`) and does not call `didSelectControl`, whose `previous`
+  argument can be -1. The library has no "More".
 
 ## Platform status
 
-| Platform | Style | Status |
+One row per matrix row and `styleType`.
+
+| Row id / `styleType` | Platform | Status |
 |:---|:---|:---|
-| iOS | classic (default, system) with a PlusButton page | not started |
-| iOS | classic without a PlusButton page | not started |
-| iOS | FlatDesign | not started |
-| iOS | Liquid Glass | not started |
-| Android | default, system | not started |
-| Android | FlatDesign | not started |
-| Android | Liquid Glass | not started |
-| HarmonyOS | default, system | not started |
-| HarmonyOS | FlatDesign | not started |
-| HarmonyOS | Liquid Glass | not started |
-| Mini Program | default, system, FlatDesign, Liquid Glass | not started |
-| React Native, Flutter | the native styles (`styleType`), on iOS and Android | not started |
+| `ios-flatDesign/flatDesign` | iOS | not started |
+| `ios-liquidGlass/default` | iOS | not started |
+| `ios-liquidGlass/system` | iOS | not started |
+| `ios-liquidGlass/liquidGlass` | iOS | not started |
+| `ios-classic-page/default` | iOS | not started |
+| `ios-classic-page/system` | iOS | not started |
+| `ios-classic-page/liquidGlass` | iOS | not started |
+| `ios-classic-noPage/default` | iOS | not started |
+| `ios-classic-noPage/system` | iOS | not started |
+| `ios-classic-noPage/liquidGlass` | iOS | not started |
+| `ios-systemTabBar-page/default` | iOS | not started |
+| `ios-systemTabBar-page/system` | iOS | not started |
+| `ios-systemTabBar-page/liquidGlass` | iOS | not started |
+| `ios-systemTabBar-noPage/default` | iOS | not started |
+| `ios-systemTabBar-noPage/system` | iOS | not started |
+| `ios-systemTabBar-noPage/liquidGlass` | iOS | not started |
+| `ios-flatDesignWithoutItsBar-page/flatDesign` | iOS | not started |
+| `ios-flatDesignWithoutItsBar-noPage/flatDesign` | iOS | not started |
+| `android-page/default` | Android | not started |
+| `android-page/system` | Android | not started |
+| `android-page/flatDesign` | Android | not started |
+| `android-page/liquidGlass` | Android | not started |
+| `android-noPage/default` | Android | not started |
+| `android-noPage/system` | Android | not started |
+| `android-noPage/flatDesign` | Android | not started |
+| `android-noPage/liquidGlass` | Android | not started |
+| `android-showsAllTabs/default` | Android | not started |
+| `android-showsAllTabs/system` | Android | not started |
+| `android-showsAllTabs/flatDesign` | Android | not started |
+| `android-showsAllTabs/liquidGlass` | Android | not started |
+| `android-scroll/default` | Android | not started |
+| `android-scroll/system` | Android | not started |
+| `android-scroll/flatDesign` | Android | not started |
+| `android-scroll/liquidGlass` | Android | not started |
+| `harmonyos/default` | HarmonyOS | not started |
+| `harmonyos/system` | HarmonyOS | not started |
+| `harmonyos/flatDesign` | HarmonyOS | not started |
+| `harmonyos/liquidGlass` | HarmonyOS | not started |
+| `miniprogram/default` | Mini Program | not started |
+| `miniprogram/system` | Mini Program | not started |
+| `miniprogram/flatDesign` | Mini Program | not started |
+| `miniprogram/liquidGlass` | Mini Program | not started |
+| `reactnative-ios/default` | React Native | not started |
+| `reactnative-ios/system` | React Native | not started |
+| `reactnative-ios/flatDesign` | React Native | not started |
+| `reactnative-ios/liquidGlass` | React Native | not started |
+| `reactnative-android/default` | React Native | not started |
+| `reactnative-android/system` | React Native | not started |
+| `reactnative-android/flatDesign` | React Native | not started |
+| `reactnative-android/liquidGlass` | React Native | not started |
+| `flutter-ios/default` | Flutter | not started |
+| `flutter-ios/system` | Flutter | not started |
+| `flutter-ios/flatDesign` | Flutter | not started |
+| `flutter-ios/liquidGlass` | Flutter | not started |
+| `flutter-android/default` | Flutter | not started |
+| `flutter-android/system` | Flutter | not started |
+| `flutter-android/flatDesign` | Flutter | not started |
+| `flutter-android/liquidGlass` | Flutter | not started |
 
 The invariant and every acceptance criterion are checked once for each row of this table.
 
 ## Test plan
 
 - One shared table of cases, [PlusButton-Symmetry-Cases.json](PlusButton-Symmetry-Cases.json) (`N` = 0 to 8 with each
-  `C`, every style, symmetry on and off), read by a unit test of the layout function on every platform.
-  `node docs/PlusButton-Symmetry-Cases.check.js` checks the file against the rules and the table above.
-- Android geometry test: the PlusButton center equals the bar center within 1 px, with item width weights, one-sided
-  insets and long titles.
+  `C`, every row of the matrix, symmetry on, off and not implemented), read by a unit test of the two layout functions on
+  every platform. `node docs/PlusButton-Symmetry-Cases.check.js` checks the file against this document.
+- A test that each platform's own `C` for each row equals the case table's.
+- Default: method not implemented, no provider and an invalid key value all give the true result, from code and from a
+  configuration file.
+- A geometry test on every committed platform and style: the PlusButton center equals the bar center within 1 px (iOS:
+  `1 / scale` pt), with item width weights, one-sided insets and long titles. iOS Liquid Glass: the same measurement,
+  recorded.
 - Mac simulator: tap a folded tab in UIKit's "More" list and record `selectedViewController` and
   `cyl_selectedIndexIgnoringPlusButton` (unverified today).
+- "More": it counts as one item, every folded tab is reachable, selected state, badge dot on a folded tab, right to left,
+  a PlusButton tap. No dot or selected change on a bar without a PlusButton or with false.
 - A demo page per platform, not on the first tab: `N`, the requested PlusButton index (first, middle, last), symmetry
   on and off, PlusButton with and without a page.
-- Screens for `N` = 2 to 7 in every style the platform has. Six and seven tabs first, then three.
-- "More": every folded tab is reachable, selection, badge on a folded tab, right to left, a PlusButton tap.
+- Screens for `N` = 0 to 8 in every style the platform has. Six and seven tabs first, then three.
 - Also: dark mode, long titles, landscape, iPad, tabs updated from 4 to 5 and back, a folded tab selected in code, a
   folded tab that requires login.
-- With false: identical to the previous release for every index.
-- Invariant table test per style, with and without a PlusButton page: for every bar that is already symmetric, order,
-  PlusButton index and raw indexes are the same with true as in the previous release.
-- Existing tests that change under the default are listed in the pull request. These were read and pass unchanged:
-  - `CYLTabBarMoreTest.kt:168-189`: five tabs with a page give three tabs and "More" either way; it asserts no position.
-  - `CYLTabBarControllerTests.m:1304-1339`: index 2 is already `V / 2` for four and five tabs.
-  - `CYLTabBarHostViewTests.m:350`, `:361`, `:425`: two tabs, index 1 is `N / 2`; they assert the class method.
-- One that pins an off-center index and must pass false or change: `CYLTabBarControllerTests.m:980-992` (four tabs,
-  index 1). Other tests that declare index 1 need their `N` checked when the code lands.
+- With false: identical to the previous release for every index. The oracle is the previous release's own tests, listed
+  in the case table (`previousReleaseOracle`); they stay green with the method returning false. For HarmonyOS and React
+  Native none was found: capture their results before the code changes.
+- Invariant table test per matrix row.
+
+Existing tests that declare or read a PlusButton index, and the demos that set one:
+
+| What | Where | Under the default |
+|:---|:---|:---|
+| Off-center index, must pass false or change | `CYLTabBarControllerTests.m:980-992` (four tabs, index 1); `cyl_configuration.test.js:65-83` (three tabs, asserts index 1 and a custom 3) | changes |
+| Liquid Glass long titles | `CYLTabBarControllerTests.m:1017-1073`, `:1080`: they assert that the PlusButton is on its slot | stay while the glass design is open (E4) |
+| Read and expected to pass | `CYLTabBarMoreTest.kt:168-189`; `CYLTabBarHostViewTests.m:350`, `:361`, `:425` (two tabs, index 1 is `N / 2`) | pass |
+| UIKit's "More" | `CYLTabBarControllerTests.m:1304-1339` asserts `viewControllers.count` 6 and UIKit's "More" item for five tabs | passes only if UIKit keeps the view controllers (design B) |
+| Index 1 with `N` not yet checked | the other entries of `previousReleaseOracle` | check when the code lands |
+| Demos with index 2 | `CYLGalleryPlusButtons.swift:48`, `:146`; `CYLPlusButtonSubclass.swift:160` (Example) and `:100` (Example-Swift-03); `GalleryIrregularPlusButton.swift:34`; `MenuPlusButton.kt:31`; example-rive `MainActivity.kt:183`; Flutter `main.dart:127`; React Native `App.tsx:697`; `cyl_demo_configuration.js:106`; `Index.ets:61`; `README.md:421` | decide per demo: pass false, change or retire |
 
 ## Scoring rubric
 
-100 points. 60 passes. Ready and merge at an independent score of 90.
+100 points. 60 passes. Ready and merge at an independent score of 90, with the merge rule met and every exception decided
+by the owner or measured and recorded. The total is capped at 59 while any acceptance criterion fails or any row of the
+platform status is unverified.
 
-| Item | Points | Meaning |
-|:---|:---|:---|
-| Layout | 25 | the table is unit tested on every platform |
-| Parity | 20 | same name, meaning and default everywhere; API maps updated |
-| More | 20 | folded tabs reachable; selection, badge and right to left covered |
-| No regression | 15 | false equals the previous release; every test changed by the default is listed |
-| Evidence and docs | 20 | screens for `N` = 2 to 7; platforms not run marked unverified; check scripts exit 0 |
+| Item | Points | Full points | 60 percent |
+|:---|:---|:---|:---|
+| Layout | 15 | the table and the matrix `C` are unit tested on every platform | the table only |
+| Centering | 15 | 1 px test on every committed platform and style; glass measured | every committed platform, not every style |
+| Precedence and default | 15 | true ignores every custom index; not implemented and invalid give true | code path only, not the configuration key |
+| More | 20 | counted, selected, dot, right to left, PlusButton tap, on every platform and both hosts | every folded tab reachable |
+| No regression | 15 | false equals the previous release; every changed test listed | listed tests green, no invariant test |
+| Parity and English | 10 | meaning, default and key equal, a name that follows the model's spelling on each platform (the two spellings under [Interface](#interface)), API maps updated, R7 met | API maps behind |
+| Evidence and docs | 10 | screens for `N` = 0 to 8 per style; check scripts exit 0 | screens for `N` = 3, 6 and 7 |
 
 ## Acceptance criteria
 
-- For every `N >= 2`, in every style: the left count equals the right count.
-- In every style, the PlusButton center equals the tab bar center within 1 px (iOS: `1 / scale` pt). A style that cannot
-  meet it is an open owner question, not a silent exception.
-- While the method returns true, no custom index acts.
-- False, or no PlusButton, gives no difference.
+Each is proved by the test named in the [Test plan](#test-plan), on every row of the platform status.
+
+- For every `N >= 2` and `C >= 2`: the left count equals the right count. `N = 0`, `N = 1` and `C < 2` give E1 and E2.
+- Committed rows: the PlusButton center equals the tab bar center within 1 px (iOS: `1 / scale` pt).
+- iOS Liquid Glass with long titles: the same criterion is met, or recorded as an exception for the owner after the
+  simulator measurement.
+- While the method returns true, no custom index acts, through any reader, configuration or manifest path.
+- Method not implemented, no provider, key absent or key value invalid: true.
+- False equals the previous release. No PlusButton gives no difference.
 - Every folded tab is reachable and reports its app index through `cyl_selectedIndexIgnoringPlusButton` or the
-  platform's equivalent.
-- A bar that is already symmetric in the previous release keeps its order and raw indexes with true.
+  platform's equivalent (on UIKit's "More": as the simulator run shows).
+- "More" created by folding: counted as one item, selected state, badge dot, right to left, PlusButton tap.
+- The invariant holds.
+- The interface is the same on every platform and the API maps list it.
+- The pull request and the documents are in English (R7).
 - No public API is removed and there are no new warnings.
 
 ## Task log
@@ -449,13 +630,17 @@ Request: the requirement above (the owner's words, restated in English). Branch
 - 2026-12-22, second commit: tab identity is the app order without the slot; index facts, invariant, `C` per style and
   release note wording added. Static reading only.
 
-- 2026-12-22, third commit: the custom index never acts while true (owner); names, default mechanism, centring, wide
+- 2026-12-22, third commit: the custom index never acts while true (owner); names, default mechanism, centering, wide
   screens, work per platform. Static reading only.
 
 - 2026-12-22, later commits: shared case table and its check script; rule 1 ignores the custom index below two tabs;
   iOS and manifest index paths, silent messages and the Liquid Glass design comparison added.
 
+- 2026-12-22, after review: exceptions list, platform matrix, index readers, FlatDesign sizing, merge rule, rubric,
+  acceptance and test lists. Static reading only.
+
 - [ ] Layout function and shared table, per platform
 - [ ] "More" on every platform that lacks one; the iOS three tab mechanism
 - [ ] Interface, configuration key, API maps
 - [ ] Demos, tests, screens
+- [ ] Documents, skills and header comments that say the opposite

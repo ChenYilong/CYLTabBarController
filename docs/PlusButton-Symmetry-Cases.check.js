@@ -1,7 +1,7 @@
 #!/usr/bin/env node
-// [EN] Checks PlusButton-Symmetry-Cases.json against rules 1 to 3 and against the "Table" section of
-//      PlusButton-Symmetry.md. No platform build. Usage: node docs/PlusButton-Symmetry-Cases.check.js
-// [CN] 按规则 1 至 3 以及 PlusButton-Symmetry.md 的 “Table” 小节检查 PlusButton-Symmetry-Cases.json，无需构建任何平台。
+// [EN] Checks PlusButton-Symmetry-Cases.json against rules 0 to 3 and against the "Platform matrix", "Table" and
+//      "Platform status" sections of PlusButton-Symmetry.md. No platform build.
+//      Usage: node docs/PlusButton-Symmetry-Cases.check.js
 'use strict';
 const assert = require('assert');
 const fs = require('fs');
@@ -9,36 +9,19 @@ const path = require('path');
 
 const cases = JSON.parse(fs.readFileSync(path.join(__dirname, 'PlusButton-Symmetry-Cases.json'), 'utf8'));
 const doc = fs.readFileSync(path.join(__dirname, 'PlusButton-Symmetry.md'), 'utf8');
-const CAPACITIES = [4, 5, null];
+const CAPACITIES = [4, 5, null, 1];
 const range = (from, to) => Array.from({ length: Math.max(0, to - from) }, (_, i) => from + i);
+const exempt = (n, capacity) => n < 2 || (capacity !== null && capacity < 2);
 
 function layout(n, capacity) {
-  if (n < 2) return { visible: range(0, n), more: [], plusIndex: Math.floor(n / 2) };
+  if (exempt(n, capacity)) return { visible: range(0, n), more: [], plusIndex: Math.floor(n / 2) };
   const limit = capacity === null ? n : Math.min(n, capacity);
   if (n % 2 === 0 && limit === n) return { visible: range(0, n), more: [], plusIndex: n / 2 };
   const v = limit - (limit % 2);
   return { visible: range(0, v - 1), more: range(v - 1, n), plusIndex: v / 2 };
 }
 
-assert.deepStrictEqual(cases.inputs.n, range(0, 9));
-assert.strictEqual(cases.expected.length, CAPACITIES.length * cases.inputs.n.length, 'row count');
-for (const capacity of CAPACITIES) {
-  for (const n of cases.inputs.n) {
-    const rows = cases.expected.filter((row) => row.capacity === capacity && row.n === n);
-    assert.strictEqual(rows.length, 1, `one row for capacity ${capacity}, n ${n}`);
-    assert.deepStrictEqual(rows[0], { capacity, n, ...layout(n, capacity) });
-    if (n < 2) continue;
-    const { visible, more, plusIndex } = rows[0];
-    assert.strictEqual(plusIndex * 2, visible.length + (more.length ? 1 : 0), `centred at ${capacity}, ${n}`);
-    assert.ok(more.length === 0 || more.length >= 2, `More holds two or more at ${capacity}, ${n}`);
-    assert.deepStrictEqual([...visible, ...more], range(0, n), `every tab once at ${capacity}, ${n}`);
-  }
-}
-for (const style of cases.styles) {
-  assert.ok(CAPACITIES.includes(style.capacity), `capacity of ${style.platform} ${style.style}`);
-}
-
-// The doc's table: | N | `C` = 4 or 5 | No limit |
+// The doc's table: | N | `C` = 4 or 5 | No limit | `C` < 2 |
 function cell(row) {
   const names = row.visible.map((i) => `t${i}`);
   if (row.more.length) {
@@ -49,14 +32,73 @@ function cell(row) {
   names.splice(row.plusIndex, 0, '+');
   return names.join(' ');
 }
-const table = doc.split('\n## Table\n')[1].split('\n## ')[0];
-const lines = table.split('\n').filter((line) => /^\| \d+ \|/.test(line));
-assert.strictEqual(lines.length, cases.inputs.n.length, 'doc table rows');
-for (const line of lines) {
-  const [n, limited, unlimited] = line.split('|').slice(1, -1).map((part) => part.trim());
-  const of = (capacity) => cell(cases.expected.find((row) => row.capacity === capacity && row.n === Number(n)));
-  assert.strictEqual(of(4), limited, `doc C=4, n ${n}`);
-  assert.strictEqual(of(5), limited, `doc C=5, n ${n}`);
-  assert.strictEqual(of(null), unlimited, `doc no limit, n ${n}`);
+
+// The data rows of one section of the doc: the lines whose first cell is a `row-id`.
+function rowsOf(text, heading) {
+  const start = text.indexOf(`\n${heading}\n`);
+  assert.ok(start >= 0, `doc heading ${heading}`);
+  const body = text.slice(start + heading.length + 2).split(/\n##+ /)[0];
+  return body.split('\n').filter((line) => /^\| `/.test(line)).map((line) => line.split('|').slice(1, -1).map((part) => part.trim()));
 }
-console.log(`OK: ${cases.expected.length} rows match the rules and the doc table`);
+
+function check(cases, doc) {
+  assert.deepStrictEqual(cases.inputs.n, range(0, 9));
+  assert.deepStrictEqual(cases.inputs.requestedIndex, ['absent', 'first', 'middle', 'last', 'beyond', 'negative']);
+  assert.deepStrictEqual(Object.keys(cases.inputs.requestedIndexValues), cases.inputs.requestedIndex);
+  assert.deepStrictEqual(cases.inputs.plusPage, [false, true]);
+  assert.deepStrictEqual(cases.inputs.symmetric, [true, false, 'notImplemented']);
+  assert.deepStrictEqual(Object.keys(cases.inputs), ['n', 'requestedIndex', 'requestedIndexValues', 'plusPage', 'symmetric']);
+
+  assert.strictEqual(cases.expected.length, CAPACITIES.length * cases.inputs.n.length, 'row count');
+  for (const capacity of CAPACITIES) {
+    for (const n of cases.inputs.n) {
+      const rows = cases.expected.filter((row) => row.capacity === capacity && row.n === n);
+      assert.strictEqual(rows.length, 1, `one row for capacity ${capacity}, n ${n}`);
+      const flag = exempt(n, capacity) ? { exemptFromSymmetry: true } : {};
+      assert.deepStrictEqual(rows[0], { capacity, n, ...layout(n, capacity), ...flag });
+      assert.deepStrictEqual(layout(n, 0), layout(n, 1), `every C below 2 is one case, n ${n}`);
+      if (exempt(n, capacity)) continue;
+      const { visible, more, plusIndex } = rows[0];
+      assert.strictEqual(plusIndex * 2, visible.length + (more.length ? 1 : 0), `centered at ${capacity}, ${n}`);
+      assert.ok(more.length === 0 || more.length >= 2, `More holds two or more at ${capacity}, ${n}`);
+      assert.deepStrictEqual([...visible, ...more], range(0, n), `every tab once at ${capacity}, ${n}`);
+    }
+  }
+
+  // Platform matrix, status table and "styles" hold the same rows.
+  const matrix = rowsOf(doc, '### Platform matrix').map(([id, styles, page, capacity]) => [id, styles, page, capacity]);
+  const expectedMatrix = cases.styles.map((s) => [
+    `\`${s.id}\``,
+    s.styles.map((name) => `\`${name}\``).join(', '),
+    s.plusPage === null ? 'either' : s.plusPage ? 'yes' : 'no',
+    s.sameAs ? `as \`${s.sameAs}-*\`` : s.capacity === null ? 'no limit' : String(s.capacity),
+  ]);
+  assert.deepStrictEqual(matrix, expectedMatrix, 'Platform matrix and styles');
+  assert.deepStrictEqual(rowsOf(doc, '## Platform status').map((row) => row[0]),
+    cases.styles.flatMap((s) => s.styles.map((name) => `\`${s.id}/${name}\``)), 'Platform status rows');
+
+  const table = doc.split('\n## Table\n')[1].split('\n## ')[0];
+  const lines = table.split('\n').filter((line) => /^\| \d+ \|/.test(line));
+  assert.strictEqual(lines.length, cases.inputs.n.length, 'doc table rows');
+  for (const line of lines) {
+    const [n, limited, unlimited, none] = line.split('|').slice(1, -1).map((part) => part.trim());
+    const of = (capacity) => cell(cases.expected.find((row) => row.capacity === capacity && row.n === Number(n)));
+    assert.strictEqual(of(4), limited, `doc C=4, n ${n}`);
+    assert.strictEqual(of(5), limited, `doc C=5, n ${n}`);
+    assert.strictEqual(of(null), unlimited, `doc no limit, n ${n}`);
+    assert.strictEqual(of(1), none, `doc C<2, n ${n}`);
+  }
+}
+
+check(cases, doc);
+// Self-test: one wrong capacity, one wrong row and one missing input value must each fail.
+for (const mutate of [
+  (c) => { c.styles[1].capacity = 5; },
+  (c) => { c.expected[5].plusIndex += 1; },
+  (c) => { c.inputs.symmetric.pop(); },
+]) {
+  const copy = JSON.parse(JSON.stringify(cases));
+  mutate(copy);
+  assert.throws(() => check(copy, doc), assert.AssertionError);
+}
+console.log(`OK: ${cases.expected.length} rows and ${cases.styles.length} style rows match the rules and the doc`);
