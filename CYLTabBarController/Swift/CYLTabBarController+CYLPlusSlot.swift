@@ -386,7 +386,7 @@ extension UIViewController {
     }
 
     /// [EN] Whether this tab (or a page of its navigation stack) has a badge. [CN] 该 Tab（或其导航栈中的页面）是否有角标。
-    fileprivate var cylHasRememberedBadge: Bool {
+    var cylHasRememberedBadge: Bool {
         let pages = [self] + ((self as? UINavigationController)?.viewControllers ?? [])
         return pages.contains {
             objc_getAssociatedObject($0, &CYLFoldedBadgeKeys.hasBadge) != nil || $0.tabBarItem.badgeValue != nil
