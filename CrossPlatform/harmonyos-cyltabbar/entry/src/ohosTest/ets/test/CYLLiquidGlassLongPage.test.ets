@@ -814,8 +814,11 @@ export default function cylLiquidGlassLongPageTest() {
       await cylReset(driver, 'LiquidGlass', false, false, 'home');
       await cylSetSwitch(driver, 'cyl-lg-under', true);
       await cylSetSwitch(driver, 'cyl-lg-minimize', true);
-      // [EN] One swipe only: at the end of the page the end padding sits under the ball and there is no row to tap there. [CN] 只滑动一次：页面末尾时球下方是末尾内边距，没有可点击的行。
-      await cylScrollToEnd(driver, 'cyl-lg-scroll', 1);
+      // [EN] One slow swipe (2000 px/s) that minimizes the bar and leaves rows under the ball: at the end of the page the end padding sits under the ball and there is no
+      //      row to tap, and after a fast fling (8000 px/s) the page still scrolls, so a click only stops it and taps no row. [CN] 一次慢速滑动（2000 px/s）：使 TabBar 缩小并让球下方仍有行；页面末尾时球下方是末尾内边距，没有可点击的行；快速甩动（8000 px/s）后页面仍在滚动，点击只会让它停下而不会点到行。
+      const page: Rect = await (await cylFind(driver, 'cyl-lg-scroll')).getBounds();
+      await driver.swipe(40, page.top + 800, 40, page.top + 100, 2000);
+      await driver.delayMs(1500);
       const collapsedHeight: number = (await (await cylFind(driver, 'cyl-tab-bar-container')).getBounds()).top;
       const ball: Rect = await (await cylFind(driver, 'cyl-tab-bar')).getBounds();
       const x: number = Math.round((ball.left + ball.right) / 2);
