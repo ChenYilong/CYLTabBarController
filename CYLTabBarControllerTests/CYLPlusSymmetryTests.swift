@@ -128,7 +128,9 @@ final class CYLPlusSymmetryTests: XCTestCase {
             [cylTabBarItemIdentifier: "t\($0)", cylTabBarItemPageIdentifier: "t\($0)", cylTabBarItemTitle: "T\($0)",
              cylTabBarItemImage: UIImage(systemName: "house") ?? UIImage()]
         }
-        var plusButton: [String: Any] = [cylTabBarItemTitle: "Post", cylPlusButtonKeepsItemsSymmetric: symmetric]
+        // [EN] An image: without one no plus button is registered. [CN] 需要图片：没有图片时不会注册 PlusButton。
+        var plusButton: [String: Any] = [cylTabBarItemTitle: "Post", cylTabBarItemImage: UIImage(systemName: "plus.circle") ?? UIImage(),
+                                         cylPlusButtonKeepsItemsSymmetric: symmetric]
         if let requestedIndex {
             plusButton[cylPlusButtonIndexInTabBar] = requestedIndex
         }

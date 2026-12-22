@@ -395,7 +395,7 @@ final class CYLLibraryMoreViewController: UIViewController, UITableViewDataSourc
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        view.backgroundColor = .systemGroupedBackground
+        showsList(true)
         tableView.frame = view.bounds
         tableView.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         tableView.dataSource = self
@@ -425,10 +425,21 @@ final class CYLLibraryMoreViewController: UIViewController, UITableViewDataSourc
         tab.willMove(toParent: nil)
         tab.viewIfLoaded?.removeFromSuperview()
         tab.removeFromParent()
-        if isViewLoaded { tableView.reloadData() }
+        if isViewLoaded {
+            showsList(true)
+            tableView.reloadData()
+        }
+    }
+
+    /// [EN] The list and its background only while no page is shown: a transparent page (the host views') shows none of them.
+    /// [CN] 仅在没有页面时显示列表及其背景：透明页面（宿主视图）下不会透出它们。
+    private func showsList(_ shows: Bool) {
+        tableView.isHidden = !shows
+        view.backgroundColor = shows ? .systemGroupedBackground : .clear
     }
 
     private func embed(_ tab: UIViewController) {
+        showsList(false)
         tab.view.frame = view.bounds
         tab.view.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         view.addSubview(tab.view)
@@ -451,6 +462,9 @@ final class CYLLibraryMoreViewController: UIViewController, UITableViewDataSourc
         content.secondaryTextProperties.color = .systemRed
         cell.contentConfiguration = content
         cell.accessoryType = .disclosureIndicator
+        if let badge = tab.tabBarItem.badgeValue ?? (tab.cylHasRememberedBadge ? "" : nil) {
+            cell.accessibilityValue = cylBadgeAccessibilityDescriptionEntryPoint(badge as NSString) as String?
+        }
         return cell
     }
 
@@ -458,7 +472,8 @@ final class CYLLibraryMoreViewController: UIViewController, UITableViewDataSourc
         tableView.deselectRow(at: indexPath, animated: true)
         let tab = tabs[indexPath.row]
         // [EN] The same checks and reports as a tab on the bar. [CN] 与栏上的 Tab 相同的检查与上报。
-        guard let owner, owner.tabBarController(owner, shouldSelect: tab) else { return }
+        guard let owner, owner.cylDelegate?.tabBarController?(owner, shouldSelect: tab)
+                ?? owner.tabBarController(owner, shouldSelect: tab) else { return }
         owner.selectedViewController = tab
         owner.cylDelegate?.tabBarController?(owner, didSelect: tab)
     }
@@ -534,7 +549,10 @@ extension CYLTabBarController {
     /// [EN] `selectedIndex` of a tab inside the library "More": UIKit's own index is that of "More". nil otherwise.
     /// [CN] 库「更多」中 Tab 的 `selectedIndex`：UIKit 自己的下标是「更多」的。其他情况为 nil。
     func cylSelectedIndexInLibraryMore() -> Int? {
-        guard let more = cylLibraryMore, let selected = selectedViewController, more.folds(selected) else { return nil }
+        guard let more = cylLibraryMore, let selected = selectedViewController else { return nil }
+        // [EN] The list itself is no tab, as with UIKit's "More". [CN] 列表本身不是 Tab，与 UIKit 的「更多」相同。
+        if selected === more { return NSNotFound }
+        guard more.folds(selected) else { return nil }
         return (viewControllers ?? []).firstIndex { $0 === selected }
     }
 }

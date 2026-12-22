@@ -538,8 +538,8 @@ Master e927d86ed on iOS 27.2 and 17.5; this branch has not run.
   centered in the classic and FlatDesign bars.
 - Three tabs have at most four view controllers, so UIKit shows no "More".
 - iPad: Liquid Glass reports a compact width, folds, and covers the PlusButton. FlatDesign reports a regular width and shows
-  every tab without "More", so this branch applies no item limit at regular width. A change of size class after the tabs
-  are set is not followed.
+  every tab without "More". This branch applies no item limit when the width is known to be regular while the tabs are
+  set; before the controller is in a window it may not be known. Treat FlatDesign on iPad as a known limit until a run.
 
 ## Index notes for Android and HarmonyOS
 
