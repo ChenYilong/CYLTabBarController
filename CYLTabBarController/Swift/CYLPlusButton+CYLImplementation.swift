@@ -1622,7 +1622,9 @@ extension CYLPlusButton {
             if let plusButton {
                 cylPlusButtonAddSelectViewControllerTarget(plusButton)
             }
-            if let index = classAPI.indexOfPlusButtonInTabBar?() {
+            if classAPI.keepsTabBarItemsSymmetric?() ?? true {
+                // [EN] The index has no effect: nothing to store, and none is required. [CN] 下标不生效：无需保存，也不要求实现。
+            } else if let index = classAPI.indexOfPlusButtonInTabBar?() {
                 // [EN] Not stored per context: `+indexForTabbarItemsCount:` returns the class's `+indexOfPlusButtonInTabBar`.
                 // [CN] 不按 context 保存：`+indexForTabbarItemsCount:` 返回该类的 `+indexOfPlusButtonInTabBar`。
                 CYLPlusButtonIndex = UInt(index)
@@ -2389,6 +2391,9 @@ extension CYLPlusButton {
 
     @objc(cyl_plusButtonIndexForTabbarItemsCount:)
     class func cylPlusButtonIndex(forTabbarItemsCount tabbarItemsCount: UInt) -> UInt {
+        if cylPlusButtonClass(self).keepsTabBarItemsSymmetric?() ?? true {
+            return tabbarItemsCount / 2
+        }
         if let index = cylPlusButtonClass(self).indexOfPlusButtonInTabBar?() {
             return index
         }

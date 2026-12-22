@@ -989,7 +989,8 @@
             return [[UIViewController alloc] init];
         },
         CYLTabBarControllerPlusButton : @{ CYLTabBarItemTitle : @"Post", CYLTabBarItemImage : [UIImage systemImageNamed:@"plus.circle"],
-                                           CYLPlusButtonIndexInTabBar : @1 },
+                                           CYLPlusButtonIndexInTabBar : @1,
+                                           CYLPlusButtonKeepsItemsSymmetric : @NO },
     }];
     UIWindow *window = [[UIWindow alloc] initWithFrame:CGRectMake(0, 0, 390, 844)];
     window.rootViewController = tabBarController;

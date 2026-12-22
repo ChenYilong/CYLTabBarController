@@ -84,12 +84,24 @@ final class CYLPlusSymmetryTests: XCTestCase {
         }
     }
 
-    private func makeController(tabCount: Int, requestedIndex: Int?) -> CYLTabBarController {
+    /// [EN] True (and not set): the controller's slot follows the table and ignores the requested index.
+    /// [CN] true（及未设置）：控制器的 slot 按用例表放置，忽略请求的下标。
+    func testTheSymmetricSlotIgnoresTheRequestedIndex() {
+        for requestedIndex in [Int?.none, 0, 1, 4] {
+            for tabCount in [2, 4, 5, 6] {
+                let controller = makeController(tabCount: tabCount, requestedIndex: requestedIndex, symmetric: true)
+                XCTAssertEqual(controller.cylPlusSlotIndex(forTabCount: tabCount), tabCount < 4 ? tabCount / 2 : 2,
+                               "n \(tabCount), requested \(String(describing: requestedIndex))")
+            }
+        }
+    }
+
+    private func makeController(tabCount: Int, requestedIndex: Int?, symmetric: Bool = false) -> CYLTabBarController {
         let tabs: [[String: Any]] = (0..<tabCount).map {
             [cylTabBarItemIdentifier: "t\($0)", cylTabBarItemPageIdentifier: "t\($0)", cylTabBarItemTitle: "T\($0)",
              cylTabBarItemImage: UIImage(systemName: "house") ?? UIImage()]
         }
-        var plusButton: [String: Any] = [cylTabBarItemTitle: "Post"]
+        var plusButton: [String: Any] = [cylTabBarItemTitle: "Post", cylPlusButtonKeepsItemsSymmetric: symmetric]
         if let requestedIndex {
             plusButton[cylPlusButtonIndexInTabBar] = requestedIndex
         }

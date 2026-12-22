@@ -87,16 +87,35 @@ extension CYLTabBarController {
         tabBarStyleType != .flatDesign && CYLConstants.isLiquidGlassActive() && cyl_tabBar is CYLTabBar
     }
 
+    /// [EN] The layout for `tabCount` tabs while the plus button keeps both sides equal (`+keepsTabBarItemsSymmetric`), or nil
+    ///      without a plus button or when it returns false.
+    /// [CN] PlusButton 保持两侧相等（`+keepsTabBarItemsSymmetric`）时 `tabCount` 个 Tab 的布局；没有 PlusButton 或返回 false 时为 nil。
+    func cylSymmetricPlusLayout(forTabCount tabCount: Int) -> CYLPlusLayout? {
+        guard let plusButton = cylPrivate.cylContextPlusButton(), plusButton.cylKeepsTabBarItemsSymmetric() else { return nil }
+        let alwaysHasSlot = CYLPlusSymmetry.alwaysHasSlot(isFlatDesign: tabBarStyleType == .flatDesign,
+                                                          hasFlatDesignTabBar: cylStoredTabBarIsFlatDesign(),
+                                                          isLiquidGlassActive: CYLConstants.isLiquidGlassActive(),
+                                                          isCYLTabBar: cyl_tabBar is CYLTabBar)
+        let capacity = CYLPlusSymmetry.capacity(alwaysHasSlot: alwaysHasSlot, hasPlusPage: hasPlusChildViewController())
+        return CYLPlusSymmetry.layout(tabCount: tabCount, capacity: capacity)
+    }
+
     /// [EN] The slot's view controller, or nil when this style shows the plus button without one: the classic style only for a
-    ///      plus child view controller; Liquid Glass (CYLTabBar) and FlatDesign always (a placeholder under the plus button).
-    /// [CN] slot 对应的控制器；该样式不需要 slot 时为 nil：经典样式只在有 PlusButton 子控制器时需要；液态玻璃（CYLTabBar）与扁平样式始终需要。
-    private func cylPlusSlotViewController() -> UIViewController? {
+    ///      plus child view controller, or (symmetric) when tabs fold into UIKit's "More"; Liquid Glass (CYLTabBar) and
+    ///      FlatDesign always (a placeholder under the plus button).
+    /// [CN] slot 对应的控制器；该样式不需要 slot 时为 nil：经典样式只在有 PlusButton 子控制器，或（对称布局）Tab 收入 UIKit 的「更多」时需要；
+    ///      液态玻璃（CYLTabBar）与扁平样式始终需要。
+    private func cylPlusSlotViewController(forTabCount tabCount: Int) -> UIViewController? {
         guard hasPlusButton() else { return nil }
         if let plusChild = cylPrivate.cylContextPlusChildViewController() {
             return plusChild
         }
         let isFlatDesign = tabBarStyleType == .flatDesign && cylStoredTabBarIsFlatDesign()
-        guard isFlatDesign || cylIsLiquidGlassPlusSlotStyle() else { return nil }
+        // [EN] UIKit builds "More" only above five view controllers: the placeholder is the one that gets it there.
+        // [CN] UIKit 只在视图控制器超过五个时生成「更多」：占位控制器使数量超过五个。
+        let foldsIntoSystemMore = tabCount >= CYLPlusSymmetry.maximumSystemItemCount
+            && cylSymmetricPlusLayout(forTabCount: tabCount)?.hasMore == true
+        guard isFlatDesign || cylIsLiquidGlassPlusSlotStyle() || foldsIntoSystemMore else { return nil }
         let placeholder = UIViewController()
         placeholder.cyl_isPlaceholder = true
         return placeholder
@@ -110,13 +129,19 @@ extension CYLTabBarController {
     }
 
     /**
-     [EN] The one rule for the slot's place among `tabCount` tabs (0 ... tabCount). Liquid Glass: the middle. Classic and
-          FlatDesign: the plus button's own position (`+indexForTabbarItemsCount:`, issue #515), else the middle.
-     [CN] slot 在 `tabCount` 个 Tab 中位置的唯一规则（0 ... tabCount）。液态玻璃：中间。经典与扁平样式：PlusButton 自己的位置（issue #515），否则为中间。
+     [EN] The one rule for the slot's place among `tabCount` tabs (0 ... tabCount). While the plus button keeps both sides
+          equal (the default), the place of docs/PlusButton-Symmetry.md, whatever index the app gives. Else, Liquid Glass: the
+          middle. Classic and FlatDesign: the plus button's own position (`+indexForTabbarItemsCount:`, issue #515), else the
+          middle.
+     [CN] slot 在 `tabCount` 个 Tab 中位置的唯一规则（0 ... tabCount）。PlusButton 保持两侧相等时（默认），按 docs/PlusButton-Symmetry.md
+          放置，忽略 App 给出的下标。否则，液态玻璃：中间；经典与扁平样式：PlusButton 自己的位置（issue #515），没有时为中间。
      */
     @objc(cyl_plusSlotIndexForTabCount:)
     func cylPlusSlotIndex(forTabCount tabCount: Int) -> Int {
         let middle = tabCount / 2
+        if let layout = cylSymmetricPlusLayout(forTabCount: tabCount) {
+            return layout.plusIndex
+        }
         guard !cylIsLiquidGlassPlusSlotStyle(), let plusButton = cylPrivate.cylContextPlusButton() else { return middle }
         let implementsCustomIndex = (plusButton.cylRuntimeClass as AnyObject).responds(to: NSSelectorFromString("indexOfPlusButtonInTabBar"))
         // [EN] `+indexForTabbarItemsCount:` asserts for an odd count without a custom index: only ask when it can answer.
@@ -148,7 +173,7 @@ extension CYLTabBarController {
             // FIX: issue #481 — checked before the alignment, with the app's own tabs. [CN] 在对齐之前用 App 自己的 Tab 检查。
             cylDoubleCheckTabControlAlign(with: tabs)
         }
-        guard let slot = cylPlusSlotViewController() else {
+        guard let slot = cylPlusSlotViewController(forTabCount: tabs.count) else {
             plusButton?.cyl_tabBarChildViewControllerIndex = NSNotFound
             return tabs
         }
@@ -197,7 +222,8 @@ extension CYLTabBarController {
     /// [CN] 在 iPhone 上输出该提示，仅限 DEBUG；超过五个 Tab 仍受支持，因此不使用断言。
     private func cylLogTabsMovedToMore(_ tabs: [UIViewController], slotIndex: Int) {
         #if DEBUG
-        guard UIDevice.current.userInterfaceIdiom == .phone else { return }
+        // [EN] Symmetric: folding into "More" is the intended layout. [CN] 对称布局：收入「更多」是预期行为。
+        guard UIDevice.current.userInterfaceIdiom == .phone, cylSymmetricPlusLayout(forTabCount: tabs.count) == nil else { return }
         let names = tabs.indices.map { index -> String in
             let attributes = index < tabBarItemsAttributes.count ? tabBarItemsAttributes[index] as? [AnyHashable: Any] : nil
             let name = [cylTabBarItemIdentifier, cylTabBarItemTitle].lazy.compactMap { attributes?[$0] as? String }.first { !$0.isEmpty }

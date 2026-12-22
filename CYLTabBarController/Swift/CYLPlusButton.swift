@@ -573,6 +573,11 @@ extension CYLPlusButton {
      [CN] 通过 Objective-C 运行时调用运行时类的 `+indexForTabbarItemsCount:`。
      */
     func cylIndex(forTabbarItemsCount tabbarItemsCount: UInt) -> UInt {
+        // [EN] Symmetric: the middle, and the app's own index is not asked (an override of the class method either).
+        // [CN] 对称布局：居中，不读取 App 自己的下标（包括重写的类方法）。
+        if cylKeepsTabBarItemsSymmetric() {
+            return tabbarItemsCount / 2
+        }
         typealias Index = @convention(c) (AnyObject, Selector, UInt) -> UInt
         let selector = NSSelectorFromString("indexForTabbarItemsCount:")
         let cls: AnyClass = cylRuntimeClass

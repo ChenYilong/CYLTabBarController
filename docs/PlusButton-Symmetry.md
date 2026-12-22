@@ -417,13 +417,16 @@ Read from the code, not run. Paths are under `CYLTabBarController/Swift/`.
 
 ### Layout
 
-- Today the slot goes to the middle of all tabs, or in classic and FlatDesign to the custom index
-  (`CYLTabBarController+CYLPlusSlot.swift:118-126`), not to the middle of the visible items, so six or more tabs are
-  lopsided.
-- Classic style without a PlusButton page has no slot (`CYLTabBarController+CYLPlusSlot.swift:93-103`), so UIKit shows
-  five tabs beside the drawn PlusButton. It needs a placeholder slot when the bar folds: otherwise six tabs show four
-  tabs and "More" where symmetry needs three tabs and "More". Placeholders already exist and are not selectable
+- Implemented, unverified until a simulator run. With true the slot index comes from the layout function
+  (`CYLTabBarPlusSymmetry.swift`, used by `cylPlusSlotIndex` in `CYLTabBarController+CYLPlusSlot.swift`); the app's
+  index is not asked and neither DEBUG assertion about it can fire. With false the previous code path runs.
+- Classic style without a PlusButton page gets a placeholder slot when five or more tabs fold, so UIKit adds its "More"
+  after three tabs. Placeholders already exist and are not selectable
   (`CYLTabBarController+CYLSelectionOverrides.swift:159-165`, `CYLTabBarController+CYLSelection.swift:109-110`).
+- Classic bar: equal left and right item insets (the larger one), and a folded bar shares its width between the buttons
+  on it, not between all tabs. FlatDesign: equal insets.
+- Glass limit found: the library sets no item width or inset on Liquid Glass. UIKit sizes the buttons on the platter, so
+  the code only places the slot; a long title can still move the center (E4).
 - UIKit's "More" needs more than five view controllers, so three tabs need a library "More". Its mechanism is not
   decided yet.
 - Condition on that mechanism, in classic without a PlusButton page: the placeholder and the library "More" are created

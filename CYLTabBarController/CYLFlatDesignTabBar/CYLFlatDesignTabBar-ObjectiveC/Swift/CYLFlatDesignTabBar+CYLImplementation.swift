@@ -629,7 +629,14 @@ extension CYLFlatDesignTabBar {
         let itemCount = items.count
         guard itemCount > 0, storage.buttons.count == itemCount else { return }
 
-        let buttonInsets = cylHorizontalButtonInsets(from: layoutInsets)
+        var buttonInsets = cylHorizontalButtonInsets(from: layoutInsets)
+        // [EN] Symmetric: the larger inset on both sides, so the plus button stays in the middle.
+        // [CN] 对称布局：两端使用较大的空白，使 PlusButton 居中。
+        if cylFlatDesignHasPlusButton() && CYLPlusButton(forOwner: self)?.cylKeepsTabBarItemsSymmetric() == true {
+            let inset = max(buttonInsets.left, buttonInsets.right)
+            buttonInsets.left = inset
+            buttonInsets.right = inset
+        }
         let contentWidth = storage.contentView.frame.width - buttonInsets.left - buttonInsets.right
         var margin: CGFloat = 0
         var buttonSpace: CGFloat = 0
