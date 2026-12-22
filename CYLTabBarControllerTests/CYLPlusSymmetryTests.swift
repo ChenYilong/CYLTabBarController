@@ -123,6 +123,38 @@ final class CYLPlusSymmetryTests: XCTestCase {
         }
     }
 
+    func testFiveTabsAlsoFoldIntoTheLibraryMore() {
+        let controller = makeController(tabCount: 5, requestedIndex: nil, symmetric: true)
+        controller.loadViewIfNeeded()
+        XCTAssertNotNil(controller.cylLibraryMore)
+        XCTAssertEqual(controller.cylViewControllersIgnoringPlusButton().count, 5)
+        XCTAssertFalse((controller.tabBar.items ?? []).contains(controller.moreNavigationController.tabBarItem))
+        controller.cyl_selectedIndexIgnoringPlusButton = 4
+        XCTAssertEqual(controller.cyl_selectedIndexIgnoringPlusButton, 4)
+    }
+
+    func testTabCardPlacementMatchesTheCaseTable() throws {
+        let card = try XCTUnwrap(cases()["card"] as? [String: Any])
+        let rows = try XCTUnwrap(card["cases"] as? [[String: Any]])
+        XCTAssertFalse(rows.isEmpty)
+        for row in rows {
+            let window = try XCTUnwrap(row["window"] as? [Double])
+            let safe = try XCTUnwrap(row["safe"] as? [Double])
+            let anchor = try XCTUnwrap(row["anchor"] as? [Double])
+            let expected = try XCTUnwrap(row["frame"] as? [Double])
+            let count = try XCTUnwrap(row["rows"] as? Int)
+            let height = CGFloat(count) * CYLTabCardMetrics.rowHeight + CYLTabCardMetrics.padding * 2
+            let frame = CYLTabCardMetrics.frame(window: CGSize(width: window[0], height: window[1]),
+                                                safe: UIEdgeInsets(top: safe[2], left: safe[0], bottom: 0, right: safe[1]),
+                                                anchor: CGRect(x: anchor[0], y: anchor[1], width: anchor[2], height: anchor[3]),
+                                                contentHeight: height)
+            let actual = [frame.minX, frame.minY, frame.width, frame.height]
+            for (value, wanted) in zip(actual, expected) {
+                XCTAssertEqual(Double(value), wanted, accuracy: 1, "\(row["name"] ?? "")")
+            }
+        }
+    }
+
     private func makeController(tabCount: Int, requestedIndex: Int?, symmetric: Bool = false) -> CYLTabBarController {
         let tabs: [[String: Any]] = (0..<tabCount).map {
             [cylTabBarItemIdentifier: "t\($0)", cylTabBarItemPageIdentifier: "t\($0)", cylTabBarItemTitle: "T\($0)",

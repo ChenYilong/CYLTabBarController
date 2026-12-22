@@ -1315,7 +1315,8 @@
             CYLTabBarControllerContext : [NSUUID UUID].UUIDString,
             CYLTabBarControllerTabBarItemsAttributes : tabs,
             CYLTabBarControllerPlusButton : @{ CYLTabBarItemTitle : @"Post", CYLTabBarItemImage : [UIImage systemImageNamed:@"plus.circle"],
-                                               CYLTabBarItemPageIdentifier : @"post", CYLPlusButtonIndexInTabBar : @2 },
+                                               CYLTabBarItemPageIdentifier : @"post", CYLPlusButtonIndexInTabBar : @2,
+                                               CYLPlusButtonKeepsItemsSymmetric : @NO },
             CYLTabBarControllerPageResolver : ^UIViewController *(NSString *pageIdentifier, NSDictionary *attributes) {
                 return [[UIViewController alloc] init];
             },

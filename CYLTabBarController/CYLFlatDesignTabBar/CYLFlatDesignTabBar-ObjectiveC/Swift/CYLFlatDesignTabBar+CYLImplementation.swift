@@ -507,6 +507,12 @@ extension CYLFlatDesignTabBar {
             }
         }
 
+        // [EN] The library "More" opens its card: no selection and no report. [CN] 库的「更多」打开卡片：不选中、不上报。
+        if let controller = cylOwningTabBarController(), let more = controller.cylLibraryMore, item === more.cyl_tabBarItem {
+            controller.cylPresentMoreCard()
+            return
+        }
+
         // FIX: issue #610
         // [EN] Report the tap through `tabBarController:didSelectControl:`, as the other styles do, here where every tab
         //      button tap arrives (the selection below takes one of three paths). The button under the plus button (a plus

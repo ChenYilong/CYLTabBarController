@@ -499,7 +499,8 @@ extension CYLTabBarController {
     func cylHandTabsToUIKitIfMoreThanFive() {
         cylInstallLibraryMoreIfNeeded()
         let tabs = viewControllers ?? []
-        guard tabs.count > 5 else { return }
+        // [EN] With the library "More" UIKit already has its short list. [CN] 使用库的「更多」时 UIKit 已拿到较短的列表。
+        guard cylLibraryMore == nil, tabs.count > 5 else { return }
         for tab in tabs where tab.parent === self {
             tab.willMove(toParent: nil)
             tab.removeFromParent()

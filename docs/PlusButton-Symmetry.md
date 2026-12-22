@@ -361,7 +361,7 @@ a row in the test run: its `C`, the two counts and the PlusButton center. Read f
 Under true every "More" is the library's and opens the [tab card](Tab-Card.md), for three tabs and for five or more, on
 every platform and host view. UIKit's "More" list, and Android's full-page "More", appear only with false or without a
 PlusButton, as before. This replaces the earlier rule in this document that five or more iOS tabs keep UIKit's "More"
-and that the host view opens an action sheet. Not implemented yet.
+and that the host view opens an action sheet. iOS: implemented, unverified.
 
 - iOS: "More" stays a tab in `viewControllers`. A tap on it is refused and opens the card, so the selection does not
   change and neither `didSelect` nor `didSelectControl` reports "More". After a folded tab is chosen, "More" is selected.
@@ -472,7 +472,7 @@ library run its own row tap, so the identity rule and the callbacks hold, which 
 Implemented, unverified on every style until a simulator run (Liquid Glass included); the limits of long titles in
 [PlusButton-Slot.md](PlusButton-Slot.md) still apply:
 
-- Today only for three tabs. Under [More popup](#more-popup) it installs for every folding count (not yet implemented).
+- It installs for every folding count ([More popup](#more-popup)).
 - `viewControllers` keeps every tab; UIKit gets the first tab, the slot and the library's "More" controller.
 - "More" lists the folded tabs with their icon and badge. A chosen page is shown inside it, and another tap on "More" goes
   back to the list.
@@ -514,7 +514,8 @@ Identity with true (implemented, unverified until a simulator run):
 - A classic bar without a PlusButton page that folds has a placeholder now, so a control's
   `cyl_tabBarChildViewControllerIndex` counts it, as in the other styles with a slot.
 
-"More" for five or more tabs (implemented, unverified; [More popup](#more-popup) replaces it with the library's):
+Five or more tabs use the same library "More" ([More popup](#more-popup)). The text below is what UIKit's "More" did
+in the first version and still does with false:
 
 - It stays UIKit's "More". Only the slot moves to `V / 2`, so the items after the first `V - 1` tabs fold.
 - FlatDesign: with symmetric folding UIKit now gets the list with the slot too. Without it UIKit made no "More" for five
@@ -677,7 +678,7 @@ Existing tests that declare or read a PlusButton index, and the demos that set o
 | Off-center index, must pass false or change | `CYLTabBarControllerTests.m:980-992` (four tabs, index 1); `cyl_configuration.test.js:65-83` (three tabs, asserts index 1 and a custom 3) | changes |
 | Liquid Glass long titles | `CYLTabBarControllerTests.m:1017-1073`, `:1080`: they assert that the PlusButton is on its slot | stay while the glass design is open (E4) |
 | Read and expected to pass | `CYLTabBarMoreTest.kt:168-189`; `CYLTabBarHostViewTests.m:350`, `:361`, `:425` (two tabs, index 1 is `N / 2`) | pass |
-| UIKit's "More" | `CYLTabBarControllerTests.m:1304-1339` asserts `viewControllers.count` 6 and UIKit's "More" item for five tabs | passes: five tabs keep UIKit's "More" |
+| UIKit's "More" | `CYLTabBarControllerTests.m:1304-1339` asserts `viewControllers.count` 6 and UIKit's "More" item for five tabs | passes with `CYLPlusButtonKeepsItemsSymmetric` false in the test |
 | Index 1 with `N` not yet checked | the other entries of `previousReleaseOracle` | check when the code lands |
 | Demos with index 2 | `CYLGalleryPlusButtons.swift:48`, `:146`; `CYLPlusButtonSubclass.swift:160` (Example) and `:100` (Example-Swift-03); `GalleryIrregularPlusButton.swift:34`; `MenuPlusButton.kt:31`; example-rive `MainActivity.kt:183`; Flutter `main.dart:127`; React Native `App.tsx:697`; `cyl_demo_configuration.js:106`; `Index.ets:61`; `README.md:421` | decide per demo: pass false, change or retire |
 

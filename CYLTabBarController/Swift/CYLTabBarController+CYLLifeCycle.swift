@@ -194,6 +194,10 @@ extension CYLTabBarController {
         if let tappedViewController, cyl_interceptLoginIfNeeded(for: tappedViewController) {
             return
         }
+        // [EN] "More" opens the card and is not reported as a selection. [CN] 「更多」打开卡片，不作为选中上报。
+        if let tappedViewController, tappedViewController === cylLibraryMore {
+            return
+        }
         // [EN] A custom action tab (CYLCustomTabAction) runs the action instead (once per tap). Liquid Glass calls this from the
         //      gesture delegate when a touch begins, and checks the tap in `-tabBarController:shouldSelectViewController:`.
         // [CN] 使用自定义点击操作的 Tab（CYLCustomTabAction）改为执行对应操作（每次点击一次）。液态玻璃在手指按下时从手势代理调用本方法，点击本身在

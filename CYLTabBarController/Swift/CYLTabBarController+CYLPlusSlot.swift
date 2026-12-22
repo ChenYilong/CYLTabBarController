@@ -262,6 +262,71 @@ extension CYLTabBarController {
     }
 }
 
+// MARK: - [EN] The "More" card [CN] 「更多」卡片
+
+extension CYLTabBarController {
+
+    /// [EN] Selects a folded tab with the same checks and reports as a tab on the bar. False when refused.
+    /// [CN] 以与栏上 Tab 相同的检查与上报选中一个折叠的 Tab。被拒绝时返回 false。
+    @discardableResult
+    func cylSelectFoldedTab(_ tab: UIViewController) -> Bool {
+        guard cylDelegate?.tabBarController?(self, shouldSelect: tab) ?? tabBarController(self, shouldSelect: tab) else { return false }
+        selectedViewController = tab
+        cylDelegate?.tabBarController?(self, didSelect: tab)
+        return true
+    }
+
+    /**
+     * [EN] The folded tabs as the tab card above the "More" button. Opening it selects nothing; while it is open "More" looks
+     *      selected too. `onChoose` runs after a row's tab is selected.
+     * [CN] 在「更多」按钮上方以 Tab 卡片列出折叠的 Tab。打开它不选中任何项；打开期间「更多」同时呈选中样式。`onChoose` 在行对应的 Tab
+     *      选中后执行。
+     */
+    func cylPresentMoreCard(onChoose: ((UIViewController) -> Void)? = nil) {
+        guard let more = cylLibraryMore, let window = view.window else { return }
+        let items = more.tabs.map { tab -> CYLTabCardItem in
+            let item = CYLTabCardItem(identifier: tab.cyl_tabBarItemIdentifier ?? "",
+                                      title: tab.tabBarItem.title ?? tab.cyl_tabBarItemIdentifier ?? "",
+                                      image: tab.tabBarItem.image) { [weak self, weak tab] _ in
+                guard let self, let tab, self.cylSelectFoldedTab(tab) else { return }
+                onChoose?(tab)
+            }
+            item.showsUnreadDot = tab.cylHasRememberedBadge
+            item.isCurrent = selectedViewController === tab
+            return item
+        }
+        // [EN] The "More" button, else the trailing item's share of the bar. [CN] 「更多」按钮，否则取栏上末项所占区域。
+        let anchor: CGRect
+        if let button = more.cyl_tabButton, button.window === window {
+            anchor = button.convert(button.bounds, to: window)
+        } else {
+            let bar = tabBar.convert(tabBar.bounds, to: window)
+            let width = bar.width / CGFloat(max(tabBar.items?.count ?? 1, 1))
+            let leading = tabBar.effectiveUserInterfaceLayoutDirection == .rightToLeft
+            anchor = CGRect(x: leading ? bar.minX : bar.maxX - width, y: bar.minY, width: width, height: bar.height)
+        }
+        let shown = cylPresentTabCard(items, anchor: anchor) { [weak self] in
+            self?.cylSetMoreLooksSelected(false)
+        }
+        if shown {
+            cylSetMoreLooksSelected(true)
+        }
+    }
+
+    /// [EN] "More" drawn as selected while its card is open; the current tab keeps its look.
+    /// [CN] 卡片打开期间「更多」绘制为选中样式；当前 Tab 保持原样。
+    private func cylSetMoreLooksSelected(_ selected: Bool) {
+        guard let more = cylLibraryMore else { return }
+        if tabBarStyleType == .flatDesign {
+            more.cyl_tabButton?.isSelected = selected || selectedViewController.map { more.folds($0) } == true
+            return
+        }
+        let image = UIImage(systemName: "ellipsis")
+        more.tabBarItem.image = selected ? image?.withTintColor(tabBar.tintColor, renderingMode: .alwaysOriginal) : image
+        more.tabBarItem.setTitleTextAttributes(selected ? [.foregroundColor: tabBar.tintColor as Any] : nil, for: .normal)
+    }
+}
+
 // MARK: - [EN] The badge of folded tabs [CN] 折叠 Tab 的角标
 
 /// [EN] Associated object keys (the addresses are the keys). [CN] 关联对象的 key（使用地址）。
@@ -371,7 +436,7 @@ extension CYLTabBarController {
  */
 final class CYLLibraryMoreViewController: UIViewController, UITableViewDataSource, UITableViewDelegate {
 
-    private let tabs: [UIViewController]
+    let tabs: [UIViewController]
     private weak var owner: CYLTabBarController?
     private let tableView = UITableView(frame: .zero, style: .insetGrouped)
     private(set) var shownTab: UIViewController?
@@ -470,12 +535,7 @@ final class CYLLibraryMoreViewController: UIViewController, UITableViewDataSourc
 
     func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
         tableView.deselectRow(at: indexPath, animated: true)
-        let tab = tabs[indexPath.row]
-        // [EN] The same checks and reports as a tab on the bar. [CN] 与栏上的 Tab 相同的检查与上报。
-        guard let owner, owner.cylDelegate?.tabBarController?(owner, shouldSelect: tab)
-                ?? owner.tabBarController(owner, shouldSelect: tab) else { return }
-        owner.selectedViewController = tab
-        owner.cylDelegate?.tabBarController?(owner, didSelect: tab)
+        owner?.cylSelectFoldedTab(tabs[indexPath.row])
     }
 }
 
@@ -492,14 +552,13 @@ extension CYLTabBarController {
         return (tabBar.items ?? []).contains(moreNavigationController.tabBarItem) ? moreNavigationController : nil
     }
 
-    /// [EN] Installs the library "More" when symmetric folding leaves fewer than five tabs, which UIKit does not fold.
-    /// [CN] 对称布局需要折叠且 Tab 少于五个（UIKit 不会折叠）时安装库的「更多」。
+    /// [EN] Installs the library "More" whenever symmetric folding applies: UIKit's "More" is never shown then.
+    /// [CN] 只要对称布局需要折叠就安装库的「更多」：此时不显示 UIKit 的「更多」。
     func cylInstallLibraryMoreIfNeeded() {
         guard cylLibraryMore == nil else { return }
         let all = viewControllers ?? []
         let appTabs = cylViewControllersByRemovingPlusSlot(all)
-        guard appTabs.count < CYLPlusSymmetry.maximumSystemItemCount,
-              let layout = cylSymmetricPlusLayout(forTabCount: appTabs.count), layout.hasMore else { return }
+        guard let layout = cylSymmetricPlusLayout(forTabCount: appTabs.count), layout.hasMore else { return }
         let folded = layout.more.map { appTabs[$0] }
         let more = CYLLibraryMoreViewController(foldedTabs: folded, owner: self)
         let shownByUIKit = all.filter { !more.folds($0) } + [more]

@@ -11,8 +11,8 @@
 <!-- binding:end -->
 
 One card component per platform. It is used by a long press on a tab, by the library's "More" item
-([PlusButton Symmetry](PlusButton-Symmetry.md)) and by the React Native and Flutter host views. Nothing here is
-implemented on any platform yet.
+([PlusButton Symmetry](PlusButton-Symmetry.md)) and by the React Native and Flutter host views. The iOS code is written and unverified on a
+simulator or device; no other platform has it yet.
 
 Tags: **[M]** measured from the owner's screenshots, **[E]** estimated from their pixels, **[I]** inferred, to confirm on
 a device. The screenshots are private and are not in the repository. They show a 390 x 844 pt phone in light mode;
@@ -103,7 +103,7 @@ equivalents) fire **first** and unchanged; the items are asked for after them. T
 
 | Platform | Item type | How the app supplies the items |
 |:---|:---|:---|
-| iOS | `CYLTabCardItem` | `cyl_itemsForLongPressControlBlock`; `-tabBarController:itemsForLongPressControl:` |
+| iOS (names implemented) | `CYLTabCardItem` | `cyl_itemsForLongPressControlBlock`; `-tabBarController:itemsForLongPressControl:` |
 | Android | `CYLTabCardItem` | `cyl_itemsForLongPressControlBlock`; `tabBarController_itemsForLongPressControl`; host view `itemsForLongPressTab` |
 | HarmonyOS | `CYLTabCardItem` | `itemsForLongPress(index, identifier)`, next to `didLongPress` |
 | Mini Program | plain object | `itemsForLongPress` |
@@ -133,6 +133,8 @@ The card has no configuration keys: its look is fixed, and supplying items is th
 - **Liquid Glass:** the card is a plain themed card on every style in the first version. `CYLLiquidGlassView` is internal
   to the `CYLAnimatedItem` module; a glass surface means making it reachable from the core first. The Mini Program keeps
   its own glass surface. [I]
+- **iOS colors:** system colors (grouped surface, label, the bar's tint for "More"); the library theme values are not
+  read yet. [I]
 - **iOS host views:** the card and its veil are a window-level overlay: inside a view as high as the bar it would be
   clipped, and the host's hit test covers only the bar's rectangles. The veil is cut out around the bar's frame, so the
   bar stays above it. [I]
@@ -179,14 +181,17 @@ position rule.
 
 | Platform | Card | Item supplier | "More" uses the card |
 |:---|:---|:---|:---|
-| iOS | not started | not started | not started |
+| iOS | implemented, unverified | implemented, unverified | implemented, unverified |
 | Android | not started | not started | not started: the full page `CYLTabBarMoreListFragment` today |
 | HarmonyOS | not started | not started | not started |
 | Mini Program | not started | not started | not started |
 | React Native | not started | not started | not started |
 | Flutter | not started | not started | not started |
 
-Today no platform has a long-press popup: long press is a callback only.
+Before this change no platform had a long-press popup: long press was a callback only.
+
+Not in the first iOS version: the vertical gradient of the fill, the selected state of rows from skins beyond the system
+colors, and right-to-left checks (the layout uses leading and trailing constraints).
 
 ## Open questions for the owner
 

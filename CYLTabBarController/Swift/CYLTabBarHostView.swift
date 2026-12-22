@@ -1011,8 +1011,7 @@ extension CYLTabBarHostView {
     @objc(tabBarController:shouldSelectViewController:)
     func cylTabBarController(_ tabBarController: UITabBarController, shouldSelectViewController viewController: UIViewController) -> Bool {
         guard let controller = self.tabBarController else { return true }
-        // [EN] UIKit's "More" list has no room in a view as high as the bar: the host presents its own.
-        // [CN] 高度只有 TabBar 的视图放不下 UIKit 的「更多」列表：由宿主弹出自己的列表。
+        // [EN] "More" opens the tab card; choosing there reports the tab. [CN] 「更多」打开 Tab 卡片；在卡片中选择时上报该 Tab。
         if viewController === controller.cylMoreViewController {
             presentFoldedTabs(of: controller)
             return false
@@ -1051,35 +1050,15 @@ extension CYLTabBarHostView {
     }
 
     /**
-     * [EN] The folded tabs as an action sheet from the host's view controller. A chosen tab is selected and reported through
-     *      `didSelectTab` with its index in the configuration's tabs, as a tap on the bar is.
-     * [CN] 由宿主的视图控制器以 action sheet 列出折叠的 Tab。选中后以它在配置 Tab 中的下标通过 `didSelectTab` 上报，与点击栏上的 Tab 相同。
+     * [EN] The folded tabs in the tab card (a window overlay: the host is only as high as the bar). A chosen tab is reported
+     *      through `didSelectTab` with its index in the configuration's tabs, as a tap on the bar is.
+     * [CN] 以 Tab 卡片列出折叠的 Tab（窗口级浮层：宿主视图只有 TabBar 高）。选中后以它在配置 Tab 中的下标通过 `didSelectTab` 上报，
+     *      与点击栏上的 Tab 相同。
      */
     private func presentFoldedTabs(of controller: CYLTabBarController) {
-        let items = controller.tabBar.items ?? []
-        guard controller.cylMoreViewController != nil else { return }
-        DispatchQueue.main.async { [weak self, weak controller] in
-            guard let self, let controller, let presenter = self.hostViewController,
-                  presenter.presentedViewController == nil else { return }
-            let pages = CYLTabBarHostSupport.pages(of: controller)
-            let folded = (controller.viewControllers ?? []).dropFirst(items.count - 1)
-            let sheet = UIAlertController(title: nil, message: nil, preferredStyle: .actionSheet)
-            for page in folded where pages.contains(page) {
-                let title = page.tabBarItem.title ?? page.cyl_tabBarItemIdentifier
-                sheet.addAction(UIAlertAction(title: title, style: .default) { [weak self, weak controller] _ in
-                    guard let self, let controller, let index = CYLTabBarHostSupport.pages(of: controller).firstIndex(of: page),
-                          controller.tabBarController(controller, shouldSelect: page) else { return }
-                    controller.selectedViewController = page
-                    self.didSelectTab?(index, page.cyl_tabBarItemIdentifier ?? "")
-                })
-            }
-            sheet.addAction(UIAlertAction(title: cylLocalizedString("取消"), style: .cancel))
-            // [EN] iPad shows an action sheet as a popover: from the "More" end of the bar. [CN] iPad 以 popover 显示：从栏的「更多」一端弹出。
-            let bar = controller.tabBar
-            let rightToLeft = bar.semanticContentAttribute == .forceRightToLeft
-            sheet.popoverPresentationController?.sourceView = bar
-            sheet.popoverPresentationController?.sourceRect = CGRect(x: rightToLeft ? 0 : bar.bounds.width - 1, y: 0, width: 1, height: 1)
-            presenter.present(sheet, animated: true)
+        controller.cylPresentMoreCard { [weak self, weak controller] page in
+            guard let self, let controller, let index = CYLTabBarHostSupport.pages(of: controller).firstIndex(of: page) else { return }
+            self.didSelectTab?(index, page.cyl_tabBarItemIdentifier ?? "")
         }
     }
 

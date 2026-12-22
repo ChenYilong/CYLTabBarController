@@ -92,6 +92,11 @@ extension CYLTabBarController {
     //      无法在该类上定义这个 UIKit selector。
     @objc(cyl_tabBarController:shouldSelectViewController:)
     func cylTabBarController(_ tabBarController: UITabBarController, shouldSelect viewController: UIViewController) -> Bool {
+        // [EN] A tap on the library "More" is not a selection: it opens the card. [CN] 点击库的「更多」不是选中：打开卡片。
+        if let more = cylLibraryMore, viewController === more {
+            cylPresentMoreCard()
+            return false
+        }
         // FIX: issue #152 — one user tap on a tab button, before the selection changes (also for a tab that needs login).
         // [CN] 一次用户点击 Tab 按钮，在选中变化之前（需要登录的 Tab 也算）。
         cylRecognizeTabBarItemTapWillSelect(viewController)

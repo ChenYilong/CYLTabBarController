@@ -24,6 +24,7 @@ import CYLAnimatedItemViews
 public typealias CYLViewDidLayoutSubViewsBlock = (CYLTabBarController) -> Void
 /// [EN] The block called when a tab is long pressed. [CN] 长按 Tab 时调用的 block。
 public typealias CYLTabBarControllerDidLongPressControlBlock = (CYLTabBarController, UIControl) -> Void
+public typealias CYLTabBarControllerItemsForLongPressControlBlock = (CYLTabBarController, UIControl) -> [CYLTabCardItem]
 /// [EN] The completion of the configuration loaders. [CN] 配置加载方法的回调。
 public typealias CYLTabBarControllerConfigurationCompletion = (CYLTabBarController?, Error?) -> Void
 /// [EN] The provider of a view shown in place of a tab's icon. [CN] 显示在 Tab 图标位置的视图的提供 block。
@@ -53,6 +54,8 @@ public protocol CYLTabBarControllerDelegate: UITabBarControllerDelegate {
                                    viewController: UIViewController?)
     @objc(tabBarController:didLongPressControl:)
     optional func tabBarController(_ tabBarController: CYLTabBarController, didLongPress control: UIControl)
+    @objc(tabBarController:itemsForLongPressControl:)
+    optional func tabBarController(_ tabBarController: CYLTabBarController, itemsForLongPress control: UIControl) -> [CYLTabCardItem]
     @objc(tabBarController:shouldPerformCustomActionForViewController:)
     optional func tabBarController(_ tabBarController: CYLTabBarController, shouldPerformCustomActionFor viewController: UIViewController) -> Bool
     @objc(tabBarController:performCustomActionForViewController:)
