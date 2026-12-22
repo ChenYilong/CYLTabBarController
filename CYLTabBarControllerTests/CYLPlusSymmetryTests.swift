@@ -1,0 +1,104 @@
+//
+//  CYLPlusSymmetryTests.swift
+//  CYLTabBarControllerTests
+//
+//  Copyright © 2026 https://github.com/ChenYilong . All rights reserved.
+//
+
+import XCTest
+import UIKit
+@testable import CYLTabBarController
+
+/**
+ [EN] The symmetric plus button layout against the shared case table docs/PlusButton-Symmetry-Cases.json, read by path, so the
+      table is the only copy of the expected rows.
+ [CN] 按共用用例表 docs/PlusButton-Symmetry-Cases.json 检查 PlusButton 对称布局；按路径读取，期望值只有这一份。
+ */
+final class CYLPlusSymmetryTests: XCTestCase {
+
+    private func cases(file: StaticString = #filePath) throws -> [String: Any] {
+        let url = URL(fileURLWithPath: "\(file)").deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("docs/PlusButton-Symmetry-Cases.json")
+        let object = try JSONSerialization.jsonObject(with: Data(contentsOf: url))
+        return try XCTUnwrap(object as? [String: Any])
+    }
+
+    func testEveryRowOfTheCaseTable() throws {
+        let rows = try XCTUnwrap(cases()["expected"] as? [[String: Any]])
+        XCTAssertFalse(rows.isEmpty)
+        for row in rows {
+            let tabCount = try XCTUnwrap(row["n"] as? Int)
+            let capacity = row["capacity"] as? Int
+            let expected = CYLPlusLayout(visible: try XCTUnwrap(row["visible"] as? [Int]), more: try XCTUnwrap(row["more"] as? [Int]),
+                                         plusIndex: try XCTUnwrap(row["plusIndex"] as? Int))
+            let requested: [Int?] = [nil, 0, tabCount / 2, tabCount, tabCount + 1]
+            for requestedIndex in requested {
+                XCTAssertEqual(CYLPlusSymmetry.resolve(tabCount: tabCount, capacity: capacity, requestedIndex: requestedIndex,
+                                                       isLiquidGlassSlot: false, symmetric: true),
+                               expected, "capacity \(String(describing: capacity)), n \(tabCount)")
+            }
+        }
+    }
+
+    /// [EN] The `C` of every iOS row of the table, from the predicate that row names. [CN] 用例表中每个 iOS 行的 `C`，按该行的判定条件计算。
+    func testCapacityOfEveryIOSStyleRow() throws {
+        let styles = try XCTUnwrap(cases()["styles"] as? [[String: Any]])
+        let predicates: [String: (alwaysHasSlot: Bool, hasPlusPage: Bool)] = [
+            "ios-flatDesign": (CYLPlusSymmetry.alwaysHasSlot(isFlatDesign: true, hasFlatDesignTabBar: true, isLiquidGlassActive: false,
+                                                             isCYLTabBar: false), false),
+            "ios-liquidGlass": (CYLPlusSymmetry.alwaysHasSlot(isFlatDesign: false, hasFlatDesignTabBar: false, isLiquidGlassActive: true,
+                                                              isCYLTabBar: true), false),
+            "ios-classic-page": (false, true),
+            "ios-classic-noPage": (false, false),
+            "ios-systemTabBar-page": (CYLPlusSymmetry.alwaysHasSlot(isFlatDesign: false, hasFlatDesignTabBar: false,
+                                                                    isLiquidGlassActive: true, isCYLTabBar: false), true),
+            "ios-systemTabBar-noPage": (CYLPlusSymmetry.alwaysHasSlot(isFlatDesign: false, hasFlatDesignTabBar: false,
+                                                                      isLiquidGlassActive: true, isCYLTabBar: false), false),
+            "ios-flatDesignWithoutItsBar-page": (CYLPlusSymmetry.alwaysHasSlot(isFlatDesign: true, hasFlatDesignTabBar: false,
+                                                                               isLiquidGlassActive: true, isCYLTabBar: true), true),
+            "ios-flatDesignWithoutItsBar-noPage": (CYLPlusSymmetry.alwaysHasSlot(isFlatDesign: true, hasFlatDesignTabBar: false,
+                                                                                 isLiquidGlassActive: true, isCYLTabBar: true), false),
+        ]
+        var checked = 0
+        for style in styles where style["platform"] as? String == "ios" {
+            let identifier = try XCTUnwrap(style["id"] as? String)
+            let predicate = try XCTUnwrap(predicates[identifier], identifier)
+            XCTAssertEqual(CYLPlusSymmetry.capacity(alwaysHasSlot: predicate.alwaysHasSlot, hasPlusPage: predicate.hasPlusPage),
+                           style["capacity"] as? Int, identifier)
+            checked += 1
+        }
+        XCTAssertEqual(checked, predicates.count)
+    }
+
+    /// [EN] The false rows: the pure function agrees with the controller's own slot rule. [CN] false 的行：纯函数与控制器自身的 slot 规则一致。
+    func testThePreviousReleaseRuleMatchesTheControllersSlotRule() {
+        for requestedIndex in [Int?.none, 0, 1, 2, 4] {
+            for tabCount in [2, 4] {
+                let controller = makeController(tabCount: tabCount, requestedIndex: requestedIndex)
+                let isLiquidGlassSlot = CYLConstants.isLiquidGlassActive() && controller.cyl_tabBar is CYLTabBar
+                XCTAssertEqual(controller.cylPlusSlotIndex(forTabCount: tabCount),
+                               CYLPlusSymmetry.previousSlotIndex(tabCount: tabCount, requestedIndex: requestedIndex,
+                                                                 isLiquidGlassSlot: isLiquidGlassSlot),
+                               "n \(tabCount), requested \(String(describing: requestedIndex))")
+            }
+        }
+    }
+
+    private func makeController(tabCount: Int, requestedIndex: Int?) -> CYLTabBarController {
+        let tabs: [[String: Any]] = (0..<tabCount).map {
+            [cylTabBarItemIdentifier: "t\($0)", cylTabBarItemPageIdentifier: "t\($0)", cylTabBarItemTitle: "T\($0)",
+             cylTabBarItemImage: UIImage(systemName: "house") ?? UIImage()]
+        }
+        var plusButton: [String: Any] = [cylTabBarItemTitle: "Post"]
+        if let requestedIndex {
+            plusButton[cylPlusButtonIndexInTabBar] = requestedIndex
+        }
+        let resolver: @convention(block) (String, [String: Any]) -> UIViewController? = { _, _ in UIViewController() }
+        return CYLTabBarController(configuration: [
+            cylTabBarControllerContext: UUID().uuidString,
+            cylTabBarControllerTabBarItemsAttributes: tabs,
+            cylTabBarControllerPageResolver: resolver,
+            cylTabBarControllerPlusButton: plusButton,
+        ])
+    }
+}
