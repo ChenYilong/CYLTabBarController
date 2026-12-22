@@ -714,6 +714,8 @@ open class CYLTabBarHostView: UIView {
         } else {
             plusButtonIdentifier = ""
         }
+        // [EN] The host views do not reorder (see `presentFoldedTabs`). [CN] 宿主视图不支持排序（见 `presentFoldedTabs`）。
+        configuration["_CYLTabBarControllerKeepsTabOrder"] = true
         let tabBarController = CYLTabBarController(configuration: configuration)
         guard let pageCount = tabBarController.viewControllers?.count, pageCount > 0 else { return }
         // [EN] The host is the delegate (it conforms to the delegate protocols in an extension): set by key, as the property's

@@ -323,6 +323,33 @@ final class CYLMoreSheetTests: XCTestCase {
         XCTAssertEqual(controller.cylLibraryMore?.tabs.count, folded)
     }
 
+    func testAHostViewAppliesNoSavedOrder() throws {
+        let key = "cyl.tabOrder.CYLTabBarController"
+        let saved = ["t0", "t7", "t1", "t2", "t3", "t4", "t5", "t6"]
+        UserDefaults.standard.set("[\"" + saved.joined(separator: "\",\"") + "\"]", forKey: key)
+        defer { UserDefaults.standard.removeObject(forKey: key) }
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
+        let root = UIViewController()
+        window.rootViewController = root
+        window.makeKeyAndVisible()
+        windows.append(window)
+        let hostView = CYLTabBarHostView(frame: CGRect(x: 0, y: 744, width: 390, height: 100))
+        root.view.addSubview(hostView)
+        hostView.configuration = [
+            cylTabBarControllerContext: UUID().uuidString,
+            cylTabBarControllerTabBarItemsAttributes: (0..<8).map { [cylTabBarItemTitle: "T\($0)", cylTabBarItemIdentifier: "t\($0)"] },
+            cylTabBarControllerPlusButton: [cylTabBarItemTitle: "Post",
+                                            cylTabBarItemImage: UIImage(systemName: "plus.circle") ?? UIImage()] as [String: Any],
+        ]
+        waitUntil("built") {
+            hostView.layoutIfNeeded()
+            return hostView.tabBarController != nil
+        }
+        let controller = try XCTUnwrap(hostView.tabBarController)
+        XCTAssertFalse(controller.moreSheetReorderingEnabled)
+        XCTAssertEqual(identifiers(of: controller), titles(0..<8, prefix: "t"))
+    }
+
     // MARK: - [EN] Helpers [CN] 辅助
 
     private func titles(_ range: Range<Int>, prefix: String) -> [String] {

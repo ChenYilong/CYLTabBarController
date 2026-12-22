@@ -79,6 +79,11 @@ extension CYLTabBarController {
         let normalized = CYLTabBarController.cyl_normalizedConfiguration(configuration)
         var tabBarItemsAttributes = (normalized[cylTabBarControllerTabBarItemsAttributes] as? [[String: Any]]) ?? []
         var viewControllers = normalized[cylTabBarControllerViewControllers] as? [UIViewController]
+        // [EN] Set by the host views, which do not reorder: before the tabs are set, so no saved order is applied to them.
+        // [CN] 由不支持排序的宿主视图设置：需在设置 Tab 之前生效，避免应用已保存的顺序。
+        if (normalized["_CYLTabBarControllerKeepsTabOrder"] as? NSNumber)?.boolValue == true {
+            cylMoreSheetState.reorderingEnabled = false
+        }
         let keepsEmpty = (normalized["_CYLTabBarControllerKeepsEmptyViewControllers"] as? NSNumber)?.boolValue ?? false
         if viewControllers?.isEmpty == true && !keepsEmpty {
             viewControllers = nil
