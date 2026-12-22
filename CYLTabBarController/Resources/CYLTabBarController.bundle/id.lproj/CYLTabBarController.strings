@@ -125,6 +125,10 @@
 "%@ 条新消息" = "%@ pesan baru";
 "加号按钮" = "Tombol plus";
 "更多" = "Lainnya";
+"拖动手柄调整顺序，线以上的行占用标签栏的位置。" = "Seret pegangan untuk mengubah urutan. Baris di atas garis menempati tempat di bilah.";
+"未显示在标签栏" = "Tidak di bilah";
+"已固定" = "Disematkan";
+"还原顺序" = "Pulihkan urutan";
 "模拟内存警告" = "Simulasikan peringatan memori";
 "卸载未选中的 Tab，切换时重新加载" = "Membebaskan tab yang tidak dipilih; dimuat ulang saat dipilih";
 "内存警告" = "Peringatan memori";

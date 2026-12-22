@@ -125,6 +125,10 @@
 "%@ 条新消息" = "%@ tin nhắn mới";
 "加号按钮" = "Nút cộng";
 "更多" = "Thêm";
+"拖动手柄调整顺序，线以上的行占用标签栏的位置。" = "Kéo tay cầm để đổi thứ tự. Các hàng phía trên đường kẻ chiếm chỗ trên thanh.";
+"未显示在标签栏" = "Không có trên thanh";
+"已固定" = "Đã ghim";
+"还原顺序" = "Khôi phục thứ tự";
 "模拟内存警告" = "Mô phỏng cảnh báo bộ nhớ";
 "卸载未选中的 Tab，切换时重新加载" = "Giải phóng các tab chưa chọn; tải lại khi được chọn";
 "内存警告" = "Cảnh báo bộ nhớ";
