@@ -13,8 +13,7 @@
 A tap on the library's "More" presents a system page sheet with a list of the tabs, which the user can reorder. The
 [tab card](Tab-Card.md) is for a long press only, on "More" too. This page is the specification; iOS is built first.
 
-**Status:** iOS: the order model, the store and the sheet are written, with unit tests; unverified, because no person has
-run a device step. The bar does not follow the order yet. Other platforms: planned.
+**Status:** iOS: built, with unit tests; unverified until the simulator steps run. Other platforms: planned.
 
 ## 目录 / Contents
 
@@ -52,11 +51,24 @@ Branch: `feat/plusbutton-keeps-symmetric`.
 - [x] Specification, case file and check script.
 - [x] Order model and store, with unit tests.
 - [x] The sheet and its wiring on iOS (the React Native and Flutter host views show the plain list, reordering off).
-- [ ] Applying the order, the order at launch, the public names, the demo.
+- [x] Applying the order, the order at launch, the public names, the demo (Swift example, second tab).
 - [ ] Device steps M1 to M14 (none run).
 - [x] Long press on "More" opens the card (owner). The touch cancellation of the earlier rule is gone with it, and with it
   the Liquid Glass gesture toggle that #781 reports; what lifting does there is unverified (Tab-Card D18).
 - [ ] Unverified until VoiceOver is used: the system reorder control's own accessibility actions.
+
+What the apply does (written before the code). It is one private step, not the reload or replace path.
+
+| Part | Effect |
+|:---|:---|
+| Library "More" item | The same controller is kept and its folded tabs are swapped. A new item would re-parent a folded page that stays folded, which the no re-parenting rule forbids. |
+| Shown page | Re-parented only when the selected tab changes side (bar to "More" or back), so only then can appearance callbacks run. Unverified (M6). |
+| Badges | Read from the bar's tabs before, shown again after. A tab that leaves "More" may come back as a dot, without its value. |
+| Animated items | The tab items keep their own files; the position-indexed lists are reordered with the tabs, and the views are added to the buttons again. A visible flash is unverified (M6). |
+| PlusButton slot | The same object at the same index. |
+| `tabBarItemsAttributes` | Reordered with the tabs, so it follows the displayed order. The slot's entry keeps its index. |
+| Selection | The same tab, by identity. No selection report of any kind. |
+| FlatDesign | Has no in-place reload, so the tabs are set again through the `viewControllers` setter, which re-parents every tab and makes a new "More". No test covers this path; unverified. |
 
 Dropped when the owner chose a system sheet:
 
@@ -147,9 +159,18 @@ The file also has a `moreBadge` group. iOS does not implement it: the library ke
 
 - The library saves a JSON text of identifiers in `UserDefaults` under `tabOrderStorageKey`. A nil or empty key means
   the library stores nothing.
-- The order is applied to the bar once, after the sheet is gone, and at launch before the first layout.
+- The order is applied to the bar once, after the sheet is gone, and at launch before the first layout. It is dropped
+  when the set of tabs changed while the sheet was open.
 - The selected tab stays selected by identity; no selection report is sent for a reorder.
-- The app's own order is kept apart from the displayed order, for `decode` and for restore.
+- The app's own order is kept apart from the displayed order, for `decode` and for restore. A set of the same tabs in
+  another order by the app changes only that default while a saved order exists.
+- While the bar is reordered, `viewControllers` and `tabBarItemsAttributes` follow the displayed order. Setting those
+  tabs again keeps each tab with its own attributes.
+- At launch only the `CYLTabBarItemIdentifier` attribute is read: a value set on a view controller afterwards makes the
+  sheet reorderable, but its saved order is not applied at the next launch.
+- Give the controller its own `tabOrderStorageKey` before its first appearance.
+- With a nil key only the bar holds the order: a reload, a replacement, setting the tabs again or turning the switch off
+  and on shows the app's own order until the app sets the saved one.
 
 ## Choosing a row
 
@@ -168,14 +189,15 @@ UIKit's touch is not cancelled, so the lift arrives as a tap; the sheet does not
 
 ## API
 
-Proposed names; the owner confirms them.
+The owner confirms the names.
 
-| Name | Meaning |
-|:---|:---|
-| `moreSheetReorderingEnabled` | Bool, default true. |
-| `tabOrderStorageKey` | String?, with a default per controller. |
-| `didReorderTabsBlock`, `-tabBarController:didReorderTabsWithIdentifiers:` | Called once after each change of the order. |
-| `resetTabOrder()` | Clears the saved order and shows the app's own. |
+| Swift | Objective-C | Meaning |
+|:---|:---|:---|
+| `moreSheetReorderingEnabled` | `cyl_moreSheetReorderingEnabled` | Bool, default true. False: the bar shows the app's order. |
+| `tabOrderStorageKey` | `cyl_tabOrderStorageKey` | String?, by default `cyl.tabOrder.` and the controller's class name. Controllers of one class need their own keys. nil: the library stores nothing and the app saves what the callback gives. |
+| `didReorderTabsBlock` | `cyl_didReorderTabsBlock` | `(CYLTabBarController, [String]) -> Void`, once after each change of the order. |
+| `tabBarController(_:didReorderTabsWithIdentifiers:)` | `-tabBarController:didReorderTabsWithIdentifiers:` | The same, on the delegate; optional. |
+| `resetTabOrder()` | `cyl_resetTabOrder` | Clears the saved order, shows the app's own, reports once. |
 
 Deferred: a locked count, an initial order, extra rows, will-present and did-dismiss callbacks, a badge sum. The locked
 count is 1.
@@ -203,7 +225,8 @@ own.
 
 Departures stated here: the divider is drawn at its place again after each drop; the locked row takes one of the bar's
 slots, because the symmetric layout gives an odd number of visible tabs; with 3 tabs the first tab is the only slot, so
-only folded rows move among themselves; the bar changes after the sheet is gone; the library "More" keeps a dot.
+only folded rows move among themselves (the demo uses 8 tabs for that reason); the bar changes after the sheet is gone;
+the library "More" keeps a dot; a tab that leaves "More" may show its badge as a dot, without the value.
 
 | Id | Case | What happens | State |
 |:---|:---|:---|:---|
@@ -249,13 +272,13 @@ does not mean the behaviour of the reference picture was built.
 | S23 | Gap beside a raised PlusButton | closed by option A |
 | S24 | Colors | the system's |
 
-Also open: the four public names, the plain list without explicit identifiers (default yes), and the texts above.
+Also open: the public names, the plain list without explicit identifiers (default yes), and the texts above.
 
 ## Platform status
 
 | Platform | Sheet |
 |:---|:---|
-| iOS | sheet written, unverified; the bar does not follow the order yet |
+| iOS | built, unverified until the simulator steps run |
 | React Native and Flutter on iOS | plain list, reordering off; unverified |
 | Android, React Native and Flutter on Android | planned, follow iOS |
 | HarmonyOS | planned, follow iOS |

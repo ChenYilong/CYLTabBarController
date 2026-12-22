@@ -1,5 +1,5 @@
 {
- "source": "Public API of the Objective-C headers at 1fddee2 (2026-11-12), the commit before the Swift migration began; generated once from those headers (with the comments of scripts/harmonyos-api-map.py). The Public API rule forbids removing any of these symbols. Later public symbols whose declarations moved into Swift are appended (2026-11-13: -cyl_moveBadgeToCurrentTabButtonIfNeeded; 2026-11-24: CYLTabBarController tabBarItemAnimationLoops and -cyl_playAllTabBarItemAnimations, moved to CYLTabBarController.swift; 2026-12-22: +keepsTabBarItemsSymmetric and CYLPlusButtonKeepsItemsSymmetric, new in Swift; CYLTabCardItem with its members, CYLTabCardItemKind and the card supplier).",
+ "source": "Public API of the Objective-C headers at 1fddee2 (2026-11-12), the commit before the Swift migration began; generated once from those headers (with the comments of scripts/harmonyos-api-map.py). The Public API rule forbids removing any of these symbols. Later public symbols whose declarations moved into Swift are appended (2026-11-13: -cyl_moveBadgeToCurrentTabButtonIfNeeded; 2026-11-24: CYLTabBarController tabBarItemAnimationLoops and -cyl_playAllTabBarItemAnimations, moved to CYLTabBarController.swift; 2026-12-22: +keepsTabBarItemsSymmetric and CYLPlusButtonKeepsItemsSymmetric, new in Swift; CYLTabCardItem with its members, CYLTabCardItemKind and the card supplier). 2026-12-23: the four tab order members of the \"More\" sheet and their delegate method, new in Swift.",
  "symbols": [
   {
    "header": "CYLTabBarController/CYLBadgeView/CAAnimation+CYLBadgeExtention.h",
@@ -11400,6 +11400,46 @@
    "name": "CYLTabBarControllerItemsForLongPressControlBlock",
    "key": "CYLTabBarControllerItemsForLongPressControlBlock",
    "comment": ""
+  },
+  {
+   "header": "CYLTabBarController/Swift/CYLMoreSheet.swift",
+   "kind": "property",
+   "owner": "CYLTabBarController(CYLMoreSheet)",
+   "name": "cyl_moreSheetReorderingEnabled",
+   "key": "CYLTabBarController(CYLMoreSheet) cyl_moreSheetReorderingEnabled",
+   "comment": "Whether the \"More\" sheet can reorder the tabs; default YES (docs/More-Sheet.md)."
+  },
+  {
+   "header": "CYLTabBarController/Swift/CYLMoreSheet.swift",
+   "kind": "property",
+   "owner": "CYLTabBarController(CYLMoreSheet)",
+   "name": "cyl_tabOrderStorageKey",
+   "key": "CYLTabBarController(CYLMoreSheet) cyl_tabOrderStorageKey",
+   "comment": "The UserDefaults key of the saved tab order; nil stores nothing."
+  },
+  {
+   "header": "CYLTabBarController/Swift/CYLMoreSheet.swift",
+   "kind": "property",
+   "owner": "CYLTabBarController(CYLMoreSheet)",
+   "name": "cyl_didReorderTabsBlock",
+   "key": "CYLTabBarController(CYLMoreSheet) cyl_didReorderTabsBlock",
+   "comment": "Called once after each change of the tab order."
+  },
+  {
+   "header": "CYLTabBarController/Swift/CYLMoreSheet.swift",
+   "kind": "method",
+   "owner": "CYLTabBarController(CYLMoreSheet)",
+   "name": "-cyl_resetTabOrder",
+   "key": "CYLTabBarController(CYLMoreSheet) -cyl_resetTabOrder",
+   "comment": "Clears the saved tab order, shows the app order and reports it once."
+  },
+  {
+   "header": "CYLTabBarController/Swift/CYLTabBarController.swift",
+   "kind": "method",
+   "owner": "CYLTabBarControllerDelegate",
+   "name": "-tabBarController:didReorderTabsWithIdentifiers:",
+   "key": "CYLTabBarControllerDelegate -tabBarController:didReorderTabsWithIdentifiers:",
+   "comment": "The tabs were reordered or the order was reset."
   }
  ]
 }

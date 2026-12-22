@@ -16,8 +16,8 @@ Status, by area. Nothing here is in any release, and no person has run the devic
 - Library "More": iOS implemented, unverified, with the React Native and Flutter iOS host views. Others: not started.
 - [Tab card](Tab-Card.md), for a long press: iOS implemented, unverified. The host views' long-press supplier and all
   other platforms: not started.
-- [More sheet](More-Sheet.md), for a tap on "More": iOS written, unverified, the host views with a plain list; the bar
-  does not follow a new order yet. All other platforms: not started.
+- [More sheet](More-Sheet.md), for a tap on "More": iOS built, unverified until the simulator steps run, the host views
+  with a plain list. All other platforms: not started.
 
 File line numbers in this document are those of master `e927d86ed`, before this change; on this branch, find the symbol.
 
