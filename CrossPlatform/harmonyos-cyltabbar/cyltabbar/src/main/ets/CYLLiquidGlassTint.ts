@@ -22,14 +22,14 @@ export function cylGlassCapsuleTint(dark: boolean, drawsPagesUnder: boolean, has
  * [EN] The light capsule with `drawsPagesUnderTabBar` true: #FAFAFC at alpha 0xC7 (78 %), down from 0xDB (86 %).
  *      Why this value (measured on the Mate 70 Pro emulator with a pure black and a pure white row under the capsule, see the round 16 report):
  *      at 0xDB a black row shows through as luminance 235 against 255 for white (transmittance 8 %, about the 6 % of the iOS reference where text under the
- *      capsule keeps 15 of 246 levels), and Android uses a 40 % surface opacity (CYLTabBarStyle.kt:405, transmittance 60 %); 0xC7 raises the transmittance
- *      to about 20 %, a step towards Android and iOS that the owner asked for ("clearer glass, new option only"), and no further because the default
+ *      capsule keeps 15 of 246 levels), and Android uses a 40 % surface opacity (CYLTabBarStyle.kt:405, transmittance 60 %); 0xC7 raises it (measured the same way)
+ *      to 13 % (black row 220, white row 254), a step towards Android and iOS that the owner asked for ("clearer glass, new option only"), and no further because the default
  *      title colour #808080 and the blue #007AFF cannot reach 4.5:1 over black content at any alpha (2.74 at 0xDB, 2.25 at 0xC7, 1.81 at 0xB3 on black;
  *      3.8 on white at all three), so every step of clarity costs readability over dark content, and the value stops where the title over white stays at its
  *      3.8 and over black drops by a fifth. The dark capsule is kept (below).
  * [CN] 开启 `drawsPagesUnderTabBar` 时的浅色胶囊：#FAFAFC，alpha 0xC7（78 %），低于 0xDB（86 %）。
  *      取值理由（在 Mate 70 Pro 模拟器上、胶囊下放纯黑与纯白行实测，见第 16 轮报告）：0xDB 时黑行透出的亮度为 235，白行为 255（透过率 8 %，与 iOS 参考的 6 % 相当：
- *      胶囊下的文字保留 246 级中的 15 级）；Android 使用 40 % 的表面不透明度（CYLTabBarStyle.kt:405，透过率 60 %）。0xC7 把透过率提高到约 20 %，朝 Android 与 iOS
+ *      胶囊下的文字保留 246 级中的 15 级）；Android 使用 40 % 的表面不透明度（CYLTabBarStyle.kt:405，透过率 60 %）。0xC7 把透过率（同法实测）提高到 13 %（黑行 220，白行 254），朝 Android 与 iOS
  *      迈出一步（所有者要求「更清透，仅新选项」），不再更低，因为默认标题色 #808080 与蓝色 #007AFF 在任何 alpha 下都无法在黑色内容上达到 4.5:1
  *      （黑色上 0xDB 为 2.74，0xC7 为 2.25，0xB3 为 1.81；白色上三者都约 3.8），每增加一分清透都以深色内容上的可读性为代价；取值停在白底上标题仍为 3.8、
  *      黑底上降低约五分之一之处。深色胶囊保持不变（见下）。
