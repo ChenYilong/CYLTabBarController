@@ -600,7 +600,7 @@ extension CYLTabBarController {
         let target = positions.map { tabs[$0] }
         let targetAttributes = positions.map { attributes[$0] }
         let folded = layout.more.map { target[$0] }
-        let selected = selectedViewController
+        var selected = selectedViewController
         let wasFolded = Set(more.tabs.map(ObjectIdentifier.init))
         // [EN] A folded tab has no button to read: only the bar's badges have a value. [CN] 折叠 Tab 没有按钮可读：只有栏上角标有值。
         var badges: [ObjectIdentifier: String] = [:]
@@ -618,6 +618,8 @@ extension CYLTabBarController {
             cylResetTabBarItemContent()
             cylPrivate.cylReplaceTabBarItemsAttributesStorage(targetAttributes)
             viewControllers = target
+            // [EN] The setter path made a new "More". [CN] setter 路径创建了新的「更多」。
+            if selected === more { selected = cylLibraryMore }
         } else {
             for list in [cylPrivate.cylTabBarItemAnimationURLs(), cylPrivate.cylTabBarItemAnimationSizes()] where list.count == positions.count {
                 let old = list.map { $0 }
@@ -636,6 +638,11 @@ extension CYLTabBarController {
             }
             more.replaceTabs(folded)
             cylPrivate.cylReplaceTabBarItemsAttributesStorage(newAttributes)
+            // [EN] A selected tab that leaves the bar: select "More" first, so UIKit never picks a tab of its own.
+            // [CN] 选中的 Tab 将离开栏时先选中「更多」，避免 UIKit 自行选中其他 Tab。
+            if let selected, folded.contains(where: { $0 === selected }), !wasFolded.contains(ObjectIdentifier(selected)) {
+                super.selectedViewController = more
+            }
             cylTabSetupStorage.cylSetViewControllersStorage(nil)
             super.setViewControllers(newAll.filter { !more.folds($0) } + [more], animated: false)
             cylTabSetupStorage.cylSetViewControllersStorage(newAll)
@@ -643,7 +650,7 @@ extension CYLTabBarController {
             cylPrivate.cylSetTabBarItemAnimationViewAdded(false)
         }
         if let selected {
-            selectedViewController = selected === more ? cylLibraryMore : selected
+            selectedViewController = selected
         }
         cylSetNeedsUpdateTabBarItemSelectedTitles(self)
         if isViewLoaded {

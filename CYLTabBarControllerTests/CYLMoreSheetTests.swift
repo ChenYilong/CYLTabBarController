@@ -277,6 +277,34 @@ final class CYLMoreSheetTests: XCTestCase {
         assertPaired(controller)
     }
 
+    func testTheSelectedTabCrossesTheDividerWithoutTouchingTheFirstTab() throws {
+        // [EN] The selected tab, and the row moved to the row: bar to folded, folded to bar, a folded tab that stays folded.
+        // [CN] 选中的 Tab 与移动的行：栏到折叠、折叠到栏、始终折叠。
+        for scenario in 0..<3 {
+            let controller = shownController(tabCount: 8)
+            let spy = SelectionSpy()
+            controller.delegate = spy
+            let tabs = controller.cylViewControllersIgnoringPlusButton()
+            let slots = 8 - (try XCTUnwrap(controller.cylLibraryMore).tabs.count)
+            let chosen = [1, 6, 7][scenario]
+            controller.selectedViewController = tabs[chosen]
+            RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.3))
+            let first = try XCTUnwrap(tabs[0] as? CountingViewController)
+            first.appearances = 0
+            let sheet = try present(controller)
+            let moves = [(1, slots + 1), (slots + 1 + (6 - slots), 1), (1, 2)]
+            let (source, destination) = moves[scenario]
+            sheet.tableView(sheet.tableView, moveRowAt: IndexPath(row: source, section: 0),
+                            to: IndexPath(row: destination, section: 0))
+            sheet.doneTapped()
+            RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.3))
+            XCTAssertNotEqual(identifiers(of: controller), titles(0..<8, prefix: "t"), "scenario \(scenario)")
+            XCTAssertTrue(controller.selectedViewController === tabs[chosen], "scenario \(scenario)")
+            XCTAssertEqual(first.appearances, 0, "scenario \(scenario)")
+            XCTAssertEqual(spy.asked.count + spy.selected.count + spy.controls, 0, "scenario \(scenario)")
+        }
+    }
+
     func testASizeClassChangeKeepsTheInstalledFoldCount() throws {
         guard #available(iOS 17.0, *) else { throw XCTSkip("needs trait overrides") }
         let controller = shownController(tabCount: 7)
@@ -383,7 +411,13 @@ private final class FakeScreen {
 /// [EN] Counts the changes of its parent. [CN] 统计父控制器变化次数。
 private final class CountingViewController: UIViewController {
     var moves = 0
+    var appearances = 0
     var page = ""
+
+    override func viewWillAppear(_ animated: Bool) {
+        super.viewWillAppear(animated)
+        appearances += 1
+    }
 
     override func willMove(toParent parent: UIViewController?) {
         super.willMove(toParent: parent)
