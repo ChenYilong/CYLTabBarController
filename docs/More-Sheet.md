@@ -51,8 +51,13 @@ Branch: `feat/plusbutton-keeps-symmetric`.
 - [x] Specification, case file and check script.
 - [x] Order model and store, with unit tests.
 - [x] The sheet and its wiring on iOS (the React Native and Flutter host views show the plain list, reordering off).
+- [x] Fixes from a reading review: pairing after one replaced tab, the selected tab leaving the bar, the installed fold
+  count, identifiers from attributes only, the host views, reset, the divider, the badge dot.
+- [ ] Unverified, only visible on a device: the badge dot beside the grip (M15), what UIKit shows while the selected tab
+  crosses the divider and whether an animation replays (M6), the sheet with the app's own delegate (M3, M10), iPad and
+  split view (M9).
 - [x] Applying the order, the order at launch, the public names, the demo (Swift example, second tab).
-- [ ] Device steps M1 to M14 (none run).
+- [ ] Device steps M1 to M15 (none run).
 - [x] Long press on "More" opens the card (owner). The touch cancellation of the earlier rule is gone with it, and with it
   the Liquid Glass gesture toggle that #781 reports; what lifting does there is unverified (Tab-Card D18).
 - [ ] Unverified until VoiceOver is used: the system reorder control's own accessibility actions.
@@ -100,7 +105,7 @@ selected while the popup is open is closed by the system sheet, which covers the
 | Which "More" shows the sheet | Only the library "More": `keepsTabBarItemsSymmetric` true, a PlusButton, and a layout that folds. |
 | UIKit's own "More" and its Edit screen | Untouched. The library never sets `customizableViewControllers`. |
 | Reordering switch | `moreSheetReorderingEnabled`, default true. False: the sheet is a plain list of the folded tabs. |
-| Eligibility | Every tab has an explicit identifier, non-empty, unique, case-sensitive: the `CYLTabBarItemIdentifier` attribute, or a value set on the view controller. The default identifier of the getter depends on the tab's position and is never used. Otherwise the sheet is the plain list, nothing is read or saved, and DEBUG logs why. |
+| Eligibility | Every tab has an explicit identifier, non-empty, unique, case-sensitive: the `CYLTabBarItemIdentifier` attribute. A value set only on the view controller does not count, so that the sheet, the launch and later sets read one source; nor does the default of the getter, which depends on the tab's position. Otherwise the sheet is the plain list, nothing is read or saved, and DEBUG logs why. |
 | No tab folds | There is no "More" and no sheet; a saved order stays in storage, unused. |
 
 ## Anatomy (iOS)
@@ -166,11 +171,16 @@ The file also has a `moreBadge` group. iOS does not implement it: the library ke
   another order by the app changes only that default while a saved order exists.
 - While the bar is reordered, `viewControllers` and `tabBarItemsAttributes` follow the displayed order. Setting those
   tabs again keeps each tab with its own attributes.
-- At launch only the `CYLTabBarItemIdentifier` attribute is read: a value set on a view controller afterwards makes the
-  sheet reorderable, but its saved order is not applied at the next launch.
 - Give the controller its own `tabOrderStorageKey` before its first appearance.
 - With a nil key only the bar holds the order: a reload, a replacement, setting the tabs again or turning the switch off
-  and on shows the app's own order until the app sets the saved one.
+  and on, or a page that finishes loading, shows the app's own order until the app sets the saved one.
+- One new tab among the shown ones (a loaded page) takes the place and the attributes of the one it replaces. An app that
+  sets several new tab objects on a reordered bar sets `tabBarItemsAttributes` too; otherwise the attributes pair by
+  position and the reorder is dropped for that set.
+- Tabs set again while the sheet is open close it; a stored order is applied to them at once. With a nil key the drop was
+  reported and nothing applies it again.
+- The bar's slots come from the installed "More". After a size class change that would fold another number of tabs, the
+  order is stored and the bar is left as it is.
 
 ## Choosing a row
 
@@ -197,7 +207,7 @@ The owner confirms the names.
 | `tabOrderStorageKey` | `cyl_tabOrderStorageKey` | String?, by default `cyl.tabOrder.` and the controller's class name. Controllers of one class need their own keys. nil: the library stores nothing and the app saves what the callback gives. |
 | `didReorderTabsBlock` | `cyl_didReorderTabsBlock` | `(CYLTabBarController, [String]) -> Void`, once after each change of the order. |
 | `tabBarController(_:didReorderTabsWithIdentifiers:)` | `-tabBarController:didReorderTabsWithIdentifiers:` | The same, on the delegate; optional. |
-| `resetTabOrder()` | `cyl_resetTabOrder` | Clears the saved order, shows the app's own, reports once. |
+| `resetTabOrder()` | `cyl_resetTabOrder` | Clears the saved order and shows the app's own. Reports once, and only when a saved order existed or the bar showed another order. With the sheet open, after it closes. |
 
 Deferred: a locked count, an initial order, extra rows, will-present and did-dismiss callbacks, a badge sum. The locked
 count is 1.
@@ -233,7 +243,7 @@ the library "More" keeps a dot; a tab that leaves "More" may show its badge as a
 | E11 | iOS reorder | The divider shifts during a drag | pending the owner, S3 |
 | E13 | Apps that index tabs by position | They see display positions after a reorder | pending |
 | E14 | A tab hidden while the user reorders | It loses its saved place | pending, S15 |
-| E15 | The app's own delegate object | UIKit selects "More" first | pending, [Tab-Card](Tab-Card.md#open-questions-for-the-owner) Q8 |
+| E15 | The app's own delegate object | UIKit selects "More" first, also when a finger lifts after a long press. A tap or a long press on "More" selects nothing, except when the app installs its own tab bar delegate object that returns true for "More" (E15). The sheet opens from the "More" page's `viewDidAppear`, guarded only by "no sheet shown"; a dismissal does not restore the previous tab | pending, [Tab-Card](Tab-Card.md#open-questions-for-the-owner) Q8 |
 | E16 | Another controller presented | No sheet | unverified |
 | E18 | React Native and Flutter | Plain list only in the first version | pending |
 | E19 | Mini Program | The sheet may be clipped or sit under native components | unverified |
@@ -258,7 +268,7 @@ does not mean the behaviour of the reference picture was built.
 | S9 | Hairlines | the system table's |
 | S10 | Lock and grip alignment | the system's |
 | S11 | A tap on the bar while open | closed by option A |
-| S12 | Long press on "More" opens the card | closed: answered yes by the owner |
+| S12 | Long press on "More" opens the card | closed: answered yes by the owner. A tap or a long press on "More" selects nothing, except when the app installs its own tab bar delegate object that returns true for "More" (E15). |
 | S13 | A tap on the current tab's row | only dismisses |
 | S14 | Badge on "More" | a dot |
 | S15 | Hidden tabs | lose their saved place |
@@ -296,7 +306,7 @@ source.
 | Order model | 15 | every function on every committed platform, tested with the case file; both check scripts pass | iOS, all groups it implements |
 | Presenting and dismissing | 12 | system sheet, detents, grabber, done, swipe and row routes, one finishing step | done and swipe |
 | Reordering | 12 | system grip, locked row, divider rules, save on each change, restore | a drag changes and saves the order |
-| Selection and the earlier rules | 12 | a tap selects nothing on every path; false or no PlusButton is the previous release; long press on "More" opens the card, other tabs unchanged | ordinary and late tap |
+| Selection and the earlier rules | 12 | a tap selects nothing on every path, except E15; false or no PlusButton is the previous release; long press on "More" opens the card, other tabs unchanged | ordinary and late tap |
 | Saving and applying | 10 | launch order in the first frame, one apply after dismissal, no selection report, titles and icons stay paired | save and relaunch |
 | Accessibility, text, direction, themes | 12 | roles, labels, localisation, largest text, right to left, dark, checked on a device | roles and localisation |
 | No regression | 10 | card tests kept, no public API removed, no new warnings | listed tests pass |
@@ -305,10 +315,10 @@ source.
 
 ## Acceptance criteria
 
-1. A tap on "More" presents the sheet once, shows no card, selects nothing and sends no `didSelect`, `didSelectControl`
+1. A tap or a long press on "More" selects nothing, except when the app installs its own tab bar delegate object that returns true for "More" (E15). A tap presents the sheet once, shows no card, selects nothing and sends no `didSelect`, `didSelectControl`
    or `onTabSelect`. A second request while it is open is ignored.
 2. With false, without a PlusButton, or when no tab folds: UIKit's "More" and Edit as before, the saved order untouched.
-3. A long press on the library "More" opens the card of the folded tabs and selects nothing; a long press on another tab
+3. A long press on the library "More" opens the card of the folded tabs and selects nothing (except E15); a long press on another tab
    shows the card only with a supplier.
 4. The order model passes every group of the case file that iOS implements.
 5. A drop saves a changed order and reports it once; an unchanged one does neither.
@@ -331,7 +341,7 @@ Device steps, none run:
 |:---|:---|
 | M1 | Tap "More": the sheet, no selection change, both detents |
 | M2 | A late-delivered tap (Flutter view): one sheet |
-| M3 | The app's own delegate object (E15) |
+| M3 | The app's own delegate object (E15): tap, long press and lift, rotation: one sheet each time |
 | M4 | Drag: grip, scrolling, a drop under the divider, nothing above the locked row |
 | M5 | VoiceOver: the reorder actions |
 | M6 | After closing: the bar, the selected tab crossing the divider, badges; visible flash and appearance callbacks |
@@ -343,3 +353,4 @@ Device steps, none run:
 | M12 | Relaunch, unknown and new identifiers |
 | M13 | Another controller presented; false or no PlusButton |
 | M14 | Background while open |
+| M15 | A badge on a movable row: the dot and the system grip both show |
