@@ -321,7 +321,8 @@ source.
 ## Test plan
 
 Unit tests: `CYLMoreSheetOrderTests` (the case file, the store) and `CYLMoreSheetTests` (presenting, a chosen row, the
-plain list, every way out, the divider). The test bundle has no host app, so these tests stand in for UIKit's
+plain list, every way out, the divider, the apply after closing, the saved order when tabs are set or reloaded, reset and the
+switch). The test bundle has no host app, so these tests stand in for UIKit's
 presentation: presenting, dismissing and the swipe are unverified until the device steps.
 
 Device steps, none run:

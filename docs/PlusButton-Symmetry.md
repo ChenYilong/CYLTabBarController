@@ -405,7 +405,7 @@ without a PlusButton, as before. iOS: written, unverified.
 Release note wording. The method returns true by default, so an app with a PlusButton can see these changes:
 
 - **"More" is replaced:** UIKit's "More" list (iOS, five or more tabs) and Android's full-page "More" give way to the
-  [More sheet](More-Sheet.md). Not written yet.
+  [More sheet](More-Sheet.md). iOS: built, unverified until the simulator steps run. Android: not written.
 - **New:** a long press on a tab can show the same card, only for an app that supplies rows. While a supplier is set,
   lifting after a long press selects nothing.
 - **iOS `delegate`:** for an app that sets no tab bar delegate, a folding bar's `delegate` returns the library's object
@@ -449,7 +449,7 @@ both host views do the same. The work of every platform lands in this pull reque
 
 - iOS: left to do are the device steps, and the host view's card supplier and static rows. The library "More"
   ([design A](#more-on-ios-liquid-glass)) and the card are implemented, unverified; the [More sheet](More-Sheet.md) is
-  written, unverified.
+  built, unverified until the simulator steps run.
 - Every platform: the tab card, its item type and supplier in the API maps, and the rules of [Tab-Card](Tab-Card.md).
 - Android: the card as a window-level overlay, for its host view too; the PlusButton long press; the current tab keeps its
   selected look (today `CYLTabBar.kt:1141-1142` clears it on "More"); the [More sheet](More-Sheet.md).
