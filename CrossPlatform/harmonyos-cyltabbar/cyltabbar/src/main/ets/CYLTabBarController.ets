@@ -6,6 +6,7 @@ import { CYLTabBarItemAttributes, CYLTitleOffset } from './CYLTabBarItem';
 import { CYLPlusButton, cyl_liquidGlassContentDy } from './CYLPlusButton';
 import { cylPagesBottomInset, cylCoveredBottomInset, cylBottomInsetPlan, cylInsetOwnersNote, cylInsetOwnersRelease, cylInsetKeyValue, cylBarShown, cylKeyboardCoversTabBar, CYLInsetOwner, CYLInsetRelease } from './CYLPagesBottomInset';
 import { cylGlassCapsuleTint } from './CYLLiquidGlassTint';
+import { cylBallTakesTouch } from './CYLLiquidGlassHit';
 import { CYLBadge, CYLBadgeView, CYLBadgeAccessibility, cylBadgeAccessibilityText } from 'cyl-badge';
 import { CYLLottieIcon } from './CYLLottieIcon';
 import { CYLSVGAView } from './svga/CYLSVGAView';
@@ -619,6 +620,14 @@ export struct CYLTabBarController {
   private titleWidths: Map<string, number> = new Map<string, number>();
   /** [EN] The gesture bar's height (vp), so the capsule floats 24 vp above the screen's bottom. [CN] 手势条高度（vp），使胶囊距屏幕底部 24 vp。 */
   @State private glassGestureBarHeight: number = 0;
+  /**
+   * [EN] The minimized ball's position (vp, global) and the controller's own: the ball-sized layer that takes the touches on the ball (`cyl-glass-ball-hit`) is placed from them.
+   * [CN] 缩小后球的位置（vp，全局）与控制器自身的位置：接收球上触摸的球大小图层（`cyl-glass-ball-hit`）据此放置。
+   */
+  @State private cylBallX: number = 0;
+  @State private cylBallY: number = 0;
+  @State private cylRootX: number = 0;
+  @State private cylRootY: number = 0;
   /**
    * [EN] The Liquid Glass lens (iOS 26): its position in slots (fractional while it slides or follows a finger), its stretch
    *      along the motion (jelly), and how much it is lifted (pressed or dragged). Separate layers: no tab node is rebuilt.
@@ -2431,6 +2440,18 @@ export struct CYLTabBarController {
         }), GestureMask.Normal)
 
       if (!this.tabBarHidden && !this.scrollHidden) {
+        // [EN] Minimized with the pages under the bar: a ball-sized layer under the (touch-transparent) container takes the touches that start on the ball, so a click on the ball no longer taps the page row under it
+        //      (iOS-like). It covers the ball only, so every touch outside it reaches the pages as before; the container and the ball above it keep their own gestures. A swipe that starts on the ball does not scroll the page.
+        // [CN] 缩小且页面在 TabBar 下方：在（触摸穿透的）容器之下放一个球大小的图层，接收从球上开始的触摸，因此点击球不再点到其下的页面行（与 iOS 相同）。它只覆盖球，球之外的触摸仍像以前一样传给页面；
+        //      其上的容器与球保持自己的手势。从球上开始的滑动不会滚动页面。
+        if (cylBallTakesTouch(this.cylGlassMinimized(), this.drawsPagesUnderTabBar)) {
+          Column()
+            .width(CYLLiquidGlassTokens.ROW_HEIGHT_COLLAPSED)
+            .height(CYLLiquidGlassTokens.ROW_HEIGHT_COLLAPSED)
+            .position({ x: this.cylBallX - this.cylRootX, y: this.cylBallY - this.cylRootY })
+            .hitTestBehavior(HitTestMode.Block)
+            .id('cyl-glass-ball-hit')
+        }
         // [EN] A container that insets the floating Liquid Glass capsule (16 vp at the sides, 8 vp above the gesture bar);
         //      the classic and FlatDesign bars fill it and reach under the gesture bar.
         // [CN] 容器：为悬浮的液态玻璃胶囊留出边距（两侧 16 vp，距手势条 8 vp）；经典与扁平样式铺满并延伸到手势条下方。
@@ -2515,6 +2536,10 @@ export struct CYLTabBarController {
           : cyl_tabBarStyleModifier(this.tabBarStyleType, this.barTintColor, this.tabBarHeight, this.barBackgroundImage, this.cylIsDarkBar()))
         .padding({ left: this.itemEdgeInsets.left, right: this.itemEdgeInsets.right })
         .expandSafeArea(this.tabBarStyleType === CYLTabBarStyleType.LiquidGlass ? [] : [SafeAreaType.SYSTEM], [SafeAreaEdge.BOTTOM])
+        .onAreaChange((_old: Area, area: Area) => {
+          this.cylBallX = Number(area.globalPosition.x);
+          this.cylBallY = Number(area.globalPosition.y);
+        })
         .id('cyl-tab-bar')
         }
         .width('100%')
@@ -2534,7 +2559,7 @@ export struct CYLTabBarController {
           : (this.tabBarStyleType === CYLTabBarStyleType.FlatDesign ? (this.barTintColor ?? (this.cylIsDarkBar() ? CYLFlatDesignDarkBackgroundColor : '#F9F9F9'))
             : cylTabBarBackgroundColor(this.tabBarBackgroundColor, this.cylIsDarkBar())))
         .expandSafeArea(this.cylGlassFloats() ? [] : [SafeAreaType.SYSTEM], [SafeAreaEdge.BOTTOM])
-        // [EN] Issue list #31: out of the layout while a keyboard is up whose avoid mode resizes the pages (every mode but OFFSET, cylKeyboardCoversTabBar), so it never moves above the keyboard.
+        // [EN] Issue list #31: out of the layout while a keyboard is up whose avoid mode resizes the pages (RESIZE, and any mode but OFFSET is treated like it, cylKeyboardCoversTabBar), so it never moves above the keyboard.
         // [CN] 问题清单 #31：键盘弹出且其避让模式会缩小页面（除 OFFSET 外的所有模式，cylKeyboardCoversTabBar）时退出布局，因此不会移到键盘上方。
         .visibility(this.keyboardCoversTabBar ? Visibility.None : Visibility.Visible)
         .transition(TransitionEffect.move(TransitionEdge.BOTTOM)
@@ -2551,6 +2576,8 @@ export struct CYLTabBarController {
     .width('100%')
     .height('100%')
     .onAreaChange((_old: Area, area: Area) => {
+      this.cylRootX = Number(area.globalPosition.x);
+      this.cylRootY = Number(area.globalPosition.y);
       if (this.glassWidth !== Number(area.width)) {
         this.titleWidths.clear();
       }
