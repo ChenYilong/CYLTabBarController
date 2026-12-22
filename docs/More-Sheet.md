@@ -57,6 +57,10 @@ Branch: `feat/plusbutton-keeps-symmetric`.
   crosses the divider and whether an animation replays (M6), the sheet with the app's own delegate (M3, M10), iPad and
   split view (M9).
 - [x] Applying the order, the order at launch, the public names, the demo (Swift example, second tab).
+- [x] One unit test per way of tapping "More", a real presentation (skipped when the test host cannot complete one),
+  the long press recognizer and the close of the "More" card.
+- [ ] Unverified, no test: the FlatDesign apply of an order, the order in the first frame of a launch, a second sheet after
+  a dismissal when the app's own delegate is set (the guard is only "no sheet shown"), iPad and split view.
 - [ ] Device steps M1 to M15 (none run).
 - [x] Long press on "More" opens the card (owner). The touch cancellation of the earlier rule is gone with it, and with it
   the Liquid Glass gesture toggle that #781 reports; what lifting does there is unverified (Tab-Card D18).
@@ -225,12 +229,14 @@ count is 1.
 
 ## Accessibility
 
-The sheet is modal and closes with the escape gesture. The divider row is a header. A row is read with its title, its
-badge and, when locked, the pinned text. Text follows the system size. Right to left and dark mode come from the system.
+The sheet is marked modal and the escape action ends it like Done (the action is unit tested). The divider row is a
+header. A row carries its title, its badge value and, when locked, the pinned text. Unverified until VoiceOver is used:
+that the escape gesture reaches the action and how a row is read. Text follows the system size. Right to left and dark
+mode come from the system.
 
 ## Exceptions
 
-Departures from the reference picture, accepted by the owner: the sheet covers the tab bar, and the grip is the table's
+Departures from the design reference, accepted by the owner: the sheet covers the tab bar, and the grip is the table's
 own.
 
 Departures stated here: the divider is drawn at its place again after each drop; the locked row takes one of the bar's
@@ -253,7 +259,7 @@ the library "More" keeps a dot; a tab that leaves "More" may show its badge as a
 ## Open questions for the owner
 
 Each keeps its default until answered. "Closed by option A" means the choice of a system sheet removed the question; it
-does not mean the behaviour of the reference picture was built.
+does not mean the behaviour of the design reference was built.
 
 | No. | Question | Default or state |
 |:---|:---|:---|
@@ -328,12 +334,27 @@ source.
 8. A row chosen closes the sheet, then selects the tab.
 9. Documents are in English, no public API is removed, nothing from the private source is in the repository.
 
+What CI tests of each criterion. CI runs unit tests on an iOS simulator without a host app; no device step is run.
+
+| Criterion | Tested by unit tests | Not tested |
+|:---|:---|:---|
+| 1 | each way of tapping, the late touch, the E15 cases | a real finger; `onTabSelect` in React Native and Flutter |
+| 2 | UIKit's "More" is left alone without folding | the sheet's storage in that case |
+| 3 | the recognizer's decision and the card's close | a real press; the Liquid Glass recognizers are removed in the test |
+| 4 | the case file | other platforms |
+| 5 | a changed drop, a drop on its own place | the system drag |
+| 6 | pairing, the selected tab crossing the divider, a later set of tabs | the first frame of a launch, FlatDesign, a real relaunch |
+| 7 | plain list with no storage read or write | |
+| 8 | dismissal before the question, a refusal | a tab that needs login or has a custom action, from the sheet |
+| 9 | the API map checks | the rest is by reading |
+
 ## Test plan
 
 Unit tests: `CYLMoreSheetOrderTests` (the case file, the store) and `CYLMoreSheetTests` (presenting, a chosen row, the
 plain list, every way out, the divider, the apply after closing, the saved order when tabs are set or reloaded, reset and the
-switch). The test bundle has no host app, so these tests stand in for UIKit's
-presentation: presenting, dismissing and the swipe are unverified until the device steps.
+switch). The test bundle has no host app, so most tests stand in for UIKit's
+presentation with a fake screen. One test presents for real and is skipped when the host cannot complete it: presenting,
+dismissing and the swipe stay unverified until the device steps.
 
 Device steps, none run:
 

@@ -441,6 +441,9 @@ holds its rules, a chosen row included. A long press on "More" shows the card of
 | Mini Program | not started | not started |
 | React Native and Flutter on Android | not started | not started |
 
+On iOS, unit tests cover the card's layout and closing (also for the "More" card) and the long press recognizer's
+decision. The device steps D1 to D18 and VoiceOver are not run.
+
 Before this change no platform had a long-press popup in the library; long press was a callback, and demos showed their
 own popups.
 
