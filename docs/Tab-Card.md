@@ -319,9 +319,11 @@ so its `index` is -1 and `identifier` names it (proposed; the component has no "
 - Opens on the library's existing long press (`cyl_tabButtonLongPressMinimumDuration`, 0.5 s), at recognition, with the
   finger still down. A supplier counts as a long-press listener, so setting one is enough. Lifting that finger never
   chooses a row, also after sliding onto one.
-- A long press on "More" (the library's or UIKit's) opens no card and asks for no rows. With a long-press listener or a
-  supplier set, the callbacks fire and the lift does nothing. With neither, the press ends as a tap: the library "More"
-  then opens its card.
+- A long press on "More" opens no card, asks for no rows and selects nothing when the finger lifts, on every platform,
+  with or without a listener or supplier. A `didLongPressControl` listener (or the platform's spelling of it) still gets
+  its callback. A tap opens the card. On UIKit's own "More" (no library "More" on the bar) iOS keeps the previous
+  release: the lift is cancelled only for a `didLongPressControl` listener or a supplier. An item gesture receiver
+  (`CYLTabBarItemGestureLongPress`) gets no callback on the library "More".
 - Only one card at a time.
 - Haptic on open, for a long press and for "More", only when the app turned the library's tab haptics on
   (`cyl_tabButtonHapticFeedbackEnabled`, or the platform's spelling of it). [I]
@@ -344,8 +346,9 @@ supplier nothing changes. So an app that returns rows for only some tabs loses s
 | FlatDesign | the recognizer cancels the button's touch | the same as above | that the button's action does not fire |
 | Host views | no supplier exists yet | unchanged | |
 
-On iOS, `CYLTabBarItemGestureLongPress` alone still selects on lift. Android, HarmonyOS and the Mini Program never select
-after a long press.
+On iOS, `CYLTabBarItemGestureLongPress` alone still selects on lift, except on the library "More". Android, HarmonyOS
+and the Mini Program never select after a long press on a tab. The HarmonyOS PlusButton is the exception: its `onClick`
+has no long-press guard, so it runs after a long press; the card work adds that guard when a supplier is set.
 
 ### The pressed tab
 
@@ -502,7 +505,7 @@ row; the PlusButton 2 rows. Other platforms' demos must supply the same rows.
 | D10 | Right to left | mirrored content, dot at the left, inside the card |
 | D11 | React Native and Flutter host: tap "More", choose a row | the card is not clipped; `onTabSelect` carries the index |
 | D12 | VoiceOver, Reduce Motion, text size Accessibility XXXL | focus on the first row; fade only; rows grow; note any Large Content Viewer collision |
-| D13 | Long press "More", with a supplier set, then with no listener and no supplier | first: no card, the callbacks fire; second: the press ends as a tap and the card of "More" opens |
+| D13 | Long press the library "More" (3 tabs): with a supplier set; with no listener and no supplier; with only an item gesture receiver | each time no card and nothing selected on lift; the first also calls the long-press callbacks that are set |
 | D14 | Set the app's own delegate object, tap "More" | while Q8 keeps the limit: "More" is selected and the card opens over the list, a known failure of requirement 4; if it is fixed: nothing is selected |
 | D15 | Press a row; a disabled row; keyboard or Full Keyboard Access | pressed fill; 40 % and no action; note what focus and Escape do |
 | D16 | Light mode: sample each role of the colors table | the light colors |
@@ -514,11 +517,11 @@ row; the PlusButton 2 rows. Other platforms' demos must supply the same rows.
 | Rows, padding, boxes, radius, border, veil | automated: `testTheLaidOutCardUsesTheRowBoxes`; D1 |
 | Colors and states | D1, D9, D15, D16 |
 | Motion | D17 |
-| No supplier: long press behaves as before | automated: `testLongPressAsksTheSupplierAfterTheCallbacksAndNeverForMore` (no card); D2 |
-| With a supplier: callbacks first, then the card; the lift selects nothing | automated for the order: the same test; D3 for the lift |
+| No supplier: long press behaves as before | automated: `testLongPressAsksTheSupplierAfterTheCallbacksAndNeverForMore` (no card) and `testOnlyMoreTakesALongPressNobodyListensTo` (no tab is taken); D2 |
+| With a supplier: callbacks first, then the card; the lift selects nothing | automated for the order: the supplier order test; for the delegate supplier and the block's priority: `testTheDelegateSuppliesRowsAndTheBlockWins`; D3 for the lift |
 | Long press and "More" are one component | D4 |
-| "More": selects nothing, both look selected, the result after a choice | D5, D6, D7; automated for a late touch: `testALateTouchOnMoreOpensTheCardAndSelectsNothing`; the own-delegate case is a stated limit, not a pass (D14) |
-| No card on a long press of "More" | automated: the supplier order test; D13 |
+| "More": selects nothing, both look selected, the result after a choice | D5, D6, D7; automated for a late touch: `testALateTouchOnMoreOpensTheCardAndSelectsNothing`, which calls the internal handler and sends no touch, so it does not show that UIKit's late touch reaches it; the own-delegate case is a stated limit, not a pass (D14) |
+| No card on a long press of "More" | automated: the supplier order test and `testOnlyMoreTakesALongPressNobodyListensTo` (the two decisions, no touch); D13 |
 | Close paths | automated for escape, background and resize; D8 |
 | Host views | D11; `testHostViewLeavesUIKitsMoreAloneWithoutSymmetricFolding` for the flag off |
 | Item API: the same fields and supplier on every platform that has the card | review of the API maps and this document |
@@ -528,5 +531,5 @@ Each platform that gets the card writes its own placement test, which reads the 
 supplier order, the close paths and the "More" states, and runs D1 to D17 with its own tools (TalkBack for VoiceOver).
 None of those tests exists yet.
 
-Not tested on iOS: the lift rule, a text size change closing the card, right-to-left row content, and anything that needs
-a real touch.
+Not tested on iOS: what a lifted finger selects, a text size change closing the card, right-to-left row content, a long
+press on UIKit's "More", and anything that needs a real touch.

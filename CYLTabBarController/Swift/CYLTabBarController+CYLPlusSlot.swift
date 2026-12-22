@@ -287,7 +287,10 @@ extension CYLTabBarController {
     /// [CN] `control` 是否为栏上任意「更多」的按钮（含 UIKit 的）：它们都没有 Tab 卡片。
     func cylIsAnyMoreControl(_ control: UIControl) -> Bool {
         if cylIsLibraryMoreControl(control) { return true }
-        guard cylMoreViewController != nil, !control.cylIsPlusControl() else { return false }
+        // [EN] UIKit shows its "More" only with more controllers than items; asking `cylMoreViewController` otherwise would
+        //      create `moreNavigationController`. [CN] 仅当控制器多于栏上项时系统才显示「更多」；否则访问会创建 `moreNavigationController`。
+        guard !control.cylIsPlusControl(), (viewControllers?.count ?? 0) > (tabBar.items?.count ?? 0),
+              cylMoreViewController != nil else { return false }
         return control.cyl_tabBarChildViewControllerIndex == (tabBar.items?.count ?? 0) - 1
     }
 

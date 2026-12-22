@@ -4,8 +4,8 @@
 
 ### New: iOS tab card for long press and "More" / iOS 新增长按与 "More" 共用的 Tab 卡片
 
-- **[EN]** `CYLTabCardItem`, `cyl_itemsForLongPressControlBlock` and `-tabBarController:itemsForLongPressControl:` show a card of rows above a long-pressed tab; with no supplier set nothing changes (with one set, lifting after a long press selects nothing, also on tabs that get no rows). **Visible change under `keepsTabBarItemsSymmetric`:** every "More" is the library's and opens the same card, also with five or more tabs; UIKit's "More" list is not shown. Not yet verified on a simulator or device. See [Tab card](docs/Tab-Card.md).
-- **[CN]** `CYLTabCardItem`、`cyl_itemsForLongPressControlBlock` 与 `-tabBarController:itemsForLongPressControl:` 在长按的 Tab 上方显示卡片；未设置行提供者时行为不变（设置后，长按抬手不再选中任何项，没有行的 Tab 也一样）。**`keepsTabBarItemsSymmetric` 下的可见变化：**所有 "More" 都是库的实现并打开同一张卡片（五个及以上 Tab 也是），不再显示 UIKit 的 "More" 列表。尚未在模拟器或真机上验证。见 [Tab card](docs/Tab-Card.md)。
+- **[EN]** `CYLTabCardItem`, `cyl_itemsForLongPressControlBlock` and `-tabBarController:itemsForLongPressControl:` show a card of rows above a long-pressed tab; with no supplier set nothing changes (with one set, lifting after a long press selects nothing, also on tabs that get no rows). **Visible change under `keepsTabBarItemsSymmetric`:** every "More" is the library's and opens the same card, also with five or more tabs; UIKit's "More" list is not shown, a long press on "More" does nothing, and `delegate` of an app that sets none returns the library's object instead of nil. Not yet verified on a simulator or device. See [Tab card](docs/Tab-Card.md).
+- **[CN]** `CYLTabCardItem`、`cyl_itemsForLongPressControlBlock` 与 `-tabBarController:itemsForLongPressControl:` 在长按的 Tab 上方显示卡片；未设置行提供者时行为不变（设置后，长按抬手不再选中任何项，没有行的 Tab 也一样）。**`keepsTabBarItemsSymmetric` 下的可见变化：**所有 "More" 都是库的实现并打开同一张卡片（五个及以上 Tab 也是），不再显示 UIKit 的 "More" 列表，长按 "More" 什么都不做，未设置代理的 App 读取 `delegate` 得到库的对象而不是 nil。尚未在模拟器或真机上验证。见 [Tab card](docs/Tab-Card.md)。
 
 ### Changed: iOS keeps the PlusButton centered and folds extra tabs into "More" / iOS 默认让 PlusButton 居中，多出的 Tab 收进 "More"
 

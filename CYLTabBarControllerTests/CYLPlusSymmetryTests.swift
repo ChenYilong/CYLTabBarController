@@ -220,9 +220,7 @@ final class CYLPlusSymmetryTests: XCTestCase {
         // [EN] "More" is the bar's last item; its button is found through its item. [CN] 「更多」是栏上最后一项。
         let bar: UITabBar = controller.tabBar
         let lastVisible = (bar as? CYLTabBar)?.cylVisibleControls()?.max { $0.frame.midX < $1.frame.midX }
-        guard let button = more.cyl_tabButton ?? lastVisible else {
-            throw XCTSkip("no button for More in this environment")
-        }
+        let button = try XCTUnwrap(more.cyl_tabButton ?? lastVisible)
         for tab in more.tabs {
             XCTAssertNil(tab.cyl_tabButton)
         }
@@ -269,6 +267,46 @@ final class CYLPlusSymmetryTests: XCTestCase {
         waitUntilRemoved(card)
     }
 
+    /// [EN] The app delegate as the row supplier; the block wins over it, also when it returns no rows.
+    /// [CN] 以 App 代理作为行提供者；block 优先于代理，返回空行时也是如此。
+    func testTheDelegateSuppliesRowsAndTheBlockWins() throws {
+        let controller = makeController(tabCount: 3, requestedIndex: nil)
+        let window = show(controller)
+        defer { window.isHidden = true }
+        let supplier = RowSupplier()
+        controller.delegate = supplier
+        let tab = try XCTUnwrap(controller.cylViewControllersIgnoringPlusButton().first?.cyl_tabButton)
+        XCTAssertTrue(controller.cylLongPressCancelsTouch(on: tab))
+
+        controller.cyl_itemsForLongPressControlBlock = { _, _ in [] }
+        controller.cylReportLongPress(on: tab)
+        XCTAssertEqual(supplier.calls, 0)
+        XCTAssertNil(controller.cylPresentedTabCard)
+
+        controller.cyl_itemsForLongPressControlBlock = nil
+        controller.cylReportLongPress(on: tab)
+        XCTAssertEqual(supplier.calls, 1)
+        let card = try XCTUnwrap(controller.cylPresentedTabCard)
+        XCTAssertTrue(card.accessibilityPerformEscape())
+        waitUntilRemoved(card)
+    }
+
+    /// [EN] With no listener and no supplier, only the library "More" takes a long press, and its lift selects nothing. This
+    /// asks the two decisions; it does not send a touch.
+    /// [CN] 无监听、无提供者时，只有库「更多」接管长按，且抬手不选中。这里只检查两项判断，并不发送触摸。
+    func testOnlyMoreTakesALongPressNobodyListensTo() throws {
+        let (controller, window) = shownController()
+        defer { window.isHidden = true }
+        let tab = try XCTUnwrap(controller.cylViewControllersIgnoringPlusButton().first?.cyl_tabButton)
+        let more = try XCTUnwrap(controller.cylLibraryMore?.cyl_tabButton)
+        XCTAssertFalse(controller.cylReceivesLongPress(on: tab))
+        XCTAssertFalse(controller.cylLongPressCancelsTouch(on: tab))
+        XCTAssertTrue(controller.cylReceivesLongPress(on: more))
+        XCTAssertTrue(controller.cylLongPressCancelsTouch(on: more))
+        controller.cylReportLongPress(on: more)
+        XCTAssertNil(controller.cylPresentedTabCard)
+    }
+
     /// [EN] The card closes when the app goes to the background and when its size changes. [CN] 进入后台或尺寸变化时卡片关闭。
     func testTheCardClosesOnBackgroundAndOnResize() throws {
         let (controller, window) = shownController()
@@ -277,6 +315,10 @@ final class CYLPlusSymmetryTests: XCTestCase {
             controller.cylPresentMoreCard()
             let card = try XCTUnwrap(controller.cylPresentedTabCard)
             card.layoutIfNeeded()
+            // [EN] Opening alone does not close it. [CN] 仅打开不会导致关闭。
+            RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.5))
+            XCTAssertFalse(card.isClosing)
+            XCTAssertNotNil(card.superview)
             if close == 0 {
                 NotificationCenter.default.post(name: UIApplication.didEnterBackgroundNotification, object: nil)
             } else {
@@ -331,19 +373,32 @@ final class CYLPlusSymmetryTests: XCTestCase {
 
     private func shownController() -> (CYLTabBarController, UIWindow) {
         let controller = makeController(tabCount: 3, requestedIndex: nil, symmetric: true)
+        return (controller, show(controller))
+    }
+
+    private func show(_ controller: CYLTabBarController) -> UIWindow {
         let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
         window.rootViewController = controller
         window.makeKeyAndVisible()
         window.layoutIfNeeded()
         RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.3))
-        return (controller, window)
+        return window
     }
 
-    private func waitUntilRemoved(_ view: UIView, _ path: String = "escape") {
-        let removed = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in view.superview == nil }, object: nil)
-        removed.expectationDescription = "card removed after \(path)"
-        // [EN] A loaded CI simulator can be slow to finish the fade. [CN] 负载高的 CI 模拟器可能较慢完成淡出。
-        wait(for: [removed], timeout: 30)
+    /// [EN] Waits for `view` to leave its superview and logs how long it took. A failure says how far the close got.
+    /// [CN] 等待 `view` 移出父视图并记录耗时；失败时说明关闭进行到哪一步。
+    private func waitUntilRemoved(_ view: CYLTabCardView, _ path: String = "escape", file: StaticString = #filePath,
+                                  line: UInt = #line) {
+        // [EN] Measured: a 5 s wait timed out once in CI (commit 67752a1f1); the cause was not measured.
+        // [CN] 实测：5 秒等待在 CI 中超时过一次（提交 67752a1f1）；原因未测量。
+        let start = Date()
+        while view.superview != nil && Date().timeIntervalSince(start) < 30 {
+            RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.01))
+        }
+        let elapsed = String(format: "%.3f", Date().timeIntervalSince(start))
+        print("card removal after \(path): \(elapsed) s")
+        XCTAssertNil(view.superview, "not removed after \(path), \(elapsed) s, closing \(view.isClosing), alpha \(view.alpha)",
+                     file: file, line: line)
     }
 
     private func descendant(of view: UIView, identifier: String) -> UIView? {
@@ -369,5 +424,14 @@ final class CYLPlusSymmetryTests: XCTestCase {
             cylTabBarControllerPageResolver: resolver,
             cylTabBarControllerPlusButton: plusButton,
         ])
+    }
+}
+
+private final class RowSupplier: NSObject, CYLTabBarControllerDelegate {
+    var calls = 0
+
+    func tabBarController(_ tabBarController: CYLTabBarController, itemsForLongPress control: UIControl) -> [CYLTabCardItem] {
+        calls += 1
+        return [CYLTabCardItem(identifier: "d", title: "D", image: nil, action: nil)]
     }
 }

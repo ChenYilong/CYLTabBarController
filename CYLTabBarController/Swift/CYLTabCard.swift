@@ -313,11 +313,14 @@ final class CYLTabCardView: UIView {
         super.traitCollectionDidChange(previousTraitCollection)
         updateBorderColor()
         // [EN] The card is laid out once: a new text size closes it. [CN] 卡片只布局一次：字号变化时关闭。
-        if let previous = previousTraitCollection?.preferredContentSizeCategory,
+        if let previous = previousTraitCollection?.preferredContentSizeCategory, previous != .unspecified,
            previous != traitCollection.preferredContentSizeCategory {
             dismiss()
         }
     }
+
+    /// [EN] Whether a close has started. [CN] 是否已开始关闭。
+    var isClosing: Bool { onClose == nil }
 
     /// [EN] A fade, and a scale from the corner nearest the pressed control; a fade only with Reduce Motion.
     /// [CN] 淡入，并从靠近被按控件的角缩放；开启「减弱动态效果」时只淡入。
