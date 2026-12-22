@@ -186,6 +186,8 @@ docs/
 ├── PlusButton-Registration-Research.md
 ├── PlusButton-Slot.md
 ├── PlusButton-Subview-Touches.md
+├── PlusButton-Symmetry-Cases.check.js
+├── PlusButton-Symmetry-Cases.json
 ├── PlusButton-Symmetry.md
 ├── PlusButton-Touchable-Area.md
 ├── PlusButton.md
