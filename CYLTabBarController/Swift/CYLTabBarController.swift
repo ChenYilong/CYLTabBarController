@@ -62,7 +62,10 @@ public protocol CYLTabBarControllerDelegate: UITabBarControllerDelegate {
     optional func tabBarController(_ tabBarController: CYLTabBarController, performCustomActionFor viewController: UIViewController)
     @objc(tabBarController:shouldShowPlatterLiquidLensViewForControl:)
     optional func tabBarController(_ tabBarController: CYLTabBarController, shouldShowPlatterLiquidLensViewFor control: UIControl) -> Bool
-    /// [EN] The tabs were reordered or the order was reset. [CN] Tab 已重排或顺序已还原。
+    /**
+     * [EN] The tabs were reordered or the order was reset; `identifiers` holds every tab's identifier in the new order.
+     * [CN] Tab 已重排或顺序已还原；`identifiers` 为新顺序下全部 Tab 的标识。
+     */
     @objc(tabBarController:didReorderTabsWithIdentifiers:)
     optional func tabBarController(_ tabBarController: CYLTabBarController, didReorderTabsWithIdentifiers identifiers: [String])
 }

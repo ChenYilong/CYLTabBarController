@@ -183,8 +183,8 @@ extension CYLTabBarController {
         guard tabBarStyleType != .flatDesign else {
             return
         }
-        // [EN] "More" opens the card; its button index is not an index of `viewControllers`, so it is checked first.
-        // [CN] 「更多」打开卡片；它的按钮下标不是 `viewControllers` 的下标，因此最先判断。
+        // [EN] A tap on "More" presents the More sheet (a long press opens the card of the folded tabs); its button index is not an index of `viewControllers`, so it is checked first.
+        // [CN] 点击「更多」弹出「更多」面板（长按打开折叠 Tab 卡片）；它的按钮下标不是 `viewControllers` 的下标，因此最先判断。
         if cylIsLibraryMoreControl(tappedControl) {
             return
         }

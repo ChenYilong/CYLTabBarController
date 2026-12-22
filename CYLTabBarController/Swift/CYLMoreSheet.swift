@@ -739,7 +739,10 @@ extension CYLTabBarController {
         }
     }
 
-    /// [EN] Called once after each change of the order, with every tab's identifier. [CN] 顺序每次变化后调用一次，参数为全部 Tab 的标识。
+    /**
+     * [EN] Called once after each change of the order, with every tab's identifier.
+     * [CN] 顺序每次变化后调用一次，参数为全部 Tab 的标识。
+     */
     @objc(cyl_didReorderTabsBlock)
     public var didReorderTabsBlock: ((CYLTabBarController, [String]) -> Void)? {
         get { cylMoreSheetState.didReorderTabsBlock }

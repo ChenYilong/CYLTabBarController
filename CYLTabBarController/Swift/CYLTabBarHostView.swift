@@ -1011,7 +1011,8 @@ extension CYLTabBarHostView {
     @objc(tabBarController:shouldSelectViewController:)
     func cylTabBarController(_ tabBarController: UITabBarController, shouldSelectViewController viewController: UIViewController) -> Bool {
         guard let controller = self.tabBarController else { return true }
-        // [EN] "More" opens the tab card; choosing there reports the tab. [CN] 「更多」打开 Tab 卡片；在卡片中选择时上报该 Tab。
+        // [EN] A tap on "More" presents the More sheet, a long press opens the card of the folded tabs; a chosen row reports the
+        //      tab. [CN] 点击「更多」弹出「更多」面板，长按打开折叠 Tab 卡片；选中某行时上报该 Tab。
         if let more = controller.cylLibraryMore, viewController === more {
             presentFoldedTabs(of: controller)
             return false

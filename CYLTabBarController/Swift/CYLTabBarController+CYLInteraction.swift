@@ -857,8 +857,8 @@ extension CYLTabBarController {
 
     /// [EN] The late-touch tap on `control`, a tab button or the library "More". [CN] 对 `control`（Tab 按钮或库「更多」）的延迟触摸点击。
     func cylSelectTabAfterLostTouch(on control: UIControl) {
-        // [EN] "More" is asked like any tapped item: the library's own delegate (or a host view's) opens the card and refuses.
-        // [CN] 「更多」与其他被点击项一样询问代理：库自带代理（或宿主视图）打开卡片并拒绝选中。
+        // [EN] "More" is asked like any tapped item: the library's own delegate (or a host view's) presents the More sheet and refuses.
+        // [CN] 「更多」与其他被点击项一样询问代理：库自带代理（或宿主视图）弹出「更多」面板并拒绝选中。
         if let more = cylLibraryMore, cylIsLibraryMoreControl(control) {
             guard delegate?.tabBarController?(self, shouldSelect: more) ?? true else { return }
             selectedViewController = more
@@ -1092,8 +1092,11 @@ final class CYLTabBarInteractionHandler: NSObject, UIGestureRecognizerDelegate {
             // [EN] Lifting the finger after a long press selects the tab only without `didLongPressControl` listeners (issue #535);
             //      `CYLTabBarItemGestureLongPress` keeps the selection (issue #152).
             // [CN] 仅在没有 `didLongPressControl` 监听时，长按后抬起手指才会选中该 Tab（issue #535）；`CYLTabBarItemGestureLongPress` 保留选中（issue #152）。
-            // [EN] With a card supplier set, and on the library "More", the lift selects nothing either.
-            // [CN] 设置了卡片行提供者时，以及在库「更多」上，抬手同样不选中。
+            // [EN] With a card supplier set the lift selects nothing either. On the library "More" the touch is not cancelled: the
+            //      long press opens the card of the folded tabs, and the lift reaches "More" as a tap, which is refused unless
+            //      the app's own delegate accepts it (docs/More-Sheet.md, E15).
+            // [CN] 设置了卡片行提供者时抬手同样不选中。库「更多」上不取消触摸：长按打开折叠 Tab 卡片，抬手按点击到达「更多」并被拒绝，除非
+            //      App 自己的代理接受它（docs/More-Sheet.md，E15）。
             guard let control, tabBarController.cylReceivesLongPress(on: control) else { return false }
             longPressGestureRecognizer?.cancelsTouchesInView = tabBarController.cylLongPressCancelsTouch(on: control)
             return true
