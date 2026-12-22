@@ -36,7 +36,13 @@ test('the capsule modifier takes its tint from the helper, in the Liquid Glass b
 
 test('the bar visibility and the keyboard factor go through the pure functions', () => {
   assert.deepEqual(body('private cylBarVisible(): boolean {'), ['return cylBarShown(this.tabBarHidden, this.scrollHidden, this.keyboardCoversTabBar);']);
-  assert.ok(text.includes('this.keyboardCoversTabBar = cylKeyboardCoversTabBar(height, mode, KeyboardAvoidMode.OFFSET);'));
+  const start = lines.findIndex((line) => line.trim() === 'private cylKeyboardListener: (height: number) => void = (height: number) => {');
+  assert.notEqual(start, -1, 'the keyboard listener');
+  const end = lines.findIndex((line, index) => index > start && line === '  };');
+  const listener = lines.slice(start + 1, end).map((line) => line.trim()).filter((line) => line !== '');
+  assert.equal(listener[listener.length - 1], 'this.keyboardCoversTabBar = cylKeyboardCoversTabBar(height, mode, KeyboardAvoidMode.OFFSET);', 'the last statement stores the predicate');
+  assert.equal(listener.filter((line) => line.includes('keyboardCoversTabBar')).length, 1, 'nothing else writes it in the listener');
+  assert.ok(listener.includes('mode = this.getUIContext().getKeyboardAvoidMode();'), 'the mode is read from the window');
   assert.equal(/!this\.keyboardCoversTabBar/.test(body('private cylBarVisible(): boolean {').join('\n')), false);
 });
 
