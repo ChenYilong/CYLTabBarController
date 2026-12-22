@@ -734,12 +734,6 @@ open class CYLTabBarHostView: UIView {
         parent?.addChild(tabBarController)
         addSubview(tabBarController.view)
         tabBarController.didMove(toParent: parent)
-        if pageCount > CYLPlusSymmetry.maximumSystemItemCount {
-            // [EN] A tab folded into "More" is shown by UIKit's More controller: no navigation bar or background of its own over
-            //      the host. [CN] 收入「更多」的 Tab 由 UIKit 的 More 控制器显示：它的导航栏与背景不能盖住宿主。
-            tabBarController.moreNavigationController.setNavigationBarHidden(true, animated: false)
-            tabBarController.moreNavigationController.view.backgroundColor = .clear
-        }
         tabBarController.cyl_didLongPressControlBlock = { [weak self] _, control in
             self?.didLongPress(control)
         }
@@ -1012,7 +1006,7 @@ extension CYLTabBarHostView {
     func cylTabBarController(_ tabBarController: UITabBarController, shouldSelectViewController viewController: UIViewController) -> Bool {
         guard let controller = self.tabBarController else { return true }
         // [EN] "More" opens the tab card; choosing there reports the tab. [CN] 「更多」打开 Tab 卡片；在卡片中选择时上报该 Tab。
-        if viewController === controller.cylMoreViewController {
+        if let more = controller.cylLibraryMore, viewController === more {
             presentFoldedTabs(of: controller)
             return false
         }
@@ -1034,19 +1028,13 @@ extension CYLTabBarHostView {
     func cyl_tabBarController(_: UITabBarController, didSelectControl control: UIControl) {
         guard let controller = self.tabBarController, control.cylIsTabButton(), !control.cylIsPlusControl() else { return }
         // [EN] "More" is not a tab: nothing is reported for it, the chosen row is. [CN] 「更多」不是 Tab：不上报它，只上报所选的行。
-        if isMoreButton(control, of: controller) {
+        if controller.cylIsLibraryMoreControl(control) {
             presentFoldedTabs(of: controller)
             return
         }
         if let selected = controller.selectedViewController, let index = CYLTabBarHostSupport.pages(of: controller).firstIndex(of: selected) {
             didSelectTab?(index, selected.cyl_tabBarItemIdentifier ?? "")
         }
-    }
-
-    /// [EN] Whether `control` is the last button of a bar with UIKit's "More". [CN] `control` 是否为带 UIKit「更多」的栏上最后一个按钮。
-    private func isMoreButton(_ control: UIControl, of controller: CYLTabBarController) -> Bool {
-        return controller.cylMoreViewController != nil
-            && control.cyl_tabBarChildViewControllerIndex == (controller.tabBar.items ?? []).count - 1
     }
 
     /**

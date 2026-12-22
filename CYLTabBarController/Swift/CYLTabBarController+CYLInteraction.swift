@@ -636,7 +636,7 @@ extension CYLTabBarController {
         // [EN] The card comes after every callback. [CN] 卡片在所有回调之后出现。
         defer {
             // [EN] A long press on the library "More" asks for no rows. [CN] 长按库的「更多」不询问行。
-            if !cylIsLibraryMoreControl(control), let window = view.window {
+            if !cylIsAnyMoreControl(control), let window = view.window {
                 cylPresentTabCard(cylTabCardItems(for: control), anchor: control.convert(control.bounds, to: window))
             }
         }

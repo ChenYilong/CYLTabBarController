@@ -284,6 +284,14 @@ extension CYLTabBarController {
             || control.cyl_tabBarChildViewControllerIndex == (tabBar.items?.count ?? 0) - 1
     }
 
+    /// [EN] Whether `control` is the button of any "More" on the bar, UIKit's included: none of them has a tab card.
+    /// [CN] `control` 是否为栏上任意「更多」的按钮（含 UIKit 的）：它们都没有 Tab 卡片。
+    func cylIsAnyMoreControl(_ control: UIControl) -> Bool {
+        if cylIsLibraryMoreControl(control) { return true }
+        guard cylMoreViewController != nil, !control.cylIsPlusControl() else { return false }
+        return control.cyl_tabBarChildViewControllerIndex == (tabBar.items?.count ?? 0) - 1
+    }
+
     /// [EN] Selects a folded tab with the same checks and reports as a tab on the bar. False when refused.
     /// [CN] 以与栏上 Tab 相同的检查与上报选中一个折叠的 Tab。被拒绝时返回 false。
     @discardableResult

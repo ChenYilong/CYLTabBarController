@@ -133,6 +133,41 @@ final class CYLPlusSymmetryTests: XCTestCase {
         XCTAssertEqual(controller.cyl_selectedIndexIgnoringPlusButton, 4)
     }
 
+    /// [EN] Without symmetric folding the host view leaves UIKit's "More" as the previous release did.
+    /// [CN] 未使用对称布局时，宿主视图对 UIKit 的「更多」保持上一版本的行为。
+    func testHostViewLeavesUIKitsMoreAloneWithoutSymmetricFolding() throws {
+        for withPlusButton in [false, true] {
+            let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
+            let root = UIViewController()
+            window.rootViewController = root
+            window.makeKeyAndVisible()
+            defer { window.isHidden = true }
+            let hostView = CYLTabBarHostView(frame: CGRect(x: 0, y: 744, width: 390, height: 100))
+            root.view.addSubview(hostView)
+            var configuration: [String: Any] = [
+                cylTabBarControllerContext: "symmetry-host-\(withPlusButton)",
+                cylTabBarControllerTabBarItemsAttributes: (0..<6).map { [cylTabBarItemTitle: "T\($0)", cylTabBarItemIdentifier: "t\($0)"] },
+            ]
+            if withPlusButton {
+                configuration[cylTabBarControllerPlusButton] = [cylTabBarItemTitle: "Post",
+                                                                cylTabBarItemImage: UIImage(systemName: "plus.circle") ?? UIImage(),
+                                                                cylPlusButtonKeepsItemsSymmetric: false] as [String: Any]
+            }
+            hostView.configuration = configuration
+            let built = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+                hostView.layoutIfNeeded()
+                return hostView.tabBarController != nil
+            }, object: nil)
+            wait(for: [built], timeout: 30)
+            let controller = try XCTUnwrap(hostView.tabBarController)
+            let more = controller.moreNavigationController
+            XCTAssertNil(controller.cylLibraryMore)
+            XCTAssertFalse(more.isNavigationBarHidden)
+            XCTAssertEqual(hostView.cylTabBarController(controller, shouldSelectViewController: more),
+                           controller.tabBarController(controller, shouldSelect: more))
+        }
+    }
+
     func testTabCardPlacementMatchesTheCaseTable() throws {
         let card = try XCTUnwrap(cases()["card"] as? [String: Any])
         let rows = try XCTUnwrap(card["cases"] as? [[String: Any]])
