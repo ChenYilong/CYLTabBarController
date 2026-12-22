@@ -189,6 +189,15 @@ public protocol CYLPlusButtonSubclassing {
     @objc(alignsTitleWithTabBarItemTitles) optional static func alignsTitleWithTabBarItemTitles() -> Bool
 
     /**
+     * [EN] Whether the tab bar keeps both sides of the plus button equal: the plus button goes to the middle and the tabs that
+     *      do not fit evenly are folded into "More" (docs/PlusButton-Symmetry.md). It has a higher priority than
+     *      `+indexOfPlusButtonInTabBar`: return false to use that index, as in earlier releases. Not implemented: true.
+     * [CN] TabBar 是否保持 PlusButton 两侧相等：PlusButton 位于中间，无法平分的 Tab 收入「更多」（docs/PlusButton-Symmetry.md）。
+     *      优先级高于 `+indexOfPlusButtonInTabBar`：返回 false 时才使用该下标，与以前的版本相同。未实现时为 true。
+     */
+    @objc(keepsTabBarItemsSymmetric) optional static func keepsTabBarItemsSymmetric() -> Bool
+
+    /**
      * FIX: issue #408
      * [EN] The plus button's identifier, like `CYLTabBarItemIdentifier` for the other tabs, e.g. @"plus". Every tab bar
      *      controller's copy of the plus button gets it, so it also works with several tab bar controllers. Read it as

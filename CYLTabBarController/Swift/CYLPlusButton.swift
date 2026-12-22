@@ -681,6 +681,10 @@ final class CYLConfigurationPlusButton: CYLPlusButton, CYLPlusButtonSubclassing 
         cylConfigurationPlusButtonAlignsTitle(attributes: cylConfigurationEntry[cylConfigurationPlusButtonAttributesKey] as? [String: Any])
     }
 
+    static func keepsTabBarItemsSymmetric() -> Bool {
+        cylConfigurationPlusButtonKeepsItemsSymmetric(attributes: cylConfigurationEntry[cylConfigurationPlusButtonAttributesKey] as? [String: Any])
+    }
+
     @objc(cyl_configurationPlusButtonTapped) func configurationPlusButtonTapped() {
         let action = (object_getClass(self) as? CYLConfigurationPlusButton.Type)?.cylConfigurationEntry[cylConfigurationPlusButtonActionKey]
         (action as? (CYLPlusButton) -> Void)?(self)

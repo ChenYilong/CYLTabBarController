@@ -17,7 +17,7 @@
 | 中文 | English |
 |:---|:---|
 | iOS 库的每个公开符号、其注释（英文部分）与 HarmonyOS NEXT（ArkTS / ArkUI）对应接口；尚未实现时为 TODO。液态玻璃相关接口也计入。任务与参考项目见 [Android-Library.md](Android-Library.md) 的任务记录。 | Every public symbol of the iOS library, its comment (English part) and its HarmonyOS NEXT (ArkTS / ArkUI) counterpart; TODO while not implemented. Liquid Glass APIs count too. Task and reference projects: the task log of [Android-Library.md](Android-Library.md). |
-| **完成率：84 / 100**（已实现 1426 / 共 1692 个符号）。每实现一个接口，在 `scripts/harmonyos-api-map.json` 中写入其鸿蒙接口并重新生成本文档。 | **Score: 84 / 100** (1426 of 1692 symbols implemented). For each API implemented, write its HarmonyOS API into `scripts/harmonyos-api-map.json` and regenerate this document. |
+| **完成率：84 / 100**（已实现 1426 / 共 1694 个符号）。每实现一个接口，在 `scripts/harmonyos-api-map.json` 中写入其鸿蒙接口并重新生成本文档。 | **Score: 84 / 100** (1426 of 1694 symbols implemented). For each API implemented, write its HarmonyOS API into `scripts/harmonyos-api-map.json` and regenerate this document. |
 
 
 ### `CYLBadgeView/CAAnimation+CYLBadgeExtention.h`
@@ -357,6 +357,7 @@
 | `+shouldSelectPlusChildViewController` | — | `CYLPlusButton.selectable` (built; emulator check pending / 已编译，模拟器验证待做) |
 | `+tabBarContext` | — | N/A on HarmonyOS: no global plus button registry keyed by tab bar context; each CYLTabBarController instance takes its own `plusButton` (@Prop) / 不适用：没有按 tab bar context 区分的全局加号按钮注册表；每个 CYLTabBarController 实例通过自己的 `plusButton`（@Prop）配置 |
 | `+alignsTitleWithTabBarItemTitles` | — | `CYLPlusButton.alignsTitle` (built; emulator check pending / 已编译，模拟器验证待做) |
+| `+keepsTabBarItemsSymmetric` | Whether the tab bar keeps both sides of the plus button equal; default YES (docs/PlusButton-Symmetry.md). | TODO |
 | `+tabBarItemIdentifier` | — | `CYLPlusButton.identifier` (built; emulator check pending / 已编译，模拟器验证待做) |
 | `-touchableRect` | — | `CYLPlusButton.touchableAreaScale` -> `responseRegion` (cylPlusResponseRegion) (built; emulator check pending / 已编译，模拟器验证待做) |
 | `+selectedContentView` | — | `CYLPlusButton.selectedImage` (the selected look of the plus button) (built; emulator check pending / 已编译，模拟器验证待做) |
@@ -583,6 +584,7 @@
 | `CYLPlusButtonCenterYMultiplier` | — | TODO: no multiplier of the tab bar height; the plus button has `CYLPlusButton.centerYOffset` (CYLPlusButtonCenterYOffset) only / 待做：没有按 TabBar 高度比例的中心位置；只有 `CYLPlusButton.centerYOffset` |
 | `CYLPlusButtonCenterYOffset` | — | `CYLPlusButton.centerYOffset` (built; emulator check pending / 已编译，模拟器验证待做) |
 | `CYLPlusButtonAlignsTitle` | — | `CYLPlusButton.alignsTitle` (built; emulator check pending / 已编译，模拟器验证待做) |
+| `CYLPlusButtonKeepsItemsSymmetric` | — | TODO |
 | `CYLPlusButtonKeepsTitleVisible` | — | TODO: the key is not read; no option to keep the plus button title on Liquid Glass / 待做：未读取该键；没有在液态玻璃下保持加号按钮标题的选项 |
 | `CYLPlusButtonShowsSelection` | — | `CYLPlusButton.selectable` (built; emulator check pending / 已编译，模拟器验证待做) |
 | `CYLPlusButtonSize` | — | TODO: `CYLTabBarManifest` writes CYLPlusButtonSize but `CYLTabBarConfiguration.plusButtonWithConfiguration` reads only `CYLPlusButtonImageSize` (`CYLPlusButton.imageSize`), so the size is lost / 待做：`CYLTabBarManifest` 写入 CYLPlusButtonSize，但 `plusButtonWithConfiguration` 只读取 `CYLPlusButtonImageSize`，尺寸丢失 |

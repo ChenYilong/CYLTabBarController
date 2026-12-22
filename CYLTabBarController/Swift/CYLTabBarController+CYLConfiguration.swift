@@ -548,7 +548,7 @@ enum CYLConfigurationValues {
         for key in [cylPlusButtonSize, cylPlusButtonImageSize] {
             attributes[key] = value[key].flatMap { sizeValue($0, key: key) }
         }
-        for key in [cylPlusButtonAlignsTitle, cylPlusButtonKeepsTitleVisible, cylPlusButtonShowsSelection] {
+        for key in [cylPlusButtonAlignsTitle, cylPlusButtonKeepsItemsSymmetric, cylPlusButtonKeepsTitleVisible, cylPlusButtonShowsSelection] {
             attributes[key] = value[key].flatMap { boolValue($0) }
         }
         for key in [cylTabBarItemIdentifier, cylTabBarItemPageIdentifier] {

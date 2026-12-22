@@ -1,5 +1,5 @@
 {
- "source": "Public API of the Objective-C headers at 1fddee2 (2026-11-12), the commit before the Swift migration began; generated once from those headers (with the comments of scripts/harmonyos-api-map.py). The Public API rule forbids removing any of these symbols. Later public symbols whose declarations moved into Swift are appended (2026-11-13: -cyl_moveBadgeToCurrentTabButtonIfNeeded; 2026-11-24: CYLTabBarController tabBarItemAnimationLoops and -cyl_playAllTabBarItemAnimations, moved to CYLTabBarController.swift).",
+ "source": "Public API of the Objective-C headers at 1fddee2 (2026-11-12), the commit before the Swift migration began; generated once from those headers (with the comments of scripts/harmonyos-api-map.py). The Public API rule forbids removing any of these symbols. Later public symbols whose declarations moved into Swift are appended (2026-11-13: -cyl_moveBadgeToCurrentTabButtonIfNeeded; 2026-11-24: CYLTabBarController tabBarItemAnimationLoops and -cyl_playAllTabBarItemAnimations, moved to CYLTabBarController.swift; 2026-12-22: +keepsTabBarItemsSymmetric and CYLPlusButtonKeepsItemsSymmetric, new in Swift).",
  "symbols": [
   {
    "header": "CYLTabBarController/CYLBadgeView/CAAnimation+CYLBadgeExtention.h",
@@ -1949,6 +1949,14 @@
    "header": "CYLTabBarController/CYLPlusButton.h",
    "kind": "method",
    "owner": "",
+   "name": "+keepsTabBarItemsSymmetric",
+   "key": "+keepsTabBarItemsSymmetric",
+   "comment": "Whether the tab bar keeps both sides of the plus button equal; default YES (docs/PlusButton-Symmetry.md)."
+  },
+  {
+   "header": "CYLTabBarController/CYLPlusButton.h",
+   "kind": "method",
+   "owner": "",
    "name": "+tabBarItemIdentifier",
    "key": "+tabBarItemIdentifier",
    "comment": ""
@@ -3551,6 +3559,14 @@
    "owner": "",
    "name": "CYLPlusButtonAlignsTitle",
    "key": "CYLPlusButtonAlignsTitle",
+   "comment": ""
+  },
+  {
+   "header": "CYLTabBarController/CYLTabBarController.h",
+   "kind": "constant",
+   "owner": "",
+   "name": "CYLPlusButtonKeepsItemsSymmetric",
+   "key": "CYLPlusButtonKeepsItemsSymmetric",
    "comment": ""
   },
   {
