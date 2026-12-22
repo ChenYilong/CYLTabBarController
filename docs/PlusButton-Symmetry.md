@@ -126,7 +126,7 @@ the background image, and its Android interface default is false.
 Symmetry applies only with a PlusButton. `N` is the number of the app's tabs, without the PlusButton. `C` is the
 number of items the platform's bar can show beside the PlusButton. "More" counts as one of those items.
 
-1. `N < 2`: unchanged.
+1. `N < 2`: no folding, the PlusButton is at `floor(N / 2)`, and a requested index is ignored as everywhere else.
 2. `N` even and `N <= C`: every tab shows and the PlusButton is at `N / 2`.
 3. Otherwise: `V` is the largest even number not above `min(N, C)`. The first `V - 1` tabs show, then "More" with the
    rest (always two tabs or more), and the PlusButton is at `V / 2`.
@@ -158,23 +158,27 @@ from the subclass or from the key, lets these act:
 
 | Platform | Custom index |
 |:---|:---|
-| iOS | `+indexOfPlusButtonInTabBar`, key `CYLPlusButtonIndexInTabBar` |
-| Android | `indexOfPlusButtonInTabBar()`, key `CYLPlusButtonIndexInTabBar`, and the `tabCount / 2` that the configuration path injects for a PlusButton page (`CYLConfigurationPlusButton.kt:205-209`) |
+| iOS | `+indexOfPlusButtonInTabBar`, key `CYLPlusButtonIndexInTabBar`, the `tabs / 2` that the configuration path injects for a PlusButton page (`CYLTabBarController+CYLSetUp.swift:120-121`), and the manifest's index (`CYLTabBarManifest.swift:657-658`) |
+| Android | `indexOfPlusButtonInTabBar()`, key `CYLPlusButtonIndexInTabBar`, and the `tabCount / 2` that the configuration path injects for a PlusButton page (`CYLConfigurationPlusButton.kt:205-209`), and the manifest's index (`CYLTabBarManifest.kt:382`) |
 | HarmonyOS | `CYLPlusButton.index`, key `CYLPlusButtonIndexInTabBar`, and the index its manifest path writes (`CYLTabBarManifest.ets:566`) |
-| Mini Program | key `CYLPlusButtonIndexInTabBar` (`cyl_configuration.js:726`) |
-| React Native, Flutter | the `index` prop and field |
+| Mini Program | key `CYLPlusButtonIndexInTabBar`, else `floor(tabs / 2)` (`cyl_configuration.js:726`, `:735-737`) |
+| React Native, Flutter | the `index` prop and field (`CyltabbarView.native.tsx:64`, `:349`; `cyl_tab_bar.dart:119`, `:149`) |
 
 Every reader of the index goes through the layout function: iOS `cylPlusSlotIndex`
 (`CYLTabBarController+CYLPlusSlot.swift:118-126`) and `cylTabBarPlusButtonIndex`
 (`CYLTabBar+CYLImplementation.swift:1160`), Android `indexForTabbarItemsCount` (`CYLPlusButton.kt:523-530`) and
 `plusButtonIndex()`, HarmonyOS `cylSlots` (`CYLTabBarController.ets:1537`).
 
-Two iOS DEBUG assertions ask for a custom index: an odd tab count without one
-(`CYLPlusButton+CYLImplementation.swift:2387-2391`) and a PlusButton page without one (`:1616-1624`). Under true neither
-fires.
+Messages that assume the old layout stay silent under true:
+
+- The two iOS DEBUG assertions that ask for a custom index: an odd tab count without one
+  (`CYLPlusButton+CYLImplementation.swift:2387-2391`) and a PlusButton page without one (`:1616-1624`).
+- Android's warning for the same cases (`CYLPlusButton.kt:526-528`).
+- The iOS DEBUG notice `cylMoreTabNotice`, which tells the app to use at most four tabs
+  (`CYLTabBarController+CYLPlusSlot.swift:185-210`).
 
 False restores the previous release. The previous release ignores a custom index on iOS Liquid Glass
-(`CYLTabBarController+CYLPlusSlot.swift:120`), so on iOS Liquid Glass false changes nothing.
+(`CYLTabBarController+CYLPlusSlot.swift:120`), so on iOS Liquid Glass false does not make the custom index act.
 
 ## Table
 
@@ -182,8 +186,8 @@ False restores the previous release. The previous release ignores a custom index
 
 | N | `C` = 4 or 5 | No limit |
 |:---|:---|:---|
-| 0 | unchanged | unchanged |
-| 1 | unchanged | unchanged |
+| 0 | + | + |
+| 1 | + t0 | + t0 |
 | 2 | t0 + t1 | t0 + t1 |
 | 3 | t0 + More(t1,t2) | t0 + More(t1,t2) |
 | 4 | t0 t1 + t2 t3 | t0 t1 + t2 t3 |
@@ -272,8 +276,9 @@ Release note wording. The method returns true by default, so an app with a PlusB
 - **iOS classic style without a PlusButton page, five or more tabs:** the bar shows three tabs and "More".
 - **Android, odd counts:** three tabs (today 1|2) and five tabs without a PlusButton page (today 2|3, no "More") now
   fold. The remote configuration example (three tabs and a PlusButton) becomes one tab, the PlusButton and "More" of two.
-- **Android, six or seven tabs with a PlusButton page from a configuration:** today 3|1 by reading (the configuration
-  path injects the index from all tabs); now 2|2. A button registered without an index already shows 2|2.
+- **Six or seven tabs with a PlusButton page from a configuration, on Android and in iOS classic and FlatDesign:** today
+  3|1 by reading (the configuration path injects the index from all tabs); now 2|2. On Android a button registered
+  without an index already shows 2|2.
 - **Slot widths:** slots that were sized by title width or weight become mirrored.
 - **Raw iOS indexes that include the slot** can change: `viewControllers`, `selectedIndex`, the index passed to the
   double tap block, `tabChanged(toSelectedIndex:)` and a tab control's `cyl_tabBarChildViewControllerIndex`. Use
@@ -320,7 +325,15 @@ Read from the code, not run. Paths are under `CYLTabBarController/Swift/`.
 
 Judge the two library "More" designs on Liquid Glass first, because UIKit lays out the platter there: (A) the library
 hands UIKit only the visible items and a "More" item and keeps the folded view controllers itself; (B) UIKit keeps the
-view controllers and the library draws its own "More" over the fifth item. Neither is chosen. Read the limits in
+view controllers and the library draws its own "More" over the fifth item.
+
+| Question | (A) UIKit gets the visible items only | (B) library "More" over UIKit's fifth item |
+|:---|:---|:---|
+| Does UIKit add its own "More"? | No: at most five view controllers, the slot included | Yes above five. With three tabs there are four view controllers and no fifth item, so (B) alone cannot serve them |
+| Who places the slot that the PlusButton follows? | the library puts the placeholder at `V / 2`; UIKit lays it out | the same, among UIKit's first four items |
+| Can `selectedViewController` return the folded tab? | yes, as CYL's stored value (`CYLTabBarController.swift:361-374`), if the setter's guard and the lookup use the app's full list | yes, the tab stays in UIKit's list and the getter returns the stored value; unverified what UIKit selects |
+
+Neither design is chosen, and both need a simulator run. Read the limits in
 [PlusButton-Slot.md](PlusButton-Slot.md) first: UIKit makes a long title's button wider and shifts every later slot. The
 1 px criterion on glass is not promised until a simulator run, which waits for the Mac worker.
 
@@ -438,6 +451,9 @@ Request: the requirement above (the owner's words, restated in English). Branch
 
 - 2026-12-22, third commit: the custom index never acts while true (owner); names, default mechanism, centring, wide
   screens, work per platform. Static reading only.
+
+- 2026-12-22, later commits: shared case table and its check script; rule 1 ignores the custom index below two tabs;
+  iOS and manifest index paths, silent messages and the Liquid Glass design comparison added.
 
 - [ ] Layout function and shared table, per platform
 - [ ] "More" on every platform that lacks one; the iOS three tab mechanism

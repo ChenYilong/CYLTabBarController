@@ -13,7 +13,7 @@ const CAPACITIES = [4, 5, null];
 const range = (from, to) => Array.from({ length: Math.max(0, to - from) }, (_, i) => from + i);
 
 function layout(n, capacity) {
-  if (n < 2) return { unchanged: true };
+  if (n < 2) return { visible: range(0, n), more: [], plusIndex: Math.floor(n / 2) };
   const limit = capacity === null ? n : Math.min(n, capacity);
   if (n % 2 === 0 && limit === n) return { visible: range(0, n), more: [], plusIndex: n / 2 };
   const v = limit - (limit % 2);
@@ -40,7 +40,6 @@ for (const style of cases.styles) {
 
 // The doc's table: | N | `C` = 4 or 5 | No limit |
 function cell(row) {
-  if (row.unchanged) return 'unchanged';
   const names = row.visible.map((i) => `t${i}`);
   if (row.more.length) {
     const first = row.more[0];
