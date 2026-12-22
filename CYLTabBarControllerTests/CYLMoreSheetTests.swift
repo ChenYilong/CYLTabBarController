@@ -304,6 +304,25 @@ final class CYLMoreSheetTests: XCTestCase {
         XCTAssertTrue(sheet.tableView(sheet.tableView, shouldHighlightRowAt: IndexPath(row: 1, section: 0)))
     }
 
+    func testABadgeKeepsTheGripOfAMovableRow() throws {
+        let controller = shownController(tabCount: 8)
+        let tabs = controller.cylViewControllersIgnoringPlusButton()
+        tabs[0].cylRememberBadge(true)
+        tabs[1].cylRememberBadge(true)
+        let sheet = try present(controller)
+        XCTAssertTrue(sheet.tableView.isEditing)
+        let movable = sheet.tableView(sheet.tableView, cellForRowAt: IndexPath(row: 1, section: 0))
+        XCTAssertNil(movable.editingAccessoryView)
+        XCTAssertNil(movable.accessoryView)
+        let content = try XCTUnwrap(movable.contentConfiguration as? UIListContentConfiguration)
+        XCTAssertEqual(content.secondaryAttributedText?.string, "●")
+        let locked = sheet.tableView(sheet.tableView, cellForRowAt: IndexPath(row: 0, section: 0))
+        XCTAssertNotNil(locked.editingAccessoryView)
+        XCTAssertFalse(locked.accessoryView === locked.editingAccessoryView)
+        let lockedContent = try XCTUnwrap(locked.contentConfiguration as? UIListContentConfiguration)
+        XCTAssertTrue(lockedContent.secondaryAttributedText?.string.hasPrefix("● ") == true)
+    }
+
     func testSwitchingReorderingOffWhileOpenDropsTheNewOrder() throws {
         let controller = shownController(tabCount: 8)
         let sheet = try present(controller)
@@ -343,15 +362,17 @@ final class CYLMoreSheetTests: XCTestCase {
         // [CN] 选中的 Tab 与移动的行：栏到折叠、折叠到栏、始终折叠。
         for scenario in 0..<3 {
             let controller = shownController(tabCount: 8)
-            let spy = SelectionSpy()
-            controller.delegate = spy
             let tabs = controller.cylViewControllersIgnoringPlusButton()
             let slots = 8 - (try XCTUnwrap(controller.cylLibraryMore).tabs.count)
             let chosen = [1, 6, 7][scenario]
             controller.selectedViewController = tabs[chosen]
             RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.3))
+            // [EN] Attached after the setup: Liquid Glass reports a selection made in code. [CN] 在初始设置之后挂载：液态玻璃会上报代码选中。
+            let spy = SelectionSpy()
+            controller.delegate = spy
             let first = try XCTUnwrap(tabs[0] as? CountingViewController)
             first.appearances = 0
+            first.appearanceStack = []
             let sheet = try present(controller)
             let moves = [(1, slots + 1), (slots + 1 + (6 - slots), 1), (1, 2)]
             let (source, destination) = moves[scenario]
@@ -361,8 +382,10 @@ final class CYLMoreSheetTests: XCTestCase {
             RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.3))
             XCTAssertNotEqual(identifiers(of: controller), titles(0..<8, prefix: "t"), "scenario \(scenario)")
             XCTAssertTrue(controller.selectedViewController === tabs[chosen], "scenario \(scenario)")
-            XCTAssertEqual(first.appearances, 0, "scenario \(scenario)")
-            XCTAssertEqual(spy.asked.count + spy.selected.count + spy.controls, 0, "scenario \(scenario)")
+            XCTAssertEqual(first.appearances, 0, "scenario \(scenario): \(first.appearanceStack.joined(separator: "\n"))")
+            XCTAssertEqual(spy.asked.count, 0, "scenario \(scenario)")
+            XCTAssertEqual(spy.selected.count, 0, "scenario \(scenario)")
+            XCTAssertEqual(spy.controls, 0, "scenario \(scenario)")
         }
     }
 
@@ -505,11 +528,13 @@ private final class FakeScreen {
 private final class CountingViewController: UIViewController {
     var moves = 0
     var appearances = 0
+    var appearanceStack: [String] = []
     var page = ""
 
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
         appearances += 1
+        appearanceStack = Array(Thread.callStackSymbols.prefix(25))
     }
 
     override func willMove(toParent parent: UIViewController?) {

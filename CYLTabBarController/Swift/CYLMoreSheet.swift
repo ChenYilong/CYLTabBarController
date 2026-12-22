@@ -399,35 +399,35 @@ final class CYLMoreSheetViewController: UIViewController, UITableViewDataSource,
         var configuration = cell.defaultContentConfiguration()
         configuration.text = tab.tabBarItem.title ?? tab.cyl_tabBarItemIdentifier
         configuration.image = tab.tabBarItem.image
-        configuration.secondaryText = isLocked ? cylLocalizedString("已固定") : nil
-        cell.contentConfiguration = configuration
-        var marks: [UIView] = []
+        // [EN] The badge dot is part of the content: an editing accessory would take the place of the row's grip.
+        // [CN] 角标圆点是内容的一部分：编辑附件视图会占用该行拖动手柄的位置。
+        let pinned = isLocked ? cylLocalizedString("已固定") : nil
         if tab.cylHasRememberedBadge {
-            let dot = UIView()
-            dot.backgroundColor = .systemRed
-            dot.layer.cornerRadius = 4
-            dot.widthAnchor.constraint(equalToConstant: 8).isActive = true
-            dot.heightAnchor.constraint(equalToConstant: 8).isActive = true
-            marks.append(dot)
-            cell.accessibilityValue = cylBadgeAccessibilityDescriptionEntryPoint((tab.tabBarItem.badgeValue ?? "") as NSString) as String?
-        }
-        if isLocked {
-            let lock = UIImageView(image: UIImage(systemName: "lock.fill"))
-            lock.tintColor = .secondaryLabel
-            marks.append(lock)
-        }
-        if !marks.isEmpty {
-            let stack = UIStackView(arrangedSubviews: marks)
-            stack.spacing = 8
-            stack.alignment = .center
-            stack.frame = CGRect(origin: .zero, size: stack.systemLayoutSizeFitting(UIView.layoutFittingCompressedSize))
-            cell.accessoryView = stack
-            // [EN] A table in editing mode shows only the editing accessory. [CN] 编辑模式下表格只显示编辑附件视图。
-            if tableView.isEditing {
-                cell.editingAccessoryView = stack
+            let text = NSMutableAttributedString(string: "●", attributes: [.foregroundColor: UIColor.systemRed])
+            if let pinned {
+                text.append(NSAttributedString(string: " " + pinned, attributes: [.foregroundColor: UIColor.secondaryLabel]))
+            } else {
+                configuration.prefersSideBySideTextAndSecondaryText = true
             }
+            configuration.secondaryAttributedText = text
+            cell.accessibilityValue = cylBadgeAccessibilityDescriptionEntryPoint((tab.tabBarItem.badgeValue ?? "") as NSString) as String?
+        } else {
+            configuration.secondaryText = pinned
+        }
+        cell.contentConfiguration = configuration
+        if isLocked {
+            // [EN] One view per slot; a table in editing mode shows only the editing accessory.
+            // [CN] 每个位置各用一个视图；编辑模式下表格只显示编辑附件视图。
+            cell.accessoryView = cylLockMark()
+            cell.editingAccessoryView = cylLockMark()
         }
         return cell
+    }
+
+    private func cylLockMark() -> UIImageView {
+        let lock = UIImageView(image: UIImage(systemName: "lock.fill"))
+        lock.tintColor = .secondaryLabel
+        return lock
     }
 
     /// [EN] The divider row is not selectable. [CN] 分隔行不可选中。
@@ -661,10 +661,13 @@ extension CYLTabBarController {
             }
             more.replaceTabs(folded)
             cylPrivate.cylReplaceTabBarItemsAttributesStorage(newAttributes)
-            // [EN] A selected tab that leaves the bar: select "More" first, so UIKit never picks a tab of its own.
-            // [CN] 选中的 Tab 将离开栏时先选中「更多」，避免 UIKit 自行选中其他 Tab。
-            if let selected, folded.contains(where: { $0 === selected }), !wasFolded.contains(ObjectIdentifier(selected)) {
+            // [EN] A selected tab that ends folded: "More" is the selection while UIKit reloads. UIKit reads the getter, and a
+            //      folded tab is not in its list, so it would show the first tab. The selection is restored below.
+            // [CN] 选中的 Tab 最终处于折叠状态时：UIKit 刷新期间以「更多」为选中项。UIKit 会读取 getter，而折叠 Tab 不在其列表中，
+            //      否则会显示第一个 Tab。下面再恢复选中项。
+            if let selected, folded.contains(where: { $0 === selected }) {
                 super.selectedViewController = more
+                cylPrivate.cylSetSelectedViewControllerStorage(more)
             }
             cylTabSetupStorage.cylSetViewControllersStorage(nil)
             super.setViewControllers(newAll.filter { !more.folds($0) } + [more], animated: false)
