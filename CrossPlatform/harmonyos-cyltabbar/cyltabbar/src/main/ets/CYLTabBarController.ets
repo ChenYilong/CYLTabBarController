@@ -2514,6 +2514,10 @@ export struct CYLTabBarController {
           ? new CYLLiquidGlassCapsuleModifier(this.cylGlassTintColor(), this.cylGlassRowHeight(), 3, this.cylIsDarkBar())
           : cyl_tabBarStyleModifier(this.tabBarStyleType, this.barTintColor, this.tabBarHeight, this.barBackgroundImage, this.cylIsDarkBar()))
         .padding({ left: this.itemEdgeInsets.left, right: this.itemEdgeInsets.right })
+        // [EN] The minimized ball takes the click when the pages run under the bar: the container lets touches through to the pages (Transparent), so without this a
+        //      click on the ball also tapped the row under it. The ball alone blocks (the capsule, the default mode and every other style keep the container's rule).
+        // [CN] 页面在 TabBar 下方时，缩小成球的 TabBar 接收点击：容器让触摸穿透到页面（Transparent），否则点击球时其下的行也会被点到。只有球阻断（胶囊、默认模式与其他样式沿用容器的规则）。
+        .hitTestBehavior(this.cylGlassMinimized() && this.drawsPagesUnderTabBar ? HitTestMode.Block : HitTestMode.Default)
         .expandSafeArea(this.tabBarStyleType === CYLTabBarStyleType.LiquidGlass ? [] : [SafeAreaType.SYSTEM], [SafeAreaEdge.BOTTOM])
         .id('cyl-tab-bar')
         }
