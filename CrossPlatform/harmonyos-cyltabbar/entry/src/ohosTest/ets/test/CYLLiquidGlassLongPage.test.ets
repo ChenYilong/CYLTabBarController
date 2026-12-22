@@ -874,5 +874,64 @@ export default function cylLiquidGlassLongPageTest() {
       expect(tappedBeside !== '0').assertTrue();
       done();
     });
+    // [EN] The capsule keeps its designed fill after a touch (round 18): the fill of `cyl-tab-bar` is read at launch, after a click on the selected tab, after a click on another tab, after minimizing and after expanding,
+    //      and must equal the launch fill and never be fully transparent. Before the single-writer fix the Row chain wrote Transparent again at the first tap and the fill stayed `#00000000`. One case per colour mode
+    //      and option state (each stays under the 15 s limit); the colour mode is the app's `cyl_colorMode`, restored afterwards.
+    // [CN] 胶囊在触摸之后保持设计的填充（第 18 轮）：在启动时、点击已选中的 Tab 后、点击另一个 Tab 后、缩小后与展开后读取 `cyl-tab-bar` 的填充，必须与启动时相同且不得完全透明。单一写入者修复之前，Row 链在第一次点击时再次写入
+    //      Transparent，填充一直是 `#00000000`。每种颜色模式与选项状态一个用例（各自不超过 15 秒限制）；颜色模式为 App 的 `cyl_colorMode`，之后恢复。
+    for (const mode of ['light', 'dark']) {
+      for (const under of [false, true]) {
+        it(`the glass capsule keeps its fill after a tap and after minimize: ${mode}, pages under the bar ${under ? 'on' : 'off'}`, 0, async (done: Function) => {
+          const before: string | undefined = AppStorage.get<string>('cyl_colorMode');
+          AppStorage.setOrCreate('cyl_colorMode', mode);
+          const fills: string[] = [];
+          try {
+            const driver = await cylReopenLongPage();
+            await cylReset(driver, 'LiquidGlass', false, false, 'home');
+            await cylSetSwitch(driver, 'cyl-lg-under', under);
+            await driver.delayMs(800);
+            const read = async (step: string): Promise<void> => {
+              const uiContext: UIContext = AppStorage.get<UIContext>('cylTestUIContext')!;
+              const info: string = JSON.stringify(uiContext.getFrameNodeById('cyl-tab-bar')?.getInspectorInfo());
+              const match: RegExpMatchArray | null = info.match(/"backgroundColor":"(#[0-9A-Fa-f]+)"/);
+              const fill: string = match === null ? 'none' : match[1];
+              fills.push(fill);
+              console.info(`[CYLLiquidGlassLongPage] capsule fill ${mode} option ${under}: ${step} ${fill}`);
+            };
+            await read('launch');
+            await (await cylFind(driver, 'cyl-tab-home')).click();
+            await driver.delayMs(600);
+            await read('after a click on the selected tab');
+            await (await cylFind(driver, 'cyl-tab-video')).click();
+            await driver.delayMs(600);
+            await read('after a click on another tab');
+            // [EN] The switches live on the Home page: back to it before minimizing. [CN] 开关在首页上：缩小之前回到首页。
+            await (await cylFind(driver, 'cyl-tab-home')).click();
+            await driver.delayMs(600);
+            await read('back on the first tab');
+            await cylSetSwitch(driver, 'cyl-lg-minimize', true);
+            const page: Rect = await (await cylFind(driver, 'cyl-lg-scroll')).getBounds();
+            await driver.swipe(40, page.top + 800, 40, page.top + 100, 2000);
+            await driver.delayMs(1000);
+            await read('minimized');
+            await driver.swipe(40, page.top + 100, 40, page.top + 800, 2000);
+            await driver.delayMs(1000);
+            await read('expanded');
+          } finally {
+            // [EN] The colour mode key is what it was (absent stays absent): the other cases read it. [CN] 颜色模式键恢复原状（原本不存在则删除）：其他用例会读取它。
+            if (before === undefined) {
+              AppStorage.delete('cyl_colorMode');
+            } else {
+              AppStorage.setOrCreate('cyl_colorMode', before);
+            }
+          }
+          for (const fill of fills) {
+            expect(fill === fills[0]).assertTrue();
+            expect(fill.endsWith('00000000') || fill === '#00000000').assertFalse();
+          }
+          done();
+        });
+      }
+    }
   });
 }
