@@ -10,7 +10,7 @@
 
 <!-- binding:end -->
 
-Status, by area. Nothing here is in any release, and no person has run the device steps D1 to D17; unit tests run on CI simulators.
+Status, by area. Nothing here is in any release, and no person has run the device steps D1 to D18; unit tests run on CI simulators.
 
 - Layout: iOS implemented, unverified. Android, HarmonyOS, Mini Program: not started.
 - Library "More": iOS implemented, unverified, with the React Native and Flutter iOS host views. Others: not started.
@@ -378,7 +378,7 @@ a row in the test run: its `C`, the two counts and the PlusButton center. Read f
    slot.
 4. False on iOS Liquid Glass still ignores the custom index, as before. Should false make it act there? Default: no
    change on glass.
-5. iOS uses design (A) ([iOS notes](#ios-notes)), unverified on Liquid Glass. Owner: may default true ship before the
+5. Not a separate merge blocker (the rubric cap already needs verified rows). iOS uses design (A) ([iOS notes](#ios-notes)), unverified on Liquid Glass. Owner: may default true ship before the
    simulator run? It turns every three-tab bar with a PlusButton into one tab, the PlusButton and "More" of two. The card has its own
    [open questions](Tab-Card.md#open-questions-for-the-owner).
 6. New code comments follow the repository's bilingual rule: R7 covers the pull request and the documents. Not a merge blocker; question 7 is.
@@ -712,7 +712,7 @@ State of the iOS tests:
 | Case | State |
 |:---|:---|
 | Case table, `C` per style row, previous release rule, ignored index, reload keeps the tab, three and five tabs fold, card placement and layout, late touch on "More" (the handler called directly), supplier order, the delegate supplier, which items take a long press, close paths, the host view with the flag off | unit tests in `CYLPlusSymmetryTests.swift`, run by the iOS unit test job |
-| Taps on "More" and on a folded tab, the card (device steps D1 to D17), badge dot, selected state, launch selection, host view card, demo page | wait for the simulator run |
+| Taps on "More" and on a folded tab, the card (device steps D1 to D18), badge dot, selected state, launch selection, host view card, demo page | wait for the simulator run |
 | 1 px geometry test, default from a configuration file, `tabBarController(_:shouldSelect:)` from a chosen row | no test written |
 | Screens for `N` = 0 to 8, dark mode, long titles, landscape, iPad, right to left | wait for the simulator run |
 

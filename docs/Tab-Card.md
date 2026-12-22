@@ -13,7 +13,7 @@
 One card component per platform, used by a long press on a tab, by the library's "More" item
 ([PlusButton Symmetry](PlusButton-Symmetry.md)) and by the React Native and Flutter host views.
 
-**Status:** iOS: implemented, unverified (unit tests run on CI simulators; no person has run the device steps D1 to D17). The React Native and Flutter iOS host
+**Status:** iOS: implemented, unverified (unit tests run on CI simulators; no person has run the device steps D1 to D18). The React Native and Flutter iOS host
 views open the card from "More" only (implemented, unverified). Android, HarmonyOS and the Mini Program: not started.
 
 Tags: **[M]** measured from the owner's screenshots, **[E]** estimated from their pixels, **[I]** inferred, to confirm on
@@ -67,7 +67,7 @@ The owner's requirement. Where an implementation or a platform differs from the 
    delegate object, iOS selects "More" before the card opens (open questions).
 
 **Scope change, 23 December 2026.** The card is for a long press only. A tap on "More" will present a separate sheet
-with drag to reorder; its specification is not written yet. Where this document says that a tap on "More" opens the
+in which tabs can be reordered; its specification is not written yet. Where this document says that a tap on "More" opens the
 card, or that the card lists the folded tabs, that is superseded; the code still does both until the sheet replaces it.
 The rules of a tap on "More" carry over to the sheet: [Rules for the More sheet](#rules-for-the-more-sheet).
 
@@ -359,7 +359,7 @@ supplier nothing changes. So an app that returns rows for only some tabs loses s
 | Path | With a supplier | Without one (unchanged) | Unverified without a device |
 |:---|:---|:---|:---|
 | Classic `UITabBar` | the recognizer cancels the touch | selects, unless a `didLongPressControl` listener is set | that the cancel stops UIKit's selection |
-| Liquid Glass | UIKit's gesture is cancelled after the report | the same as above | the same, and the lens after the cancel |
+| Liquid Glass | UIKit's gesture is cancelled after the report | the same as above | the same, and the lens after the cancel. The library "More" is cancelled with or without a supplier: the cancel toggles UIKit's gesture, which [TabBarItem gestures](TabBarItem-Gestures.md) links to a reported stutter and freeze (#781) (step D18) |
 | FlatDesign | the recognizer cancels the button's touch | the same as above | that the button's action does not fire |
 | Host views | no supplier exists yet | unchanged | |
 
@@ -448,9 +448,9 @@ object instead of nil.
 |:---|:---|:---|:---|
 | 1. The card fades out (150 ms) and is removed | yes | the same | the same |
 | 2. Login check and custom tap action (#19) | run first; either one stops the choice | the platform's own, same rule | the same |
-| 3. Ask before selecting | `shouldSelect`: the app delegate's, else the controller's | `tabBarController_shouldSelectViewController` | the platform's `shouldSelect`; wrappers: none |
+| 3. Ask before selecting | `shouldSelect`: the app delegate's, else the controller's | `tabBarController_shouldSelectViewController` | HarmonyOS: its `shouldSelect`; Mini Program: none beyond its `loginrequired` check; wrappers: none |
 | 4. Selection | `selectedViewController` returns the folded tab; `cyl_selectedIndexIgnoringPlusButton` its app index | the folded tab is the selected one | the same |
-| 5. Report | `didSelect` to the app delegate; `didSelectControl` not sent: no tab button was tapped | `tabBarController_didSelectViewController` | `didSelect`; wrappers: `onTabSelect(index, identifier)` |
+| 5. Report | `didSelect` to the app delegate; `didSelectControl` not sent: no tab button was tapped | `tabBarController_didSelectViewController` | HarmonyOS: `didSelect`; Mini Program: the `select` event, `index` -1 (proposed); wrappers: `onTabSelect(index, identifier)` |
 
 `index` is the position among the configured tabs, the PlusButton not counted (the Mini Program keeps its slot rule,
 "Proposed API"). On iOS a chosen row is not counted as a tap for the tap and double-tap gestures, because a folded tab
@@ -491,7 +491,7 @@ internal handler directly and sends no touch, so it does not show that a real la
 - An app that sets `delegate` back to nil after the bar is built does not get the library's tap delegate back.
 - A "More" row's identifier is empty for a tab without one; its title falls back to the identifier only when the tab
   item's title is nil, not when it is empty.
-- Taps during the 200 ms opening animation reach no row. A second finger on the veil or card has no rule of its own;
+- Taps during the 200 ms opening animation reach no row (UIKit's default for block animations; unverified). A second finger on the veil or card has no rule of its own;
   other platforms: take the first touch only (proposed).
 
 ## Platform status
@@ -562,6 +562,7 @@ It supplies no disabled row, so for D15 add `isEnabled = false` to one row first
 | D15 | Press a row; a disabled row; keyboard or Full Keyboard Access | pressed fill; 40 % and no action; note what focus and Escape do |
 | D16 | Light mode: sample each role of the colors table | the light colors |
 | D17 | Record the screen while opening and closing | 200 ms in, 150 ms out, the scale from the near corner |
+| D18 | Liquid Glass, no listener and no supplier, 3 tabs: long press the library "More" several times, then drag across the tabs | no card, nothing selected, no stutter, and no `cannot handle … dropping` line in the console |
 
 | Criterion | Check |
 |:---|:---|
@@ -580,7 +581,7 @@ It supplies no disabled row, so for D15 add `isEnabled = false` to one row first
 | Accessibility and motion | D12, D3 (haptic) |
 
 Each platform that gets the card writes its own placement test, which reads the same `card` cases, and tests for the
-supplier order, the close paths and the "More" states, and runs D1 to D17 with its own tools (TalkBack for VoiceOver).
+supplier order, the close paths and the "More" states, and runs D1 to D18 with its own tools (TalkBack for VoiceOver).
 None of those tests exists yet.
 
 Not tested on iOS: what a lifted finger selects, a text size change closing the card, right-to-left row content, a long
