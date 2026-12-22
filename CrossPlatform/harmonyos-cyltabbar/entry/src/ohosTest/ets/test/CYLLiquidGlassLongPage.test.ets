@@ -833,10 +833,10 @@ export default function cylLiquidGlassLongPageTest() {
       done();
     });
 
-    // [EN] The minimized ball takes the touch that starts on it (iOS-like; round 17: the container responds over the ball only while minimized with the option, `cylBallTakesTouch`): a click at its centre must not
-    //      tap the row under it; clicks beside the ball and swipes that start outside it keep reaching the pages. A swipe that starts on the ball is not tested here (it does not scroll the page: documented).
-    // [CN] 缩小成球的 TabBar 接收从它上面开始的触摸（与 iOS 相同；第 17 轮：缩小且开启该选项时，容器只在球上响应，`cylBallTakesTouch`）：点击球心不得点到其下的行；点击球旁边以及从球之外开始的滑动仍传给页面。
-    //      从球上开始的滑动不在此测试（它不会滚动页面，见文档）。
+    // [EN] The minimized ball takes the touch that starts on it (iOS-like): a ball-sized Block layer (`cyl-glass-ball-hit`, `cylBallTakesTouch`) lies under the touch-transparent container; a click at the ball's centre must not
+    //      tap the row under it; clicks beside the ball and swipes that start outside it keep reaching the pages. A swipe that starts on the ball is covered by the case above.
+    // [CN] 缩小成球的 TabBar 接收从它上面开始的触摸（与 iOS 相同）：球大小的 Block 层（`cyl-glass-ball-hit`，`cylBallTakesTouch`）位于触摸透明的容器之下；点击球心不得点到其下的行；点击球旁边以及从球之外开始的滑动仍传给页面。
+    //      从球上开始的滑动由上面的用例覆盖。
     it('the minimized ball takes the click: the row under it is not tapped, a click beside the capsule still reaches its row', 0, async (done: Function) => {
       const driver = await cylReopenLongPage();
       await cylReset(driver, 'LiquidGlass', false, false, 'home');
@@ -874,17 +874,20 @@ export default function cylLiquidGlassLongPageTest() {
       expect(tappedBeside !== '0').assertTrue();
       done();
     });
-    // [EN] The capsule keeps its designed fill after a touch (round 18): the fill of `cyl-tab-bar` is read at launch, after a click on the selected tab, after a click on another tab, after minimizing and after expanding,
+    // [EN] The capsule keeps its designed fill after a touch: the fill of `cyl-tab-bar` is read at launch, after a click on the selected tab, after a click on another tab, after minimizing and after expanding,
     //      and must equal the launch fill and never be fully transparent. Before the single-writer fix the Row chain wrote Transparent again at the first tap and the fill stayed `#00000000`. One case per colour mode
     //      and option state (each stays under the 15 s limit); the colour mode is the app's `cyl_colorMode`, restored afterwards.
-    // [CN] 胶囊在触摸之后保持设计的填充（第 18 轮）：在启动时、点击已选中的 Tab 后、点击另一个 Tab 后、缩小后与展开后读取 `cyl-tab-bar` 的填充，必须与启动时相同且不得完全透明。单一写入者修复之前，Row 链在第一次点击时再次写入
+    // [CN] 胶囊在触摸之后保持设计的填充：在启动时、点击已选中的 Tab 后、点击另一个 Tab 后、缩小后与展开后读取 `cyl-tab-bar` 的填充，必须与启动时相同且不得完全透明。单一写入者修复之前，Row 链在第一次点击时再次写入
     //      Transparent，填充一直是 `#00000000`。每种颜色模式与选项状态一个用例（各自不超过 15 秒限制）；颜色模式为 App 的 `cyl_colorMode`，之后恢复。
     for (const mode of ['light', 'dark']) {
       for (const under of [false, true]) {
         it(`the glass capsule keeps its fill after a tap and after minimize: ${mode}, pages under the bar ${under ? 'on' : 'off'}`, 0, async (done: Function) => {
+          // [EN] The designed fill: dark #C21C1C1E; light #DBFAFAFC, or #C7FAFAFC with the option on (the clearer tint). [CN] 设计的填充：深色 #C21C1C1E；浅色 #DBFAFAFC，开启选项时 #C7FAFAFC（更清透的着色）。
+          const expected: string = mode === 'dark' ? '#C21C1C1E' : (under ? '#C7FAFAFC' : '#DBFAFAFC');
           const before: string | undefined = AppStorage.get<string>('cyl_colorMode');
           AppStorage.setOrCreate('cyl_colorMode', mode);
           const fills: string[] = [];
+          const steps: string[] = [];
           try {
             const driver = await cylReopenLongPage();
             await cylReset(driver, 'LiquidGlass', false, false, 'home');
@@ -894,11 +897,13 @@ export default function cylLiquidGlassLongPageTest() {
               const uiContext: UIContext = AppStorage.get<UIContext>('cylTestUIContext')!;
               const info: string = JSON.stringify(uiContext.getFrameNodeById('cyl-tab-bar')?.getInspectorInfo());
               const match: RegExpMatchArray | null = info.match(/"backgroundColor":"(#[0-9A-Fa-f]+)"/);
-              const fill: string = match === null ? 'none' : match[1];
+              expect(match !== null).assertTrue();
+              const fill: string = match === null ? '' : match[1].toUpperCase();
               fills.push(fill);
+              steps.push(step);
               console.info(`[CYLLiquidGlassLongPage] capsule fill ${mode} option ${under}: ${step} ${fill}`);
             };
-            await read('launch');
+            await read('after the reset');
             await (await cylFind(driver, 'cyl-tab-home')).click();
             await driver.delayMs(600);
             await read('after a click on the selected tab');
@@ -909,25 +914,39 @@ export default function cylLiquidGlassLongPageTest() {
             await (await cylFind(driver, 'cyl-tab-home')).click();
             await driver.delayMs(600);
             await read('back on the first tab');
+            const expandedHeight: number = await cylBarContainerHeightVp(driver);
             await cylSetSwitch(driver, 'cyl-lg-minimize', true);
             const page: Rect = await (await cylFind(driver, 'cyl-lg-scroll')).getBounds();
-            await driver.swipe(40, page.top + 800, 40, page.top + 100, 2000);
-            await driver.delayMs(1000);
+            // [EN] Precondition as in the ball case: the bar container really shrank (retry the swipe up to 3 times). [CN] 前置条件与球用例相同：TabBar 容器确实缩小了（最多重试 3 次滑动）。
+            let height: number = expandedHeight;
+            for (let i = 0; i < 3 && expandedHeight - height < 10; i++) {
+              await driver.swipe(40, page.top + 800, 40, page.top + 100, 2000);
+              await driver.delayMs(1000);
+              height = await cylBarContainerHeightVp(driver);
+            }
+            expect(expandedHeight - height >= 10).assertTrue();
             await read('minimized');
-            await driver.swipe(40, page.top + 100, 40, page.top + 800, 2000);
-            await driver.delayMs(1000);
+            for (let i = 0; i < 3 && Math.abs(height - expandedHeight) > 1; i++) {
+              await driver.swipe(40, page.top + 100, 40, page.top + 800, 2000);
+              await driver.delayMs(1000);
+              height = await cylBarContainerHeightVp(driver);
+            }
+            expect(Math.abs(height - expandedHeight) <= 1).assertTrue();
             await read('expanded');
           } finally {
-            // [EN] The colour mode key is what it was (absent stays absent): the other cases read it. [CN] 颜色模式键恢复原状（原本不存在则删除）：其他用例会读取它。
+            // [EN] The colour mode key goes back: its old value, or 'light' when it was absent (`AppStorage.delete` returns false while a subscriber of the key lives, and the other cases read the key). [CN] 颜色模式键恢复：旧值；原本不存在则为 'light'（键仍有订阅者时 `AppStorage.delete` 返回 false，而其他用例会读取该键）。
             if (before === undefined) {
-              AppStorage.delete('cyl_colorMode');
+              if (!AppStorage.delete('cyl_colorMode')) {
+                AppStorage.setOrCreate('cyl_colorMode', 'light');
+              }
             } else {
               AppStorage.setOrCreate('cyl_colorMode', before);
             }
           }
-          for (const fill of fills) {
-            expect(fill === fills[0]).assertTrue();
-            expect(fill.endsWith('00000000') || fill === '#00000000').assertFalse();
+          expect(fills.length).assertEqual(6);
+          for (let i = 0; i < fills.length; i++) {
+            console.info(`[CYLLiquidGlassLongPage] capsule fill check ${steps[i]} ${fills[i]} expected ${expected}`);
+            expect(fills[i]).assertEqual(expected);
           }
           done();
         });
