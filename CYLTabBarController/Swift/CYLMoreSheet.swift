@@ -87,26 +87,22 @@ extension CYLTabBarController {
     }
 
     /**
-     [EN] The one rule for a tab's identifier: a value set on the view controller (when `assigned`), else
-          `CYLTabBarItemIdentifier` in its attributes. Never the default of `cyl_tabBarItemIdentifier`, which depends on the
-          tab's position. All nil when the attributes do not match the tabs one to one. At launch `assigned` is false: the
-          setup of a tab writes that value from the attributes, after this is read.
-     [CN] 取 Tab 标识的唯一规则：`assigned` 时取设置在控制器上的值，否则取属性中的 `CYLTabBarItemIdentifier`。绝不使用
-          `cyl_tabBarItemIdentifier` 的默认值（它取决于 Tab 的位置）。属性与 Tab 数量不一致时全部为 nil。启动时 `assigned` 为 false：
-          该值在读取之后才由 Tab 的设置过程从属性写入。
+     [EN] The one rule for a tab's identifier: `CYLTabBarItemIdentifier` in its attributes. A value set only on the view
+          controller is not used (the sheet, the launch and the later sets must read the same source), nor is the default of
+          `cyl_tabBarItemIdentifier`, which depends on the tab's position. All nil when the attributes do not match the tabs
+          one to one.
+     [CN] 取 Tab 标识的唯一规则：属性中的 `CYLTabBarItemIdentifier`。只设置在控制器上的值不使用（面板、启动与之后的设置必须读取同一来源），
+          `cyl_tabBarItemIdentifier` 的默认值也不使用（它取决于 Tab 的位置）。属性与 Tab 数量不一致时全部为 nil。
      */
-    func cylTabIdentifiers(of tabs: [UIViewController], attributes: [[AnyHashable: Any]], assigned: Bool) -> [String?] {
+    func cylTabIdentifiers(of tabs: [UIViewController], attributes: [[AnyHashable: Any]]) -> [String?] {
         guard attributes.count == tabs.count else { return tabs.map { _ in nil } }
-        return zip(tabs, attributes).map { tab, entry in
-            let value = assigned ? objc_getAssociatedObject(tab, CYLViewControllerTabBarKeys.tabBarItemIdentifier) as? String : nil
-            return value ?? entry[cylTabBarItemIdentifier] as? String
-        }
+        return attributes.map { $0[cylTabBarItemIdentifier] as? String }
     }
 
     /// [EN] The identifiers of the displayed tabs. [CN] 当前显示的各 Tab 的标识。
     func cylExplicitTabIdentifiers() -> [String?] {
         cylTabIdentifiers(of: cylViewControllersByRemovingPlusSlot(viewControllers),
-                          attributes: cylTabBarItemsAttributesByRemovingPlusSlot(tabBarItemsAttributes) ?? [], assigned: true)
+                          attributes: cylTabBarItemsAttributesByRemovingPlusSlot(tabBarItemsAttributes) ?? [])
     }
 
     /// [EN] The identifiers of the displayed tabs, in the app's own order. [CN] 当前各 Tab 的标识，按 App 自身顺序排列。
@@ -459,7 +455,7 @@ extension CYLTabBarController {
             isChanged = true
         }
         state.appTabs = tabs
-        state.appIdentifiers = cylTabIdentifiers(of: tabs, attributes: attributes, assigned: false)
+        state.appIdentifiers = cylTabIdentifiers(of: tabs, attributes: attributes)
         state.writtenAttributes = nil
         if state.reorderingEnabled, CYLTabOrder.eligible(state.appIdentifiers),
            let layout = cylSymmetricPlusLayout(forTabCount: tabs.count), layout.hasMore {

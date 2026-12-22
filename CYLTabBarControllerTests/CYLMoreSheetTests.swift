@@ -79,7 +79,11 @@ final class CYLMoreSheetTests: XCTestCase {
             let controller = shownController()
             let tabs = controller.cylViewControllersIgnoringPlusButton()
             if repeats {
-                tabs[2].cyl_tabBarItemIdentifier = "t1"
+                controller.tabBarItemsAttributes = controller.tabBarItemsAttributes.map { attributes in
+                    var entry = attributes
+                    if entry[cylTabBarItemIdentifier] as? String == "t2" { entry[cylTabBarItemIdentifier] = "t1" }
+                    return entry
+                }
             } else {
                 // [EN] Tabs of one class without explicit identifiers. [CN] 同一类且没有显式标识的 Tab。
                 for tab in tabs {
@@ -101,6 +105,23 @@ final class CYLMoreSheetTests: XCTestCase {
             sheet.doneTapped()
             waitUntil("dismissed") { self.screen.shown == nil }
         }
+    }
+
+    func testIdentifiersOnTheControllersOnlyGiveAPlainList() throws {
+        let controller = shownController()
+        controller.tabBarItemsAttributes = controller.tabBarItemsAttributes.map { attributes in
+            attributes.filter { $0.key != AnyHashable(cylTabBarItemIdentifier) }
+        }
+        for (index, tab) in controller.cylViewControllersIgnoringPlusButton().enumerated() {
+            tab.cyl_tabBarItemIdentifier = "own\(index)"
+        }
+        var writes = 0
+        controller.cylMoreSheetState.store.write = { _, _ in writes += 1 }
+        let sheet = try present(controller)
+        XCTAssertEqual(sheet.order, [])
+        XCTAssertFalse(sheet.tableView.isEditing)
+        sheet.doneTapped()
+        XCTAssertEqual(writes, 0)
     }
 
     func testEveryWayOutFinishesOnce() throws {
