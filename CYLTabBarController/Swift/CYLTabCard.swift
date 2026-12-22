@@ -307,7 +307,9 @@ extension CYLTabBarController {
     /// [CN] 在 `anchor`（窗口坐标）上方显示卡片。没有窗口、没有行或已有卡片时返回 false。
     @discardableResult
     func cylPresentTabCard(_ items: [CYLTabCardItem], anchor: CGRect, onClose: (() -> Void)? = nil) -> Bool {
-        guard !items.isEmpty, let window = view.window, cylPresentedTabCard == nil else { return false }
+        guard !items.isEmpty, let window = view.window, cylPresentedTabCard == nil,
+              // [EN] No room above the control (a bar at the top): no card. [CN] 控件上方没有空间（TabBar 在顶部）时不显示卡片。
+              anchor.minY - CYLTabCardMetrics.gap - CYLTabCardMetrics.topMargin > window.safeAreaInsets.top else { return false }
         let bar = tabBar.convert(tabBar.bounds, to: window)
         let card = CYLTabCardView(items: items, anchor: anchor, barFrame: bar, onClose: onClose ?? {})
         card.frame = window.bounds

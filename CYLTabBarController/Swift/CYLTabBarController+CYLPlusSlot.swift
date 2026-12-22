@@ -279,8 +279,9 @@ extension CYLTabBarController {
 
     /// [EN] Whether `control` is the button of the library "More": the bar's last item. [CN] `control` 是否为库「更多」的按钮：栏上最后一项。
     func cylIsLibraryMoreControl(_ control: UIControl) -> Bool {
-        cylLibraryMore != nil && !control.cylIsPlusControl()
-            && control.cyl_tabBarChildViewControllerIndex == (tabBar.items?.count ?? 0) - 1
+        guard let more = cylLibraryMore, !control.cylIsPlusControl() else { return false }
+        return control === more.cyl_tabButton || control === more.tabBarItem.cyl_tabButton
+            || control.cyl_tabBarChildViewControllerIndex == (tabBar.items?.count ?? 0) - 1
     }
 
     /// [EN] Selects a folded tab with the same checks and reports as a tab on the bar. False when refused.
