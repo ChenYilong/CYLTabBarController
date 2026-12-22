@@ -110,9 +110,9 @@ enum CYLTabOrder {
         return move(order, from: from, to: target, slots: slots, locked: locked)
     }
 
-    /// [EN] The row a dragged row (its top at `top`) takes, from the row heights; for a hand-written drag.
-    /// [CN] 按行高计算被拖动行（顶部在 `top`）应占的行；供手写拖动使用。
-    static func target(heights: [Double], splitIndex: Int, locked: Int, from: Int, top: Double) -> Int {
+    /// [EN] The row a dragged row (its top at `top`) takes, from the row heights; for a hand-written drag. `splitIndex` is nil without a divider.
+    /// [CN] 按行高计算被拖动行（顶部在 `top`）应占的行；供手写拖动使用。没有分隔行时 `splitIndex` 为 nil。
+    static func target(heights: [Double], splitIndex: Int?, locked: Int, from: Int, top: Double) -> Int {
         var edge = 0.0
         var best = from
         for (index, height) in heights.enumerated() {

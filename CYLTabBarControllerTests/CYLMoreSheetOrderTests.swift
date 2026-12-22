@@ -118,7 +118,9 @@ final class CYLMoreSheetOrderTests: XCTestCase {
         for item in try group("target") {
             let heights = try XCTUnwrap(item["heights"] as? [NSNumber]).map { $0.doubleValue }
             let from = try int(item, "from")
-            let to = CYLTabOrder.target(heights: heights, splitIndex: try int(item, "splitIndex"), locked: try int(item, "locked"),
+            // [EN] Null without a divider, never missing. [CN] 没有分隔行时为 null，但不能缺失。
+            XCTAssertNotNil(item["splitIndex"], "\(item["id"] ?? "")")
+            let to = CYLTabOrder.target(heights: heights, splitIndex: item["splitIndex"] as? Int, locked: try int(item, "locked"),
                                         from: from, top: try XCTUnwrap(item["top"] as? NSNumber).doubleValue)
             XCTAssertEqual(to, try int(item, "expected"), "\(item["id"] ?? "")")
             XCTAssertEqual(CYLTabOrder.move(try strings(item, "order"), from: from, to: to, slots: try int(item, "slots"),
