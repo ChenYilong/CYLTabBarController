@@ -5,6 +5,7 @@
 //  Copyright © 2018 https://github.com/ChenYilong . All rights reserved.
 //
 
+import CYLTabBarController
 import UIKit
 
 class ConnectionViewController: UIViewController {
@@ -12,6 +13,14 @@ class ConnectionViewController: UIViewController {
         super.viewDidLoad()
 
         view.backgroundColor = UIColor.blue
+
+        let button = UIButton(configuration: .filled(), primaryAction: UIAction(title: "Symmetric PlusButton demo") { [weak self] _ in
+            self?.navigationController?.pushViewController(PlusSymmetryDemoViewController(), animated: true)
+        })
+        button.translatesAutoresizingMaskIntoConstraints = false
+        view.addSubview(button)
+        NSLayoutConstraint.activate([button.centerXAnchor.constraint(equalTo: view.centerXAnchor),
+                                     button.centerYAnchor.constraint(equalTo: view.centerYAnchor)])
     }
 
     override func didReceiveMemoryWarning() {
@@ -28,4 +37,111 @@ class ConnectionViewController: UIViewController {
          // Pass the selected object to the new view controller.
      }
      */
+}
+
+// [EN] `+keepsTabBarItemsSymmetric` (docs/PlusButton-Symmetry.md): choose the tab count, the requested PlusButton index,
+//      symmetry on or off and a PlusButton page, then show a tab bar built from them. Each tab bar has its own context, so
+//      the app's own PlusButton is not touched.
+// [CN] `+keepsTabBarItemsSymmetric`（docs/PlusButton-Symmetry.md）：选择 Tab 数量、请求的 PlusButton 下标、是否保持对称、
+//      是否有 PlusButton 页面，然后显示按这些值构建的 TabBar。每个 TabBar 使用自己的 context，不影响 App 自己的 PlusButton。
+final class PlusSymmetryDemoViewController: UITableViewController {
+    private let countStepper = UIStepper()
+    private let indexControl = UISegmentedControl(items: ["First", "Middle", "Last"])
+    private let symmetricSwitch = UISwitch()
+    private let pageSwitch = UISwitch()
+    private let countCell = UITableViewCell(style: .value1, reuseIdentifier: nil)
+    private var tabCount: Int { Int(countStepper.value) }
+
+    init() {
+        super.init(style: .insetGrouped)
+        title = "Symmetric PlusButton"
+        hidesBottomBarWhenPushed = true
+    }
+
+    required init?(coder: NSCoder) {
+        fatalError("PlusSymmetryDemoViewController is created in code only")
+    }
+
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        countStepper.minimumValue = 2
+        countStepper.maximumValue = 7
+        countStepper.value = 4
+        countStepper.accessibilityLabel = "Tab count"
+        countStepper.addAction(UIAction { [weak self] _ in self?.updateCount() }, for: .valueChanged)
+        indexControl.selectedSegmentIndex = 1
+        indexControl.accessibilityLabel = "Requested PlusButton index"
+        symmetricSwitch.isOn = true
+        symmetricSwitch.accessibilityLabel = "Keep items symmetric"
+        pageSwitch.accessibilityLabel = "PlusButton has its own page"
+        updateCount()
+    }
+
+    private func updateCount() {
+        countCell.textLabel?.text = "Tabs"
+        countCell.detailTextLabel?.text = "\(tabCount)"
+    }
+
+    override func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
+        5
+    }
+
+    override func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
+        if indexPath.row == 0 {
+            countCell.accessoryView = countStepper
+            countCell.selectionStyle = .none
+            return countCell
+        }
+        let cell = UITableViewCell(style: .default, reuseIdentifier: nil)
+        let rows: [(String, UIView)] = [("Index", indexControl), ("Symmetric", symmetricSwitch), ("PlusButton page", pageSwitch)]
+        if indexPath.row <= rows.count {
+            let (title, control) = rows[indexPath.row - 1]
+            cell.textLabel?.text = title
+            cell.accessoryView = control
+            cell.selectionStyle = .none
+        } else {
+            cell.textLabel?.text = "Show tab bar"
+            cell.textLabel?.textColor = view.tintColor
+            cell.accessibilityTraits = .button
+        }
+        return cell
+    }
+
+    override func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
+        tableView.deselectRow(at: indexPath, animated: true)
+        guard indexPath.row == 4 else { return }
+        let controller = makeTabBarController()
+        controller.modalPresentationStyle = .fullScreen
+        present(controller, animated: true)
+    }
+
+    private func makeTabBarController() -> CYLTabBarController {
+        let count = tabCount
+        let tabs: [[String: Any]] = (0..<count).map {
+            [cylTabBarItemIdentifier: "t\($0)", cylTabBarItemPageIdentifier: "t\($0)", cylTabBarItemTitle: "T\($0)",
+             cylTabBarItemImage: UIImage(systemName: "\($0).circle") ?? UIImage()]
+        }
+        var plusButton: [String: Any] = [cylTabBarItemTitle: "Post",
+                                         cylTabBarItemImage: UIImage(systemName: "plus.circle.fill") ?? UIImage(),
+                                         cylPlusButtonKeepsItemsSymmetric: symmetricSwitch.isOn,
+                                         cylPlusButtonIndexInTabBar: [0, count / 2, count][max(indexControl.selectedSegmentIndex, 0)]]
+        if pageSwitch.isOn {
+            plusButton[cylTabBarItemPageIdentifier] = "post"
+        }
+        let resolver: @convention(block) (String, [String: Any]) -> UIViewController? = { identifier, _ in
+            let page = UIViewController()
+            page.view.backgroundColor = .systemBackground
+            page.navigationItem.title = identifier
+            page.navigationItem.rightBarButtonItem = UIBarButtonItem(systemItem: .close, primaryAction: UIAction { [weak page] _ in
+                page?.presentingViewController?.dismiss(animated: true)
+            })
+            return UINavigationController(rootViewController: page)
+        }
+        return CYLTabBarController(configuration: [
+            cylTabBarControllerContext: UUID().uuidString,
+            cylTabBarControllerTabBarItemsAttributes: tabs,
+            cylTabBarControllerPageResolver: resolver,
+            cylTabBarControllerPlusButton: plusButton,
+        ])
+    }
 }
