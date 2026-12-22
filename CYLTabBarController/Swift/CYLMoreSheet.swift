@@ -166,7 +166,7 @@ extension CYLTabBarController {
         }
         let identifiers = cylExplicitTabIdentifiers()
         let appIdentifiers = cylAppOrderIdentifiers()
-        guard CYLTabOrder.eligible(identifiers), let layout = cylSymmetricPlusLayout(forTabCount: tabs.count) else {
+        guard CYLTabOrder.eligible(identifiers) else {
             #if DEBUG
             print("CYLTabBarController: the More sheet cannot reorder: every tab needs its own explicit identifier.")
             #endif
@@ -174,7 +174,8 @@ extension CYLTabBarController {
         }
         let displayed = identifiers.compactMap { $0 }
         let current = appIdentifiers.compactMap { $0 }
-        let slots = CYLTabOrder.slotsFor(layout: layout)
+        // [EN] The installed "More" decides the bar's slots, not the current size class. [CN] 栏位数以已安装的「更多」为准，而非当前尺寸类别。
+        let slots = tabs.count - folded.count
         let locked = CYLTabOrder.effectiveLocked(CYLMoreSheetKeys.lockedCount, slots: slots, count: current.count)
         // [EN] The list starts as the bar shows it, stored or not. [CN] 列表初始顺序即栏上当前顺序，与是否存储无关。
         return .reorderable(.init(tabs: Dictionary(uniqueKeysWithValues: zip(displayed, tabs)), current: current,
@@ -561,13 +562,12 @@ extension CYLTabBarController {
 
     /// [EN] After the switch or the key changes, and on reset. [CN] 开关或 key 变化后调用。
     func cylRefreshTabOrder() {
-        guard cylLibraryMore != nil, cylPresentedMoreSheet == nil else { return }
+        guard let more = cylLibraryMore, cylPresentedMoreSheet == nil else { return }
         let state = cylMoreSheetState
         let identifiers = cylAppOrderIdentifiers()
-        guard CYLTabOrder.eligible(identifiers),
-              let layout = cylSymmetricPlusLayout(forTabCount: identifiers.count), layout.hasMore else { return }
+        guard CYLTabOrder.eligible(identifiers) else { return }
         let current = identifiers.compactMap { $0 }
-        let locked = CYLTabOrder.effectiveLocked(CYLMoreSheetKeys.lockedCount, slots: CYLTabOrder.slotsFor(layout: layout),
+        let locked = CYLTabOrder.effectiveLocked(CYLMoreSheetKeys.lockedCount, slots: current.count - more.tabs.count,
                                                  count: current.count)
         let saved = state.reorderingEnabled ? state.store.savedOrder(forKey: state.storageKey) : nil
         cylShowTabOrder(CYLTabOrder.decode(saved: saved, current: current, locked: locked))
@@ -593,7 +593,10 @@ extension CYLTabBarController {
         let attributes = cylTabBarItemsAttributesByRemovingPlusSlot(tabBarItemsAttributes) ?? []
         let positions = order.compactMap { identifiers.firstIndex(of: $0) }
         guard let more = cylLibraryMore, order != identifiers, positions.count == tabs.count, identifiers.count == tabs.count,
-              attributes.count == tabs.count, let layout = cylSymmetricPlusLayout(forTabCount: tabs.count), layout.hasMore else { return }
+              attributes.count == tabs.count, let layout = cylSymmetricPlusLayout(forTabCount: tabs.count),
+              // [EN] A layout that no longer matches the installed "More" (a size class change) leaves the bar as it is.
+              // [CN] 布局与已安装的「更多」不再一致（尺寸类别变化）时，栏保持不变。
+              layout.more.count == more.tabs.count else { return }
         let target = positions.map { tabs[$0] }
         let targetAttributes = positions.map { attributes[$0] }
         let folded = layout.more.map { target[$0] }

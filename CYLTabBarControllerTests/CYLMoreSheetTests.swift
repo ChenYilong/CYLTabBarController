@@ -277,6 +277,24 @@ final class CYLMoreSheetTests: XCTestCase {
         assertPaired(controller)
     }
 
+    func testASizeClassChangeKeepsTheInstalledFoldCount() throws {
+        guard #available(iOS 17.0, *) else { throw XCTSkip("needs trait overrides") }
+        let controller = shownController(tabCount: 7)
+        var writes = 0
+        controller.cylMoreSheetState.store.write = { _, _ in writes += 1 }
+        let folded = try XCTUnwrap(controller.cylLibraryMore).tabs.count
+        controller.traitOverrides.horizontalSizeClass = .regular
+        controller.updateTraitsIfNeeded()
+        XCTAssertNotEqual(controller.cylSymmetricPlusLayout(forTabCount: 7)?.more.count, folded)
+        let sheet = try present(controller)
+        XCTAssertEqual(sheet.rows.firstIndex(of: .split), 7 - folded)
+        sheet.tableView(sheet.tableView, moveRowAt: IndexPath(row: 1, section: 0), to: IndexPath(row: 8 - folded, section: 0))
+        sheet.doneTapped()
+        XCTAssertEqual(writes, 1, "the order is kept")
+        XCTAssertEqual(identifiers(of: controller), titles(0..<7, prefix: "t"), "the bar is left as it is")
+        XCTAssertEqual(controller.cylLibraryMore?.tabs.count, folded)
+    }
+
     // MARK: - [EN] Helpers [CN] 辅助
 
     private func titles(_ range: Range<Int>, prefix: String) -> [String] {
