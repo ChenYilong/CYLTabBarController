@@ -354,8 +354,9 @@ What CI tests of each criterion. CI runs unit tests on an iOS simulator without 
 Unit tests: `CYLMoreSheetOrderTests` (the case file, the store) and `CYLMoreSheetTests` (presenting, a chosen row, the
 plain list, every way out, the divider, the apply after closing, the saved order when tabs are set or reloaded, reset and the
 switch). The test bundle has no host app, so most tests stand in for UIKit's
-presentation with a fake screen. One test presents for real and is skipped when the host cannot complete it: presenting,
-dismissing and the swipe stay unverified until the device steps.
+presentation with a fake screen. One test presents for real and is skipped when the host cannot complete it, as it was on
+CI: presenting, dismissing and the swipe stay unverified until the device steps. The E15 test calls the "More" page's
+`viewDidAppear` itself.
 
 Device steps, none run:
 

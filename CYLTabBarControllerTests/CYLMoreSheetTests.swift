@@ -628,6 +628,10 @@ final class CYLMoreSheetTests: XCTestCase {
         controller.delegate = spy
         let more = try XCTUnwrap(controller.cylLibraryMore)
         controller.selectedViewController = more
+        XCTAssertTrue(controller.selectedViewController === more)
+        // [EN] The test host delivers no finished appearance, so the test calls it; that UIKit does is device step M3.
+        // [CN] 测试宿主不会完成显示过程，因此由测试调用；UIKit 是否调用由真机步骤 M3 验证。
+        more.viewDidAppear(false)
         waitUntil("sheet") { controller.cylPresentedMoreSheet != nil }
         let asked = spy.asked.count
         let selected = spy.selected.count
