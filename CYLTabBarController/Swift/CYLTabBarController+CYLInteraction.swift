@@ -1434,7 +1434,7 @@ extension CYLTabBarController {
             cylSendDidSelectControl(reportedControl)
         }
         cylSetNeedsApplyTabBarItemAnimationTintColors()
-        guard shouldSelectViewController, let control else {
+        guard shouldSelectViewController, let control, cylExistingMoreSheetState?.isApplying != true else {
             return
         }
         // [EN] A tap plays the tab's animated images (they rest until played). [CN] 点击播放该 Tab 的动图（播放前保持静止）。

@@ -261,7 +261,9 @@ extension CYLTabBarController {
         if cylIsLottieEnabled(), !isChildViewControllerPlusButton, selectedViewController?.cyl_isPlaceholder != true,
            let control, let item = viewController?.tabBarItem {
             cylAddLottieImage(withControl: control, lottieURL: item.cyl_tabBarItemAnimationURL,
-                                         lottieSizeValue: item.cyl_tabBarItemAnimationSizeValue, animation: true)
+                                         lottieSizeValue: item.cyl_tabBarItemAnimationSizeValue,
+                                         // [EN] Restoring the selection after a reorder plays nothing again. [CN] 重排后恢复选中项时不重播。
+                                         animation: cylExistingMoreSheetState?.isApplying != true)
         }
     }
 

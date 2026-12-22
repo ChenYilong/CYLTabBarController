@@ -265,6 +265,67 @@ final class CYLMoreSheetTests: XCTestCase {
         assertPaired(controller)
     }
 
+    func testResetReportsOnlyAChange() throws {
+        for explicit in [true, false] {
+            let controller = shownController(tabCount: 8)
+            if !explicit {
+                controller.tabBarItemsAttributes = controller.tabBarItemsAttributes.map { attributes in
+                    attributes.filter { $0.key != AnyHashable(cylTabBarItemIdentifier) }
+                }
+            }
+            var reports = 0
+            controller.didReorderTabsBlock = { _, _ in reports += 1 }
+            controller.resetTabOrder()
+            XCTAssertEqual(reports, 0, "explicit \(explicit)")
+        }
+    }
+
+    func testResetWithTheSheetOpenAppliesAfterTheDismissal() throws {
+        let controller = shownController(tabCount: 8)
+        var stored: String? = "[\"t0\",\"t7\"]"
+        controller.cylMoreSheetState.store = CYLTabOrderStore(read: { _ in stored }, write: { stored = $1 })
+        controller.viewControllers = controller.cylViewControllersIgnoringPlusButton()
+        var reports: [[String]] = []
+        controller.didReorderTabsBlock = { reports.append($1) }
+        _ = try present(controller)
+        controller.resetTabOrder()
+        XCTAssertNil(screen.shown)
+        XCTAssertNil(stored)
+        XCTAssertEqual(identifiers(of: controller), titles(0..<8, prefix: "t"))
+        XCTAssertEqual(reports, [titles(0..<8, prefix: "t")])
+    }
+
+    func testTheDividerRowCannotBeSelected() throws {
+        let controller = shownController(tabCount: 8)
+        let sheet = try present(controller)
+        let split = IndexPath(row: try XCTUnwrap(sheet.rows.firstIndex(of: .split)), section: 0)
+        XCTAssertFalse(sheet.tableView(sheet.tableView, shouldHighlightRowAt: split))
+        XCTAssertNil(sheet.tableView(sheet.tableView, willSelectRowAt: split))
+        XCTAssertTrue(sheet.tableView(sheet.tableView, shouldHighlightRowAt: IndexPath(row: 1, section: 0)))
+    }
+
+    func testSwitchingReorderingOffWhileOpenDropsTheNewOrder() throws {
+        let controller = shownController(tabCount: 8)
+        let sheet = try present(controller)
+        sheet.tableView(sheet.tableView, moveRowAt: IndexPath(row: 1, section: 0), to: IndexPath(row: 4, section: 0))
+        XCTAssertNotEqual(sheet.order, titles(0..<8, prefix: "t"))
+        controller.moreSheetReorderingEnabled = false
+        sheet.doneTapped()
+        XCTAssertEqual(identifiers(of: controller), titles(0..<8, prefix: "t"))
+    }
+
+    func testTabsSetAgainWhileOpenShowTheSavedOrder() throws {
+        let controller = shownController(tabCount: 8)
+        var stored: String?
+        controller.cylMoreSheetState.store = CYLTabOrderStore(read: { _ in stored }, write: { stored = $1 })
+        let tabs = controller.cylViewControllersIgnoringPlusButton()
+        let sheet = try present(controller)
+        sheet.tableView(sheet.tableView, moveRowAt: IndexPath(row: 1, section: 0), to: IndexPath(row: 4, section: 0))
+        controller.viewControllers = tabs
+        XCTAssertEqual(identifiers(of: controller), sheet.order)
+        assertPaired(controller)
+    }
+
     func testTheSwitchOffKeepsTheAppOrder() throws {
         let controller = shownController(tabCount: 8)
         let tabs = controller.cylViewControllersIgnoringPlusButton()
@@ -424,14 +485,19 @@ final class CYLMoreSheetTests: XCTestCase {
 /// [EN] One presented controller; dismissal completes at once. [CN] 记录一个弹出的控制器；关闭立即完成。
 private final class FakeScreen {
     var shown: UIViewController?
+    private var presenter: UIViewController?
 
     var replacement: CYLMoreSheetScreen {
         CYLMoreSheetScreen(presented: { [self] _ in shown },
-                           present: { [self] _, presented in shown = presented },
+                           present: { [self] host, presented in
+                               presenter = host
+                               shown = presented
+                           },
                            dismiss: { [self] _, completion in
                                shown = nil
                                completion()
-                           })
+                           },
+                           presenting: { [self] controller in controller === shown ? presenter : nil })
     }
 }
 

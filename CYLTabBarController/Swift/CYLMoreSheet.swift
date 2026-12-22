@@ -23,6 +23,7 @@ struct CYLMoreSheetScreen {
     var presented: (UIViewController) -> UIViewController? = { $0.presentedViewController }
     var present: (UIViewController, UIViewController) -> Void = { $0.present($1, animated: true) }
     var dismiss: (UIViewController, @escaping () -> Void) -> Void = { $0.dismiss(animated: true, completion: $1) }
+    var presenting: (UIViewController) -> UIViewController? = { $0.presentingViewController }
 }
 
 /**
@@ -44,9 +45,12 @@ final class CYLMoreSheetState {
     /// [EN] The reordered attributes the library last wrote; nil while the bar shows the app's own order.
     /// [CN] 库最近一次写入的重排属性；栏上显示 App 自身顺序时为 nil。
     var writtenAttributes: [[AnyHashable: Any]]?
-    /// [EN] True while the library itself sets the tabs again or restores the selection: nothing is captured or reported.
-    /// [CN] 库自身重新设置 Tab 或恢复选中期间为 true：不记录、不上报。
-    var isApplying = false
+    /// [EN] Counts the library's own settings of the tabs or the selection: meanwhile nothing is captured or reported.
+    /// [CN] 库自身设置 Tab 或选中项的层数：期间不记录、不上报。
+    var applyingDepth = 0
+    var isApplying: Bool { applyingDepth > 0 }
+    /// [EN] The switch or the key changed while the sheet was open. [CN] 面板打开期间开关或 key 发生了变化。
+    var needsRefresh = false
     /// [EN] Called after a row of the card opened by a long press on "More" selects its tab (the host views).
     /// [CN] 长按「更多」打开的卡片中某行选中 Tab 后调用（宿主视图使用）。
     var didChooseFromCard: ((UIViewController) -> Void)?
@@ -134,8 +138,12 @@ extension CYLTabBarController {
         sheet.onFinish = { [weak self, weak sheet] chosen in
             guard let self else { return }
             // [EN] The new order first, also when no row was chosen. [CN] 先应用新顺序，未选行时也一样。
-            if let sheet, !sheet.isDiscarded, case .reorderable(let model) = sheet.content {
-                self.cylApplySheetOrder(model)
+            if let sheet, !sheet.isDiscarded {
+                if self.cylMoreSheetState.needsRefresh {
+                    self.cylRefreshTabOrder(sheetIsGone: true)
+                } else if case .reorderable(let model) = sheet.content {
+                    self.cylApplySheetOrder(model)
+                }
             }
             guard let chosen, self.selectedViewController !== chosen,
                   (self.viewControllers ?? []).contains(where: { $0 === chosen }),
@@ -149,7 +157,7 @@ extension CYLTabBarController {
             presentation.prefersGrabberVisible = true
         }
         navigation.presentationController?.delegate = sheet
-        sheet.presenter = presenter
+        cylMoreSheetState.needsRefresh = false
         screen.present(presenter, navigation)
     }
 
@@ -206,7 +214,6 @@ final class CYLMoreSheetViewController: UIViewController, UITableViewDataSource,
 
     let tableView = UITableView(frame: .zero, style: .insetGrouped)
     private(set) weak var owner: CYLTabBarController?
-    weak var presenter: UIViewController?
     private(set) var content: Content
     private(set) var rows: [CYLMoreSheetRow] = []
     /// [EN] Runs once, after the sheet is gone, with the chosen tab if a row was tapped. [CN] 面板消失后执行一次，点击行时带所选 Tab。
@@ -265,9 +272,11 @@ final class CYLMoreSheetViewController: UIViewController, UITableViewDataSource,
     }
 
     private func close(choosing tab: UIViewController?) {
-        guard !isClosing, let presenter, let screen = owner?.cylMoreSheetState.screen else { return }
+        // [EN] Not while something else is already dismissing the sheet. [CN] 面板正在被关闭时不再重复关闭。
+        guard !isClosing, let navigation = navigationController, !navigation.isBeingDismissed,
+              let screen = owner?.cylMoreSheetState.screen, let presenting = screen.presenting(navigation) else { return }
         isClosing = true
-        screen.dismiss(presenter) { [self] in finish(chosen: tab) }
+        screen.dismiss(presenting) { [self] in finish(chosen: tab) }
     }
 
     /// [EN] The one end of every way out. [CN] 所有关闭途径的唯一出口。
@@ -421,6 +430,15 @@ final class CYLMoreSheetViewController: UIViewController, UITableViewDataSource,
         return cell
     }
 
+    /// [EN] The divider row is not selectable. [CN] 分隔行不可选中。
+    func tableView(_ tableView: UITableView, shouldHighlightRowAt indexPath: IndexPath) -> Bool {
+        tab(at: indexPath.row) != nil
+    }
+
+    func tableView(_ tableView: UITableView, willSelectRowAt indexPath: IndexPath) -> IndexPath? {
+        tab(at: indexPath.row) == nil ? nil : indexPath
+    }
+
     func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
         tableView.deselectRow(at: indexPath, animated: true)
         guard let tab = tab(at: indexPath.row) else { return }
@@ -555,15 +573,20 @@ extension CYLTabBarController {
         let shown = cylViewControllersByRemovingPlusSlot(viewControllers)
         let identifiers = cylAppOrderIdentifiers()
         let current = identifiers.compactMap { $0 }
-        guard Set(shown.map(ObjectIdentifier.init)) == Set(model.tabs.values.map(ObjectIdentifier.init)),
+        guard cylMoreSheetState.reorderingEnabled, Set(shown.map(ObjectIdentifier.init)) == Set(model.tabs.values.map(ObjectIdentifier.init)),
               CYLTabOrder.eligible(identifiers), Set(current) == Set(model.current) else { return }
         cylShowTabOrder(CYLTabOrder.decode(saved: model.order, current: current, locked: model.locked))
     }
 
-    /// [EN] After the switch or the key changes, and on reset. [CN] 开关或 key 变化后调用。
-    func cylRefreshTabOrder() {
-        guard let more = cylLibraryMore, cylPresentedMoreSheet == nil else { return }
+    /// [EN] After the switch or the key changes; while the sheet is open, once it is gone. [CN] 开关或 key 变化后调用；面板打开时在其关闭后执行。
+    func cylRefreshTabOrder(sheetIsGone: Bool = false) {
         let state = cylMoreSheetState
+        if !sheetIsGone, cylPresentedMoreSheet != nil {
+            state.needsRefresh = true
+            return
+        }
+        state.needsRefresh = false
+        guard let more = cylLibraryMore else { return }
         let identifiers = cylAppOrderIdentifiers()
         guard CYLTabOrder.eligible(identifiers) else { return }
         let current = identifiers.compactMap { $0 }
@@ -592,7 +615,7 @@ extension CYLTabBarController {
         let identifiers = cylExplicitTabIdentifiers().compactMap { $0 }
         let attributes = cylTabBarItemsAttributesByRemovingPlusSlot(tabBarItemsAttributes) ?? []
         let positions = order.compactMap { identifiers.firstIndex(of: $0) }
-        guard let more = cylLibraryMore, order != identifiers, positions.count == tabs.count, identifiers.count == tabs.count,
+        guard !state.isApplying, let more = cylLibraryMore, order != identifiers, positions.count == tabs.count, identifiers.count == tabs.count,
               attributes.count == tabs.count, let layout = cylSymmetricPlusLayout(forTabCount: tabs.count),
               // [EN] A layout that no longer matches the installed "More" (a size class change) leaves the bar as it is.
               // [CN] 布局与已安装的「更多」不再一致（尺寸类别变化）时，栏保持不变。
@@ -608,8 +631,8 @@ extension CYLTabBarController {
             badges[ObjectIdentifier(tab)] = tab.cyl_badge?.text ?? ""
             tab.cylRememberBadge(true)
         }
-        state.isApplying = true
-        defer { state.isApplying = false }
+        state.applyingDepth += 1
+        defer { state.applyingDepth -= 1 }
         let isAppOrder = target.count == state.appTabs.count && zip(target, state.appTabs).allSatisfy { $0 === $1 }
         state.writtenAttributes = isAppOrder ? nil : targetAttributes
 
@@ -723,17 +746,33 @@ extension CYLTabBarController {
         set { cylMoreSheetState.didReorderTabsBlock = newValue }
     }
 
-    /// [EN] Clears the saved order, shows the app's own and reports it once. [CN] 清除已保存的顺序，恢复 App 自身顺序并回调一次。
+    /**
+     * [EN] Clears the saved order and shows the app's own. Reported once, and only when a saved order existed or the bar
+     *      showed another order. With the sheet open, after it is dismissed.
+     * [CN] 清除已保存的顺序并恢复 App 自身顺序。仅当存在已保存顺序或栏上顺序不同时回调一次。面板打开时在其关闭后执行。
+     */
     @objc(cyl_resetTabOrder)
     public func resetTabOrder() {
         let state = cylMoreSheetState
-        if let sheet = cylPresentedMoreSheet {
-            sheet.isDiscarded = true
-            sheet.presentingViewController?.dismiss(animated: true)
-        }
+        let hadSavedOrder = state.store.savedOrder(forKey: state.storageKey) != nil
         state.store.save(nil, forKey: state.storageKey)
-        let current = cylAppOrderIdentifiers().compactMap { $0 }
-        cylShowTabOrder(current)
-        cylReportReorder(current)
+        let show = { [weak self] in
+            guard let self else { return }
+            let identifiers = self.cylAppOrderIdentifiers()
+            guard CYLTabOrder.eligible(identifiers) else { return }
+            let isReordered = self.cylExplicitTabIdentifiers() != identifiers
+            let current = identifiers.compactMap { $0 }
+            self.cylShowTabOrder(current)
+            if hadSavedOrder || isReordered {
+                self.cylReportReorder(current)
+            }
+        }
+        if let sheet = cylPresentedMoreSheet, let navigation = sheet.navigationController,
+           let presenting = state.screen.presenting(navigation) {
+            sheet.isDiscarded = true
+            state.screen.dismiss(presenting, show)
+        } else {
+            show()
+        }
     }
 }
