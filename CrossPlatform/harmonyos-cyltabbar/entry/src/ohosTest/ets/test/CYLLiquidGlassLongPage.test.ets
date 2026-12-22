@@ -814,7 +814,8 @@ export default function cylLiquidGlassLongPageTest() {
       await cylReset(driver, 'LiquidGlass', false, false, 'home');
       await cylSetSwitch(driver, 'cyl-lg-under', true);
       await cylSetSwitch(driver, 'cyl-lg-minimize', true);
-      await cylScrollToEnd(driver, 'cyl-lg-scroll');
+      // [EN] One swipe only: at the end of the page the end padding sits under the ball and there is no row to tap there. [CN] 只滑动一次：页面末尾时球下方是末尾内边距，没有可点击的行。
+      await cylScrollToEnd(driver, 'cyl-lg-scroll', 1);
       const collapsedHeight: number = (await (await cylFind(driver, 'cyl-tab-bar-container')).getBounds()).top;
       const ball: Rect = await (await cylFind(driver, 'cyl-tab-bar')).getBounds();
       const x: number = Math.round((ball.left + ball.right) / 2);
