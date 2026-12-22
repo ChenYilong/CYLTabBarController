@@ -59,7 +59,8 @@ export type CYLTabBarPlusButton = {
    */
   titleFont?: string | number;
   /**
-   * Its place among the tabs (default: the middle).
+   * Its place among the tabs. It acts only when `keepsItemsSymmetric` is false: while that is true (the default) the
+   * index is ignored and the button sits in the middle.
    */
   index?: number;
   /**
@@ -71,6 +72,11 @@ export type CYLTabBarPlusButton = {
    * Whether the title lines up with the tab titles (default: with a title and no background image).
    */
   alignsTitle?: boolean;
+  /**
+   * Keeps the bar symmetric around the plus button: as many items on each side, extra tabs folding into "More" (default: true).
+   * While it is true `index` is ignored; only false lets it act, as in the previous release.
+   */
+  keepsItemsSymmetric?: boolean;
   /**
    * Keeps the title visible on Liquid Glass.
    */
@@ -350,6 +356,7 @@ const PLUS_BUTTON_KEYS: CYLKeyMap = [
   ['centerYMultiplier', 'CYLPlusButtonCenterYMultiplier', 'defined'],
   ['centerYOffset', 'CYLPlusButtonCenterYOffset', 'defined'],
   ['alignsTitle', 'CYLPlusButtonAlignsTitle', 'defined'],
+  ['keepsItemsSymmetric', 'CYLPlusButtonKeepsItemsSymmetric', 'defined'],
   ['keepsTitleVisible', 'CYLPlusButtonKeepsTitleVisible', 'defined'],
   ['showsSelection', 'CYLPlusButtonShowsSelection', 'defined'],
   ['identifier', 'CYLTabBarItemIdentifier', 'truthy'],

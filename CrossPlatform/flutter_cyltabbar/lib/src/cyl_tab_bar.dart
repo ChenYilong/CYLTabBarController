@@ -86,6 +86,7 @@ class CYLTabBarPlusButton {
     this.centerYMultiplier,
     this.centerYOffset,
     this.alignsTitle,
+    this.keepsItemsSymmetric,
     this.keepsTitleVisible,
     this.showsSelection,
     this.identifier,
@@ -115,7 +116,8 @@ class CYLTabBarPlusButton {
   /// A font as in a configuration file: a size (`15`), `'bold:15'`, `'Menlo-Regular:12'`.
   final Object? titleFont;
 
-  /// Its place among the tabs (default: the middle).
+  /// Its place among the tabs. It acts only when [keepsItemsSymmetric] is false: while that is true (the default) the
+  /// index is ignored and the button sits in the middle.
   final int? index;
 
   /// Its vertical center: `centerYMultiplier * tabBarHeight + centerYOffset`.
@@ -124,6 +126,10 @@ class CYLTabBarPlusButton {
 
   /// Whether the title lines up with the tab titles (default: with a title and no background image).
   final bool? alignsTitle;
+
+  /// Keeps the bar symmetric around the plus button: as many items on each side, extra tabs folding into "More" (default: true).
+  /// While it is true [index] is ignored; only false lets it act, as in the previous release.
+  final bool? keepsItemsSymmetric;
 
   /// Keeps the title visible on Liquid Glass.
   final bool? keepsTitleVisible;
@@ -150,6 +156,7 @@ class CYLTabBarPlusButton {
         if (centerYMultiplier != null) 'CYLPlusButtonCenterYMultiplier': centerYMultiplier,
         if (centerYOffset != null) 'CYLPlusButtonCenterYOffset': centerYOffset,
         if (alignsTitle != null) 'CYLPlusButtonAlignsTitle': alignsTitle,
+        if (keepsItemsSymmetric != null) 'CYLPlusButtonKeepsItemsSymmetric': keepsItemsSymmetric,
         if (keepsTitleVisible != null) 'CYLPlusButtonKeepsTitleVisible': keepsTitleVisible,
         if (showsSelection != null) 'CYLPlusButtonShowsSelection': showsSelection,
         if (identifier != null) 'CYLTabBarItemIdentifier': identifier,
