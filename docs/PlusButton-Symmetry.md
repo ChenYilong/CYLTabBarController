@@ -348,7 +348,9 @@ a row in the test run: its `C`, the two counts and the PlusButton center. Read f
 4. False on iOS Liquid Glass still ignores the custom index, as before. Should false make it act there? Default: no
    change on glass.
 5. R2 asks for the bar's own "More". The iOS library "More" for three tabs, and the HarmonyOS and Mini Program "More",
-   are new features. The iOS design is undecided ([iOS notes](#ios-notes)).
+   are new features. iOS uses design (A)
+   ([iOS notes](#ios-notes)), unverified on Liquid Glass. Owner: may default true ship before the simulator run? It
+   turns every three-tab bar with a PlusButton into two tabs and "More".
 6. New code comments follow the repository's bilingual rule: R7 covers the pull request and the documents. Not blocking.
 
 ## What changes for existing apps
@@ -390,7 +392,7 @@ Return false from `keepsTabBarItemsSymmetric`, or set the key to false, to resto
 **Merge rule:** this pull request does not merge, and default true ships on no platform, until every row of
 [Platform status](#platform-status) has its "More" and both host views open it.
 
-- iOS: the library "More" ([the two designs](#more-on-ios-liquid-glass), undecided).
+- iOS: the library "More" for three tabs ([design A](#more-on-ios-liquid-glass)), implemented, unverified.
 - HarmonyOS: a new "More": where the list shows, how a row selects, badge dot, selected state, right to left, public API.
 - Mini Program: the same new "More".
 - React Native and Flutter host views: the pages are empty (`CYLTabBarHostView.kt:37-45`, `:626`;
@@ -407,10 +409,9 @@ Return false from `keepsTabBarItemsSymmetric`, or set the key to false, to resto
 - HarmonyOS: once it has a "More", key `49` (line 58) of `scripts/harmonyos-parity.json`, the n/a scene `system-more`
   (`DemoGalleryScenes.ets:64`) and the fake `more-menu` scene (`:112`) are stale. `more-editing` (`:109`) is UIKit's
   editor and stays n/a unless the new "More" can edit.
-- Documents and comments that say the opposite: `CYLTabBarControllerTypes.swift:78-86` and `:132-136` ("Required when the
-  item count is odd or +plusChildViewController is implemented"), `.agents/skills/cyl-plus-button/SKILL.md:15` ("must be
-  implemented when the number of tab items is odd"), `CYLPlusButton.ets:20`, [PlusButton-Slot.md](PlusButton-Slot.md) lines 127 and 148, and
-  [Remote-Config-Example.md](Remote-Config-Example.md) line 117.
+- Documents and comments that said the opposite: the iOS header comments, the `cyl-plus-button` skill and
+  [PlusButton-Slot.md](PlusButton-Slot.md) are updated. `CYLPlusButton.ets:20` belongs to the HarmonyOS change;
+  [Remote-Config-Example.md](Remote-Config-Example.md) line 117 is unchanged.
 
 ## iOS notes
 
@@ -555,28 +556,30 @@ Master e927d86ed on iOS 27.2 and 17.5; this branch has not run.
 
 ## Platform status
 
-One row per matrix row and `styleType`.
+One row per matrix row and `styleType`. "implemented, unverified" means the code is written and no simulator or device
+has shown it; unit tests do not change that. The React Native and Flutter iOS rows are the host view and the prop.
+The Android, HarmonyOS and Mini Program rows belong to their own change.
 
 | Row id / `styleType` | Platform | Status |
 |:---|:---|:---|
-| `ios-flatDesign/flatDesign` | iOS | not started |
-| `ios-liquidGlass/default` | iOS | not started |
-| `ios-liquidGlass/system` | iOS | not started |
-| `ios-liquidGlass/liquidGlass` | iOS | not started |
-| `ios-classic-page/default` | iOS | not started |
-| `ios-classic-page/system` | iOS | not started |
-| `ios-classic-page/liquidGlass` | iOS | not started |
-| `ios-classic-noPage/default` | iOS | not started |
-| `ios-classic-noPage/system` | iOS | not started |
-| `ios-classic-noPage/liquidGlass` | iOS | not started |
-| `ios-systemTabBar-page/default` | iOS | not started |
-| `ios-systemTabBar-page/system` | iOS | not started |
-| `ios-systemTabBar-page/liquidGlass` | iOS | not started |
-| `ios-systemTabBar-noPage/default` | iOS | not started |
-| `ios-systemTabBar-noPage/system` | iOS | not started |
-| `ios-systemTabBar-noPage/liquidGlass` | iOS | not started |
-| `ios-flatDesignWithoutItsBar-page/flatDesign` | iOS | not started |
-| `ios-flatDesignWithoutItsBar-noPage/flatDesign` | iOS | not started |
+| `ios-flatDesign/flatDesign` | iOS | implemented, unverified |
+| `ios-liquidGlass/default` | iOS | implemented, unverified |
+| `ios-liquidGlass/system` | iOS | implemented, unverified |
+| `ios-liquidGlass/liquidGlass` | iOS | implemented, unverified |
+| `ios-classic-page/default` | iOS | implemented, unverified |
+| `ios-classic-page/system` | iOS | implemented, unverified |
+| `ios-classic-page/liquidGlass` | iOS | implemented, unverified |
+| `ios-classic-noPage/default` | iOS | implemented, unverified |
+| `ios-classic-noPage/system` | iOS | implemented, unverified |
+| `ios-classic-noPage/liquidGlass` | iOS | implemented, unverified |
+| `ios-systemTabBar-page/default` | iOS | implemented, unverified |
+| `ios-systemTabBar-page/system` | iOS | implemented, unverified |
+| `ios-systemTabBar-page/liquidGlass` | iOS | implemented, unverified |
+| `ios-systemTabBar-noPage/default` | iOS | implemented, unverified |
+| `ios-systemTabBar-noPage/system` | iOS | implemented, unverified |
+| `ios-systemTabBar-noPage/liquidGlass` | iOS | implemented, unverified |
+| `ios-flatDesignWithoutItsBar-page/flatDesign` | iOS | implemented, unverified |
+| `ios-flatDesignWithoutItsBar-noPage/flatDesign` | iOS | implemented, unverified |
 | `android-page/default` | Android | not started |
 | `android-page/system` | Android | not started |
 | `android-page/flatDesign` | Android | not started |
@@ -601,18 +604,18 @@ One row per matrix row and `styleType`.
 | `miniprogram/system` | Mini Program | not started |
 | `miniprogram/flatDesign` | Mini Program | not started |
 | `miniprogram/liquidGlass` | Mini Program | not started |
-| `reactnative-ios/default` | React Native | not started |
-| `reactnative-ios/system` | React Native | not started |
-| `reactnative-ios/flatDesign` | React Native | not started |
-| `reactnative-ios/liquidGlass` | React Native | not started |
+| `reactnative-ios/default` | React Native | implemented, unverified |
+| `reactnative-ios/system` | React Native | implemented, unverified |
+| `reactnative-ios/flatDesign` | React Native | implemented, unverified |
+| `reactnative-ios/liquidGlass` | React Native | implemented, unverified |
 | `reactnative-android/default` | React Native | not started |
 | `reactnative-android/system` | React Native | not started |
 | `reactnative-android/flatDesign` | React Native | not started |
 | `reactnative-android/liquidGlass` | React Native | not started |
-| `flutter-ios/default` | Flutter | not started |
-| `flutter-ios/system` | Flutter | not started |
-| `flutter-ios/flatDesign` | Flutter | not started |
-| `flutter-ios/liquidGlass` | Flutter | not started |
+| `flutter-ios/default` | Flutter | implemented, unverified |
+| `flutter-ios/system` | Flutter | implemented, unverified |
+| `flutter-ios/flatDesign` | Flutter | implemented, unverified |
+| `flutter-ios/liquidGlass` | Flutter | implemented, unverified |
 | `flutter-android/default` | Flutter | not started |
 | `flutter-android/system` | Flutter | not started |
 | `flutter-android/flatDesign` | Flutter | not started |
@@ -645,6 +648,15 @@ The invariant and every acceptance criterion are checked once for each row of th
   Native none was found: capture their results before the code changes.
 - Invariant table test per matrix row.
 
+State of the iOS tests:
+
+| Case | State |
+|:---|:---|
+| Case table, `C` per style row, previous release rule, ignored index, reload keeps the tab, three tabs fold | unit tests in `CYLPlusSymmetryTests.swift`, run by CI |
+| Taps on "More" and on a folded tab, both "More" lists, badge dot, selected state, launch selection, host view sheet, demo page | wait for the simulator run |
+| 1 px geometry test, default from a configuration file, `tabBarController(_:shouldSelect:)` from the library "More" | no test written |
+| Screens for `N` = 0 to 8, dark mode, long titles, landscape, iPad, right to left | wait for the simulator run |
+
 Existing tests that declare or read a PlusButton index, and the demos that set one:
 
 | What | Where | Under the default |
@@ -652,7 +664,7 @@ Existing tests that declare or read a PlusButton index, and the demos that set o
 | Off-center index, must pass false or change | `CYLTabBarControllerTests.m:980-992` (four tabs, index 1); `cyl_configuration.test.js:65-83` (three tabs, asserts index 1 and a custom 3) | changes |
 | Liquid Glass long titles | `CYLTabBarControllerTests.m:1017-1073`, `:1080`: they assert that the PlusButton is on its slot | stay while the glass design is open (E4) |
 | Read and expected to pass | `CYLTabBarMoreTest.kt:168-189`; `CYLTabBarHostViewTests.m:350`, `:361`, `:425` (two tabs, index 1 is `N / 2`) | pass |
-| UIKit's "More" | `CYLTabBarControllerTests.m:1304-1339` asserts `viewControllers.count` 6 and UIKit's "More" item for five tabs | passes only if UIKit keeps the view controllers (design B) |
+| UIKit's "More" | `CYLTabBarControllerTests.m:1304-1339` asserts `viewControllers.count` 6 and UIKit's "More" item for five tabs | passes: five tabs keep UIKit's "More" |
 | Index 1 with `N` not yet checked | the other entries of `previousReleaseOracle` | check when the code lands |
 | Demos with index 2 | `CYLGalleryPlusButtons.swift:48`, `:146`; `CYLPlusButtonSubclass.swift:160` (Example) and `:100` (Example-Swift-03); `GalleryIrregularPlusButton.swift:34`; `MenuPlusButton.kt:31`; example-rive `MainActivity.kt:183`; Flutter `main.dart:127`; React Native `App.tsx:697`; `cyl_demo_configuration.js:106`; `Index.ets:61`; `README.md:421` | decide per demo: pass false, change or retire |
 

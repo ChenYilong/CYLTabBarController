@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Changed: iOS keeps the PlusButton centered and folds extra tabs into "More" / iOS 默认让 PlusButton 居中，多出的 Tab 收进 "More"
+
+- **[EN]** New `+keepsTabBarItemsSymmetric` (configuration key `CYLPlusButtonKeepsItemsSymmetric`), default true. **Visible change:** the PlusButton is always in the middle, `+indexOfPlusButtonInTabBar` and `CYLPlusButtonIndexInTabBar` are ignored, and with an odd or too large number of tabs the last ones move into "More" (three tabs: two tabs and "More"). Return false to keep the previous layout. Not yet verified on a simulator or device. See [PlusButton Symmetry](docs/PlusButton-Symmetry.md).
+- **[CN]** 新增 `+keepsTabBarItemsSymmetric`（配置 key `CYLPlusButtonKeepsItemsSymmetric`），默认 true。**可见变化：**PlusButton 总在中间，`+indexOfPlusButtonInTabBar` 与 `CYLPlusButtonIndexInTabBar` 被忽略；Tab 数为奇数或过多时，最后几个 Tab 收进 "More"（三个 Tab：两个 Tab 加 "More"）。返回 false 保持以前的布局。尚未在模拟器或真机上验证。见 [PlusButton Symmetry](docs/PlusButton-Symmetry.md)。
+
 ### Fixed: iOS `CYL_LOTTIE_AVAILABLE` is 0 with lottie-ios 2.x only, so the Lottie keys warn / 修复：iOS 只安装 lottie-ios 2.x 时 `CYL_LOTTIE_AVAILABLE` 为 0，Lottie key 给出警告
 
 - **[EN]** With only lottie-ios 2.x installed, `CYL_LOTTIE_AVAILABLE` was 1 in every release from 1.100.0 to 1.101.2 (it looked for `<Lottie/Lottie.h>`), but the Lottie animator only builds a view with lottie-ios 4.x, so nothing animated and nothing warned. Now `CYL_LOTTIE_AVAILABLE` equals `CYL_LOTTIE_SWIFT_AVAILABLE` (lottie-ios 4.x, or the `LottieSwift` subspec): 2.x counts as absent. **Visible change for an app that still has lottie-ios 2.x:** the Lottie keys (`CYL_LOTTIE_REQUIRED`) now give a compile warning, the engine table (`CYLAnimationKeys.m`) reports Lottie as unavailable, and the tab shows its static image, as it already did at run time. Nothing changes for lottie-ios 4.x, CocoaPods or SwiftPM. Migration: `pod 'CYLTabBarController/LottieSwift'` (lottie-ios >= 4.5.1). Test: `scripts/test-lottie-availability.sh`.
