@@ -458,18 +458,18 @@ test('a controller that has gone away reports nothing: the key, the registry and
 
 const { cylBarShown, cylKeyboardCoversTabBar } = await import('../src/main/ets/CYLPagesBottomInset.ts');
 
-// [EN] KeyboardAvoidMode of the SDK: OFFSET 0, RESIZE 1, OFFSET_WITH_CARET 2, RESIZE_WITH_CARET 3. The code compares with OFFSET only. [CN] SDK 的 KeyboardAvoidMode：OFFSET 0、RESIZE 1、OFFSET_WITH_CARET 2、RESIZE_WITH_CARET 3；代码只与 OFFSET 比较。
+// [EN] KeyboardAvoidMode of the SDK (@ohos.arkui.UIContext.d.ts): OFFSET 0, RESIZE 1, OFFSET_WITH_CARET 2, RESIZE_WITH_CARET 3, NONE 4. The code compares with OFFSET only. [CN] SDK 的 KeyboardAvoidMode（@ohos.arkui.UIContext.d.ts）：OFFSET 0、RESIZE 1、OFFSET_WITH_CARET 2、RESIZE_WITH_CARET 3、NONE 4；代码只与 OFFSET 比较。
 const OFFSET = 0;
 
-test('the keyboard takes the bar out of the layout in any avoid mode other than OFFSET (treated like RESIZE), and only while it is up', () => {
-  for (const mode of [0, 1, 2, 3]) {
+test('the keyboard takes the bar out of the layout in every avoid mode except OFFSET (also OFFSET_WITH_CARET 2 and NONE 4), and only while it is up', () => {
+  for (const mode of [0, 1, 2, 3, 4]) {
     assert.equal(cylKeyboardCoversTabBar(300, mode, OFFSET), mode !== OFFSET, `mode ${mode}`);
     assert.equal(cylKeyboardCoversTabBar(0, mode, OFFSET), false, `mode ${mode}, no keyboard`);
   }
 });
 
 test('the keyboard factor decides the padding and the reported inset: a covering keyboard keeps nothing free and covers nothing', () => {
-  for (const mode of [0, 1, 2, 3]) {
+  for (const mode of [0, 1, 2, 3, 4]) {
     const covers = cylKeyboardCoversTabBar(300, mode, OFFSET);
     const visible = cylBarShown(false, false, covers);
     assert.equal(cylPagesBottomInset(visible, true, 85), covers ? 0 : 85, `padding, mode ${mode}`);
