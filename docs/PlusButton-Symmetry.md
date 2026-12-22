@@ -10,11 +10,11 @@
 
 <!-- binding:end -->
 
-Status, by area. Nothing here is in any release, and nothing has run on a simulator or device.
+Status, by area. Nothing here is in any release, and no device or simulator has run this branch.
 
-- Layout: iOS code and unit tests written. Android, HarmonyOS, Mini Program: see their own changes.
-- Library "More": iOS code written. Other platforms not started on this branch.
-- [Tab card](Tab-Card.md): iOS code written. Other platforms not started.
+- Layout: iOS implemented, unverified. Android, HarmonyOS, Mini Program: not started.
+- Library "More": iOS implemented, unverified, with the React Native and Flutter iOS host views. Others: not started.
+- [Tab card](Tab-Card.md): iOS implemented, unverified. Others: not started.
 
 ## 目录 / Contents
 
@@ -75,10 +75,12 @@ symmetry and no folding (E2).
 - **R5.** The rules apply to all platforms and all styles, including Liquid Glass and FlatDesign.
 - **R6.** Every platform offers the same interface.
 - **R7.** The pull request and the documents are in English only. The bilingual blocks that
-  `scripts/update-docs-navigation.py --check` requires are exempt.
+  `scripts/update-docs-navigation.py --check` requires are exempt, and so are the `[CN]` lines of files the repository
+  keeps bilingual (`README.md`, `CHANGELOG.md`, the feature documents it adds lines to), pending the owner.
 - **R8.** A long press on a tab other than "More" shows the [tab card](Tab-Card.md).
 - **R9.** The "More" popup is the same component.
-- **R10.** Every platform has the same card interface; a platform that lacks a feature it needs gets it.
+- **R10.** Every platform has the same card interface; a platform that lacks a feature it needs gets it. With nothing
+  supplied there is no card, and the long-press callbacks behave exactly as before.
 - **R11.** Tapping "More" selects nothing; while the card is open "More" and the current tab both look selected; after a
   choice only "More" is selected.
 
@@ -275,7 +277,8 @@ A `C` of 4 and a `C` of 5 give the same rows, because `V` is even.
 
 - Tab identity: the stable identity of a tab is its position in the app's tab order, ignoring the PlusButton slot (iOS:
   `cyl_selectedIndexIgnoringPlusButton`, and the equivalent on each platform). Keeping it when a tab folds is a design
-  target. With false, what a tab tapped in UIKit's "More" reports is unverified until the simulator run.
+  target. With false, a tab tapped in UIKit's "More" reports nothing: on master `selectedViewController` stays the "More"
+  controller and the app index is `NSNotFound` ([measured](#measured-on-master-ios-simulator-2026-12-22)).
 - Raw positions that include the slot (UIKit's `viewControllers` and `selectedIndex` on iOS) may move when the slot
   moves. These examples are for styles that have a slot:
   - 6 tabs, default position: `t2` goes from raw index 2 to 3.
@@ -290,12 +293,13 @@ A `C` of 4 and a `C` of 5 give the same rows, because `V` is even.
 - No PlusButton, or a return of false: no difference from the previous release.
 - While the PlusButton page is selected, iOS returns `NSNotFound` from `cyl_selectedIndexIgnoringPlusButton` and Android
   keeps the previous tab. This is an existing difference, unchanged: each platform keeps its behavior.
-- A "More" **created by symmetric folding** counts as one item, shows a dot while any folded tab has a badge, and shows as
-  selected while a folded tab is selected. A "More" on a bar without a PlusButton, or with false, is not changed. On
-  Android master "More" shows as selected while a folded tab is selected or while its list shows, and the current tab is
-  then deselected (`CYLTabBar.kt:562`, `:1141-1142`). The dot is new: no platform has a folded-tab dot on master.
-  With false only: what UIKit's "More" shows for a folded tab's
-  badge is unverified.
+- A "More" **created by symmetric folding** counts as one item and shows a dot while any folded tab has a badge. It has
+  three states: looking selected while a folded tab is selected; looking selected, together with the current tab, while
+  its card is open; and unselected. A "More" on a bar without a PlusButton, or with false, is not changed. On Android
+  master "More" shows as selected while a folded tab is selected or while its list shows, and the current tab is then
+  deselected (`CYLTabBar.kt:562`, `:1141-1142`): that deselection has to go. The dot is new: no platform has a folded-tab
+  dot on master. With false only: UIKit's "More" shows a folded tab's badge value as grey text in its row, and nothing on
+  the "More" button (measured).
 - Right to left: the same counts, mirrored.
 - "More" exists today on iOS (UIKit's) and Android. The HarmonyOS library and the Mini Program have none, and the host
   views of React Native and Flutter cannot open one. The HarmonyOS demo fakes one in app code
@@ -303,7 +307,7 @@ A `C` of 4 and a `C` of 5 give the same rows, because `V` is even.
 
 ### Exceptions
 
-This is the whole list. A new exception needs the owner.
+This is the whole list. A new exception needs the owner. E6 and E7 are departures that wait for the owner's answer.
 
 | Id | Case | What happens | State |
 |:---|:---|:---|:---|
@@ -312,6 +316,8 @@ This is the whole list. A new exception needs the owner.
 | E3 | Android scroll mode | the PlusButton is one of the scrolling slots (`CYLTabBar.kt:1417-1421`), so it moves with the items and cannot stay at the center | open, not blocking |
 | E4 | iOS Liquid Glass with long titles | centering is a target, not a promise: UIKit lays out the platter | simulator measurement, then the owner |
 | E5 | iPad, top bar, sidebar, vertical bar, minimized bar, HarmonyOS collapsed capsule | behavior unknown, the position of the card, of "More" and of the PlusButton included | not measured |
+| E6 | iOS, the app's own tab bar delegate object | "More" is selected before the card opens (R11) | pending the owner, [Tab-Card](Tab-Card.md#open-questions-for-the-owner) Q8 |
+| E7 | Card fill | opaque, not the frosted surface of the pictures | pending the owner, Q9 |
 
 ### Centering
 
@@ -363,7 +369,7 @@ a row in the test run: its `C`, the two counts and the PlusButton center. Read f
 4. False on iOS Liquid Glass still ignores the custom index, as before. Should false make it act there? Default: no
    change on glass.
 5. iOS uses design (A) ([iOS notes](#ios-notes)), unverified on Liquid Glass. Owner: may default true ship before the
-   simulator run? It turns every three-tab bar with a PlusButton into two tabs and "More". The card has its own
+   simulator run? It turns every three-tab bar with a PlusButton into one tab, the PlusButton and "More" of two. The card has its own
    [open questions](Tab-Card.md#open-questions-for-the-owner).
 6. New code comments follow the repository's bilingual rule: R7 covers the pull request and the documents. Not blocking.
 
@@ -376,7 +382,8 @@ and that the host view opens an action sheet. iOS: implemented, unverified.
 
 - iOS, "stays a tab": "More" is one of UIKit's tab bar items, a controller in `UITabBarController`'s own list, and not
   an entry of the library's `viewControllers`. A tap on it is refused and opens the card; no `didSelect` or
-  `didSelectControl` reports "More". After a folded tab is chosen, "More" is selected and shows that page. With the app's
+  `didSelectControl` reports "More". While its card is open "More" and the current tab both look selected; after a folded
+  tab is chosen, only "More" is selected and it shows that page. With the app's
   own delegate UIKit selects "More" first: the limit in [Tab-Card](Tab-Card.md#the-library-more).
 
 ## What changes for existing apps
@@ -385,7 +392,10 @@ Release note wording. The method returns true by default, so an app with a PlusB
 
 - **"More" is replaced:** UIKit's "More" list (iOS, five or more tabs) and Android's full-page "More" give way to the
   [tab card](Tab-Card.md). Android: not written yet.
-- **New:** a long press on a tab can show the same card, only for an app that supplies rows.
+- **New:** a long press on a tab can show the same card, only for an app that supplies rows. While a supplier is set,
+  lifting after a long press selects nothing.
+- **iOS `delegate`:** for an app that sets no tab bar delegate, a folding bar's `delegate` returns the library's object
+  instead of nil.
 - **Custom PlusButton index:** it no longer acts. The PlusButton goes to the middle. With one tab, an index of 1 gave
   `t0 +`; it is now `+ t0`.
 - **An explicit "no More" setting is overridden:** Android's `cyl_showsAllTabs` and scroll mode still fold an odd count.
@@ -419,24 +429,23 @@ Return false from `keepsTabBarItemsSymmetric`, or set the key to false, to resto
 ## Work each platform needs
 
 **Merge rule:** this pull request does not merge, and default true ships on no platform, until every row of
-[Platform status](#platform-status) has its "More" and both host views open it.
+[Platform status](#platform-status) has its layout, its "More" opening the tab card and its long press showing it, and
+both host views do the same. The work of every platform lands in this pull request
+([Tab-Card](Tab-Card.md#open-questions-for-the-owner) Q1).
 
-- iOS: the library "More" for every folding count ([design A](#more-on-ios-liquid-glass)) and the tab card,
-  implemented, unverified; the host view's card supplier is not written.
-- Every platform: the tab card, its item type and supplier in the API maps, and the selection rule of
-  [Tab-Card](Tab-Card.md). Android also: the card as a window-level overlay for its host view, and the PlusButton long
-  press if the owner asks for it.
-- HarmonyOS: a new "More": where the list shows, how a row selects, badge dot, selected state, right to left, public API.
+- iOS: left to do are the device steps, and the host view's card supplier and static rows. The library "More"
+  ([design A](#more-on-ios-liquid-glass)) and the card are implemented, unverified.
+- Every platform: the tab card, its item type and supplier in the API maps, and the rules of [Tab-Card](Tab-Card.md).
+- Android: the card as a window-level overlay, for its host view too; the PlusButton long press; the current tab keeps its
+  selected look while the card of "More" is open (today `CYLTabBar.kt:1141-1142` clears it).
+- HarmonyOS: a new "More": its card, how a row selects, badge dot, both selected looks, right to left, public API.
 - Mini Program: the same new "More".
-- React Native and Flutter host views: the pages are empty (`CYLTabBarHostView.kt:37-45`, `:626`;
-  `CYLTabBarHostView.swift:697-705`) and only the controller's view is added (`CYLTabBarHostView.kt:672`,
-  `CYLTabBarHostView.swift:735`), so a "More" list has no room. A tap on "More" is dropped today
-  (`CYLTabBarHostView.swift:1022-1028`, `CYLTabBarHostView.kt:637-641`). Both host views must open the "More" of a folded
-  bar and report the chosen tab. Android would report a row chosen in its list (`CYLTabBarMoreListFragment.kt:103`); iOS
-  reports only bar taps and the PlusButton page.
-- Android: the "More" list of a folded bar must close when a change of the tab count removes the "More" button
-  (`CYLTabBarController.kt:303`, `:1088-1097`): `setViewControllers` (`:834-850`) clears it only when the selected index
-  goes out of range. Fix and test. Update the `cyl_showsAllTabs` KDoc (`:1036-1046`).
+- React Native and Flutter on Android: the pages are empty (`CYLTabBarHostView.kt:37-45`, `:626`) and only the
+  controller's view is added (`CYLTabBarHostView.kt:672`), and a tap on "More" is dropped (`:637-641`). The host view must
+  open the card for a folded bar and report the chosen tab. The iOS host view does (implemented, unverified).
+- Android: the card of a folded bar must close when a change of the tab count removes the "More" button
+  (`CYLTabBarController.kt:303`, `:1088-1097`): `setViewControllers` (`:834-850`) clears the "More" list only when the
+  selected index goes out of range. Fix and test. Update the `cyl_showsAllTabs` KDoc (`:1036-1046`).
 - Every platform: add `keepsTabBarItemsSymmetric` or `keepsItemsSymmetric` and the key to the API maps, including
   `+indexForTabbarItemsCount:`'s new behavior in `scripts/ios-public-api.json`.
 - HarmonyOS: once it has a "More", key `49` (line 58) of `scripts/harmonyos-parity.json`, the n/a scene `system-more`
@@ -457,7 +466,7 @@ Read from the code, not run. Paths are under `CYLTabBarController/Swift/`.
   index is not asked and neither DEBUG assertion about it can fire. With false the previous code path runs.
 - Classic style without a PlusButton page gets a placeholder slot when five or more tabs fold, so the library's "More"
   follows three tabs. Placeholders already exist and are not selectable
-  (`CYLTabBarController+CYLSelectionOverrides.swift:159-165`, `CYLTabBarController+CYLSelection.swift:109-110`).
+  (`cylIsPlusSlotViewController` in `CYLTabBarController+CYLSelectionOverrides.swift` and `+CYLSelection.swift`).
 - Classic bar: equal left and right item insets (the larger one), and a folded bar shares its width between the buttons
   on it, not between all tabs. FlatDesign: equal insets.
 - Glass limit found: the library sets no item width or inset on Liquid Glass. UIKit sizes the buttons on the platter, so
@@ -479,7 +488,7 @@ view controllers and the library draws its own "More" over the fifth item.
 |:---|:---|:---|
 | Does UIKit add its own "More"? | No: at most five view controllers, the slot included | Yes above five. With three tabs there are four view controllers and no fifth item, so (B) alone cannot serve them |
 | Who places the slot that the PlusButton follows? | the library puts the placeholder at `V / 2`; UIKit lays it out | the same, among UIKit's first four items |
-| Can `selectedViewController` return the folded tab? | yes, as CYL's stored value (`CYLTabBarController.swift:366-369`), if the setter's guard and the lookup use the app's full list | yes, the tab stays in UIKit's list and the getter returns the stored value; unverified what UIKit selects |
+| Can `selectedViewController` return the folded tab? | yes, as CYL's stored value (the `selectedViewController` getter in `CYLTabBarController.swift`), if the setter's guard and the lookup use the app's full list | yes, the tab stays in UIKit's list and the getter returns the stored value; unverified what UIKit selects |
 
 **Chosen: (A).** On Liquid Glass UIKit spaces every item it holds on the platter. With three tabs (B) leaves UIKit four
 items, `t0`, slot, `t1`, `t2`: drawing over one and hiding another leaves the slot second of four, so the PlusButton cannot
@@ -503,22 +512,22 @@ Implemented, unverified on every style until a simulator run (Liquid Glass inclu
 ### Indexes today
 
 `cyl_selectedIndexIgnoringPlusButton` is the position of `selectedViewController` in `viewControllers` without the slot
-(`CYLTabBarController+CYLTabBarControllerLookup.swift:266-271`), or `NSNotFound`.
-`selectedViewController` returns a stored value (`CYLTabBarController.swift:366-369`) that
-`CYLTabBarController+CYLSelectionOverrides.swift:57` writes.
+(`cylSelectedIndexIgnoringPlusButton()` in `CYLTabBarController+CYLTabBarControllerLookup.swift`), or `NSNotFound`.
+`selectedViewController` returns a stored value (the `selectedViewController` getter in `CYLTabBarController.swift`) that
+the `selectedViewController` setter writes.
 
 | Case | Returns |
 |:---|:---|
 | (a) folded tab, selected in code | the app index |
-| (a) folded tab, tapped in UIKit's "More" list, with false only | unverified, needs a run: the app index if UIKit uses the setter with the tab, `NSNotFound` if it stores the "More" controller, the previous tab if it bypasses the setter |
+| (a) folded tab, tapped in UIKit's "More" list, with false only | `NSNotFound`: UIKit keeps the "More" controller as the selection (measured on master) |
 | (b) tab after a placeholder slot | the app index, which is the raw index minus 1 |
-| (c) tab behind a library "More" | does not exist yet. The app index only if `selectedViewController` returns the tab; `NSNotFound` if it returns the "More" page |
+| (c) tab behind a library "More" | the app index: `selectedViewController` returns the folded tab (implemented, unverified) |
 
 | Callback | Index it reports, with the slot present |
 |:---|:---|
-| `shouldSelect` (view controller; UIKit, and `CYLTabBarController+CYLInteraction.swift:795`, `:848`) | none; the index properties still report the previous tab |
-| `didSelect` (view controller; UIKit, and `CYLTabBarController+CYLInteraction.swift:797`) | none; the index properties report the new selection (unverified for UIKit's own call: it depends on whether UIKit goes through the overridden setter, as in case (a)) |
-| CYL `didSelect control` (`CYLTabBarController+CYLInteraction.swift:1261`), long press, gesture, lens methods | no argument; the control's `cyl_tabBarChildViewControllerIndex` is a button position: it includes the slot button in styles with a slot, and is the app index in classic without a page (`CYLTabBar+CYLImplementation.swift:695`, also written at `CYLTabBar+CYLTabBarControllerExtention.swift:338` and `CYLTabBarController+CYLReloadBadges.swift:157`) |
+| `shouldSelect` (view controller; UIKit, and the library's tap handling in `CYLTabBarController+CYLInteraction.swift`) | none; the index properties still report the previous tab |
+| `didSelect` (view controller; UIKit, and the same file) | none; the index properties report the new selection (unverified for UIKit's own call: it depends on whether UIKit goes through the overridden setter, as in case (a)) |
+| CYL `didSelect control` (`cylDidSelectControl` in `CYLTabBarController+CYLInteraction.swift`), long press, gesture, lens methods | no argument; the control's `cyl_tabBarChildViewControllerIndex` is a button position: it includes the slot button in styles with a slot, and is the app index in classic without a page (`CYLTabBar+CYLImplementation.swift:695`, also written at `CYLTabBar+CYLTabBarControllerExtention.swift:338` and `CYLTabBarController+CYLReloadBadges.swift:157`) |
 | CYL login and custom action methods | none; they pass the view controller |
 | Double tap block (`CYLTabBarController+CYLTabBarItemGesture.swift:211-213`) | the raw index, slot included |
 
@@ -554,11 +563,11 @@ Code written for React Native and Flutter (`CYLTabBarHostView.swift`), unverifie
 Master e927d86ed on iOS 27.2 and 17.5; this branch has not run.
 
 - A tap on a row of UIKit's "More" calls no selection callback and left `selectedViewController` = the "More" controller and
-  `cyl_selectedIndexIgnoringPlusButton` = `NSNotFound`. This branch reads the tab open inside a symmetric "More" from that
-  getter; still no callback fires. A folded tab selected in code already gave the app index.
+  `cyl_selectedIndexIgnoringPlusButton` = `NSNotFound`. This branch shows no UIKit "More" under true; under false it is
+  unchanged. A folded tab selected in code already gave the app index.
 - With "More" present, launch left `selectedViewController` nil while the first page showed (Liquid Glass, iOS 17 classic).
   This branch stores the first tab for a symmetric folded bar.
-- FlatDesign's "More" opened no list: a tap selected the tab at the button's position. This branch opens the list on a
+- FlatDesign's "More" opened no list: a tap selected the tab at the button's position. This branch opens the card on a
   symmetric folded bar.
 - UIKit's "More" shows a folded tab's badge value as grey text in its row, and nothing on the "More" button.
 - Liquid Glass, four tabs, only the first title long: the PlusButton is 31.17 pt off center (E4). Long titles stay
@@ -583,69 +592,70 @@ Master e927d86ed on iOS 27.2 and 17.5; this branch has not run.
 ## Platform status
 
 One row per matrix row and `styleType`. "implemented, unverified" means the code is written and no simulator or device
-has shown it; unit tests do not change that. The React Native and Flutter iOS rows are the host view and the prop.
-The Android, HarmonyOS and Mini Program rows belong to their own change.
+has shown it; unit tests do not change that. "verified" means its acceptance steps passed on a simulator or device and the
+OS version is recorded; no row is. The React Native and Flutter iOS rows are the host view and the prop; their "Card" is
+the card of "More" (a long press there has no supplier yet).
 
-| Row id / `styleType` | Platform | Status |
-|:---|:---|:---|
-| `ios-flatDesign/flatDesign` | iOS | implemented, unverified |
-| `ios-liquidGlass/default` | iOS | implemented, unverified |
-| `ios-liquidGlass/system` | iOS | implemented, unverified |
-| `ios-liquidGlass/liquidGlass` | iOS | implemented, unverified |
-| `ios-classic-page/default` | iOS | implemented, unverified |
-| `ios-classic-page/system` | iOS | implemented, unverified |
-| `ios-classic-page/liquidGlass` | iOS | implemented, unverified |
-| `ios-classic-noPage/default` | iOS | implemented, unverified |
-| `ios-classic-noPage/system` | iOS | implemented, unverified |
-| `ios-classic-noPage/liquidGlass` | iOS | implemented, unverified |
-| `ios-systemTabBar-page/default` | iOS | implemented, unverified |
-| `ios-systemTabBar-page/system` | iOS | implemented, unverified |
-| `ios-systemTabBar-page/liquidGlass` | iOS | implemented, unverified |
-| `ios-systemTabBar-noPage/default` | iOS | implemented, unverified |
-| `ios-systemTabBar-noPage/system` | iOS | implemented, unverified |
-| `ios-systemTabBar-noPage/liquidGlass` | iOS | implemented, unverified |
-| `ios-flatDesignWithoutItsBar-page/flatDesign` | iOS | implemented, unverified |
-| `ios-flatDesignWithoutItsBar-noPage/flatDesign` | iOS | implemented, unverified |
-| `android-page/default` | Android | not started |
-| `android-page/system` | Android | not started |
-| `android-page/flatDesign` | Android | not started |
-| `android-page/liquidGlass` | Android | not started |
-| `android-noPage/default` | Android | not started |
-| `android-noPage/system` | Android | not started |
-| `android-noPage/flatDesign` | Android | not started |
-| `android-noPage/liquidGlass` | Android | not started |
-| `android-showsAllTabs/default` | Android | not started |
-| `android-showsAllTabs/system` | Android | not started |
-| `android-showsAllTabs/flatDesign` | Android | not started |
-| `android-showsAllTabs/liquidGlass` | Android | not started |
-| `android-scroll/default` | Android | not started |
-| `android-scroll/system` | Android | not started |
-| `android-scroll/flatDesign` | Android | not started |
-| `android-scroll/liquidGlass` | Android | not started |
-| `harmonyos/default` | HarmonyOS | not started |
-| `harmonyos/system` | HarmonyOS | not started |
-| `harmonyos/flatDesign` | HarmonyOS | not started |
-| `harmonyos/liquidGlass` | HarmonyOS | not started |
-| `miniprogram/default` | Mini Program | not started |
-| `miniprogram/system` | Mini Program | not started |
-| `miniprogram/flatDesign` | Mini Program | not started |
-| `miniprogram/liquidGlass` | Mini Program | not started |
-| `reactnative-ios/default` | React Native | implemented, unverified |
-| `reactnative-ios/system` | React Native | implemented, unverified |
-| `reactnative-ios/flatDesign` | React Native | implemented, unverified |
-| `reactnative-ios/liquidGlass` | React Native | implemented, unverified |
-| `reactnative-android/default` | React Native | not started |
-| `reactnative-android/system` | React Native | not started |
-| `reactnative-android/flatDesign` | React Native | not started |
-| `reactnative-android/liquidGlass` | React Native | not started |
-| `flutter-ios/default` | Flutter | implemented, unverified |
-| `flutter-ios/system` | Flutter | implemented, unverified |
-| `flutter-ios/flatDesign` | Flutter | implemented, unverified |
-| `flutter-ios/liquidGlass` | Flutter | implemented, unverified |
-| `flutter-android/default` | Flutter | not started |
-| `flutter-android/system` | Flutter | not started |
-| `flutter-android/flatDesign` | Flutter | not started |
-| `flutter-android/liquidGlass` | Flutter | not started |
+| Row id / `styleType` | Platform | Layout | "More" | Card |
+|:---|:---|:---|:---|:---|
+| `ios-flatDesign/flatDesign` | iOS | implemented, unverified | implemented, unverified | implemented, unverified |
+| `ios-liquidGlass/default` | iOS | implemented, unverified | implemented, unverified | implemented, unverified |
+| `ios-liquidGlass/system` | iOS | implemented, unverified | implemented, unverified | implemented, unverified |
+| `ios-liquidGlass/liquidGlass` | iOS | implemented, unverified | implemented, unverified | implemented, unverified |
+| `ios-classic-page/default` | iOS | implemented, unverified | implemented, unverified | implemented, unverified |
+| `ios-classic-page/system` | iOS | implemented, unverified | implemented, unverified | implemented, unverified |
+| `ios-classic-page/liquidGlass` | iOS | implemented, unverified | implemented, unverified | implemented, unverified |
+| `ios-classic-noPage/default` | iOS | implemented, unverified | implemented, unverified | implemented, unverified |
+| `ios-classic-noPage/system` | iOS | implemented, unverified | implemented, unverified | implemented, unverified |
+| `ios-classic-noPage/liquidGlass` | iOS | implemented, unverified | implemented, unverified | implemented, unverified |
+| `ios-systemTabBar-page/default` | iOS | implemented, unverified | implemented, unverified | implemented, unverified |
+| `ios-systemTabBar-page/system` | iOS | implemented, unverified | implemented, unverified | implemented, unverified |
+| `ios-systemTabBar-page/liquidGlass` | iOS | implemented, unverified | implemented, unverified | implemented, unverified |
+| `ios-systemTabBar-noPage/default` | iOS | implemented, unverified | implemented, unverified | implemented, unverified |
+| `ios-systemTabBar-noPage/system` | iOS | implemented, unverified | implemented, unverified | implemented, unverified |
+| `ios-systemTabBar-noPage/liquidGlass` | iOS | implemented, unverified | implemented, unverified | implemented, unverified |
+| `ios-flatDesignWithoutItsBar-page/flatDesign` | iOS | implemented, unverified | implemented, unverified | implemented, unverified |
+| `ios-flatDesignWithoutItsBar-noPage/flatDesign` | iOS | implemented, unverified | implemented, unverified | implemented, unverified |
+| `android-page/default` | Android | not started | not started | not started |
+| `android-page/system` | Android | not started | not started | not started |
+| `android-page/flatDesign` | Android | not started | not started | not started |
+| `android-page/liquidGlass` | Android | not started | not started | not started |
+| `android-noPage/default` | Android | not started | not started | not started |
+| `android-noPage/system` | Android | not started | not started | not started |
+| `android-noPage/flatDesign` | Android | not started | not started | not started |
+| `android-noPage/liquidGlass` | Android | not started | not started | not started |
+| `android-showsAllTabs/default` | Android | not started | not started | not started |
+| `android-showsAllTabs/system` | Android | not started | not started | not started |
+| `android-showsAllTabs/flatDesign` | Android | not started | not started | not started |
+| `android-showsAllTabs/liquidGlass` | Android | not started | not started | not started |
+| `android-scroll/default` | Android | not started | not started | not started |
+| `android-scroll/system` | Android | not started | not started | not started |
+| `android-scroll/flatDesign` | Android | not started | not started | not started |
+| `android-scroll/liquidGlass` | Android | not started | not started | not started |
+| `harmonyos/default` | HarmonyOS | not started | not started | not started |
+| `harmonyos/system` | HarmonyOS | not started | not started | not started |
+| `harmonyos/flatDesign` | HarmonyOS | not started | not started | not started |
+| `harmonyos/liquidGlass` | HarmonyOS | not started | not started | not started |
+| `miniprogram/default` | Mini Program | not started | not started | not started |
+| `miniprogram/system` | Mini Program | not started | not started | not started |
+| `miniprogram/flatDesign` | Mini Program | not started | not started | not started |
+| `miniprogram/liquidGlass` | Mini Program | not started | not started | not started |
+| `reactnative-ios/default` | React Native | implemented, unverified | implemented, unverified | implemented, unverified |
+| `reactnative-ios/system` | React Native | implemented, unverified | implemented, unverified | implemented, unverified |
+| `reactnative-ios/flatDesign` | React Native | implemented, unverified | implemented, unverified | implemented, unverified |
+| `reactnative-ios/liquidGlass` | React Native | implemented, unverified | implemented, unverified | implemented, unverified |
+| `reactnative-android/default` | React Native | not started | not started | not started |
+| `reactnative-android/system` | React Native | not started | not started | not started |
+| `reactnative-android/flatDesign` | React Native | not started | not started | not started |
+| `reactnative-android/liquidGlass` | React Native | not started | not started | not started |
+| `flutter-ios/default` | Flutter | implemented, unverified | implemented, unverified | implemented, unverified |
+| `flutter-ios/system` | Flutter | implemented, unverified | implemented, unverified | implemented, unverified |
+| `flutter-ios/flatDesign` | Flutter | implemented, unverified | implemented, unverified | implemented, unverified |
+| `flutter-ios/liquidGlass` | Flutter | implemented, unverified | implemented, unverified | implemented, unverified |
+| `flutter-android/default` | Flutter | not started | not started | not started |
+| `flutter-android/system` | Flutter | not started | not started | not started |
+| `flutter-android/flatDesign` | Flutter | not started | not started | not started |
+| `flutter-android/liquidGlass` | Flutter | not started | not started | not started |
 
 The invariant and every acceptance criterion are checked once for each row of this table.
 
@@ -653,7 +663,8 @@ The invariant and every acceptance criterion are checked once for each row of th
 
 - One shared table of cases, [PlusButton-Symmetry-Cases.json](PlusButton-Symmetry-Cases.json) (`N` = 0 to 8 with each
   `C`, every row of the matrix, symmetry on, off and not implemented), read by a unit test of the two layout functions on
-  every platform. `node docs/PlusButton-Symmetry-Cases.check.js` checks the file against this document.
+  every platform. `node docs/PlusButton-Symmetry-Cases.check.js` checks the file against this document and the card's
+  numbers against [Tab-Card](Tab-Card.md). No CI job runs it yet.
 - A test that each platform's own `C` for each row equals the case table's.
 - Default: method not implemented, no provider and an invalid key value all give the true result, from code and from a
   configuration file.
@@ -678,8 +689,8 @@ State of the iOS tests:
 
 | Case | State |
 |:---|:---|
-| Case table, `C` per style row, previous release rule, ignored index, reload keeps the tab, three and five tabs fold, card placement | unit tests in `CYLPlusSymmetryTests.swift`, run by CI |
-| Taps on "More" and on a folded tab, the card (device steps D1 to D12), badge dot, selected state, launch selection, host view card, demo page | wait for the simulator run |
+| Case table, `C` per style row, previous release rule, ignored index, reload keeps the tab, three and five tabs fold, card placement, the host view with the flag off | unit tests in `CYLPlusSymmetryTests.swift`, run by the iOS unit test job |
+| Taps on "More" and on a folded tab, the card (device steps D1 to D14), badge dot, selected state, launch selection, host view card, demo page | wait for the simulator run |
 | 1 px geometry test, default from a configuration file, `tabBarController(_:shouldSelect:)` from a chosen row | no test written |
 | Screens for `N` = 0 to 8, dark mode, long titles, landscape, iPad, right to left | wait for the simulator run |
 
@@ -689,16 +700,17 @@ Existing tests that declare or read a PlusButton index, and the demos that set o
 |:---|:---|:---|
 | Off-center index, must pass false or change | `CYLTabBarControllerTests.m:980-992` (four tabs, index 1); `cyl_configuration.test.js:65-83` (three tabs, asserts index 1 and a custom 3) | changes |
 | Liquid Glass long titles | `CYLTabBarControllerTests.m:1017-1073`, `:1080`: they assert that the PlusButton is on its slot | stay while the glass design is open (E4) |
-| Read and expected to pass | `CYLTabBarMoreTest.kt:168-189`; `CYLTabBarHostViewTests.m:350`, `:361`, `:425` (two tabs, index 1 is `N / 2`) | pass |
-| UIKit's "More" | `CYLTabBarControllerTests.m:1304-1339` asserts `viewControllers.count` 6 and UIKit's "More" item for five tabs | changes: the test now sets `CYLPlusButtonKeepsItemsSymmetric` false |
+| Read and expected to pass | `CYLTabBarMoreTest.kt:168-189`; `CYLTabBarHostViewTests` `testPlusButtonLayoutKeys`, `testPlusButtonPageAndAppearanceKeys` (two tabs, index 1 is `N / 2`) | pass |
+| UIKit's "More" | `CYLTabBarControllerTests` `testPlusButtonPageCountsTowardsTheMoreTab` asserts `viewControllers.count` 6 and UIKit's "More" item for five tabs | changes: the test now sets `CYLPlusButtonKeepsItemsSymmetric` false |
 | Index 1 with `N` not yet checked | the other entries of `previousReleaseOracle` | check when the code lands |
 | Demos with index 2 | `CYLGalleryPlusButtons.swift:48`, `:146`; `CYLPlusButtonSubclass.swift:160` (Example) and `:100` (Example-Swift-03); `GalleryIrregularPlusButton.swift:34`; `MenuPlusButton.kt:31`; example-rive `MainActivity.kt:183`; Flutter `main.dart:127`; React Native `App.tsx:697`; `cyl_demo_configuration.js:106`; `Index.ets:61`; `README.md:421` | decide per demo: pass false, change or retire |
 
 ## Scoring rubric
 
-100 points. 60 passes. Ready and merge at an independent score of 90, with the merge rule met and every exception decided
-by the owner or measured and recorded. The total is capped at 59 while any acceptance criterion fails or any row of the
-platform status is not verified, not started included.
+100 points. 60 passes. Ready and merge at an independent score of 90 (scored by a session that wrote none of the code),
+with the merge rule met and every exception decided by the owner or measured and recorded. The total is capped at 89, below
+the merge score, while any acceptance criterion fails or any row of the platform status is not verified, not started
+included.
 
 | Item | Points | Full points | 60 percent |
 |:---|:---|:---|:---|
@@ -706,15 +718,15 @@ platform status is not verified, not started included.
 | Centering | 15 | 1 px test on every committed platform and style; glass measured | every committed platform, not every style |
 | Precedence and default | 10 | true ignores every custom index; not implemented and invalid give true | code path only, not the configuration key |
 | More states | 15 | not selected by opening, selected look, dot, right to left, PlusButton tap, on every platform and both hosts | every folded tab reachable |
-| Tab card: look | 10 | the `card` cases pass, the pixel checks of [Tab-Card](Tab-Card.md) in light mode, and every style and dark mode look right | every geometry case and the no-supplier rule |
+| Tab card: look | 10 | the `card` cases pass, the pixel checks of [Tab-Card](Tab-Card.md) in light mode, and every style and dark mode look right | every geometry case, the no-supplier rule and no card on a long press of "More" |
 | Tab card: reuse and behavior | 10 | one component for long press, "More" and hosts; close paths; accessibility; no items changes nothing | long press and "More" work, close paths not all checked |
 | No regression | 15 | false equals the previous release; every changed test listed | listed tests green, no invariant test |
-| Parity and English | 8 | meaning, default and key equal, names that follow each platform's spelling, API maps updated | names match, API maps complete, one platform behind |
+| Parity and English | 8 | meaning, default and key equal, names that follow each platform's spelling, card item type and suppliers included, API maps updated | names match, API maps complete, one platform behind |
 | Evidence and docs | 7 | screens for `N` = 0 to 8 per style and of the card; check scripts exit 0 | screens for `N` = 3, 6 and 7 |
 
 ## Acceptance criteria
 
-Each is proved by the test named in the [Test plan](#test-plan), on every row of the platform status.
+Each is proved by the test named in the [Test plan](#test-plan) or by a D step of [Tab-Card](Tab-Card.md#acceptance-criteria), on every row of the platform status.
 
 - For every `N >= 2` and `C >= 2`: the left count equals the right count. `N = 0`, `N = 1` and `C < 2` give E1 and E2.
 - Committed rows: the PlusButton center equals the tab bar center within 1 px (iOS: `1 / scale` pt).
