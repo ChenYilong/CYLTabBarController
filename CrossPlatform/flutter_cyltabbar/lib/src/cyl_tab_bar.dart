@@ -118,6 +118,7 @@ class CYLTabBarPlusButton {
 
   /// Its place among the tabs. It acts only when [keepsItemsSymmetric] is false: while that is true (the default) the
   /// index is ignored and the button sits in the middle.
+  /// 仅在 [keepsItemsSymmetric] 为 false 时生效：为 true（默认）时忽略该索引，按钮位于正中。
   final int? index;
 
   /// Its vertical center: `centerYMultiplier * tabBarHeight + centerYOffset`.
@@ -129,6 +130,7 @@ class CYLTabBarPlusButton {
 
   /// Keeps the bar symmetric around the plus button: as many items on each side, extra tabs folding into "More" (default: true).
   /// While it is true [index] is ignored; only false lets it act, as in the previous release.
+  /// 让 TabBar 围绕加号按钮左右对称：两侧项目数相同，多余的 Tab 折叠进「更多」（默认 true）。为 true 时忽略 [index]，只有 false 才让它生效，与上一版本相同。
   final bool? keepsItemsSymmetric;
 
   /// Keeps the title visible on Liquid Glass.
