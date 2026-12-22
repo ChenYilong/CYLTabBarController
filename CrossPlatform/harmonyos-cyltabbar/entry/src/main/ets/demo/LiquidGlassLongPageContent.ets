@@ -30,11 +30,14 @@ const CYL_LG_ROW_COUNT: number = 24;
 @Component
 export struct LiquidGlassLongPageContent {
   @State selectedIndex: number = 0;
-  @State flat: boolean = false;
+  /** [EN] The FlatDesign style instead of the button's; `--ps cylFlat true` starts with it on. [CN] 用 FlatDesign 样式代替按钮的样式；`--ps cylFlat true` 启动时开启。 */
+  @State flat: boolean = AppStorage.get<boolean>('cylLaunchFlat') ?? false;
+  /** [EN] The app `barTintColor` of the demo (`--ps cylBarTint #17203ACC`); '' for none. [CN] 演示的 App `barTintColor`（`--ps cylBarTint #17203ACC`）；'' 表示没有。 */
+  @State barTint: string = AppStorage.get<string>('cylLaunchBarTint') ?? '';
   @State withPlus: boolean = false;
   @State minimizes: boolean = false;
   @State hidden: boolean = false;
-  /** [EN] The demo's switch `drawsPagesUnderTabBar` (the only one the demo page shows for this); on, the pages pad their ends with 16 vp plus the reported inset. [CN] 演示中 `drawsPagesUnderTabBar` 的开关（演示页只为此显示这一个）；开启时页面用 16 vp 加报告的内边距设置末尾内边距。 */
+  /** [EN] The demo's switch `drawsPagesUnderTabBar` (the only one the demo page shows for this); on, the pages pad their ends with 16 vp plus the reported inset; `--ps cylUnder true` starts with it on. [CN] 演示中 `drawsPagesUnderTabBar` 的开关（演示页只为此显示这一个）；开启时页面用 16 vp 加报告的内边距设置末尾内边距；`--ps cylUnder true` 启动时开启。 */
   @State underBar: boolean = AppStorage.get<boolean>('cylLaunchUnder') ?? false;
   /** [EN] Test fixture only: whether the pages pad with the reported inset while the pages are under the bar. [CN] 仅测试页使用：页面延伸到 TabBar 下方时，页面是否用报告的内边距设置内边距。 */
   @State hostPads: boolean = true;
@@ -253,6 +256,7 @@ export struct LiquidGlassLongPageContent {
         plusButton: this.withPlus ? this.plus : undefined,
         tabBarHidden: this.hidden,
         drawsPagesUnderTabBar: this.underBar,
+        barTintColor: this.barTint !== '' ? this.barTint : undefined,
         onBottomOverlayInsetChange: this.insetCallback,
         selectedIndex: $selectedIndex,
         tabBarStyleType: this.flat ? CYLTabBarStyleType.FlatDesign : [CYLTabBarStyleType.LiquidGlass, CYLTabBarStyleType.Default, CYLTabBarStyleType.System][this.baseStyle],

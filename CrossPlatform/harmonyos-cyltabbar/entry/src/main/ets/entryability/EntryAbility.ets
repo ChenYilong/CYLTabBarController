@@ -39,21 +39,24 @@ export default class EntryAbility extends UIAbility {
   /**
    * [EN] Launch options for automated checks and screenshots (pages/Index applies them once it appears):
    *      cylScreen <row id> runs a demo row as if tapped (e.g. configuration-svga, system-tab-bar-plus, any id of the
-   *      demo lists); cylTheme <skin name or title> picks a skin; cylStyle flat|glass rebuilds the tab bar in that style.
+   *      demo lists); cylTheme <skin name or title> picks a skin; cylStyle flat|glass rebuilds the tab bar in that style; cylUnder true,
+   *      cylFlat true and cylBarTint <#RRGGBB or #AARRGGBB> set the Liquid Glass long page (see below).
    *      `aa start -b com.cyl.tabbar.harmony -a EntryAbility --ps cylStyle flat --ps cylTheme 太空 --ps cylScreen skin`.
    * [CN] 自动化检查与截图用的启动参数（pages/Index 出现后应用）：cylScreen <行 id> 如同点击该演示行；cylTheme <皮肤名或标题> 选择皮肤；
-   *      cylStyle flat|glass 以该样式重建 TabBar。
+   *      cylStyle flat|glass 以该样式重建 TabBar；cylUnder true、cylFlat true 与 cylBarTint <#RRGGBB 或 #AARRGGBB> 设置液态玻璃长页面（见下）。
    */
   private cylStoreLaunchOptions(want: Want): void {
     const text = (key: string): string => {
       const value = want.parameters?.[key];
       return typeof value === 'string' ? value as string : '';
     };
-    // [EN] Launch parameter cylUnder (`true`): the Liquid Glass long page starts with `drawsPagesUnderTabBar` on (checks and screenshots without a live toggle): `--ps cylUnder true`.
-    // [CN] 启动参数 cylUnder（`true`）：液态玻璃长页面启动时就开启 `drawsPagesUnderTabBar`（检查与截图时无需实时切换）：`--ps cylUnder true`。
-    if (text('cylUnder') !== '') {
-      AppStorage.setOrCreate<boolean>('cylLaunchUnder', text('cylUnder') === 'true');
-    }
+    // [EN] Launch switches of the Liquid Glass long page, written on every launch so a value never sticks to the next one (checks and screenshots without a live toggle):
+    //      `--ps cylUnder true` starts with `drawsPagesUnderTabBar` on, `--ps cylFlat true` with the FlatDesign style, `--ps cylBarTint <#RRGGBB or #AARRGGBB>` with that app `barTintColor`.
+    // [CN] 液态玻璃长页面的启动开关，每次启动都写入，因此取值不会留到下一次启动（检查与截图时无需实时切换）：`--ps cylUnder true` 启动时开启 `drawsPagesUnderTabBar`，
+    //      `--ps cylFlat true` 使用 FlatDesign 样式，`--ps cylBarTint <#RRGGBB 或 #AARRGGBB>` 使用该 App `barTintColor`。
+    AppStorage.setOrCreate<boolean>('cylLaunchUnder', text('cylUnder') === 'true');
+    AppStorage.setOrCreate<boolean>('cylLaunchFlat', text('cylFlat') === 'true');
+    AppStorage.setOrCreate<string>('cylLaunchBarTint', /^#([0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})$/.test(text('cylBarTint')) ? text('cylBarTint') : '');
     const options = [text('cylStyle'), text('cylTheme'), text('cylScreen')];
     if (options.some((value: string) => value !== '')) {
       AppStorage.setOrCreate('cylLaunchOptions', options.join('|'));
