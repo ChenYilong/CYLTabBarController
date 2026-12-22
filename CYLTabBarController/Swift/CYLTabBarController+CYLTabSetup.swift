@@ -408,8 +408,9 @@ extension CYLTabBarController {
     @objc(cyl_setViewControllers:)
     func cylSetViewControllers(_ newViewControllers: [UIViewController]?) {
         let newTabs = newViewControllers ?? []
-        // [EN] A card about the old tabs closes. [CN] 针对旧 Tab 的卡片关闭。
+        // [EN] A card or sheet about the old tabs closes. [CN] 针对旧 Tab 的卡片或面板关闭。
         cylPresentedTabCard?.dismiss()
+        cylPresentedMoreSheet?.presentingViewController?.dismiss(animated: false)
         cylRemoveLibraryMore()
         // [EN] Known from now on (`+cyl_tabBarControllerForContext:`); not on a tear-down (nil / empty), when no weak
         //      reference may be formed. [CN] 从现在起可以被查到；销毁过程中（nil / 空数组）不记录，此时不能再建立弱引用。

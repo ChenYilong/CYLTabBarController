@@ -261,7 +261,7 @@ extension CYLTabBarController {
     }
 }
 
-// MARK: - [EN] The "More" card [CN] 「更多」卡片
+// MARK: - [EN] "More": the tap and the card [CN] 「更多」：点击与卡片
 
 /// [EN] The delegate set only while the app has none, so that a tap on "More" can be refused. It answers nothing else.
 /// [CN] 仅在 App 没有设置代理时使用的代理，用于拒绝「更多」的点击。不回答其他任何问题。
@@ -269,7 +269,7 @@ final class CYLLibraryMoreTapDelegate: NSObject, UITabBarControllerDelegate {
 
     func tabBarController(_ tabBarController: UITabBarController, shouldSelect viewController: UIViewController) -> Bool {
         guard let controller = tabBarController as? CYLTabBarController, viewController === controller.cylLibraryMore else { return true }
-        controller.cylPresentMoreCard()
+        controller.cylPresentMoreSheet()
         return false
     }
 }
@@ -435,10 +435,9 @@ extension CYLTabBarController {
 
 /**
  [EN] The "More" of every folding count: UIKit gets the visible tabs, the slot and this controller; the tab bar controller keeps
-      every tab in `viewControllers`. A tap opens the tab card. The list of folded tabs is shown only when the app's own delegate
+      every tab in `viewControllers`. A tap presents the More sheet. The list of folded tabs is shown only when the app's own delegate
       let UIKit select "More"; then tapping "More" again goes back to the list.
- [CN] 任意折叠数量下的「更多」：UIKit 拿到可见 Tab、slot 与本控制器；TabBarController 的 `viewControllers` 仍保留全部 Tab。点击打开 Tab
-      卡片。仅当 App 自己的代理让 UIKit 选中了「更多」时才显示折叠 Tab 的列表；此时再次点击「更多」回到列表。
+ [CN] 任意折叠数量下的「更多」：UIKit 拿到可见 Tab、slot 与本控制器；TabBarController 的 `viewControllers` 仍保留全部 Tab。点击弹出「更多」面板。仅当 App 自己的代理让 UIKit 选中了「更多」时才显示折叠 Tab 的列表；此时再次点击「更多」回到列表。
  */
 final class CYLLibraryMoreViewController: UIViewController, UITableViewDataSource, UITableViewDelegate {
 
@@ -482,10 +481,11 @@ final class CYLLibraryMoreViewController: UIViewController, UITableViewDataSourc
 
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
-        // [EN] An app's own delegate let UIKit select "More": open the card over the list.
-        // [CN] App 自己的代理让 UIKit 选中了「更多」：在列表之上打开卡片。
-        if shownTab == nil {
-            owner?.cylPresentMoreCard()
+        // [EN] An app's own delegate let UIKit select "More": present the sheet over the list, after this appearance.
+        // [CN] App 自己的代理让 UIKit 选中了「更多」：在本次显示完成后于列表之上弹出面板。
+        DispatchQueue.main.async { [weak self] in
+            guard let self, self.shownTab == nil, let owner = self.owner, owner.selectedViewController === self else { return }
+            owner.cylPresentMoreSheet()
         }
     }
 

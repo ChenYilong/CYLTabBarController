@@ -1037,13 +1037,14 @@ extension CYLTabBarHostView {
     }
 
     /**
-     * [EN] The folded tabs in the tab card (a window overlay: the host is only as high as the bar). A chosen tab is reported
+     * [EN] The folded tabs in the "More" sheet, as a plain list: the host views do not reorder yet. A chosen tab is reported
      *      through `didSelectTab` with its index in the configuration's tabs, as a tap on the bar is.
-     * [CN] 以 Tab 卡片列出折叠的 Tab（窗口级浮层：宿主视图只有 TabBar 高）。选中后以它在配置 Tab 中的下标通过 `didSelectTab` 上报，
-     *      与点击栏上的 Tab 相同。
+     * [CN] 在「更多」面板中以普通列表列出折叠的 Tab：宿主视图暂不支持排序。选中后以它在配置 Tab 中的下标通过 `didSelectTab` 上报，与点击栏上的
+     *      Tab 相同。
      */
     private func presentFoldedTabs(of controller: CYLTabBarController) {
-        controller.cylPresentMoreCard { [weak self, weak controller] page in
+        controller.cylMoreSheetState.reorderingEnabled = false
+        controller.cylPresentMoreSheet { [weak self, weak controller] page in
             guard let self, let controller, let index = CYLTabBarHostSupport.pages(of: controller).firstIndex(of: page) else { return }
             self.didSelectTab?(index, page.cyl_tabBarItemIdentifier ?? "")
         }

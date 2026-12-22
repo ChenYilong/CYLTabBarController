@@ -292,6 +292,10 @@ private enum CYLTabButtonAnimationPlayer {
     }
 }
 
+/// [EN] Whether a long press on the library "More" opens the card of the folded tabs. Off until the owner decides.
+/// [CN] 长按库的「更多」是否打开折叠 Tab 卡片。在仓库所有者决定之前关闭。
+private let cylLongPressOnMoreOpensCard = false
+
 extension CYLTabBarController {
 
     var cylInteraction: CYLInteractionSettings {
@@ -646,12 +650,14 @@ extension CYLTabBarController {
      * [CN] 一次长按，向两套 API 上报：先 `cyl_didLongPressControlBlock`、再 `-tabBarController:didLongPressControl:`（issue #535），
      *      然后对 Tab 按钮或 PlusButton 上报 `CYLTabBarItemGestureLongPress`（issue #152）。
      */
-    func cylReportLongPress(on control: UIControl) {
+    func cylReportLongPress(on control: UIControl, moreOpensCard: Bool? = nil) {
         // [EN] The card comes after every callback. [CN] 卡片在所有回调之后出现。
         defer {
             // [EN] Nothing without a supplier; a long press on a "More" asks for no rows.
             // [CN] 没有行提供者时什么都不做；长按「更多」不询问行。
-            if cylSuppliesTabCardItems(), !cylIsAnyMoreControl(control), let window = view.window {
+            if moreOpensCard ?? cylLongPressOnMoreOpensCard, cylIsLibraryMoreControl(control) {
+                cylPresentMoreCard()
+            } else if cylSuppliesTabCardItems(), !cylIsAnyMoreControl(control), let window = view.window {
                 // [EN] A control inside the plus button (#202) is the plus button. [CN] PlusButton 内的控件（#202）即 PlusButton。
                 var pressed = control
                 if let plusButton = cylPrivate.cylContextPlusButton(), control.isDescendant(of: plusButton) {

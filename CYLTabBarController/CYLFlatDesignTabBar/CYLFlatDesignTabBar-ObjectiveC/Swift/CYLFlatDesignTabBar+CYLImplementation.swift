@@ -492,9 +492,9 @@ extension CYLFlatDesignTabBar {
         let item = items[selectedIndex]
         guard item.isEnabled else { return }
 
-        // [EN] The library "More" opens its card: no selection and no report. [CN] 库的「更多」打开卡片：不选中、不上报。
+        // [EN] The library "More" presents its sheet: no selection and no report. [CN] 库的「更多」弹出面板：不选中、不上报。
         if let controller = cylOwningTabBarController(), let more = controller.cylLibraryMore, item === more.cyl_tabBarItem {
-            controller.cylPresentMoreCard()
+            controller.cylPresentMoreSheet()
             return
         }
 

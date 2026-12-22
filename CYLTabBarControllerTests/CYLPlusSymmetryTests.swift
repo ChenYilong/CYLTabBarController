@@ -211,9 +211,9 @@ final class CYLPlusSymmetryTests: XCTestCase {
         }
     }
 
-    /// [EN] A late-touch tap on the library "More" opens the card and selects nothing; folded tabs have no button.
-    /// [CN] 对库「更多」的延迟触摸点击打开卡片且不选中任何项；折叠 Tab 没有按钮。
-    func testALateTouchOnMoreOpensTheCardAndSelectsNothing() throws {
+    /// [EN] A late-touch tap on the library "More" presents the sheet and selects nothing; folded tabs have no button.
+    /// [CN] 对库「更多」的延迟触摸点击弹出面板且不选中任何项；折叠 Tab 没有按钮。
+    func testALateTouchOnMorePresentsTheSheetAndSelectsNothing() throws {
         let (controller, window) = shownController()
         defer { window.isHidden = true }
         let more = try XCTUnwrap(controller.cylLibraryMore)
@@ -227,8 +227,10 @@ final class CYLPlusSymmetryTests: XCTestCase {
         XCTAssertFalse(controller.cylIsTabBarItemGestureControl(button, viewController: nil))
         let selected = controller.selectedViewController
         controller.cylSelectTabAfterLostTouch(on: button)
-        XCTAssertNotNil(controller.cylPresentedTabCard)
+        XCTAssertNotNil(controller.cylPresentedMoreSheet)
+        XCTAssertNil(controller.cylPresentedTabCard)
         XCTAssertTrue(controller.selectedViewController === selected)
+        controller.dismiss(animated: false)
     }
 
     /// [EN] No supplier: no card. With one: callbacks first, then the supplier; "More" asks for no rows.
@@ -265,6 +267,14 @@ final class CYLPlusSymmetryTests: XCTestCase {
         let card = try XCTUnwrap(controller.cylPresentedTabCard)
         XCTAssertTrue(card.accessibilityPerformEscape())
         waitUntilRemoved(card)
+
+        // [EN] With the switch for "More" on, its long press opens the card of the folded tabs. [CN] 打开开关后长按「更多」显示卡片。
+        calls = []
+        controller.cylReportLongPress(on: more, moreOpensCard: true)
+        XCTAssertEqual(calls, ["callback"])
+        let foldedCard = try XCTUnwrap(controller.cylPresentedTabCard)
+        XCTAssertTrue(foldedCard.accessibilityPerformEscape())
+        waitUntilRemoved(foldedCard)
     }
 
     /// [EN] The app delegate as the row supplier; the block wins over it, also when it returns no rows.
@@ -303,16 +313,22 @@ final class CYLPlusSymmetryTests: XCTestCase {
         XCTAssertFalse(controller.cylLongPressCancelsTouch(on: tab))
         XCTAssertTrue(controller.cylReceivesLongPress(on: more))
         XCTAssertTrue(controller.cylLongPressCancelsTouch(on: more))
-        controller.cylReportLongPress(on: more)
-        XCTAssertNil(controller.cylPresentedTabCard)
+        for opens in [false, true] {
+            controller.cylReportLongPress(on: more, moreOpensCard: opens)
+            XCTAssertEqual(controller.cylPresentedTabCard != nil, opens)
+        }
     }
 
     /// [EN] The card closes when the app goes to the background and when its size changes. [CN] 进入后台或尺寸变化时卡片关闭。
     func testTheCardClosesOnBackgroundAndOnResize() throws {
         let (controller, window) = shownController()
         defer { window.isHidden = true }
+        controller.cyl_itemsForLongPressControlBlock = { _, _ in
+            [CYLTabCardItem(identifier: "a", title: "A", image: nil, action: nil)]
+        }
+        let tab = try XCTUnwrap(controller.cylViewControllersIgnoringPlusButton().first?.cyl_tabButton)
         for close in 0..<2 {
-            controller.cylPresentMoreCard()
+            controller.cylReportLongPress(on: tab)
             let card = try XCTUnwrap(controller.cylPresentedTabCard)
             card.layoutIfNeeded()
             // [EN] Opening alone does not close it. [CN] 仅打开不会导致关闭。
