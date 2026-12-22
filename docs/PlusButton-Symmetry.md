@@ -39,6 +39,7 @@ Status: design only. No platform code exists yet. The method and key below are n
 | &nbsp;&nbsp;&nbsp;&nbsp;↳ ["More" on iOS Liquid Glass](#more-on-ios-liquid-glass) | &nbsp;&nbsp;&nbsp;&nbsp;↳ ["More" on iOS Liquid Glass](#more-on-ios-liquid-glass) |
 | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Indexes today](#indexes-today) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Indexes today](#indexes-today) |
 | &nbsp;&nbsp;&nbsp;&nbsp;↳ ["More" in the iOS host view](#more-in-the-ios-host-view) | &nbsp;&nbsp;&nbsp;&nbsp;↳ ["More" in the iOS host view](#more-in-the-ios-host-view) |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ [Measured on master (iOS simulator, 2026-12-22)](#measured-on-master-ios-simulator-2026-12-22) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Measured on master (iOS simulator, 2026-12-22)](#measured-on-master-ios-simulator-2026-12-22) |
 | [Index notes for Android and HarmonyOS](#index-notes-for-android-and-harmonyos) | [Index notes for Android and HarmonyOS](#index-notes-for-android-and-harmonyos) |
 | [Platform status](#platform-status) | [Platform status](#platform-status) |
 | [Test plan](#test-plan) | [Test plan](#test-plan) |
@@ -505,6 +506,25 @@ Implemented for React Native and Flutter (`CYLTabBarHostView.swift`), unverified
   "More" itself reports nothing. Cancel reports nothing.
 - The Android host view uses the same event; its list is Android's existing "More" list.
 - The sheet shows no badge or selection mark per row.
+
+### Measured on master (iOS simulator, 2026-12-22)
+
+Master e927d86ed on iOS 27.2 and 17.5; this branch has not run.
+
+- A tap on a row of UIKit's "More" calls no selection callback and left `selectedViewController` = the "More" controller and
+  `cyl_selectedIndexIgnoringPlusButton` = `NSNotFound`. This branch reads the tab open inside a symmetric "More" from that
+  getter; still no callback fires. A folded tab selected in code already gave the app index.
+- With "More" present, launch left `selectedViewController` nil while the first page showed (Liquid Glass, iOS 17 classic).
+  This branch stores the first tab for a symmetric folded bar.
+- FlatDesign's "More" opened no list: a tap selected the tab at the button's position. This branch opens the list on a
+  symmetric folded bar.
+- UIKit's "More" shows a folded tab's badge value as grey text in its row, and nothing on the "More" button.
+- Liquid Glass, four tabs, only the first title long: the PlusButton is 31.17 pt off center (E4). Long titles stay
+  centered in the classic and FlatDesign bars.
+- Three tabs have at most four view controllers, so UIKit shows no "More".
+- iPad: Liquid Glass reports a compact width, folds, and covers the PlusButton. FlatDesign reports a regular width and shows
+  every tab without "More", so this branch applies no item limit at regular width. A change of size class after the tabs
+  are set is not followed.
 
 ## Index notes for Android and HarmonyOS
 

@@ -155,6 +155,22 @@ extension CYLTabBarController {
         guard let tabBar = cylFlatDesignTabBar, let viewControllers else {
             return
         }
+        // [EN] Symmetric folding: the "More" button opens UIKit's list. Its position is not the index of a tab (it selected the
+        //      tab at that position, so the folded tabs could not be reached).
+        // [CN] 对称折叠：「更多」按钮打开 UIKit 的列表。它的位置不是某个 Tab 的下标（以前会选中该位置的 Tab，折叠的 Tab 无法进入）。
+        let tabCount = cylViewControllersByRemovingPlusSlot(viewControllers).count
+        if cylSymmetricPlusLayout(forTabCount: tabCount)?.hasMore == true, cylFlatDesignShowsMoreNavigationController(),
+           tabBarItem === moreNavigationController.cyl_tabBarItem {
+            let more = moreNavigationController
+            if let shouldSelect = cylDelegate?.tabBarController?(self, shouldSelect: more), !shouldSelect {
+                return
+            }
+            super.selectedViewController = more
+            cylPrivate.cylSetSelectedViewControllerStorage(more)
+            tabBar.selectedItem = tabBarItem
+            cylDelegate?.tabBarController?(self, didSelect: more)
+            return
+        }
         // FIX: issue #618
         // [EN] An item without a view controller (not found, or more items than view controllers) used to raise NSRangeException.
         // [CN] 没有对应控制器的 item（找不到，或 item 比控制器多）以前会抛出 NSRangeException。
