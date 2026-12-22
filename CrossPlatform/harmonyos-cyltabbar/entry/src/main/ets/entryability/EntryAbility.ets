@@ -49,6 +49,11 @@ export default class EntryAbility extends UIAbility {
       const value = want.parameters?.[key];
       return typeof value === 'string' ? value as string : '';
     };
+    // [EN] Launch parameter cylUnder (`true`): the Liquid Glass long page starts with `drawsPagesUnderTabBar` on (checks and screenshots without a live toggle): `--ps cylUnder true`.
+    // [CN] 启动参数 cylUnder（`true`）：液态玻璃长页面启动时就开启 `drawsPagesUnderTabBar`（检查与截图时无需实时切换）：`--ps cylUnder true`。
+    if (text('cylUnder') !== '') {
+      AppStorage.setOrCreate<boolean>('cylLaunchUnder', text('cylUnder') === 'true');
+    }
     const options = [text('cylStyle'), text('cylTheme'), text('cylScreen')];
     if (options.some((value: string) => value !== '')) {
       AppStorage.setOrCreate('cylLaunchOptions', options.join('|'));

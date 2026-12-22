@@ -35,7 +35,7 @@ export struct LiquidGlassLongPageContent {
   @State minimizes: boolean = false;
   @State hidden: boolean = false;
   /** [EN] The demo's switch `drawsPagesUnderTabBar` (the only one the demo page shows for this); on, the pages pad their ends with 16 vp plus the reported inset. [CN] 演示中 `drawsPagesUnderTabBar` 的开关（演示页只为此显示这一个）；开启时页面用 16 vp 加报告的内边距设置末尾内边距。 */
-  @State underBar: boolean = false;
+  @State underBar: boolean = AppStorage.get<boolean>('cylLaunchUnder') ?? false;
   /** [EN] Test fixture only: whether the pages pad with the reported inset while the pages are under the bar. [CN] 仅测试页使用：页面延伸到 TabBar 下方时，页面是否用报告的内边距设置内边距。 */
   @State hostPads: boolean = true;
   /** [EN] The inset the controller reports: how much of a page the bar covers (0 while the pages end above the bar). [CN] 控制器报告的内边距：TabBar 覆盖页面的高度（页面止于 TabBar 之上时为 0）。 */
