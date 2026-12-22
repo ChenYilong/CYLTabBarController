@@ -230,6 +230,25 @@ final class CYLMoreSheetTests: XCTestCase {
         assertPaired(controller)
     }
 
+    func testReplacingOneDisplayedTabKeepsEveryPairing() throws {
+        let controller = shownController(tabCount: 8)
+        let tabs = controller.cylViewControllersIgnoringPlusButton()
+        let saved = ["t0", "t2", "t1", "t3", "t4", "t5", "t6", "t7"]
+        controller.cylMoreSheetState.store.read = { _ in "[\"" + saved.joined(separator: "\",\"") + "\"]" }
+        controller.viewControllers = tabs
+        // [EN] As a page that finishes loading: the displayed list with one object replaced.
+        // [CN] 与页面加载完成相同：显示列表中替换一个对象。
+        var shown = controller.cylViewControllersIgnoringPlusButton()
+        let page = CountingViewController()
+        page.page = try XCTUnwrap(shown[2] as? CountingViewController).page
+        shown[2] = page
+        controller.viewControllers = shown
+        XCTAssertEqual(identifiers(of: controller), saved)
+        XCTAssertTrue(controller.cylViewControllersIgnoringPlusButton()[2] === page)
+        assertPaired(controller)
+        XCTAssertEqual(controller.cylMoreSheetState.appIdentifiers.compactMap { $0 }, titles(0..<8, prefix: "t"))
+    }
+
     func testResetShowsTheAppOrderClearsStorageAndReportsOnce() throws {
         let controller = shownController(tabCount: 8)
         let tabs = controller.cylViewControllersIgnoringPlusButton()

@@ -449,15 +449,23 @@ extension CYLTabBarController {
         var tabs = cylViewControllersByRemovingPlusSlot(newTabs)
         var attributes = cylTabBarItemsAttributesByRemovingPlusSlot(tabBarItemsAttributes) ?? []
         var isChanged = false
-        if let written = state.writtenAttributes,
-           let paired = cylAttributesPaired(with: tabs, attributes: attributes, written: written, state: state) {
-            attributes = paired
-            isChanged = true
+        var dropsReorder = false
+        if let written = state.writtenAttributes {
+            switch cylPairing(of: tabs, attributes: attributes, written: written, state: state) {
+            case let .appOrder(appTabs, appAttributes):
+                tabs = appTabs
+                attributes = appAttributes
+                isChanged = true
+            case .asGiven:
+                break
+            case .unknown:
+                dropsReorder = true
+            }
         }
         state.appTabs = tabs
         state.appIdentifiers = cylTabIdentifiers(of: tabs, attributes: attributes)
         state.writtenAttributes = nil
-        if state.reorderingEnabled, CYLTabOrder.eligible(state.appIdentifiers),
+        if state.reorderingEnabled, !dropsReorder, CYLTabOrder.eligible(state.appIdentifiers),
            let layout = cylSymmetricPlusLayout(forTabCount: tabs.count), layout.hasMore {
             let current = state.appIdentifiers.compactMap { $0 }
             let slots = CYLTabOrder.slotsFor(layout: layout)
@@ -480,20 +488,53 @@ extension CYLTabBarController {
         return tabs
     }
 
-    /// [EN] The attributes in the order of `tabs` while the current ones may still be the reordered ones; nil to take them as given.
-    /// [CN] 当前属性可能仍是重排后的属性时，按 `tabs` 的顺序返回属性；返回 nil 表示原样使用。
-    private func cylAttributesPaired(with tabs: [UIViewController], attributes: [[AnyHashable: Any]],
-                                     written: [[AnyHashable: Any]], state: CYLMoreSheetState) -> [[AnyHashable: Any]]? {
-        let identifiers = attributes.map { $0[cylTabBarItemIdentifier] as? String }
+    /// [EN] How a new set of tabs relates to the reordered bar. [CN] 新的一组 Tab 与已重排栏的关系。
+    private enum CYLTabPairing {
+        /// [EN] Each tab with its own attributes, in the app's order. [CN] 每个 Tab 与其自己的属性，按 App 顺序。
+        case appOrder([UIViewController], [[AnyHashable: Any]])
+        /// [EN] The app supplied attributes of its own. [CN] App 提供了自己的属性。
+        case asGiven
+        /// [EN] Neither the app's order nor the bar's: nothing is guessed, the reorder is dropped.
+        /// [CN] 既非 App 顺序也非栏上顺序：不做猜测，放弃重排。
+        case unknown
+    }
+
+    /**
+     [EN] Called while `viewControllers` still holds the bar's order. Tabs the library knows keep their own attributes, in any
+          order. With one new object among them, and the attributes the library wrote, the others must be where the bar or
+          the app has them; the new one then takes the place of the missing one.
+     [CN] 调用时 `viewControllers` 仍是栏上顺序。库认识的 Tab 无论顺序都保留各自的属性。其中有一个新对象且属性为库写入的属性时，其余 Tab 必须
+          位于栏上或 App 顺序中的原位置；新对象取代缺少的那一个。
+     */
+    private func cylPairing(of tabs: [UIViewController], attributes: [[AnyHashable: Any]], written: [[AnyHashable: Any]],
+                            state: CYLMoreSheetState) -> CYLTabPairing {
+        let identifier = { (entry: [AnyHashable: Any]) in entry[cylTabBarItemIdentifier] as? String }
+        let identifiers = attributes.map(identifier)
         let known = state.appIdentifiers.compactMap { $0 }
-        guard CYLTabOrder.eligible(identifiers), Set(identifiers.compactMap { $0 }) == Set(known) else { return nil }
-        let entry = { (identifier: String) in attributes.first { $0[cylTabBarItemIdentifier] as? String == identifier } }
-        let positions = tabs.compactMap { tab in state.appTabs.firstIndex { $0 === tab } }
-        if positions.count == tabs.count, tabs.count == state.appTabs.count, known.count == tabs.count {
-            return positions.compactMap { entry(known[$0]) }
+        guard attributes.count == tabs.count, CYLTabOrder.eligible(identifiers), known.count == state.appTabs.count else {
+            return .asGiven
         }
-        // [EN] Other tabs with the attributes the library wrote: the app set none of its own. [CN] 新的 Tab 搭配库写入的属性：App 未设置新属性。
-        return (attributes as NSArray).isEqual(to: written) ? known.compactMap(entry) : nil
+        let entry = { (wanted: String) in attributes.first { identifier($0) == wanted } }
+        let positions = tabs.map { tab in state.appTabs.firstIndex { $0 === tab } }
+        let old = positions.compactMap { $0 }
+        guard Set(old).count == old.count else { return .asGiven }
+        if old.count == tabs.count {
+            // [EN] The same objects, or fewer of them after a removal (the app's order then stays).
+            // [CN] 相同对象，或移除后变少（此时保持 App 原顺序）。
+            guard Set(identifiers.compactMap { $0 }) == Set(old.map { known[$0] }) else { return .asGiven }
+            let order = tabs.count == state.appTabs.count ? old : old.sorted()
+            return .appOrder(order.map { state.appTabs[$0] }, order.compactMap { entry(known[$0]) })
+        }
+        guard identifiers == written.map(identifier) else { return .asGiven }
+        let shown = cylViewControllersByRemovingPlusSlot(viewControllers)
+        guard tabs.count == state.appTabs.count, shown.count == tabs.count, old.count == tabs.count - 1,
+              let added = positions.firstIndex(where: { $0 == nil }),
+              let free = state.appTabs.indices.first(where: { !old.contains($0) }) else { return .unknown }
+        let isInPlace = { (list: [UIViewController]) in tabs.indices.allSatisfy { $0 == added || tabs[$0] === list[$0] } }
+        guard isInPlace(shown) || isInPlace(state.appTabs) else { return .unknown }
+        var appTabs = state.appTabs
+        appTabs[free] = tabs[added]
+        return .appOrder(appTabs, known.compactMap(entry))
     }
 
     /// [EN] Attributes read from a reordered bar and handed back, in the app's own order; any others unchanged.
