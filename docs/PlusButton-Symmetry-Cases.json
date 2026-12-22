@@ -87,7 +87,7 @@
     {"capacity": 1, "n": 8, "visible": [0, 1, 2, 3, 4, 5, 6, 7], "more": [], "plusIndex": 4, "exemptFromSymmetry": true}
   ],
   "card": {
-    "howToRead": "window [width, height]; safe [left, right, top]; anchor and frame [x, y, width, height], left to right, in points; tolerance 1. Right to left mirrors x.",
+    "howToRead": "window [width, height]; safe [left, right, top]; anchor and frame [x, y, width, height], left to right, in points. Platform tolerance 1. Right to left passes the mirrored anchor.",
     "constants": {"maxWidth": 300, "windowInset": 40, "sideMargin": 20, "gap": 10, "rowPitch": 63.3, "padding": 8.5, "maxRadius": 40, "topMargin": 8},
     "cases": [
       {"name": "leftTabFiveRows", "window": [390, 844], "safe": [0, 0, 47], "anchor": [38, 776, 80, 48], "rows": 5, "frame": [20, 432.5, 300, 333.5], "radius": 40},
@@ -98,7 +98,14 @@
       {"name": "narrowWindow", "window": [320, 568], "safe": [0, 0, 20], "anchor": [0, 520, 64, 48], "rows": 2, "frame": [20, 366.4, 280, 143.6], "radius": 40},
       {"name": "wideWindow", "window": [1024, 768], "safe": [0, 0, 24], "anchor": [480, 700, 64, 48], "rows": 2, "frame": [362.0, 546.4, 300, 143.6], "radius": 40},
       {"name": "safeAreaRight", "window": [844, 390], "safe": [47, 47, 0], "anchor": [730, 320, 67, 48], "rows": 2, "frame": [477, 166.4, 300, 143.6], "radius": 40},
-      {"name": "tallerThanRoom", "window": [390, 500], "safe": [0, 0, 47], "anchor": [312, 432, 78, 48], "rows": 8, "frame": [70, 55, 300, 367], "radius": 40}
+      {"name": "tallerThanRoom", "window": [390, 500], "safe": [0, 0, 47], "anchor": [312, 432, 78, 48], "rows": 8, "frame": [70, 55, 300, 367], "radius": 40},
+      {"name": "screenshotFirstTabOneRow", "window": [390, 844], "safe": [0, 0, 47], "anchor": [41.8, 768.1, 72.5, 48.15], "rows": 1, "frame": [20, 677.8, 300, 80.3], "radius": 40},
+      {"name": "screenshotSecondTabTwoRows", "window": [390, 844], "safe": [0, 0, 47], "anchor": [119.8, 768.1, 72.5, 48.15], "rows": 2, "frame": [20, 614.5, 300, 143.6], "radius": 40},
+      {"name": "screenshotThirdTabFiveRows", "window": [390, 844], "safe": [0, 0, 47], "anchor": [197.8, 768.1, 72.5, 48.15], "rows": 5, "frame": [70, 424.6, 300, 333.5], "radius": 40},
+      {"name": "leftSafeLandscape", "window": [844, 390], "safe": [47, 47, 0], "anchor": [50, 320, 67, 48], "rows": 2, "frame": [67, 166.4, 300, 143.6], "radius": 40},
+      {"name": "narrowSafeWidth", "window": [390, 844], "safe": [47, 47, 0], "anchor": [163, 700, 64, 48], "rows": 2, "frame": [67.0, 546.4, 256, 143.6], "radius": 40},
+      {"name": "rightToLeftMoreAtLeftEdge", "window": [390, 844], "safe": [0, 0, 47], "anchor": [0, 776, 78, 48], "rows": 2, "frame": [20, 622.4, 300, 143.6], "radius": 40},
+      {"name": "shortRoom", "window": [390, 200], "safe": [0, 0, 47], "anchor": [312, 120, 78, 48], "rows": 2, "frame": [70, 55, 300, 55], "radius": 27.5}
     ]
   }
 }

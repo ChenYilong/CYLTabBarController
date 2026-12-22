@@ -92,19 +92,46 @@ function check(cases, doc) {
   }
 }
 
-// The card's geometry (docs/Tab-Card.md).
-function checkCard({ constants: c, cases: rows }) {
+// The card's geometry, and the same numbers in docs/Tab-Card.md.
+const tabCard = fs.readFileSync(path.join(__dirname, 'Tab-Card.md'), 'utf8').replace(/\r\n/g, '\n');
+const docNumbers = {
+  maxWidth: /\| Width \| `min\(([\d.]+),/,
+  windowInset: /safe width - ([\d.]+)\)`/,
+  sideMargin: /\| Side margin \| ([\d.]+) pt/,
+  gap: /bottom edge ([\d.]+) pt above/,
+  rowPitch: /\| Row height \| at least ([\d.]+) pt/,
+  padding: /\| Padding \| ([\d.]+) pt/,
+  maxRadius: /\| Corner radius \| ([\d.]+) pt/,
+  topMargin: /safe top - ([\d.]+)` pt/,
+};
+function checkCard({ constants: c, cases: rows }, doc) {
+  for (const [key, pattern] of Object.entries(docNumbers)) {
+    const found = doc.match(pattern);
+    assert.ok(found, `Tab-Card.md states ${key}`);
+    assert.strictEqual(Number(found[1]), c[key], `Tab-Card.md ${key}`);
+  }
+  assert.ok(rows.length >= 16, 'card cases');
   for (const { name, window: [width], safe: [left, right, top], anchor: [x, y, w], rows: count, frame, radius } of rows) {
-    const cardWidth = Math.min(c.maxWidth, width - c.windowInset);
+    const cardWidth = Math.min(c.maxWidth, width - left - right - c.windowInset);
     const cardX = Math.min(Math.max(x + w / 2 - cardWidth / 2, left + c.sideMargin), width - right - c.sideMargin - cardWidth);
     const bottom = y - c.gap;
-    const height = Math.min(2 * c.padding + count * c.rowPitch, bottom - top - c.topMargin);
+    const height = Math.max(0, Math.min(2 * c.padding + count * c.rowPitch, bottom - top - c.topMargin));
     const expected = [cardX, bottom - height, cardWidth, height, Math.min(c.maxRadius, height / 2)];
     [...frame, radius].forEach((value, i) => assert.ok(Math.abs(value - expected[i]) <= 0.1, `card ${name} [${i}]`));
   }
 }
 
-checkCard(cases.card);
+checkCard(cases.card, tabCard);
+for (const mutate of [
+  (card) => { card.constants.rowPitch = 64; },
+  (card) => { card.cases[0].frame[1] += 1; },
+  (card) => { card.cases.length = 0; },
+]) {
+  const copy = JSON.parse(JSON.stringify(cases.card));
+  mutate(copy);
+  assert.throws(() => checkCard(copy, tabCard), assert.AssertionError);
+}
+console.log(`OK: ${cases.card.cases.length} card cases match the rules and docs/Tab-Card.md`);
 check(cases, doc);
 check(cases, readDoc(doc.replace(/\n/g, '\r\n')));
 // Self-test: one wrong capacity, one wrong row and one missing input value must each fail.

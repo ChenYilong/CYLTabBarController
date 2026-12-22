@@ -10,7 +10,11 @@
 
 <!-- binding:end -->
 
-Status: design only. No platform code exists yet. The method and key below are not in any release.
+Status, by area. Nothing here is in any release, and nothing has run on a simulator or device.
+
+- Layout: iOS code and unit tests written. Android, HarmonyOS, Mini Program: see their own changes.
+- Library "More": iOS code written. Other platforms not started on this branch.
+- [Tab card](Tab-Card.md): iOS code written. Other platforms not started.
 
 ## 目录 / Contents
 
@@ -59,8 +63,9 @@ symmetry and no folding (E2).
 
 - **R1.** A tab bar with a PlusButton must not look lopsided: the PlusButton is always in the middle and both sides hold
   the same number of items.
-- **R2.** When the app's tabs cannot be split evenly, the extra tabs fold into a "More" item: the bar's own "More" where
-  it has one. The accepted cost of symmetry is this item.
+- **R2.** When the app's tabs cannot be split evenly, the extra tabs fold into a "More" item. That item is the library's
+  and opens the tab card (R9); the bar's own "More" appears only with false or without a PlusButton. The accepted cost of
+  symmetry is this item.
 - **R3.** A new PlusButton delegate method controls this. It returns true by default and has a default implementation,
   following the existing method that aligns the PlusButton title with the tab titles.
 - **R4.** The method has a higher priority than the PlusButton's custom index. Only when it explicitly returns false does
@@ -71,6 +76,13 @@ symmetry and no folding (E2).
 - **R6.** Every platform offers the same interface.
 - **R7.** The pull request and the documents are in English only. The bilingual blocks that
   `scripts/update-docs-navigation.py --check` requires are exempt.
+- **R8.** A long press on a tab other than "More" shows the [tab card](Tab-Card.md).
+- **R9.** The "More" popup is the same component.
+- **R10.** Every platform has the same card interface; a platform that lacks a feature it needs gets it.
+- **R11.** Tapping "More" selects nothing; while the card is open "More" and the current tab both look selected; after a
+  choice only "More" is selected.
+
+For R8 to R11 the owner's description wins over an implementation or a platform that differs.
 
 ## Interface
 
@@ -280,9 +292,9 @@ A `C` of 4 and a `C` of 5 give the same rows, because `V` is even.
   keeps the previous tab. This is an existing difference, unchanged: each platform keeps its behavior.
 - A "More" **created by symmetric folding** counts as one item, shows a dot while any folded tab has a badge, and shows as
   selected while a folded tab is selected. A "More" on a bar without a PlusButton, or with false, is not changed. On
-  Android master "More" shows as selected only while a folded tab is selected (`CYLTabBar.kt:562`); while the full-page
-  list shows, the current tab is deselected (`CYLTabBar.kt:1142`). The dot is new: no platform has a folded-tab dot on
-  master. What UIKit's "More" shows for a folded
+  Android master "More" shows as selected while a folded tab is selected or while its list shows, and the current tab is
+  then deselected (`CYLTabBar.kt:562`, `:1141-1142`). The dot is new: no platform has a folded-tab dot on master.
+  What UIKit's "More" shows for a folded
   tab's badge is unverified.
 - Right to left: the same counts, mirrored.
 - "More" exists today on iOS (UIKit's) and Android. The HarmonyOS library and the Mini Program have none, and the host
@@ -299,7 +311,7 @@ This is the whole list. A new exception needs the owner.
 | E2 | `C < 2` | no symmetry and no folding (rule 0) | until `C` is measured |
 | E3 | Android scroll mode | the PlusButton is one of the scrolling slots (`CYLTabBar.kt:1417-1421`), so it moves with the items and cannot stay at the center | open, not blocking |
 | E4 | iOS Liquid Glass with long titles | centering is a target, not a promise: UIKit lays out the platter | simulator measurement, then the owner |
-| E5 | iPad, top bar, sidebar, vertical bar, minimized bar, HarmonyOS collapsed capsule | behavior unknown | not measured |
+| E5 | iPad, top bar, sidebar, vertical bar, minimized bar, HarmonyOS collapsed capsule | behavior unknown, the position of the card, of "More" and of the PlusButton included | not measured |
 
 ### Centering
 
@@ -350,10 +362,9 @@ a row in the test run: its `C`, the two counts and the PlusButton center. Read f
    slot.
 4. False on iOS Liquid Glass still ignores the custom index, as before. Should false make it act there? Default: no
    change on glass.
-5. R2 asks for the bar's own "More". The iOS library "More" for three tabs, and the HarmonyOS and Mini Program "More",
-   are new features. iOS uses design (A)
-   ([iOS notes](#ios-notes)), unverified on Liquid Glass. Owner: may default true ship before the simulator run? It
-   turns every three-tab bar with a PlusButton into two tabs and "More".
+5. iOS uses design (A) ([iOS notes](#ios-notes)), unverified on Liquid Glass. Owner: may default true ship before the
+   simulator run? It turns every three-tab bar with a PlusButton into two tabs and "More". The card has its own
+   [open questions](Tab-Card.md#open-questions-for-the-owner).
 6. New code comments follow the repository's bilingual rule: R7 covers the pull request and the documents. Not blocking.
 
 ## More popup
@@ -363,13 +374,18 @@ every platform and host view. UIKit's "More" list, and Android's full-page "More
 PlusButton, as before. This replaces the earlier rule in this document that five or more iOS tabs keep UIKit's "More"
 and that the host view opens an action sheet. iOS: implemented, unverified.
 
-- iOS: "More" stays a tab in `viewControllers`. A tap on it is refused and opens the card, so the selection does not
-  change and neither `didSelect` nor `didSelectControl` reports "More". After a folded tab is chosen, "More" is selected.
+- iOS, "stays a tab": "More" is one of UIKit's tab bar items, a controller in `UITabBarController`'s own list, and not
+  an entry of the library's `viewControllers`. A tap on it is refused and opens the card; no `didSelect` or
+  `didSelectControl` reports "More". After a folded tab is chosen, "More" is selected and shows that page. With the app's
+  own delegate UIKit selects "More" first: the limit in [Tab-Card](Tab-Card.md#the-library-more).
 
 ## What changes for existing apps
 
 Release note wording. The method returns true by default, so an app with a PlusButton can see these changes:
 
+- **"More" is replaced:** UIKit's "More" list (iOS, five or more tabs) and Android's full-page "More" give way to the
+  [tab card](Tab-Card.md). Android: not written yet.
+- **New:** a long press on a tab can show the same card, only for an app that supplies rows.
 - **Custom PlusButton index:** it no longer acts. The PlusButton goes to the middle. With one tab, an index of 1 gave
   `t0 +`; it is now `+ t0`.
 - **An explicit "no More" setting is overridden:** Android's `cyl_showsAllTabs` and scroll mode still fold an odd count.
@@ -405,7 +421,11 @@ Return false from `keepsTabBarItemsSymmetric`, or set the key to false, to resto
 **Merge rule:** this pull request does not merge, and default true ships on no platform, until every row of
 [Platform status](#platform-status) has its "More" and both host views open it.
 
-- iOS: the library "More" for three tabs ([design A](#more-on-ios-liquid-glass)), implemented, unverified.
+- iOS: the library "More" for every folding count ([design A](#more-on-ios-liquid-glass)) and the tab card,
+  implemented, unverified; the host view's card supplier is not written.
+- Every platform: the tab card, its item type and supplier in the API maps, and the selection rule of
+  [Tab-Card](Tab-Card.md). Android also: the card as a window-level overlay for its host view, and the PlusButton long
+  press if the owner asks for it.
 - HarmonyOS: a new "More": where the list shows, how a row selects, badge dot, selected state, right to left, public API.
 - Mini Program: the same new "More".
 - React Native and Flutter host views: the pages are empty (`CYLTabBarHostView.kt:37-45`, `:626`;
@@ -435,15 +455,14 @@ Read from the code, not run. Paths are under `CYLTabBarController/Swift/`.
 - Implemented, unverified until a simulator run. With true the slot index comes from the layout function
   (`CYLTabBarPlusSymmetry.swift`, used by `cylPlusSlotIndex` in `CYLTabBarController+CYLPlusSlot.swift`); the app's
   index is not asked and neither DEBUG assertion about it can fire. With false the previous code path runs.
-- Classic style without a PlusButton page gets a placeholder slot when five or more tabs fold, so UIKit adds its "More"
-  after three tabs. Placeholders already exist and are not selectable
+- Classic style without a PlusButton page gets a placeholder slot when five or more tabs fold, so the library's "More"
+  follows three tabs. Placeholders already exist and are not selectable
   (`CYLTabBarController+CYLSelectionOverrides.swift:159-165`, `CYLTabBarController+CYLSelection.swift:109-110`).
 - Classic bar: equal left and right item insets (the larger one), and a folded bar shares its width between the buttons
   on it, not between all tabs. FlatDesign: equal insets.
 - Glass limit found: the library sets no item width or inset on Liquid Glass. UIKit sizes the buttons on the platter, so
   the code only places the slot; a long title can still move the center (E4).
-- UIKit's "More" needs more than five view controllers, so three tabs need a library "More". Its mechanism is not
-  decided yet.
+- UIKit's "More" needs more than five view controllers, so three tabs need a library "More": design (A) below.
 - Condition on that mechanism, in classic without a PlusButton page: the placeholder and the library "More" are created
   only when the layout function folds. A bar that does not fold adds neither and takes only its PlusButton index from the
   layout function. Liquid Glass, FlatDesign and classic with a page always have a slot.
@@ -473,13 +492,13 @@ Implemented, unverified on every style until a simulator run (Liquid Glass inclu
 [PlusButton-Slot.md](PlusButton-Slot.md) still apply:
 
 - It installs for every folding count ([More popup](#more-popup)).
-- `viewControllers` keeps every tab; UIKit gets the first tab, the slot and the library's "More" controller.
-- "More" lists the folded tabs with their icon and badge. A chosen page is shown inside it, and another tap on "More" goes
-  back to the list.
-- Selecting a folded tab by code or by a row returns it from `selectedViewController`, its `viewControllers` index from
-  `selectedIndex` and its app index from `cyl_selectedIndexIgnoringPlusButton`. A row also asks `shouldSelect` and calls
-  `didSelect`.
-- The "More" controller is not an item of `viewControllers`.
+- The library's `viewControllers` keeps every tab; UIKit gets the visible tabs, the slot and the "More" controller.
+- A tap on "More" opens the [tab card](Tab-Card.md#the-library-more). The controller keeps a list of the folded tabs only
+  for the case where the app's delegate let UIKit select it.
+- A chosen page is shown inside "More". Selecting a folded tab by code or by a row returns it from
+  `selectedViewController`, its `viewControllers` index from `selectedIndex` and its app index from
+  `cyl_selectedIndexIgnoringPlusButton`. A row follows the
+  [chosen-row contract](Tab-Card.md#a-chosen-row).
 
 ### Indexes today
 
@@ -514,28 +533,21 @@ Identity with true (implemented, unverified until a simulator run):
 - A classic bar without a PlusButton page that folds has a placeholder now, so a control's
   `cyl_tabBarChildViewControllerIndex` counts it, as in the other styles with a slot.
 
-Five or more tabs use the same library "More" ([More popup](#more-popup)). The text below is what UIKit's "More" did
-in the first version and still does with false:
+Five or more tabs use the same library "More". The dot: a folded tab has no button, so a badge set through
+`cyl_showBadge…` is remembered on the page and shown as the library's badge dot on "More"; `tabBarItem.badgeValue`
+counts too. A badge set on a button or item directly is not seen.
 
-- It stays UIKit's "More". Only the slot moves to `V / 2`, so the items after the first `V - 1` tabs fold.
-- FlatDesign: with symmetric folding UIKit now gets the list with the slot too. Without it UIKit made no "More" for five
-  tabs, and lost a tab for six or more.
-- The dot: a folded tab has no button, so a badge set through `cyl_showBadge…` is remembered on the page and shown as a
-  red dot on "More"; `tabBarItem.badgeValue` counts too. A badge set on a button or item directly is not seen.
-- Selected state: left to UIKit (FlatDesign selects its "More" item itself). What UIKit's "More" shows for a folded tab's
-  badge or selection has not been observed.
+With false, and without a PlusButton, UIKit's "More" is unchanged.
 
 ### "More" in the iOS host view
 
-Implemented for React Native and Flutter (`CYLTabBarHostView.swift`), unverified until a simulator run:
+Code written for React Native and Flutter (`CYLTabBarHostView.swift`), unverified until a simulator run:
 
-- A tap on "More" presents an action sheet with the folded tabs' titles and Cancel, from the view controller that holds
-  the host view. UIKit's own list is not shown: it has no room in a view as high as the bar.
-- A chosen row is selected (after the same login check as a tap) and reported as `onTabSelect(index, identifier)`, with
-  `index` the tab's position in the configured tabs, the PlusButton not counted: the shape a tap on the bar reports.
-  "More" itself reports nothing. Cancel reports nothing.
-- The Android host view uses the same event; its list is Android's existing "More" list.
-- The sheet shows no badge or selection mark per row.
+- A tap on "More" opens the [tab card](Tab-Card.md) as a view of the window, so a view as high as the bar does not clip
+  it.
+- A chosen row is selected and reported as `onTabSelect(index, identifier)`, as in the
+  [chosen-row contract](Tab-Card.md#a-chosen-row). "More" itself reports nothing.
+- The Android host view is to use the same event and card; not written.
 
 ### Measured on master (iOS simulator, 2026-12-22)
 
@@ -648,9 +660,9 @@ The invariant and every acceptance criterion are checked once for each row of th
 - A geometry test on every committed platform and style: the PlusButton center equals the bar center within 1 px (iOS:
   `1 / scale` pt), with item width weights, one-sided insets and long titles. iOS Liquid Glass: the same measurement,
   recorded.
-- Mac simulator: tap a folded tab in UIKit's "More" list and record `selectedViewController` and
+- With false only: tap a folded tab in UIKit's "More" list and record `selectedViewController` and
   `cyl_selectedIndexIgnoringPlusButton` (unverified today).
-- "More": it counts as one item, every folded tab is reachable, selected state, badge dot on a folded tab, right to left,
+- The library "More": the states and close paths of [Tab-Card](Tab-Card.md#acceptance-criteria); it counts as one item, every folded tab is reachable, selected state, badge dot on a folded tab, right to left,
   a PlusButton tap. No dot or selected change on a bar without a PlusButton or with false.
 - A demo page per platform, not on the first tab: `N`, the requested PlusButton index (first, middle, last), symmetry
   on and off, PlusButton with and without a page.
@@ -666,9 +678,9 @@ State of the iOS tests:
 
 | Case | State |
 |:---|:---|
-| Case table, `C` per style row, previous release rule, ignored index, reload keeps the tab, three tabs fold | unit tests in `CYLPlusSymmetryTests.swift`, run by CI |
-| Taps on "More" and on a folded tab, both "More" lists, badge dot, selected state, launch selection, host view sheet, demo page | wait for the simulator run |
-| 1 px geometry test, default from a configuration file, `tabBarController(_:shouldSelect:)` from the library "More" | no test written |
+| Case table, `C` per style row, previous release rule, ignored index, reload keeps the tab, three and five tabs fold, card placement | unit tests in `CYLPlusSymmetryTests.swift`, run by CI |
+| Taps on "More" and on a folded tab, the card (device steps D1 to D12), badge dot, selected state, launch selection, host view card, demo page | wait for the simulator run |
+| 1 px geometry test, default from a configuration file, `tabBarController(_:shouldSelect:)` from a chosen row | no test written |
 | Screens for `N` = 0 to 8, dark mode, long titles, landscape, iPad, right to left | wait for the simulator run |
 
 Existing tests that declare or read a PlusButton index, and the demos that set one:
@@ -678,7 +690,7 @@ Existing tests that declare or read a PlusButton index, and the demos that set o
 | Off-center index, must pass false or change | `CYLTabBarControllerTests.m:980-992` (four tabs, index 1); `cyl_configuration.test.js:65-83` (three tabs, asserts index 1 and a custom 3) | changes |
 | Liquid Glass long titles | `CYLTabBarControllerTests.m:1017-1073`, `:1080`: they assert that the PlusButton is on its slot | stay while the glass design is open (E4) |
 | Read and expected to pass | `CYLTabBarMoreTest.kt:168-189`; `CYLTabBarHostViewTests.m:350`, `:361`, `:425` (two tabs, index 1 is `N / 2`) | pass |
-| UIKit's "More" | `CYLTabBarControllerTests.m:1304-1339` asserts `viewControllers.count` 6 and UIKit's "More" item for five tabs | passes with `CYLPlusButtonKeepsItemsSymmetric` false in the test |
+| UIKit's "More" | `CYLTabBarControllerTests.m:1304-1339` asserts `viewControllers.count` 6 and UIKit's "More" item for five tabs | changes: the test now sets `CYLPlusButtonKeepsItemsSymmetric` false |
 | Index 1 with `N` not yet checked | the other entries of `previousReleaseOracle` | check when the code lands |
 | Demos with index 2 | `CYLGalleryPlusButtons.swift:48`, `:146`; `CYLPlusButtonSubclass.swift:160` (Example) and `:100` (Example-Swift-03); `GalleryIrregularPlusButton.swift:34`; `MenuPlusButton.kt:31`; example-rive `MainActivity.kt:183`; Flutter `main.dart:127`; React Native `App.tsx:697`; `cyl_demo_configuration.js:106`; `Index.ets:61`; `README.md:421` | decide per demo: pass false, change or retire |
 
@@ -694,10 +706,10 @@ platform status is unverified.
 | Centering | 15 | 1 px test on every committed platform and style; glass measured | every committed platform, not every style |
 | Precedence and default | 10 | true ignores every custom index; not implemented and invalid give true | code path only, not the configuration key |
 | More states | 15 | not selected by opening, selected look, dot, right to left, PlusButton tap, on every platform and both hosts | every folded tab reachable |
-| Tab card: look | 10 | the `card` cases and the pixel checks of [Tab-Card](Tab-Card.md) pass in every style, light and dark | geometry cases only |
-| Tab card: reuse and behavior | 10 | one component for long press, "More" and hosts; close paths; accessibility; no items changes nothing | used by "More" only |
+| Tab card: look | 10 | the `card` cases and the pixel checks of [Tab-Card](Tab-Card.md) pass in every style, light and dark | every geometry case and the no-supplier rule |
+| Tab card: reuse and behavior | 10 | one component for long press, "More" and hosts; close paths; accessibility; no items changes nothing | long press and "More" work, close paths not all checked |
 | No regression | 15 | false equals the previous release; every changed test listed | listed tests green, no invariant test |
-| Parity and English | 8 | meaning, default and key equal, names that follow each platform's spelling, API maps updated | API maps behind |
+| Parity and English | 8 | meaning, default and key equal, names that follow each platform's spelling, API maps updated | names match, API maps complete, one platform behind |
 | Evidence and docs | 7 | screens for `N` = 0 to 8 per style and of the card; check scripts exit 0 | screens for `N` = 3, 6 and 7 |
 
 ## Acceptance criteria
@@ -712,7 +724,7 @@ Each is proved by the test named in the [Test plan](#test-plan), on every row of
 - Method not implemented, no provider, key absent or key value invalid: true.
 - False equals the previous release. No PlusButton gives no difference.
 - Every folded tab is reachable and reports its app index through `cyl_selectedIndexIgnoringPlusButton` or the
-  platform's equivalent (on UIKit's "More": as the simulator run shows).
+  platform's equivalent (UIKit's "More", with false only: as the previous release).
 - "More" created by folding: counted as one item, selected state, badge dot, right to left, PlusButton tap.
 - The "More" card meets the acceptance criteria of [Tab-Card](Tab-Card.md#acceptance-criteria), pixel checks included.
 - The invariant holds.
@@ -725,7 +737,7 @@ Each is proved by the test named in the [Test plan](#test-plan), on every row of
 ### TODO (2026-12-22): keep the tab bar symmetric around the PlusButton
 
 Request: the requirement above (the owner's words, restated in English). Branch
-`feat/plusbutton-keeps-symmetric`. Score: 0 of 100, design only.
+`feat/plusbutton-keeps-symmetric`.
 
 - 2026-12-22, second commit: tab identity is the app order without the slot; index facts, invariant, `C` per style and
   release note wording added. Static reading only.
@@ -739,8 +751,9 @@ Request: the requirement above (the owner's words, restated in English). Branch
 - 2026-12-22, after review: exceptions list, platform matrix, index readers, FlatDesign sizing, merge rule, rubric,
   acceptance and test lists. Static reading only.
 
-- [ ] Layout function and shared table, per platform
-- [ ] "More" on every platform that lacks one; the iOS three tab mechanism
+- [ ] Layout function and shared table, per platform (iOS written)
+- [ ] "More" on every platform that lacks one (iOS written)
+- [ ] Tab card for long press and "More" on every platform (iOS written)
 - [ ] Interface, configuration key, API maps
 - [ ] Demos, tests, screens
 - [ ] Documents, skills and header comments that say the opposite
