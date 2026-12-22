@@ -16,7 +16,8 @@ Status, by area. Nothing here is in any release, and no person has run the devic
 - Library "More": iOS implemented, unverified, with the React Native and Flutter iOS host views. Others: not started.
 - [Tab card](Tab-Card.md), for a long press: iOS implemented, unverified. The host views' long-press supplier and all
   other platforms: not started.
-- [More sheet](More-Sheet.md), for a tap on "More": not built. Until it is, iOS and its host views open the card there.
+- [More sheet](More-Sheet.md), for a tap on "More": iOS written, unverified, the host views with a plain list; the bar
+  does not follow a new order yet. All other platforms: not started.
 
 File line numbers in this document are those of master `e927d86ed`, before this change; on this branch, find the symbol.
 
@@ -325,7 +326,7 @@ This is the whole list of known departures. A new exception needs the owner. E6 
 | E3 | Android scroll mode | the PlusButton is one of the scrolling slots (`CYLTabBar.kt:1417-1421`), so it moves with the items and cannot stay at the center | open: the owner decides or it is measured ([Merge blockers](#merge-blockers)) |
 | E4 | iOS Liquid Glass with long titles | centering is a target, not a promise: UIKit lays out the platter | simulator measurement, then the owner |
 | E5 | iPad, top bar, sidebar, vertical bar, minimized bar, HarmonyOS collapsed capsule | behavior unknown, the position of the card, of "More" and of the PlusButton included. Known from the code: with no room above the bar (a bar at the top) no card opens and the library "More" refuses the tap, so folded tabs cannot be reached | not measured |
-| E6 | iOS, the app's own tab bar delegate object | "More" is selected before the card opens (R11) | pending the owner, [Tab-Card](Tab-Card.md#open-questions-for-the-owner) Q8 |
+| E6 | iOS, the app's own tab bar delegate object | "More" is selected before the sheet is presented (R11) | pending the owner, [Tab-Card](Tab-Card.md#open-questions-for-the-owner) Q8 |
 | E7 | Card fill | opaque, not the frosted surface of the pictures | pending the owner, Q9 |
 | E8 | Card sizes and looks | width, side margin, gap, title color, border sides, shadow and radius differ from the pictures; no minimum height | pending the owner, Q10 |
 | E9 | iOS card input and accessibility | no hover, focus ring, arrow or hardware Escape handling of its own; "expanded" is not announced; focus does not return after a close | not done |
@@ -392,7 +393,7 @@ a row in the test run: its `C`, the two counts and the PlusButton center. Read f
 
 Under true every "More" is the library's and presents the [More sheet](More-Sheet.md), for three tabs and for five or
 more, on every platform and host view. UIKit's "More" list, and Android's full-page "More", appear only with false or
-without a PlusButton, as before. iOS: the sheet is not built yet; the code opens the [tab card](Tab-Card.md) there.
+without a PlusButton, as before. iOS: written, unverified.
 
 - iOS, "stays a tab": "More" is one of UIKit's tab bar items, a controller in `UITabBarController`'s own list, and not
   an entry of the library's `viewControllers`. A tap on it is refused; no `didSelect` or `didSelectControl` reports
@@ -447,8 +448,8 @@ both host views do the same. The work of every platform lands in this pull reque
 ([Tab-Card](Tab-Card.md#open-questions-for-the-owner) Q1).
 
 - iOS: left to do are the device steps, and the host view's card supplier and static rows. The library "More"
-  ([design A](#more-on-ios-liquid-glass)) and the card are implemented, unverified; the [More sheet](More-Sheet.md) is not
-  built.
+  ([design A](#more-on-ios-liquid-glass)) and the card are implemented, unverified; the [More sheet](More-Sheet.md) is
+  written, unverified.
 - Every platform: the tab card, its item type and supplier in the API maps, and the rules of [Tab-Card](Tab-Card.md).
 - Android: the card as a window-level overlay, for its host view too; the PlusButton long press; the current tab keeps its
   selected look (today `CYLTabBar.kt:1141-1142` clears it on "More"); the [More sheet](More-Sheet.md).
@@ -566,8 +567,8 @@ With false, and without a PlusButton, UIKit's "More" is unchanged.
 
 Code written for React Native and Flutter (`CYLTabBarHostView.swift`), unverified until a simulator run:
 
-- A tap on "More" presents the [More sheet](More-Sheet.md) from the controller, a plain list in the first version (today
-  the code opens the card).
+- A tap on "More" presents the [More sheet](More-Sheet.md) as a plain list, with reordering off; a controller whose view
+  alone was added presents it from the window's root controller.
 - A chosen row is selected and reported as `onTabSelect(index, identifier)`, as in the
   [chosen-row contract](More-Sheet.md#choosing-a-row). "More" itself reports nothing.
 - The Android host view is to use the same event and card; not written.
@@ -610,7 +611,7 @@ Master e927d86ed on iOS 27.2 and 17.5; this branch has not run.
 One row per matrix row and `styleType`. "implemented, unverified" means the code is written and no simulator or device
 has shown it; unit tests do not change that. "verified" means its acceptance steps passed on a simulator or device and the
 OS version is recorded; no row is. The React Native and Flutter iOS rows are the host view and the prop; their "Card" is
-the card those views open from "More" until the sheet is built (a long press there has no supplier yet).
+for a long press, which has no supplier there yet.
 
 | Row id / `styleType` | Platform | Layout | "More" | Card |
 |:---|:---|:---|:---|:---|

@@ -11,10 +11,10 @@
 <!-- binding:end -->
 
 One card component per platform, shown by a long press on a tab. A tap on the library's "More" presents the
-[More sheet](More-Sheet.md) instead; until that sheet is built the iOS code still opens the card there.
+[More sheet](More-Sheet.md) instead.
 
 **Status:** iOS: implemented, unverified (unit tests run on CI simulators; no person has run its device steps). The React Native and Flutter iOS host
-views open the card from "More" only (implemented, unverified). Android, HarmonyOS and the Mini Program: not started.
+views have no long-press card yet. Android, HarmonyOS and the Mini Program: not started.
 
 Tags: **[M]** measured from the owner's screenshots, **[E]** estimated from their pixels, **[I]** inferred, to confirm on
 a device. The screenshots are private and are not in the repository. They show one 390 x 844 pt window, in light mode, at
@@ -328,7 +328,7 @@ Proposed, all of it new:
   chooses a row, also after sliding onto one.
 - A long press on "More" opens no card, asks for no rows and selects nothing when the finger lifts, on every platform,
   with or without a listener or supplier. A `didLongPressControl` listener (or the platform's spelling of it) still gets
-  its callback. A tap opens the card. On UIKit's own "More" (no library "More" on the bar) iOS keeps the previous
+  its callback. A tap presents the [More sheet](More-Sheet.md). On UIKit's own "More" (no library "More" on the bar) iOS keeps the previous
   release: the lift is cancelled only for a `didLongPressControl` listener or a supplier. An item gesture receiver
   (`CYLTabBarItemGestureLongPress`) gets no callback on the library "More".
 - Only one card at a time.
@@ -456,7 +456,7 @@ Each keeps its default until answered. The merge blockers are listed in one plac
 | Q5 | A card on the Android PlusButton? | yes: add its long-press wiring, installed only when a supplier is set (Requirement 3) | none until asked, as an exception to Requirement 3 |
 | Q6 | Separators between rows? The long-press pictures have none | none | a one-device-pixel line in the separator color between rows |
 | Q7 | The names outside iOS, `longpressitem` included (the iOS names are written) | as proposed | rename |
-| Q8 | With the app's own delegate object, iOS selects "More" before the card opens. This departs from requirement 4, and so from the description, which wins | keep the limit, only if the owner accepts it as an exception | a forwarding delegate, with `delegate` returning the app's object; needs a run to prove UIKit still asks it |
+| Q8 | With the app's own delegate object, iOS selects "More" before the sheet is presented. This departs from requirement 4, and so from the description, which wins | keep the limit, only if the owner accepts it as an exception | a forwarding delegate, with `delegate` returning the app's object; needs a run to prove UIKit still asks it |
 | Q9 | Card fill: opaque in the first version, or frosted now? | opaque on every platform | the frosted design in Layout |
 | Q10 | Departures from the pictures, and so from the description, which wins unless the owner accepts them: width 300 (measured 301.2 to 301.3), side margin 20 (19.4), gap 10 above the control (9.05 to 9.29 above the highlight capsule), title `#000000` (`#161616`), one border color (darker sides), a sharper shadow, radius 40 (circle fit 36.4), no minimum height | accept 300 pt and the rest as built | adopt the measured values in code, this document and the case file |
 

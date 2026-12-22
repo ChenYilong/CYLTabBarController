@@ -13,8 +13,8 @@
 A tap on the library's "More" presents a system page sheet with a list of the tabs, which the user can reorder. The
 [tab card](Tab-Card.md) is for a long press only. This page is the specification; iOS is built first.
 
-**Status:** iOS: the order model and the store are written, with unit tests; the sheet is not built. No person has run a
-device step. Other platforms: planned.
+**Status:** iOS: the order model, the store and the sheet are written, with unit tests; unverified, because no person has
+run a device step. The bar does not follow the order yet. Other platforms: planned.
 
 ## 目录 / Contents
 
@@ -51,9 +51,10 @@ Branch: `feat/plusbutton-keeps-symmetric`.
 
 - [x] Specification, case file and check script.
 - [x] Order model and store, with unit tests.
-- [ ] The sheet and its wiring on iOS.
+- [x] The sheet and its wiring on iOS (the React Native and Flutter host views show the plain list, reordering off).
 - [ ] Applying the order, the order at launch, the public names, the demo.
 - [ ] Device steps M1 to M14 (none run).
+- [ ] Unverified until VoiceOver is used: the system reorder control's own accessibility actions.
 
 Dropped when the owner chose a system sheet:
 
@@ -248,8 +249,8 @@ Also open: the four public names, the plain list without explicit identifiers (d
 
 | Platform | Sheet |
 |:---|:---|
-| iOS | model and store written; sheet not built |
-| React Native and Flutter on iOS | not started |
+| iOS | sheet written, unverified; the bar does not follow the order yet |
+| React Native and Flutter on iOS | plain list, reordering off; unverified |
 | Android, React Native and Flutter on Android | planned, follow iOS |
 | HarmonyOS | planned, follow iOS |
 | Mini Program | planned, follow iOS |
@@ -289,7 +290,8 @@ source.
 
 ## Test plan
 
-Unit tests: `CYLMoreSheetOrderTests` (the case file, the store). Sheet tests come with the sheet.
+Unit tests: `CYLMoreSheetOrderTests` (the case file, the store) and `CYLMoreSheetTests` (presenting, a chosen row, the
+plain list, every way out, the divider).
 
 Device steps, none run:
 
