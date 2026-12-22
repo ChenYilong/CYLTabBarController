@@ -18,6 +18,7 @@ import parityBatch3Test from './ParityBatch3.test';
 import parityBatch4Test from './ParityBatch4.test';
 import parityBatch5Test from './ParityBatch5.test';
 import cylTagListFirstMeasureTest from './CYLTagListFirstMeasure.test';
+import cylCountdownPollTest from './CYLCountdownPoll.test';
 
 export default function testsuite() {
   cylAnimatedItemFallbackTest();
@@ -41,4 +42,5 @@ export default function testsuite() {
   parityBatch4Test();
   parityBatch5Test();
   cylTagListFirstMeasureTest();
+  cylCountdownPollTest();
 }
