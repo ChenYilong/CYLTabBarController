@@ -483,6 +483,16 @@ Identity with true (implemented, unverified until a simulator run):
 - A classic bar without a PlusButton page that folds has a placeholder now, so a control's
   `cyl_tabBarChildViewControllerIndex` counts it, as in the other styles with a slot.
 
+"More" for five or more tabs (implemented, unverified until a simulator run):
+
+- It stays UIKit's "More". Only the slot moves to `V / 2`, so the items after the first `V - 1` tabs fold.
+- FlatDesign: with symmetric folding UIKit now gets the list with the slot too. Without it UIKit made no "More" for five
+  tabs, and lost a tab for six or more.
+- The dot: a folded tab has no button, so a badge set through `cyl_showBadge…` is remembered on the page and shown as a
+  red dot on "More"; `tabBarItem.badgeValue` counts too. A badge set on a button or item directly is not seen.
+- Selected state: left to UIKit (FlatDesign selects its "More" item itself). What UIKit's "More" shows for a folded tab's
+  badge or selection has not been observed.
+
 ## Index notes for Android and HarmonyOS
 
 - Android: indexes are the app order without the PlusButton (`CYLTabBarController.kt:1581`); a "More" row selects with

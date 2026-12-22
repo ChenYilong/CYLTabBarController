@@ -495,7 +495,7 @@ extension CYLTabBarController {
      [CN] FIX：超过 5 个 Tab 时经典样式与液态玻璃只显示前 5 个且没有「More」：UIKit 只在 `-setViewControllers:` 中、且只为还不是子控制器的控制器
           生成「More」，因此先移除子控制器再交给 UIKit；期间 `viewControllers`（CYL 自己的数组）为空，否则 UIKit 认为没有变化。
      */
-    private func cylHandTabsToUIKitIfMoreThanFive() {
+    func cylHandTabsToUIKitIfMoreThanFive() {
         let tabs = viewControllers ?? []
         guard tabs.count > 5 else { return }
         for tab in tabs where tab.parent === self {

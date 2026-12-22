@@ -6,6 +6,7 @@
 //
 
 import UIKit
+import ObjectiveC
 
 #if canImport(CYLUtilsKit)
 import CYLUtilsKit
@@ -255,5 +256,70 @@ extension CYLTabBarController {
             assertionFailure(cylLocalizedString("[DEBUG] 设置 tabBarItemsAttributes 时，请确保元素个数与控制器的个数相同，并在 `-setViewControllers:` 之前设置。"))
         }
         #endif
+    }
+}
+
+// MARK: - [EN] The badge of folded tabs [CN] 折叠 Tab 的角标
+
+/// [EN] Associated object keys (the addresses are the keys). [CN] 关联对象的 key（使用地址）。
+private enum CYLFoldedBadgeKeys {
+    static var hasBadge: UInt8 = 0
+    static var moreShowsDot: UInt8 = 0
+}
+
+extension UIViewController {
+
+    /// [EN] A tab folded into "More" has no button to hold its badge: remember that one was set, and lay the tab bar out so
+    ///      "More" follows.
+    /// [CN] 收入「更多」的 Tab 没有承载角标的按钮：记录是否设置过角标，并重新布局 TabBar 使「更多」同步。
+    func cylRememberBadge(_ hasBadge: Bool) {
+        objc_setAssociatedObject(self, &CYLFoldedBadgeKeys.hasBadge, hasBadge ? NSNumber(value: true) : nil, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
+        (tabBarController as? CYLTabBarController ?? navigationController?.tabBarController as? CYLTabBarController)?
+            .cylSetNeedsUpdateFoldedTabsBadge()
+    }
+
+    /// [EN] Whether this tab (or a page of its navigation stack) has a badge. [CN] 该 Tab（或其导航栈中的页面）是否有角标。
+    fileprivate var cylHasRememberedBadge: Bool {
+        let pages = [self] + ((self as? UINavigationController)?.viewControllers ?? [])
+        return pages.contains {
+            objc_getAssociatedObject($0, &CYLFoldedBadgeKeys.hasBadge) != nil || $0.tabBarItem.badgeValue != nil
+        }
+    }
+}
+
+extension CYLTabBarController {
+
+    /// [EN] Lays the tab bar out again, which updates the dot on "More". [CN] 重新布局 TabBar，从而更新「更多」上的红点。
+    func cylSetNeedsUpdateFoldedTabsBadge() {
+        cyl_tabBar?.setNeedsLayout()
+    }
+
+    /**
+     [EN] A red dot on the "More" made by symmetric folding while any folded tab has a badge. `button` is the bar's last tab
+          button; a dot the app put there itself is never cleared, and other "More" items are not changed.
+     [CN] 只要折叠的 Tab 中有角标，就在对称折叠产生的「更多」上显示红点。`button` 为栏上最后一个 Tab 按钮；不清除 App 自己设置的红点，
+          其他「更多」项不做改动。
+     */
+    func cylUpdateFoldedTabsBadge(onMoreButton button: UIControl?) {
+        guard let button else { return }
+        let showsOurDot = objc_getAssociatedObject(button, &CYLFoldedBadgeKeys.moreShowsDot) != nil
+        var wantsDot = false
+        let tabs = cylViewControllersByRemovingPlusSlot(viewControllers)
+        if cylSymmetricPlusLayout(forTabCount: tabs.count)?.hasMore == true {
+            let systemItems = tabBar.items ?? []
+            if systemItems.contains(moreNavigationController.tabBarItem) {
+                wantsDot = (viewControllers ?? []).dropFirst(systemItems.count - 1)
+                    .contains { !cylIsPlusSlotViewController($0) && $0.cylHasRememberedBadge }
+            }
+        }
+        guard wantsDot != showsOurDot else { return }
+        if wantsDot {
+            guard !button.cyl_isShowBadge() else { return }
+            button.cyl_showBadge()
+        } else {
+            button.cyl_clearBadge()
+        }
+        objc_setAssociatedObject(button, &CYLFoldedBadgeKeys.moreShowsDot, wantsDot ? NSNumber(value: true) : nil,
+                                 .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
     }
 }

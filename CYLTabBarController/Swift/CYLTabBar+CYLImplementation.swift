@@ -600,6 +600,7 @@ extension CYLTabBar {
     /// [EN] Runs the `.end` blocks of this tab bar's layout. [CN] 执行本 TabBar 布局的 `.end` block。
     private func cylInvokeLayoutBlocks() {
         cylInvokeLifecycleCallbacks(for: .viewDidLayoutSubviews, timing: .end)
+        cylTabBarOwningTabBarController()?.cylUpdateFoldedTabsBadge(onMoreButton: cylTabBarStorage.tabBarButtonArray.last)
     }
 
     /// [EN] `-[UITabBarItem cyl_viewDidLayoutSubviewsBlock]` of every item, after the layout. [CN] 布局之后执行各 item 的 `cyl_viewDidLayoutSubviewsBlock`。

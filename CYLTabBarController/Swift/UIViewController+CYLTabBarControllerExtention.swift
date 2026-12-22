@@ -707,6 +707,7 @@ extension UIViewController {
     private func cylSetBadgeAccessibilityValue(_ value: String?) {
         let tabViewController: UIViewController = navigationController?.viewControllers.first === self ? navigationController ?? self : self
         tabViewController.tabBarItem.accessibilityValue = cylBadgeAccessibilityDescriptionEntryPoint(value as NSString?) as String?
+        cylRememberBadge(value != nil)
     }
 
     /**

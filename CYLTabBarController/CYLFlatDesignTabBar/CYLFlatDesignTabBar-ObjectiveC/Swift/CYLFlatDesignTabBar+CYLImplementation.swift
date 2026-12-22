@@ -669,6 +669,8 @@ extension CYLFlatDesignTabBar {
         }
         if cylFlatDesignHasPlusButton() {
             cylLayoutPlusButton()
+            (cylFlatDesignOwningTabBarController as? CYLTabBarController)?
+                .cylUpdateFoldedTabsBadge(onMoreButton: cylFlatDesignStorage.buttons.last)
         }
     }
 
