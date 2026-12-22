@@ -45,6 +45,7 @@ rounding. A pixel is the smallest tolerance any check can use.
 | [The library "More"](#the-library-more) | [The library "More"](#the-library-more) |
 | &nbsp;&nbsp;&nbsp;&nbsp;↳ [The "More" item](#the-more-item) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [The "More" item](#the-more-item) |
 | &nbsp;&nbsp;&nbsp;&nbsp;↳ [A chosen row](#a-chosen-row) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [A chosen row](#a-chosen-row) |
+| [Rules for the More sheet](#rules-for-the-more-sheet) | [Rules for the More sheet](#rules-for-the-more-sheet) |
 | [Exceptions and things to check](#exceptions-and-things-to-check) | [Exceptions and things to check](#exceptions-and-things-to-check) |
 | [Limits of the iOS code](#limits-of-the-ios-code) | [Limits of the iOS code](#limits-of-the-ios-code) |
 | [Platform status](#platform-status) | [Platform status](#platform-status) |
@@ -64,6 +65,11 @@ The owner's requirement. Where an implementation or a platform differs from the 
 4. Tapping "More" selects nothing. While the card is open, "More" and the current tab both look selected. After a choice,
    "More" is selected and every other tab is not. One known limit on iOS, pending the owner: with the app's own tab bar
    delegate object, iOS selects "More" before the card opens (open questions).
+
+**Scope change, 23 December 2026.** The card is for a long press only. A tap on "More" will present a separate sheet
+with drag to reorder; its specification is not written yet. Where this document says that a tap on "More" opens the
+card, or that the card lists the folded tabs, that is superseded; the code still does both until the sheet replaces it.
+The rules of a tap on "More" carry over to the sheet: [Rules for the More sheet](#rules-for-the-more-sheet).
 
 ## Layout
 
@@ -449,6 +455,22 @@ object instead of nil.
 `index` is the position among the configured tabs, the PlusButton not counted (the Mini Program keeps its slot rule,
 "Proposed API"). On iOS a chosen row is not counted as a tap for the tap and double-tap gestures, because a folded tab
 has no button; choosing the current folded tab again is still refused or repeated by `shouldSelect` as any reselected tab.
+
+## Rules for the More sheet
+
+These are requirements on the future sheet, not on the card.
+
+1. A tap on "More" selects nothing on every path: an ordinary tap, a touch delivered late
+   (`cylSelectTabAfterLostTouch`), and with the app's own tab bar delegate object. iOS does not meet the last one today
+   (E6, Q8): UIKit selects "More" first.
+2. While the sheet is open, "More" and the current tab both look selected. A close without a choice changes nothing;
+   after a choice of a folded tab only "More" looks selected.
+3. Every platform has the same interface. With `keepsTabBarItemsSymmetric` false, or without a PlusButton, "More" is
+   the previous release's, untouched, also while a card row supplier is set.
+4. A long press on "More" asks for no rows and shows no card (Q4; to be asked again with the sheet's specification).
+
+The late-touch test, `testALateTouchOnMoreOpensTheCardAndSelectsNothing`, stays with the sheet work: it calls the
+internal handler directly and sends no touch, so it does not show that a real late touch reaches the handler.
 
 ## Exceptions and things to check
 

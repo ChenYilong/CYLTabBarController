@@ -391,6 +391,9 @@ Under true every "More" is the library's and opens the [tab card](Tab-Card.md), 
 every platform and host view. UIKit's "More" list, and Android's full-page "More", appear only with false or without a
 PlusButton, as before. iOS: implemented, unverified.
 
+From 23 December 2026 a tap on "More" is to present a separate sheet instead of the card (not specified yet); see
+[Rules for the More sheet](Tab-Card.md#rules-for-the-more-sheet).
+
 - iOS, "stays a tab": "More" is one of UIKit's tab bar items, a controller in `UITabBarController`'s own list, and not
   an entry of the library's `viewControllers`. A tap on it is refused and opens the card; no `didSelect` or
   `didSelectControl` reports "More". While its card is open "More" and the current tab both look selected; after a folded
