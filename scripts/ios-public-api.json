@@ -3119,7 +3119,7 @@
    "owner": "CYLTabBarController(CYLInteraction)",
    "name": "cyl_itemsForLongPressControlBlock",
    "key": "CYLTabBarController(CYLInteraction) cyl_itemsForLongPressControlBlock",
-   "comment": "The rows of the tab card for a long press; empty or unset: no card."
+   "comment": "The rows of the tab card for a long press; empty or unset: no card. While it is set, lifting after a long press never selects the tab."
   },
   {
    "header": "CYLTabBarController/CYLTabBarController+CYLInteraction.h",
@@ -4111,7 +4111,7 @@
    "owner": "CYLTabBarControllerDelegate",
    "name": "-tabBarController:itemsForLongPressControl:",
    "key": "CYLTabBarControllerDelegate -tabBarController:itemsForLongPressControl:",
-   "comment": ""
+   "comment": "The rows of the tab card for a long press. While it is set, lifting after a long press never selects the tab."
   },
   {
    "header": "CYLTabBarController/CYLTabBarController.h",

@@ -242,7 +242,7 @@ also when a subclass overrides the class method:
 | iOS | `cylPlusSlotIndex` (`CYLTabBarController+CYLPlusSlot.swift:118-126`); `cylTabBarPlusButtonIndex` (`CYLTabBar+CYLImplementation.swift:1160-1161`) |
 | iOS | `UIView.cylPlusButtonIndex()` (`UIView+CYLTabBarControllerExtention.swift:506-515`, which returns the custom index when there is no slot, `:514`); `CYLTabBar.plusButtonIndex()` (`CYLTabBar.swift:308-310`) |
 | iOS | the global `CYLPlusButtonIndex`, written at `CYLPlusButton+CYLImplementation.swift:1620` and `CYLTabBar+CYLImplementation.swift:1179` |
-| iOS | calls of `+indexForTabbarItemsCount:` (`CYLPlusButton.swift:575-580`); FlatDesign (`CYLFlatDesignTabBar+CYLImplementation.swift:689`, through `cylPlusButtonIndex()`) |
+| iOS | calls of `+indexForTabbarItemsCount:` (`CYLPlusButton.swift:575-580`); FlatDesign (`CYLFlatDesignTabBar+CYLImplementation.swift`, through `cylPlusButtonIndex()`) |
 | Android | `indexForTabbarItemsCount` (`CYLPlusButton.kt:523-530`); `plusButtonIndex()` (`CYLTabBar.kt:943`); `cyl_plusButtonIndex` (`:575`); the global (`:1124`, `:1563`); `CYLTabBarControllerExtention.kt:276-289` |
 | HarmonyOS | `cylSlots` (`CYLTabBarController.ets:1537`) |
 | Mini Program | `cyl_configuration.js:735-737` |
@@ -331,10 +331,10 @@ With true, the center of the PlusButton equals the center of the tab bar.
 - iOS classic: the PlusButton's x is first set to the bar center (`CYLTabBar+CYLImplementation.swift:1183`) and then to
   its slot's position (`cylChangeX`, `:1188`, `:709-720`), so it is centered when its slot is: the counts match and the
   left and right item edge insets are equal (`cylItemLayout`, `:909-936`). Use the larger inset on both sides.
-- iOS FlatDesign: buttons have equal width (`CYLFlatDesignTabBar+CYLImplementation.swift:638`), or a stacked width when
-  the positioning is centered (`:643-651`), mirrored for right to left (`:659`). The PlusButton covers the placeholder at
-  `cylPlusButtonIndex()` with a vertical offset only (`:689-699`), so matching counts center it. The horizontal insets
-  (`:713-720`) can differ only when `respectsVerticalStatusBarSafeArea` keeps a one-sided safe area: mirror them.
+- iOS FlatDesign: buttons have equal width (`CYLFlatDesignTabBar+CYLImplementation.swift`), or a stacked width when
+  the positioning is centered  (same file), mirrored for right to left. The PlusButton covers the placeholder at
+  `cylPlusButtonIndex()` with a vertical offset only, so matching counts center it. The horizontal insets
+   can differ only when `respectsVerticalStatusBarSafeArea` keeps a one-sided safe area: mirror them.
 - iOS Liquid Glass: UIKit sizes the items on its platter, a long title widens its button, and the PlusButton follows its
   slot ([PlusButton-Slot.md](PlusButton-Slot.md), "Long titles"). With titles that fit, equal slots are expected to center
   it; unverified. The long title design is open (E4).
