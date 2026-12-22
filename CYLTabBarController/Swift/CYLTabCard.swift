@@ -52,6 +52,7 @@ public final class CYLTabCardItem: NSObject {
 enum CYLTabCardMetrics {
     static let maxWidth: CGFloat = 300
     static let windowInset: CGFloat = 40
+    static let borderWidth: CGFloat = 0.5
     static let sideMargin: CGFloat = 20
     static let gap: CGFloat = 10
     static let rowHeight: CGFloat = 63.3
@@ -62,12 +63,12 @@ enum CYLTabCardMetrics {
     /// [EN] Above `anchor`, centered on it and clamped into the margins; no taller than the room.
     /// [CN] 位于 `anchor` 上方，以其居中并限制在边距内；高度不超过可用空间。
     static func frame(window: CGSize, safe: UIEdgeInsets, anchor: CGRect, contentHeight: CGFloat) -> CGRect {
-        let width = min(maxWidth, window.width - windowInset)
+        let width = min(maxWidth, window.width - safe.left - safe.right - windowInset)
         let lowest = safe.left + sideMargin
         let highest = window.width - safe.right - sideMargin - width
         let x = min(max(anchor.midX - width / 2, lowest), highest)
         let bottom = anchor.minY - gap
-        let height = min(contentHeight, bottom - safe.top - topMargin)
+        let height = max(0, min(contentHeight, bottom - safe.top - topMargin))
         return CGRect(x: x, y: bottom - height, width: width, height: height)
     }
 }
@@ -103,7 +104,7 @@ private final class CYLTabCardRow: UIControl {
             mark.image = UIImage(systemName: "checkmark")
             mark.tintColor = .label
         } else if item.showsUnreadDot {
-            let size = CGSize(width: 9.3, height: 9.3)
+            let size = CGSize(width: 9.6, height: 9.6)
             mark.image = UIGraphicsImageRenderer(size: size).image { context in
                 context.cgContext.fillEllipse(in: CGRect(origin: .zero, size: size))
             }.withRenderingMode(.alwaysTemplate)
@@ -119,14 +120,15 @@ private final class CYLTabCardRow: UIControl {
         icon.isHidden = !hasIcon
         NSLayoutConstraint.activate([
             heightAnchor.constraint(greaterThanOrEqualToConstant: CYLTabCardMetrics.rowHeight),
-            icon.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 23.6),
+            icon.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 23),
             icon.centerYAnchor.constraint(equalTo: centerYAnchor),
             icon.widthAnchor.constraint(equalToConstant: 24),
             icon.heightAnchor.constraint(equalToConstant: 24),
-            title.leadingAnchor.constraint(equalTo: hasIcon ? icon.trailingAnchor : leadingAnchor, constant: hasIcon ? 16.5 : 23.6),
+            title.leadingAnchor.constraint(equalTo: hasIcon ? icon.trailingAnchor : leadingAnchor, constant: hasIcon ? 14.5 : 23.6),
             title.centerYAnchor.constraint(equalTo: centerYAnchor),
             title.topAnchor.constraint(greaterThanOrEqualTo: topAnchor, constant: 8),
-            title.trailingAnchor.constraint(lessThanOrEqualTo: trailingAnchor, constant: -45),
+            // [EN] A row with a dot or a check mark ends its title before it. [CN] 带圆点或勾的行，标题在其之前结束。
+            title.trailingAnchor.constraint(lessThanOrEqualTo: trailingAnchor, constant: mark.image == nil ? -24.5 : -58),
             mark.centerXAnchor.constraint(equalTo: trailingAnchor, constant: -32.3),
             mark.centerYAnchor.constraint(equalTo: centerYAnchor),
         ])
@@ -173,14 +175,17 @@ final class CYLTabCardView: UIView {
         self.onClose = onClose
         super.init(frame: .zero)
         accessibilityViewIsModal = true
+        // [EN] Going to the background closes the card. [CN] 进入后台时关闭卡片。
+        NotificationCenter.default.addObserver(self, selector: #selector(dismissByUser),
+                                               name: UIApplication.didEnterBackgroundNotification, object: nil)
 
-        veil.backgroundColor = UIColor.systemBackground.withAlphaComponent(0.72)
+        veil.backgroundColor = UIColor.systemBackground.withAlphaComponent(0.76)
         veil.addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(dismissByUser)))
         addSubview(veil)
 
         card.backgroundColor = .secondarySystemGroupedBackground
         card.layer.cornerCurve = .continuous
-        card.layer.borderWidth = 1
+        card.layer.borderWidth = CYLTabCardMetrics.borderWidth
         card.layer.shadowOpacity = 0.18
         card.layer.shadowRadius = 10
         card.layer.shadowOffset = CGSize(width: 0, height: 4)
@@ -234,7 +239,7 @@ final class CYLTabCardView: UIView {
         mask.fillRule = .evenOdd
         veil.layer.mask = mask
 
-        let width = min(CYLTabCardMetrics.maxWidth, bounds.width - CYLTabCardMetrics.windowInset)
+        let width = CYLTabCardMetrics.frame(window: bounds.size, safe: safeAreaInsets, anchor: anchor, contentHeight: 0).width
         let rows = stack.systemLayoutSizeFitting(CGSize(width: width, height: 0), withHorizontalFittingPriority: .required,
                                                  verticalFittingPriority: .fittingSizeLevel)
         let frame = CYLTabCardMetrics.frame(window: bounds.size, safe: safeAreaInsets, anchor: anchor,

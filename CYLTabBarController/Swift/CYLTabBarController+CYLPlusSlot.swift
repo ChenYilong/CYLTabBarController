@@ -287,6 +287,11 @@ extension CYLTabBarController {
     /// [CN] 以与栏上 Tab 相同的检查与上报选中一个折叠的 Tab。被拒绝时返回 false。
     @discardableResult
     func cylSelectFoldedTab(_ tab: UIViewController) -> Bool {
+        // [EN] Login and custom actions first: an app delegate answers `shouldSelect` without them.
+        // [CN] 先做登录与自定义操作检查：App 代理回答 `shouldSelect` 时不包含它们。
+        if cyl_interceptLoginIfNeeded(for: tab) || cyl_performCustomTabActionIfNeeded(for: tab) {
+            return false
+        }
         guard cylDelegate?.tabBarController?(self, shouldSelect: tab) ?? tabBarController(self, shouldSelect: tab) else { return false }
         selectedViewController = tab
         cylDelegate?.tabBarController?(self, didSelect: tab)

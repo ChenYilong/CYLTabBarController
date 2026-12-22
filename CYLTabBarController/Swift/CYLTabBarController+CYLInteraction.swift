@@ -550,10 +550,10 @@ extension CYLTabBarController {
     }
 
     /**
-     * [EN] The rows of the tab card for a long press on `control`, after the long press callbacks. Empty: no card, and the long
-     *      press behaves as without this block. Without it `-tabBarController:itemsForLongPressControl:` is asked.
-     * [CN] 长按 `control` 时 Tab 卡片的行，在长按回调之后询问。返回空数组时没有卡片，长按行为与未设置时相同。未设置时询问
-     *      `-tabBarController:itemsForLongPressControl:`。
+     * [EN] The rows of the tab card for a long press on `control`, after the long press callbacks. Empty: no card. While this
+     *      block (or `-tabBarController:itemsForLongPressControl:`) is set, lifting after a long press never selects the tab.
+     * [CN] 长按 `control` 时 Tab 卡片的行，在长按回调之后询问。返回空数组时没有卡片。设置了本 block（或
+     *      `-tabBarController:itemsForLongPressControl:`）时，长按后抬手不再选中该 Tab。
      */
     @objc(cyl_itemsForLongPressControlBlock)
     open var cyl_itemsForLongPressControlBlock: CYLTabBarControllerItemsForLongPressControlBlock? {
@@ -571,7 +571,7 @@ extension CYLTabBarController {
     }
 
     /// [EN] Whether the app supplies card rows at all. [CN] App 是否提供卡片行。
-    private func cylSuppliesTabCardItems() -> Bool {
+    func cylSuppliesTabCardItems() -> Bool {
         cylInteraction.itemsForLongPressControlBlock != nil ||
             (delegate?.responds(to: NSSelectorFromString("tabBarController:itemsForLongPressControl:")) ?? false)
     }
@@ -635,7 +635,8 @@ extension CYLTabBarController {
     func cylReportLongPress(on control: UIControl) {
         // [EN] The card comes after every callback. [CN] 卡片在所有回调之后出现。
         defer {
-            if let window = view.window {
+            // [EN] A long press on the library "More" asks for no rows. [CN] 长按库的「更多」不询问行。
+            if !cylIsLibraryMoreControl(control), let window = view.window {
                 cylPresentTabCard(cylTabCardItems(for: control), anchor: control.convert(control.bounds, to: window))
             }
         }
@@ -846,7 +847,7 @@ extension CYLTabBarController {
                   gestureRecognizer.state == .began || gestureRecognizer.state == .changed else { return }
             currentPress.longPressReported = true
             self.cylReportLongPress(on: control)
-            if (self.cylHandlesDidLongPressControl() || self.cylPresentedTabCard != nil) && gestureRecognizer.isEnabled {
+            if (self.cylHandlesDidLongPressControl() || self.cylSuppliesTabCardItems()) && gestureRecognizer.isEnabled {
                 gestureRecognizer.isEnabled = false
                 gestureRecognizer.isEnabled = true
             }
@@ -1048,9 +1049,9 @@ final class CYLTabBarInteractionHandler: NSObject, UIGestureRecognizerDelegate {
             // [EN] Lifting the finger after a long press selects the tab only without `didLongPressControl` listeners (issue #535);
             //      `CYLTabBarItemGestureLongPress` keeps the selection (issue #152).
             // [CN] 仅在没有 `didLongPressControl` 监听时，长按后抬起手指才会选中该 Tab（issue #535）；`CYLTabBarItemGestureLongPress` 保留选中（issue #152）。
-            // [EN] With card rows for this control the lift selects nothing either. [CN] 该控件有卡片行时，抬手同样不选中。
+            // [EN] With a card supplier set the lift selects nothing either. [CN] 设置了卡片行提供者时，抬手同样不选中。
             longPressGestureRecognizer?.cancelsTouchesInView = tabBarController.cylHandlesDidLongPressControl()
-                || control.map { !tabBarController.cylTabCardItems(for: $0).isEmpty } == true
+                || tabBarController.cylSuppliesTabCardItems()
             return control != nil
         }
         if gestureRecognizer === swipeGestureRecognizer {
