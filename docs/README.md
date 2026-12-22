@@ -66,6 +66,7 @@
 | [调研：配置文件与页面注册表中的 PlusButton 注册](PlusButton-Registration-Research.md) | [Research: registering the PlusButton through configurations and the page registry](PlusButton-Registration-Research.md) |
 | [PlusButton 的 slot：占位与数量一致](PlusButton-Slot.md) | [The PlusButton Slot: Placeholders and Matching Counts](PlusButton-Slot.md) |
 | [PlusButton 子控件响应各自的点击事件](PlusButton-Subview-Touches.md) | [Subviews of the PlusButton receive their own touches](PlusButton-Subview-Touches.md) |
+| [PlusButton Symmetry](PlusButton-Symmetry.md) | [PlusButton Symmetry](PlusButton-Symmetry.md) |
 | [PlusButton 点击范围：扩大、按倍数放大与调试显示](PlusButton-Touchable-Area.md) | [PlusButton touchable area: grow it, scale it, and see it](PlusButton-Touchable-Area.md) |
 | [PlusButton 的实现：真实按钮、液态玻璃替身与选中态图片](PlusButton.md) | [How the PlusButton works: the real button, its Liquid Glass stand-in and selected images](PlusButton.md) |
 | [谁在使用？已上架 App 列表](Published-Apps.md) | [Who is using it? Published apps](Published-Apps.md) |
@@ -185,6 +186,7 @@ docs/
 ├── PlusButton-Registration-Research.md
 ├── PlusButton-Slot.md
 ├── PlusButton-Subview-Touches.md
+├── PlusButton-Symmetry.md
 ├── PlusButton-Touchable-Area.md
 ├── PlusButton.md
 ├── Published-Apps.md
