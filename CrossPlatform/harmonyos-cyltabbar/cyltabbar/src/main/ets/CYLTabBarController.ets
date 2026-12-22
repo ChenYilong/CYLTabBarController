@@ -437,6 +437,7 @@ export struct CYLTabBarController {
    *      the bar, to the bottom of the screen (the Liquid Glass bar's container then expands into the bottom safe area; its capsule stays where it is; with the bar hidden the page ends at the bottom safe area again, as in FlatDesign), and the host keeps the end of its scrollable content clear itself with the number reported through `CYLBottomOverlayInsetStorageKey` /
    *      `onBottomOverlayInsetChange` (for example `contentEndOffset(16 + inset)` of a List). The Default and System pages end above the bar in both
    *      modes. Changing it at run time lays the pages out again and reports the inset again. Neither platform library has a switch that makes these pages end above the bar.
+   *      With true, a Liquid Glass capsule without barTintColor is clearer in light mode (#C7FAFAFC instead of #DBFAFAFC; dark mode is unchanged), and the minimized ball takes the touch that starts on it: a click on it does not reach the page row under it and a swipe that starts on it does not scroll the page. Everything outside the ball reaches the pages.
    *      On Android the pages run behind the bar and the page pads its
    *      scroll content by the bar height; on iOS FlatDesign the scroll content is padded by the bar height (additionalSafeAreaInsets). true lets the pages run behind the bar here
    *      too and the host pads with the reported inset.
@@ -444,14 +445,15 @@ export struct CYLTabBarController {
    *      false（默认）：每个页面止于 TabBar 的上边缘（页面底部保留 TabBar 的高度；液态玻璃缩小成球时为球的高度），TabBar 不会遮住长页面的最后一行（凸起的加号按钮盖在内容之上），宿主无需任何代码。
    *      true：页面延伸到 TabBar 下方直到屏幕底部（此时液态玻璃的 TabBar 容器扩展到底部安全区，胶囊位置不变；TabBar 隐藏时页面与 FlatDesign 一样重新止于底部安全区之上），宿主用 `CYLBottomOverlayInsetStorageKey` / `onBottomOverlayInsetChange` 报告的数值自己为可滚动内容的末尾留出空间
    *      （例如 List 的 `contentEndOffset(16 + inset)`）。默认与系统样式的页面在两种模式下都止于 TabBar 之上。运行时改变它会重新布局页面并重新报告内边距。
-   *      两个平台库都没有让这些页面止于 TabBar 之上的开关。在 Android 上页面延伸到 TabBar 之后，
+   *      两个平台库都没有让这些页面止于 TabBar 之上的开关。
+   *      为 true 时，没有设置 barTintColor 的液态玻璃胶囊在浅色模式下更清透（#C7FAFAFC，而不是 #DBFAFAFC；深色模式不变），缩小成球的 TabBar 接收从球上开始的触摸：点击球不会点到其下的页面行，从球上开始的滑动不会滚动页面；球之外的触摸仍传给页面。在 Android 上页面延伸到 TabBar 之后，
    *      由页面自己按 TabBar 的高度设置滚动内容的内边距；在 iOS FlatDesign 上滚动内容按 TabBar 的高度设置内边距（additionalSafeAreaInsets）。true 让页面在这里也延伸到 TabBar 之后，
    *      宿主用报告的内边距设置内边距。
    */
   @Prop @Watch('cylReportBottomOverlayInset') drawsPagesUnderTabBar: boolean = false;
   /**
-   * [EN] `-[CYLFlatDesignTabBar barTintColor]`: the FlatDesign bar's tint over its blur; undefined (default) for none.
-   * [CN] 扁平样式 TabBar 模糊之上的着色；undefined（默认）表示不着色。
+   * [EN] The bar tint: over the FlatDesign blur, and the fill of the Liquid Glass capsule (it wins over the default and the clearer tint); undefined (default) for none.
+   * [CN] 着色：FlatDesign 模糊之上的着色，也是液态玻璃胶囊的填充（优先于默认值与更清透的着色）；undefined（默认）表示不着色。
    */
   @Prop barTintColor: ResourceColor | undefined = undefined;
   /**
@@ -661,9 +663,10 @@ export struct CYLTabBarController {
   @State private loaded: number[] = [];
   @State private plusPressed: boolean = false;
   /**
-   * [EN] Issue list #31: the keyboard is up and the page is resized for it (KeyboardAvoidMode other than OFFSET). The tab bar then
-   *      leaves the layout instead of riding up on top of the keyboard: like iOS, it stays where it is, behind the keyboard.
-   * [CN] 问题清单 #31：键盘弹出且页面为键盘缩小（避让模式不是 OFFSET）。此时 TabBar 退出布局，不随键盘上移：与 iOS 相同，留在原处被键盘遮住。
+   * [EN] Issue list #31: the keyboard is up and the window's KeyboardAvoidMode is not OFFSET (the SDK declares OFFSET, RESIZE, OFFSET_WITH_CARET, RESIZE_WITH_CARET and NONE; every mode but OFFSET counts,
+   *      also OFFSET_WITH_CARET and NONE, by choice). The tab bar then leaves the layout instead of riding up on top of the keyboard: like iOS, it stays where it is, behind the keyboard.
+   * [CN] 问题清单 #31：键盘弹出且窗口的 KeyboardAvoidMode 不是 OFFSET（SDK 声明 OFFSET、RESIZE、OFFSET_WITH_CARET、RESIZE_WITH_CARET 与 NONE；除 OFFSET 外的每种模式都算，包括 OFFSET_WITH_CARET 与 NONE，这是有意的选择）。
+   *      此时 TabBar 退出布局，不随键盘上移：与 iOS 相同，留在原处被键盘遮住。
    */
   @State @Watch('cylReportBottomOverlayInset') private keyboardCoversTabBar: boolean = false;
   private cylKeyboardWindow: window.Window | undefined = undefined;
@@ -2494,10 +2497,10 @@ export struct CYLTabBarController {
         .height(this.tabBarStyleType === CYLTabBarStyleType.LiquidGlass ? this.cylGlassRowHeight() : this.tabBarHeight)
         .justifyContent(this.tabBarStyleType === CYLTabBarStyleType.LiquidGlass ? FlexAlign.Center : FlexAlign.Start)
         // [EN] The Row's background has one writer, its attribute modifier (below). A second one in this chain wrote Transparent again whenever the chain re-ran (a tap, minimizing), and ArkUI then skipped the
-        //      modifier's unchanged colour, so the glass capsule lost its fill. Classic / FlatDesign: the container paints the bar color once (a translucent theme color such as #17203ACC is the same above and under
-        //      the gesture bar), so the modifier of the classic bar writes Transparent and FlatDesign sets its own.
+        //      modifier's unchanged colour, so the glass capsule lost its fill. Classic and System bar: the container paints the bar color once (a translucent theme color such as #17203ACC is the same above and under
+        //      the gesture bar) and the Row stays Transparent (CYLTransparentBarModifier). FlatDesign: its modifier writes the Row's own fill (the app tint, or the blur material with its fill) on top of what the container paints.
         // [CN] Row 的背景只有一个写入者：下面的属性 modifier。此链中的第二个写入者会在链重新执行（点击、缩小）时再次写入 Transparent，ArkUI 随后跳过 modifier 未变化的颜色，玻璃胶囊因此失去填充。
-        //      经典 / 扁平样式：由容器统一绘制 TabBar 颜色（半透明主题色如 #17203ACC 在手势条上下一致），所以经典 TabBar 的 modifier 写入 Transparent，扁平样式设置自己的颜色。
+        //      经典与 System 样式：由容器统一绘制 TabBar 颜色（半透明主题色如 #17203ACC 在手势条上下一致），Row 保持 Transparent（CYLTransparentBarModifier）。扁平样式：其 modifier 在容器所绘颜色之上写入 Row 自己的填充（App 着色，或模糊材质及其填充）。
         // [EN] Liquid Glass: no border on the row (ArkUI paints a border over the children, a line across the raised plus
         //      button); the glass rim is drawn by cylGlassSheen, under the tabs. The classic top line would also leave the
         //      other edges black after a re-render.
@@ -2564,8 +2567,8 @@ export struct CYLTabBarController {
           : (this.tabBarStyleType === CYLTabBarStyleType.FlatDesign ? (this.barTintColor ?? (this.cylIsDarkBar() ? CYLFlatDesignDarkBackgroundColor : '#F9F9F9'))
             : cylTabBarBackgroundColor(this.tabBarBackgroundColor, this.cylIsDarkBar())))
         .expandSafeArea(this.cylGlassFloats() ? [] : [SafeAreaType.SYSTEM], [SafeAreaEdge.BOTTOM])
-        // [EN] Issue list #31: out of the layout while a keyboard is up whose avoid mode resizes the pages (RESIZE, and any mode but OFFSET is treated like it, cylKeyboardCoversTabBar), so it never moves above the keyboard.
-        // [CN] 问题清单 #31：键盘弹出且其避让模式会缩小页面（除 OFFSET 外的所有模式，cylKeyboardCoversTabBar）时退出布局，因此不会移到键盘上方。
+        // [EN] Issue list #31: out of the layout while a keyboard is up and the window's avoid mode is any mode but OFFSET (cylKeyboardCoversTabBar), so it never moves above the keyboard.
+        // [CN] 问题清单 #31：键盘弹出且窗口的避让模式是除 OFFSET 外的任何模式（cylKeyboardCoversTabBar）时退出布局，因此不会移到键盘上方。
         .visibility(this.keyboardCoversTabBar ? Visibility.None : Visibility.Visible)
         .transition(TransitionEffect.move(TransitionEdge.BOTTOM)
           .animation({ duration: this.tabBarHiddenAnimated ? 250 : 0 }))
