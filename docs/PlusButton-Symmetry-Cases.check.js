@@ -103,6 +103,7 @@ const docNumbers = {
   padding: /\| Padding \| ([\d.]+) pt/,
   maxRadius: /\| Corner radius \| ([\d.]+) pt/,
   topMargin: /safe top - ([\d.]+)` pt/,
+  circularRadius: /only uses ([\d.]+) pt/,
 };
 const rowLabels = {
   iconLead: 'Icon box leading', iconSize: 'Icon box size', iconGap: 'Gap from the icon box to the title',
@@ -123,14 +124,17 @@ function checkCard({ constants: c, row, cases: rows }, doc) {
     assert.ok(found, `Tab-Card.md states ${key}`);
     assert.strictEqual(Number(found[1]), c[key], `Tab-Card.md ${key}`);
   }
+  const heights = doc.match(/\| Height \|[^|]*?: ([\d.]+) pt for 5 rows, ([\d.]+) for 2, ([\d.]+) for 1/);
+  assert.ok(heights, 'Tab-Card.md states the heights');
+  [5, 2, 1].forEach((n, i) => assert.ok(Math.abs(Number(heights[i + 1]) - (2 * c.padding + n * c.rowPitch)) <= 0.1, `height ${n}`));
   assert.ok(rows.length >= 18, 'card cases');
-  for (const { name, window: [width], safe: [left, right, top], anchor: [x, y, w], rows: count, frame, radius } of rows) {
+  for (const { name, window: [width], safe: [left, right, top], anchor: [x, y, w], rows: count, frame, radius, radiusCircular } of rows) {
     const cardWidth = Math.min(c.maxWidth, width - left - right - c.windowInset);
     const cardX = Math.min(Math.max(x + w / 2 - cardWidth / 2, left + c.sideMargin), width - right - c.sideMargin - cardWidth);
     const bottom = y - c.gap;
     const height = Math.max(0, Math.min(2 * c.padding + count * c.rowPitch, bottom - top - c.topMargin));
-    const expected = [cardX, bottom - height, cardWidth, height, Math.min(c.maxRadius, height / 2)];
-    [...frame, radius].forEach((value, i) => assert.ok(Math.abs(value - expected[i]) <= 0.1, `card ${name} [${i}]`));
+    const expected = [cardX, bottom - height, cardWidth, height, Math.min(c.maxRadius, height / 2), Math.min(c.circularRadius, height / 2)];
+    [...frame, radius, radiusCircular].forEach((value, i) => assert.ok(Math.abs(value - expected[i]) <= 0.1, `card ${name} [${i}]`));
   }
 }
 

@@ -14,7 +14,10 @@ Status, by area. Nothing here is in any release, and no device or simulator has 
 
 - Layout: iOS implemented, unverified. Android, HarmonyOS, Mini Program: not started.
 - Library "More": iOS implemented, unverified, with the React Native and Flutter iOS host views. Others: not started.
-- [Tab card](Tab-Card.md): iOS implemented, unverified. Others: not started.
+- [Tab card](Tab-Card.md): iOS implemented, unverified, with the React Native and Flutter iOS host views opening it from
+  "More". The host views' long-press supplier and all other platforms: not started.
+
+File line numbers in this document are those of master `e927d86ed`, before this change; on this branch, find the symbol.
 
 ## 目录 / Contents
 
@@ -76,15 +79,17 @@ symmetry and no folding (E2).
 - **R6.** Every platform offers the same interface.
 - **R7.** The pull request and the documents are in English only. The bilingual blocks that
   `scripts/update-docs-navigation.py --check` requires are exempt, and so are the `[CN]` lines of files the repository
-  keeps bilingual (`README.md`, `CHANGELOG.md`, the feature documents it adds lines to), pending the owner.
+  keeps bilingual (`README.md`, `CHANGELOG.md`, the feature documents it adds lines to), pending the owner (open
+  question 7).
 - **R8.** A long press on a tab other than "More" shows the [tab card](Tab-Card.md).
 - **R9.** The "More" popup is the same component.
 - **R10.** Every platform has the same card interface; a platform that lacks a feature it needs gets it. With nothing
   supplied there is no card, and the long-press callbacks behave exactly as before.
 - **R11.** Tapping "More" selects nothing; while the card is open "More" and the current tab both look selected; after a
-  choice only "More" is selected.
+  choice only "More" is selected. (Except E6 until [Q8](Tab-Card.md#open-questions-for-the-owner) is answered.)
 
-For R8 to R11 the owner's description wins over an implementation or a platform that differs.
+For R8 to R11 the owner's description wins over an implementation or a platform that differs; the only departures are
+the ones listed under [Exceptions](#exceptions), each until the owner answers.
 
 ## Interface
 
@@ -307,7 +312,7 @@ A `C` of 4 and a `C` of 5 give the same rows, because `V` is even.
 
 ### Exceptions
 
-This is the whole list. A new exception needs the owner. E6 and E7 are departures that wait for the owner's answer.
+This is the whole list of known departures. A new exception needs the owner. E6 to E9 wait for the owner's answer.
 
 | Id | Case | What happens | State |
 |:---|:---|:---|:---|
@@ -318,6 +323,8 @@ This is the whole list. A new exception needs the owner. E6 and E7 are departure
 | E5 | iPad, top bar, sidebar, vertical bar, minimized bar, HarmonyOS collapsed capsule | behavior unknown, the position of the card, of "More" and of the PlusButton included | not measured |
 | E6 | iOS, the app's own tab bar delegate object | "More" is selected before the card opens (R11) | pending the owner, [Tab-Card](Tab-Card.md#open-questions-for-the-owner) Q8 |
 | E7 | Card fill | opaque, not the frosted surface of the pictures | pending the owner, Q9 |
+| E8 | Card sizes and looks | width, side margin, gap, title color, border sides, shadow and radius differ from the pictures; no minimum height | pending the owner, Q10 |
+| E9 | iOS card input and accessibility | no hover, focus ring, arrow or hardware Escape handling of its own; "expanded" is not announced; focus does not return after a close | not done |
 
 ### Centering
 
@@ -372,6 +379,8 @@ a row in the test run: its `C`, the two counts and the PlusButton center. Read f
    simulator run? It turns every three-tab bar with a PlusButton into one tab, the PlusButton and "More" of two. The card has its own
    [open questions](Tab-Card.md#open-questions-for-the-owner).
 6. New code comments follow the repository's bilingual rule: R7 covers the pull request and the documents. Not blocking.
+7. R7: may generated blocks and files the repository keeps bilingual stay bilingual? Default: yes; the new card
+   documents stay English only. Blocks the merge until answered.
 
 ## More popup
 
@@ -466,7 +475,7 @@ Read from the code, not run. Paths are under `CYLTabBarController/Swift/`.
   index is not asked and neither DEBUG assertion about it can fire. With false the previous code path runs.
 - Classic style without a PlusButton page gets a placeholder slot when five or more tabs fold, so the library's "More"
   follows three tabs. Placeholders already exist and are not selectable
-  (`cylIsPlusSlotViewController` in `CYLTabBarController+CYLSelectionOverrides.swift` and `+CYLSelection.swift`).
+  (`cylIsPlusSlotViewController` in `CYLTabBarController+CYLPlusSlot.swift`).
 - Classic bar: equal left and right item insets (the larger one), and a folded bar shares its width between the buttons
   on it, not between all tabs. FlatDesign: equal insets.
 - Glass limit found: the library sets no item width or inset on Liquid Glass. UIKit sizes the buttons on the platter, so
@@ -666,7 +675,7 @@ The invariant and every acceptance criterion are checked once for each row of th
 - One shared table of cases, [PlusButton-Symmetry-Cases.json](PlusButton-Symmetry-Cases.json) (`N` = 0 to 8 with each
   `C`, every row of the matrix, symmetry on, off and not implemented), read by a unit test of the two layout functions on
   every platform. `node docs/PlusButton-Symmetry-Cases.check.js` checks the file against this document and the card's
-  numbers against [Tab-Card](Tab-Card.md). No CI job runs it yet.
+  numbers against [Tab-Card](Tab-Card.md). No CI job runs it; adding one follows the CI change procedure and is not done.
 - A test that each platform's own `C` for each row equals the case table's.
 - Default: method not implemented, no provider and an invalid key value all give the true result, from code and from a
   configuration file.
@@ -691,7 +700,7 @@ State of the iOS tests:
 
 | Case | State |
 |:---|:---|
-| Case table, `C` per style row, previous release rule, ignored index, reload keeps the tab, three and five tabs fold, card placement, the host view with the flag off | unit tests in `CYLPlusSymmetryTests.swift`, run by the iOS unit test job |
+| Case table, `C` per style row, previous release rule, ignored index, reload keeps the tab, three and five tabs fold, card placement and layout, late touch on "More", supplier order, close paths, the host view with the flag off | unit tests in `CYLPlusSymmetryTests.swift`, run by the iOS unit test job |
 | Taps on "More" and on a folded tab, the card (device steps D1 to D14), badge dot, selected state, launch selection, host view card, demo page | wait for the simulator run |
 | 1 px geometry test, default from a configuration file, `tabBarController(_:shouldSelect:)` from a chosen row | no test written |
 | Screens for `N` = 0 to 8, dark mode, long titles, landscape, iPad, right to left | wait for the simulator run |
@@ -711,8 +720,9 @@ Existing tests that declare or read a PlusButton index, and the demos that set o
 
 100 points. 60 passes. Ready and merge at an independent score of 90 (scored by a session that wrote none of the code),
 with the merge rule met and every exception decided by the owner or measured and recorded. The total is capped at 89, below
-the merge score, while any acceptance criterion fails or any row of the platform status is not verified, not started
-included.
+the merge score, while any acceptance criterion fails or any row of either platform status table (this one and
+[Tab-Card](Tab-Card.md#platform-status), its item supplier column included) is not verified, not started included. The
+"60 percent" column is the least work that earns 60 percent of that item's points.
 
 | Item | Points | Full points | 60 percent |
 |:---|:---|:---|:---|
