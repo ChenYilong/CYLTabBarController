@@ -184,9 +184,59 @@ veil [M]. The tab bar stays above the veil and crisp [M]. The overlay catches **
 | `title` | `String` / `CharSequence` / `string` | string | required | fixed after creation; may be empty |
 | `image` | `UIImage?` / `Drawable?` / `ResourceStr \| PixelMap` | the component's tab image type (`CYLTabBarImage` in React Native and Flutter), a path in the Mini Program | none | none: no icon box |
 | `showsUnreadDot` | `Bool` / `Boolean` / `boolean` | boolean | false | ignored on a create row and on the current row |
-| enabled | `isEnabled` / `isEnabled` / `enabled` | `enabled` | true | false: 40 % opacity, does nothing |
+| `enabled` | `isEnabled` / `isEnabled` / `enabled` | `enabled` | true | false: 40 % opacity, does nothing |
 | `kind` | `CYLTabCardItemKind` `.normal` or `.create` / enum / enum | `"normal"` or `"create"` | normal | a create row ignores `image` and `showsUnreadDot` |
 | `action` | `((CYLTabCardItem) -> Void)?` / lambda / callback | none: the choice is reported as an event | none | runs after the card is gone |
+
+Element type of `longPressItems`: React Native `CYLTabCardItem` (a TypeScript type), Flutter `CYLTabCardItem` (a Dart
+class), Mini Program a plain object with the same keys. `identifier` and `title` are required; every other field is
+optional and takes the default above.
+
+Construction, per platform (proposed except iOS):
+
+```kotlin
+// Android
+enum class CYLTabCardItemKind { Normal, Create }
+class CYLTabCardItem(
+    val identifier: String,
+    val title: CharSequence,
+    var image: Drawable? = null,
+    var showsUnreadDot: Boolean = false,
+    var isEnabled: Boolean = true,
+    var kind: CYLTabCardItemKind = CYLTabCardItemKind.Normal,
+    var action: ((CYLTabCardItem) -> Unit)? = null,
+)
+```
+
+```ts
+// HarmonyOS (ArkTS)
+export enum CYLTabCardItemKind { Normal = 0, Create = 1 }
+export class CYLTabCardItem {
+  image?: ResourceStr | PixelMap
+  showsUnreadDot: boolean = false
+  enabled: boolean = true
+  kind: CYLTabCardItemKind = CYLTabCardItemKind.Normal
+  action?: (item: CYLTabCardItem) => void
+  constructor(public identifier: string, public title: string) {}
+}
+
+// React Native (TypeScript)
+export type CYLTabCardItem = {
+  identifier: string; title: string; image?: CYLTabBarImage;
+  showsUnreadDot?: boolean; enabled?: boolean; kind?: 'normal' | 'create';
+}
+```
+
+```dart
+// Flutter
+enum CYLTabCardItemKind { normal, create }
+class CYLTabCardItem {
+  const CYLTabCardItem({required this.identifier, required this.title, this.image,
+      this.showsUnreadDot = false, this.enabled = true, this.kind = CYLTabCardItemKind.normal});
+}
+```
+
+Where an item has an `action`, it runs on the main (UI) thread after the 150 ms fade-out, once the card is removed.
 
 The iOS initializer is `init(identifier:title:image:action:)`. Rows show in the array's order; there is no count and no
 limit. "Current" (the check mark) is set by the library for "More" rows only and is not part of the public model. For a
@@ -200,8 +250,11 @@ equivalents) fire **first** and unchanged; the rows are asked for after them. An
 
 **The supplier.** Each platform's supplier takes the same input as its `didLongPress` callback. It is asked on the main
 (UI) thread, at long-press recognition, with the finger still down, on every long press; nothing is cached, so it must
-return at once. `null` or `undefined` means an empty list. The library catches no exception from it. On iOS the block wins
-over the delegate method, also when it returns an empty list.
+return at once. An empty list shows no card; where the language allows it (ArkTS, JavaScript), `null` or `undefined` is
+an empty list. The library catches no exception from it. On every platform the block or property wins over the delegate
+method, also when it returns an empty list. "A supplier is set" matters only for the iOS lift rule below: the block is
+set, or the delegate responds to the method. Duplicate identifiers are not checked; the event and the accessibility
+identifier then cannot tell those rows apart.
 
 | Platform | Signature | Where it is set |
 |:---|:---|:---|
@@ -218,10 +271,26 @@ on the state at press time.
 | Configuration key, on each tab's dictionary and on `CYLTabBarControllerPlusButton` | `CYLTabBarItemLongPressItems`: an array of row dictionaries |
 | Row dictionary keys | `identifier`, `title`, `image`, `showsUnreadDot`, `enabled`, `kind` |
 | Component property (React Native, Flutter, Mini Program) | `longPressItems` per tab and on the PlusButton, written into the key above |
-| Event, React Native and Flutter | `onTabLongPressItemSelect(index: number, identifier: string, itemIdentifier: string)` |
-| Event, Mini Program | `longpressitem`, detail `{ index, identifier, itemIdentifier }` |
+| Host view callback, iOS | `didSelectLongPressItem: ((index, identifier, itemIdentifier, title) -> Void)?` (proposed, not written) |
+| Host view callback, Android | `var didSelectLongPressItem: ((index, identifier, itemIdentifier, title) -> Unit)?` (proposed) |
+| Event, React Native and Flutter | `onTabLongPressItemSelect(index: number, identifier: string, itemIdentifier: string, title: string)` |
+| React Native codegen | `TabLongPressItemEvent = Readonly<{ index: CodegenTypes.Int32; identifier: string; itemIdentifier: string; title: string }>`, registration `topTabLongPressItemSelect` |
+| Flutter method channel | `invokeMethod("onTabLongPressItemSelect", {index, identifier, itemIdentifier, title})` |
+| Event, Mini Program | `longpressitem`, detail `{ index, identifier, title, pageIdentifier, pageParameters, context, isPlusButton, itemIdentifier }` (proposed) |
 
-`index` and `identifier` are the tab's, as in `onTabSelect`; the PlusButton is index -1. The card has no appearance keys.
+`index`, `identifier` and `title` are the tab's, never the row's. React Native, Flutter and the host views: as in
+`onTabSelect`; the PlusButton is index -1. The card has no appearance keys.
+
+**Mini Program index.** The component's own events report the **slot** index, the PlusButton's slot included, and carry
+`isPlusButton`, `title` and `context` (`cylDetail` in `src/cyl-tab-bar/index.js`). `longpressitem` follows them:
+
+| Row chosen from | `index` | `isPlusButton` |
+|:---|:---|:---|
+| a tab's long-press card | that tab's slot index | false |
+| the PlusButton's long-press card | the PlusButton's slot index (not -1) | true |
+
+A folded tab chosen from "More" is not a long-press row: it is reported by `select`, not `longpressitem`. It has no slot,
+so its `index` is -1 and `identifier` names it (proposed; the component has no "More" today).
 
 ## Behavior
 
@@ -333,7 +402,8 @@ object instead of nil.
 | 4. Selection | `selectedViewController` returns the folded tab; `cyl_selectedIndexIgnoringPlusButton` its app index | the folded tab is the selected one | the same |
 | 5. Report | `didSelect` to the app delegate; `didSelectControl` not sent: no tab button was tapped | `tabBarController_didSelectViewController` | `didSelect`; wrappers: `onTabSelect(index, identifier)` |
 
-`index` is the position among the configured tabs, the PlusButton not counted. On iOS with no app delegate, the
+`index` is the position among the configured tabs, the PlusButton not counted (the Mini Program keeps its slot rule,
+"Proposed API"). On iOS with no app delegate, the
 controller's `shouldSelect` counts the choice as a tap for the tap and double-tap gestures, and refuses the current folded
 tab chosen again like any reselected tab.
 

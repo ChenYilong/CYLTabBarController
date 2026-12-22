@@ -588,6 +588,8 @@ Master e927d86ed on iOS 27.2 and 17.5; this branch has not run.
   (`CYLTabBarController.ets:581`, `:1257-1272`, `:1285-1304`). A PlusButton tap with a page gives `shouldSelect` and
   `didSelect` the index -1 (`CYLTabBarController.ets:325`, `:2219`) and does not call `didSelectControl`, whose `previous`
   argument can be -1. The library has no "More".
+- Mini Program: unlike the two above, its events report the slot index, the PlusButton's slot included, with
+  `isPlusButton` ([Tab card](Tab-Card.md#proposed-api)).
 
 ## Platform status
 
