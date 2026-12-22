@@ -116,13 +116,18 @@ export struct LiquidGlassLongPageContent {
       Scroll() {
         Column() {
           ForEach(this.rows, (row: number) => {
-            Text(CYLLocalizedString('Row %@', row))
-              .fontSize(16)
+            // [EN] Rows 11 and 12 are pure black (white text) and pure white (dark text), big and repeated across the width, so a bar over them shows how a glass
+            //      capsule reads over the darkest and the brightest content at once (they sit under the capsule at scroll 0 with the pages under the bar).
+            // [CN] 第 11、12 行分别为纯黑（白字）与纯白（深字），字号大并横向重复，使栏下方同时出现最暗与最亮的内容，用来观察玻璃胶囊的可读性（滚动位置 0 且页面在栏下方时它们位于胶囊之下）。
+            Text(row === 11 || row === 12 ? `${CYLLocalizedString('Row %@', row)}   `.repeat(8) : CYLLocalizedString('Row %@', row))
+              .fontSize(row === 11 || row === 12 ? 22 : 16)
               .width('100%')
               .height(48)
+              .maxLines(1)
               .padding({ left: 16 })
+              .backgroundColor(row === 11 ? '#000000' : (row === 12 ? '#FFFFFF' : undefined))
               // [EN] A fixed dark colour: the page background is a fixed peach, so the theme's white text in dark mode would not be readable. [CN] 固定的深色：页面背景是固定的桃色，深色模式下主题的白色文字将无法阅读。
-              .fontColor('#1A1A1A')
+              .fontColor(row === 11 ? '#FFFFFF' : '#1A1A1A')
               .id(row === CYL_LG_ROW_COUNT ? 'cyl-lg-scroll-last' : `cyl-lg-scroll-row-${row}`)
               .onClick(() => this.tappedRow = row)
           }, (row: number) => `${row}`)
