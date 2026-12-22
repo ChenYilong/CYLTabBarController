@@ -161,7 +161,7 @@ export function cylInsetKeyValue(drawsPagesUnder: boolean, keyValue: number | un
  * [CN] TabBar 是否显示：未被 App 隐藏、未因滚动隐藏，也没有因键盘缩小页面而退出布局（`keyboardCoversTabBar`）。它是页面内边距与报告内边距
  *      （`cylPagesBottomInset`、`cylCoveredBottomInset`）共同依据的一个因子。
  */
-export function cylBarVisible(tabBarHidden: boolean, scrollHidden: boolean, keyboardCoversTabBar: boolean): boolean {
+export function cylBarShown(tabBarHidden: boolean, scrollHidden: boolean, keyboardCoversTabBar: boolean): boolean {
   return !tabBarHidden && !scrollHidden && !keyboardCoversTabBar;
 }
 

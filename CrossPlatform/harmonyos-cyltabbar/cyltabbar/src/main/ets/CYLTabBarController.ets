@@ -4,7 +4,8 @@ import { CYLLiquidGlassTokens, CYLLiquidGlassCapsuleModifier, CYLLiquidGlassCont
 import { curves, window, KeyboardAvoidMode } from '@kit.ArkUI';
 import { CYLTabBarItemAttributes, CYLTitleOffset } from './CYLTabBarItem';
 import { CYLPlusButton, cyl_liquidGlassContentDy } from './CYLPlusButton';
-import { cylPagesBottomInset, cylCoveredBottomInset, cylBottomInsetPlan, cylInsetOwnersNote, cylInsetOwnersRelease, cylInsetKeyValue, CYLInsetOwner, CYLInsetRelease } from './CYLPagesBottomInset';
+import { cylPagesBottomInset, cylCoveredBottomInset, cylBottomInsetPlan, cylInsetOwnersNote, cylInsetOwnersRelease, cylInsetKeyValue, cylBarShown, cylKeyboardCoversTabBar, CYLInsetOwner, CYLInsetRelease } from './CYLPagesBottomInset';
+import { cylGlassCapsuleTint } from './CYLLiquidGlassTint';
 import { CYLBadge, CYLBadgeView, CYLBadgeAccessibility, cylBadgeAccessibilityText } from 'cyl-badge';
 import { CYLLottieIcon } from './CYLLottieIcon';
 import { CYLSVGAView } from './svga/CYLSVGAView';
@@ -678,7 +679,7 @@ export struct CYLTabBarController {
       this.cylRestoreFromScroll();
     }
     this.cylKeyboardShown = height > 0;
-    this.keyboardCoversTabBar = height > 0 && mode !== KeyboardAvoidMode.OFFSET;
+    this.keyboardCoversTabBar = cylKeyboardCoversTabBar(height, mode, KeyboardAvoidMode.OFFSET);
   };
   private cylKeyboardShown: boolean = false;
 
@@ -2358,8 +2359,15 @@ export struct CYLTabBarController {
   }
 
   /** [EN] Whether the bar is shown (not hidden, not hidden by scrolling, the keyboard does not resize the pages). [CN] TabBar 是否显示（未隐藏、未因滚动隐藏、键盘未缩小页面）。 */
+  // [EN] The capsule tint: the app's `barTintColor` wins; else, with pages under the bar, a clearer glass (CYLLiquidGlassTint.ts); else undefined (the default glass).
+  // [CN] 胶囊着色：应用的 `barTintColor` 优先；否则页面在栏下方时用更通透的玻璃（CYLLiquidGlassTint.ts）；否则为 undefined（默认玻璃）。
+  private cylGlassTintColor(): ResourceColor | undefined {
+    const tint = cylGlassCapsuleTint(this.cylIsDarkBar(), this.drawsPagesUnderTabBar, this.barTintColor !== undefined);
+    return tint !== undefined ? tint : this.barTintColor;
+  }
+
   private cylBarVisible(): boolean {
-    return !this.tabBarHidden && !this.scrollHidden && !this.keyboardCoversTabBar;
+    return cylBarShown(this.tabBarHidden, this.scrollHidden, this.keyboardCoversTabBar);
   }
 
   /**
@@ -2503,7 +2511,7 @@ export struct CYLTabBarController {
         // [EN] Liquid Glass: the glass capsule of CYLLiquidGlass.ets (blur, tint barTintColor or a light glass, shadow, rim).
         // [CN] 液态玻璃：CYLLiquidGlass.ets 的玻璃胶囊（模糊、barTintColor 或浅色玻璃着色、阴影、描边）。
         .attributeModifier(this.tabBarStyleType === CYLTabBarStyleType.LiquidGlass
-          ? new CYLLiquidGlassCapsuleModifier(this.barTintColor, this.cylGlassRowHeight(), 3, this.cylIsDarkBar())
+          ? new CYLLiquidGlassCapsuleModifier(this.cylGlassTintColor(), this.cylGlassRowHeight(), 3, this.cylIsDarkBar())
           : cyl_tabBarStyleModifier(this.tabBarStyleType, this.barTintColor, this.tabBarHeight, this.barBackgroundImage, this.cylIsDarkBar()))
         .padding({ left: this.itemEdgeInsets.left, right: this.itemEdgeInsets.right })
         .expandSafeArea(this.tabBarStyleType === CYLTabBarStyleType.LiquidGlass ? [] : [SafeAreaType.SYSTEM], [SafeAreaEdge.BOTTOM])

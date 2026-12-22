@@ -456,7 +456,7 @@ test('a controller that has gone away reports nothing: the key, the registry and
   assert.equal(w.callback(2), 56);
 });
 
-const { cylBarVisible, cylKeyboardCoversTabBar } = await import('../src/main/ets/CYLPagesBottomInset.ts');
+const { cylBarShown, cylKeyboardCoversTabBar } = await import('../src/main/ets/CYLPagesBottomInset.ts');
 
 // [EN] KeyboardAvoidMode of the SDK: OFFSET 0, RESIZE 1, OFFSET_WITH_CARET 2, RESIZE_WITH_CARET 3. The code compares with OFFSET only. [CN] SDK 的 KeyboardAvoidMode：OFFSET 0、RESIZE 1、OFFSET_WITH_CARET 2、RESIZE_WITH_CARET 3；代码只与 OFFSET 比较。
 const OFFSET = 0;
@@ -471,15 +471,15 @@ test('the keyboard takes the bar out of the layout in every avoid mode except OF
 test('the keyboard factor decides the padding and the reported inset: a covering keyboard keeps nothing free and covers nothing', () => {
   for (const mode of [0, 1, 2, 3]) {
     const covers = cylKeyboardCoversTabBar(300, mode, OFFSET);
-    const visible = cylBarVisible(false, false, covers);
+    const visible = cylBarShown(false, false, covers);
     assert.equal(cylPagesBottomInset(visible, true, 85), covers ? 0 : 85, `padding, mode ${mode}`);
     assert.equal(cylCoveredBottomInset(true, visible, true, 85), covers ? 0 : 85, `inset, mode ${mode}`);
   }
 });
 
 test('the bar is shown only when it is neither hidden, hidden by scrolling nor out of the layout for the keyboard', () => {
-  assert.equal(cylBarVisible(false, false, false), true);
-  assert.equal(cylBarVisible(true, false, false), false);
-  assert.equal(cylBarVisible(false, true, false), false);
-  assert.equal(cylBarVisible(false, false, true), false);
+  assert.equal(cylBarShown(false, false, false), true);
+  assert.equal(cylBarShown(true, false, false), false);
+  assert.equal(cylBarShown(false, true, false), false);
+  assert.equal(cylBarShown(false, false, true), false);
 });
