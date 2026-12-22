@@ -1,4 +1,4 @@
-# Tab card: the long-press popup and the "More" popup
+# Tab card: the long-press popup
 
 <!-- bound-classes: CYLTabCardItem -->
 <!-- binding:start -->
@@ -10,10 +10,10 @@
 
 <!-- binding:end -->
 
-One card component per platform, used by a long press on a tab, by the library's "More" item
-([PlusButton Symmetry](PlusButton-Symmetry.md)) and by the React Native and Flutter host views.
+One card component per platform, shown by a long press on a tab. A tap on the library's "More" presents the
+[More sheet](More-Sheet.md) instead; until that sheet is built the iOS code still opens the card there.
 
-**Status:** iOS: implemented, unverified (unit tests run on CI simulators; no person has run the device steps D1 to D18). The React Native and Flutter iOS host
+**Status:** iOS: implemented, unverified (unit tests run on CI simulators; no person has run its device steps). The React Native and Flutter iOS host
 views open the card from "More" only (implemented, unverified). Android, HarmonyOS and the Mini Program: not started.
 
 Tags: **[M]** measured from the owner's screenshots, **[E]** estimated from their pixels, **[I]** inferred, to confirm on
@@ -43,9 +43,6 @@ rounding. A pixel is the smallest tolerance any check can use.
 | [Motion](#motion) | [Motion](#motion) |
 | [Accessibility](#accessibility) | [Accessibility](#accessibility) |
 | [The library "More"](#the-library-more) | [The library "More"](#the-library-more) |
-| &nbsp;&nbsp;&nbsp;&nbsp;↳ [The "More" item](#the-more-item) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [The "More" item](#the-more-item) |
-| &nbsp;&nbsp;&nbsp;&nbsp;↳ [A chosen row](#a-chosen-row) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [A chosen row](#a-chosen-row) |
-| [Rules for the More sheet](#rules-for-the-more-sheet) | [Rules for the More sheet](#rules-for-the-more-sheet) |
 | [Exceptions and things to check](#exceptions-and-things-to-check) | [Exceptions and things to check](#exceptions-and-things-to-check) |
 | [Limits of the iOS code](#limits-of-the-ios-code) | [Limits of the iOS code](#limits-of-the-ios-code) |
 | [Platform status](#platform-status) | [Platform status](#platform-status) |
@@ -59,17 +56,11 @@ rounding. A pixel is the smallest tolerance any check can use.
 The owner's requirement. Where an implementation or a platform differs from the description, the description wins.
 
 1. A long press on a tab other than "More" shows this card.
-2. The "More" popup is the same component.
+2. "More" does not reuse the card: a tap on it presents the [More sheet](More-Sheet.md) (the earlier rule is reversed).
 3. Every platform has the same interface; a platform that lacks a feature it needs gets it. With nothing supplied there
    is no card, and the existing long-press callbacks behave exactly as before.
-4. Tapping "More" selects nothing. While the card is open, "More" and the current tab both look selected. After a choice,
-   "More" is selected and every other tab is not. One known limit on iOS, pending the owner: with the app's own tab bar
-   delegate object, iOS selects "More" before the card opens (open questions).
-
-**Scope change, 23 December 2026.** The card is for a long press only. A tap on "More" will present a separate sheet
-in which tabs can be reordered; its specification is not written yet. Where this document says that a tap on "More" opens the
-card, or that the card lists the folded tabs, that is superseded; the code still does both until the sheet replaces it.
-The rules of a tap on "More" carry over to the sheet: [Rules for the More sheet](#rules-for-the-more-sheet).
+4. A tap on "More" selects nothing on every path; presenting and dismissing the sheet without a choice change no
+   selection and send no delegate report.
 
 ## Layout
 
@@ -341,7 +332,7 @@ Proposed, all of it new:
   release: the lift is cancelled only for a `didLongPressControl` listener or a supplier. An item gesture receiver
   (`CYLTabBarItemGestureLongPress`) gets no callback on the library "More".
 - Only one card at a time.
-- Haptic on open, for a long press and for "More", only when the app turned the library's tab haptics on
+- Haptic on open, only when the app turned the library's tab haptics on
   (`cyl_tabButtonHapticFeedbackEnabled`, or the platform's spelling of it). [I]
 - A chosen row's action runs after the card is gone.
 - **Liquid Glass:** a tab button's long press comes from UIKit's own gesture
@@ -401,10 +392,10 @@ no row when it slides onto the card. [I] (the pictures show end states only)
 
 ## Accessibility
 
-| Platform | Card and rows | On open | "More" |
-|:---|:---|:---|:---|
-| iOS (implemented, unverified) | a modal view; rows are buttons, the current one selected; a dot is read as the badge | focus on the first row; the escape gesture closes | "expanded" is not announced: not done |
-| Android, HarmonyOS, Mini Program, React Native, Flutter | the platform's list and button roles | focus on the first row where the platform can | expanded state where the platform has one |
+| Platform | Card and rows | On open |
+|:---|:---|:---|
+| iOS (implemented, unverified) | a modal view; rows are buttons, the current one selected; a dot is read as the badge | focus on the first row; the escape gesture closes |
+| Android, HarmonyOS, Mini Program, React Native, Flutter | the platform's list and button roles | focus on the first row where the platform can |
 
 Identifiers for UI tests: `cyl.tabCard` for the card's full-window overlay (veil and card) and `cyl.tabCard.row.<identifier>` for a row (iOS accessibility
 identifier, Android test tag or resource id, HarmonyOS `id`, a `data-` attribute in the Mini Program), never part of the
@@ -413,64 +404,9 @@ no label of its own, and returning focus to the pressed control after a close is
 
 ## The library "More"
 
-"More" is one of the tab bar's items. A tap on it is refused and opens the card, with the folded tabs as rows, placed by
-the same rule. It reports no `didSelect` (with the app's own delegate object it does: see "iOS mechanism" below).
-
-- While the card is open, "More" looks selected **and** the current tab keeps its selected look. A platform whose "More"
-  list clears the current tab's selected look today (Android) must stop doing that.
-- After a folded tab is chosen the card is gone, "More" is the selected tab and every other tab is unselected. On iOS
-  classic and Liquid Glass bars this rests on UIKit's selection and is unverified (step D7).
-- A folded tab's row has a dot when that tab has any badge, whatever its text. The current folded tab's row has a check
-  mark instead. [I]
-- A tap on "More" while a folded tab is current opens the card again.
-- With `keepsTabBarItemsSymmetric` false, or without a PlusButton, "More" is the previous release's, unchanged.
-- Under true every "More" is the library's. iOS never shows UIKit's `moreNavigationController` then; Android's full-page
-  "More" becomes the card.
-
-**iOS mechanism.** "More" is a controller in UIKit's own list of items, not an entry of the library's `viewControllers`;
-the chosen page is shown inside it. It is matched by its button or by its position as the bar's last item. UIKit asks the tab bar delegate before selecting it: with no app delegate the library sets its
-own, which refuses. **With the app's own delegate** UIKit selects "More" and the card opens over the folded list, and a
-second tap on "More" while a folded tab shows returns to the list: a known limit that does not meet requirement 4. A
-delegate set after the tab bar is built is the same case. A controller that is its own delegate (`delegate = self`) is
-covered, because its `shouldSelect` refuses "More". For an app that sets no delegate, `delegate` now returns the library's
-object instead of nil.
-
-### The "More" item
-
-| Platform | Icon and title | Looks | Dot | Status |
-|:---|:---|:---|:---|:---|
-| iOS | three horizontal dots (`ellipsis`), no circle; "More" (the library's existing localization key) | UIKit's selected look when a folded tab is current. While open: the item's image and title take the bar's tint (classic, Liquid Glass, unproven), or the button is set selected (FlatDesign) | the library's standard badge dot, no number | implemented, unverified |
-| Android, HarmonyOS, Mini Program, React Native, Flutter | the platform's horizontal ellipsis and its "More" string | proposed: the selected state of both "More" and the current tab while the card is open (Android `isSelected`; HarmonyOS and the Mini Program draw both items with their selected image and color; wrappers: the native host) | the platform's standard badge dot, the one the library draws for `showBadge` on a tab, no number | not started |
-
-### A chosen row
-
-| Step | iOS | Android | HarmonyOS, Mini Program, React Native, Flutter |
-|:---|:---|:---|:---|
-| 1. The card fades out (150 ms) and is removed | yes | the same | the same |
-| 2. Login check and custom tap action (#19) | run first; either one stops the choice | the platform's own, same rule | the same |
-| 3. Ask before selecting | `shouldSelect`: the app delegate's, else the controller's | `tabBarController_shouldSelectViewController` | HarmonyOS: its `shouldSelect`; Mini Program: none beyond its `loginrequired` check; wrappers: none |
-| 4. Selection | `selectedViewController` returns the folded tab; `cyl_selectedIndexIgnoringPlusButton` its app index | the folded tab is the selected one | the same |
-| 5. Report | `didSelect` to the app delegate; `didSelectControl` not sent: no tab button was tapped | `tabBarController_didSelectViewController` | HarmonyOS: `didSelect`; Mini Program: the `select` event, `index` -1 (proposed); wrappers: `onTabSelect(index, identifier)` |
-
-`index` is the position among the configured tabs, the PlusButton not counted (the Mini Program keeps its slot rule,
-"Proposed API"). On iOS a chosen row is not counted as a tap for the tap and double-tap gestures, because a folded tab
-has no button; choosing the current folded tab again is still refused or repeated by `shouldSelect` as any reselected tab.
-
-## Rules for the More sheet
-
-These are requirements on the future sheet, not on the card.
-
-1. A tap on "More" selects nothing on every path: an ordinary tap, a touch delivered late
-   (`cylSelectTabAfterLostTouch`), and with the app's own tab bar delegate object. iOS does not meet the last one today
-   (E6, Q8): UIKit selects "More" first.
-2. While the sheet is open, "More" and the current tab both look selected. A close without a choice changes nothing;
-   after a choice of a folded tab only "More" looks selected.
-3. Every platform has the same interface. With `keepsTabBarItemsSymmetric` false, or without a PlusButton, "More" is
-   the previous release's, untouched, also while a card row supplier is set.
-4. A long press on "More" asks for no rows and shows no card (Q4; to be asked again with the sheet's specification).
-
-The late-touch test, `testALateTouchOnMoreOpensTheCardAndSelectsNothing`, stays with the sheet work: it calls the
-internal handler directly and sends no touch, so it does not show that a real late touch reaches the handler.
+"More" is one of the tab bar's items. A tap on it is refused and presents the [More sheet](More-Sheet.md); that document
+holds its rules, a chosen row included. A long press on "More" asks for no rows and shows no card. With
+`keepsTabBarItemsSymmetric` false, or without a PlusButton, "More" is the previous release's, unchanged.
 
 ## Exceptions and things to check
 
@@ -481,29 +417,27 @@ internal handler directly and sends no touch, so it does not show that a real la
   (step D12).
 
 - iOS, unchecked without a device: on classic and Liquid Glass bars the previously selected tab may keep its selected
-  look after a folded tab is chosen (step D7).
+  look after a folded tab is chosen ([More sheet](More-Sheet.md#test-plan) M6).
 
 ## Limits of the iOS code
 
 - A folded tab has no button: it reports no tap, double tap, reselect or long-press gesture and no `didSelectControl`,
   and plays no tap sound or animation.
-- A swipe that switches tabs selects the folded tab by its position, without opening the card.
+- A swipe that switches tabs selects the folded tab by its position, without opening the sheet.
 - An app that sets `delegate` back to nil after the bar is built does not get the library's tap delegate back.
-- A "More" row's identifier is empty for a tab without one; its title falls back to the identifier only when the tab
-  item's title is nil, not when it is empty.
 - Taps during the 200 ms opening animation reach no row (UIKit's default for block animations; unverified). A second finger on the veil or card has no rule of its own;
   other platforms: take the first touch only (proposed).
 
 ## Platform status
 
-| Platform | Card | Item supplier | "More" uses the card |
-|:---|:---|:---|:---|
-| iOS | implemented, unverified | implemented, unverified | implemented, unverified |
-| React Native and Flutter on iOS | implemented, unverified | not started (host view hook and static rows) | implemented, unverified |
-| Android | not started | not started (PlusButton long press included) | not started: the full page `CYLTabBarMoreListFragment` today |
-| HarmonyOS | not started | not started | not started |
-| Mini Program | not started | not started | not started |
-| React Native and Flutter on Android | not started | not started | not started |
+| Platform | Card | Item supplier |
+|:---|:---|:---|
+| iOS | implemented, unverified | implemented, unverified |
+| React Native and Flutter on iOS | implemented, unverified | not started (host view hook and static rows) |
+| Android | not started | not started (PlusButton long press included) |
+| HarmonyOS | not started | not started |
+| Mini Program | not started | not started |
+| React Native and Flutter on Android | not started | not started |
 
 Before this change no platform had a long-press popup in the library; long press was a callback, and demos showed their
 own popups.
@@ -518,7 +452,7 @@ Each keeps its default until answered. The merge blockers are listed in one plac
 | Q1 | Scope: must every platform have the card and "More" before this pull request merges? | yes, the merge rule as written | merge per platform, default true only where finished |
 | Q2 | The pictures show the pressed tab highlighted and its page shown, on the current tab. Does a long press select or highlight another tab? | neither: the library's rule stays, no highlight is added | highlight while open, or select |
 | Q3 | Check mark on the current folded tab (not in the pictures)? | yes, in place of the dot | no mark |
-| Q4 | Long press on "More"? | no card | the same card as a tap |
+| Q4 | Long press on "More"? | no card (asked again with the [More sheet](More-Sheet.md#open-questions-for-the-owner), S12) | the same card as a tap |
 | Q5 | A card on the Android PlusButton? | yes: add its long-press wiring, installed only when a supplier is set (Requirement 3) | none until asked, as an exception to Requirement 3 |
 | Q6 | Separators between rows? The long-press pictures have none | none | a one-device-pixel line in the separator color between rows |
 | Q7 | The names outside iOS, `longpressitem` included (the iOS names are written) | as proposed | rename |
@@ -540,7 +474,7 @@ row; the PlusButton 2 rows. Other platforms' demos must supply the same rows:
 | tab `t2` | `row1` "Row 1", `row2` "Row 2" without an icon, `row3` "Row 3" with a dot, `row4` "Row 4", `create` "New item" (create row) |
 | PlusButton | `row1` "Row 1", `create` "New item" (create row) |
 
-The demo opens with 4 tabs, which has no "More": set 3 tabs (or 5 to 7) with its stepper for D5, D6, D7, D13 and D14.
+The demo opens with 4 tabs, which has no "More": set 3 tabs (or 5 to 7) with its stepper for D13.
 It supplies no disabled row, so for D15 add `isEnabled = false` to one row first.
 
 | Step | Do | Expect |
@@ -548,17 +482,12 @@ It supplies no disabled row, so for D15 add `isEnabled = false` to one row first
 | D1 | 390 x 844 device, light, default text size, the demo at its default 4 tabs: long press each of the first three tabs; record the device scale, a view hierarchy dump (card and pressed control frames) and a full-resolution screenshot | from the dump, within 1 pt: card width and side margin (outer edge to safe area), gap (card bottom to control top), row pitch, padding, corner radius property, border, the Box positions table. From the screenshot, divided by the scale: the same outer edges within 1 pt, and one pixel inside a flat area of each color role |
 | D2 | A tab bar without a supplier: long press a tab | exactly the previous behavior |
 | D3 | Long press a tab with rows, lift | callbacks first, then the card; nothing is selected; a haptic only with haptics on |
-| D4 | Long press the PlusButton (Android included), then tap "More" | the same component both times |
-| D5 | Tap "More", with no app delegate object | nothing is selected or reported |
-| D6 | With the card of "More" open, in every bar style | "More" and the current tab both look selected (no app delegate object) |
-| D7 | Choose a folded tab; open again and close without a choice | only "More" selected, check mark on that row next time; nothing changes on a close (no app delegate object). Set a badge on a folded tab: a dot appears on "More"; tap the PlusButton with a page from a folded tab: "More" is no longer selected |
+| D4 | Long press the PlusButton (Android included), then a tab | the same component both times |
 | D8 | Close by each path: outside tap, a tap on a tab of the bar and on the PlusButton, row, rotation, background, escape, tabs reload | the card goes; a tap on the bar selects nothing; no look is left behind |
 | D9 | Dark mode | the dark colors |
 | D10 | Right to left | mirrored content, dot at the left, inside the card |
-| D11 | React Native and Flutter host: tap "More", choose a row | the card is not clipped; `onTabSelect` carries the index |
 | D12 | VoiceOver, Reduce Motion, text size Accessibility XXXL | focus on the first row; fade only; rows grow; note any Large Content Viewer collision |
 | D13 | Long press the library "More" (3 tabs): with a supplier set; with no listener and no supplier; with only an item gesture receiver | each time no card and nothing selected on lift; the first also calls the long-press callbacks that are set |
-| D14 | Set the app's own delegate object, tap "More" | while Q8 keeps the limit: "More" is selected and the card opens over the list, a known failure of requirement 4; if it is fixed: nothing is selected |
 | D15 | Press a row; a disabled row; keyboard or Full Keyboard Access | pressed fill; 40 % and no action; note what focus and Escape do |
 | D16 | Light mode: sample each role of the colors table | the light colors |
 | D17 | Record the screen while opening and closing | 200 ms in, 150 ms out, the scale from the near corner |
@@ -572,16 +501,15 @@ It supplies no disabled row, so for D15 add `isEnabled = false` to one row first
 | Motion | D17 |
 | No supplier: long press behaves as before | automated: `testLongPressAsksTheSupplierAfterTheCallbacksAndNeverForMore` (no card) and `testOnlyMoreTakesALongPressNobodyListensTo` (no tab is taken); D2 |
 | With a supplier: callbacks first, then the card; the lift selects nothing | automated for the order: the supplier order test; for the delegate supplier and the block's priority: `testTheDelegateSuppliesRowsAndTheBlockWins`; D3 for the lift |
-| Long press and "More" are one component | D4 |
-| "More": selects nothing, both look selected, the result after a choice | D5, D6, D7; automated for a late touch: `testALateTouchOnMoreOpensTheCardAndSelectsNothing`, which calls the internal handler and sends no touch, so it does not show that UIKit's late touch reaches it; the own-delegate case is a stated limit, not a pass (D14) |
+| A tap on "More" | [More sheet](More-Sheet.md#acceptance-criteria) |
 | No card on a long press of "More" | automated: the supplier order test and `testOnlyMoreTakesALongPressNobodyListensTo` (the two decisions, no touch); D13 |
 | Close paths | automated for escape, background and resize; D8 |
-| Host views | D11; `testHostViewLeavesUIKitsMoreAloneWithoutSymmetricFolding` for the flag off |
+| Host views | [More sheet](More-Sheet.md#test-plan) M11; `testHostViewLeavesUIKitsMoreAloneWithoutSymmetricFolding` for the flag off |
 | Item API: the same fields and supplier on every platform that has the card | review of this document's item model and Proposed API; the API maps list the iOS symbols only, so they do not check other platforms' names |
 | Accessibility and motion | D12, D3 (haptic) |
 
 Each platform that gets the card writes its own placement test, which reads the same `card` cases, and tests for the
-supplier order, the close paths and the "More" states, and runs D1 to D18 with its own tools (TalkBack for VoiceOver).
+supplier order, the close paths, and runs the D steps with its own tools (TalkBack for VoiceOver).
 None of those tests exists yet.
 
 Not tested on iOS: what a lifted finger selects, a text size change closing the card, right-to-left row content, a long

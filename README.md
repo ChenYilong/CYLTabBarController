@@ -173,6 +173,7 @@ Preview of the latest version on iOS 27+
 | [macOS CI/CD 调研报告：用 Mac 服务器构建本项目](docs/Mac-CI-CD.md) | [macOS CI/CD research: building this project on Mac servers](docs/Mac-CI-CD.md) |
 | [交给 macOS 会话的未满分项与待办（Windows 会话 chen-yilong-b6）](docs/Mac-Handoff.md) | [Hand-off to macOS sessions: missing points and TODOs of Windows session chen-yilong-b6](docs/Mac-Handoff.md) |
 | [合并到 master 的评估](docs/Merge-To-Master.md) | [Merge to master readiness](docs/Merge-To-Master.md) |
+| [More sheet: the page of a tap on "More", with reordering](docs/More-Sheet.md) | [More sheet: the page of a tap on "More", with reordering](docs/More-Sheet.md) |
 | [PAG 动画 Tab 图标（与 Lottie 用法相同）](docs/PAG-Animation.md) | [PAG animated tab icons (used like Lottie)](docs/PAG-Animation.md) |
 | [只有部分 Tab 有动画（Lottie 或 PAG）](docs/Per-Tab-Animation.md) | [Only some tabs animated (Lottie or PAG)](docs/Per-Tab-Animation.md) |
 | [PlusButton 子控制器换肤测试](docs/Plus-Child-Theme-Switching-Test.md) | [Plus child theme switching test](docs/Plus-Child-Theme-Switching-Test.md) |
@@ -207,7 +208,7 @@ Preview of the latest version on iOS 27+
 | [Tab 的无障碍与 UI 测试](docs/Tab-Accessibility.md) | [Tab Accessibility and UI Tests](docs/Tab-Accessibility.md) |
 | [TabBar 图库](docs/Tab-Bar-Gallery.md) | [Tab Bar Gallery](docs/Tab-Bar-Gallery.md) |
 | [Tab 图标动画共用子库：CYLTabBarItemAnimation（面向协议，可扩展任意动画库）](docs/Tab-Bar-Item-Animation.md) | [The shared tab icon animation subspec: CYLTabBarItemAnimation (protocol-oriented, open to any library)](docs/Tab-Bar-Item-Animation.md) |
-| [Tab card: the long-press popup and the "More" popup](docs/Tab-Card.md) | [Tab card: the long-press popup and the "More" popup](docs/Tab-Card.md) |
+| [Tab card: the long-press popup](docs/Tab-Card.md) | [Tab card: the long-press popup](docs/Tab-Card.md) |
 | [自定义 Tab 点击操作](docs/Tab-Custom-Action.md) | [Custom Tab Actions](docs/Tab-Custom-Action.md) |
 | [Tab 动画接入指南：Lottie、PAG、Rive](docs/Tab-Icon-Animation-Quick-Start.md) | [Tab icon animation quick start: Lottie, PAG and Rive](docs/Tab-Icon-Animation-Quick-Start.md) |
 | [Tab 交互：点击动画、长按、滑动切换及其他](docs/Tab-Interactions.md) | [Tab interactions: tap animations, long press, swipe, and more](docs/Tab-Interactions.md) |
@@ -447,6 +448,7 @@ PlusButton.register()
 | 角标（CYLBadgeView）/ Badges (CYLBadgeView) | [使用指南](docs/Usage-Guide.md)；最小尺寸、内边距、文字属性、VoiceOver 描述 / minimum size, insets, text attributes, VoiceOver wording：[角标选项 / badge options](docs/Animated-Item-Badge.md)；其他平台 / other platforms：[跨平台 / cross-platform](docs/Animated-Item-Badge-CrossPlatform.md) |
 | 深色模式、本地化、横竖屏 / Dark Mode, localization, orientation | [使用指南](docs/Usage-Guide.md) |
 | 换肤 / Skins | [换肤](docs/Theme-Switching.md) |
+| 对称 PlusButton 与 "More" 排序页（开发中，尚未可用）/ Symmetric PlusButton and the "More" reorder sheet (in development, not available yet) | [PlusButton Symmetry](docs/PlusButton-Symmetry.md)、[More sheet](docs/More-Sheet.md) |
 | 滚动时缩小或隐藏 TabBar / Minimize or hide the bar on scroll | [滚动隐藏](docs/TabBar-Minimize-On-Scroll.md) |
 | 全部文档 / Every document | 见上方「文档索引」/ see the documentation index above |
 
