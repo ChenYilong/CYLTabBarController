@@ -9,7 +9,6 @@ const { cylGlassCapsuleTint } = await import('../src/main/ets/CYLLiquidGlassTint
 
 // [EN] The two colours the modifier paints at 823866d76 (`this.barTintColor ?? (this.dark ? '#C21C1C1E' : '#DBFAFAFC')`): the default mode keeps them. [CN] 修饰器在 823866d76 绘制的两个颜色：默认模式保持不变。
 const BASE_LIGHT = '#DBFAFAFC';
-const BASE_DARK = '#C21C1C1E';
 
 test('the default mode keeps the modifier default, light and dark: no tint is chosen', () => {
   assert.equal(cylGlassCapsuleTint(false, false, false), undefined);
@@ -24,8 +23,8 @@ test('with the option a light capsule is clearer than the default colour, and th
   assert.notEqual(tint, BASE_LIGHT);
 });
 
-test('with the option a dark capsule is exactly the default dark colour (dark mode is unchanged)', () => {
-  assert.equal(cylGlassCapsuleTint(true, true, false), BASE_DARK);
+test('with the option a dark capsule keeps the modifier default (no tint is chosen: dark mode is unchanged)', () => {
+  assert.equal(cylGlassCapsuleTint(true, true, false), undefined);
 });
 
 test('an app tint wins everywhere: no tint is chosen in either mode, with or without the option', () => {
