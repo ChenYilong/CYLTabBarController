@@ -154,3 +154,23 @@ export function cylInsetKeyValue(drawsPagesUnder: boolean, keyValue: number | un
   }
   return cylNewestOwnerValue(owners);
 }
+
+/**
+ * [EN] Whether the bar is shown: not hidden by the app, not hidden by scrolling and not out of the layout because the keyboard resizes the pages
+ *      (`keyboardCoversTabBar`). The one factor that decides the padding of the pages and the reported inset (`cylPagesBottomInset`, `cylCoveredBottomInset`).
+ * [CN] TabBar 是否显示：未被 App 隐藏、未因滚动隐藏，也没有因键盘缩小页面而退出布局（`keyboardCoversTabBar`）。它是页面内边距与报告内边距
+ *      （`cylPagesBottomInset`、`cylCoveredBottomInset`）共同依据的一个因子。
+ */
+export function cylBarVisible(tabBarHidden: boolean, scrollHidden: boolean, keyboardCoversTabBar: boolean): boolean {
+  return !tabBarHidden && !scrollHidden && !keyboardCoversTabBar;
+}
+
+/**
+ * [EN] Whether the keyboard takes the bar out of the layout: it is up (`height` above 0) and the window's avoid mode is not the `offsetMode` (KeyboardAvoidMode.OFFSET,
+ *      where the window keeps its size and the bar rides up on the keyboard); every other mode resizes the pages.
+ * [CN] 键盘是否使 TabBar 退出布局：键盘已弹出（`height` 大于 0）且窗口的避让模式不是 `offsetMode`（KeyboardAvoidMode.OFFSET，窗口大小不变，TabBar 随键盘上移）；
+ *      其他模式都会缩小页面。
+ */
+export function cylKeyboardCoversTabBar(height: number, mode: number, offsetMode: number): boolean {
+  return height > 0 && mode !== offsetMode;
+}
