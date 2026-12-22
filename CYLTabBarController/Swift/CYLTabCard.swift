@@ -7,6 +7,9 @@
 //
 
 import UIKit
+#if canImport(CYLBadge)
+import CYLBadge
+#endif
 
 /// [EN] What a row of the tab card is. [CN] Tab 卡片中一行的类型。
 @objc(CYLTabCardItemKind)
