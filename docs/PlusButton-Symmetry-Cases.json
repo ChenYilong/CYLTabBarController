@@ -89,6 +89,7 @@
   "card": {
     "howToRead": "window [width, height]; safe [left, right, top]; anchor and frame [x, y, width, height], left to right, in points. Platform tolerance 1. Right to left passes the mirrored anchor.",
     "constants": {"maxWidth": 300, "windowInset": 40, "sideMargin": 20, "gap": 10, "rowPitch": 63.3, "padding": 8.5, "maxRadius": 40, "topMargin": 8},
+    "row": {"iconLead": 23, "iconSize": 24, "iconGap": 14.5, "titleStart": 61.5, "titleStartNoIcon": 23.6, "titleEnd": 24.5, "titleEndMarked": 58, "markCenter": 32.3, "dotSize": 9.6, "titleMinMargin": 8},
     "cases": [
       {"name": "leftTabFiveRows", "window": [390, 844], "safe": [0, 0, 47], "anchor": [38, 776, 80, 48], "rows": 5, "frame": [20, 432.5, 300, 333.5], "radius": 40},
       {"name": "secondTabTwoRows", "window": [390, 844], "safe": [0, 0, 47], "anchor": [116, 776, 80, 48], "rows": 2, "frame": [20, 622.4, 300, 143.6], "radius": 40},

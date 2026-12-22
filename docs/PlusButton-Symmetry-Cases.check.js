@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // [EN] Checks PlusButton-Symmetry-Cases.json against rules 0 to 3 and against the "Platform matrix", "Table" and
-//      "Platform status" sections of PlusButton-Symmetry.md. No platform build.
+//      "Platform status" sections of PlusButton-Symmetry.md, and the card's constants and box positions against Tab-Card.md. No platform build.
 //      Usage: node docs/PlusButton-Symmetry-Cases.check.js
 'use strict';
 const assert = require('assert');
@@ -104,7 +104,20 @@ const docNumbers = {
   maxRadius: /\| Corner radius \| ([\d.]+) pt/,
   topMargin: /safe top - ([\d.]+)` pt/,
 };
-function checkCard({ constants: c, cases: rows }, doc) {
+const rowLabels = {
+  iconLead: 'Icon box leading', iconSize: 'Icon box size', iconGap: 'Gap from the icon box to the title',
+  titleStart: 'Title box start, row with an icon', titleStartNoIcon: 'Title box start, row without an icon',
+  titleEnd: 'Title end, plain row, before the trailing border', titleEndMarked: 'Title end, row with a dot or a check mark',
+  markCenter: 'Dot and check mark center, before the trailing border', dotSize: 'Dot diameter',
+  titleMinMargin: 'Space above and below the title at least',
+};
+function checkCard({ constants: c, row, cases: rows }, doc) {
+  for (const [key, label] of Object.entries(rowLabels)) {
+    const found = doc.match(new RegExp(`\\| ${label} \\| ([\\d.]+) \\|`));
+    assert.ok(found, `Tab-Card.md states ${key}`);
+    assert.strictEqual(Number(found[1]), row[key], `Tab-Card.md ${key}`);
+  }
+  assert.strictEqual(row.iconLead + row.iconSize + row.iconGap, row.titleStart, 'title start');
   for (const [key, pattern] of Object.entries(docNumbers)) {
     const found = doc.match(pattern);
     assert.ok(found, `Tab-Card.md states ${key}`);
@@ -126,6 +139,7 @@ for (const mutate of [
   (card) => { card.constants.rowPitch = 64; },
   (card) => { card.cases[0].frame[1] += 1; },
   (card) => { card.cases.length = 0; },
+  (card) => { card.row.titleStart = 62; },
 ]) {
   const copy = JSON.parse(JSON.stringify(cases.card));
   mutate(copy);
