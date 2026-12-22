@@ -10,7 +10,7 @@
 ### Changed: iOS keeps the PlusButton centered and folds extra tabs into "More" / iOS 默认让 PlusButton 居中，多出的 Tab 收进 "More"
 
 - **[EN]** New `+keepsTabBarItemsSymmetric` (configuration key `CYLPlusButtonKeepsItemsSymmetric`), default true. **Visible change:** the PlusButton is always in the middle, `+indexOfPlusButtonInTabBar` and `CYLPlusButtonIndexInTabBar` are ignored, and with an odd or too large number of tabs the last ones move into "More" (three tabs: one tab, the PlusButton and a "More" of two). Return false to keep the previous layout. Not yet verified on a simulator or device. See [PlusButton Symmetry](docs/PlusButton-Symmetry.md).
-- **[CN]** 新增 `+keepsTabBarItemsSymmetric`（配置 key `CYLPlusButtonKeepsItemsSymmetric`），默认 true。**可见变化：**PlusButton 总在中间，`+indexOfPlusButtonInTabBar` 与 `CYLPlusButtonIndexInTabBar` 被忽略；Tab 数为奇数或过多时，最后几个 Tab 收进 "More"（三个 Tab：两个 Tab 加 "More"）。返回 false 保持以前的布局。尚未在模拟器或真机上验证。见 [PlusButton Symmetry](docs/PlusButton-Symmetry.md)。
+- **[CN]** 新增 `+keepsTabBarItemsSymmetric`（配置 key `CYLPlusButtonKeepsItemsSymmetric`），默认 true。**可见变化：**PlusButton 总在中间，`+indexOfPlusButtonInTabBar` 与 `CYLPlusButtonIndexInTabBar` 被忽略；Tab 数为奇数或过多时，最后几个 Tab 收进 "More"（三个 Tab：一个 Tab、PlusButton 与含两项的 "More"）。返回 false 保持以前的布局。尚未在模拟器或真机上验证。见 [PlusButton Symmetry](docs/PlusButton-Symmetry.md)。
 
 ### Fixed: iOS `CYL_LOTTIE_AVAILABLE` is 0 with lottie-ios 2.x only, so the Lottie keys warn / 修复：iOS 只安装 lottie-ios 2.x 时 `CYL_LOTTIE_AVAILABLE` 为 0，Lottie key 给出警告
 

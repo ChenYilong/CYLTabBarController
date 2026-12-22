@@ -331,7 +331,8 @@ extension CYLTabBarController {
         if let button = more.cyl_tabButton, button.window === window {
             anchor = button.convert(button.bounds, to: window)
         } else {
-            let bar = tabBar.convert(tabBar.bounds, to: window)
+            let visibleBar: UIView = cyl_tabBar ?? tabBar
+            let bar = visibleBar.convert(visibleBar.bounds, to: window)
             let width = bar.width / CGFloat(max(tabBar.items?.count ?? 1, 1))
             let leading = tabBar.effectiveUserInterfaceLayoutDirection == .rightToLeft
             anchor = CGRect(x: leading ? bar.minX : bar.maxX - width, y: bar.minY, width: width, height: bar.height)
@@ -410,7 +411,7 @@ extension CYLTabBarController {
         if cylSymmetricPlusLayout(forTabCount: tabs.count)?.hasMore == true {
             let systemItems = tabBar.items ?? []
             if cylMoreViewController != nil {
-                wantsDot = (viewControllers ?? []).dropFirst(systemItems.count - 1)
+                wantsDot = (viewControllers ?? []).dropFirst(max(systemItems.count - 1, 0))
                     .contains { !cylIsPlusSlotViewController($0) && $0.cylHasRememberedBadge }
             }
         }
@@ -457,14 +458,14 @@ extension CYLTabBarController {
     }
 }
 
-// MARK: - [EN] The library "More" (three tabs) [CN] 库的「更多」（三个 Tab）
+// MARK: - [EN] The library "More" [CN] 库的「更多」
 
 /**
- [EN] "More" for a bar that must fold while UIKit would show none (three tabs and the plus button): UIKit gets the visible tabs,
-      the slot and this controller; the controller keeps every tab in `viewControllers`. It lists the folded tabs and shows the
-      chosen one; tapping "More" again goes back to the list.
- [CN] 当栏需要折叠而 UIKit 不会生成「更多」时（三个 Tab 加 PlusButton）使用：UIKit 拿到可见 Tab、slot 与本控制器；TabBarController 的
-      `viewControllers` 仍保留全部 Tab。本控制器列出折叠的 Tab 并显示所选的一个；再次点击「更多」回到列表。
+ [EN] The "More" of every folding count: UIKit gets the visible tabs, the slot and this controller; the tab bar controller keeps
+      every tab in `viewControllers`. A tap opens the tab card. The list of folded tabs is shown only when the app's own delegate
+      let UIKit select "More"; then tapping "More" again goes back to the list.
+ [CN] 任意折叠数量下的「更多」：UIKit 拿到可见 Tab、slot 与本控制器；TabBarController 的 `viewControllers` 仍保留全部 Tab。点击打开 Tab
+      卡片。仅当 App 自己的代理让 UIKit 选中了「更多」时才显示折叠 Tab 的列表；此时再次点击「更多」回到列表。
  */
 final class CYLLibraryMoreViewController: UIViewController, UITableViewDataSource, UITableViewDelegate {
 

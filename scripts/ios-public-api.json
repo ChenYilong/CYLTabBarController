@@ -1,5 +1,5 @@
 {
- "source": "Public API of the Objective-C headers at 1fddee2 (2026-11-12), the commit before the Swift migration began; generated once from those headers (with the comments of scripts/harmonyos-api-map.py). The Public API rule forbids removing any of these symbols. Later public symbols whose declarations moved into Swift are appended (2026-11-13: -cyl_moveBadgeToCurrentTabButtonIfNeeded; 2026-11-24: CYLTabBarController tabBarItemAnimationLoops and -cyl_playAllTabBarItemAnimations, moved to CYLTabBarController.swift; 2026-12-22: +keepsTabBarItemsSymmetric and CYLPlusButtonKeepsItemsSymmetric, new in Swift).",
+ "source": "Public API of the Objective-C headers at 1fddee2 (2026-11-12), the commit before the Swift migration began; generated once from those headers (with the comments of scripts/harmonyos-api-map.py). The Public API rule forbids removing any of these symbols. Later public symbols whose declarations moved into Swift are appended (2026-11-13: -cyl_moveBadgeToCurrentTabButtonIfNeeded; 2026-11-24: CYLTabBarController tabBarItemAnimationLoops and -cyl_playAllTabBarItemAnimations, moved to CYLTabBarController.swift; 2026-12-22: +keepsTabBarItemsSymmetric and CYLPlusButtonKeepsItemsSymmetric, new in Swift; CYLTabCardItem with its members, CYLTabCardItemKind and the card supplier).",
  "symbols": [
   {
    "header": "CYLTabBarController/CYLBadgeView/CAAnimation+CYLBadgeExtention.h",
@@ -11320,6 +11320,70 @@
    "name": "CYLTabCardItem",
    "key": "CYLTabCardItem",
    "comment": "One row of the tab card."
+  },
+  {
+   "header": "CYLTabBarController/Swift/CYLTabCard.swift",
+   "kind": "property",
+   "owner": "CYLTabCardItem",
+   "name": "identifier",
+   "key": "CYLTabCardItem identifier",
+   "comment": "A stable identifier."
+  },
+  {
+   "header": "CYLTabBarController/Swift/CYLTabCard.swift",
+   "kind": "property",
+   "owner": "CYLTabCardItem",
+   "name": "title",
+   "key": "CYLTabCardItem title",
+   "comment": "The title, one line."
+  },
+  {
+   "header": "CYLTabBarController/Swift/CYLTabCard.swift",
+   "kind": "property",
+   "owner": "CYLTabCardItem",
+   "name": "image",
+   "key": "CYLTabCardItem image",
+   "comment": "The icon, tinted with the row icon color; nil: no icon box."
+  },
+  {
+   "header": "CYLTabBarController/Swift/CYLTabCard.swift",
+   "kind": "property",
+   "owner": "CYLTabCardItem",
+   "name": "showsUnreadDot",
+   "key": "CYLTabCardItem showsUnreadDot",
+   "comment": "A trailing unread dot."
+  },
+  {
+   "header": "CYLTabBarController/Swift/CYLTabCard.swift",
+   "kind": "property",
+   "owner": "CYLTabCardItem",
+   "name": "isEnabled",
+   "key": "CYLTabCardItem isEnabled",
+   "comment": "A disabled row is dimmed and does nothing."
+  },
+  {
+   "header": "CYLTabBarController/Swift/CYLTabCard.swift",
+   "kind": "property",
+   "owner": "CYLTabCardItem",
+   "name": "kind",
+   "key": "CYLTabCardItem kind",
+   "comment": "A normal row or a creation row."
+  },
+  {
+   "header": "CYLTabBarController/Swift/CYLTabCard.swift",
+   "kind": "property",
+   "owner": "CYLTabCardItem",
+   "name": "action",
+   "key": "CYLTabCardItem action",
+   "comment": "Runs after the card is gone."
+  },
+  {
+   "header": "CYLTabBarController/Swift/CYLTabCard.swift",
+   "kind": "method",
+   "owner": "CYLTabCardItem",
+   "name": "initWithIdentifier:title:image:action:",
+   "key": "CYLTabCardItem initWithIdentifier:title:image:action:",
+   "comment": "A row with a title, an optional icon and an action."
   },
   {
    "header": "CYLTabBarController/Swift/CYLTabCard.swift",

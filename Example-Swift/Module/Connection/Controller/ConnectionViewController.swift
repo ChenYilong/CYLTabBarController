@@ -137,11 +137,43 @@ final class PlusSymmetryDemoViewController: UITableViewController {
             })
             return UINavigationController(rootViewController: page)
         }
-        return CYLTabBarController(configuration: [
+        let controller = CYLTabBarController(configuration: [
             cylTabBarControllerContext: UUID().uuidString,
             cylTabBarControllerTabBarItemsAttributes: tabs,
             cylTabBarControllerPageResolver: resolver,
             cylTabBarControllerPlusButton: plusButton,
         ])
+        controller.cyl_itemsForLongPressControlBlock = { controller, control in
+            Self.cardRows(for: control, of: controller)
+        }
+        return controller
+    }
+
+    /// [EN] The tab card's demo rows: 1, 2 and 5 rows on the first three tabs, 2 on the PlusButton.
+    /// [CN] Tab 卡片的示例行：前三个 Tab 分别为 1、2、5 行，PlusButton 为 2 行。
+    private static func cardRows(for control: UIControl, of controller: CYLTabBarController) -> [CYLTabCardItem] {
+        func row(_ number: Int, icon: String? = "doc", dot: Bool = false) -> CYLTabCardItem {
+            let item = CYLTabCardItem(identifier: "row\(number)", title: "Row \(number)",
+                                      image: icon.flatMap { UIImage(systemName: $0) }, action: nil)
+            item.showsUnreadDot = dot
+            return item
+        }
+        func create() -> CYLTabCardItem {
+            let item = CYLTabCardItem(identifier: "create", title: "New item", image: nil, action: nil)
+            item.kind = .create
+            return item
+        }
+        if control.cylIsPlusControl() {
+            return [row(1), create()]
+        }
+        let pages = controller.viewControllers ?? []
+        let index = control.cyl_tabBarChildViewControllerIndex
+        let page = pages.first { $0.cyl_tabButton === control } ?? (pages.indices.contains(index) ? pages[index] : nil)
+        switch page?.cyl_tabBarItemIdentifier {
+        case "t0": return [row(1)]
+        case "t1": return [row(1, dot: true), row(2)]
+        case "t2": return [row(1), row(2, icon: nil), row(3, dot: true), row(4), create()]
+        default: return []
+        }
     }
 }

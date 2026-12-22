@@ -63,6 +63,24 @@ enum CYLTabCardMetrics {
     static let maxRadius: CGFloat = 40
     static let topMargin: CGFloat = 8
 
+    // [EN] A row's boxes, from the card's leading border. [CN] 行内各框相对卡片前缘的位置。
+    static let iconLead: CGFloat = 23
+    static let iconSize: CGFloat = 24
+    static let iconGap: CGFloat = 14.5
+    static let titleStartNoIcon: CGFloat = 23.6
+    static let titleEnd: CGFloat = 24.5
+    static let titleEndMarked: CGFloat = 58
+    static let markCenter: CGFloat = 32.3
+    static let dotSize: CGFloat = 9.6
+    static let titleMinMargin: CGFloat = 8
+    /// [EN] The row icon's share of the title color. [CN] 行图标占标题颜色的比例。
+    static let iconAlpha: CGFloat = 0.62
+
+    /// [EN] The corner radius of a card of this height. [CN] 该高度卡片的圆角。
+    static func radius(height: CGFloat) -> CGFloat {
+        min(maxRadius, height / 2)
+    }
+
     /// [EN] Above `anchor`, centered on it and clamped into the margins; no taller than the room.
     /// [CN] 位于 `anchor` 上方，以其居中并限制在边距内；高度不超过可用空间。
     static func frame(window: CGSize, safe: UIEdgeInsets, anchor: CGRect, contentHeight: CGFloat) -> CGRect {
@@ -93,7 +111,9 @@ private final class CYLTabCardRow: UIControl {
 
         let icon = UIImageView()
         icon.contentMode = .scaleAspectFit
-        icon.tintColor = .label
+        icon.tintColor = item.kind == .create ? .label : UIColor { traits in
+            UIColor.label.resolvedColor(with: traits).withAlphaComponent(CYLTabCardMetrics.iconAlpha)
+        }
         if item.kind == .create {
             icon.image = UIImage(systemName: "plus.circle.fill")
         } else {
@@ -101,17 +121,19 @@ private final class CYLTabCardRow: UIControl {
             icon.image = (item.image?.images?.first ?? item.image)?.withRenderingMode(.alwaysTemplate)
         }
 
+        // [EN] A create row has no mark. [CN] 新建行没有标记。
+        let showsDot = item.kind != .create && !item.isCurrent && item.showsUnreadDot
         let mark = UIImageView()
         mark.contentMode = .center
-        if item.isCurrent {
+        if item.kind != .create && item.isCurrent {
             mark.image = UIImage(systemName: "checkmark")
             mark.tintColor = .label
-        } else if item.showsUnreadDot {
-            let size = CGSize(width: 9.6, height: 9.6)
+        } else if showsDot {
+            // [EN] No tint of its own: it follows the window's. [CN] 不单独设置 tintColor：跟随 window。
+            let size = CGSize(width: CYLTabCardMetrics.dotSize, height: CYLTabCardMetrics.dotSize)
             mark.image = UIGraphicsImageRenderer(size: size).image { context in
                 context.cgContext.fillEllipse(in: CGRect(origin: .zero, size: size))
             }.withRenderingMode(.alwaysTemplate)
-            mark.tintColor = tintColor
         }
 
         for view in [icon, title, mark] {
@@ -123,16 +145,22 @@ private final class CYLTabCardRow: UIControl {
         icon.isHidden = !hasIcon
         NSLayoutConstraint.activate([
             heightAnchor.constraint(greaterThanOrEqualToConstant: CYLTabCardMetrics.rowHeight),
-            icon.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 23),
+            icon.leadingAnchor.constraint(equalTo: leadingAnchor, constant: CYLTabCardMetrics.iconLead),
             icon.centerYAnchor.constraint(equalTo: centerYAnchor),
-            icon.widthAnchor.constraint(equalToConstant: 24),
-            icon.heightAnchor.constraint(equalToConstant: 24),
-            title.leadingAnchor.constraint(equalTo: hasIcon ? icon.trailingAnchor : leadingAnchor, constant: hasIcon ? 14.5 : 23.6),
+            icon.widthAnchor.constraint(equalToConstant: CYLTabCardMetrics.iconSize),
+            icon.heightAnchor.constraint(equalToConstant: CYLTabCardMetrics.iconSize),
+            title.leadingAnchor.constraint(equalTo: hasIcon ? icon.trailingAnchor : leadingAnchor,
+                                           constant: hasIcon ? CYLTabCardMetrics.iconGap : CYLTabCardMetrics.titleStartNoIcon),
             title.centerYAnchor.constraint(equalTo: centerYAnchor),
-            title.topAnchor.constraint(greaterThanOrEqualTo: topAnchor, constant: 8),
+            title.topAnchor.constraint(greaterThanOrEqualTo: topAnchor, constant: CYLTabCardMetrics.titleMinMargin),
             // [EN] A row with a dot or a check mark ends its title before it. [CN] 带圆点或勾的行，标题在其之前结束。
-            title.trailingAnchor.constraint(lessThanOrEqualTo: trailingAnchor, constant: mark.image == nil ? -24.5 : -58),
-            mark.centerXAnchor.constraint(equalTo: trailingAnchor, constant: -32.3),
+            title.trailingAnchor.constraint(lessThanOrEqualTo: trailingAnchor,
+                                            constant: -(mark.image == nil ? CYLTabCardMetrics.titleEnd : CYLTabCardMetrics.titleEndMarked)),
+            // [EN] A fixed box and only leading / trailing anchors: right to left mirrors it.
+            // [CN] 固定尺寸且只用 leading / trailing 锚点：从右到左时自动镜像。
+            mark.widthAnchor.constraint(equalToConstant: CYLTabCardMetrics.iconSize),
+            mark.trailingAnchor.constraint(equalTo: trailingAnchor,
+                                           constant: -(CYLTabCardMetrics.markCenter - CYLTabCardMetrics.iconSize / 2)),
             mark.centerYAnchor.constraint(equalTo: centerYAnchor),
         ])
         alpha = item.isEnabled ? 1 : 0.4
@@ -144,7 +172,8 @@ private final class CYLTabCardRow: UIControl {
         if !item.isEnabled {
             accessibilityTraits.insert(.notEnabled)
         }
-        if item.showsUnreadDot {
+        accessibilityIdentifier = "cyl.tabCard.row.\(item.identifier)"
+        if showsDot {
             accessibilityValue = cylBadgeAccessibilityDescriptionEntryPoint("") as String?
         }
     }
@@ -169,15 +198,18 @@ final class CYLTabCardView: UIView {
     private let stack = UIStackView()
     private let anchor: CGRect
     private let barFrame: CGRect
+    private let raisedFrame: CGRect
     private var shownSize = CGSize.zero
     private var onClose: (() -> Void)?
 
-    init(items: [CYLTabCardItem], anchor: CGRect, barFrame: CGRect, onClose: (() -> Void)?) {
+    init(items: [CYLTabCardItem], anchor: CGRect, barFrame: CGRect, raisedFrame: CGRect, onClose: (() -> Void)?) {
         self.anchor = anchor
         self.barFrame = barFrame
+        self.raisedFrame = raisedFrame
         self.onClose = onClose
         super.init(frame: .zero)
         accessibilityViewIsModal = true
+        accessibilityIdentifier = "cyl.tabCard"
         // [EN] Going to the background closes the card. [CN] 进入后台时关闭卡片。
         NotificationCenter.default.addObserver(self, selector: #selector(dismissByUser),
                                                name: UIApplication.didEnterBackgroundNotification, object: nil)
@@ -237,6 +269,9 @@ final class CYLTabCardView: UIView {
         veil.frame = bounds
         let hole = UIBezierPath(rect: bounds)
         hole.append(UIBezierPath(rect: barFrame))
+        if !raisedFrame.isEmpty {
+            hole.append(UIBezierPath(rect: raisedFrame))
+        }
         let mask = CAShapeLayer()
         mask.path = hole.cgPath
         mask.fillRule = .evenOdd
@@ -249,11 +284,20 @@ final class CYLTabCardView: UIView {
                                             contentHeight: rows.height + CYLTabCardMetrics.padding * 2)
         card.frame = frame
         scrollView.frame = card.bounds
-        let radius = min(CYLTabCardMetrics.maxRadius, frame.height / 2)
+        let radius = CYLTabCardMetrics.radius(height: frame.height)
         card.layer.cornerRadius = radius
         scrollView.layer.cornerRadius = radius
-        card.layer.borderColor = UIColor.separator.resolvedColor(with: traitCollection).cgColor
+        updateBorderColor()
         animateIn()
+    }
+
+    private func updateBorderColor() {
+        card.layer.borderColor = UIColor.separator.resolvedColor(with: traitCollection).cgColor
+    }
+
+    override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
+        super.traitCollectionDidChange(previousTraitCollection)
+        updateBorderColor()
     }
 
     /// [EN] A fade, and a scale from the corner nearest the pressed control; a fade only with Reduce Motion.
@@ -303,7 +347,7 @@ extension CYLTabBarController {
 
     /// [EN] The card on screen, or nil. [CN] 屏幕上的卡片，没有时为 nil。
     var cylPresentedTabCard: CYLTabCardView? {
-        view.window?.subviews.lazy.compactMap { $0 as? CYLTabCardView }.first
+        viewIfLoaded?.window?.subviews.lazy.compactMap { $0 as? CYLTabCardView }.first
     }
 
     /// [EN] Shows the card above `anchor` (window coordinates). False without a window, rows, or while one is shown.
@@ -313,8 +357,18 @@ extension CYLTabBarController {
         guard !items.isEmpty, let window = view.window, cylPresentedTabCard == nil,
               // [EN] No room above the control (a bar at the top): no card. [CN] 控件上方没有空间（TabBar 在顶部）时不显示卡片。
               anchor.minY - CYLTabCardMetrics.gap - CYLTabCardMetrics.topMargin > window.safeAreaInsets.top else { return false }
-        let bar = tabBar.convert(tabBar.bounds, to: window)
-        let card = CYLTabCardView(items: items, anchor: anchor, barFrame: bar, onClose: onClose ?? {})
+        // [EN] The visible bar (FlatDesign hides the system one), and the part of the plus button above it.
+        // [CN] 可见的 TabBar（扁平样式会隐藏系统栏），以及 PlusButton 高出它的部分。
+        let visibleBar: UIView = cyl_tabBar ?? tabBar
+        let bar = visibleBar.convert(visibleBar.bounds, to: window)
+        var raised = CGRect.zero
+        if let plusButton = cylPrivate.cylContextPlusButton(), plusButton.window === window {
+            let frame = plusButton.convert(plusButton.bounds, to: window)
+            if frame.minY < bar.minY {
+                raised = CGRect(x: frame.minX, y: frame.minY, width: frame.width, height: bar.minY - frame.minY)
+            }
+        }
+        let card = CYLTabCardView(items: items, anchor: anchor, barFrame: bar, raisedFrame: raised, onClose: onClose ?? {})
         card.frame = window.bounds
         card.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         window.addSubview(card)

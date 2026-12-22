@@ -343,6 +343,10 @@ tab chosen again like any reselected tab.
   (`CYLPlusButton+CYLImplementation.swift` for the PlusButton): at accessibility text sizes it may collide with the card
   (step D12).
 
+- iOS, unchecked without a device: on classic and Liquid Glass bars the previously selected tab may keep its selected
+  look after a folded tab is chosen (step D7); the dot on "More" may appear only at the next layout of the bar after a
+  badge is set on a folded tab that was never shown.
+
 ## Platform status
 
 | Platform | Card | Item supplier | "More" uses the card |

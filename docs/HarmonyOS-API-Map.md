@@ -17,7 +17,7 @@
 | 中文 | English |
 |:---|:---|
 | iOS 库的每个公开符号、其注释（英文部分）与 HarmonyOS NEXT（ArkTS / ArkUI）对应接口；尚未实现时为 TODO。液态玻璃相关接口也计入。任务与参考项目见 [Android-Library.md](Android-Library.md) 的任务记录。 | Every public symbol of the iOS library, its comment (English part) and its HarmonyOS NEXT (ArkTS / ArkUI) counterpart; TODO while not implemented. Liquid Glass APIs count too. Task and reference projects: the task log of [Android-Library.md](Android-Library.md). |
-| **完成率：83 / 100**（已实现 1426 / 共 1699 个符号）。每实现一个接口，在 `scripts/harmonyos-api-map.json` 中写入其鸿蒙接口并重新生成本文档。 | **Score: 83 / 100** (1426 of 1699 symbols implemented). For each API implemented, write its HarmonyOS API into `scripts/harmonyos-api-map.json` and regenerate this document. |
+| **完成率：83 / 100**（已实现 1426 / 共 1707 个符号）。每实现一个接口，在 `scripts/harmonyos-api-map.json` 中写入其鸿蒙接口并重新生成本文档。 | **Score: 83 / 100** (1426 of 1707 symbols implemented). For each API implemented, write its HarmonyOS API into `scripts/harmonyos-api-map.json` and regenerate this document. |
 
 
 ### `CYLBadgeView/CAAnimation+CYLBadgeExtention.h`
@@ -1832,6 +1832,14 @@
 | iOS 公开 API / iOS public API | 接口注释 / Comment | 鸿蒙对应接口 / HarmonyOS API |
 |:---|:---|:---|
 | `CYLTabCardItem` | One row of the tab card. | TODO |
+| `CYLTabCardItem identifier` | A stable identifier. | TODO |
+| `CYLTabCardItem title` | The title, one line. | TODO |
+| `CYLTabCardItem image` | The icon, tinted with the row icon color; nil: no icon box. | TODO |
+| `CYLTabCardItem showsUnreadDot` | A trailing unread dot. | TODO |
+| `CYLTabCardItem isEnabled` | A disabled row is dimmed and does nothing. | TODO |
+| `CYLTabCardItem kind` | A normal row or a creation row. | TODO |
+| `CYLTabCardItem action` | Runs after the card is gone. | TODO |
+| `CYLTabCardItem initWithIdentifier:title:image:action:` | A row with a title, an optional icon and an action. | TODO |
 | `CYLTabCardItemKind` | What a row of the tab card is. | TODO |
 
 ### `Swift/CYLTabBarController.swift`

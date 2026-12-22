@@ -172,6 +172,22 @@ final class CYLPlusSymmetryTests: XCTestCase {
         let card = try XCTUnwrap(cases()["card"] as? [String: Any])
         let rows = try XCTUnwrap(card["cases"] as? [[String: Any]])
         XCTAssertFalse(rows.isEmpty)
+        let constants = try XCTUnwrap(card["constants"] as? [String: Double])
+        let boxes = try XCTUnwrap(card["row"] as? [String: Double])
+        let metrics: [(Double?, CGFloat)] = [
+            (constants["maxWidth"], CYLTabCardMetrics.maxWidth), (constants["windowInset"], CYLTabCardMetrics.windowInset),
+            (constants["sideMargin"], CYLTabCardMetrics.sideMargin), (constants["gap"], CYLTabCardMetrics.gap),
+            (constants["rowPitch"], CYLTabCardMetrics.rowHeight), (constants["padding"], CYLTabCardMetrics.padding),
+            (constants["maxRadius"], CYLTabCardMetrics.maxRadius), (constants["topMargin"], CYLTabCardMetrics.topMargin),
+            (boxes["iconLead"], CYLTabCardMetrics.iconLead), (boxes["iconSize"], CYLTabCardMetrics.iconSize),
+            (boxes["iconGap"], CYLTabCardMetrics.iconGap), (boxes["titleStartNoIcon"], CYLTabCardMetrics.titleStartNoIcon),
+            (boxes["titleEnd"], CYLTabCardMetrics.titleEnd), (boxes["titleEndMarked"], CYLTabCardMetrics.titleEndMarked),
+            (boxes["markCenter"], CYLTabCardMetrics.markCenter), (boxes["dotSize"], CYLTabCardMetrics.dotSize),
+            (boxes["titleMinMargin"], CYLTabCardMetrics.titleMinMargin),
+        ]
+        for (wanted, actual) in metrics {
+            XCTAssertEqual(try XCTUnwrap(wanted), Double(actual), accuracy: 0.01)
+        }
         for row in rows {
             let window = try XCTUnwrap(row["window"] as? [Double])
             let safe = try XCTUnwrap(row["safe"] as? [Double])
@@ -183,9 +199,11 @@ final class CYLPlusSymmetryTests: XCTestCase {
                                                 safe: UIEdgeInsets(top: safe[2], left: safe[0], bottom: 0, right: safe[1]),
                                                 anchor: CGRect(x: anchor[0], y: anchor[1], width: anchor[2], height: anchor[3]),
                                                 contentHeight: height)
+            let radius = try XCTUnwrap((row["radius"] as? NSNumber)?.doubleValue)
+            XCTAssertEqual(Double(CYLTabCardMetrics.radius(height: frame.height)), radius, accuracy: 0.1)
             let actual = [frame.minX, frame.minY, frame.width, frame.height]
             for (value, wanted) in zip(actual, expected) {
-                XCTAssertEqual(Double(value), wanted, accuracy: 1, "\(row["name"] ?? "")")
+                XCTAssertEqual(Double(value), wanted, accuracy: 0.1, "\(row["name"] ?? "")")
             }
         }
     }
