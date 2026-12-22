@@ -58,6 +58,46 @@ void main() {
     });
   });
 
+  // [EN] PlusButton symmetry (docs/PlusButton-Symmetry.md): the wrapper only forwards the field; the native host view applies
+  //      rules 0 to 3 and ignores `index` while the key is true or absent.
+  // [CN] 加号按钮对称（docs/PlusButton-Symmetry.md）：封装层只转发该字段；规则 0 到 3 由原生宿主视图执行，
+  //      key 为 true 或缺省时原生忽略 `index`。
+  group('keepsItemsSymmetric', () {
+    Map<String, Object?> plusOf(CYLTabBarPlusButton plusButton) =>
+        CYLTabBar(plusButton: plusButton).buildConfiguration()['CYLTabBarControllerPlusButton'] as Map<String, Object?>;
+
+    test('unset omits the key, so the native default true applies', () {
+      final plus = plusOf(CYLTabBarPlusButton(image: CYLTabBarImage.name('post_normal'), index: 2));
+      expect(plus.containsKey('CYLPlusButtonKeepsItemsSymmetric'), false);
+    });
+
+    test('true is forwarded under CYLPlusButtonKeepsItemsSymmetric', () {
+      final plus = plusOf(CYLTabBarPlusButton(image: CYLTabBarImage.name('post_normal'), keepsItemsSymmetric: true));
+      expect(plus['CYLPlusButtonKeepsItemsSymmetric'], true);
+    });
+
+    test('false is forwarded, not dropped', () {
+      final plus = plusOf(CYLTabBarPlusButton(image: CYLTabBarImage.name('post_normal'), keepsItemsSymmetric: false));
+      expect(plus.containsKey('CYLPlusButtonKeepsItemsSymmetric'), true);
+      expect(plus['CYLPlusButtonKeepsItemsSymmetric'], false);
+    });
+
+    test('the index is still forwarded: the native side ignores it under true', () {
+      expect(
+        plusOf(CYLTabBarPlusButton(image: CYLTabBarImage.name('post_normal'), index: 1, keepsItemsSymmetric: true)),
+        {'CYLTabBarItemImage': 'post_normal', 'CYLPlusButtonIndexInTabBar': 1, 'CYLPlusButtonKeepsItemsSymmetric': true},
+      );
+      expect(
+        plusOf(CYLTabBarPlusButton(image: CYLTabBarImage.name('post_normal'), index: 1, keepsItemsSymmetric: false)),
+        {'CYLTabBarItemImage': 'post_normal', 'CYLPlusButtonIndexInTabBar': 1, 'CYLPlusButtonKeepsItemsSymmetric': false},
+      );
+      expect(
+        plusOf(CYLTabBarPlusButton(image: CYLTabBarImage.name('post_normal'), index: 1))['CYLPlusButtonIndexInTabBar'],
+        1,
+      );
+    });
+  });
+
   test('icon rendering mode keys (#787)', () {
     const bar = CYLTabBar(
       iconRenderingMode: 'template',
