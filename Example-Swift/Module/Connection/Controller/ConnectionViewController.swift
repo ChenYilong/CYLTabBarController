@@ -83,7 +83,7 @@ final class PlusSymmetryDemoViewController: UITableViewController {
     }
 
     override func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
-        5
+        6
     }
 
     override func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
@@ -100,7 +100,7 @@ final class PlusSymmetryDemoViewController: UITableViewController {
             cell.accessoryView = control
             cell.selectionStyle = .none
         } else {
-            cell.textLabel?.text = "Show tab bar"
+            cell.textLabel?.text = indexPath.row == 4 ? "Show tab bar" : "Show the More sheet demo"
             cell.textLabel?.textColor = view.tintColor
             cell.accessibilityTraits = .button
         }
@@ -109,8 +109,8 @@ final class PlusSymmetryDemoViewController: UITableViewController {
 
     override func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
         tableView.deselectRow(at: indexPath, animated: true)
-        guard indexPath.row == 4 else { return }
-        let controller = makeTabBarController()
+        guard indexPath.row >= 4 else { return }
+        let controller = indexPath.row == 4 ? makeTabBarController() : makeMoreSheetController()
         controller.modalPresentationStyle = .fullScreen
         present(controller, animated: true)
     }
@@ -128,23 +128,48 @@ final class PlusSymmetryDemoViewController: UITableViewController {
         if pageSwitch.isOn {
             plusButton[cylTabBarItemPageIdentifier] = "post"
         }
-        let resolver: @convention(block) (String, [String: Any]) -> UIViewController? = { identifier, _ in
-            let page = UIViewController()
-            page.view.backgroundColor = .systemBackground
-            page.navigationItem.title = identifier
-            page.navigationItem.rightBarButtonItem = UIBarButtonItem(systemItem: .close, primaryAction: UIAction { [weak page] _ in
-                page?.presentingViewController?.dismiss(animated: true)
-            })
-            return UINavigationController(rootViewController: page)
-        }
         let controller = CYLTabBarController(configuration: [
             cylTabBarControllerContext: UUID().uuidString,
             cylTabBarControllerTabBarItemsAttributes: tabs,
-            cylTabBarControllerPageResolver: resolver,
+            cylTabBarControllerPageResolver: Self.pageResolver,
             cylTabBarControllerPlusButton: plusButton,
         ])
         controller.cyl_itemsForLongPressControlBlock = { controller, control in
             Self.cardRows(for: control, of: controller)
+        }
+        return controller
+    }
+
+    private static let pageResolver: @convention(block) (String, [String: Any]) -> UIViewController? = { identifier, _ in
+        let page = UIViewController()
+        page.view.backgroundColor = .systemBackground
+        page.navigationItem.title = identifier
+        page.navigationItem.rightBarButtonItem = UIBarButtonItem(systemItem: .close, primaryAction: UIAction { [weak page] _ in
+            page?.presentingViewController?.dismiss(animated: true)
+        })
+        return UINavigationController(rootViewController: page)
+    }
+
+    /// [EN] docs/More-Sheet.md: eight tabs with their own identifiers, so "More" opens the sheet and two bar rows can be dragged.
+    /// [CN] docs/More-Sheet.md：八个带显式标识的 Tab，点击「更多」弹出面板，栏上有两行可拖动。
+    private func makeMoreSheetController() -> CYLTabBarController {
+        let tabs: [[String: Any]] = ["A", "B", "C", "D", "E", "F", "G", "H"].map {
+            [cylTabBarItemIdentifier: "tab\($0)", cylTabBarItemPageIdentifier: "tab\($0)", cylTabBarItemTitle: "Tab \($0)",
+             cylTabBarItemImage: UIImage(systemName: "\($0.lowercased()).circle") ?? UIImage()]
+        }
+        let plusButton: [String: Any] = [cylTabBarItemTitle: "Post",
+                                         cylTabBarItemImage: UIImage(systemName: "plus.circle.fill") ?? UIImage(),
+                                         cylPlusButtonKeepsItemsSymmetric: true]
+        let controller = CYLTabBarController(configuration: [
+            cylTabBarControllerContext: UUID().uuidString,
+            cylTabBarControllerTabBarItemsAttributes: tabs,
+            cylTabBarControllerPageResolver: Self.pageResolver,
+            cylTabBarControllerPlusButton: plusButton,
+        ])
+        // [EN] Its own key, set before the first appearance. [CN] 使用独立的 key，在首次显示前设置。
+        controller.tabOrderStorageKey = "cyl.demo.moreSheet"
+        controller.didReorderTabsBlock = { _, identifiers in
+            print("Tab order: \(identifiers.joined(separator: ", "))")
         }
         return controller
     }
