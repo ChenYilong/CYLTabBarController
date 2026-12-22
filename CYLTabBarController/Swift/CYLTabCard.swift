@@ -139,7 +139,7 @@ private final class CYLTabCardRow: UIControl {
         let mark = UIImageView()
         mark.contentMode = .center
         if item.kind != .create && item.isCurrent {
-            mark.image = UIImage(systemName: "checkmark")
+            mark.image = UIImage(systemName: "checkmark", withConfiguration: UIImage.SymbolConfiguration(textStyle: .body))
             mark.tintColor = .label
         } else if showsDot {
             // [EN] No tint of its own: it follows the window's. [CN] 不单独设置 tintColor：跟随 window。

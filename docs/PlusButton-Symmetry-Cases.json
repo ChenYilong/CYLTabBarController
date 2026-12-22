@@ -87,7 +87,7 @@
     {"capacity": 1, "n": 8, "visible": [0, 1, 2, 3, 4, 5, 6, 7], "more": [], "plusIndex": 4, "exemptFromSymmetry": true}
   ],
   "card": {
-    "howToRead": "window [width, height]; safe [left, right, top]; anchor and frame [x, y, width, height], left to right, in points. Platform tolerance 1. Right to left passes the anchor as drawn, in window coordinates (the layout has already mirrored it). opens false: no card. radiusCircular: the radius for circular corners.",
+    "howToRead": "Arithmetic only: each platform needs its own test that loads these cases. window [width, height]; safe [left, right, top]; anchor and frame [x, y, width, height], left to right, in points. Platform tolerance 1. Right to left passes the anchor as drawn, in window coordinates (the layout has already mirrored it). opens false: no card. radiusCircular: the radius for circular corners.",
     "constants": {"maxWidth": 300, "windowInset": 40, "sideMargin": 20, "gap": 10, "rowPitch": 63.3, "padding": 8.5, "maxRadius": 40, "circularRadius": 36, "topMargin": 8},
     "row": {"iconLead": 23, "iconSize": 24, "iconGap": 14.5, "titleStart": 61.5, "titleStartNoIcon": 23.6, "titleEnd": 24.5, "titleEndMarked": 58, "markCenter": 32.3, "dotSize": 9.6, "titleMinMargin": 8},
     "cases": [

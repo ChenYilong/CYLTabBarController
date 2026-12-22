@@ -10,7 +10,7 @@
 
 <!-- binding:end -->
 
-Status, by area. Nothing here is in any release, and no device or simulator has run this branch.
+Status, by area. Nothing here is in any release, and no person has run the device steps D1 to D17; unit tests run on CI simulators.
 
 - Layout: iOS implemented, unverified. Android, HarmonyOS, Mini Program: not started.
 - Library "More": iOS implemented, unverified, with the React Native and Flutter iOS host views. Others: not started.
@@ -52,6 +52,8 @@ File line numbers in this document are those of master `e927d86ed`, before this 
 | [Platform status](#platform-status) | [Platform status](#platform-status) |
 | [Test plan](#test-plan) | [Test plan](#test-plan) |
 | [Scoring rubric](#scoring-rubric) | [Scoring rubric](#scoring-rubric) |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ [Merge blockers](#merge-blockers) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Merge blockers](#merge-blockers) |
+| &nbsp;&nbsp;&nbsp;&nbsp;↳ [Score](#score) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [Score](#score) |
 | [Acceptance criteria](#acceptance-criteria) | [Acceptance criteria](#acceptance-criteria) |
 | [Task log](#task-log) | [Task log](#task-log) |
 | &nbsp;&nbsp;&nbsp;&nbsp;↳ [TODO (2026-12-22): keep the tab bar symmetric around the PlusButton](#todo-2026-12-22-keep-the-tab-bar-symmetric-around-the-plusbutton) | &nbsp;&nbsp;&nbsp;&nbsp;↳ [TODO (2026-12-22): keep the tab bar symmetric around the PlusButton](#todo-2026-12-22-keep-the-tab-bar-symmetric-around-the-plusbutton) |
@@ -312,19 +314,20 @@ A `C` of 4 and a `C` of 5 give the same rows, because `V` is even.
 
 ### Exceptions
 
-This is the whole list of known departures. A new exception needs the owner. E6 to E9 wait for the owner's answer.
+This is the whole list of known departures. A new exception needs the owner. E6 to E8 and E10 wait for the owner's answer; E9 is work not done.
 
 | Id | Case | What happens | State |
 |:---|:---|:---|:---|
 | E1 | `N = 0` and `N = 1` | cannot be symmetric: `+` and `+ t0`. These are the only exceptions on `N` | decided |
 | E2 | `C < 2` | no symmetry and no folding (rule 0) | until `C` is measured |
-| E3 | Android scroll mode | the PlusButton is one of the scrolling slots (`CYLTabBar.kt:1417-1421`), so it moves with the items and cannot stay at the center | open, not blocking |
+| E3 | Android scroll mode | the PlusButton is one of the scrolling slots (`CYLTabBar.kt:1417-1421`), so it moves with the items and cannot stay at the center | open: the owner decides or it is measured ([Merge blockers](#merge-blockers)) |
 | E4 | iOS Liquid Glass with long titles | centering is a target, not a promise: UIKit lays out the platter | simulator measurement, then the owner |
-| E5 | iPad, top bar, sidebar, vertical bar, minimized bar, HarmonyOS collapsed capsule | behavior unknown, the position of the card, of "More" and of the PlusButton included | not measured |
+| E5 | iPad, top bar, sidebar, vertical bar, minimized bar, HarmonyOS collapsed capsule | behavior unknown, the position of the card, of "More" and of the PlusButton included. Known from the code: with no room above the bar (a bar at the top) no card opens and the library "More" refuses the tap, so folded tabs cannot be reached | not measured |
 | E6 | iOS, the app's own tab bar delegate object | "More" is selected before the card opens (R11) | pending the owner, [Tab-Card](Tab-Card.md#open-questions-for-the-owner) Q8 |
 | E7 | Card fill | opaque, not the frosted surface of the pictures | pending the owner, Q9 |
 | E8 | Card sizes and looks | width, side margin, gap, title color, border sides, shadow and radius differ from the pictures; no minimum height | pending the owner, Q10 |
 | E9 | iOS card input and accessibility | no hover, focus ring, arrow or hardware Escape handling of its own; "expanded" is not announced; focus does not return after a close | not done |
+| E10 | React Native, Flutter and the Mini Program item | no `action` closure: a chosen row is reported as an event ([Tab card](Tab-Card.md#item-model)) | pending the owner |
 
 ### Centering
 
@@ -370,7 +373,7 @@ a row in the test run: its `C`, the two counts and the PlusButton center. Read f
 ## Open questions for the owner
 
 1. E5: these layouts may be unable to show a centered PlusButton. A run on each decides.
-2. E3, Android scroll mode. Not blocking.
+2. E3, Android scroll mode. A [merge blocker](#merge-blockers) until decided or measured.
 3. E4: can the 1 px criterion be met on iOS Liquid Glass? Today long titles move the PlusButton off the center with its
    slot.
 4. False on iOS Liquid Glass still ignores the custom index, as before. Should false make it act there? Default: no
@@ -378,16 +381,15 @@ a row in the test run: its `C`, the two counts and the PlusButton center. Read f
 5. iOS uses design (A) ([iOS notes](#ios-notes)), unverified on Liquid Glass. Owner: may default true ship before the
    simulator run? It turns every three-tab bar with a PlusButton into one tab, the PlusButton and "More" of two. The card has its own
    [open questions](Tab-Card.md#open-questions-for-the-owner).
-6. New code comments follow the repository's bilingual rule: R7 covers the pull request and the documents. Not blocking.
+6. New code comments follow the repository's bilingual rule: R7 covers the pull request and the documents. Not a merge blocker; question 7 is.
 7. R7: may generated blocks and files the repository keeps bilingual stay bilingual? Default: yes; the new card
-   documents stay English only. Blocks the merge until answered.
+   documents stay English only. A [merge blocker](#merge-blockers).
 
 ## More popup
 
 Under true every "More" is the library's and opens the [tab card](Tab-Card.md), for three tabs and for five or more, on
 every platform and host view. UIKit's "More" list, and Android's full-page "More", appear only with false or without a
-PlusButton, as before. This replaces the earlier rule in this document that five or more iOS tabs keep UIKit's "More"
-and that the host view opens an action sheet. iOS: implemented, unverified.
+PlusButton, as before. iOS: implemented, unverified.
 
 - iOS, "stays a tab": "More" is one of UIKit's tab bar items, a controller in `UITabBarController`'s own list, and not
   an entry of the library's `viewControllers`. A tap on it is refused and opens the card; no `didSelect` or
@@ -668,6 +670,9 @@ the card of "More" (a long press there has no supplier yet).
 | `flutter-android/flatDesign` | Flutter | not started | not started | not started |
 | `flutter-android/liquidGlass` | Flutter | not started | not started | not started |
 
+`CrossPlatform/flutter_cyltabbar_ohos` (the Flutter plugin on HarmonyOS) has no row: it has no PlusButton yet, so this
+feature is not started there.
+
 The invariant and every acceptance criterion are checked once for each row of this table.
 
 ## Test plan
@@ -675,7 +680,10 @@ The invariant and every acceptance criterion are checked once for each row of th
 - One shared table of cases, [PlusButton-Symmetry-Cases.json](PlusButton-Symmetry-Cases.json) (`N` = 0 to 8 with each
   `C`, every row of the matrix, symmetry on, off and not implemented), read by a unit test of the two layout functions on
   every platform. `node docs/PlusButton-Symmetry-Cases.check.js` checks the file against this document and the card's
-  numbers against [Tab-Card](Tab-Card.md). No CI job runs it; adding one follows the CI change procedure and is not done.
+  numbers against [Tab-Card](Tab-Card.md). No CI job runs it; adding one follows the CI change procedure and is not done. The file checks arithmetic only: it
+  has no case for the row boxes, text growth, an empty list, a long title, a width of 0, the "More" anchor fallback, the
+  scale corner or the exact room boundary, and no behavior, color, motion or accessibility case. Its circular-corner
+  radius is not read by the iOS test.
 - A test that each platform's own `C` for each row equals the case table's.
 - Default: method not implemented, no provider and an invalid key value all give the true result, from code and from a
   configuration file.
@@ -700,8 +708,8 @@ State of the iOS tests:
 
 | Case | State |
 |:---|:---|
-| Case table, `C` per style row, previous release rule, ignored index, reload keeps the tab, three and five tabs fold, card placement and layout, late touch on "More", supplier order, close paths, the host view with the flag off | unit tests in `CYLPlusSymmetryTests.swift`, run by the iOS unit test job |
-| Taps on "More" and on a folded tab, the card (device steps D1 to D14), badge dot, selected state, launch selection, host view card, demo page | wait for the simulator run |
+| Case table, `C` per style row, previous release rule, ignored index, reload keeps the tab, three and five tabs fold, card placement and layout, late touch on "More" (the handler called directly), supplier order, the delegate supplier, which items take a long press, close paths, the host view with the flag off | unit tests in `CYLPlusSymmetryTests.swift`, run by the iOS unit test job |
+| Taps on "More" and on a folded tab, the card (device steps D1 to D17), badge dot, selected state, launch selection, host view card, demo page | wait for the simulator run |
 | 1 px geometry test, default from a configuration file, `tabBarController(_:shouldSelect:)` from a chosen row | no test written |
 | Screens for `N` = 0 to 8, dark mode, long titles, landscape, iPad, right to left | wait for the simulator run |
 
@@ -718,8 +726,19 @@ Existing tests that declare or read a PlusButton index, and the demos that set o
 
 ## Scoring rubric
 
+### Merge blockers
+
+This list is the only one; [Tab-Card](Tab-Card.md#open-questions-for-the-owner) links to it.
+
+- [Tab-Card](Tab-Card.md#open-questions-for-the-owner) Q8, Q9 and Q10.
+- [Open question 7](#open-questions-for-the-owner) of this document.
+- Every exception above that is neither decided by the owner nor measured and recorded: today E2, E3, E4, E5, E9 and E10
+  (E6, E7 and E8 are Q8, Q9 and Q10).
+
+### Score
+
 100 points. 60 passes. Ready and merge at an independent score of 90 (scored by a session that wrote none of the code),
-with the merge rule met and every exception decided by the owner or measured and recorded. The total is capped at 89, below
+with the merge rule met and no [merge blocker](#merge-blockers) left. The total is capped at 89, below
 the merge score, while any acceptance criterion fails or any row of either platform status table (this one and
 [Tab-Card](Tab-Card.md#platform-status), its item supplier column included) is not verified, not started included. The
 "60 percent" column is the least work that earns 60 percent of that item's points.
@@ -753,7 +772,7 @@ Each is proved by the test named in the [Test plan](#test-plan) or by a D step o
 - The "More" card meets the acceptance criteria of [Tab-Card](Tab-Card.md#acceptance-criteria), pixel checks included.
 - The invariant holds.
 - The interface is the same on every platform and the API maps list it.
-- The pull request and the documents are in English (R7).
+- The pull request and the documents are in English (R7, with its exemption until open question 7 is answered).
 - No public API is removed and there are no new warnings.
 
 ## Task log
