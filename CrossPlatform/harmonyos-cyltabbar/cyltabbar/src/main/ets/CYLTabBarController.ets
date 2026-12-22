@@ -1,4 +1,4 @@
-import { CYLTabBarStyleType, cyl_tabBarStyleModifier, CYLFlatDesignDarkBackgroundColor } from './CYLFlatDesignTabBar';
+import { CYLTabBarStyleType, cyl_tabBarStyleModifier, CYLFlatDesignDarkBackgroundColor, CYLTransparentBarModifier } from './CYLFlatDesignTabBar';
 import { CYLTabBarDefaultHeight } from './CYLConstants';
 import { CYLLiquidGlassTokens, CYLLiquidGlassCapsuleModifier, CYLLiquidGlassContainerModifier, CYLLiquidGlassCapsuleEdge } from './CYLLiquidGlass';
 import { curves, window, KeyboardAvoidMode } from '@kit.ArkUI';
@@ -2367,7 +2367,6 @@ export struct CYLTabBarController {
     return cylPagesBottomInset(this.cylBarVisible(), this.cylPagesUnderTabBar(), this.cylBarHeight);
   }
 
-  /** [EN] Whether the bar is shown (not hidden, not hidden by scrolling, the keyboard does not resize the pages). [CN] TabBar 是否显示（未隐藏、未因滚动隐藏、键盘未缩小页面）。 */
   // [EN] The capsule tint: the app's `barTintColor` wins; else, with pages under the bar, a clearer glass (CYLLiquidGlassTint.ts); else undefined (the default glass).
   // [CN] 胶囊着色：应用的 `barTintColor` 优先；否则页面在栏下方时用更通透的玻璃（CYLLiquidGlassTint.ts）；否则为 undefined（默认玻璃）。
   private cylGlassTintColor(): ResourceColor | undefined {
@@ -2375,6 +2374,11 @@ export struct CYLTabBarController {
     return tint !== undefined ? tint : this.barTintColor;
   }
 
+  /**
+   * [EN] Whether the bar is shown (not hidden, not hidden by scrolling, the keyboard does not resize the pages). The three inputs are read together on purpose:
+   *      the render depends on all of them, whichever is set.
+   * [CN] TabBar 是否显示（未隐藏、未因滚动隐藏、键盘未缩小页面）。三个输入有意一起读取：无论哪个被设置，渲染都依赖全部三者。
+   */
   private cylBarVisible(): boolean {
     return cylBarShown(this.tabBarHidden, this.scrollHidden, this.keyboardCoversTabBar);
   }
@@ -2489,10 +2493,11 @@ export struct CYLTabBarController {
         .width(this.cylGlassMinimized() ? CYLLiquidGlassTokens.ROW_HEIGHT_COLLAPSED : '100%')
         .height(this.tabBarStyleType === CYLTabBarStyleType.LiquidGlass ? this.cylGlassRowHeight() : this.tabBarHeight)
         .justifyContent(this.tabBarStyleType === CYLTabBarStyleType.LiquidGlass ? FlexAlign.Center : FlexAlign.Start)
-        // [EN] Classic / FlatDesign: the container paints the bar color once, so a translucent theme color (e.g. #17203ACC)
-        //      is the same above and under the gesture bar (painted twice, the row looked darker than the strip).
-        // [CN] 经典 / 扁平样式：由容器统一绘制 TabBar 颜色，半透明主题色在手势条上下一致（绘制两次时 TabBar 比下方条带更深）。
-        .backgroundColor(Color.Transparent)
+        // [EN] The Row's background has one writer, its attribute modifier (below). A second one in this chain wrote Transparent again whenever the chain re-ran (a tap, minimizing), and ArkUI then skipped the
+        //      modifier's unchanged colour, so the glass capsule lost its fill. Classic / FlatDesign: the container paints the bar color once (a translucent theme color such as #17203ACC is the same above and under
+        //      the gesture bar), so the modifier of the classic bar writes Transparent and FlatDesign sets its own.
+        // [CN] Row 的背景只有一个写入者：下面的属性 modifier。此链中的第二个写入者会在链重新执行（点击、缩小）时再次写入 Transparent，ArkUI 随后跳过 modifier 未变化的颜色，玻璃胶囊因此失去填充。
+        //      经典 / 扁平样式：由容器统一绘制 TabBar 颜色（半透明主题色如 #17203ACC 在手势条上下一致），所以经典 TabBar 的 modifier 写入 Transparent，扁平样式设置自己的颜色。
         // [EN] Liquid Glass: no border on the row (ArkUI paints a border over the children, a line across the raised plus
         //      button); the glass rim is drawn by cylGlassSheen, under the tabs. The classic top line would also leave the
         //      other edges black after a re-render.
@@ -2533,7 +2538,7 @@ export struct CYLTabBarController {
         // [CN] 液态玻璃：CYLLiquidGlass.ets 的玻璃胶囊（模糊、barTintColor 或浅色玻璃着色、阴影、描边）。
         .attributeModifier(this.tabBarStyleType === CYLTabBarStyleType.LiquidGlass
           ? new CYLLiquidGlassCapsuleModifier(this.cylGlassTintColor(), this.cylGlassRowHeight(), 3, this.cylIsDarkBar())
-          : cyl_tabBarStyleModifier(this.tabBarStyleType, this.barTintColor, this.tabBarHeight, this.barBackgroundImage, this.cylIsDarkBar()))
+          : this.tabBarStyleType === CYLTabBarStyleType.FlatDesign ? cyl_tabBarStyleModifier(this.tabBarStyleType, this.barTintColor, this.tabBarHeight, this.barBackgroundImage, this.cylIsDarkBar()) : new CYLTransparentBarModifier())
         .padding({ left: this.itemEdgeInsets.left, right: this.itemEdgeInsets.right })
         .expandSafeArea(this.tabBarStyleType === CYLTabBarStyleType.LiquidGlass ? [] : [SafeAreaType.SYSTEM], [SafeAreaEdge.BOTTOM])
         .onAreaChange((_old: Area, area: Area) => {

@@ -141,6 +141,18 @@ export class CYLDefaultTabBarModifier implements AttributeModifier<RowAttribute>
 }
 
 /**
+ * [EN] The Row's background of the classic bar inside the controller: Transparent (the container paints the bar colour). The Row's only background writer for the classic and System styles, so a
+ *      style switch leaves no fill of another style behind. Internal, not exported from Index.ets; `CYLDefaultTabBarModifier` keeps doing nothing.
+ * [CN] 控制器内经典 TabBar 的 Row 背景：Transparent（由容器绘制 TabBar 颜色）。它是经典与 System 样式下 Row 背景的唯一写入者，因此切换样式不会留下其他样式的填充。内部使用，不从 Index.ets 导出；
+ *      `CYLDefaultTabBarModifier` 仍然什么也不做。
+ */
+export class CYLTransparentBarModifier implements AttributeModifier<RowAttribute> {
+  applyNormalAttribute(instance: RowAttribute): void {
+    instance.backgroundColor(Color.Transparent);
+  }
+}
+
+/**
  * [EN] The modifier of the bar for `style`; `barTintColor` is the app's bar color, undefined for the style's own.
  * [CN] `style` 对应的 TabBar modifier；`barTintColor` 为 App 设置的 TabBar 颜色，未设置时使用样式自己的颜色。
  */
