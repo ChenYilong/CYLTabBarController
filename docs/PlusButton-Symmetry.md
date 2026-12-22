@@ -735,7 +735,7 @@ Existing tests that declare or read a PlusButton index, and the demos that set o
 This list is the only one; [Tab-Card](Tab-Card.md#open-questions-for-the-owner) links to it.
 
 - [Tab-Card](Tab-Card.md#open-questions-for-the-owner) Q8, Q9 and Q10.
-- [More sheet](More-Sheet.md#open-questions-for-the-owner) S3, and its exceptions that are neither decided nor measured.
+- [More sheet](More-Sheet.md#exceptions): its exceptions that are neither decided by the owner nor measured.
 - [Open question 7](#open-questions-for-the-owner) of this document.
 - Every exception above that is neither decided by the owner nor measured and recorded: today E2, E3, E4, E5, E9 and E10
   (E6, E7 and E8 are Q8, Q9 and Q10).

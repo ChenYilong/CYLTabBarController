@@ -203,7 +203,7 @@ UIKit's touch is not cancelled, so the lift arrives as a tap; the sheet does not
 
 ## API
 
-The owner confirms the names.
+The owner decided to keep these five names.
 
 | Swift | Objective-C | Meaning |
 |:---|:---|:---|
@@ -246,7 +246,7 @@ the library "More" keeps a dot; a tab that leaves "More" may show its badge as a
 
 | Id | Case | What happens | State |
 |:---|:---|:---|:---|
-| E11 | iOS reorder | The divider shifts during a drag | pending the owner, S3 |
+| E11 | iOS reorder | The divider shifts during a drag | accepted by the owner, S3 |
 | E13 | Apps that index tabs by position | They see display positions after a reorder | pending |
 | E14 | A tab hidden while the user reorders | It loses its saved place | pending, S15 |
 | E15 | The app's own delegate object | UIKit selects "More" first, also when a finger lifts after a long press. A tap or a long press on "More" selects nothing, except when the app installs its own tab bar delegate object that returns true for "More" (E15). The sheet opens from the "More" page's `viewDidAppear`, guarded only by "no sheet shown"; a dismissal does not restore the previous tab | pending, [Tab-Card](Tab-Card.md#open-questions-for-the-owner) Q8 |
@@ -265,8 +265,8 @@ does not mean the behaviour of the design reference was built.
 |:---|:---|:---|
 | S1 | Bar looks while open | closed by option A (the bar is covered) |
 | S2 | Real bar or a drawn copy | closed by option A |
-| S3 | Divider held during a drag | the system shift is accepted until answered; blocks the merge |
-| S4 | First tab locked | yes |
+| S3 | Divider held during a drag | decided by the owner: the system shift is accepted |
+| S4 | First tab locked | decided by the owner: yes |
 | S5 | Reorder on by default | yes, with explicit identifiers |
 | S6 | Who saves | the library; a nil key leaves it to the app |
 | S7 | A failed write | stays open: it is a storage rule, not a matter of the sheet; iOS `UserDefaults` is treated as not failing |
@@ -288,7 +288,8 @@ does not mean the behaviour of the design reference was built.
 | S23 | Gap beside a raised PlusButton | closed by option A |
 | S24 | Colors | the system's |
 
-Also open: the public names, the plain list without explicit identifiers (default yes), and the texts above.
+Decided by the owner: the five public names of [API](#api), and the plain list (no drag, nothing saved) when a tab has no
+explicit identifier. Also open: the texts above.
 
 ## Platform status
 
