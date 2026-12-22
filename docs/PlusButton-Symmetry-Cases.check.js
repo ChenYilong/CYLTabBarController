@@ -92,6 +92,19 @@ function check(cases, doc) {
   }
 }
 
+// The card's geometry (docs/Tab-Card.md).
+function checkCard({ constants: c, cases: rows }) {
+  for (const { name, window: [width], safe: [left, right, top], anchor: [x, y, w], rows: count, frame, radius } of rows) {
+    const cardWidth = Math.min(c.maxWidth, width - c.windowInset);
+    const cardX = Math.min(Math.max(x + w / 2 - cardWidth / 2, left + c.sideMargin), width - right - c.sideMargin - cardWidth);
+    const bottom = y - c.gap;
+    const height = Math.min(2 * c.padding + count * c.rowPitch, bottom - top - c.topMargin);
+    const expected = [cardX, bottom - height, cardWidth, height, Math.min(c.maxRadius, height / 2)];
+    [...frame, radius].forEach((value, i) => assert.ok(Math.abs(value - expected[i]) <= 0.1, `card ${name} [${i}]`));
+  }
+}
+
+checkCard(cases.card);
 check(cases, doc);
 check(cases, readDoc(doc.replace(/\n/g, '\r\n')));
 // Self-test: one wrong capacity, one wrong row and one missing input value must each fail.
