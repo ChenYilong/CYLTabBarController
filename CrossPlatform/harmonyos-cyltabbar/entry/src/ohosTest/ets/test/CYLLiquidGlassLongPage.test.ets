@@ -97,7 +97,8 @@ function cylAssertFullRow(row: Rect, lastRowId: string): void {
 
 /**
  * [EN] The bottom of the component `lastRowId` and the top of the bar, in px (`cyl-tab-bar-container`; it is the bar the user sees in every style).
- * [CN] 组件 `lastRowId` 的底部与 TabBar 的顶部，单位 px（`cyl-tab-bar-container`，各样式下用户看到的 TabBar）。
+ *      With `fullRow` true (the default) it also asserts the row is on screen at its full height (`cylAssertFullRow`); pass false where the row may be partly covered.
+ * [CN] 组件 `lastRowId` 的底部与 TabBar 的顶部，单位 px（`cyl-tab-bar-container`，各样式下用户看到的 TabBar）。`fullRow` 为 true（默认）时同时断言该行以完整高度显示（`cylAssertFullRow`）；行可能部分被盖住时传 false。
  */
 async function cylRowBottomAndBarTop(driver: Driver, lastRowId: string, fullRow: boolean = true): Promise<number[]> {
   const row: Rect = await (await cylFind(driver, lastRowId)).getBounds();
