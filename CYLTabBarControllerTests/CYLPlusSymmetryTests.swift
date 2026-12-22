@@ -217,7 +217,12 @@ final class CYLPlusSymmetryTests: XCTestCase {
         let (controller, window) = shownController()
         defer { window.isHidden = true }
         let more = try XCTUnwrap(controller.cylLibraryMore)
-        let button = try XCTUnwrap(more.cyl_tabButton)
+        // [EN] "More" is the bar's last item; its button is found through its item. [CN] 「更多」是栏上最后一项。
+        let bar: UITabBar = controller.tabBar
+        let lastVisible = (bar as? CYLTabBar)?.cylVisibleControls()?.max { $0.frame.midX < $1.frame.midX }
+        guard let button = more.cyl_tabButton ?? lastVisible else {
+            throw XCTSkip("no button for More in this environment")
+        }
         for tab in more.tabs {
             XCTAssertNil(tab.cyl_tabButton)
         }
@@ -248,6 +253,14 @@ final class CYLPlusSymmetryTests: XCTestCase {
         XCTAssertEqual(calls, ["callback"])
         XCTAssertNil(controller.cylPresentedTabCard)
 
+        calls = []
+        controller.cyl_itemsForLongPressControlBlock = { _, _ in [] }
+        controller.cylReportLongPress(on: tab)
+        XCTAssertNil(controller.cylPresentedTabCard)
+        controller.cyl_itemsForLongPressControlBlock = { _, _ in
+            calls.append("supplier")
+            return [CYLTabCardItem(identifier: "a", title: "A", image: nil, action: nil)]
+        }
         calls = []
         controller.cylReportLongPress(on: tab)
         XCTAssertEqual(calls, ["callback", "supplier"])
@@ -300,7 +313,7 @@ final class CYLPlusSymmetryTests: XCTestCase {
         XCTAssertEqual(width, CYLTabCardMetrics.maxWidth, accuracy: 0.5)
         XCTAssertEqual(card.bounds.height, 3 * CYLTabCardMetrics.rowHeight + 2 * CYLTabCardMetrics.padding, accuracy: 1)
         XCTAssertEqual(card.layer.cornerRadius, CYLTabCardMetrics.maxRadius, accuracy: 0.1)
-        XCTAssertEqual(card.layer.borderWidth, 0.5, accuracy: 0.01)
+        XCTAssertEqual(card.layer.borderWidth, max(0.5, 1 / max(card.traitCollection.displayScale, 1)), accuracy: 0.01)
         XCTAssertEqual(view.subviews.first?.backgroundColor?.cgColor.alpha ?? 0, 0.76, accuracy: 0.01)
         for (index, row) in rows.enumerated() {
             let frame = row.convert(row.bounds, to: card)

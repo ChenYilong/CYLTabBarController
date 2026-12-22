@@ -394,7 +394,8 @@ extension CYLTabBarController {
         card.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         window.addSubview(card)
         if cyl_tabButtonHapticFeedbackEnabled {
-            UIImpactFeedbackGenerator(style: cyl_tabButtonHapticFeedbackStyle).impactOccurred()
+            cylHapticFeedbackGenerator.impactOccurred()
+            cylHapticFeedbackGenerator.prepare()
         }
         return true
     }

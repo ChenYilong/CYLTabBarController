@@ -128,7 +128,8 @@ function checkCard({ constants: c, row, cases: rows }, doc) {
   assert.ok(heights, 'Tab-Card.md states the heights');
   [5, 2, 1].forEach((n, i) => assert.ok(Math.abs(Number(heights[i + 1]) - (2 * c.padding + n * c.rowPitch)) <= 0.1, `height ${n}`));
   assert.ok(rows.length >= 18, 'card cases');
-  for (const { name, window: [width], safe: [left, right, top], anchor: [x, y, w], rows: count, frame, radius, radiusCircular } of rows) {
+  for (const { name, window: [width], safe: [left, right, top], anchor: [x, y, w], rows: count, frame, radius, radiusCircular, opens } of rows) {
+    assert.strictEqual(opens === undefined ? true : opens, y - c.gap - c.topMargin > top, `card ${name} opens`);
     const cardWidth = Math.min(c.maxWidth, width - left - right - c.windowInset);
     const cardX = Math.min(Math.max(x + w / 2 - cardWidth / 2, left + c.sideMargin), width - right - c.sideMargin - cardWidth);
     const bottom = y - c.gap;

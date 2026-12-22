@@ -223,7 +223,12 @@ export class CYLTabCardItem {
   enabled: boolean = true
   kind: CYLTabCardItemKind = CYLTabCardItemKind.Normal
   action?: (item: CYLTabCardItem) => void
-  constructor(public identifier: string, public title: string) {}
+  identifier: string
+  title: string
+  constructor(identifier: string, title: string) {
+    this.identifier = identifier
+    this.title = title
+  }
 }
 
 // React Native (TypeScript)
@@ -237,6 +242,12 @@ export type CYLTabCardItem = {
 // Flutter
 enum CYLTabCardItemKind { normal, create }
 class CYLTabCardItem {
+  final String identifier;
+  final String title;
+  final CYLTabBarImage? image;
+  final bool showsUnreadDot;
+  final bool enabled;
+  final CYLTabCardItemKind kind;
   const CYLTabCardItem({required this.identifier, required this.title, this.image,
       this.showsUnreadDot = false, this.enabled = true, this.kind = CYLTabCardItemKind.normal});
 }
@@ -283,6 +294,11 @@ on the state at press time.
 | React Native codegen | `TabLongPressItemEvent = Readonly<{ index: CodegenTypes.Int32; identifier: string; itemIdentifier: string; title: string }>`, registration `topTabLongPressItemSelect` |
 | Flutter method channel | `invokeMethod("onTabLongPressItemSelect", {index, identifier, itemIdentifier, title})` |
 | Event, Mini Program | `longpressitem`, detail `{ index, identifier, title, pageIdentifier, pageParameters, context, isPlusButton, itemIdentifier }` (proposed) |
+
+Who reads the key: the host views and the wrappers. The native configuration parsers ignore it until a later change
+adds it to their key lists (iOS `CYLTabBarController+CYLConfiguration.swift`, Android, HarmonyOS
+`CYLTabBarConfiguration.ets`, Mini Program `cyl_configuration.js`). A row without an identifier or a title is dropped,
+an unknown `kind` is `normal`, and an image of the wrong type is no image. All proposed.
 
 `index`, `identifier` and `title` are the tab's, never the row's. React Native, Flutter and the host views: as in
 `onTabSelect`; the PlusButton is index -1. The card has no appearance keys.

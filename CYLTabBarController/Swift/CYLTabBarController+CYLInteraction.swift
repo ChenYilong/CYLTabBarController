@@ -515,7 +515,7 @@ extension CYLTabBarController {
         }
     }
 
-    private var cylHapticFeedbackGenerator: UIImpactFeedbackGenerator {
+    var cylHapticFeedbackGenerator: UIImpactFeedbackGenerator {
         if let generator = cylInteraction.hapticFeedbackGenerator {
             return generator
         }

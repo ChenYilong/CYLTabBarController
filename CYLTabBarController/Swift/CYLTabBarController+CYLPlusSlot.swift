@@ -377,7 +377,8 @@ extension UIViewController {
         objc_setAssociatedObject(self, &CYLFoldedBadgeKeys.hasBadge, hasBadge ? NSNumber(value: true) : nil, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
         // [EN] A folded tab never shown has no parent, so ask by ownership; without the library "More" there is nothing to lay out.
         // [CN] 从未显示过的折叠 Tab 没有父控制器，因此按归属查找；没有库「更多」时无需重新布局。
-        guard let controller = cylTabBarController, controller.cylLibraryMore != nil else { return }
+        let parent = tabBarController as? CYLTabBarController ?? navigationController?.tabBarController as? CYLTabBarController
+        guard let controller = parent ?? cylTabBarController, controller.cylLibraryMore != nil else { return }
         controller.cylSetNeedsUpdateFoldedTabsBadge()
     }
 
