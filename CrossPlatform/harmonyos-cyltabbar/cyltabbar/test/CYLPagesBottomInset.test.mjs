@@ -70,7 +70,7 @@ test('an opt-out controller writes whenever the key differs from its inset, what
   assert.equal(cylBottomInsetPlan(true, 85, 85, 85, true).writeKey, false);
 });
 
-test('a live switch from opt-out to default writes 0 over the value the controller wrote itself', () => {
+test('a live switch from opt-out to default writes 0 when the key holds the opt-out value the controller reported', () => {
   const plan = cylBottomInsetPlan(false, 85, 85, 0, true);
   assert.equal(plan.writeKey, true);
   assert.equal(plan.callCallback, true);

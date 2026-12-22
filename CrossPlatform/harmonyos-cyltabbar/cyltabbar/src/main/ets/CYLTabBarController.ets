@@ -730,8 +730,8 @@ export struct CYLTabBarController {
     if (cylActiveLifecycle === this.cylLifecycle) {
       cylActiveLifecycle = undefined;
     }
-    // [EN] Release this controller's inset: when the key holds the value it last reported, the key goes to the newest surviving owner or to 0; otherwise it stays as it is. The callbacks of the survivors do not run.
-    // [CN] 释放本控制器的内边距：键中是它最后报告的值时，键回到仍存活的最新拥有者的值或 0；否则保持不变。存活控制器的回调不会运行。
+    // [EN] Release this controller's inset, only when this controller is the owner of the key: when the key holds the value it last reported, the key goes to the newest surviving owner or to 0; otherwise it stays as it is. The callbacks of the survivors do not run.
+    // [CN] 释放本控制器的内边距，仅当本控制器是该键的拥有者时：键中是它最后报告的值时，键回到仍存活的最新拥有者的值或 0；否则保持不变。存活控制器的回调不会运行。
     this.cylInsetReleased = true;
     const keyValue: number | undefined = AppStorage.has(CYLBottomOverlayInsetStorageKey) ? AppStorage.get<number>(CYLBottomOverlayInsetStorageKey) : undefined;
     const release: CYLInsetRelease = cylInsetOwnersRelease(cylInsetOwners, this.cylInsetOwnerId, keyValue);
@@ -2534,8 +2534,8 @@ export struct CYLTabBarController {
           : (this.tabBarStyleType === CYLTabBarStyleType.FlatDesign ? (this.barTintColor ?? (this.cylIsDarkBar() ? CYLFlatDesignDarkBackgroundColor : '#F9F9F9'))
             : cylTabBarBackgroundColor(this.tabBarBackgroundColor, this.cylIsDarkBar())))
         .expandSafeArea(this.cylGlassFloats() ? [] : [SafeAreaType.SYSTEM], [SafeAreaEdge.BOTTOM])
-        // [EN] Issue list #31: out of the layout while a resizing keyboard is up, so it never moves above the keyboard.
-        // [CN] 问题清单 #31：缩小页面的键盘弹出时退出布局，因此不会移到键盘上方。
+        // [EN] Issue list #31: out of the layout while a keyboard is up whose avoid mode resizes the pages (every mode but OFFSET, cylKeyboardCoversTabBar), so it never moves above the keyboard.
+        // [CN] 问题清单 #31：键盘弹出且其避让模式会缩小页面（除 OFFSET 外的所有模式，cylKeyboardCoversTabBar）时退出布局，因此不会移到键盘上方。
         .visibility(this.keyboardCoversTabBar ? Visibility.None : Visibility.Visible)
         .transition(TransitionEffect.move(TransitionEdge.BOTTOM)
           .animation({ duration: this.tabBarHiddenAnimated ? 250 : 0 }))

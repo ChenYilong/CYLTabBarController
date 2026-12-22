@@ -673,7 +673,7 @@ export default function cylLiquidGlassLongPageTest() {
       await cylScrollToEnd(driver, 'cyl-lg-scroll');
       const measure: number[] = await cylRowBottomAndBarTop(driver, 'cyl-lg-scroll-last', false);
       const barHeight: number = (await (await cylFind(driver, 'cyl-tab-bar-container')).getBounds()).bottom - measure[1];
-      // [EN] The row bottom is below the bar top by at least half the bar's height. [CN] 行底部在 TabBar 顶部之下，至少为 TabBar 高度的一半。
+      // [EN] No full-row check here (cylRowBottomAndBarTop is called with `false`): the host does not pad, so the last row is covered by design and may be partly under the bar; the row bottom is below the bar top by at least half the bar's height. [CN] 这里不做完整行检查（cylRowBottomAndBarTop 传入 `false`）：宿主不设内边距，最后一行按设计被盖住，可能部分在 TabBar 之下；行底部在 TabBar 顶部之下，至少为 TabBar 高度的一半。
       console.info(`[CYLLiquidGlassLongPage] covered: row bottom ${measure[0]} px, bar top ${measure[1]} px, bar height ${barHeight} px`);
       expect(measure[0] - measure[1] >= barHeight / 2).assertTrue();
       done();
