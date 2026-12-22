@@ -497,7 +497,7 @@ row; the PlusButton 2 rows. Other platforms' demos must supply the same rows.
 | D5 | Tap "More", with no app delegate object | nothing is selected or reported |
 | D6 | With the card of "More" open, in every bar style | "More" and the current tab both look selected (no app delegate object) |
 | D7 | Choose a folded tab; open again and close without a choice | only "More" selected, check mark on that row next time; nothing changes on a close (no app delegate object) |
-| D8 | Close by each path: outside tap, row, rotation, background, escape, tabs reload | the card goes; no look is left behind |
+| D8 | Close by each path: outside tap, a tap on a tab of the bar and on the PlusButton, row, rotation, background, escape, tabs reload | the card goes; a tap on the bar selects nothing; no look is left behind |
 | D9 | Dark mode | the dark colors |
 | D10 | Right to left | mirrored content, dot at the left, inside the card |
 | D11 | React Native and Flutter host: tap "More", choose a row | the card is not clipped; `onTabSelect` carries the index |
