@@ -448,9 +448,24 @@ view controllers and the library draws its own "More" over the fifth item.
 | Who places the slot that the PlusButton follows? | the library puts the placeholder at `V / 2`; UIKit lays it out | the same, among UIKit's first four items |
 | Can `selectedViewController` return the folded tab? | yes, as CYL's stored value (`CYLTabBarController.swift:366-369`), if the setter's guard and the lookup use the app's full list | yes, the tab stays in UIKit's list and the getter returns the stored value; unverified what UIKit selects |
 
-Neither design is chosen, and both need a simulator run. Read the limits in
-[PlusButton-Slot.md](PlusButton-Slot.md) first: UIKit makes a long title's button wider and shifts every later slot. The
-1 px criterion on glass is not promised until a simulator run, which waits for the Mac worker.
+**Chosen: (A).** On Liquid Glass UIKit spaces every item it holds on the platter. With three tabs (B) leaves UIKit four
+items, `t0`, slot, `t1`, `t2`: drawing over one and hiding another leaves the slot second of four, so the PlusButton cannot
+be in the center. (A) gives UIKit three items, `t0`, slot, "More", and the slot is the middle one by construction. In the
+classic and FlatDesign bars both could be centered, but one mechanism for all styles is less to maintain. (A) also lets the
+library run its own row tap, so the identity rule and the callbacks hold, which UIKit's "More" does not give
+([measured](#measured-on-master-ios-simulator-2026-12-22)).
+
+Implemented, unverified on every style until a simulator run (Liquid Glass included); the limits of long titles in
+[PlusButton-Slot.md](PlusButton-Slot.md) still apply:
+
+- Only when the layout folds and fewer than five tabs exist, which is three tabs. Five or more use UIKit's "More".
+- `viewControllers` keeps every tab; UIKit gets the first tab, the slot and the library's "More" controller.
+- "More" lists the folded tabs with their icon and badge. A chosen page is shown inside it, and another tap on "More" goes
+  back to the list.
+- Selecting a folded tab by code or by a row returns it from `selectedViewController`, its `viewControllers` index from
+  `selectedIndex` and its app index from `cyl_selectedIndexIgnoringPlusButton`. A row also asks `shouldSelect` and calls
+  `didSelect`.
+- The "More" controller is not an item of `viewControllers`.
 
 ### Indexes today
 

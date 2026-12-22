@@ -369,7 +369,7 @@ open class CYLTabBarController: UITabBarController, CYLTabBarControllerDelegate,
     }
 
     open override var selectedIndex: Int {
-        get { tabBarStyleType == .flatDesign ? storedSelectedIndex : super.selectedIndex }
+        get { cylSelectedIndexInLibraryMore() ?? (tabBarStyleType == .flatDesign ? storedSelectedIndex : super.selectedIndex) }
         set { cylSetSelectedIndex(UInt(newValue)) }
     }
 

@@ -109,6 +109,20 @@ final class CYLPlusSymmetryTests: XCTestCase {
         XCTAssertEqual(controller.cyl_selectedIndexIgnoringPlusButton, 2)
     }
 
+    /// [EN] Three tabs fold into the library "More": a folded tab selected in code is reported as itself.
+    /// [CN] 三个 Tab 收入库「更多」：代码选中的折叠 Tab 按其自身上报。
+    func testThreeTabsFoldIntoTheLibraryMore() {
+        let controller = makeController(tabCount: 3, requestedIndex: nil, symmetric: true)
+        controller.loadViewIfNeeded()
+        XCTAssertNotNil(controller.cylLibraryMore)
+        XCTAssertEqual(controller.cylViewControllersIgnoringPlusButton().count, 3)
+        for appIndex in [2, 0, 1] {
+            controller.cyl_selectedIndexIgnoringPlusButton = UInt(appIndex)
+            XCTAssertEqual(controller.cyl_selectedIndexIgnoringPlusButton, UInt(appIndex))
+            XCTAssertTrue(controller.selectedViewController === controller.cylViewControllersIgnoringPlusButton()[appIndex])
+        }
+    }
+
     private func makeController(tabCount: Int, requestedIndex: Int?, symmetric: Bool = false) -> CYLTabBarController {
         let tabs: [[String: Any]] = (0..<tabCount).map {
             [cylTabBarItemIdentifier: "t\($0)", cylTabBarItemPageIdentifier: "t\($0)", cylTabBarItemTitle: "T\($0)",

@@ -408,6 +408,7 @@ extension CYLTabBarController {
     @objc(cyl_setViewControllers:)
     func cylSetViewControllers(_ newViewControllers: [UIViewController]?) {
         let newTabs = newViewControllers ?? []
+        cylRemoveLibraryMore()
         // [EN] Known from now on (`+cyl_tabBarControllerForContext:`); not on a tear-down (nil / empty), when no weak
         //      reference may be formed. [CN] 从现在起可以被查到；销毁过程中（nil / 空数组）不记录，此时不能再建立弱引用。
         if !newTabs.isEmpty {
@@ -496,6 +497,7 @@ extension CYLTabBarController {
           生成「More」，因此先移除子控制器再交给 UIKit；期间 `viewControllers`（CYL 自己的数组）为空，否则 UIKit 认为没有变化。
      */
     func cylHandTabsToUIKitIfMoreThanFive() {
+        cylInstallLibraryMoreIfNeeded()
         let tabs = viewControllers ?? []
         guard tabs.count > 5 else { return }
         for tab in tabs where tab.parent === self {

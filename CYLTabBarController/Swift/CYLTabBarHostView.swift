@@ -1013,7 +1013,7 @@ extension CYLTabBarHostView {
         guard let controller = self.tabBarController else { return true }
         // [EN] UIKit's "More" list has no room in a view as high as the bar: the host presents its own.
         // [CN] 高度只有 TabBar 的视图放不下 UIKit 的「更多」列表：由宿主弹出自己的列表。
-        if viewController === controller.moreNavigationController {
+        if viewController === controller.cylMoreViewController {
             presentFoldedTabs(of: controller)
             return false
         }
@@ -1046,9 +1046,8 @@ extension CYLTabBarHostView {
 
     /// [EN] Whether `control` is the last button of a bar with UIKit's "More". [CN] `control` 是否为带 UIKit「更多」的栏上最后一个按钮。
     private func isMoreButton(_ control: UIControl, of controller: CYLTabBarController) -> Bool {
-        let items = controller.tabBar.items ?? []
-        return items.contains(controller.moreNavigationController.tabBarItem)
-            && control.cyl_tabBarChildViewControllerIndex == items.count - 1
+        return controller.cylMoreViewController != nil
+            && control.cyl_tabBarChildViewControllerIndex == (controller.tabBar.items ?? []).count - 1
     }
 
     /**
@@ -1058,7 +1057,7 @@ extension CYLTabBarHostView {
      */
     private func presentFoldedTabs(of controller: CYLTabBarController) {
         let items = controller.tabBar.items ?? []
-        guard items.contains(controller.moreNavigationController.tabBarItem) else { return }
+        guard controller.cylMoreViewController != nil else { return }
         DispatchQueue.main.async { [weak self, weak controller] in
             guard let self, let controller, let presenter = self.hostViewController,
                   presenter.presentedViewController == nil else { return }
