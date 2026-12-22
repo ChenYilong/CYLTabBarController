@@ -827,11 +827,16 @@ export default function cylLiquidGlassLongPageTest() {
       const topAfterBall: number = (await (await cylFind(driver, 'cyl-tab-bar-container')).getBounds()).top;
       console.info(`[CYLLiquidGlassLongPage] ball ${JSON.stringify(ball)} click (${x}, ${y}): row tapped "${tappedAfterBall}", container top ${collapsedHeight} -> ${topAfterBall} px`);
       expect(tappedAfterBall === '0').assertTrue();
-      // [EN] Control: a click 15 px from the left edge, at the ball's height, is beside the capsule and reaches the row there. [CN] 对照：距左边缘 15 px、与球同高的点击在胶囊旁边，会点到该处的行。
+      // [EN] Controls: a click at the ball's height but at x = 700 px (clear of the ball) must tap the row there; one 15 px from the left edge is logged only (the system gesture zone may take it).
+      //      Without a working control, the first assertion could be green only because no click reaches any row.
+      // [CN] 对照：与球同高、x = 700 px（避开球）的点击必须点到该处的行；距左边缘 15 px 的点击只记录（系统手势区可能吞掉它）。没有有效的对照，第一个断言可能只是因为没有任何点击到达行而通过。
       await driver.click(15, y);
       await driver.delayMs(800);
+      console.info(`[CYLLiquidGlassLongPage] click at the left edge (15, ${y}): row tapped "${await (await cylFind(driver, 'cyl-lg-tapped')).getText()}"`);
+      await driver.click(700, y);
+      await driver.delayMs(800);
       const tappedBeside: string = await (await cylFind(driver, 'cyl-lg-tapped')).getText();
-      console.info(`[CYLLiquidGlassLongPage] click beside the capsule (15, ${y}): row tapped "${tappedBeside}"`);
+      console.info(`[CYLLiquidGlassLongPage] click beside the ball (700, ${y}): row tapped "${tappedBeside}"`);
       expect(tappedBeside !== '0').assertTrue();
       done();
     });
