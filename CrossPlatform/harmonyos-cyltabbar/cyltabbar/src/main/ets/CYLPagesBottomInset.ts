@@ -167,9 +167,9 @@ export function cylBarShown(tabBarHidden: boolean, scrollHidden: boolean, keyboa
 
 /**
  * [EN] Whether the keyboard takes the bar out of the layout: it is up (`height` above 0) and the window's avoid mode is not the `offsetMode` (KeyboardAvoidMode.OFFSET,
- *      where the window keeps its size and the bar rides up on the keyboard); every other mode resizes the pages.
+ *      where the window keeps its size and the bar rides up on the keyboard); the SDK names RESIZE next to OFFSET, and any mode other than OFFSET is treated like RESIZE here (the pages shrink).
  * [CN] 键盘是否使 TabBar 退出布局：键盘已弹出（`height` 大于 0）且窗口的避让模式不是 `offsetMode`（KeyboardAvoidMode.OFFSET，窗口大小不变，TabBar 随键盘上移）；
- *      其他模式都会缩小页面。
+ *      SDK 只给出 OFFSET 与 RESIZE 两种，这里把 OFFSET 之外的任何模式都按 RESIZE 处理（页面缩小）。
  */
 export function cylKeyboardCoversTabBar(height: number, mode: number, offsetMode: number): boolean {
   return height > 0 && mode !== offsetMode;

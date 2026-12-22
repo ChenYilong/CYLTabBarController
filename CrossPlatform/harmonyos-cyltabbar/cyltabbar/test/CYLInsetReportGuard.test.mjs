@@ -4,17 +4,9 @@
 //      此处改动时该模型也必须改动。设备上的验证另外进行。
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { sourceLines } from './cyl-source.mjs';
 
-// [EN] `source` without `//` and `/* */` comments, so a commented-out copy of a method satisfies nothing. String and regex literals are matched first and
-//      kept (a `/` starts a regex only where an operand can start), and the line breaks of a block comment stay. [CN] 去掉 `source` 中的 `//` 与 `/* */` 注释，使注释掉的方法
-//      副本无法满足检查。先匹配并保留字符串与正则字面量（只有能开始一个操作数的位置上的 `/` 才开始正则），保留块注释中的换行。
-function stripComments(source) {
-  const token = /('(?:\\.|[^'\\\n])*'|"(?:\\.|[^"\\\n])*"|`(?:\\.|[^`\\])*`|(?<=(?:^|[(,=:[!&|?{};]|\breturn)[ \t]*)\/(?![/*])(?:\\.|\[(?:\\.|[^\]\\\n])*\]|[^/\\\n[])+\/[a-z]*)|\/\/[^\n]*|\/\*[\s\S]*?\*\//gm;
-  return source.replace(token, (match, literal) => literal ?? match.replace(/[^\n]/g, ''));
-}
-
-const lines = stripComments(readFileSync(new URL('../src/main/ets/CYLTabBarController.ets', import.meta.url), 'utf8')).split(/\r?\n/).map((line) => line.trimEnd());
+const lines = sourceLines('CYLTabBarController.ets');
 
 // [EN] The statements of the method that starts with `signature`, one per line, comments removed. [CN] 以 `signature` 开头的方法的语句（去掉注释），每行一条。
 function body(signature) {
@@ -23,11 +15,6 @@ function body(signature) {
   const end = lines.findIndex((line, index) => index > start && line === '  }');
   return lines.slice(start + 1, end).map((line) => line.trim()).filter((line) => line !== '');
 }
-
-test('the comment stripper keeps a regex literal that holds slashes, and the code after it', () => {
-  const source = "if (/^https?:\\/\\//.test(path)) { return 1; } // gone\nconst a = x / 2; /* gone */ const b = [/[/]*/g, '//kept'];";
-  assert.equal(stripComments(source), "if (/^https?:\\/\\//.test(path)) { return 1; } \nconst a = x / 2;  const b = [/[/]*/g, '//kept'];");
-});
 
 test('cylReportBottomOverlayInset: a released controller returns first, and the arguments of the plan, the note and the key value', () => {
   assert.deepEqual(body('cylReportBottomOverlayInset(): void {'), [

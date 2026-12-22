@@ -461,7 +461,7 @@ const { cylBarShown, cylKeyboardCoversTabBar } = await import('../src/main/ets/C
 // [EN] KeyboardAvoidMode of the SDK: OFFSET 0, RESIZE 1, OFFSET_WITH_CARET 2, RESIZE_WITH_CARET 3. The code compares with OFFSET only. [CN] SDK 的 KeyboardAvoidMode：OFFSET 0、RESIZE 1、OFFSET_WITH_CARET 2、RESIZE_WITH_CARET 3；代码只与 OFFSET 比较。
 const OFFSET = 0;
 
-test('the keyboard takes the bar out of the layout in every avoid mode except OFFSET, and only while it is up', () => {
+test('the keyboard takes the bar out of the layout in any avoid mode other than OFFSET (treated like RESIZE), and only while it is up', () => {
   for (const mode of [0, 1, 2, 3]) {
     assert.equal(cylKeyboardCoversTabBar(300, mode, OFFSET), mode !== OFFSET, `mode ${mode}`);
     assert.equal(cylKeyboardCoversTabBar(0, mode, OFFSET), false, `mode ${mode}, no keyboard`);
@@ -482,4 +482,21 @@ test('the bar is shown only when it is neither hidden, hidden by scrolling nor o
   assert.equal(cylBarShown(true, false, false), false);
   assert.equal(cylBarShown(false, true, false), false);
   assert.equal(cylBarShown(false, false, true), false);
+});
+
+test('the keyboard height boundary: only a height above 0 counts, whatever the offset mode value is', () => {
+  for (const offset of [0, 1, 2]) {
+    for (const mode of [0, 1, 2]) {
+      assert.equal(cylKeyboardCoversTabBar(1, mode, offset), mode !== offset, `1 px, mode ${mode}, offset ${offset}`);
+      assert.equal(cylKeyboardCoversTabBar(0, mode, offset), false, `0 px, mode ${mode}, offset ${offset}`);
+      assert.equal(cylKeyboardCoversTabBar(-1, mode, offset), false, `-1 px, mode ${mode}, offset ${offset}`);
+    }
+  }
+});
+
+test('the bar shown predicate over all eight inputs: shown only with none of the three set', () => {
+  for (let bits = 0; bits < 8; bits++) {
+    const hidden = (bits & 1) !== 0; const scroll = (bits & 2) !== 0; const covers = (bits & 4) !== 0;
+    assert.equal(cylBarShown(hidden, scroll, covers), bits === 0, `bits ${bits}`);
+  }
 });
