@@ -345,6 +345,10 @@
       "value": "隐藏"
     },
     {
+      "name": "cyl_l10n_32d232f2c42c",
+      "value": "隐藏 TabBar"
+    },
+    {
       "name": "cyl_l10n_8cf04a973413",
       "value": "首页"
     },
@@ -387,6 +391,10 @@
     {
       "name": "cyl_l10n_4b896e9a3dde",
       "value": "液态玻璃条目"
+    },
+    {
+      "name": "cyl_l10n_e317ef6507fa",
+      "value": "液态玻璃长页面"
     },
     {
       "name": "cyl_l10n_c3c1379e0a46",
@@ -455,6 +463,10 @@
     {
       "name": "cyl_l10n_4c2a8fe7eaf2",
       "value": "消息"
+    },
+    {
+      "name": "cyl_l10n_1ba3131a1a2a",
+      "value": "滚动时缩小"
     },
     {
       "name": "cyl_l10n_2aee0be2678e",
@@ -811,6 +823,10 @@
     {
       "name": "cyl_l10n_11a755d598c0",
       "value": "停止"
+    },
+    {
+      "name": "cyl_l10n_d060f83aa5e1",
+      "value": "样式：%@"
     },
     {
       "name": "cyl_l10n_28cbf33cd2d5",

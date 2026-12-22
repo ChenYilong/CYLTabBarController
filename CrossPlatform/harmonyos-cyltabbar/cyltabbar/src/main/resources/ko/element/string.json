@@ -345,6 +345,10 @@
       "value": "Hid"
     },
     {
+      "name": "cyl_l10n_32d232f2c42c",
+      "value": "Hide bar"
+    },
+    {
       "name": "cyl_l10n_8cf04a973413",
       "value": "홈"
     },
@@ -387,6 +391,10 @@
     {
       "name": "cyl_l10n_4b896e9a3dde",
       "value": "Liquid Glass item"
+    },
+    {
+      "name": "cyl_l10n_e317ef6507fa",
+      "value": "Liquid Glass long page"
     },
     {
       "name": "cyl_l10n_c3c1379e0a46",
@@ -455,6 +463,10 @@
     {
       "name": "cyl_l10n_4c2a8fe7eaf2",
       "value": "메시지"
+    },
+    {
+      "name": "cyl_l10n_1ba3131a1a2a",
+      "value": "Minimize on scroll"
     },
     {
       "name": "cyl_l10n_2aee0be2678e",
@@ -811,6 +823,10 @@
     {
       "name": "cyl_l10n_11a755d598c0",
       "value": "Stop"
+    },
+    {
+      "name": "cyl_l10n_d060f83aa5e1",
+      "value": "Style: %@"
     },
     {
       "name": "cyl_l10n_28cbf33cd2d5",
