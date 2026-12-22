@@ -177,7 +177,9 @@ extension CYLTabBarController {
      */
     @objc(cyl_isTabBarItemGestureControl:viewController:)
     func cylIsTabBarItemGestureControl(_ control: UIControl?, viewController: AutoreleasingUnsafeMutablePointer<UIViewController?>?) -> Bool {
-        guard let control else { return false }
+        // [EN] The library "More" is no tab: no tap, double tap or long press is reported for it.
+        // [CN] 库的「更多」不是 Tab：不为它上报点击、双击或长按。
+        guard let control, !cylIsLibraryMoreControl(control) else { return false }
         // [EN] Guard: the plus button only when there is one. [CN] 仅在有 PlusButton 时处理 PlusButton。
         if hasPlusButton() && control.cylIsPlusButton() {
             // [EN] Guard: the child view controller only when there is one. [CN] 仅在有子控制器时取子控制器。

@@ -3111,7 +3111,7 @@
    "owner": "CYLTabBarController(CYLInteraction)",
    "name": "cyl_didLongPressControlBlock",
    "key": "CYLTabBarController(CYLInteraction) cyl_didLongPressControlBlock",
-   "comment": "Called on a long press on a tab button or the plus button, before `-tabBarController:didLongPressControl:`. With either of them, a long press no longer selects the tab when the finger lifts."
+   "comment": "Called on a long press on a tab button or the plus button, before `-tabBarController:didLongPressControl:`. With either of them, or with a tab card supplier (`cyl_itemsForLongPressControlBlock`), a long press no longer selects the tab when the finger lifts."
   },
   {
    "header": "CYLTabBarController/CYLTabBarController+CYLInteraction.h",

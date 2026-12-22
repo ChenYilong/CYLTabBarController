@@ -28,7 +28,7 @@ public final class CYLTabCardItem: NSObject {
     @objc public let identifier: String
     /// [EN] The title, one line. [CN] 标题，单行。
     @objc public let title: String
-    /// [EN] The icon, tinted with the text color; nil: no icon column. [CN] 图标，以文字颜色着色；nil 时没有图标列。
+    /// [EN] The icon, tinted with the row icon color; nil: no icon box. [CN] 图标，以行图标颜色着色；nil 时没有图标框。
     @objc public var image: UIImage?
     /// [EN] A trailing unread dot. [CN] 行尾未读圆点。
     @objc public var showsUnreadDot = false
@@ -81,10 +81,16 @@ enum CYLTabCardMetrics {
         min(maxRadius, height / 2)
     }
 
+    /// [EN] Whether there is room for a card above `anchor` (a bar at the top has none).
+    /// [CN] `anchor` 上方是否有空间放置卡片（TabBar 在顶部时没有）。
+    static func opens(anchor: CGRect, safe: UIEdgeInsets) -> Bool {
+        anchor.minY - gap - topMargin > safe.top
+    }
+
     /// [EN] Above `anchor`, centered on it and clamped into the margins; no taller than the room.
     /// [CN] 位于 `anchor` 上方，以其居中并限制在边距内；高度不超过可用空间。
     static func frame(window: CGSize, safe: UIEdgeInsets, anchor: CGRect, contentHeight: CGFloat) -> CGRect {
-        let width = min(maxWidth, window.width - safe.left - safe.right - windowInset)
+        let width = max(0, min(maxWidth, window.width - safe.left - safe.right - windowInset))
         let lowest = safe.left + sideMargin
         let highest = window.width - safe.right - sideMargin - width
         let x = min(max(anchor.midX - width / 2, lowest), highest)
@@ -220,7 +226,6 @@ final class CYLTabCardView: UIView {
 
         card.backgroundColor = .secondarySystemGroupedBackground
         card.layer.cornerCurve = .continuous
-        card.layer.borderWidth = CYLTabCardMetrics.borderWidth
         card.layer.shadowOpacity = 0.18
         card.layer.shadowRadius = 10
         card.layer.shadowOffset = CGSize(width: 0, height: 4)
@@ -292,12 +297,19 @@ final class CYLTabCardView: UIView {
     }
 
     private func updateBorderColor() {
-        card.layer.borderColor = UIColor.separator.resolvedColor(with: traitCollection).cgColor
+        // [EN] At least one device pixel. [CN] 至少一个设备像素。
+        card.layer.borderWidth = max(CYLTabCardMetrics.borderWidth, 1 / max(traitCollection.displayScale, 1))
+        card.layer.borderColor = UIColor.opaqueSeparator.resolvedColor(with: traitCollection).cgColor
     }
 
     override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
         super.traitCollectionDidChange(previousTraitCollection)
         updateBorderColor()
+        // [EN] The card is laid out once: a new text size closes it. [CN] 卡片只布局一次：字号变化时关闭。
+        if let previous = previousTraitCollection?.preferredContentSizeCategory,
+           previous != traitCollection.preferredContentSizeCategory {
+            dismiss()
+        }
     }
 
     /// [EN] A fade, and a scale from the corner nearest the pressed control; a fade only with Reduce Motion.
@@ -320,7 +332,8 @@ final class CYLTabCardView: UIView {
     func dismiss(completion: (() -> Void)? = nil) {
         guard let close = onClose else { return }
         onClose = nil
-        isUserInteractionEnabled = false
+        // [EN] The overlay keeps catching touches while it fades; a second close or choice does nothing.
+        // [CN] 淡出期间浮层仍拦截触摸；再次关闭或选择无效。
         UIView.animate(withDuration: 0.15, animations: { self.alpha = 0 }, completion: { _ in
             self.removeFromSuperview()
             close()
@@ -333,6 +346,7 @@ final class CYLTabCardView: UIView {
     }
 
     @objc private func choose(_ row: CYLTabCardRow) {
+        guard onClose != nil else { return }
         let item = row.item
         dismiss { item.action?(item) }
     }
@@ -356,7 +370,7 @@ extension CYLTabBarController {
     func cylPresentTabCard(_ items: [CYLTabCardItem], anchor: CGRect, onClose: (() -> Void)? = nil) -> Bool {
         guard !items.isEmpty, let window = view.window, cylPresentedTabCard == nil,
               // [EN] No room above the control (a bar at the top): no card. [CN] 控件上方没有空间（TabBar 在顶部）时不显示卡片。
-              anchor.minY - CYLTabCardMetrics.gap - CYLTabCardMetrics.topMargin > window.safeAreaInsets.top else { return false }
+              CYLTabCardMetrics.opens(anchor: anchor, safe: window.safeAreaInsets) else { return false }
         // [EN] The visible bar (FlatDesign hides the system one), and the part of the plus button above it.
         // [CN] 可见的 TabBar（扁平样式会隐藏系统栏），以及 PlusButton 高出它的部分。
         let visibleBar: UIView = cyl_tabBar ?? tabBar

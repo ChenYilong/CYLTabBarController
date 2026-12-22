@@ -1029,7 +1029,6 @@ extension CYLTabBarHostView {
         guard let controller = self.tabBarController, control.cylIsTabButton(), !control.cylIsPlusControl() else { return }
         // [EN] "More" is not a tab: nothing is reported for it, the chosen row is. [CN] 「更多」不是 Tab：不上报它，只上报所选的行。
         if controller.cylIsLibraryMoreControl(control) {
-            presentFoldedTabs(of: controller)
             return
         }
         if let selected = controller.selectedViewController, let index = CYLTabBarHostSupport.pages(of: controller).firstIndex(of: selected) {

@@ -199,6 +199,9 @@ final class CYLPlusSymmetryTests: XCTestCase {
                                                 safe: UIEdgeInsets(top: safe[2], left: safe[0], bottom: 0, right: safe[1]),
                                                 anchor: CGRect(x: anchor[0], y: anchor[1], width: anchor[2], height: anchor[3]),
                                                 contentHeight: height)
+            XCTAssertEqual(CYLTabCardMetrics.opens(anchor: CGRect(x: anchor[0], y: anchor[1], width: anchor[2], height: anchor[3]),
+                                                   safe: UIEdgeInsets(top: safe[2], left: safe[0], bottom: 0, right: safe[1])),
+                           row["opens"] as? Bool ?? true, "\(row["name"] ?? "")")
             let radius = try XCTUnwrap((row["radius"] as? NSNumber)?.doubleValue)
             XCTAssertEqual(Double(CYLTabCardMetrics.radius(height: frame.height)), radius, accuracy: 0.1)
             let actual = [frame.minX, frame.minY, frame.width, frame.height]
@@ -206,6 +209,131 @@ final class CYLPlusSymmetryTests: XCTestCase {
                 XCTAssertEqual(Double(value), wanted, accuracy: 0.1, "\(row["name"] ?? "")")
             }
         }
+    }
+
+    /// [EN] A late-touch tap on the library "More" opens the card and selects nothing; folded tabs have no button.
+    /// [CN] 对库「更多」的延迟触摸点击打开卡片且不选中任何项；折叠 Tab 没有按钮。
+    func testALateTouchOnMoreOpensTheCardAndSelectsNothing() throws {
+        let (controller, window) = shownController()
+        defer { window.isHidden = true }
+        let more = try XCTUnwrap(controller.cylLibraryMore)
+        let button = try XCTUnwrap(more.cyl_tabButton)
+        for tab in more.tabs {
+            XCTAssertNil(tab.cyl_tabButton)
+        }
+        XCTAssertFalse(controller.cylIsTabBarItemGestureControl(button, viewController: nil))
+        let selected = controller.selectedViewController
+        controller.cylSelectTabAfterLostTouch(on: button)
+        XCTAssertNotNil(controller.cylPresentedTabCard)
+        XCTAssertTrue(controller.selectedViewController === selected)
+    }
+
+    /// [EN] No supplier: no card. With one: callbacks first, then the supplier; "More" asks for no rows.
+    /// [CN] 没有行提供者时没有卡片；有时先回调、再询问；「更多」不询问行。
+    func testLongPressAsksTheSupplierAfterTheCallbacksAndNeverForMore() throws {
+        let (controller, window) = shownController()
+        defer { window.isHidden = true }
+        let tab = try XCTUnwrap(controller.cylViewControllersIgnoringPlusButton().first?.cyl_tabButton)
+        let more = try XCTUnwrap(controller.cylLibraryMore?.cyl_tabButton)
+        controller.cylReportLongPress(on: tab)
+        XCTAssertNil(controller.cylPresentedTabCard)
+
+        var calls: [String] = []
+        controller.cyl_didLongPressControlBlock = { _, _ in calls.append("callback") }
+        controller.cyl_itemsForLongPressControlBlock = { _, _ in
+            calls.append("supplier")
+            return [CYLTabCardItem(identifier: "a", title: "A", image: nil, action: nil)]
+        }
+        controller.cylReportLongPress(on: more)
+        XCTAssertEqual(calls, ["callback"])
+        XCTAssertNil(controller.cylPresentedTabCard)
+
+        calls = []
+        controller.cylReportLongPress(on: tab)
+        XCTAssertEqual(calls, ["callback", "supplier"])
+        let card = try XCTUnwrap(controller.cylPresentedTabCard)
+        XCTAssertTrue(card.accessibilityPerformEscape())
+        waitUntilRemoved(card)
+    }
+
+    /// [EN] The card closes when the app goes to the background and when its size changes. [CN] 进入后台或尺寸变化时卡片关闭。
+    func testTheCardClosesOnBackgroundAndOnResize() throws {
+        let (controller, window) = shownController()
+        defer { window.isHidden = true }
+        for close in 0..<2 {
+            controller.cylPresentMoreCard()
+            let card = try XCTUnwrap(controller.cylPresentedTabCard)
+            card.layoutIfNeeded()
+            if close == 0 {
+                NotificationCenter.default.post(name: UIApplication.didEnterBackgroundNotification, object: nil)
+            } else {
+                card.frame = CGRect(x: 0, y: 0, width: 844, height: 390)
+                card.layoutIfNeeded()
+            }
+            waitUntilRemoved(card)
+        }
+    }
+
+    /// [EN] A laid-out card: row pitch, padding, boxes, radius, border and veil. [CN] 布局后的卡片：行距、内边距、各框、圆角、边框与蒙层。
+    func testTheLaidOutCardUsesTheRowBoxes() throws {
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
+        window.rootViewController = UIViewController()
+        window.makeKeyAndVisible()
+        defer { window.isHidden = true }
+        let image = UIImage(systemName: "house")
+        let items = [
+            CYLTabCardItem(identifier: "plain", title: "A", image: image, action: nil),
+            CYLTabCardItem(identifier: "dot", title: String(repeating: "Long title ", count: 8), image: image, action: nil),
+            CYLTabCardItem(identifier: "bare", title: "B", image: nil, action: nil),
+        ]
+        items[1].showsUnreadDot = true
+        let view = CYLTabCardView(items: items, anchor: CGRect(x: 300, y: 760, width: 78, height: 48),
+                                  barFrame: CGRect(x: 0, y: 760, width: 390, height: 84), raisedFrame: .zero, onClose: {})
+        view.frame = window.bounds
+        window.addSubview(view)
+        view.layoutIfNeeded()
+
+        let rows = try ["plain", "dot", "bare"].map { try XCTUnwrap(descendant(of: view, identifier: "cyl.tabCard.row.\($0)")) }
+        let card = try XCTUnwrap(rows[0].superview?.superview?.superview)
+        card.layoutIfNeeded()
+        let width = card.bounds.width
+        XCTAssertEqual(width, CYLTabCardMetrics.maxWidth, accuracy: 0.5)
+        XCTAssertEqual(card.bounds.height, 3 * CYLTabCardMetrics.rowHeight + 2 * CYLTabCardMetrics.padding, accuracy: 1)
+        XCTAssertEqual(card.layer.cornerRadius, CYLTabCardMetrics.maxRadius, accuracy: 0.1)
+        XCTAssertEqual(card.layer.borderWidth, 0.5, accuracy: 0.01)
+        XCTAssertEqual(view.subviews.first?.backgroundColor?.cgColor.alpha ?? 0, 0.76, accuracy: 0.01)
+        for (index, row) in rows.enumerated() {
+            let frame = row.convert(row.bounds, to: card)
+            XCTAssertEqual(frame.minY, CYLTabCardMetrics.padding + CGFloat(index) * CYLTabCardMetrics.rowHeight, accuracy: 0.5)
+            XCTAssertEqual(frame.height, CYLTabCardMetrics.rowHeight, accuracy: 0.5)
+        }
+        // [EN] A row's subviews: icon, title, mark. [CN] 行的子视图：图标、标题、标记。
+        XCTAssertEqual(rows[0].subviews[0].frame.minX, CYLTabCardMetrics.iconLead, accuracy: 0.5)
+        XCTAssertEqual(rows[0].subviews[0].frame.width, CYLTabCardMetrics.iconSize, accuracy: 0.5)
+        XCTAssertEqual(rows[0].subviews[1].frame.minX, 61.5, accuracy: 0.5)
+        XCTAssertEqual(rows[1].subviews[1].frame.maxX, width - CYLTabCardMetrics.titleEndMarked, accuracy: 0.5)
+        XCTAssertEqual(rows[1].subviews[2].frame.midX, width - CYLTabCardMetrics.markCenter, accuracy: 0.5)
+        XCTAssertEqual(rows[2].subviews[1].frame.minX, CYLTabCardMetrics.titleStartNoIcon, accuracy: 0.5)
+    }
+
+    private func shownController() -> (CYLTabBarController, UIWindow) {
+        let controller = makeController(tabCount: 3, requestedIndex: nil, symmetric: true)
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
+        window.rootViewController = controller
+        window.makeKeyAndVisible()
+        window.layoutIfNeeded()
+        RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.3))
+        return (controller, window)
+    }
+
+    private func waitUntilRemoved(_ view: UIView) {
+        let removed = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in view.superview == nil }, object: nil)
+        wait(for: [removed], timeout: 5)
+    }
+
+    private func descendant(of view: UIView, identifier: String) -> UIView? {
+        if view.accessibilityIdentifier == identifier { return view }
+        return view.subviews.lazy.compactMap { self.descendant(of: $0, identifier: identifier) }.first
     }
 
     private func makeController(tabCount: Int, requestedIndex: Int?, symmetric: Bool = false) -> CYLTabBarController {

@@ -117,9 +117,9 @@ extension CYLTabBarController {
     }
 
     /// [EN] The slot's view controller, or nil when this style shows the plus button without one: the classic style only for a
-    ///      plus child view controller, or (symmetric) when tabs fold into UIKit's "More"; Liquid Glass (CYLTabBar) and
+    ///      plus child view controller, or (symmetric) when tabs fold into "More"; Liquid Glass (CYLTabBar) and
     ///      FlatDesign always (a placeholder under the plus button).
-    /// [CN] slot 对应的控制器；该样式不需要 slot 时为 nil：经典样式只在有 PlusButton 子控制器，或（对称布局）Tab 收入 UIKit 的「更多」时需要；
+    /// [CN] slot 对应的控制器；该样式不需要 slot 时为 nil：经典样式只在有 PlusButton 子控制器，或（对称布局）Tab 收入「更多」时需要；
     ///      液态玻璃（CYLTabBar）与扁平样式始终需要。
     private func cylPlusSlotViewController(forTabCount tabCount: Int) -> UIViewController? {
         guard hasPlusButton() else { return nil }
@@ -182,7 +182,6 @@ extension CYLTabBarController {
     @objc(cyl_viewControllersAligningPlusSlotWithViewControllers:)
     func cylViewControllersAligningPlusSlot(with viewControllers: [UIViewController]?) -> [UIViewController] {
         let tabs = cylViewControllersByRemovingPlusSlot(viewControllers)
-        tabs.forEach { $0.cylRememberRootPage() }
         tabBarItemsAttributes = cylTabBarItemsAttributesByRemovingPlusSlot(tabBarItemsAttributes) ?? []
         let plusButton = cylPrivate.cylContextPlusButton()
         if plusButton != nil {
@@ -365,7 +364,6 @@ extension CYLTabBarController {
 private enum CYLFoldedBadgeKeys {
     static var hasBadge: UInt8 = 0
     static var moreShowsDot: UInt8 = 0
-    static var rootPage: UInt8 = 0
     static var libraryMore: UInt8 = 0
     static var moreTapDelegate: UInt8 = 0
 }
@@ -377,8 +375,10 @@ extension UIViewController {
     /// [CN] 收入「更多」的 Tab 没有承载角标的按钮：记录是否设置过角标，并重新布局 TabBar 使「更多」同步。
     func cylRememberBadge(_ hasBadge: Bool) {
         objc_setAssociatedObject(self, &CYLFoldedBadgeKeys.hasBadge, hasBadge ? NSNumber(value: true) : nil, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
-        (tabBarController as? CYLTabBarController ?? navigationController?.tabBarController as? CYLTabBarController)?
-            .cylSetNeedsUpdateFoldedTabsBadge()
+        // [EN] A folded tab never shown has no parent, so ask by ownership; without the library "More" there is nothing to lay out.
+        // [CN] 从未显示过的折叠 Tab 没有父控制器，因此按归属查找；没有库「更多」时无需重新布局。
+        guard let controller = cylTabBarController, controller.cylLibraryMore != nil else { return }
+        controller.cylSetNeedsUpdateFoldedTabsBadge()
     }
 
     /// [EN] Whether this tab (or a page of its navigation stack) has a badge. [CN] 该 Tab（或其导航栈中的页面）是否有角标。
@@ -424,37 +424,6 @@ extension CYLTabBarController {
         }
         objc_setAssociatedObject(button, &CYLFoldedBadgeKeys.moreShowsDot, wantsDot ? NSNumber(value: true) : nil,
                                  .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
-    }
-}
-
-// MARK: - [EN] A tab shown inside "More" [CN] 在「更多」中显示的 Tab
-
-extension UIViewController {
-
-    /// [EN] UIKit moves a folded navigation controller's pages into the "More" stack: remember its root page to know the tab
-    ///      there.
-    /// [CN] UIKit 会把折叠的导航控制器的页面移入「更多」的导航栈：记录根页面，以便在那里识别是哪个 Tab。
-    fileprivate func cylRememberRootPage() {
-        guard let root = (self as? UINavigationController)?.viewControllers.first else { return }
-        objc_setAssociatedObject(self, &CYLFoldedBadgeKeys.rootPage, root, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
-    }
-}
-
-extension CYLTabBarController {
-
-    /**
-     [EN] The app position of the tab the "More" list shows, after a tap on a row: UIKit keeps "More" as the selected view
-          controller and calls no selection method. nil unless the selection is a symmetric "More" with a tab open in it.
-     [CN] 点击「更多」列表中的一行后，其中显示的 Tab 在 App 顺序中的位置：此时 UIKit 仍以「更多」为选中控制器，且不调用任何选中方法。
-          仅当选中的是对称折叠的「更多」且其中打开了某个 Tab 时返回非 nil。
-     */
-    func cylIndexOfTabOpenInMore(_ selected: UIViewController, among tabs: [UIViewController]) -> Int? {
-        guard cylSymmetricPlusLayout(forTabCount: tabs.count)?.hasMore == true, selected === moreNavigationController else { return nil }
-        let shown = moreNavigationController.viewControllers
-        return tabs.firstIndex { tab in
-            let root = objc_getAssociatedObject(tab, &CYLFoldedBadgeKeys.rootPage) as? UIViewController
-            return shown.contains { $0 === tab || $0 === root }
-        }
     }
 }
 
@@ -630,6 +599,12 @@ extension CYLTabBarController {
     func cylRemoveLibraryMore() {
         guard let more = cylLibraryMore else { return }
         more.showList()
+        if let tapDelegate = objc_getAssociatedObject(self, &CYLFoldedBadgeKeys.moreTapDelegate) as? CYLLibraryMoreTapDelegate {
+            if (self as UITabBarController).delegate === tapDelegate {
+                super.delegate = nil
+            }
+            objc_setAssociatedObject(self, &CYLFoldedBadgeKeys.moreTapDelegate, nil, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
+        }
         objc_setAssociatedObject(self, &CYLFoldedBadgeKeys.libraryMore, nil, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
         super.setViewControllers(nil, animated: false)
     }

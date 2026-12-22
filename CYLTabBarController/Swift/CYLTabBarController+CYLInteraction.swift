@@ -635,9 +635,15 @@ extension CYLTabBarController {
     func cylReportLongPress(on control: UIControl) {
         // [EN] The card comes after every callback. [CN] 卡片在所有回调之后出现。
         defer {
-            // [EN] A long press on the library "More" asks for no rows. [CN] 长按库的「更多」不询问行。
-            if !cylIsAnyMoreControl(control), let window = view.window {
-                cylPresentTabCard(cylTabCardItems(for: control), anchor: control.convert(control.bounds, to: window))
+            // [EN] Nothing without a supplier; a long press on a "More" asks for no rows.
+            // [CN] 没有行提供者时什么都不做；长按「更多」不询问行。
+            if cylSuppliesTabCardItems(), !cylIsAnyMoreControl(control), let window = view.window {
+                // [EN] A control inside the plus button (#202) is the plus button. [CN] PlusButton 内的控件（#202）即 PlusButton。
+                var pressed = control
+                if let plusButton = cylPrivate.cylContextPlusButton(), control.isDescendant(of: plusButton) {
+                    pressed = plusButton
+                }
+                cylPresentTabCard(cylTabCardItems(for: pressed), anchor: pressed.convert(pressed.bounds, to: window))
             }
         }
         cylInteraction.didLongPressControlBlock?(self, control)
@@ -821,8 +827,21 @@ extension CYLTabBarController {
      *      不处理（它们的点击在手势开始时上报）。
      */
     private func cylSelectTabAfterLostTouch(atWindowPoint windowPoint: CGPoint) {
-        guard let control = cylLiquidGlassTabControl(atWindowPoint: windowPoint), !control.cylIsPlusButton(),
-              let viewControllers, let index = viewControllers.firstIndex(where: { candidate in
+        guard let control = cylLiquidGlassTabControl(atWindowPoint: windowPoint), !control.cylIsPlusButton() else { return }
+        cylSelectTabAfterLostTouch(on: control)
+    }
+
+    /// [EN] The late-touch tap on `control`, a tab button or the library "More". [CN] 对 `control`（Tab 按钮或库「更多」）的延迟触摸点击。
+    func cylSelectTabAfterLostTouch(on control: UIControl) {
+        // [EN] "More" is asked like any tapped item: the library's own delegate (or a host view's) opens the card and refuses.
+        // [CN] 「更多」与其他被点击项一样询问代理：库自带代理（或宿主视图）打开卡片并拒绝选中。
+        if let more = cylLibraryMore, cylIsLibraryMoreControl(control) {
+            guard delegate?.tabBarController?(self, shouldSelect: more) ?? true else { return }
+            selectedViewController = more
+            delegate?.tabBarController?(self, didSelect: more)
+            return
+        }
+        guard let viewControllers, let index = viewControllers.firstIndex(where: { candidate in
                   candidate.cyl_tabButton === control || cylTabButtons(of: candidate).contains { $0 === control }
               }) else { return }
         let viewController = viewControllers[index]
@@ -834,9 +853,9 @@ extension CYLTabBarController {
 
     /**
      * [EN] Reports the long press when the press is still held, and has not moved, after the long press duration. While a
-     *      `didLongPressControl` listener is set, UIKit's gesture is then cancelled, so lifting the finger does not select the tab, as
+     *      `didLongPressControl` listener or a tab card supplier is set, UIKit's gesture is then cancelled, so lifting the finger does not select the tab, as
      *      that API documents (#535); with only `CYLTabBarItemGestureLongPress` it still does (#152).
-     * [CN] 经过长按时长后，触摸仍在按住且未移动时上报长按。设置了 `didLongPressControl` 监听时，随后取消系统手势，抬起手指时不会选中该 Tab
+     * [CN] 经过长按时长后，触摸仍在按住且未移动时上报长按。设置了 `didLongPressControl` 监听或 Tab 卡片行提供者时，随后取消系统手势，抬起手指时不会选中该 Tab
      *      （#535）；只使用 `CYLTabBarItemGestureLongPress` 时仍会选中（#152）。
      */
     private func cylScheduleLiquidGlassLongPress(for press: CYLTabBarLiquidGlassPress) {

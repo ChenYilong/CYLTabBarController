@@ -510,15 +510,6 @@ extension CYLTabBarController {
         cylTabSetupStorage.cylSetViewControllersStorage(nil)
         super.setViewControllers(tabs, animated: false)
         cylTabSetupStorage.cylSetViewControllersStorage(tabs)
-        // [EN] With "More" UIKit shows the first tab but nothing is stored as selected. Symmetric folding brings "More" to fewer
-        //      tabs, so store it here, without callbacks.
-        // [CN] 有「更多」时 UIKit 显示第一个 Tab，但没有记录选中项。对称折叠使更少的 Tab 出现「更多」，因此在此记录，不触发回调。
-        if selectedViewController == nil,
-           cylSymmetricPlusLayout(forTabCount: cylViewControllersByRemovingPlusSlot(tabs).count)?.hasMore == true,
-           let first = tabs.first(where: { !cylIsPlusSlotViewController($0) }) {
-            super.selectedViewController = first
-            cylPrivate.cylSetSelectedViewControllerStorage(first)
-        }
     }
 
     // MARK: - Tab icons from URLs (issue #601)
