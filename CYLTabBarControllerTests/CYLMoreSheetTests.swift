@@ -156,7 +156,108 @@ final class CYLMoreSheetTests: XCTestCase {
         XCTAssertNil(saved[1])
     }
 
+    func testAMoveAppliesAfterTheSheetClosesAndReportsNoSelection() throws {
+        let controller = shownController(tabCount: 8)
+        let spy = SelectionSpy()
+        controller.delegate = spy
+        var reports: [[String]] = []
+        controller.didReorderTabsBlock = { reports.append($1) }
+        let tabs = controller.cylViewControllersIgnoringPlusButton()
+        let selected = controller.selectedViewController
+        let sheet = try present(controller)
+        let slots = try XCTUnwrap(sheet.rows.firstIndex(of: .split))
+        sheet.tableView(sheet.tableView, moveRowAt: IndexPath(row: 1, section: 0), to: IndexPath(row: slots + 1, section: 0))
+        XCTAssertEqual(identifiers(of: controller), titles(0..<8, prefix: "t"), "the bar waits for the sheet to close")
+        for tab in tabs {
+            (tab as? CountingViewController)?.moves = 0
+        }
+        sheet.doneTapped()
+
+        XCTAssertEqual(identifiers(of: controller), sheet.order)
+        XCTAssertEqual(controller.tabBarItemsAttributes.compactMap { $0[cylTabBarItemIdentifier] as? String }, sheet.order)
+        XCTAssertTrue(controller.selectedViewController === selected)
+        XCTAssertEqual(spy.asked.count + spy.selected.count + spy.controls, 0)
+        XCTAssertEqual(reports, [sheet.order])
+        XCTAssertEqual(spy.reorders, [sheet.order])
+        let folded = try XCTUnwrap(controller.cylLibraryMore).tabs
+        XCTAssertEqual(folded.compactMap { $0.cyl_tabBarItemIdentifier }, Array(sheet.order.suffix(folded.count)))
+        // [EN] A bar tab that stays on the bar is not re-parented. [CN] 仍在栏上的 Tab 不会更换父控制器。
+        let staying = tabs.prefix(slots).filter { tab in !folded.contains { $0 === tab } }
+        XCTAssertFalse(staying.isEmpty)
+        let moves = staying.compactMap { ($0 as? CountingViewController)?.moves }
+        XCTAssertEqual(moves.count, staying.count)
+        XCTAssertEqual(moves.reduce(0, +), 0)
+    }
+
+    func testTheSavedOrderShowsWhenTheTabsAreSetAndStaysPaired() throws {
+        let controller = shownController(tabCount: 8)
+        let tabs = controller.cylViewControllersIgnoringPlusButton()
+        let saved = ["t0", "t7", "t1", "t2", "t3", "t4", "t5", "t6"]
+        controller.cylMoreSheetState.store.read = { _ in "[\"" + saved.joined(separator: "\",\"") + "\"]" }
+        controller.viewControllers = tabs
+        XCTAssertEqual(identifiers(of: controller), saved)
+        assertPaired(controller)
+        // [EN] The app sets the displayed tabs, then its own again: each tab keeps its attributes.
+        // [CN] App 先设置当前显示的 Tab，再设置自己的 Tab：每个 Tab 仍对应自己的属性。
+        controller.viewControllers = controller.cylViewControllersIgnoringPlusButton()
+        assertPaired(controller)
+        controller.viewControllers = tabs
+        XCTAssertEqual(identifiers(of: controller), saved)
+        assertPaired(controller)
+        controller.reloadTabBarItems(withAttributes: controller.tabBarItemsAttributes)
+        XCTAssertEqual(identifiers(of: controller).count, 8)
+        assertPaired(controller)
+    }
+
+    func testResetShowsTheAppOrderClearsStorageAndReportsOnce() throws {
+        let controller = shownController(tabCount: 8)
+        let tabs = controller.cylViewControllersIgnoringPlusButton()
+        var stored: String? = "[\"t0\",\"t7\"]"
+        controller.cylMoreSheetState.store = CYLTabOrderStore(read: { _ in stored }, write: { stored = $1 })
+        controller.viewControllers = tabs
+        XCTAssertEqual(identifiers(of: controller)[1], "t7")
+        var reports: [[String]] = []
+        controller.didReorderTabsBlock = { reports.append($1) }
+        controller.resetTabOrder()
+        XCTAssertNil(stored)
+        XCTAssertEqual(identifiers(of: controller), titles(0..<8, prefix: "t"))
+        XCTAssertEqual(reports, [titles(0..<8, prefix: "t")])
+        assertPaired(controller)
+    }
+
+    func testTheSwitchOffKeepsTheAppOrder() throws {
+        let controller = shownController(tabCount: 8)
+        let tabs = controller.cylViewControllersIgnoringPlusButton()
+        controller.cylMoreSheetState.store.read = { _ in "[\"t0\",\"t7\"]" }
+        controller.moreSheetReorderingEnabled = false
+        controller.viewControllers = tabs
+        XCTAssertEqual(identifiers(of: controller), titles(0..<8, prefix: "t"))
+        controller.moreSheetReorderingEnabled = true
+        XCTAssertEqual(identifiers(of: controller)[1], "t7")
+        assertPaired(controller)
+    }
+
     // MARK: - [EN] Helpers [CN] 辅助
+
+    private func titles(_ range: Range<Int>, prefix: String) -> [String] {
+        range.map { prefix + String($0) }
+    }
+
+    private func identifiers(of controller: CYLTabBarController) -> [String] {
+        controller.cylExplicitTabIdentifiers().compactMap { $0 }
+    }
+
+    /// [EN] Every page made for "tN" still has that identifier and the title "TN". [CN] 为「tN」创建的页面仍使用该标识与标题「TN」。
+    private func assertPaired(_ controller: CYLTabBarController, file: StaticString = #filePath, line: UInt = #line) {
+        let shown = controller.cylViewControllersIgnoringPlusButton().compactMap { ($0 as? CountingViewController)?.page }
+        XCTAssertEqual(shown.count, 8, file: file, line: line)
+        XCTAssertEqual(identifiers(of: controller), shown, file: file, line: line)
+        let titles = shown.map { "T" + $0.dropFirst() }
+        XCTAssertEqual(controller.cylViewControllersIgnoringPlusButton().compactMap { $0.tabBarItem.title }, titles, file: file, line: line)
+        let attributes = controller.cylTabBarItemsAttributesByRemovingPlusSlot(controller.tabBarItemsAttributes) ?? []
+        XCTAssertEqual(attributes.compactMap { $0[cylTabBarItemIdentifier] as? String }, shown,
+                       file: file, line: line)
+    }
 
     private func present(_ controller: CYLTabBarController,
                          onChoose: ((UIViewController) -> Void)? = nil) throws -> CYLMoreSheetViewController {
@@ -182,7 +283,11 @@ final class CYLMoreSheetTests: XCTestCase {
         // [EN] An image: without one no plus button is registered. [CN] 需要图片：没有图片时不会注册 PlusButton。
         let plusButton: [String: Any] = [cylTabBarItemTitle: "Post", cylTabBarItemImage: UIImage(systemName: "plus.circle") ?? UIImage(),
                                          cylPlusButtonKeepsItemsSymmetric: true]
-        let resolver: @convention(block) (String, [String: Any]) -> UIViewController? = { _, _ in UIViewController() }
+        let resolver: @convention(block) (String, [String: Any]) -> UIViewController? = { identifier, _ in
+            let page = CountingViewController()
+            page.page = identifier
+            return page
+        }
         let controller = CYLTabBarController(configuration: [
             cylTabBarControllerContext: UUID().uuidString,
             cylTabBarControllerTabBarItemsAttributes: tabs,
@@ -217,7 +322,19 @@ private final class FakeScreen {
     }
 }
 
+/// [EN] Counts the changes of its parent. [CN] 统计父控制器变化次数。
+private final class CountingViewController: UIViewController {
+    var moves = 0
+    var page = ""
+
+    override func willMove(toParent parent: UIViewController?) {
+        super.willMove(toParent: parent)
+        moves += 1
+    }
+}
+
 private final class SelectionSpy: NSObject, CYLTabBarControllerDelegate {
+    var reorders: [[String]] = []
     var asked: [UIViewController] = []
     var selected: [UIViewController] = []
     var controls = 0
@@ -233,5 +350,9 @@ private final class SelectionSpy: NSObject, CYLTabBarControllerDelegate {
 
     func tabBarController(_ tabBarController: CYLTabBarController, didSelect control: UIControl) {
         controls += 1
+    }
+
+    func tabBarController(_ tabBarController: CYLTabBarController, didReorderTabsWithIdentifiers identifiers: [String]) {
+        reorders.append(identifiers)
     }
 }

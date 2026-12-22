@@ -441,7 +441,7 @@ extension CYLTabBarController {
  */
 final class CYLLibraryMoreViewController: UIViewController, UITableViewDataSource, UITableViewDelegate {
 
-    let tabs: [UIViewController]
+    private(set) var tabs: [UIViewController]
     private weak var owner: CYLTabBarController?
     private let tableView = UITableView(frame: .zero, style: .insetGrouped)
     private(set) var shownTab: UIViewController?
@@ -456,6 +456,12 @@ final class CYLLibraryMoreViewController: UIViewController, UITableViewDataSourc
     @available(*, unavailable)
     required init?(coder: NSCoder) {
         fatalError("CYLLibraryMoreViewController is created in code only")
+    }
+
+    /// [EN] The folded tabs of a new order. [CN] 新顺序下的折叠 Tab。
+    func replaceTabs(_ foldedTabs: [UIViewController]) {
+        tabs = foldedTabs
+        if isViewLoaded { tableView.reloadData() }
     }
 
     /// [EN] Whether `viewController` is one of the folded tabs. [CN] `viewController` 是否为折叠的 Tab。

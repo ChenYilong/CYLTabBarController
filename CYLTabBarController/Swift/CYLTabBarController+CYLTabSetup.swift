@@ -112,7 +112,7 @@ extension CYLTabBarController {
 
     /// [EN] As a new set of tabs: the tab buttons, Lottie views, covers and badges are set up again.
     /// [CN] 与重新设置一组 Tab 相同：Tab 按钮、Lottie 视图、封面与角标重新设置。
-    private func cylResetTabBarItemContent() {
+    func cylResetTabBarItemContent() {
         cylRearmViewDidLayoutSubviewsBlockInvokeOnce()
         cylPrivate.cylSetTabBarItemAnimationViewAdded(false)
         cylPrivate.cylTabBarItemAnimationURLs().removeAllObjects()
@@ -127,11 +127,13 @@ extension CYLTabBarController {
     @objc(reloadTabBarItemsWithAttributes:)
     open func reloadTabBarItems(withAttributes attributes: [[AnyHashable : Any]]) {
         guard tabBarStyleType != .flatDesign else { return }
-        var newAttributes = attributes
+        // [EN] A reordered bar reloads from the app's own order. [CN] 栏已重排时按 App 自身顺序重新加载。
+        let isReordered = cylExistingMoreSheetState?.writtenAttributes != nil
+        var newAttributes = cylAttributesInAppOrder(attributes)
         var resolvedPages: [UIViewController]?
         if cylPrivate.cylPagesFromPageIdentifiersState() {
             let keptTabs = NSMutableArray()
-            resolvedPages = cylPagesOfReloadedTabs(attributes, keptTabs: keptTabs)
+            resolvedPages = cylPagesOfReloadedTabs(newAttributes, keptTabs: keptTabs)
             newAttributes = keptTabs.compactMap { $0 as? [AnyHashable: Any] }
         }
         cylPrivate.cylReplaceTabBarItemsAttributesStorage(newAttributes)
@@ -141,7 +143,7 @@ extension CYLTabBarController {
         // FIX: issue #618 — `selectedIndex` is not always a valid index (NSNotFound, or an extra tab UIKit created).
         var selected: UIViewController? = (index >= 0 && index < current.count) ? current[index] : nil
         var superView = selected?.view.superview
-        var tabs = resolvedPages ?? current
+        var tabs = resolvedPages ?? (isReordered ? cylMoreSheetState.appTabs : current)
         // [EN] Before the tabs change: the selected tab's app position. [CN] 在 Tab 变化之前记录选中 Tab 的 App 位置。
         let appIndex = cylSymmetricAppIndex(ofViewControllerAt: index)
         if resolvedPages != nil, let page = selected, !tabs.contains(where: { $0 === page }) {
@@ -162,6 +164,9 @@ extension CYLTabBarController {
             // [CN] 相同的 App 位置（选中的 Tab 已不存在时为第一个），无论 slot 现在在哪里。
             let raw = cyl_selectedIndex(forIndexIgnoringPlusButton: UInt(selected == nil ? 0 : appIndex))
             if raw != UInt(NSNotFound) { index = Int(raw) }
+        }
+        if isReordered, let selected, let at = (viewControllers ?? []).firstIndex(where: { $0 === selected }) {
+            index = at
         }
         // FIX: issue #433
         cylSetNeedsUpdateTabBarItemSelectedTitles(self)
@@ -195,6 +200,7 @@ extension CYLTabBarController {
         //      inserts again. [CN] 与创建时相同的结构：不含 PlusButton 的 Tab，`-setViewControllers:` 会重新插入它。
         var tabs: [UIViewController] = []
         var tabAttributesList: [[AnyHashable: Any]] = []
+        var originals: [UIViewController] = []
         for (tabIndex, tab) in current.enumerated() {
             if tab.cyl_isPlaceholder || tab === plusChild { continue }
             var tabViewController = tab
@@ -204,8 +210,17 @@ extension CYLTabBarController {
                 tabViewController = viewController
                 tabAttributes = attributes.map { $0 as [AnyHashable: Any] } ?? tabAttributes
             }
+            originals.append(tab)
             tabs.append(tabViewController)
             tabAttributesList.append(tabAttributes)
+        }
+        // [EN] A reordered bar: hand the setter the app's own order. [CN] 栏已重排时，按 App 自身顺序交给 setter。
+        if let state = cylExistingMoreSheetState, state.writtenAttributes != nil {
+            let positions = state.appTabs.compactMap { tab in originals.firstIndex { $0 === tab } }
+            if positions.count == tabs.count {
+                tabs = positions.map { tabs[$0] }
+                tabAttributesList = positions.map { tabAttributesList[$0] }
+            }
         }
         plusChild?.cyl_plusViewControllerEverAdded = false
         cylPrivate.cylReplaceTabBarItemsAttributesStorage(tabAttributesList)
@@ -407,10 +422,14 @@ extension CYLTabBarController {
      */
     @objc(cyl_setViewControllers:)
     func cylSetViewControllers(_ newViewControllers: [UIViewController]?) {
-        let newTabs = newViewControllers ?? []
         // [EN] A card or sheet about the old tabs closes. [CN] 针对旧 Tab 的卡片或面板关闭。
         cylPresentedTabCard?.dismiss()
-        cylPresentedMoreSheet?.presentingViewController?.dismiss(animated: false)
+        if let sheet = cylPresentedMoreSheet {
+            sheet.isDiscarded = true
+            sheet.presentingViewController?.dismiss(animated: false)
+        }
+        // [EN] The saved order, before the first layout. [CN] 在首次布局前应用已保存的顺序。
+        let newTabs = cylArrangeNewTabs(newViewControllers ?? [])
         cylRemoveLibraryMore()
         // [EN] Known from now on (`+cyl_tabBarControllerForContext:`); not on a tear-down (nil / empty), when no weak
         //      reference may be formed. [CN] 从现在起可以被查到；销毁过程中（nil / 空数组）不记录，此时不能再建立弱引用。

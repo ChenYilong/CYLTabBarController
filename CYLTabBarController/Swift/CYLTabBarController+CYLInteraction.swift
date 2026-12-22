@@ -1425,7 +1425,9 @@ extension CYLTabBarController {
         if shouldReport && isPlusButtonWithChildViewController && reportedControl === cylPrivate.cylControlReportedInCurrentRunLoop() {
             shouldReport = false
         }
-        if shouldReport {
+        // [EN] Restoring the selection after a reorder marks the button and reports nothing.
+        // [CN] 重排后恢复选中项只标记按钮，不上报。
+        if shouldReport && cylExistingMoreSheetState?.isApplying != true {
             if isPlusButtonWithChildViewController {
                 cylMarkControlReportedInCurrentRunLoop(reportedControl)
             }
