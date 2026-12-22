@@ -96,6 +96,19 @@ final class CYLPlusSymmetryTests: XCTestCase {
         }
     }
 
+    /// [EN] Reloading with more tabs moves the slot; the selected tab stays the same one of the app's order.
+    /// [CN] 重新加载为更多 Tab 时 slot 会移动；选中的仍是 App 顺序中的同一个 Tab。
+    func testReloadKeepsTheSelectedAppPosition() {
+        let controller = makeController(tabCount: 4, requestedIndex: nil, symmetric: true)
+        controller.loadViewIfNeeded()
+        controller.cyl_selectedIndexIgnoringPlusButton = 2
+        controller.reloadTabBarItems(withAttributes: (0..<6).map {
+            [cylTabBarItemIdentifier: "t\($0)", cylTabBarItemPageIdentifier: "t\($0)", cylTabBarItemTitle: "T\($0)",
+             cylTabBarItemImage: UIImage(systemName: "house") ?? UIImage()]
+        })
+        XCTAssertEqual(controller.cyl_selectedIndexIgnoringPlusButton, 2)
+    }
+
     private func makeController(tabCount: Int, requestedIndex: Int?, symmetric: Bool = false) -> CYLTabBarController {
         let tabs: [[String: Any]] = (0..<tabCount).map {
             [cylTabBarItemIdentifier: "t\($0)", cylTabBarItemPageIdentifier: "t\($0)", cylTabBarItemTitle: "T\($0)",

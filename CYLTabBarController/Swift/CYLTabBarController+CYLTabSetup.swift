@@ -142,6 +142,8 @@ extension CYLTabBarController {
         var selected: UIViewController? = (index >= 0 && index < current.count) ? current[index] : nil
         var superView = selected?.view.superview
         var tabs = resolvedPages ?? current
+        // [EN] Before the tabs change: the selected tab's app position. [CN] 在 Tab 变化之前记录选中 Tab 的 App 位置。
+        let appIndex = cylSymmetricAppIndex(ofViewControllerAt: index)
         if resolvedPages != nil, let page = selected, !tabs.contains(where: { $0 === page }) {
             // [EN] The selected tab is gone: select the first one. [CN] 选中的 Tab 已不存在：选中第一个。
             selected = nil
@@ -155,6 +157,12 @@ extension CYLTabBarController {
         }
         viewControllers = tabs
         cylAdoptPendingPages()
+        if let appIndex {
+            // [EN] The same app position (the first tab when the selected one is gone), wherever the slot is now.
+            // [CN] 相同的 App 位置（选中的 Tab 已不存在时为第一个），无论 slot 现在在哪里。
+            let raw = cyl_selectedIndex(forIndexIgnoringPlusButton: UInt(selected == nil ? 0 : appIndex))
+            if raw != UInt(NSNotFound) { index = Int(raw) }
+        }
         // FIX: issue #433
         cylSetNeedsUpdateTabBarItemSelectedTitles(self)
         view.setNeedsLayout()

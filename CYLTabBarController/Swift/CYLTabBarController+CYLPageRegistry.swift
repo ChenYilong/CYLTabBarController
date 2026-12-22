@@ -162,6 +162,7 @@ extension CYLTabBarController {
         let pageIdentifier = CYLTabBarPageRegistry.pageIdentifier(ofTab: attributes ?? [:])
         let pages = pageIdentifier.flatMap { cylPrivate.cylPagesByPageIdentifierState()?[$0] }
         let wasSelected = selectedIndex == index
+        let appIndex = cylSymmetricAppIndex(ofViewControllerAt: index)
         if let problem {
             viewControllers.remove(at: index)
             let attributesIndex = Int(cylTabBarItemsAttributesIndexOfViewController(at: UInt(index)))
@@ -194,7 +195,14 @@ extension CYLTabBarController {
         self.viewControllers = viewControllers
         let count = self.viewControllers?.count ?? 0
         if wasSelected && count > 0 {
-            selectedIndex = min(index, count - 1)
+            // [EN] A removed tab moves the slot while the plus button keeps both sides equal: select by app position.
+            // [CN] PlusButton 保持两侧相等时，删除 Tab 会移动 slot：按 App 位置选中。
+            let tabCount = cylViewControllersByRemovingPlusSlot(self.viewControllers).count
+            if let appIndex, tabCount > 0 {
+                cyl_selectedIndexIgnoringPlusButton = UInt(min(appIndex, tabCount - 1))
+            } else {
+                selectedIndex = min(index, count - 1)
+            }
         }
         let delegate = cylDelegate
         delegate?.cyl_tabBarController?(self, didLoadPage: page, forPlaceholder: placeholder, at: UInt(index))

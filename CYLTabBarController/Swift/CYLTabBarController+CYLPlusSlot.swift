@@ -100,6 +100,18 @@ extension CYLTabBarController {
         return CYLPlusSymmetry.layout(tabCount: tabCount, capacity: capacity)
     }
 
+    /// [EN] While the plus button keeps both sides equal: the app position (the order without the slot) of the tab at `index` in
+    ///      `viewControllers`, to keep it selected when a new set of tabs moves the slot. Else nil, and the raw index is kept as
+    ///      before.
+    /// [CN] PlusButton 保持两侧相等时：`viewControllers` 中第 `index` 个 Tab 在 App 顺序（不含 slot）中的位置，用于在新的一组 Tab 移动
+    ///      slot 后保持选中它。否则为 nil，仍按原来的方式保留原始下标。
+    func cylSymmetricAppIndex(ofViewControllerAt index: Int) -> Int? {
+        let current = viewControllers ?? []
+        guard current.indices.contains(index),
+              cylPrivate.cylContextPlusButton()?.cylKeepsTabBarItemsSymmetric() == true else { return nil }
+        return cylViewControllersByRemovingPlusSlot(current).firstIndex { $0 === current[index] }
+    }
+
     /// [EN] The slot's view controller, or nil when this style shows the plus button without one: the classic style only for a
     ///      plus child view controller, or (symmetric) when tabs fold into UIKit's "More"; Liquid Glass (CYLTabBar) and
     ///      FlatDesign always (a placeholder under the plus button).

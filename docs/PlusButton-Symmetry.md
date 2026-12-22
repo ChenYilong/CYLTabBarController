@@ -473,6 +473,17 @@ Neither design is chosen, and both need a simulator run. Read the limits in
 | CYL login and custom action methods | none; they pass the view controller |
 | Double tap block (`CYLTabBarController+CYLTabBarItemGesture.swift:211-213`) | the raw index, slot included |
 
+Identity with true (implemented, unverified until a simulator run):
+
+- `cyl_selectedIndexIgnoringPlusButton`, its setter and `cyl_viewControllersIgnoringPlusButton` skip any slot, the classic
+  placeholder included.
+- Reloading tabs, and removing a tab whose page failed to load, restore the selection by app position instead of by raw
+  index, because the slot can move.
+- Raw indexes stay raw: `selectedIndex`, `-replaceViewControllerAtIndex:…` and the double tap block's `index` (documented
+  as the index in `viewControllers`).
+- A classic bar without a PlusButton page that folds has a placeholder now, so a control's
+  `cyl_tabBarChildViewControllerIndex` counts it, as in the other styles with a slot.
+
 ## Index notes for Android and HarmonyOS
 
 - Android: indexes are the app order without the PlusButton (`CYLTabBarController.kt:1581`); a "More" row selects with
