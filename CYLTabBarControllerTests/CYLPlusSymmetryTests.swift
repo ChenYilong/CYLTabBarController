@@ -251,7 +251,9 @@ final class CYLPlusSymmetryTests: XCTestCase {
         }
         controller.cylReportLongPress(on: more)
         XCTAssertEqual(calls, ["callback"])
-        XCTAssertNil(controller.cylPresentedTabCard)
+        let foldedCard = try XCTUnwrap(controller.cylPresentedTabCard)
+        XCTAssertTrue(foldedCard.accessibilityPerformEscape())
+        waitUntilRemoved(foldedCard)
 
         calls = []
         controller.cyl_itemsForLongPressControlBlock = { _, _ in [] }
@@ -267,14 +269,6 @@ final class CYLPlusSymmetryTests: XCTestCase {
         let card = try XCTUnwrap(controller.cylPresentedTabCard)
         XCTAssertTrue(card.accessibilityPerformEscape())
         waitUntilRemoved(card)
-
-        // [EN] With the switch for "More" on, its long press opens the card of the folded tabs. [CN] 打开开关后长按「更多」显示卡片。
-        calls = []
-        controller.cylReportLongPress(on: more, moreOpensCard: true)
-        XCTAssertEqual(calls, ["callback"])
-        let foldedCard = try XCTUnwrap(controller.cylPresentedTabCard)
-        XCTAssertTrue(foldedCard.accessibilityPerformEscape())
-        waitUntilRemoved(foldedCard)
     }
 
     /// [EN] The app delegate as the row supplier; the block wins over it, also when it returns no rows.
@@ -301,9 +295,9 @@ final class CYLPlusSymmetryTests: XCTestCase {
         waitUntilRemoved(card)
     }
 
-    /// [EN] With no listener and no supplier, only the library "More" takes a long press, and its lift selects nothing. This
+    /// [EN] With no listener and no supplier, only the library "More" takes a long press, and and its touch is not cancelled. This
     /// asks the two decisions; it does not send a touch.
-    /// [CN] 无监听、无提供者时，只有库「更多」接管长按，且抬手不选中。这里只检查两项判断，并不发送触摸。
+    /// [CN] 无监听、无提供者时，只有库「更多」接管长按，且不取消其触摸。这里只检查两项判断，并不发送触摸。
     func testOnlyMoreTakesALongPressNobodyListensTo() throws {
         let (controller, window) = shownController()
         defer { window.isHidden = true }
@@ -312,11 +306,10 @@ final class CYLPlusSymmetryTests: XCTestCase {
         XCTAssertFalse(controller.cylReceivesLongPress(on: tab))
         XCTAssertFalse(controller.cylLongPressCancelsTouch(on: tab))
         XCTAssertTrue(controller.cylReceivesLongPress(on: more))
-        XCTAssertTrue(controller.cylLongPressCancelsTouch(on: more))
-        for opens in [false, true] {
-            controller.cylReportLongPress(on: more, moreOpensCard: opens)
-            XCTAssertEqual(controller.cylPresentedTabCard != nil, opens)
-        }
+        // [EN] The touch on "More" is never cancelled, with a supplier neither. [CN] 「更多」上的触摸从不取消，有提供者时也是。
+        XCTAssertFalse(controller.cylLongPressCancelsTouch(on: more))
+        controller.cyl_itemsForLongPressControlBlock = { _, _ in [] }
+        XCTAssertFalse(controller.cylLongPressCancelsTouch(on: more))
     }
 
     /// [EN] The card closes when the app goes to the background and when its size changes. [CN] 进入后台或尺寸变化时卡片关闭。

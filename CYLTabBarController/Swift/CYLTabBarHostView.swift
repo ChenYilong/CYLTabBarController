@@ -734,6 +734,10 @@ open class CYLTabBarHostView: UIView {
         parent?.addChild(tabBarController)
         addSubview(tabBarController.view)
         tabBarController.didMove(toParent: parent)
+        tabBarController.cylMoreSheetState.didChooseFromCard = { [weak self, weak tabBarController] page in
+            guard let tabBarController else { return }
+            self?.reportFoldedTab(page, of: tabBarController)
+        }
         tabBarController.cyl_didLongPressControlBlock = { [weak self] _, control in
             self?.didLongPress(control)
         }
@@ -1045,9 +1049,14 @@ extension CYLTabBarHostView {
     private func presentFoldedTabs(of controller: CYLTabBarController) {
         controller.cylMoreSheetState.reorderingEnabled = false
         controller.cylPresentMoreSheet { [weak self, weak controller] page in
-            guard let self, let controller, let index = CYLTabBarHostSupport.pages(of: controller).firstIndex(of: page) else { return }
-            self.didSelectTab?(index, page.cyl_tabBarItemIdentifier ?? "")
+            guard let controller else { return }
+            self?.reportFoldedTab(page, of: controller)
         }
+    }
+
+    private func reportFoldedTab(_ page: UIViewController, of controller: CYLTabBarController) {
+        guard let index = CYLTabBarHostSupport.pages(of: controller).firstIndex(of: page) else { return }
+        didSelectTab?(index, page.cyl_tabBarItemIdentifier ?? "")
     }
 
     /**

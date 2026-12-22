@@ -17,6 +17,9 @@ final class CYLMoreSheetState {
     var store = CYLTabOrderStore()
     /// [EN] Called after each move or restore that changes the order. [CN] 每次改变顺序的移动或还原之后调用。
     var didReorder: (([String]) -> Void)?
+    /// [EN] Called after a row of the card opened by a long press on "More" selects its tab (the host views).
+    /// [CN] 长按「更多」打开的卡片中某行选中 Tab 后调用（宿主视图使用）。
+    var didChooseFromCard: ((UIViewController) -> Void)?
 
     init(storageKey: String) {
         self.storageKey = storageKey
@@ -69,11 +72,13 @@ extension CYLTabBarController {
 
     /**
      * [EN] The page sheet of a tap on the library "More". Presenting it selects nothing and reports nothing. `onChoose` runs
-     *      after a row's tab is selected. Does nothing while another controller is presented.
-     * [CN] 点击库的「更多」弹出的页面面板。弹出时不选中、不上报任何内容。`onChoose` 在行对应的 Tab 选中后执行。已有弹出的控制器时什么都不做。
+     *      after a row's tab is selected. Does nothing while another controller is presented or the tab card is shown.
+     * [CN] 点击库的「更多」弹出的页面面板。弹出时不选中、不上报任何内容。`onChoose` 在行对应的 Tab 选中后执行。已有弹出的控制器或正在显示 Tab 卡片时什么都不做。
      */
     func cylPresentMoreSheet(onChoose: ((UIViewController) -> Void)? = nil) {
-        guard let more = cylLibraryMore, let window = view.window else { return }
+        // [EN] With the card up, a tap on "More" is the finger of its long press lifting.
+        // [CN] 卡片显示时对「更多」的点击来自长按手指的抬起。
+        guard let more = cylLibraryMore, let window = view.window, cylPresentedTabCard == nil else { return }
         // [EN] A controller whose view alone was added (the host views) cannot present: the window's root does.
         // [CN] 仅添加了 view 的控制器（宿主视图）无法弹出，由窗口的根控制器弹出。
         let isContained = parent != nil || presentingViewController != nil || window.rootViewController === self

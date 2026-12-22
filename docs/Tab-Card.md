@@ -10,7 +10,7 @@
 
 <!-- binding:end -->
 
-One card component per platform, shown by a long press on a tab. A tap on the library's "More" presents the
+One card component per platform, shown by a long press on a tab, the library's "More" included. A tap on the library's "More" presents the
 [More sheet](More-Sheet.md) instead.
 
 **Status:** iOS: implemented, unverified (unit tests run on CI simulators; no person has run its device steps). The React Native and Flutter iOS host
@@ -55,7 +55,7 @@ rounding. A pixel is the smallest tolerance any check can use.
 
 The owner's requirement. Where an implementation or a platform differs from the description, the description wins.
 
-1. A long press on a tab other than "More" shows this card.
+1. A long press on a tab shows this card; on the library's "More" its rows are the folded tabs.
 2. "More" does not reuse the card: a tap on it presents the [More sheet](More-Sheet.md) (the earlier rule is reversed).
 3. Every platform has the same interface; a platform that lacks a feature it needs gets it. With nothing supplied there
    is no card, and the existing long-press callbacks behave exactly as before.
@@ -326,11 +326,13 @@ Proposed, all of it new:
 - Opens on the library's existing long press (`cyl_tabButtonLongPressMinimumDuration`, 0.5 s), at recognition, with the
   finger still down. A supplier counts as a long-press listener, so setting one is enough. Lifting that finger never
   chooses a row, also after sliding onto one.
-- A long press on "More" opens no card, asks for no rows and selects nothing when the finger lifts, on every platform,
-  with or without a listener or supplier. A `didLongPressControl` listener (or the platform's spelling of it) still gets
-  its callback. A tap presents the [More sheet](More-Sheet.md). On UIKit's own "More" (no library "More" on the bar) iOS keeps the previous
-  release: the lift is cancelled only for a `didLongPressControl` listener or a supplier. An item gesture receiver
-  (`CYLTabBarItemGestureLongPress`) gets no callback on the library "More".
+- A long press on the library's "More" opens the card of the folded tabs, with or without a listener or supplier: the
+  folded tab's icon and title per row, the current one marked, a dot for a badge. "More" and the current tab look selected
+  while it is open; a chosen row selects the folded tab, and "More" is then selected. A `didLongPressControl` listener (or
+  the platform's spelling of it) still gets its callback; no rows are asked of the supplier. The touch is not cancelled;
+  the lift counts as a tap on "More", which opens nothing while the card is shown. On UIKit's own "More" (no library
+  "More" on the bar) iOS keeps the previous release. An item gesture receiver (`CYLTabBarItemGestureLongPress`) gets no
+  callback on the library "More".
 - Only one card at a time.
 - Haptic on open, only when the app turned the library's tab haptics on
   (`cyl_tabButtonHapticFeedbackEnabled`, or the platform's spelling of it). [I]
@@ -350,7 +352,7 @@ supplier nothing changes. So an app that returns rows for only some tabs loses s
 | Path | With a supplier | Without one (unchanged) | Unverified without a device |
 |:---|:---|:---|:---|
 | Classic `UITabBar` | the recognizer cancels the touch | selects, unless a `didLongPressControl` listener is set | that the cancel stops UIKit's selection |
-| Liquid Glass | UIKit's gesture is cancelled after the report | the same as above | the same, and the lens after the cancel. The library "More" is cancelled with or without a supplier: the cancel toggles UIKit's gesture, which [TabBarItem gestures](TabBarItem-Gestures.md) links to a reported stutter and freeze (#781) (step D18) |
+| Liquid Glass | UIKit's gesture is cancelled after the report | the same as above | the same, and the lens after the cancel. The library "More" is never cancelled: the cancel toggles UIKit's gesture, which [TabBarItem gestures](TabBarItem-Gestures.md) links to a reported stutter and freeze (#781) (step D18) |
 | FlatDesign | the recognizer cancels the button's touch | the same as above | that the button's action does not fire |
 | Host views | no supplier exists yet | unchanged | |
 
@@ -405,7 +407,7 @@ no label of its own, and returning focus to the pressed control after a close is
 ## The library "More"
 
 "More" is one of the tab bar's items. A tap on it is refused and presents the [More sheet](More-Sheet.md); that document
-holds its rules, a chosen row included. A long press on "More" asks for no rows and shows no card. With
+holds its rules, a chosen row included. A long press on "More" shows the card of the folded tabs. With
 `keepsTabBarItemsSymmetric` false, or without a PlusButton, "More" is the previous release's, unchanged.
 
 ## Exceptions and things to check
@@ -452,7 +454,7 @@ Each keeps its default until answered. The merge blockers are listed in one plac
 | Q1 | Scope: must every platform have the card and "More" before this pull request merges? | yes, the merge rule as written | merge per platform, default true only where finished |
 | Q2 | The pictures show the pressed tab highlighted and its page shown, on the current tab. Does a long press select or highlight another tab? | neither: the library's rule stays, no highlight is added | highlight while open, or select |
 | Q3 | Check mark on the current folded tab (not in the pictures)? | yes, in place of the dot | no mark |
-| Q4 | Long press on "More"? | no card (asked again with the [More sheet](More-Sheet.md#open-questions-for-the-owner), S12) | the same card as a tap |
+| Q4 | Long press on "More"? | answered by the owner: it opens the card of the folded tabs | no card |
 | Q5 | A card on the Android PlusButton? | yes: add its long-press wiring, installed only when a supplier is set (Requirement 3) | none until asked, as an exception to Requirement 3 |
 | Q6 | Separators between rows? The long-press pictures have none | none | a one-device-pixel line in the separator color between rows |
 | Q7 | The names outside iOS, `longpressitem` included (the iOS names are written) | as proposed | rename |
@@ -487,11 +489,11 @@ It supplies no disabled row, so for D15 add `isEnabled = false` to one row first
 | D9 | Dark mode | the dark colors |
 | D10 | Right to left | mirrored content, dot at the left, inside the card |
 | D12 | VoiceOver, Reduce Motion, text size Accessibility XXXL | focus on the first row; fade only; rows grow; note any Large Content Viewer collision |
-| D13 | Long press the library "More" (3 tabs): with a supplier set; with no listener and no supplier; with only an item gesture receiver | each time no card and nothing selected on lift; the first also calls the long-press callbacks that are set |
+| D13 | Long press the library "More" (3 tabs): with a supplier set; with no listener and no supplier; with only an item gesture receiver; lift | each time the card of the folded tabs, nothing selected and no sheet; the first also calls the long-press callbacks that are set |
 | D15 | Press a row; a disabled row; keyboard or Full Keyboard Access | pressed fill; 40 % and no action; note what focus and Escape do |
 | D16 | Light mode: sample each role of the colors table | the light colors |
 | D17 | Record the screen while opening and closing | 200 ms in, 150 ms out, the scale from the near corner |
-| D18 | Liquid Glass, no listener and no supplier, 3 tabs: long press the library "More" several times, then drag across the tabs | no card, nothing selected, no stutter, and no `cannot handle … dropping` line in the console |
+| D18 | Liquid Glass, 3 tabs: long press the library "More" several times, lift, close the card, then drag across the tabs | the card opens, nothing selected on lift, no sheet, no stutter, and no `cannot handle … dropping` line in the console |
 
 | Criterion | Check |
 |:---|:---|
@@ -502,7 +504,7 @@ It supplies no disabled row, so for D15 add `isEnabled = false` to one row first
 | No supplier: long press behaves as before | automated: `testLongPressAsksTheSupplierAfterTheCallbacksAndNeverForMore` (no card) and `testOnlyMoreTakesALongPressNobodyListensTo` (no tab is taken); D2 |
 | With a supplier: callbacks first, then the card; the lift selects nothing | automated for the order: the supplier order test; for the delegate supplier and the block's priority: `testTheDelegateSuppliesRowsAndTheBlockWins`; D3 for the lift |
 | A tap on "More" | [More sheet](More-Sheet.md#acceptance-criteria) |
-| No card on a long press of "More" | automated: the supplier order test and `testOnlyMoreTakesALongPressNobodyListensTo` (the two decisions, no touch); D13 |
+| The card on a long press of "More" | automated: `testALongPressOnMoreOpensTheCardAndSelectsNothing` (the report, no touch); D13, D18 |
 | Close paths | automated for escape, background and resize; D8 |
 | Host views | [More sheet](More-Sheet.md#test-plan) M11; `testHostViewLeavesUIKitsMoreAloneWithoutSymmetricFolding` for the flag off |
 | Item API: the same fields and supplier on every platform that has the card | review of this document's item model and Proposed API; the API maps list the iOS symbols only, so they do not check other platforms' names |

@@ -38,6 +38,23 @@ final class CYLMoreSheetTests: XCTestCase {
         XCTAssertEqual(spy.asked.count + spy.selected.count + spy.controls, 0)
     }
 
+    func testALongPressOnMoreOpensTheCardAndSelectsNothing() throws {
+        let controller = shownController()
+        let spy = SelectionSpy()
+        controller.delegate = spy
+        let selected = controller.selectedViewController
+        let more = try XCTUnwrap(controller.cylLibraryMore?.cyl_tabButton)
+        controller.cylReportLongPress(on: more)
+        let card = try XCTUnwrap(controller.cylPresentedTabCard)
+        // [EN] The finger lifting reaches "More" as a tap: no sheet over the card. [CN] 手指抬起按点击处理：卡片上不弹面板。
+        controller.cylPresentMoreSheet()
+        XCTAssertNil(controller.cylPresentedMoreSheet)
+        XCTAssertTrue(controller.selectedViewController === selected)
+        XCTAssertEqual(spy.asked.count + spy.selected.count + spy.controls, 0)
+        XCTAssertTrue(card.accessibilityPerformEscape())
+        waitUntil("card closed") { card.superview == nil }
+    }
+
     func testAFoldedRowSelectsItsTabByTheFoldedTabPath() throws {
         let controller = shownController()
         let spy = SelectionSpy()

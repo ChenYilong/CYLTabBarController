@@ -85,7 +85,7 @@ symmetry and no folding (E2).
   `scripts/update-docs-navigation.py --check` requires are exempt, and so are the `[CN]` lines of files the repository
   keeps bilingual (`README.md`, `CHANGELOG.md`, the feature documents it adds lines to), pending the owner (open
   question 7).
-- **R8.** A long press on a tab other than "More" shows the [tab card](Tab-Card.md).
+- **R8.** A long press on a tab shows the [tab card](Tab-Card.md); on the library "More" it lists the folded tabs.
 - **R9.** A tap on "More" presents the [More sheet](More-Sheet.md), a new component (the earlier rule, that it reuses the card,
   is reversed).
 - **R10.** Every platform has the same card interface; a platform that lacks a feature it needs gets it. With nothing
@@ -754,7 +754,7 @@ the merge score, while any acceptance criterion fails or any row of either platf
 | Centering | 15 | 1 px test on every committed platform and style; glass measured | every committed platform, not every style |
 | Precedence and default | 10 | true ignores every custom index; not implemented and invalid give true | code path only, not the configuration key |
 | More states | 15 | not selected by opening, selected after a folded tab is chosen, dot, right to left, PlusButton tap, on every platform and both hosts | every folded tab reachable |
-| Tab card: look | 10 | the `card` cases pass, the pixel checks of [Tab-Card](Tab-Card.md) in light mode, and every style and dark mode look right | every geometry case, the no-supplier rule and no card on a long press of "More" |
+| Tab card: look | 10 | the `card` cases pass, the pixel checks of [Tab-Card](Tab-Card.md) in light mode, and every style and dark mode look right | every geometry case, the no-supplier rule and the card on a long press of "More" |
 | Tab card: reuse and behavior | 10 | one card component for long press and hosts; close paths; accessibility; no items changes nothing | long press works, close paths not all checked |
 | No regression | 15 | false equals the previous release; every changed test listed | listed tests green, no invariant test |
 | Parity and English | 8 | meaning, default and key equal, names that follow each platform's spelling, card item type and suppliers included, API maps updated | names match, API maps complete, one platform behind |

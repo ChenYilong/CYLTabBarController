@@ -11,7 +11,7 @@
 <!-- binding:end -->
 
 A tap on the library's "More" presents a system page sheet with a list of the tabs, which the user can reorder. The
-[tab card](Tab-Card.md) is for a long press only. This page is the specification; iOS is built first.
+[tab card](Tab-Card.md) is for a long press only, on "More" too. This page is the specification; iOS is built first.
 
 **Status:** iOS: the order model, the store and the sheet are written, with unit tests; unverified, because no person has
 run a device step. The bar does not follow the order yet. Other platforms: planned.
@@ -54,6 +54,8 @@ Branch: `feat/plusbutton-keeps-symmetric`.
 - [x] The sheet and its wiring on iOS (the React Native and Flutter host views show the plain list, reordering off).
 - [ ] Applying the order, the order at launch, the public names, the demo.
 - [ ] Device steps M1 to M14 (none run).
+- [x] Long press on "More" opens the card (owner). The touch cancellation of the earlier rule is gone with it, and with it
+  the Liquid Glass gesture toggle that #781 reports; what lifting does there is unverified (Tab-Card D18).
 - [ ] Unverified until VoiceOver is used: the system reorder control's own accessibility actions.
 
 Dropped when the owner chose a system sheet:
@@ -71,7 +73,8 @@ Dropped when the owner chose a system sheet:
 2. The user reorders the tabs there. The first tab stays first. The order decides which tabs have a bar slot.
 3. A tap on "More" selects nothing on every path. Presenting the sheet, and dismissing it without a choice, change no
    selection and send no delegate report.
-4. With nothing supplied, the long-press callbacks behave as before.
+4. A long press on the library "More" opens the card of the folded tabs and selects nothing. On every other tab, with
+   nothing supplied, the long-press callbacks behave as before.
 5. With `keepsTabBarItemsSymmetric` false, or without a PlusButton, "More" is the previous release's, untouched.
 6. The same behaviour on every platform; iOS first, the others follow it.
 
@@ -160,6 +163,9 @@ controller as its own delegate, FlatDesign, the React Native and Flutter host vi
 version), and the late-delivered touch. With the app's own tab bar delegate object UIKit selects "More" first, then the
 sheet opens (E15).
 
+A long press on the library "More" does not present the sheet: it opens the [tab card](Tab-Card.md) of the folded tabs.
+UIKit's touch is not cancelled, so the lift arrives as a tap; the sheet does not open while the card is shown.
+
 ## API
 
 Proposed names; the owner confirms them.
@@ -229,7 +235,7 @@ does not mean the behaviour of the reference picture was built.
 | S9 | Hairlines | the system table's |
 | S10 | Lock and grip alignment | the system's |
 | S11 | A tap on the bar while open | closed by option A |
-| S12 | Long press on "More" opens the card | no |
+| S12 | Long press on "More" opens the card | closed: answered yes by the owner |
 | S13 | A tap on the current tab's row | only dismisses |
 | S14 | Badge on "More" | a dot |
 | S15 | Hidden tabs | lose their saved place |
@@ -267,7 +273,7 @@ source.
 | Order model | 15 | every function on every committed platform, tested with the case file; both check scripts pass | iOS, all groups it implements |
 | Presenting and dismissing | 12 | system sheet, detents, grabber, done, swipe and row routes, one finishing step | done and swipe |
 | Reordering | 12 | system grip, locked row, divider rules, save on each change, restore | a drag changes and saves the order |
-| Selection and the earlier rules | 12 | a tap selects nothing on every path; false or no PlusButton is the previous release; long press unchanged | ordinary and late tap |
+| Selection and the earlier rules | 12 | a tap selects nothing on every path; false or no PlusButton is the previous release; long press on "More" opens the card, other tabs unchanged | ordinary and late tap |
 | Saving and applying | 10 | launch order in the first frame, one apply after dismissal, no selection report, titles and icons stay paired | save and relaunch |
 | Accessibility, text, direction, themes | 12 | roles, labels, localisation, largest text, right to left, dark, checked on a device | roles and localisation |
 | No regression | 10 | card tests kept, no public API removed, no new warnings | listed tests pass |
@@ -279,7 +285,8 @@ source.
 1. A tap on "More" presents the sheet once, shows no card, selects nothing and sends no `didSelect`, `didSelectControl`
    or `onTabSelect`. A second request while it is open is ignored.
 2. With false, without a PlusButton, or when no tab folds: UIKit's "More" and Edit as before, the saved order untouched.
-3. A long press on "More" does nothing; a long press on another tab shows the card only with a supplier.
+3. A long press on the library "More" opens the card of the folded tabs and selects nothing; a long press on another tab
+   shows the card only with a supplier.
 4. The order model passes every group of the case file that iOS implements.
 5. A drop saves a changed order and reports it once; an unchanged one does neither.
 6. After the sheet is gone the bar shows the order, the same tab is selected, and every tab keeps its title, icon and
