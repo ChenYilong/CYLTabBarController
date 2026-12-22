@@ -1322,6 +1322,10 @@ extension CYLTabBarController {
         guard tabBarStyleType != .flatDesign else {
             return
         }
+        // [EN] The library "More" is not a selection: nothing is marked or reported. [CN] 库的「更多」不是选中：不标记也不上报。
+        if let control, cylIsLibraryMoreControl(control) {
+            return
+        }
         let shouldSelectViewController = control.map { cylControlReportsTapsEntryPoint($0) && !$0.isHidden } ?? false
         var selectedContentControl: UIControl?
         if let tabBar = cyl_tabBar as? CYLTabBar {
@@ -1410,7 +1414,8 @@ extension CYLTabBarController {
      *      React Native 的 onTabSelect 没有任何事件（迁移第 63 步引入的回归，2026-11-19 修复）。
      */
     var cylDelegate: CYLTabBarControllerDelegate? {
-        guard let delegate = (self as UITabBarController).delegate else {
+        // [EN] The library's own "More" tap delegate is not the app's. [CN] 库自己的「更多」点击代理不是 App 的代理。
+        guard let delegate = (self as UITabBarController).delegate, !(delegate is CYLLibraryMoreTapDelegate) else {
             return nil
         }
         return unsafeBitCast(delegate as AnyObject, to: CYLTabBarControllerDelegate.self)

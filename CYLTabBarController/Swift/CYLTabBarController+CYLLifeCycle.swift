@@ -183,6 +183,11 @@ extension CYLTabBarController {
         guard tabBarStyleType != .flatDesign else {
             return
         }
+        // [EN] "More" opens the card; its button index is not an index of `viewControllers`, so it is checked first.
+        // [CN] 「更多」打开卡片；它的按钮下标不是 `viewControllers` 的下标，因此最先判断。
+        if cylIsLibraryMoreControl(tappedControl) {
+            return
+        }
         let viewControllers = self.viewControllers ?? []
         // FIX: issue #19
         // [EN] This action runs after UIKit asked `-tabBarController:shouldSelectViewController:`, also when it was refused: a
@@ -192,10 +197,6 @@ extension CYLTabBarController {
         let tappedViewController = !tappedControl.cylIsPlusControl() && tappedIndex >= 0 && tappedIndex < viewControllers.count
             ? viewControllers[tappedIndex] : nil
         if let tappedViewController, cyl_interceptLoginIfNeeded(for: tappedViewController) {
-            return
-        }
-        // [EN] "More" opens the card and is not reported as a selection. [CN] 「更多」打开卡片，不作为选中上报。
-        if let tappedViewController, tappedViewController === cylLibraryMore {
             return
         }
         // [EN] A custom action tab (CYLCustomTabAction) runs the action instead (once per tap). Liquid Glass calls this from the

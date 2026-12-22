@@ -17,7 +17,7 @@
 | 中文 | English |
 |:---|:---|
 | iOS 库的每个公开符号、其注释（英文部分）与 HarmonyOS NEXT（ArkTS / ArkUI）对应接口；尚未实现时为 TODO。液态玻璃相关接口也计入。任务与参考项目见 [Android-Library.md](Android-Library.md) 的任务记录。 | Every public symbol of the iOS library, its comment (English part) and its HarmonyOS NEXT (ArkTS / ArkUI) counterpart; TODO while not implemented. Liquid Glass APIs count too. Task and reference projects: the task log of [Android-Library.md](Android-Library.md). |
-| **完成率：84 / 100**（已实现 1426 / 共 1694 个符号）。每实现一个接口，在 `scripts/harmonyos-api-map.json` 中写入其鸿蒙接口并重新生成本文档。 | **Score: 84 / 100** (1426 of 1694 symbols implemented). For each API implemented, write its HarmonyOS API into `scripts/harmonyos-api-map.json` and regenerate this document. |
+| **完成率：83 / 100**（已实现 1426 / 共 1699 个符号）。每实现一个接口，在 `scripts/harmonyos-api-map.json` 中写入其鸿蒙接口并重新生成本文档。 | **Score: 83 / 100** (1426 of 1699 symbols implemented). For each API implemented, write its HarmonyOS API into `scripts/harmonyos-api-map.json` and regenerate this document. |
 
 
 ### `CYLBadgeView/CAAnimation+CYLBadgeExtention.h`
@@ -523,6 +523,7 @@
 | `CYLTabBarController(CYLInteraction) cyl_tabButtonHapticFeedbackStyle` | The strength of `cyl_tabButtonHapticFeedbackEnabled`. Default `UIImpactFeedbackStyleMedium`, as in the issue. | `CYLTabBarController.hapticFeedbackStyle` (`CYLImpactFeedbackStyle`) (built; emulator check pending / 已编译，模拟器验证待做) |
 | `CYLTabBarController(CYLInteraction) -cyl_playTabButtonTapFeedback` | — | `CYLTabBarController.cylTapFeedback(index)` (tap sound, haptic, tap animation) (built; emulator check pending / 已编译，模拟器验证待做) |
 | `CYLTabBarController(CYLInteraction) cyl_didLongPressControlBlock` | Called on a long press on a tab button or the plus button, before `-tabBarController:didLongPressControl:`. With either of them, a long press no longer selects the tab when the finger lifts. | `CYLTabBarController.didLongPress` (built; emulator check pending / 已编译，模拟器验证待做) |
+| `CYLTabBarController(CYLInteraction) cyl_itemsForLongPressControlBlock` | The rows of the tab card for a long press; empty or unset: no card. | TODO |
 | `CYLTabBarController(CYLInteraction) cyl_tabButtonLongPressMinimumDuration` | How long a press lasts before it is a long press. Default 0.5 s, at least 0.1 s. The same value as `cyl_tabBarItemLongPressDuration` (issue #152): one recognizer serves both long press APIs. | `CYLTabBarController.longPressDuration` (ms) (built; emulator check pending / 已编译，模拟器验证待做) |
 | `CYLTabBarController(CYLInteraction) cyl_swipeToSwitchTabEnabled` | Swipe the page left for the next tab and right for the previous one, with a slide animation. Default NO. The tab under the plus button is skipped when the plus button has no child view controller. The switch goes through `-tabBarController:shouldSelectViewController:` and the login check (issue #19), like a tap. It starts only on a horizontal swipe, when the selected tab's navigation stack is at its root, and not on a horizontally scrolling scroll view, so the back gesture and carousels keep working. | `CYLTabBarController.swipeToSwitchTabEnabled` (@Prop) (built; emulator check pending / 已编译，模拟器验证待做) |
 | `CYLTabBarController(CYLInteraction) -cyl_switchToAdjacentTabWithStep:animated:` | — | `CYLTabBarController.cylSelectNeighbor(step)` (wraps around; no animated flag, `slideTransitionDuration` animates the page) (built; emulator check pending / 已编译，模拟器验证待做) |
@@ -651,6 +652,7 @@
 | `CYLTabBarControllerDelegate -tabBarController:didSelectControl:` | — | `CYLTabBarController.didSelectControl(index, previous)` (built; emulator check pending / 已编译，模拟器验证待做) |
 | `CYLTabBarControllerDelegate -tabBarController:didRecognizeTabBarItemGesture:control:viewController:` | — | TODO: partial on HarmonyOS: `CYLTabBarController.didLongPress(index, identifier)` and `didDoubleTap(index, identifier)` (separate callbacks, no gesture enum; plus button index `CYLPlusButtonPageIndex`) (cyltabbar; built / 已实现) |
 | `CYLTabBarControllerDelegate -tabBarController:didLongPressControl:` | — | `CYLTabBarController.didLongPress` (built; emulator check pending / 已编译，模拟器验证待做) |
+| `CYLTabBarControllerDelegate -tabBarController:itemsForLongPressControl:` | — | TODO |
 | `CYLTabBarControllerDelegate -tabBarController:shouldPerformCustomActionForViewController:` | — | TODO: partial on HarmonyOS: no identifier list or handler; `CYLTabBarController.shouldSelect(index, identifier)` runs the action and returns false for that tab (Example: GalleryScene `customAction`) (cyltabbar; built / 已实现) |
 | `CYLTabBarControllerDelegate -tabBarController:performCustomActionForViewController:` | — | TODO: partial on HarmonyOS: no identifier list or handler; `CYLTabBarController.shouldSelect(index, identifier)` runs the action and returns false for that tab (Example: GalleryScene `customAction`) (cyltabbar; built / 已实现) |
 | `CYLTabBarControllerDelegate -tabBarController:shouldShowPlatterLiquidLensViewForControl:` | — | TODO: no way to turn off the Liquid Glass lens for a tab; the lens always follows the selected tab (CYLLiquidGlass.ets) / 待做：无法对某个 Tab 关闭液态玻璃镜片；镜片总是跟随选中 Tab |
@@ -1824,6 +1826,19 @@
 | iOS 公开 API / iOS public API | 接口注释 / Comment | 鸿蒙对应接口 / HarmonyOS API |
 |:---|:---|:---|
 | `CYLTabBarController(CYLConfiguration) +configurationWithRemoteConfigValues:error:` | A configuration from Firebase Remote Config values, without linking Firebase (docs/Configuration-File.md, "Firebase Remote Config"). | TODO |
+
+### `Swift/CYLTabCard.swift`
+
+| iOS 公开 API / iOS public API | 接口注释 / Comment | 鸿蒙对应接口 / HarmonyOS API |
+|:---|:---|:---|
+| `CYLTabCardItem` | One row of the tab card. | TODO |
+| `CYLTabCardItemKind` | What a row of the tab card is. | TODO |
+
+### `CYLTabBarController.h`
+
+| iOS 公开 API / iOS public API | 接口注释 / Comment | 鸿蒙对应接口 / HarmonyOS API |
+|:---|:---|:---|
+| `CYLTabBarControllerItemsForLongPressControlBlock` | — | TODO |
 
 ### `CYLTabBarControllerTypedefs.h`
 

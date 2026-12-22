@@ -3117,6 +3117,14 @@
    "header": "CYLTabBarController/CYLTabBarController+CYLInteraction.h",
    "kind": "property",
    "owner": "CYLTabBarController(CYLInteraction)",
+   "name": "cyl_itemsForLongPressControlBlock",
+   "key": "CYLTabBarController(CYLInteraction) cyl_itemsForLongPressControlBlock",
+   "comment": "The rows of the tab card for a long press; empty or unset: no card."
+  },
+  {
+   "header": "CYLTabBarController/CYLTabBarController+CYLInteraction.h",
+   "kind": "property",
+   "owner": "CYLTabBarController(CYLInteraction)",
    "name": "cyl_tabButtonLongPressMinimumDuration",
    "key": "CYLTabBarController(CYLInteraction) cyl_tabButtonLongPressMinimumDuration",
    "comment": "How long a press lasts before it is a long press. Default 0.5 s, at least 0.1 s. The same value as `cyl_tabBarItemLongPressDuration` (issue #152): one recognizer serves both long press APIs."
@@ -4095,6 +4103,14 @@
    "owner": "CYLTabBarControllerDelegate",
    "name": "-tabBarController:didLongPressControl:",
    "key": "CYLTabBarControllerDelegate -tabBarController:didLongPressControl:",
+   "comment": ""
+  },
+  {
+   "header": "CYLTabBarController/CYLTabBarController.h",
+   "kind": "method",
+   "owner": "CYLTabBarControllerDelegate",
+   "name": "-tabBarController:itemsForLongPressControl:",
+   "key": "CYLTabBarControllerDelegate -tabBarController:itemsForLongPressControl:",
    "comment": ""
   },
   {
@@ -11296,6 +11312,30 @@
    "name": "+configurationWithRemoteConfigValues:error:",
    "key": "CYLTabBarController(CYLConfiguration) +configurationWithRemoteConfigValues:error:",
    "comment": "A configuration from Firebase Remote Config values, without linking Firebase (docs/Configuration-File.md, \"Firebase Remote Config\")."
+  },
+  {
+   "header": "CYLTabBarController/Swift/CYLTabCard.swift",
+   "kind": "class",
+   "owner": "CYLTabCardItem",
+   "name": "CYLTabCardItem",
+   "key": "CYLTabCardItem",
+   "comment": "One row of the tab card."
+  },
+  {
+   "header": "CYLTabBarController/Swift/CYLTabCard.swift",
+   "kind": "enum",
+   "owner": "",
+   "name": "CYLTabCardItemKind",
+   "key": "CYLTabCardItemKind",
+   "comment": "What a row of the tab card is."
+  },
+  {
+   "header": "CYLTabBarController/CYLTabBarController.h",
+   "kind": "typedef",
+   "owner": "",
+   "name": "CYLTabBarControllerItemsForLongPressControlBlock",
+   "key": "CYLTabBarControllerItemsForLongPressControlBlock",
+   "comment": ""
   }
  ]
 }

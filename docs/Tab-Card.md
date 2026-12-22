@@ -139,6 +139,9 @@ The card has no configuration keys: its look is fixed, and supplying items is th
   clipped, and the host's hit test covers only the bar's rectangles. The veil is cut out around the bar's frame, so the
   bar stays above it. [I]
 - **Exception:** the iOS 27.1 vertical bar has no long press, and "above the control" is undefined there.
+- **iOS, how a tap on "More" is refused:** with no app delegate the library sets its own. With the app's own delegate UIKit
+  selects "More" and the card opens over the folded list: a known limit, not "selects nothing".
+- **iOS, not done:** "More" announced as expanded.
 - **To check:** the PlusButton's Large Content Viewer (`CYLPlusButton+CYLImplementation.swift:447`) may collide with the
   card at large text sizes.
 

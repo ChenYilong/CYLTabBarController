@@ -17,7 +17,7 @@
 | 中文 | English |
 |:---|:---|
 | iOS 库的每个公开符号（公开头文件中的类、协议、方法、属性、常量、枚举、函数）及其 Android 版本（`Example-Android/cyltabbar`，Kotlin 与 Java）。状态：done 行为相同；partial 部分行为（见说明）；planned 尚未移植；n/a 仅 iOS（UIKit、扁平样式、液态玻璃、Core Animation 等），不计入完成率。 | Every public symbol of the iOS library (classes, protocols, methods, properties, constants, enums and functions of the public headers) with its Android version (`Example-Android/cyltabbar`, Kotlin and Java). Status: done, the same behavior; partial, part of it (see the note); planned, not ported yet; n/a, iOS only (UIKit, FlatDesign, Liquid Glass, Core Animation...), left out of the score. |
-| **迁移完成率：99 / 100**（done + 0.5 × partial，共 1230 个计入的符号；done 1200、partial 28、planned 2、n/a 256）。 | **Migration score: 99 / 100** (done + 0.5 × partial over 1230 counted symbols; done 1200, partial 28, planned 2, n/a 256). |
+| **迁移完成率：98 / 100**（done + 0.5 × partial，共 1235 个计入的符号；done 1200、partial 28、planned 7、n/a 256）。 | **Migration score: 98 / 100** (done + 0.5 × partial over 1235 counted symbols; done 1200, partial 28, planned 7, n/a 256). |
 
 ## 目录 / Contents
 
@@ -88,6 +88,7 @@
 | [`CYLUtils/UIView+CYLUtils.h`](#cylutilsuiviewcylutilsh) | [`CYLUtils/UIView+CYLUtils.h`](#cylutilsuiviewcylutilsh) |
 | [`CYLUtils/UIViewController+CYLUtils.h`](#cylutilsuiviewcontrollercylutilsh) | [`CYLUtils/UIViewController+CYLUtils.h`](#cylutilsuiviewcontrollercylutilsh) |
 | [`NSObject+CYLTabBarControllerExtention.h`](#nsobjectcyltabbarcontrollerextentionh) | [`NSObject+CYLTabBarControllerExtention.h`](#nsobjectcyltabbarcontrollerextentionh) |
+| [`Swift/CYLTabCard.swift`](#swiftcyltabcardswift) | [`Swift/CYLTabCard.swift`](#swiftcyltabcardswift) |
 | [`UIColor+CYLTabBarControllerExtention.h`](#uicolorcyltabbarcontrollerextentionh) | [`UIColor+CYLTabBarControllerExtention.h`](#uicolorcyltabbarcontrollerextentionh) |
 | [`UIControl+CYLTabBarControllerExtention.h`](#uicontrolcyltabbarcontrollerextentionh) | [`UIControl+CYLTabBarControllerExtention.h`](#uicontrolcyltabbarcontrollerextentionh) |
 | [`UIImage+CYLTabBarControllerExtention.h`](#uiimagecyltabbarcontrollerextentionh) | [`UIImage+CYLTabBarControllerExtention.h`](#uiimagecyltabbarcontrollerextentionh) |
@@ -609,6 +610,7 @@
 | `CYLTabBarController(CYLInteraction)` `cyl_tabButtonHapticFeedbackStyle` | `CYLTabBarController.cyl_tabButtonHapticFeedbackStyle` | done |  |
 | `CYLTabBarController(CYLInteraction)` `-cyl_playTabButtonTapFeedback` | `CYLTabBarController.cyl_playTabButtonTapFeedback` | done |  |
 | `CYLTabBarController(CYLInteraction)` `cyl_didLongPressControlBlock` | `CYLTabBarController.cyl_didLongPressControlBlock` | done |  |
+| `CYLTabBarController(CYLInteraction)` `cyl_itemsForLongPressControlBlock` | — | planned |  |
 | `CYLTabBarController(CYLInteraction)` `cyl_tabButtonLongPressMinimumDuration` | `CYLTabBarController.cyl_tabButtonLongPressMinimumDuration` | done |  |
 | `CYLTabBarController(CYLInteraction)` `cyl_swipeToSwitchTabEnabled` | `CYLTabBarController.cyl_swipeToSwitchTabEnabled` | done |  |
 | `CYLTabBarController(CYLInteraction)` `-cyl_switchToAdjacentTabWithStep:animated:` | `CYLTabBarController.cyl_switchToAdjacentTabWithStep` | done |  |
@@ -737,6 +739,7 @@
 | `CYLTabBarControllerDelegate` `-tabBarController:didSelectControl:` | `CYLTabBarControllerDelegate.tabBarController_didSelectControl` | done |  |
 | `CYLTabBarControllerDelegate` `-tabBarController:didRecognizeTabBarItemGesture:control:viewController:` | `CYLTabBarControllerDelegate.tabBarController_didRecognizeTabBarItemGesture` | done |  |
 | `CYLTabBarControllerDelegate` `-tabBarController:didLongPressControl:` | `CYLTabBarControllerDelegate.tabBarController_didLongPressControl` | done |  |
+| `CYLTabBarControllerDelegate` `-tabBarController:itemsForLongPressControl:` | — | planned |  |
 | `CYLTabBarControllerDelegate` `-tabBarController:shouldPerformCustomActionForViewController:` | `CYLTabBarControllerDelegate.tabBarController_shouldPerformCustomActionForViewController` | done |  |
 | `CYLTabBarControllerDelegate` `-tabBarController:performCustomActionForViewController:` | `CYLTabBarControllerDelegate.tabBarController_performCustomActionForViewController` | done |  |
 | `CYLTabBarControllerDelegate` `-tabBarController:shouldShowPlatterLiquidLensViewForControl:` | — | n/a | iOS 26 UIKit platter / lens view hierarchy and its gesture hooks; Android draws its own glass (CYLLiquidGlassTabBarStyle) and has no such views |
@@ -946,6 +949,7 @@
 | `CYLTabBarController` `tabBarItemAnimationLoops` | `CYLTabBarController.tabBarItemAnimationLoops` | done |  |
 | `CYLTabBarController` `-cyl_playAllTabBarItemAnimations` | `CYLTabBarController.cyl_playAllTabBarItemAnimations()` | done |  |
 | `CYLTabBarController(CYLConfiguration)` `+configurationWithRemoteConfigValues:error:` | `CYLTabBarController.configurationWithRemoteConfigValues / CYLTabBarConfiguration.configurationWithRemoteConfigValues` | done | Firebase Remote Config values without Firebase (docs/Configuration-File.md); NoTabs when no tab is left |
+| `CYLTabBarControllerItemsForLongPressControlBlock` | — | planned |  |
 
 ## `CYLTabBarControllerTypedefs.h`
 
@@ -1593,6 +1597,13 @@
 | `NSObject(CYLTabBarControllerExtention)` `-cyl_removeObserver:forKeyPath:` | — | n/a | UIKit view / control / color / image / navigation helpers |
 | `NSObject(CYLTabBarControllerExtention)` `-cyl_removeObserver:forKeyPath:context:` | — | n/a | UIKit view / control / color / image / navigation helpers |
 | `CYLCatchException()` | — | n/a | Catches an Objective-C exception for Swift callers (Swift cannot catch NSException); Kotlin has try / catch |
+
+## `Swift/CYLTabCard.swift`
+
+| iOS API | Android API | 状态 Status | 说明 / Note |
+|:---|:---|:---|:---|
+| `CYLTabCardItem` | — | planned |  |
+| `CYLTabCardItemKind` | — | planned |  |
 
 ## `UIColor+CYLTabBarControllerExtention.h`
 

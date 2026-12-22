@@ -264,7 +264,24 @@ extension CYLTabBarController {
 
 // MARK: - [EN] The "More" card [CN] 「更多」卡片
 
+/// [EN] The delegate set only while the app has none, so that a tap on "More" can be refused. It answers nothing else.
+/// [CN] 仅在 App 没有设置代理时使用的代理，用于拒绝「更多」的点击。不回答其他任何问题。
+final class CYLLibraryMoreTapDelegate: NSObject, UITabBarControllerDelegate {
+
+    func tabBarController(_ tabBarController: UITabBarController, shouldSelect viewController: UIViewController) -> Bool {
+        guard let controller = tabBarController as? CYLTabBarController, viewController === controller.cylLibraryMore else { return true }
+        controller.cylPresentMoreCard()
+        return false
+    }
+}
+
 extension CYLTabBarController {
+
+    /// [EN] Whether `control` is the button of the library "More": the bar's last item. [CN] `control` 是否为库「更多」的按钮：栏上最后一项。
+    func cylIsLibraryMoreControl(_ control: UIControl) -> Bool {
+        cylLibraryMore != nil && !control.cylIsPlusControl()
+            && control.cyl_tabBarChildViewControllerIndex == (tabBar.items?.count ?? 0) - 1
+    }
 
     /// [EN] Selects a folded tab with the same checks and reports as a tab on the bar. False when refused.
     /// [CN] 以与栏上 Tab 相同的检查与上报选中一个折叠的 Tab。被拒绝时返回 false。
@@ -335,6 +352,7 @@ private enum CYLFoldedBadgeKeys {
     static var moreShowsDot: UInt8 = 0
     static var rootPage: UInt8 = 0
     static var libraryMore: UInt8 = 0
+    static var moreTapDelegate: UInt8 = 0
 }
 
 extension UIViewController {
@@ -474,6 +492,15 @@ final class CYLLibraryMoreViewController: UIViewController, UITableViewDataSourc
         tableView.reloadData()
     }
 
+    override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(animated)
+        // [EN] An app's own delegate let UIKit select "More": open the card over the list.
+        // [CN] App 自己的代理让 UIKit 选中了「更多」：在列表之上打开卡片。
+        if shownTab == nil {
+            owner?.cylPresentMoreCard()
+        }
+    }
+
     /// [EN] Shows a folded tab's page over the list. [CN] 在列表之上显示某个折叠 Tab 的页面。
     func show(_ tab: UIViewController) {
         guard folds(tab), shownTab !== tab else { return }
@@ -572,6 +599,12 @@ extension CYLTabBarController {
         cylTabSetupStorage.cylSetViewControllersStorage(nil)
         super.setViewControllers(shownByUIKit, animated: false)
         cylTabSetupStorage.cylSetViewControllersStorage(all)
+        // [EN] Without an app delegate UIKit asks nobody before selecting "More". [CN] 没有 App 代理时，UIKit 选中「更多」前不会询问任何对象。
+        if (self as UITabBarController).delegate == nil {
+            let tapDelegate = CYLLibraryMoreTapDelegate()
+            objc_setAssociatedObject(self, &CYLFoldedBadgeKeys.moreTapDelegate, tapDelegate, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
+            super.delegate = tapDelegate
+        }
         if selectedViewController == nil, let first = shownByUIKit.first(where: { !cylIsPlusSlotViewController($0) }) {
             super.selectedViewController = first
             cylPrivate.cylSetSelectedViewControllerStorage(first)

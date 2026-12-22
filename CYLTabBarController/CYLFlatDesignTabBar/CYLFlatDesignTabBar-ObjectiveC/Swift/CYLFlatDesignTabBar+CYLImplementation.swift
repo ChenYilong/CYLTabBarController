@@ -492,6 +492,12 @@ extension CYLFlatDesignTabBar {
         let item = items[selectedIndex]
         guard item.isEnabled else { return }
 
+        // [EN] The library "More" opens its card: no selection and no report. [CN] 库的「更多」打开卡片：不选中、不上报。
+        if let controller = cylOwningTabBarController(), let more = controller.cylLibraryMore, item === more.cyl_tabBarItem {
+            controller.cylPresentMoreCard()
+            return
+        }
+
         // FIX: issue #19 — a tab that needs login, tapped while logged out: the button is not selected (no animation), the
         // tap is not reported as a selection, and the login starts instead.
         // 需要登录的 Tab 在未登录时被点击：按钮不会被选中（不播放动画），不作为选中上报，改为发起登录。
@@ -505,12 +511,6 @@ extension CYLFlatDesignTabBar {
             if loginTabBarController.cyl_performCustomTabActionIfNeeded(for: viewControllers[selectedIndex]) {
                 return
             }
-        }
-
-        // [EN] The library "More" opens its card: no selection and no report. [CN] 库的「更多」打开卡片：不选中、不上报。
-        if let controller = cylOwningTabBarController(), let more = controller.cylLibraryMore, item === more.cyl_tabBarItem {
-            controller.cylPresentMoreCard()
-            return
         }
 
         // FIX: issue #610
