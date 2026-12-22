@@ -11,13 +11,15 @@ import UIKit
 
 /// [EN] The "More" sheet of docs/More-Sheet.md: presenting, choosing a row, every way out and the divider.
 /// [CN] docs/More-Sheet.md 的「更多」面板：弹出、点行、各关闭途径与分隔行。
+/// [EN] The test bundle has no host app, so UIKit completes no presentation: `FakeScreen` stands in for it.
+/// [CN] 测试包没有宿主 App，UIKit 无法完成弹出：由 `FakeScreen` 代替。
 final class CYLMoreSheetTests: XCTestCase {
 
     private var windows: [UIWindow] = []
+    private var screen = FakeScreen()
 
     override func tearDown() {
         for window in windows {
-            window.rootViewController?.dismiss(animated: false)
             window.isHidden = true
         }
         windows = []
@@ -33,7 +35,7 @@ final class CYLMoreSheetTests: XCTestCase {
         controller.cylPresentMoreSheet()
         XCTAssertTrue(controller.cylPresentedMoreSheet === sheet)
         sheet.doneTapped()
-        waitUntil("dismissed") { controller.presentedViewController == nil }
+        waitUntil("dismissed") { self.screen.shown == nil }
         XCTAssertTrue(controller.selectedViewController === selected)
         XCTAssertEqual(spy.asked.count + spy.selected.count + spy.controls, 0)
     }
@@ -64,7 +66,7 @@ final class CYLMoreSheetTests: XCTestCase {
         let row = try XCTUnwrap(sheet.rows.firstIndex(of: .folded("t1")))
         sheet.tableView(sheet.tableView, didSelectRowAt: IndexPath(row: row, section: 0))
         waitUntil("chosen") { !chosen.isEmpty }
-        XCTAssertNil(controller.presentedViewController)
+        XCTAssertNil(screen.shown)
         XCTAssertTrue(controller.selectedViewController === controller.cylViewControllersIgnoringPlusButton()[1])
         let tab = controller.cylViewControllersIgnoringPlusButton()[1]
         XCTAssertTrue(spy.asked.last === tab)
@@ -97,7 +99,7 @@ final class CYLMoreSheetTests: XCTestCase {
             XCTAssertEqual(sheet.tableView(sheet.tableView, numberOfRowsInSection: 0), 2, "the folded tabs")
             XCTAssertEqual(reads, 0)
             sheet.doneTapped()
-            waitUntil("dismissed") { controller.presentedViewController == nil }
+            waitUntil("dismissed") { self.screen.shown == nil }
         }
     }
 
@@ -106,12 +108,11 @@ final class CYLMoreSheetTests: XCTestCase {
             ("done", { _, sheet in sheet.doneTapped() }),
             ("row", { _, sheet in sheet.tableView(sheet.tableView, didSelectRowAt: IndexPath(row: 2, section: 0)) }),
             ("interactive", { controller, sheet in
-                if let presentation = sheet.navigationController?.presentationController {
-                    sheet.presentationControllerDidDismiss(presentation)
-                }
-                controller.dismiss(animated: false)
+                let presentation = UIPresentationController(presentedViewController: sheet, presenting: controller)
+                sheet.presentationControllerDidDismiss(presentation)
+                sheet.viewDidDisappear(false)
             }),
-            ("external", { controller, _ in controller.dismiss(animated: false) }),
+            ("external", { _, sheet in sheet.viewDidDisappear(false) }),
         ]
         for (name, route) in routes {
             let controller = shownController()
@@ -120,7 +121,7 @@ final class CYLMoreSheetTests: XCTestCase {
             let finish = sheet.onFinish
             sheet.onFinish = { finishes += 1; finish?($0) }
             route(controller, sheet)
-            waitUntil(name) { controller.presentedViewController == nil && finishes > 0 }
+            waitUntil(name) { finishes > 0 }
             RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.5))
             XCTAssertEqual(finishes, 1, name)
         }
@@ -161,8 +162,7 @@ final class CYLMoreSheetTests: XCTestCase {
                          onChoose: ((UIViewController) -> Void)? = nil) throws -> CYLMoreSheetViewController {
         controller.cylPresentMoreSheet(onChoose: onChoose)
         let sheet = try XCTUnwrap(controller.cylPresentedMoreSheet)
-        waitUntil("presented") { sheet.viewIfLoaded?.window != nil && sheet.navigationController?.isBeingPresented == false }
-        sheet.tableView.layoutIfNeeded()
+        sheet.loadViewIfNeeded()
         return sheet
     }
 
@@ -191,6 +191,8 @@ final class CYLMoreSheetTests: XCTestCase {
         ])
         // [EN] No test writes to the user defaults. [CN] 测试不写入 UserDefaults。
         controller.cylMoreSheetState.store = CYLTabOrderStore(read: { _ in nil }, write: { _, _ in })
+        screen = FakeScreen()
+        controller.cylMoreSheetState.screen = screen.replacement
         let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
         window.rootViewController = controller
         window.makeKeyAndVisible()
@@ -198,6 +200,20 @@ final class CYLMoreSheetTests: XCTestCase {
         RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.3))
         windows.append(window)
         return controller
+    }
+}
+
+/// [EN] One presented controller; dismissal completes at once. [CN] 记录一个弹出的控制器；关闭立即完成。
+private final class FakeScreen {
+    var shown: UIViewController?
+
+    var replacement: CYLMoreSheetScreen {
+        CYLMoreSheetScreen(presented: { [self] _ in shown },
+                           present: { [self] _, presented in shown = presented },
+                           dismiss: { [self] _, completion in
+                               shown = nil
+                               completion()
+                           })
     }
 }
 

@@ -8,6 +8,17 @@
 import UIKit
 
 /**
+ [EN] The UIKit calls the sheet depends on. Unit tests replace them: a test bundle without a host app never completes a
+      presentation.
+ [CN] 面板依赖的 UIKit 调用。单元测试会替换它们：没有宿主 App 的测试包无法完成弹出过程。
+ */
+struct CYLMoreSheetScreen {
+    var presented: (UIViewController) -> UIViewController? = { $0.presentedViewController }
+    var present: (UIViewController, UIViewController) -> Void = { $0.present($1, animated: true) }
+    var dismiss: (UIViewController, @escaping () -> Void) -> Void = { $0.dismiss(animated: true, completion: $1) }
+}
+
+/**
  [EN] What the "More" sheet needs from its controller. The public names come with the API of docs/More-Sheet.md.
  [CN] 「更多」面板从控制器读取的设置；公开名称随 docs/More-Sheet.md 的 API 一起提供。
  */
@@ -15,6 +26,7 @@ final class CYLMoreSheetState {
     var reorderingEnabled = true
     var storageKey: String?
     var store = CYLTabOrderStore()
+    var screen = CYLMoreSheetScreen()
     /// [EN] Called after each move or restore that changes the order. [CN] 每次改变顺序的移动或还原之后调用。
     var didReorder: (([String]) -> Void)?
     /// [EN] Called after a row of the card opened by a long press on "More" selects its tab (the host views).
@@ -43,7 +55,10 @@ extension CYLTabBarController {
 
     /// [EN] The sheet on screen, or nil. [CN] 屏幕上的面板，没有时为 nil。
     var cylPresentedMoreSheet: CYLMoreSheetViewController? {
-        let presented = presentedViewController ?? viewIfLoaded?.window?.rootViewController?.presentedViewController
+        // [EN] Read without creating the state: this also runs while the controller is torn down.
+        // [CN] 只读取、不创建状态：控制器销毁过程中也会执行到这里。
+        let screen = (objc_getAssociatedObject(self, &CYLMoreSheetKeys.state) as? CYLMoreSheetState)?.screen ?? CYLMoreSheetScreen()
+        let presented = screen.presented(self) ?? viewIfLoaded?.window?.rootViewController.flatMap(screen.presented)
         let sheet = (presented as? UINavigationController)?.viewControllers.first as? CYLMoreSheetViewController
         return sheet?.owner === self ? sheet : nil
     }
@@ -82,7 +97,8 @@ extension CYLTabBarController {
         // [EN] A controller whose view alone was added (the host views) cannot present: the window's root does.
         // [CN] 仅添加了 view 的控制器（宿主视图）无法弹出，由窗口的根控制器弹出。
         let isContained = parent != nil || presentingViewController != nil || window.rootViewController === self
-        guard let presenter = isContained ? self : window.rootViewController, presenter.presentedViewController == nil else { return }
+        let screen = cylMoreSheetState.screen
+        guard let presenter = isContained ? self : window.rootViewController, screen.presented(presenter) == nil else { return }
 
         let sheet = CYLMoreSheetViewController(owner: self, content: cylMoreSheetContent(folded: more.tabs))
         sheet.onFinish = { [weak self] chosen in
@@ -98,7 +114,8 @@ extension CYLTabBarController {
             presentation.prefersGrabberVisible = true
         }
         navigation.presentationController?.delegate = sheet
-        presenter.present(navigation, animated: true)
+        sheet.presenter = presenter
+        screen.present(presenter, navigation)
     }
 
     /// [EN] The reorderable list, or the plain list of the folded tabs when reordering is off or the identifiers do not allow it.
@@ -151,6 +168,7 @@ final class CYLMoreSheetViewController: UIViewController, UITableViewDataSource,
 
     let tableView = UITableView(frame: .zero, style: .insetGrouped)
     private(set) weak var owner: CYLTabBarController?
+    weak var presenter: UIViewController?
     private(set) var content: Content
     private(set) var rows: [CYLMoreSheetRow] = []
     /// [EN] Runs once, after the sheet is gone, with the chosen tab if a row was tapped. [CN] 面板消失后执行一次，点击行时带所选 Tab。
@@ -207,9 +225,9 @@ final class CYLMoreSheetViewController: UIViewController, UITableViewDataSource,
     }
 
     private func close(choosing tab: UIViewController?) {
-        guard !isClosing, let presenting = presentingViewController else { return }
+        guard !isClosing, let presenter, let screen = owner?.cylMoreSheetState.screen else { return }
         isClosing = true
-        presenting.dismiss(animated: true) { [self] in finish(chosen: tab) }
+        screen.dismiss(presenter) { [self] in finish(chosen: tab) }
     }
 
     /// [EN] The one end of every way out. [CN] 所有关闭途径的唯一出口。
