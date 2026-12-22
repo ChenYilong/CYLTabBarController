@@ -379,8 +379,9 @@ The invariant and every acceptance criterion are checked once for each row of th
 
 ## Test plan
 
-- One shared table of cases, `N` = 0 to 8 with each `C`, checked by a unit test of the layout function on every
-  platform.
+- One shared table of cases, [PlusButton-Symmetry-Cases.json](PlusButton-Symmetry-Cases.json) (`N` = 0 to 8 with each
+  `C`, every style, symmetry on and off), read by a unit test of the layout function on every platform.
+  `node docs/PlusButton-Symmetry-Cases.check.js` checks the file against the rules and the table above.
 - Android geometry test: the PlusButton center equals the bar center within 1 px, with item width weights, one-sided
   insets and long titles.
 - Mac simulator: tap a folded tab in UIKit's "More" list and record `selectedViewController` and

@@ -1,0 +1,62 @@
+{
+  "version": 1,
+  "rules": "docs/PlusButton-Symmetry.md, Rules 1 to 3",
+  "howToRead": [
+    "Run every style with every value of inputs: each n, each requestedIndex, each symmetric, and each plusPage the style allows (plusPage null in a style means both).",
+    "symmetric true: the result is the expected row for (capacity, n). requestedIndex and plusPage do not change it.",
+    "symmetric false: the result is what the previous release gives for the same style and inputs (marker previousRelease). It is not tabulated here.",
+    "visible and more hold tab indexes without the PlusButton. plusIndex is the number of items left of the PlusButton, tabs and More counted.",
+    "unchanged true (n below 2): the layout function changes nothing, so no index is given.",
+    "capacity null: no limit."
+  ],
+  "inputs": {
+    "n": [0, 1, 2, 3, 4, 5, 6, 7, 8],
+    "requestedIndex": ["absent", "first", "middle", "last"],
+    "requestedIndexValues": { "absent": "no custom index", "first": "0", "middle": "floor(n / 2)", "last": "n" },
+    "plusPage": [false, true],
+    "symmetric": [true, false]
+  },
+  "whenSymmetricIsFalse": "previousRelease",
+  "styles": [
+    { "platform": "ios", "style": "liquidGlass", "plusPage": null, "capacity": 4 },
+    { "platform": "ios", "style": "flatDesign", "plusPage": null, "capacity": 4 },
+    { "platform": "ios", "style": "classic (default, system)", "plusPage": true, "capacity": 4 },
+    { "platform": "ios", "style": "classic (default, system)", "plusPage": false, "capacity": 5 },
+    { "platform": "android", "style": "every style", "plusPage": true, "capacity": 4 },
+    { "platform": "android", "style": "every style", "plusPage": false, "capacity": 5 },
+    { "platform": "android", "style": "cyl_showsAllTabs or a scroll mode", "plusPage": null, "capacity": null },
+    { "platform": "harmonyos", "style": "every style", "plusPage": null, "capacity": null },
+    { "platform": "miniprogram", "style": "every style", "plusPage": null, "capacity": null }
+  ],
+  "expected": [
+    { "capacity": 4, "n": 0, "unchanged": true },
+    { "capacity": 4, "n": 1, "unchanged": true },
+    { "capacity": 4, "n": 2, "visible": [0, 1], "more": [], "plusIndex": 1 },
+    { "capacity": 4, "n": 3, "visible": [0], "more": [1, 2], "plusIndex": 1 },
+    { "capacity": 4, "n": 4, "visible": [0, 1, 2, 3], "more": [], "plusIndex": 2 },
+    { "capacity": 4, "n": 5, "visible": [0, 1, 2], "more": [3, 4], "plusIndex": 2 },
+    { "capacity": 4, "n": 6, "visible": [0, 1, 2], "more": [3, 4, 5], "plusIndex": 2 },
+    { "capacity": 4, "n": 7, "visible": [0, 1, 2], "more": [3, 4, 5, 6], "plusIndex": 2 },
+    { "capacity": 4, "n": 8, "visible": [0, 1, 2], "more": [3, 4, 5, 6, 7], "plusIndex": 2 },
+
+    { "capacity": 5, "n": 0, "unchanged": true },
+    { "capacity": 5, "n": 1, "unchanged": true },
+    { "capacity": 5, "n": 2, "visible": [0, 1], "more": [], "plusIndex": 1 },
+    { "capacity": 5, "n": 3, "visible": [0], "more": [1, 2], "plusIndex": 1 },
+    { "capacity": 5, "n": 4, "visible": [0, 1, 2, 3], "more": [], "plusIndex": 2 },
+    { "capacity": 5, "n": 5, "visible": [0, 1, 2], "more": [3, 4], "plusIndex": 2 },
+    { "capacity": 5, "n": 6, "visible": [0, 1, 2], "more": [3, 4, 5], "plusIndex": 2 },
+    { "capacity": 5, "n": 7, "visible": [0, 1, 2], "more": [3, 4, 5, 6], "plusIndex": 2 },
+    { "capacity": 5, "n": 8, "visible": [0, 1, 2], "more": [3, 4, 5, 6, 7], "plusIndex": 2 },
+
+    { "capacity": null, "n": 0, "unchanged": true },
+    { "capacity": null, "n": 1, "unchanged": true },
+    { "capacity": null, "n": 2, "visible": [0, 1], "more": [], "plusIndex": 1 },
+    { "capacity": null, "n": 3, "visible": [0], "more": [1, 2], "plusIndex": 1 },
+    { "capacity": null, "n": 4, "visible": [0, 1, 2, 3], "more": [], "plusIndex": 2 },
+    { "capacity": null, "n": 5, "visible": [0, 1, 2], "more": [3, 4], "plusIndex": 2 },
+    { "capacity": null, "n": 6, "visible": [0, 1, 2, 3, 4, 5], "more": [], "plusIndex": 3 },
+    { "capacity": null, "n": 7, "visible": [0, 1, 2, 3, 4], "more": [5, 6], "plusIndex": 3 },
+    { "capacity": null, "n": 8, "visible": [0, 1, 2, 3, 4, 5, 6, 7], "more": [], "plusIndex": 4 }
+  ]
+}
