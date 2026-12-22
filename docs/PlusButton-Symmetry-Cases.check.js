@@ -8,7 +8,9 @@ const fs = require('fs');
 const path = require('path');
 
 const cases = JSON.parse(fs.readFileSync(path.join(__dirname, 'PlusButton-Symmetry-Cases.json'), 'utf8'));
-const doc = fs.readFileSync(path.join(__dirname, 'PlusButton-Symmetry.md'), 'utf8');
+// A CRLF checkout (Windows) gives the same text. / CRLF 检出（Windows）得到相同的文本。
+const readDoc = (text) => text.replace(/\r\n/g, '\n');
+const doc = readDoc(fs.readFileSync(path.join(__dirname, 'PlusButton-Symmetry.md'), 'utf8'));
 const CAPACITIES = [4, 5, null, 1];
 const range = (from, to) => Array.from({ length: Math.max(0, to - from) }, (_, i) => from + i);
 const exempt = (n, capacity) => n < 2 || (capacity !== null && capacity < 2);
@@ -91,6 +93,7 @@ function check(cases, doc) {
 }
 
 check(cases, doc);
+check(cases, readDoc(doc.replace(/\n/g, '\r\n')));
 // Self-test: one wrong capacity, one wrong row and one missing input value must each fail.
 for (const mutate of [
   (c) => { c.styles[1].capacity = 5; },

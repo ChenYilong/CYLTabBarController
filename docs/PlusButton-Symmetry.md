@@ -102,8 +102,8 @@ spelling on each platform. There are two spellings: `keepsTabBarItemsSymmetric` 
 | `CYLPlusButtonAlignsTitle` (Android constant) | `CYLPlusButtonKeepsItemsSymmetric` | `CYLConstants.java:173` |
 | `alignsTitle` (HarmonyOS field) | `keepsItemsSymmetric` | `CYLPlusButton.ets:27`; accessor `CYLTabBarController.ets:2104`; parser `CYLTabBarConfiguration.ets:326` |
 | `alignsTitle` (Mini Program) | `keepsItemsSymmetric` | `cyl_configuration.js:744` |
-| `alignsTitle` (React Native prop) | `keepsItemsSymmetric` | `CyltabbarView.native.tsx:73`, `:352` |
-| `alignsTitle` (Flutter field) | `keepsItemsSymmetric` | `cyl_tab_bar.dart:126`, `:152` |
+| `alignsTitle` (React Native prop) | `keepsItemsSymmetric` | `CyltabbarView.native.tsx:81`, `:361` |
+| `alignsTitle` (Flutter field) | `keepsItemsSymmetric` | `cyl_tab_bar.dart:89`, `:134`, `:161` |
 | `+alignsTitleWithTabBarItemTitles`, `CYLPlusButtonAlignsTitle` rows | `+keepsTabBarItemsSymmetric`, `CYLPlusButtonKeepsItemsSymmetric` rows | `scripts/ios-public-api.json`, `Example-Android/cyltabbar/api-map.json`, `scripts/harmonyos-api-map.json` |
 
 The deprecated uppercase Swift alias of the model's key constant (`Deprecated/CYLConstants+Keys+CYLDeprecatedNames.swift:288-289`) is not
@@ -215,7 +215,7 @@ custom index:
 | Android | `indexOfPlusButtonInTabBar()`, key `CYLPlusButtonIndexInTabBar`, and the `tabCount / 2` that the configuration path injects for a PlusButton page (`CYLConfigurationPlusButton.kt:205-209`), and the manifest's index (`CYLTabBarManifest.kt:382`) |
 | HarmonyOS | `CYLPlusButton.index`, key `CYLPlusButtonIndexInTabBar`, and the index its manifest path writes (`CYLTabBarManifest.ets:566`) |
 | Mini Program | key `CYLPlusButtonIndexInTabBar`, else `floor(tabs / 2)` (`cyl_configuration.js:726`, `:735-737`) |
-| React Native, Flutter | the `index` prop and field (`CyltabbarView.native.tsx:64`, `:349`; `cyl_tab_bar.dart:119`, `:149`) |
+| React Native, Flutter | the `index` prop and field (`CyltabbarView.native.tsx:66`, `:357`; `cyl_tab_bar.dart:122`, `:157`) |
 
 Every reader of the index must go through the layout function. Under true, each public one returns the layout result,
 also when a subclass overrides the class method:
@@ -407,8 +407,7 @@ Return false from `keepsTabBarItemsSymmetric`, or set the key to false, to resto
   editor and stays n/a unless the new "More" can edit.
 - Documents and comments that say the opposite: `CYLTabBarControllerTypes.swift:78-86` and `:132-136` ("Required when the
   item count is odd or +plusChildViewController is implemented"), `.agents/skills/cyl-plus-button/SKILL.md:15` ("must be
-  implemented when the number of tab items is odd"), `CyltabbarView.native.tsx:62`, `cyl_tab_bar.dart:118`,
-  `CYLPlusButton.ets:20`, [PlusButton-Slot.md](PlusButton-Slot.md) lines 127 and 148, and
+  implemented when the number of tab items is odd"), `CYLPlusButton.ets:20`, [PlusButton-Slot.md](PlusButton-Slot.md) lines 127 and 148, and
   [Remote-Config-Example.md](Remote-Config-Example.md) line 117.
 
 ## iOS notes
