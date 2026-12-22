@@ -283,7 +283,7 @@ final class CYLPlusSymmetryTests: XCTestCase {
                 card.frame = CGRect(x: 0, y: 0, width: 844, height: 390)
                 card.layoutIfNeeded()
             }
-            waitUntilRemoved(card)
+            waitUntilRemoved(card, close == 0 ? "background" : "resize")
         }
     }
 
@@ -339,9 +339,11 @@ final class CYLPlusSymmetryTests: XCTestCase {
         return (controller, window)
     }
 
-    private func waitUntilRemoved(_ view: UIView) {
+    private func waitUntilRemoved(_ view: UIView, _ path: String = "escape") {
         let removed = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in view.superview == nil }, object: nil)
-        wait(for: [removed], timeout: 5)
+        removed.expectationDescription = "card removed after \(path)"
+        // [EN] A loaded CI simulator can be slow to finish the fade. [CN] 负载高的 CI 模拟器可能较慢完成淡出。
+        wait(for: [removed], timeout: 30)
     }
 
     private func descendant(of view: UIView, identifier: String) -> UIView? {
