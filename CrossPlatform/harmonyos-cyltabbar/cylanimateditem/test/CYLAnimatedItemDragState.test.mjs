@@ -9,22 +9,27 @@ import { readFile } from 'node:fs/promises';
 const { CYLAnimatedItemDragState: D } = await import('../src/main/ets/CYLAnimatedItemDragState.ts');
 const view = await readFile(new URL('../src/main/ets/CYLAnimatedItemView.ets', import.meta.url), 'utf8');
 
-test('a drag begins when enabled and not vetoed', () => {
+test('a pan may become a drag only when enabled and not vetoed', () => {
   const d = new D();
+  let asked = 0;
+  assert.equal(d.allows(false, () => { asked += 1; return true; }), false);
+  assert.equal(asked, 0, 'a disabled drag does not ask the veto');
+  assert.equal(d.allows(true), true);
+  assert.equal(d.allows(true, () => true), true);
+  assert.equal(d.active, false, 'the answer alone is no drag');
+  assert.equal(d.begin(d.allows(true)), true);
+  assert.equal(d.active, true);
   assert.equal(d.begin(false), false);
-  assert.equal(d.begin(true), true);
-  assert.equal(d.reportsMove(true, 1, 2), true);
-  assert.equal(d.reportsMove(false, 3, 4), false);
-  assert.equal(d.begin(true, () => true), true);
+  assert.equal(d.active, false);
 });
 
-test('a veto, a non-true answer and a throwing veto stop the drag', () => {
+test('a veto, a non-true answer and a throwing veto refuse the drag', () => {
   const d = new D();
-  assert.equal(d.begin(true, () => false), false);
-  assert.equal(d.reportsMove(true, 1, 1), false);
-  assert.equal(d.begin(true, () => 1), false);
-  assert.equal(d.begin(true, () => { throw new Error('x'); }), false);
-  assert.equal(d.finish(), false, 'a vetoed drag reports no end');
+  assert.equal(d.allows(true, () => false), false);
+  assert.equal(d.allows(true, () => 1), false);
+  assert.equal(d.allows(true, () => { throw new Error('x'); }), false);
+  assert.equal(d.begin(false), false);
+  assert.equal(d.finish(), false, 'a refused drag reports no end');
 });
 
 test('an end is reported once, for an active drag only', () => {
@@ -64,7 +69,7 @@ test('end(): a cancel straight after begin() reports 0, 0; a vetoed or disabled 
   const d = new D();
   d.begin(true);
   assert.deepEqual(d.end(true, 7, 7), { dx: 0, dy: 0, cancelled: true });
-  d.begin(true, () => false);
+  d.begin(d.allows(true, () => false));
   assert.equal(d.end(true, 7, 7), undefined);
   assert.equal(d.end(false, 7, 7), undefined);
   d.begin(false);
@@ -92,12 +97,16 @@ test('the gesture handlers report what end() returns', () => {
 test('the item uses the state, the veto and the cancel callback', () => {
   assert.match(view, /shouldBeginDrag\?: \(\) => boolean/);
   assert.match(view, /onItemDragEndWithCancel\?: \(dx: number, dy: number, cancelled: boolean\) => void/);
-  for (const use of ['cylDrag.begin(', 'cylDrag.reportsMove(', 'cylDrag.end(', '.onActionCancel(']) {
+  for (const use of ['cylDrag.allows(', 'cylDrag.begin(', 'cylDrag.reportsMove(', 'cylDrag.end(', '.onActionCancel(']) {
     assert.ok(view.includes(use), `uses ${use}`);
   }
   // [EN] Source-text checks (the handlers are not executed on Node). [CN] 源码文本检查（处理函数不在 Node 上执行）。
   assert.match(view, /this\.cylDrag\.reportsMove\(this\.isDragEnabled, event\.offsetX, event\.offsetY\)/, 'the last translation comes from the gesture event');
-  assert.match(view, /this\.cylDrag\.begin\(this\.isDragEnabled, this\.shouldBeginDrag\)/, 'the veto is passed to begin()');
+  assert.match(view, /this\.cylDrag\.allows\(this\.isDragEnabled, this\.shouldBeginDrag\)/, 'the veto is asked before the recognition');
+  assert.match(view, /this\.cylDrag\.begin\(this\.cylDragAllowed\)/, 'the start of the pan takes the answer of the judge');
+  const actionStart = view.slice(view.indexOf('PanGesture()'), view.indexOf('.onActionUpdate('));
+  assert.doesNotMatch(actionStart, /shouldBeginDrag/);
+  assert.match(actionStart, /this\.cylDragAllowed = false;/, 'the answer is used once');
   const finish = view.slice(view.indexOf('.onActionEnd('), view.indexOf('.onActionCancel('));
   assert.match(finish, /if \(end !== undefined\) \{\s*this\.cylSpringBack\(\);\s*this\.onItemDragEnd\?/, 'only a drag that was active springs back, then the end is reported');
   const cancel = view.slice(view.indexOf('.onActionCancel('));
@@ -111,11 +120,11 @@ test('a throwing veto is logged once; false and true answers log nothing', () =>
   console.warn = (message) => logged.push(message);
   try {
     const d = new D();
-    d.begin(true, () => false);
-    d.begin(true, () => true);
-    d.begin(false, () => { throw new Error('never asked'); });
+    d.allows(true, () => false);
+    d.allows(true, () => true);
+    d.allows(false, () => { throw new Error('never asked'); });
     assert.deepEqual(logged, []);
-    assert.equal(d.begin(true, () => { throw new Error('boom'); }), false);
+    assert.equal(d.allows(true, () => { throw new Error('boom'); }), false);
     assert.deepEqual(logged, ['[CYLAnimatedItem] shouldBeginDrag threw, the drag is vetoed: Error: boom']);
   } finally {
     console.warn = warn;
@@ -163,11 +172,11 @@ test('cylDragBegan and cylLongPressed are reset only by a touch-down with no oth
 });
 
 test('no long press during a drag; no drag after a handled long press or from a wheel, only while drag is enabled', () => {
-  assert.match(branch('GestureType.LONG_PRESS_GESTURE', 'GestureType.PAN_GESTURE'), /refused = this\.cylDragBegan;/);
+  assert.match(branch('GestureType.LONG_PRESS_GESTURE', 'GestureType.PAN_GESTURE'), /refused = this\.cylDragBegan \|\| this\.onItemLongPress === undefined;/);
   assert.match(branch('GestureType.PAN_GESTURE'),
-    /refused = this\.isDragEnabled &&\s*\(this\.cylLongPressed \|\| \(event\.axisVertical \?\? 0\) !== 0 \|\| \(event\.axisHorizontal \?\? 0\) !== 0\);/);
-  assert.match(view, /if \(this\.cylEnabled\(\) && this\.onItemLongPress\) \{\s*this\.cylLongPressed = true;\s*this\.onItemLongPress\(\);/);
-  assert.doesNotMatch(judge, /shouldBeginDrag|onItemLongPress/, 'the veto is asked at the start of the pan, and a long press without a handler is not refused');
+    /this\.cylDragAllowed = !this\.cylLongPressed && \(event\.axisVertical \?\? 0\) === 0 && \(event\.axisHorizontal \?\? 0\) === 0 &&\s*this\.cylDrag\.allows\(this\.isDragEnabled, this\.shouldBeginDrag\);\s*refused = !this\.cylDragAllowed;/);
+  assert.match(view, /if \(this\.cylEnabled\(\) && this\.onItemLongPress\) \{\s*this\.cylLongPressed = true;/);
+  assert.match(view, /this\.cylLongPressed = true;\s*(\/\/[^\n]*\n\s*)?this\.cylPressed = false;\s*this\.onItemLongPress\(\);/, 'a reported long press ends the pressed look');
 });
 
 test('a drag that begins ends the pressed look', () => {

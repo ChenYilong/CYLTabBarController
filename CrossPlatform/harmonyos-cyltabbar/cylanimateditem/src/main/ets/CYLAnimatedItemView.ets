@@ -879,8 +879,9 @@ export struct CYLAnimatedItemView {
   @Prop @Watch('cylTintDidChange') builtInDisabledIconColor: ResourceColor | undefined = undefined;
   /**
    * [EN] The background while the item is pressed and enabled (iOS `itemHighlightedBackgroundColor`); undefined (default) = no pressed look. A flat item
-   *      draws it as the fill, a drawn Liquid Glass as its tint.
-   * [CN] 条目被按下且可用时的背景（iOS `itemHighlightedBackgroundColor`）；undefined（默认）表示没有按下外观。扁平条目作为填充色，绘制的液态玻璃作为着色。
+   *      draws it as the fill, a drawn Liquid Glass as its tint. The look ends when the finger lifts, when a drag begins and when a long press is
+   *      reported, as iOS cancels the control's touch then.
+   * [CN] 条目被按下且可用时的背景（iOS `itemHighlightedBackgroundColor`）；undefined（默认）表示没有按下外观。扁平条目作为填充色，绘制的液态玻璃作为着色。手指抬起、拖动开始或长按上报时按下外观结束，与 iOS 此时取消控件的触摸一致。
    */
   @Prop itemHighlightedBackgroundColor: ResourceColor | undefined = undefined;
   /**
@@ -965,7 +966,9 @@ export struct CYLAnimatedItemView {
    *      minimum of 44 x 44 vp, except when a side is 0 (then it takes no taps either). `iconHidden` hides the icon and the badge (also a badge on the title of an item without an icon) but keeps their size
    *      and place (another view can sit there).
    *      `dragMovesView` makes the item follow a drag (needs `isDragEnabled`) and spring back when it ends (200 ms ease-in-out); it is read
-   *      on every move and at the end, as iOS. The spring back and the switching during a drag are not run on an emulator yet.
+   *      on every move and at the end, as iOS. With Reduce Motion iOS puts the item back without animation, while here the spring back stays animated:
+   *      no public API reads the setting before API 23 (`accessibility.isAnimationReduceEnabledSync()`); the owner accepted this difference on
+   *      2026-12-24. The spring back and the switching during a drag are not run on an emulator yet.
    * [CN] 布局属性（iOS 的 `alignment`、`contentInsets`、`accessorySize`、`iconHidden`、`dragMovesView`）；较早的版本已编译并由 `ParityBatch3.test` 在 x86_64 模拟器上验证，仅限从左到右。当前的内容内边距、附件尺寸与 `iconHidden` 角标规则以及从右到左的用例尚未在模拟器上运行。
    *      `alignment`：`CYLAnimatedItemAlignment.Center`（0，默认）或 `.Leading`（1，靠前缘，条目比内容宽时可见；Leading 用起始边，即 `ItemAlign.Start` / `FlexAlign.Start`，ArkUI 按布局方向解析，
    *      而内容内边距是物理的左、右边，与 iOS 一致；未在从右到左的布局中运行）。`contentInset…`（vp，默认不设置）：一个都不设置时，非 `isBare` 条目使用固定内边距
@@ -974,7 +977,8 @@ export struct CYLAnimatedItemView {
    *      负数、NaN 或无穷大按 0。纯图标条目上它们加到图标尺寸之外。`accessoryWidth` / `accessoryHeight`（vp，默认 18）：0 不绘制图片，宽度为 0 时还去掉
    *      `spacing`，负数按 0，NaN 或无穷大按 18；小于 44 vp 的尺寸只改变图片，不改变条目尺寸：附件框的最小尺寸为 44 x 44 vp，有一边为 0 时除外（此时也不接收点击）。`iconHidden` 隐藏图标与角标
    *      （包括没有图标的条目标题上的角标），但保留它们的大小与位置（可放置其他视图）。
-   *      `dragMovesView` 让条目跟随拖动（需要 `isDragEnabled`），结束后回弹（200 ms ease-in-out）；它在每次移动和结束时读取，与 iOS 一致。回弹与拖动中切换尚未在模拟器上运行。
+   *      `dragMovesView` 让条目跟随拖动（需要 `isDragEnabled`），结束后回弹（200 ms ease-in-out）；它在每次移动和结束时读取，与 iOS 一致。开启「减弱动态效果」时 iOS 回位不做动画，这里回弹仍做动画：API 23 之前没有读取该设置的公开 API
+   *      （`accessibility.isAnimationReduceEnabledSync()`）；所有者于 2026-12-24 接受了这一差异。回弹与拖动中切换尚未在模拟器上运行。
    */
   @Prop alignment: CYLAnimatedItemAlignmentValue = 0;
   @Prop contentInsetTop: number | undefined = undefined;
@@ -1089,18 +1093,18 @@ export struct CYLAnimatedItemView {
   /**
    * [EN] `onItemDragStart` / `onItemDragMove` / `onItemDragEnd` / `onItemDragEndWithCancel` are reported only for a drag that began
    *      (`isDragEnabled` true and the `shouldBeginDrag` veto did not refuse it when the pan starts). `onItemDragEnd` is not called for a
-   *      cancelled drag, only `onItemDragEndWithCancel` is (iOS has one method for both). `shouldBeginDrag` is asked in the pan gesture's
-   *      `onActionStart`, after ArkUI has recognised the pan and claimed the touch, so a vetoed drag can still keep a parent Scroll or List from
-   *      receiving it; iOS asks `animatedItemViewShouldBeginDrag:` before the recognition (`gestureRecognizerShouldBegin`), so the touch stays
+   *      cancelled drag, only `onItemDragEndWithCancel` is (iOS has one method for both). `shouldBeginDrag` is asked by the gesture judge
+   *      before the pan is recognised, as iOS asks `animatedItemViewShouldBeginDrag:` (`gestureRecognizerShouldBegin`), so with a drag that is
+   *      off or vetoed the touch stays
    *      with the parent. The `ParityBatch4.test` cases for a vertical swipe over a parent Scroll are not run on an emulator yet.
    *      `isDragEnabled` turned false during a drag ends it at once as a cancelled drag, as iOS. A touch whose drag began reports no tap, on the
    *      item or on its accessory, and no long press; after a handled long press the same touch begins no drag; a mouse
    *      wheel or touchpad scroll begins no drag (`cylJudgeGesture`; not run on an emulator yet).
-   * [CN] `onItemDragStart` / `onItemDragMove` / `onItemDragEnd` / `onItemDragEndWithCancel` 只对已经开始的拖动上报（平移开始时
+   * [CN] `onItemDragStart` / `onItemDragMove` / `onItemDragEnd` / `onItemDragEndWithCancel` 只对已经开始的拖动上报（识别之前
    *      `isDragEnabled` 为 true 且 `shouldBeginDrag` 否决回调没有拒绝）。被取消的拖动不调用 `onItemDragEnd`，只调用
-   *      `onItemDragEndWithCancel`（iOS 对两者只有一个方法）。`shouldBeginDrag` 在平移手势的 `onActionStart` 中询问，此时 ArkUI 已识别出平移并占有了触摸，
-   *      所以被否决的拖动仍可能让父 Scroll 或 List 收不到这次触摸；iOS 在识别之前询问 `animatedItemViewShouldBeginDrag:`
-   *      （`gestureRecognizerShouldBegin`），触摸仍留在父视图。父 Scroll 上纵向滑动的 `ParityBatch4.test` 用例尚未在模拟器上运行。
+   *      `onItemDragEndWithCancel`（iOS 对两者只有一个方法）。`shouldBeginDrag` 由手势判定在平移被识别之前询问，与 iOS 询问
+   *      `animatedItemViewShouldBeginDrag:`（`gestureRecognizerShouldBegin`）一致，因此拖动未启用或被否决时触摸仍留在父视图。
+   *      父 Scroll 上纵向滑动的 `ParityBatch4.test` 用例尚未在模拟器上运行。
    *      拖动中 `isDragEnabled` 变为 false 会立即按取消结束拖动，与 iOS 一致。已开始拖动的触摸不上报点击（条目与附件都是），也不上报长按；
    *      处理过长按之后同一次触摸不开始拖动；鼠标滚轮或触控板滚动不开始拖动（`cylJudgeGesture`；尚未在模拟器上运行）。
    */
@@ -1109,10 +1113,9 @@ export struct CYLAnimatedItemView {
   onItemDragEnd?: (dx: number, dy: number) => void;
   /**
    * [EN] Veto before a drag begins (iOS `animatedItemViewShouldBeginDrag:`); return false to stop it. Unset: a drag begins when
-   *      `isDragEnabled`. The veto is asked in the pan's `onActionStart`, after ArkUI recognised the pan, and cancels the drag, not the
-   *      recognition. Built and checked on the x86_64 emulator by `ParityBatch4.test`. [CN] 拖动开始前的否决（iOS 的 `animatedItemViewShouldBeginDrag:`）；返回 false 阻止。
-   *      未设置时，`isDragEnabled` 为 true 即开始。否决在平移的 `onActionStart` 中询问，此时 ArkUI 已识别出平移；它取消的是拖动，而不是识别。
-   *      已编译并由 `ParityBatch4.test` 在 x86_64 模拟器上验证。
+   *      `isDragEnabled`. The veto is asked by the gesture judge before the pan is recognised, so a refused pan stays with a parent
+   *      Scroll. Built, but not run on an emulator since it moved to the judge. [CN] 拖动开始前的否决（iOS 的 `animatedItemViewShouldBeginDrag:`）；返回 false 阻止。
+   *      未设置时，`isDragEnabled` 为 true 即开始。否决由手势判定在平移被识别之前询问，因此被拒绝的平移留给父 Scroll。已编译，移到手势判定之后尚未在模拟器上运行。
    */
   shouldBeginDrag?: () => boolean;
   /**
@@ -1128,6 +1131,8 @@ export struct CYLAnimatedItemView {
   // [CN] 当前这次触摸做过什么，供手势判定使用；两者都在下一次按下且条目上没有其他手指时重置。
   private cylDragBegan: boolean = false;
   private cylLongPressed: boolean = false;
+  // [EN] The judge's answer for the pan about to start, read once by `onActionStart`. [CN] 手势判定对即将开始的平移的回答，由 `onActionStart` 读取一次。
+  private cylDragAllowed: boolean = false;
   // [EN] The fingers on this item now. [CN] 当前按在本条目上的手指。
   private cylTouchIds: number[] = [];
   @State private animationContext: CYLAnimatedItemAnimationContext = new CYLAnimatedItemAnimationContext();
@@ -2286,20 +2291,26 @@ export struct CYLAnimatedItemView {
 
   /**
    * [EN] Which gestures may still begin, as on iOS, where the pan, the tap and the long press of one view exclude each other: no tap
-   *      after a drag began, no long press for a touch whose drag began, and no drag after a handled long press or from a mouse wheel or touchpad
-   *      scroll (the last two only while `isDragEnabled`; the veto is asked when the pan starts, not here).
-   * [CN] 哪些手势还能开始，与 iOS 一致（同一视图的平移、点击与长按互斥）：拖动开始后不再有点击，已开始拖动的触摸没有长按，已处理的长按之后以及鼠标滚轮或
-   *      触摸板滚动不产生拖动（后两者仅在 `isDragEnabled` 时；否决在平移开始时询问，不在这里）。
+   *      after a drag began; no long press for a touch whose drag began, or without `onItemLongPress` (iOS begins one only when the
+   *      delegate implements `animatedItemViewDidLongPress:`), so a slow press stays a tap; and a pan only when it may become a drag:
+   *      not after a handled long press, not from a mouse wheel or touchpad scroll, only with `isDragEnabled`, and not vetoed
+   *      (`shouldBeginDrag`, asked here, before the recognition). A refused pan leaves the touch to a parent Scroll.
+   * [CN] 哪些手势还能开始，与 iOS 一致（同一视图的平移、点击与长按互斥）：拖动开始后不再有点击；已开始拖动的触摸没有长按，未设置 `onItemLongPress`
+   *      时也没有长按（iOS 只在代理实现了 `animatedItemViewDidLongPress:` 时开始长按），因此慢速按下仍是点击；平移只有在可能成为拖动时才开始：
+   *      处理过长按之后不开始，鼠标滚轮或触控板滚动不开始，仅在 `isDragEnabled` 时，且未被否决（`shouldBeginDrag` 在此处、识别之前询问）。
+   *      被拒绝的平移把触摸留给父 Scroll。
    */
   private cylJudgeGesture(info: GestureInfo, event: BaseGestureEvent): GestureJudgeResult {
     let refused: boolean = false;
     if (info.type === GestureControl.GestureType.CLICK) {
       refused = this.cylDragBegan;
     } else if (info.type === GestureControl.GestureType.LONG_PRESS_GESTURE) {
-      refused = this.cylDragBegan;
+      refused = this.cylDragBegan || this.onItemLongPress === undefined;
     } else if (info.type === GestureControl.GestureType.PAN_GESTURE) {
-      refused = this.isDragEnabled &&
-        (this.cylLongPressed || (event.axisVertical ?? 0) !== 0 || (event.axisHorizontal ?? 0) !== 0);
+      // [EN] The long press and the wheel first, so the veto is not asked for a pan that cannot be a drag. [CN] 先看长按与滚轮，使否决回调不会为不可能成为拖动的平移被询问。
+      this.cylDragAllowed = !this.cylLongPressed && (event.axisVertical ?? 0) === 0 && (event.axisHorizontal ?? 0) === 0 &&
+        this.cylDrag.allows(this.isDragEnabled, this.shouldBeginDrag);
+      refused = !this.cylDragAllowed;
     }
     return refused ? GestureJudgeResult.REJECT : GestureJudgeResult.CONTINUE;
   }
@@ -2418,6 +2429,8 @@ export struct CYLAnimatedItemView {
         .onAction(() => {
           if (this.cylEnabled() && this.onItemLongPress) {
             this.cylLongPressed = true;
+            // [EN] The long press takes the touch: the pressed look ends, as iOS cancels the control's touch. [CN] 长按接管触摸：按下外观结束，与 iOS 取消控件的触摸一致。
+            this.cylPressed = false;
             this.onItemLongPress();
           }
         })
@@ -2428,11 +2441,12 @@ export struct CYLAnimatedItemView {
           // [EN] A new drag starts at 0, not at the offset where the last one ended. An item that stays displaced because
           //      `dragMovesView` was switched off during a drag is left where it is until a drag moves the view again.
           // [CN] 新的拖动从 0 开始，而不是上一次结束时的偏移。因拖动期间关闭 `dragMovesView` 而停在偏移处的条目保持原位，直到某次拖动再次移动视图。
-          if (this.cylDrag.begin(this.isDragEnabled, this.shouldBeginDrag) && this.dragMovesView) {
+          if (this.cylDrag.begin(this.cylDragAllowed) && this.dragMovesView) {
             this.cylDragX = 0;
             this.cylDragY = 0;
             this.cylDragging = true;
           }
+          this.cylDragAllowed = false;
           if (this.cylDrag.active) {
             this.cylDragBegan = true;
             // [EN] The drag takes the touch: the pressed look ends, as iOS cancels the control's touch. [CN] 拖动接管触摸：按下外观结束，与 iOS 取消控件的触摸一致。

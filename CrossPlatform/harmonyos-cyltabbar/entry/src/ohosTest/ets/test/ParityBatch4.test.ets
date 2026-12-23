@@ -130,10 +130,10 @@ async function cylSwipeRight(driver: Driver, bounds: Rect, dx: number, distance:
 /**
  * [EN] `CYLAnimatedItemView.shouldBeginDrag` (veto) and `onItemDragEndWithCancel`. The page, the fixture page `testability/pages/ParityBatch4` of the ohosTest module (it shows the entry app's demo content in the test ability's window),
  *      counts what each item reports; this suite drags every item with the UI driver and reads the counts.
- *      The three cases with 'vertical swipe' in their title assert what iOS does with a parent scroll view; the two that expect the page to
- *      scroll may fail while the item's pan is always attached (not changed here). The system-cancelled path (the system cancels the gesture) is not covered here: no case presses HOME or another system key during a drag.
+ *      The three cases with 'vertical swipe' in their title assert what iOS does with a parent scroll view; the item's pan is judged before it is
+ *      recognised, so a swipe of an item whose drag is off or vetoed is expected to scroll the page (not run on an emulator yet). The system-cancelled path (the system cancels the gesture) is not covered here: no case presses HOME or another system key during a drag.
  * [CN] `CYLAnimatedItemView.shouldBeginDrag`（否决）与 `onItemDragEndWithCancel`。该页，即 ohosTest 模块的夹具页面 `testability/pages/ParityBatch4`（在测试 ability 的窗口中显示 entry 应用的演示内容），
- *      统计每个条目上报的内容；本套件用 UI 驱动拖动每个条目并读取计数。标题含 'vertical swipe' 的三个用例按 iOS 在父滚动视图中的行为断言；其中期望页面滚动的两个，在条目的平移手势始终挂载时（本次未改）可能失败。系统取消手势的路径不在此覆盖：没有任何用例在拖动期间按 HOME 或其他系统按键。
+ *      统计每个条目上报的内容；本套件用 UI 驱动拖动每个条目并读取计数。标题含 'vertical swipe' 的三个用例按 iOS 在父滚动视图中的行为断言；条目的平移在识别之前先经过判定，因此拖动未启用或被否决的条目上的滑动预期会滚动页面（尚未在模拟器上运行）。系统取消手势的路径不在此覆盖：没有任何用例在拖动期间按 HOME 或其他系统按键。
  */
 export default function parityBatch4Test() {
   describe('ParityBatch4', () => {
@@ -258,6 +258,18 @@ export default function parityBatch4Test() {
       await driver.delayMs(500);
       const tapped = await cylText(driver, 'cyl-p4-unset');
       cylExpect('a tap afterwards is reported', cylGrew(dragged, tapped, 'taps') === 1, `taps grew by ${cylGrew(dragged, tapped, 'taps')}`);
+      done();
+    });
+
+    it('a slow press on an item without onItemLongPress is a tap', 0, async (done: Function) => {
+      const driver = await cylFreshPage();
+      const item = await cylBounds(driver, 'cyl-p4-unset-item');
+      const before = await cylText(driver, 'cyl-p4-unset');
+      // [EN] Longer than a long press: iOS begins none without a long-press handler, so the release is a tap. [CN] 长于长按时间：没有长按处理时 iOS 不开始长按，因此抬起即为点击。
+      await driver.longClick(Math.round(item.left + 30), Math.round((item.top + item.bottom) / 2));
+      await driver.delayMs(600);
+      const after = await cylText(driver, 'cyl-p4-unset');
+      cylExpect('slow press: one tap, no drag', cylGrew(before, after, 'taps') === 1 && cylGrew(before, after, 'starts') === 0, `${before} -> ${after}`);
       done();
     });
 

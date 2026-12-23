@@ -278,6 +278,8 @@ export struct ParityBatch4Content {
 
         CYLAnimatedItemView({
           itemId: 'cyl-p4-gestures-item', itemTitle: CYLLocalizedString('P4 Gestures'), sizesToContent: true, isDragEnabled: true, accessoryText: 'X',
+          // [EN] A pressed colour, so a picture shows that the look ends when the long press is reported. [CN] 按下颜色，使画面能显示长按上报时按下外观结束。
+          itemHighlightedBackgroundColor: '#66FF9500',
           shouldBeginDrag: () => {
             this.gestures.asked += 1;
             this.refresh();
