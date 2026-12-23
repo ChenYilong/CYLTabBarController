@@ -74,7 +74,7 @@ extension CYLTabBarController {
                 first.alpha = 1
             }
         }
-        guard CYLConstants.isLiquidGlassActive() else {
+        guard CYLConstants.isLiquidGlassActive(), !isHandingTabsToUIKit else {
             return
         }
         // [EN] Liquid Glass reports the change here, not in a tap action (a tap and code both come here).
@@ -175,7 +175,7 @@ extension CYLTabBarController {
         }
         // [EN] Liquid Glass no longer uses tap actions: a tab selected in code is reported here.
         // [CN] 液态玻璃不再使用点击事件：代码切换的 Tab 在这里上报。
-        if selectedViewController?.cyl_isPlaceholder == true {
+        if selectedViewController?.cyl_isPlaceholder == true || isHandingTabsToUIKit {
             return
         }
         tabChanged(toSelectedIndex: selectedIndex, viewController: selected,

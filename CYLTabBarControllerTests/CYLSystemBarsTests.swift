@@ -7,7 +7,7 @@
 
 import XCTest
 import UIKit
-import CYLTabBarController
+@testable import CYLTabBarController
 
 /// [EN] A page with a fixed status bar style. [CN] 状态栏样式固定的页面。
 private final class CYLStatusBarStylePage: UIViewController {
@@ -308,12 +308,22 @@ final class CYLTabHandOverTests: XCTestCase {
 final class CYLReplacedTabsTests: XCTestCase {
 
     private var window: UIWindow?
+    private var recorder = CYLReplacedTabsRecorder()
 
     override func tearDown() {
         window?.isHidden = true
         window = nil
+        CYLUtils.liquidGlassActiveOverride = nil
         CYLPlusButton.remove()
         super.tearDown()
+    }
+
+    /// [EN] Both styles of the library. [CN] 库的两种样式。
+    private func eachStyle(_ body: (String) throws -> Void) rethrows {
+        for liquidGlass in [true, false] {
+            CYLUtils.liquidGlassActiveOverride = liquidGlass
+            try body(liquidGlass ? "liquid glass" : "classic")
+        }
     }
 
     private func pages(_ count: Int) -> [UIViewController] { (0..<count).map { _ in UIViewController() } }
@@ -326,89 +336,227 @@ final class CYLReplacedTabsTests: XCTestCase {
         RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.2))
     }
 
-    private func shownController(_ count: Int) -> CYLTabBarController {
+    private func show(_ controller: CYLTabBarController) {
         window?.isHidden = true
-        let controller = CYLTabBarController(viewControllers: pages(count), tabBarItemsAttributes: attributes(count))
         let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
         window.rootViewController = controller
         window.makeKeyAndVisible()
         self.window = window
         spin(controller)
+    }
+
+    /// [EN] On screen with `selected` chosen; reports are recorded from here on. [CN] 显示并选中 `selected`；从此开始记录上报。
+    private func shownController(_ count: Int, selected: Int = 0) -> CYLTabBarController {
+        let controller = CYLTabBarController(viewControllers: pages(count), tabBarItemsAttributes: attributes(count))
+        show(controller)
+        if selected > 0 {
+            controller.selectedIndex = selected
+            spin(controller)
+        }
+        recorder = CYLReplacedTabsRecorder()
+        controller.delegate = recorder
         return controller
     }
 
-    /// [EN] The bar, the selection, the one page on screen, then a tap on another tab. Without an application UIKit does not put
-    ///      the view of a tab other than the first into the window, also on a first assignment, so that is not asserted.
-    /// [CN] TabBar、选中项、唯一显示的页面，再点另一个 Tab。没有应用时 UIKit 不会把第一个以外 Tab 的 view 放进窗口（首次赋值也一样），
-    ///      因此不对此断言。
+    /// [EN] The bar, the selection and its highlight; for the first tab also the one page on screen (without an application
+    ///      UIKit does not put another tab's view into the window, also on a first assignment).
+    /// [CN] TabBar、选中项及其高亮；第一个 Tab 还检查唯一显示的页面（没有应用时 UIKit 不会把其他 Tab 的 view 放进窗口，首次赋值也一样）。
     private func check(_ controller: CYLTabBarController, items: Int, selected: Int, _ name: String) {
         spin(controller)
         XCTAssertEqual(controller.tabBar.items?.count, items, name)
         XCTAssertEqual(controller.selectedIndex, selected, name)
-        if selected == 0 {
+        if selected < 4 || (controller.viewControllers?.count ?? 0) <= 5 {
             XCTAssertTrue(controller.tabBar.selectedItem === controller.selectedViewController?.tabBarItem, "highlight, \(name)")
+        }
+        if selected == 0 {
             XCTAssertNotNil(controller.selectedViewController?.viewIfLoaded?.window, name)
             XCTAssertEqual((controller.viewControllers ?? []).filter { $0.viewIfLoaded?.window != nil }.count, 1, name)
         }
+    }
+
+    /// [EN] A tap on another tab changes the page. [CN] 点击另一个 Tab 会切换页面。
+    private func checkTap(_ controller: CYLTabBarController, _ name: String) throws {
         let tap = NSSelectorFromString("_didSelectButtonForItem:")
-        let target = selected == 1 ? 0 : 1
-        guard controller.tabBar.responds(to: tap), let tabs = controller.viewControllers,
-              let barItems = controller.tabBar.items, barItems.count > target else { return }
-        controller.tabBar.perform(tap, with: barItems[target])
+        let target = controller.selectedIndex == 1 ? 0 : 1
+        guard controller.tabBar.responds(to: tap) else { throw XCTSkip("UIKit's tap entry is not there on this iOS version") }
+        let tabs = try XCTUnwrap(controller.viewControllers, name)
+        let items = try XCTUnwrap(controller.tabBar.items, name)
+        XCTAssertGreaterThan(items.count, target, name)
+        controller.tabBar.perform(tap, with: items[target])
         spin(controller)
         XCTAssertTrue(controller.selectedViewController === tabs[target], "tap, \(name)")
     }
 
-    func testNewPagesAreOnTheBarAndTheFirstIsShown() {
-        for (before, after) in [(3, 3), (5, 3), (3, 5), (8, 3), (3, 8)] {
-            let controller = shownController(before)
-            controller.tabBarItemsAttributes = attributes(after)
-            controller.viewControllers = pages(after)
-            check(controller, items: min(after, 5), selected: 0, "\(before) to \(after)")
+    func testNewPagesAreOnTheBarAndKeepTheIndex() {
+        eachStyle { style in
+            for (before, selected, after, expected) in [(3, 0, 3, 0), (3, 2, 3, 2), (5, 4, 3, 0), (3, 1, 5, 1), (8, 0, 3, 0),
+                                                        (3, 2, 8, 2), (8, 6, 8, 6)] {
+                let name = "\(style), \(before) tab \(selected) to \(after)"
+                let controller = shownController(before, selected: selected)
+                controller.tabBarItemsAttributes = attributes(after)
+                controller.viewControllers = pages(after)
+                check(controller, items: min(after, 5), selected: expected, name)
+                XCTAssertEqual(recorder.selections, 0, name)
+                XCTAssertEqual(recorder.animatorRequests, 0, name)
+            }
         }
     }
 
     func testTheSamePagesAssignedAgainKeepTheSelectedPage() {
-        for (count, index) in [(3, 0), (3, 1), (8, 0), (8, 1)] {
-            let controller = shownController(count)
-            controller.selectedIndex = index
-            spin(controller)
-            let tabs = controller.viewControllers
-            controller.viewControllers = tabs
-            check(controller, items: min(count, 5), selected: index, "same \(count), tab \(index)")
+        eachStyle { style in
+            for (count, index) in [(1, 0), (3, 0), (3, 1), (3, 2), (8, 0), (8, 1), (8, 6)] {
+                let name = "\(style), same \(count), tab \(index)"
+                let controller = shownController(count, selected: index)
+                let tabs = controller.viewControllers
+                controller.viewControllers = tabs
+                check(controller, items: min(count, 5), selected: index, name)
+                XCTAssertEqual(recorder.selections, 0, name)
+                XCTAssertEqual(recorder.animatorRequests, 0, name)
+            }
         }
     }
 
-    func testReloadedTabsAreOnTheBar() {
-        let controller = shownController(3)
-        controller.reloadTabBarItems(withAttributes: attributes(3))
-        check(controller, items: 3, selected: 0, "reload")
+    func testAKeptPageThatMovesStaysSelected() {
+        eachStyle { style in
+            let controller = shownController(3, selected: 2)
+            let tabs = controller.viewControllers ?? []
+            controller.viewControllers = [tabs[2], tabs[0], tabs[1]]
+            check(controller, items: 3, selected: 0, "\(style), moved")
+            XCTAssertTrue(controller.selectedViewController === tabs[2], style)
+        }
     }
 
-    func testAssignedBeforeTheViewIsLoaded() {
-        window?.isHidden = true
-        let controller = CYLTabBarController(viewControllers: pages(3), tabBarItemsAttributes: attributes(3))
-        controller.viewControllers = pages(3)
-        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
-        window.rootViewController = controller
-        window.makeKeyAndVisible()
-        self.window = window
-        check(controller, items: 3, selected: 0, "before the view")
+    func testTabsAfterAClearedBarAreOnTheBar() {
+        eachStyle { style in
+            for empty in [nil, [UIViewController]()] {
+                for waits in [true, false] {
+                    let name = "\(style), \(empty == nil ? "nil" : "[]"), waits \(waits)"
+                    let controller = shownController(3)
+                    let old = controller.viewControllers ?? []
+                    controller.viewControllers = empty
+                    if waits {
+                        spin(controller)
+                    }
+                    controller.viewControllers = pages(3)
+                    check(controller, items: 3, selected: 0, name)
+                    controller.viewControllers = nil
+                    controller.viewControllers = old
+                    check(controller, items: 3, selected: 0, "\(name), same objects")
+                }
+            }
+            let controller = CYLTabBarController(viewControllers: pages(3), tabBarItemsAttributes: attributes(3))
+            controller.viewControllers = nil
+            controller.viewControllers = pages(3)
+            show(controller)
+            check(controller, items: 3, selected: 0, "\(style), cleared before the view")
+        }
+    }
+
+    func testAnAssignmentMadeWhileTabsAreInstalledWins() {
+        eachStyle { style in
+            let controller = shownController(3)
+            let inner = pages(2)
+            let page = CYLReplacedTabsLoadingPage()
+            page.onLoad = { [weak controller] in
+                controller?.tabBarItemsAttributes = self.attributes(2)
+                controller?.viewControllers = inner
+            }
+            controller.viewControllers = [page] + pages(2)
+            spin(controller)
+            XCTAssertTrue(page.isViewLoaded, style)
+            XCTAssertEqual(controller.viewControllers, inner, style)
+            XCTAssertEqual(controller.tabBar.items?.count, 2, style)
+        }
+    }
+
+    /// [EN] The test bundle has no animation engine, so the old tabs' animation entry is put in by hand.
+    /// [CN] 测试包没有动画引擎，因此手动放入旧 Tab 的动画记录。
+    func testReplacedTabsForgetTheOldAnimations() {
+        eachStyle { style in
+            let controller = shownController(3)
+            controller.cylPrivate.cylTabBarItemAnimationURLs().add(URL(fileURLWithPath: "/tmp/cyl-old.json"))
+            controller.cylPrivate.cylSetTabBarItemAnimationViewAdded(true)
+            controller.viewControllers = pages(3)
+            XCTAssertEqual(controller.cylPrivate.cylTabBarItemAnimationURLs().count, 0, style)
+        }
+    }
+
+    func testReplacingOneViewControllerKeepsTheBar() throws {
+        try eachStyle { style in
+            for (selected, replaced) in [(2, 2), (2, 0), (0, 1)] {
+                let name = "\(style), tab \(selected), replace \(replaced)"
+                let controller = shownController(3, selected: selected)
+                XCTAssertTrue(controller.replaceViewController(at: UInt(replaced), with: UIViewController()), name)
+                check(controller, items: 3, selected: selected, name)
+                try checkTap(controller, name)
+            }
+        }
+    }
+
+    func testReloadedTabsAreOnTheBar() throws {
+        try eachStyle { style in
+            for selected in [0, 2] {
+                let controller = shownController(3, selected: selected)
+                controller.reloadTabBarItems(withAttributes: attributes(3))
+                check(controller, items: 3, selected: selected, "\(style), reload, tab \(selected)")
+                try checkTap(controller, "\(style), reload")
+            }
+        }
+    }
+
+    func testAssignedBeforeTheViewIsLoaded() throws {
+        try eachStyle { style in
+            let controller = CYLTabBarController(viewControllers: pages(3), tabBarItemsAttributes: attributes(3))
+            controller.viewControllers = pages(3)
+            show(controller)
+            check(controller, items: 3, selected: 0, "\(style), before the view")
+            try checkTap(controller, "\(style), before the view")
+        }
     }
 
     /// [EN] With a plus button the bar has the items it had after the first assignment. [CN] 有 PlusButton 时，item 数量与首次赋值后相同。
     func testNewPagesWithAPlusButtonAreOnTheBar() {
         CYLReplacedTabsPlusButton.register()
-        for count in [2, 4] {
-            let controller = shownController(count)
-            let items = controller.tabBar.items?.count ?? 0
-            XCTAssertGreaterThan(items, 0, "first assignment, \(count)")
-            controller.viewControllers = pages(count)
-            spin(controller)
-            XCTAssertEqual(controller.tabBar.items?.count, items, "plus button, \(count)")
-            XCTAssertEqual(controller.selectedIndex, 0, "plus button, \(count)")
-            XCTAssertNotNil(controller.selectedViewController?.viewIfLoaded?.window, "plus button, \(count)")
+        eachStyle { style in
+            for count in [2, 4] {
+                for same in [false, true] {
+                    let name = "\(style), plus button, \(count), same \(same)"
+                    let controller = shownController(count)
+                    let items = controller.tabBar.items?.count ?? 0
+                    XCTAssertGreaterThan(items, 0, name)
+                    controller.viewControllers = same ? controller.viewControllers : pages(count)
+                    check(controller, items: items, selected: 0, name)
+                    XCTAssertEqual(recorder.selections, 0, name)
+                }
+            }
         }
+    }
+}
+
+/// [EN] Counts what an app's delegate receives. [CN] 统计 App 代理收到的调用。
+final class CYLReplacedTabsRecorder: NSObject, CYLTabBarControllerDelegate {
+    var selections = 0
+    var animatorRequests = 0
+
+    func tabBarController(_ tabBarController: CYLTabBarController, didSelect control: UIControl) {
+        selections += 1
+    }
+
+    func tabBarController(_ tabBarController: UITabBarController, animationControllerForTransitionFrom fromVC: UIViewController,
+                          to toVC: UIViewController) -> UIViewControllerAnimatedTransitioning? {
+        animatorRequests += 1
+        return nil
+    }
+}
+
+/// [EN] A page that does something when its view loads. [CN] view 加载时执行操作的页面。
+final class CYLReplacedTabsLoadingPage: UIViewController {
+    var onLoad: (() -> Void)?
+
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        onLoad?()
+        onLoad = nil
     }
 }
 

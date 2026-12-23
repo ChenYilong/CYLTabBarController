@@ -367,18 +367,49 @@ open class CYLTabBarController: UITabBarController, CYLTabBarControllerDelegate,
     ///      UIKit reads the property to build the list it selects from. FlatDesign does not use it.
     /// [CN] `cylHandToUIKit` 执行期间（经典样式与液态玻璃），`viewControllers` 返回 UIKit 自己的列表：UIKit 读取该属性来生成
     ///      它用于选中的列表。扁平样式不使用它。
-    private var isHandingTabsToUIKit = false
+    private(set) var isHandingTabsToUIKit = false
+
+    /// [EN] CYL's own list, also while `viewControllers` answers UIKit's. [CN] CYL 自己的数组，`viewControllers` 返回 UIKit 列表期间也不变。
+    var cylStoredTabs: [UIViewController] { storedViewControllers ?? [] }
+
+    /// [EN] UIKit's list was cleared and not yet filled again, e.g. after `viewControllers = nil`: the next tabs have to be
+    ///      handed over. [CN] UIKit 的列表已清空且尚未重新填充（例如 `viewControllers = nil` 之后）：下一组 Tab 需要交给 UIKit。
+    var cylUIKitTabsWereCleared = false
+
+    /// [EN] Counts the assignments, so one made while another one runs wins. [CN] 赋值计数：赋值过程中发生的新赋值优先。
+    var cylTabsGeneration = 0
+
+    /// [EN] Tabs assigned while UIKit was taking the previous ones (e.g. from a page's `viewDidLoad`): UIKit cannot take a
+    ///      second list meanwhile, so they are installed right after. [CN] UIKit 接收上一组 Tab 期间赋的值（例如在页面的
+    ///      `viewDidLoad` 中）：UIKit 此时无法接收第二个列表，因此随后立即安装。
+    var cylPendingTabs: [UIViewController]??
+
+    /// [EN] Runs `change` without reporting a selection (`didSelect`, sound, haptic, animation): the library's own
+    ///      selections while it installs tabs are not the user's. [CN] 执行 `change` 期间不上报选中（`didSelect`、声音、触感、动画）：
+    ///      库在安装 Tab 时做出的选中并非用户操作。
+    func cylWithoutSelectionReports(_ change: () -> Void) {
+        let wasHanding = isHandingTabsToUIKit
+        isHandingTabsToUIKit = true
+        defer { isHandingTabsToUIKit = wasHanding }
+        change()
+    }
 
     /// [EN] `-setViewControllers:animated:` of UITabBarController. UIKit must read its own list here: with more than five tabs
     ///      `viewControllers` used to answer nil during this call, UIKit built an empty list from it, and refusing a tab tap
     ///      then crashed with "Attempt to select tab ... that is not in the current tabs" (iOS 26, seen on 26.5).
     /// [CN] 调用 UITabBarController 的 `-setViewControllers:animated:`。此时 UIKit 必须读到它自己的列表：超过五个 Tab 时，
     ///      `viewControllers` 在调用期间曾返回 nil，UIKit 据此生成空列表，之后拒绝一次 Tab 点击就会崩溃（iOS 26，在 26.5 上出现）。
+    /// [EN] UIKit keeps the selected index when the selected controller leaves the list: select that index among private empty
+    ///      controllers, and the tabs handed over next show their page there, without another page appearing first.
+    /// [CN] 选中的控制器离开列表时 UIKit 保留下标：先在私有空控制器中选中该下标，随后交给 UIKit 的 Tab 直接显示该位置的页面，
+    ///      不会先显示其他页面。
+    func cylSelectInUIKitBeforeHandOver(_ index: Int, of count: Int) {
+        cylHandToUIKit((0..<count).map { _ in UIViewController() })
+        cylWithoutSelectionReports { super.selectedIndex = index }
+    }
+
     func cylHandToUIKit(_ tabs: [UIViewController]?) {
-        let wasHanding = isHandingTabsToUIKit
-        isHandingTabsToUIKit = true
-        defer { isHandingTabsToUIKit = wasHanding }
-        super.setViewControllers(tabs, animated: false)
+        cylWithoutSelectionReports { super.setViewControllers(tabs, animated: false) }
     }
 
     open override var selectedViewController: UIViewController? {
