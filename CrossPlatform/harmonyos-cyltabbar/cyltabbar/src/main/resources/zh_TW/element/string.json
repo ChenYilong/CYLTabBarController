@@ -6,7 +6,7 @@
     },
     {
       "name": "cyl_l10n_4877a2d7445a",
-      "value": "「Photo」會開啟對話框（cyl_customActionTabBarItemIdentifiers）"
+      "value": "「照片」開啟對話框（cyl_customActionTabBarItemIdentifiers）"
     },
     {
       "name": "cyl_l10n_3db7915399e4",
@@ -50,7 +50,7 @@
     },
     {
       "name": "cyl_l10n_d8c1c15ce56e",
-      "value": "8 個 Tab，不使用系統「More」"
+      "value": "不使用系統「更多」的 8 個 Tab"
     },
     {
       "name": "cyl_l10n_11c10e292292",
@@ -58,7 +58,7 @@
     },
     {
       "name": "cyl_l10n_8cda9dc1808b",
-      "value": "「Me」上方的 NEW 氣泡；「Photo」會開啟對話框"
+      "value": "「我的」上方的 NEW 氣泡；「照片」開啟對話框"
     },
     {
       "name": "cyl_l10n_520903e2943f",
@@ -66,11 +66,11 @@
     },
     {
       "name": "cyl_l10n_3bace5e10a4d",
-      "value": "模擬主控台發佈面板與徽章；App 在擷取並啟用後才會改變（hilog 標籤 CYLRemoteConfigDemo）"
+      "value": "模擬主控台發佈外觀與標記；App 擷取並啟用後才會改變（hilog 標籤 CYLRemoteConfigDemo）"
     },
     {
       "name": "cyl_l10n_a98c65483139",
-      "value": "以灰色氣泡取代紅色徽章"
+      "value": "以灰色氣泡取代紅色標記"
     },
     {
       "name": "cyl_l10n_257bf516aa1c",
@@ -86,7 +86,7 @@
     },
     {
       "name": "cyl_l10n_b6f1993bad40",
-      "value": "每個 Tab 中有一個導覽堆疊（cyl_pushViewController）"
+      "value": "每個 Tab 各有導覽堆疊（cyl_pushViewController）"
     },
     {
       "name": "cyl_l10n_2772a4c5e4ef",
@@ -106,7 +106,7 @@
     },
     {
       "name": "cyl_l10n_c1611f86d3e2",
-      "value": "無障礙識別碼"
+      "value": "輔助使用識別碼"
     },
     {
       "name": "cyl_l10n_b4b30fbcfef1",
@@ -118,7 +118,7 @@
     },
     {
       "name": "cyl_l10n_7909cbcacd91",
-      "value": "加入特殊提醒氣泡"
+      "value": "新增特殊提醒氣泡"
     },
     {
       "name": "cyl_l10n_d6b6b668dbca",
@@ -154,11 +154,11 @@
     },
     {
       "name": "cyl_l10n_5c7d39f4788e",
-      "value": "ArkUI 系統 TabBar 上的徽章"
+      "value": "ArkUI 系統 TabBar 上的標記"
     },
     {
       "name": "cyl_l10n_972e73b7a882",
-      "value": "基本"
+      "value": "基礎"
     },
     {
       "name": "cyl_l10n_6b2186414c82",
@@ -210,7 +210,7 @@
     },
     {
       "name": "cyl_l10n_b29f568d29e4",
-      "value": "類似系統樣式的 CYLTabBarController"
+      "value": "類系統樣式的 CYLTabBarController"
     },
     {
       "name": "cyl_l10n_cd688ebb6b02",
@@ -222,7 +222,7 @@
     },
     {
       "name": "cyl_l10n_2cdd6778c245",
-      "value": "預設索引不是 0 的 CYLTabBarController"
+      "value": "預設索引不為零的 CYLTabBarController"
     },
     {
       "name": "cyl_l10n_8795570ddeef",
@@ -242,11 +242,11 @@
     },
     {
       "name": "cyl_l10n_d7c01888e55e",
-      "value": "CYLTabBarSVGAFilePath：選取時播放一次，未選取時顯示第一幀"
+      "value": "CYLTabBarSVGAFilePath：選取時播放一次，未選取時顯示第一格"
     },
     {
       "name": "cyl_l10n_42d511125bc0",
-      "value": "CYLTabBarStyleTypeFlatDesign；「Photo」會開啟對話框"
+      "value": "CYLTabBarStyleTypeFlatDesign；「照片」開啟對話框"
     },
     {
       "name": "cyl_l10n_132201f60522",
@@ -278,7 +278,7 @@
     },
     {
       "name": "cyl_l10n_db935bb665e4",
-      "value": "加號按鈕兩側置中的 Tab"
+      "value": "圍繞 PlusButton 置中的 Tab"
     },
     {
       "name": "cyl_l10n_fa3d06c1b1e9",
@@ -290,7 +290,7 @@
     },
     {
       "name": "cyl_l10n_2fa71c1554bb",
-      "value": "在所有系統版本上使用經典設計"
+      "value": "所有系統皆為經典設計"
     },
     {
       "name": "cyl_l10n_5adb0dc263ad",
@@ -306,7 +306,7 @@
     },
     {
       "name": "cyl_l10n_f13fc5d66d83",
-      "value": "控制器讀數、對齊、邊距、附加圖示尺寸、圖示隱藏、拖曳否決、停止與最後一幀"
+      "value": "控制器讀數、對齊、邊距、附加圖示尺寸、圖示隱藏、拖曳否決、停止與最後一格"
     },
     {
       "name": "cyl_l10n_158b3b19e868",
@@ -314,11 +314,11 @@
     },
     {
       "name": "cyl_l10n_c2e2cd95f613",
-      "value": "自訂按鈕的點按動作"
+      "value": "自訂按鈕點擊動作"
     },
     {
       "name": "cyl_l10n_856d69b5240b",
-      "value": "一般 Tab 的自訂動作"
+      "value": "一般 Tab 上的自訂動作"
     },
     {
       "name": "cyl_l10n_4d242c36821c",
@@ -334,7 +334,7 @@
     },
     {
       "name": "cyl_l10n_e640e342997e",
-      "value": "自訂點按"
+      "value": "自訂點擊"
     },
     {
       "name": "cyl_l10n_a4b0a56bfbc7",
@@ -370,7 +370,7 @@
     },
     {
       "name": "cyl_l10n_55764e20aada",
-      "value": "按兩下：%@（%@）"
+      "value": "雙擊：%@（%@）"
     },
     {
       "name": "cyl_l10n_e4858945d500",
@@ -378,23 +378,23 @@
     },
     {
       "name": "cyl_l10n_1df2c55ec760",
-      "value": "拖移：不否決"
+      "value": "拖曳：不否決"
     },
     {
       "name": "cyl_l10n_39c31443f9a8",
-      "value": "拖移：未啟用"
+      "value": "拖曳：未啟用"
     },
     {
       "name": "cyl_l10n_93e8fa2a60f2",
-      "value": "拖移：shouldBeginDrag 傳回 false"
+      "value": "拖曳：shouldBeginDrag 傳回 false"
     },
     {
       "name": "cyl_l10n_f58fbf4cca17",
-      "value": "拖移：shouldBeginDrag 擲出例外"
+      "value": "拖曳：shouldBeginDrag 拋出例外"
     },
     {
       "name": "cyl_l10n_f567a884b989",
-      "value": "拖移：shouldBeginDrag 傳回 true"
+      "value": "拖曳：shouldBeginDrag 傳回 true"
     },
     {
       "name": "cyl_l10n_f394b53ef85c",
@@ -402,7 +402,7 @@
     },
     {
       "name": "cyl_l10n_cfaf68847ee6",
-      "value": "邊緣內距"
+      "value": "邊緣間距"
     },
     {
       "name": "cyl_l10n_484afb8d54ec",
@@ -418,11 +418,11 @@
     },
     {
       "name": "cyl_l10n_8dacd7376ec1",
-      "value": "8 個 Tab 使用液態玻璃"
+      "value": "八個 Tab 的液態玻璃"
     },
     {
       "name": "cyl_l10n_7a4ec7db1170",
-      "value": "8 個 Tab，佔滿寬度"
+      "value": "八個 Tab，全寬"
     },
     {
       "name": "cyl_l10n_f210e321d18e",
@@ -430,7 +430,7 @@
     },
     {
       "name": "cyl_l10n_58320f479fc5",
-      "value": "點按任一 Tab 都會彈跳"
+      "value": "點擊任一 Tab 都會彈跳"
     },
     {
       "name": "cyl_l10n_f2d6d91e4607",
@@ -514,7 +514,7 @@
     },
     {
       "name": "cyl_l10n_396dbd898af9",
-      "value": "圖示算繪模式（#787）"
+      "value": "圖示渲染模式（#787）"
     },
     {
       "name": "cyl_l10n_7401a8e0f00c",
@@ -522,7 +522,7 @@
     },
     {
       "name": "cyl_l10n_f42801cd5023",
-      "value": "點按時圖示縮小後復原"
+      "value": "點擊時圖示縮小後復原"
     },
     {
       "name": "cyl_l10n_f55fc8eff580",
@@ -530,7 +530,7 @@
     },
     {
       "name": "cyl_l10n_c6b4bec53be2",
-      "value": "不規則形狀"
+      "value": "不規則"
     },
     {
       "name": "cyl_l10n_1c30da3d8d41",
@@ -566,7 +566,7 @@
     },
     {
       "name": "cyl_l10n_84d5ae019cf8",
-      "value": "僅限液態玻璃"
+      "value": "僅液態玻璃"
     },
     {
       "name": "cyl_l10n_4bafcbf649a8",
@@ -578,7 +578,7 @@
     },
     {
       "name": "cyl_l10n_a51f4847a6f3",
-      "value": "帶徽章的液態玻璃"
+      "value": "帶標記的液態玻璃"
     },
     {
       "name": "cyl_l10n_c3c1379e0a46",
@@ -618,7 +618,7 @@
     },
     {
       "name": "cyl_l10n_3dd15ab45544",
-      "value": "只播放一次的 Lottie 條目"
+      "value": "只播放一次的 Lottie 項目"
     },
     {
       "name": "cyl_l10n_0baac688596e",
@@ -662,15 +662,15 @@
     },
     {
       "name": "cyl_l10n_d78b81c85e40",
-      "value": "缺少檔案的項目"
+      "value": "檔案不存在的項目"
     },
     {
       "name": "cyl_l10n_edf70dc5a1c1",
-      "value": "自訂樣式與系統樣式項目混合"
+      "value": "混合自訂樣式與系統項目"
     },
     {
       "name": "cyl_l10n_9071345e23e8",
-      "value": "8 個 Tab 的自訂與系統項目混合"
+      "value": "混合自訂樣式與系統項目，8 個 Tab"
     },
     {
       "name": "cyl_l10n_d3da97e2d9ae",
@@ -678,7 +678,7 @@
     },
     {
       "name": "cyl_l10n_a9abe051f1ea",
-      "value": "8 個 Tab 的 More 編輯"
+      "value": "8 個 Tab 的編輯更多"
     },
     {
       "name": "cyl_l10n_0d261c8769ba",
@@ -762,11 +762,11 @@
     },
     {
       "name": "cyl_l10n_6fa296e11172",
-      "value": "開啟：關"
+      "value": "展開：關"
     },
     {
       "name": "cyl_l10n_920cb18a1e71",
-      "value": "開啟：開"
+      "value": "展開：開"
     },
     {
       "name": "cyl_l10n_287e78fd65af",
@@ -810,7 +810,7 @@
     },
     {
       "name": "cyl_l10n_7cc8679f804b",
-      "value": "項目圖片變更後的加號替身"
+      "value": "項目圖片變更後的 PlusButton 替身"
     },
     {
       "name": "cyl_l10n_41b77539cc64",
@@ -822,7 +822,7 @@
     },
     {
       "name": "cyl_l10n_29de5549ea6d",
-      "value": "已點按「發佈」（%@）"
+      "value": "已點擊「發佈」（%@）"
     },
     {
       "name": "cyl_l10n_9a1d72fdd764",
@@ -894,7 +894,7 @@
     },
     {
       "name": "cyl_l10n_8f29fc387452",
-      "value": "遠端設定（面板示範）"
+      "value": "遠端設定（換膚示範）"
     },
     {
       "name": "cyl_l10n_544bc7d752ad",
@@ -918,7 +918,7 @@
     },
     {
       "name": "cyl_l10n_251f28c83b2b",
-      "value": "靜止進度、最後一幀、暫停 / 恢復、倒數計時、角標空間、玻璃透明度與堆疊分隔線"
+      "value": "靜止進度、最後一格、暫停 / 恢復、倒數計時、標記空間、玻璃透明度與堆疊分隔線"
     },
     {
       "name": "cyl_l10n_92b09c7c48c5",
@@ -1046,7 +1046,7 @@
     },
     {
       "name": "cyl_l10n_3d1f85c2c483",
-      "value": "建議點按"
+      "value": "提示點擊"
     },
     {
       "name": "cyl_l10n_76a3711d5432",
@@ -1058,7 +1058,7 @@
     },
     {
       "name": "cyl_l10n_c7ed6766b47e",
-      "value": "帶「More」的系統 TabBar"
+      "value": "帶「更多」的系統 TabBar"
     },
     {
       "name": "cyl_l10n_28cbf33cd2d5",
@@ -1118,7 +1118,7 @@
     },
     {
       "name": "cyl_l10n_2c46beda5067",
-      "value": "點按時圖示跳動，徽章彈跳"
+      "value": "點擊時圖示跳動，標記彈跳"
     },
     {
       "name": "cyl_l10n_7c4aecba91c3",
@@ -1126,11 +1126,11 @@
     },
     {
       "name": "cyl_l10n_0bcecd5c01ec",
-      "value": "選單按鈕（menu_button.riv，isOpen）開啟與關閉循環播放，以及 PAG 檔案的原色與著色"
+      "value": "選單按鈕（menu_button.riv，isOpen）在循環播放開與關時的效果，以及 PAG 檔案的原色與著色"
     },
     {
       "name": "cyl_l10n_f6204de604b2",
-      "value": "中間的 Tab 每 3 秒跳動一次，直到被選取"
+      "value": "中間的 Tab 每 3 秒脈動一次，直到被選取"
     },
     {
       "name": "cyl_l10n_48740e1a57dd",
@@ -1142,7 +1142,7 @@
     },
     {
       "name": "cyl_l10n_1ebb68cb2c8a",
-      "value": "在 CYLTabBarController 上顯示同樣的徽章"
+      "value": "CYLTabBarController 上的相同標記"
     },
     {
       "name": "cyl_l10n_9b6633b75bf2",
@@ -1150,7 +1150,7 @@
     },
     {
       "name": "cyl_l10n_63037c7fc2bd",
-      "value": "三個 Tab；佔滿寬度"
+      "value": "三個 Tab；全寬"
     },
     {
       "name": "cyl_l10n_a4ffdcf0dc1f",
@@ -1162,11 +1162,11 @@
     },
     {
       "name": "cyl_l10n_d3958b630b25",
-      "value": "UIKit 的「More」控制器"
+      "value": "UIKit 的「更多」控制器"
     },
     {
       "name": "cyl_l10n_fdabd6c28fa3",
-      "value": "UIKit 的「More」編輯器"
+      "value": "UIKit 的「更多」編輯器"
     },
     {
       "name": "cyl_l10n_0c008dad7670",
@@ -1202,7 +1202,7 @@
     },
     {
       "name": "cyl_l10n_807b47d2ae75",
-      "value": "第三個條目：只播放一次，動畫結束時顯示圖片"
+      "value": "第三個項目：只播放一次，動畫結束時顯示圖片"
     },
     {
       "name": "cyl_l10n_b09bf821b296",
@@ -1242,7 +1242,7 @@
     },
     {
       "name": "cyl_l10n_94dd28bea874",
-      "value": "animationReady（缺少的檔案）"
+      "value": "animationReady（不存在的檔案）"
     },
     {
       "name": "cyl_l10n_1e9cd08e520f",
@@ -1302,7 +1302,7 @@
     },
     {
       "name": "cyl_l10n_bd5db79767fb",
-      "value": "對照組：拖移開始時的標題左緣（px）"
+      "value": "對照組：拖曳開始時的標題左緣（px）"
     },
     {
       "name": "cyl_l10n_84f65e5aace4",
@@ -1326,7 +1326,7 @@
     },
     {
       "name": "cyl_l10n_9874ae02d86b",
-      "value": "cyl_itemEdgeInsets 讓 Tab 靠攏加號按鈕"
+      "value": "cyl_itemEdgeInsets 讓 Tab 靠攏 PlusButton"
     },
     {
       "name": "cyl_l10n_2306a585ae00",
@@ -1386,19 +1386,19 @@
     },
     {
       "name": "cyl_l10n_22bc72eccb53",
-      "value": "dragMovesView 為 false（對照組）：項目會回報拖移但不移動"
+      "value": "dragMovesView 為 false（對照組）：項目會回報拖曳但不移動"
     },
     {
       "name": "cyl_l10n_8dc15683ebc8",
-      "value": "dragMovesView 為 true 但未啟用 isDragEnabled：不會開始拖移"
+      "value": "dragMovesView 為 true 但未啟用 isDragEnabled：不會開始拖曳"
     },
     {
       "name": "cyl_l10n_9711f8bd180a",
-      "value": "dragMovesView：將項目向右拖移；項目會跟隨手指並在放開後彈回"
+      "value": "dragMovesView：將項目向右拖曳；項目會跟隨手指並在放開後彈回"
     },
     {
       "name": "cyl_l10n_83e5bb1d485f",
-      "value": "已結束的拖移"
+      "value": "已結束的拖曳"
     },
     {
       "name": "cyl_l10n_ad69929fa7fd",
@@ -1430,19 +1430,19 @@
     },
     {
       "name": "cyl_l10n_5b949ba41c6e",
-      "value": "內距 0"
+      "value": "邊距 0"
     },
     {
       "name": "cyl_l10n_6ee06da4849b",
-      "value": "內距 8 / 16"
+      "value": "邊距 8 / 16"
     },
     {
       "name": "cyl_l10n_b0902bd78126",
-      "value": "有內距的項目，接著是沒有內距的相同項目：寬 高（px）"
+      "value": "有邊距的項目，接著是沒有邊距的相同項目：寬 高（px）"
     },
     {
       "name": "cyl_l10n_963dec1bf61f",
-      "value": "有內距 寬 / 高（px）"
+      "value": "有邊距 寬 / 高（px）"
     },
     {
       "name": "cyl_l10n_324025a89515",
@@ -1474,23 +1474,23 @@
     },
     {
       "name": "cyl_l10n_a56e7668d18a",
-      "value": "鴻蒙上不適用：ArkUI Tabs 沒有自動的「More」Tab；請見「8 tabs without the system More」"
+      "value": "鴻蒙上不適用：ArkUI Tabs 沒有自動的「更多」Tab；請見「不使用系統『更多』的 8 個 Tab」"
     },
     {
       "name": "cyl_l10n_30c09290c83c",
-      "value": "鴻蒙上不適用：「More」編輯器（Edit、拖移、Done）是 UIKit API"
+      "value": "鴻蒙上不適用：「更多」編輯器（編輯、拖移、完成）是 UIKit API"
     },
     {
       "name": "cyl_l10n_e31b1bc902ce",
-      "value": "鴻蒙上不適用：該替身是因為 UIKit 會重建液態玻璃 TabBar；ArkUI 會原地更新加號按鈕"
+      "value": "鴻蒙上不適用：該替身是因為 UIKit 會重建液態玻璃 TabBar；ArkUI 會原地更新 PlusButton"
     },
     {
       "name": "cyl_l10n_e366b80e6a3b",
-      "value": "尚未拖移"
+      "value": "尚未拖曳"
     },
     {
       "name": "cyl_l10n_007ef4f1459a",
-      "value": "沒有 shouldBeginDrag：拖移開始"
+      "value": "沒有 shouldBeginDrag：拖曳開始"
     },
     {
       "name": "cyl_l10n_ab092a2fbb46",
@@ -1506,11 +1506,11 @@
     },
     {
       "name": "cyl_l10n_6af66fab7dbc",
-      "value": "每個項目只設定一個內距，其餘為 0：上 40、下 40、左 20、右 20（該側的間距大於另一側）"
+      "value": "每個項目只設定一個邊距，其餘為 0：上 40、下 40、左 20、右 20（該側的間距大於另一側）"
     },
     {
       "name": "cyl_l10n_396d0b4182a1",
-      "value": "控制器上父元件可讀取的條目狀態"
+      "value": "控制器上父元件可讀取的項目狀態"
     },
     {
       "name": "cyl_l10n_ac7938d40cfc",
@@ -1526,7 +1526,7 @@
     },
     {
       "name": "cyl_l10n_1d1283a42277",
-      "value": "無內距 寬 / 高（px）"
+      "value": "無邊距 寬 / 高（px）"
     },
     {
       "name": "cyl_l10n_636ceb20a87b",
@@ -1566,15 +1566,15 @@
     },
     {
       "name": "cyl_l10n_720470c4e021",
-      "value": "shouldBeginDrag 傳回 false：拖移被阻止"
+      "value": "shouldBeginDrag 傳回 false：拖曳被阻止"
     },
     {
       "name": "cyl_l10n_d247c4c7dff7",
-      "value": "shouldBeginDrag 傳回 true：拖移開始"
+      "value": "shouldBeginDrag 傳回 true：拖曳開始"
     },
     {
       "name": "cyl_l10n_eab5d809e07b",
-      "value": "shouldBeginDrag 擲出例外：拖移被阻止"
+      "value": "shouldBeginDrag 拋出例外：拖曳被阻止"
     },
     {
       "name": "cyl_l10n_c15c45f2f8db",
@@ -1626,11 +1626,11 @@
     },
     {
       "name": "cyl_l10n_3b24f32421d6",
-      "value": "同樣的四個內距分別用於各自的標題：到每一邊的間距依邊而異（左 / 右 / 上 / 下）"
+      "value": "同樣的四個邊距用在一個有自己標題的項目上：標題到各邊的間距都不同（左 / 右 / 上 / 下）"
     },
     {
       "name": "cyl_l10n_d0cc070b9d9e",
-      "value": "本頁設定給各項目的數值（vp）：項目寬度、內距 上 / 下 / 左 / 右、附加圖示 寬 / 高 / 小、單側內距 上 / 左"
+      "value": "本頁設定給各項目的數值（vp）：項目寬度、邊距 上 / 下 / 左 / 右、附加圖示 寬 / 高 / 小、單側邊距 上 / 左"
     },
     {
       "name": "cyl_l10n_5b912b882efd",

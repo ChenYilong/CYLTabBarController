@@ -6,11 +6,11 @@
     },
     {
       "name": "cyl_l10n_4877a2d7445a",
-      "value": "‏\"Photo\" تفتح مربع حوار (cyl_customActionTabBarItemIdentifiers)"
+      "value": "«صورة» تفتح مربع حوار (cyl_customActionTabBarItemIdentifiers)"
     },
     {
       "name": "cyl_l10n_3db7915399e4",
-      "value": "‏#tint=title وأيقونة تبويب ثابتة #tint=#RRGGBBAA&darkTint=#RRGGBBAA"
+      "value": "‏‎#tint=title‏، وأيقونة تبويب بلون ثابت ‎#tint=#RRGGBBAA&darkTint=#RRGGBBAA"
     },
     {
       "name": "cyl_l10n_bffed61338ea",
@@ -50,7 +50,7 @@
     },
     {
       "name": "cyl_l10n_d8c1c15ce56e",
-      "value": "ثماني علامات تبويب دون \"More\" الخاصة بالنظام"
+      "value": "8 علامات تبويب بدون «المزيد» من النظام"
     },
     {
       "name": "cyl_l10n_11c10e292292",
@@ -58,7 +58,7 @@
     },
     {
       "name": "cyl_l10n_8cda9dc1808b",
-      "value": "فقاعة NEW فوق \"Me\"؛ \"Photo\" تفتح مربع حوار"
+      "value": "فقاعة NEW فوق «أنا»؛ «صورة» تفتح مربع حوار"
     },
     {
       "name": "cyl_l10n_520903e2943f",
@@ -70,11 +70,11 @@
     },
     {
       "name": "cyl_l10n_a98c65483139",
-      "value": "فقاعة رمادية بدلاً من الشارة الحمراء"
+      "value": "فقاعة رمادية بدلًا من الشارة الحمراء"
     },
     {
       "name": "cyl_l10n_257bf516aa1c",
-      "value": "زر أكبر في الوسط"
+      "value": "زر أكبر في المنتصف"
     },
     {
       "name": "cyl_l10n_f76391cdec21",
@@ -106,7 +106,7 @@
     },
     {
       "name": "cyl_l10n_c1611f86d3e2",
-      "value": "معرّفات تسهيل الاستخدام"
+      "value": "معرّفات إمكانية الوصول"
     },
     {
       "name": "cyl_l10n_b4b30fbcfef1",
@@ -122,7 +122,7 @@
     },
     {
       "name": "cyl_l10n_d6b6b668dbca",
-      "value": "الحركة"
+      "value": "حركة"
     },
     {
       "name": "cyl_l10n_4d3d8ce4d921",
@@ -210,7 +210,7 @@
     },
     {
       "name": "cyl_l10n_b29f568d29e4",
-      "value": "‏CYLTabBarController بنمط يشبه النظام"
+      "value": "‏CYLTabBarController بنمط النظام"
     },
     {
       "name": "cyl_l10n_cd688ebb6b02",
@@ -218,7 +218,7 @@
     },
     {
       "name": "cyl_l10n_163a883501c3",
-      "value": "‏CYLTabBarController مع الزجاج السائل"
+      "value": "‏CYLTabBarController مع Liquid Glass"
     },
     {
       "name": "cyl_l10n_2cdd6778c245",
@@ -246,7 +246,7 @@
     },
     {
       "name": "cyl_l10n_42d511125bc0",
-      "value": "‏CYLTabBarStyleTypeFlatDesign؛ \"Photo\" تفتح مربع حوار"
+      "value": "‏CYLTabBarStyleTypeFlatDesign؛ «صورة» تفتح مربع حوار"
     },
     {
       "name": "cyl_l10n_132201f60522",
@@ -290,7 +290,7 @@
     },
     {
       "name": "cyl_l10n_2fa71c1554bb",
-      "value": "التصميم الكلاسيكي على كل إصدارات النظام"
+      "value": "التصميم الكلاسيكي على كل الأنظمة"
     },
     {
       "name": "cyl_l10n_5adb0dc263ad",
@@ -398,7 +398,7 @@
     },
     {
       "name": "cyl_l10n_f394b53ef85c",
-      "value": "لكل علامة تبويب id cyl-tab-<identifier> وتسمية لقارئ الشاشة"
+      "value": "لكل علامة تبويب معرّف cyl-tab-<identifier>‎ وتسمية لقارئ الشاشة"
     },
     {
       "name": "cyl_l10n_cfaf68847ee6",
@@ -418,7 +418,7 @@
     },
     {
       "name": "cyl_l10n_8dacd7376ec1",
-      "value": "ثماني علامات تبويب بالزجاج السائل"
+      "value": "ثماني علامات تبويب مع Liquid Glass"
     },
     {
       "name": "cyl_l10n_7a4ec7db1170",
@@ -426,7 +426,7 @@
     },
     {
       "name": "cyl_l10n_f210e321d18e",
-      "value": "التضمين"
+      "value": "تضمين"
     },
     {
       "name": "cyl_l10n_58320f479fc5",
@@ -534,7 +534,7 @@
     },
     {
       "name": "cyl_l10n_1c30da3d8d41",
-      "value": "المشكلة #472: تفتح علامة التبويب الخامسة قائمة بالصفحات الأخرى"
+      "value": "‏Issue #472: تفتح علامة التبويب الخامسة قائمة بالصفحات الأخرى"
     },
     {
       "name": "cyl_l10n_7d74f3b92b19",
@@ -566,19 +566,19 @@
     },
     {
       "name": "cyl_l10n_84d5ae019cf8",
-      "value": "الزجاج السائل فقط"
+      "value": "‏Liquid Glass فقط"
     },
     {
       "name": "cyl_l10n_4bafcbf649a8",
-      "value": "متانة الزجاج السائل"
+      "value": "متانة Liquid Glass"
     },
     {
       "name": "cyl_l10n_9a654410695b",
-      "value": "الزجاج السائل مع 8 علامات تبويب"
+      "value": "‏Liquid Glass مع 8 علامات تبويب"
     },
     {
       "name": "cyl_l10n_a51f4847a6f3",
-      "value": "الزجاج السائل مع الشارات"
+      "value": "‏Liquid Glass مع الشارات"
     },
     {
       "name": "cyl_l10n_c3c1379e0a46",
@@ -630,7 +630,7 @@
     },
     {
       "name": "cyl_l10n_2bee839cfcfa",
-      "value": "أيقونات Lottie تعمل عند التحديد"
+      "value": "أيقونات علامات تبويب Lottie تُشغَّل عند التحديد"
     },
     {
       "name": "cyl_l10n_f035e7141338",
@@ -666,11 +666,11 @@
     },
     {
       "name": "cyl_l10n_edf70dc5a1c1",
-      "value": "مزج العناصر المنسّقة وعناصر النظام"
+      "value": "مزج عناصر مخصصة وعناصر النظام"
     },
     {
       "name": "cyl_l10n_9071345e23e8",
-      "value": "مزج العناصر المنسّقة وعناصر النظام مع 8 علامات تبويب"
+      "value": "مزج عناصر مخصصة وعناصر النظام مع 8 علامات تبويب"
     },
     {
       "name": "cyl_l10n_d3da97e2d9ae",
@@ -678,7 +678,7 @@
     },
     {
       "name": "cyl_l10n_a9abe051f1ea",
-      "value": "تحرير \"More\" مع 8 علامات تبويب"
+      "value": "تحرير «المزيد» مع 8 علامات تبويب"
     },
     {
       "name": "cyl_l10n_0d261c8769ba",
@@ -702,11 +702,11 @@
     },
     {
       "name": "cyl_l10n_29e09f6af67c",
-      "value": "واجهات برمجة جديدة"
+      "value": "واجهات API جديدة"
     },
     {
       "name": "cyl_l10n_4455dbec417c",
-      "value": "‏New و99+ و1 زرقاء ونقطة ولا شيء"
+      "value": "‏New و‎99+‎ و1 أزرق ونقطة ولا شيء"
     },
     {
       "name": "cyl_l10n_1e8f217bdf71",
@@ -810,7 +810,7 @@
     },
     {
       "name": "cyl_l10n_7cc8679f804b",
-      "value": "البديل المؤقت لزر الإضافة بعد تغيّر صورة عنصر"
+      "value": "بديل زر الإضافة بعد تغيير صورة العنصر"
     },
     {
       "name": "cyl_l10n_41b77539cc64",
@@ -882,7 +882,7 @@
     },
     {
       "name": "cyl_l10n_791ad6dd8697",
-      "value": "التذكير"
+      "value": "تذكير"
     },
     {
       "name": "cyl_l10n_53b882b71c3f",
@@ -1022,7 +1022,7 @@
     },
     {
       "name": "cyl_l10n_a04b032e3355",
-      "value": "حركة نابضة"
+      "value": "حركة نابضية"
     },
     {
       "name": "cyl_l10n_0a00b2238071",
@@ -1046,7 +1046,7 @@
     },
     {
       "name": "cyl_l10n_3d1f85c2c483",
-      "value": "اقتراح نقرة"
+      "value": "اقتراح النقر"
     },
     {
       "name": "cyl_l10n_76a3711d5432",
@@ -1058,7 +1058,7 @@
     },
     {
       "name": "cyl_l10n_c7ed6766b47e",
-      "value": "شريط علامات تبويب النظام مع \"More\""
+      "value": "شريط علامات تبويب النظام مع «المزيد»"
     },
     {
       "name": "cyl_l10n_28cbf33cd2d5",
@@ -1106,7 +1106,7 @@
     },
     {
       "name": "cyl_l10n_d12d05c4d5f0",
-      "value": "أيقونات قالبية / أصلية"
+      "value": "أيقونات template / أصلية"
     },
     {
       "name": "cyl_l10n_276b451d0215",
@@ -1130,7 +1130,7 @@
     },
     {
       "name": "cyl_l10n_f6204de604b2",
-      "value": "تنبض علامة التبويب الوسطى كل 3 ثوانٍ حتى يتم تحديدها"
+      "value": "علامة التبويب الوسطى تنبض كل 3 ث حتى يتم تحديدها"
     },
     {
       "name": "cyl_l10n_48740e1a57dd",
@@ -1162,11 +1162,11 @@
     },
     {
       "name": "cyl_l10n_d3958b630b25",
-      "value": "وحدة التحكم \"More\" في UIKit"
+      "value": "وحدة التحكم «المزيد» في UIKit"
     },
     {
       "name": "cyl_l10n_fdabd6c28fa3",
-      "value": "محرر \"More\" في UIKit"
+      "value": "محرر «المزيد» في UIKit"
     },
     {
       "name": "cyl_l10n_0c008dad7670",
@@ -1470,19 +1470,19 @@
     },
     {
       "name": "cyl_l10n_647bd61eaad4",
-      "value": "لا ينطبق على HarmonyOS بعد: تُرسم أيقونات علامات التبويب كما هي (بلا تلوين قالبي)"
+      "value": "غير متاح على HarmonyOS بعد: تُرسم أيقونات علامات التبويب كما هي (بلا تلوين template)"
     },
     {
       "name": "cyl_l10n_a56e7668d18a",
-      "value": "لا ينطبق على HarmonyOS: لا توجد في ArkUI Tabs علامة تبويب \"More\" تلقائية؛ انظر \"8 tabs without the system More\""
+      "value": "غير متاح على HarmonyOS: لا توجد في ArkUI Tabs علامة تبويب «المزيد» تلقائية؛ انظر «8 علامات تبويب بدون \"المزيد\" من النظام»"
     },
     {
       "name": "cyl_l10n_30c09290c83c",
-      "value": "لا ينطبق على HarmonyOS: محرر \"More\" (‏Edit والسحب وDone) من واجهات UIKit"
+      "value": "غير متاح على HarmonyOS: محرر «المزيد» (تحرير، سحب، تم) من واجهات UIKit البرمجية"
     },
     {
       "name": "cyl_l10n_e31b1bc902ce",
-      "value": "لا ينطبق على HarmonyOS: وُجد البديل لأن UIKit يعيد بناء شريط الزجاج السائل؛ أما ArkUI فيحدّث زر الإضافة في مكانه"
+      "value": "غير متاح على HarmonyOS: البديل موجود لأن UIKit يعيد بناء شريط علامات التبويب في Liquid Glass؛ أما ArkUI فيحدّث زر الإضافة في مكانه"
     },
     {
       "name": "cyl_l10n_e366b80e6a3b",

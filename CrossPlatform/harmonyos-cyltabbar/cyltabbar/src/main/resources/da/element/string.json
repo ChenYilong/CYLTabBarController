@@ -6,7 +6,7 @@
     },
     {
       "name": "cyl_l10n_4877a2d7445a",
-      "value": "\"Photo\" opens a dialog (cyl_customActionTabBarItemIdentifiers)"
+      "value": "“Foto” åbner en dialog (cyl_customActionTabBarItemIdentifiers)"
     },
     {
       "name": "cyl_l10n_3db7915399e4",
@@ -50,7 +50,7 @@
     },
     {
       "name": "cyl_l10n_d8c1c15ce56e",
-      "value": "8 tabs without the system \"More\""
+      "value": "8 faner uden systemets “Mere”"
     },
     {
       "name": "cyl_l10n_11c10e292292",
@@ -70,11 +70,11 @@
     },
     {
       "name": "cyl_l10n_a98c65483139",
-      "value": "A gray bubble instead of the red badge"
+      "value": "En grå boble i stedet for den røde badge"
     },
     {
       "name": "cyl_l10n_257bf516aa1c",
-      "value": "A larger button in the middle"
+      "value": "En større knap i midten"
     },
     {
       "name": "cyl_l10n_f76391cdec21",
@@ -86,7 +86,7 @@
     },
     {
       "name": "cyl_l10n_b6f1993bad40",
-      "value": "A navigation stack in every tab (cyl_pushViewController)"
+      "value": "En navigationsstak i hver fane (cyl_pushViewController)"
     },
     {
       "name": "cyl_l10n_2772a4c5e4ef",
@@ -106,7 +106,7 @@
     },
     {
       "name": "cyl_l10n_c1611f86d3e2",
-      "value": "Accessibility identifiers"
+      "value": "Tilgængelighedsidentifikatorer"
     },
     {
       "name": "cyl_l10n_b4b30fbcfef1",
@@ -118,7 +118,7 @@
     },
     {
       "name": "cyl_l10n_7909cbcacd91",
-      "value": "Add a special reminder bubble"
+      "value": "Tilføj en særlig påmindelsesboble"
     },
     {
       "name": "cyl_l10n_d6b6b668dbca",
@@ -146,7 +146,7 @@
     },
     {
       "name": "cyl_l10n_19448c7b96bb",
-      "value": "Background color change"
+      "value": "Skift af baggrundsfarve"
     },
     {
       "name": "cyl_l10n_8665e238c516",
@@ -158,7 +158,7 @@
     },
     {
       "name": "cyl_l10n_972e73b7a882",
-      "value": "Basic"
+      "value": "Grundlæggende"
     },
     {
       "name": "cyl_l10n_6b2186414c82",
@@ -210,7 +210,7 @@
     },
     {
       "name": "cyl_l10n_b29f568d29e4",
-      "value": "CYLTabBarController like system style"
+      "value": "CYLTabBarController i systemstil"
     },
     {
       "name": "cyl_l10n_cd688ebb6b02",
@@ -218,11 +218,11 @@
     },
     {
       "name": "cyl_l10n_163a883501c3",
-      "value": "CYLTabBarController with Liquid Glass"
+      "value": "CYLTabBarController med Liquid Glass"
     },
     {
       "name": "cyl_l10n_2cdd6778c245",
-      "value": "CYLTabBarController with non-zero default index"
+      "value": "CYLTabBarController med standardindeks forskelligt fra nul"
     },
     {
       "name": "cyl_l10n_8795570ddeef",
@@ -278,7 +278,7 @@
     },
     {
       "name": "cyl_l10n_db935bb665e4",
-      "value": "Centered tabs around a plus button"
+      "value": "Centrerede faner omkring en plusknap"
     },
     {
       "name": "cyl_l10n_fa3d06c1b1e9",
@@ -290,7 +290,7 @@
     },
     {
       "name": "cyl_l10n_2fa71c1554bb",
-      "value": "Classic design on every system"
+      "value": "Klassisk design på alle systemer"
     },
     {
       "name": "cyl_l10n_5adb0dc263ad",
@@ -314,11 +314,11 @@
     },
     {
       "name": "cyl_l10n_c2e2cd95f613",
-      "value": "Custom action for the button click"
+      "value": "Tilpasset handling ved tryk på knappen"
     },
     {
       "name": "cyl_l10n_856d69b5240b",
-      "value": "Custom action on a regular tab"
+      "value": "Tilpasset handling på en almindelig fane"
     },
     {
       "name": "cyl_l10n_4d242c36821c",
@@ -334,15 +334,15 @@
     },
     {
       "name": "cyl_l10n_e640e342997e",
-      "value": "Customize click"
+      "value": "Tilpas tryk"
     },
     {
       "name": "cyl_l10n_a4b0a56bfbc7",
-      "value": "Customize remind style"
+      "value": "Tilpas påmindelsesstil"
     },
     {
       "name": "cyl_l10n_8de09d1d34b4",
-      "value": "Customize the selected color"
+      "value": "Tilpas den valgte farve"
     },
     {
       "name": "cyl_l10n_3924c958175e",
@@ -418,15 +418,15 @@
     },
     {
       "name": "cyl_l10n_8dacd7376ec1",
-      "value": "Eight tabs with Liquid Glass"
+      "value": "Otte faner med Liquid Glass"
     },
     {
       "name": "cyl_l10n_7a4ec7db1170",
-      "value": "Eight tabs, full width"
+      "value": "Otte faner, fuld bredde"
     },
     {
       "name": "cyl_l10n_f210e321d18e",
-      "value": "Embed"
+      "value": "Indlejring"
     },
     {
       "name": "cyl_l10n_58320f479fc5",
@@ -514,7 +514,7 @@
     },
     {
       "name": "cyl_l10n_396dbd898af9",
-      "value": "Icon rendering mode (#787)"
+      "value": "Ikonernes gengivelsestilstand (#787)"
     },
     {
       "name": "cyl_l10n_7401a8e0f00c",
@@ -526,11 +526,11 @@
     },
     {
       "name": "cyl_l10n_f55fc8eff580",
-      "value": "Imitate system remind style"
+      "value": "Efterlign systemets påmindelsesstil"
     },
     {
       "name": "cyl_l10n_c6b4bec53be2",
-      "value": "Irregular"
+      "value": "Uregelmæssig"
     },
     {
       "name": "cyl_l10n_1c30da3d8d41",
@@ -566,11 +566,11 @@
     },
     {
       "name": "cyl_l10n_84d5ae019cf8",
-      "value": "Liquid Glass only"
+      "value": "Kun Liquid Glass"
     },
     {
       "name": "cyl_l10n_4bafcbf649a8",
-      "value": "Liquid Glass robustness"
+      "value": "Liquid Glass-robusthed"
     },
     {
       "name": "cyl_l10n_9a654410695b",
@@ -578,7 +578,7 @@
     },
     {
       "name": "cyl_l10n_a51f4847a6f3",
-      "value": "Liquid Glass with badges"
+      "value": "Liquid Glass med badges"
     },
     {
       "name": "cyl_l10n_c3c1379e0a46",
@@ -666,7 +666,7 @@
     },
     {
       "name": "cyl_l10n_edf70dc5a1c1",
-      "value": "Mix styled and system items"
+      "value": "Bland tilpassede elementer og systemelementer"
     },
     {
       "name": "cyl_l10n_9071345e23e8",
@@ -678,11 +678,11 @@
     },
     {
       "name": "cyl_l10n_a9abe051f1ea",
-      "value": "More editing with 8 tabs"
+      "value": "Redigering af “Mere” med 8 faner"
     },
     {
       "name": "cyl_l10n_0d261c8769ba",
-      "value": "More than five tabs"
+      "value": "Mere end fem faner"
     },
     {
       "name": "cyl_l10n_f52beaaf8a8d",
@@ -702,7 +702,7 @@
     },
     {
       "name": "cyl_l10n_29e09f6af67c",
-      "value": "New APIs"
+      "value": "Nye API’er"
     },
     {
       "name": "cyl_l10n_4455dbec417c",
@@ -810,7 +810,7 @@
     },
     {
       "name": "cyl_l10n_7cc8679f804b",
-      "value": "Plus stand-in after an item image changes"
+      "value": "Plus-stand-in efter ændring af et elements billede"
     },
     {
       "name": "cyl_l10n_41b77539cc64",
@@ -882,11 +882,11 @@
     },
     {
       "name": "cyl_l10n_791ad6dd8697",
-      "value": "Remind"
+      "value": "Påmindelse"
     },
     {
       "name": "cyl_l10n_53b882b71c3f",
-      "value": "Remind with animation"
+      "value": "Påmindelse med animation"
     },
     {
       "name": "cyl_l10n_2b4b497db414",
@@ -1022,7 +1022,7 @@
     },
     {
       "name": "cyl_l10n_a04b032e3355",
-      "value": "Spring animation"
+      "value": "Fjederanimation"
     },
     {
       "name": "cyl_l10n_0a00b2238071",
@@ -1046,11 +1046,11 @@
     },
     {
       "name": "cyl_l10n_3d1f85c2c483",
-      "value": "Suggest a click"
+      "value": "Foreslå et tryk"
     },
     {
       "name": "cyl_l10n_76a3711d5432",
-      "value": "System remind style"
+      "value": "Systemets påmindelsesstil"
     },
     {
       "name": "cyl_l10n_58bc8ff9c16e",
@@ -1130,7 +1130,7 @@
     },
     {
       "name": "cyl_l10n_f6204de604b2",
-      "value": "The middle tab pulses every 3 s until it is selected"
+      "value": "Den midterste fane pulserer hvert 3. s, indtil den vælges"
     },
     {
       "name": "cyl_l10n_48740e1a57dd",
@@ -1142,7 +1142,7 @@
     },
     {
       "name": "cyl_l10n_1ebb68cb2c8a",
-      "value": "The same badges on CYLTabBarController"
+      "value": "De samme badges på CYLTabBarController"
     },
     {
       "name": "cyl_l10n_9b6633b75bf2",
@@ -1150,7 +1150,7 @@
     },
     {
       "name": "cyl_l10n_63037c7fc2bd",
-      "value": "Three tabs; full width"
+      "value": "Tre faner; fuld bredde"
     },
     {
       "name": "cyl_l10n_a4ffdcf0dc1f",
@@ -1166,7 +1166,7 @@
     },
     {
       "name": "cyl_l10n_fdabd6c28fa3",
-      "value": "UIKit's \"More\" editor"
+      "value": "UIKits “Mere”-editor"
     },
     {
       "name": "cyl_l10n_0c008dad7670",
@@ -1194,7 +1194,7 @@
     },
     {
       "name": "cyl_l10n_e92cdbeede98",
-      "value": "With a pressed effect"
+      "value": "Med trykeffekt"
     },
     {
       "name": "cyl_l10n_c6d27d953da9",
@@ -1558,7 +1558,7 @@
     },
     {
       "name": "cyl_l10n_222f84ffe6d5",
-      "value": "selectedIndex = 2 after presenting"
+      "value": "selectedIndex = 2 efter visning"
     },
     {
       "name": "cyl_l10n_ee5b6ac6461b",
