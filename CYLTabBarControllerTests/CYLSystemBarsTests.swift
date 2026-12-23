@@ -309,6 +309,7 @@ final class CYLReplacedTabsTests: XCTestCase {
 
     private var window: UIWindow?
     private var recorder = CYLReplacedTabsRecorder()
+    private var tapEntryMissing = false
 
     override func tearDown() {
         window?.isHidden = true
@@ -378,13 +379,23 @@ final class CYLReplacedTabsTests: XCTestCase {
     private func checkTap(_ controller: CYLTabBarController, _ name: String) throws {
         let tap = NSSelectorFromString("_didSelectButtonForItem:")
         let target = controller.selectedIndex == 1 ? 0 : 1
-        guard controller.tabBar.responds(to: tap) else { throw XCTSkip("UIKit's tap entry is not there on this iOS version") }
+        guard controller.tabBar.responds(to: tap) else {
+            tapEntryMissing = true
+            return
+        }
         let tabs = try XCTUnwrap(controller.viewControllers, name)
         let items = try XCTUnwrap(controller.tabBar.items, name)
         XCTAssertGreaterThan(items.count, target, name)
         controller.tabBar.perform(tap, with: items[target])
         spin(controller)
         XCTAssertTrue(controller.selectedViewController === tabs[target], "tap, \(name)")
+    }
+
+    /// [EN] Thrown last, so every case has run its other checks. [CN] 最后抛出，使每个用例的其他检查都已执行。
+    private func skipIfTapsWereNotSent() throws {
+        if tapEntryMissing {
+            throw XCTSkip("UIKit's tap entry is not there on this iOS version; only the taps were left out")
+        }
     }
 
     func testNewPagesAreOnTheBarAndKeepTheIndex() {
@@ -413,6 +424,23 @@ final class CYLReplacedTabsTests: XCTestCase {
                 XCTAssertEqual(recorder.selections, 0, name)
                 XCTAssertEqual(recorder.animatorRequests, 0, name)
             }
+        }
+    }
+
+    /// [EN] The "More" list on screen is replaced with the tabs. [CN] 屏幕上的「More」列表随 Tab 一起被替换。
+    func testNewPagesAssignedWhileTheMoreListIsOnScreen() {
+        eachStyle { style in
+            let controller = shownController(8)
+            controller.selectedViewController = controller.moreNavigationController
+            spin(controller)
+            XCTAssertTrue(controller.selectedViewController === controller.moreNavigationController, style)
+            recorder = CYLReplacedTabsRecorder()
+            controller.delegate = recorder
+            controller.viewControllers = pages(8)
+            check(controller, items: 5, selected: 0, "\(style), from More")
+            XCTAssertEqual(recorder.selections, 0, style)
+            XCTAssertEqual(recorder.animatorRequests, 0, style)
+            XCTAssertTrue(controller.view.isUserInteractionEnabled, style)
         }
     }
 
@@ -544,6 +572,7 @@ final class CYLReplacedTabsTests: XCTestCase {
                 try checkTap(controller, name)
             }
         }
+        try skipIfTapsWereNotSent()
     }
 
     func testReloadedTabsAreOnTheBar() throws {
@@ -555,6 +584,7 @@ final class CYLReplacedTabsTests: XCTestCase {
                 try checkTap(controller, "\(style), reload")
             }
         }
+        try skipIfTapsWereNotSent()
     }
 
     func testAssignedBeforeTheViewIsLoaded() throws {
@@ -565,20 +595,25 @@ final class CYLReplacedTabsTests: XCTestCase {
             check(controller, items: 3, selected: 0, "\(style), before the view")
             try checkTap(controller, "\(style), before the view")
         }
+        try skipIfTapsWereNotSent()
     }
 
     /// [EN] With a plus button the bar has the items it had after the first assignment. [CN] 有 PlusButton 时，item 数量与首次赋值后相同。
     func testNewPagesWithAPlusButtonAreOnTheBar() {
         CYLReplacedTabsPlusButton.register()
         eachStyle { style in
-            for count in [2, 4] {
+            for count in [1, 2, 4] {
                 for same in [false, true] {
                     let name = "\(style), plus button, \(count), same \(same)"
                     let controller = shownController(count)
                     let items = controller.tabBar.items?.count ?? 0
                     XCTAssertGreaterThan(items, 0, name)
+                    // [EN] With one tab in Liquid Glass the first assignment leaves the placeholder, which comes first, selected;
+                    //      the next one selects the tab. [CN] 液态玻璃下只有一个 Tab 时，首次赋值后选中的是排在前面的占位；
+                    //      再次赋值后选中该 Tab。
+                    let selected = controller.selectedViewController?.cyl_isPlaceholder == true ? 1 : controller.selectedIndex
                     controller.viewControllers = same ? controller.viewControllers : pages(count)
-                    check(controller, items: items, selected: 0, name)
+                    check(controller, items: items, selected: selected, name)
                     XCTAssertEqual(recorder.selections, 0, name)
                 }
             }
