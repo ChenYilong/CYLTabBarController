@@ -18,6 +18,8 @@ import { CYLLocalizedString, cyl_textOf } from './CYLLocalization';
 import { cylTabSlotWidths } from './CYLTabSlotWidths';
 import { cylGlassBallShift, cylGlassFingerSlot, cylGlassSlotBox, cylIsRtlRow, cylSlotWidthAt } from './CYLGlassLensGeometry';
 import { cylGlassReleaseTab } from './CYLGlassRelease';
+import { cylKeyboardRestores } from './CYLKeyboardRestore';
+import { cylSwipeFrom } from './CYLSwipeNeighbor';
 import { i18n } from '@kit.LocalizationKit';
 import { CYLTabButtonAnimation, CYLTabButtonProperty, CYLTabButtonView, CYLTabButtonViewImpl } from './CYLTabButtonAnimation';
 
@@ -622,9 +624,10 @@ export struct CYLTabBarController {
       mode = KeyboardAvoidMode.OFFSET;
     }
     // [EN] As iOS (restoreTabBar(for:) on UIKeyboardWillShowNotification): the keyboard coming up is an interruption that
-    //      shows a scroll-hidden bar again; its going away is not.
-    // [CN] 与 iOS 相同（UIKeyboardWillShowNotification）：键盘弹出是一次打断，会重新显示被滚动隐藏的 TabBar；键盘收起不算打断。
-    if (height > 0 && !this.cylKeyboardShown && this.scrollHidden) {
+    //      shows a scroll-hidden bar, or a minimized Liquid Glass bar, again; its going away is not. UNVERIFIED (static, 2026-12-21).
+    // [CN] 与 iOS 相同（UIKeyboardWillShowNotification）：键盘弹出是一次打断，会重新显示被滚动隐藏或缩小的液态玻璃 TabBar；键盘收起不算打断。
+    //      未验证（静态编写，2026-12-21）。
+    if (cylKeyboardRestores(height, this.cylKeyboardShown, this.scrollHidden, this.glassCollapsed)) {
       this.cylRestoreFromScroll();
     }
     this.cylKeyboardShown = height > 0;
@@ -1358,7 +1361,9 @@ export struct CYLTabBarController {
     if (count === 0) {
       return;
     }
-    const from = this.selectedIndex < 0 ? 0 : this.selectedIndex;
+    // [EN] From the plus page the step is counted from the plus button's slot (CYLSwipeNeighbor.ts). UNVERIFIED (static, 2026-12-21).
+    // [CN] 在加号页面时从加号按钮的槽位开始计算（CYLSwipeNeighbor.ts）。未验证（静态编写，2026-12-21）。
+    const from = cylSwipeFrom(this.selectedIndex, step, this.cylSlots().findIndex((slot: CYLSlot) => slot.tabIndex === CYLPlusButtonPageIndex));
     // [EN] A disabled tab is passed over: the next enabled tab in that direction is selected, none when all are disabled.
     // [CN] 跳过不可用的 Tab：选中该方向上下一个可用的 Tab；全部不可用时不选中。
     for (let k = 1; k <= count; k++) {
