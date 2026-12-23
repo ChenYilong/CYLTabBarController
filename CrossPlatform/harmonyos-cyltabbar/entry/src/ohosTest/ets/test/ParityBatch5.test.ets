@@ -1,7 +1,7 @@
 import { describe, it, expect } from '@ohos/hypium';
 import { Driver } from '@kit.TestKit';
 import { CYLAnimatedItemPlayback, CYLAnimatedItemPlaybackDriver, CYLAnimatedItemPlayer, CYLAnimatedItemSource } from 'cyl-animated-item';
-import { cylClick, cylExpect, cylOpenScreen, cylReadMoved, cylText } from './ParityTestSupport';
+import { cylClick, cylExpect, cylOpenScreen, cylReadMoved, cylText, cylWaitText } from './ParityTestSupport';
 
 /** [EN] Opens the page of this suite (or keeps it when it is on screen). [CN] 打开本套件的页面（已在屏幕上则沿用）。 */
 async function cylOpenBatch5(): Promise<Driver> {
@@ -101,7 +101,8 @@ async function cylP5Delay(driver: Driver, ms: number): Promise<void> {
 
 /** [EN] Shows a new probe of `kind` and waits for its item. [CN] 显示 `kind` 的新探测条目并等待它出现。 */
 async function cylShowProbe(kind: string): Promise<Driver> {
-  const driver = await cylOpenBatch5();
+  // [EN] Keeps the page while the button of this kind is on screen. [CN] 该类型的按钮在屏幕上时沿用当前页面。
+  const driver = await cylOpenScreen('testability/pages/ParityBatch5', `cyl-p5-show-${kind}`);
   await cylClick(driver, `cyl-p5-show-${kind}`);
   await cylP5Delay(driver, 2000);
   return driver;
@@ -176,13 +177,13 @@ class CYLP5Recorder extends CYLAnimatedItemPlayer {
  *      Lottie items: one with `animationRestingProgress` 0.5 (`cyl-p5-*`) and one without (`cyl-p5-plain-*`, resting 0); this suite presses the
  *      buttons with the UI driver and reads them. A third item plays once and shows its still image when the pass ends (`cyl-p5-once-*`): two cases let it end, call `showAnimationLastFrame()` or `stopAnimation()` and read from the component tree of the test window (`getFilteredInspectorTree`) whether its still image is drawn (opacity 1) or hidden (opacity 0). Tolerance 0.05 of progress (Lottie rounds to whole frames).
  *      The cases added on 2026-12-24 use probe items that the page shows one at a time (`cyl-p5-show-<kind>`), a new item on every show.
- *      A case opens the page when its probe label `cyl-p5-progress` is not on screen and otherwise keeps the open page; the cases may run in any order: every case starts by putting the item it
+ *      A case opens the page when its probe label is not on screen (`cyl-p5-progress`; for a probe item its button `cyl-p5-show-<kind>`) and otherwise keeps the open page; the cases may run in any order: every case starts by putting the item it
  *      checks into the state it needs with a button of its own, and none depends on the state a previous case left.
  * [CN] `CYLAnimatedItemController.stopAnimation()`、`showAnimationLastFrame()` 与 `restartAnimation()`。该页，即
  *      ohosTest 模块的夹具页面 `testability/pages/ParityBatch5`（在测试 ability 的窗口中显示 entry 应用的演示内容），显示两个选中、循环播放的 Lottie 条目的引擎播放器进度与播放标志：一个 `animationRestingProgress` 为 0.5（`cyl-p5-*`），
  *      一个没有（`cyl-p5-plain-*`，静止进度 0）；本套件用 UI 驱动点击按钮并读取。第三个条目只播放一次，结束时显示静态图片（`cyl-p5-once-*`）：两个用例让它播放结束，调用 `showAnimationLastFrame()` 或 `stopAnimation()`，并从测试窗口的组件树（`getFilteredInspectorTree`）读取其静态图片是被绘制（不透明度 1）还是被隐藏（不透明度 0）。进度容差 0.05（Lottie 取整到帧）。
  *      2026-12-24 新增的用例使用页面一次只显示一个的探测条目（`cyl-p5-show-<kind>`），每次显示都是新条目。
- *      用例在其探测标签 `cyl-p5-progress` 不在屏幕上时打开该页面，否则沿用已打开的页面；用例可任意顺序运行：每个用例先用自己的按钮把所检查的条目放入所需状态，不依赖上一个用例留下的状态。
+ *      用例在其探测标签（`cyl-p5-progress`；探测条目为其按钮 `cyl-p5-show-<kind>`）不在屏幕上时打开该页面，否则沿用已打开的页面；用例可任意顺序运行：每个用例先用自己的按钮把所检查的条目放入所需状态，不依赖上一个用例留下的状态。
  */
 export default function parityBatch5Test() {
   describe('ParityBatch5', () => {
@@ -312,15 +313,21 @@ export default function parityBatch5Test() {
       done();
     });
 
-    it('didStop follows looping turned on after an ended pass and the last-frame flag turned on', 0, async (done: Function) => {
+    it('didStop follows looping turned on after an ended pass', 0, async (done: Function) => {
       // [EN] Looping turned on after a pass ended plays again, so Stop posts once. [CN] 一遍播放结束后开启循环会再次播放，因此 Stop 发出一次。
       const driver = await cylShowProbe('loop');
+      const ended = await cylWaitText(driver, 'cyl-p5-loop-playing', 'false', 2000);
+      cylExpect('the play-once pass ended first', ended === 'false', `playing ${ended}`);
       const loop = await cylPressProbe(driver, 'loop', 'loop');
       cylExpect('loops on after the end: playing', loop[1] === 'true', `playing ${loop[1]}`);
       const looped = await cylStopPosts(driver, 'loop');
       cylExpect('one didStop for a pass started by looping', looped === 1, `${looped}`);
+      done();
+    });
+
+    it('didStop follows the last-frame flag turned on while playing', 0, async (done: Function) => {
       // [EN] The last-frame flag turned on while playing ends the pass. [CN] 播放中开启最后一帧标志会结束这一遍。
-      await cylShowProbe('post');
+      const driver = await cylShowProbe('post');
       await cylPressProbe(driver, 'post', 'restart');
       const rested = await cylPressProbe(driver, 'post', 'flag');
       cylExpect('flag on while playing: not playing', rested[1] === 'false', `playing ${rested[1]}`);
@@ -329,18 +336,27 @@ export default function parityBatch5Test() {
       done();
     });
 
-    it('didStop follows the last-frame flag turned off, and a stop kept until the item appears posts none', 0, async (done: Function) => {
+    it('didStop follows the last-frame flag turned off', 0, async (done: Function) => {
       // [EN] The flag turned off plays again. [CN] 关闭该标志会再次播放。
       const driver = await cylShowProbe('flag');
       const off = await cylPressProbe(driver, 'flag', 'flag');
       cylExpect('flag off: playing', off[1] === 'true', `playing ${off[1]}`);
       const replayed = await cylStopPosts(driver, 'flag');
       cylExpect('one didStop for a pass started by turning the flag off', replayed === 1, `${replayed}`);
+      done();
+    });
+
+    it('a stop kept until the item appears stops it and posts no didStop', 0, async (done: Function) => {
       // [EN] A stop asked before a selected item appears: nothing has played. `none` first removes the probe on screen, which posts too.
+      //      The second show only clicks, so both counts are read on one page.
       // [CN] 在选中条目出现之前请求的停住：尚未播放过任何内容。先用 `none` 移除屏幕上的探测条目，移除本身也会发出通知。
-      await cylShowProbe('none');
+      //      第二次显示只点击按钮，因此两次计数在同一页面上读取。
+      const driver = await cylShowProbe('none');
       const quiet = Number(await cylText(driver, 'cyl-p5-didstop'));
-      await cylShowProbe('beforestop');
+      await cylClick(driver, 'cyl-p5-show-beforestop');
+      await cylP5Delay(driver, 2000);
+      cylExpectHeld('stop asked before the item', [await cylProgress(driver, 'cyl-p5-beforestop-progress'),
+        await cylText(driver, 'cyl-p5-beforestop-playing')], 0);
       const appeared = Number(await cylText(driver, 'cyl-p5-didstop'));
       cylExpect('no didStop for a stop kept until the item appears', appeared === quiet, `${quiet}, ${appeared}`);
       done();

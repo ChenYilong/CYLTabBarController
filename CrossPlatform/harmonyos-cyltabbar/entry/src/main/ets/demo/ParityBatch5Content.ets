@@ -198,20 +198,22 @@ export struct ParityBatch5Content {
   private plainPlayer: CYLAnimatedItemPlayer | undefined = undefined;
   private onceController: CYLAnimatedItemController = new CYLAnimatedItemController();
   private timer: number = -1;
+  private stopObserver: number = 0;
 
   aboutToAppear(): void {
     CYLAnimatedItemEngines.register('Lottie');
     CYLAnimatedItemGIF.register();
     CYLAnimatedItemSVGA.register();
-    LifecycleCenter.addCustomCallback<Object>('cyl.animation.didStop', () => {
+    // [EN] No key: `replaceUrl` shows the new page before the old one disappears, so a shared key would cancel the new page's observer. [CN] 不使用 key：`replaceUrl` 先显示新页面，旧页面随后才消失，共用 key 会取消新页面的观察者。
+    this.stopObserver = LifecycleCenter.addCustomCallback<Object>('cyl.animation.didStop', () => {
       this.stops += 1;
-    }, { key: 'cyl-p5-didstop' });
+    });
     this.timer = setInterval(() => this.poll(), 200);
   }
 
   aboutToDisappear(): void {
     clearInterval(this.timer);
-    LifecycleCenter.cancelCallback({ key: 'cyl-p5-didstop' });
+    LifecycleCenter.cancelCallback({ identifier: this.stopObserver });
   }
 
   /** [EN] A new probe of `kind`; `before` gets its call before the item exists. [CN] 显示 `kind` 的新探测条目；`before` 在条目存在之前先收到调用。 */
