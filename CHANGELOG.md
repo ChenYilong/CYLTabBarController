@@ -21,6 +21,7 @@ The owner allowed these changes of released behaviour on 2026-12-24. Not run on 
   - A badge takes no touches, as on iOS: a tap on it reaches what lies under it, for example a `TopTrailing` accessory. Before, the badge's dot or text took the tap. Keep: no option.
 - **Animation:**
   - The tab selected when a `CYLTabBarController` appears shows the last frame of its Lottie, SVGA or Rive icon instead of playing it, until the selection changes; tapping it again plays it. Keep: no option.
+  - A play-once Lottie pass reports its end once. Before, `onAnimationEnd` could run twice for one pass. Keep: no option.
   - A GIF ignores `animationRestingProgress` and rests on its first frame, as iOS. Keep: no option; put the wanted frame first in the GIF.
   - A new `animationRestingProgress` set at run time now also moves a selected item whose pass has ended or was stopped (not with `showsLastFrameWhenSelected`, and not while paused unless it was stopped); an item that is not selected already followed it. Keep: do not change the value at run time.
   - `drivesAnimationPlayback` changed at run time takes effect at once: true applies speed, loops and the resting progress without starting playback, false releases the player. Before, true did nothing until the file changed. Keep: do not change the value at run time.
@@ -50,6 +51,7 @@ The owner allowed these changes of released behaviour on 2026-12-24. Not run on 
   - 角标不接收触摸，与 iOS 一致：点在角标上会到达其下面的内容，例如 `TopTrailing` 附件。此前角标的红点或文字会接收点击。保留方法：没有选项。
 - **动画：**
   - `CYLTabBarController` 出现时选中的 Tab 显示其 Lottie、SVGA 或 Rive 图标的最后一帧而不是播放，直到选中项改变；再次点击它会播放。保留方法：没有选项。
+  - 单次播放的 Lottie 一遍只上报一次结束。此前 `onAnimationEnd` 可能为一遍运行两次。保留方法：没有选项。
   - GIF 忽略 `animationRestingProgress`，停在第一帧，与 iOS 一致。保留方法：没有选项；把想要的帧放在 GIF 的第一帧。
   - 运行时设置新的 `animationRestingProgress` 现在也会移动一遍播放已结束或已停住的选中条目（带 `showsLastFrameWhenSelected` 时除外；处于暂停时也除外，除非它已被停住）；未选中的条目此前就会跟随。保留方法：运行时不改这个值。
   - 运行时改变 `drivesAnimationPlayback` 立即生效：true 应用速度、循环与静止进度但不开始播放，false 释放播放器。此前改为 true 在更换文件之前没有任何效果。保留方法：运行时不改这个值。
