@@ -229,6 +229,51 @@ struct CYLP5Own {
   }
 }
 
+/**
+ * [EN] A stack with one Lottie item, its controller and no own `animationBuilder`: the built-in engine view plays it.
+ * [CN] 只有一个 Lottie 条目及其控制器、且没有自定义 `animationBuilder` 的堆叠：由内置引擎视图播放。
+ */
+@Component
+struct CYLP5EngineStack {
+  @State ready: string = 'false';
+  private model: CYLAnimatedItemStackModel = new CYLAnimatedItemStackModel();
+  private controller: CYLAnimatedItemController = new CYLAnimatedItemController();
+  private timer: number = -1;
+
+  aboutToAppear(): void {
+    const item = new CYLAnimatedItemStackItem('engine', $r('app.media.startIcon'), 'lottie/green_lottie_tab_home.json');
+    item.id = 'cyl-p5-engine';
+    item.controller = this.controller;
+    this.model.hugsContent = true;
+    this.model.append(item);
+    this.timer = setInterval(() => {
+      this.ready = `${this.controller.animationReady}`;
+    }, 200);
+  }
+
+  aboutToDisappear(): void {
+    clearInterval(this.timer);
+  }
+
+  build() {
+    Column({ space: 8 }) {
+      CYLAnimatedItemStackView({ model: this.model })
+      Row({ space: 6 }) {
+        Button('Restart').fontSize(12).accessibilityText('engine: Restart').id('cyl-p5-engine-restart')
+          .onClick(() => this.controller.restartAnimation())
+        // [EN] The stop comes 300 ms into the 1 s pass, so it does not depend on how fast a test can tap. [CN] 在 1 秒的一遍播放进行 300 ms 时停住，因此不取决于测试点击的速度。
+        Button('Restart, stop').fontSize(12).accessibilityText('engine: Restart, stop').id('cyl-p5-engine-halt').onClick(() => {
+          this.controller.restartAnimation();
+          setTimeout(() => this.controller.stopAnimation(), 300);
+        })
+        Button('Stop').fontSize(12).accessibilityText('engine: Stop').id('cyl-p5-engine-stop')
+          .onClick(() => this.controller.stopAnimation())
+      }
+      Text(this.ready).fontSize(14).fontColor($r('app.color.cyl_label')).id('cyl-p5-engine-ready')
+    }
+  }
+}
+
 /** [EN] Two stack items with a controller each and an own builder that reports its holds. [CN] 两个各有控制器的堆叠条目，以及报告停住的自定义 builder。 */
 @Component
 struct CYLP5Stack {
@@ -515,6 +560,7 @@ export struct ParityBatch5Content {
           this.choose('moved')
           this.choose('adopt')
           this.choose('stack')
+          this.choose('engine')
         }
         .width('100%').padding({ left: 16, right: 16 })
         Row() {
@@ -556,6 +602,8 @@ export struct ParityBatch5Content {
           CYLP5Probe({ kind: 'adopt', hostDriven: true, resting: 0.5 })
         } else if (this.shown === 'stack') {
           CYLP5Stack()
+        } else if (this.shown === 'engine') {
+          CYLP5EngineStack()
         }
         // [EN] The page ends with this 500 vp spacer, so no label that a case reads is within the last 500 vp of the scrolled content. [CN] 页面以这个 500 vp 的空白块结束，所以用例读取的标签都不在滚动内容最后的 500 vp 之内。
         Column().width('100%').height(500).accessibilityLevel('no')

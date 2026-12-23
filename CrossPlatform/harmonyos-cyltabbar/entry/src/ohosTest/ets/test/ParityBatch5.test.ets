@@ -538,6 +538,27 @@ export default function parityBatch5Test() {
       done();
     });
 
+    it('a stack item without an own builder plays through the built-in engine, and its controller stops it', 0, async (done: Function) => {
+      const driver = await cylShowProbe('engine');
+      const ready = await cylWaitText(driver, 'cyl-p5-engine-ready', 'true', 2000);
+      cylExpect('the engine view loaded the file', ready === 'true', `ready ${ready}`);
+      const still = cylOnceImageOpacity('cyl-p5-engine');
+      cylExpect('the animation is drawn in place of the still image', still <= 0.01, `still image opacity ${still}`);
+      const before = Number(await cylText(driver, 'cyl-p5-didstop'));
+      await cylClick(driver, 'cyl-p5-engine-halt');
+      await cylP5Delay(driver, 800);
+      const halted = Number(await cylText(driver, 'cyl-p5-didstop')) - before;
+      cylExpect('Stop ended a running pass', halted === 1, `${halted} didStop posts`);
+      // [EN] Only the engine reports the end of a pass; after it, Stop has nothing to stop. [CN] 只有引擎会上报一遍播放结束；结束后停住没有可停的内容。
+      await cylClick(driver, 'cyl-p5-engine-restart');
+      await cylP5Delay(driver, 2000);
+      await cylClick(driver, 'cyl-p5-engine-stop');
+      await cylP5Delay(driver, 500);
+      const late = Number(await cylText(driver, 'cyl-p5-didstop')) - before - halted;
+      cylExpect('the engine played the pass to its end', late === 0, `${late} didStop posts after the end`);
+      done();
+    });
+
     it('a resting progress outside 0...1 is limited', 0, () => {
       const player = new CYLP5Recorder('Lottie', CYLAnimatedItemSource.parse('a.json'));
       for (const resting of [7, -2, NaN, Infinity]) {

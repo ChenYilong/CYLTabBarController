@@ -35,12 +35,12 @@ class CYLStackItemRoleModifier implements AttributeModifier<ColumnAttribute> {
  *      view's width minus `contentMargin` on each side. Screen reader: the items are read one by one, top to bottom; an item
  *      with an action is a button, decoration (no title, no accessibility text, no action) is hidden, and the first item
  *      reads as a button for the background action when it has no action of its own. `animationBuilder` is handed to every
- *      item, as `CYLAnimatedItemView.animationBuilder`.
+ *      item, as `CYLAnimatedItemView.animationBuilder`; without one each item uses its built-in engine view.
  * [CN] 每个元素都是 `CYLAnimatedItemView`（动效图标在标题上方）的居中竖向堆叠：空状态、占位图、引导卡片。对应 iOS 的 `CYLAnimatedItemStackView`
  *      （CYLTableViewPlaceHolder `CYLPlaceholderStackView` 的通用形式）。条目、动作与处理保存在 `model`（`CYLAnimatedItemStackModel`）中：点击带动作的条目
  *      执行该动作的处理；点击其他位置执行 `backgroundAction`（没有动作的条目不接收点击，点击会到达背景）。标题按视图宽度减去两侧 `contentMargin` 换行。
  *      读屏：条目自上而下逐个朗读；带动作的条目是按钮，装饰条目（无标题、无无障碍文字、无动作）隐藏，第一个条目没有自己的动作时作为背景动作的按钮朗读。
- *      `animationBuilder` 传给每个条目，与 `CYLAnimatedItemView.animationBuilder` 相同。
+ *      `animationBuilder` 传给每个条目，与 `CYLAnimatedItemView.animationBuilder` 相同；不传时每个条目使用自己的内置引擎视图。
  */
 @Component
 export struct CYLAnimatedItemStackView {
@@ -79,16 +79,16 @@ export struct CYLAnimatedItemStackView {
   @Prop titleColor: ResourceColor = '';
   /** [EN] The title font size of every item. [CN] 所有条目的标题字号。 */
   @Prop titleFontSize: number = 16;
-  @BuilderParam animationBuilder: (context: CYLAnimatedItemAnimationContext) => void = this.cylNoAnimation;
+  /**
+   * [EN] The animation view of every item; without one (the default) each item uses its built-in engine view, as `CYLAnimatedItemView.animationBuilder`.
+   * [CN] 每个条目的动画视图；不传（默认）时每个条目使用自己的内置引擎视图，与 `CYLAnimatedItemView.animationBuilder` 相同。
+   */
+  @BuilderParam animationBuilder?: (context: CYLAnimatedItemAnimationContext) => void;
   @State private revision: number = 0;
   @State private viewWidth: number = 0;
   private cylListener: () => void = () => {
     this.revision = this.model.revision;
   };
-
-  @Builder
-  cylNoAnimation(context: CYLAnimatedItemAnimationContext) {
-  }
 
   private cylLifecycle: LifecycleController<CYLAnimatedItemStackView> | undefined = undefined;
 

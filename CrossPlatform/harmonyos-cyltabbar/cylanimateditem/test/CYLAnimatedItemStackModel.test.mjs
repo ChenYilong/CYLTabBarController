@@ -354,3 +354,9 @@ test('the stack view reads revision wherever a kept element shows the model', ()
   assert.equal(view.match(/\.margin\(this\.cylSpacingMargin\(this\.cylSpacingBefore\(element\)\)\)/g)?.length, 3);
   assert.match(view, /private cylSpacingBefore\(element: CYLAnimatedItemStackElement\): number \{[\s\S]{0,120}this\.cylElementList\(\)/);
 });
+
+// [EN] An empty default would replace every item's engine view. [CN] 空的默认值会替换掉每个条目的引擎视图。
+test('a stack without its own animationBuilder leaves each item its engine view', () => {
+  assert.match(view, /@BuilderParam animationBuilder\?: \(context: CYLAnimatedItemAnimationContext\) => void;\n/);
+  assert.doesNotMatch(view, /cylNoAnimation/);
+});
