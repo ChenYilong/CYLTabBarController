@@ -2524,11 +2524,11 @@ export struct CYLAnimatedItemView {
   }
 
   build() {
-    // [EN] With an accessory or an inner Flex the parts are centred here and `alignment` works inside it. [CN] 有附件或内层 Flex 时，各部分在此居中，`alignment` 在内层生效。
+    // [EN] With an inner Flex (`cylNests`) the parts are centred here and `alignment` works inside it; a bare item without an accessory is aligned here. [CN] 有内层 Flex（`cylNests`）时，各部分在此居中，`alignment` 在内层生效；没有附件的 `isBare` 条目在此对齐。
     Flex({
       direction: cylAnimatedItemRootIsRow(this.axis === CYLAnimatedItemAxis.Vertical, this.cylHasInlineAccessory()) ? FlexDirection.Row : FlexDirection.Column,
-      alignItems: ItemAlign.Center,
-      justifyContent: FlexAlign.Center
+      alignItems: !this.cylNests() && this.cylPlacement().crossAtStart ? ItemAlign.Start : ItemAlign.Center,
+      justifyContent: !this.cylNests() && this.cylPlacement().mainAtStart ? FlexAlign.Start : FlexAlign.Center
     }) {
       if (this.cylInternalDivider) {
         this.cylDividerLine()

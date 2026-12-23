@@ -187,6 +187,7 @@ test('the icon and title are aligned in their own Flex, between the accessories,
   assert.match(group, /this\.cylCornerIcon\(\)[\s\S]*this\.cylIcon\(\)[\s\S]*this\.cylTitle\(\)/);
   assert.doesNotMatch(group, /this\.cylAccessory\(\)/);
   assert.match(view, /return !this\.isBare \|\| this\.cylHasAccessory\(\);/, 'every item that is not bare nests, with an accessory or not');
+  assert.match(view, /alignItems: !this\.cylNests\(\) && this\.cylPlacement\(\)\.crossAtStart \? ItemAlign\.Start : ItemAlign\.Center,\s*justifyContent: !this\.cylNests\(\) && this\.cylPlacement\(\)\.mainAtStart \? FlexAlign\.Start : FlexAlign\.Center/, 'a bare item without an accessory is aligned by the root');
 });
 
 test('an inline accessory keeps spacing from the icon and title at its start or end, on both axes', () => {
