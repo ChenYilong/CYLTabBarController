@@ -1069,6 +1069,12 @@ export struct CYLTabBarController {
 
   /** [EN] A tab change from code is an interruption too (issue #13). [CN] 代码切换 Tab 也视为意外情况。 */
   cylOnSelectedIndexChange(): void {
+    // [EN] The page of the new tab is built as for a tap (`loaded`). A write of the bound selectedIndex does not ask shouldSelect, the login check or
+    //      didSelect: the app decided it. [CN] 与点击一样创建新 Tab 的页面（`loaded`）。写入绑定的 selectedIndex 不会询问 shouldSelect、登录检查或
+    //      didSelect：这是应用自己的决定。
+    if (this.loaded.indexOf(this.selectedIndex) < 0) {
+      this.loaded = this.loaded.concat([this.selectedIndex]);
+    }
     this.cylGlassMoveLens();
     this.cylRestoreFromScroll();
   }
