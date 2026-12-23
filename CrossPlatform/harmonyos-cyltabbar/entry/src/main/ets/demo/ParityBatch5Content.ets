@@ -244,8 +244,12 @@ struct CYLP5Stack {
           this.ownAnimation(context)
         },
       })
-      Button('Stop first').fontSize(12).accessibilityText('stack: Stop first').id('cyl-p5-stack-stop')
-        .onClick(() => this.firstController.stopAnimation())
+      Row({ space: 6 }) {
+        Button('Stop first').fontSize(12).accessibilityText('stack: Stop first').id('cyl-p5-stack-stop')
+          .onClick(() => this.firstController.stopAnimation())
+        Button('Last first').fontSize(12).accessibilityText('stack: Last first').id('cyl-p5-stack-last')
+          .onClick(() => this.firstController.showAnimationLastFrame())
+      }
       Row({ space: 12 }) {
         Text(this.first).fontSize(14).fontColor($r('app.color.cyl_label')).id('cyl-p5-stack-first')
         Text(this.second).fontSize(14).fontColor($r('app.color.cyl_label')).id('cyl-p5-stack-second')

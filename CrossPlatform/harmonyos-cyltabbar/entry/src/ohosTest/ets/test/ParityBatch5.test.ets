@@ -488,12 +488,16 @@ export default function parityBatch5Test() {
       done();
     });
 
-    it('stopping one stack item stops only that item', 0, async (done: Function) => {
+    it('the controller of one stack item holds only that item', 0, async (done: Function) => {
       const driver = await cylShowProbe('stack');
+      // [EN] Both items are at rest, so both handlers got the resting progress 0 at registration. [CN] 两个条目都静止，注册时两个处理器都收到静止进度 0。
+      await cylClick(driver, 'cyl-p5-stack-last');
+      const last = await cylWaitText(driver, 'cyl-p5-stack-first', '1.00', 2000);
+      const other = await cylText(driver, 'cyl-p5-stack-second');
+      cylExpect('only the first item shows its last frame', last === '1.00' && other === '0.00', `first ${last}, second ${other}`);
       await cylClick(driver, 'cyl-p5-stack-stop');
-      const first = await cylWaitText(driver, 'cyl-p5-stack-first', '0.00', 2000);
-      const second = await cylText(driver, 'cyl-p5-stack-second');
-      cylExpect('only the first item is held', first === '0.00' && second === 'none', `first ${first}, second ${second}`);
+      const stopped = await cylWaitText(driver, 'cyl-p5-stack-first', '0.00', 2000);
+      cylExpect('the first item is stopped', stopped === '0.00', `first ${stopped}`);
       done();
     });
 
