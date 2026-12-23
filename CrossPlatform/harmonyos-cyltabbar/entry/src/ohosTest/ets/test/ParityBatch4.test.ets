@@ -1,7 +1,7 @@
 import { describe, it, expect } from '@ohos/hypium';
 import { Driver, Point, Rect } from '@kit.TestKit';
 import { display } from '@kit.ArkUI';
-import { cylBounds, cylCount, cylExpect, cylOpenScreen, cylText } from './ParityTestSupport';
+import { cylBounds, cylClick, cylCount, cylExpect, cylOpenScreen, cylText } from './ParityTestSupport';
 
 /**
  * [EN] How much the field `field` grew from the text `before` to the text `after`. The page's counts only go up within one page instance; a case reads `before` after `cylOpenScreen` because a page opened again starts at 0.
@@ -72,15 +72,20 @@ async function cylFreshPage(): Promise<Driver> {
  * [CN] 把 `id` 从屏幕底部滚上来之后的边界：组件刚一可见 `cylBounds` 就停止查找，那里的滑动可能被系统截走。
  */
 async function cylShown(driver: Driver, id: string): Promise<Rect> {
-  const bounds = await cylBounds(driver, id);
-  const size = await driver.getDisplaySize();
-  if ((bounds.top + bounds.bottom) / 2 <= size.y * 0.7) {
-    return bounds;
+  try {
+    const bounds = await cylBounds(driver, id);
+    const size = await driver.getDisplaySize();
+    if ((bounds.top + bounds.bottom) / 2 <= size.y * 0.7) {
+      return bounds;
+    }
+    const x = Math.round(size.x * 0.97);
+    await driver.swipe(x, Math.round(size.y * 0.7), x, Math.round(size.y * 0.3), 600);
+    await driver.delayMs(800);
+    return await cylBounds(driver, id);
+  } catch (error) {
+    console.error(`[ParityBatch4] cylShown threw: ${error}`);
+    throw error as Error;
   }
-  const x = Math.round(size.x * 0.97);
-  await driver.swipe(x, Math.round(size.y * 0.7), x, Math.round(size.y * 0.3), 600);
-  await driver.delayMs(800);
-  return await cylBounds(driver, id);
 }
 
 /** [EN] What one upward swipe did: how far the item's label went up (px) and the label text before and after. [CN] 一次向上滑动的结果：条目标签上移的距离（px）以及前后的标签文字。 */
@@ -92,24 +97,34 @@ interface CYLP4Swipe {
 
 /** [EN] Swipes 300 px up, starting on the centre of the item `name`, on a fresh page, and prints what happened. [CN] 在全新页面上从条目 `name` 的中心向上滑动 300 px，并打印结果。 */
 async function cylSwipeUpFrom(driver: Driver, name: string): Promise<CYLP4Swipe> {
-  const before = await cylText(driver, `cyl-p4-${name}`);
-  const item = await cylBounds(driver, `cyl-p4-${name}-item`);
-  const top = (await cylBounds(driver, `cyl-p4-${name}`)).top;
-  const x = Math.round((item.left + item.right) / 2);
-  const y = Math.round((item.top + item.bottom) / 2);
-  await driver.swipe(x, y, x, y - 300, 300);
-  await driver.delayMs(800);
-  const up = top - (await cylBounds(driver, `cyl-p4-${name}`)).top;
-  const after = await cylText(driver, `cyl-p4-${name}`);
-  console.info(`[ParityBatch4] swipe up from ${name}: the label went up ${up} px; ${after}`);
-  return { up: up, before: before, after: after };
+  try {
+    const before = await cylText(driver, `cyl-p4-${name}`);
+    const item = await cylBounds(driver, `cyl-p4-${name}-item`);
+    const top = (await cylBounds(driver, `cyl-p4-${name}`)).top;
+    const x = Math.round((item.left + item.right) / 2);
+    const y = Math.round((item.top + item.bottom) / 2);
+    await driver.swipe(x, y, x, y - 300, 300);
+    await driver.delayMs(800);
+    const up = top - (await cylBounds(driver, `cyl-p4-${name}`)).top;
+    const after = await cylText(driver, `cyl-p4-${name}`);
+    console.info(`[ParityBatch4] swipe up from ${name}: the label went up ${up} px; ${after}`);
+    return { up: up, before: before, after: after };
+  } catch (error) {
+    console.error(`[ParityBatch4] cylSwipeUpFrom threw: ${error}`);
+    throw error as Error;
+  }
 }
 
 /** [EN] Swipes `distance` px to the right from `dx` px inside the left edge of `bounds`, then waits. [CN] 从 `bounds` 左边缘内 `dx` px 处向右滑动 `distance` px，然后等待。 */
 async function cylSwipeRight(driver: Driver, bounds: Rect, dx: number, distance: number): Promise<void> {
-  const y = Math.round((bounds.top + bounds.bottom) / 2);
-  await driver.swipe(Math.round(bounds.left + dx), y, Math.round(bounds.left + dx + distance), y, 300);
-  await driver.delayMs(800);
+  try {
+    const y = Math.round((bounds.top + bounds.bottom) / 2);
+    await driver.swipe(Math.round(bounds.left + dx), y, Math.round(bounds.left + dx + distance), y, 300);
+    await driver.delayMs(800);
+  } catch (error) {
+    console.error(`[ParityBatch4] cylSwipeRight threw: ${error}`);
+    throw error as Error;
+  }
 }
 
 /**

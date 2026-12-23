@@ -577,9 +577,19 @@ export struct ParityBatch3RtlContent {
   @State downTitleGaps: string = '?';
   @State downIconGaps: string = '?';
 
+  /** [EN] The item `id`'s rectangle in px. [CN] 条目 `id` 的矩形（px）。 */
+  private rectOfItem(id: string): componentUtils.ComponentInfo {
+    try {
+      return this.getUIContext().getComponentUtils().getRectangleById(id);
+    } catch (error) {
+      console.error(`[ParityBatch3RtlContent] no rectangle of ${id}: ${error}`);
+      throw error as Error;
+    }
+  }
+
   /** [EN] "left gap / right gap" (px) of `rect` inside the item `id`. [CN] `rect` 在条目 `id` 内的“左间距 / 右间距”（px）。 */
   private gapsIn(id: string, left: number, right: number): string {
-    const item = this.getUIContext().getComponentUtils().getRectangleById(id);
+    const item = this.rectOfItem(id);
     return `${Math.round(left - item.windowOffset.x)} / ${Math.round(item.windowOffset.x + item.size.width - right)}`;
   }
 
@@ -589,7 +599,7 @@ export struct ParityBatch3RtlContent {
       const tree = JSON.parse(this.getUIContext().getFilteredInspectorTree(['content'])) as Object;
       const lead = cylP3TextRect(tree, 'Lead');
       const down = cylP3TextRect(tree, 'Down');
-      const icon = this.getUIContext().getComponentUtils().getRectangleById('cyl-p3-rtl-down-icon');
+      const icon = this.rectOfItem('cyl-p3-rtl-down-icon');
       this.leadGaps = lead === undefined ? 'missing' : this.gapsIn('cyl-p3-rtl-lead', lead.left, lead.right);
       this.downTitleGaps = down === undefined ? 'missing' : this.gapsIn('cyl-p3-rtl-down', down.left, down.right);
       this.downIconGaps = this.gapsIn('cyl-p3-rtl-down', icon.windowOffset.x, icon.windowOffset.x + icon.size.width);
