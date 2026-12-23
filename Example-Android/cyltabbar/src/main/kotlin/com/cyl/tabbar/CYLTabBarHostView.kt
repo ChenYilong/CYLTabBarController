@@ -583,8 +583,7 @@ open class CYLTabBarHostView @JvmOverloads constructor(context: Context, attrs: 
     override fun onDetachedFromWindow() {
         super.onDetachedFromWindow()
         lifecycleRelayNames.forEach { LifecycleCenter.cancelCallback(key = lifecycleRelayKey + it) }
-        cyl_dismissMoreList()
-        // [EN] Rebuilt when attached again: the fragments cannot outlive the view tree. [CN] 再次附加时重新创建：Fragment 不能比视图树存活更久。
+        // [EN] Rebuilt when attached again: the fragments cannot outlive the view tree. The open list of "More" closes with the controller (`removeController`), which exists only with a configuration. [CN] 再次附加时重新创建：Fragment 不能比视图树存活更久。打开的「更多」列表随控制器一起关闭（`removeController`，只有存在配置时才有控制器）。
         if (tabBarController != null && effectiveConfiguration() != null) {
             // [EN] Loading the same configuration again builds the controller on the next attach.
             // [CN] 再次加载同一配置，在下次附加时重新创建控制器。
@@ -696,9 +695,9 @@ open class CYLTabBarHostView @JvmOverloads constructor(context: Context, attrs: 
     /**
      * [EN] The list of the tabs folded under "More", in a popup window anchored on the "More" button: a window of its own, so it needs no
      *      room in the host's transparent page area and no touch region of [heightIncludesOverflow]. It is drawn by [CYLMoreListPopup], the
-     *      one place a later card replaces. It is not showing while it is closed.
+     *      one place the Android More sheet replaces. It is not showing while it is closed.
      * [CN] 折叠在「更多」下的 Tab 的列表，位于锚定在「更多」按钮上的弹窗：它是独立的窗口，不需要宿主透明页面区域的空间，也不需要
-     *      [heightIncludesOverflow] 的触摸区域。它由 [CYLMoreListPopup] 绘制，之后的卡片只替换那一处。关闭时不显示。
+     *      [heightIncludesOverflow] 的触摸区域。它由 [CYLMoreListPopup] 绘制，之后的 Android More 面板只替换那一处。关闭时不显示。
      */
     internal val cyl_morePopup: CYLMoreListPopup by lazy { CYLMoreListPopup(context) }
 
@@ -713,7 +712,7 @@ open class CYLTabBarHostView @JvmOverloads constructor(context: Context, attrs: 
         val anchor = bar.cyl_moreButton ?: return
         val folded = bar.tabBarButtonArray.drop(bar.cyl_visibleTabCount)
         if (folded.isEmpty()) return
-        val rows = folded.map { CYLMoreListRow(it.item.title ?: it.item.accessibilityLabel ?: "", null, it.cylIsShowBadge(), it.isSelected) }
+        val rows = folded.map { CYLMoreListRow(it.item.accessibilityLabel ?: it.item.title ?: "") }
         cyl_morePopupTitles = rows.map { it.title }
         cyl_morePopup.show(rows, anchor, { position -> cyl_chooseFoldedTab(position) }, {})
     }

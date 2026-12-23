@@ -1036,17 +1036,20 @@ open class CYLTabBarController(val activity: FragmentActivity) {
      * [EN] Android only (no iOS counterpart; UIKit always adds "More" on iOS): true lifts the limit on the tabs the bar shows, so
      *      there is no "More" for a count that does not fit. Default false, as on iOS: with more than five tabs (a plus button with
      *      its own page counts as one, as it is one of UIKit's view controllers), the bar shows the first four (three with such a plus
-     *      button) and "More", whose page (`cyl_moreViewController`) lists the others. The scrollable mode (`CYLTabBar.cyl_scrollMode`)
-     *      lifts the limit too. It does not opt out of symmetry: a plus button that keeps the bar symmetric
-     *      (`keepsTabBarItemsSymmetric()`, the default) still folds two tabs into "More" when the count of tabs is odd (3, 5, 7...);
-     *      only `keepsTabBarItemsSymmetric()` false does not. Configuration key: `CYLTabBarControllerShowsAllTabs`. See
-     *      docs/Android-Library.md and docs/PlusButton-Symmetry.md.
+     *      button) and "More", whose page (`cyl_moreViewController`) lists the others. That is the rule of the previous release, and it
+     *      still holds with no plus button and with `keepsTabBarItemsSymmetric()` false. With a plus button that keeps the bar
+     *      symmetric (the default) and no plus page, six or more tabs show three tabs and "More"; five tabs fold too; the two sides of
+     *      the bar always show the same number of items, whether the count of tabs is odd or even. The scrollable mode
+     *      (`CYLTabBar.cyl_scrollMode`) lifts the limit too, but this setting does not opt out of symmetry: only
+     *      `keepsTabBarItemsSymmetric()` false does. Configuration key: `CYLTabBarControllerShowsAllTabs`. See docs/Android-Library.md
+     *      and docs/PlusButton-Symmetry.md, "What changes for existing apps".
      * [CN] 仅 Android（iOS 无对应 API；iOS 上 UIKit 总会加入「更多」）：true 时取消 TabBar 显示 Tab 数的限制，放不下时不再出现「更多」。默认 false，
      *      与 iOS 一致：超过 5 个 Tab（有自己页面的 PlusButton 算一个，因为它是 UIKit 的一个视图控制器）时，TabBar 显示前四个（有这种 PlusButton 时为三个）
-     *      与「更多」，其页面（`cyl_moreViewController`）列出其余 Tab。滚动模式（`CYLTabBar.cyl_scrollMode`）同样取消限制。它不会关闭对称：
-     *      保持 TabBar 对称的 PlusButton（`keepsTabBarItemsSymmetric()`，默认）在 Tab 数为奇数（3、5、7……）时仍会把两个 Tab 折叠进「更多」；
-     *      只有 `keepsTabBarItemsSymmetric()` 返回 false 才不会。配置键：`CYLTabBarControllerShowsAllTabs`。见 docs/Android-Library.md 与
-     *      docs/PlusButton-Symmetry.md。
+     *      与「更多」，其页面（`cyl_moreViewController`）列出其余 Tab。这是上一个版本的规则，没有 PlusButton 或 `keepsTabBarItemsSymmetric()`
+     *      返回 false 时仍然如此。有保持 TabBar 对称的 PlusButton（默认）且没有 PlusButton 页面时，6 个及以上的 Tab 显示三个 Tab 与「更多」，
+     *      5 个 Tab 同样折叠；无论 Tab 数为奇数还是偶数，TabBar 两侧显示的项数总是相同。滚动模式（`CYLTabBar.cyl_scrollMode`）同样取消限制，
+     *      但此设置不会关闭对称，只有 `keepsTabBarItemsSymmetric()` 返回 false 才会。配置键：`CYLTabBarControllerShowsAllTabs`。见 docs/Android-Library.md 与
+     *      docs/PlusButton-Symmetry.md 的「What changes for existing apps」。
      */
     var cyl_showsAllTabs: Boolean = false
         set(value) {

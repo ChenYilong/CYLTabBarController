@@ -57,9 +57,9 @@ internal object CYLPlusButtonLayout {
     }
 
     /**
-     * [EN] The previous release's fold (`CYLTabBarController.cyl_visibleTabCount`, unchanged): every tab with no limit or five view
-     *      controllers or fewer; else four, or three when the plus button has its own page.
-     * [CN] 上一个版本的折叠（`CYLTabBarController.cyl_visibleTabCount`，保持不变）：没有限制或视图控制器不超过 5 个时显示全部；否则为四个，
+     * [EN] The previous release's fold (the removed `cyl_visibleTabCount(tabs, plusHasPage)` of `CYLTabBarController`): every tab with
+     *      no limit or five view controllers or fewer; else four, or three when the plus button has its own page.
+     * [CN] 上一个版本的折叠（`CYLTabBarController` 中已移除的 `cyl_visibleTabCount(tabs, plusHasPage)`）：没有限制或视图控制器不超过 5 个时显示全部；否则为四个，
      *      PlusButton 有自己的页面时为三个。
      */
     private fun previousVisibleTabs(tabs: Int, plusHasPage: Boolean, unlimited: Boolean): Int {

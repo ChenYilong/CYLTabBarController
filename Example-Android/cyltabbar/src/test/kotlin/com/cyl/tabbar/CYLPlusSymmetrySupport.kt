@@ -19,10 +19,10 @@ internal object CYLPlusSymmetrySupport {
     /**
      * [EN] The values of the case table's `requestedIndex` (null, 0, floor(n / 2), n, n + 1, -1). On Android `absent` and `negative` both
      *      reach the layout as `INDEX_NOT_SET` (-1): a code subclass returns it, and the configuration key drops a negative value
-     *      (`takeIf { it >= 0 }`, checked by `aNegativeConfigurationIndexIsDropped`); `beyond` is above the items beside the plus button and is
+     *      (`takeIf { it >= 0 }`, checked by `anInvalidKeyValueGivesTrueAndANegativeIndexIsDropped`); `beyond` is above the items beside the plus button and is
      *      the middle in the previous release.
      * [CN] 用例表 `requestedIndex` 的取值（null、0、floor(n / 2)、n、n + 1、-1）。在 Android 上 `absent` 与 `negative` 都以 `INDEX_NOT_SET`（-1）
-     *      到达布局：代码子类返回它，配置键丢弃负值（`takeIf { it >= 0 }`，由 `aNegativeConfigurationIndexIsDropped` 检查）；`beyond` 大于 PlusButton
+     *      到达布局：代码子类返回它，配置键丢弃负值（`takeIf { it >= 0 }`，由 `anInvalidKeyValueGivesTrueAndANegativeIndexIsDropped` 检查）；`beyond` 大于 PlusButton
      *      两侧的项数，在上一个版本中取中间。
      */
     fun requestedIndexes(n: Int): Map<String, Int> =
@@ -62,14 +62,11 @@ internal object CYLPlusSymmetrySupport {
 
     fun inputNumbers(): List<Int> = intList(sharedTable().getJSONObject("inputs").getJSONArray("n"))
 
+    /** [EN] The `inputs` of the case file. [CN] 用例文件的 `inputs`。 */
+    fun inputs(): JSONObject = sharedTable().getJSONObject("inputs")
+
     /** [EN] The version of the table this code was written for. [CN] 本代码所针对的用例表版本。 */
     fun version(): Int = sharedTable().getInt("version")
-
-    /** [EN] The `previousReleaseOracle.android` entries (file:line). [CN] `previousReleaseOracle.android` 的条目（文件:行号）。 */
-    fun oracleEntries(): List<String> {
-        val entries = sharedTable().getJSONObject("previousReleaseOracle").getJSONArray("android")
-        return (0 until entries.length()).map { entries.getString(it) }
-    }
 
     /**
      * [EN] The Android rows of `styles` (`android-page`, `android-noPage`, `android-showsAllTabs`, `android-scroll`). `capacity` 4 is a
@@ -125,11 +122,12 @@ internal object CYLPlusSymmetrySupport {
     fun build(
         activity: FragmentActivity, n: Int, plusPage: Boolean, unlimited: Boolean, symmetric: Boolean?, requested: Int = CYLPlusButton.INDEX_NOT_SET,
         style: CYLEnums.CYLTabBarStyleType = CYLEnums.CYLTabBarStyleType.Default, scroll: Boolean = false,
+        customAttributes: List<Map<String, Any?>>? = null,
     ): Built {
         val context = "symmetry-${counter++}"
         CYLPlusButton.registerPlusButton(GridProvider(context, requested, if (plusPage) Page() else null, symmetric))
         val titles = Array(n) { "Tab$it" }
-        val controller = CYLTabBarController(activity, titles.map { Page() }, attributes(*titles), style, context)
+        val controller = CYLTabBarController(activity, titles.map { Page() }, customAttributes ?: attributes(*titles), style, context)
         activity.setContentView(controller.view)
         if (unlimited && scroll) controller.tabBar.cyl_scrollMode = CYLTabBarScrollMode.Scrollable else if (unlimited) controller.cyl_showsAllTabs = true
         idle()

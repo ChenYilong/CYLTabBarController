@@ -16,6 +16,11 @@
   "status": "done",
   "android": "CYLPlusButtonSubclassing.indexOfPlusButtonInTabBar()"
  },
+ "+keepsTabBarItemsSymmetric": {
+  "status": "done",
+  "android": "CYLPlusButtonSubclassing.keepsTabBarItemsSymmetric()",
+  "note": "default true: the plus button is always in the middle of the visible items and the custom index acts only for false; tabs that do not split evenly fold into More, never a single tab"
+ },
  "+matchedTabBarContext:": {
   "status": "done",
   "android": "CYLPlusButtonSubclassing.matchedTabBarContext()"
@@ -5546,6 +5551,10 @@
  "CYLPlusButtonAlignsTitle": {
   "status": "done",
   "android": "CYLConstants.CYLPlusButtonAlignsTitle"
+ },
+ "CYLPlusButtonKeepsItemsSymmetric": {
+  "status": "done",
+  "android": "CYLConstants.CYLPlusButtonKeepsItemsSymmetric"
  },
  "CYLPlusButtonKeepsTitleVisible": {
   "status": "done",

@@ -1,24 +1,23 @@
 package com.cyl.tabbar
 
 import android.content.Context
-import android.graphics.drawable.Drawable
 import android.view.View
 import android.widget.ArrayAdapter
 import android.widget.ListPopupWindow
 
 /**
- * [EN] One row of the popup list of "More": its title, icon, whether a badge shows on it, and whether it is the current one.
- * [CN] 「更多」弹出列表的一行：标题、图标、是否显示角标、是否为当前项。
+ * [EN] One row of the popup list of "More": the text it shows and speaks, the tab's accessibility label, else its title.
+ * [CN] 「更多」弹出列表的一行：显示并朗读的文字，即 Tab 的无障碍标签，没有则为标题。
  */
-internal data class CYLMoreListRow(val title: String, val icon: Drawable?, val badge: Boolean, val checked: Boolean)
+internal data class CYLMoreListRow(val title: String)
 
 /**
  * [EN] The one place that draws the popup list of "More" in a host (React Native, Flutter): it takes the rows, an anchor view and the
- *      callbacks, shows or dismisses the popup, and knows nothing about tabs or the controller. A later card style replaces only this class;
- *      the icon, badge and checked state of a row are carried for it and not drawn yet. The native bar shows the library's page for "More"
- *      and does not go through it.
+ *      callbacks, shows or dismisses the popup, and knows nothing about tabs or the controller. A row is its text only: no icon, badge
+ *      or checked state is drawn, as built until the Android More sheet replaces this class. The native bar shows the library's page for
+ *      "More" and does not go through it.
  * [CN] 在宿主（React Native、Flutter）中绘制「更多」弹出列表的唯一位置：接收各行、锚点视图与回调，显示或关闭弹窗，不了解 Tab 与控制器。
- *      之后换成卡片样式时只替换这个类；各行的图标、角标与选中状态已传入，暂未绘制。原生 TabBar 用库自己的页面显示「更多」，不经过它。
+ *      一行只有文字：不绘制图标、角标与选中状态，以现状为准，直到 Android 的 More 面板取代这个类。原生 TabBar 用库自己的页面显示「更多」，不经过它。
  */
 internal class CYLMoreListPopup(private val context: Context) {
     private var popup: ListPopupWindow? = null

@@ -59,6 +59,24 @@ class CYLPlusButtonSymmetryBarTest {
         assertEquals((1 + 1 + 2 + 2) * 9 * 6 * 2, checked)
     }
 
+    /**
+     * [EN] The grid the tests loop over is the case file's `inputs`: the same tab counts, requested indexes (named, in order), symmetric
+     *      values and plus page values. A value added to the file without the loops fails here, instead of going unchecked.
+     * [CN] 测试遍历的网格就是用例文件的 `inputs`：相同的 Tab 数、请求的下标（按名称与顺序）、symmetric 取值与 PlusButton 页面取值。
+     *      只在文件中新增取值而测试不遍历时，这里会失败，而不是悄悄不被检查。
+     */
+    @Test
+    fun theGridOfTheTestsIsTheInputsOfTheCaseFile() {
+        val inputs = support.inputs()
+        fun strings(name: String) = (0 until inputs.getJSONArray(name).length()).map { inputs.getJSONArray(name).get(it).toString() }
+        assertEquals((0..8).map { it.toString() }, strings("n"))
+        assertEquals(listOf("absent", "first", "middle", "last", "beyond", "negative"), strings("requestedIndex"))
+        assertEquals(support.requestedIndexes(6).keys.toList(), strings("requestedIndex"))
+        assertEquals(listOf("true", "false", "notImplemented"), strings("symmetric"))
+        assertEquals(listOf(true, false, null), support.symmetricValues)
+        assertEquals(listOf("false", "true"), strings("plusPage"))
+    }
+
     /** [EN] The four style types share each row (`styles` of the table). [CN] 四种样式类型共用每一行（用例表的 `styles`）。 */
     @Test
     fun everyStyleTypeOfARowGivesTheSameLayout() {
@@ -232,7 +250,7 @@ class CYLPlusButtonSymmetryBarTest {
     }
 
     @Test
-    fun noWarningIsLoggedWhileSymmetric() {
+    fun theMissingIndexWarningIsLoggedOnlyWhenTheBarIsNotSymmetric() {
         for (symmetric in listOf(true, false)) withActivity { activity ->
             org.robolectric.shadows.ShadowLog.clear()
             val built = support.build(activity, 5, plusPage = true, unlimited = false, symmetric = symmetric, requested = CYLPlusButton.INDEX_NOT_SET)
@@ -418,8 +436,51 @@ class CYLPlusButtonSymmetryBarTest {
         }
     }
 
+    // [EN] The list of "More" (the previous release's, and still the only one until the Android More sheet replaces it) is closed and reloaded by a change of the tabs on the false path: the
+    //      two tests below stay on it at every head, and the two after them are the same behavior while the bar is symmetric.
+    // [CN] 「更多」的列表（上一个版本的，在 Android 的 More 面板取代它之前也是唯一的）在 false 路径上随 Tab 的变化关闭与重新加载：下面两个测试在每个提交上都停留在该路径，
+    //      其后的两个是 TabBar 对称时的同一行为。
     @Test
-    fun theListOfMoreGoesWhenAChangeOfTheTabCountRemovesMore() = withActivity { activity ->
+    fun theListOfMoreGoesWhenAChangeOfTheTabCountRemovesMoreWhileNotSymmetric() = withActivity { activity ->
+        val built = support.build(activity, 7, plusPage = false, unlimited = false, symmetric = false)
+        try {
+            val controller = built.controller
+            controller.tabBar.cyl_moreButton!!.performClick()
+            idle()
+            assertTrue(controller.cyl_isMoreSelected)
+            assertTrue(controller.cyl_moreViewController.isAdded && !controller.cyl_moreViewController.isHidden)
+            val titles = arrayOf("A", "B", "C", "D")
+            controller.setViewControllers(titles.map { CYLPlusSymmetrySupport.Page() }, attributes(*titles))
+            idle()
+            assertNull("four tabs and a plus button need no More, as before", controller.tabBar.cyl_moreButton)
+            assertFalse("so its list is not selected", controller.cyl_isMoreSelected)
+            assertTrue("and not on screen", !controller.cyl_moreViewController.isAdded || controller.cyl_moreViewController.isHidden)
+            assertFalse("the selected tab's page is back", controller.viewControllers[controller.selectedIndex].isHidden)
+        } finally {
+            built.close()
+        }
+    }
+
+    @Test
+    fun theListOfMoreIsReloadedWhenTheFoldChangesButMoreStaysWhileNotSymmetric() = withActivity { activity ->
+        val built = support.build(activity, 7, plusPage = false, unlimited = false, symmetric = false)
+        try {
+            val controller = built.controller
+            controller.tabBar.cyl_moreButton!!.performClick()
+            idle()
+            assertEquals("seven tabs: four and More(3)", 3, moreRows(controller).size)
+            val titles = arrayOf("A", "B", "C", "D", "E", "F")
+            controller.setViewControllers(titles.map { CYLPlusSymmetrySupport.Page() }, attributes(*titles))
+            idle()
+            assertEquals("six tabs: four and More(2)", 2, moreRows(controller).size)
+            assertTrue(controller.cyl_isMoreSelected)
+        } finally {
+            built.close()
+        }
+    }
+
+    @Test
+    fun theListOfMoreGoesWhenAChangeOfTheTabCountRemovesMoreWhileSymmetric() = withActivity { activity ->
         val built = support.build(activity, 7, plusPage = false, unlimited = false, symmetric = true)
         try {
             val controller = built.controller
@@ -440,7 +501,7 @@ class CYLPlusButtonSymmetryBarTest {
     }
 
     @Test
-    fun theListOfMoreIsReloadedWhenTheFoldChangesButMoreStays() = withActivity { activity ->
+    fun theListOfMoreIsReloadedWhenTheFoldChangesButMoreStaysWhileSymmetric() = withActivity { activity ->
         val built = support.build(activity, 7, plusPage = false, unlimited = false, symmetric = true)
         try {
             val controller = built.controller
@@ -530,6 +591,274 @@ class CYLPlusButtonSymmetryBarTest {
         try {
             support.layout(built.controller)
             assertTrue("three tabs, the plus button at 1: one tab on its left, two on its right", centerOffset(built.controller) > 1f)
+        } finally {
+            built.close()
+        }
+    }
+
+    @Test
+    fun aDetachedBarHearsNoBadgeEventAndAnAttachedOneFollowsAgain() = withActivity { activity ->
+        val built = support.build(activity, 5, plusPage = false, unlimited = false, symmetric = true)
+        try {
+            val bar = built.bar
+            val more = bar.cyl_moreButton!!
+            val root = built.controller.view.parent as ViewGroup
+            root.removeView(built.controller.view)
+            idle()
+            bar.tabBarButtonArray[4].cylShowBadgeValue("7")
+            idle()
+            assertFalse("the listeners left with the window: the detached bar is not called", more.cylIsShowBadge())
+            root.addView(built.controller.view)
+            idle()
+            assertTrue("attached again, the dot follows the badge that is there", more.cylIsShowBadge())
+            bar.tabBarButtonArray[4].cylClearBadge()
+            idle()
+            assertFalse("and the listeners work again", more.cylIsShowBadge())
+        } finally {
+            built.close()
+        }
+    }
+
+    private fun lastTabGap(leftInset: Float): Int = withActivity { activity ->
+        val built = support.build(activity, 4, plusPage = false, unlimited = false, symmetric = false, requested = 2)
+        try {
+            built.bar.cyl_itemEdgeInsets = CYLEdgeInsets(0f, leftInset, 0f, 2f)
+            support.layout(built.controller)
+            built.bar.width - built.bar.tabBarButtonArray[3].right
+        } finally {
+            built.close()
+        }
+    }
+
+    @Test
+    fun withSymmetryOffAnEvenNumberOfItemsWithThePlusInTheMiddleKeepsThePerSideInsets() {
+        assertEquals("the right gap of the last tab does not depend on the left inset", lastTabGap(2f), lastTabGap(12f))
+        // [EN] 1079 px in 5 slots of 215: the 4 px left over stay at the right edge as before (the plus slot does not take them), so the last tab ends at 1075 - 2 and the gap is 6.
+        // [CN] 1079 px 分成 5 个 215 的 slot：剩下的 4 px 像以前一样留在右边缘（PlusButton 的 slot 不拿走它们），所以最后一个 Tab 止于 1075 - 2，空隙为 6。
+        assertEquals("the pixels left over stay at the right edge", 6, lastTabGap(2f))
+        assertEquals(6, lastTabGap(12f))
+    }
+
+    private fun edges(built: CYLPlusSymmetrySupport.Built, tabs: Int): List<Pair<Int, Int>> = (0 until tabs).map { built.bar.tabBarButtonArray[it].let { button -> button.left to button.right } }
+
+    /**
+     * [EN] Not symmetric: the weights are the tabs' own (no larger-of-two mirroring) and no leftover pixel moves an edge. 4 tabs and the plus
+     *      button at 2 in 1079 px: five slots of 215, the plus slot keeps 215, the tabs share 860 by 1:3:1:2 as 122, 368, 122 and 245.
+     * [CN] 不对称时：权重就是各 Tab 自己的（不取镜像两者中较大的），也没有剩余像素移动边缘。4 个 Tab、PlusButton 在 2，宽 1079 px：五个 215 的 slot，
+     *      PlusButton 的 slot 保持 215，各 Tab 按 1:3:1:2 分 860，即 122、368、122 与 245。
+     */
+    @Test
+    fun withSymmetryOffTheWeightsAreTheTabsOwnAndNoLeftoverMovesAnEdge() = withActivity { activity ->
+        val built = support.build(activity, 4, plusPage = false, unlimited = false, symmetric = false, requested = 2)
+        try {
+            built.bar.cyl_itemWidthWeights = listOf(1f, 3f, 1f, 2f)
+            built.bar.cyl_itemEdgeInsets = CYLEdgeInsets(0f, 0f, 0f, 0f)
+            support.layout(built.controller)
+            assertEquals(2, built.bar.plusButtonIndex())
+            assertEquals(listOf(0 to 122, 122 to 490, 705 to 827, 827 to 1072), edges(built, 4))
+        } finally {
+            built.close()
+        }
+    }
+
+    /**
+     * [EN] Symmetric: tab `i` and tab `n - 1 - i` take the larger of their two weights (1:3:1:2 becomes 2:3:3:2: 172, 258, 258, 172) and the
+     *      larger of the two side insets (12 and 2: 12) on both sides; the 4 px left over go to the plus slot (219).
+     * [CN] 对称时：第 `i` 个与第 `n - 1 - i` 个 Tab 取两者中较大的权重（1:3:1:2 变成 2:3:3:2，即 172、258、258、172），两侧都取较大的边距（12 与 2 取 12）；
+     *      剩余的 4 px 给 PlusButton 的 slot（219）。
+     */
+    @Test
+    fun withSymmetryOnTheLargerWeightAndTheLargerInsetWinOnBothSides() = withActivity { activity ->
+        val built = support.build(activity, 4, plusPage = false, unlimited = false, symmetric = true)
+        try {
+            built.bar.cyl_itemWidthWeights = listOf(1f, 3f, 1f, 2f)
+            built.bar.cyl_itemEdgeInsets = CYLEdgeInsets(0f, 12f, 0f, 2f)
+            support.layout(built.controller)
+            assertEquals(2, built.bar.plusButtonIndex())
+            assertEquals(listOf(12 to 160, 184 to 418, 661 to 895, 919 to 1067), edges(built, 4))
+        } finally {
+            built.close()
+        }
+    }
+
+    /**
+     * [EN] The dot at the fold boundary: the last visible tab's badge is its own, the first folded tab's badge shows the dot.
+     * [CN] 折叠边界上的圆点：最后一个可见 Tab 的角标属于它自己，第一个折叠 Tab 的角标使「更多」显示圆点。
+     */
+    @Test
+    fun theDotFollowsTheFirstFoldedTabAndNotTheLastVisibleOne() = withActivity { activity ->
+        val built = support.build(activity, 5, plusPage = false, unlimited = false, symmetric = true)
+        try {
+            val bar = built.bar
+            val more = bar.cyl_moreButton!!
+            assertEquals(3, bar.cyl_visibleTabCount)
+            bar.tabBarButtonArray[2].cylShowBadgeValue("1")
+            idle()
+            assertFalse("the last visible tab", more.cylIsShowBadge())
+            bar.tabBarButtonArray[2].cylClearBadge()
+            bar.tabBarButtonArray[3].cylShowBadgeValue("1")
+            idle()
+            assertTrue("the first folded tab", more.cylIsShowBadge())
+        } finally {
+            built.close()
+        }
+    }
+
+    /**
+     * [EN] `indexForTabbarItemsCount` follows the provider: true is the middle of the items, false is the requested index (the middle when
+     *      it is beyond the items); a plus button without a provider keeps the bar symmetric.
+     * [CN] `indexForTabbarItemsCount` 跟随提供者：true 为各项的中间，false 为请求的下标（超出项数时取中间）；没有提供者的 PlusButton 保持 TabBar 对称。
+     */
+    @Test
+    fun theStaticIndexFollowsTheProviderAndAPlusButtonWithoutOneIsSymmetric() {
+        for (symmetric in listOf(true, false)) withActivity { activity ->
+            val built = support.build(activity, 4, plusPage = false, unlimited = false, symmetric = symmetric, requested = 1)
+            try {
+                assertEquals("requested 1 of 4 items, symmetric=$symmetric", if (symmetric) 2 else 1, CYLPlusButton.indexForTabbarItemsCount(4, built.context))
+            } finally {
+                built.close()
+            }
+            val beyond = support.build(activity, 4, plusPage = false, unlimited = false, symmetric = symmetric, requested = 9)
+            try {
+                assertEquals("requested 9 of 4 items is the middle, symmetric=$symmetric", 2, CYLPlusButton.indexForTabbarItemsCount(4, beyond.context))
+            } finally {
+                beyond.close()
+            }
+        }
+        withActivity { activity -> assertTrue("no provider means true", CYLPlusButton(activity).cyl_keepsTabBarItemsSymmetric()) }
+    }
+
+    /**
+     * [EN] The missing-index warning of the previous release needs an odd count of items (or a plus page), and only when the bar is not
+     *      symmetric: 4 tabs and no page (even) are silent, 5 tabs (odd) warn.
+     * [CN] 上一个版本缺少下标的警告需要奇数个项（或有 PlusButton 页面），且只在 TabBar 不对称时打印：4 个 Tab 且没有页面（偶数）不警告，5 个 Tab（奇数）警告。
+     */
+    @Test
+    fun theMissingIndexWarningNeedsAnOddCountWhenThereIsNoPage() {
+        for ((n, symmetric, expected) in listOf(Triple(4, false, false), Triple(5, false, true), Triple(5, true, false))) withActivity { activity ->
+            org.robolectric.shadows.ShadowLog.clear()
+            val built = support.build(activity, n, plusPage = false, unlimited = false, symmetric = symmetric, requested = CYLPlusButton.INDEX_NOT_SET)
+            try {
+                built.bar.plusButtonIndex()
+                val warned = org.robolectric.shadows.ShadowLog.getLogs().any { it.tag == "CYLPlusButton" && it.msg.contains("indexOfPlusButtonInTabBar() is required") }
+                assertEquals("n=$n symmetric=$symmetric", expected, warned)
+            } finally {
+                built.close()
+            }
+        }
+    }
+
+    /**
+     * [EN] A host (React Native, Flutter) sends the key as the literal string: it is the constant's value, and false acts.
+     * [CN] 宿主（React Native、Flutter）以字面字符串发送该键：它就是常量的值，且 false 生效。
+     */
+    @Test
+    fun theLiteralKeyOfTheHostsSendsFalse() = withActivity { activity ->
+        assertEquals("CYLPlusButtonKeepsItemsSymmetric", CYLConstants.CYLPlusButtonKeepsItemsSymmetric)
+        val context = "symmetry-literal-key"
+        val plus = plusAttributes("CYLPlusButtonKeepsItemsSymmetric" to false, "CYLPlusButtonIndexInTabBar" to 1)
+        val controller = CYLTabBarController.tabBarControllerWithConfiguration(activity, configuration(4, plus, context))
+        activity.setContentView(controller.view)
+        idle()
+        try {
+            assertFalse(controller.tabBar.plusButton!!.cyl_keepsTabBarItemsSymmetric())
+            assertEquals("false: the index 1 acts", 1, controller.tabBar.plusButtonIndex())
+        } finally {
+            CYLPlusButton.removePlusButtonForTabBarContext(context)
+        }
+    }
+
+    /**
+     * [EN] A requested index below -1 is the middle too (a code subclass can answer any value): the same bar as for -1, in every row.
+     * [CN] 小于 -1 的请求下标同样取中间（代码子类可以返回任意值）：每一行的 TabBar 都与 -1 时相同。
+     */
+    @Test
+    fun aRequestedIndexBelowMinusOneIsTheMiddleToo() {
+        for (plusPage in listOf(false, true)) for (unlimited in listOf(false, true)) for (n in 0..8) {
+            fun probe(requested: Int) = withActivity { activity ->
+                val built = support.build(activity, n, plusPage, unlimited, symmetric = false, requested = requested)
+                try { built.probe() } finally { built.close() }
+            }
+            assertEquals("plusPage=$plusPage unlimited=$unlimited n=$n", probe(-1), probe(-2))
+        }
+    }
+
+    /**
+     * [EN] With no plus button at all (the base's bar) the list of "More" goes and the page comes back when a change of the tab count
+     *      removes "More".
+     * [CN] 完全没有 PlusButton 时（基线的 TabBar），Tab 数变化使「更多」消失后，其列表消失且页面回到前台。
+     */
+    @Test
+    fun theListOfMoreGoesWhenAChangeOfTheTabCountRemovesMoreWithNoPlusButton() = withActivity { activity ->
+        val seven = Array(7) { "Tab$it" }
+        val controller = CYLTabBarController(activity, seven.map { CYLPlusSymmetrySupport.Page() }, attributes(*seven))
+        activity.setContentView(controller.view)
+        idle()
+        assertNull("no plus button", controller.tabBar.plusButton)
+        controller.tabBar.cyl_moreButton!!.performClick()
+        idle()
+        assertTrue(controller.cyl_isMoreSelected)
+        val titles = arrayOf("A", "B", "C")
+        controller.setViewControllers(titles.map { CYLPlusSymmetrySupport.Page() }, attributes(*titles))
+        idle()
+        assertNull("three tabs need no More", controller.tabBar.cyl_moreButton)
+        assertFalse("so its list is not selected", controller.cyl_isMoreSelected)
+        assertTrue("and not on screen", !controller.cyl_moreViewController.isAdded || controller.cyl_moreViewController.isHidden)
+        assertFalse("the selected tab's page is back", controller.viewControllers[controller.selectedIndex].isHidden)
+    }
+
+    /**
+     * [EN] A badge on a tab under "More" is still on its row after the buttons are rebuilt (`cyl_reloadTabButtons`): the list reloads once
+     *      the new buttons carry the badges, not before. Without a plus button (the previous release's bar, 4 + More) and with a plus
+     *      button that keeps the bar symmetric (3 + More).
+     * [CN] 「更多」下 Tab 的角标，在按钮重建（`cyl_reloadTabButtons`）后仍显示在其行上：列表在新按钮带上角标之后才重新加载，而不是之前。
+     *      没有 PlusButton（上一个版本的 TabBar，4 + 「更多」）与有保持 TabBar 对称的 PlusButton（3 + 「更多」）两种情况。
+     */
+    private fun assertTheBadgeStaysOnItsRowAfterAReload(controller: CYLTabBarController, where: String) {
+        val bar = controller.tabBar
+        val row = 5 - bar.cyl_visibleTabCount
+        bar.tabBarButtonArray[5].cylShowBadgeValue("3")
+        bar.cyl_moreButton!!.performClick()
+        idle()
+        assertTrue("$where: the row shows the badge", moreRows(controller)[row].contentDescription.toString().contains("3"))
+        bar.cyl_reloadTabButtons()
+        idle()
+        assertTrue("$where: the folded tab keeps its badge", bar.tabBarButtonArray[5].cylIsShowBadge())
+        assertTrue("$where: so does its row", moreRows(controller)[row].contentDescription.toString().contains("3"))
+    }
+
+    @Test
+    fun theListOfMoreKeepsTheBadgeOfAFoldedTabWhenTheButtonsReloadWithNoPlusButton() = withActivity { activity ->
+        val seven = Array(7) { "Tab$it" }
+        val controller = CYLTabBarController(activity, seven.map { CYLPlusSymmetrySupport.Page() }, attributes(*seven))
+        activity.setContentView(controller.view)
+        idle()
+        assertNull("no plus button", controller.tabBar.plusButton)
+        assertTheBadgeStaysOnItsRowAfterAReload(controller, "no plus button")
+    }
+
+    @Test
+    fun theListOfMoreKeepsTheBadgeOfAFoldedTabWhenTheButtonsReloadOnASymmetricBar() = withActivity { activity ->
+        val built = support.build(activity, 7, plusPage = false, unlimited = false, symmetric = true)
+        try {
+            assertTheBadgeStaysOnItsRowAfterAReload(built.controller, "symmetric bar")
+        } finally {
+            built.close()
+        }
+    }
+
+    @Test
+    fun aTabTitledMoreIsATabForTheSlotPathToo() = withActivity { activity ->
+        val titles = listOf("Tab0", "More", "Tab2", "Tab3", "Tab4")
+        val built = support.build(
+            activity, 5, plusPage = false, unlimited = false, symmetric = true,
+            customAttributes = titles.map { mapOf(CYLConstants.CYLTabBarItemTitle to it, CYLConstants.CYLTabBarItemIdentifier to it.lowercase()) },
+        )
+        try {
+            built.bar.cyl_selectSlot(1)
+            idle()
+            assertEquals("the tab titled More is selected", 1, built.controller.selectedIndex)
+            assertFalse("and it opens no list", built.controller.cyl_isMoreSelected)
         } finally {
             built.close()
         }

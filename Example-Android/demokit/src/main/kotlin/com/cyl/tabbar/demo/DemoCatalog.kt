@@ -83,11 +83,18 @@ object DemoCatalog {
                 }) + badgeRows(page, maxOf(30, cylBadgeStyleCount())))
             }
             MESSAGE -> {
-                // [EN] Not on the first tab (AGENTS.md "Demo table rows"). [CN] 不放在第一个 Tab（AGENTS.md「Demo table rows」）。
+                // [EN] Not on the first tab (docs/instructions/examples.md, demo rows never on the first tab). [CN] 不放在第一个 Tab（docs/instructions/examples.md，演示行不放在第一个 Tab）。
                 sections += playbackSection()
                 sections += DemoSection(cylDemoText("Badges"), messageRows() + badgeRows(page, maxOf(15, cylBadgeStyleCount())).drop(2))
             }
-            DISCOVER -> sections += DemoSection(cylDemoText("Badges"), badgeRows(page, maxOf(15, cylBadgeStyleCount())))
+            DISCOVER -> {
+                // [EN] Not on the first tab, and the next tab in turn after Message (docs/instructions/examples.md, demo rows never on the first tab). [CN] 不放在第一个 Tab，且轮到消息之后的下一个 Tab（docs/instructions/examples.md，演示行不放在第一个 Tab）。
+                sections += DemoSection("Symmetric PlusButton", listOf(DemoRow("keepsTabBarItemsSymmetric",
+                    { "The PlusButton stays in the middle: choose the number of tabs, the requested index, the symmetry and the plus page" }) {
+                    startActivity(android.content.Intent(requireContext(), DemoPlusSymmetryActivity::class.java))
+                }))
+                sections += DemoSection(cylDemoText("Badges"), badgeRows(page, maxOf(15, cylBadgeStyleCount())))
+            }
             else -> sections += DemoSection(cylDemoText("Badges"), badgeRows(page, maxOf(30, cylBadgeStyleCount())))
         }
         return sections
