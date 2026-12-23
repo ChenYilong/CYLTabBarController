@@ -20,7 +20,7 @@ The owner allowed these changes of released behaviour on 2026-12-24. Not run on 
   - A reported long press ends the pressed look (`itemHighlightedBackgroundColor`). Keep: no option.
   - A badge takes no touches, as on iOS: a tap on it reaches what lies under it, for example a `TopTrailing` accessory. Before, the badge's dot or text took the tap. Keep: no option.
 - **Animation:**
-  - The tab selected when a `CYLTabBarController` appears no longer plays its animation: a Lottie or SVGA icon shows its last frame and a Rive icon rests (Rive has no last frame), until the selection changes; tapping it again plays it. Keep: no option.
+  - The tab selected when a `CYLTabBarController` appears no longer plays its animation: a Lottie or SVGA icon shows its last frame and a Rive icon rests (Rive has no last frame), until the selection changes; tapping it again plays it. In FlatDesign it still plays at launch, as iOS (seen on iOS 26.5 with a PAG icon). Keep: no option.
   - A Rive item rests with its state off wherever a last frame or a progress of 1 is asked, as iOS: `showsLastFrameWhenSelected: true` on a selected item, `animationRestingProgress: 1` on an unselected one, and `stopAtProgress(1)` on its player. Before, these showed the switched-on state. Keep: no option.
   - A play-once Lottie pass reports its end once. Before, `onAnimationEnd` could run twice for one pass. Keep: no option.
   - A GIF ignores `animationRestingProgress` and rests on its first frame, as iOS. Keep: no option; put the wanted frame first in the GIF.
@@ -52,7 +52,7 @@ The owner allowed these changes of released behaviour on 2026-12-24. Not run on 
   - 上报的长按结束按下外观（`itemHighlightedBackgroundColor`）。保留方法：没有选项。
   - 角标不接收触摸，与 iOS 一致：点在角标上会到达其下面的内容，例如 `TopTrailing` 附件。此前角标的红点或文字会接收点击。保留方法：没有选项。
 - **动画：**
-  - `CYLTabBarController` 出现时选中的 Tab 不再播放动画：Lottie 或 SVGA 图标显示最后一帧，Rive 图标保持静止（Rive 没有最后一帧），直到选中项改变；再次点击它会播放。保留方法：没有选项。
+  - `CYLTabBarController` 出现时选中的 Tab 不再播放动画：Lottie 或 SVGA 图标显示最后一帧，Rive 图标保持静止（Rive 没有最后一帧），直到选中项改变；再次点击它会播放。扁平样式下启动时仍会播放，与 iOS 一致（在 iOS 26.5 上用 PAG 图标看到）。保留方法：没有选项。
   - 在要求最后一帧或进度 1 的地方，Rive 条目停在状态关闭的静止样子，与 iOS 一致：选中条目的 `showsLastFrameWhenSelected: true`、未选中条目的 `animationRestingProgress: 1`，以及对其播放器调用 `stopAtProgress(1)`。此前它们显示状态打开的样子。保留方法：没有选项。
   - 单次播放的 Lottie 一遍只上报一次结束。此前 `onAnimationEnd` 可能为一遍运行两次。保留方法：没有选项。
   - GIF 忽略 `animationRestingProgress`，停在第一帧，与 iOS 一致。保留方法：没有选项；把想要的帧放在 GIF 的第一帧。

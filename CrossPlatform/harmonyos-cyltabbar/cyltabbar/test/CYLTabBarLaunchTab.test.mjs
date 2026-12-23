@@ -15,7 +15,8 @@ const method = (name) => {
 test('the launch tab rests on its last frame until the first selection change, as iOS', () => {
   assert.match(source, /@Link @Watch\('cylOnSelectedIndexChange'\) selectedIndex: number;/);
   assert.match(source, /@State private cylLaunchIndex: number = -1;/);
-  assert.match(method('aboutToAppear'), /this\.cylLaunchIndex = this\.selectedIndex;/);
+  // [EN] Not in FlatDesign: iOS plays the launch tab there. [CN] 扁平样式除外：iOS 在该样式下播放启动时选中的 Tab。
+  assert.match(method('aboutToAppear'), /this\.cylLaunchIndex = this\.tabBarStyleType === CYLTabBarStyleType\.FlatDesign \? -1 : this\.selectedIndex;/);
   assert.match(method('cylOnSelectedIndexChange'), /this\.cylLaunchIndex = -1;/);
   // [EN] Lottie and SVGA tabs, then Rive tabs through the builder item. [CN] Lottie 与 SVGA Tab，以及经由 builder 条目的 Rive Tab。
   assert.equal(source.match(/showsLastFrameWhenSelected: this\.cylLaunchIndex === index,/g)?.length, 2);

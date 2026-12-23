@@ -459,8 +459,8 @@ export struct CYLTabBarController {
   @State private replayTokens: number[] = [];
   /**
    * [EN] The tab selected at launch shows the last frame of its animation instead of playing it (iOS #389); -1 after the first
-   *      selection change. A re-tap still plays. Not run on an emulator yet.
-   * [CN] 启动时选中的 Tab 显示动画最后一帧而不播放（iOS #389）；第一次切换选中后为 -1。再次点击仍会播放。尚未在模拟器上运行。
+   *      selection change. A re-tap still plays. Not in FlatDesign, where iOS plays the launch tab. Not run on an emulator yet.
+   * [CN] 启动时选中的 Tab 显示动画最后一帧而不播放（iOS #389）；第一次切换选中后为 -1。再次点击仍会播放。扁平样式除外：iOS 会播放启动时选中的 Tab。尚未在模拟器上运行。
    */
   @State private cylLaunchIndex: number = -1;
   imageSize: number = 26;
@@ -639,7 +639,7 @@ export struct CYLTabBarController {
     // [CN] 安装了 x86_64 调试引擎包的 HAP：Rive 也能在 x86_64 模拟器上播放。
     CYLAnimatedItemEngines.loadX86_64DebugEngines(this.getUIContext().getHostContext());
     this.loaded = [this.selectedIndex];
-    this.cylLaunchIndex = this.selectedIndex;
+    this.cylLaunchIndex = this.tabBarStyleType === CYLTabBarStyleType.FlatDesign ? -1 : this.selectedIndex;
     this.cylGIFPlayback.loops = this.tabBarItemAnimationLoops;
     this.cylLoadGIFImages();
     while (this.badges.length < this.tabBarItemsAttributes.length) {
