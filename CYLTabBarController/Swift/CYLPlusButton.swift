@@ -500,7 +500,9 @@ open class CYLPlusButton: UIButton {
     }
 
     /**
-     [EN] The plus button's index for a number of tabs. [CN] 给定 Tab 数量时 PlusButton 的下标。
+     [EN] The plus button's place among the tab items. While it keeps both sides equal this is half of the count given: pass
+          the number of items on the bar, without the tabs folded into "More".
+     [CN] PlusButton 在 Tab 项目中的位置。保持两侧相等时为传入数量的一半：请传入栏上显示的项目数，不含收入「更多」的 Tab。
      */
     @objc(indexForTabbarItemsCount:)
     open class func index(forTabbarItemsCount tabbarItemsCount: UInt) -> UInt { cylPlusButtonIndex(forTabbarItemsCount: tabbarItemsCount) }
