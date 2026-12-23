@@ -155,6 +155,10 @@ extension CYLTabBarController {
         }
         viewControllers = tabs
         cylAdoptPendingPages()
+        // [EN] The selected page may have moved: it is selected where it is now. [CN] 选中页面可能已移动：按其现在的位置选中。
+        if let selected, let newIndex = (viewControllers ?? []).firstIndex(of: selected) {
+            index = newIndex
+        }
         // FIX: issue #433
         cylSetNeedsUpdateTabBarItemSelectedTitles(self)
         view.setNeedsLayout()
@@ -163,7 +167,7 @@ extension CYLTabBarController {
         }
         // [EN] Only a view that is still off screen: UIKit may have placed it already, elsewhere.
         // [CN] 仅当 view 仍不在界面上：UIKit 可能已把它放到别处。
-        if let superView, let selected, selected.view.superview == nil {
+        if let superView, let selected, selected === selectedViewController, selected.view.superview == nil {
             superView.addSubview(selected.view)
         }
     }

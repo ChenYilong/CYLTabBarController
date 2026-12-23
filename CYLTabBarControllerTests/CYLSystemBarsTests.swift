@@ -481,6 +481,27 @@ final class CYLReplacedTabsTests: XCTestCase {
         }
     }
 
+    /// [EN] A reload of a controller created from page IDs keeps the selected page selected at its new place.
+    /// [CN] 由页面 ID 创建的控制器重新加载后，原选中页面在新位置保持选中。
+    func testAReloadFollowsTheSelectedPage() {
+        eachStyle { style in
+            let tab = { (identifier: String) -> [String: Any] in
+                [CYLTabBarItemPageIdentifier: identifier, CYLTabBarItemTitle: identifier]
+            }
+            let resolver: @convention(block) (String, [String: Any]) -> UIViewController? = { _, _ in UIViewController() }
+            let controller = CYLTabBarController(configuration: [
+                CYLTabBarControllerContext: "cyl-replaced-tabs-\(style)",
+                CYLTabBarControllerTabBarItemsAttributes: [tab("home"), tab("me")],
+                CYLTabBarControllerPageResolver: resolver,
+            ])
+            show(controller)
+            let home = controller.viewControllers?.first
+            controller.reloadTabBarItems(withAttributes: [tab("web"), tab("home")])
+            check(controller, items: 2, selected: 1, style)
+            XCTAssertTrue(controller.selectedViewController === home, style)
+        }
+    }
+
     func testReplacingOneViewControllerKeepsTheBar() throws {
         try eachStyle { style in
             for (selected, replaced) in [(2, 2), (2, 0), (0, 1)] {
