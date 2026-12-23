@@ -231,6 +231,11 @@ test('the top of a TopTrailing accessory stays inside the item, as iOS', () => {
   assert.match(view, /cylAnimatedItemCornerShift\(this\.axis === CYLAnimatedItemAxis\.Vertical, this\.cylItemHeight, padding\.top,\s*padding\.bottom, icon \? this\.iconSize : 0, icon && titled \? this\.spacing : 0, titled \? this\.cylTitleHeight : 0, height\)/);
 });
 
+test('the item and title heights are always stored: a later TopTrailing placement gets no new size report', () => {
+  assert.match(view, /\.onSizeChange\(\(_: SizeOptions, value: SizeOptions\) => \{\s*this\.cylTitleHeight = value\.height as number;\s*\}\)/);
+  assert.match(view, /\.onSizeChange\(\(_: SizeOptions, value: SizeOptions\) => \{\s*this\.cylItemHeight = value\.height as number;\s*\}\)/);
+});
+
 test('only an inline accessory makes a bare icon larger than the icon', () => {
   assert.match(view, /return this\.isBare && this\.cylTitleText\(\)\.length === 0 && !this\.cylHasInlineAccessory\(\);/);
 });

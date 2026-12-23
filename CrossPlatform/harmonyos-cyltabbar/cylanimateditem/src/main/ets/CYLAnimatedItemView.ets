@@ -933,8 +933,8 @@ export struct CYLAnimatedItemView {
   @Prop respectsReduceMotion: boolean = false;
   /** [EN] The item is being pressed (only tracked with `itemHighlightedBackgroundColor`). [CN] 条目正被按下（仅在设置了 `itemHighlightedBackgroundColor` 时跟踪）。 */
   @State private cylPressed: boolean = false;
-  // [EN] The item's and the title's height (vp), written only for a TopTrailing accessory, which needs them to stay inside the item.
-  // [CN] 条目与标题的高度（vp），仅为 TopTrailing 附件写入：它据此留在条目内。
+  // [EN] The item's and the title's height (vp), read only for a TopTrailing accessory, which needs them to stay inside the item. Always written: `onSizeChange` does not fire again when only the placement changes.
+  // [CN] 条目与标题的高度（vp），仅供 TopTrailing 附件读取：它据此留在条目内。始终写入：仅改变位置时 `onSizeChange` 不会再次触发。
   @State private cylItemHeight: number = 0;
   @State private cylTitleHeight: number = 0;
   /**
@@ -2328,9 +2328,7 @@ export struct CYLAnimatedItemView {
       .margin(this.cylShowsIcon() ? this.cylLeadingGap(this.spacing) : 0)
       .accessibilityLevel('no')
       .onSizeChange((_: SizeOptions, value: SizeOptions) => {
-        if (this.accessoryPlacement === CYLAnimatedItemAccessoryPlacement.TopTrailing) {
-          this.cylTitleHeight = value.height as number;
-        }
+        this.cylTitleHeight = value.height as number;
       })
   }
 
@@ -2587,9 +2585,7 @@ export struct CYLAnimatedItemView {
       [this.itemDescription, this.selectedDescription].filter((part: string) => part.length > 0).join(', ') : this.itemDescription)
     .id(this.itemId)
     .onSizeChange((_: SizeOptions, value: SizeOptions) => {
-      if (this.accessoryPlacement === CYLAnimatedItemAccessoryPlacement.TopTrailing) {
-        this.cylItemHeight = value.height as number;
-      }
+      this.cylItemHeight = value.height as number;
     })
     .onVisibleAreaChange([0.0, 0.01], (isVisible: boolean) => {
       this.cylLifecycle?.visibleAreaChanged(isVisible);
