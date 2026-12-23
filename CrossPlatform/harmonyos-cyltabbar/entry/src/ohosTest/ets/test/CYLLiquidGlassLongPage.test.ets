@@ -892,7 +892,7 @@ export default function cylLiquidGlassLongPageTest() {
             const driver = await cylReopenLongPage();
             await cylReset(driver, 'LiquidGlass', false, false, 'home');
             await cylSetSwitch(driver, 'cyl-lg-under', under);
-            await driver.delayMs(800);
+            await driver.delayMs(500);
             const read = async (step: string): Promise<void> => {
               const uiContext: UIContext = AppStorage.get<UIContext>('cylTestUIContext')!;
               const info: string = JSON.stringify(uiContext.getFrameNodeById('cyl-tab-bar')?.getInspectorInfo());
@@ -905,14 +905,14 @@ export default function cylLiquidGlassLongPageTest() {
             };
             await read('after the reset');
             await (await cylFind(driver, 'cyl-tab-home')).click();
-            await driver.delayMs(600);
+            await driver.delayMs(400);
             await read('after a click on the selected tab');
             await (await cylFind(driver, 'cyl-tab-video')).click();
-            await driver.delayMs(600);
+            await driver.delayMs(400);
             await read('after a click on another tab');
             // [EN] The switches live on the Home page: back to it before minimizing. [CN] 开关在首页上：缩小之前回到首页。
             await (await cylFind(driver, 'cyl-tab-home')).click();
-            await driver.delayMs(600);
+            await driver.delayMs(400);
             await read('back on the first tab');
             const expandedHeight: number = await cylBarContainerHeightVp(driver);
             await cylSetSwitch(driver, 'cyl-lg-minimize', true);
@@ -921,14 +921,14 @@ export default function cylLiquidGlassLongPageTest() {
             let height: number = expandedHeight;
             for (let i = 0; i < 3 && expandedHeight - height < 10; i++) {
               await driver.swipe(40, page.top + 800, 40, page.top + 100, 2000);
-              await driver.delayMs(1000);
+              await driver.delayMs(700);
               height = await cylBarContainerHeightVp(driver);
             }
             expect(expandedHeight - height >= 10).assertTrue();
             await read('minimized');
             for (let i = 0; i < 3 && Math.abs(height - expandedHeight) > 1; i++) {
               await driver.swipe(40, page.top + 100, 40, page.top + 800, 2000);
-              await driver.delayMs(1000);
+              await driver.delayMs(700);
               height = await cylBarContainerHeightVp(driver);
             }
             expect(Math.abs(height - expandedHeight) <= 1).assertTrue();
