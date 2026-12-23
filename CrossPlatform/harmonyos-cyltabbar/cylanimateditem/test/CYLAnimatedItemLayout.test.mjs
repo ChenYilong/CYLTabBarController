@@ -245,6 +245,8 @@ test('only an inline accessory makes a bare icon larger than the icon', () => {
 
 test('a labelled accessory has its own screen reader focus', () => {
   assert.match(view, /return this\.cylHasAccessory\(\) && this\.cylAccessoryLabel\(\)\.length > 0 && !this\.isBare && !this\.cylInternalDivider;/);
+  assert.match(view, /\.opacity\(this\.cylAnimationShows\(\) \? 0 : 1\)\s*\.accessibilityLevel\('no-hide-descendants'\)/, 'the tinted picture is hidden with its children');
+  assert.match(view, /this\.cylAnimationAlpha\(\) : 0\)\s*\.accessibilityLevel\('no-hide-descendants'\)/, 'the animation is hidden with its children');
   assert.match(view, /\.accessibilityGroup\(!this\.cylAccessoryIsFocusable\(\)\)/);
   assert.match(view, /\.accessibilityLevel\(this\.isBare \|\| this\.cylInternalDivider \? 'no-hide-descendants' : \(this\.cylAccessoryIsFocusable\(\) \? 'yes' : 'auto'\)\)/);
   assert.match(part('  cylAccessory() {', '  cylTitle() {'), /\.accessibilityLevel\(this\.cylAccessoryLabel\(\)\.length > 0 \? 'yes' : 'no-hide-descendants'\)/);

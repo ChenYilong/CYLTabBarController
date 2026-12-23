@@ -2126,7 +2126,7 @@ export struct CYLAnimatedItemView {
         .height(this.iconSize)
         .blendMode(BlendMode.SRC_OVER, BlendApplyType.OFFSCREEN)
         .opacity(this.cylAnimationShows() ? 0 : 1)
-        .accessibilityLevel('no')
+        .accessibilityLevel('no-hide-descendants')
       } else if (!this.cylIsEmpty(this.cylFallbackImage())) {
         Image(this.cylFallbackImage())
           .width(this.iconSize)
@@ -2175,7 +2175,7 @@ export struct CYLAnimatedItemView {
         // [CN] 离屏组，使着色只与动画合成，不影响条目背后的内容。
         .blendMode(this.cylAnimationTint() !== '' ? BlendMode.SRC_OVER : BlendMode.NONE, BlendApplyType.OFFSCREEN)
         .opacity(this.animationLoaded && !this.cylShowsImageAfterEnd ? this.cylAnimationAlpha() : 0)
-        .accessibilityLevel('no')
+        .accessibilityLevel('no-hide-descendants')
       }
       // [EN] The badge, last but one in the stack so it is above the icon and the animation: not measured (an overlay), not touchable, hidden from accessibility.
       // [CN] 角标，位于 Stack 的倒数第二层，在图标与动画之上：不参与测量（浮层）、不可点击、对无障碍隐藏。
