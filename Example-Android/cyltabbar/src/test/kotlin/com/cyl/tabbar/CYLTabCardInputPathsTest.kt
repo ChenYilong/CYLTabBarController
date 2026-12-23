@@ -1080,6 +1080,25 @@ class CYLTabCardInputPathsTest {
     }
 
     /**
+     * [EN] With a rows block set the lift never clicks the plus button, also when the block has no rows. [CN] 设置了行的 block 时，即使没有行，抬起也不会点击 PlusButton。
+     */
+    @Test
+    fun aBlockWithoutRowsStillKeepsTheLiftFromClickingThePlusButton() = withActivity { activity ->
+        val built = open(activity, plusPage = true)
+        try {
+            val controller = built.controller
+            var asked = 0
+            controller.cyl_itemsForLongPressControlBlock = { _, _ -> asked++; emptyList() }
+            longPress(built.bar.plusButton!!)
+            assertEquals(1, asked)
+            assertFalse(controller.cyl_isTabCardShowing)
+            assertFalse("the lift does not click", built.bar.plusButtonActive)
+        } finally {
+            built.close()
+        }
+    }
+
+    /**
      * [EN] The order of a long press on the plus button: the block, the gesture handler, the delegate, the delegate's gesture report, and only
      *      then the rows are asked for.
      * [CN] 长按 PlusButton 的顺序：block、手势处理器、代理、代理的手势报告，然后才询问各行。
