@@ -340,6 +340,8 @@ test('a view key changes with what a kept view would not read again', () => {
   item.controller = controller;
   assert.equal(key(), held, 'the same controller again');
   assert.equal(item.controller, controller);
+  item.animationUrl = 'lottie/other.json';
+  assert.notEqual(key(), held, 'animationUrl');
 });
 
 test('the stack view reads revision wherever a kept element shows the model', () => {

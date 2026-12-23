@@ -148,13 +148,14 @@ export class CYLAnimatedItemStackElement {
 
   /**
    * [EN] What the view keeps the element by, so a change of the stack leaves the other views, as iOS: the item instance, not
-   *      its id (two items may share one), and what a kept item view would not read again (`iconSize`, `controller`).
+   *      its id (two items may share one), and what a kept item view, or its own `animationBuilder`, would not read again
+   *      (`iconSize`, `controller`, `animationUrl`).
    * [CN] 视图保留元素所用的键，使堆叠的变化保留其他视图，与 iOS 一致：按条目实例而不是 id（两个条目可能同 id），并包含
-   *      保留下来的条目视图不会再次读取的值（`iconSize`、`controller`）。
+   *      保留下来的条目视图或其自定义 `animationBuilder` 不会再次读取的值（`iconSize`、`controller`、`animationUrl`）。
    */
   get viewKey(): string {
     const item = this.item;
-    return this.isDivider ? `${item.serial}-divider` : `${item.serial}-${item.iconSize}-${item.controllerChanges}`;
+    return this.isDivider ? `${item.serial}-divider` : `${item.serial}-${item.iconSize}-${item.controllerChanges}-${item.animationUrl}`;
   }
 }
 
