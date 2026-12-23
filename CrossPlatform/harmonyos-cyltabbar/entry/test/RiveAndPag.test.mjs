@@ -22,3 +22,8 @@ test('both engines have their controls, with a progress and a playing label', ()
   assert.match(page, /\.id\(`cyl-rp-\$\{this\.kind\}-progress`\)/);
   assert.match(page, /\.id\(`cyl-rp-\$\{this\.kind\}-playing`\)/);
 });
+
+test('each probe can turn showsLastFrameWhenSelected on, for the last-frame picture', () => {
+  assert.match(page, /showsLastFrameWhenSelected: this\.lastFrameFlag,/);
+  assert.match(page, /\.id\(`cyl-rp-\$\{this\.kind\}-flag`\)/);
+});

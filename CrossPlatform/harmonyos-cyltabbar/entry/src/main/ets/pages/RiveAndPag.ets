@@ -37,6 +37,7 @@ struct CYLRivePagProbe {
   private timer: number = -1;
   @State progress: string = 'no player';
   @State playing: string = '?';
+  @State lastFrameFlag: boolean = false;
 
   aboutToAppear(): void {
     this.timer = setInterval(() => {
@@ -52,10 +53,11 @@ struct CYLRivePagProbe {
   }
 
   build() {
+    Column({ space: 6 }) {
     Row({ space: 6 }) {
       CYLAnimatedItemView({
         itemId: `cyl-rp-${this.kind}`, isBare: true, animationUrl: this.url, iconSize: 48, isItemSelected: true, animationLoops: true,
-        controller: this.controller,
+        controller: this.controller, showsLastFrameWhenSelected: this.lastFrameFlag,
         onAnimationPlayer: (player: CYLAnimatedItemPlayer | undefined) => {
           this.player = player;
         },
@@ -65,6 +67,10 @@ struct CYLRivePagProbe {
       Button('Restart').fontSize(12).accessibilityText(`${this.kind}: Restart`).id(`cyl-rp-${this.kind}-restart`).onClick(() => this.controller.restartAnimation())
       Text(this.progress).fontSize(12).fontColor($r('app.color.cyl_label')).id(`cyl-rp-${this.kind}-progress`)
       Text(this.playing).fontSize(12).fontColor($r('app.color.cyl_label')).id(`cyl-rp-${this.kind}-playing`)
+    }
+    Button('Last-frame flag').fontSize(12).accessibilityText(`${this.kind}: Last-frame flag`).id(`cyl-rp-${this.kind}-flag`).onClick(() => {
+      this.lastFrameFlag = !this.lastFrameFlag;
+    })
     }
     .margin({ top: 8 })
   }
