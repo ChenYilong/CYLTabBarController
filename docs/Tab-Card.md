@@ -16,7 +16,7 @@ One card component per platform, shown by a long press on a tab, the library's "
 **Status:** iOS: implemented, unverified (unit tests run on CI simulators; no person has run its device steps). The
 React Native and Flutter iOS host views have no long-press card yet. Android, its host view included: implemented, unverified. HarmonyOS: not started. Mini Program:
 the long press card is implemented, run in the WeChat DevTools simulator only (D steps not run), unverified on a device;
-a tap on "More" opens the More sheet, wired into the bar, run in no simulator and on no device, unverified (a tap on
+a tap on "More" opens the More sheet, wired into the bar, run in the simulator (More-Sheet.md), unverified on a device (a tap on
 "More" selects nothing, "More" looks selected while the sheet is open, no change when symmetric is false or there is no
 PlusButton); a long press on "More" opens the card of the folded tabs (built, the steps of D13 not run). What ran in the
 simulator, on the build before the last changes to the tap recovery: the frames and colours of the card, its open and

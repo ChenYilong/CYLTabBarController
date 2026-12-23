@@ -13,7 +13,7 @@
 A tap on the library's "More" presents a system page sheet with a list of the tabs, which the user can reorder. The
 [tab card](Tab-Card.md) is for a long press only, on "More" too. This page is the specification; iOS is built first.
 
-**Status:** iOS: built, with unit tests; unverified until the simulator steps run. Mini Program: built, with unit tests; unverified in the simulator and on a device. Android: built, with unit tests; unverified on an emulator and a device. HarmonyOS: planned.
+**Status:** iOS: built, with unit tests; unverified until the simulator steps run. Mini Program: built, with unit tests. In the simulator (no phone was used) passed: MP1, MP2, MP3, MP6 to MP10, MP13, MP15, the attributes of MP4, and MP11 except Restore order at 340 to 499 ms and the step buttons; failed: MP5 for a `canvas` with `type="2d"`; not possible here: MP12, MP14, the spoken result of MP4, the iOS largest text size, the two parts of MP11 named and every step on a phone (WeChat DevTools Stable 2.02.0, base library 3.18.1, simulated WeChat 8.0.5; table at the end of this page); unverified on a device. Android: built, with unit tests; unverified on an emulator and a device. HarmonyOS: planned.
 
 ## 目录 / Contents
 
@@ -232,7 +232,7 @@ The owner decided to keep these five names.
 | `tabBarController(_:didReorderTabsWithIdentifiers:)` | `-tabBarController:didReorderTabsWithIdentifiers:` | The same, on the delegate; optional. |
 | `resetTabOrder()` | `cyl_resetTabOrder` | Clears the saved order and shows the app's own. Reports once, and only when a saved order existed or the bar showed another order, and every tab has its own identifier. With the sheet open the saved order is cleared at once, and the bar follows after it closes. On iOS and Android the sheet closes first. |
 
-On the Mini Program (the component `cyl-tab-bar`; unverified in the simulator and on a device):
+On the Mini Program (the component `cyl-tab-bar`; run in the simulator, WeChat DevTools Stable 2.02.0, base library 3.18.1, simulated WeChat 8.0.5; the steps at the end of this page say which passed; unverified on a device):
 
 | Property or method | Meaning |
 |:---|:---|
@@ -258,8 +258,8 @@ count is 1.
 
 ## Mini Program sheet
 
-The component `cyl-more-sheet` draws the sheet itself; nothing below ran in the simulator or on a device, so every line is
-unverified.
+The component `cyl-more-sheet` draws the sheet itself. The lines below ran in the simulator (WeChat DevTools Stable 2.02.0, base library 3.18.1, simulated WeChat 8.0.5) as far as the
+steps MP1 to MP15 at the end of this page say; none ran on a device, so every line is unverified there.
 
 - Two heights: medium (60 percent of the screen, the opening height) and large (92 percent). A tap on the grabber or a
   swipe up on the head goes to large and a swipe down returns to medium; a swipe down at medium dismisses (the same way
@@ -269,7 +269,8 @@ unverified.
   the same path as a drag; the divider is skipped and a locked row is never passed.
 - When the sheet is a plain list (reordering off, or a tab without an explicit identifier) a switch in
   `src/cyl-more-sheet/cyl_more_sheet_debug.js` writes the reason to the console. The switch is off.
-- Dark mode and right to left are by reading of the styles only (logical margins, dark overrides of the button and the dot).
+- Dark mode and right to left ran in the simulator (MP6): the icon tint of the sheet equals the card's, the bar and the sheet mirror, a drag and Done work. The styles use logical margins and dark overrides of the button and the dot.
+- Native components: in the simulator the sheet covers input, textarea, the legacy canvas, map, video, live-player and camera, but a `canvas` with `type="2d"` is drawn over it, also with a negative `z-index` (E19, MP5). A phone is not checked, so what a phone does with it is unknown.
 - A host `bind:longpress` on the bar makes WeChat send its own long press and no tap after it. The sheet recovers the tap for the veil, the grabber, Done, Restore order, a row and a step button (an unmoved hold of 340 ms or more that ends without a tap), the same way as the card; the grip does not (a tap on it does nothing, and a hold moves the row).
 - A tap that reaches the bar while the sheet is up (another tab, the current tab, "More", the PlusButton) only closes the sheet and selects nothing: no select, reselect or PlusButton event, and "More" does not open it again; in sort mode the moves already dropped stay saved and a drag that was not dropped is not. 面板打开期间到达 TabBar 的点击（另一个 Tab、当前 Tab、「More」、PlusButton）只会关闭面板，不选中任何项，也不触发选中或 PlusButton 事件，「More」不会再次打开面板；排序模式下已放下的移动保持保存，没有放下的拖动不保存。
 - Only the grip drags, and it is hidden from the reader; the reader uses the two step buttons. Each drag follows the finger that started it; a second finger is ignored. A change of the rows under the finger that leaves them the same keeps the drag, any other change ends it without a report.
@@ -316,7 +317,7 @@ the library "More" keeps a dot; a tab that leaves "More" shows the badge value i
 | E15 | The app's own delegate object | UIKit selects "More" first, also when a finger lifts after a long press. A tap or a long press on "More" selects nothing, except when the app installs its own tab bar delegate object that returns true for "More" (E15). The sheet opens from the "More" page's `viewDidAppear`, once per selection of "More"; a dismissal does not restore the previous tab | pending, [Tab-Card](Tab-Card.md#open-questions-for-the-owner) Q8 |
 | E16 | Another controller presented | No sheet | unverified |
 | E18 | React Native and Flutter | Plain list only in the first version | pending |
-| E19 | Mini Program | The sheet may be clipped or sit under native components | unverified |
+| E19 | Mini Program | The sheet may be clipped or sit under native components | simulator (WeChat DevTools Stable 2.02.0, base library 3.18.1, simulated WeChat 8.0.5; step MP5): the sheet covers input, textarea, a legacy canvas, map, video, live-player and camera; a `canvas` with `type="2d"` is drawn over the sheet, also with a negative `z-index`; a phone is not checked, so this stays open |
 | E20 | Android | No new dependency, so the drag is hand-written | pending, S16 |
 | E21 | An app that sets the displayed order back | The user's order becomes the app's own | documented |
 
@@ -344,7 +345,7 @@ does not mean the behaviour of the design reference was built.
 | S15 | Hidden tabs | lose their saved place |
 | S16 | Android dependency | none |
 | S17 | HarmonyOS primitive | to be chosen with that platform |
-| S18 | Mini Program primitive | the library's own component `cyl-more-sheet` (built, unverified) |
+| S18 | Mini Program primitive | the library's own component `cyl-more-sheet` (built; simulator steps at the end of this page, unverified on a device) |
 | S19 | Order of platforms | iOS first |
 | S20 | Number in the explainer | none |
 | S21 | UIKit's More and Edit | untouched |
@@ -364,7 +365,7 @@ explicit identifier. Also open: the texts above.
 | Android | order, sheet, long-press card and screen reader move actions written; unverified on a device |
 | React Native and Flutter on Android | plain list, reordering off; unverified |
 | HarmonyOS | planned, follow iOS |
-| Mini Program | wired into the bar (tap on "More"), with storage, the two properties and `resetTabOrder()`; nothing ran in the simulator or on a device, unverified |
+| Mini Program | wired into the bar (tap on "More"), with storage, the two properties and `resetTabOrder()`; In the simulator (no phone was used) passed: MP1, MP2, MP3, MP6 to MP10, MP13, MP15, the attributes of MP4, and MP11 except Restore order at 340 to 499 ms and the step buttons; failed: MP5 for a `canvas` with `type="2d"`; not possible here: MP12, MP14, the spoken result of MP4, the iOS largest text size, the two parts of MP11 named and every step on a phone (WeChat DevTools Stable 2.02.0, base library 3.18.1, simulated WeChat 8.0.5); not run on a device, unverified there |
 
 Without the symmetric layout, "More" in a React Native or Flutter host selects "More" as before, and the folded tabs have no list there.
 
@@ -445,22 +446,22 @@ Device steps, none run:
 | M14 | Background while open |
 | M15 | A badge on a movable row: the dot and the system grip both show |
 
-Mini Program device steps, none run (E19 stays unverified):
+Mini Program device steps. They ran in the simulator, not on a device (WeChat DevTools Stable 2.02.0 (base library 3.18.1, simulated WeChat 8.0.5, simulator iPhone 12/13 Pro, 390 x 844); text size 16 and light unless the step says otherwise). A phone was not used. E19 stays open for a phone.
 
-| Step | Check |
-|:---|:---|
-| MP1 | Tap "More": the sheet opens at medium height, nothing is selected; a long press opens the card of the folded tabs and no sheet |
-| MP2 | Grabber tap, swipe up, swipe down at large, swipe down at medium: heights and dismissal |
-| MP3 | Drag a row: the divider, the locked row and its lock icon; the saved order after a restart of the Mini Program |
-| MP4 | Screen reader: the reorder steps of a row, the pinned text, Done as the way out; the grip is not read; the row of the current tab is read as selected, also after another tab is selected while the sheet is open |
-| MP5 | Clipping and native components: map, video, input over the sheet (E19) |
-| MP6 | Largest text, right to left, dark mode |
-| MP7 | A row chosen: the sheet closes, then the tab is selected (a login-required tab included) |
-| MP8 | Tabs set again while open; the page shown again after another page changed the key |
-| MP9 | Reordering off and a tab without an identifier: the plain list, nothing stored; the debug switch on |
-| MP10 | The example page: tab count 3 to 8, the two switches, the reset button |
-| MP11 | A host `bind:longpress` on the bar: a hold of 340 ms or more on the veil, the grabber, Done, Restore order, a row, a step button and a card row still acts as a tap; a tap on the grip does nothing |
-| MP12 | Two fingers: choose a card row with a second finger while the first is still down; a second finger on a grip or on the head does not disturb the first |
-| MP13 | Largest text size (the font scale of the WeChat settings): the sheet texts and the row heights grow, a drag still lands on the row under the finger; the bottom of the list clears the home indicator at both heights; the row icons take the colour of the card's; the lock mark grows with the text |
-| MP14 | A swipe on the veil, the head or the explainer does not scroll the page behind; the list still scrolls |
-| MP15 | Two bars of one `custom-tab-bar` on two pages: reorder on one page, switch to the other: the same order; the reset button shows on both |
+| Step | Check | Simulator |
+|:---|:---|:---|
+| MP1 | Tap "More": the sheet opens at medium height, nothing is selected; a long press opens the card of the folded tabs and no sheet | PASS. Medium 452 px of 753 (60.0 percent), nothing selected, no event; a hold of about 1 s opened the card of Tab F and Tab G, no sheet. |
+| MP2 | Grabber tap, swipe up, swipe down at large, swipe down at medium: heights and dismissal | PASS. Large 693 px (92.0 percent); the grabber tap and both swipes switched the height both ways; a swipe down at medium removed the sheet. |
+| MP3 | Drag a row: the divider, the locked row and its lock icon; the saved order after a restart of the Mini Program | PASS. Real drags: a row down two places, a row stopped under the locked row, a row dragged over the divider; lock icon 14 x 18; the order was stored at once and was the same after the Mini Program was closed and opened again. |
+| MP4 | Screen reader: the reorder steps of a row, the pinned text, Done as the way out; the grip is not read; the row of the current tab is read as selected, also after another tab is selected while the sheet is open | Attributes PASS: dialog with `aria-modal`, rows as buttons with `aria-selected` that follows the page (also after another tab was selected while the sheet was open), grips, lock and pinned text hidden, step buttons "Tab D, Move up" and "Move down", title and divider as headings. The spoken result is NOT POSSIBLE HERE: no screen reader. |
+| MP5 | Clipping and native components: map, video, input over the sheet (E19) | FAIL for `canvas type="2d"`: it is drawn over the sheet at both heights, also with `z-index: -1`; no library change can put a native layer under it, so it is a limit of the simulator and of this component kind. Input, textarea, legacy canvas, map, video, live-player and camera were under the sheet and no tap reached them (0 events in 16 taps). A phone: NOT POSSIBLE HERE. |
+| MP6 | Largest text, right to left, dark mode | PASS in the simulator at the largest setting of the WeChat text size (26, scale 1.625; set through an override of `wx.getAppBaseInfo` because the simulator reports the standard size), in dark mode and right to left (the bar and the sheet mirrored, a drag and Done work). The iOS largest accessibility size and a phone: NOT POSSIBLE HERE. |
+| MP7 | A row chosen: the sheet closes, then the tab is selected (a login-required tab included) | PASS. Order of events: the sheet closes, the tab is selected, `select` is emitted; a login-required tab logged out emits `loginrequired`, nothing is selected and the sheet is closed; logged in it selects. |
+| MP8 | Tabs set again while open; the page shown again after another page changed the key | PASS. The same tabs set again and a change of the tab count (7 to 5) closed the open sheet; after a pushed page changed the key the bar and the sheet showed the second key's order. |
+| MP9 | Reordering off and a tab without an identifier: the plain list, nothing stored; the debug switch on | PASS. Reordering off (a tap on the page's switch) and a tab without an identifier gave the plain list of the folded tabs (no grip, divider, explainer, Restore or lock), nothing stored; with the debug switch on the console named both reasons. |
+| MP10 | The example page: tab count 3 to 8, the two switches, the reset button | PASS (the shipped example). Tab counts 3 to 8: odd counts fold two tabs into "More", even counts show no "More"; the Save switch on stores the order, off stores nothing (the rows still move); the reset button clears the storage. |
+| MP11 | A host `bind:longpress` on the bar: a hold of 340 ms or more on the veil, the grabber, Done, Restore order, a row, a step button and a card row still acts as a tap; a tap on the grip does nothing | PASS for the veil, the grabber, Done, a row and a card row, each with holds of 340 to 499 ms and of 500 ms and longer; a tap and a hold on the grip changed nothing. Restore order: PASS for holds of 500 ms and longer (22 tries); no hold between 340 and 499 ms was reached in 24 tries. The step buttons: NOT POSSIBLE HERE (1 x 1 px boxes for a reader; a touch lands on the row below). |
+| MP12 | Two fingers: choose a card row with a second finger while the first is still down; a second finger on a grip or on the head does not disturb the first | NOT POSSIBLE HERE. DevTools sends one real touch point; a second touch point sent by selector did not reach the handlers of the component. The node tests cover two touch points in one event. |
+| MP13 | Largest text size (the font scale of the WeChat settings): the sheet texts and the row heights grow, a drag still lands on the row under the finger; the bottom of the list clears the home indicator at both heights; the row icons take the colour of the card's; the lock mark grows with the text | PASS. At scale 1.625 the rows are 60 px, a drag of 120 px lands two places lower, the last row ends 34 px (the safe box) above the bottom at both heights, the row icons have the card's colour in light and dark, the lock grows with the text. |
+| MP14 | A swipe on the veil, the head or the explainer does not scroll the page behind; the list still scrolls | NOT POSSIBLE HERE. The page behind scrolled when swiped on the veil, the head and the explainer, but it also scrolled under a plain overlay with `catchtouchmove` that has no library code, so the simulator does not apply `catchtouchmove` to page scroll. The list kept its own swipe. Needs a phone. |
+| MP15 | Two bars of one `custom-tab-bar` on two pages: reorder on one page, switch to the other: the same order; the reset button shows on both | PASS. Two tab pages with the same `custom-tab-bar` (7 tabs): after a drag and Done on the first page the second page's bar showed the same order, its sheet listed it and Restore order showed on both. |
