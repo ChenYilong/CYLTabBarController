@@ -254,7 +254,9 @@ extension CYLTabBarController {
                 contentTabBarItem?.cyl_tabBarItemAnimationSizeValue = size
             }
         }
-        addChild(viewController)
+        if !cylSetsUpTabItemsOnly {
+            addChild(viewController)
+        }
     }
 }
 

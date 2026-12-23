@@ -155,19 +155,13 @@ extension CYLTabBarController {
         }
         viewControllers = tabs
         cylAdoptPendingPages()
-        // [EN] The selected page may have moved: it is selected where it is now. [CN] 选中页面可能已移动：按其现在的位置选中。
-        if let selected, let newIndex = (viewControllers ?? []).firstIndex(of: selected) {
-            index = newIndex
-        }
         // FIX: issue #433
         cylSetNeedsUpdateTabBarItemSelectedTitles(self)
         view.setNeedsLayout()
         if resolvedPages == nil || (index >= 0 && index < (viewControllers?.count ?? 0)) {
             selectedIndex = index
         }
-        // [EN] Only a view that is still off screen: UIKit may have placed it already, elsewhere.
-        // [CN] 仅当 view 仍不在界面上：UIKit 可能已把它放到别处。
-        if let superView, let selected, selected === selectedViewController, selected.view.superview == nil {
+        if let superView, let selected, !cylUIKitReplacedTabs {
             superView.addSubview(selected.view)
         }
     }
@@ -212,8 +206,19 @@ extension CYLTabBarController {
         viewControllers = tabs
         // FIX: issue #433
         cylSetNeedsUpdateTabBarItemSelectedTitles(self)
+        // [EN] UIKit's list was cleared (#608): hand UIKit's own setter the same tabs, so it builds their tab items again.
+        // [CN] UIKit 的 Tab 列表被清空（#608）：把同样的 Tab 交给 UIKit 自身的 setter，使其重新生成 TabBarItem。
+        let uiKitTabs = super.viewControllers
+        if !cylUIKitReplacedTabs && tabBarStyleType != .flatDesign && (tabBar.items?.count ?? 0) != (uiKitTabs?.count ?? 0) {
+            cylHandToUIKit(uiKitTabs)
+        }
         let viewControllerToSelect = selectedViewController === oldViewController ? viewController : selectedViewController
         if let viewControllerToSelect, let newIndex = (viewControllers ?? []).firstIndex(of: viewControllerToSelect) {
+            // [EN] The selected page's view was removed: go through another tab first so the page is shown again.
+            // [CN] 选中页面的视图已被移除：先选中另一个 Tab，再选回来以重新显示。
+            if !cylUIKitReplacedTabs && selectedIndex == newIndex && (viewControllers?.count ?? 0) > 1 {
+                super.selectedIndex = newIndex == 0 ? 1 : 0
+            }
             selectedIndex = newIndex
         }
         view.setNeedsLayout()
@@ -401,16 +406,6 @@ extension CYLTabBarController {
             CYLTabBarController.cylRegister(self)
         }
         if tabBarStyleType != .flatDesign {
-            if isHandingTabsToUIKit {
-                cylPendingTabs = .some(newViewControllers)
-                return
-            }
-            defer {
-                if let pending = cylPendingTabs {
-                    cylPendingTabs = nil
-                    viewControllers = pending
-                }
-            }
             guard cylSetClassicViewControllers(newTabs) else { return }
         } else if cylFlatDesignTabSetup.cylFlatDesignSetViewControllers?(newTabs) == false {
             return
@@ -420,46 +415,50 @@ extension CYLTabBarController {
 
     /// [EN] The classic style and Liquid Glass; false when `-setViewControllers:` stops here. [CN] 经典样式与液态玻璃；在此结束时返回 false。
     private func cylSetClassicViewControllers(_ newTabs: [UIViewController]) -> Bool {
-        let oldTabs = cylStoredTabs
-        // [EN] Read before the old tabs go. [CN] 在移除旧 Tab 之前读取。
-        let oldSelection = selectedViewController
-        let oldIndex = oldTabs.isEmpty ? NSNotFound : selectedIndex
-        let replacingTabs = !oldTabs.isEmpty || cylUIKitTabsWereCleared
-        cylTabsGeneration += 1
-        let generation = cylTabsGeneration
-        if !oldTabs.isEmpty {
-            for tab in oldTabs {
-                tab.willMove(toParent: nil)
-                tab.viewIfLoaded?.removeFromSuperview()
-                tab.removeFromParent()
+        let oldTabs = viewControllers ?? []
+        // [EN] Counted as `cylHandTabsToUIKitIfMoreThanFive` counts: with the plus slot. [CN] 与 `cylHandTabsToUIKitIfMoreThanFive` 计数一致：含 PlusButton slot。
+        let newCount = newTabs.isEmpty ? 0 : cylViewControllersByRemovingPlusSlot(newTabs).count + (cylPlusSlotViewController() == nil ? 0 : 1)
+        let uiKitReplaces = (!oldTabs.isEmpty || cylTabsWereEmptied) && newCount <= 5
+        cylUIKitReplacedTabs = false
+        cylTabsWereEmptied = newTabs.isEmpty && (!oldTabs.isEmpty || cylTabsWereEmptied)
+        if !uiKitReplaces {
+            if !oldTabs.isEmpty {
+                for tab in oldTabs {
+                    tab.willMove(toParent: nil)
+                    tab.view.removeFromSuperview()
+                    tab.removeFromParent()
+                }
+                if hasPlusChildViewController() && !cylIsPlusViewControllerAdded(oldTabs),
+                   let plusChild = cylPrivate.cylContextPlusChildViewController() {
+                    plusChild.willMove(toParent: nil)
+                    plusChild.view.removeFromSuperview()
+                    plusChild.removeFromParent()
+                }
+                // FIX: issue #608 — clear UIKit's tab list too, so the new tabs are installed as on the first assignment (the
+                // old items crashed the next tap on iOS 16: "No view controller matches the UITabBarItem").
+                // [CN] 同时清空 UIKit 的 Tab 列表，让新 Tab 与首次赋值时一样安装（旧的 item 曾使 iOS 16 下一次点击崩溃）。
+                cylHandToUIKit(nil)
             }
-            if hasPlusChildViewController() && !cylIsPlusViewControllerAdded(oldTabs),
-               let plusChild = cylPrivate.cylContextPlusChildViewController() {
-                plusChild.willMove(toParent: nil)
-                plusChild.viewIfLoaded?.removeFromSuperview()
-                plusChild.removeFromParent()
-            }
-            // FIX: issue #608 — clear UIKit's tab list too, so the new tabs are installed as on the first assignment (the
-            // old items crashed the next tap on iOS 16: "No view controller matches the UITabBarItem").
-            // [CN] 同时清空 UIKit 的 Tab 列表，让新 Tab 与首次赋值时一样安装（旧的 item 曾使 iOS 16 下一次点击崩溃）。
-            // [EN] With new tabs to come, a private empty controller instead of nil: whatever is selected next is then a
-            //      real change for UIKit, which puts its view on screen and highlights it, even a page that was selected.
-            // [CN] 还有新 Tab 时用一个私有的空控制器代替 nil：之后选中任何页面对 UIKit 都是真正的变化，会显示其 view 并高亮，
-            //      即使该页面原本就被选中。
-            cylHandToUIKit(newTabs.isEmpty ? nil : [UIViewController()])
         }
         guard !newTabs.isEmpty else {
             for tab in oldTabs {
                 tab.cylGetViewControllerInsteadOfNavigation().cylSetTabBarController(nil)
                 tab.cylSetTabBarController(nil)
             }
+            if uiKitReplaces {
+                cylReplaceTabsInUIKit(nil)
+            }
             cylTabSetupStorage.cylSetViewControllersStorage(nil)
-            cylUIKitTabsWereCleared = replacingTabs
             return false
         }
-        // [EN] As `reload` and `replace` do: new tabs get their animation views again. [CN] 与 `reload`、`replace` 一致：新 Tab 重新创建动画视图。
-        if replacingTabs {
+        cylSetsUpTabItemsOnly = uiKitReplaces
+        defer { cylSetsUpTabItemsOnly = false }
+        if uiKitReplaces {
+            // [EN] New tabs get their animation views again; a layout block that runs on every layout keeps doing so.
+            // [CN] 新 Tab 重新创建动画视图；每次布局都执行的布局 block 保持该模式。
+            let invokeOnce = invokeOnceViewDidLayoutSubViewsBlock
             cylResetTabBarItemContent()
+            invokeOnceViewDidLayoutSubViewsBlock = invokeOnce
         }
         cylTabSetupStorage.cylSetViewControllersStorage(cylViewControllersAligningPlusSlot(with: newTabs))
         #if DEBUG || BETA
@@ -468,12 +467,12 @@ extension CYLTabBarController {
         // [EN] The app's own tabs: a slot carried by the array (a re-assignment) is not a tab. [CN] App 自己的 Tab：数组自带的 slot 不算。
         cyl_tabBar?.cyl_tabbarItemsCount = UInt(cylViewControllersByRemovingPlusSlot(newTabs).count)
         guard let tabBar = cyl_tabBar as? CYLTabBar else {
-            cylHandTabsToUIKitIfMoreThanFive(replacingTabs: replacingTabs)
+            cylFinishInstallingTabs(uiKitReplaces)
             return false
         }
         tabBar.cyl_tabBarItemWidth = (tabBar.cyl_boundsSize().width - tabBar.cylPlusButtonWidth()) / CGFloat(tabBar.cyl_tabbarItemsCount)
         var idx: UInt = 0
-        for viewController in cylStoredTabs {
+        for viewController in viewControllers ?? [] {
             // FIX: issue #604 — one place reads a tab item's attributes, for every style. [CN] 所有样式共用同一处读取属性的代码。
             let setup = cylTabBarItemSetup(for: viewController, idx: idx)
             idx = setup.idx
@@ -496,37 +495,21 @@ extension CYLTabBarController {
             }
             idx += 1
         }
-        // [EN] A page assigned the tabs again while it was being installed: that call's tabs stay. [CN] 安装过程中页面再次赋值：保留那次赋值的 Tab。
-        guard generation == cylTabsGeneration else { return false }
-        let wanted = replacingTabs ? cylTabToSelectAfterReplacing(oldSelection, at: oldIndex) : nil
-        if let wanted, wanted > 0 {
-            cylSelectInUIKitBeforeHandOver(wanted, of: cylStoredTabs.count)
-        }
-        if replacingTabs {
-            // [EN] Not a transition the user asked for: an app's animator is not asked. [CN] 并非用户请求的切换：不询问 App 的转场动画。
-            UIView.performWithoutAnimation { cylHandTabsToUIKitIfMoreThanFive(replacingTabs: true) }
-        } else {
-            cylHandTabsToUIKitIfMoreThanFive()
-        }
-        guard generation == cylTabsGeneration else { return false }
-        // [EN] In case UIKit chose another one. [CN] 以防 UIKit 选了其他页面。
-        if let wanted, cylStoredTabs.indices.contains(wanted), selectedViewController !== cylStoredTabs[wanted] {
-            cylWithoutSelectionReports { UIView.performWithoutAnimation { selectedViewController = cylStoredTabs[wanted] } }
-        }
+        cylFinishInstallingTabs(uiKitReplaces)
         return true
     }
 
-    /// [EN] The selected page stays selected when it is still a tab, else the old index when it is valid, else the first tab,
-    ///      as UIKit keeps the index. [CN] 原选中页面仍是 Tab 时保持选中，否则在旧下标有效时选中它，再否则选中第一个 Tab（与 UIKit 保留下标一致）。
-    private func cylTabToSelectAfterReplacing(_ oldSelection: UIViewController?, at oldIndex: Int) -> Int? {
-        let tabs = cylStoredTabs
-        if let kept = tabs.firstIndex(where: { $0 === oldSelection }) {
-            return kept
+    private func cylFinishInstallingTabs(_ uiKitReplaces: Bool) {
+        guard uiKitReplaces else {
+            cylHandTabsToUIKitIfMoreThanFive()
+            return
         }
-        if tabs.indices.contains(oldIndex) && !tabs[oldIndex].cyl_isPlaceholder {
-            return oldIndex
-        }
-        return tabs.firstIndex { !$0.cyl_isPlaceholder }
+        cylSetsUpTabItemsOnly = false
+        cylReplaceTabsInUIKit(viewControllers)
+        cylTabSetupStorage.cylSetViewControllersStorage(cylUIKitTabs)
+        cylSetNeedsUpdateTabBarItemSelectedTitles(self)
+        cylSetNeedsUpdateTabBarItemIconViews()
+        cylSetNeedsUpdateSelectedBackgroundColors()
     }
 
     /**
@@ -535,22 +518,16 @@ extension CYLTabBarController {
           taken out and handed to UIKit; `viewControllers` answers UIKit's own list meanwhile (`cylHandToUIKit`), so UIKit sees the change.
      [CN] FIX：超过 5 个 Tab 时经典样式与液态玻璃只显示前 5 个且没有「More」：UIKit 只在 `-setViewControllers:` 中、且只为还不是子控制器的控制器
           生成「More」，因此先移除子控制器再交给 UIKit；期间 `viewControllers` 返回 UIKit 自己的列表（`cylHandToUIKit`），使 UIKit 看到变化。
-     [EN] `replacingTabs`: clearing UIKit's list (#608) left the bar without items and `addChild` does not build them
-          again, so tabs that replace earlier ones are handed over for any count.
-     [CN] `replacingTabs`：清空 UIKit 的列表（#608）后 TabBar 没有 item，而 `addChild` 不会重新生成，因此替换 Tab 时无论数量都交给 UIKit。
      */
-    private func cylHandTabsToUIKitIfMoreThanFive(replacingTabs: Bool = false) {
-        let tabs = cylStoredTabs
-        guard !tabs.isEmpty, replacingTabs || tabs.count > 5 else { return }
+    private func cylHandTabsToUIKitIfMoreThanFive() {
+        let tabs = viewControllers ?? []
+        guard tabs.count > 5 else { return }
         for tab in tabs where tab.parent === self {
             tab.willMove(toParent: nil)
             tab.removeFromParent()
         }
-        let generation = cylTabsGeneration
         cylHandToUIKit(tabs)
-        guard generation == cylTabsGeneration else { return }
         cylTabSetupStorage.cylSetViewControllersStorage(tabs)
-        cylUIKitTabsWereCleared = false
     }
 
     // MARK: - Tab icons from URLs (issue #601)
