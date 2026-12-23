@@ -20,6 +20,7 @@ reader: `npm test` here.
 
 The example has a symmetry demo (Me, "Symmetry and More", `pages/symmetry`): its own bar with 0 to 8 or 12 tabs, the plus button first, in the middle or last (its index acts with symmetry off only), symmetry on or off, the plus button with or without a page, and long press rows on tab 1 (one row), tab 2 (two), tab 3 (five) and the plus button (two). "More" folds exactly 2 tabs and exists only for an odd number of 3 or more tabs with symmetry on (3, 5 or 7 here); an even number of tabs shows every tab, and so does symmetry off. A folded tab chosen there is selected on that page and opens no page.
 
+The example also has a More sheet demo (Me, "More sheet", `pages/more-sheet`): its own bar with Tab A to Tab H (3 to 8, 7 at first, each with an explicit identifier), a switch for reordering, a switch for saving the order, and a button that calls `resetTabOrder()`. The sheet has two heights, a lock icon on the pinned row and move up / move down steps for a screen reader. None of it ran in the simulator or on a device (docs/More-Sheet.md lists the open steps).
 
 ## Depend on it
 

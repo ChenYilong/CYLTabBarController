@@ -11,6 +11,7 @@
  *      数据函数：utils/cyl_symmetry_demo.js。
  */
 const { t, cylConfigurationTable, cylIsRightToLeft } = require('../../utils/cyl_demo_localization');
+const { cylSheetStrings } = require('../../utils/cyl_sheet_strings');
 const { cylSymmetryConfiguration } = require('../../utils/cyl_symmetry_demo');
 const cylSymbols = require('../../shared/symbols');
 
@@ -43,7 +44,7 @@ Page({
       texts[key] = t(key);
     });
     // [EN] The bar's own words, as custom-tab-bar passes them: the configuration's table, then the titles of this page in the example's language. [CN] TabBar 自己的文字，与 custom-tab-bar 的传法相同：先是配置的本地化表，再是本页标题在示例语言下的文字。
-    const strings = { ...cylConfigurationTable() };
+    const strings = { ...cylConfigurationTable(), ...cylSheetStrings() };
     CYL_TITLE_KEYS.forEach((key) => {
       strings[key] = t(key);
     });

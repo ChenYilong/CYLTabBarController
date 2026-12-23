@@ -7,6 +7,8 @@
 const fs = require('node:fs')
 const path = require('node:path')
 
+const { sheetStringsModule } = require('./cyl_sheet_strings')
+
 const EXAMPLE = path.join(__dirname, '..', '..', 'example', 'miniprogram')
 
 function exampleBar(overrides = {}) {
@@ -14,6 +16,7 @@ function exampleBar(overrides = {}) {
     '../utils/cyl_demo_configuration': { cylDemoConfiguration: () => ({}) },
     '../utils/cyl_demo_skins': { cylEffectiveSkin: () => ({}) },
     '../utils/cyl_demo_localization': { t: (key) => key, cylConfigurationTable: () => ({}), cylIsRightToLeft: () => false },
+    '../utils/cyl_sheet_strings': sheetStringsModule(),
     '../shared/symbols': {},
     ...overrides,
   }

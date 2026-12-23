@@ -19,5 +19,5 @@
     <switch checked="{{plusHasPage}}" bindchange="cylTogglePage" aria-label="{{texts['PlusButton page']}}" />
   </view>
   <text wx:if="{{chosen}}" class="cyl-sym-label">{{texts['Chosen']}}: {{chosen}}</text>
-  <cyl-tab-bar id="cyl-symmetry-tab-bar" logged-in="{{true}}" configuration="{{configuration}}" strings="{{strings}}" symbols-by-theme="{{symbolsByTheme}}" selected-identifier="{{selected}}" bind:select="cylOnSelect" bind:reselect="cylOnSelect" bind:plustap="cylOnPlusTap" bind:longpressitem="cylOnLongPressItem" />
+  <cyl-tab-bar id="cyl-symmetry-tab-bar" logged-in="{{true}}" configuration="{{configuration}}" strings="{{strings}}" symbols-by-theme="{{symbolsByTheme}}" selected-identifier="{{selected}}" tab-order-storage-key="cyl-example.symmetry.order" bind:select="cylOnSelect" bind:reselect="cylOnSelect" bind:plustap="cylOnPlusTap" bind:longpressitem="cylOnLongPressItem" />
 </view>

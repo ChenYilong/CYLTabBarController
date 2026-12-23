@@ -9,6 +9,7 @@
 const { cylDemoConfiguration } = require('../utils/cyl_demo_configuration');
 const { cylEffectiveSkin } = require('../utils/cyl_demo_skins');
 const { t, cylConfigurationTable, cylIsRightToLeft } = require('../utils/cyl_demo_localization');
+const { cylSheetStrings } = require('../utils/cyl_sheet_strings');
 const cylSymbolsByTheme = require('../shared/symbols');
 
 /**
@@ -38,7 +39,7 @@ Component({
       ['Home', 'Refresh', 'Nearby', 'Messages', 'Me', 'Post', 'More', 'Close', 'Row 1', 'Row 2', 'Row 3', 'Row 4', 'New item'].forEach((title) => {
         titles[title] = t(title);
       });
-      this.setData({ strings: { ...cylConfigurationTable(), ...titles }, rtl: cylIsRightToLeft() });
+      this.setData({ strings: { ...cylConfigurationTable(), ...titles, ...cylSheetStrings() }, rtl: cylIsRightToLeft() });
       this.cyl_apply(app.globalData.cylTabBarState);
       this.cylUnsubscribe = app.cyl_subscribe((state) => this.cyl_apply(state));
     },

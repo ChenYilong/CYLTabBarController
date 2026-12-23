@@ -151,6 +151,9 @@ Component({
     cyl_openSymmetry() {
       wx.navigateTo({ url: '/pages/symmetry/index' });
     },
+    cyl_openMoreSheet() {
+      wx.navigateTo({ url: '/pages/more-sheet/index' });
+    },
     cyl_openItemPlayground() {
       wx.navigateTo({ url: '/pages/item/index' });
     },

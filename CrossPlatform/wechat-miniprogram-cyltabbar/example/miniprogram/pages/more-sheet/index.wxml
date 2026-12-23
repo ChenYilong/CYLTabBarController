@@ -1,0 +1,21 @@
+<!-- [EN] The More sheet demo: the controls above, the page's own cyl-tab-bar below. A tap on "More" opens the sheet, a long press on it the card of the folded tabs. PROPOSED sheet, UNVERIFIED. [CN] More 面板演示：上方是控件，下方是页面自己的 cyl-tab-bar。点击「More」打开面板，长按它打开折叠 Tab 的卡片。面板是拟议的，尚未验证。 -->
+<page-meta page-style="{{rtl ? 'direction: rtl;' : ''}}"></page-meta>
+<view class="cyl-ms-page" dir="{{rtl ? 'rtl' : 'ltr'}}" style="direction: {{rtl ? 'rtl' : 'ltr'}};">
+  <text class="cyl-ms-title" aria-role="heading">{{texts['More sheet']}}</text>
+  <text class="cyl-ms-label">{{texts['Tabs']}}</text>
+  <view class="cyl-ms-pills">
+    <view wx:for="{{counts}}" wx:key="*this" class="cyl-ms-pill {{tabs === item ? 'cyl-ms-pill-selected' : ''}}" bindtap="cylSetTabs" data-value="{{item}}" aria-role="button" aria-selected="{{tabs === item}}" aria-label="{{item}}"><text aria-hidden="true">{{item}}</text></view>
+  </view>
+  <view class="cyl-ms-row">
+    <text aria-hidden="true">{{texts['Reordering']}}</text>
+    <switch checked="{{reordering}}" bindchange="cylToggleReordering" aria-label="{{texts['Reordering']}}" />
+  </view>
+  <view class="cyl-ms-row">
+    <text aria-hidden="true">{{texts['Save the order']}}</text>
+    <switch checked="{{saving}}" bindchange="cylToggleSaving" aria-label="{{texts['Save the order']}}" />
+  </view>
+  <view class="cyl-ms-row cyl-ms-button" bindtap="cylReset" aria-role="button" aria-label="{{texts['Reset order']}}"><text aria-hidden="true">{{texts['Reset order']}}</text></view>
+  <text wx:if="{{order}}" class="cyl-ms-label">{{texts['Order']}}: {{order}}</text>
+  <text wx:if="{{chosen}}" class="cyl-ms-label">{{texts['Chosen']}}: {{chosen}}</text>
+  <cyl-tab-bar id="cyl-more-sheet-tab-bar" logged-in="{{true}}" configuration="{{configuration}}" strings="{{strings}}" symbols-by-theme="{{symbolsByTheme}}" selected-identifier="{{selected}}" more-sheet-reordering-enabled="{{reordering}}" tab-order-storage-key="{{storageKey}}" bind:select="cylOnSelect" bind:reselect="cylOnSelect" bind:plustap="cylOnPlusTap" bind:longpressitem="cylOnLongPressItem" bind:reorder="cylOnReorder" />
+</view>

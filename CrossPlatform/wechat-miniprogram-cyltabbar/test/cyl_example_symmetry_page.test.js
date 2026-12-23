@@ -13,6 +13,7 @@ const test = require('node:test')
 const assert = require('node:assert/strict')
 const fs = require('node:fs')
 const path = require('node:path')
+const { sheetStringsModule } = require('./helpers/cyl_sheet_strings')
 
 const wxml = require('./helpers/wxml')
 
@@ -30,6 +31,7 @@ function loadPage(options = {}) {
   const stubs = {
     // [EN] `t` marks every word it translates, so a key the page never asks for shows as a blank. [CN] `t` 给翻译的每个词加标记，页面没有请求的键因此显示为空白。
     '../../utils/cyl_demo_localization': { t: (key) => `t:${key}`, cylConfigurationTable: () => ({ Back: 'table:Back' }), cylIsRightToLeft: () => Boolean(options.rtl) },
+    '../../utils/cyl_sheet_strings': sheetStringsModule((key) => `t:${key}`),
     '../../utils/cyl_symmetry_demo': demo(),
     '../../shared/symbols': {},
   }
