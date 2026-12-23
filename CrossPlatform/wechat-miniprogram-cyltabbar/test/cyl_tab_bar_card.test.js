@@ -14,7 +14,7 @@ const assert = require('node:assert/strict')
 const fs = require('node:fs')
 const path = require('node:path')
 
-const { DIR, cylLoad, cylMount, configuration, bar, tap, moreKey, moreSlot, choose, tabs } = require('./helpers/cyl_bar_harness')
+const { DIR, cylLoad, cylMount, configuration, bar, tap, moreKey, moreSlot, choose, tabs, cardTap } = require('./helpers/cyl_bar_harness')
 const { cardLoad, cardMount } = require('./helpers/cyl_card_harness')
 const wxml = require('./helpers/wxml')
 
@@ -24,7 +24,7 @@ const slot = (b, key) => b.data.cylSlots.find((candidate) => candidate.key === k
 
 test('a tap on More measures the More slot and the window, and hands them to the card', () => {
   const b = bar(5, {})
-  tap(b, moreKey(b))
+  cardTap(b)
   assert.equal(b.data.cylMoreOpen, true)
   assert.deepEqual(b.data.cylCardAnchor, { x: 312, y: 776, width: 78, height: 48 })
   assert.deepEqual(b.data.cylCardMetrics, { windowWidth: 390, windowHeight: 844, safeLeft: 0, safeRight: 0, safeTop: 47, fontScale: 1 })
@@ -36,7 +36,7 @@ test('right to left: the bar\'s own direction reaches the card', () => {
   const b = bar(5, {})
   b.cylTestRects.direction = 'rtl'
   b.cylTestRects.more = { left: 0, top: 776, right: 78, bottom: 824, width: 78, height: 48 }
-  tap(b, moreKey(b))
+  cardTap(b)
   assert.equal(b.data.cylCardRtl, true)
   assert.deepEqual(b.data.cylCardAnchor, { x: 0, y: 776, width: 78, height: 48 })
 })
@@ -45,18 +45,18 @@ test('the safe area comes from the window info, a notch on both sides included',
   const definition = cylLoad()
   global.wx.getWindowInfo = () => ({ windowWidth: 844, windowHeight: 390, safeArea: { left: 47, right: 797, top: 0, bottom: 390 } })
   const b = cylMount(definition, configuration(5, {}))
-  tap(b, moreKey(b))
+  cardTap(b)
   assert.deepEqual(b.data.cylCardMetrics, { windowWidth: 844, windowHeight: 390, safeLeft: 47, safeRight: 47, safeTop: 0, fontScale: 1 })
   delete global.wx.getWindowInfo
   const old = cylMount(definition, configuration(5, {}))
   global.wx.getSystemInfoSync = () => ({ theme: 'light', windowWidth: 375, windowHeight: 667 })
-  tap(old, moreKey(old))
+  cardTap(old)
   assert.deepEqual(old.data.cylCardMetrics, { windowWidth: 375, windowHeight: 667, safeLeft: 0, safeRight: 0, safeTop: 0, fontScale: 1 }, 'without getWindowInfo and a safe area')
 })
 
 test('with the real card behind the bar, the case "moreAtRightEdge" of the shared table comes out', () => {
   const b = bar(5, {})
-  tap(b, moreKey(b))
+  cardTap(b)
   const card = cardMount(cardLoad(), {
     open: b.data.cylMoreOpen, anchor: b.data.cylCardAnchor, metrics: b.data.cylCardMetrics, items: b.data.cylMoreRows, rtl: b.data.cylCardRtl, isDark: b.data.cylCardIsDark, styleType: b.data.cylStyleType,
   })
@@ -87,7 +87,7 @@ test('the rows: unselected image, trailing dot for a badge, check mark for the c
 test('More looks selected while the card is open and the current tab keeps its selected look', () => {
   const b = bar(5, {})
   assert.deepEqual([moreSlot(b).selected, moreSlot(b).looksSelected, moreSlot(b).open], [false, false, false])
-  tap(b, moreKey(b))
+  cardTap(b)
   assert.deepEqual([moreSlot(b).selected, moreSlot(b).looksSelected, moreSlot(b).open], [false, true, true], 'selected look, but no selection')
   assert.equal(slot(b, 't0').selected, true)
   assert.equal(slot(b, 't0').looksSelected, true, 'the current tab keeps its look')
@@ -100,24 +100,24 @@ test('More looks selected while the card is open and the current tab keeps its s
 
 test('a chosen folded tab: the card is gone, More is selected, every other tab is not', () => {
   const b = bar(5, {})
-  tap(b, moreKey(b))
+  cardTap(b)
   choose(b, 't4')
   assert.equal(b.data.cylMoreOpen, false)
   assert.deepEqual([moreSlot(b).selected, moreSlot(b).looksSelected, moreSlot(b).open], [true, true, false])
   assert.deepEqual(b.data.cylSlots.filter((s) => s.looksSelected).map((s) => s.key), [moreKey(b)], 'only More')
-  tap(b, moreKey(b))
+  cardTap(b)
   assert.deepEqual(b.data.cylSlots.filter((s) => s.looksSelected).map((s) => s.key), [moreKey(b)], 'open with a folded tab selected: still only More')
 })
 
 test('opening selects nothing and emits nothing; a tap on another tab or the plus button only closes the card', () => {
   const b = bar(5, {})
-  tap(b, moreKey(b))
+  cardTap(b)
   assert.deepEqual(names(b), [])
   tap(b, 't1')
   assert.equal(b.data.cylMoreOpen, false)
   assert.deepEqual(names(b), [], 'the tap dismissed the card and was no selection')
   assert.equal(b.data.selectedIdentifier, 't0')
-  tap(b, moreKey(b))
+  cardTap(b)
   tap(b, 'plus')
   assert.deepEqual([b.data.cylMoreOpen, names(b)], [false, []])
   tap(b, 't1')
@@ -127,7 +127,7 @@ test('opening selects nothing and emits nothing; a tap on another tab or the plu
 test('More shows its dot while a folded tab has a badge, also with the card open', () => {
   const b = bar(5, {})
   b.cylShowBadgeValue('t4', '1')
-  tap(b, moreKey(b))
+  cardTap(b)
   assert.equal(moreSlot(b).showsDot, true)
   assert.equal(moreSlot(b).rows[1].showsUnreadDot, true)
 })
@@ -138,7 +138,7 @@ test('the title of More takes the selected colour while it looks selected, the f
   config.CYLTabBarControllerTabBarItemsAttributes[0].CYLTabBarItemSelectedTitleColor = '#445566'
   const b = cylMount(cylLoad(), config)
   assert.equal(moreSlot(b).titleStyle, 'color: #112233;')
-  tap(b, moreKey(b))
+  cardTap(b)
   assert.equal(moreSlot(b).titleStyle, 'color: #445566;')
   assert.equal(moreSlot(b).dotStyle, 'background-color: #445566;')
 })
@@ -154,9 +154,9 @@ test('the skins: a tab\'s own title colour (Ocean, Dark) never reaches the card;
       item.CYLTabBarItemSelectedTitleColor = skin.selected
     })
     const b = cylMount(cylLoad(), config)
-    tap(b, moreKey(b))
+    cardTap(b)
     choose(b, 't4')
-    tap(b, moreKey(b))
+    cardTap(b)
     const card = cardMount(cardLoad(), {
       open: true, anchor: b.data.cylCardAnchor, metrics: b.data.cylCardMetrics, items: b.data.cylMoreRows, isDark: b.data.cylCardIsDark, styleType: b.data.cylStyleType,
     })

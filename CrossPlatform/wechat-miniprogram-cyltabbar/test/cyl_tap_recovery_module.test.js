@@ -93,3 +93,43 @@ test('a bar whose model is gone in the 60 ms recovers nothing', (t) => {
   t.mock.timers.tick(200)
   assert.equal(b.events.length, before)
 })
+
+// ---------------------------------------------------------------------------------------------------------------------------------------------------
+// [EN] Two fingers: only the last finger that landed counts, by its identifier, in the module and in the card. [CN] 两根手指：只有最后落下的那根手指按其标识计数，模块与卡片都是如此。
+// ---------------------------------------------------------------------------------------------------------------------------------------------------
+
+test('the module: only the last finger that landed counts; the lift of another finger acts for nothing; a caller without identifiers acts as before', (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] })
+  const { touchId } = require('../src/cyl-utils/cyl_tap_recovery')
+  assert.equal(touchId({ changedTouches: [{ identifier: 7 }], touches: [{ identifier: 3 }] }), 7)
+  assert.equal(touchId({ touches: [{ identifier: 3 }] }), 3)
+  assert.equal(touchId({}), undefined)
+  assert.equal(touchId(undefined), undefined)
+  const acted = []
+  const recovery = new CylTapRecovery((key) => acted.push(key))
+  recovery.begin('a', 1); recovery.begin('b', 2); t.mock.timers.tick(400)
+  recovery.end('a', 1); t.mock.timers.tick(200)
+  assert.deepEqual(acted, [], 'the first finger lifts: nothing')
+  recovery.end('b', 2); t.mock.timers.tick(60)
+  assert.deepEqual(acted, ['b'], 'the last finger acts for its own control')
+  recovery.begin('c'); t.mock.timers.tick(400); recovery.end('c', 5); t.mock.timers.tick(60)
+  assert.deepEqual(acted, ['b', 'c'], 'a start without an identifier takes any lift')
+  recovery.begin('d', 1); t.mock.timers.tick(400); recovery.end('d'); t.mock.timers.tick(60)
+  assert.deepEqual(acted, ['b', 'c', 'd'], 'a lift without an identifier takes any start')
+})
+
+test('the card: a first finger that moved is not recovered when a second finger rests and the first lifts; the last finger still acts', (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] })
+  const c = card()
+  const finger = (key, id) => ({ ...at(key), changedTouches: [{ identifier: id }], touches: [{ identifier: id }] })
+  c.cylOnTouchStart(finger('a', 1))
+  c.cylOnTouchMove()
+  c.cylOnTouchStart(finger('close', 2))
+  t.mock.timers.tick(345)
+  c.cylOnTouchEnd(finger('a', 1))
+  t.mock.timers.tick(200)
+  assert.deepEqual(names(c), [], 'the lift of the moved finger chooses nothing')
+  c.cylOnTouchEnd(finger('close', 2))
+  t.mock.timers.tick(60)
+  assert.deepEqual(names(c), ['close'], 'the last finger acts for its own control')
+})

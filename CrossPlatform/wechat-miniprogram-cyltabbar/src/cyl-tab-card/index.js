@@ -1,17 +1,17 @@
 /**
- * [EN] cyl-tab-card: the one card of the library (docs/Tab-Card.md), shown for a long press on a tab or the plus button and, as built, for a tap on "More" (to be replaced by the More sheet). It draws a
+ * [EN] cyl-tab-card: the one card of the library (docs/Tab-Card.md), shown for a long press on a tab or the plus button and for a long press on "More" (a tap on "More" opens the More sheet). It draws a
  *      veil over the page (below the bar, which stays crisp) and a card of rows above the bar, placed by `cardLayout` from the pressed
  *      control's rectangle: centred on it, clamped into the margins, its bottom edge 10 above the control. It has no state of its own about
  *      the app: the owner sets `open`, `anchor`, `metrics` and `items`, and gets `choose` ({key}) and `close`. On close it stays mounted for
  *      the 150 ms fade and then reports `closed`. The colours come from the mode (`cardTheme`; the card is opaque in every style), never from the tab titles. Reduce Motion cannot be
  *      read in a Mini Program, so the open animation always scales (0.96 to 1) and fades.
- * [CN] cyl-tab-card：库内唯一的卡片（docs/Tab-Card.md），用于长按 Tab 或 PlusButton，以及（当前的实现）点击「More」（将由 More 弹层取代）。它在页面上绘制遮罩（位于 TabBar 之下，TabBar
+ * [CN] cyl-tab-card：库内唯一的卡片（docs/Tab-Card.md），用于长按 Tab 或 PlusButton，以及长按「More」（点击「More」打开的是 More 面板）。它在页面上绘制遮罩（位于 TabBar 之下，TabBar
  *      保持清晰），并在 TabBar 之上绘制行卡片，按 `cardLayout` 根据被按控件的矩形定位：以控件为中心、限制在边距之内、下边缘位于控件之上 10。
  *      它自己不保存应用状态：所有者设置 `open`、`anchor`、`metrics` 与 `items`，并收到 `choose`（{key}）与 `close`。关闭时保持挂载 150 ms 以完成淡出。
  *      颜色来自模式（`cardTheme`；卡片在所有样式下都不透明），绝不来自 Tab 标题。小程序无法读取「减弱动态效果」，因此打开动画始终是缩放（0.96 到 1）加淡入。
  */
 const { CARD, cardLayout, cardTheme, rowHeight } = require('./cyl_tab_card');
-const { CylTapRecovery } = require('../cyl-utils/cyl_tap_recovery');
+const { CylTapRecovery, touchId } = require('../cyl-utils/cyl_tap_recovery');
 
 /** [EN] A length in px with at most two decimals. [CN] 最多两位小数的 px 长度。 */
 const px = (value) => Number(value.toFixed(2));
@@ -239,14 +239,14 @@ Component({
     /** [EN] A touch begins on a control of the card. [CN] 触摸在卡片的控件上开始。 */
     cylOnTouchStart(event) {
       if (!this.cylDetached && this.cylTapRecovery) {
-        this.cylTapRecovery.begin(this.cylControl(event));
+        this.cylTapRecovery.begin(this.cylControl(event), touchId(event));
       }
     },
 
     /** [EN] The touch ends on the control it began on. [CN] 触摸在它开始的控件上结束。 */
     cylOnTouchEnd(event) {
       if (!this.cylDetached && this.cylTapRecovery) {
-        this.cylTapRecovery.end(event && event.currentTarget ? this.cylControl(event) : undefined);
+        this.cylTapRecovery.end(event && event.currentTarget ? this.cylControl(event) : undefined, touchId(event));
       }
     },
 

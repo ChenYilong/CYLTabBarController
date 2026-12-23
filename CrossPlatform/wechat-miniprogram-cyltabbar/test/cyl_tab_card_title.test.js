@@ -1,17 +1,17 @@
 /**
  * [EN] The row title of the card (docs/Tab-Card.md, Layout and Rows): 22 px with a line height of 28 (Title 2), following the system text size with
- *      no upper limit (the WeChat font size setting, `fontSizeSetting` of `wx.getAppBaseInfo()`, 16 px being the standard), and a row grows as
+ *      no upper limit (the WeChat font size setting, `fontSizeSetting` of `wx.getAppBaseInfo()`, 17 being the standard on iOS and 16 elsewhere), and a row grows as
  *      `max(63.3, title line height + 16)` with 8 px above and below the title, so the 63.3 pitch of the standard size does not change. The card is placed by its bottom edge: a row that
  *      grows pushes the top up. Run: `npm test`.
- * [CN] 卡片的行标题（docs/Tab-Card.md Layout 与 Rows）：约 21.7 px，跟随系统文字大小（微信字体大小设置，即 `wx.getAppBaseInfo()` 的 `fontSizeSetting`，标准为
- *      16 px），行高按 `max(63.3, 标题行高 + 16)` 增长，标题上下各 8 px，因此标准字号下的 63.3 行距不变。卡片按下边缘定位：行增高时顶部上移。运行：`npm test`。
+ * [CN] 卡片的行标题（docs/Tab-Card.md Layout 与 Rows）：约 21.7 px，跟随系统文字大小（微信字体大小设置，即 `wx.getAppBaseInfo()` 的 `fontSizeSetting`，iOS 的标准为
+ *      17，其他平台为 16），行高按 `max(63.3, 标题行高 + 16)` 增长，标题上下各 8 px，因此标准字号下的 63.3 行距不变。卡片按下边缘定位：行增高时顶部上移。运行：`npm test`。
  */
 const test = require('node:test')
 const assert = require('node:assert/strict')
 const path = require('node:path')
 
 const { cardLoad, cardMount, DIR } = require('./helpers/cyl_card_harness')
-const { cylLoad, cylMount, configuration, tap, moreKey } = require('./helpers/cyl_bar_harness')
+const { cylLoad, cylMount, configuration, tap, moreKey, cardTap } = require('./helpers/cyl_bar_harness')
 const { declarations } = require('./helpers/wxss')
 
 const CSS = path.join(DIR, 'index.wxss')
@@ -44,11 +44,11 @@ test('the card hands its title size and line height to the rows: 22 and 28 px at
   assert.match(style({ fontScale: -2 }), /--cyl-card-title-size: 22px;/)
 })
 
-test('the bar reads the font size setting: 16 px is the standard, anything else scales, a bad value is the standard, the scale has no limit', () => {
+test('the bar reads the font size setting: 16 is the standard (17 on iOS), anything else scales, a bad value is the standard, the scale has no limit', () => {
   const scale = (setting) => {
     const b = cylMount(cylLoad(), configuration(5, {}))
     global.wx.getAppBaseInfo = () => ({ theme: 'light', fontSizeSetting: setting })
-    tap(b, moreKey(b))
+    cardTap(b)
     return b.data.cylCardMetrics.fontScale
   }
   assert.equal(scale(16), 1)
@@ -64,6 +64,37 @@ test('the bar reads the font size setting: 16 px is the standard, anything else 
   assert.equal(scale(40), 2.5)
   const none = cylMount(cylLoad(), configuration(5, {}))
   delete global.wx.getAppBaseInfo
-  tap(none, moreKey(none))
+  cardTap(none)
   assert.equal(none.data.cylCardMetrics.fontScale, 1, 'a base library without the API')
+})
+
+test('the standard text size is 17 on iOS and 16 on every other platform (the elderly design page of WeChat)', () => {
+  const scale = (setting, device) => {
+    const b = cylMount(cylLoad(), configuration(5, {}))
+    global.wx.getAppBaseInfo = () => ({ theme: 'light', fontSizeSetting: setting })
+    if (device === 'none') {
+      delete global.wx.getDeviceInfo
+    } else if (device === 'throws') {
+      global.wx.getDeviceInfo = () => { throw new Error('no') }
+    } else {
+      global.wx.getDeviceInfo = () => ({ platform: device })
+    }
+    cardTap(b)
+    return b.data.cylCardMetrics.fontScale
+  }
+  assert.equal(scale(17, 'ios'), 1, 'the iOS standard')
+  assert.equal(scale(25.5, 'ios'), 1.5)
+  assert.equal(scale(16, 'ios'), 16 / 17, 'a step below the standard on iOS')
+  assert.equal(scale(16, 'android'), 1)
+  assert.equal(scale(17, 'android'), 1.0625)
+  assert.equal(scale(16, 'devtools'), 1, 'the DevTools count as 16')
+  assert.equal(scale(16, 'windows'), 1)
+  assert.equal(scale(20, 'none'), 1.25, 'without getDeviceInfo and without a platform in the system info: 16')
+  assert.equal(scale(20, 'throws'), 1.25, 'a device query that fails: 16')
+  const old = cylMount(cylLoad(), configuration(5, {}))
+  delete global.wx.getDeviceInfo
+  global.wx.getSystemInfoSync = () => ({ platform: 'ios' })
+  global.wx.getAppBaseInfo = () => ({ theme: 'light', fontSizeSetting: 17 })
+  cardTap(old)
+  assert.equal(old.data.cylCardMetrics.fontScale, 1, 'getSystemInfoSync tells the platform when getDeviceInfo is missing')
 })

@@ -12,7 +12,11 @@ const readme = fs.readFileSync(path.join(__dirname, '..', 'README.md'), 'utf8')
 const source = fs.readFileSync(path.join(__dirname, '..', 'src', 'cyl-tab-bar', 'index.js'), 'utf8')
 
 test('the Events list names every event the bar emits', () => {
-  const emitted = [...new Set([...source.matchAll(/triggerEvent\('([a-z]+)'/g)].map((match) => match[1]))]
+  // [EN] PROPOSED events are in no README until the owner publishes them: they are named here, so a new event cannot slip in unlisted. [CN] 拟议的事件在所有者发布之前不出现在任何 README 中：在此点名，因此新事件不会漏列。
+  const PROPOSED = ['reorder']
+  const all = [...new Set([...source.matchAll(/triggerEvent\('([a-z]+)'/g)].map((match) => match[1]))]
+  const emitted = all.filter((name) => !PROPOSED.includes(name))
+  PROPOSED.forEach((name) => assert.ok(all.includes(name) && !readme.includes(`\`${name}\``), `${name} is emitted and in no README`))
   assert.ok(emitted.includes('longpressitem') && emitted.includes('longpress') && emitted.length >= 7, emitted.join())
   const line = /Events: ([^\n]*)/.exec(readme)[1]
   emitted.forEach((name) => assert.ok(line.includes(`\`${name}\``), `Events lists ${name}`))
@@ -34,7 +38,7 @@ test('the README states the closing of the card by a resize without a device swi
   assert.doesNotMatch(flat, /device switch/, 'a device switch restarts the app: it is no resize the card hears')
   assert.doesNotMatch(flat, /\[id="cyl\.tabCard"\]/, 'the test ids are data-id attributes')
   assert.match(flat, /select them as `\[data-id="cyl\.tabCard"\]`/)
-  assert.match(flat, /`cylSelectAdjacent\(step\)` returns `true` only when it selected the neighbouring tab and `false` when it selected nothing \(no neighbour, or a tap that only closed a card\)/)
+  assert.match(flat, /`cylSelectAdjacent\(step\)` returns `true` only when it selected the neighbouring tab and `false` when it selected nothing \(no neighbour, a tab that needs login, or a tap that only closed a card\)/)
   assert.match(flat, /Every title is one line cut with an ellipsis, on every bar and in `cyl-tab-bar-item` used alone, also without a plus button and with `CYLPlusButtonKeepsItemsSymmetric: false`; a title that fitted before only by wrapping at a space is now cut\./)
 })
 

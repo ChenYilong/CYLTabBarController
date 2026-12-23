@@ -8,19 +8,19 @@
 const test = require('node:test')
 const assert = require('node:assert/strict')
 
-const { cylLoad, cylMount, configuration, bar, tap, moreKey, moreSlot, choose } = require('./helpers/cyl_bar_harness')
+const { cylLoad, cylMount, configuration, bar, tap, moreKey, moreSlot, choose, cardTap } = require('./helpers/cyl_bar_harness')
 
 const names = (b) => b.events.map((event) => event.name)
 
 test('the tabBarHidden property closes More, and showing the bar again does not bring it back', () => {
   const b = bar(5, {})
-  tap(b, moreKey(b))
+  cardTap(b)
   assert.equal(b.data.cylMoreOpen, true)
   b.setData({ tabBarHidden: true })
   assert.equal(b.data.cylMoreOpen, false, 'the property alone closes it')
   b.setData({ tabBarHidden: false })
   assert.equal(b.data.cylMoreOpen, false, 'it stays closed')
-  tap(b, moreKey(b))
+  cardTap(b)
   b.cylSetTabBarHidden(true)
   b.cylSetTabBarHidden(false)
   assert.equal(b.data.cylMoreOpen, false, 'the method too')
@@ -38,7 +38,7 @@ test('a long press that ended without a tap does not swallow the next tap on a r
   // [EN] The next touch, on More, resets it. [CN] 下一次触摸（在 More 上）会重置它。
   b.cylOnTouchStart({ currentTarget: { dataset: { key: moreKey(b) } } })
   assert.equal(b.cylLongPressed, false)
-  tap(b, moreKey(b))
+  cardTap(b)
   // [EN] With the card open the card owns the touch: a tab held past the duration starts no long press (docs/Tab-Card.md, "While the card is open"). [CN] 卡片打开时触摸归卡片所有：按住 Tab 超过时长也不会开始长按。
   b.cylOnTouchStart({ currentTarget: { dataset: { key: 't0' } } })
   await new Promise((resolve) => setTimeout(resolve, 20))
@@ -66,9 +66,9 @@ test('folded tabs with the real tap code: the double tap and the events carry th
   tap(b, 't0')
   assert.equal(b.data.cylAnimatingIdentifier, 't0', 'a shown tab plays the tap animation')
   clearTimeout(b.cylAnimationTimer)
-  tap(b, moreKey(b))
+  cardTap(b)
   choose(b, 't4')
-  tap(b, moreKey(b))
+  cardTap(b)
   choose(b, 't4')
   return new Promise((resolve) => setTimeout(resolve, 5)).then(() => {
     clearTimeout(b.cylAnimationTimer)

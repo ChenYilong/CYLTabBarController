@@ -15,7 +15,7 @@ const assert = require('node:assert/strict')
 const fs = require('node:fs')
 const path = require('node:path')
 
-const { DIR, cylLoad, cylMount, configuration, tabs, tap, moreKey } = require('./helpers/cyl_bar_harness')
+const { DIR, cylLoad, cylMount, configuration, tabs, tap, moreKey, cardTap } = require('./helpers/cyl_bar_harness')
 const wxml = require('./helpers/wxml')
 
 const names = (b) => b.events.map((event) => event.name)
@@ -158,7 +158,7 @@ test('the plus button: no page is one plustap, a page is one select', (t) => {
 test('with a card open the recovered tap only closes it', (t) => {
   t.mock.timers.enable({ apis: ['setTimeout'] })
   const { b } = mount(5, {})
-  tap(b, moreKey(b))
+  cardTap(b)
   assert.equal(b.data.cylMoreOpen, true)
   hold(t, b, 't1', 400)
   t.mock.timers.tick(80)
@@ -167,12 +167,12 @@ test('with a card open the recovered tap only closes it', (t) => {
   assert.equal(b.data.selectedIdentifier, 't0')
 })
 
-test('a hold on More opens its card', (t) => {
+test('a hold on More is the recovered tap: it opens the sheet, not the card', (t) => {
   t.mock.timers.enable({ apis: ['setTimeout'] })
   const { b } = mount(5, {})
   hold(t, b, moreKey(b), 400)
   t.mock.timers.tick(80)
-  assert.equal(b.data.cylMoreOpen, true)
+  assert.deepEqual([b.data.cylSheetOpen, b.data.cylMoreOpen], [true, false])
   assert.deepEqual(names(b), [])
 })
 

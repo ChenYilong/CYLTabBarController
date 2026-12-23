@@ -14,7 +14,7 @@ const fs = require('node:fs')
 const path = require('node:path')
 
 const { cardLoad, cardMount } = require('./helpers/cyl_card_harness')
-const { cylLoad, cylMount, configuration, tabs, tap, moreKey } = require('./helpers/cyl_bar_harness')
+const { cylLoad, cylMount, configuration, tabs, tap, moreKey, cardTap } = require('./helpers/cyl_bar_harness')
 const { wireCard } = require('./helpers/cyl_card_wiring')
 
 const CASES = JSON.parse(fs.readFileSync(path.join(__dirname, '..', '..', '..', 'docs', 'PlusButton-Symmetry-Cases.json'), 'utf8')).card.cases
@@ -64,7 +64,7 @@ test('right to left through the real bar: More and the long press card have the 
     open(b)
     return card.data
   }
-  const more = (b) => tap(b, moreKey(b))
+  const more = (b) => cardTap(b)
   const held = (b) => { b.cylOnTouchStart({ currentTarget: { dataset: { key: 't1' } } }); t.mock.timers.tick(500) }
   for (const [name, open] of [['More', more], ['long press', held]]) {
     const ltr = place('ltr', open)

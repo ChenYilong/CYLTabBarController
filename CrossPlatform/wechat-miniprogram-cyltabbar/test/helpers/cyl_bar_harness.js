@@ -15,6 +15,13 @@ function cylLoad() {
     getAppBaseInfo: () => ({ theme: 'light' }),
     getWindowInfo: () => ({ windowWidth: 390, windowHeight: 844, safeArea: { left: 0, right: 390, top: 47, bottom: 810 } }),
   }
+  // [EN] The `wx` storage of the runtime: an empty one for each load, with a log of every call (`wx.cylTestStorage`). [CN] 运行时的 `wx` 存储：每次加载一份空的，并记录每次调用（`wx.cylTestStorage`）。
+  const stored = new Map()
+  const calls = []
+  global.wx.getStorageSync = (key) => { calls.push(['get', key]); return stored.has(key) ? stored.get(key) : '' }
+  global.wx.setStorageSync = (key, value) => { calls.push(['set', key, value]); stored.set(key, value) }
+  global.wx.removeStorageSync = (key) => { calls.push(['remove', key]); stored.delete(key) }
+  global.wx.cylTestStorage = { stored, calls }
   let definition
   global.Component = (d) => { definition = d }
   const file = path.join(DIR, 'index.js')
@@ -124,9 +131,16 @@ const configuration = (n, plus, more) => ({
 const bar = (n, plus, properties, more, options) => cylMount(cylLoad(), configuration(n, plus, more), properties, options)
 const shape = (b) => b.data.cylSlots.map((slot) => (slot.isMore ? 'more' : slot.isPlusButton ? '+' : slot.key))
 const tap = (b, key) => b.cylOnTap({ type: 'tap', currentTarget: { dataset: { key } } })
+// [EN] The card of the folded tabs opens by a long press on More (what the long press timer calls); a tap on More opens the sheet. This opens the card the way the
+//      timer does, and with a card open or a choice settling it is the plain tap (which closes the card, or is quiet). [CN] 折叠 Tab 的卡片由长按 More 打开（长按计时器调用的就是它）；点击 More 打开面板。
+//      这里按计时器的方式打开卡片；卡片已打开或选择尚未完成时就是普通点击（关闭卡片，或不响应）。
+const cardTap = (b) => {
+  if (b.data.cylMoreOpen || b.data.cylPressOpen || b.cylCardChoice) tap(b, moreKey(b))
+  else b.cylToggleMore()
+}
 const moreKey = (b) => b.data.cylSlots.find((slot) => slot.isMore).key
 const moreSlot = (b) => b.data.cylSlots.find((slot) => slot.isMore)
 // [EN] A choice and the card's report that it is gone (a bar without a real card). The wired tests wait for the card's own fade instead. [CN] 一次选择，以及卡片报告已消失（没有真实卡片的 TabBar）。接线测试则等待卡片自己的淡出。
 const choose = (b, key) => { b.cylOnCardChoose({ detail: { key } }); b.cylOnCardClosed() }
 
-module.exports = { DIR, range, cylLoad, cylMount, tabs, configuration, bar, shape, tap, moreKey, moreSlot, choose }
+module.exports = { DIR, range, cylLoad, cylMount, tabs, configuration, bar, shape, tap, cardTap, moreKey, moreSlot, choose }

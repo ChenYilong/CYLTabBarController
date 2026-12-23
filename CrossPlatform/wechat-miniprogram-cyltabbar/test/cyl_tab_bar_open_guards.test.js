@@ -8,7 +8,7 @@
 const test = require('node:test')
 const assert = require('node:assert/strict')
 
-const { cylLoad, cylMount, configuration, tabs, tap, moreKey } = require('./helpers/cyl_bar_harness')
+const { cylLoad, cylMount, configuration, tabs, tap, moreKey, cardTap } = require('./helpers/cyl_bar_harness')
 const { cardLayout } = require('../src/cyl-tab-card/cyl_tab_card')
 
 const ITEMS = () => [{ identifier: 'first', title: 'First item' }]
@@ -103,7 +103,7 @@ test('in a window narrower than the insets neither More nor a long press card op
   global.wx.getWindowInfo = () => narrow
   let vibrations = 0
   global.wx.vibrateShort = () => { vibrations += 1 }
-  tap(more, moreKey(more))
+  cardTap(more)
   more.flushQueries()
   assert.deepEqual([more.data.cylMoreOpen, more.data.cylCatching, vibrations], [false, false, 0], 'More')
   const press = cylMount(cylLoad(), { ...withParameters(), CYLTabBarControllerTabButtonTapHapticStyle: 'light' }, undefined, { defer: true })

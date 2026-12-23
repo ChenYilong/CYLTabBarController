@@ -8,11 +8,11 @@
 const test = require('node:test')
 const assert = require('node:assert/strict')
 
-const { cylLoad, cylMount, configuration, tabs, tap, moreKey } = require('./helpers/cyl_bar_harness')
+const { cylLoad, cylMount, configuration, tabs, tap, moreKey, cardTap } = require('./helpers/cyl_bar_harness')
 
 const config = (extra) => ({ ...configuration(5, {}), CYLTabBarControllerTabBarItemsAttributes: tabs(5, extra) })
 const mount = () => { const b = cylMount(cylLoad(), config(), undefined, { defer: true }); return b }
-const openMore = (b) => { tap(b, moreKey(b)); b.flushQueries() }
+const openMore = (b) => { cardTap(b); b.flushQueries() }
 
 test('renaming a folded tab closes the open More card', () => {
   const b = mount()
@@ -42,7 +42,7 @@ test('a badge, a copy of the same configuration, and a shown tab\'s title leave 
 
 test('a More card being measured is dropped when a folded tab changes meanwhile', () => {
   const b = mount()
-  tap(b, moreKey(b))
+  cardTap(b)
   b.setData({ configuration: config((i) => (i === 4 ? { CYLTabBarItemTitle: 'Renamed' } : {})) })
   b.flushQueries()
   assert.equal(b.data.cylMoreOpen, false)

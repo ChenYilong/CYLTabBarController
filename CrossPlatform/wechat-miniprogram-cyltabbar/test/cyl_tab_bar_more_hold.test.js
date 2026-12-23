@@ -1,23 +1,20 @@
 /**
- * [EN] A long press on "More", as built (docs/Tab-Card.md, Behavior and PlusButton-Symmetry.md, E23: to change when the More sheet lands,
- *      when it is to open the folded-tab card): the bar emits `longpress` for More too, with the detail of a tab and `isMore: true`, `index: -1`, `identifier: ''` and the More title;
- *      no card opens, and the lift that follows (the tap of the finished press) opens none either. A plain tap on More still opens its card.
- *      This is the behaviour as built; it is to change when the More sheet lands (a long press on More is then to open the folded-tab card).
- *      Run: `npm test`.
- * [CN] 长按「More」的当前实现（docs/Tab-Card.md Behavior 与 PlusButton-Symmetry.md E23：More 弹层落地后将改变，届时将打开折叠 Tab 的卡片）：TabBar 对 More 同样
- *      发出 `longpress`，详情为 Tab 的详情加上 `isMore: true`、`index: -1`、`identifier: ''` 与 More 的标题；不打开卡片，之后的抬起（已完成长按的 tap）也不会打开卡片。
- *      对 More 的普通点击仍会打开其卡片。这是当前的实现；More 弹层落地后将改变（长按 More 将打开折叠 Tab 的卡片）。运行：`npm test`。
+ * [EN] A long press on "More" (docs/Tab-Card.md, Behavior): the bar emits `longpress` for More too, with the detail of a tab and `isMore: true`, `index: -1`,
+ *      `identifier: ''` and the More title, and then opens the card of the folded tabs. It selects nothing and opens no sheet, and the lift that follows
+ *      (the tap of the finished press) opens no sheet and closes no card. A plain tap on More opens the More sheet. Run: `npm test`.
+ * [CN] 长按「More」（docs/Tab-Card.md，Behavior）：TabBar 对 More 同样发出 `longpress`，详情为 Tab 的详情加上 `isMore: true`、`index: -1`、`identifier: ''` 与 More 的标题，
+ *      然后打开折叠 Tab 的卡片。它不选中任何项，不打开面板；随后的抬起（已完成长按的 tap）不打开面板，也不关闭卡片。对 More 的普通点击打开 More 面板。运行：`npm test`。
  */
 const test = require('node:test')
 const assert = require('node:assert/strict')
 
-const { cylLoad, cylMount, configuration, tabs, tap, moreKey } = require('./helpers/cyl_bar_harness')
+const { cylLoad, cylMount, configuration, tabs, tap, moreKey, cardTap } = require('./helpers/cyl_bar_harness')
 
 const press = (b, key) => b.cylOnTouchStart({ currentTarget: { dataset: { key } } })
 const names = (b) => b.events.map((event) => event.name)
 const mount = (strings, options) => cylMount(cylLoad(), { ...configuration(5, {}), CYLTabBarControllerTabBarItemsAttributes: tabs(5, (i) => (i === 1 ? { longPressItems: [{ identifier: 'a', title: 'A' }] } : {})) }, strings ? { strings } : undefined, options)
 
-test('a long press on More, as built, emits longpress with the detail of a tab plus isMore, opens no card, and its lift opens none', (t) => {
+test('a long press on More emits longpress with the detail of a tab plus isMore and opens the card of the folded tabs; its lift opens no sheet and closes no card', (t) => {
   t.mock.timers.enable({ apis: ['setTimeout'] })
   const b = mount(undefined, { defer: true })
   press(b, moreKey(b))
@@ -25,16 +22,15 @@ test('a long press on More, as built, emits longpress with the detail of a tab p
   assert.deepEqual(names(b), [], 'not before the long press duration')
   t.mock.timers.tick(1)
   assert.deepEqual(names(b), ['longpress'])
-  assert.deepEqual(b.data.cylMoreOpen || b.data.cylPressOpen, false, 'no card')
-  b.cylOnTouchEnd()
-  tap(b, moreKey(b))
-  assert.deepEqual([b.data.cylMoreOpen, b.data.cylPressOpen], [false, false], 'the lift of the press opens no More card')
-  assert.deepEqual(b.cylQueryQueue, [], 'and asks for no frame')
-  press(b, moreKey(b))
-  b.cylOnTouchEnd()
-  tap(b, moreKey(b))
+  assert.equal(b.cylQueryQueue.length > 0, true, 'the card asks for the frame of More')
   b.flushQueries()
-  assert.equal(b.data.cylMoreOpen, true, 'the next plain tap opens it')
+  assert.equal(b.data.cylMoreOpen, true, 'the card of the folded tabs is open')
+  assert.deepEqual(b.data.cylCardRows.map((row) => row.identifier), ['t3', 't4'])
+  b.cylOnTouchEnd()
+  tap(b, moreKey(b))
+  assert.equal(b.data.cylMoreOpen, true, 'the lift of the press does not close the card')
+  assert.equal(b.cylOrdering().isOpen(), false, 'the lift of the press opens no sheet')
+  assert.deepEqual(names(b), ['longpress'], 'nothing is selected')
 })
 
 test('the More detail has the fields of a tab\'s, with isMore true, index -1, an empty identifier and the More title', (t) => {
@@ -60,7 +56,7 @@ test('the More title in the detail is the localized one', (t) => {
   assert.equal(b.events[0].detail.title, 'Mehr')
 })
 
-test('a touch on More that ends early is a tap, not a long press; a held touch that slides off swallows nothing later', (t) => {
+test('a touch on More that ends early is a tap that opens the sheet, not a long press; a cancelled hold swallows nothing later', (t) => {
   t.mock.timers.enable({ apis: ['setTimeout'] })
   const b = mount()
   press(b, moreKey(b))
@@ -69,35 +65,38 @@ test('a touch on More that ends early is a tap, not a long press; a held touch t
   t.mock.timers.tick(1000)
   assert.deepEqual(names(b), [])
   tap(b, moreKey(b))
-  assert.equal(b.data.cylMoreOpen, true)
-  b.cylCloseMore()
+  assert.equal(b.cylOrdering().isOpen(), true, 'a tap opens the sheet')
+  assert.equal(b.data.cylMoreOpen, false, 'and no card')
+  b.cylFinishSheet('done')
   press(b, moreKey(b))
   t.mock.timers.tick(600)
+  b.cylCloseMore()
   b.cylOnTouchCancel()
   tap(b, moreKey(b))
-  assert.equal(b.data.cylMoreOpen, true, 'a cancelled touch clears the flag: the next tap opens the card')
+  assert.equal(b.cylOrdering().isOpen(), true, 'a cancelled touch clears the flag: the next tap opens the sheet')
 })
 
 test('while a card is open a hold on More starts no long press', (t) => {
   t.mock.timers.enable({ apis: ['setTimeout'] })
   const b = mount()
-  tap(b, moreKey(b))
+  cardTap(b)
   assert.equal(b.data.cylMoreOpen, true)
   press(b, moreKey(b))
   t.mock.timers.tick(2000)
   assert.deepEqual(names(b), [])
 })
 
-test('only the lift of the long press on More is swallowed: a later tap with no touchstart (a reader activation) opens the card', (t) => {
+test('only the lift of the long press on More is swallowed: a later tap with no touchstart (a reader activation) closes the card, the next opens the sheet', (t) => {
   t.mock.timers.enable({ apis: ['setTimeout'] })
   const b = mount(undefined, { defer: true })
   press(b, moreKey(b))
   t.mock.timers.tick(500)
+  b.flushQueries()
   b.cylOnTouchEnd()
   tap(b, moreKey(b))
-  b.flushQueries()
-  assert.equal(b.data.cylMoreOpen, false, 'the lift is swallowed')
+  assert.equal(b.data.cylMoreOpen, true, 'the lift is swallowed')
   tap(b, moreKey(b))
-  b.flushQueries()
-  assert.equal(b.data.cylMoreOpen, true, 'the next tap, with no touch before it, is a plain tap')
+  assert.equal(b.data.cylMoreOpen, false, 'the next tap, with no touch before it, is a plain tap: it closes the card')
+  tap(b, moreKey(b))
+  assert.equal(b.cylOrdering().isOpen(), true, 'and the one after opens the sheet')
 })

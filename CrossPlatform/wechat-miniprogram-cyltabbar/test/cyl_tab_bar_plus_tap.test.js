@@ -10,7 +10,7 @@
 const test = require('node:test')
 const assert = require('node:assert/strict')
 
-const { cylLoad, cylMount, configuration, tap, moreKey, choose } = require('./helpers/cyl_bar_harness')
+const { cylLoad, cylMount, configuration, tap, moreKey, choose, cardTap } = require('./helpers/cyl_bar_harness')
 
 const COLORS = { CYLTabBarItemTitleColor: '#111111', CYLTabBarItemSelectedTitleColor: '#ff0000' }
 const names = (b) => b.events.map((event) => event.name)
@@ -50,7 +50,7 @@ test('a plus button with a page emits select, is selected with the selected titl
 test('with a card open the tap on a plus button only closes the card, without a page and with one', () => {
   for (const page of ['', 'pp']) {
     const b = mount(page, 5)
-    tap(b, moreKey(b))
+    cardTap(b)
     b.flushQueries()
     assert.equal(b.data.cylMoreOpen, true, `page ${page}: open`)
     tap(b, 'plus')
@@ -61,7 +61,7 @@ test('with a card open the tap on a plus button only closes the card, without a 
 test('after a choice from the card the plus button keeps its contract', () => {
   for (const page of ['', 'pp']) {
     const b = mount(page, 5)
-    tap(b, moreKey(b))
+    cardTap(b)
     b.flushQueries()
     choose(b, 't4')
     const before = names(b).length

@@ -21,7 +21,10 @@ const { cylTabBarItemStyle, cylTabBarItemStyleForStyleType, cylGlassLensStyle } 
 // Pending: replace the vendored copy with the npm package after the library is published (owner's OK): see ../cyl-dealloc-block-executor/VENDORED.md.
 const { LifecycleController } = require('../cyl-utils/index');
 const { BadgeEvents } = require('./cyl_badge_events');
-const { CylTapRecovery } = require('../cyl-utils/cyl_tap_recovery');
+const { CylTapRecovery, touchId } = require('../cyl-utils/cyl_tap_recovery');
+const { createOrderSession, PROPOSED_DEFAULT_KEY } = require('../cyl-utils/cyl_more_sheet_session');
+const { createWxOrderStorage } = require('../cyl-utils/cyl_order_storage');
+const { CYL_MORE_SHEET_DEBUG, cylMoreSheetPlainMessage } = require('../cyl-more-sheet/cyl_more_sheet_debug');
 
 /**
  * [EN] Heights in px from the stylesheets: the bar (index.wxss `.cyl-tab`, Liquid Glass `.cyl-style-liquidGlass .cyl-tab`),
@@ -134,6 +137,9 @@ function cylCopyParameters(value) {
 // [EN] How long the tap that follows the lift of a finished long press may still be swallowed. [CN] 已完成长按的抬起之后的 tap 仍会被吞掉的时长。
 const CYL_SWALLOW_MS = 500;
 
+// [EN] The distance in px that a finger may move from where it began, on both axes, and still hold a long press (iOS allows 10 pt). [CN] 手指相对起点可以移动、且长按仍然有效的距离（px，两个方向）（iOS 允许 10 pt）。
+const CYL_MOVE_PX = 10;
+
 function cylRecentSelection(context) {
   const recent = cylLastSelection.key && cylLastSelection.context === context
     && Date.now() - cylLastSelection.time < CYL_PLAYBACK_WINDOW;
@@ -175,9 +181,10 @@ function cylSystemTheme() {
 }
 
 /**
- * [EN] The text size of the user as a factor of the standard (16 px, the WeChat font size setting `fontSizeSetting` of `wx.getAppBaseInfo()`):
+ * [EN] The text size of the user as a factor of the standard (17 on iOS, 16 elsewhere: the WeChat font size setting `fontSizeSetting` of `wx.getAppBaseInfo()` counts in the
+ *      system's own standard, the elderly design page of WeChat):
  *      the card's title follows it (docs/Tab-Card.md, "follows the system text size"). A missing or bad value is the standard; the factor has no limit.
- * [CN] 用户文字大小相对标准（16 px，微信字体大小设置，即 `wx.getAppBaseInfo()` 的 `fontSizeSetting`）的倍数：卡片标题跟随它（docs/Tab-Card.md「follows the system text
+ * [CN] 用户文字大小相对标准（iOS 为 17，其他平台为 16：微信字体大小设置，即 `wx.getAppBaseInfo()` 的 `fontSizeSetting`，按系统自己的标准计数，见微信的长辈模式设计页）的倍数：卡片标题跟随它（docs/Tab-Card.md「follows the system text
  *      size」）。缺失或无效的值按标准处理；倍数没有上下限。
  */
 function cylFontScale() {
@@ -185,7 +192,15 @@ function cylFontScale() {
     // [EN] Like the theme and the window: the app info, else the system info (it reports fontSizeSetting too). [CN] 与主题、窗口一样：先取应用信息，否则取系统信息（它同样报告 fontSizeSetting）。
     const info = typeof wx.getAppBaseInfo === 'function' ? wx.getAppBaseInfo() : wx.getSystemInfoSync();
     const setting = info ? info.fontSizeSetting : undefined;
-    return Number.isFinite(setting) && setting > 0 ? setting / 16 : 1;
+    // [EN] The standard is 17 on iOS and 16 elsewhere (also in the DevTools). [CN] 标准在 iOS 上为 17，其他平台为 16（开发者工具中同样如此）。
+    let device = null;
+    try {
+      device = typeof wx.getDeviceInfo === 'function' ? wx.getDeviceInfo() : (typeof wx.getSystemInfoSync === 'function' ? wx.getSystemInfoSync() : null);
+    } catch {
+      device = null;
+    }
+    const standard = device && device.platform === 'ios' ? 17 : 16;
+    return Number.isFinite(setting) && setting > 0 ? setting / standard : 1;
   } catch {
     return 1;
   }
@@ -285,11 +300,11 @@ function cylHideItems(model, hidden) {
 /**
  * [EN] PlusButton symmetry (docs/PlusButton-Symmetry.md): with a plus button whose `CYLPlusButtonKeepsItemsSymmetric` is true (the default) the
  *      plus button's index comes from the layout of the shown tabs (cyl_plus_layout.js), never from the custom index, and tabs that do not fit
- *      in pairs fold into "More". `model.items` keeps every tab in the app's order; `model.visibleCount` of them are drawn, the rest are
+ *      in pairs fold into "More". `model.items` keeps every tab in the app's order here (the saved order is applied after this, by `cylApplyOrder`); `model.visibleCount` of them are drawn, the rest are
  *      folded, and `model.more` ({key}) is the "More" slot, last in the bar. With false, or without a plus button, nothing folds and the
  *      plus button's index is the previous release's (the reader's, after `cylHideItems`).
  * [CN] PlusButton 对称（docs/PlusButton-Symmetry.md）：PlusButton 的 `CYLPlusButtonKeepsItemsSymmetric` 为 true（默认）时，PlusButton 的索引
- *      来自显示 Tab 的布局（cyl_plus_layout.js），不再取自自定义索引，凑不成对的 Tab 折叠进「More」。`model.items` 按 App 的顺序保留所有 Tab；
+ *      来自显示 Tab 的布局（cyl_plus_layout.js），不再取自自定义索引，凑不成对的 Tab 折叠进「More」。`model.items` 此处按 App 的顺序保留所有 Tab（保存的顺序随后由 `cylApplyOrder` 应用）；
  *      其中 `model.visibleCount` 个被绘制，其余折叠，`model.more`（{key}）是「More」槽位，位于 TabBar 最后。为 false 或没有 PlusButton 时不折叠，
  *      PlusButton 的索引与上一个版本相同（读取器的结果，经过 `cylHideItems`）。
  */
@@ -333,17 +348,24 @@ function cylAssignKeys(model) {
   };
   const plus = model.plusButton;
   let position = 0;
+  // [EN] The tabs take their keys first and the plus button last (it still counts at its place): a tab's key never depends on its side of the plus button, so a tab that shares the
+  //      plus button's identifier keeps its key when the More sheet moves it across. [CN] 先给各 Tab 生成 key，最后才给 PlusButton（它仍按其位置计数）：Tab 的 key 不依赖它在 PlusButton 的哪一侧，
+  //      因此与 PlusButton 同标识的 Tab 被 More 面板移到另一侧时 key 不变。
+  let plusPosition = -1;
   model.items.forEach((item, index) => {
     if (plus && plus.index === index) {
-      plus.key = unique(plus.identifier || 'cyl-plus-button', position);
+      plusPosition = position;
       position += 1;
     }
     item.key = unique(item.identifier, position);
     position += 1;
   });
-  if (plus && !plus.key) {
-    plus.key = unique(plus.identifier || 'cyl-plus-button', position);
-    position += 1;
+  if (plus) {
+    if (plusPosition < 0) {
+      plusPosition = position;
+      position += 1;
+    }
+    plus.key = unique(plus.identifier || 'cyl-plus-button', plusPosition);
   }
   if (model.more) {
     model.more.key = unique('cyl-more', position);
@@ -351,9 +373,9 @@ function cylAssignKeys(model) {
 }
 
 /**
- * [EN] Every tab and the plus button in the app's order, the plus button at its place and the folded tabs after the shown ones: the keys a
+ * [EN] Every tab and the plus button in the order the bar shows (the app's until the user reorders the tabs), the plus button at its place and the folded tabs after the shown ones: the keys a
  *      selection can name, and a tab's `index` in events. Without folding it is the bar's slots.
- * [CN] 按 App 的顺序排列的所有 Tab 与 PlusButton，PlusButton 在其位置，折叠的 Tab 在显示的 Tab 之后：选中项可以使用的 key，也是事件中 Tab 的
+ * [CN] 按 TabBar 显示的顺序（在用户重新排序之前即 App 的顺序）排列的所有 Tab 与 PlusButton，PlusButton 在其位置，折叠的 Tab 在显示的 Tab 之后：选中项可以使用的 key，也是事件中 Tab 的
  *      `index`。没有折叠时就是 TabBar 的槽位。
  */
 function cylTabOrder(model) {
@@ -569,6 +591,19 @@ Component({
      * [CN] 隐藏整个 TabBar（iOS -setTabBarHidden:）；每个 Tab 页面有自己的 TabBar，因此只在该页面隐藏。
      */
     tabBarHidden: { type: Boolean, value: false },
+    /**
+     * [EN] Whether the More sheet lets the user reorder the tabs (docs/More-Sheet.md). False: the sheet is a plain list of the folded tabs, the bar shows the
+     *      app's order, and nothing is read from or written to storage. Applied live.
+     * [CN] More 面板是否允许用户重新排序 Tab（docs/More-Sheet.md）。false：面板是折叠 Tab 的普通列表，栏显示 App 的顺序，不读取也不写入存储。实时生效。
+     */
+    moreSheetReorderingEnabled: { type: Boolean, value: true },
+    /**
+     * [EN] The `wx` storage key of the saved tab order (a JSON text of identifiers). Default: set by the library. An empty key stores nothing: the bar holds
+     *      the order until the tabs are set again, and the app saves what the order report gives. Give each different tab bar of one app its own key; the bars that the tab pages create from one custom-tab-bar must share one key. Applied live.
+     * [CN] 保存的 Tab 顺序（标识的 JSON 文本）所用的 `wx` 存储键。默认值由库设置。空字符串表示不存储：顺序只保存在栏上，直到再次设置 Tab，App 自己保存顺序报告给出的内容。
+     *      同一 App 中不同的 TabBar 请使用各自的键；各 Tab 页面由同一个 custom-tab-bar 创建的 TabBar 必须共用一个键。实时生效。
+     */
+    tabOrderStorageKey: { type: String, value: PROPOSED_DEFAULT_KEY },
   },
 
   data: {
@@ -590,6 +625,16 @@ Component({
     //      ternary binding handed the card an empty list in WeChat DevTools 2.02 (base library 3.18.1). [CN] 卡片绘制的唯一列表：来源是 More 时为 More 的行，来源是长按时为长按的行。
     //      在此选择而不是在模板中：三元表达式绑定在微信开发者工具 2.02（基础库 3.18.1）中给卡片传了空列表。
     cylCardRows: [],
+    // [EN] The More sheet (cyl-more-sheet, PROPOSED, docs/More-Sheet.md): open or not, the list in the order being edited, the slots, whether it drags, whether
+    //      Restore shows, and its texts. [CN] 「More」面板（cyl-more-sheet，拟议，docs/More-Sheet.md）：是否打开、按正在编辑的顺序排列的列表、栏位数、是否可拖动、
+    //      是否显示「还原」，以及它的文字。
+    cylSheetOpen: false,
+    cylSheetItems: [],
+    cylSheetSlots: 0,
+    cylSheetReorderable: false,
+    cylSheetCanRestore: false,
+    cylSheetFontScale: 1,
+    cylSheetStrings: { More: 'More', Done: 'Done', Expand: 'Expand', Collapse: 'Collapse', MoveUp: 'Move up', MoveDown: 'Move down', Restore: 'Restore order', Pinned: 'Pinned', Divider: 'Not in the bar', Explainer: 'Drag the handles to change the order. Rows above the line take the bar\'s slots.' },
     cylCloseLabel: 'Close',
     cylStyleType: 'default',
     cylItemStyle: 'flat',
@@ -612,7 +657,7 @@ Component({
   },
 
   observers: {
-    'configuration, strings, symbolsByTheme, imageBasePath, animationBasePath, selectedIdentifier, appVersion, itemStyle, glassLensStyle, hiddenIdentifiers, tabBarHeight, selectedIndex': function () {
+    'configuration, strings, symbolsByTheme, imageBasePath, animationBasePath, selectedIdentifier, appVersion, itemStyle, glassLensStyle, hiddenIdentifiers, tabBarHeight, selectedIndex, moreSheetReorderingEnabled, tabOrderStorageKey': function () {
       // [EN] The bar's own write of the mirrored `selectedIdentifier` / `selectedIndex` is not a new input: no second render.
       // [CN] TabBar 自己写入的 `selectedIdentifier` / `selectedIndex` 镜像值不是新的输入：不再渲染第二次。
       if (this.cylWritingMirror) {
@@ -639,6 +684,7 @@ Component({
     show() {
       // [EN] A card left open when the page went away (`hide` did not reach the bar in a real custom-tab-bar) must not be there on return. [CN] 页面离开时留下的打开的卡片（在真实的 custom-tab-bar 中 `hide` 没有传到 TabBar），返回时不能还在。
       this.cylCloseMore();
+      this.cylReloadOrder();
       const recent = this.cylModel ? cylRecentSelection(this.cylModel.context || '') : '';
       if (recent && recent !== this.cylSelectedKey) {
         this.cylSelect(recent);
@@ -668,6 +714,7 @@ Component({
       this.cylBadges = {};
       this.cylBadgeAttributes = {};
       this.cylCovers = {};
+      this.cylOrdering();
       this.cylSystemTheme = cylSystemTheme();
       this.cylRequestedTheme = '';
       // [EN] CYLDeallocBlockExecutor: each resource registers its own cleanup, keyed, where it is created; `detached` runs them.
@@ -770,6 +817,10 @@ Component({
         this.cylTapRecovery.dispose();
         this.cylCatcherRecovery.dispose();
         this.cylLifecycle.onUnload();
+        // [EN] A sheet still up goes with the bar: its one finishing step runs, with nothing drawn. [CN] 仍打开的面板随 TabBar 一起消失：执行唯一的收尾步骤，不再绘制。
+        if (this.cylOrder) {
+          this.cylOrdering().finish('removed');
+        }
       }
     },
 
@@ -834,7 +885,19 @@ Component({
         cylHideItems(model, hidden);
       }
       cylFoldItems(model);
+      // [EN] A render that the order session starts (a reset that waited for the sheet runs the app's handler, which may set the tabs) is nested: it has drawn the newest data, so this one stops. [CN] 顺序会话引发的渲染（等待面板的还原会运行 App 的处理函数，后者可能设置 Tab）是嵌套的：它已绘制最新的数据，因此这一次到此为止。
+      const turn = (this.cylRenderTurn || 0) + 1;
+      this.cylRenderTurn = turn;
+      this.cylApplyOrder(model);
+      if (turn !== this.cylRenderTurn) {
+        return;
+      }
       cylAssignKeys(model);
+      // [EN] A plus button that shares its identifier with a tab keeps its selection when the tabs are set again (its key is made from its place, which may have moved). [CN] 与某个 Tab 共用标识的 PlusButton，在 Tab 被再次设置后保持选中（它的 key 由其位置生成，位置可能已变）。
+      const plusBefore = this.cylModel && this.cylModel.plusButton;
+      if (plusBefore && model.plusButton && this.cylSelectedKey === plusBefore.key && model.plusButton.identifier === plusBefore.identifier) {
+        this.cylSelectedKey = model.plusButton.key;
+      }
       this.cylModel = model;
       const recent = this.cylRendered ? '' : cylRecentSelection(model.context || '');
       this.cylRendered = true;
@@ -877,6 +940,7 @@ Component({
         cylIsDark: model.isDark,
         cylCardIsDark: model.cardIsDark,
         cylCloseLabel: (this.data.strings && this.data.strings.Close) || 'Close',
+        cylSheetStrings: this.cylSheetStrings(),
         cylCatcherStyle: cylCatcherStyle(itemStyle === 'liquidGlass', this.data.tabBarHeight, bar.cylSlots),
         cylBarStyle: (itemStyle === 'liquidGlass' ? '' : `--cyl-bar-height: ${cylBarHeight(this.data.tabBarHeight)}px;`)
           + (model.backgroundColor ? `background-color: ${model.backgroundColor};` : '')
@@ -887,6 +951,10 @@ Component({
         cylAnimationStyle: `animation-duration: ${model.animationDuration}ms;`,
         cylAnimationDuration: model.animationDuration,
       }), () => this.cylSyncLottie(selected));
+      // [EN] A sheet that is up follows the tabs (a badge, a title) without moving anything. [CN] 打开的面板跟随 Tab 的变化（角标、标题），但不移动任何东西。
+      if (this.cylOrdering().isOpen()) {
+        this.cylWriteData(this.cylChangedData(this.cylSheetData()));
+      }
       this.cylCloseStaleCard(model);
     },
 
@@ -952,7 +1020,7 @@ Component({
      * [EN] The bar's slots and the rows of the "More" card for this selection (the two always change together).
      * [CN] 本次选中状态下 TabBar 的槽位与「More」卡片的行（两者总是一起变化）。
      */
-    cylBarData(model, selected, open = this.data.cylMoreOpen || Boolean(this.cylMoreLookHeld), expanded = this.data.cylMoreOpen) {
+    cylBarData(model, selected, open = this.data.cylMoreOpen || Boolean(this.cylMoreLookHeld) || Boolean(this.data.cylSheetOpen), expanded = this.data.cylMoreOpen || Boolean(this.data.cylSheetOpen)) {
       const slots = this.cylBuildSlots(model, selected, open, expanded);
       const more = slots.find((slot) => slot.isMore);
       const rows = more ? more.rows : [];
@@ -1315,17 +1383,31 @@ Component({
       const key = event.currentTarget.dataset.key;
       const model = this.cylModel;
       clearTimeout(this.cylLongPressTimer);
-      clearTimeout(this.cylSwallowTimer);
-      this.cylLongPressed = false;
+      // [EN] A finished long press is still held by the finger that made it: a second finger that lands on another item (the first is still down) leaves its flag and its swallow timer, so the lift of the first finger is still the lift of a long press. [CN] 已完成的长按仍由做出它的手指持有：第二根手指落在另一个项上（第一根仍按着）时保留它的标记与吞掉计时器，因此第一根手指的抬起仍是长按的抬起。
+      const held = this.cylLongPressed && this.cylLongPressKey !== undefined && key !== this.cylLongPressKey && Boolean(event.touches) && event.touches.length > 1;
+      if (!held) {
+        clearTimeout(this.cylSwallowTimer);
+        this.cylLongPressed = false;
+      }
+      // [EN] Where the finger began: a move of less than `CYL_MOVE_PX` from here keeps the long press (a finger is never perfectly still). [CN] 手指开始的位置：从这里起移动不足 `CYL_MOVE_PX` 时长按保持有效（手指不可能完全不动）。
+      const point = (event.changedTouches && event.changedTouches[0]) || (event.touches && event.touches[0]);
+      this.cylTouchOrigin = point && Number.isFinite(point.clientX) && Number.isFinite(point.clientY) ? { x: point.clientX, y: point.clientY, id: point.identifier } : null;
       // [EN] A press that still waits to be recovered acts first (a new touch is another tap); then the hold that WeChat may answer with a native longpress and no tap begins (see `cylOnTouchEnd`). [CN] 仍在等待补回的按压先执行（新的触摸是另一次点击）；然后开始微信可能以原生 longpress 回应、且不再发出 tap 的按住（见 `cylOnTouchEnd`）。
       // [EN] The host handler of a recovery that runs here may throw or detach the bar: the long press of this touch is armed all the same, and only a bar that is still attached arms it. [CN] 此处执行的补回会运行宿主处理函数，它可能抛出异常或使 TabBar detached：这次触摸的长按照常设置，但只有仍未 detached 的 TabBar 才设置。
       try {
-        this.cylTapRecovery.begin(key);
+        this.cylTapRecovery.begin(key, touchId(event));
       } finally {
         if (!this.cylIsDetached()) {
           this.cylArmLongPress(key, model);
         }
       }
+    },
+
+    /**
+     * [EN] Whether this tap is the tap that follows the lift of a finished long press: the flag is set and the tap is on the item that was long pressed (a tap on another item is its own). [CN] 这次 tap 是否是已完成长按的抬起之后的那个 tap：标记已设置，且 tap 在被长按的那个项上（在其他项上的 tap 是它自己的）。
+     */
+    cylSwallowsTap(key, event) {
+      return Boolean(this.cylLongPressed) && event.type === 'tap' && (this.cylLongPressKey === undefined || this.cylLongPressKey === key);
     },
 
     /**
@@ -1337,19 +1419,26 @@ Component({
       }
       const isMore = Boolean(model.more) && key === model.more.key;
       // [EN] A touch that begins while a card is open or a choice fades belongs to the card for good, also after the card is gone. [CN] 在卡片打开或选择淡出期间开始的触摸始终属于卡片，即使卡片消失之后也一样。
-      const cardOwns = Boolean(this.data.cylMoreOpen || this.data.cylPressOpen || this.cylCardChoice);
+      const cardOwns = Boolean(this.data.cylMoreOpen || this.data.cylPressOpen || this.cylCardChoice || this.cylOrdering().isOpen());
       this.cylLongPressTimer = setTimeout(() => {
         // [EN] The hold passed the long press duration: it is no tap any more, with a card or without one. [CN] 按住已超过长按时长：无论有无卡片，它都不再是点击。
         this.cylTapRecovery.exceed();
         // [EN] While a card is open or a choice settles, the card owns the touch: no long press starts, and the flag that swallows the lift tap stays off
         //      (a choice made meanwhile must act). [CN] 卡片打开或选择尚未完成时触摸归卡片所有：不开始长按，吞掉抬起 tap 的标记保持关闭（其间做出的选择必须执行）。
-        if (cardOwns || this.data.cylMoreOpen || this.data.cylPressOpen || this.cylCardChoice) {
+        // [EN] The sheet may have opened during the hold (a tap of another finger on More): the sheet owns the touch too. [CN] 按住期间面板可能已打开（另一根手指点击了 More）：触摸同样归面板所有。
+        if (cardOwns || this.data.cylMoreOpen || this.data.cylPressOpen || this.cylCardChoice || this.cylOrdering().isOpen()) {
           return;
         }
-        // [EN] A long press on More fires the callbacks but opens no card and asks for no rows (as built, see E23 in docs/PlusButton-Symmetry.md), and its lift opens none. As built; to change when the More sheet lands (a long press on More is then to open the folded-tab card). [CN] 长按 More 会触发回调，但不打开卡片、也不请求行（当前的实现，见 docs/PlusButton-Symmetry.md 的 E23），其抬起也不打开卡片。这是当前的实现；More 弹层落地后将改变（长按 More 将打开折叠 Tab 的卡片）。
+        // [EN] A long press on More fires `longpress` and then opens the card of the folded tabs (docs/Tab-Card.md, Behavior); it selects nothing and opens no sheet, and its lift opens none. [CN] 长按 More 先触发 `longpress`，然后打开折叠 Tab 的卡片（docs/Tab-Card.md，Behavior）；它不选中任何项，不打开面板，其抬起也不会打开。
         if (isMore) {
+          // [EN] "More" went away during the hold (the tabs were set again or one was hidden): no event for an item that is gone, as for a plain tab. [CN] 按住期间「More」消失（Tab 被重新设置或有 Tab 被隐藏）：与普通 Tab 一样，不为已消失的项发出事件。
+          if (!this.cylModel || !this.cylModel.more) {
+            return;
+          }
           this.cylLongPressed = true;
+          this.cylLongPressKey = key;
           this.triggerEvent('longpress', this.cylMoreDetail());
+          this.cylToggleMore();
           return;
         }
         // [EN] The pressed tab went away during the hold: no event with a null detail. [CN] 被按的 Tab 在按住期间消失：不发出详情为 null 的事件。
@@ -1358,6 +1447,7 @@ Component({
           return;
         }
         this.cylLongPressed = true;
+        this.cylLongPressKey = key;
         // [EN] The event comes first and unchanged; the card is asked for with a copy made before the event, so a host that edits the event's detail cannot change the later longpressitem. [CN] 事件先发出且保持不变；用事件之前做好的副本询问卡片内容，因此宿主修改事件的 detail 不会改变之后的 longpressitem。
         const cardDetail = { ...detail, pageParameters: cylCopyParameters(detail.pageParameters) };
         this.triggerEvent('longpress', detail);
@@ -1381,9 +1471,10 @@ Component({
       clearTimeout(this.cylLongPressTimer);
       // [EN] The lift belongs to the finger that lifted: its own tab, not the tab of the last touchstart (two fingers). [CN] 抬起属于抬起的那根手指：它自己的 Tab，而不是最后一次 touchstart 的 Tab（双指）。
       const target = event && event.currentTarget && event.currentTarget.dataset;
-      this.cylTapRecovery.end(target && target.key !== undefined ? target.key : undefined);
+      this.cylTapRecovery.end(target && target.key !== undefined ? target.key : undefined, touchId(event));
       // [EN] The tap that follows the lift of a finished long press comes at once: the flag lives a short while, not until the next touch. [CN] 已完成长按的抬起之后的 tap 紧接着到来：该标记只存活片刻，而不是直到下一次触摸。
-      if (this.cylLongPressed) {
+      // [EN] The swallow timer starts for the lift of the finger that made the long press only. [CN] 吞掉计时器只为做出长按的那根手指的抬起而启动。
+      if (this.cylLongPressed && (!target || target.key === undefined || this.cylLongPressKey === undefined || target.key === this.cylLongPressKey)) {
         clearTimeout(this.cylSwallowTimer);
         this.cylSwallowTimer = setTimeout(() => { this.cylLongPressed = false; }, CYL_SWALLOW_MS);
       }
@@ -1391,10 +1482,10 @@ Component({
 
     /**
      * [EN] Ends the touch in progress: its long press timer, the hold and the recovery that waits for its tap. A route change, a page or the app hiding, another
-     *      bar's card and a detach all end it (no card, haptic or select from a page that left). The flag that swallows the lift tap of a long press that already
+     *      bar's card and a detach all end it (the long press and the recovery stop, so no card or haptic comes from a page that left; the real tap of a lift still acts, and nobody has shown that WeChat sends it to a page that was left). The flag that swallows the lift tap of a long press that already
      *      fired stays until the lift of that long press, or the next touchstart (its own short timer ends it; a detach clears it): that lift is still the lift of that long press.
      * [CN] 结束正在进行的触摸：其长按计时器、按住计时与等待 tap 的补回。路由变化、页面或 App 隐藏、其他 TabBar 的卡片与 detached 都会结束它
-     *      （已离开的页面不再有卡片、触感或选中）。吞掉已触发长按的抬起 tap 的标记保留到该长按的抬起或下一次 touchstart（其自身的短计时器会结束它；detached 时清除）：那次抬起仍是该长按的抬起。
+     *      （长按与补回随之停止，因此已离开的页面不再有卡片或触感；抬起时真实的 tap 仍会执行，而微信是否还会把它送到已离开的页面，尚无人证实）。吞掉已触发长按的抬起 tap 的标记保留到该长按的抬起或下一次 touchstart（其自身的短计时器会结束它；detached 时清除）：那次抬起仍是该长按的抬起。
      */
     cylAbortTouch() {
       if (this.cylLongPressTimer) {
@@ -1413,8 +1504,20 @@ Component({
      * [EN] The finger moves: the touch is no press any more, so the long press and any recovery are off.
      * [CN] 手指移动：触摸不再是按压，长按与任何补回都取消。
      */
-    cylOnTouchMove() {
+    cylOnTouchMove(event) {
+      // [EN] Any touchmove ends the recovery of a swallowed tap (a moved touch is no tap); the long press survives a move of less than CYL_MOVE_PX on both axes from where the finger began (iOS allows 10 pt), so a held finger
+      //      that slides a pixel still opens the card and its lift opens no sheet. A call with no event cancels as before. [CN] 任何 touchmove 都会结束被吞掉的 tap 的补回（移动过的触摸不是点击）；长按在手指相对起点于两个方向上都移动不足 CYL_MOVE_PX
+      //      时仍然有效（iOS 允许 10 pt），因此手指按住时滑动一个像素仍会打开卡片，其抬起也不会打开面板。不带事件的调用与以前一样取消。
       this.cylTapRecovery.move();
+      const origin = this.cylTouchOrigin;
+      const touches = event && event.touches;
+      let point;
+      if (origin && touches && touches.length) {
+        point = Array.prototype.find.call(touches, (touch) => touch.identifier === origin.id) || (origin.id === undefined ? touches[0] : undefined);
+      }
+      if (point && Math.abs(point.clientX - origin.x) < CYL_MOVE_PX && Math.abs(point.clientY - origin.y) < CYL_MOVE_PX) {
+        return;
+      }
       clearTimeout(this.cylLongPressTimer);
     },
 
@@ -1497,24 +1600,28 @@ Component({
       if (this.cylCardChoice) {
         return;
       }
-      // [EN] "More" is no tab: a tap opens or closes its card and selects nothing. [CN] 「More」不是 Tab：点击只打开或关闭其卡片，不选中任何项。
+      // [EN] The sheet covers the bar: a tap that still arrives while it is up does nothing (a second tap on More is ignored). [CN] 面板覆盖着 TabBar：它打开期间到达的点击不起作用（对 More 的第二次点击被忽略）。
+      if (this.cylOrdering().isOpen()) {
+        return;
+      }
+      // [EN] "More" is no tab: a tap opens the More sheet (or closes a card that is open) and selects nothing. [CN] 「More」不是 Tab：点击打开 More 面板（或关闭已打开的卡片），不选中任何项。
       if (this.cylModel && this.cylModel.more && key === this.cylModel.more.key) {
-        // [EN] The lift of a long press on More: no card (as built; to change when the More sheet lands). A new touch resets the flag. [CN] 长按 More 之后的抬起：不打开卡片（当前的实现；More 弹层落地后将改变）。新的触摸会重置该标记。
-        if (this.cylLongPressed && event.type === 'tap') {
+        // [EN] The lift of a long press on More: no sheet, no second card. A new touch resets the flag. [CN] 长按 More 之后的抬起：不打开面板，也不再开第二张卡片。新的触摸会重置该标记。
+        if (this.cylSwallowsTap(key, event)) {
           this.cylLongPressed = false;
           return;
         }
-        // [EN] With the long press card open a tap on More only closes it. [CN] 长按卡片打开时，点击 More 只会关闭它。
-        if (this.data.cylPressOpen) {
+        // [EN] With a card open (the folded tabs' or a tab's) a tap on More only closes it. [CN] 卡片（折叠 Tab 的或某个 Tab 的）打开时，点击 More 只会关闭它。
+        if (this.data.cylPressOpen || this.data.cylMoreOpen) {
           this.cylCloseMore();
           return;
         }
-        this.cylToggleMore();
+        this.cylOpenSheet();
         return;
       }
       // [EN] The lift of the long press that opened the long press card: no selection, the card stays. A new touch resets the flag, so only that lift
       //      meets it. [CN] 打开长按卡片的那次长按的抬起：不选中，卡片保持。新的触摸会重置该标记，所以只有那次抬起会遇到它。
-      if (this.data.cylPressOpen && this.cylLongPressed && event.type === 'tap') {
+      if (this.data.cylPressOpen && this.cylSwallowsTap(key, event)) {
         this.cylLongPressed = false;
         return;
       }
@@ -1523,7 +1630,7 @@ Component({
         this.cylCloseMore();
         return;
       }
-      if (this.cylLongPressed && event.type === 'tap') {
+      if (this.cylSwallowsTap(key, event)) {
         // [EN] The touch was a long press. [CN] 本次触摸是长按。
         this.cylLongPressed = false;
         return;
@@ -1598,11 +1705,301 @@ Component({
     },
 
     /**
-     * [EN] The card of "More" (cyl-tab-card): opened by a tap on "More", closed by a tap on "More" again, on the veil, by a choice, by a tap on
-     *      any other item, when the bar hides, on a resize and when the page goes away. Choosing a row is a tap on that tab: the same events
-     *      (`select`, `reselect`, `loginrequired`), so the app switches to it as it does for a shown tab.
-     * [CN] 「More」的卡片（cyl-tab-card）：点击「More」打开，再次点击「More」、点击遮罩、选择某一行、点击其他项、TabBar 隐藏、尺寸变化、页面离开时关闭。
-     *      选择某一行等同于点击该 Tab：触发相同的事件（`select`、`reselect`、`loginrequired`），App 像切换显示的 Tab 一样切换到它。
+     * [EN] The session of the tab order (docs/More-Sheet.md): the order of the bar, the order being edited while the sheet is up, the store and the one
+     *      finishing step. The store is the `wx` storage under `tabOrderStorageKey`; an empty key stores nothing (cyl_order_storage.js). [CN] Tab 顺序的会话（docs/More-Sheet.md）：栏上的顺序、面板打开时正在编辑的顺序、存储与唯一的收尾步骤。
+     *      存储是 `tabOrderStorageKey` 下的 `wx` 存储；空键不存储（cyl_order_storage.js）。
+     */
+    cylOrdering() {
+      if (!this.cylOrder) {
+        this.cylOrder = this.cylMakeOrder();
+      }
+      return this.cylOrder;
+    },
+
+    /**
+     * [EN] The order session of this bar, made from the two properties as they are now (so a bar made before `attached` by an early render has them too):
+     *      the `wx` storage under `tabOrderStorageKey` (an empty key stores nothing) and `moreSheetReorderingEnabled`. The report goes out as the event
+     *      `reorder`. [CN] 本 TabBar 的顺序会话，按两个属性当前的值创建（因此在 `attached` 之前被较早的渲染创建时也带有它们）：
+     *      `tabOrderStorageKey` 下的 `wx` 存储（空键不存储）与 `moreSheetReorderingEnabled`。报告以事件 `reorder` 发出。
+     */
+    cylMakeOrder() {
+      this.cylOrderKey = this.data.tabOrderStorageKey;
+      this.cylOrderEnabled = this.data.moreSheetReorderingEnabled !== false;
+      return createOrderSession({
+        key: this.cylOrderKey,
+        storage: createWxOrderStorage(),
+        enabled: this.cylOrderEnabled,
+        locked: 1,
+        // [EN] PROPOSED event (unpublished, in no README or doc): `reorder`, `detail.identifiers`, once for each finished change of the order. [CN] 拟议的事件（未发布，不在任何 README 或文档中）：`reorder`，`detail.identifiers`，顺序每完成一次改变就发出一次。
+        onReorder: (identifiers) => {
+          // [EN] This bar's own change of the order is newer than a push that waited for its sheet. [CN] 本 TabBar 自己对顺序的改动比等待面板的推送更新。
+          this.cylReloadPending = false;
+          // [EN] The store is written (or cleared): the other live bars of the same key follow at once, before the detached check (a reset that ran as the bar went also changed the store). [CN] 存储已写入（或已清除）：使用同一个键的其他存活 TabBar 立即跟随，先于 detached 检查（TabBar 消失时执行的还原同样改变了存储）。
+          this.cylFollowOrder();
+          if (!this.cylIsDetached()) {
+            this.triggerEvent('reorder', { identifiers });
+          }
+        },
+        onFinish: () => this.cylOnSheetFinished(),
+      });
+    },
+
+    /**
+     * [EN] Every other live bar that saves its order under the same key reads the store again: a tab page that was mounted before the change (each page has its own bar, and `show`
+     *      does not reach a bar in a real custom-tab-bar) shows the new order, and its next move does not overwrite it. An empty key stores nothing, so there is nothing to follow.
+     *      The read is not repeated on a route change: it would undo an order whose write failed. [CN] 使用同一个键保存顺序的其他存活 TabBar 重新读取存储：在变化之前就已挂载的 Tab 页面
+     *      （每个页面有自己的 TabBar，在真实的 custom-tab-bar 中 `show` 不会传到 TabBar）显示新的顺序，其下一次移动也不会覆盖它。空键不存储，因此没有可跟随的内容。
+     *      路由变化时不重复读取：那会撤销一次写入失败的顺序。
+     */
+    cylFollowOrder() {
+      const key = this.cylOrderKey;
+      if (!key) {
+        return;
+      }
+      cylLiveBars.forEach((bar) => {
+        if (bar !== this && bar.data.tabOrderStorageKey === key) {
+          bar.cylReloadOrder();
+        }
+      });
+    },
+
+    /**
+     * [EN] Applies the order of the tab order session to the model, before the keys are made: the tabs keep their own data and take the order of the
+     *      bar. Only with a "More" (symmetry on, a PlusButton, a layout that folds); without one nothing is read and a sheet that was up goes. The same
+     *      tabs again (same identifiers and slots) refresh the data and move nothing. [CN] 在生成 key 之前，把顺序会话的顺序应用到模型：Tab 保留自己的数据，
+     *      按栏上的顺序排列。只在有「More」时（打开对称、有 PlusButton、布局会折叠）；没有时不读取任何东西，打开的面板随之消失。相同的 Tab（标识与栏位相同）只刷新数据，不移动。
+     */
+    cylApplyOrder(model) {
+      // [EN] The key or the switch changed since the session was made: a sheet that is up goes. A new key or a changed switch gets a new session that reads its own order
+      //      (a switch that is off shows the app's order); when only the key became empty, the bar keeps the order it shows (below).
+      //      [CN] 自会话创建以来键或开关已变：打开的面板随之消失。新的键或改变的开关由新的会话读取自己的顺序（关闭的开关显示 App 的顺序）；只有键变成空键时，栏保持当前显示的顺序（见下）。
+      if (this.cylOrder && (this.cylOrderKey !== this.data.tabOrderStorageKey || this.cylOrderEnabled !== (this.data.moreSheetReorderingEnabled !== false))) {
+        const turn = this.cylRenderTurn;
+        // [EN] A reset that waits for the sheet reports the tabs of this render: the session gets them before it ends (setTabs ends the sheet, and the reset runs then). [CN] 等待面板的还原报告本次渲染的 Tab：会话在结束前先拿到它们（setTabs 会结束面板，还原随之执行）。
+        if (this.cylResetPending && JSON.stringify([model.items.map((item) => item.identifier), model.visibleCount]) !== this.cylOrderSignature) {
+          this.cylOrder.setTabs(model.items, model.more ? model.visibleCount : model.items.length);
+        }
+        this.cylOrder.finish('removed');
+        // [EN] A render that the end of the sheet started (the app's handler of a report) has drawn the newest data: this one stops. [CN] 面板的结束引发了一次渲染（App 对报告的处理）：它已绘制最新的数据，本次到此为止。
+        if (turn !== this.cylRenderTurn) {
+          return;
+        }
+        if (this.cylOrderEnabled === (this.data.moreSheetReorderingEnabled !== false) && !this.data.tabOrderStorageKey) {
+          // [EN] Only the key changed, to an empty one: the session stops storing and the bar keeps the order it shows until the tabs are set again (docs/More-Sheet.md; the text stays under the old key). [CN] 只有键变了，变成了空键：会话不再存储，栏保持当前显示的顺序，直到再次设置 Tab（docs/More-Sheet.md；文本留在旧键之下）。
+          this.cylOrder.stopStoring();
+          this.cylOrderKey = '';
+        } else {
+          this.cylOrder = null;
+          this.cylOrderSignature = '';
+        }
+      }
+      const session = this.cylOrdering();
+      if (!model.more) {
+        // [EN] No tab folds: nothing is read and no sheet can come, but the session still gets the current tabs (instead of only ending a sheet that was up: setTabs ends it too), so a reset reports the
+        //      tabs the bar has now, also one that waited for a sheet. [CN] 没有 Tab 折叠：不读取任何东西，也不会有面板，但会话仍拿到当前的 Tab（而不是只结束打开的面板：setTabs 同样会结束它），因此还原报告的是栏现在的 Tab，等待面板的还原也是如此。
+        this.cylOrderSignature = '';
+        this.cylOrderConfiguration = null;
+        model.items = session.setTabs(model.items, model.items.length);
+        return;
+      }
+      const signature = JSON.stringify([model.items.map((item) => item.identifier), model.visibleCount]);
+      // [EN] The app set the tabs again (a new configuration) or the tabs changed: a sheet that was up goes, whatever the order. Any other render (a badge, a selection) only refreshes. [CN] App 再次设置了 Tab（新的配置）或 Tab 变了：打开的面板随之消失，无论顺序如何。其他渲染（角标、选中）只刷新数据。
+      const configuration = this.data.configuration;
+      const same = signature === this.cylOrderSignature && configuration === this.cylOrderConfiguration;
+      this.cylOrderSignature = signature;
+      this.cylOrderConfiguration = configuration;
+      model.items = same ? session.refresh(model.items) : session.setTabs(model.items, model.visibleCount);
+    },
+
+    /** [EN] The texts of the sheet: the localization table, else the English of docs/More-Sheet.md. [CN] 面板的文字：本地化表，否则为 docs/More-Sheet.md 的英文。 */
+    cylSheetStrings() {
+      const strings = this.data.strings || {};
+      return {
+        More: strings.More || 'More',
+        Done: strings.Done || 'Done',
+        Expand: strings.ExpandSheet || 'Expand',
+        Collapse: strings.CollapseSheet || 'Collapse',
+        MoveUp: strings.MoveUp || 'Move up',
+        MoveDown: strings.MoveDown || 'Move down',
+        Restore: strings.RestoreOrder || 'Restore order',
+        Pinned: strings.Pinned || 'Pinned',
+        Divider: strings.NotInTheBar || 'Not in the bar',
+        Explainer: strings.MoreSheetExplainer || 'Drag the handles to change the order. Rows above the line take the bar\'s slots.',
+      };
+    },
+
+    /**
+     * [EN] What the sheet draws: the tabs in the order being edited, each as a row of the card (its image, title, dot, spoken label and whether it is the selected tab) with the tab's key
+     *      as its identifier, the slots, whether it drags and whether Restore shows. [CN] 面板绘制的内容：按正在编辑的顺序排列的 Tab，每个为卡片的一行（图片、标题、圆点、朗读标签与是否为选中的 Tab），
+     *      以 Tab 的 key 作为标识；以及栏位数、是否可拖动、是否显示「还原」。
+     */
+    cylSheetData() {
+      const session = this.cylOrdering();
+      return {
+        cylSheetItems: session.listTabs().map((item) => {
+          const row = this.cylMoreRow(item, this.cylSelectedKey);
+          return { identifier: item.key, title: row.title, image: row.image, showsDot: row.showsUnreadDot, accessibilityLabel: row.accessibilityLabel, selected: row.checked };
+        }),
+        cylSheetSlots: session.slotCount(),
+        cylSheetReorderable: session.reorderable(),
+        cylSheetCanRestore: session.canRestore(),
+        // [EN] The user's text size at the moment of the call: the sheet grows its texts and rows with it. [CN] 调用时用户的文字大小：面板的文字与行高随之增长。
+        cylSheetFontScale: cylFontScale(),
+      };
+    },
+
+    /**
+     * [EN] A tap on "More": the sheet opens, once. Nothing is selected and no event is sent; a second request while it is up, and a request while a
+     *      card is up or a choice settles, do nothing. [CN] 点击「More」：面板打开，只一次。不选中任何项，不发出任何事件；面板打开期间的第二次请求，以及卡片打开或选择尚未完成时的请求，
+     *      都不起作用。
+     */
+    cylOpenSheet() {
+      const model = this.cylModel;
+      if (!model || !model.more || this.data.tabBarHidden) {
+        return;
+      }
+      // [EN] A card being asked for is no more. [CN] 正在请求的卡片到此为止。
+      this.cylCancelCardRequest();
+      const blocked = Boolean(this.data.cylMoreOpen || this.data.cylPressOpen || this.cylCardChoice);
+      if (!this.cylOrdering().open({ blocked })) {
+        return;
+      }
+      this.cylReloadPending = false;
+      // [EN] "More" looks selected while the sheet is up, though nothing is selected. [CN] 面板打开期间「More」呈选中外观，尽管没有选中任何项。
+      this.cylWriteData({ cylSheetOpen: true, ...this.cylSheetData(), ...this.cylChangedData(this.cylBarData(model, this.cylSelectedKey, true, true)) });
+      // [EN] A plain list says why in a debug build (the switch is off in the source). [CN] 调试构建中，普通列表会说明原因（源码中的开关为关闭）。
+      if (CYL_MORE_SHEET_DEBUG.log) {
+        const message = cylMoreSheetPlainMessage(this.cylOrdering().plainReason());
+        if (message) {
+          console.log(message);
+        }
+      }
+    },
+
+    /**
+     * [EN] The one finishing step of the sheet, whatever way it ends (Done, the veil, a chosen row, removal): the order of the sheet applies to the bar
+     *      now that the sheet is gone. It runs once; a second way out finds nothing. [CN] 面板唯一的收尾步骤，无论以何种方式结束（完成、遮罩、选择某一行、移除）：面板已消失，
+     *      其顺序此时应用到栏上。只执行一次；第二种结束方式什么也找不到。
+     */
+    cylFinishSheet(route) {
+      if (!this.cylOrder || !this.cylOrdering().isOpen()) {
+        return false;
+      }
+      this.cylOrdering().finish(route);
+      // [EN] The order another bar saved while this sheet was up is read now (a move made in this sheet reported first and cleared the request). [CN] 此面板打开期间其他 TabBar 保存的顺序此刻读取（在此面板中所做的移动先报告并清除了该请求）。
+      if (this.cylReloadPending) {
+        this.cylReloadPending = false;
+        this.cylOrderSignature = '';
+      }
+      if (!this.cylIsDetached()) {
+        this.cylRender();
+      }
+      return true;
+    },
+
+    /** [EN] The session's finishing step ran (also for tabs set again): the sheet is drawn away. [CN] 会话的收尾步骤已执行（Tab 被再次设置时同样如此）：面板不再绘制。 */
+    cylOnSheetFinished() {
+      // [EN] A reset asked for while the sheet was up happens now that it is gone, also when the bar goes with it: the saved order is cleared as promised (a detached bar reports nothing). [CN] 面板打开期间请求的还原，在面板消失后的此刻执行，TabBar 随之消失时同样如此：保存的顺序按承诺被清除（已 detached 的 TabBar 不报告）。
+      if (this.cylResetPending) {
+        this.cylResetPending = false;
+        if (!this.cylOrdering().reset()) {
+          this.cylFollowOrder();
+        }
+      }
+      if (this.cylIsDetached() || !this.data.cylSheetOpen) {
+        return;
+      }
+      const model = this.cylModel;
+      const look = model ? this.cylChangedData(this.cylBarData(model, this.cylSelectedKey, Boolean(this.data.cylMoreOpen || this.cylMoreLookHeld), Boolean(this.data.cylMoreOpen))) : {};
+      this.cylWriteData({ cylSheetOpen: false, cylSheetItems: [], ...look });
+    },
+
+    /** [EN] `close` of the sheet: Done, the veil or a chosen row. [CN] 面板的 `close`：完成、遮罩或选择某一行。 */
+    cylOnSheetClose(event) {
+      this.cylFinishSheet((event.detail && event.detail.route) || 'dismiss');
+    },
+
+    /**
+     * [EN] `choose` of the sheet (after its `close`): the tab is selected by the path of a folded tab, now that the sheet is gone: the login check, the
+     *      `select` event (a custom action is the app's answer to it). The current tab's row only dismisses (docs/More-Sheet.md, S13). [CN] 面板的 `choose`（在其 `close` 之后）：
+     *      面板已消失，按折叠 Tab 的路径选中该 Tab：登录检查、`select` 事件（自定义动作是 App 对该事件的响应）。当前 Tab 的行只关闭面板（docs/More-Sheet.md，S13）。
+     */
+    cylOnSheetChoose(event) {
+      const key = event.detail && event.detail.identifier;
+      const model = this.cylModel;
+      if (!model || !key || !cylTabOrder(model).includes(key) || key === this.cylSelectedKey) {
+        return;
+      }
+      this.cylLongPressed = false;
+      this.cylOnTap({ type: 'tap', synthetic: true, currentTarget: { dataset: { key } } });
+    },
+
+    /** [EN] `reorder` of the sheet: a drop of row `from` on row `to`. [CN] 面板的 `reorder`：把 `from` 行放到 `to` 行。 */
+    cylOnSheetReorder(event) {
+      const detail = event.detail || {};
+      if (this.cylOrdering().moveRow(detail.from, detail.to)) {
+        this.cylWriteData(this.cylChangedData(this.cylSheetData()));
+      }
+    },
+
+    /**
+     * [EN] `resetTabOrder()` (through `selectComponent`): clears the saved order and shows the app's own. Reports once (the event `reorder`) and only when a
+     *      saved order existed or the bar showed another order; returns whether it reported. With the sheet up it waits until the sheet is gone and returns
+     *      false now. It clears the saved text also when reordering is off (it reports when a saved order existed) or the tabs have no explicit identifiers (nothing is reported then).
+     * [CN] `resetTabOrder()`（经 `selectComponent`）：清除保存的顺序并显示 App 自己的顺序。只在存在已保存的顺序或栏上显示着另一种顺序时报告一次（事件 `reorder`），
+     *      返回是否报告。面板打开时等到面板消失后再执行，此刻返回 false。关闭排序时同样会清除保存的文本（存在已保存的顺序时报告），Tab 没有显式标识时也会清除（此时不报告）。
+     */
+    resetTabOrder() {
+      if (this.cylIsDetached()) {
+        return false;
+      }
+      if (this.cylOrdering().isOpen()) {
+        this.cylResetPending = true;
+        return false;
+      }
+      const reported = this.cylOrdering().reset();
+      // [EN] A reset that reported nothing still tells the other bars: a tab without an identifier clears the text there too. [CN] 没有报告的还原同样通知其他 TabBar：没有标识的 Tab 也会清除那里的文本。
+      if (!reported) {
+        this.cylFollowOrder();
+      }
+      this.cylRender();
+      return reported;
+    },
+
+    /**
+     * [EN] The saved order is read again for a page that shows its bar again (each page has its own bar, and another one may have saved since): with a key and no
+     *      sheet up. An empty key keeps the bar's own order. [CN] 重新显示 TabBar 的页面再读取一次保存的顺序（每个页面有自己的 TabBar，别的 TabBar 可能已保存过）：
+     *      有键且没有打开的面板时。空键保持栏自己的顺序。
+     */
+    cylReloadOrder() {
+      if (!this.cylModel || !this.cylModel.more || !this.data.tabOrderStorageKey) {
+        return;
+      }
+      // [EN] A push that meets an open sheet is made up when the sheet closes (cylFinishSheet), unless the user moves a row in it first (that move wins). [CN] 遇到打开的面板时，推送在面板关闭时补上（cylFinishSheet），除非用户先在面板中移动了某一行（该移动优先）。
+      if (this.cylOrdering().isOpen()) {
+        this.cylReloadPending = true;
+        return;
+      }
+      this.cylOrderSignature = '';
+      this.cylRender();
+    },
+
+    /** [EN] `restore` of the sheet: the app's own order. [CN] 面板的 `restore`：App 自己的顺序。 */
+    cylOnSheetRestore() {
+      // [EN] A plain list has no Restore: a stray event of one does not clear the saved order (only resetTabOrder() does). [CN] 普通列表没有「还原」：它的零散事件不会清除保存的顺序（只有 resetTabOrder() 会）。
+      if (!this.cylOrdering().isOpen() || !this.cylOrdering().reorderable()) {
+        return;
+      }
+      this.cylOrdering().reset();
+      this.cylWriteData(this.cylChangedData(this.cylSheetData()));
+    },
+
+    /**
+     * [EN] The card of the folded tabs (cyl-tab-card), opened by a long press on "More" (docs/Tab-Card.md, Behavior), closed by a tap on "More", on the veil,
+     *      by a choice, by a tap on any other item, when the bar hides, on a resize and when the page goes away. Choosing a row is a tap on that tab: the same events
+     *      (`select`, `reselect`, `loginrequired`), so the app switches to it as it does for a shown tab. A tap on "More" opens the More sheet instead.
+     * [CN] 折叠 Tab 的卡片（cyl-tab-card）：长按「More」打开（docs/Tab-Card.md，Behavior），点击「More」、点击遮罩、选择某一行、点击其他项、TabBar 隐藏、尺寸变化、页面离开时关闭。
+     *      选择某一行等同于点击该 Tab：触发相同的事件（`select`、`reselect`、`loginrequired`），App 像切换显示的 Tab 一样切换到它。点击「More」打开的是 More 面板。
      */
     cylToggleMore() {
       if (this.data.cylMoreOpen) {
@@ -1628,8 +2025,14 @@ Component({
         }
         this.cylMeasuring = false;
         // [EN] The tabs or the plus button changed while the frame was measured: the frame is stale, no card. [CN] 测量期间 Tab 或 PlusButton 已变化：frame 已过期，不打开卡片。
-        if (this.cylModel && this.cylModel.more && !this.data.tabBarHidden && cylSlotsSignature(this.cylModel) === slotsAtAsk
-          && cylMoreRowsSignature(this.cylModel) === rowsAtAsk && this.cylCardFits(placement, this.data.cylMoreRows.length)) {
+        const stillFits = () => Boolean(this.cylModel && this.cylModel.more && !this.data.tabBarHidden && cylSlotsSignature(this.cylModel) === slotsAtAsk
+          && cylMoreRowsSignature(this.cylModel) === rowsAtAsk && this.cylCardFits(placement, this.data.cylMoreRows.length));
+        if (stillFits()) {
+          // [EN] Taking the card over from another bar ends its sheet, which may push an order into this bar: close first, then check again. [CN] 从其他 TabBar 接管卡片会结束它的面板，那可能把顺序推送到本 TabBar：先关闭，再检查一次。
+          this.cylCloseOtherCards();
+          if (!stillFits()) {
+            return;
+          }
           this.cylCardSlots = slotsAtAsk;
           this.cylMoreRowsSignature = rowsAtAsk;
           this.cylSetMoreOpen(true, placement);
@@ -1680,10 +2083,6 @@ Component({
       }
       const slots = model && this.cylRendered && this.data.cylSlots?.length
         ? this.cylChangedData(this.cylBarData(model, this.cylSelectedKey, open || Boolean(this.cylMoreLookHeld), open)) : {};
-      // [EN] Opening More takes the card over from a long press card. [CN] 打开 More 时接管长按卡片。
-      if (open) {
-        this.cylCloseOtherCards();
-      }
       this.cylWriteData({ cylMoreOpen: open, ...(open ? { cylPressOpen: false, cylCardSource: 'more', cylCardRows: slots.cylMoreRows || this.data.cylMoreRows } : {}), ...extra, ...slots });
     },
 
@@ -1705,6 +2104,8 @@ Component({
       if (this.data.cylPressOpen) {
         this.cylWriteData({ cylPressOpen: false });
       }
+      // [EN] Every route that removes a card (the app hiding, a route change, a resize, a hidden bar) removes the sheet too, by its one finishing step. [CN] 所有移除卡片的途径（App 隐藏、路由变化、尺寸变化、TabBar 隐藏）同样移除面板，走它唯一的收尾步骤。
+      this.cylFinishSheet('removed');
     },
 
     /**
@@ -1769,11 +2170,15 @@ Component({
           || !this.cylCardFits(placement, rows.length)) {
           return;
         }
+        // [EN] Taking the card over from another bar ends its sheet, which may push an order into this bar: close first, then check again. [CN] 从其他 TabBar 接管卡片会结束它的面板，那可能把顺序推送到本 TabBar：先关闭，再检查一次。
+        this.cylCloseOtherCards();
+        if (cylSlotsSignature(this.cylModel) !== slotsAtAsk || this.cylPressedRows(this.cylModel, key) !== rowsAtAsk) {
+          return;
+        }
         this.cylPressControl = { ...detail, pageParameters: cylCopyParameters(detail.pageParameters) };
         this.cylPressKey = key;
         this.cylPressSignature = rowsAtAsk;
         this.cylCardSlots = slotsAtAsk;
-        this.cylCloseOtherCards();
         this.cylWriteData({ cylPressOpen: true, cylPressRows: rows, cylCardSource: 'press', cylCardRows: rows, ...placement });
         this.cylCardHaptic();
       });
@@ -1941,16 +2346,16 @@ Component({
     },
 
     /** [EN] A touch begins on the catcher; it stops there. [CN] 触摸在捕获层上开始；到此为止。 */
-    cylOnCatcherTouchStart() {
+    cylOnCatcherTouchStart(event) {
       if (!this.cylIsDetached()) {
-        this.cylCatcherRecovery.begin('catcher');
+        this.cylCatcherRecovery.begin('catcher', touchId(event));
       }
     },
 
     /** [EN] The touch on the catcher ends. [CN] 捕获层上的触摸结束。 */
-    cylOnCatcherTouchEnd() {
+    cylOnCatcherTouchEnd(event) {
       if (!this.cylIsDetached()) {
-        this.cylCatcherRecovery.end('catcher');
+        this.cylCatcherRecovery.end('catcher', touchId(event));
       }
     },
 
@@ -2086,7 +2491,7 @@ Component({
         return false;
       }
       const plus = model.plusButton;
-      // [EN] The tabs in the app's order: the folded ones follow the last shown tab, "More" is no stop. [CN] 按 App 顺序排列的 Tab：折叠的紧跟最后一个显示的 Tab，「More」不是一站。
+      // [EN] The tabs in the order the bar shows: the folded ones follow the last shown tab, "More" is no stop. [CN] 按 TabBar 显示的顺序排列的 Tab：折叠的紧跟最后一个显示的 Tab，「More」不是一站。
       const keys = cylTabOrder(model).filter((candidate) => !plus || candidate !== plus.key || plus.hasPage);
       const current = this.cylSelectedKey || (model.items[0] ? model.items[0].key : '');
       const index = keys.indexOf(current);
@@ -2184,6 +2589,10 @@ Component({
           ? this.cylChangedData(this.cylBarData(model, key)) : null;
         this.cylWriteData({ ...this.cylSelectionMirror(model, key), cylLensAnimated: animateLens === true, ...slots },
           slots ? () => this.cylSyncLottie(key) : undefined);
+        // [EN] A sheet that is up marks the row of the newly selected tab as selected for a screen reader (the app may select while it is open). [CN] 打开的面板把新选中 Tab 的行标记为已选中，供读屏使用（面板打开期间 App 也可能选中某个 Tab）。
+        if (this.data.cylSheetOpen && this.cylOrdering().isOpen()) {
+          this.cylWriteData(this.cylChangedData(this.cylSheetData()));
+        }
       }
     },
 

@@ -13,7 +13,7 @@ const assert = require('node:assert/strict')
 const fs = require('node:fs')
 const path = require('node:path')
 
-const { cylLoad, cylMount, configuration, tabs, tap, moreKey, choose, bar } = require('./helpers/cyl_bar_harness')
+const { cylLoad, cylMount, configuration, tabs, tap, moreKey, choose, bar, cardTap } = require('./helpers/cyl_bar_harness')
 
 const press = (b, key) => b.cylOnTouchStart({ currentTarget: { dataset: { key } } })
 const names = (b) => b.events.map((event) => event.name)
@@ -32,16 +32,20 @@ test('a tab whose identifier is cyl-more is a tab: it is tapped and long pressed
   assert.equal(b.events[0].detail.identifier, 'cyl-more')
   assert.equal(b.events[0].detail.isMore, undefined, 'it is no More')
   b.cylOnTouchEnd()
-  tap(b, 'cyl-more')
-  tap(b, moreKey(b))
-  assert.equal(b.data.cylMoreOpen, true, 'and the real More still opens its card')
+  b.events.length = 0
+  press(b, moreKey(b))
+  t.mock.timers.tick(500)
+  b.cylOnTouchEnd()
+  b.flushQueries && b.flushQueries()
+  assert.deepEqual([b.data.cylMoreOpen, names(b)], [true, ['longpress']], 'and the real More still opens its card on a long press')
+  assert.equal(b.events[0].detail.isMore, true)
 })
 
 test('folded tabs with duplicate or missing identifiers: the chosen row is the one checked, and More looks selected', () => {
   for (const identifier of [undefined, 'dup']) {
     const config = { ...configuration(5, {}), CYLTabBarControllerTabBarItemsAttributes: tabs(5, () => ({ CYLTabBarItemIdentifier: identifier })) }
     const b = cylMount(cylLoad(), config)
-    tap(b, moreKey(b))
+    cardTap(b)
     const [first, second] = b.data.cylMoreRows
     assert.notEqual(first.key, second.key)
     choose(b, second.key)
@@ -64,7 +68,7 @@ test('a touchcancel clears the flag of a long press: the next tap is a tap', (t)
 
 test('a row chosen with no touchstart before it is not swallowed by the flag of an earlier long press', () => {
   const b = bar(5, {})
-  tap(b, moreKey(b))
+  cardTap(b)
   b.cylLongPressed = true
   choose(b, 't3')
   assert.equal(b.cylLongPressed, false)

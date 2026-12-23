@@ -12,7 +12,7 @@ const test = require('node:test')
 const assert = require('node:assert/strict')
 const path = require('node:path')
 
-const { cylLoad, cylMount, configuration, tabs, tap, moreKey, DIR } = require('./helpers/cyl_bar_harness')
+const { cylLoad, cylMount, configuration, tabs, tap, moreKey, DIR, cardTap } = require('./helpers/cyl_bar_harness')
 const wxml = require('./helpers/wxml')
 
 const ITEMS = () => [{ identifier: 'first', title: 'First item' }]
@@ -52,7 +52,7 @@ test('the swallow is for a tap only, in each of its places: the plain tab, the l
   hold(t, more, moreKey(more), 600)
   call(more, moreKey(more))
   more.flushQueries()
-  assert.deepEqual(open(more), [true, false], 'More: a call that is no tap opens it')
+  assert.deepEqual([open(more), more.data.cylSheetOpen], [[false, false], true], 'More: a call that is no tap is not swallowed: it opens the sheet and drops the card the hold asked for')
 })
 
 test('a cancelled touch ends the long press: no longpress, no card, and no swallow', (t) => {
@@ -114,12 +114,12 @@ test('the no-op window of a recovery is 500 ms: a tap 450 ms after it is a no-op
 test('a More that is asked for and never answered is locked until 1 s: a tap at 700 ms asks nothing, one after 1 s asks again', (t) => {
   t.mock.timers.enable({ apis: ['setTimeout'] })
   const b = moreBar()
-  tap(b, moreKey(b))
+  cardTap(b)
   assert.equal(b.cylQueryQueue.length, 1)
   t.mock.timers.tick(700)
-  tap(b, moreKey(b))
+  cardTap(b)
   assert.equal(b.cylQueryQueue.length, 1, 'still locked at 700 ms')
   t.mock.timers.tick(301)
-  tap(b, moreKey(b))
+  cardTap(b)
   assert.equal(b.cylQueryQueue.length, 2, 'unlocked after 1 s')
 })

@@ -12,7 +12,7 @@
 const test = require('node:test')
 const assert = require('node:assert/strict')
 
-const { cylLoad, cylMount, configuration, tabs, tap, moreKey } = require('./helpers/cyl_bar_harness')
+const { cylLoad, cylMount, configuration, tabs, tap, moreKey, cardTap } = require('./helpers/cyl_bar_harness')
 
 const ITEMS = () => [{ identifier: 'first', title: 'First item' }, { identifier: 'second', title: 'Second item' }]
 const press = (b, key) => b.cylOnTouchStart({ currentTarget: { dataset: { key } } })
@@ -29,7 +29,7 @@ function pressBar(definition = cylLoad(), n = 4) {
   const b = cylMount(definition, config, undefined, { defer: true })
   return { definition, b }
 }
-const askMore = (b) => { tap(b, moreKey(b)) }
+const askMore = (b) => { cardTap(b) }
 // [EN] A long press on t1 with its lift (the tap of the finished press is swallowed). [CN] 在 t1 上的长按及其抬起（已完成长按的 tap 被吞掉）。
 const askPress = (t, b) => { press(b, 't1'); t.mock.timers.tick(500); b.cylOnTouchEnd(); tap(b, 't1') }
 
@@ -126,14 +126,14 @@ test('one token for both cards: the newest request wins, the older answer opens 
   const config = { ...configuration(5, {}), CYLTabBarControllerTabBarItemsAttributes: tabs(5, (i) => (i === 1 ? { longPressItems: ITEMS() } : {})) }
   const b = cylMount(definition, config, undefined, { defer: true })
   askPress(t, b)
-  tap(b, moreKey(b))
+  cardTap(b)
   b.cylQueryQueue.shift()()
   assert.deepEqual(open(b), [false, false], 'the older answer of the long press card opens nothing')
   b.flushQueries()
   assert.deepEqual(open(b), [true, false], 'More was asked for last')
   b.cylCloseMore()
   const c = cylMount(definition, config, undefined, { defer: true })
-  tap(c, moreKey(c))
+  cardTap(c)
   askPress(t, c)
   c.flushQueries()
   assert.deepEqual(open(c), [false, true], 'the long press was asked for last')

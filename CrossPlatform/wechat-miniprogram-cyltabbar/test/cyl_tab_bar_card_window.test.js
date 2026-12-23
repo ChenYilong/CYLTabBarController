@@ -10,14 +10,14 @@
 const test = require('node:test')
 const assert = require('node:assert/strict')
 
-const { cylLoad, cylMount, configuration, tap, moreKey } = require('./helpers/cyl_bar_harness')
+const { cylLoad, cylMount, configuration, tap, moreKey, cardTap } = require('./helpers/cyl_bar_harness')
 
 const window = (extra) => ({ windowWidth: 390, windowHeight: 753, screenWidth: 390, screenHeight: 844, safeArea: { left: 0, right: 390, top: 47, bottom: 810 }, ...extra })
 function open(info, rect) {
   const b = cylMount(cylLoad(), configuration(5, {}))
   global.wx.getWindowInfo = () => info
   if (rect) b.cylTestRects.more = rect
-  tap(b, moreKey(b))
+  cardTap(b)
   return b
 }
 const above = (top) => ({ left: 312, top, right: 390, bottom: top + 48, width: 78, height: 48 })

@@ -13,19 +13,19 @@
 const test = require('node:test')
 const assert = require('node:assert/strict')
 
-const { cylLoad, cylMount, configuration, tabs, tap, moreKey } = require('./helpers/cyl_bar_harness')
+const { cylLoad, cylMount, configuration, tabs, tap, moreKey, cardTap } = require('./helpers/cyl_bar_harness')
 
 const ITEMS = () => [{ identifier: 'first', title: 'First item' }, { identifier: 'second', title: 'Second item' }]
 const OTHER = () => [{ identifier: 'other', title: 'Other one' }, { identifier: 'another', title: 'Another one' }]
 const names = (b) => b.events.map((event) => event.name)
 const open = (b) => [b.data.cylMoreOpen, b.data.cylPressOpen]
 const start = (b, key, extra) => b.cylOnTouchStart({ currentTarget: { dataset: { key } }, ...extra })
-const end = (b, key) => b.cylOnTouchEnd(key ? { currentTarget: { dataset: { key } } } : undefined)
+const end = (b, key, id) => b.cylOnTouchEnd(key ? { currentTarget: { dataset: { key } }, ...(id === undefined ? {} : { changedTouches: [{ identifier: id }] }) } : undefined)
 const withRows = (rows = ITEMS) => ({ ...configuration(4, {}), CYLTabBarControllerTabBarItemsAttributes: tabs(4, (i) => (i === 1 ? { longPressItems: rows() } : {})) })
 const pressBar = (rows) => { const definition = cylLoad(); return { definition, b: cylMount(definition, withRows(rows), undefined, { defer: true }) } }
 const moreBar = () => { const definition = cylLoad(); return { definition, b: cylMount(definition, configuration(5, {}), undefined, { defer: true }) } }
 const plain = (n = 4, plus = null) => { const definition = cylLoad(); return { definition, b: cylMount(definition, configuration(n, plus)) } }
-const openMore = (b) => { tap(b, moreKey(b)); b.flushQueries() }
+const openMore = (b) => { cardTap(b); b.flushQueries() }
 
 test('a long press on a tab that disappeared during the hold emits nothing (no longpress with a null detail)', (t) => {
   t.mock.timers.enable({ apis: ['setTimeout'] })
@@ -73,18 +73,21 @@ test('after detached a touch does nothing: no recovery, no select, no timer', (t
   assert.deepEqual(names(second.b), [], 'a start after the detach runs no pending recovery')
 })
 
-// [EN] Attribution only: the hold state of the recovery is one touch's (a second finger replaces the first, see the module comment). [CN] 仅是归属：补回的按住状态只属于一次触摸（第二根手指会取代第一根，见模块注释）。
-test('two fingers: the lift of the first finger is attributed to the first finger\'s tab, not the last touched one', (t) => {
+// [EN] The hold state of the recovery is one touch's, the last finger that landed (a second finger replaces the first, see the module comment): the lift of the first finger acts for nothing, the lift of the last one for its own tab. [CN] 补回的按住状态只属于一次触摸，即最后落下的那根手指（第二根手指会取代第一根，见模块注释）：第一根手指的抬起不触发任何动作，最后一根的抬起只对它自己的 Tab 动作。
+test('two fingers: only the last finger that landed counts: the lift of the first finger acts for nothing, the lift of the last one for its own tab', (t) => {
   t.mock.timers.enable({ apis: ['setTimeout'] })
   const { b } = plain()
   start(b, 't1', { changedTouches: [{ identifier: 1 }] })
   t.mock.timers.tick(100)
   start(b, 't2', { changedTouches: [{ identifier: 2 }] })
   t.mock.timers.tick(350)
-  end(b, 't1')
+  end(b, 't1', 1)
+  t.mock.timers.tick(100)
+  assert.deepEqual(names(b), [], 'the first finger lifts: nothing acts, whatever the hold time of the second')
+  end(b, 't2', 2)
   t.mock.timers.tick(100)
   const selects = b.events.filter((event) => event.name === 'select')
-  assert.deepEqual(selects.map((event) => event.detail.identifier), ['t1'])
+  assert.deepEqual(selects.map((event) => event.detail.identifier), ['t2'], 'the last finger acts for its own tab')
 })
 
 test('a long press timer armed before a choice does not fire into it: the chosen tab is selected, no longpress, no second card', (t) => {
@@ -125,18 +128,21 @@ test('a finished long press swallows the tap that follows its lift, for a short 
   start(swallowed.b, moreKey(swallowed.b))
   t.mock.timers.tick(600)
   end(swallowed.b)
+  swallowed.b.flushQueries()
+  assert.deepEqual(open(swallowed.b), [true, false], 'the long press opened the card of the folded tabs')
   t.mock.timers.tick(50)
   tap(swallowed.b, moreKey(swallowed.b))
   swallowed.b.flushQueries()
-  assert.deepEqual(open(swallowed.b), [false, false], 'the lift tap right after the hold is swallowed')
+  assert.deepEqual([open(swallowed.b), swallowed.b.data.cylSheetOpen], [[true, false], false], 'the lift tap right after the hold is swallowed: the card stays, no sheet')
   const late = moreBar()
   start(late.b, moreKey(late.b))
   t.mock.timers.tick(600)
   end(late.b)
+  late.b.flushQueries()
   t.mock.timers.tick(10000)
   tap(late.b, moreKey(late.b))
   late.b.flushQueries()
-  assert.deepEqual(open(late.b), [true, false], 'a bare tap 10 s later (a reader, an automator) opens More')
+  assert.deepEqual(open(late.b), [false, false], 'a bare tap 10 s later (a reader, an automator) is a tap: it closes the card')
   const tab = plain()
   start(tab.b, 't1')
   t.mock.timers.tick(600)
@@ -253,10 +259,10 @@ test('a null answer for the More slot unlocks at once: the next tap opens the ca
   const { b } = moreBar()
   const rect = b.cylTestRects.more
   b.cylTestRects.more = null
-  tap(b, moreKey(b))
+  cardTap(b)
   b.flushQueries()
   b.cylTestRects.more = rect
-  tap(b, moreKey(b))
+  cardTap(b)
   b.flushQueries()
   assert.deepEqual(open(b), [true, false])
 })
@@ -304,7 +310,7 @@ test('the swallow ends within a second: a tap 600 ms after the lift of a long pr
   t.mock.timers.tick(600)
   end(b)
   t.mock.timers.tick(600)
-  tap(b, moreKey(b))
+  cardTap(b)
   b.flushQueries()
   assert.deepEqual(open(b), [true, false], 'no longer swallowed')
 })

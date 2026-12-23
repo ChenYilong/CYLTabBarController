@@ -11,7 +11,7 @@
 const test = require('node:test')
 const assert = require('node:assert/strict')
 
-const { cylLoad, cylMount, configuration, tap, moreKey } = require('./helpers/cyl_bar_harness')
+const { cylLoad, cylMount, configuration, tap, moreKey, cardTap } = require('./helpers/cyl_bar_harness')
 const { wireCard } = require('./helpers/cyl_card_wiring')
 
 const FADE = 150
@@ -27,7 +27,7 @@ test('a chosen row: More keeps its open look for the whole fade, the old tab doe
   const { b, card } = moreBar()
   assert.equal(look(b), 't0* t1 + t2 M', 'closed: t0 selected')
   const closed = look(b)
-  tap(b, moreKey(b))
+  cardTap(b)
   const open = look(b)
   assert.match(open, /M\*$/, 'open: More looks selected, the current tab keeps its look')
   assert.match(open, /^t0\*/)
@@ -46,7 +46,7 @@ test('a veil close: More keeps its open look until the card is gone, then the ba
   t.mock.timers.enable({ apis: ['setTimeout'] })
   const { b, card } = moreBar()
   const closed = look(b)
-  tap(b, moreKey(b))
+  cardTap(b)
   const open = look(b)
   card.cylOnVeil()
   assert.equal(b.data.cylMoreOpen, false, 'the card is asked to close at once')
@@ -64,7 +64,7 @@ test('a choice that ends in loginrequired gives the look back to the old tab whe
   const b = cylMount(cylLoad(), config, { loggedIn: false })
   const { card } = wireCard(b)
   const closed = look(b)
-  tap(b, moreKey(b))
+  cardTap(b)
   const open = look(b)
   row(card, 't3')
   t.mock.timers.tick(FADE - 1)
@@ -77,11 +77,11 @@ test('a choice that ends in loginrequired gives the look back to the old tab whe
 test('closing and opening again inside the fade: the look follows the card', (t) => {
   t.mock.timers.enable({ apis: ['setTimeout'] })
   const { b, card } = moreBar()
-  tap(b, moreKey(b))
+  cardTap(b)
   const open = look(b)
   card.cylOnVeil()
   t.mock.timers.tick(50)
-  tap(b, moreKey(b))
+  cardTap(b)
   assert.equal(b.data.cylMoreOpen, true)
   assert.equal(look(b), open)
   t.mock.timers.tick(FADE * 3)
@@ -91,7 +91,7 @@ test('closing and opening again inside the fade: the look follows the card', (t)
 test('a redraw during the fade (a badge arrives) keeps More\'s look too', (t) => {
   t.mock.timers.enable({ apis: ['setTimeout'] })
   const { b, card } = moreBar()
-  tap(b, moreKey(b))
+  cardTap(b)
   const open = look(b)
   card.cylOnVeil()
   t.mock.timers.tick(50)
@@ -110,7 +110,7 @@ test('the look is already given back when the choice acts: a handler that reads 
   const seen = []
   const emit = b.triggerEvent
   b.triggerEvent = (name, detail) => { seen.push(look(b)); emit(name, detail) }
-  tap(b, moreKey(b))
+  cardTap(b)
   row(card, 't3')
   t.mock.timers.tick(FADE)
   assert.deepEqual(seen, ['t0* t1 + t2 M'])

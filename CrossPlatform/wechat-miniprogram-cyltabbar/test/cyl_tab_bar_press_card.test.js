@@ -14,7 +14,7 @@ const test = require('node:test')
 const assert = require('node:assert/strict')
 const path = require('node:path')
 
-const { DIR, cylLoad, cylMount, configuration, tabs, tap, moreKey, choose } = require('./helpers/cyl_bar_harness')
+const { DIR, cylLoad, cylMount, configuration, tabs, tap, moreKey, choose, cardTap } = require('./helpers/cyl_bar_harness')
 const { cardLoad, cardMount } = require('./helpers/cyl_card_harness')
 const wxml = require('./helpers/wxml')
 
@@ -185,7 +185,7 @@ test('a tap on More or the plus button while the card is open only closes it', (
   t.mock.timers.enable({ apis: ['setTimeout'] })
   const b = withItems(5, {}, { t1: ITEMS() })
   holdAndLift(t, b, 't1')
-  tap(b, moreKey(b))
+  cardTap(b)
   assert.deepEqual([b.data.cylPressOpen, b.data.cylMoreOpen], [false, false], 'More does not open: the touch goes no further')
   holdAndLift(t, b, 't1')
   tap(b, 'plus')
@@ -209,7 +209,7 @@ test('a touch held on another item while the card is open is no second long pres
 test('the card keeps its rows while it fades out, and More and this card never show together', (t) => {
   t.mock.timers.enable({ apis: ['setTimeout'] })
   const b = withItems(5, {}, { t1: ITEMS() })
-  tap(b, moreKey(b))
+  cardTap(b)
   assert.equal(b.data.cylCardRows, b.data.cylMoreRows, 'the card is given one list, cylCardRows: the More rows while More is the source')
   b.cylShowBadgeValue('t4', '3')
   assert.equal(b.data.cylCardRows, b.data.cylMoreRows, 'a badge changes the rows of the open More card')
@@ -222,18 +222,18 @@ test('the card keeps its rows while it fades out, and More and this card never s
   assert.equal(b.data.cylCardRows, b.data.cylPressRows, 'a badge elsewhere does not touch them')
   b.cylCloseMore()
   assert.equal(b.data.cylCardRows, b.data.cylPressRows, 'kept while the card fades out')
-  tap(b, moreKey(b))
+  cardTap(b)
   assert.deepEqual([b.data.cylMoreOpen, b.data.cylPressOpen, b.data.cylCardSource], [true, false, 'more'])
   assert.equal(b.data.cylCardRows, b.data.cylMoreRows, 'More takes the card over again')
 })
 
-// [EN] As built; to change when the More sheet lands. [CN] 当前的实现；More 弹层落地后将改变。
-test('a long press on More, as built, opens no card and asks for nothing; the callback still fires', (t) => {
+test('a long press on More opens the card of the folded tabs, not a press card of its own; the callback fires', (t) => {
   t.mock.timers.enable({ apis: ['setTimeout'] })
   const b = withItems(5, {}, { t1: ITEMS() })
   press(b, moreKey(b))
   t.mock.timers.tick(500)
-  assert.deepEqual([names(b), b.data.cylPressOpen, b.data.cylMoreOpen], [['longpress'], false, false])
+  b.flushQueries && b.flushQueries()
+  assert.deepEqual([names(b), b.data.cylPressOpen, b.data.cylMoreOpen, b.data.cylCardSource], [['longpress'], false, true, 'more'])
 })
 
 test('the haptic on open follows the library\'s tab haptics: only when the app turned them on', (t) => {

@@ -8,7 +8,7 @@
 const test = require('node:test')
 const assert = require('node:assert/strict')
 
-const { cylLoad, cylMount, configuration, tap, moreKey } = require('./helpers/cyl_bar_harness')
+const { cylLoad, cylMount, configuration, tap, moreKey, cardTap } = require('./helpers/cyl_bar_harness')
 const { wireCard } = require('./helpers/cyl_card_wiring')
 
 test('a handler that throws while the choice is delivered at detach leaves every listener released and the bar unloaded', (t) => {
@@ -23,7 +23,7 @@ test('a handler that throws while the choice is delivered at detach leaves every
   })
   const b = cylMount(definition, configuration(5, {}))
   const { card } = wireCard(b)
-  tap(b, moreKey(b))
+  cardTap(b)
   card.cylOnRow({ currentTarget: { dataset: { key: 't3' } } })
   const emit = b.triggerEvent
   b.triggerEvent = (name, detail) => { emit(name, detail); throw new Error('the app\'s handler failed') }
@@ -38,7 +38,7 @@ test('a bar whose handler does not throw detaches as before: choice first, then 
   const definition = cylLoad()
   const b = cylMount(definition, configuration(5, {}))
   const { card } = wireCard(b)
-  tap(b, moreKey(b))
+  cardTap(b)
   card.cylOnRow({ currentTarget: { dataset: { key: 't3' } } })
   definition.lifetimes.detached.call(b)
   assert.deepEqual(b.events.map((event) => event.name), ['select'])

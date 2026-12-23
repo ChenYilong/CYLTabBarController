@@ -14,7 +14,7 @@ const assert = require('node:assert/strict')
 const path = require('node:path')
 const fs = require('node:fs')
 
-const { DIR, cylLoad, cylMount, configuration, tabs, tap } = require('./helpers/cyl_bar_harness')
+const { DIR, cylLoad, cylMount, configuration, tabs, tap, cardTap } = require('./helpers/cyl_bar_harness')
 const { wireCard } = require('./helpers/cyl_card_wiring')
 const { declarations } = require('./helpers/wxss')
 
@@ -49,7 +49,7 @@ function countChoices(b) {
   b.cylOnCardChoose = function counted(event) { count.reached += 1; return original.call(this, event) }
   return count
 }
-const openMore = (b) => tap(b, b.data.cylSlots.find((slot) => slot.isMore).key)
+const openMore = (b) => cardTap(b)
 const openPress = (t, b) => { press(b, 't1'); t.mock.timers.tick(500); b.cylOnTouchEnd() }
 
 test('More: the select comes after the card is gone, once, with the card unmounted', (t) => {
@@ -123,7 +123,7 @@ test('a tap on another item during the fade does nothing; the choice still comes
   row(card, 't3')
   tap(b, 't1')
   tap(b, 'plus')
-  tap(b, b.data.cylSlots.find((slot) => slot.isMore).key)
+  cardTap(b)
   assert.equal(b.data.selectedIdentifier, 't0', 'the tab tapped during the fade is not selected')
   assert.equal(b.data.cylMoreOpen, false, 'and More does not open again')
   t.mock.timers.tick(FADE)

@@ -13,7 +13,7 @@ const test = require('node:test')
 const assert = require('node:assert/strict')
 const path = require('node:path')
 
-const { cylLoad, cylMount, configuration, tabs, tap, moreKey, DIR } = require('./helpers/cyl_bar_harness')
+const { cylLoad, cylMount, configuration, tabs, tap, moreKey, DIR, cardTap } = require('./helpers/cyl_bar_harness')
 const wxml = require('./helpers/wxml')
 
 const ITEMS = () => [{ identifier: 'first', title: 'First item' }]
@@ -21,7 +21,7 @@ const names = (b) => b.events.map((event) => event.name)
 const open = (b) => [b.data.cylMoreOpen, b.data.cylPressOpen]
 const moreBar = () => cylMount(cylLoad(), configuration(5, {}), undefined, { defer: true })
 const pressBar = () => cylMount(cylLoad(), { ...configuration(4, {}), CYLTabBarControllerTabBarItemsAttributes: tabs(4, (i) => (i === 1 ? { longPressItems: ITEMS() } : {})) }, undefined, { defer: true })
-const openMore = (b) => { tap(b, moreKey(b)); b.flushQueries() }
+const openMore = (b) => { cardTap(b); b.flushQueries() }
 const openPress = (t, b) => { b.cylOnTouchStart({ currentTarget: { dataset: { key: 't1' } } }); t.mock.timers.tick(500); b.cylOnTouchEnd(); tap(b, 't1'); b.flushQueries() }
 const opened = (t, kind) => { const b = kind === 'more' ? moreBar() : pressBar(); if (kind === 'more') openMore(b); else openPress(t, b); return b }
 const at = (key) => ({ currentTarget: { dataset: { key } } })

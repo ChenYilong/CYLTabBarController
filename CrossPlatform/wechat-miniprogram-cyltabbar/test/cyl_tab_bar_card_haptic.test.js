@@ -10,7 +10,7 @@
 const test = require('node:test')
 const assert = require('node:assert/strict')
 
-const { cylLoad, cylMount, configuration, tabs, tap, moreKey } = require('./helpers/cyl_bar_harness')
+const { cylLoad, cylMount, configuration, tabs, tap, moreKey, cardTap } = require('./helpers/cyl_bar_harness')
 
 const ITEMS = () => [{ identifier: 'first', title: 'First item' }]
 const press = (b, key) => b.cylOnTouchStart({ currentTarget: { dataset: { key } } })
@@ -24,7 +24,7 @@ function mount(extra, mutate) {
   return b
 }
 const longPress = (t, b, key) => { press(b, key); t.mock.timers.tick(500); b.cylOnTouchEnd() }
-const openMore = (b) => tap(b, moreKey(b))
+const openMore = (b) => cardTap(b)
 
 test('More vibrates once on open with the configured style, the long press card too', (t) => {
   t.mock.timers.enable({ apis: ['setTimeout'] })

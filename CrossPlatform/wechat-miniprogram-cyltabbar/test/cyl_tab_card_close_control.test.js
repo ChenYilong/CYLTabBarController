@@ -11,7 +11,7 @@ const test = require('node:test')
 const assert = require('node:assert/strict')
 const path = require('node:path')
 
-const { DIR, cylLoad, cylMount, configuration, tap } = require('./helpers/cyl_bar_harness')
+const { DIR, cylLoad, cylMount, configuration, tap, cardTap } = require('./helpers/cyl_bar_harness')
 const { wireCard, evaluate } = require('./helpers/cyl_card_wiring')
 const { cardLoad, cardMount, DIR: CARD_DIR } = require('./helpers/cyl_card_harness')
 const wxml = require('./helpers/wxml')
@@ -67,7 +67,7 @@ test('through the real bar: the control closes More\'s card, selects nothing and
   const b = cylMount(cylLoad(), configuration(5, {}))
   const { card } = wireCard(b)
   const before = b.data.selectedIdentifier
-  tap(b, b.data.cylSlots.find((slot) => slot.isMore).key)
+  cardTap(b)
   assert.equal(card.data.mounted, true)
   card[control().attrs.bindtap]()
   t.mock.timers.tick(FADE)

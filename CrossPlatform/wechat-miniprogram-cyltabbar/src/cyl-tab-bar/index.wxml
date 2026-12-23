@@ -1,5 +1,5 @@
 <!-- [EN] The tab bar: a tab list with one tab per item and the raised plus button. [CN] TabBar：每项一个 Tab 的列表，以及凸起的 PlusButton。 -->
-<view class="cyl-tab-bar cyl-style-{{cylStyleType}} {{cylIsDark ? 'cyl-dark' : ''}} {{tabBarHidden ? 'cyl-tab-bar-hidden' : ''}}" style="{{cylBarStyle}}" aria-role="tablist" aria-hidden="{{tabBarHidden || cylMoreOpen || cylPressOpen}}">
+<view class="cyl-tab-bar cyl-style-{{cylStyleType}} {{cylIsDark ? 'cyl-dark' : ''}} {{tabBarHidden ? 'cyl-tab-bar-hidden' : ''}}" style="{{cylBarStyle}}" aria-role="tablist" aria-hidden="{{tabBarHidden || cylMoreOpen || cylPressOpen || cylSheetOpen}}">
   <view
     wx:for="{{cylSlots}}"
     wx:key="key"
@@ -35,7 +35,7 @@
       </view>
     </block>
     <block wx:elif="{{item.isMore}}">
-      <!-- [EN] "More" (PlusButton symmetry): the last item when tabs fold, drawn as a tab with three dots; a tap opens the card below, and it looks selected while the card is open. [CN] 「More」（PlusButton 对称）：Tab 折叠时的最后一项，绘制为带三个点的 Tab；点击打开下面的卡片，卡片打开时它呈选中外观。 -->
+      <!-- [EN] "More" (PlusButton symmetry): the last item when tabs fold, drawn as a tab with three dots; a tap opens the More sheet, a long press opens the card below, and it looks selected while either is open. [CN] 「More」（PlusButton 对称）：Tab 折叠时的最后一项，绘制为带三个点的 Tab；点击打开 More 面板，长按打开下面的卡片，两者打开时它都呈选中外观。 -->
       <cyl-glass-lens wx:if="{{item.looksSelected && cylStyleType === 'liquidGlass'}}" class="cyl-more-lens" is-dark="{{cylIsDark}}" lens-style="{{cylGlassLensStyle}}" animated="{{cylLensAnimated}}" aria-hidden="true" />
       <view class="cyl-more-content" aria-hidden="true">
         <view class="cyl-more-icon">
@@ -104,7 +104,7 @@
     </block>
   </view>
 </view>
-<!-- [EN] The one card: the folded tabs of "More" (as built, opened by a tap on it) or the rows of a long press, as rows over a veil (docs/Tab-Card.md), placed from the frame of the slot measured when it opens. A sibling of the bar, not inside it: the glass bar's backdrop-filter would make a fixed child sit relative to the bar. `choose` is a tap on that tab (More) or the report of the row (long press); `close` is a tap on the veil. [CN] 唯一的卡片：遮罩之上以行列出「More」折叠的 Tab（当前的实现：点击「More」打开）或长按的行（docs/Tab-Card.md），按打开时测得的槽位 frame 定位。与 TabBar 同级而不在其内部：玻璃 TabBar 的 backdrop-filter 会使 fixed 子元素相对 TabBar 定位。`choose` 对 More 等同于点击该 Tab，对长按则是报告该行；`close` 是点击遮罩。 -->
+<!-- [EN] The one card: the folded tabs of "More" (opened by a long press on it) or the rows of a long press, as rows over a veil (docs/Tab-Card.md), placed from the frame of the slot measured when it opens. A sibling of the bar, not inside it: the glass bar's backdrop-filter would make a fixed child sit relative to the bar. `choose` is a tap on that tab (More) or the report of the row (long press); `close` is a tap on the veil. [CN] 唯一的卡片：遮罩之上以行列出「More」折叠的 Tab（长按「More」打开）或长按的行（docs/Tab-Card.md），按打开时测得的槽位 frame 定位。与 TabBar 同级而不在其内部：玻璃 TabBar 的 backdrop-filter 会使 fixed 子元素相对 TabBar 定位。`choose` 对 More 等同于点击该 Tab，对长按则是报告该行；`close` 是点击遮罩。 -->
 <!-- [EN] The catcher over the bar while a card is up or fading: a tap, or a hold of 340 ms or more that WeChat answered with a longpress and no tap, closes the card; every other touch stops here, so a tap, a long press or a swipe on the bar never reaches a slot or the page (docs/Tab-Card.md, "Veil"). Before the card in the document: at the same z-index the card wins where they meet. [CN] 卡片打开或淡出期间 TabBar 之上的捕获层：点击，或微信以 longpress 回应而不再发出 tap 的、至少 340 ms 的按住，关闭卡片；其他触摸到此为止，因此 TabBar 上的点击、长按或滑动都不会到达槽位或页面（docs/Tab-Card.md「Veil」）。在文档中位于卡片之前：z-index 相同时，两者相遇处卡片在上。 -->
 <view wx:if="{{cylCatching}}" class="cyl-bar-catcher" style="{{cylCatcherStyle}}" catchtap="cylOnCatcherTap" catchtouchstart="cylOnCatcherTouchStart" catchtouchmove="cylOnCatcherTouchMove" catchtouchend="cylOnCatcherTouchEnd" catchtouchcancel="cylOnCatcherTouchCancel" catchlongpress="cylNoop" aria-hidden="true"></view>
 <cyl-tab-card
@@ -119,4 +119,21 @@
   bind:choose="cylOnCardChoose"
   bind:close="cylCloseMore"
   bind:closed="cylOnCardClosed"
+/>
+<!-- [EN] The More sheet (PROPOSED, docs/More-Sheet.md): a tap on "More" opens it; it covers the bar. A sibling of the bar and the card. UNVERIFIED in the simulator and on a device. [CN] More 面板（拟议，docs/More-Sheet.md）：点击「More」打开，覆盖 TabBar。与 TabBar、卡片同级。尚未在模拟器和真机上验证。 -->
+<cyl-more-sheet
+  id="cyl-more-sheet"
+  open="{{cylSheetOpen && !tabBarHidden}}"
+  items="{{cylSheetItems}}"
+  slots="{{cylSheetSlots}}"
+  locked="{{1}}"
+  reorderable="{{cylSheetReorderable}}"
+  can-restore="{{cylSheetCanRestore}}"
+  strings="{{cylSheetStrings}}"
+  is-dark="{{cylCardIsDark}}"
+  font-scale="{{cylSheetFontScale}}"
+  bind:close="cylOnSheetClose"
+  bind:choose="cylOnSheetChoose"
+  bind:reorder="cylOnSheetReorder"
+  bind:restore="cylOnSheetRestore"
 />

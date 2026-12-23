@@ -7,7 +7,7 @@
 const test = require('node:test')
 const assert = require('node:assert/strict')
 
-const { cylLoad, cylMount, configuration, tap, moreKey } = require('./helpers/cyl_bar_harness')
+const { cylLoad, cylMount, configuration, tap, moreKey, cardTap } = require('./helpers/cyl_bar_harness')
 
 const SWIPE = { CYLTabBarControllerSwipeToSwitchTab: true }
 const mount = () => cylMount(cylLoad(), configuration(5, {}, SWIPE), undefined, { defer: true })
@@ -18,7 +18,7 @@ test('a swipe while the More card is open only closes it and answers false', () 
   for (const method of methods) {
     const b = mount()
     b.cylSelectIdentifier('t1')
-    tap(b, moreKey(b))
+    cardTap(b)
     b.flushQueries()
     assert.equal(b.data.cylMoreOpen, true)
     assert.equal(b[method](1), false, method)
@@ -39,7 +39,7 @@ test('a swipe while a choice from the card settles answers false and selects not
   for (const method of methods) {
     const b = mount()
     b.cylSelectIdentifier('t1')
-    tap(b, moreKey(b))
+    cardTap(b)
     b.flushQueries()
     b.cylOnCardChoose({ detail: { key: 't4' } })
     const before = selects(b)

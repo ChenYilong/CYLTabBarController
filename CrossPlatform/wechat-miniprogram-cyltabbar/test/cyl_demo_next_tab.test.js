@@ -4,7 +4,7 @@
 const test = require('node:test')
 const assert = require('node:assert/strict')
 const { cylNextTabKey, cylDemoSelection } = require('../example/miniprogram/utils/cyl_next_tab')
-const { bar, tap, moreKey } = require('./helpers/cyl_bar_harness')
+const { bar, tap, moreKey, cardTap } = require('./helpers/cyl_bar_harness')
 
 const slots = (b) => b.data.cylSlots
 const walk = (b, steps) => {
@@ -37,7 +37,7 @@ test('three tabs and a plus button: Home, plus, More(two tabs)', () => {
 
 test('the row shows the bar\'s selectedIndex property (tab order, the plus button counted) and the tab\'s own title', () => {
   const b = bar(3, {})
-  tap(b, moreKey(b))
+  cardTap(b)
   b.cylOnCardChoose({ detail: { key: 't2' } }); b.cylOnCardClosed()
   const row = cylDemoSelection(slots(b), b.data.selectedIndex)
   assert.equal(b.data.selectedIndex, 3, 'the bar: t2 of three, the plus button counted')

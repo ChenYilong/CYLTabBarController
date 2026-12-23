@@ -18,7 +18,7 @@ const CARD = Object.freeze({
   // [EN] The radius drawn: CSS corners are circular arcs, so the Mini Program uses the circular 36 (the case file's radiusCircular). [CN] 实际绘制的圆角半径：CSS 圆角是圆弧，因此小程序使用圆形圆角的 36（用例文件的 radiusCircular）。
   circularRadius: 36,
   topMargin: 8,
-  // [EN] The title: Title 2, 22 px with a line height of 28 at the standard text size (16 px of the WeChat font size setting). [CN] 标题：Title 2，标准文字大小（微信字体大小设置的 16 px）下为 22 px、行高 28。
+  // [EN] The title: Title 2, 22 px with a line height of 28 at the standard text size (17 on iOS and 16 elsewhere in the WeChat font size setting). [CN] 标题：Title 2，标准文字大小（微信字体大小设置中，iOS 为 17，其他平台为 16）下为 22 px、行高 28。
   titleSize: 22,
   titleLine: 28,
   openMs: 200,

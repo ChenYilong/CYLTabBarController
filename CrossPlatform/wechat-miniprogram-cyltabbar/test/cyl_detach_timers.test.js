@@ -8,7 +8,7 @@
 const test = require('node:test')
 const assert = require('node:assert/strict')
 
-const { cylLoad, cylMount, configuration, tap, moreKey } = require('./helpers/cyl_bar_harness')
+const { cylLoad, cylMount, configuration, tap, moreKey, cardTap } = require('./helpers/cyl_bar_harness')
 const { cardLoad, cardMount } = require('./helpers/cyl_card_harness')
 const { fakeClock } = require('./helpers/cyl_fake_clock')
 
@@ -68,7 +68,7 @@ test('a bar that detaches while a long press timer runs leaves no timer', () => 
 test('a bar that detaches while a card fades and the catcher stays leaves no timer', () => withClock((clock) => {
   const definition = cylLoad()
   const b = cylMount(definition, rowsConfig(5))
-  tap(b, moreKey(b))
+  cardTap(b)
   b.flushQueries()
   b.cylCloseMore()
   assert.ok(clock.pending().length > 0, 'the fade and the catcher backstop wait')
@@ -79,7 +79,7 @@ test('a bar that detaches while a card fades and the catcher stays leaves no tim
 test('a bar that detaches in the no-op window of a catcher recovery leaves no timer', () => withClock((clock) => {
   const definition = cylLoad()
   const b = cylMount(definition, rowsConfig(5))
-  tap(b, moreKey(b))
+  cardTap(b)
   b.flushQueries()
   b.cylOnCatcherTouchStart({ currentTarget: { dataset: { key: 'catcher' } } })
   clock.tick(400)

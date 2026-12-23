@@ -8,7 +8,7 @@
 const test = require('node:test')
 const assert = require('node:assert/strict')
 
-const { cylLoad, cylMount, configuration, tabs, tap, moreKey } = require('./helpers/cyl_bar_harness')
+const { cylLoad, cylMount, configuration, tabs, tap, moreKey, cardTap } = require('./helpers/cyl_bar_harness')
 
 const ITEMS = () => [{ identifier: 'first', title: 'First item' }]
 const press = (b, key) => b.cylOnTouchStart({ currentTarget: { dataset: { key } } })
@@ -22,12 +22,12 @@ test('More: a window reader that throws leaves the bar unlocked and the card clo
   t.mock.timers.enable({ apis: ['setTimeout'] })
   const b = moreBar()
   global.wx.getWindowInfo = () => { throw new Error('no window') }
-  tap(b, moreKey(b))
+  cardTap(b)
   b.flushQueries()
   assert.deepEqual(open(b), [false, false], 'no card without a window')
   assert.equal(b.cylMeasuring, false, 'not locked')
   global.wx.getWindowInfo = good
-  tap(b, moreKey(b))
+  cardTap(b)
   b.flushQueries()
   assert.deepEqual(open(b), [true, false], 'the next tap opens it at once, not after the 1 s unlock')
 })
@@ -50,7 +50,7 @@ test('a text size that cannot be read is the standard: the card still opens', (t
   const b = moreBar()
   global.wx.getAppBaseInfo = () => { throw new Error('no app info') }
   global.wx.getSystemInfoSync = () => { throw new Error('no system info') }
-  tap(b, moreKey(b))
+  cardTap(b)
   b.flushQueries()
   assert.deepEqual(open(b), [true, false])
   assert.equal(b.data.cylCardMetrics.fontScale, 1)
@@ -61,7 +61,7 @@ test('without wx.getAppBaseInfo the text size comes from wx.getSystemInfoSync, a
   const b = moreBar()
   global.wx.getAppBaseInfo = undefined
   global.wx.getSystemInfoSync = () => ({ theme: 'light', fontSizeSetting: 20 })
-  tap(b, moreKey(b))
+  cardTap(b)
   b.flushQueries()
   assert.equal(b.data.cylCardMetrics.fontScale, 1.25)
 })
@@ -70,7 +70,7 @@ test('the window is the app\'s window: its width, not the screen width', (t) => 
   t.mock.timers.enable({ apis: ['setTimeout'] })
   const b = moreBar()
   global.wx.getWindowInfo = () => ({ ...good(), windowWidth: 390, screenWidth: 1024, screenHeight: 1366, windowHeight: 844 })
-  tap(b, moreKey(b))
+  cardTap(b)
   b.flushQueries()
   assert.deepEqual([b.data.cylCardMetrics.windowWidth, b.data.cylCardMetrics.windowHeight], [390, 844])
 })

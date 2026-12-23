@@ -10,7 +10,7 @@
 const test = require('node:test')
 const assert = require('node:assert/strict')
 
-const { cylLoad, cylMount, configuration, tap, moreKey } = require('./helpers/cyl_bar_harness')
+const { cylLoad, cylMount, configuration, tap, moreKey, cardTap } = require('./helpers/cyl_bar_harness')
 
 const PAIRS = ['ThemeChange', 'MemoryWarning', 'AppHide', 'AppRoute', 'WindowResize']
 function stubAll() {
@@ -38,7 +38,7 @@ test('the window resize, the app going to the background and a route change clos
   const { registered } = stubAll()
   ;['AppHide', 'AppRoute', 'WindowResize'].forEach((name) => {
     const b = cylMount(definition, configuration(5, {}))
-    tap(b, moreKey(b))
+    cardTap(b)
     assert.equal(b.data.cylMoreOpen, true, name)
     const listener = registered[name][registered[name].length - 1]
     listener({ size: { windowWidth: 844, windowHeight: 390 } })
@@ -50,7 +50,7 @@ test('a runtime without the resize API is skipped, and the page\'s own resize st
   const definition = cylLoad()
   const b = cylMount(definition, configuration(5, {}))
   assert.equal(global.wx.onWindowResize, undefined)
-  tap(b, moreKey(b))
+  cardTap(b)
   definition.pageLifetimes.resize.call(b, { windowWidth: 844, windowHeight: 390 })
   assert.equal(b.data.cylMoreOpen, false)
   assert.doesNotThrow(() => definition.lifetimes.detached.call(b))

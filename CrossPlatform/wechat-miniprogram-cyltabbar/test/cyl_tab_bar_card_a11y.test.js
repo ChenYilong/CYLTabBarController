@@ -11,7 +11,7 @@ const test = require('node:test')
 const assert = require('node:assert/strict')
 const path = require('node:path')
 
-const { DIR, cylLoad, cylMount, configuration, tabs, tap } = require('./helpers/cyl_bar_harness')
+const { DIR, cylLoad, cylMount, configuration, tabs, tap, cardTap } = require('./helpers/cyl_bar_harness')
 const { wireCard, evaluate } = require('./helpers/cyl_card_wiring')
 const wxml = require('./helpers/wxml')
 
@@ -25,7 +25,7 @@ test('the bar\'s root hides from the screen reader while More\'s card is open, a
   const b = cylMount(cylLoad(), configuration(5, {}))
   const { card } = wireCard(b)
   assert.equal(hiddenNow(b), false)
-  tap(b, b.data.cylSlots.find((slot) => slot.isMore).key)
+  cardTap(b)
   assert.equal(card.data.mounted, true)
   assert.equal(hiddenNow(b), true, 'the card is open')
   card.cylOnVeil()
