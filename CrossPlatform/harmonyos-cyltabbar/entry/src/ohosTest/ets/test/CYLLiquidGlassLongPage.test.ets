@@ -874,11 +874,11 @@ export default function cylLiquidGlassLongPageTest() {
       expect(tappedBeside !== '0').assertTrue();
       done();
     });
-    // [EN] The capsule keeps its designed fill after a touch: the fill of `cyl-tab-bar` is read at launch, after a click on the selected tab, after a click on another tab, after minimizing and after expanding,
-    //      and must equal the launch fill and never be fully transparent. Before the single-writer fix the Row chain wrote Transparent again at the first tap and the fill stayed `#00000000`. One case per colour mode
-    //      and option state (each stays under the 15 s limit); the colour mode is the app's `cyl_colorMode`, restored afterwards.
-    // [CN] 胶囊在触摸之后保持设计的填充：在启动时、点击已选中的 Tab 后、点击另一个 Tab 后、缩小后与展开后读取 `cyl-tab-bar` 的填充，必须与启动时相同且不得完全透明。单一写入者修复之前，Row 链在第一次点击时再次写入
-    //      Transparent，填充一直是 `#00000000`。每种颜色模式与选项状态一个用例（各自不超过 15 秒限制）；颜色模式为 App 的 `cyl_colorMode`，之后恢复。
+    // [EN] The capsule keeps its designed fill after a touch: the fill of `cyl-tab-bar` is read after the reset, after a click on the selected tab, after a click on another tab, back on the first tab, minimized and expanded,
+    //      and must be the designed colour of the mode and the option at each of the six reads. While the Row chain was a second writer, the fill became `#00000000` when the chain ran again (a tap; the switches of
+    //      the reset too). One case per colour mode and option state (each stays under the 15 s limit); the colour mode is the app's `cyl_colorMode`, put back afterwards.
+    // [CN] 胶囊在触摸之后保持设计的填充：在重置后、点击已选中的 Tab 后、点击另一个 Tab 后、回到第一个 Tab 后、缩小后与展开后读取 `cyl-tab-bar` 的填充，六次读取都必须是该模式与该选项的设计颜色。
+    //      当 Row 链是第二个写入者时，链重新执行（点击；重置时的开关也会）后填充变为 `#00000000`。每种颜色模式与选项状态一个用例（各自不超过 15 秒限制）；颜色模式为 App 的 `cyl_colorMode`，之后恢复。
     for (const mode of ['light', 'dark']) {
       for (const under of [false, true]) {
         it(`the glass capsule keeps its fill after a tap and after minimize: ${mode}, pages under the bar ${under ? 'on' : 'off'}`, 0, async (done: Function) => {
@@ -934,7 +934,7 @@ export default function cylLiquidGlassLongPageTest() {
             expect(Math.abs(height - expandedHeight) <= 1).assertTrue();
             await read('expanded');
           } finally {
-            // [EN] The colour mode key goes back: its old value, or 'light' when it was absent (`AppStorage.delete` returns false while a subscriber of the key lives, and the other cases read the key). [CN] 颜色模式键恢复：旧值；原本不存在则为 'light'（键仍有订阅者时 `AppStorage.delete` 返回 false，而其他用例会读取该键）。
+            // [EN] The colour mode key goes back to its old value. A key that was absent is deleted; when `AppStorage.delete` refuses (it returns false while a subscriber of the key lives), the key becomes 'light'. [CN] 颜色模式键恢复为旧值。原本不存在的键被删除；`AppStorage.delete` 拒绝删除时（键仍有订阅者时返回 false），键的值设为 'light'。
             if (before === undefined) {
               if (!AppStorage.delete('cyl_colorMode')) {
                 AppStorage.setOrCreate('cyl_colorMode', 'light');
