@@ -11,7 +11,6 @@
  */
 const test = require('node:test')
 const assert = require('node:assert/strict')
-const fs = require('node:fs')
 const path = require('node:path')
 
 const { cardLoad, cardMount, DIR } = require('./helpers/cyl_card_harness')
@@ -24,10 +23,13 @@ const mount = (items = [row('a'), row('b'), row('off', { enabled: false })]) => 
   items,
 })
 const names = (card) => card.events.map((event) => `${event.name}${event.detail && event.detail.key ? `:${event.detail.key}` : ''}`)
-const start = (card, key) => card.cylOnTouchStart({ currentTarget: { dataset: { key } } })
-const end = (card, key) => card.cylOnTouchEnd({ currentTarget: { dataset: { key } } })
-const hold = (t, card, key, ms) => { start(card, key); t.mock.timers.tick(ms); end(card, key) }
-const realTap = (card, key, handler) => card[handler]({ type: 'tap', currentTarget: { dataset: { key } } })
+// [EN] What the template puts on a control: its `data-role` (veil, close or row) and its `data-key`; a row is a row whatever its key is. [CN] 模板放在控件上的内容：`data-role`（veil、close 或 row）与 `data-key`；无论 key 是什么，行就是行。
+const roleOf = (key, role) => role || (key === 'veil' || key === 'close' ? key : 'row')
+const target = (key, role) => ({ currentTarget: { dataset: { key, role: roleOf(key, role) } } })
+const start = (card, key, role) => card.cylOnTouchStart(target(key, role))
+const end = (card, key, role) => card.cylOnTouchEnd(target(key, role))
+const hold = (t, card, key, ms, role) => { start(card, key, role); t.mock.timers.tick(ms); end(card, key, role) }
+const realTap = (card, key, handler, role) => card[handler]({ type: 'tap', ...target(key, role) })
 
 test('a row held 400 ms with no tap from WeChat is chosen once, 60 ms after the touch ends', (t) => {
   t.mock.timers.enable({ apis: ['setTimeout'] })
@@ -106,6 +108,24 @@ test('a move or a cancel recovers nothing; a disabled row and a fading card take
   assert.deepEqual(names(fading).filter((name) => name.startsWith('choose')), [], 'a card that is closing')
 })
 
+test('a row whose key is close or veil is chosen by a hold as by a tap: the recovered tap goes by the role, not by the key', (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] })
+  for (const key of ['close', 'veil']) {
+    const rows = [row(key), row('t4')]
+    const held = mount(rows)
+    hold(t, held, key, 400, 'row')
+    t.mock.timers.tick(200)
+    assert.deepEqual(names(held), [`choose:${key}`], `a hold on the row ${key}`)
+    const tapped = mount(rows)
+    realTap(tapped, key, 'cylOnRow', 'row')
+    assert.deepEqual(names(tapped), [`choose:${key}`], `a tap on the row ${key}`)
+    const chrome = mount(rows)
+    hold(t, chrome, key, 400, key)
+    t.mock.timers.tick(200)
+    assert.deepEqual(names(chrome), ['close'], `a hold on the ${key} control closes the card`)
+  }
+})
+
 test('a new touch on another control acts on the pending recovery first', (t) => {
   t.mock.timers.enable({ apis: ['setTimeout'] })
   const card = mount()
@@ -133,12 +153,29 @@ test('the template: rows, veil and Close bind the touch events with their key', 
   assert.equal(nodes.row.attrs['data-key'], '{{item.key}}')
   assert.equal(nodes.veil.attrs['data-key'], 'veil')
   assert.equal(nodes.close.attrs['data-key'], 'close')
+  assert.deepEqual([nodes.row.attrs['data-role'], nodes.veil.attrs['data-role'], nodes.close.attrs['data-role']], ['row', 'veil', 'close'], 'the role says what a control is, the key only which row')
   assert.equal(nodes.veil.attrs.catchtouchmove, 'cylOnTouchMove', 'the veil still keeps the page behind from scrolling')
 })
 
 test('one mechanism: the bar and the card use the same module', () => {
-  const source = (file) => fs.readFileSync(path.join(__dirname, '..', 'src', file), 'utf8')
-  assert.match(source('cyl-tab-bar/index.js'), /require\('\.\.\/cyl-utils\/cyl_tap_recovery'\)/)
-  assert.match(source('cyl-tab-card/index.js'), /require\('\.\.\/cyl-utils\/cyl_tap_recovery'\)/)
-  assert.equal(typeof require('../src/cyl-utils/cyl_tap_recovery').CylTapRecovery, 'function')
+  const { CylTapRecovery } = require('../src/cyl-utils/cyl_tap_recovery')
+  const { cylLoad, cylMount, configuration } = require('./helpers/cyl_bar_harness')
+  assert.ok(mount().cylTapRecovery instanceof CylTapRecovery, 'the card')
+  const bar = cylMount(cylLoad(), configuration(4, {}))
+  assert.ok(bar.cylTapRecovery instanceof CylTapRecovery, 'the bar')
+  assert.ok(bar.cylCatcherRecovery instanceof CylTapRecovery, 'and the catcher over the bar')
+})
+
+// [EN] The recovery names a control `<role>:<key>`: the role ends at the first colon, so a row with a colon in its identifier is still that row; the lift names the control that acts.
+// [CN] 补回机制把控件称为 `<role>:<key>`：角色到第一个冒号为止，因此标识符中带冒号的行仍是那一行；动作的是抬起所指的控件。
+test('a row whose key has a colon is chosen by a hold; the lift names the control that acts, not the one the touch began on', (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] })
+  const colon = mount([row('a:b'), row('a'), row('b')])
+  hold(t, colon, 'a:b', 400, 'row')
+  t.mock.timers.tick(200)
+  assert.deepEqual(names(colon), ['choose:a:b'], 'the key is everything after the first colon')
+  const other = mount([row('a'), row('b')])
+  start(other, 'a', 'row'); t.mock.timers.tick(400); end(other, 'b', 'row')
+  t.mock.timers.tick(200)
+  assert.deepEqual(names(other), ['choose:b'], 'the first control is not chosen')
 })

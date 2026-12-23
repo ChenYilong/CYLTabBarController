@@ -148,6 +148,9 @@ Component({
     cyl_openBadgeTags() {
       wx.navigateTo({ url: '/pages/badge-tags/index' });
     },
+    cyl_openSymmetry() {
+      wx.navigateTo({ url: '/pages/symmetry/index' });
+    },
     cyl_openItemPlayground() {
       wx.navigateTo({ url: '/pages/item/index' });
     },

@@ -227,7 +227,8 @@ test('the card keeps its rows while it fades out, and More and this card never s
   assert.equal(b.data.cylCardRows, b.data.cylMoreRows, 'More takes the card over again')
 })
 
-test('a long press on More opens no card and asks for nothing; the callback still fires', (t) => {
+// [EN] As built; to change when the More sheet lands. [CN] 当前的实现；More 弹层落地后将改变。
+test('a long press on More, as built, opens no card and asks for nothing; the callback still fires', (t) => {
   t.mock.timers.enable({ apis: ['setTimeout'] })
   const b = withItems(5, {}, { t1: ITEMS() })
   press(b, moreKey(b))

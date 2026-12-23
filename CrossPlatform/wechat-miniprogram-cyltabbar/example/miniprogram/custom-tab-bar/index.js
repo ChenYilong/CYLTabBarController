@@ -35,7 +35,7 @@ Component({
       // [EN] The configuration's table plus the Objective-C example's tab titles in the example's language.
       // [CN] 配置的本地化表，加上示例语言的 Objective-C 示例 Tab 标题。
       const titles = {};
-      ['Home', 'Refresh', 'Nearby', 'Messages', 'Me', 'Post', 'More', 'Close', 'First item', 'Second item', 'Third item', 'Fourth item', 'New item'].forEach((title) => {
+      ['Home', 'Refresh', 'Nearby', 'Messages', 'Me', 'Post', 'More', 'Close', 'Row 1', 'Row 2', 'Row 3', 'Row 4', 'New item'].forEach((title) => {
         titles[title] = t(title);
       });
       this.setData({ strings: { ...cylConfigurationTable(), ...titles }, rtl: cylIsRightToLeft() });
@@ -252,9 +252,9 @@ Component({
         return configuration;
       }
       const image = (name) => `/shared/objc/${name}.png`;
-      const first = (extra) => ({ identifier: 'first', title: 'First item', image: image('home_normal'), ...extra });
-      const second = (extra) => ({ identifier: 'second', title: 'Second item', image: image('fishpond_normal'), ...extra });
-      const create = { identifier: 'new', title: 'New item', kind: 'create' };
+      const first = (extra) => ({ identifier: 'row1', title: 'Row 1', image: image('home_normal'), ...extra });
+      const second = (extra) => ({ identifier: 'row2', title: 'Row 2', image: image('fishpond_normal'), ...extra });
+      const create = { identifier: 'create', title: 'New item', kind: 'create' };
       const rowsOf = (index) => {
         if (index === 0) {
           return [first()];
@@ -266,8 +266,8 @@ Component({
           return [
             first(),
             second({ image: '' }),
-            { identifier: 'third', title: 'Third item', image: image('message_normal'), showsUnreadDot: true },
-            { identifier: 'fourth', title: 'Fourth item', image: image('account_normal') },
+            { identifier: 'row3', title: 'Row 3', image: image('message_normal'), showsUnreadDot: true },
+            { identifier: 'row4', title: 'Row 4', image: image('account_normal') },
             create,
           ];
         }

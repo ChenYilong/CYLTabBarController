@@ -2,11 +2,11 @@
  * [EN] PlusButton symmetry (docs/PlusButton-Symmetry.md, rules 0 to 3) for the Mini Program: the two layout functions
  *      (src/cyl-tab-bar/cyl_plus_layout.js) against the shared case table docs/PlusButton-Symmetry-Cases.json (version 2), the
  *      default and parse of the key `CYLPlusButtonKeepsItemsSymmetric`, and the reader of the configuration. With false the answers
- *      are the previous release's (test/fixtures/plus_index_previous_release.json, made from the base commit 272a6abf1).
+ *      are the previous release's (test/fixtures/plus_index_previous_release.json, made from the base commit e927d86ed).
  *      Node only: no wx. Run: `npm test`.
  * [CN] Mini Program 的 PlusButton 对称（docs/PlusButton-Symmetry.md，规则 0 至 3）：两个布局函数（src/cyl-tab-bar/cyl_plus_layout.js）
  *      对照共用用例表 docs/PlusButton-Symmetry-Cases.json（版本 2）、键 `CYLPlusButtonKeepsItemsSymmetric` 的默认值与解析，以及
- *      配置读取器。值为 false 时答案与上一个版本相同（test/fixtures/plus_index_previous_release.json，由基准提交 272a6abf1 生成）。
+ *      配置读取器。值为 false 时答案与上一个版本相同（test/fixtures/plus_index_previous_release.json，由基准提交 e927d86ed 生成）。
  *      仅 Node：不使用 wx。运行：`npm test`。
  */
 const test = require('node:test')

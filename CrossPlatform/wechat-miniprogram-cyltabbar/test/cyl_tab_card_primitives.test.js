@@ -55,10 +55,12 @@ test('the check mark: drawn by its own rule, 4 by 8.5 turned 45 degrees, with th
   const box = declarations(CSS, '.cyl-card-check')
   assert.deepEqual([box.width, box.height, box['margin-inline-start'], box['margin-inline-end']], ['9.6px', '9.6px', '20.95px', '2.95px'])
   assert.equal(box.flex, 'none')
+  assert.equal(box.position, 'relative', 'the mark is placed against its own box')
 })
 
 test('the dot is a circle; the create icon draws its plus with two centred bars', () => {
   assert.equal(declarations(CSS, '.cyl-card-dot')['border-radius'], '50%')
+  assert.equal(declarations(CSS, '.cyl-card-dot').position, 'relative')
   for (const part of ['.cyl-card-create::before', '.cyl-card-create::after']) {
     const bar = declarations(CSS, part)
     assert.equal(bar.content, "''", part)

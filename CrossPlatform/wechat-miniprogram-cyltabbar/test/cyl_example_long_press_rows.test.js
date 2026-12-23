@@ -14,7 +14,7 @@ const path = require('node:path')
 
 const { exampleBar, EXAMPLE } = require('./helpers/cyl_example_bar')
 
-const GENERIC = ['First item', 'Second item', 'Third item', 'Fourth item', 'New item']
+const GENERIC = ['Row 1', 'Row 2', 'Row 3', 'Row 4', 'New item']
 const configuration = () => ({
   CYLTabBarControllerTabBarItemsAttributes: ['home', 'city', 'message', 'mine', 'extra'].map((identifier) => ({ CYLTabBarItemIdentifier: identifier })),
   CYLTabBarControllerPlusButton: { CYLTabBarItemIdentifier: 'plus' },
@@ -28,12 +28,25 @@ const summary = (list) => list.map((row) => `${row.title}${row.image || row.kind
 
 test('the rows per tab: 1, 2 with a dot, 5 with one without an image, a dot and a create row; the plus button 2; the others have images', () => {
   const { tabs, plus } = rows()
-  assert.deepEqual(summary(tabs[0]), ['First item'])
-  assert.deepEqual(summary(tabs[1]), ['First item (dot)', 'Second item'])
-  assert.deepEqual(summary(tabs[2]), ['First item', 'Second item (no image)', 'Third item (dot)', 'Fourth item', 'New item (create)'])
-  assert.deepEqual(summary(plus), ['First item', 'New item (create)'])
-  assert.deepEqual(summary(tabs[3]), ['First item', 'Second item (dot)', 'New item (create)'])
-  assert.deepEqual(summary(tabs[4]), ['First item', 'Second item (dot)', 'New item (create)'])
+  assert.deepEqual(summary(tabs[0]), ['Row 1'])
+  assert.deepEqual(summary(tabs[1]), ['Row 1 (dot)', 'Row 2'])
+  assert.deepEqual(summary(tabs[2]), ['Row 1', 'Row 2 (no image)', 'Row 3 (dot)', 'Row 4', 'New item (create)'])
+  assert.deepEqual(summary(plus), ['Row 1', 'New item (create)'])
+  assert.deepEqual(summary(tabs[3]), ['Row 1', 'Row 2 (dot)', 'New item (create)'])
+  assert.deepEqual(summary(tabs[4]), ['Row 1', 'Row 2 (dot)', 'New item (create)'])
+})
+
+// [EN] The rows of the acceptance table of docs/Tab-Card.md, by identifier and title: other platforms' demos must supply the same ones.
+// [CN] docs/Tab-Card.md 验收表中的行（标识与标题）：其他平台的演示必须提供相同的行。
+test('the identifiers and titles are those of the acceptance table: row1 to row4 and create', () => {
+  const { tabs, plus } = rows()
+  const pairs = (list) => list.map((row) => [row.identifier, row.title, row.kind === 'create' ? 'create' : 'normal'])
+  assert.deepEqual(pairs(tabs[0]), [['row1', 'Row 1', 'normal']])
+  assert.deepEqual(pairs(tabs[1]), [['row1', 'Row 1', 'normal'], ['row2', 'Row 2', 'normal']])
+  assert.deepEqual(pairs(tabs[2]), [['row1', 'Row 1', 'normal'], ['row2', 'Row 2', 'normal'], ['row3', 'Row 3', 'normal'], ['row4', 'Row 4', 'normal'], ['create', 'New item', 'create']])
+  assert.deepEqual(pairs(plus), [['row1', 'Row 1', 'normal'], ['create', 'New item', 'create']])
+  assert.deepEqual(tabs[1].map((row) => Boolean(row.showsUnreadDot)), [true, false], 'row1 of the second tab has the dot')
+  assert.deepEqual(tabs[2].map((row) => [Boolean(row.image), Boolean(row.showsUnreadDot)]), [[true, false], [false, false], [true, true], [true, false], [false, false]], 'row2 has no icon, row3 the dot')
 })
 
 test('every row has an identifier (unique in its list), every normal row but one has an image the example ships, and the titles are generic', () => {

@@ -622,10 +622,10 @@ function cylOffsetText(value) {
 }
 
 /**
- * [EN] The rows of the long press card of a tab or the plus button (key `CYLTabBarItemLongPressItems`, the older `longPressItems` stays an alias and the
+ * [EN] The rows of the long press card of a tab or the plus button (key `CYLTabBarItemLongPressItems`, the alias `longPressItems` is also read and the
  *      key wins when both are set; docs/Tab-Card.md "Item model"): the plain objects with an identifier and a title (strings, empty ones too), in order; a row lacking either is dropped. The title is localized as a tab's, the image resolved as a tab's; `kind` is 'create' or else 'normal'; `enabled` is
  *      true unless false. Anything that is no list leaves no row (an index-keyed object counts as a list, as the base library hands nested arrays over).
- * [CN] Tab 或 PlusButton 的长按卡片的行（`longPressItems`，docs/Tab-Card.md「Item model」）：带标题的普通对象，按顺序保留。标题与 Tab 一样本地化，
+ * [CN] Tab 或 PlusButton 的长按卡片的行（键为 `CYLTabBarItemLongPressItems`，别名 `longPressItems` 同样会被读取，两者同时设置时以键为准；docs/Tab-Card.md「Item model」）：带 identifier 与 title 的普通对象（字符串，空字符串也算），按顺序保留，缺少其一的行被丢弃。标题与 Tab 一样本地化，
  *      图片与 Tab 一样解析；`kind` 为 'create' 否则为 'normal'；除非为 false，`enabled` 为 true。不是列表的值不产生任何行（以索引为键的对象算作列表，基础库会这样传递嵌套数组）。
  */
 function cylLongPressItems(value, environment) {

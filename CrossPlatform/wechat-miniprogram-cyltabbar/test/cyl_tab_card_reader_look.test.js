@@ -54,8 +54,12 @@ test('the long press card is no expansion of More', (t) => {
 
 test('the pressed look of a tab is off while a card is open: the item takes `cardOpen` and the bar hands it the open state', () => {
   const item = wxml.find(itemTree, (node) => 'hover-class' in node.attrs)
-  assert.match(item.attrs['hover-class'], /cardOpen/, 'the hover class depends on the card')
-  assert.match(item.attrs['hover-class'], /none/)
+  assert.equal(item.attrs['hover-class'], "{{cardOpen ? 'none' : 'cyl-item-pressed'}}", 'no pressed look while a card is open, the pressed class else')
+  assert.equal(item.attrs['hover-stay-time'], '120', 'the pressed look stays 120 ms after the finger lifts, so a quick tap shows it')
+  const style = require('node:fs').readFileSync(path.join(DIR, '..', 'cyl-tab-bar-item', 'index.wxss'), 'utf8')
+  assert.match(style, /\.cyl-item-pressed\s*\{/, 'the class the item takes exists')
+  const itemSource = require('node:fs').readFileSync(path.join(DIR, '..', 'cyl-tab-bar-item', 'index.js'), 'utf8')
+  assert.match(itemSource, /cardOpen: \{ type: Boolean, value: false \}/, 'closed by default')
   const slot = wxml.find(barTree, (node) => node.tag === 'cyl-tab-bar-item')
   assert.equal(slot.attrs['card-open'], '{{cylMoreOpen || cylPressOpen}}')
 })

@@ -40,6 +40,7 @@ const BARS = [
   ['pages/pushed/index.wxml', 'cyl-pushed-tab-bar', 'utils/cyl_pushed_page.js', ['select', 'reselect', 'plustap']],
   ['pages/pushed/locked.wxml', 'cyl-pushed-tab-bar', 'utils/cyl_pushed_page.js', ['select', 'reselect', 'plustap']],
   ['pages/glass/index.wxml', 'cyl-gallery-tab-bar', 'pages/glass/index.js', ['select']],
+  ['pages/symmetry/index.wxml', 'cyl-symmetry-tab-bar', 'pages/symmetry/index.js', ['select', 'reselect', 'plustap', 'longpressitem']],
   ['pages/remote-config/index.wxml', 'cyl-remote-tab-bar', 'pages/remote-config/index.js', ['select']],
   ['pages/remote-config-skin/index.wxml', 'cyl-skin-tab-bar', 'pages/remote-config-skin/index.js', ['select']],
 ]
@@ -97,16 +98,36 @@ test('every wx.switchTab of the example bar shows why WeChat refused it', () => 
 })
 
 test('the long press handler ignores a native longpress and names More by its title', () => {
-  const source = read('custom-tab-bar/index.js')
-  const body = /cylOnLongPress\(event\) \{([\s\S]*?)\n    \},/.exec(source)[1]
-  assert.match(body, /identifier !== undefined/, 'More\'s identifier is an empty string: only undefined is a native event')
-  assert.doesNotMatch(body, /!event\.detail\.identifier/)
-  assert.match(body, /isMore/)
+  const toasts = []
+  global.wx = { showToast: (options) => toasts.push(options.title) }
+  global.getApp = () => ({ globalData: { cylTabBarState: { longPressEnabled: true } } })
+  let definition
+  global.Component = (value) => { definition = value }
+  const stubs = {
+    '../utils/cyl_demo_configuration': { cylDemoConfiguration: () => ({}) },
+    '../utils/cyl_demo_skins': { cylEffectiveSkin: () => ({}) },
+    '../utils/cyl_demo_localization': { t: (key) => key, cylConfigurationTable: () => ({}), cylIsRightToLeft: () => false },
+    '../shared/symbols': {},
+  }
+  const module = { exports: {} }
+  new Function('require', 'module', 'exports', read('custom-tab-bar/index.js'))((name) => stubs[name], module, module.exports)
+  delete global.Component
+  const handler = definition.methods.cylOnLongPress
+  const press = (detail) => handler({ detail })
+  press({ identifier: undefined, index: 1 })
+  assert.deepEqual(toasts, [], 'a native longpress that bubbles from a slot has no identifier: no toast')
+  press({ identifier: 'home', isMore: false, title: 'Home' })
+  press({ identifier: '', isMore: true, title: 'More' })
+  assert.deepEqual(toasts, ['home', 'More'], 'a tab shows its identifier, More (an empty identifier, no falsy test) its title')
+  global.getApp = () => ({ globalData: { cylTabBarState: { longPressEnabled: false } } })
+  press({ identifier: 'home', isMore: false })
+  assert.equal(toasts.length, 2, 'the switch is off: nothing')
+  delete global.getApp
 })
 
 test('the example strings have a row for More and for each row title the example adds, in every table it owns', () => {
   const strings = require('../example/miniprogram/utils/cyl_demo_strings')
-  ;['More', 'Close', 'First item', 'Second item', 'New item'].forEach((key) => {
+  ;['More', 'Close', 'Row 1', 'Row 2', 'New item'].forEach((key) => {
     assert.equal(strings.en[key], key, `en ${key}`)
     ;['zh-Hans', 'zh-Hant'].forEach((language) => assert.ok(strings[language][key] && strings[language][key] !== key, `${language} ${key}`))
   })

@@ -1,6 +1,6 @@
 /**
  * [EN] The Mini Program bar with PlusButton symmetry (docs/PlusButton-Symmetry.md): the slots of the bar (tabs, the plus button at the layout's
- *      index, a "More" as the last slot when tabs fold), the dot, the selected state, the popup (open, choose, close), the shared selection of the
+ *      index, a "More" as the last slot when tabs fold), the dot, the selected state, the card (open, choose, close), the shared selection of the
  *      bars of other tab pages, and the same slots as the previous release with `CYLPlusButtonKeepsItemsSymmetric` false. In the fake runtime of
  *      the other bar tests: data and events, no layout (the widths: cyl_tab_bar_centering.test.js; the plus button against the bar's centre in pixels:
  *      example/test-ui, run in DevTools). Run: `npm test`.
@@ -141,7 +141,7 @@ test('the card lists the folded tabs with icon, title and badge, and the labels 
   assert.equal(visible.accessibilityLabel, 'Tab 0')
 })
 
-test('tapping More opens the popup and changes no selection; tapping it again closes it', () => {
+test('tapping More opens the card and changes no selection; tapping it again closes it', () => {
   const b = bar(5, {})
   tap(b, moreKey(b))
   assert.equal(b.data.cylMoreOpen, true)
@@ -151,7 +151,8 @@ test('tapping More opens the popup and changes no selection; tapping it again cl
   assert.equal(b.data.cylMoreOpen, false)
 })
 
-test('a long press on More is no long press of a tab: no card, no rows (see cyl_tab_bar_more_hold.test.js for its event)', (t) => {
+// [EN] As built; to change when the More sheet lands. [CN] 当前的实现；More 弹层落地后将改变。
+test('a long press on More, as built, is no long press of a tab: no card, no rows (see cyl_tab_bar_more_hold.test.js for its event)', (t) => {
   t.mock.timers.enable({ apis: ['setTimeout'] })
   const b = bar(5, {}, undefined, undefined, { defer: true })
   b.cylOnTouchStart({ currentTarget: { dataset: { key: moreKey(b) } } })
@@ -160,7 +161,7 @@ test('a long press on More is no long press of a tab: no card, no rows (see cyl_
   b.cylOnTouchEnd()
 })
 
-test('choosing a row selects the folded tab with the event of a tap and closes the popup', () => {
+test('choosing a row selects the folded tab with the event of a tap and closes the card', () => {
   const b = bar(5, {})
   tap(b, moreKey(b))
   b.cylOnCardChoose({ detail: { key: 't4' } }); b.cylOnCardClosed()

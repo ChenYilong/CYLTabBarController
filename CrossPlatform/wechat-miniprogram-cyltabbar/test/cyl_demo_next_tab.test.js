@@ -45,4 +45,7 @@ test('the row shows the bar\'s selectedIndex property (tab order, the plus butto
   b.cylSelectIdentifier('t0')
   assert.deepEqual(cylDemoSelection(slots(b), b.data.selectedIndex), { selectedIndex: 0, indexWithoutPlus: 0, title: 'Tab 0' })
   assert.deepEqual(cylDemoSelection([{ key: 't0', title: 'A', selected: false }], -1), { selectedIndex: '-', indexWithoutPlus: '-', title: '-' }, 'nothing selected')
+  const plusPage = [{ key: 't0', title: 'A', selected: false }, { key: 'plus', isPlusButton: true, title: 'Plus', selected: true }]
+  assert.deepEqual(cylDemoSelection(plusPage, 1), { selectedIndex: 1, indexWithoutPlus: '-', title: 'Plus' }, 'the page of the plus button is selected: its title, no tab index')
+  assert.equal(cylDemoSelection([{ key: 't0', title: 'A', selected: false }, { key: 'plus', isPlusButton: true, title: 'Plus', selected: false }], -1).title, '-', 'the plus button is not selected')
 })

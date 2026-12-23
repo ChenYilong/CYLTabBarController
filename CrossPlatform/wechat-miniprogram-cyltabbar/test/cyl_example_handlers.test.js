@@ -85,8 +85,8 @@ test('the long press handler does nothing while the Home switch is off', () => {
 test('a chosen row shows the row and the tab it belongs to', () => {
   try {
     const { bar, calls } = mount()
-    bar.cylOnLongPressItem({ detail: { identifier: 'home', itemIdentifier: 'first' } })
+    bar.cylOnLongPressItem({ detail: { identifier: 'home', itemIdentifier: 'row1' } })
     bar.cylOnLongPressItem({})
-    assert.deepEqual(calls.toasts, ['first (home)'])
+    assert.deepEqual(calls.toasts, ['row1 (home)'])
   } finally { cleanup() }
 })

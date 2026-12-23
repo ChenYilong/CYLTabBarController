@@ -111,7 +111,7 @@
 
 | 中文 | English |
 |:---|:---|
-| 见右列。 | Score of the component API: every property, event and method of `cyl-tab-bar` (package `cyl-tab-bar-controller-miniprogram`) and of its sub-dependency `cyl-lottie` (package `cyl-animated-item-lottie-miniprogram`), checked in the example in WeChat DevTools (screenshot number below, or a check made through the agent skill `wechatide`'s `automation_evaluate` and its result) or in the Node tests. Score = 100 × verified / total: **100 / 100** (48 of 48). |
+| 见右列。 | Score of the component API: every property, event and method of `cyl-tab-bar` (package `cyl-tab-bar-controller-miniprogram`) and of its sub-dependency `cyl-lottie` (package `cyl-animated-item-lottie-miniprogram`), checked in the example in WeChat DevTools (screenshot number below, or a check made through the agent skill `wechatide`'s `automation_evaluate` and its result) or in the Node tests. Score = 100 × verified / total: **100 / 100** (48 of 48); the rows without a tick (implemented, not verified on a device) are outside the score. |
 
 | API | 类型 / Kind | 验证 / Verified |
 |:---|:---|:---|
@@ -126,6 +126,9 @@
 | `select` | 事件 / event | ✅ 02（route `pages/web/index`） |
 | `reselect` | 事件 / event | ✅ evaluate：再次点击 Home 得到 / tapping Home again gave `["reselect"]` |
 | `plustap` | 事件 / event | ✅ 15（PlusButton 没有页面 / without a page） |
+| `longpress` | 事件 / event | 已实现，只在微信开发者工具模拟器中运行，未在真机上验证 / implemented, run in the WeChat DevTools simulator only, unverified on a device |
+| `doubletap` | 事件 / event | 已实现，只有 Node 测试，未在模拟器和真机上运行 / implemented, covered by Node tests only, not run in the simulator, unverified on a device |
+| `longpressitem` | 事件 / event | 已实现，只在微信开发者工具模拟器中运行，未在真机上验证 / implemented, run in the WeChat DevTools simulator only, unverified on a device |
 | `loginrequired` | 事件 / event | ✅ 10（route 仍为 / stays `pages/home/index`） |
 | `cylSelectIdentifier` | 方法 / method | ✅ 测试 / test（同 `selectedIdentifier` / as `selectedIdentifier`） |
 | `cylShowBadgeValue` | 方法 / method | ✅ 03（3）、09（99+） |

@@ -1,6 +1,6 @@
 {
-  "madeFrom": "272a6abf1 (src/cyl-tab-bar/cyl_configuration.js and index.js at the base, before the symmetry change)",
-  "how": "git archive 272a6abf1 CrossPlatform/wechat-miniprogram-cyltabbar/src, then a script that calls cylReadConfiguration (index) and renders the component in the fake runtime (bar). requestedIndex values as in docs/PlusButton-Symmetry-Cases.json: absent, first 0, middle floor(n/2), last n, beyond n+1, negative -1. The plus page does not change the index (checked in the script).",
+  "madeFrom": "e927d86ed (src/cyl-tab-bar/cyl_configuration.js and index.js at the base, before the symmetry change)",
+  "how": "git archive e927d86ed CrossPlatform/wechat-miniprogram-cyltabbar/src, then a script that calls cylReadConfiguration (index) and renders the component in the fake runtime (bar). requestedIndex values as in docs/PlusButton-Symmetry-Cases.json: absent, first 0, middle floor(n/2), last n, beyond n+1, negative -1. The plus page does not change the index (checked in the script).",
   "index": {
     "0": {
       "absent": 0,

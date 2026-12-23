@@ -69,8 +69,8 @@ function cardLayout({ windowWidth, windowHeight, safeLeft = 0, safeRight = 0, sa
     // [EN] The distance from the window's bottom edge: the card is placed by `bottom`, so rows that grow upward need no second pass. [CN] 距窗口下边缘的距离：卡片按 `bottom` 定位，因此向上增高的行不需要第二遍计算。
     bottomInset: windowHeight - bottom,
     maxHeight,
-    // [EN] False when there is no room at all (a bar at the top): no card opens. [CN] 完全没有空间（TabBar 在顶部）时为 false：不打开卡片。
-    hasRoom: height > 0,
+    // [EN] False when there is no room at all (a bar at the top, or a window narrower than the insets): no card opens. [CN] 完全没有空间（TabBar 在顶部，或窗口窄于边距）时为 false：不打开卡片。
+    hasRoom: height > 0 && width > 0,
     scrolls: natural > maxHeight,
     radius: Math.min(CARD.circularRadius, height / 2),
     // [EN] The bottom corner the open animation grows from, as the offset from the card's left edge: the right one when the middle of the control

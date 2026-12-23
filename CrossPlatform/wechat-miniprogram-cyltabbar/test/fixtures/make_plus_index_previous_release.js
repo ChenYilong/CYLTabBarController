@@ -1,6 +1,6 @@
 // [EN] Makes test/fixtures/plus_index_previous_release.json: the previous release's plus button index and slot keys, read from the
 //      code of the base commit (the release before PlusButton symmetry), not written by hand.
-//        git archive 272a6abf1 CrossPlatform/wechat-miniprogram-cyltabbar/src | tar -x -C <dir>
+//        git archive e927d86ed CrossPlatform/wechat-miniprogram-cyltabbar/src | tar -x -C <dir>
 //        node test/fixtures/make_plus_index_previous_release.js <dir>   (the output is the fixture without its two text fields)
 // [CN] 生成 test/fixtures/plus_index_previous_release.json：上一个版本（PlusButton 对称之前）的 PlusButton 索引与槽位 key，
 //      由基准提交的代码读出，而不是手写。用法见上（输出为去掉两个说明字段的 fixture）。

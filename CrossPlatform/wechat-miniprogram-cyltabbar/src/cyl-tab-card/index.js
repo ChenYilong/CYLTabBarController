@@ -1,11 +1,11 @@
 /**
- * [EN] cyl-tab-card: the one card of the library (docs/Tab-Card.md), shown for "More" and, later, for a long press on a tab. It draws a
+ * [EN] cyl-tab-card: the one card of the library (docs/Tab-Card.md), shown for a long press on a tab or the plus button and, as built, for a tap on "More" (to be replaced by the More sheet). It draws a
  *      veil over the page (below the bar, which stays crisp) and a card of rows above the bar, placed by `cardLayout` from the pressed
  *      control's rectangle: centred on it, clamped into the margins, its bottom edge 10 above the control. It has no state of its own about
  *      the app: the owner sets `open`, `anchor`, `metrics` and `items`, and gets `choose` ({key}) and `close`. On close it stays mounted for
  *      the 150 ms fade and then reports `closed`. The colours come from the mode (`cardTheme`; the card is opaque in every style), never from the tab titles. Reduce Motion cannot be
  *      read in a Mini Program, so the open animation always scales (0.96 to 1) and fades.
- * [CN] cyl-tab-card：库内唯一的卡片（docs/Tab-Card.md），用于「More」，之后也用于长按 Tab。它在页面上绘制遮罩（位于 TabBar 之下，TabBar
+ * [CN] cyl-tab-card：库内唯一的卡片（docs/Tab-Card.md），用于长按 Tab 或 PlusButton，以及（当前的实现）点击「More」（将由 More 弹层取代）。它在页面上绘制遮罩（位于 TabBar 之下，TabBar
  *      保持清晰），并在 TabBar 之上绘制行卡片，按 `cardLayout` 根据被按控件的矩形定位：以控件为中心、限制在边距之内、下边缘位于控件之上 10。
  *      它自己不保存应用状态：所有者设置 `open`、`anchor`、`metrics` 与 `items`，并收到 `choose`（{key}）与 `close`。关闭时保持挂载 150 ms 以完成淡出。
  *      颜色来自模式（`cardTheme`；卡片在所有样式下都不透明），绝不来自 Tab 标题。小程序无法读取「减弱动态效果」，因此打开动画始终是缩放（0.96 到 1）加淡入。
@@ -46,7 +46,7 @@ Component({
     items: { type: Array, value: [] },
     /** [EN] The page runs right to left: rows mirror, the geometry stays physical. [CN] 页面从右到左：行镜像，几何保持物理坐标。 */
     rtl: { type: Boolean, value: false },
-    /** [EN] Dark mode of the bar's style. [CN] TabBar 样式的深色模式。 */
+    /** [EN] Dark mode of the card: the system theme or the app-wide forced style, never a skin's own style. [CN] 卡片的深色模式：系统主题或全局强制样式，从不取皮肤自己的样式。 */
     isDark: { type: Boolean, value: false },
     /** [EN] The name of the Close button that only a screen reader reaches (the localised "Close"). [CN] 只有读屏能触及的关闭按钮的名称（本地化的「Close」）。 */
     closeLabel: { type: String, value: 'Close' },
@@ -82,7 +82,7 @@ Component({
     detached() {
       this.cylDetached = true;
       clearTimeout(this.cylCloseTimer);
-      this.cylTapRecovery.abort();
+      this.cylTapRecovery.dispose();
     },
   },
 
@@ -101,6 +101,8 @@ Component({
         // [EN] No room at all (a bar at the top): no card opens; the owner is told so it drops its open state. [CN] 完全没有空间（TabBar 在顶部）：不打开卡片，并通知所有者放弃打开状态。
         this.triggerEvent('close', {});
       } else if (this.data.mounted && !this.data.closing) {
+        // [EN] A touch that was on this card ends with it: a lift that reaches the card when it opens again belongs to no touch of it. [CN] 在此卡片上的触摸随它一起结束：卡片再次打开时到达的抬起不属于它的任何触摸。
+        this.cylTapRecovery.abort();
         this.setData({ closing: true });
         // [EN] Gone: the owner acts on a choice only now (docs/Tab-Card.md, "the card closes, then the row acts"). [CN] 已消失：所有者此时才执行所做的选择（docs/Tab-Card.md「the card closes, then the row acts」）。
         this.cylCloseTimer = setTimeout(() => {
@@ -210,30 +212,41 @@ Component({
      * [CN] 真实的 tap 到了：这次触摸无需补回。若它紧跟在已执行的补回之后，则返回 true，此时它不做任何事。
      */
     cylRealTapIsNoop(event) {
-      return Boolean(event && event.type === 'tap' && !event.recovered && this.cylTapRecovery && this.cylTapRecovery.tap());
+      return Boolean(event && event.type === 'tap' && !event.recovered && this.cylTapRecovery && this.cylTapRecovery.tap(this.cylControl(event)));
     },
 
-    /** [EN] The recovered tap of the control with `key`: the veil and Close close the card, a row is chosen. [CN] 补回的 `key` 控件的 tap：遮罩与 Close 关闭卡片，行被选择。 */
-    cylRecoveredTap(key) {
-      const event = { type: 'tap', recovered: true, currentTarget: { dataset: { key } } };
-      if (key === 'veil' || key === 'close') {
-        this.cylOnVeil(event);
-      } else {
+    /**
+     * [EN] What the recovery calls a control: `<role>:<key>`, the role (`veil`, `close` or `row`) from `data-role` and the key from `data-key`, so a row named like the
+     *      veil is still a row. [CN] 补回机制对控件的称呼：`<role>:<key>`，角色（`veil`、`close` 或 `row`）取自 `data-role`，key 取自 `data-key`，因此与遮罩同名的行仍是行。
+     */
+    cylControl(event) {
+      const dataset = event && event.currentTarget && event.currentTarget.dataset;
+      return dataset ? `${dataset.role || 'row'}:${dataset.key}` : undefined;
+    },
+
+    /** [EN] The recovered tap of a control: the veil and Close close the card, a row is chosen. [CN] 补回的控件的 tap：遮罩与 Close 关闭卡片，行被选择。 */
+    cylRecoveredTap(control) {
+      const split = control.indexOf(':');
+      const role = control.slice(0, split);
+      const event = { type: 'tap', recovered: true, currentTarget: { dataset: { role, key: control.slice(split + 1) } } };
+      if (role === 'row') {
         this.cylOnRow(event);
+      } else {
+        this.cylOnVeil(event);
       }
     },
 
     /** [EN] A touch begins on a control of the card. [CN] 触摸在卡片的控件上开始。 */
     cylOnTouchStart(event) {
       if (!this.cylDetached && this.cylTapRecovery) {
-        this.cylTapRecovery.begin(event.currentTarget.dataset.key);
+        this.cylTapRecovery.begin(this.cylControl(event));
       }
     },
 
     /** [EN] The touch ends on the control it began on. [CN] 触摸在它开始的控件上结束。 */
     cylOnTouchEnd(event) {
       if (!this.cylDetached && this.cylTapRecovery) {
-        this.cylTapRecovery.end(event && event.currentTarget ? event.currentTarget.dataset.key : undefined);
+        this.cylTapRecovery.end(event && event.currentTarget ? this.cylControl(event) : undefined);
       }
     },
 

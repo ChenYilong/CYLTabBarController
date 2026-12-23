@@ -2,7 +2,7 @@
  * [EN] The wiring of the bar's template (index.wxml), checked against the component's real data: the repo has no WXML renderer, so the
  *      template is parsed (test/helpers/wxml.js) and every name it reads must exist: data keys and properties of the component, and for a
  *      loop over `cylSlots` the fields the component really puts in a slot. A misspelt branch (`item.isMoreX`) or list (`cylMoreRowsX`)
- *      drew an empty slot or an empty popup and no test noticed. Run: `npm test`.
+ *      drew an empty slot or an empty card and no test noticed. Run: `npm test`.
  * [CN] TabBar 模板（index.wxml）的接线，对照组件的真实数据检查：仓库没有 WXML 渲染器，所以解析模板（test/helpers/wxml.js），
  *      它读取的每个名字都必须存在：组件的数据键与属性，对 `cylSlots` 的循环则是组件真正放进槽位的字段。拼错的分支（`item.isMoreX`）或列表
  *      （`cylMoreRowsX`）会绘制空槽位或空弹层，而之前没有测试发现。

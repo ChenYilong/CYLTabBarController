@@ -50,14 +50,14 @@ const card = () => cardMount(cardLoad(), {
   items: [{ key: 'a', title: 'First item', image: 'a.png', kind: 'normal', enabled: true }],
 })
 const names = (c) => c.events.map((event) => event.name)
-const at = (key) => ({ currentTarget: { dataset: { key } } })
+const at = (key) => ({ currentTarget: { dataset: { key, role: key === 'veil' || key === 'close' ? key : 'row' } } })
 
 test('a late real tap on the veil does not close the card a second time', (t) => {
   t.mock.timers.enable({ apis: ['setTimeout'] })
   const c = card()
   c.cylOnTouchStart(at('veil')); t.mock.timers.tick(400); c.cylOnTouchEnd(at('veil')); t.mock.timers.tick(60)
   assert.deepEqual(names(c), ['close'])
-  c.cylOnVeil({ type: 'tap', currentTarget: { dataset: { key: 'veil' } } })
+  c.cylOnVeil({ type: 'tap', ...at('veil') })
   assert.deepEqual(names(c), ['close'], 'the late tap is a no-op')
 })
 

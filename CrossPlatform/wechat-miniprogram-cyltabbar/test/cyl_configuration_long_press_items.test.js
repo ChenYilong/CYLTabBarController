@@ -73,6 +73,23 @@ test('the key is `CYLTabBarItemLongPressItems` on a tab and on the plus button; 
   assert.deepEqual(model.plusButton.longPressItems.map((row) => row.identifier), ['p'])
 })
 
+// [EN] A key that is set to null is set: it wins over the alias and leaves no row; a dot needs the value true, not a truthy word.
+// [CN] 设为 null 的键也算已设置：它优先于别名，并且不产生任何行；圆点要求值为 true，而不是其他看似为真的词。
+test('a null key wins over the alias and leaves no row; showsUnreadDot is a dot only when it is true', () => {
+  const model = cylReadConfiguration({
+    CYLTabBarControllerTabBarItemsAttributes: [
+      { CYLTabBarItemIdentifier: 'a', CYLTabBarItemTitle: 'A', CYLTabBarItemLongPressItems: null, longPressItems: [{ identifier: 'alias', title: 'Alias' }] },
+    ],
+  })
+  assert.deepEqual(model.items[0].longPressItems, [])
+  const rows = read([
+    { identifier: 'yes', title: 'Yes', showsUnreadDot: 'yes' },
+    { identifier: 'one', title: 'One', showsUnreadDot: 1 },
+    { identifier: 'true', title: 'True', showsUnreadDot: true },
+  ]).items[0].longPressItems
+  assert.deepEqual(rows.map((row) => [row.identifier, row.showsUnreadDot]), [['yes', false], ['one', false], ['true', true]])
+})
+
 test('a row whose title is an empty string is kept (the title only has to be a string); a title that is no string leaves no row', () => {
   const rows = read([{ identifier: 'blank', title: '' }, { identifier: 'no' }, { identifier: 'num', title: 5 }, { identifier: 'ok', title: 'Ok' }]).items[0].longPressItems
   assert.deepEqual(rows.map((row) => [row.identifier, row.title]), [['blank', ''], ['ok', 'Ok']])

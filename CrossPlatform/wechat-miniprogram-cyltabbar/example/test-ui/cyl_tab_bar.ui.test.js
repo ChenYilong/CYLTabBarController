@@ -561,7 +561,8 @@ async function cylTapElement(selector, wait = CYL_SETTLE_MS) {
       // [EN] A row of a section shown as a tag list (utils/cyl_demo_tags.js) is a tag of that list: the tag is tapped, the
       //      section expanded first when the tag is folded away. [CN] 以 TagList 显示的分组中的行是该列表的一个 Tag：点击该 Tag；
       //      Tag 被折叠时先展开分组。
-      const rowId = /^\.cyl-home-row\[data-id="([^"]+)"\]$/.exec(selector);
+      // [EN] The quote is written \x22 so the syntax guard, which blanks string literals, does not read the pattern as one. [CN] 引号写成 \x22，使会清除字符串字面量的语法检查不会把该正则当成字符串。
+      const rowId = /^\.cyl-home-row\[data-id=\x22([^\x22]+)\x22\]$/.exec(selector);
       if (!element && rowId) {
         const found = await miniProgram.evaluate((id) => {
           const sections = getCurrentPages().pop().data.sections;
@@ -1185,6 +1186,54 @@ test('the plus button is at the bar centre within 1 px, also with long titles an
     assert.ok(long.offset <= 1 && long.spread <= 1, `centred with long titles, hidden ${hidden}: ${JSON.stringify(long)}`);
   }
   await restore();
+  await miniProgram.reLaunch('/pages/home/index');
+  await cylSleep(CYL_SETTLE_MS * 2);
+});
+
+// [EN] The long press card on the real runtime (docs/Tab-Card.md, "Accessibility": the test ids): a long press on Home mounts the card with the row `row1` whose test id is
+//      `cyl.tabCard.row.row1` (the template binds it as `data-id`, pinned in test/cyl_tab_card_titles_ids.test.js); choosing the row (the handler a finger reaches) closes the card and
+//      reports the row once (`row1 (home)` in the toast). The simulator answers no selector query inside the card (the query never returns), so the nodes are not measured here.
+// [CN] 真实运行时中的长按卡片（docs/Tab-Card.md「Accessibility」：测试 id）：长按 Home 挂载卡片，其行 `row1` 的测试 id 为 `cyl.tabCard.row.row1`（模板绑定为 `data-id`，
+//      由 test/cyl_tab_card_titles_ids.test.js 固定）；选择该行（手指会到达的处理函数）关闭卡片并只报告该行一次（Toast 中的 `row1 (home)`）。模拟器对卡片内的选择器查询不返回，故此处不测量节点。
+test('the long press card carries its row test id in its data, and a chosen row is reported once (docs/Tab-Card.md)', async () => {
+  await miniProgram.switchTab('/pages/home/index');
+  await cylSleep(CYL_SETTLE_MS);
+  await cylSetState({ longPressEnabled: true });
+  const pressed = await miniProgram.evaluate(() => new Promise((resolve) => {
+    const pages = getCurrentPages();
+    const bar = pages[pages.length - 1].getTabBar().selectComponent('#cyl-tab-bar');
+    const touch = { currentTarget: { dataset: { key: 'home' } } };
+    bar.cylOnTouchStart(touch);
+    setTimeout(() => {
+      bar.cylOnTouchEnd(touch);
+      setTimeout(() => {
+        const card = bar.selectComponent('#cyl-more-card');
+        resolve({ open: bar.data.cylPressOpen, mounted: card.data.mounted, keys: card.data.rows.map((row) => row.key), ids: card.data.rows.map((row) => row.testId) });
+      }, 400);
+    }, 800);
+  }));
+  assert.equal(pressed.open, true, 'the long press opened the card');
+  assert.equal(pressed.mounted, true, 'the card is mounted');
+  assert.deepEqual(pressed.ids, ['cyl.tabCard.row.row1'], 'the row carries its test id');
+  assert.deepEqual(pressed.keys, ['press-0'], 'Home has one row');
+  const chosen = await miniProgram.evaluate((key) => new Promise((resolve) => {
+    const pages = getCurrentPages();
+    const bar = pages[pages.length - 1].getTabBar().selectComponent('#cyl-tab-bar');
+    const card = bar.selectComponent('#cyl-more-card');
+    const toasts = [];
+    const showToast = wx.showToast;
+    wx.showToast = (options) => { toasts.push(options.title); };
+    const row = { type: 'tap', currentTarget: { dataset: { role: 'row', key } } };
+    card.cylOnRow(row);
+    card.cylOnRow(row);
+    setTimeout(() => {
+      wx.showToast = showToast;
+      resolve({ open: bar.data.cylPressOpen, toasts });
+    }, 700);
+  }), pressed.keys[0]);
+  assert.equal(chosen.open, false, 'the card is gone');
+  assert.deepEqual(chosen.toasts, ['row1 (home)'], 'the row is reported once');
+  await cylSetState({ longPressEnabled: false });
   await miniProgram.reLaunch('/pages/home/index');
   await cylSleep(CYL_SETTLE_MS * 2);
 });

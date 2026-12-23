@@ -1,6 +1,6 @@
 /**
  * [EN] Defects of the first version of "More" (each reproduced): the `tabBarHidden` property did not close the
- *      popup, a stale long press swallowed the next tap on a row, and the folded-tab code of `cylDetail` and `cylPlayTapAnimation` ran in
+ *      card, a stale long press swallowed the next tap on a row, and the folded-tab code of `cylDetail` and `cylPlayTapAnimation` ran in
  *      no test (the harness stubbed the three methods around it). These tests run with the real methods. Run: `npm test`.
  * [CN] 「More」第一版中的缺陷（均已复现）：`tabBarHidden` 属性不会关闭弹层；过期的长按标记吞掉了下一次对行的点击；
  *      `cylDetail` 与 `cylPlayTapAnimation` 中针对折叠 Tab 的代码没有被任何测试执行（测试框架把周围的三个方法打了桩）。这些测试使用真实方法。

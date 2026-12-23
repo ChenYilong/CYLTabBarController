@@ -2,13 +2,15 @@
  * [EN] The catcher over the bar (docs/Tab-Card.md, "Veil": "the overlay catches every touch, the bar's included"; Mini Program: "a transparent
  *      catcher above the bar that closes the card"). While a card is open, and while it fades out, a transparent view lies over the bar and the part of
  *      the plus button above it: a tap on it closes the card; a touch start, a move, an end, a cancel and a long press on it stop there (they never
- *      reach a slot, and a native `longpress` never bubbles to the page). Taps on a tab, the current tab, the plus button and More, a long press, a
- *      swipe and a double tap therefore close the card and go no further: no select, reselect, plustap, longpress, longpressitem or second card.
+ *      reach a slot, and a native `longpress` never bubbles to the page). Taps on a tab, the current tab, the plus button and More therefore close the
+ *      card and go no further: no select, reselect, plustap, longpress, longpressitem or second card. A hold of 340 ms or more closes it too (the
+ *      recovery of its swallowed tap); a swipe closes nothing and goes no further either.
  *      Run: `npm test`.
  * [CN] TabBar 之上的捕获层（docs/Tab-Card.md「Veil」：“遮罩捕获每一次触摸，包括 TabBar 上的”；小程序：“TabBar 之上的透明捕获层，用于关闭卡片”）。
  *      卡片打开期间及其淡出期间，一个透明视图覆盖 TabBar 与 PlusButton 位于其上方的部分：点击它关闭卡片；其上的 touchstart、touchmove、touchend、
- *      touchcancel 与长按到此为止（不会到达任何槽位，原生 `longpress` 也不会冒泡到页面）。因此点击 Tab、当前 Tab、PlusButton 与 More、长按、滑动与双击
- *      都只会关闭卡片，不会有后续：没有 select、reselect、plustap、longpress、longpressitem，也没有第二张卡片。运行：`npm test`。
+ *      touchcancel 与长按到此为止（不会到达任何槽位，原生 `longpress` 也不会冒泡到页面）。因此点击 Tab、当前 Tab、PlusButton 与 More
+ *      都只会关闭卡片，不会有后续：没有 select、reselect、plustap、longpress、longpressitem，也没有第二张卡片。按住 340 ms 或更久也会关闭它（被吞掉的 tap 的补回）；
+ *      滑动不关闭任何东西，同样不会有后续。运行：`npm test`。
  */
 const test = require('node:test')
 const assert = require('node:assert/strict')
@@ -106,4 +108,19 @@ test('the catcher\'s height covers the bar and the raised part of the plus butto
   assert.match(flat.data.cylCatcherStyle, new RegExp(`height: calc\\(48px \\+ env\\(safe-area-inset-bottom\\) \\+ ${raise}px\\)`))
   const glass = cylMount(cylLoad(), configuration(4, {}), { itemStyle: 'liquidGlass' }, { defer: true })
   assert.match(glass.data.cylCatcherStyle, /height: calc\(62px \+ max\(8px, env\(safe-area-inset-bottom\)\)/)
+})
+
+test('the backstop keeps the catcher for the fade (150 ms) and a little more, then takes it down at 250 ms', (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] })
+  for (const kind of ['more', 'press']) {
+    const b = kind === 'more' ? moreBar() : pressBar()
+    if (kind === 'more') openMore(b); else openPress(t, b)
+    b.cylOnCatcherTap()
+    t.mock.timers.tick(149)
+    assert.equal(b.data.cylCatching, true, `${kind}: still up at 149 ms, inside the fade, where a tap must not reach the bar`)
+    t.mock.timers.tick(100)
+    assert.equal(b.data.cylCatching, true, `${kind}: still up at 249 ms`)
+    t.mock.timers.tick(1)
+    assert.equal(b.data.cylCatching, false, `${kind}: gone at 250 ms when no closed event came`)
+  }
 })

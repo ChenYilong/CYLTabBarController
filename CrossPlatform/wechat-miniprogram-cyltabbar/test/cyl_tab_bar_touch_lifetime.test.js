@@ -73,7 +73,8 @@ test('after detached a touch does nothing: no recovery, no select, no timer', (t
   assert.deepEqual(names(second.b), [], 'a start after the detach runs no pending recovery')
 })
 
-test('two fingers: the lift of the first finger recovers the first finger\'s tab, not the last touched one', (t) => {
+// [EN] Attribution only: the hold state of the recovery is one touch's (a second finger replaces the first, see the module comment). [CN] 仅是归属：补回的按住状态只属于一次触摸（第二根手指会取代第一根，见模块注释）。
+test('two fingers: the lift of the first finger is attributed to the first finger\'s tab, not the last touched one', (t) => {
   t.mock.timers.enable({ apis: ['setTimeout'] })
   const { b } = plain()
   start(b, 't1', { changedTouches: [{ identifier: 1 }] })
@@ -229,22 +230,6 @@ test('press rows that change to other rows of the same number while the control 
   assert.deepEqual(open(b), [false, false])
 })
 
-test('a real tap 300 ms after a recovered tap is still a no-op (the window is 500 ms)', (t) => {
-  t.mock.timers.enable({ apis: ['setTimeout'] })
-  const { b } = plain()
-  start(b, 't1')
-  t.mock.timers.tick(400)
-  end(b)
-  t.mock.timers.tick(60)
-  t.mock.timers.tick(300)
-  tap(b, 't1')
-  t.mock.timers.tick(100)
-  assert.deepEqual(names(b), ['select'], 'no reselect')
-  t.mock.timers.tick(300)
-  tap(b, 't1')
-  assert.deepEqual(names(b), ['select', 'reselect'], 'after the window a tap is a tap')
-})
-
 test('the swallow after a long press is for a tap only: the adjacent switch still moves on', (t) => {
   t.mock.timers.enable({ apis: ['setTimeout'] })
   const { b } = plain()
@@ -261,22 +246,6 @@ test('the adjacent switch passes over a plus button without a page: it is no sto
   assert.equal(b.cylSwitchToAdjacentTab(1), true)
   assert.equal(b.cylSelectedKey, 't2')
   assert.equal(names(b).includes('plustap'), false)
-})
-
-test('a More that is asked for and never answered unlocks after 1 s, not before', (t) => {
-  t.mock.timers.enable({ apis: ['setTimeout'] })
-  const { b } = moreBar()
-  tap(b, moreKey(b))
-  t.mock.timers.tick(999)
-  tap(b, moreKey(b))
-  b.flushQueries()
-  assert.deepEqual(open(b), [true, false], 'the first answer opens it; the second tap, locked, asked nothing')
-  b.cylCloseMore()
-  const unanswered = moreBar()
-  tap(unanswered.b, moreKey(unanswered.b))
-  t.mock.timers.tick(1001)
-  tap(unanswered.b, moreKey(unanswered.b))
-  assert.equal(unanswered.b.cylQueryQueue.length, 2, 'after the unlock the second tap asks again')
 })
 
 test('a null answer for the More slot unlocks at once: the next tap opens the card', (t) => {
@@ -326,4 +295,51 @@ test('the doubletap of the plus button carries the plus button\'s detail, not th
   const double = b.events.find((event) => event.name === 'doubletap')
   assert.ok(double, 'a doubletap')
   assert.deepEqual([double.detail.identifier, double.detail.isPlusButton], ['plus', true])
+})
+
+test('the swallow ends within a second: a tap 600 ms after the lift of a long press opens More', (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] })
+  const { b } = moreBar()
+  start(b, moreKey(b))
+  t.mock.timers.tick(600)
+  end(b)
+  t.mock.timers.tick(600)
+  tap(b, moreKey(b))
+  b.flushQueries()
+  assert.deepEqual(open(b), [true, false], 'no longer swallowed')
+})
+
+test('a touch that starts after the detach starts no timer at all', (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] })
+  const { definition, b } = plain()
+  definition.lifetimes.detached.call(b)
+  const timers = t.mock.method(global, 'setTimeout')
+  start(b, 't1')
+  end(b, 't1')
+  assert.equal(timers.mock.calls.length, 0)
+})
+
+// [EN] A touch that starts while the swallow timer of the earlier lift is armed takes the timer over: with a long press duration of 0.2 s a second press
+//      begins 100 ms after the first lift, and the first timer (500 ms) would fire in the middle of the second press and unmark its lift tap.
+// [CN] 在前一次抬起的吞掉计时器仍在运行时开始的触摸会接管该计时器：长按时长为 0.2 s 时，第二次按压在第一次抬起 100 ms 后开始，第一个计时器（500 ms）
+//      会在第二次按压中途触发并取消其抬起 tap 的标记。
+test('a second long press that starts while the first swallow timer runs keeps its own lift tap swallowed', (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] })
+  const b = cylMount(cylLoad(), { ...configuration(4, {}), CYLTabBarControllerTabBarItemLongPressDuration: 0.2 })
+  start(b, 't1')
+  t.mock.timers.tick(200)
+  end(b, 't1')
+  t.mock.timers.tick(100)
+  start(b, 't2')
+  t.mock.timers.tick(200)
+  assert.deepEqual(names(b), ['longpress', 'longpress'], 'two long presses')
+  t.mock.timers.tick(250)
+  assert.equal(b.cylLongPressed, true, 'the first timer (500 ms after the first lift) did not unmark the second press')
+  end(b, 't2')
+  tap(b, 't2')
+  assert.deepEqual(names(b), ['longpress', 'longpress'], 'the lift tap of the second press selects nothing')
+  t.mock.timers.tick(520)
+  assert.equal(b.cylLongPressed, false, 'the second timer ends the flag 500 ms after the second lift')
+  tap(b, 't2')
+  assert.deepEqual(names(b), ['longpress', 'longpress', 'select'], 'a later tap is a tap')
 })

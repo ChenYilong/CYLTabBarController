@@ -11,13 +11,22 @@
 <!-- binding:end -->
 
 Status, by area. Nothing here is in any release, and no person has run the device steps of the card or of the sheet; unit tests run on CI simulators.
+The Mini Program changes of this branch have been run in the WeChat DevTools simulator only; none on a device.
 
-- Layout: iOS implemented, unverified. Android, HarmonyOS, Mini Program: not started.
-- Library "More": iOS implemented, unverified, with the React Native and Flutter iOS host views. Others: not started.
-- [Tab card](Tab-Card.md), for a long press: iOS implemented, unverified. The host views' long-press supplier and all
-  other platforms: not started.
+- Layout: iOS implemented, unverified. Android, HarmonyOS: not started. Mini Program: implemented, unverified on a
+  device; run in the WeChat DevTools simulator.
+- Library "More": iOS implemented, unverified, with the React Native and Flutter iOS host views. Mini Program: the slot,
+  its dot and its look are implemented, unverified on a device; run in the WeChat DevTools simulator. The card on a tap
+  of "More" is built too, to be replaced by the [More sheet](More-Sheet.md), not final, not verified for the new rule (a
+  tap on "More" selects nothing, "More" looks selected while the sheet is open, no change when symmetric is false or
+  there is no PlusButton). A long press on "More" fires `longpress` only (as built; to change when the More sheet lands,
+  when it is to open the folded-tab card). Others: not started.
+- [Tab card](Tab-Card.md), for a long press: iOS implemented, unverified. Mini Program: implemented, unverified on a
+  device; run in the WeChat DevTools simulator. The host views' long-press supplier and all other platforms: not
+  started.
 - [More sheet](More-Sheet.md), for a tap on "More": iOS built, unverified until the simulator steps run, the host views
-  with a plain list. All other platforms: not started.
+  with a plain list. Mini Program: not started; its card on a tap of "More" is to be replaced by the sheet, not final.
+  All other platforms: not started.
 
 File line numbers in this document are those of master `e927d86ed`, before this change; on this branch, find the symbol.
 
@@ -217,7 +226,7 @@ The same row ids are used by [Platform status](#platform-status) and by the case
 | `android-showsAllTabs` | `default`, `system`, `flatDesign`, `liquidGlass` | either | no limit | `cyl_showsAllTabs`; an odd `N` still folds |
 | `android-scroll` | `default`, `system`, `flatDesign`, `liquidGlass` | either | no limit | a scroll mode; an odd `N` still folds (E3) |
 | `harmonyos` | `default`, `system`, `flatDesign`, `liquidGlass` | either | no limit | every tab is drawn |
-| `miniprogram` | `default`, `system`, `flatDesign`, `liquidGlass` | either | no limit | every tab is drawn |
+| `miniprogram` | `default`, `system`, `flatDesign`, `liquidGlass` | either | no limit | every tab is drawn, and an odd `N` of 3 or more still folds (rule 3 with no limit) |
 | `reactnative-ios` | `default`, `system`, `flatDesign`, `liquidGlass` | either | as `ios-*` | the host shows the native iOS bar |
 | `reactnative-android` | `default`, `system`, `flatDesign`, `liquidGlass` | either | as `android-*` | the host shows the native Android bar |
 | `flutter-ios` | `default`, `system`, `flatDesign`, `liquidGlass` | either | as `ios-*` | the host shows the native iOS bar |
@@ -316,13 +325,14 @@ A `C` of 4 and a `C` of 5 give the same rows, because `V` is even.
   deselection has to go. The dot is new: no platform has a folded-tab dot on master. With false only: UIKit's "More" shows
   a folded tab's badge value as grey text in its row, and nothing on the "More" button (measured).
 - Right to left: the same counts, mirrored.
-- "More" exists today on iOS (UIKit's) and Android. The HarmonyOS library and the Mini Program have none, and the host
-  views of React Native and Flutter cannot open one. The HarmonyOS demo fakes one in app code
+- "More" exists today on iOS (UIKit's) and Android. The HarmonyOS library has none (the Mini Program now has one), and
+  the host views of React Native and Flutter cannot open one. The HarmonyOS demo fakes one in app code
   (`DemoGalleryScenes.ets:112`, `GalleryScene.ets:162-173`).
 
 ### Exceptions
 
-This is the whole list of known departures. A new exception needs the owner. E6 to E8 and E10 wait for the owner's answer; E9 is partly done.
+This is the whole list of known departures. A new exception needs the owner. E6 to E8, E10, E22 and E23 wait for the
+owner's answer; E9 is partly done.
 
 | Id | Case | What happens | State |
 |:---|:---|:---|:---|
@@ -336,6 +346,8 @@ This is the whole list of known departures. A new exception needs the owner. E6 
 | E8 | Card sizes and looks | width, side margin, gap, title color, border sides, shadow and radius differ from the pictures; no minimum height | pending the owner, Q10 |
 | E9 | iOS card input and accessibility | written: the source is "expanded" while the card is open (iOS 18), VoiceOver focus returns to it after a close, hardware Escape closes (not while a text input is editing). No hover, focus ring or arrow handling | partly done; VoiceOver and a hardware keyboard not tried |
 | E10 | React Native, Flutter and the Mini Program item | no `action` closure: a chosen row is reported as an event ([Tab card](Tab-Card.md#item-model)) | pending the owner |
+| E22 | Mini Program, the card as built | corners are CSS circles (36 px); no Reduce Motion; no capacity, every tab is drawn and, with a PlusButton and symmetry on, an odd `N` of 3 or more folds exactly 2 tabs; the check mark is drawn in CSS, not an image; the safe top is `safeArea.top - screenTop`, in px; the direction is the bar's computed CSS direction; the unread dot is a fixed `#007AFF` / `#0A84FF`; the page behind is not hidden from the screen reader (only the bar root and the veil are); no keyboard or D-pad handling, no anchor fallback, no `shouldSelect` or `didSelect`; the veil is at `z-index` 99, the catcher and the card at 101, and native components and the native navigation bar are not covered ([Tab card](Tab-Card.md#limits-of-the-mini-program-code)) | pending the owner |
+| E23 | Mini Program, a hold of 340 ms up to the long press duration (499 ms at the default 0.5 s) | with a host `bind:longpress`, WeChat sends no tap; the component acts as the tap 60 ms after the lift, so that hold on "More" opens the card, and the long press of "More" only fires `longpress` (as built; to change when the More sheet lands). Until the More sheet lands, a tap on "More" opens the card of the folded tabs (not final), which departs from R9 | pending the owner |
 | E11, E13 to E16, E18 to E21 | the More sheet | see [More sheet exceptions](More-Sheet.md#exceptions) | pending, unverified or documented there |
 
 ### Centering
@@ -459,7 +471,8 @@ both host views do the same. The work of every platform lands in this pull reque
 - Android: the card as a window-level overlay, for its host view too; the PlusButton long press; the current tab keeps its
   selected look (today `CYLTabBar.kt:1141-1142` clears it on "More"); the [More sheet](More-Sheet.md).
 - HarmonyOS: a new "More": its sheet, how a row selects, badge dot, selected look, right to left, public API.
-- Mini Program: the same new "More".
+- Mini Program: the same new "More" is built, run in the WeChat DevTools simulator only (D steps not run), unverified
+  on a device; a tap on it opens the card until the sheet replaces it.
 - React Native and Flutter on Android: the pages are empty (`CYLTabBarHostView.kt:37-45`, `:626`) and only the
   controller's view is added (`CYLTabBarHostView.kt:672`), and a tap on "More" is dropped (`:637-641`). The host view must
   present the sheet for a folded bar and report the chosen tab. The iOS host view does (implemented, unverified).
@@ -608,15 +621,17 @@ Master e927d86ed on iOS 27.2 and 17.5; this branch has not run.
   (`CYLTabBarController.ets:581`, `:1257-1272`, `:1285-1304`). A PlusButton tap with a page gives `shouldSelect` and
   `didSelect` the index -1 (`CYLTabBarController.ets:325`, `:2219`) and does not call `didSelectControl`, whose `previous`
   argument can be -1. The library has no "More".
-- Mini Program: unlike the two above, its events report the slot index, the PlusButton's slot included, with
-  `isPlusButton` ([Tab card](Tab-Card.md#proposed-api)).
+- Mini Program: unlike the two above, its events report the tab-order index, the PlusButton counted, which is the slot
+  index for every tab and PlusButton that has a slot; a folded tab has none and reports its own index, and
+  `isPlusButton` is set ([Tab card](Tab-Card.md#proposed-api)).
 
 ## Platform status
 
 One row per matrix row and `styleType`. "implemented, unverified" means the code is written and no simulator or device
-has shown it; unit tests do not change that. "verified" means its acceptance steps passed on a simulator or device and the
-OS version is recorded; no row is. The React Native and Flutter iOS rows are the host view and the prop; their "Card" is
-for a long press, which has no supplier there yet.
+has shown it; unit tests do not change that. A Mini Program row says "implemented, unverified on a device; run in the
+WeChat DevTools simulator": the simulator showed it, no device did. "verified" means its acceptance steps passed on a
+simulator or device and the OS version is recorded; no row is. The React Native and Flutter iOS rows are the host view
+and the prop; their "Card" is for a long press, which has no supplier there yet.
 
 | Row id / `styleType` | Platform | Layout | "More" | Card |
 |:---|:---|:---|:---|:---|
@@ -658,10 +673,10 @@ for a long press, which has no supplier there yet.
 | `harmonyos/system` | HarmonyOS | not started | not started | not started |
 | `harmonyos/flatDesign` | HarmonyOS | not started | not started | not started |
 | `harmonyos/liquidGlass` | HarmonyOS | not started | not started | not started |
-| `miniprogram/default` | Mini Program | not started | not started | not started |
-| `miniprogram/system` | Mini Program | not started | not started | not started |
-| `miniprogram/flatDesign` | Mini Program | not started | not started | not started |
-| `miniprogram/liquidGlass` | Mini Program | not started | not started | not started |
+| `miniprogram/default` | Mini Program | implemented, unverified on a device; run in the WeChat DevTools simulator | slot, dot and look: implemented, unverified on a device; run in the WeChat DevTools simulator; the card on a tap: to be replaced by the [More sheet](More-Sheet.md), not final, not verified for the new rule (a tap on "More" selects nothing, "More" looks selected while the sheet is open, no change when symmetric is false or there is no PlusButton) | long press card: implemented, unverified on a device; run in the WeChat DevTools simulator; the card on a tap of "More": built, to be replaced by the More sheet, not final |
+| `miniprogram/system` | Mini Program | implemented, same code path as default; not selected in the simulator, unverified on a device | slot, dot and look: implemented, same code path as default; not selected in the simulator, unverified on a device; the card on a tap: to be replaced by the [More sheet](More-Sheet.md), not final, not verified for the new rule (a tap on "More" selects nothing, "More" looks selected while the sheet is open, no change when symmetric is false or there is no PlusButton) | long press card: implemented, same code path as default; not selected in the simulator, unverified on a device; the card on a tap of "More": built, to be replaced by the More sheet, not final |
+| `miniprogram/flatDesign` | Mini Program | implemented, unverified on a device; run in the WeChat DevTools simulator | slot, dot and look: implemented, unverified on a device; run in the WeChat DevTools simulator; the card on a tap: to be replaced by the [More sheet](More-Sheet.md), not final, not verified for the new rule (a tap on "More" selects nothing, "More" looks selected while the sheet is open, no change when symmetric is false or there is no PlusButton) | long press card: implemented, unverified on a device; run in the WeChat DevTools simulator; the card on a tap of "More": built, to be replaced by the More sheet, not final |
+| `miniprogram/liquidGlass` | Mini Program | implemented, unverified on a device; run in the WeChat DevTools simulator | slot, dot and look: implemented, unverified on a device; run in the WeChat DevTools simulator; the card on a tap: to be replaced by the [More sheet](More-Sheet.md), not final, not verified for the new rule (a tap on "More" selects nothing, "More" looks selected while the sheet is open, no change when symmetric is false or there is no PlusButton) | long press card: implemented, unverified on a device; run in the WeChat DevTools simulator; the card on a tap of "More": built, to be replaced by the More sheet, not final |
 | `reactnative-ios/default` | React Native | implemented, unverified | implemented, unverified | implemented, unverified |
 | `reactnative-ios/system` | React Native | implemented, unverified | implemented, unverified | implemented, unverified |
 | `reactnative-ios/flatDesign` | React Native | implemented, unverified | implemented, unverified | implemented, unverified |

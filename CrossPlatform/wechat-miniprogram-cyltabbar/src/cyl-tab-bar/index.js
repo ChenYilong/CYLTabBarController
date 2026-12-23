@@ -117,6 +117,20 @@ const cylLastSelection = { context: '', key: '', time: 0 };
  */
 const cylLiveBars = new Set();
 
+/**
+ * [EN] A copy of the page parameters of an item for an event: a host that edits the detail it receives changes neither the model nor a later event.
+ * [CN] 事件所带的 Tab 页面参数的副本：宿主修改收到的 detail，既不会改变模型，也不会改变之后的事件。
+ */
+function cylCopyParameters(value) {
+  if (Array.isArray(value)) {
+    return value.map(cylCopyParameters);
+  }
+  if (value && typeof value === 'object') {
+    return Object.fromEntries(Object.entries(value).map(([name, entry]) => [name, cylCopyParameters(entry)]));
+  }
+  return value;
+}
+
 // [EN] How long the tap that follows the lift of a finished long press may still be swallowed. [CN] 已完成长按的抬起之后的 tap 仍会被吞掉的时长。
 const CYL_SWALLOW_MS = 500;
 
@@ -664,6 +678,11 @@ Component({
         (key) => this.cylOnTap({ type: 'tap', recovered: true, currentTarget: { dataset: { key } } }),
         () => Boolean(this.cylModel) && !this.cylIsDetached()
       );
+      // [EN] The same recovery on the catcher over the bar: a hold on it (it binds catchlongpress, so WeChat sends no tap after the longpress) closes the card. [CN] 同一补回用于 TabBar 之上的捕获层：在其上按住（它绑定了 catchlongpress，微信在 longpress 之后不再发出 tap）会关闭卡片。
+      this.cylCatcherRecovery = new CylTapRecovery(
+        () => this.cylOnCatcherTap({ type: 'tap', recovered: true }),
+        () => Boolean(this.data.cylCatching) && !this.cylIsDetached()
+      );
       this.cylLifecycle.onLoad();
       // [EN] The lifecycle library compares each theme with the last one it saw: the current one first, which fires nothing.
       // [CN] 生命周期库把每次的主题与上一次比较：先告知当前主题，此次不触发任何事件。
@@ -744,6 +763,12 @@ Component({
         }
         // [EN] A press waiting to be recovered dies with the bar. [CN] 等待补回的按压随 TabBar 一起消失。
         this.cylAbortTouch();
+        if (this.cylSwallowTimer) {
+          clearTimeout(this.cylSwallowTimer);
+        }
+        this.cylLongPressed = false;
+        this.cylTapRecovery.dispose();
+        this.cylCatcherRecovery.dispose();
         this.cylLifecycle.onUnload();
       }
     },
@@ -1293,7 +1318,20 @@ Component({
       clearTimeout(this.cylSwallowTimer);
       this.cylLongPressed = false;
       // [EN] A press that still waits to be recovered acts first (a new touch is another tap); then the hold that WeChat may answer with a native longpress and no tap begins (see `cylOnTouchEnd`). [CN] 仍在等待补回的按压先执行（新的触摸是另一次点击）；然后开始微信可能以原生 longpress 回应、且不再发出 tap 的按住（见 `cylOnTouchEnd`）。
-      this.cylTapRecovery.begin(key);
+      // [EN] The host handler of a recovery that runs here may throw or detach the bar: the long press of this touch is armed all the same, and only a bar that is still attached arms it. [CN] 此处执行的补回会运行宿主处理函数，它可能抛出异常或使 TabBar detached：这次触摸的长按照常设置，但只有仍未 detached 的 TabBar 才设置。
+      try {
+        this.cylTapRecovery.begin(key);
+      } finally {
+        if (!this.cylIsDetached()) {
+          this.cylArmLongPress(key, model);
+        }
+      }
+    },
+
+    /**
+     * [EN] Arms the long press timer of the touch that began on `key`. [CN] 为在 `key` 上开始的触摸设置长按计时器。
+     */
+    cylArmLongPress(key, model) {
       if (!model) {
         return;
       }
@@ -1308,7 +1346,7 @@ Component({
         if (cardOwns || this.data.cylMoreOpen || this.data.cylPressOpen || this.cylCardChoice) {
           return;
         }
-        // [EN] A long press on More fires the callbacks but opens no card and asks for no rows (docs/Tab-Card.md), and its lift opens none. [CN] 长按 More 会触发回调，但不打开卡片、也不请求行（docs/Tab-Card.md），其抬起也不打开卡片。
+        // [EN] A long press on More fires the callbacks but opens no card and asks for no rows (as built, see E23 in docs/PlusButton-Symmetry.md), and its lift opens none. As built; to change when the More sheet lands (a long press on More is then to open the folded-tab card). [CN] 长按 More 会触发回调，但不打开卡片、也不请求行（当前的实现，见 docs/PlusButton-Symmetry.md 的 E23），其抬起也不打开卡片。这是当前的实现；More 弹层落地后将改变（长按 More 将打开折叠 Tab 的卡片）。
         if (isMore) {
           this.cylLongPressed = true;
           this.triggerEvent('longpress', this.cylMoreDetail());
@@ -1320,9 +1358,10 @@ Component({
           return;
         }
         this.cylLongPressed = true;
-        // [EN] The event comes first and unchanged; the card is asked for afterwards with a copy, so a host that edits the event's detail cannot change the later longpressitem. [CN] 事件先发出且保持不变；之后用副本询问卡片内容，因此宿主修改事件的 detail 不会改变之后的 longpressitem。
+        // [EN] The event comes first and unchanged; the card is asked for with a copy made before the event, so a host that edits the event's detail cannot change the later longpressitem. [CN] 事件先发出且保持不变；用事件之前做好的副本询问卡片内容，因此宿主修改事件的 detail 不会改变之后的 longpressitem。
+        const cardDetail = { ...detail, pageParameters: cylCopyParameters(detail.pageParameters) };
         this.triggerEvent('longpress', detail);
-        this.cylOpenPressCard(key, { ...detail });
+        this.cylOpenPressCard(key, cardDetail);
       }, model.longPressDuration * 1000);
     },
 
@@ -1330,10 +1369,10 @@ Component({
      * [EN] The touch ends. A host that binds `bind:longpress` on the bar makes WeChat fire its own native longpress at about 350 ms and send no
      *      `tap` after it, while the long press timer of the bar has not fired: a press held that long gave no select, no longpress. When the touch
      *      ends unmoved after at least 340 ms, before the long press duration, and no tap has come since its touchstart, the bar waits 60 ms for the
-     *      tap and, if none came, acts as a tap once (`cylRunRecovery`).
+     *      tap and, if none came, acts as a tap once (`CylTapRecovery.run`).
      * [CN] 触摸结束。宿主在 TabBar 上绑定 `bind:longpress` 时，微信在约 350 ms 触发自己的原生 longpress 且之后不再发出 `tap`，而 TabBar 的长按计时器尚未触发：
      *      按住这么久既没有 select 也没有 longpress。触摸未移动、按住至少 340 ms、不足长按时长就结束，且自 touchstart 起没有 tap 时，TabBar 等待 60 ms，
-     *      仍没有 tap 就按点击处理一次（`cylRunRecovery`）。
+     *      仍没有 tap 就按点击处理一次（`CylTapRecovery.run`）。
      */
     cylOnTouchEnd(event) {
       if (this.cylIsDetached()) {
@@ -1351,15 +1390,18 @@ Component({
     },
 
     /**
-     * [EN] Ends the touch in progress: its long press timer, the hold, the recovery that waits for its tap and the flag that swallows its lift. A
-     *      route change, a page or the app hiding, another bar's card and a detach all end it (no card, haptic or select from a page that left).
-     * [CN] 结束正在进行的触摸：其长按计时器、按住计时、等待 tap 的补回，以及吞掉其抬起的标记。路由变化、页面或 App 隐藏、其他 TabBar 的卡片与 detached 都会结束它
-     *      （已离开的页面不再有卡片、触感或选中）。
+     * [EN] Ends the touch in progress: its long press timer, the hold and the recovery that waits for its tap. A route change, a page or the app hiding, another
+     *      bar's card and a detach all end it (no card, haptic or select from a page that left). The flag that swallows the lift tap of a long press that already
+     *      fired stays until the lift of that long press, or the next touchstart (its own short timer ends it; a detach clears it): that lift is still the lift of that long press.
+     * [CN] 结束正在进行的触摸：其长按计时器、按住计时与等待 tap 的补回。路由变化、页面或 App 隐藏、其他 TabBar 的卡片与 detached 都会结束它
+     *      （已离开的页面不再有卡片、触感或选中）。吞掉已触发长按的抬起 tap 的标记保留到该长按的抬起或下一次 touchstart（其自身的短计时器会结束它；detached 时清除）：那次抬起仍是该长按的抬起。
      */
     cylAbortTouch() {
-      [this.cylLongPressTimer, this.cylSwallowTimer].forEach((timer) => timer && clearTimeout(timer));
+      if (this.cylLongPressTimer) {
+        clearTimeout(this.cylLongPressTimer);
+      }
       this.cylTapRecovery.abort();
-      this.cylLongPressed = false;
+      this.cylCatcherRecovery.abort();
     },
 
     /** [EN] Whether the bar was detached (no touch, tap or recovery then). [CN] TabBar 是否已 detached（此后不再处理触摸、tap 或补回）。 */
@@ -1400,7 +1442,7 @@ Component({
         identifier: item.identifier,
         title: item.title,
         pageIdentifier: item.pageIdentifier,
-        pageParameters: item.pageParameters,
+        pageParameters: cylCopyParameters(item.pageParameters),
         context: model.context,
         isPlusButton,
       } : null;
@@ -1447,7 +1489,7 @@ Component({
       const key = event.currentTarget.dataset.key;
       // [EN] A real tap arrived: the touch needs no recovery, and the tap that follows a recovery already done is a no-op. A row of the card is no touch of the bar. [CN] 真实的 tap 到了：这次触摸无需补回；补回已完成之后才到的 tap 不再生效。卡片的行不是 TabBar 的触摸。
       if (event.type === 'tap' && !event.recovered && !event.synthetic) {
-        if (this.cylTapRecovery.tap()) {
+        if (this.cylTapRecovery.tap(key)) {
           return;
         }
       }
@@ -1457,7 +1499,7 @@ Component({
       }
       // [EN] "More" is no tab: a tap opens or closes its card and selects nothing. [CN] 「More」不是 Tab：点击只打开或关闭其卡片，不选中任何项。
       if (this.cylModel && this.cylModel.more && key === this.cylModel.more.key) {
-        // [EN] The lift of a long press on More: no card. A new touch resets the flag. [CN] 长按 More 之后的抬起：不打开卡片。新的触摸会重置该标记。
+        // [EN] The lift of a long press on More: no card (as built; to change when the More sheet lands). A new touch resets the flag. [CN] 长按 More 之后的抬起：不打开卡片（当前的实现；More 弹层落地后将改变）。新的触摸会重置该标记。
         if (this.cylLongPressed && event.type === 'tap') {
           this.cylLongPressed = false;
           return;
@@ -1504,7 +1546,7 @@ Component({
         // [EN] The localized title, e.g. for the login alert ("Log in to view “Me”"). [CN] 本地化后的标题，例如用于登录提示。
         title: item.title,
         pageIdentifier: item.pageIdentifier,
-        pageParameters: item.pageParameters,
+        pageParameters: cylCopyParameters(item.pageParameters),
         context: model.context,
         isPlusButton,
       };
@@ -1653,6 +1695,10 @@ Component({
     cylCloseMore() {
       // [EN] A card still being measured is cancelled with it. [CN] 仍在测量的卡片随之取消。
       this.cylCancelCardRequest();
+      // [EN] The touch on the catcher belongs to the card that closes: it and its recovery end, so a late lift cannot close the next card. [CN] 拦截层上的触摸属于正在关闭的卡片：该触摸及其补回随之结束，迟到的抬起不能关闭下一张卡片。
+      if (this.cylCatcherRecovery) {
+        this.cylCatcherRecovery.abort();
+      }
       if (this.data.cylMoreOpen) {
         this.cylSetMoreOpen(false);
       }
@@ -1723,7 +1769,7 @@ Component({
           || !this.cylCardFits(placement, rows.length)) {
           return;
         }
-        this.cylPressControl = { ...detail };
+        this.cylPressControl = { ...detail, pageParameters: cylCopyParameters(detail.pageParameters) };
         this.cylPressKey = key;
         this.cylPressSignature = rowsAtAsk;
         this.cylCardSlots = slotsAtAsk;
@@ -1884,11 +1930,38 @@ Component({
     },
 
     /**
-     * [EN] A tap on the catcher closes the card and goes no further (no event). Every other touch on it is caught by the template.
-     * [CN] 点击捕获层只关闭卡片，不再继续（不触发任何事件）；其上的其他触摸由模板截住。
+     * [EN] A tap on the catcher, or the recovered tap of a hold on it, closes the card and goes no further (no event). A real tap that comes after a recovery does nothing.
+     * [CN] 点击捕获层，或在其上按住后补回的 tap，关闭卡片，不再继续（不触发任何事件）。补回之后才到的真实 tap 什么也不做。
      */
-    cylOnCatcherTap() {
+    cylOnCatcherTap(event) {
+      if (event && event.type === 'tap' && !event.recovered && this.cylCatcherRecovery.tap('catcher')) {
+        return;
+      }
       this.cylCloseMore();
+    },
+
+    /** [EN] A touch begins on the catcher; it stops there. [CN] 触摸在捕获层上开始；到此为止。 */
+    cylOnCatcherTouchStart() {
+      if (!this.cylIsDetached()) {
+        this.cylCatcherRecovery.begin('catcher');
+      }
+    },
+
+    /** [EN] The touch on the catcher ends. [CN] 捕获层上的触摸结束。 */
+    cylOnCatcherTouchEnd() {
+      if (!this.cylIsDetached()) {
+        this.cylCatcherRecovery.end('catcher');
+      }
+    },
+
+    /** [EN] The finger moves on the catcher: a swipe, no hold. [CN] 手指在捕获层上移动：滑动，不是按住。 */
+    cylOnCatcherTouchMove() {
+      this.cylCatcherRecovery.move();
+    },
+
+    /** [EN] The system cancelled the touch on the catcher. [CN] 系统取消了捕获层上的触摸。 */
+    cylOnCatcherTouchCancel() {
+      this.cylCatcherRecovery.cancel();
     },
 
     /** [EN] Catches a touch and does nothing. [CN] 截住一次触摸，不做任何事。 */
