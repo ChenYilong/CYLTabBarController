@@ -1,4 +1,5 @@
-import { cylAnimatedItemPadding, cylAnimatedItemAccessorySide, cylAnimatedItemPlacement, cylAnimatedItemDragOffset, CYLAnimatedItemAlignmentValue, CYLAnimatedItemPlacementValue } from './CYLAnimatedItemLayout';
+import { cylAnimatedItemPadding, cylAnimatedItemHasInsets, cylAnimatedItemBareSide, cylAnimatedItemAccessorySide, CYL_ANIMATED_ITEM_ACCESSORY_DEFAULT_SIDE,
+  cylAnimatedItemPlacement, cylAnimatedItemDragOffset, CYLAnimatedItemAlignmentValue, CYLAnimatedItemPlacementValue } from './CYLAnimatedItemLayout';
 import { CYLAnimatedItemDragState } from './CYLAnimatedItemDragState';
 import { CYLAnimatedItemTypeRegistry, CYLAnimatedItemBadgeAnchorPlace, cylAnimatedItemBadgeAnchor } from './CYLAnimatedItemTypes';
 import { CYLLiquidGlass } from './CYLLiquidGlass';
@@ -947,27 +948,36 @@ export struct CYLAnimatedItemView {
   @Prop accessoryPlacement: CYLAnimatedItemAccessoryPlacement = CYLAnimatedItemAccessoryPlacement.Trailing;
   @Prop @Watch('cylDragEnabledDidChange') isDragEnabled: boolean = false;
   /**
-   * [EN] Layout props (iOS `alignment`, `contentInsets`, `accessorySize`, `iconHidden`, `dragMovesView`); built and checked on the x86_64
-   *      emulator by `ParityBatch3.test`, left-to-right only (right-to-left is not handled, negative, NaN or infinite insets count as 0). `alignment`: `CYLAnimatedItemAlignment.Center` (0, default) or `.Leading` (1, against the leading edge, visible
+   * [EN] Layout props (iOS `alignment`, `contentInsets`, `accessorySize`, `iconHidden`, `dragMovesView`); an earlier version was built and checked
+   *      on the x86_64 emulator by `ParityBatch3.test`, left-to-right only. The content inset, accessory size and `iconHidden` badge rules as
+   *      they are now, and the right-to-left case, are not run on an emulator yet. `alignment`: `CYLAnimatedItemAlignment.Center` (0, default) or `.Leading` (1, against the leading edge, visible
    *      when the item is wider than its content; Leading uses the start edge, `ItemAlign.Start` / `FlexAlign.Start`, which ArkUI resolves by the layout
-   *      direction, while the content insets are physical left and right edges; not run in a right-to-left layout). `contentInset…` (vp, default 0) add to the fixed padding. `accessoryWidth` /
-   *      `accessoryHeight` (vp): 0 or less, NaN or infinite keeps 18; sizes below 44 vp change the image, not the item size: the accessory box has a minimum of 44 x 44 vp. `iconHidden` hides the icon but keeps its size and place (another view can sit there).
+   *      direction, while the content insets are physical left and right edges, as iOS; not run in a right-to-left layout). `contentInset…` (vp, not set by default):
+   *      with none set the item has its fixed padding (4; countdown 8 top and bottom, 12 left and right) and a height of at least 44; with any one set
+   *      (0 included) the four insets are the whole margin, unset ones 0, and there is no minimum height, as iOS; negative, NaN or infinite count as 0.
+   *      On a bare icon they add to the icon's size. `accessoryWidth` / `accessoryHeight` (vp, default 18): 0 draws no picture and, for the width,
+   *      drops `spacing`, a negative counts as 0, NaN or infinite as 18; sizes below 44 vp change the image, not the item size: the accessory box has a
+   *      minimum of 44 x 44 vp. `iconHidden` hides the icon and the badge (also a badge on the title of an item without an icon) but keeps their size
+   *      and place (another view can sit there).
    *      `dragMovesView` makes the item follow a drag (needs `isDragEnabled`) and spring back when it ends (200 ms ease-in-out); it is read
    *      on every move and at the end, as iOS. The spring back and the switching during a drag are not run on an emulator yet.
-   * [CN] 布局属性（iOS 的 `alignment`、`contentInsets`、`accessorySize`、`iconHidden`、`dragMovesView`）；已编译并由 `ParityBatch3.test` 在 x86_64 模拟器上验证，仅限从左到右（不处理从右到左，负数、NaN 或无穷大的内边距按 0）。
+   * [CN] 布局属性（iOS 的 `alignment`、`contentInsets`、`accessorySize`、`iconHidden`、`dragMovesView`）；较早的版本已编译并由 `ParityBatch3.test` 在 x86_64 模拟器上验证，仅限从左到右。当前的内容内边距、附件尺寸与 `iconHidden` 角标规则以及从右到左的用例尚未在模拟器上运行。
    *      `alignment`：`CYLAnimatedItemAlignment.Center`（0，默认）或 `.Leading`（1，靠前缘，条目比内容宽时可见；Leading 用起始边，即 `ItemAlign.Start` / `FlexAlign.Start`，ArkUI 按布局方向解析，
-   *      而内容内边距是物理的左、右边；未在从右到左的布局中运行）。`contentInset…`（vp，默认 0）
-   *      叠加到固定内边距上。`accessoryWidth` / `accessoryHeight`（vp）：0 或更小、NaN 或无穷大时保持 18；小于 44 vp 的尺寸只改变图片，不改变条目尺寸：附件框的最小尺寸为 44 x 44 vp。`iconHidden` 隐藏图标但保留其大小与位置（可放置其他视图）。
+   *      而内容内边距是物理的左、右边，与 iOS 一致；未在从右到左的布局中运行）。`contentInset…`（vp，默认不设置）：一个都不设置时条目使用固定内边距
+   *      （4；倒计时上下 8、左右 12）且高度至少为 44；设置任一个（包括 0）后，这四个内边距就是全部边距，未设置的为 0，也没有最小高度，与 iOS 一致；
+   *      负数、NaN 或无穷大按 0。纯图标条目上它们加到图标尺寸之外。`accessoryWidth` / `accessoryHeight`（vp，默认 18）：0 不绘制图片，宽度为 0 时还去掉
+   *      `spacing`，负数按 0，NaN 或无穷大按 18；小于 44 vp 的尺寸只改变图片，不改变条目尺寸：附件框的最小尺寸为 44 x 44 vp。`iconHidden` 隐藏图标与角标
+   *      （包括没有图标的条目标题上的角标），但保留它们的大小与位置（可放置其他视图）。
    *      `dragMovesView` 让条目跟随拖动（需要 `isDragEnabled`），结束后回弹（200 ms ease-in-out）；它在每次移动和结束时读取，与 iOS 一致。回弹与拖动中切换尚未在模拟器上运行。
    */
   @Prop alignment: CYLAnimatedItemAlignmentValue = 0;
-  @Prop contentInsetTop: number = 0;
-  @Prop contentInsetBottom: number = 0;
+  @Prop contentInsetTop: number | undefined = undefined;
+  @Prop contentInsetBottom: number | undefined = undefined;
   // [EN] `contentInsetLeft` and `contentInsetRight` are the physical left and right edges (the code does not mirror them); it has not been run in a right-to-left layout. [CN] `contentInsetLeft` 与 `contentInsetRight` 是物理的左、右边（代码不做镜像）；没有在从右到左的布局中运行过。
-  @Prop contentInsetLeft: number = 0;
-  @Prop contentInsetRight: number = 0;
-  @Prop accessoryWidth: number = 0;
-  @Prop accessoryHeight: number = 0;
+  @Prop contentInsetLeft: number | undefined = undefined;
+  @Prop contentInsetRight: number | undefined = undefined;
+  @Prop accessoryWidth: number = CYL_ANIMATED_ITEM_ACCESSORY_DEFAULT_SIDE;
+  @Prop accessoryHeight: number = CYL_ANIMATED_ITEM_ACCESSORY_DEFAULT_SIDE;
   @Prop iconHidden: boolean = false;
   @Prop dragMovesView: boolean = false;
   @State private cylDragging: boolean = false;
@@ -1394,7 +1404,7 @@ export struct CYLAnimatedItemView {
 
   private cylPadding(): Padding | number {
     const inset: number = this.cylContentInset();
-    // [EN] The fixed padding of the style plus the app's `contentInset…` and the background style's horizontal inset. [CN] 样式的固定内边距，加上 App 的 `contentInset…` 与背景样式的水平间距。
+    // [EN] The app's `contentInset…`, or the style's fixed padding when none is set, plus the background style's horizontal inset. [CN] App 的 `contentInset…`（一个都没设置时为样式的固定内边距），再加背景样式的水平间距。
     const fixedVertical: number = this.isBare ? 0 : (this.cylIsCountdown() ? 8 : 4);
     const fixedHorizontal: number = this.isBare ? 0 : (this.cylIsCountdown() ? 12 : 4);
     const padding = cylAnimatedItemPadding(fixedVertical, fixedHorizontal, this.contentInsetTop, this.contentInsetBottom,
@@ -2083,7 +2093,8 @@ export struct CYLAnimatedItemView {
       .constraintSize({ minWidth: 44, minHeight: 44 })
       .justifyContent(FlexAlign.Center)
       // [EN] An inline accessory keeps `spacing` from the icon and title, as on Android (B21). [CN] 行内附件与图标、标题保持 `spacing`，与 Android 相同（B21）。
-      .margin(!this.cylShowsIconOrTitle() ? 0 :
+      // [EN] No gap without an icon or title, nor next to a picture 0 wide (iOS drops the spacing then). [CN] 没有图标和标题时，或图片宽度为 0 时没有间距（iOS 此时也去掉 spacing）。
+      .margin(!this.cylShowsIconOrTitle() || (!this.cylIsEmpty(this.accessoryImage) && cylAnimatedItemAccessorySide(this.accessoryWidth) === 0) ? 0 :
         this.accessoryPlacement === CYLAnimatedItemAccessoryPlacement.Leading ?
           (this.axis === CYLAnimatedItemAxis.Vertical ? { bottom: LengthMetrics.vp(this.spacing) } : { end: LengthMetrics.vp(this.spacing) }) :
           this.accessoryPlacement === CYLAnimatedItemAccessoryPlacement.Trailing ? this.cylLeadingGap(this.spacing) : 0)
@@ -2116,6 +2127,8 @@ export struct CYLAnimatedItemView {
           }
           .width(1)
           .height(1)
+          // [EN] `iconHidden` also hides a badge that sits on the title, as iOS. [CN] `iconHidden` 也隐藏位于标题上的角标，与 iOS 一致。
+          .visibility(this.iconHidden ? Visibility.Hidden : Visibility.Visible)
         }
         .alignContent(Alignment.TopEnd)
         .margin(this.cylBadgeReserve())
@@ -2305,11 +2318,15 @@ export struct CYLAnimatedItemView {
     //      宿主才能依据其边缘布局：TabBar 把角标放在图标右上角，而与 Tab 槽位同宽的条目会把角标放到图标左上角（鸿蒙问题列表 #51）。
     //      `sizesToContent` 为 `auto`。
     .width(this.cylInternalDivider ? (this.cylInternalDividerVertical ? 1 : this.cylInternalDividerLength) :
-      (this.cylIsBareIcon() ? this.iconSize : (this.sizesToContent ? 'auto' : (this.axis === CYLAnimatedItemAxis.Vertical ? '100%' : undefined))))
+      (this.cylIsBareIcon() ? cylAnimatedItemBareSide(this.iconSize, this.contentInsetLeft, this.contentInsetRight) :
+        (this.sizesToContent ? 'auto' : (this.axis === CYLAnimatedItemAxis.Vertical ? '100%' : undefined))))
     .height(this.cylInternalDivider ? (this.cylInternalDividerVertical ? this.cylInternalDividerLength : 1) :
-      (this.cylIsBareIcon() ? this.iconSize : (this.sizesToContent ? 'auto' : undefined)))
+      (this.cylIsBareIcon() ? cylAnimatedItemBareSide(this.iconSize, this.contentInsetTop, this.contentInsetBottom) :
+        (this.sizesToContent ? 'auto' : undefined)))
     .opacity(this.cylEnabled() ? 1 : 0.5)
-    .constraintSize({ minHeight: this.isBare || this.cylInternalDivider ? 0 : 44 })
+    // [EN] An item with its own content insets is as high as content plus insets (iOS has no minimum height). [CN] 设置了内容内边距的条目高度为内容加内边距（iOS 没有最小高度）。
+    .constraintSize({ minHeight: this.isBare || this.cylInternalDivider ||
+      cylAnimatedItemHasInsets(this.contentInsetTop, this.contentInsetBottom, this.contentInsetLeft, this.contentInsetRight) ? 0 : 44 })
     .hitTestBehavior(this.isBare || this.cylInternalDivider ? HitTestMode.None : HitTestMode.Default)
     .accessibilityLevel(this.isBare || this.cylInternalDivider ? 'no-hide-descendants' : 'auto')
     .accessibilityGroup(true)

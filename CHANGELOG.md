@@ -79,6 +79,19 @@
     - （4）与标签 1.101.2 的差异以及 Node 测试 `CYLAnimatedItemControllerLink.test.mjs`（它用桩控制器测试条目的 link，而不是真实的控制器或视图：`a late teardown of the first item does not detach a second item that attached the same controller`、`the controller the closures were installed on is detached, not the one the item holds at teardown`、`only the members another item replaced are kept, and the readout stays with the owner of the restart closure`）与 `CYLAnimatedItemReadout.test.mjs`（它读取 `CYLAnimatedItemView.ets` 的源码文本，检查 link 的调用位置与 detach 的顺序：`the item installs its closures through the link and detaches through it after the didStop event (the behaviour is in CYLAnimatedItemControllerLink.test.mjs)`），没有模拟器用例断言它。
   - `shouldBeginDrag` 与 `onItemDragEndWithCancel` 是新增的，所以（2）中对已发布用户只有 `isDragEnabled` 的规则变化。
 
+### Changed: HarmonyOS `CYLAnimatedItemView` content insets, accessory size and the badge of a hidden icon, as iOS / 变更：鸿蒙 `CYLAnimatedItemView` 的内容内边距、附件尺寸与隐藏图标的角标和 iOS 一致
+
+None of these members is in the tag 1.101.2, so released items look as before. Not run on an emulator yet. / 这些成员都不在标签 1.101.2 中，因此已发布的条目外观不变。尚未在模拟器上运行。
+
+- **[EN]** `contentInsetTop` / `Bottom` / `Left` / `Right` are not set by default. With any one set (0 included) the four of them are the whole margin, as iOS `contentInsets`: the fixed padding (4; countdown 8 and 12) and the minimum height of 44 vp no longer apply. Before, the insets were added to the fixed padding, so set them 4 larger (countdown 8 or 12) to keep that look.
+- **[CN]** `contentInsetTop` / `Bottom` / `Left` / `Right` 默认不设置。设置任一个（包括 0）后，这四个内边距就是全部边距，与 iOS 的 `contentInsets` 一致：固定内边距（4；倒计时 8 与 12）和 44 vp 的最小高度不再生效。此前内边距叠加在固定内边距上，要保持原外观，请把它们各加大 4（倒计时加 8 或 12）。
+- **[EN]** On a bare icon the insets add to the item's size instead of taking room from the icon.
+- **[CN]** 纯图标条目上的内边距使条目变大，而不是从图标中扣除空间。
+- **[EN]** `accessoryWidth` / `accessoryHeight` default to 18 and are used as given: 0 draws no picture and, for the width, drops `spacing` (before, 0 meant 18). The 44 x 44 vp accessory box stays.
+- **[CN]** `accessoryWidth` / `accessoryHeight` 默认为 18 并按给定值使用：0 不绘制图片，宽度为 0 时还去掉 `spacing`（此前 0 表示 18）。44 x 44 vp 的附件框保留。
+- **[EN]** `iconHidden` also hides the badge of an item that has a title and no icon.
+- **[CN]** `iconHidden` 还隐藏有标题而无图标的条目的角标。
+
 ### Changed: HarmonyOS `CYLAnimatedItemView` drag and the other gestures, as iOS / 变更：鸿蒙 `CYLAnimatedItemView` 的拖动与其他手势和 iOS 一致
 
 - **[EN]** Only for items with `isDragEnabled` true (false by default); not run on an emulator yet. `onItemTap`, `onAccessoryTap` and `onItemLongPress` are in the tag 1.101.2.
