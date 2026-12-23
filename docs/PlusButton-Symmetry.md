@@ -257,6 +257,10 @@ also when a subclass overrides the class method:
 | HarmonyOS | `cylSlots` (`CYLTabBarController.ets:1537`) |
 | Mini Program | `cyl_configuration.js:735-737` |
 
+One exception on iOS: `+indexForTabbarItemsCount:` itself answers half of the count it is given. It does not know the
+fold, so with folding pass the number of visible tabs; and a direct call of a subclass's override returns the override's
+value. The library's own placement ignores that value under true (unit tested).
+
 Messages that assume the old layout stay silent under true:
 
 - The two iOS DEBUG assertions that ask for a custom index: an odd tab count without one
@@ -304,8 +308,9 @@ A `C` of 4 and a `C` of 5 give the same rows, because `V` is even.
 - While the PlusButton page is selected, iOS returns `NSNotFound` from `cyl_selectedIndexIgnoringPlusButton` and Android
   keeps the previous tab. This is an existing difference, unchanged: each platform keeps its behavior.
 - A "More" **created by symmetric folding** counts as one item and shows a dot while any folded tab has a badge. It has
-  two states: looking selected while a folded tab is selected, and unselected. The earlier third state, "More" and the
-  current tab both looking selected while the popup is open, is closed by the system sheet, which covers the bar. A "More"
+  two states: looking selected while a folded tab is selected, and unselected. A third state, "More" and the current tab
+  both looking selected, is never shown by a tap (the system sheet covers the bar); the card of a long press on "More"
+  shows it while it is open. A "More"
   on a bar without a PlusButton, or with false, is not changed. On Android master "More" shows as selected while a folded
   tab is selected or while its list shows, and the current tab is then deselected (`CYLTabBar.kt:562`, `:1141-1142`): that
   deselection has to go. The dot is new: no platform has a folded-tab dot on master. With false only: UIKit's "More" shows
@@ -317,7 +322,7 @@ A `C` of 4 and a `C` of 5 give the same rows, because `V` is even.
 
 ### Exceptions
 
-This is the whole list of known departures. A new exception needs the owner. E6 to E8 and E10 wait for the owner's answer; E9 is work not done.
+This is the whole list of known departures. A new exception needs the owner. E6 to E8 and E10 wait for the owner's answer; E9 is partly done.
 
 | Id | Case | What happens | State |
 |:---|:---|:---|:---|
@@ -329,7 +334,7 @@ This is the whole list of known departures. A new exception needs the owner. E6 
 | E6 | iOS, the app's own tab bar delegate object | "More" is selected before the sheet is presented, also when a finger lifts after a long press (R11): a tap or a long press on "More" selects nothing, except when the app installs its own tab bar delegate object that returns true for "More" | pending the owner, [Tab-Card](Tab-Card.md#open-questions-for-the-owner) Q8 |
 | E7 | Card fill | opaque, not the frosted surface of the pictures | pending the owner, Q9 |
 | E8 | Card sizes and looks | width, side margin, gap, title color, border sides, shadow and radius differ from the pictures; no minimum height | pending the owner, Q10 |
-| E9 | iOS card input and accessibility | no hover, focus ring, arrow or hardware Escape handling of its own; "expanded" is not announced; focus does not return after a close | not done |
+| E9 | iOS card input and accessibility | written: the source is "expanded" while the card is open (iOS 18), VoiceOver focus returns to it after a close, hardware Escape closes (not while a text input is editing). No hover, focus ring or arrow handling | partly done; VoiceOver and a hardware keyboard not tried |
 | E10 | React Native, Flutter and the Mini Program item | no `action` closure: a chosen row is reported as an event ([Tab card](Tab-Card.md#item-model)) | pending the owner |
 | E11, E13 to E16, E18 to E21 | the More sheet | see [More sheet exceptions](More-Sheet.md#exceptions) | pending, unverified or documented there |
 
@@ -730,7 +735,7 @@ Existing tests that declare or read a PlusButton index, and the demos that set o
 | Liquid Glass long titles | `CYLTabBarControllerTests.m:1017-1073`, `:1080`: they assert that the PlusButton is on its slot | stay while the glass design is open (E4) |
 | Read and expected to pass | `CYLTabBarMoreTest.kt:168-189`; `CYLTabBarHostViewTests` `testPlusButtonLayoutKeys`, `testPlusButtonPageAndAppearanceKeys` (two tabs, index 1 is `N / 2`) | pass |
 | UIKit's "More" | `CYLTabBarControllerTests` `testPlusButtonPageCountsTowardsTheMoreTab` asserts `viewControllers.count` 6 and UIKit's "More" item for five tabs | changes: the test now sets `CYLPlusButtonKeepsItemsSymmetric` false |
-| Index 1 with `N` | the other entries of `previousReleaseOracle` | not run with false. On iOS the slot rule under false is compared by `testThePreviousReleaseRuleMatchesTheControllersSlotRule` (2 and 4 tabs; index absent, 0, 1, 2, 4); the other platforms' entries are theirs to run |
+| Index 1 with `N` | the other entries of `previousReleaseOracle` | iOS: the 7 `previousReleaseOracle` tests passed with the default temporarily changed to false (iOS 26.5 simulator, 23 Dec 2026). The slot rule under false is also compared by `testThePreviousReleaseRuleMatchesTheControllersSlotRule` (2 and 4 tabs; index absent, 0, 1, 2, 4); the other platforms' entries are theirs to run |
 | Demos with index 2 | `CYLGalleryPlusButtons.swift:48`, `:146`; `CYLPlusButtonSubclass.swift:160` (Example) and `:100` (Example-Swift-03); `GalleryIrregularPlusButton.swift:34`; `MenuPlusButton.kt:31`; example-rive `MainActivity.kt:183`; Flutter `main.dart:127`; React Native `App.tsx:697`; `cyl_demo_configuration.js:106`; `Index.ets:61`; `README.md:421` | decide per demo: pass false, change or retire |
 
 ## Scoring rubric

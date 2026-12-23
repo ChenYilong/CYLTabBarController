@@ -131,7 +131,7 @@ frame. A tab with only an animation view (Lottie, PAG, Rive, SVGA) has no image 
 | Pressed, hovered | the pressed fill behind the whole row; no ripple, no scale. iOS has no hover effect: not done |
 | Disabled | the whole row at 40 % opacity; it does nothing |
 | Focused | the platform's focus ring. iOS draws none of its own: not done |
-| Keyboard, D-pad | up and down move, Enter or Space chooses, Escape or Back closes. iOS has no arrow or hardware Escape handling of its own: not done |
+| Keyboard, D-pad | up and down move, Enter or Space chooses, Escape or Back closes. iOS: hardware Escape closes (not while a text input is editing; not tried with a keyboard); no arrow handling |
 
 ## Colors, dark mode, skins, right to left
 

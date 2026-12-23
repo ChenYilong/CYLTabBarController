@@ -79,7 +79,7 @@ What the apply does (written before the code). It is one private step, not the r
 | PlusButton slot | The same object at the same index. |
 | `tabBarItemsAttributes` | Reordered with the tabs, so it follows the displayed order. The slot's entry keeps its index. |
 | Selection | The same tab, by identity. No selection report of any kind. |
-| FlatDesign | Has no in-place reload, so the tabs are set again through the `viewControllers` setter, which re-parents every tab and makes a new "More". No test covers this path; unverified. |
+| FlatDesign | Has no in-place reload, so the tabs are set again through the `viewControllers` setter, which re-parents every tab and makes a new "More". `testFlatDesignAppliesTheOrderAfterTheSheetCloses` covers the apply in a hostless unit test on an iOS 26.5 simulator; not seen on a screen. |
 
 Dropped when the owner chose a system sheet:
 
@@ -101,8 +101,8 @@ Dropped when the owner chose a system sheet:
 5. With `keepsTabBarItemsSymmetric` false, or without a PlusButton, "More" is the previous release's, untouched.
 6. The same behaviour on every platform; iOS first, the others follow it.
 
-The earlier rule that "More" reuses the card is reversed. The earlier rule that "More" and the current tab both look
-selected while the popup is open is closed by the system sheet, which covers the tab bar.
+The earlier rule that "More" reuses the card is reversed. "More" and the current tab both looking selected is never
+shown by a tap, whose system sheet covers the tab bar; the card of a long press on "More" shows it while it is open.
 
 ## Scope and switches
 
@@ -197,8 +197,12 @@ The sheet closes first. Then the tab is selected by the path of a folded tab: lo
 
 Every path that answers a tap on "More" with "do not select" presents the sheet: the library's tap delegate, the
 controller as its own delegate, FlatDesign, the React Native and Flutter host views (plain list only in the first
-version), and the late-delivered touch. With the app's own tab bar delegate object UIKit selects "More" first, then the
-sheet opens (E15).
+version), and the late-delivered touch. With the app's own tab bar delegate object there are three cases (E15):
+
+- it returns true for "More": UIKit selects "More" first, then the sheet opens;
+- it does not implement `shouldSelect`: the same;
+- it returns false without asking the controller: "More" selects nothing and no sheet opens (classic and Liquid Glass;
+  read from the code, not tested). Pass the question to the controller to keep the sheet.
 
 A long press on the library "More" does not present the sheet: it opens the [tab card](Tab-Card.md) of the folded tabs.
 UIKit's touch is not cancelled, so the lift arrives as a tap; the sheet does not open while the card is shown.
@@ -232,8 +236,8 @@ count is 1.
 ## Accessibility
 
 The sheet is marked modal and the escape action ends it like Done (the action is unit tested). The divider row is a
-header. A row carries its title, its badge value and, when locked, the pinned text; on a row with a badge the label is set without
-the dot. Unverified until VoiceOver is used:
+header. A row is a button, and the current tab's row is selected. A row carries its title, its badge value and, when
+locked, the pinned text; on a row with a badge the label is set without the dot. The lock mark follows the text size. Unverified until VoiceOver is used:
 that the escape gesture reaches the action and how a row is read. Text follows the system size. Right to left and dark
 mode come from the system.
 
@@ -245,14 +249,14 @@ own.
 Departures stated here: the divider is drawn at its place again after each drop; the locked row takes one of the bar's
 slots, because the symmetric layout gives an odd number of visible tabs; with 3 tabs the first tab is the only slot, so
 only folded rows move among themselves (the demo uses 8 tabs for that reason); the bar changes after the sheet is gone;
-the library "More" keeps a dot; a tab that leaves "More" may show its badge as a dot, without the value.
+the library "More" keeps a dot; a tab that leaves "More" shows the badge value it had, or a dot when no value is known.
 
 | Id | Case | What happens | State |
 |:---|:---|:---|:---|
 | E11 | iOS reorder | The divider shifts during a drag | accepted by the owner, S3 |
 | E13 | Apps that index tabs by position | They see display positions after a reorder | pending |
 | E14 | A tab hidden while the user reorders | It loses its saved place | pending, S15 |
-| E15 | The app's own delegate object | UIKit selects "More" first, also when a finger lifts after a long press. A tap or a long press on "More" selects nothing, except when the app installs its own tab bar delegate object that returns true for "More" (E15). The sheet opens from the "More" page's `viewDidAppear`, guarded only by "no sheet shown"; a dismissal does not restore the previous tab | pending, [Tab-Card](Tab-Card.md#open-questions-for-the-owner) Q8 |
+| E15 | The app's own delegate object | UIKit selects "More" first, also when a finger lifts after a long press. A tap or a long press on "More" selects nothing, except when the app installs its own tab bar delegate object that returns true for "More" (E15). The sheet opens from the "More" page's `viewDidAppear`, once per selection of "More"; a dismissal does not restore the previous tab | pending, [Tab-Card](Tab-Card.md#open-questions-for-the-owner) Q8 |
 | E16 | Another controller presented | No sheet | unverified |
 | E18 | React Native and Flutter | Plain list only in the first version | pending |
 | E19 | Mini Program | The sheet may be clipped or sit under native components | unverified |

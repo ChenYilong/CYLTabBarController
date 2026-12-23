@@ -2,9 +2,9 @@
 // [EN] Checks More-Sheet-Cases.json against the reference model of the order rules (docs/More-Sheet.md, "Order model") and
 //      against the layout table of PlusButton-Symmetry-Cases.json. No platform build. Run: node docs/More-Sheet-Cases.check.js
 'use strict';
-const assert = require('assert');
-const fs = require('fs');
-const path = require('path');
+const assert = require('node:assert');
+const fs = require('node:fs');
+const path = require('node:path');
 
 const read = (name) => JSON.parse(fs.readFileSync(path.join(__dirname, name), 'utf8'));
 const cases = read('More-Sheet-Cases.json');
@@ -41,7 +41,9 @@ function rows(order, slots, locked) {
   const out = [];
   for (let i = 0; i < n; i++) {
     if (i === s && s < n) out.push('split');
-    out.push(`${i < l ? 'locked' : i < s ? 'bar' : 'folded'}:${order[i]}`);
+    let kind = i < s ? 'bar' : 'folded';
+    if (i < l) kind = 'locked';
+    out.push(`${kind}:${order[i]}`);
   }
   return out;
 }
@@ -71,7 +73,8 @@ const eligible = (current) => current.every((id) => typeof id === 'string' && id
 
 function moveNative(order, from, to, slots, locked) {
   const s = clamp(slots, 0, order.length);
-  const at = s < order.length && to === s && from !== s ? (from < s ? s + 1 : s - 1) : to;
+  let at = to;
+  if (s < order.length && to === s && from !== s) at = from < s ? s + 1 : s - 1;
   return move(order, from, at, slots, locked);
 }
 
@@ -94,9 +97,10 @@ function moreBadge(order, slots, badges) {
   for (const id of order.slice(clamp(slots, 0, order.length))) {
     const b = badges[id];
     if (b === undefined || b === null) continue;
-    if (/^[0-9]+$/.test(b)) { const count = parseInt(b, 10); if (count > 0) { sum += count; any = true; } } else { dot = true; any = true; }
+    if (/^\d+$/.test(b)) { const count = Number.parseInt(b, 10); if (count > 0) { sum += count; any = true; } } else { dot = true; any = true; }
   }
-  return !any ? { kind: 'none' } : dot ? { kind: 'dot' } : { kind: 'number', value: sum };
+  if (!any) return { kind: 'none' };
+  return dot ? { kind: 'dot' } : { kind: 'number', value: sum };
 }
 
 function check(cases) {

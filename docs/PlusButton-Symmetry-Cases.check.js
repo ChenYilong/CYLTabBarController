@@ -3,13 +3,13 @@
 //      "Platform status" sections of PlusButton-Symmetry.md, and the card's constants and box positions against Tab-Card.md. No platform build.
 //      Usage: node docs/PlusButton-Symmetry-Cases.check.js
 'use strict';
-const assert = require('assert');
-const fs = require('fs');
-const path = require('path');
+const assert = require('node:assert');
+const fs = require('node:fs');
+const path = require('node:path');
 
 const cases = JSON.parse(fs.readFileSync(path.join(__dirname, 'PlusButton-Symmetry-Cases.json'), 'utf8'));
 // A CRLF checkout (Windows) gives the same text. / CRLF 检出（Windows）得到相同的文本。
-const readDoc = (text) => text.replace(/\r\n/g, '\n');
+const readDoc = (text) => text.replaceAll('\r\n', '\n');
 const doc = readDoc(fs.readFileSync(path.join(__dirname, 'PlusButton-Symmetry.md'), 'utf8'));
 const CAPACITIES = [4, 5, null, 1];
 const range = (from, to) => Array.from({ length: Math.max(0, to - from) }, (_, i) => from + i);
@@ -40,7 +40,7 @@ function rowsOf(text, heading) {
   const start = text.indexOf(`\n${heading}\n`);
   assert.ok(start >= 0, `doc heading ${heading}`);
   const body = text.slice(start + heading.length + 2).split(/\n##+ /)[0];
-  return body.split('\n').filter((line) => /^\| `/.test(line)).map((line) => line.split('|').slice(1, -1).map((part) => part.trim()));
+  return body.split('\n').filter((line) => line.startsWith('| `')).map((line) => line.split('|').slice(1, -1).map((part) => part.trim()));
 }
 
 function check(cases, doc) {
@@ -69,11 +69,19 @@ function check(cases, doc) {
 
   // Platform matrix, status table and "styles" hold the same rows.
   const matrix = rowsOf(doc, '### Platform matrix').map(([id, styles, page, capacity]) => [id, styles, page, capacity]);
+  const plusPage = (s) => {
+    if (s.plusPage === null) return 'either';
+    return s.plusPage ? 'yes' : 'no';
+  };
+  const capacity = (s) => {
+    if (s.sameAs) return `as \`${s.sameAs}-*\``;
+    return s.capacity === null ? 'no limit' : String(s.capacity);
+  };
   const expectedMatrix = cases.styles.map((s) => [
     `\`${s.id}\``,
     s.styles.map((name) => `\`${name}\``).join(', '),
-    s.plusPage === null ? 'either' : s.plusPage ? 'yes' : 'no',
-    s.sameAs ? `as \`${s.sameAs}-*\`` : s.capacity === null ? 'no limit' : String(s.capacity),
+    plusPage(s),
+    capacity(s),
   ]);
   assert.deepStrictEqual(matrix, expectedMatrix, 'Platform matrix and styles');
   assert.deepStrictEqual(rowsOf(doc, '## Platform status').map((row) => row[0]),
@@ -93,7 +101,7 @@ function check(cases, doc) {
 }
 
 // The card's geometry, and the same numbers in docs/Tab-Card.md.
-const tabCard = fs.readFileSync(path.join(__dirname, 'Tab-Card.md'), 'utf8').replace(/\r\n/g, '\n');
+const tabCard = fs.readFileSync(path.join(__dirname, 'Tab-Card.md'), 'utf8').replaceAll('\r\n', '\n');
 const docNumbers = {
   maxWidth: /\| Width \| `min\(([\d.]+),/,
   windowInset: /safe width - ([\d.]+)\)`/,
@@ -114,7 +122,7 @@ const rowLabels = {
 };
 function checkCard({ constants: c, row, cases: rows }, doc) {
   for (const [key, label] of Object.entries(rowLabels)) {
-    const found = doc.match(new RegExp(`\\| ${label} \\| ([\\d.]+) \\|`));
+    const found = doc.match(new RegExp(String.raw`\| ${label} \| ([\d.]+) \|`));
     assert.ok(found, `Tab-Card.md states ${key}`);
     assert.strictEqual(Number(found[1]), row[key], `Tab-Card.md ${key}`);
   }
@@ -146,20 +154,20 @@ for (const mutate of [
   (card) => { card.cases.length = 0; },
   (card) => { card.row.titleStart = 62; },
 ]) {
-  const copy = JSON.parse(JSON.stringify(cases.card));
+  const copy = structuredClone(cases.card);
   mutate(copy);
   assert.throws(() => checkCard(copy, tabCard), assert.AssertionError);
 }
 console.log(`OK: ${cases.card.cases.length} card cases match the rules and docs/Tab-Card.md`);
 check(cases, doc);
-check(cases, readDoc(doc.replace(/\n/g, '\r\n')));
+check(cases, readDoc(doc.replaceAll('\n', '\r\n')));
 // Self-test: one wrong capacity, one wrong row and one missing input value must each fail.
 for (const mutate of [
   (c) => { c.styles[1].capacity = 5; },
   (c) => { c.expected[5].plusIndex += 1; },
   (c) => { c.inputs.symmetric.pop(); },
 ]) {
-  const copy = JSON.parse(JSON.stringify(cases));
+  const copy = structuredClone(cases);
   mutate(copy);
   assert.throws(() => check(copy, doc), assert.AssertionError);
 }
