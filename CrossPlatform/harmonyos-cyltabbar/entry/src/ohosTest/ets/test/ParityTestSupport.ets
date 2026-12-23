@@ -29,6 +29,23 @@ const CYL_SCROLL_SEARCH_SPEED: number = 1800;
 // [EN] The time (ms) after the case started (`cylOpenScreen` records the start) after which `cylFind` starts no further swipe; a case may run 15 s. [CN] 用例开始（由 `cylOpenScreen` 记录）后超过多少毫秒，`cylFind` 就不开始新的滑动；一个用例最长运行 15 秒。
 const CYL_CASE_BUDGET_MS: number = 12000;
 
+// [EN] The time (ms) after the case started after which the helpers make no further driver call for it: they throw, so the case ends before the 15 s
+//      limit, with no driver call left running into the next case. [CN] 用例开始后超过多少毫秒，辅助函数不再为它发起驱动调用而是抛出异常，使用例在 15 秒
+//      限制之前结束，不会有驱动调用延续到下一个用例。
+const CYL_CASE_LIMIT_MS: number = 13000;
+
+// [EN] The time each driver `cylOpenScreen` handed out must stop at. Kept per driver, because a case that hypium has already given up keeps its own driver,
+//      while the next case sets a new start time. [CN] `cylOpenScreen` 交出的每个驱动必须停止的时间。按驱动保存，因为已被 hypium 放弃的用例仍持有自己的驱动，而下一个用例会设置新的开始时间。
+const cylDeadlines: Map<Driver, number> = new Map<Driver, number>();
+
+/** [EN] Throws when the case of `driver` has run out of time. [CN] `driver` 的用例超时后抛出异常。 */
+function cylCheckCaseTime(driver: Driver): void {
+  const deadline = cylDeadlines.get(driver);
+  if (deadline !== undefined && Date.now() > deadline) {
+    throw new Error(`case budget exceeded: more than ${CYL_CASE_LIMIT_MS} ms after the case started, no further driver call`);
+  }
+}
+
 // [EN] When the current case started, in ms (`Date.now()`), set by `cylOpenScreen`. [CN] 当前用例开始的时间（毫秒，`Date.now()`），由 `cylOpenScreen` 设置。
 let cylCaseStart: number = Date.now();
 
@@ -42,6 +59,7 @@ let cylCaseStart: number = Date.now();
  */
 export async function cylFind(driver: Driver, id: string): Promise<Component | undefined> {
   try {
+    cylCheckCaseTime(driver);
     let component = await driver.findComponent(ON.id(id));
     if (component !== null && component !== undefined) {
       return component;
@@ -82,22 +100,23 @@ export function cylExpect(what: string, condition: boolean, detail: string): voi
 }
 
 /**
- * [EN] Shows the fixture page `url` (a page of the ohosTest module that wraps the demo content of the entry module, registered in test_pages.json) in the test ability's window through its router (`replaceUrl`: the page takes the place of the page on screen, so the pages of earlier cases do not stay on the router stack),
+ * [EN] `params` are the router parameters of the page. Shows the fixture page `url` (a page of the ohosTest module that wraps the demo content of the entry module, registered in test_pages.json) in the test ability's window through its router (`replaceUrl`: the page takes the place of the page on screen, so the pages of earlier cases do not stay on the router stack),
  *      unless the page's `probeId` label is already on screen, and returns the UI driver. The demo is not started as a second ability: launching the entry
  *      ability from inside the test run blocks the shared process (THREAD_BLOCK_6S, "App died").
- * [CN] 通过路由在测试 Ability 的窗口中显示夹具页面 `url`（ohosTest 模块中包装 entry 模块演示内容的页面，已在 test_pages.json 注册；用 `replaceUrl`：该页取代屏幕上的页面，所以之前用例的页面不会留在路由栈中），除非该页的 `probeId` 标签已在屏幕上；返回 UI 驱动。
+ * [CN] `params` 是页面的路由参数。通过路由在测试 Ability 的窗口中显示夹具页面 `url`（ohosTest 模块中包装 entry 模块演示内容的页面，已在 test_pages.json 注册；用 `replaceUrl`：该页取代屏幕上的页面，所以之前用例的页面不会留在路由栈中），除非该页的 `probeId` 标签已在屏幕上；返回 UI 驱动。
  *      不把演示作为第二个 Ability 启动：在测试运行中启动 entry Ability 会使共用的进程卡死（THREAD_BLOCK_6S，“App died”）。
  */
-export async function cylOpenScreen(url: string, probeId: string): Promise<Driver> {
+export async function cylOpenScreen(url: string, probeId: string, params?: Record<string, string>): Promise<Driver> {
   try {
     cylCaseStart = Date.now();
     const driver = Driver.create();
+    cylDeadlines.set(driver, cylCaseStart + CYL_CASE_LIMIT_MS);
     // [EN] No scrolling here: the probe label is looked up without a scroll search, so a probe that has scrolled off screen counts as not on screen. [CN] 这里不滚动：探测标签不经滚动查找直接查找，所以已滚出屏幕的探测标签视为不在屏幕上。
     const probe = await driver.findComponent(ON.id(probeId));
     if (probe === null || probe === undefined) {
       const uiContext = AppStorage.get<UIContext>('cylTestUIContext');
       expect(uiContext !== undefined).assertTrue();
-      await uiContext!.getRouter().replaceUrl({ url: url });
+      await uiContext!.getRouter().replaceUrl({ url: url, params: params });
       await driver.delayMs(2000);
     }
     return driver;

@@ -52,9 +52,14 @@ async function cylContentHeight(driver: Driver, props: CYLP3Props, density: numb
   return value;
 }
 
-async function cylMeasured(): Promise<Driver> {
+/** [EN] Opens the fixture page with the sections of `part` (or keeps it when it is on screen). [CN] 打开只含 `part` 分区的夹具页面（已在屏幕上则沿用）。 */
+async function cylOpenPart(part: string): Promise<Driver> {
+  return await cylOpenScreen('testability/pages/ParityBatch3', `cyl-p3-part-${part}`, { 'part': part });
+}
+
+async function cylMeasured(part: string): Promise<Driver> {
   try {
-    const driver = await cylOpenScreen('testability/pages/ParityBatch3', 'cyl-p3-measure');
+    const driver = await cylOpenPart(part);
     await cylClick(driver, 'cyl-p3-measure');
     await driver.delayMs(500);
     return driver;
@@ -73,25 +78,67 @@ async function cylProps(driver: Driver): Promise<CYLP3Props> {
   };
 }
 
-/** [EN] The number of badge-red pixels in the drawn component `id`. [CN] 组件 `id` 画面中角标红色像素的数量。 */
-async function cylRedPixels(id: string): Promise<number> {
+/** [EN] One snapshot of a component: its size (px), the number of badge-red pixels and a line for the log. [CN] 组件的一次截图：尺寸（px）、角标红色像素数和一行日志文字。 */
+interface CYLP3Shot {
+  width: number;
+  height: number;
+  red: number;
+  log: string;
+}
+
+/** [EN] Takes a snapshot of the component `id`; the log line has the first red pixel and a hash of the pixels, so two pictures can be told apart. [CN] 为组件 `id` 截图；日志包含第一个红色像素的位置和像素的哈希，便于区分两张画面。 */
+async function cylShot(id: string): Promise<CYLP3Shot> {
   try {
     const uiContext = AppStorage.get<UIContext>('cylTestUIContext');
     expect(uiContext !== undefined).assertTrue();
     const snapshot = await uiContext!.getComponentSnapshot().get(id);
+    const size = (await snapshot.getImageInfo()).size;
     const buffer = new ArrayBuffer(snapshot.getPixelBytesNumber());
     await snapshot.readPixelsToBuffer(buffer);
     const bytes = new Uint8Array(buffer);
-    let count = 0;
+    let red = 0;
+    let first = -1;
+    let hash = 0x811c9dc5;
     for (let at = 0; at + 3 < bytes.length; at += 4) {
+      hash = Math.imul(hash ^ (bytes[at] | (bytes[at + 1] << 8) | (bytes[at + 2] << 16) | (bytes[at + 3] << 24)), 0x01000193) >>> 0;
       // [EN] The badge's red, in either byte order (RGBA or BGRA), as CYLAnimatedItemBadgeAnchor.test. [CN] 角标红色，两种字节顺序均可，同 CYLAnimatedItemBadgeAnchor.test。
       if (bytes[at + 1] < 40 && Math.max(bytes[at], bytes[at + 2]) > 230 && Math.min(bytes[at], bytes[at + 2]) < 40) {
-        count++;
+        red++;
+        first = first < 0 ? at / 4 : first;
       }
     }
-    return count;
+    const where = first < 0 ? 'none' : `x ${first % size.width} y ${Math.floor(first / size.width)}`;
+    return {
+      width: size.width, height: size.height, red: red,
+      log: `${id}: ${size.width} x ${size.height} px, ${red} red pixels, first at ${where}, hash ${hash.toString(16)}`
+    };
   } catch (error) {
-    console.error(`[ParityBatch3] cylRedPixels ${id} threw: ${error}`);
+    console.error(`[ParityBatch3] cylShot ${id} threw: ${error}`);
+    throw error as Error;
+  }
+}
+
+/**
+ * [EN] A snapshot of the box `id` that has the box's own size. The two badge boxes differ in size (padding 16 and 20), so a snapshot of another
+ *      size is a picture of something else: it is logged and taken once more. A picture of the right size is never taken again, whatever it shows.
+ * [CN] 尺寸与容器 `id` 一致的截图。两个角标容器尺寸不同（内边距 16 与 20），所以尺寸不符的截图是别的画面：记录日志并再截一次。尺寸正确的截图无论内容如何都不会重拍。
+ */
+async function cylBoxShot(driver: Driver, id: string): Promise<CYLP3Shot> {
+  try {
+    const box = await cylBounds(driver, id);
+    const fits = (shot: CYLP3Shot): boolean => Math.abs(shot.width - (box.right - box.left)) <= 2 && Math.abs(shot.height - (box.bottom - box.top)) <= 2;
+    let shot = await cylShot(id);
+    console.info(`[ParityBatch3] ${shot.log}; the box is ${box.right - box.left} x ${box.bottom - box.top} px`);
+    if (!fits(shot)) {
+      console.warn(`[ParityBatch3] the snapshot of ${id} has the size of another component: taking it again`);
+      await driver.delayMs(500);
+      shot = await cylShot(id);
+      console.info(`[ParityBatch3] ${shot.log}`);
+    }
+    cylExpect(`the snapshot of ${id} has the size of the box`, fits(shot), `${shot.width} x ${shot.height} px for a box of ${box.right - box.left} x ${box.bottom - box.top} px`);
+    return shot;
+  } catch (error) {
+    console.error(`[ParityBatch3] cylBoxShot ${id} threw: ${error}`);
     throw error as Error;
   }
 }
@@ -100,15 +147,16 @@ async function cylRedPixels(id: string): Promise<number> {
  * [EN] The layout props of `CYLAnimatedItemView` (`alignment`, `contentInset…`, `accessoryWidth` / `accessoryHeight`, `iconHidden`,
  *      `dragMovesView`). The page, the fixture page `testability/pages/ParityBatch3` of the ohosTest module (it shows the entry app's demo content in the test ability's window), measures its items and writes values into labels;
  *      this suite opens it, presses Measure, reads the labels and the components' bounds and compares them in vp (px / display density). Tolerance 2 vp unless a check says otherwise; some checks compare px.
- *      A case opens the page when its Measure button is not on screen, otherwise it keeps the open page.
+ *      The page shows one part of the content at a time (`cylOpenPart`), short enough to need no scroll, so no case searches a long page.
+ *      A case opens the page when its part is not on screen, otherwise it keeps the open page.
  *      Apart from the two drag cases, which drag an item and change the drag labels, the cases change only what Measure writes (the labels and the rect of the host view) and the scroll position of the page; they may run in any order.
  *      The cases assume a left-to-right layout, so a swapped left / right shows as a wrong sign in the case whose title begins 'the four insets together'; the last case
- *      sets the app language to Arabic, opens `testability/pages/ParityBatch3Rtl` and opens the batch 3 page again; the rest of the run is in English, and the app follows the system language again from its next start.
+ *      sets the app language to Arabic, opens `testability/pages/ParityBatch3Rtl` and opens a batch 3 part again; the rest of the run is in English, and the app follows the system language again from its next start.
  *      The constants of the item that are asserted: the default accessory side (18 vp), the fixed padding (4 vp) and a minimum item height of 44 vp (both only while no content inset is set); the other numbers are read from the page. A sizesToContent item's accessory box is at least 44 x 44 vp (`constraintSize`
  *      in `cylAccessory`) unless a side is 0, so an accessory side above 0 and below 44 vp changes the image but not the item's size; the cases derive that box from a
  *      default item on the page.
  * [CN] `CYLAnimatedItemView` 的布局属性（`alignment`、`contentInset…`、`accessoryWidth` / `accessoryHeight`、`iconHidden`、`dragMovesView`）。该页，即 ohosTest 模块的夹具页面 `testability/pages/ParityBatch3`（在测试 ability 的窗口中显示 entry 应用的演示内容），测量各条目并把值写入标签；
- *      本套件打开该页，点 Measure，读取标签与组件边界，并以 vp（px / 屏幕密度）比较。容差 2 vp，除非某项检查另有说明；有些检查比较 px。用例在 Measure 按钮不在屏幕上时打开页面，否则沿用已打开的页面。
+ *      本套件打开该页，点 Measure，读取标签与组件边界，并以 vp（px / 屏幕密度）比较。容差 2 vp，除非某项检查另有说明；有些检查比较 px。页面一次只显示内容的一个分区（`cylOpenPart`），短到无需滚动，所以没有用例要查找长页面。用例在其分区不在屏幕上时打开页面，否则沿用已打开的页面。
  *      除两个拖动用例（它们拖动条目并改变拖动标签）外，用例只改变 Measure 写入的内容（标签与宿主视图的矩形）与页面的滚动位置；可任意顺序运行。用例假定从左到右的布局，所以左 / 右互换会在标题以 'the four insets together' 开头的用例中表现为符号错误；最后一个用例把应用语言设为阿拉伯语，打开 `testability/pages/ParityBatch3Rtl`，结束后重新打开批次 3 页面；本次运行的其余部分为英语，应用从下次启动起重新跟随系统语言。
  *      断言的条目常量：默认附件边长（18 vp）、固定内边距（4 vp）与 44 vp 的最小条目高度（后两者仅在未设置内容内边距时）；其他数字从页面读取。sizesToContent 条目的附件框至少 44 x 44 vp（`cylAccessory` 中的 `constraintSize`；有一边为 0 时除外），所以大于 0 且小于 44 vp 的附件边长只改变图片、不改变条目大小；
  *      用例用页面上的默认条目推出该框。
@@ -116,7 +164,7 @@ async function cylRedPixels(id: string): Promise<number> {
 export default function parityBatch3Test() {
   describe('ParityBatch3', () => {
     it('alignment Leading puts the title against the leading edge, Center does not', 0, async (done: Function) => {
-      const driver = await cylMeasured();
+      const driver = await cylMeasured('align');
       const props = await cylProps(driver);
       const density = display.getDefaultDisplaySync().densityPixels;
       const centered = Number(await cylText(driver, 'cyl-p3-center-left')) / density;
@@ -134,7 +182,7 @@ export default function parityBatch3Test() {
     });
 
     it('contentInset replaces the fixed padding: the width differs from the plain item by left + right - 8, and the height is content + top + bottom', 0, async (done: Function) => {
-      const driver = await cylMeasured();
+      const driver = await cylMeasured('inset');
       const props = await cylProps(driver);
       const density = display.getDefaultDisplaySync().densityPixels;
       const content = await cylContentHeight(driver, props, density);
@@ -149,7 +197,7 @@ export default function parityBatch3Test() {
     });
 
     it('the four insets together: the gaps to the left and right, top and bottom differ by the inset difference', 0, async (done: Function) => {
-      const driver = await cylMeasured();
+      const driver = await cylMeasured('inset');
       const props = await cylProps(driver);
       const density = display.getDefaultDisplaySync().densityPixels;
       // [EN] The title's gaps to the item's left, right, top and bottom edges; the fixed padding is equal on both sides of an axis, so the
@@ -169,7 +217,7 @@ export default function parityBatch3Test() {
     });
 
     it('vertical axis: Center keeps the group centered, Leading moves its left edge (the icon group) to the leading edge', 0, async (done: Function) => {
-      const driver = await cylMeasured();
+      const driver = await cylMeasured('align');
       const props = await cylProps(driver);
       const density = display.getDefaultDisplaySync().densityPixels;
       // [EN] The icon group (id `<itemId>-icon`) gives the gaps to the item's left and right edges; the title's box comes from the page (`cyl-p3-v*-title`: left in the item / width / item width, px).
@@ -207,7 +255,7 @@ export default function parityBatch3Test() {
     });
 
     it('an inset on one side only: the other sides are 0, so the item is the content plus that inset', 0, async (done: Function) => {
-      const driver = await cylMeasured();
+      const driver = await cylMeasured('inset');
       const props = await cylProps(driver);
       const density = display.getDefaultDisplaySync().densityPixels;
       const content = await cylContentHeight(driver, props, density);
@@ -233,7 +281,7 @@ export default function parityBatch3Test() {
     });
 
     it('accessoryWidth and accessoryHeight resize the accessory image itself, and the item only when they exceed its box', 0, async (done: Function) => {
-      const driver = await cylMeasured();
+      const driver = await cylMeasured('accessory');
       const props = await cylProps(driver);
       const density = display.getDefaultDisplaySync().densityPixels;
       // [EN] The sizes come from the page's layout rectangles: the UI driver only finds components that are on screen, so the images need not be. [CN] 尺寸取自页面的布局矩形：UI 驱动只能找到屏幕上的组件，而图片不必在屏幕上。
@@ -268,7 +316,7 @@ export default function parityBatch3Test() {
     });
 
     it('iconHidden keeps the size of the item and hides the icon', 0, async (done: Function) => {
-      const driver = await cylMeasured();
+      const driver = await cylMeasured('touch');
       const hidden = cylNumbers(await cylText(driver, 'cyl-p3-icon-hidden-size'));
       const shown = cylNumbers(await cylText(driver, 'cyl-p3-icon-shown-size'));
       console.info(`[ParityBatch3] icon hidden ${hidden} px, shown ${shown} px`);
@@ -288,7 +336,7 @@ export default function parityBatch3Test() {
     });
 
     it('iconHidden: a host view stacked at the hidden icon\'s rect lies in its item where the shown twin\'s icon group lies in its item (within 2 vp) and is readable', 0, async (done: Function) => {
-      const driver = await cylMeasured();
+      const driver = await cylMeasured('touch');
       const density = display.getDefaultDisplaySync().densityPixels;
       // [EN] The host `Text` (`cyl-p3-icon-host`, "H" and its click count) is placed by the page at the rect of the hidden item's icon group. Its bounds relative to the hidden item must equal the bounds of the shown twin's icon group relative to the shown item (the hidden item and its shown twin have the same width and height within 1 px; the case whose title begins 'iconHidden keeps the size of the item' asserts it), within 2 vp. [CN] 宿主 `Text`（`cyl-p3-icon-host`，文字为 “H” 加点击次数）由页面放在隐藏条目的图标组矩形处。它相对隐藏条目的边界必须等于显示的孪生条目的图标组相对显示条目的边界（隐藏条目与其显示的孪生条目的宽和高相差在 1 px 以内；标题以 'iconHidden keeps the size of the item' 开头的用例断言了这一点），误差 2 vp 以内。
       const hiddenItem = await cylSettledBounds(driver, 'cyl-p3-icon-hidden');
@@ -311,7 +359,7 @@ export default function parityBatch3Test() {
     });
 
     it('dragMovesView: in each of two swipes the title follows the finger (dx in vp, shift in px) and is back at 0 after the end', 0, async (done: Function) => {
-      const driver = await cylOpenScreen('testability/pages/ParityBatch3', 'cyl-p3-measure');
+      const driver = await cylOpenPart('touch');
       const density = display.getDefaultDisplaySync().densityPixels;
       for (const round of ['first', 'second']) {
         // [EN] In the first round the read is repeated after 700 ms. [CN] 第一轮中的读取在 700 ms 后重复一次。
@@ -336,7 +384,7 @@ export default function parityBatch3Test() {
     });
 
     it('dragMovesView false (control): the drag is reported but the title does not move', 0, async (done: Function) => {
-      const driver = await cylOpenScreen('testability/pages/ParityBatch3', 'cyl-p3-measure');
+      const driver = await cylOpenPart('touch');
       const density = display.getDefaultDisplaySync().densityPixels;
       // [EN] The first read is repeated after 700 ms. [CN] 第一次读取在 700 ms 后重复一次。
       const bounds = await cylSettledBounds(driver, 'cyl-p3-still');
@@ -355,7 +403,7 @@ export default function parityBatch3Test() {
     });
 
     it('vertical axis, an icon wider than the title: Leading lines up their left edges, Center their centres', 0, async (done: Function) => {
-      const driver = await cylMeasured();
+      const driver = await cylMeasured('misc');
       const density = display.getDefaultDisplaySync().densityPixels;
       for (const name of ['wleading', 'wcenter']) {
         const title = cylNumbers(await cylText(driver, `cyl-p3-${name}-title`)).map((px: number) => px / density);
@@ -375,7 +423,7 @@ export default function parityBatch3Test() {
     });
 
     it('an accessory of 0 x 0 draws no picture and no spacing', 0, async (done: Function) => {
-      const driver = await cylMeasured();
+      const driver = await cylMeasured('accessory');
       const density = display.getDefaultDisplaySync().densityPixels;
       const normal = cylNumbers(await cylText(driver, 'cyl-p3-accessory-default-size')).map((px: number) => px / density);
       const none = cylNumbers(await cylText(driver, 'cyl-p3-accessory-none-size')).map((px: number) => px / density);
@@ -387,7 +435,7 @@ export default function parityBatch3Test() {
     });
 
     it('content insets of 2 and of 0 are the whole margin, with no minimum height', 0, async (done: Function) => {
-      const driver = await cylMeasured();
+      const driver = await cylMeasured('accessory');
       const density = display.getDefaultDisplaySync().densityPixels;
       const two = cylNumbers(await cylText(driver, 'cyl-p3-inset-two-gaps')).map((px: number) => px / density);
       const zero = cylNumbers(await cylText(driver, 'cyl-p3-inset-zero-gaps')).map((px: number) => px / density);
@@ -400,7 +448,7 @@ export default function parityBatch3Test() {
     });
 
     it('the content insets replace the countdown button\'s 8 / 12 margin', 0, async (done: Function) => {
-      const driver = await cylMeasured();
+      const driver = await cylMeasured('misc');
       const density = display.getDefaultDisplaySync().densityPixels;
       const widths = cylNumbers(await cylText(driver, 'cyl-p3-count-widths')).map((px: number) => px / density);
       expect(widths.length === 2 && widths.every((value: number) => Number.isFinite(value))).assertTrue();
@@ -409,7 +457,7 @@ export default function parityBatch3Test() {
     });
 
     it('the content insets add to a bare icon\'s size', 0, async (done: Function) => {
-      const driver = await cylMeasured();
+      const driver = await cylMeasured('misc');
       const density = display.getDefaultDisplaySync().densityPixels;
       const sizes = cylNumbers(await cylText(driver, 'cyl-p3-bare-inset-sizes')).map((px: number) => px / density);
       expect(sizes.length === 3 && sizes.every((value: number) => Number.isFinite(value))).assertTrue();
@@ -420,20 +468,19 @@ export default function parityBatch3Test() {
     });
 
     it('iconHidden also hides the badge on a title without an icon', 0, async (done: Function) => {
-      const driver = await cylMeasured();
-      // [EN] Scrolls the two boxes (one row) into view and lets the badge's appearance finish. [CN] 把两个容器（同一行）滚动到屏幕内，并等角标出现动画结束。
-      await cylBounds(driver, 'cyl-p3-badge-hidden-box');
+      const driver = await cylMeasured('rows');
+      // [EN] Lets the badge's appearance finish. [CN] 等角标出现动画结束。
       await driver.delayMs(1000);
-      const shown = await cylRedPixels('cyl-p3-badge-shown-box');
-      const hidden = await cylRedPixels('cyl-p3-badge-hidden-box');
-      console.info(`[ParityBatch3] badge red pixels: shown ${shown}, iconHidden ${hidden}`);
-      cylExpect('the badge is drawn without iconHidden', shown > 0, `${shown} pixels`);
-      cylExpect('no badge with iconHidden', hidden === 0, `${hidden} pixels`);
+      // [EN] The hidden box first: no other snapshot of this case exists that its picture could be. [CN] 先截隐藏角标的容器：此时本用例还没有别的截图可能被它返回。
+      const hidden = await cylBoxShot(driver, 'cyl-p3-badge-hidden-box');
+      const shown = await cylBoxShot(driver, 'cyl-p3-badge-shown-box');
+      cylExpect('the badge is drawn without iconHidden', shown.red > 0, shown.log);
+      cylExpect('no badge with iconHidden', hidden.red === 0, `${hidden.log}; ${shown.log}`);
       done();
     });
 
     it('vertical items in a row: weights share it, sizesToContent hugs, without a size the first takes it all', 0, async (done: Function) => {
-      const driver = await cylMeasured();
+      const driver = await cylMeasured('rows');
       const density = display.getDefaultDisplaySync().densityPixels;
       const vp = async (id: string): Promise<number[]> => cylNumbers(await cylText(driver, id)).map((px: number) => px / density);
       cylExpectNear('the first unsized item', (await vp('cyl-p3-row-plain'))[0], 300, 1);
@@ -472,7 +519,7 @@ export default function parityBatch3Test() {
         throw error as Error;
       } finally {
         cylRestoreLanguage('');
-        await AppStorage.get<UIContext>('cylTestUIContext')!.getRouter().replaceUrl({ url: 'testability/pages/ParityBatch3' });
+        await AppStorage.get<UIContext>('cylTestUIContext')!.getRouter().replaceUrl({ url: 'testability/pages/ParityBatch3', params: { 'part': 'align' } });
       }
       done();
     });

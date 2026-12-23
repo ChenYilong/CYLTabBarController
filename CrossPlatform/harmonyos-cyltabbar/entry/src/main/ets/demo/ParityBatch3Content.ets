@@ -72,6 +72,14 @@ interface CYLP3Row {
  */
 @Component
 export struct ParityBatch3Content {
+  /**
+   * [EN] The sections on the page: '' (the demo page) all of them; a fixture page of `ParityBatch3.test` passes one of 'touch' (iconHidden and
+   *      the two drag items), 'inset', 'align', 'accessory', 'misc' (wider icon, countdown, bare icon) or 'rows' (badge and vertical rows), so that
+   *      page needs no scroll on a 1316 x 2832 screen. A part has no captions.
+   * [CN] 页面上的分区：''（演示页）为全部；`ParityBatch3.test` 的夹具页面传入 'touch'（iconHidden 与两个拖动条目）、'inset'、'align'、
+   *      'accessory'、'misc'（较宽图标、倒计时、纯图标）或 'rows'（角标与垂直行）之一，使该页在 1316 x 2832 屏幕上无需滚动。单个分区的页面没有说明文字。
+   */
+  part: string = '';
   @State centerLeft: string = '?';
   @State leadingLeft: string = '?';
   @State sideSizes: string = '?';
@@ -204,9 +212,35 @@ export struct ParityBatch3Content {
     return title === undefined ? 'missing' : this.px(title.right - title.left);
   }
 
-  /** [EN] Writes the measurements into the labels. [CN] 把测量值写入标签。 */
+  /** [EN] The page shows the sections of `part`. [CN] 页面显示 `part` 的分区。 */
+  private shows(part: string): boolean {
+    return this.part === '' || this.part === part;
+  }
+
+  /** [EN] Writes the measurements of the sections on the page into the labels. [CN] 把页面上各分区的测量值写入标签。 */
   private measure(): void {
     const tree = JSON.parse(this.getUIContext().getFilteredInspectorTree(['content'])) as Object;
+    if (this.shows('align')) {
+      this.measureAlign(tree);
+    }
+    if (this.shows('inset')) {
+      this.measureInset(tree);
+    }
+    if (this.shows('accessory')) {
+      this.measureAccessory(tree);
+    }
+    if (this.shows('touch')) {
+      this.measureTouch();
+    }
+    if (this.shows('misc')) {
+      this.measureMisc(tree);
+    }
+    if (this.shows('rows')) {
+      this.measureRows(tree);
+    }
+  }
+
+  private measureAlign(tree: Object): void {
     const centerTitle = cylP3TextRect(tree, CYLLocalizedString('Centered'));
     const leadingTitle = cylP3TextRect(tree, CYLLocalizedString('Leading'));
     const centerItem = this.rectOf('cyl-p3-center');
@@ -218,6 +252,9 @@ export struct ParityBatch3Content {
       : `${this.px(centerTitle.left - centerItem.windowOffset.x)} / ${this.px(centerItem.windowOffset.x + centerItem.size.width - centerTitle.right)}`;
     this.vCenterTitle = this.titleBox(tree, 'VCenter', 'cyl-p3-vcenter');
     this.vLeadingTitle = this.titleBox(tree, 'VLeading', 'cyl-p3-vleading');
+  }
+
+  private measureInset(tree: Object): void {
     this.edgeGaps = this.gapsOf(tree, 'Edges');
     this.edgesSize = `${this.px(this.rectOf('cyl-p3-edges').size.width)} / ${this.px(this.rectOf('cyl-p3-edges').size.height)}`;
     // [EN] The size (px) of each one-sided inset item, then of its reference without insets (same title): "w h ; w h ; ...", 8 pairs. [CN] 每个单边内边距条目的尺寸（px），然后是同标题、无内边距的参照条目的尺寸：“w h ; w h ; ...”，共 8 对。
@@ -227,6 +264,9 @@ export struct ParityBatch3Content {
     this.insetH = this.px(this.rectOf('cyl-p3-inset').size.height);
     this.plainW = this.px(this.rectOf('cyl-p3-plain').size.width);
     this.plainH = this.px(this.rectOf('cyl-p3-plain').size.height);
+  }
+
+  private measureAccessory(tree: Object): void {
     this.accW = this.px(this.rectOf('cyl-p3-accessory').size.width);
     this.accH = this.px(this.rectOf('cyl-p3-accessory').size.height);
     this.accSmallW = this.px(this.rectOf('cyl-p3-accessory-small').size.width);
@@ -236,26 +276,18 @@ export struct ParityBatch3Content {
     // [EN] The sizes (px) of the accessory images and of the default accessory box: "w h ; w h ; w h ; w h" (80 x 60, small, default, default box); the UI driver only finds components that are on screen, the layout rectangle does not depend on that. [CN] 附件图片与默认附件框的尺寸（px）：“w h ; w h ; w h ; w h”（80 x 60、小、默认、默认框）；UI 驱动只能找到屏幕上的组件，而布局矩形与此无关。
     this.accImages = ['cyl-p3-accessory-accessory-image', 'cyl-p3-accessory-small-accessory-image', 'cyl-p3-accessory-default-accessory-image', 'cyl-p3-accessory-default-accessory']
       .map((id: string) => `${this.px(this.rectOf(id).size.width)} ${this.px(this.rectOf(id).size.height)}`).join(' ; ');
-    this.hiddenW = this.px(this.rectOf('cyl-p3-icon-hidden').size.width);
-    this.hiddenH = this.px(this.rectOf('cyl-p3-icon-hidden').size.height);
-    this.shownW = this.px(this.rectOf('cyl-p3-icon-shown').size.width);
-    this.shownH = this.px(this.rectOf('cyl-p3-icon-shown').size.height);
-    this.wCenterTitle = this.titleBox(tree, 'Q', 'cyl-p3-wcenter');
-    this.wLeadingTitle = this.titleBox(tree, 'Z', 'cyl-p3-wleading');
     const noImage = this.rectOf('cyl-p3-accessory-none-accessory-image');
     this.accNone = `${this.px(noImage.size.width)} / ${this.px(noImage.size.height)} / ${this.widthOf('cyl-p3-accessory-none')}`;
     this.twoGaps = this.gapsOf(tree, 'Two');
     this.twoHeight = this.px(this.rectOf('cyl-p3-inset-two').size.height);
     this.zeroGaps = this.gapsOf(tree, 'Zero');
-    this.countWidths = `${this.widthOf('cyl-p3-count-plain')} / ${this.widthOf('cyl-p3-count-inset')}`;
-    const bare = this.rectOf('cyl-p3-bare-inset');
-    const bareIcon = this.rectOf('cyl-p3-bare-inset-icon');
-    this.bareSizes = [bare.size.width, bare.size.height, bareIcon.size.width].map((size: number) => this.px(size)).join(' / ');
-    this.rowPlain = this.widthOf('cyl-p3-row-plain-1');
-    this.rowWeight = [1, 2, 3].map((index: number) => this.widthOf(`cyl-p3-row-weight-${index}`)).join(' / ');
-    this.rowHug = [1, 2, 3].map((index: number) => this.widthOf(`cyl-p3-row-hug-${index}`))
-      .concat([1, 2, 3].map((index: number) => this.titleWidth(tree, `Hug ${index}`))).join(' / ');
-    this.rowBare = this.widthOf('cyl-p3-row-bare');
+  }
+
+  private measureTouch(): void {
+    this.hiddenW = this.px(this.rectOf('cyl-p3-icon-hidden').size.width);
+    this.hiddenH = this.px(this.rectOf('cyl-p3-icon-hidden').size.height);
+    this.shownW = this.px(this.rectOf('cyl-p3-icon-shown').size.width);
+    this.shownH = this.px(this.rectOf('cyl-p3-icon-shown').size.height);
     // [EN] The host view `cyl-p3-icon-host` is placed at the rect (vp, relative to its item) of the iconHidden item's icon group `cyl-p3-icon-hidden-icon`, which keeps its layout while hidden. [CN] 宿主视图 `cyl-p3-icon-host` 放在 iconHidden 条目的图标组 `cyl-p3-icon-hidden-icon` 的矩形处（vp，相对其条目）；图标组隐藏时仍保留布局。
     const hiddenItem = this.rectOf('cyl-p3-icon-hidden');
     const hiddenIcon = this.rectOf('cyl-p3-icon-hidden-icon');
@@ -266,9 +298,28 @@ export struct ParityBatch3Content {
     this.hostH = ui.px2vp(hiddenIcon.size.height);
   }
 
+  private measureMisc(tree: Object): void {
+    this.wCenterTitle = this.titleBox(tree, 'Q', 'cyl-p3-wcenter');
+    this.wLeadingTitle = this.titleBox(tree, 'Z', 'cyl-p3-wleading');
+    this.countWidths = `${this.widthOf('cyl-p3-count-plain')} / ${this.widthOf('cyl-p3-count-inset')}`;
+    const bare = this.rectOf('cyl-p3-bare-inset');
+    const bareIcon = this.rectOf('cyl-p3-bare-inset-icon');
+    this.bareSizes = [bare.size.width, bare.size.height, bareIcon.size.width].map((size: number) => this.px(size)).join(' / ');
+  }
+
+  private measureRows(tree: Object): void {
+    this.rowPlain = this.widthOf('cyl-p3-row-plain-1');
+    this.rowWeight = [1, 2, 3].map((index: number) => this.widthOf(`cyl-p3-row-weight-${index}`)).join(' / ');
+    this.rowHug = [1, 2, 3].map((index: number) => this.widthOf(`cyl-p3-row-hug-${index}`))
+      .concat([1, 2, 3].map((index: number) => this.titleWidth(tree, `Hug ${index}`))).join(' / ');
+    this.rowBare = this.widthOf('cyl-p3-row-bare');
+  }
+
   @Builder
   caption(text: string) {
-    Text(text).fontSize(13).fontColor($r('app.color.cyl_inset_caption')).margin({ top: 14, bottom: 4 })
+    if (this.part === '') {
+      Text(text).fontSize(13).fontColor($r('app.color.cyl_inset_caption')).margin({ top: 14, bottom: 4 })
+    }
   }
 
   @Builder
@@ -326,233 +377,241 @@ export struct ParityBatch3Content {
         this.caption(CYLLocalizedString('the values this page gives its items (vp): item width, inset top / bottom / left / right, accessory w / h / small, one-sided inset top / left'))
         Text([CYL_P3_ITEM_WIDTH, CYL_P3_INSET_TOP, CYL_P3_INSET_BOTTOM, CYL_P3_INSET_LEFT, CYL_P3_INSET_RIGHT,
           CYL_P3_ACCESSORY_WIDTH, CYL_P3_ACCESSORY_HEIGHT, CYL_P3_ACCESSORY_SMALL, CYL_P3_SIDE_TOP, CYL_P3_SIDE_LEFT].join(' / ')).fontSize(13).padding({ left: 16 }).fontColor($r('app.color.cyl_label')).id('cyl-p3-props')
-        // [EN] The sizes of the two iconHidden items, whose row follows (below) these two rows. [CN] 两个 iconHidden 条目的尺寸；两个条目所在的行在这两行之下。
-        this.caption(CYLLocalizedString('sizes of the iconHidden items below'))
-        this.value({ label: CYLLocalizedString('hidden w / h (px)'), value: `${this.hiddenW} / ${this.hiddenH}`, id: 'cyl-p3-icon-hidden-size' })
-        this.value({ label: CYLLocalizedString('shown w / h (px)'), value: `${this.shownW} / ${this.shownH}`, id: 'cyl-p3-icon-shown-size' })
-        this.caption(CYLLocalizedString('iconHidden true vs false (icon 32 vp, sizesToContent)'))
-        Row({ space: 16 }) {
-          // [EN] A host view (`cyl-p3-icon-host`, text "H" and the number of its clicks) stacked at the hidden icon's rect; the host lies inside the item's rect, so the Stack and the row are as high as the item. [CN] 叠放在隐藏图标矩形处的宿主视图（`cyl-p3-icon-host`，文字为 “H” 加其被点击次数）；宿主视图位于条目的矩形之内，所以 Stack 与该行和条目一样高。
-          Stack({ alignContent: Alignment.TopStart }) {
+        if (this.shows('touch')) {
+          // [EN] The sizes of the two iconHidden items, whose row follows (below) these two rows. [CN] 两个 iconHidden 条目的尺寸；两个条目所在的行在这两行之下。
+          this.caption(CYLLocalizedString('sizes of the iconHidden items below'))
+          this.value({ label: CYLLocalizedString('hidden w / h (px)'), value: `${this.hiddenW} / ${this.hiddenH}`, id: 'cyl-p3-icon-hidden-size' })
+          this.value({ label: CYLLocalizedString('shown w / h (px)'), value: `${this.shownW} / ${this.shownH}`, id: 'cyl-p3-icon-shown-size' })
+          this.caption(CYLLocalizedString('iconHidden true vs false (icon 32 vp, sizesToContent)'))
+          Row({ space: 16 }) {
+            // [EN] A host view (`cyl-p3-icon-host`, text "H" and the number of its clicks) stacked at the hidden icon's rect; the host lies inside the item's rect, so the Stack and the row are as high as the item. [CN] 叠放在隐藏图标矩形处的宿主视图（`cyl-p3-icon-host`，文字为 “H” 加其被点击次数）；宿主视图位于条目的矩形之内，所以 Stack 与该行和条目一样高。
+            Stack({ alignContent: Alignment.TopStart }) {
+              CYLAnimatedItemView({
+                itemId: 'cyl-p3-icon-hidden', itemTitle: CYLLocalizedString('Hid'), itemAccessibilityText: CYLLocalizedString('Icon hidden'), image: $r('app.media.startIcon'), iconSize: 32, sizesToContent: true, iconHidden: true,
+                onItemTap: () => {
+                  this.hiddenTaps += 1;
+                },
+              }).id('cyl-p3-icon-hidden')
+              Text(`H${this.hostClicks}`).fontSize(14).textAlign(TextAlign.Center)
+                .width(this.hostW).height(this.hostH).position({ x: this.hostX, y: this.hostY })
+                .backgroundColor('#55FF8800').fontColor($r('app.color.cyl_label'))
+                .accessibilityText(CYLLocalizedString('Host view in the place of the hidden icon'))
+                .id('cyl-p3-icon-host').onClick(() => { this.hostClicks += 1; })
+            }
             CYLAnimatedItemView({
-              itemId: 'cyl-p3-icon-hidden', itemTitle: CYLLocalizedString('Hid'), itemAccessibilityText: CYLLocalizedString('Icon hidden'), image: $r('app.media.startIcon'), iconSize: 32, sizesToContent: true, iconHidden: true,
-              onItemTap: () => {
-                this.hiddenTaps += 1;
-              },
-            }).id('cyl-p3-icon-hidden')
-            Text(`H${this.hostClicks}`).fontSize(14).textAlign(TextAlign.Center)
-              .width(this.hostW).height(this.hostH).position({ x: this.hostX, y: this.hostY })
-              .backgroundColor('#55FF8800').fontColor($r('app.color.cyl_label'))
-              .accessibilityText(CYLLocalizedString('Host view in the place of the hidden icon'))
-              .id('cyl-p3-icon-host').onClick(() => { this.hostClicks += 1; })
+              itemId: 'cyl-p3-icon-shown', itemTitle: CYLLocalizedString('Hid'), itemAccessibilityText: CYLLocalizedString('Icon shown'), image: $r('app.media.startIcon'), iconSize: 32, sizesToContent: true,
+            }).id('cyl-p3-icon-shown')
+            // [EN] The taps the hidden item itself reported ("T" and their number). [CN] 隐藏条目自身上报的点击次数（“T” 加次数）。
+            Text(`T${this.hiddenTaps}`).fontSize(13).fontColor($r('app.color.cyl_label')).id('cyl-p3-icon-hidden-taps')
           }
+          .padding({ left: 16 })
+
+          // [EN] The iconHidden row and the two drag items come first, below the label rows at the top of the page. [CN] iconHidden 行与两个拖动条目排在最前面，位于页面顶部的标签行之下。
+          this.caption(CYLLocalizedString('dragMovesView: drag the item right; it follows and springs back'))
           CYLAnimatedItemView({
-            itemId: 'cyl-p3-icon-shown', itemTitle: CYLLocalizedString('Hid'), itemAccessibilityText: CYLLocalizedString('Icon shown'), image: $r('app.media.startIcon'), iconSize: 32, sizesToContent: true,
-          }).id('cyl-p3-icon-shown')
-          // [EN] The taps the hidden item itself reported ("T" and their number). [CN] 隐藏条目自身上报的点击次数（“T” 加次数）。
-          Text(`T${this.hiddenTaps}`).fontSize(13).fontColor($r('app.color.cyl_label')).id('cyl-p3-icon-hidden-taps')
+            itemTitle: CYLLocalizedString('Drag me'), sizesToContent: true, isDragEnabled: true, dragMovesView: true,
+            onItemDragStart: () => {
+              this.dragBaseLeft = this.dragTitleLeft();
+              this.dragMaxShift = 0;
+            },
+            onItemDragMove: (dx: number) => {
+              this.dragDx = this.px(dx);
+              this.dragMaxShift = Math.max(this.dragMaxShift, this.dragTitleLeft() - this.dragBaseLeft);
+              this.dragShift = this.px(this.dragMaxShift);
+            },
+            onItemDragEnd: (dx: number) => {
+              this.dragCountValue += 1;
+              this.dragCount = `${this.dragCountValue}`;
+              this.dragDx = this.px(dx);
+              this.dragMaxShift = Math.max(this.dragMaxShift, this.dragTitleLeft() - this.dragBaseLeft);
+              this.dragShift = this.px(this.dragMaxShift);
+              this.timers.push(setTimeout(() => {
+                this.dragAfter = this.px(this.dragTitleLeft() - this.dragBaseLeft);
+              }, 700));
+            },
+          })
+            .id('cyl-p3-drag')
+            .margin({ left: 16 })
+          this.value({ label: CYLLocalizedString('drags that ended'), value: this.dragCount, id: 'cyl-p3-drag-count' })
+          this.value({ label: CYLLocalizedString('last reported dx (vp)'), value: this.dragDx, id: 'cyl-p3-drag-dx' })
+          this.value({ label: CYLLocalizedString('largest title shift seen (px)'), value: this.dragShift, id: 'cyl-p3-drag-shift' })
+          this.value({ label: CYLLocalizedString('title shift after the end (px)'), value: this.dragAfter, id: 'cyl-p3-drag-after' })
+
+          this.caption(CYLLocalizedString('dragMovesView false (control): the item reports the drag but does not move'))
+          CYLAnimatedItemView({
+            itemTitle: CYLLocalizedString('Still'), sizesToContent: true, isDragEnabled: true, dragMovesView: false,
+            onItemDragStart: () => {
+              this.stillBaseLeft = this.dragTitleLeft('Still');
+              this.stillBase = this.px(this.stillBaseLeft);
+              this.stillMaxShift = 0;
+            },
+            onItemDragMove: (dx: number) => {
+              this.stillDx = this.px(dx);
+              this.stillMaxShift = Math.max(this.stillMaxShift, Math.abs(this.dragTitleLeft('Still') - this.stillBaseLeft));
+              this.stillShift = this.px(this.stillMaxShift);
+            },
+          })
+            .id('cyl-p3-still')
+            .margin({ left: 16 })
+          this.value({ label: CYLLocalizedString('control: title left at the start (px)'), value: this.stillBase, id: 'cyl-p3-still-base' })
+          this.value({ label: CYLLocalizedString('control: last reported dx (vp)'), value: this.stillDx, id: 'cyl-p3-still-dx' })
+          this.value({ label: CYLLocalizedString('control: largest title shift (px)'), value: this.stillShift, id: 'cyl-p3-still-shift' })
         }
-        .padding({ left: 16 })
-
-        // [EN] The iconHidden row and the two drag items come first, below the label rows at the top of the page. [CN] iconHidden 行与两个拖动条目排在最前面，位于页面顶部的标签行之下。
-        this.caption(CYLLocalizedString('dragMovesView: drag the item right; it follows and springs back'))
-        CYLAnimatedItemView({
-          itemTitle: CYLLocalizedString('Drag me'), sizesToContent: true, isDragEnabled: true, dragMovesView: true,
-          onItemDragStart: () => {
-            this.dragBaseLeft = this.dragTitleLeft();
-            this.dragMaxShift = 0;
-          },
-          onItemDragMove: (dx: number) => {
-            this.dragDx = this.px(dx);
-            this.dragMaxShift = Math.max(this.dragMaxShift, this.dragTitleLeft() - this.dragBaseLeft);
-            this.dragShift = this.px(this.dragMaxShift);
-          },
-          onItemDragEnd: (dx: number) => {
-            this.dragCountValue += 1;
-            this.dragCount = `${this.dragCountValue}`;
-            this.dragDx = this.px(dx);
-            this.dragMaxShift = Math.max(this.dragMaxShift, this.dragTitleLeft() - this.dragBaseLeft);
-            this.dragShift = this.px(this.dragMaxShift);
-            this.timers.push(setTimeout(() => {
-              this.dragAfter = this.px(this.dragTitleLeft() - this.dragBaseLeft);
-            }, 700));
-          },
-        })
-          .id('cyl-p3-drag')
-          .margin({ left: 16 })
-        this.value({ label: CYLLocalizedString('drags that ended'), value: this.dragCount, id: 'cyl-p3-drag-count' })
-        this.value({ label: CYLLocalizedString('last reported dx (vp)'), value: this.dragDx, id: 'cyl-p3-drag-dx' })
-        this.value({ label: CYLLocalizedString('largest title shift seen (px)'), value: this.dragShift, id: 'cyl-p3-drag-shift' })
-        this.value({ label: CYLLocalizedString('title shift after the end (px)'), value: this.dragAfter, id: 'cyl-p3-drag-after' })
-
-        this.caption(CYLLocalizedString('dragMovesView false (control): the item reports the drag but does not move'))
-        CYLAnimatedItemView({
-          itemTitle: CYLLocalizedString('Still'), sizesToContent: true, isDragEnabled: true, dragMovesView: false,
-          onItemDragStart: () => {
-            this.stillBaseLeft = this.dragTitleLeft('Still');
-            this.stillBase = this.px(this.stillBaseLeft);
-            this.stillMaxShift = 0;
-          },
-          onItemDragMove: (dx: number) => {
-            this.stillDx = this.px(dx);
-            this.stillMaxShift = Math.max(this.stillMaxShift, Math.abs(this.dragTitleLeft('Still') - this.stillBaseLeft));
-            this.stillShift = this.px(this.stillMaxShift);
-          },
-        })
-          .id('cyl-p3-still')
-          .margin({ left: 16 })
-        this.value({ label: CYLLocalizedString('control: title left at the start (px)'), value: this.stillBase, id: 'cyl-p3-still-base' })
-        this.value({ label: CYLLocalizedString('control: last reported dx (vp)'), value: this.stillDx, id: 'cyl-p3-still-dx' })
-        this.value({ label: CYLLocalizedString('control: largest title shift (px)'), value: this.stillShift, id: 'cyl-p3-still-shift' })
-
-
-        this.caption(CYLLocalizedString('the same four insets on a title of its own: the gaps to each edge differ per edge (left / right / top / bottom)'))
-        CYLAnimatedItemView({
-          itemTitle: CYLLocalizedString('Edges'), sizesToContent: true, contentInsetTop: CYL_P3_INSET_TOP, contentInsetBottom: CYL_P3_INSET_BOTTOM,
-          contentInsetLeft: CYL_P3_INSET_LEFT, contentInsetRight: CYL_P3_INSET_RIGHT,
-        }).id('cyl-p3-edges').margin({ left: 16 })
-        this.value({ label: CYLLocalizedString('title gaps l / r / t / b (px)'), value: this.edgeGaps, id: 'cyl-p3-edges-gaps' })
-        this.value({ label: CYLLocalizedString('Edges item w / h (px)'), value: this.edgesSize, id: 'cyl-p3-edges-size' })
-
-        this.caption(CYLLocalizedString('alignment: Center (default) / Leading, items 260 vp wide'))
-        CYLAnimatedItemView({ itemTitle: CYLLocalizedString('Centered'), alignment: CYLAnimatedItemAlignment.Center }).width(CYL_P3_ITEM_WIDTH).id('cyl-p3-center')
-        CYLAnimatedItemView({ itemTitle: CYLLocalizedString('Leading'), alignment: CYLAnimatedItemAlignment.Leading }).width(CYL_P3_ITEM_WIDTH).id('cyl-p3-leading')
-        this.value({ label: CYLLocalizedString('title left, Center (px)'), value: this.centerLeft, id: 'cyl-p3-center-left' })
-        this.value({ label: CYLLocalizedString('title gaps l / r, Center (px)'), value: this.centerGaps, id: 'cyl-p3-center-gaps' })
-        this.value({ label: CYLLocalizedString('title left, Leading (px)'), value: this.leadingLeft, id: 'cyl-p3-leading-left' })
-
-        this.caption(CYLLocalizedString('vertical axis, alignment Center / Leading, items 260 vp wide: the group stays centered vertically, Leading moves it to the leading edge'))
-        CYLAnimatedItemView({
-          itemId: 'cyl-p3-vcenter', itemTitle: CYLLocalizedString('VCenter'), image: $r('app.media.startIcon'), iconSize: 28, axis: CYLAnimatedItemAxis.Vertical,
-          alignment: CYLAnimatedItemAlignment.Center,
-        }).width(CYL_P3_ITEM_WIDTH).height(90).id('cyl-p3-vcenter')
-        CYLAnimatedItemView({
-          itemId: 'cyl-p3-vleading', itemTitle: CYLLocalizedString('VLeading'), image: $r('app.media.startIcon'), iconSize: 28, axis: CYLAnimatedItemAxis.Vertical,
-          alignment: CYLAnimatedItemAlignment.Leading,
-        }).width(CYL_P3_ITEM_WIDTH).height(90).id('cyl-p3-vleading')
-        this.value({ label: CYLLocalizedString('title left / width / item width, VCenter (px)'), value: this.vCenterTitle, id: 'cyl-p3-vcenter-title' })
-        this.value({ label: CYLLocalizedString('title left / width / item width, VLeading (px)'), value: this.vLeadingTitle, id: 'cyl-p3-vleading-title' })
-
-        this.caption(CYLLocalizedString('contentInset top 40, bottom 20, left 8, right 12 vs none (sizesToContent, same title)'))
-        Row({ space: 16 }) {
+        if (this.shows('inset')) {
+          this.caption(CYLLocalizedString('the same four insets on a title of its own: the gaps to each edge differ per edge (left / right / top / bottom)'))
           CYLAnimatedItemView({
-            itemTitle: CYLLocalizedString('Item'), sizesToContent: true, contentInsetTop: CYL_P3_INSET_TOP, contentInsetBottom: CYL_P3_INSET_BOTTOM,
+            itemTitle: CYLLocalizedString('Edges'), sizesToContent: true, contentInsetTop: CYL_P3_INSET_TOP, contentInsetBottom: CYL_P3_INSET_BOTTOM,
             contentInsetLeft: CYL_P3_INSET_LEFT, contentInsetRight: CYL_P3_INSET_RIGHT,
-          }).id('cyl-p3-inset')
-          CYLAnimatedItemView({ itemTitle: CYLLocalizedString('Item'), sizesToContent: true }).id('cyl-p3-plain')
+          }).id('cyl-p3-edges').margin({ left: 16 })
+          this.value({ label: CYLLocalizedString('title gaps l / r / t / b (px)'), value: this.edgeGaps, id: 'cyl-p3-edges-gaps' })
+          this.value({ label: CYLLocalizedString('Edges item w / h (px)'), value: this.edgesSize, id: 'cyl-p3-edges-size' })
         }
-        .padding({ left: 16 })
-        Row({ space: 12 }) {
-          CYLAnimatedItemView({ itemTitle: CYLLocalizedString('Top'), sizesToContent: true }).id('cyl-p3-side-ref-top')
-          CYLAnimatedItemView({ itemTitle: CYLLocalizedString('Bottom'), sizesToContent: true }).id('cyl-p3-side-ref-bottom')
-          CYLAnimatedItemView({ itemTitle: CYLLocalizedString('Left'), sizesToContent: true }).id('cyl-p3-side-ref-left')
-          CYLAnimatedItemView({ itemTitle: CYLLocalizedString('Right'), sizesToContent: true }).id('cyl-p3-side-ref-right')
+        if (this.shows('align')) {
+          this.caption(CYLLocalizedString('alignment: Center (default) / Leading, items 260 vp wide'))
+          CYLAnimatedItemView({ itemTitle: CYLLocalizedString('Centered'), alignment: CYLAnimatedItemAlignment.Center }).width(CYL_P3_ITEM_WIDTH).id('cyl-p3-center')
+          CYLAnimatedItemView({ itemTitle: CYLLocalizedString('Leading'), alignment: CYLAnimatedItemAlignment.Leading }).width(CYL_P3_ITEM_WIDTH).id('cyl-p3-leading')
+          this.value({ label: CYLLocalizedString('title left, Center (px)'), value: this.centerLeft, id: 'cyl-p3-center-left' })
+          this.value({ label: CYLLocalizedString('title gaps l / r, Center (px)'), value: this.centerGaps, id: 'cyl-p3-center-gaps' })
+          this.value({ label: CYLLocalizedString('title left, Leading (px)'), value: this.leadingLeft, id: 'cyl-p3-leading-left' })
+
+          this.caption(CYLLocalizedString('vertical axis, alignment Center / Leading, items 260 vp wide: the group stays centered vertically, Leading moves it to the leading edge'))
+          CYLAnimatedItemView({
+            itemId: 'cyl-p3-vcenter', itemTitle: CYLLocalizedString('VCenter'), image: $r('app.media.startIcon'), iconSize: 28, axis: CYLAnimatedItemAxis.Vertical,
+            alignment: CYLAnimatedItemAlignment.Center,
+          }).width(CYL_P3_ITEM_WIDTH).height(90).id('cyl-p3-vcenter')
+          CYLAnimatedItemView({
+            itemId: 'cyl-p3-vleading', itemTitle: CYLLocalizedString('VLeading'), image: $r('app.media.startIcon'), iconSize: 28, axis: CYLAnimatedItemAxis.Vertical,
+            alignment: CYLAnimatedItemAlignment.Leading,
+          }).width(CYL_P3_ITEM_WIDTH).height(90).id('cyl-p3-vleading')
+          this.value({ label: CYLLocalizedString('title left / width / item width, VCenter (px)'), value: this.vCenterTitle, id: 'cyl-p3-vcenter-title' })
+          this.value({ label: CYLLocalizedString('title left / width / item width, VLeading (px)'), value: this.vLeadingTitle, id: 'cyl-p3-vleading-title' })
         }
-        .padding({ left: 16 })
-        this.value({ label: CYLLocalizedString('inset items, then the same items without insets: w h (px)'), value: this.sideSizes, id: 'cyl-p3-side-sizes' })
-        this.value({ label: CYLLocalizedString('inset w / h (px)'), value: `${this.insetW} / ${this.insetH}`, id: 'cyl-p3-inset-size' })
-        this.value({ label: CYLLocalizedString('plain w / h (px)'), value: `${this.plainW} / ${this.plainH}`, id: 'cyl-p3-plain-size' })
-
-        this.caption(CYLLocalizedString('one inset per item, the others 0: top 40, bottom 40, left 20, right 20 (the gap on that side is larger than on the opposite one)'))
-        Row({ space: 12 }) {
-          CYLAnimatedItemView({ itemTitle: CYLLocalizedString('Top'), sizesToContent: true, contentInsetTop: CYL_P3_SIDE_TOP }).id('cyl-p3-side-top')
-          CYLAnimatedItemView({ itemTitle: CYLLocalizedString('Bottom'), sizesToContent: true, contentInsetBottom: CYL_P3_SIDE_TOP }).id('cyl-p3-side-bottom')
-          CYLAnimatedItemView({ itemTitle: CYLLocalizedString('Left'), sizesToContent: true, contentInsetLeft: CYL_P3_SIDE_LEFT }).id('cyl-p3-side-left')
-          CYLAnimatedItemView({ itemTitle: CYLLocalizedString('Right'), sizesToContent: true, contentInsetRight: CYL_P3_SIDE_LEFT }).id('cyl-p3-side-right')
-        }
-        .padding({ left: 16 })
-
-        this.caption(CYLLocalizedString('accessory 80 x 60, 28 x 28 and the default 18 x 18; the accessory box is at least 44 x 44 (sizesToContent)'))
-        Row({ space: 16 }) {
-          CYLAnimatedItemView({
-            itemId: 'cyl-p3-accessory', itemTitle: CYLLocalizedString('Acc'), itemAccessibilityText: CYLLocalizedString('Accessory 80 x 60'), sizesToContent: true, accessoryImage: $r('app.media.startIcon'),
-            accessoryWidth: CYL_P3_ACCESSORY_WIDTH, accessoryHeight: CYL_P3_ACCESSORY_HEIGHT,
-          }).id('cyl-p3-accessory')
-          CYLAnimatedItemView({
-            itemId: 'cyl-p3-accessory-small', itemTitle: CYLLocalizedString('Acc'), itemAccessibilityText: CYLLocalizedString('Accessory 28 x 28'), sizesToContent: true, accessoryImage: $r('app.media.startIcon'),
-            accessoryWidth: CYL_P3_ACCESSORY_SMALL, accessoryHeight: CYL_P3_ACCESSORY_SMALL,
-          }).id('cyl-p3-accessory-small')
-          CYLAnimatedItemView({
-            itemId: 'cyl-p3-accessory-default', itemTitle: CYLLocalizedString('Acc'), itemAccessibilityText: CYLLocalizedString('Default accessory'), sizesToContent: true, accessoryImage: $r('app.media.startIcon'),
-          }).id('cyl-p3-accessory-default')
-        }
-        .padding({ left: 16 })
-        this.value({ label: CYLLocalizedString('80 x 60 item w / h (px)'), value: `${this.accW} / ${this.accH}`, id: 'cyl-p3-accessory-size' })
-        this.value({ label: CYLLocalizedString('default item w / h (px)'), value: `${this.accDefaultW} / ${this.accDefaultH}`, id: 'cyl-p3-accessory-default-size' })
-        this.value({ label: CYLLocalizedString('accessory images 80 x 60, 28 x 28, default, and the default box: w h (px)'), value: this.accImages, id: 'cyl-p3-accessory-images' })
-        this.value({ label: CYLLocalizedString('28 x 28 item w / h (px)'), value: `${this.accSmallW} / ${this.accSmallH}`, id: 'cyl-p3-accessory-small-size' })
-        this.caption(CYLLocalizedString('vertical, icon 60 wider than the title, Center / Leading, items 260 x 110 vp'))
-        CYLAnimatedItemView({
-          itemId: 'cyl-p3-wcenter', itemTitle: 'Q', image: $r('app.media.startIcon'), iconSize: 60, axis: CYLAnimatedItemAxis.Vertical,
-          alignment: CYLAnimatedItemAlignment.Center,
-        }).width(CYL_P3_ITEM_WIDTH).height(110)
-        CYLAnimatedItemView({
-          itemId: 'cyl-p3-wleading', itemTitle: 'Z', image: $r('app.media.startIcon'), iconSize: 60, axis: CYLAnimatedItemAxis.Vertical,
-          alignment: CYLAnimatedItemAlignment.Leading,
-        }).width(CYL_P3_ITEM_WIDTH).height(110)
-        this.value({ label: CYLLocalizedString('Q left / width / item width (px)'), value: this.wCenterTitle, id: 'cyl-p3-wcenter-title' })
-        this.value({ label: CYLLocalizedString('Z left / width / item width (px)'), value: this.wLeadingTitle, id: 'cyl-p3-wleading-title' })
-
-        this.caption(CYLLocalizedString('accessory 0 x 0; content insets of 2 and of 0'))
-        Row({ space: 16 }) {
-          CYLAnimatedItemView({
-            itemId: 'cyl-p3-accessory-none', itemTitle: CYLLocalizedString('Acc'), sizesToContent: true, accessoryImage: $r('app.media.startIcon'),
-            accessoryWidth: 0, accessoryHeight: 0,
-          })
-          CYLAnimatedItemView({
-            itemId: 'cyl-p3-inset-two', itemTitle: 'Two', sizesToContent: true, contentInsetTop: 2, contentInsetBottom: 2, contentInsetLeft: 2, contentInsetRight: 2,
-          })
-          CYLAnimatedItemView({
-            itemTitle: 'Zero', sizesToContent: true, contentInsetTop: 0, contentInsetBottom: 0, contentInsetLeft: 0, contentInsetRight: 0,
-          })
-        }
-        .padding({ left: 16 })
-        this.value({ label: CYLLocalizedString('accessory 0 x 0: image w / h, item w (px)'), value: this.accNone, id: 'cyl-p3-accessory-none-size' })
-        this.value({ label: CYLLocalizedString('insets 2: title gaps l / r / t / b (px)'), value: this.twoGaps, id: 'cyl-p3-inset-two-gaps' })
-        this.value({ label: CYLLocalizedString('insets 2: item h (px)'), value: this.twoHeight, id: 'cyl-p3-inset-two-height' })
-        this.value({ label: CYLLocalizedString('insets 0: title gaps l / r / t / b (px)'), value: this.zeroGaps, id: 'cyl-p3-inset-zero-gaps' })
-
-        this.caption(CYLLocalizedString('countdown buttons without and with insets 2 / 2 / 3 / 3'))
-        Row({ space: 16 }) {
-          CYLAnimatedItemView({ itemId: 'cyl-p3-count-plain', itemStyle: CYLAnimatedItemStyle.Countdown, sizesToContent: true })
-          CYLAnimatedItemView({
-            itemId: 'cyl-p3-count-inset', itemStyle: CYLAnimatedItemStyle.Countdown, sizesToContent: true,
-            contentInsetTop: 2, contentInsetBottom: 2, contentInsetLeft: 3, contentInsetRight: 3,
-          })
-        }
-        .padding({ left: 16 })
-        this.value({ label: CYLLocalizedString('countdown w, plain / insets (px)'), value: this.countWidths, id: 'cyl-p3-count-widths' })
-
-        this.caption(CYLLocalizedString('a bare icon of 32 vp with four insets of 8'))
-        CYLAnimatedItemView({
-          itemId: 'cyl-p3-bare-inset', isBare: true, image: $r('app.media.startIcon'), iconSize: 32,
-          contentInsetTop: 8, contentInsetBottom: 8, contentInsetLeft: 8, contentInsetRight: 8,
-        })
-        this.value({ label: CYLLocalizedString('bare: item w / h, icon w (px)'), value: this.bareSizes, id: 'cyl-p3-bare-inset-sizes' })
-
-        this.caption(CYLLocalizedString('a badge on a title without an icon: shown, then with iconHidden'))
-        Row({ space: 16 }) {
-          Column() {
-            CYLAnimatedItemView({ itemId: 'cyl-p3-badge-shown', itemTitle: 'Badged', badgeValue: '7', sizesToContent: true })
+        if (this.shows('inset')) {
+          this.caption(CYLLocalizedString('contentInset top 40, bottom 20, left 8, right 12 vs none (sizesToContent, same title)'))
+          Row({ space: 16 }) {
+            CYLAnimatedItemView({
+              itemTitle: CYLLocalizedString('Item'), sizesToContent: true, contentInsetTop: CYL_P3_INSET_TOP, contentInsetBottom: CYL_P3_INSET_BOTTOM,
+              contentInsetLeft: CYL_P3_INSET_LEFT, contentInsetRight: CYL_P3_INSET_RIGHT,
+            }).id('cyl-p3-inset')
+            CYLAnimatedItemView({ itemTitle: CYLLocalizedString('Item'), sizesToContent: true }).id('cyl-p3-plain')
           }
-          .padding(16)
-          .id('cyl-p3-badge-shown-box')
-          Column() {
-            CYLAnimatedItemView({ itemId: 'cyl-p3-badge-hidden', itemTitle: 'Badged', badgeValue: '7', sizesToContent: true, iconHidden: true })
+          .padding({ left: 16 })
+          Row({ space: 12 }) {
+            CYLAnimatedItemView({ itemTitle: CYLLocalizedString('Top'), sizesToContent: true }).id('cyl-p3-side-ref-top')
+            CYLAnimatedItemView({ itemTitle: CYLLocalizedString('Bottom'), sizesToContent: true }).id('cyl-p3-side-ref-bottom')
+            CYLAnimatedItemView({ itemTitle: CYLLocalizedString('Left'), sizesToContent: true }).id('cyl-p3-side-ref-left')
+            CYLAnimatedItemView({ itemTitle: CYLLocalizedString('Right'), sizesToContent: true }).id('cyl-p3-side-ref-right')
           }
-          .padding(16)
-          .id('cyl-p3-badge-hidden-box')
+          .padding({ left: 16 })
+          this.value({ label: CYLLocalizedString('inset items, then the same items without insets: w h (px)'), value: this.sideSizes, id: 'cyl-p3-side-sizes' })
+          this.value({ label: CYLLocalizedString('inset w / h (px)'), value: `${this.insetW} / ${this.insetH}`, id: 'cyl-p3-inset-size' })
+          this.value({ label: CYLLocalizedString('plain w / h (px)'), value: `${this.plainW} / ${this.plainH}`, id: 'cyl-p3-plain-size' })
+
+          this.caption(CYLLocalizedString('one inset per item, the others 0: top 40, bottom 40, left 20, right 20 (the gap on that side is larger than on the opposite one)'))
+          Row({ space: 12 }) {
+            CYLAnimatedItemView({ itemTitle: CYLLocalizedString('Top'), sizesToContent: true, contentInsetTop: CYL_P3_SIDE_TOP }).id('cyl-p3-side-top')
+            CYLAnimatedItemView({ itemTitle: CYLLocalizedString('Bottom'), sizesToContent: true, contentInsetBottom: CYL_P3_SIDE_TOP }).id('cyl-p3-side-bottom')
+            CYLAnimatedItemView({ itemTitle: CYLLocalizedString('Left'), sizesToContent: true, contentInsetLeft: CYL_P3_SIDE_LEFT }).id('cyl-p3-side-left')
+            CYLAnimatedItemView({ itemTitle: CYLLocalizedString('Right'), sizesToContent: true, contentInsetRight: CYL_P3_SIDE_LEFT }).id('cyl-p3-side-right')
+          }
+          .padding({ left: 16 })
         }
+        if (this.shows('accessory')) {
+          this.caption(CYLLocalizedString('accessory 80 x 60, 28 x 28 and the default 18 x 18; the accessory box is at least 44 x 44 (sizesToContent)'))
+          Row({ space: 16 }) {
+            CYLAnimatedItemView({
+              itemId: 'cyl-p3-accessory', itemTitle: CYLLocalizedString('Acc'), itemAccessibilityText: CYLLocalizedString('Accessory 80 x 60'), sizesToContent: true, accessoryImage: $r('app.media.startIcon'),
+              accessoryWidth: CYL_P3_ACCESSORY_WIDTH, accessoryHeight: CYL_P3_ACCESSORY_HEIGHT,
+            }).id('cyl-p3-accessory')
+            CYLAnimatedItemView({
+              itemId: 'cyl-p3-accessory-small', itemTitle: CYLLocalizedString('Acc'), itemAccessibilityText: CYLLocalizedString('Accessory 28 x 28'), sizesToContent: true, accessoryImage: $r('app.media.startIcon'),
+              accessoryWidth: CYL_P3_ACCESSORY_SMALL, accessoryHeight: CYL_P3_ACCESSORY_SMALL,
+            }).id('cyl-p3-accessory-small')
+            CYLAnimatedItemView({
+              itemId: 'cyl-p3-accessory-default', itemTitle: CYLLocalizedString('Acc'), itemAccessibilityText: CYLLocalizedString('Default accessory'), sizesToContent: true, accessoryImage: $r('app.media.startIcon'),
+            }).id('cyl-p3-accessory-default')
+          }
+          .padding({ left: 16 })
+          this.value({ label: CYLLocalizedString('80 x 60 item w / h (px)'), value: `${this.accW} / ${this.accH}`, id: 'cyl-p3-accessory-size' })
+          this.value({ label: CYLLocalizedString('default item w / h (px)'), value: `${this.accDefaultW} / ${this.accDefaultH}`, id: 'cyl-p3-accessory-default-size' })
+          this.value({ label: CYLLocalizedString('accessory images 80 x 60, 28 x 28, default, and the default box: w h (px)'), value: this.accImages, id: 'cyl-p3-accessory-images' })
+          this.value({ label: CYLLocalizedString('28 x 28 item w / h (px)'), value: `${this.accSmallW} / ${this.accSmallH}`, id: 'cyl-p3-accessory-small-size' })
+        }
+        if (this.shows('misc')) {
+          this.caption(CYLLocalizedString('vertical, icon 60 wider than the title, Center / Leading, items 260 x 110 vp'))
+          CYLAnimatedItemView({
+            itemId: 'cyl-p3-wcenter', itemTitle: 'Q', image: $r('app.media.startIcon'), iconSize: 60, axis: CYLAnimatedItemAxis.Vertical,
+            alignment: CYLAnimatedItemAlignment.Center,
+          }).width(CYL_P3_ITEM_WIDTH).height(110)
+          CYLAnimatedItemView({
+            itemId: 'cyl-p3-wleading', itemTitle: 'Z', image: $r('app.media.startIcon'), iconSize: 60, axis: CYLAnimatedItemAxis.Vertical,
+            alignment: CYLAnimatedItemAlignment.Leading,
+          }).width(CYL_P3_ITEM_WIDTH).height(110)
+          this.value({ label: CYLLocalizedString('Q left / width / item width (px)'), value: this.wCenterTitle, id: 'cyl-p3-wcenter-title' })
+          this.value({ label: CYLLocalizedString('Z left / width / item width (px)'), value: this.wLeadingTitle, id: 'cyl-p3-wleading-title' })
+        }
+        if (this.shows('accessory')) {
+          this.caption(CYLLocalizedString('accessory 0 x 0; content insets of 2 and of 0'))
+          Row({ space: 16 }) {
+            CYLAnimatedItemView({
+              itemId: 'cyl-p3-accessory-none', itemTitle: CYLLocalizedString('Acc'), sizesToContent: true, accessoryImage: $r('app.media.startIcon'),
+              accessoryWidth: 0, accessoryHeight: 0,
+            })
+            CYLAnimatedItemView({
+              itemId: 'cyl-p3-inset-two', itemTitle: 'Two', sizesToContent: true, contentInsetTop: 2, contentInsetBottom: 2, contentInsetLeft: 2, contentInsetRight: 2,
+            })
+            CYLAnimatedItemView({
+              itemTitle: 'Zero', sizesToContent: true, contentInsetTop: 0, contentInsetBottom: 0, contentInsetLeft: 0, contentInsetRight: 0,
+            })
+          }
+          .padding({ left: 16 })
+          this.value({ label: CYLLocalizedString('accessory 0 x 0: image w / h, item w (px)'), value: this.accNone, id: 'cyl-p3-accessory-none-size' })
+          this.value({ label: CYLLocalizedString('insets 2: title gaps l / r / t / b (px)'), value: this.twoGaps, id: 'cyl-p3-inset-two-gaps' })
+          this.value({ label: CYLLocalizedString('insets 2: item h (px)'), value: this.twoHeight, id: 'cyl-p3-inset-two-height' })
+          this.value({ label: CYLLocalizedString('insets 0: title gaps l / r / t / b (px)'), value: this.zeroGaps, id: 'cyl-p3-inset-zero-gaps' })
+        }
+        if (this.shows('misc')) {
+          this.caption(CYLLocalizedString('countdown buttons without and with insets 2 / 2 / 3 / 3'))
+          Row({ space: 16 }) {
+            CYLAnimatedItemView({ itemId: 'cyl-p3-count-plain', itemStyle: CYLAnimatedItemStyle.Countdown, sizesToContent: true })
+            CYLAnimatedItemView({
+              itemId: 'cyl-p3-count-inset', itemStyle: CYLAnimatedItemStyle.Countdown, sizesToContent: true,
+              contentInsetTop: 2, contentInsetBottom: 2, contentInsetLeft: 3, contentInsetRight: 3,
+            })
+          }
+          .padding({ left: 16 })
+          this.value({ label: CYLLocalizedString('countdown w, plain / insets (px)'), value: this.countWidths, id: 'cyl-p3-count-widths' })
 
-        this.caption(CYLLocalizedString('vertical items in rows of 300 vp'))
-        this.verticalRows()
-        this.value({ label: CYLLocalizedString('first of three unsized, w (px)'), value: this.rowPlain, id: 'cyl-p3-row-plain' })
-        this.value({ label: CYLLocalizedString('weighted w (px)'), value: this.rowWeight, id: 'cyl-p3-row-weight' })
-        this.value({ label: CYLLocalizedString('sizesToContent w, then title w (px)'), value: this.rowHug, id: 'cyl-p3-row-hug' })
-        this.value({ label: CYLLocalizedString('bare with a title, w (px)'), value: this.rowBare, id: 'cyl-p3-row-bare-width' })
+          this.caption(CYLLocalizedString('a bare icon of 32 vp with four insets of 8'))
+          CYLAnimatedItemView({
+            itemId: 'cyl-p3-bare-inset', isBare: true, image: $r('app.media.startIcon'), iconSize: 32,
+            contentInsetTop: 8, contentInsetBottom: 8, contentInsetLeft: 8, contentInsetRight: 8,
+          })
+          this.value({ label: CYLLocalizedString('bare: item w / h, icon w (px)'), value: this.bareSizes, id: 'cyl-p3-bare-inset-sizes' })
+        }
+        if (this.shows('rows')) {
+          this.caption(CYLLocalizedString('a badge on a title without an icon: shown, then with iconHidden'))
+          Row({ space: 16 }) {
+            Column() {
+              CYLAnimatedItemView({ itemId: 'cyl-p3-badge-shown', itemTitle: 'Badged', badgeValue: '7', sizesToContent: true })
+            }
+            .padding(16)
+            .id('cyl-p3-badge-shown-box')
+            Column() {
+              CYLAnimatedItemView({ itemId: 'cyl-p3-badge-hidden', itemTitle: 'Badged', badgeValue: '7', sizesToContent: true, iconHidden: true })
+            }
+            // [EN] Another padding than the shown box: a snapshot of the other box then has another size. [CN] 内边距与显示角标的容器不同：拿到另一个容器的截图时尺寸不同。
+            .padding(20)
+            .id('cyl-p3-badge-hidden-box')
+          }
 
-        // [EN] The page ends with this 500 vp spacer, so no row that a case reads is within the last 500 vp of the scrolled content. [CN] 页面以这个 500 vp 的空白块结束，所以用例读取的行都不在滚动内容最后的 500 vp 之内。
-        Column().width('100%').height(500).accessibilityLevel('no')
+          this.caption(CYLLocalizedString('vertical items in rows of 300 vp'))
+          this.verticalRows()
+          this.value({ label: CYLLocalizedString('first of three unsized, w (px)'), value: this.rowPlain, id: 'cyl-p3-row-plain' })
+          this.value({ label: CYLLocalizedString('weighted w (px)'), value: this.rowWeight, id: 'cyl-p3-row-weight' })
+          this.value({ label: CYLLocalizedString('sizesToContent w, then title w (px)'), value: this.rowHug, id: 'cyl-p3-row-hug' })
+          this.value({ label: CYLLocalizedString('bare with a title, w (px)'), value: this.rowBare, id: 'cyl-p3-row-bare-width' })
+        }
       }
       .width('100%')
       .padding({ bottom: 40 })
