@@ -2,6 +2,7 @@ import { CYLLocalizedString } from 'cyl-tab-bar-controller';
 import {
   CYLAnimatedItemAnimationContext, CYLAnimatedItemController, CYLAnimatedItemEngines, CYLAnimatedItemStyle, CYLAnimatedItemView
 } from 'cyl-animated-item';
+import { ParityBatch2PlainCountdown } from './ParityBatch2PlainCountdown';
 
 /**
  * [EN] HarmonyOS parity batch 2: what a parent reads from `CYLAnimatedItemController`: `animationReady`, `animationFailed`,
@@ -27,9 +28,6 @@ export struct ParityBatch2Content {
   @State restarts: string = '?';
   @State cdState: string = '?';
   @State cdRemaining: string = '?';
-  @State plainStyle: CYLAnimatedItemStyle = CYLAnimatedItemStyle.Plain;
-  @State plainCdState: string = '?';
-  private plainCountdown: CYLAnimatedItemController = new CYLAnimatedItemController();
   @State log: string = '';
   private loaded: CYLAnimatedItemController = new CYLAnimatedItemController();
   private missing: CYLAnimatedItemController = new CYLAnimatedItemController();
@@ -59,7 +57,6 @@ export struct ParityBatch2Content {
     this.restarts = `${this.loaded.animationRestartCount}`;
     this.cdState = `${this.countdown.countdownState}`;
     this.cdRemaining = `${this.countdown.countdownRemainingSeconds}`;
-    this.plainCdState = `${this.plainCountdown.countdownState}`;
   }
 
   private note(text: string): void {
@@ -154,22 +151,7 @@ export struct ParityBatch2Content {
         this.row({ label: CYLLocalizedString('countdownState'), value: this.cdState, id: 'cyl-p2-cd-state' })
         this.row({ label: CYLLocalizedString('countdownRemainingSeconds'), value: this.cdRemaining, id: 'cyl-p2-cd-remaining' })
 
-        // [EN] A plain item that startCountdown turns into a countdown button; the texts are plain English test text. [CN] startCountdown 会把该普通条目变为倒计时按钮；文字为英文测试文字。
-        CYLAnimatedItemView({
-          itemId: 'cyl-p2-plain-cd-item', itemTitle: 'Send code', itemStyle: this.plainStyle, countdownRunningTitleFormat: 'wait %d',
-          controller: this.plainCountdown,
-        })
-        Row({ space: 8 }) {
-          Button('Start plain').fontSize(12).id('cyl-p2-plain-cd-start').onClick(() => this.plainCountdown.startCountdown(20))
-          Button('Start 0').fontSize(12).id('cyl-p2-plain-cd-zero').onClick(() => this.plainCountdown.startCountdown(0))
-          Button('Countdown style').fontSize(12).id('cyl-p2-plain-cd-style').onClick(() => {
-            this.plainStyle = CYLAnimatedItemStyle.Countdown;
-          })
-          Button('Plain style').fontSize(12).id('cyl-p2-plain-cd-plain').onClick(() => {
-            this.plainStyle = CYLAnimatedItemStyle.Plain;
-          })
-        }
-        this.row({ label: 'countdownState of the plain item', value: this.plainCdState, id: 'cyl-p2-plain-cd-state' })
+        ParityBatch2PlainCountdown()
 
         this.caption(CYLLocalizedString('log'))
         Text(this.log).fontSize(12).fontColor($r('app.color.cyl_label')).id('cyl-p2-log').width('100%').padding({ left: 16 })

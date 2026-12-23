@@ -12,10 +12,11 @@ function cylShowsText(part: string): boolean {
  * [EN] The parent-readable state of `CYLAnimatedItemController` (`animationReady`, `animationFailed`, `animationRestartCount`,
  *      `countdownState`, `countdownRemainingSeconds`). The first case reads a controller in the test process; the others drive
  *      the fixture page `testability/pages/ParityBatch2` of the ohosTest module (it shows the entry app's demo content in the test ability's window), which polls the controllers of its items into labels, with the UI driver.
+ *      The two plain-item countdown cases use `testability/pages/PlainCountdown` instead.
  *      Every case after the first opens the fixture page when its probe label `cyl-p2-ready` is not on screen and otherwise keeps the open page; they run in file order, and each case that needs a countdown starts it itself.
  * [CN] `CYLAnimatedItemController` 供父组件读取的状态（`animationReady`、`animationFailed`、`animationRestartCount`、`countdownState`、`countdownRemainingSeconds`）。第一个用例在测试进程中读取控制器；其余用例用 UI 驱动操作
  *      ohosTest 模块的夹具页面 `testability/pages/ParityBatch2`（在测试 ability 的窗口中显示 entry 应用的演示内容），该页轮询各条目的控制器并写入标签。第一个用例之后的每个用例，在其探测标签 `cyl-p2-ready` 不在屏幕上时打开夹具页面，
- *      否则沿用已打开的页面；按文件顺序运行；每个需要倒计时的用例都自己启动它。
+ *      否则沿用已打开的页面；按文件顺序运行；每个需要倒计时的用例都自己启动它。两个普通条目倒计时用例改用 `testability/pages/PlainCountdown`。
  */
 export default function parityBatch2Test() {
   describe('ParityBatch2', () => {
@@ -104,7 +105,7 @@ export default function parityBatch2Test() {
     });
 
     it('startCountdown turns a plain item into a countdown button, and startCountdown(0) resets it', 0, async (done: Function) => {
-      const driver = await cylOpenScreen('testability/pages/ParityBatch2', 'cyl-p2-ready');
+      const driver = await cylOpenScreen('testability/pages/PlainCountdown', 'cyl-p2-plain-cd-page');
       await cylClick(driver, 'cyl-p2-plain-cd-start');
       expect(await cylWaitText(driver, 'cyl-p2-plain-cd-state', '1', 2000)).assertEqual('1');
       expect(cylShowsText('wait ')).assertTrue();
@@ -115,7 +116,7 @@ export default function parityBatch2Test() {
     });
 
     it('a countdown ends when the item stops being a countdown button', 0, async (done: Function) => {
-      const driver = await cylOpenScreen('testability/pages/ParityBatch2', 'cyl-p2-ready');
+      const driver = await cylOpenScreen('testability/pages/PlainCountdown', 'cyl-p2-plain-cd-page');
       await cylClick(driver, 'cyl-p2-plain-cd-style');
       await cylClick(driver, 'cyl-p2-plain-cd-start');
       expect(await cylWaitText(driver, 'cyl-p2-plain-cd-state', '1', 2000)).assertEqual('1');

@@ -68,8 +68,8 @@ The owner allowed these changes of released behaviour on 2026-12-24. Not run on 
 
 ### Added: Traditional Chinese texts for every localization key of the HarmonyOS port / 新增：鸿蒙端每个本地化 key 的繁体中文文字
 
-- **[EN]** Every localization key of the HarmonyOS port (562) now has a Traditional Chinese text (before, 169 showed English). Demo texts that do not go through `CYLLocalizedString` stay English, for example on parity batch 1, the Remote Config skin page and the configuration failures. Not run on an emulator yet.
-- **[CN]** 鸿蒙端的每个本地化 key（共 562 个）现在都有繁体中文文字（此前有 169 个显示英文）。未经过 `CYLLocalizedString` 的演示文字仍显示英文，例如对齐第 1 批、Remote Config 皮肤页与配置失败列表中的文字。尚未在模拟器上运行。
+- **[EN]** Every localization key of the HarmonyOS port (567) now has a Traditional Chinese text (before, 169 showed English). Demo texts that do not go through `CYLLocalizedString` stay English, for example on parity batch 1, the Remote Config skin page and the configuration failures. Not run on an emulator yet.
+- **[CN]** 鸿蒙端的每个本地化 key（共 567 个）现在都有繁体中文文字（此前有 169 个显示英文）。未经过 `CYLLocalizedString` 的演示文字仍显示英文，例如对齐第 1 批、Remote Config 皮肤页与配置失败列表中的文字。尚未在模拟器上运行。
 
 ### Fixed: HarmonyOS example, gallery texts, right-to-left headers and the dark skin page / 修复：鸿蒙示例的画廊文字、从右到左页眉与深色皮肤页
 

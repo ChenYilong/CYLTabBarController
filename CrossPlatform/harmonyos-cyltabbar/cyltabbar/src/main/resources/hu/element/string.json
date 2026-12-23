@@ -313,6 +313,10 @@
       "value": "Sarokkerekítés"
     },
     {
+      "name": "cyl_l10n_a980b9303b7b",
+      "value": "Countdown style"
+    },
+    {
       "name": "cyl_l10n_c2e2cd95f613",
       "value": "Egyéni művelet a gomb koppintására"
     },
@@ -821,6 +825,10 @@
       "value": "Plain"
     },
     {
+      "name": "cyl_l10n_e9f0bfc969cb",
+      "value": "Plain style"
+    },
+    {
       "name": "cyl_l10n_de3c731be563",
       "value": "Lejátszás"
     },
@@ -1049,8 +1057,16 @@
       "value": "Egyszeri rugó"
     },
     {
+      "name": "cyl_l10n_ad464f96999b",
+      "value": "Start 0"
+    },
+    {
       "name": "cyl_l10n_266389c346f1",
       "value": "Start 5 s"
+    },
+    {
+      "name": "cyl_l10n_704fe311637a",
+      "value": "Start plain"
     },
     {
       "name": "cyl_l10n_cddbd3031f6f",
@@ -1371,6 +1387,10 @@
     {
       "name": "cyl_l10n_f9e724cd2c72",
       "value": "countdownState (0 idle, 1 running, 2 finished) / countdownRemainingSeconds"
+    },
+    {
+      "name": "cyl_l10n_2ca5005b12d1",
+      "value": "countdownState of the plain item"
     },
     {
       "name": "cyl_l10n_1dc76f6a59a9",

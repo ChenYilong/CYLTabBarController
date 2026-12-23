@@ -313,6 +313,10 @@
       "value": "圆角"
     },
     {
+      "name": "cyl_l10n_a980b9303b7b",
+      "value": "倒计时样式"
+    },
+    {
       "name": "cyl_l10n_c2e2cd95f613",
       "value": "自定义按钮点击事件"
     },
@@ -821,6 +825,10 @@
       "value": "无静止进度"
     },
     {
+      "name": "cyl_l10n_e9f0bfc969cb",
+      "value": "普通样式"
+    },
+    {
       "name": "cyl_l10n_de3c731be563",
       "value": "播放"
     },
@@ -1049,8 +1057,16 @@
       "value": "弹簧一次"
     },
     {
+      "name": "cyl_l10n_ad464f96999b",
+      "value": "以 0 开始"
+    },
+    {
       "name": "cyl_l10n_266389c346f1",
       "value": "开始 5 秒"
+    },
+    {
+      "name": "cyl_l10n_704fe311637a",
+      "value": "以普通条目开始"
     },
     {
       "name": "cyl_l10n_cddbd3031f6f",
@@ -1371,6 +1387,10 @@
     {
       "name": "cyl_l10n_f9e724cd2c72",
       "value": "countdownState（0 待机，1 运行中，2 已结束）/ countdownRemainingSeconds"
+    },
+    {
+      "name": "cyl_l10n_2ca5005b12d1",
+      "value": "普通条目的 countdownState"
     },
     {
       "name": "cyl_l10n_1dc76f6a59a9",
