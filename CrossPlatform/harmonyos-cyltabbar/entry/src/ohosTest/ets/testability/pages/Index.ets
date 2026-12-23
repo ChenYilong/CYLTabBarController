@@ -7,12 +7,21 @@ const CYL_TEST_PLUS_TABS: CYLTabBarItemAttributes[] = [
   { title: '收藏夹与历史浏览记录', image: $r('app.media.startIcon'), identifier: 'cylTestLong' },
 ];
 
-/** [EN] The Liquid Glass tabs of CYLTabSlotWidths.test, the second with a short or a long title. [CN] 该测试的液态玻璃 Tab，第二个标题可短可长。 */
-function cylTestSlotTabs(longTitle: boolean): CYLTabBarItemAttributes[] {
-  return [
+/**
+ * [EN] The Liquid Glass tabs of CYLTabSlotWidths.test, the second with a short or a long title; with `rtlBar` (the right to left case)
+ *      four tabs, so the plus slot is in the middle of five slots.
+ * [CN] 该测试的液态玻璃 Tab，第二个标题可短可长；`rtlBar`（从右到左用例）时为四个 Tab，加号槽位位于五个槽位的中间。
+ */
+function cylTestSlotTabs(longTitle: boolean, rtlBar: boolean): CYLTabBarItemAttributes[] {
+  const tabs: CYLTabBarItemAttributes[] = [
     { title: 'Home', image: $r('app.media.startIcon'), identifier: 'cylTestSlotHome' },
     { title: longTitle ? '场景二：搜索分类历史' : 'Me', image: $r('app.media.startIcon'), identifier: 'cylTestSlotOther' },
   ];
+  if (rtlBar) {
+    tabs.push({ title: 'Cart', image: $r('app.media.startIcon'), identifier: 'cylTestSlotC' });
+    tabs.push({ title: 'Chat', image: $r('app.media.startIcon'), identifier: 'cylTestSlotD' });
+  }
+  return tabs;
 }
 
 /**
@@ -46,6 +55,7 @@ struct Index {
   @StorageProp('cylTestAnchorWidth') anchorWidth: number = 60;
   @State slotSelectedIndex: number = 1;
   @StorageProp('cylTestLongSlotTitle') longSlotTitle: boolean = false;
+  @StorageProp('cylTestRtlBar') rtlBar: boolean = false;
 
   aboutToAppear(): void {
     this.plusBadge.showBadgeValue('7');
@@ -123,18 +133,36 @@ struct Index {
       .height(96)
       .id('cyl-test-plus-bar')
       // [EN] A Liquid Glass bar for CYLTabSlotWidths.test. [CN] 用于 CYLTabSlotWidths.test 的液态玻璃 TabBar。
-      Column() {
-        CYLTabBarController({
-          tabBarStyleType: CYLTabBarStyleType.LiquidGlass,
-          tabBarItemsAttributes: cylTestSlotTabs(this.longSlotTitle),
-          plusButton: { title: 'Add', identifier: 'cylTestSlotPlus' },
-          // [EN] An icon wider than the 44 vp touch floor: its slot keeps room for it. [CN] 宽于 44 vp 下限的图标：槽位为其保留空间。
-          imageSize: 66,
-          selectedIndex: $slotSelectedIndex,
-        })
+      if (!this.rtlBar) {
+        Column() {
+          CYLTabBarController({
+            tabBarStyleType: CYLTabBarStyleType.LiquidGlass,
+            tabBarItemsAttributes: cylTestSlotTabs(this.longSlotTitle, false),
+            plusButton: { title: 'Add', identifier: 'cylTestSlotPlus' },
+            // [EN] An icon wider than the 44 vp touch floor: its slot keeps room for it. [CN] 宽于 44 vp 下限的图标：槽位为其保留空间。
+            imageSize: 66,
+            selectedIndex: $slotSelectedIndex,
+          })
+        }
+        .width(280)
+        .height(90)
+      } else {
+        // [EN] CYLTabSlotWidths.test, right to left cases: a separate bar (the tab count of a bar does not change while it lives), four tabs and the plus button in the middle (it
+        //      is mirrored when the case sets an Arabic app language). It replaces the bar above, so the ids `cyl-glass-lens` and `cyl-tab-*` stay unique.
+        // [CN] CYLTabSlotWidths.test 的从右到左用例：另一个 TabBar（TabBar 存续期间 Tab 数量不变），四个 Tab，加号按钮居中（用例把应用语言设为阿拉伯语时它会镜像）。
+        //      它取代上面的 TabBar，因此 id `cyl-glass-lens` 与 `cyl-tab-*` 保持唯一。
+        Column() {
+          CYLTabBarController({
+            tabBarStyleType: CYLTabBarStyleType.LiquidGlass,
+            tabBarItemsAttributes: cylTestSlotTabs(false, true),
+            plusButton: { title: 'Add', identifier: 'cylTestSlotPlus' },
+            imageSize: 66,
+            selectedIndex: $slotSelectedIndex,
+          })
+        }
+        .width(280)
+        .height(90)
       }
-      .width(280)
-      .height(90)
       // [EN] A system tab bar (ArkUI Tabs, bottom bar, default barHeight) for the default height test.
       // [CN] 系统 TabBar（ArkUI Tabs，底部 TabBar，默认 barHeight），用于默认高度测试。
       Tabs({ barPosition: BarPosition.End }) {
