@@ -10,30 +10,37 @@ import { CYLAnimatedItemReadout } from './CYLAnimatedItemReadout';
 
 /** [EN] The empty restart closure of a controller that is not attached. [CN] 未关联控制器的空重播闭包。 */
 export function cylControllerNoRestart(): void {
+  // [EN] Empty on purpose: a detached member stays callable and does nothing. [CN] 有意为空：分离后的成员仍可调用，且什么也不做。
 }
 
 /** [EN] The empty hold closure of a controller that is not attached. [CN] 未关联控制器的空停住闭包。 */
 export function cylControllerNoHold(_lastFrame: boolean): void {
+  // [EN] Empty on purpose: a detached member stays callable and does nothing. [CN] 有意为空：分离后的成员仍可调用，且什么也不做。
 }
 
 /** [EN] The empty pause closure of a controller that is not attached. [CN] 未关联控制器的空暂停闭包。 */
 export function cylControllerNoPause(): void {
+  // [EN] Empty on purpose: a detached member stays callable and does nothing. [CN] 有意为空：分离后的成员仍可调用，且什么也不做。
 }
 
 /** [EN] The empty resume closure of a controller that is not attached. [CN] 未关联控制器的空恢复闭包。 */
 export function cylControllerNoResume(): void {
+  // [EN] Empty on purpose: a detached member stays callable and does nothing. [CN] 有意为空：分离后的成员仍可调用，且什么也不做。
 }
 
 /** [EN] The empty start-countdown closure of a controller that is not attached. [CN] 未关联控制器的空开始倒计时闭包。 */
 export function cylControllerNoStartCountdown(_seconds: number): void {
+  // [EN] Empty on purpose: a detached member stays callable and does nothing. [CN] 有意为空：分离后的成员仍可调用，且什么也不做。
 }
 
 /** [EN] The empty reset-countdown closure of a controller that is not attached. [CN] 未关联控制器的空重置倒计时闭包。 */
 export function cylControllerNoResetCountdown(): void {
+  // [EN] Empty on purpose: a detached member stays callable and does nothing. [CN] 有意为空：分离后的成员仍可调用，且什么也不做。
 }
 
 /** [EN] The empty refresh-countdown closure of a controller that is not attached. [CN] 未关联控制器的空刷新倒计时闭包。 */
 export function cylControllerNoRefreshCountdown(): void {
+  // [EN] Empty on purpose: a detached member stays callable and does nothing. [CN] 有意为空：分离后的成员仍可调用，且什么也不做。
 }
 
 /** [EN] The members of a controller that an item installs closures in, and its readout. [CN] 条目向其中安装闭包的控制器成员，以及它的读数。 */
