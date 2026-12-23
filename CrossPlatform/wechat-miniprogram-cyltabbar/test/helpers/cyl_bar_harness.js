@@ -45,6 +45,41 @@ function cylMount(definition, configuration, properties, options) {
       if (callback) callback()
     },
     selectComponent: () => null,
+    // [EN] The rectangles a selector query answers with: the "More" slot of a 390 x 844 window, and the bar's direction. A selector the bar's template
+    //      does not know answers `null`, as in a real runtime. With `cylTestDefer` the answers wait for `flushQueries()`, as on a device.
+    // [CN] 选择器查询返回的矩形：390 x 844 窗口中「More」槽位的矩形，以及 TabBar 的方向。模板中不存在的选择器返回 `null`，与真实运行时一致。
+    //      设置 `cylTestDefer` 后，应答要等到 `flushQueries()`，与真机一样是异步的。
+    cylTestDefer: Boolean(options && options.defer),
+    cylQueryQueue: [],
+    flushQueries() { this.cylQueryQueue.splice(0).forEach((run) => run()) },
+    cylTestRects: { more: { left: 312, top: 776, right: 390, bottom: 824, width: 78, height: 48 }, plus: { left: 155, top: 756, right: 235, bottom: 816, width: 80, height: 60 }, direction: 'ltr' },
+    createSelectorQuery() {
+      const picks = []
+      const answer = (selector) => {
+        if (selector === '.cyl-tab-bar') return { direction: this.cylTestRects.direction }
+        if (selector === '.cyl-plus-button') return this.cylTestRects.plus
+        if (selector === '.cyl-tab') {
+          // [EN] Every slot as `fields({dataset, rect, size})` answers: even slots of the bar's width. [CN] 每个槽位按 `fields({dataset, rect, size})` 的形式返回：按 TabBar 宽度均分。
+          const slots = this.data.cylSlots
+          const width = 390 / slots.length
+          return slots.map((slot, i) => ({ dataset: { key: slot.key }, left: i * width, top: 776, width, height: 48 }))
+        }
+        if (selector === '.cyl-more-slot') return this.cylTestRects.more
+        return null
+      }
+      const query = {
+        select(selector) { picks.push(selector); return query },
+        selectAll(selector) { picks.push(selector); return query },
+        boundingClientRect() { return query },
+        fields() { return query },
+        exec: (callback) => {
+          const run = () => callback(picks.map(answer))
+          if (this.cylTestDefer) this.cylQueryQueue.push(run)
+          else run()
+        },
+      }
+      return query
+    },
     triggerEvent(name, detail) { events.push({ name, detail }) },
     ...definition.methods,
   }
@@ -73,5 +108,7 @@ const shape = (b) => b.data.cylSlots.map((slot) => (slot.isMore ? 'more' : slot.
 const tap = (b, key) => b.cylOnTap({ type: 'tap', currentTarget: { dataset: { key } } })
 const moreKey = (b) => b.data.cylSlots.find((slot) => slot.isMore).key
 const moreSlot = (b) => b.data.cylSlots.find((slot) => slot.isMore)
+// [EN] A choice and the card's report that it is gone (a bar without a real card). The wired tests wait for the card's own fade instead. [CN] 一次选择，以及卡片报告已消失（没有真实卡片的 TabBar）。接线测试则等待卡片自己的淡出。
+const choose = (b, key) => { b.cylOnCardChoose({ detail: { key } }); b.cylOnCardClosed() }
 
-module.exports = { DIR, range, cylLoad, cylMount, tabs, configuration, bar, shape, tap, moreKey, moreSlot }
+module.exports = { DIR, range, cylLoad, cylMount, tabs, configuration, bar, shape, tap, moreKey, moreSlot, choose }

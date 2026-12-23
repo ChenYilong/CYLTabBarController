@@ -3,18 +3,19 @@
  *      CYLTabBarController configuration (the same keys as the iOS and Android libraries, docs/Configuration-File.md)
  *      and renders the tabs, a raised plus button, badges, skins and the style types. Use it inside the mini program's
  *      `custom-tab-bar` (app.json: "tabBar": {"custom": true}). Events: `select`, `reselect`, `plustap`,
- *      `loginrequired`; methods: `cylSelectIdentifier`, `cylShowBadgeValue`, `cylShowBadge`, `cylClearBadge`,
+ *      `loginrequired`, `cardselect`; methods: `cylSelectIdentifier`, `cylShowBadgeValue`, `cylShowBadge`, `cylClearBadge`,
  *      `cylSetThemeIdentifier`, `cylSetHiddenIdentifiers`, `cylSetTabBarHidden`.
  * [CN] cyl-tab-bar：微信小程序版 CYLTabBarController。自定义 TabBar 组件，接收 CYLTabBarController 配置（与 iOS、Android
  *      库相同的键，见 docs/Configuration-File.md），渲染 Tab、凸起的 PlusButton、角标、皮肤与样式。在小程序的
  *      `custom-tab-bar` 中使用（app.json："tabBar": {"custom": true}）。事件：`select`、`reselect`、`plustap`、
- *      `loginrequired`；方法：`cylSelectIdentifier`、`cylShowBadgeValue`、`cylShowBadge`、`cylClearBadge`、
+ *      `loginrequired`、`cardselect`；方法：`cylSelectIdentifier`、`cylShowBadgeValue`、`cylShowBadge`、`cylClearBadge`、
  *      `cylSetThemeIdentifier`、`cylSetHiddenIdentifiers`、`cylSetTabBarHidden`。
  */
 const { cylReadConfiguration } = require('./cyl_configuration');
 const { resolvePlusLayout, CYL_MINIPROGRAM_STYLE_ROW } = require('./cyl_plus_layout');
 const { cylBadgeAnimationClass } = require('./cyl_debug');
 const { cylBadgeBoxStyle, cylBadgeParseAttributes } = require('../cyl-badge/cyl_badge_model');
+const { cardLayout } = require('../cyl-tab-card/cyl_tab_card');
 const { cylTabBarItemStyle, cylTabBarItemStyleForStyleType, cylGlassLensStyle } = require('./cyl_tab_bar_item_style');
 // Pending: replace the vendored copy with the npm package after the library is published (owner's OK): see ../cyl-dealloc-block-executor/VENDORED.md.
 const { LifecycleController } = require('../cyl-utils/index');
@@ -137,6 +138,32 @@ function cylSystemTheme() {
   } catch {
     return 'light';
   }
+}
+
+/**
+ * [EN] The window and its safe area for the tab card, px: `wx.getWindowInfo` (base library 2.20.1), else the system info (no safe area then).
+ * [CN] 供标签卡片使用的窗口及其安全区，px：`wx.getWindowInfo`（基础库 2.20.1），否则取系统信息（此时没有安全区）。
+ */
+function cylWindowMetrics() {
+  const info = (typeof wx.getWindowInfo === 'function' ? wx.getWindowInfo() : wx.getSystemInfoSync()) || {};
+  const width = Number(info.windowWidth) || 0;
+  const area = info.safeArea;
+  return {
+    windowWidth: width,
+    windowHeight: Number(info.windowHeight) || 0,
+    safeLeft: area ? Math.max(0, Number(area.left) || 0) : 0,
+    safeRight: area ? Math.max(0, width - (Number(area.right) || width)) : 0,
+    safeTop: area ? Math.max(0, Number(area.top) || 0) : 0,
+  };
+}
+
+/**
+ * [EN] What a card is anchored to: the tabs the bar shows, in order (the plus button and the More slot follow from them). An open card is
+ *      stale when this changes under it.
+ * [CN] 卡片所锚定的内容：TabBar 显示的各个 Tab（按顺序；PlusButton 与 More 槽位由它们决定）。此内容在卡片打开期间变化，则卡片已过期。
+ */
+function cylSlotsSignature(model) {
+  return JSON.stringify(model.items.slice(0, model.visibleCount).map((item) => item.key));
 }
 
 /**
@@ -474,10 +501,23 @@ Component({
 
   data: {
     cylSlots: [],
-    // [EN] The popup of "More": open or not, the folded tabs it lists, and the bar height variable it sits on. [CN] 「More」的弹层：是否打开、其中列出的折叠 Tab，以及它所依附的 TabBar 高度变量。
+    // [EN] The card of "More" (cyl-tab-card): open or not, the rows (the folded tabs), and where it is placed: the More slot's frame, the window
+    //      with its safe area, and whether the bar runs right to left, all measured when it opens. [CN] 「More」的卡片（cyl-tab-card）：是否打开、各行（折叠的 Tab），
+    //      以及它的位置：More 槽位的 frame、窗口及其安全区、TabBar 是否从右到左，均在打开时测量。
     cylMoreOpen: false,
     cylMoreRows: [],
-    cylMoreStyle: '',
+    cylCardAnchor: null,
+    cylCardMetrics: null,
+    cylCardRtl: false,
+    // [EN] The long press card (the same cyl-tab-card): open or not, its rows, and which rows the card shows ('more' or 'press'; kept while the card fades out).
+    // [CN] 长按卡片（同一个 cyl-tab-card）：是否打开、各行，以及卡片显示哪一组行（'more' 或 'press'；淡出期间保持不变）。
+    cylPressOpen: false,
+    cylPressRows: [],
+    cylCardSource: 'more',
+    // [EN] The one list the card draws: the More rows while More is the source, the long press rows while that is. Chosen here, not in the template: a
+    //      ternary binding handed the card an empty list in WeChat DevTools 2.02 (base library 3.18.1). [CN] 卡片绘制的唯一列表：来源是 More 时为 More 的行，来源是长按时为长按的行。
+    //      在此选择而不是在模板中：三元表达式绑定在微信开发者工具 2.02（基础库 3.18.1）中给卡片传了空列表。
+    cylCardRows: [],
     cylStyleType: 'default',
     cylItemStyle: 'flat',
     cylGlassLensStyle: 'regular',
@@ -519,6 +559,8 @@ Component({
      * [CN] 被缓存的 Tab 页面再次显示时带着旧的选中项：在页面自己的 onShow 同步路由之前，先跟随刚被点击的 Tab。
      */
     show() {
+      // [EN] A card left open when the page went away (`hide` did not reach the bar in a real custom-tab-bar) must not be there on return. [CN] 页面离开时留下的打开的卡片（在真实的 custom-tab-bar 中 `hide` 没有传到 TabBar），返回时不能还在。
+      this.cylCloseMore();
       const recent = this.cylModel ? cylRecentSelection(this.cylModel.context || '') : '';
       if (recent && recent !== this.cylSelectedKey) {
         this.cylSelect(recent);
@@ -536,6 +578,8 @@ Component({
      * [CN] 页面尺寸变化（旋转、可调整大小的窗口）转发给生命周期库：带新尺寸的 `viewWillTransition`。
      */
     resize(size) {
+      // [EN] The card was placed for the old window. [CN] 卡片是按旧窗口定位的。
+      this.cylCloseMore();
       if (this.cylLifecycle) this.cylLifecycle.onResize(size);
     },
   },
@@ -577,11 +621,52 @@ Component({
           }
         }, { key: 'cyl.core.memoryWarningListener' });
       }
+      // [EN] The app going to the background closes the card (docs/Tab-Card.md, "While the card is open"). [CN] App 进入后台时关闭卡片（docs/Tab-Card.md「While the card is open」）。
+      if (typeof wx.onAppHide === 'function') {
+        this.cylAppHideListener = () => this.cylCloseMore();
+        wx.onAppHide(this.cylAppHideListener);
+        this.cylLifecycle.registry.addDeallocCallback((bar) => {
+          if (typeof wx.offAppHide === 'function') {
+            wx.offAppHide(bar.cylAppHideListener);
+          }
+        }, { key: 'cyl.core.appHideListener' });
+      }
+      // [EN] A route change closes the card too: in a real custom-tab-bar the page's hide and show did not reach the bar (WeChat DevTools 2.02, base
+      //      library 3.18.1), while wx.onAppRoute fires for a switchTab. [CN] 路由变化同样关闭卡片：在真实的 custom-tab-bar 中，页面的 hide 与 show 没有传到
+      //      TabBar（微信开发者工具 2.02、基础库 3.18.1），而 wx.onAppRoute 会在 switchTab 时触发。
+      if (typeof wx.onAppRoute === 'function') {
+        this.cylAppRouteListener = () => this.cylCloseMore();
+        wx.onAppRoute(this.cylAppRouteListener);
+        this.cylLifecycle.registry.addDeallocCallback((bar) => {
+          if (typeof wx.offAppRoute === 'function') {
+            wx.offAppRoute(bar.cylAppRouteListener);
+          }
+        }, { key: 'cyl.core.appRouteListener' });
+      }
+      // [EN] A window resize or a rotation closes the card too: the page's own `resize` is a lifetime of the page, and a bar inside a custom-tab-bar
+      //      does not get it, so the bar listens to the window itself. [CN] 窗口尺寸变化或旋转同样关闭卡片：页面自己的 `resize` 是页面的生命周期，
+      //      custom-tab-bar 内的 TabBar 收不到它，因此 TabBar 自己监听窗口。
+      if (typeof wx.onWindowResize === 'function') {
+        this.cylWindowResizeListener = () => this.cylCloseMore();
+        wx.onWindowResize(this.cylWindowResizeListener);
+        this.cylLifecycle.registry.addDeallocCallback((bar) => {
+          if (typeof wx.offWindowResize === 'function') {
+            wx.offWindowResize(bar.cylWindowResizeListener);
+          }
+        }, { key: 'cyl.core.windowResizeListener' });
+      }
       cylLiveBars.add(this);
       this.cylLifecycle.registry.addDeallocCallback((bar) => cylLiveBars.delete(bar), { key: 'cyl.core.liveBar' });
       this.cylRender();
     },
     detached() {
+      // [EN] A choice already made is delivered once, also when the bar goes in the middle of the fade. [CN] 已做出的选择即使在淡出中途 TabBar 被移除，也会送达一次。
+      this.cylFlushChoice();
+      // [EN] A request being measured and a touch being held die with the bar: no event, card or haptic from a bar that is gone. [CN] 正在测量的请求与正在进行的按压随 TabBar 一起终止：已移除的 TabBar 不再发出事件、打开卡片或触感。
+      this.cylCancelCardRequest();
+      if (this.cylLongPressTimer) {
+        clearTimeout(this.cylLongPressTimer);
+      }
       this.cylLifecycle.onUnload();
     },
   },
@@ -665,6 +750,10 @@ Component({
       // [EN] A selection that changes here (first render, a parent property) is not a tap on this instance: no lens spring-in.
       // [CN] 在这里发生变化的选中项（首次渲染、父组件属性）不是本实例上的点击：透镜不弹入。
       const lensPatch = selected === this.cylSelectedKey ? {} : { cylLensAnimated: false };
+      // [EN] A selection the app made (a property) changes what a card being asked for was asked over. [CN] App 做出的选中（属性）使正在请求的卡片失效。
+      if (selected !== this.cylSelectedKey) {
+        this.cylCancelCardRequest();
+      }
       this.cylSelectedKey = selected;
       const bar = this.cylBarData(model, selected);
       // [EN] One enum for the bar and its items: the item style decides the glass capsule too.
@@ -677,7 +766,6 @@ Component({
         ...bar,
         // [EN] A "More" that is gone (tabs added or hidden, the key turned off) takes its popup with it. [CN] 不再存在的「More」连同其弹层一起消失（Tab 增减或隐藏、键被关闭）。
         ...(model.more ? {} : { cylMoreOpen: false }),
-        cylMoreStyle: itemStyle === 'liquidGlass' ? '' : `--cyl-bar-height: ${cylBarHeight(this.data.tabBarHeight)}px;`,
         cylItemStyle: itemStyle,
         cylGlassLensStyle: cylGlassLensStyle(this.cylRequestedGlassLensStyle !== undefined
           ? this.cylRequestedGlassLensStyle : this.data.glassLensStyle),
@@ -692,10 +780,32 @@ Component({
         cylAnimationStyle: `animation-duration: ${model.animationDuration}ms;`,
         cylAnimationDuration: model.animationDuration,
       }), () => this.cylSyncLottie(selected));
+      this.cylCloseStaleCard(model);
+    },
+
+    /**
+     * [EN] An open card whose tabs changed under it (a tab hidden or added, More moved or gone, the pressed tab gone or its rows changed) is
+     *      closed: its anchor or its rows are stale. The same configuration handed in again as a copy changes nothing.
+     * [CN] 打开的卡片若其 Tab 在其下发生变化（Tab 被隐藏或新增、More 移动或消失、被按的 Tab 消失或其行改变）则关闭：其锚点或行已过期。
+     *      以副本再次传入的同一配置不会改变任何东西。
+     */
+    cylCloseStaleCard(model) {
+      if (!this.data.cylMoreOpen && !this.data.cylPressOpen) {
+        return;
+      }
+      let stale = cylSlotsSignature(model) !== this.cylCardSlots;
+      if (this.data.cylPressOpen && !stale) {
+        const plus = model.plusButton;
+        const item = plus && this.cylPressKey === plus.key ? plus : model.items.find((candidate) => candidate.key === this.cylPressKey);
+        stale = !item || JSON.stringify(item.longPressItems) !== this.cylPressSignature;
+      }
+      if (stale) {
+        this.cylCloseMore();
+      }
     },
 
     /** [EN] Render data of every slot in order, the plus button included. [CN] 按顺序生成所有槽位（含 PlusButton）的渲染数据。 */
-    cylBuildSlots(model, selected) {
+    cylBuildSlots(model, selected, open = this.data.cylMoreOpen) {
       const slots = model.items.slice(0, model.visibleCount).map((item) => this.cylSlot(item, selected));
       if (model.plusButton) {
         slots.splice(model.plusButton.index, 0, this.cylPlusSlot(model.plusButton, selected,
@@ -703,8 +813,14 @@ Component({
           cylTitleLine(slots)));
       }
       if (model.more) {
-        slots.push(this.cylMoreSlot(model, selected));
+        slots.push(this.cylMoreSlot(model, selected, open));
       }
+      // [EN] Every slot but "More" looks selected when it is selected. [CN] 除「More」外，每个槽位选中时即呈选中外观。
+      slots.forEach((slot) => {
+        if (slot.looksSelected === undefined) {
+          slot.looksSelected = Boolean(slot.selected);
+        }
+      });
       slots.forEach((slot, index) => {
         if (slot.item) {
           slot.item.index = index;
@@ -717,10 +833,11 @@ Component({
      * [EN] The bar's slots and the rows of the "More" popup for this selection (the two always change together).
      * [CN] 本次选中状态下 TabBar 的槽位与「More」弹层的行（两者总是一起变化）。
      */
-    cylBarData(model, selected) {
-      const slots = this.cylBuildSlots(model, selected);
+    cylBarData(model, selected, open = this.data.cylMoreOpen) {
+      const slots = this.cylBuildSlots(model, selected, open);
       const more = slots.find((slot) => slot.isMore);
-      return { cylSlots: slots, cylMoreRows: more ? more.rows : [] };
+      const rows = more ? more.rows : [];
+      return { cylSlots: slots, cylMoreRows: rows, ...(this.data.cylCardSource === 'press' ? {} : { cylCardRows: rows }) };
     },
 
     /**
@@ -730,22 +847,26 @@ Component({
      * [CN] TabBar 的 Tab 折叠时（PlusButton 对称）的「More」槽位：最后一个槽位，算一项。折叠的 Tab 被选中时为选中状态，任一折叠 Tab 有角标时
      *      显示红点，折叠的 Tab 以 `rows` 提供给弹层。标题为配置本地化表（`strings`）中的「More」。使用第一个 Tab 的颜色，图标为三个点。
      */
-    cylMoreSlot(model, selectedKey) {
+    cylMoreSlot(model, selectedKey, open) {
       const rows = model.items.slice(model.visibleCount).map((item) => this.cylMoreRow(item, selectedKey));
-      const selected = rows.some((row) => row.selected);
+      const selected = rows.some((row) => row.checked);
+      // [EN] While its card is open "More" looks selected (and the current tab keeps its look), though nothing is selected. [CN] 卡片打开时「More」呈选中外观（当前 Tab 保持其外观），尽管没有选中任何项。
+      const looksSelected = selected || Boolean(open);
       const strings = this.data.strings;
       const title = (strings && strings.More) || 'More';
       const first = model.items[0];
-      const color = first ? (selected ? first.selectedTitleColor : first.titleColor) : '';
+      const color = first ? (looksSelected ? first.selectedTitleColor : first.titleColor) : '';
       return {
         key: model.more.key,
         isPlusButton: false,
         isMore: true,
         selected,
+        looksSelected,
+        open: Boolean(open),
         title,
         titleStyle: cylDeclaration('color', color),
         dotStyle: cylDeclaration('background-color', color),
-        showsDot: rows.some((row) => row.badge !== '' || row.showsDot),
+        showsDot: rows.some((row) => row.showsUnreadDot),
         rows,
         accessibilityLabel: title,
         accessibilityIdentifier: model.more.key,
@@ -753,22 +874,22 @@ Component({
     },
 
     /**
-     * [EN] One folded tab as a row of the "More" popup: icon, title, badge and the labels of the bar's own tab.
-     * [CN] 一个折叠的 Tab，作为「More」弹层中的一行：图标、标题、角标，以及 TabBar 中该 Tab 的标签。
+     * [EN] One folded tab as an item of the tab card (docs/Tab-Card.md): its unselected image (the card tints it), its title, a trailing dot
+     *      while the tab has any badge, a check mark while it is the current tab, and the labels of the bar's own tab. No colour of the tab:
+     *      the card's text and fill come from the style (a skin's white title would be white on the card's white).
+     * [CN] 一个折叠的 Tab，作为标签卡片的条目（docs/Tab-Card.md）：未选中的图片（卡片负责着色）、标题、Tab 有任何角标时的尾部圆点、
+     *      当前 Tab 的勾选标记，以及 TabBar 中该 Tab 的标签。不带 Tab 的任何颜色：卡片的文字与底色取决于样式（皮肤的白色标题在卡片的白底上会看不见）。
      */
     cylMoreRow(item, selectedKey) {
-      const selected = item.key === selectedKey;
       const badge = cylBadgeText(this.cylBadges[item.identifier]);
-      const isDot = badge === '•';
       return {
         key: item.key,
-        selected,
-        title: selected ? item.selectedTitle : item.title,
-        image: cylSlotImage(item, selected),
-        titleStyle: cylDeclaration('color', selected ? item.selectedTitleColor : item.titleColor),
-        badge: isDot ? '' : badge,
-        showsDot: isDot,
-        badgeStyle: cylDeclaration('background-color', this.cylBadgeItem(item.identifier, isDot).color),
+        title: item.title,
+        image: cylSlotImage(item, false),
+        kind: 'normal',
+        enabled: true,
+        checked: item.key === selectedKey,
+        showsUnreadDot: badge !== '',
         accessibilityLabel: cylSpokenLabel(item.accessibilityLabel, badge, this.cylBadgeAttributes[item.identifier]),
         accessibilityIdentifier: item.accessibilityIdentifier,
       };
@@ -1067,12 +1188,22 @@ Component({
       const model = this.cylModel;
       clearTimeout(this.cylLongPressTimer);
       this.cylLongPressed = false;
-      if (!model || (model.more && key === model.more.key)) {
+      // [EN] While a card is open the card owns the touch (its veil would catch it), so a long press cannot start. [CN] 卡片打开时触摸归卡片所有（其遮罩会接住它），因此不会开始长按。
+      if (!model || this.data.cylMoreOpen || this.data.cylPressOpen || this.cylCardChoice) {
         return;
       }
+      const isMore = Boolean(model.more) && key === model.more.key;
       this.cylLongPressTimer = setTimeout(() => {
         this.cylLongPressed = true;
-        this.triggerEvent('longpress', this.cylDetail(key));
+        // [EN] A long press on More fires the callbacks but opens no card and asks for no rows (docs/Tab-Card.md), and its lift opens none. [CN] 长按 More 会触发回调，但不打开卡片、也不请求行（docs/Tab-Card.md），其抬起同样不会打开卡片。
+        if (isMore) {
+          this.triggerEvent('longpress', this.cylMoreDetail());
+          return;
+        }
+        const detail = this.cylDetail(key);
+        // [EN] The event comes first and unchanged; the card is asked for afterwards. [CN] 事件先发出且保持不变；之后才询问卡片内容。
+        this.triggerEvent('longpress', detail);
+        this.cylOpenPressCard(key, detail);
       }, model.longPressDuration * 1000);
     },
 
@@ -1110,6 +1241,24 @@ Component({
     },
 
     /**
+     * [EN] The event detail of a long press on More: the fields of a tab's detail, `isMore` true, no index (-1) and no identifier, the More title.
+     * [CN] 长按 More 的事件详情：与 Tab 详情相同的字段，`isMore` 为 true，没有 index（-1）与 identifier，标题为 More 的标题。
+     */
+    cylMoreDetail() {
+      const strings = this.data.strings;
+      return {
+        index: -1,
+        identifier: '',
+        title: (strings && strings.More) || 'More',
+        pageIdentifier: '',
+        pageParameters: null,
+        context: this.cylModel.context,
+        isPlusButton: false,
+        isMore: true,
+      };
+    },
+
+    /**
      * [EN] Records a tap; the second tap on the same key within the double tap interval emits `doubletap`.
      * [CN] 记录一次点击；在双击间隔内对同一项的第二次点击发出 `doubletap`。
      */
@@ -1127,13 +1276,36 @@ Component({
 
     cylOnTap(event) {
       const key = event.currentTarget.dataset.key;
-      // [EN] "More" is no tab: a tap opens or closes its popup and selects nothing. Any other tap closes the popup first.
-      // [CN] 「More」不是 Tab：点击只打开或关闭其弹层，不选中任何项。其他点击先关闭弹层。
+      // [EN] A row was chosen and the card is fading: the bar is quiet until the choice has acted, so nothing selects first. [CN] 已选择某一行且卡片正在淡出：在选择执行之前 TabBar 不响应，因此不会有别的项先被选中。
+      if (this.cylCardChoice) {
+        return;
+      }
+      // [EN] "More" is no tab: a tap opens or closes its card and selects nothing. [CN] 「More」不是 Tab：点击只打开或关闭其卡片，不选中任何项。
       if (this.cylModel && this.cylModel.more && key === this.cylModel.more.key) {
+        // [EN] The lift of a long press on More: no card. A new touch resets the flag. [CN] 长按 More 之后的抬起：不打开卡片。新的触摸会重置该标记。
+        if (this.cylLongPressed && event.type === 'tap') {
+          this.cylLongPressed = false;
+          return;
+        }
+        // [EN] With the long press card open a tap on More only closes it. [CN] 长按卡片打开时，点击 More 只会关闭它。
+        if (this.data.cylPressOpen) {
+          this.cylCloseMore();
+          return;
+        }
         this.cylToggleMore();
         return;
       }
-      this.cylCloseMore();
+      // [EN] The lift of the long press that opened the long press card: no selection, the card stays. A new touch resets the flag, so only that lift
+      //      meets it. [CN] 打开长按卡片的那次长按的抬起：不选中，卡片保持。新的触摸会重置该标记，所以只有那次抬起会遇到它。
+      if (this.data.cylPressOpen && this.cylLongPressed && event.type === 'tap') {
+        this.cylLongPressed = false;
+        return;
+      }
+      // [EN] With a card open a tap on another item (the bar is above the veil) dismisses the card and is no selection. [CN] 卡片打开时，点击其他项（TabBar 位于遮罩之上）只会关闭卡片，不是选中。
+      if (this.data.cylMoreOpen || this.data.cylPressOpen) {
+        this.cylCloseMore();
+        return;
+      }
       if (this.cylLongPressed && event.type === 'tap') {
         // [EN] The touch was a long press. [CN] 本次触摸是长按。
         this.cylLongPressed = false;
@@ -1205,34 +1377,264 @@ Component({
     },
 
     /**
-     * [EN] The "More" popup: opened by a tap on "More", closed by a tap on "More" again, by the mask, by a choice, by a tap on any other item
-     *      and when the page goes away. Choosing a row is a tap on that tab: the same events (`select`, `reselect`, `loginrequired`), so the app
-     *      switches to it as it does for a shown tab.
-     * [CN] 「More」弹层：点击「More」打开，再次点击「More」、点击遮罩、选择某一行、点击其他项、页面离开时关闭。选择某一行等同于点击该 Tab：
-     *      触发相同的事件（`select`、`reselect`、`loginrequired`），App 像切换显示的 Tab 一样切换到它。
+     * [EN] The card of "More" (cyl-tab-card): opened by a tap on "More", closed by a tap on "More" again, on the veil, by a choice, by a tap on
+     *      any other item, when the bar hides, on a resize and when the page goes away. Choosing a row is a tap on that tab: the same events
+     *      (`select`, `reselect`, `loginrequired`), so the app switches to it as it does for a shown tab.
+     * [CN] 「More」的卡片（cyl-tab-card）：点击「More」打开，再次点击「More」、点击遮罩、选择某一行、点击其他项、TabBar 隐藏、尺寸变化、页面离开时关闭。
+     *      选择某一行等同于点击该 Tab：触发相同的事件（`select`、`reselect`、`loginrequired`），App 像切换显示的 Tab 一样切换到它。
      */
     cylToggleMore() {
       if (this.data.cylMoreOpen) {
         this.cylCloseMore();
-      } else if (this.cylModel && this.cylModel.more) {
-        this.setData({ cylMoreOpen: true });
+        return;
       }
+      if (!this.cylModel || !this.cylModel.more || this.cylMeasuring) {
+        return;
+      }
+      // [EN] The newest request wins: whatever was being measured is cancelled. [CN] 最新的请求优先：正在测量的请求被取消。
+      this.cylCancelCardRequest();
+      this.cylMeasuring = true;
+      const token = this.cylCardToken;
+      // [EN] A query that is never answered (a page being torn down) must not lock "More" for good. [CN] 一直得不到应答的查询（页面正在销毁）不能让「More」永久锁住。
+      const unlock = setTimeout(() => { this.cylMeasuring = false; }, 1000);
+      this.cylMeasureMore((placement) => {
+        clearTimeout(unlock);
+        // [EN] A close, a selection, a hide, a resize, a newer request or a detach cancelled it while the frame was measured. [CN] 测量期间的关闭、选中、隐藏、尺寸变化、更新的请求或 detached 已将其取消。
+        if (token !== this.cylCardToken) {
+          return;
+        }
+        this.cylMeasuring = false;
+        if (this.cylModel && this.cylModel.more && !this.data.tabBarHidden && this.cylCardFits(placement, this.data.cylMoreRows.length)) {
+          this.cylCardSlots = cylSlotsSignature(this.cylModel);
+          this.cylSetMoreOpen(true, placement);
+          this.cylCardHaptic();
+        }
+      });
     },
 
+    /**
+     * [EN] Measures what the card is placed from: the More slot's frame, the window with its safe area and the bar's direction.
+     * [CN] 测量卡片定位所依据的数据：More 槽位的 frame、窗口及其安全区，以及 TabBar 的方向。
+     */
+    cylMeasureMore(done) {
+      const query = this.createSelectorQuery();
+      query.select('.cyl-more-slot').boundingClientRect();
+      query.select('.cyl-tab-bar').fields({ computedStyle: ['direction'] });
+      query.exec((result) => {
+        const rect = result && result[0];
+        if (!rect) {
+          this.cylMeasuring = false;
+          return;
+        }
+        done({
+          cylCardAnchor: { x: rect.left, y: rect.top, width: rect.width, height: rect.height },
+          cylCardMetrics: cylWindowMetrics(),
+          cylCardRtl: Boolean(result[1]) && result[1].direction === 'rtl',
+        });
+      });
+    },
+
+    /**
+     * [EN] Opens or closes the card and redraws "More" with it (it looks selected while the card is open).
+     * [CN] 打开或关闭卡片，并同时重绘「More」（卡片打开时它呈选中外观）。
+     */
+    cylSetMoreOpen(open, extra) {
+      const model = this.cylModel;
+      const slots = model && this.cylRendered && this.data.cylSlots?.length
+        ? this.cylChangedData(this.cylBarData(model, this.cylSelectedKey, open)) : {};
+      // [EN] Opening More takes the card over from a long press card. [CN] 打开 More 时接管长按卡片。
+      if (open) {
+        this.cylCloseOtherCards();
+      }
+      this.cylWriteData({ cylMoreOpen: open, ...(open ? { cylPressOpen: false, cylCardSource: 'more', cylCardRows: slots.cylMoreRows || this.data.cylMoreRows } : {}), ...extra, ...slots });
+    },
+
+    /**
+     * [EN] Closes whichever card is open: the card of "More" or the long press card (the veil, a choice, a second long press, the page going away,
+     *      a resize and a hidden bar all end here).
+     * [CN] 关闭当前打开的卡片，无论是「More」的卡片还是长按卡片（遮罩、选择、再次长按、页面离开、尺寸变化、TabBar 隐藏都归结到这里）。
+     */
     cylCloseMore() {
+      // [EN] A card still being measured is cancelled with it. [CN] 仍在测量的卡片随之取消。
+      this.cylCancelCardRequest();
       if (this.data.cylMoreOpen) {
-        this.setData({ cylMoreOpen: false });
+        this.cylSetMoreOpen(false);
+      }
+      if (this.data.cylPressOpen) {
+        this.cylWriteData({ cylPressOpen: false });
       }
     },
 
-    cylOnMoreTap(event) {
-      const key = event.currentTarget.dataset.key;
-      // [EN] A row has no touchstart of its own: a long press on a shown tab that ended without a tap (the finger slid off) left its flag
-      //      set, and it would swallow this tap. [CN] 行没有自己的 touchstart：在显示的 Tab 上的一次长按若没有以 tap 结束（手指滑出），
-      //      会留下标记，并吞掉这次点击。
+    /**
+     * [EN] Cancels the card being asked for: one token for More and the long press card, bumped by every close, selection and new request;
+     *      the answer of a measurement carries the token it was asked with and is dropped when it no longer matches.
+     * [CN] 取消正在请求的卡片：More 与长按卡片共用一个令牌，每次关闭、选中与新请求都会使其递增；测量的应答带着请求时的令牌，不再匹配时被丢弃。
+     */
+    cylCancelCardRequest() {
+      this.cylCardToken = (this.cylCardToken || 0) + 1;
+      this.cylMeasuring = false;
+    },
+
+    /**
+     * [EN] Closes the card of every other bar: a page left behind may still hold an open one (see `show`), and two cards never show together.
+     * [CN] 关闭其他所有 TabBar 的卡片：被留下的页面可能仍保留着打开的卡片（见 `show`），而两张卡片不会同时显示。
+     */
+    cylCloseOtherCards() {
+      cylLiveBars.forEach((bar) => {
+        if (bar !== this) {
+          bar.cylCloseMore();
+        }
+      });
+    },
+
+    /**
+     * [EN] The long press of the tab or plus button `key` (after its `longpress` event): its `longPressItems` of the configuration (docs/Tab-Card.md)
+     *      become the card on that control. A tab or plus button without rows, a card already open, or a bar that hides does nothing more.
+     * [CN] Tab 或 PlusButton `key` 的长按（在其 `longpress` 事件之后）：配置中它的 `longPressItems`（docs/Tab-Card.md）成为该控件上的卡片。没有行的
+     *      Tab 或 PlusButton、卡片已打开、TabBar 隐藏时不再做其他事。
+     */
+    cylOpenPressCard(key, detail) {
+      const model = this.cylModel;
+      const plus = model && model.plusButton;
+      const item = model && (plus && key === plus.key ? plus : model.items.find((candidate) => candidate.key === key));
+      const list = item && item.longPressItems;
+      if (!list || !list.length || !detail || this.data.cylMoreOpen || this.data.cylPressOpen || this.cylCardChoice) {
+        return;
+      }
+      const rows = list.map((entry, index) => ({
+        key: `press-${index}`,
+        identifier: entry.identifier,
+        title: entry.title,
+        image: entry.image,
+        kind: entry.kind,
+        enabled: entry.enabled,
+        checked: false,
+        showsUnreadDot: entry.showsUnreadDot,
+        accessibilityLabel: entry.title,
+        accessibilityIdentifier: entry.identifier,
+      }));
+      // [EN] The newest request wins: whatever was being measured is cancelled. [CN] 最新的请求优先：正在测量的请求被取消。
+      this.cylCancelCardRequest();
+      const token = this.cylCardToken;
+      this.cylMeasureControl(key, (placement) => {
+        // [EN] The page may have gone, the bar hidden, the selection changed or another card opened while the frame was measured. [CN] 测量期间页面可能已离开、TabBar 可能已隐藏、选中项可能已变化或其他卡片已打开。
+        if (!placement || token !== this.cylCardToken || this.data.cylMoreOpen || this.data.tabBarHidden || !this.cylModel
+          || !this.cylCardFits(placement, rows.length)) {
+          return;
+        }
+        this.cylPressControl = detail;
+        this.cylPressKey = key;
+        this.cylPressSignature = JSON.stringify(list);
+        this.cylCardSlots = cylSlotsSignature(this.cylModel);
+        this.cylCloseOtherCards();
+        this.cylWriteData({ cylPressOpen: true, cylPressRows: rows, cylCardSource: 'press', cylCardRows: rows, ...placement });
+        this.cylCardHaptic();
+      });
+    },
+
+    /**
+     * [EN] Whether a card of `rowCount` rows has room above the measured control (the same `cardLayout` the card places itself with): a card that
+     *      cannot show opens nothing, changes no state and gives no haptic.
+     * [CN] `rowCount` 行的卡片在被测控件上方是否有空间（与卡片自身定位用的 `cardLayout` 相同）：不能显示的卡片什么都不打开、不改变状态、也没有触感。
+     */
+    cylCardFits(placement, rowCount) {
+      const anchor = placement && placement.cylCardAnchor;
+      const metrics = placement && placement.cylCardMetrics;
+      if (!anchor || !metrics || !rowCount) {
+        return false;
+      }
+      const layout = cardLayout({ ...metrics, controlRect: anchor, rows: rowCount, rtl: placement.cylCardRtl });
+      return Boolean(layout && layout.hasRoom);
+    },
+
+    /**
+     * [EN] The haptic on open, one gate for More and the long press card: only when the app turned the library's tab haptics on, and with that
+     *      style. [CN] 打开时的触感，More 与长按卡片共用一道关卡：只有 App 打开了库的 Tab 触感时才有，且使用该样式。
+     */
+    cylCardHaptic() {
+      const model = this.cylModel;
+      if (model && model.tapHapticStyle && typeof wx.vibrateShort === 'function') {
+        wx.vibrateShort({ type: model.tapHapticStyle });
+      }
+    },
+
+    /**
+     * [EN] Measures what a card on the tab or plus button `key` is placed from: its frame, the window with its safe area and the bar's direction.
+     * [CN] 测量 Tab 或 PlusButton `key` 上的卡片定位所依据的数据：其 frame、窗口及其安全区，以及 TabBar 的方向。
+     */
+    cylMeasureControl(key, done) {
+      const plus = this.cylModel && this.cylModel.plusButton;
+      const isPlusButton = Boolean(plus) && key === plus.key;
+      const query = this.createSelectorQuery();
+      if (isPlusButton) {
+        query.select('.cyl-plus-button').boundingClientRect();
+      } else {
+        query.selectAll('.cyl-tab').fields({ dataset: true, rect: true, size: true });
+      }
+      query.select('.cyl-tab-bar').fields({ computedStyle: ['direction'] });
+      query.exec((result) => {
+        const first = result && result[0];
+        const rect = isPlusButton ? first : (Array.isArray(first) ? first.find((slot) => slot && slot.dataset && slot.dataset.key === key) : null);
+        if (!rect) {
+          done(null);
+          return;
+        }
+        done({
+          cylCardAnchor: { x: rect.left, y: rect.top, width: rect.width, height: rect.height },
+          cylCardMetrics: cylWindowMetrics(),
+          cylCardRtl: Boolean(result[1]) && result[1].direction === 'rtl',
+        });
+      });
+    },
+
+    /**
+     * [EN] A row of the card was chosen (`choose` of cyl-tab-card): it is a tap on that tab once the card is closed. A row has no touchstart of
+     *      its own: a long press on a shown tab that ended without a tap (the finger slid off) left its flag set, and it would swallow this tap.
+     * [CN] 选择了卡片中的一行（cyl-tab-card 的 `choose`）：卡片关闭后即等同于点击该 Tab。行没有自己的 touchstart：在显示的 Tab 上的一次长按若没有以
+     *      tap 结束（手指滑出），会留下标记，并吞掉这次点击。
+     */
+    cylOnCardChoose(event) {
+      const key = event.detail.key;
+      // [EN] Only a row of the open card's own list: a shown tab, a key of the other card or a stale key goes nowhere (a card that is closing is no open card, so a choice is made once). [CN] 只能是打开的卡片自己列表中的行：显示的 Tab、另一张卡片的 key 或过期的 key 都不会生效（正在关闭的卡片不算打开，因此一次选择只做一次）。
+      let action = null;
+      if (this.data.cylPressOpen) {
+        // [EN] A row of the long press card is no tab: `cardselect` once the card is gone. [CN] 长按卡片的行不是 Tab：卡片消失后报告 `cardselect`。
+        const row = this.data.cylPressRows.find((candidate) => candidate.key === key);
+        const pressed = this.cylPressControl;
+        if (!row || !row.enabled || !pressed) {
+          return;
+        }
+        this.cylPressControl = null;
+        const detail = { ...pressed, itemIdentifier: row.identifier };
+        action = () => this.triggerEvent('cardselect', detail);
+      } else if (this.data.cylMoreOpen && this.data.cylMoreRows.some((candidate) => candidate.key === key)) {
+        // [EN] A row of More is a tap on that tab, once the card is gone. [CN] More 的行等同于点击该 Tab，在卡片消失之后。
+        action = () => this.cylOnTap({ type: 'tap', currentTarget: { dataset: { key } } });
+      } else {
+        return;
+      }
+      // [EN] A row has no touchstart of its own: a long press that ended without a tap left its flag set, and it would swallow this tap. [CN] 行没有自己的 touchstart：没有以 tap 结束的长按会留下标记，并吞掉这次点击。
       this.cylLongPressed = false;
+      this.cylCardChoice = action;
       this.cylCloseMore();
-      this.cylOnTap({ type: 'tap', currentTarget: { dataset: { key } } });
+    },
+
+    /**
+     * [EN] The card is gone (`closed` of cyl-tab-card): the chosen row acts now, once. A route change, a hide or a resize in the middle of the
+     *      fade close the card again and leave the choice alone; a detach acts on it at once, because the card goes with the bar.
+     * [CN] 卡片已消失（cyl-tab-card 的 `closed`）：被选择的行此时执行，且只执行一次。淡出中途的路由变化、隐藏或尺寸变化只会再次关闭卡片，不会动这次选择；
+     *      detached 时立即执行，因为卡片随 TabBar 一起消失。
+     */
+    cylOnCardClosed() {
+      this.cylFlushChoice();
+    },
+
+    cylFlushChoice() {
+      const action = this.cylCardChoice;
+      this.cylCardChoice = null;
+      if (action) {
+        action();
+      }
     },
 
     /**
@@ -1426,6 +1828,8 @@ Component({
      */
     cylSelect(key, animateLens) {
       const model = this.cylModel;
+      // [EN] A selection changes what the card was asked for over. [CN] 选中项变化使正在请求的卡片失效。
+      this.cylCancelCardRequest();
       this.cylSelectedKey = key;
       if (model) {
         // [EN] The lens springs in only for a tap on this instance (animateLens); every other selection (a followed tap, show,
@@ -1598,7 +2002,7 @@ Component({
      * [CN] 在运行时隐藏或显示整个 TabBar（iOS -setTabBarHidden:）。
      */
     cylSetTabBarHidden(hidden) {
-      this.setData({ tabBarHidden: Boolean(hidden), ...(hidden ? { cylMoreOpen: false } : {}) });
+      this.setData({ tabBarHidden: Boolean(hidden) });
     },
 
     /** [EN] Sets `animationSpeed` at run time. [CN] 在运行时设置 `animationSpeed`。 */

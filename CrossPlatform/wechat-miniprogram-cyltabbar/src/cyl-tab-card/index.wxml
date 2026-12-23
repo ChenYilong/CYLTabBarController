@@ -1,0 +1,32 @@
+<!-- [EN] The tab card: a veil over the page and a card of rows above the bar (docs/Tab-Card.md). It is mounted while it fades out. [CN] 标签卡片：页面上的遮罩与 TabBar 之上的行卡片（docs/Tab-Card.md）。淡出期间保持挂载。 -->
+<block wx:if="{{mounted}}">
+  <view class="cyl-card-veil {{closing ? 'cyl-card-veil-out' : 'cyl-card-veil-in'}}" style="{{veilStyle}}" bindtap="cylOnVeil" catchtouchmove="cylNoop" aria-hidden="true"></view>
+  <view class="cyl-card-surface {{glass ? 'cyl-card-glass' : ''}} {{closing ? 'cyl-card-out' : 'cyl-card-in'}}" style="{{themeStyle}} {{cardStyle}}" aria-role="menu">
+    <scroll-view class="cyl-card-scroll" scroll-y="{{true}}" enhanced="{{true}}" show-scrollbar="{{false}}" bounces="{{false}}" style="max-height: {{frame.maxHeight}}px;">
+      <view class="cyl-card-rows">
+        <view
+          wx:for="{{rows}}"
+          wx:key="key"
+          class="cyl-card-row {{item.hasIcon ? '' : 'cyl-card-row-plain'}} {{item.accessory === 'none' ? '' : 'cyl-card-row-accessory'}} {{item.enabled ? '' : 'cyl-card-row-disabled'}}"
+          hover-class="{{item.enabled ? 'cyl-card-row-pressed' : 'none'}}"
+          data-key="{{item.key}}"
+          id="{{item.id}}"
+          bindtap="cylOnRow"
+          aria-role="menuitem"
+          aria-label="{{item.label}}"
+          aria-disabled="{{!item.enabled}}"
+        >
+          <view wx:if="{{item.hasIcon}}" class="cyl-card-icon" aria-hidden="true">
+            <view wx:if="{{item.isCreate}}" class="cyl-card-create"></view>
+            <view wx:else class="cyl-card-tint">
+              <image class="cyl-card-image" src="{{item.image}}" style="{{item.tintStyle}}" mode="aspectFit" />
+            </view>
+          </view>
+          <text class="cyl-card-title" aria-hidden="true">{{item.title}}</text>
+          <view wx:if="{{item.accessory === 'dot'}}" class="cyl-card-dot" aria-hidden="true"></view>
+          <view wx:elif="{{item.accessory === 'check'}}" class="cyl-card-check" aria-hidden="true"></view>
+        </view>
+      </view>
+    </scroll-view>
+  </view>
+</block>

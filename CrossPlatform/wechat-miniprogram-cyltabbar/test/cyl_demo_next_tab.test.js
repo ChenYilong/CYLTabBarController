@@ -38,7 +38,7 @@ test('three tabs and a plus button: Home, plus, More(two tabs)', () => {
 test('the row shows the bar\'s selectedIndex property (tab order, the plus button counted) and the tab\'s own title', () => {
   const b = bar(3, {})
   tap(b, moreKey(b))
-  b.cylOnMoreTap({ type: 'tap', currentTarget: { dataset: { key: 't2' } } })
+  b.cylOnCardChoose({ detail: { key: 't2' } }); b.cylOnCardClosed()
   const row = cylDemoSelection(slots(b), b.data.selectedIndex)
   assert.equal(b.data.selectedIndex, 3, 'the bar: t2 of three, the plus button counted')
   assert.deepEqual(row, { selectedIndex: 3, indexWithoutPlus: 2, title: 'Tab 2' })

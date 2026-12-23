@@ -89,7 +89,7 @@ test('More shows a dot while any folded tab has a badge, never for a shown tab',
   b.cylShowBadge('t3')
   assert.equal(moreSlot(b).showsDot, true, 'a dot badge on a folded tab counts too')
   const row = moreSlot(b).rows.find((r) => r.key === 't3')
-  assert.equal(row.showsDot, true, 'and the popup row keeps the badge')
+  assert.equal(row.showsUnreadDot, true, 'and the row of the card keeps the dot')
 })
 
 test('More is selected while a folded tab is selected, and only then', () => {
@@ -126,14 +126,14 @@ test('the plus button page selected is not More', () => {
   assert.equal(moreSlot(b).selected, false)
 })
 
-test('the popup lists the folded tabs with icon, title and badge, and the labels of the bar', () => {
+test('the card lists the folded tabs with icon, title and badge, and the labels of the bar', () => {
   const b = bar(9, {})
   b.cylShowBadgeValue('t7', '12')
   const rows = moreSlot(b).rows
   assert.deepEqual(rows.map((row) => row.key), ['t7', 't8'], 'nine tabs: seven shown, two folded')
   assert.deepEqual(rows.map((row) => row.title), ['Tab 7', 'Tab 8'])
   assert.deepEqual(rows.map((row) => row.image), ['t7.png', 't8.png'])
-  assert.equal(rows[0].badge, '12')
+  assert.deepEqual(rows.map((row) => row.showsUnreadDot), [true, false], 'a trailing dot while that tab has any badge (a count is no dot text)')
   assert.equal(rows[0].accessibilityLabel, 'Tab 7, 12', 'the label is the bar\'s: title, then the badge')
   assert.equal(rows[1].accessibilityLabel, 'Tab 8')
   assert.equal(rows[1].accessibilityIdentifier, 't8')
@@ -151,19 +151,19 @@ test('tapping More opens the popup and changes no selection; tapping it again cl
   assert.equal(b.data.cylMoreOpen, false)
 })
 
-test('a long press on More is no long press of a tab', () => {
+test('a long press on More is no long press of a tab: no card, no rows (see cyl_tab_bar_more_hold.test.js for its event)', (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] })
   const b = bar(5, {})
   b.cylOnTouchStart({ currentTarget: { dataset: { key: moreKey(b) } } })
-  assert.equal(b.cylLongPressTimer, undefined, 'More starts no long press timer')
-  b.cylOnTouchStart({ currentTarget: { dataset: { key: 't0' } } })
-  assert.ok(b.cylLongPressTimer, 'a shown tab does')
+  t.mock.timers.tick(500)
+  assert.deepEqual([b.data.cylMoreOpen, b.data.cylPressOpen, b.cylQueryQueue.length], [false, false, 0])
   b.cylOnTouchEnd()
 })
 
 test('choosing a row selects the folded tab with the event of a tap and closes the popup', () => {
   const b = bar(5, {})
   tap(b, moreKey(b))
-  b.cylOnMoreTap({ type: 'tap', currentTarget: { dataset: { key: 't4' } } })
+  b.cylOnCardChoose({ detail: { key: 't4' } }); b.cylOnCardClosed()
   assert.equal(b.data.cylMoreOpen, false)
   assert.equal(moreSlot(b).selected, true)
   const select = b.events.find((event) => event.name === 'select')
@@ -171,20 +171,20 @@ test('choosing a row selects the folded tab with the event of a tap and closes t
   assert.equal(select.detail.index, 5, 'the position in the bar as if nothing folded, the plus button counted')
   // [EN] The same row again is a reselect, as for a shown tab. [CN] 再次选择同一行是 reselect，与显示的 Tab 相同。
   tap(b, moreKey(b))
-  b.cylOnMoreTap({ type: 'tap', currentTarget: { dataset: { key: 't4' } } })
+  b.cylOnCardChoose({ detail: { key: 't4' } }); b.cylOnCardClosed()
   assert.equal(b.events[b.events.length - 1].name, 'reselect')
 })
 
 test('a folded tab that needs login asks for it and selects nothing', () => {
   const b = bar(5, {}, { loggedIn: false }, { CYLTabBarControllerLoginRequiredTabBarItemIdentifiers: 't3' })
   tap(b, moreKey(b))
-  b.cylOnMoreTap({ type: 'tap', currentTarget: { dataset: { key: 't3' } } })
+  b.cylOnCardChoose({ detail: { key: 't3' } }); b.cylOnCardClosed()
   assert.equal(b.data.cylMoreOpen, false)
   assert.deepEqual(b.events.map((event) => event.name), ['loginrequired'])
   assert.equal(moreSlot(b).selected, false)
 })
 
-test('the popup closes on the mask, on a tap on a tab, on a page change and when More goes away', () => {
+test('the card closes on the veil, on a tap on a tab, on a page change, on a resize, when the bar hides and when More goes away', () => {
   const closes = [
     (b) => b.cylCloseMore(),
     (b) => tap(b, 't0'),
@@ -193,6 +193,8 @@ test('the popup closes on the mask, on a tap on a tab, on a page change and when
     (b) => b.setData({ configuration: configuration(4, {}) }),
     (b) => b.setData({ hiddenIdentifiers: ['t4'] }),
     (b) => b.cylSetTabBarHidden(true),
+    (b) => b.setData({ tabBarHidden: true }),
+    (b) => definition.pageLifetimes.resize.call(b, { size: { windowWidth: 844, windowHeight: 390 } }),
   ]
   const definition = cylLoad()
   for (const [index, close] of closes.entries()) {
@@ -202,11 +204,6 @@ test('the popup closes on the mask, on a tap on a tab, on a page change and when
     close(b)
     assert.equal(b.data.cylMoreOpen, false, `closed by ${index}`)
   }
-  // [EN] The mask and the rows are in the template. [CN] 遮罩与行位于模板中。
-  const wxml = fs.readFileSync(path.join(DIR, 'index.wxml'), 'utf8')
-  assert.match(wxml, /wx:if="\{\{cylMoreOpen && !tabBarHidden\}\}"/)
-  assert.match(wxml, /bindtap="cylCloseMore"/)
-  assert.match(wxml, /bindtap="cylOnMoreTap"/)
 })
 
 test('a bar of another tab page follows: route sync and the tap on another bar select the folded tab, More is drawn selected', () => {
@@ -214,7 +211,7 @@ test('a bar of another tab page follows: route sync and the tap on another bar s
   const first = cylMount(definition, configuration(5, {}))
   const second = cylMount(definition, configuration(5, {}))
   tap(first, moreKey(first))
-  first.cylOnMoreTap({ type: 'tap', currentTarget: { dataset: { key: 't3' } } })
+  first.cylOnCardChoose({ detail: { key: 't3' } }); first.cylOnCardClosed()
   assert.equal(moreSlot(first).selected, true)
   assert.equal(moreSlot(second).selected, true, 'the other live bar followed the tap at once')
   // [EN] A page shown later: its own route sync names the page of a folded tab. [CN] 之后显示的页面：它自己的路由同步给出折叠 Tab 的页面。
@@ -231,7 +228,7 @@ test('a page shown by `show` takes the folded tab that was just tapped', () => {
   const definition = cylLoad()
   const tapped = cylMount(definition, configuration(5, {}))
   tap(tapped, moreKey(tapped))
-  tapped.cylOnMoreTap({ type: 'tap', currentTarget: { dataset: { key: 't4' } } })
+  tapped.cylOnCardChoose({ detail: { key: 't4' } }); tapped.cylOnCardClosed()
   const shown = cylMount(definition, configuration(5, {}))
   shown.cylSelectIdentifier('t0')
   definition.pageLifetimes.show.call(shown)
@@ -257,14 +254,9 @@ test('keys stay unique, also when a tab is called like More', () => {
   assert.notEqual(moreKey(b), 'cyl-more')
 })
 
-test('right to left: More is the last slot in data order and the popup is centred, so a mirrored bar needs no other rule', () => {
+test('right to left: More is the last slot in data order, so a mirrored bar puts it leftmost with no other rule (the card mirrors in cyl_tab_card_component)', () => {
   const b = bar(5, {})
   assert.equal(shape(b)[shape(b).length - 1], 'more')
-  const wxss = fs.readFileSync(path.join(DIR, 'index.wxss'), 'utf8')
-  const panel = /\.cyl-more-panel\s*\{([^}]*)\}/.exec(wxss)
-  assert.ok(panel, 'the popup panel has a rule')
-  assert.match(panel[1], /left:\s*50%/)
-  assert.doesNotMatch(panel[1], /(^|[\s;])right:/)
 })
 
 test('every slot is flex 1 and none has its own width or flex (the plus slot, More, tabs); the rules that keep them equal are in cyl_tab_bar_centering', () => {

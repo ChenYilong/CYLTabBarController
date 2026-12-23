@@ -8,9 +8,8 @@
 const test = require('node:test')
 const assert = require('node:assert/strict')
 
-const { cylLoad, cylMount, configuration, bar, tap, moreKey, moreSlot } = require('./helpers/cyl_bar_harness')
+const { cylLoad, cylMount, configuration, bar, tap, moreKey, moreSlot, choose } = require('./helpers/cyl_bar_harness')
 
-const choose = (b, key) => b.cylOnMoreTap({ type: 'tap', currentTarget: { dataset: { key } } })
 const names = (b) => b.events.map((event) => event.name)
 
 test('the tabBarHidden property closes More, and showing the bar again does not bring it back', () => {
@@ -27,16 +26,25 @@ test('the tabBarHidden property closes More, and showing the bar again does not 
   assert.equal(b.data.cylMoreOpen, false, 'the method too')
 })
 
-test('a long press that ended without a tap does not swallow the next tap on a row', async () => {
+test('a long press that ended without a tap does not swallow the next tap on a row; while the card is open no long press starts', async () => {
   const b = bar(5, {})
-  tap(b, moreKey(b))
-  // [EN] A shown tab stays touchable above the veil: hold it past the long press duration, then slide off (touchmove, no tap follows). [CN] 显示的 Tab 在遮罩之上仍可触摸：按住超过长按时长，然后滑出（touchmove，之后没有 tap）。
+  // [EN] A shown tab held past the long press duration, then the finger slides off (touchmove, no tap follows): the flag stays set. [CN] 按住显示的 Tab 超过长按时长，然后手指滑出（touchmove，之后没有 tap）：标记保持为已设置。
   b.cylModel.longPressDuration = 0.001
   b.cylOnTouchStart({ currentTarget: { dataset: { key: 't0' } } })
   await new Promise((resolve) => setTimeout(resolve, 20))
   assert.deepEqual(names(b), ['longpress'])
   assert.equal(b.cylLongPressed, true)
   b.cylOnTouchEnd()
+  // [EN] The next touch, on More, resets it. [CN] 下一次触摸（在 More 上）会重置它。
+  b.cylOnTouchStart({ currentTarget: { dataset: { key: moreKey(b) } } })
+  assert.equal(b.cylLongPressed, false)
+  tap(b, moreKey(b))
+  // [EN] With the card open the card owns the touch: a tab held past the duration starts no long press (docs/Tab-Card.md, "While the card is open"). [CN] 卡片打开时触摸归卡片所有：按住 Tab 超过时长也不会开始长按。
+  b.cylOnTouchStart({ currentTarget: { dataset: { key: 't0' } } })
+  await new Promise((resolve) => setTimeout(resolve, 20))
+  b.cylOnTouchEnd()
+  assert.deepEqual(names(b), ['longpress'], 'no second long press')
+  assert.equal(b.cylLongPressed, false)
   choose(b, 't3')
   assert.deepEqual(names(b), ['longpress', 'select'], 'the row is chosen: select follows the long press')
   assert.equal(b.data.selectedIdentifier, 't3')
@@ -60,6 +68,7 @@ test('folded tabs with the real tap code: the double tap and the events carry th
   clearTimeout(b.cylAnimationTimer)
   tap(b, moreKey(b))
   choose(b, 't4')
+  tap(b, moreKey(b))
   choose(b, 't4')
   return new Promise((resolve) => setTimeout(resolve, 5)).then(() => {
     clearTimeout(b.cylAnimationTimer)

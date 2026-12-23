@@ -1,0 +1,196 @@
+/*
+ * [EN] The tab card (docs/Tab-Card.md). The veil is above the page and below the bar (z-index 100), so the bar stays crisp; the card is above the bar. Every
+ *      position inside a row uses logical properties, so a page with `direction: rtl` mirrors it (icon at the right, dot at the left).
+ *      Numbers for a 390 px window: width 300 (set by the component), 20 px margins, rows at least 63.3 px, 8.5 px above the first and below the last
+ *      row, a 40 px radius (a capsule for one row: a radius above half the height is cut to it), a hairline (an inset 0.5 px shadow: a border would take layout room, and DevTools draws it 1 px wide), a soft shadow, no separators.
+ * [CN] 标签卡片（docs/Tab-Card.md）。遮罩在页面之上、TabBar（z-index 100）之下，因此 TabBar 保持清晰；卡片在 TabBar 之上。行内的所有位置都使用逻辑属性，
+ *      因此 `direction: rtl` 的页面会镜像（图标在右、圆点在左）。390 px 窗口下的数值：宽 300（由组件设置）、边距 20 px、行高至少 63.3 px、首行之上与末行
+ *      之下各 8.5 px、40 px 圆角（单行为胶囊：大于高度一半的圆角会被裁到一半）、0.5 px 浅色细线（内嵌阴影：边框会占用布局空间，而开发者工具把它画成 1 px 宽）、柔和阴影、没有分隔线。
+ */
+.cyl-card-veil {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 99;
+}
+
+.cyl-card-surface {
+  position: fixed;
+  z-index: 101;
+  box-sizing: border-box;
+  overflow: hidden;
+  color: var(--cyl-card-text);
+  background-color: var(--cyl-card-fill);
+  border-radius: 40px;
+  box-shadow: inset 0 0 0 0.5px var(--cyl-card-border), 0 4px 10px var(--cyl-card-shadow);
+}
+
+.cyl-card-glass {
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+}
+
+.cyl-card-scroll {
+  display: block;
+  box-sizing: border-box;
+}
+
+/* [EN] 8.5 px above the first row and below the last, measured from the card's outer edge (the hairline is an inset shadow and takes no room). [CN] 首行之上与末行之下 8.5 px，从卡片外边缘量起：细线是内嵌阴影，不占空间。 */
+.cyl-card-rows {
+  padding: 8.5px 0;
+}
+
+.cyl-card-row {
+  position: relative;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  box-sizing: border-box;
+  min-height: 63.3px;
+  padding-inline-start: 23px;
+  padding-inline-end: 24.5px;
+}
+
+.cyl-card-row-plain {
+  padding-inline-start: 23.6px;
+}
+
+.cyl-card-row-pressed {
+  background-color: rgba(120, 120, 128, 0.16);
+}
+
+.cyl-card-row-disabled {
+  opacity: 0.4;
+}
+
+.cyl-card-icon {
+  flex: none;
+  position: relative;
+  width: 24px;
+  height: 24px;
+}
+
+.cyl-card-tint {
+  width: 24px;
+  height: 24px;
+  overflow: hidden;
+}
+
+.cyl-card-image {
+  display: block;
+  width: 24px;
+  height: 24px;
+  transform: translateX(-200px);
+}
+
+/* [EN] The icon of a create row, drawn by the library: a filled circle with a plus. [CN] create 行的图标，由库绘制：实心圆加加号。 */
+.cyl-card-create {
+  position: relative;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background-color: var(--cyl-card-text);
+}
+
+.cyl-card-create::before,
+.cyl-card-create::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  background-color: var(--cyl-card-plus);
+  transform: translate(-50%, -50%);
+}
+
+.cyl-card-create::before {
+  width: 12px;
+  height: 2px;
+}
+
+.cyl-card-create::after {
+  width: 2px;
+  height: 12px;
+}
+
+.cyl-card-title {
+  flex: 1;
+  min-width: 0;
+  margin-inline-start: 16px;
+  overflow: hidden;
+  font-size: 17px;
+  line-height: 22px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cyl-card-row-plain .cyl-card-title {
+  margin-inline-start: 0;
+}
+
+/* [EN] The dot and the check mark are flex children after the title (so the title stops before them): 9.6 px across, centred 32.25 px from the trailing border; a title with one ends 58 px before it. [CN] 圆点与勾选标记是标题之后的 flex 子项（标题因此在它们之前截断）：宽 9.6 px，中心距尾部边框 32.25 px；带圆点的标题在距尾部边框 58 px 处结束。 */
+.cyl-card-dot,
+.cyl-card-check {
+  flex: none;
+  position: relative;
+  width: 9.6px;
+  height: 9.6px;
+  margin-inline-start: 20.95px;
+  margin-inline-end: 2.95px;
+}
+
+.cyl-card-dot {
+  border-radius: 50%;
+  background-color: var(--cyl-card-dot);
+}
+
+.cyl-card-check::after {
+  content: '';
+  position: absolute;
+  top: -1.5px;
+  left: 2px;
+  width: 4px;
+  height: 8.5px;
+  border-right: 2px solid var(--cyl-card-dot);
+  border-bottom: 2px solid var(--cyl-card-dot);
+  transform: rotate(45deg);
+}
+
+/* [EN] Motion: open scales from 0.96 and fades in over 200 ms ease-out from the corner nearest the control (transform-origin is set by the component); close fades over 150 ms. [CN] 动画：打开时从 0.96 缩放并在 200 ms 内以 ease-out 淡入，起点为离控件最近的角（transform-origin 由组件设置）；关闭时 150 ms 淡出。 */
+@keyframes cyl-card-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes cyl-card-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+.cyl-card-in {
+  animation: cyl-card-in 200ms ease-out both;
+}
+
+.cyl-card-out {
+  animation: cyl-card-out 150ms ease-out both;
+  pointer-events: none;
+}
+
+.cyl-card-veil-in {
+  animation: cyl-card-out 200ms ease-out reverse both;
+}
+
+.cyl-card-veil-out {
+  animation: cyl-card-out 150ms ease-out both;
+}

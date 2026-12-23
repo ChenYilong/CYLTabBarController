@@ -3,7 +3,8 @@
   "usingComponents": {
     "cyl-tab-bar-item": "../cyl-tab-bar-item/index",
     "cyl-badge": "../cyl-badge/index",
-    "cyl-glass-lens": "../cyl-glass-lens/index"
+    "cyl-glass-lens": "../cyl-glass-lens/index",
+    "cyl-tab-card": "../cyl-tab-card/index"
   },
   "componentGenerics": {
     "cyl-lottie-view": {

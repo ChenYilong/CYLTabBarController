@@ -57,7 +57,7 @@ test('a slot is drawn by exactly one of three branches: the plus button, More, a
 
 test('a slot of More that is selected or open is drawn selected: the class comes from the slot', () => {
   const slot = wxml.find(tree, (node) => node.attrs['wx:for'] === '{{cylSlots}}')
-  assert.match(slot.attrs.class, /\{\{item\.selected \? 'cyl-selected' : ''\}\}/)
+  assert.match(slot.attrs.class, /\{\{item\.looksSelected \? 'cyl-selected' : ''\}\}/)
   assert.equal(slot.attrs['aria-selected'], '{{item.selected}}')
   assert.equal(slot.attrs['aria-label'], '{{item.accessibilityLabel}}')
 })

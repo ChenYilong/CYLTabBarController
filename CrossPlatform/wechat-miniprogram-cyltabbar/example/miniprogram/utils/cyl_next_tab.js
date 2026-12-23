@@ -18,7 +18,7 @@ function cylTabsInOrder(slots) {
   const more = slots.find((slot) => slot.isMore)
   const shown = slots.filter((slot) => !slot.isPlusButton && !slot.isMore)
     .map((slot) => ({ key: slot.key, selected: Boolean(slot.selected), title: cylSlotText(slot) }))
-  const folded = more ? more.rows.map((row) => ({ key: row.key, selected: Boolean(row.selected), title: row.title || '-' })) : []
+  const folded = more ? more.rows.map((row) => ({ key: row.key, selected: Boolean(row.checked), title: row.title || '-' })) : []
   return shown.concat(folded)
 }
 

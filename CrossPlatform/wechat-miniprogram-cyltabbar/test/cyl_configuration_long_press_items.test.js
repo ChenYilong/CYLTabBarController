@@ -1,0 +1,53 @@
+'use strict'
+
+// [EN] `longPressItems` of a tab or the plus button (docs/Tab-Card.md, "Item model"): plain objects {identifier, title, image, showsUnreadDot, kind,
+//      enabled}. The reader keeps the valid ones in order (a title is required), localizes the title through `strings`, resolves the image as a
+//      tab's, and defaults `kind` to normal and `enabled` to true. Anything else leaves the list empty. Run: `npm test`.
+// [CN] Tab 或 PlusButton 的 `longPressItems`（docs/Tab-Card.md「Item model」）：普通对象 {identifier, title, image, showsUnreadDot, kind, enabled}。读取器按顺序保留有效项
+//      （必须有标题），标题经 `strings` 本地化，图片按 Tab 的方式解析，`kind` 默认 normal，`enabled` 默认 true。其他情况得到空列表。运行：`npm test`。
+const test = require('node:test')
+const assert = require('node:assert/strict')
+const { cylReadConfiguration } = require('../src/cyl-tab-bar/cyl_configuration')
+
+const read = (items, plusItems, environment) => cylReadConfiguration({
+  CYLTabBarControllerTabBarItemsAttributes: [
+    { CYLTabBarItemIdentifier: 'a', CYLTabBarItemTitle: 'A', longPressItems: items },
+    { CYLTabBarItemIdentifier: 'b', CYLTabBarItemTitle: 'B' },
+  ],
+  CYLTabBarControllerPlusButton: { CYLTabBarItemIdentifier: 'plus', CYLTabBarItemTitle: 'Post', longPressItems: plusItems },
+}, environment)
+
+test('valid entries are kept in order, with the defaults of the item model', () => {
+  const model = read([
+    { identifier: 'one', title: 'First item' },
+    { identifier: 'two', title: 'Second item', showsUnreadDot: true, enabled: false, image: 'two.png' },
+    { identifier: 'new', title: 'New item', kind: 'create' },
+  ], undefined, { imageBasePath: '/img', strings: { 'First item': 'Erstes Element' } })
+  assert.deepEqual(model.items[0].longPressItems, [
+    { identifier: 'one', title: 'Erstes Element', image: '', showsUnreadDot: false, kind: 'normal', enabled: true },
+    { identifier: 'two', title: 'Second item', image: '/img/two.png', showsUnreadDot: true, kind: 'normal', enabled: false },
+    { identifier: 'new', title: 'New item', image: '', showsUnreadDot: false, kind: 'create', enabled: true },
+  ])
+})
+
+test('a tab without the key, and the plus button, have a list too: empty without it, filled with it', () => {
+  const model = read([{ identifier: 'one', title: 'One' }], [{ identifier: 'p', title: 'P' }])
+  assert.deepEqual(model.items[1].longPressItems, [])
+  assert.deepEqual(model.plusButton.longPressItems.map((item) => item.identifier), ['p'])
+  assert.deepEqual(read([{ identifier: 'one', title: 'One' }]).plusButton.longPressItems, [])
+})
+
+test('what is not a list, and entries without a title, leave nothing', () => {
+  for (const value of [null, 'rows', 7, {}, { title: 'x' }, [null, 'x', 3, { identifier: 'x' }, { title: '' }, { title: 5 }]]) {
+    assert.deepEqual(read(value).items[0].longPressItems, [], JSON.stringify(value))
+  }
+  assert.equal(read([{ title: 'A', kind: 'other' }]).items[0].longPressItems[0].kind, 'normal', 'an unknown kind is normal')
+  assert.equal(read([{ title: 'A' }]).items[0].longPressItems[0].identifier, '', 'the identifier is optional')
+})
+
+test('a list the base library hands over as an index-keyed object is read as the list (measured in WeChat DevTools 2.02, base library 3.18.1)', () => {
+  const model = read({ 0: { identifier: 'one', title: 'One' }, 1: { identifier: 'two', title: 'Two', kind: 'create' } }, { 0: { identifier: 'p', title: 'P' } })
+  assert.deepEqual(model.items[0].longPressItems.map((item) => [item.identifier, item.kind]), [['one', 'normal'], ['two', 'create']])
+  assert.deepEqual(model.plusButton.longPressItems.map((item) => item.identifier), ['p'])
+  assert.deepEqual(read({ a: { title: 'x' } }).items[0].longPressItems, [], 'an object with other keys is no list')
+})

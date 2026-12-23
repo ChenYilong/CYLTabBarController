@@ -3,7 +3,7 @@
   <view
     wx:for="{{cylSlots}}"
     wx:key="key"
-    class="cyl-tab {{item.selected ? 'cyl-selected' : ''}} {{item.isPlusButton ? 'cyl-plus-slot' : ''}} {{item.isMore ? 'cyl-more-slot' : ''}}"
+    class="cyl-tab {{item.looksSelected ? 'cyl-selected' : ''}} {{item.isPlusButton ? 'cyl-plus-slot' : ''}} {{item.isMore ? 'cyl-more-slot' : ''}}"
     style="{{item.itemStyle}}"
     data-key="{{item.key}}"
     id="{{item.accessibilityIdentifier}}"
@@ -12,9 +12,10 @@
     bindtouchend="cylOnTouchEnd"
     bindtouchcancel="cylOnTouchCancel"
     bindtouchmove="cylOnTouchEnd"
-    aria-role="{{item.isPlusButton ? 'button' : 'tab'}}"
+    aria-role="{{item.isPlusButton || item.isMore ? 'button' : 'tab'}}"
     aria-label="{{item.accessibilityLabel}}"
     aria-selected="{{item.selected}}"
+    aria-expanded="{{item.open}}"
   >
     <block wx:if="{{item.isPlusButton}}">
       <!-- [EN] As iOS (CYLPlusButtonShowsSelection): the selection under the plus button exists on Liquid Glass only; it is the same cyl-glass-lens as a selected tab's. [CN] 与 iOS 一致（CYLPlusButtonShowsSelection）：PlusButton 下方的选中效果只在液态玻璃下出现。 -->
@@ -34,8 +35,8 @@
       </view>
     </block>
     <block wx:elif="{{item.isMore}}">
-      <!-- [EN] "More" (PlusButton symmetry): the last item when tabs fold, drawn as a tab with three dots; a tap opens the popup below. [CN] 「More」（PlusButton 对称）：Tab 折叠时的最后一项，绘制为带三个点的 Tab；点击打开下面的弹层。 -->
-      <cyl-glass-lens wx:if="{{item.selected && cylStyleType === 'liquidGlass'}}" class="cyl-more-lens" is-dark="{{cylIsDark}}" lens-style="{{cylGlassLensStyle}}" animated="{{cylLensAnimated}}" aria-hidden="true" />
+      <!-- [EN] "More" (PlusButton symmetry): the last item when tabs fold, drawn as a tab with three dots; a tap opens the card below, and it looks selected while the card is open. [CN] 「More」（PlusButton 对称）：Tab 折叠时的最后一项，绘制为带三个点的 Tab；点击打开下面的卡片，卡片打开时它呈选中外观。 -->
+      <cyl-glass-lens wx:if="{{item.looksSelected && cylStyleType === 'liquidGlass'}}" class="cyl-more-lens" is-dark="{{cylIsDark}}" lens-style="{{cylGlassLensStyle}}" animated="{{cylLensAnimated}}" aria-hidden="true" />
       <view class="cyl-more-content" aria-hidden="true">
         <view class="cyl-more-icon">
           <view class="cyl-more-dot" style="{{item.dotStyle}}"></view>
@@ -102,25 +103,17 @@
     </block>
   </view>
 </view>
-<!-- [EN] The popup of "More": a mask and a list of the folded tabs (icon, title, badge), above the bar. A sibling of the bar, not inside it: the glass bar's backdrop-filter would make a fixed child sit relative to the bar. Closed by the mask, a choice, any other tap and a page change. [CN] 「More」的弹层：遮罩与折叠 Tab 的列表（图标、标题、角标），位于 TabBar 之上。与 TabBar 同级而不在其内部：玻璃 TabBar 的 backdrop-filter 会使 fixed 子元素相对 TabBar 定位。点击遮罩、选择某一行、点击其他项、页面切换时关闭。 -->
-<block wx:if="{{cylMoreOpen && !tabBarHidden}}">
-  <view class="cyl-more-mask" bindtap="cylCloseMore" aria-hidden="true"></view>
-  <view class="cyl-more-panel {{cylStyleType === 'liquidGlass' ? 'cyl-more-glass' : ''}} {{cylIsDark ? 'cyl-dark' : ''}}" style="{{cylMoreStyle}}" aria-role="tablist">
-    <view
-      wx:for="{{cylMoreRows}}"
-      wx:key="key"
-      class="cyl-more-row {{item.selected ? 'cyl-selected' : ''}}"
-      data-key="{{item.key}}"
-      id="{{item.accessibilityIdentifier}}"
-      bindtap="cylOnMoreTap"
-      aria-role="tab"
-      aria-label="{{item.accessibilityLabel}}"
-      aria-selected="{{item.selected}}"
-    >
-      <image wx:if="{{item.image}}" class="cyl-more-row-image" src="{{item.image}}" mode="aspectFit" aria-hidden="true" />
-      <text class="cyl-more-row-title" style="{{item.titleStyle}}" aria-hidden="true">{{item.title}}</text>
-      <text wx:if="{{item.badge}}" class="cyl-more-row-badge" style="{{item.badgeStyle}}" aria-hidden="true">{{item.badge}}</text>
-      <view wx:if="{{item.showsDot}}" class="cyl-more-row-dot" style="{{item.badgeStyle}}" aria-hidden="true"></view>
-    </view>
-  </view>
-</block>
+<!-- [EN] The card of "More": the folded tabs as rows over a veil (docs/Tab-Card.md), placed from the More slot's frame measured when it opens. A sibling of the bar, not inside it: the glass bar's backdrop-filter would make a fixed child sit relative to the bar. `choose` is a tap on that tab; `close` is a tap on the veil. [CN] 「More」的卡片：遮罩之上以行列出折叠的 Tab（docs/Tab-Card.md），按打开时测得的 More 槽位 frame 定位。与 TabBar 同级而不在其内部：玻璃 TabBar 的 backdrop-filter 会使 fixed 子元素相对 TabBar 定位。`choose` 等同于点击该 Tab；`close` 是点击遮罩。 -->
+<cyl-tab-card
+  id="cyl-more-card"
+  open="{{(cylMoreOpen || cylPressOpen) && !tabBarHidden}}"
+  items="{{cylCardRows}}"
+  anchor="{{cylCardAnchor}}"
+  metrics="{{cylCardMetrics}}"
+  rtl="{{cylCardRtl}}"
+  is-dark="{{cylIsDark}}"
+  style-type="{{cylStyleType}}"
+  bind:choose="cylOnCardChoose"
+  bind:close="cylCloseMore"
+  bind:closed="cylOnCardClosed"
+/>

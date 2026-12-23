@@ -35,7 +35,7 @@ Component({
       // [EN] The configuration's table plus the Objective-C example's tab titles in the example's language.
       // [CN] 配置的本地化表，加上示例语言的 Objective-C 示例 Tab 标题。
       const titles = {};
-      ['Home', 'Refresh', 'Nearby', 'Messages', 'Me', 'Post'].forEach((title) => {
+      ['Home', 'Refresh', 'Nearby', 'Messages', 'Me', 'Post', 'First item', 'Second item', 'New item'].forEach((title) => {
         titles[title] = t(title);
       });
       this.setData({ strings: { ...cylConfigurationTable(), ...titles }, rtl: cylIsRightToLeft() });
@@ -57,7 +57,7 @@ Component({
     cyl_apply(state) {
       const skin = cylEffectiveSkin(state);
       this.setData({
-        configuration: cylDemoConfiguration(state.overrides, skin),
+        configuration: this.cylWithLongPressItems(cylDemoConfiguration(state.overrides, skin), state),
         loggedIn: state.loggedIn,
         itemStyle: state.itemStyle || '',
         glassLensStyle: state.glassLensStyle || 'regular',
@@ -227,6 +227,39 @@ Component({
       }
       const count = (Number.parseInt(state.badges.plus, 10) || 0) + 1;
       app.cyl_updateTabBarState({ badges: { ...state.badges, plus: String(count) } });
+    },
+
+    /**
+     * [EN] The long press card of the Home switch "Long press on tabs" (docs/Tab-Card.md): every tab and the plus button get the same generic rows,
+     *      one with a dot and a "create" row, as `longPressItems`. The titles are keys of the `strings` table (set in `attached`).
+     * [CN] 首页开关「长按 Tab」的长按卡片（docs/Tab-Card.md）：每个 Tab 和 PlusButton 都以 `longPressItems` 得到相同的通用行，其中一行带圆点，另有一行 create。
+     *      标题是 `strings` 表的键（在 `attached` 中设置）。
+     */
+    cylWithLongPressItems(configuration, state) {
+      if (!state.longPressEnabled) {
+        return configuration;
+      }
+      const rows = () => [
+        { identifier: 'first', title: 'First item' },
+        { identifier: 'second', title: 'Second item', showsUnreadDot: true },
+        { identifier: 'new', title: 'New item', kind: 'create' },
+      ];
+      const plus = configuration.CYLTabBarControllerPlusButton;
+      return {
+        ...configuration,
+        CYLTabBarControllerTabBarItemsAttributes: (configuration.CYLTabBarControllerTabBarItemsAttributes || []).map((item) => ({ ...item, longPressItems: rows() })),
+        ...(plus ? { CYLTabBarControllerPlusButton: { ...plus, longPressItems: rows() } } : {}),
+      };
+    },
+
+    /**
+     * [EN] A chosen row of the long press card (`cardselect`): a toast with the identifier of the row and of the tab or plus button.
+     * [CN] 选择了长按卡片中的一行（`cardselect`）：以 Toast 显示该行与所在 Tab 或 PlusButton 的标识。
+     */
+    cylOnCardSelect(event) {
+      if (event.detail) {
+        wx.showToast({ title: `${event.detail.itemIdentifier} (${event.detail.identifier})`, icon: 'none' });
+      }
     },
 
     /**

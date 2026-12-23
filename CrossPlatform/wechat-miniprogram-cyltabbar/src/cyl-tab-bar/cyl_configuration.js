@@ -622,6 +622,30 @@ function cylOffsetText(value) {
 }
 
 /**
+ * [EN] The rows of the long press card of a tab or the plus button (`longPressItems`, docs/Tab-Card.md "Item model"): the plain objects with a
+ *      title, in order. The title is localized as a tab's, the image resolved as a tab's; `kind` is 'create' or else 'normal'; `enabled` is
+ *      true unless false. Anything that is no list leaves no row (an index-keyed object counts as a list, as the base library hands nested arrays over).
+ * [CN] Tab 或 PlusButton 的长按卡片的行（`longPressItems`，docs/Tab-Card.md「Item model」）：带标题的普通对象，按顺序保留。标题与 Tab 一样本地化，
+ *      图片与 Tab 一样解析；`kind` 为 'create' 否则为 'normal'；除非为 false，`enabled` 为 true。不是列表的值不产生任何行（以索引为键的对象算作列表，基础库会这样传递嵌套数组）。
+ */
+function cylLongPressItems(value, environment) {
+  const list = cylArray(value);
+  if (!list) {
+    return [];
+  }
+  return list
+    .filter((entry) => entry && typeof entry === 'object' && !Array.isArray(entry) && typeof entry.title === 'string' && entry.title !== '')
+    .map((entry) => ({
+      identifier: typeof entry.identifier === 'string' ? entry.identifier : '',
+      title: cylLocalizedTitle(entry.title, environment),
+      image: cylImagePath(entry.image, environment),
+      showsUnreadDot: entry.showsUnreadDot === true,
+      kind: entry.kind === 'create' ? 'create' : 'normal',
+      enabled: entry.enabled !== false,
+    }));
+}
+
+/**
  * [EN] One tab, or the plus button, as render data.
  * [CN] 一个 Tab 或 PlusButton 的渲染数据。
  */
@@ -648,6 +672,7 @@ function cylItem(attributes, environment, theme, defaults) {
       : null,
     title,
     selectedTitle,
+    longPressItems: cylLongPressItems(attributes.longPressItems, environment),
     image,
     selectedImage: styled('CYLTabBarItemSelectedImage', 'CYLTabBarItemSelectedDarkImage') || image,
     titleColor: cylColor(attributes.CYLTabBarItemTitleColor) || cylColor(theme.CYLTabBarItemTitleColor),
