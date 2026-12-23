@@ -58,10 +58,11 @@ class CYLSheetAndCardViewTest {
 
     private fun start(
         n: Int, style: CYLEnums.CYLTabBarStyleType = CYLEnums.CYLTabBarStyleType.Default, customAttributes: List<Map<String, Any?>>? = null,
+        plusPage: Boolean = false,
     ): CYLTabBarController {
         activity = Robolectric.buildActivity(FragmentActivity::class.java).setup().get()
         activity.getSharedPreferences("cyl_tab_order", Context.MODE_PRIVATE).edit().clear().commit()
-        val result = CYLPlusSymmetrySupport.build(activity, n, plusPage = false, unlimited = false, symmetric = true, style = style, customAttributes = customAttributes)
+        val result = CYLPlusSymmetrySupport.build(activity, n, plusPage = plusPage, unlimited = false, symmetric = true, style = style, customAttributes = customAttributes)
         built = result
         lay()
         idleFor(1000)
@@ -163,6 +164,73 @@ class CYLSheetAndCardViewTest {
         val rows = listOf("Tab0", "Tab1", "Tab2").map { row(layer, it) }
         repeat(6) { if (decor.findFocus() !in rows) pressDown() }
         assertTrue("six presses of Down reach a row, not ${decor.findFocus()}", decor.findFocus() in rows)
+    }
+
+    private fun openWithAStoredOrder(touch: Boolean): Pair<ViewGroup, CYLTabBarController> {
+        val controller = start(8)
+        controller.cyl_tabOrderStorageKey = "focus"
+        ensureTouchMode(true)
+        var layer = openSheet(controller)
+        assertTrue(row(layer, "Tab5").performAccessibilityAction(R.id.cyl_more_sheet_move_down, null))
+        controller.cyl_moreSheet.dismiss()
+        lay()
+        ensureTouchMode(touch)
+        layer = openSheet(controller)
+        assertEquals(View.VISIBLE, text(layer, R.string.cyl_more_sheet_restore).visibility)
+        return layer to controller
+    }
+
+    private fun firstRow(layer: View): View = row(layer, order(layer).first())
+
+    @Test
+    fun aSheetOpenedByKeyFocusesItsFirstRowNotRestoreOrder() {
+        val (layer, _) = openWithAStoredOrder(touch = false)
+        assertEquals(firstRow(layer), activity.window.decorView.findFocus())
+    }
+
+    @Test
+    fun theFirstArrowKeyInASheetOpenedByTouchReachesItsFirstRow() {
+        val (layer, _) = openWithAStoredOrder(touch = true)
+        // [EN] The one press that ends touch mode: a second one would reach the row from anywhere above it. [CN] 仅按结束触摸模式的那一次：再按一次从上方任何位置都能到达该行。
+        pressDown()
+        assertEquals(firstRow(layer), activity.window.decorView.findFocus())
+    }
+
+    private fun assertTheRestoreTextIsWhole() {
+        org.robolectric.RuntimeEnvironment.setFontScale(2f)
+        val (layer, _) = openWithAStoredOrder(touch = true)
+        val restore = text(layer, R.string.cyl_more_sheet_restore)
+        val text = requireNotNull(restore.layout)
+        assertTrue("${text.lineCount} lines of ${text.height}px in ${restore.height}px", text.height <= restore.height)
+        assertEquals("nothing is cut", 0, (0 until text.lineCount).sumOf { text.getEllipsisCount(it) })
+        assertTrue("the header holds it", place(restore).bottom <= place(restore.parent.parent.parent as View).bottom)
+    }
+
+    @Test
+    fun theRestoreTextIsWholeAtTheLargestFontScale() = assertTheRestoreTextIsWhole()
+
+    @Test
+    @Config(qualifiers = "de-w360dp-h800dp-mdpi")
+    fun theGermanRestoreTextIsWholeAtTheLargestFontScale() = assertTheRestoreTextIsWhole()
+
+    @Test
+    fun aTabThatIsLiftedUnderTheSheetOnlyClosesIt() {
+        val controller = start(8)
+        openSheet(controller)
+        controller.cyl_tabButtonTapped(controller.tabBar.tabBarButtonArray[1])
+        lay()
+        assertFalse(controller.cyl_moreSheet.isShowing)
+        assertEquals(0, controller.selectedIndex)
+    }
+
+    @Test
+    fun aPlusButtonThatIsLiftedUnderTheSheetOnlyClosesIt() {
+        val controller = start(8, plusPage = true)
+        openSheet(controller)
+        controller.cyl_plusButtonTapped(controller.tabBar.plusButton!!)
+        lay()
+        assertFalse(controller.cyl_moreSheet.isShowing)
+        assertFalse("the plus button's page is not selected", controller.tabBar.plusButtonActive)
     }
 
     @Test

@@ -1256,6 +1256,8 @@ open class CYLTabBarController(val activity: FragmentActivity) {
     internal fun cyl_tabButtonTapped(button: CYLTabBarItemButton) {
         // [EN] A tap on a tab while a card is open only closes it [CN] 卡片打开时点击某个 Tab 只会关闭卡片。
         if (cyl_tabCard?.isShowing == true) { cyl_tabCard?.dismiss(); return }
+        // [EN] So with the sheet: a finger that rested on the tab while another opened it. [CN] 面板同理：一根手指停在 Tab 上时另一根手指打开了面板。
+        if (cyl_moreSheetInstance?.isShowing == true) { cyl_moreSheetInstance?.dismiss(); return }
         if (!button.item.isEnabled) return
         val index = button.index
         val page = viewControllers.getOrNull(index) ?: return
@@ -1334,7 +1336,7 @@ open class CYLTabBarController(val activity: FragmentActivity) {
         val rows = folded.map { tab ->
             val item = tab.item
             CYLTabCardRow(
-                CYLTabCardItem(identifiers.getOrNull(tab.index) ?: tab.index.toString(), item.title ?: identifiers.getOrNull(tab.index) ?: "", item.image,
+                CYLTabCardItem(identifiers.getOrNull(tab.index) ?: tab.index.toString(), cyl_rowTitle(item), item.image,
                     showsUnreadDot = tab.cylIsShowBadge(), isEnabled = item.isEnabled),
                 checked = tab.index == selectedIndex && !tabBar.plusButtonActive,
                 label = item.accessibilityLabel,
@@ -1384,6 +1386,10 @@ open class CYLTabBarController(val activity: FragmentActivity) {
     /**
      * [EN] The rows for a long press on `control`: the block when one is set (it wins even when it returns null), else the delegate. [CN] 长按 `control` 时的各行：设置了 block 时用它（即使返回 null 也以它为准），否则问代理。
      */
+    // [EN] The text of a folded tab's row. Never the generated identifier, which is a class name.
+    // [CN] 折叠 Tab 所在行的文字。绝不使用自动生成的标识（它是类名）。
+    private fun cyl_rowTitle(item: CYLTabBarItem): String = item.title ?: item.accessibilityLabel ?: item.cyl_tabBarItemIdentifier ?: ""
+
     private fun cyl_itemsFor(control: View): List<CYLTabCardItem>? {
         val block = cyl_itemsForLongPressControlBlock
         return if (block != null) block(this, control) else delegate?.tabBarController_itemsForLongPressControl(this, control)
@@ -1583,7 +1589,7 @@ open class CYLTabBarController(val activity: FragmentActivity) {
             val button = tabBar.cyl_tabBarButtonWithTabIndex(index)
             val item = tabBarItems[index]
             val badge = button?.cylBadgeState?.badge?.takeIf { button.cylIsShowBadge() }
-            val title = item.title ?: cyl_tabBarItemIdentifiers.getOrNull(index) ?: ""
+            val title = cyl_rowTitle(item)
             return CYLMoreSheetEntry(title, item.image, badge != null, badge?.contentDescription, index == selectedIndex && !tabBar.plusButtonActive,
                 item.accessibilityLabel ?: title)
         }
@@ -1745,6 +1751,7 @@ open class CYLTabBarController(val activity: FragmentActivity) {
     internal fun cyl_plusButtonTapped(plusButton: CYLPlusButton) {
         // [EN] A tap on the plus button while a card is open only closes it. [CN] 卡片打开时点击 PlusButton 只会关闭卡片。
         if (cyl_tabCard?.isShowing == true) { cyl_tabCard?.dismiss(); return }
+        if (cyl_moreSheetInstance?.isShowing == true) { cyl_moreSheetInstance?.dismiss(); return }
         val provider = plusButton.provider ?: CYLPlusButton.providerForTabBarContext(context) ?: return
         val child = provider.plusChildViewController()
         if (child != null && provider.shouldSelectPlusChildViewController() && pagesContainer.isAttachedToWindow) {
@@ -2244,7 +2251,12 @@ open class CYLTabBarController(val activity: FragmentActivity) {
     var cyl_tabBarItemDoubleTapInterval: Double = 0.3
         set(value) { field = value; tabBar.tabBarButtonArray.forEach { it.doubleTapInterval = value } }
     var cyl_tabBarItemLongPressDuration: Double = 0.5
-        set(value) { field = value; tabBar.tabBarButtonArray.forEach { it.longPressDuration = value }; tabBar.cyl_moreButton?.longPressDuration = value }
+        set(value) { field = value; tabBar.tabBarButtonArray.forEach { it.longPressDuration = value }; tabBar.cyl_moreButton?.longPressDuration = cyl_moreLongPressDuration() }
+
+    // [EN] Only the "More" of a symmetric bar follows the tabs' duration; any other keeps 0.5 s, as in the previous release.
+    // [CN] 只有对称 TabBar 的「更多」跟随各 Tab 的时长；其他的保持 0.5 秒，与上一个版本相同。
+    internal fun cyl_moreLongPressDuration(): Double =
+        if (tabBar.plusButton?.cyl_keepsTabBarItemsSymmetric() == true) cyl_tabBarItemLongPressDuration else 0.5
 
     // MARK: - CYLSelectedIndexIgnoringPlusButton (#515)
 

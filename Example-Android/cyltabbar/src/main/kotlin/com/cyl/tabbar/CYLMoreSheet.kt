@@ -6,6 +6,7 @@ import android.content.res.ColorStateList
 import android.graphics.Rect
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
+import android.os.Build
 import android.os.Bundle
 import android.util.TypedValue
 import android.view.Gravity
@@ -15,7 +16,6 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.inputmethod.InputMethodManager
 import android.view.ViewConfiguration
-import android.text.TextUtils
 import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.FrameLayout
 import android.widget.ImageView
@@ -116,7 +116,8 @@ internal class CYLMoreSheet(private val activity: FragmentActivity) {
         // [EN] The library's own language changed: the texts are stale, as after a system language change.
         // [CN] 库自身的语言改变：文字已过期，与系统语言改变相同处理。
         unlisten = CYLLocalization.addLanguageListener { newLayer.post { newLayer.finish() } }
-        newLayer.requestFocus()
+        // [EN] With keys the first row, not "Restore order", which one more Enter would run. [CN] 使用按键时焦点在第一行，而不是再按一次确认键就会执行的「还原顺序」。
+        if (!newLayer.focusFirstRow()) newLayer.requestFocus()
         return true
     }
 
@@ -217,22 +218,23 @@ internal class CYLMoreSheet(private val activity: FragmentActivity) {
             }
             // [EN] Beside each other, so a long restore text cannot run over the title; the sides are equal, so the title stays centered.
             // [CN] 三者并排，较长的还原文字不会盖住标题；两侧等宽，标题保持居中。
-            restore.maxLines = 2
-            restore.ellipsize = TextUtils.TruncateAt.END
             val bar = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
-            val start = FrameLayout(context).apply { addView(restore, LayoutParams(LayoutParams.WRAP_CONTENT, dp(48), Gravity.START)) }
+            val start = FrameLayout(context).apply { addView(restore, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT, Gravity.START)) }
             val end = FrameLayout(context).apply {
-                addView(button(context.getString(android.R.string.ok)) { finish() }, LayoutParams(LayoutParams.WRAP_CONTENT, dp(48), Gravity.END))
+                addView(button(context.getString(android.R.string.ok)) { finish() }, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT, Gravity.END))
             }
-            bar.addView(start, LinearLayout.LayoutParams(0, dp(48), 1f))
+            bar.addView(start, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
             bar.addView(title, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT))
-            bar.addView(end, LinearLayout.LayoutParams(0, dp(48), 1f))
-            header.addView(bar, LayoutParams(LayoutParams.MATCH_PARENT, dp(48), Gravity.CENTER_VERTICAL))
+            bar.addView(end, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+            bar.minimumHeight = dp(48)
+            // [EN] The margins keep a grown bar clear of the grabber. [CN] 上下边距使变高的栏不盖住拖动条。
+            header.addView(bar, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT, Gravity.CENTER_VERTICAL).apply { topMargin = dp(8); bottomMargin = dp(8) })
+            header.minimumHeight = dp(64)
             // [EN] A drag, not a click, so there is no `performClick`; without it the sheet is still scrolled, chosen from and dismissed.
             // [CN] 这是拖动而不是点击，因此没有 `performClick`；不用它仍可滚动、选择与关闭面板。
             //noinspection ClickableViewAccessibility
             header.setOnTouchListener(heightGesture())
-            panel.addView(header, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(64)))
+            panel.addView(header, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
             val body = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
             if (order != null) {
                 body.addView(text(string(R.string.cyl_more_sheet_explainer), 13f, secondary).apply {
@@ -269,6 +271,7 @@ internal class CYLMoreSheet(private val activity: FragmentActivity) {
         private fun button(title: String, action: () -> Unit) = text(title, 17f, accent).apply {
             gravity = Gravity.CENTER
             minWidth = dp(48)
+            minHeight = dp(48)
             setPadding(dp(16), 0, dp(16), 0)
             isClickable = true
             isFocusable = true
@@ -349,6 +352,7 @@ internal class CYLMoreSheet(private val activity: FragmentActivity) {
             if (shown == null) {
                 restore.visibility = GONE
                 content.entries.forEachIndexed { position, entry -> list.addView(row(entry, locked = false, movable = false) { finish(position = position) }) }
+                focusByDefault()
                 return
             }
             restore.visibility = if (CYLMoreSheetOrder.isDefault(shown, content.current)) GONE else VISIBLE
@@ -373,7 +377,20 @@ internal class CYLMoreSheet(private val activity: FragmentActivity) {
                 rowViews[identifier] = view
                 list.addView(view)
             }
+            focusByDefault()
         }
+
+        // [EN] For the arrow key that ends touch mode. [CN] 用于结束触摸模式的那次方向键。
+        private fun focusByDefault() {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) firstRow()?.isFocusedByDefault = true
+        }
+
+        private fun firstRow(): View? = (0 until list.childCount).map(list::getChildAt).firstOrNull { it.isFocusable }
+
+        /**
+         * [EN] False in touch mode, where a row takes no focus. [CN] 触摸模式下返回 false，此时行不接收焦点。
+         */
+        fun focusFirstRow(): Boolean = firstRow()?.requestFocus() == true
 
         private fun restoreOrder() = change(content.current)
 

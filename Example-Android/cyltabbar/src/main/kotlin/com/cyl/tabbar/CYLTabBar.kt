@@ -889,7 +889,7 @@ class CYLTabBar(context: Context) : ViewGroup(context) {
                 // [CN] 对称 TabBar 上长按「更多」打开折叠 Tab 的卡片；其他 TabBar 上按住什么也不做，与上一个版本相同。
                 more.onLongPress = { controller.cyl_moreButtonLongPressed(more) }
                 more.longPressApplies = { cyl_keepsItemsSymmetric() }
-                more.longPressDuration = controller.cyl_tabBarItemLongPressDuration
+                more.longPressDuration = controller.cyl_moreLongPressDuration()
                 addView(more)
                 cyl_moreButton = more
             }
