@@ -252,3 +252,7 @@ test('a labelled accessory has its own screen reader focus', () => {
   assert.match(view, /\.accessibilityLevel\(this\.isBare \|\| this\.cylInternalDivider \? 'no-hide-descendants' : \(this\.cylAccessoryIsFocusable\(\) \? 'yes' : 'auto'\)\)/);
   assert.match(part('  cylAccessory() {', '  cylTitle() {'), /\.accessibilityLevel\(this\.cylAccessoryLabel\(\)\.length > 0 \? 'yes' : 'no-hide-descendants'\)/);
 });
+
+test('a title with a badge stays under a TopTrailing accessory', () => {
+  assert.doesNotMatch(part('  cylTitle() {', 'private cylBadgeIsOnTitle()'), /\.zIndex\(/);
+});

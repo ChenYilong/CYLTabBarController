@@ -624,6 +624,10 @@ export default function parityBatch3Test() {
       const box = await cylBounds(driver, 'cyl-pp-c-badge-accessory');
       await driver.click(Math.round(box.left + (box.right - box.left) / 4), Math.round(box.bottom - (box.bottom - box.top) / 4));
       expect(await cylWaitText(driver, 'cyl-pp-taps', 'accessory 3, item 0', 2000)).assertEqual('accessory 3, item 0');
+      // [EN] The part of the accessory that lies over a title with a badge. [CN] 附件压在带角标标题上的部分。
+      const over = await cylBounds(driver, 'cyl-pp-c-title-badge-accessory');
+      await driver.click(Math.round(over.right - (over.right - over.left) / 4), Math.round((over.top + over.bottom) / 2));
+      expect(await cylWaitText(driver, 'cyl-pp-taps', 'accessory 4, item 0', 2000)).assertEqual('accessory 4, item 0');
       const shown = await cylBoxShot(driver, 'cyl-pp-c-badge-box');
       const hidden = await cylBoxShot(driver, 'cyl-pp-c-badge-off-box');
       const alone = await cylBoxShot(driver, 'cyl-pp-c-badge-only-box');

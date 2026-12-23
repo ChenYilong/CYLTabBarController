@@ -182,6 +182,17 @@ export struct ParityPlacementContent {
       // [EN] Another padding than the box above: a snapshot of the other box then has another size. [CN] 内边距与上一个容器不同：拿到另一个容器的截图时尺寸不同。
       .padding(20)
       .id('cyl-pp-c-badge-off-box')
+      CYLAnimatedItemView({
+        itemId: 'cyl-pp-c-title-badge', itemTitle: 'Title', sizesToContent: true, badgeValue: '7', accessoryImage: $r('app.media.home_highlight'),
+        accessoryPlacement: CYLAnimatedItemAccessoryPlacement.TopTrailing,
+        accessoryAccessibilityText: 'corner of the badged title',
+        onAccessoryTap: () => {
+          this.accessoryTaps++;
+        },
+        onItemTap: () => {
+          this.itemTaps++;
+        },
+      })
     }
     // [EN] The same badge without an accessory, to compare the red pixels; another padding than the two boxes above.
     // [CN] 没有附件的同一角标，用于比较红色像素；内边距与上面两个容器不同。

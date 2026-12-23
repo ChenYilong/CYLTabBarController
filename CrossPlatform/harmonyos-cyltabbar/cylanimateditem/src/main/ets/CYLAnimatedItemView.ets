@@ -2309,7 +2309,7 @@ export struct CYLAnimatedItemView {
         }
         .alignContent(Alignment.TopEnd)
         .margin(this.cylBadgeReserve())
-        .zIndex(1)
+        // [EN] No `zIndex`: a TopTrailing accessory lies above the title and takes the taps there, as iOS. On a very short title it also covers the badge (iOS keeps the badge on top). [CN] 不设置 `zIndex`：TopTrailing 附件位于标题之上并接收该处的点击，与 iOS 一致。标题很短时它也会盖住角标（iOS 的角标仍在最上层）。
       } else {
         this.cylTitleLabel()
       }
