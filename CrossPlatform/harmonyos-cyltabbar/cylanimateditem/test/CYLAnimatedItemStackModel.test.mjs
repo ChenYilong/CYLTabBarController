@@ -295,3 +295,57 @@ test('an item can carry a controller, which the stack hands to its item view', (
   const view = readFileSync(new URL('../src/main/ets/CYLAnimatedItemStackView.ets', import.meta.url), 'utf8');
   assert.match(view, /controller: item\.controller as CYLAnimatedItemController \| undefined,/);
 });
+
+// [EN] The view keeps an element by `viewKey`, so a change of the stack leaves the other views, as iOS.
+// [CN] 视图按 `viewKey` 保留元素，因此堆叠的变化保留其他视图，与 iOS 一致。
+test('a view key stays through changes of the stack and is per item instance', () => {
+  const stack = new CYLAnimatedItemStackModel();
+  const first = new CYLAnimatedItemStackItem('first');
+  const second = new CYLAnimatedItemStackItem('second');
+  first.id = 'same';
+  second.id = 'same';
+  stack.append(first);
+  stack.append(second);
+  const keys = () => stack.elements.map((e) => e.viewKey);
+  const [a, b] = keys();
+  assert.notEqual(a, b, 'two items with the same id');
+  second.title = 'changed';
+  stack.update();
+  assert.deepEqual(keys(), [a, b], 'after update()');
+  const third = new CYLAnimatedItemStackItem('third');
+  stack.append(third);
+  assert.deepEqual(keys().slice(0, 2), [a, b], 'after an append');
+  stack.remove(second);
+  assert.equal(keys()[0], a, 'after a removal');
+  assert.equal(keys().length, 2);
+  assert.ok(!keys().includes(b));
+});
+
+test('a view key changes with what a kept view would not read again', () => {
+  const stack = new CYLAnimatedItemStackModel();
+  const item = new CYLAnimatedItemStackItem('first');
+  stack.append(item);
+  const key = () => stack.elements[0].viewKey;
+  const start = key();
+  item.iconSize = 32;
+  const sized = key();
+  assert.notEqual(sized, start, 'iconSize');
+  const controller = {};
+  item.controller = controller;
+  const held = key();
+  assert.notEqual(held, sized, 'controller');
+  item.controller = controller;
+  assert.equal(key(), held, 'the same controller again');
+  assert.equal(item.controller, controller);
+});
+
+test('the stack view reads revision wherever a kept element shows the model', () => {
+  const view = readFileSync(new URL('../src/main/ets/CYLAnimatedItemStackView.ets', import.meta.url), 'utf8');
+  assert.match(view, /\(element: CYLAnimatedItemStackElement\) => element\.viewKey\)/);
+  assert.doesNotMatch(view, /\$\{this\.revision\}/);
+  assert.match(view, /itemTitle: this\.revision >= 0 \? item\.title : '',/);
+  assert.match(view, /cylInternalDividerColor: this\.revision >= 0 \? this\.model\.dividerColor : '',/);
+  assert.match(view, /if \(this\.revision >= 0 && this\.model\.takesTaps\(element\.item\)\) \{/);
+  assert.equal(view.match(/\.margin\(this\.cylSpacingMargin\(this\.cylSpacingBefore\(element\)\)\)/g)?.length, 3);
+  assert.match(view, /private cylSpacingBefore\(element: CYLAnimatedItemStackElement\): number \{[\s\S]{0,120}this\.cylElementList\(\)/);
+});

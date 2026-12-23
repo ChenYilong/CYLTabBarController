@@ -131,10 +131,21 @@ export struct CYLAnimatedItemStackView {
     return this.model.isHorizontal ? { start: LengthMetrics.vp(spacingBefore) } : { top: LengthMetrics.vp(spacingBefore) };
   }
 
+  /**
+   * [EN] The space before an element now: a kept view must not use the one of the element it was created from.
+   * [CN] 元素当前之前的间距：保留下来的视图不能使用创建它时那个元素的值。
+   */
+  private cylSpacingBefore(element: CYLAnimatedItemStackElement): number {
+    const now = this.cylElementList().find((other: CYLAnimatedItemStackElement) => other.viewKey === element.viewKey);
+    return now === undefined ? element.spacingBefore : now.spacingBefore;
+  }
+
+  // [EN] A kept element is not built again, so each component that shows the model reads `revision`: ArkUI then applies all of
+  //      its arguments again. [CN] 保留下来的元素不会重新创建，因此每个显示模型的组件都读取 `revision`：ArkUI 随之重新应用其全部参数。
   @Builder
   cylItemView(item: CYLAnimatedItemStackItem) {
     CYLAnimatedItemView({
-      itemTitle: item.title,
+      itemTitle: this.revision >= 0 ? item.title : '',
       image: item.image as ResourceStr,
       animationUrl: item.animationUrl,
       axis: CYLAnimatedItemAxis.Vertical,
@@ -176,7 +187,7 @@ export struct CYLAnimatedItemStackView {
             //      tint inheritance, like every item. [CN] 分隔线是堆叠拥有的条目视图（内部分隔线模式），与所有条目一样使用堆叠生效的图标颜色与着色继承。
             CYLAnimatedItemView({
               cylInternalDivider: true,
-              cylInternalDividerColor: this.model.dividerColor,
+              cylInternalDividerColor: this.revision >= 0 ? this.model.dividerColor : '',
               cylInternalDividerLength: this.model.dividerLength,
               cylInternalDividerVertical: this.model.isHorizontal,
               stackIconColor: this.model.iconColor,
@@ -186,48 +197,48 @@ export struct CYLAnimatedItemStackView {
               sizesToContent: true,
               itemId: element.key
             })
-              .margin(this.cylSpacingMargin(element.spacingBefore))
+              .margin(this.cylSpacingMargin(this.cylSpacingBefore(element)))
           } else {
-            this.cylItemElement(element.item, element.spacingBefore)
+            this.cylItemElement(element)
           }
-        }, (element: CYLAnimatedItemStackElement) => `${element.key}#${this.revision}`)
+        }, (element: CYLAnimatedItemStackElement) => element.viewKey)
   }
 
   @Builder
-  cylItemElement(item: CYLAnimatedItemStackItem, spacingBefore: number) {
+  cylItemElement(element: CYLAnimatedItemStackElement) {
           // [EN] Each element is a wrapper around a bare item view: the wrapper takes the tap and is what the screen reader
           //      reads; the item view only draws (`isBare`), sized by its content (B29). Only an element that acts gets a
           //      click, so the others are not announced as actionable and let a tap through to the background.
           // [CN] 每个元素是包裹纯绘制条目视图（`isBare`）的容器：容器接收点击并由读屏朗读，条目视图按内容决定尺寸（B29）。只有可执行动作的元素才有点击，
           //      其他元素不会被读作可操作，并让点击穿透到背景。
-          if (this.model.takesTaps(item)) {
+          if (this.revision >= 0 && this.model.takesTaps(element.item)) {
             Column() {
-              this.cylItemView(item)
+              this.cylItemView(element.item)
             }
-            .margin(this.cylSpacingMargin(spacingBefore))
+            .margin(this.cylSpacingMargin(this.cylSpacingBefore(element)))
             .constraintSize({ maxWidth: this.cylMaxItemWidth() })
-            .opacity(item.alpha)
-            .id(`${item.id}-element`)
+            .opacity(element.item.alpha)
+            .id(`${element.item.id}-element`)
             .onClick(() => {
-              this.model.tapItem(item);
+              this.model.tapItem(element.item);
             })
             .attributeModifier(new CYLStackItemRoleModifier(true))
             .accessibilityGroup(true)
-            .accessibilityText(this.model.accessibilityTextOf(item))
+            .accessibilityText(this.model.accessibilityTextOf(element.item))
             .accessibilityLevel('yes')
           } else {
             Column() {
-              this.cylItemView(item)
+              this.cylItemView(element.item)
             }
-            .margin(this.cylSpacingMargin(spacingBefore))
+            .margin(this.cylSpacingMargin(this.cylSpacingBefore(element)))
             .constraintSize({ maxWidth: this.cylMaxItemWidth() })
-            .opacity(item.alpha)
-            .id(`${item.id}-element`)
+            .opacity(element.item.alpha)
+            .id(`${element.item.id}-element`)
             .hitTestBehavior(HitTestMode.None)
             .attributeModifier(new CYLStackItemRoleModifier(false))
             .accessibilityGroup(true)
-            .accessibilityText(this.model.accessibilityTextOf(item))
-            .accessibilityLevel(this.model.isAccessibilityHidden(item) ? 'no-hide-descendants' : 'yes')
+            .accessibilityText(this.model.accessibilityTextOf(element.item))
+            .accessibilityLevel(this.model.isAccessibilityHidden(element.item) ? 'no-hide-descendants' : 'yes')
           }
   }
 

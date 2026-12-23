@@ -501,6 +501,25 @@ export default function parityBatch5Test() {
       done();
     });
 
+    it('a change of the stack reaches the screen and keeps the other item views, as iOS', 0, async (done: Function) => {
+      const driver = await cylShowProbe('stack');
+      const shows = (text: string): boolean => AppStorage.get<UIContext>('cylTestUIContext')!.getFilteredInspectorTree(['content']).includes(text);
+      await cylClick(driver, 'cyl-p5-stack-last');
+      const last = await cylWaitText(driver, 'cyl-p5-stack-first', '1.00', 2000);
+      cylExpect('the first item shows its last frame', last === '1.00', `first ${last}`);
+      await cylClick(driver, 'cyl-p5-stack-change');
+      await driver.delayMs(500);
+      cylExpect('the new title and the added item are on screen', shows('renamed-item') && shows('added-item'), 'not found');
+      // [EN] A view built again would register and rest on 0. [CN] 重新创建的视图会重新注册并静止在 0。
+      const kept = await cylText(driver, 'cyl-p5-stack-first');
+      cylExpect('the first item kept its view', kept === '1.00', `first ${kept}`);
+      await cylClick(driver, 'cyl-p5-stack-remove');
+      await driver.delayMs(500);
+      const after = await cylText(driver, 'cyl-p5-stack-first');
+      cylExpect('the second item is gone, the first is kept', !shows('renamed-item') && shows('added-item') && after === '1.00', `first ${after}`);
+      done();
+    });
+
     it('a resting progress outside 0...1 is limited', 0, () => {
       const player = new CYLP5Recorder('Lottie', CYLAnimatedItemSource.parse('a.json'));
       for (const resting of [7, -2, NaN, Infinity]) {

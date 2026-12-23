@@ -211,12 +211,14 @@ struct CYLP5Stack {
   @State second: string = 'none';
   private model: CYLAnimatedItemStackModel = new CYLAnimatedItemStackModel();
   private firstController: CYLAnimatedItemController = new CYLAnimatedItemController();
+  private other?: CYLAnimatedItemStackItem;
 
   aboutToAppear(): void {
     const one = new CYLAnimatedItemStackItem('first', $r('app.media.startIcon'), 'lottie/green_lottie_tab_home.json');
     const two = new CYLAnimatedItemStackItem('second', $r('app.media.startIcon'), 'gif/cyl_tab_sample_animated.gif');
     one.controller = this.firstController;
     two.controller = new CYLAnimatedItemController();
+    this.other = two;
     this.model.hugsContent = true;
     this.model.append(one);
     this.model.append(two);
@@ -249,6 +251,19 @@ struct CYLP5Stack {
           .onClick(() => this.firstController.stopAnimation())
         Button('Last first').fontSize(12).accessibilityText('stack: Last first').id('cyl-p5-stack-last')
           .onClick(() => this.firstController.showAnimationLastFrame())
+      }
+      Row({ space: 6 }) {
+        Button('Change others').fontSize(12).accessibilityText('stack: Change others').id('cyl-p5-stack-change').onClick(() => {
+          if (this.other !== undefined) {
+            this.other.title = 'renamed-item';
+            this.model.append(new CYLAnimatedItemStackItem('added-item', $r('app.media.startIcon')));
+          }
+        })
+        Button('Remove second').fontSize(12).accessibilityText('stack: Remove second').id('cyl-p5-stack-remove').onClick(() => {
+          if (this.other !== undefined) {
+            this.model.remove(this.other);
+          }
+        })
       }
       Row({ space: 12 }) {
         Text(this.first).fontSize(14).fontColor($r('app.color.cyl_label')).id('cyl-p5-stack-first')

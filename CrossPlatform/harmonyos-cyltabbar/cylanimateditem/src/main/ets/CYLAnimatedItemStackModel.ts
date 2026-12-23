@@ -98,10 +98,26 @@ export class CYLAnimatedItemStackItem {
    *      Set it before the stack draws the item. Not run on an emulator yet.
    * [CN] 本条目视图的 `CYLAnimatedItemController`（只对本条目停止、显示最后一帧、重播、暂停）；默认没有。请在堆叠绘制条目之前设置。尚未在模拟器上运行。
    */
-  controller?: CYLAnimatedItemControllerTarget;
+  get controller(): CYLAnimatedItemControllerTarget | undefined {
+    return this.cylController;
+  }
+
+  set controller(value: CYLAnimatedItemControllerTarget | undefined) {
+    if (value !== this.cylController) {
+      this.cylController = value;
+      this.controllerChanges += 1;
+    }
+  }
+
+  private cylController?: CYLAnimatedItemControllerTarget;
+  /** [EN] How often `controller` changed; part of the view key. [CN] `controller` 变化的次数；视图键的一部分。 */
+  controllerChanges: number = 0;
+  /** [EN] The number of this instance; unlike `id`, no two items share it. [CN] 本实例的编号；与 `id` 不同，任意两个条目都不相同。 */
+  readonly serial: number;
 
   constructor(title: string = '', image: Object | string = '', animationUrl: string = '') {
     cylNextStackItemNumber += 1;
+    this.serial = cylNextStackItemNumber;
     this.id = `cyl-stack-item-${cylNextStackItemNumber}`;
     this.title = title;
     this.image = image;
@@ -128,6 +144,17 @@ export class CYLAnimatedItemStackElement {
   /** [EN] A key unique among the elements. [CN] 元素间唯一的键。 */
   get key(): string {
     return this.isDivider ? `${this.item.id}-divider` : this.item.id;
+  }
+
+  /**
+   * [EN] What the view keeps the element by, so a change of the stack leaves the other views, as iOS: the item instance, not
+   *      its id (two items may share one), and what a kept item view would not read again (`iconSize`, `controller`).
+   * [CN] 视图保留元素所用的键，使堆叠的变化保留其他视图，与 iOS 一致：按条目实例而不是 id（两个条目可能同 id），并包含
+   *      保留下来的条目视图不会再次读取的值（`iconSize`、`controller`）。
+   */
+  get viewKey(): string {
+    const item = this.item;
+    return this.isDivider ? `${item.serial}-divider` : `${item.serial}-${item.iconSize}-${item.controllerChanges}`;
   }
 }
 

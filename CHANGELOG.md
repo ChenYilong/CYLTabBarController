@@ -29,6 +29,7 @@ The owner allowed these changes of released behaviour on 2026-12-24. Not run on 
 - **Stack** (`CYLAnimatedItemStackView`):
   - With `dispatchesItemTaps: false` an item with an action keeps its own tap and a stack with a background action still runs it; before, the stack took no touches. Keep (the host gets every tap): give the items no action and the stack no background action.
   - A stack without a background action no longer takes taps beside its items or on items without an action, so a host row with its own `onClick` now gets them. The two editing icons of the pinned tag list (CollectionViewClassifyMenu) are such a stack, so a tap on them now reaches the tag, which handles rename and delete (read from the code, not run). Keep: set `backgroundAction` to an action name that has no handler (`setHandler`); the stack then takes these taps and runs nothing. A first item without an action then also takes taps and is read as a button.
+  - A change of the stack keeps the item views, as iOS, so another item keeps its last frame or running pass; before, every view was built again. Changing an item's `iconSize` or `controller`, hiding and showing it, or switching the `axis` still builds its view again. Keep: no option.
 - **Countdown** (`CYLAnimatedItemController`):
   - `startCountdown(0)`, a negative value or NaN resets the countdown; before, it used `countdownDuration`. Keep: call `startCountdown()` without a value.
   - `startCountdown` on a plain item turns it into a countdown button; before, the timer ran and the look stayed plain. Keep: no option; run your own timer for a countdown with a plain look. To turn the item back, set `itemStyle` to `Countdown` and then to `Plain`: passing the `Plain` it already has changes nothing.
@@ -60,6 +61,7 @@ The owner allowed these changes of released behaviour on 2026-12-24. Not run on 
 - **堆叠**（`CYLAnimatedItemStackView`）：
   - `dispatchesItemTaps: false` 时，带动作的条目保留自己的点击，带背景动作的堆叠仍执行背景动作；此前堆叠完全不接收触摸。保留方法（让宿主收到所有点击）：条目不设动作，堆叠不设背景动作。
   - 没有背景动作的堆叠不再接收条目之外以及无动作条目上的点击，因此带自己 `onClick` 的宿主行现在会收到。固定版本 TagList（CollectionViewClassifyMenu）的两个编辑图标就是这样的堆叠，所以点击它们现在到达 Tag，由 Tag 处理重命名与删除（读自代码，未运行）。保留方法：把 `backgroundAction` 设为一个没有处理（`setHandler`）的动作名；堆叠随后接收这些点击但不执行任何处理。此时没有动作的第一个条目也会接收点击，并被读作按钮。
+  - 堆叠的变化保留条目视图，与 iOS 一致，因此其他条目保留其最后一帧或正在播放的一遍；此前每个视图都会重新创建。改变条目的 `iconSize` 或 `controller`、隐藏后再显示，或切换 `axis`，仍会重新创建其视图。保留方法：没有选项。
 - **倒计时**（`CYLAnimatedItemController`）：
   - `startCountdown(0)`、负数或 NaN 会重置倒计时；此前使用 `countdownDuration`。保留方法：调用不带值的 `startCountdown()`。
   - 对普通条目调用 `startCountdown` 会把它变成倒计时按钮；此前计时器运行而外观保持普通。保留方法：没有选项；需要普通外观的倒计时时，请使用自己的计时器。要变回原样，先把 `itemStyle` 设为 `Countdown` 再设为 `Plain`：传入它本来就有的 `Plain` 不会有任何变化。
