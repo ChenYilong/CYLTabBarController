@@ -562,12 +562,12 @@ export function cylIconColorFilter(color: ResourceColor): number[] {
  *      image, a title beside or below it, an optional accessory with its own tap, and gestures on the whole item (tap, long
  *      press, drag). What shows, as on iOS and Android: the animation when a registered engine can play it; otherwise, while
  *      it loads and after it fails, the static image (`image` / `selectedImage`); the placeholder only when there is no
- *      static image. It is one accessibility element: its text is `itemTitle` (or `itemAccessibilityText`), its description
+ *      static image. It is one accessibility element, or two when its accessory has a label (the accessory is then its own focus): the item's text is `itemTitle` (or `itemAccessibilityText`), its description
  *      `itemDescription` plus, while selected, `selectedDescription` (localized by the caller, like every text it shows).
  * [CN] 可复用或包装的图标 + 标题视图（CollectionViewClassifyMenu 的标签、CYLSearchViewController 的栏目、CYLTableViewPlaceHolder 的占位图）：
  *      通过 `animationBuilder` 播放动画文件的图标、其静态图片、位于旁边或下方的标题、带独立点击的可选附加图标，以及整个条目的手势（点击、长按、拖拽）。
  *      显示规则与 iOS、Android 相同：已注册的引擎能播放时显示动画；否则在加载期间与失败之后显示静态图片（`image` / `selectedImage`）；只有没有静态图片时
- *      才显示占位图。它是一个无障碍元素：文本为 `itemTitle`（或 `itemAccessibilityText`），描述为 `itemDescription` 加上选中状态。
+ *      才显示占位图。它是一个无障碍元素；附件有标签时为两个（附件是独立的焦点）：条目的文本为 `itemTitle`（或 `itemAccessibilityText`），描述为 `itemDescription` 加上选中状态。
  */
 /**
  * [EN] Static helpers of the item as an exported class (an ArkUI struct has no static members; iOS `CYLAnimatedItemView.resolvedContentHorizontalInset` /
@@ -1122,7 +1122,7 @@ export struct CYLAnimatedItemView {
   onAccessoryTap?: () => void;
   /**
    * [EN] `onItemDragStart` / `onItemDragMove` / `onItemDragEnd` / `onItemDragEndWithCancel` are reported only for a drag that began
-   *      (`isDragEnabled` true and the `shouldBeginDrag` veto did not refuse it when the pan starts). `onItemDragEnd` is not called for a
+   *      (`isDragEnabled` true and the `shouldBeginDrag` veto did not refuse it, both asked before the pan is recognised). `onItemDragEnd` is not called for a
    *      cancelled drag, only `onItemDragEndWithCancel` is (iOS has one method for both). `shouldBeginDrag` is asked by the gesture judge
    *      before the pan is recognised, as iOS asks `animatedItemViewShouldBeginDrag:` (`gestureRecognizerShouldBegin`), so with a drag that is
    *      off or vetoed the touch stays
