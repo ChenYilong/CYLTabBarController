@@ -837,9 +837,9 @@ class CYLTabCardInputPathsTest {
     }
 
     /**
-     * [EN] A delegate with the rows method is a supplier, one without it is not; the wiring follows the delegate, and a bar rebuilt by
-     *      `cyl_reloadTabButtons` keeps the wiring that matches.
-     * [CN] 实现了各行方法的代理是提供者，没有实现的不是；接入跟随代理，`cyl_reloadTabButtons` 重建 TabBar 后保持相应的接入状态。
+     * [EN] Any delegate wires the plus button's long press; its answer on the hold decides (null: no long press). The wiring follows the
+     *      delegate, and a bar rebuilt by `cyl_reloadTabButtons` keeps the wiring that matches.
+     * [CN] 只要设置了代理就接入 PlusButton 的长按；按住时由代理的回答决定（null：不算长按）。接入跟随代理，`cyl_reloadTabButtons` 重建 TabBar 后保持相应的接入状态。
      */
     @Test
     fun aDelegateWiresThePlusLongPressToo() = withActivity { activity ->
@@ -904,6 +904,9 @@ class CYLTabCardInputPathsTest {
             val controller = built.controller
             val plus = built.bar.plusButton!!
             try {
+                var otherHeard = 0
+                other.controller.cyl_itemsForLongPressControlBlock = { _, _ -> null }
+                other.controller.cyl_didLongPressControlBlock = { _, _ -> otherHeard++ }
                 plus.setOnTouchListener(CYLTabBar.PlusLongPress(plus, other.controller))
                 assertTrue("the stale long press is there", wired(plus))
                 built.bar.cyl_reloadTabButtons()
@@ -915,8 +918,10 @@ class CYLTabCardInputPathsTest {
                 assertSame("a supplier: it is this controller's now", controller, (built.bar.plusButton!!.cyl_touchListener() as CYLTabBar.PlusLongPress).controller)
                 var heard = 0
                 controller.cyl_didLongPressControlBlock = { _, _ -> heard++ }
+                assertNull("replaced, not wrapped", (built.bar.plusButton!!.cyl_touchListener() as CYLTabBar.PlusLongPress).next)
                 longPress(built.bar.plusButton!!)
                 assertEquals(1, heard)
+                assertEquals("the other bar hears nothing", 0, otherHeard)
             } finally {
                 other.close()
             }
@@ -951,6 +956,64 @@ class CYLTabCardInputPathsTest {
             assertSame("the supplier is gone: the app's listener is back alone", mine, built.bar.plusButton!!.cyl_touchListener())
             built.bar.cyl_reloadTabButtons()
             assertSame(mine, built.bar.plusButton!!.cyl_touchListener())
+        } finally {
+            built.close()
+        }
+    }
+
+    @Test
+    fun aHoldWhoseBlockIsRemovedByItsOwnCallbackKeepsItsLift() = withActivity { activity ->
+        val built = open(activity, plusPage = true)
+        try {
+            val controller = built.controller
+            val plus = built.bar.plusButton!!
+            val clicks = countClicks(plus)
+            controller.cyl_itemsForLongPressControlBlock = { _, _ -> items() }
+            controller.cyl_didLongPressControlBlock = { _, _ -> controller.cyl_itemsForLongPressControlBlock = null }
+            longPress(plus)
+            assertEquals("the lift does not click", 0, clicks[0])
+            assertTrue("the card stays", controller.cyl_card.isShowing)
+            assertFalse("after the lift the long press is gone", wired(plus))
+        } finally {
+            built.close()
+        }
+    }
+
+    @Test
+    fun aBlockSetAgainDuringAShortHoldLeavesNoLongPressBehind() = withActivity { activity ->
+        val built = open(activity, plusPage = true)
+        try {
+            val controller = built.controller
+            val plus = built.bar.plusButton!!
+            val clicks = countClicks(plus)
+            var heard = 0
+            controller.cyl_didLongPressControlBlock = { _, _ -> heard++ }
+            controller.cyl_itemsForLongPressControlBlock = { _, _ -> items() }
+            touch(plus, MotionEvent.ACTION_DOWN)
+            controller.cyl_itemsForLongPressControlBlock = null
+            controller.cyl_itemsForLongPressControlBlock = { _, _ -> items() }
+            touch(plus, MotionEvent.ACTION_UP)
+            idleFor(700)
+            assertEquals("a short hold is a click", 1, clicks[0])
+            assertEquals(0, heard)
+            assertFalse(controller.cyl_card.isShowing)
+        } finally {
+            built.close()
+        }
+    }
+
+    @Test
+    fun theLongPressGoesOverATouchListenerTheAppSetsLater() = withActivity { activity ->
+        val built = open(activity, plusPage = true)
+        try {
+            val controller = built.controller
+            val plus = built.bar.plusButton!!
+            controller.cyl_itemsForLongPressControlBlock = { _, _ -> items() }
+            var touched = 0
+            plus.setOnTouchListener { _, _ -> touched++; false }
+            longPress(plus)
+            assertTrue(controller.cyl_card.isShowing)
+            assertTrue("the app still hears the touches", touched > 0)
         } finally {
             built.close()
         }

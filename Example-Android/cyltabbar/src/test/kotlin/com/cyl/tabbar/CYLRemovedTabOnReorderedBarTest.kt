@@ -69,28 +69,42 @@ class CYLRemovedTabOnReorderedBarTest {
     }
 
     /**
-     * [EN] F is gone. The pairs come first: with a key the titles alone stand in the right order even when they are on the wrong pages.
-     * [CN] F 已移除。先检查配对：有键时即使标题在错误的页面上，仅看标题的顺序也是对的。
+     * [EN] The tab `removed` is gone. The pairs come first: with a key the titles alone stand in the right order even when they are on
+     *      the wrong pages.
+     * [CN] Tab `removed` 已移除。先检查配对：有键时即使标题在错误的页面上，仅看标题的顺序也是对的。
      */
-    private fun CYLTabBarController.checkWithoutF(keyed: Boolean) {
+    private fun CYLTabBarController.checkWithout(removed: String, keyed: Boolean) {
         idle()
-        val kept = names - "F"
+        val kept = names - removed
         assertEquals("the title of each page", kept, kept.map { tabBarItems[viewControllers.indexOf(pages[names.indexOf(it)])].title })
         assertEquals("the identifier of each page", kept, kept.map { cyl_tabBarItemIdentifiers[viewControllers.indexOf(pages[names.indexOf(it)])] })
-        assertEquals("the order", if (keyed) userOrder - "F" else kept, tabBarItems.map { it.title })
+        assertEquals("the order", if (keyed) userOrder - removed else kept, tabBarItems.map { it.title })
     }
 
     private fun removeWithTheAppsPagesAndTheBarsEntries(keyed: Boolean) {
         val controller = bar(keyed)
         controller.setViewControllers(pages.take(5), controller.tabBarItemsAttributes.filter { it[CYLConstants.CYLTabBarItemIdentifier] != "F" })
-        controller.checkWithoutF(keyed)
+        controller.checkWithout("F", keyed)
+    }
+
+    /** [EN] All six entries of the bar, one more than there are pages. [CN] 栏的全部六个条目，比页面多一个。 */
+    private fun removeAPageWithEveryEntryOfTheBar(keyed: Boolean) {
+        val controller = bar(keyed)
+        controller.setViewControllers(pages.filter { it !== pages[2] }, controller.tabBarItemsAttributes)
+        controller.checkWithout("C", keyed)
     }
 
     private fun removeWithTheShownPagesAndTheAppsEntries(keyed: Boolean) {
         val controller = bar(keyed)
         controller.setViewControllers(controller.viewControllers.filter { it !== pages[5] }, tabs(names - "F"))
-        controller.checkWithoutF(keyed)
+        controller.checkWithout("F", keyed)
     }
+
+    @Test
+    fun aRemovedPageWithEveryEntryOfTheBarKeepsTheTitles() = removeAPageWithEveryEntryOfTheBar(keyed = true)
+
+    @Test
+    fun withoutAKeyARemovedPageWithEveryEntryOfTheBarKeepsTheTitles() = removeAPageWithEveryEntryOfTheBar(keyed = false)
 
     @Test
     fun theAppsPagesWithTheBarsEntriesKeepTheirTitles() = removeWithTheAppsPagesAndTheBarsEntries(keyed = true)

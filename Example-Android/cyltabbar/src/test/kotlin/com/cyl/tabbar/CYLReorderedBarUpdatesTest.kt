@@ -94,15 +94,56 @@ class CYLReorderedBarUpdatesTest {
 
     @Test
     fun aLateIconFollowsItsTabThroughAReorderAndANewPage() {
+        val controller = make().reorder()
+        controller.setTabBarItemIconWithURL(iconFile(), null, null, 1)
+        // [EN] The looper does not run in between: the download ends after the change. [CN] 其间不运行 Looper：下载在改动之后结束。
+        controller.replaceViewControllerAtIndex(1, CYLPlusSymmetrySupport.Page(), null)
+        assertEquals(names, controller.tabBarItems.map { it.title })
+        controller.awaitIcon("E")
+        assertEquals(listOf("E"), controller.titlesWithIcon())
+    }
+
+    @Test
+    fun theLateIconOfATabReorderedAndThenRemovedIsDropped() {
         val controller = make()
         controller.cyl_tabOrderStorageKey = null
-        controller.setTabBarItemIconWithURL(iconFile(), null, null, 1)
-        // [EN] The looper does not run in between: the download ends after both changes. [CN] 其间不运行 Looper：下载在两次改动之后结束。
+        controller.setTabBarItemIconWithURL(iconFile(), null, null, 4)
         controller.cyl_applyTabOrder(userOrder)
-        controller.replaceViewControllerAtIndex(2, CYLPlusSymmetrySupport.Page(), null)
-        assertEquals(userOrder, controller.tabBarItems.map { it.title })
-        controller.awaitIcon("B")
-        assertEquals(listOf("B"), controller.titlesWithIcon())
+        controller.setViewControllers(pages.filter { it !== pages[4] }, names.filter { it != "E" }.map { tab(it) })
+        controller.setTabBarItemIconWithURL(iconFile(), null, null, controller.tabBarItems.indexOfFirst { it.title == "A" })
+        controller.awaitIcon("A")
+        assertEquals(listOf("A"), controller.titlesWithIcon())
+    }
+
+    @Test
+    fun onABarNeverReorderedALateIconKeepsItsPlace() {
+        CYLPlusButton.removePlusButtonForTabBarContext(context)
+        fun tabsOf(count: Int) = names.take(count).map { tab(it) }
+        val controller = show(CYLTabBarController(activity, pages.take(3), tabsOf(3), CYLEnums.CYLTabBarStyleType.Default, context))
+        controller.setTabBarItemIconWithURL(iconFile(), null, null, 2)
+        controller.setViewControllers(pages.take(2), tabsOf(2))
+        controller.setViewControllers(pages.take(3), tabsOf(3))
+        controller.awaitIcon("C")
+        assertEquals(listOf("C"), controller.titlesWithIcon())
+    }
+
+    @Test
+    fun aSkinManagerSetBeforeTheFirstTabsKeepsTheirTitles() {
+        val controller = CYLTabBarController(activity)
+        val manager = CYLThemeManager("skin-before-the-tabs")
+        manager.addThemeIdentifier("empty", object : CYLTabBarTheme {
+            override fun cyl_tabBarItemsAttributesForTabBarController(tabBarController: CYLTabBarController) =
+                List(2) { emptyMap<String, Any?>() }
+        })
+        controller.cyl_themeManager = manager
+        controller.setViewControllers(pages.take(2), names.take(2).map { tab(it) })
+        show(controller)
+        manager.currentThemeIdentifier = "empty"
+        idle()
+        assertEquals("with the skin", names.take(2), controller.tabBarItems.map { it.title })
+        manager.currentThemeIdentifier = null
+        idle()
+        assertEquals("without it", names.take(2), controller.tabBarItems.map { it.title })
     }
 
     @Test
@@ -220,5 +261,120 @@ class CYLReorderedBarUpdatesTest {
         } finally {
             built.close()
         }
+    }
+
+    private fun layoutDecor() {
+        val decor = activity.window.decorView
+        decor.measure(View.MeasureSpec.makeMeasureSpec(320, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(470, View.MeasureSpec.EXACTLY))
+        decor.layout(0, 0, 320, 470)
+    }
+
+    private fun pagesWithout(index: Int) = pages.filter { it !== pages[index] }
+
+    /**
+     * [EN] A card row removes the page `removed`; `during` runs while the card still fades out, before the choice has arrived.
+     * [CN] 卡片的一行移除页面 `removed`；`during` 在卡片仍在淡出、选择尚未送达时运行。
+     */
+    private fun CYLTabBarController.whileARowRemoves(removed: Int, during: CYLTabBarController.() -> Unit) {
+        cyl_itemsForLongPressControlBlock = { _: CYLTabBarController, _: View ->
+            listOf(CYLTabCardItem("close", "Close", action = {
+                setViewControllers(pagesWithout(removed), names.filter { it != names[removed] }.map { tab(it) })
+            }))
+        }
+        cyl_tabButtonLongPressed(tabBar.tabBarButtonArray[1])
+        settle()
+        layoutDecor()
+        cardRows(this)[0].performClick()
+        during()
+        settle()
+    }
+
+    private fun CYLTabBarController.titles() = tabBarItems.map { it.title }
+
+    @Test
+    fun anUpdateByIndexWhileARowRemovesATabMeansTheSamePage() {
+        val controller = make()
+        controller.whileARowRemoves(0) { updateTabBarItemAtIndex(3, mapOf(CYLConstants.CYLTabBarItemTitle to "Updated")) }
+        assertEquals(listOf("B", "C", "Updated", "E", "F"), controller.titles())
+    }
+
+    @Test
+    fun anUpdateByPageWhileARowRemovesATabMeansThatPage() {
+        val controller = make()
+        controller.whileARowRemoves(0) { updateTabBarItemForViewController(pages[3], mapOf(CYLConstants.CYLTabBarItemTitle to "Updated")) }
+        assertEquals(listOf("B", "C", "Updated", "E", "F"), controller.titles())
+    }
+
+    @Test
+    fun anUpdateOfTheTabThatARowRemovesDoesNothing() {
+        val controller = make()
+        controller.whileARowRemoves(0) { updateTabBarItemAtIndex(0, mapOf(CYLConstants.CYLTabBarItemTitle to "Updated")) }
+        assertEquals(names - "A", controller.titles())
+    }
+
+    @Test
+    fun aReplacementWhileARowRemovesATabMeansTheSamePage() {
+        val controller = make()
+        val replacement = CYLPlusSymmetrySupport.Page()
+        controller.whileARowRemoves(0) { replaceViewControllerAtIndex(3, replacement, null) }
+        assertEquals(listOf(pages[1], pages[2], replacement, pages[4], pages[5]), controller.viewControllers)
+        assertEquals(names - "A", controller.titles())
+    }
+
+    @Test
+    fun aResetOfTheOrderWhileARowRemovesATabKeepsItRemoved() {
+        val controller = make().reorder()
+        controller.whileARowRemoves(2) { cyl_resetTabOrder() }
+        assertEquals(pagesWithout(2), controller.viewControllers)
+        assertEquals(names - "C", controller.titles())
+    }
+
+    @Test
+    fun aSkinWhileARowRemovesATabKeepsItRemoved() {
+        val controller = make()
+        controller.whileARowRemoves(2) {
+            cyl_applyTabBarTheme(object : CYLTabBarTheme {
+                override fun cyl_tabBarItemsAttributesForTabBarController(tabBarController: CYLTabBarController) =
+                    List(6) { emptyMap<String, Any?>() }
+            })
+        }
+        assertEquals(pagesWithout(2), controller.viewControllers)
+        assertEquals(names - "C", controller.titles())
+    }
+
+    @Test
+    fun aStyleChangeWhileARowRemovesATabKeepsItRemoved() {
+        val controller = make()
+        controller.cyl_applyTabBarTheme(object : CYLTabBarTheme {
+            override fun cyl_userInterfaceStyleForTabBarController(tabBarController: CYLTabBarController) =
+                android.content.res.Configuration.UI_MODE_NIGHT_YES
+        })
+        idle()
+        controller.whileARowRemoves(2) { tabBarStyleType = CYLEnums.CYLTabBarStyleType.LiquidGlass }
+        assertEquals(pagesWithout(2), controller.viewControllers)
+        assertEquals(names - "C", controller.titles())
+    }
+
+    /**
+     * [EN] Chooses the first folded tab in the card of "More" and runs `during` before the choice has arrived.
+     * [CN] 在「更多」的卡片中选择第一个折叠 Tab，并在选择送达前运行 `during`。
+     */
+    private fun CYLTabBarController.whileAFoldedTabIsChosen(during: CYLTabBarController.() -> Unit): Fragment {
+        val chosen = viewControllers[tabBar.cyl_visibleTabCount]
+        assertNotSame("not selected before", chosen, selectedViewController)
+        cyl_moreButtonLongPressed(tabBar.cyl_moreButton!!)
+        settle()
+        layoutDecor()
+        cardRows(this)[0].performClick()
+        during()
+        settle()
+        return chosen
+    }
+
+    @Test
+    fun aFoldedTabChosenBeforeTheTabsAreSetAgainIsSelected() {
+        val controller = make().reorder()
+        val chosen = controller.whileAFoldedTabIsChosen { setViewControllers(viewControllers, tabBarItemsAttributes) }
+        assertSame(chosen, controller.selectedViewController)
     }
 }

@@ -948,6 +948,12 @@ open class CYLTabBarController(val activity: FragmentActivity) {
     private var cyl_tabTokens: List<Any> = emptyList()
 
     /**
+     * [EN] Raised each time the tabs are matched other than by position: a move, or a new set on a reordered bar. A bar never reordered
+     *      keeps it at 0. [CN] 每当 Tab 不按位置对应时加一：移动，或已重排的栏上设置新一组 Tab。从未重排的栏保持为 0。
+     */
+    private var cyl_reorders = 0
+
+    /**
      * [EN] What is matched to the tabs by position moves to `places` (the old place of each new one, or -1): the tokens, and with
      *      `moves` the skin's launch attributes and the configuration's badges. A tab without an old place starts from `attributes`.
      * [CN] 按位置对应 Tab 的数据移到 `places`（每个新位置对应的旧位置，-1 表示没有）：条目，以及 `moves` 时的皮肤应用前属性与配置角标。没有旧位置的 Tab 以 `attributes` 起始。
@@ -979,9 +985,11 @@ open class CYLTabBarController(val activity: FragmentActivity) {
      * [EN] Moves the tabs of the bar to `target`, keeping each tab's item and the selected tab. [CN] 将栏上的 Tab 移为 `target` 顺序，保留各 Tab 的 item 与选中项。
      */
     private fun cyl_moveTabs(target: List<Fragment>) {
-        val from = viewControllers
-        if (target == from || target.size != from.size || target.toSet() != from.toSet()) return
+        if (target == viewControllers) return
         cyl_tabCard?.dismiss(animated = false)
+        val from = viewControllers
+        if (target.size != from.size || target.toSet() != from.toSet()) return
+        cyl_reorders++
         val selected = selectedViewController
         val attributes = List(from.size) { tabBarItemsAttributes.getOrNull(it) ?: emptyMap() }
         val places = IntArray(target.size) { from.indexOf(target[it]) }
@@ -1010,6 +1018,7 @@ open class CYLTabBarController(val activity: FragmentActivity) {
      * [EN] The switch or the key changed, or "More" may have come or gone. [CN] 开关或键发生变化，或「更多」可能出现或消失。
      */
     internal fun cyl_refreshTabOrder() {
+        cyl_tabCard?.dismiss(animated = false)
         if (viewControllers.isEmpty()) return
         cyl_moreSheetInstance?.discard()
         // [EN] Without a key nothing else holds the user's order: it stays while the bar still has "More" and may be reordered.
@@ -1057,6 +1066,7 @@ open class CYLTabBarController(val activity: FragmentActivity) {
     }
 
     private fun cyl_showAppOrder() {
+        cyl_tabCard?.dismiss(animated = false)
         val stored = cyl_tabOrderStore.savedOrder(cyl_tabOrderStorageKey) != null
         val moved = viewControllers != cyl_appTabs && cyl_appTabs.size == viewControllers.size
         if (!stored && !moved) return
@@ -1130,6 +1140,7 @@ open class CYLTabBarController(val activity: FragmentActivity) {
         // [EN] A bar that was never reordered keeps to positions, as in the previous release.
         // [CN] 未重排过的栏按位置对应，与上一个版本相同。
         val byIdentity = wasReordered || viewControllers != tabs
+        if (byIdentity && shown.isNotEmpty()) cyl_reorders++
         val places = IntArray(viewControllers.size) {
             if (byIdentity) paired[tabs.indexOf(viewControllers[it])] else if (it < shown.size) it else -1
         }
@@ -1829,12 +1840,16 @@ open class CYLTabBarController(val activity: FragmentActivity) {
      * [EN] `-updateTabBarItemAtIndex:attributes:` (#601): one tab's title / icons in place. [CN] 原地更新一个 Tab（#601）。
      */
     fun updateTabBarItemAtIndex(index: Int, attributes: Map<String, Any?>) {
+        // [EN] A choice delivered while the card closes may move the tabs: `index` means the page that stood there before.
+        // [CN] 卡片关闭时送达的选择可能移动 Tab：`index` 指关闭前位于该处的页面。
+        val target = viewControllers.getOrNull(index)
         cyl_tabCard?.dismiss(animated = false)
-        val current = tabBarItemsAttributes.getOrNull(index) ?: return
+        val at = if (target == null) index else viewControllers.indexOf(target)
+        val current = tabBarItemsAttributes.getOrNull(at) ?: return
         val previous = tabBarItemsAttributes
         val merged = ArrayList(tabBarItemsAttributes)
-        merged[index] = current + attributes
-        val page = viewControllers.getOrNull(index)
+        merged[at] = current + attributes
+        val page = viewControllers.getOrNull(at)
         val tokens = cyl_tabTokens
         cyl_setTabs(viewControllers, merged, byApp = false, inPlace = true)
         val token = cyl_tabTokens.getOrNull(viewControllers.indexOf(page))
@@ -1937,18 +1952,18 @@ open class CYLTabBarController(val activity: FragmentActivity) {
     fun setTabBarItemIconWithURL(url: String, selectedURL: String?, size: CYLSize?, index: Int) {
         // [EN] One queue for every tab bar, so a URL is downloaded once and then read from the cache (as iOS `+cyl_loadImageWithURL:`).
         // [CN] 所有 TabBar 共用一个队列，同一 URL 只下载一次，之后读取缓存（与 iOS 的 `+cyl_loadImageWithURL:` 一致）。
-        // [EN] The icon is for the tab, wherever it is when the download ends. On a reordered bar a tab that is gone takes no icon; a bar never
-        //      reordered then uses the index, as in the previous release.
-        // [CN] 图标属于该 Tab，无论下载结束时它位于何处。已重排的栏上，已离开的 Tab 不再取得图标；未重排过的栏此时按下标，与上一个版本相同。
+        // [EN] The icon is for the tab, wherever it is when the download ends. A tab that is gone after a reorder takes no icon; without one the
+        //      index is used, as in the previous release.
+        // [CN] 图标属于该 Tab，无论下载结束时它位于何处。重排之后已离开的 Tab 不再取得图标；没有重排时按下标，与上一个版本相同。
         val token = cyl_tabTokens.getOrNull(index)
-        val reordered = viewControllers != cyl_appTabs
+        val reorders = cyl_reorders
         iconLoader.execute {
             val icon = loadDrawable(url)
             val selected = selectedURL?.let { loadDrawable(it) }
             Handler(Looper.getMainLooper()).post {
                 val at = if (token == null) -1 else cyl_tabTokens.indexOf(token)
                 if (at >= 0) setTabBarItemIcon(icon, selected, size, at)
-                else if (token == null || !(reordered || viewControllers != cyl_appTabs)) setTabBarItemIcon(icon, selected, size, index)
+                else if (token == null || reorders == cyl_reorders) setTabBarItemIcon(icon, selected, size, index)
             }
         }
     }
@@ -2017,11 +2032,13 @@ open class CYLTabBarController(val activity: FragmentActivity) {
      * [EN] `-replaceViewControllerAtIndex:withViewController:attributes:` (#481). [CN] 替换页面（#481）。
      */
     fun replaceViewControllerAtIndex(index: Int, viewController: Fragment, attributes: Map<String, Any?>?) {
+        val target = viewControllers.getOrNull(index) ?: return
         cyl_tabCard?.dismiss(animated = false)
-        if (index !in viewControllers.indices) return
-        val pages = ArrayList(viewControllers); pages[index] = viewController
-        val items = ArrayList(tabBarItemsAttributes); if (attributes != null && index < items.size) items[index] = attributes
-        cyl_setTabs(pages, items, byApp = false, replaced = index)
+        val at = viewControllers.indexOf(target)
+        if (at < 0) return
+        val pages = ArrayList(viewControllers); pages[at] = viewController
+        val items = ArrayList(tabBarItemsAttributes); if (attributes != null && at < items.size) items[at] = attributes
+        cyl_setTabs(pages, items, byApp = false, replaced = at)
     }
 
     /**
@@ -2609,6 +2626,7 @@ open class CYLTabBarController(val activity: FragmentActivity) {
         val style = cylEffectiveThemeStyle()
         if (style == tabBar.cyl_userInterfaceStyle) return
         tabBar.cyl_setUserInterfaceStyle(style)
+        cyl_tabCard?.dismiss(animated = false)
         if (viewControllers.isNotEmpty()) cyl_setTabs(viewControllers, tabBarItemsAttributes, byApp = false, inPlace = true)
         tabBar.cyl_refreshForStyle()
     }
@@ -2639,6 +2657,7 @@ open class CYLTabBarController(val activity: FragmentActivity) {
      * [EN] `-cyl_applyTabBarTheme:`: a `CYLTabBarTheme` (null restores the launch attributes). [CN] 应用主题（null 恢复启动时的属性）。
      */
     fun cyl_applyTabBarTheme(theme: Any?) {
+        cyl_tabCard?.dismiss(animated = false)
         if (originalAttributes == null) originalAttributes = tabBarItemsAttributes
         val previous = tabBarItemsAttributes
         val tabBarTheme = theme as? CYLTabBarTheme
@@ -3007,9 +3026,10 @@ typealias CYLViewDidLayoutSubViewsBlock = (tabBarController: CYLTabBarController
  */
 typealias CYLTabBarDidLayoutSubViewsBlock = (tabBar: CYLTabBar) -> Unit
 /**
- * [EN] `CYLTabBarControllerDidLongPressControlBlock`: a long press on a tab button, on the plus button while a supplier of rows is set
- *      (the control is the plus button) or on the library's "More" (the control is the "More" button, index -1).
- * [CN] 长按 Tab 按钮、设置了各行提供者时的 PlusButton（控件为 PlusButton）或库自带的「更多」（控件为「更多」按钮，下标 -1）。
+ * [EN] `CYLTabBarControllerDidLongPressControlBlock`: a long press on a tab button, on the plus button when a rows block is set or the
+ *      delegate returns a list of rows (the control is the plus button) or on the library's "More" (the control is the "More" button,
+ *      index -1).
+ * [CN] 长按 Tab 按钮、设置了 rows block 或代理返回了各行列表时的 PlusButton（控件为 PlusButton）或库自带的「更多」（控件为「更多」按钮，下标 -1）。
  */
 typealias CYLTabBarControllerDidLongPressControlBlock = (tabBarController: CYLTabBarController, control: View) -> Unit
 

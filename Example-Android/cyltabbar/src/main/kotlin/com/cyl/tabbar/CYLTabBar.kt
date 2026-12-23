@@ -942,8 +942,9 @@ class CYLTabBar(context: Context) : ViewGroup(context) {
         val ours = current as? PlusLongPress
         if (controller != null && controller.cyl_plusLongPressWired()) {
             if (ours != null && ours.controller === controller) return
-            plus.setOnTouchListener(PlusLongPress(plus, controller, ours?.next ?: current))
-        } else if (ours != null) {
+            // [EN] Another bar's long press is replaced, not wrapped: what is under it stays. [CN] 替换而非包裹另一个 TabBar 的长按：其下的监听器保留。
+            plus.setOnTouchListener(PlusLongPress(plus, controller, if (ours != null) ours.next else current))
+        } else if (ours != null && !(ours.touching && ours.controller === controller)) {
             plus.setOnTouchListener(ours.next)
         }
     }
@@ -966,6 +967,12 @@ class CYLTabBar(context: Context) : ViewGroup(context) {
         private var downY = 0f
         private var fired = false
         private var swallow = false
+
+        /**
+         * [EN] A finger is on the button: this listener stays until it is gone. [CN] 手指正在按钮上：此监听器保留到手指离开。
+         */
+        var touching = false
+            private set
         private val runnable = Runnable {
             fired = true
             swallow = controller.cyl_plusButtonLongPressed(plus)
@@ -976,6 +983,7 @@ class CYLTabBar(context: Context) : ViewGroup(context) {
             val handledByTheApp = next?.onTouch(view, event) == true
             when (event.actionMasked) {
                 MotionEvent.ACTION_DOWN -> {
+                    touching = true
                     fired = false
                     swallow = false
                     downX = event.x
@@ -988,14 +996,24 @@ class CYLTabBar(context: Context) : ViewGroup(context) {
                 }
                 MotionEvent.ACTION_UP -> {
                     view.removeCallbacks(runnable)
+                    finished()
                     if (fired && swallow) {
                         view.isPressed = false
                         return true
                     }
                 }
-                MotionEvent.ACTION_CANCEL -> view.removeCallbacks(runnable)
+                MotionEvent.ACTION_CANCEL -> {
+                    view.removeCallbacks(runnable)
+                    finished()
+                }
             }
             return handledByTheApp
+        }
+
+        // [EN] The touch is over: a listener whose supplier went away during it is removed now. [CN] 触摸结束：期间提供者已消失的监听器现在移除。
+        private fun finished() {
+            touching = false
+            controller.tabBar.cyl_syncPlusLongPress()
         }
     }
 

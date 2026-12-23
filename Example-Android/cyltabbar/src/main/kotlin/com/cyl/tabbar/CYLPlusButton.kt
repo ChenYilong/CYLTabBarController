@@ -71,9 +71,10 @@ interface CYLPlusButtonSubclassing {
     /**
      * [EN] `+keepsTabBarItemsSymmetric`: true (the default, also when not implemented) keeps the bar symmetric around the plus button:
      *      both sides hold the same number of items, tabs that do not fit fold into "More", and `indexOfPlusButtonInTabBar()` does not
-     *      act. false restores the previous release exactly. See docs/PlusButton-Symmetry.md.
+     *      act. false restores the previous release, except the fixes named under
+     *      "What changes for existing apps" in docs/PlusButton-Symmetry.md.
      * [CN] 为 true（默认，未实现时同样为 true）时 TabBar 以 PlusButton 为中心左右对称：两侧项数相同，放不下的 Tab 折叠进「更多」，
-     *      `indexOfPlusButtonInTabBar()` 不再生效。为 false 时完全恢复上一个版本的行为。见 docs/PlusButton-Symmetry.md。
+     *      `indexOfPlusButtonInTabBar()` 不再生效。为 false 时恢复上一个版本的行为，docs/PlusButton-Symmetry.md 的 “What changes for existing apps” 中列出的修复除外。
      */
     fun keepsTabBarItemsSymmetric(): Boolean = true
 
@@ -115,6 +116,8 @@ open class CYLPlusButton(context: Context) : FrameLayout(context), CYLBadgeHosti
     override fun setOnTouchListener(l: View.OnTouchListener?) {
         cyl_touchListenerInSlot = l
         super.setOnTouchListener(l)
+        // [EN] A listener the app sets later goes under the long press too. [CN] App 之后设置的监听器同样位于长按之下。
+        if (l !is CYLTabBar.PlusLongPress) (parent as? CYLTabBar)?.cyl_syncPlusLongPress()
     }
 
     /**
