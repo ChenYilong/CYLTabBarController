@@ -133,8 +133,8 @@ struct CYLP5Probe {
 }
 
 /**
- * [EN] A play-once item with its own `animationBuilder` (kind `own`): it reports loaded, then ends its pass 1.5 s later, again after each restart.
- * [CN] 使用自定义 `animationBuilder` 的只播放一次条目（kind 为 `own`）：先报告已加载，1.5 秒后结束这一遍，每次重播后同样如此。
+ * [EN] A play-once item with its own `animationBuilder` (kind `own`): it reports loaded, then ends its pass 1.5 s later, and 2.5 s after each restart.
+ * [CN] 使用自定义 `animationBuilder` 的只播放一次条目（kind 为 `own`）：先报告已加载，1.5 秒后结束这一遍；每次重播后则在 2.5 秒后结束。
  */
 @Component
 struct CYLP5Own {
@@ -145,17 +145,17 @@ struct CYLP5Own {
     clearTimeout(this.pass);
   }
 
-  private run(context: CYLAnimatedItemAnimationContext): void {
+  private run(context: CYLAnimatedItemAnimationContext, millis: number): void {
     clearTimeout(this.pass);
-    this.pass = setTimeout(() => context.onEnded(), 1500);
+    this.pass = setTimeout(() => context.onEnded(), millis);
   }
 
   @Builder
   ownAnimation(context: CYLAnimatedItemAnimationContext) {
     Text('own').fontSize(12).onAppear(() => {
-      context.setRestartHandler(() => this.run(context));
+      context.setRestartHandler(() => this.run(context, 2500));
       context.onLoaded();
-      this.run(context);
+      this.run(context, 1500);
     })
   }
 

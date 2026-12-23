@@ -144,7 +144,7 @@ async function cylShownAgain(kind: string, part: string): Promise<Driver> {
     const running = cylOnceImageOpacity('cyl-p5-own');
     cylExpect('own: the still image is hidden while the pass runs', running <= 0.01, `opacity ${running}`);
   }
-  await cylP5Delay(driver, 3000);
+  await cylP5Delay(driver, kind === 'own' ? 3500 : 3000);
   const still = cylOnceImageOpacity(`cyl-p5-${kind}`);
   cylExpect(`${kind}: the still image is shown after the end`, still >= 0.99, `opacity ${still}`);
   await cylClick(driver, `cyl-p5-${kind}-${part}`);
@@ -309,8 +309,12 @@ export default function parityBatch5Test() {
       await cylPressProbe(driver, 'post', 'last');
       const last = Number(await cylText(driver, 'cyl-p5-didstop'));
       cylExpect('none for restart and last frame', last === again, `${again}, ${last}`);
+      done();
+    });
+
+    it('didStop follows looping turned on after an ended pass and the last-frame flag turned on', 0, async (done: Function) => {
       // [EN] Looping turned on after a pass ended plays again, so Stop posts once. [CN] 一遍播放结束后开启循环会再次播放，因此 Stop 发出一次。
-      await cylShowProbe('loop');
+      const driver = await cylShowProbe('loop');
       const loop = await cylPressProbe(driver, 'loop', 'loop');
       cylExpect('loops on after the end: playing', loop[1] === 'true', `playing ${loop[1]}`);
       const looped = await cylStopPosts(driver, 'loop');
@@ -322,8 +326,12 @@ export default function parityBatch5Test() {
       cylExpect('flag on while playing: not playing', rested[1] === 'false', `playing ${rested[1]}`);
       const none = await cylStopPosts(driver, 'post');
       cylExpect('no didStop after the flag ended the pass', none === 0, `${none}`);
+      done();
+    });
+
+    it('didStop follows the last-frame flag turned off, and a stop kept until the item appears posts none', 0, async (done: Function) => {
       // [EN] The flag turned off plays again. [CN] 关闭该标志会再次播放。
-      await cylShowProbe('flag');
+      const driver = await cylShowProbe('flag');
       const off = await cylPressProbe(driver, 'flag', 'flag');
       cylExpect('flag off: playing', off[1] === 'true', `playing ${off[1]}`);
       const replayed = await cylStopPosts(driver, 'flag');

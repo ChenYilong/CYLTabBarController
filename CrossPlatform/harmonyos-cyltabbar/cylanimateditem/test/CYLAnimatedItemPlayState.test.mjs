@@ -31,3 +31,13 @@ test('a failed file and an ended play-once pass are not playing', () => {
   assert.match(view, /this\.animationFailed = true;\s*this\.cylPlayState\.end\(\);/);
   assert.match(view, /url !== this\.animationUrl \|\| this\.animationLoops\) \{\s*return;\s*\}\s*this\.cylPlayState\.end\(\);/);
 });
+
+test('a restart, a new selection, a new flag and a new file start the play state; a stop kept until the item appears ends it', () => {
+  const change = view.slice(view.indexOf('  private cylUpdatePlayState('), view.indexOf('  cylPostAnimationEvent('));
+  assert.match(change, /if \(restarted\) \{\s*this\.cylPlayState\.start\(this\.cylMakesAnimation\(\)\);/);
+  assert.match(change, /\} else if \(this\.cylHoldToken === 0 && \(frameRuleChanged \|\|[\s\S]*?\)\)\) \{\s*this\.cylPlayState\.start\(this\.cylMakesAnimation\(\)\);/);
+  assert.match(change, /this\.cylUpdatePlayState\(restarted, selectionChanged\);/);
+  assert.match(change, /this\.cylLastSelected = this\.isItemSelected;\s*this\.cylLastLoops = this\.animationLoops;\s*this\.cylLastShowsLastFrame = this\.showsLastFrameWhenSelected;/);
+  assert.match(view, /this\.cylPlayState\.start\(this\.isItemSelected && this\.drivesAnimationPlayback && !this\.showsLastFrameWhenSelected &&\s*this\.cylMakesAnimation\(\)\);/);
+  assert.match(view, /this\.cylPlayState\.end\(\);\s*this\.controller\?\.cylHold\(lastFrameAsked\);/);
+});

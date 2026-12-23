@@ -2,7 +2,7 @@ import { describe, it } from '@ohos/hypium';
 import { Driver } from '@kit.TestKit';
 import { display } from '@kit.ArkUI';
 import { CYLLocalizationLanguage, CYLSetLocalizationLanguage } from 'cyl-tab-bar-controller';
-import { cylBounds, cylClick, cylCount, cylExpect, cylExpectNear, cylOpenScreen, cylText } from './ParityTestSupport';
+import { cylBounds, cylClick, cylCount, cylExpect, cylExpectNear, cylOpenScreen, cylRestoreLanguage, cylText } from './ParityTestSupport';
 
 /** [EN] Opens the page and sets the state with the button `state`. [CN] 打开页面并用按钮 `state` 设置状态。 */
 async function cylOpenStack(state: string): Promise<Driver> {
@@ -116,7 +116,7 @@ export default function cylAnimatedItemStackTapsTest() {
         const second = await cylBounds(driver, 'cyl-st-plain-element');
         cylExpectNear('the gap, right to left', (first.left - second.right) / density, 16, 1);
       } finally {
-        CYLSetLocalizationLanguage(language);
+        cylRestoreLanguage(language);
       }
       done();
     });

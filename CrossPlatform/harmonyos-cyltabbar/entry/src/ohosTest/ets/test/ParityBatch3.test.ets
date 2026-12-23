@@ -2,7 +2,7 @@ import { display } from '@kit.ArkUI';
 import { describe, it, expect } from '@ohos/hypium';
 import { Driver, ON } from '@kit.TestKit';
 import { CYLSetLocalizationLanguage } from 'cyl-tab-bar-controller';
-import { cylBounds, cylSettledBounds, cylClick, cylExpect, cylExpectNear, cylOpenScreen, cylText } from './ParityTestSupport';
+import { cylBounds, cylSettledBounds, cylClick, cylExpect, cylExpectNear, cylOpenScreen, cylText, cylRestoreLanguage } from './ParityTestSupport';
 
 /** [EN] A size as a box at the origin (px). [CN] 以原点为起点的尺寸方框（px）。 */
 interface CYLBox {
@@ -103,13 +103,13 @@ async function cylRedPixels(id: string): Promise<number> {
  *      A case opens the page when its Measure button is not on screen, otherwise it keeps the open page.
  *      Apart from the two drag cases, which drag an item and change the drag labels, the cases change only what Measure writes (the labels and the rect of the host view) and the scroll position of the page; they may run in any order.
  *      The cases assume a left-to-right layout, so a swapped left / right shows as a wrong sign in the case whose title begins 'the four insets together'; the last case
- *      sets the app language to Arabic, opens `testability/pages/ParityBatch3Rtl` and restores both.
+ *      sets the app language to Arabic, opens `testability/pages/ParityBatch3Rtl` and opens the batch 3 page again; the rest of the run is in English, and the app follows the system language again from its next start.
  *      The constants of the item that are asserted: the default accessory side (18 vp), the fixed padding (4 vp) and a minimum item height of 44 vp (both only while no content inset is set); the other numbers are read from the page. A sizesToContent item's accessory box is at least 44 x 44 vp (`constraintSize`
  *      in `cylAccessory`) unless a side is 0, so an accessory side above 0 and below 44 vp changes the image but not the item's size; the cases derive that box from a
  *      default item on the page.
  * [CN] `CYLAnimatedItemView` 的布局属性（`alignment`、`contentInset…`、`accessoryWidth` / `accessoryHeight`、`iconHidden`、`dragMovesView`）。该页，即 ohosTest 模块的夹具页面 `testability/pages/ParityBatch3`（在测试 ability 的窗口中显示 entry 应用的演示内容），测量各条目并把值写入标签；
  *      本套件打开该页，点 Measure，读取标签与组件边界，并以 vp（px / 屏幕密度）比较。容差 2 vp，除非某项检查另有说明；有些检查比较 px。用例在 Measure 按钮不在屏幕上时打开页面，否则沿用已打开的页面。
- *      除两个拖动用例（它们拖动条目并改变拖动标签）外，用例只改变 Measure 写入的内容（标签与宿主视图的矩形）与页面的滚动位置；可任意顺序运行。用例假定从左到右的布局，所以左 / 右互换会在标题以 'the four insets together' 开头的用例中表现为符号错误；最后一个用例把应用语言设为阿拉伯语，打开 `testability/pages/ParityBatch3Rtl`，结束后两者都恢复。
+ *      除两个拖动用例（它们拖动条目并改变拖动标签）外，用例只改变 Measure 写入的内容（标签与宿主视图的矩形）与页面的滚动位置；可任意顺序运行。用例假定从左到右的布局，所以左 / 右互换会在标题以 'the four insets together' 开头的用例中表现为符号错误；最后一个用例把应用语言设为阿拉伯语，打开 `testability/pages/ParityBatch3Rtl`，结束后重新打开批次 3 页面；本次运行的其余部分为英语，应用从下次启动起重新跟随系统语言。
  *      断言的条目常量：默认附件边长（18 vp）、固定内边距（4 vp）与 44 vp 的最小条目高度（后两者仅在未设置内容内边距时）；其他数字从页面读取。sizesToContent 条目的附件框至少 44 x 44 vp（`cylAccessory` 中的 `constraintSize`；有一边为 0 时除外），所以大于 0 且小于 44 vp 的附件边长只改变图片、不改变条目大小；
  *      用例用页面上的默认条目推出该框。
  */
@@ -377,8 +377,8 @@ export default function parityBatch3Test() {
     it('an accessory of 0 x 0 draws no picture and no spacing', 0, async (done: Function) => {
       const driver = await cylMeasured();
       const density = display.getDefaultDisplaySync().densityPixels;
-      const none = cylNumbers(await cylText(driver, 'cyl-p3-accessory-none-size')).map((px: number) => px / density);
       const normal = cylNumbers(await cylText(driver, 'cyl-p3-accessory-default-size')).map((px: number) => px / density);
+      const none = cylNumbers(await cylText(driver, 'cyl-p3-accessory-none-size')).map((px: number) => px / density);
       expect(none.length === 3 && none.every((value: number) => Number.isFinite(value))).assertTrue();
       cylExpectNear('the picture is 0 wide', none[0], 0, 1);
       cylExpectNear('the picture is 0 high', none[1], 0, 1);
@@ -471,7 +471,7 @@ export default function parityBatch3Test() {
         console.error(`[ParityBatch3] right to left threw: ${error}`);
         throw error as Error;
       } finally {
-        CYLSetLocalizationLanguage('');
+        cylRestoreLanguage('');
         await AppStorage.get<UIContext>('cylTestUIContext')!.getRouter().replaceUrl({ url: 'testability/pages/ParityBatch3' });
       }
       done();

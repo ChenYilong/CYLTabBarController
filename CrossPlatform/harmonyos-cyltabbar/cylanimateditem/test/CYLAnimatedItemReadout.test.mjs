@@ -120,7 +120,7 @@ test('a file is known missing only when it is a rawfile and no candidate opens; 
 
 test('the item notes in place after the reset and before the context', () => {
   assert.match(view, /this\.controller\?\.cylReadout\.resetAnimation\(\);[\s\S]*?this\.cylNoteInPlace\(\);\s*this\.cylUpdateContext\(\);/);
-  assert.match(view, /CYLAnimatedItemEngineViews\.hasView\(source\.type\) && !cylAnimatedItemFileKnownMissing\(/);
+  assert.match(view, /if \(CYLAnimatedItemEngineViews\.hasView\(source\.type\) && !cylAnimatedItemFileKnownMissing\(/);
 });
 
 test('a stop asked before the first attach is kept once; a later restart drops it; after an attach nothing is kept', () => {

@@ -4,12 +4,12 @@
 //      The values are a snapshot, except the countdown's seconds left, which are read from the clock on every read; none of
 //      them triggers a render, read them from a callback or an event.
 //      Built with hvigor and checked on the x86_64 emulator by `ParityBatch2.test` (ready and failed files, the restart count, the countdown
-//      running, finished and reset). The reset itself is unit-tested on Node; its call at attach is pinned only by a source-order test (not executed).
+//      running, finished and reset). The reset itself is unit-tested on Node; its call at attach is pinned only by a source-order test (not executed). These runs are older than the changes of 2026-12-24 (animationReady true once in place, seconds left read from the clock), which are not run on an emulator yet.
 // [CN] 父组件可以读取的动效条目状态。ArkUI 不允许父组件访问子组件的 @State，所以条目把已有的值复制到这个普通对象中，
 //      由 `CYLAnimatedItemController` 以只读方式提供（对应 iOS 的 `animationReady`、`countdownState`、`countdownRemainingSeconds`）。
 //      纯 TypeScript，在 Node 上做单元测试。这些值是快照，只有倒计时的剩余秒数在每次读取时按时钟计算；它们都不会触发渲染，请在回调或事件中读取。
 //      已用 hvigor 编译，并由 `ParityBatch2.test` 在 x86_64 模拟器上验证（就绪与失败的文件、重播次数、倒计时运行、结束与重置）；
-//      重置本身在 Node 上做了单元测试；它在关联时被调用这一点只由源码顺序测试固定（未执行）。
+//      重置本身在 Node 上做了单元测试；它在关联时被调用这一点只由源码顺序测试固定（未执行）。这些运行早于 2026-12-24 的改动（animationReady 就位即为 true、剩余秒数按时钟读取），后者尚未在模拟器上运行。
 
 /** [EN] The part of a resource manager that tells whether a rawfile exists. [CN] resourceManager 中用于判断 rawfile 是否存在的部分。 */
 export interface CYLAnimatedItemRawFileProbe {

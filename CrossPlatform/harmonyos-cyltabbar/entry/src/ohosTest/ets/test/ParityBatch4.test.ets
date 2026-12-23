@@ -342,7 +342,7 @@ export default function parityBatch4Test() {
       cylExpect('midoff: one end with cancel', cylGrew(before, first, 'endsWithCancel') === 1 && first.indexOf('cancelled true') >= 0, first);
       cylExpect('midoff: it followed the finger first', cylCount(first, 'maxShift') > 0, `maxShift ${cylCount(first, 'maxShift')} px`);
       cylExpect('midoff: back in place when the finger lifts', Math.abs(cylCount(first, 'shift')) <= 2 * density, `shift ${cylCount(first, 'shift')} px`);
-      await cylSwipeRight(driver, await cylShown(driver, 'cyl-p4-midoff-item'), 10, 400);
+      await cylSwipeRight(driver, await cylBounds(driver, 'cyl-p4-midoff-item'), 10, 120);
       const second = await cylText(driver, 'cyl-p4-midoff');
       cylExpect('midoff: switched on again, the next drag starts', cylGrew(first, second, 'starts') === 1, `starts grew by ${cylGrew(first, second, 'starts')}`);
       done();

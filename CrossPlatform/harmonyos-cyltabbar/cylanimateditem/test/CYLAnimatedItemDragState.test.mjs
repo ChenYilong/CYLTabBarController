@@ -174,3 +174,9 @@ test('a drag that begins ends the pressed look', () => {
   const start = view.slice(view.indexOf('PanGesture()'), view.indexOf('.onActionUpdate('));
   assert.match(start, /if \(this\.cylDrag\.active\) \{[\s\S]*this\.cylPressed = false;/);
 });
+
+test('a refused gesture is rejected and every other one goes on; the drag-off end and the spring back run for a drag', () => {
+  assert.match(judge, /return refused \? GestureJudgeResult\.REJECT : GestureJudgeResult\.CONTINUE;/);
+  assert.match(view, /const end = this\.cylDrag\.end\(true, 0, 0\);\s*if \(end !== undefined\) \{\s*this\.cylDragDisabledTimer = setTimeout\(/);
+  assert.match(view, /curve: Curve\.EaseInOut \}, \(\) => \{\s*this\.cylDragging = false;\s*\}\);/);
+});

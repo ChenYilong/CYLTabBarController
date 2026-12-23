@@ -24,19 +24,19 @@ class CYLP4Counts {
  *      `CYLAnimatedItemView`. Four draggable items: no veto (the drag begins), a veto answering true, a veto answering false (the drag is
  *      stopped), a veto that throws (stopped too); a fifth item has `dragMovesView` true and `isDragEnabled` false and counts the touch-down events that reach it (`touches`). Each item's label (ids `cyl-p4-<name>`) counts how often the veto was asked and the
  *      start / move / end callbacks ran, and the cancel flag of the last end. Shown by pages/ParityBatch4 (`cylScreen parity-batch-4`) and by the ohosTest fixture page;
- *      `ParityBatch4.test` (ohosTest) drags each item with the UI driver. The `cancelled` true path (a system-cancelled drag) is not driven:
- *      no case presses HOME or another system key during a drag.
+ *      `ParityBatch4.test` (ohosTest) drags each item with the UI driver. A drag cancelled by the system is not driven:
+ *      no case presses HOME or another system key during a drag; `midoff` below ends with `cancelled` true.
  *      The labels with the ids `cyl-p4-<name>` carry machine-readable English text on purpose (the ohosTest parses it). They are not marked `accessibilityLevel('no')`: on the emulator the UI driver reads a label marked that way as empty text.
  *      Below them: an item with a tap, a long press, an accessory tap and a drag (`gestures`), a 3 s countdown button (`count`), an item whose
  *      `isDragEnabled` turns false at the 5th move (`midoff`) and two whose `dragMovesView` turns true (`switchon`) or false (`switchoff`) at the
- *      5th move; each is switched back at the next touch-down. Their titles are machine-readable English text too.
+ *      5th move; midoff is switched back when the finger lifts, the other two at the next touch-down. Their titles are localized.
  * [CN] 鸿蒙对等批次 4：`CYLAnimatedItemView` 的拖动否决 `shouldBeginDrag` 与带取消标志的结束 `onItemDragEndWithCancel`。四个可拖动条目：
  *      无否决（拖动开始）、否决返回 true、否决返回 false（拖动被阻止）、否决抛出异常（同样被阻止）；第五个条目的 `dragMovesView` 为 true、`isDragEnabled` 为 false，并统计到达它的按下事件（`touches`）。每个条目的标签（id `cyl-p4-<名称>`）统计否决被询问
  *      的次数、开始 / 移动 / 结束回调的次数，以及最后一次结束的取消标志。由 pages/ParityBatch4（`cylScreen parity-batch-4`）与 ohosTest 的夹具页面显示；ohosTest 的 `ParityBatch4.test` 用 UI 驱动
- *      拖动每个条目。`cancelled` 为 true 的路径（系统取消的拖动）未驱动：没有任何用例在拖动期间按 HOME 或其他系统按键。
+ *      拖动每个条目。由系统取消的拖动未驱动：没有任何用例在拖动期间按 HOME 或其他系统按键；下面的 `midoff` 以 `cancelled` 为 true 结束。
  *      id 为 `cyl-p4-<名称>` 的标签有意携带可由机器解析的英文文字（ohosTest 会解析它）。它们没有标记 `accessibilityLevel('no')`：在模拟器上，UI 驱动把这样标记的标签读成空文字。
  *      其下还有：带点击、长按、附件点击与拖动的条目（`gestures`），3 秒倒计时按钮（`count`），第 5 次移动时 `isDragEnabled` 变为 false 的条目
- *      （`midoff`），以及第 5 次移动时 `dragMovesView` 变为 true（`switchon`）或 false（`switchoff`）的两个条目；下一次按下时都恢复原值。它们的标题同样是可由机器解析的英文。
+ *      （`midoff`），以及第 5 次移动时 `dragMovesView` 变为 true（`switchon`）或 false（`switchoff`）的两个条目；midoff 在手指抬起时恢复原值，另外两个在下一次按下时恢复。它们的标题已本地化。
  */
 @Component
 export struct ParityBatch4Content {
@@ -331,10 +331,11 @@ export struct ParityBatch4Content {
           onItemDragEndWithCancel: (dx: number, dy: number, cancelled: boolean) => this.onEndWithCancel(this.midoff, dx, dy, cancelled),
         }).id('cyl-p4-midoff-item').margin({ left: 16, top: 16 })
           .onTouch((event: TouchEvent) => {
-            if (event.type === TouchType.Down) {
+            this.sampleTitle(event, CYLLocalizedString('P4 Midoff'));
+            // [EN] Back on after the touch, so the next touch-down finds the pan enabled. [CN] 触摸结束后恢复启用，下一次按下时拖动已可用。
+            if (event.type === TouchType.Up || event.type === TouchType.Cancel) {
               this.midoffEnabled = true;
             }
-            this.sampleTitle(event, CYLLocalizedString('P4 Midoff'));
           })
         Text(this.midoffText).fontSize(12).fontColor($r('app.color.cyl_label')).padding({ left: 16 }).id('cyl-p4-midoff')
 

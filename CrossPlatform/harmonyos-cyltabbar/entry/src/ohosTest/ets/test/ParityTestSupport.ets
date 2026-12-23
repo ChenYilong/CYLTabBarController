@@ -1,5 +1,18 @@
 import { expect } from '@ohos/hypium';
 import { Component, Driver, ON, Rect } from '@kit.TestKit';
+import { CYLSetLocalizationLanguage } from 'cyl-tab-bar-controller';
+
+/**
+ * [EN] Puts the app language back after a case that set Arabic. '' follows the system only from the next cold start (`@ohos.i18n`),
+ *      so for '' the rest of this run gets a left-to-right language first.
+ * [CN] 在设置过阿拉伯语的用例之后恢复应用语言。'' 要到下次冷启动才跟随系统（`@ohos.i18n`），所以恢复 '' 时先为本次运行的其余部分设置从左到右的语言。
+ */
+export function cylRestoreLanguage(language: string): void {
+  if (language.length === 0) {
+    CYLSetLocalizationLanguage('en-Latn-US');
+  }
+  CYLSetLocalizationLanguage(language);
+}
 
 /**
  * [EN] The helpers the `ParityBatchN.test` suites share (one copy, so a fix such as the 2000 ms delay is made once). A component that `cylFind` does not find
