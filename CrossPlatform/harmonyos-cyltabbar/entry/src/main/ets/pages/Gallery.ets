@@ -18,7 +18,11 @@ struct Gallery {
   private open(scene: DemoGalleryScene): void {
     const router = this.getUIContext().getRouter();
     if (scene.unavailable !== undefined) {
-      this.getUIContext().getPromptAction().showToast({ message: CYLLocalizedString(scene.unavailable) });
+      try {
+        this.getUIContext().getPromptAction().showToast({ message: CYLLocalizedString(scene.unavailable) });
+      } catch (error) {
+        console.warn(`[Gallery] showToast failed: ${error}`);
+      }
     } else if (scene.system === true) {
       router.pushUrl({ url: 'pages/SystemTabs', params: {} as GalleryRoute });
     } else {

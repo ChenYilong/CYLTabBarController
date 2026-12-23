@@ -6,31 +6,46 @@ import { cylBounds, cylClick, cylCount, cylExpect, cylExpectNear, cylOpenScreen,
 
 /** [EN] Opens the page and sets the state with the button `state`. [CN] 打开页面并用按钮 `state` 设置状态。 */
 async function cylOpenStack(state: string): Promise<Driver> {
-  const driver = await cylOpenScreen('testability/pages/StackTaps', 'cyl-st-counts');
-  await cylClick(driver, state);
-  await driver.delayMs(300);
-  return driver;
+  try {
+    const driver = await cylOpenScreen('testability/pages/StackTaps', 'cyl-st-counts');
+    await cylClick(driver, state);
+    await driver.delayMs(300);
+    return driver;
+  } catch (error) {
+    console.error(`[StackTaps] cylOpenStack threw: ${error}`);
+    throw error as Error;
+  }
 }
 
 /** [EN] Runs `tap` and asserts how much each count grew. [CN] 执行 `tap` 并断言每个计数增加了多少。 */
 async function cylExpectGrowth(driver: Driver, what: string, tap: () => Promise<void>, action: number, background: number, row: number): Promise<void> {
-  const before = await cylText(driver, 'cyl-st-counts');
-  await tap();
-  await driver.delayMs(500);
-  const after = await cylText(driver, 'cyl-st-counts');
-  console.info(`[StackTaps] ${what}: ${before} -> ${after}`);
-  const names: string[] = ['action', 'background', 'row'];
-  const expected: number[] = [action, background, row];
-  for (let i = 0; i < names.length; i++) {
-    const grew = cylCount(after, names[i]) - cylCount(before, names[i]);
-    cylExpect(`${what}: ${names[i]}`, grew === expected[i], `grew by ${grew}, expected ${expected[i]} (${after})`);
+  try {
+    const before = await cylText(driver, 'cyl-st-counts');
+    await tap();
+    await driver.delayMs(500);
+    const after = await cylText(driver, 'cyl-st-counts');
+    console.info(`[StackTaps] ${what}: ${before} -> ${after}`);
+    const names: string[] = ['action', 'background', 'row'];
+    const expected: number[] = [action, background, row];
+    for (let i = 0; i < names.length; i++) {
+      const grew = cylCount(after, names[i]) - cylCount(before, names[i]);
+      cylExpect(`${what}: ${names[i]}`, grew === expected[i], `grew by ${grew}, expected ${expected[i]} (${after})`);
+    }
+  } catch (error) {
+    console.error(`[StackTaps] cylExpectGrowth threw: ${error}`);
+    throw error as Error;
   }
 }
 
 /** [EN] A tap on the empty space of the stack: 12 px inside the host row's top left corner. [CN] 点击堆叠的空白处：宿主行左上角向内 12 px。 */
 async function cylTapEmpty(driver: Driver): Promise<void> {
-  const row = await cylBounds(driver, 'cyl-st-row');
-  await driver.click(row.left + 12, row.top + 12);
+  try {
+    const row = await cylBounds(driver, 'cyl-st-row');
+    await driver.click(row.left + 12, row.top + 12);
+  } catch (error) {
+    console.error(`[StackTaps] cylTapEmpty threw: ${error}`);
+    throw error as Error;
+  }
 }
 
 /**
