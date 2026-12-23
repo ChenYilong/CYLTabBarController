@@ -1,11 +1,11 @@
 // [EN] Source guard of the single writer of the glass capsule's fill: the Row chain of the bar writes no background of its own, one modifier does (the capsule modifier for
 //      Liquid Glass, a transparent one for the classic and System styles, FlatDesign its own). A second writer made the fill vanish after the first tap (ArkUI skips the modifier's unchanged value after the chain wrote
 //      Transparent again). Node does not load the .ets, so the code shape is pinned as text; the fill on a screen is checked by the device case in CYLLiquidGlassUnderBar.
-// [CN] 玻璃胶囊填充只有一个写入者的源码守卫：TabBar 的 Row 链不写任何自己的背景，由一个 modifier 写（液态玻璃用胶囊 modifier，其他样式用透明 modifier）。第二个写入者会让填充在第一次点击后消失
+// [CN] 玻璃胶囊填充只有一个写入者的源码守卫：TabBar 的 Row 链不写任何自己的背景，由一个 modifier 写（液态玻璃用胶囊 modifier，经典与 System 样式用透明 modifier，FlatDesign 用自己的 modifier）。第二个写入者会让填充在第一次点击后消失
 //      （链再次写入 Transparent 后，ArkUI 跳过 modifier 未变化的值）。Node 不加载 .ets，因此以文本钉住代码形状；屏幕上的填充由 CYLLiquidGlassUnderBar 中的设备用例检查。
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { sourceLines } from './cyl-source.mjs';
+import { fillCalls, sourceLines } from './cyl-source.mjs';
 import './cyl-ts-import.mjs';
 
 const { cylGlassCapsuleTint } = await import('../src/main/ets/CYLLiquidGlassTint.ts');
@@ -31,12 +31,24 @@ function rowChain() {
   return controller.slice(from, to);
 }
 
-// [EN] The chain of the container Column that holds the Row: from the Row's closing brace to its id line. [CN] 包含 Row 的容器 Column 的属性链：从 Row 的右花括号到其 id 行。
+// [EN] The whole chain of the container Column that holds the Row: from the closing brace of the Column's children to the bracket that closes the block around the Column, so a writer after the id is inside.
+// [CN] 包含 Row 的容器 Column 的完整属性链：从 Column 子节点的右花括号到关闭 Column 所在代码块的括号，因此 id 之后的写入者也在其中。
 function containerChain() {
-  const start = rowChainRange().to;
-  const end = controller.findIndex((line, index) => index > start && line === ".id('cyl-tab-bar-container')");
-  assert.ok(end > start, 'the container chain was not found');
-  return controller.slice(start, end + 1);
+  const start = rowChainRange().to + 1;
+  let depth = 0;
+  const end = controller.findIndex((line, index) => {
+    if (index >= start) {
+      depth += (line.match(/[({]/g) ?? []).length - (line.match(/[)}]/g) ?? []).length;
+    }
+    return depth < 0;
+  });
+  const chain = controller.slice(start, end);
+  assert.ok(chain.includes(".id('cyl-tab-bar-container')"), 'the container chain was not found');
+  return chain;
+}
+
+function modifierCalls(chain) {
+  return chain.join('\n').match(/\.\s*attributeModifier\s*\([^\n]*/g) ?? [];
 }
 
 function classBody(lines, header) {
@@ -49,17 +61,14 @@ function classBody(lines, header) {
 test('the Row chain writes no background of its own', () => {
   const chain = rowChain();
   assert.ok(chain.length > 20 && chain.some((line) => line.startsWith('.width(')) && chain.at(-1) === ".id('cyl-tab-bar')", 'the whole chain is read');
-  for (const call of ['.backgroundColor(', '.backgroundBlurStyle(', '.backgroundEffect(', '.backgroundImage(', '.background(']) {
-    assert.deepEqual(chain.filter((line) => line.includes(call)), [], call);
-  }
+  assert.deepEqual(fillCalls(chain.join('\n')), []);
 });
 
-test('the container Column paints the bar colour once, and no other background call is made on it', () => {
+test('the container Column paints the bar colour once and has one modifier, which paints nothing', () => {
   const chain = containerChain();
-  assert.equal(chain.filter((line) => line.startsWith('.backgroundColor(')).length, 1, 'one fill on the container');
-  for (const call of ['.backgroundBlurStyle(', '.backgroundEffect(', '.backgroundImage(', '.background(']) {
-    assert.deepEqual(chain.filter((line) => line.includes(call)), [], call);
-  }
+  assert.deepEqual(fillCalls(chain.join('\n')), ['backgroundColor']);
+  assert.deepEqual(modifierCalls(chain), ['.attributeModifier(new CYLLiquidGlassContainerModifier(this.tabBarStyleType === CYLTabBarStyleType.LiquidGlass, this.cylGlassFloats()))']);
+  assert.deepEqual(fillCalls(classBody(glass, 'export class CYLLiquidGlassContainerModifier').join('\n')), []);
 });
 
 test('the ball and root positions are written inside the area changes of the Row and of the controller', () => {
@@ -77,7 +86,7 @@ test('the Row gets its look from one modifier: the capsule for Liquid Glass, the
   const at = chain.findIndex((line) => line === '.attributeModifier(this.tabBarStyleType === CYLTabBarStyleType.LiquidGlass');
   assert.notEqual(at, -1);
   assert.match(chain[at + 1], /^\? new CYLLiquidGlassCapsuleModifier\(this\.cylGlassTintColor\(\), /);
-  assert.equal(chain.filter((line) => line.startsWith('.attributeModifier(')).length, 1, 'one modifier on the Row');
+  assert.equal(modifierCalls(chain).length, 1, 'one modifier on the Row');
   assert.ok(at > chain.findIndex((line) => line.startsWith('.width(')) && at < chain.indexOf(".id('cyl-tab-bar')"), 'between the width and the id');
   assert.match(chain[at + 2], /^: this\.tabBarStyleType === CYLTabBarStyleType\.FlatDesign \? cyl_tabBarStyleModifier\(this\.tabBarStyleType, this\.barTintColor, this\.tabBarHeight, this\.barBackgroundImage, this\.cylIsDarkBar\(\)\) : new CYLTransparentBarModifier\(\)\)$/);
 });
@@ -92,10 +101,7 @@ test('the transparent modifier writes Transparent and nothing else', () => {
 
 test('the capsule modifier writes the fill once, after the effect, as a top-level statement of applyNormalAttribute', () => {
   const body = classBody(glass, 'export class CYLLiquidGlassCapsuleModifier').join('\n');
-  assert.equal((body.match(/instance\.backgroundColor\(/g) ?? []).length, 1);
-  const effect = body.indexOf('instance.backgroundEffect(');
-  const fill = body.indexOf('instance.backgroundColor(this.barTintColor ?? (');
-  assert.ok(effect !== -1 && fill !== -1 && effect < fill, 'both calls exist and the effect comes first');
+  assert.deepEqual(fillCalls(body), ['backgroundEffect', 'backgroundColor'], 'the effect, then the fill, and nothing else');
   // [EN] Top level: the fill line has the indentation of the method body (4 spaces), so it is not inside an if or a callback. [CN] 顶层：填充行的缩进与方法体相同（4 个空格），因此不在 if 或回调之中。
   const method = glass.findIndex((line) => line.startsWith('  applyNormalAttribute(instance: RowAttribute): void {'));
   const close = glass.findIndex((line, index) => index > method && line === '  }');
@@ -119,14 +125,12 @@ test('an app barTintColor wins over every default and tint, in both modes, with 
   }
 });
 
-test('the defaults of the capsule fill: dark is dark and light is light, both far from transparent, and the flag is the controller\'s dark mode', () => {
-  const expression = /this\.dark \? '(#[0-9A-F]{8})' : '(#[0-9A-F]{8})'/.exec(glass.join('\n'));
-  assert.ok(expression, 'the two default colours');
-  const [darkFill, lightFill] = [expression[1], expression[2]];
-  const part = (colour) => ({ alpha: parseInt(colour.slice(1, 3), 16), red: parseInt(colour.slice(3, 5), 16) });
-  assert.ok(part(darkFill).alpha >= 0xA0 && part(lightFill).alpha >= 0xA0, 'both defaults keep a fill that hides the content under the bar');
-  assert.ok(part(darkFill).red < 0x60 && part(lightFill).red > 0xB0, 'the dark default is dark, the light default is light');
+test('the defaults of the capsule fill are the designed colours, and the flag is the controller\'s dark mode', () => {
+  const capsule = classBody(glass, 'export class CYLLiquidGlassCapsuleModifier');
+  assert.ok(capsule.includes("instance.backgroundColor(this.barTintColor ?? (this.dark ? '#C21C1C1E' : '#DBFAFAFC'));"), 'dark #C21C1C1E, light #DBFAFAFC');
   const call = controller.find((line) => line.startsWith('? new CYLLiquidGlassCapsuleModifier('));
   assert.ok(call?.endsWith(', 3, this.cylIsDarkBar())'), 'the controller passes its dark mode as the last argument');
-  assert.ok(glass.join('\n').includes('this.dark = dark;'), 'the modifier keeps the flag it is given');
+  assert.deepEqual(capsule.filter((line) => /this\.dark\s*=(?!=)/.test(line)), ['this.dark = dark;'], 'the modifier keeps the flag it is given');
+  const dark = controller.indexOf('private cylIsDarkBar(): boolean {');
+  assert.deepEqual(controller.slice(dark + 1, controller.indexOf('}', dark)).filter((line) => line !== ''), ['const style = this.cylSkinStyle();', "return style === 'dark' || (style !== 'light' && this.colorMode === 'dark');"]);
 });

@@ -25,7 +25,7 @@ test('the default mode keeps the modifier default, light and dark: no tint is ch
 
 test('with the option a light capsule is clearer than the default colour, with the same hue', () => {
   const tint = cylGlassCapsuleTint(false, true, false);
-  assert.match(tint, /^#[0-9A-F]{8}$/);
+  assert.equal(tint, '#C7FAFAFC');
   assert.ok(alpha(tint) < alpha(BASE_LIGHT), tint);
   assert.equal(tint.slice(3), BASE_LIGHT.slice(3));
   assert.notEqual(tint, BASE_LIGHT);

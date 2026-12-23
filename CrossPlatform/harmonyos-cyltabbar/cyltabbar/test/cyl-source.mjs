@@ -14,3 +14,9 @@ export function stripComments(source) {
 export function sourceLines(name) {
   return stripComments(readFileSync(new URL(`../src/main/ets/${name}`, import.meta.url), 'utf8')).split(/\r?\n/).map((line) => line.trimEnd());
 }
+
+// [EN] The names of the attribute calls in `code` that paint or blur behind or over a component, in order (ArkUI's common attributes); white space around the dot and before the bracket does not hide one.
+// [CN] `code` 中在组件之后或之上绘制或模糊的属性调用的名称（ArkUI 通用属性），按出现顺序；点号周围与括号之前的空白不会使其漏掉。
+export function fillCalls(code) {
+  return [...code.matchAll(/\.\s*(background\w*|foreground\w*|backdropBlur|linearGradient\w*|radialGradient|sweepGradient|overlay|colorBlend|visualEffect|systemBarEffect)\s*\(/g)].map((match) => match[1]);
+}
