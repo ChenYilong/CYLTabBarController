@@ -31,6 +31,17 @@ class CYLPlusButtonSymmetryBarTest {
         return (1 until content.childCount).map { content.getChildAt(it) }
     }
 
+    /** [EN] The rows of the open sheet: the views that carry a description, in order. [CN] 打开的面板中的各行：按顺序带描述的视图。 */
+    private fun sheetRows(controller: CYLTabBarController): List<View> {
+        fun collect(view: View): List<View> =
+            if (view.contentDescription != null) listOf(view)
+            else (view as? ViewGroup)?.let { group -> (0 until group.childCount).flatMap { collect(group.getChildAt(it)) } }.orEmpty()
+        return controller.cyl_moreSheet.layerView?.let(::collect).orEmpty()
+    }
+
+    /** [EN] The rows of the folded tabs: the sheet lists every tab, the folded ones last. [CN] 折叠 Tab 的行：面板列出全部 Tab，折叠的排在最后。 */
+    private fun foldedSheetRows(controller: CYLTabBarController) = sheetRows(controller).drop(controller.tabBar.cyl_visibleTabCount)
+
     // MARK: - The shared table on the real bar 共享用例表在真实 TabBar 上
 
     /**
@@ -421,7 +432,7 @@ class CYLPlusButtonSymmetryBarTest {
                     }
                     controller.tabBar.cyl_moreButton!!.performClick()
                     idle()
-                    val rows = moreRows(controller)
+                    val rows = foldedSheetRows(controller)
                     assertEquals("one row per folded tab, n=$n", built.probe().let { n - it.visibleTabs }, rows.size)
                     rows[row].performClick()
                     idle()
@@ -480,39 +491,39 @@ class CYLPlusButtonSymmetryBarTest {
     }
 
     @Test
-    fun theListOfMoreGoesWhenAChangeOfTheTabCountRemovesMoreWhileSymmetric() = withActivity { activity ->
+    fun theSheetOfMoreGoesWhenAChangeOfTheTabCountRemovesMoreWhileSymmetric() = withActivity { activity ->
         val built = support.build(activity, 7, plusPage = false, unlimited = false, symmetric = true)
         try {
             val controller = built.controller
             controller.tabBar.cyl_moreButton!!.performClick()
             idle()
-            assertTrue(controller.cyl_isMoreSelected)
-            assertTrue(controller.cyl_moreViewController.isAdded && !controller.cyl_moreViewController.isHidden)
+            assertTrue(controller.cyl_moreSheet.isShowing)
             val titles = arrayOf("A", "B", "C", "D")
             controller.setViewControllers(titles.map { CYLPlusSymmetrySupport.Page() }, attributes(*titles))
             idle()
             assertNull("four tabs and a plus button need no More", controller.tabBar.cyl_moreButton)
-            assertFalse("so its list is not selected", controller.cyl_isMoreSelected)
-            assertTrue("and not on screen", !controller.cyl_moreViewController.isAdded || controller.cyl_moreViewController.isHidden)
-            assertFalse("the selected tab's page is back", controller.viewControllers[controller.selectedIndex].isHidden)
+            assertFalse("tabs set again close the sheet", controller.cyl_moreSheet.isShowing)
+            assertFalse("the selected tab's page is shown", controller.viewControllers[controller.selectedIndex].isHidden)
         } finally {
             built.close()
         }
     }
 
     @Test
-    fun theListOfMoreIsReloadedWhenTheFoldChangesButMoreStaysWhileSymmetric() = withActivity { activity ->
+    fun theSheetOfMoreClosesWhenTheFoldChangesAndListsTheNewFoldWhenOpenedAgain() = withActivity { activity ->
         val built = support.build(activity, 7, plusPage = false, unlimited = false, symmetric = true)
         try {
             val controller = built.controller
             controller.tabBar.cyl_moreButton!!.performClick()
             idle()
-            assertEquals(4, moreRows(controller).size)
+            assertEquals(4, foldedSheetRows(controller).size)
             val titles = arrayOf("A", "B", "C", "D", "E")
             controller.setViewControllers(titles.map { CYLPlusSymmetrySupport.Page() }, attributes(*titles))
             idle()
-            assertEquals("five tabs: three and More(2)", 2, moreRows(controller).size)
-            assertTrue(controller.cyl_isMoreSelected)
+            assertFalse(controller.cyl_moreSheet.isShowing)
+            controller.tabBar.cyl_moreButton!!.performClick()
+            idle()
+            assertEquals("five tabs: three and More(2)", 2, foldedSheetRows(controller).size)
         } finally {
             built.close()
         }
@@ -809,10 +820,10 @@ class CYLPlusButtonSymmetryBarTest {
 
     /**
      * [EN] A badge on a tab under "More" is still on its row after the buttons are rebuilt (`cyl_reloadTabButtons`): the list reloads once
-     *      the new buttons carry the badges, not before. Without a plus button (the previous release's bar, 4 + More) and with a plus
-     *      button that keeps the bar symmetric (3 + More).
+     *      the new buttons carry the badges, not before. Without a plus button (the previous release's bar, 4 + More); the sheet of a
+     *      symmetric bar has its own test below.
      * [CN] 「更多」下 Tab 的角标，在按钮重建（`cyl_reloadTabButtons`）后仍显示在其行上：列表在新按钮带上角标之后才重新加载，而不是之前。
-     *      没有 PlusButton（上一个版本的 TabBar，4 + 「更多」）与有保持 TabBar 对称的 PlusButton（3 + 「更多」）两种情况。
+     *      没有 PlusButton（上一个版本的 TabBar，4 + 「更多」）；对称 TabBar 的面板见下面单独的测试。
      */
     private fun assertTheBadgeStaysOnItsRowAfterAReload(controller: CYLTabBarController, where: String) {
         val bar = controller.tabBar
@@ -838,10 +849,23 @@ class CYLPlusButtonSymmetryBarTest {
     }
 
     @Test
-    fun theListOfMoreKeepsTheBadgeOfAFoldedTabWhenTheButtonsReloadOnASymmetricBar() = withActivity { activity ->
+    fun theSheetOfMoreKeepsTheBadgeOfAFoldedTabWhenTheButtonsReloadOnASymmetricBar() = withActivity { activity ->
         val built = support.build(activity, 7, plusPage = false, unlimited = false, symmetric = true)
         try {
-            assertTheBadgeStaysOnItsRowAfterAReload(built.controller, "symmetric bar")
+            val controller = built.controller
+            val bar = controller.tabBar
+            fun row() = sheetRows(controller).first { it.contentDescription.toString().startsWith("Tab5") }.contentDescription.toString()
+            bar.tabBarButtonArray[5].cylShowBadgeValue("3")
+            bar.cyl_moreButton!!.performClick()
+            idle()
+            assertTrue("the row shows the badge", row().contains("3"))
+            controller.cyl_moreSheet.dismiss()
+            bar.cyl_reloadTabButtons()
+            idle()
+            assertTrue("the folded tab keeps its badge", bar.tabBarButtonArray[5].cylIsShowBadge())
+            bar.cyl_moreButton!!.performClick()
+            idle()
+            assertTrue("so does its row", row().contains("3"))
         } finally {
             built.close()
         }

@@ -653,11 +653,11 @@ open class CYLTabBarHostView @JvmOverloads constructor(context: Context, attrs: 
         // [CN] 共享的主题管理器会保留之前选择的皮肤，因此配置中指定了「另一个」皮肤时（Remote Config 改了它）在此应用；与上次相同则不改动 App 自己的选择。
         applyRequestedSkin(controller, configuration[CYLConstants.CYLTabBarControllerThemeIdentifier] as? String)
         controller.delegate = object : CYLTabBarControllerDelegate {
-            // [EN] A tap on "More": the host's pages are empty and belong to the app, so the library's list page has no room here; a list of the
-            //      folded tabs opens over the bar instead, and a row is a tap on that tab (the same `didSelectTab` event, with the app index).
-            //      The tap itself selects nothing and reports nothing.
-            // [CN] 点击「更多」：宿主的页面是空白的、归 App 所有，库自带的列表页面在这里没有位置；改为在 TabBar 上方弹出折叠 Tab 的列表，
-            //      点击一行等同于点击该 Tab（同一个 `didSelectTab` 事件，下标为 App 下标）。点击本身不选中任何项，也不报告。
+            // [EN] A tap on the "More" of a bar that is not symmetric, or has no plus button (a symmetric one shows the sheet and does not come
+            //      here): the host's pages are empty and belong to the app, so the library's list page has no room; a list of the folded tabs
+            //      opens over the bar instead, and a row is a tap on that tab (`didSelectTab` with the app index). The tap selects nothing.
+            // [CN] 点击不对称或没有 PlusButton 的栏的「更多」（对称栏弹出面板，不经过这里）：宿主的页面是空白的、归 App 所有，库自带的列表页面没有位置；
+            //      改为在 TabBar 上方弹出折叠 Tab 的列表，点击一行等同于点击该 Tab（`didSelectTab`，下标为 App 下标）。点击本身不选中任何项。
             override fun tabBarController_shouldSelectViewController(tabBarController: CYLTabBarController, viewController: CYLViewController): Boolean {
                 if (viewController !is CYLTabBarMoreListFragment) return true
                 cyl_showMoreList(tabBarController)
@@ -734,10 +734,10 @@ open class CYLTabBarHostView @JvmOverloads constructor(context: Context, attrs: 
 
     /**
      * [EN] The list of the tabs folded under "More", in a popup window anchored on the "More" button: a window of its own, so it needs no
-     *      room in the host's transparent page area and no touch region of [heightIncludesOverflow]. It is drawn by [CYLMoreListPopup], the
-     *      one place the Android More sheet replaces. It is not showing while it is closed.
+     *      room in the host's transparent page area and no touch region of [heightIncludesOverflow]. It is drawn by [CYLMoreListPopup];
+     *      a symmetric bar shows the sheet of "More" instead. It is not showing while it is closed.
      * [CN] 折叠在「更多」下的 Tab 的列表，位于锚定在「更多」按钮上的弹窗：它是独立的窗口，不需要宿主透明页面区域的空间，也不需要
-     *      [heightIncludesOverflow] 的触摸区域。它由 [CYLMoreListPopup] 绘制，之后的 Android More 面板只替换那一处。关闭时不显示。
+     *      [heightIncludesOverflow] 的触摸区域。它由 [CYLMoreListPopup] 绘制；对称栏改为显示「更多」面板。关闭时不显示。
      */
     internal val cyl_morePopup: CYLMoreListPopup by lazy { CYLMoreListPopup(context) }
 
@@ -754,9 +754,7 @@ open class CYLTabBarHostView @JvmOverloads constructor(context: Context, attrs: 
         if (folded.isEmpty()) return
         val rows = folded.map { CYLMoreListRow(it.item.accessibilityLabel ?: it.item.title ?: "") }
         cyl_morePopupTitles = rows.map { it.title }
-        // [EN] On a symmetric bar "More" looks selected while its list is open. [CN] 对称 TabBar 上，「更多」的列表打开期间「更多」显示为选中。
-        cyl_morePopup.show(rows, anchor, { position -> cyl_chooseFoldedTab(position) }, { bar.cyl_moreListOpen = false })
-        bar.cyl_moreListOpen = cyl_morePopup.isShowing && bar.cyl_keepsItemsSymmetric()
+        cyl_morePopup.show(rows, anchor, { position -> cyl_chooseFoldedTab(position) }, {})
     }
 
     /**

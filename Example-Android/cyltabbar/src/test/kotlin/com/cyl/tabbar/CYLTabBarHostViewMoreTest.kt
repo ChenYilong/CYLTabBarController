@@ -19,10 +19,10 @@ import org.robolectric.annotation.Config
 
 /**
  * [EN] "More" in the host view of React Native and Flutter (docs/PlusButton-Symmetry.md, "Work each platform needs"): the pages of a host are
- *      empty, so a tap on "More" opens a list of the folded tabs in a popup on the button, and a row reports the event a tap on that tab
- *      reports: `didSelectTab` with the app index. Before, a tap on "More" was dropped and the folded tabs were out of reach.
- * [CN] React Native 与 Flutter 宿主视图中的「更多」（docs/PlusButton-Symmetry.md，“Work each platform needs”）：宿主的页面是空白的，所以点击「更多」在按钮上弹出
- *      折叠 Tab 的列表，点击一行报告与点击该 Tab 相同的事件：下标为 App 下标的 `didSelectTab`。此前点击「更多」被丢弃，折叠的 Tab 无法到达。
+ *      empty, so a tap on "More" lists the folded tabs (the sheet of docs/More-Sheet.md on a symmetric bar, a popup on the button else),
+ *      and a row reports the event a tap on that tab reports: `didSelectTab` with the app index. Before, a tap on "More" was dropped and the folded tabs were out of reach.
+ * [CN] React Native 与 Flutter 宿主视图中的「更多」（docs/PlusButton-Symmetry.md，“Work each platform needs”）：宿主的页面是空白的，所以点击「更多」列出折叠的 Tab
+ *      （对称栏为 docs/More-Sheet.md 的面板，否则为按钮上的弹窗），点击一行报告与点击该 Tab 相同的事件：下标为 App 下标的 `didSelectTab`。此前点击「更多」被丢弃，折叠的 Tab 无法到达。
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34])
@@ -54,7 +54,6 @@ class CYLTabBarHostViewMoreTest {
         ),
     )
 
-    /** [EN] The remote configuration example: three tabs and a plus button with no index become one tab, the plus button and "More". [CN] 远程配置示例：三个 Tab 加 PlusButton（没有下标）变为一个 Tab、PlusButton 与「更多」。 */
     @Test
     fun aTapOnMoreOpensTheFoldedTabsAndARowReportsTheSameEventAsTheTab() = withActivity { activity ->
         val host = hostView(activity)
@@ -69,17 +68,39 @@ class CYLTabBarHostViewMoreTest {
 
         bar.cyl_moreButton!!.performClick()
         shadowOf(Looper.getMainLooper()).idle()
-        assertTrue("a list of the folded tabs is open on the button", host.cyl_morePopup.isShowing)
-        assertEquals(listOf("Message", "Me"), host.cyl_morePopupTitles)
+        assertTrue("the sheet of the folded tabs is open", controller.cyl_moreSheet.isShowing)
+        assertFalse("and no popup", host.cyl_morePopup.isShowing)
+        assertEquals(listOf("Message", "Me"), sheetTitles(controller))
         assertFalse("not the library's page, which has no room in a host", controller.cyl_isMoreSelected)
         assertTrue("and no event for the tap on More itself", events.isEmpty())
 
-        host.cyl_chooseFoldedTab(1)
+        sheetRows(controller)[1].performClick()
         shadowOf(Looper.getMainLooper()).idle()
         assertEquals("the event of a tap on the tab: its app index and identifier", listOf(2 to "me"), events)
         assertEquals(2, controller.selectedIndex)
         assertTrue("More shows the selection", bar.cyl_moreButton!!.isSelected)
-        assertFalse("the list is closed", host.cyl_morePopup.isShowing)
+        assertFalse("the sheet is closed", controller.cyl_moreSheet.isShowing)
+    }
+
+    /** [EN] The rows of the open sheet: the views that carry a description, in order. [CN] 打开的面板中的各行：按顺序带描述的视图。 */
+    private fun sheetRows(controller: CYLTabBarController): List<android.view.View> {
+        fun collect(view: android.view.View): List<android.view.View> =
+            if (view.contentDescription != null) listOf(view)
+            else (view as? ViewGroup)?.let { group -> (0 until group.childCount).flatMap { collect(group.getChildAt(it)) } }.orEmpty()
+        return controller.cyl_moreSheet.layerView?.let(::collect).orEmpty()
+    }
+
+    private fun sheetTitles(controller: CYLTabBarController) = sheetRows(controller).map { it.contentDescription.toString() }
+
+    private fun openSheet(activity: FragmentActivity, onSelect: (Int, String) -> Unit = { _, _ -> }): Pair<CYLTabBarHostView, CYLTabBarController> {
+        val host = hostView(activity)
+        host.didSelectTab = onSelect
+        host.configuration = configuration(activity, "Home", "Message", "Me")
+        val controller = waitForController(host)
+        controller.tabBar.cyl_moreButton!!.performClick()
+        shadowOf(Looper.getMainLooper()).idle()
+        assertTrue("the sheet is open", controller.cyl_moreSheet.isShowing)
+        return host to controller
     }
 
     private fun items(vararg titles: String) = titles.map { mapOf(CYLConstants.CYLTabBarItemTitle to it, CYLConstants.CYLTabBarItemIdentifier to it.lowercase()) }
@@ -126,10 +147,6 @@ class CYLTabBarHostViewMoreTest {
         }
     }
 
-    /**
-     * [EN] A row reads as the tab's accessibility label when it has one, else its title, as the rows of the library's own page do.
-     * [CN] 一行朗读 Tab 的无障碍标签，没有则朗读标题，与库自带页面的行相同。
-     */
     @Test
     fun aRowTakesTheAccessibilityLabelBeforeTheTitle() = withActivity { activity ->
         val host = hostView(activity)
@@ -147,9 +164,23 @@ class CYLTabBarHostViewMoreTest {
         val controller = waitForController(host)
         controller.tabBar.cyl_moreButton!!.performClick()
         shadowOf(Looper.getMainLooper()).idle()
-        assertEquals(listOf("Inbox", "Me"), host.cyl_morePopupTitles)
+        assertEquals(listOf("Inbox", "Me"), sheetTitles(controller))
+    }
+
+    @Test
+    fun aRowOfThePopupTakesTheAccessibilityLabelBeforeTheTitle() = withActivity { activity ->
+        val host = hostView(activity)
+        host.configuration = mapOf(
+            CYLConstants.CYLTabBarControllerTabBarItemsAttributes to items("A", "B", "C", "D", "E", "F").mapIndexed { index, tab ->
+                if (index != 4) tab else tab + (CYLConstants.CYLTabBarItemAccessibilityLabel to "Inbox")
+            },
+        )
+        val controller = waitForController(host)
+        controller.tabBar.cyl_moreButton!!.performClick()
+        shadowOf(Looper.getMainLooper()).idle()
+        assertEquals(listOf("Inbox", "F"), host.cyl_morePopupTitles)
         val adapter = popupOf(host).listView!!.adapter
-        assertEquals(listOf("Inbox", "Me"), (0 until adapter.count).map { adapter.getItem(it) })
+        assertEquals(listOf("Inbox", "F"), (0 until adapter.count).map { adapter.getItem(it) })
     }
 
     /**
@@ -174,7 +205,7 @@ class CYLTabBarHostViewMoreTest {
     private fun openList(activity: FragmentActivity, onSelect: (Int, String) -> Unit = { _, _ -> }): Pair<CYLTabBarHostView, CYLTabBarController> {
         val host = hostView(activity)
         host.didSelectTab = onSelect
-        host.configuration = configuration(activity, "Home", "Message", "Me")
+        host.configuration = mapOf(CYLConstants.CYLTabBarControllerTabBarItemsAttributes to items("Home", "Message", "Find", "Shop", "Video", "Me"))
         val controller = waitForController(host)
         controller.tabBar.cyl_moreButton!!.performClick()
         shadowOf(Looper.getMainLooper()).idle()
@@ -189,8 +220,8 @@ class CYLTabBarHostViewMoreTest {
         val (host, controller) = openList(activity) { index, identifier -> events += index to identifier }
         popupOf(host).performItemClick(1)
         shadowOf(Looper.getMainLooper()).idle()
-        assertEquals(listOf(2 to "me"), events)
-        assertEquals(2, controller.selectedIndex)
+        assertEquals(listOf(5 to "me"), events)
+        assertEquals(5, controller.selectedIndex)
         assertFalse(host.cyl_morePopup.isShowing)
     }
 
@@ -200,7 +231,7 @@ class CYLTabBarHostViewMoreTest {
         val (host, controller) = openList(activity)
         val popup = popupOf(host)
         val adapter = popup.listView!!.adapter
-        assertEquals(listOf("Message", "Me"), (0 until adapter.count).map { adapter.getItem(it) })
+        assertEquals(listOf("Video", "Me"), (0 until adapter.count).map { adapter.getItem(it) })
         assertTrue("the anchor is More", popup.anchorView === controller.tabBar.cyl_moreButton)
     }
 
@@ -211,6 +242,22 @@ class CYLTabBarHostViewMoreTest {
         host.configuration = null
         shadowOf(Looper.getMainLooper()).idle()
         assertFalse(host.cyl_morePopup.isShowing)
+    }
+
+    @Test
+    fun detachingTheHostClosesTheOpenSheet() = withActivity { activity ->
+        val (host, controller) = openSheet(activity)
+        (host.parent as ViewGroup).removeView(host)
+        shadowOf(Looper.getMainLooper()).idle()
+        assertFalse("the sheet goes with the host", controller.cyl_moreSheet.isShowing)
+    }
+
+    @Test
+    fun removingTheControllerClosesTheOpenSheet() = withActivity { activity ->
+        val (host, controller) = openSheet(activity)
+        host.configuration = null
+        shadowOf(Looper.getMainLooper()).idle()
+        assertFalse(controller.cyl_moreSheet.isShowing)
     }
 
     /** [EN] The data of a tab's long-press items becomes a card, a row reports `didSelectLongPressItem`; the supplier of the host wins. [CN] Tab 的长按 items 数据生成卡片，选中某一行报告 `didSelectLongPressItem`；宿主的提供方法优先。 */
@@ -254,27 +301,27 @@ class CYLTabBarHostViewMoreTest {
             assertEquals(3, controller.tabBar.cyl_visibleTabCount)
             controller.tabBar.cyl_moreButton!!.performClick()
             shadowOf(Looper.getMainLooper()).idle()
-            host.cyl_chooseFoldedTab(row)
+            sheetRows(controller)[row].performClick()
             shadowOf(Looper.getMainLooper()).idle()
             assertEquals(listOf(3 + row), events)
         }
     }
 
     /**
-     * [EN] A tap on "More" of a symmetric bar in a host selects nothing and tells the app nothing; "More" looks selected while its list is open, and
-     *      the tab that was selected keeps its look; closing the list gives the look back.
-     * [CN] 宿主中对称 TabBar 的「更多」被点击时不选中任何项，也不向 App 报告任何事件；其列表打开期间「更多」显示为选中，原先选中的 Tab 保持其外观；关闭列表后恢复。
+     * [EN] A tap on "More" of a symmetric bar in a host selects nothing and tells the app nothing; the sheet covers the bar, so no
+     *      selected look is held on "More" and the selected tab keeps its own.
+     * [CN] 宿主中对称 TabBar 的「更多」被点击时不选中任何项，也不向 App 报告任何事件；面板盖住 TabBar，因此「更多」不保持选中外观，原先选中的 Tab 保持其外观。
      */
     @Test
-    fun aTapOnMoreOfASymmetricBarSelectsNothingAndMoreLooksSelectedWhileItsListIsOpen() = withActivity { activity ->
-        val (host, controller) = openList(activity) { _, _ -> throw AssertionError("the tap on More reports nothing") }
+    fun aTapOnMoreOfASymmetricBarSelectsNothingAndHoldsNoSelectedLook() = withActivity { activity ->
+        val (_, controller) = openSheet(activity) { _, _ -> throw AssertionError("the tap on More reports nothing") }
         val bar = controller.tabBar
         assertEquals("nothing is selected by the tap", 0, controller.selectedIndex)
-        assertTrue("More looks selected while its list is open", bar.cyl_moreButton!!.isSelected)
+        assertFalse(bar.cyl_moreButton!!.isSelected)
         assertTrue("and the current tab keeps its look", bar.tabBarButtonArray[0].isSelected)
-        host.cyl_morePopup.dismiss()
+        controller.cyl_moreSheet.dismiss()
         shadowOf(Looper.getMainLooper()).idle()
-        assertFalse("the look goes with the list", bar.cyl_moreButton!!.isSelected)
+        assertFalse(bar.cyl_moreButton!!.isSelected)
         assertTrue(bar.tabBarButtonArray[0].isSelected)
         assertEquals(0, controller.selectedIndex)
     }
@@ -304,10 +351,9 @@ class CYLTabBarHostViewMoreTest {
 
     /**
      * [EN] A long press on "More" fires the controller's callbacks with the More control (index -1) but the host reports it neither as a tab
-     *      nor as the plus button, which has index -1 too. A tab is still reported. As built, to change when the Android More sheet
-     *      lands (a long press on More will then open the card of the folded tabs).
-     * [CN] 长按「更多」会以「更多」控件（下标 -1）触发控制器的回调，但 Host 既不把它报告为 Tab，也不报告为同样下标为 -1 的 PlusButton。Tab 仍照常报告。当前如此，
-     *      Android 的「更多」Sheet 上线后会改变（届时长按「更多」将打开折叠 Tab 的卡片）。
+     *      nor as the plus button, which has index -1 too; on a symmetric bar it opens the card of the folded tabs. A tab is still reported.
+     * [CN] 长按「更多」会以「更多」控件（下标 -1）触发控制器的回调，但 Host 既不把它报告为 Tab，也不报告为同样下标为 -1 的 PlusButton；对称栏上它打开折叠 Tab 的卡片。
+     *      Tab 仍照常报告。
      */
     @Test
     fun aLongPressOnMoreIsReportedNeitherAsATabNorAsThePlusButton() = withActivity { activity ->
@@ -318,16 +364,16 @@ class CYLTabBarHostViewMoreTest {
         val controller = waitForController(host)
         controller.cyl_moreButtonLongPressed(controller.tabBar.cyl_moreButton!!)
         assertTrue("nothing for More", reported.isEmpty())
+        assertTrue("the card of the folded tabs", controller.cyl_isTabCardShowing)
         controller.cyl_tabButtonLongPressed(controller.tabBar.tabBarButtonArray[0])
         assertEquals(listOf(Triple(0, "home", "Home")), reported)
     }
 
     /**
-     * [EN] As built until the Android More sheet lands: a hold on "More" of a host bar opens no list, whether the bar keeps symmetric or not
-     *      (no plus button): nothing is reported, nothing is selected, and the lift is no tap. On the bar that is not symmetric this is the
-     *      previous release's hold; on the symmetric one the hold belongs to the library's long press of "More".
-     * [CN] 以现状为准，直到 Android 的 More 面板上线：按住宿主 TabBar 的「更多」不会打开列表，无论 TabBar 是否对称（没有 PlusButton）：不报告任何东西、
-     *      不选中任何东西，抬起也不是点击。不对称的 TabBar 上这是上一个版本的按住；对称的 TabBar 上，按住属于库对「更多」的长按。
+     * [EN] A hold on "More" of a host bar opens no list, symmetric or not (no plus button): nothing is reported, nothing is selected, and
+     *      the lift is no tap. The symmetric bar shows the card of the folded tabs; the other one is the previous release's hold.
+     * [CN] 按住宿主 TabBar 的「更多」不会打开列表，无论 TabBar 是否对称（没有 PlusButton）：不报告任何东西、不选中任何东西，抬起也不是点击。
+     *      对称的 TabBar 显示折叠 Tab 的卡片；另一种是上一个版本的按住。
      */
     @Test
     fun aHoldOnMoreOpensNoListInAHostWhetherTheBarIsSymmetricOrNot() {
@@ -345,7 +391,8 @@ class CYLTabBarHostViewMoreTest {
             idleFor(700)
             touch(more, android.view.MotionEvent.ACTION_UP)
             settle()
-            assertFalse("symmetric=$symmetric: no list", host.cyl_morePopup.isShowing)
+            assertFalse("symmetric=$symmetric: no list", host.cyl_morePopup.isShowing || controller.cyl_moreSheet.isShowing)
+            assertEquals("symmetric=$symmetric: the card only on the symmetric bar", symmetric, controller.cyl_isTabCardShowing)
             assertTrue("symmetric=$symmetric: nothing reported", reported.isEmpty() && events.isEmpty())
             assertFalse("symmetric=$symmetric: nothing selected", controller.cyl_isMoreSelected)
             assertEquals("symmetric=$symmetric", 0, controller.selectedIndex)

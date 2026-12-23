@@ -5,6 +5,10 @@
     <string name="cyl_plus_button">Buton plus</string>
     <string name="cyl_more">Mai multe</string>
     <string name="cyl_tab_card_menu">Meniu</string>
+    <string name="cyl_more_sheet_explainer">Trageți de mânere pentru a schimba ordinea. Rândurile de deasupra liniei ocupă locurile din bară.</string>
+    <string name="cyl_more_sheet_not_in_bar">Nu este în bară</string>
+    <string name="cyl_more_sheet_pinned">Fixat</string>
+    <string name="cyl_more_sheet_restore">Restabilește ordinea</string>
     <string name="cyl_memory_warning_title">Simulează avertisment de memorie</string>
     <string name="cyl_memory_warning_detail">Descarcă filele neselectate; se reîncarcă la selectare</string>
     <string name="cyl_memory_warning_alert_title">Avertisment de memorie</string>

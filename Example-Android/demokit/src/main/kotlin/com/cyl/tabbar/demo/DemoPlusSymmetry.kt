@@ -146,6 +146,8 @@ class DemoPlusSymmetryActivity : AppCompatActivity() {
         val pages = (0 until tabs).map { TextPageFragment.newInstance(DemoTabs.titles[it % 4] + " ${it + 1}") }
         val made = CYLTabBarController(this, pages, DemoTabs.attributes(this, tabs), DemoTabBarStyle.styleType(this), CONTEXT)
         controller = made
+        // [EN] A tap on "More" opens the sheet to reorder the tabs; this page keeps its own stored order. [CN] 点击“更多”弹出排序 Tab 的面板；本页面单独保存顺序。
+        made.cyl_tabOrderStorageKey = "cyl.tabOrder.symmetryDemo"
         // [EN] A long press opens the tab card (docs/Tab-Card.md) with the shared demo rows: tab 1 `row1`; tab 2 `row1` (with an unread dot) and `row2`;
         //      tab 3 `row1`, `row2` (no icon), `row3` (with a dot), `row4` and `create` ("New item", kind create); the plus button `row1` and `create`.
         //      A chosen row shows in the summary.

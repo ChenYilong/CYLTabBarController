@@ -254,11 +254,11 @@ class CYLTabCardDeliveryTest {
     // MARK: - 6 Long press on More and on the plus button 长按「更多」与 PlusButton
 
     /**
-     * [EN] A long press on More fires the callbacks with the More control, opens no card, and its lift does not tap More. As built, to change when the Android More sheet lands (the long press will then open the folded-tab card).
-     * [CN] 长按「更多」以「更多」控件触发回调，不打开卡片，其抬起也不会点击「更多」。当前如此，「更多」Sheet 上线后会改变（届时长按将打开折叠 Tab 的卡片）。
+     * [EN] A long press on More fires the callbacks with the More control, opens the card of the folded tabs, and its lift does not tap More.
+     * [CN] 长按「更多」以「更多」控件触发回调，打开折叠 Tab 的卡片，其抬起不会点击「更多」。
      */
     @Test
-    fun aLongPressOnMoreFiresTheCallbacksWithTheMoreControlOpensNoCardAndItsLiftDoesNotOpenOne() = withActivity { activity ->
+    fun aLongPressOnMoreFiresTheCallbacksWithTheMoreControlOpensTheCardAndItsLiftIsNoTap() = withActivity { activity ->
         val built = open(activity)
         try {
             val controller = built.controller
@@ -274,7 +274,8 @@ class CYLTabCardDeliveryTest {
             assertEquals("the callbacks fire, with the More control", listOf<Any>(more, "delegate"), heard)
             assertEquals("its index is -1", -1, more.index)
             assertEquals("no rows are asked for", 0, asked)
-            assertFalse("no card, and the lift is no tap on More", controller.cyl_isTabCardShowing)
+            assertTrue("the card of the folded tabs stays after the lift", controller.cyl_isTabCardShowing)
+            assertFalse("and the lift is no tap on More", controller.cyl_moreSheet.isShowing || controller.cyl_isMoreSelected)
             assertEquals(0, controller.selectedIndex)
         } finally {
             built.close()
@@ -405,7 +406,8 @@ class CYLTabCardDeliveryTest {
             assertFalse("and opens no card", controller.cyl_isTabCardShowing)
             controller.tabBar.cyl_moreButton!!.performClick()
             idle()
-            assertTrue("the More button opens the library's page, and no card", controller.cyl_isMoreSelected && !controller.cyl_isTabCardShowing)
+            assertTrue("the More button opens the sheet, and no card", controller.cyl_moreSheet.isShowing && !controller.cyl_isTabCardShowing)
+            assertFalse("and selects nothing", controller.cyl_isMoreSelected)
         } finally {
             built.close()
         }

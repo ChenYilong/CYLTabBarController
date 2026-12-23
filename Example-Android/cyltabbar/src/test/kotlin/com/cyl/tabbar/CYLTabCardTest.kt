@@ -77,9 +77,9 @@ class CYLTabCardTest {
     // MARK: - More 更多
 
     /**
-     * [EN] A tap on "More" opens no card, however the bar is built (symmetric or not, with or without a plus button): it is the library's
-     *      page, as before the card. The card opens only from a long press on a tab or on the plus button.
-     * [CN] 点击「更多」不会打开卡片，无论 TabBar 如何构成（对称与否、有无 PlusButton）：它是库自带的页面，与有卡片之前相同。卡片只由长按 Tab 或 PlusButton 打开。
+     * [EN] A tap on "More" opens no card, however the bar is built: on a symmetric bar with a plus button it is the sheet, which selects
+     *      nothing; otherwise the library's page, as before. A card opens only from a long press.
+     * [CN] 点击「更多」不会打开卡片，无论 TabBar 如何构成：带 PlusButton 的对称栏上是面板，不选中任何项；否则是库自带的页面，与之前相同。卡片只由长按打开。
      */
     @Test
     fun aTapOnMoreOpensNoCardWhateverTheBar() = withActivity { activity ->
@@ -91,7 +91,9 @@ class CYLTabCardTest {
                 controller.tabBar.cyl_moreButton!!.performClick()
                 idle()
                 assertFalse("no card, symmetric=$symmetric", controller.cyl_isTabCardShowing)
-                assertTrue("the library's page, symmetric=$symmetric", controller.cyl_isMoreSelected)
+                assertEquals("the sheet on the symmetric bar, symmetric=$symmetric", symmetric, controller.cyl_moreSheet.isShowing)
+                assertEquals("the library's page on the other, symmetric=$symmetric", !symmetric, controller.cyl_isMoreSelected)
+                controller.cyl_moreSheet.dismiss()
             } finally {
                 built.close()
             }
@@ -252,11 +254,11 @@ class CYLTabCardTest {
     }
 
     /**
-     * [EN] A long press on More asks for no rows and opens no card. As built, to change when the Android More sheet lands (the long press will then open the folded-tab card).
-     * [CN] 长按「更多」不询问各行，也不打开卡片。当前如此，「更多」Sheet 上线后会改变（届时长按将打开折叠 Tab 的卡片）。
+     * [EN] A long press on More asks for no rows: it opens the card of the folded tabs.
+     * [CN] 长按「更多」不询问各行：打开折叠 Tab 的卡片。
      */
     @Test
-    fun aLongPressOnMoreAsksForNoRowsAndOpensNoCard() = withActivity { activity ->
+    fun aLongPressOnMoreAsksForNoRowsAndOpensTheCardOfTheFoldedTabs() = withActivity { activity ->
         val built = open(activity)
         try {
             val controller = built.controller
@@ -268,7 +270,7 @@ class CYLTabCardTest {
             touch(more, MotionEvent.ACTION_UP)
             settle()
             assertEquals(0, asked)
-            assertFalse(controller.cyl_isTabCardShowing)
+            assertTrue(controller.cyl_isTabCardShowing)
         } finally {
             built.close()
         }

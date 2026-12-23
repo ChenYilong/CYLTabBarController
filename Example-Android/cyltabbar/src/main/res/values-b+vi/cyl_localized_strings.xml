@@ -5,6 +5,10 @@
     <string name="cyl_plus_button">Nút cộng</string>
     <string name="cyl_more">Thêm</string>
     <string name="cyl_tab_card_menu">Menu</string>
+    <string name="cyl_more_sheet_explainer">Kéo tay cầm để đổi thứ tự. Các hàng phía trên đường kẻ chiếm chỗ trên thanh.</string>
+    <string name="cyl_more_sheet_not_in_bar">Không có trên thanh</string>
+    <string name="cyl_more_sheet_pinned">Đã ghim</string>
+    <string name="cyl_more_sheet_restore">Khôi phục thứ tự</string>
     <string name="cyl_memory_warning_title">Mô phỏng cảnh báo bộ nhớ</string>
     <string name="cyl_memory_warning_detail">Giải phóng các tab chưa chọn; tải lại khi được chọn</string>
     <string name="cyl_memory_warning_alert_title">Cảnh báo bộ nhớ</string>

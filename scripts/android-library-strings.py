@@ -28,6 +28,11 @@ STRINGS = {
     'cyl_plus_button': '加号按钮',
     'cyl_more': '更多',
     'cyl_tab_card_menu': '菜单',
+    # [EN] The More sheet (docs/More-Sheet.md, "Strings"). [CN] 「更多」面板（docs/More-Sheet.md「Strings」）。
+    'cyl_more_sheet_explainer': '拖动手柄调整顺序，线以上的行占用标签栏的位置。',
+    'cyl_more_sheet_not_in_bar': '未显示在标签栏',
+    'cyl_more_sheet_pinned': '已固定',
+    'cyl_more_sheet_restore': '还原顺序',
     'cyl_badge_new_lowercase': 'new',
     'cyl_badge_new_uppercase': 'NEW',
     'cyl_memory_warning_title': '模拟内存警告',

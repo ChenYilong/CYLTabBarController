@@ -52,9 +52,11 @@ internal object CYLMoreSheetOrder {
     fun decodeRaw(raw: String?, current: List<String>, locked: Int): List<String> = decode(parse(raw), current, locked)
 
     /**
-     * [EN] The entries of a JSON array, or null for anything else. Read by the strict reader: `org.json` also accepts unquoted
-     *      words, single quotes, `;` and comments, which the other platforms treat as unreadable.
-     * [CN] JSON 数组的各项；其他内容返回 null。使用严格模式读取：`org.json` 还接受无引号单词、单引号、`;` 与注释，而其他平台视其为不可读。
+     * [EN] The entries of a stored array, or null when Android's strict `JsonReader` cannot read it. It is stricter than
+     *      `org.json` (no unquoted words, single quotes or comments) but not a full JSON validator: some texts that are not JSON,
+     *      such as `NULL` or an unknown escape, are still read.
+     * [CN] 存储数组的各项；Android 严格模式的 `JsonReader` 无法读取时返回 null。它比 `org.json` 严格（不接受无引号单词、单引号与注释），
+     *      但并非完整的 JSON 校验器：某些不是 JSON 的文本（如 `NULL` 或未知转义）仍会被读取。
      */
     fun parse(raw: String?): List<Any?>? {
         if (raw == null) return null
@@ -76,7 +78,9 @@ internal object CYLMoreSheetOrder {
             }
         } catch (e: IOException) {
             null
-        } catch (e: IllegalStateException) {
+        } catch (e: RuntimeException) {
+            // [EN] The reader also throws NumberFormatException (a bad \u escape) and index errors (a trailing "/").
+            // [CN] 读取器还会抛出 NumberFormatException（错误的 \u 转义）与下标越界（末尾的 "/"）。
             null
         }
     }

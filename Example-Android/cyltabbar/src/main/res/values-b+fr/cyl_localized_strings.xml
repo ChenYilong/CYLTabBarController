@@ -5,6 +5,10 @@
     <string name="cyl_plus_button">Bouton plus</string>
     <string name="cyl_more">Plus</string>
     <string name="cyl_tab_card_menu">Menu</string>
+    <string name="cyl_more_sheet_explainer">Faites glisser les poignées pour changer l’ordre. Les lignes au-dessus du trait occupent les places de la barre.</string>
+    <string name="cyl_more_sheet_not_in_bar">Hors de la barre</string>
+    <string name="cyl_more_sheet_pinned">Épinglé</string>
+    <string name="cyl_more_sheet_restore">Rétablir l’ordre</string>
     <string name="cyl_memory_warning_title">Simuler un avertissement mémoire</string>
     <string name="cyl_memory_warning_detail">Décharge les onglets non sélectionnés ; rechargés à la sélection</string>
     <string name="cyl_memory_warning_alert_title">Avertissement mémoire</string>

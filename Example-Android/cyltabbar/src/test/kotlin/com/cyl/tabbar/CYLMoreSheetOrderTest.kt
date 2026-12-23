@@ -11,8 +11,8 @@ import org.robolectric.annotation.Config
 
 /**
  * [EN] The tab order model against docs/More-Sheet-Cases.json, read by path (every group, the same checks as
- *      docs/More-Sheet-Cases.check.js), and the store with a fake reader and writer.
- * [CN] 按 docs/More-Sheet-Cases.json（按路径读取）检查 Tab 顺序模型（每一组，与 docs/More-Sheet-Cases.check.js 的检查相同），
+ *      docs/More-Sheet-Cases.check.js; an object or a number as `saved` reaches `decode` as null), and the store with a fake reader and writer.
+ * [CN] 按 docs/More-Sheet-Cases.json（按路径读取）检查 Tab 顺序模型（每一组，与 docs/More-Sheet-Cases.check.js 的检查相同；对象或数字形式的 `saved` 以 null 传给 `decode`），
  *      并用假读写检查存储。
  */
 @RunWith(RobolectricTestRunner::class)
@@ -183,6 +183,14 @@ class CYLMoreSheetOrderTest {
     fun textThatOnlyALenientParserAcceptsGivesTheAppsOrder() {
         for (raw in listOf("[B,A]", "['B','A']", "[\"B\";\"A\"]", "[\"B\",\"A\"] x", "/* */[\"B\",\"A\"]")) {
             assertEquals(raw, listOf("A", "B"), CYLMoreSheetOrder.decodeRaw(raw, listOf("A", "B"), 0))
+        }
+    }
+
+    @Test
+    fun textTheReaderThrowsOnGivesTheAppsOrder() {
+        for (raw in listOf("""["\uZZZZ","B"]""", """["B","A"]/""", """["B","A",/""")) {
+            assertEquals(raw, listOf("A", "B"), CYLMoreSheetOrder.decodeRaw(raw, listOf("A", "B"), 0))
+            assertNull(raw, CYLTabOrderStore(read = { raw }, write = { _, _ -> }).savedOrder("k"))
         }
     }
 

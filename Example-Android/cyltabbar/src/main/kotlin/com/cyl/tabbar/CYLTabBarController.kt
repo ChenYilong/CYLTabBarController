@@ -857,7 +857,7 @@ open class CYLTabBarController(val activity: FragmentActivity) {
         set(value) {
             if (field == value) return
             field = value
-            cyl_refreshTabOrder()
+            if (value.isNullOrEmpty()) cyl_moreSheetInstance?.discard() else cyl_refreshTabOrder()
         }
 
     /**
@@ -868,7 +868,9 @@ open class CYLTabBarController(val activity: FragmentActivity) {
 
     private val cyl_tabOrderStore by lazy {
         val preferences = activity.getSharedPreferences("cyl_tab_order", android.content.Context.MODE_PRIVATE)
-        CYLTabOrderStore({ preferences.getString(it, null) }, { key, text -> preferences.edit().putString(key, text).apply() })
+        // [EN] A value of another type under the key is no saved order, as on iOS. [CN] 键下是其他类型的值时视为没有存储的顺序，与 iOS 一致。
+        val read = { key: String -> try { preferences.getString(key, null) } catch (e: ClassCastException) { null } }
+        CYLTabOrderStore(read, { key, text -> preferences.edit().putString(key, text).apply() })
     }
 
     /** [EN] The tabs in the order the app set them. [CN] App 设置时的 Tab 顺序。 */
@@ -945,6 +947,7 @@ open class CYLTabBarController(val activity: FragmentActivity) {
     /** [EN] The switch or the key changed. [CN] 开关或键发生变化。 */
     private fun cyl_refreshTabOrder() {
         if (viewControllers.isEmpty()) return
+        cyl_moreSheetInstance?.discard()
         val target = cyl_orderedTabs(viewControllers, tabBarItemsAttributes)
         // [EN] Without the library's "More" a stored order is left alone. [CN] 没有库的「更多」时不应用存储的顺序。
         cyl_moveTabs(if (tabBar.cyl_keepsItemsSymmetric()) target else cyl_appTabs)
@@ -979,6 +982,11 @@ open class CYLTabBarController(val activity: FragmentActivity) {
      * [CN] 清除存储的顺序并显示 App 自己的顺序。仅当曾存储过顺序或栏上显示其他顺序时上报一次。
      */
     fun cyl_resetTabOrder() {
+        // [EN] With the sheet open it applies after the sheet closes. [CN] 面板打开时，关闭后再执行。
+        if (cyl_moreSheetInstance?.isShowing == true) {
+            cyl_resetsAfterSheet = true
+            return
+        }
         val stored = cyl_tabOrderStore.savedOrder(cyl_tabOrderStorageKey) != null
         val moved = viewControllers != cyl_appTabs && cyl_appTabs.size == viewControllers.size
         if (!stored && !moved) return
@@ -999,6 +1007,7 @@ open class CYLTabBarController(val activity: FragmentActivity) {
      * [CN] [setViewControllers]，库重新设置相同 Tab 时也走这里（`byApp` 为 false：App 的顺序不变）。在构建任何内容之前应用存储的顺序，过程中不会显示其他页面。
      */
     private fun cyl_setTabs(tabs: List<Fragment>, attributes: List<Map<String, Any?>>, byApp: Boolean) {
+        cyl_moreSheetInstance?.discard()
         val shown = this.viewControllers
         val selected = selectedViewController
         val replaced = shown.indices.filter { shown.size == tabs.size && shown[it] !== tabs[it] }
@@ -1167,15 +1176,35 @@ open class CYLTabBarController(val activity: FragmentActivity) {
         cyl_didLongPressControlBlock != null || cyl_tabBarItemGestureHandler != null || cyl_itemsForLongPressControlBlock != null || delegate != null
 
     /**
-     * [EN] A long press on "More" of a symmetric bar with a listener: the callbacks fire with the "More" button as the control (index -1, no
-     *      view controller; the item gesture receivers and the delegate hear it too), no card opens and no rows are asked for; the lift that
-     *      follows does not tap "More". On a bar where "More" takes no part (not symmetric, or nobody listens) the hold does nothing, as in the
-     *      previous release. As built, to change when the Android More sheet lands (the long press will then open the folded-tab card).
-     * [CN] 长按对称且有监听者的 TabBar 上的「更多」：以「更多」按钮为控件触发回调（下标 -1，没有 view controller；Item 手势接收者与代理也会收到），不打开卡片，
-     *      也不询问各行；随后的抬起不会点击「更多」。「更多」不参与的 TabBar（不对称，或没有监听者）上，按住什么也不做，与上一个版本相同。当前如此，
-     *      Android 的「更多」Sheet 上线后会改变（届时长按将打开折叠 Tab 的卡片）。
+     * [EN] A long press on the library "More": the callbacks fire, then the card of the folded tabs opens (docs/Tab-Card.md). Nothing
+     *      is selected by the hold or its lift, and no sheet opens.
+     * [CN] 长按库的「更多」：回调照常触发，然后打开折叠 Tab 的卡片（docs/Tab-Card.md）。按住与抬起都不选中任何项，也不弹出面板。
      */
-    internal fun cyl_moreButtonLongPressed(button: CYLTabBarItemButton) = cyl_fireLongPressCallbacks(button, null)
+    internal fun cyl_moreButtonLongPressed(button: CYLTabBarItemButton) {
+        cyl_fireLongPressCallbacks(button, null)
+        if (!tabBar.cyl_keepsItemsSymmetric() || cyl_moreSheetInstance?.isShowing == true) return
+        if (cyl_card.isShowing) { cyl_card.dismiss(); return }
+        val folded = tabBar.tabBarButtonArray.drop(tabBar.cyl_visibleTabCount)
+        if (folded.isEmpty()) return
+        val identifiers = cyl_tabBarItemIdentifiers
+        val pages = folded.map { viewControllers.getOrNull(it.index) }
+        val rows = folded.map { tab ->
+            val item = tab.item
+            CYLTabCardRow(
+                CYLTabCardItem(identifiers.getOrNull(tab.index) ?: tab.index.toString(), item.title ?: item.accessibilityLabel ?: "", item.image,
+                    showsUnreadDot = tab.cylIsShowBadge(), isEnabled = item.isEnabled),
+                checked = tab.index == selectedIndex && !tabBar.plusButtonActive,
+            )
+        }
+        val shown = cyl_card.show(
+            rows, button, cyl_cardHoles(), tabBar.cyl_cardColors(), tabBar.cyl_isRightToLeftLayout,
+            { position -> pages.getOrNull(position)?.let { cyl_selectFoldedTab(it) } },
+            { tabBar.cyl_moreCardOpen = false },
+        )
+        // [EN] "More" looks selected while its card is open. [CN] 卡片打开期间「更多」显示为选中。
+        tabBar.cyl_moreCardOpen = shown
+        if (shown) cyl_playCardOpenHaptic()
+    }
 
     /**
      * [EN] A long press on the plus button: the callbacks fire with the plus button as the control (no view controller), then the rows are asked for
@@ -1354,12 +1383,109 @@ open class CYLTabBarController(val activity: FragmentActivity) {
         }
     }
 
+    // MARK: - The More sheet (docs/More-Sheet.md) 「更多」面板
+
+    private var cyl_moreSheetInstance: CYLMoreSheet? = null
+
+    /** [EN] The sheet, for tests. [CN] 面板，供测试使用。 */
+    internal val cyl_moreSheet: CYLMoreSheet get() = cyl_moreSheetInstance ?: CYLMoreSheet(activity).also { cyl_moreSheetInstance = it }
+
+    /** [EN] The bar left the window: the sheet goes without applying anything. [CN] 栏离开了窗口：直接移除面板，不应用任何内容。 */
+    internal fun cyl_discardMoreSheet() {
+        cyl_moreSheetInstance?.discard()
+    }
+
+    private var cyl_resetsAfterSheet = false
+
+    /**
+     * [EN] The sheet of a tap on the library "More". It selects and reports nothing. Nothing opens while the card or the sheet is
+     *      up (the lift after a long press on "More" arrives with the card shown).
+     * [CN] 点击库的「更多」弹出的面板。不选中、不上报任何内容。卡片或面板显示时不打开（长按「更多」后的抬起发生在卡片显示时）。
+     */
+    internal fun cyl_presentMoreSheet(): Boolean {
+        if (cyl_tabCard?.isShowing == true || cyl_moreSheetInstance?.isShowing == true) return false
+        if (!tabBar.cyl_keepsItemsSymmetric()) return false
+        // [EN] Another bar with this key may have saved a newer order: show it first, so a move here does not overwrite it.
+        // [CN] 使用同一键的另一个栏可能保存了更新的顺序：先显示它，避免在此的移动将其覆盖。
+        if (!cyl_tabOrderStorageKey.isNullOrEmpty()) cyl_moveTabs(cyl_orderedTabs(viewControllers, tabBarItemsAttributes))
+        val tabs = viewControllers
+        val slots = tabBar.cyl_visibleTabCount
+        val identifiers = cyl_explicitIdentifiers(tabBarItemsAttributes, tabs.size)
+        val reorderable = cyl_moreSheetReorderingEnabled && !cyl_keepsAppTabOrder && CYLMoreSheetOrder.eligible(identifiers) &&
+            cyl_appTabs.size == tabs.size && cyl_appTabs.toSet() == tabs.toSet()
+        if (!reorderable) android.util.Log.d("CYLTabBarController", "The More sheet cannot reorder: reordering is off or a tab lacks its own identifier.")
+        fun entry(index: Int): CYLMoreSheetEntry {
+            val button = tabBar.cyl_tabBarButtonWithTabIndex(index)
+            val item = tabBarItems[index]
+            val badge = button?.cylBadgeState?.badge?.takeIf { button.cylIsShowBadge() }
+            return CYLMoreSheetEntry(item.accessibilityLabel ?: item.title ?: "", item.image, badge != null, badge?.contentDescription, index == selectedIndex && !tabBar.plusButtonActive)
+        }
+        val folded = tabs.drop(slots)
+        val content = if (!reorderable) {
+            CYLMoreSheetContent((slots until tabs.size).map(::entry))
+        } else {
+            val byTab = identifiers.filterNotNull()
+            CYLMoreSheetContent(tabs.indices.map(::entry), byTab, cyl_appTabs.map { byTab[tabs.indexOf(it)] }, slots, CYLMoreSheetOrder.effectiveLocked(1, slots, tabs.size))
+        }
+        cyl_resetsAfterSheet = false
+        val rtl = tabBar.layoutDirection == View.LAYOUT_DIRECTION_RTL
+        return cyl_moreSheet.show(content, rtl, CYLUserInterface.isDark(tabBar), { before, order -> cyl_didMoveTabs(before, order, content.current) }, onFinish = { order, chosen, position ->
+            val page = when {
+                chosen != null -> tabs.getOrNull(identifiers.indexOf(chosen))
+                position != null -> folded.getOrNull(position)
+                else -> null
+            }
+            // [EN] The new order first, also when no row was chosen. [CN] 先应用新顺序，未选行时也一样。
+            if (cyl_resetsAfterSheet) {
+                cyl_resetsAfterSheet = false
+                cyl_resetTabOrder()
+            } else if (order != null) {
+                cyl_applyTabOrder(order)
+            }
+            if (page != null && (page !== selectedViewController || cyl_isMoreSelected)) cyl_selectFoldedTab(page)
+        }, onDiscard = { cyl_sheetDiscarded() })
+    }
+
+    /** [EN] A sheet removed without finishing still runs the reset asked for while it was open. [CN] 未经结束步骤移除的面板，仍执行其打开期间请求的还原。 */
+    private fun cyl_sheetDiscarded() {
+        if (!cyl_resetsAfterSheet) return
+        cyl_resetsAfterSheet = false
+        // [EN] Posted: the tabs or the views are being replaced now. [CN] 延后执行：此刻正在替换 Tab 或视图。
+        android.os.Handler(android.os.Looper.getMainLooper()).post {
+            if (!activity.isDestroyed) cyl_resetTabOrder() else cyl_tabOrderStore.save(emptyList(), emptyList(), cyl_tabOrderStorageKey)
+        }
+    }
+
+    /** [EN] A row of the sheet: login, custom action, `shouldSelect`, selection, `didSelect`; no `didSelectControl`. [CN] 面板中的一行：登录检查、自定义动作、`shouldSelect`、选中、`didSelect`；不回调 `didSelectControl`。 */
+    private fun cyl_selectFoldedTab(page: Fragment) {
+        if (page !in viewControllers) return
+        val delegate = delegate
+        // [EN] In the order of docs/More-Sheet.md, "Choosing a row": login first. [CN] 按 docs/More-Sheet.md「Choosing a row」的顺序：先检查登录。
+        val select = select@{
+            if (delegate?.tabBarController_shouldPerformCustomActionForViewController(this, page) ?: cyl_isCustomActionTabViewController(page)) {
+                cyl_customActionBlock?.invoke(this, page) ?: delegate?.tabBarController_performCustomActionForViewController(this, page)
+                return@select
+            }
+            if (delegate?.tabBarController_shouldSelectViewController(this, page) == false) return@select
+            val index = viewControllers.indexOf(page)
+            if (index >= 0) {
+                selectedIndex = index
+                cyl_playTabButtonTapFeedback()
+                delegate?.tabBarController_didSelectViewController(this, page)
+            }
+        }
+        if (cyl_interceptLoginIfNeededForViewController(page) { loggedIn -> if (loggedIn) select() }) return
+        select()
+    }
+
     /**
      * [EN] A tap on "More": its list, as UIKit's More tab. [CN] 点击「更多」：显示其列表，与 UIKit 的 More Tab 一致。
      */
     internal fun cyl_moreButtonTapped(button: CYLTabBarItemButton) {
         // [EN] A tap on "More" while a card is open only closes the card. [CN] 卡片打开时点击「更多」只会关闭卡片。
         if (cyl_tabCard?.isShowing == true) { cyl_tabCard?.dismiss(); return }
+        // [EN] The library's own "More" (symmetric bar with a plus button) shows the sheet and selects nothing. [CN] 库自己的「更多」（带 PlusButton 的对称栏）弹出面板，不选中任何项。
+        if (tabBar.cyl_keepsItemsSymmetric()) { cyl_presentMoreSheet(); return }
         val more = cyl_moreViewController
         if (delegate?.tabBarController_shouldSelectViewController(this, more) == false) return
         cyl_isMoreSelected = true

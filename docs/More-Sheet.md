@@ -342,7 +342,8 @@ explicit identifier. Also open: the texts above.
 |:---|:---|
 | iOS | built, unverified until the simulator steps run |
 | React Native and Flutter on iOS | plain list, reordering off; unverified |
-| Android, React Native and Flutter on Android | planned, follow iOS |
+| Android | order, sheet and long-press card written; accessibility move actions not yet; unverified |
+| React Native and Flutter on Android | plain list, reordering off; unverified |
 | HarmonyOS | planned, follow iOS |
 | Mini Program | wired into the bar (tap on "More"), with storage, the two properties and `resetTabOrder()`; nothing ran in the simulator or on a device, unverified |
 

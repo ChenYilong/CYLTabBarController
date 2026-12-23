@@ -5,6 +5,10 @@
     <string name="cyl_plus_button">Przycisk plus</string>
     <string name="cyl_more">Więcej</string>
     <string name="cyl_tab_card_menu">Menu</string>
+    <string name="cyl_more_sheet_explainer">Przeciągaj uchwyty, aby zmienić kolejność. Wiersze nad linią zajmują miejsca na pasku.</string>
+    <string name="cyl_more_sheet_not_in_bar">Poza paskiem</string>
+    <string name="cyl_more_sheet_pinned">Przypięte</string>
+    <string name="cyl_more_sheet_restore">Przywróć kolejność</string>
     <string name="cyl_memory_warning_title">Symuluj ostrzeżenie o pamięci</string>
     <string name="cyl_memory_warning_detail">Zwalnia niewybrane karty; ładują się ponownie po wybraniu</string>
     <string name="cyl_memory_warning_alert_title">Ostrzeżenie o pamięci</string>

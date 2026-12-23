@@ -5,6 +5,10 @@
     <string name="cyl_plus_button">زر الإضافة</string>
     <string name="cyl_more">المزيد</string>
     <string name="cyl_tab_card_menu">القائمة</string>
+    <string name="cyl_more_sheet_explainer">اسحب المقابض لتغيير الترتيب. الصفوف فوق الخط تشغل أماكن الشريط.</string>
+    <string name="cyl_more_sheet_not_in_bar">ليست في الشريط</string>
+    <string name="cyl_more_sheet_pinned">مثبّت</string>
+    <string name="cyl_more_sheet_restore">استعادة الترتيب</string>
     <string name="cyl_memory_warning_title">محاكاة تحذير الذاكرة</string>
     <string name="cyl_memory_warning_detail">يفرّغ علامات التبويب غير المحددة، وتُحمَّل من جديد عند تحديدها</string>
     <string name="cyl_memory_warning_alert_title">تحذير الذاكرة</string>

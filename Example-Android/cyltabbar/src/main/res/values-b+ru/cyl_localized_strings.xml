@@ -5,6 +5,10 @@
     <string name="cyl_plus_button">Кнопка «плюс»</string>
     <string name="cyl_more">Ещё</string>
     <string name="cyl_tab_card_menu">Меню</string>
+    <string name="cyl_more_sheet_explainer">Перетаскивайте за маркеры, чтобы изменить порядок. Строки над линией занимают места на панели.</string>
+    <string name="cyl_more_sheet_not_in_bar">Не на панели</string>
+    <string name="cyl_more_sheet_pinned">Закреплено</string>
+    <string name="cyl_more_sheet_restore">Восстановить порядок</string>
     <string name="cyl_memory_warning_title">Смоделировать нехватку памяти</string>
     <string name="cyl_memory_warning_detail">Выгружает невыбранные вкладки; они загрузятся снова при выборе</string>
     <string name="cyl_memory_warning_alert_title">Нехватка памяти</string>

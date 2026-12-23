@@ -5,6 +5,10 @@
     <string name="cyl_plus_button">Tlačidlo plus</string>
     <string name="cyl_more">Viac</string>
     <string name="cyl_tab_card_menu">Ponuka</string>
+    <string name="cyl_more_sheet_explainer">Poradie zmeníte potiahnutím úchytov. Riadky nad čiarou obsadia miesta na lište.</string>
+    <string name="cyl_more_sheet_not_in_bar">Mimo lišty</string>
+    <string name="cyl_more_sheet_pinned">Pripnuté</string>
+    <string name="cyl_more_sheet_restore">Obnoviť poradie</string>
     <string name="cyl_memory_warning_title">Simulovať varovanie o pamäti</string>
     <string name="cyl_memory_warning_detail">Uvoľní nevybrané karty; po výbere sa znova načítajú</string>
     <string name="cyl_memory_warning_alert_title">Varovanie o pamäti</string>

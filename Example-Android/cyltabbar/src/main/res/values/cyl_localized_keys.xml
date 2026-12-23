@@ -8,6 +8,10 @@
         <item>加号按钮</item>
         <item>更多</item>
         <item>菜单</item>
+        <item>拖动手柄调整顺序，线以上的行占用标签栏的位置。</item>
+        <item>未显示在标签栏</item>
+        <item>已固定</item>
+        <item>还原顺序</item>
         <item>new</item>
         <item>NEW</item>
         <item>模拟内存警告</item>
@@ -31,6 +35,10 @@
         <item>cyl_plus_button</item>
         <item>cyl_more</item>
         <item>cyl_tab_card_menu</item>
+        <item>cyl_more_sheet_explainer</item>
+        <item>cyl_more_sheet_not_in_bar</item>
+        <item>cyl_more_sheet_pinned</item>
+        <item>cyl_more_sheet_restore</item>
         <item>cyl_badge_new_lowercase</item>
         <item>cyl_badge_new_uppercase</item>
         <item>cyl_memory_warning_title</item>

@@ -89,6 +89,36 @@ class CYLTabOrderApplyTest {
     }
 
     @Test
+    fun aValueOfAnotherTypeUnderTheKeyIsNoSavedOrder() {
+        preferences.edit().putInt(key, 7).commit()
+        val controller = build()
+        assertEquals(names, controller.titles())
+        controller.cyl_resetTabOrder()
+        assertEquals(names, controller.titles())
+        assertEquals(emptyList<List<String>>(), reports)
+    }
+
+    @Test
+    fun anEmptyOrNilKeyKeepsTheShownOrder() {
+        store("""["A","D","C","B","E","F"]""")
+        val controller = build()
+        val shown = controller.titles()
+        controller.cyl_tabOrderStorageKey = ""
+        assertEquals(shown, controller.titles())
+        controller.cyl_tabOrderStorageKey = null
+        assertEquals(shown, controller.titles())
+    }
+
+    @Test
+    fun aMovedTabKeepsItsBadgeValue() {
+        val controller = build()
+        controller.tabBar.cyl_tabBarButtonWithTabIndex(4)!!.cylShowBadgeValue("3")
+        controller.cyl_applyTabOrder(listOf("A", "E", "B", "C", "D", "F"))
+        shadowOf(Looper.getMainLooper()).idle()
+        assertEquals("3", controller.tabBar.cyl_tabBarButtonWithTabIndex(1)!!.cylBadgeState.badge?.text?.toString())
+    }
+
+    @Test
     fun aMissingIdentifierShowsTheAppsOrder() {
         store("""["A","D","C","B","E","F"]""")
         assertEquals(names, build(listOf("A", null, "C", "D", "E", "F")).titles())
@@ -170,7 +200,7 @@ class CYLTabOrderApplyTest {
         controller.cyl_moreSheetReorderingEnabled = true
         assertEquals(listOf("A", "E", "B", "C", "D", "F"), controller.titles())
         controller.cyl_tabOrderStorageKey = null
-        assertEquals(names, controller.titles())
+        assertEquals("the shown order stays until the tabs are set again", listOf("A", "E", "B", "C", "D", "F"), controller.titles())
         val heard = mutableListOf<List<String>>()
         controller.delegate = object : CYLTabBarControllerDelegate {
             override fun tabBarController_didReorderTabsWithIdentifiers(tabBarController: CYLTabBarController, identifiers: List<String>) {

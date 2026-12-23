@@ -5,6 +5,10 @@
     <string name="cyl_plus_button">Κουμπί συν</string>
     <string name="cyl_more">Περισσότερα</string>
     <string name="cyl_tab_card_menu">Μενού</string>
+    <string name="cyl_more_sheet_explainer">Σύρετε τις λαβές για να αλλάξετε τη σειρά. Οι γραμμές πάνω από τη διαχωριστική παίρνουν τις θέσεις της μπάρας.</string>
+    <string name="cyl_more_sheet_not_in_bar">Εκτός μπάρας</string>
+    <string name="cyl_more_sheet_pinned">Καρφιτσωμένο</string>
+    <string name="cyl_more_sheet_restore">Επαναφορά σειράς</string>
     <string name="cyl_memory_warning_title">Προσομοίωση προειδοποίησης μνήμης</string>
     <string name="cyl_memory_warning_detail">Αποφορτώνει τις μη επιλεγμένες καρτέλες· φορτώνονται ξανά όταν επιλεγούν</string>
     <string name="cyl_memory_warning_alert_title">Προειδοποίηση μνήμης</string>

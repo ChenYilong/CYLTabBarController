@@ -5,6 +5,10 @@
     <string name="cyl_plus_button">Botó més</string>
     <string name="cyl_more">Més</string>
     <string name="cyl_tab_card_menu">Menú</string>
+    <string name="cyl_more_sheet_explainer">Arrossega les nanses per canviar l’ordre. Les files sobre la línia ocupen els llocs de la barra.</string>
+    <string name="cyl_more_sheet_not_in_bar">Fora de la barra</string>
+    <string name="cyl_more_sheet_pinned">Fixat</string>
+    <string name="cyl_more_sheet_restore">Restaura l’ordre</string>
     <string name="cyl_memory_warning_title">Simula un avís de memòria</string>
     <string name="cyl_memory_warning_detail">Descarrega les pestanyes no seleccionades; es tornen a carregar en seleccionar-les</string>
     <string name="cyl_memory_warning_alert_title">Avís de memòria</string>

@@ -5,6 +5,10 @@
     <string name="cyl_plus_button">Tombol plus</string>
     <string name="cyl_more">Lainnya</string>
     <string name="cyl_tab_card_menu">Menu</string>
+    <string name="cyl_more_sheet_explainer">Seret pegangan untuk mengubah urutan. Baris di atas garis menempati tempat di bilah.</string>
+    <string name="cyl_more_sheet_not_in_bar">Tidak di bilah</string>
+    <string name="cyl_more_sheet_pinned">Disematkan</string>
+    <string name="cyl_more_sheet_restore">Pulihkan urutan</string>
     <string name="cyl_memory_warning_title">Simulasikan peringatan memori</string>
     <string name="cyl_memory_warning_detail">Membebaskan tab yang tidak dipilih; dimuat ulang saat dipilih</string>
     <string name="cyl_memory_warning_alert_title">Peringatan memori</string>

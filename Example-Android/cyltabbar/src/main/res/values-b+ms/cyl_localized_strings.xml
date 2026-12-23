@@ -5,6 +5,10 @@
     <string name="cyl_plus_button">Butang tambah</string>
     <string name="cyl_more">Lagi</string>
     <string name="cyl_tab_card_menu">Menu</string>
+    <string name="cyl_more_sheet_explainer">Seret pemegang untuk menukar susunan. Baris di atas garisan mengisi tempat pada bar.</string>
+    <string name="cyl_more_sheet_not_in_bar">Tiada pada bar</string>
+    <string name="cyl_more_sheet_pinned">Disemat</string>
+    <string name="cyl_more_sheet_restore">Pulihkan susunan</string>
     <string name="cyl_memory_warning_title">Simulasikan amaran memori</string>
     <string name="cyl_memory_warning_detail">Memunggah tab yang tidak dipilih; dimuatkan semula apabila dipilih</string>
     <string name="cyl_memory_warning_alert_title">Amaran memori</string>

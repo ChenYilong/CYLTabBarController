@@ -784,18 +784,6 @@ class CYLTabBar(context: Context) : ViewGroup(context) {
     internal fun cyl_keepsItemsSymmetric(): Boolean = cyl_moreButton != null && plusButton?.cyl_keepsTabBarItemsSymmetric() == true
 
     /**
-     * [EN] Whether the list of "More" of a host (React Native, Flutter) is open on a symmetric bar: "More" looks selected while it is, and the
-     *      current tab keeps its selected look. The tap selects nothing and tells the app nothing.
-     * [CN] 对称 TabBar 在宿主（React Native、Flutter）中「更多」的列表是否打开：打开期间「更多」显示为选中，当前 Tab 保持其选中外观。点击不选中任何项，也不向 App 报告。
-     */
-    internal var cyl_moreListOpen: Boolean = false
-        set(value) {
-            if (field == value) return
-            field = value
-            refreshSelection()
-        }
-
-    /**
      * [EN] The colors of the tab card (docs/Tab-Card.md, "Colors"): fixed system roles, the light or the dark values by the app's mode: fill,
      *      primary text (also the check mark and the create icon), row icon, border, pressed row, and the page's background color of the veil.
      *      Only the dot follows the app: its tint color (`selectedTintColor` when the app set one, else the theme's `colorPrimary`, else
@@ -888,10 +876,10 @@ class CYLTabBar(context: Context) : ViewGroup(context) {
                 }
                 val more = CYLTabBarItemButton(context, item, -1)
                 more.onTap = { controller.cyl_moreButtonTapped(more) }
-                // [EN] A long press on "More" means something only on a symmetric bar and with an app that listens; otherwise the hold does nothing, as in the previous release (no callback, no tap on the lift). As built, to change when the Android More sheet lands (the long press will then open the folded-tab card).
-                // [CN] 长按「更多」只有在 TabBar 对称且 App 在监听时才有意义；否则按住什么也不做，与上一个版本相同（没有回调，抬起也不是点击）。当前如此，Android 的「更多」Sheet 上线后会改变（届时长按将打开折叠 Tab 的卡片）。
+                // [EN] A long press on the "More" of a symmetric bar opens the card of the folded tabs; on any other bar the hold does nothing, as in the previous release.
+                // [CN] 对称 TabBar 上长按「更多」打开折叠 Tab 的卡片；其他 TabBar 上按住什么也不做，与上一个版本相同。
                 more.onLongPress = { controller.cyl_moreButtonLongPressed(more) }
-                more.longPressApplies = { cyl_keepsItemsSymmetric() && controller.cyl_hasLongPressListener() }
+                more.longPressApplies = { cyl_keepsItemsSymmetric() }
                 more.longPressDuration = controller.cyl_tabBarItemLongPressDuration
                 addView(more)
                 cyl_moreButton = more
@@ -1001,11 +989,22 @@ class CYLTabBar(context: Context) : ViewGroup(context) {
         }
     }
 
+    /** [EN] Whether the card of a long press on "More" is open: "More" looks selected while it is. [CN] 长按「更多」的卡片是否打开：打开期间「更多」显示为选中。 */
+    internal var cyl_moreCardOpen: Boolean = false
+        set(value) {
+            if (field == value) return
+            field = value
+            refreshSelection()
+        }
+
     override fun onDetachedFromWindow() {
         super.onDetachedFromWindow()
         moreBadgeEvents.forEach { name -> LifecycleCenter.cancelCallback(key = moreBadgeEventKey + name) }
         // [EN] A bar that leaves the window takes its card with it, at once. [CN] 离开窗口的 TabBar 会立即带走它的卡片。
         tabBarController?.cyl_dismissTabCard(animated = false)
+        // [EN] And the sheet of "More", which hangs in the activity's window and would otherwise stay over the app.
+        // [CN] 「更多」面板挂在 Activity 的窗口上，否则会留在 App 之上，因此一并带走。
+        tabBarController?.cyl_discardMoreSheet()
     }
 
     private val shadow = View(context)
@@ -1364,7 +1363,7 @@ class CYLTabBar(context: Context) : ViewGroup(context) {
         val moreSelected = controller.cyl_isMoreSelected
         buttons.forEachIndexed { index, button -> button.apply(index == controller.selectedIndex && !plusButtonActive && !moreSelected, this) }
         // [EN] "More" is selected while its list or a tab under it shows. [CN] 显示其列表或其下的 Tab 时，「更多」为选中状态。
-        cyl_moreButton?.apply(cyl_moreListOpen || (!plusButtonActive && (moreSelected || controller.selectedIndex >= cyl_visibleTabCount)), this)
+        cyl_moreButton?.apply(cyl_moreCardOpen || (!plusButtonActive && (moreSelected || controller.selectedIndex >= cyl_visibleTabCount)), this)
         plusButton?.let { refreshPlusButtonTitle(it, controller) }
         cyl_syncMoreBadge()
         shadow.setBackgroundColor(cyl_shadowColor ?: Color.TRANSPARENT)

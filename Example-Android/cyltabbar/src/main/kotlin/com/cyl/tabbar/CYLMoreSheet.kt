@@ -1,0 +1,473 @@
+package com.cyl.tabbar
+
+import android.annotation.SuppressLint
+import android.content.Context
+import android.content.res.ColorStateList
+import android.graphics.drawable.Drawable
+import android.graphics.drawable.GradientDrawable
+import android.os.Bundle
+import android.util.TypedValue
+import android.view.Gravity
+import android.view.KeyEvent
+import android.view.MotionEvent
+import android.view.View
+import android.view.ViewGroup
+import android.view.accessibility.AccessibilityNodeInfo
+import android.widget.FrameLayout
+import android.widget.ImageView
+import android.widget.LinearLayout
+import android.widget.ScrollView
+import android.widget.TextView
+import androidx.activity.OnBackPressedCallback
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.fragment.app.FragmentActivity
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+
+/**
+ * [EN] One tab of the sheet. [CN] 面板中的一个 Tab。
+ */
+internal class CYLMoreSheetEntry(val title: CharSequence, val icon: Drawable?, val showsBadge: Boolean, val badgeDescription: CharSequence?, val isCurrent: Boolean)
+
+/**
+ * [EN] What the sheet shows. `identifiers` null: the plain list of `entries`, the folded tabs. Else `entries` are in the order of
+ *      `identifiers`, the displayed order of all tabs, and `current` is the app's own.
+ * [CN] 面板显示的内容。`identifiers` 为 null：仅列出 `entries`（折叠的 Tab）。否则 `entries` 按 `identifiers`（全部 Tab 的显示顺序）排列，
+ *      `current` 是 App 自己的顺序。
+ */
+internal class CYLMoreSheetContent(
+    val entries: List<CYLMoreSheetEntry>,
+    val identifiers: List<String>? = null,
+    val current: List<String> = emptyList(),
+    val slots: Int = 0,
+    val locked: Int = 0,
+)
+
+/**
+ * [EN] The sheet of a tap on the library "More" (docs/More-Sheet.md): a layer in the activity's decor view with a grabber, a
+ *      medium and a large height, and a list that is always reorderable when the tabs allow it. Every way out ends in one finishing
+ *      step that runs once. `onMove` gets each move that changes the order; `onFinish` gets the order and the chosen position.
+ * [CN] 点击库的「更多」弹出的面板（docs/More-Sheet.md）：位于 Activity decor 视图中的一层，带拖动条、中与大两种高度，Tab 满足条件时列表
+ *      始终可排序。所有关闭途径都走同一个只执行一次的结束步骤。`onMove` 得到每次改变顺序的移动；`onFinish` 得到顺序与所选位置。
+ */
+internal class CYLMoreSheet(private val activity: FragmentActivity) {
+
+    private var layer: Layer? = null
+    private var back: OnBackPressedCallback? = null
+    private var observer: LifecycleEventObserver? = null
+    private var blocked: List<Blocked> = emptyList()
+    private var discarded: (() -> Unit)? = null
+
+    /** [EN] What the sheet takes from a view of the window, given back when it is gone. [CN] 面板从窗口中某个视图拿走的东西，面板消失后归还。 */
+    private class Blocked(val view: View, val accessibility: Int, val focus: Int?)
+
+    val isShowing: Boolean get() = layer != null
+
+    /** [EN] The layer, for tests. [CN] 覆盖层，供测试使用。 */
+    internal val layerView: View? get() = layer
+
+    /** [EN] Whether the layer was given the window insets, for tests. [CN] 覆盖层是否拿到了窗口 insets，供测试使用。 */
+    internal val hasInsets: Boolean get() = layer?.hasInsets == true
+
+    fun show(
+        content: CYLMoreSheetContent,
+        rtl: Boolean,
+        dark: Boolean,
+        onMove: (before: List<String>, order: List<String>) -> Unit,
+        onFinish: (order: List<String>?, chosen: String?, chosenPosition: Int?) -> Unit,
+        onDiscard: () -> Unit,
+    ): Boolean {
+        if (layer != null) return false
+        val decor = activity.window.decorView as? ViewGroup ?: return false
+        blocked = (0 until decor.childCount).map { decor.getChildAt(it) }.map { Blocked(it, it.importantForAccessibility, (it as? ViewGroup)?.descendantFocusability) }
+        for (entry in blocked) {
+            entry.view.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
+            (entry.view as? ViewGroup)?.descendantFocusability = ViewGroup.FOCUS_BLOCK_DESCENDANTS
+        }
+        val newLayer = Layer(activity, content, rtl, dark, onMove) { order, chosen, position ->
+            if (close()) onFinish(order, chosen, position)
+        }
+        layer = newLayer
+        discarded = onDiscard
+        decor.addView(newLayer, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        // [EN] A view added to a shown window gets no insets by itself; the rows end above the navigation bar with them.
+        // [CN] 添加到已显示窗口的视图不会自动收到 insets；有了它们，各行才能停在导航栏之上。
+        ViewCompat.getRootWindowInsets(decor)?.let { ViewCompat.dispatchApplyWindowInsets(newLayer, it) }
+        back = object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() = newLayer.finish()
+        }.also { activity.onBackPressedDispatcher.addCallback(activity, it) }
+        observer = LifecycleEventObserver { _, event -> if (event == Lifecycle.Event.ON_DESTROY) discard() }
+            .also { activity.lifecycle.addObserver(it) }
+        newLayer.requestFocus()
+        return true
+    }
+
+    /** [EN] Ends the sheet as Done does. [CN] 与「完成」相同地结束面板。 */
+    fun dismiss() {
+        layer?.finish()
+    }
+
+    /** [EN] Removes the sheet without its finishing callback: the tabs under it were replaced. [CN] 移除面板且不回调结束步骤：其下的 Tab 已被替换。 */
+    fun discard() {
+        val callback = discarded
+        if (close()) callback?.invoke()
+    }
+
+    private fun close(): Boolean {
+        val current = layer ?: return false
+        layer = null
+        back?.remove()
+        back = null
+        observer?.let { activity.lifecycle.removeObserver(it) }
+        observer = null
+        (current.parent as? ViewGroup)?.removeView(current)
+        for (entry in blocked) {
+            entry.view.importantForAccessibility = entry.accessibility
+            entry.focus?.let { (entry.view as? ViewGroup)?.descendantFocusability = it }
+        }
+        blocked = emptyList()
+        discarded = null
+        return true
+    }
+
+    private class Layer(
+        context: Context,
+        private val content: CYLMoreSheetContent,
+        rtl: Boolean,
+        private val dark: Boolean,
+        private val onMove: (List<String>, List<String>) -> Unit,
+        private val onEnd: (List<String>?, String?, Int?) -> Unit,
+    ) : FrameLayout(context) {
+
+        private val density = resources.displayMetrics.density
+        private val surface = if (dark) 0xFF1C1C1E.toInt() else 0xFFF2F2F7.toInt()
+        private val textColor = if (dark) 0xFFFFFFFF.toInt() else 0xFF000000.toInt()
+        private val secondary = if (dark) 0xFFA1A1A6.toInt() else 0xFF6C6C70.toInt()
+        private val accent = if (dark) 0xFF0A84FF.toInt() else 0xFF007AFF.toInt()
+        private var order: List<String>? = content.identifiers
+        private val entries = content.identifiers?.zip(content.entries)?.toMap()
+        private var rows: List<CYLMoreSheetRow> = emptyList()
+        private var large = false
+        private var topInset = 0
+        private var ended = false
+        var hasInsets = false
+            private set
+
+        private val list = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
+        private val scroll = ScrollView(context)
+        private val restore = button(string(R.string.cyl_more_sheet_restore)) { restoreOrder() }
+        private val panel = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            background = GradientDrawable().apply {
+                setColor(surface)
+                val radius = dp(16).toFloat()
+                cornerRadii = floatArrayOf(radius, radius, radius, radius, 0f, 0f, 0f, 0f)
+            }
+            isClickable = true
+        }
+
+        init {
+            layoutDirection = if (rtl) LAYOUT_DIRECTION_RTL else LAYOUT_DIRECTION_LTR
+            isFocusableInTouchMode = true
+            addView(View(context).apply {
+                setBackgroundColor(0x66000000)
+                importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
+                setOnClickListener { finish() }
+            }, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
+            val header = FrameLayout(context)
+            header.addView(View(context).apply {
+                background = GradientDrawable().apply { setColor(secondary); cornerRadius = dp(2).toFloat() }
+                importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
+            }, LayoutParams(dp(36), dp(4), Gravity.TOP or Gravity.CENTER_HORIZONTAL).apply { topMargin = dp(8) })
+            header.addView(text(string(R.string.cyl_more), 17f, textColor).apply {
+                setTypeface(typeface, android.graphics.Typeface.BOLD)
+                ViewCompat.setAccessibilityHeading(this, true)
+            }, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT, Gravity.CENTER))
+            header.addView(restore, LayoutParams(LayoutParams.WRAP_CONTENT, dp(48), Gravity.START or Gravity.CENTER_VERTICAL))
+            header.addView(button(context.getString(android.R.string.ok)) { finish() },
+                LayoutParams(LayoutParams.WRAP_CONTENT, dp(48), Gravity.END or Gravity.CENTER_VERTICAL))
+            header.setOnTouchListener(heightGesture())
+            panel.addView(header, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(64)))
+            val body = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
+            if (order != null) {
+                body.addView(text(string(R.string.cyl_more_sheet_explainer), 13f, secondary).apply { setPadding(dp(16), dp(8), dp(16), dp(8)) })
+            }
+            body.addView(list)
+            scroll.addView(body)
+            panel.addView(scroll, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))
+            addView(panel, LayoutParams(LayoutParams.MATCH_PARENT, 0, Gravity.BOTTOM))
+            ViewCompat.setAccessibilityPaneTitle(panel, string(R.string.cyl_more))
+            ViewCompat.setOnApplyWindowInsetsListener(this) { _, insets ->
+                val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
+                hasInsets = true
+                topInset = bars.top
+                panel.setPadding(bars.left, 0, bars.right, bars.bottom)
+                requestLayout()
+                insets
+            }
+            reload()
+        }
+
+        private fun dp(value: Int) = (value * density).toInt()
+
+        private fun string(id: Int): String = CYLLocalization.string(context, id)
+
+        private fun text(value: CharSequence, size: Float, color: Int) = TextView(context).apply {
+            text = value
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, size)
+            setTextColor(color)
+        }
+
+        private fun button(title: String, action: () -> Unit) = text(title, 17f, accent).apply {
+            gravity = Gravity.CENTER
+            minWidth = dp(48)
+            setPadding(dp(16), 0, dp(16), 0)
+            isClickable = true
+            isFocusable = true
+            setOnClickListener { action() }
+            accessibilityDelegate = object : AccessibilityDelegate() {
+                override fun onInitializeAccessibilityNodeInfo(host: View, info: AccessibilityNodeInfo) {
+                    super.onInitializeAccessibilityNodeInfo(host, info)
+                    info.className = android.widget.Button::class.java.name
+                }
+            }
+        }
+
+        override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+            val height = MeasureSpec.getSize(heightMeasureSpec)
+            (panel.layoutParams as LayoutParams).height = if (large) height - topInset - dp(8) else height / 2
+            super.onMeasure(widthMeasureSpec, heightMeasureSpec)
+        }
+
+        /** [EN] A drag of the header: up is the large height, down the medium one, then gone. [CN] 拖动标题栏：向上为大高度，向下为中高度，再向下关闭。 */
+        @SuppressLint("ClickableViewAccessibility")
+        private fun heightGesture(): OnTouchListener {
+            var start = 0f
+            return OnTouchListener { _, event ->
+                when (event.actionMasked) {
+                    MotionEvent.ACTION_DOWN -> start = event.rawY
+                    MotionEvent.ACTION_UP -> {
+                        val moved = event.rawY - start
+                        if (moved < -dp(48)) {
+                            large = true
+                            requestLayout()
+                        } else if (moved > dp(48)) {
+                            if (large) {
+                                large = false
+                                requestLayout()
+                            } else {
+                                finish()
+                            }
+                        }
+                    }
+                }
+                true
+            }
+        }
+
+        fun finish(chosen: String? = null, position: Int? = null) {
+            if (ended) return
+            ended = true
+            onEnd(order, chosen, position)
+        }
+
+        // [EN] One finger works the sheet: a second one could drag another row, or restore the order under the first.
+        // [CN] 面板只接受一根手指：第二根手指会拖动另一行，或在第一根手指下方还原顺序。
+        override fun dispatchTouchEvent(event: MotionEvent): Boolean =
+            if (event.actionMasked == MotionEvent.ACTION_POINTER_DOWN) true else super.dispatchTouchEvent(event)
+
+        override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+            if (event.keyCode == KeyEvent.KEYCODE_ESCAPE) {
+                if (event.action == KeyEvent.ACTION_UP) finish()
+                return true
+            }
+            return super.dispatchKeyEvent(event)
+        }
+
+        override fun onConfigurationChanged(newConfig: android.content.res.Configuration?) {
+            super.onConfigurationChanged(newConfig)
+            // [EN] Language, text size, dark mode or orientation changed: the rows are stale. [CN] 语言、字号、深色模式或方向变化：各行已过期。
+            post { finish() }
+        }
+
+        private fun reload() {
+            list.removeAllViews()
+            val shown = order
+            if (shown == null) {
+                restore.visibility = GONE
+                content.entries.forEachIndexed { position, entry -> list.addView(row(entry, locked = false, movable = false) { finish(position = position) }) }
+                return
+            }
+            restore.visibility = if (CYLMoreSheetOrder.isDefault(shown, content.current)) GONE else VISIBLE
+            rows = CYLMoreSheetOrder.rows(shown, content.slots, content.locked)
+            for (row in rows) {
+                val identifier = when (row) {
+                    is CYLMoreSheetRow.Locked -> row.identifier
+                    is CYLMoreSheetRow.Bar -> row.identifier
+                    is CYLMoreSheetRow.Folded -> row.identifier
+                    CYLMoreSheetRow.Split -> null
+                }
+                if (identifier == null) {
+                    list.addView(text(string(R.string.cyl_more_sheet_not_in_bar), 13f, secondary).apply {
+                        setPadding(dp(16), dp(16), dp(16), dp(8))
+                        ViewCompat.setAccessibilityHeading(this, true)
+                    })
+                    continue
+                }
+                val entry = entries!!.getValue(identifier)
+                list.addView(row(entry, locked = row is CYLMoreSheetRow.Locked, movable = row !is CYLMoreSheetRow.Locked) { finish(chosen = identifier) })
+            }
+        }
+
+        private fun restoreOrder() = change(content.current)
+
+        private fun change(next: List<String>) {
+            val before = order ?: return
+            if (next == before) return
+            order = next
+            onMove(before, next)
+            reload()
+        }
+
+        @SuppressLint("ClickableViewAccessibility")
+        private fun row(entry: CYLMoreSheetEntry, locked: Boolean, movable: Boolean, choose: () -> Unit): View = LinearLayout(context).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            minimumHeight = dp(56)
+            setPadding(dp(16), 0, 0, 0)
+            setBackgroundColor(if (dark) 0xFF2C2C2E.toInt() else 0xFFFFFFFF.toInt())
+            isClickable = true
+            isFocusable = true
+            setOnClickListener { choose() }
+            isSelected = entry.isCurrent
+            accessibilityDelegate = object : AccessibilityDelegate() {
+                override fun onInitializeAccessibilityNodeInfo(host: View, info: AccessibilityNodeInfo) {
+                    super.onInitializeAccessibilityNodeInfo(host, info)
+                    info.className = android.widget.Button::class.java.name
+                }
+            }
+            addView(ImageView(context).apply {
+                val icon = entry.icon?.constantState?.newDrawable()?.mutate() ?: entry.icon
+                setImageDrawable(icon)
+                imageTintList = ColorStateList.valueOf(textColor)
+                importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
+            }, LinearLayout.LayoutParams(dp(28), dp(28)).apply { marginEnd = dp(16) })
+            addView(text(entry.title, 17f, textColor).apply { importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO },
+                LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+            // [EN] The badge dot stands before the grip, never in its place. [CN] 角标圆点位于拖动手柄之前，不占其位置。
+            if (entry.showsBadge) {
+                addView(View(context).apply {
+                    background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(0xFFFF3B30.toInt()) }
+                    importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
+                }, LinearLayout.LayoutParams(dp(8), dp(8)).apply { marginEnd = dp(8) })
+            }
+            val pinned = if (locked) string(R.string.cyl_more_sheet_pinned) else null
+            if (pinned != null) {
+                addView(text("\uD83D\uDD12 $pinned", 13f, secondary).apply { importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO },
+                    LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { marginEnd = dp(16) })
+            }
+            if (movable && order != null) {
+                val row: View = this
+                addView(text("\u2261", 24f, secondary).apply {
+                    gravity = Gravity.CENTER
+                    importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
+                    setOnTouchListener(drag(row))
+                }, LinearLayout.LayoutParams(dp(56), dp(56)))
+            }
+            contentDescription = listOfNotNull(entry.title, entry.badgeDescription, pinned).joinToString(", ")
+        }
+
+        /** [EN] The hand-written drag (E20): the model's `target` picks the row, the others make room, the edges scroll. [CN] 手写拖动（E20）：由模型的 `target` 决定目标行，其他行让位，到边缘自动滚动。 */
+        @SuppressLint("ClickableViewAccessibility")
+        private fun drag(row: View): OnTouchListener {
+            var downY = 0f
+            var lastY = 0f
+            var downScroll = 0
+            var from = 0
+            var to = 0
+            var dragging = false
+            fun update() {
+                val heights = (0 until list.childCount).map { list.getChildAt(it).height.toDouble() }
+                val split = rows.indexOf(CYLMoreSheetRow.Split).takeIf { it >= 0 }
+                val moved = lastY - downY + (scroll.scrollY - downScroll)
+                row.translationY = moved
+                to = CYLMoreSheetOrder.target(heights, split, content.locked, from, (row.top + moved).toDouble())
+                for (index in 0 until list.childCount) {
+                    if (index == from) continue
+                    val shift = when (index) {
+                        in from + 1..to -> -row.height
+                        in to until from -> row.height
+                        else -> 0
+                    }
+                    list.getChildAt(index).animate().translationY(shift.toFloat()).setDuration(120).start()
+                }
+            }
+            val autoScroll = object : Runnable {
+                override fun run() {
+                    if (!dragging) return
+                    val place = IntArray(2)
+                    scroll.getLocationOnScreen(place)
+                    val step = when {
+                        lastY < place[1] + dp(48) -> -dp(8)
+                        lastY > place[1] + scroll.height - dp(48) -> dp(8)
+                        else -> 0
+                    }
+                    if (step != 0 && scroll.canScrollVertically(step)) {
+                        scroll.scrollBy(0, step)
+                        update()
+                    }
+                    scroll.postDelayed(this, 16)
+                }
+            }
+            return OnTouchListener { grip, event ->
+                when (event.actionMasked) {
+                    MotionEvent.ACTION_DOWN -> {
+                        grip.parent.requestDisallowInterceptTouchEvent(true)
+                        from = list.indexOfChild(row)
+                        to = from
+                        downY = event.rawY
+                        lastY = downY
+                        downScroll = scroll.scrollY
+                        dragging = true
+                        row.elevation = dp(8).toFloat()
+                        scroll.postDelayed(autoScroll, 16)
+                    }
+                    MotionEvent.ACTION_MOVE -> {
+                        lastY = event.rawY
+                        update()
+                    }
+                    MotionEvent.ACTION_UP -> {
+                        dragging = false
+                        val before = order
+                        val next = before?.let { CYLMoreSheetOrder.move(it, from, to, content.slots, content.locked) }
+                        if (next != null && next != before) change(next) else reload()
+                    }
+                    // [EN] Rebuilding the list cancels the grip it removes: only a cancel of a held drag counts, and the list is rebuilt
+                    //      after the event, or the rebuild would run inside itself and break the list.
+                    // [CN] 重建列表会向被移除的手柄发送取消事件：只处理仍在拖动时的取消，并在事件之后重建，否则重建会嵌套执行并损坏列表。
+                    MotionEvent.ACTION_CANCEL -> if (dragging) {
+                        dragging = false
+                        post { reload() }
+                    }
+                }
+                true
+            }
+        }
+
+        // [EN] The system's dismiss action (screen reader) ends the sheet like Done. [CN] 系统的关闭操作（读屏）与「完成」一样结束面板。
+        override fun onInitializeAccessibilityNodeInfo(info: AccessibilityNodeInfo) {
+            super.onInitializeAccessibilityNodeInfo(info)
+            info.addAction(AccessibilityNodeInfo.AccessibilityAction.ACTION_DISMISS)
+            info.isDismissable = true
+        }
+
+        override fun performAccessibilityAction(action: Int, arguments: Bundle?): Boolean {
+            if (action == AccessibilityNodeInfo.ACTION_DISMISS) {
+                finish()
+                return true
+            }
+            return super.performAccessibilityAction(action, arguments)
+        }
+    }
+}

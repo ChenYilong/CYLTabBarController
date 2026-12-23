@@ -5,6 +5,10 @@
     <string name="cyl_plus_button">プラスボタン</string>
     <string name="cyl_more">その他</string>
     <string name="cyl_tab_card_menu">メニュー</string>
+    <string name="cyl_more_sheet_explainer">ハンドルをドラッグして順序を変更します。線より上の行がバーに表示されます。</string>
+    <string name="cyl_more_sheet_not_in_bar">バーに表示されていません</string>
+    <string name="cyl_more_sheet_pinned">固定</string>
+    <string name="cyl_more_sheet_restore">順序を元に戻す</string>
     <string name="cyl_memory_warning_title">メモリ警告をシミュレート</string>
     <string name="cyl_memory_warning_detail">選択されていないタブを解放し、選択時に再読み込み</string>
     <string name="cyl_memory_warning_alert_title">メモリ警告</string>

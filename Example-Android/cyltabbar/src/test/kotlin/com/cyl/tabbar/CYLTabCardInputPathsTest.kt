@@ -577,10 +577,9 @@ class CYLTabCardInputPathsTest {
 
     /**
      * [EN] Where "More" takes no part in the long press (symmetry off, or no plus button), a hold does nothing, as in the previous release: no
-     *      callback, nothing selected, the library's More page does not open and no card opens; the lift is no tap. As built, to change when
-     *      the Android More sheet lands (the long press will then open the folded-tab card).
+     *      callback, nothing selected, the library's More page does not open and no card opens; the lift is no tap.
      * [CN] 「更多」不参与长按的地方（对称关闭或没有 PlusButton），按住什么也不做，与上一个版本相同：没有回调、不选中任何东西、库自带的「更多」页面不打开、
-     *      不打开卡片；抬起不是点击。当前如此，Android 的「更多」Sheet 上线后会改变（届时长按将打开折叠 Tab 的卡片）。
+     *      不打开卡片；抬起不是点击。
      */
     @Test
     fun aHoldOnMoreWhereMoreTakesNoPartDoesNothing() {
@@ -617,13 +616,12 @@ class CYLTabCardInputPathsTest {
     }
 
     /**
-     * [EN] On a symmetric bar a hold on More with a listener fires the callback and its lift selects nothing; with nobody listening the hold
-     *      does nothing either: no callback, nothing selected, the page stays closed, no card. As built, to change when the Android More sheet lands.
-     * [CN] 对称的 TabBar 上，有监听者时按住「更多」触发回调，其抬起不选中任何东西；没有监听者时按住同样什么也不做：没有回调、不选中任何东西、页面保持关闭、
-     *      没有卡片。当前如此，Android 的「更多」Sheet 上线后会改变。
+     * [EN] On a symmetric bar a hold on More opens the card of the folded tabs with or without a listener; a listener hears the callback.
+     *      The lift selects nothing and opens no page.
+     * [CN] 对称的 TabBar 上，无论有无监听者，按住「更多」都打开折叠 Tab 的卡片；监听者收到回调。抬起不选中任何东西、不打开页面。
      */
     @Test
-    fun aHoldOnMoreDoesNothingWhenNobodyListens() = withActivity { activity ->
+    fun aHoldOnMoreOpensTheCardWithOrWithoutAListener() = withActivity { activity ->
         val built = open(activity)
         try {
             val controller = built.controller
@@ -632,14 +630,16 @@ class CYLTabCardInputPathsTest {
             longPress(built.bar.cyl_moreButton!!)
             assertEquals(1, heard)
             assertFalse("a listener: the lift does nothing", controller.cyl_isMoreSelected)
-            assertFalse(controller.cyl_isTabCardShowing)
+            assertTrue(controller.cyl_isTabCardShowing)
+            controller.cyl_dismissTabCard(animated = false)
+            settle()
             controller.cyl_didLongPressControlBlock = null
             longPress(built.bar.cyl_moreButton!!)
             assertEquals("nobody listens: no callback", 1, heard)
             assertFalse("and the lift is no tap: the page stays closed", controller.cyl_isMoreSelected)
             assertFalse(controller.cyl_moreViewController.isAdded)
             assertEquals(0, controller.selectedIndex)
-            assertFalse("and no card", controller.cyl_isTabCardShowing)
+            assertTrue("and the card all the same", controller.cyl_isTabCardShowing)
         } finally {
             built.close()
         }
@@ -1241,8 +1241,10 @@ class CYLTabCardInputPathsTest {
                 longPress(built.bar.cyl_moreButton!!)
                 assertFalse("$kind: the lift selects nothing", controller.cyl_isMoreSelected)
                 assertFalse("$kind: and opens no page", controller.cyl_moreViewController.isAdded)
-                assertFalse("$kind: no card", controller.cyl_isTabCardShowing)
+                assertTrue("$kind: the card of the folded tabs", controller.cyl_isTabCardShowing)
                 assertEquals("$kind: heard once, unless it only asks for rows (More has none)", if (kind == "supplier") 0 else 1, heard)
+                controller.cyl_dismissTabCard(animated = false)
+                settle()
                 controller.cyl_swipeToSwitchTabEnabled = true
                 val tab = built.bar.tabBarButtonArray[1]
                 touch(tab, MotionEvent.ACTION_DOWN)
