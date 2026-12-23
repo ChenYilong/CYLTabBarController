@@ -112,6 +112,15 @@ test('moves and decode leave their inputs as they were', () => {
   assert.deepStrictEqual(saved, ['D', 'A']);
 });
 
+// [EN] Plain assertions outside the counted helper (the total stays 262): identifiers are compared as they are, a missing one is not
+// an identifier, and a target position beyond the end is refused. [CN] 计数辅助函数之外的普通断言（总数仍为 262）：标识符按原样比较，
+// 缺失的标识符不算标识符，超出末尾的目标位置被拒绝。
+test('eligible is case-sensitive and refuses a missing identifier; move refuses a position beyond the end', () => {
+  assert.strictEqual(model.cylMoreSheetEligible(['home', 'Home']), true);
+  assert.strictEqual(model.cylMoreSheetEligible(['A', undefined]), false);
+  assert.strictEqual(model.cylMoreSheetMove(['A', 'B', 'C', 'D', 'E', 'F'], 1, 7, 3, 0), null);
+});
+
 test('every group of the case file ran, with as many checks as the check script', () => {
   const all = Object.keys(cases).filter((name) => Array.isArray(cases[name]) && name !== 'howToRead');
   assert.deepStrictEqual([...groups].sort(), all.sort());

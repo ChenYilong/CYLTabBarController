@@ -39,6 +39,15 @@ test('effectiveLocked, eligible', () => {
   cases.eligible.forEach((c) => same('eligible', c.id, model.eligible(c.current), c.expected))
 })
 
+// [EN] Plain assertions outside the counted helper (the total stays 262): identifiers are compared as they are, a missing one is not
+//      an identifier, and a target position beyond the end is refused. [CN] 计数辅助函数之外的普通断言（总数仍为 262）：标识符按原样比较，
+//      缺失的标识符不算标识符，超出末尾的目标位置被拒绝。
+test('eligible is case-sensitive and refuses a missing identifier; move refuses a position beyond the end', () => {
+  assert.equal(model.eligible(['home', 'Home']), true)
+  assert.equal(model.eligible(['A', undefined]), false)
+  assert.equal(model.move(['A', 'B', 'C', 'D', 'E', 'F'], 1, 7, 3, 0), null)
+})
+
 test('decode, decodeRaw: never throws, drops unknown and repeated entries, keeps the locked tabs first', () => {
   cases.decode.forEach((c) => same('decode', c.id, model.decode(c.saved, c.current, c.locked), c.expected))
   cases.decodeRaw.forEach((c) => same('decodeRaw', c.id, model.decodeRaw(c.raw, c.current, c.locked), c.expected))

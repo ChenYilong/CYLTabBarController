@@ -50,7 +50,7 @@
     {"id":"d07","why":"new ids append in default order, so they fall under More","current":["A","B","C","D","E","F","G"],"locked":0,"saved":["G","A"],"expected":["G","A","B","C","D","E","F"]},
     {"id":"d08","why":"ids that left the tab set drop","current":["A","B","D"],"locked":0,"saved":["E","D","C","B","A"],"expected":["D","B","A"]},
     {"id":"d09","why":"entries that are not strings drop","current":["A","B","C"],"locked":0,"saved":[1,null,"B",{"x":1},"A"],"expected":["B","A","C"]},
-    {"id":"d10","why":"an object is not a saved order","current":["A","B","C"],"locked":0,"saved":{"A":1},"expected":["A","B","C"]},
+    {"id":"d10","why":"an object is not a saved order","current":["A","B","C"],"locked":0,"saved":{"B":1},"expected":["A","B","C"]},
     {"id":"d12","why":"a number is not a saved order","current":["A","B","C"],"locked":0,"saved":5,"expected":["A","B","C"]},
     {"id":"d13","why":"a locked count above the tab count clamps to the tab count","current":["A","B"],"locked":5,"saved":["B","A"],"expected":["A","B"]},
     {"id":"d14","why":"no tabs give no order","current":[],"locked":1,"saved":["A"],"expected":[]},
