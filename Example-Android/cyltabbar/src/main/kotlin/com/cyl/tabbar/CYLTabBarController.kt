@@ -1033,21 +1033,25 @@ open class CYLTabBarController(val activity: FragmentActivity) {
     // MARK: - More (as UIKit's moreNavigationController) 更多（对应 UIKit 的 moreNavigationController）
 
     /**
-     * [EN] Android only (no iOS counterpart; UIKit always adds "More" on iOS): true shows every tab in the bar, with no "More"
-     *      tab. Default false, as on iOS: with more than five tabs (a plus button with its own page counts as one, as it is one
-     *      of UIKit's view controllers), the bar shows the first four (three with such a plus button) and "More", whose page
-     *      (`cyl_moreViewController`) lists the others. The scrollable mode (`CYLTabBar.cyl_scrollMode`) also shows every tab.
-     *      Configuration key: `CYLTabBarControllerShowsAllTabs`. See docs/Android-Library.md.
-     * [CN] 仅 Android（iOS 无对应 API；iOS 上 UIKit 总会加入「更多」）：true 时所有 Tab 都显示在 TabBar 中，没有「更多」。默认 false，与 iOS 一致：超过 5 个
-     *      Tab（有自己页面的 PlusButton 算一个，因为它是 UIKit 的一个视图控制器）时，TabBar 显示前四个（有这种 PlusButton 时为三个）与「更多」，其页面
-     *      （`cyl_moreViewController`）列出其余 Tab。滚动模式（`CYLTabBar.cyl_scrollMode`）也会显示所有 Tab。配置键：`CYLTabBarControllerShowsAllTabs`。
-     *      见 docs/Android-Library.md。
+     * [EN] Android only (no iOS counterpart; UIKit always adds "More" on iOS): true lifts the limit on the tabs the bar shows, so
+     *      there is no "More" for a count that does not fit. Default false, as on iOS: with more than five tabs (a plus button with
+     *      its own page counts as one, as it is one of UIKit's view controllers), the bar shows the first four (three with such a plus
+     *      button) and "More", whose page (`cyl_moreViewController`) lists the others. The scrollable mode (`CYLTabBar.cyl_scrollMode`)
+     *      lifts the limit too. It does not opt out of symmetry: a plus button that keeps the bar symmetric
+     *      (`keepsTabBarItemsSymmetric()`, the default) still folds two tabs into "More" when the count of tabs is odd (3, 5, 7...);
+     *      only `keepsTabBarItemsSymmetric()` false does not. Configuration key: `CYLTabBarControllerShowsAllTabs`. See
+     *      docs/Android-Library.md and docs/PlusButton-Symmetry.md.
+     * [CN] 仅 Android（iOS 无对应 API；iOS 上 UIKit 总会加入「更多」）：true 时取消 TabBar 显示 Tab 数的限制，放不下时不再出现「更多」。默认 false，
+     *      与 iOS 一致：超过 5 个 Tab（有自己页面的 PlusButton 算一个，因为它是 UIKit 的一个视图控制器）时，TabBar 显示前四个（有这种 PlusButton 时为三个）
+     *      与「更多」，其页面（`cyl_moreViewController`）列出其余 Tab。滚动模式（`CYLTabBar.cyl_scrollMode`）同样取消限制。它不会关闭对称：
+     *      保持 TabBar 对称的 PlusButton（`keepsTabBarItemsSymmetric()`，默认）在 Tab 数为奇数（3、5、7……）时仍会把两个 Tab 折叠进「更多」；
+     *      只有 `keepsTabBarItemsSymmetric()` 返回 false 才不会。配置键：`CYLTabBarControllerShowsAllTabs`。见 docs/Android-Library.md 与
+     *      docs/PlusButton-Symmetry.md。
      */
     var cyl_showsAllTabs: Boolean = false
         set(value) {
             if (field == value) return
             field = value
-            if (value && cyl_isMoreSelected) cyl_isMoreSelected = false
             tabBar.cyl_updateMoreButton()
             commitPages()
         }
@@ -1070,16 +1074,21 @@ open class CYLTabBarController(val activity: FragmentActivity) {
         get() = moreList ?: CYLTabBarMoreListFragment().also { it.cyl_tabBarController = this; moreList = it }
 
     /**
-     * [EN] How many tabs the bar shows before "More", for `tabs` tabs: all of them with `cyl_showsAllTabs`, in the scrollable
-     *      mode, or with five view controllers or fewer; else four, or three when the plus button has its own page.
-     * [CN] 有 `tabs` 个 Tab 时 TabBar 在「更多」之前显示的数量：`cyl_showsAllTabs`、滚动模式或视图控制器不超过 5 个时为全部；否则为四个，PlusButton 有自己的
-     *      页面时为三个。
+     * [EN] The tab bar worked out whether "More" exists and which tabs are under it (`CYLTabBar.cyl_updateMoreButton`, from the
+     *      layout function `CYLPlusButtonLayout`). When "More" is gone while its list shows (a change of the tab count or of the fold),
+     *      the list goes and the selected tab's page comes back; while it stays, its list shows the tabs under it now.
+     * [CN] TabBar 已确定「更多」是否存在以及其下是哪些 Tab（`CYLTabBar.cyl_updateMoreButton`，来自布局函数 `CYLPlusButtonLayout`）。
+     *      「更多」消失而其列表仍显示时（Tab 数或折叠变化），列表随之关闭，选中 Tab 的页面重新显示；「更多」仍在时，其列表显示当前其下的 Tab。
      */
-    internal fun cyl_visibleTabCount(tabs: Int, plusHasPage: Boolean): Int {
-        if (cyl_showsAllTabs || tabBar.cyl_scrollMode != CYLTabBarScrollMode.Fixed) return tabs
-        val viewControllerCount = tabs + if (plusHasPage) 1 else 0
-        if (viewControllerCount <= 5) return tabs
-        return if (plusHasPage) 3 else 4
+    internal fun cyl_moreDidChange(hasMore: Boolean) {
+        if (!hasMore) {
+            if (cyl_isMoreSelected) {
+                cyl_isMoreSelected = false
+                commitPages()
+            }
+        } else {
+            (moreList)?.cyl_reloadRows()
+        }
     }
 
     /**

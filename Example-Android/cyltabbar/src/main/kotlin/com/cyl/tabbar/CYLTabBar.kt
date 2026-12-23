@@ -18,6 +18,7 @@ import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.TextView
 import androidx.annotation.ColorInt
+import com.chenyilong.cyldeallocblockexecutor.LifecycleCenter
 import kotlin.math.abs
 
 /**
@@ -500,6 +501,10 @@ class CYLTabBar(context: Context) : ViewGroup(context) {
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()
         com.cyl.animateditem.cyl_noteWindowBackground(this)
+        // [EN] A badge shown or cleared on a tab under "More" moves its dot: one listener on the badge events, while the bar is attached.
+        // [CN] 「更多」下的 Tab 显示或清除角标时，其圆点随之变化：在 TabBar 附加期间监听角标事件。
+        moreBadgeEvents.forEach { name -> LifecycleCenter.addCustomCallback<Any>(name, key = moreBadgeEventKey + name) { _, _, _ -> cyl_syncMoreBadge() } }
+        cyl_syncMoreBadge()
     }
 
     /**
@@ -738,11 +743,14 @@ class CYLTabBar(context: Context) : ViewGroup(context) {
     // MARK: - More (as UIKit's moreNavigationController) 更多（对应 UIKit 的 moreNavigationController）
 
     /**
-     * [EN] The "More" button, shown in place of the tabs past the fourth when there are more than five (as UIKit does on
-     *      iOS); null when every tab fits (or `CYLTabBarController.cyl_showsAllTabs`). Its page is
-     *      `CYLTabBarController.cyl_moreViewController`. `tabBarButtonArray` still holds a button for every tab.
-     * [CN] 「更多」按钮：超过 5 个 Tab 时代替第四个之后的 Tab 显示（与 iOS 上的 UIKit 一致）；所有 Tab 都放得下（或 `CYLTabBarController.cyl_showsAllTabs`）
-     *      时为 null。其页面为 `CYLTabBarController.cyl_moreViewController`。`tabBarButtonArray` 仍包含每个 Tab 的按钮。
+     * [EN] The "More" button, shown in place of the tabs that do not fit: past the fourth when there are more than five (as UIKit does
+     *      on iOS), and, with a plus button that keeps the bar symmetric (the default), wherever an odd number of tabs would leave the
+     *      sides unequal, also with `CYLTabBarController.cyl_showsAllTabs` or a scroll mode (two tabs). Null when every tab shows. Its
+     *      page is `CYLTabBarController.cyl_moreViewController`. `tabBarButtonArray` still holds a button for every tab. It shows a dot
+     *      while a tab under it has a badge.
+     * [CN] 「更多」按钮，代替放不下的 Tab 显示：超过 5 个 Tab 时代替第四个之后的 Tab（与 iOS 上的 UIKit 一致）；PlusButton 保持 TabBar 对称（默认）时，
+     *      Tab 数为奇数会使两侧不等的地方同样折叠，即使有 `CYLTabBarController.cyl_showsAllTabs` 或滚动模式（两个 Tab）。所有 Tab 都显示时为 null。
+     *      其页面为 `CYLTabBarController.cyl_moreViewController`。`tabBarButtonArray` 仍包含每个 Tab 的按钮。其下的 Tab 有角标时显示一个圆点。
      */
     var cyl_moreButton: CYLTabBarItemButton? = null
         private set
@@ -763,14 +771,31 @@ class CYLTabBar(context: Context) : ViewGroup(context) {
         if (cyl_moreButton != null && index >= cyl_visibleTabCount) cyl_moreButton else buttons.getOrNull(index)
 
     /**
-     * [EN] Shows "More" when the controller asks for it (more than five tabs, see `CYLTabBarController.cyl_visibleTabCount`)
-     *      and hides the tabs under it; without it, every tab shows again. Keeps the buttons (and their badges).
-     * [CN] 控制器需要时显示「更多」（超过 5 个 Tab，见 `CYLTabBarController.cyl_visibleTabCount`）并隐藏其下的 Tab；不需要时所有 Tab 重新显示。按钮（及其角标）保持不变。
+     * [EN] The layout of the bar (`CYLPlusButtonLayout`): the tabs it shows, the tabs under "More" and the plus button's index, from the
+     *      number of tabs, whether the plus button has a page, whether the fold is lifted (`cyl_showsAllTabs`, a scroll mode) and the
+     *      plus button's `keepsTabBarItemsSymmetric()`. Every reader of the plus index and of the fold goes through here.
+     * [CN] TabBar 的布局（`CYLPlusButtonLayout`）：显示的 Tab、「更多」下的 Tab 以及 PlusButton 的下标，由 Tab 数、PlusButton 是否有页面、
+     *      折叠是否被取消（`cyl_showsAllTabs`、滚动模式）与 PlusButton 的 `keepsTabBarItemsSymmetric()` 得出。所有读取 PlusButton 下标与折叠的地方都经过这里。
+     */
+    internal fun cyl_layout(): CYLPlusButtonLayout.Result {
+        val plus = plusButton
+        val symmetric = plus?.cyl_keepsTabBarItemsSymmetric() ?: true
+        val requested = if (plus != null && !symmetric) CYLPlusButton.requestedPlusIndex(context_) else CYLPlusButton.INDEX_NOT_SET
+        val unlimited = tabBarController?.cyl_showsAllTabs == true || cyl_scrollMode != CYLTabBarScrollMode.Fixed
+        val result = CYLPlusButtonLayout.layout(buttons.size, plus != null, plus != null && hasPlusChildViewController(), unlimited, symmetric, requested)
+        if (plus != null && !symmetric) CYLPlusButton.warnIfPlusIndexIsMissing(context_, requested, result.slotCount)
+        return result
+    }
+
+    /**
+     * [EN] Shows "More" when the layout folds tabs (see [cyl_layout]) and hides the tabs under it; without it, every tab shows again. Keeps
+     *      the buttons (and their badges). When "More" goes away or its tabs change, its list goes away or reloads.
+     * [CN] 布局折叠了 Tab（见 [cyl_layout]）时显示「更多」并隐藏其下的 Tab；不需要时所有 Tab 重新显示。按钮（及其角标）保持不变。
+     *      「更多」消失或其下的 Tab 变化时，其列表随之关闭或重新加载。
      */
     internal fun cyl_updateMoreButton() {
         val controller = tabBarController ?: return
-        val plusHasPage = plusButton != null && hasPlusChildViewController()
-        val visible = controller.cyl_visibleTabCount(buttons.size, plusHasPage)
+        val visible = cyl_layout().visibleTabs
         cyl_visibleTabCount = visible
         buttons.forEachIndexed { index, button -> button.visibility = if (index < visible) View.VISIBLE else View.GONE }
         if (visible < buttons.size) {
@@ -791,10 +816,36 @@ class CYLTabBar(context: Context) : ViewGroup(context) {
             cyl_moreButton?.let { removeView(it) }
             cyl_moreButton = null
         }
+        // [EN] The list of "More" must not outlive its button, and lists the tabs under it now. [CN] 「更多」的列表不能比其按钮存活更久，并列出其下当前的 Tab。
+        controller.cyl_moreDidChange(cyl_moreButton != null)
         refreshSelection()
         requestLayout()
         updateGlobals()
     }
+
+    /**
+     * [EN] The dot on "More": shown while a tab under it shows a badge, cleared otherwise. A paused badge (`cyl_hidesBadgeOfSelectedTab`
+     *      on the selected tab) is hidden, so it does not count; the dot follows the next selection change (`refreshSelection`).
+     * [CN] 「更多」上的圆点：其下有 Tab 显示角标时显示，否则清除。暂停的角标（`cyl_hidesBadgeOfSelectedTab` 作用于选中的 Tab）是隐藏的，
+     *      因此不计入；圆点在下一次选中变化（`refreshSelection`）时跟随。
+     */
+    internal fun cyl_syncMoreBadge() {
+        val more = cyl_moreButton ?: return
+        // [EN] Only the "More" of a bar that keeps symmetric: without a plus button, or with false, it is the previous release's, unchanged. [CN] 只处理保持对称的 TabBar 的「更多」：没有 PlusButton 或返回 false 时，它是上一个版本的，保持不变。
+        if (plusButton?.cyl_keepsTabBarItemsSymmetric() != true) return
+        val folded = buttons.drop(cyl_visibleTabCount).any { it.cylIsShowBadge() }
+        if (folded == more.cylIsShowBadge()) return
+        if (folded) more.cylShowBadge() else more.cylClearBadge()
+    }
+
+    private val moreBadgeEventKey = "cyl.tabbar.more.${System.identityHashCode(this)}."
+    private val moreBadgeEvents = listOf(BadgeEvents.didShow, BadgeEvents.didClear)
+
+    override fun onDetachedFromWindow() {
+        super.onDetachedFromWindow()
+        moreBadgeEvents.forEach { name -> LifecycleCenter.cancelCallback(key = moreBadgeEventKey + name) }
+    }
+
     private val shadow = View(context)
 
     // MARK: - Indicator and scroll mode (Android only, adapted from QMUITabSegment) 指示器与滚动模式（仅 Android，改编自 QMUITabSegment）
@@ -938,9 +989,11 @@ class CYLTabBar(context: Context) : ViewGroup(context) {
     fun hasPlusChildViewController(): Boolean = CYLPlusButton.hasPlusChildViewControllerForTabBarContext(context_)
 
     /**
-     * [EN] `-plusButtonIndex`: the slot of the plus button among the tabs, or -1. [CN] PlusButton 在 Tab 中的 slot 下标，没有则为 -1。
+     * [EN] `-plusButtonIndex`: the slot of the plus button among the tabs, or -1: the number of items on its left, "More" counted. An output of
+     *      [cyl_layout], never computed from all tabs. [CN] PlusButton 在 Tab 中的 slot 下标，没有则为 -1：其左侧的项数（含「更多」）。
+     *      是 [cyl_layout] 的输出，从不由全部 Tab 计算。
      */
-    fun plusButtonIndex(): Int = if (plusButton == null) -1 else CYLPlusButton.indexForTabbarItemsCount(slotButtons.size, context_)
+    fun plusButtonIndex(): Int = if (plusButton == null) -1 else cyl_layout().plusIndex
 
     /**
      * [EN] `-isPlusButtonLayoutCentered`. [CN] PlusButton 是否居中布局。
@@ -1046,6 +1099,8 @@ class CYLTabBar(context: Context) : ViewGroup(context) {
         replacements.forEachIndexed { index, replacement -> if (replacement != null) buttons.getOrNull(index)?.cyl_attachTabButtonReplacement(replacement) }
         if (plusReplacement != null) plusButton?.cyl_attachTabButtonReplacement(plusReplacement)
         cyl_carryBadgesOver(oldButtons, oldPlus)
+        // [EN] "More" is a new button and the carried badges are on new buttons now: its dot is worked out again. [CN] 「更多」是新按钮，转移过来的角标也在新按钮上：重新计算其圆点。
+        cyl_syncMoreBadge()
     }
 
     /**
@@ -1143,6 +1198,7 @@ class CYLTabBar(context: Context) : ViewGroup(context) {
         // [EN] "More" is selected while its list or a tab under it shows. [CN] 显示其列表或其下的 Tab 时，「更多」为选中状态。
         cyl_moreButton?.apply(!plusButtonActive && (moreSelected || controller.selectedIndex >= cyl_visibleTabCount), this)
         plusButton?.let { refreshPlusButtonTitle(it, controller) }
+        cyl_syncMoreBadge()
         shadow.setBackgroundColor(cyl_shadowColor ?: Color.TRANSPARENT)
         layoutIndicator(animated = true)
         scrollSelectedTabIntoView()
@@ -1348,6 +1404,31 @@ class CYLTabBar(context: Context) : ViewGroup(context) {
      * [CN] 每个 slot 的宽度：固定模式下等宽（滚动模式下内容放得下时也等宽），否则为每个 Tab 的内容加 `cyl_itemSpaceInScrollMode`（QMUI 的 `MODE_SCROLLABLE`）。
      */
     private fun computeSlotWidths(width: Int): IntArray {
+        val widths = computeUnmirroredSlotWidths(width)
+        if (!cyl_mirrorsSlots()) return widths
+        // [EN] Integer division leaves a few pixels at the right edge: they go to the plus button's slot, so both sides keep the same width
+        //      and the plus button's center is the bar's. Not in the scrollable mode when the items overflow: the plus button is one of
+        //      the scrolling slots there, and cannot stay at the center while they scroll (docs/PlusButton-Symmetry.md, "Android scroll mode").
+        // [CN] 整数除法会在右边缘留下几个像素：把它们给 PlusButton 的 slot，使两侧宽度相同，PlusButton 的中心就是 TabBar 的中心。滚动模式下内容溢出时不处理：
+        //      那时 PlusButton 是滚动的 slot 之一，滚动时不可能保持在中心（docs/PlusButton-Symmetry.md，“Android scroll mode”）。
+        val leftover = width - styleRenderer.itemSpacing(this) * maxOf(widths.size - 1, 0) - widths.sum()
+        if (leftover > 0) widths[plusButtonIndex()] += leftover
+        return widths
+    }
+
+    /**
+     * [EN] Whether the slots are mirrored around the plus button: it keeps the bar symmetric and sits in the middle of an even number of
+     *      items (rules 2 and 3 of docs/PlusButton-Symmetry.md; with one tab or none there is nothing to mirror).
+     * [CN] 各 slot 是否以 PlusButton 为中心镜像：它保持 TabBar 对称，且位于偶数个项的中间（docs/PlusButton-Symmetry.md 的规则 2 与 3；只有一个 Tab 或没有时无需镜像）。
+     */
+    private fun cyl_mirrorsSlots(): Boolean {
+        val plus = plusButton ?: return false
+        if (!plus.cyl_keepsTabBarItemsSymmetric()) return false
+        val layout = cyl_layout()
+        return layout.slotCount % 2 == 0 && layout.plusIndex * 2 == layout.slotCount
+    }
+
+    private fun computeUnmirroredSlotWidths(width: Int): IntArray {
         val slots = slotCount()
         val spacing = styleRenderer.itemSpacing(this)
         val equal = IntArray(slots) { (width - spacing * maxOf(slots - 1, 0)) / maxOf(slots, 1) }
@@ -1375,7 +1456,10 @@ class CYLTabBar(context: Context) : ViewGroup(context) {
         val plusIndex = plusButtonIndex()
         val share = equal.firstOrNull() ?: 0
         val available = equal.sum() - (if (plusIndex >= 0) share else 0)
-        val tabWeights = slotButtons.indices.map { index -> weights.getOrNull(index)?.takeIf { it.isFinite() && it > 0f } ?: 1f }
+        val ownWeights = slotButtons.indices.map { index -> weights.getOrNull(index)?.takeIf { it.isFinite() && it > 0f } ?: 1f }
+        // [EN] Mirrored around the plus button: tab `i` and tab `n - 1 - i` take the larger of their two weights, before the shares are solved.
+        // [CN] 以 PlusButton 为中心镜像：第 `i` 个与第 `n - 1 - i` 个 Tab 在分配宽度之前取两者中较大的权重。
+        val tabWeights = if (cyl_mirrorsSlots()) ownWeights.indices.map { maxOf(ownWeights[it], ownWeights[ownWeights.size - 1 - it]) } else ownWeights
         val total = tabWeights.sum()
         var button = 0
         return IntArray(slots) { slot -> if (slot == plusIndex) share else (available * tabWeights[button++] / total).toInt() }
@@ -1409,13 +1493,19 @@ class CYLTabBar(context: Context) : ViewGroup(context) {
         styleRenderer.itemsFrame(this, width, height, ((tabBarController?.tabBarHeight ?: CYLConstants.CYLDefaultTabBarHeight) * density).toInt(), cyl_safeAreaBottom, cyl_itemsFrame)
         if (slotWidths.size != slotCount()) slotWidths = computeSlotWidths(cyl_itemsFrame.width())
         val plusIndex = plusButtonIndex()
+        // [EN] Mirrored slots take the larger side inset on both sides, so every tab sits in its slot as its mirror tab does. The plus button is
+        //      placed on its slot's center and does not read the item insets.
+        // [CN] 镜像的 slot 两侧都取较大的边距，使每个 Tab 在其 slot 中的位置与其镜像 Tab 一致。PlusButton 位于其 slot 的中心，不读取 Item 边距。
+        val mirrored = cyl_mirrorsSlots()
+        val insetLeft = if (mirrored) maxOf(cyl_itemEdgeInsets.left, cyl_itemEdgeInsets.right) else cyl_itemEdgeInsets.left
+        val insetRight = if (mirrored) maxOf(cyl_itemEdgeInsets.left, cyl_itemEdgeInsets.right) else cyl_itemEdgeInsets.right
         var slot = 0
         for ((index, button) in slotButtons.withIndex()) {
             if (index == plusIndex) slot++
             val slotStart = slotStart(slot)
-            val left = slotStart + (cyl_itemEdgeInsets.left * density).toInt()
+            val left = slotStart + (insetLeft * density).toInt()
             val itemsTop = cyl_itemsFrame.top
-            button.layout(left, itemsTop + (cyl_itemEdgeInsets.top * density).toInt(), slotStart + slotWidths.getOrElse(slot) { 0 } - (cyl_itemEdgeInsets.right * density).toInt(), itemsTop + itemsHeight - (cyl_itemEdgeInsets.bottom * density).toInt())
+            button.layout(left, itemsTop + (cyl_itemEdgeInsets.top * density).toInt(), slotStart + slotWidths.getOrElse(slot) { 0 } - (insetRight * density).toInt(), itemsTop + itemsHeight - (cyl_itemEdgeInsets.bottom * density).toInt())
             slot++
         }
         plusButton?.let { plus -> val plusWidth = slotWidths.getOrElse(plusIndex) { 0 }; layoutPlusButton(plus, slotStart(plusIndex) + plusWidth / 2, plusWidth, density) }

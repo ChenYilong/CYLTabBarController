@@ -34,7 +34,7 @@ interface CYLPlusButtonSubclassing {
     fun plusButton(context: Context): CYLPlusButton
 
     /**
-     * [EN] `+indexOfPlusButtonInTabBar`: the index among the tabs; `CYLPlusButton.INDEX_NOT_SET` means the middle (iOS requires it with an odd tab count or a child page; Android centers and warns). [CN] 在 Tab 中的下标；未设置时居中（iOS 在 Tab 数为奇数或有子页面时要求实现；Android 居中并警告）。
+     * [EN] `+indexOfPlusButtonInTabBar`: the index among the tabs; `CYLPlusButton.INDEX_NOT_SET` means the middle. It is not needed with the default [keepsTabBarItemsSymmetric] (true): the plus button is always in the middle of the visible items and this index is never read, with any tab count or a child page. Only when [keepsTabBarItemsSymmetric] returns false does it act, and then, as in the previous release, an odd tab count or a child page without an index gets the middle and a warning. [CN] 在 Tab 中的下标；未设置时居中。默认的 [keepsTabBarItemsSymmetric]（true）时不需要实现：PlusButton 始终位于可见项的中间，不论 Tab 数或是否有子页面，都不会读取该下标。仅当 [keepsTabBarItemsSymmetric] 返回 false 时才生效，此时与上一个版本相同：Tab 数为奇数或有子页面却没有下标时取中间并给出警告。
      */
     fun indexOfPlusButtonInTabBar(): Int = CYLPlusButton.INDEX_NOT_SET
 
@@ -67,6 +67,15 @@ interface CYLPlusButtonSubclassing {
      * [EN] `+alignsTitleWithTabBarItemTitles`: the plus title on the tab titles' line, with their font and colors. [CN] PlusButton 标题与 Tab 标题同一中心线、相同字体与颜色。
      */
     fun alignsTitleWithTabBarItemTitles(): Boolean = false
+
+    /**
+     * [EN] `+keepsTabBarItemsSymmetric`: true (the default, also when not implemented) keeps the bar symmetric around the plus button:
+     *      both sides hold the same number of items, tabs that do not fit fold into "More", and `indexOfPlusButtonInTabBar()` does not
+     *      act. false restores the previous release exactly. See docs/PlusButton-Symmetry.md.
+     * [CN] 为 true（默认，未实现时同样为 true）时 TabBar 以 PlusButton 为中心左右对称：两侧项数相同，放不下的 Tab 折叠进「更多」，
+     *      `indexOfPlusButtonInTabBar()` 不再生效。为 false 时完全恢复上一个版本的行为。见 docs/PlusButton-Symmetry.md。
+     */
+    fun keepsTabBarItemsSymmetric(): Boolean = true
 
     /**
      * [EN] `+tabBarItemIdentifier` (#408): the identifier of the plus button; null: the class name. [CN] PlusButton 的标识；null 为类名。
@@ -339,6 +348,11 @@ open class CYLPlusButton(context: Context) : FrameLayout(context), CYLBadgeHosti
     fun cyl_alignsTitleWithTabBarItemTitles(): Boolean = provider?.alignsTitleWithTabBarItemTitles() ?: false
 
     /**
+     * [EN] `-cyl_keepsTabBarItemsSymmetric`: the provider's answer, true when there is no provider. [CN] 提供者的答案；没有提供者时为 true。
+     */
+    fun cyl_keepsTabBarItemsSymmetric(): Boolean = provider?.keepsTabBarItemsSymmetric() ?: true
+
+    /**
      * [EN] `-plusChildViewControllerButtonClicked:`: selects the child page, when there is one, and tells the delegate. [CN] 选中子页面（如有）并通知代理。
      */
     open fun plusChildViewControllerButtonClicked() {
@@ -517,16 +531,38 @@ open class CYLPlusButton(context: Context) : FrameLayout(context), CYLBadgeHosti
         }
 
         /**
-         * [EN] `+indexForTabbarItemsCount:`: the slot index: the registered index, else the middle (a warning with an odd count, where iOS throws). [CN] slot 下标：注册的下标，否则居中（Tab 数为奇数时警告；iOS 会抛出异常）。
+         * [EN] `+indexForTabbarItemsCount:`: the slot index for `count` items beside the plus button ("More" counted): the middle while the
+         *      button keeps the bar symmetric (`keepsTabBarItemsSymmetric()`, the default), else the registered index, else the middle (a
+         *      warning with an odd count, where iOS throws). The tab bar itself asks `CYLPlusButtonLayout`, which knows the number of tabs.
+         * [CN] `count` 个项（含「更多」）时的 slot 下标：按钮保持 TabBar 对称（`keepsTabBarItemsSymmetric()`，默认）时为中间；否则为注册的下标，
+         *      没有则居中（Tab 数为奇数时警告；iOS 会抛出异常）。TabBar 自身询问知道 Tab 数的 `CYLPlusButtonLayout`。
          */
         @JvmStatic
         fun indexForTabbarItemsCount(count: Int, context: String? = null): Int {
+            val symmetric = synchronized(providers) { providers[context ?: DEFAULT_TAB_BAR_CONTEXT] }?.keepsTabBarItemsSymmetric() ?: true
+            if (symmetric) return CYLPlusButtonLayout.plusIndexOfSlots(count, true, INDEX_NOT_SET)
+            val index = requestedPlusIndex(context)
+            warnIfPlusIndexIsMissing(context, index, count)
+            return CYLPlusButtonLayout.plusIndexOfSlots(count, false, index)
+        }
+
+        /**
+         * [EN] The index the provider of `context` asks for (`indexOfPlusButtonInTabBar()`), [INDEX_NOT_SET] without one. Read only while
+         *      the button does not keep the bar symmetric. [CN] `context` 的提供者请求的下标（`indexOfPlusButtonInTabBar()`），没有时为 [INDEX_NOT_SET]。
+         *      仅在按钮不保持 TabBar 对称时读取。
+         */
+        internal fun requestedPlusIndex(context: String?): Int =
+            synchronized(providers) { providers[context ?: DEFAULT_TAB_BAR_CONTEXT] }?.indexOfPlusButtonInTabBar() ?: INDEX_NOT_SET
+
+        /**
+         * [EN] The previous release's warning: no index with an odd count of items or a plus page. Silent while the bar is symmetric. [CN] 上一个版本的警告：
+         *      项数为奇数或有 PlusButton 页面却没有下标。TabBar 对称时不打印。
+         */
+        internal fun warnIfPlusIndexIsMissing(context: String?, index: Int, count: Int) {
             val provider = synchronized(providers) { providers[context ?: DEFAULT_TAB_BAR_CONTEXT] }
-            val index = provider?.indexOfPlusButtonInTabBar() ?: INDEX_NOT_SET
             if (index == INDEX_NOT_SET && provider != null && (count % 2 == 1 || provider.plusChildViewController() != null)) {
                 android.util.Log.w("CYLPlusButton", "indexOfPlusButtonInTabBar() is required with an odd tab count or a plus child view controller; the middle is used.")
             }
-            return if (index == INDEX_NOT_SET || index < 0 || index > count) count / 2 else index
         }
 
         @JvmStatic

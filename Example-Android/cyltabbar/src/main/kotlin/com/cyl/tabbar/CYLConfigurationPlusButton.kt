@@ -92,6 +92,7 @@ class CYLConfigurationPlusButton(context: Context, private val action: ((CYLPlus
         private val centerYMultiplier: Float?,
         private val centerYOffset: Float?,
         private val alignsTitle: Boolean,
+        private val keepsItemsSymmetric: Boolean,
         private val keepsTitleVisible: Boolean,
         private val identifier: String?,
         private val page: Fragment?,
@@ -151,6 +152,7 @@ class CYLConfigurationPlusButton(context: Context, private val action: ((CYLPlus
         override fun constantOfPlusButtonCenterYOffsetForTabBarHeight(tabBarHeight: Float): Float = centerYOffset ?: CYLPlusButton.NOT_IMPLEMENTED
         override fun plusChildViewController(): Fragment? = page
         override fun alignsTitleWithTabBarItemTitles(): Boolean = alignsTitle
+        override fun keepsTabBarItemsSymmetric(): Boolean = keepsItemsSymmetric
         override fun tabBarItemIdentifier(): String? = identifier
         override fun tabBarContext(): String = context
     }
@@ -271,6 +273,7 @@ class CYLConfigurationPlusButton(context: Context, private val action: ((CYLPlus
                 centerYMultiplier = number(attributes[CYLConstants.CYLPlusButtonCenterYMultiplier]),
                 centerYOffset = number(attributes[CYLConstants.CYLPlusButtonCenterYOffset]),
                 alignsTitle = flag(attributes[CYLConstants.CYLPlusButtonAlignsTitle]) ?: (!title.isNullOrEmpty() && backgroundImage == null),
+                keepsItemsSymmetric = flag(attributes[CYLConstants.CYLPlusButtonKeepsItemsSymmetric]) ?: true,
                 keepsTitleVisible = flag(attributes[CYLConstants.CYLPlusButtonKeepsTitleVisible]) ?: false,
                 identifier = (attributes[CYLConstants.CYLTabBarItemIdentifier] as? String)?.takeIf { it.isNotEmpty() },
                 page = attributes[PAGE_KEY] as? Fragment,

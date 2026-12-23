@@ -453,6 +453,8 @@ class CYLTabBarHostViewTest {
         val plusButton = CYLPlusButton.plusButtonForTabBarContext("host-test-layout", activity)!!
         val provider = plusButton.provider!!
         assertEquals(1, provider.indexOfPlusButtonInTabBar())
+        // [EN] No symmetry key: the default, so the index above is carried but does not act. [CN] 没有对称键：使用默认值 true，上面的下标会被保留但不生效。
+        assertTrue(provider.keepsTabBarItemsSymmetric())
         assertEquals(0.3f, provider.multiplierOfTabBarHeight(56f), 0.0001f)
         assertEquals(-10f, provider.constantOfPlusButtonCenterYOffsetForTabBarHeight(56f), 0.0001f)
         assertEquals("plus", provider.tabBarItemIdentifier())

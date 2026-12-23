@@ -65,6 +65,12 @@ tasks.withType<Test> {
     // The shared configuration file of the iOS library, and Robolectric's Android jars from Google's Maven Central mirror.
     // iOS 库共用的配置文件；Robolectric 的 Android jar 从 Google 的 Maven Central 镜像下载。
     systemProperty("cyl.sharedConfiguration", rootProject.file("../Example-Shared/Configurations/cyl_tabbar_configuration.json").absolutePath)
+    // The shared PlusButton symmetry case table, read by the unit test of the layout function on every platform.
+    // 共享的 PlusButton 对称用例表，每个平台的布局函数单元测试都会读取它。
+    systemProperty("cyl.symmetryCases", rootProject.file("../docs/PlusButton-Symmetry-Cases.json").absolutePath)
+    // The file is an input of the test task: an edit of the table alone runs the tests again instead of leaving them UP-TO-DATE.
+    // 该文件是测试任务的输入：只改动用例表时也会重新运行测试，而不是显示 UP-TO-DATE。
+    inputs.file(rootProject.file("../docs/PlusButton-Symmetry-Cases.json")).withPropertyName("symmetryCases")
     systemProperty("robolectric.dependency.repo.url", "https://maven-central.storage-download.googleapis.com/maven2")
     systemProperty("robolectric.dependency.repo.id", "central-mirror")
 }

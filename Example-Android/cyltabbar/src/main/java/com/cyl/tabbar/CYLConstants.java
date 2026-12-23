@@ -171,6 +171,14 @@ public final class CYLConstants {
     public static final String CYLPlusButtonCenterYMultiplier = "CYLPlusButtonCenterYMultiplier";
     public static final String CYLPlusButtonCenterYOffset = "CYLPlusButtonCenterYOffset";
     public static final String CYLPlusButtonAlignsTitle = "CYLPlusButtonAlignsTitle";
+    /**
+     * [EN] Keeps the tab bar symmetric around the plus button (true by default, also when the key is absent): both sides hold the same
+     *      number of items, extra tabs fold into "More", and no custom plus index acts. false restores the previous release.
+     *      The configuration key of `CYLPlusButtonSubclassing.keepsTabBarItemsSymmetric()` (docs/PlusButton-Symmetry.md).
+     * [CN] 让 TabBar 以 PlusButton 为中心左右对称（默认 true，缺省键同样为 true）：两侧项数相同，多出的 Tab 折叠进「更多」，自定义的 PlusButton
+     *      位置不再生效。false 恢复上一个版本的行为。对应 `CYLPlusButtonSubclassing.keepsTabBarItemsSymmetric()` 的配置键（docs/PlusButton-Symmetry.md）。
+     */
+    public static final String CYLPlusButtonKeepsItemsSymmetric = "CYLPlusButtonKeepsItemsSymmetric";
     public static final String CYLPlusButtonKeepsTitleVisible = "CYLPlusButtonKeepsTitleVisible";
     /**
      * [EN] iOS Liquid Glass: shows the selection under the plus button while its own page is selected. Android always shows
