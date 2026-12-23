@@ -110,7 +110,7 @@ behaviour is in the [CHANGELOG](../../../CHANGELOG.md). Not run on an emulator y
 - A GIF ignores `animationRestingProgress` and rests on its first frame. A Rive item has no progress: it rests.
 - Stack: `CYLAnimatedItemStackItem.controller` stops or restarts one item. With `dispatchesItemTaps: false` an item with
   an action keeps its own tap (override `CYLAnimatedItemStackModel.tapItem` to change that) and the background action
-  still runs; a stack without a background action takes no taps beside its items.
+  still runs; a stack without a background action takes no taps beside its items or on items without an action.
 - Countdown: `startCountdown()` uses `countdownDuration`, `startCountdown(0)` or less resets; a plain item becomes a
   countdown button; setting `itemStyle` away from `Countdown` ends a running countdown.
 
@@ -123,7 +123,7 @@ behaviour is in the [CHANGELOG](../../../CHANGELOG.md). Not run on an emulator y
   以及新的静止进度时被调用；停住尚未结束时注册的视图会立即收到。绘制 `CYLRiveIcon` 的自定义视图传入它的 `registerHold`。
 - GIF 忽略 `animationRestingProgress`，停在第一帧。Rive 条目没有进度：回到静止状态。
 - 堆叠：`CYLAnimatedItemStackItem.controller` 单独停止或重播一个条目。`dispatchesItemTaps: false` 时带动作的条目保留自己的
-  点击（要改变这一点，重写 `CYLAnimatedItemStackModel.tapItem`），背景动作仍执行；没有背景动作的堆叠不接收条目之外的点击。
+  点击（要改变这一点，重写 `CYLAnimatedItemStackModel.tapItem`），背景动作仍执行；没有背景动作的堆叠不接收条目之外以及无动作条目上的点击。
 - 倒计时：`startCountdown()` 使用 `countdownDuration`，`startCountdown(0)` 或更小的值会重置；普通条目变为倒计时按钮；把
   `itemStyle` 从 `Countdown` 改走会结束正在进行的倒计时。
 
