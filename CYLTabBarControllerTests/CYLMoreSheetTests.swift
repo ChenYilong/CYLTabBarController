@@ -325,6 +325,8 @@ final class CYLMoreSheetTests: XCTestCase {
         let content = try XCTUnwrap(movable.contentConfiguration as? UIListContentConfiguration)
         XCTAssertEqual(content.secondaryAttributedText?.string, "●")
         XCTAssertNotNil(movable.accessibilityValue)
+        // [EN] The label is the title: no dot for VoiceOver to read. [CN] 标签为标题：没有供旁白朗读的圆点。
+        XCTAssertEqual(movable.accessibilityLabel, "T1")
         let locked = sheet.tableView(sheet.tableView, cellForRowAt: IndexPath(row: 0, section: 0))
         XCTAssertNotNil(locked.editingAccessoryView)
         XCTAssertFalse(locked.accessoryView === locked.editingAccessoryView)
@@ -477,6 +479,87 @@ final class CYLMoreSheetTests: XCTestCase {
         sheet.doneTapped()
         XCTAssertEqual(writes, 0)
         XCTAssertEqual(reports, 0)
+    }
+
+    /// [EN] What is presented: a page sheet with the medium and large detents and a grabber; asked of the fake screen.
+    /// [CN] 弹出的内容：带 medium 与 large 两档和抓手的页面面板；从假屏幕读取。
+    func testTheSheetIsAPageSheetWithTwoDetentsAndAGrabber() throws {
+        let controller = shownController()
+        _ = try present(controller)
+        let navigation = try XCTUnwrap(screen.shown as? UINavigationController)
+        XCTAssertEqual(navigation.modalPresentationStyle, .pageSheet)
+        if #available(iOS 16.0, *) {
+            let presentation = try XCTUnwrap(navigation.sheetPresentationController)
+            XCTAssertEqual(presentation.detents.map(\.identifier), [.medium, .large])
+            XCTAssertTrue(presentation.prefersGrabberVisible)
+        }
+    }
+
+    /// [EN] A launch with a saved order: after one layout of the window the bar's items are already in that order.
+    /// [CN] 带已保存顺序启动：窗口布局一次后，栏上的项目已按该顺序排列。
+    func testALaunchShowsTheSavedOrderInTheFirstLayout() throws {
+        let key = "cyl.tabOrder.CYLTabBarController"
+        UserDefaults.standard.set("[\"t0\",\"t5\",\"t1\",\"t2\",\"t3\",\"t4\",\"t6\",\"t7\"]", forKey: key)
+        defer { UserDefaults.standard.removeObject(forKey: key) }
+        let resolver: @convention(block) (String, [String: Any]) -> UIViewController? = { _, _ in UIViewController() }
+        let controller = CYLTabBarController(configuration: [
+            cylTabBarControllerContext: UUID().uuidString,
+            cylTabBarControllerTabBarItemsAttributes: (0..<8).map {
+                [cylTabBarItemIdentifier: "t\($0)", cylTabBarItemPageIdentifier: "t\($0)", cylTabBarItemTitle: "T\($0)",
+                 cylTabBarItemImage: UIImage(systemName: "house") ?? UIImage()] as [String: Any]
+            },
+            cylTabBarControllerPlusButton: [cylTabBarItemTitle: "Post",
+                                            cylTabBarItemImage: UIImage(systemName: "plus.circle") ?? UIImage()] as [String: Any],
+            cylTabBarControllerPageResolver: resolver,
+        ])
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
+        window.rootViewController = controller
+        window.makeKeyAndVisible()
+        windows.append(window)
+        window.layoutIfNeeded()
+        let shown = (controller.tabBar.items ?? []).compactMap(\.title).filter { ["T0", "T1", "T2", "T3", "T4", "T5", "T6", "T7"].contains($0) }
+        XCTAssertEqual(shown, ["T0", "T5", "T1"])
+        XCTAssertEqual(controller.selectedViewController?.tabBarItem.title, "T0")
+    }
+
+    /// [EN] FlatDesign applies a new order after the sheet closes, through its setter path: tabs and bar items follow.
+    /// [CN] 扁平样式在面板关闭后通过 setter 路径应用新顺序：Tab 与栏上项目随之改变。
+    func testFlatDesignAppliesTheOrderAfterTheSheetCloses() throws {
+        guard NSClassFromString("CYLFlatDesignTabBar") != nil else { throw XCTSkip("FlatDesign is not compiled into this target") }
+        let context = UUID().uuidString
+        let image = UIImage(systemName: "house") ?? UIImage()
+        CYLPlusButton.cyl_register(attributes: [cylTabBarItemTitle: "Post", cylTabBarItemImage: image,
+                                                cylPlusButtonKeepsItemsSymmetric: true], action: nil, context: context)
+        let attributes: [[AnyHashable: Any]] = (0..<8).map {
+            [cylTabBarItemIdentifier: "t\($0)", cylTabBarItemTitle: "T\($0)", cylTabBarItemImage: image]
+        }
+        let controller = CYLTabBarController(viewControllers: (0..<8).map { _ in UIViewController() },
+                                             tabBarItemsAttributes: attributes, styleType: .flatDesign, context: context)
+        controller.cylMoreSheetState.store = CYLTabOrderStore(read: { _ in nil }, write: { _, _ in })
+        screen = FakeScreen()
+        controller.cylMoreSheetState.screen = screen.replacement
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
+        window.rootViewController = controller
+        window.makeKeyAndVisible()
+        window.layoutIfNeeded()
+        RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.3))
+        windows.append(window)
+        let sheet = try present(controller)
+        sheet.tableView(sheet.tableView, moveRowAt: IndexPath(row: 1, section: 0), to: IndexPath(row: 2, section: 0))
+        let order = sheet.order
+        XCTAssertEqual(Array(order.prefix(3)), ["t0", "t2", "t1"])
+        sheet.doneTapped()
+        XCTAssertEqual(identifiers(of: controller), order)
+        var queue: [UIView] = [controller.view]
+        var found: CYLFlatDesignTabBar?
+        while found == nil && !queue.isEmpty {
+            let view = queue.removeFirst()
+            found = view as? CYLFlatDesignTabBar
+            queue.append(contentsOf: view.subviews)
+        }
+        let bar = try XCTUnwrap(found)
+        let shown = { (bar.items ?? []).compactMap(\.title).filter { ["T0", "T1", "T2"].contains($0) } }
+        waitUntil("the bar follows") { shown() == ["T0", "T2", "T1"] }
     }
 
     /// [EN] A presentation by UIKit, not by the fake screen. Skipped when the test host cannot complete one.

@@ -712,10 +712,15 @@ State of the iOS tests:
 
 | Case | State |
 |:---|:---|
+| Invariants of every table row; the controller's own `C` and layout for the styles the test host builds (the default style and FlatDesign, with and without a PlusButton page); key absent, invalid value, method not implemented, a configuration file's value | unit tests in `CYLPlusSymmetryTests.swift`; the system-TabBar rows and FlatDesign without its bar are not built |
+| PlusButton center within `1 / scale` pt of the bar center (2, 4 and 6 tabs): FlatDesign, also with a long first title; the classic style with short titles, skipped on a Liquid Glass test host | unit tests in `CYLPlusSymmetryTests.swift`. Not covered: Liquid Glass (E4), so the classic test asserts nothing on an iOS 26 host; item width weights; one-sided insets |
 | Case table, `C` per style row, previous release rule, ignored index, reload keeps the tab, three and five tabs fold, card placement and layout, late touch on "More" (the handler called directly), supplier order, the delegate supplier, which items take a long press, close paths, the host view with the flag off | unit tests in `CYLPlusSymmetryTests.swift`, run by the iOS unit test job |
 | Taps on "More" and on a folded tab, the card and the sheet (their device steps), badge dot, selected state, launch selection, host view card, demo page | wait for the simulator run |
-| 1 px geometry test, default from a configuration file, `tabBarController(_:shouldSelect:)` from a chosen row | no test written |
+| `tabBarController(_:shouldSelect:)` from a chosen row of the card | no test written |
 | Screens for `N` = 0 to 8, dark mode, long titles, landscape, iPad, right to left | wait for the simulator run |
+
+A configuration manifest has no key for `CYLPlusButtonKeepsItemsSymmetric`, so an app configured by a manifest cannot set
+false. A new manifest key is a public name and waits for the owner.
 
 Existing tests that declare or read a PlusButton index, and the demos that set one:
 
@@ -725,7 +730,7 @@ Existing tests that declare or read a PlusButton index, and the demos that set o
 | Liquid Glass long titles | `CYLTabBarControllerTests.m:1017-1073`, `:1080`: they assert that the PlusButton is on its slot | stay while the glass design is open (E4) |
 | Read and expected to pass | `CYLTabBarMoreTest.kt:168-189`; `CYLTabBarHostViewTests` `testPlusButtonLayoutKeys`, `testPlusButtonPageAndAppearanceKeys` (two tabs, index 1 is `N / 2`) | pass |
 | UIKit's "More" | `CYLTabBarControllerTests` `testPlusButtonPageCountsTowardsTheMoreTab` asserts `viewControllers.count` 6 and UIKit's "More" item for five tabs | changes: the test now sets `CYLPlusButtonKeepsItemsSymmetric` false |
-| Index 1 with `N` not yet checked | the other entries of `previousReleaseOracle` | check when the code lands |
+| Index 1 with `N` | the other entries of `previousReleaseOracle` | not run with false. On iOS the slot rule under false is compared by `testThePreviousReleaseRuleMatchesTheControllersSlotRule` (2 and 4 tabs; index absent, 0, 1, 2, 4); the other platforms' entries are theirs to run |
 | Demos with index 2 | `CYLGalleryPlusButtons.swift:48`, `:146`; `CYLPlusButtonSubclass.swift:160` (Example) and `:100` (Example-Swift-03); `GalleryIrregularPlusButton.swift:34`; `MenuPlusButton.kt:31`; example-rive `MainActivity.kt:183`; Flutter `main.dart:127`; React Native `App.tsx:697`; `cyl_demo_configuration.js:106`; `Index.ets:61`; `README.md:421` | decide per demo: pass false, change or retire |
 
 ## Scoring rubric

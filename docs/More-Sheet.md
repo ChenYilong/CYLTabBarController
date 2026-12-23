@@ -59,7 +59,9 @@ Branch: `feat/plusbutton-keeps-symmetric`.
 - [x] Applying the order, the order at launch, the public names, the demo (Swift example, second tab).
 - [x] One unit test per way of tapping "More", a real presentation (skipped when the test host cannot complete one),
   the long press recognizer and the close of the "More" card.
-- [ ] Unverified, no test: the FlatDesign apply of an order, the order in the first frame of a launch, a second sheet after
+- [x] Unit tests: the sheet's style, detents and grabber; the saved order after the first layout of a launch; the
+  FlatDesign apply of an order.
+- [ ] Unverified, no test: a real relaunch, a second sheet after
   a dismissal when the app's own delegate is set (the guard is only "no sheet shown"), iPad and split view.
 - [ ] Device steps M1 to M15 (none run).
 - [x] Long press on "More" opens the card (owner). The touch cancellation of the earlier rule is gone with it, and with it
@@ -230,7 +232,8 @@ count is 1.
 ## Accessibility
 
 The sheet is marked modal and the escape action ends it like Done (the action is unit tested). The divider row is a
-header. A row carries its title, its badge value and, when locked, the pinned text. Unverified until VoiceOver is used:
+header. A row carries its title, its badge value and, when locked, the pinned text; on a row with a badge the label is set without
+the dot. Unverified until VoiceOver is used:
 that the escape gesture reaches the action and how a row is read. Text follows the system size. Right to left and dark
 mode come from the system.
 
@@ -344,7 +347,7 @@ What CI tests of each criterion. CI runs unit tests on an iOS simulator without 
 | 3 | the recognizer's decision and the card's close | a real press; the Liquid Glass recognizers are removed in the test |
 | 4 | the case file | other platforms |
 | 5 | a changed drop, a drop on its own place | the system drag |
-| 6 | pairing, the selected tab crossing the divider, a later set of tabs | the first frame of a launch, FlatDesign, a real relaunch |
+| 6 | pairing, the selected tab crossing the divider, a later set of tabs, the bar after the first layout of a launch, the FlatDesign apply | a real relaunch |
 | 7 | plain list with no storage read or write | |
 | 8 | dismissal before the question, a refusal | a tab that needs login or has a custom action, from the sheet |
 | 9 | the API map checks | the rest is by reading |

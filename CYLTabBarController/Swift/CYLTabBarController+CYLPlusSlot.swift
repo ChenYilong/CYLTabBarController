@@ -93,15 +93,20 @@ extension CYLTabBarController {
     /// [CN] PlusButton 保持两侧相等（`+keepsTabBarItemsSymmetric`）时 `tabCount` 个 Tab 的布局；没有 PlusButton 或返回 false 时为 nil。
     func cylSymmetricPlusLayout(forTabCount tabCount: Int) -> CYLPlusLayout? {
         guard let plusButton = cylPrivate.cylContextPlusButton(), plusButton.cylKeepsTabBarItemsSymmetric() else { return nil }
+        return CYLPlusSymmetry.layout(tabCount: tabCount, capacity: cylSymmetricPlusCapacity())
+    }
+
+    /// [EN] `C` for this controller: the items that fit beside the plus button, from its style and plus page; nil: no limit.
+    /// [CN] 本控制器的 `C`：PlusButton 之外可显示的项目数，由样式与 PlusButton 页面决定；nil 表示无限制。
+    func cylSymmetricPlusCapacity() -> Int? {
         let alwaysHasSlot = CYLPlusSymmetry.alwaysHasSlot(isFlatDesign: tabBarStyleType == .flatDesign,
                                                           hasFlatDesignTabBar: cylStoredTabBarIsFlatDesign(),
                                                           isLiquidGlassActive: CYLConstants.isLiquidGlassActive(),
                                                           isCYLTabBar: cyl_tabBar is CYLTabBar)
         // [EN] A regular-width bar (iPad) shows every item and UIKit makes no "More" there: no limit.
         // [CN] 常规宽度的栏（iPad）显示所有项目，UIKit 不生成「更多」：没有上限。
-        let capacity: Int? = traitCollection.horizontalSizeClass == .regular ? nil
+        return traitCollection.horizontalSizeClass == .regular ? nil
             : CYLPlusSymmetry.capacity(alwaysHasSlot: alwaysHasSlot, hasPlusPage: hasPlusChildViewController())
-        return CYLPlusSymmetry.layout(tabCount: tabCount, capacity: capacity)
     }
 
     /// [EN] While the plus button keeps both sides equal: the app position (the order without the slot) of the tab at `index` in

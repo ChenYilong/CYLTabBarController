@@ -70,6 +70,157 @@ final class CYLPlusSymmetryTests: XCTestCase {
         XCTAssertEqual(checked, predicates.count)
     }
 
+    /// [EN] The styles this test host can build: the controller's own `C` is the table's, and both sides follow the table for
+    ///      0 to 8 tabs. The system-TabBar rows and FlatDesign without its bar are not built here (the pure functions above).
+    /// [CN] 测试宿主能构建的样式：控制器自身的 `C` 与用例表一致，0 至 8 个 Tab 的布局符合用例表。系统 TabBar 行和不带扁平 TabBar 的
+    ///      扁平样式这里不构建（见上面的纯函数用例）。
+    func testEveryBuildableStyleRowFollowsTheTableThroughTheController() throws {
+        let table = try cases()
+        let styles = try XCTUnwrap(table["styles"] as? [[String: Any]])
+        let rows = try XCTUnwrap(table["expected"] as? [[String: Any]])
+        var built: [(id: String, style: String?, plusPage: Bool)] = []
+        if CYLConstants.isLiquidGlassActive() {
+            built += [("ios-liquidGlass", nil, false), ("ios-liquidGlass", nil, true)]
+        } else {
+            built += [("ios-classic-noPage", nil, false), ("ios-classic-page", nil, true)]
+        }
+        if NSClassFromString("CYLFlatDesignTabBar") != nil {
+            built += [("ios-flatDesign", "flatDesign", false), ("ios-flatDesign", "flatDesign", true)]
+        }
+        for (identifier, style, plusPage) in built {
+            let capacity = try XCTUnwrap(styles.first { $0["id"] as? String == identifier }?["capacity"] as? Int, identifier)
+            let controller = makeController(tabCount: 4, requestedIndex: nil, symmetric: true, style: style, plusPage: plusPage)
+            // [EN] The style is read from the installed bar. [CN] 样式从已安装的栏读取。
+            let window = show(controller)
+            defer { window.isHidden = true }
+            try XCTSkipIf(controller.traitCollection.horizontalSizeClass == .regular, "a regular width has no item limit")
+            XCTAssertEqual(controller.cylSymmetricPlusCapacity(), capacity, "\(identifier), plus page \(plusPage)")
+            var checked = 0
+            for row in rows where row["capacity"] as? Int == capacity {
+                let tabCount = try XCTUnwrap(row["n"] as? Int)
+                let layout = try XCTUnwrap(controller.cylSymmetricPlusLayout(forTabCount: tabCount))
+                XCTAssertEqual(layout.visible, row["visible"] as? [Int], "\(identifier) n \(tabCount)")
+                XCTAssertEqual(layout.more, row["more"] as? [Int], "\(identifier) n \(tabCount)")
+                XCTAssertEqual(controller.cylPlusSlotIndex(forTabCount: tabCount), row["plusIndex"] as? Int,
+                               "\(identifier) n \(tabCount)")
+                checked += 1
+            }
+            XCTAssertEqual(checked, 9, identifier)
+        }
+    }
+
+    /// [EN] The invariants of every row of the table: each tab is shown or folded once, and, unless the row is exempt, both
+    ///      sides hold the same number of items. With false, every style's inputs give the previous release: all tabs, no
+    ///      "More", the previous slot index.
+    /// [CN] 用例表每一行的不变量：每个 Tab 恰好显示或折叠一次；非豁免行两侧项目数相同。为 false 时，各种输入都得到以前版本的结果：
+    ///      全部 Tab、没有「更多」、以前的 slot 下标。
+    func testTheInvariantsOfEveryTableRow() throws {
+        let rows = try XCTUnwrap(cases()["expected"] as? [[String: Any]])
+        for row in rows {
+            let tabCount = try XCTUnwrap(row["n"] as? Int)
+            let capacity = row["capacity"] as? Int
+            let layout = CYLPlusSymmetry.resolve(tabCount: tabCount, capacity: capacity, requestedIndex: nil,
+                                                 isLiquidGlassSlot: false, symmetric: true)
+            XCTAssertEqual(layout.visible + layout.more, Array(0..<tabCount))
+            if row["exemptFromSymmetry"] as? Bool != true {
+                XCTAssertEqual(layout.plusIndex * 2, layout.itemCount, "capacity \(String(describing: capacity)), n \(tabCount)")
+            }
+            for requestedIndex in [Int?.none, -1, 0, tabCount / 2, tabCount, tabCount + 1] {
+                for isLiquidGlassSlot in [false, true] {
+                    let previous = CYLPlusSymmetry.resolve(tabCount: tabCount, capacity: capacity, requestedIndex: requestedIndex,
+                                                           isLiquidGlassSlot: isLiquidGlassSlot, symmetric: false)
+                    XCTAssertEqual(previous.visible, Array(0..<tabCount))
+                    XCTAssertEqual(previous.more, [])
+                    let inRange = requestedIndex.map { $0 >= 0 && $0 <= tabCount } ?? false
+                    XCTAssertEqual(previous.plusIndex, !isLiquidGlassSlot && inRange ? requestedIndex : tabCount / 2)
+                }
+            }
+        }
+    }
+
+    /// [EN] Key absent, an invalid value and a class without the method all give true; a configuration file's "false" gives
+    ///      false and its invalid value true.
+    /// [CN] 未设置、无效值以及未实现该方法的类都得到 true；配置文件中的 "false" 得到 false，无效值得到 true。
+    func testAbsentInvalidAndUnimplementedGiveTrue() throws {
+        XCTAssertTrue(CYLPlusButton.cylConfigurationPlusButtonKeepsItemsSymmetric(attributes: nil))
+        XCTAssertTrue(CYLPlusButton.cylConfigurationPlusButtonKeepsItemsSymmetric(attributes: [:]))
+        for value in [Any?.none, "maybe"] {
+            let controller = makeController(tabCount: 4, requestedIndex: 0, symmetric: value)
+            let button = try XCTUnwrap(controller.cylPrivate.cylContextPlusButton())
+            XCTAssertTrue(button.cylKeepsTabBarItemsSymmetric(), String(describing: value))
+            XCTAssertEqual(controller.cylPlusSlotIndex(forTabCount: 4), 2, String(describing: value))
+        }
+        let plain = try XCTUnwrap(CYLTestPlusButton.plusButton() as? CYLPlusButton)
+        XCTAssertTrue(plain.cylKeepsTabBarItemsSymmetric())
+        XCTAssertEqual(CYLTestPlusButton.cylPlusButtonIndex(forTabbarItemsCount: 4), 2)
+
+        for (text, keeps) in [("false", false), ("maybe", true)] {
+            let json = "{\"CYLTabBarControllerPlusButton\": {\"CYLTabBarItemTitle\": \"Post\", "
+                + "\"\(cylPlusButtonKeepsItemsSymmetric)\": \"\(text)\"}}"
+            let file = try CYLTabBarConfigurationParser.dictionary(with: Data(json.utf8), format: .JSON)
+            var plusButton = try XCTUnwrap(file[cylTabBarControllerPlusButton] as? [String: Any])
+            plusButton[cylTabBarItemImage] = UIImage(systemName: "plus.circle") ?? UIImage()
+            let controller = CYLTabBarController(configuration: [
+                cylTabBarControllerContext: UUID().uuidString,
+                cylTabBarControllerTabBarItemsAttributes: ["a", "b"].map {
+                    [cylTabBarItemPageIdentifier: $0, cylTabBarItemTitle: $0,
+                     cylTabBarItemImage: UIImage(systemName: "house") ?? UIImage()] as [String: Any]
+                },
+                cylTabBarControllerPageResolver: { _, _ in UIViewController() } as @convention(block) (String, [String: Any]) -> UIViewController?,
+                cylTabBarControllerPlusButton: plusButton,
+            ])
+            XCTAssertEqual(controller.cylPrivate.cylContextPlusButton()?.cylKeepsTabBarItemsSymmetric(), keeps, text)
+        }
+    }
+
+    /// [EN] The plus button's center is the tab bar's, within one pixel, in the classic style with short titles. Skipped on a
+    ///      Liquid Glass test host: UIKit lays out the platter there, not yet measured (docs/PlusButton-Symmetry.md, E4).
+    /// [CN] 经典样式、短标题下，PlusButton 中心与 TabBar 中心相差不超过一个像素。液态玻璃测试宿主上跳过：该处由 UIKit 布局 platter，
+    ///      尚未测量（docs/PlusButton-Symmetry.md E4）。
+    func testThePlusButtonIsCenteredInTheClassicStyle() throws {
+        try XCTSkipIf(CYLConstants.isLiquidGlassActive(), "Liquid Glass lays out the tab bar itself (E4)")
+        for tabCount in [2, 4, 6] {
+            try assertPlusButtonCentered(makeController(tabCount: tabCount, requestedIndex: 0, symmetric: true),
+                                         "n \(tabCount)")
+        }
+    }
+
+    /// [EN] The same in FlatDesign, also with a long first title. [CN] 扁平样式同上，并检查第一个标题很长的情况。
+    func testThePlusButtonIsCenteredInFlatDesign() throws {
+        guard NSClassFromString("CYLFlatDesignTabBar") != nil else { throw XCTSkip("FlatDesign is not compiled into this target") }
+        for tabCount in [2, 4, 6] {
+            for title in ["T0", "A long first tab title"] {
+                try assertPlusButtonCentered(makeController(tabCount: tabCount, requestedIndex: 0, symmetric: true,
+                                                            style: "flatDesign", firstTitle: title),
+                                             "n \(tabCount), \(title)")
+            }
+        }
+    }
+
+    private func assertPlusButtonCentered(_ controller: CYLTabBarController, _ what: String, file: StaticString = #filePath,
+                                          line: UInt = #line) throws {
+        let window = show(controller)
+        defer { window.isHidden = true }
+        // [EN] The plus button moves onto its slot after a short delay. [CN] PlusButton 会稍后移到 slot 上。
+        RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.3))
+        window.layoutIfNeeded()
+        // [EN] The button of the bar in use: the classic bar's own, else the one inside the FlatDesign bar.
+        // [CN] 当前栏上的按钮：经典栏自身的按钮，否则为扁平样式栏内的按钮。
+        let flatBar = NSClassFromString("CYLFlatDesignTabBar").flatMap { descendant(of: controller.view, ofClass: $0) }
+        let found = flatBar.flatMap { descendant(of: $0, ofClass: CYLPlusButton.self) as? CYLPlusButton }
+            ?? controller.tabBar.plusButton
+        let button = try XCTUnwrap(found, what, file: file, line: line)
+        XCTAssertFalse(button.isHidden, what, file: file, line: line)
+        let center = button.convert(CGPoint(x: button.bounds.midX, y: button.bounds.midY), to: window)
+        let pixel = 1 / max(window.traitCollection.displayScale, 1)
+        XCTAssertEqual(center.x, window.bounds.midX, accuracy: pixel + 0.001, what, file: file, line: line)
+    }
+
+    private func descendant(of view: UIView, ofClass wanted: AnyClass) -> UIView? {
+        if view.isKind(of: wanted) { return view }
+        return view.subviews.lazy.compactMap { self.descendant(of: $0, ofClass: wanted) }.first
+    }
+
     /// [EN] The false rows: the pure function agrees with the controller's own slot rule. [CN] false 的行：纯函数与控制器自身的 slot 规则一致。
     func testThePreviousReleaseRuleMatchesTheControllersSlotRule() {
         for requestedIndex in [Int?.none, 0, 1, 2, 4] {
@@ -478,24 +629,32 @@ final class CYLPlusSymmetryTests: XCTestCase {
         return view.subviews.lazy.compactMap { self.descendant(of: $0, identifier: identifier) }.first
     }
 
-    private func makeController(tabCount: Int, requestedIndex: Int?, symmetric: Bool = false) -> CYLTabBarController {
+    /// [EN] `symmetric` is the key's value; nil leaves the key out. [CN] `symmetric` 为该 key 的值；nil 表示不设置。
+    private func makeController(tabCount: Int, requestedIndex: Int?, symmetric: Any? = false, style: String? = nil,
+                                plusPage: Bool = false, firstTitle: String = "T0") -> CYLTabBarController {
         let tabs: [[String: Any]] = (0..<tabCount).map {
-            [cylTabBarItemIdentifier: "t\($0)", cylTabBarItemPageIdentifier: "t\($0)", cylTabBarItemTitle: "T\($0)",
+            [cylTabBarItemIdentifier: "t\($0)", cylTabBarItemPageIdentifier: "t\($0)",
+             cylTabBarItemTitle: $0 == 0 ? firstTitle : "T\($0)",
              cylTabBarItemImage: UIImage(systemName: "house") ?? UIImage()]
         }
         // [EN] An image: without one no plus button is registered. [CN] 需要图片：没有图片时不会注册 PlusButton。
-        var plusButton: [String: Any] = [cylTabBarItemTitle: "Post", cylTabBarItemImage: UIImage(systemName: "plus.circle") ?? UIImage(),
-                                         cylPlusButtonKeepsItemsSymmetric: symmetric]
+        var plusButton: [String: Any] = [cylTabBarItemTitle: "Post", cylTabBarItemImage: UIImage(systemName: "plus.circle") ?? UIImage()]
+        plusButton[cylPlusButtonKeepsItemsSymmetric] = symmetric
+        if plusPage {
+            plusButton[cylTabBarItemPageIdentifier] = "post"
+        }
         if let requestedIndex {
             plusButton[cylPlusButtonIndexInTabBar] = requestedIndex
         }
         let resolver: @convention(block) (String, [String: Any]) -> UIViewController? = { _, _ in UIViewController() }
-        return CYLTabBarController(configuration: [
+        var configuration: [String: Any] = [
             cylTabBarControllerContext: UUID().uuidString,
             cylTabBarControllerTabBarItemsAttributes: tabs,
             cylTabBarControllerPageResolver: resolver,
             cylTabBarControllerPlusButton: plusButton,
-        ])
+        ]
+        configuration[cylTabBarControllerStyleType] = style
+        return CYLTabBarController(configuration: configuration)
     }
 }
 
