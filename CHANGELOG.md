@@ -2,6 +2,66 @@
 
 ## Unreleased
 
+### Changed: HarmonyOS animated items, the item stack and tab icons behave as iOS — what an app on 1.101.2 sees / 变更：鸿蒙动画条目、条目堆叠与 Tab 图标和 iOS 一致——使用 1.101.2 的应用会看到什么
+
+The owner allowed these changes of released behaviour on 2026-12-24. Not run on an emulator yet. Items keep a height of at least 44 vp. / 所有者于 2026-12-24 允许这些对已发布行为的改动。尚未在模拟器上运行。条目高度仍至少为 44 vp。
+
+**[EN]** Each line: what changes, then how to keep the old behaviour.
+
+- **Layout, only items with an accessory or a long title** (`CYLAnimatedItemView`; bare tab bar and stack items without an accessory are built as before):
+  - A `Leading` or `Trailing` accessory sits at the item's leading or trailing edge on both axes, and the icon and title are aligned in the room left. Before, they were centred together, and a vertical item stacked the accessory above or below. Keep: on a horizontal item set `sizesToContent: true`, so no room is left between them. The vertical stacking has no option.
+  - The box, and so the tap area, of a picture accessory is `accessoryWidth` x `accessoryHeight` (18 x 18 by default), not at least 44 x 44. A text accessory keeps 44 x 44. Keep: set both to 44 and use a picture with empty space around the drawing.
+  - A `TopTrailing` accessory is centred on the icon's top-trailing corner, adds no size, stays inside the item's top and lies under the badge; an `isBare` item with only an icon and such an accessory is as large as its icon. Before, it sat inside the corner and made the icon slot at least 44 x 44. Keep: no option; give an `isBare` item the width you need.
+  - A long title no longer shrinks the icon or the accessory, and a title of several lines is centred. Keep: no option.
+- **Screen reader:** an item whose accessory has a label (`accessoryAccessibilityText`, or the accessory text) is no longer one grouped element: the item and the accessory are two focus stops. Keep: give a picture accessory no label; it is then not reachable and the item is one element. A text accessory always has its text as label.
+- **Gestures** (see also the drag sections below):
+  - A swipe that starts on an item whose drag is off (the default) or vetoed stays with a parent `Scroll` or `List`. Keep: no option.
+  - Without `onItemLongPress` there is no long press, so a slow press is a tap. Keep: set `onItemLongPress: () => {}`.
+  - A reported long press ends the pressed look (`itemHighlightedBackgroundColor`). Keep: no option.
+- **Animation:**
+  - The tab selected when a `CYLTabBarController` appears shows the last frame of its Lottie, SVGA or Rive icon instead of playing it, until the selection changes; tapping it again plays it. Keep: no option.
+  - A GIF ignores `animationRestingProgress` and rests on its first frame, as iOS. Keep: no option; put the wanted frame first in the GIF.
+  - A new `animationRestingProgress` set at run time moves an item that is not selected, or a selected one whose pass has ended (not with `showsLastFrameWhenSelected`, and not while paused). Keep: do not change the value at run time.
+  - `drivesAnimationPlayback` changed at run time takes effect at once: true applies speed, loops and the resting progress without starting playback, false releases the player. Before, true did nothing until the file changed. Keep: do not change the value at run time.
+- **Stack** (`CYLAnimatedItemStackView`):
+  - With `dispatchesItemTaps: false` an item with an action keeps its own tap and a stack with a background action still runs it; before, the stack took no touches. Keep (the host gets every tap): give the items no action and the stack no background action.
+  - A stack without a background action no longer takes taps beside its items, so a host row with its own `onClick` now gets them. Keep: set `backgroundAction` to an action name your `onAction` ignores.
+- **Countdown** (`CYLAnimatedItemController`):
+  - `startCountdown(0)`, a negative value or NaN resets the countdown; before, it used `countdownDuration`. Keep: call `startCountdown()` without a value.
+  - `startCountdown` on a plain item turns it into a countdown button; before, the timer ran and the look stayed plain. Keep: do not call it on a plain item. To turn the item back, set `itemStyle` to `Countdown` and then to `Plain`: passing the `Plain` it already has changes nothing.
+  - Changing `itemStyle` away from `Countdown` ends a running countdown. Keep: no option.
+- **New, optional:** `CYLAnimatedItemAnimationContext.setHoldHandler` (an own `animationBuilder` follows Stop, Last frame and the resting progress; without it, it behaves as before), `CYLRiveIcon.registerHold` and `CYLAnimatedItemStackItem.controller` (stop or restart one item of a stack, as iOS does through `itemViews`).
+- Also changed since 1.101.2, in the sections below: the width of a vertical item and the drag callbacks ("Breaking"), and the space before the items of a horizontal stack in right-to-left.
+- **Differences from iOS that stay** (accepted by the owner on 2026-12-24): negative margins count as 0; the spring back after a drag stays animated when system animations are off (there is no public API before API 23); Stop does nothing for a GIF that HarmonyOS cannot decode; an item without a width fills its row.
+
+**[CN]** 每一条先写变化，再写如何保留原行为。
+
+- **布局，只影响带附件或长标题的条目**（`CYLAnimatedItemView`；没有附件的纯图标 TabBar 条目与堆叠条目的结构不变）：
+  - `Leading` 或 `Trailing` 附件在两个轴向上都位于条目的前缘或后缘，图标与标题在剩余空间内对齐。此前它们一起居中，垂直条目把附件堆叠在上方或下方。保留方法：水平条目设置 `sizesToContent: true`，两者之间就没有多余空间。垂直堆叠没有选项可保留。
+  - 图片附件的框（即点击区域）为 `accessoryWidth` x `accessoryHeight`（默认 18 x 18），不再至少 44 x 44。文字附件仍为 44 x 44。保留方法：两者都设为 44，并使用图形四周留白的图片。
+  - `TopTrailing` 附件居中在图标的尾部上角上，不增加尺寸，保持在条目顶部之内，位于角标之下；只有图标和该附件的 `isBare` 条目与图标一样大。此前附件位于角内，并使图标位至少为 44 x 44。保留方法：没有选项；给 `isBare` 条目指定所需宽度。
+  - 长标题不再压缩图标或附件，多行标题居中。保留方法：没有选项。
+- **屏幕朗读：**附件有标签（`accessoryAccessibilityText` 或附件文字）的条目不再是单个组合元素：条目与附件是两个焦点。保留方法：图片附件不给标签，它就不可达，条目仍是一个元素。文字附件总是以文字作为标签。
+- **手势**（另见下面的拖动章节）：
+  - 从拖动关闭（默认）或被否决的条目开始的滑动留给父 `Scroll` 或 `List`。保留方法：没有选项。
+  - 未设置 `onItemLongPress` 时没有长按，因此慢速按压就是点击。保留方法：设置 `onItemLongPress: () => {}`。
+  - 上报的长按结束按下外观（`itemHighlightedBackgroundColor`）。保留方法：没有选项。
+- **动画：**
+  - `CYLTabBarController` 出现时选中的 Tab 显示其 Lottie、SVGA 或 Rive 图标的最后一帧而不是播放，直到选中项改变；再次点击它会播放。保留方法：没有选项。
+  - GIF 忽略 `animationRestingProgress`，停在第一帧，与 iOS 一致。保留方法：没有选项；把想要的帧放在 GIF 的第一帧。
+  - 运行时设置新的 `animationRestingProgress` 会移动未选中的条目，或一遍播放已结束的选中条目（带 `showsLastFrameWhenSelected` 或处于暂停时除外）。保留方法：运行时不改这个值。
+  - 运行时改变 `drivesAnimationPlayback` 立即生效：true 应用速度、循环与静止进度但不开始播放，false 释放播放器。此前改为 true 在更换文件之前没有任何效果。保留方法：运行时不改这个值。
+- **堆叠**（`CYLAnimatedItemStackView`）：
+  - `dispatchesItemTaps: false` 时，带动作的条目保留自己的点击，带背景动作的堆叠仍执行背景动作；此前堆叠完全不接收触摸。保留方法（让宿主收到所有点击）：条目不设动作，堆叠不设背景动作。
+  - 没有背景动作的堆叠不再接收条目之外的点击，因此带自己 `onClick` 的宿主行现在会收到。保留方法：把 `backgroundAction` 设为一个你的 `onAction` 忽略的动作名。
+- **倒计时**（`CYLAnimatedItemController`）：
+  - `startCountdown(0)`、负数或 NaN 会重置倒计时；此前使用 `countdownDuration`。保留方法：调用不带值的 `startCountdown()`。
+  - 对普通条目调用 `startCountdown` 会把它变成倒计时按钮；此前计时器运行而外观保持普通。保留方法：不要对普通条目调用。要变回原样，先把 `itemStyle` 设为 `Countdown` 再设为 `Plain`：传入它本来就有的 `Plain` 不会有任何变化。
+  - 把 `itemStyle` 从 `Countdown` 改走会结束正在进行的倒计时。保留方法：没有选项。
+- **新增，可选：**`CYLAnimatedItemAnimationContext.setHoldHandler`（自定义 `animationBuilder` 可以跟随停止、最后一帧与静止进度；不用它时行为与之前一样）、`CYLRiveIcon.registerHold` 与 `CYLAnimatedItemStackItem.controller`（单独停止或重播堆叠中的一个条目，iOS 通过 `itemViews` 做到）。
+- 自 1.101.2 以来同样改变、见下面章节的内容：垂直条目的宽度与拖动回调（“Breaking”），以及水平堆叠在从右到左时条目前的间距。
+- **保留的与 iOS 的差异**（所有者于 2026-12-24 接受）：负的边距按 0；系统动画关闭时拖动后的回弹仍做动画（API 23 之前没有公开 API）；HarmonyOS 无法解码的 GIF，停止无效果；没有宽度的条目填满所在行。
+
 ### Added: Traditional Chinese texts for every localization key of the HarmonyOS port / 新增：鸿蒙端每个本地化 key 的繁体中文文字
 
 - **[EN]** Every localization key of the HarmonyOS port (562) now has a Traditional Chinese text (before, 169 showed English). Demo texts that do not go through `CYLLocalizedString` stay English, for example on parity batch 1, the Remote Config skin page and the configuration failures. Not run on an emulator yet.
@@ -107,8 +167,8 @@ None of these members is in the tag 1.101.2, so released items look as before. N
 - **[CN]** `contentInsetTop` / `Bottom` / `Left` / `Right` 默认不设置。设置任一个（包括 0）后，这四个内边距就是全部边距，与 iOS 的 `contentInsets` 一致：固定内边距（4；倒计时 8 与 12）和 44 vp 的最小高度不再生效。此前内边距叠加在固定内边距上，并且条目高度至少为 44 vp。要保持原来的边距，请把四边都设置为原值（未设置的按 0）加 4（倒计时上下加 8、左右加 12；`isBare` 加 0）。原先停在 44 vp 最小高度的条目现在会变低：需要 44 vp 时请再加大上下内边距。
 - **[EN]** On a bare icon the insets add to the item's size instead of taking room from the icon.
 - **[CN]** 纯图标条目上的内边距使条目变大，而不是从图标中扣除空间。
-- **[EN]** `accessoryWidth` / `accessoryHeight` default to 18 and are used as given: 0 draws no picture and, for the width, drops `spacing` (before, 0 meant 18). The 44 x 44 vp accessory box stays for sides above 0; with a side of 0 the accessory takes no taps and, for the width, no room.
-- **[CN]** `accessoryWidth` / `accessoryHeight` 默认为 18 并按给定值使用：0 不绘制图片，宽度为 0 时还去掉 `spacing`（此前 0 表示 18）。边长大于 0 时 44 x 44 vp 的附件框保留；有一边为 0 时附件不接收点击，宽度为 0 时也不占宽度。
+- **[EN]** `accessoryWidth` / `accessoryHeight` default to 18 and are used as given: 0 draws no picture and, for the width, drops `spacing` (before, 0 meant 18). The 44 x 44 vp accessory box stays for sides above 0 (changed again on 2026-12-24 for a picture accessory, see the first section of "Unreleased"); with a side of 0 the accessory takes no taps and, for the width, no room.
+- **[CN]** `accessoryWidth` / `accessoryHeight` 默认为 18 并按给定值使用：0 不绘制图片，宽度为 0 时还去掉 `spacing`（此前 0 表示 18）。边长大于 0 时 44 x 44 vp 的附件框保留（图片附件在 2026-12-24 再次改变，见 “Unreleased” 的第一节）；有一边为 0 时附件不接收点击，宽度为 0 时也不占宽度。
 - **[EN]** `iconHidden` also hides the badge of an item that has a title and no icon.
 - **[CN]** `iconHidden` 还隐藏有标题而无图标的条目的角标。
 

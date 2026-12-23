@@ -559,11 +559,11 @@
   },
   {
     "id": 63,
-    "status": "TODO",
+    "status": "TODO need 模拟器截图验证",
     "scope": "CrossPlatform/harmonyos-cyltabbar/cylanimateditem",
     "title": "The screen reader does not reach the accessory of `CYLAnimatedItemView` or its action [CN] 读屏无法到达 `CYLAnimatedItemView` 的附件及其操作",
     "evidence": "Read from the ArkUI page ts-universal-attributes-accessibility and the code on 2026-12-24, not run with a screen reader; iOS offers the accessory as a VoiceOver action of the item [CN] 2026-12-24 读自 ArkUI 文档 ts-universal-attributes-accessibility 与代码，未用读屏运行；iOS 把附件作为条目的 VoiceOver 操作提供",
     "cause": "The item is one accessibility group and the accessory sets no `accessibilityLevel('yes')`; the lines were already so before the parity changes of 2026-12-24 [CN] 条目是一个无障碍分组，附件没有设置 `accessibilityLevel('yes')`；2026-12-24 的对等改动之前这些行已是如此",
-    "fix": "Waits for the owner: the level adds a focus stop to the released members `accessoryText` / `accessoryImage`; it needs a screen reader run [CN] 等所有者决定：设置该级别会给已发布成员 `accessoryText` / `accessoryImage` 增加一个焦点；需要读屏运行验证"
+    "fix": "Fixed in code on 2026-12-24 (the owner allowed it): an accessory with a label sets `accessibilityLevel('yes')` and the item is then not grouped, so the item and the accessory are two focus stops; an accessory without a label stays unreachable, as on iOS. ArkUI has no custom accessibility action, which iOS uses. Needs a screen reader run on an emulator or device [CN] 2026-12-24 已在代码中修复（所有者已允许）：带标签的附件设置 `accessibilityLevel('yes')`，此时条目不再分组，条目与附件是两个焦点；没有标签的附件仍不可达，与 iOS 一致。ArkUI 没有 iOS 使用的自定义无障碍操作。需要在模拟器或真机上用读屏运行验证"
   }
 ]
