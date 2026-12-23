@@ -907,10 +907,10 @@ export struct CYLTabBarController {
     this.glassTouchActive = false;
     const slot = this.cylSlots()[Math.round(this.glassLensPosition)];
     this.cylGlassLift(false);
-    if (slot !== undefined && slot.tabIndex >= 0 && slot.tabIndex !== this.selectedIndex) {
+    if (slot !== undefined && slot.tabIndex >= 0 && slot.tabIndex !== this.selectedIndex && this.cylTabEnabled(slot.tabIndex)) {
       this.cylTap(slot.tabIndex);
     }
-    // [EN] Always settle on the real selection (a refused tab, or the plus button, sends the lens back). [CN] 总是回到实际选中项（被拒绝的 Tab 或加号按钮会让镜片返回）。
+    // [EN] Always settle on the real selection (a refused or disabled tab, or the plus button, sends the lens back). [CN] 总是回到实际选中项（被拒绝的 Tab 或加号按钮会让镜片返回）。
     setTimeout(() => this.cylGlassMoveLens(), 0);
   }
 
@@ -1101,12 +1101,12 @@ export struct CYLTabBarController {
     if (request.startsWith('id:')) {
       const identifier = request.substring(3);
       const index = this.tabBarItemsAttributes.findIndex((item: CYLTabBarItemAttributes) => item.identifier === identifier);
-      if (index >= 0) {
+      if (index >= 0 && this.cylTabEnabled(index)) {
         this.cylSelect(index);
       }
     } else {
       const index = Number.parseInt(request, 10);
-      if (index >= 0 && index < this.tabBarItemsAttributes.length) {
+      if (index >= 0 && index < this.tabBarItemsAttributes.length && this.cylTabEnabled(index)) {
         this.cylSelect(index);
       }
     }
@@ -1352,7 +1352,20 @@ export struct CYLTabBarController {
       return;
     }
     const from = this.selectedIndex < 0 ? 0 : this.selectedIndex;
-    this.cylSelect((from + step + count) % count);
+    // [EN] A disabled tab is passed over: the next enabled tab in that direction is selected, none when all are disabled.
+    // [CN] 跳过不可用的 Tab：选中该方向上下一个可用的 Tab；全部不可用时不选中。
+    for (let k = 1; k <= count; k++) {
+      const index = (((from + step * k) % count) + count) % count;
+      if (this.cylTabEnabled(index)) {
+        this.cylSelect(index);
+        return;
+      }
+    }
+  }
+
+  /** [EN] Whether the tab is enabled (`enabled` is not false). [CN] 该 Tab 是否可用（`enabled` 不为 false）。 */
+  private cylTabEnabled(index: number): boolean {
+    return index >= 0 && index < this.tabBarItemsAttributes.length && this.tabBarItemsAttributes[index].enabled !== false;
   }
 
   cylSelect(index: number): void {
