@@ -187,6 +187,14 @@ The file also has a `moreBadge` group. iOS does not implement it: the library ke
 - One new tab among the shown ones (a loaded page) takes the place and the attributes of the one it replaces. An app that
   sets several new tab objects on a reordered bar sets `tabBarItemsAttributes` too; otherwise the attributes pair by
   position and the reorder is dropped for that set.
+- Android reads more lists than that on a reordered bar. The same pages are the app's new order, each page keeping the entry
+  that names it. Fewer known pages keep the app's earlier order, whatever order the list has. One new page among kept
+  pages at their shown places takes the free place; so do several, with the same identifiers and a key. The app's own page
+  list given with the bar's identifiers is put under its pages. Anything else is the app's new order. A tab with another
+  identifier is another tab: nothing of the old one goes to it.
+- Android 在已重排的栏上能解读更多列表。相同的页面即 App 的新顺序，每个页面保留指向它的条目。只少了页面时保持 App 原顺序，
+  与列表顺序无关。保留页面都在显示位置时，一个新页面接替空位；多个新页面在标识相同且设置了键时同样如此。App 自己的页面
+  列表配栏上的标识时，条目归到各自页面。其他情况即 App 的新顺序。标识不同就是另一个 Tab：旧 Tab 的任何内容都不带过去。
 - Tabs set again while the sheet is open close it; a stored order is applied to them at once. With a nil key the drop was
   reported and nothing applies it again.
 - The bar's slots come from the installed "More". After a size class change that would fold another number of tabs, the
@@ -221,7 +229,7 @@ The owner decided to keep these five names.
 | `tabOrderStorageKey` | `cyl_tabOrderStorageKey` | String?, by default `cyl.tabOrder.` and the controller's class name. Controllers of one class need their own keys. nil: the library stores nothing and the app saves what the callback gives. Android: the library's own class always gives `cyl.tabOrder.CYLTabBarController`, also in a minified app, and the library's consumer rule keeps the names of subclasses; an app sets a fixed key for an anonymous subclass, and before it renames a subclass whose stored order should stay. |
 | `didReorderTabsBlock` | `cyl_didReorderTabsBlock` | `(CYLTabBarController, [String]) -> Void`, once after each change of the order. |
 | `tabBarController(_:didReorderTabsWithIdentifiers:)` | `-tabBarController:didReorderTabsWithIdentifiers:` | The same, on the delegate; optional. |
-| `resetTabOrder()` | `cyl_resetTabOrder` | Clears the saved order and shows the app's own. Reports once, and only when a saved order existed or the bar showed another order, and every tab has its own identifier. With the sheet open the saved order is cleared at once, and the bar follows after it closes. |
+| `resetTabOrder()` | `cyl_resetTabOrder` | Clears the saved order and shows the app's own. Reports once, and only when a saved order existed or the bar showed another order, and every tab has its own identifier. With the sheet open the saved order is cleared at once, and the bar follows after it closes. On iOS and Android the sheet closes first. |
 
 On the Mini Program (the component `cyl-tab-bar`; unverified in the simulator and on a device):
 

@@ -272,7 +272,7 @@ Where an item has an `action`, it runs on the main (UI) thread after the 150 ms 
 
 The iOS initializer is `init(identifier:title:image:action:)`. Rows show in the array's order; there is no count and no
 limit. "Current" (the check mark) is set by the library for "More" rows only and is not part of the public model. For a
-"More" row the title is the folded tab's title, else its identifier, else empty.
+"More" row the title is the folded tab's title, else its identifier, else empty; on Android the accessibility label comes before the identifier, and only an identifier the app gave counts.
 
 ## Proposed API
 
@@ -287,7 +287,7 @@ iOS: for a control inside the PlusButton the callbacks get that control and the 
 (UI) thread, at long-press recognition, with the finger still down, on every long press; nothing is cached, so it must
 return at once. An empty list shows no card; where the language allows it (ArkTS, JavaScript), `null` or `undefined` is
 an empty list. The library catches no exception from it. On every platform the block or property wins over the delegate
-method, also when it returns an empty list. "A supplier is set" matters only for the iOS lift rule below: the block is
+method, also when it returns an empty list. "A supplier is set" matters for the iOS lift rule below and for the Android PlusButton: the block is
 set, or the delegate responds to the method. Duplicate identifiers are not checked; the event and the accessibility
 identifier then cannot tell those rows apart.
 
@@ -370,7 +370,9 @@ property, tabs in `configuration.CYLTabBarControllerTabBarItemsAttributes` and t
 - **PlusButton:** its long press opens the card too, on every platform. Android wires it (Requirement 3)
   only when a supplier is set: the rows block, or a delegate that has the rows method. Without one, a hold is no long
   press and the lift clicks the PlusButton. With one, the callbacks fire, then the rows are asked for, once; no rows, no
-  card, and the lift does not click. Unit tests on Android cover these cases.
+  card. The lift is swallowed when a card shows, when the block is set (also when it returns nothing), or when the delegate returned a list, also an empty one; on Android a delegate that returns null supplies nothing for the PlusButton and the lift clicks, while iOS swallows the lift there. A delegate made with `by` or a proxy still has the method, so the long-press callbacks fire for it.
+  Android：卡片显示、设置了 block（即使它返回空），或代理返回了列表（空列表也算）时吞掉抬起；代理返回 null 表示对 PlusButton 不提供任何内容，抬起即点击，而 iOS 在此情况下仍吞掉抬起。用 `by` 或代理对象做成的代理仍然有该方法，因此长按回调会为它触发。
+  Unit tests on Android cover these cases.
 
 ### Selection when the finger lifts after a long press
 

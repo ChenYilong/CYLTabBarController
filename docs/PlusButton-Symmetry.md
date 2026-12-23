@@ -457,7 +457,13 @@ Release note wording. The method returns true by default, so an app with a PlusB
   folding adds a placeholder, so `viewControllers.count` and the control's index change. Use
   `cyl_selectedIndexIgnoringPlusButton` to identify a tab.
 
-Return false from `keepsTabBarItemsSymmetric`, or set the key to false, to restore the previous release's behavior.
+Three Android fixes apply also with false and without a PlusButton / 三项 Android 修复在返回 false 与没有 PlusButton 时同样生效:
+
+- A tab chosen after a login is selected where it is then; the same holds after the delegate was asked. 登录后（以及询问代理后）按所选 Tab 当时的位置选中。
+- An icon from a URL that arrives late goes to its tab, not to its old place. 迟到的 URL 图标交给它的 Tab，而不是原位置。
+- The list of "More" goes away when "More" does. 「更多」消失时其列表一并消失。
+
+Apart from these, return false from `keepsTabBarItemsSymmetric`, or set the key to false, to restore the previous release's behavior.
 
 ## Work each platform needs
 
@@ -470,7 +476,7 @@ both host views do the same. The work of every platform lands in this pull reque
   ([design A](#more-on-ios-liquid-glass)) and the card are implemented, unverified; the [More sheet](More-Sheet.md) is
   built, unverified until the simulator steps run.
 - Every platform: the tab card, its item type and supplier in the API maps, and the rules of [Tab-Card](Tab-Card.md).
-- Android: the card as a window-level overlay (also for its host view), the PlusButton long press while there are rows,
+- Android: the card as a window-level overlay (also for its host view), the PlusButton long press while a supplier is set,
   and the [More sheet](More-Sheet.md) are implemented, unverified on a device.
 - HarmonyOS: a new "More": its sheet, how a row selects, badge dot, selected look, right to left, public API.
 - Mini Program: the same new "More" is built; a tap on it opens the [More sheet](More-Sheet.md) (wired into the bar, run in
