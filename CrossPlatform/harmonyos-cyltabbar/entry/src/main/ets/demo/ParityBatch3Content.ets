@@ -1,5 +1,6 @@
 import { CYLLocalizedString } from 'cyl-tab-bar-controller';
 import { CYLAnimatedItemAlignment, CYLAnimatedItemAxis, CYLAnimatedItemStyle, CYLAnimatedItemView } from 'cyl-animated-item';
+import { ParityPlacementContent } from './ParityPlacementContent';
 import { componentUtils } from '@kit.ArkUI';
 
 /** [EN] A `$rect` of the component tree, in px. [CN] 组件树中的 `$rect`（px）。 */
@@ -12,19 +13,19 @@ interface CYLP3Rect {
 }
 
 /** [EN] The rect of the first Text of `node` (getFilteredInspectorTree) that shows `content`. [CN] `node` 中第一个显示 `content` 的 Text 的矩形。 */
-export function cylP3TextRect(node: Object, content: string, parent?: Object): CYLP3Rect | undefined {
+export function cylP3TextRect(node: Object, content: string, parent?: Object, grandParent?: Object): CYLP3Rect | undefined {
   const record = node as Record<string, Object>;
   const attrs = (record['$attrs'] ?? record) as Record<string, Object>;
   if (record['$type'] === 'Text' && attrs['content'] === content) {
     const rect: CYLP3Rect = cylP3Rect(record);
-    if (parent !== undefined) {
-      rect.container = cylP3Rect(parent as Record<string, Object>);
+    if (grandParent !== undefined) {
+      rect.container = cylP3Rect(grandParent as Record<string, Object>);
     }
     return rect;
   }
   const children = (record['$children'] ?? []) as Object[];
   for (const child of children) {
-    const found = cylP3TextRect(child, content, node);
+    const found = cylP3TextRect(child, content, node, parent);
     if (found !== undefined) {
       return found;
     }
@@ -74,10 +75,10 @@ interface CYLP3Row {
 export struct ParityBatch3Content {
   /**
    * [EN] The sections on the page: '' (the demo page) all of them; a fixture page of `ParityBatch3.test` passes one of 'touch' (iconHidden and
-   *      the two drag items), 'inset', 'align', 'accessory', 'misc' (wider icon, countdown, bare icon) or 'rows' (badge and vertical rows), so that
+   *      the two drag items), 'inset', 'align', 'accessory', 'misc' (wider icon, countdown, bare icon), 'rows' (badge and vertical rows), 'place' or 'corner' (`ParityPlacementContent`), so that
    *      page needs no scroll on a 1316 x 2832 screen. A part has no captions.
    * [CN] 页面上的分区：''（演示页）为全部；`ParityBatch3.test` 的夹具页面传入 'touch'（iconHidden 与两个拖动条目）、'inset'、'align'、
-   *      'accessory'、'misc'（较宽图标、倒计时、纯图标）或 'rows'（角标与垂直行）之一，使该页在 1316 x 2832 屏幕上无需滚动。单个分区的页面没有说明文字。
+   *      'accessory'、'misc'（较宽图标、倒计时、纯图标）、'rows'（角标与垂直行）、'place' 或 'corner'（`ParityPlacementContent`）之一，使该页在 1316 x 2832 屏幕上无需滚动。单个分区的页面没有说明文字。
    */
   part: string = '';
   @State centerLeft: string = '?';
@@ -175,13 +176,13 @@ export struct ParityBatch3Content {
   }
 
   /**
-   * [EN] The gaps (px) from the left, right, top and bottom edges of the parent node of the title `content` (looked up in `tree`; for the title-only item of this page, the item's root Flex) to that title: "l / r / t / b", or 'missing'.
-   * [CN] 标题 `content`（在 `tree` 中查找）的父节点（本页仅有标题的条目中，即条目的根 Flex）的左、右、上、下边缘到该标题的间距（px）：“l / r / t / b”，找不到时为 'missing'。
+   * [EN] The gaps (px) from the left, right, top and bottom edges of the grandparent node of the title `content` (looked up in `tree`; for the title-only items of this page, not `isBare`, the item's root Flex, around the Flex of icon and title) to that title: "l / r / t / b", or 'missing'.
+   * [CN] 标题 `content`（在 `tree` 中查找）的祖父节点（本页仅有标题、非 `isBare` 的条目中，即图标与标题的 Flex 外层的条目根 Flex）的左、右、上、下边缘到该标题的间距（px）：“l / r / t / b”，找不到时为 'missing'。
    */
   private gapsOf(tree: Object, content: string): string {
     const title = cylP3TextRect(tree, CYLLocalizedString(content));
     const item = title?.container;
-    // [EN] The title's parent is the item's root Flex (its frame is the item's, padding included): both rects come from the same tree, so the scroll offset cancels out. [CN] 标题的父节点是条目的根 Flex（其框架就是条目的，含内边距）：两个矩形来自同一棵树，滚动偏移相互抵消。
+    // [EN] The title's grandparent is the item's root Flex (its frame is the item's, padding included): both rects come from the same tree, so the scroll offset cancels out. [CN] 标题的祖父节点是条目的根 Flex（其框架就是条目的，含内边距）：两个矩形来自同一棵树，滚动偏移相互抵消。
     return title === undefined || item === undefined ? 'missing' : [
       title.left - item.left,
       item.right - title.right,
@@ -517,7 +518,7 @@ export struct ParityBatch3Content {
           .padding({ left: 16 })
         }
         if (this.shows('accessory')) {
-          this.caption(CYLLocalizedString('accessory 80 x 60, 28 x 28 and the default 18 x 18; the accessory box is at least 44 x 44 (sizesToContent)'))
+          this.caption(CYLLocalizedString('accessory 80 x 60, 28 x 28 and the default 18 x 18; each accessory box is its picture (sizesToContent)'))
           Row({ space: 16 }) {
             CYLAnimatedItemView({
               itemId: 'cyl-p3-accessory', itemTitle: CYLLocalizedString('Acc'), itemAccessibilityText: CYLLocalizedString('Accessory 80 x 60'), sizesToContent: true, accessoryImage: $r('app.media.startIcon'),
@@ -611,6 +612,12 @@ export struct ParityBatch3Content {
           this.value({ label: CYLLocalizedString('weighted w (px)'), value: this.rowWeight, id: 'cyl-p3-row-weight' })
           this.value({ label: CYLLocalizedString('sizesToContent w, then title w (px)'), value: this.rowHug, id: 'cyl-p3-row-hug' })
           this.value({ label: CYLLocalizedString('bare with a title, w (px)'), value: this.rowBare, id: 'cyl-p3-row-bare-width' })
+        }
+        if (this.shows('place')) {
+          ParityPlacementContent({ part: 'place' })
+        }
+        if (this.shows('corner')) {
+          ParityPlacementContent({ part: 'corner' })
         }
       }
       .width('100%')

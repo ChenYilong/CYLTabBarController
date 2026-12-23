@@ -1,0 +1,191 @@
+import { CYLAnimatedItemView, CYLAnimatedItemAccessoryPlacement, CYLAnimatedItemAlignment, CYLAnimatedItemAnimationContext,
+  CYLAnimatedItemAxis, CYLAnimatedItemEngines } from 'cyl-animated-item';
+
+/**
+ * [EN] Items for the accessory placement cases of `ParityBatch3.test`, shown at the end of the batch 3 page: `part` 'place' (an inline
+ *      accessory on both axes, an icon alone in a Stack, a long title, a title of several lines, a button that adds an accessory) or
+ *      'corner' (a TopTrailing accessory). The items take only an `itemId`, so the test reads the layout rectangle of the item itself.
+ *      Titles and labels are machine-readable English. Not run on an emulator yet.
+ * [CN] `ParityBatch3.test` 附件位置用例使用的条目，显示在批次 3 页面末尾：`part` 为 'place'（两个轴向上的行内附件、Stack 中的单独图标、长标题、
+ *      多行标题、添加附件的按钮）或 'corner'（TopTrailing 附件）。条目只设置 `itemId`，使测试读到条目本身的布局矩形。标题与标签是可由机器解析的英文。
+ *      尚未在模拟器上运行。
+ */
+@Component
+export struct ParityPlacementContent {
+  @Prop part: string = 'place';
+  @State private withAccessory: boolean = false;
+  @State private appears: number = 0;
+  @State private accessoryTaps: number = 0;
+  @State private itemTaps: number = 0;
+
+  aboutToAppear(): void {
+    CYLAnimatedItemEngines.register('Lottie');
+  }
+
+  /** [EN] A marker animation that counts how often it is built. [CN] 记录构建次数的标记动画。 */
+  @Builder
+  marker(context: CYLAnimatedItemAnimationContext) {
+    Column()
+      .width(context.size)
+      .height(context.size)
+      .onAppear(() => {
+        this.appears++;
+      })
+  }
+
+  @Builder
+  counters() {
+    Row({ space: 16 }) {
+      Text(`accessory ${this.accessoryTaps}, item ${this.itemTaps}`).fontSize(13).fontColor($r('app.color.cyl_label')).id('cyl-pp-taps')
+      Text(`built ${this.appears}`).fontSize(13).fontColor($r('app.color.cyl_label')).id('cyl-pp-appears')
+    }
+  }
+
+  @Builder
+  place() {
+    Row({ space: 12 }) {
+      Button('Add').fontSize(12).accessibilityText('placement: add an accessory').id('cyl-pp-add')
+        .onClick(() => {
+          this.withAccessory = !this.withAccessory;
+        })
+      this.counters()
+    }
+    CYLAnimatedItemView({
+      itemId: 'cyl-pp-toggle', itemTitle: 'Toggle', animationUrl: 'lottie/green_lottie_tab_home.json',
+      accessoryImage: this.withAccessory ? $r('app.media.home_highlight') : '',
+      animationBuilder: (context: CYLAnimatedItemAnimationContext) => {
+        this.marker(context)
+      },
+    })
+    Column() {
+      CYLAnimatedItemView({
+        itemId: 'cyl-pp-h-center', itemTitle: 'Title', image: $r('app.media.home_highlight'), accessoryImage: $r('app.media.home_highlight'),
+      })
+      CYLAnimatedItemView({
+        itemId: 'cyl-pp-h-leading', itemTitle: 'Title', image: $r('app.media.home_highlight'), accessoryImage: $r('app.media.home_highlight'),
+        alignment: CYLAnimatedItemAlignment.Leading,
+      })
+      CYLAnimatedItemView({
+        itemId: 'cyl-pp-h-start', itemTitle: 'Title', image: $r('app.media.home_highlight'), accessoryImage: $r('app.media.home_highlight'),
+        alignment: CYLAnimatedItemAlignment.Leading, accessoryPlacement: CYLAnimatedItemAccessoryPlacement.Leading,
+      })
+      CYLAnimatedItemView({ itemId: 'cyl-pp-h-plain', itemTitle: 'Title', image: $r('app.media.home_highlight') })
+    }
+    .width(260)
+    Column() {
+      CYLAnimatedItemView({
+        itemId: 'cyl-pp-v-center', itemTitle: 'Title', image: $r('app.media.home_highlight'), accessoryImage: $r('app.media.home_highlight'),
+        axis: CYLAnimatedItemAxis.Vertical,
+      })
+      CYLAnimatedItemView({
+        itemId: 'cyl-pp-v-leading', itemTitle: 'Title', image: $r('app.media.home_highlight'), accessoryImage: $r('app.media.home_highlight'),
+        axis: CYLAnimatedItemAxis.Vertical, alignment: CYLAnimatedItemAlignment.Leading,
+      })
+      CYLAnimatedItemView({ itemId: 'cyl-pp-v-plain', itemTitle: 'Title', image: $r('app.media.home_highlight'), axis: CYLAnimatedItemAxis.Vertical })
+    }
+    .width(260)
+    // [EN] As the tag list: not bare, no title, in a Stack of the icon plus 8 by 44. [CN] 与标签列表相同：非 `isBare`、无标题，位于图标 + 8 × 44 的 Stack 中。
+    Stack() {
+      CYLAnimatedItemView({ itemId: 'cyl-pp-tag', image: $r('app.media.home_highlight'), spacing: 0 })
+    }
+    .width(32)
+    .height(44)
+    Column() {
+      CYLAnimatedItemView({
+        itemId: 'cyl-pp-long', itemTitle: 'A title much too long for this item', image: $r('app.media.home_highlight'), iconSize: 32,
+        accessoryImage: $r('app.media.home_highlight'),
+      })
+      CYLAnimatedItemView({
+        itemId: 'cyl-pp-lines', itemTitle: 'A title of several lines beside the icon, centred as on iOS', image: $r('app.media.home_highlight'),
+        titleLines: 0,
+      })
+    }
+    .width(160)
+  }
+
+  @Builder
+  corner() {
+    this.counters()
+    Row({ space: 16 }) {
+      CYLAnimatedItemView({ itemId: 'cyl-pp-c-none', image: $r('app.media.home_highlight'), iconSize: 32, sizesToContent: true })
+      CYLAnimatedItemView({
+        itemId: 'cyl-pp-c-top', image: $r('app.media.home_highlight'), iconSize: 32, sizesToContent: true,
+        accessoryImage: $r('app.media.home_highlight'), accessoryPlacement: CYLAnimatedItemAccessoryPlacement.TopTrailing,
+      })
+      CYLAnimatedItemView({
+        itemId: 'cyl-pp-c-hidden', image: $r('app.media.home_highlight'), iconSize: 32, sizesToContent: true, iconHidden: true,
+        accessoryImage: $r('app.media.home_highlight'), accessoryPlacement: CYLAnimatedItemAccessoryPlacement.TopTrailing,
+        accessoryAccessibilityText: 'corner of the hidden icon',
+        onAccessoryTap: () => {
+          this.accessoryTaps++;
+        },
+        onItemTap: () => {
+          this.itemTaps++;
+        },
+      })
+      CYLAnimatedItemView({
+        itemId: 'cyl-pp-c-tall', image: $r('app.media.home_highlight'), iconSize: 40, sizesToContent: true,
+        accessoryImage: $r('app.media.home_highlight'), accessoryWidth: 28, accessoryHeight: 28,
+        accessoryPlacement: CYLAnimatedItemAccessoryPlacement.TopTrailing,
+      })
+    }
+    Row({ space: 16 }) {
+      CYLAnimatedItemView({
+        itemId: 'cyl-pp-c-title', itemTitle: 'Title', sizesToContent: true, accessoryImage: $r('app.media.home_highlight'),
+        accessoryPlacement: CYLAnimatedItemAccessoryPlacement.TopTrailing,
+        accessoryAccessibilityText: 'corner of the title',
+        onAccessoryTap: () => {
+          this.accessoryTaps++;
+        },
+        onItemTap: () => {
+          this.itemTaps++;
+        },
+      })
+      Column() {
+        CYLAnimatedItemView({
+          itemId: 'cyl-pp-c-badge', image: $r('app.media.home_highlight'), iconSize: 32, sizesToContent: true, badgeValue: '7',
+          accessoryImage: $r('app.media.home_highlight'), accessoryPlacement: CYLAnimatedItemAccessoryPlacement.TopTrailing,
+          accessoryAccessibilityText: 'corner of the badged icon',
+          onAccessoryTap: () => {
+            this.accessoryTaps++;
+          },
+          onItemTap: () => {
+            this.itemTaps++;
+          },
+        })
+      }
+      .padding(16)
+      .id('cyl-pp-c-badge-box')
+      Column() {
+        CYLAnimatedItemView({
+          itemId: 'cyl-pp-c-badge-off', image: $r('app.media.home_highlight'), iconSize: 32, sizesToContent: true, badgeValue: '7',
+          iconHidden: true, accessoryImage: $r('app.media.home_highlight'), accessoryPlacement: CYLAnimatedItemAccessoryPlacement.TopTrailing,
+        })
+      }
+      // [EN] Another padding than the box above: a snapshot of the other box then has another size. [CN] 内边距与上一个容器不同：拿到另一个容器的截图时尺寸不同。
+      .padding(20)
+      .id('cyl-pp-c-badge-off-box')
+    }
+    // [EN] Bare, a 32 vp icon and a TopTrailing accessory: as large as the icon, in a column 260 wide. [CN] `isBare`、32 vp 图标与 TopTrailing 附件：在 260 宽的列中与图标一样大。
+    Column() {
+      CYLAnimatedItemView({
+        itemId: 'cyl-pp-c-bare', isBare: true, image: $r('app.media.home_highlight'), iconSize: 32,
+        accessoryImage: $r('app.media.home_highlight'), accessoryPlacement: CYLAnimatedItemAccessoryPlacement.TopTrailing,
+      })
+    }
+    .width(260)
+  }
+
+  build() {
+    Column({ space: 8 }) {
+      if (this.part === 'place') {
+        this.place()
+      } else {
+        this.corner()
+      }
+    }
+    .padding({ left: 16, top: 8 })
+    .alignItems(HorizontalAlign.Start)
+    .width('100%')
+  }
+}

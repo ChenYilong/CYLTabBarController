@@ -1253,8 +1253,8 @@
       "value": "أيقونة ملحقة ‎0 x 0‎؛ هوامش المحتوى 2 و0"
     },
     {
-      "name": "cyl_l10n_4c99d1f5c851",
-      "value": "accessory 80 x 60, 28 x 28 and the default 18 x 18; the accessory box is at least 44 x 44 (sizesToContent)"
+      "name": "cyl_l10n_27d72399e621",
+      "value": "accessory 80 x 60, 28 x 28 and the default 18 x 18; each accessory box is its picture (sizesToContent)"
     },
     {
       "name": "cyl_l10n_a5aeac0a37c8",

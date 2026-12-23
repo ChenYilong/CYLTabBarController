@@ -316,7 +316,7 @@ export const CYL_LOCALIZATION_KEYS: Map<string, string> = new Map<string, string
   ["acc 28", "cyl_l10n_c29104d1b891"],
   ["accessory 0 x 0: image w / h, item w (px)", "cyl_l10n_a0303949da61"],
   ["accessory 0 x 0; content insets of 2 and of 0", "cyl_l10n_022dff183e32"],
-  ["accessory 80 x 60, 28 x 28 and the default 18 x 18; the accessory box is at least 44 x 44 (sizesToContent)", "cyl_l10n_4c99d1f5c851"],
+  ["accessory 80 x 60, 28 x 28 and the default 18 x 18; each accessory box is its picture (sizesToContent)", "cyl_l10n_27d72399e621"],
   ["accessory images 80 x 60, 28 x 28, default, and the default box: w h (px)", "cyl_l10n_a5aeac0a37c8"],
   ["alignment: Center (default) / Leading, items 260 vp wide", "cyl_l10n_89b2b85bfca8"],
   ["animationFailed", "cyl_l10n_02b6db899162"],

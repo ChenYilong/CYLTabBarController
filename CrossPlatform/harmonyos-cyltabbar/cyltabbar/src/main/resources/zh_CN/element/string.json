@@ -1253,8 +1253,8 @@
       "value": "附加图标 0 x 0；内容边距 2 与 0"
     },
     {
-      "name": "cyl_l10n_4c99d1f5c851",
-      "value": "附加图标 80 x 60、28 x 28 和默认 18 x 18；附加图标框至少为 44 x 44（sizesToContent）"
+      "name": "cyl_l10n_27d72399e621",
+      "value": "附加图标 80 x 60、28 x 28 和默认 18 x 18；附加图标框即图片尺寸（sizesToContent）"
     },
     {
       "name": "cyl_l10n_a5aeac0a37c8",

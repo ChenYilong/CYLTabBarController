@@ -19,8 +19,6 @@ test('the accessory side is used as it is, as iOS: 0 stays 0, a negative is 0, N
   assert.match(view, /@Prop accessoryHeight: number = CYL_ANIMATED_ITEM_ACCESSORY_DEFAULT_SIDE;/);
   assert.match(view, /\.margin\(!this\.cylShowsIconOrTitle\(\) \|\| \(!this\.cylIsEmpty\(this\.accessoryImage\) && cylAnimatedItemAccessorySide\(this\.accessoryWidth\) === 0\) \? 0 :/,
     'no spacing next to a picture 0 wide');
-  assert.match(view, /\.constraintSize\(\{ minWidth: this\.cylAccessoryDrawsNothing\(\) \? 0 : 44, minHeight: this\.cylAccessoryDrawsNothing\(\) \? 0 : 44 \}\)/,
-    'no 44 vp box around a picture with a side of 0');
 });
 
 test('the fixed padding is used only while no inset is set; set insets are the whole margin, as iOS', () => {
@@ -156,4 +154,79 @@ test('the vertical axis keeps the group centered vertically and moves it to the 
 
 test('a vertical item takes the width of its parent, so Center and Leading differ in a wide slot (emulator: a Column Flex is content-wide otherwise)', () => {
   assert.match(view, /this\.sizesToContent \? 'auto' : \(this\.axis === CYLAnimatedItemAxis\.Vertical \? '100%' : undefined\)/);
+});
+
+// [EN] The builder or method that starts with `from`, up to the one that starts with `to`. [CN] 从 `from` 开始到 `to` 之前的部分。
+function part(from, to) {
+  const start = view.indexOf(from);
+  const end = view.indexOf(to, start + from.length);
+  assert.ok(start >= 0 && end > start, `${from} .. ${to}`);
+  return view.slice(start, end);
+}
+
+test('a picture accessory is as large as the picture, a text accessory keeps at least 44 x 44, as the iOS box and tap area', () => {
+  assert.match(view, /\.constraintSize\(this\.cylIsEmpty\(this\.accessoryImage\) \? \{ minWidth: 44, minHeight: 44 \} :\s*\{ minWidth: cylAnimatedItemAccessorySide\(this\.accessoryWidth\), minHeight: cylAnimatedItemAccessorySide\(this\.accessoryHeight\) \}\)/);
+  assert.doesNotMatch(part('  cylAccessory() {', '  cylTitle() {'), /responseRegion/);
+});
+
+test('the item is a row when horizontal or when an accessory sits beside the icon and title', () => {
+  assert.equal(L.cylAnimatedItemRootIsRow(false, false), true);
+  assert.equal(L.cylAnimatedItemRootIsRow(true, false), false);
+  assert.equal(L.cylAnimatedItemRootIsRow(true, true), true);
+  assert.equal(L.cylAnimatedItemRootIsRow(false, true), true);
+  assert.match(view, /direction: cylAnimatedItemRootIsRow\(this\.axis === CYLAnimatedItemAxis\.Vertical, this\.cylHasInlineAccessory\(\)\) \? FlexDirection\.Row : FlexDirection\.Column,/);
+});
+
+test('the icon and title are aligned in their own Flex, between the accessories, with no height of 100%', () => {
+  const content = part('  cylContent() {', 'private cylIsBareIcon()');
+  assert.match(content, /if \(this\.accessoryPlacement === CYLAnimatedItemAccessoryPlacement\.Leading\) \{\s*this\.cylAccessory\(\)\s*\}[\s\S]*Flex\(\{[\s\S]*?\}\) \{\s*this\.cylGroup\(\)\s*\}[\s\S]*if \(this\.accessoryPlacement === CYLAnimatedItemAccessoryPlacement\.Trailing\) \{\s*this\.cylAccessory\(\)/);
+  assert.match(content, /\.flexGrow\(this\.sizesToContent \? 0 : 1\)\s*\.width\(this\.sizesToContent \? 'auto' : \(this\.axis === CYLAnimatedItemAxis\.Vertical && !this\.cylHasInlineAccessory\(\) \? '100%' : undefined\)\)/);
+  assert.doesNotMatch(content, /\.height\(/);
+  const group = part('  cylGroup() {', '  cylContent() {');
+  assert.match(group, /this\.cylCornerIcon\(\)[\s\S]*this\.cylIcon\(\)[\s\S]*this\.cylTitle\(\)/);
+  assert.doesNotMatch(group, /this\.cylAccessory\(\)/);
+  assert.match(view, /return !this\.isBare \|\| this\.cylHasAccessory\(\);/, 'every item that is not bare nests, with an accessory or not');
+});
+
+test('an inline accessory keeps spacing from the icon and title at its start or end, on both axes', () => {
+  const accessory = part('  cylAccessory() {', '  cylTitle() {');
+  assert.match(accessory, /CYLAnimatedItemAccessoryPlacement\.Leading \? \{ end: LengthMetrics\.vp\(this\.spacing\) \} :\s*this\.accessoryPlacement === CYLAnimatedItemAccessoryPlacement\.Trailing \? \{ start: LengthMetrics\.vp\(this\.spacing\) \} : 0\)/);
+  assert.doesNotMatch(accessory, /bottom:/);
+});
+
+test('the icon and the accessory do not shrink, the title does, and a title of several lines is centred', () => {
+  for (const [from, to] of [['  cylIcon() {', '  cylCornerIcon() {'], ['  cylCornerIcon() {', 'private cylCornerPosition()'], ['  cylAccessory() {', '  cylTitle() {']]) {
+    assert.match(part(from, to), /\.flexShrink\(0\)/, from);
+  }
+  const label = part('  cylTitleLabel() {', 'private cylLeadingGap(');
+  assert.doesNotMatch(label, /flexShrink|TextAlign\.Start/);
+  assert.match(label, /\.textAlign\(TextAlign\.Center\)/);
+});
+
+test('a TopTrailing accessory is centred on the icon corner, outside the icon stack, under the badge', () => {
+  const icon = part('  cylIcon() {', '  cylCornerIcon() {');
+  assert.doesNotMatch(icon, /this\.cylAccessory\(\)/);
+  assert.match(icon, /if \(this\.cylBadge\.value !== null && this\.accessoryPlacement !== CYLAnimatedItemAccessoryPlacement\.TopTrailing\) \{/);
+  assert.match(icon, /\.zIndex\(this\.cylBadge\.value !== null && this\.accessoryPlacement !== CYLAnimatedItemAccessoryPlacement\.TopTrailing \? 1 : 0\)/);
+  const corner = part('  cylCornerIcon() {', 'private cylCornerPosition()');
+  assert.match(corner, /this\.cylIcon\(\)[\s\S]*this\.cylAccessory\(\)[\s\S]*CYLBadgeView\(\{[\s\S]*\.hitTestBehavior\(HitTestMode\.None\)\s*\.visibility\(this\.iconHidden \? Visibility\.Hidden : Visibility\.Visible\)/);
+  assert.match(corner, /\.position\(this\.cylCornerPosition\(\)\)/);
+  assert.match(view, /return \{ end: LengthMetrics\.vp\(corner - width \/ 2\), top: LengthMetrics\.vp\(corner - height \/ 2 \+ shift\) \};/);
+  assert.match(view, /\.clip\(this\.cylItemGlassDrawn\(\) && this\.cylBadge\.value === null &&\s*!\(this\.accessoryPlacement === CYLAnimatedItemAccessoryPlacement\.TopTrailing && this\.cylHasAccessory\(\)\)\)/);
+  // [EN] Without an icon it is not dropped: the branch does not need an icon. [CN] 没有图标时不丢弃：该分支不要求有图标。
+  assert.match(part('  cylGroup() {', '  cylContent() {'), /if \(this\.accessoryPlacement === CYLAnimatedItemAccessoryPlacement\.TopTrailing && \(this\.cylShowsIcon\(\) \|\| this\.cylHasAccessory\(\)\)\) \{/);
+});
+
+test('the top of a TopTrailing accessory stays inside the item, as iOS', () => {
+  assert.equal(L.cylAnimatedItemCornerShift(false, 44, 4, 4, 24, 4, 19, 18), 0);
+  assert.equal(L.cylAnimatedItemCornerShift(false, 24, 0, 0, 24, 4, 19, 18), 9);
+  assert.equal(L.cylAnimatedItemCornerShift(true, 90, 4, 4, 28, 4, 19, 18), 0);
+  assert.equal(L.cylAnimatedItemCornerShift(true, 52, 0, 0, 28, 4, 20, 18), 9);
+  assert.equal(L.cylAnimatedItemCornerShift(false, 44, 4, 4, 0, 0, 19, 18), 0, 'without an icon the corner is half way down');
+  assert.equal(L.cylAnimatedItemCornerShift(false, 0, 4, 4, 24, 4, 19, 18), 0, 'no height yet');
+  assert.match(view, /cylAnimatedItemCornerShift\(this\.axis === CYLAnimatedItemAxis\.Vertical, this\.cylItemHeight, padding\.top,\s*padding\.bottom, icon \? this\.iconSize : 0, icon \? this\.spacing : 0, this\.cylTitleHeight, height\)/);
+});
+
+test('only an inline accessory makes a bare icon larger than the icon', () => {
+  assert.match(view, /return this\.isBare && this\.cylTitleText\(\)\.length === 0 && !this\.cylHasInlineAccessory\(\);/);
 });

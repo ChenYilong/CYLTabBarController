@@ -2,7 +2,8 @@ import { display } from '@kit.ArkUI';
 import { describe, it, expect } from '@ohos/hypium';
 import { Driver, ON } from '@kit.TestKit';
 import { CYLSetLocalizationLanguage } from 'cyl-tab-bar-controller';
-import { cylBounds, cylSettledBounds, cylClick, cylExpect, cylExpectNear, cylOpenScreen, cylText, cylRestoreLanguage } from './ParityTestSupport';
+import { cylBounds, cylSettledBounds, cylClick, cylExpect, cylExpectNear, cylOpenScreen, cylText, cylRestoreLanguage,
+  cylWaitText } from './ParityTestSupport';
 
 /** [EN] A size as a box at the origin (px). [CN] 以原点为起点的尺寸方框（px）。 */
 interface CYLBox {
@@ -50,6 +51,20 @@ async function cylContentHeight(driver: Driver, props: CYLP3Props, density: numb
   console.info(`[ParityBatch3] content height from the Edges item: ${value} vp`);
   cylExpect('the content of one title line is between 10 and 36 vp', value > 10 && value < 36, `${value} vp`);
   return value;
+}
+
+/** [EN] The layout rectangle (px, in the window) of the component `id`, also when the UI driver does not see it. [CN] 组件 `id` 的布局矩形（px，窗口内），UI 驱动看不到时同样可用。 */
+function cylRect(id: string): CYLBox {
+  const uiContext = AppStorage.get<UIContext>('cylTestUIContext');
+  expect(uiContext !== undefined).assertTrue();
+  const info = uiContext!.getComponentUtils().getRectangleById(id);
+  const rect: CYLBox = {
+    left: info.windowOffset.x, top: info.windowOffset.y,
+    right: info.windowOffset.x + info.size.width, bottom: info.windowOffset.y + info.size.height
+  };
+  console.info(`[ParityBatch3] ${id}: ${rect.left},${rect.top} - ${rect.right},${rect.bottom} px`);
+  expect(rect.right > rect.left && rect.bottom > rect.top).assertTrue();
+  return rect;
 }
 
 /** [EN] Opens the fixture page with the sections of `part` (or keeps it when it is on screen). [CN] 打开只含 `part` 分区的夹具页面（已在屏幕上则沿用）。 */
@@ -152,14 +167,11 @@ async function cylBoxShot(driver: Driver, id: string): Promise<CYLP3Shot> {
  *      Apart from the two drag cases, which drag an item and change the drag labels, the cases change only what Measure writes (the labels and the rect of the host view) and the scroll position of the page; they may run in any order.
  *      The cases assume a left-to-right layout, so a swapped left / right shows as a wrong sign in the case whose title begins 'the four insets together'; the last case
  *      sets the app language to Arabic, opens `testability/pages/ParityBatch3Rtl` and opens a batch 3 part again; the rest of the run is in English, and the app follows the system language again from its next start.
- *      The constants of the item that are asserted: the default accessory side (18 vp), the fixed padding (4 vp) and a minimum item height of 44 vp (both only while no content inset is set); the other numbers are read from the page. A sizesToContent item's accessory box is at least 44 x 44 vp (`constraintSize`
- *      in `cylAccessory`) unless a side is 0, so an accessory side above 0 and below 44 vp changes the image but not the item's size; the cases derive that box from a
- *      default item on the page.
+ *      The constants of the item that are asserted: the default accessory side (18 vp), the fixed padding (4 vp) and a minimum item height of 44 vp (both only while no content inset is set); the other numbers are read from the page. The box of a picture accessory is the picture (`constraintSize` in `cylAccessory`), as on iOS.
  * [CN] `CYLAnimatedItemView` 的布局属性（`alignment`、`contentInset…`、`accessoryWidth` / `accessoryHeight`、`iconHidden`、`dragMovesView`）。该页，即 ohosTest 模块的夹具页面 `testability/pages/ParityBatch3`（在测试 ability 的窗口中显示 entry 应用的演示内容），测量各条目并把值写入标签；
  *      本套件打开该页，点 Measure，读取标签与组件边界，并以 vp（px / 屏幕密度）比较。容差 2 vp，除非某项检查另有说明；有些检查比较 px。页面一次只显示内容的一个分区（`cylOpenPart`），短到无需滚动，所以没有用例要查找长页面。用例在其分区不在屏幕上时打开页面，否则沿用已打开的页面。
  *      除两个拖动用例（它们拖动条目并改变拖动标签）外，用例只改变 Measure 写入的内容（标签与宿主视图的矩形）与页面的滚动位置；可任意顺序运行。用例假定从左到右的布局，所以左 / 右互换会在标题以 'the four insets together' 开头的用例中表现为符号错误；最后一个用例把应用语言设为阿拉伯语，打开 `testability/pages/ParityBatch3Rtl`，结束后重新打开批次 3 页面；本次运行的其余部分为英语，应用从下次启动起重新跟随系统语言。
- *      断言的条目常量：默认附件边长（18 vp）、固定内边距（4 vp）与 44 vp 的最小条目高度（后两者仅在未设置内容内边距时）；其他数字从页面读取。sizesToContent 条目的附件框至少 44 x 44 vp（`cylAccessory` 中的 `constraintSize`；有一边为 0 时除外），所以大于 0 且小于 44 vp 的附件边长只改变图片、不改变条目大小；
- *      用例用页面上的默认条目推出该框。
+ *      断言的条目常量：默认附件边长（18 vp）、固定内边距（4 vp）与 44 vp 的最小条目高度（后两者仅在未设置内容内边距时）；其他数字从页面读取。图片附件的框就是图片（`cylAccessory` 中的 `constraintSize`），与 iOS 一致。
  */
 export default function parityBatch3Test() {
   describe('ParityBatch3', () => {
@@ -280,7 +292,7 @@ export default function parityBatch3Test() {
       done();
     });
 
-    it('accessoryWidth and accessoryHeight resize the accessory image itself, and the item only when they exceed its box', 0, async (done: Function) => {
+    it('accessoryWidth and accessoryHeight resize the accessory picture, its box and the item', 0, async (done: Function) => {
       const driver = await cylMeasured('accessory');
       const props = await cylProps(driver);
       const density = display.getDefaultDisplaySync().densityPixels;
@@ -307,11 +319,14 @@ export default function parityBatch3Test() {
       cylExpectNear('small image high', (small.bottom - small.top) / density, props.accessorySmall, 1);
       cylExpectNear('default image wide', (normal.right - normal.left) / density, 18, 1);
       cylExpectNear('default image high', (normal.bottom - normal.top) / density, 18, 1);
-      // [EN] The item grows by what the image exceeds the box by; an image inside the box (the small and the default one) leaves the item's size alone. [CN] 图片超出框的部分使条目增大；框内的图片（小图与默认图）不改变条目大小。
-      cylExpectNear('item width growth', (bigItem[0] - normalItem[0]) / density, props.accessoryWidth - boxWidth, 3);
-      cylExpectNear('item height growth', (bigItem[1] - normalItem[1]) / density, props.accessoryHeight - boxHeight, 3);
-      cylExpectNear('small item width', (smallItem[0] - normalItem[0]) / density, 0, 2);
-      cylExpectNear('small item height', (smallItem[1] - normalItem[1]) / density, 0, 2);
+      // [EN] The box is the picture, as on iOS: every item is wider by what its picture is wider than the default one, and as high as the picture plus 4 vp above and below, at least 44. [CN] 框即图片，与 iOS 一致：条目比默认条目宽出的量就是图片宽出的量，高度为图片加上下各 4 vp，至少 44。
+      cylExpectNear('the default box is the picture, wide', boxWidth, 18, 1);
+      cylExpectNear('the default box is the picture, high', boxHeight, 18, 1);
+      cylExpectNear('item width growth', (bigItem[0] - normalItem[0]) / density, props.accessoryWidth - 18, 2);
+      cylExpectNear('big item height', bigItem[1] / density, Math.max(44, props.accessoryHeight + 8), 2);
+      cylExpectNear('default item height', normalItem[1] / density, 44, 1);
+      cylExpectNear('small item width', (smallItem[0] - normalItem[0]) / density, props.accessorySmall - 18, 2);
+      cylExpectNear('small item height', smallItem[1] / density, 44, 1);
       done();
     });
 
@@ -430,7 +445,7 @@ export default function parityBatch3Test() {
       expect(none.length === 3 && none.every((value: number) => Number.isFinite(value))).assertTrue();
       cylExpectNear('the picture is 0 wide', none[0], 0, 1);
       cylExpectNear('the picture is 0 high', none[1], 0, 1);
-      cylExpectNear('the item is the 44 vp box and the spacing (4 vp) narrower than with the default accessory', normal[0] - none[2], 48, 1);
+      cylExpectNear('the item is the picture (18 vp) and the spacing (4 vp) narrower than with the default accessory', normal[0] - none[2], 22, 1);
       done();
     });
 
@@ -493,6 +508,106 @@ export default function parityBatch3Test() {
         cylExpectNear(`sizesToContent item ${index + 1}: the wider of icon (28) and title, plus 4 vp each side`, hug[index], Math.max(28, hug[index + 3]) + 8, 2);
       }
       cylExpectNear('a bare item with a title', (await vp('cyl-p3-row-bare-width'))[0], 300, 1);
+      done();
+    });
+
+    it('an inline accessory sits at the item edge on both axes and does not move with alignment', 0, async (done: Function) => {
+      await cylOpenPart('place');
+      const d = display.getDefaultDisplaySync().densityPixels;
+      for (const id of ['cyl-pp-h-center', 'cyl-pp-h-leading', 'cyl-pp-v-center', 'cyl-pp-v-leading']) {
+        const item = cylRect(id);
+        const accessory = cylRect(`${id}-accessory`);
+        cylExpectNear(`${id}: the accessory is the padding from the right edge`, (item.right - accessory.right) / d, 4, 1);
+        cylExpectNear(`${id}: the accessory is centred on the item`, (accessory.top + accessory.bottom - item.top - item.bottom) / 2 / d, 0, 1);
+      }
+      // [EN] The icon from the item's left edge, and the icon's centre from the item's centre (vp). [CN] 图标到条目左缘的距离，以及图标中心到条目中心的距离（vp）。
+      const left = (id: string): number => (cylRect(`${id}-icon`).left - cylRect(id).left) / d;
+      const centre = (id: string): number => (cylRect(`${id}-icon`).left + cylRect(`${id}-icon`).right - cylRect(id).left - cylRect(id).right) / 2 / d;
+      cylExpectNear('horizontal Leading: the icon starts at the padding', left('cyl-pp-h-leading'), 4, 1);
+      cylExpectNear('horizontal Center: the group is centred in the room the accessory leaves', left('cyl-pp-h-center') - left('cyl-pp-h-plain'), -11, 1);
+      cylExpectNear('a Leading accessory is at the left edge', (cylRect('cyl-pp-h-start-accessory').left - cylRect('cyl-pp-h-start').left) / d, 4, 1);
+      cylExpectNear('the icon follows a Leading accessory', left('cyl-pp-h-start'), 26, 1);
+      cylExpectNear('vertical without an accessory: the icon is centred', centre('cyl-pp-v-plain'), 0, 1);
+      cylExpectNear('vertical Center: the icon is centred in the room the accessory leaves', centre('cyl-pp-v-center'), -11, 1);
+      cylExpectNear('vertical Leading: the icon starts at the padding', left('cyl-pp-v-leading'), 4, 1);
+      const free = cylRect('cyl-pp-v-center');
+      cylExpect('a vertical item without a height on a page that scrolls is as high as its content', (free.bottom - free.top) / d < 80,
+        `${(free.bottom - free.top) / d} vp`);
+      done();
+    });
+
+    it('an icon alone stays centred in a Stack, and a long title does not squeeze the icon or the accessory', 0, async (done: Function) => {
+      await cylOpenPart('place');
+      const d = display.getDefaultDisplaySync().densityPixels;
+      const tag = cylRect('cyl-pp-tag');
+      const tagIcon = cylRect('cyl-pp-tag-icon');
+      cylExpectNear('the tag item is 32 vp wide', (tag.right - tag.left) / d, 32, 1);
+      cylExpectNear('its icon is centred across', (tagIcon.left + tagIcon.right - tag.left - tag.right) / 2 / d, 0, 1);
+      cylExpectNear('its icon is centred down', (tagIcon.top + tagIcon.bottom - tag.top - tag.bottom) / 2 / d, 0, 1);
+      cylExpectNear('its icon keeps its width', (tagIcon.right - tagIcon.left) / d, 24, 1);
+      const long = cylRect('cyl-pp-long');
+      const icon = cylRect('cyl-pp-long-icon');
+      const accessory = cylRect('cyl-pp-long-accessory');
+      cylExpectNear('the long item is 160 vp wide', (long.right - long.left) / d, 160, 1);
+      cylExpectNear('the icon beside a long title is 32 vp wide', (icon.right - icon.left) / d, 32, 1);
+      cylExpectNear('the accessory beside a long title is 18 vp wide', (accessory.right - accessory.left) / d, 18, 1);
+      cylExpect('both are inside the item', icon.left >= long.left && accessory.right <= long.right,
+        `icon ${icon.left}, accessory ${accessory.right}, item ${long.left}-${long.right} px`);
+      done();
+    });
+
+    it('adding an accessory at run time does not build the animation again', 0, async (done: Function) => {
+      const driver = await cylOpenPart('place');
+      expect(await cylWaitText(driver, 'cyl-pp-appears', 'built 1', 2000)).assertEqual('built 1');
+      await cylClick(driver, 'cyl-pp-add');
+      await driver.delayMs(500);
+      cylRect('cyl-pp-toggle-accessory');
+      expect(await cylText(driver, 'cyl-pp-appears')).assertEqual('built 1');
+      await cylClick(driver, 'cyl-pp-add');
+      done();
+    });
+
+    it('a TopTrailing accessory is centred on the icon corner and adds no size, as iOS', 0, async (done: Function) => {
+      await cylOpenPart('corner');
+      const d = display.getDefaultDisplaySync().densityPixels;
+      const size = (id: string): number[] => [(cylRect(id).right - cylRect(id).left) / d, (cylRect(id).bottom - cylRect(id).top) / d];
+      const none = size('cyl-pp-c-none');
+      for (const id of ['cyl-pp-c-top', 'cyl-pp-c-hidden']) {
+        cylExpectNear(`${id}: as wide as without an accessory`, size(id)[0], none[0], 1);
+        cylExpectNear(`${id}: as high as without an accessory`, size(id)[1], none[1], 1);
+      }
+      // [EN] iOS: on the icon's top trailing corner, its top not above the item's. [CN] iOS：位于图标尾部上角，顶部不高于条目顶部。
+      for (const id of ['cyl-pp-c-top', 'cyl-pp-c-tall']) {
+        const item = cylRect(id);
+        const icon = cylRect(`${id}-icon`);
+        const accessory = cylRect(`${id}-accessory`);
+        const half = (accessory.bottom - accessory.top) / 2;
+        cylExpectNear(`${id}: centred on the icon's right edge`, (accessory.left + accessory.right) / 2 / d, icon.right / d, 2);
+        cylExpectNear(`${id}: centred on the icon's top edge, or just inside the item`, (accessory.top + half) / d, Math.max(icon.top, item.top + half) / d, 2);
+        cylExpect(`${id}: not above the item`, accessory.top >= item.top - 1, `${accessory.top} px above ${item.top} px`);
+      }
+      // [EN] Without an icon it is on the start of the title. [CN] 没有图标时位于标题起始处。
+      const titled = cylRect('cyl-pp-c-title');
+      const onTitle = cylRect('cyl-pp-c-title-accessory');
+      cylExpectNear('title only: centred on the start of the title', ((onTitle.left + onTitle.right) / 2 - titled.left) / d, 4.5, 2);
+      cylExpectNear('title only: centred on the title height', (onTitle.top + onTitle.bottom - titled.top - titled.bottom) / 2 / d, 0, 2);
+      cylExpectNear('bare: as wide as its icon', size('cyl-pp-c-bare')[0], 32, 1);
+      cylExpectNear('bare: as high as its icon', size('cyl-pp-c-bare')[1], 32, 1);
+      done();
+    });
+
+    it('a TopTrailing accessory takes taps, lies under the badge and stays when the icon is hidden', 0, async (done: Function) => {
+      const driver = await cylOpenPart('corner');
+      await cylClick(driver, 'cyl-pp-c-hidden-accessory');
+      await cylClick(driver, 'cyl-pp-c-title-accessory');
+      // [EN] The quarter of the accessory that lies over the icon. [CN] 附件压在图标上的那四分之一。
+      const box = await cylBounds(driver, 'cyl-pp-c-badge-accessory');
+      await driver.click(Math.round(box.left + (box.right - box.left) / 4), Math.round(box.bottom - (box.bottom - box.top) / 4));
+      expect(await cylWaitText(driver, 'cyl-pp-taps', 'accessory 3, item 0', 2000)).assertEqual('accessory 3, item 0');
+      const shown = await cylBoxShot(driver, 'cyl-pp-c-badge-box');
+      const hidden = await cylBoxShot(driver, 'cyl-pp-c-badge-off-box');
+      expect(shown.red > 0).assertTrue();
+      expect(hidden.red).assertEqual(0);
       done();
     });
 

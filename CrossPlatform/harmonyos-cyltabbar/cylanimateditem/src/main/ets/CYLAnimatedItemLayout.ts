@@ -113,6 +113,32 @@ export function cylAnimatedItemPlacement(vertical: boolean, alignment: number): 
 }
 
 /**
+ * [EN] Whether the item's own layout is a row: a horizontal item, and a vertical one with an accessory beside its icon and title,
+ *      which iOS places at the left or right edge on both axes.
+ * [CN] 条目自身的布局是否为横向：横排条目，以及在图标与标题旁带附件的竖排条目（iOS 在两个轴向上都把附件放在左或右边缘）。
+ */
+export function cylAnimatedItemRootIsRow(vertical: boolean, inline: boolean): boolean {
+  return !vertical || inline;
+}
+
+/**
+ * [EN] How far a TopTrailing accessory is moved down from the icon's top edge, so that its top stays inside the item, as iOS
+ *      (`max(0, iconTop - height / 2)`). The icon's top follows from the item's height, its paddings and, on the vertical axis, the
+ *      title and the gap under the icon; an item without an icon has an icon size and a gap of 0. 0 while the height is not known.
+ * [CN] TopTrailing 附件相对图标顶边下移的距离，使附件顶部留在条目内，与 iOS 一致（`max(0, iconTop - height / 2)`）。图标顶边由条目高度、内边距以及
+ *      （竖排时）标题与图标下方间距得出；没有图标的条目图标尺寸与间距按 0。高度未知时为 0。
+ */
+export function cylAnimatedItemCornerShift(vertical: boolean, itemHeight: number, paddingTop: number, paddingBottom: number,
+  iconSize: number, gap: number, titleHeight: number, accessoryHeight: number): number {
+  if (!(itemHeight > 0)) {
+    return 0;
+  }
+  const under: number = vertical ? gap + titleHeight : 0;
+  const iconTop: number = paddingTop + (itemHeight - paddingTop - paddingBottom - iconSize - under) / 2;
+  return Math.max(0, accessoryHeight / 2 - iconTop);
+}
+
+/**
  * [EN] Where a drag that moves the view leaves it (iOS `dragMovesView`): under the finger while it drags, back at 0 once
  *      the view springs back. `dragging` stays true when `dragMovesView` is switched off during a drag, so the view stays
  *      where it was, as on iOS.

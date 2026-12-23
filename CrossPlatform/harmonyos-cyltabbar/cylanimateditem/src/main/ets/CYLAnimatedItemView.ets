@@ -1,4 +1,5 @@
 import { cylAnimatedItemPadding, cylAnimatedItemHasInsets, cylAnimatedItemBareSide, cylAnimatedItemAccessorySide, CYL_ANIMATED_ITEM_ACCESSORY_DEFAULT_SIDE,
+  cylAnimatedItemRootIsRow, cylAnimatedItemCornerShift, CYLAnimatedItemPaddingValue,
   cylAnimatedItemPlacement, cylAnimatedItemDragOffset, CYLAnimatedItemAlignmentValue, CYLAnimatedItemPlacementValue } from './CYLAnimatedItemLayout';
 import { CYLAnimatedItemDragState } from './CYLAnimatedItemDragState';
 import { CYLAnimatedItemTypeRegistry, CYLAnimatedItemBadgeAnchorPlace, cylAnimatedItemBadgeAnchor } from './CYLAnimatedItemTypes';
@@ -913,6 +914,10 @@ export struct CYLAnimatedItemView {
   @Prop respectsReduceMotion: boolean = false;
   /** [EN] The item is being pressed (only tracked with `itemHighlightedBackgroundColor`). [CN] 条目正被按下（仅在设置了 `itemHighlightedBackgroundColor` 时跟踪）。 */
   @State private cylPressed: boolean = false;
+  // [EN] The item's and the title's height (vp), written only for a TopTrailing accessory, which needs them to stay inside the item.
+  // [CN] 条目与标题的高度（vp），仅为 TopTrailing 附件写入：它据此留在条目内。
+  @State private cylItemHeight: number = 0;
+  @State private cylTitleHeight: number = 0;
   /**
    * [EN] INTERNAL, not API (a host never sets these; `CYLAnimatedItemStackView` does for the dividers it owns): `cylInternalDivider` makes this
    *      item view a divider: no icon, title, animation or badge, ONE line 1 vp thick and `cylInternalDividerLength` long (vertical when
@@ -962,8 +967,11 @@ export struct CYLAnimatedItemView {
    *      height, as iOS; a height the host sets with `.height()` does not reach a horizontal item, so the item is as high as its content plus the top
    *      and bottom insets, while iOS fills the host's height (read from the ArkUI pages, not run); negative, NaN or infinite count as 0.
    *      On a bare icon they add to the icon's size. `accessoryWidth` / `accessoryHeight` (vp, default 18): 0 draws no picture and, for the width,
-   *      drops `spacing`, a negative counts as 0, NaN or infinite as 18; sizes below 44 vp change the image, not the item size: the accessory box has a
-   *      minimum of 44 x 44 vp, except when a side is 0 (then it takes no taps either). `iconHidden` hides the icon and the badge (also a badge on the title of an item without an icon) but keeps their size
+   *      drops `spacing`, a negative counts as 0, NaN or infinite as 18; the box of a picture, and so its tap area, is
+   *      that size, as iOS; a text accessory keeps at least 44 x 44 (not run on an emulator yet). `accessoryPlacement`: `Leading` and `Trailing`
+   *      sit at the left or right edge of the item on both axes (mirrored in right-to-left) and the icon and title are aligned in the rest;
+   *      `TopTrailing` is centred on the icon's top trailing corner, adds no size, keeps its top inside the item, lies under the badge and stays
+   *      when the icon is hidden, as iOS (not run on an emulator yet). `iconHidden` hides the icon and the badge (also a badge on the title of an item without an icon) but keeps their size
    *      and place (another view can sit there).
    *      `dragMovesView` makes the item follow a drag (needs `isDragEnabled`) and spring back when it ends (200 ms ease-in-out); it is read
    *      on every move and at the end, as iOS. With Reduce Motion iOS puts the item back without animation, while here the spring back stays animated:
@@ -975,7 +983,8 @@ export struct CYLAnimatedItemView {
    *      （4；倒计时上下 8、左右 12）且高度至少为 44（`isBare` 没有内边距，也没有最小高度）；设置任一个（包括 0）后，这四个内边距就是全部边距，未设置的为 0，也没有最小高度，与 iOS 一致；
    *      宿主用 `.height()` 设置的高度不会传到横排条目，条目高度是内容加上下内边距，而 iOS 会填满宿主高度（读自 ArkUI 文档，未运行）；
    *      负数、NaN 或无穷大按 0。纯图标条目上它们加到图标尺寸之外。`accessoryWidth` / `accessoryHeight`（vp，默认 18）：0 不绘制图片，宽度为 0 时还去掉
-   *      `spacing`，负数按 0，NaN 或无穷大按 18；小于 44 vp 的尺寸只改变图片，不改变条目尺寸：附件框的最小尺寸为 44 x 44 vp，有一边为 0 时除外（此时也不接收点击）。`iconHidden` 隐藏图标与角标
+   *      `spacing`，负数按 0，NaN 或无穷大按 18；图片附件的框（即点击区域）就是该尺寸，与 iOS 一致；文字附件至少 44 x 44（尚未在模拟器上运行）。`accessoryPlacement`：`Leading` 与 `Trailing` 在两个轴向上都位于条目的左或右边缘
+   *      （从右到左时镜像），图标与标题在剩余空间内对齐；`TopTrailing` 居中于图标的尾部上角，不占尺寸，顶部留在条目内，位于角标之下，图标隐藏时保留，与 iOS 一致（尚未在模拟器上运行）。`iconHidden` 隐藏图标与角标
    *      （包括没有图标的条目标题上的角标），但保留它们的大小与位置（可放置其他视图）。
    *      `dragMovesView` 让条目跟随拖动（需要 `isDragEnabled`），结束后回弹（200 ms ease-in-out）；它在每次移动和结束时读取，与 iOS 一致。开启「减弱动态效果」时 iOS 回位不做动画，这里回弹仍做动画：API 23 之前没有读取该设置的公开 API
    *      （`accessibility.isAnimationReduceEnabledSync()`）；所有者于 2026-12-24 接受了这一差异。回弹与拖动中切换尚未在模拟器上运行。
@@ -1422,13 +1431,17 @@ export struct CYLAnimatedItemView {
     return CYLAnimatedItemBackgroundModifier.resolvedContentInset(this.itemBackgroundStyle, this.itemContentHorizontalInset);
   }
 
-  private cylPadding(): Padding | number {
+  private cylPaddingValue(): CYLAnimatedItemPaddingValue {
     const inset: number = this.cylContentInset();
     // [EN] The app's `contentInset…`, or the style's fixed padding when none is set, plus the background style's horizontal inset. [CN] App 的 `contentInset…`（一个都没设置时为样式的固定内边距），再加背景样式的水平间距。
     const fixedVertical: number = this.isBare ? 0 : (this.cylIsCountdown() ? 8 : 4);
     const fixedHorizontal: number = this.isBare ? 0 : (this.cylIsCountdown() ? 12 : 4);
-    const padding = cylAnimatedItemPadding(fixedVertical, fixedHorizontal, this.contentInsetTop, this.contentInsetBottom,
+    return cylAnimatedItemPadding(fixedVertical, fixedHorizontal, this.contentInsetTop, this.contentInsetBottom,
       this.contentInsetLeft, this.contentInsetRight, inset);
+  }
+
+  private cylPadding(): Padding | number {
+    const padding: CYLAnimatedItemPaddingValue = this.cylPaddingValue();
     if (padding.top === 0 && padding.bottom === 0 && padding.left === 0 && padding.right === 0) {
       return 0;
     }
@@ -2111,22 +2124,74 @@ export struct CYLAnimatedItemView {
       }
       // [EN] The badge, last but one in the stack so it is above the icon and the animation: not measured (an overlay), not touchable, hidden from accessibility.
       // [CN] 角标，位于 Stack 的倒数第二层，在图标与动画之上：不参与测量（浮层）、不可点击、对无障碍隐藏。
-      if (this.cylBadge.value !== null) {
+      if (this.cylBadge.value !== null && this.accessoryPlacement !== CYLAnimatedItemAccessoryPlacement.TopTrailing) {
         // [EN] No modifiers here (see CYLBadgeView): they would move the badge off the icon's corner. [CN] 此处不加修饰符（见 CYLBadgeView）：否则角标会偏离图标角点。
         CYLBadgeView({ badge: this.cylBadge, anchorWidth: this.iconSize, mirrorsInRightToLeft: true })
-      }
-      if (this.accessoryPlacement === CYLAnimatedItemAccessoryPlacement.TopTrailing) {
-        this.cylAccessory()
       }
     }
     .alignContent(Alignment.TopEnd)
     .margin(this.cylBadgeReserve())
+    // [EN] The icon keeps its size in a narrow item; only the title gives way (iOS). [CN] 窄条目中图标保持尺寸，只有标题收缩（iOS）。
+    .flexShrink(0)
     // [EN] The icon group has the id `<itemId>-icon` (empty without an `itemId`), so a test can tell whether it is shown. [CN] 图标组的 id 为 `<itemId>-icon`（没有 `itemId` 时为空），测试据此判断是否显示。
     .id(this.itemId.length > 0 ? `${this.itemId}-icon` : '')
     // [EN] `iconHidden` hides the icon (and its badge) but keeps its size and place, so a host view can sit there (iOS `cylShowsIcon` ignores `isIconHidden`). [CN] `iconHidden` 隐藏图标（及其角标）但保留其大小与位置，宿主视图可放在该处（iOS 的 `cylShowsIcon` 忽略 `isIconHidden`）。
     .visibility(this.iconHidden ? Visibility.Hidden : Visibility.Visible)
-    // [EN] The badge overlaps the title's side: the icon is drawn above it. [CN] 角标会伸到标题一侧：图标绘制在标题之上。
-    .zIndex(this.cylBadge.value !== null ? 1 : 0)
+    // [EN] The badge overlaps the title's side: the icon is drawn above it. With a TopTrailing accessory the wrapper orders them.
+    // [CN] 角标会伸到标题一侧：图标绘制在标题之上。带 TopTrailing 附件时由外层容器排序。
+    .zIndex(this.cylBadge.value !== null && this.accessoryPlacement !== CYLAnimatedItemAccessoryPlacement.TopTrailing ? 1 : 0)
+  }
+
+  /**
+   * [EN] The icon with a TopTrailing accessory centred on its top trailing corner, adding no size (iOS). Drawn in the order icon,
+   *      accessory, badge, as iOS. Without an icon the corner is a 1 vp anchor at the start of the title. The accessory stays when
+   *      `iconHidden` hides the icon.
+   * [CN] 图标及居中于其尾部上角、不占尺寸的 TopTrailing 附件（iOS）。绘制顺序为图标、附件、角标，与 iOS 一致。没有图标时，该角是标题起始处的
+   *      1 vp 锚点。`iconHidden` 隐藏图标时附件保留。
+   */
+  @Builder
+  cylCornerIcon() {
+    Stack() {
+      if (this.cylShowsIcon()) {
+        this.cylIcon()
+      } else {
+        Stack()
+          .width(1)
+          .height(1)
+      }
+      if (this.cylHasAccessory()) {
+        Stack() {
+          this.cylAccessory()
+        }
+        .position(this.cylCornerPosition())
+      }
+      if (this.cylShowsIcon() && this.cylBadge.value !== null) {
+        Stack() {
+          CYLBadgeView({ badge: this.cylBadge, anchorWidth: this.iconSize, mirrorsInRightToLeft: true })
+        }
+        .alignContent(Alignment.TopEnd)
+        .width(this.iconSize)
+        .height(this.iconSize)
+        .margin(this.cylBadgeReserve())
+        .hitTestBehavior(HitTestMode.None)
+        .visibility(this.iconHidden ? Visibility.Hidden : Visibility.Visible)
+      }
+    }
+    .flexShrink(0)
+    .zIndex(1)
+  }
+
+  /** [EN] The place of the TopTrailing accessory in `cylCornerIcon` (end and top, so it mirrors in right-to-left). [CN] TopTrailing 附件在 `cylCornerIcon` 中的位置（用 end 与 top，从右到左时镜像）。 */
+  private cylCornerPosition(): LocalizedEdges {
+    const picture: boolean = !this.cylIsEmpty(this.accessoryImage);
+    const width: number = picture ? cylAnimatedItemAccessorySide(this.accessoryWidth) : 44;
+    const height: number = picture ? cylAnimatedItemAccessorySide(this.accessoryHeight) : 44;
+    const padding: CYLAnimatedItemPaddingValue = this.cylPaddingValue();
+    const icon: boolean = this.cylShowsIcon();
+    const shift: number = cylAnimatedItemCornerShift(this.axis === CYLAnimatedItemAxis.Vertical, this.cylItemHeight, padding.top,
+      padding.bottom, icon ? this.iconSize : 0, icon ? this.spacing : 0, this.cylTitleHeight, height);
+    const corner: number = icon ? this.cylBadgeReserve() : 0.5;
+    return { end: LengthMetrics.vp(corner - width / 2), top: LengthMetrics.vp(corner - height / 2 + shift) };
   }
 
   @Builder
@@ -2140,14 +2205,16 @@ export struct CYLAnimatedItemView {
           Text(this.accessoryText).fontSize(this.titleFontSize).fontColor(this.cylEffectiveTitleColor())
         }
       }
-      .constraintSize({ minWidth: this.cylAccessoryDrawsNothing() ? 0 : 44, minHeight: this.cylAccessoryDrawsNothing() ? 0 : 44 })
+      // [EN] A picture's box, and so its tap area, is the accessory size, as iOS; a text keeps at least 44 x 44. [CN] 图片附件的框（即点击区域）就是附件尺寸，与 iOS 一致；文字附件至少 44 x 44。
+      .constraintSize(this.cylIsEmpty(this.accessoryImage) ? { minWidth: 44, minHeight: 44 } :
+        { minWidth: cylAnimatedItemAccessorySide(this.accessoryWidth), minHeight: cylAnimatedItemAccessorySide(this.accessoryHeight) })
       .justifyContent(FlexAlign.Center)
+      .flexShrink(0)
       // [EN] An inline accessory keeps `spacing` from the icon and title, as on Android (B21). [CN] 行内附件与图标、标题保持 `spacing`，与 Android 相同（B21）。
       // [EN] No gap without an icon or title, nor next to a picture 0 wide (iOS measures without the spacing then, `contentSizeThatFits`; its `layoutContent` still reserves it). [CN] 没有图标和标题时，或图片宽度为 0 时没有间距（iOS 此时测量时不计 spacing，见 `contentSizeThatFits`；其 `layoutContent` 仍会预留）。
       .margin(!this.cylShowsIconOrTitle() || (!this.cylIsEmpty(this.accessoryImage) && cylAnimatedItemAccessorySide(this.accessoryWidth) === 0) ? 0 :
-        this.accessoryPlacement === CYLAnimatedItemAccessoryPlacement.Leading ?
-          (this.axis === CYLAnimatedItemAxis.Vertical ? { bottom: LengthMetrics.vp(this.spacing) } : { end: LengthMetrics.vp(this.spacing) }) :
-          this.accessoryPlacement === CYLAnimatedItemAccessoryPlacement.Trailing ? this.cylLeadingGap(this.spacing) : 0)
+        this.accessoryPlacement === CYLAnimatedItemAccessoryPlacement.Leading ? { end: LengthMetrics.vp(this.spacing) } :
+          this.accessoryPlacement === CYLAnimatedItemAccessoryPlacement.Trailing ? { start: LengthMetrics.vp(this.spacing) } : 0)
       .accessibilityGroup(true)
       .accessibilityText(this.accessoryAccessibilityText.length > 0 ? this.accessoryAccessibilityText : this.accessoryText)
       .id(this.itemId.length > 0 ? `${this.itemId}-accessory` : '')
@@ -2203,9 +2270,15 @@ export struct CYLAnimatedItemView {
       .constraintSize({ minWidth: this.cylCountdownMinWidth() })
       .maxLines(this.titleLines > 0 ? Math.floor(this.titleLines) : CYL_UNLIMITED_LINES)
       .textOverflow({ overflow: this.titleLines > 0 ? TextOverflow.Ellipsis : TextOverflow.None })
-      .textAlign(this.axis === CYLAnimatedItemAxis.Vertical || this.cylIsCountdown() ? TextAlign.Center : TextAlign.Start)
+      // [EN] A title of several lines is centred on both axes, as iOS. [CN] 多行标题在两个轴向上都居中，与 iOS 一致。
+      .textAlign(TextAlign.Center)
       .margin(this.cylShowsIcon() ? this.cylLeadingGap(this.spacing) : 0)
       .accessibilityLevel('no')
+      .onSizeChange((_: SizeOptions, value: SizeOptions) => {
+        if (this.accessoryPlacement === CYLAnimatedItemAccessoryPlacement.TopTrailing) {
+          this.cylTitleHeight = value.height as number;
+        }
+      })
   }
 
   /**
@@ -2221,29 +2294,63 @@ export struct CYLAnimatedItemView {
     return this.cylShowsIcon() || this.cylTitleText().length > 0;
   }
 
-  /** [EN] The accessory picture has a side of 0: nothing is drawn, so it gets no 44 vp box either, as iOS. [CN] 附件图片有一边为 0：不绘制，因此也没有 44 vp 的框，与 iOS 一致。 */
-  private cylAccessoryDrawsNothing(): boolean {
-    return !this.cylIsEmpty(this.accessoryImage) &&
-      (cylAnimatedItemAccessorySide(this.accessoryWidth) === 0 || cylAnimatedItemAccessorySide(this.accessoryHeight) === 0);
+  /** [EN] An accessory is set: a picture or a text. [CN] 设置了附件：图片或文字。 */
+  private cylHasAccessory(): boolean {
+    return !this.cylIsEmpty(this.accessoryImage) || this.accessoryText.length > 0;
+  }
+
+  /** [EN] An accessory beside the icon and title (Leading or Trailing): it takes a side of the item, as iOS. [CN] 图标与标题旁的附件（Leading 或 Trailing）：占据条目的一侧，与 iOS 一致。 */
+  private cylHasInlineAccessory(): boolean {
+    return this.cylHasAccessory() && this.accessoryPlacement !== CYLAnimatedItemAccessoryPlacement.TopTrailing;
+  }
+
+  /**
+   * [EN] Whether the icon and title sit in their own Flex, beside the accessory: every item that is not bare, with an accessory or
+   *      not, so that adding one at run time does not rebuild the icon and reload its animation.
+   * [CN] 图标与标题是否位于自己的 Flex 中（附件在其旁）：所有非 `isBare` 的条目，无论是否有附件，使运行时添加附件不会重建图标、重新加载动画。
+   */
+  private cylNests(): boolean {
+    return !this.isBare || this.cylHasAccessory();
+  }
+
+  @Builder
+  cylGroup() {
+    if (this.accessoryPlacement === CYLAnimatedItemAccessoryPlacement.TopTrailing && (this.cylShowsIcon() || this.cylHasAccessory())) {
+      this.cylCornerIcon()
+    } else if (this.cylShowsIcon()) {
+      this.cylIcon()
+    }
+    this.cylTitle()
   }
 
   @Builder
   cylContent() {
-    if (this.accessoryPlacement === CYLAnimatedItemAccessoryPlacement.Leading) {
-      this.cylAccessory()
-    }
-    if (this.cylShowsIcon()) {
-      this.cylIcon()
-    }
-    this.cylTitle()
-    if (this.accessoryPlacement === CYLAnimatedItemAccessoryPlacement.Trailing) {
-      this.cylAccessory()
+    if (!this.cylNests()) {
+      this.cylGroup()
+    } else {
+      if (this.accessoryPlacement === CYLAnimatedItemAccessoryPlacement.Leading) {
+        this.cylAccessory()
+      }
+      // [EN] The icon and title, aligned in the room the accessory leaves (iOS). [CN] 图标与标题，在附件留下的空间内对齐（iOS）。
+      Flex({
+        direction: this.axis === CYLAnimatedItemAxis.Vertical ? FlexDirection.Column : FlexDirection.Row,
+        alignItems: this.cylPlacement().crossAtStart ? ItemAlign.Start : ItemAlign.Center,
+        justifyContent: this.cylPlacement().mainAtStart ? FlexAlign.Start : FlexAlign.Center
+      }) {
+        this.cylGroup()
+      }
+      .flexGrow(this.sizesToContent ? 0 : 1)
+      .width(this.sizesToContent ? 'auto' : (this.axis === CYLAnimatedItemAxis.Vertical && !this.cylHasInlineAccessory() ? '100%' : undefined))
+      .zIndex(this.cylBadge.value !== null ? 1 : 0)
+      if (this.accessoryPlacement === CYLAnimatedItemAccessoryPlacement.Trailing) {
+        this.cylAccessory()
+      }
     }
   }
 
-  /** [EN] Bare and only an icon: no title, no accessory. [CN] 纯图标模式且只有图标：没有标题和附件。 */
+  /** [EN] Bare and only an icon: no title, no accessory beside it (a TopTrailing one adds no size). [CN] 纯图标模式且只有图标：没有标题，旁边没有附件（TopTrailing 附件不占尺寸）。 */
   private cylIsBareIcon(): boolean {
-    return this.isBare && this.cylTitleText().length === 0 && this.cylIsEmpty(this.accessoryImage) && this.accessoryText.length === 0;
+    return this.isBare && this.cylTitleText().length === 0 && !this.cylHasInlineAccessory();
   }
 
   /**
@@ -2351,10 +2458,11 @@ export struct CYLAnimatedItemView {
   }
 
   build() {
+    // [EN] With an accessory or an inner Flex the parts are centred here and `alignment` works inside it. [CN] 有附件或内层 Flex 时，各部分在此居中，`alignment` 在内层生效。
     Flex({
-      direction: this.axis === CYLAnimatedItemAxis.Vertical ? FlexDirection.Column : FlexDirection.Row,
-      alignItems: this.cylPlacement().crossAtStart ? ItemAlign.Start : ItemAlign.Center,
-      justifyContent: this.cylPlacement().mainAtStart ? FlexAlign.Start : FlexAlign.Center
+      direction: cylAnimatedItemRootIsRow(this.axis === CYLAnimatedItemAxis.Vertical, this.cylHasInlineAccessory()) ? FlexDirection.Row : FlexDirection.Column,
+      alignItems: ItemAlign.Center,
+      justifyContent: FlexAlign.Center
     }) {
       if (this.cylInternalDivider) {
         this.cylDividerLine()
@@ -2375,7 +2483,8 @@ export struct CYLAnimatedItemView {
     //      that clips). The glass and the fill keep their round corners through `borderRadius`. It is also drawn above its siblings.
     // [CN] 带角标的条目不裁剪：角标及其动画可以超出条目边界（iOS 把角标放在会裁剪的宿主之上）。玻璃与填充仍由 `borderRadius` 保持圆角。
     //      它还绘制在同级视图之上。
-    .clip(this.cylItemGlassDrawn() && this.cylBadge.value === null)
+    .clip(this.cylItemGlassDrawn() && this.cylBadge.value === null &&
+      !(this.accessoryPlacement === CYLAnimatedItemAccessoryPlacement.TopTrailing && this.cylHasAccessory()))
     .zIndex(this.cylBadge.value !== null ? 1 : 0)
     .translate({ x: cylAnimatedItemDragOffset(this.cylDragging, this.cylDragX),
       y: cylAnimatedItemDragOffset(this.cylDragging, this.cylDragY) })
@@ -2408,6 +2517,11 @@ export struct CYLAnimatedItemView {
     .accessibilityDescription(this.isItemSelected && this.selectedDescription.length > 0 ?
       [this.itemDescription, this.selectedDescription].filter((part: string) => part.length > 0).join(', ') : this.itemDescription)
     .id(this.itemId)
+    .onSizeChange((_: SizeOptions, value: SizeOptions) => {
+      if (this.accessoryPlacement === CYLAnimatedItemAccessoryPlacement.TopTrailing) {
+        this.cylItemHeight = value.height as number;
+      }
+    })
     .onVisibleAreaChange([0.0, 0.01], (isVisible: boolean) => {
       this.cylLifecycle?.visibleAreaChanged(isVisible);
     })
