@@ -24,7 +24,7 @@ test('nothing plays without an animation', () => {
 });
 
 test('the hold closure reads the state first and posts didStop after the context, for a stop only', () => {
-  assert.match(view, /const wasPlaying: boolean = this\.cylPlayState\.end\(\);[\s\S]*?this\.cylUpdateContext\(\);\s*if \(wasPlaying && !lastFrame\) \{\s*this\.cylPostAnimationEvent\('cyl\.animation\.didStop'\);/);
+  assert.match(view, /const wasPlaying: boolean = this\.cylPlayState\.end\(\);[\s\S]*?this\.cylUpdateContext\(\);\s*this\.cylHoldRelay\.hold\(this\.cylHoldProgress\);\s*if \(wasPlaying && !lastFrame\) \{\s*this\.cylPostAnimationEvent\('cyl\.animation\.didStop'\);/);
 });
 
 test('a failed file and an ended play-once pass are not playing', () => {

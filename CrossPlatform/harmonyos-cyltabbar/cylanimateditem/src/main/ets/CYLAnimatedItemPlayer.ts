@@ -324,6 +324,20 @@ export function cylAnimatedItemClampProgress(value: number): number {
  *      player is ready and `update` whenever the item's playback changes.
  * [CN] 以条目的默认方式播放播放器（见文件注释）。引擎视图在播放器就绪时调用 `attach`，条目播放设置变化时调用 `update`。
  */
+/**
+ * [EN] The progress a built-in engine view rests on: the app's `animationRestingProgress`, clamped, and 0 for a GIF, which rests on
+ *      its first frame as on iOS, whose GIF view has no progress. Not exported by `Index.ets`.
+ * [CN] 内置引擎视图静止时停留的进度：限制后的 `animationRestingProgress`；GIF 为 0（停在第一帧），与 iOS 一致（其 GIF 视图没有进度）。`Index.ets` 不导出。
+ */
+export function cylAnimatedItemRestingProgress(type: string, resting: number): number {
+  return type === 'GIF' ? 0 : cylAnimatedItemClampProgress(resting);
+}
+
+/** [EN] A playback handed to `attach` when `drivesAnimationPlayback` turns on for a player already there. [CN] 当已有播放器的条目开启 `drivesAnimationPlayback` 时交给 `attach` 的播放设置。 */
+interface CYLAnimatedItemAdoption extends CYLAnimatedItemPlayback {
+  keepsPosition?: boolean;
+}
+
 export class CYLAnimatedItemPlaybackDriver {
   private player?: CYLAnimatedItemPlayer;
   private last?: CYLAnimatedItemPlayback;
@@ -332,6 +346,15 @@ export class CYLAnimatedItemPlaybackDriver {
     this.player = player;
     CYLAnimatedItemPlaybackDriver.applySpeed(player, playback.speed);
     player.loops = playback.loops;
+    // [EN] Taken over at run time: speed and loops, and the resting progress when nothing plays; nothing starts, as iOS.
+    // [CN] 运行时接管：应用速度与循环，没有在播放时移到静止进度；不开始播放，与 iOS 一致。
+    if ((playback as CYLAnimatedItemAdoption).keepsPosition === true) {
+      if (!player.isPlaying && player.supportsProgress) {
+        player.stopAtProgress(cylAnimatedItemClampProgress(playback.restingProgress ?? 0));
+      }
+      this.last = CYLAnimatedItemPlaybackDriver.copy(playback);
+      return;
+    }
     // [EN] A stop or last-frame asked before the player existed is still outstanding (`holdToken` 0: none).
     // [CN] 播放器就绪之前请求的停住或最后一帧仍然有效（`holdToken` 为 0 表示没有）。
     if ((playback.holdToken ?? 0) !== 0) {
@@ -390,7 +413,11 @@ export class CYLAnimatedItemPlaybackDriver {
       (playback.showsLastFrameWhenSelected === true || (playback.holdToken ?? 0) === 0)) {
       // [EN] Turning the flag off does not start a stopped item, as iOS. [CN] 关闭该标志不会让已停住的条目重新开始，与 iOS 一致。
       CYLAnimatedItemPlaybackDriver.playSelected(player, playback);
-    } else if (!playback.selected && cylAnimatedItemClampProgress(playback.restingProgress ?? 0) !== cylAnimatedItemClampProgress(last.restingProgress ?? 0)) {
+    } else if (cylAnimatedItemClampProgress(playback.restingProgress ?? 0) !== cylAnimatedItemClampProgress(last.restingProgress ?? 0) &&
+      player.supportsProgress && !player.isPlaying &&
+      (!playback.selected || (playback.showsLastFrameWhenSelected !== true && !player.paused))) {
+      // [EN] A new resting progress moves what does not play, also a selected item that was stopped or has ended, as iOS.
+      // [CN] 新的静止进度移动没有在播放的内容，包括已停住或播放结束的选中条目，与 iOS 一致。
       player.stopAtProgress(cylAnimatedItemClampProgress(playback.restingProgress ?? 0));
     }
   }
@@ -505,8 +532,22 @@ export class CYLAnimatedItemEngineBinding {
   update(host: CYLAnimatedItemEngineHost): void {
     this.host = host;
     const token: number = host.holdToken ?? 0;
+    const player = this.player;
+    if (!host.drivesPlayback && this.driverAttached) {
+      this.driver.detach();
+      this.driverAttached = false;
+    }
     if (host.drivesPlayback && this.driverAttached) {
       this.driver.update(host);
+    } else if (host.drivesPlayback && player !== undefined) {
+      // [EN] `drivesAnimationPlayback` turned on for a player that is there: taken over without playing. [CN] 已有播放器时开启 `drivesAnimationPlayback`：接管但不播放。
+      const adopted: CYLAnimatedItemAdoption = {
+        selected: host.selected, speed: host.speed, loops: host.loops, restartToken: host.restartToken,
+        showsLastFrameWhenSelected: host.showsLastFrameWhenSelected, restingProgress: host.restingProgress,
+        holdToken: host.holdToken, holdProgress: host.holdProgress, keepsPosition: true
+      };
+      this.driver.attach(player, adopted);
+      this.driverAttached = true;
     } else if (token !== 0 && token !== this.heldToken) {
       this.player?.stopAtProgress(cylAnimatedItemClampProgress(host.holdProgress ?? 0));
     }

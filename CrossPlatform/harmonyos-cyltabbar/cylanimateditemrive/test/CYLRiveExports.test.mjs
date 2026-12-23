@@ -41,3 +41,15 @@ test('the option constants keep their strings', () => {
 test('the thin module has no Rive logic of its own', () => {
   assert.equal(/src\/main\/ets/.test(read('../../cylanimateditem_rive/Index.ets')), false);
 });
+
+test('a Rive icon rests on a stop and on a last frame, as iOS, and takes a hold from the item', () => {
+  const player = read('../src/main/ets/CYLAnimatedItemRive.ets');
+  const stop = player.slice(player.indexOf('  stopAtProgress(progress: number): void {'), player.indexOf('  destroy(): void {', player.indexOf('  stopAtProgress(progress: number): void {')));
+  assert.ok(stop.includes('this.cylSetActive(view, false);'));
+  assert.doesNotMatch(stop, /cylSetActive\(view, true\)/);
+  const icon = read('../src/main/ets/CYLRiveIcon.ets');
+  assert.match(icon, /registerHold: \(hold: \(progress: number\) => void\) => void = /);
+  assert.match(icon, /this\.registerHold\(\(progress: number\) => this\.cylHold\(progress\)\);/);
+  assert.match(icon, /player\.stopAtProgress\(progress\);/);
+  assert.match(read('../src/main/ets/CYLRiveAnimationBuilder.ets'), /registerHold: \(hold: \(progress: number\) => void\) => context\.setHoldHandler\?\.\(hold\),/);
+});

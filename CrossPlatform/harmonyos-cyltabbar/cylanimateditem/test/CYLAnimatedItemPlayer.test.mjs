@@ -249,7 +249,7 @@ test('the item and the controller have the stop and last-frame commands', async 
   const view = await readFile(new URL('../src/main/ets/CYLAnimatedItemView.ets', import.meta.url), 'utf8');
   const engine = await readFile(new URL('../src/main/ets/CYLAnimatedItemEngine.ets', import.meta.url), 'utf8');
   for (const s of ['stopAnimation(): void', 'showAnimationLastFrame(): void', 'cylHold: (lastFrame: boolean) => void', 'this.cylHold(false)', 'this.cylHold(true)',
-    'cylAnimatedItemHoldProgress(lastFrame, this.drivesAnimationPlayback ? this.animationRestingProgress : 0)', 'state.restingProgress = cylAnimatedItemClampProgress(this.animationRestingProgress)', 'state.holdToken', 'state.holdProgress']) {
+    'cylAnimatedItemHoldProgress(lastFrame, this.drivesAnimationPlayback ? this.animationRestingProgress : 0)', 'state.restingProgress = cylAnimatedItemRestingProgress(type, this.animationRestingProgress)', 'state.holdToken', 'state.holdProgress']) {
     assert.ok(view.includes(s), `view has ${s}`);
   }
   assert.ok(engine.includes('holdToken') && engine.includes('holdProgress'), 'the engine state carries the hold');
@@ -343,4 +343,76 @@ test('the item numbers each hold anew and drops it on a restart, a new selection
   assert.match(view, /this\.cylHoldCounter \+= 1;\s*this\.cylHoldToken = this\.cylHoldCounter;/);
   assert.match(view, /if \(restarted \|\| selectionChanged\) \{\s*this\.cylHoldToken = 0;\s*\}[\s\S]*?this\.cylUpdateContext\(\);/);
   assert.match(view, /cylAnimationDidChange\(\): void \{[^}]*this\.cylHoldToken = 0;[\s\S]*?this\.cylUpdateContext\(\);/);
+});
+
+test('a GIF rests on its first frame whatever animationRestingProgress says, as iOS; other types keep it', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const view = await readFile(new URL('../src/main/ets/CYLAnimatedItemView.ets', import.meta.url), 'utf8');
+  assert.equal(P.cylAnimatedItemRestingProgress('GIF', 0.5), 0);
+  assert.equal(P.cylAnimatedItemRestingProgress('GIF', 1), 0);
+  assert.equal(P.cylAnimatedItemRestingProgress('Lottie', 0.5), 0.5);
+  assert.equal(P.cylAnimatedItemRestingProgress('SVGA', 7), 1);
+  assert.match(view, /state\.holdProgress = this\.cylHoldLastFrame \? this\.cylHoldProgress : cylAnimatedItemRestingProgress\(type, this\.cylHoldProgress\);/,
+    'a stop rests the GIF on 0, a last frame stays 1');
+});
+
+test('a new resting progress moves a stopped or finished selected item, not a playing, paused or last-frame one (iOS)', () => {
+  const driver = new P.CYLAnimatedItemPlaybackDriver();
+  const player = new Recorder('Lottie', CYLAnimatedItemSource.parse('a.json'));
+  driver.attach(player, playback({ selected: true, holdToken: 1, holdProgress: 0.2, restingProgress: 0.2 }));
+  player.calls.length = 0;
+  const held = { selected: true, holdToken: 1, holdProgress: 0.2 };
+  driver.update(playback({ ...held, restingProgress: 0.6 }));
+  assert.deepEqual(player.calls, ['stop 0.6']);
+  player.calls.length = 0;
+  player.playing = true;
+  driver.update(playback({ ...held, restingProgress: 0.7 }));
+  assert.deepEqual(player.calls, [], 'playing');
+  player.playing = false;
+  driver.update(playback({ ...held, restingProgress: 0.8, speed: 0 }));
+  assert.deepEqual(player.calls, [], 'paused');
+  driver.update(playback({ ...held, restingProgress: 0.9, showsLastFrameWhenSelected: false }));
+  player.calls.length = 0;
+  driver.update(playback({ ...held, restingProgress: 0.9, showsLastFrameWhenSelected: true }));
+  player.calls.length = 0;
+  driver.update(playback({ ...held, restingProgress: 0.1, showsLastFrameWhenSelected: true }));
+  assert.deepEqual(player.calls, [], 'it shows the last frame');
+});
+
+test('an unselected item playing after a restart is not stopped by a new resting progress; a player without progress is not called', () => {
+  const driver = new P.CYLAnimatedItemPlaybackDriver();
+  const player = new Recorder('Lottie', CYLAnimatedItemSource.parse('a.json'));
+  driver.attach(player, playback({}));
+  driver.update(playback({ restartToken: 1 }));
+  player.calls.length = 0;
+  driver.update(playback({ restartToken: 1, restingProgress: 0.5 }));
+  assert.deepEqual(player.calls, []);
+  class NoProgress extends Recorder {
+    get supportsProgress() { return false; }
+  }
+  const rive = new NoProgress('Rive', CYLAnimatedItemSource.parse('a.riv'));
+  const other = new P.CYLAnimatedItemPlaybackDriver();
+  other.attach(rive, playback({}));
+  rive.calls.length = 0;
+  other.update(playback({ restingProgress: 1 }));
+  assert.deepEqual(rive.calls, []);
+});
+
+test('turning drivesAnimationPlayback on takes the player over without playing: speed, loops and the resting progress (iOS)', () => {
+  const binding = new P.CYLAnimatedItemEngineBinding();
+  const player = new Recorder('Lottie', CYLAnimatedItemSource.parse('a.json'));
+  const host = hostDriven({ selected: true, speed: 2, loops: true, restingProgress: 0.5 });
+  binding.ready(host, player);
+  assert.deepEqual(player.calls, []);
+  binding.update(Object.assign(host, { drivesPlayback: true }));
+  assert.deepEqual(player.calls, ['stop 0.5']);
+  assert.equal(player.speed, 2);
+  assert.equal(player.loops, true);
+  binding.update(Object.assign(host, { drivesPlayback: false }));
+  binding.update(Object.assign(host, { selected: false }));
+  binding.update(Object.assign(host, { selected: true }));
+  player.playing = true;
+  player.calls.length = 0;
+  binding.update(Object.assign(host, { drivesPlayback: true }));
+  assert.deepEqual(player.calls, [], 'a playing player is left alone and nothing calls play()');
 });

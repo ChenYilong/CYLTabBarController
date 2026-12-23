@@ -146,6 +146,12 @@ export struct CYLRiveIcon {
   onLoadError: (message: string) => void = () => {};
   /** [EN] Hands the host this view's replay, called on each restart. [CN] 把本视图的重播交给宿主，每次重播时调用。 */
   registerReplay: (replay: () => void) => void = (_replay: () => void) => {};
+  /**
+   * [EN] Hands the host this view's hold, called with the progress of a stop or last frame: Rive has no progress, so the icon rests
+   *      (iOS). Not run on an emulator yet.
+   * [CN] 把本视图的停住交给宿主，以停住或最后一帧的进度调用：Rive 没有进度，因此图标回到静止状态（iOS）。尚未在模拟器上运行。
+   */
+  registerHold: (hold: (progress: number) => void) => void = (_hold: (progress: number) => void) => {};
   /** [EN] The file is drawn. [CN] 文件已绘制。 */
   onLoaded: () => void = () => {};
   /** [EN] A play-once pass came to rest. [CN] 只播放一次的一遍播放停止。 */
@@ -156,9 +162,12 @@ export struct CYLRiveIcon {
   private wasSelected: boolean = false;
   /** [EN] WhilePlaying: the item was stopped and nothing has asked it to play since. [CN] WhilePlaying：条目已停止，此后没有再请求播放。 */
   private stopRequested: boolean = false;
+  /** [EN] A hold asked before the player was ready. [CN] 播放器就绪之前请求的停住。 */
+  private pendingHold?: number;
 
   aboutToAppear(): void {
     this.registerReplay(() => this.cylReplay());
+    this.registerHold((progress: number) => this.cylHold(progress));
     const engine = this.engine;
     engine.drivesPlayback = false;
     engine.width = this.iconSize;
@@ -168,8 +177,12 @@ export struct CYLRiveIcon {
     engine.onPlayer = (player: CYLAnimatedItemPlayer | undefined) => {
       this.player = player;
       if (player !== undefined) {
+        const held: number | undefined = this.pendingHold;
         player.loops = this.loops;
         this.cylUpdate();
+        if (held !== undefined) {
+          this.cylHold(held);
+        }
       }
     };
     engine.onLoaded = () => this.onLoaded();
@@ -192,6 +205,8 @@ export struct CYLRiveIcon {
 
   /** [EN] Plays or rests by the loop policy (CYLRiveLoopPolicy.updateAction). [CN] 按循环策略播放或静止。 */
   cylUpdate(): void {
+    // [EN] A new selection ends a hold. [CN] 新的选中状态结束停住。
+    this.pendingHold = undefined;
     const player = this.player;
     if (player === undefined) {
       return;
@@ -213,11 +228,23 @@ export struct CYLRiveIcon {
 
   /** [EN] A restart plays from the start (and loops again). [CN] 重播从头播放（并再次循环）。 */
   cylReplay(): void {
+    this.pendingHold = undefined;
     const player = this.player;
     if (player !== undefined && (this.selected || this.loopPolicy === CYLRiveLoopPolicy.WhilePlaying)) {
       this.stopRequested = false;
       player.play();
     }
+  }
+
+  /** [EN] A stop or last frame from the host. [CN] 宿主发来的停住或最后一帧。 */
+  cylHold(progress: number): void {
+    const player = this.player;
+    if (player === undefined) {
+      this.pendingHold = progress;
+      return;
+    }
+    this.stopRequested = true;
+    player.stopAtProgress(progress);
   }
 
   build() {

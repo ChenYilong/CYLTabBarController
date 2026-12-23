@@ -22,7 +22,8 @@ import BuildProfile from '../../../BuildProfile';
 import { deviceInfo } from '@kit.BasicServicesKit';
 import { CYLAnimatedItemEngineState, CYLAnimatedItemEngineView, CYLAnimatedItemEngineViews } from './CYLAnimatedItemEngine';
 import { CYLAnimatedItemPlayState } from './CYLAnimatedItemPlayState';
-import { CYLAnimatedItemPlayer, cylAnimatedItemClampProgress, cylAnimatedItemHoldProgress } from './CYLAnimatedItemPlayer';
+import { CYLAnimatedItemHoldRelay } from './CYLAnimatedItemHoldRelay';
+import { CYLAnimatedItemPlayer, cylAnimatedItemClampProgress, cylAnimatedItemHoldProgress, cylAnimatedItemRestingProgress } from './CYLAnimatedItemPlayer';
 import { CYLAnimatedItemPauseState } from './CYLAnimatedItemPauseState';
 import { CYLAnimatedItemReadout, cylAnimatedItemFileKnownMissing } from './CYLAnimatedItemReadout';
 import {
@@ -167,6 +168,17 @@ export class CYLAnimatedItemAnimationContext {
    */
   setRestartHandler: (handler: () => void) => void = (_handler: () => void) => {
   };
+  /**
+   * [EN] Optional: an own view registers how it stops. The item then calls the handler with the progress of `stopAnimation()` (the
+   *      resting progress; 0 on a host-driven item) or `showAnimationLastFrame()` (1), and, while it plays itself and is at rest, with
+   *      `animationRestingProgress` (at registration, when it changes, and on deselection). The view stops on that progress, as an iOS
+   *      view's `stopAnimation` / `showAnimationLastFrame`. A hold asked before the registration is delivered at once. Not run on an
+   *      emulator yet.
+   * [CN] 可选：自定义视图注册其停住方式。条目随后以 `stopAnimation()` 的进度（静止进度；宿主驱动时为 0）或 `showAnimationLastFrame()` 的 1
+   *      调用处理器；自行播放且静止时还会传 `animationRestingProgress`（注册时、值变化时、取消选中时）。视图停在该进度，相当于 iOS 视图的
+   *      `stopAnimation` / `showAnimationLastFrame`。注册之前请求的停住会立即送达。尚未在模拟器上运行。
+   */
+  setHoldHandler?: (handler: (progress: number) => void) => void;
 }
 
 /**
@@ -265,13 +277,12 @@ export class CYLAnimatedItemController implements CYLAnimatedItemControllerTarge
    * [EN] Stops the animation on the resting progress (`animationRestingProgress`, 0 by default, limited to 0...1; iOS `stopAnimation()`);
    *      a host-driven player (`drivesAnimationPlayback` false) stops on its first frame, as iOS. A later restart or selection plays again.
    *      A call before the item is on screen or before its player is ready is kept (before any attach: for the first item that attaches).
-   *      Posts `cyl.animation.didStop` when the item was playing. Does not move an own `animationBuilder`. Rive has no progress: progress 1
-   *      turns its state on, any other value stops the animation (`ANIMATION` option set) or turns the state off. The driven Lottie case ran
+   *      Posts `cyl.animation.didStop` when the item was playing. An own `animationBuilder` follows it through
+   *      `setHoldHandler`. Rive has no progress: the icon rests (`ANIMATION` option set: the animation stops; else the state goes off). The driven Lottie case ran
    *      on the x86_64 emulator (`ParityBatch5.test`); the host-driven, early and `didStop` behaviour is not run on an emulator yet.
    * [CN] 让动画停在静止进度（`animationRestingProgress`，默认 0，限制到 0...1；iOS 的 `stopAnimation()`）；宿主驱动的播放器（`drivesAnimationPlayback`
    *      为 false）停在第一帧，与 iOS 一致。之后的重播或选中会再次播放。条目上屏之前或播放器就绪之前的调用会保留（在任何关联之前：留给第一个关联的条目）。
-   *      条目正在播放时发出 `cyl.animation.didStop`。不移动自定义 `animationBuilder`。Rive 没有进度：进度 1 打开其状态，其他值停止动画（设置了 `ANIMATION`
-   *      选项时）或关闭状态。驱动播放的 Lottie 用例在 x86_64 模拟器上运行过（`ParityBatch5.test`）；宿主驱动、提前调用与 `didStop` 的行为尚未在模拟器上运行。
+   *      条目正在播放时发出 `cyl.animation.didStop`。自定义 `animationBuilder` 通过 `setHoldHandler` 跟随。Rive 没有进度：图标回到静止状态（设置了 `ANIMATION` 选项时停止动画，否则关闭状态）。驱动播放的 Lottie 用例在 x86_64 模拟器上运行过（`ParityBatch5.test`）；宿主驱动、提前调用与 `didStop` 的行为尚未在模拟器上运行。
    */
   stopAnimation(): void {
     this.cylReadout.noteHoldRequest(false);
@@ -280,10 +291,10 @@ export class CYLAnimatedItemController implements CYLAnimatedItemControllerTarge
 
   /**
    * [EN] Shows the last frame without playing (iOS `showAnimationLastFrame()`), also on a host-driven player. A call before the item is on
-   *      screen or before its player is ready is kept (before any attach: for the first item that attaches). Does not move an own
-   *      `animationBuilder`. The driven Lottie case ran on the x86_64 emulator (`ParityBatch5.test`); the rest is not run on an emulator yet.
+   *      screen or before its player is ready is kept (before any attach: for the first item that attaches). An own
+   *      `animationBuilder` follows it through `setHoldHandler`. The driven Lottie case ran on the x86_64 emulator (`ParityBatch5.test`); the rest is not run on an emulator yet.
    * [CN] 不播放而显示最后一帧（iOS 的 `showAnimationLastFrame()`），宿主驱动的播放器也一样。条目上屏之前或播放器就绪之前的调用会保留（在任何关联之前：
-   *      留给第一个关联的条目）。不移动自定义 `animationBuilder`。驱动播放的 Lottie 用例在 x86_64 模拟器上运行过（`ParityBatch5.test`）；其余尚未在模拟器上运行。
+   *      留给第一个关联的条目）。自定义 `animationBuilder` 通过 `setHoldHandler` 跟随。驱动播放的 Lottie 用例在 x86_64 模拟器上运行过（`ParityBatch5.test`）；其余尚未在模拟器上运行。
    */
   showAnimationLastFrame(): void {
     this.cylReadout.noteHoldRequest(true);
@@ -676,6 +687,12 @@ export struct CYLAnimatedItemView {
   private cylPlayState: CYLAnimatedItemPlayState = new CYLAnimatedItemPlayState();
   /** [EN] The engine view's replay (B23) and the token it last saw. [CN] 引擎视图的重播（B23）及其上次看到的标记。 */
   private cylRestartHandler?: () => void;
+  private cylHoldRelay: CYLAnimatedItemHoldRelay = new CYLAnimatedItemHoldRelay();
+  /** [EN] The outstanding hold shows the last frame. [CN] 尚未结束的停住显示最后一帧。 */
+  private cylHoldLastFrame: boolean = false;
+  private cylSetHoldHandler: (handler: (progress: number) => void) => void = (handler: (progress: number) => void) => {
+    this.cylHoldRelay.register(handler, this.cylHoldToken !== 0 ? this.cylHoldProgress : undefined, this.cylOwnViewResting());
+  };
   private cylLastRestartToken: number = 0;
   // [EN] The controller this item installed its seven closures in (`aboutToAppear`, `cylSetUpCountdown`) and those closures; `cylDetachController` (called by `cylTeardown`) acts on that controller, not on the `controller` prop, which may be another one by then.
   // [CN] 本条目向其安装七个闭包的控制器（`aboutToAppear`、`cylSetUpCountdown`）及这些闭包；`cylDetachController`（由 `cylTeardown` 调用）作用于该控制器，而不是此时可能已是另一个的 `controller` prop。
@@ -1260,10 +1277,12 @@ export struct CYLAnimatedItemView {
         this.cylHoldProgress = cylAnimatedItemHoldProgress(lastFrame, this.drivesAnimationPlayback ? this.animationRestingProgress : 0);
         this.cylHoldCounter += 1;
         this.cylHoldToken = this.cylHoldCounter;
+        this.cylHoldLastFrame = lastFrame;
         // [EN] A pass that ended on the still image (`showsImageWhenAnimationEnds`) shows the animation again.
         // [CN] 已在静态图片上结束的一遍播放（`showsImageWhenAnimationEnds`）会重新显示动画。
         this.cylShowsImageAfterEnd = false;
         this.cylUpdateContext();
+        this.cylHoldRelay.hold(this.cylHoldProgress);
         if (wasPlaying && !lastFrame) {
           this.cylPostAnimationEvent('cyl.animation.didStop');
         }
@@ -1579,6 +1598,14 @@ export struct CYLAnimatedItemView {
     }
   }
 
+  /** [EN] The resting progress of an item that plays itself and is at rest, else undefined. [CN] 自行播放且静止的条目的静止进度，否则为 undefined。 */
+  private cylOwnViewResting(): number | undefined {
+    if (!this.drivesAnimationPlayback || this.cylPlayState.playing || (this.isItemSelected && this.showsLastFrameWhenSelected)) {
+      return undefined;
+    }
+    return cylAnimatedItemClampProgress(this.animationRestingProgress);
+  }
+
   /**
    * [EN] The selection, speed, loops or a restart changed: the engine gets them in a new context, without reloading the
    *      file. [CN] 选中、速度、循环或重播发生变化：引擎通过新的 context 获得它们，不重新加载文件。
@@ -1597,6 +1624,7 @@ export struct CYLAnimatedItemView {
       this.cylPause.restart();
     }
     this.cylUpdateContext();
+    this.cylHoldRelay.follow(this.cylOwnViewResting(), selectionChanged && !this.isItemSelected);
     // [EN] A new pass (a restart, a new selection) or looping shows the animation again. [CN] 新的一遍播放（重播、重新选中）或开启循环时重新显示动画。
     if (token !== this.cylLastRestartToken || this.isItemSelected !== this.cylLastSelected || this.animationLoops) {
       this.cylShowsImageAfterEnd = false;
@@ -1659,6 +1687,7 @@ export struct CYLAnimatedItemView {
     context.loops = this.animationLoops;
     context.restartToken = this.animationRestartToken + this.cylControllerRestarts;
     context.setRestartHandler = this.cylSetRestartHandler;
+    context.setHoldHandler = this.cylSetHoldHandler;
     let url: string = this.animationUrl;
     context.onLoaded = () => {
       if (url === this.animationUrl) {
@@ -1939,11 +1968,13 @@ export struct CYLAnimatedItemView {
     state.showsLastFrameWhenSelected = this.showsLastFrameWhenSelected;
     // [EN] The same helper as the hold path (`cylAnimatedItemClampProgress`: 0...1, NaN gives 0, +Infinity gives 1); the driver passes the resting progress through it again.
     // [CN] 与停住路径相同的辅助函数（`cylAnimatedItemClampProgress`：0...1，NaN 得 0，+Infinity 得 1）；驱动对静止进度会再处理一次。
-    state.restingProgress = cylAnimatedItemClampProgress(this.animationRestingProgress);
+    // [EN] A GIF rests on its first frame (iOS), also for `stopAnimation()`. [CN] GIF 停在第一帧（iOS），`stopAnimation()` 也一样。
+    const type: string = cylAnimatedItemTypeOf(this.animationUrl);
+    state.restingProgress = cylAnimatedItemRestingProgress(type, this.animationRestingProgress);
     // [EN] Last, so the engine view reads the playback above when it reacts. [CN] 最后设置，使引擎视图响应时读到上面的播放设置。
     state.selected = context.selected;
     state.restartToken = context.restartToken;
-    state.holdProgress = this.cylHoldProgress;
+    state.holdProgress = this.cylHoldLastFrame ? this.cylHoldProgress : cylAnimatedItemRestingProgress(type, this.cylHoldProgress);
     state.holdToken = this.cylHoldToken;
     state.changed();
   }
@@ -2097,7 +2128,8 @@ export struct CYLAnimatedItemView {
             onLoaded: this.animationContext.onLoaded,
             onFailed: this.animationContext.onFailed,
             onEnded: this.animationContext.onEnded,
-            setRestartHandler: this.cylSetRestartHandler
+            setRestartHandler: this.cylSetRestartHandler,
+            setHoldHandler: this.cylSetHoldHandler
           })
         }
         .width(this.iconSize)
