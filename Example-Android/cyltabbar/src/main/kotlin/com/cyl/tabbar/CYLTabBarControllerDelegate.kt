@@ -58,9 +58,11 @@ interface CYLTabBarControllerDelegate {
     fun tabBarController_didRecognizeTabBarItemGesture(tabBarController: CYLTabBarController, gesture: CYLEnums.CYLTabBarItemGesture, control: View, viewController: CYLViewController?) { /* [EN] Optional. [CN] 可选。 */ }
 
     /**
-     * [EN] A long press on a tab button, on the plus button while there are rows for it (the control is the plus button) or, on a symmetric bar, on the library's "More" (the
-     *      control is the "More" button). A delegate counts as listening for a long press. [CN] 长按了某个 Tab 按钮、有行可显示时的 PlusButton（控件为 PlusButton），或对称
-     *      TabBar 上库自带的「更多」（控件为「更多」按钮）。设置了代理即表示在监听长按。
+     * [EN] A long press on a tab button, on the plus button while a supplier of rows is set (the rows block, or a delegate with
+     *      `tabBarController_itemsForLongPressControl`; the control is the plus button) or, on a symmetric bar, on the library's "More"
+     *      (the control is the "More" button). A delegate counts as listening for a long press on a tab and on "More".
+     * [CN] 长按了某个 Tab 按钮、设置了各行提供者（rows block，或实现了 `tabBarController_itemsForLongPressControl` 的代理）时的 PlusButton（控件为
+     *      PlusButton），或对称 TabBar 上库自带的「更多」（控件为「更多」按钮）。设置代理即表示在监听 Tab 与「更多」的长按。
      */
     fun tabBarController_didLongPressControl(tabBarController: CYLTabBarController, control: View) { /* [EN] Optional. [CN] 可选。 */ }
     /**

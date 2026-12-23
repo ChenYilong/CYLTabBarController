@@ -1351,20 +1351,34 @@ open class CYLTabBarController(val activity: FragmentActivity) {
     }
 
     /**
-     * [EN] A long press on the plus button: the callbacks fire with the plus button as the control (no view controller), then the rows are asked for
-     *      and the card hangs above the plus button. Returns whether the lift that follows is swallowed: when a card shows or a rows block is
-     *      set, even if it gave no rows this time (docs/Tab-Card.md, "Selection when the finger lifts after a long press"). With no rows block and
-     *      a delegate that gives none, the hold is no long press: nothing fires and the lift clicks the plus button, as in the previous release.
-     *      [CN] 长按 PlusButton：以 PlusButton 为控件触发回调（没有 view controller），然后询问各行，卡片悬挂在 PlusButton 之上。返回随后的抬起是否被吞掉：
-     *      卡片显示或设置了行的提供者时。没有 rows block 且代理不给出各行时，按住不算长按：不触发任何回调，抬起照旧点击 PlusButton，与上一个版本相同。
+     * [EN] A long press on the plus button. Without a rows block and without a delegate that has the rows method it is no long press, as
+     *      in the previous release. With one of them the callbacks fire with the plus button as the control (no view controller), then
+     *      the rows are asked for, once; no rows, no card. Returns whether the lift that follows is swallowed: while a supplier is set,
+     *      also when it gave no rows (docs/Tab-Card.md, "Selection when the finger lifts after a long press").
+     * [CN] 长按 PlusButton。没有 rows block、且代理没有实现各行方法时，不算长按，与上一个版本相同。二者有其一时，先以 PlusButton 为控件触发回调
+     *      （没有 view controller），再询问各行一次；没有行就没有卡片。返回随后的抬起是否被吞掉：只要设置了提供者即吞掉，即使它没有给出各行
+     *      （docs/Tab-Card.md「Selection when the finger lifts after a long press」）。
      */
     internal fun cyl_plusButtonLongPressed(plus: CYLPlusButton): Boolean {
-        if (!cyl_card.isShowing && cyl_itemsForLongPressControlBlock == null && delegate?.tabBarController_itemsForLongPressControl(this, plus) == null) return false
+        if (!cyl_card.isShowing && !cyl_plusLongPressWired()) return false
         cyl_fireLongPressCallbacks(plus, null)
         if (cyl_card.isShowing) { cyl_card.dismiss(); return true }
         val items = cyl_itemsFor(plus)
         if (!items.isNullOrEmpty()) cyl_showLongPressCard(items, plus)
-        return cyl_card.isShowing || cyl_itemsForLongPressControlBlock != null
+        return true
+    }
+
+    /**
+     * [EN] Whether the delegate has the rows method itself. Below API 24 D8 adds a synthetic forwarder to a class that does not, so
+     *      synthetic methods do not count; the library's consumer rule keeps the method's name in a minified app.
+     * [CN] 代理是否自己实现了各行方法。API 24 以下 D8 会给未实现的类添加合成转发方法，因此合成方法不算；库的 consumer 规则在混淆后的 App 中保留该方法名。
+     */
+    private fun cyl_delegateHasRowsMethod(): Boolean {
+        val delegate = delegate ?: return false
+        return runCatching {
+            val method = delegate.javaClass.getMethod("tabBarController_itemsForLongPressControl", CYLTabBarController::class.java, View::class.java)
+            !method.isSynthetic && method.declaringClass != CYLTabBarControllerDelegate::class.java
+        }.getOrDefault(true)
     }
 
     /**
@@ -2339,9 +2353,11 @@ open class CYLTabBarController(val activity: FragmentActivity) {
     var cyl_tabButtonHapticFeedbackEnabled: Boolean = false
     var cyl_tabButtonHapticFeedbackStyle: CYLEnums.CYLImpactFeedbackStyle = CYLEnums.CYLImpactFeedbackStyle.Light
     /**
-     * [EN] Called for a long press on a tab button, on the plus button while there are rows for it (the control is the plus button, no view controller) and, on a symmetric
-     *      bar, on "More" (the control is the "More" button). Setting it counts as listening for a long press. [CN] 长按 Tab 按钮、有行可显示时的 PlusButton（控件为
-     *      PlusButton，没有 view controller），以及对称 TabBar 上的「更多」（控件为「更多」按钮）时调用。设置它即表示在监听长按。
+     * [EN] Called for a long press on a tab button, on the plus button while a supplier of rows is set (the rows block, or a delegate
+     *      with the rows method; the control is the plus button, no view controller) and, on a symmetric bar, on "More" (the control is
+     *      the "More" button). Setting it counts as listening for a long press on a tab and on "More".
+     * [CN] 长按 Tab 按钮、设置了各行提供者（rows block，或实现了各行方法的代理）时的 PlusButton（控件为 PlusButton，没有 view controller），以及对称
+     *      TabBar 上的「更多」（控件为「更多」按钮）时调用。设置它即表示在监听 Tab 与「更多」的长按。
      */
     var cyl_didLongPressControlBlock: CYLTabBarControllerDidLongPressControlBlock? = null
     /**
@@ -2353,13 +2369,13 @@ open class CYLTabBarController(val activity: FragmentActivity) {
         set(value) { field = value; tabBar.cyl_syncPlusLongPress() }
 
     /**
-     * [EN] Whether the plus button's long press is installed: only while a rows supplier is set. A delegate counts as one (Kotlin cannot ask which
-     *      optional methods it overrides); with a delegate that gives no rows the lift still clicks the plus button, as before. Without either,
-     *      the library installs nothing, the plus button's touch handling is the base's, and a touch listener of the app is left alone.
-     * [CN] 是否安装 PlusButton 的长按：只有设置了行的提供者时。代理视为提供者（Kotlin 无法询问它重写了哪些可选方法）；代理不给出各行时抬起仍照旧点击 PlusButton。
-     *      两者都没有时，库不安装任何东西，PlusButton 的触摸处理与基线相同，App 自己的触摸监听器保持不变。
+     * [EN] Whether the plus button's long press is installed: only while a rows supplier is set, the block or a delegate with the rows
+     *      method. Without either, the library installs nothing, the plus button's touch handling is the base's, and a touch listener of
+     *      the app is left alone.
+     * [CN] 是否安装 PlusButton 的长按：只有设置了行的提供者时，即 rows block 或实现了各行方法的代理。两者都没有时，库不安装任何东西，PlusButton 的触摸处理
+     *      与基线相同，App 自己的触摸监听器保持不变。
      */
-    internal fun cyl_plusLongPressWired(): Boolean = cyl_itemsForLongPressControlBlock != null || delegate != null
+    internal fun cyl_plusLongPressWired(): Boolean = cyl_itemsForLongPressControlBlock != null || cyl_delegateHasRowsMethod()
     var cyl_tabButtonLongPressMinimumDuration: Double
         get() = cyl_tabBarItemLongPressDuration
         set(value) { cyl_tabBarItemLongPressDuration = value }
@@ -2990,9 +3006,9 @@ typealias CYLViewDidLayoutSubViewsBlock = (tabBarController: CYLTabBarController
  */
 typealias CYLTabBarDidLayoutSubViewsBlock = (tabBar: CYLTabBar) -> Unit
 /**
- * [EN] `CYLTabBarControllerDidLongPressControlBlock`: a long press on a tab button, on the plus button (the control is the plus button) or on
- *      the library's "More" (the control is the "More" button, index -1). [CN] 长按 Tab 按钮、PlusButton（控件为 PlusButton）或库自带的「更多」
- *      （控件为「更多」按钮，下标 -1）。
+ * [EN] `CYLTabBarControllerDidLongPressControlBlock`: a long press on a tab button, on the plus button while a supplier of rows is set
+ *      (the control is the plus button) or on the library's "More" (the control is the "More" button, index -1).
+ * [CN] 长按 Tab 按钮、设置了各行提供者时的 PlusButton（控件为 PlusButton）或库自带的「更多」（控件为「更多」按钮，下标 -1）。
  */
 typealias CYLTabBarControllerDidLongPressControlBlock = (tabBarController: CYLTabBarController, control: View) -> Unit
 

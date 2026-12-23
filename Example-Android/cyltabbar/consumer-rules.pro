@@ -4,6 +4,9 @@
 # [EN] The default key of the stored tab order holds the class name of a CYLTabBarController subclass: it must not change with a build.
 # [CN] Tab 存储顺序的默认键包含 CYLTabBarController 子类的类名：不能随构建改变。
 -keepnames class * extends com.cyl.tabbar.CYLTabBarController
+# [EN] Whether a delegate has the rows method is read by its name. [CN] 通过方法名判断代理是否实现了各行方法。
+-keepclassmembernames class * implements com.cyl.tabbar.CYLTabBarControllerDelegate { *** tabBarController_itemsForLongPressControl(...); }
+-keepclassmembernames interface com.cyl.tabbar.CYLTabBarControllerDelegate { *** tabBarController_itemsForLongPressControl(...); }
 # [EN] The classes of the animation libraries the library calls by reflection (by name), when the app has them. [CN] 库通过反射（按名称）调用的动画库类（App 引入时）。
 -keep class com.airbnb.lottie.LottieAnimationView { public *; }
 -keep class com.airbnb.lottie.LottieListener { *; }

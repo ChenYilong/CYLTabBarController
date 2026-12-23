@@ -368,8 +368,9 @@ property, tabs in `configuration.CYLTabBarControllerTabBarItemsAttributes` and t
   ([Tab interactions](Tab-Interactions.md), "Long press"); the card uses that same path. The PlusButton's comes from the
   library's recognizer.
 - **PlusButton:** its long press opens the card too, on every platform. Android wires it (Requirement 3)
-  only when a supplier or a delegate is set, and a hold is a long press only when there are rows: with a delegate that
-  gives none, nothing fires and the lift clicks the PlusButton. Unit tests on Android cover both cases.
+  only when a supplier is set: the rows block, or a delegate that has the rows method. Without one, a hold is no long
+  press and the lift clicks the PlusButton. With one, the callbacks fire, then the rows are asked for, once; no rows, no
+  card, and the lift does not click. Unit tests on Android cover these cases.
 
 ### Selection when the finger lifts after a long press
 

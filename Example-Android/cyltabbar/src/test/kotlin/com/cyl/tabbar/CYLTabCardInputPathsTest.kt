@@ -837,9 +837,9 @@ class CYLTabCardInputPathsTest {
     }
 
     /**
-     * [EN] A delegate counts as a supplier (Kotlin cannot tell whether it overrides `itemsForLongPressControl`); the wiring follows the delegate
-     *      too, and a bar rebuilt by `cyl_reloadTabButtons` keeps the wiring that matches.
-     * [CN] 代理视为提供者（Kotlin 无法得知它是否重写了 `itemsForLongPressControl`）；接入也跟随代理，`cyl_reloadTabButtons` 重建 TabBar 后保持相应的接入状态。
+     * [EN] A delegate with the rows method is a supplier, one without it is not; the wiring follows the delegate, and a bar rebuilt by
+     *      `cyl_reloadTabButtons` keeps the wiring that matches.
+     * [CN] 实现了各行方法的代理是提供者，没有实现的不是；接入跟随代理，`cyl_reloadTabButtons` 重建 TabBar 后保持相应的接入状态。
      */
     @Test
     fun aDelegateWiresThePlusLongPressToo() = withActivity { activity ->
@@ -847,6 +847,10 @@ class CYLTabCardInputPathsTest {
         try {
             val controller = built.controller
             controller.delegate = object : CYLTabBarControllerDelegate {}
+            assertFalse("no rows method: not wired", wired(built.bar.plusButton!!))
+            controller.delegate = object : CYLTabBarControllerDelegate {
+                override fun tabBarController_itemsForLongPressControl(tabBarController: CYLTabBarController, control: View): List<CYLTabCardItem>? = null
+            }
             assertTrue(wired(built.bar.plusButton!!))
             built.bar.cyl_reloadTabButtons()
             assertTrue("a reload keeps it", wired(built.bar.plusButton!!))
@@ -1038,6 +1042,40 @@ class CYLTabCardInputPathsTest {
             assertTrue("and the lift clicks the plus button", built.bar.plusButtonActive)
         } finally {
             built.close()
+        }
+    }
+
+    /**
+     * [EN] A delegate with the rows method that gives none: the callbacks fire, it is asked once, no card opens and the lift does not
+     *      click. Rows it prepares in the callback are shown.
+     * [CN] 实现了各行方法但没有给出各行的代理：回调触发，只询问一次，不打开卡片，抬起不点击。在回调中准备好的行会显示出来。
+     */
+    @Test
+    fun theDelegateIsAskedOnceAfterTheCallbackOfThePlusLongPress() = withActivity { activity ->
+        for (prepares in listOf(false, true)) {
+            val built = open(activity, plusPage = true)
+            try {
+                val controller = built.controller
+                val order = ArrayList<String>()
+                var rows: List<CYLTabCardItem> = emptyList()
+                controller.delegate = object : CYLTabBarControllerDelegate {
+                    override fun tabBarController_didLongPressControl(tabBarController: CYLTabBarController, control: View) {
+                        order += "delegate"
+                        if (prepares) rows = items()
+                    }
+                    override fun tabBarController_itemsForLongPressControl(tabBarController: CYLTabBarController, control: View): List<CYLTabCardItem>? {
+                        order += "items"
+                        return rows
+                    }
+                }
+                longPress(built.bar.plusButton!!)
+                assertEquals(listOf("delegate", "items"), order)
+                assertEquals("a card only with rows", prepares, controller.cyl_isTabCardShowing)
+                assertFalse("the lift does not click", built.bar.plusButtonActive)
+                controller.cyl_dismissTabCard(animated = false)
+            } finally {
+                built.close()
+            }
         }
     }
 
