@@ -847,6 +847,30 @@ class CYLPlusButtonSymmetryBarTest {
         }
     }
 
+    /**
+     * [EN] Each bar listens to the badge events with a key of its own: a second bar that attaches does not take the listener of the first one
+     *      away, so a badge on a folded tab of either bar moves its dot.
+     * [CN] 每个 TabBar 用自己的键监听角标事件：后附加的第二个 TabBar 不会拿走第一个的监听，因此任一 TabBar 上折叠 Tab 的角标都会使它的圆点变化。
+     */
+    @Test
+    fun twoBarsEachKeepTheirListenerOfTheBadgeEvents() = withActivity { activity ->
+        val first = support.build(activity, 7, plusPage = false, unlimited = false, symmetric = true)
+        val second = support.build(activity, 7, plusPage = false, unlimited = false, symmetric = true)
+        try {
+            activity.addContentView(first.controller.view, android.view.ViewGroup.LayoutParams(android.view.ViewGroup.LayoutParams.MATCH_PARENT, 300))
+            idle()
+            assertTrue("both bars are attached", first.bar.isAttachedToWindow && second.bar.isAttachedToWindow)
+            second.bar.tabBarButtonArray[5].cylShowBadgeValue("2")
+            first.bar.tabBarButtonArray[5].cylShowBadgeValue("3")
+            idle()
+            assertTrue("the second bar's dot", second.bar.cyl_moreButton!!.cylIsShowBadge())
+            assertTrue("the first bar's dot", first.bar.cyl_moreButton!!.cylIsShowBadge())
+        } finally {
+            first.close()
+            second.close()
+        }
+    }
+
     @Test
     fun aTabTitledMoreIsATabForTheSlotPathToo() = withActivity { activity ->
         val titles = listOf("Tab0", "More", "Tab2", "Tab3", "Tab4")

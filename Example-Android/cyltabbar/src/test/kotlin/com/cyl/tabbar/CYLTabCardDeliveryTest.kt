@@ -25,18 +25,18 @@ import org.robolectric.annotation.GraphicsMode
 import java.time.Duration
 
 /**
- * [EN] The checklist of the Mini Program card review, checked against the Android card (docs/Tab-Card.md): a choice is delivered once and
+ * [EN] The delivery and the details of the tab card (docs/Tab-Card.md): a choice is delivered once and
  *      after the card is gone, nothing opens late, the title size, the haptic, a long press on "More" and on the plus button, the motion
  *      numbers, the accessibility of a row, the stacking of the layers, "More" matched by identity, the drawing of
  *      the dot, the check mark and the create icon, the ellipsis, and the listeners that are registered and unregistered together.
- * [CN] Mini Program 卡片评审的检查清单，对照 Android 卡片逐条检查（docs/Tab-Card.md）：选择只送达一次且在卡片消失之后、不会迟开、标题字号、触觉反馈、
+ * [CN] Tab 卡片的送达与细节（docs/Tab-Card.md）：选择只送达一次且在卡片消失之后、不会迟开、标题字号、触觉反馈、
  *      长按「更多」与 PlusButton、动画数值、行的无障碍、各层的叠放顺序、按身份匹配「更多」、圆点/对勾/创建图标的绘制、省略号、
  *      一起注册与注销的监听。
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34])
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-class CYLTabCardReviewTest {
+class CYLTabCardDeliveryTest {
     private val support = CYLPlusSymmetrySupport
 
     /**
@@ -69,7 +69,7 @@ class CYLTabCardReviewTest {
     private fun items(onAction: (String) -> Unit = {}) = listOf(
         CYLTabCardItem("first", "First item", android.graphics.drawable.ColorDrawable(Color.GRAY), showsUnreadDot = true, action = { onAction("first") }),
         CYLTabCardItem("second", "Second item", android.graphics.drawable.ColorDrawable(Color.GRAY), action = { onAction("second") }),
-        CYLTabCardItem("new", "New item", kind = CYLTabCardItemKind.Create, action = { onAction("new") }),
+        CYLTabCardItem("new", "New item", kind = CYLEnums.CYLTabCardItemKind.Create, action = { onAction("new") }),
     )
 
     private fun render(view: View): Bitmap =
@@ -253,6 +253,10 @@ class CYLTabCardReviewTest {
 
     // MARK: - 6 Long press on More and on the plus button 长按「更多」与 PlusButton
 
+    /**
+     * [EN] A long press on More fires the callbacks with the More control, opens no card, and its lift does not tap More. As built, to change when the Android More sheet lands (the long press will then open the folded-tab card).
+     * [CN] 长按「更多」以「更多」控件触发回调，不打开卡片，其抬起也不会点击「更多」。当前如此，「更多」Sheet 上线后会改变（届时长按将打开折叠 Tab 的卡片）。
+     */
     @Test
     fun aLongPressOnMoreFiresTheCallbacksWithTheMoreControlOpensNoCardAndItsLiftDoesNotOpenOne() = withActivity { activity ->
         val built = open(activity)

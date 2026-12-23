@@ -213,7 +213,7 @@ class CYLTabBarHostViewMoreTest {
         assertFalse(host.cyl_morePopup.isShowing)
     }
 
-    /** [EN] The data of a tab's long-press items becomes a card, a row reports `didSelectLongPressItem`; the supplier of the host wins. [CN] Tab 的长按 items 数据生成卡片，选中某一行报告 `didPressLongPressItem`；宿主的提供方法优先。 */
+    /** [EN] The data of a tab's long-press items becomes a card, a row reports `didSelectLongPressItem`; the supplier of the host wins. [CN] Tab 的长按 items 数据生成卡片，选中某一行报告 `didSelectLongPressItem`；宿主的提供方法优先。 */
     @Test
     fun theLongPressItemsOfATabAreDataAndARowReportsItsChoice() = withActivity { activity ->
         val host = hostView(activity)
@@ -304,8 +304,10 @@ class CYLTabBarHostViewMoreTest {
 
     /**
      * [EN] A long press on "More" fires the controller's callbacks with the More control (index -1) but the host reports it neither as a tab
-     *      nor as the plus button, which has index -1 too. A tab is still reported.
-     * [CN] 长按「更多」会以「更多」控件（下标 -1）触发控制器的回调，但 Host 既不把它报告为 Tab，也不报告为同样下标为 -1 的 PlusButton。Tab 仍照常报告。
+     *      nor as the plus button, which has index -1 too. A tab is still reported. As built, to change when the Android More sheet
+     *      lands (a long press on More will then open the card of the folded tabs).
+     * [CN] 长按「更多」会以「更多」控件（下标 -1）触发控制器的回调，但 Host 既不把它报告为 Tab，也不报告为同样下标为 -1 的 PlusButton。Tab 仍照常报告。当前如此，
+     *      Android 的「更多」Sheet 上线后会改变（届时长按「更多」将打开折叠 Tab 的卡片）。
      */
     @Test
     fun aLongPressOnMoreIsReportedNeitherAsATabNorAsThePlusButton() = withActivity { activity ->
@@ -318,5 +320,35 @@ class CYLTabBarHostViewMoreTest {
         assertTrue("nothing for More", reported.isEmpty())
         controller.cyl_tabButtonLongPressed(controller.tabBar.tabBarButtonArray[0])
         assertEquals(listOf(Triple(0, "home", "Home")), reported)
+    }
+
+    /**
+     * [EN] As built until the Android More sheet lands: a hold on "More" of a host bar opens no list, whether the bar keeps symmetric or not
+     *      (no plus button): nothing is reported, nothing is selected, and the lift is no tap. On the bar that is not symmetric this is the
+     *      previous release's hold; on the symmetric one the hold belongs to the library's long press of "More".
+     * [CN] 以现状为准，直到 Android 的 More 面板上线：按住宿主 TabBar 的「更多」不会打开列表，无论 TabBar 是否对称（没有 PlusButton）：不报告任何东西、
+     *      不选中任何东西，抬起也不是点击。不对称的 TabBar 上这是上一个版本的按住；对称的 TabBar 上，按住属于库对「更多」的长按。
+     */
+    @Test
+    fun aHoldOnMoreOpensNoListInAHostWhetherTheBarIsSymmetricOrNot() {
+        for (symmetric in listOf(false, true)) withActivity { activity ->
+            val host = hostView(activity)
+            val reported = ArrayList<Int>()
+            val events = ArrayList<Int>()
+            host.didLongPressTab = { index, _, _ -> reported += index }
+            host.didSelectTab = { index, _ -> events += index }
+            host.configuration = if (symmetric) configuration(activity, "A", "B", "C", "D", "E", "F") else
+                mapOf(CYLConstants.CYLTabBarControllerTabBarItemsAttributes to items("A", "B", "C", "D", "E", "F"))
+            val controller = waitForController(host)
+            val more = controller.tabBar.cyl_moreButton!!
+            touch(more, android.view.MotionEvent.ACTION_DOWN)
+            idleFor(700)
+            touch(more, android.view.MotionEvent.ACTION_UP)
+            settle()
+            assertFalse("symmetric=$symmetric: no list", host.cyl_morePopup.isShowing)
+            assertTrue("symmetric=$symmetric: nothing reported", reported.isEmpty() && events.isEmpty())
+            assertFalse("symmetric=$symmetric: nothing selected", controller.cyl_isMoreSelected)
+            assertEquals("symmetric=$symmetric", 0, controller.selectedIndex)
+        }
     }
 }

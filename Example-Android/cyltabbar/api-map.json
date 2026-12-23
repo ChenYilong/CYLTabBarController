@@ -6327,6 +6327,6 @@
  },
  "CYLTabCardItemKind": {
   "status": "done",
-  "android": "enum class CYLTabCardItemKind"
+  "android": "CYLEnums.CYLTabCardItemKind"
  }
 }

@@ -46,16 +46,11 @@ import kotlin.math.max
 import kotlin.math.min
 
 /**
- * [EN] `normal`, or `create` (the library draws its icon, and it has no dot). [CN] `normal`，或 `create`（图标由库绘制，没有圆点）。
- */
-enum class CYLTabCardItemKind { Normal, Create }
-
-/**
  * [EN] One row of the tab card (docs/Tab-Card.md, "Item model"): the long-press popup of a tab and of the plus button shows these. The card
- *      has no appearance keys: supplying items is the only switch. A row of kind [CYLTabCardItemKind.Create] gets the library's own icon (a filled
+ *      has no appearance keys: supplying items is the only switch. A row of kind [CYLEnums.CYLTabCardItemKind.Create] gets the library's own icon (a filled
  *      circle with a plus, in the title color); a disabled row is dimmed and does nothing. `action` runs after the card is gone.
  * [CN] 卡片的一行（docs/Tab-Card.md，「Item model」）：Tab 与 PlusButton 的长按弹窗显示它。卡片没有外观配置键：提供 items 是唯一的开关。
- *      [CYLTabCardItemKind.Create] 类型的行使用库自己绘制的图标（标题颜色的实心圆加加号）；禁用的行变暗且不响应。`action` 在卡片消失之后执行。
+ *      [CYLEnums.CYLTabCardItemKind.Create] 类型的行使用库自己绘制的图标（标题颜色的实心圆加加号）；禁用的行变暗且不响应。`action` 在卡片消失之后执行。
  */
 class CYLTabCardItem @JvmOverloads constructor(
     val identifier: String,
@@ -63,14 +58,14 @@ class CYLTabCardItem @JvmOverloads constructor(
     var image: Drawable? = null,
     var showsUnreadDot: Boolean = false,
     var isEnabled: Boolean = true,
-    var kind: CYLTabCardItemKind = CYLTabCardItemKind.Normal,
+    var kind: CYLEnums.CYLTabCardItemKind = CYLEnums.CYLTabCardItemKind.Normal,
     var action: ((CYLTabCardItem) -> Unit)? = null,
 ) {
     /**
      * [EN] Whether the row shows the unread dot: `showsUnreadDot` on a normal row (a create row has no dot).
      * [CN] 该行是否显示未读圆点：普通行的 `showsUnreadDot`（create 行没有圆点）。
      */
-    val hasUnreadDot: Boolean get() = kind == CYLTabCardItemKind.Normal && showsUnreadDot
+    val hasUnreadDot: Boolean get() = kind == CYLEnums.CYLTabCardItemKind.Normal && showsUnreadDot
 }
 
 /**
@@ -273,7 +268,7 @@ internal class CYLTabCard(private val activity: FragmentActivity) {
         if (animated) current.exit { finish(current, after) } else finish(current, after)
     }
 
-    // [EN] The focus goes back to the control by design (docs/Tab-Card.md, accessibility). [CN] 按设计，焦点回到控件（docs/Tab-Card.md，无障碍）。
+    // [EN] Android returns the accessibility focus to the pressed control when the card is gone. docs/Tab-Card.md (accessibility) says that returning the focus is not done: a departure of Android, kept because the screen reader would otherwise start from the top of the window. [CN] Android 在卡片消失后把无障碍焦点还给被按的控件。docs/Tab-Card.md（无障碍）写的是不归还焦点：这是 Android 的偏离，保留是因为否则读屏会从窗口顶部重新开始。
     @SuppressLint("AccessibilityFocus")
     private fun finish(current: Layer, after: () -> Unit) {
         if (layer !== current) return
@@ -315,6 +310,7 @@ internal class CYLTabCard(private val activity: FragmentActivity) {
     ) : FrameLayout(context) {
         val veil = Veil(context)
         val card = Card(context)
+        init { tag = TAG }
         private val rowViews = ArrayList<View>()
         private val density = resources.displayMetrics.density
         private val rowHeightDp: Float
@@ -360,6 +356,8 @@ internal class CYLTabCard(private val activity: FragmentActivity) {
             if (!reducesMotion(context)) { card.scaleX = OPEN_SCALE; card.scaleY = OPEN_SCALE }
             ViewCompat.setOnApplyWindowInsetsListener(this) { _, insets -> dispatched = insets.getInsets(INSET_TYPES); insets }
         }
+
+        init { isFocusableInTouchMode = true }
 
         fun leave() { leaving = true }
 
@@ -436,10 +434,11 @@ internal class CYLTabCard(private val activity: FragmentActivity) {
             if (leaving || !isAttachedToWindow || !anchor.isAttachedToWindow) return
             card.animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(OPEN_MS).setInterpolator(EASE_OUT).start()
             veil.animate().alpha(1f).setDuration(OPEN_MS).setInterpolator(EASE_OUT).start()
-            rowViews.firstOrNull()?.let { first ->
-                first.requestFocus()
-                first.performAccessibilityAction(AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS, null)
-            }
+            // [EN] In touch mode (after a touch long press) a row cannot take the keyboard focus, so the layer takes it: Escape and the keys
+            //      then reach the layer, as when the first row has it. [CN] 触摸模式下（触摸长按之后）行不能获得键盘焦点，所以由覆盖层获得：Escape 等按键同样会到达覆盖层。
+            val first = rowViews.firstOrNull()
+            if (first == null || !first.requestFocus()) requestFocus()
+            first?.performAccessibilityAction(AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS, null)
         }
 
         /**
@@ -517,7 +516,7 @@ internal class CYLTabCard(private val activity: FragmentActivity) {
 
         init {
             addView(scroll, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
-            tag = TAG
+            tag = TAG + ".card"
             clipToOutline = true
             outlineProvider = object : ViewOutlineProvider() {
                 override fun getOutline(view: View, outline: Outline) = outline.setRoundRect(0, 0, view.width, view.height, radiusPx)
@@ -526,7 +525,7 @@ internal class CYLTabCard(private val activity: FragmentActivity) {
                 override fun onInitializeAccessibilityNodeInfo(host: View, info: AccessibilityNodeInfoCompat) {
                     super.onInitializeAccessibilityNodeInfo(host, info)
                     info.roleDescription = CYLLocalization.string(context, R.string.cyl_tab_card_menu)
-                    info.viewIdResourceName = TAG
+                    info.viewIdResourceName = "$TAG.card"
                     info.addAction(AccessibilityNodeInfoCompat.AccessibilityActionCompat.ACTION_DISMISS)
                 }
 
@@ -559,7 +558,7 @@ internal class CYLTabCard(private val activity: FragmentActivity) {
 
     companion object {
         /**
-         * [EN] The test id of the card (`cyl.tabCard`); a row's is `cyl.tabCard.row.<identifier>`. Never part of a spoken label. [CN] 卡片的测试 id（`cyl.tabCard`）；行的为 `cyl.tabCard.row.<identifier>`。绝不进入朗读的标签。
+         * [EN] The test id of the card's full-window layer (`cyl.tabCard`, as the document says); the card itself is `cyl.tabCard.card` and a row's is `cyl.tabCard.row.<identifier>`. Never part of a spoken label. [CN] 卡片全窗口覆盖层的测试 id（`cyl.tabCard`，与文档一致）；卡片本身为 `cyl.tabCard.card`，行的为 `cyl.tabCard.row.<identifier>`。绝不进入朗读的标签。
          */
         const val TAG = "cyl.tabCard"
         private val INSET_TYPES = WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
@@ -590,10 +589,11 @@ internal class CYLTabCard(private val activity: FragmentActivity) {
  *      title (22 sp; starts 61.5 dp from the leading border, or 23.6 dp without an icon; one line, ellipsis, ending 24.5 dp before the trailing
  *      border, 58 dp with a marker), and the marker at the trailing side, centered 32.3 dp from the trailing border: the unread dot (9.6 dp
  *      across, in the accent color) or, on the current tab's row instead of the dot, the check mark (17 dp, in the title color). Everything is
- *      placed by the `rtl` flag of the card, so right to left mirrors it. A pressed row is washed with the pressed color.
+ *      placed by the `rtl` flag of the card (physical `Gravity.LEFT` / `Gravity.RIGHT` and margins, not start / end), so right to left mirrors it.
+ *      A pressed row is washed with the pressed color.
  * [CN] 卡片的一行（docs/Tab-Card.md，「Layout」）：图标（24 dp 的框，距起始边框 23 dp，用图标颜色着色）、标题（22 sp；起点距起始边框 61.5 dp，无图标时为
  *      23.6 dp；单行，省略号，距尾侧边框 24.5 dp 处结束，有标记时为 58 dp），以及尾侧、圆心距尾侧边框 32.3 dp 的标记：未读圆点（直径 9.6 dp，强调色），
- *      或在当前 Tab 的行上代替圆点的对勾（17 dp，标题颜色）。所有位置都用 start / end，因此从右到左时镜像。按下的行以按下颜色洗淡。
+ *      或在当前 Tab 的行上代替圆点的对勾（17 dp，标题颜色）。所有位置由卡片的 `rtl` 标志决定（用物理的 `Gravity.LEFT` / `Gravity.RIGHT` 与边距，而不是 start / end），因此从右到左时镜像。按下的行以按下颜色洗淡。
  */
 @SuppressLint("ViewConstructor")
 internal class CYLTabCardRowView(context: Context, row: CYLTabCardRow, colors: CYLTabCardColors, rowHeightPx: Int, rtl: Boolean = false) : FrameLayout(context) {
@@ -618,13 +618,13 @@ internal class CYLTabCardRowView(context: Context, row: CYLTabCardRow, colors: C
             addState(intArrayOf(android.R.attr.state_focused), ColorDrawable(colors.pressed))
             addState(intArrayOf(), ColorDrawable(Color.TRANSPARENT))
         }
-        val hasIcon = item.image != null || item.kind == CYLTabCardItemKind.Create
+        val hasIcon = item.image != null || item.kind == CYLEnums.CYLTabCardItemKind.Create
         val showsDot = item.hasUnreadDot && !row.checked
         val hasMarker = row.checked || showsDot
         iconView = if (hasIcon) ImageView(context).apply {
             scaleType = ImageView.ScaleType.FIT_CENTER
             importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
-            setImageDrawable(if (item.kind == CYLTabCardItemKind.Create) CYLTabCardCreateIcon(colors.text, colors.surface) else tinted(item.image, colors.icon))
+            setImageDrawable(if (item.kind == CYLEnums.CYLTabCardItemKind.Create) CYLTabCardCreateIcon(colors.text, colors.surface) else tinted(item.image, colors.icon))
         }.also {
             addView(it, LayoutParams(px(ICON_BOX), px(ICON_BOX), startGravity or Gravity.CENTER_VERTICAL).apply { if (rtl) rightMargin = px(ICON_START) else leftMargin = px(ICON_START) })
         } else null

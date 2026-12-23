@@ -59,7 +59,7 @@ class CYLTabCardTest {
     private fun threeItems(onAction: (String) -> Unit = {}) = listOf(
         CYLTabCardItem("first", "First item", image(), showsUnreadDot = true, action = { onAction("first") }),
         CYLTabCardItem("second", "Second item", image(), action = { onAction("second") }),
-        CYLTabCardItem("new", "New item", kind = CYLTabCardItemKind.Create, action = { onAction("new") }),
+        CYLTabCardItem("new", "New item", kind = CYLEnums.CYLTabCardItemKind.Create, action = { onAction("new") }),
     )
 
     private fun touch(view: View, action: Int, x: Float = 5f, y: Float = 5f, time: Long = SystemClock.uptimeMillis()) =
@@ -251,6 +251,10 @@ class CYLTabCardTest {
         }
     }
 
+    /**
+     * [EN] A long press on More asks for no rows and opens no card. As built, to change when the Android More sheet lands (the long press will then open the folded-tab card).
+     * [CN] 长按「更多」不询问各行，也不打开卡片。当前如此，「更多」Sheet 上线后会改变（届时长按将打开折叠 Tab 的卡片）。
+     */
     @Test
     fun aLongPressOnMoreAsksForNoRowsAndOpensNoCard() = withActivity { activity ->
         val built = open(activity)
@@ -447,6 +451,9 @@ class CYLTabCardTest {
             veil.draw(Canvas(bitmap))
             assertEquals("76 % over the page", 0.76f * 255f, Color.alpha(bitmap.getPixel(2, 2)).toFloat(), 1.5f)
             assertEquals("the page's background color", Color.WHITE, bitmap.getPixel(2, 2) or 0xFF000000.toInt())
+            assertEquals("the bar and the plus button are the holes", 2, holes.size)
+            val plusHole = holes[1]
+            assertEquals("the plus button stays crisp above it too", 0, Color.alpha(bitmap.getPixel(plusHole.centerX(), plusHole.centerY())))
             val bar = holes.first()
             assertEquals("the bar stays crisp above it", 0, Color.alpha(bitmap.getPixel(bar.centerX(), bar.centerY())))
             assertTrue("the veil catches a touch in the bar too", veil.onTouchEvent(MotionEvent.obtain(0, 0, MotionEvent.ACTION_DOWN, bar.centerX().toFloat(), bar.centerY().toFloat(), 0)))
@@ -495,11 +502,11 @@ class CYLTabCardTest {
             try {
                 val controller = built.controller
                 openCard(controller, tab = 3)
+                // [EN] The pivot comes from the layout of the layer: lay the window out first, then read it. The opening step has not run, so the card is still in its closed look. [CN] 支点来自覆盖层的布局：先布局窗口再读取。打开步骤尚未执行，卡片仍是关闭时的外观。
+                layoutDecor(activity)
                 val card = controller.cyl_card.cardView!!
-                // [EN] Run the posted tasks one by one up to the opening: the first frame of the animation is not run yet. [CN] 逐个运行已投递的任务直到打开：动画的第一帧尚未运行。
-                val looper = org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper())
-                var steps = 0
-                while (card.alpha != 0f && steps++ < 50 && !looper.isIdle) looper.runOneTask()
+                assertTrue("the card has its size", card.width > 0 && card.height > 0)
+                assertEquals("still closed", 0f, card.alpha, 0.001f)
                 if (off) assertEquals("animations off: fade only", 1f, card.scaleX, 0.001f) else assertEquals("0.96 at the start", 0.96f, card.scaleX, 0.001f)
                 assertEquals("the pivot is the bottom edge, the side of the control", card.height.toFloat(), card.pivotY, 1f)
                 assertEquals("the control is at the right: the right corner", card.width.toFloat(), card.pivotX, 1f)

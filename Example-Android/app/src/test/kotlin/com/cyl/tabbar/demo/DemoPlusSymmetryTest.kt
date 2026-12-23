@@ -3,7 +3,9 @@ package com.cyl.tabbar.demo
 import android.os.Looper
 import android.view.View
 import android.view.ViewGroup
+import com.cyl.tabbar.CYLEnums
 import com.cyl.tabbar.CYLTabBarController
+import com.cyl.tabbar.CYLTabCardItem
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -87,6 +89,49 @@ class DemoPlusSymmetryTest {
         assertEquals("Index: Middle", (find(root, "symmetry-index") as android.widget.Button).text.toString())
         tap(activity, "symmetry-index")
         assertEquals("Index: Last", (find(root, "symmetry-index") as android.widget.Button).text.toString())
+    }
+
+    /** [EN] The rows of a control as one line each: identifier, title, dot, icon, kind. [CN] 一个控件的行，每行一句：标识、标题、圆点、图标、类型。 */
+    private fun rows(rows: List<CYLTabCardItem>?): List<String>? = rows?.map {
+        "${it.identifier}|${it.title}|dot=${it.showsUnreadDot}|icon=${it.image != null}|${it.kind}"
+    }
+
+    /**
+     * [EN] The rows a long press opens are the table of docs/Tab-Card.md, "Acceptance criteria": tab 1 has `row1`; tab 2 has `row1` with
+     *      a dot and `row2`; tab 3 has `row1`, `row2` without an icon, `row3` with a dot, `row4` and the create row "New item"; the plus
+     *      button has `row1` and the create row; More has none. A chosen row is shown in the summary.
+     * [CN] 长按打开的行即 docs/Tab-Card.md「Acceptance criteria」的表格：第 1 个 Tab 为 `row1`；第 2 个 Tab 为带圆点的 `row1` 与 `row2`；第 3 个 Tab 为
+     *      `row1`、无图标的 `row2`、带圆点的 `row3`、`row4` 与 create 行“New item”；PlusButton 为 `row1` 与 create 行；“更多”没有行。所选的行显示在摘要中。
+     */
+    @Test
+    fun theRowsOfTheTabsAndThePlusButtonAreTheTableOfTheDocument() {
+        val activity = Robolectric.buildActivity(DemoPlusSymmetryActivity::class.java).setup().get()
+        idle()
+        val controller = CYLTabBarController.cyl_activeTabBarController()!!
+        val block = controller.cyl_itemsForLongPressControlBlock!!
+        val buttons = bar().tabBarButtonArray
+        val normal = CYLEnums.CYLTabCardItemKind.Normal
+        val create = CYLEnums.CYLTabCardItemKind.Create
+        assertEquals(listOf("row1|Row 1|dot=false|icon=true|$normal"), rows(block(controller, buttons[0])))
+        assertEquals(
+            listOf("row1|Row 1|dot=true|icon=true|$normal", "row2|Row 2|dot=false|icon=true|$normal"),
+            rows(block(controller, buttons[1])),
+        )
+        assertEquals(
+            listOf(
+                "row1|Row 1|dot=false|icon=true|$normal", "row2|Row 2|dot=false|icon=false|$normal",
+                "row3|Row 3|dot=true|icon=true|$normal", "row4|Row 4|dot=false|icon=true|$normal", "create|New item|dot=false|icon=false|$create",
+            ),
+            rows(block(controller, buttons[2])),
+        )
+        assertEquals(
+            listOf("row1|Row 1|dot=false|icon=true|$normal", "create|New item|dot=false|icon=false|$create"),
+            rows(block(controller, bar().plusButton!!)),
+        )
+        assertNull(block(controller, bar().cyl_moreButton!!))
+        val chosen = block(controller, buttons[1])!![1]
+        chosen.action!!.invoke(chosen)
+        assertEquals("Chosen: Row 2", (find(activity.window.decorView, "symmetry-summary") as android.widget.TextView).text.toString())
     }
 
     @Test

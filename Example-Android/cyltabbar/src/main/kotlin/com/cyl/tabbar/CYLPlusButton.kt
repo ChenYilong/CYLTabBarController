@@ -105,6 +105,23 @@ interface CYLPlusButtonSubclassing {
  *      子类化并实现 `CYLPlusButtonSubclassing`，然后注册：`CYLPlusButton.registerPlusButton(MyPlusButton.Provider)`。
  */
 open class CYLPlusButton(context: Context) : FrameLayout(context), CYLBadgeHosting {
+    private var cyl_touchListenerInSlot: View.OnTouchListener? = null
+
+    /**
+     * [EN] Remembers the touch listener that sits on the button: the view class has no getter, and the tab bar must tell its own long press from
+     *      the listener of the app. [CN] 记住按钮上的触摸监听器：View 类没有 getter，而 TabBar 必须分清自己的长按与 App 的监听器。
+     */
+    @android.annotation.SuppressLint("ClickableViewAccessibility")
+    override fun setOnTouchListener(l: View.OnTouchListener?) {
+        cyl_touchListenerInSlot = l
+        super.setOnTouchListener(l)
+    }
+
+    /**
+     * [EN] The touch listener on the button now, or null. [CN] 按钮上当前的触摸监听器，没有则为 null。
+     */
+    internal fun cyl_touchListener(): View.OnTouchListener? = cyl_touchListenerInSlot
+
     /** [EN] The button itself hosts its badge. [CN] 按钮自身承载其角标。 */
     override val cylBadgeAnchorView: ViewGroup get() = this
     override val cylBadgeIconView: View get() = imageView

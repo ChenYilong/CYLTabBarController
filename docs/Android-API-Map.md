@@ -1628,7 +1628,7 @@
 | `CYLTabCardItem` `kind` | `CYLTabCardItem.kind` | done |  |
 | `CYLTabCardItem` `action` | `CYLTabCardItem.action` | done | (CYLTabCardItem) -> Unit; runs after the card is gone |
 | `CYLTabCardItem` `initWithIdentifier:title:image:action:` | `CYLTabCardItem(identifier, title, image, ...)` | done | the primary constructor with defaults (@JvmOverloads); the other members are its parameters |
-| `CYLTabCardItemKind` | `enum class CYLTabCardItemKind` | done |  |
+| `CYLTabCardItemKind` | `CYLEnums.CYLTabCardItemKind` | done |  |
 
 ## `UIColor+CYLTabBarControllerExtention.h`
 

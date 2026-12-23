@@ -179,6 +179,19 @@ class CYLTabCardLayoutTest {
     }
 
     /**
+     * [EN] A window below 40 dp of safe width has no card width at all: the card is 0 wide, sits at the left margin (20 dp inside the safe
+     *      area) and the frame is still worked out, with no exception for the empty range of positions.
+     * [CN] 安全区宽度不足 40 dp 的窗口没有卡片宽度：卡片宽 0，位于左边距（安全区内 20 dp），仍能算出框，不会因位置范围为空而抛出异常。
+     */
+    @Test
+    fun aWindowBelowFortyDpGivesAnEmptyCardAtTheLeftMargin() {
+        val frame = CYLTabCardLayout.frame(30f, 568f, 5f, 5f, 20f, 0f, 520f, 10f, 2)
+        assertEquals(0f, frame.width, 0f)
+        assertEquals(25f, frame.x, 0f)
+        assertEquals("the card still has its height", true, frame.height > 0f)
+    }
+
+    /**
      * [EN] A row grows with the system font: `max(63.3, title line height + 16)`. [CN] 行高随系统字体增大：`max(63.3, 标题行高 + 16)`。
      */
     @Test

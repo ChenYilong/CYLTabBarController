@@ -66,3 +66,22 @@ internal fun cardTable(): JSONObject {
     val path = requireNotNull(System.getProperty("cyl.symmetryCases")) { "cyl.symmetryCases is set by cyltabbar/build.gradle.kts" }
     return JSONObject(java.io.File(path).readText()).getJSONObject("card")
 }
+
+/**
+ * [EN] Sends one touch event to `view` (a press, a move or a lift) at (`x`, `y`).
+ * [CN] 向 `view` 发送一个触摸事件（按下、移动或抬起），位置为（`x`，`y`）。
+ */
+internal fun touch(view: View, action: Int, x: Float = 5f, y: Float = 5f) {
+    val time = android.os.SystemClock.uptimeMillis()
+    val event = android.view.MotionEvent.obtain(time, time, action, x, y, 0)
+    view.dispatchTouchEvent(event)
+    event.recycle()
+}
+
+/**
+ * [EN] Lets the main looper run for `millis` (a long press waits for its duration).
+ * [CN] 让主线程 Looper 运行 `millis` 毫秒（长按要等待其时长）。
+ */
+internal fun idleFor(millis: Long) {
+    shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(millis))
+}

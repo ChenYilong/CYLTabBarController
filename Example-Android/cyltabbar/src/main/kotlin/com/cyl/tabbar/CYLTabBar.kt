@@ -138,14 +138,18 @@ class CYLTabBarItemButton(context: Context, val item: CYLTabBarItem, val index: 
     private var downX = 0f
     private var longPressed = false
     /**
-     * [EN] Whether a long press means anything on this button now (null: always). When it says no, the press stays a plain press: nothing fires
-     *      and the lift taps ("More" without a symmetric bar, or with no listener).
-     * [CN] 长按此刻对该按钮是否有意义（null：总是有）。回答否时，按压仍是普通按压：不触发任何东西，抬起即点击（没有对称 TabBar 的「更多」，或没有监听者时）。
+     * [EN] Whether the long press of this button is the library's now (null: always): a listener, a supplier or a card that is showing for a
+     *      tab, and for "More" also a symmetric bar. When it says no, the hold works as it did in the previous release: nothing fires, the
+     *      lift is not a tap, and a slide of more than 48 dp still switches the tab by its swipe.
+     * [CN] 此刻该按钮的长按是否由库处理（null：总是）：对 Tab 来说是有监听者、提供者或正在显示的卡片，对「更多」还要 TabBar 对称。回答否时，按住的表现与
+     *      上一个版本相同：不触发任何东西，抬起不是点击，滑动超过 48 dp 仍按滑动切换 Tab。
      */
     internal var longPressApplies: (() -> Boolean)? = null
+    private var longPressTookOver = false
     private val longPressRunnable = Runnable {
-        if (longPressApplies?.invoke() == false) return@Runnable
         longPressed = true
+        if (longPressApplies?.invoke() == false) return@Runnable
+        longPressTookOver = true
         onLongPress?.invoke()
     }
 
@@ -315,6 +319,7 @@ class CYLTabBarItemButton(context: Context, val item: CYLTabBarItem, val index: 
                 downTime = event.eventTime
                 downX = event.x
                 longPressed = false
+                longPressTookOver = false
                 postDelayed(longPressRunnable, (longPressDuration * 1000).toLong())
                 isPressed = true
             }
@@ -324,12 +329,13 @@ class CYLTabBarItemButton(context: Context, val item: CYLTabBarItem, val index: 
                 isPressed = false
                 (parent as? CYLTabBar)?.tabBarController?.cyl_tabButtonTouchUp(this)
                 val dx = event.x - downX
-                // [EN] The lift after a long press is neither a swipe nor a tap, however far the finger went. [CN] 长按之后的抬起既不是滑动也不是点击，无论手指移动多远。
-                if (longPressed) {
+                // [EN] The lift after a long press the library took over is neither a swipe nor a tap, however far the finger went; after a hold it did not take over, a
+                //      slide still swipes and a lift in place does nothing, as before. [CN] 库接管的长按之后，抬起既不是滑动也不是点击，无论手指移动多远；库没有接管的按住之后，滑动仍是滑动，原地抬起什么也不做，与之前相同。
+                if (longPressTookOver) {
                     // nothing
                 } else if (abs(dx) > 48 * resources.displayMetrics.density) {
                     onSwipe?.invoke(dx < 0)
-                } else {
+                } else if (!longPressed) {
                     val now = event.eventTime
                     if (now - lastTapTime <= doubleTapInterval * 1000) {
                         lastTapTime = 0
@@ -793,13 +799,15 @@ class CYLTabBar(context: Context) : ViewGroup(context) {
      * [EN] The colors of the tab card (docs/Tab-Card.md, "Colors"): fixed system roles, the light or the dark values by the app's mode: fill,
      *      primary text (also the check mark and the create icon), row icon, border, pressed row, and the page's background color of the veil.
      *      Only the dot follows the app: its tint color (`selectedTintColor` when the app set one, else the theme's `colorPrimary`, else
-     *      `#007AFF`), never the skin or the style. Skins do not change the card. Confirmed values: icon `#616161` / `#A9A9AA`, border
-     *      `#C6C6C8` / `#38383A`, fill `#FFFFFF` / `#1C1C1E`, text `#000000` / `#FFFFFF`; the pressed row `rgba(120,120,128,0.20)` / `0.36`
-     *      and the veil's 76 % come from the iOS reference and are marked [I] (inferred) in docs/Tab-Card.md.
+     *      `#007AFF`), never the skin or the style. Skins do not change the card. The hex values are proposals marked [I] (inferred) in
+     *      docs/Tab-Card.md, to confirm on a device: icon `#616161` / `#A9A9AA`, border `#C6C6C8` / `#38383A`, fill `#FFFFFF` / `#1C1C1E`,
+     *      text `#000000` / `#FFFFFF`. The veil's 76 % is an estimate ([E]), and the pressed row `rgba(120,120,128,0.20)` /
+     *      `0.36` was resolved from UIKit.
      * [CN] Tab 卡片的颜色（docs/Tab-Card.md，「Colors」）：固定的系统角色，按应用的模式取浅色或深色值：填充、主要文字（也用于对勾与 create 图标）、行图标、边框、按下的行，
      *      以及蒙层所用的页面背景色。只有圆点跟随应用：它的着色（App 设置过 `selectedTintColor` 就用它，否则用主题的 `colorPrimary`，再否则 `#007AFF`），
-     *      绝不跟随皮肤或样式。皮肤不会改变卡片。已确认的值：图标 `#616161` / `#A9A9AA`，边框 `#C6C6C8` / `#38383A`，填充 `#FFFFFF` / `#1C1C1E`，
-     *      文字 `#000000` / `#FFFFFF`；按下的行 `rgba(120,120,128,0.20)` / `0.36` 与蒙层的 76 % 来自 iOS 参照，在 docs/Tab-Card.md 中标记为 [I]（推断）。
+     *      绝不跟随皮肤或样式。皮肤不会改变卡片。十六进制值是 docs/Tab-Card.md 中标记为 [I]（推断）的建议值，有待在设备上确认：图标 `#616161` / `#A9A9AA`，
+     *      边框 `#C6C6C8` / `#38383A`，填充 `#FFFFFF` / `#1C1C1E`，文字 `#000000` / `#FFFFFF`。蒙层的 76 % 由图片估计（[E]），按下的行
+     *      `rgba(120,120,128,0.20)` / `0.36` 取自 UIKit。
      */
     internal fun cyl_cardColors(): CYLTabCardColors {
         val dark = isInDarkMode()
@@ -880,7 +888,8 @@ class CYLTabBar(context: Context) : ViewGroup(context) {
                 }
                 val more = CYLTabBarItemButton(context, item, -1)
                 more.onTap = { controller.cyl_moreButtonTapped(more) }
-                // [EN] A long press on "More" means something only on a symmetric bar and with an app that listens; otherwise it is a tap, as before. [CN] 长按「更多」只有在 TabBar 对称且 App 在监听时才有意义；否则就是一次点击，与之前相同。
+                // [EN] A long press on "More" means something only on a symmetric bar and with an app that listens; otherwise the hold does nothing, as in the previous release (no callback, no tap on the lift). As built, to change when the Android More sheet lands (the long press will then open the folded-tab card).
+                // [CN] 长按「更多」只有在 TabBar 对称且 App 在监听时才有意义；否则按住什么也不做，与上一个版本相同（没有回调，抬起也不是点击）。当前如此，Android 的「更多」Sheet 上线后会改变（届时长按将打开折叠 Tab 的卡片）。
                 more.onLongPress = { controller.cyl_moreButtonLongPressed(more) }
                 more.longPressApplies = { cyl_keepsItemsSymmetric() && controller.cyl_hasLongPressListener() }
                 more.longPressDuration = controller.cyl_tabBarItemLongPressDuration
@@ -917,13 +926,44 @@ class CYLTabBar(context: Context) : ViewGroup(context) {
     private val moreBadgeEvents = listOf(BadgeEvents.didShow, BadgeEvents.didClear)
 
     /**
-     * [EN] The long press of the plus button (docs/Tab-Card.md): armed when the app listens (`cyl_hasLongPressListener`), it fires after
-     *      `cyl_tabBarItemLongPressDuration` unless the finger moved past the touch slop or lifted. The lift that follows is swallowed when
-     *      the controller says so (a card shows, or the app supplies rows); otherwise the plus button is clicked as before.
-     * [CN] PlusButton 的长按（docs/Tab-Card.md）：App 在监听时（`cyl_hasLongPressListener`）才启用，在 `cyl_tabBarItemLongPressDuration` 之后触发，
-     *      除非手指移动超过触摸容差或已抬起。随后的抬起在控制器要求时被吞掉（卡片显示，或 App 提供了各行）；否则照旧点击 PlusButton。
+     * [EN] Installs the plus button's long press while the controller has a supplier (`cyl_plusLongPressWired`) and takes it away
+     *      otherwise, so without a supplier the plus button's touch handling is the base's. Only the library's own [PlusLongPress] is ever
+     *      replaced or removed, the one of this bar or of another bar that shared the plus button: the touch listener of the app stays,
+     *      and runs first when the long press is installed over it. Called when the supplier or the delegate changes and after a reload;
+     *      a plus button that is not in this bar is left alone.
+     * [CN] 控制器有提供者（`cyl_plusLongPressWired`）时安装 PlusButton 的长按，否则移除，因此没有提供者时 PlusButton 的触摸处理与基线相同。
+     *      只有库自己的 [PlusLongPress]（本 TabBar 的，或共用该 PlusButton 的另一个 TabBar 留下的）会被替换或移除：App 自己的触摸监听器保留，
+     *      并且在长按装在它之上时先执行。提供者或代理变化时、重新加载之后调用；不在本 TabBar 中的 PlusButton 不处理。
      */
-    private class PlusLongPress(private val plus: CYLPlusButton, private val controller: CYLTabBarController) : View.OnTouchListener {
+    @android.annotation.SuppressLint("ClickableViewAccessibility")
+    internal fun cyl_syncPlusLongPress() {
+        val plus = plusButton ?: return
+        if (plus.parent !== this) return
+        val controller = tabBarController
+        val current = plus.cyl_touchListener()
+        val ours = current as? PlusLongPress
+        if (controller != null && controller.cyl_plusLongPressWired()) {
+            if (ours != null && ours.controller === controller) return
+            plus.setOnTouchListener(PlusLongPress(plus, controller, ours?.next ?: current))
+        } else if (ours != null) {
+            plus.setOnTouchListener(ours.next)
+        }
+    }
+
+    /**
+     * [EN] The long press of the plus button (docs/Tab-Card.md): installed only while the app supplies rows (`cyl_plusLongPressWired`), it fires after
+     *      `cyl_tabBarItemLongPressDuration` unless the finger moved past the touch slop or lifted. The lift that follows is swallowed when
+     *      the controller says so (a card shows, or the app supplies rows); otherwise the plus button is clicked as before. `next` is the
+     *      touch listener of the app that was there first.
+     * [CN] PlusButton 的长按（docs/Tab-Card.md）：只有 App 提供了各行时（`cyl_plusLongPressWired`）才安装，在 `cyl_tabBarItemLongPressDuration` 之后触发，
+     *      除非手指移动超过触摸容差或已抬起。随后的抬起在控制器要求时被吞掉（卡片显示，或 App 提供了各行）；否则照旧点击 PlusButton。`next` 是原先就在
+     *      那里的 App 的触摸监听器。
+     */
+    internal class PlusLongPress(
+        private val plus: CYLPlusButton,
+        val controller: CYLTabBarController,
+        val next: View.OnTouchListener? = null,
+    ) : View.OnTouchListener {
         private var downX = 0f
         private var downY = 0f
         private var fired = false
@@ -935,13 +975,14 @@ class CYLTabBar(context: Context) : ViewGroup(context) {
 
         @android.annotation.SuppressLint("ClickableViewAccessibility")
         override fun onTouch(view: View, event: MotionEvent): Boolean {
+            val handledByTheApp = next?.onTouch(view, event) == true
             when (event.actionMasked) {
                 MotionEvent.ACTION_DOWN -> {
                     fired = false
                     swallow = false
                     downX = event.x
                     downY = event.y
-                    if (controller.cyl_hasLongPressListener()) view.postDelayed(runnable, (controller.cyl_tabBarItemLongPressDuration * 1000).toLong())
+                    if (controller.cyl_plusLongPressWired()) view.postDelayed(runnable, (controller.cyl_tabBarItemLongPressDuration * 1000).toLong())
                 }
                 MotionEvent.ACTION_MOVE -> {
                     val slop = android.view.ViewConfiguration.get(view.context).scaledTouchSlop
@@ -956,7 +997,7 @@ class CYLTabBar(context: Context) : ViewGroup(context) {
                 }
                 MotionEvent.ACTION_CANCEL -> view.removeCallbacks(runnable)
             }
-            return false
+            return handledByTheApp
         }
     }
 
@@ -1203,6 +1244,7 @@ class CYLTabBar(context: Context) : ViewGroup(context) {
             button.onTap = { controller.cyl_tabButtonTapped(button) }
             button.onDoubleTap = { controller.cyl_tabButtonDoubleTapped(button) }
             button.onLongPress = { controller.cyl_tabButtonLongPressed(button) }
+            button.longPressApplies = { controller.cyl_hasLongPressListener() || controller.cyl_card.isShowing }
             button.onSwipe = { toLeft -> controller.cyl_tabButtonSwiped(button, toLeft) }
             addView(button)
             buttons.add(button)
@@ -1211,9 +1253,9 @@ class CYLTabBar(context: Context) : ViewGroup(context) {
         if (plus != null) {
             (plus.parent as? ViewGroup)?.removeView(plus)
             plus.setOnClickListener { plus.plusChildViewControllerButtonClicked() }
-            plus.setOnTouchListener(PlusLongPress(plus, controller))
             addView(plus)
             plusButton = plus
+            cyl_syncPlusLongPress()
         }
         cyl_moreButton?.let { removeView(it) }
         cyl_moreButton = null

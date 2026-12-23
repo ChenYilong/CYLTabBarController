@@ -69,9 +69,9 @@ class CYLTabBarHostViewCardTest {
     }
 
     /**
-     * [EN] L1: the rows are read from the attributes the controller built its tabs from, so a tab the controller dropped (here one for iOS
+     * [EN] The rows are read from the attributes the controller built its tabs from, so a tab the controller dropped (here one for iOS
      *      only) does not shift the data of the tabs after it.
-     * [CN] L1：各行从控制器创建 Tab 所用的属性中读取，因此被控制器丢弃的 Tab（这里是仅限 iOS 的）不会使其后各 Tab 的数据错位。
+     * [CN] 各行从控制器创建 Tab 所用的属性中读取，因此被控制器丢弃的 Tab（这里是仅限 iOS 的）不会使其后各 Tab 的数据错位。
      */
     @Test
     fun theRowsAreReadFromTheTabsTheControllerBuilt() = withActivity { activity ->
@@ -92,8 +92,8 @@ class CYLTabBarHostViewCardTest {
     }
 
     /**
-     * [EN] L13: a flag takes the library's usual forms: "false" / 0 / "no" disable a row, 1 / "true" give it a dot.
-     * [CN] L13：标志接受库通常的写法："false" / 0 / "no" 使行不可用，1 / "true" 使其带圆点。
+     * [EN] A flag takes the library's usual forms: "false" / 0 / "no" disable a row, 1 / "true" give it a dot.
+     * [CN] 标志接受库通常的写法："false" / 0 / "no" 使行不可用，1 / "true" 使其带圆点。
      */
     @Test
     fun theFlagsOfARowTakeTheUsualBooleanForms() = withActivity { activity ->
@@ -123,9 +123,9 @@ class CYLTabBarHostViewCardTest {
     }
 
     /**
-     * [EN] S-h03, S-h04, S-h06: `showsUnreadDot`, kind "create" and `enabled` reach the row; an entry without an identifier or without a title
+     * [EN] `showsUnreadDot`, kind "create" and `enabled` reach the row; an entry without an identifier or without a title
      *      is dropped.
-     * [CN] S-h03、S-h04、S-h06：`showsUnreadDot`、kind "create" 与 `enabled` 会到达行；缺少标识或缺少标题的条目被丢弃。
+     * [CN] `showsUnreadDot`、kind "create" 与 `enabled` 会到达行；缺少标识或缺少标题的条目被丢弃。
      */
     @Test
     fun theFieldsOfARowReachItAndAnIncompleteEntryIsDropped() = withActivity { activity ->
@@ -158,14 +158,13 @@ class CYLTabBarHostViewCardTest {
     }
 
     /**
-     * [EN] S-h01: the keys are the literal ones of the document: `CYLTabBarItemLongPressItems` in the attributes, and the property name
-     *      `longPressItems` the wrappers write; a stray `longPressItems` key in the attributes is not read.
-     * [CN] S-h01：键为文档中的字面量：属性中的 `CYLTabBarItemLongPressItems`，以及封装写入的属性名 `longPressItems`；属性中多余的 `longPressItems` 键不会被读取。
+     * [EN] The key is the literal one of the document, `CYLTabBarItemLongPressItems`; a tab entry with any other key (here
+     *      `longPressItems`) opens no card.
+     * [CN] 键为文档中的字面量 `CYLTabBarItemLongPressItems`；使用其他键（此处为 `longPressItems`）的 Tab 条目不会打开卡片。
      */
     @Test
     fun theKeysAreTheLiteralsOfTheDocument() = withActivity { activity ->
         assertEquals("CYLTabBarItemLongPressItems", CYLConstants.CYLTabBarItemLongPressItems)
-        assertEquals("longPressItems", CYLTabBarHostView.LONG_PRESS_ITEMS_KEY)
         val host = hostView(activity)
         host.configuration = configuration(listOf(tab("Home", "longPressItems" to listOf(entry("a", "Stray"))), tab("Message"), tab("Me")), plus(activity))
         val controller = waitForController(host)
@@ -175,9 +174,9 @@ class CYLTabBarHostViewCardTest {
     }
 
     /**
-     * [EN] D12 (host): a supplier that returns an empty list means no card and the static rows are not consulted; one that returns null falls
+     * [EN] A supplier that returns an empty list means no card and the static rows are not consulted; one that returns null falls
      *      back to them.
-     * [CN] D12（宿主）：提供者返回空列表表示没有卡片，也不查看静态行；返回 null 则回退到静态行。
+     * [CN] 提供者返回空列表表示没有卡片，也不查看静态行；返回 null 则回退到静态行。
      */
     @Test
     fun anEmptyListOfTheSupplierMeansNoCardAndNullMeansTheStaticRows() = withActivity { activity ->
@@ -195,9 +194,9 @@ class CYLTabBarHostViewCardTest {
     }
 
     /**
-     * [EN] Q5: the plus button's static rows (key `CYLTabBarItemLongPressItems` of `CYLTabBarControllerPlusButton`) open on its long press, which
+     * [EN] The plus button's static rows (key `CYLTabBarItemLongPressItems` of `CYLTabBarControllerPlusButton`) open on its long press, which
      *      is reported with index -1 and the plus identifier; a row reports `didSelectLongPressItem` with -1, and the supplier gets -1 too.
-     * [CN] Q5：PlusButton 的静态行（`CYLTabBarControllerPlusButton` 的 `CYLTabBarItemLongPressItems` 键）在长按时打开，长按以下标 -1 与 PlusButton 的标识报告；
+     * [CN] PlusButton 的静态行（`CYLTabBarControllerPlusButton` 的 `CYLTabBarItemLongPressItems` 键）在长按时打开，长按以下标 -1 与 PlusButton 的标识报告；
      *      选中一行报告 `didSelectLongPressItem`（下标 -1），提供者收到的下标同样是 -1。
      */
     @Test
@@ -226,8 +225,8 @@ class CYLTabBarHostViewCardTest {
     }
 
     /**
-     * [EN] D22 (changed): "More" opens no card in a host, whatever the bar: the list of the host opens and the tap selects nothing.
-     * [CN] D22（已更改）：宿主中「更多」不打开卡片，无论 TabBar 如何构成：打开宿主自己的列表，点击不选中任何东西。
+     * [EN] "More" opens no card in a host, whatever the bar: the list of the host opens and the tap selects nothing.
+     * [CN] 宿主中「更多」不打开卡片，无论 TabBar 如何构成：打开宿主自己的列表，点击不选中任何东西。
      */
     @Test
     fun moreOpensNoCardInAHostWhateverTheBar() = withActivity { activity ->
@@ -247,8 +246,75 @@ class CYLTabBarHostViewCardTest {
     }
 
     /**
-     * [EN] D5, L3: while the card is open, everything of the window is out of the screen reader's reach, a view beside the host too.
-     * [CN] D5、L3：卡片打开期间，窗口中的一切都不在读屏的范围内，与宿主并列的视图也是。
+     * [EN] A host with no rows for the plus button (no supplier, no static rows) keeps the tap of the plus button: a press longer than the long
+     *      press duration, lifted, still reports `didTapPlusButton` once, and no card opens.
+     * [CN] 没有 PlusButton 的行（没有提供方法，也没有静态行）的宿主保持 PlusButton 的点击：按住超过长按时长再抬起，仍然报告一次 `didTapPlusButton`，
+     *      不打开卡片。
+     */
+    @Test
+    fun aHostWithNoRowsForThePlusButtonStillTapsItAfterALongHold() = withActivity { activity ->
+        val host = hostView(activity)
+        var taps = 0
+        host.didTapPlusButton = { taps++ }
+        host.configuration = configuration(listOf(tab("Home"), tab("Message"), tab("Me")), plus(activity))
+        val controller = waitForController(host)
+        val plusButton = controller.tabBar.plusButton!!
+        touch(plusButton, android.view.MotionEvent.ACTION_DOWN)
+        idleFor(700)
+        touch(plusButton, android.view.MotionEvent.ACTION_UP)
+        settle()
+        assertFalse("no rows: no card", controller.cyl_isTabCardShowing)
+        assertEquals("the lift is the tap of the plus button", 1, taps)
+    }
+
+    /**
+     * [EN] With static rows for the plus button the same hold opens the card and its lift taps nothing.
+     * [CN] PlusButton 有静态行时，同样的按住会打开卡片，其抬起不点击任何东西。
+     */
+    @Test
+    fun aHostWithStaticRowsForThePlusButtonSwallowsTheLift() = withActivity { activity ->
+        val host = hostView(activity)
+        var taps = 0
+        host.didTapPlusButton = { taps++ }
+        host.configuration = configuration(listOf(tab("Home"), tab("Message"), tab("Me")), plus(activity, rows(entry("p1", "Plus first"))))
+        val controller = waitForController(host)
+        val plusButton = controller.tabBar.plusButton!!
+        touch(plusButton, android.view.MotionEvent.ACTION_DOWN)
+        idleFor(700)
+        assertTrue("the static rows open the card", controller.cyl_isTabCardShowing)
+        touch(plusButton, android.view.MotionEvent.ACTION_UP)
+        settle()
+        assertEquals("the lift taps nothing", 0, taps)
+    }
+
+    /**
+     * [EN] The host sets the controller's rows block only while it can give rows: with no static rows it follows the app's supplier, and the
+     *      plus button keeps its tap once the supplier is gone.
+     * [CN] 宿主只有在能给出各行时才设置控制器的 rows block：没有静态行时它跟随 App 的提供方法，提供方法取走后 PlusButton 保持点击。
+     */
+    @Test
+    fun theRowsBlockOfTheHostFollowsTheSupplierWhenThereAreNoStaticRows() = withActivity { activity ->
+        val host = hostView(activity)
+        var taps = 0
+        host.didTapPlusButton = { taps++ }
+        host.configuration = configuration(listOf(tab("Home"), tab("Message"), tab("Me")), plus(activity))
+        val controller = waitForController(host)
+        assertNull("no rows to give: no rows block", controller.cyl_itemsForLongPressControlBlock)
+        host.itemsForLongPressTab = { _, _, _ -> null }
+        assertNotNull("a supplier: the block is set", controller.cyl_itemsForLongPressControlBlock)
+        host.itemsForLongPressTab = null
+        assertNull("the supplier is gone: so is the block", controller.cyl_itemsForLongPressControlBlock)
+        val plusButton = controller.tabBar.plusButton!!
+        touch(plusButton, android.view.MotionEvent.ACTION_DOWN)
+        idleFor(700)
+        touch(plusButton, android.view.MotionEvent.ACTION_UP)
+        settle()
+        assertEquals("and the plus button taps again", 1, taps)
+    }
+
+    /**
+     * [EN] While the card is open, everything of the window is out of the screen reader's reach, a view beside the host too.
+     * [CN] 卡片打开期间，窗口中的一切都不在读屏的范围内，与宿主并列的视图也是。
      */
     @Test
     fun theCardHidesTheViewsBesideTheHostToo() = withActivity { activity ->
