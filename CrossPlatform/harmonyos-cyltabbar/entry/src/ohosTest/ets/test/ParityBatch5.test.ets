@@ -456,6 +456,47 @@ export default function parityBatch5Test() {
       done();
     });
 
+    it('an own builder is held at the resting progress by Stop and at 1 by Last frame', 0, async (done: Function) => {
+      const driver = await cylShowProbe('own');
+      await cylClick(driver, 'cyl-p5-own-stop');
+      const stopped = await cylWaitText(driver, 'cyl-p5-own-hold', '0.50', 2000);
+      cylExpect('stopAnimation() reaches the builder with the resting progress', stopped === '0.50', `held ${stopped}`);
+      await cylClick(driver, 'cyl-p5-own-last');
+      const last = await cylWaitText(driver, 'cyl-p5-own-hold', '1.00', 2000);
+      cylExpect('showAnimationLastFrame() reaches the builder with 1', last === '1.00', `held ${last}`);
+      done();
+    });
+
+    it('an unselected item follows a new resting progress', 0, async (done: Function) => {
+      const driver = await cylShowProbe('rest');
+      cylExpectHeld('unselected', [await cylProgress(driver, 'cyl-p5-rest-progress'), await cylText(driver, 'cyl-p5-rest-playing')], 0.5);
+      cylExpectHeld('unselected, new resting progress', await cylPressProbe(driver, 'rest', 'rest'), 0.8);
+      done();
+    });
+
+    it('a stopped item follows a new resting progress', 0, async (done: Function) => {
+      const driver = await cylShowProbe('moved');
+      cylExpectHeld('stopped', await cylPressProbe(driver, 'moved', 'stop'), 0.5);
+      cylExpectHeld('stopped, new resting progress', await cylPressProbe(driver, 'moved', 'rest'), 0.2);
+      done();
+    });
+
+    it('an item that takes over its player rests it without playing', 0, async (done: Function) => {
+      const driver = await cylShowProbe('adopt');
+      cylExpectHeld('host stops its player', await cylPressProbe(driver, 'adopt', 'player-stop'), 0);
+      cylExpectHeld('the item drives it', await cylPressProbe(driver, 'adopt', 'drive'), 0.5);
+      done();
+    });
+
+    it('stopping one stack item stops only that item', 0, async (done: Function) => {
+      const driver = await cylShowProbe('stack');
+      await cylClick(driver, 'cyl-p5-stack-stop');
+      const first = await cylWaitText(driver, 'cyl-p5-stack-first', '0.00', 2000);
+      const second = await cylText(driver, 'cyl-p5-stack-second');
+      cylExpect('only the first item is held', first === '0.00' && second === 'none', `first ${first}, second ${second}`);
+      done();
+    });
+
     it('a resting progress outside 0...1 is limited', 0, () => {
       const player = new CYLP5Recorder('Lottie', CYLAnimatedItemSource.parse('a.json'));
       for (const resting of [7, -2, NaN, Infinity]) {

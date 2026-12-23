@@ -32,3 +32,7 @@ for (const { kind, engine, file, title, resting } of ITEMS) {
     assert.ok(suite.includes(`cylLastFrameThenStop(driver, '${kind}', ${resting})`), 'the case runs the shared steps');
   });
 }
+
+test('the GIF probe asks for a resting progress of 0.5, which a GIF ignores, as iOS', () => {
+  assert.ok(content.includes("CYLP5Probe({ kind: 'gif', url: 'gif/cyl_tab_sample_animated.gif', resting: 0.5 })"));
+});

@@ -2,7 +2,7 @@ import { LengthMetrics } from '@kit.ArkUI';
 import { CYLLocalizedString } from 'cyl-tab-bar-controller';
 import {
   CYLAnimatedItemAnimationContext, CYLAnimatedItemController, CYLAnimatedItemEngines, CYLAnimatedItemGIF, CYLAnimatedItemPlayer,
-  CYLAnimatedItemSVGA, CYLAnimatedItemView
+  CYLAnimatedItemStackItem, CYLAnimatedItemStackModel, CYLAnimatedItemStackView, CYLAnimatedItemSVGA, CYLAnimatedItemView
 } from 'cyl-animated-item';
 import { LifecycleCenter } from 'cyl-utils';
 
@@ -46,7 +46,12 @@ struct CYLP5Probe {
   early: string = '';
   /** [EN] `showsLastFrameWhenSelected` of a new item; its `Flag` button turns it over. [CN] 新条目的 `showsLastFrameWhenSelected`；它的 `Flag` 按钮将其反转。 */
   flagOn: boolean = false;
+  unselected: boolean = false;
+  /** [EN] The resting progress the `rest` button sets; negative: no button. [CN] `rest` 按钮设置的静止进度；负数表示没有该按钮。 */
+  movedResting: number = -1;
   controller: CYLAnimatedItemController = new CYLAnimatedItemController();
+  @State restingNow: number = 0;
+  @State driven: boolean = true;
   @State progress: string = 'no player';
   @State playing: string = '?';
   @State loops: boolean = false;
@@ -57,6 +62,8 @@ struct CYLP5Probe {
   aboutToAppear(): void {
     this.loops = !this.once;
     this.lastFrameFlag = this.flagOn;
+    this.restingNow = this.resting;
+    this.driven = !this.hostDriven;
     this.timer = setInterval(() => this.poll(), 200);
   }
 
@@ -85,8 +92,8 @@ struct CYLP5Probe {
     Column({ space: 8 }) {
       CYLAnimatedItemView({
         itemId: `cyl-p5-${this.kind}`, itemTitle: this.kind, itemAccessibilityText: this.kind, image: $r('app.media.startIcon'),
-        animationUrl: this.url, iconSize: 96, isItemSelected: true, animationLoops: this.loops, animationRestingProgress: this.resting,
-        showsImageWhenAnimationEnds: this.once, drivesAnimationPlayback: !this.hostDriven, controller: this.controller,
+        animationUrl: this.url, iconSize: 96, isItemSelected: !this.unselected, animationLoops: this.loops, animationRestingProgress: this.restingNow,
+        showsImageWhenAnimationEnds: this.once, drivesAnimationPlayback: this.driven, controller: this.controller,
         showsLastFrameWhenSelected: this.lastFrameFlag,
         onAnimationPlayer: (player: CYLAnimatedItemPlayer | undefined) => {
           this.player = player;
@@ -124,6 +131,18 @@ struct CYLP5Probe {
           this.lastFrameFlag = !this.lastFrameFlag;
         })
       }
+      Row({ space: 6 }) {
+        if (this.movedResting >= 0) {
+          this.press('rest', 'New resting', () => {
+            this.restingNow = this.movedResting;
+          })
+        }
+        if (this.hostDriven) {
+          this.press('drive', 'Item drives', () => {
+            this.driven = true;
+          })
+        }
+      }
       Row({ space: 12 }) {
         Text(this.progress).fontSize(14).fontColor($r('app.color.cyl_label')).id(`cyl-p5-${this.kind}-progress`)
         Text(this.playing).fontSize(14).fontColor($r('app.color.cyl_label')).id(`cyl-p5-${this.kind}-playing`)
@@ -139,6 +158,8 @@ struct CYLP5Probe {
 @Component
 struct CYLP5Own {
   private controller: CYLAnimatedItemController = new CYLAnimatedItemController();
+  /** [EN] The progress the builder was last held at. [CN] builder 最近一次被停住的进度。 */
+  @State held: string = 'none';
   private pass: number = -1;
 
   aboutToDisappear(): void {
@@ -154,6 +175,9 @@ struct CYLP5Own {
   ownAnimation(context: CYLAnimatedItemAnimationContext) {
     Text('own').fontSize(12).onAppear(() => {
       context.setRestartHandler(() => this.run(context, 2500));
+      context.setHoldHandler?.((progress: number) => {
+        this.held = progress.toFixed(2);
+      });
       context.onLoaded();
       this.run(context, 1500);
     })
@@ -164,7 +188,7 @@ struct CYLP5Own {
       CYLAnimatedItemView({
         itemId: 'cyl-p5-own', itemTitle: 'own', itemAccessibilityText: 'own', image: $r('app.media.startIcon'),
         animationUrl: 'lottie/green_lottie_tab_home.json', iconSize: 96, isItemSelected: true, showsImageWhenAnimationEnds: true,
-        controller: this.controller,
+        controller: this.controller, animationRestingProgress: 0.5,
         animationBuilder: (context: CYLAnimatedItemAnimationContext) => {
           this.ownAnimation(context)
         },
@@ -174,6 +198,57 @@ struct CYLP5Own {
         Button('Stop').fontSize(12).accessibilityText('own: Stop').id('cyl-p5-own-stop').onClick(() => this.controller.stopAnimation())
         Button('Last frame').fontSize(12).accessibilityText('own: Last frame').id('cyl-p5-own-last').onClick(() => this.controller.showAnimationLastFrame())
         Button('Restart').fontSize(12).accessibilityText('own: Restart').id('cyl-p5-own-restart').onClick(() => this.controller.restartAnimation())
+      }
+      Text(this.held).fontSize(14).fontColor($r('app.color.cyl_label')).id('cyl-p5-own-hold')
+    }
+  }
+}
+
+/** [EN] Two stack items with a controller each and an own builder that reports its holds. [CN] 两个各有控制器的堆叠条目，以及报告停住的自定义 builder。 */
+@Component
+struct CYLP5Stack {
+  @State first: string = 'none';
+  @State second: string = 'none';
+  private model: CYLAnimatedItemStackModel = new CYLAnimatedItemStackModel();
+  private firstController: CYLAnimatedItemController = new CYLAnimatedItemController();
+
+  aboutToAppear(): void {
+    const one = new CYLAnimatedItemStackItem('first', $r('app.media.startIcon'), 'lottie/green_lottie_tab_home.json');
+    const two = new CYLAnimatedItemStackItem('second', $r('app.media.startIcon'), 'gif/cyl_tab_sample_animated.gif');
+    one.controller = this.firstController;
+    two.controller = new CYLAnimatedItemController();
+    this.model.hugsContent = true;
+    this.model.append(one);
+    this.model.append(two);
+  }
+
+  @Builder
+  ownAnimation(context: CYLAnimatedItemAnimationContext) {
+    Text('stack').fontSize(12).onAppear(() => {
+      context.setHoldHandler?.((progress: number) => {
+        if (context.url.startsWith('gif/')) {
+          this.second = progress.toFixed(2);
+        } else {
+          this.first = progress.toFixed(2);
+        }
+      });
+      context.onLoaded();
+    })
+  }
+
+  build() {
+    Column({ space: 8 }) {
+      CYLAnimatedItemStackView({
+        model: this.model,
+        animationBuilder: (context: CYLAnimatedItemAnimationContext) => {
+          this.ownAnimation(context)
+        },
+      })
+      Button('Stop first').fontSize(12).accessibilityText('stack: Stop first').id('cyl-p5-stack-stop')
+        .onClick(() => this.firstController.stopAnimation())
+      Row({ space: 12 }) {
+        Text(this.first).fontSize(14).fontColor($r('app.color.cyl_label')).id('cyl-p5-stack-first')
+        Text(this.second).fontSize(14).fontColor($r('app.color.cyl_label')).id('cyl-p5-stack-second')
       }
     }
   }
@@ -391,6 +466,10 @@ export struct ParityBatch5Content {
           this.choose('own')
           this.choose('gif')
           this.choose('svga')
+          this.choose('rest')
+          this.choose('moved')
+          this.choose('adopt')
+          this.choose('stack')
         }
         .width('100%').padding({ left: 16, right: 16 })
         Row() {
@@ -419,9 +498,17 @@ export struct ParityBatch5Content {
         } else if (this.shown === 'own') {
           CYLP5Own()
         } else if (this.shown === 'gif') {
-          CYLP5Probe({ kind: 'gif', url: 'gif/cyl_tab_sample_animated.gif' })
+          CYLP5Probe({ kind: 'gif', url: 'gif/cyl_tab_sample_animated.gif', resting: 0.5 })
         } else if (this.shown === 'svga') {
           CYLP5Probe({ kind: 'svga', url: 'svga/tab_home.svga', resting: 0.5 })
+        } else if (this.shown === 'rest') {
+          CYLP5Probe({ kind: 'rest', unselected: true, resting: 0.5, movedResting: 0.8 })
+        } else if (this.shown === 'moved') {
+          CYLP5Probe({ kind: 'moved', resting: 0.5, movedResting: 0.2 })
+        } else if (this.shown === 'adopt') {
+          CYLP5Probe({ kind: 'adopt', hostDriven: true, resting: 0.5 })
+        } else if (this.shown === 'stack') {
+          CYLP5Stack()
         }
         // [EN] The page ends with this 500 vp spacer, so no label that a case reads is within the last 500 vp of the scrolled content. [CN] 页面以这个 500 vp 的空白块结束，所以用例读取的标签都不在滚动内容最后的 500 vp 之内。
         Column().width('100%').height(500).accessibilityLevel('no')
