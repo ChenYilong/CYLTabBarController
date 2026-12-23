@@ -1263,7 +1263,7 @@ class CYLTabCardInputPathsTest {
                 assertFalse("$kind: the lift selects nothing", controller.cyl_isMoreSelected)
                 assertFalse("$kind: and opens no page", controller.cyl_moreViewController.isAdded)
                 assertTrue("$kind: the card of the folded tabs", controller.cyl_isTabCardShowing)
-                assertEquals("$kind: heard once, unless it only asks for rows (More has none)", if (kind == "supplier") 0 else 1, heard)
+                assertEquals("$kind: heard once, unless it asks for rows or is an item gesture receiver", if (kind == "supplier" || kind == "handler") 0 else 1, heard)
                 controller.cyl_dismissTabCard(animated = false)
                 settle()
                 controller.cyl_swipeToSwitchTabEnabled = true

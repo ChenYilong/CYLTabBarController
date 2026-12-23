@@ -476,7 +476,9 @@ internal class CYLLiquidGlassTabBarStyle : CYLTabBarStyleRenderer {
                 pressedOnBubble = bubble.contains(event.x, event.y)
                 if (pressedOnBubble) press(true)
             }
-            MotionEvent.ACTION_MOVE -> if (pressedOnBubble && abs(event.x - downX) > tabBar.cyl_touchSlop) {
+            // [EN] With a card open the button keeps the touch: a drift before the lift does not drag the bubble.
+            // [CN] 卡片打开时按钮保留触摸：抬起前的偏移不会拖动气泡。
+            MotionEvent.ACTION_MOVE -> if (pressedOnBubble && tabBar.tabBarController?.cyl_isTabCardShowing != true && abs(event.x - downX) > tabBar.cyl_touchSlop) {
                 dragging = true
                 lastX = event.x
                 tabBar.parent?.requestDisallowInterceptTouchEvent(true)

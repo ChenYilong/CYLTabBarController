@@ -12,6 +12,9 @@ import android.view.KeyEvent
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
+import android.view.inputmethod.InputMethodManager
+import android.view.ViewConfiguration
+import android.text.TextUtils
 import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.FrameLayout
 import android.widget.ImageView
@@ -28,7 +31,8 @@ import androidx.lifecycle.LifecycleEventObserver
 /**
  * [EN] One tab of the sheet. [CN] 面板中的一个 Tab。
  */
-internal class CYLMoreSheetEntry(val title: CharSequence, val icon: Drawable?, val showsBadge: Boolean, val badgeDescription: CharSequence?, val isCurrent: Boolean)
+internal class CYLMoreSheetEntry(val title: CharSequence, val icon: Drawable?, val showsBadge: Boolean, val badgeDescription: CharSequence?, val isCurrent: Boolean,
+                                 val spoken: CharSequence = title)
 
 /**
  * [EN] What the sheet shows. `identifiers` null: the plain list of `entries`, the folded tabs. Else `entries` are in the order of
@@ -97,6 +101,8 @@ internal class CYLMoreSheet(private val activity: FragmentActivity) {
         }
         layer = newLayer
         discarded = onDiscard
+        // [EN] The page's keyboard would cover the sheet. [CN] 页面的键盘会盖住面板。
+        (activity.getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager).hideSoftInputFromWindow(decor.windowToken, 0)
         decor.addView(newLayer, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         // [EN] A view added to a shown window gets no insets by itself; the rows end above the navigation bar with them.
         // [CN] 添加到已显示窗口的视图不会自动收到 insets；有了它们，各行才能停在导航栏之上。
@@ -181,29 +187,46 @@ internal class CYLMoreSheet(private val activity: FragmentActivity) {
                 val radius = dp(16).toFloat()
                 cornerRadii = floatArrayOf(radius, radius, radius, radius, 0f, 0f, 0f, 0f)
             }
-            isClickable = true
+            // [EN] Swallows the touches without being an item of its own for a screen reader or the keys.
+            // [CN] 吞掉触摸，但不成为读屏或按键的独立项。
+            //noinspection ClickableViewAccessibility
+            setOnTouchListener { _, _ -> true }
         }
 
         init {
             layoutDirection = if (rtl) LAYOUT_DIRECTION_RTL else LAYOUT_DIRECTION_LTR
             isFocusableInTouchMode = true
+            // [EN] The rows come before the layer for the arrow keys. [CN] 方向键优先到达各行，而不是覆盖层。
+            descendantFocusability = FOCUS_AFTER_DESCENDANTS
             addView(View(context).apply {
                 setBackgroundColor(0x66000000)
                 importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
                 setOnClickListener { finish() }
+                isFocusable = false
             }, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
             val header = FrameLayout(context)
             header.addView(View(context).apply {
                 background = GradientDrawable().apply { setColor(secondary); cornerRadius = dp(2).toFloat() }
                 importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
             }, LayoutParams(dp(36), dp(4), Gravity.TOP or Gravity.CENTER_HORIZONTAL).apply { topMargin = dp(8) })
-            header.addView(text(string(R.string.cyl_more), 17f, textColor).apply {
+            val title = text(string(R.string.cyl_more), 17f, textColor).apply {
                 setTypeface(typeface, android.graphics.Typeface.BOLD)
                 ViewCompat.setAccessibilityHeading(this, true)
-            }, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT, Gravity.CENTER))
-            header.addView(restore, LayoutParams(LayoutParams.WRAP_CONTENT, dp(48), Gravity.START or Gravity.CENTER_VERTICAL))
-            header.addView(button(context.getString(android.R.string.ok)) { finish() },
-                LayoutParams(LayoutParams.WRAP_CONTENT, dp(48), Gravity.END or Gravity.CENTER_VERTICAL))
+                ViewCompat.setScreenReaderFocusable(this, true)
+            }
+            // [EN] Beside each other, so a long restore text cannot run over the title; the sides are equal, so the title stays centered.
+            // [CN] 三者并排，较长的还原文字不会盖住标题；两侧等宽，标题保持居中。
+            restore.maxLines = 2
+            restore.ellipsize = TextUtils.TruncateAt.END
+            val bar = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
+            val start = FrameLayout(context).apply { addView(restore, LayoutParams(LayoutParams.WRAP_CONTENT, dp(48), Gravity.START)) }
+            val end = FrameLayout(context).apply {
+                addView(button(context.getString(android.R.string.ok)) { finish() }, LayoutParams(LayoutParams.WRAP_CONTENT, dp(48), Gravity.END))
+            }
+            bar.addView(start, LinearLayout.LayoutParams(0, dp(48), 1f))
+            bar.addView(title, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT))
+            bar.addView(end, LinearLayout.LayoutParams(0, dp(48), 1f))
+            header.addView(bar, LayoutParams(LayoutParams.MATCH_PARENT, dp(48), Gravity.CENTER_VERTICAL))
             // [EN] A drag, not a click, so there is no `performClick`; without it the sheet is still scrolled, chosen from and dismissed.
             // [CN] 这是拖动而不是点击，因此没有 `performClick`；不用它仍可滚动、选择与关闭面板。
             //noinspection ClickableViewAccessibility
@@ -211,7 +234,10 @@ internal class CYLMoreSheet(private val activity: FragmentActivity) {
             panel.addView(header, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(64)))
             val body = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
             if (order != null) {
-                body.addView(text(string(R.string.cyl_more_sheet_explainer), 13f, secondary).apply { setPadding(dp(16), dp(8), dp(16), dp(8)) })
+                body.addView(text(string(R.string.cyl_more_sheet_explainer), 13f, secondary).apply {
+                    setPadding(dp(16), dp(8), dp(16), dp(8))
+                    ViewCompat.setScreenReaderFocusable(this, true)
+                })
             }
             body.addView(list)
             scroll.addView(body)
@@ -337,6 +363,7 @@ internal class CYLMoreSheet(private val activity: FragmentActivity) {
                     list.addView(text(string(R.string.cyl_more_sheet_not_in_bar), 13f, secondary).apply {
                         setPadding(dp(16), dp(16), dp(16), dp(8))
                         ViewCompat.setAccessibilityHeading(this, true)
+                        ViewCompat.setScreenReaderFocusable(this, true)
                     })
                     continue
                 }
@@ -386,7 +413,7 @@ internal class CYLMoreSheet(private val activity: FragmentActivity) {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             minimumHeight = dp(56)
-            setPadding(dp(16), 0, 0, 0)
+            setPaddingRelative(dp(16), 0, 0, 0)
             setBackgroundColor(if (dark) 0xFF2C2C2E.toInt() else 0xFFFFFFFF.toInt())
             isClickable = true
             isFocusable = true
@@ -434,7 +461,7 @@ internal class CYLMoreSheet(private val activity: FragmentActivity) {
                     setOnTouchListener(drag(row))
                 }, LinearLayout.LayoutParams(dp(56), dp(56)))
             }
-            contentDescription = listOfNotNull(entry.title, entry.badgeDescription, pinned).joinToString(", ")
+            contentDescription = listOfNotNull(entry.spoken, entry.badgeDescription, pinned).joinToString(", ")
         }
 
         /**
@@ -448,6 +475,7 @@ internal class CYLMoreSheet(private val activity: FragmentActivity) {
             var from = 0
             var to = 0
             var dragging = false
+            val slop = ViewConfiguration.get(context).scaledTouchSlop
             fun update() {
                 val heights = (0 until list.childCount).map { list.getChildAt(it).height.toDouble() }
                 val split = rows.indexOf(CYLMoreSheetRow.Split).takeIf { it >= 0 }
@@ -470,8 +498,10 @@ internal class CYLMoreSheet(private val activity: FragmentActivity) {
                     val place = IntArray(2)
                     scroll.getLocationOnScreen(place)
                     val step = when {
-                        lastY < place[1] + dp(48) -> -dp(8)
-                        lastY > place[1] + scroll.height - dp(48) -> dp(8)
+                        // [EN] Only the way the finger has moved: a still press on a row at an edge scrolls nothing.
+                        // [CN] 只沿手指移动的方向滚动：在边缘行上静止按压不会滚动。
+                        lastY < downY - slop && lastY < place[1] + dp(48) -> -dp(8)
+                        lastY > downY + slop && lastY > place[1] + scroll.height - dp(48) -> dp(8)
                         else -> 0
                     }
                     if (step != 0 && scroll.canScrollVertically(step)) {

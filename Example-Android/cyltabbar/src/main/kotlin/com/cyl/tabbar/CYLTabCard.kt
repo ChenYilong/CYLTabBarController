@@ -357,7 +357,11 @@ internal class CYLTabCard(private val activity: FragmentActivity) {
             ViewCompat.setOnApplyWindowInsetsListener(this) { _, insets -> dispatched = insets.getInsets(INSET_TYPES); insets }
         }
 
-        init { isFocusableInTouchMode = true }
+        init {
+            isFocusableInTouchMode = true
+            // [EN] The rows come before the layer for the arrow keys. [CN] 方向键优先到达各行，而不是覆盖层。
+            descendantFocusability = FOCUS_AFTER_DESCENDANTS
+        }
 
         fun leave() { leaving = true }
 

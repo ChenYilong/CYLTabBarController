@@ -1211,10 +1211,13 @@ open class CYLTabBarController(val activity: FragmentActivity) {
      * [CN] 长按回调，与之前相同。对「更多」来说，控件是「更多」按钮：其 `index` 为 -1，view controller 为 null。
      */
     private fun cyl_fireLongPressCallbacks(control: View, page: Fragment?) {
+        // [EN] The library "More" is no tab item: the item gesture receivers hear nothing from it (docs/Tab-Card.md).
+        // [CN] 库的「更多」不是 Tab 项：item 手势接收者不会收到它的任何回调（docs/Tab-Card.md）。
+        val isItem = control !== tabBar.cyl_moreButton
         cyl_didLongPressControlBlock?.invoke(this, control)
-        cyl_tabBarItemGestureHandler?.invoke(this, CYLEnums.CYLTabBarItemGesture.LongPress, control, page)
+        if (isItem) cyl_tabBarItemGestureHandler?.invoke(this, CYLEnums.CYLTabBarItemGesture.LongPress, control, page)
         delegate?.tabBarController_didLongPressControl(this, control)
-        delegate?.tabBarController_didRecognizeTabBarItemGesture(this, CYLEnums.CYLTabBarItemGesture.LongPress, control, page)
+        if (isItem) delegate?.tabBarController_didRecognizeTabBarItemGesture(this, CYLEnums.CYLTabBarItemGesture.LongPress, control, page)
     }
 
     /**
@@ -1243,9 +1246,10 @@ open class CYLTabBarController(val activity: FragmentActivity) {
         val rows = folded.map { tab ->
             val item = tab.item
             CYLTabCardRow(
-                CYLTabCardItem(identifiers.getOrNull(tab.index) ?: tab.index.toString(), item.title ?: item.accessibilityLabel ?: "", item.image,
+                CYLTabCardItem(identifiers.getOrNull(tab.index) ?: tab.index.toString(), item.title ?: identifiers.getOrNull(tab.index) ?: "", item.image,
                     showsUnreadDot = tab.cylIsShowBadge(), isEnabled = item.isEnabled),
                 checked = tab.index == selectedIndex && !tabBar.plusButtonActive,
+                label = item.accessibilityLabel,
             )
         }
         val shown = cyl_card.show(
@@ -1477,7 +1481,9 @@ open class CYLTabBarController(val activity: FragmentActivity) {
             val button = tabBar.cyl_tabBarButtonWithTabIndex(index)
             val item = tabBarItems[index]
             val badge = button?.cylBadgeState?.badge?.takeIf { button.cylIsShowBadge() }
-            return CYLMoreSheetEntry(item.accessibilityLabel ?: item.title ?: "", item.image, badge != null, badge?.contentDescription, index == selectedIndex && !tabBar.plusButtonActive)
+            val title = item.title ?: cyl_tabBarItemIdentifiers.getOrNull(index) ?: ""
+            return CYLMoreSheetEntry(title, item.image, badge != null, badge?.contentDescription, index == selectedIndex && !tabBar.plusButtonActive,
+                item.accessibilityLabel ?: title)
         }
         val folded = tabs.drop(slots)
         val content = if (!reorderable) {
@@ -1488,7 +1494,7 @@ open class CYLTabBarController(val activity: FragmentActivity) {
         }
         cyl_resetsAfterSheet = false
         val rtl = tabBar.layoutDirection == View.LAYOUT_DIRECTION_RTL
-        return cyl_moreSheet.show(content, rtl, CYLUserInterface.isDark(tabBar), { before, order -> cyl_didMoveTabs(before, order, content.current) }, onFinish = { order, chosen, position ->
+        return cyl_moreSheet.show(content, rtl, CYLUserInterface.isDark(activity), { before, order -> cyl_didMoveTabs(before, order, content.current) }, onFinish = { order, chosen, position ->
             val page = when {
                 chosen != null -> tabs.getOrNull(identifiers.indexOf(chosen))
                 position != null -> folded.getOrNull(position)

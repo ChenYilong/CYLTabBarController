@@ -804,7 +804,8 @@ class CYLTabBar(context: Context) : ViewGroup(context) {
      *      `rgba(120,120,128,0.20)` / `0.36` 取自 UIKit。
      */
     internal fun cyl_cardColors(): CYLTabCardColors {
-        val dark = isInDarkMode()
+        // [EN] The app's mode: a skin does not change the card. [CN] 取应用的模式：皮肤不改变卡片。
+        val dark = CYLUserInterface.isDark(context)
         return CYLTabCardColors(
             surface = if (dark) 0xFF1C1C1E.toInt() else Color.WHITE,
             text = if (dark) Color.WHITE else Color.BLACK,
