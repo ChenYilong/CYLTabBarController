@@ -168,9 +168,9 @@ test('a subclass gets the tap of an item with an action while dispatchesItemTaps
   assert.deepEqual(stack.seen, ['A']);
 });
 
-test('the stack root takes touches only while it has a background action, as iOS', () => {
+test('the stack root blocks what is behind it and refuses its click without a background action, as iOS', () => {
   const view = readFileSync(new URL('../src/main/ets/CYLAnimatedItemStackView.ets', import.meta.url), 'utf8');
-  assert.match(view, /\.hitTestBehavior\(this\.revision >= 0 && this\.model\.backgroundAction !== undefined \? HitTestMode\.Default : HitTestMode\.None\)/);
+  assert.match(view, /\.hitTestBehavior\(HitTestMode\.Default\)\s*\.onGestureJudgeBegin\(\(info: GestureInfo, event: BaseGestureEvent\) =>\s*info\.type === GestureControl\.GestureType\.CLICK && this\.model\.backgroundAction === undefined \?\s*GestureJudgeResult\.REJECT : GestureJudgeResult\.CONTINUE\)/);
 });
 
 test('host row: horizontal, contentMargin 0, spacing, spacingBefore, subclasses', () => {

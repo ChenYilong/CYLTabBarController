@@ -247,13 +247,17 @@ export struct CYLAnimatedItemStackView {
         .alignItems(HorizontalAlign.Center)
       }
     }
-    .width(this.model.hugsContent ? undefined : '100%')
+    // [EN] Reading `revision` here runs the root's attributes again after every model change. [CN] 在此读取 `revision`，使模型每次变化后根节点的属性重新应用。
+    .width(this.revision >= 0 && this.model.hugsContent ? undefined : '100%')
     .height(this.model.hugsContent ? undefined : '100%')
-    // [EN] Without a background action the stack takes no touches of its own, so the host row gets them (iOS adds its tap recognizer only
-    //      with one); items with an action still take theirs. Reading `revision` here runs the root's attributes again after every model
-    //      change. [CN] 没有背景动作时堆叠自身不接收触摸，由宿主行处理（iOS 仅在有背景动作时添加点击识别器）；带动作的条目仍接收自己的点击。在此读取
-    //      `revision`，使模型每次变化后根节点的属性重新应用。
-    .hitTestBehavior(this.revision >= 0 && this.model.backgroundAction !== undefined ? HitTestMode.Default : HitTestMode.None)
+    // [EN] The stack blocks what lies behind it, as an iOS view does. Without a background action its own click is refused, so the host row that
+    //      contains it gets the tap (iOS adds its tap recognizer only with one); items with an action still take theirs.
+    // [CN] 堆叠会挡住其后面的内容，与 iOS 视图一致。没有背景动作时拒绝其自身的点击，由包含它的宿主行接收（iOS 仅在有背景动作时添加点击识别器）；带动作的
+    //      条目仍接收自己的点击。
+    .hitTestBehavior(HitTestMode.Default)
+    .onGestureJudgeBegin((info: GestureInfo, event: BaseGestureEvent) =>
+      info.type === GestureControl.GestureType.CLICK && this.model.backgroundAction === undefined ?
+        GestureJudgeResult.REJECT : GestureJudgeResult.CONTINUE)
     .justifyContent(FlexAlign.Center)
     .alignItems(HorizontalAlign.Center)
     .padding({ top: this.model.contentMargin, bottom: this.model.contentMargin,

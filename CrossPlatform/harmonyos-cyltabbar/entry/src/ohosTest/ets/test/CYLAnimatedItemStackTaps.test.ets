@@ -91,6 +91,16 @@ export default function cylAnimatedItemStackTapsTest() {
       done();
     });
 
+    it('a stack over a clickable view blocks it: a tap on the empty part or on an item without an action reaches nothing behind', 0, async (done: Function) => {
+      const driver = await cylOpenScreen('testability/pages/StackTaps', 'cyl-st-counts');
+      await cylExpectGrowth(driver, 'the empty part of the stack', async () => {
+        const behind = await cylBounds(driver, 'cyl-st-behind');
+        await driver.click(behind.left + 12, behind.top + 12);
+      }, 0, 0, 0);
+      await cylExpectGrowth(driver, 'the item over the view', () => cylClick(driver, 'cyl-st-over-element'), 0, 0, 0);
+      done();
+    });
+
     it('axis horizontal set while the stack is on screen puts the second item beside the first', 0, async (done: Function) => {
       const driver = await cylOpenStack('cyl-st-on');
       const density = display.getDefaultDisplaySync().densityPixels;
