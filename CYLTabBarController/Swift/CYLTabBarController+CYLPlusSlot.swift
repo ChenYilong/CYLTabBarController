@@ -641,10 +641,9 @@ extension CYLTabBarController {
             tab.removeFromParent()
         }
         objc_setAssociatedObject(self, &CYLFoldedBadgeKeys.libraryMore, more, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
-        // [EN] As the handover above five tabs: CYL's list is empty while UIKit takes its own.
-        // [CN] 与超过五个 Tab 时的移交相同：UIKit 接收列表期间 CYL 自己的数组为空。
-        cylTabSetupStorage.cylSetViewControllersStorage(nil)
-        super.setViewControllers(shownByUIKit, animated: false)
+        // [EN] As the handover above five tabs: `viewControllers` answers UIKit's list meanwhile.
+        // [CN] 与超过五个 Tab 时的移交相同：期间 `viewControllers` 返回 UIKit 的列表。
+        cylHandToUIKit(shownByUIKit)
         cylTabSetupStorage.cylSetViewControllersStorage(all)
         // [EN] Without an app delegate UIKit asks nobody before selecting "More". [CN] 没有 App 代理时，UIKit 选中「更多」前不会询问任何对象。
         if (self as UITabBarController).delegate == nil {
@@ -669,7 +668,7 @@ extension CYLTabBarController {
             objc_setAssociatedObject(self, &CYLFoldedBadgeKeys.moreTapDelegate, nil, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
         }
         objc_setAssociatedObject(self, &CYLFoldedBadgeKeys.libraryMore, nil, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
-        super.setViewControllers(nil, animated: false)
+        cylHandToUIKit(nil)
     }
 
     /// [EN] What UIKit selects and what CYL stores when `viewController` is selected. [CN] 选中 `viewController` 时 UIKit 选中的与 CYL 记录的控制器。

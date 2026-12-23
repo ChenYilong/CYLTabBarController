@@ -692,8 +692,7 @@ extension CYLTabBarController {
                 super.selectedViewController = more
                 cylPrivate.cylSetSelectedViewControllerStorage(more)
             }
-            cylTabSetupStorage.cylSetViewControllersStorage(nil)
-            super.setViewControllers(newAll.filter { !more.folds($0) } + [more], animated: false)
+            cylHandToUIKit(newAll.filter { !more.folds($0) } + [more])
             cylTabSetupStorage.cylSetViewControllersStorage(newAll)
             cylRearmViewDidLayoutSubviewsBlockInvokeOnce()
             cylPrivate.cylSetTabBarItemAnimationViewAdded(false)

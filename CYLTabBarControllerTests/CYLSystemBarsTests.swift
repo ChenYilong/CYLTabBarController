@@ -260,7 +260,7 @@ final class CYLTabCoverAppearanceTests: XCTestCase {
 
 /// [EN] Records what `viewControllers` answers. UIKit reads the property while it takes a list of tabs.
 /// [CN] 记录 `viewControllers` 的返回值。UIKit 接收 Tab 列表时会读取该属性。
-private final class CYLTabListReads: CYLTabBarController {
+final class CYLTabListReads: CYLTabBarController {
     var reads: [[UIViewController]?]?
 
     override var viewControllers: [UIViewController]? {

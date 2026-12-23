@@ -1036,6 +1036,29 @@ final class CYLPlusSymmetryTests: XCTestCase {
         XCTAssertEqual(rows[2].subviews[1].frame.minX, CYLTabCardMetrics.titleStartNoIcon, accuracy: 0.5)
     }
 
+    /// [EN] The library "More" hands UIKit a short list, when tabs are set, set again and reordered: `viewControllers`
+    ///      must not answer nil meanwhile (`CYLTabHandOverTests`).
+    /// [CN] 库「更多」在设置、重新设置和重排 Tab 时交给 UIKit 一个较短的列表：期间 `viewControllers` 不能返回 nil
+    ///      （见 `CYLTabHandOverTests`）。
+    func testUIKitNeverReadsAnEmptyListWhileItTakesTheLibraryMore() throws {
+        let controller = try XCTUnwrap(makeController(tabCount: 8, requestedIndex: nil, symmetric: true,
+                                                      recordingReads: true) as? CYLTabListReads)
+        XCTAssertNotNil(controller.cylLibraryMore)
+        let pages = (controller.viewControllers ?? []).filter { !$0.cyl_isPlaceholder }
+        controller.reads = []
+        controller.viewControllers = pages
+        XCTAssertFalse(controller.reads?.contains { $0 == nil } ?? true, "set again")
+        // [EN] A saved order, then the app's order back: two reorders. [CN] 先应用保存的顺序，再恢复应用顺序：两次重排。
+        var stored: String? = "[\"t0\",\"t7\"]"
+        controller.cylMoreSheetState.store = CYLTabOrderStore(read: { _ in stored }, write: { stored = $1 })
+        controller.viewControllers = pages
+        let saved = controller.viewControllers
+        controller.reads = []
+        controller.resetTabOrder()
+        XCTAssertNotEqual(controller.viewControllers, saved, "the reset reorders")
+        XCTAssertFalse(controller.reads?.contains { $0 == nil } ?? true, "reorder")
+    }
+
     private func shownController() -> (CYLTabBarController, UIWindow) {
         let controller = makeController(tabCount: 3, requestedIndex: nil, symmetric: true)
         return (controller, show(controller))
@@ -1073,7 +1096,7 @@ final class CYLPlusSymmetryTests: XCTestCase {
 
     /// [EN] `symmetric` is the key's value; nil leaves the key out. [CN] `symmetric` 为该 key 的值；nil 表示不设置。
     private func makeController(tabCount: Int, requestedIndex: Int?, symmetric: Any? = false, style: String? = nil,
-                                plusPage: Bool = false, firstTitle: String = "T0", navigation: Bool = false,
+                                plusPage: Bool = false, firstTitle: String = "T0", navigation: Bool = false, recordingReads: Bool = false,
                                 plusAction: (@convention(block) (CYLPlusButton) -> Void)? = nil) -> CYLTabBarController {
         let tabs: [[String: Any]] = (0..<tabCount).map {
             [cylTabBarItemIdentifier: "t\($0)", cylTabBarItemPageIdentifier: "t\($0)",
@@ -1100,6 +1123,9 @@ final class CYLPlusSymmetryTests: XCTestCase {
         ]
         configuration[cylTabBarControllerStyleType] = style
         configuration[cylTabBarControllerPlusButtonAction] = plusAction
+        if recordingReads {
+            return CYLTabListReads(configuration: configuration)
+        }
         return CYLTabBarController(configuration: configuration)
     }
 }
