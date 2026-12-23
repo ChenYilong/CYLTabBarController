@@ -256,3 +256,7 @@ test('a labelled accessory has its own screen reader focus', () => {
 test('a title with a badge stays under a TopTrailing accessory', () => {
   assert.doesNotMatch(part('  cylTitle() {', 'private cylBadgeIsOnTitle()'), /\.zIndex\(/);
 });
+
+test('a TopTrailing accessory larger than its item keeps its centre on the corner', () => {
+  assert.match(part('  cylCornerIcon() {', 'private cylCornerPosition()'), /\.constraintSize\(this\.cylIsEmpty\(this\.accessoryImage\) \? \{ minWidth: 44, minHeight: 44 \} :\s*\{ minWidth: cylAnimatedItemAccessorySide\(this\.accessoryWidth\), minHeight: cylAnimatedItemAccessorySide\(this\.accessoryHeight\) \}\)\s*\.position\(this\.cylCornerPosition\(\)\)/);
+});

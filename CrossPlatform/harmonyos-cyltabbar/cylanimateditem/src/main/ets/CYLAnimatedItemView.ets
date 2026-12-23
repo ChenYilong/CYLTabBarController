@@ -2219,6 +2219,9 @@ export struct CYLAnimatedItemView {
         Stack() {
           this.cylAccessory()
         }
+        // [EN] At least the accessory's box, also in an item that is smaller: the accessory is centred here, so its centre stays on the corner. [CN] 即使条目更小，也至少与附件的框一样大：附件在此居中，因此其中心保持在角上。
+        .constraintSize(this.cylIsEmpty(this.accessoryImage) ? { minWidth: 44, minHeight: 44 } :
+          { minWidth: cylAnimatedItemAccessorySide(this.accessoryWidth), minHeight: cylAnimatedItemAccessorySide(this.accessoryHeight) })
         .position(this.cylCornerPosition())
       }
       if (this.cylShowsIcon() && this.cylBadge.value !== null && this.accessoryPlacement === CYLAnimatedItemAccessoryPlacement.TopTrailing) {

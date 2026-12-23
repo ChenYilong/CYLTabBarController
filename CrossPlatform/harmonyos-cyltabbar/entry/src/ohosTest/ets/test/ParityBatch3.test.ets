@@ -594,7 +594,7 @@ export default function parityBatch3Test() {
         cylExpectNear(`${id}: as high as without an accessory`, size(id)[1], none[1], 1);
       }
       // [EN] iOS: on the icon's top trailing corner, its top not above the item's. [CN] iOS：位于图标尾部上角，顶部不高于条目顶部。
-      for (const id of ['cyl-pp-c-top', 'cyl-pp-c-tall']) {
+      for (const id of ['cyl-pp-c-top', 'cyl-pp-c-tall', 'cyl-pp-c-text', 'cyl-pp-c-bare-big']) {
         const item = cylRect(id);
         const icon = cylRect(`${id}-icon`);
         const accessory = cylRect(`${id}-accessory`);

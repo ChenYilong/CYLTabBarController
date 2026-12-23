@@ -209,6 +209,15 @@ export struct ParityPlacementContent {
       })
     }
     .width(260)
+    // [EN] Bare, with a picture accessory larger than its icon. [CN] `isBare`，图片附件比图标大。
+    Column() {
+      CYLAnimatedItemView({
+        itemId: 'cyl-pp-c-bare-big', isBare: true, image: $r('app.media.home_highlight'), iconSize: 24,
+        accessoryImage: $r('app.media.home_highlight'), accessoryWidth: 40, accessoryHeight: 40,
+        accessoryPlacement: CYLAnimatedItemAccessoryPlacement.TopTrailing,
+      })
+    }
+    .width(260)
   }
 
   build() {
