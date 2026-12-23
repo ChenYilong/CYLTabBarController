@@ -394,6 +394,11 @@ test('an unselected item playing after a restart is not stopped by a new resting
   player.calls.length = 0;
   driver.update(playback({ restartToken: 1, restingProgress: 0.5 }));
   assert.deepEqual(player.calls, []);
+  // [EN] With the last-frame flag iOS stops it there (`updateSelectedAnimationFrame`). [CN] 带最后一帧标志时 iOS 会让它停在该值（`updateSelectedAnimationFrame`）。
+  driver.update(playback({ restartToken: 1, restingProgress: 0.5, showsLastFrameWhenSelected: true }));
+  player.calls.length = 0;
+  driver.update(playback({ restartToken: 1, restingProgress: 0.6, showsLastFrameWhenSelected: true }));
+  assert.deepEqual(player.calls, ['stop 0.6']);
   class NoProgress extends Recorder {
     get supportsProgress() { return false; }
   }

@@ -414,8 +414,9 @@ export class CYLAnimatedItemPlaybackDriver {
       // [EN] Turning the flag off does not start a stopped item, as iOS. [CN] 关闭该标志不会让已停住的条目重新开始，与 iOS 一致。
       CYLAnimatedItemPlaybackDriver.playSelected(player, playback);
     } else if (cylAnimatedItemClampProgress(playback.restingProgress ?? 0) !== cylAnimatedItemClampProgress(last.restingProgress ?? 0) &&
-      player.supportsProgress && !player.isPlaying &&
-      (!playback.selected || (playback.showsLastFrameWhenSelected !== true && ((playback.holdToken ?? 0) !== 0 || !player.paused)))) {
+      player.supportsProgress && (playback.selected ?
+        !player.isPlaying && playback.showsLastFrameWhenSelected !== true && ((playback.holdToken ?? 0) !== 0 || !player.paused) :
+        !player.isPlaying || playback.showsLastFrameWhenSelected === true)) {
       // [EN] A new resting progress moves what does not play, also a selected item that was stopped or has ended, as iOS.
       // [CN] 新的静止进度移动没有在播放的内容，包括已停住或播放结束的选中条目，与 iOS 一致。
       player.stopAtProgress(cylAnimatedItemClampProgress(playback.restingProgress ?? 0));
