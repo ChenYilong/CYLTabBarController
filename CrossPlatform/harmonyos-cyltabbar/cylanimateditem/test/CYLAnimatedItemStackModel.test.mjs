@@ -315,6 +315,9 @@ test('a view key stays through changes of the stack and is per item instance', (
   const third = new CYLAnimatedItemStackItem('third');
   stack.append(third);
   assert.deepEqual(keys().slice(0, 2), [a, b], 'after an append');
+  stack.move(third, 0);
+  assert.deepEqual(keys().slice(1), [a, b], 'after a reorder');
+  stack.move(third, 2);
   stack.remove(second);
   assert.equal(keys()[0], a, 'after a removal');
   assert.equal(keys().length, 2);
