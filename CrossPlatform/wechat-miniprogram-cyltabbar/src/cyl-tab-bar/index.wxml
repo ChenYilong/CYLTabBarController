@@ -3,14 +3,14 @@
   <view
     wx:for="{{cylSlots}}"
     wx:key="key"
-    class="cyl-tab {{item.selected ? 'cyl-selected' : ''}} {{item.isPlusButton ? 'cyl-plus-slot' : ''}}"
+    class="cyl-tab {{item.selected ? 'cyl-selected' : ''}} {{item.isPlusButton ? 'cyl-plus-slot' : ''}} {{item.isMore ? 'cyl-more-slot' : ''}}"
     style="{{item.itemStyle}}"
     data-key="{{item.key}}"
     id="{{item.accessibilityIdentifier}}"
     bindtap="cylOnTap"
     bindtouchstart="cylOnTouchStart"
     bindtouchend="cylOnTouchEnd"
-    bindtouchcancel="cylOnTouchEnd"
+    bindtouchcancel="cylOnTouchCancel"
     bindtouchmove="cylOnTouchEnd"
     aria-role="{{item.isPlusButton ? 'button' : 'tab'}}"
     aria-label="{{item.accessibilityLabel}}"
@@ -31,6 +31,19 @@
           <text class="cyl-title" style="{{item.titleStyle}}" aria-hidden="true">{{item.title}}</text>
           <cyl-badge wx:if="{{item.badgeOnTitle}}" class="{{item.badge.isDot ? 'cyl-plus-badge-dot' : 'cyl-plus-badge'}}" variant="plus" dot="{{item.badge.isDot}}" value-text="{{item.badge.text}}" style-text="{{item.badge.style}}" class-text="{{item.badge.className}}" aria-hidden="true" />
         </view>
+      </view>
+    </block>
+    <block wx:elif="{{item.isMore}}">
+      <!-- [EN] "More" (PlusButton symmetry): the last item when tabs fold, drawn as a tab with three dots; a tap opens the popup below. [CN] 「More」（PlusButton 对称）：Tab 折叠时的最后一项，绘制为带三个点的 Tab；点击打开下面的弹层。 -->
+      <cyl-glass-lens wx:if="{{item.selected && cylStyleType === 'liquidGlass'}}" class="cyl-more-lens" is-dark="{{cylIsDark}}" lens-style="{{cylGlassLensStyle}}" animated="{{cylLensAnimated}}" aria-hidden="true" />
+      <view class="cyl-more-content" aria-hidden="true">
+        <view class="cyl-more-icon">
+          <view class="cyl-more-dot" style="{{item.dotStyle}}"></view>
+          <view class="cyl-more-dot" style="{{item.dotStyle}}"></view>
+          <view class="cyl-more-dot" style="{{item.dotStyle}}"></view>
+          <view wx:if="{{item.showsDot}}" class="cyl-more-badge-dot"></view>
+        </view>
+        <text class="cyl-title" style="{{item.titleStyle}}">{{item.title}}</text>
       </view>
     </block>
     <block wx:else>
@@ -89,3 +102,25 @@
     </block>
   </view>
 </view>
+<!-- [EN] The popup of "More": a mask and a list of the folded tabs (icon, title, badge), above the bar. A sibling of the bar, not inside it: the glass bar's backdrop-filter would make a fixed child sit relative to the bar. Closed by the mask, a choice, any other tap and a page change. [CN] 「More」的弹层：遮罩与折叠 Tab 的列表（图标、标题、角标），位于 TabBar 之上。与 TabBar 同级而不在其内部：玻璃 TabBar 的 backdrop-filter 会使 fixed 子元素相对 TabBar 定位。点击遮罩、选择某一行、点击其他项、页面切换时关闭。 -->
+<block wx:if="{{cylMoreOpen && !tabBarHidden}}">
+  <view class="cyl-more-mask" bindtap="cylCloseMore" aria-hidden="true"></view>
+  <view class="cyl-more-panel {{cylStyleType === 'liquidGlass' ? 'cyl-more-glass' : ''}} {{cylIsDark ? 'cyl-dark' : ''}}" style="{{cylMoreStyle}}" aria-role="tablist">
+    <view
+      wx:for="{{cylMoreRows}}"
+      wx:key="key"
+      class="cyl-more-row {{item.selected ? 'cyl-selected' : ''}}"
+      data-key="{{item.key}}"
+      id="{{item.accessibilityIdentifier}}"
+      bindtap="cylOnMoreTap"
+      aria-role="tab"
+      aria-label="{{item.accessibilityLabel}}"
+      aria-selected="{{item.selected}}"
+    >
+      <image wx:if="{{item.image}}" class="cyl-more-row-image" src="{{item.image}}" mode="aspectFit" aria-hidden="true" />
+      <text class="cyl-more-row-title" style="{{item.titleStyle}}" aria-hidden="true">{{item.title}}</text>
+      <text wx:if="{{item.badge}}" class="cyl-more-row-badge" style="{{item.badgeStyle}}" aria-hidden="true">{{item.badge}}</text>
+      <view wx:if="{{item.showsDot}}" class="cyl-more-row-dot" style="{{item.badgeStyle}}" aria-hidden="true"></view>
+    </view>
+  </view>
+</block>

@@ -1,0 +1,201 @@
+{
+  "madeFrom": "272a6abf1 (src/cyl-tab-bar/cyl_configuration.js and index.js at the base, before the symmetry change)",
+  "how": "git archive 272a6abf1 CrossPlatform/wechat-miniprogram-cyltabbar/src, then a script that calls cylReadConfiguration (index) and renders the component in the fake runtime (bar). requestedIndex values as in docs/PlusButton-Symmetry-Cases.json: absent, first 0, middle floor(n/2), last n, beyond n+1, negative -1. The plus page does not change the index (checked in the script).",
+  "index": {
+    "0": {
+      "absent": 0,
+      "first": 0,
+      "middle": 0,
+      "last": 0,
+      "beyond": 0,
+      "negative": 0
+    },
+    "1": {
+      "absent": 0,
+      "first": 0,
+      "middle": 0,
+      "last": 1,
+      "beyond": 0,
+      "negative": 0
+    },
+    "2": {
+      "absent": 1,
+      "first": 0,
+      "middle": 1,
+      "last": 2,
+      "beyond": 1,
+      "negative": 1
+    },
+    "3": {
+      "absent": 1,
+      "first": 0,
+      "middle": 1,
+      "last": 3,
+      "beyond": 1,
+      "negative": 1
+    },
+    "4": {
+      "absent": 2,
+      "first": 0,
+      "middle": 2,
+      "last": 4,
+      "beyond": 2,
+      "negative": 2
+    },
+    "5": {
+      "absent": 2,
+      "first": 0,
+      "middle": 2,
+      "last": 5,
+      "beyond": 2,
+      "negative": 2
+    },
+    "6": {
+      "absent": 3,
+      "first": 0,
+      "middle": 3,
+      "last": 6,
+      "beyond": 3,
+      "negative": 3
+    },
+    "7": {
+      "absent": 3,
+      "first": 0,
+      "middle": 3,
+      "last": 7,
+      "beyond": 3,
+      "negative": 3
+    },
+    "8": {
+      "absent": 4,
+      "first": 0,
+      "middle": 4,
+      "last": 8,
+      "beyond": 4,
+      "negative": 4
+    }
+  },
+  "bar": [
+    {
+      "n": 5,
+      "requestedIndex": 3,
+      "hidden": [],
+      "keys": [
+        "t0",
+        "t1",
+        "t2",
+        "plus",
+        "t3",
+        "t4"
+      ]
+    },
+    {
+      "n": 5,
+      "requestedIndex": 3,
+      "hidden": [
+        "t1"
+      ],
+      "keys": [
+        "t0",
+        "t2",
+        "plus",
+        "t3",
+        "t4"
+      ]
+    },
+    {
+      "n": 5,
+      "requestedIndex": 1,
+      "hidden": [
+        "t0",
+        "t4"
+      ],
+      "keys": [
+        "plus",
+        "t1",
+        "t2",
+        "t3"
+      ]
+    },
+    {
+      "n": 4,
+      "requestedIndex": 2,
+      "hidden": [],
+      "keys": [
+        "t0",
+        "t1",
+        "plus",
+        "t2",
+        "t3"
+      ]
+    },
+    {
+      "n": 4,
+      "requestedIndex": 0,
+      "hidden": [
+        "t3"
+      ],
+      "keys": [
+        "plus",
+        "t0",
+        "t1",
+        "t2"
+      ]
+    },
+    {
+      "n": 3,
+      "requestedIndex": 3,
+      "hidden": [],
+      "keys": [
+        "t0",
+        "t1",
+        "t2",
+        "plus"
+      ]
+    },
+    {
+      "n": 6,
+      "requestedIndex": null,
+      "hidden": [],
+      "keys": [
+        "t0",
+        "t1",
+        "t2",
+        "plus",
+        "t3",
+        "t4",
+        "t5"
+      ]
+    },
+    {
+      "n": 6,
+      "requestedIndex": null,
+      "hidden": [
+        "t2"
+      ],
+      "keys": [
+        "t0",
+        "t1",
+        "plus",
+        "t3",
+        "t4",
+        "t5"
+      ]
+    },
+    {
+      "n": 7,
+      "requestedIndex": 1,
+      "hidden": [],
+      "keys": [
+        "t0",
+        "plus",
+        "t1",
+        "t2",
+        "t3",
+        "t4",
+        "t5",
+        "t6"
+      ]
+    }
+  ]
+}

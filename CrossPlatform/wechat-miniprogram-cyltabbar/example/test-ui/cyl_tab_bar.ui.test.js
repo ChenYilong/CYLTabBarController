@@ -55,6 +55,7 @@ function cylTabBar() {
     return {
       route: pages[pages.length - 1].route,
       slots: bar.data.cylSlots.map((slot) => ({ key: slot.key, selected: Boolean(slot.selected), isPlusButton: Boolean(slot.isPlusButton) })),
+      moreRows: (bar.data.cylMoreRows || []).map((row) => row.key),
       itemStyle: bar.data.cylItemStyle,
       styleType: bar.data.cylStyleType,
       glassLensStyle: bar.data.cylGlassLensStyle,
@@ -427,13 +428,16 @@ test('hiddenIdentifiers leaves a tab out of every bar, and tabBarHidden hides on
   try {
     await cylSetState({ hiddenIdentifiers: ['city'] });
     let bar = await cylTabBar();
-    assert.deepEqual(bar.slots.filter((slot) => !slot.isPlusButton).map((slot) => slot.key), ['home', 'message', 'CYLMineViewController']);
+    // [EN] Three tabs are odd: PlusButton symmetry (the default) shows Home, the plus button and "More" with the other two. [CN] 三个 Tab 是奇数：PlusButton 对称（默认）显示首页、PlusButton 与装有另两个 Tab 的「More」。
+    assert.deepEqual(bar.slots.filter((slot) => !slot.isPlusButton).map((slot) => slot.key), ['home', 'cyl-more']);
+    assert.deepEqual(bar.moreRows, ['message', 'CYLMineViewController']);
     assert.equal(bar.slots.filter((slot) => slot.isPlusButton).length, 1, 'the plus button stays');
     assert.deepEqual(bar.slots.filter((slot) => slot.selected).map((slot) => slot.key), ['home']);
     // [EN] A hidden selected tab falls back to the first shown one. [CN] 被隐藏的选中 Tab 回退到第一个显示的 Tab。
     await cylSetState({ hiddenIdentifiers: ['home'] });
     bar = await cylTabBar();
     assert.deepEqual(bar.slots.filter((slot) => slot.selected).map((slot) => slot.key), ['city']);
+    assert.deepEqual(bar.moreRows, ['message', 'CYLMineViewController']);
     await cylSetState({ hiddenIdentifiers: [] });
     bar = await cylTabBar();
     assert.deepEqual(bar.slots.filter((slot) => !slot.isPlusButton).map((slot) => slot.key), ['home', 'city', 'message', 'CYLMineViewController']);
@@ -1117,4 +1121,53 @@ test('the language row: five languages and Follow system, Arabic right to left (
   current = await choose(null);
   assert.match(current.title, /^🌐 /, 'follows WeChat again');
   await cylClearDecoration();
+});
+
+/**
+ * [EN] The plus button against the bar's centre in pixels (docs/PlusButton-Symmetry.md "Centering": within 1 px), with the example's
+ *      titles and with long titles that cannot break (a slot may not widen for its title), with and without a "More". Not run here
+ *      (needs the example's npm packages); the same measurement ran on the package's component in the DevTools simulator.
+ * [CN] PlusButton 与 TabBar 中心的像素差（docs/PlusButton-Symmetry.md「Centering」：不超过 1 px），分别使用示例的标题和无法折行的长标题，
+ *      带与不带「More」。此处未运行（需要示例的 npm 包）；同样的测量已在开发者工具模拟器中对包内组件运行。
+ */
+test('the plus button is at the bar centre within 1 px, also with long titles and with a More (docs/PlusButton-Symmetry.md Centering)', async () => {
+  await miniProgram.switchTab('/pages/home/index');
+  await cylSleep(CYL_SETTLE_MS);
+  const measure = () => miniProgram.evaluate(() => new Promise((resolve) => {
+    const pages = getCurrentPages();
+    const bar = pages[pages.length - 1].getTabBar().selectComponent('#cyl-tab-bar');
+    setTimeout(() => {
+      bar.createSelectorQuery().select('.cyl-tab-bar').boundingClientRect().selectAll('.cyl-tab').boundingClientRect()
+        .select('.cyl-plus-button').boundingClientRect().exec((result) => {
+          const widths = result[1].map((rect) => rect.right - rect.left);
+          resolve({
+            offset: Math.abs((result[2].left + result[2].right) / 2 - (result[0].left + result[0].right) / 2),
+            spread: Math.max(...widths) - Math.min(...widths),
+          });
+        });
+    }, 600);
+  }));
+  const longTitles = () => miniProgram.evaluate(() => {
+    const pages = getCurrentPages();
+    const bar = pages[pages.length - 1].getTabBar().selectComponent('#cyl-tab-bar');
+    const configuration = JSON.parse(JSON.stringify(bar.data.configuration));
+    configuration.CYLTabBarControllerTabBarItemsAttributes.forEach((item, index) => {
+      item.CYLTabBarItemTitle = ['Notifications', 'Internationalization', 'Subscriptions'][index % 3];
+    });
+    bar.setData({ configuration });
+  });
+  for (const hidden of [[], ['CYLDiscoverViewController']]) {
+    await miniProgram.evaluate((identifiers) => {
+      const pages = getCurrentPages();
+      pages[pages.length - 1].getTabBar().selectComponent('#cyl-tab-bar').cylSetHiddenIdentifiers(identifiers);
+    }, hidden);
+    await cylSleep(CYL_SETTLE_MS);
+    const plain = await measure();
+    assert.ok(plain.offset <= 1 && plain.spread <= 1, `centred with the example's titles, hidden ${hidden}: ${JSON.stringify(plain)}`);
+    await longTitles();
+    const long = await measure();
+    assert.ok(long.offset <= 1 && long.spread <= 1, `centred with long titles, hidden ${hidden}: ${JSON.stringify(long)}`);
+  }
+  await miniProgram.reLaunch('/pages/home/index');
+  await cylSleep(CYL_SETTLE_MS * 2);
 });

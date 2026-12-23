@@ -63,6 +63,16 @@ Properties: `tabBarHeight` (px; the default, 0, is 48 px, the WeChat native tab 
 `cylShowBadge`, `cylClearBadge`, `cylSetThemeIdentifier`, `cylThemeIdentifiers`, `cylPlayLottie`,
 `cylSelectAdjacent`, `cylSetItemStyle`, `cylSetGlassLensStyle`, `cylTabBarPlayAll`, `cylSetAnimationSpeed`, `cylSetAnimationLoop`, `cylSetHiddenIdentifiers` (property `hiddenIdentifiers`: tabs or the plus button left out of the bar, e.g. by user role), `cylSetTabBarHidden` (property `tabBarHidden`: hides the bar of one page). Page behavior for swiping between tabs: `cyl-tab-bar-controller-miniprogram/cyl-tab-bar/cyl_swipe_behavior`.
 
+**PlusButton symmetry (key `CYLPlusButtonKeepsItemsSymmetric`, default true, also for an invalid value).** With a plus button, from two tabs on, the bar keeps
+the same number of items on both sides of it, and no `CYLPlusButtonIndexInTabBar` acts. When the tabs do not fit in pairs, the
+extra tabs fold into a "More" item, the last item of the bar: three tabs show one tab, the plus button and "More" with two tabs;
+five tabs show two tabs, the plus button, one tab and "More" with two. "More" counts as one item, is drawn selected while a folded tab is
+selected, shows a dot while a folded tab has a badge, and opens a popup that lists the folded tabs (icon, title, badge); choosing a row
+emits the same `select`, `reselect` or `loginrequired` event as a tap on that tab, so the app switches pages as it does for any tab.
+Its title is `strings["More"]`, else "More". A folded tab keeps the `selectedIndex` and the event `index` it would have unfolded (its position
+in the tab order, the plus button counted); selecting by `selectedIndex` reaches it too. Set the key to false to get the previous release's layout: every tab shown, the
+custom index when valid, no "More". Without a plus button nothing changes. The layout functions are in `cyl-tab-bar/cyl_plus_layout.js`.
+
 ## The icon + title component: `cyl-animated-item`
 
 `src/cyl-animated-item/` is the icon + title view other repositories reuse (the counterpart of iOS and Android

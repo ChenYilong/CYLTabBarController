@@ -29,6 +29,7 @@ const cylDemoList = require('../../shared/demo_list');
 const { cylHomeAction, CYL_TAP_STEPS, CYL_SOUND_STEPS } = require('../../utils/cyl_home_actions');
 const cylTeardown = require('../../utils/cyl_demo_teardown');
 const { cylSectionIsTags, cylTagConfiguration } = require('../../utils/cyl_demo_tags');
+const { cylNextTabKey, cylDemoSelection } = require('../../utils/cyl_next_tab');
 const { CYL_DEMO_SKINS, cylEffectiveSkin, cylSkinSummary, cylSkinPreview } = require('../../utils/cyl_demo_skins');
 
 // [EN] UIColor.cyl_randomColor. [CN] 随机颜色。
@@ -70,11 +71,6 @@ function cylListText(text) {
  */
 function cylFill(text, values) {
   return text.replace(/\{(\w+)\}/g, (match, name) => (values[name] !== undefined ? String(values[name]) : '—'));
-}
-
-/** [EN] A tab bar slot's title, '-' without one. [CN] TabBar 槽位的标题，没有时为 '-'。 */
-function cylSlotTitle(slot) {
-  return (slot.item ? slot.item.title : slot.title) || '-';
 }
 
 /** [EN] A row's accessory: a check mark for the switches in `on`, else the list's own. [CN] 行的附件：`on` 中的开关显示勾选状态，否则使用列表自身的。 */
@@ -119,8 +115,8 @@ Component({
         .includes(item.CYLTabBarItemIdentifier)).map((item) => this.t(item.CYLTabBarItemTitle));
       const bar = this.cyl_tabBar();
       const slots = bar ? bar.data.cylSlots : [];
-      const selectedIndex = slots.findIndex((slot) => slot.selected);
-      const tabIndex = slots.filter((slot) => !slot.isPlusButton).findIndex((slot) => slot.selected);
+      // [EN] Item 28: the bar's own `selectedIndex` (the position in the tab order, the plus button counted, also for a tab folded into "More"). [CN] 第 28 项：TabBar 自己的 `selectedIndex`（Tab 顺序中的位置，PlusButton 计入，折叠进「More」的 Tab 也适用）。
+      const selection = cylDemoSelection(slots, bar ? bar.data.selectedIndex : -1);
       return {
         titleOffset: offset ? `(${Number(offset[1])}, ${Number(offset[2])})` : '(0, 0)',
         // [EN] Item 14: the standardAppearance theme's name. [CN] 第 14 项：standardAppearance 主题名。
@@ -139,9 +135,9 @@ Component({
         // [EN] Item 33: the names of the current steps. [CN] 第 33 项：当前步骤的名字。
         tapAnimation: this.t(CYL_TAP_STEPS[state.overrides?.cylDemoTapStep || 0].name),
         tapSound: this.t(CYL_SOUND_STEPS[state.overrides?.cylDemoSoundStep || 0].name),
-        indexWithoutPlus: tabIndex < 0 ? '-' : tabIndex,
-        selectedIndex: selectedIndex < 0 ? '-' : selectedIndex,
-        selectedTitle: selectedIndex < 0 ? '-' : cylSlotTitle(slots[selectedIndex]),
+        indexWithoutPlus: selection.indexWithoutPlus,
+        selectedIndex: selection.selectedIndex,
+        selectedTitle: selection.title,
       };
     },
 
@@ -431,10 +427,7 @@ Component({
           if (!bar) {
             return;
           }
-          const tabs = bar.data.cylSlots.filter((slot) => !slot.isPlusButton);
-          const current = tabs.findIndex((slot) => slot.selected);
-          const next = tabs[current < 0 ? 0 : (current + 1) % tabs.length];
-          bar.cylOnTap({ currentTarget: { dataset: { key: next.key } } });
+          bar.cylOnTap({ currentTarget: { dataset: { key: cylNextTabKey(bar.data.cylSlots) } } });
         },
         gallery: () => wx.navigateTo({ url: '/pages/glass/index' }),
         releaseTabBar: () => this.cyl_releaseTabBars(),

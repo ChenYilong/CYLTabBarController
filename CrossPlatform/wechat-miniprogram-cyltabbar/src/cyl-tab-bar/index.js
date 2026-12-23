@@ -12,6 +12,7 @@
  *      `cylSetThemeIdentifier`、`cylSetHiddenIdentifiers`、`cylSetTabBarHidden`。
  */
 const { cylReadConfiguration } = require('./cyl_configuration');
+const { resolvePlusLayout, CYL_MINIPROGRAM_STYLE_ROW } = require('./cyl_plus_layout');
 const { cylBadgeAnimationClass } = require('./cyl_debug');
 const { cylBadgeBoxStyle, cylBadgeParseAttributes } = require('../cyl-badge/cyl_badge_model');
 const { cylTabBarItemStyle, cylTabBarItemStyleForStyleType, cylGlassLensStyle } = require('./cyl_tab_bar_item_style');
@@ -181,6 +182,32 @@ function cylHideItems(model, hidden) {
   model.items = model.items.filter((item) => !hidden.includes(item.identifier));
 }
 
+/**
+ * [EN] PlusButton symmetry (docs/PlusButton-Symmetry.md): with a plus button whose `CYLPlusButtonKeepsItemsSymmetric` is true (the default) the
+ *      plus button's index comes from the layout of the shown tabs (cyl_plus_layout.js), never from the custom index, and tabs that do not fit
+ *      in pairs fold into "More". `model.items` keeps every tab in the app's order; `model.visibleCount` of them are drawn, the rest are
+ *      folded, and `model.more` ({key}) is the "More" slot, last in the bar. With false, or without a plus button, nothing folds and the
+ *      plus button's index is the previous release's (the reader's, after `cylHideItems`).
+ * [CN] PlusButton 对称（docs/PlusButton-Symmetry.md）：PlusButton 的 `CYLPlusButtonKeepsItemsSymmetric` 为 true（默认）时，PlusButton 的索引
+ *      来自显示 Tab 的布局（cyl_plus_layout.js），不再取自自定义索引，凑不成对的 Tab 折叠进「More」。`model.items` 按 App 的顺序保留所有 Tab；
+ *      其中 `model.visibleCount` 个被绘制，其余折叠，`model.more`（{key}）是「More」槽位，位于 TabBar 最后。为 false 或没有 PlusButton 时不折叠，
+ *      PlusButton 的索引与上一个版本相同（读取器的结果，经过 `cylHideItems`）。
+ */
+function cylFoldItems(model) {
+  model.visibleCount = model.items.length;
+  model.more = null;
+  const plus = model.plusButton;
+  if (!plus || !plus.keepsItemsSymmetric) {
+    return;
+  }
+  const result = resolvePlusLayout(model.items.length, CYL_MINIPROGRAM_STYLE_ROW, plus.hasPage, undefined, true);
+  plus.index = result.plusIndex;
+  if (result.more.length > 0) {
+    model.visibleCount = result.visible.length;
+    model.more = { key: '' };
+  }
+}
+
 /** [EN] The first tab's key, '' without tabs. [CN] 第一个 Tab 的 key，没有 Tab 时为 ''。 */
 function cylFirstIdentifier(model) {
   return model.items[0] ? model.items[0].key : '';
@@ -216,16 +243,31 @@ function cylAssignKeys(model) {
   });
   if (plus && !plus.key) {
     plus.key = unique(plus.identifier || 'cyl-plus-button', position);
+    position += 1;
+  }
+  if (model.more) {
+    model.more.key = unique('cyl-more', position);
   }
 }
 
-/** [EN] The keys in bar order, the plus button's at its place. [CN] 按 TabBar 顺序排列的 key，PlusButton 在其位置。 */
-function cylSlotKeys(model) {
+/**
+ * [EN] Every tab and the plus button in the app's order, the plus button at its place and the folded tabs after the shown ones: the keys a
+ *      selection can name, and a tab's `index` in events. Without folding it is the bar's slots.
+ * [CN] 按 App 的顺序排列的所有 Tab 与 PlusButton，PlusButton 在其位置，折叠的 Tab 在显示的 Tab 之后：选中项可以使用的 key，也是事件中 Tab 的
+ *      `index`。没有折叠时就是 TabBar 的槽位。
+ */
+function cylTabOrder(model) {
   const keys = model.items.map((item) => item.key);
   if (model.plusButton) {
     keys.splice(Math.min(model.plusButton.index, keys.length), 0, model.plusButton.key);
   }
   return keys;
+}
+
+
+/** [EN] Whether the tab with this key is folded into "More". [CN] 该 key 的 Tab 是否已折叠进「More」。 */
+function cylIsFolded(model, key) {
+  return model.items.slice(model.visibleCount).some((item) => item.key === key);
 }
 
 /** [EN] The key of the tab (or plus button) with this identifier, '' without one. [CN] 该标识的 Tab（或 PlusButton）的 key，没有时为 ''。 */
@@ -395,8 +437,10 @@ Component({
     selectedIdentifier: { type: String, value: '' },
     /**
      * [EN] The position of the selected tab, the plus button counted (iOS selectedIndex); -1 leaves the selection to
-     *      `selectedIdentifier`. Wins when it changes.
-     * [CN] 选中 Tab 的位置，PlusButton 也计入（iOS selectedIndex）；-1 表示由 `selectedIdentifier` 决定。变化时优先。
+     *      `selectedIdentifier`. A tab folded into "More" (PlusButton symmetry) keeps the position it would have unfolded, the same as the
+     *      `index` of its events. Wins when it changes.
+     * [CN] 选中 Tab 的位置，PlusButton 也计入（iOS selectedIndex）；-1 表示由 `selectedIdentifier` 决定。折叠进「More」（PlusButton 对称）的 Tab
+     *      保持其未折叠时的位置，与其事件的 `index` 相同。变化时优先。
      */
     selectedIndex: { type: Number, value: -1 },
     /**
@@ -430,6 +474,10 @@ Component({
 
   data: {
     cylSlots: [],
+    // [EN] The popup of "More": open or not, the folded tabs it lists, and the bar height variable it sits on. [CN] 「More」的弹层：是否打开、其中列出的折叠 Tab，以及它所依附的 TabBar 高度变量。
+    cylMoreOpen: false,
+    cylMoreRows: [],
+    cylMoreStyle: '',
     cylStyleType: 'default',
     cylItemStyle: 'flat',
     cylGlassLensStyle: 'regular',
@@ -454,6 +502,14 @@ Component({
       }
       this.cylRender();
     },
+    // [EN] A hidden bar takes the popup of "More" with it, whether the app set the property or called cylSetTabBarHidden; showing the bar
+    //      again must not bring the popup back. [CN] 隐藏的 TabBar 连同「More」的弹层一起隐藏，无论 App 设置属性还是调用 cylSetTabBarHidden；
+    //      再次显示 TabBar 时弹层不能重新出现。
+    tabBarHidden(hidden) {
+      if (hidden) {
+        this.cylCloseMore();
+      }
+    },
   },
 
   pageLifetimes: {
@@ -467,6 +523,13 @@ Component({
       if (recent && recent !== this.cylSelectedKey) {
         this.cylSelect(recent);
       }
+    },
+    /**
+     * [EN] The page goes away (another tab, a pushed page): its bar's popup closes.
+     * [CN] 页面离开（切换到其他 Tab、打开新页面）：其 TabBar 的弹层关闭。
+     */
+    hide() {
+      this.cylCloseMore();
     },
     /**
      * [EN] A page resize (rotation, a resizable window) reaches the lifecycle library: `viewWillTransition` with the new size.
@@ -581,6 +644,7 @@ Component({
       if (hidden.length > 0) {
         cylHideItems(model, hidden);
       }
+      cylFoldItems(model);
       cylAssignKeys(model);
       this.cylModel = model;
       const recent = this.cylRendered ? '' : cylRecentSelection(model.context || '');
@@ -590,19 +654,19 @@ Component({
       //      changed since the last render.
       // [CN] TabBar 的首次渲染跟随刚被点击的 Tab，并把它保存为自己的选中项。选中项以 key（实质是位置）保存；`selectedIndex` 与
       //      `selectedIdentifier` 自上次渲染以来变化时，在这里转换。
-      const slotKeys = cylSlotKeys(model);
-      const requested = this.cylRequestedKey(model, recent, slotKeys);
+      const order = cylTabOrder(model);
+      const requested = this.cylRequestedKey(model, recent, order);
       // [EN] A bar rendered before its configuration arrives (the example's custom-tab-bar passes {} first) has no tabs to
       //      choose from: it keeps the requested key, so the render with the real configuration still draws the tapped
       //      tab, not the first one for a frame.
       // [CN] 配置到达之前就渲染的 TabBar（示例的 custom-tab-bar 先传入 {}）没有可选的 Tab：保留所请求的 key，这样带真实配置的
       //      渲染仍然绘制被点击的 Tab，而不是先闪现第一个 Tab。
-      const selected = slotKeys.includes(requested) || slotKeys.length === 0 ? requested : cylFirstIdentifier(model);
+      const selected = order.includes(requested) || order.length === 0 ? requested : cylFirstIdentifier(model);
       // [EN] A selection that changes here (first render, a parent property) is not a tap on this instance: no lens spring-in.
       // [CN] 在这里发生变化的选中项（首次渲染、父组件属性）不是本实例上的点击：透镜不弹入。
       const lensPatch = selected === this.cylSelectedKey ? {} : { cylLensAnimated: false };
       this.cylSelectedKey = selected;
-      const slots = this.cylBuildSlots(model, selected);
+      const bar = this.cylBarData(model, selected);
       // [EN] One enum for the bar and its items: the item style decides the glass capsule too.
       // [CN] TabBar 与 Item 共用一个枚举：Item 样式同时决定玻璃胶囊。
       const itemStyle = this.cylTabBarItemStyle(model);
@@ -610,7 +674,10 @@ Component({
       this.cylWriteData(this.cylChangedData({
         ...this.cylSelectionMirror(model, selected),
         ...lensPatch,
-        cylSlots: slots,
+        ...bar,
+        // [EN] A "More" that is gone (tabs added or hidden, the key turned off) takes its popup with it. [CN] 不再存在的「More」连同其弹层一起消失（Tab 增减或隐藏、键被关闭）。
+        ...(model.more ? {} : { cylMoreOpen: false }),
+        cylMoreStyle: itemStyle === 'liquidGlass' ? '' : `--cyl-bar-height: ${cylBarHeight(this.data.tabBarHeight)}px;`,
         cylItemStyle: itemStyle,
         cylGlassLensStyle: cylGlassLensStyle(this.cylRequestedGlassLensStyle !== undefined
           ? this.cylRequestedGlassLensStyle : this.data.glassLensStyle),
@@ -629,11 +696,14 @@ Component({
 
     /** [EN] Render data of every slot in order, the plus button included. [CN] 按顺序生成所有槽位（含 PlusButton）的渲染数据。 */
     cylBuildSlots(model, selected) {
-      const slots = model.items.map((item) => this.cylSlot(item, selected));
+      const slots = model.items.slice(0, model.visibleCount).map((item) => this.cylSlot(item, selected));
       if (model.plusButton) {
         slots.splice(model.plusButton.index, 0, this.cylPlusSlot(model.plusButton, selected,
           this.cylTabBarItemStyle(model) === 'liquidGlass' ? CYL_LIQUID_GLASS_BAR_HEIGHT : cylBarHeight(this.data.tabBarHeight),
           cylTitleLine(slots)));
+      }
+      if (model.more) {
+        slots.push(this.cylMoreSlot(model, selected));
       }
       slots.forEach((slot, index) => {
         if (slot.item) {
@@ -641,6 +711,67 @@ Component({
         }
       });
       return slots;
+    },
+
+    /**
+     * [EN] The bar's slots and the rows of the "More" popup for this selection (the two always change together).
+     * [CN] 本次选中状态下 TabBar 的槽位与「More」弹层的行（两者总是一起变化）。
+     */
+    cylBarData(model, selected) {
+      const slots = this.cylBuildSlots(model, selected);
+      const more = slots.find((slot) => slot.isMore);
+      return { cylSlots: slots, cylMoreRows: more ? more.rows : [] };
+    },
+
+    /**
+     * [EN] The "More" slot of a bar whose tabs fold (PlusButton symmetry): the last slot, one item. Selected while a folded tab is selected,
+     *      a dot while any folded tab has a badge, and the folded tabs as `rows` for the popup. The title is "More" from the localization
+     *      table of the configuration (`strings`). It is drawn in the first tab's colors, with three dots as its icon.
+     * [CN] TabBar 的 Tab 折叠时（PlusButton 对称）的「More」槽位：最后一个槽位，算一项。折叠的 Tab 被选中时为选中状态，任一折叠 Tab 有角标时
+     *      显示红点，折叠的 Tab 以 `rows` 提供给弹层。标题为配置本地化表（`strings`）中的「More」。使用第一个 Tab 的颜色，图标为三个点。
+     */
+    cylMoreSlot(model, selectedKey) {
+      const rows = model.items.slice(model.visibleCount).map((item) => this.cylMoreRow(item, selectedKey));
+      const selected = rows.some((row) => row.selected);
+      const strings = this.data.strings;
+      const title = (strings && strings.More) || 'More';
+      const first = model.items[0];
+      const color = first ? (selected ? first.selectedTitleColor : first.titleColor) : '';
+      return {
+        key: model.more.key,
+        isPlusButton: false,
+        isMore: true,
+        selected,
+        title,
+        titleStyle: cylDeclaration('color', color),
+        dotStyle: cylDeclaration('background-color', color),
+        showsDot: rows.some((row) => row.badge !== '' || row.showsDot),
+        rows,
+        accessibilityLabel: title,
+        accessibilityIdentifier: model.more.key,
+      };
+    },
+
+    /**
+     * [EN] One folded tab as a row of the "More" popup: icon, title, badge and the labels of the bar's own tab.
+     * [CN] 一个折叠的 Tab，作为「More」弹层中的一行：图标、标题、角标，以及 TabBar 中该 Tab 的标签。
+     */
+    cylMoreRow(item, selectedKey) {
+      const selected = item.key === selectedKey;
+      const badge = cylBadgeText(this.cylBadges[item.identifier]);
+      const isDot = badge === '•';
+      return {
+        key: item.key,
+        selected,
+        title: selected ? item.selectedTitle : item.title,
+        image: cylSlotImage(item, selected),
+        titleStyle: cylDeclaration('color', selected ? item.selectedTitleColor : item.titleColor),
+        badge: isDot ? '' : badge,
+        showsDot: isDot,
+        badgeStyle: cylDeclaration('background-color', this.cylBadgeItem(item.identifier, isDot).color),
+        accessibilityLabel: cylSpokenLabel(item.accessibilityLabel, badge, this.cylBadgeAttributes[item.identifier]),
+        accessibilityIdentifier: item.accessibilityIdentifier,
+      };
     },
 
     /**
@@ -677,11 +808,11 @@ Component({
      *      `selectedIdentifier`, else the current selection.
      * [CN] 渲染所请求的 key：刚被点击的 Tab，否则是变化了的 `selectedIndex`，再否则是变化了的 `selectedIdentifier`，最后是当前选中项。
      */
-    cylRequestedKey(model, recent, slotKeys) {
+    cylRequestedKey(model, recent, order) {
       const indexSet = this.data.selectedIndex;
       let requested = recent;
-      if (!requested && indexSet >= 0 && indexSet !== this.cylIndexMirror && slotKeys[indexSet]) {
-        requested = slotKeys[indexSet];
+      if (!requested && indexSet >= 0 && indexSet !== this.cylIndexMirror && order[indexSet]) {
+        requested = order[indexSet];
       }
       if (!requested && this.data.selectedIdentifier !== this.cylIdentifierMirror) {
         requested = cylKeyOfIdentifier(model, this.data.selectedIdentifier);
@@ -936,7 +1067,7 @@ Component({
       const model = this.cylModel;
       clearTimeout(this.cylLongPressTimer);
       this.cylLongPressed = false;
-      if (!model) {
+      if (!model || (model.more && key === model.more.key)) {
         return;
       }
       this.cylLongPressTimer = setTimeout(() => {
@@ -950,6 +1081,16 @@ Component({
     },
 
     /**
+     * [EN] A cancelled touch (a system gesture took it) ends no tap: it clears the long press flag too. A touch that only ends or moves
+     *      keeps it, because the tap of a finished long press follows and must be swallowed.
+     * [CN] 被取消的触摸（系统手势接管）不会产生 tap：同时清除长按标记。仅结束或移动的触摸保留标记，因为已完成的长按之后还会有 tap，必须吞掉。
+     */
+    cylOnTouchCancel() {
+      clearTimeout(this.cylLongPressTimer);
+      this.cylLongPressed = false;
+    },
+
+    /**
      * [EN] The event detail of the tab or plus button `key`. [CN] Tab 或 PlusButton `key` 的事件详情。
      */
     cylDetail(key) {
@@ -958,7 +1099,7 @@ Component({
       const isPlusButton = Boolean(plus) && key === plus.key;
       const item = isPlusButton ? plus : model.items.find((candidate) => candidate.key === key);
       return item ? {
-        index: this.data.cylSlots.findIndex((slot) => slot.key === key),
+        index: cylTabOrder(model).indexOf(key),
         identifier: item.identifier,
         title: item.title,
         pageIdentifier: item.pageIdentifier,
@@ -986,6 +1127,13 @@ Component({
 
     cylOnTap(event) {
       const key = event.currentTarget.dataset.key;
+      // [EN] "More" is no tab: a tap opens or closes its popup and selects nothing. Any other tap closes the popup first.
+      // [CN] 「More」不是 Tab：点击只打开或关闭其弹层，不选中任何项。其他点击先关闭弹层。
+      if (this.cylModel && this.cylModel.more && key === this.cylModel.more.key) {
+        this.cylToggleMore();
+        return;
+      }
+      this.cylCloseMore();
       if (this.cylLongPressed && event.type === 'tap') {
         // [EN] The touch was a long press. [CN] 本次触摸是长按。
         this.cylLongPressed = false;
@@ -1001,7 +1149,8 @@ Component({
       if (!item) {
         return;
       }
-      const index = this.data.cylSlots.findIndex((slot) => slot.key === key);
+      // [EN] The position as if nothing folded, the plus button counted: a folded tab has an index too. [CN] 按未折叠时的位置（PlusButton 计入）：折叠的 Tab 也有 index。
+      const index = cylTabOrder(model).indexOf(key);
       const detail = {
         index,
         identifier: item.identifier,
@@ -1050,9 +1199,40 @@ Component({
       if (!model || (model.context || '') !== context || key === this.cylSelectedKey) {
         return;
       }
-      if (cylSlotKeys(model).includes(key)) {
+      if (cylTabOrder(model).includes(key)) {
         this.cylSelect(key);
       }
+    },
+
+    /**
+     * [EN] The "More" popup: opened by a tap on "More", closed by a tap on "More" again, by the mask, by a choice, by a tap on any other item
+     *      and when the page goes away. Choosing a row is a tap on that tab: the same events (`select`, `reselect`, `loginrequired`), so the app
+     *      switches to it as it does for a shown tab.
+     * [CN] 「More」弹层：点击「More」打开，再次点击「More」、点击遮罩、选择某一行、点击其他项、页面离开时关闭。选择某一行等同于点击该 Tab：
+     *      触发相同的事件（`select`、`reselect`、`loginrequired`），App 像切换显示的 Tab 一样切换到它。
+     */
+    cylToggleMore() {
+      if (this.data.cylMoreOpen) {
+        this.cylCloseMore();
+      } else if (this.cylModel && this.cylModel.more) {
+        this.setData({ cylMoreOpen: true });
+      }
+    },
+
+    cylCloseMore() {
+      if (this.data.cylMoreOpen) {
+        this.setData({ cylMoreOpen: false });
+      }
+    },
+
+    cylOnMoreTap(event) {
+      const key = event.currentTarget.dataset.key;
+      // [EN] A row has no touchstart of its own: a long press on a shown tab that ended without a tap (the finger slid off) left its flag
+      //      set, and it would swallow this tap. [CN] 行没有自己的 touchstart：在显示的 Tab 上的一次长按若没有以 tap 结束（手指滑出），
+      //      会留下标记，并吞掉这次点击。
+      this.cylLongPressed = false;
+      this.cylCloseMore();
+      this.cylOnTap({ type: 'tap', currentTarget: { dataset: { key } } });
     },
 
     /**
@@ -1061,7 +1241,7 @@ Component({
      */
     cylPlayTapAnimation(key) {
       const model = this.cylModel;
-      if (!model) {
+      if (!model || cylIsFolded(model, key)) {
         return;
       }
       const item = model.items.find((candidate) => candidate.key === key);
@@ -1166,16 +1346,17 @@ Component({
         return false;
       }
       const plus = model.plusButton;
-      const slots = this.data.cylSlots.filter((slot) => !slot.isPlusButton || plus?.hasPage);
+      // [EN] The tabs in the app's order: the folded ones follow the last shown tab, "More" is no stop. [CN] 按 App 顺序排列的 Tab：折叠的紧跟最后一个显示的 Tab，「More」不是一站。
+      const keys = cylTabOrder(model).filter((candidate) => !plus || candidate !== plus.key || plus.hasPage);
       const current = this.cylSelectedKey || (model.items[0] ? model.items[0].key : '');
-      const index = slots.findIndex((slot) => slot.key === current);
-      const next = slots[index + (step > 0 ? 1 : -1)];
+      const index = keys.indexOf(current);
+      const next = keys[index + (step > 0 ? 1 : -1)];
       if (index < 0 || !next) {
         return false;
       }
-      const item = next.isPlusButton ? plus : model.items.find((candidate) => candidate.key === next.key);
+      const item = plus && next === plus.key ? plus : model.items.find((candidate) => candidate.key === next);
       const needsLogin = item && model.loginRequiredIdentifiers.includes(item.identifier) && !this.data.loggedIn;
-      this.cylOnTap({ currentTarget: { dataset: { key: next.key } } });
+      this.cylOnTap({ currentTarget: { dataset: { key: next } } });
       return !needsLogin;
     },
 
@@ -1219,7 +1400,7 @@ Component({
      */
     cylSelectPage(pageIdentifier) {
       const model = this.cylModel;
-      const keys = model ? cylSlotKeys(model) : [];
+      const keys = model ? cylTabOrder(model) : [];
       const index = keys.findIndex((key) => {
         const item = model.items.find((candidate) => candidate.key === key)
           || (model.plusButton && model.plusButton.key === key ? model.plusButton : null);
@@ -1255,7 +1436,7 @@ Component({
         // [CN] 同时写入两个发生变化的 Tab 的选中外观：模板按 `slot.selected` 绘制，而镜像写入不会再次渲染，否则要等应用给出新数据
         //      才能看到点击结果。随后播放图标。
         const slots = this.cylRendered && this.data.cylSlots?.length
-          ? this.cylChangedData({ cylSlots: this.cylBuildSlots(model, key) }) : null;
+          ? this.cylChangedData(this.cylBarData(model, key)) : null;
         this.cylWriteData({ ...this.cylSelectionMirror(model, key), cylLensAnimated: animateLens === true, ...slots },
           slots ? () => this.cylSyncLottie(key) : undefined);
       }
@@ -1292,7 +1473,7 @@ Component({
       const item = model.items.find((candidate) => candidate.key === key)
         || (model.plusButton && model.plusButton.key === key ? model.plusButton : null);
       this.cylIdentifierMirror = item ? item.identifier : '';
-      this.cylIndexMirror = cylSlotKeys(model).indexOf(key);
+      this.cylIndexMirror = cylTabOrder(model).indexOf(key);
       const mirror = {};
       if (this.data.selectedIdentifier !== this.cylIdentifierMirror) {
         mirror.selectedIdentifier = this.cylIdentifierMirror;
@@ -1417,7 +1598,7 @@ Component({
      * [CN] 在运行时隐藏或显示整个 TabBar（iOS -setTabBarHidden:）。
      */
     cylSetTabBarHidden(hidden) {
-      this.setData({ tabBarHidden: Boolean(hidden) });
+      this.setData({ tabBarHidden: Boolean(hidden), ...(hidden ? { cylMoreOpen: false } : {}) });
     },
 
     /** [EN] Sets `animationSpeed` at run time. [CN] 在运行时设置 `animationSpeed`。 */

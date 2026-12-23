@@ -23,9 +23,18 @@
   border-top-color: rgba(255, 255, 255, 0.15);
 }
 
+/*
+ * [EN] Every slot is `flex: 1` and may shrink below its content (`min-width: 0`): a flex item's automatic minimum width is its content, so
+ *      a title that cannot break (`Notifications` at 320 px) widened its slot and moved the plus button off the bar's centre (5 px, 32 px
+ *      with three long titles). The tab item stays inside its slot and every title is one line with an ellipsis.
+ * [CN] 每个槽位都是 `flex: 1`，且可以缩小到内容以下（`min-width: 0`）：flex 项的自动最小宽度就是其内容，无法折行的标题（320 px 下的
+ *      `Notifications`）会撑宽自己的槽位，使 PlusButton 偏离 TabBar 中心（5 px，三个长标题时 32 px）。Tab Item 保持在槽位之内，
+ *      所有标题单行省略。
+ */
 .cyl-tab {
   position: relative;
   flex: 1;
+  min-width: 0;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -71,10 +80,19 @@
 /* [EN] The plus button's selection on Liquid Glass is the cyl-glass-lens component, the same lens as a selected tab. [CN] 液态玻璃下 PlusButton 的选中效果为 cyl-glass-lens 组件，与选中 Tab 的透镜相同。 */
 
 .cyl-title {
+  max-width: 100%;
   margin-top: 2px;
+  overflow: hidden;
   font-size: 10px;
   line-height: 12px;
   color: #8e8e93;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cyl-tab-item {
+  min-width: 0;
+  max-width: 100%;
 }
 
 .cyl-selected .cyl-title {
@@ -254,4 +272,173 @@
 .cyl-plus-hit {
   position: absolute;
   border-radius: 8px;
+}
+
+/*
+ * [EN] "More" (PlusButton symmetry): the last slot, like every slot `flex: 1` (`.cyl-tab`: it sets no width or flex of its own, so the slots have
+ *      equal widths; measured in the DevTools simulator: the plus button is within 1 px of the bar's centre). Three dots as the icon, the tab title below; a dot at the
+ *      icon's top right while a folded tab has a badge; on Liquid Glass the selected "More" has the lens of a selected tab.
+ * [CN] 「More」（PlusButton 对称）：最后一个槽位，与所有槽位一样 `flex: 1`（`.cyl-tab`：不设置自己的宽度或 flex，因此各槽位等宽；开发者工具模拟器中实测：
+ *      PlusButton 与 TabBar 中心相差不超过 1 px）。图标为三个点，下方是 Tab 标题；折叠的 Tab 有角标时，图标右上角显示红点；液态玻璃下选中的「More」带有
+ *      选中 Tab 的透镜。
+ */
+.cyl-more-content {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.cyl-more-icon {
+  position: relative;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+}
+
+.cyl-more-dot {
+  width: 5px;
+  height: 5px;
+  margin: 0 2px;
+  border-radius: 50%;
+  background-color: #8e8e93;
+}
+
+.cyl-selected .cyl-more-dot {
+  background-color: #007aff;
+}
+
+.cyl-dark .cyl-more-dot {
+  background-color: #8e8e93;
+}
+
+.cyl-dark .cyl-selected .cyl-more-dot {
+  background-color: #0a84ff;
+}
+
+.cyl-more-badge-dot {
+  position: absolute;
+  top: -2px;
+  left: 24px;
+  width: 9px;
+  height: 9px;
+  border-radius: 5px;
+  background-color: #ff3b30;
+}
+
+/*
+ * [EN] The popup of "More": a mask under the bar and a panel above it, centred (the same in a right-to-left page), one row per folded tab.
+ *      The panel sits on the bar's height (`--cyl-bar-height` of `cylMoreStyle`, the home indicator's safe area); the Liquid Glass bar has its own
+ *      height and offset.
+ * [CN] 「More」的弹层：TabBar 之下的遮罩与其上方的面板，居中（从右到左的页面中相同），每个折叠的 Tab 一行。面板依附于 TabBar 的高度
+ *      （`cylMoreStyle` 中的 `--cyl-bar-height`，以及 Home 指示条的安全区）；液态玻璃 TabBar 有自己的高度与偏移。
+ */
+.cyl-more-mask {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  z-index: 99;
+  background-color: rgba(0, 0, 0, 0.2);
+}
+
+.cyl-more-panel {
+  position: fixed;
+  left: 50%;
+  bottom: calc(var(--cyl-bar-height, 48px) + env(safe-area-inset-bottom) + 8px);
+  z-index: 101;
+  box-sizing: border-box;
+  width: 280px;
+  max-width: 90%;
+  max-height: 60%;
+  overflow-y: auto;
+  transform: translateX(-50%);
+  border-radius: 14px;
+  background-color: #ffffff;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+}
+
+.cyl-more-panel.cyl-dark {
+  background-color: #2c2c2e;
+}
+
+.cyl-more-glass {
+  bottom: calc(max(8px, calc(env(safe-area-inset-bottom) - 13px)) + 62px + 8px);
+  background-color: rgba(250, 250, 250, 0.72);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+}
+
+.cyl-more-glass.cyl-dark {
+  background-color: rgba(28, 28, 30, 0.72);
+}
+
+.cyl-more-row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  min-height: 48px;
+  padding: 0 16px;
+  border-bottom: 1rpx solid rgba(0, 0, 0, 0.1);
+}
+
+.cyl-more-row:last-child {
+  border-bottom: none;
+}
+
+.cyl-dark .cyl-more-row {
+  border-bottom-color: rgba(255, 255, 255, 0.12);
+}
+
+.cyl-more-row-image {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  margin-right: 12px;
+}
+
+.cyl-more-row-title {
+  flex: 1;
+  font-size: 16px;
+  color: #1c1c1e;
+}
+
+.cyl-dark .cyl-more-row-title {
+  color: #f2f2f7;
+}
+
+.cyl-more-row.cyl-selected .cyl-more-row-title {
+  color: #007aff;
+}
+
+.cyl-dark .cyl-more-row.cyl-selected .cyl-more-row-title {
+  color: #0a84ff;
+}
+
+.cyl-more-row-badge {
+  flex: none;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  box-sizing: border-box;
+  border-radius: 9px;
+  background-color: #ff3b30;
+  color: #ffffff;
+  font-size: 11px;
+  line-height: 18px;
+  text-align: center;
+}
+
+.cyl-more-row-dot {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-radius: 5px;
+  background-color: #ff3b30;
 }
