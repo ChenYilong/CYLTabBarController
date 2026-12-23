@@ -615,8 +615,11 @@ export default function parityBatch3Test() {
 
     it('a TopTrailing accessory takes taps, lies under the badge and stays when the icon is hidden', 0, async (done: Function) => {
       const driver = await cylOpenPart('corner');
+      // [EN] The count after each tap, so that a failure names the tap. [CN] 每次点击后检查计数，使失败能指出是哪次点击。
       await cylClick(driver, 'cyl-pp-c-hidden-accessory');
+      expect(await cylWaitText(driver, 'cyl-pp-taps', 'accessory 1, item 0', 2000)).assertEqual('accessory 1, item 0');
       await cylClick(driver, 'cyl-pp-c-title-accessory');
+      expect(await cylWaitText(driver, 'cyl-pp-taps', 'accessory 2, item 0', 2000)).assertEqual('accessory 2, item 0');
       // [EN] The quarter of the accessory that lies over the icon. [CN] 附件压在图标上的那四分之一。
       const box = await cylBounds(driver, 'cyl-pp-c-badge-accessory');
       await driver.click(Math.round(box.left + (box.right - box.left) / 4), Math.round(box.bottom - (box.bottom - box.top) / 4));

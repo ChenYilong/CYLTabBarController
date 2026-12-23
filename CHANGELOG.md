@@ -18,6 +18,7 @@ The owner allowed these changes of released behaviour on 2026-12-24. Not run on 
   - A swipe that starts on an item whose drag is off (the default) or vetoed stays with a parent `Scroll` or `List`. Keep: no option.
   - Without `onItemLongPress` there is no long press, so a slow press is a tap. Keep: set `onItemLongPress: () => {}`.
   - A reported long press ends the pressed look (`itemHighlightedBackgroundColor`). Keep: no option.
+  - A badge takes no touches, as on iOS: a tap on it reaches what lies under it, for example a `TopTrailing` accessory. Before, the badge's dot or text took the tap. Keep: no option.
 - **Animation:**
   - The tab selected when a `CYLTabBarController` appears shows the last frame of its Lottie, SVGA or Rive icon instead of playing it, until the selection changes; tapping it again plays it. Keep: no option.
   - A GIF ignores `animationRestingProgress` and rests on its first frame, as iOS. Keep: no option; put the wanted frame first in the GIF.
@@ -46,6 +47,7 @@ The owner allowed these changes of released behaviour on 2026-12-24. Not run on 
   - 从拖动关闭（默认）或被否决的条目开始的滑动留给父 `Scroll` 或 `List`。保留方法：没有选项。
   - 未设置 `onItemLongPress` 时没有长按，因此慢速按压就是点击。保留方法：设置 `onItemLongPress: () => {}`。
   - 上报的长按结束按下外观（`itemHighlightedBackgroundColor`）。保留方法：没有选项。
+  - 角标不接收触摸，与 iOS 一致：点在角标上会到达其下面的内容，例如 `TopTrailing` 附件。此前角标的红点或文字会接收点击。保留方法：没有选项。
 - **动画：**
   - `CYLTabBarController` 出现时选中的 Tab 显示其 Lottie、SVGA 或 Rive 图标的最后一帧而不是播放，直到选中项改变；再次点击它会播放。保留方法：没有选项。
   - GIF 忽略 `animationRestingProgress`，停在第一帧，与 iOS 一致。保留方法：没有选项；把想要的帧放在 GIF 的第一帧。
