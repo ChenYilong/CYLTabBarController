@@ -483,7 +483,7 @@
     "title": "Remote Config skin page in dark mode: white section headers and tag text on a light teal gradient are very hard to read (old and new classifymenu.pin)",
     "evidence": "Same run and build as row 53. Steps: (1) `aa start -b com.cyl.tabbar.harmony -a EntryAbility --ps cylColorMode dark --ps cylScreen remote-config-skin`; (2) look at the tab Local Home with skin Default (Follow system: off). Seen with pin c8e913ff (with the DemoTagList workaround) and with 3d09f5c7 (with and without it). The page title and the status lines stay readable. Image repository ChenYilong/ChenYilong commit 0f4197707, CYLTabBarController/docs/assets/harmonyos-pr894-r2-sheet-remote-config-skin-top-dark.jpg. The other two tabs were not looked at",
     "cause": "From reading the code, not run to prove it: the Default skin has no bar color, so cylPlateColors draws the same light mint-gray gradient in light and dark mode, while the headers and tags of the tag list are drawn in white in dark mode",
-    "fix": "None yet. A separate change: it shows with the old pin too"
+    "fix": "In the branch feat/hm-animated-item-next-rest: the Default skin draws the dark gradient #00033F to #005B6B in dark mode (cylPlateColors, CYLRemoteConfigSkinLogic.test.mjs); not run on an emulator yet [CN] 在分支 feat/hm-animated-item-next-rest 中：深色模式下 Default 皮肤绘制 #00033F 到 #005B6B 的深色渐变（cylPlateColors，CYLRemoteConfigSkinLogic.test.mjs）；尚未在模拟器上运行"
   },
   {
     "id": 55,
@@ -510,7 +510,7 @@
     "title": "Arabic: the label of the eighth gallery tab stays English (Reading) [CN] 阿拉伯语：画廊第八个标签的文字仍是英文（Reading）",
     "evidence": "https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/harmonyos-893-i-gallery-98b2290ca.png (header: sha 98b2290ca4299a4c43014c439d898e3078c5d0c4, x86_64, API 21, OpenHarmony 6.0.1, light mode, Arabic (ar), right to left): the tab order is mirrored, the other seven labels are Arabic, the label of the selected tab reads Reading [CN] [harmonyos-893-i-gallery-98b2290ca.png](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/harmonyos-893-i-gallery-98b2290ca.png)（页眉：sha 98b2290ca4299a4c43014c439d898e3078c5d0c4，x86_64，API 21，OpenHarmony 6.0.1，浅色模式，阿拉伯语（ar），从右到左）：标签顺序已镜像，其他七个文字是阿拉伯语，选中标签的文字是 Reading",
     "cause": "In scripts/harmonyos-l10n.json the key Reading has texts for en, zh-Hans and zh-Hant only (read in this tree), so the other 30 languages show the English text [CN] scripts/harmonyos-l10n.json 中键 Reading 只有 en、zh-Hans 与 zh-Hant 的文字（在本树中读到），所以其他 30 种语言显示英文",
-    "fix": "None in this PR. A text for the key Reading in the other languages, then python3 scripts/harmonyos-l10n.py [CN] 本 PR 没有修复。为其他语言添加键 Reading 的文字，然后运行 python3 scripts/harmonyos-l10n.py"
+    "fix": "In the branch feat/hm-animated-item-next-rest: Reading has a text in every language of the app (DemoGallery.test.mjs); not run on an emulator yet [CN] 在分支 feat/hm-animated-item-next-rest 中：Reading 在应用的每种语言中都有文字（DemoGallery.test.mjs）；尚未在模拟器上运行"
   },
   {
     "id": 58,
@@ -519,7 +519,7 @@
     "title": "The page title of the gallery scenes (CYLTabBarController with 8 tabs) stays English in every language [CN] 画廊场景（带 8 个标签的 CYLTabBarController）的页面标题在所有语言下都是英文",
     "evidence": "https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/harmonyos-893-d-reading-zh-Hans-98b2290ca.png (zh-Hans: the tab labels are Chinese, the title is English) and https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/harmonyos-893-i-gallery-98b2290ca.png (Arabic: the title is English too); both headers name sha 98b2290ca4299a4c43014c439d898e3078c5d0c4 [CN] [harmonyos-893-d-reading-zh-Hans-98b2290ca.png](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/harmonyos-893-d-reading-zh-Hans-98b2290ca.png)（zh-Hans：标签文字是中文，标题是英文）与 [harmonyos-893-i-gallery-98b2290ca.png](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/harmonyos-893-i-gallery-98b2290ca.png)（阿拉伯语：标题同样是英文）；两个页眉都写着 sha 98b2290ca4299a4c43014c439d898e3078c5d0c4",
     "cause": "Read from the code: pages/GalleryScene.ets shows Text(this.scene.title), a literal string of entry/src/main/ets/demo/DemoGalleryScenes.ets; it goes through no CYLLocalizedString and the title has no key in scripts/harmonyos-l10n.json [CN] 读自代码：pages/GalleryScene.ets 显示 Text(this.scene.title)，即 entry/src/main/ets/demo/DemoGalleryScenes.ets 中的字面字符串；它不经过任何 CYLLocalizedString，标题在 scripts/harmonyos-l10n.json 中也没有键",
-    "fix": "None in this PR. The scene titles need keys and texts [CN] 本 PR 没有修复。场景标题需要键和文字"
+    "fix": "In the branch feat/hm-animated-item-next-rest: the section titles, scene titles and subtitles have keys with English, Simplified Chinese, Traditional Chinese and Arabic texts; other languages still read English; not run on an emulator yet [CN] 在分支 feat/hm-animated-item-next-rest 中：分组标题、场景标题与副标题有了 key 以及英文、简体中文、繁体中文与阿拉伯语文字；其他语言仍显示英文；尚未在模拟器上运行"
   },
   {
     "id": 59,
@@ -528,7 +528,7 @@
     "title": "Arabic (right to left): the back link of the gallery scene touches the right screen edge [CN] 阿拉伯语（从右到左）：画廊场景的返回链接贴着屏幕右边缘",
     "evidence": "https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/harmonyos-893-i-gallery-98b2290ca.png (header: sha 98b2290ca4299a4c43014c439d898e3078c5d0c4, x86_64, API 21, OpenHarmony 6.0.1, light mode, Arabic (ar), right to left): the link at the top right has no margin to the edge [CN] [harmonyos-893-i-gallery-98b2290ca.png](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLTabBarController/docs/assets/harmonyos-893-i-gallery-98b2290ca.png)（页眉：sha 98b2290ca4299a4c43014c439d898e3078c5d0c4，x86_64，API 21，OpenHarmony 6.0.1，浅色模式，阿拉伯语（ar），从右到左）：右上角的链接与边缘之间没有边距",
     "cause": "Read from the code, not tried: the header row of pages/GalleryScene.ets pads only its physical left side (.padding({ left: 12 })), so in right to left the link sits at the right edge without padding. The back links of the other pages were not checked [CN] 读自代码，未尝试：pages/GalleryScene.ets 的页眉行只给物理左侧加内边距（.padding({ left: 12 })），所以从右到左时链接贴在右边缘没有内边距。没有检查其他页面的返回链接",
-    "fix": "None in this PR [CN] 本 PR 没有修复"
+    "fix": "In the branch feat/hm-animated-item-next-rest: the headers of the gallery list and of the gallery scene use start and end edges; the other demo pages are not changed; not run on an emulator yet [CN] 在分支 feat/hm-animated-item-next-rest 中：画廊列表与画廊场景的页眉使用 start 与 end 边；其他演示页未改；尚未在模拟器上运行"
   },
   {
     "id": 60,

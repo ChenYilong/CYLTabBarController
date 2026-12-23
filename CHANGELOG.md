@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Fixed: HarmonyOS example, gallery texts, right-to-left headers and the dark skin page / 修复：鸿蒙示例的画廊文字、从右到左页眉与深色皮肤页
+
+- **[EN]** The section titles, scene titles and subtitles of the tab bar gallery show in the app language for Simplified Chinese, Traditional Chinese and Arabic (other languages read English); the tab label Reading has a text in every language; the two gallery headers follow right-to-left; in dark mode the Remote Config skin page draws a dark gradient with the Default skin. Example app only. Node tests `DemoGallery.test.mjs`, `CYLRemoteConfigSkinLogic.test.mjs`; not run on an emulator yet.
+- **[CN]** TabBar 画廊的分组标题、场景标题与副标题在简体中文、繁体中文与阿拉伯语下按应用语言显示（其他语言显示英文）；Tab 文字 Reading 在每种语言中都有文字；两个画廊页眉随从右到左布局；深色模式下 Remote Config 皮肤页在 Default 皮肤时绘制深色渐变。仅示例应用。Node 测试 `DemoGallery.test.mjs`、`CYLRemoteConfigSkinLogic.test.mjs`；尚未在模拟器上运行。
+
 ### Fixed: HarmonyOS `CYLAnimatedItemStackView` in right-to-left, and changes while it is on screen / 修复：鸿蒙 `CYLAnimatedItemStackView` 的从右到左布局与屏幕上的运行时修改
 
 - **[EN]** **The right-to-left look of a horizontal stack changes, in a component that is released since 1.100.0:** the space before an item was a left margin, so from right to left it stood on the wrong side of each item (read from the code). It is now on the item's leading side, as iOS. Left to right looks the same. A change of `axis`, `dispatchesItemTaps`, `contentMargin` or `hugsContent` while the stack is on screen now reaches the view. No API changes. Tests: `CYLAnimatedItemStackModel.test.mjs` (Node), `CYLAnimatedItemStackTaps.test` (ohosTest); not run on an emulator yet.
