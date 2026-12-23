@@ -18,7 +18,22 @@ final class CYLMoreSheetTests: XCTestCase {
     private var windows: [UIWindow] = []
     private var screen = FakeScreen()
 
+    /// [EN] A configuration's plus button stays registered after its test, and a later controller without a context gets the
+    ///      latest one: every context made here is removed in `tearDown`.
+    /// [CN] 配置注册的 PlusButton 在测试结束后仍然存在，之后没有 context 的控制器会取到最近注册的那个：这里创建的每个 context
+    ///      都在 `tearDown` 中移除。
+    private var contexts: [String] = []
+
+    private func newContext(_ context: String = UUID().uuidString) -> String {
+        contexts.append(context)
+        return context
+    }
+
     override func tearDown() {
+        for context in contexts {
+            CYLPlusButton.remove(forTabBarContext: context)
+        }
+        contexts = []
         for window in windows {
             window.isHidden = true
         }
@@ -431,7 +446,7 @@ final class CYLMoreSheetTests: XCTestCase {
         let hostView = CYLTabBarHostView(frame: CGRect(x: 0, y: 744, width: 390, height: 100))
         root.view.addSubview(hostView)
         hostView.configuration = [
-            cylTabBarControllerContext: UUID().uuidString,
+            cylTabBarControllerContext: newContext(),
             cylTabBarControllerTabBarItemsAttributes: (0..<8).map { [cylTabBarItemTitle: "T\($0)", cylTabBarItemIdentifier: "t\($0)"] },
             cylTabBarControllerPlusButton: [cylTabBarItemTitle: "Post",
                                             cylTabBarItemImage: UIImage(systemName: "plus.circle") ?? UIImage()] as [String: Any],
@@ -612,7 +627,7 @@ final class CYLMoreSheetTests: XCTestCase {
         defer { UserDefaults.standard.removeObject(forKey: key) }
         let resolver: @convention(block) (String, [String: Any]) -> UIViewController? = { _, _ in UIViewController() }
         let controller = CYLTabBarController(configuration: [
-            cylTabBarControllerContext: UUID().uuidString,
+            cylTabBarControllerContext: newContext(),
             cylTabBarControllerTabBarItemsAttributes: (0..<8).map {
                 [cylTabBarItemIdentifier: "t\($0)", cylTabBarItemPageIdentifier: "t\($0)", cylTabBarItemTitle: "T\($0)",
                  cylTabBarItemImage: UIImage(systemName: "house") ?? UIImage()] as [String: Any]
@@ -779,7 +794,7 @@ final class CYLMoreSheetTests: XCTestCase {
         var reports: [String] = []
         hostView.didSelectTab = { reports.append("\($0) \($1)") }
         hostView.configuration = [
-            cylTabBarControllerContext: UUID().uuidString,
+            cylTabBarControllerContext: newContext(),
             cylTabBarControllerTabBarItemsAttributes: (0..<8).map { [cylTabBarItemTitle: "T\($0)", cylTabBarItemIdentifier: "t\($0)"] },
             cylTabBarControllerPlusButton: [cylTabBarItemTitle: "Post",
                                             cylTabBarItemImage: UIImage(systemName: "plus.circle") ?? UIImage()] as [String: Any],
@@ -926,7 +941,7 @@ final class CYLMoreSheetTests: XCTestCase {
             return page
         }
         let controller = CYLTabBarController(configuration: [
-            cylTabBarControllerContext: UUID().uuidString,
+            cylTabBarControllerContext: newContext(),
             cylTabBarControllerTabBarItemsAttributes: tabs,
             cylTabBarControllerPlusButton: plusButton,
             cylTabBarControllerPageResolver: resolver,

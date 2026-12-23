@@ -16,6 +16,25 @@ import UIKit
  */
 final class CYLPlusSymmetryTests: XCTestCase {
 
+    /// [EN] A configuration's plus button stays registered after its test, and a later controller without a context gets the
+    ///      latest one: every context made here is removed in `tearDown`.
+    /// [CN] 配置注册的 PlusButton 在测试结束后仍然存在，之后没有 context 的控制器会取到最近注册的那个：这里创建的每个 context
+    ///      都在 `tearDown` 中移除。
+    private var contexts: [String] = []
+
+    private func newContext(_ context: String = UUID().uuidString) -> String {
+        contexts.append(context)
+        return context
+    }
+
+    override func tearDown() {
+        for context in contexts {
+            CYLPlusButton.remove(forTabBarContext: context)
+        }
+        contexts = []
+        super.tearDown()
+    }
+
     private func cases(file: StaticString = #filePath) throws -> [String: Any] {
         let url = URL(fileURLWithPath: "\(file)").deletingLastPathComponent().deletingLastPathComponent()
             .appendingPathComponent("docs/PlusButton-Symmetry-Cases.json")
@@ -161,7 +180,7 @@ final class CYLPlusSymmetryTests: XCTestCase {
             var plusButton = try XCTUnwrap(file[cylTabBarControllerPlusButton] as? [String: Any])
             plusButton[cylTabBarItemImage] = UIImage(systemName: "plus.circle") ?? UIImage()
             let controller = CYLTabBarController(configuration: [
-                cylTabBarControllerContext: UUID().uuidString,
+                cylTabBarControllerContext: newContext(),
                 cylTabBarControllerTabBarItemsAttributes: ["a", "b"].map {
                     [cylTabBarItemPageIdentifier: $0, cylTabBarItemTitle: $0,
                      cylTabBarItemImage: UIImage(systemName: "house") ?? UIImage()] as [String: Any]
@@ -302,7 +321,7 @@ final class CYLPlusSymmetryTests: XCTestCase {
             let hostView = CYLTabBarHostView(frame: CGRect(x: 0, y: 744, width: 390, height: 100))
             root.view.addSubview(hostView)
             var configuration: [String: Any] = [
-                cylTabBarControllerContext: "symmetry-host-\(withPlusButton)",
+                cylTabBarControllerContext: newContext("symmetry-host-\(withPlusButton)"),
                 cylTabBarControllerTabBarItemsAttributes: (0..<6).map { [cylTabBarItemTitle: "T\($0)", cylTabBarItemIdentifier: "t\($0)"] },
             ]
             if withPlusButton {
@@ -863,7 +882,7 @@ final class CYLPlusSymmetryTests: XCTestCase {
         }
         let resolver: @convention(block) (String, [String: Any]) -> UIViewController? = { _, _ in UIViewController() }
         var configuration: [String: Any] = [
-            cylTabBarControllerContext: UUID().uuidString,
+            cylTabBarControllerContext: newContext(),
             cylTabBarControllerTabBarItemsAttributes: tabs,
             cylTabBarControllerPageResolver: resolver,
             cylTabBarControllerPlusButton: plusButton,
