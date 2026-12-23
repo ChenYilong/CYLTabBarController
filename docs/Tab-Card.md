@@ -16,10 +16,9 @@ One card component per platform, shown by a long press on a tab, the library's "
 **Status:** iOS: implemented, unverified (unit tests run on CI simulators; no person has run its device steps). The
 React Native and Flutter iOS host views have no long-press card yet. Android and HarmonyOS: not started. Mini Program:
 the long press card is implemented, run in the WeChat DevTools simulator only (D steps not run), unverified on a device;
-the card on a tap of "More" is built too, to be replaced by the More sheet, not final, not verified for the new rule (a
-tap on "More" selects nothing, "More" looks selected while the sheet is open, no change when symmetric is false or there
-is no PlusButton); the Mini Program More sheet: not started. A long press on "More" should open the folded-tab card once
-the sheet lands; today it is `longpress` only (as built, to change when the More sheet lands). What ran in the
+a tap on "More" opens the More sheet, wired into the bar, run in no simulator and on no device, unverified (a tap on
+"More" selects nothing, "More" looks selected while the sheet is open, no change when symmetric is false or there is no
+PlusButton); a long press on "More" opens the card of the folded tabs (built, the steps of D13 not run). What ran in the
 simulator, on the build before the last changes to the tap recovery: the frames and colours of the card, its open and
 close, a dark skin, the demo page, the recovery of a held tap on the catcher, and 92 trials with holds of 355 to 446 ms
 on tabs (selected or not), the plus button and "More", with the card closed and open (none lost, none doubled); and the
@@ -325,7 +324,7 @@ it is built.
 `index`, `identifier` and `title` are the tab's, never the row's. React Native, Flutter and the host views: as in
 `onTabSelect`; the PlusButton is index -1. The card has no appearance keys.
 
-**Mini Program (built).** Run in the WeChat DevTools simulator only (D steps not run), unverified on a device. The
+**Mini Program (built).** Run in the WeChat DevTools simulator only (D steps not run, on a build from before the More sheet), unverified on a device. The
 component (`CrossPlatform/wechat-miniprogram-cyltabbar/src/cyl-tab-bar/index.js`) has one `configuration` object
 property, tabs in `configuration.CYLTabBarControllerTabBarItemsAttributes` and the PlusButton in
 `configuration.CYLTabBarControllerPlusButton`, parsed by `cyl_configuration.js`. It has no `shouldSelect`, no
@@ -337,7 +336,8 @@ property, tabs in `configuration.CYLTabBarControllerTabBarItemsAttributes` and t
 - The events are `select`, `reselect`, `plustap`, `loginrequired`, `longpress`, `doubletap` and `longpressitem`. Their
   detail is `{ index, identifier, title, pageIdentifier, pageParameters, context, isPlusButton }`; `longpressitem` adds
   `itemIdentifier`, the row's, and a long press of "More" adds `isMore: true`.
-- `index` is the tab-order index: the tabs in the app's order (hidden tabs not counted), the PlusButton counted at its
+- `index` is the tab-order index: the tabs in the order the bar shows (the app's order until the user reorders them in the
+  [More sheet](More-Sheet.md); hidden tabs not counted), the PlusButton counted at its
   position, the folded tabs after the shown ones. It is the slot index for every tab and PlusButton that has a slot; a
   folded tab has none and reports its own index. The PlusButton's index is its position, never -1, with `isPlusButton`
   true.
@@ -357,10 +357,9 @@ property, tabs in `configuration.CYLTabBarControllerTabBarItemsAttributes` and t
   listener (or the platform's spelling of it) still gets its callback; no rows are asked of the supplier. The touch is
   not cancelled; the lift counts as a tap on "More", which opens nothing while the card is shown. On UIKit's own "More"
   (no library "More" on the bar) iOS keeps the previous release. An item gesture receiver
-  (`CYLTabBarItemGestureLongPress`) gets no callback on the library "More". On the Mini Program (as built; to change
-  when the More sheet lands, when a long press on "More" is to open the folded-tab card) the component fires `longpress`
-  (`isMore: true`, `index` -1, `identifier` empty, the title of "More") and nothing else, because it cannot see whether
-  the page binds `longpress`; the lift selects nothing and opens no card.
+  (`CYLTabBarItemGestureLongPress`) gets no callback on the library "More". On the Mini Program the component
+  fires `longpress` (`isMore: true`, `index` -1, `identifier` empty, the title of "More") and opens the card of the
+  folded tabs, because it cannot see whether the page binds `longpress`; the lift selects nothing and opens no sheet.
 - Only one card at a time.
 - Haptic on open, only when the app turned the library's tab haptics on
   (`cyl_tabButtonHapticFeedbackEnabled`, or the platform's spelling of it). [I]
@@ -465,6 +464,7 @@ holds its rules, a chosen row included. A long press on "More" shows the card of
 
 ## Limits of the Mini Program code
 
+- A tab whose image is a GIF is not stopped at its first frame in its row, here and in the More sheet: `<image>` loops a GIF, and the tinted row shows its moving outline.
 - The corners are CSS circles, `border-radius` 36 px, which is `min(36, height / 2)`; there is no continuous curve.
 - The check mark of the current folded tab is drawn in CSS (a 9.6 px box with a rotated corner of two borders, in the
   title color), not an image and not 17 pt.
@@ -482,7 +482,7 @@ holds its rules, a chosen row included. A long press on "More" shows the card of
   card.
 - With a host `bind:longpress` on the bar or an ancestor, WeChat sends its own longpress at about 350 ms and no tap
   after it. The component recovers it: an unmoved hold of 340 ms or more that ends without a tap acts as the tap 60 ms
-  after the lift (with the default long press duration of 0.5 s, a hold of 340 to 499 ms on "More" opens the card, and a
+  after the lift (with the default long press duration of 0.5 s, a hold of 340 to 499 ms on "More" opens the More sheet, as a tap does, and a
   hold of 0.5 s or more on a tab is the long press itself: it opens the card of the tab if the tab has rows). The same
   recovery serves the rows, the veil, the Close button and the catcher, with no upper bound on a card, and any
   `touchmove` cancels it. It keeps the state of one touch: a second finger replaces the first.
@@ -498,7 +498,7 @@ holds its rules, a chosen row included. A long press on "More" shows the card of
 | React Native and Flutter on iOS | implemented, unverified | not started (host view hook and static rows) |
 | Android | not started | not started (PlusButton long press included) |
 | HarmonyOS | not started | not started |
-| Mini Program | long press card: implemented, run in the WeChat DevTools simulator only (D steps not run), unverified on a device; the card on a tap of "More": built, to be replaced by the [More sheet](More-Sheet.md), not final, not verified for the new rule (a tap on "More" selects nothing, "More" looks selected while the sheet is open, no change when symmetric is false or there is no PlusButton); a long press on "More" should open the folded-tab card once the sheet lands, today it is `longpress` only (as built, to change when the More sheet lands) | static rows (the key `CYLTabBarItemLongPressItems`; no supplier function): implemented, run in the WeChat DevTools simulator only (D steps not run), unverified on a device |
+| Mini Program | long press card: implemented, run in the WeChat DevTools simulator only (D steps not run, on a build from before the More sheet), unverified on a device; a tap on "More" opens the [More sheet](More-Sheet.md): wired into the bar, run in no simulator and on no device, unverified (a tap on "More" selects nothing, "More" looks selected while the sheet is open, no change when symmetric is false or there is no PlusButton); a long press on "More" opens the card of the folded tabs: implemented, unverified on a device | static rows (the key `CYLTabBarItemLongPressItems`; no supplier function): implemented, run in the WeChat DevTools simulator only (D steps not run), unverified on a device |
 | React Native and Flutter on Android | not started | not started |
 
 On iOS, unit tests cover the card's layout and closing (also for the "More" card) and the long press recognizer's
@@ -552,7 +552,7 @@ It supplies no disabled row, so for D15 add `isEnabled = false` to one row first
 | D9 | Dark mode | the dark colors |
 | D10 | Right to left | mirrored content, dot at the left, inside the card |
 | D12 | VoiceOver, Reduce Motion, text size Accessibility XXXL | focus on the first row; fade only; rows grow; note any Large Content Viewer collision |
-| D13 | Long press the library "More" (3 tabs): with a supplier set; with no listener and no supplier; with only an item gesture receiver; lift | each time the card of the folded tabs, nothing selected and no sheet; the first also calls the long-press callbacks that are set. On the Mini Program the three cases are one, because the component cannot see a listener: a long press of "More" (default 0.5 s) fires `longpress` (`isMore: true`) and its lift selects nothing and opens no card (as built; to change when the More sheet lands). A hold of 340 to 499 ms with a host `bind:longpress` is recovered as a tap and opens the card of "More" ([E23](PlusButton-Symmetry.md)) |
+| D13 | Long press the library "More" (3 tabs): with a supplier set; with no listener and no supplier; with only an item gesture receiver; lift | each time the card of the folded tabs, nothing selected and no sheet; the first also calls the long-press callbacks that are set. On the Mini Program the three cases are one, because the component cannot see a listener: a long press of "More" (default 0.5 s) fires `longpress` (`isMore: true`) and opens the card of the folded tabs, and its lift selects nothing and opens no sheet. A hold of 340 to 499 ms with a host `bind:longpress` is recovered as a tap and opens the More sheet ([E23](PlusButton-Symmetry.md)) |
 | D15 | Press a row; a disabled row; keyboard or Full Keyboard Access | pressed fill; 40 % and no action; note what focus and Escape do |
 | D16 | Light mode: sample each role of the colors table | the light colors |
 | D17 | Record the screen while opening and closing | 200 ms in, 150 ms out, the scale from the near corner |

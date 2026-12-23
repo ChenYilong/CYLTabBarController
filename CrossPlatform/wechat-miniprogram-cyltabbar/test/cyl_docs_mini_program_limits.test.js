@@ -2,14 +2,14 @@
  * [EN] What the docs of the Mini Program say is the code's, for the places this test reads: the numbers of "Limits of the Mini Program code" (docs/Tab-Card.md),
  *      the numbers of the rows E22 and E23 and of the veil row (docs/PlusButton-Symmetry.md and docs/Tab-Card.md): the veil at `z-index` 99 below the bar's 100, the catcher
  *      and the card at 101, the recovery bounds of 340 ms (hold) and 60 ms (wait), the corner radius of 36 px, the check mark of 9.6 px drawn in CSS, the fixed dot
- *      colours, the `data-id` on the card only, `bindtap` on the veil and `catchtap` on the catcher; the three places that say a long press on "More" is as built
- *      and is to change when the More sheet lands (status block, Behavior, D13) and E23; no tracker number ("item 27") and no word of the history ("base commit").
+ *      colours, the `data-id` on the card only, `bindtap` on the veil and `catchtap` on the catcher; the three places that say a long press on "More" opens the card
+ *      of the folded tabs and its lift opens no sheet (status block, Behavior, D13) and E23, and that none of them still says "as built" or "to change when the More sheet lands"; no tracker number ("item 27") and no word of the history ("base commit").
  *      Not read by this test: the figures of the status block (16 passed, 3 skipped, 2 failed), the 5 rows of the example card, the safe-top formula, the default
  *      long press duration of 0.5 s (they are measurements or constants of other modules).
  *      Run: `npm test`.
  * [CN] 本测试读到的地方，文档中关于小程序的数字就是代码里的数字：docs/Tab-Card.md「Limits of the Mini Program code」、E22 与 E23 行以及遮罩行：遮罩 `z-index` 99（低于 TabBar 的 100），
  *      捕获层与卡片 101，补回的界限 340 ms（按住）与 60 ms（等待），圆角半径 36 px，以 CSS 绘制的 9.6 px 勾选标记，固定的圆点颜色，`data-id` 只在卡片上，遮罩用 `bindtap`、捕获层用 `catchtap`；
- *      三处说明长按「More」是当前实现、More 弹层落地后将改变（状态块、Behavior、D13）以及 E23；文档中没有工单编号（「item 27」），也没有只在历史中才有意义的词（「base commit」）。
+ *      三处说明长按「More」打开折叠 Tab 的卡片、其抬起不打开面板（状态块、Behavior、D13）以及 E23，并且其中不再有「as built」或「to change when the More sheet lands」；文档中没有工单编号（「item 27」），也没有只在历史中才有意义的词（「base commit」）。
  *      本测试不读：状态块中的数字（16 通过、3 跳过、2 失败）、示例卡片的 5 行、安全区顶部公式、默认长按时长 0.5 s（它们是测量值或别的模块的常量）。运行：`npm test`。
  */
 const test = require('node:test')
@@ -84,15 +84,17 @@ test('the card carries data-id only on its surface, the veil uses bindtap and th
   assert.match(src('cyl-tab-bar', 'index.wxml'), /class="cyl-bar-catcher"[^>]*catchtap="cylOnCatcherTap"/)
 })
 
-test('a long press on "More" is called as built and to change when the More sheet lands, in the three places and in E23', () => {
-  const qualifier = /as built; to change when the More sheet lands/
+test('a long press on "More" opens the card of the folded tabs: said in the three places and in E23, with no "as built" left', () => {
   const status = tabCard.slice(0, tabCard.indexOf('## '))
-  assert.match(status, /`longpress` only \(as built, to change when the More sheet lands\)/)
+  assert.match(status, /a long press on "More" opens the card of the folded tabs/)
   const behavior = tabCard.slice(tabCard.indexOf('## Behavior'), tabCard.indexOf('## Limits of the iOS code'))
-  assert.match(behavior, /On the Mini Program \(as built; to change when the More sheet lands, when a long press on "More" is to open the folded-tab card\)/)
+  assert.match(behavior, /On the Mini Program the component fires `longpress` .* and opens the card of the folded tabs, because it cannot see whether the page binds `longpress`; the lift selects nothing and opens no sheet/)
   const d13 = tabCard.slice(tabCard.indexOf('| D13 |'), tabCard.indexOf('| D14 |'))
-  assert.match(d13, qualifier)
-  assert.match(rowOf('E23'), qualifier)
+  assert.match(d13, /fires `longpress` \(`isMore: true`\) and opens the card of the folded tabs, and its lift selects nothing and opens no sheet/)
+  assert.match(rowOf('E23'), /that hold on "More" opens the More sheet, as a tap does; a long press of "More" \(0\.5 s\) fires `longpress` and opens the card of the folded tabs/)
+  for (const text of [status, behavior, d13, rowOf('E23'), symmetry.slice(0, symmetry.indexOf('## '))]) {
+    assert.doesNotMatch(text, /to change when the More sheet lands|as built, to change|as built; to change/)
+  }
 })
 
 test('the card recovery text says a second finger replaces the first, as the module does', () => {

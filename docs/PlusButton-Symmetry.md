@@ -11,21 +11,21 @@
 <!-- binding:end -->
 
 Status, by area. Nothing here is in any release, and no person has run the device steps of the card or of the sheet; unit tests run on CI simulators.
-The Mini Program changes of this branch have been run in the WeChat DevTools simulator only; none on a device.
+Of the Mini Program changes of this branch, the layout, "More" and the tab card have been run in the WeChat DevTools simulator only, on a build from before the More sheet; the More sheet, a tap on "More" opening it, a long press on "More" opening the card and whatever changed after that build (the recovery of a held tap, the order of the bar) have run in no simulator; none has run on a device.
 
 - Layout: iOS implemented, unverified. Android, HarmonyOS: not started. Mini Program: implemented, unverified on a
   device; run in the WeChat DevTools simulator.
 - Library "More": iOS implemented, unverified, with the React Native and Flutter iOS host views. Mini Program: the slot,
-  its dot and its look are implemented, unverified on a device; run in the WeChat DevTools simulator. The card on a tap
-  of "More" is built too, to be replaced by the [More sheet](More-Sheet.md), not final, not verified for the new rule (a
-  tap on "More" selects nothing, "More" looks selected while the sheet is open, no change when symmetric is false or
-  there is no PlusButton). A long press on "More" fires `longpress` only (as built; to change when the More sheet lands,
-  when it is to open the folded-tab card). Others: not started.
+  its dot and its look are implemented, unverified on a device; run in the WeChat DevTools simulator. A tap
+  on "More" opens the [More sheet](More-Sheet.md), wired into the bar, run in no simulator and on no device, unverified
+  (a tap on "More" selects nothing, "More" looks selected while the sheet is open, no change when symmetric is false or
+  there is no PlusButton). A long press on "More" fires `longpress` and opens the card of the folded tabs, unverified on
+  a device. Others: not started.
 - [Tab card](Tab-Card.md), for a long press: iOS implemented, unverified. Mini Program: implemented, unverified on a
   device; run in the WeChat DevTools simulator. The host views' long-press supplier and all other platforms: not
   started.
 - [More sheet](More-Sheet.md), for a tap on "More": iOS built, unverified until the simulator steps run, the host views
-  with a plain list. Mini Program: not started; its card on a tap of "More" is to be replaced by the sheet, not final.
+  with a plain list. Mini Program: wired into the bar, run in no simulator and on no device, unverified; the card of the folded tabs stays for a long press.
   All other platforms: not started.
 
 File line numbers in this document are those of master `e927d86ed`, before this change; on this branch, find the symbol.
@@ -318,8 +318,8 @@ A `C` of 4 and a `C` of 5 give the same rows, because `V` is even.
   keeps the previous tab. This is an existing difference, unchanged: each platform keeps its behavior.
 - A "More" **created by symmetric folding** counts as one item and shows a dot while any folded tab has a badge. It has
   two states: looking selected while a folded tab is selected, and unselected. A third state, "More" and the current tab
-  both looking selected, is never shown by a tap (the system sheet covers the bar); the card of a long press on "More"
-  shows it while it is open. A "More"
+  both looking selected, is never shown by a tap on iOS (the system sheet covers the bar); the card of a long press on "More"
+  shows it while it is open, and the Mini Program shows it behind its sheet and its card. A "More"
   on a bar without a PlusButton, or with false, is not changed. On Android master "More" shows as selected while a folded
   tab is selected or while its list shows, and the current tab is then deselected (`CYLTabBar.kt:562`, `:1141-1142`): that
   deselection has to go. The dot is new: no platform has a folded-tab dot on master. With false only: UIKit's "More" shows
@@ -347,7 +347,7 @@ owner's answer; E9 is partly done.
 | E9 | iOS card input and accessibility | written: the source is "expanded" while the card is open (iOS 18), VoiceOver focus returns to it after a close, hardware Escape closes (not while a text input is editing). No hover, focus ring or arrow handling | partly done; VoiceOver and a hardware keyboard not tried |
 | E10 | React Native, Flutter and the Mini Program item | no `action` closure: a chosen row is reported as an event ([Tab card](Tab-Card.md#item-model)) | pending the owner |
 | E22 | Mini Program, the card as built | corners are CSS circles (36 px); no Reduce Motion; no capacity, every tab is drawn and, with a PlusButton and symmetry on, an odd `N` of 3 or more folds exactly 2 tabs; the check mark is drawn in CSS, not an image; the safe top is `safeArea.top - screenTop`, in px; the direction is the bar's computed CSS direction; the unread dot is a fixed `#007AFF` / `#0A84FF`; the page behind is not hidden from the screen reader (only the bar root and the veil are); no keyboard or D-pad handling, no anchor fallback, no `shouldSelect` or `didSelect`; the veil is at `z-index` 99, the catcher and the card at 101, and native components and the native navigation bar are not covered ([Tab card](Tab-Card.md#limits-of-the-mini-program-code)) | pending the owner |
-| E23 | Mini Program, a hold of 340 ms up to the long press duration (499 ms at the default 0.5 s) | with a host `bind:longpress`, WeChat sends no tap; the component acts as the tap 60 ms after the lift, so that hold on "More" opens the card, and the long press of "More" only fires `longpress` (as built; to change when the More sheet lands). Until the More sheet lands, a tap on "More" opens the card of the folded tabs (not final), which departs from R9 | pending the owner |
+| E23 | Mini Program, a hold of 340 ms up to the long press duration (499 ms at the default 0.5 s) | with a host `bind:longpress`, WeChat sends no tap; the component acts as the tap 60 ms after the lift, so that hold on "More" opens the More sheet, as a tap does; a long press of "More" (0.5 s) fires `longpress` and opens the card of the folded tabs | pending the owner |
 | E11, E13 to E16, E18 to E21 | the More sheet | see [More sheet exceptions](More-Sheet.md#exceptions) | pending, unverified or documented there |
 
 ### Centering
@@ -471,8 +471,8 @@ both host views do the same. The work of every platform lands in this pull reque
 - Android: the card as a window-level overlay, for its host view too; the PlusButton long press; the current tab keeps its
   selected look (today `CYLTabBar.kt:1141-1142` clears it on "More"); the [More sheet](More-Sheet.md).
 - HarmonyOS: a new "More": its sheet, how a row selects, badge dot, selected look, right to left, public API.
-- Mini Program: the same new "More" is built, run in the WeChat DevTools simulator only (D steps not run), unverified
-  on a device; a tap on it opens the card until the sheet replaces it.
+- Mini Program: the same new "More" is built; a tap on it opens the [More sheet](More-Sheet.md) (wired into the bar, run in
+  no simulator, unverified on a device) and a long press opens the card (run in no simulator, unverified on a device).
 - React Native and Flutter on Android: the pages are empty (`CYLTabBarHostView.kt:37-45`, `:626`) and only the
   controller's view is added (`CYLTabBarHostView.kt:672`), and a tap on "More" is dropped (`:637-641`). The host view must
   present the sheet for a folded bar and report the chosen tab. The iOS host view does (implemented, unverified).
@@ -673,10 +673,10 @@ and the prop; their "Card" is for a long press, which has no supplier there yet.
 | `harmonyos/system` | HarmonyOS | not started | not started | not started |
 | `harmonyos/flatDesign` | HarmonyOS | not started | not started | not started |
 | `harmonyos/liquidGlass` | HarmonyOS | not started | not started | not started |
-| `miniprogram/default` | Mini Program | implemented, unverified on a device; run in the WeChat DevTools simulator | slot, dot and look: implemented, unverified on a device; run in the WeChat DevTools simulator; the card on a tap: to be replaced by the [More sheet](More-Sheet.md), not final, not verified for the new rule (a tap on "More" selects nothing, "More" looks selected while the sheet is open, no change when symmetric is false or there is no PlusButton) | long press card: implemented, unverified on a device; run in the WeChat DevTools simulator; the card on a tap of "More": built, to be replaced by the More sheet, not final |
-| `miniprogram/system` | Mini Program | implemented, same code path as default; not selected in the simulator, unverified on a device | slot, dot and look: implemented, same code path as default; not selected in the simulator, unverified on a device; the card on a tap: to be replaced by the [More sheet](More-Sheet.md), not final, not verified for the new rule (a tap on "More" selects nothing, "More" looks selected while the sheet is open, no change when symmetric is false or there is no PlusButton) | long press card: implemented, same code path as default; not selected in the simulator, unverified on a device; the card on a tap of "More": built, to be replaced by the More sheet, not final |
-| `miniprogram/flatDesign` | Mini Program | implemented, unverified on a device; run in the WeChat DevTools simulator | slot, dot and look: implemented, unverified on a device; run in the WeChat DevTools simulator; the card on a tap: to be replaced by the [More sheet](More-Sheet.md), not final, not verified for the new rule (a tap on "More" selects nothing, "More" looks selected while the sheet is open, no change when symmetric is false or there is no PlusButton) | long press card: implemented, unverified on a device; run in the WeChat DevTools simulator; the card on a tap of "More": built, to be replaced by the More sheet, not final |
-| `miniprogram/liquidGlass` | Mini Program | implemented, unverified on a device; run in the WeChat DevTools simulator | slot, dot and look: implemented, unverified on a device; run in the WeChat DevTools simulator; the card on a tap: to be replaced by the [More sheet](More-Sheet.md), not final, not verified for the new rule (a tap on "More" selects nothing, "More" looks selected while the sheet is open, no change when symmetric is false or there is no PlusButton) | long press card: implemented, unverified on a device; run in the WeChat DevTools simulator; the card on a tap of "More": built, to be replaced by the More sheet, not final |
+| `miniprogram/default` | Mini Program | implemented, unverified on a device; run in the WeChat DevTools simulator | slot, dot and look: implemented, unverified on a device; run in the WeChat DevTools simulator; a tap on "More" opens the [More sheet](More-Sheet.md): wired into the bar, run in no simulator and on no device, unverified (a tap on "More" selects nothing, "More" looks selected while the sheet is open, no change when symmetric is false or there is no PlusButton) | long press card: implemented, unverified on a device; run in the WeChat DevTools simulator; the card of the folded tabs on a long press of "More": implemented, unverified on a device |
+| `miniprogram/system` | Mini Program | implemented, same code path as default; not selected in the simulator, unverified on a device | slot, dot and look: implemented, same code path as default; not selected in the simulator, unverified on a device; a tap on "More" opens the [More sheet](More-Sheet.md): wired into the bar, run in no simulator and on no device, unverified (a tap on "More" selects nothing, "More" looks selected while the sheet is open, no change when symmetric is false or there is no PlusButton) | long press card: implemented, same code path as default; not selected in the simulator, unverified on a device; the card of the folded tabs on a long press of "More": implemented, unverified on a device |
+| `miniprogram/flatDesign` | Mini Program | implemented, unverified on a device; run in the WeChat DevTools simulator | slot, dot and look: implemented, unverified on a device; run in the WeChat DevTools simulator; a tap on "More" opens the [More sheet](More-Sheet.md): wired into the bar, run in no simulator and on no device, unverified (a tap on "More" selects nothing, "More" looks selected while the sheet is open, no change when symmetric is false or there is no PlusButton) | long press card: implemented, unverified on a device; run in the WeChat DevTools simulator; the card of the folded tabs on a long press of "More": implemented, unverified on a device |
+| `miniprogram/liquidGlass` | Mini Program | implemented, unverified on a device; run in the WeChat DevTools simulator | slot, dot and look: implemented, unverified on a device; run in the WeChat DevTools simulator; a tap on "More" opens the [More sheet](More-Sheet.md): wired into the bar, run in no simulator and on no device, unverified (a tap on "More" selects nothing, "More" looks selected while the sheet is open, no change when symmetric is false or there is no PlusButton) | long press card: implemented, unverified on a device; run in the WeChat DevTools simulator; the card of the folded tabs on a long press of "More": implemented, unverified on a device |
 | `reactnative-ios/default` | React Native | implemented, unverified | implemented, unverified | implemented, unverified |
 | `reactnative-ios/system` | React Native | implemented, unverified | implemented, unverified | implemented, unverified |
 | `reactnative-ios/flatDesign` | React Native | implemented, unverified | implemented, unverified | implemented, unverified |

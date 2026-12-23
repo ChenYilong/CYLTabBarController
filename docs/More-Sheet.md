@@ -13,7 +13,7 @@
 A tap on the library's "More" presents a system page sheet with a list of the tabs, which the user can reorder. The
 [tab card](Tab-Card.md) is for a long press only, on "More" too. This page is the specification; iOS is built first.
 
-**Status:** iOS: built, with unit tests; unverified until the simulator steps run. Other platforms: planned.
+**Status:** iOS: built, with unit tests; unverified until the simulator steps run. Mini Program: built, with unit tests; unverified in the simulator and on a device. Other platforms: planned.
 
 ## 目录 / Contents
 
@@ -34,6 +34,7 @@ A tap on the library's "More" presents a system page sheet with a list of the ta
 | [Entry points](#entry-points) | [Entry points](#entry-points) |
 | [API](#api) | [API](#api) |
 | [Strings](#strings) | [Strings](#strings) |
+| [Mini Program sheet](#mini-program-sheet) | [Mini Program sheet](#mini-program-sheet) |
 | [Accessibility](#accessibility) | [Accessibility](#accessibility) |
 | [Exceptions](#exceptions) | [Exceptions](#exceptions) |
 | [Open questions for the owner](#open-questions-for-the-owner) | [Open questions for the owner](#open-questions-for-the-owner) |
@@ -102,7 +103,8 @@ Dropped when the owner chose a system sheet:
 6. The same behaviour on every platform; iOS first, the others follow it.
 
 The earlier rule that "More" reuses the card is reversed. "More" and the current tab both looking selected is never
-shown by a tap, whose system sheet covers the tab bar; the card of a long press on "More" shows it while it is open.
+shown by a tap on iOS, whose system sheet covers the tab bar; the card of a long press on "More" shows it while it is open, and
+the Mini Program shows it behind its sheet and its card.
 
 ## Scope and switches
 
@@ -219,25 +221,60 @@ The owner decided to keep these five names.
 | `tabBarController(_:didReorderTabsWithIdentifiers:)` | `-tabBarController:didReorderTabsWithIdentifiers:` | The same, on the delegate; optional. |
 | `resetTabOrder()` | `cyl_resetTabOrder` | Clears the saved order and shows the app's own. Reports once, and only when a saved order existed or the bar showed another order. With the sheet open, after it closes. |
 
+On the Mini Program (the component `cyl-tab-bar`; unverified in the simulator and on a device):
+
+| Property or method | Meaning |
+|:---|:---|
+| `moreSheetReorderingEnabled` | Boolean, default true. False: the sheet is a plain list of the folded tabs, the bar shows the app's order, and no storage is read or written (only `resetTabOrder()` clears the saved text). Applied live. |
+| `tabOrderStorageKey` | String, default: set by the library. The `wx` storage key of the saved order (a JSON text of identifiers). An empty key stores nothing: the bar keeps the order it shows until the tabs are set again, then shows the app's order. Give each different tab bar of one app its own key; the bars that the tab pages create from one `custom-tab-bar` share one key, and a change made on one page shows on the others at once (on a page whose sheet is open, when that sheet closes; a move the user makes in that sheet first wins). Applied live. |
+| `resetTabOrder()` | Through `selectComponent`. Clears the saved order and shows the app's own. Reports once, and only when a saved order existed or the bar showed another order; it returns whether it reported. It clears the saved text also when reordering is off or the tabs have no explicit identifiers (nothing is reported for the latter). When the tabs all fit and there is no "More", it reports the tabs the bar shows now (the saved text is cleared first, so a tab that is gone is not named). With the sheet open it waits until the sheet is gone and returns false at once. |
+
 Deferred: a locked count, an initial order, extra rows, will-present and did-dismiss callbacks, a badge sum. The locked
 count is 1.
 
 ## Strings
 
-| Where | English |
-|:---|:---|
-| Title | the library's "More" string |
-| Explainer | Drag the handles to change the order. Rows above the line take the bar's slots. |
-| Divider | Not in the bar |
-| Locked row | Pinned |
-| Restore item | Restore order |
-| Trailing item | the system's own |
+| Where | English | Mini Program key in `strings` |
+|:---|:---|:---|
+| Title | the library's "More" string | `More` |
+| Explainer | Drag the handles to change the order. Rows above the line take the bar's slots. | `MoreSheetExplainer` |
+| Divider | Not in the bar | `NotInTheBar` |
+| Locked row | Pinned | `Pinned` |
+| Restore item | Restore order | `RestoreOrder` |
+| Trailing item | the system's own | `Done` |
+| Grabber (Mini Program only) | Expand, Collapse | `ExpandSheet`, `CollapseSheet` |
+| Reader steps (Mini Program only) | Move up, Move down | `MoveUp`, `MoveDown` |
+
+## Mini Program sheet
+
+The component `cyl-more-sheet` draws the sheet itself; nothing below ran in the simulator or on a device, so every line is
+unverified.
+
+- Two heights: medium (60 percent of the screen, the opening height) and large (92 percent). A tap on the grabber or a
+  swipe up on the head goes to large and a swipe down returns to medium; a swipe down at medium dismisses (the same way
+  out as Done).
+- A lock icon, drawn with CSS and hidden from the reader, stands before the pinned text of the locked row.
+- A screen reader has no drag. Each movable row has two buttons, hidden from the eye, that move it one place up or down by
+  the same path as a drag; the divider is skipped and a locked row is never passed.
+- When the sheet is a plain list (reordering off, or a tab without an explicit identifier) a switch in
+  `src/cyl-more-sheet/cyl_more_sheet_debug.js` writes the reason to the console. The switch is off.
+- Dark mode and right to left are by reading of the styles only (logical margins, dark overrides of the button and the dot).
+- A host `bind:longpress` on the bar makes WeChat send its own long press and no tap after it. The sheet recovers the tap for the veil, the grabber, Done, Restore order, a row and a step button (an unmoved hold of 340 ms or more that ends without a tap), the same way as the card; the grip does not (a tap on it does nothing, and a hold moves the row).
+- Only the grip drags, and it is hidden from the reader; the reader uses the two step buttons. Each drag follows the finger that started it; a second finger is ignored. A change of the rows under the finger that leaves them the same keeps the drag, any other change ends it without a report.
+- The row icons take the colour of the card's (a remote or local image is tinted, a missing image stays empty). The texts and the row heights follow the font size setting of WeChat, and the drag arithmetic uses the same heights. The end of the list leaves the bottom safe area. The grabber is a 88 x 24 tap box around its 36 x 5 bar. A swipe on the veil, the head or the explainer does not scroll the page behind; the list still scrolls.
+- Each row has its own key (the tab's identifier, else its position); the divider has a key of its own.
+- The row of the current tab says `aria-selected` as the bar's own items and the card's rows do; it follows a tab selected while the sheet is up. The lock mark grows with the text size as the row text does (every size of it is multiplied by one scale variable).
+- The example page `pages/more-sheet` (a row on the Me tab) has Tab A to Tab H, a tab count, a switch for reordering, a
+  switch for saving the order and a button for `resetTabOrder()`.
 
 ## Accessibility
 
-The sheet is marked modal and the escape action ends it like Done (the action is unit tested). The divider row is a
+The sheet is marked modal and the escape action ends it like Done (the action is unit tested on iOS). The divider row is a
 header. A row is a button, and the current tab's row is selected. A row carries its title, its badge value and, when
-locked, the pinned text; on a row with a badge the label is set without the dot. The lock mark follows the text size. Unverified until VoiceOver is used:
+locked, the pinned text; on a row with a badge the label is set without the dot (the Mini Program hides the dot from the
+reader). The lock mark follows the text size. Exceptions: the Mini Program has no escape action, and its way out for a
+screen reader is Done.
+Unverified until VoiceOver is used:
 that the escape gesture reaches the action and how a row is read. Text follows the system size. Right to left and dark
 mode come from the system.
 
@@ -287,7 +324,7 @@ does not mean the behaviour of the design reference was built.
 | S15 | Hidden tabs | lose their saved place |
 | S16 | Android dependency | none |
 | S17 | HarmonyOS primitive | to be chosen with that platform |
-| S18 | Mini Program primitive | to be chosen with that platform |
+| S18 | Mini Program primitive | the library's own component `cyl-more-sheet` (built, unverified) |
 | S19 | Order of platforms | iOS first |
 | S20 | Number in the explainer | none |
 | S21 | UIKit's More and Edit | untouched |
@@ -306,7 +343,7 @@ explicit identifier. Also open: the texts above.
 | React Native and Flutter on iOS | plain list, reordering off; unverified |
 | Android, React Native and Flutter on Android | planned, follow iOS |
 | HarmonyOS | planned, follow iOS |
-| Mini Program | planned, follow iOS |
+| Mini Program | wired into the bar (tap on "More"), with storage, the two properties and `resetTabOrder()`; nothing ran in the simulator or on a device, unverified |
 
 ## Scoring rubric
 
@@ -384,3 +421,23 @@ Device steps, none run:
 | M13 | Another controller presented; false or no PlusButton |
 | M14 | Background while open |
 | M15 | A badge on a movable row: the dot and the system grip both show |
+
+Mini Program device steps, none run (E19 stays unverified):
+
+| Step | Check |
+|:---|:---|
+| MP1 | Tap "More": the sheet opens at medium height, nothing is selected; a long press opens the card of the folded tabs and no sheet |
+| MP2 | Grabber tap, swipe up, swipe down at large, swipe down at medium: heights and dismissal |
+| MP3 | Drag a row: the divider, the locked row and its lock icon; the saved order after a restart of the Mini Program |
+| MP4 | Screen reader: the reorder steps of a row, the pinned text, Done as the way out; the grip is not read; the row of the current tab is read as selected, also after another tab is selected while the sheet is open |
+| MP5 | Clipping and native components: map, video, input over the sheet (E19) |
+| MP6 | Largest text, right to left, dark mode |
+| MP7 | A row chosen: the sheet closes, then the tab is selected (a login-required tab included) |
+| MP8 | Tabs set again while open; the page shown again after another page changed the key |
+| MP9 | Reordering off and a tab without an identifier: the plain list, nothing stored; the debug switch on |
+| MP10 | The example page: tab count 3 to 8, the two switches, the reset button |
+| MP11 | A host `bind:longpress` on the bar: a hold of 340 ms or more on the veil, the grabber, Done, Restore order, a row, a step button and a card row still acts as a tap; a tap on the grip does nothing |
+| MP12 | Two fingers: choose a card row with a second finger while the first is still down; a second finger on a grip or on the head does not disturb the first |
+| MP13 | Largest text size (the font scale of the WeChat settings): the sheet texts and the row heights grow, a drag still lands on the row under the finger; the bottom of the list clears the home indicator at both heights; the row icons take the colour of the card's; the lock mark grows with the text |
+| MP14 | A swipe on the veil, the head or the explainer does not scroll the page behind; the list still scrolls |
+| MP15 | Two bars of one `custom-tab-bar` on two pages: reorder on one page, switch to the other: the same order; the reset button shows on both |
