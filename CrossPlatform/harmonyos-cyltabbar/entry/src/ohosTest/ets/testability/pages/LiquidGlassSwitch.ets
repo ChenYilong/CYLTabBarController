@@ -90,6 +90,9 @@ struct LiquidGlassSwitchFixture {
   @State deselectCount: number = 0;
   @State built: string = '';
   @State generation: number = 0;
+  @State loginCount: number = 0;
+  @State previous: number = -9;
+  private pendingLogin: ((loggedIn: boolean) => void) | undefined = undefined;
   private counter: CYLSwitchCounter = new CYLSwitchCounter();
 
   aboutToAppear(): void {
@@ -104,7 +107,7 @@ struct LiquidGlassSwitchFixture {
 
   private readout(): string {
     return `selected ${this.selectedIndex}; should ${this.shouldCount}; control ${this.controlCount}; select ${this.selectCount}; ` +
-      `deselect ${this.deselectCount}; did ${this.didCount}; plus ${this.plusCount}; built [${this.built}]`;
+      `deselect ${this.deselectCount}; did ${this.didCount}; plus ${this.plusCount}; login ${this.loginCount}; prev ${this.previous}; built [${this.built}]`;
   }
 
   @Builder
@@ -128,6 +131,16 @@ struct LiquidGlassSwitchFixture {
           .onClick(() => {
             this.selectedIndex = 2;
           })
+        Button('login ok')
+          .id('cyl-sw-login-ok')
+          .onClick(() => {
+            this.pendingLogin?.(true);
+          })
+        Button('login no')
+          .id('cyl-sw-login-no')
+          .onClick(() => {
+            this.pendingLogin?.(false);
+          })
         Button('reset')
           .id('cyl-sw-reset')
           .onClick(() => {
@@ -139,6 +152,8 @@ struct LiquidGlassSwitchFixture {
             this.deselectCount = 0;
             this.selectedIndex = 0;
             this.built = '';
+            this.loginCount = 0;
+            this.previous = -9;
             this.generation += 1;
           })
       }
@@ -149,6 +164,13 @@ struct LiquidGlassSwitchFixture {
         tabBarItemsAttributes: CYL_SW_TABS,
         plusButton: { title: 'Add', index: 2, identifier: 'cylSwPlus', selectable: true },
         selectedIndex: $selectedIndex,
+        // [EN] AppStorage `cylTestSwLogin` ('' = none) names the tab that needs a login; then the user is logged out. [CN] AppStorage `cylTestSwLogin`（'' 表示无）指定需要登录的 Tab；此时用户处于未登录状态。
+        loggedIn: AppStorage.get<string>('cylTestSwLogin') === '',
+        loginRequiredTabBarItemIdentifiers: AppStorage.get<string>('cylTestSwLogin') === '' ? [] : [AppStorage.get<string>('cylTestSwLogin') as string],
+        presentLogin: (index: number, identifier: string, completion: (loggedIn: boolean) => void): void => {
+          this.loginCount += 1;
+          this.pendingLogin = completion;
+        },
         tabBarMinimizeBehavior: CYLTabBarMinimizeBehavior.OnScrollDown,
         tabButtonAnimation: this.counter,
         shouldSelect: (index: number, identifier: string): boolean => {
@@ -157,6 +179,7 @@ struct LiquidGlassSwitchFixture {
         },
         didSelectControl: (index: number, previous: number): void => {
           this.controlCount += 1;
+          this.previous = previous;
         },
         didSelect: (index: number, identifier: string): void => {
           this.didCount += 1;
