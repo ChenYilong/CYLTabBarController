@@ -279,7 +279,9 @@ limit. "Current" (the check mark) is set by the library for "More" rows only and
 Except on iOS and in the Mini Program, the names are proposals (open question on names). The Mini Program's names (the
 key `CYLTabBarItemLongPressItems` with its alias `longPressItems`, and the event `longpressitem`) are built and wait for
 Q7. The existing long-press callbacks (`cyl_didLongPressControlBlock`, `-tabBarController:didLongPressControl:`,
-`CYLTabBarItemGestureLongPress` and their equivalents) fire **first** and unchanged; the rows are asked for after them.
+`CYLTabBarItemGestureLongPress` and their equivalents) fire **first** and unchanged; the rows are asked for after them,
+except on the Android PlusButton with a delegate and no block, where the delegate is asked first (see PlusButton below;
+只有代理、没有 block 的 Android PlusButton 例外：先询问代理).
 An empty list shows no card.
 
 **The supplier.** Each platform's supplier takes the same input as its `didLongPress` callback, with one difference on
@@ -287,8 +289,9 @@ iOS: for a control inside the PlusButton the callbacks get that control and the 
 (UI) thread, at long-press recognition, with the finger still down, on every long press; nothing is cached, so it must
 return at once. An empty list shows no card; where the language allows it (ArkTS, JavaScript), `null` or `undefined` is
 an empty list. The library catches no exception from it. On every platform the block or property wins over the delegate
-method, also when it returns an empty list. "A supplier is set" matters for the iOS lift rule below and for the Android PlusButton: the block is
-set, or the delegate responds to the method. Duplicate identifiers are not checked; the event and the accessibility
+method, also when it returns an empty list. "A supplier is set" matters for the iOS lift rule below: the block is set, or the delegate responds to
+the method. The Android PlusButton has its own rule: the block is set, or the delegate returns a list on the hold
+(Android PlusButton 的规则不同：设置了 block，或代理在按住时返回了列表). Duplicate identifiers are not checked; the event and the accessibility
 identifier then cannot tell those rows apart.
 
 | Platform | Signature | Where it is set |
@@ -411,7 +414,7 @@ pictures press the **current** tab, so they cannot tell a highlight from the sel
 | anywhere outside the card: the veil, "More", another tab, the current tab, the PlusButton | the card closes; the touch goes no further; the selection is unchanged |
 
 Also closes on: Back and the back gesture (Android, HarmonyOS), the accessibility escape, rotation or resize, a change of
-the text size (iOS), the app going to the background, and a reload of the tabs (before the reload). The overlay keeps
+the text size (iOS), the app going to the background, and a reload of the tabs (before the reload; on Android also a skin applied or turned off, also one that changes no tab; Android 上应用或关闭皮肤时同样先关闭，即使它不改变任何 Tab). The overlay keeps
 catching touches while it fades out. iOS also closes it on a push or pop in the selected tab, when the bar hides and
 when a page is presented on top; it looks once per frame while the card is up, and leaves the focus on the new page. A Mini Program component cannot intercept Back [I]:
 there the card closes when the page hides. A programmatic selection change does not close it. A second long press cannot
@@ -529,7 +532,7 @@ Each keeps its default until answered. The merge blockers are listed in one plac
 | Q2 | The pictures show the pressed tab highlighted and its page shown, on the current tab. Does a long press select or highlight another tab? | neither: the library's rule stays, no highlight is added | highlight while open, or select |
 | Q3 | Check mark on the current folded tab (not in the pictures)? | yes, in place of the dot | no mark |
 | Q4 | Long press on "More"? | answered by the owner: it opens the card of the folded tabs | no card |
-| Q5 | A card on the Android PlusButton? | yes: add its long-press wiring, installed only when a supplier is set (Requirement 3) | none until asked, as an exception to Requirement 3 |
+| Q5 | A card on the Android PlusButton? | yes: add its long-press wiring, installed only when a rows block or a delegate is set (Requirement 3) | none until asked, as an exception to Requirement 3 |
 | Q6 | Separators between rows? The long-press pictures have none | none | a one-device-pixel line in the separator color between rows |
 | Q7 | The names outside iOS, `longpressitem` included (the iOS names are written) | as proposed | rename |
 | Q8 | With the app's own delegate object, iOS selects "More" before the sheet is presented. This departs from requirement 4, and so from the description, which wins | keep the limit, only if the owner accepts it as an exception | a forwarding delegate, with `delegate` returning the app's object; needs a run to prove UIKit still asks it |
