@@ -444,6 +444,22 @@ final class CYLReplacedTabsTests: XCTestCase {
         }
     }
 
+    /// [EN] The first tab's page does not appear while another tab's page is assigned again. [CN] 重新赋值时第一个 Tab 的页面不会出现。
+    func testAssigningAgainDoesNotShowTheFirstPage() {
+        eachStyle { style in
+            let tabs: [UIViewController] = (0..<3).map { _ in CYLReplacedTabsLoadingPage() }
+            let controller = CYLTabBarController(viewControllers: tabs, tabBarItemsAttributes: attributes(3))
+            show(controller)
+            controller.selectedIndex = 2
+            spin(controller)
+            let first = tabs[0] as? CYLReplacedTabsLoadingPage
+            let appeared = first?.appearances ?? -1
+            controller.viewControllers = tabs
+            spin(controller)
+            XCTAssertEqual(first?.appearances, appeared, style)
+        }
+    }
+
     func testAKeptPageThatMovesStaysSelected() {
         eachStyle { style in
             let controller = shownController(3, selected: 2)
@@ -640,6 +656,13 @@ final class CYLReplacedTabsRecorder: NSObject, CYLTabBarControllerDelegate {
 /// [EN] A page that does something when its view loads. [CN] view 加载时执行操作的页面。
 final class CYLReplacedTabsLoadingPage: UIViewController {
     var onLoad: (() -> Void)?
+
+    var appearances = 0
+
+    override func viewWillAppear(_ animated: Bool) {
+        super.viewWillAppear(animated)
+        appearances += 1
+    }
 
     override func viewDidLoad() {
         super.viewDidLoad()
