@@ -2,15 +2,15 @@
 //      (`animatedItemViewShouldBeginDrag:`), and the end says whether the drag was cancelled
 //      (`animatedItemView:didEndDragWithTranslation:cancelled:`). Plain TypeScript, unit-tested on Node. Built with hvigor;
 //      the veto and the counters are checked on the x86_64 emulator by `ParityBatch4.test` (no veto, true, false and throwing).
-//      No ohosTest case covers whether a vertical swipe that starts on an item still scrolls a parent Scroll. No ohosTest case presses
+//      The `ParityBatch4.test` cases for a vertical swipe over a parent Scroll are not run on an emulator yet. No ohosTest case presses
 //      HOME or another system key during a drag, so no ohosTest drives a cancel; the `onActionCancel` handler in `CYLAnimatedItemView.ets` ran
-//      in hand runs (HOME pressed with the finger down): at `9807977fd` (moves 75), `98b2290ca` (moves 81, lastDx 24, lastDy 7) and `cf3713ebc` (moves 76, lastDx 23, lastDy 7), each with endsWithCancel 1; `end(true, ...)` is Node-tested; the spring-back is not shown.
+//      in hand runs made before the drag changes of 2026-12-24 (HOME pressed with the finger down): at `9807977fd` (moves 75), `98b2290ca` (moves 81, lastDx 24, lastDy 7) and `cf3713ebc` (moves 76, lastDx 23, lastDy 7), each with endsWithCancel 1; `end(true, ...)` is Node-tested; the spring-back is not shown.
 // [CN] 动效条目的拖动，与 iOS 的 `CYLAnimatedItemViewDelegate` 一致：App 可在拖动开始前否决
 //      （`animatedItemViewShouldBeginDrag:`），结束时说明拖动是否被取消
 //      （`animatedItemView:didEndDragWithTranslation:cancelled:`）。纯 TypeScript，在 Node 上做单元测试。已用 hvigor 编译；
 //      否决与计数由 `ParityBatch4.test` 在 x86_64 模拟器上验证（无否决、返回 true、返回 false、抛出异常）。
-//      没有 ohosTest 用例覆盖“在条目上开始的纵向滑动是否仍会滚动父 Scroll”。没有 ohosTest 用例在拖动期间按 HOME 或其他系统键，
-//      所以没有 ohosTest 驱动取消；`CYLAnimatedItemView.ets` 中的 `onActionCancel` 处理函数在 `9807977fd`（moves 75）、`98b2290ca`（moves 81、lastDx 24、lastDy 7）与 `cf3713ebc`（moves 76、lastDx 23、lastDy 7）上的手动运行中运行过（手指按下时按 HOME，每次 endsWithCancel 1）；`end(true, ...)` 在 Node 上测试；回弹没有被展示。
+//      父 Scroll 上纵向滑动的 `ParityBatch4.test` 用例尚未在模拟器上运行。没有 ohosTest 用例在拖动期间按 HOME 或其他系统键，
+//      所以没有 ohosTest 驱动取消；`CYLAnimatedItemView.ets` 中的 `onActionCancel` 处理函数在 `9807977fd`（moves 75）、`98b2290ca`（moves 81、lastDx 24、lastDy 7）与 `cf3713ebc`（moves 76、lastDx 23、lastDy 7）上的手动运行中运行过（均早于 2026-12-24 的拖动改动；手指按下时按 HOME，每次 endsWithCancel 1）；`end(true, ...)` 在 Node 上测试；回弹没有被展示。
 
 /**
  * [EN] What an ended drag reports: the translation (vp) and whether the system cancelled it.
@@ -45,8 +45,9 @@ export class CYLAnimatedItemDragState {
       let answer: boolean = false;
       try {
         answer = shouldBegin() === true;
-      } catch (_error) {
+      } catch (error) {
         answer = false;
+        console.warn(`[CYLAnimatedItem] shouldBeginDrag threw, the drag is vetoed: ${error}`);
       }
       if (!answer) {
         return false;

@@ -939,19 +939,20 @@ export struct CYLAnimatedItemView {
   @Prop accessoryText: string = '';
   @Prop accessoryAccessibilityText: string = '';
   @Prop accessoryPlacement: CYLAnimatedItemAccessoryPlacement = CYLAnimatedItemAccessoryPlacement.Trailing;
-  @Prop isDragEnabled: boolean = false;
+  @Prop @Watch('cylDragEnabledDidChange') isDragEnabled: boolean = false;
   /**
    * [EN] Layout props (iOS `alignment`, `contentInsets`, `accessorySize`, `iconHidden`, `dragMovesView`); built and checked on the x86_64
    *      emulator by `ParityBatch3.test`, left-to-right only (right-to-left is not handled, negative, NaN or infinite insets count as 0). `alignment`: `CYLAnimatedItemAlignment.Center` (0, default) or `.Leading` (1, against the leading edge, visible
    *      when the item is wider than its content; Leading uses the start edge, `ItemAlign.Start` / `FlexAlign.Start`, which ArkUI resolves by the layout
    *      direction, while the content insets are physical left and right edges; not run in a right-to-left layout). `contentInset…` (vp, default 0) add to the fixed padding. `accessoryWidth` /
    *      `accessoryHeight` (vp): 0 or less, NaN or infinite keeps 18; sizes below 44 vp change the image, not the item size: the accessory box has a minimum of 44 x 44 vp. `iconHidden` hides the icon but keeps its size and place (another view can sit there).
-   *      `dragMovesView` makes the item follow a drag (needs `isDragEnabled`) and spring back when it ends.
+   *      `dragMovesView` makes the item follow a drag (needs `isDragEnabled`) and spring back when it ends (200 ms ease-in-out); it is read
+   *      on every move and at the end, as iOS. The spring back and the switching during a drag are not run on an emulator yet.
    * [CN] 布局属性（iOS 的 `alignment`、`contentInsets`、`accessorySize`、`iconHidden`、`dragMovesView`）；已编译并由 `ParityBatch3.test` 在 x86_64 模拟器上验证，仅限从左到右（不处理从右到左，负数、NaN 或无穷大的内边距按 0）。
    *      `alignment`：`CYLAnimatedItemAlignment.Center`（0，默认）或 `.Leading`（1，靠前缘，条目比内容宽时可见；Leading 用起始边，即 `ItemAlign.Start` / `FlexAlign.Start`，ArkUI 按布局方向解析，
    *      而内容内边距是物理的左、右边；未在从右到左的布局中运行）。`contentInset…`（vp，默认 0）
    *      叠加到固定内边距上。`accessoryWidth` / `accessoryHeight`（vp）：0 或更小、NaN 或无穷大时保持 18；小于 44 vp 的尺寸只改变图片，不改变条目尺寸：附件框的最小尺寸为 44 x 44 vp。`iconHidden` 隐藏图标但保留其大小与位置（可放置其他视图）。
-   *      `dragMovesView` 让条目跟随拖动（需要 `isDragEnabled`），结束后回弹。
+   *      `dragMovesView` 让条目跟随拖动（需要 `isDragEnabled`），结束后回弹（200 ms ease-in-out）；它在每次移动和结束时读取，与 iOS 一致。回弹与拖动中切换尚未在模拟器上运行。
    */
   @Prop alignment: CYLAnimatedItemAlignmentValue = 0;
   @Prop contentInsetTop: number = 0;
@@ -1069,12 +1070,17 @@ export struct CYLAnimatedItemView {
    *      cancelled drag, only `onItemDragEndWithCancel` is (iOS has one method for both). `shouldBeginDrag` is asked in the pan gesture's
    *      `onActionStart`, after ArkUI has recognised the pan and claimed the touch, so a vetoed drag can still keep a parent Scroll or List from
    *      receiving it; iOS asks `animatedItemViewShouldBeginDrag:` before the recognition (`gestureRecognizerShouldBegin`), so the touch stays
-   *      with the parent. No ohosTest case covers whether a vertical swipe that starts on an item still scrolls a parent Scroll.
+   *      with the parent. The `ParityBatch4.test` cases for a vertical swipe over a parent Scroll are not run on an emulator yet.
+   *      `isDragEnabled` turned false during a drag ends it at once as a cancelled drag, as iOS. A touch whose drag began reports no tap, on the
+   *      item or on its accessory; no long press is reported during a drag; after a handled long press the same touch begins no drag; a mouse
+   *      wheel or touchpad scroll begins no drag (`cylJudgeGesture`; not run on an emulator yet).
    * [CN] `onItemDragStart` / `onItemDragMove` / `onItemDragEnd` / `onItemDragEndWithCancel` 只对已经开始的拖动上报（平移开始时
    *      `isDragEnabled` 为 true 且 `shouldBeginDrag` 否决回调没有拒绝）。被取消的拖动不调用 `onItemDragEnd`，只调用
    *      `onItemDragEndWithCancel`（iOS 对两者只有一个方法）。`shouldBeginDrag` 在平移手势的 `onActionStart` 中询问，此时 ArkUI 已识别出平移并占有了触摸，
    *      所以被否决的拖动仍可能让父 Scroll 或 List 收不到这次触摸；iOS 在识别之前询问 `animatedItemViewShouldBeginDrag:`
-   *      （`gestureRecognizerShouldBegin`），触摸仍留在父视图。没有 ohosTest 用例覆盖“在条目上开始的纵向滑动是否仍会滚动父 Scroll”。
+   *      （`gestureRecognizerShouldBegin`），触摸仍留在父视图。父 Scroll 上纵向滑动的 `ParityBatch4.test` 用例尚未在模拟器上运行。
+   *      拖动中 `isDragEnabled` 变为 false 会立即按取消结束拖动，与 iOS 一致。已开始拖动的触摸不上报点击（条目与附件都是）；拖动期间不上报长按；
+   *      处理过长按之后同一次触摸不开始拖动；鼠标滚轮或触控板滚动不开始拖动（`cylJudgeGesture`；尚未在模拟器上运行）。
    */
   onItemDragStart?: () => void;
   onItemDragMove?: (dx: number, dy: number) => void;
@@ -1089,11 +1095,16 @@ export struct CYLAnimatedItemView {
   shouldBeginDrag?: () => boolean;
   /**
    * [EN] The end of a drag with a `cancelled` flag (iOS `animatedItemView:didEndDragWithTranslation:cancelled:`); true when the system cancelled the
-   *      gesture. `onItemDragEnd` still reports a normal end. [CN] 带 `cancelled` 标志的拖动结束（iOS 的
-   *      `animatedItemView:didEndDragWithTranslation:cancelled:`）；系统取消手势时为 true。`onItemDragEnd` 仍只上报正常结束。
+   *      gesture or `isDragEnabled` turned false during the drag. `onItemDragEnd` still reports a normal end. [CN] 带 `cancelled` 标志的拖动结束（iOS 的
+   *      `animatedItemView:didEndDragWithTranslation:cancelled:`）；系统取消手势或拖动中 `isDragEnabled` 变为 false 时为 true。`onItemDragEnd` 仍只上报正常结束。
    */
   onItemDragEndWithCancel?: (dx: number, dy: number, cancelled: boolean) => void;
   private cylDrag: CYLAnimatedItemDragState = new CYLAnimatedItemDragState();
+  // [EN] The deferred report of a drag that `isDragEnabled` false ended. [CN] 因 `isDragEnabled` 变为 false 而结束的拖动的延后上报。
+  private cylDragDisabledTimer: number = -1;
+  // [EN] What the current touch has done, for the gesture judge; both are reset at the next touch-down. [CN] 当前这次触摸做过什么，供手势判定使用；两者都在下一次按下时重置。
+  private cylDragBegan: boolean = false;
+  private cylLongPressed: boolean = false;
   @State private animationContext: CYLAnimatedItemAnimationContext = new CYLAnimatedItemAnimationContext();
 
   private cylLifecycle: LifecycleController<CYLAnimatedItemView> | undefined = undefined;
@@ -1227,6 +1238,7 @@ export struct CYLAnimatedItemView {
     this.cylPostAnimationEvent('cyl.animation.didStop');
     this.cylStopScrollObserver?.();
     this.cylStopCountdownTimer();
+    clearTimeout(this.cylDragDisabledTimer);
     try {
       this.getUIContext().getHostContext()?.getApplicationContext().off('applicationStateChange', this.cylForegroundCallback);
     } catch (error) {
@@ -1376,10 +1388,30 @@ export struct CYLAnimatedItemView {
     return { top: padding.top, bottom: padding.bottom, left: padding.left, right: padding.right };
   }
 
-  /** [EN] A drag that moved the view ends: the view springs back to 0. [CN] 移动视图的拖动结束：视图回弹到 0。 */
+  /**
+   * [EN] `isDragEnabled` turned false during a drag: the drag ends at once as a cancelled one, as iOS, whose setter disables the pan
+   *      recognizer (UIKit cancels a running gesture then). The spring back and the report wait for the next turn of the run loop,
+   *      so a callback that writes the host's state does not run inside the host's render pass.
+   * [CN] 拖动期间 `isDragEnabled` 变为 false：拖动立即按取消结束，与 iOS 一致（其 setter 停用平移识别器，UIKit 随即取消进行中的手势）。
+   *      回弹与上报延后到运行循环的下一轮，使写宿主状态的回调不在宿主的渲染过程中运行。
+   */
+  cylDragEnabledDidChange(): void {
+    if (this.isDragEnabled) {
+      return;
+    }
+    const end = this.cylDrag.end(true, 0, 0);
+    if (end !== undefined) {
+      this.cylDragDisabledTimer = setTimeout(() => {
+        this.cylSpringBack();
+        this.onItemDragEndWithCancel?.(end.dx, end.dy, end.cancelled);
+      }, 0);
+    }
+  }
+
+  /** [EN] A drag that moved the view ends: the view springs back to 0, unless `dragMovesView` was switched off, as iOS. [CN] 移动视图的拖动结束：视图回弹到 0；`dragMovesView` 已关闭时不回弹，与 iOS 一致。 */
   private cylSpringBack(): void {
-    if (this.cylDragging) {
-      this.getUIContext().animateTo({ duration: 250, curve: Curve.EaseOut }, () => {
+    if (this.cylDragging && this.dragMovesView) {
+      this.getUIContext().animateTo({ duration: 200, curve: Curve.EaseInOut }, () => {
         this.cylDragging = false;
       });
     }
@@ -2009,6 +2041,8 @@ export struct CYLAnimatedItemView {
           this.onAccessoryTap();
         }
       })
+      // [EN] A drag that starts on the accessory reports no accessory tap. [CN] 从附件上开始的拖动不上报附件点击。
+      .onGestureJudgeBegin((info: GestureInfo, event: BaseGestureEvent) => this.cylJudgeGesture(info, event))
     }
   }
 
@@ -2106,6 +2140,10 @@ export struct CYLAnimatedItemView {
 
   /** [EN] A touch: tracks the pressed look (only with `itemHighlightedBackgroundColor`). [CN] 触摸：跟踪按下外观（仅在设置了 `itemHighlightedBackgroundColor` 时）。 */
   private cylTouchChanged(type: TouchType): void {
+    if (type === TouchType.Down) {
+      this.cylDragBegan = false;
+      this.cylLongPressed = false;
+    }
     if (!CYLAnimatedItemColorResolver.isSet(this.itemHighlightedBackgroundColor)) {
       return;
     }
@@ -2114,6 +2152,26 @@ export struct CYLAnimatedItemView {
     } else if (type === TouchType.Up || type === TouchType.Cancel) {
       this.cylPressed = false;
     }
+  }
+
+  /**
+   * [EN] Which gestures may still begin, as on iOS, where the pan, the tap and the long press of one view exclude each other: no tap
+   *      after a drag began, no long press during a drag, and no drag after a handled long press or from a mouse wheel or touchpad
+   *      scroll (the last two only while `isDragEnabled`; the veto is asked when the pan starts, not here).
+   * [CN] 哪些手势还能开始，与 iOS 一致（同一视图的平移、点击与长按互斥）：拖动开始后不再有点击，拖动期间没有长按，已处理的长按之后以及鼠标滚轮或
+   *      触摸板滚动不产生拖动（后两者仅在 `isDragEnabled` 时；否决在平移开始时询问，不在这里）。
+   */
+  private cylJudgeGesture(info: GestureInfo, event: BaseGestureEvent): GestureJudgeResult {
+    let refused: boolean = false;
+    if (info.type === GestureControl.GestureType.CLICK) {
+      refused = this.cylDragBegan;
+    } else if (info.type === GestureControl.GestureType.LONG_PRESS_GESTURE) {
+      refused = this.cylDrag.active;
+    } else if (info.type === GestureControl.GestureType.PAN_GESTURE) {
+      refused = this.isDragEnabled &&
+        (this.cylLongPressed || (event.axisVertical ?? 0) !== 0 || (event.axisHorizontal ?? 0) !== 0);
+    }
+    return refused ? GestureJudgeResult.REJECT : GestureJudgeResult.CONTINUE;
   }
 
   /** [EN] The animation's alpha: `itemDisabledAnimationAlpha` while disabled, else 1. [CN] 动画的透明度：禁用时为 `itemDisabledAnimationAlpha`，否则为 1。 */
@@ -2178,8 +2236,8 @@ export struct CYLAnimatedItemView {
     //      它还绘制在同级视图之上。
     .clip(this.cylItemGlassDrawn() && this.cylBadge.value === null)
     .zIndex(this.cylBadge.value !== null ? 1 : 0)
-    .translate({ x: cylAnimatedItemDragOffset(this.dragMovesView, this.cylDragging, this.cylDragX),
-      y: cylAnimatedItemDragOffset(this.dragMovesView, this.cylDragging, this.cylDragY) })
+    .translate({ x: cylAnimatedItemDragOffset(this.cylDragging, this.cylDragX),
+      y: cylAnimatedItemDragOffset(this.cylDragging, this.cylDragY) })
     // [EN] The width rule: a Row `Flex` without a size fills its parent's width. A vertical item has no width of its own, so it is given
     //      `100%` of the parent's width so that `alignment` has room to work. So an item that is not an internal divider, not a bare icon
     //      and not `sizesToContent` gets `undefined` when it is horizontal and `100%` when it is vertical. A host that wants a narrower item
@@ -2220,10 +2278,12 @@ export struct CYLAnimatedItemView {
     .onTouch((event: TouchEvent) => {
       this.cylTouchChanged(event.type);
     })
+    .onGestureJudgeBegin((info: GestureInfo, event: BaseGestureEvent) => this.cylJudgeGesture(info, event))
     .gesture(
       LongPressGesture()
         .onAction(() => {
           if (this.cylEnabled() && this.onItemLongPress) {
+            this.cylLongPressed = true;
             this.onItemLongPress();
           }
         })
@@ -2231,18 +2291,27 @@ export struct CYLAnimatedItemView {
     .parallelGesture(
       PanGesture()
         .onActionStart(() => {
-          // [EN] A new drag starts at 0, not at the offset where the last one ended. [CN] 新的拖动从 0 开始，而不是上一次结束时的偏移。
-          this.cylDragX = 0;
-          this.cylDragY = 0;
-          this.cylDragging = this.cylDrag.begin(this.isDragEnabled, this.shouldBeginDrag) && this.dragMovesView;
-          if (this.cylDrag.active && this.onItemDragStart) {
-            this.onItemDragStart();
+          // [EN] A new drag starts at 0, not at the offset where the last one ended. An item that stays displaced because
+          //      `dragMovesView` was switched off during a drag is left where it is until a drag moves the view again.
+          // [CN] 新的拖动从 0 开始，而不是上一次结束时的偏移。因拖动期间关闭 `dragMovesView` 而停在偏移处的条目保持原位，直到某次拖动再次移动视图。
+          if (this.cylDrag.begin(this.isDragEnabled, this.shouldBeginDrag) && this.dragMovesView) {
+            this.cylDragX = 0;
+            this.cylDragY = 0;
+            this.cylDragging = true;
+          }
+          if (this.cylDrag.active) {
+            this.cylDragBegan = true;
+            // [EN] The drag takes the touch: the pressed look ends, as iOS cancels the control's touch. [CN] 拖动接管触摸：按下外观结束，与 iOS 取消控件的触摸一致。
+            this.cylPressed = false;
+            this.onItemDragStart?.();
           }
         })
         .onActionUpdate((event: GestureEvent) => {
           // [EN] Only a drag that moves the view writes state, so other pans (a list scrolling over the item) do not render it
           //      again on every frame. [CN] 只有移动视图的拖动才写入状态，其他平移（列表在条目上滚动）不会每帧重新渲染它。
-          if (this.cylDragging) {
+          // [EN] `dragMovesView` is read on every move, as iOS. [CN] 每次移动都读取 `dragMovesView`，与 iOS 一致。
+          if (this.cylDrag.active && this.dragMovesView) {
+            this.cylDragging = true;
             this.cylDragX = event.offsetX;
             this.cylDragY = event.offsetY;
           }

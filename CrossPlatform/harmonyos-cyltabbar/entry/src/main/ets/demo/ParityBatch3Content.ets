@@ -12,7 +12,7 @@ interface CYLP3Rect {
 }
 
 /** [EN] The rect of the first Text of `node` (getFilteredInspectorTree) that shows `content`. [CN] `node` 中第一个显示 `content` 的 Text 的矩形。 */
-function cylP3TextRect(node: Object, content: string, parent?: Object): CYLP3Rect | undefined {
+export function cylP3TextRect(node: Object, content: string, parent?: Object): CYLP3Rect | undefined {
   const record = node as Record<string, Object>;
   const attrs = (record['$attrs'] ?? record) as Record<string, Object>;
   if (record['$type'] === 'Text' && attrs['content'] === content) {

@@ -1,5 +1,5 @@
 import { describe, it, expect } from '@ohos/hypium';
-import { Driver } from '@kit.TestKit';
+import { Driver, Point, Rect } from '@kit.TestKit';
 import { display } from '@kit.ArkUI';
 import { cylBounds, cylCount, cylExpect, cylOpenScreen, cylText } from './ParityTestSupport';
 
@@ -61,12 +61,64 @@ function cylExpectLastDelta(name: string, text: string, downPx: number): void {
   }
 }
 
+/** [EN] A fresh batch 4 page: the probe id is never on screen, so the page is always replaced, with its counts at 0 and no scroll. [CN] 全新的批次 4 页面：探测 id 永远不在屏幕上，因此页面总是被替换，计数为 0 且未滚动。 */
+async function cylFreshPage(): Promise<Driver> {
+  return await cylOpenScreen('testability/pages/ParityBatch4', 'cyl-p4-fresh');
+}
+
+/**
+ * [EN] The bounds of `id` after scrolling it out of the bottom of the screen: `cylBounds` stops as soon as the component is barely
+ *      visible, where a swipe could be taken by the system.
+ * [CN] 把 `id` 从屏幕底部滚上来之后的边界：组件刚一可见 `cylBounds` 就停止查找，那里的滑动可能被系统截走。
+ */
+async function cylShown(driver: Driver, id: string): Promise<Rect> {
+  const bounds = await cylBounds(driver, id);
+  const size = await driver.getDisplaySize();
+  if ((bounds.top + bounds.bottom) / 2 <= size.y * 0.7) {
+    return bounds;
+  }
+  const x = Math.round(size.x * 0.97);
+  await driver.swipe(x, Math.round(size.y * 0.7), x, Math.round(size.y * 0.3), 600);
+  await driver.delayMs(800);
+  return await cylBounds(driver, id);
+}
+
+/** [EN] What one upward swipe did: how far the item's label went up (px) and the label text before and after. [CN] 一次向上滑动的结果：条目标签上移的距离（px）以及前后的标签文字。 */
+interface CYLP4Swipe {
+  up: number;
+  before: string;
+  after: string;
+}
+
+/** [EN] Swipes 300 px up, starting on the centre of the item `name`, on a fresh page, and prints what happened. [CN] 在全新页面上从条目 `name` 的中心向上滑动 300 px，并打印结果。 */
+async function cylSwipeUpFrom(driver: Driver, name: string): Promise<CYLP4Swipe> {
+  const before = await cylText(driver, `cyl-p4-${name}`);
+  const item = await cylBounds(driver, `cyl-p4-${name}-item`);
+  const top = (await cylBounds(driver, `cyl-p4-${name}`)).top;
+  const x = Math.round((item.left + item.right) / 2);
+  const y = Math.round((item.top + item.bottom) / 2);
+  await driver.swipe(x, y, x, y - 300, 300);
+  await driver.delayMs(800);
+  const up = top - (await cylBounds(driver, `cyl-p4-${name}`)).top;
+  const after = await cylText(driver, `cyl-p4-${name}`);
+  console.info(`[ParityBatch4] swipe up from ${name}: the label went up ${up} px; ${after}`);
+  return { up: up, before: before, after: after };
+}
+
+/** [EN] Swipes `distance` px to the right from `dx` px inside the left edge of `bounds`, then waits. [CN] 从 `bounds` 左边缘内 `dx` px 处向右滑动 `distance` px，然后等待。 */
+async function cylSwipeRight(driver: Driver, bounds: Rect, dx: number, distance: number): Promise<void> {
+  const y = Math.round((bounds.top + bounds.bottom) / 2);
+  await driver.swipe(Math.round(bounds.left + dx), y, Math.round(bounds.left + dx + distance), y, 300);
+  await driver.delayMs(800);
+}
+
 /**
  * [EN] `CYLAnimatedItemView.shouldBeginDrag` (veto) and `onItemDragEndWithCancel`. The page, the fixture page `testability/pages/ParityBatch4` of the ohosTest module (it shows the entry app's demo content in the test ability's window),
  *      counts what each item reports; this suite drags every item with the UI driver and reads the counts.
- *      Whether a vertical swipe that starts on an item still scrolls the parent Scroll is NOT tested here. The `cancelled` true path (the system cancels the gesture) is not covered here: no case presses HOME or another system key during a drag.
+ *      The three cases with 'vertical swipe' in their title assert what iOS does with a parent scroll view; the two that expect the page to
+ *      scroll may fail while the item's pan is always attached (not changed here). The system-cancelled path (the system cancels the gesture) is not covered here: no case presses HOME or another system key during a drag.
  * [CN] `CYLAnimatedItemView.shouldBeginDrag`（否决）与 `onItemDragEndWithCancel`。该页，即 ohosTest 模块的夹具页面 `testability/pages/ParityBatch4`（在测试 ability 的窗口中显示 entry 应用的演示内容），
- *      统计每个条目上报的内容；本套件用 UI 驱动拖动每个条目并读取计数。从子条目上开始的纵向滑动是否仍会滚动父 Scroll，在此没有被测试。`cancelled` 为 true 的路径（系统取消手势）不在此覆盖：没有任何用例在拖动期间按 HOME 或其他系统按键。
+ *      统计每个条目上报的内容；本套件用 UI 驱动拖动每个条目并读取计数。标题含 'vertical swipe' 的三个用例按 iOS 在父滚动视图中的行为断言；其中期望页面滚动的两个，在条目的平移手势始终挂载时（本次未改）可能失败。系统取消手势的路径不在此覆盖：没有任何用例在拖动期间按 HOME 或其他系统按键。
  */
 export default function parityBatch4Test() {
   describe('ParityBatch4', () => {
@@ -124,22 +176,186 @@ export default function parityBatch4Test() {
       done();
     });
 
-    it('dragMovesView true without isDragEnabled: the swipe reaches the item (one touch-down) and starts no drag, and the item is back where it was afterwards, while a swipe of an enabled item without a veto on the same page does start one', 0, async (done: Function) => {
+    it('dragMovesView true without isDragEnabled: the swipe reaches the item (one touch-down) and starts no drag, and the title does not move during it, while a swipe of an enabled item without a veto on the same page does start one', 0, async (done: Function) => {
       const driver = await cylOpenScreen('testability/pages/ParityBatch4', 'cyl-p4-unset');
       const beforeText = await cylText(driver, 'cyl-p4-nodrag');
       const beforeControl = await cylText(driver, 'cyl-p4-unset');
-      const beforeBounds = await cylBounds(driver, 'cyl-p4-nodrag-item');
       const text = await cylDragItem(driver, 'nodrag');
-      // [EN] The swipe reached the item when `touches` (the touch-down events the page counts on this item) grew by exactly 1 for the one swipe; the detection of a drag is the counts of the four fields `starts`, `moves`, `ends` and `endsWithCancel`, which must not grow. The bounds are read before and after the swipe and never during it, and they are those of the outer `__Common__` node that carries the id, which do not include the item's `translate` (seen in layout dumps of an item built the same way); so the comparison finds neither an item that is left displaced nor one that follows the finger and then springs back. That the item does not move rests on the four counts and on the code. The swipe has no vertical part (`downPx` stays 0): a vertical part could scroll the parent Scroll and move the item. [CN] 滑动到达了条目的依据是 `touches`（页面在该条目上统计的按下事件）因这一次滑动恰好增加 1；拖动的检测依据是 `starts`、`moves`、`ends`、`endsWithCancel` 四个字段的计数不得增加。边界在滑动之前与之后读取，滑动期间不读取，并且读取的是带有该 id 的外层 `__Common__` 节点的边界，它不包含条目的 `translate`（见于构造相同的条目的布局转储）；所以这个比较既发现不了停留在偏移位置的条目，也发现不了跟随手指之后又回弹的条目。条目没有移动，依据的是四个计数与代码。该滑动没有纵向分量（`downPx` 保持为 0）：纵向分量可能滚动父 Scroll 并移动条目。
-      const afterBounds = await cylBounds(driver, 'cyl-p4-nodrag-item');
+      // [EN] The swipe reached the item when `touches` (the touch-down events the page counts on this item) grew by exactly 1; no drag began when `starts`, `moves`, `ends` and `endsWithCancel` did not grow. `maxShift` is the largest shift of the title during the swipe, read from the component tree, which includes the item's translate (a title that is not found reads NaN and fails). The swipe has no vertical part (`downPx` stays 0): a vertical part could scroll the parent Scroll and move the item. [CN] 滑动到达了条目的依据是 `touches`（页面在该条目上统计的按下事件）恰好增加 1；没有开始拖动的依据是 `starts`、`moves`、`ends`、`endsWithCancel` 没有增加。`maxShift` 是滑动期间标题的最大偏移，取自组件树，包含条目的位移（找不到标题时为 NaN，用例失败）。该滑动没有纵向分量（`downPx` 保持为 0）：纵向分量可能滚动父 Scroll 并移动条目。
       cylExpect('not enabled: the swipe reaches the item (one touch-down)', cylGrew(beforeText, text, 'touches') === 1, `touches grew by ${cylGrew(beforeText, text, 'touches')}`);
       for (const field of ['starts', 'moves', 'ends', 'endsWithCancel']) {
         cylExpect(`not enabled: ${field} stays`, cylGrew(beforeText, text, field) === 0, `${field} grew by ${cylGrew(beforeText, text, field)}`);
       }
-      cylExpect('not enabled: the item is back where it was afterwards', afterBounds.left === beforeBounds.left && afterBounds.top === beforeBounds.top, `${beforeBounds.left}, ${beforeBounds.top} -> ${afterBounds.left}, ${afterBounds.top}`);
+      cylExpect('not enabled: the title does not move during the swipe', cylCount(text, 'maxShift') <= 2, `maxShift ${cylCount(text, 'maxShift')} px`);
       // [EN] The control: a swipe of the item without a veto (`unset`), which is enabled, begins a drag. Its horizontal part is the same 200 px and it goes down 60 px. The control shows only that a swipe reaches an enabled item without a veto on this page. [CN] 对照：对没有否决且已启用的条目（`unset`）做滑动会开始拖动。它的水平部分同为 200 px，并向下 60 px。对照只说明滑动能够到达本页上已启用且没有否决的条目。
       const control = await cylDragItem(driver, 'unset', 60);
       cylExpect('control: an enabled item without a veto begins a drag', cylGrew(beforeControl, control, 'starts') === 1, `starts grew by ${cylGrew(beforeControl, control, 'starts')}`);
+      done();
+    });
+
+    it('a vetoed vertical swipe that starts on an item scrolls the parent Scroll', 0, async (done: Function) => {
+      const swipe = await cylSwipeUpFrom(await cylFreshPage(), 'deny');
+      cylExpect('vetoed: the page scrolls', swipe.up >= 150, `the label went up ${swipe.up} px`);
+      cylExpect('vetoed: asked once', cylGrew(swipe.before, swipe.after, 'asked') === 1, `asked grew by ${cylGrew(swipe.before, swipe.after, 'asked')}`);
+      cylExpect('vetoed: no start', cylGrew(swipe.before, swipe.after, 'starts') === 0, `starts grew by ${cylGrew(swipe.before, swipe.after, 'starts')}`);
+      done();
+    });
+
+    it('a vertical swipe that starts on an item with drag off scrolls the parent Scroll', 0, async (done: Function) => {
+      const swipe = await cylSwipeUpFrom(await cylFreshPage(), 'nodrag');
+      cylExpect('drag off: the page scrolls', swipe.up >= 150, `the label went up ${swipe.up} px`);
+      cylExpect('drag off: the swipe reached the item', cylGrew(swipe.before, swipe.after, 'touches') === 1, `touches grew by ${cylGrew(swipe.before, swipe.after, 'touches')}`);
+      done();
+    });
+
+    it('control: a vertical swipe on an item whose drag begins does not scroll the parent Scroll', 0, async (done: Function) => {
+      const swipe = await cylSwipeUpFrom(await cylFreshPage(), 'allow');
+      cylExpect('allowed: the drag starts', cylGrew(swipe.before, swipe.after, 'starts') === 1, `starts grew by ${cylGrew(swipe.before, swipe.after, 'starts')}`);
+      cylExpect('allowed: the page stays', Math.abs(swipe.up) <= 10, `the label went up ${swipe.up} px`);
+      done();
+    });
+
+    it('a mouse wheel over a draggable item scrolls the page and begins no drag', 0, async (done: Function) => {
+      const driver = await cylFreshPage();
+      const before = await cylText(driver, 'cyl-p4-allow');
+      const item = await cylBounds(driver, 'cyl-p4-allow-item');
+      const top = (await cylBounds(driver, 'cyl-p4-allow')).top;
+      const at: Point = { x: Math.round((item.left + item.right) / 2), y: Math.round((item.top + item.bottom) / 2) };
+      await driver.mouseScroll(at, true, 3);
+      await driver.delayMs(800);
+      const up = top - (await cylBounds(driver, 'cyl-p4-allow')).top;
+      const after = await cylText(driver, 'cyl-p4-allow');
+      console.info(`[ParityBatch4] mouse wheel over allow: the label went up ${up} px; ${after}`);
+      cylExpect('wheel: not asked', cylGrew(before, after, 'asked') === 0, `asked grew by ${cylGrew(before, after, 'asked')}`);
+      cylExpect('wheel: no start', cylGrew(before, after, 'starts') === 0, `starts grew by ${cylGrew(before, after, 'starts')}`);
+      cylExpect('wheel: the page scrolls', up > 10, `the label went up ${up} px`);
+      done();
+    });
+
+    it('a drag that ends inside the item reports no tap', 0, async (done: Function) => {
+      const driver = await cylFreshPage();
+      const before = await cylText(driver, 'cyl-p4-unset');
+      await cylSwipeRight(driver, await cylBounds(driver, 'cyl-p4-unset-item'), 10, 60);
+      const dragged = await cylText(driver, 'cyl-p4-unset');
+      cylExpect('drag inside: it starts', cylGrew(before, dragged, 'starts') === 1, `starts grew by ${cylGrew(before, dragged, 'starts')}`);
+      cylExpect('drag inside: no tap', cylGrew(before, dragged, 'taps') === 0, `taps grew by ${cylGrew(before, dragged, 'taps')}`);
+      await cylClick(driver, 'cyl-p4-unset-item');
+      await driver.delayMs(500);
+      const tapped = await cylText(driver, 'cyl-p4-unset');
+      cylExpect('a tap afterwards is reported', cylGrew(dragged, tapped, 'taps') === 1, `taps grew by ${cylGrew(dragged, tapped, 'taps')}`);
+      done();
+    });
+
+    it('a tap, a long press and an accessory tap each call their own callback once and no other', 0, async (done: Function) => {
+      const driver = await cylFreshPage();
+      const item = await cylShown(driver, 'cyl-p4-gestures-item');
+      const x = Math.round(item.left + 30);
+      const y = Math.round((item.top + item.bottom) / 2);
+      let before = await cylText(driver, 'cyl-p4-gestures');
+      await driver.click(x, y);
+      await driver.delayMs(600);
+      let after = await cylText(driver, 'cyl-p4-gestures');
+      cylExpect('tap: taps only', cylGrew(before, after, 'taps') === 1 && cylGrew(before, after, 'longs') === 0 && cylGrew(before, after, 'accessory') === 0, `${before} -> ${after}`);
+      before = after;
+      await driver.longClick(x, y);
+      await driver.delayMs(600);
+      after = await cylText(driver, 'cyl-p4-gestures');
+      cylExpect('long press: longs only', cylGrew(before, after, 'longs') === 1 && cylGrew(before, after, 'taps') === 0 && cylGrew(before, after, 'accessory') === 0, `${before} -> ${after}`);
+      before = after;
+      await cylClick(driver, 'cyl-p4-gestures-item-accessory');
+      await driver.delayMs(600);
+      after = await cylText(driver, 'cyl-p4-gestures');
+      cylExpect('accessory: accessory only', cylGrew(before, after, 'accessory') === 1 && cylGrew(before, after, 'taps') === 0 && cylGrew(before, after, 'longs') === 0, `${before} -> ${after}`);
+      done();
+    });
+
+    it('a drag that starts on the accessory reports no accessory tap', 0, async (done: Function) => {
+      const driver = await cylFreshPage();
+      await cylShown(driver, 'cyl-p4-gestures-item');
+      const before = await cylText(driver, 'cyl-p4-gestures');
+      await cylSwipeRight(driver, await cylShown(driver, 'cyl-p4-gestures-item-accessory'), 10, 30);
+      const dragged = await cylText(driver, 'cyl-p4-gestures');
+      cylExpect('accessory drag: it starts', cylGrew(before, dragged, 'starts') === 1, `starts grew by ${cylGrew(before, dragged, 'starts')}`);
+      cylExpect('accessory drag: no accessory tap', cylGrew(before, dragged, 'accessory') === 0, `accessory grew by ${cylGrew(before, dragged, 'accessory')}`);
+      await cylClick(driver, 'cyl-p4-gestures-item-accessory');
+      await driver.delayMs(500);
+      const tapped = await cylText(driver, 'cyl-p4-gestures');
+      cylExpect('an accessory tap afterwards is reported', cylGrew(dragged, tapped, 'accessory') === 1, `accessory grew by ${cylGrew(dragged, tapped, 'accessory')}`);
+      done();
+    });
+
+    it('after a handled long press the same touch begins no drag', 0, async (done: Function) => {
+      const driver = await cylFreshPage();
+      const item = await cylShown(driver, 'cyl-p4-gestures-item');
+      const before = await cylText(driver, 'cyl-p4-gestures');
+      const y = Math.round((item.top + item.bottom) / 2);
+      // [EN] `driver.drag` holds a long press before it moves; `driver.swipe` does not. [CN] `driver.drag` 在移动前先长按；`driver.swipe` 不会。
+      await driver.drag(Math.round(item.left + 10), y, Math.round(item.left + 110), y, 300);
+      await driver.delayMs(800);
+      const held = await cylText(driver, 'cyl-p4-gestures');
+      cylExpect('held: a long press', cylGrew(before, held, 'longs') === 1, `longs grew by ${cylGrew(before, held, 'longs')}`);
+      cylExpect('held: the veto is not asked and no drag starts', cylGrew(before, held, 'asked') === 0 && cylGrew(before, held, 'starts') === 0, `${before} -> ${held}`);
+      await cylSwipeRight(driver, await cylShown(driver, 'cyl-p4-gestures-item'), 10, 100);
+      const swiped = await cylText(driver, 'cyl-p4-gestures');
+      cylExpect('the next swipe starts a drag', cylGrew(held, swiped, 'starts') === 1, `starts grew by ${cylGrew(held, swiped, 'starts')}`);
+      done();
+    });
+
+    it('a countdown reports start once, ticks, and finish once', 0, async (done: Function) => {
+      const driver = await cylFreshPage();
+      await cylShown(driver, 'cyl-p4-count-item');
+      const before = await cylText(driver, 'cyl-p4-count');
+      await cylClick(driver, 'cyl-p4-count-item');
+      await driver.delayMs(4500);
+      const after = await cylText(driver, 'cyl-p4-count');
+      console.info(`[ParityBatch4] countdown: ${after}`);
+      cylExpect('countdown: one start', cylGrew(before, after, 'cdStarts') === 1, `cdStarts grew by ${cylGrew(before, after, 'cdStarts')}`);
+      cylExpect('countdown: it ticks', cylGrew(before, after, 'cdTicks') >= 1, `cdTicks grew by ${cylGrew(before, after, 'cdTicks')}`);
+      cylExpect('countdown: one finish', cylGrew(before, after, 'cdFinishes') === 1, `cdFinishes grew by ${cylGrew(before, after, 'cdFinishes')}`);
+      done();
+    });
+
+    it('isDragEnabled turned false during a drag ends it at once with cancelled true and springs back', 0, async (done: Function) => {
+      const driver = await cylFreshPage();
+      const density = display.getDefaultDisplaySync().densityPixels;
+      const before = await cylText(driver, 'cyl-p4-midoff');
+      await cylSwipeRight(driver, await cylShown(driver, 'cyl-p4-midoff-item'), 10, 400);
+      const first = await cylText(driver, 'cyl-p4-midoff');
+      console.info(`[ParityBatch4] midoff: ${first}`);
+      cylExpect('midoff: one start', cylGrew(before, first, 'starts') === 1, `starts grew by ${cylGrew(before, first, 'starts')}`);
+      cylExpect('midoff: no onItemDragEnd', cylGrew(before, first, 'ends') === 0, `ends grew by ${cylGrew(before, first, 'ends')}`);
+      cylExpect('midoff: one end with cancel', cylGrew(before, first, 'endsWithCancel') === 1 && first.indexOf('cancelled true') >= 0, first);
+      cylExpect('midoff: it followed the finger first', cylCount(first, 'maxShift') > 0, `maxShift ${cylCount(first, 'maxShift')} px`);
+      cylExpect('midoff: back in place when the finger lifts', Math.abs(cylCount(first, 'shift')) <= 2 * density, `shift ${cylCount(first, 'shift')} px`);
+      await cylSwipeRight(driver, await cylShown(driver, 'cyl-p4-midoff-item'), 10, 400);
+      const second = await cylText(driver, 'cyl-p4-midoff');
+      cylExpect('midoff: switched on again, the next drag starts', cylGrew(first, second, 'starts') === 1, `starts grew by ${cylGrew(first, second, 'starts')}`);
+      done();
+    });
+
+    it('dragMovesView switched on during a drag: the item follows from then on', 0, async (done: Function) => {
+      const driver = await cylFreshPage();
+      const density = display.getDefaultDisplaySync().densityPixels;
+      await cylSwipeRight(driver, await cylShown(driver, 'cyl-p4-switchon-item'), 10, 400);
+      const text = await cylText(driver, 'cyl-p4-switchon');
+      console.info(`[ParityBatch4] switchon: ${text}`);
+      const finger = cylCount(text, 'lastDx') * density;
+      const shift = cylCount(text, 'shift');
+      cylExpect('switched on: a drag was reported', finger > 100, `lastDx ${finger} px`);
+      cylExpect('switched on: the title is where the finger is', Math.abs(shift - finger) <= finger * 0.25 + 10, `shift ${shift} px vs ${finger} px`);
+      done();
+    });
+
+    it('dragMovesView switched off during a drag: the item stays where it was, as on iOS', 0, async (done: Function) => {
+      const driver = await cylFreshPage();
+      const density = display.getDefaultDisplaySync().densityPixels;
+      const before = await cylText(driver, 'cyl-p4-switchoff');
+      await cylSwipeRight(driver, await cylShown(driver, 'cyl-p4-switchoff-item'), 10, 400);
+      await driver.delayMs(800);
+      const text = await cylText(driver, 'cyl-p4-switchoff');
+      console.info(`[ParityBatch4] switchoff: ${text}`);
+      cylExpect('switched off: the drag ends', cylGrew(before, text, 'ends') === 1, `ends grew by ${cylGrew(before, text, 'ends')}`);
+      cylExpect('switched off: the title keeps its shift', cylCount(text, 'after') > 2 * density, `after ${cylCount(text, 'after')} px`);
       done();
     });
   });

@@ -103,3 +103,72 @@ test('the item uses the state, the veto and the cancel callback', () => {
   const cancel = view.slice(view.indexOf('.onActionCancel('));
   assert.match(cancel, /this\.cylSpringBack\(\);\s*const end = this\.cylDrag\.end\(true/, 'a cancel springs back, then ends with cancelled true');
 });
+
+test('a throwing veto is logged once; false and true answers log nothing', () => {
+  const warn = console.warn;
+  const logged = [];
+  console.warn = (message) => logged.push(message);
+  try {
+    const d = new D();
+    d.begin(true, () => false);
+    d.begin(true, () => true);
+    d.begin(false, () => { throw new Error('never asked'); });
+    assert.deepEqual(logged, []);
+    assert.equal(d.begin(true, () => { throw new Error('boom'); }), false);
+    assert.deepEqual(logged, ['[CYLAnimatedItem] shouldBeginDrag threw, the drag is vetoed: Error: boom']);
+  } finally {
+    console.warn = warn;
+  }
+});
+
+test('isDragEnabled turned false during a drag: one cancelled end with the last translation, and no later one', () => {
+  const d = new D();
+  d.begin(true);
+  d.reportsMove(true, 30, 7);
+  assert.deepEqual(d.end(true, 0, 0), { dx: 30, dy: 7, cancelled: true });
+  assert.equal(d.reportsMove(true, 50, 9), false);
+  assert.equal(d.end(false, 99, 99), undefined);
+});
+
+test('isDragEnabled is watched, and switching it off ends the drag deferred, without onItemDragEnd', () => {
+  assert.match(view, /@Prop @Watch\('cylDragEnabledDidChange'\) isDragEnabled: boolean = false;/);
+  const start = view.indexOf('  cylDragEnabledDidChange(): void {');
+  const method = view.slice(start, view.indexOf('private cylSpringBack()'));
+  assert.match(method, /if \(this\.isDragEnabled\) \{\s*return;/);
+  assert.match(method, /const end = this\.cylDrag\.end\(true, 0, 0\);/);
+  assert.match(method, /setTimeout\(\(\) => \{\s*this\.cylSpringBack\(\);\s*this\.onItemDragEndWithCancel\?\.\(end\.dx, end\.dy, end\.cancelled\);\s*\}, 0\)/);
+  assert.doesNotMatch(method, /onItemDragEnd\?/);
+  const teardown = view.slice(view.indexOf('private cylTeardown()'), view.indexOf('private cylDetachController()'));
+  assert.match(teardown, /clearTimeout\(this\.cylDragDisabledTimer\)/);
+});
+
+// [EN] The gesture judge is ArkUI code, so these are source-text checks. [CN] 手势判定是 ArkUI 代码，因此这里是源码文本检查。
+const judge = view.slice(view.indexOf('private cylJudgeGesture('), view.indexOf('private cylAnimationAlpha()'));
+const branch = (from, to) => judge.slice(judge.indexOf(from), to === undefined ? undefined : judge.indexOf(to));
+
+test('the judge refuses a tap after a drag began, on the item and on its accessory', () => {
+  assert.match(branch('GestureType.CLICK', 'GestureType.LONG_PRESS_GESTURE'), /refused = this\.cylDragBegan;/);
+  assert.equal(view.split('.onGestureJudgeBegin((info: GestureInfo, event: BaseGestureEvent) => this.cylJudgeGesture(info, event))').length - 1, 2);
+  const accessory = view.slice(view.indexOf('  cylAccessory() {'), view.indexOf('  cylTitle() {'));
+  assert.match(accessory, /\.onGestureJudgeBegin\(/, 'the accessory has its own click and needs the judge too');
+});
+
+test('cylDragBegan and cylLongPressed are reset at every touch-down, before the highlight check can return', () => {
+  const touch = view.slice(view.indexOf('private cylTouchChanged('), view.indexOf('private cylJudgeGesture('));
+  assert.match(touch, /if \(type === TouchType\.Down\) \{\s*this\.cylDragBegan = false;\s*this\.cylLongPressed = false;\s*\}\s*if \(!CYLAnimatedItemColorResolver/);
+  const start = view.slice(view.indexOf('PanGesture()'), view.indexOf('.onActionUpdate('));
+  assert.match(start, /if \(this\.cylDrag\.active\) \{\s*this\.cylDragBegan = true;/, 'only a drag that began counts, not a vetoed one');
+});
+
+test('no long press during a drag; no drag after a handled long press or from a wheel, only while drag is enabled', () => {
+  assert.match(branch('GestureType.LONG_PRESS_GESTURE', 'GestureType.PAN_GESTURE'), /refused = this\.cylDrag\.active;/);
+  assert.match(branch('GestureType.PAN_GESTURE'),
+    /refused = this\.isDragEnabled &&\s*\(this\.cylLongPressed \|\| \(event\.axisVertical \?\? 0\) !== 0 \|\| \(event\.axisHorizontal \?\? 0\) !== 0\);/);
+  assert.match(view, /if \(this\.cylEnabled\(\) && this\.onItemLongPress\) \{\s*this\.cylLongPressed = true;\s*this\.onItemLongPress\(\);/);
+  assert.doesNotMatch(judge, /shouldBeginDrag|onItemLongPress/, 'the veto is asked at the start of the pan, and a long press without a handler is not refused');
+});
+
+test('a drag that begins ends the pressed look', () => {
+  const start = view.slice(view.indexOf('PanGesture()'), view.indexOf('.onActionUpdate('));
+  assert.match(start, /if \(this\.cylDrag\.active\) \{[\s\S]*this\.cylPressed = false;/);
+});

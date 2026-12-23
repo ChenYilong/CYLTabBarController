@@ -88,9 +88,11 @@ export function cylAnimatedItemPlacement(vertical: boolean, alignment: number): 
 
 /**
  * [EN] Where a drag that moves the view leaves it (iOS `dragMovesView`): under the finger while it drags, back at 0 once
- *      the drag ends or when the view does not move.
- * [CN] 随拖动移动视图时（iOS 的 `dragMovesView`）视图所处的位置：拖动期间跟随手指，拖动结束或视图不移动时回到 0。
+ *      the view springs back. `dragging` stays true when `dragMovesView` is switched off during a drag, so the view stays
+ *      where it was, as on iOS.
+ * [CN] 随拖动移动视图时（iOS 的 `dragMovesView`）视图所处的位置：拖动期间跟随手指，视图回弹后回到 0。拖动期间关闭 `dragMovesView` 时
+ *      `dragging` 保持为 true，视图停在原处，与 iOS 一致。
  */
-export function cylAnimatedItemDragOffset(moves: boolean, dragging: boolean, offset: number): number {
-  return moves && dragging && Number.isFinite(offset) ? offset : 0;
+export function cylAnimatedItemDragOffset(dragging: boolean, offset: number): number {
+  return dragging && Number.isFinite(offset) ? offset : 0;
 }

@@ -40,11 +40,10 @@ test('the alignment prop is typed 0 | 1, the class values have that type, the fa
   for (const other of [2, -1, NaN]) assert.equal(L.cylAnimatedItemIsLeading(other), false);
 });
 
-test('a drag moves the view only while dragging and only when it moves', () => {
-  assert.equal(L.cylAnimatedItemDragOffset(true, true, 12), 12);
-  assert.equal(L.cylAnimatedItemDragOffset(true, false, 12), 0);
-  assert.equal(L.cylAnimatedItemDragOffset(false, true, 12), 0);
-  assert.equal(L.cylAnimatedItemDragOffset(true, true, NaN), 0);
+test('the view is offset only while dragging is set', () => {
+  assert.equal(L.cylAnimatedItemDragOffset(true, 12), 12);
+  assert.equal(L.cylAnimatedItemDragOffset(false, 12), 0);
+  assert.equal(L.cylAnimatedItemDragOffset(true, NaN), 0);
 });
 
 test('the item has the props and uses the rules', () => {
@@ -61,7 +60,8 @@ test('the item has the props and uses the rules', () => {
 
 test('only a drag that moves the view writes state, and a cancelled drag springs back too', () => {
   const update = view.slice(view.indexOf('.onActionUpdate('), view.indexOf('.onActionEnd('));
-  assert.match(update, /if \(this\.cylDragging\) \{\s*this\.cylDragX = event\.offsetX;/, 'state only while the view follows');
+  assert.match(update, /if \(this\.cylDrag\.active && this\.dragMovesView\) \{\s*this\.cylDragging = true;\s*this\.cylDragX = event\.offsetX;/,
+    'dragMovesView is read on every move (iOS), and state is written only while the view follows');
   const cancel = view.slice(view.indexOf('.onActionCancel('));
   assert.ok(view.includes('.onActionCancel('), 'a cancel handler');
   assert.match(cancel, /this\.cylSpringBack\(\)/, 'the cancel springs back');
@@ -70,6 +70,19 @@ test('only a drag that moves the view writes state, and a cancelled drag springs
 test('a new drag starts at 0, not at the offset of the last drag', () => {
   const start = view.slice(view.indexOf('PanGesture()'), view.indexOf('.onActionUpdate('));
   assert.match(start, /this\.cylDragX = 0;\s*this\.cylDragY = 0;\s*this\.cylDragging = /);
+});
+
+test('dragMovesView switched off during a drag leaves the item where it is, as iOS', () => {
+  const spring = view.slice(view.indexOf('private cylSpringBack()'), view.indexOf('private cylHandleTap()'));
+  assert.match(spring, /if \(this\.cylDragging && this\.dragMovesView\) \{/, 'no spring back once switched off');
+  assert.match(view, /cylAnimatedItemDragOffset\(this\.cylDragging, this\.cylDragX\)/, 'the offset stays while cylDragging is set');
+  const start = view.slice(view.indexOf('PanGesture()'), view.indexOf('.onActionUpdate('));
+  assert.match(start, /if \(this\.cylDrag\.begin\([^)]*\) && this\.dragMovesView\) \{\s*this\.cylDragX = 0;/, 'a displaced item is reset only by a drag that moves it');
+});
+
+test('the spring back takes 200 ms with ease-in-out, as iOS', () => {
+  const spring = view.slice(view.indexOf('private cylSpringBack()'), view.indexOf('private cylHandleTap()'));
+  assert.match(spring, /getUIContext\(\)\.animateTo\(\{ duration: 200, curve: Curve\.EaseInOut \}/);
 });
 
 test('the vertical axis keeps the group centered vertically and moves it to the leading edge horizontally', () => {
