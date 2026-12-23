@@ -6,6 +6,7 @@
 import './cyl-ts-import.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 const {
   CYLAnimatedItemStackModel, CYLAnimatedItemStackItem, CYLAnimatedItemStackDefaultSpacing,
 } = await import('../src/main/ets/CYLAnimatedItemStackModel.ts');
@@ -268,4 +269,18 @@ test('icon colors: the stack default, an item\'s own color wins, each property o
   assert.equal(stack.iconColorOf(edit, true), '#007AFF');
   remove.selectedIconColor = '#34C759';
   assert.equal(stack.iconColorOf(remove, true), '#34C759');
+});
+
+// [EN] The component is ArkUI and does not run on Node, so these read its source. [CN] 组件是 ArkUI，不能在 Node 上运行，因此下面两个用例读取其源代码。
+const view = readFileSync(new URL('../src/main/ets/CYLAnimatedItemStackView.ets', import.meta.url), 'utf8');
+
+test('a model change reaches the root of the view: axis, hit testing, margin and size', () => {
+  assert.match(view, /if \(this\.revision >= 0 && this\.model\.isHorizontal\)/, 'revision is read before the axis');
+  assert.match(view, /\.hitTestBehavior\(this\.revision >= 0 && this\.model\.dispatchesItemTaps \?/);
+});
+
+test('the space before an element of a row is on its leading side, so it follows right-to-left', () => {
+  assert.doesNotMatch(view, /\bleft: (element\.)?spacingBefore/);
+  assert.match(view, /\{ start: LengthMetrics\.vp\(spacingBefore\) \}/);
+  assert.equal(view.match(/\.margin\(this\.cylSpacingMargin\(/g)?.length, 3, 'the divider and both item wrappers');
 });

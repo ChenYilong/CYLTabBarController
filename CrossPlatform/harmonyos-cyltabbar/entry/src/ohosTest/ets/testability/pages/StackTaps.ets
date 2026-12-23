@@ -1,0 +1,64 @@
+import { CYLAnimatedItemStackView, CYLAnimatedItemStackModel, CYLAnimatedItemStackItem } from 'cyl-animated-item';
+
+/**
+ * [EN] The page `CYLAnimatedItemStackTaps.test` opens: a stack inside a host row with its own `onClick`, the counts of what ran (`cyl-st-counts`)
+ *      and a button per state. `action` counts the action of the item `cyl-st-act`, `background` the stack's background action, `row` the host row.
+ * [CN] `CYLAnimatedItemStackTaps.test` 打开的页面：放在带自己 `onClick` 的宿主行中的堆叠、执行次数（`cyl-st-counts`）以及每种状态一个按钮。
+ *      `action` 统计条目 `cyl-st-act` 的动作，`background` 统计堆叠的背景动作，`row` 统计宿主行。
+ */
+@Entry
+@Component
+struct StackTapsFixture {
+  private model: CYLAnimatedItemStackModel = new CYLAnimatedItemStackModel();
+  @State private actions: number = 0;
+  @State private backgrounds: number = 0;
+  @State private rows: number = 0;
+
+  aboutToAppear(): void {
+    const act = new CYLAnimatedItemStackItem('Act');
+    act.id = 'cyl-st-act';
+    const plain = new CYLAnimatedItemStackItem('Plain');
+    plain.id = 'cyl-st-plain';
+    this.model.append(act, 'go');
+    this.model.append(plain);
+    this.model.setHandler(() => {
+      this.actions += 1;
+    }, 'go');
+    this.model.setHandler(() => {
+      this.backgrounds += 1;
+    }, 'background');
+  }
+
+  /** [EN] One state of the page; the stack stays on screen. [CN] 页面的一种状态；堆叠一直在屏幕上。 */
+  private cylSet(dispatches: boolean, background: boolean, axis: string = 'vertical'): void {
+    this.model.dispatchesItemTaps = dispatches;
+    this.model.backgroundAction = background ? 'background' : undefined;
+    this.model.axis = axis;
+  }
+
+  build() {
+    Column({ space: 8 }) {
+      Row() {
+        CYLAnimatedItemStackView({ model: this.model })
+      }
+      .id('cyl-st-row')
+      .width(320)
+      .height(280)
+      .onClick(() => {
+        this.rows += 1;
+      })
+
+      Text(`action ${this.actions}, background ${this.backgrounds}, row ${this.rows}`).id('cyl-st-counts')
+      Button('on, with background').id('cyl-st-on').onClick(() => this.cylSet(true, true))
+      Button('on, no background').id('cyl-st-on-none').onClick(() => this.cylSet(true, false))
+      Button('turn dispatchesItemTaps off').id('cyl-st-switch-off').onClick(() => {
+        this.model.dispatchesItemTaps = false;
+      })
+      Button('off, no background').id('cyl-st-off-none').onClick(() => this.cylSet(false, false))
+      Button('horizontal').id('cyl-st-horizontal').onClick(() => this.cylSet(true, false, 'horizontal'))
+    }
+    .width('100%')
+    .height('100%')
+    .padding({ top: 48 })
+  }
+}

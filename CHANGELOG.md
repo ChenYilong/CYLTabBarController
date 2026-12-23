@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Fixed: HarmonyOS `CYLAnimatedItemStackView` in right-to-left, and changes while it is on screen / 修复：鸿蒙 `CYLAnimatedItemStackView` 的从右到左布局与屏幕上的运行时修改
+
+- **[EN]** **The right-to-left look of a horizontal stack changes, in a component that is released since 1.100.0:** the space before an item was a left margin, so from right to left it stood on the wrong side of each item (read from the code). It is now on the item's leading side, as iOS. Left to right looks the same. A change of `axis`, `dispatchesItemTaps`, `contentMargin` or `hugsContent` while the stack is on screen now reaches the view. No API changes. Tests: `CYLAnimatedItemStackModel.test.mjs` (Node), `CYLAnimatedItemStackTaps.test` (ohosTest); not run on an emulator yet.
+- **[CN]** **已在 1.100.0 起发布的组件，水平堆叠在从右到左时的外观会改变：**条目之前的间距原来是左边距，因此从右到左时落在每个条目错误的一侧（读自代码）。现在它位于条目前侧，与 iOS 一致。从左到右时外观不变。堆叠在屏幕上时改变 `axis`、`dispatchesItemTaps`、`contentMargin` 或 `hugsContent` 现在会作用到视图。API 不变。测试：`CYLAnimatedItemStackModel.test.mjs`（Node）、`CYLAnimatedItemStackTaps.test`（ohosTest）；尚未在模拟器上运行。
+
 ### Fixed: iOS `CYL_LOTTIE_AVAILABLE` is 0 with lottie-ios 2.x only, so the Lottie keys warn / 修复：iOS 只安装 lottie-ios 2.x 时 `CYL_LOTTIE_AVAILABLE` 为 0，Lottie key 给出警告
 
 - **[EN]** With only lottie-ios 2.x installed, `CYL_LOTTIE_AVAILABLE` was 1 in every release from 1.100.0 to 1.101.2 (it looked for `<Lottie/Lottie.h>`), but the Lottie animator only builds a view with lottie-ios 4.x, so nothing animated and nothing warned. Now `CYL_LOTTIE_AVAILABLE` equals `CYL_LOTTIE_SWIFT_AVAILABLE` (lottie-ios 4.x, or the `LottieSwift` subspec): 2.x counts as absent. **Visible change for an app that still has lottie-ios 2.x:** the Lottie keys (`CYL_LOTTIE_REQUIRED`) now give a compile warning, the engine table (`CYLAnimationKeys.m`) reports Lottie as unavailable, and the tab shows its static image, as it already did at run time. Nothing changes for lottie-ios 4.x, CocoaPods or SwiftPM. Migration: `pod 'CYLTabBarController/LottieSwift'` (lottie-ios >= 4.5.1). Test: `scripts/test-lottie-availability.sh`.

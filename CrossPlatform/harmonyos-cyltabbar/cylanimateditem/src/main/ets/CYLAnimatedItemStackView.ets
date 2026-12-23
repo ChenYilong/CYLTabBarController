@@ -3,6 +3,7 @@ import { CYLAnimatedItemBackgroundStyle, CYLAnimatedItemBackgroundModifier } fro
 import { CYLAnimatedItemStackModel, CYLAnimatedItemStackItem, CYLAnimatedItemStackElement } from './CYLAnimatedItemStackModel';
 import { deviceInfo } from '@kit.BasicServicesKit';
 import { LifecycleController } from 'cyl-utils';
+import { LengthMetrics } from '@kit.ArkUI';
 
 /**
  * [EN] The screen reader role of a stack item: a button when it acts, text otherwise. `accessibilityRole` exists from API 18
@@ -123,6 +124,11 @@ export struct CYLAnimatedItemStackView {
     return this.viewWidth > 0 && !this.model.hugsContent ? this.model.maxItemWidth(this.viewWidth - 2 * this.cylContentInset()) : undefined;
   }
 
+  /** [EN] The space before an element: on its leading side in a row (so it follows right-to-left), above it in a column. [CN] 元素之前的间距：在一行中位于前侧（因此随从右到左布局而变），在一列中位于上方。 */
+  private cylSpacingMargin(spacingBefore: number): LocalizedMargin {
+    return this.model.isHorizontal ? { start: LengthMetrics.vp(spacingBefore) } : { top: LengthMetrics.vp(spacingBefore) };
+  }
+
   @Builder
   cylItemView(item: CYLAnimatedItemStackItem) {
     CYLAnimatedItemView({
@@ -177,7 +183,7 @@ export struct CYLAnimatedItemStackView {
               sizesToContent: true,
               itemId: element.key
             })
-              .margin(this.model.isHorizontal ? { left: element.spacingBefore } : { top: element.spacingBefore })
+              .margin(this.cylSpacingMargin(element.spacingBefore))
           } else {
             this.cylItemElement(element.item, element.spacingBefore)
           }
@@ -195,7 +201,7 @@ export struct CYLAnimatedItemStackView {
             Column() {
               this.cylItemView(item)
             }
-            .margin(this.model.isHorizontal ? { left: spacingBefore } : { top: spacingBefore })
+            .margin(this.cylSpacingMargin(spacingBefore))
             .constraintSize({ maxWidth: this.cylMaxItemWidth() })
             .opacity(item.alpha)
             .id(`${item.id}-element`)
@@ -210,7 +216,7 @@ export struct CYLAnimatedItemStackView {
             Column() {
               this.cylItemView(item)
             }
-            .margin(this.model.isHorizontal ? { left: spacingBefore } : { top: spacingBefore })
+            .margin(this.cylSpacingMargin(spacingBefore))
             .constraintSize({ maxWidth: this.cylMaxItemWidth() })
             .opacity(item.alpha)
             .id(`${item.id}-element`)
@@ -225,7 +231,8 @@ export struct CYLAnimatedItemStackView {
   build() {
     Column() {
       // [EN] One column (default) or one row (`axis` 'horizontal', iOS `axis`). [CN] 一列（默认）或一行（`axis` 为 'horizontal'，iOS `axis`）。
-      if (this.model.isHorizontal && this.revision >= 0) {
+      // [EN] `revision` is read first, so a vertical stack also becomes a row when `axis` changes. [CN] 先读取 `revision`，使竖向堆叠在 `axis` 改变时也能变为一行。
+      if (this.revision >= 0 && this.model.isHorizontal) {
         Row() {
           this.cylElements()
         }
@@ -239,8 +246,9 @@ export struct CYLAnimatedItemStackView {
     }
     .width(this.model.hugsContent ? undefined : '100%')
     .height(this.model.hugsContent ? undefined : '100%')
-    // [EN] `dispatchesItemTaps` false: the stack takes no touches, the host row gets them. [CN] `dispatchesItemTaps` 为 false：堆叠不接收触摸，由宿主行处理。
-    .hitTestBehavior(this.model.dispatchesItemTaps ? HitTestMode.Default : HitTestMode.None)
+    // [EN] `dispatchesItemTaps` false: the stack takes no touches, the host row gets them. Reading `revision` here runs the root's attributes again after
+    //      every model change. [CN] `dispatchesItemTaps` 为 false：堆叠不接收触摸，由宿主行处理。在此读取 `revision`，使模型每次变化后根节点的属性重新应用。
+    .hitTestBehavior(this.revision >= 0 && this.model.dispatchesItemTaps ? HitTestMode.Default : HitTestMode.None)
     .justifyContent(FlexAlign.Center)
     .alignItems(HorizontalAlign.Center)
     .padding({ top: this.model.contentMargin, bottom: this.model.contentMargin,
