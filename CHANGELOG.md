@@ -2,20 +2,20 @@
 
 ## Unreleased
 
-### Added: Traditional Chinese texts of the HarmonyOS demo / 新增：鸿蒙演示的繁体中文文字
+### Added: Traditional Chinese texts for every localization key of the HarmonyOS port / 新增：鸿蒙端每个本地化 key 的繁体中文文字
 
-- **[EN]** Every text of the HarmonyOS demo now has a Traditional Chinese translation (before, 169 showed English). Not run on an emulator yet.
-- **[CN]** 鸿蒙演示的每条文字现在都有繁体中文翻译（此前有 169 条显示英文）。尚未在模拟器上运行。
+- **[EN]** Every localization key of the HarmonyOS port (540) now has a Traditional Chinese text (before, 169 showed English). Demo texts that do not go through `CYLLocalizedString` stay English, for example on parity batch 1, the Remote Config skin page and the configuration failures. Not run on an emulator yet.
+- **[CN]** 鸿蒙端的每个本地化 key（共 540 个）现在都有繁体中文文字（此前有 169 个显示英文）。未经过 `CYLLocalizedString` 的演示文字仍显示英文，例如对齐第 1 批、Remote Config 皮肤页与配置失败列表中的文字。尚未在模拟器上运行。
 
 ### Fixed: HarmonyOS example, gallery texts, right-to-left headers and the dark skin page / 修复：鸿蒙示例的画廊文字、从右到左页眉与深色皮肤页
 
-- **[EN]** The section titles, scene titles and subtitles of the tab bar gallery show in the app language for Simplified Chinese, Traditional Chinese and Arabic (other languages read English); the tab label Reading has a text in every language; the two gallery headers follow right-to-left; in dark mode the Remote Config skin page draws a dark gradient with the Default skin. Example app only. Node tests `DemoGallery.test.mjs`, `CYLRemoteConfigSkinLogic.test.mjs`; not run on an emulator yet.
-- **[CN]** TabBar 画廊的分组标题、场景标题与副标题在简体中文、繁体中文与阿拉伯语下按应用语言显示（其他语言显示英文）；Tab 文字 Reading 在每种语言中都有文字；两个画廊页眉随从右到左布局；深色模式下 Remote Config 皮肤页在 Default 皮肤时绘制深色渐变。仅示例应用。Node 测试 `DemoGallery.test.mjs`、`CYLRemoteConfigSkinLogic.test.mjs`；尚未在模拟器上运行。
+- **[EN]** The section titles, scene titles and subtitles of the tab bar gallery show in the app language: all 84 texts in Simplified Chinese, Traditional Chinese and Arabic; in the other languages the 46 texts that the iOS demo also has, the other 38 read English; the tab label Reading has a text in every language; the two gallery headers follow right-to-left; in dark mode the Remote Config skin page draws a dark gradient with a skin that has no bar color (Default, Grapefruit, Grass, Pink Rose); the badge 1 of the scene "Liquid Glass with badges" is blue, as on iOS. Example app only. Node tests `DemoGallery.test.mjs`, `CYLRemoteConfigSkinLogic.test.mjs`; not run on an emulator yet.
+- **[CN]** TabBar 画廊的分组标题、场景标题与副标题按应用语言显示：简体中文、繁体中文与阿拉伯语有全部 84 条；其他语言有 iOS 示例也有的 46 条，其余 38 条显示英文；Tab 文字 Reading 在每种语言中都有文字；两个画廊页眉随从右到左布局；深色模式下 Remote Config 皮肤页在没有 TabBar 颜色的皮肤（Default、Grapefruit、Grass、Pink Rose）时绘制深色渐变；“带标记的液态玻璃”场景的标记 1 为蓝色，与 iOS 一致。仅示例应用。Node 测试 `DemoGallery.test.mjs`、`CYLRemoteConfigSkinLogic.test.mjs`；尚未在模拟器上运行。
 
 ### Fixed: HarmonyOS `CYLAnimatedItemStackView` in right-to-left, and changes while it is on screen / 修复：鸿蒙 `CYLAnimatedItemStackView` 的从右到左布局与屏幕上的运行时修改
 
-- **[EN]** **The right-to-left look of a horizontal stack changes, in a component that is released since 1.100.0:** the space before an item was a left margin, so from right to left it stood on the wrong side of each item (read from the code). It is now on the item's leading side, as iOS. Left to right looks the same. A change of `axis`, `dispatchesItemTaps`, `contentMargin` or `hugsContent` while the stack is on screen now reaches the view. No API changes. Tests: `CYLAnimatedItemStackModel.test.mjs` (Node), `CYLAnimatedItemStackTaps.test` (ohosTest); not run on an emulator yet.
-- **[CN]** **已在 1.100.0 起发布的组件，水平堆叠在从右到左时的外观会改变：**条目之前的间距原来是左边距，因此从右到左时落在每个条目错误的一侧（读自代码）。现在它位于条目前侧，与 iOS 一致。从左到右时外观不变。堆叠在屏幕上时改变 `axis`、`dispatchesItemTaps`、`contentMargin` 或 `hugsContent` 现在会作用到视图。API 不变。测试：`CYLAnimatedItemStackModel.test.mjs`（Node）、`CYLAnimatedItemStackTaps.test`（ohosTest）；尚未在模拟器上运行。
+- **[EN]** **The right-to-left look of a horizontal stack changes, in a component that is released since 1.100.0:** the space before an item was a left margin, so from right to left it stood on the wrong side of each item (read from the code). It is now on the item's leading side, as iOS. Left to right looks the same. A change of `axis`, `dispatchesItemTaps`, `contentMargin` or `hugsContent` while the stack is on screen now reaches the view. No API changes. The pinned tag list (CollectionViewClassifyMenu 3d09f5c7) draws the two editing icons of a tag (rename, delete) with a horizontal stack, so their right-to-left spacing changes too (read from the code, not run). Tests: `CYLAnimatedItemStackModel.test.mjs` (Node, reads the source text) and `CYLAnimatedItemStackTaps.test` (ohosTest) for `axis` and `dispatchesItemTaps`; no test changes `contentMargin` or `hugsContent` on screen (read from the code). Not run on an emulator yet.
+- **[CN]** **已在 1.100.0 起发布的组件，水平堆叠在从右到左时的外观会改变：**条目之前的间距原来是左边距，因此从右到左时落在每个条目错误的一侧（读自代码）。现在它位于条目前侧，与 iOS 一致。从左到右时外观不变。堆叠在屏幕上时改变 `axis`、`dispatchesItemTaps`、`contentMargin` 或 `hugsContent` 现在会作用到视图。API 不变。固定版本的 TagList（CollectionViewClassifyMenu 3d09f5c7）用水平堆叠绘制 Tag 的两个编辑图标（重命名、删除），因此它们从右到左时的间距也会改变（读自代码，未运行）。测试：`CYLAnimatedItemStackModel.test.mjs`（Node，读取源码文本）与 `CYLAnimatedItemStackTaps.test`（ohosTest）覆盖 `axis` 与 `dispatchesItemTaps`；没有测试在屏幕上改变 `contentMargin` 或 `hugsContent`（读自代码）。尚未在模拟器上运行。
 
 ### Fixed: iOS `CYL_LOTTIE_AVAILABLE` is 0 with lottie-ios 2.x only, so the Lottie keys warn / 修复：iOS 只安装 lottie-ios 2.x 时 `CYL_LOTTIE_AVAILABLE` 为 0，Lottie key 给出警告
 
