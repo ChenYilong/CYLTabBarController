@@ -131,14 +131,14 @@ None of these members is in the tag 1.101.2, so released items look as before. N
 
 - **[EN]** `stopAnimation()`, `showAnimationLastFrame()` and the controller's `animationReady` are not in the tag 1.101.2; not run on an emulator yet.
   - The two calls also move a host-driven player (`drivesAnimationPlayback: false`): stop on the first frame, last frame on the last.
-  - A call made before the item is on screen, or before its player is ready, is kept and applied; a restart or a new selection ends it.
-  - Turning `animationLoops` on no longer starts a stopped item again.
+  - A call made before the controller's first item is on screen, or before the item's player is ready, is kept and applied; a call after the item was torn down is not kept. A restart or a new selection ends it.
+  - Turning `animationLoops` on, or `showsLastFrameWhenSelected` off, no longer starts a stopped item again.
   - `stopAnimation()` posts `cyl.animation.didStop` once when the item was playing.
   - `animationReady` is true as soon as an engine view can be made for the file, also while it loads; false for a missing rawfile and after a failure.
 - **[CN]** `stopAnimation()`、`showAnimationLastFrame()` 与控制器的 `animationReady` 不在 1.101.2 标签中；尚未在模拟器上运行。
   - 这两个调用现在也移动宿主驱动的播放器（`drivesAnimationPlayback: false`）：停止停在第一帧，最后一帧停在末帧。
-  - 条目上屏之前或播放器就绪之前的调用会被保留并应用；重播或新的选中状态使其结束。
-  - 开启 `animationLoops` 不再让已停住的条目重新开始。
+  - 控制器的第一个条目上屏之前，或条目的播放器就绪之前的调用会被保留并应用；条目被拆除之后的调用不保留。重播或新的选中状态使其结束。
+  - 开启 `animationLoops` 或关闭 `showsLastFrameWhenSelected` 不再让已停住的条目重新开始。
   - 条目正在播放时 `stopAnimation()` 发出一次 `cyl.animation.didStop`。
   - 只要能为该文件创建引擎视图，`animationReady` 就为 true，加载中也是；rawfile 缺失时与失败之后为 false。
 

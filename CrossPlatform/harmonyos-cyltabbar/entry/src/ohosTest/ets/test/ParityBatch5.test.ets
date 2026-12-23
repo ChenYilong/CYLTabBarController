@@ -154,6 +154,13 @@ async function cylShownAgain(kind: string, part: string): Promise<Driver> {
   return driver;
 }
 
+/** [EN] How many `cyl.animation.didStop` posts one press of the probe's Stop button adds. [CN] 点击一次探测条目的 Stop 按钮增加的 `cyl.animation.didStop` 次数。 */
+async function cylStopPosts(driver: Driver, kind: string): Promise<number> {
+  const before = Number(await cylText(driver, 'cyl-p5-didstop'));
+  await cylPressProbe(driver, kind, 'stop');
+  return Number(await cylText(driver, 'cyl-p5-didstop')) - before;
+}
+
 /** [EN] A player that records where it was stopped. [CN] 记录停住位置的播放器。 */
 class CYLP5Recorder extends CYLAnimatedItemPlayer {
   stops: number[] = [];
@@ -302,6 +309,32 @@ export default function parityBatch5Test() {
       await cylPressProbe(driver, 'post', 'last');
       const last = Number(await cylText(driver, 'cyl-p5-didstop'));
       cylExpect('none for restart and last frame', last === again, `${again}, ${last}`);
+      // [EN] Looping turned on after a pass ended plays again, so Stop posts once. [CN] 一遍播放结束后开启循环会再次播放，因此 Stop 发出一次。
+      await cylShowProbe('loop');
+      const loop = await cylPressProbe(driver, 'loop', 'loop');
+      cylExpect('loops on after the end: playing', loop[1] === 'true', `playing ${loop[1]}`);
+      const looped = await cylStopPosts(driver, 'loop');
+      cylExpect('one didStop for a pass started by looping', looped === 1, `${looped}`);
+      // [EN] The last-frame flag turned on while playing ends the pass. [CN] 播放中开启最后一帧标志会结束这一遍。
+      await cylShowProbe('post');
+      await cylPressProbe(driver, 'post', 'restart');
+      const rested = await cylPressProbe(driver, 'post', 'flag');
+      cylExpect('flag on while playing: not playing', rested[1] === 'false', `playing ${rested[1]}`);
+      const none = await cylStopPosts(driver, 'post');
+      cylExpect('no didStop after the flag ended the pass', none === 0, `${none}`);
+      // [EN] The flag turned off plays again. [CN] 关闭该标志会再次播放。
+      await cylShowProbe('flag');
+      const off = await cylPressProbe(driver, 'flag', 'flag');
+      cylExpect('flag off: playing', off[1] === 'true', `playing ${off[1]}`);
+      const replayed = await cylStopPosts(driver, 'flag');
+      cylExpect('one didStop for a pass started by turning the flag off', replayed === 1, `${replayed}`);
+      // [EN] A stop asked before a selected item appears: nothing has played. `none` first removes the probe on screen, which posts too.
+      // [CN] 在选中条目出现之前请求的停住：尚未播放过任何内容。先用 `none` 移除屏幕上的探测条目，移除本身也会发出通知。
+      await cylShowProbe('none');
+      const quiet = Number(await cylText(driver, 'cyl-p5-didstop'));
+      await cylShowProbe('beforestop');
+      const appeared = Number(await cylText(driver, 'cyl-p5-didstop'));
+      cylExpect('no didStop for a stop kept until the item appears', appeared === quiet, `${quiet}, ${appeared}`);
       done();
     });
 

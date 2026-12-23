@@ -386,7 +386,9 @@ export class CYLAnimatedItemPlaybackDriver {
       } else {
         player.stopAtProgress(cylAnimatedItemClampProgress(playback.restingProgress ?? 0));
       }
-    } else if (playback.selected && (playback.showsLastFrameWhenSelected === true) !== (last.showsLastFrameWhenSelected === true)) {
+    } else if (playback.selected && (playback.showsLastFrameWhenSelected === true) !== (last.showsLastFrameWhenSelected === true) &&
+      (playback.showsLastFrameWhenSelected === true || (playback.holdToken ?? 0) === 0)) {
+      // [EN] Turning the flag off does not start a stopped item, as iOS. [CN] 关闭该标志不会让已停住的条目重新开始，与 iOS 一致。
       CYLAnimatedItemPlaybackDriver.playSelected(player, playback);
     } else if (!playback.selected && cylAnimatedItemClampProgress(playback.restingProgress ?? 0) !== cylAnimatedItemClampProgress(last.restingProgress ?? 0)) {
       player.stopAtProgress(cylAnimatedItemClampProgress(playback.restingProgress ?? 0));
@@ -466,6 +468,8 @@ export class CYLAnimatedItemEngineBinding {
   private readonly driver: CYLAnimatedItemPlaybackDriver = new CYLAnimatedItemPlaybackDriver();
   /** [EN] The last `holdToken` seen, for a player the host drives. [CN] 宿主驱动的播放器最近一次见到的 `holdToken`。 */
   private heldToken: number = 0;
+  /** [EN] The driver has this player (it was handed out driven). [CN] 播放驱动持有该播放器（交出时由条目驱动）。 */
+  private driverAttached: boolean = false;
 
   /** [EN] The player now, if any. [CN] 当前的播放器（如有）。 */
   get current(): CYLAnimatedItemPlayer | undefined {
@@ -487,6 +491,7 @@ export class CYLAnimatedItemEngineBinding {
     host.onPlayer(player);
     if (host.drivesPlayback) {
       this.driver.attach(player, host);
+      this.driverAttached = true;
     }
     host.onLoaded();
   }
@@ -500,7 +505,7 @@ export class CYLAnimatedItemEngineBinding {
   update(host: CYLAnimatedItemEngineHost): void {
     this.host = host;
     const token: number = host.holdToken ?? 0;
-    if (host.drivesPlayback) {
+    if (host.drivesPlayback && this.driverAttached) {
       this.driver.update(host);
     } else if (token !== 0 && token !== this.heldToken) {
       this.player?.stopAtProgress(cylAnimatedItemClampProgress(host.holdProgress ?? 0));
@@ -513,6 +518,7 @@ export class CYLAnimatedItemEngineBinding {
     const player = this.player;
     this.player = undefined;
     this.driver.detach();
+    this.driverAttached = false;
     if (player !== undefined) {
       this.host?.onPlayer(undefined);
       player.destroy();

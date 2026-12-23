@@ -44,15 +44,19 @@ struct CYLP5Probe {
   hostDriven: boolean = false;
   /** [EN] 'stop' or 'last': called from the item's own `.onAppear`, before its engine player exists. [CN] 'stop' 或 'last'：在条目自己的 `.onAppear` 中调用，此时引擎播放器尚不存在。 */
   early: string = '';
+  /** [EN] `showsLastFrameWhenSelected` of a new item; its `Flag` button turns it over. [CN] 新条目的 `showsLastFrameWhenSelected`；它的 `Flag` 按钮将其反转。 */
+  flagOn: boolean = false;
   controller: CYLAnimatedItemController = new CYLAnimatedItemController();
   @State progress: string = 'no player';
   @State playing: string = '?';
   @State loops: boolean = false;
+  @State lastFrameFlag: boolean = false;
   private player: CYLAnimatedItemPlayer | undefined = undefined;
   private timer: number = -1;
 
   aboutToAppear(): void {
     this.loops = !this.once;
+    this.lastFrameFlag = this.flagOn;
     this.timer = setInterval(() => this.poll(), 200);
   }
 
@@ -83,6 +87,7 @@ struct CYLP5Probe {
         itemId: `cyl-p5-${this.kind}`, itemTitle: this.kind, itemAccessibilityText: this.kind, image: $r('app.media.startIcon'),
         animationUrl: this.url, iconSize: 96, isItemSelected: true, animationLoops: this.loops, animationRestingProgress: this.resting,
         showsImageWhenAnimationEnds: this.once, drivesAnimationPlayback: !this.hostDriven, controller: this.controller,
+        showsLastFrameWhenSelected: this.lastFrameFlag,
         onAnimationPlayer: (player: CYLAnimatedItemPlayer | undefined) => {
           this.player = player;
           if (this.hostDriven && player !== undefined) {
@@ -115,6 +120,9 @@ struct CYLP5Probe {
         })
         this.press('player-last', 'Player last', () => this.player?.stopAtProgress(1))
         this.press('player-stop', 'Player stop', () => this.player?.stopAtProgress(0))
+        this.press('flag', 'Flag', () => {
+          this.lastFrameFlag = !this.lastFrameFlag;
+        })
       }
       Row({ space: 12 }) {
         Text(this.progress).fontSize(14).fontColor($r('app.color.cyl_label')).id(`cyl-p5-${this.kind}-progress`)
@@ -213,6 +221,9 @@ export struct ParityBatch5Content {
       if (kind === 'before') {
         this.before = new CYLAnimatedItemController();
         this.before.showAnimationLastFrame();
+      } else if (kind === 'beforestop') {
+        this.before = new CYLAnimatedItemController();
+        this.before.stopAnimation();
       }
       this.shown = kind;
     }, 100);
@@ -372,6 +383,9 @@ export struct ParityBatch5Content {
           this.choose('earlystop')
           this.choose('earlylast')
           this.choose('before')
+          this.choose('beforestop')
+          this.choose('flag')
+          this.choose('none')
           this.choose('own')
           this.choose('gif')
           this.choose('svga')
@@ -396,6 +410,10 @@ export struct ParityBatch5Content {
           CYLP5Probe({ kind: 'earlylast', early: 'last' })
         } else if (this.shown === 'before') {
           CYLP5Probe({ kind: 'before', controller: this.before })
+        } else if (this.shown === 'beforestop') {
+          CYLP5Probe({ kind: 'beforestop', controller: this.before })
+        } else if (this.shown === 'flag') {
+          CYLP5Probe({ kind: 'flag', flagOn: true })
         } else if (this.shown === 'own') {
           CYLP5Own()
         } else if (this.shown === 'gif') {

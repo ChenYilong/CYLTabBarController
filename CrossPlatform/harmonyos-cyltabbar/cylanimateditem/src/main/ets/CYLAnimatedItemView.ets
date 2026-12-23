@@ -636,10 +636,10 @@ export struct CYLAnimatedItemView {
    * [EN] Whether a play-once animation (`animationLoops` off) is replaced by the still image when it ends (iOS / Android
    *      `showsImageWhenAnimationEnds`): the animation is hidden and `selectedImage` / `image` (else the placeholder)
    *      shows. Off by default, so the last frame stays. The next play (a restart, a new selection) shows the animation
-   *      again, and so do `stopAnimation()` and `showAnimationLastFrame()` of the controller; with `drivesAnimationPlayback` false or an own `animationBuilder`
+   *      again, and so do `stopAnimation()` and `showAnimationLastFrame()` of the controller; with an own `animationBuilder`
    *      they only show it again (un-hide it) and do not move the player. Needs an engine that reports the end (`CYLAnimatedItemAnimationContext.onEnded`: the default Lottie, GIF, SVGA, PAG and Rive engine views, and Lottie, Rive and SVGA in cyltabbar; exception: the GIF last-resort path, an ArkUI `Image` of a cache copy, reports no end).
    * [CN] 只播放一次的动画（`animationLoops` 关闭）结束时是否换成静态图片（iOS / Android 的 `showsImageWhenAnimationEnds`）：隐藏动画，
-   *      显示 `selectedImage` / `image`（没有时为占位图）。默认关闭，保留最后一帧。下一次播放（重播、重新选中）重新显示动画，控制器的 `stopAnimation()` 与 `showAnimationLastFrame()` 也会；`drivesAnimationPlayback` 为 false 或使用自己的
+   *      显示 `selectedImage` / `image`（没有时为占位图）。默认关闭，保留最后一帧。下一次播放（重播、重新选中）重新显示动画，控制器的 `stopAnimation()` 与 `showAnimationLastFrame()` 也会；使用自己的
    *      `animationBuilder` 时它们只重新显示动画（取消隐藏），不移动播放器。需要能报告结束的引擎
    *      （`CYLAnimatedItemAnimationContext.onEnded`：默认的 Lottie、GIF、SVGA、PAG 与 Rive 引擎视图，以及 cyltabbar 中的 Lottie、Rive 与 SVGA；例外：GIF 的最后手段路径（ArkUI `Image` 绘制缓存副本）不报告结束）。
    */
@@ -662,6 +662,8 @@ export struct CYLAnimatedItemView {
   /** [EN] The still image replaces the ended animation. [CN] 静态图片替换了已结束的动画。 */
   @State cylShowsImageAfterEnd: boolean = false;
   private cylLastSelected: boolean = false;
+  private cylLastLoops: boolean = false;
+  private cylLastShowsLastFrame: boolean = false;
   /** [EN] Optional imperative control (`restartAnimation()`). [CN] 可选的命令式控制（`restartAnimation()`）。 */
   controller?: CYLAnimatedItemController;
   @State private cylControllerRestarts: number = 0;
@@ -1224,6 +1226,8 @@ export struct CYLAnimatedItemView {
     CYLAnimatedItemEngines.loadX86_64DebugEngines(this.getUIContext().getHostContext());
     this.cylLastRestartToken = this.animationRestartToken + this.cylControllerRestarts;
     this.cylLastSelected = this.isItemSelected;
+    this.cylLastLoops = this.animationLoops;
+    this.cylLastShowsLastFrame = this.showsLastFrameWhenSelected;
     if (this.controller) {
       // [EN] A controller that was attached to another item before starts from idle (before the countdown below takes up a cached one).
       // [CN] 之前关联过其他条目的控制器从待机状态开始（在下面的倒计时接续缓存的倒计时之前）。
@@ -1256,6 +1260,8 @@ export struct CYLAnimatedItemView {
     // [EN] A stop or last-frame asked before the item was on screen. [CN] 条目上屏之前请求的停住或最后一帧。
     const lastFrameAsked: boolean | undefined = this.controller?.cylReadout.takeHoldRequest();
     if (lastFrameAsked !== undefined) {
+      // [EN] Nothing played yet, so the kept stop posts no `cyl.animation.didStop`. [CN] 尚未播放过，因此保留的停住不发出 `cyl.animation.didStop`。
+      this.cylPlayState.end();
       this.controller?.cylHold(lastFrameAsked);
     }
   }
@@ -1523,6 +1529,36 @@ export struct CYLAnimatedItemView {
   }
 
   /**
+   * [EN] Follows what the playback driver does next: a restart plays; for an item that plays itself a deselection ends the pass, a
+   *      selection or a change of the last-frame flag plays or rests on the last frame, and looping turned on plays again. A held item
+   *      stays stopped. A host-driven item changes only by a restart, a stop, an end or a failure, as iOS.
+   * [CN] 跟随播放驱动接下来的动作：重播会播放；对自行播放的条目，取消选中结束这一遍，选中或最后一帧标志变化时播放或停在最后一帧，开启循环时再次播放。
+   *      已停住的条目保持停住。宿主驱动的条目只因重播、停住、结束或失败而变化，与 iOS 一致。
+   */
+  private cylUpdatePlayState(restarted: boolean, selectionChanged: boolean): void {
+    if (restarted) {
+      this.cylPlayState.start(this.cylMakesAnimation());
+      return;
+    }
+    if (!this.drivesAnimationPlayback) {
+      return;
+    }
+    if (!this.isItemSelected) {
+      if (selectionChanged) {
+        this.cylPlayState.end();
+      }
+      return;
+    }
+    const frameRuleChanged: boolean = selectionChanged || this.showsLastFrameWhenSelected !== this.cylLastShowsLastFrame;
+    if (frameRuleChanged && this.showsLastFrameWhenSelected) {
+      this.cylPlayState.end();
+    } else if (this.cylHoldToken === 0 && (frameRuleChanged ||
+      (this.animationLoops && !this.cylLastLoops && (this.animationLoaded || !this.showsLastFrameWhenSelected)))) {
+      this.cylPlayState.start(this.cylMakesAnimation());
+    }
+  }
+
+  /**
    * [EN] The selection, speed, loops or a restart changed: the engine gets them in a new context, without reloading the
    *      file. [CN] 选中、速度、循环或重播发生变化：引擎通过新的 context 获得它们，不重新加载文件。
    */
@@ -1534,13 +1570,7 @@ export struct CYLAnimatedItemView {
     if (restarted || selectionChanged) {
       this.cylHoldToken = 0;
     }
-    if (restarted) {
-      this.cylPlayState.start(this.cylMakesAnimation());
-    } else if (selectionChanged && !this.isItemSelected) {
-      this.cylPlayState.end();
-    } else if (selectionChanged && this.drivesAnimationPlayback && !this.showsLastFrameWhenSelected) {
-      this.cylPlayState.start(this.cylMakesAnimation());
-    }
+    this.cylUpdatePlayState(restarted, selectionChanged);
     if (token !== this.cylLastRestartToken) {
       // [EN] Playing from the start ends the host's pause (iOS `playAnimation()` on a paused item). [CN] 从头播放会结束宿主的暂停（与 iOS 上对已暂停条目调用 `playAnimation()` 相同）。
       this.cylPause.restart();
@@ -1551,6 +1581,8 @@ export struct CYLAnimatedItemView {
       this.cylShowsImageAfterEnd = false;
     }
     this.cylLastSelected = this.isItemSelected;
+    this.cylLastLoops = this.animationLoops;
+    this.cylLastShowsLastFrame = this.showsLastFrameWhenSelected;
     if (token !== this.cylLastRestartToken) {
       this.cylLastRestartToken = token;
       this.controller?.cylReadout.noteAnimationRestart();
@@ -1622,6 +1654,10 @@ export struct CYLAnimatedItemView {
       }
     };
     context.onEnded = () => {
+      // [EN] A pass of a host-driven item ends also with `animationLoops` on, as iOS. [CN] 宿主驱动的条目即使开启 `animationLoops`，一遍播放也会结束，与 iOS 一致。
+      if (url === this.animationUrl && !this.drivesAnimationPlayback) {
+        this.cylPlayState.end();
+      }
       if (url !== this.animationUrl || this.animationLoops) {
         return;
       }

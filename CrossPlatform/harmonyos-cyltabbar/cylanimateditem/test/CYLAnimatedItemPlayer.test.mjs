@@ -276,6 +276,33 @@ test('a host-driven player gets a stop or last-frame once, and nothing else', ()
   assert.deepEqual(player.calls, ['stop 1', 'stop 1']);
 });
 
+test('turning showsLastFrameWhenSelected off does not start a stopped item, but plays one that was not stopped', () => {
+  const driver = new P.CYLAnimatedItemPlaybackDriver();
+  const player = new Recorder('PAG', CYLAnimatedItemSource.parse('a.pag'));
+  driver.attach(player, playback({ selected: true, showsLastFrameWhenSelected: true }));
+  driver.update(playback({ selected: true, showsLastFrameWhenSelected: true, holdToken: 1, holdProgress: 0 }));
+  driver.update(playback({ selected: true, showsLastFrameWhenSelected: false, holdToken: 1, holdProgress: 0 }));
+  assert.deepEqual(player.calls, ['stop 1', 'stop 0']);
+  driver.update(playback({ selected: true, showsLastFrameWhenSelected: true, holdToken: 1, holdProgress: 0 }));
+  assert.deepEqual(player.calls, ['stop 1', 'stop 0', 'stop 1']);
+  const free = new Recorder('PAG', CYLAnimatedItemSource.parse('a.pag'));
+  const other = new P.CYLAnimatedItemPlaybackDriver();
+  other.attach(free, playback({ selected: true, showsLastFrameWhenSelected: true }));
+  other.update(playback({ selected: true, showsLastFrameWhenSelected: false }));
+  assert.deepEqual(free.calls, ['stop 1', 'play']);
+});
+
+test('a stop still reaches a player handed out host-driven after drivesAnimationPlayback was turned on', () => {
+  const binding = new P.CYLAnimatedItemEngineBinding();
+  const player = new Recorder('PAG', CYLAnimatedItemSource.parse('a.pag'));
+  const host = hostDriven({ selected: true, holdToken: 0 }, (p) => p?.play());
+  binding.ready(host, player);
+  binding.update(Object.assign(host, { drivesPlayback: true }));
+  assert.deepEqual(player.calls, ['play'], 'turning it on applies nothing');
+  binding.update(Object.assign(host, { holdToken: 1, holdProgress: 0.5 }));
+  assert.deepEqual(player.calls, ['play', 'stop 0.5']);
+});
+
 test('a hold asked before a host-driven player was ready applies before onPlayer, so the host play() wins', () => {
   const binding = new P.CYLAnimatedItemEngineBinding();
   const player = new Recorder('PAG', CYLAnimatedItemSource.parse('a.pag'));
