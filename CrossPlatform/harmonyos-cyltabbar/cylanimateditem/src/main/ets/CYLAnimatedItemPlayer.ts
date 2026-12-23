@@ -415,7 +415,7 @@ export class CYLAnimatedItemPlaybackDriver {
       CYLAnimatedItemPlaybackDriver.playSelected(player, playback);
     } else if (cylAnimatedItemClampProgress(playback.restingProgress ?? 0) !== cylAnimatedItemClampProgress(last.restingProgress ?? 0) &&
       player.supportsProgress && !player.isPlaying &&
-      (!playback.selected || (playback.showsLastFrameWhenSelected !== true && !player.paused))) {
+      (!playback.selected || (playback.showsLastFrameWhenSelected !== true && ((playback.holdToken ?? 0) !== 0 || !player.paused)))) {
       // [EN] A new resting progress moves what does not play, also a selected item that was stopped or has ended, as iOS.
       // [CN] 新的静止进度移动没有在播放的内容，包括已停住或播放结束的选中条目，与 iOS 一致。
       player.stopAtProgress(cylAnimatedItemClampProgress(playback.restingProgress ?? 0));

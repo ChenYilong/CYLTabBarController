@@ -370,7 +370,14 @@ test('a new resting progress moves a stopped or finished selected item, not a pl
   assert.deepEqual(player.calls, [], 'playing');
   player.playing = false;
   driver.update(playback({ ...held, restingProgress: 0.8, speed: 0 }));
-  assert.deepEqual(player.calls, [], 'paused');
+  assert.deepEqual(player.calls, ['stop 0.8'], 'stopped and paused: it moves, as iOS');
+  const pass = new P.CYLAnimatedItemPlaybackDriver();
+  const paused = new Recorder('Lottie', CYLAnimatedItemSource.parse('a.json'));
+  pass.attach(paused, playback({ selected: true }));
+  paused.playing = false;
+  paused.calls.length = 0;
+  pass.update(playback({ selected: true, restingProgress: 0.8, speed: 0 }));
+  assert.deepEqual(paused.calls, [], 'a paused pass');
   driver.update(playback({ ...held, restingProgress: 0.9, showsLastFrameWhenSelected: false }));
   player.calls.length = 0;
   driver.update(playback({ ...held, restingProgress: 0.9, showsLastFrameWhenSelected: true }));

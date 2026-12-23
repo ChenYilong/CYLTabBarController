@@ -21,7 +21,7 @@ The owner allowed these changes of released behaviour on 2026-12-24. Not run on 
 - **Animation:**
   - The tab selected when a `CYLTabBarController` appears shows the last frame of its Lottie, SVGA or Rive icon instead of playing it, until the selection changes; tapping it again plays it. Keep: no option.
   - A GIF ignores `animationRestingProgress` and rests on its first frame, as iOS. Keep: no option; put the wanted frame first in the GIF.
-  - A new `animationRestingProgress` set at run time moves an item that is not selected, or a selected one whose pass has ended (not with `showsLastFrameWhenSelected`, and not while paused). Keep: do not change the value at run time.
+  - A new `animationRestingProgress` set at run time now also moves a selected item whose pass has ended or was stopped (not with `showsLastFrameWhenSelected`, and not while paused unless it was stopped); an item that is not selected already followed it. Keep: do not change the value at run time.
   - `drivesAnimationPlayback` changed at run time takes effect at once: true applies speed, loops and the resting progress without starting playback, false releases the player. Before, true did nothing until the file changed. Keep: do not change the value at run time.
 - **Stack** (`CYLAnimatedItemStackView`):
   - With `dispatchesItemTaps: false` an item with an action keeps its own tap and a stack with a background action still runs it; before, the stack took no touches. Keep (the host gets every tap): give the items no action and the stack no background action.
@@ -49,7 +49,7 @@ The owner allowed these changes of released behaviour on 2026-12-24. Not run on 
 - **动画：**
   - `CYLTabBarController` 出现时选中的 Tab 显示其 Lottie、SVGA 或 Rive 图标的最后一帧而不是播放，直到选中项改变；再次点击它会播放。保留方法：没有选项。
   - GIF 忽略 `animationRestingProgress`，停在第一帧，与 iOS 一致。保留方法：没有选项；把想要的帧放在 GIF 的第一帧。
-  - 运行时设置新的 `animationRestingProgress` 会移动未选中的条目，或一遍播放已结束的选中条目（带 `showsLastFrameWhenSelected` 或处于暂停时除外）。保留方法：运行时不改这个值。
+  - 运行时设置新的 `animationRestingProgress` 现在也会移动一遍播放已结束或已停住的选中条目（带 `showsLastFrameWhenSelected` 时除外；处于暂停时也除外，除非它已被停住）；未选中的条目此前就会跟随。保留方法：运行时不改这个值。
   - 运行时改变 `drivesAnimationPlayback` 立即生效：true 应用速度、循环与静止进度但不开始播放，false 释放播放器。此前改为 true 在更换文件之前没有任何效果。保留方法：运行时不改这个值。
 - **堆叠**（`CYLAnimatedItemStackView`）：
   - `dispatchesItemTaps: false` 时，带动作的条目保留自己的点击，带背景动作的堆叠仍执行背景动作；此前堆叠完全不接收触摸。保留方法（让宿主收到所有点击）：条目不设动作，堆叠不设背景动作。

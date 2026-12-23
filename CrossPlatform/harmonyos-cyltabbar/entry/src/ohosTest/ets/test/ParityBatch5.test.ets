@@ -467,7 +467,7 @@ export default function parityBatch5Test() {
       done();
     });
 
-    it('an unselected item follows a new resting progress', 0, async (done: Function) => {
+    it('control: an unselected item follows a new resting progress, as before 2026-12-24', 0, async (done: Function) => {
       const driver = await cylShowProbe('rest');
       cylExpectHeld('unselected', [await cylProgress(driver, 'cyl-p5-rest-progress'), await cylText(driver, 'cyl-p5-rest-playing')], 0.5);
       cylExpectHeld('unselected, new resting progress', await cylPressProbe(driver, 'rest', 'rest'), 0.8);
