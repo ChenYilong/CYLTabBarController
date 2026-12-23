@@ -653,17 +653,6 @@ open class CYLTabBarHostView @JvmOverloads constructor(context: Context, attrs: 
         // [CN] 共享的主题管理器会保留之前选择的皮肤，因此配置中指定了「另一个」皮肤时（Remote Config 改了它）在此应用；与上次相同则不改动 App 自己的选择。
         applyRequestedSkin(controller, configuration[CYLConstants.CYLTabBarControllerThemeIdentifier] as? String)
         controller.delegate = object : CYLTabBarControllerDelegate {
-            // [EN] A tap on the "More" of a bar that is not symmetric, or has no plus button (a symmetric one shows the sheet and does not come
-            //      here): the host's pages are empty and belong to the app, so the library's list page has no room; a list of the folded tabs
-            //      opens over the bar instead, and a row is a tap on that tab (`didSelectTab` with the app index). The tap selects nothing.
-            // [CN] 点击不对称或没有 PlusButton 的栏的「更多」（对称栏弹出面板，不经过这里）：宿主的页面是空白的、归 App 所有，库自带的列表页面没有位置；
-            //      改为在 TabBar 上方弹出折叠 Tab 的列表，点击一行等同于点击该 Tab（`didSelectTab`，下标为 App 下标）。点击本身不选中任何项。
-            override fun tabBarController_shouldSelectViewController(tabBarController: CYLTabBarController, viewController: CYLViewController): Boolean {
-                if (viewController !is CYLTabBarMoreListFragment) return true
-                cyl_showMoreList(tabBarController)
-                return false
-            }
-
             override fun tabBarController_didSelectViewController(tabBarController: CYLTabBarController, viewController: CYLViewController) {
                 val index = tabBarController.viewControllers.indexOf(viewController)
                 if (index >= 0) didSelectTab?.invoke(index, tabBarController.cyl_tabBarItemIdentifiers.getOrNull(index).orEmpty())
@@ -733,46 +722,6 @@ open class CYLTabBarHostView @JvmOverloads constructor(context: Context, attrs: 
     }
 
     /**
-     * [EN] The list of the tabs folded under "More", in a popup window anchored on the "More" button: a window of its own, so it needs no
-     *      room in the host's transparent page area and no touch region of [heightIncludesOverflow]. It is drawn by [CYLMoreListPopup];
-     *      a symmetric bar shows the sheet of "More" instead. It is not showing while it is closed.
-     * [CN] 折叠在「更多」下的 Tab 的列表，位于锚定在「更多」按钮上的弹窗：它是独立的窗口，不需要宿主透明页面区域的空间，也不需要
-     *      [heightIncludesOverflow] 的触摸区域。它由 [CYLMoreListPopup] 绘制；对称栏改为显示「更多」面板。关闭时不显示。
-     */
-    internal val cyl_morePopup: CYLMoreListPopup by lazy { CYLMoreListPopup(context) }
-
-    /**
-     * [EN] The titles of the rows of the open list. [CN] 打开的列表中各行的标题。
-     */
-    internal var cyl_morePopupTitles: List<String> = emptyList()
-        private set
-
-    private fun cyl_showMoreList(controller: CYLTabBarController) {
-        val bar = controller.tabBar
-        val anchor = bar.cyl_moreButton ?: return
-        val folded = bar.tabBarButtonArray.drop(bar.cyl_visibleTabCount)
-        if (folded.isEmpty()) return
-        val rows = folded.map { CYLMoreListRow(it.item.accessibilityLabel ?: it.item.title ?: "") }
-        cyl_morePopupTitles = rows.map { it.title }
-        cyl_morePopup.show(rows, anchor, { position -> cyl_chooseFoldedTab(position) }, {})
-    }
-
-    /**
-     * [EN] A row of the list: closes it and taps that tab (login, the delegate's questions and `didSelectTab` as for a tap on its button). [CN] 点击列表的一行：关闭列表并点击该 Tab
-     *      （登录、代理的询问与 `didSelectTab` 与点击其按钮相同）。
-     */
-    internal fun cyl_chooseFoldedTab(position: Int) {
-        val controller = tabBarController ?: return
-        val button = controller.tabBar.tabBarButtonArray.drop(controller.tabBar.cyl_visibleTabCount).getOrNull(position)
-        cyl_dismissMoreList()
-        if (button != null) controller.cyl_tabButtonTapped(button)
-    }
-
-    private fun cyl_dismissMoreList() {
-        cyl_morePopup.dismiss()
-    }
-
-    /**
      * [EN] The static long-press items of a tab, or of the plus button (`index` -1), from its attributes (key `CYLTabBarItemLongPressItems`: a list of
      *      `{identifier, title, showsUnreadDot, enabled, kind ("normal" | "create")}`; `image` is not read yet), or null. `showsUnreadDot` and `enabled` take
      *      the usual boolean forms (`CYLTabBarConfiguration.boolValue`); an entry without an identifier or a title is dropped. A chosen row reports
@@ -832,7 +781,6 @@ open class CYLTabBarHostView @JvmOverloads constructor(context: Context, attrs: 
             ?: (plus[CYLConstants.CYLTabBarItemPageIdentifier] as? String).orEmpty()
 
     private fun removeController() {
-        cyl_dismissMoreList()
         tabBarController?.cyl_dismissTabCard(animated = false)
         val controller = tabBarController ?: return
         val activity = controller.activity

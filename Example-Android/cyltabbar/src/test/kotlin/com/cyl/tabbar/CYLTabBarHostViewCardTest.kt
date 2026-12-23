@@ -225,8 +225,8 @@ class CYLTabBarHostViewCardTest {
     }
 
     /**
-     * [EN] "More" opens no card in a host, whatever the bar: the list of the host opens and the tap selects nothing.
-     * [CN] 宿主中「更多」不打开卡片，无论 TabBar 如何构成：打开宿主自己的列表，点击不选中任何东西。
+     * [EN] A tap on the "More" of a host bar without a plus button opens no card: "More" is selected, as in the previous release.
+     * [CN] 点击没有 PlusButton 的宿主栏的「更多」不打开卡片：「更多」被选中，与上一个版本相同。
      */
     @Test
     fun moreOpensNoCardInAHostWhateverTheBar() = withActivity { activity ->
@@ -240,9 +240,8 @@ class CYLTabBarHostViewCardTest {
         more!!.performClick()
         settle()
         assertFalse("no card", controller.cyl_isTabCardShowing)
-        assertTrue("the list of the host opens", host.cyl_morePopup.isShowing)
         assertTrue(events.isEmpty())
-        assertFalse(controller.cyl_isMoreSelected)
+        assertTrue(controller.cyl_isMoreSelected)
     }
 
     /**
