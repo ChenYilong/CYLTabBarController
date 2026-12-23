@@ -71,6 +71,12 @@ interface CYLTabBarControllerDelegate {
     fun tabBarController_itemsForLongPressControl(tabBarController: CYLTabBarController, control: View): List<CYLTabCardItem>? = null
 
     /**
+     * [EN] The user changed the order of the tabs, or it was reset: the identifiers in the new order (docs/More-Sheet.md).
+     * [CN] 用户调整了 Tab 顺序或顺序被还原：新顺序下的标识（docs/More-Sheet.md）。
+     */
+    fun tabBarController_didReorderTabsWithIdentifiers(tabBarController: CYLTabBarController, identifiers: List<String>) { /* [EN] Optional. [CN] 可选。 */ }
+
+    /**
      * [EN] Custom tab actions: whether the tab runs an action instead of being selected. [CN] 自定义 Tab 动作：是否执行动作而不是选中。
      */
     fun tabBarController_shouldPerformCustomActionForViewController(tabBarController: CYLTabBarController, viewController: CYLViewController): Boolean =
