@@ -23,6 +23,10 @@ android {
 
     kotlinOptions {
         jvmTarget = "17"
+        // [EN] Interface bodies are JVM default methods (and `DefaultImpls` stays): a Java implementer, or a class compiled against an
+        //      earlier release, needs no new method.
+        // [CN] 接口方法体编译为 JVM 默认方法（并保留 `DefaultImpls`）：Java 实现类或基于早期版本编译的类无需实现新方法。
+        freeCompilerArgs += "-Xjvm-default=all-compatibility"
     }
 
     publishing {
