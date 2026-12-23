@@ -1026,7 +1026,14 @@ class CYLTabBar(context: Context) : ViewGroup(context) {
      * [EN] Android only: `Fixed` (default) or `Scrollable` (`CYLTabBarScrollMode`). [CN] 仅 Android：`Fixed`（默认）或 `Scrollable`（`CYLTabBarScrollMode`）。
      */
     var cyl_scrollMode: CYLTabBarScrollMode = CYLTabBarScrollMode.Fixed
-        set(value) { field = value; scrollTo(0, 0); cyl_updateMoreButton(); requestLayout() }
+        set(value) {
+            val changed = field != value
+            field = value
+            scrollTo(0, 0)
+            cyl_updateMoreButton()
+            requestLayout()
+            if (changed) tabBarController?.cyl_refreshTabOrder()
+        }
     /**
      * [EN] Android only: the room added to each tab's content in the scrollable mode, in dp (default 24). [CN] 仅 Android：滚动模式下每个 Tab 内容之外的空间（dp，默认 24）。
      */

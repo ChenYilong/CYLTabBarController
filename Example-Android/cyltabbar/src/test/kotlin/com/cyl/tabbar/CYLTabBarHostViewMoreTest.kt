@@ -82,6 +82,16 @@ class CYLTabBarHostViewMoreTest {
         assertFalse("the sheet is closed", controller.cyl_moreSheet.isShowing)
     }
 
+    @Test
+    fun aSymmetricHostBarNeverOpensTheOrderFile() {
+        val owner = org.robolectric.Robolectric.buildActivity(CYLTabOrderRebuildTest.CountingActivity::class.java).setup()
+        val activity = owner.get()
+        val host = hostView(activity)
+        host.configuration = configuration(activity, "A", "B", "C", "D", "E", "F")
+        assertNotNull(waitForController(host).tabBar.cyl_moreButton)
+        assertEquals(0, activity.opened)
+    }
+
     /** [EN] The rows of the open sheet: the views that carry a description, in order. [CN] 打开的面板中的各行：按顺序带描述的视图。 */
     private fun sheetRows(controller: CYLTabBarController): List<android.view.View> {
         fun collect(view: android.view.View): List<android.view.View> =

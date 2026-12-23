@@ -483,7 +483,10 @@ open class CYLPlusButton(context: Context) : FrameLayout(context), CYLBadgeHosti
                 providers[provider.tabBarContext()] = provider
                 buttons.remove(provider.tabBarContext())
             }
-            CYLTabBarController.cyl_tabBarControllerForContext(provider.tabBarContext())?.tabBar?.cyl_reloadTabButtons()
+            CYLTabBarController.cyl_tabBarControllerForContext(provider.tabBarContext())?.let {
+                it.tabBar.cyl_reloadTabButtons()
+                it.cyl_refreshTabOrder()
+            }
         }
 
         /**
@@ -506,7 +509,10 @@ open class CYLPlusButton(context: Context) : FrameLayout(context), CYLBadgeHosti
                 providers.remove(key)
                 buttons.remove(key)
             }
-            CYLTabBarController.cyl_tabBarControllerForContext(key)?.tabBar?.cyl_reloadTabButtons()
+            CYLTabBarController.cyl_tabBarControllerForContext(key)?.let {
+                it.tabBar.cyl_reloadTabButtons()
+                it.cyl_refreshTabOrder()
+            }
         }
 
         /**

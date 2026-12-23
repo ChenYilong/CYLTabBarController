@@ -633,6 +633,7 @@ open class CYLTabBarController(val activity: FragmentActivity) {
         titlePositionAdjustment = (normalized[CYLConstants.CYLTabBarControllerTitlePositionAdjustment] as? CYLOffset) ?: CYLTabBarConfiguration.offsetValue(normalized[CYLConstants.CYLTabBarControllerTitlePositionAdjustment]) ?: CYLOffset.zero
         tabBarStyleType = (normalized[CYLConstants.CYLTabBarControllerStyleType] as? CYLEnums.CYLTabBarStyleType) ?: CYLEnums.CYLTabBarStyleType.Default
         context = normalized[CYLConstants.CYLTabBarControllerContext] as? String
+        if (normalized[KEEPS_APP_TAB_ORDER_KEY] == true) cyl_keepsAppTabOrder = true
         // [EN] Before the tabs are set: the tab bar looks up the plus button of its context. [CN] 在设置 Tab 之前：TabBar 会查找其 context 的 PlusButton。
         // [EN] A plus button page (`CYLTabBarItemPageIdentifier`) is found like a tab's page. [CN] PlusButton 的页面按 Tab 页面的方式查找。
         CYLConfigurationPlusButton.registerIfNeeded(activity, normalized, context, items.size) { identifier ->
@@ -979,9 +980,9 @@ open class CYLTabBarController(val activity: FragmentActivity) {
     }
 
     /**
-     * [EN] The switch or the key changed. [CN] 开关或键发生变化。
+     * [EN] The switch or the key changed, or "More" may have come or gone. [CN] 开关或键发生变化，或「更多」可能出现或消失。
      */
-    private fun cyl_refreshTabOrder() {
+    internal fun cyl_refreshTabOrder() {
         if (viewControllers.isEmpty()) return
         cyl_moreSheetInstance?.discard()
         val target = cyl_orderedTabs(viewControllers, tabBarItemsAttributes)
@@ -1381,6 +1382,7 @@ open class CYLTabBarController(val activity: FragmentActivity) {
             field = value
             tabBar.cyl_updateMoreButton()
             commitPages()
+            cyl_refreshTabOrder()
         }
 
     /**
@@ -2612,6 +2614,8 @@ open class CYLTabBarController(val activity: FragmentActivity) {
 
     companion object {
         private const val TAG = "CYLTabBarController"
+        /** [EN] A host view's configuration: known before the tabs are set, so the stored order is never read. [CN] 宿主视图的配置项：在设置 Tab 之前已知，因此从不读取存储的顺序。 */
+        internal const val KEEPS_APP_TAB_ORDER_KEY = "CYLTabBarHostKeepsAppTabOrder"
         /** [EN] The fragment tags of the controllers not destroyed yet, and the form of a page's tag. [CN] 尚未销毁的控制器的 Fragment 标签，以及页面标签的格式。 */
         private val liveFragmentTags = java.util.Collections.synchronizedSet(HashSet<String>())
         private val restoredPageTag = Regex("""(CYLTabBarController--?[0-9]+)-([0-9]+|plus|more)""")

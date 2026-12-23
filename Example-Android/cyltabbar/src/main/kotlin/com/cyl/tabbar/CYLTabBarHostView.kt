@@ -641,12 +641,12 @@ open class CYLTabBarHostView @JvmOverloads constructor(context: Context, attrs: 
         }
         configuration[CYLConstants.CYLTabBarControllerPageResolver] = { _: String, _: Map<String, Any?> -> CYLTabBarHostEmptyPage() }
         configuration[CYLConstants.CYLTabBarControllerPageLookupOrder] = listOf(CYLTabBarPageSource.RESOLVER.key)
+        // [EN] A host view applies no stored order (docs/More-Sheet.md, E18). [CN] 宿主视图不应用存储的顺序（docs/More-Sheet.md，E18）。
+        configuration[CYLTabBarController.KEEPS_APP_TAB_ORDER_KEY] = true
         (configuration[CYLConstants.CYLTabBarControllerPlusButton] as? Map<*, *>)?.let { plus ->
             configuration[CYLConstants.CYLTabBarControllerPlusButtonAction] = plusButtonAction(plus)
         }
         val controller = CYLTabBarController.tabBarControllerWithConfiguration(activity, configuration)
-        // [EN] A host view applies no stored order (docs/More-Sheet.md, E18). [CN] 宿主视图不应用存储的顺序（docs/More-Sheet.md，E18）。
-        controller.cyl_keepsAppTabOrder = true
         if (controller.viewControllers.isEmpty()) return
         // [EN] The shared theme manager keeps the skin chosen before, so a configuration that now names ANOTHER skin (Remote Config
         //      changed it) is applied here; the same skin as last time leaves the app's own choice alone.

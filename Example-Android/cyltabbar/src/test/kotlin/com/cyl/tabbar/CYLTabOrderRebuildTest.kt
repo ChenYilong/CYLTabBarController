@@ -223,6 +223,41 @@ class CYLTabOrderRebuildTest {
     }
 
     @Test
+    fun whenMoreGoesAwayTheAppsOrderShowsAndTheStoredOneStays() {
+        val changes = listOf<(CYLTabBarController) -> Unit>(
+            { it.cyl_showsAllTabs = true },
+            { it.tabBar.cyl_scrollMode = CYLTabBarScrollMode.Scrollable },
+            { CYLPlusButton.removePlusButtonForTabBarContext(context) },
+        )
+        for (change in changes) {
+            newActivity()
+            CYLPlusButton.registerPlusButton(CYLPlusSymmetrySupport.GridProvider(context, CYLPlusButton.INDEX_NOT_SET, null, true))
+            val controller = storedBar()
+            assertEquals(userOrder, controller.titles())
+            change(controller)
+            idle()
+            assertEquals(names, controller.titles())
+            assertEquals(stored, preferences.getString(key, null))
+        }
+    }
+
+    @Test
+    fun aBarWithoutMoreDoesNotOpenTheOrderFile() {
+        val owner = Robolectric.buildActivity(CountingActivity::class.java).setup()
+        activity = owner.get()
+        make("tab-order-rebuild-plain")
+        assertEquals(0, (activity as CountingActivity).opened)
+    }
+
+    class CountingActivity : FragmentActivity() {
+        var opened = 0
+        override fun getSharedPreferences(name: String?, mode: Int): android.content.SharedPreferences {
+            if (name == "cyl_tab_order") opened++
+            return super.getSharedPreferences(name, mode)
+        }
+    }
+
+    @Test
     fun newPagesKeepTheSelectedIndexOnABarWithoutAPlusButton() {
         preferences.edit().putString(key, """["A","D","C","B","E","F"]""").commit()
         val controller = make("tab-order-rebuild-plain")
