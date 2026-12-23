@@ -7,12 +7,12 @@
 
 /**
  * [EN] The tab to select when a touch ends over the slot of tab `slotTab` (-1 for the plus slot), or -1 for none. A finger that is lifted selects
- *      the tab when it is another tab than `selectedIndex` and enabled. `cancelled` is true when the system cancelled the touch or the pan.
+ *      the tab when it is another tab than `selectedIndex` and enabled; a cancelled touch or pan (`cancelled` true) selects none.
  * [CN] 触摸在 Tab `slotTab` 的槽位上结束时要选中的 Tab（加号槽位为 -1），不选中则为 -1。手指抬起时，若该 Tab 不是 `selectedIndex` 且可用则选中。
  *      系统取消触摸或拖动时 `cancelled` 为 true。
  */
 export function cylGlassReleaseTab(cancelled: boolean, slotTab: number, selectedIndex: number, enabled: boolean): number {
-  if (slotTab < 0 || slotTab === selectedIndex || !enabled) {
+  if (cancelled || slotTab < 0 || slotTab === selectedIndex || !enabled) {
     return -1;
   }
   return slotTab;

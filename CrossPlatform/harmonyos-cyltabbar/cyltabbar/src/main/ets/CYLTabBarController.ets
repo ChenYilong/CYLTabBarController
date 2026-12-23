@@ -17,6 +17,7 @@ import { LifecycleController } from 'cyl-utils';
 import { CYLLocalizedString, cyl_textOf } from './CYLLocalization';
 import { cylTabSlotWidths } from './CYLTabSlotWidths';
 import { cylGlassBallShift, cylGlassFingerSlot, cylGlassSlotBox, cylIsRtlRow, cylSlotWidthAt } from './CYLGlassLensGeometry';
+import { cylGlassReleaseTab } from './CYLGlassRelease';
 import { i18n } from '@kit.LocalizationKit';
 import { CYLTabButtonAnimation, CYLTabButtonProperty, CYLTabButtonView, CYLTabButtonViewImpl } from './CYLTabButtonAnimation';
 
@@ -899,7 +900,12 @@ export struct CYLTabBarController {
     this.glassLensPosition = this.cylGlassSlotAt(x);
   }
 
-  private cylGlassDragEnd(): void {
+  /**
+   * [EN] The end of a touch or pan: a lifted finger selects the tab under the lens (CYLGlassRelease.ts); a cancelled one (`cancelled`) selects nothing and the lens
+   *      goes back to the selected tab.
+   * [CN] 触摸或拖动结束：手指抬起时选中镜片下的 Tab（CYLGlassRelease.ts）；被取消（`cancelled`）则不选中，镜片回到已选中的 Tab。
+   */
+  private cylGlassDragEnd(cancelled: boolean): void {
     if (!this.glassDragging) {
       return;
     }
@@ -907,8 +913,9 @@ export struct CYLTabBarController {
     this.glassTouchActive = false;
     const slot = this.cylSlots()[Math.round(this.glassLensPosition)];
     this.cylGlassLift(false);
-    if (slot !== undefined && slot.tabIndex >= 0 && slot.tabIndex !== this.selectedIndex && this.cylTabEnabled(slot.tabIndex)) {
-      this.cylTap(slot.tabIndex);
+    const target = cylGlassReleaseTab(cancelled, slot === undefined ? -1 : slot.tabIndex, this.selectedIndex, slot !== undefined && this.cylTabEnabled(slot.tabIndex));
+    if (target >= 0) {
+      this.cylTap(target);
     }
     // [EN] Always settle on the real selection (a refused or disabled tab, or the plus button, sends the lens back). [CN] 总是回到实际选中项（被拒绝的 Tab 或加号按钮会让镜片返回）。
     setTimeout(() => this.cylGlassMoveLens(), 0);
@@ -2463,7 +2470,7 @@ export struct CYLTabBarController {
             this.cylGlassLift(true);
           } else if (event.type === TouchType.Up || event.type === TouchType.Cancel) {
             if (this.glassDragging) {
-              this.cylGlassDragEnd();
+              this.cylGlassDragEnd(event.type === TouchType.Cancel);
             } else {
               this.glassTouchActive = false;
               this.cylGlassLift(false);
@@ -2477,8 +2484,8 @@ export struct CYLTabBarController {
               this.cylGlassDragUpdate(finger.localX);
             }
           })
-          .onActionEnd(() => this.cylGlassDragEnd())
-          .onActionCancel(() => this.cylGlassDragEnd()))
+          .onActionEnd(() => this.cylGlassDragEnd(false))
+          .onActionCancel(() => this.cylGlassDragEnd(true)))
         // [EN] Liquid Glass: the glass capsule of CYLLiquidGlass.ets (blur, tint barTintColor or a light glass, shadow, rim).
         // [CN] 液态玻璃：CYLLiquidGlass.ets 的玻璃胶囊（模糊、barTintColor 或浅色玻璃着色、阴影、描边）。
         .attributeModifier(this.tabBarStyleType === CYLTabBarStyleType.LiquidGlass
