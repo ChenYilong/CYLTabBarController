@@ -177,7 +177,8 @@ final class CYLPlusSymmetryTests: XCTestCase {
                            controller.tabBarController(controller, shouldSelect: more))
             XCTAssertNil(controller.cylPresentedMoreSheet)
             // [EN] The tabs set again: the order is arranged once more. [CN] 再次设置 Tab：重新整理一次顺序。
-            controller.viewControllers = controller.viewControllers
+            let tabs = controller.viewControllers
+            controller.viewControllers = tabs
             XCTAssertEqual(reads, 0)
             XCTAssertEqual(writes, 0)
             XCTAssertEqual(controller.cylExplicitTabIdentifiers().compactMap { $0 }, (0..<6).map { "t\($0)" })
