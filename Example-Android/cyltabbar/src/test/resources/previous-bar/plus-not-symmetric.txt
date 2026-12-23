@@ -1,0 +1,28 @@
+-- bar 1
+start | pages [p0, p1, p2] | titles [A, B, C] | attributes [A, B, C, null, null] | selected 0 p0
+select 1 | pages [p0, p1, p2] | titles [A, B, C] | attributes [A, B, C, null, null] | selected 1 p1
+fewer pages, the controller's list | pages [p0, p1] | titles [A, B] | attributes [A, B, C, null] | selected 1 p1
+all back, the controller's list | pages [p0, p1, p2] | titles [A, B, C] | attributes [A, B, C, null, null] | selected 1 p1
+-- bar 2
+start | pages [p0, p1, p2] | titles [A, B, C] | attributes [A, B, C, null, null] | selected 0 p0
+select 1 | pages [p0, p1, p2] | titles [A, B, C] | attributes [A, B, C, null, null] | selected 1 p1
+3 pages, 2 maps | pages [p0, p1, p2] | titles [D, E, null] | attributes [D, E, null, null, null] | selected 1 p1
+update of the tab without a map | pages [p0, p1, p2] | titles [D, E, null] | attributes [D, E, null, null, null] | selected 1 p1
+3 pages, 5 maps | pages [p0, p1, p2] | titles [F, G, H] | attributes [F, G, H, I, J] | selected 1 p1
+-- bar 3
+start | pages [p0, p1, p2] | titles [A, B, C] | attributes [A, B, C, null, null] | selected 0 p0
+select 1 | pages [p0, p1, p2] | titles [A, B, C] | attributes [A, B, C, null, null] | selected 1 p1
+replace 1 | pages [p0, p3, p2] | titles [A, D, C] | attributes [A, D, C, null, null] | selected 1 p3
+replace 0, no map | pages [p4, p3, p2] | titles [A, D, C] | attributes [A, D, C, null, null] | selected 1 p3
+-- bar 4
+start | pages [p0, p1, p2] | titles [A, B, C] | attributes [A, B, C, null, null] | selected 0 p0
+select 1 | pages [p0, p1, p2] | titles [A, B, C] | attributes [A, B, C, null, null] | selected 1 p1
+swap | pages [p0, p2, p1] | titles [A, C, B] | attributes [A, C, B, null, null] | selected 1 p2
+skin on | pages [p0, p2, p1] | titles [skin0, skin1, skin2] | attributes [skin0, skin1, skin2, null, null] | selected 1 p2
+skin off | pages [p0, p2, p1] | titles [A, C, B] | attributes [A, C, B, null, null] | selected 1 p2
+-- bar 5
+shared page ID | pages [p0, p1, p2] | titles [Home, News, Shop] | attributes [Home, News, Shop, null, null] | selected 1 p1
+reload swapped | pages [p0, p1, p2] | titles [Home, Shop, News] | attributes [Home, Shop, News, null, null] | selected 1 p1
+-- bar 6
+shared page ID | pages [p0, p1, p2] | titles [Home, News, Shop] | attributes [Home, News, Shop, null, null] | selected 1 p1
+reload without News | pages [p0, p1] | titles [Home, Shop] | attributes [Home, Shop, null, null] | selected 1 p1
