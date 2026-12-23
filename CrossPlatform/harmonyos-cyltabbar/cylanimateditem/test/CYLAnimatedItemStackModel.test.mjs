@@ -286,3 +286,11 @@ test('the space before an element of a row is on its leading side, so it follows
   assert.match(code, /isHorizontal \? \{ start: LengthMetrics\.vp\(spacingBefore\) \} : \{ top: LengthMetrics\.vp\(spacingBefore\) \}/);
   assert.equal(code.match(/\.margin\(this\.cylSpacingMargin\(/g)?.length, 3, 'the divider and both item wrappers');
 });
+
+test('an item can carry a controller, which the stack hands to its item view', () => {
+  const item = new CYLAnimatedItemStackItem('a');
+  assert.ok('controller' in item);
+  assert.equal(item.controller, undefined);
+  const view = readFileSync(new URL('../src/main/ets/CYLAnimatedItemStackView.ets', import.meta.url), 'utf8');
+  assert.match(view, /controller: item\.controller as CYLAnimatedItemController \| undefined,/);
+});

@@ -9,6 +9,7 @@
 import {
   cylAnimatedItemEffective, cylAnimatedItemRenderingMode, CYLAnimatedItemStateColorInput, cylAnimatedItemExplicitStateColor
 } from './CYLAnimatedItemColors';
+import type { CYLAnimatedItemControllerTarget } from './CYLAnimatedItemControllerLink';
 
 /**
  * [EN] Runs when an action is performed: a tap on an item, a tap on the background, or `performAction`.
@@ -92,6 +93,12 @@ export class CYLAnimatedItemStackItem {
   isHidden: boolean = false;
   /** [EN] The opacity 0...1 (a faded item keeps its place). [CN] 不透明度 0...1（变淡的条目保留位置）。 */
   alpha: number = 1;
+  /**
+   * [EN] A `CYLAnimatedItemController` for this item's view (stop, last frame, restart, pause of this item alone); none by default.
+   *      Set it before the stack draws the item. Not run on an emulator yet.
+   * [CN] 本条目视图的 `CYLAnimatedItemController`（只对本条目停止、显示最后一帧、重播、暂停）；默认没有。请在堆叠绘制条目之前设置。尚未在模拟器上运行。
+   */
+  controller?: CYLAnimatedItemControllerTarget;
 
   constructor(title: string = '', image: Object | string = '', animationUrl: string = '') {
     cylNextStackItemNumber += 1;

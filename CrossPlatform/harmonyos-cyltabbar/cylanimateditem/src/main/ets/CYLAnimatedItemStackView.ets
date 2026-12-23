@@ -1,4 +1,6 @@
-import { CYLAnimatedItemView, CYLAnimatedItemAxis, CYLAnimatedItemAnimationContext } from './CYLAnimatedItemView';
+import {
+  CYLAnimatedItemView, CYLAnimatedItemAxis, CYLAnimatedItemAnimationContext, CYLAnimatedItemController
+} from './CYLAnimatedItemView';
 import { CYLAnimatedItemBackgroundStyle, CYLAnimatedItemBackgroundModifier } from './CYLAnimatedItemBackground';
 import { CYLAnimatedItemStackModel, CYLAnimatedItemStackItem, CYLAnimatedItemStackElement } from './CYLAnimatedItemStackModel';
 import { deviceInfo } from '@kit.BasicServicesKit';
@@ -161,6 +163,7 @@ export struct CYLAnimatedItemStackView {
       stackAnimationDarkTint: this.model.animationDarkTint,
       isBare: true,
       sizesToContent: true,
+      controller: item.controller as CYLAnimatedItemController | undefined,
       animationBuilder: this.animationBuilder,
     })
   }
