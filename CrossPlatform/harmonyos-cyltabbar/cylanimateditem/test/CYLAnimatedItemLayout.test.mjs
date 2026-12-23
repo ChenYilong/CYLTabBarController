@@ -180,8 +180,9 @@ test('the item is a row when horizontal or when an accessory sits beside the ico
 test('the icon and title are aligned in their own Flex, between the accessories, with no height of 100%', () => {
   const content = part('  cylContent() {', 'private cylIsBareIcon()');
   assert.match(content, /if \(this\.accessoryPlacement === CYLAnimatedItemAccessoryPlacement\.Leading\) \{\s*this\.cylAccessory\(\)\s*\}[\s\S]*Flex\(\{[\s\S]*?\}\) \{\s*this\.cylGroup\(\)\s*\}[\s\S]*if \(this\.accessoryPlacement === CYLAnimatedItemAccessoryPlacement\.Trailing\) \{\s*this\.cylAccessory\(\)/);
-  assert.match(content, /\.flexGrow\(this\.sizesToContent \? 0 : 1\)\s*\.width\(this\.sizesToContent \? 'auto' : \(this\.axis === CYLAnimatedItemAxis\.Vertical && !this\.cylHasInlineAccessory\(\) \? '100%' : undefined\)\)/);
-  assert.doesNotMatch(content, /\.height\(/);
+  // [EN] Grown down, a vertical item in a Scroll would be as high as the viewport. [CN] 若向下增长，Scroll 中的竖排条目会与视口同高。
+  assert.match(content, /\.flexGrow\(!this\.sizesToContent && this\.axis === CYLAnimatedItemAxis\.Vertical && this\.cylHasInlineAccessory\(\) \? 1 : 0\)\s*\.width\(this\.sizesToContent \? 'auto' : \(this\.axis === CYLAnimatedItemAxis\.Vertical && !this\.cylHasInlineAccessory\(\) \? '100%' : undefined\)\)/);
+  assert.match(content, /\.height\(this\.sizesToContent \? 'auto' : undefined\)/);
   const group = part('  cylGroup() {', '  cylContent() {');
   assert.match(group, /this\.cylCornerIcon\(\)[\s\S]*this\.cylIcon\(\)[\s\S]*this\.cylTitle\(\)/);
   assert.doesNotMatch(group, /this\.cylAccessory\(\)/);

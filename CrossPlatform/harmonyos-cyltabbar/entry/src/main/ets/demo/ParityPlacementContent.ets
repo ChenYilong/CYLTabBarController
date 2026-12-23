@@ -84,6 +84,12 @@ export struct ParityPlacementContent {
       CYLAnimatedItemView({ itemId: 'cyl-pp-v-plain', itemTitle: 'Title', image: $r('app.media.home_highlight'), axis: CYLAnimatedItemAxis.Vertical })
     }
     .width(260)
+    // [EN] A `sizesToContent` item in a row with a height. [CN] 有高度的行中的 `sizesToContent` 条目。
+    Row() {
+      CYLAnimatedItemView({ itemId: 'cyl-pp-v-hug', itemTitle: 'Title', image: $r('app.media.home_highlight'), axis: CYLAnimatedItemAxis.Vertical, sizesToContent: true })
+    }
+    .width(260)
+    .height(120)
     // [EN] As the tag list: not bare, no title, in a Stack of the icon plus 8 by 44. [CN] 与标签列表相同：非 `isBare`、无标题，位于图标 + 8 × 44 的 Stack 中。
     Stack() {
       CYLAnimatedItemView({ itemId: 'cyl-pp-tag', image: $r('app.media.home_highlight'), spacing: 0 })

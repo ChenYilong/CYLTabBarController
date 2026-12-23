@@ -539,6 +539,12 @@ export default function parityBatch3Test() {
       const freeHeight = (free.bottom - free.top) / d;
       cylExpect('a vertical item without a height on a page that scrolls is as high as its content', 80 > freeHeight,
         `${freeHeight} vp`);
+      const plain = cylRect('cyl-pp-v-plain');
+      const plainHeight = (plain.bottom - plain.top) / d;
+      cylExpect('a vertical item without an accessory on a page that scrolls is as high as its content', 80 > plainHeight, `${plainHeight} vp`);
+      const hug = cylRect('cyl-pp-v-hug');
+      const hugHeight = (hug.bottom - hug.top) / d;
+      cylExpect('a vertical sizesToContent item in a row 120 high is as high as its content', 80 > hugHeight, `${hugHeight} vp`);
       done();
     });
 

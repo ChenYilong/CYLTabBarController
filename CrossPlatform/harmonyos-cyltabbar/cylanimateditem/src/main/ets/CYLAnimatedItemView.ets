@@ -2403,8 +2403,10 @@ export struct CYLAnimatedItemView {
       }) {
         this.cylGroup()
       }
-      .flexGrow(this.sizesToContent ? 0 : 1)
+      // [EN] Grows only across the room beside an accessory; grown down, a vertical item in a Scroll or List would be as high as the viewport. [CN] 仅在附件旁的宽度上增长；若向下增长，Scroll 或 List 中的竖排条目会与视口同高。
+      .flexGrow(!this.sizesToContent && this.axis === CYLAnimatedItemAxis.Vertical && this.cylHasInlineAccessory() ? 1 : 0)
       .width(this.sizesToContent ? 'auto' : (this.axis === CYLAnimatedItemAxis.Vertical && !this.cylHasInlineAccessory() ? '100%' : undefined))
+      .height(this.sizesToContent ? 'auto' : undefined)
       .zIndex(this.cylBadge.value !== null ? 1 : 0)
       if (this.accessoryPlacement === CYLAnimatedItemAccessoryPlacement.Trailing) {
         this.cylAccessory()
