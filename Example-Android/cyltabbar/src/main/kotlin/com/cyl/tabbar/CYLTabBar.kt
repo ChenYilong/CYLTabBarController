@@ -146,11 +146,17 @@ class CYLTabBarItemButton(context: Context, val item: CYLTabBarItem, val index: 
      */
     internal var longPressApplies: (() -> Boolean)? = null
     private var longPressTookOver = false
+
+    /**
+     * [EN] Whether a long press takes the lift from the swipe, asked before and after the callbacks. Null: always. [CN] 长按是否使抬起不再算作滑动，在回调前后各询问一次。null：总是。
+     */
+    internal var longPressSwallows: (() -> Boolean)? = null
     private val longPressRunnable = Runnable {
         longPressed = true
         if (longPressApplies?.invoke() == false) return@Runnable
-        longPressTookOver = true
+        val before = longPressSwallows?.invoke() ?: true
         onLongPress?.invoke()
+        longPressTookOver = before || longPressSwallows?.invoke() ?: true
     }
 
     init {
@@ -1253,6 +1259,9 @@ class CYLTabBar(context: Context) : ViewGroup(context) {
             button.onDoubleTap = { controller.cyl_tabButtonDoubleTapped(button) }
             button.onLongPress = { controller.cyl_tabButtonLongPressed(button) }
             button.longPressApplies = { controller.cyl_hasLongPressListener() || controller.cyl_card.isShowing }
+            // [EN] Only rows or a card take the lift: callbacks alone leave the slide after a hold a swipe, as in the previous release.
+            // [CN] 只有各行或卡片会接管抬起：仅有回调时，按住后的滑动仍是滑动，与上一个版本相同。
+            button.longPressSwallows = { controller.cyl_itemsForLongPressControlBlock != null || controller.cyl_card.isShowing }
             button.onSwipe = { toLeft -> controller.cyl_tabButtonSwiped(button, toLeft) }
             addView(button)
             buttons.add(button)

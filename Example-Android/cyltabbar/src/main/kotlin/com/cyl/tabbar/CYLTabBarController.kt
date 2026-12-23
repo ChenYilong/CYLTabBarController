@@ -1261,11 +1261,13 @@ open class CYLTabBarController(val activity: FragmentActivity) {
     /**
      * [EN] A long press on the plus button: the callbacks fire with the plus button as the control (no view controller), then the rows are asked for
      *      and the card hangs above the plus button. Returns whether the lift that follows is swallowed: when a card shows or a rows block is
-     *      set, even if it gave no rows this time (docs/Tab-Card.md, "Selection when the finger lifts after a long press"); otherwise, also with
-     *      a delegate that gives none, the lift clicks the plus button as before. [CN] 长按 PlusButton：以 PlusButton 为控件触发回调（没有 view controller），然后询问各行，
-     *      卡片悬挂在 PlusButton 之上。返回随后的抬起是否被吞掉：卡片显示或设置了行的提供者时；否则抬起照旧点击 PlusButton。
+     *      set, even if it gave no rows this time (docs/Tab-Card.md, "Selection when the finger lifts after a long press"). With no rows block and
+     *      a delegate that gives none, the hold is no long press: nothing fires and the lift clicks the plus button, as in the previous release.
+     *      [CN] 长按 PlusButton：以 PlusButton 为控件触发回调（没有 view controller），然后询问各行，卡片悬挂在 PlusButton 之上。返回随后的抬起是否被吞掉：
+     *      卡片显示或设置了行的提供者时。没有 rows block 且代理不给出各行时，按住不算长按：不触发任何回调，抬起照旧点击 PlusButton，与上一个版本相同。
      */
     internal fun cyl_plusButtonLongPressed(plus: CYLPlusButton): Boolean {
+        if (!cyl_card.isShowing && cyl_itemsForLongPressControlBlock == null && delegate?.tabBarController_itemsForLongPressControl(this, plus) == null) return false
         cyl_fireLongPressCallbacks(plus, null)
         if (cyl_card.isShowing) { cyl_card.dismiss(); return true }
         val items = cyl_itemsFor(plus)

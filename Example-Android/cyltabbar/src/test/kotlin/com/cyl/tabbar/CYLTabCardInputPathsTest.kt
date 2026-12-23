@@ -1019,9 +1019,9 @@ class CYLTabCardInputPathsTest {
     }
 
     /**
-     * [EN] With a delegate and no block (the delegate gives no rows) the long press is wired and heard, no card opens, and the lift clicks the
-     *      plus button, as before.
-     * [CN] 只有代理、没有 block（代理不给出各行）时，长按已接入并被听到，不打开卡片，抬起照旧点击 PlusButton。
+     * [EN] With a delegate and no block (the delegate gives no rows) a hold on the plus button reports nothing, opens no card, and the lift
+     *      clicks the plus button, as in the previous release.
+     * [CN] 只有代理、没有 block（代理不给出各行）时，按住 PlusButton 不报告任何东西、不打开卡片，抬起照旧点击 PlusButton，与上一个版本相同。
      */
     @Test
     fun aDelegateThatGivesNoRowsLeavesTheLiftAClick() = withActivity { activity ->
@@ -1033,7 +1033,7 @@ class CYLTabCardInputPathsTest {
                 override fun tabBarController_didLongPressControl(tabBarController: CYLTabBarController, control: View) { heard++ }
             }
             longPress(built.bar.plusButton!!)
-            assertEquals("the delegate hears it", 1, heard)
+            assertEquals("without rows the hold is no long press", 0, heard)
             assertFalse("no rows: no card", controller.cyl_isTabCardShowing)
             assertTrue("and the lift clicks the plus button", built.bar.plusButtonActive)
         } finally {
@@ -1240,9 +1240,9 @@ class CYLTabCardInputPathsTest {
     /**
      * [EN] A hold belongs to the library whatever kind of listener the app has: the block alone, the gesture handler alone, the rows supplier
      *      alone or the delegate alone. On "More" of a symmetric bar the callback is heard (but for the supplier, which is asked for no rows
-     *      there) and the lift selects nothing; on a tab the slide after the hold is no swipe.
+     *      there) and the lift selects nothing; on a tab only the supplier takes the slide after the hold, for the others it stays a swipe.
      * [CN] 无论 App 是哪种监听者，按住都归库处理：只有 block、只有手势处理器、只有行的提供者、只有代理。对称 TabBar 的「更多」上，回调被听到（提供者除外，
-     *      它在那里不被询问各行）且抬起不选中任何东西；在 Tab 上，按住之后的滑动不是滑动切换。
+     *      它在那里不被询问各行）且抬起不选中任何东西；在 Tab 上，只有提供者会接管按住之后的滑动，其他监听者下仍是滑动切换。
      */
     @Test
     fun eachKindOfListenerMakesTheHoldOnMoreTheLibrarysAndItsLiftSelectsNothing() {
@@ -1273,7 +1273,7 @@ class CYLTabCardInputPathsTest {
                 touch(tab, MotionEvent.ACTION_MOVE, x = -200f)
                 touch(tab, MotionEvent.ACTION_UP, x = -200f)
                 settle()
-                assertEquals("$kind: the slide after the hold is no swipe", 0, controller.selectedIndex)
+                assertEquals("$kind: only a supplier takes the slide after the hold", if (kind == "supplier") 0 else 1, controller.selectedIndex)
             } finally {
                 built.close()
             }
