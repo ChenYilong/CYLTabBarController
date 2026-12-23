@@ -30,7 +30,7 @@ The owner allowed these changes of released behaviour on 2026-12-24. Not run on 
   - `startCountdown(0)`, a negative value or NaN resets the countdown; before, it used `countdownDuration`. Keep: call `startCountdown()` without a value.
   - `startCountdown` on a plain item turns it into a countdown button; before, the timer ran and the look stayed plain. Keep: do not call it on a plain item. To turn the item back, set `itemStyle` to `Countdown` and then to `Plain`: passing the `Plain` it already has changes nothing.
   - Changing `itemStyle` away from `Countdown` ends a running countdown. Keep: no option.
-- **New, optional:** `CYLAnimatedItemAnimationContext.setHoldHandler` (an own `animationBuilder` follows Stop, Last frame and the resting progress; without it, it behaves as before), `CYLRiveIcon.registerHold` and `CYLAnimatedItemStackItem.controller` (stop or restart one item of a stack, as iOS does through `itemViews`).
+- **New, optional:** `CYLAnimatedItemAnimationContext.setHoldHandler` (an own `animationBuilder` follows Stop, Last frame and, except for a .riv file, the resting progress; without it, it behaves as before), `CYLRiveIcon.registerHold` and `CYLAnimatedItemStackItem.controller` (stop or restart one item of a stack, as iOS does through `itemViews`).
 - Also changed since 1.101.2, in the sections below: the width of a vertical item and the drag callbacks ("Breaking"), and the space before the items of a horizontal stack in right-to-left.
 - **Differences from iOS that stay** (accepted by the owner on 2026-12-24): negative margins count as 0; the spring back after a drag stays animated when system animations are off (there is no public API before API 23); Stop does nothing for a GIF that HarmonyOS cannot decode; an item without a width fills its row.
 
@@ -58,7 +58,7 @@ The owner allowed these changes of released behaviour on 2026-12-24. Not run on 
   - `startCountdown(0)`、负数或 NaN 会重置倒计时；此前使用 `countdownDuration`。保留方法：调用不带值的 `startCountdown()`。
   - 对普通条目调用 `startCountdown` 会把它变成倒计时按钮；此前计时器运行而外观保持普通。保留方法：不要对普通条目调用。要变回原样，先把 `itemStyle` 设为 `Countdown` 再设为 `Plain`：传入它本来就有的 `Plain` 不会有任何变化。
   - 把 `itemStyle` 从 `Countdown` 改走会结束正在进行的倒计时。保留方法：没有选项。
-- **新增，可选：**`CYLAnimatedItemAnimationContext.setHoldHandler`（自定义 `animationBuilder` 可以跟随停止、最后一帧与静止进度；不用它时行为与之前一样）、`CYLRiveIcon.registerHold` 与 `CYLAnimatedItemStackItem.controller`（单独停止或重播堆叠中的一个条目，iOS 通过 `itemViews` 做到）。
+- **新增，可选：**`CYLAnimatedItemAnimationContext.setHoldHandler`（自定义 `animationBuilder` 可以跟随停止、最后一帧与静止进度（.riv 文件没有静止进度）；不用它时行为与之前一样）、`CYLRiveIcon.registerHold` 与 `CYLAnimatedItemStackItem.controller`（单独停止或重播堆叠中的一个条目，iOS 通过 `itemViews` 做到）。
 - 自 1.101.2 以来同样改变、见下面章节的内容：垂直条目的宽度与拖动回调（“Breaking”），以及水平堆叠在从右到左时条目前的间距。
 - **保留的与 iOS 的差异**（所有者于 2026-12-24 接受）：负的边距按 0；系统动画关闭时拖动后的回弹仍做动画（API 23 之前没有公开 API）；HarmonyOS 无法解码的 GIF，停止无效果；没有宽度的条目填满所在行。
 

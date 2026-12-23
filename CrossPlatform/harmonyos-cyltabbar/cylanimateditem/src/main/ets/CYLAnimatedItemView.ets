@@ -171,11 +171,11 @@ export class CYLAnimatedItemAnimationContext {
   /**
    * [EN] Optional: an own view registers how it stops. The item then calls the handler with the progress of `stopAnimation()` (the
    *      resting progress; 0 on a host-driven item) or `showAnimationLastFrame()` (1), and, while it plays itself and is at rest, with
-   *      `animationRestingProgress` (at registration, when it changes, and on deselection). The view stops on that progress, as an iOS
+   *      `animationRestingProgress` (at registration, when it changes, on deselection, and when `drivesAnimationPlayback` turns on; never for a .riv file, Rive has no progress). The view stops on that progress, as an iOS
    *      view's `stopAnimation` / `showAnimationLastFrame`. A hold asked before the registration is delivered at once. Not run on an
    *      emulator yet.
    * [CN] 可选：自定义视图注册其停住方式。条目随后以 `stopAnimation()` 的进度（静止进度；宿主驱动时为 0）或 `showAnimationLastFrame()` 的 1
-   *      调用处理器；自行播放且静止时还会传 `animationRestingProgress`（注册时、值变化时、取消选中时）。视图停在该进度，相当于 iOS 视图的
+   *      调用处理器；自行播放且静止时还会传 `animationRestingProgress`（注册时、值变化时、取消选中时，以及开启 `drivesAnimationPlayback` 时；.riv 文件从不发送，Rive 没有进度）。视图停在该进度，相当于 iOS 视图的
    *      `stopAnimation` / `showAnimationLastFrame`。注册之前请求的停住会立即送达。尚未在模拟器上运行。
    */
   setHoldHandler?: (handler: (progress: number) => void) => void;
@@ -678,6 +678,7 @@ export struct CYLAnimatedItemView {
   private cylLastSelected: boolean = false;
   private cylLastLoops: boolean = false;
   private cylLastShowsLastFrame: boolean = false;
+  private cylLastDrives: boolean = true;
   /** [EN] Optional imperative control (`restartAnimation()`). [CN] 可选的命令式控制（`restartAnimation()`）。 */
   controller?: CYLAnimatedItemController;
   @State private cylControllerRestarts: number = 0;
@@ -693,7 +694,8 @@ export struct CYLAnimatedItemView {
   /** [EN] The outstanding hold shows the last frame. [CN] 尚未结束的停住显示最后一帧。 */
   private cylHoldLastFrame: boolean = false;
   private cylSetHoldHandler: (handler: (progress: number) => void) => void = (handler: (progress: number) => void) => {
-    this.cylHoldRelay.register(handler, this.cylHoldToken !== 0 ? this.cylHoldProgress : undefined, this.cylOwnViewResting());
+    this.cylHoldRelay.register(handler, this.cylHoldToken !== 0 ? this.cylHoldProgress : undefined,
+      cylAnimatedItemClampProgress(this.animationRestingProgress), this.cylOwnViewRests());
   };
   private cylLastRestartToken: number = 0;
   // [EN] The controller this item installed its seven closures in (`aboutToAppear`, `cylSetUpCountdown`) and those closures; `cylDetachController` (called by `cylTeardown`) acts on that controller, not on the `controller` prop, which may be another one by then.
@@ -1264,6 +1266,7 @@ export struct CYLAnimatedItemView {
     this.cylLastSelected = this.isItemSelected;
     this.cylLastLoops = this.animationLoops;
     this.cylLastShowsLastFrame = this.showsLastFrameWhenSelected;
+    this.cylLastDrives = this.drivesAnimationPlayback;
     if (this.controller) {
       // [EN] A controller that was attached to another item before starts from idle (before the countdown below takes up a cached one).
       // [CN] 之前关联过其他条目的控制器从待机状态开始（在下面的倒计时接续缓存的倒计时之前）。
@@ -1614,12 +1617,14 @@ export struct CYLAnimatedItemView {
     }
   }
 
-  /** [EN] The resting progress of an item that plays itself and is at rest, else undefined. [CN] 自行播放且静止的条目的静止进度，否则为 undefined。 */
-  private cylOwnViewResting(): number | undefined {
-    if (!this.drivesAnimationPlayback || this.cylPlayState.playing || (this.isItemSelected && this.showsLastFrameWhenSelected)) {
-      return undefined;
-    }
-    return cylAnimatedItemClampProgress(this.animationRestingProgress);
+  /**
+   * [EN] Whether an own view gets the resting progress now: the item plays itself and is at rest. Never for a .riv file: Rive has no progress,
+   *      and iOS skips a player without one; `CYLRiveIcon` would take the value for a stop.
+   * [CN] 自定义视图此时是否得到静止进度：条目自行播放且处于静止。.riv 文件从不发送：Rive 没有进度，iOS 会跳过没有进度的播放器；`CYLRiveIcon` 会把该值当作停住。
+   */
+  private cylOwnViewRests(): boolean {
+    return this.drivesAnimationPlayback && !this.cylPlayState.playing && !(this.isItemSelected && this.showsLastFrameWhenSelected) &&
+      cylAnimatedItemTypeOf(this.animationUrl) !== 'Rive';
   }
 
   /**
@@ -1640,7 +1645,9 @@ export struct CYLAnimatedItemView {
       this.cylPause.restart();
     }
     this.cylUpdateContext();
-    this.cylHoldRelay.follow(this.cylOwnViewResting(), selectionChanged && !this.isItemSelected);
+    this.cylHoldRelay.follow(cylAnimatedItemClampProgress(this.animationRestingProgress), this.cylOwnViewRests(),
+      (selectionChanged && !this.isItemSelected) || (this.drivesAnimationPlayback && !this.cylLastDrives));
+    this.cylLastDrives = this.drivesAnimationPlayback;
     // [EN] A new pass (a restart, a new selection) or looping shows the animation again. [CN] 新的一遍播放（重播、重新选中）或开启循环时重新显示动画。
     if (token !== this.cylLastRestartToken || this.isItemSelected !== this.cylLastSelected || this.animationLoops) {
       this.cylShowsImageAfterEnd = false;

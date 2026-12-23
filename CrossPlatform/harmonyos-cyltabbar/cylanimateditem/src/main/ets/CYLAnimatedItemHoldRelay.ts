@@ -6,17 +6,17 @@
 
 export class CYLAnimatedItemHoldRelay {
   private handler?: (progress: number) => void;
-  /** [EN] The resting progress last seen. [CN] 最近一次见到的静止进度。 */
-  private resting: number | undefined = undefined;
+  /** [EN] The resting progress last seen, also while the item plays. [CN] 最近一次见到的静止进度，播放期间也会记录。 */
+  private resting: number = 0;
 
   /**
-   * [EN] The own view registers: it gets the outstanding hold at once, else the resting progress when the item is at rest
-   *      (`resting` undefined: it is not). [CN] 自定义视图注册：立即得到尚未结束的停住，否则在条目静止时得到静止进度（`resting` 为 undefined 表示并非静止）。
+   * [EN] The own view registers: it gets the outstanding hold at once, else the resting progress `value` when the item rests on it (`rests`).
+   * [CN] 自定义视图注册：立即得到尚未结束的停住，否则在条目静止（`rests`）时得到静止进度 `value`。
    */
-  register(handler: (progress: number) => void, held: number | undefined, resting: number | undefined): void {
+  register(handler: (progress: number) => void, held: number | undefined, value: number, rests: boolean): void {
     this.handler = handler;
-    this.resting = resting;
-    const first: number | undefined = held ?? resting;
+    this.resting = value;
+    const first: number | undefined = held ?? (rests ? value : undefined);
     if (first !== undefined) {
       handler(first);
     }
@@ -28,16 +28,15 @@ export class CYLAnimatedItemHoldRelay {
   }
 
   /**
-   * [EN] The item's playback changed: an item at rest sends a new resting progress, and on deselection also the same one.
-   * [CN] 条目的播放设置发生变化：静止的条目发送新的静止进度，取消选中时相同的值也发送。
+   * [EN] The item's playback changed: an item at rest sends a new resting progress, and the same one when `asked` (a deselection, or the
+   *      item takes over its player). A value changed while the item plays is only remembered, as iOS.
+   * [CN] 条目的播放设置发生变化：静止的条目发送新的静止进度；`asked`（取消选中，或条目接管播放器）时相同的值也发送。播放期间改变的值只被记录，与 iOS 一致。
    */
-  follow(resting: number | undefined, deselected: boolean): void {
-    if (resting === undefined) {
-      return;
+  follow(value: number, rests: boolean, asked: boolean): void {
+    const changed: boolean = value !== this.resting;
+    this.resting = value;
+    if (rests && (asked || changed)) {
+      this.handler?.(value);
     }
-    if (deselected || resting !== this.resting) {
-      this.handler?.(resting);
-    }
-    this.resting = resting;
   }
 }

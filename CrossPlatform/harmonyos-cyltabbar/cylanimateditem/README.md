@@ -105,7 +105,7 @@ behaviour is in the [CHANGELOG](../../../CHANGELOG.md). Not run on an emulator y
   picture, a text accessory on at least 44 x 44. With a label (`accessoryAccessibilityText`, or the accessory text) it
   is its own screen reader focus and the item is no longer one grouped element.
 - Own animation view: `context.setHoldHandler((progress: number) => { … })` is called for `stopAnimation()`,
-  `showAnimationLastFrame()` and a new resting progress; a view that registers while a hold is outstanding is called at
+  `showAnimationLastFrame()` and the resting progress (not for a .riv file, Rive has no progress); a view that registers while a hold is outstanding is called at
   once. An own view that draws `CYLRiveIcon` passes its `registerHold`.
 - A GIF ignores `animationRestingProgress` and rests on its first frame. A Rive item has no progress: it rests.
 - Stack: `CYLAnimatedItemStackItem.controller` stops or restarts one item. With `dispatchesItemTaps: false` an item with
@@ -120,7 +120,7 @@ behaviour is in the [CHANGELOG](../../../CHANGELOG.md). Not run on an emulator y
 - 附件：`Leading` 或 `Trailing` 附件在两个轴向上都位于条目边缘；图片附件在图片上响应点击，文字附件的点击区域至少 44 x 44。
   带标签（`accessoryAccessibilityText` 或附件文字）的附件是独立的屏幕朗读焦点，条目不再是单个组合元素。
 - 自定义动画视图：`context.setHoldHandler((progress: number) => { … })` 在 `stopAnimation()`、`showAnimationLastFrame()`
-  以及新的静止进度时被调用；停住尚未结束时注册的视图会立即收到。绘制 `CYLRiveIcon` 的自定义视图传入它的 `registerHold`。
+  以及静止进度（.riv 文件除外，Rive 没有进度）时被调用；停住尚未结束时注册的视图会立即收到。绘制 `CYLRiveIcon` 的自定义视图传入它的 `registerHold`。
 - GIF 忽略 `animationRestingProgress`，停在第一帧。Rive 条目没有进度：回到静止状态。
 - 堆叠：`CYLAnimatedItemStackItem.controller` 单独停止或重播一个条目。`dispatchesItemTaps: false` 时带动作的条目保留自己的
   点击（要改变这一点，重写 `CYLAnimatedItemStackModel.tapItem`），背景动作仍执行；没有背景动作的堆叠不接收条目之外以及无动作条目上的点击。
