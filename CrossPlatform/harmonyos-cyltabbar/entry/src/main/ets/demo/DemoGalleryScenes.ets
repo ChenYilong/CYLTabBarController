@@ -23,6 +23,8 @@ export interface DemoGalleryScene {
   /** [EN] Badge per tab: '' dot, text, or undefined. [CN] 每个 Tab 的角标。 */
   badges?: (string | undefined)[];
   badgeColor?: string;
+  /** [EN] Badge color per tab; wins over `badgeColor`. [CN] 每个 Tab 的角标颜色；优先于 `badgeColor`。 */
+  badgeColors?: (string | undefined)[];
   tapAnimation?: CYLTabButtonTapAnimationType;
   /** [EN] Per-tab title colors (selected). [CN] 每个 Tab 的选中标题颜色。 */
   colors?: string[];
@@ -62,7 +64,7 @@ export const DEMO_GALLERY: DemoGallerySection[] = [
     { id: 'liquid-8', title: cyl_localizationKey('Liquid Glass with 8 tabs'), subtitle: cyl_localizationKey('Eight tabs with Liquid Glass'), tabs: 8, style: LG },
     { id: 'index-2', title: cyl_localizationKey('CYLTabBarController with non-zero default index'), subtitle: cyl_localizationKey('selectedIndex = 2 after presenting'), tabs: 5, selected: 2 },
     { id: 'flat-photo', title: cyl_localizationKey('Classic design on every system'), subtitle: cyl_localizationKey('CYLTabBarStyleTypeFlatDesign; "Photo" opens a dialog'), tabs: 5, style: FD, customAction: 'photo' },
-    { id: 'liquid-badges', title: cyl_localizationKey('Liquid Glass with badges'), subtitle: cyl_localizationKey('New, 99+, a blue 1, a dot, none'), tabs: 5, style: LG, badges: ['new', '100', '1', '', undefined] },
+    { id: 'liquid-badges', title: cyl_localizationKey('Liquid Glass with badges'), subtitle: cyl_localizationKey('New, 99+, a blue 1, a dot, none'), tabs: 5, style: LG, badges: ['new', '100', '1', '', undefined], badgeColors: [undefined, undefined, '#0000FF'] },
     { id: 'system-more', title: cyl_localizationKey('System tab bar with "More"'), subtitle: cyl_localizationKey('UIKit\'s "More" controller'), unavailable: cyl_localizationKey('n/a on HarmonyOS: ArkUI Tabs has no automatic "More" tab; see "8 tabs without the system More"') },
   ] },
   { title: cyl_localizationKey('Embed'), scenes: [

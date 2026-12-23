@@ -27,6 +27,8 @@ test('the gallery pages show the texts in the app language', () => {
   const list = read(ets + 'pages/Gallery.ets');
   assert.doesNotMatch(list, /Text\((title|scene\.title)\)|message: scene\.unavailable \}|accessibilityText\(scene\.title\)/);
   assert.match(read(ets + 'pages/GalleryScene.ets'), /Text\(CYLLocalizedString\(this\.scene\.title\)\)/);
+  assert.equal(list.match(/CYLLocalizedString\(scene\.title\)/g)?.length, 2, 'title: text and screen reader');
+  assert.equal(list.match(/CYLLocalizedString\(scene\.unavailable \?\? scene\.subtitle\)/g)?.length, 2, 'subtitle: text and screen reader');
 });
 
 test('the label Reading has a text in every language of the app', () => {
@@ -39,6 +41,17 @@ test('the label Reading has a text in every language of the app', () => {
 
 test('the headers of the gallery pages have no physical left or right edge', () => {
   for (const page of ['pages/Gallery.ets', 'pages/GalleryScene.ets']) {
-    assert.doesNotMatch(read(ets + page), /\.(padding|margin)\(\{ (left|right): (12|52)\b|padding\(\{ left: 16, top/, page);
+    for (const [call, body] of read(ets + page).matchAll(/\.(?:padding|margin)\(\{([^}]*)\}\)/g)) {
+      const edge = (name) => new RegExp(`\\b${name}: ([^,}]+)`).exec(body)?.[1]?.trim();
+      assert.equal(edge('left'), edge('right'), `${page}: ${call}`);
+    }
   }
+});
+
+test('the scene with badges draws the badge 1 blue, as iOS, and the others in the default color', () => {
+  const scene = /\{ id: 'liquid-badges',.*\},/.exec(read(ets + 'demo/DemoGalleryScenes.ets'))[0];
+  assert.match(scene, /badges: \['new', '100', '1', '', undefined\], badgeColors: \[undefined, undefined, '#0000FF'\] \}/);
+  const page = read(ets + 'pages/GalleryScene.ets');
+  assert.match(page, /const color: string \| undefined = scene\.badgeColors\?\.\[i\] \?\? scene\.badgeColor;/);
+  assert.match(page, /this\.badges\[i\]\.backgroundColor = color;/);
 });

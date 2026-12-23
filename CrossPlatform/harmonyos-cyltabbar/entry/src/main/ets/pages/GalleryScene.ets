@@ -73,8 +73,9 @@ struct GalleryScene {
     this.badges = this.tabs.map(() => new CYLBadge());
     (scene.badges ?? []).forEach((value: string | undefined, i: number) => {
       if (value !== undefined && i < this.badges.length) {
-        if (scene.badgeColor !== undefined) {
-          this.badges[i].backgroundColor = scene.badgeColor;
+        const color: string | undefined = scene.badgeColors?.[i] ?? scene.badgeColor;
+        if (color !== undefined) {
+          this.badges[i].backgroundColor = color;
         }
         this.badges[i].showBadgeValue(value, scene.tapAnimation === CYLTabButtonTapAnimationType.Bounce ? CYLBadgeAnimationType.Bounce : CYLBadgeAnimationType.None);
       }
