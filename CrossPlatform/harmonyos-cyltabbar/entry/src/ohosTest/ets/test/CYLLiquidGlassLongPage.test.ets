@@ -166,6 +166,27 @@ async function cylReopenLongPage(): Promise<Driver> {
   return driver;
 }
 
+/** [EN] The background colour of the component `id`, as #AARRGGBB; the case fails when ArkUI reports none. [CN] 组件 `id` 的背景色，格式为 #AARRGGBB；ArkUI 没有报告时用例失败。 */
+function cylBackground(id: string): string {
+  const uiContext: UIContext = AppStorage.get<UIContext>('cylTestUIContext')!;
+  const info: string = JSON.stringify(uiContext.getFrameNodeById(id)?.getInspectorInfo());
+  const match: RegExpMatchArray | null = info.match(/"backgroundColor":"(#[0-9A-Fa-f]+)"/);
+  expect(match !== null).assertTrue();
+  return match === null ? '' : match[1].toUpperCase();
+}
+
+/**
+ * [EN] The colour mode key goes back to its old value. A key that was absent is deleted; when `AppStorage.delete` refuses (it returns false while a subscriber of the key lives), the key becomes 'light'.
+ * [CN] 颜色模式键恢复为旧值。原本不存在的键被删除；`AppStorage.delete` 拒绝删除时（键仍有订阅者时返回 false），键的值设为 'light'。
+ */
+function cylRestoreColorMode(before: string | undefined): void {
+  if (before !== undefined) {
+    AppStorage.setOrCreate('cyl_colorMode', before);
+  } else if (!AppStorage.delete('cyl_colorMode')) {
+    AppStorage.setOrCreate('cyl_colorMode', 'light');
+  }
+}
+
 /** [EN] How often the callback `onBottomOverlayInsetChange` ran since the page started. [CN] 页面启动后回调 `onBottomOverlayInsetChange` 的调用次数。 */
 async function cylCallbackCalls(driver: Driver): Promise<number> {
   return Number.parseFloat(await (await cylFind(driver, 'cyl-lg-calls')).getText());
@@ -894,11 +915,7 @@ export default function cylLiquidGlassLongPageTest() {
             await cylSetSwitch(driver, 'cyl-lg-under', under);
             await driver.delayMs(500);
             const read = async (step: string): Promise<void> => {
-              const uiContext: UIContext = AppStorage.get<UIContext>('cylTestUIContext')!;
-              const info: string = JSON.stringify(uiContext.getFrameNodeById('cyl-tab-bar')?.getInspectorInfo());
-              const match: RegExpMatchArray | null = info.match(/"backgroundColor":"(#[0-9A-Fa-f]+)"/);
-              expect(match !== null).assertTrue();
-              const fill: string = match === null ? '' : match[1].toUpperCase();
+              const fill: string = cylBackground('cyl-tab-bar');
               fills.push(fill);
               steps.push(step);
               console.info(`[CYLLiquidGlassLongPage] capsule fill ${mode} option ${under}: ${step} ${fill}`);
@@ -934,19 +951,53 @@ export default function cylLiquidGlassLongPageTest() {
             expect(Math.abs(height - expandedHeight) <= 1).assertTrue();
             await read('expanded');
           } finally {
-            // [EN] The colour mode key goes back to its old value. A key that was absent is deleted; when `AppStorage.delete` refuses (it returns false while a subscriber of the key lives), the key becomes 'light'. [CN] 颜色模式键恢复为旧值。原本不存在的键被删除；`AppStorage.delete` 拒绝删除时（键仍有订阅者时返回 false），键的值设为 'light'。
-            if (before === undefined) {
-              if (!AppStorage.delete('cyl_colorMode')) {
-                AppStorage.setOrCreate('cyl_colorMode', 'light');
-              }
-            } else {
-              AppStorage.setOrCreate('cyl_colorMode', before);
-            }
+            cylRestoreColorMode(before);
           }
           expect(fills.length).assertEqual(6);
           for (let i = 0; i < fills.length; i++) {
             console.info(`[CYLLiquidGlassLongPage] capsule fill check ${steps[i]} ${fills[i]} expected ${expected}`);
             expect(fills[i]).assertEqual(expected);
+          }
+          done();
+        });
+      }
+    }
+    // [EN] FlatDesign paints its colour twice, on the row and on the bar's container: the app tint on both, else the default of the mode (the row a translucent one over the opaque one of the container). Read at the start,
+    //      after a click on the selected tab, and after Liquid Glass and back, where a row that lost its tint would show. The page starts with `cylLaunchFlat` and `cylLaunchBarTint`, the keys of the demo's launch switches.
+    // [CN] FlatDesign 绘制其颜色两次：在 Row 上和 TabBar 的容器上。有 App 着色时两者都是该着色，否则为该模式的默认颜色（Row 为半透明，叠在容器的不透明颜色之上）。在启动时、点击已选中的 Tab 后，以及切换到液态玻璃再切回后读取，
+    //      Row 若丢失着色会在此显现。页面以 `cylLaunchFlat` 与 `cylLaunchBarTint`（演示启动开关的键）启动。
+    for (const mode of ['light', 'dark']) {
+      for (const tint of ['', '#17203ACC', '#FF203ACC']) {
+        it(`the FlatDesign bar paints its colour on the row and on the container: ${mode}, app tint ${tint === '' ? 'none' : (tint.startsWith('#FF') ? 'opaque' : 'translucent')}`, 0, async (done: Function) => {
+          const row: string = tint !== '' ? tint : (mode === 'dark' ? '#B31C1C1E' : '#BFF9F9F9');
+          const container: string = tint !== '' ? tint : (mode === 'dark' ? '#FF1C1C1E' : '#FFF9F9F9');
+          const before: string | undefined = AppStorage.get<string>('cyl_colorMode');
+          AppStorage.setOrCreate('cyl_colorMode', mode);
+          AppStorage.setOrCreate('cylLaunchFlat', true);
+          AppStorage.setOrCreate('cylLaunchBarTint', tint);
+          const fills: string[] = [];
+          try {
+            const driver = await cylReopenLongPage();
+            const read = (step: string): void => {
+              const fill: string = `${cylBackground('cyl-tab-bar')} ${cylBackground('cyl-tab-bar-container')}`;
+              fills.push(fill);
+              console.info(`[CYLLiquidGlassLongPage] FlatDesign fill ${mode} tint "${tint}": ${step} ${fill}`);
+            };
+            read('at the start');
+            await (await cylFind(driver, 'cyl-tab-home')).click();
+            await driver.delayMs(400);
+            read('after a click on the selected tab');
+            await cylSetSwitch(driver, 'cyl-lg-flat', false);
+            await cylSetSwitch(driver, 'cyl-lg-flat', true);
+            read('after Liquid Glass and back');
+          } finally {
+            AppStorage.setOrCreate('cylLaunchFlat', false);
+            AppStorage.setOrCreate('cylLaunchBarTint', '');
+            cylRestoreColorMode(before);
+          }
+          expect(fills.length).assertEqual(3);
+          for (const fill of fills) {
+            expect(fill).assertEqual(`${row} ${container}`);
           }
           done();
         });
