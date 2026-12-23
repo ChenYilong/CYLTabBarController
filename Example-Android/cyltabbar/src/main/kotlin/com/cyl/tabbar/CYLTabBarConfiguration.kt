@@ -570,7 +570,9 @@ object CYLTabBarConfiguration {
         CYLConstants.CYLTabBarControllerSelectedIconColor to CYLConstants.CYLTabBarItemSelectedIconColor,
     ).mapNotNull { (barKey, itemKey) -> configuration[barKey]?.let { itemKey to it } }.toMap()
 
-    /** [EN] Set on a tab whose repeated identifier was renamed. [CN] 重复标识被重命名的 Tab 上设置。 */
+    /**
+     * [EN] Set on a tab whose repeated identifier was renamed. [CN] 重复标识被重命名的 Tab 上设置。
+     */
     internal const val RENAMED_IDENTIFIER_KEY = "cyl_identifierRenamed"
     const val EXCLUDED_KEY = "_CYLTabBarItemExcluded"
     const val EXCLUSION_REASON_KEY = "_CYLTabBarItemExclusionReason"

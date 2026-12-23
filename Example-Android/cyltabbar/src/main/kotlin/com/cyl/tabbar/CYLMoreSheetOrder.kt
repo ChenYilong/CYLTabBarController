@@ -26,12 +26,16 @@ internal sealed class CYLMoreSheetRow {
  */
 internal object CYLMoreSheetOrder {
 
-    /** [EN] The tabs with a bar slot: the visible tabs of the symmetric layout. [CN] 占有栏位的 Tab 数：对称布局的可见 Tab 数。 */
+    /**
+     * [EN] The tabs with a bar slot: the visible tabs of the symmetric layout. [CN] 占有栏位的 Tab 数：对称布局的可见 Tab 数。
+     */
     fun slotsFor(layout: CYLPlusButtonLayout.Result): Int = layout.visibleTabs
 
     fun effectiveLocked(locked: Int, slots: Int, count: Int): Int = locked.coerceIn(0, minOf(maxOf(slots, 0), count))
 
-    /** [EN] Whether every tab has a non-empty identifier and no identifier repeats. [CN] 是否每个 Tab 都有非空且不重复的标识。 */
+    /**
+     * [EN] Whether every tab has a non-empty identifier and no identifier repeats. [CN] 是否每个 Tab 都有非空且不重复的标识。
+     */
     fun eligible(current: List<String?>): Boolean = current.none { it.isNullOrEmpty() } && current.toSet().size == current.size
 
     /**
@@ -48,7 +52,9 @@ internal object CYLMoreSheetOrder {
         return result.toList()
     }
 
-    /** [EN] [decode] of a stored text. [CN] 对存储文本的 [decode]。 */
+    /**
+     * [EN] [decode] of a stored text. [CN] 对存储文本的 [decode]。
+     */
     fun decodeRaw(raw: String?, current: List<String>, locked: Int): List<String> = decode(parse(raw), current, locked)
 
     /**
@@ -102,7 +108,9 @@ internal object CYLMoreSheetOrder {
         return rows
     }
 
-    /** [EN] The order after the row at `from` takes the place of the row at `to`; null when that move is not allowed. [CN] `from` 行取得 `to` 行的位置后的顺序；不允许该移动时返回 null。 */
+    /**
+     * [EN] The order after the row at `from` takes the place of the row at `to`; null when that move is not allowed. [CN] `from` 行取得 `to` 行的位置后的顺序；不允许该移动时返回 null。
+     */
     fun move(order: List<String>, from: Int, to: Int, slots: Int, locked: Int): List<String>? {
         val barCount = slots.coerceIn(0, order.size)
         val lockedCount = locked.coerceIn(0, barCount)
@@ -117,7 +125,9 @@ internal object CYLMoreSheetOrder {
         return next
     }
 
-    /** [EN] One place earlier (-1) or later (1), across the divider too: the step action of accessibility. [CN] 前移（-1）或后移（1）一位，可越过分隔行：无障碍的单步操作。 */
+    /**
+     * [EN] One place earlier (-1) or later (1), across the divider too: the step action of accessibility. [CN] 前移（-1）或后移（1）一位，可越过分隔行：无障碍的单步操作。
+     */
     fun moveStep(order: List<String>, index: Int, delta: Int, locked: Int): List<String>? {
         val lockedCount = locked.coerceIn(0, order.size)
         val target = index + delta
@@ -128,14 +138,18 @@ internal object CYLMoreSheetOrder {
         return next
     }
 
-    /** [EN] [move] for a system reorder, which shifts the divider; used by the shared cases only, the Android drag is hand-written. [CN] 供系统拖动排序使用的 [move]（分隔行会移位）；仅共享用例使用，Android 的拖动为手写。 */
+    /**
+     * [EN] [move] for a system reorder, which shifts the divider; used by the shared cases only, the Android drag is hand-written. [CN] 供系统拖动排序使用的 [move]（分隔行会移位）；仅共享用例使用，Android 的拖动为手写。
+     */
     fun moveNative(order: List<String>, from: Int, to: Int, slots: Int, locked: Int): List<String>? {
         val barCount = slots.coerceIn(0, order.size)
         val target = if (barCount < order.size && to == barCount && from != barCount) barCount + (if (from < barCount) 1 else -1) else to
         return move(order, from, target, slots, locked)
     }
 
-    /** [EN] The row a dragged row (its top at `top`) takes, from the row heights. `splitIndex` is null without a divider. [CN] 按行高计算被拖动行（顶部在 `top`）应占的行。没有分隔行时 `splitIndex` 为 null。 */
+    /**
+     * [EN] The row a dragged row (its top at `top`) takes, from the row heights. `splitIndex` is null without a divider. [CN] 按行高计算被拖动行（顶部在 `top`）应占的行。没有分隔行时 `splitIndex` 为 null。
+     */
     fun target(heights: List<Double>, splitIndex: Int?, locked: Int, from: Int, top: Double): Int {
         var edge = 0.0
         var best = from
@@ -150,16 +164,22 @@ internal object CYLMoreSheetOrder {
         return best
     }
 
-    /** [EN] Whether `order` is the app's own order. [CN] `order` 是否就是 App 自己的顺序。 */
+    /**
+     * [EN] Whether `order` is the app's own order. [CN] `order` 是否就是 App 自己的顺序。
+     */
     fun isDefault(order: List<String>, current: List<String>): Boolean = order == current
 
-    /** [EN] Whether `identifier` has no bar slot. [CN] `identifier` 是否没有栏位。 */
+    /**
+     * [EN] Whether `identifier` has no bar slot. [CN] `identifier` 是否没有栏位。
+     */
     fun isFolded(order: List<String>, identifier: String, slots: Int): Boolean {
         val index = order.indexOf(identifier)
         return index >= 0 && index >= slots.coerceIn(0, order.size)
     }
 
-    /** [EN] `kind` is "none", "dot" or "number". [CN] `kind` 为 "none"、"dot" 或 "number"。 */
+    /**
+     * [EN] `kind` is "none", "dot" or "number". [CN] `kind` 为 "none"、"dot" 或 "number"。
+     */
     data class Badge(val kind: String, val value: Int? = null)
 
     /**

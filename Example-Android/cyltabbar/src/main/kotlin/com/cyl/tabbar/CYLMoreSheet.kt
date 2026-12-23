@@ -60,15 +60,21 @@ internal class CYLMoreSheet(private val activity: FragmentActivity) {
     private var discarded: (() -> Unit)? = null
     private var unlisten: (() -> Unit)? = null
 
-    /** [EN] What the sheet takes from a view of the window, given back when it is gone. [CN] 面板从窗口中某个视图拿走的东西，面板消失后归还。 */
+    /**
+     * [EN] What the sheet takes from a view of the window, given back when it is gone. [CN] 面板从窗口中某个视图拿走的东西，面板消失后归还。
+     */
     private class Blocked(val view: View, val accessibility: Int, val focus: Int?)
 
     val isShowing: Boolean get() = layer != null
 
-    /** [EN] The layer, for tests. [CN] 覆盖层，供测试使用。 */
+    /**
+     * [EN] The layer, for tests. [CN] 覆盖层，供测试使用。
+     */
     internal val layerView: View? get() = layer
 
-    /** [EN] Whether the layer was given the window insets, for tests. [CN] 覆盖层是否拿到了窗口 insets，供测试使用。 */
+    /**
+     * [EN] Whether the layer was given the window insets, for tests. [CN] 覆盖层是否拿到了窗口 insets，供测试使用。
+     */
     internal val hasInsets: Boolean get() = layer?.hasInsets == true
 
     fun show(
@@ -107,12 +113,16 @@ internal class CYLMoreSheet(private val activity: FragmentActivity) {
         return true
     }
 
-    /** [EN] Ends the sheet as Done does. [CN] 与「完成」相同地结束面板。 */
+    /**
+     * [EN] Ends the sheet as Done does. [CN] 与「完成」相同地结束面板。
+     */
     fun dismiss() {
         layer?.finish()
     }
 
-    /** [EN] Removes the sheet without its finishing callback: the tabs under it were replaced. [CN] 移除面板且不回调结束步骤：其下的 Tab 已被替换。 */
+    /**
+     * [EN] Removes the sheet without its finishing callback: the tabs under it were replaced. [CN] 移除面板且不回调结束步骤：其下的 Tab 已被替换。
+     */
     fun discard() {
         val callback = discarded
         if (close()) callback?.invoke()
@@ -247,7 +257,9 @@ internal class CYLMoreSheet(private val activity: FragmentActivity) {
             super.onMeasure(widthMeasureSpec, heightMeasureSpec)
         }
 
-        /** [EN] A drag of the header: up is the large height, down the medium one, then gone. [CN] 拖动标题栏：向上为大高度，向下为中高度，再向下关闭。 */
+        /**
+         * [EN] A drag of the header: up is the large height, down the medium one, then gone. [CN] 拖动标题栏：向上为大高度，向下为中高度，再向下关闭。
+         */
         @SuppressLint("ClickableViewAccessibility")
         private fun heightGesture(): OnTouchListener {
             var start = 0f
@@ -340,7 +352,9 @@ internal class CYLMoreSheet(private val activity: FragmentActivity) {
             reload()
         }
 
-        /** [EN] One screen reader step of a row: the action's id and text, and the order after it. [CN] 一行的读屏单步操作：操作的 id、文字与移动后的顺序。 */
+        /**
+         * [EN] One screen reader step of a row: the action's id and text, and the order after it. [CN] 一行的读屏单步操作：操作的 id、文字与移动后的顺序。
+         */
         private class Step(val id: Int, val label: String, val next: List<String>)
 
         // [EN] "Move up" and "Move down" (docs/More-Sheet.md, "Accessibility"): only the ones that move the row.
@@ -417,7 +431,9 @@ internal class CYLMoreSheet(private val activity: FragmentActivity) {
             contentDescription = listOfNotNull(entry.title, entry.badgeDescription, pinned).joinToString(", ")
         }
 
-        /** [EN] The hand-written drag (E20): the model's `target` picks the row, the others make room, the edges scroll. [CN] 手写拖动（E20）：由模型的 `target` 决定目标行，其他行让位，到边缘自动滚动。 */
+        /**
+         * [EN] The hand-written drag (E20): the model's `target` picks the row, the others make room, the edges scroll. [CN] 手写拖动（E20）：由模型的 `target` 决定目标行，其他行让位，到边缘自动滚动。
+         */
         @SuppressLint("ClickableViewAccessibility")
         private fun drag(row: View): OnTouchListener {
             var downY = 0f

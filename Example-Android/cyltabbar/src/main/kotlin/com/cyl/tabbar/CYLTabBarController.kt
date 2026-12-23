@@ -873,20 +873,28 @@ open class CYLTabBarController(val activity: FragmentActivity) {
         CYLTabOrderStore(read, { key, text -> preferences.edit().putString(key, text).apply() })
     }
 
-    /** [EN] The tabs in the order the app set them. [CN] App 设置时的 Tab 顺序。 */
+    /**
+     * [EN] The tabs in the order the app set them. [CN] App 设置时的 Tab 顺序。
+     */
     private var cyl_appTabs: List<Fragment> = emptyList()
 
-    /** [EN] A host view's bar: always the app's order. [CN] 宿主视图的栏：始终使用 App 的顺序。 */
+    /**
+     * [EN] A host view's bar: always the app's order. [CN] 宿主视图的栏：始终使用 App 的顺序。
+     */
     internal var cyl_keepsAppTabOrder = false
         set(value) {
             field = value
             cyl_refreshTabOrder()
         }
 
-    /** [EN] Set while the library moves the selected index with its tab: no other page is shown, nothing is reported. [CN] 库让选中下标随 Tab 移动时置位：不显示其他页面，不上报。 */
+    /**
+     * [EN] Set while the library moves the selected index with its tab: no other page is shown, nothing is reported. [CN] 库让选中下标随 Tab 移动时置位：不显示其他页面，不上报。
+     */
     private var cyl_movingSelection = false
 
-    /** [EN] The explicit identifier of each tab: null without one, also when the configuration renamed a repeated one. [CN] 各 Tab 的显式标识：没有时为 null，配置重命名过的重复标识同样为 null。 */
+    /**
+     * [EN] The explicit identifier of each tab: null without one, also when the configuration renamed a repeated one. [CN] 各 Tab 的显式标识：没有时为 null，配置重命名过的重复标识同样为 null。
+     */
     private fun cyl_explicitIdentifiers(attributes: List<Map<String, Any?>>, count: Int): List<String?> = (0 until count).map {
         val tab = attributes.getOrNull(it)
         if (tab == null || tab[CYLTabBarConfiguration.RENAMED_IDENTIFIER_KEY] == true) null else tab[CYLConstants.CYLTabBarItemIdentifier] as? String
@@ -908,18 +916,24 @@ open class CYLTabBarController(val activity: FragmentActivity) {
         return CYLMoreSheetOrder.decode(saved, current, minOf(1, tabs.size)).map { byIdentifier.getValue(it) }
     }
 
-    /** [EN] `list`, which is in the order of `from`, in the order of `to`. [CN] 把按 `from` 排列的 `list` 改为按 `to` 排列。 */
+    /**
+     * [EN] `list`, which is in the order of `from`, in the order of `to`. [CN] 把按 `from` 排列的 `list` 改为按 `to` 排列。
+     */
     private fun <T> cyl_aligned(list: List<T>, from: List<Fragment>, to: List<Fragment>): List<T> =
         if (list.size != from.size || from.size != to.size) list else to.map { list[from.indexOf(it)] }
 
-    /** [EN] What is matched to the tabs by position moves with them: the skin's launch attributes and the configuration's badges. [CN] 按位置对应 Tab 的数据随之移动：皮肤应用前的属性与配置中的角标。 */
+    /**
+     * [EN] What is matched to the tabs by position moves with them: the skin's launch attributes and the configuration's badges. [CN] 按位置对应 Tab 的数据随之移动：皮肤应用前的属性与配置中的角标。
+     */
     private fun cyl_moveAlignedData(from: List<Fragment>, to: List<Fragment>) {
         if (from == to) return
         originalAttributes = originalAttributes?.let { cyl_aligned(it, from, to) }
         cyl_configurationBadgeStyles = cyl_aligned(cyl_configurationBadgeStyles, from, to)
     }
 
-    /** [EN] Moves the tabs of the bar to `target`, keeping each tab's item and the selected tab. [CN] 将栏上的 Tab 移为 `target` 顺序，保留各 Tab 的 item 与选中项。 */
+    /**
+     * [EN] Moves the tabs of the bar to `target`, keeping each tab's item and the selected tab. [CN] 将栏上的 Tab 移为 `target` 顺序，保留各 Tab 的 item 与选中项。
+     */
     private fun cyl_moveTabs(target: List<Fragment>) {
         val from = viewControllers
         if (target == from || target.size != from.size || target.toSet() != from.toSet()) return
@@ -944,7 +958,9 @@ open class CYLTabBarController(val activity: FragmentActivity) {
         cyl_movingSelection = false
     }
 
-    /** [EN] The switch or the key changed. [CN] 开关或键发生变化。 */
+    /**
+     * [EN] The switch or the key changed. [CN] 开关或键发生变化。
+     */
     private fun cyl_refreshTabOrder() {
         if (viewControllers.isEmpty()) return
         cyl_moreSheetInstance?.discard()
@@ -964,7 +980,9 @@ open class CYLTabBarController(val activity: FragmentActivity) {
         cyl_reportTabOrder(order)
     }
 
-    /** [EN] Shows `identifiers`, a permutation of the bar's tabs, once the list is gone. [CN] 列表关闭后按 `identifiers`（栏上 Tab 的一个排列）显示。 */
+    /**
+     * [EN] Shows `identifiers`, a permutation of the bar's tabs, once the list is gone. [CN] 列表关闭后按 `identifiers`（栏上 Tab 的一个排列）显示。
+     */
     internal fun cyl_applyTabOrder(identifiers: List<String>) {
         val shown = cyl_explicitIdentifiers(tabBarItemsAttributes, viewControllers.size)
         if (identifiers.size != shown.size || identifiers.toSet() != shown.toSet()) return
@@ -1387,10 +1405,14 @@ open class CYLTabBarController(val activity: FragmentActivity) {
 
     private var cyl_moreSheetInstance: CYLMoreSheet? = null
 
-    /** [EN] The sheet, for tests. [CN] 面板，供测试使用。 */
+    /**
+     * [EN] The sheet, for tests. [CN] 面板，供测试使用。
+     */
     internal val cyl_moreSheet: CYLMoreSheet get() = cyl_moreSheetInstance ?: CYLMoreSheet(activity).also { cyl_moreSheetInstance = it }
 
-    /** [EN] The bar left the window: the sheet goes without applying anything. [CN] 栏离开了窗口：直接移除面板，不应用任何内容。 */
+    /**
+     * [EN] The bar left the window: the sheet goes without applying anything. [CN] 栏离开了窗口：直接移除面板，不应用任何内容。
+     */
     internal fun cyl_discardMoreSheet() {
         cyl_moreSheetInstance?.discard()
     }
@@ -1446,7 +1468,9 @@ open class CYLTabBarController(val activity: FragmentActivity) {
         }, onDiscard = { cyl_sheetDiscarded() })
     }
 
-    /** [EN] A sheet removed without finishing still runs the reset asked for while it was open. [CN] 未经结束步骤移除的面板，仍执行其打开期间请求的还原。 */
+    /**
+     * [EN] A sheet removed without finishing still runs the reset asked for while it was open. [CN] 未经结束步骤移除的面板，仍执行其打开期间请求的还原。
+     */
     private fun cyl_sheetDiscarded() {
         if (!cyl_resetsAfterSheet) return
         cyl_resetsAfterSheet = false
@@ -1456,7 +1480,9 @@ open class CYLTabBarController(val activity: FragmentActivity) {
         }
     }
 
-    /** [EN] A row of the sheet: login, custom action, `shouldSelect`, selection, `didSelect`; no `didSelectControl`. [CN] 面板中的一行：登录检查、自定义动作、`shouldSelect`、选中、`didSelect`；不回调 `didSelectControl`。 */
+    /**
+     * [EN] A row of the sheet: login, custom action, `shouldSelect`, selection, `didSelect`; no `didSelectControl`. [CN] 面板中的一行：登录检查、自定义动作、`shouldSelect`、选中、`didSelect`；不回调 `didSelectControl`。
+     */
     private fun cyl_selectFoldedTab(page: Fragment) {
         if (page !in viewControllers) return
         val delegate = delegate

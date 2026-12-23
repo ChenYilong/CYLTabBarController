@@ -989,7 +989,9 @@ class CYLTabBar(context: Context) : ViewGroup(context) {
         }
     }
 
-    /** [EN] Whether the card of a long press on "More" is open: "More" looks selected while it is. [CN] 长按「更多」的卡片是否打开：打开期间「更多」显示为选中。 */
+    /**
+     * [EN] Whether the card of a long press on "More" is open: "More" looks selected while it is. [CN] 长按「更多」的卡片是否打开：打开期间「更多」显示为选中。
+     */
     internal var cyl_moreCardOpen: Boolean = false
         set(value) {
             if (field == value) return
