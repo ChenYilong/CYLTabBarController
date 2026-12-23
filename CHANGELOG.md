@@ -22,7 +22,7 @@ The owner allowed these changes of released behaviour on 2026-12-24. Not run on 
 - **Animation:**
   - The tab selected when a `CYLTabBarController` appears no longer plays its animation: a Lottie or SVGA icon shows its last frame and a Rive icon rests (Rive has no last frame), until the selection changes; tapping it again plays it. In FlatDesign it still plays at launch, as iOS (seen on iOS 26.5 with a PAG icon). Keep: no option.
   - A Rive item rests with its state off wherever a last frame or a progress of 1 is asked, as iOS: `showsLastFrameWhenSelected: true` on a selected item, `animationRestingProgress: 1` on an unselected one, and `stopAtProgress(1)` on its player. Before, these showed the switched-on state. Keep: no option.
-  - A play-once Lottie pass reports its end once. Before, `onAnimationEnd` could run twice for one pass. Keep: no option.
+  - A play-once Lottie pass reports its end once. Before, `onAnimationEnd` could run twice for one pass. The callback comes one timer turn after the last frame, so an app can restart the item in it. Keep: no option.
   - A GIF ignores `animationRestingProgress` and rests on its first frame, as iOS. Keep: no option; put the wanted frame first in the GIF.
   - A new `animationRestingProgress` set at run time now also moves a selected item whose pass has ended or was stopped (not with `showsLastFrameWhenSelected`, and not while paused unless it was stopped); an item that is not selected already followed it. Keep: do not change the value at run time.
   - `drivesAnimationPlayback` changed at run time takes effect at once: true applies speed, loops and the resting progress without starting playback, false releases the player. Before, true did nothing until the file changed. Keep: do not change the value at run time.
@@ -54,7 +54,7 @@ The owner allowed these changes of released behaviour on 2026-12-24. Not run on 
 - **动画：**
   - `CYLTabBarController` 出现时选中的 Tab 不再播放动画：Lottie 或 SVGA 图标显示最后一帧，Rive 图标保持静止（Rive 没有最后一帧），直到选中项改变；再次点击它会播放。扁平样式下启动时仍会播放，与 iOS 一致（在 iOS 26.5 上用 PAG 图标看到）。保留方法：没有选项。
   - 在要求最后一帧或进度 1 的地方，Rive 条目停在状态关闭的静止样子，与 iOS 一致：选中条目的 `showsLastFrameWhenSelected: true`、未选中条目的 `animationRestingProgress: 1`，以及对其播放器调用 `stopAtProgress(1)`。此前它们显示状态打开的样子。保留方法：没有选项。
-  - 单次播放的 Lottie 一遍只上报一次结束。此前 `onAnimationEnd` 可能为一遍运行两次。保留方法：没有选项。
+  - 单次播放的 Lottie 一遍只上报一次结束。此前 `onAnimationEnd` 可能为一遍运行两次。回调在最后一帧之后的下一个定时器回合到来，因此 App 可以在其中重播条目。保留方法：没有选项。
   - GIF 忽略 `animationRestingProgress`，停在第一帧，与 iOS 一致。保留方法：没有选项；把想要的帧放在 GIF 的第一帧。
   - 运行时设置新的 `animationRestingProgress` 现在也会移动一遍播放已结束或已停住的选中条目（带 `showsLastFrameWhenSelected` 时除外；处于暂停时也除外，除非它已被停住）；未选中的条目此前就会跟随。保留方法：运行时不改这个值。
   - 运行时改变 `drivesAnimationPlayback` 立即生效：true 应用速度、循环与静止进度但不开始播放，false 释放播放器。此前改为 true 在更换文件之前没有任何效果。保留方法：运行时不改这个值。

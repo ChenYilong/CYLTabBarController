@@ -47,6 +47,11 @@ struct CYLP5Probe {
   /** [EN] `showsLastFrameWhenSelected` of a new item; its `Flag` button turns it over. [CN] 新条目的 `showsLastFrameWhenSelected`；它的 `Flag` 按钮将其反转。 */
   flagOn: boolean = false;
   unselected: boolean = false;
+  /** [EN] Restarts the item from `onAnimationEnd` until it has ended three times. [CN] 在 `onAnimationEnd` 中重播条目，直到结束三次。 */
+  restartsInEnd: boolean = false;
+  /** [EN] The number of ends, then the ms between each two. [CN] 结束次数，其后是每两次结束之间的毫秒数。 */
+  @State ends: string = '0';
+  private endTimes: number[] = [];
   /** [EN] The resting progress the `rest` button sets; negative: no button. [CN] `rest` 按钮设置的静止进度；负数表示没有该按钮。 */
   movedResting: number = -1;
   controller: CYLAnimatedItemController = new CYLAnimatedItemController();
@@ -83,6 +88,18 @@ struct CYLP5Probe {
     this.playing = `${player.isPlaying}`;
   }
 
+  private noteEnd(): void {
+    this.endTimes.push(Date.now());
+    let text: string = `${this.endTimes.length}`;
+    for (let index = 1; index < this.endTimes.length; index++) {
+      text += ` ${this.endTimes[index] - this.endTimes[index - 1]}`;
+    }
+    this.ends = text;
+    if (this.endTimes.length < 3) {
+      this.controller.restartAnimation();
+    }
+  }
+
   @Builder
   press(part: string, label: string, action: () => void) {
     Button(label).fontSize(12).accessibilityText(`${this.kind}: ${label}`).id(`cyl-p5-${this.kind}-${part}`).onClick(action)
@@ -95,6 +112,11 @@ struct CYLP5Probe {
         animationUrl: this.url, iconSize: 96, isItemSelected: !this.unselected, animationLoops: this.loops, animationRestingProgress: this.restingNow,
         showsImageWhenAnimationEnds: this.once, drivesAnimationPlayback: this.driven, controller: this.controller,
         showsLastFrameWhenSelected: this.lastFrameFlag,
+        onAnimationEnd: () => {
+          if (this.restartsInEnd) {
+            this.noteEnd();
+          }
+        },
         onAnimationPlayer: (player: CYLAnimatedItemPlayer | undefined) => {
           this.player = player;
           if (this.hostDriven && player !== undefined) {
@@ -146,6 +168,9 @@ struct CYLP5Probe {
       Row({ space: 12 }) {
         Text(this.progress).fontSize(14).fontColor($r('app.color.cyl_label')).id(`cyl-p5-${this.kind}-progress`)
         Text(this.playing).fontSize(14).fontColor($r('app.color.cyl_label')).id(`cyl-p5-${this.kind}-playing`)
+        if (this.restartsInEnd) {
+          Text(this.ends).fontSize(14).fontColor($r('app.color.cyl_label')).id(`cyl-p5-${this.kind}-ends`)
+        }
       }
     }
   }
@@ -476,6 +501,7 @@ export struct ParityBatch5Content {
           this.choose('host')
           this.choose('hostonce')
           this.choose('loop')
+          this.choose('thrice')
           this.choose('earlystop')
           this.choose('earlylast')
           this.choose('before')
@@ -504,6 +530,8 @@ export struct ParityBatch5Content {
           CYLP5Probe({ kind: 'hostonce', hostDriven: true, once: true })
         } else if (this.shown === 'loop') {
           CYLP5Probe({ kind: 'loop', once: true })
+        } else if (this.shown === 'thrice') {
+          CYLP5Probe({ kind: 'thrice', once: true, restartsInEnd: true })
         } else if (this.shown === 'earlystop') {
           CYLP5Probe({ kind: 'earlystop', early: 'stop', resting: 0.5 })
         } else if (this.shown === 'earlylast') {

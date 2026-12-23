@@ -520,6 +520,24 @@ export default function parityBatch5Test() {
       done();
     });
 
+    it('a play-once Lottie restarted twice in onAnimationEnd ends three times after three full passes', 0, async (done: Function) => {
+      const driver = await cylShowProbe('thrice');
+      // [EN] A pass lasts 1 s (30 frames at 30 fps), and the 2 s wait of `cylShowProbe` has passed. [CN] 一遍播放 1 秒（30 fps 的 30 帧），且 `cylShowProbe` 的 2 秒等待已过去。
+      let read = await cylText(driver, 'cyl-p5-thrice-ends');
+      for (let waited = 0; !read.startsWith('3 ') && waited < 3000; waited += 200) {
+        await cylP5Delay(driver, 200);
+        read = await cylText(driver, 'cyl-p5-thrice-ends');
+      }
+      // [EN] Longer than a pass: a fourth end would show. [CN] 长于一遍播放：若有第四次结束会显现。
+      await cylP5Delay(driver, 1500);
+      read = await cylText(driver, 'cyl-p5-thrice-ends');
+      const parts: string[] = read.split(' ');
+      cylExpect('three ends', parts.length === 3 && parts[0] === '3', `ends and gaps: ${read}`);
+      // [EN] A pass stopped at its start would end within a few ms. [CN] 在开头就被停住的一遍会在几毫秒内结束。
+      cylExpect('both restarted passes ran in full', Number(parts[1]) >= 800 && Number(parts[2]) >= 800, `ends and gaps: ${read}`);
+      done();
+    });
+
     it('a resting progress outside 0...1 is limited', 0, () => {
       const player = new CYLP5Recorder('Lottie', CYLAnimatedItemSource.parse('a.json'));
       for (const resting of [7, -2, NaN, Infinity]) {
