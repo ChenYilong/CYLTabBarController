@@ -204,6 +204,9 @@ internal class CYLMoreSheet(private val activity: FragmentActivity) {
             header.addView(restore, LayoutParams(LayoutParams.WRAP_CONTENT, dp(48), Gravity.START or Gravity.CENTER_VERTICAL))
             header.addView(button(context.getString(android.R.string.ok)) { finish() },
                 LayoutParams(LayoutParams.WRAP_CONTENT, dp(48), Gravity.END or Gravity.CENTER_VERTICAL))
+            // [EN] A drag, not a click, so there is no `performClick`; without it the sheet is still scrolled, chosen from and dismissed.
+            // [CN] 这是拖动而不是点击，因此没有 `performClick`；不用它仍可滚动、选择与关闭面板。
+            //noinspection ClickableViewAccessibility
             header.setOnTouchListener(heightGesture())
             panel.addView(header, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(64)))
             val body = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
@@ -304,6 +307,8 @@ internal class CYLMoreSheet(private val activity: FragmentActivity) {
             return super.dispatchKeyEvent(event)
         }
 
+        // [EN] `finish` ends the sheet, not the activity. [CN] `finish` 结束的是面板，不是 Activity。
+        @SuppressLint("ChromeOsOnConfigurationChanged")
         override fun onConfigurationChanged(newConfig: android.content.res.Configuration?) {
             super.onConfigurationChanged(newConfig)
             // [EN] Language, text size, dark mode or orientation changed: the rows are stale. [CN] 语言、字号、深色模式或方向变化：各行已过期。
@@ -369,6 +374,7 @@ internal class CYLMoreSheet(private val activity: FragmentActivity) {
         }
 
         // [EN] The rows are rebuilt: the focus goes to the moved tab's new row. [CN] 各行会重建：焦点移到被移动 Tab 的新行。
+        @SuppressLint("AccessibilityFocus")
         private fun step(identifier: String, next: List<String>) {
             change(next)
             val view = rowViews[identifier] ?: return
