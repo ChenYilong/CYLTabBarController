@@ -10,6 +10,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.android.controller.ActivityController
 import org.robolectric.annotation.Config
 
 /**
@@ -25,11 +26,18 @@ class CYLNewTabsOnReorderedBarTest {
     private val userOrder = listOf("A", "E", "B", "C", "D", "F")
     private val pages = names.map { CYLPlusSymmetrySupport.Page() }
     private lateinit var activity: FragmentActivity
+    private lateinit var host: ActivityController<FragmentActivity>
     private val preferences get() = activity.getSharedPreferences("cyl_tab_order", Context.MODE_PRIVATE)
+
+    @After
+    fun destroyActivity() {
+        host.pause().stop().destroy()
+    }
 
     @Before
     fun setUp() {
-        activity = Robolectric.buildActivity(FragmentActivity::class.java).setup().get()
+        host = Robolectric.buildActivity(FragmentActivity::class.java).setup()
+        activity = host.get()
         preferences.edit().clear().commit()
         CYLPlusButton.registerPlusButton(CYLPlusSymmetrySupport.GridProvider(context, CYLPlusButton.INDEX_NOT_SET, null, true))
     }

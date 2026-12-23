@@ -1,6 +1,7 @@
 package com.cyl.tabbar
 
 import androidx.fragment.app.FragmentActivity
+import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertSame
 import org.junit.Before
@@ -8,6 +9,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.android.controller.ActivityController
 import org.robolectric.annotation.Config
 
 /**
@@ -20,10 +22,17 @@ import org.robolectric.annotation.Config
 class CYLSharedPageIdentifierReloadTest {
 
     private lateinit var activity: FragmentActivity
+    private lateinit var host: ActivityController<FragmentActivity>
+
+    @After
+    fun destroyActivity() {
+        host.pause().stop().destroy()
+    }
 
     @Before
     fun setUp() {
-        activity = Robolectric.buildActivity(FragmentActivity::class.java).setup().get()
+        host = Robolectric.buildActivity(FragmentActivity::class.java).setup()
+        activity = host.get()
     }
 
     private fun tab(title: String, identifier: String): Map<String, Any?> = mapOf(

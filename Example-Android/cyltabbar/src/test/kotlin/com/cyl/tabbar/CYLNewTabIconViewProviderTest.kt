@@ -12,6 +12,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.android.controller.ActivityController
 import org.robolectric.annotation.Config
 
 /**
@@ -26,11 +27,18 @@ class CYLNewTabIconViewProviderTest {
     private val names = listOf("A", "B", "C", "D", "E", "F")
     private val userOrder = listOf("A", "E", "B", "C", "D", "F")
     private lateinit var activity: FragmentActivity
+    private lateinit var host: ActivityController<FragmentActivity>
     private lateinit var pages: List<Fragment>
+
+    @After
+    fun destroyActivity() {
+        host.pause().stop().destroy()
+    }
 
     @Before
     fun setUp() {
-        activity = Robolectric.buildActivity(FragmentActivity::class.java).setup().get()
+        host = Robolectric.buildActivity(FragmentActivity::class.java).setup()
+        activity = host.get()
         activity.getSharedPreferences("cyl_tab_order", Context.MODE_PRIVATE).edit().clear().commit()
         pages = names.map { CYLPlusSymmetrySupport.Page() }
         CYLPlusButton.registerPlusButton(CYLPlusSymmetrySupport.GridProvider(context, CYLPlusButton.INDEX_NOT_SET, null, true))

@@ -38,6 +38,9 @@ android {
     testOptions {
         // Robolectric runs the view tests on the JVM. Robolectric 在 JVM 上运行视图测试。
         unitTests.isIncludeAndroidResources = true
+        // [EN] The default test heap (512 MB) is too small for this many view tests; the run then hangs.
+        // [CN] 默认的测试堆（512 MB）容纳不下这么多视图测试；运行会因此挂起。
+        unitTests.all { it.maxHeapSize = "2g" }
     }
 }
 
