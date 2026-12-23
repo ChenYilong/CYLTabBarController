@@ -17,6 +17,11 @@ function body(signature) {
   return lines.slice(start + 1, end).map((line) => line.trim()).filter((line) => line !== '');
 }
 
+// [EN] Every write of the state `name` in the controller, wherever it stands and whatever the operator. [CN] 控制器中对状态 `name` 的每次写入，无论位置与运算符。
+function writes(name) {
+  return [...text.matchAll(new RegExp(`this\\.${name}\\s*(?:(?![<>]=)[-+*/%&|^?<>]{0,3}=(?!=)|\\+\\+|--)[^\\n]*`, 'g'))].map((match) => match[0]);
+}
+
 test('the glass tint helper passes the live option, dark mode and app tint, and the app tint still wins', () => {
   assert.deepEqual(body('private cylGlassTintColor(): ResourceColor | undefined {'), [
     'const tint = cylGlassCapsuleTint(this.cylIsDarkBar(), this.drawsPagesUnderTabBar, this.barTintColor !== undefined);',
@@ -41,7 +46,7 @@ test('the bar visibility and the keyboard factor go through the pure functions',
   const end = lines.findIndex((line, index) => index > start && line === '  };');
   const listener = lines.slice(start + 1, end).map((line) => line.trim()).filter((line) => line !== '');
   assert.equal(listener[listener.length - 1], 'this.keyboardCoversTabBar = cylKeyboardCoversTabBar(height, mode, KeyboardAvoidMode.OFFSET);', 'the last statement stores the predicate');
-  assert.equal(listener.filter((line) => line.includes('keyboardCoversTabBar')).length, 1, 'nothing else writes it in the listener');
+  assert.deepEqual(writes('keyboardCoversTabBar'), [listener[listener.length - 1]], 'nothing else in the controller writes it');
   assert.ok(listener.includes('mode = this.getUIContext().getKeyboardAvoidMode();'), 'the mode is read from the window');
   assert.equal(/!this\.keyboardCoversTabBar/.test(body('private cylBarVisible(): boolean {').join('\n')), false);
 });
@@ -63,9 +68,9 @@ test('the ball-sized hit layer: shown by cylBallTakesTouch, ball sized, placed f
   assert.equal(text.includes('CYLLiquidGlassContainerModifier(this.tabBarStyleType === CYLTabBarStyleType.LiquidGlass, this.cylGlassFloats())'), true, 'the container modifier takes no ball argument: it stays touch-transparent');
 });
 
-test('the ball position comes from the ball row and the controller area changes', () => {
-  assert.ok(text.includes('this.cylBallX = Number(area.globalPosition.x);'));
-  assert.ok(text.includes('this.cylBallY = Number(area.globalPosition.y);'));
-  assert.ok(text.includes('this.cylRootX = Number(area.globalPosition.x);'));
-  assert.ok(text.includes('this.cylRootY = Number(area.globalPosition.y);'));
+// [EN] Where the one write stands (the Row's area change, the controller's) is pinned in CYLCapsuleFillWiring.test.mjs. [CN] 唯一写入所在的位置（Row 的与控制器的区域变化）由 CYLCapsuleFillWiring.test.mjs 钉住。
+test('the ball and root positions have one write each in the whole controller', () => {
+  for (const [name, axis] of [['cylBallX', 'x'], ['cylBallY', 'y'], ['cylRootX', 'x'], ['cylRootY', 'y']]) {
+    assert.deepEqual(writes(name), [`this.${name} = Number(area.globalPosition.${axis});`]);
+  }
 });
