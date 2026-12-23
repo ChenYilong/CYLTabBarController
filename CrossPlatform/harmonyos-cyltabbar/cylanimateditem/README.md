@@ -117,7 +117,8 @@ behaviour is in the [CHANGELOG](../../../CHANGELOG.md). Not run on an emulator y
   an action keeps its own tap (override `CYLAnimatedItemStackModel.tapItem` to change that) and the background action
   still runs; a stack without a background action takes no taps beside its items or on items without an action.
   A change of the stack keeps the other item views, as iOS; an item's view is built again only when its `iconSize` or
-  `controller` changes, when it is shown again after `isHidden`, or when `axis` changes.
+  `controller` changes, when it starts or stops taking taps (its action set or removed, `enabled` changed), when it is
+  shown again after `isHidden`, or when `axis` changes.
 - Countdown: `startCountdown()` uses `countdownDuration`, `startCountdown(0)` or less resets; a plain item becomes a
   countdown button; setting `itemStyle` away from `Countdown` ends a running countdown.
 
@@ -137,8 +138,8 @@ behaviour is in the [CHANGELOG](../../../CHANGELOG.md). Not run on an emulator y
 - GIF 忽略 `animationRestingProgress`，停在第一帧。Rive 条目没有进度：回到静止状态。
 - 堆叠：`CYLAnimatedItemStackItem.controller` 单独停止或重播一个条目。`dispatchesItemTaps: false` 时带动作的条目保留自己的
   点击（要改变这一点，重写 `CYLAnimatedItemStackModel.tapItem`），背景动作仍执行；没有背景动作的堆叠不接收条目之外以及无动作条目上的点击。
-  堆叠的变化保留其他条目视图，与 iOS 一致；仅当条目的 `iconSize` 或 `controller` 改变、`isHidden` 后再次显示、或 `axis`
-  改变时，才重新创建其视图。
+  堆叠的变化保留其他条目视图，与 iOS 一致；仅当条目的 `iconSize` 或 `controller` 改变、开始或不再接收点击
+  （设置或移除动作、改变 `enabled`）、`isHidden` 后再次显示、或 `axis` 改变时，才重新创建其视图。
 - 倒计时：`startCountdown()` 使用 `countdownDuration`，`startCountdown(0)` 或更小的值会重置；普通条目变为倒计时按钮；把
   `itemStyle` 从 `Countdown` 改走会结束正在进行的倒计时。
 
