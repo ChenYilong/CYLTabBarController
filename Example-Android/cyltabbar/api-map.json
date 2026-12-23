@@ -6328,5 +6328,25 @@
  "CYLTabCardItemKind": {
   "status": "done",
   "android": "CYLEnums.CYLTabCardItemKind"
+ },
+ "CYLTabBarController(CYLMoreSheet) cyl_moreSheetReorderingEnabled": {
+  "status": "done",
+  "android": "CYLTabBarController.cyl_moreSheetReorderingEnabled"
+ },
+ "CYLTabBarController(CYLMoreSheet) cyl_tabOrderStorageKey": {
+  "status": "done",
+  "android": "CYLTabBarController.cyl_tabOrderStorageKey"
+ },
+ "CYLTabBarController(CYLMoreSheet) cyl_didReorderTabsBlock": {
+  "status": "done",
+  "android": "CYLTabBarController.cyl_didReorderTabsBlock"
+ },
+ "CYLTabBarController(CYLMoreSheet) -cyl_resetTabOrder": {
+  "status": "done",
+  "android": "CYLTabBarController.cyl_resetTabOrder()"
+ },
+ "CYLTabBarControllerDelegate -tabBarController:didReorderTabsWithIdentifiers:": {
+  "status": "done",
+  "android": "CYLTabBarControllerDelegate.tabBarController_didReorderTabsWithIdentifiers"
  }
 }

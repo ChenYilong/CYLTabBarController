@@ -769,13 +769,15 @@ class CYLTabBar(context: Context) : ViewGroup(context) {
      *      `keepsTabBarItemsSymmetric()` false, it takes over past the fourth tab when there are more than five (as UIKit does on iOS).
      *      With a plus button that keeps the bar symmetric (the default) and no plus page, six or more tabs show three tabs and
      *      "More", and five tabs fold too; the tabs that do not split evenly fold into "More", never a single tab, so the two sides of
-     *      the bar show the same number of items. This holds also with `CYLTabBarController.cyl_showsAllTabs` or a scroll mode. Null
-     *      when every tab shows. Its page is `CYLTabBarController.cyl_moreViewController`. `tabBarButtonArray` still holds a button for
+     *      the bar show the same number of items. Null
+     *      when every tab shows. `tabBarButtonArray` still holds a button for
      *      every tab. It shows a dot while a tab under it has a badge.
+     *      With `cyl_showsAllTabs` or a scroll mode only an odd count folds. On a symmetric bar a tap opens the More sheet; on any
+     *      other bar its page is `CYLTabBarController.cyl_moreViewController`.
      * [CN] 「更多」按钮，代替放不下的 Tab 显示。没有 PlusButton，或 `keepsTabBarItemsSymmetric()` 返回 false 时，超过 5 个 Tab 时代替第四个之后的 Tab
      *      （与 iOS 上的 UIKit 一致）。有保持 TabBar 对称的 PlusButton（默认）且没有 PlusButton 页面时，6 个及以上的 Tab 显示三个 Tab 与「更多」，
-     *      5 个 Tab 同样折叠；不能平分的 Tab 折叠进「更多」，不会只折叠一个 Tab，使 TabBar 两侧显示的项数相同。有 `CYLTabBarController.cyl_showsAllTabs`
-     *      或滚动模式时同样如此。所有 Tab 都显示时为 null。其页面为 `CYLTabBarController.cyl_moreViewController`。`tabBarButtonArray`
+     *      5 个 Tab 同样折叠；不能平分的 Tab 折叠进「更多」，不会只折叠一个 Tab，使 TabBar 两侧显示的项数相同。所有 Tab 都显示时为 null。
+     *      有 `cyl_showsAllTabs` 或滚动模式时只有奇数个会折叠。对称栏上点击弹出「更多」面板；其他栏上其页面为 `CYLTabBarController.cyl_moreViewController`。`tabBarButtonArray`
      *      仍包含每个 Tab 的按钮。其下的 Tab 有角标时显示一个圆点。
      */
     var cyl_moreButton: CYLTabBarItemButton? = null

@@ -13,7 +13,7 @@
 A tap on the library's "More" presents a system page sheet with a list of the tabs, which the user can reorder. The
 [tab card](Tab-Card.md) is for a long press only, on "More" too. This page is the specification; iOS is built first.
 
-**Status:** iOS: built, with unit tests; unverified until the simulator steps run. Mini Program: built, with unit tests; unverified in the simulator and on a device. Other platforms: planned.
+**Status:** iOS: built, with unit tests; unverified until the simulator steps run. Mini Program: built, with unit tests; unverified in the simulator and on a device. Android: built, with unit tests; unverified on an emulator and a device. HarmonyOS: planned.
 
 ## 目录 / Contents
 
@@ -218,7 +218,7 @@ The owner decided to keep these five names.
 | Swift | Objective-C | Meaning |
 |:---|:---|:---|
 | `moreSheetReorderingEnabled` | `cyl_moreSheetReorderingEnabled` | Bool, default true. False: the bar shows the app's order. |
-| `tabOrderStorageKey` | `cyl_tabOrderStorageKey` | String?, by default `cyl.tabOrder.` and the controller's class name. Controllers of one class need their own keys. nil: the library stores nothing and the app saves what the callback gives. |
+| `tabOrderStorageKey` | `cyl_tabOrderStorageKey` | String?, by default `cyl.tabOrder.` and the controller's class name. Controllers of one class need their own keys. nil: the library stores nothing and the app saves what the callback gives. Android: the library's own class always gives `cyl.tabOrder.CYLTabBarController`, also in a minified app, and the library's consumer rule keeps the names of subclasses; an app sets a fixed key for an anonymous subclass, and before it renames a subclass whose stored order should stay. |
 | `didReorderTabsBlock` | `cyl_didReorderTabsBlock` | `(CYLTabBarController, [String]) -> Void`, once after each change of the order. |
 | `tabBarController(_:didReorderTabsWithIdentifiers:)` | `-tabBarController:didReorderTabsWithIdentifiers:` | The same, on the delegate; optional. |
 | `resetTabOrder()` | `cyl_resetTabOrder` | Clears the saved order and shows the app's own. Reports once, and only when a saved order existed or the bar showed another order. With the sheet open, after it closes. |
@@ -350,6 +350,9 @@ explicit identifier. Also open: the texts above.
 | React Native and Flutter on iOS | plain list, reordering off; unverified |
 | Android | order, sheet, long-press card and screen reader move actions written; unverified on a device |
 | React Native and Flutter on Android | plain list, reordering off; unverified |
+
+Without the symmetric layout, "More" in a React Native or Flutter host selects "More" as before, and the folded tabs have no list there.
+
 | HarmonyOS | planned, follow iOS |
 | Mini Program | wired into the bar (tap on "More"), with storage, the two properties and `resetTabOrder()`; nothing ran in the simulator or on a device, unverified |
 

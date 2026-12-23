@@ -13,20 +13,21 @@
 Status, by area. Nothing here is in any release, and no person has run the device steps of the card or of the sheet; unit tests run on CI simulators.
 Of the Mini Program changes of this branch, the layout, "More" and the tab card have been run in the WeChat DevTools simulator only, on a build from before the More sheet; the More sheet, a tap on "More" opening it, a long press on "More" opening the card and whatever changed after that build (the recovery of a held tap, the order of the bar) have run in no simulator; none has run on a device.
 
-- Layout: iOS implemented, unverified. Android, HarmonyOS: not started. Mini Program: implemented, unverified on a
+- Layout: iOS and Android implemented, unverified. HarmonyOS: not started. Mini Program: implemented, unverified on a
   device; run in the WeChat DevTools simulator.
 - Library "More": iOS implemented, unverified, with the React Native and Flutter iOS host views. Mini Program: the slot,
   its dot and its look are implemented, unverified on a device; run in the WeChat DevTools simulator. A tap
   on "More" opens the [More sheet](More-Sheet.md), wired into the bar, run in no simulator and on no device, unverified
   (a tap on "More" selects nothing, "More" looks selected while the sheet is open, no change when symmetric is false or
   there is no PlusButton). A long press on "More" fires `longpress` and opens the card of the folded tabs, unverified on
-  a device. Others: not started.
+  a device. Android implemented, unverified. Others: not started.
 - [Tab card](Tab-Card.md), for a long press: iOS implemented, unverified. Mini Program: implemented, unverified on a
-  device; run in the WeChat DevTools simulator. The host views' long-press supplier and all other platforms: not
-  started.
+  device; run in the WeChat DevTools simulator. Android, its host view included: implemented, unverified. Other
+  platforms, and the iOS host views' long-press supplier: not started.
 - [More sheet](More-Sheet.md), for a tap on "More": iOS built, unverified until the simulator steps run, the host views
   with a plain list. Mini Program: wired into the bar, run in no simulator and on no device, unverified; the card of the folded tabs stays for a long press.
-  All other platforms: not started.
+  Android: built, with unit tests, unverified; its React Native and Flutter host views show a plain list. All other
+  platforms: not started.
 
 File line numbers in this document are those of master `e927d86ed`, before this change; on this branch, find the symbol.
 
@@ -422,7 +423,7 @@ without a PlusButton, as before. iOS: written, unverified.
 Release note wording. The method returns true by default, so an app with a PlusButton can see these changes:
 
 - **"More" is replaced:** UIKit's "More" list (iOS, five or more tabs) and Android's full-page "More" give way to the
-  [More sheet](More-Sheet.md). iOS: built, unverified until the simulator steps run. Android: not written.
+  [More sheet](More-Sheet.md). iOS: built, unverified until the simulator steps run. Android: built, unverified.
 - **New:** a long press on a tab can show the same card, only for an app that supplies rows. While a supplier is set,
   lifting after a long press selects nothing.
 - **iOS `delegate`:** for an app that sets no tab bar delegate, a folding bar's `delegate` returns the library's object
@@ -468,17 +469,13 @@ both host views do the same. The work of every platform lands in this pull reque
   ([design A](#more-on-ios-liquid-glass)) and the card are implemented, unverified; the [More sheet](More-Sheet.md) is
   built, unverified until the simulator steps run.
 - Every platform: the tab card, its item type and supplier in the API maps, and the rules of [Tab-Card](Tab-Card.md).
-- Android: the card as a window-level overlay, for its host view too; the PlusButton long press; the current tab keeps its
-  selected look (today `CYLTabBar.kt:1141-1142` clears it on "More"); the [More sheet](More-Sheet.md).
+- Android: the card as a window-level overlay (also for its host view), the PlusButton long press while there are rows,
+  and the [More sheet](More-Sheet.md) are implemented, unverified on a device.
 - HarmonyOS: a new "More": its sheet, how a row selects, badge dot, selected look, right to left, public API.
 - Mini Program: the same new "More" is built; a tap on it opens the [More sheet](More-Sheet.md) (wired into the bar, run in
   no simulator, unverified on a device) and a long press opens the card (run in no simulator, unverified on a device).
-- React Native and Flutter on Android: the pages are empty (`CYLTabBarHostView.kt:37-45`, `:626`) and only the
-  controller's view is added (`CYLTabBarHostView.kt:672`), and a tap on "More" is dropped (`:637-641`). The host view must
-  present the sheet for a folded bar and report the chosen tab. The iOS host view does (implemented, unverified).
-- Android: the card of a folded bar must close when a change of the tab count removes the "More" button
-  (`CYLTabBarController.kt:303`, `:1088-1097`): `setViewControllers` (`:834-850`) clears the "More" list only when the
-  selected index goes out of range. Fix and test. Update the `cyl_showsAllTabs` KDoc (`:1036-1046`).
+- React Native and Flutter on Android: a symmetric bar shows the sheet as a plain list and reports the chosen tab
+  (implemented, unverified). Without the symmetric layout, "More" in a React Native or Flutter host selects "More" as before, and the folded tabs have no list there.
 - Every platform: add `keepsTabBarItemsSymmetric` or `keepsItemsSymmetric` and the key to the API maps, including
   `+indexForTabbarItemsCount:`'s new behavior in `scripts/ios-public-api.json`.
 - HarmonyOS: once it has a "More", key `49` (line 58) of `scripts/harmonyos-parity.json`, the n/a scene `system-more`
@@ -589,7 +586,7 @@ Code written for React Native and Flutter (`CYLTabBarHostView.swift`), unverifie
   alone was added presents it from the window's root controller.
 - A chosen row is selected and reported as `onTabSelect(index, identifier)`, as in the
   [chosen-row contract](More-Sheet.md#choosing-a-row). "More" itself reports nothing.
-- The Android host view is to use the same event and card; not written.
+- The Android host view uses the same event and card (implemented, unverified).
 
 ### Measured on master (iOS simulator, 2026-12-22)
 
@@ -653,22 +650,22 @@ and the prop; their "Card" is for a long press, which has no supplier there yet.
 | `ios-systemTabBar-noPage/liquidGlass` | iOS | implemented, unverified | implemented, unverified | implemented, unverified |
 | `ios-flatDesignWithoutItsBar-page/flatDesign` | iOS | implemented, unverified | implemented, unverified | implemented, unverified |
 | `ios-flatDesignWithoutItsBar-noPage/flatDesign` | iOS | implemented, unverified | implemented, unverified | implemented, unverified |
-| `android-page/default` | Android | not started | not started | not started |
-| `android-page/system` | Android | not started | not started | not started |
-| `android-page/flatDesign` | Android | not started | not started | not started |
-| `android-page/liquidGlass` | Android | not started | not started | not started |
-| `android-noPage/default` | Android | not started | not started | not started |
-| `android-noPage/system` | Android | not started | not started | not started |
-| `android-noPage/flatDesign` | Android | not started | not started | not started |
-| `android-noPage/liquidGlass` | Android | not started | not started | not started |
-| `android-showsAllTabs/default` | Android | not started | not started | not started |
-| `android-showsAllTabs/system` | Android | not started | not started | not started |
-| `android-showsAllTabs/flatDesign` | Android | not started | not started | not started |
-| `android-showsAllTabs/liquidGlass` | Android | not started | not started | not started |
-| `android-scroll/default` | Android | not started | not started | not started |
-| `android-scroll/system` | Android | not started | not started | not started |
-| `android-scroll/flatDesign` | Android | not started | not started | not started |
-| `android-scroll/liquidGlass` | Android | not started | not started | not started |
+| `android-page/default` | Android | implemented, unverified | implemented, unverified | implemented, unverified |
+| `android-page/system` | Android | implemented, unverified | implemented, unverified | implemented, unverified |
+| `android-page/flatDesign` | Android | implemented, unverified | implemented, unverified | implemented, unverified |
+| `android-page/liquidGlass` | Android | implemented, unverified | implemented, unverified | implemented, unverified |
+| `android-noPage/default` | Android | implemented, unverified | implemented, unverified | implemented, unverified |
+| `android-noPage/system` | Android | implemented, unverified | implemented, unverified | implemented, unverified |
+| `android-noPage/flatDesign` | Android | implemented, unverified | implemented, unverified | implemented, unverified |
+| `android-noPage/liquidGlass` | Android | implemented, unverified | implemented, unverified | implemented, unverified |
+| `android-showsAllTabs/default` | Android | implemented, unverified | implemented, unverified | implemented, unverified |
+| `android-showsAllTabs/system` | Android | implemented, unverified | implemented, unverified | implemented, unverified |
+| `android-showsAllTabs/flatDesign` | Android | implemented, unverified | implemented, unverified | implemented, unverified |
+| `android-showsAllTabs/liquidGlass` | Android | implemented, unverified | implemented, unverified | implemented, unverified |
+| `android-scroll/default` | Android | implemented, unverified | implemented, unverified | implemented, unverified |
+| `android-scroll/system` | Android | implemented, unverified | implemented, unverified | implemented, unverified |
+| `android-scroll/flatDesign` | Android | implemented, unverified | implemented, unverified | implemented, unverified |
+| `android-scroll/liquidGlass` | Android | implemented, unverified | implemented, unverified | implemented, unverified |
 | `harmonyos/default` | HarmonyOS | not started | not started | not started |
 | `harmonyos/system` | HarmonyOS | not started | not started | not started |
 | `harmonyos/flatDesign` | HarmonyOS | not started | not started | not started |
@@ -681,18 +678,20 @@ and the prop; their "Card" is for a long press, which has no supplier there yet.
 | `reactnative-ios/system` | React Native | implemented, unverified | implemented, unverified | implemented, unverified |
 | `reactnative-ios/flatDesign` | React Native | implemented, unverified | implemented, unverified | implemented, unverified |
 | `reactnative-ios/liquidGlass` | React Native | implemented, unverified | implemented, unverified | implemented, unverified |
-| `reactnative-android/default` | React Native | not started | not started | not started |
-| `reactnative-android/system` | React Native | not started | not started | not started |
-| `reactnative-android/flatDesign` | React Native | not started | not started | not started |
-| `reactnative-android/liquidGlass` | React Native | not started | not started | not started |
+| `reactnative-android/default` | React Native | implemented, unverified | implemented, unverified | implemented, unverified |
+| `reactnative-android/system` | React Native | implemented, unverified | implemented, unverified | implemented, unverified |
+| `reactnative-android/flatDesign` | React Native | implemented, unverified | implemented, unverified | implemented, unverified |
+| `reactnative-android/liquidGlass` | React Native | implemented, unverified | implemented, unverified | implemented, unverified |
 | `flutter-ios/default` | Flutter | implemented, unverified | implemented, unverified | implemented, unverified |
 | `flutter-ios/system` | Flutter | implemented, unverified | implemented, unverified | implemented, unverified |
 | `flutter-ios/flatDesign` | Flutter | implemented, unverified | implemented, unverified | implemented, unverified |
 | `flutter-ios/liquidGlass` | Flutter | implemented, unverified | implemented, unverified | implemented, unverified |
-| `flutter-android/default` | Flutter | not started | not started | not started |
-| `flutter-android/system` | Flutter | not started | not started | not started |
-| `flutter-android/flatDesign` | Flutter | not started | not started | not started |
-| `flutter-android/liquidGlass` | Flutter | not started | not started | not started |
+| `flutter-android/default` | Flutter | implemented, unverified | implemented, unverified | implemented, unverified |
+| `flutter-android/system` | Flutter | implemented, unverified | implemented, unverified | implemented, unverified |
+| `flutter-android/flatDesign` | Flutter | implemented, unverified | implemented, unverified | implemented, unverified |
+| `flutter-android/liquidGlass` | Flutter | implemented, unverified | implemented, unverified | implemented, unverified |
+
+Without the symmetric layout, "More" in a React Native or Flutter host selects "More" as before, and the folded tabs have no list there.
 
 `CrossPlatform/flutter_cyltabbar_ohos` (the Flutter plugin on HarmonyOS) has no row: it has no PlusButton yet, so this
 feature is not started there.

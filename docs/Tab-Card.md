@@ -14,7 +14,7 @@ One card component per platform, shown by a long press on a tab, the library's "
 [More sheet](More-Sheet.md) instead.
 
 **Status:** iOS: implemented, unverified (unit tests run on CI simulators; no person has run its device steps). The
-React Native and Flutter iOS host views have no long-press card yet. Android and HarmonyOS: not started. Mini Program:
+React Native and Flutter iOS host views have no long-press card yet. Android, its host view included: implemented, unverified. HarmonyOS: not started. Mini Program:
 the long press card is implemented, run in the WeChat DevTools simulator only (D steps not run), unverified on a device;
 a tap on "More" opens the More sheet, wired into the bar, run in no simulator and on no device, unverified (a tap on
 "More" selects nothing, "More" looks selected while the sheet is open, no change when symmetric is false or there is no
@@ -296,7 +296,7 @@ identifier then cannot tell those rows apart.
 | iOS (implemented, unverified) | `(CYLTabBarController, UIControl) -> [CYLTabCardItem]` | `cyl_itemsForLongPressControlBlock`; `-tabBarController:itemsForLongPressControl:` (any tab button and the PlusButton) |
 | Android | `(CYLTabBarController, View) -> List<CYLTabCardItem>` | `cyl_itemsForLongPressControlBlock`; `tabBarController_itemsForLongPressControl` |
 | HarmonyOS | `(index: number, identifier: string) => CYLTabCardItem[]`; the PlusButton is index -1 | `itemsForLongPress` |
-| Host views (iOS, Android) | `(index, identifier, title) -> items`, the PlusButton index -1 | `itemsForLongPressTab`, not written; when it returns nothing the static rows below apply |
+| Host views (iOS, Android) | `(index, identifier, title) -> items`, the PlusButton index -1 | `itemsForLongPressTab` (Android built; iOS not written); when it returns nothing the static rows below apply |
 
 **Static rows** (Mini Program, React Native, Flutter, and configuration files read by the host views). They cannot depend
 on the state at press time.
@@ -307,7 +307,7 @@ on the state at press time.
 | Row dictionary keys | `identifier`, `title`, `image`, `showsUnreadDot`, `enabled`, `kind` |
 | Component property (React Native, Flutter) | `longPressItems` per tab and on the PlusButton, written into the key above; the Mini Program has no such property, only the key and its alias `longPressItems` on the dictionaries |
 | Host view callback, iOS | `didSelectLongPressItem: ((index, identifier, itemIdentifier, title) -> Void)?` (proposed, not written) |
-| Host view callback, Android | `var didSelectLongPressItem: ((index, identifier, itemIdentifier, title) -> Unit)?` (proposed) |
+| Host view callback, Android | `var didSelectLongPressItem: ((index, identifier, itemIdentifier, title) -> Unit)?` (implemented, unverified) |
 | Event, React Native and Flutter | `onTabLongPressItemSelect(index: number, identifier: string, itemIdentifier: string, title: string)` |
 | React Native codegen | `TabLongPressItemEvent = Readonly<{ index: CodegenTypes.Int32; identifier: string; itemIdentifier: string; title: string }>`, registration `topTabLongPressItemSelect` |
 | Flutter method channel | `invokeMethod("onTabLongPressItemSelect", {index, identifier, itemIdentifier, title})` |
@@ -367,9 +367,9 @@ property, tabs in `configuration.CYLTabBarControllerTabBarItemsAttributes` and t
 - **Liquid Glass:** a tab button's long press comes from UIKit's own gesture
   ([Tab interactions](Tab-Interactions.md), "Long press"); the card uses that same path. The PlusButton's comes from the
   library's recognizer.
-- **PlusButton:** its long press opens the card too, on every platform. Android reports none today: the Android work
-  adds that wiring (Requirement 3) **only when a supplier is set**, so without one the PlusButton's touch handling stays
-  as it is. A unit test on Android covers both cases.
+- **PlusButton:** its long press opens the card too, on every platform. Android wires it (Requirement 3)
+  only when a supplier or a delegate is set, and a hold is a long press only when there are rows: with a delegate that
+  gives none, nothing fires and the lift clicks the PlusButton. Unit tests on Android cover both cases.
 
 ### Selection when the finger lifts after a long press
 
@@ -497,10 +497,10 @@ holds its rules, a chosen row included. A long press on "More" shows the card of
 |:---|:---|:---|
 | iOS | implemented, unverified | implemented, unverified |
 | React Native and Flutter on iOS | implemented, unverified | not started (host view hook and static rows) |
-| Android | not started | not started (PlusButton long press included) |
+| Android | implemented, unverified | implemented, unverified (PlusButton long press included) |
 | HarmonyOS | not started | not started |
 | Mini Program | long press card: implemented, run in the WeChat DevTools simulator only (D steps not run, on a build from before the More sheet), unverified on a device; a tap on "More" opens the [More sheet](More-Sheet.md): wired into the bar, run in no simulator and on no device, unverified (a tap on "More" selects nothing, "More" looks selected while the sheet is open, no change when symmetric is false or there is no PlusButton); a long press on "More" opens the card of the folded tabs: implemented, unverified on a device | static rows (the key `CYLTabBarItemLongPressItems`; no supplier function): implemented, run in the WeChat DevTools simulator only (D steps not run), unverified on a device |
-| React Native and Flutter on Android | not started | not started |
+| React Native and Flutter on Android | implemented, unverified | implemented, unverified (`itemsForLongPressTab` and static rows) |
 
 On iOS, unit tests cover the card's layout and closing (also for the "More" card) and the long press recognizer's
 decision. The device steps D1 to D18 and VoiceOver are not run.

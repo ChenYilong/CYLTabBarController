@@ -2215,8 +2215,8 @@ open class CYLTabBarController(val activity: FragmentActivity) {
     var cyl_tabButtonHapticFeedbackEnabled: Boolean = false
     var cyl_tabButtonHapticFeedbackStyle: CYLEnums.CYLImpactFeedbackStyle = CYLEnums.CYLImpactFeedbackStyle.Light
     /**
-     * [EN] Called for a long press on a tab button, on the plus button (the control is the plus button, no view controller) and, on a symmetric
-     *      bar, on "More" (the control is the "More" button). Setting it counts as listening for a long press. [CN] 长按 Tab 按钮、PlusButton（控件为
+     * [EN] Called for a long press on a tab button, on the plus button while there are rows for it (the control is the plus button, no view controller) and, on a symmetric
+     *      bar, on "More" (the control is the "More" button). Setting it counts as listening for a long press. [CN] 长按 Tab 按钮、有行可显示时的 PlusButton（控件为
      *      PlusButton，没有 view controller），以及对称 TabBar 上的「更多」（控件为「更多」按钮）时调用。设置它即表示在监听长按。
      */
     var cyl_didLongPressControlBlock: CYLTabBarControllerDidLongPressControlBlock? = null
@@ -2626,7 +2626,10 @@ open class CYLTabBarController(val activity: FragmentActivity) {
 
     companion object {
         private const val TAG = "CYLTabBarController"
-        /** [EN] A host view's configuration: known before the tabs are set, so the stored order is never read. [CN] 宿主视图的配置项：在设置 Tab 之前已知，因此从不读取存储的顺序。 */
+        /**
+         * [EN] A host view's configuration: known before the tabs are set, so the stored order is never read.
+         * [CN] 宿主视图的配置项：在设置 Tab 之前已知，因此从不读取存储的顺序。
+         */
         internal const val KEEPS_APP_TAB_ORDER_KEY = "CYLTabBarHostKeepsAppTabOrder"
         /** [EN] The fragment tags of the controllers not destroyed yet, and the form of a page's tag. [CN] 尚未销毁的控制器的 Fragment 标签，以及页面标签的格式。 */
         private val liveFragmentTags = java.util.Collections.synchronizedSet(HashSet<String>())
