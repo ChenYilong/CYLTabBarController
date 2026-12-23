@@ -18,10 +18,11 @@ import { preferences } from '@kit.ArkData';
 import { ApplicationStateChangeCallback, common } from '@kit.AbilityKit';
 import BuildProfile from '../../../BuildProfile';
 import { deviceInfo } from '@kit.BasicServicesKit';
-import { CYLAnimatedItemEngineState, CYLAnimatedItemEngineView } from './CYLAnimatedItemEngine';
+import { CYLAnimatedItemEngineState, CYLAnimatedItemEngineView, CYLAnimatedItemEngineViews } from './CYLAnimatedItemEngine';
+import { CYLAnimatedItemPlayState } from './CYLAnimatedItemPlayState';
 import { CYLAnimatedItemPlayer, cylAnimatedItemClampProgress, cylAnimatedItemHoldProgress } from './CYLAnimatedItemPlayer';
 import { CYLAnimatedItemPauseState } from './CYLAnimatedItemPauseState';
-import { CYLAnimatedItemReadout } from './CYLAnimatedItemReadout';
+import { CYLAnimatedItemReadout, cylAnimatedItemFileKnownMissing } from './CYLAnimatedItemReadout';
 import {
   CYLAnimatedItemControllerLink, CYLAnimatedItemControllerTarget, cylControllerNoRestart, cylControllerNoHold, cylControllerNoPause,
   cylControllerNoResume, cylControllerNoStartCountdown, cylControllerNoResetCountdown, cylControllerNoRefreshCountdown
@@ -179,6 +180,7 @@ export class CYLAnimatedItemController implements CYLAnimatedItemControllerTarge
 
   /** [EN] Plays the animation again from progress 0. [CN] 从进度 0 重新播放动画。 */
   restartAnimation(): void {
+    this.cylReadout.clearHoldRequest();
     this.cylRestart();
   }
 
@@ -224,7 +226,11 @@ export class CYLAnimatedItemController implements CYLAnimatedItemControllerTarge
    */
   cylReadout: CYLAnimatedItemReadout = new CYLAnimatedItemReadout();
 
-  /** [EN] The animation file is loaded (iOS `animationReady`). [CN] 动画文件已加载（iOS 的 `animationReady`）。 */
+  /**
+   * [EN] The animation is in place (iOS `animationReady`): true as soon as an engine view can be made for the file, also while it still
+   *      loads; false for a missing rawfile and after a failure. [CN] 动画已就位（iOS 的 `animationReady`）：只要能为该文件创建引擎视图就为 true，
+   *      仍在加载时也是；rawfile 缺失时与失败之后为 false。
+   */
   get animationReady(): boolean {
     return this.cylReadout.animationReady;
   }
@@ -253,35 +259,31 @@ export class CYLAnimatedItemController implements CYLAnimatedItemControllerTarge
   cylHold: (lastFrame: boolean) => void = cylControllerNoHold;
 
   /**
-   * [EN] Stops the animation on the resting progress (`animationRestingProgress`, 0 by default; the playback driver passes it through
-   *      `cylAnimatedItemClampProgress`: 0...1, NaN gives 0; iOS `stopAnimation()`); a later
-   *      restart or selection plays again. Does nothing before the controller is attached to an item (as `pauseAnimation()`).
-   *      Built and checked on the x86_64 emulator (`ParityBatch5.test`, a Lottie item, resting progress 0 and 0.5; the clamp of NaN and
-   *      Infinity is checked by the Node test only). Lottie and the
-   *      timed players (PAG, GIF, SVGA; same code path, not run on a device) stop at the progress; Rive exposes no progress (arm64-v8a, or
-   *      x86_64 with the debug engine kit; `ParityBatch5.test` has no Rive item): progress 1 sets the Rive boolean to true when the file has
-   *      one; any other value stops the animation (`ANIMATION` option set) or sets that boolean to false (otherwise).
-   *      Does not move the animation while `drivesAnimationPlayback` is false or with an own `animationBuilder`: only the default
-   *      engine view with `drivesAnimationPlayback` true applies the hold.
-   * [CN] 让动画停在静止进度（`animationRestingProgress`，默认 0；播放驱动用 `cylAnimatedItemClampProgress` 处理：0...1，NaN 得 0）（iOS 的 `stopAnimation()`）；之后的重播或选中会再次播放。控制器尚未关联条目时不做任何事
-   *      （与 `pauseAnimation()` 相同）。已编译并在 x86_64 模拟器上验证（`ParityBatch5.test`，Lottie 条目，静止进度 0 和 0.5；NaN 与 Infinity 的限制只由 Node 测试验证）；
-   *      Lottie 与定时播放器（PAG、GIF、SVGA；同一代码路径，未在真机运行）会停在该进度；Rive 不提供进度（arm64-v8a，或装有调试引擎包的 x86_64；
-   *      `ParityBatch5.test` 里没有 Rive 条目）：进度 1 在文件有 Rive 布尔值时把它设为 true；其他值则停止动画（设置了 `ANIMATION` 选项时）或把该布尔值设为 false（否则）。
-   *      `drivesAnimationPlayback` 为 false 或使用自己的 `animationBuilder` 时不会移动动画：只有 `drivesAnimationPlayback` 为 true 的默认引擎视图才会应用此停住。
+   * [EN] Stops the animation on the resting progress (`animationRestingProgress`, 0 by default, limited to 0...1; iOS `stopAnimation()`);
+   *      a host-driven player (`drivesAnimationPlayback` false) stops on its first frame, as iOS. A later restart or selection plays again.
+   *      A call before the item is on screen or before its player is ready is kept (before any attach: for the first item that attaches).
+   *      Posts `cyl.animation.didStop` when the item was playing. Does not move an own `animationBuilder`. Rive has no progress: progress 1
+   *      turns its state on, any other value stops the animation (`ANIMATION` option set) or turns the state off. The driven Lottie case ran
+   *      on the x86_64 emulator (`ParityBatch5.test`); the host-driven, early and `didStop` behaviour is not run on an emulator yet.
+   * [CN] 让动画停在静止进度（`animationRestingProgress`，默认 0，限制到 0...1；iOS 的 `stopAnimation()`）；宿主驱动的播放器（`drivesAnimationPlayback`
+   *      为 false）停在第一帧，与 iOS 一致。之后的重播或选中会再次播放。条目上屏之前或播放器就绪之前的调用会保留（在任何关联之前：留给第一个关联的条目）。
+   *      条目正在播放时发出 `cyl.animation.didStop`。不移动自定义 `animationBuilder`。Rive 没有进度：进度 1 打开其状态，其他值停止动画（设置了 `ANIMATION`
+   *      选项时）或关闭状态。驱动播放的 Lottie 用例在 x86_64 模拟器上运行过（`ParityBatch5.test`）；宿主驱动、提前调用与 `didStop` 的行为尚未在模拟器上运行。
    */
   stopAnimation(): void {
+    this.cylReadout.noteHoldRequest(false);
     this.cylHold(false);
   }
 
   /**
-   * [EN] Shows the last frame without playing (iOS `showAnimationLastFrame()`). Does nothing before the controller is attached to an item.
-   *      Does not move the animation while `drivesAnimationPlayback` is false or with an own `animationBuilder`: only the default
-   *      engine view with `drivesAnimationPlayback` true applies the hold.
-   *      Built and checked on the x86_64 emulator (`ParityBatch5.test`, a Lottie item).
-   * [CN] 不播放而显示最后一帧（iOS 的 `showAnimationLastFrame()`）。控制器尚未关联条目时不做任何事。`drivesAnimationPlayback` 为 false 或使用自己的
-   *      `animationBuilder` 时不会移动动画：只有 `drivesAnimationPlayback` 为 true 的默认引擎视图才会应用此停住。已编译并在 x86_64 模拟器上验证（`ParityBatch5.test`，Lottie 条目）。
+   * [EN] Shows the last frame without playing (iOS `showAnimationLastFrame()`), also on a host-driven player. A call before the item is on
+   *      screen or before its player is ready is kept (before any attach: for the first item that attaches). Does not move an own
+   *      `animationBuilder`. The driven Lottie case ran on the x86_64 emulator (`ParityBatch5.test`); the rest is not run on an emulator yet.
+   * [CN] 不播放而显示最后一帧（iOS 的 `showAnimationLastFrame()`），宿主驱动的播放器也一样。条目上屏之前或播放器就绪之前的调用会保留（在任何关联之前：
+   *      留给第一个关联的条目）。不移动自定义 `animationBuilder`。驱动播放的 Lottie 用例在 x86_64 模拟器上运行过（`ParityBatch5.test`）；其余尚未在模拟器上运行。
    */
   showAnimationLastFrame(): void {
+    this.cylReadout.noteHoldRequest(true);
     this.cylHold(true);
   }
 
@@ -663,6 +665,10 @@ export struct CYLAnimatedItemView {
   @State private cylControllerRestarts: number = 0;
   @State private cylHoldToken: number = 0;
   @State private cylHoldProgress: number = 0;
+  // [EN] `cylHoldToken` is 0 while no hold is outstanding; a new hold takes a number never used before.
+  // [CN] 没有未结束的停住时 `cylHoldToken` 为 0；新的停住使用从未用过的数字。
+  private cylHoldCounter: number = 0;
+  private cylPlayState: CYLAnimatedItemPlayState = new CYLAnimatedItemPlayState();
   /** [EN] The engine view's replay (B23) and the token it last saw. [CN] 引擎视图的重播（B23）及其上次看到的标记。 */
   private cylRestartHandler?: () => void;
   private cylLastRestartToken: number = 0;
@@ -1214,12 +1220,18 @@ export struct CYLAnimatedItemView {
         this.cylPlaybackDidChange();
       };
       const hold: (lastFrame: boolean) => void = (lastFrame: boolean) => {
-        this.cylHoldProgress = cylAnimatedItemHoldProgress(lastFrame, this.animationRestingProgress);
-        this.cylHoldToken += 1;
+        const wasPlaying: boolean = this.cylPlayState.end();
+        // [EN] A player the host drives stops on its first frame, as iOS. [CN] 宿主驱动的播放器停在第一帧，与 iOS 一致。
+        this.cylHoldProgress = cylAnimatedItemHoldProgress(lastFrame, this.drivesAnimationPlayback ? this.animationRestingProgress : 0);
+        this.cylHoldCounter += 1;
+        this.cylHoldToken = this.cylHoldCounter;
         // [EN] A pass that ended on the still image (`showsImageWhenAnimationEnds`) shows the animation again.
         // [CN] 已在静态图片上结束的一遍播放（`showsImageWhenAnimationEnds`）会重新显示动画。
         this.cylShowsImageAfterEnd = false;
         this.cylUpdateContext();
+        if (wasPlaying && !lastFrame) {
+          this.cylPostAnimationEvent('cyl.animation.didStop');
+        }
       };
       const pause: () => void = () => this.cylApplyPauseEvent(this.cylPause.pauseByHost());
       const resume: () => void = () => this.cylApplyPauseEvent(this.cylPause.resumeByHost());
@@ -1227,6 +1239,11 @@ export struct CYLAnimatedItemView {
     }
     this.cylSetUpCountdown();
     this.cylAnimationDidChange();
+    // [EN] A stop or last-frame asked before the item was on screen. [CN] 条目上屏之前请求的停住或最后一帧。
+    const lastFrameAsked: boolean | undefined = this.controller?.cylReadout.takeHoldRequest();
+    if (lastFrameAsked !== undefined) {
+      this.controller?.cylHold(lastFrameAsked);
+    }
   }
 
   aboutToDisappear(): void {
@@ -1447,6 +1464,11 @@ export struct CYLAnimatedItemView {
     this.animationFailed = false;
     this.controller?.cylReadout.resetAnimation();
     this.cylShowsImageAfterEnd = false;
+    this.cylHoldToken = 0;
+    this.cylPlayState.start(this.isItemSelected && this.drivesAnimationPlayback && !this.showsLastFrameWhenSelected &&
+      this.cylMakesAnimation());
+    // [EN] Before the context: an engine can report a failure while the context is applied. [CN] 放在 context 之前：引擎可能在应用 context 时就报告失败。
+    this.cylNoteInPlace();
     this.cylUpdateContext();
     this.cylDetectColorKind();
     if (this.animationUrl.length > 0 && !CYLAnimatedItemEngines.canPlay(this.animationUrl)) {
@@ -1455,6 +1477,23 @@ export struct CYLAnimatedItemView {
       // [CN] 已知类型缺少引擎（或其库没有为本设备构建）；不属于任何已知类型的文件无法解码。
       this.cylReportResourceMissing(this.animationUrl,
         cylAnimatedItemTypeOf(this.animationUrl).length > 0 ? CYL_RESOURCE_ENGINE_LIBRARY_MISSING : CYL_RESOURCE_DECODE_FAILED);
+    }
+  }
+
+  /**
+   * [EN] The controller's `animationReady` is true as soon as an engine view can be made for the file, as iOS (its view exists),
+   *      unless the file is already known to be missing.
+   * [CN] 只要能为该文件创建引擎视图，控制器的 `animationReady` 就为 true（与 iOS 一致：视图已存在），已知文件缺失时除外。
+   */
+  private cylNoteInPlace(): void {
+    const context = this.getUIContext().getHostContext();
+    if (this.controller === undefined || context === undefined || !this.cylMakesAnimation()) {
+      return;
+    }
+    const source: CYLAnimatedItemSource = CYLAnimatedItemSource.parse(this.animationUrl);
+    if (CYLAnimatedItemEngineViews.hasView(source.type) && !cylAnimatedItemFileKnownMissing(source.path, source.inlineJSON,
+      source.rawFileCandidates, context.resourceManager)) {
+      this.controller.cylReadout.noteInPlace();
     }
   }
 
@@ -1473,6 +1512,19 @@ export struct CYLAnimatedItemView {
    */
   cylPlaybackDidChange(): void {
     const token = this.animationRestartToken + this.cylControllerRestarts;
+    const restarted: boolean = token !== this.cylLastRestartToken;
+    const selectionChanged: boolean = this.isItemSelected !== this.cylLastSelected;
+    // [EN] A restart or a new selection ends a hold. [CN] 重播或新的选中状态结束停住。
+    if (restarted || selectionChanged) {
+      this.cylHoldToken = 0;
+    }
+    if (restarted) {
+      this.cylPlayState.start(this.cylMakesAnimation());
+    } else if (selectionChanged && !this.isItemSelected) {
+      this.cylPlayState.end();
+    } else if (selectionChanged && this.drivesAnimationPlayback && !this.showsLastFrameWhenSelected) {
+      this.cylPlayState.start(this.cylMakesAnimation());
+    }
     if (token !== this.cylLastRestartToken) {
       // [EN] Playing from the start ends the host's pause (iOS `playAnimation()` on a paused item). [CN] 从头播放会结束宿主的暂停（与 iOS 上对已暂停条目调用 `playAnimation()` 相同）。
       this.cylPause.restart();
@@ -1548,6 +1600,7 @@ export struct CYLAnimatedItemView {
     context.onFailed = (reason?: string) => {
       if (url === this.animationUrl) {
         this.animationFailed = true;
+        this.cylPlayState.end();
         this.controller?.cylReadout.noteFailed();
         this.cylReportResourceMissing(url, reason ?? CYL_RESOURCE_DECODE_FAILED);
       }
@@ -1556,6 +1609,7 @@ export struct CYLAnimatedItemView {
       if (url !== this.animationUrl || this.animationLoops) {
         return;
       }
+      this.cylPlayState.end();
       if (this.showsImageWhenAnimationEnds) {
         this.cylShowsImageAfterEnd = true;
       }

@@ -10,8 +10,39 @@
 //      已用 hvigor 编译，并由 `ParityBatch2.test` 在 x86_64 模拟器上验证（就绪与失败的文件、重播次数、倒计时运行、结束与重置）；
 //      重置本身在 Node 上做了单元测试；它在关联时被调用这一点只由源码顺序测试固定（未执行）。
 
+/** [EN] The part of a resource manager that tells whether a rawfile exists. [CN] resourceManager 中用于判断 rawfile 是否存在的部分。 */
+export interface CYLAnimatedItemRawFileProbe {
+  getRawFdSync(path: string): object;
+  closeRawFdSync(path: string): void;
+}
+
+/**
+ * [EN] Whether it is known before any engine runs that the file is not there: not inline JSON, not http(s), and none of the rawfile
+ *      `candidates` opens. Each opened descriptor is closed.
+ * [CN] 在任何引擎运行之前就能确定文件不存在：不是内联 JSON、不是 http(s)，且 rawfile `candidates` 中没有一个能打开。打开的描述符随即关闭。
+ */
+export function cylAnimatedItemFileKnownMissing(path: string, inlineJSON: string | undefined, candidates: string[],
+  reader: CYLAnimatedItemRawFileProbe): boolean {
+  if (inlineJSON !== undefined || /^https?:\/\//i.test(path)) {
+    return false;
+  }
+  for (const name of candidates) {
+    try {
+      reader.getRawFdSync(name);
+      reader.closeRawFdSync(name);
+      return false;
+    } catch (e) {
+      // [EN] Try the next name. [CN] 尝试下一个名称。
+    }
+  }
+  return true;
+}
+
 export class CYLAnimatedItemReadout {
-  /** [EN] The animation file is loaded and ready (`onLoaded`). [CN] 动画文件已加载就绪（`onLoaded`）。 */
+  /**
+   * [EN] The animation is in place, as iOS `animationReady` (a view exists, also while its file still loads), or loaded (`onLoaded`).
+   * [CN] 动画已就位（与 iOS 的 `animationReady` 一致：视图已存在，文件仍在加载时也是），或已加载（`onLoaded`）。
+   */
   animationReady: boolean = false;
   /** [EN] The animation file cannot play (`onFailed`). [CN] 动画文件无法播放（`onFailed`）。 */
   animationFailed: boolean = false;
@@ -21,12 +52,40 @@ export class CYLAnimatedItemReadout {
   countdownState: number = 0;
   /** [EN] Whole seconds left, 0 when not running. [CN] 剩余整秒数，未运行时为 0。 */
   countdownRemainingSeconds: number = 0;
+  /** [EN] An item was attached to the controller at least once. [CN] 控制器至少关联过一次条目。 */
+  attachedOnce: boolean = false;
+  /** [EN] A stop (false) or last-frame (true) asked before any item was attached. [CN] 在关联任何条目之前请求的停住（false）或最后一帧（true）。 */
+  pendingHold?: boolean;
+
+  /** [EN] Remembers the call for the first item; after an attach it is the item's job. [CN] 为第一个条目记住该调用；关联之后由条目处理。 */
+  noteHoldRequest(lastFrame: boolean): void {
+    if (!this.attachedOnce) {
+      this.pendingHold = lastFrame;
+    }
+  }
+
+  /** [EN] A restart asked later replaces a remembered stop. [CN] 之后请求的重播取代记住的停住。 */
+  clearHoldRequest(): void {
+    this.pendingHold = undefined;
+  }
+
+  /** [EN] The remembered call, delivered once. [CN] 记住的调用，只交付一次。 */
+  takeHoldRequest(): boolean | undefined {
+    const lastFrame: boolean | undefined = this.pendingHold;
+    this.pendingHold = undefined;
+    return lastFrame;
+  }
 
   /** [EN] A new file starts over: not ready, not failed, no restarts. [CN] 新文件重新开始：未就绪、未失败、重播次数清零。 */
   resetAnimation(): void {
     this.animationReady = false;
     this.animationFailed = false;
     this.restartCount = 0;
+  }
+
+  /** [EN] The animation is in place and its file may still be loading (iOS: the view exists). [CN] 动画已就位，文件可能仍在加载（iOS：视图已存在）。 */
+  noteInPlace(): void {
+    this.animationReady = true;
   }
 
   /** [EN] The engine reported the file ready. [CN] 引擎报告文件就绪。 */

@@ -1,5 +1,7 @@
 import { CYLLocalizedString } from 'cyl-tab-bar-controller';
-import { CYLAnimatedItemController, CYLAnimatedItemEngines, CYLAnimatedItemStyle, CYLAnimatedItemView } from 'cyl-animated-item';
+import {
+  CYLAnimatedItemAnimationContext, CYLAnimatedItemController, CYLAnimatedItemEngines, CYLAnimatedItemStyle, CYLAnimatedItemView
+} from 'cyl-animated-item';
 
 /**
  * [EN] HarmonyOS parity batch 2: what a parent reads from `CYLAnimatedItemController`: `animationReady`, `animationFailed`,
@@ -30,6 +32,10 @@ export struct ParityBatch2Content {
   private missing: CYLAnimatedItemController = new CYLAnimatedItemController();
   private countdown: CYLAnimatedItemController = new CYLAnimatedItemController();
   private timer: number = -1;
+  /** [EN] `animationReady` / `animationFailed` as first read, in the item's `.onAppear`. [CN] 在条目 `.onAppear` 中第一次读到的 `animationReady` / `animationFailed`。 */
+  @State slowFirst: string = '?';
+  @State missingFirst: string = '?';
+  private slow: CYLAnimatedItemController = new CYLAnimatedItemController();
 
   aboutToAppear(): void {
     CYLAnimatedItemEngines.register('Lottie');
@@ -54,6 +60,12 @@ export struct ParityBatch2Content {
 
   private note(text: string): void {
     this.log = `${text}\n${this.log}`.substring(0, 400);
+  }
+
+  /** [EN] An engine view that never reports loaded, as a file that is still loading. [CN] 从不报告已加载的引擎视图，代表仍在加载的文件。 */
+  @Builder
+  silentAnimation(context: CYLAnimatedItemAnimationContext) {
+    Text('…').fontSize(12).fontColor($r('app.color.cyl_label'))
   }
 
   @Builder
@@ -99,8 +111,24 @@ export struct ParityBatch2Content {
           iconSize: 40, isItemSelected: true, controller: this.missing,
         })
           .id('cyl-p2-missing-item')
+          .onAppear(() => {
+            this.missingFirst = `${this.missing.animationReady}`;
+          })
         this.row({ label: CYLLocalizedString('animationFailed'), value: this.failed, id: 'cyl-p2-failed' })
         this.row({ label: CYLLocalizedString('animationReady (the missing one)'), value: this.missingReady, id: 'cyl-p2-missing-ready' })
+        this.row({ label: 'animationReady, first read (missing)', value: this.missingFirst, id: 'cyl-p2-missing-first' })
+        CYLAnimatedItemView({
+          itemTitle: 'Slow', itemAccessibilityText: 'item whose engine view never reports loaded', image: $r('app.media.startIcon'),
+          animationUrl: 'lottie/green_lottie_tab_home.json', iconSize: 40, isItemSelected: true, controller: this.slow,
+          animationBuilder: (context: CYLAnimatedItemAnimationContext) => {
+            this.silentAnimation(context)
+          },
+        })
+          .id('cyl-p2-slow-item')
+          .onAppear(() => {
+            this.slowFirst = `${this.slow.animationReady} ${this.slow.animationFailed}`;
+          })
+        this.row({ label: 'animationReady animationFailed, first read (still loading)', value: this.slowFirst, id: 'cyl-p2-slow-first' })
 
         this.caption(CYLLocalizedString('countdownState (0 idle, 1 running, 2 finished) / countdownRemainingSeconds'))
         CYLAnimatedItemView({

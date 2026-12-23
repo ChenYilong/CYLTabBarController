@@ -40,7 +40,7 @@ test('the countdown is copied; only a running one has seconds left', () => {
 });
 
 test('the item feeds the readout and the controller exposes it', () => {
-  assert.match(view, /import \{ CYLAnimatedItemReadout \} from '\.\/CYLAnimatedItemReadout'/);
+  assert.match(view, /import \{ CYLAnimatedItemReadout[^}]*\} from '\.\/CYLAnimatedItemReadout'/);
   assert.match(view, /cylReadout: CYLAnimatedItemReadout = new CYLAnimatedItemReadout\(\)/);
   for (const call of ['cylReadout.resetAnimation()', 'cylReadout.noteLoaded()', 'cylReadout.noteFailed()',
     'cylReadout.noteAnimationRestart()', 'cylReadout.noteCountdown(']) {
@@ -90,4 +90,55 @@ test('the view: the controller class implements the target, every default is the
     assert.match(view, new RegExp(`\\n {2}cyl${m}: .+ = cylControllerNo${m};`), `cyl${m} starts as the empty closure`);
   }
   assert.match(view, /\n {2}private cylControllerLink: CYLAnimatedItemControllerLink = new CYLAnimatedItemControllerLink\(\);/);
+});
+
+const { cylAnimatedItemFileKnownMissing: knownMissing } = await import('../src/main/ets/CYLAnimatedItemReadout.ts');
+
+test('animationReady: in place before loaded; a failure and a new file clear it', () => {
+  const r = new R();
+  r.noteInPlace();
+  assert.deepEqual([r.animationReady, r.animationFailed], [true, false]);
+  r.noteFailed();
+  assert.deepEqual([r.animationReady, r.animationFailed], [false, true]);
+  r.resetAnimation();
+  assert.deepEqual([r.animationReady, r.animationFailed], [false, false]);
+});
+
+test('a file is known missing only when it is a rawfile and no candidate opens; opened descriptors are closed', () => {
+  const closed = [];
+  const reader = {
+    getRawFdSync: (name) => { if (name !== 'here.json') { throw new Error('none'); } return {}; },
+    closeRawFdSync: (name) => closed.push(name)
+  };
+  assert.equal(knownMissing('https://example.com/a.json', undefined, ['a.json'], reader), false);
+  assert.equal(knownMissing('', '{"v":1}', [''], reader), false);
+  assert.equal(knownMissing('dir/here.json', undefined, ['dir/here.json', 'here.json'], reader), false);
+  assert.deepEqual(closed, ['here.json']);
+  assert.equal(knownMissing('dir/no.json', undefined, ['dir/no.json', 'no.json'], reader), true);
+});
+
+test('the item notes in place after the reset and before the context', () => {
+  assert.match(view, /this\.controller\?\.cylReadout\.resetAnimation\(\);[\s\S]*?this\.cylNoteInPlace\(\);\s*this\.cylUpdateContext\(\);/);
+  assert.match(view, /CYLAnimatedItemEngineViews\.hasView\(source\.type\) && !cylAnimatedItemFileKnownMissing\(/);
+});
+
+test('a stop asked before the first attach is kept once; a later restart drops it; after an attach nothing is kept', () => {
+  const r = new R();
+  r.noteHoldRequest(false);
+  r.resetAnimation();
+  assert.equal(r.takeHoldRequest(), false);
+  assert.equal(r.takeHoldRequest(), undefined);
+  r.noteHoldRequest(true);
+  r.clearHoldRequest();
+  assert.equal(r.takeHoldRequest(), undefined);
+  r.attachedOnce = true;
+  r.noteHoldRequest(true);
+  assert.equal(r.takeHoldRequest(), undefined);
+});
+
+test('the controller records the calls and the item delivers the kept one after the new file is set up', () => {
+  assert.match(view, /restartAnimation\(\): void \{\s*this\.cylReadout\.clearHoldRequest\(\);/);
+  assert.match(view, /stopAnimation\(\): void \{\s*this\.cylReadout\.noteHoldRequest\(false\);/);
+  assert.match(view, /showAnimationLastFrame\(\): void \{\s*this\.cylReadout\.noteHoldRequest\(true\);/);
+  assert.match(view, /this\.cylAnimationDidChange\(\);\s*\/\/[^\n]*\n\s*const lastFrameAsked[\s\S]*?this\.controller\?\.cylHold\(lastFrameAsked\);/);
 });

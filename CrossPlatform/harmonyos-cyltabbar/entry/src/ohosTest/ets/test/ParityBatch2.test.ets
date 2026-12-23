@@ -40,6 +40,14 @@ export default function parityBatch2Test() {
       done();
     });
 
+    // [EN] Added on 2026-12-24, not run on an emulator yet. [CN] 2026-12-24 添加，尚未在模拟器上运行。
+    it('animationReady is true while the file is still loading', 0, async (done: Function) => {
+      const driver = await cylOpenScreen('testability/pages/ParityBatch2', 'cyl-p2-ready');
+      expect(await cylText(driver, 'cyl-p2-slow-first')).assertEqual('true false');
+      expect(await cylText(driver, 'cyl-p2-missing-first')).assertEqual('false');
+      done();
+    });
+
     it('restartAnimation() raises animationRestartCount by exactly one', 0, async (done: Function) => {
       const driver = await cylOpenScreen('testability/pages/ParityBatch2', 'cyl-p2-ready');
       const before = Number(await cylText(driver, 'cyl-p2-restarts'));

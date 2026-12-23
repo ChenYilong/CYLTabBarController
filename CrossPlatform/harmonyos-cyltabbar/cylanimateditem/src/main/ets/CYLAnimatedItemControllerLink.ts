@@ -74,6 +74,7 @@ export class CYLAnimatedItemControllerLink {
   attachPlayback(controller: CYLAnimatedItemControllerTarget, restart: () => void, hold: (lastFrame: boolean) => void,
     pause: () => void, resume: () => void): void {
     this.controller = controller;
+    controller.cylReadout.attachedOnce = true;
     this.restart = restart;
     this.hold = hold;
     this.pause = pause;

@@ -1,5 +1,10 @@
+import { LengthMetrics } from '@kit.ArkUI';
 import { CYLLocalizedString } from 'cyl-tab-bar-controller';
-import { CYLAnimatedItemController, CYLAnimatedItemEngines, CYLAnimatedItemPlayer, CYLAnimatedItemView } from 'cyl-animated-item';
+import {
+  CYLAnimatedItemAnimationContext, CYLAnimatedItemController, CYLAnimatedItemEngines, CYLAnimatedItemGIF, CYLAnimatedItemPlayer,
+  CYLAnimatedItemSVGA, CYLAnimatedItemView
+} from 'cyl-animated-item';
+import { LifecycleCenter } from 'cyl-utils';
 
 /**
  * [EN] HarmonyOS parity batch 5: `stopAnimation()` and `showAnimationLastFrame()` of `CYLAnimatedItemController`. A selected,
@@ -23,6 +28,149 @@ import { CYLAnimatedItemController, CYLAnimatedItemEngines, CYLAnimatedItemPlaye
  *      标签 `cyl-p5-progress`、`cyl-p5-playing`、`cyl-p5-plain-progress`、`cyl-p5-plain-playing` 与 `cyl-p5-once-ends` 有意携带可由机器解析的英文文字（ohosTest 会解析它）。它们没有标记 `accessibilityLevel('no')`：在模拟器上，UI 驱动把这样标记的标签读成空文字。
  *      由 pages/ParityBatch5（`cylScreen parity-batch-5`）与 ohosTest 的夹具页面显示；`ParityBatch5.test`用 UI 驱动操作它。
  */
+/**
+ * [EN] One probe item of the playback cases added on 2026-12-24, with its own controller and engine player. The page shows one at a time,
+ *      so every show is a new item. Its labels `cyl-p5-<kind>-progress` / `-playing` carry machine-readable English text for the ohosTest.
+ *      The new titles and button labels are plain English test text, not localized.
+ * [CN] 2026-12-24 新增播放用例的一个探测条目，带自己的控制器与引擎播放器。页面一次只显示一个，所以每次显示都是新条目。
+ *      标签 `cyl-p5-<kind>-progress` / `-playing` 是供 ohosTest 读取的英文机器文本。新增的标题与按钮文字是未本地化的英文测试文字。
+ */
+@Component
+struct CYLP5Probe {
+  kind: string = '';
+  url: string = 'lottie/green_lottie_tab_home.json';
+  resting: number = 0;
+  once: boolean = false;
+  hostDriven: boolean = false;
+  /** [EN] 'stop' or 'last': called from the item's own `.onAppear`, before its engine player exists. [CN] 'stop' 或 'last'：在条目自己的 `.onAppear` 中调用，此时引擎播放器尚不存在。 */
+  early: string = '';
+  controller: CYLAnimatedItemController = new CYLAnimatedItemController();
+  @State progress: string = 'no player';
+  @State playing: string = '?';
+  @State loops: boolean = false;
+  private player: CYLAnimatedItemPlayer | undefined = undefined;
+  private timer: number = -1;
+
+  aboutToAppear(): void {
+    this.loops = !this.once;
+    this.timer = setInterval(() => this.poll(), 200);
+  }
+
+  aboutToDisappear(): void {
+    clearInterval(this.timer);
+  }
+
+  private poll(): void {
+    const player = this.player;
+    if (player === undefined) {
+      this.progress = 'no player';
+      this.playing = '?';
+      return;
+    }
+    const value = player.progress;
+    this.progress = value === undefined ? 'none' : value.toFixed(2);
+    this.playing = `${player.isPlaying}`;
+  }
+
+  @Builder
+  press(part: string, label: string, action: () => void) {
+    Button(label).fontSize(12).accessibilityText(`${this.kind}: ${label}`).id(`cyl-p5-${this.kind}-${part}`).onClick(action)
+  }
+
+  build() {
+    Column({ space: 8 }) {
+      CYLAnimatedItemView({
+        itemId: `cyl-p5-${this.kind}`, itemTitle: this.kind, itemAccessibilityText: this.kind, image: $r('app.media.startIcon'),
+        animationUrl: this.url, iconSize: 96, isItemSelected: true, animationLoops: this.loops, animationRestingProgress: this.resting,
+        showsImageWhenAnimationEnds: this.once, drivesAnimationPlayback: !this.hostDriven, controller: this.controller,
+        onAnimationPlayer: (player: CYLAnimatedItemPlayer | undefined) => {
+          this.player = player;
+          if (this.hostDriven && player !== undefined) {
+            player.loops = !this.once;
+            player.play();
+          }
+        },
+      })
+        .id(`cyl-p5-${this.kind}-item`)
+        .onAppear(() => {
+          if (this.early === 'stop') {
+            this.controller.stopAnimation();
+          } else if (this.early === 'last') {
+            this.controller.showAnimationLastFrame();
+          }
+        })
+      Row({ space: 6 }) {
+        this.press('stop', 'Stop', () => this.controller.stopAnimation())
+        this.press('last', 'Last frame', () => this.controller.showAnimationLastFrame())
+        this.press('restart', 'Restart', () => {
+          this.controller.restartAnimation();
+          if (this.hostDriven) {
+            this.player?.play();
+          }
+        })
+      }
+      Row({ space: 6 }) {
+        this.press('loop', 'Loop', () => {
+          this.loops = true;
+        })
+        this.press('player-last', 'Player last', () => this.player?.stopAtProgress(1))
+        this.press('player-stop', 'Player stop', () => this.player?.stopAtProgress(0))
+      }
+      Row({ space: 12 }) {
+        Text(this.progress).fontSize(14).fontColor($r('app.color.cyl_label')).id(`cyl-p5-${this.kind}-progress`)
+        Text(this.playing).fontSize(14).fontColor($r('app.color.cyl_label')).id(`cyl-p5-${this.kind}-playing`)
+      }
+    }
+  }
+}
+
+/**
+ * [EN] A play-once item with its own `animationBuilder` (kind `own`): it reports loaded, then ends its pass 1.5 s later, again after each restart.
+ * [CN] 使用自定义 `animationBuilder` 的只播放一次条目（kind 为 `own`）：先报告已加载，1.5 秒后结束这一遍，每次重播后同样如此。
+ */
+@Component
+struct CYLP5Own {
+  private controller: CYLAnimatedItemController = new CYLAnimatedItemController();
+  private pass: number = -1;
+
+  aboutToDisappear(): void {
+    clearTimeout(this.pass);
+  }
+
+  private run(context: CYLAnimatedItemAnimationContext): void {
+    clearTimeout(this.pass);
+    this.pass = setTimeout(() => context.onEnded(), 1500);
+  }
+
+  @Builder
+  ownAnimation(context: CYLAnimatedItemAnimationContext) {
+    Text('own').fontSize(12).onAppear(() => {
+      context.setRestartHandler(() => this.run(context));
+      context.onLoaded();
+      this.run(context);
+    })
+  }
+
+  build() {
+    Column({ space: 8 }) {
+      CYLAnimatedItemView({
+        itemId: 'cyl-p5-own', itemTitle: 'own', itemAccessibilityText: 'own', image: $r('app.media.startIcon'),
+        animationUrl: 'lottie/green_lottie_tab_home.json', iconSize: 96, isItemSelected: true, showsImageWhenAnimationEnds: true,
+        controller: this.controller,
+        animationBuilder: (context: CYLAnimatedItemAnimationContext) => {
+          this.ownAnimation(context)
+        },
+      })
+        .id('cyl-p5-own-item')
+      Row({ space: 6 }) {
+        Button('Stop').fontSize(12).accessibilityText('own: Stop').id('cyl-p5-own-stop').onClick(() => this.controller.stopAnimation())
+        Button('Last frame').fontSize(12).accessibilityText('own: Last frame').id('cyl-p5-own-last').onClick(() => this.controller.showAnimationLastFrame())
+        Button('Restart').fontSize(12).accessibilityText('own: Restart').id('cyl-p5-own-restart').onClick(() => this.controller.restartAnimation())
+      }
+    }
+  }
+}
+
 @Component
 export struct ParityBatch5Content {
   @State progress: string = 'no player';
@@ -31,6 +179,11 @@ export struct ParityBatch5Content {
   @State plainPlaying: string = '?';
   @State onceEnds: number = 0;
   @State log: string = '';
+  /** [EN] The probe on screen, '' for none. [CN] 屏幕上的探测条目，'' 表示没有。 */
+  @State shown: string = '';
+  /** [EN] `cyl.animation.didStop` posts counted since the page appeared. [CN] 页面出现以来统计到的 `cyl.animation.didStop` 次数。 */
+  @State stops: number = 0;
+  private before: CYLAnimatedItemController = new CYLAnimatedItemController();
   private controller: CYLAnimatedItemController = new CYLAnimatedItemController();
   private player: CYLAnimatedItemPlayer | undefined = undefined;
   private plainController: CYLAnimatedItemController = new CYLAnimatedItemController();
@@ -40,11 +193,34 @@ export struct ParityBatch5Content {
 
   aboutToAppear(): void {
     CYLAnimatedItemEngines.register('Lottie');
+    CYLAnimatedItemGIF.register();
+    CYLAnimatedItemSVGA.register();
+    LifecycleCenter.addCustomCallback<Object>('cyl.animation.didStop', () => {
+      this.stops += 1;
+    }, { key: 'cyl-p5-didstop' });
     this.timer = setInterval(() => this.poll(), 200);
   }
 
   aboutToDisappear(): void {
     clearInterval(this.timer);
+    LifecycleCenter.cancelCallback({ key: 'cyl-p5-didstop' });
+  }
+
+  /** [EN] A new probe of `kind`; `before` gets its call before the item exists. [CN] 显示 `kind` 的新探测条目；`before` 在条目存在之前先收到调用。 */
+  private show(kind: string): void {
+    this.shown = '';
+    setTimeout(() => {
+      if (kind === 'before') {
+        this.before = new CYLAnimatedItemController();
+        this.before.showAnimationLastFrame();
+      }
+      this.shown = kind;
+    }, 100);
+  }
+
+  @Builder
+  choose(kind: string) {
+    Button(kind).fontSize(12).accessibilityText(`show ${kind}`).id(`cyl-p5-show-${kind}`).onClick(() => this.show(kind))
   }
 
   private poll(): void {
@@ -187,6 +363,46 @@ export struct ParityBatch5Content {
         .accessibilityGroup(true)
         .accessibilityText(`${CYLLocalizedString('onAnimationEnd calls')}: ${this.onceEnds}`)
         .width('100%').padding({ left: 16 }).margin({ top: 12 })
+        Text('playback probes, one at a time').fontSize(13).fontColor($r('app.color.cyl_inset_caption')).margin({ top: 16, bottom: 8 })
+        Flex({ wrap: FlexWrap.Wrap, space: { main: LengthMetrics.vp(6), cross: LengthMetrics.vp(6) } }) {
+          this.choose('post')
+          this.choose('host')
+          this.choose('hostonce')
+          this.choose('loop')
+          this.choose('earlystop')
+          this.choose('earlylast')
+          this.choose('before')
+          this.choose('own')
+          this.choose('gif')
+          this.choose('svga')
+        }
+        .width('100%').padding({ left: 16, right: 16 })
+        Row() {
+          Text('didStop posts').fontSize(14).width(170).fontColor($r('app.color.cyl_label'))
+          Text(`${this.stops}`).fontSize(14).fontWeight(FontWeight.Bold).fontColor($r('app.color.cyl_label')).id('cyl-p5-didstop')
+        }
+        .width('100%').padding({ left: 16 }).margin({ top: 12 })
+        if (this.shown === 'post') {
+          CYLP5Probe({ kind: 'post' })
+        } else if (this.shown === 'host') {
+          CYLP5Probe({ kind: 'host', hostDriven: true, resting: 0.5 })
+        } else if (this.shown === 'hostonce') {
+          CYLP5Probe({ kind: 'hostonce', hostDriven: true, once: true })
+        } else if (this.shown === 'loop') {
+          CYLP5Probe({ kind: 'loop', once: true })
+        } else if (this.shown === 'earlystop') {
+          CYLP5Probe({ kind: 'earlystop', early: 'stop', resting: 0.5 })
+        } else if (this.shown === 'earlylast') {
+          CYLP5Probe({ kind: 'earlylast', early: 'last' })
+        } else if (this.shown === 'before') {
+          CYLP5Probe({ kind: 'before', controller: this.before })
+        } else if (this.shown === 'own') {
+          CYLP5Own()
+        } else if (this.shown === 'gif') {
+          CYLP5Probe({ kind: 'gif', url: 'gif/cyl_tab_sample_animated.gif' })
+        } else if (this.shown === 'svga') {
+          CYLP5Probe({ kind: 'svga', url: 'svga/tab_home.svga', resting: 0.5 })
+        }
         // [EN] The page ends with this 500 vp spacer, so no label that a case reads is within the last 500 vp of the scrolled content. [CN] 页面以这个 500 vp 的空白块结束，所以用例读取的标签都不在滚动内容最后的 500 vp 之内。
         Column().width('100%').height(500).accessibilityLevel('no')
       }

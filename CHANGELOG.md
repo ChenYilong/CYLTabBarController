@@ -94,6 +94,21 @@
   - 开始的拖动会结束按下外观（`itemHighlightedBackgroundColor`）。
   - `dragMovesView`（不在 1.101.2 中）：条目以 200 ms ease-in-out 回弹（此前为 250 ms ease-out），该属性在每次移动和结束时读取，因此拖动中切换会生效。
 
+### Changed: HarmonyOS `CYLAnimatedItemView` stop, last frame and `animationReady`, as iOS / 变更：鸿蒙 `CYLAnimatedItemView` 的停止、最后一帧与 `animationReady` 和 iOS 一致
+
+- **[EN]** `stopAnimation()`, `showAnimationLastFrame()` and the controller's `animationReady` are not in the tag 1.101.2; not run on an emulator yet.
+  - The two calls also move a host-driven player (`drivesAnimationPlayback: false`): stop on the first frame, last frame on the last.
+  - A call made before the item is on screen, or before its player is ready, is kept and applied; a restart or a new selection ends it.
+  - Turning `animationLoops` on no longer starts a stopped item again.
+  - `stopAnimation()` posts `cyl.animation.didStop` once when the item was playing.
+  - `animationReady` is true as soon as an engine view can be made for the file, also while it loads; false for a missing rawfile and after a failure.
+- **[CN]** `stopAnimation()`、`showAnimationLastFrame()` 与控制器的 `animationReady` 不在 1.101.2 标签中；尚未在模拟器上运行。
+  - 这两个调用现在也移动宿主驱动的播放器（`drivesAnimationPlayback: false`）：停止停在第一帧，最后一帧停在末帧。
+  - 条目上屏之前或播放器就绪之前的调用会被保留并应用；重播或新的选中状态使其结束。
+  - 开启 `animationLoops` 不再让已停住的条目重新开始。
+  - 条目正在播放时 `stopAnimation()` 发出一次 `cyl.animation.didStop`。
+  - 只要能为该文件创建引擎视图，`animationReady` 就为 true，加载中也是；rawfile 缺失时与失败之后为 false。
+
 ### New: HarmonyOS CYLAnimatedItemView batches 2 to 5 / 新增：HarmonyOS CYLAnimatedItemView 第 2 至 5 批
 
 - **[EN]** HarmonyOS `CYLAnimatedItemView` (`cylanimateditem`), parity batches 2 to 5. This lists the additions of these batches; it is not the complete difference to the tag 1.101.2 (`pauseAnimation()` and `resumeAnimation()` on `CYLAnimatedItemController` are not in that tag either, they are on master since commit `34abb8eca`). New members that are not in the tag 1.101.2 (checked with `git grep` at that tag; for `animationFailed` the grep finds only the internal `@State` of that name in the view, so only the controller getter is new): props `alignment` (`CYLAnimatedItemAlignment.Center` or `.Leading`), `contentInsetTop` / `contentInsetBottom` / `contentInsetLeft` / `contentInsetRight`, `accessoryWidth` / `accessoryHeight`, `iconHidden` and `dragMovesView`; callbacks `shouldBeginDrag` (return `true` to let a drag begin) and `onItemDragEndWithCancel(dx, dy, cancelled)`; on `CYLAnimatedItemController` the methods `stopAnimation()` and `showAnimationLastFrame()` and the read-only getters `animationReady`, `animationFailed`, `animationRestartCount`, `countdownState` and `countdownRemainingSeconds` (the getters of batch 2 were merged earlier as PR 884); the optional fields `holdToken` / `holdProgress` of the exported interface `CYLAnimatedItemPlayback` and the fields of the same names of the exported class `CYLAnimatedItemEngineState`; and the package exports `CYLAnimatedItemAlignment`, `CYLAnimatedItemAlignmentValue` and `CYL_ANIMATED_ITEM_ACCESSORY_DEFAULT_SIDE` (18 vp). Ranges, invalid values, differences from iOS and the status of each member are in `CrossPlatform/harmonyos-cyltabbar/cylanimateditem/README.md` and in rows B38 to B42 of docs/Animated-Item.md; the four behaviour changes of released members are in the entry above.
