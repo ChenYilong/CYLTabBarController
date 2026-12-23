@@ -1,6 +1,10 @@
 {
   "string": [
     {
+      "name": "cyl_l10n_cd39b98c59c7",
+      "value": "「%@」需要登录（issue #19）"
+    },
+    {
       "name": "cyl_l10n_bffed61338ea",
       "value": "%@ CYLTabBarController（HarmonyOS）"
     },
@@ -17,8 +21,56 @@
       "value": "%@，%@"
     },
     {
+      "name": "cyl_l10n_77174367efa2",
+      "value": "%@：在 HarmonyOS 上不适用"
+    },
+    {
+      "name": "cyl_l10n_db4bd5180bce",
+      "value": "%@：索引 %@ 处的 Tab 和页面"
+    },
+    {
+      "name": "cyl_l10n_ad41d14235dc",
+      "value": "%@；endWithCancel %d, %d，cancelled %@"
+    },
+    {
+      "name": "cyl_l10n_85b7fb36068d",
+      "value": "剩余 %d 秒"
+    },
+    {
+      "name": "cyl_l10n_f2661cccba3f",
+      "value": "28 x 28 条目 宽 / 高（px）"
+    },
+    {
+      "name": "cyl_l10n_11c10e292292",
+      "value": "80 x 60 条目 宽 / 高（px）"
+    },
+    {
+      "name": "cyl_l10n_3bace5e10a4d",
+      "value": "模拟控制台发布皮肤和角标；应用在拉取并激活后发生变化（hilog 标签 CYLRemoteConfigDemo）"
+    },
+    {
+      "name": "cyl_l10n_f76391cdec21",
+      "value": "缺失的 GIF、SVGA、PAG、Lottie 和 Rive 文件，以及未知类型：回调与全局监听"
+    },
+    {
+      "name": "cyl_l10n_2772a4c5e4ef",
+      "value": "单色文件使用其状态与颜色模式的内置着色；多色文件保持自身颜色"
+    },
+    {
       "name": "cyl_l10n_0b0ae9062c5a",
       "value": "另一个 context 的 TabBarController，使用方形加号按钮"
+    },
+    {
+      "name": "cyl_l10n_2e02ea728361",
+      "value": "附加图标"
+    },
+    {
+      "name": "cyl_l10n_b4b30fbcfef1",
+      "value": "附加图标 28 x 28"
+    },
+    {
+      "name": "cyl_l10n_520ed92512d9",
+      "value": "附加图标 80 x 60"
     },
     {
       "name": "cyl_l10n_4d3d8ce4d921",
@@ -57,6 +109,10 @@
       "value": "跟随深色模式的边框"
     },
     {
+      "name": "cyl_l10n_2ad9d63b69c4",
+      "value": "下"
+    },
+    {
       "name": "cyl_l10n_b67554192c50",
       "value": "左下角"
     },
@@ -77,6 +133,10 @@
       "value": "呼吸（持续）"
     },
     {
+      "name": "cyl_l10n_a85ef4189ffe",
+      "value": "CYLDetailsViewController（隐藏导航栏）"
+    },
+    {
       "name": "cyl_l10n_8795570ddeef",
       "value": "CYLTabBarItemBackgroundColor / CYLTabBarItemSelectedBackgroundColor"
     },
@@ -93,6 +153,30 @@
       "value": "CYLUtils 弱引用关联对象与查找按钮（issue #535）"
     },
     {
+      "name": "cyl_l10n_37c31b4150ae",
+      "value": "调用 resetCountdown()"
+    },
+    {
+      "name": "cyl_l10n_e49e33fb5463",
+      "value": "调用 restartAnimation()"
+    },
+    {
+      "name": "cyl_l10n_f2489291a197",
+      "value": "调用 showAnimationLastFrame()"
+    },
+    {
+      "name": "cyl_l10n_106a2716cdd7",
+      "value": "调用 startCountdown(5)"
+    },
+    {
+      "name": "cyl_l10n_32079991278a",
+      "value": "调用 stopAnimation()"
+    },
+    {
+      "name": "cyl_l10n_dc5ffc2b7205",
+      "value": "居中"
+    },
+    {
       "name": "cyl_l10n_fa3d06c1b1e9",
       "value": "CYLFlatDesignTabBarItem 不居中显示（系统效果）"
     },
@@ -107,6 +191,14 @@
     {
       "name": "cyl_l10n_f6da70b584ae",
       "value": "配置文件：%@"
+    },
+    {
+      "name": "cyl_l10n_bec51e8131ae",
+      "value": "内容边距"
+    },
+    {
+      "name": "cyl_l10n_f13fc5d66d83",
+      "value": "控制器读数、对齐、边距、附加图标尺寸、图标隐藏、拖动否决、停止与最后一帧"
     },
     {
       "name": "cyl_l10n_158b3b19e868",
@@ -129,6 +221,14 @@
       "value": "深色模式"
     },
     {
+      "name": "cyl_l10n_0ce45eefb283",
+      "value": "默认附加图标"
+    },
+    {
+      "name": "cyl_l10n_b3798b4d0ae9",
+      "value": "默认着色"
+    },
+    {
       "name": "cyl_l10n_b9c74f4cd786",
       "value": "不可用"
     },
@@ -141,8 +241,56 @@
       "value": "点按两次打开"
     },
     {
+      "name": "cyl_l10n_55764e20aada",
+      "value": "双击：%@（%@）"
+    },
+    {
+      "name": "cyl_l10n_e4858945d500",
+      "value": "拖动我"
+    },
+    {
+      "name": "cyl_l10n_1df2c55ec760",
+      "value": "拖动：不否决"
+    },
+    {
+      "name": "cyl_l10n_39c31443f9a8",
+      "value": "拖动：未启用"
+    },
+    {
+      "name": "cyl_l10n_93e8fa2a60f2",
+      "value": "拖动：shouldBeginDrag 返回 false"
+    },
+    {
+      "name": "cyl_l10n_f58fbf4cca17",
+      "value": "拖动：shouldBeginDrag 抛出异常"
+    },
+    {
+      "name": "cyl_l10n_f567a884b989",
+      "value": "拖动：shouldBeginDrag 返回 true"
+    },
+    {
+      "name": "cyl_l10n_484afb8d54ec",
+      "value": "边缘"
+    },
+    {
+      "name": "cyl_l10n_6c9c8521b88d",
+      "value": "边缘条目 宽 / 高（px）"
+    },
+    {
       "name": "cyl_l10n_7e0a1ad9a767",
       "value": "淡入一次"
+    },
+    {
+      "name": "cyl_l10n_4570a22d0dec",
+      "value": "收藏"
+    },
+    {
+      "name": "cyl_l10n_cea22048a266",
+      "value": "扁平条目"
+    },
+    {
+      "name": "cyl_l10n_c64e7e832d2d",
+      "value": "扁平：itemContentHorizontalInset 未设置"
     },
     {
       "name": "cyl_l10n_153407d52fed",
@@ -161,8 +309,68 @@
       "value": "GIF 动图图标"
     },
     {
+      "name": "cyl_l10n_4035f3750bef",
+      "value": "获取验证码"
+    },
+    {
+      "name": "cyl_l10n_835678d37ec7",
+      "value": "鸿蒙对齐第 1 批"
+    },
+    {
+      "name": "cyl_l10n_70117ddf9603",
+      "value": "鸿蒙对齐第 2 批"
+    },
+    {
+      "name": "cyl_l10n_ce376f0f83a7",
+      "value": "鸿蒙对齐第 3 批"
+    },
+    {
+      "name": "cyl_l10n_98720734820f",
+      "value": "鸿蒙对齐第 4 批"
+    },
+    {
+      "name": "cyl_l10n_64c68c9f1564",
+      "value": "鸿蒙对齐第 5 批"
+    },
+    {
+      "name": "cyl_l10n_dfc71eadb93f",
+      "value": "鸿蒙对齐第 2 至 5 批"
+    },
+    {
+      "name": "cyl_l10n_d3616a0a736b",
+      "value": "隐藏"
+    },
+    {
       "name": "cyl_l10n_8cf04a973413",
       "value": "首页"
+    },
+    {
+      "name": "cyl_l10n_d51477dc9bc8",
+      "value": "宿主视图位于被隐藏图标的位置"
+    },
+    {
+      "name": "cyl_l10n_90d087156796",
+      "value": "图标已隐藏"
+    },
+    {
+      "name": "cyl_l10n_7401a8e0f00c",
+      "value": "图标已显示"
+    },
+    {
+      "name": "cyl_l10n_7d74f3b92b19",
+      "value": "条目"
+    },
+    {
+      "name": "cyl_l10n_7af422717fea",
+      "value": "最后一帧"
+    },
+    {
+      "name": "cyl_l10n_2dce4eff1485",
+      "value": "前缘"
+    },
+    {
+      "name": "cyl_l10n_945d5e233cf7",
+      "value": "左"
     },
     {
       "name": "cyl_l10n_d52d30723b2f",
@@ -171,6 +379,14 @@
     {
       "name": "cyl_l10n_1aae3277f8d3",
       "value": "液态玻璃（参考工程）"
+    },
+    {
+      "name": "cyl_l10n_4b896e9a3dde",
+      "value": "液态玻璃条目"
+    },
+    {
+      "name": "cyl_l10n_c3c1379e0a46",
+      "value": "液态玻璃：itemContentHorizontalInset 未设置"
     },
     {
       "name": "cyl_l10n_32f643a9aa26",
@@ -189,6 +405,34 @@
       "value": "长按任意 Tab 或加号按钮"
     },
     {
+      "name": "cyl_l10n_e64b49f61686",
+      "value": "循环播放：关"
+    },
+    {
+      "name": "cyl_l10n_28cb8cb37341",
+      "value": "循环播放：开"
+    },
+    {
+      "name": "cyl_l10n_336ebd54a734",
+      "value": "Lottie"
+    },
+    {
+      "name": "cyl_l10n_6fa22f350f1a",
+      "value": "Lottie 条目"
+    },
+    {
+      "name": "cyl_l10n_3dd15ab45544",
+      "value": "只播放一次的 Lottie 条目"
+    },
+    {
+      "name": "cyl_l10n_0baac688596e",
+      "value": "静止进度为 0.5 的 Lottie 条目"
+    },
+    {
+      "name": "cyl_l10n_f8ec08906064",
+      "value": "没有静止进度的 Lottie 条目"
+    },
+    {
       "name": "cyl_l10n_983696096694",
       "value": "边距"
     },
@@ -197,8 +441,36 @@
       "value": "我的"
     },
     {
+      "name": "cyl_l10n_0cbbe0321e0c",
+      "value": "测量"
+    },
+    {
+      "name": "cyl_l10n_83cd7333d60d",
+      "value": "测量各条目并把数值写入各行"
+    },
+    {
       "name": "cyl_l10n_4c2a8fe7eaf2",
       "value": "消息"
+    },
+    {
+      "name": "cyl_l10n_2aee0be2678e",
+      "value": "缺失"
+    },
+    {
+      "name": "cyl_l10n_d78b81c85e40",
+      "value": "缺失文件的条目"
+    },
+    {
+      "name": "cyl_l10n_d3da97e2d9ae",
+      "value": "更多"
+    },
+    {
+      "name": "cyl_l10n_f52beaaf8a8d",
+      "value": "多色动画图标"
+    },
+    {
+      "name": "cyl_l10n_4da1f92d547e",
+      "value": "多色文件：保持自身颜色"
     },
     {
       "name": "cyl_l10n_24d459a81449",
@@ -217,6 +489,10 @@
       "value": "下一首"
     },
     {
+      "name": "cyl_l10n_960b44c579bc",
+      "value": "常规"
+    },
+    {
       "name": "cyl_l10n_b2ee912b91d6",
       "value": "数字"
     },
@@ -229,6 +505,10 @@
       "value": "好"
     },
     {
+      "name": "cyl_l10n_19d5df954f3e",
+      "value": "点击“好”将选中“message”。"
+    },
+    {
       "name": "cyl_l10n_8a7b0e9c294e",
       "value": "开启：%@；在页面上左右滑动"
     },
@@ -237,8 +517,40 @@
       "value": "开启：%@；新页面从其 Tab 所在一侧滑入"
     },
     {
+      "name": "cyl_l10n_e1a9dc9f2353",
+      "value": "一次"
+    },
+    {
+      "name": "cyl_l10n_de09e540925e",
+      "value": "单色文件：内置着色"
+    },
+    {
+      "name": "cyl_l10n_5745fcaaf4fb",
+      "value": "单色动画图标"
+    },
+    {
+      "name": "cyl_l10n_6fa296e11172",
+      "value": "打开：关"
+    },
+    {
+      "name": "cyl_l10n_920cb18a1e71",
+      "value": "打开：开"
+    },
+    {
       "name": "cyl_l10n_287e78fd65af",
       "value": "其他文字"
+    },
+    {
+      "name": "cyl_l10n_11390d71d5b2",
+      "value": "PAG 动画图标"
+    },
+    {
+      "name": "cyl_l10n_e1f235df9c18",
+      "value": "PAG 文件：原色与着色"
+    },
+    {
+      "name": "cyl_l10n_46e7b75d850f",
+      "value": "缺少 PAG 示例：运行 python3 scripts/fetch-animation-resources.py PAGResources，然后用 scripts/harmonyos-build.sh 构建"
     },
     {
       "name": "cyl_l10n_84432607fd87",
@@ -247,6 +559,14 @@
     {
       "name": "cyl_l10n_105b296a83f9",
       "value": "暂停"
+    },
+    {
+      "name": "cyl_l10n_c03d53b70feb",
+      "value": "照片"
+    },
+    {
+      "name": "cyl_l10n_4cd841320762",
+      "value": "无静止进度"
     },
     {
       "name": "cyl_l10n_de3c731be563",
@@ -259,6 +579,10 @@
     {
       "name": "cyl_l10n_72a245189eaf",
       "value": "PlusButton 点击范围（issue #91）"
+    },
+    {
+      "name": "cyl_l10n_29de5549ea6d",
+      "value": "已点击“发布”（%@）"
     },
     {
       "name": "cyl_l10n_9a1d72fdd764",
@@ -289,6 +613,18 @@
       "value": "Push 一个 TabBarController，其加号按钮图片 2 秒后改变；布局不应移动"
     },
     {
+      "name": "cyl_l10n_7a1a5f3e79fd",
+      "value": "读取"
+    },
+    {
+      "name": "cyl_l10n_a95f3e2c8ee2",
+      "value": "读取倒计时"
+    },
+    {
+      "name": "cyl_l10n_26fccddf2f94",
+      "value": "阅读"
+    },
+    {
       "name": "cyl_l10n_ee38e4d5dd68",
       "value": "红色"
     },
@@ -305,8 +641,40 @@
       "value": "释放 TabBarController（3 秒后）"
     },
     {
+      "name": "cyl_l10n_2b4b497db414",
+      "value": "远程配置（https 模板）"
+    },
+    {
+      "name": "cyl_l10n_8f29fc387452",
+      "value": "远程配置（皮肤演示）"
+    },
+    {
+      "name": "cyl_l10n_544bc7d752ad",
+      "value": "远程配置（应用内模板）"
+    },
+    {
       "name": "cyl_l10n_56e8fac7007d",
       "value": "重新播放"
+    },
+    {
+      "name": "cyl_l10n_1c0b8f236cc7",
+      "value": "重新发送"
+    },
+    {
+      "name": "cyl_l10n_526d688f37a8",
+      "value": "重置"
+    },
+    {
+      "name": "cyl_l10n_51cfbcff36da",
+      "value": "重新播放"
+    },
+    {
+      "name": "cyl_l10n_251f28c83b2b",
+      "value": "静止进度、最后一帧、暂停 / 恢复、倒计时、角标空间、玻璃透明度与堆叠分隔线"
+    },
+    {
+      "name": "cyl_l10n_92b09c7c48c5",
+      "value": "右"
     },
     {
       "name": "cyl_l10n_7aac5e07b16d",
@@ -321,8 +689,20 @@
       "value": "Rive Tab 图标：house.riv（数字输入 Rooms）"
     },
     {
+      "name": "cyl_l10n_7de49365f7bd",
+      "value": "Rive 与 PAG"
+    },
+    {
+      "name": "cyl_l10n_e84e9458d6a6",
+      "value": "Rive 动画图标"
+    },
+    {
       "name": "cyl_l10n_bdd66081cc94",
       "value": "Rive 颜色"
+    },
+    {
+      "name": "cyl_l10n_58be83d00391",
+      "value": "Rive 菜单按钮（menu_button.riv，isOpen）：原色与着色"
     },
     {
       "name": "cyl_l10n_f0c792c049bc",
@@ -353,6 +733,10 @@
       "value": "搜索"
     },
     {
+      "name": "cyl_l10n_91b442d385b5",
+      "value": "选中"
+    },
+    {
       "name": "cyl_l10n_9ae56cc36e81",
       "value": "抖动（持续）"
     },
@@ -363,6 +747,10 @@
     {
       "name": "cyl_l10n_b10d33d5ad4d",
       "value": "抖动，开启“减弱动态效果”时停止"
+    },
+    {
+      "name": "cyl_l10n_9f82518d468b",
+      "value": "商城"
     },
     {
       "name": "cyl_l10n_6cbe015b00fb",
@@ -389,8 +777,20 @@
       "value": "弹簧一次"
     },
     {
+      "name": "cyl_l10n_266389c346f1",
+      "value": "开始 5 秒"
+    },
+    {
+      "name": "cyl_l10n_cddbd3031f6f",
+      "value": "静态"
+    },
+    {
       "name": "cyl_l10n_f1f3db859899",
       "value": "动画结束后显示静态图片"
+    },
+    {
+      "name": "cyl_l10n_11a755d598c0",
+      "value": "停止"
     },
     {
       "name": "cyl_l10n_28cbf33cd2d5",
@@ -445,6 +845,14 @@
       "value": "本页面 Tab 的图片来自应用的 rawfile（即 iOS 的资源 bundle）；再次点击恢复"
     },
     {
+      "name": "cyl_l10n_0bcecd5c01ec",
+      "value": "菜单按钮（menu_button.riv，isOpen）的循环开与关，以及 PAG 文件的原色与着色"
+    },
+    {
+      "name": "cyl_l10n_48740e1a57dd",
+      "value": "显示此页面时导航栏被隐藏"
+    },
+    {
       "name": "cyl_l10n_2e6d648945c0",
       "value": "加号按钮超出 TabBar；超出部分也能响应（红色显示）"
     },
@@ -453,12 +861,156 @@
       "value": "「我的」需要登录（issue #19）；点击切换"
     },
     {
+      "name": "cyl_l10n_a4ffdcf0dc1f",
+      "value": "上"
+    },
+    {
       "name": "cyl_l10n_a4d0d101d6a3",
       "value": "左上角"
     },
     {
+      "name": "cyl_l10n_0c008dad7670",
+      "value": "纵向居中"
+    },
+    {
+      "name": "cyl_l10n_fbb0748ff96f",
+      "value": "纵向前缘"
+    },
+    {
+      "name": "cyl_l10n_61c3f77a300a",
+      "value": "否决：关"
+    },
+    {
+      "name": "cyl_l10n_b3b24a4aa597",
+      "value": "否决：开"
+    },
+    {
+      "name": "cyl_l10n_34e2d1989a1d",
+      "value": "视频"
+    },
+    {
+      "name": "cyl_l10n_c44b7c4d0973",
+      "value": "弱引用：%@"
+    },
+    {
+      "name": "cyl_l10n_c6d27d953da9",
+      "value": "第二个没有静止进度（静止 0）的条目，以速度 1 循环播放"
+    },
+    {
+      "name": "cyl_l10n_807b47d2ae75",
+      "value": "第三个条目：只播放一次，动画结束时显示图片"
+    },
+    {
+      "name": "cyl_l10n_b09bf821b296",
+      "value": "附加图标 18"
+    },
+    {
+      "name": "cyl_l10n_c29104d1b891",
+      "value": "附加图标 28"
+    },
+    {
+      "name": "cyl_l10n_4c99d1f5c851",
+      "value": "附加图标 80 x 60、28 x 28 和默认 18 x 18；附加图标框至少为 44 x 44（sizesToContent）"
+    },
+    {
+      "name": "cyl_l10n_a5aeac0a37c8",
+      "value": "附加图标的图片 80 x 60、28 x 28、默认，以及默认框：宽 高（px）"
+    },
+    {
+      "name": "cyl_l10n_89b2b85bfca8",
+      "value": "alignment：Center（默认）/ Leading，条目宽 260 vp"
+    },
+    {
+      "name": "cyl_l10n_02b6db899162",
+      "value": "animationFailed"
+    },
+    {
+      "name": "cyl_l10n_d22e1b726413",
+      "value": "animationFailed（不存在的文件）"
+    },
+    {
+      "name": "cyl_l10n_b8ce50b4c8ab",
+      "value": "animationFailed（已加载的文件）"
+    },
+    {
+      "name": "cyl_l10n_55c9c39c1c87",
+      "value": "animationReady"
+    },
+    {
+      "name": "cyl_l10n_94dd28bea874",
+      "value": "animationReady（缺失的文件）"
+    },
+    {
+      "name": "cyl_l10n_1e9cd08e520f",
+      "value": "animationReady / animationRestartCount（Lottie 文件，controller.restartAnimation()）"
+    },
+    {
+      "name": "cyl_l10n_8ed7f7c523e0",
+      "value": "animationRestartCount"
+    },
+    {
       "name": "cyl_l10n_e38d6ac40a62",
       "value": "applyColors：数据绑定 .riv 的视图模型颜色属性"
+    },
+    {
+      "name": "cyl_l10n_b58520050854",
+      "value": "第 2 批：controller.animationReady / animationFailed / animationRestartCount"
+    },
+    {
+      "name": "cyl_l10n_6845422f8c5e",
+      "value": "第 2 批：controller.countdownState / countdownRemainingSeconds（0 待机，1 运行中，2 已结束）"
+    },
+    {
+      "name": "cyl_l10n_872e1620bf8d",
+      "value": "第 3 批：附加图标 18（默认）/ 28 x 28"
+    },
+    {
+      "name": "cyl_l10n_fabbd3f8e3c2",
+      "value": "第 3 批：300 vp 宽容器中的 alignment Center / Leading"
+    },
+    {
+      "name": "cyl_l10n_0fcd03cedbfc",
+      "value": "第 3 批：contentInset 为 0 / 上 8、左 16"
+    },
+    {
+      "name": "cyl_l10n_1f4cf7f6422c",
+      "value": "第 3 批：iconHidden false / true（标题保留）"
+    },
+    {
+      "name": "cyl_l10n_61e5fa25d8de",
+      "value": "第 5 批：stopAnimation（第一帧）/ showAnimationLastFrame / restartAnimation（播放）"
+    },
+    {
+      "name": "cyl_l10n_d9c55b52f38e",
+      "value": "第 3 和第 4 批：dragMovesView、shouldBeginDrag、onItemDragEndWithCancel"
+    },
+    {
+      "name": "cyl_l10n_b5bd49979f25",
+      "value": "contentInset 上 40、下 20、左 8、右 12 与无 contentInset 对比（sizesToContent，相同标题）"
+    },
+    {
+      "name": "cyl_l10n_0a172b8d29d6",
+      "value": "对照：标题最大位移（px）"
+    },
+    {
+      "name": "cyl_l10n_fae2e3eb487c",
+      "value": "对照：最后报告的 dx（vp）"
+    },
+    {
+      "name": "cyl_l10n_bd5db79767fb",
+      "value": "对照：拖动开始时的标题左边缘（px）"
+    },
+    {
+      "name": "cyl_l10n_84f65e5aace4",
+      "value": "countdownRemainingSeconds"
+    },
+    {
+      "name": "cyl_l10n_697304097b08",
+      "value": "countdownState"
+    },
+    {
+      "name": "cyl_l10n_f9e724cd2c72",
+      "value": "countdownState（0 待机，1 运行中，2 已结束）/ countdownRemainingSeconds"
     },
     {
       "name": "cyl_l10n_2306a585ae00",
@@ -509,12 +1061,164 @@
       "value": "dealloc 回调已执行：%d / %d (%@)"
     },
     {
+      "name": "cyl_l10n_b0b02633ca52",
+      "value": "默认条目 宽 / 高（px）"
+    },
+    {
+      "name": "cyl_l10n_4401592e8970",
+      "value": "拖动否决与取消结束"
+    },
+    {
+      "name": "cyl_l10n_22bc72eccb53",
+      "value": "dragMovesView 为 false（对照）：条目报告拖动但不移动"
+    },
+    {
+      "name": "cyl_l10n_8dc15683ebc8",
+      "value": "dragMovesView 为 true 但 isDragEnabled 为 false：不会开始拖动"
+    },
+    {
+      "name": "cyl_l10n_9711f8bd180a",
+      "value": "dragMovesView：向右拖动条目；它跟随手指并在松手后弹回"
+    },
+    {
+      "name": "cyl_l10n_83e5bb1d485f",
+      "value": "已结束的拖动"
+    },
+    {
+      "name": "cyl_l10n_ad69929fa7fd",
+      "value": "结束 %d, %d"
+    },
+    {
       "name": "cyl_l10n_4abddd944c2e",
       "value": "harmonyos-liquid-glass-tabbar：页签胶囊、搜索球与音乐条悬浮在彩色内容之上；滚动即可缩小"
     },
     {
+      "name": "cyl_l10n_662f707d5491",
+      "value": "已隐藏"
+    },
+    {
+      "name": "cyl_l10n_e2b2f1199499",
+      "value": "隐藏时 宽 / 高（px）"
+    },
+    {
+      "name": "cyl_l10n_af1d8213f4a2",
+      "value": "保持"
+    },
+    {
+      "name": "cyl_l10n_baec6461b0d6",
+      "value": "图标"
+    },
+    {
+      "name": "cyl_l10n_389dc5181e59",
+      "value": "iconHidden true 与 false 对比（图标 32 vp，sizesToContent）"
+    },
+    {
+      "name": "cyl_l10n_5b949ba41c6e",
+      "value": "边距 0"
+    },
+    {
+      "name": "cyl_l10n_6ee06da4849b",
+      "value": "边距 8 / 16"
+    },
+    {
+      "name": "cyl_l10n_b0902bd78126",
+      "value": "有边距的条目，然后是无边距的同样条目：宽 高（px）"
+    },
+    {
+      "name": "cyl_l10n_963dec1bf61f",
+      "value": "有边距 宽 / 高（px）"
+    },
+    {
+      "name": "cyl_l10n_324025a89515",
+      "value": "itemContentHorizontalInset 未设置：扁平和液态玻璃条目，常规与选中状态"
+    },
+    {
+      "name": "cyl_l10n_c5d082be4321",
+      "value": "观察到的标题最大位移（px）"
+    },
+    {
+      "name": "cyl_l10n_4709bafcadbc",
+      "value": "最后报告的 dx（vp）"
+    },
+    {
+      "name": "cyl_l10n_b23cfde24bbb",
+      "value": "布局属性 alignment、内容边距、附加图标尺寸、图标隐藏、拖动移动视图"
+    },
+    {
+      "name": "cyl_l10n_dc1d71bbb5c4",
+      "value": "日志"
+    },
+    {
+      "name": "cyl_l10n_7eb3ed130ccf",
+      "value": "移动 %d, %d"
+    },
+    {
+      "name": "cyl_l10n_e366b80e6a3b",
+      "value": "尚未拖动"
+    },
+    {
+      "name": "cyl_l10n_007ef4f1459a",
+      "value": "没有 shouldBeginDrag：拖动开始"
+    },
+    {
+      "name": "cyl_l10n_ab092a2fbb46",
+      "value": "尚未读取"
+    },
+    {
       "name": "cyl_l10n_3b4e07b5542e",
       "value": "numberInput=Rooms：每次选中或再次点击时 Rooms 变为下一个值（3、4、5、6）"
+    },
+    {
+      "name": "cyl_l10n_47a695466e49",
+      "value": "onAnimationEnd 的调用次数"
+    },
+    {
+      "name": "cyl_l10n_6af66fab7dbc",
+      "value": "每个条目只设一个边距，其余为 0：上 40、下 40、左 20、右 20（该侧的间距大于对侧）"
+    },
+    {
+      "name": "cyl_l10n_396d0b4182a1",
+      "value": "控制器上父组件可读取的条目状态"
+    },
+    {
+      "name": "cyl_l10n_ac7938d40cfc",
+      "value": "原色"
+    },
+    {
+      "name": "cyl_l10n_c48e290de200",
+      "value": "无静止进度的条目 player.isPlaying"
+    },
+    {
+      "name": "cyl_l10n_3519bb8119c4",
+      "value": "无静止进度的条目 player.progress"
+    },
+    {
+      "name": "cyl_l10n_1d1283a42277",
+      "value": "无边距 宽 / 高（px）"
+    },
+    {
+      "name": "cyl_l10n_636ceb20a87b",
+      "value": "player.isPlaying"
+    },
+    {
+      "name": "cyl_l10n_c82d39dfd600",
+      "value": "player.progress"
+    },
+    {
+      "name": "cyl_l10n_700cc7f1544e",
+      "value": "读数"
+    },
+    {
+      "name": "cyl_l10n_625df57908d0",
+      "value": "就绪 %@，失败 %@，重新播放 %d 次"
+    },
+    {
+      "name": "cyl_l10n_5ecd2945118d",
+      "value": "已选中、循环播放的 Lottie 条目，animationRestingProgress 为 0.5"
+    },
+    {
+      "name": "cyl_l10n_621a11e6aa17",
+      "value": "已选中：%@"
     },
     {
       "name": "cyl_l10n_f3f4ecf4a4a6",
@@ -525,12 +1229,52 @@
       "value": "selectedIndex 与加号按钮（issue #515）"
     },
     {
+      "name": "cyl_l10n_720470c4e021",
+      "value": "shouldBeginDrag 返回 false：拖动被阻止"
+    },
+    {
+      "name": "cyl_l10n_d247c4c7dff7",
+      "value": "shouldBeginDrag 返回 true：拖动开始"
+    },
+    {
+      "name": "cyl_l10n_eab5d809e07b",
+      "value": "shouldBeginDrag 抛出异常：拖动被阻止"
+    },
+    {
+      "name": "cyl_l10n_c15c45f2f8db",
+      "value": "显示时 宽 / 高（px）"
+    },
+    {
       "name": "cyl_l10n_30be5f67de2b",
       "value": "showsImageWhenAnimationEnds：只播放一次的 Lottie 图标，结束后显示静态图片"
     },
     {
+      "name": "cyl_l10n_969322a8f9d8",
+      "value": "下方 iconHidden 条目的尺寸"
+    },
+    {
+      "name": "cyl_l10n_57609997e4fb",
+      "value": "source=BundledTemplate，无网络；结果行在 hilog 中"
+    },
+    {
+      "name": "cyl_l10n_afa6a6e88951",
+      "value": "source=TemplateUrl：raw.githubusercontent.com，分支 feat/firebase-remote-config"
+    },
+    {
       "name": "cyl_l10n_2de6d572f86b",
       "value": "standardAppearance 主题（液态玻璃与扁平样式共用）"
+    },
+    {
+      "name": "cyl_l10n_ea2b2676c28c",
+      "value": "开始"
+    },
+    {
+      "name": "cyl_l10n_b32dc765f87f",
+      "value": "状态 %d，剩余 %d"
+    },
+    {
+      "name": "cyl_l10n_93d5c9f6511d",
+      "value": "stopAnimation 与 showAnimationLastFrame"
     },
     {
       "name": "cyl_l10n_c4376b477be8",
@@ -543,6 +1287,58 @@
     {
       "name": "cyl_l10n_a797e7328b1f",
       "value": "销毁：%d 秒后释放"
+    },
+    {
+      "name": "cyl_l10n_3b24f32421d6",
+      "value": "同样的四个边距作用于各自的标题：到每条边的间距各不相同（左 / 右 / 上 / 下）"
+    },
+    {
+      "name": "cyl_l10n_d0cc070b9d9e",
+      "value": "本页给条目设置的值（vp）：条目宽度、边距上 / 下 / 左 / 右、附加图标宽 / 高 / 小、单侧边距上 / 左"
+    },
+    {
+      "name": "cyl_l10n_5b912b882efd",
+      "value": "计时 -"
+    },
+    {
+      "name": "cyl_l10n_d3c807baa15c",
+      "value": "着色 #34C759FF"
+    },
+    {
+      "name": "cyl_l10n_1024c6e58e88",
+      "value": "着色 #FF3B30FF"
+    },
+    {
+      "name": "cyl_l10n_39ce5c8d19a4",
+      "value": "标题间距 左 / 右 / 上 / 下（px）"
+    },
+    {
+      "name": "cyl_l10n_d20deb1c9dfb",
+      "value": "标题间距 左 / 右，居中条目（px）"
+    },
+    {
+      "name": "cyl_l10n_371659f49838",
+      "value": "标题左边缘 / 宽度 / 条目宽度，纵向居中条目（px）"
+    },
+    {
+      "name": "cyl_l10n_223216466552",
+      "value": "标题左边缘 / 宽度 / 条目宽度，纵向前缘条目（px）"
+    },
+    {
+      "name": "cyl_l10n_4e9214e6c854",
+      "value": "居中条目的标题左边缘（px）"
+    },
+    {
+      "name": "cyl_l10n_b4bfca9e3e03",
+      "value": "前缘条目的标题左边缘（px）"
+    },
+    {
+      "name": "cyl_l10n_943e781d3094",
+      "value": "结束后标题位移（px）"
+    },
+    {
+      "name": "cyl_l10n_df35d4fea551",
+      "value": "纵向布局，alignment Center / Leading，条目宽 260 vp：内容组保持垂直居中，Leading 把它移到前缘"
     },
     {
       "name": "cyl_l10n_2a0608059131",
@@ -911,6 +1707,14 @@
     {
       "name": "cyl_l10n_402d19e50fff",
       "value": "登录"
+    },
+    {
+      "name": "cyl_l10n_ad4527b142ed",
+      "value": "登录状态：已登录"
+    },
+    {
+      "name": "cyl_l10n_e1a9ac04945a",
+      "value": "登录状态：未登录"
     },
     {
       "name": "cyl_l10n_833152116634",

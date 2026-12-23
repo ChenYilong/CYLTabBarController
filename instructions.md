@@ -61,9 +61,12 @@ Organized by tag (tag: `instructions`): each heading has its tag and a summary; 
 - Owner's two plans for arm64-only tests (added 2026-11-22): Plan 1, x86_64 builds of the Rive and PAG libraries from
   GitHub inside `cylanimateditem`, guarded by the device architecture, compile and no crash first, behind a debug build
   option until verified (removing it needs the owner's approval); Plan 2, if it fails, the macOS (arm64) session tests.
-- Plan 1 status (2026-11-22): Rive done behind the debug guard (the debug engine kit in
+- Plan 1 status (2026-11-22, superseded by the 2026-11-23 line below): Rive done behind the debug guard (the debug engine kit in
   `cylanimateditem/x86_64-debug-engines/`, `CYLAnimatedItemEngines.loadX86_64DebugEngines`); PAG done the same way
   (`x86_64-debug-engines/pag`, libpag 4.4.31); the debug guard stays until the owner approves removing it.
+- Plan 1 status (2026-11-23): the debug-build guard was removed with the owner's approval (commit 51f0a31d8);
+  `CYLAnimatedItemEngines.loadX86_64DebugEngines` reads the marker in debug and release builds; the marker rawfile
+  `cyl_x86_64_debug_engines.json` and the device's x86_64 ABI remain the guards (`cylanimateditem/README.md` section 5).
 - Full text: [docs/instructions/windows-harmonyos.md](docs/instructions/windows-harmonyos.md), "From instructions.md".
 
 ## Git (tag: `git`)

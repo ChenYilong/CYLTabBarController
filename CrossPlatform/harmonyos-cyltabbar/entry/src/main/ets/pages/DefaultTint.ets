@@ -53,7 +53,7 @@ struct DefaultTint {
     }
     .layoutWeight(1)
     .accessibilityGroup(true)
-    .accessibilityText(caption)
+    .accessibilityText(`${url.indexOf('multi') >= 0 ? CYLLocalizedString('Multi-color animated icon') : CYLLocalizedString('One-color animated icon')}, ${caption}`)
   }
 
   build() {
@@ -61,8 +61,10 @@ struct DefaultTint {
       Row() {
         Text('‹ ' + CYLLocalizedString('Back'))
           .fontSize(16)
-          .fontColor('#007AFF')
+          .fontColor($r('app.color.cyl_back_link'))
           .id('cyl-back')
+          .accessibilityGroup(true)
+          .accessibilityText(CYLLocalizedString('Back'))
           .onClick(() => this.getUIContext().getRouter().back())
         Text(CYLLocalizedString('Default tint'))
           .fontSize(17)
@@ -81,8 +83,8 @@ struct DefaultTint {
         .fontColor('#8A8A8E')
         .margin({ top: 24, bottom: 12 })
       Row() {
-        this.item('cyl-default-tint-one-normal', 'lottie/default_tint_one_color.json', false, CYLLocalizedString('normal'))
-        this.item('cyl-default-tint-one-selected', 'lottie/default_tint_one_color.json', true, CYLLocalizedString('selected'))
+        this.item('cyl-default-tint-one-normal', 'lottie/default_tint_one_color.json', false, CYLLocalizedString('Normal'))
+        this.item('cyl-default-tint-one-selected', 'lottie/default_tint_one_color.json', true, CYLLocalizedString('Selected'))
       }
       .width('100%')
 
@@ -91,8 +93,8 @@ struct DefaultTint {
         .fontColor('#8A8A8E')
         .margin({ top: 32, bottom: 12 })
       Row() {
-        this.item('cyl-default-tint-multi-normal', 'lottie/default_tint_multi_color.json', false, CYLLocalizedString('normal'))
-        this.item('cyl-default-tint-multi-selected', 'lottie/default_tint_multi_color.json', true, CYLLocalizedString('selected'))
+        this.item('cyl-default-tint-multi-normal', 'lottie/default_tint_multi_color.json', false, CYLLocalizedString('Normal'))
+        this.item('cyl-default-tint-multi-selected', 'lottie/default_tint_multi_color.json', true, CYLLocalizedString('Selected'))
       }
       .width('100%')
     }

@@ -27,7 +27,7 @@ struct ContentInset {
     }
     .layoutWeight(1)
     .accessibilityGroup(true)
-    .accessibilityText(label)
+    .accessibilityText(`${style === CYLAnimatedItemBackgroundStyle.flat ? CYLLocalizedString('Flat item') : CYLLocalizedString('Liquid Glass item')}, ${label}`)
   }
 
   build() {
@@ -35,8 +35,10 @@ struct ContentInset {
       Row() {
         Text('‹ ' + CYLLocalizedString('Back'))
           .fontSize(16)
-          .fontColor('#007AFF')
+          .fontColor($r('app.color.cyl_back_link'))
           .id('cyl-back')
+          .accessibilityGroup(true)
+          .accessibilityText(CYLLocalizedString('Back'))
           .onClick(() => this.getUIContext().getRouter().back())
         Text(CYLLocalizedString('Content inset'))
           .fontSize(17)

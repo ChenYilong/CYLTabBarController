@@ -13,6 +13,10 @@
       "value": "#FFFFFF"
     },
     {
+      "name": "cyl_back_link",
+      "value": "#007AFF"
+    },
+    {
       "name": "cyl_bar_background",
       "value": "#121212"
     },
