@@ -226,6 +226,7 @@ export default function parityBatch4Test() {
     it('control: a vertical swipe on an item whose drag begins does not scroll the parent Scroll', 0, async (done: Function) => {
       const swipe = await cylSwipeUpFrom(await cylFreshPage(), 'allow');
       cylExpect('allowed: the drag starts', cylGrew(swipe.before, swipe.after, 'starts') === 1, `starts grew by ${cylGrew(swipe.before, swipe.after, 'starts')}`);
+      cylExpect('allowed: the drag moves', cylGrew(swipe.before, swipe.after, 'moves') >= 1, `moves grew by ${cylGrew(swipe.before, swipe.after, 'moves')}`);
       cylExpect('allowed: the page stays', Math.abs(swipe.up) <= 10, `the label went up ${swipe.up} px`);
       done();
     });

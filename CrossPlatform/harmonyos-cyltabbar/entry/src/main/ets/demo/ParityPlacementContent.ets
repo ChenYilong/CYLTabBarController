@@ -183,6 +183,13 @@ export struct ParityPlacementContent {
       .padding(20)
       .id('cyl-pp-c-badge-off-box')
     }
+    // [EN] The same badge without an accessory, to compare the red pixels; another padding than the two boxes above.
+    // [CN] 没有附件的同一角标，用于比较红色像素；内边距与上面两个容器不同。
+    Column() {
+      CYLAnimatedItemView({ itemId: 'cyl-pp-c-badge-only', image: $r('app.media.home_highlight'), iconSize: 32, sizesToContent: true, badgeValue: '7' })
+    }
+    .padding(18)
+    .id('cyl-pp-c-badge-only-box')
     // [EN] Bare, a 32 vp icon and a TopTrailing accessory: as large as the icon, in a column 260 wide. [CN] `isBare`、32 vp 图标与 TopTrailing 附件：在 260 宽的列中与图标一样大。
     Column() {
       CYLAnimatedItemView({

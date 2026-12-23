@@ -85,7 +85,7 @@ export default function cylAnimatedItemStackTapsTest() {
 
     it('removing the background action while the stack is on screen hands the taps to the host row', 0, async (done: Function) => {
       const driver = await cylOpenStack('cyl-st-on');
-      await cylClick(driver, 'cyl-st-off-none');
+      await cylClick(driver, 'cyl-st-on-none');
       await driver.delayMs(300);
       await cylExpectGrowth(driver, 'empty space after the change', () => cylTapEmpty(driver), 0, 0, 1);
       done();

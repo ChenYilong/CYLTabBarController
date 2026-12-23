@@ -626,7 +626,9 @@ export default function parityBatch3Test() {
       expect(await cylWaitText(driver, 'cyl-pp-taps', 'accessory 3, item 0', 2000)).assertEqual('accessory 3, item 0');
       const shown = await cylBoxShot(driver, 'cyl-pp-c-badge-box');
       const hidden = await cylBoxShot(driver, 'cyl-pp-c-badge-off-box');
-      expect(shown.red > 0).assertTrue();
+      const alone = await cylBoxShot(driver, 'cyl-pp-c-badge-only-box');
+      cylExpect('the accessory does not cover the badge', alone.red > 0 && shown.red >= alone.red * 0.9,
+        `${shown.red} red pixels, ${alone.red} without the accessory`);
       expect(hidden.red).assertEqual(0);
       done();
     });
