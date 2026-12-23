@@ -12,7 +12,7 @@ const clear = (timer) => { if (timer) { clearTimeout(timer); } };
 
 // [EN] The identifier of the finger a touch event is about (the first of `changedTouches`, else of `touches`), undefined when the event has none. [CN] 触摸事件所说的那根手指的标识（`changedTouches` 的第一项，否则 `touches` 的第一项），事件没有时为 undefined。
 const touchId = (event) => {
-  const touch = event && ((event.changedTouches && event.changedTouches[0]) || (event.touches && event.touches[0]));
+  const touch = event?.changedTouches?.[0] || event?.touches?.[0];
   return touch ? touch.identifier : undefined;
 };
 

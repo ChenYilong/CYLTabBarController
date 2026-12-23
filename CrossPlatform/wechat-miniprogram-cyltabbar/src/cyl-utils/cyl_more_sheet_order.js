@@ -97,7 +97,13 @@ function rows(order, slots, locked) {
     if (index === bar) {
       list.push('split');
     }
-    list.push(`${index < pinned ? 'locked' : index < bar ? 'bar' : 'folded'}:${id}`);
+    let zone = 'folded';
+    if (index < pinned) {
+      zone = 'locked';
+    } else if (index < bar) {
+      zone = 'bar';
+    }
+    list.push(`${zone}:${id}`);
   });
   return list;
 }
@@ -199,8 +205,8 @@ function moreBadge(order, slots, badges) {
     if (badge === undefined || badge === null) {
       return;
     }
-    if (/^[0-9]+$/.test(badge)) {
-      const count = parseInt(badge, 10);
+    if (/^\d+$/.test(badge)) {
+      const count = Number.parseInt(badge, 10);
       if (count > 0) {
         sum += count;
         any = true;
@@ -210,7 +216,10 @@ function moreBadge(order, slots, badges) {
       any = true;
     }
   });
-  return !any ? { kind: 'none' } : dot ? { kind: 'dot' } : { kind: 'number', value: sum };
+  if (!any) {
+    return { kind: 'none' };
+  }
+  return dot ? { kind: 'dot' } : { kind: 'number', value: sum };
 }
 
 module.exports = {

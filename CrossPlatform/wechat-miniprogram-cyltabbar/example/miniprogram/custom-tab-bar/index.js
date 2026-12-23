@@ -194,7 +194,7 @@ Component({
     cyl_switchTab(pageIdentifier) {
       wx.switchTab({
         url: `/${cylPagePath(pageIdentifier)}`,
-        fail: (error) => wx.showToast({ title: String((error && error.errMsg) || error), icon: 'none' }),
+        fail: (error) => wx.showToast({ title: String(error?.errMsg || error), icon: 'none' }),
       });
     },
 
@@ -300,7 +300,7 @@ Component({
       const detail = event.detail;
       // [EN] A native `longpress` bubbling from a slot has no `identifier` (undefined); More's is an empty string, so it is no falsy test. More shows its title.
       // [CN] 从槽位冒泡的原生 `longpress` 没有 `identifier`（undefined）；More 的是空字符串，所以不能用假值判断。More 显示其标题。
-      if (getApp().globalData.cylTabBarState.longPressEnabled && detail && detail.identifier !== undefined) {
+      if (getApp().globalData.cylTabBarState.longPressEnabled && detail?.identifier !== undefined) {
         wx.showToast({ title: String(detail.isMore ? detail.title : detail.identifier), icon: 'none' });
       }
     },

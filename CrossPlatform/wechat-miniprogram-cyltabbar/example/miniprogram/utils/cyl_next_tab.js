@@ -38,10 +38,14 @@ function cylDemoSelection(slots, selectedIndex) {
   const tabs = cylTabsInOrder(slots)
   const current = tabs.findIndex((tab) => tab.selected)
   const plus = slots.find((slot) => slot.isPlusButton && slot.selected)
+  let plusTitle = '-'
+  if (plus) {
+    plusTitle = cylSlotText(plus)
+  }
   return {
     selectedIndex: selectedIndex < 0 ? '-' : selectedIndex,
     indexWithoutPlus: current < 0 ? '-' : current,
-    title: current >= 0 ? tabs[current].title : (plus ? cylSlotText(plus) : '-'),
+    title: current >= 0 ? tabs[current].title : plusTitle,
   }
 }
 

@@ -93,11 +93,11 @@ Component({
      */
     cylSync() {
       const { open, anchor, metrics, items } = this.data;
-      const placed = open && anchor && metrics && items && items.length ? this.cylPlace() : null;
+      const placed = open && anchor && metrics && items?.length ? this.cylPlace() : null;
       if (placed) {
         clearTimeout(this.cylCloseTimer);
         this.setData(placed);
-      } else if (open && anchor && metrics && items && items.length) {
+      } else if (open && anchor && metrics && items?.length) {
         // [EN] No room at all (a bar at the top): no card opens; the owner is told so it drops its open state. [CN] 完全没有空间（TabBar 在顶部）：不打开卡片，并通知所有者放弃打开状态。
         this.triggerEvent('close', {});
       } else if (this.data.mounted && !this.data.closing) {
@@ -161,7 +161,12 @@ Component({
     cylRow(item, theme) {
       const isCreate = item.kind === 'create';
       const unread = Boolean(item.showsUnreadDot) || Number(item.count) > 0;
-      const accessory = isCreate ? 'none' : item.checked ? 'check' : unread ? 'dot' : 'none';
+      let accessory = 'none';
+      if (!isCreate && item.checked) {
+        accessory = 'check';
+      } else if (!isCreate && unread) {
+        accessory = 'dot';
+      }
       return {
         key: item.key,
         title: item.title || '',
@@ -202,7 +207,7 @@ Component({
       }
       const key = event.currentTarget.dataset.key;
       const row = this.data.rows.find((candidate) => candidate.key === key);
-      if (row && row.enabled) {
+      if (row?.enabled) {
         this.triggerEvent('choose', { key });
       }
     },
@@ -212,7 +217,7 @@ Component({
      * [CN] 真实的 tap 到了：这次触摸无需补回。若它紧跟在已执行的补回之后，则返回 true，此时它不做任何事。
      */
     cylRealTapIsNoop(event) {
-      return Boolean(event && event.type === 'tap' && !event.recovered && this.cylTapRecovery && this.cylTapRecovery.tap(this.cylControl(event)));
+      return Boolean(event?.type === 'tap' && !event.recovered && this.cylTapRecovery?.tap(this.cylControl(event)));
     },
 
     /**
@@ -220,7 +225,7 @@ Component({
      *      veil is still a row. [CN] 补回机制对控件的称呼：`<role>:<key>`，角色（`veil`、`close` 或 `row`）取自 `data-role`，key 取自 `data-key`，因此与遮罩同名的行仍是行。
      */
     cylControl(event) {
-      const dataset = event && event.currentTarget && event.currentTarget.dataset;
+      const dataset = event?.currentTarget?.dataset;
       return dataset ? `${dataset.role || 'row'}:${dataset.key}` : undefined;
     },
 
@@ -246,7 +251,7 @@ Component({
     /** [EN] The touch ends on the control it began on. [CN] 触摸在它开始的控件上结束。 */
     cylOnTouchEnd(event) {
       if (!this.cylDetached && this.cylTapRecovery) {
-        this.cylTapRecovery.end(event && event.currentTarget ? this.cylControl(event) : undefined, touchId(event));
+        this.cylTapRecovery.end(event?.currentTarget ? this.cylControl(event) : undefined, touchId(event));
       }
     },
 

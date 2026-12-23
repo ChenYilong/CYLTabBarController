@@ -62,7 +62,7 @@ Page({
   cylRebuild(change) {
     const tabs = change.tabs === undefined ? this.data.tabs : change.tabs;
     const letter = /^tab([A-H])$/.exec(this.data.selected);
-    const exists = Boolean(letter) && letter[1].charCodeAt(0) - 64 <= tabs;
+    const exists = Boolean(letter) && letter[1].codePointAt(0) - 64 <= tabs;
     this.setData({ ...change, configuration: cylMoreSheetConfiguration({ tabs }), selected: exists ? this.data.selected : 'tabA' });
   },
 

@@ -81,12 +81,17 @@ function createOrderSession(options) {
   const shown = () => (plain ? tabs : shownFor(applied));
   const reorderable = () => !plain;
   // [EN] Why the list is plain: '' when it is not, 'off' with reordering off, else 'identifiers' (a tab without its own explicit identifier). [CN] 列表为何是普通列表：不是时为 ''，关闭排序为 'off'，否则为 'identifiers'（有 Tab 没有自己的显式标识）。
-  const plainReason = () => (!plain ? '' : !enabled ? 'off' : 'identifiers');
+  const plainReason = () => {
+    if (!plain) {
+      return '';
+    }
+    return enabled ? 'identifiers' : 'off';
+  };
   const isOpen = () => opened;
 
   // [EN] The sheet opens unless it is open or a card or a dialog is up. [CN] 面板打开，除非已经打开，或有卡片或对话框。
   function open(state) {
-    if (opened || (state && state.blocked)) {
+    if (opened || state?.blocked) {
       return false;
     }
     opened = true;

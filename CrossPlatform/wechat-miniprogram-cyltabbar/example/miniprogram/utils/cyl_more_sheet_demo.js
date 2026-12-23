@@ -18,7 +18,7 @@ const CYL_MORE_SHEET_SYMBOLS = ['house', 'message', 'safari', 'person'];
  * [EN] The letter of tab `index` (0-based): A for 0 up to H for 7.
  * [CN] 第 `index` 个 Tab（从 0 起）的字母：0 为 A，7 为 H。
  */
-const cylMoreSheetLetter = (index) => String.fromCharCode(65 + index);
+const cylMoreSheetLetter = (index) => String.fromCodePoint(65 + index);
 
 /**
  * [EN] The configuration of the demo bar with `tabs` tabs (0 to 8).

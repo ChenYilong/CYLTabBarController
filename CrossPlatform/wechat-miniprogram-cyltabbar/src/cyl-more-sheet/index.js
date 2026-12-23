@@ -49,9 +49,9 @@ function cylFindTouch(list, id) {
   if (id === undefined) {
     return list[0];
   }
-  for (let i = 0; i < list.length; i += 1) {
-    if (list[i].identifier === id) {
-      return list[i];
+  for (const entry of list) {
+    if (entry.identifier === id) {
+      return entry;
     }
   }
   return undefined;
@@ -183,7 +183,7 @@ Component({
      * [CN] 真实的 tap 到了：这次触摸无需补回。若它紧跟在已执行的补回之后，则返回 true，此时它不做任何事。
      */
     cylRealTapIsNoop(event) {
-      return Boolean(event && event.type === 'tap' && !event.recovered && this.cylTapRecovery && this.cylTapRecovery.tap(this.cylControl(event)));
+      return Boolean(event?.type === 'tap' && !event.recovered && this.cylTapRecovery?.tap(this.cylControl(event)));
     },
 
     /**
@@ -191,8 +191,8 @@ Component({
      * [CN] 补回机制对控件的称呼：由 `data-role` 与 `data-key` 组成的 `<role>:<key>`（遮罩、抓手、「还原」、「完成」、行、上移或下移步进），因此两个控件不会同名。
      */
     cylControl(event) {
-      const dataset = event && event.currentTarget && event.currentTarget.dataset;
-      return dataset && dataset.role ? `${dataset.role}:${dataset.key}` : undefined;
+      const dataset = event?.currentTarget?.dataset;
+      return dataset?.role ? `${dataset.role}:${dataset.key}` : undefined;
     },
 
     /** [EN] The recovered tap of a control: the same handler as the real tap, with a synthetic event. [CN] 补回的控件的 tap：与真实 tap 相同的处理函数，传入合成事件。 */
@@ -225,7 +225,7 @@ Component({
     /** [EN] The touch ends on the control it began on. [CN] 触摸在它开始的控件上结束。 */
     cylOnTouchEnd(event) {
       if (!this.cylDetached && this.cylTapRecovery) {
-        this.cylTapRecovery.end(event && event.currentTarget ? this.cylControl(event) : undefined, touchId(event));
+        this.cylTapRecovery.end(event?.currentTarget ? this.cylControl(event) : undefined, touchId(event));
       }
     },
 
@@ -254,7 +254,7 @@ Component({
 
     // [EN] The head swipe follows the finger that began it; a second finger that begins meanwhile is ignored. [CN] 头部滑动跟随开始它的那根手指；其间开始的第二根手指被忽略。
     cylHeadStart(event) {
-      const touch = event.changedTouches && event.changedTouches[0];
+      const touch = event.changedTouches?.[0];
       // [EN] A swipe that is held blocks a new one only while its finger is still down: Restore can go (and the touch with it) while it is held. [CN] 尚未结束的滑动只在其手指仍按着时才阻止新的滑动：按着时「还原」可能消失（触摸随之消失）。
       const held = this.cylHead;
       if (held && (!touch || (touch.identifier !== held.id && (!event.touches || cylFindTouch(event.touches, held.id))))) {
@@ -289,7 +289,7 @@ Component({
     // [EN] The system cancelled the head touch: no swipe. [CN] 系统取消了头部的触摸：没有滑动。
     cylHeadCancel(event) {
       const head = this.cylHead;
-      if (head && cylFindTouch(event && event.changedTouches, head.id)) {
+      if (head && cylFindTouch(event?.changedTouches, head.id)) {
         this.cylHead = null;
       }
     },
@@ -338,10 +338,10 @@ Component({
       }
       const index = Number(event.currentTarget.dataset.index);
       const row = this.data.list[index];
-      if (!row || !row.movable) {
+      if (!row?.movable) {
         return;
       }
-      const touch = event.changedTouches && event.changedTouches[0];
+      const touch = event.changedTouches?.[0];
       this.cylDrag = { index, id: touch ? touch.identifier : undefined, startY: touch ? touch.clientY : 0 };
       this.setData({ dragFrom: index, dragTo: index, dragOffset: 0 });
     },
@@ -363,7 +363,7 @@ Component({
 
     cylGripEnd(event) {
       const drag = this.cylDrag;
-      if (!drag || !cylFindTouch(event && event.changedTouches, drag.id)) {
+      if (!drag || !cylFindTouch(event?.changedTouches, drag.id)) {
         return;
       }
       this.cylDrag = null;
@@ -375,7 +375,7 @@ Component({
     // [EN] The system cancelled the touch of the drag: the row goes back, nothing is reported or saved (a drop is a lift). [CN] 系统取消了拖动的触摸：该行回到原处，不报告也不保存（放下是指抬起）。
     cylGripCancel(event) {
       const drag = this.cylDrag;
-      if (!drag || !cylFindTouch(event && event.changedTouches, drag.id)) {
+      if (!drag || !cylFindTouch(event?.changedTouches, drag.id)) {
         return;
       }
       this.cylDrag = null;
@@ -400,11 +400,11 @@ Component({
       const index = Number(event.currentTarget.dataset.index);
       const step = Number(event.currentTarget.dataset.step);
       const row = this.data.list[index];
-      if (!row || !row.movable || (step !== -1 && step !== 1) || this.data.dragFrom >= 0) {
+      if (!row?.movable || (step !== -1 && step !== 1) || this.data.dragFrom >= 0) {
         return;
       }
       let to = index + step;
-      if (this.data.list[to] && this.data.list[to].kind === 'split') {
+      if (this.data.list[to]?.kind === 'split') {
         to += step;
       }
       this.cylReport(index, to);
