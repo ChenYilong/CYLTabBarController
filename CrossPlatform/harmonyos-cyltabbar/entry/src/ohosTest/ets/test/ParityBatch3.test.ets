@@ -57,11 +57,16 @@ async function cylContentHeight(driver: Driver, props: CYLP3Props, density: numb
 function cylRect(id: string): CYLBox {
   const uiContext = AppStorage.get<UIContext>('cylTestUIContext');
   expect(uiContext !== undefined).assertTrue();
-  const info = uiContext!.getComponentUtils().getRectangleById(id);
-  const rect: CYLBox = {
-    left: info.windowOffset.x, top: info.windowOffset.y,
-    right: info.windowOffset.x + info.size.width, bottom: info.windowOffset.y + info.size.height
-  };
+  const rect: CYLBox = { left: 0, top: 0, right: 0, bottom: 0 };
+  try {
+    const info = uiContext!.getComponentUtils().getRectangleById(id);
+    rect.left = info.windowOffset.x;
+    rect.top = info.windowOffset.y;
+    rect.right = info.windowOffset.x + info.size.width;
+    rect.bottom = info.windowOffset.y + info.size.height;
+  } catch (error) {
+    console.error(`[ParityBatch3] no rectangle for ${id}: ${error}`);
+  }
   console.info(`[ParityBatch3] ${id}: ${rect.left},${rect.top} - ${rect.right},${rect.bottom} px`);
   expect(rect.right > rect.left && rect.bottom > rect.top).assertTrue();
   return rect;
@@ -531,8 +536,9 @@ export default function parityBatch3Test() {
       cylExpectNear('vertical Center: the icon is centred in the room the accessory leaves', centre('cyl-pp-v-center'), -11, 1);
       cylExpectNear('vertical Leading: the icon starts at the padding', left('cyl-pp-v-leading'), 4, 1);
       const free = cylRect('cyl-pp-v-center');
-      cylExpect('a vertical item without a height on a page that scrolls is as high as its content', (free.bottom - free.top) / d < 80,
-        `${(free.bottom - free.top) / d} vp`);
+      const freeHeight = (free.bottom - free.top) / d;
+      cylExpect('a vertical item without a height on a page that scrolls is as high as its content', 80 > freeHeight,
+        `${freeHeight} vp`);
       done();
     });
 
