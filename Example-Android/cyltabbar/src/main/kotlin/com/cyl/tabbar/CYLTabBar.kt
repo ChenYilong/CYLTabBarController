@@ -1261,8 +1261,13 @@ class CYLTabBar(context: Context) : ViewGroup(context) {
         cyl_moreButton?.let { removeView(it) }
         cyl_moreButton = null
         cyl_updateMoreButton()
-        covers.forEachIndexed { index, cover -> if (cover != null) buttons.getOrNull(index)?.cyl_coverView = cover }
-        replacements.forEachIndexed { index, replacement -> if (replacement != null) buttons.getOrNull(index)?.cyl_attachTabButtonReplacement(replacement) }
+        // [EN] A moved tab keeps its item: what the app put on its button follows it. New items: by position.
+        // [CN] 移动的 Tab 保留其 item：App 放在按钮上的内容随之移动。新的 item 按位置对应。
+        buttons.forEachIndexed { index, button ->
+            val old = oldButtons.indexOfFirst { it.item === button.item }.takeIf { it >= 0 } ?: index
+            covers.getOrNull(old)?.let { button.cyl_coverView = it }
+            replacements.getOrNull(old)?.let { button.cyl_attachTabButtonReplacement(it) }
+        }
         if (plusReplacement != null) plusButton?.cyl_attachTabButtonReplacement(plusReplacement)
         cyl_carryBadgesOver(oldButtons, oldPlus)
         // [EN] "More" is a new button and the carried badges are on new buttons now: its dot is worked out again. [CN] 「更多」是新按钮，转移过来的角标也在新按钮上：重新计算其圆点。

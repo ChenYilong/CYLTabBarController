@@ -692,8 +692,9 @@ open class CYLTabBarController(val activity: FragmentActivity) {
         performWhenTabBarItemsReady { controller ->
             // [EN] The tabs were replaced before the buttons were ready: the file's badges belonged to the old ones. [CN] 按钮就绪前 Tab 已被替换：文件中的角标属于旧的 Tab。
             if (controller.tabBarItems.size != items.size) return@performWhenTabBarItemsReady
+            // [EN] Read now: a new order since the request moved the badges with their tabs. [CN] 此时读取：请求之后的新顺序已让角标随 Tab 移动。
             controller.tabBarItems.forEachIndexed { index, item ->
-                styles.getOrNull(index)?.let { style -> cyl_applyConfigurationBadge(item, style, fallback) }
+                controller.cyl_configurationBadgeStyles.getOrNull(index)?.let { style -> cyl_applyConfigurationBadge(item, style, fallback) }
             }
             if (plusStyle != null) controller.cyl_whenPlusButtonReady { plus ->
                 if (!plus.cylIsShowBadge()) CYLConfigurationBadges.show(plus, plusStyle, fallback)
@@ -953,6 +954,8 @@ open class CYLTabBarController(val activity: FragmentActivity) {
         val selected = selectedViewController
         val attributes = List(from.size) { tabBarItemsAttributes.getOrNull(it) ?: emptyMap() }
         cyl_moveAlignedData(from, target)
+        // [EN] An icon view provider belongs to its tab, not to one button view. [CN] 图标视图 provider 属于 Tab 而非某个按钮视图。
+        val iconViewProviders = tabBar.tabBarButtonArray.map { it.item to it.cyl_iconViewProvider }
         tabBarItemsAttributes = cyl_aligned(attributes, from, target)
         tabBarItems = cyl_aligned(tabBarItems, from, target)
         viewControllers = target
@@ -960,6 +963,11 @@ open class CYLTabBarController(val activity: FragmentActivity) {
         cyl_pagesHost?.cyl_pagesDidChange()
         commitPages()
         tabBar.cyl_reloadTabButtons()
+        tabBar.tabBarButtonArray.forEach { button ->
+            val provider = iconViewProviders.firstOrNull { it.first === button.item }?.second ?: return@forEach
+            button.cyl_iconViewProvider = provider
+            button.cyl_applyIconViewProvider()
+        }
         cyl_applyBadgeLook()
         cyl_addTabBarItemAnimations()
     }
@@ -1171,7 +1179,11 @@ open class CYLTabBarController(val activity: FragmentActivity) {
             return
         }
         if (delegate?.tabBarController_shouldSelectViewController(this, page) == false) return
-        if (cyl_interceptLoginIfNeededForViewController(page) { loggedIn -> if (loggedIn) selectIndexFromTap(index, button, page) }) return
+        if (cyl_interceptLoginIfNeededForViewController(page) { loggedIn ->
+                // [EN] The login may have changed the order: the tapped page is selected where it is now. [CN] 登录可能改变了顺序：按所点页面现在的位置选中。
+                val at = viewControllers.indexOf(page).takeIf { it >= 0 } ?: index
+                if (loggedIn) selectIndexFromTap(at, tabBar.cyl_tabBarButtonWithTabIndex(at) ?: button, page)
+            }) return
         selectIndexFromTap(index, button, page)
     }
 
@@ -1485,7 +1497,7 @@ open class CYLTabBarController(val activity: FragmentActivity) {
             } else if (order != null) {
                 cyl_applyTabOrder(order)
             }
-            if (page != null && (page !== selectedViewController || cyl_isMoreSelected)) cyl_selectFoldedTab(page)
+            if (page != null && (page !== selectedViewController || cyl_isMoreSelected || tabBar.plusButtonActive)) cyl_selectFoldedTab(page)
         }, onDiscard = { cyl_sheetDiscarded() })
     }
 
@@ -1785,10 +1797,14 @@ open class CYLTabBarController(val activity: FragmentActivity) {
     fun setTabBarItemIconWithURL(url: String, selectedURL: String?, size: CYLSize?, index: Int) {
         // [EN] One queue for every tab bar, so a URL is downloaded once and then read from the cache (as iOS `+cyl_loadImageWithURL:`).
         // [CN] 所有 TabBar 共用一个队列，同一 URL 只下载一次，之后读取缓存（与 iOS 的 `+cyl_loadImageWithURL:` 一致）。
+        // [EN] The icon is for the tab's page, wherever the tab is when the download ends. [CN] 图标属于该 Tab 的页面，无论下载结束时 Tab 位于何处。
+        val page = viewControllers.getOrNull(index)
         iconLoader.execute {
             val icon = loadDrawable(url)
             val selected = selectedURL?.let { loadDrawable(it) }
-            Handler(Looper.getMainLooper()).post { setTabBarItemIcon(icon, selected, size, index) }
+            Handler(Looper.getMainLooper()).post {
+                setTabBarItemIcon(icon, selected, size, viewControllers.indexOf(page).takeIf { it >= 0 } ?: index)
+            }
         }
     }
 
