@@ -257,3 +257,43 @@ final class CYLTabCoverAppearanceTests: XCTestCase {
         check { cover(tinted) }
     }
 }
+
+/// [EN] Records what `viewControllers` answers. UIKit reads the property while it takes a list of tabs.
+/// [CN] 记录 `viewControllers` 的返回值。UIKit 接收 Tab 列表时会读取该属性。
+private final class CYLTabListReads: CYLTabBarController {
+    var reads: [[UIViewController]?]?
+
+    override var viewControllers: [UIViewController]? {
+        get {
+            let value = super.viewControllers
+            reads?.append(value)
+            return value
+        }
+        set { super.viewControllers = newValue }
+    }
+}
+
+/**
+ [EN] With more than five tabs they are handed to UIKit's own setter. While that runs `viewControllers` must not answer
+      nil: UIKit built an empty list from it, and refusing a tab tap then crashed with "Attempt to select tab ... that is
+      not in the current tabs" (iOS 26).
+ [CN] 超过五个 Tab 时，Tab 交给 UIKit 自身的 setter。期间 `viewControllers` 不能返回 nil：UIKit 会据此生成空列表，之后拒绝
+      一次 Tab 点击就以 "Attempt to select tab ... that is not in the current tabs" 崩溃（iOS 26）。
+ */
+@MainActor
+final class CYLTabHandOverTests: XCTestCase {
+
+    func testUIKitNeverReadsAnEmptyListWhileItTakesTheTabs() {
+        let pages = { (count: Int) in (0..<count).map { _ in UIViewController() } }
+        let attributes = (0..<8).map { [CYLTabBarItemTitle: "T\($0)"] as [String: Any] }
+        for (before, after) in [(3, 8), (8, 8), (8, 6)] {
+            let controller = CYLTabListReads(viewControllers: pages(before),
+                                             tabBarItemsAttributes: Array(attributes.prefix(before)))
+            controller.tabBarItemsAttributes = Array(attributes.prefix(after))
+            controller.reads = []
+            controller.viewControllers = pages(after)
+            XCTAssertFalse(controller.reads?.contains { $0 == nil } ?? true, "\(before) to \(after)")
+            XCTAssertEqual(controller.viewControllers?.count, after, "\(before) to \(after)")
+        }
+    }
+}

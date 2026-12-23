@@ -368,8 +368,26 @@ open class CYLTabBarController: UITabBarController, CYLTabBarControllerDelegate,
     // MARK: - UIKit overrides
 
     open override var viewControllers: [UIViewController]? {
-        get { storedViewControllers }
+        get { isHandingTabsToUIKit ? super.viewControllers : storedViewControllers }
         set { cylSetViewControllers(newValue) }
+    }
+
+    /// [EN] While UIKit takes a list of tabs, `viewControllers` answers UIKit's own list: UIKit reads the property to
+    ///      build the list it selects from. [CN] UIKit 接收 Tab 列表期间，`viewControllers` 返回 UIKit 自己的列表：
+    ///      UIKit 读取该属性来生成它用于选中的列表。
+    private var isHandingTabsToUIKit = false
+
+    /// [EN] `-setViewControllers:animated:` of UITabBarController. UIKit must read its own list here: answering CYL's
+    ///      (emptied, or with tabs UIKit does not show) left UIKit's list empty, and refusing a tab tap then crashed with
+    ///      "Attempt to select tab ... that is not in the current tabs" (iOS 26, more than five tabs).
+    /// [CN] 调用 UITabBarController 的 `-setViewControllers:animated:`。此时 UIKit 必须读到它自己的列表：返回 CYL 的数组
+    ///      （已清空，或含有 UIKit 不显示的 Tab）会使 UIKit 的列表为空，之后拒绝一次 Tab 点击就会崩溃
+    ///      （iOS 26，超过五个 Tab）。
+    func cylHandToUIKit(_ tabs: [UIViewController]?) {
+        let wasHanding = isHandingTabsToUIKit
+        isHandingTabsToUIKit = true
+        defer { isHandingTabsToUIKit = wasHanding }
+        super.setViewControllers(tabs, animated: false)
     }
 
     open override var selectedViewController: UIViewController? {

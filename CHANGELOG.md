@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Fixed: crash when a tab tap is refused with more than five tabs / 超过五个 Tab 时拒绝点击导致崩溃
+
+- [EN] iOS: with more than five tabs, refusing a tab tap (`shouldSelect` returning false, a tab that needs login, a custom action tab) no longer ends the app with "Attempt to select tab ... that is not in the current tabs".
+- [CN] iOS：超过五个 Tab 时，拒绝一次 Tab 点击（`shouldSelect` 返回 false、需要登录的 Tab、自定义点击操作的 Tab）不再以 "Attempt to select tab ... that is not in the current tabs" 崩溃。
+
 ### Changed: iOS tab card closes with its page and answers a keyboard / iOS Tab 卡片随页面关闭并支持键盘
 
 - **[EN]** The card also closes on a push or pop in the selected tab, when the bar hides and when a page is presented on top. Up and down arrows move over the rows with a focus ring, Return or Space chooses, a pointer shows the pressed fill. Not yet tried on a simulator screen or a device. See [Tab card](docs/Tab-Card.md).
