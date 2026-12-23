@@ -2237,8 +2237,10 @@ export struct CYLAnimatedItemView {
     const height: number = picture ? cylAnimatedItemAccessorySide(this.accessoryHeight) : 44;
     const padding: CYLAnimatedItemPaddingValue = this.cylPaddingValue();
     const icon: boolean = this.cylShowsIcon();
+    // [EN] The gap and the title's height count only with a title (iOS); a removed title reports no new height. [CN] 只有有标题时才计间距与标题高度（iOS）；移除的标题不会上报新高度。
+    const titled: boolean = this.cylTitleText().length > 0;
     const shift: number = cylAnimatedItemCornerShift(this.axis === CYLAnimatedItemAxis.Vertical, this.cylItemHeight, padding.top,
-      padding.bottom, icon ? this.iconSize : 0, icon ? this.spacing : 0, this.cylTitleHeight, height);
+      padding.bottom, icon ? this.iconSize : 0, icon && titled ? this.spacing : 0, titled ? this.cylTitleHeight : 0, height);
     const corner: number = icon ? this.cylBadgeReserve() : 0.5;
     return { end: LengthMetrics.vp(corner - width / 2), top: LengthMetrics.vp(corner - height / 2 + shift) };
   }

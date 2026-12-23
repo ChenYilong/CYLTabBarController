@@ -228,7 +228,7 @@ test('the top of a TopTrailing accessory stays inside the item, as iOS', () => {
   assert.equal(L.cylAnimatedItemCornerShift(true, 52, 0, 0, 28, 4, 20, 18), 9);
   assert.equal(L.cylAnimatedItemCornerShift(false, 44, 4, 4, 0, 0, 19, 18), 0, 'without an icon the corner is half way down');
   assert.equal(L.cylAnimatedItemCornerShift(false, 0, 4, 4, 24, 4, 19, 18), 0, 'no height yet');
-  assert.match(view, /cylAnimatedItemCornerShift\(this\.axis === CYLAnimatedItemAxis\.Vertical, this\.cylItemHeight, padding\.top,\s*padding\.bottom, icon \? this\.iconSize : 0, icon \? this\.spacing : 0, this\.cylTitleHeight, height\)/);
+  assert.match(view, /cylAnimatedItemCornerShift\(this\.axis === CYLAnimatedItemAxis\.Vertical, this\.cylItemHeight, padding\.top,\s*padding\.bottom, icon \? this\.iconSize : 0, icon && titled \? this\.spacing : 0, titled \? this\.cylTitleHeight : 0, height\)/);
 });
 
 test('only an inline accessory makes a bare icon larger than the icon', () => {
