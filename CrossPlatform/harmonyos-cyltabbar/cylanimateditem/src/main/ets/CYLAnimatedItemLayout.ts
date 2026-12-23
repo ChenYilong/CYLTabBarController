@@ -1,11 +1,13 @@
 // [EN] Layout rules of `CYLAnimatedItemView` that iOS has as `alignment`, `contentInsets` and `accessorySize`: where the
-//      content group goes, how the insets add to the fixed padding, and which accessory size is used. Plain TypeScript,
-//      unit-tested on Node. Built with hvigor and checked on the x86_64 emulator by `ParityBatch3.test` (alignment, the contentInset
-//      edges and sum, accessory size, iconHidden, dragMovesView), left-to-right only: right-to-left is not handled (the padding is
-//      left / right, not mirrored) and negative, NaN or infinite insets count as 0.
-// [CN] `CYLAnimatedItemView` 中与 iOS 的 `alignment`、`contentInsets`、`accessorySize` 对应的布局规则：内容组的位置、内边距如何叠加到
-//      固定内边距上、使用哪个附件尺寸。纯 TypeScript，在 Node 上做单元测试。已用 hvigor 编译，并由 `ParityBatch3.test` 在 x86_64 模拟器上验证
-//      （对齐、各边内边距及其和、附件尺寸、iconHidden、dragMovesView），仅限从左到右：不处理从右到左（内边距为左 / 右，不镜像），负数、NaN 或无穷大的内边距按 0。
+//      content group goes, whether the app's insets or the fixed padding are used, and which accessory size is used. Plain
+//      TypeScript, unit-tested on Node. An earlier version was built with hvigor and checked on the x86_64 emulator by
+//      `ParityBatch3.test`, left-to-right only. The inset and accessory size rules as they are now are not run on an emulator
+//      yet, and neither is the right-to-left case. The padding stays left / right (not mirrored), as iOS, and negative, NaN or
+//      infinite insets count as 0.
+// [CN] `CYLAnimatedItemView` 中与 iOS 的 `alignment`、`contentInsets`、`accessorySize` 对应的布局规则：内容组的位置、使用 App 的内边距
+//      还是固定内边距、使用哪个附件尺寸。纯 TypeScript，在 Node 上做单元测试。较早的版本已用 hvigor 编译，并由 `ParityBatch3.test` 在 x86_64
+//      模拟器上验证，仅限从左到右。当前的内边距与附件尺寸规则尚未在模拟器上运行，从右到左的用例也是如此。内边距保持左 / 右（不镜像），与 iOS
+//      一致；负数、NaN 或无穷大的内边距按 0。
 
 /**
  * [EN] The values of the `alignment` prop: 0 (`CYLAnimatedItemAlignment.Center`) or 1 (`.Leading`). The prop has this type, so `alignment: 7`
@@ -34,29 +36,53 @@ export interface CYLAnimatedItemPaddingValue {
 }
 
 /**
- * [EN] An accessory side: a number above 0 is used as it is, 0, a negative, NaN or infinite number falls back to the default 18.
- * [CN] 附件边长：大于 0 的数值原样使用，0、负数、NaN 或无穷大回到默认的 18。
+ * [EN] An accessory side: a finite number is used as it is (0 draws nothing, as iOS), a negative one counts as 0 and NaN or
+ *      infinite, which cannot be drawn, give the default 18.
+ * [CN] 附件边长：有限的数值原样使用（0 表示不绘制，与 iOS 一致），负数按 0，无法绘制的 NaN 或无穷大使用默认的 18。
  */
 export function cylAnimatedItemAccessorySide(side: number): number {
-  return Number.isFinite(side) && side > 0 ? side : CYL_ANIMATED_ITEM_ACCESSORY_DEFAULT_SIDE;
+  return Number.isFinite(side) ? Math.max(0, side) : CYL_ANIMATED_ITEM_ACCESSORY_DEFAULT_SIDE;
+}
+
+/** [EN] An inset that can be applied: a finite number above 0, else 0 (also when it is not set). [CN] 可应用的内边距：大于 0 的有限数值，否则为 0（未设置时也是 0）。 */
+function cylAnimatedItemCleanInset(value: number | undefined): number {
+  return value !== undefined && Number.isFinite(value) && value > 0 ? value : 0;
+}
+
+/** [EN] Whether the app set any of the four content insets; 0 counts as set. [CN] App 是否设置了四个内容内边距中的任一个；0 也算设置。 */
+export function cylAnimatedItemHasInsets(top: number | undefined, bottom: number | undefined, left: number | undefined,
+  right: number | undefined): boolean {
+  return top !== undefined || bottom !== undefined || left !== undefined || right !== undefined;
 }
 
 /**
- * [EN] The padding: the fixed padding of the style plus the app's insets (negative, NaN or infinite insets count as 0) plus the
- *      horizontal inset of the background style on the left and right (iOS `contentInsets` + the horizontal inset).
- *      `left` and `right` are the physical left and right edges, not leading and trailing.
- * [CN] 内边距：样式的固定内边距，加上 App 设置的内边距（负数、NaN 或无穷大按 0），再在左右加上背景样式的水平间距
- *      （iOS 的 `contentInsets` 加水平间距）。`left` 与 `right` 是物理的左、右边，不是前缘与后缘。
+ * [EN] The padding: the app's insets when any of the four is set (0 included; unset sides are 0), as iOS, whose `contentInsets`
+ *      is the whole margin; else the fixed padding of the style. Negative, NaN or infinite insets count as 0. The horizontal
+ *      inset of the background style is added on the left and right in both cases. `left` and `right` are the physical left and
+ *      right edges, not leading and trailing.
+ * [CN] 内边距：四个内边距中任一个被设置时（包括 0；未设置的边为 0）使用 App 的内边距，与 iOS 一致（`contentInsets` 即全部边距）；否则使用
+ *      样式的固定内边距。负数、NaN 或无穷大按 0。两种情况下左右都再加上背景样式的水平间距。`left` 与 `right` 是物理的左、右边，不是前缘与后缘。
  */
-export function cylAnimatedItemPadding(fixedVertical: number, fixedHorizontal: number, top: number, bottom: number,
-  left: number, right: number, horizontalInset: number): CYLAnimatedItemPaddingValue {
-  const clean = (value: number): number => (Number.isFinite(value) && value > 0 ? value : 0);
+export function cylAnimatedItemPadding(fixedVertical: number, fixedHorizontal: number, top: number | undefined,
+  bottom: number | undefined, left: number | undefined, right: number | undefined, horizontalInset: number): CYLAnimatedItemPaddingValue {
+  const replaced: boolean = cylAnimatedItemHasInsets(top, bottom, left, right);
+  const vertical: number = replaced ? 0 : fixedVertical;
+  const horizontal: number = (replaced ? 0 : fixedHorizontal) + cylAnimatedItemCleanInset(horizontalInset);
   return {
-    top: fixedVertical + clean(top),
-    bottom: fixedVertical + clean(bottom),
-    left: fixedHorizontal + clean(horizontalInset) + clean(left),
-    right: fixedHorizontal + clean(horizontalInset) + clean(right)
+    top: vertical + cylAnimatedItemCleanInset(top),
+    bottom: vertical + cylAnimatedItemCleanInset(bottom),
+    left: horizontal + cylAnimatedItemCleanInset(left),
+    right: horizontal + cylAnimatedItemCleanInset(right)
   };
+}
+
+/**
+ * [EN] One side of a bare icon item: the icon plus the content insets before and after it on that axis (iOS: size = content +
+ *      insets), so the insets add to the item instead of taking room from the icon.
+ * [CN] 纯图标条目的一条边长：图标加上该轴上图标前后的内容内边距（iOS：尺寸 = 内容 + 内边距），内边距使条目变大，而不是从图标中扣除空间。
+ */
+export function cylAnimatedItemBareSide(iconSize: number, before: number | undefined, after: number | undefined): number {
+  return iconSize + cylAnimatedItemCleanInset(before) + cylAnimatedItemCleanInset(after);
 }
 
 /**
@@ -88,9 +114,11 @@ export function cylAnimatedItemPlacement(vertical: boolean, alignment: number): 
 
 /**
  * [EN] Where a drag that moves the view leaves it (iOS `dragMovesView`): under the finger while it drags, back at 0 once
- *      the drag ends or when the view does not move.
- * [CN] 随拖动移动视图时（iOS 的 `dragMovesView`）视图所处的位置：拖动期间跟随手指，拖动结束或视图不移动时回到 0。
+ *      the view springs back. `dragging` stays true when `dragMovesView` is switched off during a drag, so the view stays
+ *      where it was, as on iOS.
+ * [CN] 随拖动移动视图时（iOS 的 `dragMovesView`）视图所处的位置：拖动期间跟随手指，视图回弹后回到 0。拖动期间关闭 `dragMovesView` 时
+ *      `dragging` 保持为 true，视图停在原处，与 iOS 一致。
  */
-export function cylAnimatedItemDragOffset(moves: boolean, dragging: boolean, offset: number): number {
-  return moves && dragging && Number.isFinite(offset) ? offset : 0;
+export function cylAnimatedItemDragOffset(dragging: boolean, offset: number): number {
+  return dragging && Number.isFinite(offset) ? offset : 0;
 }

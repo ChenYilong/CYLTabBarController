@@ -249,8 +249,71 @@ test('the item and the controller have the stop and last-frame commands', async 
   const view = await readFile(new URL('../src/main/ets/CYLAnimatedItemView.ets', import.meta.url), 'utf8');
   const engine = await readFile(new URL('../src/main/ets/CYLAnimatedItemEngine.ets', import.meta.url), 'utf8');
   for (const s of ['stopAnimation(): void', 'showAnimationLastFrame(): void', 'cylHold: (lastFrame: boolean) => void', 'this.cylHold(false)', 'this.cylHold(true)',
-    'cylAnimatedItemHoldProgress(lastFrame, this.animationRestingProgress)', 'state.restingProgress = cylAnimatedItemClampProgress(this.animationRestingProgress)', 'state.holdToken', 'state.holdProgress']) {
+    'cylAnimatedItemHoldProgress(lastFrame, this.drivesAnimationPlayback ? this.animationRestingProgress : 0)', 'state.restingProgress = cylAnimatedItemClampProgress(this.animationRestingProgress)', 'state.holdToken', 'state.holdProgress']) {
     assert.ok(view.includes(s), `view has ${s}`);
   }
   assert.ok(engine.includes('holdToken') && engine.includes('holdProgress'), 'the engine state carries the hold');
+});
+
+function hostDriven(overrides, onPlayer = () => {}) {
+  return Object.assign(playback(overrides), {
+    drivesPlayback: false, onLoaded: () => {}, onFailed: () => {}, onEnded: () => {}, onPlayer
+  });
+}
+
+test('a host-driven player gets a stop or last-frame once, and nothing else', () => {
+  const binding = new P.CYLAnimatedItemEngineBinding();
+  const player = new Recorder('PAG', CYLAnimatedItemSource.parse('a.pag'));
+  const host = hostDriven({ selected: true, holdToken: 0 });
+  binding.ready(host, player);
+  binding.update(Object.assign(host, { holdToken: 1, holdProgress: 1 }));
+  assert.deepEqual(player.calls, ['stop 1']);
+  binding.update(host);
+  binding.update(Object.assign(host, { selected: false, restartToken: 3 }));
+  binding.update(Object.assign(host, { holdToken: 0 }));
+  assert.deepEqual(player.calls, ['stop 1']);
+  binding.update(Object.assign(host, { holdToken: 2, holdProgress: 7 }));
+  assert.deepEqual(player.calls, ['stop 1', 'stop 1']);
+});
+
+test('a hold asked before a host-driven player was ready applies before onPlayer, so the host play() wins', () => {
+  const binding = new P.CYLAnimatedItemEngineBinding();
+  const player = new Recorder('PAG', CYLAnimatedItemSource.parse('a.pag'));
+  const host = hostDriven({ selected: true, holdToken: 4, holdProgress: 0 }, (p) => p?.play());
+  binding.update(host);
+  binding.ready(host, player);
+  assert.deepEqual(player.calls, ['stop 0', 'play']);
+});
+
+test('attach keeps an outstanding hold; without one a selected item plays', () => {
+  const held = new Recorder('PAG', CYLAnimatedItemSource.parse('a.pag'));
+  new P.CYLAnimatedItemPlaybackDriver().attach(held, playback({ selected: true, holdToken: 1, holdProgress: 1 }));
+  assert.deepEqual(held.calls, ['stop 1']);
+  const free = new Recorder('PAG', CYLAnimatedItemSource.parse('a.pag'));
+  new P.CYLAnimatedItemPlaybackDriver().attach(free, playback({ selected: true, holdToken: 0 }));
+  assert.deepEqual(free.calls, ['play']);
+});
+
+test('a hold token reset to 0 is no new hold: the new selection decides', () => {
+  const driver = new P.CYLAnimatedItemPlaybackDriver();
+  const player = new Recorder('PAG', CYLAnimatedItemSource.parse('a.pag'));
+  driver.attach(player, playback({ selected: false, holdToken: 1, holdProgress: 0.5 }));
+  driver.update(playback({ selected: true, holdToken: 0, holdProgress: 0.5 }));
+  assert.deepEqual(player.calls, ['stop 0.5', 'play']);
+});
+
+test('turning loops on does not start a stopped item again (iOS)', () => {
+  const driver = new P.CYLAnimatedItemPlaybackDriver();
+  const player = new Recorder('PAG', CYLAnimatedItemSource.parse('a.pag'));
+  driver.attach(player, playback({ selected: true, loops: false, holdToken: 1, holdProgress: 0 }));
+  driver.update(playback({ selected: true, loops: true, holdToken: 1, holdProgress: 0 }));
+  assert.deepEqual(player.calls, ['stop 0']);
+});
+
+test('the item numbers each hold anew and drops it on a restart, a new selection and a new file, before the context', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const view = await readFile(new URL('../src/main/ets/CYLAnimatedItemView.ets', import.meta.url), 'utf8');
+  assert.match(view, /this\.cylHoldCounter \+= 1;\s*this\.cylHoldToken = this\.cylHoldCounter;/);
+  assert.match(view, /if \(restarted \|\| selectionChanged\) \{\s*this\.cylHoldToken = 0;\s*\}[\s\S]*?this\.cylUpdateContext\(\);/);
+  assert.match(view, /cylAnimationDidChange\(\): void \{[^}]*this\.cylHoldToken = 0;[\s\S]*?this\.cylUpdateContext\(\);/);
 });

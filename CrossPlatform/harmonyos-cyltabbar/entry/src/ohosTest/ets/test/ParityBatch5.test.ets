@@ -1,5 +1,6 @@
 import { describe, it, expect } from '@ohos/hypium';
 import { Driver } from '@kit.TestKit';
+import { CYLAnimatedItemPlayback, CYLAnimatedItemPlaybackDriver, CYLAnimatedItemPlayer, CYLAnimatedItemSource } from 'cyl-animated-item';
 import { cylClick, cylExpect, cylOpenScreen, cylReadMoved, cylText } from './ParityTestSupport';
 
 /** [EN] Opens the page of this suite (or keeps it when it is on screen). [CN] 打开本套件的页面（已在屏幕上则沿用）。 */
@@ -52,12 +53,12 @@ function cylP5ImageOpacities(node: Object, inherited: number, found: number[]): 
  * [CN] 只播放一次的条目（`itemId` 为 `cyl-p5-once`）的静态图片的绘制不透明度，从测试窗口的组件树（图标组 `cyl-p5-once-icon`）读取：显示静态图片时为 1，改为显示动画时为 0。
  *      树中没有该图标组或其中没有 Image 会使测试失败。图标组子树的前 1500 个字符会打印到日志。
  */
-function cylOnceImageOpacity(): number {
+function cylOnceImageOpacity(itemId: string = 'cyl-p5-once'): number {
   const uiContext = AppStorage.get<UIContext>('cylTestUIContext')!;
   const tree = JSON.parse(uiContext.getFilteredInspectorTree(['id', 'opacity'])) as Object;
-  const icon = cylP5Find(tree, 'cyl-p5-once-icon');
+  const icon = cylP5Find(tree, `${itemId}-icon`);
   console.info(`[ParityBatch5] once icon subtree: ${icon === undefined ? 'not found' : JSON.stringify(icon).substring(0, 1500)}`);
-  cylExpect('the component tree has the icon group cyl-p5-once-icon', icon !== undefined, 'not found');
+  cylExpect(`the component tree has the icon group ${itemId}-icon`, icon !== undefined, 'not found');
   const found: number[] = [];
   cylP5ImageOpacities(icon!, 1, found);
   cylExpect('the icon group holds an Image', found.length > 0, 'no Image in the subtree');
@@ -88,16 +89,92 @@ async function cylRestartOnceUntilEnded(driver: Driver): Promise<void> {
   }
 }
 
+/** [EN] `driver.delayMs` with the error the compiler asks to handle. [CN] 按编译器要求处理错误的 `driver.delayMs`。 */
+async function cylP5Delay(driver: Driver, ms: number): Promise<void> {
+  try {
+    await driver.delayMs(ms);
+  } catch (error) {
+    console.error(`[ParityBatch5] delayMs(${ms}) failed: ${JSON.stringify(error)}`);
+    throw error as Error;
+  }
+}
+
+/** [EN] Shows a new probe of `kind` and waits for its item. [CN] 显示 `kind` 的新探测条目并等待它出现。 */
+async function cylShowProbe(kind: string): Promise<Driver> {
+  const driver = await cylOpenBatch5();
+  await cylClick(driver, `cyl-p5-show-${kind}`);
+  await cylP5Delay(driver, 2000);
+  return driver;
+}
+
+/** [EN] The labels of a probe 800 ms after a press of `part`. [CN] 点击 `part` 800 ms 后探测条目的标签。 */
+async function cylPressProbe(driver: Driver, kind: string, part: string): Promise<[number, string]> {
+  await cylClick(driver, `cyl-p5-${kind}-${part}`);
+  await cylP5Delay(driver, 800);
+  const progress = await cylProgress(driver, `cyl-p5-${kind}-progress`);
+  const playing = await cylText(driver, `cyl-p5-${kind}-playing`);
+  console.info(`[ParityBatch5] ${kind} after ${part}: progress ${progress}, playing ${playing}`);
+  return [progress, playing];
+}
+
+/** [EN] Expects the probe to stand still at `progress`. [CN] 预期探测条目停在 `progress` 不动。 */
+function cylExpectHeld(what: string, read: [number, string], progress: number): void {
+  cylExpect(`${what}: stopped on ${progress}`, Math.abs(read[0] - progress) <= 0.05 && read[1] === 'false',
+    `progress ${read[0]}, playing ${read[1]}`);
+}
+
+/** [EN] Restart plays and moves, Last frame shows 1, Stop rests on `resting`. [CN] 重播后播放且进度变化，最后一帧显示 1，停止后停在 `resting`。 */
+async function cylLastFrameThenStop(driver: Driver, kind: string, resting: number): Promise<void> {
+  await cylClick(driver, `cyl-p5-${kind}-restart`);
+  await cylP5Delay(driver, 500);
+  const playing = await cylText(driver, `cyl-p5-${kind}-playing`);
+  cylExpect(`${kind}: playing after restartAnimation()`, playing === 'true', `playing ${playing}`);
+  const first = await cylProgress(driver, `cyl-p5-${kind}-progress`);
+  const moved = await cylReadMoved(driver, `cyl-p5-${kind}-progress`, first, 1500);
+  cylExpect(`${kind}: the progress moves`, Number.isFinite(moved) && moved !== first, `progress ${first} -> ${moved}`);
+  cylExpectHeld(`${kind}: last frame`, await cylPressProbe(driver, kind, 'last'), 1);
+  cylExpectHeld(`${kind}: stop`, await cylPressProbe(driver, kind, 'stop'), resting);
+}
+
+/** [EN] The play-once probe `kind` ends on its still image; `part` then shows the animation again. [CN] 只播放一次的探测条目 `kind` 结束在静态图片上；随后 `part` 重新显示动画。 */
+async function cylShownAgain(kind: string, part: string): Promise<Driver> {
+  const driver = await cylShowProbe(kind);
+  await cylClick(driver, `cyl-p5-${kind}-restart`);
+  if (kind === 'own') {
+    const running = cylOnceImageOpacity('cyl-p5-own');
+    cylExpect('own: the still image is hidden while the pass runs', running <= 0.01, `opacity ${running}`);
+  }
+  await cylP5Delay(driver, 3000);
+  const still = cylOnceImageOpacity(`cyl-p5-${kind}`);
+  cylExpect(`${kind}: the still image is shown after the end`, still >= 0.99, `opacity ${still}`);
+  await cylClick(driver, `cyl-p5-${kind}-${part}`);
+  await cylP5Delay(driver, 500);
+  const after = cylOnceImageOpacity(`cyl-p5-${kind}`);
+  cylExpect(`${kind}: ${part} shows the animation again`, after <= 0.01, `opacity ${after}`);
+  return driver;
+}
+
+/** [EN] A player that records where it was stopped. [CN] 记录停住位置的播放器。 */
+class CYLP5Recorder extends CYLAnimatedItemPlayer {
+  stops: number[] = [];
+
+  stopAtProgress(progress: number): void {
+    this.stops.push(progress);
+  }
+}
+
 /**
  * [EN] `CYLAnimatedItemController.stopAnimation()`, `showAnimationLastFrame()` and `restartAnimation()`. The page,
  *      the fixture page `testability/pages/ParityBatch5` of the ohosTest module (it shows the entry app's demo content in the test ability's window), shows the progress and the playing flag of the engine players of two selected, looping
  *      Lottie items: one with `animationRestingProgress` 0.5 (`cyl-p5-*`) and one without (`cyl-p5-plain-*`, resting 0); this suite presses the
  *      buttons with the UI driver and reads them. A third item plays once and shows its still image when the pass ends (`cyl-p5-once-*`): two cases let it end, call `showAnimationLastFrame()` or `stopAnimation()` and read from the component tree of the test window (`getFilteredInspectorTree`) whether its still image is drawn (opacity 1) or hidden (opacity 0). Tolerance 0.05 of progress (Lottie rounds to whole frames).
+ *      The cases added on 2026-12-24 use probe items that the page shows one at a time (`cyl-p5-show-<kind>`), a new item on every show.
  *      A case opens the page when its probe label `cyl-p5-progress` is not on screen and otherwise keeps the open page; the cases may run in any order: every case starts by putting the item it
  *      checks into the state it needs with a button of its own, and none depends on the state a previous case left.
  * [CN] `CYLAnimatedItemController.stopAnimation()`、`showAnimationLastFrame()` 与 `restartAnimation()`。该页，即
  *      ohosTest 模块的夹具页面 `testability/pages/ParityBatch5`（在测试 ability 的窗口中显示 entry 应用的演示内容），显示两个选中、循环播放的 Lottie 条目的引擎播放器进度与播放标志：一个 `animationRestingProgress` 为 0.5（`cyl-p5-*`），
  *      一个没有（`cyl-p5-plain-*`，静止进度 0）；本套件用 UI 驱动点击按钮并读取。第三个条目只播放一次，结束时显示静态图片（`cyl-p5-once-*`）：两个用例让它播放结束，调用 `showAnimationLastFrame()` 或 `stopAnimation()`，并从测试窗口的组件树（`getFilteredInspectorTree`）读取其静态图片是被绘制（不透明度 1）还是被隐藏（不透明度 0）。进度容差 0.05（Lottie 取整到帧）。
+ *      2026-12-24 新增的用例使用页面一次只显示一个的探测条目（`cyl-p5-show-<kind>`），每次显示都是新条目。
  *      用例在其探测标签 `cyl-p5-progress` 不在屏幕上时打开该页面，否则沿用已打开的页面；用例可任意顺序运行：每个用例先用自己的按钮把所检查的条目放入所需状态，不依赖上一个用例留下的状态。
  */
 export default function parityBatch5Test() {
@@ -208,6 +285,117 @@ export default function parityBatch5Test() {
       console.info(`[ParityBatch5] play-once item after stopAnimation(): still image opacity ${still}`);
       cylExpect('after stopAnimation(): the animation is shown again, the still image is hidden', still <= 0.01, `still image opacity ${still}`);
       done();
+    });
+
+    // [EN] The cases from here on were added on 2026-12-24 and are not run on an emulator yet. [CN] 以下用例于 2026-12-24 添加，尚未在模拟器上运行。
+    it('stopAnimation() posts didStop once while playing and not again', 0, async (done: Function) => {
+      const driver = await cylShowProbe('post');
+      await cylClick(driver, 'cyl-p5-post-restart');
+      await cylP5Delay(driver, 500);
+      const before = Number(await cylText(driver, 'cyl-p5-didstop'));
+      await cylPressProbe(driver, 'post', 'stop');
+      const once = Number(await cylText(driver, 'cyl-p5-didstop'));
+      await cylPressProbe(driver, 'post', 'stop');
+      const again = Number(await cylText(driver, 'cyl-p5-didstop'));
+      cylExpect('one didStop for the first stop, none for the second', once === before + 1 && again === once, `${before}, ${once}, ${again}`);
+      await cylPressProbe(driver, 'post', 'restart');
+      await cylPressProbe(driver, 'post', 'last');
+      const last = Number(await cylText(driver, 'cyl-p5-didstop'));
+      cylExpect('none for restart and last frame', last === again, `${again}, ${last}`);
+      done();
+    });
+
+    it('stopAnimation() stops a host-driven player on its first frame', 0, async (done: Function) => {
+      const driver = await cylShowProbe('host');
+      cylExpectHeld('host: stop, although the resting progress is 0.5', await cylPressProbe(driver, 'host', 'stop'), 0);
+      done();
+    });
+
+    it('showAnimationLastFrame() shows a host-driven player\'s last frame', 0, async (done: Function) => {
+      const driver = await cylShowProbe('host');
+      cylExpectHeld('host: last frame', await cylPressProbe(driver, 'host', 'last'), 1);
+      done();
+    });
+
+    it('stopAtProgress(1) and stopAtProgress(0) on the handed-out player show the last and the first frame', 0, async (done: Function) => {
+      const driver = await cylShowProbe('host');
+      cylExpectHeld('player: last', await cylPressProbe(driver, 'host', 'player-last'), 1);
+      cylExpectHeld('player: stop', await cylPressProbe(driver, 'host', 'player-stop'), 0);
+      done();
+    });
+
+    it('stopAnimation() before the file is ready still stops the item', 0, async (done: Function) => {
+      const driver = await cylShowProbe('earlystop');
+      cylExpectHeld('stop from onAppear', [await cylProgress(driver, 'cyl-p5-earlystop-progress'),
+        await cylText(driver, 'cyl-p5-earlystop-playing')], 0.5);
+      done();
+    });
+
+    it('showAnimationLastFrame() before the file is ready still shows the last frame', 0, async (done: Function) => {
+      const driver = await cylShowProbe('earlylast');
+      cylExpectHeld('last frame from onAppear', [await cylProgress(driver, 'cyl-p5-earlylast-progress'),
+        await cylText(driver, 'cyl-p5-earlylast-playing')], 1);
+      done();
+    });
+
+    it('showAnimationLastFrame() on a controller before its item is on screen is kept for that item', 0, async (done: Function) => {
+      const driver = await cylShowProbe('before');
+      cylExpectHeld('asked before the item', [await cylProgress(driver, 'cyl-p5-before-progress'),
+        await cylText(driver, 'cyl-p5-before-playing')], 1);
+      done();
+    });
+
+    it('a stopped item stays stopped when looping is turned on', 0, async (done: Function) => {
+      const driver = await cylShowProbe('loop');
+      await cylPressProbe(driver, 'loop', 'stop');
+      const read = await cylPressProbe(driver, 'loop', 'loop');
+      cylExpect('still stopped with loops on', read[1] === 'false', `playing ${read[1]}`);
+      done();
+    });
+
+    it('stopAnimation() shows a host-driven play-once animation again after it ended', 0, async (done: Function) => {
+      const driver = await cylShownAgain('hostonce', 'stop');
+      cylExpectHeld('hostonce', [await cylProgress(driver, 'cyl-p5-hostonce-progress'),
+        await cylText(driver, 'cyl-p5-hostonce-playing')], 0);
+      done();
+    });
+
+    it('showAnimationLastFrame() shows a host-driven play-once animation again after it ended', 0, async (done: Function) => {
+      const driver = await cylShownAgain('hostonce', 'last');
+      cylExpectHeld('hostonce', [await cylProgress(driver, 'cyl-p5-hostonce-progress'),
+        await cylText(driver, 'cyl-p5-hostonce-playing')], 1);
+      done();
+    });
+
+    it('stopAnimation() shows an own builder\'s animation again after it ended', 0, async (done: Function) => {
+      await cylShownAgain('own', 'stop');
+      done();
+    });
+
+    it('showAnimationLastFrame() shows an own builder\'s animation again after it ended', 0, async (done: Function) => {
+      await cylShownAgain('own', 'last');
+      done();
+    });
+
+    it('a GIF item shows its last frame and stops on 0', 0, async (done: Function) => {
+      const driver = await cylShowProbe('gif');
+      await cylLastFrameThenStop(driver, 'gif', 0);
+      done();
+    });
+
+    it('a SVGA item shows its last frame and stops on its resting progress 0.5', 0, async (done: Function) => {
+      const driver = await cylShowProbe('svga');
+      await cylLastFrameThenStop(driver, 'svga', 0.5);
+      done();
+    });
+
+    it('a resting progress outside 0...1 is limited', 0, () => {
+      const player = new CYLP5Recorder('Lottie', CYLAnimatedItemSource.parse('a.json'));
+      for (const resting of [7, -2, NaN, Infinity]) {
+        const playback: CYLAnimatedItemPlayback = { selected: false, speed: 1, loops: false, restartToken: 0, restingProgress: resting };
+        new CYLAnimatedItemPlaybackDriver().attach(player, playback);
+      }
+      expect(JSON.stringify(player.stops)).assertEqual('[1,0,0,1]');
     });
   });
 }

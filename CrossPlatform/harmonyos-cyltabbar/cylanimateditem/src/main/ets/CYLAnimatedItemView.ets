@@ -1,4 +1,5 @@
-import { cylAnimatedItemPadding, cylAnimatedItemAccessorySide, cylAnimatedItemPlacement, cylAnimatedItemDragOffset, CYLAnimatedItemAlignmentValue, CYLAnimatedItemPlacementValue } from './CYLAnimatedItemLayout';
+import { cylAnimatedItemPadding, cylAnimatedItemHasInsets, cylAnimatedItemBareSide, cylAnimatedItemAccessorySide, CYL_ANIMATED_ITEM_ACCESSORY_DEFAULT_SIDE,
+  cylAnimatedItemPlacement, cylAnimatedItemDragOffset, CYLAnimatedItemAlignmentValue, CYLAnimatedItemPlacementValue } from './CYLAnimatedItemLayout';
 import { CYLAnimatedItemDragState } from './CYLAnimatedItemDragState';
 import { CYLAnimatedItemTypeRegistry, CYLAnimatedItemBadgeAnchorPlace, cylAnimatedItemBadgeAnchor } from './CYLAnimatedItemTypes';
 import { CYLLiquidGlass } from './CYLLiquidGlass';
@@ -18,10 +19,11 @@ import { preferences } from '@kit.ArkData';
 import { ApplicationStateChangeCallback, common } from '@kit.AbilityKit';
 import BuildProfile from '../../../BuildProfile';
 import { deviceInfo } from '@kit.BasicServicesKit';
-import { CYLAnimatedItemEngineState, CYLAnimatedItemEngineView } from './CYLAnimatedItemEngine';
+import { CYLAnimatedItemEngineState, CYLAnimatedItemEngineView, CYLAnimatedItemEngineViews } from './CYLAnimatedItemEngine';
+import { CYLAnimatedItemPlayState } from './CYLAnimatedItemPlayState';
 import { CYLAnimatedItemPlayer, cylAnimatedItemClampProgress, cylAnimatedItemHoldProgress } from './CYLAnimatedItemPlayer';
 import { CYLAnimatedItemPauseState } from './CYLAnimatedItemPauseState';
-import { CYLAnimatedItemReadout } from './CYLAnimatedItemReadout';
+import { CYLAnimatedItemReadout, cylAnimatedItemFileKnownMissing } from './CYLAnimatedItemReadout';
 import {
   CYLAnimatedItemControllerLink, CYLAnimatedItemControllerTarget, cylControllerNoRestart, cylControllerNoHold, cylControllerNoPause,
   cylControllerNoResume, cylControllerNoStartCountdown, cylControllerNoResetCountdown, cylControllerNoRefreshCountdown
@@ -179,6 +181,7 @@ export class CYLAnimatedItemController implements CYLAnimatedItemControllerTarge
 
   /** [EN] Plays the animation again from progress 0. [CN] 从进度 0 重新播放动画。 */
   restartAnimation(): void {
+    this.cylReadout.clearHoldRequest();
     this.cylRestart();
   }
 
@@ -211,20 +214,25 @@ export class CYLAnimatedItemController implements CYLAnimatedItemControllerTarge
   }
 
   /**
-   * [EN] What the attached item reports: a snapshot copied by the item, not a state that renders. Internal: the item writes it, an app
+   * [EN] What the attached item reports: a snapshot copied by the item (only the countdown's seconds left are read from the clock),
+   *      not a state that renders. Internal: the item writes it, an app
    *      reads the five getters below (`animationReady`, `animationFailed`, `animationRestartCount`, `countdownState`,
    *      `countdownRemainingSeconds`) and never touches this field. One controller serves ONE item: two items that share a controller
    *      share this readout and the last writer wins. The item wires the controller once, in `aboutToAppear`; a controller replaced
    *      at runtime (a new `controller` prop) is not wired and keeps its idle readout, as `restartAnimation()` and the other members
    *      already do.
-   * [CN] 所关联条目报告的状态：由条目复制的快照，不是会触发渲染的状态。内部成员：由条目写入，应用只读取下面五个 getter
+   * [CN] 所关联条目报告的状态：由条目复制的快照（只有倒计时的剩余秒数按时钟读取），不是会触发渲染的状态。内部成员：由条目写入，应用只读取下面五个 getter
    *      （`animationReady`、`animationFailed`、`animationRestartCount`、`countdownState`、`countdownRemainingSeconds`），不要访问此字段。
    *      一个控制器只对应一个条目：两个条目共用一个控制器时共用此读数，后写者生效。条目只在 `aboutToAppear` 中关联一次控制器；
    *      运行时替换的控制器（新的 `controller` prop）不会被关联，读数保持待机状态，`restartAnimation()` 等其他成员同样如此。
    */
   cylReadout: CYLAnimatedItemReadout = new CYLAnimatedItemReadout();
 
-  /** [EN] The animation file is loaded (iOS `animationReady`). [CN] 动画文件已加载（iOS 的 `animationReady`）。 */
+  /**
+   * [EN] The animation is in place (iOS `animationReady`): true as soon as an engine view can be made for the file, also while it still
+   *      loads; false for a missing rawfile and after a failure. [CN] 动画已就位（iOS 的 `animationReady`）：只要能为该文件创建引擎视图就为 true，
+   *      仍在加载时也是；rawfile 缺失时与失败之后为 false。
+   */
   get animationReady(): boolean {
     return this.cylReadout.animationReady;
   }
@@ -253,35 +261,31 @@ export class CYLAnimatedItemController implements CYLAnimatedItemControllerTarge
   cylHold: (lastFrame: boolean) => void = cylControllerNoHold;
 
   /**
-   * [EN] Stops the animation on the resting progress (`animationRestingProgress`, 0 by default; the playback driver passes it through
-   *      `cylAnimatedItemClampProgress`: 0...1, NaN gives 0; iOS `stopAnimation()`); a later
-   *      restart or selection plays again. Does nothing before the controller is attached to an item (as `pauseAnimation()`).
-   *      Built and checked on the x86_64 emulator (`ParityBatch5.test`, a Lottie item, resting progress 0 and 0.5; the clamp of NaN and
-   *      Infinity is checked by the Node test only). Lottie and the
-   *      timed players (PAG, GIF, SVGA; same code path, not run on a device) stop at the progress; Rive exposes no progress (arm64-v8a, or
-   *      x86_64 with the debug engine kit; `ParityBatch5.test` has no Rive item): progress 1 sets the Rive boolean to true when the file has
-   *      one; any other value stops the animation (`ANIMATION` option set) or sets that boolean to false (otherwise).
-   *      Does not move the animation while `drivesAnimationPlayback` is false or with an own `animationBuilder`: only the default
-   *      engine view with `drivesAnimationPlayback` true applies the hold.
-   * [CN] 让动画停在静止进度（`animationRestingProgress`，默认 0；播放驱动用 `cylAnimatedItemClampProgress` 处理：0...1，NaN 得 0）（iOS 的 `stopAnimation()`）；之后的重播或选中会再次播放。控制器尚未关联条目时不做任何事
-   *      （与 `pauseAnimation()` 相同）。已编译并在 x86_64 模拟器上验证（`ParityBatch5.test`，Lottie 条目，静止进度 0 和 0.5；NaN 与 Infinity 的限制只由 Node 测试验证）；
-   *      Lottie 与定时播放器（PAG、GIF、SVGA；同一代码路径，未在真机运行）会停在该进度；Rive 不提供进度（arm64-v8a，或装有调试引擎包的 x86_64；
-   *      `ParityBatch5.test` 里没有 Rive 条目）：进度 1 在文件有 Rive 布尔值时把它设为 true；其他值则停止动画（设置了 `ANIMATION` 选项时）或把该布尔值设为 false（否则）。
-   *      `drivesAnimationPlayback` 为 false 或使用自己的 `animationBuilder` 时不会移动动画：只有 `drivesAnimationPlayback` 为 true 的默认引擎视图才会应用此停住。
+   * [EN] Stops the animation on the resting progress (`animationRestingProgress`, 0 by default, limited to 0...1; iOS `stopAnimation()`);
+   *      a host-driven player (`drivesAnimationPlayback` false) stops on its first frame, as iOS. A later restart or selection plays again.
+   *      A call before the item is on screen or before its player is ready is kept (before any attach: for the first item that attaches).
+   *      Posts `cyl.animation.didStop` when the item was playing. Does not move an own `animationBuilder`. Rive has no progress: progress 1
+   *      turns its state on, any other value stops the animation (`ANIMATION` option set) or turns the state off. The driven Lottie case ran
+   *      on the x86_64 emulator (`ParityBatch5.test`); the host-driven, early and `didStop` behaviour is not run on an emulator yet.
+   * [CN] 让动画停在静止进度（`animationRestingProgress`，默认 0，限制到 0...1；iOS 的 `stopAnimation()`）；宿主驱动的播放器（`drivesAnimationPlayback`
+   *      为 false）停在第一帧，与 iOS 一致。之后的重播或选中会再次播放。条目上屏之前或播放器就绪之前的调用会保留（在任何关联之前：留给第一个关联的条目）。
+   *      条目正在播放时发出 `cyl.animation.didStop`。不移动自定义 `animationBuilder`。Rive 没有进度：进度 1 打开其状态，其他值停止动画（设置了 `ANIMATION`
+   *      选项时）或关闭状态。驱动播放的 Lottie 用例在 x86_64 模拟器上运行过（`ParityBatch5.test`）；宿主驱动、提前调用与 `didStop` 的行为尚未在模拟器上运行。
    */
   stopAnimation(): void {
+    this.cylReadout.noteHoldRequest(false);
     this.cylHold(false);
   }
 
   /**
-   * [EN] Shows the last frame without playing (iOS `showAnimationLastFrame()`). Does nothing before the controller is attached to an item.
-   *      Does not move the animation while `drivesAnimationPlayback` is false or with an own `animationBuilder`: only the default
-   *      engine view with `drivesAnimationPlayback` true applies the hold.
-   *      Built and checked on the x86_64 emulator (`ParityBatch5.test`, a Lottie item).
-   * [CN] 不播放而显示最后一帧（iOS 的 `showAnimationLastFrame()`）。控制器尚未关联条目时不做任何事。`drivesAnimationPlayback` 为 false 或使用自己的
-   *      `animationBuilder` 时不会移动动画：只有 `drivesAnimationPlayback` 为 true 的默认引擎视图才会应用此停住。已编译并在 x86_64 模拟器上验证（`ParityBatch5.test`，Lottie 条目）。
+   * [EN] Shows the last frame without playing (iOS `showAnimationLastFrame()`), also on a host-driven player. A call before the item is on
+   *      screen or before its player is ready is kept (before any attach: for the first item that attaches). Does not move an own
+   *      `animationBuilder`. The driven Lottie case ran on the x86_64 emulator (`ParityBatch5.test`); the rest is not run on an emulator yet.
+   * [CN] 不播放而显示最后一帧（iOS 的 `showAnimationLastFrame()`），宿主驱动的播放器也一样。条目上屏之前或播放器就绪之前的调用会保留（在任何关联之前：
+   *      留给第一个关联的条目）。不移动自定义 `animationBuilder`。驱动播放的 Lottie 用例在 x86_64 模拟器上运行过（`ParityBatch5.test`）；其余尚未在模拟器上运行。
    */
   showAnimationLastFrame(): void {
+    this.cylReadout.noteHoldRequest(true);
     this.cylHold(true);
   }
 
@@ -663,6 +667,10 @@ export struct CYLAnimatedItemView {
   @State private cylControllerRestarts: number = 0;
   @State private cylHoldToken: number = 0;
   @State private cylHoldProgress: number = 0;
+  // [EN] `cylHoldToken` is 0 while no hold is outstanding; a new hold takes a number never used before.
+  // [CN] 没有未结束的停住时 `cylHoldToken` 为 0；新的停住使用从未用过的数字。
+  private cylHoldCounter: number = 0;
+  private cylPlayState: CYLAnimatedItemPlayState = new CYLAnimatedItemPlayState();
   /** [EN] The engine view's replay (B23) and the token it last saw. [CN] 引擎视图的重播（B23）及其上次看到的标记。 */
   private cylRestartHandler?: () => void;
   private cylLastRestartToken: number = 0;
@@ -939,28 +947,38 @@ export struct CYLAnimatedItemView {
   @Prop accessoryText: string = '';
   @Prop accessoryAccessibilityText: string = '';
   @Prop accessoryPlacement: CYLAnimatedItemAccessoryPlacement = CYLAnimatedItemAccessoryPlacement.Trailing;
-  @Prop isDragEnabled: boolean = false;
+  @Prop @Watch('cylDragEnabledDidChange') isDragEnabled: boolean = false;
   /**
-   * [EN] Layout props (iOS `alignment`, `contentInsets`, `accessorySize`, `iconHidden`, `dragMovesView`); built and checked on the x86_64
-   *      emulator by `ParityBatch3.test`, left-to-right only (right-to-left is not handled, negative, NaN or infinite insets count as 0). `alignment`: `CYLAnimatedItemAlignment.Center` (0, default) or `.Leading` (1, against the leading edge, visible
+   * [EN] Layout props (iOS `alignment`, `contentInsets`, `accessorySize`, `iconHidden`, `dragMovesView`); an earlier version was built and checked
+   *      on the x86_64 emulator by `ParityBatch3.test`, left-to-right only. The content inset, accessory size and `iconHidden` badge rules as
+   *      they are now, and the right-to-left case, are not run on an emulator yet. `alignment`: `CYLAnimatedItemAlignment.Center` (0, default) or `.Leading` (1, against the leading edge, visible
    *      when the item is wider than its content; Leading uses the start edge, `ItemAlign.Start` / `FlexAlign.Start`, which ArkUI resolves by the layout
-   *      direction, while the content insets are physical left and right edges; not run in a right-to-left layout). `contentInset…` (vp, default 0) add to the fixed padding. `accessoryWidth` /
-   *      `accessoryHeight` (vp): 0 or less, NaN or infinite keeps 18; sizes below 44 vp change the image, not the item size: the accessory box has a minimum of 44 x 44 vp. `iconHidden` hides the icon but keeps its size and place (another view can sit there).
-   *      `dragMovesView` makes the item follow a drag (needs `isDragEnabled`) and spring back when it ends.
-   * [CN] 布局属性（iOS 的 `alignment`、`contentInsets`、`accessorySize`、`iconHidden`、`dragMovesView`）；已编译并由 `ParityBatch3.test` 在 x86_64 模拟器上验证，仅限从左到右（不处理从右到左，负数、NaN 或无穷大的内边距按 0）。
+   *      direction, while the content insets are physical left and right edges, as iOS; not run in a right-to-left layout). `contentInset…` (vp, not set by default):
+   *      with none set the item has its fixed padding (4; countdown 8 top and bottom, 12 left and right) and a height of at least 44; with any one set
+   *      (0 included) the four insets are the whole margin, unset ones 0, and there is no minimum height, as iOS; negative, NaN or infinite count as 0.
+   *      On a bare icon they add to the icon's size. `accessoryWidth` / `accessoryHeight` (vp, default 18): 0 draws no picture and, for the width,
+   *      drops `spacing`, a negative counts as 0, NaN or infinite as 18; sizes below 44 vp change the image, not the item size: the accessory box has a
+   *      minimum of 44 x 44 vp. `iconHidden` hides the icon and the badge (also a badge on the title of an item without an icon) but keeps their size
+   *      and place (another view can sit there).
+   *      `dragMovesView` makes the item follow a drag (needs `isDragEnabled`) and spring back when it ends (200 ms ease-in-out); it is read
+   *      on every move and at the end, as iOS. The spring back and the switching during a drag are not run on an emulator yet.
+   * [CN] 布局属性（iOS 的 `alignment`、`contentInsets`、`accessorySize`、`iconHidden`、`dragMovesView`）；较早的版本已编译并由 `ParityBatch3.test` 在 x86_64 模拟器上验证，仅限从左到右。当前的内容内边距、附件尺寸与 `iconHidden` 角标规则以及从右到左的用例尚未在模拟器上运行。
    *      `alignment`：`CYLAnimatedItemAlignment.Center`（0，默认）或 `.Leading`（1，靠前缘，条目比内容宽时可见；Leading 用起始边，即 `ItemAlign.Start` / `FlexAlign.Start`，ArkUI 按布局方向解析，
-   *      而内容内边距是物理的左、右边；未在从右到左的布局中运行）。`contentInset…`（vp，默认 0）
-   *      叠加到固定内边距上。`accessoryWidth` / `accessoryHeight`（vp）：0 或更小、NaN 或无穷大时保持 18；小于 44 vp 的尺寸只改变图片，不改变条目尺寸：附件框的最小尺寸为 44 x 44 vp。`iconHidden` 隐藏图标但保留其大小与位置（可放置其他视图）。
-   *      `dragMovesView` 让条目跟随拖动（需要 `isDragEnabled`），结束后回弹。
+   *      而内容内边距是物理的左、右边，与 iOS 一致；未在从右到左的布局中运行）。`contentInset…`（vp，默认不设置）：一个都不设置时条目使用固定内边距
+   *      （4；倒计时上下 8、左右 12）且高度至少为 44；设置任一个（包括 0）后，这四个内边距就是全部边距，未设置的为 0，也没有最小高度，与 iOS 一致；
+   *      负数、NaN 或无穷大按 0。纯图标条目上它们加到图标尺寸之外。`accessoryWidth` / `accessoryHeight`（vp，默认 18）：0 不绘制图片，宽度为 0 时还去掉
+   *      `spacing`，负数按 0，NaN 或无穷大按 18；小于 44 vp 的尺寸只改变图片，不改变条目尺寸：附件框的最小尺寸为 44 x 44 vp。`iconHidden` 隐藏图标与角标
+   *      （包括没有图标的条目标题上的角标），但保留它们的大小与位置（可放置其他视图）。
+   *      `dragMovesView` 让条目跟随拖动（需要 `isDragEnabled`），结束后回弹（200 ms ease-in-out）；它在每次移动和结束时读取，与 iOS 一致。回弹与拖动中切换尚未在模拟器上运行。
    */
   @Prop alignment: CYLAnimatedItemAlignmentValue = 0;
-  @Prop contentInsetTop: number = 0;
-  @Prop contentInsetBottom: number = 0;
+  @Prop contentInsetTop: number | undefined = undefined;
+  @Prop contentInsetBottom: number | undefined = undefined;
   // [EN] `contentInsetLeft` and `contentInsetRight` are the physical left and right edges (the code does not mirror them); it has not been run in a right-to-left layout. [CN] `contentInsetLeft` 与 `contentInsetRight` 是物理的左、右边（代码不做镜像）；没有在从右到左的布局中运行过。
-  @Prop contentInsetLeft: number = 0;
-  @Prop contentInsetRight: number = 0;
-  @Prop accessoryWidth: number = 0;
-  @Prop accessoryHeight: number = 0;
+  @Prop contentInsetLeft: number | undefined = undefined;
+  @Prop contentInsetRight: number | undefined = undefined;
+  @Prop accessoryWidth: number = CYL_ANIMATED_ITEM_ACCESSORY_DEFAULT_SIDE;
+  @Prop accessoryHeight: number = CYL_ANIMATED_ITEM_ACCESSORY_DEFAULT_SIDE;
   @Prop iconHidden: boolean = false;
   @Prop dragMovesView: boolean = false;
   @State private cylDragging: boolean = false;
@@ -1069,12 +1087,17 @@ export struct CYLAnimatedItemView {
    *      cancelled drag, only `onItemDragEndWithCancel` is (iOS has one method for both). `shouldBeginDrag` is asked in the pan gesture's
    *      `onActionStart`, after ArkUI has recognised the pan and claimed the touch, so a vetoed drag can still keep a parent Scroll or List from
    *      receiving it; iOS asks `animatedItemViewShouldBeginDrag:` before the recognition (`gestureRecognizerShouldBegin`), so the touch stays
-   *      with the parent. No ohosTest case covers whether a vertical swipe that starts on an item still scrolls a parent Scroll.
+   *      with the parent. The `ParityBatch4.test` cases for a vertical swipe over a parent Scroll are not run on an emulator yet.
+   *      `isDragEnabled` turned false during a drag ends it at once as a cancelled drag, as iOS. A touch whose drag began reports no tap, on the
+   *      item or on its accessory; no long press is reported during a drag; after a handled long press the same touch begins no drag; a mouse
+   *      wheel or touchpad scroll begins no drag (`cylJudgeGesture`; not run on an emulator yet).
    * [CN] `onItemDragStart` / `onItemDragMove` / `onItemDragEnd` / `onItemDragEndWithCancel` 只对已经开始的拖动上报（平移开始时
    *      `isDragEnabled` 为 true 且 `shouldBeginDrag` 否决回调没有拒绝）。被取消的拖动不调用 `onItemDragEnd`，只调用
    *      `onItemDragEndWithCancel`（iOS 对两者只有一个方法）。`shouldBeginDrag` 在平移手势的 `onActionStart` 中询问，此时 ArkUI 已识别出平移并占有了触摸，
    *      所以被否决的拖动仍可能让父 Scroll 或 List 收不到这次触摸；iOS 在识别之前询问 `animatedItemViewShouldBeginDrag:`
-   *      （`gestureRecognizerShouldBegin`），触摸仍留在父视图。没有 ohosTest 用例覆盖“在条目上开始的纵向滑动是否仍会滚动父 Scroll”。
+   *      （`gestureRecognizerShouldBegin`），触摸仍留在父视图。父 Scroll 上纵向滑动的 `ParityBatch4.test` 用例尚未在模拟器上运行。
+   *      拖动中 `isDragEnabled` 变为 false 会立即按取消结束拖动，与 iOS 一致。已开始拖动的触摸不上报点击（条目与附件都是）；拖动期间不上报长按；
+   *      处理过长按之后同一次触摸不开始拖动；鼠标滚轮或触控板滚动不开始拖动（`cylJudgeGesture`；尚未在模拟器上运行）。
    */
   onItemDragStart?: () => void;
   onItemDragMove?: (dx: number, dy: number) => void;
@@ -1089,11 +1112,16 @@ export struct CYLAnimatedItemView {
   shouldBeginDrag?: () => boolean;
   /**
    * [EN] The end of a drag with a `cancelled` flag (iOS `animatedItemView:didEndDragWithTranslation:cancelled:`); true when the system cancelled the
-   *      gesture. `onItemDragEnd` still reports a normal end. [CN] 带 `cancelled` 标志的拖动结束（iOS 的
-   *      `animatedItemView:didEndDragWithTranslation:cancelled:`）；系统取消手势时为 true。`onItemDragEnd` 仍只上报正常结束。
+   *      gesture or `isDragEnabled` turned false during the drag. `onItemDragEnd` still reports a normal end. [CN] 带 `cancelled` 标志的拖动结束（iOS 的
+   *      `animatedItemView:didEndDragWithTranslation:cancelled:`）；系统取消手势或拖动中 `isDragEnabled` 变为 false 时为 true。`onItemDragEnd` 仍只上报正常结束。
    */
   onItemDragEndWithCancel?: (dx: number, dy: number, cancelled: boolean) => void;
   private cylDrag: CYLAnimatedItemDragState = new CYLAnimatedItemDragState();
+  // [EN] The deferred report of a drag that `isDragEnabled` false ended. [CN] 因 `isDragEnabled` 变为 false 而结束的拖动的延后上报。
+  private cylDragDisabledTimer: number = -1;
+  // [EN] What the current touch has done, for the gesture judge; both are reset at the next touch-down. [CN] 当前这次触摸做过什么，供手势判定使用；两者都在下一次按下时重置。
+  private cylDragBegan: boolean = false;
+  private cylLongPressed: boolean = false;
   @State private animationContext: CYLAnimatedItemAnimationContext = new CYLAnimatedItemAnimationContext();
 
   private cylLifecycle: LifecycleController<CYLAnimatedItemView> | undefined = undefined;
@@ -1203,12 +1231,18 @@ export struct CYLAnimatedItemView {
         this.cylPlaybackDidChange();
       };
       const hold: (lastFrame: boolean) => void = (lastFrame: boolean) => {
-        this.cylHoldProgress = cylAnimatedItemHoldProgress(lastFrame, this.animationRestingProgress);
-        this.cylHoldToken += 1;
+        const wasPlaying: boolean = this.cylPlayState.end();
+        // [EN] A player the host drives stops on its first frame, as iOS. [CN] 宿主驱动的播放器停在第一帧，与 iOS 一致。
+        this.cylHoldProgress = cylAnimatedItemHoldProgress(lastFrame, this.drivesAnimationPlayback ? this.animationRestingProgress : 0);
+        this.cylHoldCounter += 1;
+        this.cylHoldToken = this.cylHoldCounter;
         // [EN] A pass that ended on the still image (`showsImageWhenAnimationEnds`) shows the animation again.
         // [CN] 已在静态图片上结束的一遍播放（`showsImageWhenAnimationEnds`）会重新显示动画。
         this.cylShowsImageAfterEnd = false;
         this.cylUpdateContext();
+        if (wasPlaying && !lastFrame) {
+          this.cylPostAnimationEvent('cyl.animation.didStop');
+        }
       };
       const pause: () => void = () => this.cylApplyPauseEvent(this.cylPause.pauseByHost());
       const resume: () => void = () => this.cylApplyPauseEvent(this.cylPause.resumeByHost());
@@ -1216,6 +1250,11 @@ export struct CYLAnimatedItemView {
     }
     this.cylSetUpCountdown();
     this.cylAnimationDidChange();
+    // [EN] A stop or last-frame asked before the item was on screen. [CN] 条目上屏之前请求的停住或最后一帧。
+    const lastFrameAsked: boolean | undefined = this.controller?.cylReadout.takeHoldRequest();
+    if (lastFrameAsked !== undefined) {
+      this.controller?.cylHold(lastFrameAsked);
+    }
   }
 
   aboutToDisappear(): void {
@@ -1227,6 +1266,7 @@ export struct CYLAnimatedItemView {
     this.cylPostAnimationEvent('cyl.animation.didStop');
     this.cylStopScrollObserver?.();
     this.cylStopCountdownTimer();
+    clearTimeout(this.cylDragDisabledTimer);
     try {
       this.getUIContext().getHostContext()?.getApplicationContext().off('applicationStateChange', this.cylForegroundCallback);
     } catch (error) {
@@ -1308,7 +1348,9 @@ export struct CYLAnimatedItemView {
     }
     this.cylCountdownState = this.cylCountdown.state;
     this.cylCountdownSeconds = this.cylCountdown.shownSeconds;
-    this.controller?.cylReadout.noteCountdown(this.cylCountdown.state, this.cylCountdown.remainingSeconds);
+    // [EN] The closure lets the controller read the seconds left from the clock at any time. [CN] 该闭包使控制器随时按时钟读取剩余秒数。
+    this.controller?.cylReadout.noteCountdown(this.cylCountdown.state, this.cylCountdown.remainingSeconds,
+      () => this.cylCountdown?.remainingSeconds ?? 0);
     if (this.cylCountdown.state === CYLCountdownRunning) {
       if (this.cylCountdownTimer < 0) {
         this.cylCountdownTimer = setInterval(() => {
@@ -1365,7 +1407,7 @@ export struct CYLAnimatedItemView {
 
   private cylPadding(): Padding | number {
     const inset: number = this.cylContentInset();
-    // [EN] The fixed padding of the style plus the app's `contentInset…` and the background style's horizontal inset. [CN] 样式的固定内边距，加上 App 的 `contentInset…` 与背景样式的水平间距。
+    // [EN] The app's `contentInset…`, or the style's fixed padding when none is set, plus the background style's horizontal inset. [CN] App 的 `contentInset…`（一个都没设置时为样式的固定内边距），再加背景样式的水平间距。
     const fixedVertical: number = this.isBare ? 0 : (this.cylIsCountdown() ? 8 : 4);
     const fixedHorizontal: number = this.isBare ? 0 : (this.cylIsCountdown() ? 12 : 4);
     const padding = cylAnimatedItemPadding(fixedVertical, fixedHorizontal, this.contentInsetTop, this.contentInsetBottom,
@@ -1376,10 +1418,30 @@ export struct CYLAnimatedItemView {
     return { top: padding.top, bottom: padding.bottom, left: padding.left, right: padding.right };
   }
 
-  /** [EN] A drag that moved the view ends: the view springs back to 0. [CN] 移动视图的拖动结束：视图回弹到 0。 */
+  /**
+   * [EN] `isDragEnabled` turned false during a drag: the drag ends at once as a cancelled one, as iOS, whose setter disables the pan
+   *      recognizer (UIKit cancels a running gesture then). The spring back and the report wait for the next turn of the run loop,
+   *      so a callback that writes the host's state does not run inside the host's render pass.
+   * [CN] 拖动期间 `isDragEnabled` 变为 false：拖动立即按取消结束，与 iOS 一致（其 setter 停用平移识别器，UIKit 随即取消进行中的手势）。
+   *      回弹与上报延后到运行循环的下一轮，使写宿主状态的回调不在宿主的渲染过程中运行。
+   */
+  cylDragEnabledDidChange(): void {
+    if (this.isDragEnabled) {
+      return;
+    }
+    const end = this.cylDrag.end(true, 0, 0);
+    if (end !== undefined) {
+      this.cylDragDisabledTimer = setTimeout(() => {
+        this.cylSpringBack();
+        this.onItemDragEndWithCancel?.(end.dx, end.dy, end.cancelled);
+      }, 0);
+    }
+  }
+
+  /** [EN] A drag that moved the view ends: the view springs back to 0, unless `dragMovesView` was switched off, as iOS. [CN] 移动视图的拖动结束：视图回弹到 0；`dragMovesView` 已关闭时不回弹，与 iOS 一致。 */
   private cylSpringBack(): void {
-    if (this.cylDragging) {
-      this.getUIContext().animateTo({ duration: 250, curve: Curve.EaseOut }, () => {
+    if (this.cylDragging && this.dragMovesView) {
+      this.getUIContext().animateTo({ duration: 200, curve: Curve.EaseInOut }, () => {
         this.cylDragging = false;
       });
     }
@@ -1415,6 +1477,11 @@ export struct CYLAnimatedItemView {
     this.animationFailed = false;
     this.controller?.cylReadout.resetAnimation();
     this.cylShowsImageAfterEnd = false;
+    this.cylHoldToken = 0;
+    this.cylPlayState.start(this.isItemSelected && this.drivesAnimationPlayback && !this.showsLastFrameWhenSelected &&
+      this.cylMakesAnimation());
+    // [EN] Before the context: an engine can report a failure while the context is applied. [CN] 放在 context 之前：引擎可能在应用 context 时就报告失败。
+    this.cylNoteInPlace();
     this.cylUpdateContext();
     this.cylDetectColorKind();
     if (this.animationUrl.length > 0 && !CYLAnimatedItemEngines.canPlay(this.animationUrl)) {
@@ -1423,6 +1490,23 @@ export struct CYLAnimatedItemView {
       // [CN] 已知类型缺少引擎（或其库没有为本设备构建）；不属于任何已知类型的文件无法解码。
       this.cylReportResourceMissing(this.animationUrl,
         cylAnimatedItemTypeOf(this.animationUrl).length > 0 ? CYL_RESOURCE_ENGINE_LIBRARY_MISSING : CYL_RESOURCE_DECODE_FAILED);
+    }
+  }
+
+  /**
+   * [EN] The controller's `animationReady` is true as soon as an engine view can be made for the file, as iOS (its view exists),
+   *      unless the file is already known to be missing.
+   * [CN] 只要能为该文件创建引擎视图，控制器的 `animationReady` 就为 true（与 iOS 一致：视图已存在），已知文件缺失时除外。
+   */
+  private cylNoteInPlace(): void {
+    const context = this.getUIContext().getHostContext();
+    if (this.controller === undefined || context === undefined || !this.cylMakesAnimation()) {
+      return;
+    }
+    const source: CYLAnimatedItemSource = CYLAnimatedItemSource.parse(this.animationUrl);
+    if (CYLAnimatedItemEngineViews.hasView(source.type) && !cylAnimatedItemFileKnownMissing(source.path, source.inlineJSON,
+      source.rawFileCandidates, context.resourceManager)) {
+      this.controller.cylReadout.noteInPlace();
     }
   }
 
@@ -1441,6 +1525,19 @@ export struct CYLAnimatedItemView {
    */
   cylPlaybackDidChange(): void {
     const token = this.animationRestartToken + this.cylControllerRestarts;
+    const restarted: boolean = token !== this.cylLastRestartToken;
+    const selectionChanged: boolean = this.isItemSelected !== this.cylLastSelected;
+    // [EN] A restart or a new selection ends a hold. [CN] 重播或新的选中状态结束停住。
+    if (restarted || selectionChanged) {
+      this.cylHoldToken = 0;
+    }
+    if (restarted) {
+      this.cylPlayState.start(this.cylMakesAnimation());
+    } else if (selectionChanged && !this.isItemSelected) {
+      this.cylPlayState.end();
+    } else if (selectionChanged && this.drivesAnimationPlayback && !this.showsLastFrameWhenSelected) {
+      this.cylPlayState.start(this.cylMakesAnimation());
+    }
     if (token !== this.cylLastRestartToken) {
       // [EN] Playing from the start ends the host's pause (iOS `playAnimation()` on a paused item). [CN] 从头播放会结束宿主的暂停（与 iOS 上对已暂停条目调用 `playAnimation()` 相同）。
       this.cylPause.restart();
@@ -1516,6 +1613,7 @@ export struct CYLAnimatedItemView {
     context.onFailed = (reason?: string) => {
       if (url === this.animationUrl) {
         this.animationFailed = true;
+        this.cylPlayState.end();
         this.controller?.cylReadout.noteFailed();
         this.cylReportResourceMissing(url, reason ?? CYL_RESOURCE_DECODE_FAILED);
       }
@@ -1524,6 +1622,7 @@ export struct CYLAnimatedItemView {
       if (url !== this.animationUrl || this.animationLoops) {
         return;
       }
+      this.cylPlayState.end();
       if (this.showsImageWhenAnimationEnds) {
         this.cylShowsImageAfterEnd = true;
       }
@@ -1997,7 +2096,8 @@ export struct CYLAnimatedItemView {
       .constraintSize({ minWidth: 44, minHeight: 44 })
       .justifyContent(FlexAlign.Center)
       // [EN] An inline accessory keeps `spacing` from the icon and title, as on Android (B21). [CN] 行内附件与图标、标题保持 `spacing`，与 Android 相同（B21）。
-      .margin(!this.cylShowsIconOrTitle() ? 0 :
+      // [EN] No gap without an icon or title, nor next to a picture 0 wide (iOS drops the spacing then). [CN] 没有图标和标题时，或图片宽度为 0 时没有间距（iOS 此时也去掉 spacing）。
+      .margin(!this.cylShowsIconOrTitle() || (!this.cylIsEmpty(this.accessoryImage) && cylAnimatedItemAccessorySide(this.accessoryWidth) === 0) ? 0 :
         this.accessoryPlacement === CYLAnimatedItemAccessoryPlacement.Leading ?
           (this.axis === CYLAnimatedItemAxis.Vertical ? { bottom: LengthMetrics.vp(this.spacing) } : { end: LengthMetrics.vp(this.spacing) }) :
           this.accessoryPlacement === CYLAnimatedItemAccessoryPlacement.Trailing ? this.cylLeadingGap(this.spacing) : 0)
@@ -2009,6 +2109,8 @@ export struct CYLAnimatedItemView {
           this.onAccessoryTap();
         }
       })
+      // [EN] A drag that starts on the accessory reports no accessory tap. [CN] 从附件上开始的拖动不上报附件点击。
+      .onGestureJudgeBegin((info: GestureInfo, event: BaseGestureEvent) => this.cylJudgeGesture(info, event))
     }
   }
 
@@ -2028,6 +2130,8 @@ export struct CYLAnimatedItemView {
           }
           .width(1)
           .height(1)
+          // [EN] `iconHidden` also hides a badge that sits on the title, as iOS. [CN] `iconHidden` 也隐藏位于标题上的角标，与 iOS 一致。
+          .visibility(this.iconHidden ? Visibility.Hidden : Visibility.Visible)
         }
         .alignContent(Alignment.TopEnd)
         .margin(this.cylBadgeReserve())
@@ -2106,6 +2210,10 @@ export struct CYLAnimatedItemView {
 
   /** [EN] A touch: tracks the pressed look (only with `itemHighlightedBackgroundColor`). [CN] 触摸：跟踪按下外观（仅在设置了 `itemHighlightedBackgroundColor` 时）。 */
   private cylTouchChanged(type: TouchType): void {
+    if (type === TouchType.Down) {
+      this.cylDragBegan = false;
+      this.cylLongPressed = false;
+    }
     if (!CYLAnimatedItemColorResolver.isSet(this.itemHighlightedBackgroundColor)) {
       return;
     }
@@ -2114,6 +2222,26 @@ export struct CYLAnimatedItemView {
     } else if (type === TouchType.Up || type === TouchType.Cancel) {
       this.cylPressed = false;
     }
+  }
+
+  /**
+   * [EN] Which gestures may still begin, as on iOS, where the pan, the tap and the long press of one view exclude each other: no tap
+   *      after a drag began, no long press during a drag, and no drag after a handled long press or from a mouse wheel or touchpad
+   *      scroll (the last two only while `isDragEnabled`; the veto is asked when the pan starts, not here).
+   * [CN] 哪些手势还能开始，与 iOS 一致（同一视图的平移、点击与长按互斥）：拖动开始后不再有点击，拖动期间没有长按，已处理的长按之后以及鼠标滚轮或
+   *      触摸板滚动不产生拖动（后两者仅在 `isDragEnabled` 时；否决在平移开始时询问，不在这里）。
+   */
+  private cylJudgeGesture(info: GestureInfo, event: BaseGestureEvent): GestureJudgeResult {
+    let refused: boolean = false;
+    if (info.type === GestureControl.GestureType.CLICK) {
+      refused = this.cylDragBegan;
+    } else if (info.type === GestureControl.GestureType.LONG_PRESS_GESTURE) {
+      refused = this.cylDrag.active;
+    } else if (info.type === GestureControl.GestureType.PAN_GESTURE) {
+      refused = this.isDragEnabled &&
+        (this.cylLongPressed || (event.axisVertical ?? 0) !== 0 || (event.axisHorizontal ?? 0) !== 0);
+    }
+    return refused ? GestureJudgeResult.REJECT : GestureJudgeResult.CONTINUE;
   }
 
   /** [EN] The animation's alpha: `itemDisabledAnimationAlpha` while disabled, else 1. [CN] 动画的透明度：禁用时为 `itemDisabledAnimationAlpha`，否则为 1。 */
@@ -2178,8 +2306,8 @@ export struct CYLAnimatedItemView {
     //      它还绘制在同级视图之上。
     .clip(this.cylItemGlassDrawn() && this.cylBadge.value === null)
     .zIndex(this.cylBadge.value !== null ? 1 : 0)
-    .translate({ x: cylAnimatedItemDragOffset(this.dragMovesView, this.cylDragging, this.cylDragX),
-      y: cylAnimatedItemDragOffset(this.dragMovesView, this.cylDragging, this.cylDragY) })
+    .translate({ x: cylAnimatedItemDragOffset(this.cylDragging, this.cylDragX),
+      y: cylAnimatedItemDragOffset(this.cylDragging, this.cylDragY) })
     // [EN] The width rule: a Row `Flex` without a size fills its parent's width. A vertical item has no width of its own, so it is given
     //      `100%` of the parent's width so that `alignment` has room to work. So an item that is not an internal divider, not a bare icon
     //      and not `sizesToContent` gets `undefined` when it is horizontal and `100%` when it is vertical. A host that wants a narrower item
@@ -2193,11 +2321,15 @@ export struct CYLAnimatedItemView {
     //      宿主才能依据其边缘布局：TabBar 把角标放在图标右上角，而与 Tab 槽位同宽的条目会把角标放到图标左上角（鸿蒙问题列表 #51）。
     //      `sizesToContent` 为 `auto`。
     .width(this.cylInternalDivider ? (this.cylInternalDividerVertical ? 1 : this.cylInternalDividerLength) :
-      (this.cylIsBareIcon() ? this.iconSize : (this.sizesToContent ? 'auto' : (this.axis === CYLAnimatedItemAxis.Vertical ? '100%' : undefined))))
+      (this.cylIsBareIcon() ? cylAnimatedItemBareSide(this.iconSize, this.contentInsetLeft, this.contentInsetRight) :
+        (this.sizesToContent ? 'auto' : (this.axis === CYLAnimatedItemAxis.Vertical ? '100%' : undefined))))
     .height(this.cylInternalDivider ? (this.cylInternalDividerVertical ? this.cylInternalDividerLength : 1) :
-      (this.cylIsBareIcon() ? this.iconSize : (this.sizesToContent ? 'auto' : undefined)))
+      (this.cylIsBareIcon() ? cylAnimatedItemBareSide(this.iconSize, this.contentInsetTop, this.contentInsetBottom) :
+        (this.sizesToContent ? 'auto' : undefined)))
     .opacity(this.cylEnabled() ? 1 : 0.5)
-    .constraintSize({ minHeight: this.isBare || this.cylInternalDivider ? 0 : 44 })
+    // [EN] An item with its own content insets is as high as content plus insets (iOS has no minimum height). [CN] 设置了内容内边距的条目高度为内容加内边距（iOS 没有最小高度）。
+    .constraintSize({ minHeight: this.isBare || this.cylInternalDivider ||
+      cylAnimatedItemHasInsets(this.contentInsetTop, this.contentInsetBottom, this.contentInsetLeft, this.contentInsetRight) ? 0 : 44 })
     .hitTestBehavior(this.isBare || this.cylInternalDivider ? HitTestMode.None : HitTestMode.Default)
     .accessibilityLevel(this.isBare || this.cylInternalDivider ? 'no-hide-descendants' : 'auto')
     .accessibilityGroup(true)
@@ -2220,10 +2352,12 @@ export struct CYLAnimatedItemView {
     .onTouch((event: TouchEvent) => {
       this.cylTouchChanged(event.type);
     })
+    .onGestureJudgeBegin((info: GestureInfo, event: BaseGestureEvent) => this.cylJudgeGesture(info, event))
     .gesture(
       LongPressGesture()
         .onAction(() => {
           if (this.cylEnabled() && this.onItemLongPress) {
+            this.cylLongPressed = true;
             this.onItemLongPress();
           }
         })
@@ -2231,18 +2365,27 @@ export struct CYLAnimatedItemView {
     .parallelGesture(
       PanGesture()
         .onActionStart(() => {
-          // [EN] A new drag starts at 0, not at the offset where the last one ended. [CN] 新的拖动从 0 开始，而不是上一次结束时的偏移。
-          this.cylDragX = 0;
-          this.cylDragY = 0;
-          this.cylDragging = this.cylDrag.begin(this.isDragEnabled, this.shouldBeginDrag) && this.dragMovesView;
-          if (this.cylDrag.active && this.onItemDragStart) {
-            this.onItemDragStart();
+          // [EN] A new drag starts at 0, not at the offset where the last one ended. An item that stays displaced because
+          //      `dragMovesView` was switched off during a drag is left where it is until a drag moves the view again.
+          // [CN] 新的拖动从 0 开始，而不是上一次结束时的偏移。因拖动期间关闭 `dragMovesView` 而停在偏移处的条目保持原位，直到某次拖动再次移动视图。
+          if (this.cylDrag.begin(this.isDragEnabled, this.shouldBeginDrag) && this.dragMovesView) {
+            this.cylDragX = 0;
+            this.cylDragY = 0;
+            this.cylDragging = true;
+          }
+          if (this.cylDrag.active) {
+            this.cylDragBegan = true;
+            // [EN] The drag takes the touch: the pressed look ends, as iOS cancels the control's touch. [CN] 拖动接管触摸：按下外观结束，与 iOS 取消控件的触摸一致。
+            this.cylPressed = false;
+            this.onItemDragStart?.();
           }
         })
         .onActionUpdate((event: GestureEvent) => {
           // [EN] Only a drag that moves the view writes state, so other pans (a list scrolling over the item) do not render it
           //      again on every frame. [CN] 只有移动视图的拖动才写入状态，其他平移（列表在条目上滚动）不会每帧重新渲染它。
-          if (this.cylDragging) {
+          // [EN] `dragMovesView` is read on every move, as iOS. [CN] 每次移动都读取 `dragMovesView`，与 iOS 一致。
+          if (this.cylDrag.active && this.dragMovesView) {
+            this.cylDragging = true;
             this.cylDragX = event.offsetX;
             this.cylDragY = event.offsetY;
           }

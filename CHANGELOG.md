@@ -65,7 +65,7 @@
 
 - **[EN]** Affects a host that relied on the old width of a vertical item (1) or on the old rules of the drag callbacks (2). Behaviour changes of members that are in the tags up to 1.101.2 (checked with `git tag` and `git show 1.101.2:<path>`; the version of the next release is not decided here).
   - (1) `axis`, in the tags since 1.100.0: a vertical item that is neither a bare icon nor `sizesToContent` now fills its parent's width (`100%`), as the horizontal axis; before it was as wide as its content. A host that gave such an item no width or weight (for example three vertical items in a Row) now gets the first item taking the whole row: give the item a `layoutWeight` or a width (a host width is now honoured). Tab bars and `CYLAnimatedItemStackView` are unchanged.
-  - (2) `onItemDragStart` / `onItemDragMove` / `onItemDragEnd`, in the tags at 1.101.2: they are reported only for a drag that began (`isDragEnabled` true when the pan starts, and not vetoed); if `isDragEnabled` turns false during a drag the moves stop but the end is still reported. Before (1.101.2) each callback was gated by the current `isDragEnabled` when it fired: a drag that was disabled midway lost its end, and a pan that was enabled midway reported moves and an end without a start.
+  - (2) `onItemDragStart` / `onItemDragMove` / `onItemDragEnd`, in the tags at 1.101.2: they are reported only for a drag that began (`isDragEnabled` true and not vetoed when the pan starts). `isDragEnabled` turned false during a drag now ends it at once: `onItemDragEndWithCancel(dx, dy, true)` is called and `onItemDragEnd` is not, so a host with only `onItemDragEnd` gets no end, as in 1.101.2; a pan enabled in mid-gesture reports nothing. In 1.101.2 each callback checked the current `isDragEnabled` when it fired: a drag disabled midway reported no end, and a pan enabled midway reported moves and an end without a start.
   - (3) `animationRestingProgress` and the exported class `CYLAnimatedItemPlaybackDriver`, both in the tags at 1.101.2: a NaN resting progress now stops at 0 once; before, the driver passed NaN to `stopAtProgress` and, because NaN differs from itself, stopped the unselected item again at every later update that changed neither the restart token nor the selection; a driver used directly now clamps its resting progress to 0...1 (`cylAnimatedItemClampProgress`), where it passed the value on as it was.
   - (4) the controller's `restartAnimation()`, `startCountdown()`, `resetCountdown()` and `refreshCountdown()`, in the tags at 1.101.2: when an item is torn down (`aboutToDisappear`) it now gives each of the seven members (restart, hold, pause, resume, start countdown, reset countdown and refresh countdown) of the controller its closures were installed on (the one `aboutToAppear` attached, not the `controller` prop at that time) an empty closure where that controller still holds this item's closure, so a call after the item is gone does nothing; before, the controller kept the closures of the removed item (the teardown of 1.101.2 does not touch the controller) and a call still ran them (what they did on a removed item was not run).
   - Where the controller still holds this item's restart closure, the teardown also resets the controller's readout to idle (`animationReady` and `animationFailed` false; `animationRestartCount`, `countdownState` and `countdownRemainingSeconds` 0; the controller getters and `cylReadout` are not in 1.101.2, where `animationFailed` is only a `@State` field of the view).
@@ -74,13 +74,13 @@
   - Not in 1.101.2, so no change for released users (among others): `alignment`, `iconHidden`, `shouldBeginDrag`, `onItemDragEndWithCancel`, `stopAnimation`, `accessoryWidth`, `cylReadout`, `showAnimationLastFrame`, `dragMovesView`, `contentInsetTop` / `contentInsetBottom` / `contentInsetLeft` / `contentInsetRight`, `accessoryHeight`, the controller getters `animationReady`, `animationRestartCount`, `countdownState` and `countdownRemainingSeconds`, and `CYLAnimatedItemDragState.end()` (module-internal, not exported by the package `Index.ets`).
   - Evidence:
     - for (1) the width rule and the iOS lines, read from the code (row B39 of docs/Animated-Item.md); the Windows own run, not independent, covers only a vertical item with a host width (`ParityBatch3.test`, 260 vp, Center and Leading); no ohosTest case or frame in the repository covers three vertical items in a Row, an `isBare` vertical item with a title or a `layoutWeight`;
-    - for (2) the diff against the tag 1.101.2 and the Node test `CYLAnimatedItemDragState.test.mjs` (the moves stop when `isDragEnabled` is false; that the end is still reported is read from the code), see row B40: no emulator run toggles `isDragEnabled` during a drag, and the demo pages never change it at run time: they set it to `true` in the code, except one item of `demo/ParityBatch4Content.ets` (`cyl-p4-nodrag-item`, with `dragMovesView` true), which is `false` from the start;
+    - for (2) the diff against the tag 1.101.2 and the Node test `CYLAnimatedItemDragState.test.mjs`, see row B40 of docs/Animated-Item.md; the `ParityBatch4.test` case that switches `isDragEnabled` off during a drag is not run on an emulator yet;
     - for (3) the diff against the tag 1.101.2 and the Node test `CYLAnimatedItemPlayer.test.mjs`, no emulator run;
     - for (4) the diff against the tag 1.101.2 and the Node test `CYLAnimatedItemControllerLink.test.mjs`, which tests the link of an item with a stub controller, not the real controller or view (`a late teardown of the first item does not detach a second item that attached the same controller`, `the controller the closures were installed on is detached, not the one the item holds at teardown`, `only the members another item replaced are kept, and the readout stays with the owner of the restart closure`), and `CYLAnimatedItemReadout.test.mjs`, which reads the source text of `CYLAnimatedItemView.ets` for the call sites of the link and the order of the detach (`the item installs its closures through the link and detaches through it after the didStop event (the behaviour is in CYLAnimatedItemControllerLink.test.mjs)`); no emulator case asserts it.
-  - `shouldBeginDrag` is new, so in (2) only the `isDragEnabled` rule changes for released users.
+  - `shouldBeginDrag` and `onItemDragEndWithCancel` are new, so in (2) only the `isDragEnabled` rule changes for released users.
 - **[CN]** 影响依赖旧的垂直条目宽度（1）或旧的拖动回调规则（2）的宿主。这些成员在直到 1.101.2 的发布标签中已存在，行为发生变化（用 `git tag` 与 `git show 1.101.2:<path>` 核对；下一个版本号此处不作决定）。
   - （1）`axis`，自 1.100.0 起在发布标签中：既不是裸图标也不是 `sizesToContent` 的垂直条目，现在占满父组件宽度（`100%`），与水平排列一致；此前宽度等于内容宽度。此前没有给这类条目设置宽度或权重的宿主（例如 Row 中的三个垂直条目），现在第一个条目会占满整行：请给条目设置 `layoutWeight` 或宽度（宿主设置的宽度现在会被遵守）。标签栏与 `CYLAnimatedItemStackView` 不变。
-  - （2）`onItemDragStart` / `onItemDragMove` / `onItemDragEnd`，在 1.101.2 的标签中已存在：只对已经开始的拖动上报（平移开始时 `isDragEnabled` 为 true 且未被否决）；拖动过程中 `isDragEnabled` 变为 false 时，移动不再上报，但结束仍会上报。此前（1.101.2）每个回调在触发时才检查当前的 `isDragEnabled`：中途被禁用的拖动不再上报结束，中途被启用的平移会在没有开始的情况下上报移动与结束。
+  - （2）`onItemDragStart` / `onItemDragMove` / `onItemDragEnd`，在 1.101.2 的标签中已存在：只对已经开始的拖动上报（平移开始时 `isDragEnabled` 为 true 且未被否决）。拖动过程中 `isDragEnabled` 变为 false 现在会立即结束拖动：调用 `onItemDragEndWithCancel(dx, dy, true)`，不调用 `onItemDragEnd`，因此只设置了 `onItemDragEnd` 的宿主收不到结束，与 1.101.2 相同；手势中途启用的平移不上报任何回调。1.101.2 中每个回调在触发时才检查当前的 `isDragEnabled`：中途被禁用的拖动不再上报结束，中途被启用的平移会在没有开始的情况下上报移动与结束。
   - （3）`animationRestingProgress` 与导出的类 `CYLAnimatedItemPlaybackDriver`，在 1.101.2 的标签中都已存在：NaN 的静止进度现在只停在 0 一次；此前驱动把 NaN 交给 `stopAtProgress`，并且因为 NaN 不等于自身，未选中的条目在之后每个既没有改变重播令牌也没有改变选中状态的更新中都会被再次停住；直接使用驱动时，静止进度现在被限制到 0...1（`cylAnimatedItemClampProgress`），此前按原值传给播放器。
   - （4）控制器的 `restartAnimation()`、`startCountdown()`、`resetCountdown()` 与 `refreshCountdown()`，在 1.101.2 的标签中都已存在：条目被拆除（`aboutToDisappear`）时，现在会把闭包所安装的控制器（即 `aboutToAppear` 所关联的那个，不是此时的 `controller` prop）的七个成员（重播、停住、暂停、恢复、开始倒计时、重置倒计时、刷新倒计时）中仍是本条目闭包的各设为空闭包，所以条目消失之后再调用不起作用；此前控制器保留已移除条目的闭包（1.101.2 的拆除不处理控制器），调用仍会运行它们（它们在已移除条目上做了什么没有运行过）。
   - 仍持有本条目重播闭包的控制器，拆除时还会把其读数重置为待机（`animationReady` 与 `animationFailed` 为 false；`animationRestartCount`、`countdownState` 与 `countdownRemainingSeconds` 为 0；控制器的这些 getter 与 `cylReadout` 不在 1.101.2 中，那里的 `animationFailed` 只是视图的一个 `@State` 字段）。
@@ -89,10 +89,58 @@
   - 1.101.2 中不存在、因此对已发布用户没有变化的（不限于）有：`alignment`、`iconHidden`、`shouldBeginDrag`、`onItemDragEndWithCancel`、`stopAnimation`、`accessoryWidth`、`cylReadout`、`showAnimationLastFrame`、`dragMovesView`、`contentInsetTop` / `contentInsetBottom` / `contentInsetLeft` / `contentInsetRight`、`accessoryHeight`、控制器的 `animationReady`、`animationRestartCount`、`countdownState` 与 `countdownRemainingSeconds`，以及 `CYLAnimatedItemDragState.end()`（模块内部，包的 `Index.ets` 未导出）。
   - 证据：
     - （1）宽度规则与 iOS 的对应行，读自代码（docs/Animated-Item.md 的 B39 行）；Windows 自己的运行（非独立）只覆盖由宿主设置宽度的垂直条目（`ParityBatch3.test`，260 vp，Center 与 Leading）；仓库中没有 ohosTest 用例或画面覆盖 Row 中的三个垂直条目、带标题的 `isBare` 垂直条目或 `layoutWeight`；
-    - （2）与标签 1.101.2 的差异以及 Node 测试 `CYLAnimatedItemDragState.test.mjs`（`isDragEnabled` 为 false 时移动停止；结束仍会上报是读自代码），见 B40 行：没有任何模拟器运行在拖动过程中切换 `isDragEnabled`，演示页面在运行时从不改变它：代码中都设为 `true`，只有 `demo/ParityBatch4Content.ets` 的一个条目（`cyl-p4-nodrag-item`，其 `dragMovesView` 为 true）一开始就是 `false`；
+    - （2）与标签 1.101.2 的差异以及 Node 测试 `CYLAnimatedItemDragState.test.mjs`，见 docs/Animated-Item.md 的 B40 行；在拖动中关闭 `isDragEnabled` 的 `ParityBatch4.test` 用例尚未在模拟器上运行；
     - （3）与标签 1.101.2 的差异以及 Node 测试 `CYLAnimatedItemPlayer.test.mjs`，没有模拟器运行；
     - （4）与标签 1.101.2 的差异以及 Node 测试 `CYLAnimatedItemControllerLink.test.mjs`（它用桩控制器测试条目的 link，而不是真实的控制器或视图：`a late teardown of the first item does not detach a second item that attached the same controller`、`the controller the closures were installed on is detached, not the one the item holds at teardown`、`only the members another item replaced are kept, and the readout stays with the owner of the restart closure`）与 `CYLAnimatedItemReadout.test.mjs`（它读取 `CYLAnimatedItemView.ets` 的源码文本，检查 link 的调用位置与 detach 的顺序：`the item installs its closures through the link and detaches through it after the didStop event (the behaviour is in CYLAnimatedItemControllerLink.test.mjs)`），没有模拟器用例断言它。
-  - `shouldBeginDrag` 是新增的，所以（2）中对已发布用户只有 `isDragEnabled` 的规则变化。
+  - `shouldBeginDrag` 与 `onItemDragEndWithCancel` 是新增的，所以（2）中对已发布用户只有 `isDragEnabled` 的规则变化。
+
+### Changed: HarmonyOS `countdownRemainingSeconds` is read from the clock, as iOS / 变更：鸿蒙 `countdownRemainingSeconds` 与 iOS 一样按时钟读取
+
+- **[EN]** `CYLAnimatedItemController.countdownRemainingSeconds` is computed on each read; before, it was the value stored at the last change, which could be late by a timer tick. The getter is not in the tag 1.101.2. Not run on an emulator yet.
+- **[CN]** `CYLAnimatedItemController.countdownRemainingSeconds` 在每次读取时计算；此前是上一次变化时保存的值，最多滞后一个定时器周期。该 getter 不在标签 1.101.2 中。尚未在模拟器上运行。
+
+### Changed: HarmonyOS `CYLAnimatedItemView` content insets, accessory size and the badge of a hidden icon, as iOS / 变更：鸿蒙 `CYLAnimatedItemView` 的内容内边距、附件尺寸与隐藏图标的角标和 iOS 一致
+
+None of these members is in the tag 1.101.2, so released items look as before. Not run on an emulator yet. / 这些成员都不在标签 1.101.2 中，因此已发布的条目外观不变。尚未在模拟器上运行。
+
+- **[EN]** `contentInsetTop` / `Bottom` / `Left` / `Right` are not set by default. With any one set (0 included) the four of them are the whole margin, as iOS `contentInsets`: the fixed padding (4; countdown 8 and 12) and the minimum height of 44 vp no longer apply. Before, the insets were added to the fixed padding, so set them 4 larger (countdown 8 or 12) to keep that look.
+- **[CN]** `contentInsetTop` / `Bottom` / `Left` / `Right` 默认不设置。设置任一个（包括 0）后，这四个内边距就是全部边距，与 iOS 的 `contentInsets` 一致：固定内边距（4；倒计时 8 与 12）和 44 vp 的最小高度不再生效。此前内边距叠加在固定内边距上，要保持原外观，请把它们各加大 4（倒计时加 8 或 12）。
+- **[EN]** On a bare icon the insets add to the item's size instead of taking room from the icon.
+- **[CN]** 纯图标条目上的内边距使条目变大，而不是从图标中扣除空间。
+- **[EN]** `accessoryWidth` / `accessoryHeight` default to 18 and are used as given: 0 draws no picture and, for the width, drops `spacing` (before, 0 meant 18). The 44 x 44 vp accessory box stays.
+- **[CN]** `accessoryWidth` / `accessoryHeight` 默认为 18 并按给定值使用：0 不绘制图片，宽度为 0 时还去掉 `spacing`（此前 0 表示 18）。44 x 44 vp 的附件框保留。
+- **[EN]** `iconHidden` also hides the badge of an item that has a title and no icon.
+- **[CN]** `iconHidden` 还隐藏有标题而无图标的条目的角标。
+
+### Changed: HarmonyOS `CYLAnimatedItemView` drag and the other gestures, as iOS / 变更：鸿蒙 `CYLAnimatedItemView` 的拖动与其他手势和 iOS 一致
+
+- **[EN]** Only for items with `isDragEnabled` true (false by default); not run on an emulator yet. `onItemTap`, `onAccessoryTap` and `onItemLongPress` are in the tag 1.101.2.
+  - A touch whose drag began no longer reports `onItemTap`, nor `onAccessoryTap` when it started on the accessory.
+  - No long press is reported during a drag, and after `onItemLongPress` was called the same touch begins no drag.
+  - A mouse wheel or touchpad scroll over the item begins no drag.
+  - A drag that begins ends the pressed look (`itemHighlightedBackgroundColor`).
+  - `dragMovesView` (not in 1.101.2): the item springs back in 200 ms with ease-in-out (was 250 ms ease-out), and the property is read on every move and at the end, so switching it during a drag takes effect.
+- **[CN]** 只影响 `isDragEnabled` 为 true 的条目（默认 false）；尚未在模拟器上运行。`onItemTap`、`onAccessoryTap` 与 `onItemLongPress` 在 1.101.2 的标签中已存在。
+  - 已开始拖动的触摸不再上报 `onItemTap`；从附件开始的拖动也不再上报 `onAccessoryTap`。
+  - 拖动期间不上报长按；调用过 `onItemLongPress` 之后，同一次触摸不开始拖动。
+  - 在条目上滚动鼠标滚轮或触控板不开始拖动。
+  - 开始的拖动会结束按下外观（`itemHighlightedBackgroundColor`）。
+  - `dragMovesView`（不在 1.101.2 中）：条目以 200 ms ease-in-out 回弹（此前为 250 ms ease-out），该属性在每次移动和结束时读取，因此拖动中切换会生效。
+
+### Changed: HarmonyOS `CYLAnimatedItemView` stop, last frame and `animationReady`, as iOS / 变更：鸿蒙 `CYLAnimatedItemView` 的停止、最后一帧与 `animationReady` 和 iOS 一致
+
+- **[EN]** `stopAnimation()`, `showAnimationLastFrame()` and the controller's `animationReady` are not in the tag 1.101.2; not run on an emulator yet.
+  - The two calls also move a host-driven player (`drivesAnimationPlayback: false`): stop on the first frame, last frame on the last.
+  - A call made before the item is on screen, or before its player is ready, is kept and applied; a restart or a new selection ends it.
+  - Turning `animationLoops` on no longer starts a stopped item again.
+  - `stopAnimation()` posts `cyl.animation.didStop` once when the item was playing.
+  - `animationReady` is true as soon as an engine view can be made for the file, also while it loads; false for a missing rawfile and after a failure.
+- **[CN]** `stopAnimation()`、`showAnimationLastFrame()` 与控制器的 `animationReady` 不在 1.101.2 标签中；尚未在模拟器上运行。
+  - 这两个调用现在也移动宿主驱动的播放器（`drivesAnimationPlayback: false`）：停止停在第一帧，最后一帧停在末帧。
+  - 条目上屏之前或播放器就绪之前的调用会被保留并应用；重播或新的选中状态使其结束。
+  - 开启 `animationLoops` 不再让已停住的条目重新开始。
+  - 条目正在播放时 `stopAnimation()` 发出一次 `cyl.animation.didStop`。
+  - 只要能为该文件创建引擎视图，`animationReady` 就为 true，加载中也是；rawfile 缺失时与失败之后为 false。
 
 ### New: HarmonyOS CYLAnimatedItemView batches 2 to 5 / 新增：HarmonyOS CYLAnimatedItemView 第 2 至 5 批
 
