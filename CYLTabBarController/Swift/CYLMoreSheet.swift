@@ -418,6 +418,9 @@ final class CYLMoreSheetViewController: UIViewController, UITableViewDataSource,
             }
             configuration.secondaryAttributedText = text
             cell.accessibilityValue = cylBadgeAccessibilityDescriptionEntryPoint((tab.tabBarItem.badgeValue ?? "") as NSString) as String?
+            // [EN] The label without the dot, which VoiceOver would read as a symbol; the value says the badge.
+            // [CN] 标签不含圆点（旁白会把它读成符号）；角标由 value 表达。
+            cell.accessibilityLabel = [configuration.text, pinned].compactMap { $0 }.joined(separator: ", ")
         } else {
             configuration.secondaryText = pinned
         }
