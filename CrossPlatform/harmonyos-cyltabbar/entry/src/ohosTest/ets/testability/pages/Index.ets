@@ -1,5 +1,6 @@
 import { CYLAnimatedItemAnimationContext, CYLAnimatedItemEngines, CYLAnimatedItemView, CYLBadge, CYLBadgeView, CYLTabBarController,
   CYLTabBarItemAttributes, CYLTabBarStyleType } from 'cyl-tab-bar-controller';
+import { CYLAnimatedItemAlignment, CYLAnimatedItemAxis } from 'cyl-animated-item';
 
 /** [EN] Two tabs of CYLPlusButtonTitleBadgeAnchor.test; the second title is longer than its slot. [CN] 该测试的两个 Tab；第二个标题超出槽位宽度。 */
 const CYL_TEST_PLUS_TABS: CYLTabBarItemAttributes[] = [
@@ -56,6 +57,7 @@ struct Index {
   @State slotSelectedIndex: number = 1;
   @StorageProp('cylTestLongSlotTitle') longSlotTitle: boolean = false;
   @StorageProp('cylTestRtlBar') rtlBar: boolean = false;
+  @StorageProp('cylTestLeadingProbe') leadingProbe: boolean = false;
 
   aboutToAppear(): void {
     this.plusBadge.showBadgeValue('7');
@@ -171,6 +173,13 @@ struct Index {
       }
       .height(240)
       .width('100%')
+      // [EN] The left to right guard of CYLTabSlotWidths.test (shown only while that case runs): a Leading item, whose icon group must sit at the item's left edge. [CN] CYLTabSlotWidths.test 的从左到右守卫（仅在该用例运行时显示）：一个 Leading 条目，其图标组必须在条目左边缘。
+      if (this.leadingProbe) {
+        CYLAnimatedItemView({
+          itemId: 'cyl-test-leading', itemTitle: 'Leading', image: $r('app.media.startIcon'), iconSize: 28, axis: CYLAnimatedItemAxis.Vertical,
+          alignment: CYLAnimatedItemAlignment.Leading,
+        }).width(260).height(90).id('cyl-test-leading')
+      }
     }
     .padding({ left: 40, right: 40, top: 32 })
   }

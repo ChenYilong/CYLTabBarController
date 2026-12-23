@@ -39,12 +39,6 @@ async function cylLensSettled(driver: Driver, uiContext: UIContext, limitMs: num
 }
 
 /**
- * [EN] Whether the app language ran right to left before the case (the language string itself may differ before and after).
- * [CN] 用例之前应用语言是否为从右到左（语言字符串本身在前后可能不同）。
- */
-let cylRtlBefore: boolean = false;
-
-/**
  * [EN] Starts the right to left cases: sets the app language to Arabic (`CYLSetLocalizationLanguage('ar')`, as EntryAbility does), shows a fresh
  *      four tab bar, waits (at most 2 s) until it is mirrored (the first tab is the rightmost) and asserts that, then returns the tab ids and a
  *      `check` that waits for the lens, then asserts it sits on the selected tab and on no other slot (its center is inside that tab only;
@@ -54,7 +48,6 @@ let cylRtlBefore: boolean = false;
  *      （中心只在该 Tab 内；左边缘为 Tab 左边缘减 4 vp，宽度为 Tab 宽度加 8 vp，容差 2 vp）。每个用例以 `cylRtlEnd` 结束。
  */
 async function cylRtlStart(driver: Driver): Promise<CYLRtlCase> {
-  cylRtlBefore = i18n.isRTL(i18n.System.getAppPreferredLanguage());
   CYLSetLocalizationLanguage('ar');
   AppStorage.setOrCreate('cylTestLongSlotTitle', false);
   AppStorage.setOrCreate('cylTestRtlBar', true);
@@ -88,14 +81,53 @@ async function cylRtlStart(driver: Driver): Promise<CYLRtlCase> {
 
 /** [EN] What `cylRtlStart` hands to a case. [CN] `cylRtlStart` 交给用例的内容。 */
 /**
- * [EN] Ends a right to left case: hides the right to left bar and gives the app language back to the system (`CYLSetLocalizationLanguage('')`),
- *      then asserts the language runs in the direction it had when the case began. [CN] 结束从右到左用例：隐藏从右到左的 TabBar，把应用语言还给系统（`CYLSetLocalizationLanguage('')`），并断言语言的排列方向与用例开始时相同。
+ * [EN] Whether the window lays the left to right bar out left to right now: the bar's first tab (`cylTestSlotHome`) is left of its second (`cylTestSlotOther`), both laid out (widths above 0).
+ *      This is measured layout, not the app language string: after `CYLSetLocalizationLanguage('')` `getAppPreferredLanguage()` returns the word `default`, which `i18n.isRTL` reports as left to right
+ *      whether or not the window is still mirrored.
+ * [CN] 窗口现在是否把从左到右的 TabBar 从左到右排列：第一个 Tab（`cylTestSlotHome`）在第二个（`cylTestSlotOther`）左边，且都已布局（宽度大于 0）。
+ *      这里测的是实际布局而不是应用语言字符串：`CYLSetLocalizationLanguage('')` 之后 `getAppPreferredLanguage()` 返回 `default`，`i18n.isRTL` 对它总是返回否，无论窗口是否仍然镜像。
+ */
+function cylLtrNow(ui: UIContext): boolean {
+  const home = cylSpan(ui, 'cyl-tab-cylTestSlotHome');
+  const other = cylSpan(ui, 'cyl-tab-cylTestSlotOther');
+  return home[1] > 0 && other[1] > 0 && home[0] < other[0];
+}
+
+/**
+ * [EN] Waits (at most `limitMs`, polling every 200 ms) until `cylLtrNow`. Returns whether it did.
+ * [CN] 等待（最多 `limitMs`，每 200 毫秒轮询一次）直到 `cylLtrNow` 成立；返回是否成立。
+ */
+async function cylWaitLtr(driver: Driver, ui: UIContext, limitMs: number): Promise<boolean> {
+  for (let waited = 0; waited < limitMs; waited += 200) {
+    if (cylLtrNow(ui)) {
+      return true;
+    }
+    await cylPause(driver, 200);
+  }
+  return cylLtrNow(ui);
+}
+
+/**
+ * [EN] Ends a right to left case: shows the left to right bar again, gives the app language back to the system (`CYLSetLocalizationLanguage('')`) and waits (at most 5 s) until the window
+ *      really lays the bar out left to right (`cylLtrNow`). If it does not return after 2.5 s, the language is nudged once through an explicit left to right language and given back again
+ *      (logged). A window that is still mirrored after the wait fails the case: the later suites read this window.
+ * [CN] 结束从右到左用例：重新显示从左到右的 TabBar，把应用语言还给系统（`CYLSetLocalizationLanguage('')`），并等待（最多 5 秒）窗口真正把 TabBar 从左到右排列（`cylLtrNow`）。
+ *      若 2.5 秒后仍未恢复，则经由明确的从左到右语言推动一次再归还（有日志）。等待后窗口仍为镜像则用例失败：之后的套件读取的是这个窗口。
  */
 async function cylRtlEnd(driver: Driver): Promise<void> {
   AppStorage.setOrCreate('cylTestRtlBar', false);
   CYLSetLocalizationLanguage('');
-  await cylPause(driver, 200);
-  expect(i18n.isRTL(i18n.System.getAppPreferredLanguage())).assertEqual(cylRtlBefore);
+  const ui = AppStorage.get<UIContext>('cylTestUIContext')!;
+  let back = await cylWaitLtr(driver, ui, 2500);
+  if (!back) {
+    console.warn('[CYLAnimatedItemBadgeAnchor] rtl end: still mirrored after 2.5 s, nudging the language through en-Latn-US');
+    CYLSetLocalizationLanguage('en-Latn-US');
+    await cylPause(driver, 400);
+    CYLSetLocalizationLanguage('');
+    back = await cylWaitLtr(driver, ui, 2500);
+  }
+  console.info(`[CYLAnimatedItemBadgeAnchor] rtl end: left to right again ${back}, home ${cylSpan(ui, 'cyl-tab-cylTestSlotHome')} other ${cylSpan(ui, 'cyl-tab-cylTestSlotOther')}`);
+  expect(back).assertTrue();
 }
 
 interface CYLRtlCase {
@@ -110,6 +142,8 @@ interface CYLRtlCase {
  *      等分宽度），液态玻璃镜片覆盖选中的槽位。容差 2 vp。
  */
 export default function cylTabSlotWidthsTest() {
+  // [EN] The app language when the suite is built, before any case changes it; the guard case compares with it. [CN] 套件构建时（任何用例改变它之前）的应用语言；守卫用例与之比较。
+  const cylLanguageAtStart: string = i18n.System.getAppPreferredLanguage();
   describe('CYLTabSlotWidths', () => {
     it('slots stay equal for short titles and follow a long one, with the lens on it', 0, async (done: Function) => {
       const driver = Driver.create();
@@ -160,10 +194,10 @@ export default function cylTabSlotWidthsTest() {
       await check('cyl-tab-cylTestSlotHome', 'drag');
       done();
     });
-    // [EN] Right to left (four cases, each well under the 15 s the suite allows per case): a separate four tab bar (the first tab at the far right,
+    // [EN] Right to left (four cases and a guard, each well under the 15 s the suite allows per case): a separate four tab bar (the first tab at the far right,
     //      the plus button in the middle) is shown in an Arabic app language. `cylRtlStart` sets the language and shows the bar; `cylRtlEnd`
     //      hides it and gives the language back in `finally`, so a failed assertion cannot leave the page or the language changed.
-    // [CN] 从右到左（四个用例，每个都远低于测试套件允许的每用例 15 秒）：在阿拉伯语应用语言下显示另一个四 Tab 的 TabBar（第一个 Tab 在最右，
+    // [CN] 从右到左（四个用例与一个守卫，每个都远低于测试套件允许的每用例 15 秒）：在阿拉伯语应用语言下显示另一个四 Tab 的 TabBar（第一个 Tab 在最右，
     //      加号按钮居中）。`cylRtlStart` 设置语言并显示该 TabBar；`cylRtlEnd` 在 `finally` 中隐藏它并归还语言，因此断言失败也不会让页面或语言停留在被改变的状态。
     it('right to left: tapping each tab puts the lens on that tab and on no other slot', 0, async (done: Function) => {
       const driver = Driver.create();
@@ -219,6 +253,34 @@ export default function cylTabSlotWidthsTest() {
         } finally {
           done();
         }
+      }
+    });
+    // [EN] The guard, last of the group: whatever the right to left cases did, the app language, the layout direction and a Leading item are left to right again. Later suites (ParityBatch3
+    //      measures a Leading item against the left edge) read this window, so a mirrored window must fail here, in the suite that caused it.
+    // [CN] 守卫，本组最后一个用例：无论从右到左用例做了什么，应用语言、布局方向与 Leading 条目都已回到从左到右。之后的套件（ParityBatch3 以左边缘衡量 Leading 条目）读取的就是这个窗口，
+    //      因此镜像状态必须在造成它的套件里失败。
+    it('right to left: afterwards the language and the layout are left to right, and a Leading item sits at the left edge', 0, async (done: Function) => {
+      const driver = Driver.create();
+      try {
+        const ui = AppStorage.get<UIContext>('cylTestUIContext')!;
+        AppStorage.setOrCreate('cylTestRtlBar', false);
+        expect(await cylWaitLtr(driver, ui, 5000)).assertTrue();
+        expect(i18n.isRTL(i18n.System.getAppPreferredLanguage())).assertFalse();
+        expect(i18n.System.getAppPreferredLanguage()).assertEqual(cylLanguageAtStart);
+        AppStorage.setOrCreate('cylTestLeadingProbe', true);
+        let item = [0, 0];
+        let icon = [0, 0];
+        for (let waited = 0; waited < 3000 && item[1] === 0; waited += 200) {
+          await cylPause(driver, 200);
+          item = cylSpan(ui, 'cyl-test-leading');
+          icon = cylSpan(ui, 'cyl-test-leading-icon');
+        }
+        console.info(`[CYLAnimatedItemBadgeAnchor] rtl guard: Leading item ${item} icon group ${icon}`);
+        expect(item[1] > 0 && icon[1] > 0).assertTrue();
+        expect(icon[0] - item[0] >= 0 && icon[0] - item[0] < item[1] * 0.1).assertTrue();
+      } finally {
+        AppStorage.setOrCreate('cylTestLeadingProbe', false);
+        done();
       }
     });
   });
