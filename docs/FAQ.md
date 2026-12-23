@@ -106,7 +106,7 @@
 | 中文 | English |
 |:---|:---|
 | 来源：[#551](https://github.com/ChenYilong/CYLTabBarController/issues/551) | Source: [#551](https://github.com/ChenYilong/CYLTabBarController/issues/551) |
-| 重新设置 `viewControllers` 后，再调用一次 `setSelectedIndex:` 选中目标 Tab 即可正常显示（提问者已验证）。 | After setting `viewControllers` again, call `setSelectedIndex:` once to select the target tab; the page then shows normally (confirmed by the reporter). |
+| 1.100.0 到 1.101.2：视图控制器不超过 5 个时，重新赋值后 TabBar 为空，请升级。下一个版本起无需再次调用，原选中页面保持显示。只替换一个 Tab 请用 `-replaceViewControllerAtIndex:withViewController:attributes:`。 | 1.100.0 to 1.101.2: with five view controllers or fewer the tab bar is empty after assigning again, so update. From the next release no second call is needed and the selected page stays shown. To replace one tab use `-replaceViewControllerAtIndex:withViewController:attributes:`. |
 
 ### [CN]收到内存警告时，能否移除非当前 Tab 的页面，切换时再加载？
 ### [EN]On a memory warning, can the pages of other tabs be removed and loaded again when selected?
