@@ -71,6 +71,10 @@ tasks.withType<Test> {
     // The file is an input of the test task: an edit of the table alone runs the tests again instead of leaving them UP-TO-DATE.
     // 该文件是测试任务的输入：只改动用例表时也会重新运行测试，而不是显示 UP-TO-DATE。
     inputs.file(rootProject.file("../docs/PlusButton-Symmetry-Cases.json")).withPropertyName("symmetryCases")
+    // The shared More sheet case table (docs/More-Sheet.md), read by the unit test of the order model.
+    // 共享的「更多」面板用例表（docs/More-Sheet.md），顺序模型的单元测试读取它。
+    systemProperty("cyl.moreSheetCases", rootProject.file("../docs/More-Sheet-Cases.json").absolutePath)
+    inputs.file(rootProject.file("../docs/More-Sheet-Cases.json")).withPropertyName("moreSheetCases")
     systemProperty("robolectric.dependency.repo.url", "https://maven-central.storage-download.googleapis.com/maven2")
     systemProperty("robolectric.dependency.repo.id", "central-mirror")
 }
