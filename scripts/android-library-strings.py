@@ -112,6 +112,14 @@ def android_only_errors():
             yield f'error: ANDROID_ONLY {resource} has a text for {language}, which the bundle does not have'
 
 
+def missing_errors():
+    for language in languages():
+        path = os.path.join(BUNDLE, language + '.lproj', 'CYLTabBarController.strings')
+        table = dict(PAIR.findall(open(path, encoding='utf-8').read()))
+        for key in sorted(set(STRINGS.values()) - set(table)):
+            yield f'error: {language}.lproj has no text for "{key}"'
+
+
 def files():
     for language in languages():
         name = language + '.lproj'
@@ -123,7 +131,7 @@ def files():
                      '<resources>']
             for resource, key in STRINGS.items():
                 if wanted(resource):
-                    lines.append('    <string name="%s">%s</string>' % (resource, android_text(table.get(key, key))))
+                    lines.append('    <string name="%s">%s</string>' % (resource, android_text(table[key])))
             for resource, texts in ANDROID_ONLY.items():
                 if wanted(resource):
                     lines.append('    <string name="%s">%s</string>' % (resource, android_text(texts[language])))
@@ -146,7 +154,7 @@ def keys_file():
 
 
 def main():
-    errors = list(android_only_errors())
+    errors = list(android_only_errors()) + list(missing_errors())
     if errors:
         print('\n'.join(errors))
         return 1
