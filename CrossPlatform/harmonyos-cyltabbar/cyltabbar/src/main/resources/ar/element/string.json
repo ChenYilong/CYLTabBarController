@@ -773,6 +773,22 @@
       "value": "نص آخر"
     },
     {
+      "name": "cyl_l10n_098bbec7876a",
+      "value": "P4 الإيماءات"
+    },
+    {
+      "name": "cyl_l10n_f27321cef4a3",
+      "value": "P4 إيقاف السحب أثناءه"
+    },
+    {
+      "name": "cyl_l10n_879420a86150",
+      "value": "P4 تعطيل الحركة أثناء السحب"
+    },
+    {
+      "name": "cyl_l10n_018cf771e54f",
+      "value": "P4 تفعيل الحركة أثناء السحب"
+    },
+    {
       "name": "cyl_l10n_11390d71d5b2",
       "value": "PAG animated icon"
     },
@@ -851,6 +867,10 @@
     {
       "name": "cyl_l10n_79fe28f3a3ac",
       "value": "يفتح وحدة تحكم تتغير صورة زر الزائد فيها بعد ثانيتين؛ يجب ألا يتحرك التخطيط"
+    },
+    {
+      "name": "cyl_l10n_f1a22857b501",
+      "value": "Q: الحافة اليسرى / العرض / عرض العنصر (px)"
     },
     {
       "name": "cyl_l10n_7a1a5f3e79fd",
@@ -1197,6 +1217,18 @@
       "value": "مع تأثير الضغط"
     },
     {
+      "name": "cyl_l10n_676430525726",
+      "value": "Z: الحافة اليسرى / العرض / عرض العنصر (px)"
+    },
+    {
+      "name": "cyl_l10n_4b348429b8aa",
+      "value": "شارة على عنوان بلا أيقونة: ظاهرة، ثم مع iconHidden"
+    },
+    {
+      "name": "cyl_l10n_5d703cefac3f",
+      "value": "أيقونة مجردة بحجم 32 vp مع أربعة هوامش بقيمة 8"
+    },
+    {
       "name": "cyl_l10n_c6d27d953da9",
       "value": "a second item without a resting progress (resting 0), looping at speed 1"
     },
@@ -1211,6 +1243,14 @@
     {
       "name": "cyl_l10n_c29104d1b891",
       "value": "acc 28"
+    },
+    {
+      "name": "cyl_l10n_a0303949da61",
+      "value": "أيقونة ملحقة 0 x 0: عرض / ارتفاع الصورة، عرض العنصر (px)"
+    },
+    {
+      "name": "cyl_l10n_022dff183e32",
+      "value": "أيقونة ملحقة 0 x 0؛ هوامش المحتوى 2 و0"
     },
     {
       "name": "cyl_l10n_4c99d1f5c851",
@@ -1255,6 +1295,14 @@
     {
       "name": "cyl_l10n_e38d6ac40a62",
       "value": "applyColors: a view model color property of a data-bound .riv"
+    },
+    {
+      "name": "cyl_l10n_d777f5b4932c",
+      "value": "isBare مع عنوان، العرض (px)"
+    },
+    {
+      "name": "cyl_l10n_93673ebf3f3d",
+      "value": "أيقونة مجردة: عرض / ارتفاع العنصر، عرض الأيقونة (px)"
     },
     {
       "name": "cyl_l10n_b58520050854",
@@ -1303,6 +1351,14 @@
     {
       "name": "cyl_l10n_bd5db79767fb",
       "value": "control: title left at the start (px)"
+    },
+    {
+      "name": "cyl_l10n_022e4f88fe02",
+      "value": "زرّا العد التنازلي بدون هوامش ومع هوامش 2 / 2 / 3 / 3"
+    },
+    {
+      "name": "cyl_l10n_8bc50ab3c2c8",
+      "value": "عرض العد التنازلي، بدون / مع هوامش (px)"
     },
     {
       "name": "cyl_l10n_84f65e5aace4",
@@ -1405,6 +1461,10 @@
       "value": "end %d, %d"
     },
     {
+      "name": "cyl_l10n_b4ae1973cdaf",
+      "value": "أول ثلاثة عناصر بلا حجم محدد، العرض (px)"
+    },
+    {
       "name": "cyl_l10n_4abddd944c2e",
       "value": "harmonyos-liquid-glass-tabbar: كبسولة علامات التبويب وكرة البحث وشريط الموسيقى فوق محتوى ملوّن؛ مرّر للتصغير"
     },
@@ -1443,6 +1503,18 @@
     {
       "name": "cyl_l10n_963dec1bf61f",
       "value": "inset w / h (px)"
+    },
+    {
+      "name": "cyl_l10n_44636a42c6f9",
+      "value": "الهوامش 0: مسافات العنوان يسار / يمين / أعلى / أسفل (px)"
+    },
+    {
+      "name": "cyl_l10n_181ba2131530",
+      "value": "الهوامش 2: ارتفاع العنصر (px)"
+    },
+    {
+      "name": "cyl_l10n_b06fa2e2e18c",
+      "value": "الهوامش 2: مسافات العنوان يسار / يمين / أعلى / أسفل (px)"
     },
     {
       "name": "cyl_l10n_324025a89515",
@@ -1589,6 +1661,10 @@
       "value": "sizes of the iconHidden items below"
     },
     {
+      "name": "cyl_l10n_94f14f51f656",
+      "value": "عرض sizesToContent، ثم عرض العنوان (px)"
+    },
+    {
       "name": "cyl_l10n_57609997e4fb",
       "value": "source=BundledTemplate, no network; the result line is in hilog"
     },
@@ -1675,6 +1751,18 @@
     {
       "name": "cyl_l10n_df35d4fea551",
       "value": "vertical axis, alignment Center / Leading, items 260 vp wide: the group stays centered vertically, Leading moves it to the leading edge"
+    },
+    {
+      "name": "cyl_l10n_c940d1204e65",
+      "value": "عناصر عمودية في صفوف بعرض 300 vp"
+    },
+    {
+      "name": "cyl_l10n_a237c149dec7",
+      "value": "المحور العمودي، أيقونة 60 أعرض من العنوان، Center / Leading، عناصر 260 x 110 vp"
+    },
+    {
+      "name": "cyl_l10n_95d4f76b6a7a",
+      "value": "العرض حسب الوزن (px)"
     },
     {
       "name": "cyl_l10n_2a0608059131",

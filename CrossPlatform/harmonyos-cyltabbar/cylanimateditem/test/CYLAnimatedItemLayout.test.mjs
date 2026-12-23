@@ -19,6 +19,8 @@ test('the accessory side is used as it is, as iOS: 0 stays 0, a negative is 0, N
   assert.match(view, /@Prop accessoryHeight: number = CYL_ANIMATED_ITEM_ACCESSORY_DEFAULT_SIDE;/);
   assert.match(view, /\.margin\(!this\.cylShowsIconOrTitle\(\) \|\| \(!this\.cylIsEmpty\(this\.accessoryImage\) && cylAnimatedItemAccessorySide\(this\.accessoryWidth\) === 0\) \? 0 :/,
     'no spacing next to a picture 0 wide');
+  assert.match(view, /\.constraintSize\(\{ minWidth: this\.cylAccessoryDrawsNothing\(\) \? 0 : 44, minHeight: this\.cylAccessoryDrawsNothing\(\) \? 0 : 44 \}\)/,
+    'no 44 vp box around a picture with a side of 0');
 });
 
 test('the fixed padding is used only while no inset is set; set insets are the whole margin, as iOS', () => {

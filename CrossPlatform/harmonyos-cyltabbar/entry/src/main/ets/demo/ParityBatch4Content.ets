@@ -277,7 +277,7 @@ export struct ParityBatch4Content {
         .accessibilityText(`${CYLLocalizedString('Drag: not enabled')}: ${this.nodragText}`)
 
         CYLAnimatedItemView({
-          itemId: 'cyl-p4-gestures-item', itemTitle: 'P4 Gestures', sizesToContent: true, isDragEnabled: true, accessoryText: 'X',
+          itemId: 'cyl-p4-gestures-item', itemTitle: CYLLocalizedString('P4 Gestures'), sizesToContent: true, isDragEnabled: true, accessoryText: 'X',
           shouldBeginDrag: () => {
             this.gestures.asked += 1;
             this.refresh();
@@ -318,7 +318,7 @@ export struct ParityBatch4Content {
         Text(this.countText).fontSize(12).fontColor($r('app.color.cyl_label')).padding({ left: 16 }).id('cyl-p4-count')
 
         CYLAnimatedItemView({
-          itemTitle: 'P4 Midoff', sizesToContent: true, isDragEnabled: this.midoffEnabled, dragMovesView: true,
+          itemTitle: CYLLocalizedString('P4 Midoff'), sizesToContent: true, isDragEnabled: this.midoffEnabled, dragMovesView: true,
           onItemDragStart: () => this.onStart(this.midoff),
           onItemDragMove: () => {
             this.onMove(this.midoff);
@@ -334,12 +334,12 @@ export struct ParityBatch4Content {
             if (event.type === TouchType.Down) {
               this.midoffEnabled = true;
             }
-            this.sampleTitle(event, 'P4 Midoff');
+            this.sampleTitle(event, CYLLocalizedString('P4 Midoff'));
           })
         Text(this.midoffText).fontSize(12).fontColor($r('app.color.cyl_label')).padding({ left: 16 }).id('cyl-p4-midoff')
 
         CYLAnimatedItemView({
-          itemTitle: 'P4 SwitchOn', sizesToContent: true, isDragEnabled: true, dragMovesView: this.switchonMoves,
+          itemTitle: CYLLocalizedString('P4 SwitchOn'), sizesToContent: true, isDragEnabled: true, dragMovesView: this.switchonMoves,
           onItemDragStart: () => this.onStart(this.switchon),
           onItemDragMove: (dx: number, dy: number) => {
             this.onMove(this.switchon);
@@ -358,13 +358,13 @@ export struct ParityBatch4Content {
             }
             // [EN] The last move, not the touch-up, after which the item springs back. [CN] 取最后一次移动，而不是抬起（之后条目回弹）。
             if (event.type === TouchType.Down || event.type === TouchType.Move) {
-              this.sampleTitle(event, 'P4 SwitchOn');
+              this.sampleTitle(event, CYLLocalizedString('P4 SwitchOn'));
             }
           })
         Text(this.switchonText).fontSize(12).fontColor($r('app.color.cyl_label')).padding({ left: 16 }).id('cyl-p4-switchon')
 
         CYLAnimatedItemView({
-          itemTitle: 'P4 SwitchOff', sizesToContent: true, isDragEnabled: true, dragMovesView: this.switchoffMoves,
+          itemTitle: CYLLocalizedString('P4 SwitchOff'), sizesToContent: true, isDragEnabled: true, dragMovesView: this.switchoffMoves,
           onItemDragStart: () => this.onStart(this.switchoff),
           onItemDragMove: () => {
             this.onMove(this.switchoff);
@@ -375,14 +375,14 @@ export struct ParityBatch4Content {
           },
           onItemDragEnd: () => {
             this.onEnd(this.switchoff);
-            this.readAfterEnd('P4 SwitchOff');
+            this.readAfterEnd(CYLLocalizedString('P4 SwitchOff'));
           },
         }).id('cyl-p4-switchoff-item').margin({ left: 16, top: 16 })
           .onTouch((event: TouchEvent) => {
             if (event.type === TouchType.Down) {
               this.switchoffMoves = true;
             }
-            this.sampleTitle(event, 'P4 SwitchOff');
+            this.sampleTitle(event, CYLLocalizedString('P4 SwitchOff'));
           })
         Text(this.switchoffText).fontSize(12).fontColor($r('app.color.cyl_label')).padding({ left: 16 }).id('cyl-p4-switchoff')
 

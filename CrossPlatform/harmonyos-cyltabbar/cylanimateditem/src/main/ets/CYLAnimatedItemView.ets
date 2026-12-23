@@ -956,20 +956,23 @@ export struct CYLAnimatedItemView {
    *      they are now, and the right-to-left case, are not run on an emulator yet. `alignment`: `CYLAnimatedItemAlignment.Center` (0, default) or `.Leading` (1, against the leading edge, visible
    *      when the item is wider than its content; Leading uses the start edge, `ItemAlign.Start` / `FlexAlign.Start`, which ArkUI resolves by the layout
    *      direction, while the content insets are physical left and right edges, as iOS; not run in a right-to-left layout). `contentInset…` (vp, not set by default):
-   *      with none set the item has its fixed padding (4; countdown 8 top and bottom, 12 left and right) and a height of at least 44; with any one set
-   *      (0 included) the four insets are the whole margin, unset ones 0, and there is no minimum height, as iOS; negative, NaN or infinite count as 0.
+   *      with none set an item that is not `isBare` has its fixed padding (4; countdown 8 top and bottom, 12 left and right) and a height of at least 44
+   *      (`isBare`: no padding, no minimum); with any one set (0 included) the four insets are the whole margin, unset ones 0, and there is no minimum
+   *      height, as iOS; a height the host sets with `.height()` does not reach a horizontal item, so the item is as high as its content plus the top
+   *      and bottom insets, while iOS fills the host's height (read from the ArkUI pages, not run); negative, NaN or infinite count as 0.
    *      On a bare icon they add to the icon's size. `accessoryWidth` / `accessoryHeight` (vp, default 18): 0 draws no picture and, for the width,
    *      drops `spacing`, a negative counts as 0, NaN or infinite as 18; sizes below 44 vp change the image, not the item size: the accessory box has a
-   *      minimum of 44 x 44 vp. `iconHidden` hides the icon and the badge (also a badge on the title of an item without an icon) but keeps their size
+   *      minimum of 44 x 44 vp, except when a side is 0 (then it takes no taps either). `iconHidden` hides the icon and the badge (also a badge on the title of an item without an icon) but keeps their size
    *      and place (another view can sit there).
    *      `dragMovesView` makes the item follow a drag (needs `isDragEnabled`) and spring back when it ends (200 ms ease-in-out); it is read
    *      on every move and at the end, as iOS. The spring back and the switching during a drag are not run on an emulator yet.
    * [CN] 布局属性（iOS 的 `alignment`、`contentInsets`、`accessorySize`、`iconHidden`、`dragMovesView`）；较早的版本已编译并由 `ParityBatch3.test` 在 x86_64 模拟器上验证，仅限从左到右。当前的内容内边距、附件尺寸与 `iconHidden` 角标规则以及从右到左的用例尚未在模拟器上运行。
    *      `alignment`：`CYLAnimatedItemAlignment.Center`（0，默认）或 `.Leading`（1，靠前缘，条目比内容宽时可见；Leading 用起始边，即 `ItemAlign.Start` / `FlexAlign.Start`，ArkUI 按布局方向解析，
-   *      而内容内边距是物理的左、右边，与 iOS 一致；未在从右到左的布局中运行）。`contentInset…`（vp，默认不设置）：一个都不设置时条目使用固定内边距
-   *      （4；倒计时上下 8、左右 12）且高度至少为 44；设置任一个（包括 0）后，这四个内边距就是全部边距，未设置的为 0，也没有最小高度，与 iOS 一致；
+   *      而内容内边距是物理的左、右边，与 iOS 一致；未在从右到左的布局中运行）。`contentInset…`（vp，默认不设置）：一个都不设置时，非 `isBare` 条目使用固定内边距
+   *      （4；倒计时上下 8、左右 12）且高度至少为 44（`isBare` 没有内边距，也没有最小高度）；设置任一个（包括 0）后，这四个内边距就是全部边距，未设置的为 0，也没有最小高度，与 iOS 一致；
+   *      宿主用 `.height()` 设置的高度不会传到横排条目，条目高度是内容加上下内边距，而 iOS 会填满宿主高度（读自 ArkUI 文档，未运行）；
    *      负数、NaN 或无穷大按 0。纯图标条目上它们加到图标尺寸之外。`accessoryWidth` / `accessoryHeight`（vp，默认 18）：0 不绘制图片，宽度为 0 时还去掉
-   *      `spacing`，负数按 0，NaN 或无穷大按 18；小于 44 vp 的尺寸只改变图片，不改变条目尺寸：附件框的最小尺寸为 44 x 44 vp。`iconHidden` 隐藏图标与角标
+   *      `spacing`，负数按 0，NaN 或无穷大按 18；小于 44 vp 的尺寸只改变图片，不改变条目尺寸：附件框的最小尺寸为 44 x 44 vp，有一边为 0 时除外（此时也不接收点击）。`iconHidden` 隐藏图标与角标
    *      （包括没有图标的条目标题上的角标），但保留它们的大小与位置（可放置其他视图）。
    *      `dragMovesView` 让条目跟随拖动（需要 `isDragEnabled`），结束后回弹（200 ms ease-in-out）；它在每次移动和结束时读取，与 iOS 一致。回弹与拖动中切换尚未在模拟器上运行。
    */
@@ -2132,10 +2135,10 @@ export struct CYLAnimatedItemView {
           Text(this.accessoryText).fontSize(this.titleFontSize).fontColor(this.cylEffectiveTitleColor())
         }
       }
-      .constraintSize({ minWidth: 44, minHeight: 44 })
+      .constraintSize({ minWidth: this.cylAccessoryDrawsNothing() ? 0 : 44, minHeight: this.cylAccessoryDrawsNothing() ? 0 : 44 })
       .justifyContent(FlexAlign.Center)
       // [EN] An inline accessory keeps `spacing` from the icon and title, as on Android (B21). [CN] 行内附件与图标、标题保持 `spacing`，与 Android 相同（B21）。
-      // [EN] No gap without an icon or title, nor next to a picture 0 wide (iOS drops the spacing then). [CN] 没有图标和标题时，或图片宽度为 0 时没有间距（iOS 此时也去掉 spacing）。
+      // [EN] No gap without an icon or title, nor next to a picture 0 wide (iOS measures without the spacing then, `contentSizeThatFits`; its `layoutContent` still reserves it). [CN] 没有图标和标题时，或图片宽度为 0 时没有间距（iOS 此时测量时不计 spacing，见 `contentSizeThatFits`；其 `layoutContent` 仍会预留）。
       .margin(!this.cylShowsIconOrTitle() || (!this.cylIsEmpty(this.accessoryImage) && cylAnimatedItemAccessorySide(this.accessoryWidth) === 0) ? 0 :
         this.accessoryPlacement === CYLAnimatedItemAccessoryPlacement.Leading ?
           (this.axis === CYLAnimatedItemAxis.Vertical ? { bottom: LengthMetrics.vp(this.spacing) } : { end: LengthMetrics.vp(this.spacing) }) :
@@ -2211,6 +2214,12 @@ export struct CYLAnimatedItemView {
   /** [EN] Whether the icon or the title shows (an inline accessory keeps `spacing` from them). [CN] 是否显示图标或标题（行内附件与它们保持 `spacing`）。 */
   private cylShowsIconOrTitle(): boolean {
     return this.cylShowsIcon() || this.cylTitleText().length > 0;
+  }
+
+  /** [EN] The accessory picture has a side of 0: nothing is drawn, so it gets no 44 vp box either, as iOS. [CN] 附件图片有一边为 0：不绘制，因此也没有 44 vp 的框，与 iOS 一致。 */
+  private cylAccessoryDrawsNothing(): boolean {
+    return !this.cylIsEmpty(this.accessoryImage) &&
+      (cylAnimatedItemAccessorySide(this.accessoryWidth) === 0 || cylAnimatedItemAccessorySide(this.accessoryHeight) === 0);
   }
 
   @Builder

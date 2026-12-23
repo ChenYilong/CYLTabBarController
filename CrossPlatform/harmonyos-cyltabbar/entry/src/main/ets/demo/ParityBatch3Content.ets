@@ -481,7 +481,7 @@ export struct ParityBatch3Content {
         this.value({ label: CYLLocalizedString('default item w / h (px)'), value: `${this.accDefaultW} / ${this.accDefaultH}`, id: 'cyl-p3-accessory-default-size' })
         this.value({ label: CYLLocalizedString('accessory images 80 x 60, 28 x 28, default, and the default box: w h (px)'), value: this.accImages, id: 'cyl-p3-accessory-images' })
         this.value({ label: CYLLocalizedString('28 x 28 item w / h (px)'), value: `${this.accSmallW} / ${this.accSmallH}`, id: 'cyl-p3-accessory-small-size' })
-        this.caption('vertical, icon 60 wider than the title, Center / Leading, items 260 x 110 vp')
+        this.caption(CYLLocalizedString('vertical, icon 60 wider than the title, Center / Leading, items 260 x 110 vp'))
         CYLAnimatedItemView({
           itemId: 'cyl-p3-wcenter', itemTitle: 'Q', image: $r('app.media.startIcon'), iconSize: 60, axis: CYLAnimatedItemAxis.Vertical,
           alignment: CYLAnimatedItemAlignment.Center,
@@ -490,10 +490,10 @@ export struct ParityBatch3Content {
           itemId: 'cyl-p3-wleading', itemTitle: 'Z', image: $r('app.media.startIcon'), iconSize: 60, axis: CYLAnimatedItemAxis.Vertical,
           alignment: CYLAnimatedItemAlignment.Leading,
         }).width(CYL_P3_ITEM_WIDTH).height(110)
-        this.value({ label: 'Q left / width / item width (px)', value: this.wCenterTitle, id: 'cyl-p3-wcenter-title' })
-        this.value({ label: 'Z left / width / item width (px)', value: this.wLeadingTitle, id: 'cyl-p3-wleading-title' })
+        this.value({ label: CYLLocalizedString('Q left / width / item width (px)'), value: this.wCenterTitle, id: 'cyl-p3-wcenter-title' })
+        this.value({ label: CYLLocalizedString('Z left / width / item width (px)'), value: this.wLeadingTitle, id: 'cyl-p3-wleading-title' })
 
-        this.caption('accessory 0 x 0; content insets of 2 and of 0')
+        this.caption(CYLLocalizedString('accessory 0 x 0; content insets of 2 and of 0'))
         Row({ space: 16 }) {
           CYLAnimatedItemView({
             itemId: 'cyl-p3-accessory-none', itemTitle: CYLLocalizedString('Acc'), sizesToContent: true, accessoryImage: $r('app.media.startIcon'),
@@ -507,12 +507,12 @@ export struct ParityBatch3Content {
           })
         }
         .padding({ left: 16 })
-        this.value({ label: 'accessory 0 x 0: image w / h, item w (px)', value: this.accNone, id: 'cyl-p3-accessory-none-size' })
-        this.value({ label: 'insets 2: title gaps l / r / t / b (px)', value: this.twoGaps, id: 'cyl-p3-inset-two-gaps' })
-        this.value({ label: 'insets 2: item h (px)', value: this.twoHeight, id: 'cyl-p3-inset-two-height' })
-        this.value({ label: 'insets 0: title gaps l / r / t / b (px)', value: this.zeroGaps, id: 'cyl-p3-inset-zero-gaps' })
+        this.value({ label: CYLLocalizedString('accessory 0 x 0: image w / h, item w (px)'), value: this.accNone, id: 'cyl-p3-accessory-none-size' })
+        this.value({ label: CYLLocalizedString('insets 2: title gaps l / r / t / b (px)'), value: this.twoGaps, id: 'cyl-p3-inset-two-gaps' })
+        this.value({ label: CYLLocalizedString('insets 2: item h (px)'), value: this.twoHeight, id: 'cyl-p3-inset-two-height' })
+        this.value({ label: CYLLocalizedString('insets 0: title gaps l / r / t / b (px)'), value: this.zeroGaps, id: 'cyl-p3-inset-zero-gaps' })
 
-        this.caption('countdown buttons without and with insets 2 / 2 / 3 / 3')
+        this.caption(CYLLocalizedString('countdown buttons without and with insets 2 / 2 / 3 / 3'))
         Row({ space: 16 }) {
           CYLAnimatedItemView({ itemId: 'cyl-p3-count-plain', itemStyle: CYLAnimatedItemStyle.Countdown, sizesToContent: true })
           CYLAnimatedItemView({
@@ -521,16 +521,16 @@ export struct ParityBatch3Content {
           })
         }
         .padding({ left: 16 })
-        this.value({ label: 'countdown w, plain / insets (px)', value: this.countWidths, id: 'cyl-p3-count-widths' })
+        this.value({ label: CYLLocalizedString('countdown w, plain / insets (px)'), value: this.countWidths, id: 'cyl-p3-count-widths' })
 
-        this.caption('a bare icon of 32 vp with four insets of 8')
+        this.caption(CYLLocalizedString('a bare icon of 32 vp with four insets of 8'))
         CYLAnimatedItemView({
           itemId: 'cyl-p3-bare-inset', isBare: true, image: $r('app.media.startIcon'), iconSize: 32,
           contentInsetTop: 8, contentInsetBottom: 8, contentInsetLeft: 8, contentInsetRight: 8,
         })
-        this.value({ label: 'bare: item w / h, icon w (px)', value: this.bareSizes, id: 'cyl-p3-bare-inset-sizes' })
+        this.value({ label: CYLLocalizedString('bare: item w / h, icon w (px)'), value: this.bareSizes, id: 'cyl-p3-bare-inset-sizes' })
 
-        this.caption('a badge on a title without an icon: shown, then with iconHidden')
+        this.caption(CYLLocalizedString('a badge on a title without an icon: shown, then with iconHidden'))
         Row({ space: 16 }) {
           Column() {
             CYLAnimatedItemView({ itemId: 'cyl-p3-badge-shown', itemTitle: 'Badged', badgeValue: '7', sizesToContent: true })
@@ -544,12 +544,12 @@ export struct ParityBatch3Content {
           .id('cyl-p3-badge-hidden-box')
         }
 
-        this.caption('vertical items in rows of 300 vp')
+        this.caption(CYLLocalizedString('vertical items in rows of 300 vp'))
         this.verticalRows()
-        this.value({ label: 'first of three unsized, w (px)', value: this.rowPlain, id: 'cyl-p3-row-plain' })
-        this.value({ label: 'weighted w (px)', value: this.rowWeight, id: 'cyl-p3-row-weight' })
-        this.value({ label: 'sizesToContent w, then title w (px)', value: this.rowHug, id: 'cyl-p3-row-hug' })
-        this.value({ label: 'bare with a title, w (px)', value: this.rowBare, id: 'cyl-p3-row-bare-width' })
+        this.value({ label: CYLLocalizedString('first of three unsized, w (px)'), value: this.rowPlain, id: 'cyl-p3-row-plain' })
+        this.value({ label: CYLLocalizedString('weighted w (px)'), value: this.rowWeight, id: 'cyl-p3-row-weight' })
+        this.value({ label: CYLLocalizedString('sizesToContent w, then title w (px)'), value: this.rowHug, id: 'cyl-p3-row-hug' })
+        this.value({ label: CYLLocalizedString('bare with a title, w (px)'), value: this.rowBare, id: 'cyl-p3-row-bare-width' })
 
         // [EN] The page ends with this 500 vp spacer, so no row that a case reads is within the last 500 vp of the scrolled content. [CN] 页面以这个 500 vp 的空白块结束，所以用例读取的行都不在滚动内容最后的 500 vp 之内。
         Column().width('100%').height(500).accessibilityLevel('no')
@@ -611,7 +611,7 @@ export struct ParityBatch3RtlContent {
 
   build() {
     Column() {
-      Button('Measure').id('cyl-p3-rtl-measure').margin({ top: 8 }).onClick(() => this.measure())
+      Button(CYLLocalizedString('Measure')).accessibilityText(CYLLocalizedString('Measure')).id('cyl-p3-rtl-measure').margin({ top: 8 }).onClick(() => this.measure())
       Row({ space: 16 }) {
         Text('first').fontColor($r('app.color.cyl_label')).id('cyl-p3-rtl-first')
         Text('second').fontColor($r('app.color.cyl_label')).id('cyl-p3-rtl-second')

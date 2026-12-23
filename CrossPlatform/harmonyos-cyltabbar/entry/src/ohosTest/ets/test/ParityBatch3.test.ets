@@ -105,12 +105,12 @@ async function cylRedPixels(id: string): Promise<number> {
  *      The cases assume a left-to-right layout, so a swapped left / right shows as a wrong sign in the case whose title begins 'the four insets together'; the last case
  *      sets the app language to Arabic, opens `testability/pages/ParityBatch3Rtl` and restores both.
  *      The constants of the item that are asserted: the default accessory side (18 vp), the fixed padding (4 vp) and a minimum item height of 44 vp (both only while no content inset is set); the other numbers are read from the page. A sizesToContent item's accessory box is at least 44 x 44 vp (`constraintSize`
- *      in `cylAccessory`), so an accessory side below 44 vp changes the image but not the item's size; the cases derive that box from a
+ *      in `cylAccessory`) unless a side is 0, so an accessory side above 0 and below 44 vp changes the image but not the item's size; the cases derive that box from a
  *      default item on the page.
  * [CN] `CYLAnimatedItemView` 的布局属性（`alignment`、`contentInset…`、`accessoryWidth` / `accessoryHeight`、`iconHidden`、`dragMovesView`）。该页，即 ohosTest 模块的夹具页面 `testability/pages/ParityBatch3`（在测试 ability 的窗口中显示 entry 应用的演示内容），测量各条目并把值写入标签；
  *      本套件打开该页，点 Measure，读取标签与组件边界，并以 vp（px / 屏幕密度）比较。容差 2 vp，除非某项检查另有说明；有些检查比较 px。用例在 Measure 按钮不在屏幕上时打开页面，否则沿用已打开的页面。
  *      除两个拖动用例（它们拖动条目并改变拖动标签）外，用例只改变 Measure 写入的内容（标签与宿主视图的矩形）与页面的滚动位置；可任意顺序运行。用例假定从左到右的布局，所以左 / 右互换会在标题以 'the four insets together' 开头的用例中表现为符号错误；最后一个用例把应用语言设为阿拉伯语，打开 `testability/pages/ParityBatch3Rtl`，结束后两者都恢复。
- *      断言的条目常量：默认附件边长（18 vp）、固定内边距（4 vp）与 44 vp 的最小条目高度（后两者仅在未设置内容内边距时）；其他数字从页面读取。sizesToContent 条目的附件框至少 44 x 44 vp（`cylAccessory` 中的 `constraintSize`），所以小于 44 vp 的附件边长只改变图片、不改变条目大小；
+ *      断言的条目常量：默认附件边长（18 vp）、固定内边距（4 vp）与 44 vp 的最小条目高度（后两者仅在未设置内容内边距时）；其他数字从页面读取。sizesToContent 条目的附件框至少 44 x 44 vp（`cylAccessory` 中的 `constraintSize`；有一边为 0 时除外），所以大于 0 且小于 44 vp 的附件边长只改变图片、不改变条目大小；
  *      用例用页面上的默认条目推出该框。
  */
 export default function parityBatch3Test() {
@@ -142,6 +142,7 @@ export default function parityBatch3Test() {
       const plain = cylNumbers(await cylText(driver, 'cyl-p3-plain-size'));
       console.info(`[ParityBatch3] inset ${inset} px, plain ${plain} px`);
       cylExpectNear('the width difference', (inset[0] - plain[0]) / density, props.left + props.right - 8, 2);
+      cylExpectNear('an item without insets keeps the minimum height of 44 vp', plain[1] / density, 44, 1);
       // [EN] The 'Edges' item has the same four insets and a title of the same height, so both are content + top + bottom high. [CN] “Edges” 条目的内边距与标题高度相同，两者高度都是内容 + top + bottom。
       cylExpectNear('the inset item height', inset[1] / density, content + props.top + props.bottom, 2);
       done();
@@ -381,7 +382,7 @@ export default function parityBatch3Test() {
       expect(none.length === 3 && none.every((value: number) => Number.isFinite(value))).assertTrue();
       cylExpectNear('the picture is 0 wide', none[0], 0, 1);
       cylExpectNear('the picture is 0 high', none[1], 0, 1);
-      cylExpectNear('the item is the spacing (4 vp) narrower than with the default accessory', normal[0] - none[2], 4, 1);
+      cylExpectNear('the item is the 44 vp box and the spacing (4 vp) narrower than with the default accessory', normal[0] - none[2], 48, 1);
       done();
     });
 

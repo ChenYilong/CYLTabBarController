@@ -773,6 +773,22 @@
       "value": "其他文字"
     },
     {
+      "name": "cyl_l10n_098bbec7876a",
+      "value": "P4 手勢"
+    },
+    {
+      "name": "cyl_l10n_f27321cef4a3",
+      "value": "P4 拖曳中停用"
+    },
+    {
+      "name": "cyl_l10n_879420a86150",
+      "value": "P4 拖曳中關閉移動"
+    },
+    {
+      "name": "cyl_l10n_018cf771e54f",
+      "value": "P4 拖曳中開啟移動"
+    },
+    {
       "name": "cyl_l10n_11390d71d5b2",
       "value": "PAG 動畫圖示"
     },
@@ -851,6 +867,10 @@
     {
       "name": "cyl_l10n_79fe28f3a3ac",
       "value": "Push 一個 TabBarController，其加號按鈕圖片 2 秒後改變；版面不應移動"
+    },
+    {
+      "name": "cyl_l10n_f1a22857b501",
+      "value": "Q 左緣 / 寬度 / 項目寬度（px）"
     },
     {
       "name": "cyl_l10n_7a1a5f3e79fd",
@@ -1197,6 +1217,18 @@
       "value": "帶按壓效果"
     },
     {
+      "name": "cyl_l10n_676430525726",
+      "value": "Z 左緣 / 寬度 / 項目寬度（px）"
+    },
+    {
+      "name": "cyl_l10n_4b348429b8aa",
+      "value": "沒有圖示的標題上的標記：顯示，然後 iconHidden"
+    },
+    {
+      "name": "cyl_l10n_5d703cefac3f",
+      "value": "32 vp 的純圖示，四個邊距為 8"
+    },
+    {
       "name": "cyl_l10n_c6d27d953da9",
       "value": "第二個沒有靜止進度（靜止 0）的項目，以速度 1 循環播放"
     },
@@ -1211,6 +1243,14 @@
     {
       "name": "cyl_l10n_c29104d1b891",
       "value": "附加圖示 28"
+    },
+    {
+      "name": "cyl_l10n_a0303949da61",
+      "value": "附加圖示 0 x 0：圖片寬 / 高，項目寬（px）"
+    },
+    {
+      "name": "cyl_l10n_022dff183e32",
+      "value": "附加圖示 0 x 0；內容邊距 2 與 0"
     },
     {
       "name": "cyl_l10n_4c99d1f5c851",
@@ -1255,6 +1295,14 @@
     {
       "name": "cyl_l10n_e38d6ac40a62",
       "value": "applyColors：資料綁定 .riv 的視圖模型顏色屬性"
+    },
+    {
+      "name": "cyl_l10n_d777f5b4932c",
+      "value": "帶標題的 isBare，寬（px）"
+    },
+    {
+      "name": "cyl_l10n_93673ebf3f3d",
+      "value": "純圖示：項目寬 / 高，圖示寬（px）"
     },
     {
       "name": "cyl_l10n_b58520050854",
@@ -1303,6 +1351,14 @@
     {
       "name": "cyl_l10n_bd5db79767fb",
       "value": "對照組：拖曳開始時的標題左緣（px）"
+    },
+    {
+      "name": "cyl_l10n_022e4f88fe02",
+      "value": "倒數計時按鈕：無邊距與邊距 2 / 2 / 3 / 3"
+    },
+    {
+      "name": "cyl_l10n_8bc50ab3c2c8",
+      "value": "倒數計時寬度，無 / 有邊距（px）"
     },
     {
       "name": "cyl_l10n_84f65e5aace4",
@@ -1405,6 +1461,10 @@
       "value": "結束 %d, %d"
     },
     {
+      "name": "cyl_l10n_b4ae1973cdaf",
+      "value": "三個未設尺寸項目中的第一個，寬（px）"
+    },
+    {
       "name": "cyl_l10n_4abddd944c2e",
       "value": "harmonyos-liquid-glass-tabbar：頁籤膠囊、搜尋球與音樂列懸浮在彩色內容之上；捲動即可縮小"
     },
@@ -1443,6 +1503,18 @@
     {
       "name": "cyl_l10n_963dec1bf61f",
       "value": "有邊距 寬 / 高（px）"
+    },
+    {
+      "name": "cyl_l10n_44636a42c6f9",
+      "value": "邊距 0：標題間距 左 / 右 / 上 / 下（px）"
+    },
+    {
+      "name": "cyl_l10n_181ba2131530",
+      "value": "邊距 2：項目高（px）"
+    },
+    {
+      "name": "cyl_l10n_b06fa2e2e18c",
+      "value": "邊距 2：標題間距 左 / 右 / 上 / 下（px）"
     },
     {
       "name": "cyl_l10n_324025a89515",
@@ -1589,6 +1661,10 @@
       "value": "下方 iconHidden 項目的尺寸"
     },
     {
+      "name": "cyl_l10n_94f14f51f656",
+      "value": "sizesToContent 寬，然後標題寬（px）"
+    },
+    {
       "name": "cyl_l10n_57609997e4fb",
       "value": "source=BundledTemplate，不使用網路；結果行在 hilog 中"
     },
@@ -1675,6 +1751,18 @@
     {
       "name": "cyl_l10n_df35d4fea551",
       "value": "垂直排列，alignment Center / Leading，項目寬 260 vp：內容群組維持垂直置中，Leading 會將它移到前緣"
+    },
+    {
+      "name": "cyl_l10n_c940d1204e65",
+      "value": "300 vp 寬的列中的垂直項目"
+    },
+    {
+      "name": "cyl_l10n_a237c149dec7",
+      "value": "垂直排列，60 的圖示比標題寬，Center / Leading，項目 260 x 110 vp"
+    },
+    {
+      "name": "cyl_l10n_95d4f76b6a7a",
+      "value": "按權重，寬（px）"
     },
     {
       "name": "cyl_l10n_2a0608059131",
