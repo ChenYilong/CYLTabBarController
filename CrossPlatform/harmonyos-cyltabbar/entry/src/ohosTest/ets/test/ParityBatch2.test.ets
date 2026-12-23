@@ -2,6 +2,12 @@ import { CYLAnimatedItemController } from 'cyl-animated-item';
 import { describe, it, expect } from '@ohos/hypium';
 import { cylClick, cylOpenScreen, cylText, cylWaitText } from './ParityTestSupport';
 
+/** [EN] Whether any text of the window contains `part`, read from the component tree. [CN] 窗口中是否有文字包含 `part`（从组件树读取）。 */
+function cylShowsText(part: string): boolean {
+  const uiContext = AppStorage.get<UIContext>('cylTestUIContext')!;
+  return uiContext.getFilteredInspectorTree(['content']).includes(part);
+}
+
 /**
  * [EN] The parent-readable state of `CYLAnimatedItemController` (`animationReady`, `animationFailed`, `animationRestartCount`,
  *      `countdownState`, `countdownRemainingSeconds`). The first case reads a controller in the test process; the others drive
@@ -94,6 +100,27 @@ export default function parityBatch2Test() {
       await driver.delayMs(800);
       expect(await cylText(driver, 'cyl-p2-cd-state')).assertEqual('0');
       expect(await cylText(driver, 'cyl-p2-cd-remaining')).assertEqual('0');
+      done();
+    });
+
+    it('startCountdown turns a plain item into a countdown button, and startCountdown(0) resets it', 0, async (done: Function) => {
+      const driver = await cylOpenScreen('testability/pages/ParityBatch2', 'cyl-p2-ready');
+      await cylClick(driver, 'cyl-p2-plain-cd-start');
+      expect(await cylWaitText(driver, 'cyl-p2-plain-cd-state', '1', 2000)).assertEqual('1');
+      expect(cylShowsText('wait ')).assertTrue();
+      await cylClick(driver, 'cyl-p2-plain-cd-zero');
+      expect(await cylWaitText(driver, 'cyl-p2-plain-cd-state', '0', 2000)).assertEqual('0');
+      expect(cylShowsText('wait ')).assertFalse();
+      done();
+    });
+
+    it('a countdown ends when the item stops being a countdown button', 0, async (done: Function) => {
+      const driver = await cylOpenScreen('testability/pages/ParityBatch2', 'cyl-p2-ready');
+      await cylClick(driver, 'cyl-p2-plain-cd-style');
+      await cylClick(driver, 'cyl-p2-plain-cd-start');
+      expect(await cylWaitText(driver, 'cyl-p2-plain-cd-state', '1', 2000)).assertEqual('1');
+      await cylClick(driver, 'cyl-p2-plain-cd-plain');
+      expect(await cylWaitText(driver, 'cyl-p2-plain-cd-state', '0', 2000)).assertEqual('0');
       done();
     });
   });

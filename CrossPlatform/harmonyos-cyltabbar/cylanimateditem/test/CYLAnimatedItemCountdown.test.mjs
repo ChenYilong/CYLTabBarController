@@ -136,3 +136,16 @@ test('one width for every title', () => {
   assert.ok(width >= Math.ceil(cylCountdownTitleWidth('', '%d s left', '', 9, 16)));
   assert.ok(cylCountdownTitleWidth('获取验证码', '还剩%d秒', '重新获取', 60, 16) >= 16 * 5);
 });
+
+const cylViewSource = (await import('node:fs')).readFileSync(new URL('../src/main/ets/CYLAnimatedItemView.ets', import.meta.url), 'utf8');
+
+test('startCountdown without a value uses countdownDuration; 0 or less resets; a plain item becomes a countdown button (iOS)', () => {
+  assert.match(cylViewSource, /startCountdown\(seconds\?: number\): void \{\s*this\.cylStartCountdown\(seconds\);/);
+  assert.match(cylViewSource, /const duration: number = seconds === undefined \? this\.countdownDuration : seconds;/);
+  assert.match(cylViewSource, /if \(duration > 0 && this\.itemStyle !== CYLAnimatedItemStyle\.Countdown\) \{\s*this\.itemStyle = CYLAnimatedItemStyle\.Countdown;\s*\}\s*this\.cylCountdown\?\.start\(duration\);/);
+});
+
+test('leaving the countdown style ends a countdown, as iOS', () => {
+  assert.match(cylViewSource, /@Prop @Watch\('cylItemStyleDidChange'\) itemStyle: CYLAnimatedItemStyle/);
+  assert.match(cylViewSource, /cylItemStyleDidChange\(\): void \{\s*if \(this\.itemStyle === CYLAnimatedItemStyle\.Countdown\) \{\s*this\.cylCountdownKeyDidChange\(\);\s*\} else if \(this\.cylCountdown && this\.cylCountdown\.state !== CYLCountdownIdle\) \{\s*this\.cylCountdown\.reset\(\);/);
+});

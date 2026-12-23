@@ -13,7 +13,7 @@ import { cylIsSymbolResource } from './CYLAnimatedItemResources';
 import { CYLBadge, CYLBadgeView, cylApplyBadgeAttributes, cylBadgeAnimationType, cylBadgeAccessibilityText, cylPresentBadgeKeys,
   cylRemovedBadgeKeys } from 'cyl-badge';
 import {
-  CYLAnimatedItemCountdown, CYLAnimatedItemCountdownListener, CYLAnimatedItemCountdownStorage, CYLCountdownRunning, CYLCountdownFinished,
+  CYLAnimatedItemCountdown, CYLAnimatedItemCountdownListener, CYLAnimatedItemCountdownStorage, CYLCountdownIdle, CYLCountdownRunning, CYLCountdownFinished,
   CYLCountdownTickIntervalMillis, cylCountdownText, cylCountdownTitleWidth
 } from './CYLAnimatedItemCountdown';
 import { preferences } from '@kit.ArkData';
@@ -302,16 +302,18 @@ export class CYLAnimatedItemController implements CYLAnimatedItemControllerTarge
   }
 
   /** [EN] Set by the item it is attached to. [CN] 由所关联的条目设置。 */
-  cylStartCountdown: (seconds: number) => void = cylControllerNoStartCountdown;
+  cylStartCountdown: (seconds?: number) => void = cylControllerNoStartCountdown;
   cylResetCountdown: () => void = cylControllerNoResetCountdown;
   cylRefreshCountdown: () => void = cylControllerNoRefreshCountdown;
 
   /**
-   * [EN] Starts (or restarts) the countdown for `seconds` (0 or less: `countdownDuration`, e.g. the server's "retry after").
-   *      The item must have `itemStyle` `CYLAnimatedItemStyle.Countdown`. [CN] 开始（或重新开始）`seconds` 秒的倒计时
-   *      （0 或更小：使用 `countdownDuration`，例如服务器返回的「多少秒后重试」）。条目的 `itemStyle` 必须为 `CYLAnimatedItemStyle.Countdown`。
+   * [EN] Starts (or restarts) the countdown for `seconds`, e.g. the server's "retry after"; without a value for
+   *      `countdownDuration`; 0 or less resets it. A plain item becomes a countdown button (iOS); passing the same `itemStyle`
+   *      value again does not switch it back. Not run on an emulator yet. [CN] 开始（或重新开始）`seconds` 秒的倒计时，例如服务器返回的
+   *      「多少秒后重试」；不传值时使用 `countdownDuration`；0 或更小则重置。普通条目会变为倒计时按钮（与 iOS 一致）；再次传入相同的
+   *      `itemStyle` 值不会把它切回。尚未在模拟器上运行。
    */
-  startCountdown(seconds: number = 0): void {
+  startCountdown(seconds?: number): void {
     this.cylStartCountdown(seconds);
   }
 
@@ -1028,7 +1030,7 @@ export struct CYLAnimatedItemView {
    *      （或设置 `startsCountdownOnTap`）。结束是从本地时钟读取的时间点，因此后台的秒数计入（修复 SMSCodeButton 的 issue #1）；时钟超过最长时长
    *      或被调回到开始之前时关闭；`countdownCacheKey` 使其在重启后继续。倒计时中条目不可用。
    */
-  @Prop @Watch('cylCountdownKeyDidChange') itemStyle: CYLAnimatedItemStyle = CYLAnimatedItemStyle.Plain;
+  @Prop @Watch('cylItemStyleDidChange') itemStyle: CYLAnimatedItemStyle = CYLAnimatedItemStyle.Plain;
   /** [EN] The length in seconds, 60 by default. [CN] 总时长（秒），默认 60。 */
   @Prop countdownDuration: number = 60;
   /** [EN] The title before it starts (the default text is English; pass the app's localized text). [CN] 开始前的标题（默认文本为英文；请传入 App 本地化后的文本）。 */
@@ -1365,8 +1367,13 @@ export struct CYLAnimatedItemView {
       // [EN] No application context (a preview): the timer still reads the clock. [CN] 没有 application context（预览）：定时器仍会读取时钟。
     }
     if (this.controller) {
-      const start: (seconds: number) => void = (seconds: number) => {
-        this.cylCountdown?.start(seconds > 0 ? seconds : this.countdownDuration);
+      const start: (seconds?: number) => void = (seconds?: number) => {
+        const duration: number = seconds === undefined ? this.countdownDuration : seconds;
+        // [EN] As iOS: a plain item becomes a countdown button; 0 or less resets (`start` does). [CN] 与 iOS 一致：普通条目变为倒计时按钮；0 或更小时重置（由 `start` 完成）。
+        if (duration > 0 && this.itemStyle !== CYLAnimatedItemStyle.Countdown) {
+          this.itemStyle = CYLAnimatedItemStyle.Countdown;
+        }
+        this.cylCountdown?.start(duration);
       };
       const reset: () => void = () => {
         this.cylCountdown?.reset();
@@ -1377,6 +1384,15 @@ export struct CYLAnimatedItemView {
       this.cylControllerLink.attachCountdown(this.controller, start, reset, refresh);
     }
     this.cylCountdownKeyDidChange();
+  }
+
+  /** [EN] As iOS: an item that stops being a countdown button ends its countdown. [CN] 与 iOS 一致：条目不再是倒计时按钮时结束倒计时。 */
+  cylItemStyleDidChange(): void {
+    if (this.itemStyle === CYLAnimatedItemStyle.Countdown) {
+      this.cylCountdownKeyDidChange();
+    } else if (this.cylCountdown && this.cylCountdown.state !== CYLCountdownIdle) {
+      this.cylCountdown.reset();
+    }
   }
 
   /** [EN] The cache key or the style changed: a countdown kept under the key is taken up. [CN] 缓存 key 或样式变化：接续保存在该 key 下的倒计时。 */
