@@ -131,6 +131,19 @@ test('an expired, finished, reset or future cache is not taken up', () => {
   assert.equal(make(c, store, 'k').countdown.state, CYLCountdownIdle, 'the clock was set back');
 });
 
+test('start with 0, a negative value or NaN resets a running countdown and does not start one', () => {
+  for (const seconds of [0, -1, NaN]) {
+    const store = storage();
+    const { countdown, events } = make(clock(1000), store, 'k');
+    countdown.start(60);
+    events.length = 0;
+    countdown.start(seconds);
+    assert.equal(countdown.state, CYLCountdownIdle, `start(${seconds}) resets`);
+    assert.equal(store.values.size, 0, `start(${seconds}) drops the cache`);
+    assert.deepEqual(events, [], `start(${seconds}) runs no callback`);
+  }
+});
+
 test('one width for every title', () => {
   const width = cylCountdownTitleWidth('Get code', '%d s left', 'Resend', 60, 16);
   assert.ok(width >= Math.ceil(cylCountdownTitleWidth('', '%d s left', '', 9, 16)));

@@ -13,6 +13,8 @@ const method = (name) => {
 };
 
 test('the launch tab rests on its last frame until the first selection change, as iOS', () => {
+  assert.match(source, /@Link @Watch\('cylOnSelectedIndexChange'\) selectedIndex: number;/);
+  assert.match(source, /@State private cylLaunchIndex: number = -1;/);
   assert.match(method('aboutToAppear'), /this\.cylLaunchIndex = this\.selectedIndex;/);
   assert.match(method('cylOnSelectedIndexChange'), /this\.cylLaunchIndex = -1;/);
   // [EN] Lottie and SVGA tabs, then Rive tabs through the builder item. [CN] Lottie 与 SVGA Tab，以及经由 builder 条目的 Rive Tab。

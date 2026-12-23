@@ -63,4 +63,5 @@ test('a new file asks the host again whether the icon is held (the launch tab re
   const icon = read('../src/main/ets/CYLRiveIcon.ets');
   const reload = icon.slice(icon.indexOf('  cylReload(): void {'), icon.indexOf('  cylLoopsChanged(): void {'));
   assert.match(reload, /this\.player = undefined;\s*this\.pendingHold = undefined;\s*this\.registerHold\(\(progress: number\) => this\.cylHold\(progress\)\);\s*this\.player = shown;/);
+  assert.match(icon, /  cylHold\(progress: number\): void \{\s*const player = this\.player;\s*if \(player === undefined\) \{\s*this\.pendingHold = progress;\s*return;\s*\}\s*this\.stopRequested = true;\s*player\.stopAtProgress\(progress\);\s*\}/);
 });
