@@ -506,6 +506,27 @@ class CYLTabCardInputPathsTest {
         }
     }
 
+    @Test
+    fun aFingerOnTheBarThroughTheCardOnlyClosesIt() = withActivity { activity ->
+        val built = open(activity, plusPage = true)
+        try {
+            val controller = built.controller
+            for (view in listOf<View>(controller.tabBar.tabBarButtonArray[1], built.bar.plusButton!!, built.bar.cyl_moreButton!!)) {
+                openLongPressCard(activity, built)
+                val layer = controller.cyl_card.layerView!!
+                val place = IntArray(2).also { view.getLocationOnScreen(it) }
+                for (action in listOf(MotionEvent.ACTION_DOWN, MotionEvent.ACTION_UP)) touch(layer, action, place[0] + view.width / 2f, place[1] + view.height / 2f)
+                settle()
+                assertFalse("the card is gone", controller.cyl_isTabCardShowing)
+                assertEquals("and nothing is selected", 0, controller.selectedIndex)
+                assertFalse(built.bar.plusButtonActive)
+                assertFalse(controller.cyl_moreSheet.isShowing)
+            }
+        } finally {
+            built.close()
+        }
+    }
+
     /**
      * [EN] While a card is open, the page and the bar are out of the screen reader and the keyboard focus (also a view beside the
      *      controller's view); Escape closes the card; everything is given back.
