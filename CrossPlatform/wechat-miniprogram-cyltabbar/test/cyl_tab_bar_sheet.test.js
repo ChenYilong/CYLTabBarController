@@ -1,12 +1,12 @@
 /**
  * [EN] The bar owns the More sheet (docs/More-Sheet.md; the sheet is PROPOSED and unverified in the WeChat DevTools simulator and on a device): a tap on "More"
- *      opens it, selects nothing and sends no event; a second tap is ignored; nothing opens while a card is up or a choice settles; the slots come from the installed
+ *      opens it, selects nothing and sends no event; a tap that reaches the bar while it is up only closes it (test/cyl_tab_bar_sheet_tap.test.js); nothing opens while a card is up or a choice settles; the slots come from the installed
  *      "More". The order of the sheet applies to the bar only after the sheet is gone; the finishing step runs once for every way out (Done, the veil or the back gesture,
  *      a chosen row, removal by the library, the tabs set again, a hidden bar, a resize, a route change, the page going away, the bar detaching). A chosen row closes the
  *      sheet first and then selects by the path of a folded tab (login check, `select` event); the current tab's row only dismisses. A selected folded tab that moves
  *      keeps its selection by identifier and no other page is shown while the order is rebuilt. Nothing here ran in DevTools or on a device. Run: `npm test`.
  * [CN] TabBar 持有 More 面板（docs/More-Sheet.md；面板是拟议的，尚未在微信开发者工具模拟器和真机上验证）：点击「More」打开它，不选中任何项，不发出事件；
- *      再次点击被忽略；卡片打开或选择尚未完成时不会打开；栏位数来自已安装的「More」。面板的顺序只在面板消失之后才应用到 TabBar；每种结束方式（完成、遮罩或返回手势、选择某一行、
+ *      面板打开期间到达 TabBar 的点击只会关闭它（test/cyl_tab_bar_sheet_tap.test.js）；卡片打开或选择尚未完成时不会打开；栏位数来自已安装的「More」。面板的顺序只在面板消失之后才应用到 TabBar；每种结束方式（完成、遮罩或返回手势、选择某一行、
  *      库移除、Tab 被再次设置、隐藏的 TabBar、尺寸变化、路由变化、页面离开、TabBar 卸载）都只执行一次收尾步骤。选择某一行时先关闭面板，再按折叠 Tab 的路径选中（登录检查、`select` 事件）；
  *      当前 Tab 的那一行只关闭面板。被选中的折叠 Tab 移动后按标识保持选中，重建顺序期间不会显示另一个页面。这里没有任何内容在开发者工具或真机上运行。运行：`npm test`。
  */
@@ -46,17 +46,6 @@ test('a tap on More opens the sheet: nothing selected, no event, More looks sele
   assert.equal(b.data.cylSheetSlots, 3, 'three slots of the bar')
   assert.equal(b.data.cylSheetReorderable, true)
   assert.equal(b.data.cylSheetCanRestore, false, 'the app order is on the bar')
-})
-
-test('a second tap while the sheet is up is ignored', () => {
-  const b = bar(5, {})
-  openSheet(b)
-  const before = JSON.stringify([b.data.cylSheetItems, b.data.cylSlots])
-  tap(b, moreKey(b))
-  tap(b, 't1')
-  assert.equal(b.data.cylSheetOpen, true)
-  assert.deepEqual(b.events, [])
-  assert.equal(JSON.stringify([b.data.cylSheetItems, b.data.cylSlots]), before)
 })
 
 test('nothing opens while a card is up or a choice settles; a tap on More with a card up closes the card only', (t) => {

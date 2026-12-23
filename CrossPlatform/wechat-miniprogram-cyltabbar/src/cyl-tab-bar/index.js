@@ -1600,8 +1600,15 @@ Component({
       if (this.cylCardChoice) {
         return;
       }
-      // [EN] The sheet covers the bar: a tap that still arrives while it is up does nothing (a second tap on More is ignored). [CN] 面板覆盖着 TabBar：它打开期间到达的点击不起作用（对 More 的第二次点击被忽略）。
+      // [EN] The sheet is up and a tap reached the bar: whichever item it is (another tab, the current tab, More, the plus button) the tap only closes the sheet, by its one
+      //      finishing step, and selects nothing (no `select`, `reselect`, `plustap` or `loginrequired`); a tap on More does not open it again. The order of the moves already
+      //      dropped is kept; a drag that was not dropped is no move. [CN] 面板打开期间点击到达了 TabBar：无论点的是哪一项（另一个 Tab、当前 Tab、More、PlusButton），
+      //      这次点击都只通过其唯一的收尾步骤关闭面板，不选中任何项（没有 `select`、`reselect`、`plustap` 或 `loginrequired`）；点击 More 不会再次打开面板。已放下的移动所得顺序保持；没有放下的拖动不算移动。
       if (this.cylOrdering().isOpen()) {
+        // [EN] A swipe of the page (`cylSelectAdjacent`, `cylSwitchToAdjacentTab`) is no tap: it does nothing, as before. [CN] 页面上的滑动（`cylSelectAdjacent`、`cylSwitchToAdjacentTab`）不是点击：与以前一样不起作用。
+        if (event.type === 'tap') {
+          this.cylFinishSheet('dismiss');
+        }
         return;
       }
       // [EN] "More" is no tab: a tap opens the More sheet (or closes a card that is open) and selects nothing. [CN] 「More」不是 Tab：点击打开 More 面板（或关闭已打开的卡片），不选中任何项。
