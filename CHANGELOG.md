@@ -4,8 +4,8 @@
 
 ### Fixed: crash when a tab tap is refused with more than five tabs / 超过五个 Tab 时拒绝点击导致崩溃
 
-- [EN] iOS: with more than five tabs, refusing a tab tap (`shouldSelect` returning false, a tab that needs login, a custom action tab) no longer ends the app with "Attempt to select tab ... that is not in the current tabs".
-- [CN] iOS：超过五个 Tab 时，拒绝一次 Tab 点击（`shouldSelect` 返回 false、需要登录的 Tab、自定义点击操作的 Tab）不再以 "Attempt to select tab ... that is not in the current tabs" 崩溃。
+- [EN] iOS, classic style and Liquid Glass: with more than five view controllers, refusing a tab tap (`shouldSelect` returning false, a tab that needs login, a custom action tab) no longer ends the app with "Attempt to select tab ... that is not in the current tabs". A plus button's own tab, or its placeholder on Liquid Glass, counts too, so five tabs and a plus button were affected as well. Also, `selectedIndex` is now 0 after launch in this case; it was `NSNotFound`. Affected: every release from 1.100.0 to 1.101.2. Seen on iOS 26.5; not yet run on other iOS versions.
+- [CN] iOS 经典样式与液态玻璃：视图控制器超过五个时，拒绝一次 Tab 点击（`shouldSelect` 返回 false、需要登录的 Tab、自定义点击操作的 Tab）不再以 "Attempt to select tab ... that is not in the current tabs" 崩溃。PlusButton 自己的 Tab（或液态玻璃下它的占位）也算一个，因此五个 Tab 加 PlusButton 同样受影响。此外，这种情况下启动后的 `selectedIndex` 现在为 0，以前是 `NSNotFound`。受影响版本：1.100.0 到 1.101.2 的每个发布版本。在 iOS 26.5 上出现；尚未在其他 iOS 版本上运行。
 
 ### Fixed: iOS `CYL_LOTTIE_AVAILABLE` is 0 with lottie-ios 2.x only, so the Lottie keys warn / 修复：iOS 只安装 lottie-ios 2.x 时 `CYL_LOTTIE_AVAILABLE` 为 0，Lottie key 给出警告
 
