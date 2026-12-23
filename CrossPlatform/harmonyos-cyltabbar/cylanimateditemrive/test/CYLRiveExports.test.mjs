@@ -58,3 +58,9 @@ test('a hold asked before the player was ready rests the icon without playing it
   const icon = readFileSync(new URL('../src/main/ets/CYLRiveIcon.ets', import.meta.url), 'utf8');
   assert.match(icon, /if \(held !== undefined\) \{\s*this\.pendingHold = undefined;\s*this\.wasSelected = this\.selected;\s*this\.cylHold\(held\);\s*\} else \{\s*this\.cylUpdate\(\);\s*\}/);
 });
+
+test('a new file asks the host again whether the icon is held (the launch tab rests on its dark file)', () => {
+  const icon = read('../src/main/ets/CYLRiveIcon.ets');
+  const reload = icon.slice(icon.indexOf('  cylReload(): void {'), icon.indexOf('  cylLoopsChanged(): void {'));
+  assert.match(reload, /this\.player = undefined;\s*this\.pendingHold = undefined;\s*this\.registerHold\(\(progress: number\) => this\.cylHold\(progress\)\);\s*this\.player = shown;/);
+});

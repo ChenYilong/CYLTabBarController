@@ -195,6 +195,13 @@ export struct CYLRiveIcon {
 
   /** [EN] A new path (the dark file after a color mode change) reloads the file. [CN] 新路径（如切换深色模式后）重新加载文件。 */
   cylReload(): void {
+    // [EN] The host says again whether the icon is held, for the player of the new file: the launch tab rests on its dark file too.
+    // [CN] 由宿主为新文件的播放器再次告知图标是否停住：启动 Tab 的深色文件同样静止。
+    const shown = this.player;
+    this.player = undefined;
+    this.pendingHold = undefined;
+    this.registerHold((progress: number) => this.cylHold(progress));
+    this.player = shown;
     this.engine.source = CYLAnimatedItemSource.parse(this.path);
     this.engine.changed();
   }
