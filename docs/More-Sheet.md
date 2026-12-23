@@ -221,7 +221,7 @@ The owner decided to keep these five names.
 | `tabOrderStorageKey` | `cyl_tabOrderStorageKey` | String?, by default `cyl.tabOrder.` and the controller's class name. Controllers of one class need their own keys. nil: the library stores nothing and the app saves what the callback gives. Android: the library's own class always gives `cyl.tabOrder.CYLTabBarController`, also in a minified app, and the library's consumer rule keeps the names of subclasses; an app sets a fixed key for an anonymous subclass, and before it renames a subclass whose stored order should stay. |
 | `didReorderTabsBlock` | `cyl_didReorderTabsBlock` | `(CYLTabBarController, [String]) -> Void`, once after each change of the order. |
 | `tabBarController(_:didReorderTabsWithIdentifiers:)` | `-tabBarController:didReorderTabsWithIdentifiers:` | The same, on the delegate; optional. |
-| `resetTabOrder()` | `cyl_resetTabOrder` | Clears the saved order and shows the app's own. Reports once, and only when a saved order existed or the bar showed another order. With the sheet open, after it closes. |
+| `resetTabOrder()` | `cyl_resetTabOrder` | Clears the saved order and shows the app's own. Reports once, and only when a saved order existed or the bar showed another order, and every tab has its own identifier. With the sheet open the saved order is cleared at once, and the bar follows after it closes. |
 
 On the Mini Program (the component `cyl-tab-bar`; unverified in the simulator and on a device):
 
@@ -283,7 +283,9 @@ mode come from the system.
 
 Android: a screen reader reorders with the row's actions "Move up" and "Move down"; the focus stays on the moved tab, and
 the first and last possible place offer only the move that works. A pinned row has neither. A change of the library's
-language (`CYLLocalization.language`) closes the sheet, as a system language change does.
+language (`CYLLocalization.language`) closes the sheet, as a system language change does. The sheet's direction is the
+bar's: right to left follows that language, else the system. An app whose manifest lacks `android:supportsRtl` gets an
+unmirrored sheet.
 
 ## Exceptions
 

@@ -249,6 +249,48 @@ class CYLTabOrderRebuildTest {
         assertEquals(0, (activity as CountingActivity).opened)
     }
 
+    @Test
+    fun aReorderUnderThePlusPageShowsNoTabPage() {
+        CYLPlusButton.registerPlusButton(CYLPlusSymmetrySupport.GridProvider(context, CYLPlusButton.INDEX_NOT_SET, CYLPlusSymmetrySupport.Page(), true))
+        val controller = make()
+        controller.cyl_plusButtonTapped(controller.tabBar.plusButton!!)
+        idle()
+        assertTrue("every tab page is hidden", pages.all { it.isHidden })
+        controller.cyl_applyTabOrder(userOrder)
+        idle()
+        assertEquals(userOrder, controller.titles())
+        assertTrue("the plus page is still shown", controller.tabBar.plusButtonActive)
+        assertEquals("tab pages shown under it", emptyList<String>(), names.filterIndexed { index, _ -> !pages[index].isHidden })
+    }
+
+    @Test
+    fun aResetWithATabWithoutAnIdentifierReportsNothing() {
+        preferences.edit().putString(key, stored).commit()
+        val tabs = appAttributes.map { if (it[CYLConstants.CYLTabBarItemTitle] == "B") it - CYLConstants.CYLTabBarItemIdentifier else it }
+        val controller = show(CYLTabBarController(activity, pages, tabs, CYLEnums.CYLTabBarStyleType.Default, context))
+        val reports = mutableListOf<List<String>>()
+        controller.cyl_didReorderTabsBlock = { _, order -> reports.add(order) }
+        controller.cyl_resetTabOrder()
+        idle()
+        assertEquals(null, preferences.getString(key, null))
+        assertEquals(emptyList<List<String>>(), reports)
+    }
+
+    @Test
+    fun aResetAskedWithTheSheetOpenClearsTheOrderOfItsOwnKey() {
+        preferences.edit().putString("user-2", stored).commit()
+        val controller = storedBar()
+        controller.cyl_moreButtonTapped(controller.tabBar.cyl_moreButton!!)
+        idle()
+        assertTrue(controller.cyl_moreSheet.isShowing)
+        controller.cyl_resetTabOrder()
+        controller.cyl_tabOrderStorageKey = "user-2"
+        idle()
+        assertEquals(null, preferences.getString(key, null))
+        assertEquals(stored, preferences.getString("user-2", null))
+        assertEquals(userOrder, controller.titles())
+    }
+
     class CountingActivity : FragmentActivity() {
         var opened = 0
         override fun getSharedPreferences(name: String?, mode: Int): android.content.SharedPreferences {

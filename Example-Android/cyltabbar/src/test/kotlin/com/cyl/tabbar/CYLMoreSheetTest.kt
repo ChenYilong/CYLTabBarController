@@ -100,10 +100,13 @@ class CYLMoreSheetTest {
     fun aRefusedLoginAsksAndSelectsNothing() {
         val controller = build()
         controller.cyl_loginRequiredTabBarItemIdentifiers = listOf("Tab E")
-        controller.cyl_presentLoginBlock = { _, _, finish -> finish(false) }
+        var asked = 0
+        controller.cyl_presentLoginBlock = { _, _, finish -> asked++; finish(false) }
         controller.tapMore()
         find(controller.cyl_moreSheet.layerView!!, "Tab E")!!.performClick()
         idle()
+        assertEquals(1, asked)
+        assertFalse(controller.cyl_moreSheet.isShowing)
         assertEquals(0, controller.selectedIndex)
         assertEquals(emptyList<String>(), calls)
     }

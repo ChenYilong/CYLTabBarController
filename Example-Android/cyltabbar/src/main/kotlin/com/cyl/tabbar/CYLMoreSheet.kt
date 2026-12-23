@@ -3,6 +3,7 @@ package com.cyl.tabbar
 import android.annotation.SuppressLint
 import android.content.Context
 import android.content.res.ColorStateList
+import android.graphics.Rect
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
@@ -406,6 +407,17 @@ internal class CYLMoreSheet(private val activity: FragmentActivity) {
             change(next)
             val view = rowViews[identifier] ?: return
             view.post { view.performAccessibilityAction(AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS, null) }
+            // [EN] After the new row is laid out the list scrolls to it, or the focus would sit on a row out of sight.
+            // [CN] 新行完成布局后，列表滚动到该行，否则焦点会停在看不见的行上。
+            view.addOnLayoutChangeListener(object : View.OnLayoutChangeListener {
+                override fun onLayoutChange(v: View, l: Int, t: Int, r: Int, b: Int, oldL: Int, oldT: Int, oldR: Int, oldB: Int) {
+                    v.removeOnLayoutChangeListener(this)
+                    v.post {
+                        v.requestRectangleOnScreen(Rect(0, 0, v.width, v.height), true)
+                        v.performAccessibilityAction(AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS, null)
+                    }
+                }
+            })
         }
 
         @SuppressLint("ClickableViewAccessibility")
@@ -434,9 +446,11 @@ internal class CYLMoreSheet(private val activity: FragmentActivity) {
                 }
             }
             addView(ImageView(context).apply {
-                val icon = entry.icon?.constantState?.newDrawable()?.mutate() ?: entry.icon
-                setImageDrawable(icon)
-                imageTintList = ColorStateList.valueOf(textColor)
+                // [EN] Only a copy is tinted: an icon that cannot be copied is the one the bar draws.
+                // [CN] 只给副本着色：无法复制的图标就是栏正在绘制的那个。
+                val copy = entry.icon?.constantState?.newDrawable()?.mutate()
+                setImageDrawable(copy ?: entry.icon)
+                if (copy != null) imageTintList = ColorStateList.valueOf(textColor)
                 importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
             }, LinearLayout.LayoutParams(dp(28), dp(28)).apply { marginEnd = dp(16) })
             addView(text(entry.title, 17f, textColor).apply { importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO },

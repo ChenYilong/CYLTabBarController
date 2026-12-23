@@ -1,17 +1,24 @@
 package com.cyl.tabbar
 
 import android.content.Context
+import android.content.pm.ApplicationInfo
+import android.content.res.ColorStateList
 import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.ColorFilter
+import android.graphics.PixelFormat
 import android.graphics.Rect
 import android.graphics.RectF
 import android.graphics.drawable.ColorDrawable
+import android.graphics.drawable.Drawable
 import android.view.KeyEvent
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
+import android.view.accessibility.AccessibilityManager
+import android.view.accessibility.AccessibilityNodeInfo
 import android.view.inputmethod.InputMethodManager
 import android.widget.EditText
 import android.widget.ScrollView
@@ -262,6 +269,81 @@ class CYLSheetAndCardViewTest {
         controller.cyl_moreButtonLongPressed(controller.tabBar.cyl_moreButton!!)
         settle()
         assertEquals("the card", folded, cardTitles(controller))
+    }
+
+    @Test
+    fun aHeldTabOpensNoCardOverTheSheet() {
+        val controller = start(6)
+        controller.cyl_itemsForLongPressControlBlock = { _, _ -> listOf(CYLTabCardItem("a", "A")) }
+        val held = controller.tabBar.tabBarButtonArray[1]
+        val more = controller.tabBar.cyl_moreButton!!
+        touch(held, MotionEvent.ACTION_DOWN)
+        idleFor(100)
+        touch(more, MotionEvent.ACTION_DOWN)
+        touch(more, MotionEvent.ACTION_UP)
+        idleFor(600)
+        assertTrue(controller.cyl_moreSheet.isShowing)
+        assertFalse(controller.cyl_isTabCardShowing)
+        touch(held, MotionEvent.ACTION_UP)
+    }
+
+    @Test
+    fun theScreenReaderReturnsToMoreAfterTheSheet() {
+        val controller = start(6)
+        val manager = activity.getSystemService(AccessibilityManager::class.java)
+        shadowOf(manager).setEnabled(true)
+        shadowOf(manager).setTouchExplorationEnabled(true)
+        val last = row(openSheet(controller), "Tab5")
+        last.performAccessibilityAction(AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS, null)
+        assertTrue(last.isAccessibilityFocused)
+        controller.cyl_moreSheet.dismiss()
+        lay()
+        settle()
+        assertTrue(controller.tabBar.cyl_moreButton!!.isAccessibilityFocused)
+    }
+
+    @Test
+    fun aRowMovedByTheScreenReaderStaysVisible() {
+        val controller = start(8)
+        val layer = openSheet(controller)
+        repeat(6) {
+            assertTrue(row(layer, "Tab1").performAccessibilityAction(R.id.cyl_more_sheet_move_down, null))
+            lay()
+            idleFor(300)
+        }
+        val moved = row(layer, "Tab1")
+        val part = Rect()
+        assertEquals(moved.height, if (moved.getGlobalVisibleRect(part)) part.height() else 0)
+    }
+
+    @Test
+    fun theSheetDoesNotTintAnIconItCannotCopy() {
+        var tinted = 0
+        val icon = object : Drawable() {
+            override fun draw(canvas: Canvas) = Unit
+            override fun setAlpha(alpha: Int) = Unit
+            override fun setColorFilter(colorFilter: ColorFilter?) = Unit
+            // [EN] Black is the sheet's text color in light mode. [CN] 黑色是浅色模式下面板的文字颜色。
+            override fun setTintList(tint: ColorStateList?) { if (tint?.defaultColor == Color.BLACK) tinted++ }
+            @Deprecated("Deprecated in Java")
+            override fun getOpacity() = PixelFormat.TRANSLUCENT
+        }
+        val tabs = attributes("Tab0", "Tab1", "Tab2", "Tab3", "Tab4", "Tab5").toMutableList()
+        tabs[1] = tabs[1] + mapOf(CYLConstants.CYLTabBarItemImage to icon, CYLConstants.CYLTabBarItemIconRenderingMode to "original")
+        val controller = start(6, customAttributes = tabs)
+        tinted = 0
+        openSheet(controller)
+        assertEquals(0, tinted)
+    }
+
+    @Test
+    fun theSheetFollowsTheLibraryLanguageAsTheBarDoes() {
+        CYLLocalization.language = "ar"
+        val controller = start(6)
+        // [EN] The test app's manifest has no supportsRtl; without it no view resolves to right to left. [CN] 测试 App 的清单未声明 supportsRtl；否则没有视图解析为从右到左。
+        activity.applicationInfo.flags = activity.applicationInfo.flags or ApplicationInfo.FLAG_SUPPORTS_RTL
+        assertTrue(controller.tabBar.cyl_isRightToLeftLayout)
+        assertEquals(View.LAYOUT_DIRECTION_RTL, openSheet(controller).layoutDirection)
     }
 
     @Test

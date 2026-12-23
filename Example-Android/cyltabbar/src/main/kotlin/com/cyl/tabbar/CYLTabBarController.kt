@@ -7,6 +7,7 @@ package com.cyl.tabbar
 import com.cyl.animateditem.cyl_userInterfaceStyle
 import com.cyl.animateditem.cyl_setUserInterfaceStyle
 import com.cyl.animateditem.cyl_styleConfiguration
+import android.annotation.SuppressLint
 import android.content.Context
 import android.os.Handler
 import android.os.Looper
@@ -966,7 +967,9 @@ open class CYLTabBarController(val activity: FragmentActivity) {
         viewControllers = target
         cyl_selectSilently(target.indexOf(selected))
         cyl_pagesHost?.cyl_pagesDidChange()
-        commitPages()
+        // [EN] The plus button's page stays alone on screen: a commit would show the selected tab's page under it.
+        // [CN] PlusButton 的页面保持单独显示：提交会在其下显示选中 Tab 的页面。
+        if (!tabBar.plusButtonActive) commitPages()
         tabBar.cyl_reloadTabButtons()
         tabBar.tabBarButtonArray.forEach { button ->
             val provider = iconViewProviders.firstOrNull { it.first === button.item }?.second ?: return@forEach
@@ -1020,21 +1023,51 @@ open class CYLTabBarController(val activity: FragmentActivity) {
 
     /**
      * [EN] Clears the stored order and shows the app's own. Reports once, and only when an order was stored or the bar showed
-     *      another one.
-     * [CN] 清除存储的顺序并显示 App 自己的顺序。仅当曾存储过顺序或栏上显示其他顺序时上报一次。
+     *      another one, and every tab has its own identifier. With the sheet open the stored order is cleared at once and the
+     *      bar follows after it closes.
+     * [CN] 清除存储的顺序并显示 App 自己的顺序。仅当曾存储过顺序或栏上显示其他顺序、且每个 Tab 都有自己的标识时上报一次。面板打开时立即清除存储的顺序，
+     *      栏在面板关闭后跟随。
      */
     fun cyl_resetTabOrder() {
-        // [EN] With the sheet open it applies after the sheet closes. [CN] 面板打开时，关闭后再执行。
+        // [EN] With the sheet open the stored order goes now, under the key of now; the bar follows after the sheet closes.
+        // [CN] 面板打开时，立即清除当前键下存储的顺序；栏在面板关闭后再跟随。
         if (cyl_moreSheetInstance?.isShowing == true) {
-            cyl_resetsAfterSheet = true
+            val key = cyl_tabOrderStorageKey
+            val stored = cyl_pendingReset?.stored == true || cyl_tabOrderStore.savedOrder(key) != null
+            cyl_tabOrderStore.save(emptyList(), emptyList(), key)
+            cyl_pendingReset = PendingReset(key, stored)
             return
         }
-        val stored = cyl_tabOrderStore.savedOrder(cyl_tabOrderStorageKey) != null
+        cyl_showAppOrder(wasStored = false)
+    }
+
+    /**
+     * [EN] A reset asked for while the sheet was open. [CN] 面板打开期间请求的还原。
+     */
+    private class PendingReset(val key: String?, val stored: Boolean)
+
+    /**
+     * [EN] The rest of such a reset. A move made in the sheet may have been stored again. After a change of the key, the order under
+     *      the new one is the bar's and stays.
+     * [CN] 这类还原的其余部分。面板中的移动可能又被存储。键改变后，新键下的顺序属于该栏，保持不变。
+     */
+    private fun cyl_finishReset(reset: PendingReset) {
+        if (reset.key != cyl_tabOrderStorageKey) {
+            cyl_tabOrderStore.save(emptyList(), emptyList(), reset.key)
+            if (!cyl_tabOrderStorageKey.isNullOrEmpty()) return
+        }
+        cyl_showAppOrder(reset.stored)
+    }
+
+    private fun cyl_showAppOrder(wasStored: Boolean) {
+        val stored = wasStored || cyl_tabOrderStore.savedOrder(cyl_tabOrderStorageKey) != null
         val moved = viewControllers != cyl_appTabs && cyl_appTabs.size == viewControllers.size
         if (!stored && !moved) return
         cyl_tabOrderStore.save(emptyList(), emptyList(), cyl_tabOrderStorageKey)
         if (moved) cyl_moveTabs(cyl_appTabs)
-        cyl_reportTabOrder(cyl_explicitIdentifiers(tabBarItemsAttributes, viewControllers.size).filterNotNull())
+        // [EN] A report names every tab, or none is made. [CN] 上报须包含全部 Tab，否则不上报。
+        val identifiers = cyl_explicitIdentifiers(tabBarItemsAttributes, viewControllers.size)
+        if (CYLMoreSheetOrder.eligible(identifiers)) cyl_reportTabOrder(identifiers.filterNotNull())
     }
 
     /**
@@ -1462,7 +1495,7 @@ open class CYLTabBarController(val activity: FragmentActivity) {
         cyl_moreSheetInstance?.discard()
     }
 
-    private var cyl_resetsAfterSheet = false
+    private var cyl_pendingReset: PendingReset? = null
 
     /**
      * [EN] The sheet of a tap on the library "More". It selects and reports nothing. Nothing opens while the card or the sheet is
@@ -1496,8 +1529,8 @@ open class CYLTabBarController(val activity: FragmentActivity) {
             val byTab = identifiers.filterNotNull()
             CYLMoreSheetContent(tabs.indices.map(::entry), byTab, cyl_appTabs.map { byTab[tabs.indexOf(it)] }, slots, CYLMoreSheetOrder.effectiveLocked(1, slots, tabs.size))
         }
-        cyl_resetsAfterSheet = false
-        val rtl = tabBar.layoutDirection == View.LAYOUT_DIRECTION_RTL
+        cyl_pendingReset = null
+        val rtl = tabBar.cyl_isRightToLeftLayout
         return cyl_moreSheet.show(content, rtl, CYLUserInterface.isDark(activity), { before, order -> cyl_didMoveTabs(before, order, content.current) }, onFinish = { order, chosen, position ->
             val page = when {
                 chosen != null -> tabs.getOrNull(identifiers.indexOf(chosen))
@@ -1505,12 +1538,14 @@ open class CYLTabBarController(val activity: FragmentActivity) {
                 else -> null
             }
             // [EN] The new order first, also when no row was chosen. [CN] 先应用新顺序，未选行时也一样。
-            if (cyl_resetsAfterSheet) {
-                cyl_resetsAfterSheet = false
-                cyl_resetTabOrder()
+            val reset = cyl_pendingReset
+            if (reset != null) {
+                cyl_pendingReset = null
+                cyl_finishReset(reset)
             } else if (order != null) {
                 cyl_applyTabOrder(order)
             }
+            cyl_focusMoreButton()
             if (page != null && (page !== selectedViewController || cyl_isMoreSelected || tabBar.plusButtonActive)) cyl_selectFoldedTab(page)
         }, onDiscard = { cyl_sheetDiscarded() })
     }
@@ -1519,12 +1554,24 @@ open class CYLTabBarController(val activity: FragmentActivity) {
      * [EN] A sheet removed without finishing still runs the reset asked for while it was open. [CN] 未经结束步骤移除的面板，仍执行其打开期间请求的还原。
      */
     private fun cyl_sheetDiscarded() {
-        if (!cyl_resetsAfterSheet) return
-        cyl_resetsAfterSheet = false
+        val reset = cyl_pendingReset ?: return
+        cyl_pendingReset = null
         // [EN] Posted: the tabs or the views are being replaced now. [CN] 延后执行：此刻正在替换 Tab 或视图。
         android.os.Handler(android.os.Looper.getMainLooper()).post {
-            if (!activity.isDestroyed) cyl_resetTabOrder() else cyl_tabOrderStore.save(emptyList(), emptyList(), cyl_tabOrderStorageKey)
+            if (!activity.isDestroyed) cyl_finishReset(reset) else cyl_tabOrderStore.save(emptyList(), emptyList(), reset.key)
         }
+    }
+
+    /**
+     * [EN] The focus of a screen reader and of the keyboard returns to "More", as after the card; it would otherwise start from the
+     *      top of the window.
+     * [CN] 读屏与键盘焦点回到「更多」，与卡片相同；否则会从窗口顶部重新开始。
+     */
+    @SuppressLint("AccessibilityFocus")
+    private fun cyl_focusMoreButton() {
+        val more = tabBar.cyl_moreButton ?: return
+        more.requestFocus()
+        more.performAccessibilityAction(android.view.accessibility.AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS, null)
     }
 
     /**
@@ -1620,6 +1667,8 @@ open class CYLTabBarController(val activity: FragmentActivity) {
      * [CN] 长按的卡片：App 提供的各行，位于被按住的控件之上；某一行的 action 在卡片消失之后执行。
      */
     private fun cyl_showLongPressCard(items: List<CYLTabCardItem>, control: View) {
+        // [EN] A control still held when the sheet opened gets no card over it. [CN] 面板打开时仍被按住的控件，不在面板上弹出卡片。
+        if (cyl_moreSheetInstance?.isShowing == true) return
         val shown = cyl_card.show(
             items.map { CYLTabCardRow(it) }, control, cyl_cardHoles(), tabBar.cyl_cardColors(), tabBar.cyl_isRightToLeftLayout,
             { position -> items.getOrNull(position)?.takeIf { it.isEnabled }?.let { chosen -> chosen.action?.invoke(chosen) } },
