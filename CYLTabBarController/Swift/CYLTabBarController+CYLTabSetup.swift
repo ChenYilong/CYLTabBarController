@@ -210,7 +210,7 @@ extension CYLTabBarController {
         // [CN] UIKit 的 Tab 列表被清空（#608）：把同样的 Tab 交给 UIKit 自身的 setter，使其重新生成 TabBarItem。
         let uiKitTabs = super.viewControllers
         if tabBarStyleType != .flatDesign && (tabBar.items?.count ?? 0) != (uiKitTabs?.count ?? 0) {
-            super.setViewControllers(uiKitTabs, animated: false)
+            cylHandToUIKit(uiKitTabs)
         }
         let viewControllerToSelect = selectedViewController === oldViewController ? viewController : selectedViewController
         if let viewControllerToSelect, let newIndex = (viewControllers ?? []).firstIndex(of: viewControllerToSelect) {
@@ -431,7 +431,7 @@ extension CYLTabBarController {
             // FIX: issue #608 — clear UIKit's tab list too, so the new tabs are installed as on the first assignment (the
             // old items crashed the next tap on iOS 16: "No view controller matches the UITabBarItem").
             // [CN] 同时清空 UIKit 的 Tab 列表，让新 Tab 与首次赋值时一样安装（旧的 item 曾使 iOS 16 下一次点击崩溃）。
-            super.setViewControllers(nil, animated: false)
+            cylHandToUIKit(nil)
         }
         guard !newTabs.isEmpty else {
             for tab in oldTabs {
@@ -483,9 +483,9 @@ extension CYLTabBarController {
     /**
      [EN] FIX: more than five tabs showed only the first five on the classic style and Liquid Glass, with no "More": UIKit builds
           "More" only in `-setViewControllers:` and only for view controllers that are not children yet, so the children are
-          taken out and handed to UIKit; `viewControllers` (CYL's own list) is empty meanwhile, else UIKit sees no change.
+          taken out and handed to UIKit; `viewControllers` answers UIKit's own list meanwhile (`cylHandToUIKit`), so UIKit sees the change.
      [CN] FIX：超过 5 个 Tab 时经典样式与液态玻璃只显示前 5 个且没有「More」：UIKit 只在 `-setViewControllers:` 中、且只为还不是子控制器的控制器
-          生成「More」，因此先移除子控制器再交给 UIKit；期间 `viewControllers`（CYL 自己的数组）为空，否则 UIKit 认为没有变化。
+          生成「More」，因此先移除子控制器再交给 UIKit；期间 `viewControllers` 返回 UIKit 自己的列表（`cylHandToUIKit`），使 UIKit 看到变化。
      */
     private func cylHandTabsToUIKitIfMoreThanFive() {
         let tabs = viewControllers ?? []
@@ -494,8 +494,7 @@ extension CYLTabBarController {
             tab.willMove(toParent: nil)
             tab.removeFromParent()
         }
-        cylTabSetupStorage.cylSetViewControllersStorage(nil)
-        super.setViewControllers(tabs, animated: false)
+        cylHandToUIKit(tabs)
         cylTabSetupStorage.cylSetViewControllersStorage(tabs)
     }
 

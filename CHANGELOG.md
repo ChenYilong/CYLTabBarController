@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Fixed: crash when a tab tap is refused with more than five tabs / 超过五个 Tab 时拒绝点击导致崩溃
+
+- [EN] iOS: with more than five tabs, refusing a tab tap (`shouldSelect` returning false, a tab that needs login, a custom action tab) no longer ends the app with "Attempt to select tab ... that is not in the current tabs".
+- [CN] iOS：超过五个 Tab 时，拒绝一次 Tab 点击（`shouldSelect` 返回 false、需要登录的 Tab、自定义点击操作的 Tab）不再以 "Attempt to select tab ... that is not in the current tabs" 崩溃。
+
 ### Fixed: iOS `CYL_LOTTIE_AVAILABLE` is 0 with lottie-ios 2.x only, so the Lottie keys warn / 修复：iOS 只安装 lottie-ios 2.x 时 `CYL_LOTTIE_AVAILABLE` 为 0，Lottie key 给出警告
 
 - **[EN]** With only lottie-ios 2.x installed, `CYL_LOTTIE_AVAILABLE` was 1 in every release from 1.100.0 to 1.101.2 (it looked for `<Lottie/Lottie.h>`), but the Lottie animator only builds a view with lottie-ios 4.x, so nothing animated and nothing warned. Now `CYL_LOTTIE_AVAILABLE` equals `CYL_LOTTIE_SWIFT_AVAILABLE` (lottie-ios 4.x, or the `LottieSwift` subspec): 2.x counts as absent. **Visible change for an app that still has lottie-ios 2.x:** the Lottie keys (`CYL_LOTTIE_REQUIRED`) now give a compile warning, the engine table (`CYLAnimationKeys.m`) reports Lottie as unavailable, and the tab shows its static image, as it already did at run time. Nothing changes for lottie-ios 4.x, CocoaPods or SwiftPM. Migration: `pod 'CYLTabBarController/LottieSwift'` (lottie-ios >= 4.5.1). Test: `scripts/test-lottie-availability.sh`.
