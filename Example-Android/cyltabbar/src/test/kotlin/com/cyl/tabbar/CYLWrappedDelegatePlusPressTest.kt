@@ -3,6 +3,7 @@ package com.cyl.tabbar
 import android.os.SystemClock
 import android.view.MotionEvent
 import android.view.View
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -41,7 +42,10 @@ class CYLWrappedDelegatePlusPressTest {
             try {
                 val controller = built.controller
                 val plus = built.bar.plusButton!!
-                val plain = object : CYLTabBarControllerDelegate {}
+                var heard = 0
+                val plain = object : CYLTabBarControllerDelegate {
+                    override fun tabBarController_didLongPressControl(tabBarController: CYLTabBarController, control: View) { heard++ }
+                }
                 controller.delegate = plain
                 slowPress(plus)
                 assertTrue("without a wrapper the lift clicks", built.bar.plusButtonActive)
@@ -50,6 +54,7 @@ class CYLWrappedDelegatePlusPressTest {
                 controller.delegate = LoggingDelegate(plain)
                 slowPress(plus)
                 assertTrue("with a wrapper the lift clicks too", built.bar.plusButtonActive)
+                assertEquals("no callback either way", 0, heard)
             } finally {
                 built.close()
             }

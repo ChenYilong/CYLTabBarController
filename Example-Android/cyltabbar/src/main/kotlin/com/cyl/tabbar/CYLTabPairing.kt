@@ -1,11 +1,13 @@
 package com.cyl.tabbar
 
 /**
- * [EN] What a new set of tabs means on a reordered bar, and which old tab each new tab is. The page object and identifier rules follow iOS
- *      (`cylPairing` in CYLMoreSheet.swift). The page ID and position rules, and reading a list with several new pages, are Android's own: iOS
- *      drops the reorder there.
- * [CN] 在已重排的栏上，一组新 Tab 表示什么，以及每个新 Tab 是哪个旧 Tab。页面对象与标识规则与 iOS 一致（CYLMoreSheet.swift 中的 `cylPairing`）。
- *      页面 ID 与位置规则，以及含多个新页面的列表的解读，是 Android 自己的：iOS 在这种情况下放弃重排。
+ * [EN] What a new set of tabs means on a reordered bar, and which old tab each new tab is. The rules for known pages (the same object, each
+ *      page with the entry that names it, the app's order after a removal) follow iOS (`cylPairing` in CYLMoreSheet.swift). Pairing a new
+ *      page by unique identifier, by page ID and by position, and reading a list with several new pages, are Android's own; for the latter
+ *      iOS drops the reorder when the identifiers are the ones the library wrote.
+ * [CN] 在已重排的栏上，一组新 Tab 表示什么，以及每个新 Tab 是哪个旧 Tab。已知页面的规则（同一对象、每个页面取指向它的条目、移除后保持 App 顺序）
+ *      与 iOS 一致（CYLMoreSheet.swift 中的 `cylPairing`）。按唯一标识、页面 ID 与位置给新页面配对，以及含多个新页面的列表的解读，是 Android
+ *      自己的；后者在标识由库写入时 iOS 放弃重排。
  */
 internal object CYLTabPairing {
 

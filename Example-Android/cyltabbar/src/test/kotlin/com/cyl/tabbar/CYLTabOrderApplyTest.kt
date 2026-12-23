@@ -14,6 +14,7 @@ import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
+import org.robolectric.android.controller.ActivityController
 import org.robolectric.annotation.Config
 
 /**
@@ -24,6 +25,14 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34])
 class CYLTabOrderApplyTest {
+
+    private val hosts = ArrayList<ActivityController<out FragmentActivity>>()
+
+    @After
+    fun destroyActivities() {
+        hosts.forEach { it.pause().stop().destroy() }
+        hosts.clear()
+    }
 
     class Page : Fragment()
 
@@ -37,7 +46,7 @@ class CYLTabOrderApplyTest {
 
     @Before
     fun setUp() {
-        activity = Robolectric.buildActivity(FragmentActivity::class.java).setup().get()
+        activity = Robolectric.buildActivity(FragmentActivity::class.java).setup().also { hosts += it }.get()
         preferences.edit().clear().commit()
         CYLPlusButton.registerPlusButton(CYLPlusSymmetrySupport.GridProvider(context, CYLPlusButton.INDEX_NOT_SET, null, true))
     }

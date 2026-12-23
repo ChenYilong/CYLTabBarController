@@ -23,10 +23,11 @@ class CYLInheritedRowsMethodTest {
     private open class RowsBase : CYLTabBarControllerDelegate {
         var heard = 0
         var asked = 0
+        var rows: List<CYLTabCardItem>? = null
         override fun tabBarController_didLongPressControl(tabBarController: CYLTabBarController, control: View) { heard++ }
         override fun tabBarController_itemsForLongPressControl(tabBarController: CYLTabBarController, control: View): List<CYLTabCardItem>? {
             asked++
-            return listOf(CYLTabCardItem("first", "First item"))
+            return rows
         }
     }
 
@@ -38,10 +39,30 @@ class CYLInheritedRowsMethodTest {
     }
 
     @Test
+    fun aNullFromAnInheritedRowsMethodIsNoLongPress() = withActivity { activity ->
+        val built = CYLPlusSymmetrySupport.build(activity, 5, plusPage = true, unlimited = false, symmetric = null)
+        try {
+            val delegate = Inherits()
+            built.controller.delegate = delegate
+            val plus = built.bar.plusButton!!
+            touch(plus, MotionEvent.ACTION_DOWN)
+            idleFor(700)
+            touch(plus, MotionEvent.ACTION_UP)
+            settle()
+            assertEquals("the delegate is asked once", 1, delegate.asked)
+            assertEquals("null: no callback", 0, delegate.heard)
+            assertTrue("the lift clicks", built.bar.plusButtonActive)
+        } finally {
+            built.close()
+        }
+    }
+
+    @Test
     fun aHoldOnThePlusButtonOpensTheCardOfAnInheritedRowsMethod() = withActivity { activity ->
         val built = CYLPlusSymmetrySupport.build(activity, 5, plusPage = true, unlimited = false, symmetric = null)
         try {
             val delegate = Inherits()
+            delegate.rows = listOf(CYLTabCardItem("first", "First item"))
             built.controller.delegate = delegate
             val plus = built.bar.plusButton!!
             touch(plus, MotionEvent.ACTION_DOWN)

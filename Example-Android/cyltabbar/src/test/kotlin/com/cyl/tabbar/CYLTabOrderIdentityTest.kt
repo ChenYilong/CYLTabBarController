@@ -14,6 +14,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.android.controller.ActivityController
 import org.robolectric.annotation.Config
 
 /**
@@ -24,6 +25,14 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34])
 class CYLTabOrderIdentityTest {
+
+    private val hosts = ArrayList<ActivityController<out FragmentActivity>>()
+
+    @After
+    fun destroyActivities() {
+        hosts.forEach { it.pause().stop().destroy() }
+        hosts.clear()
+    }
 
     private val context = "tab-order-identity"
     private val names = listOf("A", "B", "C", "D", "E", "F")
@@ -36,7 +45,7 @@ class CYLTabOrderIdentityTest {
 
     @Before
     fun setUp() {
-        activity = Robolectric.buildActivity(FragmentActivity::class.java).setup().get()
+        activity = Robolectric.buildActivity(FragmentActivity::class.java).setup().also { hosts += it }.get()
         preferences.edit().clear().commit()
         CYLPlusButton.registerPlusButton(CYLPlusSymmetrySupport.GridProvider(context, CYLPlusButton.INDEX_NOT_SET, null, true))
     }

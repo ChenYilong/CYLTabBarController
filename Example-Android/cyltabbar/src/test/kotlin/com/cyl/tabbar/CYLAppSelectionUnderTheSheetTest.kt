@@ -43,6 +43,7 @@ class CYLAppSelectionUnderTheSheetTest {
         assertTrue(controller.cyl_selectTabBarItemWithIdentifier("tab2"))
         idle()
         assertEquals("tab2", controller.cyl_selectedTabBarItemIdentifier)
+        assertTrue("the sheet stays open", controller.cyl_moreSheet.isShowing)
     }
 
     @Test
@@ -50,5 +51,6 @@ class CYLAppSelectionUnderTheSheetTest {
         assertTrue(controller.cyl_switchToAdjacentTabWithStep(1, false))
         idle()
         assertEquals("tab1", controller.cyl_selectedTabBarItemIdentifier)
+        assertTrue("the sheet stays open", controller.cyl_moreSheet.isShowing)
     }
 }

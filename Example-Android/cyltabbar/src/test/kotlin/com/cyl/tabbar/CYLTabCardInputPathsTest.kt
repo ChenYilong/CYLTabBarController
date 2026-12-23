@@ -846,8 +846,9 @@ class CYLTabCardInputPathsTest {
         val built = open(activity, plusPage = true)
         try {
             val controller = built.controller
+            assertFalse("neither a block nor a delegate: not wired", wired(built.bar.plusButton!!))
             controller.delegate = object : CYLTabBarControllerDelegate {}
-            assertFalse("no rows method: not wired", wired(built.bar.plusButton!!))
+            assertTrue("any delegate is asked", wired(built.bar.plusButton!!))
             controller.delegate = object : CYLTabBarControllerDelegate {
                 override fun tabBarController_itemsForLongPressControl(tabBarController: CYLTabBarController, control: View): List<CYLTabCardItem>? = null
             }
@@ -1046,22 +1047,22 @@ class CYLTabCardInputPathsTest {
     }
 
     /**
-     * [EN] A delegate with the rows method that gives none: the callbacks fire, it is asked once, no card opens and the lift does not
-     *      click. Rows it prepares in the callback are shown.
-     * [CN] 实现了各行方法但没有给出各行的代理：回调触发，只询问一次，不打开卡片，抬起不点击。在回调中准备好的行会显示出来。
+     * [EN] A delegate that returns a list is asked first and once, then the callbacks fire; an empty list opens no card and still takes the
+     *      lift. Rows it prepares in the callback come too late.
+     * [CN] 返回列表的代理先被询问且只询问一次，随后触发回调；空列表不打开卡片，但仍接管抬起。在回调中准备的行来不及显示。
      */
     @Test
-    fun theDelegateIsAskedOnceAfterTheCallbackOfThePlusLongPress() = withActivity { activity ->
-        for (prepares in listOf(false, true)) {
+    fun theDelegateIsAskedOnceBeforeTheCallbackOfThePlusLongPress() = withActivity { activity ->
+        for (ready in listOf(false, true)) {
             val built = open(activity, plusPage = true)
             try {
                 val controller = built.controller
                 val order = ArrayList<String>()
-                var rows: List<CYLTabCardItem> = emptyList()
+                var rows: List<CYLTabCardItem> = if (ready) items() else emptyList()
                 controller.delegate = object : CYLTabBarControllerDelegate {
                     override fun tabBarController_didLongPressControl(tabBarController: CYLTabBarController, control: View) {
                         order += "delegate"
-                        if (prepares) rows = items()
+                        rows = items()
                     }
                     override fun tabBarController_itemsForLongPressControl(tabBarController: CYLTabBarController, control: View): List<CYLTabCardItem>? {
                         order += "items"
@@ -1069,8 +1070,8 @@ class CYLTabCardInputPathsTest {
                     }
                 }
                 longPress(built.bar.plusButton!!)
-                assertEquals(listOf("delegate", "items"), order)
-                assertEquals("a card only with rows", prepares, controller.cyl_isTabCardShowing)
+                assertEquals(listOf("items", "delegate"), order)
+                assertEquals("a card only with rows", ready, controller.cyl_isTabCardShowing)
                 assertFalse("the lift does not click", built.bar.plusButtonActive)
                 controller.cyl_dismissTabCard(animated = false)
             } finally {

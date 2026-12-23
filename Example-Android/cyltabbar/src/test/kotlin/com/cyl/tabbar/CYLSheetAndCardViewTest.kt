@@ -33,6 +33,7 @@ import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
+import org.robolectric.android.controller.ActivityController
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
@@ -47,6 +48,14 @@ import org.robolectric.annotation.GraphicsMode
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class CYLSheetAndCardViewTest {
 
+    private val hosts = ArrayList<ActivityController<out FragmentActivity>>()
+
+    @After
+    fun destroyActivities() {
+        hosts.forEach { it.pause().stop().destroy() }
+        hosts.clear()
+    }
+
     private lateinit var activity: FragmentActivity
     private var built: CYLPlusSymmetrySupport.Built? = null
 
@@ -60,7 +69,7 @@ class CYLSheetAndCardViewTest {
         n: Int, style: CYLEnums.CYLTabBarStyleType = CYLEnums.CYLTabBarStyleType.Default, customAttributes: List<Map<String, Any?>>? = null,
         plusPage: Boolean = false,
     ): CYLTabBarController {
-        activity = Robolectric.buildActivity(FragmentActivity::class.java).setup().get()
+        activity = Robolectric.buildActivity(FragmentActivity::class.java).setup().also { hosts += it }.get()
         activity.getSharedPreferences("cyl_tab_order", Context.MODE_PRIVATE).edit().clear().commit()
         val result = CYLPlusSymmetrySupport.build(activity, n, plusPage = plusPage, unlimited = false, symmetric = true, style = style, customAttributes = customAttributes)
         built = result
@@ -353,6 +362,30 @@ class CYLSheetAndCardViewTest {
         assertTrue(controller.cyl_moreSheet.isShowing)
         assertFalse(controller.cyl_isTabCardShowing)
         touch(held, MotionEvent.ACTION_UP)
+    }
+
+    @Test
+    fun theDismissActionOfTheScreenReaderEndsTheSheet() {
+        val controller = start(6)
+        val layer = openSheet(controller)
+        assertTrue(layer.performAccessibilityAction(AccessibilityNodeInfo.ACTION_DISMISS, null))
+        lay()
+        settle()
+        assertFalse(controller.cyl_moreSheet.isShowing)
+    }
+
+    @Test
+    fun theScreenReaderReturnsToMoreAfterAResetWithTheSheetOpen() {
+        val controller = start(6)
+        val manager = activity.getSystemService(AccessibilityManager::class.java)
+        shadowOf(manager).setEnabled(true)
+        shadowOf(manager).setTouchExplorationEnabled(true)
+        row(openSheet(controller), "Tab5").performAccessibilityAction(AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS, null)
+        controller.cyl_resetTabOrder()
+        lay()
+        settle()
+        assertFalse(controller.cyl_moreSheet.isShowing)
+        assertTrue(controller.tabBar.cyl_moreButton!!.isAccessibilityFocused)
     }
 
     @Test

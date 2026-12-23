@@ -16,6 +16,7 @@ import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
+import org.robolectric.android.controller.ActivityController
 import org.robolectric.annotation.Config
 
 /**
@@ -26,6 +27,14 @@ import org.robolectric.annotation.Config
 @Config(sdk = [34])
 class CYLMoreSheetTest {
 
+    private val hosts = ArrayList<ActivityController<out FragmentActivity>>()
+
+    @After
+    fun destroyActivities() {
+        hosts.forEach { it.pause().stop().destroy() }
+        hosts.clear()
+    }
+
     class Page : Fragment()
 
     private val context = "more-sheet"
@@ -35,7 +44,7 @@ class CYLMoreSheetTest {
 
     @Before
     fun setUp() {
-        activity = Robolectric.buildActivity(FragmentActivity::class.java).setup().get()
+        activity = Robolectric.buildActivity(FragmentActivity::class.java).setup().also { hosts += it }.get()
         activity.getSharedPreferences("cyl_tab_order", Context.MODE_PRIVATE).edit().clear().commit()
         CYLPlusButton.registerPlusButton(CYLPlusSymmetrySupport.GridProvider(context, CYLPlusButton.INDEX_NOT_SET, null, true))
     }

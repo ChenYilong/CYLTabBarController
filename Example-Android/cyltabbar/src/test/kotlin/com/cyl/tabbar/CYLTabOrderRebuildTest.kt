@@ -11,6 +11,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.android.controller.ActivityController
 import org.robolectric.annotation.Config
 
 /**
@@ -23,6 +24,14 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34])
 class CYLTabOrderRebuildTest {
+
+    private val hosts = ArrayList<ActivityController<out FragmentActivity>>()
+
+    @After
+    fun destroyActivities() {
+        hosts.forEach { it.pause().stop().destroy() }
+        hosts.clear()
+    }
 
     private val context = "tab-order-rebuild"
     private val names = listOf("A", "B", "C", "D", "E", "F")
@@ -44,7 +53,7 @@ class CYLTabOrderRebuildTest {
     fun tearDown() = CYLPlusButton.removePlusButtonForTabBarContext(context)
 
     private fun newActivity() {
-        activity = Robolectric.buildActivity(FragmentActivity::class.java).setup().get()
+        activity = Robolectric.buildActivity(FragmentActivity::class.java).setup().also { hosts += it }.get()
         preferences.edit().clear().commit()
         pages = names.map { CYLPlusSymmetrySupport.Page() }
     }
@@ -243,7 +252,7 @@ class CYLTabOrderRebuildTest {
 
     @Test
     fun aBarWithoutMoreDoesNotOpenTheOrderFile() {
-        val owner = Robolectric.buildActivity(CountingActivity::class.java).setup()
+        val owner = Robolectric.buildActivity(CountingActivity::class.java).setup().also { hosts += it }
         activity = owner.get()
         make("tab-order-rebuild-plain")
         assertEquals(0, (activity as CountingActivity).opened)

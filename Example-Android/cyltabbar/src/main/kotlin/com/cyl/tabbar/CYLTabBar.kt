@@ -924,12 +924,12 @@ class CYLTabBar(context: Context) : ViewGroup(context) {
     private val moreBadgeEvents = listOf(BadgeEvents.didShow, BadgeEvents.didClear)
 
     /**
-     * [EN] Installs the plus button's long press while the controller has a supplier (`cyl_plusLongPressWired`) and takes it away
-     *      otherwise, so without a supplier the plus button's touch handling is the base's. Only the library's own [PlusLongPress] is ever
+     * [EN] Installs the plus button's long press while the controller has a rows block or a delegate (`cyl_plusLongPressWired`) and takes
+     *      it away otherwise, so without either the plus button's touch handling is the base's. Only the library's own [PlusLongPress] is ever
      *      replaced or removed, the one of this bar or of another bar that shared the plus button: the touch listener of the app stays,
      *      and runs first when the long press is installed over it. Called when the supplier or the delegate changes and after a reload;
      *      a plus button that is not in this bar is left alone.
-     * [CN] 控制器有提供者（`cyl_plusLongPressWired`）时安装 PlusButton 的长按，否则移除，因此没有提供者时 PlusButton 的触摸处理与基线相同。
+     * [CN] 控制器有 rows block 或代理（`cyl_plusLongPressWired`）时安装 PlusButton 的长按，否则移除，因此两者都没有时 PlusButton 的触摸处理与基线相同。
      *      只有库自己的 [PlusLongPress]（本 TabBar 的，或共用该 PlusButton 的另一个 TabBar 留下的）会被替换或移除：App 自己的触摸监听器保留，
      *      并且在长按装在它之上时先执行。提供者或代理变化时、重新加载之后调用；不在本 TabBar 中的 PlusButton 不处理。
      */
@@ -949,12 +949,12 @@ class CYLTabBar(context: Context) : ViewGroup(context) {
     }
 
     /**
-     * [EN] The long press of the plus button (docs/Tab-Card.md): installed only while the app supplies rows (`cyl_plusLongPressWired`), it fires after
+     * [EN] The long press of the plus button (docs/Tab-Card.md): installed only while a rows block or a delegate is set (`cyl_plusLongPressWired`), it fires after
      *      `cyl_tabBarItemLongPressDuration` unless the finger moved past the touch slop or lifted. The lift that follows is swallowed when
-     *      the controller says so (a card shows, or the app supplies rows); otherwise the plus button is clicked as before. `next` is the
+     *      the controller says so (a rows block, or a list of rows from the delegate); otherwise the plus button is clicked as before. `next` is the
      *      touch listener of the app that was there first.
-     * [CN] PlusButton 的长按（docs/Tab-Card.md）：只有 App 提供了各行时（`cyl_plusLongPressWired`）才安装，在 `cyl_tabBarItemLongPressDuration` 之后触发，
-     *      除非手指移动超过触摸容差或已抬起。随后的抬起在控制器要求时被吞掉（卡片显示，或 App 提供了各行）；否则照旧点击 PlusButton。`next` 是原先就在
+     * [CN] PlusButton 的长按（docs/Tab-Card.md）：只有设置了 rows block 或代理时（`cyl_plusLongPressWired`）才安装，在 `cyl_tabBarItemLongPressDuration` 之后触发，
+     *      除非手指移动超过触摸容差或已抬起。随后的抬起在控制器要求时被吞掉（设置了 rows block，或代理返回了各行列表）；否则照旧点击 PlusButton。`next` 是原先就在
      *      那里的 App 的触摸监听器。
      */
     internal class PlusLongPress(
@@ -1272,7 +1272,7 @@ class CYLTabBar(context: Context) : ViewGroup(context) {
             // [EN] Only rows or a card take the lift: callbacks alone leave the slide after a hold a swipe, as in the previous release.
             // [CN] 只有各行或卡片会接管抬起：仅有回调时，按住后的滑动仍是滑动，与上一个版本相同。
             button.longPressSwallows = { controller.cyl_itemsForLongPressControlBlock != null || controller.cyl_card.isShowing }
-            button.onSwipe = { toLeft -> controller.cyl_tabButtonSwiped(button, toLeft) }
+            button.onSwipe = { toLeft -> if (!controller.cyl_closesOnly()) controller.cyl_tabButtonSwiped(button, toLeft) }
             addView(button)
             buttons.add(button)
         }

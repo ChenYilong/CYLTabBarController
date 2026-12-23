@@ -11,12 +11,11 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 /**
- * [EN] A delegate whose class only forwards to the default rows method gives no rows: after a hold on the plus button the lift clicks, on a
- *      bar without the symmetric layout too. The class has the method, so the long-press callbacks fire. Kotlin 2.2 and later write such
- *      a forwarder into every class that implements the delegate without the method (2.2.0 and 2.2.10 as a plain public method); `by`
- *      writes one too.
- * [CN] 类中只有转发到默认各行方法的代理不给出各行：按住 PlusButton 后抬起即点击，非对称 TabBar 上也是如此。类中有该方法，因此长按回调会触发。
- *      Kotlin 2.2 及以后会在每个实现该代理但未实现此方法的类中写入这样的转发方法（2.2.0 与 2.2.10 中是普通的 public 方法）；`by` 同样会写入。
+ * [EN] A delegate whose class only forwards to the default rows method answers null: a hold on the plus button is no long press and the
+ *      lift clicks, as in the previous release. Kotlin 2.2 and later write such a forwarder into every class that implements the delegate
+ *      without the method; `by` writes one too.
+ * [CN] 类中只有转发到默认各行方法的代理返回 null：按住 PlusButton 不算长按，抬起即点击，与上一个版本相同。Kotlin 2.2 及以后会在每个实现该代理但
+ *      未实现此方法的类中写入这样的转发方法；`by` 同样会写入。
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34])
@@ -48,7 +47,7 @@ class CYLForwardedRowsMethodTest {
             settle()
             assertFalse("no rows: no card", built.controller.cyl_isTabCardShowing)
             assertTrue("the lift clicks the plus button", built.bar.plusButtonActive)
-            assertEquals("the method is there: the callbacks fire once", 1, heard())
+            assertEquals("null: the hold is no long press", 0, heard())
         } finally {
             built.close()
         }

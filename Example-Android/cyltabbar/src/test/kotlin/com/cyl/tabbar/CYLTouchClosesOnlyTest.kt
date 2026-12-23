@@ -4,6 +4,7 @@ import android.graphics.Color
 import android.graphics.drawable.ColorDrawable
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -47,6 +48,33 @@ class CYLTouchClosesOnlyTest {
             assertEquals("the next touch runs it", 1, actions)
         } finally {
             CYLPlusButton.removePlusButtonForTabBarContext(context)
+        }
+    }
+
+    @Test
+    fun aSwipeOnATabOnlyClosesTheSheet() = swipeUnder("sheet", { it.cyl_moreButtonTapped(it.tabBar.cyl_moreButton!!) }) { it.cyl_moreSheet.isShowing }
+
+    @Test
+    fun aSwipeOnATabOnlyClosesTheCard() = swipeUnder("card", { it.cyl_moreButtonLongPressed(it.tabBar.cyl_moreButton!!) }) { it.cyl_isTabCardShowing }
+
+    private fun swipeUnder(name: String, open: (CYLTabBarController) -> Unit, showing: (CYLTabBarController) -> Boolean) = withActivity { activity ->
+        val built = CYLPlusSymmetrySupport.build(activity, 8, plusPage = false, unlimited = false, symmetric = true)
+        try {
+            val controller = built.controller
+            var heard = 0
+            controller.cyl_swipeToSwitchTabEnabled = true
+            controller.cyl_tabBarItemGestureHandler = { _, _, _, _ -> heard++ }
+            open(controller)
+            idle()
+            assertTrue("the $name is open", showing(controller))
+            heard = 0
+            built.bar.tabBarButtonArray[1].onSwipe!!.invoke(true)
+            settle()
+            assertFalse("the swipe closes the $name", showing(controller))
+            assertEquals("and selects nothing", 0, controller.selectedIndex)
+            assertEquals("and reports no gesture", 0, heard)
+        } finally {
+            built.close()
         }
     }
 }
