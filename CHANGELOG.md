@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Added: Traditional Chinese texts of the HarmonyOS demo / 新增：鸿蒙演示的繁体中文文字
+
+- **[EN]** Every text of the HarmonyOS demo now has a Traditional Chinese translation (before, 169 showed English). Not run on an emulator yet.
+- **[CN]** 鸿蒙演示的每条文字现在都有繁体中文翻译（此前有 169 条显示英文）。尚未在模拟器上运行。
+
 ### Fixed: HarmonyOS example, gallery texts, right-to-left headers and the dark skin page / 修复：鸿蒙示例的画廊文字、从右到左页眉与深色皮肤页
 
 - **[EN]** The section titles, scene titles and subtitles of the tab bar gallery show in the app language for Simplified Chinese, Traditional Chinese and Arabic (other languages read English); the tab label Reading has a text in every language; the two gallery headers follow right-to-left; in dark mode the Remote Config skin page draws a dark gradient with the Default skin. Example app only. Node tests `DemoGallery.test.mjs`, `CYLRemoteConfigSkinLogic.test.mjs`; not run on an emulator yet.
