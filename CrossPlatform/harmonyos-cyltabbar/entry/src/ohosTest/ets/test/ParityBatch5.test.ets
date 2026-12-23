@@ -142,8 +142,18 @@ async function cylShownAgain(kind: string, part: string): Promise<Driver> {
   const driver = await cylShowProbe(kind);
   await cylClick(driver, `cyl-p5-${kind}-restart`);
   if (kind === 'own') {
-    const running = cylOnceImageOpacity('cyl-p5-own');
-    cylExpect('own: the still image is hidden while the pass runs', running <= 0.01, `opacity ${running}`);
+    // [EN] A read right after the tap can come before the next frame (on a Windows emulator 12 to 19 ms after the finger lifted), so it is repeated
+    //      for up to 500 ms, well inside the 2500 ms pass. [CN] 点击后立即读取可能早于下一帧（在 Windows 模拟器上距抬起手指 12 到 19 毫秒），因此最多重复读取
+    //      500 毫秒，远短于 2500 毫秒的一遍播放。
+    const tapped = Date.now();
+    let running = cylOnceImageOpacity('cyl-p5-own');
+    let reads = 1;
+    while (running > 0.01 && Date.now() - tapped < 500) {
+      await cylP5Delay(driver, 50);
+      running = cylOnceImageOpacity('cyl-p5-own');
+      reads++;
+    }
+    cylExpect('own: the still image is hidden while the pass runs', running <= 0.01, `opacity ${running} after ${reads} reads in ${Date.now() - tapped} ms`);
   }
   await cylP5Delay(driver, kind === 'own' ? 3500 : 3000);
   const still = cylOnceImageOpacity(`cyl-p5-${kind}`);
