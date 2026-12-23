@@ -575,6 +575,11 @@ export default function parityBatch3Test() {
       await driver.delayMs(500);
       cylRect('cyl-pp-toggle-accessory');
       expect(await cylText(driver, 'cyl-pp-appears')).assertEqual('built 1');
+      // [EN] To the corner and back: the icon is not built again. [CN] 移到角上再移回：图标不会重建。
+      await cylClick(driver, 'cyl-pp-move');
+      await driver.delayMs(500);
+      expect(await cylText(driver, 'cyl-pp-appears')).assertEqual('built 1');
+      await cylClick(driver, 'cyl-pp-move');
       await cylClick(driver, 'cyl-pp-add');
       done();
     });

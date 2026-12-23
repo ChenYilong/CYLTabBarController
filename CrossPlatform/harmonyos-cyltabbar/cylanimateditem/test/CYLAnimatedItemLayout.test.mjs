@@ -218,7 +218,10 @@ test('a TopTrailing accessory is centred on the icon corner, outside the icon st
   assert.match(view, /return \{ end: LengthMetrics\.vp\(corner - width \/ 2\), top: LengthMetrics\.vp\(corner - height \/ 2 \+ shift\) \};/);
   assert.match(view, /\.clip\(this\.cylItemGlassDrawn\(\) && this\.cylBadge\.value === null &&\s*!\(this\.accessoryPlacement === CYLAnimatedItemAccessoryPlacement\.TopTrailing && this\.cylHasAccessory\(\)\)\)/);
   // [EN] Without an icon it is not dropped: the branch does not need an icon. [CN] 没有图标时不丢弃：该分支不要求有图标。
-  assert.match(part('  cylGroup() {', '  cylContent() {'), /if \(this\.accessoryPlacement === CYLAnimatedItemAccessoryPlacement\.TopTrailing && \(this\.cylShowsIcon\(\) \|\| this\.cylHasAccessory\(\)\)\) \{/);
+  // [EN] One icon branch for every placement of a nested item, so a placement change does not build the icon again. [CN] 嵌套条目的所有位置共用一个图标分支，改变位置不会重建图标。
+  assert.match(part('  cylGroup() {', '  cylContent() {'), /if \(this\.cylShowsIcon\(\) \? this\.cylNests\(\) : \(this\.cylHasAccessory\(\) && this\.accessoryPlacement === CYLAnimatedItemAccessoryPlacement\.TopTrailing\)\) \{/);
+  assert.match(corner, /if \(this\.cylHasAccessory\(\) && this\.accessoryPlacement === CYLAnimatedItemAccessoryPlacement\.TopTrailing\) \{[\s\S]*if \(this\.cylShowsIcon\(\) && this\.cylBadge\.value !== null && this\.accessoryPlacement === CYLAnimatedItemAccessoryPlacement\.TopTrailing\) \{/);
+  assert.match(corner, /\.zIndex\(this\.cylBadge\.value !== null \|\| this\.accessoryPlacement === CYLAnimatedItemAccessoryPlacement\.TopTrailing \? 1 : 0\)/);
 });
 
 test('the top of a TopTrailing accessory stays inside the item, as iOS', () => {

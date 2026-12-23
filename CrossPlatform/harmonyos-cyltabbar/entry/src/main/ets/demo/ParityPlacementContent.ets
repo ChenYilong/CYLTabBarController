@@ -14,6 +14,7 @@ import { CYLAnimatedItemView, CYLAnimatedItemAccessoryPlacement, CYLAnimatedItem
 export struct ParityPlacementContent {
   @Prop part: string = 'place';
   @State private withAccessory: boolean = false;
+  @State private atCorner: boolean = false;
   @State private appears: number = 0;
   @State private accessoryTaps: number = 0;
   @State private itemTaps: number = 0;
@@ -48,11 +49,16 @@ export struct ParityPlacementContent {
         .onClick(() => {
           this.withAccessory = !this.withAccessory;
         })
+      Button('Corner').fontSize(12).accessibilityText('placement: move the accessory to the corner').id('cyl-pp-move')
+        .onClick(() => {
+          this.atCorner = !this.atCorner;
+        })
       this.counters()
     }
     CYLAnimatedItemView({
       itemId: 'cyl-pp-toggle', itemTitle: 'Toggle', animationUrl: 'lottie/green_lottie_tab_home.json',
       accessoryImage: this.withAccessory ? $r('app.media.home_highlight') : '',
+      accessoryPlacement: this.atCorner ? CYLAnimatedItemAccessoryPlacement.TopTrailing : CYLAnimatedItemAccessoryPlacement.Trailing,
       animationBuilder: (context: CYLAnimatedItemAnimationContext) => {
         this.marker(context)
       },

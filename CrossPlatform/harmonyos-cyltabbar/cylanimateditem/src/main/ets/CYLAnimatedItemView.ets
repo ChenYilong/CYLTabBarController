@@ -2193,9 +2193,9 @@ export struct CYLAnimatedItemView {
   /**
    * [EN] The icon with a TopTrailing accessory centred on its top trailing corner, adding no size (iOS). Drawn in the order icon,
    *      accessory, badge, as iOS. Without an icon the corner is a 1 vp anchor at the start of the title. The accessory stays when
-   *      `iconHidden` hides the icon.
+   *      `iconHidden` hides the icon. Every nested item with an icon draws it here, so a placement change keeps it.
    * [CN] 图标及居中于其尾部上角、不占尺寸的 TopTrailing 附件（iOS）。绘制顺序为图标、附件、角标，与 iOS 一致。没有图标时，该角是标题起始处的
-   *      1 vp 锚点。`iconHidden` 隐藏图标时附件保留。
+   *      1 vp 锚点。`iconHidden` 隐藏图标时附件保留。所有带图标的嵌套条目都在此绘制图标，因此改变位置不会重建它。
    */
   @Builder
   cylCornerIcon() {
@@ -2208,13 +2208,13 @@ export struct CYLAnimatedItemView {
           .width(1)
           .height(1)
       }
-      if (this.cylHasAccessory()) {
+      if (this.cylHasAccessory() && this.accessoryPlacement === CYLAnimatedItemAccessoryPlacement.TopTrailing) {
         Stack() {
           this.cylAccessory()
         }
         .position(this.cylCornerPosition())
       }
-      if (this.cylShowsIcon() && this.cylBadge.value !== null) {
+      if (this.cylShowsIcon() && this.cylBadge.value !== null && this.accessoryPlacement === CYLAnimatedItemAccessoryPlacement.TopTrailing) {
         Stack() {
           CYLBadgeView({ badge: this.cylBadge, anchorWidth: this.iconSize, mirrorsInRightToLeft: true })
         }
@@ -2227,7 +2227,7 @@ export struct CYLAnimatedItemView {
       }
     }
     .flexShrink(0)
-    .zIndex(1)
+    .zIndex(this.cylBadge.value !== null || this.accessoryPlacement === CYLAnimatedItemAccessoryPlacement.TopTrailing ? 1 : 0)
   }
 
   /** [EN] The place of the TopTrailing accessory in `cylCornerIcon` (end and top, so it mirrors in right-to-left). [CN] TopTrailing 附件在 `cylCornerIcon` 中的位置（用 end 与 top，从右到左时镜像）。 */
@@ -2373,6 +2373,7 @@ export struct CYLAnimatedItemView {
    * [EN] Whether the icon and title sit in their own Flex, beside the accessory: every item that is not bare, with an accessory or
    *      not, so that adding one at run time does not rebuild the icon and reload its animation.
    * [CN] 图标与标题是否位于自己的 Flex 中（附件在其旁）：所有非 `isBare` 的条目，无论是否有附件，使运行时添加附件不会重建图标、重新加载动画。
+   * [EN] On a bare item, adding the first accessory at run time still rebuilds the icon. [CN] 对 `isBare` 条目，运行时首次添加附件仍会重建图标。
    */
   private cylNests(): boolean {
     return !this.isBare || this.cylHasAccessory();
@@ -2380,7 +2381,7 @@ export struct CYLAnimatedItemView {
 
   @Builder
   cylGroup() {
-    if (this.accessoryPlacement === CYLAnimatedItemAccessoryPlacement.TopTrailing && (this.cylShowsIcon() || this.cylHasAccessory())) {
+    if (this.cylShowsIcon() ? this.cylNests() : (this.cylHasAccessory() && this.accessoryPlacement === CYLAnimatedItemAccessoryPlacement.TopTrailing)) {
       this.cylCornerIcon()
     } else if (this.cylShowsIcon()) {
       this.cylIcon()
