@@ -942,12 +942,37 @@ open class CYLTabBarController(val activity: FragmentActivity) {
         if (list.size != from.size || from.size != to.size) list else to.map { list[from.indexOf(it)] }
 
     /**
-     * [EN] What is matched to the tabs by position moves with them: the skin's launch attributes and the configuration's badges. [CN] 按位置对应 Tab 的数据随之移动：皮肤应用前的属性与配置中的角标。
+     * [EN] One entry per tab, new at each tab's first set: what waits for the layout finds its tab by it.
+     * [CN] 每个 Tab 一个条目，在其首次设置时创建：等待布局的操作据此找到自己的 Tab。
      */
-    private fun cyl_moveAlignedData(from: List<Fragment>, to: List<Fragment>) {
-        if (from == to) return
-        originalAttributes = originalAttributes?.let { cyl_aligned(it, from, to) }
-        cyl_configurationBadgeStyles = cyl_aligned(cyl_configurationBadgeStyles, from, to)
+    private var cyl_tabTokens: List<Any> = emptyList()
+
+    /**
+     * [EN] What is matched to the tabs by position moves to `places` (the old place of each new one, or -1): the tokens, and with
+     *      `moves` the skin's launch attributes and the configuration's badges. A tab without an old place starts from `attributes`.
+     * [CN] 按位置对应 Tab 的数据移到 `places`（每个新位置对应的旧位置，-1 表示没有）：条目，以及 `moves` 时的皮肤应用前属性与配置角标。没有旧位置的 Tab 以 `attributes` 起始。
+     */
+    private fun cyl_carry(places: IntArray, attributes: List<Map<String, Any?>>, moves: Boolean) {
+        cyl_tabTokens = places.map { cyl_tabTokens.getOrNull(it) ?: Any() }
+        if (!moves) return
+        originalAttributes = originalAttributes?.let { saved -> places.indices.map { saved.getOrNull(places[it]) ?: attributes.getOrNull(it) ?: emptyMap() } }
+        cyl_configurationBadgeStyles = places.map { cyl_configurationBadgeStyles.getOrNull(it) }
+    }
+
+    /**
+     * [EN] Rebuilds the buttons. With `places` what the app put on a button follows its tab; an icon view provider belongs to its
+     *      tab, not to one button view.
+     * [CN] 重建按钮。给出 `places` 时，App 放在按钮上的内容跟随其 Tab；图标视图 provider 属于 Tab 而非某个按钮视图。
+     */
+    private fun cyl_reloadTabButtons(places: IntArray?, iconViewProviders: List<CYLTabBarItemIconViewProvider?>) {
+        tabBar.cyl_previousPlaces = places
+        tabBar.cyl_reloadTabButtons()
+        tabBar.cyl_previousPlaces = null
+        tabBar.tabBarButtonArray.forEachIndexed { index, button ->
+            val provider = iconViewProviders.getOrNull(places?.getOrNull(index) ?: -1) ?: return@forEachIndexed
+            button.cyl_iconViewProvider = provider
+            button.cyl_applyIconViewProvider()
+        }
     }
 
     /**
@@ -959,10 +984,10 @@ open class CYLTabBarController(val activity: FragmentActivity) {
         cyl_tabCard?.dismiss(animated = false)
         val selected = selectedViewController
         val attributes = List(from.size) { tabBarItemsAttributes.getOrNull(it) ?: emptyMap() }
-        cyl_moveAlignedData(from, target)
-        // [EN] An icon view provider belongs to its tab, not to one button view. [CN] 图标视图 provider 属于 Tab 而非某个按钮视图。
-        val iconViewProviders = tabBar.tabBarButtonArray.map { it.item to it.cyl_iconViewProvider }
+        val places = IntArray(target.size) { from.indexOf(target[it]) }
+        val iconViewProviders = tabBar.tabBarButtonArray.map { it.cyl_iconViewProvider }
         tabBarItemsAttributes = cyl_aligned(attributes, from, target)
+        cyl_carry(places, tabBarItemsAttributes, true)
         tabBarItems = cyl_aligned(tabBarItems, from, target)
         viewControllers = target
         cyl_selectSilently(target.indexOf(selected))
@@ -970,12 +995,7 @@ open class CYLTabBarController(val activity: FragmentActivity) {
         // [EN] The plus button's page stays alone on screen: a commit would show the selected tab's page under it.
         // [CN] PlusButton 的页面保持单独显示：提交会在其下显示选中 Tab 的页面。
         if (!tabBar.plusButtonActive) commitPages()
-        tabBar.cyl_reloadTabButtons()
-        tabBar.tabBarButtonArray.forEach { button ->
-            val provider = iconViewProviders.firstOrNull { it.first === button.item }?.second ?: return@forEach
-            button.cyl_iconViewProvider = provider
-            button.cyl_applyIconViewProvider()
-        }
+        cyl_reloadTabButtons(places, iconViewProviders)
         cyl_applyBadgeLook()
         cyl_addTabBarItemAnimations()
     }
@@ -992,8 +1012,10 @@ open class CYLTabBarController(val activity: FragmentActivity) {
     internal fun cyl_refreshTabOrder() {
         if (viewControllers.isEmpty()) return
         cyl_moreSheetInstance?.discard()
-        val target = cyl_orderedTabs(viewControllers, tabBarItemsAttributes)
-        cyl_moveTabs(target)
+        // [EN] Without a key nothing else holds the user's order: it stays while the bar still has "More" and may be reordered.
+        // [CN] 没有键时用户顺序没有别处记录：只要栏仍有「更多」且可重排就保持。
+        if (cyl_tabOrderStorageKey.isNullOrEmpty() && cyl_moreSheetReorderingEnabled && !cyl_keepsAppTabOrder && cyl_foldsTabs(viewControllers.size)) return
+        cyl_moveTabs(cyl_orderedTabs(viewControllers, tabBarItemsAttributes))
     }
 
     /**
@@ -1083,29 +1105,56 @@ open class CYLTabBarController(val activity: FragmentActivity) {
      * [CN] [setViewControllers]，库重新设置相同 Tab 时也走这里（`byApp` 为 false：App 的顺序不变）。在构建任何内容之前应用存储的顺序，过程中不会显示其他页面。
      *      `inPlace`：库只改变 Tab 的外观（单个 Tab、皮肤）；没有存储键时保持显示顺序，因为没有别处记录它。
      */
-    private fun cyl_setTabs(tabs: List<Fragment>, attributes: List<Map<String, Any?>>, byApp: Boolean, inPlace: Boolean = false) {
+    private fun cyl_setTabs(tabs: List<Fragment>, attributes: List<Map<String, Any?>>, byApp: Boolean, inPlace: Boolean = false): IntArray {
         cyl_moreSheetInstance?.discard()
         val shown = this.viewControllers
         val selected = selectedViewController
-        val replaced = shown.indices.filter { shown.size == tabs.size && shown[it] !== tabs[it] }
-        val newTab = replaced.singleOrNull()?.let { tabs[it] }?.takeIf { it !in shown }
         val appBefore = cyl_appTabs
         val wasReordered = shown != appBefore
+        val oldAttributes = List(shown.size) { tabBarItemsAttributes.getOrNull(it) ?: emptyMap() }
+        val oldIdentifiers = cyl_explicitIdentifiers(oldAttributes, shown.size)
+        var given = List(tabs.size) { attributes.getOrNull(it) ?: emptyMap() }
+        val pageIdentifierOf = { entry: Map<String, Any?> -> CYLTabBarPageRegistry.pageIdentifierOfTab(entry) }
+        val paired = CYLTabPairing.places(shown, oldIdentifiers, oldAttributes.map(pageIdentifierOf), appBefore.map { shown.indexOf(it) },
+            tabs, cyl_explicitIdentifiers(given, tabs.size), given.map(pageIdentifierOf))
+        val samePages = tabs.all { it in shown }
+        // [EN] A reordered bar whose own pages the app sets again: each page keeps the attributes that name it, in whatever order
+        //      the list gives them.
+        // [CN] App 重新设置已重排栏自己的页面：每个页面保留指向它的属性，与列表给出的顺序无关。
+        if (byApp && wasReordered && samePages) {
+            val identifiers = cyl_explicitIdentifiers(given, tabs.size)
+            val own = paired.map { oldIdentifiers.getOrNull(it) }
+            if (CYLMoreSheetOrder.eligible(identifiers) && own.all { it != null } && identifiers.toSet() == own.toSet()) {
+                given = own.map { given[identifiers.indexOf(it)] }
+            }
+        }
+        // [EN] The app's order: kept over a removal and over the library's own calls; a new page takes the place of the one it
+        //      continues when the list reads as the bar shows it; any other list is the app's new order.
+        // [CN] App 顺序：移除 Tab 与库自身的调用保持该顺序；当列表按栏上显示顺序给出时，新页面接替其延续者的位置；其他列表即 App 的新顺序。
+        fun successor(old: Fragment) = tabs.getOrNull(paired.indexOf(shown.indexOf(old)))
+        val kept = tabs.indices.filter { tabs[it] in shown }
+        val readsAsShown = wasReordered && tabs.size == shown.size && !samePages &&
+            (kept.isNotEmpty() && kept.all { tabs[it] === shown[it] } || oldIdentifiers.all { it != null } && oldIdentifiers == cyl_explicitIdentifiers(given, tabs.size))
         cyl_appTabs = when {
-            // [EN] One new tab among the shown ones takes the place of the one it replaces. [CN] 显示中的 Tab 里出现一个新 Tab 时，它接替被替换者的位置。
-            newTab != null -> cyl_appTabs.map { if (it === shown[replaced[0]]) newTab else it }
-            !byApp && cyl_appTabs.size == tabs.size && cyl_appTabs.toSet() == tabs.toSet() -> cyl_appTabs
-            // [EN] Tabs removed from a reordered bar: the others keep their places in the app's order.
-            // [CN] 从已重排的栏中移除 Tab：其余 Tab 保持在 App 顺序中的位置。
-            wasReordered && tabs.size < appBefore.size && tabs == shown.filter { it in tabs } -> appBefore.filter { it in tabs }
+            samePages && tabs.size < shown.size && wasReordered -> appBefore.filter { it in tabs }
+            samePages && tabs.size == shown.size && !byApp -> appBefore
+            readsAsShown -> appBefore.map { successor(it)!! }
             else -> tabs.toList()
         }
-        val viewControllers = if (inPlace && cyl_tabOrderStorageKey.isNullOrEmpty()) tabs else cyl_orderedTabs(tabs, attributes)
-        val tabBarItemsAttributes = if (viewControllers == tabs) attributes else cyl_aligned(List(tabs.size) { attributes.getOrNull(it) ?: emptyMap() }, tabs, viewControllers)
-        // [EN] New page objects come in the app's order: what is matched by position goes back to that order first.
-        // [CN] 新的页面对象按 App 顺序给出：按位置对应的数据先回到该顺序。
-        if (newTab == null && shown.size == tabs.size && shown.toSet() != tabs.toSet()) cyl_moveAlignedData(shown, appBefore)
-        cyl_moveAlignedData(if (shown.size == tabs.size && shown.toSet() == tabs.toSet()) shown else tabs, viewControllers)
+        val viewControllers = if (inPlace && cyl_tabOrderStorageKey.isNullOrEmpty()) tabs else cyl_orderedTabs(tabs, given)
+        val tabBarItemsAttributes = if (viewControllers == tabs && given == attributes) attributes else cyl_aligned(given, tabs, viewControllers)
+        // [EN] A bar that was never reordered keeps to positions, as in the previous release.
+        // [CN] 未重排过的栏按位置对应，与上一个版本相同。
+        val byIdentity = wasReordered || viewControllers != tabs
+        val places = IntArray(viewControllers.size) {
+            if (byIdentity) paired[tabs.indexOf(viewControllers[it])] else if (it < shown.size) it else -1
+        }
+        val iconViewProviders = if (byIdentity) tabBar.tabBarButtonArray.map { it.cyl_iconViewProvider } else emptyList()
+        // [EN] The first set has nothing to continue: what came with it in the app's order moves to the order shown.
+        // [CN] 首次设置没有可延续的内容：随之按 App 顺序给出的数据移到显示顺序。
+        cyl_carry(if (shown.isEmpty()) IntArray(viewControllers.size) { tabs.indexOf(viewControllers[it]) } else places, tabBarItemsAttributes,
+            byIdentity || shown.isEmpty())
+        val wanted = shown.indexOf(selected).let { if (it < 0) -1 else places.indexOf(it) }
         // [EN] A card belongs to the tabs as they are: it closes before they are replaced. [CN] 卡片属于当前的 Tab：在 Tab 被替换之前关闭。
         cyl_tabCard?.dismiss(animated = false)
         val removed = this.viewControllers.filter { it !in viewControllers && it.isAdded }
@@ -1113,18 +1162,19 @@ open class CYLTabBarController(val activity: FragmentActivity) {
         this.viewControllers = viewControllers
         this.tabBarItemsAttributes = tabBarItemsAttributes
         tabBarItems = viewControllers.indices.map { index -> makeItem(tabBarItemsAttributes.getOrNull(index) ?: emptyMap()) }
+        // [EN] In the app's order: tabs that share a page ID are given their pages in that order.
+        // [CN] 按 App 顺序：共用页面 ID 的 Tab 按此顺序取回页面。
         pagesByPageIdentifier.clear()
-        viewControllers.forEachIndexed { index, page ->
-            CYLTabBarPageRegistry.pageIdentifierOfTab(tabBarItemsAttributes.getOrNull(index) ?: emptyMap())?.let { pagesByPageIdentifier.getOrPut(it) { ArrayList() } += page }
+        for (page in cyl_appTabs) {
+            val entry = tabBarItemsAttributes.getOrNull(viewControllers.indexOf(page)) ?: emptyMap()
+            CYLTabBarPageRegistry.pageIdentifierOfTab(entry)?.let { pagesByPageIdentifier.getOrPut(it) { ArrayList() } += page }
         }
         // [EN] When the order moved the tabs, the selected one stays selected by identity (a new page in its place takes over).
         // [CN] 顺序移动了 Tab 时，按对象保持选中项（接替它的新页面继承选中）。
-        val wanted = if (newTab != null && shown[replaced[0]] === selected) newTab else selected
-        val kept = if (viewControllers == tabs && !wasReordered) -1 else viewControllers.indexOf(wanted)
-        if (kept >= 0) cyl_selectSilently(kept) else if (selectedIndex >= viewControllers.size) selectedIndex = 0
+        if (byIdentity && wanted >= 0) cyl_selectSilently(wanted) else if (selectedIndex >= viewControllers.size) selectedIndex = 0
         cyl_pagesHost?.cyl_pagesDidChange()
         commitPages()
-        tabBar.cyl_reloadTabButtons()
+        cyl_reloadTabButtons(if (byIdentity) places else null, iconViewProviders)
         // [EN] New buttons get the skin's badge look again (a carried-over badge keeps it). [CN] 新按钮重新获得皮肤的角标外观（转移过来的角标保持该外观）。
         cyl_applyBadgeLook()
         cyl_addTabBarItemAnimations()
@@ -1135,6 +1185,7 @@ open class CYLTabBarController(val activity: FragmentActivity) {
         // [CN] 每次重新设置 Tab（包括换肤与重新加载）都让只执行一次的布局 block 再执行一次，与 iOS 相同（`cylRearmViewDidLayoutSubviewsBlockInvokeOnce`）。
         cylLifecycleCallbacks.rearmLifecycleCallback(LAYOUT_BLOCK_KEY)
         cylLifecycleCallbacks.invokeLifecycleCallbacks(LifecycleEvent.viewDidLayoutSubviews, LifecycleTiming.end)
+        return places
     }
 
     private fun makeItem(attributes: Map<String, Any?>): CYLTabBarItem {
@@ -1735,7 +1786,7 @@ open class CYLTabBarController(val activity: FragmentActivity) {
             val items = cyl_attributesInAppOrder(given)
             val skipped = ArrayList<CYLTabBarSkippedTab>()
             val kept = ArrayList<Map<String, Any?>>()
-            val pages = CYLTabBarPageRegistry.pagesOfTabs(items, cyl_pageRegistry, cyl_pageResolver, cyl_pageLookupOrder, kept, skipped, pagesByPageIdentifier)
+            val pages = CYLTabBarPageRegistry.pagesOfTabs(items, cyl_pageRegistry, cyl_pageResolver, cyl_pageLookupOrder, kept, skipped, cyl_reusedPages(items))
             cyl_skippedTabs = skipped
             cyl_setTabs(pages, kept, byApp = true)
             cyl_adoptPendingPages()
@@ -1743,6 +1794,23 @@ open class CYLTabBarController(val activity: FragmentActivity) {
         }
         val pages = if (cyl_appTabs.size == viewControllers.size && cyl_appTabs.toSet() == viewControllers.toSet()) cyl_appTabs else viewControllers
         cyl_setTabs(pages, cyl_attributesInAppOrder(tabBarItemsAttributes), byApp = false)
+    }
+
+    /**
+     * [EN] The pages a reload by page ID may reuse, for each ID in the order `items` asks for them: first to a tab the page it had,
+     *      told by its identifier, then the rest in the app's order.
+     * [CN] 按页面 ID 重新加载时可复用的页面，每个 ID 按 `items` 取用的顺序排列：Tab 先取回它原有的页面（按标识判断），其余按 App 顺序。
+     */
+    private fun cyl_reusedPages(items: List<Map<String, Any?>>): Map<String, List<Fragment>> {
+        val identifiers = cyl_explicitIdentifiers(tabBarItemsAttributes, viewControllers.size)
+        return pagesByPageIdentifier.mapValues { (pageIdentifier, pages) ->
+            val own = items.filter { CYLTabBarPageRegistry.pageIdentifierOfTab(it) == pageIdentifier }.map { item ->
+                val identifier = item[CYLConstants.CYLTabBarItemIdentifier] as? String
+                identifier?.let { viewControllers.getOrNull(identifiers.indexOf(it)) }?.takeIf { page -> pages.any { it === page } }
+            }
+            val rest = ArrayDeque(pages.filter { page -> own.none { it === page } })
+            own.mapNotNull { it ?: rest.removeFirstOrNull() } + rest
+        }
     }
 
     /**
@@ -1767,17 +1835,24 @@ open class CYLTabBarController(val activity: FragmentActivity) {
         val merged = ArrayList(tabBarItemsAttributes)
         merged[index] = current + attributes
         val page = viewControllers.getOrNull(index)
-        cyl_setTabs(viewControllers, merged, byApp = false, inPlace = true)
+        val places = cyl_setTabs(viewControllers, merged, byApp = false, inPlace = true)
+        val token = cyl_tabTokens.getOrNull(viewControllers.indexOf(page))
         // [EN] Badge keys given to this update are an explicit change: shown now (an update without them keeps the tab's current badge).
         // [CN] 本次更新中给出的角标键是明确的修改：立即显示（不含这些键的更新保留 Tab 当前的角标）。
         CYLConfigurationBadges.style(attributes)?.let { style ->
             val fallback = cyl_badgeAnimationTypeOfConfiguration ?: CYLEnums.CYLBadgeAnimationType.None
             performWhenTabBarItemsReady { controller ->
-                controller.tabBarItems.getOrNull(controller.viewControllers.indexOf(page))?.cyl_visiableTabButton?.let { CYLConfigurationBadges.show(it, cyl_themeBadgeStyle + style, fallback) }
+                controller.tabBarItems.getOrNull(controller.cyl_tabTokens.indexOf(token))?.cyl_visiableTabButton?.let { CYLConfigurationBadges.show(it, cyl_themeBadgeStyle + style, fallback) }
             }
         }
-        cyl_postTabBarItemChanges(previous, tabBarItemsAttributes)
+        cyl_postTabBarItemChanges(cyl_previousAt(previous, places), tabBarItemsAttributes)
     }
+
+    /**
+     * [EN] The old value of each tab, at its new place. [CN] 每个 Tab 的旧值，按其新位置排列。
+     */
+    private fun cyl_previousAt(previous: List<Map<String, Any?>>, places: IntArray?): List<Map<String, Any?>> =
+        if (places == null) previous else places.indices.map { previous.getOrNull(places[it]) ?: tabBarItemsAttributes[it] }
 
     // MARK: - Tab change notifications (as on iOS) Tab 变化通知（与 iOS 相同）
 
@@ -2562,18 +2637,19 @@ open class CYLTabBarController(val activity: FragmentActivity) {
         val styleChanged = style != tabBar.cyl_userInterfaceStyle
         if (styleChanged) tabBar.cyl_setUserInterfaceStyle(style)
         if (tabBarTheme == null) {
-            originalAttributes?.let { cyl_setTabs(viewControllers, it, byApp = false, inPlace = true) }
+            val places = originalAttributes?.let { cyl_setTabs(viewControllers, it, byApp = false, inPlace = true) }
             if (styleChanged) tabBar.cyl_refreshForStyle()
             cyl_setThemeBadgeStyle(emptyMap())
-            cyl_postThemeDidApply(previous, null)
+            cyl_postThemeDidApply(cyl_previousAt(previous, places), null)
             return
         }
         val themedAttributes = tabBarTheme.cyl_tabBarItemsAttributesForTabBarController(this)
+        var places: IntArray? = null
         if (themedAttributes != null) {
             val merged = (originalAttributes ?: tabBarItemsAttributes).mapIndexed { index, original -> original + (themedAttributes.getOrNull(index) ?: emptyMap()) }
-            cyl_setTabs(viewControllers, merged, byApp = false, inPlace = true)
+            places = cyl_setTabs(viewControllers, merged, byApp = false, inPlace = true)
         } else if (styleChanged) {
-            cyl_setTabs(viewControllers, tabBarItemsAttributes, byApp = false, inPlace = true)
+            places = cyl_setTabs(viewControllers, tabBarItemsAttributes, byApp = false, inPlace = true)
         }
         tabBarTheme.cyl_plusButtonAttributesForTabBarController(this)?.let { updatePlusButtonWithAttributes(it) }
         tabBarTheme.cyl_tabBarAppearanceForTabBarController(this)?.let { appearance ->
@@ -2599,7 +2675,7 @@ open class CYLTabBarController(val activity: FragmentActivity) {
         if (styleChanged) tabBar.cyl_refreshForStyle()
         tabBarTheme.cyl_customizeTabBarController(this)
         cyl_setThemeBadgeStyle(CYLConfigurationBadges.themeStyle { name -> (tabBarTheme as? CYLThemeValueProviding)?.cyl_themeValueForName(name, activity) })
-        cyl_postThemeDidApply(previous, tabBarTheme)
+        cyl_postThemeDidApply(cyl_previousAt(previous, places), tabBarTheme)
     }
 
     /** [EN] A new skin's badge look; a key the old skin set and the new one does not goes back to its default. [CN] 新皮肤的角标外观；旧皮肤设置而新皮肤没有的键恢复默认值。 */

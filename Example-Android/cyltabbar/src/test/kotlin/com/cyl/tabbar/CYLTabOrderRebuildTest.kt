@@ -291,6 +291,45 @@ class CYLTabOrderRebuildTest {
         assertEquals(userOrder, controller.titles())
     }
 
+    @Test
+    fun aBadgeOfAnUpdateSurvivesAPageReplacedBeforeTheNextLayout() {
+        val controller = make("tab-order-rebuild-plain")
+        controller.updateTabBarItemAtIndex(1, mapOf(CYLConstants.CYLTabBarItemBadgeValue to "5"))
+        // [EN] In the same turn, before a layout. [CN] 同一轮中、布局之前。
+        controller.replaceViewControllerAtIndex(1, CYLPlusSymmetrySupport.Page(), null)
+        idle()
+        CYLPlusSymmetrySupport.layout(controller)
+        idle()
+        assertEquals(listOf("B"), controller.badged())
+    }
+
+    @Test
+    fun anUpdateThatMovesTheOrderNamesNoOtherTabsOldTitle() {
+        val controller = storedBar()
+        val oldTitles = ArrayList<Any?>()
+        val token = CYLNotificationCenter.addObserver(CYLConstants.CYLTabBarItemTitleDidChangeNotification) {
+            oldTitles += it.userInfo.get(CYLConstants.CYLTabBarItemOldTitleKey)
+        }
+        try {
+            // [EN] A repeated identifier ends the reordering: the bar goes back to the app's order, and no title changes.
+            // [CN] 重复的标识结束重排：栏回到 App 顺序，没有任何标题改变。
+            controller.updateTabBarItemAtIndex(1, mapOf(CYLConstants.CYLTabBarItemIdentifier to "A"))
+            idle()
+        } finally {
+            CYLNotificationCenter.removeObserver(token)
+        }
+        assertEquals(names, controller.titles())
+        assertEquals(emptyList<Any?>(), oldTitles)
+    }
+
+    @Test
+    fun withoutAKeyRegisteringThePlusButtonAgainKeepsTheOrder() {
+        val controller = movedWithoutAKey()
+        CYLPlusButton.registerPlusButton(CYLPlusSymmetrySupport.GridProvider(context, CYLPlusButton.INDEX_NOT_SET, null, true))
+        idle()
+        assertEquals(userOrder, controller.titles())
+    }
+
     class CountingActivity : FragmentActivity() {
         var opened = 0
         override fun getSharedPreferences(name: String?, mode: Int): android.content.SharedPreferences {

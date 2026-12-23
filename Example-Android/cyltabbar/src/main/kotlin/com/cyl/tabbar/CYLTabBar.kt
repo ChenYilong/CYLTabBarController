@@ -1239,6 +1239,12 @@ class CYLTabBar(context: Context) : ViewGroup(context) {
     }
 
     /**
+     * [EN] While the controller rebuilds tabs that moved: the old place of each new button, or -1.
+     * [CN] 控制器重建移动过的 Tab 时：每个新按钮对应的旧位置，-1 表示没有。
+     */
+    internal var cyl_previousPlaces: IntArray? = null
+
+    /**
      * [EN] `-cyl_reloadTabButtons`: builds the buttons again from the controller's items. [CN] 根据控制器的 item 重新创建按钮。
      */
     @android.annotation.SuppressLint("ClickableViewAccessibility")
@@ -1283,7 +1289,7 @@ class CYLTabBar(context: Context) : ViewGroup(context) {
         // [EN] A moved tab keeps its item: what the app put on its button follows it. New items: by position.
         // [CN] 移动的 Tab 保留其 item：App 放在按钮上的内容随之移动。新的 item 按位置对应。
         buttons.forEachIndexed { index, button ->
-            val old = oldButtons.indexOfFirst { it.item === button.item }.takeIf { it >= 0 } ?: index
+            val old = cyl_previousPlaces?.getOrNull(index) ?: oldButtons.indexOfFirst { it.item === button.item }.takeIf { it >= 0 } ?: index
             covers.getOrNull(old)?.let { button.cyl_coverView = it }
             replacements.getOrNull(old)?.let { button.cyl_attachTabButtonReplacement(it) }
         }
@@ -1307,7 +1313,10 @@ class CYLTabBar(context: Context) : ViewGroup(context) {
         val byIdentifier = oldButtons.filter { it.item.cyl_tabBarItemIdentifier != null }.associateBy { it.item.cyl_tabBarItemIdentifier }
         buttons.forEachIndexed { index, button ->
             val identifier = button.item.cyl_tabBarItemIdentifier
-            val old = (if (identifier != null) byIdentifier[identifier] else null) ?: oldButtons.takeIf { it.size == buttons.size }?.getOrNull(index) ?: return@forEachIndexed
+            val places = cyl_previousPlaces
+            val old = (if (identifier != null) byIdentifier[identifier] else null)
+                ?: (if (places != null) oldButtons.getOrNull(places.getOrNull(index) ?: -1) else oldButtons.takeIf { it.size == buttons.size }?.getOrNull(index))
+                ?: return@forEachIndexed
             if (old === button) return@forEachIndexed
             val value = old.badgeValue
             if (value != null) {
