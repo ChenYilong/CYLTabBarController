@@ -1,6 +1,7 @@
 /**
  * [EN] A card is asked for in two steps: the control is measured (a selector query, asynchronous on a device), then the card opens from the answer.
- *      Whatever happens in between (a tap elsewhere, a selection, the bar hiding, the page leaving, a resize, the app going to the background, a
+ *      Whatever happens in between (a tap elsewhere, also on the current tab, on a plus button without a page and on a tab that asks for a login, a
+ *      selection, the bar hiding, a change of the tabs or of the pressed tab's rows, the page leaving, a resize, the app going to the background, a
  *      new request of the other card, the bar detaching) cancels the request: one token for More and the long press card, bumped by every close,
  *      every selection and every new request, and checked with `tabBarHidden` in both answers. An open card also goes when the bar's tabs change
  *      under it (its anchor or its rows are stale). The harness defers the query answers (`flushQueries`). Run: `npm test`.
@@ -42,6 +43,7 @@ const interruptions = {
   'the bar is hidden through the method': ({ b }) => b.cylSetTabBarHidden(true),
   'another close': ({ b }) => b.cylCloseMore(),
   'a tap on a tab': ({ b }) => tap(b, 't1'),
+  'a tap on the current tab (reselect)': ({ b }) => tap(b, 't0'),
   'a tap on the plus button': ({ b }) => tap(b, 'plus'),
   'a selection by the app': ({ b }) => b.cylSelectIdentifier('t2'),
   'the bar detaches': ({ definition, b }) => definition.lifetimes.detached.call(b),
@@ -201,4 +203,120 @@ test('a torn-down bar\'s pending long press starts nothing: no event, no card, n
   dead.b.flushQueries()
   assert.deepEqual(names(dead.b), [], 'no longpress from a bar that is gone')
   assert.equal(live.b.data.cylMoreOpen, true, 'the live bar\'s card stays')
+})
+
+// [EN] Bars for the taps that select nothing: a plus button without a page, a tab that needs a login. [CN] 不选中任何项的点击所需的 TabBar：没有页面的 PlusButton、需要登录的 Tab。
+const variant = (kind, extra) => {
+  const config = kind === 'more'
+    ? configuration(5, { CYLTabBarItemPageIdentifier: '', ...extra.plus }, extra.more)
+    : { ...configuration(4, { CYLTabBarItemPageIdentifier: '', ...extra.plus }, extra.more), CYLTabBarControllerTabBarItemsAttributes: tabs(4, (i) => (i === 1 ? { longPressItems: ITEMS() } : {})) }
+  return cylMount(cylLoad(), config, { loggedIn: extra.loggedIn !== false }, { defer: true })
+}
+const ask = (t, kind, b) => (kind === 'more' ? askMore(b) : askPress(t, b))
+
+test('a tap that selects nothing still cancels the request: a plus button without a page (plustap), a login-required tab (loginrequired)', (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] })
+  for (const kind of ['more', 'press']) {
+    const plus = variant(kind, {})
+    ask(t, kind, plus)
+    tap(plus, 'plus')
+    plus.flushQueries()
+    assert.deepEqual([kind, names(plus).filter((name) => name !== 'longpress'), open(plus)], [kind, ['plustap'], [false, false]], `${kind}: plustap`)
+    const login = variant(kind, { loggedIn: false, more: { CYLTabBarControllerLoginRequiredTabBarItemIdentifiers: ['t2'] } })
+    ask(t, kind, login)
+    tap(login, 't2')
+    login.flushQueries()
+    assert.deepEqual([kind, names(login).filter((name) => name !== 'longpress'), open(login)], [kind, ['loginrequired'], [false, false]], `${kind}: loginrequired`)
+  }
+})
+
+test('the lift of the long press itself does not cancel the long press card it asked for', (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] })
+  const { b } = pressBar()
+  askPress(t, b)
+  assert.deepEqual(names(b), ['longpress'], 'the swallowed lift sent nothing')
+  b.flushQueries()
+  assert.deepEqual(open(b), [false, true])
+})
+
+test('a change in flight: the tabs the bar shows, the plus button, or the pressed tab\'s rows: the late answer opens nothing', (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] })
+  const changes = {
+    'a visible tab is hidden': (b) => b.cylSetHiddenIdentifiers(['t0']),
+    'another visible tab (not the selected one, not the pressed one) is hidden': (b) => b.cylSetHiddenIdentifiers(['t2']),
+    'the plus button is hidden': (b) => b.cylSetHiddenIdentifiers(['plus']),
+  }
+  for (const [name, change] of Object.entries(changes)) {
+    const more = moreBar().b
+    askMore(more)
+    change(more)
+    more.flushQueries()
+    assert.deepEqual(open(more), [false, false], `More: ${name}`)
+    const pressed = pressBar().b
+    askPress(t, pressed)
+    change(pressed)
+    pressed.flushQueries()
+    assert.deepEqual(open(pressed), [false, false], `press: ${name}`)
+  }
+  const rows = pressBar().b
+  askPress(t, rows)
+  const config = rows.data.configuration
+  rows.setData({ configuration: { ...config, CYLTabBarControllerTabBarItemsAttributes: tabs(4, (i) => (i === 1 ? { longPressItems: [{ identifier: 'new', title: 'New item' }] } : {})) } })
+  rows.flushQueries()
+  assert.deepEqual(open(rows), [false, false], 'the rows of the pressed tab changed in flight')
+})
+
+test('a redraw that changes neither the selection nor the tabs leaves the request alone', (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] })
+  const more = moreBar().b
+  askMore(more)
+  more.cylShowBadgeValue('t0', '2')
+  more.setData({ configuration: { ...more.data.configuration } })
+  more.flushQueries()
+  assert.deepEqual(open(more), [true, false], 'More')
+  const pressed = pressBar().b
+  askPress(t, pressed)
+  pressed.cylShowBadgeValue('t0', '2')
+  pressed.flushQueries()
+  assert.deepEqual(open(pressed), [false, true], 'press')
+})
+
+test('an open long press card closes when its plus button is hidden (the plus belongs to the card\'s anchor)', (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] })
+  const { b } = pressBar()
+  askPress(t, b)
+  b.flushQueries()
+  assert.deepEqual(open(b), [false, true])
+  b.cylSetHiddenIdentifiers(['plus'])
+  assert.deepEqual(open(b), [false, false])
+})
+
+test('the plus button\'s place is part of the anchor: moving it (symmetry off) in flight or under an open long press card drops the card', (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] })
+  const make = (index) => {
+    const config = { ...configuration(4, { CYLTabBarItemPageIdentifier: 'pp', CYLPlusButtonKeepsItemsSymmetric: false, CYLPlusButtonIndexInTabBar: index }), CYLTabBarControllerTabBarItemsAttributes: tabs(4, (i) => (i === 1 ? { longPressItems: ITEMS() } : {})) }
+    return config
+  }
+  const inFlight = cylMount(cylLoad(), make(1), undefined, { defer: true })
+  askPress(t, inFlight)
+  inFlight.setData({ configuration: make(3) })
+  inFlight.flushQueries()
+  assert.deepEqual(open(inFlight), [false, false], 'in flight')
+  const opened = cylMount(cylLoad(), make(1), undefined, { defer: true })
+  askPress(t, opened)
+  opened.flushQueries()
+  assert.deepEqual(open(opened), [false, true])
+  opened.setData({ configuration: make(3) })
+  assert.deepEqual(open(opened), [false, false], 'open')
+})
+
+test('More: a tab hidden in flight that leaves More in place still drops the late answer (the frame is of the old bar)', (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] })
+  const { b } = moreBar(cylLoad(), 9)
+  assert.ok(b.data.cylSlots.some((slot) => slot.isMore))
+  askMore(b)
+  b.cylSetHiddenIdentifiers(['t1', 't2'])
+  assert.ok(b.data.cylSlots.some((slot) => slot.isMore), 'More is still there')
+  b.flushQueries()
+  assert.deepEqual(open(b), [false, false])
 })

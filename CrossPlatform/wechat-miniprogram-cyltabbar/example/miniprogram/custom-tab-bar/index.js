@@ -35,7 +35,7 @@ Component({
       // [EN] The configuration's table plus the Objective-C example's tab titles in the example's language.
       // [CN] 配置的本地化表，加上示例语言的 Objective-C 示例 Tab 标题。
       const titles = {};
-      ['Home', 'Refresh', 'Nearby', 'Messages', 'Me', 'Post', 'More', 'Close', 'First item', 'Second item', 'New item'].forEach((title) => {
+      ['Home', 'Refresh', 'Nearby', 'Messages', 'Me', 'Post', 'More', 'Close', 'First item', 'Second item', 'Third item', 'Fourth item', 'New item'].forEach((title) => {
         titles[title] = t(title);
       });
       this.setData({ strings: { ...cylConfigurationTable(), ...titles }, rtl: cylIsRightToLeft() });
@@ -241,25 +241,43 @@ Component({
     },
 
     /**
-     * [EN] The long press card of the Home switch "Long press on tabs" (docs/Tab-Card.md): every tab and the plus button get the same generic rows,
-     *      one with a dot and a "create" row, as `CYLTabBarItemLongPressItems`. The titles are keys of the `strings` table (set in `attached`).
-     * [CN] 首页开关「长按 Tab」的长按卡片（docs/Tab-Card.md）：每个 Tab 和 PlusButton 都以 `CYLTabBarItemLongPressItems` 得到相同的通用行，其中一行带圆点，另有一行 create。
-     *      标题是 `strings` 表的键（在 `attached` 中设置）。
+     * [EN] The long press card of the Home switch "Long press on tabs" (docs/Tab-Card.md, "Acceptance"), as `CYLTabBarItemLongPressItems`: the first tab
+     *      has 1 row, the second 2 (one with a dot), the third 5 (one without an image, one with a dot, a "create" row), the plus button 2 (a "create"
+     *      row), and every other tab 3 with images (a dot, a "create" row). The titles are generic keys of the `strings` table (set in `attached`).
+     * [CN] 首页开关「长按 Tab」的长按卡片（docs/Tab-Card.md「Acceptance」），以 `CYLTabBarItemLongPressItems` 给出：第一个 Tab 1 行，第二个 2 行（一行带圆点），第三个 5 行
+     *      （一行没有图片、一行带圆点、另有一行 create），PlusButton 2 行（含一行 create），其他每个 Tab 3 行且带图片（含圆点与 create）。标题是 `strings` 表的通用键（在 `attached` 中设置）。
      */
     cylWithLongPressItems(configuration, state) {
       if (!state.longPressEnabled) {
         return configuration;
       }
-      const rows = () => [
-        { identifier: 'first', title: 'First item' },
-        { identifier: 'second', title: 'Second item', showsUnreadDot: true },
-        { identifier: 'new', title: 'New item', kind: 'create' },
-      ];
+      const image = (name) => `/shared/objc/${name}.png`;
+      const first = (extra) => ({ identifier: 'first', title: 'First item', image: image('home_normal'), ...extra });
+      const second = (extra) => ({ identifier: 'second', title: 'Second item', image: image('fishpond_normal'), ...extra });
+      const create = { identifier: 'new', title: 'New item', kind: 'create' };
+      const rowsOf = (index) => {
+        if (index === 0) {
+          return [first()];
+        }
+        if (index === 1) {
+          return [first({ showsUnreadDot: true }), second()];
+        }
+        if (index === 2) {
+          return [
+            first(),
+            second({ image: '' }),
+            { identifier: 'third', title: 'Third item', image: image('message_normal'), showsUnreadDot: true },
+            { identifier: 'fourth', title: 'Fourth item', image: image('account_normal') },
+            create,
+          ];
+        }
+        return [first(), second({ showsUnreadDot: true }), create];
+      };
       const plus = configuration.CYLTabBarControllerPlusButton;
       return {
         ...configuration,
-        CYLTabBarControllerTabBarItemsAttributes: (configuration.CYLTabBarControllerTabBarItemsAttributes || []).map((item) => ({ ...item, CYLTabBarItemLongPressItems: rows() })),
-        ...(plus ? { CYLTabBarControllerPlusButton: { ...plus, CYLTabBarItemLongPressItems: rows() } } : {}),
+        CYLTabBarControllerTabBarItemsAttributes: (configuration.CYLTabBarControllerTabBarItemsAttributes || []).map((item, index) => ({ ...item, CYLTabBarItemLongPressItems: rowsOf(index) })),
+        ...(plus ? { CYLTabBarControllerPlusButton: { ...plus, CYLTabBarItemLongPressItems: [first(), create] } } : {}),
       };
     },
 

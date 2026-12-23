@@ -245,6 +245,8 @@ module.exports = {
     "Close": "Close",
     "First item": "First item",
     "Second item": "Second item",
+    "Third item": "Third item",
+    "Fourth item": "Fourth item",
     "New item": "New item"
   },
   "zh-Hans": {
@@ -488,6 +490,8 @@ module.exports = {
     "Close": "关闭",
     "First item": "第一项",
     "Second item": "第二项",
+    "Third item": "第三项",
+    "Fourth item": "第四项",
     "New item": "新建项目"
   },
   "zh-Hant": {
@@ -731,6 +735,8 @@ module.exports = {
     "Close": "關閉",
     "First item": "第一項",
     "Second item": "第二項",
+    "Third item": "第三項",
+    "Fourth item": "第四項",
     "New item": "新增項目"
   }
 };

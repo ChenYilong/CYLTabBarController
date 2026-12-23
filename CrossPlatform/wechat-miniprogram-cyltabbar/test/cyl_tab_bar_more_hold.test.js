@@ -14,11 +14,11 @@ const { cylLoad, cylMount, configuration, tabs, tap, moreKey } = require('./help
 
 const press = (b, key) => b.cylOnTouchStart({ currentTarget: { dataset: { key } } })
 const names = (b) => b.events.map((event) => event.name)
-const mount = (strings) => cylMount(cylLoad(), { ...configuration(5, {}), CYLTabBarControllerTabBarItemsAttributes: tabs(5, (i) => (i === 1 ? { longPressItems: [{ identifier: 'a', title: 'A' }] } : {})) }, strings ? { strings } : undefined)
+const mount = (strings, options) => cylMount(cylLoad(), { ...configuration(5, {}), CYLTabBarControllerTabBarItemsAttributes: tabs(5, (i) => (i === 1 ? { longPressItems: [{ identifier: 'a', title: 'A' }] } : {})) }, strings ? { strings } : undefined, options)
 
 test('a long press on More emits longpress with the detail of a tab plus isMore, opens no card, and its lift opens none', (t) => {
   t.mock.timers.enable({ apis: ['setTimeout'] })
-  const b = mount()
+  const b = mount(undefined, { defer: true })
   press(b, moreKey(b))
   t.mock.timers.tick(499)
   assert.deepEqual(names(b), [], 'not before the long press duration')
@@ -32,6 +32,7 @@ test('a long press on More emits longpress with the detail of a tab plus isMore,
   press(b, moreKey(b))
   b.cylOnTouchEnd()
   tap(b, moreKey(b))
+  b.flushQueries()
   assert.equal(b.data.cylMoreOpen, true, 'the next plain tap opens it')
 })
 
@@ -84,4 +85,18 @@ test('while a card is open a hold on More starts no long press', (t) => {
   press(b, moreKey(b))
   t.mock.timers.tick(2000)
   assert.deepEqual(names(b), [])
+})
+
+test('only the lift of the long press on More is swallowed: a later tap with no touchstart (a reader activation) opens the card', (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] })
+  const b = mount(undefined, { defer: true })
+  press(b, moreKey(b))
+  t.mock.timers.tick(500)
+  b.cylOnTouchEnd()
+  tap(b, moreKey(b))
+  b.flushQueries()
+  assert.equal(b.data.cylMoreOpen, false, 'the lift is swallowed')
+  tap(b, moreKey(b))
+  b.flushQueries()
+  assert.equal(b.data.cylMoreOpen, true, 'the next tap, with no touch before it, is a plain tap')
 })

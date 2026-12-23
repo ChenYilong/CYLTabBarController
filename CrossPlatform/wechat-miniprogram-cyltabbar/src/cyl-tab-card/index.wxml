@@ -1,9 +1,9 @@
 <!-- [EN] The tab card: a veil over the page and a card of rows above the bar (docs/Tab-Card.md). It is mounted while it fades out. [CN] 标签卡片：页面上的遮罩与 TabBar 之上的行卡片（docs/Tab-Card.md）。淡出期间保持挂载。 -->
 <block wx:if="{{mounted}}">
-  <view class="cyl-card-veil {{closing ? 'cyl-card-veil-out' : 'cyl-card-veil-in'}}" style="{{veilStyle}}" bindtap="cylOnVeil" catchtouchmove="cylNoop" aria-hidden="true"></view>
-  <view id="cyl.tabCard" class="cyl-card-surface {{closing ? 'cyl-card-out' : 'cyl-card-in'}}" style="{{themeStyle}} {{cardStyle}}" aria-role="menu">
+  <view class="cyl-card-veil {{closing ? 'cyl-card-veil-out' : 'cyl-card-veil-in'}}" style="{{veilStyle}}" data-key="veil" bindtap="cylOnVeil" bindtouchstart="cylOnTouchStart" bindtouchend="cylOnTouchEnd" bindtouchcancel="cylOnTouchCancel" catchtouchmove="cylOnTouchMove" aria-hidden="true"></view>
+  <view data-id="cyl.tabCard" class="cyl-card-surface {{closing ? 'cyl-card-out' : 'cyl-card-in'}}" style="{{themeStyle}} {{cardStyle}}" aria-role="menu">
     <!-- [EN] The way out for a screen reader (the veil is hidden from it): a button clipped to one pixel, first in the reader order; it closes with no choice, as a tap on the veil. [CN] 读屏用户的出口（遮罩对读屏隐藏）：裁剪为 1 像素的按钮，位于读屏顺序的第一位；关闭且不做选择，与点击遮罩相同。 -->
-    <view class="cyl-card-close" aria-role="button" aria-label="{{closeLabel}}" bindtap="cylOnVeil"></view>
+    <view class="cyl-card-close" aria-role="button" aria-label="{{closeLabel}}" data-key="close" bindtap="cylOnVeil" bindtouchstart="cylOnTouchStart" bindtouchend="cylOnTouchEnd" bindtouchcancel="cylOnTouchCancel" bindtouchmove="cylOnTouchMove"></view>
     <scroll-view class="cyl-card-scroll" scroll-y="{{true}}" enhanced="{{true}}" show-scrollbar="{{false}}" bounces="{{false}}" style="max-height: {{frame.maxHeight}}px;">
       <view class="cyl-card-rows">
         <view
@@ -12,11 +12,16 @@
           class="cyl-card-row {{item.hasIcon ? '' : 'cyl-card-row-plain'}} {{item.accessory === 'none' ? '' : 'cyl-card-row-accessory'}} {{item.enabled ? '' : 'cyl-card-row-disabled'}}"
           hover-class="{{item.enabled ? 'cyl-card-row-pressed' : 'none'}}"
           data-key="{{item.key}}"
-          id="{{item.id}}"
+          data-id="{{item.testId}}"
           bindtap="cylOnRow"
+          bindtouchstart="cylOnTouchStart"
+          bindtouchend="cylOnTouchEnd"
+          bindtouchcancel="cylOnTouchCancel"
+          bindtouchmove="cylOnTouchMove"
           aria-role="menuitem"
           aria-label="{{item.label}}"
           aria-disabled="{{!item.enabled}}"
+          aria-selected="{{item.checked}}"
         >
           <view wx:if="{{item.hasIcon}}" class="cyl-card-icon" aria-hidden="true">
             <view wx:if="{{item.isCreate}}" class="cyl-card-create"></view>

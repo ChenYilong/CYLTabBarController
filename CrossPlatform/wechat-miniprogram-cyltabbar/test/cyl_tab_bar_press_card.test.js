@@ -87,7 +87,7 @@ test('the rows reach the real card: a dot, a create icon without a dot, the card
   const b = withItems(4, null, { t2: ITEMS() })
   holdAndLift(t, b, 't2')
   const card = cardMount(cardLoad(), {
-    open: true, anchor: b.data.cylCardAnchor, metrics: b.data.cylCardMetrics, items: b.data.cylCardRows, rtl: b.data.cylCardRtl, isDark: b.data.cylIsDark, styleType: b.data.cylStyleType,
+    open: true, anchor: b.data.cylCardAnchor, metrics: b.data.cylCardMetrics, items: b.data.cylCardRows, rtl: b.data.cylCardRtl, isDark: b.data.cylCardIsDark, styleType: b.data.cylStyleType,
   })
   assert.deepEqual(card.data.rows.map((row) => [row.accessory, row.isCreate]), [['none', false], ['dot', false], ['none', true]])
   assert.ok(Math.abs(card.data.frame.y + card.data.frame.height - (776 - 10)) <= 1, 'bottom edge 10 above the tab')

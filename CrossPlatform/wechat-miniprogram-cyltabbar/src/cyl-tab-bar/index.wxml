@@ -15,7 +15,7 @@
     aria-role="{{item.isPlusButton || item.isMore ? 'button' : 'tab'}}"
     aria-label="{{item.accessibilityLabel}}"
     aria-selected="{{item.selected}}"
-    aria-expanded="{{item.open}}"
+    aria-expanded="{{item.expanded}}"
   >
     <block wx:if="{{item.isPlusButton}}">
       <!-- [EN] As iOS (CYLPlusButtonShowsSelection): the selection under the plus button exists on Liquid Glass only; it is the same cyl-glass-lens as a selected tab's. [CN] 与 iOS 一致（CYLPlusButtonShowsSelection）：PlusButton 下方的选中效果只在液态玻璃下出现。 -->
@@ -55,6 +55,7 @@
         generic:cyl-rive-view="cyl-rive-view"
         generic:cyl-svga-view="cyl-svga-view"
         class="cyl-tab-item {{item.cover ? 'cyl-tab-covered' : ''}}"
+        card-open="{{cylMoreOpen || cylPressOpen}}"
         index="{{item.item.index}}"
         title="{{item.item.title}}"
         image="{{item.item.image}}"
@@ -104,6 +105,8 @@
   </view>
 </view>
 <!-- [EN] The card of "More": the folded tabs as rows over a veil (docs/Tab-Card.md), placed from the More slot's frame measured when it opens. A sibling of the bar, not inside it: the glass bar's backdrop-filter would make a fixed child sit relative to the bar. `choose` is a tap on that tab; `close` is a tap on the veil. [CN] 「More」的卡片：遮罩之上以行列出折叠的 Tab（docs/Tab-Card.md），按打开时测得的 More 槽位 frame 定位。与 TabBar 同级而不在其内部：玻璃 TabBar 的 backdrop-filter 会使 fixed 子元素相对 TabBar 定位。`choose` 等同于点击该 Tab；`close` 是点击遮罩。 -->
+<!-- [EN] The catcher over the bar while a card is up or fading: a tap closes the card; every other touch stops here, so a tap, a long press or a swipe on the bar never reaches a slot or the page (docs/Tab-Card.md, "Veil"). Before the card in the document: at the same z-index the card wins where they meet. [CN] 卡片打开或淡出期间 TabBar 之上的捕获层：点击关闭卡片；其他触摸到此为止，因此 TabBar 上的点击、长按或滑动都不会到达槽位或页面（docs/Tab-Card.md「Veil」）。在文档中位于卡片之前：z-index 相同时，两者相遇处卡片在上。 -->
+<view wx:if="{{cylCatching}}" class="cyl-bar-catcher" style="{{cylCatcherStyle}}" catchtap="cylOnCatcherTap" catchtouchstart="cylNoop" catchtouchmove="cylNoop" catchtouchend="cylNoop" catchtouchcancel="cylNoop" catchlongpress="cylNoop" aria-hidden="true"></view>
 <cyl-tab-card
   id="cyl-more-card"
   open="{{(cylMoreOpen || cylPressOpen) && !tabBarHidden}}"
@@ -112,7 +115,7 @@
   metrics="{{cylCardMetrics}}"
   rtl="{{cylCardRtl}}"
   close-label="{{cylCloseLabel}}"
-  is-dark="{{cylIsDark}}"
+  is-dark="{{cylCardIsDark}}"
   bind:choose="cylOnCardChoose"
   bind:close="cylCloseMore"
   bind:closed="cylOnCardClosed"

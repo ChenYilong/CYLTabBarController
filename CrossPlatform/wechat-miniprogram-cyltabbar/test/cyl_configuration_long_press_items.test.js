@@ -41,8 +41,15 @@ test('what is not a list, and entries without a title, leave nothing', () => {
   for (const value of [null, 'rows', 7, {}, { title: 'x' }, [null, 'x', 3, { identifier: 'x' }, { title: 5 }]]) {
     assert.deepEqual(read(value).items[0].longPressItems, [], JSON.stringify(value))
   }
-  assert.equal(read([{ title: 'A', kind: 'other' }]).items[0].longPressItems[0].kind, 'normal', 'an unknown kind is normal')
-  assert.equal(read([{ title: 'A' }]).items[0].longPressItems[0].identifier, '', 'the identifier is optional')
+  assert.equal(read([{ identifier: 'a', title: 'A', kind: 'other' }]).items[0].longPressItems[0].kind, 'normal', 'an unknown kind is normal')
+})
+
+test('a row without an identifier or a title is dropped (docs/Tab-Card.md, "Item model"); an empty identifier or title is kept, as the doc does not check it', () => {
+  const rows = read([
+    { title: 'No identifier' }, { identifier: 7, title: 'Wrong type' }, { identifier: null, title: 'Null' }, { identifier: 'no-title' }, { identifier: 'bad', title: 5 },
+    { identifier: 'kept', title: '' }, { identifier: '', title: 'Empty identifier' }, { identifier: 'ok', title: 'Fine' },
+  ]).items[0].longPressItems
+  assert.deepEqual(rows.map((row) => [row.identifier, row.title]), [['kept', ''], ['', 'Empty identifier'], ['ok', 'Fine']])
 })
 
 test('a list the base library hands over as an index-keyed object is read as the list (measured in WeChat DevTools 2.02, base library 3.18.1)', () => {

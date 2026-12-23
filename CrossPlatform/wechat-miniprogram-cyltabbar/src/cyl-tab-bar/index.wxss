@@ -330,3 +330,20 @@
   border-radius: 5px;
   background-color: #ff3b30;
 }
+
+/*
+ * [EN] The catcher over the bar while a card is up or fading (docs/Tab-Card.md, "Veil"): transparent, over the bar (z-index 100) and the raised
+ *      part of the plus button; its height comes from the bar's `cylCatcherStyle`. At the card's own z-index, and before it in the document, so
+ *      the card wins where they meet.
+ * [CN] 卡片打开或淡出期间 TabBar 之上的捕获层（docs/Tab-Card.md「Veil」）：透明，覆盖 TabBar（z-index 100）与凸起的 PlusButton 位于其上的部分；高度来自
+ *      TabBar 的 cylCatcherStyle。与卡片同一 z-index 且在文档中先于卡片，两者相遇处卡片在上。
+ */
+.cyl-bar-catcher {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 101;
+  background-color: transparent;
+  box-sizing: border-box;
+}

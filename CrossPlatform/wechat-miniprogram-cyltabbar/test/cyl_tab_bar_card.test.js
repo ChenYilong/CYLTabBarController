@@ -58,7 +58,7 @@ test('with the real card behind the bar, the case "moreAtRightEdge" of the share
   const b = bar(5, {})
   tap(b, moreKey(b))
   const card = cardMount(cardLoad(), {
-    open: b.data.cylMoreOpen, anchor: b.data.cylCardAnchor, metrics: b.data.cylCardMetrics, items: b.data.cylMoreRows, rtl: b.data.cylCardRtl, isDark: b.data.cylIsDark, styleType: b.data.cylStyleType,
+    open: b.data.cylMoreOpen, anchor: b.data.cylCardAnchor, metrics: b.data.cylCardMetrics, items: b.data.cylMoreRows, rtl: b.data.cylCardRtl, isDark: b.data.cylCardIsDark, styleType: b.data.cylStyleType,
   })
   const expected = CASES.find((c) => c.name === 'moreAtRightEdge').frame
   const frame = card.data.frame
@@ -93,7 +93,9 @@ test('More looks selected while the card is open and the current tab keeps its s
   assert.equal(slot(b, 't0').looksSelected, true, 'the current tab keeps its look')
   assert.equal(b.data.selectedIdentifier, 't0')
   b.cylCloseMore()
-  assert.deepEqual([moreSlot(b).selected, moreSlot(b).looksSelected, moreSlot(b).open], [false, false, false])
+  assert.deepEqual([moreSlot(b).selected, moreSlot(b).looksSelected, moreSlot(b).open], [false, true, true], 'the card still fades: More keeps its look')
+  b.cylOnCardClosed()
+  assert.deepEqual([moreSlot(b).selected, moreSlot(b).looksSelected, moreSlot(b).open], [false, false, false], 'until the card is gone')
 })
 
 test('a chosen folded tab: the card is gone, More is selected, every other tab is not', () => {
@@ -156,7 +158,7 @@ test('the skins: a tab\'s own title colour (Ocean, Dark) never reaches the card;
     choose(b, 't4')
     tap(b, moreKey(b))
     const card = cardMount(cardLoad(), {
-      open: true, anchor: b.data.cylCardAnchor, metrics: b.data.cylCardMetrics, items: b.data.cylMoreRows, isDark: b.data.cylIsDark, styleType: b.data.cylStyleType,
+      open: true, anchor: b.data.cylCardAnchor, metrics: b.data.cylCardMetrics, items: b.data.cylMoreRows, isDark: b.data.cylCardIsDark, styleType: b.data.cylStyleType,
     })
     const drawn = card.data.themeStyle + card.data.veilStyle + JSON.stringify(card.data.rows)
     assert.doesNotMatch(drawn, new RegExp(`${skin.title}|${skin.bar}`, 'i'), `the card of the ${skin.bar} skin has its own colours`)
@@ -174,7 +176,7 @@ test('the template: the card is wired to the bar, with the old popup and mask go
   assert.equal(card.attrs.anchor, '{{cylCardAnchor}}')
   assert.equal(card.attrs.metrics, '{{cylCardMetrics}}')
   assert.equal(card.attrs.rtl, '{{cylCardRtl}}')
-  assert.equal(card.attrs['is-dark'], '{{cylIsDark}}')
+  assert.equal(card.attrs['is-dark'], '{{cylCardIsDark}}')
   assert.equal('style-type' in card.attrs, false, 'the card is the same in every style')
   assert.equal(card.attrs['bind:choose'], 'cylOnCardChoose')
   assert.equal(card.attrs['bind:close'], 'cylCloseMore')
@@ -183,7 +185,7 @@ test('the template: the card is wired to the bar, with the old popup and mask go
   assert.equal(json.usingComponents['cyl-tab-card'], '../cyl-tab-card/index')
   const more = wxml.find(tree, (node) => node.attrs['wx:for'] === '{{cylSlots}}')
   assert.match(more.attrs.class, /item\.looksSelected/)
-  assert.equal(more.attrs['aria-expanded'], '{{item.open}}')
+  assert.equal(more.attrs['aria-expanded'], '{{item.expanded}}')
   const glass = wxml.find(tree, (node) => /cyl-more-lens/.test(node.attrs.class || ''))
   assert.match(glass.attrs['wx:if'], /item\.looksSelected/)
 })

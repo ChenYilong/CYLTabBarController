@@ -21,7 +21,19 @@ test('the Events list names every event the bar emits', () => {
 test('the README says how a handler tells More\'s long press from a native one, and where the card opens', () => {
   assert.match(readme, /identifier === undefined/)
   assert.match(readme, /isMore/)
-  assert.match(readme, /centred on the pressed tab or plus button and clamped/)
-  assert.doesNotMatch(readme, /above the pressed tab or, centred on it/)
+  // [EN] The whole clause on one sentence (a line break may fall inside it), not a stub left behind by an edit. [CN] 整个从句在同一句中（其中可以换行），而不是编辑后遗留的残句。
+  assert.match(readme.replace(/\s+/g, ' '), /The card is the one of "More", above the pressed tab or plus button, centred on it and clamped to the window;/)
+  assert.doesNotMatch(readme.replace(/\s+/g, ' '), /above the card is centred/)
+  assert.match(readme, /by `isMore`, never by an empty `identifier`/)
   assert.match(readme, /at most 5 pages/)
+})
+
+test('the README states the closing of the card by a resize without a device switch, the data-id selectors, and the two changed behaviours', () => {
+  const flat = readme.replace(/\s+/g, ' ')
+  assert.match(flat, /a window resize or rotation \(`wx\.onWindowResize`\)/)
+  assert.doesNotMatch(flat, /device switch/, 'a device switch restarts the app: it is no resize the card hears')
+  assert.doesNotMatch(flat, /\[id="cyl\.tabCard"\]/, 'the test ids are data-id attributes')
+  assert.match(flat, /select them as `\[data-id="cyl\.tabCard"\]`/)
+  assert.match(flat, /`cylSelectAdjacent\(step\)` returns `true` only when it selected the neighbouring tab and `false` when it selected nothing \(no neighbour, or a tap that only closed a card\)/)
+  assert.match(flat, /Every title is one line cut with an ellipsis, on every bar and in `cyl-tab-bar-item` used alone, also without a plus button and with `CYLPlusButtonKeepsItemsSymmetric: false`; a title that fitted before only by wrapping at a space is now cut\./)
 })

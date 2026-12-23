@@ -25,7 +25,7 @@ const byClass = (name) => wxml.find(tree, (node) => (node.attrs.class || '').spl
 
 test('the template, as a table: element by class, the attributes the doc\'s behaviour rests on', () => {
   const TABLE = [
-    ['cyl-card-veil', { bindtap: 'cylOnVeil', catchtouchmove: 'cylNoop', 'aria-hidden': 'true' }, 'the veil closes on a tap, eats the page\'s scroll, and is no screen reader target'],
+    ['cyl-card-veil', { bindtap: 'cylOnVeil', catchtouchmove: 'cylOnTouchMove', 'aria-hidden': 'true' }, 'the veil closes on a tap, eats the page\'s scroll, and is no screen reader target'],
     ['cyl-card-veil', { class: 'cyl-card-veil {{closing ? \'cyl-card-veil-out\' : \'cyl-card-veil-in\'}}' }, 'the veil fades in 200 ms and out 150 ms by the closing flag'],
     ['cyl-card-surface', { 'aria-role': 'menu', class: 'cyl-card-surface {{closing ? \'cyl-card-out\' : \'cyl-card-in\'}}' }, 'the card is a menu, opaque in every style, in or out by the closing flag'],
     ['cyl-card-scroll', { 'scroll-y': '{{true}}', enhanced: '{{true}}', 'show-scrollbar': '{{false}}', bounces: '{{false}}', style: 'max-height: {{frame.maxHeight}}px;' }, 'a card taller than its room scrolls by itself: no bars, no bounce, the height the layout gave'],
@@ -60,6 +60,8 @@ test('the stylesheet, as a table: selector, property, value of the doc', () => {
     ['.cyl-card-check::after', 'border-bottom', '2px solid var(--cyl-card-text)', 'the check mark is in the title colour'],
     ['.cyl-card-create::before', 'background-color', 'var(--cyl-card-plus)', 'the plus of the create icon is the card fill'],
     ['.cyl-card-row-disabled', 'opacity', '0.4', 'a disabled row is dimmed'],
+    ['.cyl-card-row-plain', 'padding-inline-start', '23.6px', 'a row without an icon starts its title box at 23.6'],
+    ['.cyl-card-row-plain .cyl-card-title', 'margin-inline-start', '0', 'and the title has no icon gap on top of it (23.6, not 38.1)'],
     ['.cyl-card-icon', 'width', '24px', 'the icon box is 24 pt'],
     ['.cyl-card-icon', 'height', '24px', 'the icon box is 24 pt'],
     ['.cyl-card-icon', 'flex', 'none', 'the icon never shrinks'],
@@ -84,8 +86,8 @@ test('the stylesheet, as a table: selector, property, value of the doc', () => {
     ['.cyl-card-check', 'width', '9.6px', 'the check mark shares the dot\'s box'],
     ['.cyl-card-check', 'margin-inline-start', '20.95px', 'and its margins'],
     ['.cyl-card-in', 'animation', 'cyl-card-in 200ms ease-out both', 'opens in 200 ms, ease-out'],
-    ['.cyl-card-out', 'animation', 'cyl-card-out 150ms ease-out both', 'closes in 150 ms'],
-    ['.cyl-card-veil-out', 'animation', 'cyl-card-out 150ms ease-out both', 'the veil leaves with the card'],
+    ['.cyl-card-out', 'animation', 'cyl-card-out 150ms cubic-bezier(0.42, 0, 0.58, 1) both', 'closes in 150 ms, ease-in-out'],
+    ['.cyl-card-veil-out', 'animation', 'cyl-card-out 150ms cubic-bezier(0.42, 0, 0.58, 1) both', 'the veil leaves with the card'],
     ['.cyl-card-veil-in', 'animation', 'cyl-card-veil-in 200ms ease-out both', 'the veil fades in, ease-out, together with the card'],
     ['.cyl-card-out', 'pointer-events', 'none', 'a card that fades out takes no touch'],
   ]
@@ -107,6 +109,18 @@ test('the motion constants and the stylesheet say the same: 200 ms, 150 ms, scal
   assert.match(RAW_CSS, /@keyframes cyl-card-in\s*\{[^@]*opacity:\s*0[^@]*opacity:\s*1/, 'and fade in')
 })
 
+test('the curves: opening eases out over 200 ms; closing eases in and out (cubic-bezier(0.42, 0, 0.58, 1)) over 150 ms, for the card and the veil, with no scale', () => {
+  for (const selector of ['.cyl-card-in', '.cyl-card-veil-in']) {
+    assert.match(declarations(CSS, selector).animation, /\b200ms ease-out\b/, selector)
+  }
+  for (const selector of ['.cyl-card-out', '.cyl-card-veil-out']) {
+    assert.match(declarations(CSS, selector).animation, /\b150ms cubic-bezier\(0\.42, 0, 0\.58, 1\)/, selector)
+  }
+  const closing = /@keyframes cyl-card-out\s*\{([^@]*?\n\})\s*\n/.exec(RAW_CSS)
+  assert.ok(closing, 'the closing keyframes')
+  assert.doesNotMatch(closing[1], /transform|scale/, 'the close only fades')
+})
+
 test('the image\'s tint: the shadow the stylesheet\'s shift needs is as far as the shift', () => {
   const definition = cardLoad()
   const card = cardMount(definition, {
@@ -122,8 +136,8 @@ test('the image\'s tint: the shadow the stylesheet\'s shift needs is as far as t
 
 test('the theme, as a table: both modes, the same in every style (an opaque card), with the doc\'s roles', () => {
   const TABLE = [
-    [{ isDark: false }, { fill: '#ffffff', border: '#c6c6c8', text: '#000000', plus: '#ffffff', rowIcon: '#636363', dot: '#007aff', veil: 'rgba(255, 255, 255, 0.76)', shadow: 'rgba(0, 0, 0, 0.18)', pressed: 'rgba(120, 120, 128, 0.20)' }],
-    [{ isDark: true }, { fill: '#1c1c1e', border: '#38383a', text: '#ffffff', plus: '#1c1c1e', rowIcon: '#9e9e9e', dot: '#0a84ff', veil: 'rgba(0, 0, 0, 0.76)', shadow: 'rgba(0, 0, 0, 0.18)', pressed: 'rgba(120, 120, 128, 0.36)' }],
+    [{ isDark: false }, { fill: '#ffffff', border: '#c6c6c8', text: '#000000', plus: '#ffffff', rowIcon: '#616161', dot: '#007aff', veil: 'rgba(255, 255, 255, 0.76)', shadow: 'rgba(0, 0, 0, 0.18)', pressed: 'rgba(120, 120, 128, 0.20)' }],
+    [{ isDark: true }, { fill: '#1c1c1e', border: '#38383a', text: '#ffffff', plus: '#1c1c1e', rowIcon: '#a9a9aa', dot: '#0a84ff', veil: 'rgba(0, 0, 0, 0.76)', shadow: 'rgba(0, 0, 0, 0.18)', pressed: 'rgba(120, 120, 128, 0.36)' }],
   ]
   TABLE.forEach(([input, expected]) => {
     assert.deepEqual(cardTheme(input), expected, JSON.stringify(input))
@@ -138,8 +152,8 @@ test('every colour the component sets is one the stylesheet reads, and the other
     metrics: { windowWidth: 390, windowHeight: 844, safeLeft: 0, safeRight: 0, safeTop: 47 },
     items: [{ key: 'a', title: 'A', image: 'a.png', kind: 'normal', enabled: true }],
   })
-  const set = [...card.data.themeStyle.matchAll(/--(cyl-card-[a-z-]+):/g)].map((match) => match[1]).filter((name) => name !== 'cyl-card-title-size')
-  const read = new Set([...RAW_CSS.matchAll(/var\(--(cyl-card-[a-z-]+)/g)].map((match) => match[1]).filter((name) => name !== 'cyl-card-title-size'))
+  const set = [...card.data.themeStyle.matchAll(/--(cyl-card-[a-z-]+):/g)].map((match) => match[1]).filter((name) => !/^cyl-card-title-/.test(name))
+  const read = new Set([...RAW_CSS.matchAll(/var\(--(cyl-card-[a-z-]+)/g)].map((match) => match[1]).filter((name) => !/^cyl-card-title-/.test(name)))
   assert.deepEqual([...new Set(set)].sort(), [...read].sort())
 })
 
@@ -182,8 +196,8 @@ test('the row icon has its own colour, the create icon keeps the title colour, a
     metrics: { windowWidth: 390, windowHeight: 844, safeLeft: 0, safeRight: 0, safeTop: 47 },
     items: [{ key: 'a', title: 'A', image: 'a.png', kind: 'normal', enabled: true }],
   })
-  assert.equal(mount(false).data.rows[0].tintStyle, 'filter: drop-shadow(#636363 200px 0);')
-  assert.equal(mount(true).data.rows[0].tintStyle, 'filter: drop-shadow(#9e9e9e 200px 0);')
+  assert.equal(mount(false).data.rows[0].tintStyle, 'filter: drop-shadow(#616161 200px 0);')
+  assert.equal(mount(true).data.rows[0].tintStyle, 'filter: drop-shadow(#a9a9aa 200px 0);')
   assert.match(mount(false).data.themeStyle, /--cyl-card-pressed: rgba\(120, 120, 128, 0\.20\);/)
   assert.match(mount(true).data.themeStyle, /--cyl-card-pressed: rgba\(120, 120, 128, 0\.36\);/)
   assert.match(mount(true).data.themeStyle, /--cyl-card-plus: #1c1c1e;/, 'the plus of the create icon is the fill')

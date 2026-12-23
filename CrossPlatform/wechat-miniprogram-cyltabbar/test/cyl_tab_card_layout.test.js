@@ -23,9 +23,10 @@ const place = (c, extra) => cardLayout({
 })
 
 test('the constants are the ones of the case table', () => {
-  // [EN] `circularRadius` (36) is for platforms with circular corners; the Mini Program draws the rounded rectangle of `maxRadius` (declared). [CN] `circularRadius`（36）供圆形圆角的平台使用；小程序绘制 `maxRadius` 的圆角矩形（已声明）。
+  // [EN] `circularRadius` (36) is for platforms with circular corners; the Mini Program is such a platform (CSS `border-radius` draws circular arcs): it draws `circularRadius`, while `maxRadius` (40) stays the doc's continuous value. [CN] `circularRadius`（36）供圆形圆角的平台使用；小程序绘制 `maxRadius` 的圆角矩形（已声明）。
   const { circularRadius, ...shared } = CASES.constants
   assert.equal(circularRadius, 36)
+  assert.equal(CARD.circularRadius, circularRadius, 'the radius drawn: CSS corners are circular arcs, not a continuous curve')
   assert.deepEqual(shared, {
     maxWidth: CARD.maxWidth, windowInset: CARD.windowInset, sideMargin: CARD.sideMargin, gap: CARD.gap, rowPitch: CARD.rowPitch,
     padding: CARD.padding, maxRadius: CARD.maxRadius, topMargin: CARD.topMargin,
@@ -36,12 +37,15 @@ test('every geometry case of the shared table: frame and radius within 1 px', ()
   assert.ok(CASES.cases.length >= 18)
   for (const c of CASES.cases) {
     const card = place(c)
+    // [EN] A case with `opens: false` has no card at all (no room), not a card of height 0. [CN] `opens: false` 的用例根本没有卡片（没有空间），而不是高度为 0 的卡片。
+    assert.equal(card.hasRoom, c.opens !== false, `${c.name} opens`)
+    if (c.opens === false) continue
     const [x, y, width, height] = c.frame
     near(card.x, x, `${c.name} x`)
     near(card.y, y, `${c.name} y`)
     near(card.width, width, `${c.name} width`)
     near(card.height, height, `${c.name} height`)
-    near(card.radius, c.radius, `${c.name} radius`)
+    near(card.radius, c.radiusCircular, `${c.name} radius`, 0.1)
     near(card.y + card.height, c.anchor[1] - CARD.gap, `${c.name} bottom edge is ${CARD.gap} above the control`)
   }
 })
@@ -103,11 +107,13 @@ test('room smaller than the card: the height is the room and it scrolls; a card 
   assert.equal(place(CASES.cases[0]).scrolls, false)
 })
 
-test('one row is a capsule, more rows keep the radius of 40', () => {
+test('the radius is min(36, height / 2): one row (80.3) and more rows draw 36, a short room half its height', () => {
   const one = place({ ...CASES.cases[0], rows: 1 })
-  near(one.radius, one.height / 2, 'capsule', 0.2)
   assert.ok(one.height < 81 && one.height > 79)
-  assert.equal(place({ ...CASES.cases[0], rows: 3 }).radius, 40)
+  assert.equal(one.radius, 36)
+  assert.equal(place({ ...CASES.cases[0], rows: 3 }).radius, 36)
+  const short = place(CASES.cases.find((candidate) => candidate.name === 'shortRoom'))
+  near(short.radius, short.height / 2, 'half the height', 0.01)
 })
 
 test('rows that grow with the text make the card taller; the bottom edge stays', () => {
@@ -135,4 +141,21 @@ test('the theme: the card\'s own fill and text, the veil black or white, an opaq
     assert.match(theme.dot, /^#[0-9a-f]{6}$/i)
     assert.notEqual(theme.text, theme.fill, 'text can be read on its own fill')
   }
+})
+
+test('the width is never below 0 (docs/Tab-Card.md): a window narrower than its insets gives a card of width 0, never a negative one', () => {
+  for (const [windowWidth, safeLeft, safeRight] of [[30, 0, 0], [40, 0, 0], [60, 20, 20], [20, 47, 47]]) {
+    const card = cardLayout({ windowWidth, windowHeight: 600, safeLeft, safeRight, safeTop: 20, controlRect: { x: 0, y: 520, width: 10, height: 48 }, rows: 2 })
+    assert.equal(card.width, 0, `window ${windowWidth}, insets ${safeLeft}/${safeRight}`)
+    assert.ok(Number.isFinite(card.x), 'x is a number')
+  }
+  assert.equal(cardLayout({ windowWidth: 41, windowHeight: 600, safeTop: 20, controlRect: { x: 0, y: 520, width: 10, height: 48 }, rows: 2 }).width, 1, 'one pixel of room stays one pixel')
+})
+
+test('a row grows with the text: the layout can take the real row heights (title line + 16, at least 63.3)', () => {
+  const { rowHeight } = require('../src/cyl-tab-card/cyl_tab_card')
+  assert.equal(rowHeight(1), 63.3)
+  assert.equal(rowHeight(2), 72)
+  assert.equal(rowHeight(3), 100)
+  assert.equal(rowHeight(0.5), 63.3, 'never below the pitch')
 })

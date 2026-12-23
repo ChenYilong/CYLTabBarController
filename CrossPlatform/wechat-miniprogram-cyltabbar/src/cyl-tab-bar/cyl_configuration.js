@@ -623,7 +623,7 @@ function cylOffsetText(value) {
 
 /**
  * [EN] The rows of the long press card of a tab or the plus button (key `CYLTabBarItemLongPressItems`, the older `longPressItems` stays an alias and the
- *      key wins when both are set; docs/Tab-Card.md "Item model"): the plain objects with a title (a string, an empty one too), in order. The title is localized as a tab's, the image resolved as a tab's; `kind` is 'create' or else 'normal'; `enabled` is
+ *      key wins when both are set; docs/Tab-Card.md "Item model"): the plain objects with an identifier and a title (strings, empty ones too), in order; a row lacking either is dropped. The title is localized as a tab's, the image resolved as a tab's; `kind` is 'create' or else 'normal'; `enabled` is
  *      true unless false. Anything that is no list leaves no row (an index-keyed object counts as a list, as the base library hands nested arrays over).
  * [CN] Tab 或 PlusButton 的长按卡片的行（`longPressItems`，docs/Tab-Card.md「Item model」）：带标题的普通对象，按顺序保留。标题与 Tab 一样本地化，
  *      图片与 Tab 一样解析；`kind` 为 'create' 否则为 'normal'；除非为 false，`enabled` 为 true。不是列表的值不产生任何行（以索引为键的对象算作列表，基础库会这样传递嵌套数组）。
@@ -634,9 +634,9 @@ function cylLongPressItems(value, environment) {
     return [];
   }
   return list
-    .filter((entry) => entry && typeof entry === 'object' && !Array.isArray(entry) && typeof entry.title === 'string')
+    .filter((entry) => entry && typeof entry === 'object' && !Array.isArray(entry) && typeof entry.title === 'string' && typeof entry.identifier === 'string')
     .map((entry) => ({
-      identifier: typeof entry.identifier === 'string' ? entry.identifier : '',
+      identifier: entry.identifier,
       title: cylLocalizedTitle(entry.title, environment),
       image: cylImagePath(entry.image, environment),
       showsUnreadDot: entry.showsUnreadDot === true,
@@ -867,6 +867,8 @@ function cylReadConfiguration(configuration, environment) {
     doubleTapInterval: cylPositive(source.CYLTabBarControllerTabBarItemDoubleTapInterval, 0.35),
     loginRequiredIdentifiers: cylStringList(source.CYLTabBarControllerLoginRequiredTabBarItemIdentifiers),
     isDark,
+    // [EN] What the card follows: the system theme and the app-wide style, never a skin's own style (docs/Tab-Card.md: skins and bar styles do not change the card). [CN] 卡片所跟随的：系统主题与应用全局样式，绝不跟随皮肤自己的样式（docs/Tab-Card.md：皮肤与 TabBar 样式不改变卡片）。
+    cardIsDark: followsDark,
     themeIdentifier,
     themeIdentifiers: Object.keys(themes).sort((a, b) => String(a).localeCompare(String(b))),
     backgroundColor: themeValues.CYLTabBarBackgroundColor,

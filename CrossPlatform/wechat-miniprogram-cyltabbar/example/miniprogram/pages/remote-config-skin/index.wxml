@@ -11,5 +11,5 @@
       <cyl-tag-list id="cyl-skin-tags-{{section.id}}" configuration="{{section.tagConfiguration}}" data-section="{{section.id}}" bind:tagtap="cylOnTag" />
     </view>
   </view>
-  <cyl-tab-bar id="cyl-skin-tab-bar" configuration="{{configuration}}" symbols-by-theme="{{symbolsByTheme}}" selected-identifier="{{selected}}" bind:select="cylOnSelect" />
+  <cyl-tab-bar id="cyl-skin-tab-bar" logged-in="{{true}}" configuration="{{configuration}}" symbols-by-theme="{{symbolsByTheme}}" selected-identifier="{{selected}}" bind:select="cylOnSelect" />
 </view>

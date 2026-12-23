@@ -55,23 +55,41 @@ function cylMount(definition, configuration, properties, options) {
     cylTestRects: { more: { left: 312, top: 776, right: 390, bottom: 824, width: 78, height: 48 }, plus: { left: 155, top: 756, right: 235, bottom: 816, width: 80, height: 60 }, direction: 'ltr' },
     createSelectorQuery() {
       const picks = []
-      const answer = (selector) => {
-        if (selector === '.cyl-tab-bar') return { direction: this.cylTestRects.direction }
-        if (selector === '.cyl-plus-button') return this.cylTestRects.plus
+      // [EN] Like a device, an answer holds only what the app asked for: `boundingClientRect()` gives the rectangle (position and size); `fields()` gives
+      //      `dataset`, `rect` (left, top, right, bottom), `size` (width, height) and `computedStyle` (the listed properties) only when switched on; a selector that was
+      //      not asked for anything answers `null`. A typo in an argument therefore changes what the bar sees.
+      // [CN] 与真机一样，应答只包含应用所请求的内容：`boundingClientRect()` 给出矩形（位置与尺寸）；`fields()` 仅在开启时给出 `dataset`、`rect`（left、top、right、bottom）、
+      //      `size`（width、height）与 `computedStyle`（所列属性）；未请求任何内容的选择器返回 `null`。参数中的笔误因此会改变 TabBar 所见。
+      const shape = (rect, ask) => {
+        if (!ask || !rect) return null
+        const out = {}
+        const position = ask === true || ask.rect
+        const size = ask === true || ask.size
+        if (position) Object.assign(out, { left: rect.left, top: rect.top, right: rect.right === undefined ? rect.left + rect.width : rect.right, bottom: rect.bottom === undefined ? rect.top + rect.height : rect.bottom })
+        if (size) Object.assign(out, { width: rect.width, height: rect.height })
+        if (ask !== true && ask.dataset) out.dataset = rect.dataset
+        return out
+      }
+      const answer = ({ selector, ask }) => {
+        if (selector === '.cyl-tab-bar') {
+          return ask && ask !== true && Array.isArray(ask.computedStyle) && ask.computedStyle.includes('direction') ? { direction: this.cylTestRects.direction } : (ask ? {} : null)
+        }
+        if (selector === '.cyl-plus-button') return shape(this.cylTestRects.plus, ask)
         if (selector === '.cyl-tab') {
           // [EN] Every slot as `fields({dataset, rect, size})` answers: even slots of the bar's width. [CN] 每个槽位按 `fields({dataset, rect, size})` 的形式返回：按 TabBar 宽度均分。
           const slots = this.data.cylSlots
           const width = 390 / slots.length
-          return slots.map((slot, i) => ({ dataset: { key: slot.key }, left: i * width, top: 776, width, height: 48 }))
+          return ask ? slots.map((slot, i) => shape({ dataset: { key: slot.key }, left: i * width, top: 776, width, height: 48 }, ask)) : null
         }
-        if (selector === '.cyl-more-slot') return this.cylTestRects.more
+        if (selector === '.cyl-more-slot') return shape(this.cylTestRects.more, ask)
         return null
       }
+      const last = () => picks[picks.length - 1]
       const query = {
-        select(selector) { picks.push(selector); return query },
-        selectAll(selector) { picks.push(selector); return query },
-        boundingClientRect() { return query },
-        fields() { return query },
+        select(selector) { picks.push({ selector, ask: null }); return query },
+        selectAll(selector) { picks.push({ selector, ask: null }); return query },
+        boundingClientRect() { last().ask = true; return query },
+        fields(options) { last().ask = options || {}; return query },
         exec: (callback) => {
           const run = () => callback(picks.map(answer))
           if (this.cylTestDefer) this.cylQueryQueue.push(run)

@@ -10,7 +10,8 @@
  *      它自己不保存应用状态：所有者设置 `open`、`anchor`、`metrics` 与 `items`，并收到 `choose`（{key}）与 `close`。关闭时保持挂载 150 ms 以完成淡出。
  *      颜色来自模式（`cardTheme`；卡片在所有样式下都不透明），绝不来自 Tab 标题。小程序无法读取「减弱动态效果」，因此打开动画始终是缩放（0.96 到 1）加淡入。
  */
-const { CARD, cardLayout, cardTheme } = require('./cyl_tab_card');
+const { CARD, cardLayout, cardTheme, rowHeight } = require('./cyl_tab_card');
+const { CylTapRecovery } = require('../cyl-utils/cyl_tap_recovery');
 
 /** [EN] A length in px with at most two decimals. [CN] 最多两位小数的 px 长度。 */
 const px = (value) => Number(value.toFixed(2));
@@ -70,10 +71,18 @@ Component({
 
   lifetimes: {
     attached() {
+      this.cylDetached = false;
+      // [EN] The recovery of a tap WeChat swallowed on a row, the veil or Close: the same module the bar uses. A card that is fading, or gone, takes nothing. [CN] 行、遮罩或 Close 上被微信吞掉的 tap 的补回：与 TabBar 共用同一模块。正在淡出或已消失的卡片不接受任何输入。
+      this.cylTapRecovery = new CylTapRecovery(
+        (key) => this.cylRecoveredTap(key),
+        () => !this.cylDetached && Boolean(this.data.mounted) && !this.data.closing
+      );
       this.cylSync();
     },
     detached() {
+      this.cylDetached = true;
       clearTimeout(this.cylCloseTimer);
+      this.cylTapRecovery.abort();
     },
   },
 
@@ -107,6 +116,8 @@ Component({
      */
     cylPlace() {
       const { anchor, metrics, items, rtl, isDark } = this.data;
+      // [EN] The text size of the user over the standard: only a positive number counts, there is no upper limit. [CN] 用户文字大小相对标准的倍数：只有正数有效，没有上限。
+      const scale = Number(metrics.fontScale) > 0 ? Number(metrics.fontScale) : 1;
       const layout = cardLayout({
         windowWidth: metrics.windowWidth,
         windowHeight: metrics.windowHeight,
@@ -114,7 +125,8 @@ Component({
         safeRight: metrics.safeRight,
         safeTop: metrics.safeTop,
         controlRect: anchor,
-        rows: items.length,
+        // [EN] The real row heights: a row grows with the text, so the frame states the card the screen draws. [CN] 实际行高：行随文字增高，因此 frame 描述的是屏幕上绘制的卡片。
+        rowHeights: items.map(() => rowHeight(scale)),
         rtl,
       });
       if (!layout.hasRoom) {
@@ -130,10 +142,10 @@ Component({
         closing: false,
         frame,
         cardStyle: `left: ${frame.x}px; bottom: ${frame.bottomInset}px; width: ${frame.width}px; max-height: ${frame.maxHeight}px; `
-          + `border-radius: ${CARD.maxRadius}px; transform-origin: ${frame.originX}px 100%; direction: ${rtl ? 'rtl' : 'ltr'};`,
+          + `border-radius: ${CARD.circularRadius}px; transform-origin: ${frame.originX}px 100%; direction: ${rtl ? 'rtl' : 'ltr'};`,
         themeStyle: `--cyl-card-text: ${theme.text}; --cyl-card-fill: ${theme.fill}; --cyl-card-border: ${theme.border}; `
           + `--cyl-card-dot: ${theme.dot}; --cyl-card-plus: ${theme.plus}; --cyl-card-shadow: ${theme.shadow}; --cyl-card-pressed: ${theme.pressed}; `
-          + `--cyl-card-title-size: ${px(CARD.titleSize * (Number(metrics.fontScale) > 0 ? Number(metrics.fontScale) : 1))}px;`,
+          + `--cyl-card-title-size: ${px(CARD.titleSize * scale)}px; --cyl-card-title-line: ${px(CARD.titleLine * scale)}px;`,
         veilStyle: `background-color: ${theme.veil};`,
         rows: items.map((item) => this.cylRow(item, theme)),
       };
@@ -156,16 +168,21 @@ Component({
         isCreate,
         accessory,
         enabled: item.enabled !== false,
+        // [EN] The row of the current folded tab, read as selected. [CN] 当前折叠 Tab 所在的行，读作已选中。
+        checked: Boolean(item.checked),
         label: item.accessibilityLabel || item.title || '',
-        // [EN] For UI tests: `cyl.tabCard.row.<identifier>` (docs/Tab-Card.md, "Accessibility"); a row without an identifier has none. [CN] 供 UI 测试使用：`cyl.tabCard.row.<identifier>`（docs/Tab-Card.md「Accessibility」）；没有 identifier 的行没有 id。
-        id: item.identifier ? `cyl.tabCard.row.${item.identifier}` : '',
+        // [EN] For UI tests, the `data-id` `cyl.tabCard.row.<identifier>` (docs/Tab-Card.md, "Accessibility": a `data-` attribute in the Mini Program, never part of the label); a row without an identifier has none. [CN] 供 UI 测试使用的 `data-id` `cyl.tabCard.row.<identifier>`（docs/Tab-Card.md「Accessibility」：小程序中为 `data-` 属性，绝不属于朗读标签）；没有 identifier 的行没有该属性。
+        testId: item.identifier ? `cyl.tabCard.row.${item.identifier}` : '',
         // [EN] The icon is tinted with the row icon gray: drawn outside the clipped box, its drop shadow lands in place (as the tab icons). [CN] 图标以行图标的灰色着色：图片画在裁剪框之外，投影落在原位（与 Tab 图标相同）。
         tintStyle: `filter: drop-shadow(${theme.rowIcon} 200px 0);`,
       };
     },
 
     /** [EN] A tap on the veil closes the card; it selects nothing. [CN] 点击遮罩关闭卡片，不选中任何项。 */
-    cylOnVeil() {
+    cylOnVeil(event) {
+      if (this.cylRealTapIsNoop(event)) {
+        return;
+      }
       if (this.data.closing || !this.data.mounted) {
         return;
       }
@@ -174,6 +191,9 @@ Component({
 
     /** [EN] A tap on an enabled row chooses it; the owner closes the card. [CN] 点击可用的行即选择该行；由所有者关闭卡片。 */
     cylOnRow(event) {
+      if (this.cylRealTapIsNoop(event)) {
+        return;
+      }
       // [EN] A fading card takes no input: a choice is made once. [CN] 淡出中的卡片不接受输入：一次选择只做一次。
       if (this.data.closing || !this.data.mounted) {
         return;
@@ -185,7 +205,50 @@ Component({
       }
     },
 
-    /** [EN] Swallows a drag on the veil so the page behind does not scroll. [CN] 吞掉遮罩上的拖动，使后面的页面不滚动。 */
-    cylNoop() {},
+    /**
+     * [EN] A real tap arrived: its touch needs no recovery. True when it follows a recovery that already acted, so it must do nothing.
+     * [CN] 真实的 tap 到了：这次触摸无需补回。若它紧跟在已执行的补回之后，则返回 true，此时它不做任何事。
+     */
+    cylRealTapIsNoop(event) {
+      return Boolean(event && event.type === 'tap' && !event.recovered && this.cylTapRecovery && this.cylTapRecovery.tap());
+    },
+
+    /** [EN] The recovered tap of the control with `key`: the veil and Close close the card, a row is chosen. [CN] 补回的 `key` 控件的 tap：遮罩与 Close 关闭卡片，行被选择。 */
+    cylRecoveredTap(key) {
+      const event = { type: 'tap', recovered: true, currentTarget: { dataset: { key } } };
+      if (key === 'veil' || key === 'close') {
+        this.cylOnVeil(event);
+      } else {
+        this.cylOnRow(event);
+      }
+    },
+
+    /** [EN] A touch begins on a control of the card. [CN] 触摸在卡片的控件上开始。 */
+    cylOnTouchStart(event) {
+      if (!this.cylDetached && this.cylTapRecovery) {
+        this.cylTapRecovery.begin(event.currentTarget.dataset.key);
+      }
+    },
+
+    /** [EN] The touch ends on the control it began on. [CN] 触摸在它开始的控件上结束。 */
+    cylOnTouchEnd(event) {
+      if (!this.cylDetached && this.cylTapRecovery) {
+        this.cylTapRecovery.end(event && event.currentTarget ? event.currentTarget.dataset.key : undefined);
+      }
+    },
+
+    /** [EN] The finger moves: no tap, no recovery. On the veil the same handler keeps the page behind from scrolling (`catchtouchmove`). [CN] 手指移动：没有 tap，也没有补回。在遮罩上同一个处理函数使后面的页面不滚动（`catchtouchmove`）。 */
+    cylOnTouchMove() {
+      if (this.cylTapRecovery) {
+        this.cylTapRecovery.move();
+      }
+    },
+
+    /** [EN] The system cancelled the touch. [CN] 系统取消了触摸。 */
+    cylOnTouchCancel() {
+      if (this.cylTapRecovery) {
+        this.cylTapRecovery.cancel();
+      }
+    },
   },
 });

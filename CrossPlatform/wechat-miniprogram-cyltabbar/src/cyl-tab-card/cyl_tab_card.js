@@ -1,7 +1,7 @@
 /**
- * [EN] The tab card (docs/Tab-Card.md): the popup of a long press on a tab and of "More". This module is its geometry and its colours, with
+ * [EN] The tab card (docs/Tab-Card.md): the card of a long press on a tab and of "More". This module is its geometry and its colours, with
  *      no `wx`, so a node test checks them against the `card` cases of docs/PlusButton-Symmetry-Cases.json. All lengths are px of the window.
- * [CN] 标签卡片（docs/Tab-Card.md）：长按 Tab 与「More」的弹出层。本模块是它的几何与颜色，不含 `wx`，因此 node 测试可以对照
+ * [CN] 标签卡片（docs/Tab-Card.md）：长按 Tab 与「More」的卡片。本模块是它的几何与颜色，不含 `wx`，因此 node 测试可以对照
  *      docs/PlusButton-Symmetry-Cases.json 的 `card` 用例检查。所有长度均为窗口的 px。
  */
 
@@ -13,14 +13,28 @@ const CARD = Object.freeze({
   gap: 10,
   rowPitch: 63.3,
   padding: 8.5,
+  // [EN] The doc's continuous-curve radius (not drawn here). [CN] 文档中连续曲线的圆角半径（此处不绘制）。
   maxRadius: 40,
+  // [EN] The radius drawn: CSS corners are circular arcs, so the Mini Program uses the circular 36 (the case file's radiusCircular). [CN] 实际绘制的圆角半径：CSS 圆角是圆弧，因此小程序使用圆形圆角的 36（用例文件的 radiusCircular）。
+  circularRadius: 36,
   topMargin: 8,
-  // [EN] The title: about 21.7 px at the standard text size (16 px of the WeChat font size setting). [CN] 标题：标准文字大小（微信字体大小设置的 16 px）下约 21.7 px。
-  titleSize: 21.7,
+  // [EN] The title: Title 2, 22 px with a line height of 28 at the standard text size (16 px of the WeChat font size setting). [CN] 标题：Title 2，标准文字大小（微信字体大小设置的 16 px）下为 22 px、行高 28。
+  titleSize: 22,
+  titleLine: 28,
   openMs: 200,
   closeMs: 150,
   openScale: 0.96,
 });
+
+/**
+ * [EN] The height of one row at a text size (the user's size over the standard): the title line plus 16 (8 above and 8 below), at least the
+ *      pitch of 63.3. The stylesheet draws exactly this (min-height 63.3, padding 8, a title line of 28 times the scale).
+ * [CN] 某一文字大小下一行的高度（用户文字大小相对标准的倍数）：标题行高加 16（上下各 8），不小于 63.3 的行距。样式表绘制的正是这个高度
+ *      （min-height 63.3、padding 8、标题行高为 28 乘以倍数）。
+ */
+function rowHeight(scale = 1) {
+  return Math.max(CARD.rowPitch, CARD.titleLine * scale + 16);
+}
 
 /**
  * [EN] Where the card goes. `controlRect` is the pressed control's frame in the window ({x, y, width, height}); the window and the safe area
@@ -38,7 +52,8 @@ function cardLayout({ windowWidth, windowHeight, safeLeft = 0, safeRight = 0, sa
   if (!count) {
     return null;
   }
-  const width = Math.min(CARD.maxWidth, windowWidth - safeLeft - safeRight - CARD.windowInset);
+  // [EN] Never below 0 (docs/Tab-Card.md, "Width"). [CN] 不会小于 0（docs/Tab-Card.md「Width」）。
+  const width = Math.max(0, Math.min(CARD.maxWidth, windowWidth - safeLeft - safeRight - CARD.windowInset));
   const centre = controlRect.x + controlRect.width / 2;
   const x = Math.min(Math.max(centre - width / 2, safeLeft + CARD.sideMargin), windowWidth - safeRight - CARD.sideMargin - width);
   const bottom = controlRect.y - CARD.gap;
@@ -57,7 +72,7 @@ function cardLayout({ windowWidth, windowHeight, safeLeft = 0, safeRight = 0, sa
     // [EN] False when there is no room at all (a bar at the top): no card opens. [CN] 完全没有空间（TabBar 在顶部）时为 false：不打开卡片。
     hasRoom: height > 0,
     scrolls: natural > maxHeight,
-    radius: Math.min(CARD.maxRadius, height / 2),
+    radius: Math.min(CARD.circularRadius, height / 2),
     // [EN] The bottom corner the open animation grows from, as the offset from the card's left edge: the right one when the middle of the control
     //      is right of the card's middle, else the left one (no bottom middle). [CN] 打开动画展开的下角，以距卡片左边缘的偏移表示：控件中点在卡片中线右侧时为右下角，
     //      否则为左下角（没有下边缘中点）。
@@ -82,7 +97,7 @@ function cardTheme({ isDark }) {
       border: '#38383a',
       text: '#ffffff',
       plus: '#1c1c1e',
-      rowIcon: '#9e9e9e',
+      rowIcon: '#a9a9aa',
       dot: '#0a84ff',
       veil: 'rgba(0, 0, 0, 0.76)',
       shadow: 'rgba(0, 0, 0, 0.18)',
@@ -94,7 +109,7 @@ function cardTheme({ isDark }) {
     border: '#c6c6c8',
     text: '#000000',
     plus: '#ffffff',
-    rowIcon: '#636363',
+    rowIcon: '#616161',
     dot: '#007aff',
     veil: 'rgba(255, 255, 255, 0.76)',
     shadow: 'rgba(0, 0, 0, 0.18)',
@@ -102,4 +117,4 @@ function cardTheme({ isDark }) {
   };
 }
 
-module.exports = { CARD, cardLayout, cardTheme };
+module.exports = { CARD, cardLayout, cardTheme, rowHeight };

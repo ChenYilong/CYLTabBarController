@@ -26,7 +26,7 @@ const props = (c, extra) => ({
   ...extra,
 })
 const length = (style, property) => Number(new RegExp(`(?:^|[ ;])${property}: (-?[\\d.]+)px`).exec(style)[1])
-const withRoom = CASES.filter((c) => c.frame[3] > 0)
+const withRoom = CASES.filter((c) => c.opens !== false)
 
 test('every case: the style places the card by left, width, max-height and a bottom 10 above the control', () => {
   const definition = cardLoad()

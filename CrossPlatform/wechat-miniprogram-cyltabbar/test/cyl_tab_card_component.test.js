@@ -34,7 +34,7 @@ test('every case of the shared table: the component places its card within 1 px'
   for (const c of CASES) {
     const card = cardMount(definition, { open: false })
     card.setData(props(c))
-    if (c.frame[3] === 0) {
+    if (c.opens === false) {
       // [EN] No room at all (a bar at the top): no card opens, and the owner is told so it can drop its open state. [CN] 完全没有空间（TabBar 在顶部）：不打开卡片，并通知所有者以便它放弃打开状态。
       assert.equal(card.data.mounted, false, c.name)
       assert.deepEqual(card.events.map((event) => event.name), ['close'], c.name)
@@ -47,7 +47,7 @@ test('every case of the shared table: the component places its card within 1 px'
     assert.match(card.data.cardStyle, /bottom: [\d.]+px/)
     assert.match(card.data.cardStyle, new RegExp(`width: ${f.width}px`))
     assert.doesNotMatch(card.data.cardStyle, /translateX\(-50%\)|left: 50%/, 'no centring rule')
-    assert.match(card.data.cardStyle, /border-radius: 40px/)
+    assert.match(card.data.cardStyle, /border-radius: 36px/)
   }
 })
 
@@ -158,7 +158,7 @@ test('the rules: veil above the page and below the bar, the card above the bar, 
   assert.equal(Number(declarations(css, '.cyl-card-surface')['z-index']), 101, 'over the bar')
   const surface = declarations(css, '.cyl-card-surface')
   assert.equal(surface.position, 'fixed')
-  assert.equal(surface['border-radius'], '40px')
+  assert.equal(surface['border-radius'], '36px')
   assert.equal(surface.border, undefined, 'the hairline takes no room: a border would be drawn 1 px wide in DevTools and make the card 1 px taller and 2 px narrower')
   assert.match(surface['box-shadow'], /^inset 0 0 0 0\.5px var\(--cyl-card-border\), /, 'a hairline of about 0.5, inside the edge')
   assert.equal(declarations(css, '.cyl-card-rows').padding, '8.5px 0', '8.5 px above the first and below the last row: the card is 17 + 63.3 x rows high')
@@ -184,4 +184,30 @@ test('the rules: veil above the page and below the bar, the card above the bar, 
   assert.match(animation, /@keyframes cyl-card-in[\s\S]*scale\(0\.96\)[\s\S]*scale\(1\)/)
   assert.match(animation, /cyl-card-in 200ms ease-out/)
   assert.match(animation, /cyl-card-out 150ms/)
+})
+
+test('at a large text size the frame states the card the screen shows: the rows are title line + 16 high, and a card taller than its room scrolls', () => {
+  const definition = cardLoad()
+  const base = { open: true, anchor: { x: 100, y: 215, width: 80, height: 48 }, items: rows(2) }
+  const metrics = { windowWidth: 390, windowHeight: 844, safeLeft: 0, safeRight: 0, safeTop: 47 }
+  const standard = cardMount(definition, { open: false })
+  standard.setData({ ...base, metrics })
+  assert.deepEqual([standard.data.frame.height, standard.data.frame.scrolls], [143.6, false], 'standard size: 17 + 2 x 63.3 fits the room of 150')
+  const large = cardMount(definition, { open: false })
+  large.setData({ ...base, metrics: { ...metrics, fontScale: 2 } })
+  assert.deepEqual([large.data.frame.height, large.data.frame.scrolls], [150, true], 'text size 2: the rows are 72 high, 161 does not fit the room of 150')
+  const roomy = cardMount(definition, { open: false })
+  roomy.setData({ ...base, anchor: { x: 100, y: 600, width: 80, height: 48 }, metrics: { ...metrics, fontScale: 2 } })
+  assert.deepEqual([roomy.data.frame.height, roomy.data.frame.scrolls, roomy.data.frame.y], [161, false, 429], 'with room the card is 161 high, as the screen draws it')
+})
+
+test('a row without enabled is enabled (docs/Tab-Card.md: the default is true); only false disables, and only an enabled row is chosen', () => {
+  const definition = cardLoad()
+  const card = cardMount(definition, { open: false })
+  const bare = { key: 'a', title: 'A', image: 'a.png', kind: 'normal', accessibilityLabel: 'A' }
+  card.setData(props(CASES[0], 3, { items: [bare, { ...bare, key: 'b', enabled: false }, { ...bare, key: 'c', enabled: true }] }))
+  assert.deepEqual(card.data.rows.map((entry) => entry.enabled), [true, false, true])
+  card.cylOnRow({ currentTarget: { dataset: { key: 'a' } } })
+  card.cylOnRow({ currentTarget: { dataset: { key: 'b' } } })
+  assert.deepEqual(card.events.filter((event) => event.name === 'choose').map((event) => event.detail.key), ['a'])
 })

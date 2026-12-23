@@ -30,15 +30,47 @@ function pushedPage() {
   return module.exports.cylPushedPage()
 }
 
-test('every page with a bar binds select, and the handler it names exists', () => {
-  const PAGES = [['pages/demo/index.wxml', 'pages/demo/index.js'], ['pages/pushed/index.wxml', 'utils/cyl_pushed_page.js'], ['pages/pushed/locked.wxml', 'utils/cyl_pushed_page.js']]
-  PAGES.forEach(([template, script]) => {
-    const bar = barOf(template)
-    assert.ok(bar, template)
-    const handler = bar.attrs['bind:select']
-    assert.ok(handler, `${template} binds select: a plus button with a page emits select, not plustap`)
-    assert.match(read(script), new RegExp(`\\b${handler}\\s*\\(`), `${template}: ${handler} exists in ${script}`)
+// [EN] Every example template with a cyl-tab-bar: the bar's id, its script, and the events it must bind (each handler must exist in the script).
+//      A bar that does not bind loginrequired must pass logged-in (without either, a login-required tab does nothing when tapped).
+// [CN] 每个带 cyl-tab-bar 的示例模板：TabBar 的 id、脚本，以及必须绑定的事件（处理函数必须存在于脚本中）。
+//      未绑定 loginrequired 的 TabBar 必须传 logged-in（两者皆无时，需要登录的 Tab 点击后没有任何反应）。
+const BARS = [
+  ['custom-tab-bar/index.wxml', 'cyl-tab-bar', 'custom-tab-bar/index.js', ['select', 'reselect', 'plustap', 'loginrequired', 'longpress', 'longpressitem']],
+  ['pages/demo/index.wxml', 'cyl-demo-tab-bar', 'pages/demo/index.js', ['select', 'reselect', 'plustap']],
+  ['pages/pushed/index.wxml', 'cyl-pushed-tab-bar', 'utils/cyl_pushed_page.js', ['select', 'reselect', 'plustap']],
+  ['pages/pushed/locked.wxml', 'cyl-pushed-tab-bar', 'utils/cyl_pushed_page.js', ['select', 'reselect', 'plustap']],
+  ['pages/glass/index.wxml', 'cyl-gallery-tab-bar', 'pages/glass/index.js', ['select']],
+  ['pages/remote-config/index.wxml', 'cyl-remote-tab-bar', 'pages/remote-config/index.js', ['select']],
+  ['pages/remote-config-skin/index.wxml', 'cyl-skin-tab-bar', 'pages/remote-config-skin/index.js', ['select']],
+]
+
+test('every example bar binds the events it needs, each handler exists, and a bar without loginrequired is logged in', () => {
+  BARS.forEach(([template, id, script, events]) => {
+    const bar = wxml.find(wxml.parse(read(template)), (node) => node.tag === 'cyl-tab-bar' && node.attrs.id === id)
+    assert.ok(bar, `${template} has the bar ${id}`)
+    events.forEach((event) => {
+      const handler = bar.attrs[`bind:${event}`]
+      assert.ok(handler, `${template} binds ${event}`)
+      assert.match(read(script), new RegExp(`\\b${handler}\\s*[(:]`), `${template}: ${handler} exists in ${script}`)
+    })
+    if (!events.includes('loginrequired')) {
+      assert.ok(bar.attrs['logged-in'], `${template} passes logged-in: a login-required tab would be dead`)
+    }
   })
+})
+
+test('every example template with a cyl-tab-bar is in the table above', () => {
+  const found = []
+  const walk = (dir) => fs.readdirSync(path.join(EXAMPLE, dir), { withFileTypes: true }).forEach((entry) => {
+    const relative = `${dir}/${entry.name}`.replace(/^\.\//, '')
+    if (entry.isDirectory()) {
+      if (entry.name !== 'miniprogram_npm' && entry.name !== 'node_modules') walk(relative)
+    } else if (entry.name.endsWith('.wxml') && /<cyl-tab-bar[\s>]/.test(read(relative))) {
+      found.push(relative)
+    }
+  })
+  walk('.')
+  assert.deepEqual(found.sort(), BARS.map((row) => row[0]).sort())
 })
 
 test('a tap on the plus button of a pushed page answers with its title; another tab does not', () => {
@@ -86,9 +118,11 @@ test('the UI test hides tabs that the example has, and checks that the More it r
   const hidden = /for \(const hidden of \[\[\], \[([^\]]*)\]\]\)/.exec(ui)
   assert.ok(hidden, 'the centring test loops over a pass with nothing hidden and one with a hidden tab')
   const ids = [...hidden[1].matchAll(/'([^']+)'/g)].map((match) => match[1])
-  assert.ok(ids.length >= 1)
+  // [EN] Exactly one tab: hiding more of the example's tabs leaves too few to fold, so the pass would find no More. [CN] 恰好一个 Tab：隐藏更多示例 Tab 会让剩余数量不足以折叠，该轮就不会出现 More。
+  assert.equal(ids.length, 1)
   const configuration = read('utils/cyl_demo_configuration.js')
   ids.forEach((id) => assert.match(configuration, new RegExp(`CYLTabBarItemIdentifier: '${id}'`), `${id} is a tab of the example: hiding another one changes nothing`))
   assert.match(ui, /slot\.isMore/, 'the test asserts the More before it measures')
+  assert.match(ui, /assert\.equal\(hasMore, hidden\.length > 0,/, 'More is there exactly when a tab is hidden, not compared with itself')
   assert.match(ui, /for \(const hidden of[^\n]*\n\s*await restore\(\);/, 'and puts the configuration back at the start of every pass')
 })

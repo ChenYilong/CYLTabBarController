@@ -153,7 +153,7 @@ test('tapping More opens the popup and changes no selection; tapping it again cl
 
 test('a long press on More is no long press of a tab: no card, no rows (see cyl_tab_bar_more_hold.test.js for its event)', (t) => {
   t.mock.timers.enable({ apis: ['setTimeout'] })
-  const b = bar(5, {})
+  const b = bar(5, {}, undefined, undefined, { defer: true })
   b.cylOnTouchStart({ currentTarget: { dataset: { key: moreKey(b) } } })
   t.mock.timers.tick(500)
   assert.deepEqual([b.data.cylMoreOpen, b.data.cylPressOpen, b.cylQueryQueue.length], [false, false, 0])
@@ -270,4 +270,13 @@ test('every slot is flex 1 and none has its own width or flex (the plus slot, Mo
     const b = bar(n, {})
     assert.ok(b.data.cylSlots.every((slot) => !slot.itemStyle), `no slot has an inline style, n ${n}`)
   }
+})
+
+test('a selection by the app does not close an open card (docs/Tab-Card.md, "Behavior")', () => {
+  const b = cylMount(cylLoad(), configuration(5, {}), undefined, { defer: true })
+  tap(b, moreKey(b))
+  b.flushQueries()
+  assert.equal(b.data.cylMoreOpen, true)
+  b.cylSelectIdentifier('t1')
+  assert.equal(b.data.cylMoreOpen, true, 'the card stays')
 })
