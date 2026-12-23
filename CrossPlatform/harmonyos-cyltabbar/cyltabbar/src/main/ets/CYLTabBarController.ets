@@ -454,8 +454,10 @@ export struct CYLTabBarController {
    */
   @Prop @Watch('cylReportBottomOverlayInset') drawsPagesUnderTabBar: boolean = false;
   /**
-   * [EN] The bar tint: over the FlatDesign blur, and the fill of the Liquid Glass capsule (it wins over the default and the clearer tint); undefined (default) for none.
-   * [CN] 着色：FlatDesign 模糊之上的着色，也是液态玻璃胶囊的填充（优先于默认值与更清透的着色）；undefined（默认）表示不着色。
+   * [EN] The bar tint: the fill of the Liquid Glass capsule (it wins over the default and the clearer tint), and the colour of the FlatDesign bar in place of its blur; undefined (default) for none.
+   *      A FlatDesign bar paints it twice, on the bar's container and on the row in it, so a translucent tint covers more than its own alpha says (#17203ACC: 17.2 % instead of 9.0 %); an opaque tint looks the same.
+   * [CN] TabBar 的着色：液态玻璃胶囊的填充（优先于默认值与更清透的着色），以及 FlatDesign TabBar 的颜色（代替其模糊）；undefined（默认）表示不着色。
+   *      FlatDesign TabBar 绘制它两次：在 TabBar 的容器上和其中的 Row 上，因此半透明着色的覆盖程度高于其自身的 alpha（#17203ACC：17.2 %，而不是 9.0 %）；不透明的着色看起来相同。
    */
   @Prop barTintColor: ResourceColor | undefined = undefined;
   /**
