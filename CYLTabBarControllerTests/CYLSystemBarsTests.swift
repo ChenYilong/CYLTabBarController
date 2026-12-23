@@ -492,13 +492,45 @@ final class CYLReplacedTabsTests: XCTestCase {
             let controller = CYLTabBarController(configuration: [
                 CYLTabBarControllerContext: "cyl-replaced-tabs-\(style)",
                 CYLTabBarControllerTabBarItemsAttributes: [tab("home"), tab("me")],
-                CYLTabBarControllerPageResolver: resolver,
+                CYLTabBarControllerPageResolver: resolver as AnyObject,
             ])
             show(controller)
             let home = controller.viewControllers?.first
             controller.reloadTabBarItems(withAttributes: [tab("web"), tab("home")])
             check(controller, items: 2, selected: 1, style)
             XCTAssertTrue(controller.selectedViewController === home, style)
+        }
+    }
+
+    /// [EN] An asynchronous page arriving for the selected tab takes its place: the tab stays selected, the bar stays, and
+    ///      the selection is reported as for one replaced page, once per source.
+    /// [CN] 异步页面到达选中的 Tab 后取代占位：该 Tab 保持选中，TabBar 不变，选中项的上报与替换一个页面时相同，每个来源一次。
+    func testAPageArrivingForTheSelectedTabKeepsTheBar() {
+        eachStyle { style in
+            let identifiers = (0..<3).map { "cyl-arriving-\(style)-\($0)" }
+            var deliver: ((UIViewController?) -> Void)?
+            for identifier in identifiers.prefix(2) {
+                CYLTabBarPageRegistry.shared.register({ _, _ in UIViewController() }, forPageIdentifier: identifier)
+            }
+            CYLTabBarPageRegistry.shared.register(asyncFactory: { _, completion in
+                deliver = completion
+                return nil
+            }, forPageIdentifier: identifiers[2])
+            let items = identifiers.map { [CYLTabBarItemPageIdentifier: $0, CYLTabBarItemTitle: $0] as [String: Any] }
+            let controller = CYLTabBarController(configuration: [CYLTabBarControllerTabBarItemsAttributes: items])
+            show(controller)
+            controller.selectedIndex = 2
+            spin(controller)
+            recorder = CYLReplacedTabsRecorder()
+            controller.delegate = recorder
+            let page = UIViewController()
+            XCTAssertNotNil(deliver, style)
+            deliver?(page)
+            spin(controller)
+            check(controller, items: 3, selected: 2, style)
+            XCTAssertTrue(controller.selectedViewController === page, style)
+            XCTAssertLessThanOrEqual(recorder.selections, style == "classic" ? 1 : 2, style)
+            XCTAssertEqual(recorder.animatorRequests, 0, style)
         }
     }
 

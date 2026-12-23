@@ -405,7 +405,12 @@ open class CYLTabBarController: UITabBarController, CYLTabBarControllerDelegate,
     ///      不会先显示其他页面。
     func cylSelectInUIKitBeforeHandOver(_ index: Int, of count: Int) {
         cylHandToUIKit((0..<count).map { _ in UIViewController() })
+        // [EN] No delegate meanwhile: iOS 17.5 asks it for an animator for this selection, which is not a transition on
+        //      screen. [CN] 期间不设 delegate：iOS 17.5 会为这次选中向它请求转场动画，而这并非屏幕上的切换。
+        let delegate = super.delegate
+        super.delegate = nil
         cylWithoutSelectionReports { super.selectedIndex = index }
+        super.delegate = delegate
     }
 
     func cylHandToUIKit(_ tabs: [UIViewController]?) {
@@ -413,7 +418,10 @@ open class CYLTabBarController: UITabBarController, CYLTabBarControllerDelegate,
     }
 
     open override var selectedViewController: UIViewController? {
-        get { storedSelectedViewController }
+        // [EN] While UIKit takes tabs it reads this too (seen on iOS 17.5): the library's old page is not in UIKit's
+        //      list then, and UIKit would pick the first tab. [CN] UIKit 接收 Tab 时也会读取它（iOS 17.5 上出现）：此时库里的
+        //      旧页面不在 UIKit 的列表中，UIKit 会选中第一个 Tab。
+        get { isHandingTabsToUIKit ? super.selectedViewController : storedSelectedViewController }
         set { cylSetSelectedViewController(newValue) }
     }
 
