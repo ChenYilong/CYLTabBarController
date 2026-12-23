@@ -851,11 +851,15 @@ open class CYLTabBarController(val activity: FragmentActivity) {
         }
 
     /**
-     * [EN] The key of the stored order, by default `cyl.tabOrder.` and the class name. Controllers of one class need their own keys.
-     *      Null or empty: the library stores nothing and the app saves what the callback gives.
-     * [CN] 存储顺序的键，默认为 `cyl.tabOrder.` 加类名。同一类的多个控制器需要各自的键。null 或空：库不存储，由 App 保存回调给出的顺序。
+     * [EN] The key of the stored order, by default `cyl.tabOrder.` and the class name; a minified app keeps the names of its subclasses
+     *      (the library's consumer rule). Controllers of one class need their own keys, and an anonymous subclass should set a fixed
+     *      one. Null or empty: the library stores nothing and the app saves what the callback gives.
+     * [CN] 存储顺序的键，默认为 `cyl.tabOrder.` 加类名；混淆后的 App 保留其子类的类名（库自带 consumer 规则）。同一类的多个控制器需要各自的键，
+     *      匿名子类应设置固定的键。null 或空：库不存储，由 App 保存回调给出的顺序。
      */
-    var cyl_tabOrderStorageKey: String? = "cyl.tabOrder." + javaClass.simpleName
+    var cyl_tabOrderStorageKey: String? = "cyl.tabOrder." +
+        // [EN] The library's own class is spelled out, as R8 may rename it. [CN] 库自身的类名直接写出，因为 R8 可能重命名它。
+        if (javaClass == CYLTabBarController::class.java) "CYLTabBarController" else javaClass.simpleName.ifEmpty { javaClass.name.substringAfterLast('.') }
         set(value) {
             if (field == value) return
             field = value
