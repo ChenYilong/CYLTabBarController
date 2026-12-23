@@ -121,17 +121,16 @@ test('the card has no pixel at all when there is nothing to show: no rows is no 
   assert.equal(cardLayout({ windowWidth: 390, windowHeight: 844, controlRect: { x: 0, y: 700, width: 78, height: 48 }, rows: 0 }), null)
 })
 
-test('the theme: the card\'s own fill and text, the veil of the style\'s background, glass only on liquidGlass', () => {
+test('the theme: the card\'s own fill and text, the veil black or white, an opaque card in every style', () => {
   const light = cardTheme({ styleType: 'default', isDark: false })
   const dark = cardTheme({ styleType: 'default', isDark: true })
   assert.equal(light.veil, 'rgba(255, 255, 255, 0.76)')
-  assert.equal(dark.veil, 'rgba(28, 28, 30, 0.76)')
+  assert.equal(dark.veil, 'rgba(0, 0, 0, 0.76)')
   assert.notEqual(light.fill, dark.fill)
   assert.notEqual(light.text, dark.text)
-  assert.equal(light.glass, false)
-  assert.equal(cardTheme({ styleType: 'flatDesign', isDark: false }).glass, false)
-  assert.equal(cardTheme({ styleType: 'liquidGlass', isDark: false }).glass, true)
-  assert.equal(cardTheme({ styleType: 'liquidGlass', isDark: true }).glass, true)
+  assert.equal('glass' in light, false, 'no glass surface')
+  assert.deepEqual(cardTheme({ styleType: 'liquidGlass', isDark: false }), light, 'Liquid Glass has the same opaque card')
+  assert.deepEqual(cardTheme({ styleType: 'flatDesign', isDark: true }), dark, 'and FlatDesign')
   for (const theme of [light, dark]) {
     assert.match(theme.dot, /^#[0-9a-f]{6}$/i)
     assert.notEqual(theme.text, theme.fill, 'text can be read on its own fill')

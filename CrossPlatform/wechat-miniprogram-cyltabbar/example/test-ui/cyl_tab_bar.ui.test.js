@@ -1156,18 +1156,35 @@ test('the plus button is at the bar centre within 1 px, also with long titles an
     });
     bar.setData({ configuration });
   });
-  for (const hidden of [[], ['CYLDiscoverViewController']]) {
+  // [EN] The example's own configuration, put back before each pass: the long titles of one pass must not reach the next. [CN] 示例自己的配置，每一轮之前恢复：一轮的长标题不能带到下一轮。
+  const original = await miniProgram.evaluate(() => {
+    const pages = getCurrentPages();
+    return JSON.stringify(pages[pages.length - 1].getTabBar().selectComponent('#cyl-tab-bar').data.configuration);
+  });
+  const restore = () => miniProgram.evaluate((json) => {
+    const pages = getCurrentPages();
+    pages[pages.length - 1].getTabBar().selectComponent('#cyl-tab-bar').setData({ configuration: JSON.parse(json) });
+  }, original);
+  // [EN] The example has 4 tabs and a plus button: no More. Hiding the real tab 'city' leaves 3, and the fold gives home, the plus button and More. [CN] 示例有 4 个 Tab 和 PlusButton：没有 More。隐藏真实存在的 Tab 'city' 后剩 3 个，折叠后为 home、PlusButton 与 More。
+  for (const hidden of [[], ['city']]) {
+    await restore();
     await miniProgram.evaluate((identifiers) => {
       const pages = getCurrentPages();
       pages[pages.length - 1].getTabBar().selectComponent('#cyl-tab-bar').cylSetHiddenIdentifiers(identifiers);
     }, hidden);
     await cylSleep(CYL_SETTLE_MS);
+    const hasMore = await miniProgram.evaluate(() => {
+      const pages = getCurrentPages();
+      return pages[pages.length - 1].getTabBar().selectComponent('#cyl-tab-bar').data.cylSlots.some((slot) => slot.isMore);
+    });
+    assert.equal(hasMore, hidden.length > 0, `the bar has a More exactly when a tab is hidden (hidden ${hidden})`);
     const plain = await measure();
     assert.ok(plain.offset <= 1 && plain.spread <= 1, `centred with the example's titles, hidden ${hidden}: ${JSON.stringify(plain)}`);
     await longTitles();
     const long = await measure();
     assert.ok(long.offset <= 1 && long.spread <= 1, `centred with long titles, hidden ${hidden}: ${JSON.stringify(long)}`);
   }
+  await restore();
   await miniProgram.reLaunch('/pages/home/index');
   await cylSleep(CYL_SETTLE_MS * 2);
 });

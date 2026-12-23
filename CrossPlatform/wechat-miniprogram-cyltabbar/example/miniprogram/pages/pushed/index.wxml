@@ -3,7 +3,7 @@
   <text wx:if="{{note}}" class="cyl-pushed-note" aria-hidden="true">{{note}}</text>
   <!-- [EN] The tab bar controller iOS pushes from Message. [CN] iOS 从消息页 push 的 TabBarController。 -->
   <view wx:if="{{bar}}" class="cyl-pushed-frame" catchtap="">
-    <cyl-tab-bar id="cyl-pushed-tab-bar" configuration="{{configuration}}" symbols-by-theme="{{symbolsByTheme}}" selected-identifier="home" bind:plustap="cyl_plusTap" />
+    <cyl-tab-bar id="cyl-pushed-tab-bar" configuration="{{configuration}}" symbols-by-theme="{{symbolsByTheme}}" selected-identifier="home" bind:select="cyl_select" bind:plustap="cyl_plusTap" />
     <view wx:if="{{bar === 'close'}}" id="cyl-pushed-close" class="cyl-pushed-close" style="background-color: {{closeColor}};" catchtap="cyl_tapClose" aria-role="button" aria-label="{{texts.close}}"><text aria-hidden="true">✕</text></view>
   </view>
 </view>

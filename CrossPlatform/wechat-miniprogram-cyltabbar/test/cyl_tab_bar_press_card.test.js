@@ -1,13 +1,13 @@
 /**
  * [EN] The long press card (docs/Tab-Card.md, "Proposed API" and "Behavior"): a tab, or the plus button, with `longPressItems` in the configuration
  *      opens the same `cyl-tab-card` as More after its `longpress` event, which fires first and unchanged. Without items (none, an empty list, a
- *      bad list) nothing else happens. The lift of that press selects nothing; a chosen row closes the card and then emits `cardselect` with the
+ *      bad list) nothing else happens. The lift of that press selects nothing; a chosen row closes the card and then emits `longpressitem` with the
  *      tab's index and identifier and the item's identifier; the card closes on the veil, a tap on any item (More included), the page going away,
  *      a resize and a hidden bar; a touch held on another item while it is open is no second long press; More and this card never show together.
  *      Run: `npm test`.
  * [CN] 长按卡片（docs/Tab-Card.md「Proposed API」「Behavior」）：配置中带 `longPressItems` 的 Tab 或 PlusButton，在其 `longpress` 事件（先于卡片且保持不变）之后
  *      打开与 More 相同的 `cyl-tab-card`。没有内容（没有、空列表、无效列表）时不发生其他事。这次长按的抬起不选中任何项；选择某行后关闭卡片，再发出带 Tab 的
- *      index 与 identifier 以及该项 identifier 的 `cardselect`；点击遮罩、点击任意项（含 More）、页面离开、尺寸变化、TabBar 隐藏时卡片关闭；卡片打开时在其他项上
+ *      index 与 identifier 以及该项 identifier 的 `longpressitem`；点击遮罩、点击任意项（含 More）、页面离开、尺寸变化、TabBar 隐藏时卡片关闭；卡片打开时在其他项上
  *      按住不算第二次长按；More 与本卡片不会同时显示。运行：`npm test`。
  */
 const test = require('node:test')
@@ -45,7 +45,7 @@ test('without longPressItems a long press only emits the event; the lift selects
 
 test('an empty list, a non-list and entries without a title show no card; the event still fires', (t) => {
   t.mock.timers.enable({ apis: ['setTimeout'] })
-  for (const value of [[], null, 'rows', 7, { title: 'x' }, [null, { identifier: 'x' }, { title: '' }, 'text']]) {
+  for (const value of [[], null, 'rows', 7, { title: 'x' }, [null, { identifier: 'x' }, { title: 5 }, 'text']]) {
     const b = withItems(4, null, { t1: value })
     holdAndLift(t, b, 't1')
     assert.equal(b.data.cylPressOpen, false, JSON.stringify(value))
@@ -65,7 +65,7 @@ test('items open the card on the pressed tab only, after the longpress event', (
   assert.equal(b.data.cylPressOpen, true)
   assert.equal(b.data.cylCardSource, 'press')
   assert.deepEqual(b.data.cylCardAnchor, { x: 195, y: 776, width: 97.5, height: 48 }, 'the frame of the pressed tab')
-  assert.deepEqual(b.data.cylCardMetrics, { windowWidth: 390, windowHeight: 844, safeLeft: 0, safeRight: 0, safeTop: 47 })
+  assert.deepEqual(b.data.cylCardMetrics, { windowWidth: 390, windowHeight: 844, safeLeft: 0, safeRight: 0, safeTop: 47, fontScale: 1 })
   assert.equal(b.data.cylCardRtl, false)
   assert.deepEqual(b.data.cylPressRows.map((row) => [row.title, row.kind, row.enabled, row.showsUnreadDot, row.checked, row.identifier]), [
     ['First item', 'normal', true, false, false, 'first'], ['Second item', 'normal', true, true, false, 'second'], ['New item', 'create', true, false, false, 'new'],
@@ -123,7 +123,7 @@ test('the plus button long press opens the card on the button, with the event de
   assert.deepEqual(b.data.cylCardAnchor, { x: 155, y: 756, width: 80, height: 60 }, 'the plus button\'s own frame')
 })
 
-test('choosing a row closes the card, then reports `cardselect` once; a disabled row does nothing', (t) => {
+test('choosing a row closes the card, then reports `longpressitem` once; a disabled row does nothing', (t) => {
   t.mock.timers.enable({ apis: ['setTimeout'] })
   const b = withItems(4, null, { t1: [{ identifier: 'a', title: 'A' }, { identifier: 'off', title: 'Off', enabled: false }] })
   holdAndLift(t, b, 't1')
@@ -137,13 +137,13 @@ test('choosing a row closes the card, then reports `cardselect` once; a disabled
   assert.equal(b.data.cylPressOpen, false, 'the card is closed at once')
   assert.deepEqual(names(b), ['longpress'], 'the choice is reported once the card is gone (the card says so: closed)')
   b.cylOnCardClosed()
-  assert.deepEqual(names(b), ['longpress', 'cardselect'])
+  assert.deepEqual(names(b), ['longpress', 'longpressitem'])
   const detail = b.events[1].detail
   assert.deepEqual([detail.index, detail.identifier, detail.itemIdentifier, detail.isPlusButton], [1, 't1', 'a', false])
   assert.equal(b.data.selectedIdentifier, 't0', 'a row of this card is no tab: no select')
   choose(b, first.key)
   t.mock.timers.tick(10)
-  assert.equal(names(b).filter((name) => name === 'cardselect').length, 1, 'once')
+  assert.equal(names(b).filter((name) => name === 'longpressitem').length, 1, 'once')
 })
 
 test('a choice on the plus button reports the plus button', (t) => {
@@ -153,7 +153,7 @@ test('a choice on the plus button reports the plus button', (t) => {
   choose(b, b.data.cylPressRows[0].key)
   t.mock.timers.tick(10)
   const detail = b.events[b.events.length - 1].detail
-  assert.deepEqual([b.events[b.events.length - 1].name, detail.identifier, detail.itemIdentifier, detail.isPlusButton], ['cardselect', 'plus', 'first', true])
+  assert.deepEqual([b.events[b.events.length - 1].name, detail.identifier, detail.itemIdentifier, detail.isPlusButton], ['longpressitem', 'plus', 'first', true])
 })
 
 test('the card closes on the veil, a tap on any item, the page going away, a resize and a hidden bar', (t) => {

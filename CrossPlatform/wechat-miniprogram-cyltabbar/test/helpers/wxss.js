@@ -5,7 +5,7 @@
 const fs = require('node:fs')
 
 function rules(file) {
-  const css = fs.readFileSync(file, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')
+  const css = fs.readFileSync(file, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/@import[^;]*;/g, '')
   const out = []
   const pattern = /([^{}@][^{}]*)\{([^{}]*)\}/g
   let match

@@ -27,7 +27,7 @@ test('a tap on More measures the More slot and the window, and hands them to the
   tap(b, moreKey(b))
   assert.equal(b.data.cylMoreOpen, true)
   assert.deepEqual(b.data.cylCardAnchor, { x: 312, y: 776, width: 78, height: 48 })
-  assert.deepEqual(b.data.cylCardMetrics, { windowWidth: 390, windowHeight: 844, safeLeft: 0, safeRight: 0, safeTop: 47 })
+  assert.deepEqual(b.data.cylCardMetrics, { windowWidth: 390, windowHeight: 844, safeLeft: 0, safeRight: 0, safeTop: 47, fontScale: 1 })
   assert.equal(b.data.cylCardRtl, false)
   assert.equal('cylMoreStyle' in b.data, false, 'nothing anchors on the bar height any more')
 })
@@ -46,12 +46,12 @@ test('the safe area comes from the window info, a notch on both sides included',
   global.wx.getWindowInfo = () => ({ windowWidth: 844, windowHeight: 390, safeArea: { left: 47, right: 797, top: 0, bottom: 390 } })
   const b = cylMount(definition, configuration(5, {}))
   tap(b, moreKey(b))
-  assert.deepEqual(b.data.cylCardMetrics, { windowWidth: 844, windowHeight: 390, safeLeft: 47, safeRight: 47, safeTop: 0 })
+  assert.deepEqual(b.data.cylCardMetrics, { windowWidth: 844, windowHeight: 390, safeLeft: 47, safeRight: 47, safeTop: 0, fontScale: 1 })
   delete global.wx.getWindowInfo
   const old = cylMount(definition, configuration(5, {}))
   global.wx.getSystemInfoSync = () => ({ theme: 'light', windowWidth: 375, windowHeight: 667 })
   tap(old, moreKey(old))
-  assert.deepEqual(old.data.cylCardMetrics, { windowWidth: 375, windowHeight: 667, safeLeft: 0, safeRight: 0, safeTop: 0 }, 'without getWindowInfo and a safe area')
+  assert.deepEqual(old.data.cylCardMetrics, { windowWidth: 375, windowHeight: 667, safeLeft: 0, safeRight: 0, safeTop: 0, fontScale: 1 }, 'without getWindowInfo and a safe area')
 })
 
 test('with the real card behind the bar, the case "moreAtRightEdge" of the shared table comes out', () => {
@@ -161,7 +161,7 @@ test('the skins: a tab\'s own title colour (Ocean, Dark) never reaches the card;
     const drawn = card.data.themeStyle + card.data.veilStyle + JSON.stringify(card.data.rows)
     assert.doesNotMatch(drawn, new RegExp(`${skin.title}|${skin.bar}`, 'i'), `the card of the ${skin.bar} skin has its own colours`)
     assert.doesNotMatch(card.data.themeStyle.match(/--cyl-card-text: #\w+/)[0], new RegExp(skin.selected, 'i'), 'the text is not the skin\'s selected title colour (white on the card\'s white)')
-    assert.match(card.data.themeStyle, /--cyl-card-text: #(1c1c1e|f2f2f7)/, 'the style\'s primary text colour on its own fill')
+    assert.match(card.data.themeStyle, /--cyl-card-text: #(000000|ffffff)/, 'the style\'s primary text colour on its own fill')
   }
 })
 
@@ -175,7 +175,7 @@ test('the template: the card is wired to the bar, with the old popup and mask go
   assert.equal(card.attrs.metrics, '{{cylCardMetrics}}')
   assert.equal(card.attrs.rtl, '{{cylCardRtl}}')
   assert.equal(card.attrs['is-dark'], '{{cylIsDark}}')
-  assert.equal(card.attrs['style-type'], '{{cylStyleType}}')
+  assert.equal('style-type' in card.attrs, false, 'the card is the same in every style')
   assert.equal(card.attrs['bind:choose'], 'cylOnCardChoose')
   assert.equal(card.attrs['bind:close'], 'cylCloseMore')
   assert.equal(wxml.find(tree, (node) => /cyl-more-(mask|panel|row)/.test(node.attrs.class || '')), null)

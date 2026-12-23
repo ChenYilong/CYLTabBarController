@@ -24,12 +24,26 @@
   color: var(--cyl-card-text);
   background-color: var(--cyl-card-fill);
   border-radius: 40px;
-  box-shadow: inset 0 0 0 0.5px var(--cyl-card-border), 0 4px 10px var(--cyl-card-shadow);
+  box-shadow: inset 0 0 0 0.5px var(--cyl-card-border), 0 4px 20px var(--cyl-card-shadow);
 }
 
-.cyl-card-glass {
-  backdrop-filter: blur(20px) saturate(180%);
-  -webkit-backdrop-filter: blur(20px) saturate(180%);
+/*
+ * [EN] The card is opaque in every style. The frosted recipe of the Liquid Glass card is kept for a later release: the fill at alpha 0.78 under
+ *      `backdrop-filter: blur(15px) saturate(180%)` (and the prefixed form).
+ * [CN] 卡片在所有样式下都不透明。液态玻璃卡片的毛玻璃配方保留给以后的版本：透明度 0.78 的底色，加 `backdrop-filter: blur(15px) saturate(180%)`（及带前缀的写法）。
+ */
+
+/* [EN] The reader's Close button: absolutely placed and clipped to one pixel, so it takes no room and no finger, and is not hidden from a screen reader. [CN] 读屏的关闭按钮：绝对定位并裁剪为 1 像素，因此不占空间、不会被手指点中，也不会对读屏隐藏。 */
+.cyl-card-close {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
 }
 
 .cyl-card-scroll {
@@ -49,6 +63,7 @@
   align-items: center;
   box-sizing: border-box;
   min-height: 63.3px;
+  padding-block: 8px;
   padding-inline-start: 23px;
   padding-inline-end: 24.5px;
 }
@@ -58,7 +73,7 @@
 }
 
 .cyl-card-row-pressed {
-  background-color: rgba(120, 120, 128, 0.16);
+  background-color: var(--cyl-card-pressed);
 }
 
 .cyl-card-row-disabled {
@@ -117,10 +132,10 @@
 .cyl-card-title {
   flex: 1;
   min-width: 0;
-  margin-inline-start: 16px;
+  margin-inline-start: 14.5px;
   overflow: hidden;
-  font-size: 17px;
-  line-height: 22px;
+  font-size: var(--cyl-card-title-size, 21.7px);
+  line-height: 1.25;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -152,12 +167,12 @@
   left: 2px;
   width: 4px;
   height: 8.5px;
-  border-right: 2px solid var(--cyl-card-dot);
-  border-bottom: 2px solid var(--cyl-card-dot);
+  border-right: 2px solid var(--cyl-card-text);
+  border-bottom: 2px solid var(--cyl-card-text);
   transform: rotate(45deg);
 }
 
-/* [EN] Motion: open scales from 0.96 and fades in over 200 ms ease-out from the corner nearest the control (transform-origin is set by the component); close fades over 150 ms. [CN] 动画：打开时从 0.96 缩放并在 200 ms 内以 ease-out 淡入，起点为离控件最近的角（transform-origin 由组件设置）；关闭时 150 ms 淡出。 */
+/* [EN] Motion: open scales from 0.96 and fades in over 200 ms ease-out from a bottom corner (the right one when the control is right of the card's middle, else the left) (transform-origin is set by the component); close fades over 150 ms. [CN] 动画：打开时从 0.96 缩放并在 200 ms 内以 ease-out 淡入，起点为离控件最近的角（transform-origin 由组件设置）；关闭时 150 ms 淡出。 */
 @keyframes cyl-card-in {
   from {
     opacity: 0;
@@ -166,6 +181,15 @@
   to {
     opacity: 1;
     transform: scale(1);
+  }
+}
+
+@keyframes cyl-card-veil-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
   }
 }
 
@@ -188,7 +212,7 @@
 }
 
 .cyl-card-veil-in {
-  animation: cyl-card-out 200ms ease-out reverse both;
+  animation: cyl-card-veil-in 200ms ease-out both;
 }
 
 .cyl-card-veil-out {

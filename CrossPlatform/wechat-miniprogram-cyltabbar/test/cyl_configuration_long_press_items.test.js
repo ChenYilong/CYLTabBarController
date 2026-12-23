@@ -38,7 +38,7 @@ test('a tab without the key, and the plus button, have a list too: empty without
 })
 
 test('what is not a list, and entries without a title, leave nothing', () => {
-  for (const value of [null, 'rows', 7, {}, { title: 'x' }, [null, 'x', 3, { identifier: 'x' }, { title: '' }, { title: 5 }]]) {
+  for (const value of [null, 'rows', 7, {}, { title: 'x' }, [null, 'x', 3, { identifier: 'x' }, { title: 5 }]]) {
     assert.deepEqual(read(value).items[0].longPressItems, [], JSON.stringify(value))
   }
   assert.equal(read([{ title: 'A', kind: 'other' }]).items[0].longPressItems[0].kind, 'normal', 'an unknown kind is normal')
@@ -50,4 +50,23 @@ test('a list the base library hands over as an index-keyed object is read as the
   assert.deepEqual(model.items[0].longPressItems.map((item) => [item.identifier, item.kind]), [['one', 'normal'], ['two', 'create']])
   assert.deepEqual(model.plusButton.longPressItems.map((item) => item.identifier), ['p'])
   assert.deepEqual(read({ a: { title: 'x' } }).items[0].longPressItems, [], 'an object with other keys is no list')
+})
+
+test('the key is `CYLTabBarItemLongPressItems` on a tab and on the plus button; `longPressItems` stays an alias and the key wins when both are set', () => {
+  const model = cylReadConfiguration({
+    CYLTabBarControllerTabBarItemsAttributes: [
+      { CYLTabBarItemIdentifier: 'a', CYLTabBarItemTitle: 'A', CYLTabBarItemLongPressItems: [{ identifier: 'key', title: 'Key' }] },
+      { CYLTabBarItemIdentifier: 'b', CYLTabBarItemTitle: 'B', longPressItems: [{ identifier: 'alias', title: 'Alias' }] },
+      { CYLTabBarItemIdentifier: 'c', CYLTabBarItemTitle: 'C', CYLTabBarItemLongPressItems: [{ identifier: 'key', title: 'Key' }], longPressItems: [{ identifier: 'alias', title: 'Alias' }] },
+      { CYLTabBarItemIdentifier: 'd', CYLTabBarItemTitle: 'D', CYLTabBarItemLongPressItems: 'bad', longPressItems: [{ identifier: 'alias', title: 'Alias' }] },
+    ],
+    CYLTabBarControllerPlusButton: { CYLTabBarItemIdentifier: 'plus', CYLTabBarItemTitle: 'Post', CYLTabBarItemLongPressItems: [{ identifier: 'p', title: 'P' }] },
+  })
+  assert.deepEqual(model.items.map((item) => item.longPressItems.map((row) => row.identifier)), [['key'], ['alias'], ['key'], []])
+  assert.deepEqual(model.plusButton.longPressItems.map((row) => row.identifier), ['p'])
+})
+
+test('a row whose title is an empty string is kept (the title only has to be a string); a title that is no string leaves no row', () => {
+  const rows = read([{ identifier: 'blank', title: '' }, { identifier: 'no' }, { identifier: 'num', title: 5 }, { identifier: 'ok', title: 'Ok' }]).items[0].longPressItems
+  assert.deepEqual(rows.map((row) => [row.identifier, row.title]), [['blank', ''], ['ok', 'Ok']])
 })

@@ -23,6 +23,6 @@
   bind:plustap="cyl_onPlusTap"
   bind:loginrequired="cyl_onLoginRequired"
   bind:longpress="cylOnLongPress"
-  bind:cardselect="cylOnCardSelect"
+  bind:longpressitem="cylOnLongPressItem"
 />
 </view>

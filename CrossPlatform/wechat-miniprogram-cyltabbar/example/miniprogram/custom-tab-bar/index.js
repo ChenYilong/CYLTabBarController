@@ -35,7 +35,7 @@ Component({
       // [EN] The configuration's table plus the Objective-C example's tab titles in the example's language.
       // [CN] 配置的本地化表，加上示例语言的 Objective-C 示例 Tab 标题。
       const titles = {};
-      ['Home', 'Refresh', 'Nearby', 'Messages', 'Me', 'Post', 'First item', 'Second item', 'New item'].forEach((title) => {
+      ['Home', 'Refresh', 'Nearby', 'Messages', 'Me', 'Post', 'More', 'Close', 'First item', 'Second item', 'New item'].forEach((title) => {
         titles[title] = t(title);
       });
       this.setData({ strings: { ...cylConfigurationTable(), ...titles }, rtl: cylIsRightToLeft() });
@@ -183,7 +183,18 @@ Component({
       } else {
         this.cyl_markBadge(event.detail.identifier);
       }
-      wx.switchTab({ url: `/${cylPagePath(event.detail.pageIdentifier)}` });
+      this.cyl_switchTab(event.detail.pageIdentifier);
+    },
+
+    /**
+     * [EN] Opens the tab's page. WeChat refuses a page that is not in `tabBar.list` (it holds at most 5 pages): the error is shown, not lost.
+     * [CN] 打开 Tab 的页面。WeChat 会拒绝不在 `tabBar.list` 中的页面（它最多容纳 5 个页面）：错误会显示出来，而不是被吞掉。
+     */
+    cyl_switchTab(pageIdentifier) {
+      wx.switchTab({
+        url: `/${cylPagePath(pageIdentifier)}`,
+        fail: (error) => wx.showToast({ title: String((error && error.errMsg) || error), icon: 'none' }),
+      });
     },
 
     /**
@@ -231,8 +242,8 @@ Component({
 
     /**
      * [EN] The long press card of the Home switch "Long press on tabs" (docs/Tab-Card.md): every tab and the plus button get the same generic rows,
-     *      one with a dot and a "create" row, as `longPressItems`. The titles are keys of the `strings` table (set in `attached`).
-     * [CN] 首页开关「长按 Tab」的长按卡片（docs/Tab-Card.md）：每个 Tab 和 PlusButton 都以 `longPressItems` 得到相同的通用行，其中一行带圆点，另有一行 create。
+     *      one with a dot and a "create" row, as `CYLTabBarItemLongPressItems`. The titles are keys of the `strings` table (set in `attached`).
+     * [CN] 首页开关「长按 Tab」的长按卡片（docs/Tab-Card.md）：每个 Tab 和 PlusButton 都以 `CYLTabBarItemLongPressItems` 得到相同的通用行，其中一行带圆点，另有一行 create。
      *      标题是 `strings` 表的键（在 `attached` 中设置）。
      */
     cylWithLongPressItems(configuration, state) {
@@ -247,16 +258,16 @@ Component({
       const plus = configuration.CYLTabBarControllerPlusButton;
       return {
         ...configuration,
-        CYLTabBarControllerTabBarItemsAttributes: (configuration.CYLTabBarControllerTabBarItemsAttributes || []).map((item) => ({ ...item, longPressItems: rows() })),
-        ...(plus ? { CYLTabBarControllerPlusButton: { ...plus, longPressItems: rows() } } : {}),
+        CYLTabBarControllerTabBarItemsAttributes: (configuration.CYLTabBarControllerTabBarItemsAttributes || []).map((item) => ({ ...item, CYLTabBarItemLongPressItems: rows() })),
+        ...(plus ? { CYLTabBarControllerPlusButton: { ...plus, CYLTabBarItemLongPressItems: rows() } } : {}),
       };
     },
 
     /**
-     * [EN] A chosen row of the long press card (`cardselect`): a toast with the identifier of the row and of the tab or plus button.
-     * [CN] 选择了长按卡片中的一行（`cardselect`）：以 Toast 显示该行与所在 Tab 或 PlusButton 的标识。
+     * [EN] A chosen row of the long press card (`longpressitem`): a toast with the identifier of the row and of the tab or plus button.
+     * [CN] 选择了长按卡片中的一行（`longpressitem`）：以 Toast 显示该行与所在 Tab 或 PlusButton 的标识。
      */
-    cylOnCardSelect(event) {
+    cylOnLongPressItem(event) {
       if (event.detail) {
         wx.showToast({ title: `${event.detail.itemIdentifier} (${event.detail.identifier})`, icon: 'none' });
       }
@@ -267,8 +278,11 @@ Component({
      * [CN] 首页「长按 Tab」开关（issue #535）：长按显示 Tab 或 PlusButton 的标识。
      */
     cylOnLongPress(event) {
-      if (getApp().globalData.cylTabBarState.longPressEnabled && event.detail) {
-        wx.showToast({ title: String(event.detail.identifier), icon: 'none' });
+      const detail = event.detail;
+      // [EN] A native `longpress` bubbling from a slot has no `identifier` (undefined); More's is an empty string, so it is no falsy test. More shows its title.
+      // [CN] 从槽位冒泡的原生 `longpress` 没有 `identifier`（undefined）；More 的是空字符串，所以不能用假值判断。More 显示其标题。
+      if (getApp().globalData.cylTabBarState.longPressEnabled && detail && detail.identifier !== undefined) {
+        wx.showToast({ title: String(detail.isMore ? detail.title : detail.identifier), icon: 'none' });
       }
     },
 
@@ -298,7 +312,7 @@ Component({
           if (result.confirm) {
             getApp().cyl_updateTabBarState({ loggedIn: true });
             this.cyl_markBadge(identifier);
-            wx.switchTab({ url: `/${cylPagePath(pageIdentifier)}` });
+            this.cyl_switchTab(pageIdentifier);
           }
         },
       });

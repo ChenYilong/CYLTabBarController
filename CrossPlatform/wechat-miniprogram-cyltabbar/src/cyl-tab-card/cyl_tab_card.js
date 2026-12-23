@@ -15,6 +15,8 @@ const CARD = Object.freeze({
   padding: 8.5,
   maxRadius: 40,
   topMargin: 8,
+  // [EN] The title: about 21.7 px at the standard text size (16 px of the WeChat font size setting). [CN] 标题：标准文字大小（微信字体大小设置的 16 px）下约 21.7 px。
+  titleSize: 21.7,
   openMs: 200,
   closeMs: 150,
   openScale: 0.96,
@@ -56,42 +58,47 @@ function cardLayout({ windowWidth, windowHeight, safeLeft = 0, safeRight = 0, sa
     hasRoom: height > 0,
     scrolls: natural > maxHeight,
     radius: Math.min(CARD.maxRadius, height / 2),
-    // [EN] The corner nearest the control, as the offset from the card's left edge: the open animation grows from there. [CN] 离控件最近的角，以距卡片左边缘的偏移表示：打开动画从那里展开。
-    originX: Math.min(Math.max(centre - x, 0), width),
+    // [EN] The bottom corner the open animation grows from, as the offset from the card's left edge: the right one when the middle of the control
+    //      is right of the card's middle, else the left one (no bottom middle). [CN] 打开动画展开的下角，以距卡片左边缘的偏移表示：控件中点在卡片中线右侧时为右下角，
+    //      否则为左下角（没有下边缘中点）。
+    originX: centre > x + width / 2 ? width : 0,
     rtl: Boolean(rtl),
   };
 }
 
 /**
- * [EN] The colours of the card, from the style and the mode only: never the tab titles' (a skin may have white titles on a blue bar, and the
- *      card has its own fill). The veil is the style's background colour at 76 %: white in light mode, the dark bar's #1c1c1e in dark mode.
- *      Liquid Glass keeps a glass surface for the card; the other styles a plain one.
- * [CN] 卡片的颜色，只取决于样式与模式：绝不使用 Tab 标题的颜色（皮肤可能在蓝色 TabBar 上使用白色标题，而卡片有自己的底色）。遮罩是样式背景色的
- *      76 %：浅色模式为白色，深色模式为深色 TabBar 的 #1c1c1e。液态玻璃下卡片保持玻璃表面，其他样式为普通表面。
+ * [EN] The colours of the card (docs/Tab-Card.md, "Colors and surface"), from the mode only: the card is opaque in every style (the frosted
+ *      glass recipe, a fill at alpha 0.78 over a blur of 15 px, is kept in the stylesheet as a comment), and it never takes a tab title's
+ *      colour (a skin may have white titles on a blue bar). The veil is white or black at 76 %. The title, the check mark and the icon of a
+ *      create row share one colour; the plus of that icon is the card's fill; the row icons have a gray of their own.
+ * [CN] 卡片的颜色（docs/Tab-Card.md「Colors and surface」），只取决于模式：卡片在所有样式下都是不透明的（毛玻璃配方：透明度 0.78 的底色加 15 px 模糊，
+ *      作为注释保留在样式表中），绝不使用 Tab 标题的颜色（皮肤可能在蓝色 TabBar 上使用白色标题）。遮罩是 76 % 的白色或黑色。标题、勾选标记与
+ *      create 行的图标共用一种颜色；该图标的加号是卡片的底色；行图标有自己的灰色。
  */
-function cardTheme({ styleType, isDark }) {
-  const glass = styleType === 'liquidGlass';
+function cardTheme({ isDark }) {
   if (isDark) {
     return {
-      glass,
-      fill: glass ? 'rgba(44, 44, 46, 0.72)' : '#2c2c2e',
-      border: 'rgba(255, 255, 255, 0.18)',
-      text: '#f2f2f7',
+      fill: '#1c1c1e',
+      border: '#38383a',
+      text: '#ffffff',
       plus: '#1c1c1e',
+      rowIcon: '#9e9e9e',
       dot: '#0a84ff',
-      veil: 'rgba(28, 28, 30, 0.76)',
-      shadow: 'rgba(0, 0, 0, 0.5)',
+      veil: 'rgba(0, 0, 0, 0.76)',
+      shadow: 'rgba(0, 0, 0, 0.18)',
+      pressed: 'rgba(120, 120, 128, 0.36)',
     };
   }
   return {
-    glass,
-    fill: glass ? 'rgba(250, 250, 250, 0.72)' : '#ffffff',
-    border: '#c7c7cc',
-    text: '#1c1c1e',
+    fill: '#ffffff',
+    border: '#c6c6c8',
+    text: '#000000',
     plus: '#ffffff',
+    rowIcon: '#636363',
     dot: '#007aff',
     veil: 'rgba(255, 255, 255, 0.76)',
     shadow: 'rgba(0, 0, 0, 0.18)',
+    pressed: 'rgba(120, 120, 128, 0.20)',
   };
 }
 

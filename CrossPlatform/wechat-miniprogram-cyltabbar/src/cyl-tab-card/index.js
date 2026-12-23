@@ -3,12 +3,12 @@
  *      veil over the page (below the bar, which stays crisp) and a card of rows above the bar, placed by `cardLayout` from the pressed
  *      control's rectangle: centred on it, clamped into the margins, its bottom edge 10 above the control. It has no state of its own about
  *      the app: the owner sets `open`, `anchor`, `metrics` and `items`, and gets `choose` ({key}) and `close`. On close it stays mounted for
- *      the 150 ms fade and then reports `closed`. The colours come from the style and the mode (`cardTheme`), never from the tab titles. Reduce Motion cannot be
+ *      the 150 ms fade and then reports `closed`. The colours come from the mode (`cardTheme`; the card is opaque in every style), never from the tab titles. Reduce Motion cannot be
  *      read in a Mini Program, so the open animation always scales (0.96 to 1) and fades.
  * [CN] cyl-tab-card：库内唯一的卡片（docs/Tab-Card.md），用于「More」，之后也用于长按 Tab。它在页面上绘制遮罩（位于 TabBar 之下，TabBar
  *      保持清晰），并在 TabBar 之上绘制行卡片，按 `cardLayout` 根据被按控件的矩形定位：以控件为中心、限制在边距之内、下边缘位于控件之上 10。
  *      它自己不保存应用状态：所有者设置 `open`、`anchor`、`metrics` 与 `items`，并收到 `choose`（{key}）与 `close`。关闭时保持挂载 150 ms 以完成淡出。
- *      颜色来自样式与模式（`cardTheme`），绝不来自 Tab 标题。小程序无法读取「减弱动态效果」，因此打开动画始终是缩放（0.96 到 1）加淡入。
+ *      颜色来自模式（`cardTheme`；卡片在所有样式下都不透明），绝不来自 Tab 标题。小程序无法读取「减弱动态效果」，因此打开动画始终是缩放（0.96 到 1）加淡入。
  */
 const { CARD, cardLayout, cardTheme } = require('./cyl_tab_card');
 
@@ -30,24 +30,25 @@ Component({
      */
     anchor: { type: Object, value: null },
     /**
-     * [EN] The window and its safe area, px: {windowWidth, windowHeight, safeLeft, safeRight, safeTop}.
-     * [CN] 窗口及其安全区，px：{windowWidth, windowHeight, safeLeft, safeRight, safeTop}。
+     * [EN] The window and its safe area, px: {windowWidth, windowHeight, safeLeft, safeRight, safeTop}, and `fontScale` (the user's text size over the
+     *      standard, 1 when missing) for the title.
+     * [CN] 窗口及其安全区，px：{windowWidth, windowHeight, safeLeft, safeRight, safeTop}，以及供标题使用的 `fontScale`（用户文字大小相对标准的倍数，缺失时为 1）。
      */
     metrics: { type: Object, value: null },
     /**
      * [EN] The rows, in order: {key, title, image, kind: 'normal' | 'create', enabled, checked, showsUnreadDot, count, accessibilityLabel,
-     *      accessibilityIdentifier}. `checked` draws a check mark in place of the dot; a `create` row draws its own icon and no dot. An
+     *      accessibilityIdentifier, identifier}. `checked` draws a check mark in place of the dot; a `create` row draws its own icon and no dot. An
      *      empty list is no card.
      * [CN] 各行，按顺序：{key, title, image, kind: 'normal' | 'create', enabled, checked, showsUnreadDot, count, accessibilityLabel,
-     *      accessibilityIdentifier}。`checked` 以勾选标记代替圆点；`create` 行绘制自己的图标，没有圆点。空列表即没有卡片。
+     *      accessibilityIdentifier, identifier}。`checked` 以勾选标记代替圆点；`create` 行绘制自己的图标，没有圆点。空列表即没有卡片。
      */
     items: { type: Array, value: [] },
     /** [EN] The page runs right to left: rows mirror, the geometry stays physical. [CN] 页面从右到左：行镜像，几何保持物理坐标。 */
     rtl: { type: Boolean, value: false },
     /** [EN] Dark mode of the bar's style. [CN] TabBar 样式的深色模式。 */
     isDark: { type: Boolean, value: false },
-    /** [EN] The bar's style: `liquidGlass` gives the card a glass surface. [CN] TabBar 的样式：`liquidGlass` 使卡片为玻璃表面。 */
-    styleType: { type: String, value: 'default' },
+    /** [EN] The name of the Close button that only a screen reader reaches (the localised "Close"). [CN] 只有读屏能触及的关闭按钮的名称（本地化的「Close」）。 */
+    closeLabel: { type: String, value: 'Close' },
   },
 
   data: {
@@ -58,12 +59,11 @@ Component({
     cardStyle: '',
     themeStyle: '',
     veilStyle: '',
-    glass: false,
     rows: [],
   },
 
   observers: {
-    'open, anchor, metrics, items, rtl, isDark, styleType': function () {
+    'open, anchor, metrics, items, rtl, isDark': function () {
       this.cylSync();
     },
   },
@@ -106,7 +106,7 @@ Component({
      * [CN] 打开状态下卡片的数据：由 `cardLayout` 得到的 frame、样式字符串与各行。
      */
     cylPlace() {
-      const { anchor, metrics, items, rtl, isDark, styleType } = this.data;
+      const { anchor, metrics, items, rtl, isDark } = this.data;
       const layout = cardLayout({
         windowWidth: metrics.windowWidth,
         windowHeight: metrics.windowHeight,
@@ -120,7 +120,7 @@ Component({
       if (!layout.hasRoom) {
         return null;
       }
-      const theme = cardTheme({ styleType, isDark });
+      const theme = cardTheme({ isDark });
       const frame = {
         x: px(layout.x), y: px(layout.y), width: px(layout.width), height: px(layout.height), maxHeight: px(layout.maxHeight), radius: px(layout.radius),
         bottomInset: px(layout.bottomInset), originX: px(layout.originX), scrolls: layout.scrolls,
@@ -132,9 +132,9 @@ Component({
         cardStyle: `left: ${frame.x}px; bottom: ${frame.bottomInset}px; width: ${frame.width}px; max-height: ${frame.maxHeight}px; `
           + `border-radius: ${CARD.maxRadius}px; transform-origin: ${frame.originX}px 100%; direction: ${rtl ? 'rtl' : 'ltr'};`,
         themeStyle: `--cyl-card-text: ${theme.text}; --cyl-card-fill: ${theme.fill}; --cyl-card-border: ${theme.border}; `
-          + `--cyl-card-dot: ${theme.dot}; --cyl-card-plus: ${theme.plus}; --cyl-card-shadow: ${theme.shadow};`,
+          + `--cyl-card-dot: ${theme.dot}; --cyl-card-plus: ${theme.plus}; --cyl-card-shadow: ${theme.shadow}; --cyl-card-pressed: ${theme.pressed}; `
+          + `--cyl-card-title-size: ${px(CARD.titleSize * (Number(metrics.fontScale) > 0 ? Number(metrics.fontScale) : 1))}px;`,
         veilStyle: `background-color: ${theme.veil};`,
-        glass: theme.glass,
         rows: items.map((item) => this.cylRow(item, theme)),
       };
     },
@@ -157,9 +157,10 @@ Component({
         accessory,
         enabled: item.enabled !== false,
         label: item.accessibilityLabel || item.title || '',
-        id: item.accessibilityIdentifier || '',
-        // [EN] The icon is tinted with the card's text colour: drawn outside the clipped box, its drop shadow lands in place (as the tab icons). [CN] 图标以卡片的文字颜色着色：图片画在裁剪框之外，投影落在原位（与 Tab 图标相同）。
-        tintStyle: `filter: drop-shadow(${theme.text} 200px 0);`,
+        // [EN] For UI tests: `cyl.tabCard.row.<identifier>` (docs/Tab-Card.md, "Accessibility"); a row without an identifier has none. [CN] 供 UI 测试使用：`cyl.tabCard.row.<identifier>`（docs/Tab-Card.md「Accessibility」）；没有 identifier 的行没有 id。
+        id: item.identifier ? `cyl.tabCard.row.${item.identifier}` : '',
+        // [EN] The icon is tinted with the row icon gray: drawn outside the clipped box, its drop shadow lands in place (as the tab icons). [CN] 图标以行图标的灰色着色：图片画在裁剪框之外，投影落在原位（与 Tab 图标相同）。
+        tintStyle: `filter: drop-shadow(${theme.rowIcon} 200px 0);`,
       };
     },
 

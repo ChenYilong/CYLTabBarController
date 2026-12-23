@@ -3,12 +3,12 @@
  *      CYLTabBarController configuration (the same keys as the iOS and Android libraries, docs/Configuration-File.md)
  *      and renders the tabs, a raised plus button, badges, skins and the style types. Use it inside the mini program's
  *      `custom-tab-bar` (app.json: "tabBar": {"custom": true}). Events: `select`, `reselect`, `plustap`,
- *      `loginrequired`, `cardselect`; methods: `cylSelectIdentifier`, `cylShowBadgeValue`, `cylShowBadge`, `cylClearBadge`,
+ *      `loginrequired`, `longpress`, `doubletap`, `longpressitem`; methods: `cylSelectIdentifier`, `cylShowBadgeValue`, `cylShowBadge`, `cylClearBadge`,
  *      `cylSetThemeIdentifier`, `cylSetHiddenIdentifiers`, `cylSetTabBarHidden`.
  * [CN] cyl-tab-bar：微信小程序版 CYLTabBarController。自定义 TabBar 组件，接收 CYLTabBarController 配置（与 iOS、Android
  *      库相同的键，见 docs/Configuration-File.md），渲染 Tab、凸起的 PlusButton、角标、皮肤与样式。在小程序的
  *      `custom-tab-bar` 中使用（app.json："tabBar": {"custom": true}）。事件：`select`、`reselect`、`plustap`、
- *      `loginrequired`、`cardselect`；方法：`cylSelectIdentifier`、`cylShowBadgeValue`、`cylShowBadge`、`cylClearBadge`、
+ *      `loginrequired`、`longpress`、`doubletap`、`longpressitem`；方法：`cylSelectIdentifier`、`cylShowBadgeValue`、`cylShowBadge`、`cylClearBadge`、
  *      `cylSetThemeIdentifier`、`cylSetHiddenIdentifiers`、`cylSetTabBarHidden`。
  */
 const { cylReadConfiguration } = require('./cyl_configuration');
@@ -141,19 +141,38 @@ function cylSystemTheme() {
 }
 
 /**
+ * [EN] The text size of the user as a factor of the standard (16 px, the WeChat font size setting `fontSizeSetting` of `wx.getAppBaseInfo()`):
+ *      the card's title follows it (docs/Tab-Card.md, "follows the system text size"). A missing or bad value is the standard; the factor is bounded.
+ * [CN] 用户文字大小相对标准（16 px，微信字体大小设置，即 `wx.getAppBaseInfo()` 的 `fontSizeSetting`）的倍数：卡片标题跟随它（docs/Tab-Card.md「follows the system text
+ *      size」）。缺失或无效的值按标准处理；倍数有上下限。
+ */
+function cylFontScale() {
+  const info = typeof wx.getAppBaseInfo === 'function' ? wx.getAppBaseInfo() : null;
+  const setting = info ? info.fontSizeSetting : undefined;
+  return Number.isFinite(setting) && setting > 0 ? Math.min(2.5, Math.max(0.8, setting / 16)) : 1;
+}
+
+/**
  * [EN] The window and its safe area for the tab card, px: `wx.getWindowInfo` (base library 2.20.1), else the system info (no safe area then).
- * [CN] 供标签卡片使用的窗口及其安全区，px：`wx.getWindowInfo`（基础库 2.20.1），否则取系统信息（此时没有安全区）。
+ *      The control's frame is measured in the page's viewport, but `safeArea` is in screen coordinates and a native navigation bar pushes the
+ *      viewport down by `screenTop`: the safe top is taken in the viewport, `max(0, safeArea.top - screenTop)`. Without `screenTop` the screen
+ *      coordinate stays as it is (the cautious side: a little less room, never a card under the status bar).
+ * [CN] 供标签卡片使用的窗口及其安全区，px：`wx.getWindowInfo`（基础库 2.20.1），否则取系统信息（此时没有安全区）。控件的 frame 在页面视口中测量，
+ *      而 `safeArea` 是屏幕坐标，原生导航栏会使视口下移 `screenTop`：安全区顶部按视口取，即 `max(0, safeArea.top - screenTop)`。没有 `screenTop` 时
+ *      保持屏幕坐标不变（偏保守：空间略少，但卡片绝不会进入状态栏之下）。
  */
 function cylWindowMetrics() {
   const info = (typeof wx.getWindowInfo === 'function' ? wx.getWindowInfo() : wx.getSystemInfoSync()) || {};
   const width = Number(info.windowWidth) || 0;
   const area = info.safeArea;
+  const offset = Number.isFinite(info.screenTop) ? Math.max(0, info.screenTop) : 0;
   return {
     windowWidth: width,
     windowHeight: Number(info.windowHeight) || 0,
     safeLeft: area ? Math.max(0, Number(area.left) || 0) : 0,
     safeRight: area ? Math.max(0, width - (Number(area.right) || width)) : 0,
-    safeTop: area ? Math.max(0, Number(area.top) || 0) : 0,
+    safeTop: area ? Math.max(0, (Number(area.top) || 0) - offset) : 0,
+    fontScale: cylFontScale(),
   };
 }
 
@@ -518,6 +537,7 @@ Component({
     //      ternary binding handed the card an empty list in WeChat DevTools 2.02 (base library 3.18.1). [CN] 卡片绘制的唯一列表：来源是 More 时为 More 的行，来源是长按时为长按的行。
     //      在此选择而不是在模板中：三元表达式绑定在微信开发者工具 2.02（基础库 3.18.1）中给卡片传了空列表。
     cylCardRows: [],
+    cylCloseLabel: 'Close',
     cylStyleType: 'default',
     cylItemStyle: 'flat',
     cylGlassLensStyle: 'regular',
@@ -771,6 +791,7 @@ Component({
           ? this.cylRequestedGlassLensStyle : this.data.glassLensStyle),
         cylStyleType: styleType,
         cylIsDark: model.isDark,
+        cylCloseLabel: (this.data.strings && this.data.strings.Close) || 'Close',
         cylBarStyle: (itemStyle === 'liquidGlass' ? '' : `--cyl-bar-height: ${cylBarHeight(this.data.tabBarHeight)}px;`)
           + (model.backgroundColor ? `background-color: ${model.backgroundColor};` : '')
           + (model.shadowColor ? `border-top-color: ${model.shadowColor};` : ''),
@@ -884,7 +905,9 @@ Component({
       const badge = cylBadgeText(this.cylBadges[item.identifier]);
       return {
         key: item.key,
-        title: item.title,
+        identifier: item.identifier,
+        // [EN] The folded tab's title, else its identifier, else empty (docs/Tab-Card.md, "Item model"). [CN] 折叠 Tab 的标题，否则为其 identifier，否则为空（docs/Tab-Card.md「Item model」）。
+        title: item.title || item.identifier || '',
         image: cylSlotImage(item, false),
         kind: 'normal',
         enabled: true,
@@ -1598,7 +1621,7 @@ Component({
       // [EN] Only a row of the open card's own list: a shown tab, a key of the other card or a stale key goes nowhere (a card that is closing is no open card, so a choice is made once). [CN] 只能是打开的卡片自己列表中的行：显示的 Tab、另一张卡片的 key 或过期的 key 都不会生效（正在关闭的卡片不算打开，因此一次选择只做一次）。
       let action = null;
       if (this.data.cylPressOpen) {
-        // [EN] A row of the long press card is no tab: `cardselect` once the card is gone. [CN] 长按卡片的行不是 Tab：卡片消失后报告 `cardselect`。
+        // [EN] A row of the long press card is no tab: `longpressitem` once the card is gone. [CN] 长按卡片的行不是 Tab：卡片消失后报告 `longpressitem`。
         const row = this.data.cylPressRows.find((candidate) => candidate.key === key);
         const pressed = this.cylPressControl;
         if (!row || !row.enabled || !pressed) {
@@ -1606,7 +1629,7 @@ Component({
         }
         this.cylPressControl = null;
         const detail = { ...pressed, itemIdentifier: row.identifier };
-        action = () => this.triggerEvent('cardselect', detail);
+        action = () => this.triggerEvent('longpressitem', detail);
       } else if (this.data.cylMoreOpen && this.data.cylMoreRows.some((candidate) => candidate.key === key)) {
         // [EN] A row of More is a tap on that tab, once the card is gone. [CN] More 的行等同于点击该 Tab，在卡片消失之后。
         action = () => this.cylOnTap({ type: 'tap', currentTarget: { dataset: { key } } });

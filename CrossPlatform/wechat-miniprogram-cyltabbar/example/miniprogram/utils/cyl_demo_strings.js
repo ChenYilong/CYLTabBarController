@@ -240,7 +240,12 @@ module.exports = {
     "teardown: releasing in %d s": "teardown: releasing in %d s",
     "dealloc callbacks ran: %d / %d": "dealloc callbacks ran: %d / %d",
     "dealloc callbacks ran: %d / %d (%@)": "dealloc callbacks ran: %d / %d (%@)",
-    "Tab bar controller released": "Tab bar controller released"
+    "Tab bar controller released": "Tab bar controller released",
+    "More": "More",
+    "Close": "Close",
+    "First item": "First item",
+    "Second item": "Second item",
+    "New item": "New item"
   },
   "zh-Hans": {
     "Close button of the plus button": "PlusButton 的关闭按钮",
@@ -478,7 +483,12 @@ module.exports = {
     "teardown: releasing in %d s": "销毁：%d 秒后释放",
     "dealloc callbacks ran: %d / %d": "dealloc 回调已执行：%d / %d",
     "dealloc callbacks ran: %d / %d (%@)": "dealloc 回调已执行：%d / %d (%@)",
-    "Tab bar controller released": "TabBarController 已释放"
+    "Tab bar controller released": "TabBarController 已释放",
+    "More": "更多",
+    "Close": "关闭",
+    "First item": "第一项",
+    "Second item": "第二项",
+    "New item": "新建项目"
   },
   "zh-Hant": {
     "Close button of the plus button": "PlusButton 的關閉按鈕",
@@ -716,6 +726,11 @@ module.exports = {
     "teardown: releasing in %d s": "銷毀：%d 秒後釋放",
     "dealloc callbacks ran: %d / %d": "dealloc 回呼已執行：%d / %d",
     "dealloc callbacks ran: %d / %d (%@)": "dealloc 回呼已執行：%d / %d (%@)",
-    "Tab bar controller released": "TabBarController 已釋放"
+    "Tab bar controller released": "TabBarController 已釋放",
+    "More": "更多",
+    "Close": "關閉",
+    "First item": "第一項",
+    "Second item": "第二項",
+    "New item": "新增項目"
   }
 };

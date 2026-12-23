@@ -1,12 +1,12 @@
 /**
  * [EN] A chosen row acts after the card is gone (docs/Tab-Card.md, "A chosen row's action runs after the card is gone" and "the card closes, then the
  *      row acts"): the REAL bar wired to the REAL card (test/helpers/cyl_card_wiring.js) closes first, and `select` / `reselect` / `loginrequired` /
- *      `cardselect` come out once, when the card reports `closed` (unmounted). Rows and the veil ignore input while the card fades; a tap on another
+ *      `longpressitem` come out once, when the card reports `closed` (unmounted). Rows and the veil ignore input while the card fades; a tap on another
  *      item during the fade does nothing; a route change, a hide or a detach in the middle of the fade still delivers the choice once; a card
  *      closed without a choice delivers nothing; only a row of the open card's own list is ever acted on. Run: `npm test`.
  * [CN] 被选择的行在卡片消失之后才执行（docs/Tab-Card.md「A chosen row's action runs after the card is gone」与「the card closes, then the row acts」）：
  *      真实的 TabBar 与真实的卡片（test/helpers/cyl_card_wiring.js）接线后先关闭，卡片报告 `closed`（已卸载）时才发出一次 `select` / `reselect` /
- *      `loginrequired` / `cardselect`。淡出期间行与遮罩忽略输入；淡出期间点击其他项不起作用；淡出中途的路由变化、隐藏或 detached 仍然只发出一次选择；
+ *      `loginrequired` / `longpressitem`。淡出期间行与遮罩忽略输入；淡出期间点击其他项不起作用；淡出中途的路由变化、隐藏或 detached 仍然只发出一次选择；
  *      没有选择而关闭的卡片不发出任何事件；只会执行打开的卡片自己列表中的行。运行：`npm test`。
  */
 const test = require('node:test')
@@ -70,7 +70,7 @@ test('More: the select comes after the card is gone, once, with the card unmount
   assert.deepEqual(names(b), ['select'], 'and never again')
 })
 
-test('a long press card: cardselect comes after the card is gone, once, with the card unmounted', (t) => {
+test('a long press card: longpressitem comes after the card is gone, once, with the card unmounted', (t) => {
   t.mock.timers.enable({ apis: ['setTimeout'] })
   const { b, card } = pressBar()
   openPress(t, b)
@@ -79,7 +79,7 @@ test('a long press card: cardselect comes after the card is gone, once, with the
   row(card, 'press-1')
   assert.deepEqual(names(b), [])
   t.mock.timers.tick(FADE)
-  assert.deepEqual(b.events.map((event) => [event.name, event.mounted, event.detail.itemIdentifier]), [['cardselect', false, 'second']])
+  assert.deepEqual(b.events.map((event) => [event.name, event.mounted, event.detail.itemIdentifier]), [['longpressitem', false, 'second']])
 })
 
 test('a second tap on a fading row or on the veil acts on nothing: no second select, no reselect, no doubletap', (t) => {
@@ -112,7 +112,7 @@ test('a long press card: a second tap on a fading row or the veil acts on nothin
   t.mock.timers.tick(FADE)
   row(card, 'press-0')
   row(card, 'press-0')
-  assert.deepEqual(names(b), ['cardselect'], 'no doubletap with a null detail either')
+  assert.deepEqual(names(b), ['longpressitem'], 'no doubletap with a null detail either')
   assert.equal(count.reached, 1, 'the card lets one choice through')
 })
 
@@ -141,7 +141,7 @@ test('a touch held during the fade starts no long press', (t) => {
   row(card, 'press-0')
   press(b, 't1')
   t.mock.timers.tick(FADE + 600)
-  assert.deepEqual(names(b), ['cardselect'], 'no longpress event')
+  assert.deepEqual(names(b), ['longpressitem'], 'no longpress event')
   assert.equal(b.data.cylPressOpen, false, 'and no new card')
 })
 
@@ -169,7 +169,7 @@ test('a hide, a route change, a resize or the app going away in the middle of th
     t.mock.timers.tick(FADE / 2)
     close(pressed)
     t.mock.timers.tick(FADE)
-    assert.deepEqual(names(pressed.b), ['cardselect'], `${name}: long press card`)
+    assert.deepEqual(names(pressed.b), ['longpressitem'], `${name}: long press card`)
   })
 })
 
