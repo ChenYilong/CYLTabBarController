@@ -214,6 +214,16 @@ final class CYLTabCardView: UIView {
     private let raisedFrame: CGRect
     private var shownSize = CGSize.zero
     private var onClose: (() -> Void)?
+    /// [EN] The control the card belongs to: expanded while the card is open, focused again after it.
+    /// [CN] 卡片所属的控件：卡片打开时为展开状态，关闭后重新获得焦点。
+    private weak var source: UIView?
+    /// [EN] The source's state before the card, as the raw value of `UIAccessibility.ExpandedStatus` (iOS 18).
+    /// [CN] 打开卡片前控件的展开状态（iOS 18 `UIAccessibility.ExpandedStatus` 的原始值）。
+    private var sourceStatus = 0
+    private weak var previousResponder: UIView?
+    /// [EN] Moves the VoiceOver focus; unit tests replace it, a posted notification cannot be read.
+    /// [CN] 移动旁白焦点；单元测试会替换它，因为无法读取已发送的通知。
+    var returnFocus: (UIView) -> Void = { UIAccessibility.post(notification: .layoutChanged, argument: $0) }
 
     init(items: [CYLTabCardItem], anchor: CGRect, barFrame: CGRect, raisedFrame: CGRect, onClose: (() -> Void)?) {
         self.anchor = anchor
@@ -319,6 +329,47 @@ final class CYLTabCardView: UIView {
         }
     }
 
+    /// [EN] Called once the card is in its window: marks `source` expanded and takes the keyboard for Escape. A text input
+    ///      that is editing keeps it, so no keyboard is dismissed; Escape then does not reach the card.
+    /// [CN] 卡片加入窗口后调用：将 `source` 标记为展开，并接收键盘事件以响应 Escape。正在编辑的文本输入保留键盘（不会收起键盘），
+    ///      此时 Escape 不会传到卡片。
+    func open(from source: UIView?) {
+        self.source = source
+        if #available(iOS 18.0, *), let source {
+            sourceStatus = source.accessibilityExpandedStatus.rawValue
+            source.accessibilityExpandedStatus = .expanded
+        }
+        let responder = window.flatMap(Self.firstResponder(in:))
+        guard !(responder is UITextInput) else { return }
+        previousResponder = responder
+        becomeFirstResponder()
+    }
+
+    private static func firstResponder(in view: UIView) -> UIView? {
+        view.isFirstResponder ? view : view.subviews.lazy.compactMap { firstResponder(in: $0) }.first
+    }
+
+    /// [EN] Undoes `open(from:)`, after every way of closing. [CN] 撤销 `open(from:)`，所有关闭途径之后执行。
+    private func restoreSource() {
+        if isFirstResponder {
+            resignFirstResponder()
+            previousResponder?.becomeFirstResponder()
+        }
+        guard let source else { return }
+        if #available(iOS 18.0, *) {
+            source.accessibilityExpandedStatus = UIAccessibility.ExpandedStatus(rawValue: sourceStatus) ?? .unsupported
+        }
+        if source.window != nil {
+            returnFocus(source)
+        }
+    }
+
+    override var canBecomeFirstResponder: Bool { true }
+
+    override var keyCommands: [UIKeyCommand]? {
+        [UIKeyCommand(input: UIKeyCommand.inputEscape, modifierFlags: [], action: #selector(dismissByUser))]
+    }
+
     /// [EN] Whether a close has started. [CN] 是否已开始关闭。
     var isClosing: Bool { onClose == nil }
 
@@ -345,6 +396,7 @@ final class CYLTabCardView: UIView {
         // [EN] The overlay keeps catching touches while it fades; a second close or choice does nothing.
         // [CN] 淡出期间浮层仍拦截触摸；再次关闭或选择无效。
         UIView.animate(withDuration: 0.15, animations: { self.alpha = 0 }, completion: { _ in
+            self.restoreSource()
             self.removeFromSuperview()
             close()
             completion?()
@@ -377,7 +429,8 @@ extension CYLTabBarController {
     /// [EN] Shows the card above `anchor` (window coordinates). False without a window, rows, or while one is shown.
     /// [CN] 在 `anchor`（窗口坐标）上方显示卡片。没有窗口、没有行或已有卡片时返回 false。
     @discardableResult
-    func cylPresentTabCard(_ items: [CYLTabCardItem], anchor: CGRect, onClose: (() -> Void)? = nil) -> Bool {
+    func cylPresentTabCard(_ items: [CYLTabCardItem], anchor: CGRect, source: UIView? = nil,
+                           onClose: (() -> Void)? = nil) -> Bool {
         guard !items.isEmpty, let window = view.window, cylPresentedTabCard == nil,
               // [EN] No room above the control (a bar at the top): no card. [CN] 控件上方没有空间（TabBar 在顶部）时不显示卡片。
               CYLTabCardMetrics.opens(anchor: anchor, safe: window.safeAreaInsets) else { return false }
@@ -392,10 +445,11 @@ extension CYLTabBarController {
                 raised = CGRect(x: frame.minX, y: frame.minY, width: frame.width, height: bar.minY - frame.minY)
             }
         }
-        let card = CYLTabCardView(items: items, anchor: anchor, barFrame: bar, raisedFrame: raised, onClose: onClose ?? {})
+        let card = CYLTabCardView(items: items, anchor: anchor, barFrame: bar, raisedFrame: raised, onClose: onClose ?? { /* [EN] nothing to restore [CN] 无需恢复 */ })
         card.frame = window.bounds
         card.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         window.addSubview(card)
+        card.open(from: source)
         if cyl_tabButtonHapticFeedbackEnabled {
             cylHapticFeedbackGenerator.impactOccurred()
             cylHapticFeedbackGenerator.prepare()

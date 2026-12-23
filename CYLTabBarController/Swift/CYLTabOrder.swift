@@ -68,7 +68,11 @@ enum CYLTabOrder {
             if index == barCount {
                 rows.append(.split)
             }
-            rows.append(index < lockedCount ? .locked(identifier) : index < barCount ? .bar(identifier) : .folded(identifier))
+            if index < lockedCount {
+                rows.append(.locked(identifier))
+            } else {
+                rows.append(index < barCount ? .bar(identifier) : .folded(identifier))
+            }
         }
         return rows
     }

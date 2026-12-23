@@ -49,6 +49,9 @@ final class CYLMoreSheetState {
     /// [CN] 库自身设置 Tab 或选中项的层数：期间不记录、不上报。
     var applyingDepth = 0
     var isApplying: Bool { applyingDepth > 0 }
+    /// [EN] A row of the sheet or of the card is being selected: no tab button was tapped, so no control is reported.
+    /// [CN] 正在选中面板或卡片中的行：没有点击任何 Tab 按钮，因此不上报控件。
+    var suppressesControlReport = false
     /// [EN] The switch or the key changed while the sheet was open. [CN] 面板打开期间开关或 key 发生了变化。
     var needsRefresh = false
     /// [EN] Called after a row of the card opened by a long press on "More" selects its tab (the host views).
@@ -417,7 +420,8 @@ final class CYLMoreSheetViewController: UIViewController, UITableViewDataSource,
                 configuration.prefersSideBySideTextAndSecondaryText = true
             }
             configuration.secondaryAttributedText = text
-            cell.accessibilityValue = cylBadgeAccessibilityDescriptionEntryPoint((tab.tabBarItem.badgeValue ?? "") as NSString) as String?
+            let badge = tab.tabBarItem.badgeValue ?? tab.cylRememberedBadgeText ?? ""
+            cell.accessibilityValue = cylBadgeAccessibilityDescriptionEntryPoint(badge as NSString) as String?
             // [EN] The label without the dot, which VoiceOver would read as a symbol; the value says the badge.
             // [CN] 标签不含圆点（旁白会把它读成符号）；角标由 value 表达。
             cell.accessibilityLabel = [configuration.text, pinned].compactMap { $0 }.joined(separator: ", ")
@@ -425,6 +429,11 @@ final class CYLMoreSheetViewController: UIViewController, UITableViewDataSource,
             configuration.secondaryText = pinned
         }
         cell.contentConfiguration = configuration
+        // [EN] A row acts as a button; the current tab's row is the selected one. [CN] 行按按钮处理；当前 Tab 的行为选中状态。
+        cell.accessibilityTraits.insert(.button)
+        if owner?.selectedViewController === tab {
+            cell.accessibilityTraits.insert(.selected)
+        }
         if isLocked {
             // [EN] One view per slot; a table in editing mode shows only the editing accessory.
             // [CN] 每个位置各用一个视图；编辑模式下表格只显示编辑附件视图。
@@ -437,6 +446,10 @@ final class CYLMoreSheetViewController: UIViewController, UITableViewDataSource,
     private func cylLockMark() -> UIImageView {
         let lock = UIImageView(image: UIImage(systemName: "lock.fill"))
         lock.tintColor = .secondaryLabel
+        // [EN] The mark follows the text size. [CN] 标记随文字大小缩放。
+        lock.preferredSymbolConfiguration = UIImage.SymbolConfiguration(textStyle: .body)
+        lock.adjustsImageSizeForAccessibilityContentSizeCategory = true
+        lock.sizeToFit()
         return lock
     }
 
@@ -639,7 +652,7 @@ extension CYLTabBarController {
         var badges: [ObjectIdentifier: String] = [:]
         for tab in tabs where !wasFolded.contains(ObjectIdentifier(tab)) && tab.cyl_isShowBadge() {
             badges[ObjectIdentifier(tab)] = tab.cyl_badge?.text ?? ""
-            tab.cylRememberBadge(true)
+            tab.cylRememberBadge(badges[ObjectIdentifier(tab)])
         }
         state.applyingDepth += 1
         defer { state.applyingDepth -= 1 }
@@ -703,9 +716,11 @@ extension CYLTabBarController {
             if let value = badges[ObjectIdentifier(tab)] {
                 if !tab.cyl_isShowBadge() { tab.cyl_showBadgeValue(value, animationType: .none) }
             } else if wasFolded.contains(ObjectIdentifier(tab)) {
-                // [EN] Its value is not known: a dot, or nothing when the badge was cleared meanwhile.
-                // [CN] 数值未知：显示圆点；期间已清除则不显示。
-                if tab.cylHasRememberedBadge {
+                // [EN] The remembered value, a dot when only that is known, or nothing when the badge was cleared meanwhile.
+                // [CN] 显示记录的数值；只知道是圆点时显示圆点；期间已清除则不显示。
+                if let value = tab.cylRememberedBadgeText {
+                    if tab.cyl_badge?.text != value || !tab.cyl_isShowBadge() { tab.cyl_showBadgeValue(value, animationType: .none) }
+                } else if tab.cylHasRememberedBadge {
                     if !tab.cyl_isShowBadge() { tab.cyl_showBadge() }
                 } else if tab.cyl_isShowBadge() {
                     tab.cyl_clearBadge()

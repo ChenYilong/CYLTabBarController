@@ -56,7 +56,14 @@ extension CYLTabBarController {
         // [EN] A tab folded into the library "More" is not in UIKit's list: UIKit selects "More", which shows it; the stored
         //      selection is the tab.
         // [CN] 收入库「更多」的 Tab 不在 UIKit 的列表中：UIKit 选中「更多」并由它显示；记录的选中项是该 Tab。
-        let routed = cylRouteSelectionThroughLibraryMore(requested)
+        var routed = cylRouteSelectionThroughLibraryMore(requested)
+        // [EN] UIKit picks a default when the view appears, and can pick the plus button's placeholder slot, which is not in its
+        //      list (FlatDesign): take the first tab instead of raising.
+        // [CN] 视图显示时 UIKit 会选默认项，可能选中不在其列表中的 PlusButton 占位 slot（扁平样式）：改选第一个 Tab，避免抛出异常。
+        if routed.shownByUIKit.cyl_isPlaceholder, super.viewControllers?.contains(routed.shownByUIKit) != true,
+           let first = super.viewControllers?.first(where: { !$0.cyl_isPlaceholder }) {
+            routed = (shownByUIKit: first, stored: first)
+        }
         super.selectedViewController = routed.shownByUIKit
         cylPrivate.cylSetSelectedViewControllerStorage(routed.stored)
         let selectedViewController = routed.stored

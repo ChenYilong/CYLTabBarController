@@ -665,7 +665,8 @@ extension CYLTabBarController {
                 if let plusButton = cylPrivate.cylContextPlusButton(), control.isDescendant(of: plusButton) {
                     pressed = plusButton
                 }
-                cylPresentTabCard(cylTabCardItems(for: pressed), anchor: pressed.convert(pressed.bounds, to: window))
+                cylPresentTabCard(cylTabCardItems(for: pressed), anchor: pressed.convert(pressed.bounds, to: window),
+                                  source: pressed)
             }
         }
         cylInteraction.didLongPressControlBlock?(self, control)
@@ -1430,7 +1431,8 @@ extension CYLTabBarController {
         }
         // [EN] Restoring the selection after a reorder marks the button and reports nothing.
         // [CN] 重排后恢复选中项只标记按钮，不上报。
-        if shouldReport && cylExistingMoreSheetState?.isApplying != true {
+        if shouldReport && cylExistingMoreSheetState?.isApplying != true
+            && cylExistingMoreSheetState?.suppressesControlReport != true {
             if isPlusButtonWithChildViewController {
                 cylMarkControlReportedInCurrentRunLoop(reportedControl)
             }

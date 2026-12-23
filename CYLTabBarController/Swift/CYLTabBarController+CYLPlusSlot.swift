@@ -309,7 +309,9 @@ extension CYLTabBarController {
             return false
         }
         guard cylDelegate?.tabBarController?(self, shouldSelect: tab) ?? tabBarController(self, shouldSelect: tab) else { return false }
+        cylMoreSheetState.suppressesControlReport = true
         selectedViewController = tab
+        cylMoreSheetState.suppressesControlReport = false
         cylDelegate?.tabBarController?(self, didSelect: tab)
         return true
     }
@@ -344,7 +346,7 @@ extension CYLTabBarController {
             let leading = tabBar.effectiveUserInterfaceLayoutDirection == .rightToLeft
             anchor = CGRect(x: leading ? bar.minX : bar.maxX - width, y: bar.minY, width: width, height: bar.height)
         }
-        let shown = cylPresentTabCard(items, anchor: anchor) { [weak self] in
+        let shown = cylPresentTabCard(items, anchor: anchor, source: more.cyl_tabButton) { [weak self] in
             self?.cylSetMoreLooksSelected(false)
         }
         if shown {
@@ -379,15 +381,23 @@ private enum CYLFoldedBadgeKeys {
 extension UIViewController {
 
     /// [EN] A tab folded into "More" has no button to hold its badge: remember that one was set, and lay the tab bar out so
-    ///      "More" follows.
+    ///      "More" follows. `text` is the badge's value, "" a dot, nil no badge.
     /// [CN] 收入「更多」的 Tab 没有承载角标的按钮：记录是否设置过角标，并重新布局 TabBar 使「更多」同步。
-    func cylRememberBadge(_ hasBadge: Bool) {
-        objc_setAssociatedObject(self, &CYLFoldedBadgeKeys.hasBadge, hasBadge ? NSNumber(value: true) : nil, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
+    func cylRememberBadge(_ text: String?) {
+        objc_setAssociatedObject(self, &CYLFoldedBadgeKeys.hasBadge, text, .OBJC_ASSOCIATION_COPY_NONATOMIC)
         // [EN] A folded tab never shown has no parent, so ask by ownership; without the library "More" there is nothing to lay out.
         // [CN] 从未显示过的折叠 Tab 没有父控制器，因此按归属查找；没有库「更多」时无需重新布局。
         let parent = tabBarController as? CYLTabBarController ?? navigationController?.tabBarController as? CYLTabBarController
         guard let controller = parent ?? cylTabBarController, controller.cylLibraryMore != nil else { return }
         controller.cylSetNeedsUpdateFoldedTabsBadge()
+    }
+
+    /// [EN] The remembered badge value of this tab or of a page of its navigation stack; nil or "" when only a dot is known.
+    /// [CN] 该 Tab（或其导航栈中的页面）记录的角标值；只知道是圆点时为 nil 或 ""。
+    var cylRememberedBadgeText: String? {
+        let pages = [self] + ((self as? UINavigationController)?.viewControllers ?? [])
+        return pages.lazy.compactMap { objc_getAssociatedObject($0, &CYLFoldedBadgeKeys.hasBadge) as? String }
+            .first { !$0.isEmpty }
     }
 
     /// [EN] Whether this tab (or a page of its navigation stack) has a badge. [CN] 该 Tab（或其导航栈中的页面）是否有角标。
@@ -417,7 +427,11 @@ extension CYLTabBarController {
         let showsOurDot = objc_getAssociatedObject(button, &CYLFoldedBadgeKeys.moreShowsDot) != nil
         var wantsDot = false
         let tabs = cylViewControllersByRemovingPlusSlot(viewControllers)
-        if cylSymmetricPlusLayout(forTabCount: tabs.count)?.hasMore == true {
+        // [EN] An installed library "More" stays through a size class change, and so does its dot.
+        // [CN] 已安装的库「更多」在尺寸类别变化后仍在，圆点也保留。
+        if let more = cylLibraryMore {
+            wantsDot = more.tabs.contains { $0.cylHasRememberedBadge }
+        } else if cylSymmetricPlusLayout(forTabCount: tabs.count)?.hasMore == true {
             let systemItems = tabBar.items ?? []
             if cylMoreViewController != nil {
                 wantsDot = (viewControllers ?? []).dropFirst(max(systemItems.count - 1, 0))
@@ -450,11 +464,15 @@ final class CYLLibraryMoreViewController: UIViewController, UITableViewDataSourc
     private weak var owner: CYLTabBarController?
     private let tableView = UITableView(frame: .zero, style: .insetGrouped)
     private(set) var shownTab: UIViewController?
+    private var badgeObservations: [NSKeyValueObservation] = []
+    /// [EN] The sheet was already offered for this selection of "More". [CN] 本次选中「更多」已经弹出过面板。
+    private var didOfferSheet = false
 
     init(foldedTabs: [UIViewController], owner: CYLTabBarController) {
         tabs = foldedTabs
         self.owner = owner
         super.init(nibName: nil, bundle: nil)
+        observeBadges()
         tabBarItem = UITabBarItem(title: cylLocalizedString("更多"), image: UIImage(systemName: "ellipsis"), tag: 0)
     }
 
@@ -466,7 +484,24 @@ final class CYLLibraryMoreViewController: UIViewController, UITableViewDataSourc
     /// [EN] The folded tabs of a new order. [CN] 新顺序下的折叠 Tab。
     func replaceTabs(_ foldedTabs: [UIViewController]) {
         tabs = foldedTabs
+        observeBadges()
         if isViewLoaded { tableView.reloadData() }
+    }
+
+    /// [EN] A folded tab has no button to observe: watch its items' `badgeValue`, removal included, for the dot on "More".
+    /// [CN] 折叠 Tab 没有可观察的按钮：观察其 item 的 `badgeValue`（包括移除），用于更新「更多」上的圆点。
+    private func observeBadges() {
+        badgeObservations = tabs.flatMap { tab in
+            [tab] + ((tab as? UINavigationController)?.viewControllers ?? [])
+        }.map { page in
+            page.tabBarItem.observe(\.badgeValue, options: [.old, .new]) { [weak self, weak page] _, change in
+                if (change.oldValue ?? nil) != nil && (change.newValue ?? nil) == nil {
+                    page?.cylRememberBadge(nil)
+                } else {
+                    self?.owner?.cylSetNeedsUpdateFoldedTabsBadge()
+                }
+            }
+        }
     }
 
     /// [EN] Whether `viewController` is one of the folded tabs. [CN] `viewController` 是否为折叠的 Tab。
@@ -495,8 +530,21 @@ final class CYLLibraryMoreViewController: UIViewController, UITableViewDataSourc
         // [EN] An app's own delegate let UIKit select "More": present the sheet over the list, after this appearance.
         // [CN] App 自己的代理让 UIKit 选中了「更多」：在本次显示完成后于列表之上弹出面板。
         DispatchQueue.main.async { [weak self] in
-            guard let self, self.shownTab == nil, let owner = self.owner, owner.selectedViewController === self else { return }
+            guard let self, !self.didOfferSheet, self.shownTab == nil, let owner = self.owner,
+                  owner.selectedViewController === self else { return }
+            self.didOfferSheet = true
             owner.cylPresentMoreSheet()
+        }
+    }
+
+    override func viewDidDisappear(_ animated: Bool) {
+        super.viewDidDisappear(animated)
+        // [EN] Only leaving "More" allows the next offer: a push inside its navigation stack also ends this appearance.
+        // [CN] 只有离开「更多」才允许下次弹出：其导航栈内的 push 也会结束本次显示。
+        DispatchQueue.main.async { [weak self] in
+            guard let self, let selected = self.owner?.selectedViewController,
+                  selected !== self, selected !== self.navigationController else { return }
+            self.didOfferSheet = false
         }
     }
 

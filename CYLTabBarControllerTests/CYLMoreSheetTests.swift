@@ -315,8 +315,8 @@ final class CYLMoreSheetTests: XCTestCase {
     func testABadgeKeepsTheGripOfAMovableRow() throws {
         let controller = shownController(tabCount: 8)
         let tabs = controller.cylViewControllersIgnoringPlusButton()
-        tabs[0].cylRememberBadge(true)
-        tabs[1].cylRememberBadge(true)
+        tabs[0].cylRememberBadge("")
+        tabs[1].cylRememberBadge("")
         let sheet = try present(controller)
         XCTAssertTrue(sheet.tableView.isEditing)
         let movable = sheet.tableView(sheet.tableView, cellForRowAt: IndexPath(row: 1, section: 0))
@@ -481,6 +481,115 @@ final class CYLMoreSheetTests: XCTestCase {
         XCTAssertEqual(reports, 0)
     }
 
+    /// [EN] A badge keeps its text when its tab leaves "More" for the bar, and when it goes from the bar to "More" and back.
+    /// [CN] Tab 从「更多」移到栏上时角标保留文字；从栏上移入「更多」再移回时也一样。
+    func testABadgeKeepsItsTextAcrossTheDivider() throws {
+        let controller = shownController(tabCount: 8)
+        let tabs = controller.cylViewControllersIgnoringPlusButton()
+        tabs[1].cyl_showBadgeValue("7", animationType: .none)
+        tabs[6].cyl_showBadgeValue("9", animationType: .none)
+        func move(_ identifier: String, to row: Int) throws {
+            let sheet = try present(controller)
+            let source = try XCTUnwrap(sheet.rows.firstIndex { $0 == .bar(identifier) || $0 == .folded(identifier) })
+            sheet.tableView(sheet.tableView, moveRowAt: IndexPath(row: source, section: 0), to: IndexPath(row: row, section: 0))
+            sheet.doneTapped()
+            waitUntil("closed") { controller.cylPresentedMoreSheet == nil }
+            controller.view.layoutIfNeeded()
+            RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.3))
+        }
+        try move("t6", to: 1)
+        XCTAssertEqual(tabs[6].cyl_badge?.text, "9", "from More to the bar")
+        try move("t1", to: 5)
+        XCTAssertTrue(controller.cylLibraryMore?.folds(tabs[1]) == true)
+        try move("t1", to: 1)
+        XCTAssertEqual(tabs[1].cyl_badge?.text, "7", "to More and back")
+    }
+
+    /// [EN] A folded tab's `badgeValue` set or removed by the app updates the dot on "More" without another layout request.
+    /// [CN] App 设置或移除折叠 Tab 的 `badgeValue` 时，「更多」上的圆点随之更新，无需另外请求布局。
+    func testAFoldedBadgeValueChangeUpdatesTheDot() throws {
+        let controller = shownController(tabCount: 8)
+        let more = try XCTUnwrap(controller.cylLibraryMore)
+        let button = try XCTUnwrap(more.cyl_tabButton)
+        let folded = try XCTUnwrap(more.tabs.first)
+        XCTAssertFalse(button.cyl_isShowBadge())
+        folded.tabBarItem.badgeValue = "3"
+        waitUntil("dot shown") { button.cyl_isShowBadge() }
+        folded.tabBarItem.badgeValue = nil
+        waitUntil("dot cleared") { !button.cyl_isShowBadge() }
+    }
+
+    /// [EN] A regular width keeps the installed "More", so its dot stays. [CN] 常规宽度下已安装的「更多」仍在，圆点保留。
+    func testTheDotStaysWhenTheWidthBecomesRegular() throws {
+        guard #available(iOS 17.0, *) else { throw XCTSkip("trait overrides need iOS 17") }
+        let controller = shownController(tabCount: 8)
+        let more = try XCTUnwrap(controller.cylLibraryMore)
+        let button = try XCTUnwrap(more.cyl_tabButton)
+        more.tabs.first?.cylRememberBadge("")
+        controller.cylUpdateFoldedTabsBadge(onMoreButton: button)
+        XCTAssertTrue(button.cyl_isShowBadge())
+        controller.traitOverrides.horizontalSizeClass = .regular
+        controller.cylUpdateFoldedTabsBadge(onMoreButton: button)
+        XCTAssertTrue(button.cyl_isShowBadge())
+    }
+
+    /// [EN] A row of a tab on the bar selects it without a control report: no tab button was tapped.
+    /// [CN] 点击栏上 Tab 对应的行只选中它，不上报控件点击：没有点击任何 Tab 按钮。
+    func testARowOfABarTabReportsNoControl() throws {
+        let controller = shownController(tabCount: 8)
+        let spy = SelectionSpy()
+        controller.delegate = spy
+        let tabs = controller.cylViewControllersIgnoringPlusButton()
+        let sheet = try present(controller)
+        let row = try XCTUnwrap(sheet.rows.firstIndex(of: .bar("t1")))
+        sheet.tableView(sheet.tableView, didSelectRowAt: IndexPath(row: row, section: 0))
+        waitUntil("chosen") { controller.selectedViewController === tabs[1] }
+        RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.3))
+        XCTAssertEqual(spy.controls, 0)
+    }
+
+    /// [EN] E15: after Done, another appearance of the same "More" list opens no second sheet.
+    /// [CN] E15：「完成」之后，同一「更多」列表再次显示时不再弹出第二个面板。
+    func testTheSheetOpensOncePerSelectionOfMore() throws {
+        let controller = shownController()
+        let spy = SelectionSpy()
+        controller.delegate = spy
+        let more = try XCTUnwrap(controller.cylLibraryMore)
+        controller.selectedViewController = more
+        more.viewDidAppear(false)
+        waitUntil("sheet") { controller.cylPresentedMoreSheet != nil }
+        try XCTUnwrap(controller.cylPresentedMoreSheet).doneTapped()
+        waitUntil("closed") { controller.cylPresentedMoreSheet == nil }
+        more.viewDidAppear(false)
+        RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.5))
+        XCTAssertNil(controller.cylPresentedMoreSheet)
+    }
+
+    /// [EN] Rows are buttons, the current tab's row is selected, a numeric badge is read as its number and the lock follows
+    ///      the text size.
+    /// [CN] 各行是按钮，当前 Tab 的行为选中状态，数字角标读出数字，锁形图标随文字大小缩放。
+    func testRowAccessibilityAndTheLockMark() throws {
+        let controller = shownController(tabCount: 8)
+        let tabs = controller.cylViewControllersIgnoringPlusButton()
+        tabs[6].cyl_showBadgeValue("5", animationType: .none)
+        let sheet = try present(controller)
+        let locked = sheet.tableView(sheet.tableView, cellForRowAt: IndexPath(row: 0, section: 0))
+        XCTAssertTrue(locked.accessibilityTraits.contains(.button))
+        XCTAssertTrue(locked.accessibilityTraits.contains(.selected))
+        let row = try XCTUnwrap(sheet.rows.firstIndex(of: .folded("t6")))
+        let badged = sheet.tableView(sheet.tableView, cellForRowAt: IndexPath(row: row, section: 0))
+        XCTAssertTrue(badged.accessibilityTraits.contains(.button))
+        XCTAssertFalse(badged.accessibilityTraits.contains(.selected))
+        XCTAssertEqual(badged.accessibilityValue, cylBadgeAccessibilityDescriptionEntryPoint("5") as String?)
+        let lock = try XCTUnwrap(locked.editingAccessoryView as? UIImageView)
+        XCTAssertNotNil(lock.preferredSymbolConfiguration)
+        XCTAssertTrue(lock.adjustsImageSizeForAccessibilityContentSizeCategory)
+        if lock.traitCollection.preferredContentSizeCategory == .large {
+            let plain = UIImageView(image: UIImage(systemName: "lock.fill"))
+            XCTAssertEqual(lock.intrinsicContentSize, plain.intrinsicContentSize, "no change at the default text size")
+        }
+    }
+
     /// [EN] What is presented: a page sheet with the medium and large detents and a grabber; asked of the fake screen.
     /// [CN] 弹出的内容：带 medium 与 large 两档和抓手的页面面板；从假屏幕读取。
     func testTheSheetIsAPageSheetWithTwoDetentsAndAGrabber() throws {
@@ -535,7 +644,7 @@ final class CYLMoreSheetTests: XCTestCase {
         }
         let controller = CYLTabBarController(viewControllers: (0..<8).map { _ in UIViewController() },
                                              tabBarItemsAttributes: attributes, styleType: .flatDesign, context: context)
-        controller.cylMoreSheetState.store = CYLTabOrderStore(read: { _ in nil }, write: { _, _ in })
+        controller.cylMoreSheetState.store = CYLTabOrderStore(read: { _ in nil }, write: { _, _ in /* [EN] stores nothing [CN] 不存储 */ })
         screen = FakeScreen()
         controller.cylMoreSheetState.screen = screen.replacement
         let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
@@ -767,12 +876,21 @@ final class CYLMoreSheetTests: XCTestCase {
     }
 
     /// [EN] Every page made for "tN" still has that identifier and the title "TN". [CN] 为「tN」创建的页面仍使用该标识与标题「TN」。
+    /// [EN] A different image for each tab. [CN] 每个 Tab 使用不同的图片。
+    private static func icon(_ index: Int) -> UIImage {
+        UIGraphicsImageRenderer(size: CGSize(width: 16 + index, height: 16)).image { context in
+            context.fill(CGRect(x: 0, y: 0, width: 16 + index, height: 16))
+        }
+    }
+
     private func assertPaired(_ controller: CYLTabBarController, file: StaticString = #filePath, line: UInt = #line) {
         let shown = controller.cylViewControllersIgnoringPlusButton().compactMap { ($0 as? CountingViewController)?.page }
         XCTAssertEqual(shown.count, 8, file: file, line: line)
         XCTAssertEqual(identifiers(of: controller), shown, file: file, line: line)
         let titles = shown.map { "T" + $0.dropFirst() }
         XCTAssertEqual(controller.cylViewControllersIgnoringPlusButton().compactMap { $0.tabBarItem.title }, titles, file: file, line: line)
+        XCTAssertEqual(controller.cylViewControllersIgnoringPlusButton().map { $0.tabBarItem.image?.size.width },
+                       shown.map { CGFloat(16 + (Int($0.dropFirst()) ?? 0)) }, "icons", file: file, line: line)
         let attributes = controller.cylTabBarItemsAttributesByRemovingPlusSlot(controller.tabBarItemsAttributes) ?? []
         XCTAssertEqual(attributes.compactMap { $0[cylTabBarItemIdentifier] as? String }, shown,
                        file: file, line: line)
@@ -797,7 +915,7 @@ final class CYLMoreSheetTests: XCTestCase {
     private func shownController(tabCount: Int = 3) -> CYLTabBarController {
         let tabs: [[String: Any]] = (0..<tabCount).map {
             [cylTabBarItemIdentifier: "t\($0)", cylTabBarItemPageIdentifier: "t\($0)", cylTabBarItemTitle: "T\($0)",
-             cylTabBarItemImage: UIImage(systemName: "house") ?? UIImage()]
+             cylTabBarItemImage: Self.icon($0)]
         }
         // [EN] An image: without one no plus button is registered. [CN] 需要图片：没有图片时不会注册 PlusButton。
         let plusButton: [String: Any] = [cylTabBarItemTitle: "Post", cylTabBarItemImage: UIImage(systemName: "plus.circle") ?? UIImage(),
@@ -814,7 +932,7 @@ final class CYLMoreSheetTests: XCTestCase {
             cylTabBarControllerPageResolver: resolver,
         ])
         // [EN] No test writes to the user defaults. [CN] 测试不写入 UserDefaults。
-        controller.cylMoreSheetState.store = CYLTabOrderStore(read: { _ in nil }, write: { _, _ in })
+        controller.cylMoreSheetState.store = CYLTabOrderStore(read: { _ in nil }, write: { _, _ in /* [EN] stores nothing [CN] 不存储 */ })
         screen = FakeScreen()
         controller.cylMoreSheetState.screen = screen.replacement
         let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
@@ -831,7 +949,7 @@ final class CYLMoreSheetTests: XCTestCase {
 private final class FakeScreen {
     var shown: UIViewController?
     private var presenter: UIViewController?
-    var onDismiss: () -> Void = {}
+    var onDismiss: () -> Void = { /* [EN] a test sets it [CN] 由测试设置 */ }
 
     var replacement: CYLMoreSheetScreen {
         CYLMoreSheetScreen(presented: { [self] host in host === presenter ? shown : nil },
