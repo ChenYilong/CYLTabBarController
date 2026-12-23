@@ -1,12 +1,12 @@
 /**
  * [EN] The height (vp) at the bottom of every page that `CYLTabBarController` keeps free, so the last row of a page's content (a long Scroll,
  *      List, Grid or WaterFlow) can always be scrolled up to the top edge of the bar. `visible` is whether the bar is shown (false while it is
- *      hidden or hidden by scrolling, and while the keyboard resizes the pages). `overlays` is whether the bar lies over the pages (FlatDesign and
+ *      hidden or hidden by scrolling, and while the keyboard takes it out of the layout). `overlays` is whether the bar lies over the pages (FlatDesign and
  *      Liquid Glass; Default and System pages already end above it): then the bar's measured height is kept free (for the minimized Liquid Glass
  *      ball, the ball's height). The raised plus button does not take part: it rises over the page content above the bar.
  *      Pure logic, unit tested with Node (test/CYLPagesBottomInset.test.mjs).
  * [CN] `CYLTabBarController` 在每个页面底部保留的高度（vp），使页面内容（很长的 Scroll、List、Grid 或 WaterFlow）的最后一行始终可以滚动到
- *      TabBar 的上边缘。`visible` 表示 TabBar 是否显示（隐藏、因滚动隐藏、键盘缩小页面时为 false）。`overlays` 表示 TabBar 是否覆盖在页面之上
+ *      TabBar 的上边缘。`visible` 表示 TabBar 是否显示（隐藏、因滚动隐藏、因键盘退出布局时为 false）。`overlays` 表示 TabBar 是否覆盖在页面之上
  *      （FlatDesign 与液态玻璃；默认与系统样式的页面本来就止于 TabBar 之上）：此时保留 TabBar 的实测高度（液态玻璃缩小成球时为球的高度）。
  *      凸起的加号按钮不参与：它盖在 TabBar 上方的页面内容之上。纯逻辑，用 Node 做单元测试（test/CYLPagesBottomInset.test.mjs）。
  */
@@ -21,11 +21,11 @@ export function cylPagesBottomInset(visible: boolean, overlays: boolean, barHeig
  * [EN] How much of a page the bar covers, in vp: the number the controller reports through `CYLBottomOverlayInsetStorageKey` and
  *      `onBottomOverlayInsetChange`. With `drawsPagesUnderTabBar` the pages are full height under the bar (FlatDesign, Liquid Glass), so the bar covers
  *      its height while it is shown (for the minimized Liquid Glass ball, the ball's height), the measured height of the bar's container; for Liquid Glass it includes the bottom safe area and is then larger than what the default mode keeps free; 0 while the bar
- *      is hidden, hidden by scrolling or the keyboard resizes the pages, for the Default and System styles, and 0 in the default mode, where the pages end
+ *      is hidden, hidden by scrolling or out of the layout because of the keyboard, for the Default and System styles, and 0 in the default mode, where the pages end
  *      above the bar and nothing is covered. The raised plus button does not take part.
  * [CN] TabBar 覆盖页面的高度（vp）：控制器通过 `CYLBottomOverlayInsetStorageKey` 与 `onBottomOverlayInsetChange` 报告的数值。开启
  *      `drawsPagesUnderTabBar` 时页面在 TabBar 下方占满全高（FlatDesign、液态玻璃），因此 TabBar 显示时覆盖其高度（液态玻璃缩小成球时为球的高度），
- *      即 TabBar 容器的实测高度；液态玻璃下它含底部安全区，因此大于默认模式保留的数值；TabBar 隐藏、因滚动隐藏、键盘缩小页面时为 0，默认与系统样式为 0；默认模式下页面止于 TabBar 之上，不覆盖任何东西，也为 0。
+ *      即 TabBar 容器的实测高度；液态玻璃下它含底部安全区，因此大于默认模式保留的数值；TabBar 隐藏、因滚动隐藏、因键盘退出布局时为 0，默认与系统样式为 0；默认模式下页面止于 TabBar 之上，不覆盖任何东西，也为 0。
  *      凸起的加号按钮不参与。
  */
 export function cylCoveredBottomInset(drawsPagesUnder: boolean, visible: boolean, overlays: boolean, barHeight: number): number {
@@ -156,9 +156,9 @@ export function cylInsetKeyValue(drawsPagesUnder: boolean, keyValue: number | un
 }
 
 /**
- * [EN] Whether the bar is shown: not hidden by the app, not hidden by scrolling and not out of the layout because the keyboard resizes the pages
+ * [EN] Whether the bar is shown: not hidden by the app, not hidden by scrolling and not out of the layout because of the keyboard
  *      (`keyboardCoversTabBar`). The one factor that decides the padding of the pages and the reported inset (`cylPagesBottomInset`, `cylCoveredBottomInset`).
- * [CN] TabBar 是否显示：未被 App 隐藏、未因滚动隐藏，也没有因键盘缩小页面而退出布局（`keyboardCoversTabBar`）。它是页面内边距与报告内边距
+ * [CN] TabBar 是否显示：未被 App 隐藏、未因滚动隐藏，也没有因键盘而退出布局（`keyboardCoversTabBar`）。它是页面内边距与报告内边距
  *      （`cylPagesBottomInset`、`cylCoveredBottomInset`）共同依据的一个因子。
  */
 export function cylBarShown(tabBarHidden: boolean, scrollHidden: boolean, keyboardCoversTabBar: boolean): boolean {
@@ -167,9 +167,11 @@ export function cylBarShown(tabBarHidden: boolean, scrollHidden: boolean, keyboa
 
 /**
  * [EN] Whether the keyboard takes the bar out of the layout: it is up (`height` above 0) and the window's avoid mode is not the `offsetMode` (KeyboardAvoidMode.OFFSET,
- *      where the window keeps its size and the bar rides up on the keyboard); the SDK declares OFFSET 0 ("the layout moves up"), RESIZE 1 ("the layout is resized"), OFFSET_WITH_CARET 2, RESIZE_WITH_CARET 3 and NONE 4 ("the layout is not adjusted to avoid the keyboard"); the bar leaves the layout in every mode except OFFSET, which for OFFSET_WITH_CARET and NONE is a choice made here, not a rule of the SDK.
+ *      where the window keeps its size and the bar rides up on the keyboard). The SDK declares OFFSET 0 ("the layout moves up"), RESIZE 1 ("the layout is resized"), OFFSET_WITH_CARET 2, RESIZE_WITH_CARET 3 and NONE 4 ("the layout is not adjusted to avoid the keyboard").
+ *      The code compares with OFFSET only: while the keyboard is up the bar leaves the layout in the four other modes, so also in OFFSET_WITH_CARET and NONE, where the SDK does not resize the layout.
  * [CN] 键盘是否使 TabBar 退出布局：键盘已弹出（`height` 大于 0）且窗口的避让模式不是 `offsetMode`（KeyboardAvoidMode.OFFSET，窗口大小不变，TabBar 随键盘上移）；
- *      SDK 声明 OFFSET 0（“布局上移”）、RESIZE 1（“布局被缩小”）、OFFSET_WITH_CARET 2、RESIZE_WITH_CARET 3 与 NONE 4（“布局不为避让键盘而调整”）；除 OFFSET 外的每种模式下 TabBar 都退出布局，对 OFFSET_WITH_CARET 与 NONE 这是此处的选择，不是 SDK 的规定。
+ *      SDK 声明 OFFSET 0（“布局上移”）、RESIZE 1（“布局的大小被调整”）、OFFSET_WITH_CARET 2、RESIZE_WITH_CARET 3 与 NONE 4（“布局不为避让键盘而调整”）。
+ *      代码只与 OFFSET 比较：键盘弹出时，其余四种模式下 TabBar 都退出布局，因此 OFFSET_WITH_CARET 与 NONE 下也是如此，而 SDK 在这两种模式下不调整布局的大小。
  */
 export function cylKeyboardCoversTabBar(height: number, mode: number, offsetMode: number): boolean {
   return height > 0 && mode !== offsetMode;

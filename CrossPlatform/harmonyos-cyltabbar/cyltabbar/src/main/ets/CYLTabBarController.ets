@@ -663,10 +663,10 @@ export struct CYLTabBarController {
   @State private loaded: number[] = [];
   @State private plusPressed: boolean = false;
   /**
-   * [EN] Issue list #31: the keyboard is up and the window's KeyboardAvoidMode is not OFFSET (the SDK declares OFFSET, RESIZE, OFFSET_WITH_CARET, RESIZE_WITH_CARET and NONE; every mode but OFFSET counts,
-   *      also OFFSET_WITH_CARET and NONE, by choice). The tab bar then leaves the layout instead of riding up on top of the keyboard: like iOS, it stays where it is, behind the keyboard.
-   * [CN] 问题清单 #31：键盘弹出且窗口的 KeyboardAvoidMode 不是 OFFSET（SDK 声明 OFFSET、RESIZE、OFFSET_WITH_CARET、RESIZE_WITH_CARET 与 NONE；除 OFFSET 外的每种模式都算，包括 OFFSET_WITH_CARET 与 NONE，这是有意的选择）。
-   *      此时 TabBar 退出布局，不随键盘上移：与 iOS 相同，留在原处被键盘遮住。
+   * [EN] Issue list #31: the keyboard is up and the window's KeyboardAvoidMode is not OFFSET (the SDK declares OFFSET, RESIZE, OFFSET_WITH_CARET, RESIZE_WITH_CARET and NONE; the code compares
+   *      with OFFSET only, so OFFSET_WITH_CARET and NONE count too). The tab bar then leaves the layout until the keyboard is down, instead of riding up on top of it: as on iOS, no bar is seen above the keyboard.
+   * [CN] 问题清单 #31：键盘弹出且窗口的 KeyboardAvoidMode 不是 OFFSET（SDK 声明 OFFSET、RESIZE、OFFSET_WITH_CARET、RESIZE_WITH_CARET 与 NONE；代码只与 OFFSET 比较，因此 OFFSET_WITH_CARET 与 NONE 也算）。
+   *      此时 TabBar 退出布局，直到键盘收起，不随键盘上移：与 iOS 相同，键盘上方看不到 TabBar。
    */
   @State @Watch('cylReportBottomOverlayInset') private keyboardCoversTabBar: boolean = false;
   private cylKeyboardWindow: window.Window | undefined = undefined;
@@ -2378,9 +2378,9 @@ export struct CYLTabBarController {
   }
 
   /**
-   * [EN] Whether the bar is shown (not hidden, not hidden by scrolling, the keyboard does not resize the pages). The three inputs are read together on purpose:
+   * [EN] Whether the bar is shown (not hidden, not hidden by scrolling, not out of the layout because of the keyboard). The three inputs are read together on purpose:
    *      the render depends on all of them, whichever is set.
-   * [CN] TabBar 是否显示（未隐藏、未因滚动隐藏、键盘未缩小页面）。三个输入有意一起读取：无论哪个被设置，渲染都依赖全部三者。
+   * [CN] TabBar 是否显示（未隐藏、未因滚动隐藏、未因键盘退出布局）。三个输入有意一起读取：无论哪个被设置，渲染都依赖全部三者。
    */
   private cylBarVisible(): boolean {
     return cylBarShown(this.tabBarHidden, this.scrollHidden, this.keyboardCoversTabBar);
