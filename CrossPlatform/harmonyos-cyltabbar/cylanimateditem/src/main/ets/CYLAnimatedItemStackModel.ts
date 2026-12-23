@@ -353,21 +353,17 @@ export class CYLAnimatedItemStackModel {
    * [CN] 点击 `item`（由视图调用）：执行其动作；没有动作的第一个条目代表背景（见 `actsOnBackground`），执行背景动作。没有执行任何处理时返回 false。
    */
   tapItem(item: CYLAnimatedItemStackItem): boolean {
-    if (!this.taps) {
-      return false;
-    }
     const action = this.actions.get(item);
     if (action !== undefined && this.isItemInteractive(item)) {
-      return this.performAction(action);
+      // [EN] With `dispatchesItemTaps` false the item keeps the tap and nothing runs; a subclass overrides this method for it.
+      // [CN] `dispatchesItemTaps` 为 false 时条目保留该点击且不执行任何处理；子类重写本方法来处理它。
+      return this.taps ? this.performAction(action) : false;
     }
     return this.actsOnBackground(item) ? this.tapBackground() : false;
   }
 
   /** [EN] A tap on the background (the view calls it). [CN] 点击背景（由视图调用）。 */
   tapBackground(): boolean {
-    if (!this.taps) {
-      return false;
-    }
     return this.background !== undefined ? this.performAction(this.background) : false;
   }
 
@@ -382,7 +378,7 @@ export class CYLAnimatedItemStackModel {
    *      的点击交互）在子类中重写，并在开关变化后调用 `updateInteractionOfItemViews()`。与 iOS `isItemViewInteractive(_:)`、Android `isItemInteractive` 相同。
    */
   isItemInteractive(item: CYLAnimatedItemStackItem): boolean {
-    return this.taps && this.actions.has(item) && item.enabled && !item.isHidden;
+    return this.actions.has(item) && item.enabled && !item.isHidden;
   }
 
   /**
@@ -407,7 +403,7 @@ export class CYLAnimatedItemStackModel {
    * [CN] 存在背景动作时、自身不可交互的第一个条目：它作为该动作的按钮朗读。
    */
   actsOnBackground(item: CYLAnimatedItemStackItem): boolean {
-    return this.taps && !this.isItemInteractive(item) && this.background !== undefined && this.visibleItems[0] === item;
+    return !this.isItemInteractive(item) && this.background !== undefined && this.visibleItems[0] === item;
   }
 
   /** [EN] What a screen reader reads: the accessibility text, else the title. [CN] 读屏朗读的内容：无障碍文字，否则为标题。 */
@@ -545,7 +541,13 @@ export class CYLAnimatedItemStackModel {
     this.update();
   }
 
-  /** [EN] Whether the stack handles taps itself (iOS `dispatchesItemTaps`, true by default). false: no item or background action runs and the component takes no touches, so the host row gets them. [CN] 堆叠是否自己处理点击（iOS `dispatchesItemTaps`，默认 true）。false：不执行任何条目或背景动作，组件不接收触摸，由宿主行处理。 */
+  /**
+   * [EN] Whether the stack runs item actions itself (iOS `dispatchesItemTaps`, true by default). false: no item action runs; an item
+   *      with an action keeps its own tap (override `tapItem`), and a tap elsewhere still runs the background action, or reaches the host
+   *      row without one. Not run on an emulator yet.
+   * [CN] 堆叠是否自己执行条目动作（iOS `dispatchesItemTaps`，默认 true）。false：不执行任何条目动作；带动作的条目保留自己的点击（重写 `tapItem`），
+   *      点击其他位置仍执行背景动作，没有背景动作时由宿主行接收。尚未在模拟器上运行。
+   */
   get dispatchesItemTaps(): boolean {
     return this.taps;
   }

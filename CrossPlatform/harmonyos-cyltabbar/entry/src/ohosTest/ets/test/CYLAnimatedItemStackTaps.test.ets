@@ -49,11 +49,10 @@ async function cylTapEmpty(driver: Driver): Promise<void> {
 }
 
 /**
- * [EN] The taps of `CYLAnimatedItemStackView`, for what the code promises with `dispatchesItemTaps` true, and false without a background action.
- *      What false does with a background action, or on an item with an action, differs from iOS and is not asserted here; neither is who gets a tap
- *      on empty space with true and no background action.
- * [CN] `CYLAnimatedItemStackView` 的点击，覆盖 `dispatchesItemTaps` 为 true，以及为 false 且没有背景动作时代码的行为。为 false 且有背景动作、或点击带动作的条目时
- *      与 iOS 不同，此处不断言；为 true 且没有背景动作时点击空白处由谁接收，此处也不断言。
+ * [EN] The taps of `CYLAnimatedItemStackView`, as iOS: `dispatchesItemTaps` false stops item actions only, and a stack without a background
+ *      action leaves the other taps to the host row. The cases changed on 2026-12-24 are not run on an emulator yet.
+ * [CN] `CYLAnimatedItemStackView` 的点击，与 iOS 一致：`dispatchesItemTaps` 为 false 只停止条目动作，没有背景动作的堆叠把其他点击交给宿主行。
+ *      2026-12-24 修改的用例尚未在模拟器上运行。
  */
 export default function cylAnimatedItemStackTapsTest() {
   describe('CYLAnimatedItemStackTaps', () => {
@@ -65,18 +64,30 @@ export default function cylAnimatedItemStackTapsTest() {
       done();
     });
 
-    it('dispatchesItemTaps false without a background action: the host row gets the tap', 0, async (done: Function) => {
-      const driver = await cylOpenStack('cyl-st-off-none');
+    it('without a background action the host row gets the taps outside an item with an action', 0, async (done: Function) => {
+      const driver = await cylOpenStack('cyl-st-on-none');
+      await cylExpectGrowth(driver, 'the item with an action', () => cylClick(driver, 'cyl-st-act-element'), 1, 0, 0);
       await cylExpectGrowth(driver, 'the plain item', () => cylClick(driver, 'cyl-st-plain-element'), 0, 0, 1);
       await cylExpectGrowth(driver, 'empty space', () => cylTapEmpty(driver), 0, 0, 1);
       done();
     });
 
-    it('turning dispatchesItemTaps off while the stack is on screen hands the taps to the host row', 0, async (done: Function) => {
-      const driver = await cylOpenStack('cyl-st-on-none');
-      await cylClick(driver, 'cyl-st-switch-off');
+    it('dispatchesItemTaps false: the item keeps its own tap, a tap elsewhere still runs the background action', 0, async (done: Function) => {
+      const driver = await cylOpenStack('cyl-st-off');
+      const own = cylCount(await cylText(driver, 'cyl-st-counts'), 'own');
+      await cylExpectGrowth(driver, 'the item with an action', () => cylClick(driver, 'cyl-st-act-element'), 0, 0, 0);
+      const after = cylCount(await cylText(driver, 'cyl-st-counts'), 'own');
+      cylExpect('the item got its own tap', after === own + 1, `own ${own} -> ${after}`);
+      await cylExpectGrowth(driver, 'the plain item', () => cylClick(driver, 'cyl-st-plain-element'), 0, 1, 0);
+      await cylExpectGrowth(driver, 'empty space', () => cylTapEmpty(driver), 0, 1, 0);
+      done();
+    });
+
+    it('removing the background action while the stack is on screen hands the taps to the host row', 0, async (done: Function) => {
+      const driver = await cylOpenStack('cyl-st-on');
+      await cylClick(driver, 'cyl-st-off-none');
       await driver.delayMs(300);
-      await cylExpectGrowth(driver, 'empty space after the switch', () => cylTapEmpty(driver), 0, 0, 1);
+      await cylExpectGrowth(driver, 'empty space after the change', () => cylTapEmpty(driver), 0, 0, 1);
       done();
     });
 

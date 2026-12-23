@@ -278,7 +278,7 @@ const code = view.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
 
 test('the axis and the hit testing of the root read revision (source text)', () => {
   assert.match(code, /if \(this\.revision >= 0 && this\.model\.isHorizontal\)/, 'revision is read before the axis');
-  assert.match(code, /\.hitTestBehavior\(this\.revision >= 0 && this\.model\.dispatchesItemTaps \? HitTestMode\.Default : HitTestMode\.None\)/);
+  assert.match(code, /\.hitTestBehavior\(this\.revision >= 0 && this\.model\.backgroundAction !== undefined \? HitTestMode\.Default : HitTestMode\.None\)/);
 });
 
 test('the space before an element of a row is on its leading side, so it follows right-to-left', () => {
