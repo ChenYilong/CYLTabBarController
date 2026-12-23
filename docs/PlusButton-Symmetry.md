@@ -314,7 +314,8 @@ A `C` of 4 and a `C` of 5 give the same rows, because `V` is even.
 - **Invariant:** a bar whose previous layout already equals the layout the rules give (same visible tabs, same "More"
   contents, same PlusButton index) keeps its order and raw indexes with true. Slot widths and item insets change only
   where they are not already mirrored.
-- No PlusButton, or a return of false: no difference from the previous release.
+- No PlusButton, or a return of false: no difference from the previous release, except the fixes named under "What
+  changes for existing apps". 没有 PlusButton 或返回 false 时与上一个版本没有区别，“What changes for existing apps” 中列出的修复除外。
 - While the PlusButton page is selected, iOS returns `NSNotFound` from `cyl_selectedIndexIgnoringPlusButton` and Android
   keeps the previous tab. This is an existing difference, unchanged: each platform keeps its behavior.
 - A "More" **created by symmetric folding** counts as one item and shows a dot while any folded tab has a badge. It has
@@ -457,11 +458,14 @@ Release note wording. The method returns true by default, so an app with a PlusB
   folding adds a placeholder, so `viewControllers.count` and the control's index change. Use
   `cyl_selectedIndexIgnoringPlusButton` to identify a tab.
 
-Three Android fixes apply also with false and without a PlusButton / 三项 Android 修复在返回 false 与没有 PlusButton 时同样生效:
+Four Android fixes apply also with false and without a PlusButton / 四项 Android 修复在返回 false 与没有 PlusButton 时同样生效:
 
 - A tab chosen after a login is selected where it is then; the same holds after the delegate was asked. 登录后（以及询问代理后）按所选 Tab 当时的位置选中。
-- An icon from a URL that arrives late goes to its tab, not to its old place. 迟到的 URL 图标交给它的 Tab，而不是原位置。
+- On a bar whose tabs were reordered, an icon from a URL that arrives late goes to its tab, and is dropped when the tab
+  is gone. 在 Tab 已重排的栏上，迟到的 URL 图标交给它的 Tab；该 Tab 已离开时丢弃。
 - The list of "More" goes away when "More" does. 「更多」消失时其列表一并消失。
+- A skin manager set before the first tabs keeps their titles and icons; before, the next skin emptied them. 在首批 Tab
+  之前设置的皮肤管理器保留其标题与图标；此前下一次换肤会将其清空。
 
 Apart from these, return false from `keepsTabBarItemsSymmetric`, or set the key to false, to restore the previous release's behavior.
 
@@ -802,7 +806,8 @@ Each is proved by the test named in the [Test plan](#test-plan) or by a D step o
   simulator measurement.
 - While the method returns true, no custom index acts, through any reader, configuration or manifest path.
 - Method not implemented, no provider, key absent or key value invalid: true.
-- False equals the previous release. No PlusButton gives no difference.
+- False equals the previous release. No PlusButton gives no difference. Except the fixes named under "What changes for
+  existing apps". “What changes for existing apps” 中列出的修复除外。
 - Every folded tab is reachable and reports its app index through `cyl_selectedIndexIgnoringPlusButton` or the
   platform's equivalent (UIKit's "More", with false only: as the previous release).
 - "More" created by folding: counted as one item, selected state, badge dot, right to left, PlusButton tap.

@@ -99,7 +99,8 @@ Dropped when the owner chose a system sheet:
    selection and send no delegate report.
 4. A long press on the library "More" opens the card of the folded tabs and selects nothing. On every other tab, with
    nothing supplied, the long-press callbacks behave as before.
-5. With `keepsTabBarItemsSymmetric` false, or without a PlusButton, "More" is the previous release's, untouched.
+5. With `keepsTabBarItemsSymmetric` false, or without a PlusButton, "More" is the previous release's, untouched except
+   the fixes named under [What changes for existing apps](PlusButton-Symmetry.md).
 6. The same behaviour on every platform; iOS first, the others follow it.
 
 The earlier rule that "More" reuses the card is reversed. "More" and the current tab both looking selected is never

@@ -367,11 +367,17 @@ property, tabs in `configuration.CYLTabBarControllerTabBarItemsAttributes` and t
 - **Liquid Glass:** a tab button's long press comes from UIKit's own gesture
   ([Tab interactions](Tab-Interactions.md), "Long press"); the card uses that same path. The PlusButton's comes from the
   library's recognizer.
-- **PlusButton:** its long press opens the card too, on every platform. Android wires it (Requirement 3)
-  only when a supplier is set: the rows block, or a delegate that has the rows method. Without one, a hold is no long
-  press and the lift clicks the PlusButton. With one, the callbacks fire, then the rows are asked for, once; no rows, no
-  card. The lift is swallowed when a card shows, when the block is set (also when it returns nothing), or when the delegate returned a list, also an empty one; on Android a delegate that returns null supplies nothing for the PlusButton and the lift clicks, while iOS swallows the lift there. A delegate made with `by` or a proxy still has the method, so the long-press callbacks fire for it.
-  Android：卡片显示、设置了 block（即使它返回空），或代理返回了列表（空列表也算）时吞掉抬起；代理返回 null 表示对 PlusButton 不提供任何内容，抬起即点击，而 iOS 在此情况下仍吞掉抬起。用 `by` 或代理对象做成的代理仍然有该方法，因此长按回调会为它触发。
+- **PlusButton:** its long press opens the card too, on every platform. Android wires it (Requirement 3) when a rows
+  block or a delegate is set. With a block: the callbacks fire, the block is asked once, and the lift does not click the
+  PlusButton, also when there are no rows. With a delegate and no block: the delegate is asked for the rows first, once,
+  on the hold. Null means no long press: no callback, and the lift clicks the PlusButton, as in the previous release,
+  while iOS swallows the lift there. A list, also an empty one: the callbacks fire, the card shows the rows if there are
+  any, and the lift does not click. On Android the delegate is asked before the callbacks for the PlusButton only; an app
+  that builds its rows in the callback uses the block. With neither, a hold is no long press.
+  Android：设置了 rows block 或代理时接线。有 block：触发回调，询问 block 一次，抬起不点击 PlusButton（没有行时也是如此）。
+  只有代理、没有 block：按住时先询问代理一次。返回 null 表示不算长按：没有回调，抬起即点击 PlusButton，与上一个版本相同，
+  而 iOS 在此情况下仍吞掉抬起。返回列表（空列表也算）：触发回调，有行时显示卡片，抬起不点击。Android 上仅 PlusButton 在回调
+  之前询问代理；在回调中构造各行的 App 请使用 block。两者都没有时，按住不算长按。
   Unit tests on Android cover these cases.
 
 ### Selection when the finger lifts after a long press
@@ -444,7 +450,8 @@ there is a focus system; not tried with either). [I]
 
 "More" is one of the tab bar's items. A tap on it is refused and presents the [More sheet](More-Sheet.md); that document
 holds its rules, a chosen row included. A long press on "More" shows the card of the folded tabs. With
-`keepsTabBarItemsSymmetric` false, or without a PlusButton, "More" is the previous release's, unchanged.
+`keepsTabBarItemsSymmetric` false, or without a PlusButton, "More" is the previous release's, unchanged except the
+fixes named under [What changes for existing apps](PlusButton-Symmetry.md).
 
 ## Exceptions and things to check
 
