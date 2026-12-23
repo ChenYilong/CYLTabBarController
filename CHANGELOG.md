@@ -8,11 +8,12 @@ The owner allowed these changes of released behaviour on 2026-12-24. Not run on 
 
 **[EN]** Each line: what changes, then how to keep the old behaviour.
 
-- **Layout, only items with an accessory or a long title** (`CYLAnimatedItemView`; bare tab bar and stack items without an accessory are built as before):
+- **Layout, only items with an accessory, a long title or a badge wider than the icon** (`CYLAnimatedItemView`; bare tab bar and stack items without an accessory are built as before):
   - A `Leading` or `Trailing` accessory sits at the item's leading or trailing edge on both axes, and the icon and title are aligned in the room left. Before, they were centred together, and a vertical item stacked the accessory above or below. Keep: on a horizontal item set `sizesToContent: true`, so no room is left between them; the item is then only as wide as its content, so its background and tap area no longer fill the row. The vertical stacking has no option.
   - The box, and so the tap area, of a picture accessory is `accessoryWidth` x `accessoryHeight` (18 x 18 by default), not at least 44 x 44. A text accessory keeps 44 x 44. Keep: set both to 44 and use a picture with empty space around the drawing.
   - A `TopTrailing` accessory is centred on the icon's top-trailing corner, adds no size, stays inside the item's top and lies under the badge; an `isBare` item with only an icon and such an accessory is as large as its icon. Before, it sat inside the corner and made the icon slot at least 44 x 44. On an item without an icon it is now drawn, and takes taps, on the edge of the title where the icon would be; before, it was not drawn. Keep: no option; give an `isBare` item the width you need, and set no `TopTrailing` accessory on an item without an icon.
   - A long title no longer shrinks the icon or the accessory, and a title of several lines is centred. Keep: no option.
+  - A badge wider than the icon adds no size, so the icon keeps its place and the badge its corner. Before, it widened the icon's slot. Keep: no option.
 - **Screen reader:** an item whose accessory has a label (`accessoryAccessibilityText`, or the accessory text) is no longer one grouped element: the item and the accessory are two focus stops. Keep: give a picture accessory no label; it is then not reachable and the item is one element. A text accessory always has its text as label.
 - **Gestures** (see also the drag sections below):
   - A swipe that starts on an item whose drag is off (the default) or vetoed stays with a parent `Scroll` or `List`. Keep: no option.
@@ -40,11 +41,12 @@ The owner allowed these changes of released behaviour on 2026-12-24. Not run on 
 
 **[CN]** 每一条先写变化，再写如何保留原行为。
 
-- **布局，只影响带附件或长标题的条目**（`CYLAnimatedItemView`；没有附件的纯图标 TabBar 条目与堆叠条目的结构不变）：
+- **布局，只影响带附件、长标题或角标比图标宽的条目**（`CYLAnimatedItemView`；没有附件的纯图标 TabBar 条目与堆叠条目的结构不变）：
   - `Leading` 或 `Trailing` 附件在两个轴向上都位于条目的前缘或后缘，图标与标题在剩余空间内对齐。此前它们一起居中，垂直条目把附件堆叠在上方或下方。保留方法：水平条目设置 `sizesToContent: true`，两者之间就没有多余空间；此时条目只与内容同宽，背景与点击区域不再填满整行。垂直堆叠没有选项可保留。
   - 图片附件的框（即点击区域）为 `accessoryWidth` x `accessoryHeight`（默认 18 x 18），不再至少 44 x 44。文字附件仍为 44 x 44。保留方法：两者都设为 44，并使用图形四周留白的图片。
   - `TopTrailing` 附件居中在图标的尾部上角上，不增加尺寸，保持在条目顶部之内，位于角标之下；只有图标和该附件的 `isBare` 条目与图标一样大。此前附件位于角内，并使图标位至少为 44 x 44。没有图标的条目现在也会绘制该附件并响应点击，位置在标题边缘原本放图标的地方；此前不绘制。保留方法：没有选项；给 `isBare` 条目指定所需宽度，没有图标的条目不设置 `TopTrailing` 附件。
   - 长标题不再压缩图标或附件，多行标题居中。保留方法：没有选项。
+  - 比图标宽的角标不再增加尺寸：图标保持原位，角标保持在图标角上。此前它会加宽图标位。保留方法：没有选项。
 - **屏幕朗读：**附件有标签（`accessoryAccessibilityText` 或附件文字）的条目不再是单个组合元素：条目与附件是两个焦点。保留方法：图片附件不给标签，它就不可达，条目仍是一个元素。文字附件总是以文字作为标签。
 - **手势**（另见下面的拖动章节）：
   - 从拖动关闭（默认）或被否决的条目开始的滑动留给父 `Scroll` 或 `List`。保留方法：没有选项。

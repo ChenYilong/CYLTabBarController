@@ -260,3 +260,7 @@ test('a title with a badge stays under a TopTrailing accessory', () => {
 test('a TopTrailing accessory larger than its item keeps its centre on the corner', () => {
   assert.match(part('  cylCornerIcon() {', 'private cylCornerPosition()'), /\.constraintSize\(this\.cylIsEmpty\(this\.accessoryImage\) \? \{ minWidth: 44, minHeight: 44 \} :\s*\{ minWidth: cylAnimatedItemAccessorySide\(this\.accessoryWidth\), minHeight: cylAnimatedItemAccessorySide\(this\.accessoryHeight\) \}\)\s*\.position\(this\.cylCornerPosition\(\)\)/);
 });
+
+test('a badge wider than the icon adds no size', () => {
+  assert.match(part('  cylIcon() {', '  cylCornerIcon() {'), /Stack\(\) \{\s*CYLBadgeView\([^\n]*\)\s*\}\s*\.alignContent\(Alignment\.TopEnd\)\s*\.width\(this\.iconSize\)\s*\.height\(this\.iconSize\)\s*\.hitTestBehavior\(HitTestMode\.None\)/);
+});

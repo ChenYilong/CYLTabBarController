@@ -201,6 +201,8 @@ export struct ParityPlacementContent {
     }
     .padding(18)
     .id('cyl-pp-c-badge-only-box')
+    // [EN] A badge wider than its icon. [CN] 比图标宽的角标。
+    CYLAnimatedItemView({ itemId: 'cyl-pp-c-badge-wide', image: $r('app.media.home_highlight'), iconSize: 32, sizesToContent: true, badgeValue: 'NEW NEW' })
     // [EN] Bare, a 32 vp icon and a TopTrailing accessory: as large as the icon, in a column 260 wide. [CN] `isBare`、32 vp 图标与 TopTrailing 附件：在 260 宽的列中与图标一样大。
     Column() {
       CYLAnimatedItemView({

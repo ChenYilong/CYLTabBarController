@@ -2177,11 +2177,17 @@ export struct CYLAnimatedItemView {
         .opacity(this.animationLoaded && !this.cylShowsImageAfterEnd ? this.cylAnimationAlpha() : 0)
         .accessibilityLevel('no-hide-descendants')
       }
-      // [EN] The badge, last but one in the stack so it is above the icon and the animation: not measured (an overlay), not touchable, hidden from accessibility.
-      // [CN] 角标，位于 Stack 的倒数第二层，在图标与动画之上：不参与测量（浮层）、不可点击、对无障碍隐藏。
+      // [EN] The badge, last but one in the stack so it is above the icon and the animation: in a layer as large as the icon, so a wide badge adds no size, not touchable, hidden from accessibility.
+      // [CN] 角标，位于 Stack 的倒数第二层，在图标与动画之上：位于与图标等大的层中，较宽的角标不增加尺寸，不可点击、对无障碍隐藏。
       if (this.cylBadge.value !== null && this.accessoryPlacement !== CYLAnimatedItemAccessoryPlacement.TopTrailing) {
         // [EN] No modifiers here (see CYLBadgeView): they would move the badge off the icon's corner. [CN] 此处不加修饰符（见 CYLBadgeView）：否则角标会偏离图标角点。
-        CYLBadgeView({ badge: this.cylBadge, anchorWidth: this.iconSize, mirrorsInRightToLeft: true })
+        Stack() {
+          CYLBadgeView({ badge: this.cylBadge, anchorWidth: this.iconSize, mirrorsInRightToLeft: true })
+        }
+        .alignContent(Alignment.TopEnd)
+        .width(this.iconSize)
+        .height(this.iconSize)
+        .hitTestBehavior(HitTestMode.None)
       }
     }
     .alignContent(Alignment.TopEnd)
