@@ -10,6 +10,7 @@
 const path = require('node:path')
 
 const wxml = require('./wxml')
+const { evaluate } = require('./cyl_template_expression')
 const { DIR } = require('./cyl_bar_harness')
 
 const SHEET_DIR = path.join(DIR, '..', 'cyl-more-sheet')
@@ -35,11 +36,6 @@ function sheetMount(definition) {
     ...definition.methods,
   }
   return sheet
-}
-
-function evaluate(value, data) {
-  const match = /^\{\{([\s\S]*)\}\}$/.exec(String(value).trim())
-  return match ? new Function('data', `with (data) { return (${match[1]}) }`)(data) : value
 }
 
 const camel = (name) => name.replace(/-([a-z])/g, (_, letter) => letter.toUpperCase())

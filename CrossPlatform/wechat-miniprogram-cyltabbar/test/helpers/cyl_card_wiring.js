@@ -10,14 +10,9 @@
 const path = require('node:path')
 
 const wxml = require('./wxml')
+const { evaluate } = require('./cyl_template_expression')
 const { DIR } = require('./cyl_bar_harness')
 const { cardLoad, cardMount } = require('./cyl_card_harness')
-
-/** [EN] The value of a template attribute against the data: `{{expression}}` is evaluated, anything else is the text. [CN] 模板属性相对于数据的取值：`{{expression}}` 会被计算，其他为原文。 */
-function evaluate(value, data) {
-  const match = /^\{\{([\s\S]*)\}\}$/.exec(String(value).trim())
-  return match ? new Function('data', `with (data) { return (${match[1]}) }`)(data) : value
-}
 
 const camel = (name) => name.replace(/-([a-z])/g, (_, letter) => letter.toUpperCase())
 
