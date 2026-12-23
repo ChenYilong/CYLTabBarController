@@ -2216,7 +2216,9 @@ export struct CYLAnimatedItemView {
         this.accessoryPlacement === CYLAnimatedItemAccessoryPlacement.Leading ? { end: LengthMetrics.vp(this.spacing) } :
           this.accessoryPlacement === CYLAnimatedItemAccessoryPlacement.Trailing ? { start: LengthMetrics.vp(this.spacing) } : 0)
       .accessibilityGroup(true)
-      .accessibilityText(this.accessoryAccessibilityText.length > 0 ? this.accessoryAccessibilityText : this.accessoryText)
+      .accessibilityText(this.cylAccessoryLabel())
+      // [EN] A labelled accessory is its own screen reader focus; one without a label is not reachable, as on iOS. [CN] 有标签的附件是独立的屏幕朗读焦点；没有标签的不可达，与 iOS 一致。
+      .accessibilityLevel(this.cylAccessoryLabel().length > 0 ? 'yes' : 'no-hide-descendants')
       .id(this.itemId.length > 0 ? `${this.itemId}-accessory` : '')
       .onClick(() => {
         if (this.isItemEnabled && this.onAccessoryTap) {
@@ -2302,6 +2304,20 @@ export struct CYLAnimatedItemView {
   /** [EN] An accessory beside the icon and title (Leading or Trailing): it takes a side of the item, as iOS. [CN] 图标与标题旁的附件（Leading 或 Trailing）：占据条目的一侧，与 iOS 一致。 */
   private cylHasInlineAccessory(): boolean {
     return this.cylHasAccessory() && this.accessoryPlacement !== CYLAnimatedItemAccessoryPlacement.TopTrailing;
+  }
+
+  /** [EN] What a screen reader says for the accessory. [CN] 屏幕朗读对附件读出的内容。 */
+  private cylAccessoryLabel(): string {
+    return this.accessoryAccessibilityText.length > 0 ? this.accessoryAccessibilityText : this.accessoryText;
+  }
+
+  /**
+   * [EN] Whether the accessory needs a screen reader focus of its own. The item is then not one grouped element: ArkUI has no
+   *      custom accessibility action (iOS offers the accessory as one), and a grouped element keeps its children from getting focus.
+   * [CN] 附件是否需要独立的屏幕朗读焦点。此时条目不再是单个组合元素：ArkUI 没有自定义无障碍操作（iOS 以操作方式提供附件），而组合元素的子组件无法获得焦点。
+   */
+  private cylAccessoryIsFocusable(): boolean {
+    return this.cylHasAccessory() && this.cylAccessoryLabel().length > 0 && !this.isBare && !this.cylInternalDivider;
   }
 
   /**
@@ -2511,8 +2527,8 @@ export struct CYLAnimatedItemView {
     .constraintSize({ minHeight: this.isBare || this.cylInternalDivider ||
       cylAnimatedItemHasInsets(this.contentInsetTop, this.contentInsetBottom, this.contentInsetLeft, this.contentInsetRight) ? 0 : 44 })
     .hitTestBehavior(this.isBare || this.cylInternalDivider ? HitTestMode.None : HitTestMode.Default)
-    .accessibilityLevel(this.isBare || this.cylInternalDivider ? 'no-hide-descendants' : 'auto')
-    .accessibilityGroup(true)
+    .accessibilityLevel(this.isBare || this.cylInternalDivider ? 'no-hide-descendants' : (this.cylAccessoryIsFocusable() ? 'yes' : 'auto'))
+    .accessibilityGroup(!this.cylAccessoryIsFocusable())
     .accessibilityText(this.cylAccessibilityText())
     .accessibilityDescription(this.isItemSelected && this.selectedDescription.length > 0 ?
       [this.itemDescription, this.selectedDescription].filter((part: string) => part.length > 0).join(', ') : this.itemDescription)

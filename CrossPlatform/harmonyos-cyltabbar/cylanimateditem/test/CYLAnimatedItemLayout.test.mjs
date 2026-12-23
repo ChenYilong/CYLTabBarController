@@ -230,3 +230,10 @@ test('the top of a TopTrailing accessory stays inside the item, as iOS', () => {
 test('only an inline accessory makes a bare icon larger than the icon', () => {
   assert.match(view, /return this\.isBare && this\.cylTitleText\(\)\.length === 0 && !this\.cylHasInlineAccessory\(\);/);
 });
+
+test('a labelled accessory has its own screen reader focus', () => {
+  assert.match(view, /return this\.cylHasAccessory\(\) && this\.cylAccessoryLabel\(\)\.length > 0 && !this\.isBare && !this\.cylInternalDivider;/);
+  assert.match(view, /\.accessibilityGroup\(!this\.cylAccessoryIsFocusable\(\)\)/);
+  assert.match(view, /\.accessibilityLevel\(this\.isBare \|\| this\.cylInternalDivider \? 'no-hide-descendants' : \(this\.cylAccessoryIsFocusable\(\) \? 'yes' : 'auto'\)\)/);
+  assert.match(part('  cylAccessory() {', '  cylTitle() {'), /\.accessibilityLevel\(this\.cylAccessoryLabel\(\)\.length > 0 \? 'yes' : 'no-hide-descendants'\)/);
+});
