@@ -83,7 +83,7 @@ test('end(): moves after a drag ended (no drag) do not change what a late cancel
 
 test('the gesture handlers report what end() returns', () => {
   const cancel = view.slice(view.indexOf('.onActionCancel('));
-  assert.match(cancel, /const end = this\.cylDrag\.end\(true, 0, 0\);\s*if \(end !== undefined\) \{\s*this\.onItemDragEndWithCancel\?\.\(end\.dx, end\.dy, end\.cancelled\);/);
+  assert.match(cancel, /const end = this\.cylDrag\.end\(true, 0, 0\);\s*if \(end !== undefined\) \{\s*this\.cylSpringBack\(\);\s*this\.onItemDragEndWithCancel\?\.\(end\.dx, end\.dy, end\.cancelled\);/);
   const finish = view.slice(view.indexOf('.onActionEnd('), view.indexOf('.onActionCancel('));
   assert.match(finish, /const end = this\.cylDrag\.end\(false, event\.offsetX, event\.offsetY\);/);
   assert.match(finish, /this\.onItemDragEnd\?\.\(end\.dx, end\.dy\);\s*this\.onItemDragEndWithCancel\?\.\(end\.dx, end\.dy, end\.cancelled\);/);
@@ -99,9 +99,10 @@ test('the item uses the state, the veto and the cancel callback', () => {
   assert.match(view, /this\.cylDrag\.reportsMove\(this\.isDragEnabled, event\.offsetX, event\.offsetY\)/, 'the last translation comes from the gesture event');
   assert.match(view, /this\.cylDrag\.begin\(this\.isDragEnabled, this\.shouldBeginDrag\)/, 'the veto is passed to begin()');
   const finish = view.slice(view.indexOf('.onActionEnd('), view.indexOf('.onActionCancel('));
-  assert.match(finish, /this\.cylSpringBack\(\);\s*const end = this\.cylDrag\.end\(false/, 'a normal end springs back, then ends');
+  assert.match(finish, /if \(end !== undefined\) \{\s*this\.cylSpringBack\(\);\s*this\.onItemDragEnd\?/, 'only a drag that was active springs back, then the end is reported');
   const cancel = view.slice(view.indexOf('.onActionCancel('));
-  assert.match(cancel, /this\.cylSpringBack\(\);\s*const end = this\.cylDrag\.end\(true/, 'a cancel springs back, then ends with cancelled true');
+  assert.equal(finish.split('cylSpringBack').length - 1, 1, 'no spring back outside the active drag');
+  assert.match(cancel, /if \(end !== undefined\) \{\s*this\.cylSpringBack\(\);\s*this\.onItemDragEndWithCancel\?/, 'a cancelled drag springs back, then reports cancelled true');
 });
 
 test('a throwing veto is logged once; false and true answers log nothing', () => {
@@ -153,15 +154,16 @@ test('the judge refuses a tap after a drag began, on the item and on its accesso
   assert.match(accessory, /\.onGestureJudgeBegin\(/, 'the accessory has its own click and needs the judge too');
 });
 
-test('cylDragBegan and cylLongPressed are reset at every touch-down, before the highlight check can return', () => {
+test('cylDragBegan and cylLongPressed are reset only by a touch-down with no other finger on the item, before the highlight check can return', () => {
   const touch = view.slice(view.indexOf('private cylTouchChanged('), view.indexOf('private cylJudgeGesture('));
-  assert.match(touch, /if \(type === TouchType\.Down\) \{\s*this\.cylDragBegan = false;\s*this\.cylLongPressed = false;\s*\}\s*if \(!CYLAnimatedItemColorResolver/);
+  assert.match(touch, /const starts: boolean = down && others\.length === 0;\s*if \(starts\) \{\s*this\.cylDragBegan = false;\s*this\.cylLongPressed = false;\s*\}\s*if \(!CYLAnimatedItemColorResolver/);
+  assert.match(touch, /if \(starts\) \{\s*this\.cylPressed = true;/, 'a second finger does not bring the pressed look back');
   const start = view.slice(view.indexOf('PanGesture()'), view.indexOf('.onActionUpdate('));
   assert.match(start, /if \(this\.cylDrag\.active\) \{\s*this\.cylDragBegan = true;/, 'only a drag that began counts, not a vetoed one');
 });
 
 test('no long press during a drag; no drag after a handled long press or from a wheel, only while drag is enabled', () => {
-  assert.match(branch('GestureType.LONG_PRESS_GESTURE', 'GestureType.PAN_GESTURE'), /refused = this\.cylDrag\.active;/);
+  assert.match(branch('GestureType.LONG_PRESS_GESTURE', 'GestureType.PAN_GESTURE'), /refused = this\.cylDragBegan;/);
   assert.match(branch('GestureType.PAN_GESTURE'),
     /refused = this\.isDragEnabled &&\s*\(this\.cylLongPressed \|\| \(event\.axisVertical \?\? 0\) !== 0 \|\| \(event\.axisHorizontal \?\? 0\) !== 0\);/);
   assert.match(view, /if \(this\.cylEnabled\(\) && this\.onItemLongPress\) \{\s*this\.cylLongPressed = true;\s*this\.onItemLongPress\(\);/);

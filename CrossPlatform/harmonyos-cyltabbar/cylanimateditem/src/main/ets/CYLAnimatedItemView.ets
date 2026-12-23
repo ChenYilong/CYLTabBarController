@@ -1089,14 +1089,14 @@ export struct CYLAnimatedItemView {
    *      receiving it; iOS asks `animatedItemViewShouldBeginDrag:` before the recognition (`gestureRecognizerShouldBegin`), so the touch stays
    *      with the parent. The `ParityBatch4.test` cases for a vertical swipe over a parent Scroll are not run on an emulator yet.
    *      `isDragEnabled` turned false during a drag ends it at once as a cancelled drag, as iOS. A touch whose drag began reports no tap, on the
-   *      item or on its accessory; no long press is reported during a drag; after a handled long press the same touch begins no drag; a mouse
+   *      item or on its accessory, and no long press; after a handled long press the same touch begins no drag; a mouse
    *      wheel or touchpad scroll begins no drag (`cylJudgeGesture`; not run on an emulator yet).
    * [CN] `onItemDragStart` / `onItemDragMove` / `onItemDragEnd` / `onItemDragEndWithCancel` 只对已经开始的拖动上报（平移开始时
    *      `isDragEnabled` 为 true 且 `shouldBeginDrag` 否决回调没有拒绝）。被取消的拖动不调用 `onItemDragEnd`，只调用
    *      `onItemDragEndWithCancel`（iOS 对两者只有一个方法）。`shouldBeginDrag` 在平移手势的 `onActionStart` 中询问，此时 ArkUI 已识别出平移并占有了触摸，
    *      所以被否决的拖动仍可能让父 Scroll 或 List 收不到这次触摸；iOS 在识别之前询问 `animatedItemViewShouldBeginDrag:`
    *      （`gestureRecognizerShouldBegin`），触摸仍留在父视图。父 Scroll 上纵向滑动的 `ParityBatch4.test` 用例尚未在模拟器上运行。
-   *      拖动中 `isDragEnabled` 变为 false 会立即按取消结束拖动，与 iOS 一致。已开始拖动的触摸不上报点击（条目与附件都是）；拖动期间不上报长按；
+   *      拖动中 `isDragEnabled` 变为 false 会立即按取消结束拖动，与 iOS 一致。已开始拖动的触摸不上报点击（条目与附件都是），也不上报长按；
    *      处理过长按之后同一次触摸不开始拖动；鼠标滚轮或触控板滚动不开始拖动（`cylJudgeGesture`；尚未在模拟器上运行）。
    */
   onItemDragStart?: () => void;
@@ -1119,9 +1119,12 @@ export struct CYLAnimatedItemView {
   private cylDrag: CYLAnimatedItemDragState = new CYLAnimatedItemDragState();
   // [EN] The deferred report of a drag that `isDragEnabled` false ended. [CN] 因 `isDragEnabled` 变为 false 而结束的拖动的延后上报。
   private cylDragDisabledTimer: number = -1;
-  // [EN] What the current touch has done, for the gesture judge; both are reset at the next touch-down. [CN] 当前这次触摸做过什么，供手势判定使用；两者都在下一次按下时重置。
+  // [EN] What the current touch has done, for the gesture judge; both are reset at the next touch-down with no other finger on the item.
+  // [CN] 当前这次触摸做过什么，供手势判定使用；两者都在下一次按下且条目上没有其他手指时重置。
   private cylDragBegan: boolean = false;
   private cylLongPressed: boolean = false;
+  // [EN] The fingers on this item now. [CN] 当前按在本条目上的手指。
+  private cylTouchIds: number[] = [];
   @State private animationContext: CYLAnimatedItemAnimationContext = new CYLAnimatedItemAnimationContext();
 
   private cylLifecycle: LifecycleController<CYLAnimatedItemView> | undefined = undefined;
@@ -2209,26 +2212,38 @@ export struct CYLAnimatedItemView {
   }
 
   /** [EN] A touch: tracks the pressed look (only with `itemHighlightedBackgroundColor`). [CN] 触摸：跟踪按下外观（仅在设置了 `itemHighlightedBackgroundColor` 时）。 */
-  private cylTouchChanged(type: TouchType): void {
-    if (type === TouchType.Down) {
+  private cylTouchChanged(event: TouchEvent): void {
+    const down: boolean = event.type === TouchType.Down;
+    if (!down && event.type !== TouchType.Up && event.type !== TouchType.Cancel) {
+      return;
+    }
+    // [EN] A finger that lands while another one is still on the item belongs to the same touch: it resets nothing. A finger that is no
+    //      longer in `touches` (its Up was never delivered) does not count.
+    // [CN] 在另一根手指仍按在条目上时落下的手指属于同一次触摸：不重置任何状态。已不在 `touches` 中的手指（没有收到它的抬起）不计入。
+    const id: number = event.changedTouches[0]?.id ?? 0;
+    const others: number[] = this.cylTouchIds.filter((held: number) => held !== id &&
+      event.touches.some((touch: TouchObject) => touch.id === held));
+    this.cylTouchIds = down ? others.concat(id) : others;
+    const starts: boolean = down && others.length === 0;
+    if (starts) {
       this.cylDragBegan = false;
       this.cylLongPressed = false;
     }
     if (!CYLAnimatedItemColorResolver.isSet(this.itemHighlightedBackgroundColor)) {
       return;
     }
-    if (type === TouchType.Down) {
+    if (starts) {
       this.cylPressed = true;
-    } else if (type === TouchType.Up || type === TouchType.Cancel) {
+    } else if (!down) {
       this.cylPressed = false;
     }
   }
 
   /**
    * [EN] Which gestures may still begin, as on iOS, where the pan, the tap and the long press of one view exclude each other: no tap
-   *      after a drag began, no long press during a drag, and no drag after a handled long press or from a mouse wheel or touchpad
+   *      after a drag began, no long press for a touch whose drag began, and no drag after a handled long press or from a mouse wheel or touchpad
    *      scroll (the last two only while `isDragEnabled`; the veto is asked when the pan starts, not here).
-   * [CN] 哪些手势还能开始，与 iOS 一致（同一视图的平移、点击与长按互斥）：拖动开始后不再有点击，拖动期间没有长按，已处理的长按之后以及鼠标滚轮或
+   * [CN] 哪些手势还能开始，与 iOS 一致（同一视图的平移、点击与长按互斥）：拖动开始后不再有点击，已开始拖动的触摸没有长按，已处理的长按之后以及鼠标滚轮或
    *      触摸板滚动不产生拖动（后两者仅在 `isDragEnabled` 时；否决在平移开始时询问，不在这里）。
    */
   private cylJudgeGesture(info: GestureInfo, event: BaseGestureEvent): GestureJudgeResult {
@@ -2236,7 +2251,7 @@ export struct CYLAnimatedItemView {
     if (info.type === GestureControl.GestureType.CLICK) {
       refused = this.cylDragBegan;
     } else if (info.type === GestureControl.GestureType.LONG_PRESS_GESTURE) {
-      refused = this.cylDrag.active;
+      refused = this.cylDragBegan;
     } else if (info.type === GestureControl.GestureType.PAN_GESTURE) {
       refused = this.isDragEnabled &&
         (this.cylLongPressed || (event.axisVertical ?? 0) !== 0 || (event.axisHorizontal ?? 0) !== 0);
@@ -2350,7 +2365,7 @@ export struct CYLAnimatedItemView {
       this.cylHandleTap();
     })
     .onTouch((event: TouchEvent) => {
-      this.cylTouchChanged(event.type);
+      this.cylTouchChanged(event);
     })
     .onGestureJudgeBegin((info: GestureInfo, event: BaseGestureEvent) => this.cylJudgeGesture(info, event))
     .gesture(
@@ -2394,18 +2409,19 @@ export struct CYLAnimatedItemView {
           }
         })
         .onActionEnd((event: GestureEvent) => {
-          this.cylSpringBack();
           const end = this.cylDrag.end(false, event.offsetX, event.offsetY);
+          // [EN] Only a drag that was active springs back: another pan over a displaced item leaves it where it is. [CN] 只有进行中的拖动才回弹：在停于偏移处的条目上的其他平移不移动它。
           if (end !== undefined) {
+            this.cylSpringBack();
             this.onItemDragEnd?.(end.dx, end.dy);
             this.onItemDragEndWithCancel?.(end.dx, end.dy, end.cancelled);
           }
         })
         .onActionCancel(() => {
           // [EN] A cancelled drag springs back too (iOS `.cancelled`) and reports the last translation with `cancelled` true. [CN] 被取消的拖动同样回弹（iOS 的 `.cancelled`），并以 `cancelled` 为 true 上报最后位移。
-          this.cylSpringBack();
           const end = this.cylDrag.end(true, 0, 0);
           if (end !== undefined) {
+            this.cylSpringBack();
             this.onItemDragEndWithCancel?.(end.dx, end.dy, end.cancelled);
           }
         })

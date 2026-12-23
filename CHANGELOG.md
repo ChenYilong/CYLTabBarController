@@ -116,13 +116,13 @@ None of these members is in the tag 1.101.2, so released items look as before. N
 
 - **[EN]** Only for items with `isDragEnabled` true (false by default); not run on an emulator yet. `onItemTap`, `onAccessoryTap` and `onItemLongPress` are in the tag 1.101.2.
   - A touch whose drag began no longer reports `onItemTap`, nor `onAccessoryTap` when it started on the accessory.
-  - No long press is reported during a drag, and after `onItemLongPress` was called the same touch begins no drag.
+  - No long press is reported for a touch whose drag began, and after `onItemLongPress` was called the same touch begins no drag.
   - A mouse wheel or touchpad scroll over the item begins no drag.
   - A drag that begins ends the pressed look (`itemHighlightedBackgroundColor`).
   - `dragMovesView` (not in 1.101.2): the item springs back in 200 ms with ease-in-out (was 250 ms ease-out), and the property is read on every move and at the end, so switching it during a drag takes effect.
 - **[CN]** 只影响 `isDragEnabled` 为 true 的条目（默认 false）；尚未在模拟器上运行。`onItemTap`、`onAccessoryTap` 与 `onItemLongPress` 在 1.101.2 的标签中已存在。
   - 已开始拖动的触摸不再上报 `onItemTap`；从附件开始的拖动也不再上报 `onAccessoryTap`。
-  - 拖动期间不上报长按；调用过 `onItemLongPress` 之后，同一次触摸不开始拖动。
+  - 已开始拖动的触摸不上报长按；调用过 `onItemLongPress` 之后，同一次触摸不开始拖动。
   - 在条目上滚动鼠标滚轮或触控板不开始拖动。
   - 开始的拖动会结束按下外观（`itemHighlightedBackgroundColor`）。
   - `dragMovesView`（不在 1.101.2 中）：条目以 200 ms ease-in-out 回弹（此前为 250 ms ease-out），该属性在每次移动和结束时读取，因此拖动中切换会生效。
