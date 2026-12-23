@@ -4,6 +4,7 @@
 <resources>
     <string name="cyl_plus_button">Przycisk plus</string>
     <string name="cyl_more">Więcej</string>
+    <string name="cyl_tab_card_menu">Menu</string>
     <string name="cyl_memory_warning_title">Symuluj ostrzeżenie o pamięci</string>
     <string name="cyl_memory_warning_detail">Zwalnia niewybrane karty; ładują się ponownie po wybraniu</string>
     <string name="cyl_memory_warning_alert_title">Ostrzeżenie o pamięci</string>

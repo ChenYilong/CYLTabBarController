@@ -61,6 +61,12 @@ interface CYLTabBarControllerDelegate {
      * [EN] A long press on a tab button. [CN] 长按了某个 Tab 按钮。
      */
     fun tabBarController_didLongPressControl(tabBarController: CYLTabBarController, control: View) { /* [EN] Optional. [CN] 可选。 */ }
+    /**
+     * [EN] `-tabBarController:itemsForLongPressControl:`: the rows of the tab card a long press on `control` opens; null or empty for none
+     *      (the default). Asked after `tabBarController_didLongPressControl` and the gesture callback (docs/Tab-Card.md).
+     * [CN] 长按 `control` 时打开的 Tab 卡片的各行；null 或空表示没有（默认）。在 `tabBarController_didLongPressControl` 与手势回调之后询问（docs/Tab-Card.md）。
+     */
+    fun tabBarController_itemsForLongPressControl(tabBarController: CYLTabBarController, control: View): List<CYLTabCardItem>? = null
 
     /**
      * [EN] Custom tab actions: whether the tab runs an action instead of being selected. [CN] 自定义 Tab 动作：是否执行动作而不是选中。

@@ -436,9 +436,9 @@ class CYLPlusButtonSymmetryBarTest {
         }
     }
 
-    // [EN] The list of "More" (the previous release's, and still the only one until the Android More sheet replaces it) is closed and reloaded by a change of the tabs on the false path: the
+    // [EN] The list of "More" (the previous release's, and still the only one before the card) is closed and reloaded by a change of the tabs on the false path: the
     //      two tests below stay on it at every head, and the two after them are the same behavior while the bar is symmetric.
-    // [CN] 「更多」的列表（上一个版本的，在 Android 的 More 面板取代它之前也是唯一的）在 false 路径上随 Tab 的变化关闭与重新加载：下面两个测试在每个提交上都停留在该路径，
+    // [CN] 「更多」的列表（上一个版本的，在有卡片之前也是唯一的）在 false 路径上随 Tab 的变化关闭与重新加载：下面两个测试在每个提交上都停留在该路径，
     //      其后的两个是 TabBar 对称时的同一行为。
     @Test
     fun theListOfMoreGoesWhenAChangeOfTheTabCountRemovesMoreWhileNotSymmetric() = withActivity { activity ->

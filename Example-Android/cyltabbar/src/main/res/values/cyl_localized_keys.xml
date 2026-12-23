@@ -7,6 +7,7 @@
         <item>%@ 条新消息</item>
         <item>加号按钮</item>
         <item>更多</item>
+        <item>菜单</item>
         <item>new</item>
         <item>NEW</item>
         <item>模拟内存警告</item>
@@ -29,6 +30,7 @@
         <item>cyl_badge_new_messages</item>
         <item>cyl_plus_button</item>
         <item>cyl_more</item>
+        <item>cyl_tab_card_menu</item>
         <item>cyl_badge_new_lowercase</item>
         <item>cyl_badge_new_uppercase</item>
         <item>cyl_memory_warning_title</item>

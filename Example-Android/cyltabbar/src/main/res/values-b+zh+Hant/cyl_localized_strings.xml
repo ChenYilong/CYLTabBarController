@@ -4,6 +4,7 @@
 <resources>
     <string name="cyl_plus_button">加號按鈕</string>
     <string name="cyl_more">更多</string>
+    <string name="cyl_tab_card_menu">選單</string>
     <string name="cyl_memory_warning_title">模擬記憶體警告</string>
     <string name="cyl_memory_warning_detail">卸載未選取的標籤頁，切換時重新載入</string>
     <string name="cyl_memory_warning_alert_title">記憶體警告</string>

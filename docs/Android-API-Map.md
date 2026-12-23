@@ -17,7 +17,7 @@
 | 中文 | English |
 |:---|:---|
 | iOS 库的每个公开符号（公开头文件中的类、协议、方法、属性、常量、枚举、函数）及其 Android 版本（`Example-Android/cyltabbar`，Kotlin 与 Java）。状态：done 行为相同；partial 部分行为（见说明）；planned 尚未移植；n/a 仅 iOS（UIKit、扁平样式、液态玻璃、Core Animation 等），不计入完成率。 | Every public symbol of the iOS library (classes, protocols, methods, properties, constants, enums and functions of the public headers) with its Android version (`Example-Android/cyltabbar`, Kotlin and Java). Status: done, the same behavior; partial, part of it (see the note); planned, not ported yet; n/a, iOS only (UIKit, FlatDesign, Liquid Glass, Core Animation...), left out of the score. |
-| **迁移完成率：97 / 100**（done + 0.5 × partial，共 1248 个计入的符号；done 1202、partial 28、planned 18、n/a 256）。 | **Migration score: 97 / 100** (done + 0.5 × partial over 1248 counted symbols; done 1202, partial 28, planned 18, n/a 256). |
+| **迁移完成率：98 / 100**（done + 0.5 × partial，共 1248 个计入的符号；done 1215、partial 28、planned 5、n/a 256）。 | **Migration score: 98 / 100** (done + 0.5 × partial over 1248 counted symbols; done 1215, partial 28, planned 5, n/a 256). |
 
 ## 目录 / Contents
 
@@ -612,7 +612,7 @@
 | `CYLTabBarController(CYLInteraction)` `cyl_tabButtonHapticFeedbackStyle` | `CYLTabBarController.cyl_tabButtonHapticFeedbackStyle` | done |  |
 | `CYLTabBarController(CYLInteraction)` `-cyl_playTabButtonTapFeedback` | `CYLTabBarController.cyl_playTabButtonTapFeedback` | done |  |
 | `CYLTabBarController(CYLInteraction)` `cyl_didLongPressControlBlock` | `CYLTabBarController.cyl_didLongPressControlBlock` | done |  |
-| `CYLTabBarController(CYLInteraction)` `cyl_itemsForLongPressControlBlock` | — | planned |  |
+| `CYLTabBarController(CYLInteraction)` `cyl_itemsForLongPressControlBlock` | `CYLTabBarController.cyl_itemsForLongPressControlBlock` | done | a block that is set wins over the delegate, even when it returns null |
 | `CYLTabBarController(CYLInteraction)` `cyl_tabButtonLongPressMinimumDuration` | `CYLTabBarController.cyl_tabButtonLongPressMinimumDuration` | done |  |
 | `CYLTabBarController(CYLInteraction)` `cyl_swipeToSwitchTabEnabled` | `CYLTabBarController.cyl_swipeToSwitchTabEnabled` | done |  |
 | `CYLTabBarController(CYLInteraction)` `-cyl_switchToAdjacentTabWithStep:animated:` | `CYLTabBarController.cyl_switchToAdjacentTabWithStep` | done |  |
@@ -741,7 +741,7 @@
 | `CYLTabBarControllerDelegate` `-tabBarController:didSelectControl:` | `CYLTabBarControllerDelegate.tabBarController_didSelectControl` | done |  |
 | `CYLTabBarControllerDelegate` `-tabBarController:didRecognizeTabBarItemGesture:control:viewController:` | `CYLTabBarControllerDelegate.tabBarController_didRecognizeTabBarItemGesture` | done |  |
 | `CYLTabBarControllerDelegate` `-tabBarController:didLongPressControl:` | `CYLTabBarControllerDelegate.tabBarController_didLongPressControl` | done |  |
-| `CYLTabBarControllerDelegate` `-tabBarController:itemsForLongPressControl:` | — | planned |  |
+| `CYLTabBarControllerDelegate` `-tabBarController:itemsForLongPressControl:` | `CYLTabBarControllerDelegate.tabBarController_itemsForLongPressControl` | done |  |
 | `CYLTabBarControllerDelegate` `-tabBarController:shouldPerformCustomActionForViewController:` | `CYLTabBarControllerDelegate.tabBarController_shouldPerformCustomActionForViewController` | done |  |
 | `CYLTabBarControllerDelegate` `-tabBarController:performCustomActionForViewController:` | `CYLTabBarControllerDelegate.tabBarController_performCustomActionForViewController` | done |  |
 | `CYLTabBarControllerDelegate` `-tabBarController:shouldShowPlatterLiquidLensViewForControl:` | — | n/a | iOS 26 UIKit platter / lens view hierarchy and its gesture hooks; Android draws its own glass (CYLLiquidGlassTabBarStyle) and has no such views |
@@ -1612,23 +1612,23 @@
 
 | iOS API | Android API | 状态 Status | 说明 / Note |
 |:---|:---|:---|:---|
-| `CYLTabBarControllerItemsForLongPressControlBlock` | — | planned |  |
+| `CYLTabBarControllerItemsForLongPressControlBlock` | `typealias CYLTabBarControllerItemsForLongPressControlBlock` | done |  |
 | `CYLTabBarControllerDelegate` `-tabBarController:didReorderTabsWithIdentifiers:` | — | planned |  |
 
 ## `Swift/CYLTabCard.swift`
 
 | iOS API | Android API | 状态 Status | 说明 / Note |
 |:---|:---|:---|:---|
-| `CYLTabCardItem` | — | planned |  |
-| `CYLTabCardItem` `identifier` | — | planned |  |
-| `CYLTabCardItem` `title` | — | planned |  |
-| `CYLTabCardItem` `image` | — | planned |  |
-| `CYLTabCardItem` `showsUnreadDot` | — | planned |  |
-| `CYLTabCardItem` `isEnabled` | — | planned |  |
-| `CYLTabCardItem` `kind` | — | planned |  |
-| `CYLTabCardItem` `action` | — | planned |  |
-| `CYLTabCardItem` `initWithIdentifier:title:image:action:` | — | planned |  |
-| `CYLTabCardItemKind` | — | planned |  |
+| `CYLTabCardItem` | `CYLTabCardItem` | done |  |
+| `CYLTabCardItem` `identifier` | `CYLTabCardItem.identifier` | done |  |
+| `CYLTabCardItem` `title` | `CYLTabCardItem.title` | done | a CharSequence |
+| `CYLTabCardItem` `image` | `CYLTabCardItem.image` | done | a Drawable; the card draws a tinted copy |
+| `CYLTabCardItem` `showsUnreadDot` | `CYLTabCardItem.showsUnreadDot` | done |  |
+| `CYLTabCardItem` `isEnabled` | `CYLTabCardItem.isEnabled` | done |  |
+| `CYLTabCardItem` `kind` | `CYLTabCardItem.kind` | done |  |
+| `CYLTabCardItem` `action` | `CYLTabCardItem.action` | done | (CYLTabCardItem) -> Unit; runs after the card is gone |
+| `CYLTabCardItem` `initWithIdentifier:title:image:action:` | `CYLTabCardItem(identifier, title, image, ...)` | done | the primary constructor with defaults (@JvmOverloads); the other members are its parameters |
+| `CYLTabCardItemKind` | `enum class CYLTabCardItemKind` | done |  |
 
 ## `UIColor+CYLTabBarControllerExtention.h`
 

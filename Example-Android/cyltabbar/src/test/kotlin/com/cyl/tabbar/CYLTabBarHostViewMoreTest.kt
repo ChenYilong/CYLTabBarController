@@ -213,6 +213,36 @@ class CYLTabBarHostViewMoreTest {
         assertFalse(host.cyl_morePopup.isShowing)
     }
 
+    /** [EN] The data of a tab's long-press items becomes a card, a row reports `didSelectLongPressItem`; the supplier of the host wins. [CN] Tab 的长按 items 数据生成卡片，选中某一行报告 `didPressLongPressItem`；宿主的提供方法优先。 */
+    @Test
+    fun theLongPressItemsOfATabAreDataAndARowReportsItsChoice() = withActivity { activity ->
+        val host = hostView(activity)
+        val chosen = ArrayList<List<Any>>()
+        host.didSelectLongPressItem = { tab, tabIdentifier, item, title -> chosen += listOf(tab, tabIdentifier, item, title) }
+        val base = configuration(activity, "Home", "Message", "Me")
+        val tabs = (base[CYLConstants.CYLTabBarControllerTabBarItemsAttributes] as List<*>).mapIndexed { index, tab ->
+            if (index != 0) tab else (tab as Map<*, *>).entries.associate { it.key as String to it.value } + (CYLConstants.CYLTabBarItemLongPressItems to listOf(
+                mapOf("identifier" to "a", "title" to "First item", "showsUnreadDot" to true),
+                mapOf("identifier" to "b", "title" to "Second item", "enabled" to false),
+                mapOf("identifier" to "c", "title" to "New item", "kind" to "create"),
+            ))
+        }
+        host.configuration = base + (CYLConstants.CYLTabBarControllerTabBarItemsAttributes to tabs)
+        val controller = waitForController(host)
+        controller.cyl_tabButtonLongPressed(controller.tabBar.tabBarButtonArray[0])
+        settle()
+        assertEquals(listOf("First item", "Second item", "New item"), cardTitles(controller))
+        cardRows(controller)[2].performClick()
+        settle()
+        assertEquals(listOf(listOf<Any>(0, "home", "c", "Home")), chosen)
+        assertFalse(controller.cyl_isTabCardShowing)
+
+        host.itemsForLongPressTab = { _, _, _ -> listOf(CYLTabCardItem("own", "Own item")) }
+        controller.cyl_tabButtonLongPressed(controller.tabBar.tabBarButtonArray[0])
+        settle()
+        assertEquals("the host's supplier wins", listOf("Own item"), cardTitles(controller))
+    }
+
     @Test
     fun everyFoldedTabReportsItsOwnAppIndex() {
         for (row in 0 until 2) withActivity { activity ->
@@ -228,5 +258,65 @@ class CYLTabBarHostViewMoreTest {
             shadowOf(Looper.getMainLooper()).idle()
             assertEquals(listOf(3 + row), events)
         }
+    }
+
+    /**
+     * [EN] A tap on "More" of a symmetric bar in a host selects nothing and tells the app nothing; "More" looks selected while its list is open, and
+     *      the tab that was selected keeps its look; closing the list gives the look back.
+     * [CN] 宿主中对称 TabBar 的「更多」被点击时不选中任何项，也不向 App 报告任何事件；其列表打开期间「更多」显示为选中，原先选中的 Tab 保持其外观；关闭列表后恢复。
+     */
+    @Test
+    fun aTapOnMoreOfASymmetricBarSelectsNothingAndMoreLooksSelectedWhileItsListIsOpen() = withActivity { activity ->
+        val (host, controller) = openList(activity) { _, _ -> throw AssertionError("the tap on More reports nothing") }
+        val bar = controller.tabBar
+        assertEquals("nothing is selected by the tap", 0, controller.selectedIndex)
+        assertTrue("More looks selected while its list is open", bar.cyl_moreButton!!.isSelected)
+        assertTrue("and the current tab keeps its look", bar.tabBarButtonArray[0].isSelected)
+        host.cyl_morePopup.dismiss()
+        shadowOf(Looper.getMainLooper()).idle()
+        assertFalse("the look goes with the list", bar.cyl_moreButton!!.isSelected)
+        assertTrue(bar.tabBarButtonArray[0].isSelected)
+        assertEquals(0, controller.selectedIndex)
+    }
+
+    /**
+     * [EN] A bar that is not symmetric, or has no plus button, has the same list and no held look: nothing changes for it.
+     * [CN] 不对称、或没有 PlusButton 的 TabBar 有同样的列表，但没有被保持的选中外观：对它没有任何改变。
+     */
+    @Test
+    fun withoutSymmetryOrWithoutAPlusButtonTheListOpensAndMoreIsNotHeldSelected() {
+        for (plus in listOf<Map<String, Any?>?>(mapOf(CYLConstants.CYLPlusButtonKeepsItemsSymmetric to false), null)) withActivity { activity ->
+            val host = hostView(activity)
+            val base = configuration(activity, "A", "B", "C", "D", "E", "F", "G")
+            val plusMap = base[CYLConstants.CYLTabBarControllerPlusButton] as Map<*, *>
+            host.configuration = if (plus == null) base - CYLConstants.CYLTabBarControllerPlusButton
+                else base + (CYLConstants.CYLTabBarControllerPlusButton to (plusMap.entries.associate { it.key as String to it.value } + plus))
+            val controller = waitForController(host)
+            val more = controller.tabBar.cyl_moreButton
+            assertNotNull("seven tabs fold", more)
+            more!!.performClick()
+            shadowOf(Looper.getMainLooper()).idle()
+            assertTrue("the list opens, plus=$plus", host.cyl_morePopup.isShowing)
+            assertFalse("More is not held selected, plus=$plus", more.isSelected)
+            host.cyl_morePopup.dismiss()
+        }
+    }
+
+    /**
+     * [EN] A long press on "More" fires the controller's callbacks with the More control (index -1) but the host reports it neither as a tab
+     *      nor as the plus button, which has index -1 too. A tab is still reported.
+     * [CN] 长按「更多」会以「更多」控件（下标 -1）触发控制器的回调，但 Host 既不把它报告为 Tab，也不报告为同样下标为 -1 的 PlusButton。Tab 仍照常报告。
+     */
+    @Test
+    fun aLongPressOnMoreIsReportedNeitherAsATabNorAsThePlusButton() = withActivity { activity ->
+        val host = hostView(activity)
+        val reported = ArrayList<Triple<Int, String, String>>()
+        host.didLongPressTab = { index, identifier, title -> reported += Triple(index, identifier, title) }
+        host.configuration = configuration(activity, "Home", "Message", "Me")
+        val controller = waitForController(host)
+        controller.cyl_moreButtonLongPressed(controller.tabBar.cyl_moreButton!!)
+        assertTrue("nothing for More", reported.isEmpty())
+        controller.cyl_tabButtonLongPressed(controller.tabBar.tabBarButtonArray[0])
+        assertEquals(listOf(Triple(0, "home", "Home")), reported)
     }
 }

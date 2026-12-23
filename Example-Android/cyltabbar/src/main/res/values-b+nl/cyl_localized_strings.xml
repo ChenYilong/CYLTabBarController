@@ -4,6 +4,7 @@
 <resources>
     <string name="cyl_plus_button">Plusknop</string>
     <string name="cyl_more">Meer</string>
+    <string name="cyl_tab_card_menu">Menu</string>
     <string name="cyl_memory_warning_title">Geheugenwaarschuwing simuleren</string>
     <string name="cyl_memory_warning_detail">Ontlaadt niet-geselecteerde tabs; ze laden opnieuw bij selectie</string>
     <string name="cyl_memory_warning_alert_title">Geheugenwaarschuwing</string>

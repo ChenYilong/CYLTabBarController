@@ -291,6 +291,20 @@ open class CYLTabBarHostView @JvmOverloads constructor(context: Context, attrs: 
      * [EN] A long press on a tab (its index) or on the plus button (-1), with the title it shows. [CN] 长按 Tab（其下标）或 PlusButton（-1），以及显示的标题。
      */
     var didLongPressTab: ((index: Int, identifier: String, title: String) -> Unit)? = null
+    /**
+     * [EN] The rows of the tab card a long press on a tab (or on the plus button, index -1) opens (docs/Tab-Card.md), asked after [didLongPressTab];
+     *      null: the static rows (key `CYLTabBarItemLongPressItems`) are used; an empty list: no card, and the static rows are not consulted.
+     *      [CN] 长按 Tab（或 PlusButton，下标 -1）时打开的 Tab 卡片的各行（docs/Tab-Card.md），在 [didLongPressTab] 之后询问；null：使用静态行
+     *      （键 `CYLTabBarItemLongPressItems`）；空列表：没有卡片，也不查看静态行。
+     */
+    var itemsForLongPressTab: ((index: Int, identifier: String, title: String) -> List<CYLTabCardItem>?)? = null
+    /**
+     * [EN] A row of a card made from the static rows (`CYLTabBarItemLongPressItems`) was chosen: the tab's app index (-1 for the plus button), its
+     *      identifier, the row's identifier and the tab's title (docs/Tab-Card.md, `onTabLongPressItemSelect`).
+     * [CN] 选中了由静态行（`CYLTabBarItemLongPressItems`）生成的卡片中的一行：Tab 的 App 下标（PlusButton 为 -1）、其标识、该行的标识与 Tab 的标题
+     *      （docs/Tab-Card.md，`onTabLongPressItemSelect`）。
+     */
+    var didSelectLongPressItem: ((index: Int, identifier: String, itemIdentifier: String, title: String) -> Unit)? = null
     var didTapPlusButton: (() -> Unit)? = null
 
     /**
@@ -583,6 +597,7 @@ open class CYLTabBarHostView @JvmOverloads constructor(context: Context, attrs: 
     override fun onDetachedFromWindow() {
         super.onDetachedFromWindow()
         lifecycleRelayNames.forEach { LifecycleCenter.cancelCallback(key = lifecycleRelayKey + it) }
+        tabBarController?.cyl_dismissTabCard(animated = false)
         // [EN] Rebuilt when attached again: the fragments cannot outlive the view tree. The open list of "More" closes with the controller (`removeController`), which exists only with a configuration. [CN] 再次附加时重新创建：Fragment 不能比视图树存活更久。打开的「更多」列表随控制器一起关闭（`removeController`，只有存在配置时才有控制器）。
         if (tabBarController != null && effectiveConfiguration() != null) {
             // [EN] Loading the same configuration again builds the controller on the next attach.
@@ -637,8 +652,9 @@ open class CYLTabBarHostView @JvmOverloads constructor(context: Context, attrs: 
         controller.delegate = object : CYLTabBarControllerDelegate {
             // [EN] A tap on "More": the host's pages are empty and belong to the app, so the library's list page has no room here; a list of the
             //      folded tabs opens over the bar instead, and a row is a tap on that tab (the same `didSelectTab` event, with the app index).
+            //      The tap itself selects nothing and reports nothing.
             // [CN] 点击「更多」：宿主的页面是空白的、归 App 所有，库自带的列表页面在这里没有位置；改为在 TabBar 上方弹出折叠 Tab 的列表，
-            //      点击一行等同于点击该 Tab（同一个 `didSelectTab` 事件，下标为 App 下标）。
+            //      点击一行等同于点击该 Tab（同一个 `didSelectTab` 事件，下标为 App 下标）。点击本身不选中任何项，也不报告。
             override fun tabBarController_shouldSelectViewController(tabBarController: CYLTabBarController, viewController: CYLViewController): Boolean {
                 if (viewController !is CYLTabBarMoreListFragment) return true
                 cyl_showMoreList(tabBarController)
@@ -652,10 +668,28 @@ open class CYLTabBarHostView @JvmOverloads constructor(context: Context, attrs: 
         }
         controller.cyl_didLongPressControlBlock = { tabBarController, control ->
             val index = (control as? CYLTabBarItemButton)?.index ?: -1
-            val identifier = if (index >= 0) tabBarController.cyl_tabBarItemIdentifiers.getOrNull(index).orEmpty() else plusIdentifier(configuration)
-            val title = if (index >= 0) tabBarController.tabBarItems.getOrNull(index)?.title.orEmpty()
-                else (configuration[CYLConstants.CYLTabBarControllerPlusButton] as? Map<*, *>)?.get(CYLConstants.CYLTabBarItemTitle)?.toString().orEmpty()
-            didLongPressTab?.invoke(index, identifier, title)
+            // [EN] A long press on "More" is no tab and no plus button (its index is -1 too): the host reports neither. [CN] 长按「更多」既不是 Tab 也不是 PlusButton（其下标同样是 -1）：Host 都不报告。
+            if (control !== tabBarController.tabBar.cyl_moreButton) {
+                val identifier = if (index >= 0) tabBarController.cyl_tabBarItemIdentifiers.getOrNull(index).orEmpty() else plusIdentifier(configuration)
+                val title = if (index >= 0) tabBarController.tabBarItems.getOrNull(index)?.title.orEmpty()
+                    else (configuration[CYLConstants.CYLTabBarControllerPlusButton] as? Map<*, *>)?.get(CYLConstants.CYLTabBarItemTitle)?.toString().orEmpty()
+                didLongPressTab?.invoke(index, identifier, title)
+            }
+        }
+        // [EN] The card of a long press on a tab or on the plus button (index -1): the app's supplier; when it returns null, the static rows (key
+        //      `CYLTabBarItemLongPressItems` of the tab's attributes, or of `CYLTabBarControllerPlusButton`), read from the attributes the controller built
+        //      its tabs from. A supplier's empty list is an answer too: no card, and the data is not consulted. "More" has no rows here.
+        // [CN] 长按 Tab 或 PlusButton（下标 -1）的卡片：App 的提供方法；返回 null 时使用静态行（Tab 属性的键 `CYLTabBarItemLongPressItems`，或
+        //      `CYLTabBarControllerPlusButton` 的），从控制器创建 Tab 时所用的属性中读取。提供方法返回空列表同样是一种回答：没有卡片，也不查看数据。「更多」在这里没有行。
+        controller.cyl_itemsForLongPressControlBlock = { tabBarController, control ->
+            if (control === tabBarController.tabBar.cyl_moreButton) null else {
+                val index = (control as? CYLTabBarItemButton)?.index ?: -1
+                val identifier = if (index >= 0) tabBarController.cyl_tabBarItemIdentifiers.getOrNull(index).orEmpty() else plusIdentifier(configuration)
+                val plus = configuration[CYLConstants.CYLTabBarControllerPlusButton] as? Map<*, *>
+                val title = if (index >= 0) tabBarController.tabBarItems.getOrNull(index)?.title.orEmpty() else plus?.get(CYLConstants.CYLTabBarItemTitle)?.toString().orEmpty()
+                val attributes = if (index >= 0) tabBarController.tabBarItemsAttributes.getOrNull(index) else plus
+                itemsForLongPressTab?.invoke(index, identifier, title) ?: longPressItems(attributes, index, identifier, title)
+            }
         }
         // [EN] The app's state once it set one; until then the cached one. [CN] App 设置过时使用其状态；之前使用缓存的状态。
         // [EN] `tabBarController` is still unset here, so the setter only stores the value. [CN] 此时 `tabBarController` 尚未设置，setter 只保存值。
@@ -714,7 +748,9 @@ open class CYLTabBarHostView @JvmOverloads constructor(context: Context, attrs: 
         if (folded.isEmpty()) return
         val rows = folded.map { CYLMoreListRow(it.item.accessibilityLabel ?: it.item.title ?: "") }
         cyl_morePopupTitles = rows.map { it.title }
-        cyl_morePopup.show(rows, anchor, { position -> cyl_chooseFoldedTab(position) }, {})
+        // [EN] On a symmetric bar "More" looks selected while its list is open. [CN] 对称 TabBar 上，「更多」的列表打开期间「更多」显示为选中。
+        cyl_morePopup.show(rows, anchor, { position -> cyl_chooseFoldedTab(position) }, { bar.cyl_moreListOpen = false })
+        bar.cyl_moreListOpen = cyl_morePopup.isShowing && bar.cyl_keepsItemsSymmetric()
     }
 
     /**
@@ -732,6 +768,31 @@ open class CYLTabBarHostView @JvmOverloads constructor(context: Context, attrs: 
         cyl_morePopup.dismiss()
     }
 
+    /**
+     * [EN] The static long-press items of a tab, or of the plus button (`index` -1), from its attributes (key `CYLTabBarItemLongPressItems`: a list of
+     *      `{identifier, title, image, showsUnreadDot, enabled, kind ("normal" | "create")}`), or null. `showsUnreadDot` and `enabled` take
+     *      the usual boolean forms (`CYLTabBarConfiguration.boolValue`); an entry without an identifier or a title is dropped. A chosen row reports
+     *      [didSelectLongPressItem]; the card has no other configuration.
+     * [CN] Tab 或 PlusButton（`index` 为 -1）的静态长按 items，来自其属性（键 `CYLTabBarItemLongPressItems`：`{identifier, title, image, showsUnreadDot, enabled,
+     *      kind ("normal" | "create")}` 的列表），没有则为 null。`showsUnreadDot` 与 `enabled` 接受常见的布尔写法（`CYLTabBarConfiguration.boolValue`）；
+     *      缺少标识或标题的条目被丢弃。选中某一行时报告 [didSelectLongPressItem]；卡片没有其他配置。
+     */
+    private fun longPressItems(attributes: Map<*, *>?, index: Int, tabIdentifier: String, tabTitle: String): List<CYLTabCardItem>? {
+        val entries = attributes?.get(CYLConstants.CYLTabBarItemLongPressItems) as? List<*> ?: return null
+        return entries.mapNotNull { entry ->
+            val map = entry as? Map<*, *> ?: return@mapNotNull null
+            val identifier = map["identifier"] as? String ?: return@mapNotNull null
+            val title = map["title"] as? String ?: return@mapNotNull null
+            CYLTabCardItem(
+                identifier, title, null,
+                showsUnreadDot = CYLTabBarConfiguration.boolValue(map["showsUnreadDot"]) == true,
+                kind = if (map["kind"] == "create") CYLTabCardItemKind.Create else CYLTabCardItemKind.Normal,
+                isEnabled = CYLTabBarConfiguration.boolValue(map["enabled"]) != false,
+                action = { didSelectLongPressItem?.invoke(index, tabIdentifier, identifier, tabTitle) },
+            )
+        }
+    }
+
     private fun plusIdentifier(configuration: Map<String, Any?>): String =
         (configuration[CYLConstants.CYLTabBarControllerPlusButton] as? Map<*, *>)?.let { identifierOfPlusButton(it) }.orEmpty()
 
@@ -745,6 +806,7 @@ open class CYLTabBarHostView @JvmOverloads constructor(context: Context, attrs: 
 
     private fun removeController() {
         cyl_dismissMoreList()
+        tabBarController?.cyl_dismissTabCard(animated = false)
         val controller = tabBarController ?: return
         val activity = controller.activity
         if (!activity.isFinishing && !activity.supportFragmentManager.isStateSaved) {
@@ -984,6 +1046,12 @@ open class CYLTabBarHostView @JvmOverloads constructor(context: Context, attrs: 
     }
 
     companion object {
+        /**
+         * [EN] The name of the component property that holds a tab's long-press items (a list of maps) in the React Native and Flutter wrappers; they
+         *      write it into the configuration key `CYLTabBarItemLongPressItems` (`CYLConstants`), the only key this view reads. [CN] React Native 与 Flutter 封装中存放
+         *      Tab 长按 items（映射的列表）的组件属性名；封装把它写入配置键 `CYLTabBarItemLongPressItems`（`CYLConstants`），本视图只读取该键。
+         */
+        const val LONG_PRESS_ITEMS_KEY = "longPressItems"
         /**
          * [EN] Keys of [badgeAttributes] / [plusButtonBadgeAttributes], as on iOS. [CN] [badgeAttributes] / [plusButtonBadgeAttributes] 的键，与 iOS 相同。
          */

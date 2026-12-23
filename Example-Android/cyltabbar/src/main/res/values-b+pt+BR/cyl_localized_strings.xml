@@ -4,6 +4,7 @@
 <resources>
     <string name="cyl_plus_button">Botão mais</string>
     <string name="cyl_more">Mais</string>
+    <string name="cyl_tab_card_menu">Menu</string>
     <string name="cyl_memory_warning_title">Simular aviso de memória</string>
     <string name="cyl_memory_warning_detail">Descarrega as abas não selecionadas; recarregam ao selecionar</string>
     <string name="cyl_memory_warning_alert_title">Aviso de memória</string>

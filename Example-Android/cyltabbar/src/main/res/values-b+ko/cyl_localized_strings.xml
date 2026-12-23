@@ -4,6 +4,7 @@
 <resources>
     <string name="cyl_plus_button">플러스 버튼</string>
     <string name="cyl_more">더 보기</string>
+    <string name="cyl_tab_card_menu">메뉴</string>
     <string name="cyl_memory_warning_title">메모리 경고 시뮬레이션</string>
     <string name="cyl_memory_warning_detail">선택되지 않은 탭을 해제하고 선택 시 다시 로드</string>
     <string name="cyl_memory_warning_alert_title">메모리 경고</string>

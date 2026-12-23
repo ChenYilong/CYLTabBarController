@@ -4,6 +4,7 @@
 <resources>
     <string name="cyl_plus_button">Κουμπί συν</string>
     <string name="cyl_more">Περισσότερα</string>
+    <string name="cyl_tab_card_menu">Μενού</string>
     <string name="cyl_memory_warning_title">Προσομοίωση προειδοποίησης μνήμης</string>
     <string name="cyl_memory_warning_detail">Αποφορτώνει τις μη επιλεγμένες καρτέλες· φορτώνονται ξανά όταν επιλεγούν</string>
     <string name="cyl_memory_warning_alert_title">Προειδοποίηση μνήμης</string>

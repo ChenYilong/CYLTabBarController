@@ -4,6 +4,7 @@
 <resources>
     <string name="cyl_plus_button">Plus-painike</string>
     <string name="cyl_more">Lisää</string>
+    <string name="cyl_tab_card_menu">Valikko</string>
     <string name="cyl_memory_warning_title">Simuloi muistivaroitus</string>
     <string name="cyl_memory_warning_detail">Vapauttaa valitsemattomat välilehdet; ne ladataan uudelleen valittaessa</string>
     <string name="cyl_memory_warning_alert_title">Muistivaroitus</string>

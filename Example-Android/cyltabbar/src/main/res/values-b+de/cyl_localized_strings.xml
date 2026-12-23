@@ -4,6 +4,7 @@
 <resources>
     <string name="cyl_plus_button">Plus-Taste</string>
     <string name="cyl_more">Mehr</string>
+    <string name="cyl_tab_card_menu">Menü</string>
     <string name="cyl_memory_warning_title">Speicherwarnung simulieren</string>
     <string name="cyl_memory_warning_detail">Entlädt nicht ausgewählte Tabs; sie laden beim Auswählen neu</string>
     <string name="cyl_memory_warning_alert_title">Speicherwarnung</string>

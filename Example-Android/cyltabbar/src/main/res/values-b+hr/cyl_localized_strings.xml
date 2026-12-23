@@ -4,6 +4,7 @@
 <resources>
     <string name="cyl_plus_button">Tipka plus</string>
     <string name="cyl_more">Više</string>
+    <string name="cyl_tab_card_menu">Izbornik</string>
     <string name="cyl_memory_warning_title">Simuliraj upozorenje o memoriji</string>
     <string name="cyl_memory_warning_detail">Oslobađa neodabrane kartice; ponovno se učitavaju kad se odaberu</string>
     <string name="cyl_memory_warning_alert_title">Upozorenje o memoriji</string>

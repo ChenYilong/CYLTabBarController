@@ -135,7 +135,7 @@ internal fun CYLTabBar.drawShadowImage(canvas: Canvas): Boolean {
 /**
  * [EN] Whether the app runs in Dark Mode. [CN] App 是否处于深色模式。
  */
-private fun View.isInDarkMode(): Boolean =
+internal fun View.isInDarkMode(): Boolean =
     (cyl_styleConfiguration().uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
 
 /**

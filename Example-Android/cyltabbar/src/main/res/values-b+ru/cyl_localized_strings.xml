@@ -4,6 +4,7 @@
 <resources>
     <string name="cyl_plus_button">Кнопка «плюс»</string>
     <string name="cyl_more">Ещё</string>
+    <string name="cyl_tab_card_menu">Меню</string>
     <string name="cyl_memory_warning_title">Смоделировать нехватку памяти</string>
     <string name="cyl_memory_warning_detail">Выгружает невыбранные вкладки; они загрузятся снова при выборе</string>
     <string name="cyl_memory_warning_alert_title">Нехватка памяти</string>

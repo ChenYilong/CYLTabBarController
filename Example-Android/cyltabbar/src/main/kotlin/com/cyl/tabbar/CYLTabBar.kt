@@ -137,7 +137,14 @@ class CYLTabBarItemButton(context: Context, val item: CYLTabBarItem, val index: 
     private var lastTapTime = 0L
     private var downX = 0f
     private var longPressed = false
+    /**
+     * [EN] Whether a long press means anything on this button now (null: always). When it says no, the press stays a plain press: nothing fires
+     *      and the lift taps ("More" without a symmetric bar, or with no listener).
+     * [CN] 长按此刻对该按钮是否有意义（null：总是有）。回答否时，按压仍是普通按压：不触发任何东西，抬起即点击（没有对称 TabBar 的「更多」，或没有监听者时）。
+     */
+    internal var longPressApplies: (() -> Boolean)? = null
     private val longPressRunnable = Runnable {
+        if (longPressApplies?.invoke() == false) return@Runnable
         longPressed = true
         onLongPress?.invoke()
     }
@@ -317,9 +324,12 @@ class CYLTabBarItemButton(context: Context, val item: CYLTabBarItem, val index: 
                 isPressed = false
                 (parent as? CYLTabBar)?.tabBarController?.cyl_tabButtonTouchUp(this)
                 val dx = event.x - downX
-                if (abs(dx) > 48 * resources.displayMetrics.density) {
+                // [EN] The lift after a long press is neither a swipe nor a tap, however far the finger went. [CN] 长按之后的抬起既不是滑动也不是点击，无论手指移动多远。
+                if (longPressed) {
+                    // nothing
+                } else if (abs(dx) > 48 * resources.displayMetrics.density) {
                     onSwipe?.invoke(dx < 0)
-                } else if (!longPressed) {
+                } else {
                     val now = event.eventTime
                     if (now - lastTapTime <= doubleTapInterval * 1000) {
                         lastTapTime = 0
@@ -759,6 +769,63 @@ class CYLTabBar(context: Context) : ViewGroup(context) {
     var cyl_moreButton: CYLTabBarItemButton? = null
         private set
     /**
+     * [EN] Whether the bar has a plus button that keeps it symmetric (the plus button's own answer). Only then a long press on "More" can
+     *      mean anything and a host's list of "More" is held selected while it is open; without a plus button, or with false, "More" is the previous
+     *      release's, unchanged.
+     * [CN] TabBar 是否有保持其对称的 PlusButton（PlusButton 自己的答案）。只有这时长按「更多」才可能有意义，宿主中「更多」的列表打开期间才保持选中；
+     *      没有 PlusButton 或返回 false 时，「更多」是上一个版本的，保持不变。
+     */
+    internal fun cyl_keepsItemsSymmetric(): Boolean = cyl_moreButton != null && plusButton?.cyl_keepsTabBarItemsSymmetric() == true
+
+    /**
+     * [EN] Whether the list of "More" of a host (React Native, Flutter) is open on a symmetric bar: "More" looks selected while it is, and the
+     *      current tab keeps its selected look. The tap selects nothing and tells the app nothing.
+     * [CN] 对称 TabBar 在宿主（React Native、Flutter）中「更多」的列表是否打开：打开期间「更多」显示为选中，当前 Tab 保持其选中外观。点击不选中任何项，也不向 App 报告。
+     */
+    internal var cyl_moreListOpen: Boolean = false
+        set(value) {
+            if (field == value) return
+            field = value
+            refreshSelection()
+        }
+
+    /**
+     * [EN] The colors of the tab card (docs/Tab-Card.md, "Colors"): fixed system roles, the light or the dark values by the app's mode: fill,
+     *      primary text (also the check mark and the create icon), row icon, border, pressed row, and the page's background color of the veil.
+     *      Only the dot follows the app: its tint color (`selectedTintColor` when the app set one, else the theme's `colorPrimary`, else
+     *      `#007AFF`), never the skin or the style. Skins do not change the card. Confirmed values: icon `#616161` / `#A9A9AA`, border
+     *      `#C6C6C8` / `#38383A`, fill `#FFFFFF` / `#1C1C1E`, text `#000000` / `#FFFFFF`; the pressed row `rgba(120,120,128,0.20)` / `0.36`
+     *      and the veil's 76 % come from the iOS reference and are marked [I] (inferred) in docs/Tab-Card.md.
+     * [CN] Tab 卡片的颜色（docs/Tab-Card.md，「Colors」）：固定的系统角色，按应用的模式取浅色或深色值：填充、主要文字（也用于对勾与 create 图标）、行图标、边框、按下的行，
+     *      以及蒙层所用的页面背景色。只有圆点跟随应用：它的着色（App 设置过 `selectedTintColor` 就用它，否则用主题的 `colorPrimary`，再否则 `#007AFF`），
+     *      绝不跟随皮肤或样式。皮肤不会改变卡片。已确认的值：图标 `#616161` / `#A9A9AA`，边框 `#C6C6C8` / `#38383A`，填充 `#FFFFFF` / `#1C1C1E`，
+     *      文字 `#000000` / `#FFFFFF`；按下的行 `rgba(120,120,128,0.20)` / `0.36` 与蒙层的 76 % 来自 iOS 参照，在 docs/Tab-Card.md 中标记为 [I]（推断）。
+     */
+    internal fun cyl_cardColors(): CYLTabCardColors {
+        val dark = isInDarkMode()
+        return CYLTabCardColors(
+            surface = if (dark) 0xFF1C1C1E.toInt() else Color.WHITE,
+            text = if (dark) Color.WHITE else Color.BLACK,
+            accent = customSelectedTintColor ?: themeTint() ?: 0xFF007AFF.toInt(),
+            page = if (dark) Color.BLACK else Color.WHITE,
+            border = if (dark) 0xFF38383A.toInt() else 0xFFC6C6C8.toInt(),
+            icon = if (dark) 0xFFA9A9AA.toInt() else 0xFF616161.toInt(),
+            pressed = if (dark) 0x5C787880 else 0x33787880,
+        )
+    }
+
+    /**
+     * [EN] The theme's primary color (`colorPrimary` of AppCompat, else of the framework), or null when the theme has none. [CN] 主题的主色（AppCompat 的 `colorPrimary`，否则为框架的），主题没有时为 null。
+     */
+    private fun themeTint(): Int? {
+        val value = android.util.TypedValue()
+        for (attribute in intArrayOf(androidx.appcompat.R.attr.colorPrimary, android.R.attr.colorPrimary)) {
+            if (context.theme.resolveAttribute(attribute, value, true) && value.type >= android.util.TypedValue.TYPE_FIRST_COLOR_INT && value.type <= android.util.TypedValue.TYPE_LAST_COLOR_INT) return value.data
+        }
+        return null
+    }
+
+    /**
      * [EN] How many tabs the bar shows before "More" (all of them without "More"). [CN] TabBar 在「更多」之前显示的 Tab 数（没有「更多」时为全部）。
      */
     var cyl_visibleTabCount: Int = 0
@@ -813,6 +880,10 @@ class CYLTabBar(context: Context) : ViewGroup(context) {
                 }
                 val more = CYLTabBarItemButton(context, item, -1)
                 more.onTap = { controller.cyl_moreButtonTapped(more) }
+                // [EN] A long press on "More" means something only on a symmetric bar and with an app that listens; otherwise it is a tap, as before. [CN] 长按「更多」只有在 TabBar 对称且 App 在监听时才有意义；否则就是一次点击，与之前相同。
+                more.onLongPress = { controller.cyl_moreButtonLongPressed(more) }
+                more.longPressApplies = { cyl_keepsItemsSymmetric() && controller.cyl_hasLongPressListener() }
+                more.longPressDuration = controller.cyl_tabBarItemLongPressDuration
                 addView(more)
                 cyl_moreButton = more
             }
@@ -845,9 +916,55 @@ class CYLTabBar(context: Context) : ViewGroup(context) {
     private val moreBadgeEventKey = "cyl.tabbar.more.${System.identityHashCode(this)}."
     private val moreBadgeEvents = listOf(BadgeEvents.didShow, BadgeEvents.didClear)
 
+    /**
+     * [EN] The long press of the plus button (docs/Tab-Card.md): armed when the app listens (`cyl_hasLongPressListener`), it fires after
+     *      `cyl_tabBarItemLongPressDuration` unless the finger moved past the touch slop or lifted. The lift that follows is swallowed when
+     *      the controller says so (a card shows, or the app supplies rows); otherwise the plus button is clicked as before.
+     * [CN] PlusButton 的长按（docs/Tab-Card.md）：App 在监听时（`cyl_hasLongPressListener`）才启用，在 `cyl_tabBarItemLongPressDuration` 之后触发，
+     *      除非手指移动超过触摸容差或已抬起。随后的抬起在控制器要求时被吞掉（卡片显示，或 App 提供了各行）；否则照旧点击 PlusButton。
+     */
+    private class PlusLongPress(private val plus: CYLPlusButton, private val controller: CYLTabBarController) : View.OnTouchListener {
+        private var downX = 0f
+        private var downY = 0f
+        private var fired = false
+        private var swallow = false
+        private val runnable = Runnable {
+            fired = true
+            swallow = controller.cyl_plusButtonLongPressed(plus)
+        }
+
+        @android.annotation.SuppressLint("ClickableViewAccessibility")
+        override fun onTouch(view: View, event: MotionEvent): Boolean {
+            when (event.actionMasked) {
+                MotionEvent.ACTION_DOWN -> {
+                    fired = false
+                    swallow = false
+                    downX = event.x
+                    downY = event.y
+                    if (controller.cyl_hasLongPressListener()) view.postDelayed(runnable, (controller.cyl_tabBarItemLongPressDuration * 1000).toLong())
+                }
+                MotionEvent.ACTION_MOVE -> {
+                    val slop = android.view.ViewConfiguration.get(view.context).scaledTouchSlop
+                    if (abs(event.x - downX) > slop || abs(event.y - downY) > slop) view.removeCallbacks(runnable)
+                }
+                MotionEvent.ACTION_UP -> {
+                    view.removeCallbacks(runnable)
+                    if (fired && swallow) {
+                        view.isPressed = false
+                        return true
+                    }
+                }
+                MotionEvent.ACTION_CANCEL -> view.removeCallbacks(runnable)
+            }
+            return false
+        }
+    }
+
     override fun onDetachedFromWindow() {
         super.onDetachedFromWindow()
         moreBadgeEvents.forEach { name -> LifecycleCenter.cancelCallback(key = moreBadgeEventKey + name) }
+        // [EN] A bar that leaves the window takes its card with it, at once. [CN] 离开窗口的 TabBar 会立即带走它的卡片。
+        tabBarController?.cyl_dismissTabCard(animated = false)
     }
 
     private val shadow = View(context)
@@ -1066,6 +1183,7 @@ class CYLTabBar(context: Context) : ViewGroup(context) {
     /**
      * [EN] `-cyl_reloadTabButtons`: builds the buttons again from the controller's items. [CN] 根据控制器的 item 重新创建按钮。
      */
+    @android.annotation.SuppressLint("ClickableViewAccessibility")
     fun cyl_reloadTabButtons() {
         val controller = tabBarController ?: return
         // [EN] A cover belongs to its tab, not to one button view: it moves to the rebuilt button, as iOS puts it back. [CN] 封面属于 Tab 而非某个按钮视图：随重建移到新按钮上，与 iOS 放回封面一致。
@@ -1093,6 +1211,7 @@ class CYLTabBar(context: Context) : ViewGroup(context) {
         if (plus != null) {
             (plus.parent as? ViewGroup)?.removeView(plus)
             plus.setOnClickListener { plus.plusChildViewControllerButtonClicked() }
+            plus.setOnTouchListener(PlusLongPress(plus, controller))
             addView(plus)
             plusButton = plus
         }
@@ -1203,7 +1322,7 @@ class CYLTabBar(context: Context) : ViewGroup(context) {
         val moreSelected = controller.cyl_isMoreSelected
         buttons.forEachIndexed { index, button -> button.apply(index == controller.selectedIndex && !plusButtonActive && !moreSelected, this) }
         // [EN] "More" is selected while its list or a tab under it shows. [CN] 显示其列表或其下的 Tab 时，「更多」为选中状态。
-        cyl_moreButton?.apply(!plusButtonActive && (moreSelected || controller.selectedIndex >= cyl_visibleTabCount), this)
+        cyl_moreButton?.apply(cyl_moreListOpen || (!plusButtonActive && (moreSelected || controller.selectedIndex >= cyl_visibleTabCount)), this)
         plusButton?.let { refreshPlusButtonTitle(it, controller) }
         cyl_syncMoreBadge()
         shadow.setBackgroundColor(cyl_shadowColor ?: Color.TRANSPARENT)

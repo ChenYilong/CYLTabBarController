@@ -62,6 +62,11 @@ public final class CYLConstants {
     public static final String CYLTabBarItemPageParameters = "CYLTabBarItemPageParameters";
     public static final String CYLTabBarItemPlatforms = "CYLTabBarItemPlatforms";
     public static final String CYLTabBarItemMinimumAppVersion = "CYLTabBarItemMinimumAppVersion";
+    /**
+     * [EN] The static rows of the tab card (docs/Tab-Card.md): an array of row dictionaries (`identifier`, `title`, `image`, `showsUnreadDot`, `enabled`, `kind`), on a tab's dictionary and on `CYLTabBarControllerPlusButton`. Read by the host view; the configuration parser ignores it.
+     * [CN] Tab 卡片的静态行（docs/Tab-Card.md）：行字典的数组（`identifier`、`title`、`image`、`showsUnreadDot`、`enabled`、`kind`），可放在 Tab 的字典与 `CYLTabBarControllerPlusButton` 上。由宿主视图读取，配置解析器忽略它。
+     */
+    public static final String CYLTabBarItemLongPressItems = "CYLTabBarItemLongPressItems";
 
     // MARK: - Tab animations 动画键 (Lottie, the generic keys, PAG, Rive, options)
 

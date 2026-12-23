@@ -4,6 +4,7 @@
 <resources>
     <string name="cyl_plus_button">Tlačidlo plus</string>
     <string name="cyl_more">Viac</string>
+    <string name="cyl_tab_card_menu">Ponuka</string>
     <string name="cyl_memory_warning_title">Simulovať varovanie o pamäti</string>
     <string name="cyl_memory_warning_detail">Uvoľní nevybrané karty; po výbere sa znova načítajú</string>
     <string name="cyl_memory_warning_alert_title">Varovanie o pamäti</string>

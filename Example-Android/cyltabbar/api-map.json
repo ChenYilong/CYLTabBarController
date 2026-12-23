@@ -6271,5 +6271,62 @@
   "status": "partial",
   "android": "CYLAnimatedItemView.refreshAnimationTint()",
   "note": "internal to the tab button: the item counts the colours of the file on screen (CYLAnimationColorCount) itself, not a separate function"
+ },
+ "CYLTabBarController(CYLInteraction) cyl_itemsForLongPressControlBlock": {
+  "status": "done",
+  "android": "CYLTabBarController.cyl_itemsForLongPressControlBlock",
+  "note": "a block that is set wins over the delegate, even when it returns null"
+ },
+ "CYLTabBarControllerDelegate -tabBarController:itemsForLongPressControl:": {
+  "status": "done",
+  "android": "CYLTabBarControllerDelegate.tabBarController_itemsForLongPressControl"
+ },
+ "CYLTabBarControllerItemsForLongPressControlBlock": {
+  "status": "done",
+  "android": "typealias CYLTabBarControllerItemsForLongPressControlBlock"
+ },
+ "CYLTabCardItem": {
+  "status": "done",
+  "android": "CYLTabCardItem"
+ },
+ "CYLTabCardItem identifier": {
+  "status": "done",
+  "android": "CYLTabCardItem.identifier"
+ },
+ "CYLTabCardItem title": {
+  "status": "done",
+  "android": "CYLTabCardItem.title",
+  "note": "a CharSequence"
+ },
+ "CYLTabCardItem image": {
+  "status": "done",
+  "android": "CYLTabCardItem.image",
+  "note": "a Drawable; the card draws a tinted copy"
+ },
+ "CYLTabCardItem showsUnreadDot": {
+  "status": "done",
+  "android": "CYLTabCardItem.showsUnreadDot"
+ },
+ "CYLTabCardItem isEnabled": {
+  "status": "done",
+  "android": "CYLTabCardItem.isEnabled"
+ },
+ "CYLTabCardItem kind": {
+  "status": "done",
+  "android": "CYLTabCardItem.kind"
+ },
+ "CYLTabCardItem action": {
+  "status": "done",
+  "android": "CYLTabCardItem.action",
+  "note": "(CYLTabCardItem) -> Unit; runs after the card is gone"
+ },
+ "CYLTabCardItem initWithIdentifier:title:image:action:": {
+  "status": "done",
+  "android": "CYLTabCardItem(identifier, title, image, ...)",
+  "note": "the primary constructor with defaults (@JvmOverloads); the other members are its parameters"
+ },
+ "CYLTabCardItemKind": {
+  "status": "done",
+  "android": "enum class CYLTabCardItemKind"
  }
 }

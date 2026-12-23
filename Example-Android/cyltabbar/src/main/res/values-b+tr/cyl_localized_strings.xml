@@ -4,6 +4,7 @@
 <resources>
     <string name="cyl_plus_button">Artı düğmesi</string>
     <string name="cyl_more">Diğer</string>
+    <string name="cyl_tab_card_menu">Menü</string>
     <string name="cyl_memory_warning_title">Bellek uyarısını taklit et</string>
     <string name="cyl_memory_warning_detail">Seçili olmayan sekmeleri boşaltır; seçilince yeniden yüklenir</string>
     <string name="cyl_memory_warning_alert_title">Bellek uyarısı</string>

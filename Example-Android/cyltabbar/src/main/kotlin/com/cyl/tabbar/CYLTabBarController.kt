@@ -582,6 +582,7 @@ open class CYLTabBarController(val activity: FragmentActivity) {
     private fun applyTabBarHidden(hidden: Boolean, animated: Boolean) {
         val wasHidden = tabBar.visibility != View.VISIBLE
         if (wasHidden == hidden) return
+        cyl_tabCard?.dismiss(animated = false)
         if (animated) {
             tabBar.animate().translationY(if (hidden) tabBar.height.toFloat() else 0f).setDuration(250).withEndAction {
                 tabBar.visibility = if (hidden) View.GONE else View.VISIBLE
@@ -832,6 +833,8 @@ open class CYLTabBarController(val activity: FragmentActivity) {
      * [EN] `-setViewControllers:` with the attributes: builds the items and the tab buttons. [CN] 设置页面与属性：创建 item 与 Tab 按钮。
      */
     fun setViewControllers(viewControllers: List<Fragment>, tabBarItemsAttributes: List<Map<String, Any?>>) {
+        // [EN] A card belongs to the tabs as they are: it closes before they are replaced. [CN] 卡片属于当前的 Tab：在 Tab 被替换之前关闭。
+        cyl_tabCard?.dismiss(animated = false)
         val removed = this.viewControllers.filter { it !in viewControllers && it.isAdded }
         if (removed.isNotEmpty()) fragmentManager.beginTransaction().apply { removed.forEach { remove(it) } }.commitNowAllowingStateLoss()
         this.viewControllers = viewControllers
@@ -923,6 +926,8 @@ open class CYLTabBarController(val activity: FragmentActivity) {
     // MARK: - Tab taps 点击
 
     internal fun cyl_tabButtonTapped(button: CYLTabBarItemButton) {
+        // [EN] A tap on a tab while a card is open only closes it [CN] 卡片打开时点击某个 Tab 只会关闭卡片。
+        if (cyl_tabCard?.isShowing == true) { cyl_tabCard?.dismiss(); return }
         if (!button.item.isEnabled) return
         val index = button.index
         val page = viewControllers.getOrNull(index) ?: return
@@ -957,11 +962,61 @@ open class CYLTabBarController(val activity: FragmentActivity) {
         delegate?.tabBarController_didRecognizeTabBarItemGesture(this, CYLEnums.CYLTabBarItemGesture.DoubleTap, button, viewControllers.getOrNull(button.index))
     }
 
+    /**
+     * [EN] The long press callbacks, as before. For "More" the control is the "More" button: its `index` is -1 and the view controller is null.
+     * [CN] 长按回调，与之前相同。对「更多」来说，控件是「更多」按钮：其 `index` 为 -1，view controller 为 null。
+     */
+    private fun cyl_fireLongPressCallbacks(control: View, page: Fragment?) {
+        cyl_didLongPressControlBlock?.invoke(this, control)
+        cyl_tabBarItemGestureHandler?.invoke(this, CYLEnums.CYLTabBarItemGesture.LongPress, control, page)
+        delegate?.tabBarController_didLongPressControl(this, control)
+        delegate?.tabBarController_didRecognizeTabBarItemGesture(this, CYLEnums.CYLTabBarItemGesture.LongPress, control, page)
+    }
+
+    /**
+     * [EN] Whether the app listens for a long press: a callback, the gesture handler, a rows supplier, or a delegate (a delegate cannot be asked
+     *      which of its optional methods it implements, so it counts as listening). Without a listener "More" keeps its tap: a long press on it
+     *      ends as a tap.
+     * [CN] App 是否在监听长按：回调、手势处理器、行的提供者或代理（无法询问代理实现了哪些可选方法，因此代理视为在监听）。没有监听者时「更多」保持点击：
+     *      长按它会作为点击结束。
+     */
+    internal fun cyl_hasLongPressListener(): Boolean =
+        cyl_didLongPressControlBlock != null || cyl_tabBarItemGestureHandler != null || cyl_itemsForLongPressControlBlock != null || delegate != null
+
+    /**
+     * [EN] A long press on "More": the callbacks fire, no card opens and no rows are asked for; the lift that follows does not tap "More".
+     * [CN] 长按「更多」：回调照常触发，不打开卡片，也不询问各行；随后的抬起不会点击「更多」。
+     */
+    internal fun cyl_moreButtonLongPressed(button: CYLTabBarItemButton) = cyl_fireLongPressCallbacks(button, null)
+
+    /**
+     * [EN] A long press on the plus button: the callbacks fire with the plus button as the control (no view controller), then the rows are asked for
+     *      and the card hangs above the plus button. Returns whether the lift that follows is swallowed: when a card shows or a rows supplier is
+     *      set; otherwise the lift clicks the plus button as before. [CN] 长按 PlusButton：以 PlusButton 为控件触发回调（没有 view controller），然后询问各行，
+     *      卡片悬挂在 PlusButton 之上。返回随后的抬起是否被吞掉：卡片显示或设置了行的提供者时；否则抬起照旧点击 PlusButton。
+     */
+    internal fun cyl_plusButtonLongPressed(plus: CYLPlusButton): Boolean {
+        cyl_fireLongPressCallbacks(plus, null)
+        if (cyl_card.isShowing) { cyl_card.dismiss(); return true }
+        val items = cyl_itemsFor(plus)
+        if (!items.isNullOrEmpty()) cyl_showLongPressCard(items, plus)
+        return cyl_card.isShowing || cyl_itemsForLongPressControlBlock != null
+    }
+
+    /**
+     * [EN] The rows for a long press on `control`: the block when one is set (it wins even when it returns null), else the delegate. [CN] 长按 `control` 时的各行：设置了 block 时用它（即使返回 null 也以它为准），否则问代理。
+     */
+    private fun cyl_itemsFor(control: View): List<CYLTabCardItem>? {
+        val block = cyl_itemsForLongPressControlBlock
+        return if (block != null) block(this, control) else delegate?.tabBarController_itemsForLongPressControl(this, control)
+    }
+
     internal fun cyl_tabButtonLongPressed(button: CYLTabBarItemButton) {
-        cyl_didLongPressControlBlock?.invoke(this, button)
-        cyl_tabBarItemGestureHandler?.invoke(this, CYLEnums.CYLTabBarItemGesture.LongPress, button, viewControllers.getOrNull(button.index))
-        delegate?.tabBarController_didLongPressControl(this, button)
-        delegate?.tabBarController_didRecognizeTabBarItemGesture(this, CYLEnums.CYLTabBarItemGesture.LongPress, button, viewControllers.getOrNull(button.index))
+        cyl_fireLongPressCallbacks(button, viewControllers.getOrNull(button.index))
+        // [EN] The callbacks above fire first and as before; then the items are asked for. A second long press closes the card. [CN] 以上回调先触发且与之前相同；然后才询问 items。再次长按会关闭卡片。
+        if (cyl_card.isShowing) { cyl_card.dismiss(); return }
+        val items = cyl_itemsFor(button)
+        if (!items.isNullOrEmpty()) cyl_showLongPressCard(items, button)
     }
 
     internal fun cyl_tabButtonSwiped(button: CYLTabBarItemButton, toLeft: Boolean) {
@@ -1084,6 +1139,8 @@ open class CYLTabBarController(val activity: FragmentActivity) {
      *      「更多」消失而其列表仍显示时（Tab 数或折叠变化），列表随之关闭，选中 Tab 的页面重新显示；「更多」仍在时，其列表显示当前其下的 Tab。
      */
     internal fun cyl_moreDidChange(hasMore: Boolean) {
+        // [EN] A card lists the tabs (or sits above a tab) as they were: it closes when the tabs change. [CN] 卡片列出的是之前的 Tab（或位于某个 Tab 之上）：Tab 变化时卡片关闭。
+        cyl_tabCard?.dismiss(animated = false)
         if (!hasMore) {
             if (cyl_isMoreSelected) {
                 cyl_isMoreSelected = false
@@ -1112,6 +1169,8 @@ open class CYLTabBarController(val activity: FragmentActivity) {
      * [EN] A tap on "More": its list, as UIKit's More tab. [CN] 点击「更多」：显示其列表，与 UIKit 的 More Tab 一致。
      */
     internal fun cyl_moreButtonTapped(button: CYLTabBarItemButton) {
+        // [EN] A tap on "More" while a card is open only closes the card. [CN] 卡片打开时点击「更多」只会关闭卡片。
+        if (cyl_tabCard?.isShowing == true) { cyl_tabCard?.dismiss(); return }
         val more = cyl_moreViewController
         if (delegate?.tabBarController_shouldSelectViewController(this, more) == false) return
         cyl_isMoreSelected = true
@@ -1129,7 +1188,61 @@ open class CYLTabBarController(val activity: FragmentActivity) {
         delegate?.tabBarController_didSelectControl(this, button)
     }
 
+    /**
+     * [EN] The tab card in use (docs/Tab-Card.md): created with the first card, one per controller. [CN] 使用中的 Tab 卡片（docs/Tab-Card.md）：第一次使用时创建，每个控制器一个。
+     */
+    internal val cyl_card: CYLTabCard get() = cyl_tabCard ?: CYLTabCard(activity).also { cyl_tabCard = it }
+    private var cyl_tabCard: CYLTabCard? = null
+
+    /**
+     * [EN] Closes the tab card if one is open. [CN] 如果有 Tab 卡片打开则关闭。
+     */
+    internal fun cyl_dismissTabCard(animated: Boolean = true) { cyl_tabCard?.dismiss(animated) }
+
+    /**
+     * [EN] Whether a tab card is open now. [CN] 当前是否有 Tab 卡片打开。
+     */
+    val cyl_isTabCardShowing: Boolean get() = cyl_tabCard?.isShowing == true
+
+    /**
+     * [EN] The haptic when a card opens: only when the app turned the library's tab haptics on. [CN] 卡片打开时的触觉反馈：仅当应用开启了库的 Tab 触觉反馈。
+     */
+    private fun cyl_playCardOpenHaptic() {
+        if (cyl_tabButtonHapticFeedbackEnabled) cyl_cardHaptic(tabBar, cyl_hapticConstant())
+    }
+
+    /**
+     * [EN] The haptic of the tab taps: the light style is a key tap, the others a long press. The card uses the same one. [CN] Tab 点击的触感：轻触样式为按键点按，其余为长按。卡片使用相同的触感。
+     */
+    private fun cyl_hapticConstant(): Int =
+        if (cyl_tabButtonHapticFeedbackStyle == CYLEnums.CYLImpactFeedbackStyle.Light) HapticFeedbackConstants.KEYBOARD_TAP else HapticFeedbackConstants.LONG_PRESS
+
+    /**
+     * [EN] Plays the haptic of an opening card (a test replaces it to see when and which). [CN] 播放卡片打开时的触觉反馈（测试会替换它以观察何时、何种）。
+     */
+    internal var cyl_cardHaptic: (View, Int) -> Unit = { view, type -> view.performHapticFeedback(type) }
+
+    /**
+     * [EN] The views that stay above the card's veil: the bar and the plus button (which rises above it). [CN] 保持在卡片蒙层之上的视图：TabBar 与 PlusButton（它凸出于 TabBar 之上）。
+     */
+    private fun cyl_cardHoles(): List<View> = listOfNotNull(tabBar, tabBar.plusButton)
+
+    /**
+     * [EN] The card of a long press: the rows the app supplied, above the pressed control; a row's action runs after the card is gone.
+     * [CN] 长按的卡片：App 提供的各行，位于被按住的控件之上；某一行的 action 在卡片消失之后执行。
+     */
+    private fun cyl_showLongPressCard(items: List<CYLTabCardItem>, control: View) {
+        val shown = cyl_card.show(
+            items.map { CYLTabCardRow(it) }, control, cyl_cardHoles(), tabBar.cyl_cardColors(), tabBar.cyl_isRightToLeftLayout,
+            { position -> items.getOrNull(position)?.takeIf { it.isEnabled }?.let { chosen -> chosen.action?.invoke(chosen) } },
+            {},
+        )
+        if (shown) cyl_playCardOpenHaptic()
+    }
+
     internal fun cyl_plusButtonTapped(plusButton: CYLPlusButton) {
+        // [EN] A tap on the plus button while a card is open only closes it. [CN] 卡片打开时点击 PlusButton 只会关闭卡片。
+        if (cyl_tabCard?.isShowing == true) { cyl_tabCard?.dismiss(); return }
         val provider = plusButton.provider ?: CYLPlusButton.providerForTabBarContext(context) ?: return
         val child = provider.plusChildViewController()
         if (child != null && provider.shouldSelectPlusChildViewController() && pagesContainer.isAttachedToWindow) {
@@ -1585,7 +1698,7 @@ open class CYLTabBarController(val activity: FragmentActivity) {
     var cyl_tabBarItemDoubleTapInterval: Double = 0.3
         set(value) { field = value; tabBar.tabBarButtonArray.forEach { it.doubleTapInterval = value } }
     var cyl_tabBarItemLongPressDuration: Double = 0.5
-        set(value) { field = value; tabBar.tabBarButtonArray.forEach { it.longPressDuration = value } }
+        set(value) { field = value; tabBar.tabBarButtonArray.forEach { it.longPressDuration = value }; tabBar.cyl_moreButton?.longPressDuration = value }
 
     // MARK: - CYLSelectedIndexIgnoringPlusButton (#515)
 
@@ -1694,6 +1807,12 @@ open class CYLTabBarController(val activity: FragmentActivity) {
     var cyl_tabButtonHapticFeedbackEnabled: Boolean = false
     var cyl_tabButtonHapticFeedbackStyle: CYLEnums.CYLImpactFeedbackStyle = CYLEnums.CYLImpactFeedbackStyle.Light
     var cyl_didLongPressControlBlock: CYLTabBarControllerDidLongPressControlBlock? = null
+    /**
+     * [EN] `cyl_itemsForLongPressControlBlock`: the rows of the tab card a long press on a tab opens (docs/Tab-Card.md). Asked after the long
+     *      press callbacks; nothing or an empty list means no card, as before. A tab is not selected on lift: Android never did after a long press.
+     * [CN] 长按某个 Tab 时打开的 Tab 卡片的各行（docs/Tab-Card.md）。在长按回调之后询问；返回 null 或空列表表示没有卡片，与之前相同。抬起时不选中该 Tab：Android 长按之后一直如此。
+     */
+    var cyl_itemsForLongPressControlBlock: CYLTabBarControllerItemsForLongPressControlBlock? = null
     var cyl_tabButtonLongPressMinimumDuration: Double
         get() = cyl_tabBarItemLongPressDuration
         set(value) { cyl_tabBarItemLongPressDuration = value }
@@ -1825,7 +1944,7 @@ open class CYLTabBarController(val activity: FragmentActivity) {
             val player = tapSoundPlayer
             if (player != null) { player.seekTo(0); player.start() } else tabBar.playSoundEffect(SoundEffectConstants.CLICK)
         }
-        if (cyl_tabButtonHapticFeedbackEnabled) tabBar.performHapticFeedback(if (cyl_tabButtonHapticFeedbackStyle == CYLEnums.CYLImpactFeedbackStyle.Light) HapticFeedbackConstants.KEYBOARD_TAP else HapticFeedbackConstants.LONG_PRESS)
+        if (cyl_tabButtonHapticFeedbackEnabled) tabBar.performHapticFeedback(cyl_hapticConstant())
     }
 
     /**
@@ -2319,6 +2438,11 @@ typealias CYLTabBarDidLayoutSubViewsBlock = (tabBar: CYLTabBar) -> Unit
  * [EN] `CYLTabBarControllerDidLongPressControlBlock`: a long press on a tab button. [CN] 长按 Tab 按钮。
  */
 typealias CYLTabBarControllerDidLongPressControlBlock = (tabBarController: CYLTabBarController, control: View) -> Unit
+
+/**
+ * [EN] `cyl_itemsForLongPressControlBlock`: the card rows for a long press on `control`, or null for none. [CN] 长按 `control` 时的卡片各行；没有则返回 null。
+ */
+typealias CYLTabBarControllerItemsForLongPressControlBlock = (tabBarController: CYLTabBarController, control: View) -> List<CYLTabCardItem>?
 /**
  * [EN] `CYLTabBarLoginCompletion` (#19): call it with the result of the login. [CN] 用登录结果调用它（#19）。
  */

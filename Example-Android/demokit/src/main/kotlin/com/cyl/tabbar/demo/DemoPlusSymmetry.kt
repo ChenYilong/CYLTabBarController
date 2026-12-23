@@ -17,6 +17,10 @@ import androidx.fragment.app.Fragment
 import com.cyl.tabbar.CYLPlusButton
 import com.cyl.tabbar.CYLPlusButtonSubclassing
 import com.cyl.tabbar.CYLTabBarController
+import androidx.core.content.ContextCompat
+import com.cyl.tabbar.CYLTabCardItem
+import com.cyl.tabbar.CYLTabBarItemButton
+import com.cyl.tabbar.CYLTabCardItemKind
 
 /**
  * [EN] `keepsTabBarItemsSymmetric` (docs/PlusButton-Symmetry.md): a tab bar with the PlusButton and a chosen number of tabs, a chosen
@@ -141,6 +145,23 @@ class DemoPlusSymmetryActivity : AppCompatActivity() {
         val pages = (0 until tabs).map { TextPageFragment.newInstance(DemoTabs.titles[it % 4] + " ${it + 1}") }
         val made = CYLTabBarController(this, pages, DemoTabs.attributes(this, tabs), DemoTabBarStyle.styleType(this), CONTEXT)
         controller = made
+        // [EN] A long press opens the tab card (docs/Tab-Card.md) with generic rows: tab 1 one row, tab 2 two rows (the first with a dot), tab 3
+        //      five rows (the third with a dot, the fourth without an icon, the last a create row), the plus button two rows; a chosen row shows in the summary.
+        // [CN] 长按打开 Tab 卡片（docs/Tab-Card.md），各行为通用文字：第 1 个 Tab 一行，第 2 个 Tab 两行（第一行有圆点），第 3 个 Tab 五行（第三行有圆点、
+        //      第四行没有图标、最后一行为 create 行），PlusButton 两行；所选的行显示在摘要中。
+        made.cyl_itemsForLongPressControlBlock = { _, control ->
+            fun icon(id: Int) = ContextCompat.getDrawable(this, id)
+            fun row(title: String, image: Int? = null, dot: Boolean = false, kind: CYLTabCardItemKind = CYLTabCardItemKind.Normal) =
+                CYLTabCardItem(title, title, image?.let { icon(it) }, showsUnreadDot = dot, kind = kind, action = { summary.text = "Chosen: $title" })
+            val info = android.R.drawable.ic_menu_info_details
+            val edit = android.R.drawable.ic_menu_edit
+            when ((control as? CYLTabBarItemButton)?.index ?: -1) {
+                0 -> listOf(row("First item", info))
+                1 -> listOf(row("First item", info, dot = true), row("Second item", edit))
+                2 -> listOf(row("First item", info), row("Second item", edit), row("Third item", info, dot = true), row("Fourth item"), row("New item", kind = CYLTabCardItemKind.Create))
+                else -> if (control is CYLPlusButton) listOf(row("First item", info), row("Second item", edit)) else null
+            }
+        }
         barHost.addView(made.view, LinearLayout.LayoutParams(-1, -1))
         indexButton.text = "Index: ${requested.label}"
         switchButton.text = "Symmetric: ${if (symmetric) "on" else "off"}"

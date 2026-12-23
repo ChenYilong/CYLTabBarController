@@ -4,6 +4,7 @@
 <resources>
     <string name="cyl_plus_button">ปุ่มบวก</string>
     <string name="cyl_more">เพิ่มเติม</string>
+    <string name="cyl_tab_card_menu">เมนู</string>
     <string name="cyl_memory_warning_title">จำลองคำเตือนหน่วยความจำ</string>
     <string name="cyl_memory_warning_detail">ปล่อยแท็บที่ไม่ได้เลือก และโหลดใหม่เมื่อเลือก</string>
     <string name="cyl_memory_warning_alert_title">คำเตือนหน่วยความจำ</string>

@@ -4,6 +4,7 @@
 <resources>
     <string name="cyl_plus_button">Plusknapp</string>
     <string name="cyl_more">Mer</string>
+    <string name="cyl_tab_card_menu">Meny</string>
     <string name="cyl_memory_warning_title">Simulera minnesvarning</string>
     <string name="cyl_memory_warning_detail">Laddar ur flikar som inte är valda; de laddas igen när de väljs</string>
     <string name="cyl_memory_warning_alert_title">Minnesvarning</string>

@@ -4,6 +4,7 @@
 <resources>
     <string name="cyl_plus_button">प्लस बटन</string>
     <string name="cyl_more">अधिक</string>
+    <string name="cyl_tab_card_menu">मेनू</string>
     <string name="cyl_memory_warning_title">मेमोरी चेतावनी का अनुकरण करें</string>
     <string name="cyl_memory_warning_detail">न चुने गए टैब अनलोड करता है; चुनने पर फिर से लोड होते हैं</string>
     <string name="cyl_memory_warning_alert_title">मेमोरी चेतावनी</string>

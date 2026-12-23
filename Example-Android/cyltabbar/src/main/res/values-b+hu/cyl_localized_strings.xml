@@ -4,6 +4,7 @@
 <resources>
     <string name="cyl_plus_button">Plusz gomb</string>
     <string name="cyl_more">Továbbiak</string>
+    <string name="cyl_tab_card_menu">Menü</string>
     <string name="cyl_memory_warning_title">Memóriafigyelmeztetés szimulálása</string>
     <string name="cyl_memory_warning_detail">Felszabadítja a nem kiválasztott lapokat; kiválasztáskor újratöltődnek</string>
     <string name="cyl_memory_warning_alert_title">Memóriafigyelmeztetés</string>
