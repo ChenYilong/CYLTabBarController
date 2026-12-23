@@ -1,6 +1,10 @@
 {
   "string": [
     {
+      "name": "cyl_l10n_cd39b98c59c7",
+      "value": "\"%@\" needs a login (issue #19)"
+    },
+    {
       "name": "cyl_l10n_bffed61338ea",
       "value": "%@ CYLTabBarController en HarmonyOS"
     },
@@ -17,8 +21,56 @@
       "value": "%@, %@"
     },
     {
+      "name": "cyl_l10n_77174367efa2",
+      "value": "%@: N/A on HarmonyOS"
+    },
+    {
+      "name": "cyl_l10n_db4bd5180bce",
+      "value": "%@: tab and page at index %@"
+    },
+    {
+      "name": "cyl_l10n_ad41d14235dc",
+      "value": "%@; endWithCancel %d, %d, cancelled %@"
+    },
+    {
+      "name": "cyl_l10n_85b7fb36068d",
+      "value": "%d s left"
+    },
+    {
+      "name": "cyl_l10n_f2661cccba3f",
+      "value": "28 x 28 item w / h (px)"
+    },
+    {
+      "name": "cyl_l10n_11c10e292292",
+      "value": "80 x 60 item w / h (px)"
+    },
+    {
+      "name": "cyl_l10n_3bace5e10a4d",
+      "value": "A fake console publishes skins and badges; the app changes when it fetches and activates (hilog tag CYLRemoteConfigDemo)"
+    },
+    {
+      "name": "cyl_l10n_f76391cdec21",
+      "value": "A missing GIF, SVGA, PAG, Lottie and Rive file, and an unknown type: the callback and the global listener"
+    },
+    {
+      "name": "cyl_l10n_2772a4c5e4ef",
+      "value": "A one-color file takes the built-in tint of its state and color mode; a multi-color file keeps its colors"
+    },
+    {
       "name": "cyl_l10n_0b0ae9062c5a",
       "value": "Un controlador de barra de pestañas de otro contexto, con un botón más cuadrado"
+    },
+    {
+      "name": "cyl_l10n_2e02ea728361",
+      "value": "Acc"
+    },
+    {
+      "name": "cyl_l10n_b4b30fbcfef1",
+      "value": "Accessory 28 x 28"
+    },
+    {
+      "name": "cyl_l10n_520ed92512d9",
+      "value": "Accessory 80 x 60"
     },
     {
       "name": "cyl_l10n_4d3d8ce4d921",
@@ -57,6 +109,10 @@
       "value": "Borde según el modo oscuro"
     },
     {
+      "name": "cyl_l10n_2ad9d63b69c4",
+      "value": "Bottom"
+    },
+    {
       "name": "cyl_l10n_b67554192c50",
       "value": "Abajo a la izquierda"
     },
@@ -77,6 +133,10 @@
       "value": "Respiración (continuo)"
     },
     {
+      "name": "cyl_l10n_a85ef4189ffe",
+      "value": "CYLDetailsViewController (navigation bar hidden)"
+    },
+    {
       "name": "cyl_l10n_8795570ddeef",
       "value": "CYLTabBarItemBackgroundColor / CYLTabBarItemSelectedBackgroundColor"
     },
@@ -93,6 +153,30 @@
       "value": "CYLUtils: objetos asociados débiles y búsqueda del botón (issue #535)"
     },
     {
+      "name": "cyl_l10n_37c31b4150ae",
+      "value": "Calls resetCountdown()"
+    },
+    {
+      "name": "cyl_l10n_e49e33fb5463",
+      "value": "Calls restartAnimation()"
+    },
+    {
+      "name": "cyl_l10n_f2489291a197",
+      "value": "Calls showAnimationLastFrame()"
+    },
+    {
+      "name": "cyl_l10n_106a2716cdd7",
+      "value": "Calls startCountdown(5)"
+    },
+    {
+      "name": "cyl_l10n_32079991278a",
+      "value": "Calls stopAnimation()"
+    },
+    {
+      "name": "cyl_l10n_dc5ffc2b7205",
+      "value": "Centered"
+    },
+    {
       "name": "cyl_l10n_fa3d06c1b1e9",
       "value": "CYLFlatDesignTabBarItem sin centrar (estilo del sistema)"
     },
@@ -107,6 +191,14 @@
     {
       "name": "cyl_l10n_f6da70b584ae",
       "value": "Archivo de configuración: %@"
+    },
+    {
+      "name": "cyl_l10n_bec51e8131ae",
+      "value": "Margen interior del contenido"
+    },
+    {
+      "name": "cyl_l10n_f13fc5d66d83",
+      "value": "Controller readout, alignment, insets, accessory size, icon hidden, drag veto, stop and last frame"
     },
     {
       "name": "cyl_l10n_158b3b19e868",
@@ -129,6 +221,14 @@
       "value": "Modo oscuro"
     },
     {
+      "name": "cyl_l10n_0ce45eefb283",
+      "value": "Default accessory"
+    },
+    {
+      "name": "cyl_l10n_b3798b4d0ae9",
+      "value": "Default tint"
+    },
+    {
       "name": "cyl_l10n_b9c74f4cd786",
       "value": "Atenuado"
     },
@@ -141,8 +241,56 @@
       "value": "Toca dos veces para abrir"
     },
     {
+      "name": "cyl_l10n_55764e20aada",
+      "value": "Double tap: %@ (%@)"
+    },
+    {
+      "name": "cyl_l10n_e4858945d500",
+      "value": "Arrástrame"
+    },
+    {
+      "name": "cyl_l10n_1df2c55ec760",
+      "value": "Drag: no veto"
+    },
+    {
+      "name": "cyl_l10n_39c31443f9a8",
+      "value": "Drag: not enabled"
+    },
+    {
+      "name": "cyl_l10n_93e8fa2a60f2",
+      "value": "Drag: shouldBeginDrag false"
+    },
+    {
+      "name": "cyl_l10n_f58fbf4cca17",
+      "value": "Drag: shouldBeginDrag throws"
+    },
+    {
+      "name": "cyl_l10n_f567a884b989",
+      "value": "Drag: shouldBeginDrag true"
+    },
+    {
+      "name": "cyl_l10n_484afb8d54ec",
+      "value": "Edges"
+    },
+    {
+      "name": "cyl_l10n_6c9c8521b88d",
+      "value": "Edges item w / h (px)"
+    },
+    {
       "name": "cyl_l10n_7e0a1ad9a767",
       "value": "Aparecer gradualmente una vez"
+    },
+    {
+      "name": "cyl_l10n_4570a22d0dec",
+      "value": "Favoritos"
+    },
+    {
+      "name": "cyl_l10n_cea22048a266",
+      "value": "Flat item"
+    },
+    {
+      "name": "cyl_l10n_c64e7e832d2d",
+      "value": "Plano: itemContentHorizontalInset sin definir"
     },
     {
       "name": "cyl_l10n_153407d52fed",
@@ -161,8 +309,68 @@
       "value": "Icono GIF"
     },
     {
+      "name": "cyl_l10n_4035f3750bef",
+      "value": "Get code"
+    },
+    {
+      "name": "cyl_l10n_835678d37ec7",
+      "value": "HarmonyOS parity batch 1"
+    },
+    {
+      "name": "cyl_l10n_70117ddf9603",
+      "value": "HarmonyOS parity batch 2"
+    },
+    {
+      "name": "cyl_l10n_ce376f0f83a7",
+      "value": "HarmonyOS parity batch 3"
+    },
+    {
+      "name": "cyl_l10n_98720734820f",
+      "value": "HarmonyOS parity batch 4"
+    },
+    {
+      "name": "cyl_l10n_64c68c9f1564",
+      "value": "HarmonyOS parity batch 5"
+    },
+    {
+      "name": "cyl_l10n_dfc71eadb93f",
+      "value": "HarmonyOS parity batches 2 to 5"
+    },
+    {
+      "name": "cyl_l10n_d3616a0a736b",
+      "value": "Hid"
+    },
+    {
       "name": "cyl_l10n_8cf04a973413",
       "value": "Inicio"
+    },
+    {
+      "name": "cyl_l10n_d51477dc9bc8",
+      "value": "Host view in the place of the hidden icon"
+    },
+    {
+      "name": "cyl_l10n_90d087156796",
+      "value": "Icon hidden"
+    },
+    {
+      "name": "cyl_l10n_7401a8e0f00c",
+      "value": "Icon shown"
+    },
+    {
+      "name": "cyl_l10n_7d74f3b92b19",
+      "value": "Item"
+    },
+    {
+      "name": "cyl_l10n_7af422717fea",
+      "value": "Last frame"
+    },
+    {
+      "name": "cyl_l10n_2dce4eff1485",
+      "value": "Leading"
+    },
+    {
+      "name": "cyl_l10n_945d5e233cf7",
+      "value": "Left"
     },
     {
       "name": "cyl_l10n_d52d30723b2f",
@@ -171,6 +379,14 @@
     {
       "name": "cyl_l10n_1aae3277f8d3",
       "value": "Liquid Glass (referencia)"
+    },
+    {
+      "name": "cyl_l10n_4b896e9a3dde",
+      "value": "Liquid Glass item"
+    },
+    {
+      "name": "cyl_l10n_c3c1379e0a46",
+      "value": "Liquid Glass: itemContentHorizontalInset sin definir"
     },
     {
       "name": "cyl_l10n_32f643a9aa26",
@@ -189,6 +405,34 @@
       "value": "Mantén pulsada una pestaña o el botón más"
     },
     {
+      "name": "cyl_l10n_e64b49f61686",
+      "value": "Loop: off"
+    },
+    {
+      "name": "cyl_l10n_28cb8cb37341",
+      "value": "Loop: on"
+    },
+    {
+      "name": "cyl_l10n_336ebd54a734",
+      "value": "Lottie"
+    },
+    {
+      "name": "cyl_l10n_6fa22f350f1a",
+      "value": "Lottie item"
+    },
+    {
+      "name": "cyl_l10n_3dd15ab45544",
+      "value": "Lottie item that plays once"
+    },
+    {
+      "name": "cyl_l10n_0baac688596e",
+      "value": "Lottie item with a resting progress of 0.5"
+    },
+    {
+      "name": "cyl_l10n_f8ec08906064",
+      "value": "Lottie item without a resting progress"
+    },
+    {
       "name": "cyl_l10n_983696096694",
       "value": "Margen"
     },
@@ -197,8 +441,36 @@
       "value": "Yo"
     },
     {
+      "name": "cyl_l10n_0cbbe0321e0c",
+      "value": "Measure"
+    },
+    {
+      "name": "cyl_l10n_83cd7333d60d",
+      "value": "Measures the items and writes the values into the rows"
+    },
+    {
       "name": "cyl_l10n_4c2a8fe7eaf2",
       "value": "Mensajes"
+    },
+    {
+      "name": "cyl_l10n_2aee0be2678e",
+      "value": "Missing"
+    },
+    {
+      "name": "cyl_l10n_d78b81c85e40",
+      "value": "Missing file item"
+    },
+    {
+      "name": "cyl_l10n_d3da97e2d9ae",
+      "value": "Más"
+    },
+    {
+      "name": "cyl_l10n_f52beaaf8a8d",
+      "value": "Multi-color animated icon"
+    },
+    {
+      "name": "cyl_l10n_4da1f92d547e",
+      "value": "Multi-color file: its own colors"
     },
     {
       "name": "cyl_l10n_24d459a81449",
@@ -217,6 +489,10 @@
       "value": "Siguiente pista"
     },
     {
+      "name": "cyl_l10n_960b44c579bc",
+      "value": "Normal"
+    },
+    {
       "name": "cyl_l10n_b2ee912b91d6",
       "value": "Número"
     },
@@ -229,6 +505,10 @@
       "value": "Aceptar"
     },
     {
+      "name": "cyl_l10n_19d5df954f3e",
+      "value": "OK selects \"message\"."
+    },
+    {
       "name": "cyl_l10n_8a7b0e9c294e",
       "value": "Activado: %@; desliza la página a izquierda / derecha"
     },
@@ -237,8 +517,40 @@
       "value": "Activado: %@; la nueva página entra desde el lado de su pestaña"
     },
     {
+      "name": "cyl_l10n_e1a9dc9f2353",
+      "value": "Once"
+    },
+    {
+      "name": "cyl_l10n_de09e540925e",
+      "value": "One color file: the built-in tint"
+    },
+    {
+      "name": "cyl_l10n_5745fcaaf4fb",
+      "value": "One-color animated icon"
+    },
+    {
+      "name": "cyl_l10n_6fa296e11172",
+      "value": "Open: off"
+    },
+    {
+      "name": "cyl_l10n_920cb18a1e71",
+      "value": "Open: on"
+    },
+    {
       "name": "cyl_l10n_287e78fd65af",
       "value": "Otro texto"
+    },
+    {
+      "name": "cyl_l10n_11390d71d5b2",
+      "value": "PAG animated icon"
+    },
+    {
+      "name": "cyl_l10n_e1f235df9c18",
+      "value": "PAG file: plain and tinted"
+    },
+    {
+      "name": "cyl_l10n_46e7b75d850f",
+      "value": "PAG sample missing: run python3 scripts/fetch-animation-resources.py PAGResources, then build with scripts/harmonyos-build.sh"
     },
     {
       "name": "cyl_l10n_84432607fd87",
@@ -247,6 +559,14 @@
     {
       "name": "cyl_l10n_105b296a83f9",
       "value": "Pausa"
+    },
+    {
+      "name": "cyl_l10n_c03d53b70feb",
+      "value": "Foto"
+    },
+    {
+      "name": "cyl_l10n_4cd841320762",
+      "value": "Plain"
     },
     {
       "name": "cyl_l10n_de3c731be563",
@@ -259,6 +579,10 @@
     {
       "name": "cyl_l10n_72a245189eaf",
       "value": "Área táctil del PlusButton (issue #91)"
+    },
+    {
+      "name": "cyl_l10n_29de5549ea6d",
+      "value": "Post tapped (%@)"
     },
     {
       "name": "cyl_l10n_9a1d72fdd764",
@@ -289,6 +613,18 @@
       "value": "Abre un controlador cuya imagen del botón más cambia 2 s después; el diseño no debe moverse"
     },
     {
+      "name": "cyl_l10n_7a1a5f3e79fd",
+      "value": "Leer"
+    },
+    {
+      "name": "cyl_l10n_a95f3e2c8ee2",
+      "value": "Read the countdown"
+    },
+    {
+      "name": "cyl_l10n_26fccddf2f94",
+      "value": "Reading"
+    },
+    {
       "name": "cyl_l10n_ee38e4d5dd68",
       "value": "Red"
     },
@@ -305,8 +641,40 @@
       "value": "Liberar el controlador de la barra de pestañas (en 3 s)"
     },
     {
+      "name": "cyl_l10n_2b4b497db414",
+      "value": "Remote Config (https template)"
+    },
+    {
+      "name": "cyl_l10n_8f29fc387452",
+      "value": "Remote Config (skin demo)"
+    },
+    {
+      "name": "cyl_l10n_544bc7d752ad",
+      "value": "Remote Config (template in the app)"
+    },
+    {
       "name": "cyl_l10n_56e8fac7007d",
       "value": "Replay"
+    },
+    {
+      "name": "cyl_l10n_1c0b8f236cc7",
+      "value": "Resend"
+    },
+    {
+      "name": "cyl_l10n_526d688f37a8",
+      "value": "Reset"
+    },
+    {
+      "name": "cyl_l10n_51cfbcff36da",
+      "value": "Restart"
+    },
+    {
+      "name": "cyl_l10n_251f28c83b2b",
+      "value": "Resting progress, last frame, pause / resume, countdown, badge space, glass alphas and stack dividers"
+    },
+    {
+      "name": "cyl_l10n_92b09c7c48c5",
+      "value": "Right"
     },
     {
       "name": "cyl_l10n_7aac5e07b16d",
@@ -321,8 +689,20 @@
       "value": "Rive tab icon: house.riv (number input Rooms)"
     },
     {
+      "name": "cyl_l10n_7de49365f7bd",
+      "value": "Rive and PAG"
+    },
+    {
+      "name": "cyl_l10n_e84e9458d6a6",
+      "value": "Rive animated icon"
+    },
+    {
       "name": "cyl_l10n_bdd66081cc94",
       "value": "Rive colors"
+    },
+    {
+      "name": "cyl_l10n_58be83d00391",
+      "value": "Rive menu button (menu_button.riv, isOpen): plain and tinted"
     },
     {
       "name": "cyl_l10n_f0c792c049bc",
@@ -353,6 +733,10 @@
       "value": "Buscar"
     },
     {
+      "name": "cyl_l10n_91b442d385b5",
+      "value": "Seleccionado"
+    },
+    {
       "name": "cyl_l10n_9ae56cc36e81",
       "value": "Agitar (continuo)"
     },
@@ -363,6 +747,10 @@
     {
       "name": "cyl_l10n_b10d33d5ad4d",
       "value": "Agitar, se detiene con «Reducir movimiento»"
+    },
+    {
+      "name": "cyl_l10n_9f82518d468b",
+      "value": "Tienda"
     },
     {
       "name": "cyl_l10n_6cbe015b00fb",
@@ -389,8 +777,20 @@
       "value": "Resorte una vez"
     },
     {
+      "name": "cyl_l10n_266389c346f1",
+      "value": "Start 5 s"
+    },
+    {
+      "name": "cyl_l10n_cddbd3031f6f",
+      "value": "Still"
+    },
+    {
       "name": "cyl_l10n_f1f3db859899",
       "value": "Still image after the animation ends"
+    },
+    {
+      "name": "cyl_l10n_11a755d598c0",
+      "value": "Stop"
     },
     {
       "name": "cyl_l10n_28cbf33cd2d5",
@@ -445,6 +845,14 @@
       "value": "La imagen de la pestaña de esta página procede del rawfile de la app (el bundle de recursos de iOS); toca de nuevo para restaurar"
     },
     {
+      "name": "cyl_l10n_0bcecd5c01ec",
+      "value": "The menu button (menu_button.riv, isOpen) with Loop on and off, and a PAG file, plain and tinted"
+    },
+    {
+      "name": "cyl_l10n_48740e1a57dd",
+      "value": "The navigation bar is hidden while this page is shown"
+    },
+    {
       "name": "cyl_l10n_2e6d648945c0",
       "value": "El botón más sobresale de la barra; su parte superior también responde (en rojo)"
     },
@@ -453,12 +861,156 @@
       "value": "La pestaña «Yo» requiere iniciar sesión (issue #19); toca para alternar"
     },
     {
+      "name": "cyl_l10n_a4ffdcf0dc1f",
+      "value": "Top"
+    },
+    {
       "name": "cyl_l10n_a4d0d101d6a3",
       "value": "Arriba a la izquierda"
     },
     {
+      "name": "cyl_l10n_0c008dad7670",
+      "value": "VCenter"
+    },
+    {
+      "name": "cyl_l10n_fbb0748ff96f",
+      "value": "VLeading"
+    },
+    {
+      "name": "cyl_l10n_61c3f77a300a",
+      "value": "Veto: off"
+    },
+    {
+      "name": "cyl_l10n_b3b24a4aa597",
+      "value": "Veto: on"
+    },
+    {
+      "name": "cyl_l10n_34e2d1989a1d",
+      "value": "Vídeo"
+    },
+    {
+      "name": "cyl_l10n_c44b7c4d0973",
+      "value": "Weak reference: %@"
+    },
+    {
+      "name": "cyl_l10n_c6d27d953da9",
+      "value": "a second item without a resting progress (resting 0), looping at speed 1"
+    },
+    {
+      "name": "cyl_l10n_807b47d2ae75",
+      "value": "a third item that plays once and shows its image when the animation ends"
+    },
+    {
+      "name": "cyl_l10n_b09bf821b296",
+      "value": "acc 18"
+    },
+    {
+      "name": "cyl_l10n_c29104d1b891",
+      "value": "acc 28"
+    },
+    {
+      "name": "cyl_l10n_4c99d1f5c851",
+      "value": "accessory 80 x 60, 28 x 28 and the default 18 x 18; the accessory box is at least 44 x 44 (sizesToContent)"
+    },
+    {
+      "name": "cyl_l10n_a5aeac0a37c8",
+      "value": "accessory images 80 x 60, 28 x 28, default, and the default box: w h (px)"
+    },
+    {
+      "name": "cyl_l10n_89b2b85bfca8",
+      "value": "alignment: Center (default) / Leading, items 260 vp wide"
+    },
+    {
+      "name": "cyl_l10n_02b6db899162",
+      "value": "animationFailed"
+    },
+    {
+      "name": "cyl_l10n_d22e1b726413",
+      "value": "animationFailed (a file that does not exist)"
+    },
+    {
+      "name": "cyl_l10n_b8ce50b4c8ab",
+      "value": "animationFailed (the loaded one)"
+    },
+    {
+      "name": "cyl_l10n_55c9c39c1c87",
+      "value": "animationReady"
+    },
+    {
+      "name": "cyl_l10n_94dd28bea874",
+      "value": "animationReady (the missing one)"
+    },
+    {
+      "name": "cyl_l10n_1e9cd08e520f",
+      "value": "animationReady / animationRestartCount (a Lottie file, controller.restartAnimation())"
+    },
+    {
+      "name": "cyl_l10n_8ed7f7c523e0",
+      "value": "animationRestartCount"
+    },
+    {
       "name": "cyl_l10n_e38d6ac40a62",
       "value": "applyColors: a view model color property of a data-bound .riv"
+    },
+    {
+      "name": "cyl_l10n_b58520050854",
+      "value": "batch 2: controller.animationReady / animationFailed / animationRestartCount"
+    },
+    {
+      "name": "cyl_l10n_6845422f8c5e",
+      "value": "batch 2: controller.countdownState / countdownRemainingSeconds (0 idle, 1 running, 2 finished)"
+    },
+    {
+      "name": "cyl_l10n_872e1620bf8d",
+      "value": "batch 3: accessory 18 (default) / 28 x 28"
+    },
+    {
+      "name": "cyl_l10n_fabbd3f8e3c2",
+      "value": "batch 3: alignment Center / Leading in a 300 vp wide container"
+    },
+    {
+      "name": "cyl_l10n_0fcd03cedbfc",
+      "value": "batch 3: contentInset 0 / top 8, left 16"
+    },
+    {
+      "name": "cyl_l10n_1f4cf7f6422c",
+      "value": "batch 3: iconHidden false / true (the title stays)"
+    },
+    {
+      "name": "cyl_l10n_61e5fa25d8de",
+      "value": "batch 5: stopAnimation (first frame) / showAnimationLastFrame / restartAnimation (plays)"
+    },
+    {
+      "name": "cyl_l10n_d9c55b52f38e",
+      "value": "batches 3 and 4: dragMovesView, shouldBeginDrag, onItemDragEndWithCancel"
+    },
+    {
+      "name": "cyl_l10n_b5bd49979f25",
+      "value": "contentInset top 40, bottom 20, left 8, right 12 vs none (sizesToContent, same title)"
+    },
+    {
+      "name": "cyl_l10n_0a172b8d29d6",
+      "value": "control: largest title shift (px)"
+    },
+    {
+      "name": "cyl_l10n_fae2e3eb487c",
+      "value": "control: last reported dx (vp)"
+    },
+    {
+      "name": "cyl_l10n_bd5db79767fb",
+      "value": "control: title left at the start (px)"
+    },
+    {
+      "name": "cyl_l10n_84f65e5aace4",
+      "value": "countdownRemainingSeconds"
+    },
+    {
+      "name": "cyl_l10n_697304097b08",
+      "value": "countdownState"
+    },
+    {
+      "name": "cyl_l10n_f9e724cd2c72",
+      "value": "countdownState (0 idle, 1 running, 2 finished) / countdownRemainingSeconds"
     },
     {
       "name": "cyl_l10n_2306a585ae00",
@@ -509,12 +1061,164 @@
       "value": "callbacks de dealloc ejecutados: %d / %d (%@)"
     },
     {
+      "name": "cyl_l10n_b0b02633ca52",
+      "value": "default item w / h (px)"
+    },
+    {
+      "name": "cyl_l10n_4401592e8970",
+      "value": "drag veto and cancelled end"
+    },
+    {
+      "name": "cyl_l10n_22bc72eccb53",
+      "value": "dragMovesView false (control): the item reports the drag but does not move"
+    },
+    {
+      "name": "cyl_l10n_8dc15683ebc8",
+      "value": "dragMovesView true without isDragEnabled: no drag begins"
+    },
+    {
+      "name": "cyl_l10n_9711f8bd180a",
+      "value": "dragMovesView: drag the item right; it follows and springs back"
+    },
+    {
+      "name": "cyl_l10n_83e5bb1d485f",
+      "value": "drags that ended"
+    },
+    {
+      "name": "cyl_l10n_ad69929fa7fd",
+      "value": "end %d, %d"
+    },
+    {
       "name": "cyl_l10n_4abddd944c2e",
       "value": "harmonyos-liquid-glass-tabbar: cápsula de pestañas, bola de búsqueda y barra de música sobre contenido colorido; desplaza para minimizar"
     },
     {
+      "name": "cyl_l10n_662f707d5491",
+      "value": "hidden"
+    },
+    {
+      "name": "cyl_l10n_e2b2f1199499",
+      "value": "hidden w / h (px)"
+    },
+    {
+      "name": "cyl_l10n_af1d8213f4a2",
+      "value": "hold"
+    },
+    {
+      "name": "cyl_l10n_baec6461b0d6",
+      "value": "icon"
+    },
+    {
+      "name": "cyl_l10n_389dc5181e59",
+      "value": "iconHidden true vs false (icon 32 vp, sizesToContent)"
+    },
+    {
+      "name": "cyl_l10n_5b949ba41c6e",
+      "value": "inset 0"
+    },
+    {
+      "name": "cyl_l10n_6ee06da4849b",
+      "value": "inset 8 / 16"
+    },
+    {
+      "name": "cyl_l10n_b0902bd78126",
+      "value": "inset items, then the same items without insets: w h (px)"
+    },
+    {
+      "name": "cyl_l10n_963dec1bf61f",
+      "value": "inset w / h (px)"
+    },
+    {
+      "name": "cyl_l10n_324025a89515",
+      "value": "itemContentHorizontalInset sin definir: un elemento plano y uno de Liquid Glass, normal y seleccionado"
+    },
+    {
+      "name": "cyl_l10n_c5d082be4321",
+      "value": "largest title shift seen (px)"
+    },
+    {
+      "name": "cyl_l10n_4709bafcadbc",
+      "value": "last reported dx (vp)"
+    },
+    {
+      "name": "cyl_l10n_b23cfde24bbb",
+      "value": "layout props alignment, content insets, accessory size, icon hidden, drag moves view"
+    },
+    {
+      "name": "cyl_l10n_dc1d71bbb5c4",
+      "value": "log"
+    },
+    {
+      "name": "cyl_l10n_7eb3ed130ccf",
+      "value": "move %d, %d"
+    },
+    {
+      "name": "cyl_l10n_e366b80e6a3b",
+      "value": "no drag yet"
+    },
+    {
+      "name": "cyl_l10n_007ef4f1459a",
+      "value": "no shouldBeginDrag: the drag begins"
+    },
+    {
+      "name": "cyl_l10n_ab092a2fbb46",
+      "value": "not read yet"
+    },
+    {
       "name": "cyl_l10n_3b4e07b5542e",
       "value": "numberInput=Rooms: each select or tap again sets Rooms to the next value (3, 4, 5, 6)"
+    },
+    {
+      "name": "cyl_l10n_47a695466e49",
+      "value": "onAnimationEnd calls"
+    },
+    {
+      "name": "cyl_l10n_6af66fab7dbc",
+      "value": "one inset per item, the others 0: top 40, bottom 40, left 20, right 20 (the gap on that side is larger than on the opposite one)"
+    },
+    {
+      "name": "cyl_l10n_396d0b4182a1",
+      "value": "parent-readable item state on the controller"
+    },
+    {
+      "name": "cyl_l10n_ac7938d40cfc",
+      "value": "plain"
+    },
+    {
+      "name": "cyl_l10n_c48e290de200",
+      "value": "plain player.isPlaying"
+    },
+    {
+      "name": "cyl_l10n_3519bb8119c4",
+      "value": "plain player.progress"
+    },
+    {
+      "name": "cyl_l10n_1d1283a42277",
+      "value": "plain w / h (px)"
+    },
+    {
+      "name": "cyl_l10n_636ceb20a87b",
+      "value": "player.isPlaying"
+    },
+    {
+      "name": "cyl_l10n_c82d39dfd600",
+      "value": "player.progress"
+    },
+    {
+      "name": "cyl_l10n_700cc7f1544e",
+      "value": "readout"
+    },
+    {
+      "name": "cyl_l10n_625df57908d0",
+      "value": "ready %@, failed %@, restarts %d"
+    },
+    {
+      "name": "cyl_l10n_5ecd2945118d",
+      "value": "selected, looping Lottie item, animationRestingProgress 0.5"
+    },
+    {
+      "name": "cyl_l10n_621a11e6aa17",
+      "value": "selected: %@"
     },
     {
       "name": "cyl_l10n_f3f4ecf4a4a6",
@@ -525,12 +1229,52 @@
       "value": "selectedIndex y el PlusButton (issue #515)"
     },
     {
+      "name": "cyl_l10n_720470c4e021",
+      "value": "shouldBeginDrag returns false: the drag is stopped"
+    },
+    {
+      "name": "cyl_l10n_d247c4c7dff7",
+      "value": "shouldBeginDrag returns true: the drag begins"
+    },
+    {
+      "name": "cyl_l10n_eab5d809e07b",
+      "value": "shouldBeginDrag throws: the drag is stopped"
+    },
+    {
+      "name": "cyl_l10n_c15c45f2f8db",
+      "value": "shown w / h (px)"
+    },
+    {
       "name": "cyl_l10n_30be5f67de2b",
       "value": "showsImageWhenAnimationEnds: a play-once Lottie icon, then its still image"
     },
     {
+      "name": "cyl_l10n_969322a8f9d8",
+      "value": "sizes of the iconHidden items below"
+    },
+    {
+      "name": "cyl_l10n_57609997e4fb",
+      "value": "source=BundledTemplate, no network; the result line is in hilog"
+    },
+    {
+      "name": "cyl_l10n_afa6a6e88951",
+      "value": "source=TemplateUrl: raw.githubusercontent.com, branch feat/firebase-remote-config"
+    },
+    {
       "name": "cyl_l10n_2de6d572f86b",
       "value": "Tema de standardAppearance (compartido por Liquid Glass y FlatDesign)"
+    },
+    {
+      "name": "cyl_l10n_ea2b2676c28c",
+      "value": "start"
+    },
+    {
+      "name": "cyl_l10n_b32dc765f87f",
+      "value": "state %d, left %d"
+    },
+    {
+      "name": "cyl_l10n_93d5c9f6511d",
+      "value": "stopAnimation and showAnimationLastFrame"
     },
     {
       "name": "cyl_l10n_c4376b477be8",
@@ -543,6 +1287,58 @@
     {
       "name": "cyl_l10n_a797e7328b1f",
       "value": "liberación: se libera en %d s"
+    },
+    {
+      "name": "cyl_l10n_3b24f32421d6",
+      "value": "the same four insets on a title of its own: the gaps to each edge differ per edge (left / right / top / bottom)"
+    },
+    {
+      "name": "cyl_l10n_d0cc070b9d9e",
+      "value": "the values this page gives its items (vp): item width, inset top / bottom / left / right, accessory w / h / small, one-sided inset top / left"
+    },
+    {
+      "name": "cyl_l10n_5b912b882efd",
+      "value": "tick -"
+    },
+    {
+      "name": "cyl_l10n_d3c807baa15c",
+      "value": "tint #34C759FF"
+    },
+    {
+      "name": "cyl_l10n_1024c6e58e88",
+      "value": "tint #FF3B30FF"
+    },
+    {
+      "name": "cyl_l10n_39ce5c8d19a4",
+      "value": "title gaps l / r / t / b (px)"
+    },
+    {
+      "name": "cyl_l10n_d20deb1c9dfb",
+      "value": "title gaps l / r, Center (px)"
+    },
+    {
+      "name": "cyl_l10n_371659f49838",
+      "value": "title left / width / item width, VCenter (px)"
+    },
+    {
+      "name": "cyl_l10n_223216466552",
+      "value": "title left / width / item width, VLeading (px)"
+    },
+    {
+      "name": "cyl_l10n_4e9214e6c854",
+      "value": "title left, Center (px)"
+    },
+    {
+      "name": "cyl_l10n_b4bfca9e3e03",
+      "value": "title left, Leading (px)"
+    },
+    {
+      "name": "cyl_l10n_943e781d3094",
+      "value": "title shift after the end (px)"
+    },
+    {
+      "name": "cyl_l10n_df35d4fea551",
+      "value": "vertical axis, alignment Center / Leading, items 260 vp wide: the group stays centered vertically, Leading moves it to the leading edge"
     },
     {
       "name": "cyl_l10n_2a0608059131",
@@ -911,6 +1707,14 @@
     {
       "name": "cyl_l10n_402d19e50fff",
       "value": "Iniciar sesión"
+    },
+    {
+      "name": "cyl_l10n_ad4527b142ed",
+      "value": "Estado de sesión: sesión iniciada"
+    },
+    {
+      "name": "cyl_l10n_e1a9ac04945a",
+      "value": "Estado de sesión: sin sesión"
     },
     {
       "name": "cyl_l10n_833152116634",
