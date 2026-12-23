@@ -11,7 +11,7 @@
     bindtouchstart="cylOnTouchStart"
     bindtouchend="cylOnTouchEnd"
     bindtouchcancel="cylOnTouchCancel"
-    bindtouchmove="cylOnTouchEnd"
+    bindtouchmove="cylOnTouchMove"
     aria-role="{{item.isPlusButton || item.isMore ? 'button' : 'tab'}}"
     aria-label="{{item.accessibilityLabel}}"
     aria-selected="{{item.selected}}"

@@ -22,7 +22,7 @@ const source = fs.readFileSync(path.join(DIR, 'index.js'), 'utf8')
 const slot = wxml.find(tree, (node) => node.attrs['wx:for'] === '{{cylSlots}}')
 
 test('every touch event of a slot is bound to its handler, and every handler the template names exists', () => {
-  const bound = { bindtap: 'cylOnTap', bindtouchstart: 'cylOnTouchStart', bindtouchend: 'cylOnTouchEnd', bindtouchcancel: 'cylOnTouchCancel', bindtouchmove: 'cylOnTouchEnd' }
+  const bound = { bindtap: 'cylOnTap', bindtouchstart: 'cylOnTouchStart', bindtouchend: 'cylOnTouchEnd', bindtouchcancel: 'cylOnTouchCancel', bindtouchmove: 'cylOnTouchMove' }
   Object.entries(bound).forEach(([event, handler]) => assert.equal(slot.attrs[event], handler, event))
   const methods = cylLoad().methods
   const handlers = new Set()

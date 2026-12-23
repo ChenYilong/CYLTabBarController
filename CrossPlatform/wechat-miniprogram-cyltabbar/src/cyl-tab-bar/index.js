@@ -100,6 +100,15 @@ const cylLastSelection = { context: '', key: '', time: 0 };
  */
 const cylLiveBars = new Set();
 
+/**
+ * [EN] A press held this long (ms) may be answered by WeChat with its own native longpress and no tap (a host binding `bind:longpress` on the bar);
+ *      the bar waits `CYL_RECOVER_TAP_MS` after such a touch ends for the tap, and acts as a tap itself when none comes.
+ * [CN] 按住这么久（毫秒）时，微信可能以自己的原生 longpress 回应而不再发出 tap（宿主在 TabBar 上绑定了 `bind:longpress`）；这样的触摸结束后，
+ *      TabBar 等待 `CYL_RECOVER_TAP_MS` 毫秒的 tap，仍没有就自己按点击处理。
+ */
+const CYL_NATIVE_LONG_PRESS_MS = 340;
+const CYL_RECOVER_TAP_MS = 60;
+
 function cylRecentSelection(context) {
   const recent = cylLastSelection.key && cylLastSelection.context === context
     && Date.now() - cylLastSelection.time < CYL_PLAYBACK_WINDOW;
@@ -687,6 +696,8 @@ Component({
       if (this.cylLongPressTimer) {
         clearTimeout(this.cylLongPressTimer);
       }
+      // [EN] A press waiting to be recovered dies with the bar. [CN] 等待补回的按压随 TabBar 一起消失。
+      [this.cylHoldTimer, this.cylRecoveryTimer, this.cylRecoveredTimer].forEach((timer) => timer && clearTimeout(timer));
       this.cylLifecycle.onUnload();
     },
   },
@@ -1209,8 +1220,19 @@ Component({
     cylOnTouchStart(event) {
       const key = event.currentTarget.dataset.key;
       const model = this.cylModel;
+      // [EN] A press that still waits to be recovered acts first: a new touch is another tap. [CN] 仍在等待补回的按压先执行：新的触摸是另一次点击。
+      this.cylRunRecovery();
       clearTimeout(this.cylLongPressTimer);
+      clearTimeout(this.cylHoldTimer);
+      clearTimeout(this.cylRecoveredTimer);
       this.cylLongPressed = false;
+      this.cylTapSeen = false;
+      this.cylTouchMoved = false;
+      this.cylHoldReached = false;
+      this.cylRecoveredTap = false;
+      this.cylTouchKey = key;
+      // [EN] The hold that WeChat may answer with a native longpress and no tap (see `cylOnTouchEnd`). [CN] 微信可能以原生 longpress 回应、且不再发出 tap 的按住（见 `cylOnTouchEnd`）。
+      this.cylHoldTimer = setTimeout(() => { this.cylHoldReached = true; }, CYL_NATIVE_LONG_PRESS_MS);
       // [EN] While a card is open the card owns the touch (its veil would catch it), so a long press cannot start. [CN] 卡片打开时触摸归卡片所有（其遮罩会接住它），因此不会开始长按。
       if (!model || this.data.cylMoreOpen || this.data.cylPressOpen || this.cylCardChoice) {
         return;
@@ -1230,8 +1252,59 @@ Component({
       }, model.longPressDuration * 1000);
     },
 
+    /**
+     * [EN] The touch ends. A host that binds `bind:longpress` on the bar makes WeChat fire its own native longpress at about 350 ms and send no
+     *      `tap` after it, while the long press timer of the bar has not fired: a press held that long gave no select, no longpress. When the touch
+     *      ends unmoved after at least 340 ms, before the long press duration, and no tap has come since its touchstart, the bar waits 60 ms for the
+     *      tap and, if none came, acts as a tap once (`cylRunRecovery`).
+     * [CN] 触摸结束。宿主在 TabBar 上绑定 `bind:longpress` 时，微信在约 350 ms 触发自己的原生 longpress 且之后不再发出 `tap`，而 TabBar 的长按计时器尚未触发：
+     *      按住这么久既没有 select 也没有 longpress。触摸未移动、按住至少 340 ms、不足长按时长就结束，且自 touchstart 起没有 tap 时，TabBar 等待 60 ms，
+     *      仍没有 tap 就按点击处理一次（`cylRunRecovery`）。
+     */
     cylOnTouchEnd() {
       clearTimeout(this.cylLongPressTimer);
+      clearTimeout(this.cylHoldTimer);
+      if (this.cylHoldReached && !this.cylTouchMoved && !this.cylLongPressed && !this.cylTapSeen && this.cylModel && this.cylTouchKey !== undefined) {
+        this.cylRecovery = { key: this.cylTouchKey };
+        clearTimeout(this.cylRecoveryTimer);
+        this.cylRecoveryTimer = setTimeout(() => this.cylRunRecovery(), CYL_RECOVER_TAP_MS);
+      }
+      this.cylHoldReached = false;
+    },
+
+    /**
+     * [EN] The finger moves: the touch is no press any more, so the long press and any recovery are off.
+     * [CN] 手指移动：触摸不再是按压，长按与任何补回都取消。
+     */
+    cylOnTouchMove() {
+      this.cylTouchMoved = true;
+      this.cylCancelRecovery();
+      clearTimeout(this.cylLongPressTimer);
+      clearTimeout(this.cylHoldTimer);
+    },
+
+    /**
+     * [EN] Drops the recovery of a press that waits for its tap. [CN] 放弃正在等待 tap 的按压的补回。
+     */
+    cylCancelRecovery() {
+      clearTimeout(this.cylRecoveryTimer);
+      this.cylRecovery = null;
+    },
+
+    /**
+     * [EN] Acts as the tap the touch should have sent, once, and makes the real tap that may still come (later than the 60 ms) a no-op for 500 ms.
+     * [CN] 补做这次触摸本应发出的 tap，只做一次，并让之后可能才到来（晚于 60 ms）的真实 tap 在 500 ms 内不再生效。
+     */
+    cylRunRecovery() {
+      const recovery = this.cylRecovery;
+      this.cylCancelRecovery();
+      if (!recovery || !this.cylModel) {
+        return;
+      }
+      this.cylOnTap({ type: 'tap', recovered: true, currentTarget: { dataset: { key: recovery.key } } });
+      this.cylRecoveredTap = true;
+      clearTimeout(this.cylRecoveredTimer);
+      this.cylRecoveredTimer = setTimeout(() => { this.cylRecoveredTap = false; }, 500);
     },
 
     /**
@@ -1241,6 +1314,9 @@ Component({
      */
     cylOnTouchCancel() {
       clearTimeout(this.cylLongPressTimer);
+      clearTimeout(this.cylHoldTimer);
+      this.cylTouchMoved = true;
+      this.cylCancelRecovery();
       this.cylLongPressed = false;
     },
 
@@ -1299,6 +1375,15 @@ Component({
 
     cylOnTap(event) {
       const key = event.currentTarget.dataset.key;
+      // [EN] A real tap arrived: the touch needs no recovery, and the tap that follows a recovery already done is a no-op. A row of the card is no touch of the bar. [CN] 真实的 tap 到了：这次触摸无需补回；补回已完成之后才到的 tap 不再生效。卡片的行不是 TabBar 的触摸。
+      if (event.type === 'tap' && !event.recovered && !event.synthetic) {
+        this.cylTapSeen = true;
+        this.cylCancelRecovery();
+        if (this.cylRecoveredTap) {
+          this.cylRecoveredTap = false;
+          return;
+        }
+      }
       // [EN] A row was chosen and the card is fading: the bar is quiet until the choice has acted, so nothing selects first. [CN] 已选择某一行且卡片正在淡出：在选择执行之前 TabBar 不响应，因此不会有别的项先被选中。
       if (this.cylCardChoice) {
         return;
@@ -1632,7 +1717,7 @@ Component({
         action = () => this.triggerEvent('longpressitem', detail);
       } else if (this.data.cylMoreOpen && this.data.cylMoreRows.some((candidate) => candidate.key === key)) {
         // [EN] A row of More is a tap on that tab, once the card is gone. [CN] More 的行等同于点击该 Tab，在卡片消失之后。
-        action = () => this.cylOnTap({ type: 'tap', currentTarget: { dataset: { key } } });
+        action = () => this.cylOnTap({ type: 'tap', synthetic: true, currentTarget: { dataset: { key } } });
       } else {
         return;
       }
