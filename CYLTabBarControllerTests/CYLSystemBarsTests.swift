@@ -283,7 +283,7 @@ final class CYLTabListReads: CYLTabBarController {
 @MainActor
 final class CYLTabHandOverTests: XCTestCase {
 
-    func testUIKitNeverReadsAnEmptyListWhileItTakesTheTabs() {
+    func testViewControllersIsNotNilWhileUIKitTakesTheTabs() {
         let pages = { (count: Int) in (0..<count).map { _ in UIViewController() } }
         let attributes = (0..<8).map { [CYLTabBarItemTitle: "T\($0)"] as [String: Any] }
         for (before, after) in [(3, 8), (8, 8), (8, 6)] {
