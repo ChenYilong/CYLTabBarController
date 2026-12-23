@@ -273,14 +273,16 @@ test('icon colors: the stack default, an item\'s own color wins, each property o
 
 // [EN] The component is ArkUI and does not run on Node, so these read its source. [CN] 组件是 ArkUI，不能在 Node 上运行，因此下面两个用例读取其源代码。
 const view = readFileSync(new URL('../src/main/ets/CYLAnimatedItemStackView.ets', import.meta.url), 'utf8');
+// [EN] Without comments, so that a line that is commented out does not count. [CN] 去掉注释，被注释掉的行不算。
+const code = view.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
 
-test('a model change reaches the root of the view: axis, hit testing, margin and size', () => {
-  assert.match(view, /if \(this\.revision >= 0 && this\.model\.isHorizontal\)/, 'revision is read before the axis');
-  assert.match(view, /\.hitTestBehavior\(this\.revision >= 0 && this\.model\.dispatchesItemTaps \?/);
+test('the axis and the hit testing of the root read revision (source text)', () => {
+  assert.match(code, /if \(this\.revision >= 0 && this\.model\.isHorizontal\)/, 'revision is read before the axis');
+  assert.match(code, /\.hitTestBehavior\(this\.revision >= 0 && this\.model\.dispatchesItemTaps \? HitTestMode\.Default : HitTestMode\.None\)/);
 });
 
 test('the space before an element of a row is on its leading side, so it follows right-to-left', () => {
-  assert.doesNotMatch(view, /\bleft: (element\.)?spacingBefore/);
-  assert.match(view, /\{ start: LengthMetrics\.vp\(spacingBefore\) \}/);
-  assert.equal(view.match(/\.margin\(this\.cylSpacingMargin\(/g)?.length, 3, 'the divider and both item wrappers');
+  assert.doesNotMatch(code, /\bleft: (element\.)?spacingBefore/);
+  assert.match(code, /isHorizontal \? \{ start: LengthMetrics\.vp\(spacingBefore\) \} : \{ top: LengthMetrics\.vp\(spacingBefore\) \}/);
+  assert.equal(code.match(/\.margin\(this\.cylSpacingMargin\(/g)?.length, 3, 'the divider and both item wrappers');
 });

@@ -2,19 +2,26 @@ import { CYLAnimatedItemStackView, CYLAnimatedItemStackModel, CYLAnimatedItemSta
 
 /**
  * [EN] The page `CYLAnimatedItemStackTaps.test` opens: a stack inside a host row with its own `onClick`, the counts of what ran (`cyl-st-counts`)
- *      and a button per state. `action` counts the action of the item `cyl-st-act`, `background` the stack's background action, `row` the host row.
+ *      and a button per state. `action` counts the action of the item `cyl-st-act`, `background` the stack's background action, `row` the taps of both host rows
+ *      (the second one holds a stack created with `dispatchesItemTaps` false).
  * [CN] `CYLAnimatedItemStackTaps.test` 打开的页面：放在带自己 `onClick` 的宿主行中的堆叠、执行次数（`cyl-st-counts`）以及每种状态一个按钮。
- *      `action` 统计条目 `cyl-st-act` 的动作，`background` 统计堆叠的背景动作，`row` 统计宿主行。
+ *      `action` 统计条目 `cyl-st-act` 的动作，`background` 统计堆叠的背景动作，`row` 统计两个宿主行的点击
+ *      （第二个宿主行中是创建时 `dispatchesItemTaps` 即为 false 的堆叠）。
  */
 @Entry
 @Component
 struct StackTapsFixture {
   private model: CYLAnimatedItemStackModel = new CYLAnimatedItemStackModel();
+  private fixed: CYLAnimatedItemStackModel = new CYLAnimatedItemStackModel();
   @State private actions: number = 0;
   @State private backgrounds: number = 0;
   @State private rows: number = 0;
 
   aboutToAppear(): void {
+    this.fixed.dispatchesItemTaps = false;
+    const still = new CYLAnimatedItemStackItem('Still');
+    still.id = 'cyl-st-still';
+    this.fixed.append(still);
     const act = new CYLAnimatedItemStackItem('Act');
     act.id = 'cyl-st-act';
     const plain = new CYLAnimatedItemStackItem('Plain');
@@ -44,6 +51,16 @@ struct StackTapsFixture {
       .id('cyl-st-row')
       .width(320)
       .height(280)
+      .onClick(() => {
+        this.rows += 1;
+      })
+
+      Row() {
+        CYLAnimatedItemStackView({ model: this.fixed })
+      }
+      .id('cyl-st-fixed-row')
+      .width(320)
+      .height(80)
       .onClick(() => {
         this.rows += 1;
       })

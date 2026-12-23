@@ -1,6 +1,8 @@
 import { describe, it } from '@ohos/hypium';
 import { Driver } from '@kit.TestKit';
-import { cylBounds, cylClick, cylCount, cylExpect, cylOpenScreen, cylText } from './ParityTestSupport';
+import { display } from '@kit.ArkUI';
+import { CYLLocalizationLanguage, CYLSetLocalizationLanguage } from 'cyl-tab-bar-controller';
+import { cylBounds, cylClick, cylCount, cylExpect, cylExpectNear, cylOpenScreen, cylText } from './ParityTestSupport';
 
 /** [EN] Opens the page and sets the state with the button `state`. [CN] 打开页面并用按钮 `state` 设置状态。 */
 async function cylOpenStack(state: string): Promise<Driver> {
@@ -65,12 +67,42 @@ export default function cylAnimatedItemStackTapsTest() {
 
     it('axis horizontal set while the stack is on screen puts the second item beside the first', 0, async (done: Function) => {
       const driver = await cylOpenStack('cyl-st-on');
+      const density = display.getDefaultDisplaySync().densityPixels;
+      const upper = await cylBounds(driver, 'cyl-st-act-element');
+      const lower = await cylBounds(driver, 'cyl-st-plain-element');
+      cylExpectNear('column: the gap is the default spacing in vp', (lower.top - upper.bottom) / density, 16, 1);
       await cylClick(driver, 'cyl-st-horizontal');
       await driver.delayMs(300);
       const first = await cylBounds(driver, 'cyl-st-act-element');
       const second = await cylBounds(driver, 'cyl-st-plain-element');
       cylExpect('the second item is right of the first', second.left >= first.right, `first ${first.left}..${first.right}, second ${second.left}..${second.right}`);
       cylExpect('the two items share a row', second.top < first.bottom && first.top < second.bottom, `first ${first.top}..${first.bottom}, second ${second.top}..${second.bottom}`);
+      cylExpectNear('row: the gap is the default spacing in vp', (second.left - first.right) / density, 16, 1);
+      done();
+    });
+
+    it('a stack created with dispatchesItemTaps false leaves the tap to the host row', 0, async (done: Function) => {
+      const driver = await cylOpenScreen('testability/pages/StackTaps', 'cyl-st-counts');
+      await cylExpectGrowth(driver, 'the item', () => cylClick(driver, 'cyl-st-still-element'), 0, 0, 1);
+      done();
+    });
+
+    // [EN] Keep this case last: it changes the app language (restored at the end) and opens the page again. [CN] 此用例须放在最后：它修改应用语言（结束时恢复）并重新打开页面。
+    it('right to left: the gap of a horizontal stack stays between the two items', 0, async (done: Function) => {
+      const language = CYLLocalizationLanguage();
+      CYLSetLocalizationLanguage('ar');
+      try {
+        // [EN] The probe id does not exist, so the page is opened again and laid out in the new direction. [CN] 探测 id 不存在，所以页面会重新打开并按新方向布局。
+        const driver = await cylOpenScreen('testability/pages/StackTaps', 'cyl-st-none');
+        await cylClick(driver, 'cyl-st-horizontal');
+        await driver.delayMs(300);
+        const density = display.getDefaultDisplaySync().densityPixels;
+        const first = await cylBounds(driver, 'cyl-st-act-element');
+        const second = await cylBounds(driver, 'cyl-st-plain-element');
+        cylExpectNear('the gap, right to left', (first.left - second.right) / density, 16, 1);
+      } finally {
+        CYLSetLocalizationLanguage(language);
+      }
       done();
     });
   });
