@@ -136,6 +136,12 @@ final class CYLPlusSymmetryTests: XCTestCase {
     /// [EN] Without symmetric folding the host view leaves UIKit's "More" as the previous release did.
     /// [CN] 未使用对称布局时，宿主视图对 UIKit 的「更多」保持上一版本的行为。
     func testHostViewLeavesUIKitsMoreAloneWithoutSymmetricFolding() throws {
+        // [EN] A saved order under the default key: without folding it is neither applied nor changed.
+        // [CN] 默认 key 下已保存的顺序：未折叠时既不应用也不改动。
+        let key = "cyl.tabOrder.CYLTabBarController"
+        let saved = "[\"t5\",\"t0\",\"t1\",\"t2\",\"t3\",\"t4\"]"
+        UserDefaults.standard.set(saved, forKey: key)
+        defer { UserDefaults.standard.removeObject(forKey: key) }
         for withPlusButton in [false, true] {
             let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
             let root = UIViewController()
@@ -163,8 +169,19 @@ final class CYLPlusSymmetryTests: XCTestCase {
             let more = controller.moreNavigationController
             XCTAssertNil(controller.cylLibraryMore)
             XCTAssertFalse(more.isNavigationBarHidden)
+            var reads = 0
+            var writes = 0
+            controller.cylMoreSheetState.store = CYLTabOrderStore(read: { _ in reads += 1; return nil },
+                                                                  write: { _, _ in writes += 1 })
             XCTAssertEqual(hostView.cylTabBarController(controller, shouldSelectViewController: more),
                            controller.tabBarController(controller, shouldSelect: more))
+            XCTAssertNil(controller.cylPresentedMoreSheet)
+            // [EN] The tabs set again: the order is arranged once more. [CN] 再次设置 Tab：重新整理一次顺序。
+            controller.viewControllers = controller.viewControllers
+            XCTAssertEqual(reads, 0)
+            XCTAssertEqual(writes, 0)
+            XCTAssertEqual(controller.cylExplicitTabIdentifiers().compactMap { $0 }, (0..<6).map { "t\($0)" })
+            XCTAssertEqual(UserDefaults.standard.string(forKey: key), saved)
         }
     }
 
